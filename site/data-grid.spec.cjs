@@ -64,7 +64,7 @@ test('icon column settings open from the keyboard and fit the viewport',{tag:'@m
   await button.focus();
   await expect(grid.getByRole('tooltip',{name:'표시 열',exact:true})).toBeVisible();
   await button.press('Enter');
-  const popup=grid.getByRole('region',{name:'프로젝트 데이터그리드 표시 열',exact:true});
+  const popup=grid.getByRole('dialog',{name:'프로젝트 데이터그리드 표시 열',exact:true});
   await expect(popup).toBeVisible();
   await expect(grid.getByRole('tooltip',{name:'표시 열',exact:true})).toBeHidden();
   const bounds=await popup.boundingBox(),width=page.viewportSize().width;

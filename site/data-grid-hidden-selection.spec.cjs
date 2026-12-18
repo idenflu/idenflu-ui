@@ -9,7 +9,7 @@ test('a hidden column keeps its filter visible, restores the input and is remova
   const status=grid.locator('.idsDataGrid-status');
   const filter=grid.getByRole('textbox',{name:'프로젝트 필터',exact:true});
   const columns=grid.getByRole('button',{name:'표시 열',exact:true});
-  const projectColumn=grid.getByRole('region',{name:'프로젝트 데이터그리드 표시 열',exact:true}).getByRole('checkbox',{name:'프로젝트',exact:true});
+  const projectColumn=grid.getByRole('dialog',{name:'프로젝트 데이터그리드 표시 열',exact:true}).getByRole('checkbox',{name:'프로젝트',exact:true});
   const summary=grid.getByRole('group',{name:'숨긴 열 필터',exact:true});
   await filter.fill('디자인 시스템');
   await expect(status).toHaveText('1–1 / 1개 항목');

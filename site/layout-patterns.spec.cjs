@@ -344,7 +344,7 @@ test('project overview card keeps its content height beside taller properties',a
 test('opening one notification leaves the others unread',async({page})=>{
   await page.goto(sample);
   await page.getByRole('button',{name:'업무 알림 3개',exact:true}).click();
-  await page.getByRole('region',{name:'업무 알림'}).getByRole('button',{name:/프로젝트 검토 요청/}).click();
+  await page.getByRole('dialog',{name:'업무 알림'}).getByRole('button',{name:/프로젝트 검토 요청/}).click();
   await expect(page.getByRole('button',{name:'업무 알림 2개',exact:true})).toBeVisible();
 });
 
