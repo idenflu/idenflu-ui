@@ -46,6 +46,25 @@ export function prepareFiles(folder, version, changelog) {
   writeFileSync(join(folder, 'CHANGELOG.md'), changelog);
 }
 
+// Package tests are not published, so commits that only change them stay out of the release.
+export const affectsPackage = paths => paths.some(path => path.startsWith(`${packagePath}/`)
+  && !path.startsWith(`${packagePath}/tests/`));
+
+// Release notes read only the commits that reach package consumers.
+export function packageChanges(commits) {
+  const changes = [];
+  for (const { sha, subject, body, paths } of commits) {
+    if (/^(?:chore|docs)\(release\):|^Merge /.test(subject) || !affectsPackage(paths)) continue;
+    const [, type, breaking, title] = /^(\w+)(?:\([^)]+\))?(!)?:\s*(.+)$/.exec(subject) ?? [];
+    // A wrapped footer continues until a blank line or the next trailer such as Co-Authored-By.
+    const change = /^BREAKING[ -]CHANGE:[ \t]*(.+(?:\n(?![\w-]+:[ \t]).+)*)/m.exec(body)?.[1].split('\n').map(line => line.trim()).join(' ');
+    const category = breaking || change ? '호환성 변경' : type === 'feat' ? '추가'
+      : type === 'fix' ? '수정' : type === 'docs' ? '문서' : '기타';
+    changes.push({ sha, category, label: change || title || subject });
+  }
+  return changes;
+}
+
 export function releaseNotes(commits, memo = '') {
   const groups = new Map(['호환성 변경', '추가', '수정', '문서', '기타'].map(key => [key, []]));
   const seen = new Set();
@@ -57,14 +76,7 @@ export function releaseNotes(commits, memo = '') {
       seen.add(line);
     }
   }
-  for (const { sha, subject, body } of commits) {
-    if (/^(?:chore|docs)\(release\):|^Merge /.test(subject)) continue;
-    const [, type, breaking, title] = /^(\w+)(?:\([^)]+\))?(!)?:\s*(.+)$/.exec(subject) ?? [];
-    // A wrapped footer continues until a blank line or the next trailer such as Co-Authored-By.
-    const change = /^BREAKING[ -]CHANGE:[ \t]*(.+(?:\n(?![\w-]+:[ \t]).+)*)/m.exec(body)?.[1].split('\n').map(line => line.trim()).join(' ');
-    const category = breaking || change ? '호환성 변경' : type === 'feat' ? '추가'
-      : type === 'fix' ? '수정' : type === 'docs' ? '문서' : '기타';
-    const label = change || title || subject;
+  for (const { sha, category, label } of packageChanges(commits)) {
     if (seen.has('- ' + label)) continue;
     groups.get(category).push(`- ${label} (\`${sha.slice(0, 7)}\`)`);
   }

@@ -64,7 +64,7 @@ npm run test:package-isolation -- --release
 
 첫 실행은 이전 저장소에서 `@idenflu/mono-react`로 게시한 0.16.1과 그 [원본 커밋](https://github.com/idenflu/idenflu-design-system-studio/commit/5805713f737394dd259881d8b42775cd84e4e506)을 기준으로 합니다. 이전 패키지는 이 저장소의 권한으로 조회할 수 없으므로 기준은 `scripts/release-plan.mjs`에 고정하고, GitHub Packages에 `@idenflu/idf-ui-react`의 게시 버전이 하나도 없을 때만 진행합니다. `minor`를 선택하면 0.17.0을 게시하며 기준 이후의 커밋을 수집합니다. `CHANGELOG.md`의 0.16.1 이하 기록은 이전 저장소의 누적 이력을 옮긴 것이며, 맨 위에 `## 미배포` 메모가 있으면 첫 게시의 변경 이력에 함께 넣습니다. 별도로 `release`를 만들 필요가 없습니다.
 
-이후에는 `release`의 `release.json`과 직전 태그 `idf-ui-react-vX.Y.Z`, 레지스트리 버전 및 패키지의 SHA-512를 대조합니다. 이전 원본 SHA 이후부터 이번 실행의 `main` SHA까지 일반 커밋을 수집합니다. `feat`, `fix`, `docs` 및 기타 변경을 분류하고 `!` 또는 본문의 `BREAKING CHANGE`를 호환성 변경에 표시합니다.
+이후에는 `release`의 `release.json`과 직전 태그 `idf-ui-react-vX.Y.Z`, 레지스트리 버전 및 패키지의 SHA-512를 대조합니다. 이전 원본 SHA 이후부터 이번 실행의 `main` SHA까지 일반 커밋 중 `packages/react/`의 파일을 바꾼 커밋만 수집합니다. 문서 사이트·저장소 도구·개발 문서나 `packages/react/tests/`만 바꾼 커밋은 패키지 사용자에게 영향이 없으므로 제외합니다. `feat`, `fix`, `docs` 및 기타 변경을 분류하고 `!` 또는 본문의 `BREAKING CHANGE`를 호환성 변경에 표시합니다.
 
 임시 작업 디렉터리에서 대상 소스의 의존성을 유지하며 루트와 React 패키지의 `package.json` 및 `package-lock.json`을 갱신합니다. 이전 누적 변경 이력에 새 버전을 추가합니다. `check:changelog`로 변경 이력을 확인합니다. 원본 커밋에서 통과한 타입·단위·브라우저 검사 결과는 재사용합니다.
 

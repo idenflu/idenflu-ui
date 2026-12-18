@@ -3,7 +3,7 @@ import test from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { runRelease } from '../scripts/release.mjs';
 import { releaseGit } from '../scripts/release-git.mjs';
@@ -30,6 +30,13 @@ function fixture(t) {
     local('push', '-q', 'origin', 'HEAD:main', 'HEAD:dev');
     return local('rev-parse', 'HEAD');
   };
+  // Only commits that change the published package reach the release notes.
+  let edits = 0;
+  const change = (subject, body = '', path = `${packagePath}/src/index.ts`) => {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    file(path, String(++edits));
+    return save(subject, body);
+  };
   mkdirSync(join(root, packagePath), { recursive: true });
   const version = '0.16.0';
   for (const path of versions) {
@@ -41,8 +48,7 @@ function fixture(t) {
   const history = '# 변경 이력\n\n## 미배포\n\n### 추가\n\n- 이전 메모\n\n## 0.16.0 — 2026-12-16\n\n- 이전 배포\n';
   file('CHANGELOG.md', history);
   const source = save('chore(release): 이전 배포');
-  file('sample.txt', 'a');
-  const sha = save('feat(input): 새 입력');
+  const sha = change('fix(input): 새 입력');
   const git = releaseGit(root);
   // The baseline was published under the previous package name, so the new name starts with no versions.
   const registry = { latest: undefined, versions: [] };
@@ -76,7 +82,7 @@ function fixture(t) {
   };
   const args = { repo: 'test/idenflu-ui', run: '123', sha, ref: 'refs/heads/main', bump: 'minor',
     git, services, first: { version, source }, log: () => {}, wait: async () => {} };
-  return { local, file, save, git, services, registry, releases, events, args,
+  return { local, file, save, change, git, services, registry, releases, events, args,
     run: (changes = {}) => runRelease({ ...args, ...changes }) };
 }
 
@@ -102,14 +108,16 @@ for (const [bump, version] of [['patch','0.16.1'],['minor','0.17.0'],['major','1
 }
 
 test('second release keeps history once, applies new dependencies and excludes release bookkeeping', async t => {
-  const { run, file, save, git, releases } = fixture(t);
+  const { run, file, save, change, git, releases } = fixture(t);
   const first = await run();
   file('package-lock.json', JSON.stringify({ name: 'site', version: '0.16.0', packages: { '': {version:'0.16.0'}, 'node_modules/lib': { version: '2.0.0' } } }));
   save('chore(release): 자동 게시 커밋');
-  save('fix(field): 테두리 수정');
-  const sha = save('feat(api)!: 변경', 'BREAKING CHANGE: 이전 속성 제거');
-  const second = await run({ sha, bump: 'patch' });
-  assert.equal(second.version, '0.17.1');
+  change('fix(field): 테두리 수정');
+  change('docs(commit): 커밋 작성 기준', '', 'docs/development/commit-messages.md');
+  change('test(react): 단위 검사 보강', '', `${packagePath}/tests/field.test.mjs`);
+  const sha = change('feat(api)!: 변경', 'BREAKING CHANGE: 이전 속성 제거');
+  const second = await run({ sha, bump: 'minor' });
+  assert.equal(second.version, '0.18.0');
   assert.equal(second.base, first.source);
   const text = git.show(git.branches().release, 'CHANGELOG.md');
   for (const word of ['이전 메모', '이전 배포', '새 입력', '테두리 수정', '이전 속성 제거']) {
@@ -117,20 +125,20 @@ test('second release keeps history once, applies new dependencies and excludes r
   }
   const body = releases.get(tagName(second.version)).body;
   assert.match(body, /호환성 변경[\s\S]*이전 속성 제거[\s\S]*수정/);
-  assert.doesNotMatch(body, /자동 게시 커밋|새 입력|이전 메모/);
+  assert.doesNotMatch(body, /자동 게시 커밋|새 입력|이전 메모|커밋 작성 기준|단위 검사 보강/);
   assert.match(git.show(second.commit, 'package-lock.json'), /node_modules\/lib/);
   assert.equal(git.tag(tagName(first.version)), first.commit);
 });
 
 test('pending publish is pinned even if main advances and the user selects a different bump', async t => {
-  const { git, save, services, events, run, args } = fixture(t);
+  const { git, change, services, events, run, args } = fixture(t);
   const publish = services.publish;
   services.publish = () => { throw Error('offline'); };
   await assert.rejects(run(), /offline/);
   const commit = git.branches().release;
   assert.equal(git.readState(commit).status, 'ready');
   assert.equal(git.tag(tagName('0.17.0')), undefined);
-  const sha = save('fix(field): 다음 릴리스에 포함');
+  const sha = change('fix(field): 다음 릴리스에 포함');
   services.publish = publish;
   await assert.rejects(run({ sha, first: { ...args.first, version: '0.15.0' } }), /기준/);
   const result = await run({ sha, bump: 'major' });
@@ -185,9 +193,9 @@ test('new commits on main during verification stop the publish', async t => {
 });
 
 test('refuses unmanaged release changes and conflicting registry integrity', async t => {
-  const { run, git, local, save, registry } = fixture(t);
+  const { run, git, local, change, registry } = fixture(t);
   const state = await run();
-  const sha = save('fix(a): 다른 수정');
+  const sha = change('fix(a): 다른 수정');
   registry.integrity = 'wrong';
   await assert.rejects(run({ sha }), /SHA-512/);
   registry.integrity = state.integrity;
@@ -198,17 +206,18 @@ test('refuses unmanaged release changes and conflicting registry integrity', asy
 
 test('version validation, release memo and duplicate release notes', () => {
   assert.throws(() => nextVersion('0.16', 'minor'));
+  const paths = [`${packagePath}/src/index.ts`];
   const note = releaseNotes([
-    {sha:'abcd123', subject:'feat(ui): 메모', body:''},
-    {sha:'fe67890', subject:'Merge branch feature', body:''},
-    {sha:'bbbaaac', subject:'docs(release): 기록', body:''},
+    {sha:'abcd123', subject:'feat(ui): 메모', body:'', paths},
+    {sha:'fe67890', subject:'Merge branch feature', body:'', paths},
+    {sha:'bbbaaac', subject:'docs(release): 기록', body:'', paths},
   ], '### 추가\n\n- 메모\n- 메모\n- 아이콘 32종');
   assert.equal(note, '### 추가\n\n- 메모\n- 아이콘 32종');
 });
 
 test('a wrapped BREAKING CHANGE footer becomes one entry without the following trailers', () => {
   const body = '변경 이유.\n\nBREAKING CHANGE: import 경로를 이전 이름에서\n새 이름으로 바꿔야 한다.\nCo-Authored-By: Test <test@example.org>\n';
-  assert.equal(releaseNotes([{sha:'abcd123', subject:'refactor(react)!: 이름 변경', body}]),
+  assert.equal(releaseNotes([{sha:'abcd123', subject:'refactor(react)!: 이름 변경', body, paths:[`${packagePath}/package.json`]}]),
     '### 호환성 변경\n\n- import 경로를 이전 이름에서 새 이름으로 바꿔야 한다. (`abcd123`)');
 });
 
@@ -243,9 +252,9 @@ test('a racing release update and an existing tag each stop before publishing', 
 });
 
 test('a second release retry checks the parent tag and refuses a changed tarball', async t => {
-  const { git, services, registry, run, save } = fixture(t);
+  const { git, services, registry, run, change } = fixture(t);
   const initial = await run();
-  const sha = save('fix(field): 다음 수정');
+  const sha = change('fix(field): 다음 수정');
   await assert.rejects(run({sha, services:{...services, publish:()=>{throw Error('offline');}}}), /offline/);
   const ready = git.branches().release;
   await assert.rejects(run({sha, git:{...git, tag:()=>undefined}}), /기준 태그/);
@@ -274,4 +283,18 @@ test('only the successful quality run for the pinned main SHA is accepted', asyn
   }
   runs = [{ ...latest, conclusion:'failure' }, latest];
   await assert.rejects(api.quality(sha), /품질 검사/);
+});
+
+test('release notes count only commits that change the published package', () => {
+  const commit = (sha, subject, paths) => ({ sha, subject, body: '', paths });
+  assert.equal(releaseNotes([
+    commit('a000001', 'docs(commit): 커밋 작성 기준', ['docs/development/commit-messages.md']),
+    commit('a000002', 'test(site): 검사 안정화', ['site/badge.spec.cjs', 'tests/browser.spec.js']),
+    commit('a000003', 'test(react): 단위 검사 보강', [`${packagePath}/tests/a.test.mjs`]),
+    commit('a000004', 'feat(react): 스킬 포함', ['.agents/skills/ds-use', `${packagePath}/skills/ds-use/SKILL.md`]),
+    commit('a000005', 'fix(react): 검사와 함께 수정', [`${packagePath}/tests/b.test.mjs`, `${packagePath}/src/b.tsx`]),
+    commit('a000006', 'refactor(react)!: 빈 커밋', []),
+    commit('a000007', 'docs(react): 전환 안내', [`${packagePath}/README.md`]),
+    commit('a000008', 'feat(native): 다른 패키지', [`${packagePath}-native/index.ts`]),
+  ]), '### 추가\n\n- 스킬 포함 (`a000004`)\n\n### 수정\n\n- 검사와 함께 수정 (`a000005`)\n\n### 문서\n\n- 전환 안내 (`a000007`)');
 });
