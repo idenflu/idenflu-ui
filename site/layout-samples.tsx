@@ -1201,7 +1201,7 @@ export function SidebarLayoutSample() {
                 <Button variant="outline">
                   <Avatar
                     size="sm"
-                    variant="circle"
+                    shape="circle"
                     color="neutral"
                     aria-hidden="true"
                   >
@@ -1596,7 +1596,7 @@ export function SidebarLayoutSample() {
           {accountOpen && (
             <>
               <div className="layout-profile">
-                <Avatar size="lg" variant="circle" color="neutral">
+                <Avatar size="lg" shape="circle" color="neutral">
                   {Array.from(currentMember.name)[0]}
                 </Avatar>
               </div>

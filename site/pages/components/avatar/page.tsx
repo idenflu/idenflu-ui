@@ -19,7 +19,7 @@ function AvatarExamples({ shape }: { shape: "square" | "circle" }) {
         <div className="avatar-example" key={size}>
           <Avatar
             size={size}
-            variant={shape}
+            shape={shape}
             role="img"
             aria-label={people[index].name}
           >
@@ -33,7 +33,7 @@ function AvatarExamples({ shape }: { shape: "square" | "circle" }) {
       <div className="avatar-example">
         <Avatar
           size="lg"
-          variant={shape}
+          shape={shape}
           color="neutral"
           role="img"
           aria-label="사용자"
@@ -57,7 +57,7 @@ export function AvatarDemos() {
       </Section>
       <Section
         title="원형 아바타"
-        description='variant="circle"을 지정하면 같은 크기와 색상을 원형으로 사용할 수 있습니다.'
+        description='shape="circle"을 지정하면 같은 크기와 색상을 원형으로 사용할 수 있습니다.'
       >
         <AvatarExamples shape="circle" />
         <ExampleSource id="doc-components-avatar-section-4" code={usage} />
@@ -88,7 +88,7 @@ export function AvatarDemos() {
                 {people.map((person, index) => (
                   <Avatar
                     key={person.name}
-                    variant={shape}
+                    shape={shape}
                     color={index === 1 ? "neutral" : "primary"}
                     role="img"
                     aria-label={person.name}
@@ -97,7 +97,7 @@ export function AvatarDemos() {
                   </Avatar>
                 ))}
                 <Avatar
-                  variant={shape}
+                  shape={shape}
                   color="neutral"
                   role="img"
                   aria-label="외 1명"
@@ -118,5 +118,5 @@ export const usage = `import { Avatar } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
 export function AvatarExample() {
-  return <Avatar size="md" variant="circle" role="img" aria-label="김민수">김</Avatar>;
+  return <Avatar size="md" shape="circle" role="img" aria-label="김민수">김</Avatar>;
 }`;

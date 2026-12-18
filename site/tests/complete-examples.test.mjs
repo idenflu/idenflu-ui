@@ -78,10 +78,10 @@ test('inline copy examples in docs site pages typecheck against public package d
   // Template substitutions are resolved, so the checked code is the copied code.
   const codeBlock=entries.find(([source])=>source.startsWith('pages/components/code-block/'));
   assert.match(codeBlock[1],/code=\{"\{\\"targets\\"/);
-  // An unknown prop such as the former Avatar shape fails the check.
+  // An unknown prop such as the former Avatar variant fails the check.
   const avatar=entries.find(([source])=>source.startsWith('pages/components/avatar/'))[1];
-  assert.match(avatar,/<Avatar size="md" variant="circle"/);
-  assert.throws(()=>checkCompleteExamples({'avatar-shape':avatar.replace('variant="circle"','shape="circle"')}),/shape/);
+  assert.match(avatar,/<Avatar size="md" shape="circle"/);
+  assert.throws(()=>checkCompleteExamples({'avatar-variant':avatar.replace('shape="circle"','variant="circle"')}),/variant/);
 });
 
 test('inline example collection fails on substitutions it cannot resolve',async()=>{
@@ -93,7 +93,7 @@ test('inline example collection fails on substitutions it cannot resolve',async(
   }finally{await rm(folder,{recursive:true,force:true});}
 });
 
-test('copied Avatar example renders the circle variant',async()=>{
+test('copied Avatar example renders the circle shape',async()=>{
   const [source,code]=Object.entries(inlineExamples).find(([key])=>key.startsWith('pages/components/avatar/'));
   const f=await mount(source,(await compile(source,code)).AvatarExample);try {
     const avatar=f.container.querySelector('[role="img"][aria-label="김민수"]');

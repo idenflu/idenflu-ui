@@ -23,10 +23,10 @@ test('Spinner and Skeleton have separate documents and keep legacy loading links
   await expect(page.getByRole('heading', {level:2, name:'스켈레톤 카드', exact:true})).toBeFocused();
   await expect(loadingCard).toBeVisible();
   await expect(loadingCard.locator('.idsSkeleton-root')).toHaveCount(4);
-  await expect(loadingCard.locator('.idsSkeleton-circular')).toHaveCSS('width', '44px');
+  await expect(loadingCard.locator('.idsSkeleton-circle')).toHaveCSS('width', '44px');
   await expect(basicSpinner).toHaveCount(0);
   await expect(code).toContainText('export function SkeletonExample');
-  await expect(code).toContainText('<Skeleton variant="circular" width={44} height={44} />');
+  await expect(code).toContainText('<Skeleton shape="circle" width={44} height={44} />');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
     await page.evaluate(() => document.documentElement.clientWidth),
   );

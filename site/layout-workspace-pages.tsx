@@ -486,7 +486,7 @@ export function ProjectsPage({
       filter: "text",
       cell: (row) => (
         <span className="layout-person">
-          <Avatar size="sm" variant="circle" color="neutral">
+          <Avatar size="sm" shape="circle" color="neutral">
             {row.owner.slice(0, 1)}
           </Avatar>
           {row.owner}
@@ -935,7 +935,7 @@ export function HomePage({
             {members.slice(0, 5).map((member) => (
               <Avatar
                 key={member.id}
-                variant="circle"
+                shape="circle"
                 color="neutral"
                 aria-label={member.name}
               >
@@ -1192,7 +1192,7 @@ export function MembersPage({
               <TableRow key={member.id}>
                 <TableCell>
                   <span className="layout-person">
-                    <Avatar variant="circle" color="neutral">
+                    <Avatar shape="circle" color="neutral">
                       {member.name.slice(0, 1)}
                     </Avatar>
                     <span>

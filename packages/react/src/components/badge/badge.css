@@ -69,7 +69,7 @@
   color: var(--text-on-color);
 }
 
-.idsBadge-rounded {
+.idsBadge-pill {
   border-radius: 999px;
   min-width: var(--_badge-height);
 }

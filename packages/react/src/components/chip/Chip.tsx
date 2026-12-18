@@ -15,7 +15,8 @@ export interface ChipProps
     | "success"
     | "warning"
     | "danger";
-  rounded?: boolean;
+  /** rounded follows --control-radius; pill rounds both ends. Defaults to rounded. */
+  shape?: "rounded" | "pill";
   closable?: boolean;
   removeLabel?: string;
   onRemove?: React.MouseEventHandler<HTMLButtonElement>;
@@ -34,7 +35,7 @@ const chipClasses = cva("idsChip-root", {
       warning: "idsChip-warning",
       danger: "idsChip-danger",
     },
-    rounded: { true: "idsChip-rounded", false: null },
+    shape: { rounded: null, pill: "idsChip-pill" },
   },
 });
 
@@ -44,7 +45,7 @@ export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
       size = "md",
       variant = "default",
       color = "neutral",
-      rounded = false,
+      shape = "rounded",
       closable = false,
       removeLabel,
       onRemove,
@@ -62,7 +63,7 @@ export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
     ref
   ) {
     const text = useLocale().messages.chip;
-    const classes = chipClasses({ variant, color, rounded, className });
+    const classes = chipClasses({ variant, color, shape, className });
 
     if (!closable) {
       return (

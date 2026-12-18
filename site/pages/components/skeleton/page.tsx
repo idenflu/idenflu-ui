@@ -12,7 +12,7 @@ export function SkeletonDemos() {
           role="status"
           aria-label="콘텐츠를 불러오는 중"
         >
-          <Skeleton variant="circular" width={44} height={44} />
+          <Skeleton shape="circle" width={44} height={44} />
           <div style={{ display: "grid", gap: 14 }}>
             <Skeleton width="42%" height={14} />
             <Skeleton width="100%" height={10} />
@@ -23,14 +23,14 @@ export function SkeletonDemos() {
       </Section>
       <Section title="모양">
         <Grid columns={{ base: 1, sm: 3 }} gap={24}>
-          {(["rectangular", "circular", "rounded"] as const).map((variant) => (
+          {(["square", "rounded", "circle"] as const).map((shape) => (
             <div
               className="site-example site-stack"
-              key={variant}
+              key={shape}
             >
-              <h3 className="site-example-title">{variant}</h3>
+              <h3 className="site-example-title">{shape}</h3>
               <Skeleton
-                variant={variant}
+                shape={shape}
                 width={44}
                 height={44}
                 animation={false}
@@ -50,7 +50,7 @@ export function SkeletonDemos() {
                 {String(animation)}
               </h3>
               <Skeleton
-                variant="rounded"
+                shape="rounded"
                 width="100%"
                 height={24}
                 animation={animation}
@@ -74,7 +74,7 @@ export function SkeletonExample() {
       aria-label="콘텐츠를 불러오는 중"
       style={{ display: 'grid', gridTemplateColumns: '44px 1fr', gap: 16 }}
     >
-      <Skeleton variant="circular" width={44} height={44} />
+      <Skeleton shape="circle" width={44} height={44} />
       <div style={{ display: 'grid', gap: 14 }}>
         <Skeleton width="42%" height={14} />
         <Skeleton width="100%" height={10} />

@@ -22,7 +22,7 @@ export function APIReference() {
           ["ref", "undefined", "기본 버튼 또는 제거형 칩의 제거 버튼을 가리킵니다."],
           ["size", "md", "sm·md·lg 크기입니다. 기본 높이는 20·24·28px입니다."],
           ["color", "neutral", "neutral·primary·secondary·success·warning·danger 중 색입니다."],
-          ["rounded", "false", "알약 형태의 모서리를 적용합니다."],
+          ["shape", "rounded", "rounded는 --control-radius를 따르고, pill은 양끝을 둥글게 합니다."],
           ["variant", "default", "현재는 default 하나만 지원합니다."],
         ]}
       />

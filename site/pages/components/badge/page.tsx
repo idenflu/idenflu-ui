@@ -82,7 +82,7 @@ export function BadgeDemos() {
         <div className="site-row">
           <span>여름 셔츠</span>
           <Badge color="primary">NEW</Badge>
-          <Badge color="success" rounded>
+          <Badge color="success" shape="pill">
             무료배송
           </Badge>
           <Badge color="primary">

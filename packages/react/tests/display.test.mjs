@@ -37,16 +37,16 @@ test('Avatar renders a span with md, square and primary defaults', async () => {
   } finally { await f.dispose(); }
 });
 
-test('Avatar maps every size, variant and color without leaking them as attributes', async () => {
+test('Avatar maps every size, shape and color without leaking them as attributes', async () => {
   const f = fixture();
   try {
     for (const size of ['sm', 'md', 'lg']) {
-      for (const variant of ['square', 'circle']) {
+      for (const shape of ['square', 'circle']) {
         for (const color of ['primary', 'neutral']) {
-          await f.render(h(Avatar, { size, variant, color }, 'A'));
+          await f.render(h(Avatar, { size, shape, color }, 'A'));
           const avatar = f.container.firstElementChild;
-          assert.equal(avatar.className, `idsAvatar-root idsAvatar-${size} idsAvatar-${variant} idsAvatar-${color}`);
-          for (const name of ['size', 'variant', 'color']) assert.equal(avatar.hasAttribute(name), false);
+          assert.equal(avatar.className, `idsAvatar-root idsAvatar-${size} idsAvatar-${shape} idsAvatar-${color}`);
+          for (const name of ['size', 'shape', 'color']) assert.equal(avatar.hasAttribute(name), false);
         }
       }
     }
@@ -73,7 +73,7 @@ test('Avatar forwards the image role, accessible name and native props to the sp
   } finally { await f.dispose(); }
 });
 
-test('Card renders an article with its root class and no inline radius by default', async () => {
+test('Card renders a square article with its root class and no inline radius by default', async () => {
   const f = fixture();
   try {
     await f.render(h(Card, null, '내용'));
@@ -85,16 +85,17 @@ test('Card renders an article with its root class and no inline radius by defaul
   } finally { await f.dispose(); }
 });
 
-test('Card radius accepts pixels or CSS values and yields to an explicit style borderRadius', async () => {
+test('Card shape adds the rounded class and leaves other radii to style', async () => {
   const f = fixture();
   try {
-    await f.render(h(Card, { radius: 8 }));
+    await f.render(h(Card, { shape: 'rounded', className: 'project-card' }));
     const card = f.container.firstElementChild;
-    assert.equal(card.style.borderRadius, '8px');
-    assert.equal(card.hasAttribute('radius'), false);
-    await f.render(h(Card, { radius: 'var(--radius-md)' }));
-    assert.equal(card.style.borderRadius, 'var(--radius-md)');
-    await f.render(h(Card, { radius: 8, style: { borderRadius: '2px', padding: '12px' } }));
+    assert.equal(card.className, 'idsCard-root idsCard-rounded project-card');
+    assert.equal(card.getAttribute('style'), null);
+    assert.equal(card.hasAttribute('shape'), false);
+    await f.render(h(Card, { shape: 'square' }));
+    assert.equal(card.className, 'idsCard-root');
+    await f.render(h(Card, { shape: 'rounded', style: { borderRadius: '2px', padding: '12px' } }));
     assert.equal(card.style.borderRadius, '2px');
     assert.equal(card.style.padding, '12px');
     await f.render(h(Card, { style: { padding: '4px' } }));
@@ -144,29 +145,29 @@ test('CardTitle uses the requested heading level', async () => {
   } finally { await f.dispose(); }
 });
 
-test('Skeleton defaults to a decorative rectangular pulse placeholder', async () => {
+test('Skeleton defaults to a decorative square pulse placeholder', async () => {
   const f = fixture();
   try {
     await f.render(h(Skeleton));
     const skeleton = f.container.firstElementChild;
     assert.equal(skeleton.tagName, 'SPAN');
-    assert.equal(skeleton.className, 'idsSkeleton-root idsSkeleton-rectangular idsSkeleton-pulse');
+    assert.equal(skeleton.className, 'idsSkeleton-root idsSkeleton-square idsSkeleton-pulse');
     assert.equal(skeleton.getAttribute('aria-hidden'), 'true');
     assert.equal(skeleton.style.width, '');
     assert.equal(skeleton.style.height, '');
   } finally { await f.dispose(); }
 });
 
-test('Skeleton maps every variant and animation, including disabled animation', async () => {
+test('Skeleton maps every shape and animation, including disabled animation', async () => {
   const f = fixture();
   const animations = [['pulse', ' idsSkeleton-pulse'], ['wave', ' idsSkeleton-wave'], [false, '']];
   try {
-    for (const variant of ['rectangular', 'circular', 'rounded']) {
+    for (const shape of ['square', 'rounded', 'circle']) {
       for (const [animation, suffix] of animations) {
-        await f.render(h(Skeleton, { variant, animation }));
+        await f.render(h(Skeleton, { shape, animation }));
         const skeleton = f.container.firstElementChild;
-        assert.equal(skeleton.className, `idsSkeleton-root idsSkeleton-${variant}${suffix}`);
-        for (const name of ['variant', 'animation', 'width', 'height']) assert.equal(skeleton.hasAttribute(name), false);
+        assert.equal(skeleton.className, `idsSkeleton-root idsSkeleton-${shape}${suffix}`);
+        for (const name of ['shape', 'animation', 'width', 'height']) assert.equal(skeleton.hasAttribute(name), false);
       }
     }
   } finally { await f.dispose(); }
@@ -175,7 +176,7 @@ test('Skeleton maps every variant and animation, including disabled animation', 
 test('Skeleton sizes accept pixels or CSS strings and style takes precedence', async () => {
   const f = fixture();
   try {
-    await f.render(h(Skeleton, { variant: 'circular', width: 44, height: 44 }));
+    await f.render(h(Skeleton, { shape: 'circle', width: 44, height: 44 }));
     const skeleton = f.container.firstElementChild;
     assert.equal(skeleton.style.width, '44px');
     assert.equal(skeleton.style.height, '44px');
@@ -196,7 +197,7 @@ test('Skeleton stays hidden from assistive technology while forwarding native pr
       h(Skeleton, { id: 'line', className: 'line', 'data-row': '1', 'aria-hidden': false })));
     const skeleton = f.container.querySelector('#line');
     assert.equal(skeleton.getAttribute('aria-hidden'), 'true');
-    assert.equal(skeleton.className, 'idsSkeleton-root idsSkeleton-rectangular idsSkeleton-pulse line');
+    assert.equal(skeleton.className, 'idsSkeleton-root idsSkeleton-square idsSkeleton-pulse line');
     assert.equal(skeleton.dataset.row, '1');
     assert.equal(skeleton.parentElement.getAttribute('role'), 'status');
   } finally { await f.dispose(); }
@@ -204,16 +205,16 @@ test('Skeleton stays hidden from assistive technology while forwarding native pr
 
 test('Avatar, Card and Skeleton render the same structure on the server', () => {
   const markup = new JSDOM(renderToString(h('div', null,
-    h(Avatar, { size: 'lg', variant: 'circle', color: 'neutral', role: 'img', 'aria-label': '사용자' }, 'U'),
-    h(Card, { radius: 12 }, h(CardTitle, { as: 'h2' }, '제목')),
-    h(Skeleton, { variant: 'rounded', width: 24, animation: 'wave' }))));
+    h(Avatar, { size: 'lg', shape: 'circle', color: 'neutral', role: 'img', 'aria-label': '사용자' }, 'U'),
+    h(Card, { shape: 'rounded' }, h(CardTitle, { as: 'h2' }, '제목')),
+    h(Skeleton, { shape: 'rounded', width: 24, animation: 'wave' }))));
   try {
     const document = markup.window.document;
     const avatar = document.querySelector('.idsAvatar-root');
     assert.equal(avatar.className, 'idsAvatar-root idsAvatar-lg idsAvatar-circle idsAvatar-neutral');
     assert.equal(avatar.getAttribute('aria-label'), '사용자');
     const card = document.querySelector('article.idsCard-root');
-    assert.equal(card.style.borderRadius, '12px');
+    assert.equal(card.className, 'idsCard-root idsCard-rounded');
     assert.equal(card.querySelector('h2.idsCard-title').textContent, '제목');
     const skeleton = document.querySelector('.idsSkeleton-root');
     assert.equal(skeleton.className, 'idsSkeleton-root idsSkeleton-rounded idsSkeleton-wave');

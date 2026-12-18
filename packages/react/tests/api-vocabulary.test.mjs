@@ -1,0 +1,78 @@
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { JSDOM } from 'jsdom';
+
+const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/', pretendToBeVisual: true });
+for (const name of ['window', 'document', 'navigator', 'HTMLElement', 'Node', 'Event', 'MouseEvent']) {
+  Object.defineProperty(globalThis, name, { configurable: true, value: dom.window[name] });
+}
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+const React = await import('react');
+const { createRoot } = await import('react-dom/client');
+const { Avatar, Badge, Card, Chip, Skeleton } = await import('../dist/index.js');
+const { act, createElement: h } = React;
+after(() => dom.window.close());
+
+function fixture() {
+  const container = document.createElement('div');
+  document.body.append(container);
+  const root = createRoot(container);
+  return {
+    container,
+    async render(element) { await act(async () => root.render(element)); },
+    async dispose() { await act(async () => root.unmount()); container.remove(); },
+  };
+}
+
+test('shape uses one vocabulary and each component keeps its former default look', async () => {
+  const f = fixture();
+  const root = () => f.container.firstElementChild;
+  // [component, props, shape, class added by that shape, default shape]
+  const cases = [
+    [Avatar, {}, 'square', 'idsAvatar-square', 'square'],
+    [Avatar, {}, 'circle', 'idsAvatar-circle', 'square'],
+    [Badge, {}, 'rounded', null, 'rounded'],
+    [Badge, {}, 'pill', 'idsBadge-pill', 'rounded'],
+    [Chip, {}, 'rounded', null, 'rounded'],
+    [Chip, {}, 'pill', 'idsChip-pill', 'rounded'],
+    [Skeleton, {}, 'square', 'idsSkeleton-square', 'square'],
+    [Skeleton, {}, 'rounded', 'idsSkeleton-rounded', 'square'],
+    [Skeleton, {}, 'circle', 'idsSkeleton-circle', 'square'],
+    [Card, {}, 'square', null, 'square'],
+    [Card, {}, 'rounded', 'idsCard-rounded', 'square'],
+  ];
+  try {
+    for (const [Component, props, shape, className, fallback] of cases) {
+      const name = `${Component.displayName ?? Component.render?.name} ${shape}`;
+      await f.render(h(Component, { ...props, shape }, 'A'));
+      const element = root();
+      assert.equal(element.hasAttribute('shape'), false, name);
+      const shapeClasses = [...element.classList].filter(item => /-(square|rounded|pill|circle)$/.test(item));
+      assert.deepEqual(shapeClasses, className ? [className] : [], name);
+      const explicit = element.className;
+      await f.render(h(Component, props, 'A'));
+      if (shape === fallback) assert.equal(root().className, explicit, `${name} is the default`);
+      else assert.notEqual(root().className, explicit, `${name} is not the default`);
+    }
+    // A dot badge has no text to round, so it ignores shape.
+    await f.render(h(Badge, { dot: true, shape: 'pill' }));
+    assert.equal(root().className, 'idsBadge-root idsBadge-neutral idsBadge-dot');
+    // A closable chip keeps the pill class on its wrapper.
+    await f.render(h(Chip, { shape: 'pill', closable: true }, '필터'));
+    assert.ok(f.container.querySelector('.idsChip-closable').classList.contains('idsChip-pill'));
+  } finally { await f.dispose(); }
+});
+
+test('public prop types accept the unified vocabulary and reject the former names', () => {
+  const ts = createRequire(import.meta.url)('typescript');
+  const program = ts.createProgram([fileURLToPath(new URL('./api-vocabulary.types.tsx', import.meta.url))], {
+    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
+    jsx: ts.JsxEmit.ReactJSX, lib: ['lib.es2020.d.ts', 'lib.dom.d.ts'], strict: true, skipLibCheck: true, noEmit: true,
+  });
+  const diagnostics = ts.getPreEmitDiagnostics(program);
+  assert.equal(diagnostics.length, 0, ts.formatDiagnosticsWithColorAndContext(diagnostics, {
+    getCanonicalFileName: file => file, getCurrentDirectory: () => process.cwd(), getNewLine: () => '\n',
+  }));
+});

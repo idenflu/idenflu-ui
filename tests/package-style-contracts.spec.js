@@ -2007,7 +2007,7 @@ test('Skeleton shapes and motion work with only the public stylesheet', {tag:['@
     'aria-label':'콘텐츠를 불러오는 중',
     style:{display:'grid', gridTemplateColumns:'44px 200px', gap:16},
   },
-    h(C.Skeleton, {className:'profile-placeholder', variant:'circular', width:44, height:44}),
+    h(C.Skeleton, {className:'profile-placeholder', shape:'circle', width:44, height:44}),
     h('div', null,
       h(C.Skeleton, {'data-part':'title', width:'42%', height:14}),
       h(C.Skeleton, {'data-part':'line', width:'100%', height:10}),
@@ -2050,10 +2050,10 @@ test('Skeleton shapes and motion work with only the public stylesheet', {tag:['@
 test('Skeleton props configure shape, dimensions and animation', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const markup = renderToStaticMarkup(h('div', {style:{width:200}},
     h(C.Skeleton, {id:'skeleton-default', width:'50%', height:24}),
-    h(C.Skeleton, {id:'skeleton-circle', variant:'circular', width:44, height:44, animation:false}),
+    h(C.Skeleton, {id:'skeleton-circle', shape:'circle', width:44, height:44, animation:false}),
     h(C.Skeleton, {
       id:'skeleton-wave',
-      variant:'rounded',
+      shape:'rounded',
       width:80,
       height:'18px',
       animation:'wave',

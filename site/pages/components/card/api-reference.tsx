@@ -6,9 +6,17 @@ export function APIReference() {
     <Section
       id="card-api"
       numbered={false}
-      title="CardTitle API"
+      title="Card API"
       description={"Card는 article을 렌더링하며 ref도 article을 가리킵니다. CardTitle, CardDescription, CardLabel, CardFooter를 배치해 제목과 본문, 하단 내용을 구성합니다. 각 슬롯의 ref는 렌더링한 요소를 가리킵니다."}
     >
+      <ReferenceTable
+        label="Card 속성"
+        contracts="Card"
+        rows={[
+          ["shape", "square", "square는 각진 모서리, rounded는 8px 둥근 모서리입니다. 다른 반경은 style의 borderRadius로 지정합니다."],
+          ["ref", "undefined", "카드 article을 가리킵니다."],
+        ]}
+      />
       <ReferenceTable
         label="CardTitle 속성"
         contracts="CardTitle"

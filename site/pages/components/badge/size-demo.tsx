@@ -181,7 +181,7 @@ export function BadgeSizeDemos() {
                 color="primary"
                 size="sm"
                 variant="fill"
-                rounded
+                shape="pill"
                 aria-hidden
                 max={99}
               >
@@ -222,7 +222,7 @@ export function BadgeExample() {
       <Badge><Icon name="pause-circle" />보류</Badge>
       <Badge color="danger"><Icon name="x-circle" />오류</Badge>
       <Badge color="primary">NEW</Badge>
-      <Badge color="success" rounded>무료배송</Badge>
+      <Badge color="success" shape="pill">무료배송</Badge>
     </div>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
       <IconButton label="알림, 읽지 않은 알림 있음">
@@ -231,7 +231,7 @@ export function BadgeExample() {
         </BadgeAnchor>
       </IconButton>
       <IconButton label="배송 알림, 124개">
-        <BadgeAnchor badge={<Badge color="primary" size="sm" variant="fill" rounded aria-hidden max={99}>124</Badge>} offset={{ bottom: -4, right: -8 }}>
+        <BadgeAnchor badge={<Badge color="primary" size="sm" variant="fill" shape="pill" aria-hidden max={99}>124</Badge>} offset={{ bottom: -4, right: -8 }}>
           <Icon name="package" />
         </BadgeAnchor>
       </IconButton>

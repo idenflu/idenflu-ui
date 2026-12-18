@@ -511,7 +511,7 @@ export function TableDemos() {
                   <div className="site-table-person">
                     <Avatar
                       size="sm"
-                      variant="circle"
+                      shape="circle"
                       color={member.status === "활성" ? "primary" : "neutral"}
                       aria-hidden="true"
                     >

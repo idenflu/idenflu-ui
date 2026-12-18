@@ -160,7 +160,7 @@
 | `size` | `'sm' \| 'md' \| 'lg'` | 상위 크기 또는 `md` | 상위 `data-size`를 따르며 명시하면 해당 배지의 크기를 우선합니다. |
 | `color` | `'neutral' \| 'primary' \| 'success' \| 'warning' \| 'danger'` | `'neutral'` | 표시할 정보의 의미에 맞는 색상입니다. |
 | `variant` | `'default' \| 'fill'` | `'default'` | 연한 배경 또는 상태색으로 채운 배경입니다. |
-| `rounded` | `boolean` | `false` | 라벨과 숫자 배지의 양끝을 둥글게 표시합니다. |
+| `shape` | `'rounded' \| 'pill'` | `'rounded'` | `rounded`는 `--control-radius`를 따르고 `pill`은 라벨과 숫자 배지의 양끝을 둥글게 표시합니다. `dot`에는 지정하지 않습니다. |
 | `dot` | `boolean` | `false` | 내용 없이 채워진 원을 표시합니다. 점의 지름은 SM·MD·LG 순서로 6·8·10px입니다. |
 | `max` | `number` | — | `children`가 숫자이고 이 값보다 크면 `max+`를 표시합니다. 같은 값과 더 작은 값은 그대로 둡니다. |
 | `children` | `ReactNode` | — | 짧은 문구, 숫자 또는 문구와 함께 쓰는 장식 아이콘입니다. |
@@ -717,7 +717,7 @@ function pickerToUtc(value: string | null): string | null {
 
 ## Skeleton
 
-`Skeleton`은 로딩 중에 콘텐츠 영역을 미리 표시합니다. `variant`는 `rectangular`(기본값), `circular`, `rounded`를 지원합니다. `width`와 `height`에는 픽셀 단위 숫자나 CSS 문자열을 전달합니다. `style`에 같은 크기 속성이 있으면 `style` 값이 적용됩니다.
+`Skeleton`은 로딩 중에 콘텐츠 영역을 미리 표시합니다. `shape`는 `square`(기본값), `rounded`, `circle`을 지원합니다. `width`와 `height`에는 픽셀 단위 숫자나 CSS 문자열을 전달합니다. `style`에 같은 크기 속성이 있으면 `style` 값이 적용됩니다.
 
 `animation`은 `pulse`(기본값), `wave`, `false`를 지원합니다. 움직임 줄이기 설정에서는 정적으로 표시됩니다. 로딩 안내가 필요한 경우 바깥 요소에 `role="status"`와 상태 설명을 지정합니다.
 
@@ -725,8 +725,8 @@ function pickerToUtc(value: string | null): string | null {
 import { Skeleton } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
-<Skeleton variant="circular" width={44} height={44} />
-<Skeleton variant="rounded" width="100%" height={24} animation="wave" />
+<Skeleton shape="circle" width={44} height={44} />
+<Skeleton shape="rounded" width="100%" height={24} animation="wave" />
 <Skeleton width="72%" height={10} animation={false} />
 ```
 
@@ -952,7 +952,7 @@ import { Alert, AlertDescription, AlertTitle, Button } from '@idenflu/idf-ui-rea
 
 `closable` 칩은 본문을 라벨로 표시하며 X만 포커스와 클릭을 받습니다. 삭제 동작은 `onRemove`로 연결하고, `removeLabel`에는 `홍길동 제거`처럼 항목과 동작을 함께 설명하는 이름을 지정합니다. `disabled`는 X 버튼에 적용됩니다. `onClick`, `onClickCapture`, `aria-pressed`, `type`은 일반 칩의 본문 버튼에서 사용합니다.
 
-`size="sm | md | lg"`의 기본 높이는 각각 20·24·28px이며 기본값은 `md`입니다. 긴 라벨이 줄바꿈되면 높이가 늘어날 수 있습니다. `rounded`는 알약 형태를 적용합니다. 색상은 `color="neutral | primary | secondary | success | warning | danger"`로 지정합니다.
+`size="sm | md | lg"`의 기본 높이는 각각 20·24·28px이며 기본값은 `md`입니다. 긴 라벨이 줄바꿈되면 높이가 늘어날 수 있습니다. 기본 `shape="rounded"`는 `--control-radius`를 따르고 `shape="pill"`은 알약 형태를 적용합니다. 색상은 `color="neutral | primary | secondary | success | warning | danger"`로 지정합니다.
 
 `className`은 바깥 요소의 `idsChip-root` 및 변형 클래스에 추가됩니다. `ref`는 일반 칩에서는 본문 버튼을, `closable` 칩에서는 X 버튼을 가리킵니다. 기본 버튼 타입은 `button`입니다.
 
@@ -996,7 +996,7 @@ export function ChipExample() {
       <fieldset>
         <legend>수신자</legend>
         {recipients.map(name => (
-          <Chip key={name} rounded closable removeLabel={`${name} 제거`}
+          <Chip key={name} shape="pill" closable removeLabel={`${name} 제거`}
             onRemove={() => {
               setRecipients(current => current.filter(item => item !== name));
               recipientInput.current?.focus();
@@ -1031,7 +1031,7 @@ import { Divider } from '@idenflu/idf-ui-react';
 `Card`는 `article`을 렌더링하며 `CardLabel`, `CardTitle`, `CardDescription`, `CardFooter`를 조합할 수 있습니다. 각 하위 컴포넌트는 일반 HTML 속성과 `className`을 받습니다. 제목은 기본 `h3`이며 `as="h2"`처럼 문서 계층에 맞게 변경할 수 있습니다.
 
 ```tsx
-<Card radius={8}>
+<Card shape="rounded">
   <CardLabel>PROJECT</CardLabel>
   <CardTitle as="h2">디자인 시스템</CardTitle>
   <CardDescription>공통 기준을 만듭니다.</CardDescription>
@@ -1039,7 +1039,7 @@ import { Divider } from '@idenflu/idf-ui-react';
 </Card>
 ```
 
-`radius`는 숫자(px) 또는 CSS 값 문자열을 받으며 기본값은 `0px`입니다. `style.borderRadius`를 함께 지정하면 `style`이 우선합니다. 루트와 하위 요소는 각각 `.idsCard-root`, `.idsCard-label`, `.idsCard-title`, `.idsCard-description`, `.idsCard-footer`로 선택합니다. 일반 `h3`와 `p`에 카드 제목과 설명 스타일을 적용하려면 해당 하위 컴포넌트나 클래스를 사용합니다.
+`shape`는 `square`(기본값, 모서리 0px)와 `rounded`(8px)를 지원합니다. 다른 반경은 `style={{ borderRadius: 12 }}`처럼 `style`로 지정하며 `style`이 `shape`보다 우선합니다. 루트와 하위 요소는 각각 `.idsCard-root`, `.idsCard-label`, `.idsCard-title`, `.idsCard-description`, `.idsCard-footer`로 선택합니다. 일반 `h3`와 `p`에 카드 제목과 설명 스타일을 적용하려면 해당 하위 컴포넌트나 클래스를 사용합니다.
 
 ## Grid·GridItem
 

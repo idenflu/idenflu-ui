@@ -340,7 +340,7 @@ export function RoleManagementPage({
           {selected && draft ? (
             <>
               <header className="layout-role-header">
-                <Avatar variant="circle" color="neutral">
+                <Avatar shape="circle" color="neutral">
                   <Icon name="shield-check" />
                 </Avatar>
                 <div>

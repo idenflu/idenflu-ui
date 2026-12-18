@@ -3,7 +3,7 @@ const { addPackageStyles } = require('./package-styles.cjs');
 const React = require('../packages/react/node_modules/react');
 const { renderToStaticMarkup } = require('../packages/react/node_modules/react-dom/server');
 
-test('card parts use the public stylesheet and radius respects defaults and overrides', { tag: ['@theme', '@mobile'] }, async ({ page, isMobile }, testInfo) => {
+test('card parts use the public stylesheet and shape respects defaults and style overrides', { tag: ['@theme', '@mobile'] }, async ({ page, isMobile }, testInfo) => {
   const { Card, CardTitle, CardDescription, CardLabel, CardFooter } = require('../packages/react/dist/index.cjs');
   const h = React.createElement;
   const markup = renderToStaticMarkup(h(React.Fragment, null,
@@ -15,9 +15,9 @@ test('card parts use the public stylesheet and radius respects defaults and over
       h(CardFooter, null,
         h('span', { id: 'footer-start', style: { width: 150 } }, 'Footer start'),
         h('span', { id: 'footer-end', style: { width: 150 } }, 'Footer end'))),
-    h(Card, { id: 'number', radius: 8 }),
-    h(Card, { id: 'string', radius: '1rem' }),
-    h(Card, { id: 'style', radius: 8, style: { borderRadius: 3 } }),
+    h(Card, { id: 'rounded', shape: 'rounded' }),
+    h(Card, { id: 'string', style: { borderRadius: '1rem' } }),
+    h(Card, { id: 'style', shape: 'rounded', style: { borderRadius: 3 } }),
   ));
   await page.goto('/tests/fixtures/blank.html');
   const theme = testInfo.project.use.colorScheme;
@@ -32,7 +32,7 @@ test('card parts use the public stylesheet and radius respects defaults and over
   await expect(card).toHaveCSS('padding', '24px');
   await expect(card).toHaveCSS('border-top-width', '1px');
   await expect(card).toHaveCSS('background-color', theme === 'dark' ? 'rgb(41, 41, 41)' : 'rgb(255, 255, 255)');
-  await expect(page.locator('#number')).toHaveCSS('border-radius', '8px');
+  await expect(page.locator('#rounded')).toHaveCSS('border-radius', '8px');
   await expect(page.locator('#string')).toHaveCSS('border-radius', '16px');
   await expect(page.locator('#style')).toHaveCSS('border-radius', '3px');
   const title = card.getByRole('heading', { level: 2, name: 'Title', exact: true });

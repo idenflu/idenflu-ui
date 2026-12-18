@@ -82,9 +82,9 @@ test('disabled chips have a separate section and reject interaction', {tag:['@th
   await expect(section(page, '사이즈').getByRole('button', {name:'SM', exact:true})).toBeFocused();
 });
 
-test('rounded chips keep their shape when selected using the keyboard', {tag:'@theme'}, async ({page}) => {
+test('pill chips keep their shape when selected using the keyboard', {tag:'@theme'}, async ({page}) => {
   await page.goto(url);
-  const round = page.getByRole('button',{name:'라운드 선택',exact:true});
+  const round = page.getByRole('button',{name:'알약 선택',exact:true});
   await round.press('Space');
   await expect(round).toHaveAttribute('aria-pressed','true');
   const radius = await round.evaluate(el => ({radius:parseFloat(getComputedStyle(el).borderTopLeftRadius),height:el.getBoundingClientRect().height}));
