@@ -70,17 +70,20 @@ test('Box turns CSS props into inline styles with pixel numbers and removes them
     const expected = {
       boxSizing: 'border-box', display: 'flex', width: '320px', minWidth: '10px', maxWidth: '100%',
       height: '50vh', minHeight: '40px', maxHeight: '400px', marginBlock: '6px', marginInline: 'auto',
-      paddingBlock: '8px', paddingInline: '12px', gap: '8px', rowGap: '4px', columnGap: '2px',
+      paddingBlock: '8px', paddingInline: '12px', rowGap: '4px', columnGap: '2px',
       alignItems: 'center', alignSelf: 'stretch', justifyContent: 'space-between', justifyItems: 'start',
       justifySelf: 'end', flexBasis: '120px', flexDirection: 'column', flexGrow: '1',
       flexShrink: '0', flexWrap: 'wrap', gridTemplateColumns: '1fr 2fr', gridTemplateRows: 'auto',
       gridColumn: '1 / -1', gridRow: 'span 2', backgroundColor: 'white', color: 'black',
-      borderRadius: '4px', overflow: 'hidden', overflowX: 'auto', overflowY: 'scroll',
+      borderRadius: '4px', overflowX: 'auto', overflowY: 'scroll',
     };
     for (const [name, value] of Object.entries(expected)) assert.equal(box.style[name], value, name);
+    // Longhands follow their shorthand, so the shorthand reports their values.
+    assert.match(box.style.gap, /^(8px|4px 2px)$/);
+    assert.match(box.style.overflow, /^(hidden|auto scroll)$/);
     assert.match(box.getAttribute('style'), /margin: 4px/);
     assert.match(box.getAttribute('style'), /padding: 16px/);
-    assert.match(box.getAttribute('style'), /flex: 1 1 auto/);
+    assert.match(box.getAttribute('style'), /flex: 1 (1 auto|0 120px)/);
     assert.match(box.getAttribute('style'), /border: 1px solid red/);
     for (const name of Object.keys(props)) assert.equal(box.hasAttribute(name.toLowerCase()), false, name);
   } finally { await f.dispose(); }

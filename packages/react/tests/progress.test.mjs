@@ -189,7 +189,7 @@ test('SegmentedProgress exposes completed steps as a labelled progressbar', asyn
     assert.equal(progress.getAttribute('aria-valuemax'), '5');
     assert.equal(progress.getAttribute('aria-valuenow'), '3');
     assert.equal(progress.style.gap, '4px');
-    assert.equal(progress.style.gridTemplateColumns, 'repeat(5, minmax(0, 1fr))');
+    assert.equal(progress.style.gridTemplateColumns.replace('0px', '0'), 'repeat(5, minmax(0, 1fr))');
     assert.equal(progress.dataset.flow, 'signup');
     const segments = [...progress.children];
     assert.equal(segments.length, 5);
@@ -228,7 +228,7 @@ test('SegmentedProgress normalizes totals to positive integers and clamps the va
       assert.equal(progress.getAttribute('aria-valuenow'), String(now), message);
       assert.equal(progress.children.length, total, message);
       assert.equal(progress.querySelectorAll('[data-complete]').length, now, message);
-      assert.equal(progress.style.gridTemplateColumns, `repeat(${total}, minmax(0, 1fr))`, message);
+      assert.equal(progress.style.gridTemplateColumns.replace('0px', '0'), `repeat(${total}, minmax(0, 1fr))`, message);
     }
   } finally { await f.dispose(); }
 });
