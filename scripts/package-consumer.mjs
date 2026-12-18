@@ -40,6 +40,9 @@ export async function verifyInstalledPackage({ reactVersions, packFrom = package
       assert.ok(packed.files.some(file => file.path === `dist/${name}`), `tarball includes ${name}`);
     }
     assert.ok(packed.files.every(file => !/^(?:src|site|node_modules)\//.test(file.path)), 'tarball excludes implementation and docs site sources');
+    for (const path of ['skills/ds-use/SKILL.md', 'skills/ds-use/scripts/inspect-package.mjs']) {
+      assert.ok(packed.files.some(file => file.path === path), `tarball includes ${path}`);
+    }
     // Pack once. Every React version installs these exact bytes in its own project.
     const archive = join(temporary, packed.filename);
     for (const version of versions) {
@@ -75,6 +78,9 @@ async function verifyConsumer(consumer, archive, packageVersion, version, run) {
   assert.equal(await installedVersion('@idenflu/idf-ui-react'), packageVersion);
   assert.equal(await installedVersion('react'), version);
   assert.equal(await installedVersion('react-dom'), version);
+  // Apps link the bundled ds-use skill from node_modules, so its tool must work from the installed package.
+  const inspected = JSON.parse(run(process.execPath, [join(installed, 'skills/ds-use/scripts/inspect-package.mjs'), '@idenflu/idf-ui-react', consumer]));
+  assert.equal(inspected.version, packageVersion);
 
   const fixture = join(consumer, 'package-consumer.fixture.cjs');
   await cp(join(packageRoot, 'tests/package-consumer.fixture.cjs'), fixture);

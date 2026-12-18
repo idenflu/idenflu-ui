@@ -1,6 +1,6 @@
 # 디자인 시스템 스킬
 
-이 저장소에서 Codex는 [공통 스킬 폴더](../../.agents/skills/)를 사용합니다. [Claude Code용 폴더](../../.claude/skills/)의 각 스킬은 같은 원본으로 연결됩니다. 원본을 한 곳에서 관리하려면 심볼릭 링크를 유지하세요.
+이 저장소에서 Codex는 [공통 스킬 폴더](../../.agents/skills/)를 사용합니다. [Claude Code용 폴더](../../.claude/skills/)의 각 스킬은 같은 원본으로 연결됩니다. 원본을 한 곳에서 관리하려면 심볼릭 링크를 유지하세요. 소비 앱에서 쓰는 `ds-use`의 원본은 패키지와 함께 게시되도록 [packages/react/skills/ds-use](../../packages/react/skills/ds-use/)에 두고, `.agents/skills/ds-use`는 이 폴더로 연결합니다.
 
 ## 사용 예시
 
@@ -10,7 +10,7 @@
 | [개발](../../.agents/skills/ds-component/SKILL.md) | `$ds-component Table에 숫자 정렬 옵션을 추가하고 DataGrid에 미치는 영향도 검증해줘.` |
 | [문서](../../.agents/skills/ds-docs/SKILL.md) | `$ds-docs Avatar 복사 코드와 실행 예제, API 표를 맞춰줘.` |
 | [시안](../../.agents/skills/ds-ideate/SKILL.md) | `$ds-ideate Table 헤더와 합계 행 시안 3개를 같은 데이터로 비교해줘.` |
-| [앱 적용](../../.agents/skills/ds-use/SKILL.md) | `$ds-use 이 앱에 설치된 디자인 시스템으로 멤버 검색 화면을 만들어줘.` |
+| [앱 적용](../../packages/react/skills/ds-use/SKILL.md) | `$ds-use 이 앱에 설치된 디자인 시스템으로 멤버 검색 화면을 만들어줘.` |
 
 Claude Code에서는 같은 이름 앞에 `/`를 붙입니다. 예를 들어 `/ds-audit Dialog의 닫기 버튼을 검수해줘`로 요청합니다.
 
@@ -37,12 +37,20 @@ node scripts/design-system.mjs
 
 ## 외부 앱에서 사용
 
-[ds-use 폴더](../../.agents/skills/ds-use/) 전체를 앱의 `.agents/skills/ds-use/` 또는 `.claude/skills/ds-use/`로 복사합니다. 이 스킬은 단독으로 사용할 수 있습니다.
+`ds-use`는 `@idenflu/idf-ui-react` 패키지의 `skills/ds-use/`로 함께 게시합니다. 앱에서는 설치된 패키지의 폴더를 Claude Code와 Codex의 스킬 폴더에 연결하므로 패키지를 업데이트하면 스킬도 같은 버전으로 바뀝니다. 연결 방법과 Windows·Yarn PnP의 복사 방식은 [패키지 안내의 에이전트 스킬](../../packages/react/README.md#에이전트-스킬)을 따릅니다.
+
+```sh
+mkdir -p .claude/skills .agents/skills
+ln -s ../../node_modules/@idenflu/idf-ui-react/skills/ds-use .claude/skills/ds-use
+ln -s ../../node_modules/@idenflu/idf-ui-react/skills/ds-use .agents/skills/ds-use
+```
+
+스킬 문구만 고친 경우에도 앱에는 다음 패키지 게시부터 반영됩니다. 이 스킬은 저장소 없이 단독으로 사용할 수 있어야 하므로 이 저장소의 경로나 명령에 의존하지 않습니다.
 
 Node 앱에서는 다음처럼 실제 설치된 패키지의 버전과 공개 경로를 확인할 수 있습니다. 마지막 인수는 기준 앱 디렉터리입니다.
 
 ```sh
-node .agents/skills/ds-use/scripts/inspect-package.mjs @idenflu/idf-ui-react .
+node node_modules/@idenflu/idf-ui-react/skills/ds-use/scripts/inspect-package.mjs @idenflu/idf-ui-react .
 ```
 
 도구는 지정한 앱부터 상위 폴더까지 가장 가까운 `node_modules`의 설치 정보를 읽습니다. PnP 또는 번들러 별칭을 사용한다면 앱의 실제 모듈 해석 결과도 확인합니다.

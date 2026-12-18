@@ -134,6 +134,18 @@ import './overrides.css';
 
 `Icon`과 `IconButton`으로 아이콘을 표시합니다. 지원 이름·상태별 사용·접근성 기준과 예시는 [React 아이콘 참조](https://github.com/idenflu/idenflu-ui/blob/main/docs/reference/icons.md)에 정리했습니다.
 
+## 에이전트 스킬
+
+패키지에는 앱에서 이 디자인 시스템으로 화면을 만들 때 쓰는 `ds-use` 스킬이 `skills/ds-use/`에 들어 있습니다. 앱 저장소 루트에서 설치된 패키지의 스킬 폴더를 Claude Code(`.claude/skills/`)와 Codex(`.agents/skills/`)에 연결합니다.
+
+```sh
+mkdir -p .claude/skills .agents/skills
+ln -s ../../node_modules/@idenflu/idf-ui-react/skills/ds-use .claude/skills/ds-use
+ln -s ../../node_modules/@idenflu/idf-ui-react/skills/ds-use .agents/skills/ds-use
+```
+
+두 링크를 앱 저장소에 커밋하면 패키지를 설치하거나 업데이트할 때 스킬도 설치한 버전으로 바뀝니다. 설치 전에는 링크 대상이 없어 스킬이 보이지 않습니다. `node_modules`가 앱 폴더보다 위에 있는 워크스페이스에서는 링크 경로의 `../` 수를 맞춥니다. 심볼릭 링크를 쓸 수 없는 Windows 환경이나 `node_modules`가 없는 Yarn PnP에서는 폴더를 복사하고, 패키지를 업데이트할 때 다시 복사합니다.
+
 ## 문서와 개발
 
 컴포넌트 구현과 CSS는 `src/components/<component>/`, 공통 토큰·폰트·기본 스타일·선택적 초기화는 `src/styles/`, 내부 공통 훅·타입은 `src/shared/`에서 관리합니다. 결합 순서는 `scripts/styles.mjs`에 명시하며 빌드 시 누락된 CSS·토큰·에셋을 검사합니다. 문서용 도구·검사·예제는 저장소의 `site/`에서 관리합니다. 이 폴더의 `npm run build`·`npm run typecheck`·`npm test`는 라이브러리만 대상으로 하며 문서 사이트 소스를 읽지 않습니다. 문서 명령은 저장소 루트에서 `npm run site:build`·`npm run site:check`·`npm run test:site`·`npm run example:build`로 실행합니다.

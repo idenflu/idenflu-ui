@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
@@ -63,6 +63,12 @@ test('invalid system paths and unavailable style exports fail early', t => {
   assert.throws(() => designSystem(dir), /devServer/);
 });
 
+test('ds-use ships in the package and the repository agents link to that copy', () => {
+  const source = realpathSync(join(root, 'packages/react/skills/ds-use'));
+  for (const folder of ['.agents/skills/ds-use', '.claude/skills/ds-use']) assert.equal(realpathSync(join(root, folder)), source, folder);
+  assert.ok(JSON.parse(readFileSync(join(root, 'packages/react/package.json'), 'utf8')).files.includes('skills'));
+});
+
 test('ds-use works independently and finds the nearest installed version without loading it', t => {
   const dir = workspace(t);
   const app = join(dir, 'apps', 'shop');
@@ -70,7 +76,7 @@ test('ds-use works independently and finds the nearest installed version without
   const install = (base, version) => json(join(base, 'node_modules', name, 'package.json'), {
     name, version, exports: { '.': { types: './ui.d.ts', default: './missing.js' } },
   });
-  cpSync(join(root, '.agents/skills/ds-use'), join(dir, 'ds-use'), { recursive: true });
+  cpSync(join(root, 'packages/react/skills/ds-use'), join(dir, 'ds-use'), { recursive: true });
   mkdirSync(app, { recursive: true });
   const inspect = () => JSON.parse(execFileSync(process.execPath,
     ['ds-use/scripts/inspect-package.mjs', name, app], { cwd: dir, encoding: 'utf8' }));
