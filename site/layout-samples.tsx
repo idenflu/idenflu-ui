@@ -280,7 +280,7 @@ function WorkspaceTabsToolbar({
         </div>
       )}
       <DropdownMenu
-        align="end"
+        placement="bottom-end"
         label="열린 탭과 탭 관리"
         trigger={
           <Button variant="outline">
@@ -1059,10 +1059,10 @@ export function SidebarLayoutSample() {
             <span>메뉴 및 프로젝트 검색</span>
             <kbd>⌘ K</kbd>
           </Button>
-          <ThemeControl tooltipPosition="bottom" />
+          <ThemeControl tooltipPlacement="bottom" />
           <div className="layout-notification-popover">
             <Popover
-              align="end"
+              placement="bottom-end"
               open={notificationOpen}
               onOpenChange={setNotificationOpen}
               label="업무 알림"
@@ -1195,13 +1195,13 @@ export function SidebarLayoutSample() {
           </div>
           <div className="layout-account-menu">
             <DropdownMenu
-              align="end"
+              placement="bottom-end"
               label="사용자 메뉴"
               trigger={
                 <Button variant="outline">
                   <Avatar
                     size="sm"
-                    variant="circle"
+                    shape="circle"
                     color="neutral"
                     aria-hidden="true"
                   >
@@ -1268,7 +1268,7 @@ export function SidebarLayoutSample() {
           label="열린 업무 화면"
           value={active}
           onValueChange={activate}
-          onTabClose={closeTab}
+          onClose={closeTab}
           items={workspaceTabItems}
         />
       </main>
@@ -1596,7 +1596,7 @@ export function SidebarLayoutSample() {
           {accountOpen && (
             <>
               <div className="layout-profile">
-                <Avatar size="lg" variant="circle" color="neutral">
+                <Avatar size="lg" shape="circle" color="neutral">
                   {Array.from(currentMember.name)[0]}
                 </Avatar>
               </div>

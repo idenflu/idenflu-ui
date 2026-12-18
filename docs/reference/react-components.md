@@ -15,7 +15,8 @@
 - [숨김 라벨](#숨김-라벨)
 - [Button 비활성 상태](#button-비활성-상태)
 - [IconButton](#iconbutton)
-- [Popover·DropdownMenu 정렬](#popoverdropdownmenu-정렬)
+- [팝업 위치](#팝업-위치)
+- [열림 상태](#열림-상태)
 - [DropdownMenu 구분선과 위험 항목](#dropdownmenu-구분선과-위험-항목)
 - [TimePicker](#timepicker)
 - [Tabs](#tabs)
@@ -160,13 +161,13 @@
 | `size` | `'sm' \| 'md' \| 'lg'` | 상위 크기 또는 `md` | 상위 `data-size`를 따르며 명시하면 해당 배지의 크기를 우선합니다. |
 | `color` | `'neutral' \| 'primary' \| 'success' \| 'warning' \| 'danger'` | `'neutral'` | 표시할 정보의 의미에 맞는 색상입니다. |
 | `variant` | `'default' \| 'fill'` | `'default'` | 연한 배경 또는 상태색으로 채운 배경입니다. |
-| `rounded` | `boolean` | `false` | 라벨과 숫자 배지의 양끝을 둥글게 표시합니다. |
+| `shape` | `'rounded' \| 'pill'` | `'rounded'` | `rounded`는 `--control-radius`를 따르고 `pill`은 라벨과 숫자 배지의 양끝을 둥글게 표시합니다. `dot`에는 지정하지 않습니다. |
 | `dot` | `boolean` | `false` | 내용 없이 채워진 원을 표시합니다. 점의 지름은 SM·MD·LG 순서로 6·8·10px입니다. |
 | `max` | `number` | — | `children`가 숫자이고 이 값보다 크면 `max+`를 표시합니다. 같은 값과 더 작은 값은 그대로 둡니다. |
 | `children` | `ReactNode` | — | 짧은 문구, 숫자 또는 문구와 함께 쓰는 장식 아이콘입니다. |
 | `className` | `string` | — | 배지에 추가할 CSS 클래스입니다. |
 
-`dot`을 사용하면 `color`와 `size`로 점을 설정합니다. 문구와 숫자는 `children`으로 전달합니다. `max={99}`처럼 상한을 주면 `100`은 `99+`로 표시되고, 문구·아이콘과 `0` 숨김은 그대로 화면에서 결정합니다. `id`, `title`, `aria-*`, `data-*` 같은 표시용 속성을 전달할 수 있습니다. 크기를 생략하면 가장 가까운 상위 `data-size`를 따르고 상위 설정이 없으면 `md`가 됩니다. 크기 값은 배지에만 선언하므로 `data-size`를 지정한 다른 요소에는 배지 변수가 생기지 않습니다. SM 밀도 표에서 작은 배지를 표시하려면 `size="sm"`을 지정합니다.
+`dot`을 사용하면 `color`와 `size`로 점을 설정합니다. 문구와 숫자는 `children`으로 전달합니다. `max={99}`처럼 상한을 주면 `100`은 `99+`로 표시되고, 문구·아이콘과 `0` 숨김은 그대로 화면에서 결정합니다. `id`, `title`, `aria-*`, `data-*` 같은 표시용 속성을 전달할 수 있습니다. 크기를 생략하면 가장 가까운 상위 `data-size`를 따르고 상위 설정이 없으면 `md`가 됩니다. 크기 값은 배지에만 선언하므로 `data-size`를 지정한 다른 요소에는 배지 변수가 생기지 않습니다. `size="sm"`인 표에서 작은 배지를 표시하려면 배지에도 `size="sm"`을 지정합니다.
 
 문서와 설치한 패키지는 같은 크기 규칙을 사용합니다. 다음 수치는 기본 설정 기준이며 사용자 글자 크기·행간 설정에 따라 글자와 높이가 커질 수 있습니다. 높이는 내용이 잘리지 않도록 필요한 여유를 유지합니다.
 
@@ -357,12 +358,12 @@ export function ProjectFilters() {
 
 클릭이나 Escape로 숨긴 뒤에도 트리거에 다시 호버하면 지정한 `enterDelay` 후 열립니다. 트리거에 키보드 포커스가 남아 있어도 재호버 동작을 사용할 수 있습니다.
 
-`position`으로 `top`, `bottom`, `left`, `right` 중 우선 배치 방향을 지정합니다. 기본값은 `top`입니다. 위·아래에서는 트리거의 가로 중앙, 좌·우에서는 세로 중앙에 맞춥니다. 지정한 방향의 공간이 부족하면 반대 방향을 시도하고, 화면 가장자리에서는 위치를 보정합니다.
+`placement`로 `top`, `bottom`, `left`, `right` 중 우선 배치 방향을 지정합니다. 기본값은 `top`입니다. 위·아래에서는 트리거의 가로 중앙, 좌·우에서는 세로 중앙에 맞춥니다. 지정한 방향의 공간이 부족하면 반대 방향을 시도하고, 화면 가장자리에서는 위치를 보정합니다.
 
-`enterDelay`와 `leaveDelay`는 포인터가 진입하거나 이탈한 뒤 표시·숨김까지 기다리는 밀리초이며 기본값은 각각 `0`입니다. 키보드 포커스 시에는 즉시 표시되고 포커스가 벗어나면 `leaveDelay`가 적용됩니다. Escape 또는 클릭으로 닫을 때는 즉시 숨겨집니다.
+`enterDelay`와 `leaveDelay`는 포인터가 진입하거나 이탈한 뒤 표시·숨김까지 기다리는 밀리초이며 기본값은 각각 `0`입니다. 키보드 포커스 시에는 즉시 표시되고 포커스가 벗어나면 `leaveDelay`가 적용됩니다. Escape 또는 클릭으로 닫을 때는 즉시 숨겨집니다. `open`을 지정하면 호버·포커스와 관계없이 그 값대로 표시하고, 호버·포커스·Escape·클릭은 `onOpenChange`로 요청만 전달합니다.
 
 ```tsx
-<Tooltip content="도움말" position="bottom" enterDelay={500} leaveDelay={200}>
+<Tooltip content="도움말" placement="bottom" enterDelay={500} leaveDelay={200}>
   <Button>정보</Button>
 </Tooltip>
 ```
@@ -376,7 +377,7 @@ export function ProjectFilters() {
 | `label` | `string` | 필수 | 버튼의 접근 가능한 이름입니다. |
 | `children` | `ReactNode` | 필수 | 표시할 아이콘입니다. |
 | `tooltip` | `ReactNode \| false` | `undefined` | 툴팁 내용입니다. 생략하거나 `false`를 지정하면 툴팁을 렌더링하지 않습니다. |
-| `tooltipPosition` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | 툴팁의 위치입니다. |
+| `tooltipPlacement` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | 툴팁을 표시할 방향입니다. `Tooltip`의 `placement`와 같습니다. |
 | `tooltipEnterDelay` | `number` | `0` | 포인터가 들어온 뒤 툴팁이 표시되기까지의 시간(ms)입니다. 키보드 포커스에서는 즉시 표시합니다. |
 | `tooltipLeaveDelay` | `number` | `0` | 포인터가 떠난 뒤 툴팁이 숨겨지기까지의 시간(ms)입니다. |
 | `variant` | `'default' \| 'outline' \| 'ghost'` | `'ghost'` | `Button`과 같은 외형입니다. |
@@ -391,7 +392,7 @@ import '@idenflu/idf-ui-react/styles.css';
 export function BookmarkButton() {
   const [bookmarked, setBookmarked] = useState(false);
   return <IconButton label="북마크" variant="outline" size="md"
-    tooltip="북마크 저장 상태를 전환합니다." tooltipPosition="bottom"
+    tooltip="북마크 저장 상태를 전환합니다." tooltipPlacement="bottom"
     tooltipEnterDelay={500} tooltipLeaveDelay={300}
     aria-pressed={bookmarked} onClick={() => setBookmarked(value => !value)}>
     <Icon name="bookmark" />
@@ -399,13 +400,16 @@ export function BookmarkButton() {
 }
 ```
 
-## Popover·DropdownMenu 정렬
+## 팝업 위치
 
-`align`은 팝업 패널을 트리거의 시작점·가운데·끝점에 맞춥니다. `start`와 `end`는 글의 방향을 따라 RTL에서 반대로 배치됩니다. 패널이 화면의 가로 경계를 벗어나면 위치를 자동 보정합니다.
+떠 있는 요소의 위치는 `placement` 하나로 지정합니다. 값은 공개 타입 `Placement`의 어휘(`top`·`bottom`·`left`·`right`, 그리고 각 방향 뒤에 붙는 `-start`·`-end`)를 쓰며, 각 컴포넌트는 지원하는 값만 받습니다. `-start`와 `-end`는 글의 방향을 따라 RTL에서 반대로 배치됩니다.
 
-| 속성 | 타입 | 기본값 | 적용 컴포넌트 |
+| 컴포넌트 | 지원 값 | 기본값 | 공간이 부족할 때 |
 | --- | --- | --- | --- |
-| `align` | `'start' \| 'center' \| 'end'` | `'start'` | `Popover`, `DropdownMenu` |
+| `Tooltip`·`IconButton`(`tooltipPlacement`) | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | 반대쪽이 더 넓으면 반대쪽에 표시 |
+| `Popover`, `DropdownMenu` | `'bottom-start' \| 'bottom' \| 'bottom-end'` | `'bottom-start'` | 아래 공간이 부족하고 위에 공간이 있으면 위로 표시 |
+
+`Popover`와 `DropdownMenu`는 패널을 트리거 아래의 시작점·가운데·끝점에 맞추고, 화면의 가로 경계를 벗어나면 위치를 자동 보정합니다.
 
 ```tsx
 import { useState } from 'react';
@@ -415,11 +419,11 @@ import '@idenflu/idf-ui-react/styles.css';
 export function ToolbarPopups() {
   const [view, setView] = useState('list');
   return <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-    <Popover trigger={<Button variant="outline">표시 설정</Button>} label="표시 설정" align="end">
+    <Popover trigger={<Button variant="outline">표시 설정</Button>} label="표시 설정" placement="bottom-end">
       <strong>표시 설정</strong>
       <p>목록의 추가 정보를 확인합니다.</p>
     </Popover>
-    <DropdownMenu trigger={<Button variant="outline">보기 방식</Button>} label="보기 방식" align="center" onSelect={setView}>
+    <DropdownMenu trigger={<Button variant="outline">보기 방식</Button>} label="보기 방식" placement="bottom" onSelect={setView}>
       <DropdownMenuItem value="list">목록 보기</DropdownMenuItem>
       <DropdownMenuItem value="grid">격자 보기</DropdownMenuItem>
     </DropdownMenu>
@@ -434,9 +438,22 @@ export function ToolbarPopups() {
 
 `DropdownMenu`를 Enter·Space·↓로 열면 첫 번째 활성 항목에, ↑로 열면 마지막 활성 항목에 포커스합니다. 포인터로 열면 트리거에 포커스가 남습니다. 열린 메뉴에서 문자를 입력하면 그 문자로 시작하는 다음 활성 항목으로 이동하며, 0.5초 안에 이어 입력한 문자는 하나의 검색어로 봅니다. `label`을 생략하면 트리거의 이름을 메뉴 이름으로 연결합니다.
 
+## 열림 상태
+
+`Dialog`·`Drawer`·`Popover`·`DropdownMenu`·`Tooltip`은 열림 상태를 `open`·`defaultOpen`·`onOpenChange`로 다룹니다. `open`을 지정하면 앱이 상태를 제어하며, 컴포넌트는 Escape·바깥 클릭·트리거 조작 같은 열기·닫기 요청을 `onOpenChange`로 전달하고 표시는 `open`을 따릅니다. `open`을 생략하면 컴포넌트가 상태를 직접 관리하고 `defaultOpen`(기본값 `false`)으로 처음 상태를 정합니다. 이때도 상태가 바뀔 때마다 `onOpenChange`가 호출됩니다.
+
+```tsx
+// 앱이 제어합니다.
+<Dialog open={open} onOpenChange={setOpen} aria-labelledby="settings-title">…</Dialog>
+// 처음부터 열고 Escape·배경 클릭·method="dialog" 폼 제출로 스스로 닫습니다.
+<Dialog defaultOpen onOpenChange={next => { if (!next) onDone(); }}>…</Dialog>
+// 메뉴는 스스로 열고 닫으며, 열릴 때만 앱에 알립니다.
+<DropdownMenu trigger={<Button>작업</Button>} onSelect={run} onOpenChange={next => { if (next) load(); }}>…</DropdownMenu>
+```
+
 ## DropdownMenu 구분선과 위험 항목
 
-`DropdownMenu`의 `density`는 모든 메뉴 항목의 세로 간격을 조절합니다. `sm`, `md`, `lg` 순서로 기본 최소 높이는 32px, 36px, 40px이고, 상하 패딩은 각각 4px, 8px, 12px입니다. 기본값은 `md`이며 트리거의 크기는 트리거에서 지정합니다.
+`DropdownMenu`의 `size`는 모든 메뉴 항목의 세로 간격을 조절합니다. `sm`, `md`, `lg` 순서로 기본 최소 높이는 32px, 36px, 40px이고, 상하 패딩은 각각 4px, 8px, 12px입니다. 기본값은 `md`이며 트리거의 크기는 트리거에서 지정합니다.
 
 `DropdownMenuDivider`를 일반 작업과 삭제 항목 사이에 배치합니다. `DropdownMenuItem`의 `color="danger"`는 텍스트와 아이콘을 강조하며, 생략 시 기본값은 `default`입니다. 방향키 탐색은 구분선을 건너뜁니다.
 
@@ -454,7 +471,7 @@ export function ProjectMenu() {
 
   return (
     <>
-      <DropdownMenu trigger={<Button>더보기</Button>} label="프로젝트 작업" density="sm" onSelect={setSelected}>
+      <DropdownMenu trigger={<Button>더보기</Button>} label="프로젝트 작업" size="sm" onSelect={setSelected}>
         <DropdownMenuItem value="수정">수정</DropdownMenuItem>
         <DropdownMenuItem value="복제">복제</DropdownMenuItem>
         <DropdownMenuDivider />
@@ -499,7 +516,7 @@ export function ReminderTime() {
 
 ## Tabs
 
-`Tabs`는 기본 가로형이며 `orientation="vertical"`을 지정하면 왼쪽 탭 목록과 오른쪽 내용으로 배치합니다. 가로형은 ←·→, 세로형은 ↑·↓로 이동하고 Home·End로 처음과 마지막 탭을 선택합니다. 비활성 탭은 건너뛰며 탭 전환 시 입력값을 유지합니다. `value`·`onValueChange`로 선택 상태를 제어할 수 있습니다.
+`Tabs`는 기본 가로형이며 `orientation="vertical"`을 지정하면 왼쪽 탭 목록과 오른쪽 내용으로 배치합니다. 가로형은 ←·→, 세로형은 ↑·↓로 이동하고 Home·End로 처음과 마지막 탭을 선택합니다. 비활성 탭은 건너뛰며 탭 전환 시 입력값을 유지합니다. `value`·`onValueChange`로 선택 상태를 제어할 수 있습니다. `size="sm | md | lg"`는 탭 버튼의 높이를 정하며 기본값은 `md`입니다.
 
 ```tsx
 import { Tabs } from '@idenflu/idf-ui-react';
@@ -717,7 +734,7 @@ function pickerToUtc(value: string | null): string | null {
 
 ## Skeleton
 
-`Skeleton`은 로딩 중에 콘텐츠 영역을 미리 표시합니다. `variant`는 `rectangular`(기본값), `circular`, `rounded`를 지원합니다. `width`와 `height`에는 픽셀 단위 숫자나 CSS 문자열을 전달합니다. `style`에 같은 크기 속성이 있으면 `style` 값이 적용됩니다.
+`Skeleton`은 로딩 중에 콘텐츠 영역을 미리 표시합니다. `shape`는 `square`(기본값), `rounded`, `circle`을 지원합니다. `width`와 `height`에는 픽셀 단위 숫자나 CSS 문자열을 전달합니다. `style`에 같은 크기 속성이 있으면 `style` 값이 적용됩니다.
 
 `animation`은 `pulse`(기본값), `wave`, `false`를 지원합니다. 움직임 줄이기 설정에서는 정적으로 표시됩니다. 로딩 안내가 필요한 경우 바깥 요소에 `role="status"`와 상태 설명을 지정합니다.
 
@@ -725,8 +742,8 @@ function pickerToUtc(value: string | null): string | null {
 import { Skeleton } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
-<Skeleton variant="circular" width={44} height={44} />
-<Skeleton variant="rounded" width="100%" height={24} animation="wave" />
+<Skeleton shape="circle" width={44} height={44} />
+<Skeleton shape="rounded" width="100%" height={24} animation="wave" />
 <Skeleton width="72%" height={10} animation={false} />
 ```
 
@@ -804,7 +821,7 @@ import { Icon, Select } from '@idenflu/idf-ui-react';
 
 `Tree`는 WAI-ARIA tree 패턴의 탐색 트리입니다. 루트는 `role="tree"`이고 `label`을 접근 가능한 이름으로 사용합니다. 하위 항목이 있는 노드는 `aria-expanded`를 가진 treeitem이며, 하위 목록(`role="group"`)을 `aria-owns`로 연결합니다. `href`가 있는 잎 노드는 treeitem 역할의 링크이고 현재 항목에 `aria-current="page"`를, 그 밖의 잎 노드는 `aria-current="true"`를 적용합니다. `disabled` 노드는 `aria-disabled`로 알리며 방향키 포커스는 받을 수 있지만 선택·열기·닫기는 하지 않습니다.
 
-트리 전체가 하나의 Tab 정지점입니다. Tab으로 들어가면 마지막으로 포커스한 항목, 없으면 현재 항목, 없으면 첫 항목에 포커스합니다.
+트리 전체가 하나의 Tab 정지점입니다. Tab으로 들어가면 마지막으로 포커스한 항목, 없으면 현재 항목, 없으면 첫 항목에 포커스합니다. `size="sm | md | lg"`는 항목의 높이를 정하며 기본값은 `md`입니다.
 
 | 키 | 동작 |
 | --- | --- |
@@ -847,7 +864,7 @@ const [query, setQuery] = useState(searchParams.get('q') ?? '');
 
 ## Dialog·Drawer
 
-`Dialog`는 `open`과 `onOpenChange`로 제어합니다. 안에 둔 `DialogTitle`은 자동으로 `aria-labelledby`에 연결되며, 설명은 `aria-describedby`로 연결합니다. `closeOnBackdrop`은 배경 클릭으로 닫을지 정하며 기본값은 `false`입니다. Escape는 취소로 처리합니다. `initialFocusRef`에 내부 요소의 ref를 전달하면 모달이 열린 직후 해당 요소에 포커스를 줍니다. 생략하면 브라우저의 기본 포커스를 사용하며, 이 속성은 Drawer에서도 사용할 수 있습니다.
+`Dialog`는 `open`과 `onOpenChange`로 제어하거나, `open`을 생략하고 `defaultOpen`으로 처음 상태를 정해 스스로 관리하게 합니다([열림 상태](#열림-상태)). 안에 둔 `DialogTitle`은 자동으로 `aria-labelledby`에 연결되며, 설명은 `aria-describedby`로 연결합니다. `closeOnBackdrop`은 배경 클릭으로 닫을지 정하며 기본값은 `false`입니다. Escape는 취소로 처리합니다. `initialFocusRef`에 내부 요소의 ref를 전달하면 모달이 열린 직후 해당 요소에 포커스를 줍니다. 생략하면 브라우저의 기본 포커스를 사용하며, 이 속성은 Drawer에서도 사용할 수 있습니다.
 
 `size`를 생략하면 제목·본문·버튼과 내부 여백에 맞춰 너비를 정합니다. 너비를 지정할 때는 `sm`(360px), `md`(640px), `lg`(800px) 또는 픽셀 단위 숫자를 사용합니다. 예를 들어 `size={720}`은 720px을 지정하고, `size="md"`는 기존 기본 너비인 640px을 지정합니다. 화면이 좁으면 좌우에 각각 최소 24px의 여백을 확보하도록 줄어듭니다. 600px 이하의 구분선형에서는 최소 16px씩 확보합니다.
 
@@ -931,14 +948,14 @@ import { Alert, AlertDescription, AlertTitle, Button } from '@idenflu/idf-ui-rea
 
 ## Toast
 
-`Toast`의 `severity`에는 `info`·`success`·`warning`·`danger`를 지정합니다. 기본값은 `info`입니다. 기본 알림 역할은 `status`이며 `danger`는 `alert`입니다. `action`에 전달한 재시도·실행 취소 버튼은 기본적으로 메시지 옆에, 화면 너비가 600px 이하일 때는 메시지 아래에 표시됩니다. 표시 상태와 닫기 동작은 앱에서 연결합니다.
+`Toast`의 `severity`에는 `info`·`success`·`warning`·`danger`를 지정합니다. 기본값은 `info`입니다. 기본 알림 역할은 `status`이며 `danger`는 `alert`입니다. `action`에 전달한 재시도·실행 취소 버튼은 기본적으로 메시지 옆에, 화면 너비가 600px 이하일 때는 메시지 아래에 표시됩니다. 표시 상태와 닫기 동작은 앱에서 연결합니다. `onClose`를 전달하면 닫기 버튼을 표시하고, `closeLabel`로 버튼 이름을 바꿉니다. `ToastProvider`의 `show()`에서는 `closable: false`로 닫기 버튼을 숨기고 `onClose`로 닫힘을 받습니다.
 
 기본 `variant="default"`는 왼쪽 표시선에 상태 색상을 사용합니다. `variant="fill"`은 배경 전체에 상태 색상을 적용하며 글자·닫기 버튼·ghost 동작 버튼도 함께 맞춥니다. 직접 색상을 재정의할 때는 `--toast-on-info`·`--toast-on-success`·`--toast-on-warning`·`--toast-on-danger`로 배경 위 글자색을 지정할 수 있습니다. 문서 사이트 화면 조정에서는 색상 변경 시 이 글자색을 자동으로 보정합니다.
 
 상태에 따라 완료 `check-circle`·안내 `info`·주의 `warning`·오류 `x-circle`이 기본 표시됩니다. `icon`에 다른 React 아이콘을 전달해 바꾸거나 `icon={null}`로 숨길 수 있습니다. 아이콘은 장식으로 처리하며 의미는 메시지와 알림 역할로 전달합니다.
 
 ```tsx
-<Toast severity="danger" variant="fill" onDismiss={dismissToast}
+<Toast severity="danger" variant="fill" onClose={dismissToast}
   action={<Button variant="ghost" onClick={retrySave}>다시 시도</Button>}>
   저장하지 못했습니다. 다시 시도해주세요.
 </Toast>
@@ -950,13 +967,13 @@ import { Alert, AlertDescription, AlertTitle, Button } from '@idenflu/idf-ui-rea
 
 선택된 칩의 글자와 아이콘은 `--text-on-color`를 사용합니다. 선택 배경은 `neutral`·`secondary`에 `neutral-500`, `primary`에 `blue-500`, `success`에 `green-500`, `warning`에 `amber-500`, `danger`에 `red-500`을 사용합니다.
 
-`closable` 칩은 본문을 라벨로 표시하며 X만 포커스와 클릭을 받습니다. 삭제 동작은 `onRemove`로 연결하고, `removeLabel`에는 `홍길동 제거`처럼 항목과 동작을 함께 설명하는 이름을 지정합니다. `disabled`는 X 버튼에 적용됩니다. `onClick`, `onClickCapture`, `aria-pressed`, `type`은 일반 칩의 본문 버튼에서 사용합니다.
+`closable` 칩은 본문을 라벨로 표시하며 X만 포커스와 클릭을 받습니다. 삭제 동작은 `onClose`로 연결하고, `closeLabel`에는 `홍길동 제거`처럼 항목과 동작을 함께 설명하는 이름을 지정합니다. 닫을 수 있는 컴포넌트는 `closable`(닫기 버튼 표시)·`closeLabel`(닫기 버튼 이름)·`onClose`(닫기 처리기)를 같은 뜻으로 씁니다. `disabled`는 X 버튼에 적용됩니다. `onClick`, `onClickCapture`, `aria-pressed`, `type`은 일반 칩의 본문 버튼에서 사용합니다.
 
-`size="sm | md | lg"`의 기본 높이는 각각 20·24·28px이며 기본값은 `md`입니다. 긴 라벨이 줄바꿈되면 높이가 늘어날 수 있습니다. `rounded`는 알약 형태를 적용합니다. 색상은 `color="neutral | primary | secondary | success | warning | danger"`로 지정합니다.
+`size="sm | md | lg"`의 기본 높이는 각각 20·24·28px이며 기본값은 `md`입니다. 긴 라벨이 줄바꿈되면 높이가 늘어날 수 있습니다. 기본 `shape="rounded"`는 `--control-radius`를 따르고 `shape="pill"`은 알약 형태를 적용합니다. 색상은 `color="neutral | primary | secondary | success | warning | danger"`로 지정합니다.
 
 `className`은 바깥 요소의 `idsChip-root` 및 변형 클래스에 추가됩니다. `ref`는 일반 칩에서는 본문 버튼을, `closable` 칩에서는 X 버튼을 가리킵니다. 기본 버튼 타입은 `button`입니다.
 
-기존 선택·삭제 칩에서는 `interactive`를 빼고, 표시용 칩은 `Badge`로 옮깁니다. 기존 `variant="ghost"`는 제거하고 `density`도 제거합니다.
+기존 선택·삭제 칩에서는 `interactive`를 빼고, 표시용 칩은 `Badge`로 옮깁니다. `variant`(`"ghost"`·`"default"`)와 `density`는 제거했으므로 지정하지 않습니다.
 
 ```tsx
 import { useRef, useState } from 'react';
@@ -996,8 +1013,8 @@ export function ChipExample() {
       <fieldset>
         <legend>수신자</legend>
         {recipients.map(name => (
-          <Chip key={name} rounded closable removeLabel={`${name} 제거`}
-            onRemove={() => {
+          <Chip key={name} shape="pill" closable closeLabel={`${name} 제거`}
+            onClose={() => {
               setRecipients(current => current.filter(item => item !== name));
               recipientInput.current?.focus();
             }}>
@@ -1031,7 +1048,7 @@ import { Divider } from '@idenflu/idf-ui-react';
 `Card`는 `article`을 렌더링하며 `CardLabel`, `CardTitle`, `CardDescription`, `CardFooter`를 조합할 수 있습니다. 각 하위 컴포넌트는 일반 HTML 속성과 `className`을 받습니다. 제목은 기본 `h3`이며 `as="h2"`처럼 문서 계층에 맞게 변경할 수 있습니다.
 
 ```tsx
-<Card radius={8}>
+<Card shape="rounded">
   <CardLabel>PROJECT</CardLabel>
   <CardTitle as="h2">디자인 시스템</CardTitle>
   <CardDescription>공통 기준을 만듭니다.</CardDescription>
@@ -1039,7 +1056,7 @@ import { Divider } from '@idenflu/idf-ui-react';
 </Card>
 ```
 
-`radius`는 숫자(px) 또는 CSS 값 문자열을 받으며 기본값은 `0px`입니다. `style.borderRadius`를 함께 지정하면 `style`이 우선합니다. 루트와 하위 요소는 각각 `.idsCard-root`, `.idsCard-label`, `.idsCard-title`, `.idsCard-description`, `.idsCard-footer`로 선택합니다. 일반 `h3`와 `p`에 카드 제목과 설명 스타일을 적용하려면 해당 하위 컴포넌트나 클래스를 사용합니다.
+`shape`는 `square`(기본값, 모서리 0px)와 `rounded`(8px)를 지원합니다. 다른 반경은 `style={{ borderRadius: 12 }}`처럼 `style`로 지정하며 `style`이 `shape`보다 우선합니다. 루트와 하위 요소는 각각 `.idsCard-root`, `.idsCard-label`, `.idsCard-title`, `.idsCard-description`, `.idsCard-footer`로 선택합니다. 일반 `h3`와 `p`에 카드 제목과 설명 스타일을 적용하려면 해당 하위 컴포넌트나 클래스를 사용합니다.
 
 ## Grid·GridItem
 
@@ -1095,7 +1112,7 @@ export function ProjectForm() {
 
 기존 HTML 마크업에 패키지의 표 스타일을 적용하려면 `table`에 `idsTable-root`를, 섹션·행·셀에 각각 `idsTable-header`, `idsTable-body`, `idsTable-footer`, `idsTable-row`, `idsTable-cell`을 지정하세요. `th`에는 `idsTable-cell idsTable-headerCell`을 함께 지정합니다. 밀도는 `idsTable-sm`, `idsTable-md`, `idsTable-lg`로 지정하고, 행 hover를 켜려면 `idsTable-interactive`를 추가합니다.
 
-`Table`의 `density`는 `sm`, `md`, `lg`이며 기본값은 `md`입니다. 헤더·본문·푸터의 셀 위아래 패딩은 각각 `--space-01`(4px), `--space-02`(8px), `--space-03`(12px)입니다. 모든 밀도에 같은 글자 크기와 좌우 패딩을 적용합니다. 헤더와 푸터에는 진한 구분선을, 본문 행 사이에는 연한 구분선을 사용합니다. 본문의 마지막 행은 진한 구분선으로 마감하며, 세로 스크롤이 생기면 이 선을 숨깁니다. 열 너비는 데이터에 맞게 `colgroup`으로 정의합니다.
+`Table`의 `size`는 `sm`, `md`, `lg`이며 기본값은 `md`입니다. 헤더·본문·푸터의 셀 위아래 패딩은 각각 `--space-01`(4px), `--space-02`(8px), `--space-03`(12px)입니다. 모든 크기에 같은 글자 크기와 좌우 패딩을 적용합니다. 표는 크기를 `data-size`가 아닌 `data-density`로 표시하므로 셀 안의 `Badge`는 표 크기를 상속하지 않습니다. `Pagination`의 `size`도 `sm`, `md`, `lg`이며 페이지 버튼의 높이를 정합니다. `density`라는 이름은 `default`·`compact` 두 값만 쓰는 `DataGrid`의 행 간격에만 사용합니다. 헤더와 푸터에는 진한 구분선을, 본문 행 사이에는 연한 구분선을 사용합니다. 본문의 마지막 행은 진한 구분선으로 마감하며, 세로 스크롤이 생기면 이 선을 숨깁니다. 열 너비는 데이터에 맞게 `colgroup`으로 정의합니다.
 
 `Table`은 좁은 화면에서 가로로 스크롤할 수 있는 영역을 기본으로 제공합니다. 영역에 접근성 이름을 붙이려면 `scrollLabel`을 지정하세요. 기존 `TableContainer`를 사용하면 해당 컨테이너가 가로 스크롤을 담당합니다.
 
@@ -1137,7 +1154,7 @@ export function FileTableExample() {
     if (next.has(id)) next.delete(id); else next.add(id);
     return next;
   });
-  return <Table scrollLabel="공유 파일 목록" interactive density="sm">
+  return <Table scrollLabel="공유 파일 목록" interactive size="sm">
     <caption className="sr-only">공유 파일과 선택 상태</caption>
     <TableHeader><TableRow>
       <TableHeaderCell scope="col"><Checkbox label={<span className="sr-only">모든 파일 선택</span>}

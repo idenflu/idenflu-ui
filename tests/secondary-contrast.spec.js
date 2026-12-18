@@ -127,7 +127,7 @@ test('secondary Button, Chip states and closable remove icons keep their foregro
     ...chipColors.flatMap(color => [
       h(C.Chip, {key:`${color}-rest`, color, 'data-case':`chip ${color}`}, '필터'),
       h(C.Chip, {key:`${color}-pressed`, color, 'aria-pressed':true, 'data-case':`chip ${color} pressed`}, '필터'),
-      h(C.Chip, {key:`${color}-closable`, color, closable:true, removeLabel:`${color} 필터 제거`}, '필터'),
+      h(C.Chip, {key:`${color}-closable`, color, closable:true, closeLabel:`${color} 필터 제거`}, '필터'),
     ]),
   ]);
   const log = contrastLog();

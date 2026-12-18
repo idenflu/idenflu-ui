@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Grid, Button, Checkbox, DropdownMenu, DropdownMenuItem, Icon, MultiSelect, Popover, SearchSelect, Select, TextField } from '@idenflu/idf-ui-react';
 import { Section } from './components/Section';
-import { HiddenLabelReference, PopupAlignReference } from './convenience-api-reference';
+import { HiddenLabelReference, PopupPlacementReference } from './convenience-api-reference';
 
 const teams = [
   { value: 'design', label: '디자인' },
@@ -56,23 +56,23 @@ export function HiddenLabelDemos({ kind = 'text-field' }: { kind?: 'text-field' 
   </>;
 }
 
-const alignments = ['start', 'center', 'end'] as const;
-type PopupAlignment = typeof alignments[number];
+const placements = ['bottom-start', 'bottom', 'bottom-end'] as const;
+type PopupPlacement = typeof placements[number];
 
-function AlignedPopover({ align }: { align: PopupAlignment }) {
+function PlacedPopover({ placement }: { placement: PopupPlacement }) {
   const [open, setOpen] = React.useState(false);
   const [showDescription, setShowDescription] = React.useState(true);
 
-  return <Popover trigger={<Button variant="outline">{align}</Button>} label={`${align} 표시 설정`} align={align} open={open} onOpenChange={setOpen}>
+  return <Popover trigger={<Button variant="outline">{placement}</Button>} label={`${placement} 표시 설정`} placement={placement} open={open} onOpenChange={setOpen}>
     <div className="site-popover-body">
-      <div className="site-popover-heading"><strong>표시 설정</strong><p>트리거의 {align === 'start' ? '시작점' : align === 'center' ? '가운데' : '끝점'}에 맞춥니다.</p></div>
+      <div className="site-popover-heading"><strong>표시 설정</strong><p>트리거의 {placement === 'bottom-start' ? '시작점' : placement === 'bottom' ? '가운데' : '끝점'}에 맞춥니다.</p></div>
       <Checkbox label="설명 표시" checked={showDescription} onChange={event => setShowDescription(event.target.checked)} />
       <Button onClick={() => setOpen(false)}>적용</Button>
     </div>
   </Popover>;
 }
 
-export function PopupAlignDemos({ kind = 'popover' }: { kind?: 'popover' | 'menu' }) {
+export function PopupPlacementDemos({ kind = 'popover' }: { kind?: 'popover' | 'menu' }) {
   const [rtl, setRtl] = React.useState(false);
   const [view, setView] = React.useState('목록 보기');
   const menuItems = [
@@ -82,14 +82,14 @@ export function PopupAlignDemos({ kind = 'popover' }: { kind?: 'popover' | 'menu
   ];
 
   return <>
-    <Section id={`${kind}-align-demo`} title="트리거 기준 정렬" description="세 버튼을 각각 열어 패널의 시작점·가운데·끝점을 비교합니다. RTL을 켜면 start와 end가 글의 방향에 맞춰 바뀝니다.">
+    <Section id={`${kind}-align-demo`} title="트리거 기준 정렬" description="세 버튼을 각각 열어 placement에 따라 패널을 트리거의 시작점·가운데·끝점에 맞춘 모습을 비교합니다. RTL을 켜면 start와 end가 글의 방향에 맞춰 바뀝니다.">
       <Checkbox label="RTL 방향으로 확인" checked={rtl} onChange={event => setRtl(event.target.checked)} />
-      <div className="site-convenience-align-grid" dir={rtl ? 'rtl' : 'ltr'}>{alignments.map(align => <div key={align} className="site-convenience-align-example">
-        <h3 className="site-example-title"><code>align="{align}"</code></h3>
-        {kind === 'popover' ? <AlignedPopover align={align} /> : <DropdownMenu trigger={<Button variant="outline">{align}</Button>} label={`${align} 보기 방식`} align={align} onSelect={setView}>{menuItems.map(item => <DropdownMenuItem key={item.value} value={item.value} icon={item.icon}>{item.label}</DropdownMenuItem>)}</DropdownMenu>}
+      <div className="site-convenience-align-grid" dir={rtl ? 'rtl' : 'ltr'}>{placements.map(placement => <div key={placement} className="site-convenience-align-example">
+        <h3 className="site-example-title"><code>placement="{placement}"</code></h3>
+        {kind === 'popover' ? <PlacedPopover placement={placement} /> : <DropdownMenu trigger={<Button variant="outline">{placement}</Button>} label={`${placement} 보기 방식`} placement={placement} onSelect={setView}>{menuItems.map(item => <DropdownMenuItem key={item.value} value={item.value} icon={item.icon}>{item.label}</DropdownMenuItem>)}</DropdownMenu>}
       </div>)}</div>
       {kind === 'menu' && <p role="status" className="component-helper">선택한 보기: {view}</p>}
     </Section>
-    <PopupAlignReference kind={kind} />
+    <PopupPlacementReference kind={kind} />
   </>;
 }

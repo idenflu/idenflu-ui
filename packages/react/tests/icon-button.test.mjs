@@ -33,7 +33,7 @@ test('IconButton supplies its name and button semantics without a default toolti
     await f.render(h(IconButton, {
       ref, id: 'settings-button', label: '설정', name: 'action', value: 'settings',
       className: 'custom-action', 'data-action': 'settings', 'aria-label': '다른 이름',
-      iconOnly: false, tooltipPosition: 'bottom', tooltipEnterDelay: 500, tooltipLeaveDelay: 300,
+      iconOnly: false, tooltipPlacement: 'bottom', tooltipEnterDelay: 500, tooltipLeaveDelay: 300,
       onClick: () => clicks++,
     }, icon()));
     const button = f.container.querySelector('button');
@@ -60,7 +60,7 @@ test('IconButton supplies its name and button semantics without a default toolti
     assert.equal(f.container.querySelector('.idsTooltip-root'), null);
     assert.equal(button.hasAttribute('label'), false);
     assert.equal(button.hasAttribute('tooltip'), false);
-    assert.equal(button.hasAttribute('tooltipposition'), false);
+    assert.equal(button.hasAttribute('tooltipplacement'), false);
     assert.equal(button.hasAttribute('tooltipenterdelay'), false);
     assert.equal(button.hasAttribute('tooltipleavedelay'), false);
     assert.equal(button.hasAttribute('icononly'), false);

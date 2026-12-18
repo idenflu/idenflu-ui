@@ -1,17 +1,23 @@
 import * as React from "react";
+import { cva } from "class-variance-authority";
 
 export type CardProps = React.HTMLAttributes<HTMLElement> & {
-  /** Corner radius; numbers are interpreted as pixels. Defaults to 0px. */
-  radius?: React.CSSProperties["borderRadius"];
+  /** Corner shape. square has no radius and rounded uses 8px. Use style for other radii. */
+  shape?: "square" | "rounded";
 };
 
-export const Card = React.forwardRef<HTMLElement, CardProps>(function Card({ className, radius, style, ...props }, ref) {
+const cardClasses = cva("idsCard-root", {
+  variants: {
+    shape: { square: null, rounded: "idsCard-rounded" },
+  },
+});
+
+export const Card = React.forwardRef<HTMLElement, CardProps>(function Card({ className, shape = "square", ...props }, ref) {
   return (
     <article
       {...props}
       ref={ref}
-      className={className ? `idsCard-root ${className}` : "idsCard-root"}
-      style={radius === undefined ? style : { borderRadius: radius, ...style }}
+      className={cardClasses({ shape, className })}
     />
   );
 });

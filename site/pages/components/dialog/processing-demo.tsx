@@ -73,7 +73,7 @@ export function ProcessingDialogDemo() {
           </div>
           {operation === 'batch' && <div className="site-processing-progress">
             <div aria-hidden="true"><span>{processed} / {total}개 처리</span><strong>{Math.round(processed / total * 100)}%</strong></div>
-            <Progress value={processed} max={total} variant={complete ? 'success' : 'primary'} aria-label="프로젝트 처리 진행률" aria-valuetext={`${total}개 중 ${processed}개 처리`} />
+            <Progress value={processed} max={total} color={complete ? 'success' : 'primary'} aria-label="프로젝트 처리 진행률" aria-valuetext={`${total}개 중 ${processed}개 처리`} />
           </div>}
         </div>
       </DialogContent>

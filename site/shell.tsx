@@ -678,8 +678,8 @@ export function DocumentShell({
             </span>
           </nav>
           <div className="docs-topbar-tools">
-            <SiteSettings tooltipPosition="bottom" />
-            <ThemeControl tooltipPosition="bottom" />
+            <SiteSettings tooltipPlacement="bottom" />
+            <ThemeControl tooltipPlacement="bottom" />
             <Button
               ref={menuButton}
               className="site-menu-button"

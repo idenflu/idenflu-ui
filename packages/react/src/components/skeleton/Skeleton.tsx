@@ -2,7 +2,8 @@ import { cva } from "class-variance-authority";
 import * as React from "react";
 
 export interface SkeletonProps extends React.HTMLAttributes<HTMLSpanElement> {
-  variant?: "rectangular" | "circular" | "rounded";
+  /** Corner shape. Defaults to square. */
+  shape?: "square" | "rounded" | "circle";
   width?: number | string;
   height?: number | string;
   animation?: "pulse" | "wave" | false;
@@ -10,10 +11,10 @@ export interface SkeletonProps extends React.HTMLAttributes<HTMLSpanElement> {
 
 const skeletonClasses = cva("idsSkeleton-root", {
   variants: {
-    variant: {
-      rectangular: "idsSkeleton-rectangular",
-      circular: "idsSkeleton-circular",
+    shape: {
+      square: "idsSkeleton-square",
       rounded: "idsSkeleton-rounded",
+      circle: "idsSkeleton-circle",
     },
     animation: {
       pulse: "idsSkeleton-pulse",
@@ -22,7 +23,7 @@ const skeletonClasses = cva("idsSkeleton-root", {
     },
   },
   defaultVariants: {
-    variant: "rectangular",
+    shape: "square",
     animation: "pulse",
   },
 });
@@ -31,7 +32,7 @@ export const Skeleton = React.forwardRef<
   HTMLSpanElement,
   SkeletonProps
 >(function Skeleton({
-  variant,
+  shape,
   width,
   height,
   animation,
@@ -44,7 +45,7 @@ export const Skeleton = React.forwardRef<
       {...props}
       ref={ref}
       aria-hidden="true"
-      className={skeletonClasses({ variant, animation, className })}
+      className={skeletonClasses({ shape, animation, className })}
       style={{ width, height, ...style }}
     />
   );

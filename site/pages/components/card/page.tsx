@@ -45,9 +45,9 @@ export function CardDemos() {
       </Section>
       <Section
         title="동작이 있는 카드"
-        description="radius={8}로 모서리를 조절하고 이동할 곳을 설명하는 링크를 제공합니다."
+        description='shape="rounded"로 모서리를 둥글게 하고 이동할 곳을 설명하는 링크를 제공합니다.'
       >
-        <Card radius={8} className="site-card-sample">
+        <Card shape="rounded" className="site-card-sample">
           <CardLabel>RESOURCE</CardLabel>
           <CardTitle>컴포넌트 살펴보기</CardTitle>
           <CardDescription>
@@ -94,4 +94,4 @@ export function CardDemos() {
   );
 }
 
-export const usage = "<Card radius={8}><CardTitle>프로젝트</CardTitle><CardDescription>상세 내용</CardDescription></Card>";
+export const usage = '<Card shape="rounded"><CardTitle>프로젝트</CardTitle><CardDescription>상세 내용</CardDescription></Card>';

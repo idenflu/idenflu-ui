@@ -56,10 +56,10 @@ test('BadgeAnchor overlays dots and counts while the icon button handles focus a
 
   const countButton = section.getByRole('button', { name: /배송 알림/ });
   const countAnchor = section.locator('.idsBadgeAnchor-root').filter({ has: page.getByRole('button', { name: /배송 알림/ }) });
-  const count = countAnchor.locator('.idsBadge-rounded');
+  const count = countAnchor.locator('.idsBadge-pill');
   await expect(count).toHaveText('3');
   await expect(count).toHaveAttribute('aria-hidden', 'true');
-  const [anchorBox, single] = await boxesOf(countAnchor, ['.idsBadge-rounded']);
+  const [anchorBox, single] = await boxesOf(countAnchor, ['.idsBadge-pill']);
   expect(single.width).toBe(single.height);
   expect(single.y).toBeCloseTo(anchorBox.y - 2);
   expect(single.x + single.width).toBeCloseTo(anchorBox.x + anchorBox.width + 2);

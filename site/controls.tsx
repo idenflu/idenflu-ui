@@ -68,7 +68,7 @@ export function usePreferences() {
   }, []);
   return values;
 }
-export function SiteSettings({ tooltipPosition }: { tooltipPosition?: 'bottom' } = {}) {
+export function SiteSettings({ tooltipPlacement }: { tooltipPlacement?: 'bottom' } = {}) {
   const [open, setOpen] = React.useState(false);
   const [values, setValues] = React.useState(() => window.IdenfluPreferences.get());
   const [message, setMessage] = React.useState('');
@@ -100,7 +100,7 @@ export function SiteSettings({ tooltipPosition }: { tooltipPosition?: 'bottom' }
   }, [open]);
   const fields: [PreferenceKey, string][] = [['fontSize','글자 크기'],['lineHeight','행간'],['spacing','여백'],['controlHeight','컨트롤 높이'],['radius','모서리']];
   return <>
-    <Tooltip content="화면 조정" position={tooltipPosition}><IconButton ref={trigger} type="button" className="site-settings-open" label="화면 조정" aria-haspopup="dialog" aria-expanded={open} aria-controls="site-settings-dialog" onClick={() => open ? close() : setOpen(true)}><Icon name="settings" /></IconButton></Tooltip>
+    <Tooltip content="화면 조정" placement={tooltipPlacement}><IconButton ref={trigger} type="button" className="site-settings-open" label="화면 조정" aria-haspopup="dialog" aria-expanded={open} aria-controls="site-settings-dialog" onClick={() => open ? close() : setOpen(true)}><Icon name="settings" /></IconButton></Tooltip>
     {createPortal(<Dialog id="site-settings-dialog" open={open} modal={false} onOpenChange={next => next ? setOpen(true) : close()} aria-labelledby="react-settings-title" aria-describedby="react-settings-description">
       <header className="site-preferences-header"><div><h2 id="react-settings-title">화면 조정</h2><p id="react-settings-description">변경사항은 이 브라우저에 자동 저장됩니다.</p></div><IconButton type="button" id="site-preferences-close" label="화면 조정 닫기" onClick={close}><Icon name="x" /></IconButton></header>
       <div className="site-preferences-body" ref={body}>
@@ -147,7 +147,7 @@ export function SiteSettings({ tooltipPosition }: { tooltipPosition?: 'bottom' }
     </Dialog>, document.body)}
   </>;
 }
-export function ThemeControl({ tooltipPosition }: { tooltipPosition?: 'bottom' } = {}) {
+export function ThemeControl({ tooltipPlacement }: { tooltipPlacement?: 'bottom' } = {}) {
   const [theme, setTheme] = React.useState(() => document.documentElement.dataset.theme || 'light');
   React.useEffect(() => {
     const observer = new MutationObserver(() => setTheme(window.IdenfluTheme.get()));
@@ -155,7 +155,7 @@ export function ThemeControl({ tooltipPosition }: { tooltipPosition?: 'bottom' }
     return () => observer.disconnect();
   }, []);
   const label = `${theme === 'dark' ? '라이트' : '다크'} 모드로 전환`;
-  return <Tooltip content={label} position={tooltipPosition}><IconButton type="button" className="theme-toggle" label={label} aria-pressed={theme === 'dark'} onClick={() => selectTheme(theme === 'dark' ? 'light' : 'dark')}>
+  return <Tooltip content={label} placement={tooltipPlacement}><IconButton type="button" className="theme-toggle" label={label} aria-pressed={theme === 'dark'} onClick={() => selectTheme(theme === 'dark' ? 'light' : 'dark')}>
     <Icon name="moon" size={18} className="theme-icon-moon" />
     <Icon name="sun" size={18} className="theme-icon-sun" />
   </IconButton></Tooltip>;

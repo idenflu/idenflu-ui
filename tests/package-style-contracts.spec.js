@@ -503,8 +503,8 @@ test('DropdownMenu styles and navigates items with only the public stylesheet', 
         import {createElement as h, Fragment} from 'react';
         import {createRoot} from 'react-dom/client';
         import {Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, Icon} from './dist/index.js';
-        const renderMenu = (name, density) => h(DropdownMenu, {
-          key:name, trigger:h(Button, null, name), label:name + ' 메뉴', density, align:'end', onSelect() {},
+        const renderMenu = (name, size) => h(DropdownMenu, {
+          key:name, trigger:h(Button, null, name), label:name + ' 메뉴', size, placement:'bottom-end', onSelect() {},
         },
           h(DropdownMenuItem, {value:'edit'}, '편집'),
           h(DropdownMenuItem, {value:'share', disabled:true}, '공유'),
@@ -512,7 +512,7 @@ test('DropdownMenu styles and navigates items with only the public stylesheet', 
           h(DropdownMenuItem, {value:'delete', color:'danger', icon:h(Icon, {name:'trash'})}, '삭제'),
         );
         createRoot(document.getElementById('dropdown-fixture')).render(h(Fragment, null,
-          renderMenu('작업'), ...['sm', 'md', 'lg'].map(density => renderMenu(density, density)),
+          renderMenu('작업'), ...['sm', 'md', 'lg'].map(size => renderMenu(size, size)),
         ));
       `,
       resolveDir: resolve(__dirname, '../packages/react'),
@@ -597,8 +597,8 @@ test('Select and DropdownMenu rows reach the popup border while search keeps its
           h(SearchSelect, {label:'검색 팀', options, defaultValue:'development'}),
           h(MultiSelect, {label:'체크 팀', options, searchable:true, defaultValue:['design']}),
           h(MultiSelect, {label:'태그 팀', options, searchable:true, presentation:'inline', defaultValue:['design']}),
-          ...['sm', 'md', 'lg'].map(density => h(DropdownMenu, {
-            key:density, trigger:h(Button, null, density + ' 작업'), label:density + ' 메뉴', density, onSelect() {},
+          ...['sm', 'md', 'lg'].map(size => h(DropdownMenu, {
+            key:size, trigger:h(Button, null, size + ' 작업'), label:size + ' 메뉴', size, onSelect() {},
           },
             h(DropdownMenuItem, {value:'edit'}, '편집'),
             h(DropdownMenuDivider),
@@ -937,7 +937,7 @@ test('Divider draws its lines with only the public stylesheet', {tag:['@theme','
   expect(await pseudoStyle(vertical, '::before', 'border-top-width')).toBe('0px');
 });
 
-test('Progress variants and segments render with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+test('Progress colors and segments render with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const bars = [
     ['normal', 'primary', '8px'],
     ['thin', 'success', '4px'],
@@ -945,10 +945,10 @@ test('Progress variants and segments render with the public stylesheet', {tag:['
     ['normal', 'danger', '8px'],
   ];
   const markup = renderToStaticMarkup(h(React.Fragment, null,
-    bars.map(([thickness, variant]) => h(C.Progress, {
-      key: variant, thickness, variant, value: 60, max: 100, 'aria-label': variant,
+    bars.map(([thickness, color]) => h(C.Progress, {
+      key: color, thickness, color, value: 60, max: 100, 'aria-label': color,
     })),
-    h(C.CircleProgress, {value: 30, max: 50, variant: 'success', label: '원형 진행률'}),
+    h(C.CircleProgress, {value: 30, max: 50, color: 'success', label: '원형 진행률'}),
     h(C.SegmentedProgress, {value: 2, total: 4, label: '분할 진행률'}),
   ));
   await page.goto('/tests/fixtures/blank.html');
@@ -967,15 +967,15 @@ test('Progress variants and segments render with the public stylesheet', {tag:['
     return color;
   }, name);
   const trackColor = await token('control-border');
-  for (const [, variant, height] of bars) {
-    const bar = page.getByRole('progressbar', {name: variant, exact: true});
+  for (const [, color, height] of bars) {
+    const bar = page.getByRole('progressbar', {name: color, exact: true});
     await expect(bar).toHaveCSS('height', height);
     await expect(bar).toHaveJSProperty('position', 0.6);
     const fill = await bar.evaluate(element =>
       getComputedStyle(element).getPropertyValue('--progress-fill').trim(),
     );
     expect(fill).toBe(await page.locator('html').evaluate((root, name) =>
-      getComputedStyle(root).getPropertyValue(`--${name}`).trim(), variant));
+      getComputedStyle(root).getPropertyValue(`--${name}`).trim(), color));
   }
 
   const circle = page.getByRole('progressbar', {name: '원형 진행률'});
@@ -1012,7 +1012,7 @@ test('Tooltip uses the public stylesheet for focus, spacing and inverse colors',
         import {createRoot} from 'react-dom/client';
         import {Button, Tooltip} from './dist/index.js';
         createRoot(document.getElementById('tooltip-fixture')).render(
-          h(Tooltip, {content:'프로젝트 이름을 화면에 표시합니다.', position:'bottom'}, h(Button, null, '도움말'))
+          h(Tooltip, {content:'프로젝트 이름을 화면에 표시합니다.', placement:'bottom'}, h(Button, null, '도움말'))
         );
       `,
       resolveDir: resolve(__dirname, '../packages/react'),
@@ -1069,9 +1069,9 @@ for (const nativePopover of [true, false]) {
           import {createRoot} from 'react-dom/client';
           import {Button, Tooltip} from './dist/index.js';
           createRoot(document.getElementById('tooltip-fixture')).render(
-            ['top', 'bottom', 'left', 'right'].map(position =>
-              h('div', {key:position, style:{position:'fixed', left:'calc(50% - 30px)', top:'calc(50% - 18px)'}},
-                h(Tooltip, {content:'위치 도움말 안내', position}, h(Button, {iconOnly:position === 'top', style:{width:60}}, position))
+            ['top', 'bottom', 'left', 'right'].map(placement =>
+              h('div', {key:placement, style:{position:'fixed', left:'calc(50% - 30px)', top:'calc(50% - 18px)'}},
+                h(Tooltip, {content:'위치 도움말 안내', placement}, h(Button, {iconOnly:placement === 'top', style:{width:60}}, placement))
               )
             )
           );
@@ -1086,11 +1086,11 @@ for (const nativePopover of [true, false]) {
     await expect(page.getByRole('button')).toHaveCount(4);
     await settleFonts(page);
 
-    for (const [position, opposite] of [['top','bottom'], ['bottom','top'], ['left','right'], ['right','left']]) {
-      const button = page.getByRole('button', {name:position, exact:true});
+    for (const [placement, opposite] of [['top','bottom'], ['bottom','top'], ['left','right'], ['right','left']]) {
+      const button = page.getByRole('button', {name:placement, exact:true});
       const tooltip = button.locator('..').getByRole('tooltip', {includeHidden:true});
       await button.focus();
-      await expect(tooltip).toHaveAttribute('data-side', position);
+      await expect(tooltip).toHaveAttribute('data-side', placement);
 
       const measure = () => tooltip.evaluate(element => {
         const popup = element.getBoundingClientRect();
@@ -1103,9 +1103,9 @@ for (const nativePopover of [true, false]) {
         };
       });
       const centered = await measure();
-      const edge = position === 'top' || position === 'bottom';
+      const edge = placement === 'top' || placement === 'bottom';
       // The trigger gap follows the tooltip's block padding (--space-01).
-      expect(centered.gaps[position]).toBeCloseTo(4, 0);
+      expect(centered.gaps[placement]).toBeCloseTo(4, 0);
       expect(edge ? centered.horizontalCenter : centered.verticalCenter).toBeCloseTo(0, 0);
 
       await button.evaluate((element, side) => {
@@ -1114,7 +1114,7 @@ for (const nativePopover of [true, false]) {
         fixture.style[side] = '0';
         fixture.style[side === 'top' || side === 'bottom' ? 'left' : 'top'] = '0';
         window.dispatchEvent(new Event('resize'));
-      }, position);
+      }, placement);
       await expect(tooltip).toHaveAttribute('data-side', opposite);
       const flipped = await measure();
       expect(flipped.fits).toBe(true);
@@ -1288,7 +1288,7 @@ test('Toast adapts the action layout and keeps fill actions readable with only t
     body.innerHTML = html;
   }, renderToStaticMarkup(h(C.Toast, {
     action: h(C.Button, {variant:'ghost'}, '다시 시도'),
-    onDismiss() {},
+    onClose() {},
     ...props,
   }, '변경사항을 저장하지 못했습니다. 연결을 확인한 뒤 다시 시도해 주세요.')));
   const toast = page.locator('.idsToast-root');
@@ -1296,7 +1296,7 @@ test('Toast adapts the action layout and keeps fill actions readable with only t
   const action = toast.getByRole('button', {name:'다시 시도'});
   const dismiss = toast.getByRole('button', {name:'알림 닫기'});
 
-  await renderToast({icon:null, onDismiss:undefined, className:'custom-toast'});
+  await renderToast({icon:null, onClose:undefined, className:'custom-toast'});
   await expect(toast).toHaveClass('idsToast-root idsToast-info custom-toast');
   await expect(toast).toHaveCSS('position', 'fixed');
   if (isMobile) await expect(message).toHaveCSS('grid-column', '1 / 4');
@@ -2007,7 +2007,7 @@ test('Skeleton shapes and motion work with only the public stylesheet', {tag:['@
     'aria-label':'콘텐츠를 불러오는 중',
     style:{display:'grid', gridTemplateColumns:'44px 200px', gap:16},
   },
-    h(C.Skeleton, {className:'profile-placeholder', variant:'circular', width:44, height:44}),
+    h(C.Skeleton, {className:'profile-placeholder', shape:'circle', width:44, height:44}),
     h('div', null,
       h(C.Skeleton, {'data-part':'title', width:'42%', height:14}),
       h(C.Skeleton, {'data-part':'line', width:'100%', height:10}),
@@ -2050,10 +2050,10 @@ test('Skeleton shapes and motion work with only the public stylesheet', {tag:['@
 test('Skeleton props configure shape, dimensions and animation', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const markup = renderToStaticMarkup(h('div', {style:{width:200}},
     h(C.Skeleton, {id:'skeleton-default', width:'50%', height:24}),
-    h(C.Skeleton, {id:'skeleton-circle', variant:'circular', width:44, height:44, animation:false}),
+    h(C.Skeleton, {id:'skeleton-circle', shape:'circle', width:44, height:44, animation:false}),
     h(C.Skeleton, {
       id:'skeleton-wave',
-      variant:'rounded',
+      shape:'rounded',
       width:80,
       height:'18px',
       animation:'wave',
@@ -2249,7 +2249,7 @@ test('lists and tables size to their rows, cap overflow, or fill their flex pare
 });
 
 test('Table uses shared spacing and row colors with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
-  const renderTable = density => h(C.Table, {density, interactive: true, scrollLabel: density},
+  const renderTable = size => h(C.Table, {size, interactive: true, scrollLabel: size},
     h(C.TableHeader, null, h(C.TableRow, null, h(C.TableHeaderCell, null, '프로젝트'))),
     h(C.TableBody, null,
       h(C.TableRow, {'data-selected':true}, h(C.TableCell, null, '디자인')),

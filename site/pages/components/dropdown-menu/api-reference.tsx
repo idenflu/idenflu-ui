@@ -7,7 +7,7 @@ export function APIReference() {
       id="dropdown-menu-api"
       numbered={false}
       title="DropdownMenu API"
-      description={"DropdownMenuItem을 배치하고 항목을 구분할 때 DropdownMenuDivider를 사용합니다. 메뉴의 열림 상태는 내부에서 관리합니다."}
+      description={"DropdownMenuItem을 배치하고 항목을 구분할 때 DropdownMenuDivider를 사용합니다. 메뉴의 열림 상태는 내부에서 관리하며, open과 onOpenChange로 외부에서 제어할 수도 있습니다."}
     >
       <ReferenceTable
         label="DropdownMenu 속성"
@@ -18,8 +18,11 @@ export function APIReference() {
           ["label", "undefined", "메뉴의 접근 가능한 이름을 지정합니다. 생략하면 트리거의 이름을 메뉴 이름으로 연결합니다."],
           ["onSelect", "필수", "활성 항목을 실행하면 항목의 value를 전달하고 메뉴를 닫습니다."],
           ["ref", "undefined", "트리거와 메뉴를 감싼 루트 div를 가리킵니다."],
-          ["align", "start", "트리거를 기준으로 메뉴를 start·center·end에 맞춥니다."],
-          ["density", "md", "메뉴 항목 높이를 sm·md·lg로 정합니다."],
+          ["placement", "bottom-start", "트리거 아래에서 메뉴를 시작점(bottom-start)·가운데(bottom)·끝점(bottom-end)에 맞춥니다. 아래 공간이 부족하면 위로 엽니다."],
+          ["size", "md", "메뉴 항목 높이를 sm·md·lg로 정합니다."],
+          ["open", "undefined", "열림 상태를 외부에서 제어합니다. 생략하면 메뉴가 상태를 직접 관리합니다."],
+          ["defaultOpen", "false", "open을 생략했을 때의 처음 열림 상태입니다."],
+          ["onOpenChange", "undefined", "트리거, 항목 실행, Escape, 바깥 클릭, 포커스 이탈로 열기·닫기가 요청되면 다음 상태를 전달합니다."],
         ]}
       />
       <ReferenceTable

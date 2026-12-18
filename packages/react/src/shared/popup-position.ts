@@ -1,7 +1,12 @@
 import * as React from 'react';
 import { useClientLayoutEffect } from './use-client-layout-effect';
+import type { Placement } from './types';
 
-export type PopupAlign = 'start' | 'center' | 'end';
+/**
+ * Popover and DropdownMenu open below the trigger, aligned to its logical start,
+ * center or end, and flip above it when only that side has room.
+ */
+export type PopupPlacement = Extract<Placement, 'bottom-start' | 'bottom' | 'bottom-end'>;
 
 type PositionPopup = (anchor: HTMLElement, element: HTMLElement, view: Window, topLayer: boolean) => void;
 
@@ -76,7 +81,8 @@ export function clampPopupPosition(value: number, start: number, end: number, si
   return Math.max(start, Math.min(value, end - size));
 }
 
-export function usePopupPosition(open: boolean, align: PopupAlign, trigger: React.RefObject<HTMLElement | null>, popup: React.RefObject<HTMLElement | null>) {
+export function usePopupPosition(open: boolean, placement: PopupPlacement, trigger: React.RefObject<HTMLElement | null>, popup: React.RefObject<HTMLElement | null>) {
+  const align = placement === 'bottom' ? 'center' : placement === 'bottom-end' ? 'end' : 'start';
   const position = React.useCallback<PositionPopup>((anchor, element, view, topLayer) => {
     if (!topLayer) {
       // Measuring left:0 includes offset-parent borders, scrolling and transforms.

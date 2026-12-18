@@ -1495,12 +1495,12 @@
         "type": "React.AriaRole | undefined",
         "optional": true
       },
-      "size": {
-        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+      "shape": {
+        "type": "\"circle\" | \"square\" | undefined",
         "optional": true
       },
-      "variant": {
-        "type": "\"circle\" | \"square\" | undefined",
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
       }
     },
@@ -1525,8 +1525,8 @@
         "type": "React.Ref<HTMLSpanElement> | undefined",
         "optional": true
       },
-      "rounded": {
-        "type": "boolean | undefined",
+      "shape": {
+        "type": "\"pill\" | \"rounded\" | undefined",
         "optional": true
       },
       "size": {
@@ -1584,6 +1584,16 @@
         "optional": true
       }
     },
+    "Card": {
+      "ref": {
+        "type": "React.Ref<HTMLElement> | undefined",
+        "optional": true
+      },
+      "shape": {
+        "type": "\"rounded\" | \"square\" | undefined",
+        "optional": true
+      }
+    },
     "CardTitle": {
       "as": {
         "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | undefined",
@@ -1607,6 +1617,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "closeLabel": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "color": {
         "type": "\"danger\" | \"neutral\" | \"primary\" | \"secondary\" | \"success\" | \"warning\" | undefined",
         "optional": true
@@ -1619,7 +1633,7 @@
         "type": "React.MouseEventHandler<HTMLButtonElement> | undefined",
         "optional": true
       },
-      "onRemove": {
+      "onClose": {
         "type": "React.MouseEventHandler<HTMLButtonElement> | undefined",
         "optional": true
       },
@@ -1627,20 +1641,12 @@
         "type": "React.Ref<HTMLButtonElement> | undefined",
         "optional": true
       },
-      "removeLabel": {
-        "type": "string | undefined",
-        "optional": true
-      },
-      "rounded": {
-        "type": "boolean | undefined",
+      "shape": {
+        "type": "\"pill\" | \"rounded\" | undefined",
         "optional": true
       },
       "size": {
         "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
-        "optional": true
-      },
-      "variant": {
-        "type": "\"default\" | undefined",
         "optional": true
       }
     },
@@ -1703,6 +1709,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "defaultOpen": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "initialFocusRef": {
         "type": "React.RefObject<HTMLElement | null> | undefined",
         "optional": true
@@ -1712,12 +1722,12 @@
         "optional": true
       },
       "onOpenChange": {
-        "type": "(open: boolean) => void",
-        "optional": false
+        "type": "((open: boolean) => void) | undefined",
+        "optional": true
       },
       "open": {
-        "type": "boolean",
-        "optional": false
+        "type": "boolean | undefined",
+        "optional": true
       },
       "ref": {
         "type": "React.Ref<HTMLDialogElement> | undefined",
@@ -1777,6 +1787,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "defaultOpen": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "initialFocusRef": {
         "type": "React.RefObject<HTMLElement | null> | undefined",
         "optional": true
@@ -1786,12 +1800,12 @@
         "optional": true
       },
       "onOpenChange": {
-        "type": "(open: boolean) => void",
-        "optional": false
+        "type": "((open: boolean) => void) | undefined",
+        "optional": true
       },
       "open": {
-        "type": "boolean",
-        "optional": false
+        "type": "boolean | undefined",
+        "optional": true
       },
       "ref": {
         "type": "React.Ref<HTMLDialogElement> | undefined",
@@ -1821,28 +1835,40 @@
       }
     },
     "DropdownMenu": {
-      "align": {
-        "type": "PopupAlign | undefined",
-        "optional": true
-      },
       "children": {
         "type": "React.ReactNode",
         "optional": false
       },
-      "density": {
-        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+      "defaultOpen": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "label": {
         "type": "string | undefined",
         "optional": true
       },
+      "onOpenChange": {
+        "type": "((open: boolean) => void) | undefined",
+        "optional": true
+      },
       "onSelect": {
         "type": "(value: string) => void",
         "optional": false
       },
+      "open": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "placement": {
+        "type": "(\"bottom-end\" | \"bottom-start\" | \"bottom\") | undefined",
+        "optional": true
+      },
       "ref": {
         "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
       },
       "trigger": {
@@ -2003,10 +2029,6 @@
       }
     },
     "Popover": {
-      "align": {
-        "type": "PopupAlign | undefined",
-        "optional": true
-      },
       "children": {
         "type": "React.ReactNode",
         "optional": false
@@ -2027,6 +2049,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "placement": {
+        "type": "(\"bottom-end\" | \"bottom-start\" | \"bottom\") | undefined",
+        "optional": true
+      },
       "ref": {
         "type": "React.Ref<HTMLDivElement> | undefined",
         "optional": true
@@ -2045,6 +2071,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "color": {
+        "type": "\"danger\" | \"primary\" | \"success\" | \"warning\" | undefined",
+        "optional": true
+      },
       "max": {
         "type": "number | string | undefined",
         "optional": true
@@ -2056,13 +2086,13 @@
       "value": {
         "type": "number | readonly string[] | string | undefined",
         "optional": true
-      },
-      "variant": {
-        "type": "\"danger\" | \"primary\" | \"success\" | \"warning\" | undefined",
-        "optional": true
       }
     },
     "CircleProgress": {
+      "color": {
+        "type": "\"primary\" | \"success\" | undefined",
+        "optional": true
+      },
       "label": {
         "type": "string",
         "optional": false
@@ -2078,10 +2108,6 @@
       "value": {
         "type": "number",
         "optional": false
-      },
-      "variant": {
-        "type": "\"primary\" | \"success\" | undefined",
-        "optional": true
       }
     },
     "SegmentedProgress": {
@@ -2471,8 +2497,8 @@
         "type": "React.Ref<HTMLSpanElement> | undefined",
         "optional": true
       },
-      "variant": {
-        "type": "\"circular\" | \"rectangular\" | \"rounded\" | undefined",
+      "shape": {
+        "type": "\"circle\" | \"rounded\" | \"square\" | undefined",
         "optional": true
       },
       "width": {
@@ -2569,10 +2595,6 @@
       }
     },
     "Table": {
-      "density": {
-        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
-        "optional": true
-      },
       "fillHeight": {
         "type": "boolean | undefined",
         "optional": true
@@ -2591,6 +2613,10 @@
       },
       "scrollLabel": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
       }
     },
@@ -2638,6 +2664,10 @@
       "ref": {
         "type": "React.Ref<HTMLElement> | undefined",
         "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
       }
     },
     "Tabs": {
@@ -2657,7 +2687,7 @@
         "type": "string",
         "optional": false
       },
-      "onTabClose": {
+      "onClose": {
         "type": "((value: string) => void) | undefined",
         "optional": true
       },
@@ -2671,6 +2701,10 @@
       },
       "ref": {
         "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
       },
       "value": {
@@ -2889,7 +2923,7 @@
         "type": "React.ReactNode",
         "optional": true
       },
-      "dismissLabel": {
+      "closeLabel": {
         "type": "string | undefined",
         "optional": true
       },
@@ -2897,7 +2931,7 @@
         "type": "React.ReactNode",
         "optional": true
       },
-      "onDismiss": {
+      "onClose": {
         "type": "(() => void) | undefined",
         "optional": true
       },
@@ -2959,7 +2993,7 @@
         "type": "React.ReactNode",
         "optional": true
       },
-      "dismissible": {
+      "closable": {
         "type": "boolean | undefined",
         "optional": true
       },
@@ -3001,6 +3035,10 @@
         "type": "React.ReactNode",
         "optional": false
       },
+      "defaultOpen": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "enterDelay": {
         "type": "number | undefined",
         "optional": true
@@ -3009,7 +3047,15 @@
         "type": "number | undefined",
         "optional": true
       },
-      "position": {
+      "onOpenChange": {
+        "type": "((open: boolean) => void) | undefined",
+        "optional": true
+      },
+      "open": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "placement": {
         "type": "(\"bottom\" | \"left\" | \"right\" | \"top\") | undefined",
         "optional": true
       },
@@ -3061,6 +3107,10 @@
       },
       "showSelectedBackground": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
       },
       "value": {

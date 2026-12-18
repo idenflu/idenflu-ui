@@ -5,6 +5,10 @@
   background: var(--surface-raised);
 }
 
+.idsCard-rounded {
+  border-radius: 8px;
+}
+
 .idsCard-label {
   color: var(--text-secondary);
   font-size: var(--font-size-caption);

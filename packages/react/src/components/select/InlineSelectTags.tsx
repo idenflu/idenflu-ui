@@ -106,10 +106,10 @@ export function InlineSelectTags({label, placeholder, options, size, disabled, r
         className={className}
         size={size}
         closable
-        removeLabel={text.removeOption(option.label)}
+        closeLabel={text.removeOption(option.label)}
         disabled={index === undefined || disabled || option.disabled}
         data-selected-tag-index={index}
-        onRemove={index === undefined ? undefined : () => onRemove(option.value)}
+        onClose={index === undefined ? undefined : () => onRemove(option.value)}
       >
         {content}
       </Chip>

@@ -6,8 +6,10 @@ import {
   useAnchoredPopup,
 } from "../../shared/popup-position";
 import { useEscapeLayer } from "../../shared/escape-layer";
+import { useValue } from "../../shared/use-value";
+import type { Placement } from "../../shared/types";
 
-type TooltipSide = "top" | "bottom" | "left" | "right";
+type TooltipSide = Extract<Placement, "top" | "bottom" | "left" | "right">;
 const oppositeSide: Record<TooltipSide, TooltipSide> = {
   top: "bottom",
   bottom: "top",
@@ -23,9 +25,16 @@ const tooltipClasses = cva("idsTooltip-root", {
 
 export interface TooltipProps {
   content: React.ReactNode;
-  position?: TooltipSide;
+  /** Preferred side of the trigger. The tooltip flips to the opposite side when only that side has room. */
+  placement?: TooltipSide;
   enterDelay?: number;
   leaveDelay?: number;
+  /** Shows the tooltip while true. Leave it out to let hover and focus control it. */
+  open?: boolean;
+  /** Initial state when open is left out. Defaults to false. */
+  defaultOpen?: boolean;
+  /** Called when hover, focus, a click or Escape shows or hides the tooltip. */
+  onOpenChange?: (open: boolean) => void;
   children: React.ReactElement<{ "aria-describedby"?: string }>;
 }
 
@@ -36,13 +45,23 @@ export const Tooltip = React.forwardRef<
 >(function Tooltip({
   content,
   children,
-  position: placement = "top",
+  placement = "top",
   enterDelay = 0,
   leaveDelay = 0,
+  open: controlledOpen,
+  defaultOpen = false,
+  onOpenChange,
 }, ref) {
   const id = React.useId();
-  const [dismissed, setDismissed] = React.useState(false);
-  const [open, setOpen] = React.useState(false);
+  const [open, updateOpen] = useValue(controlledOpen, defaultOpen, onOpenChange);
+  // Delayed changes read the latest state and handler, and only real changes are reported.
+  const latest = React.useRef({ open, updateOpen });
+  latest.current = { open, updateOpen };
+  const setOpen = React.useCallback((next: boolean) => {
+    if (latest.current.open === next) return;
+    latest.current.open = next;
+    latest.current.updateOpen(next);
+  }, []);
   const hovered = React.useRef(false);
   const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined
@@ -135,24 +154,21 @@ export const Tooltip = React.forwardRef<
     },
     [placement]
   );
-  const visible = open && !dismissed;
-  useAnchoredPopup(visible, wrap, bubble, position);
+  useAnchoredPopup(open, wrap, bubble, position);
   // A visible tooltip is the newest Escape layer, so it closes before a Dialog
   // or popup that contains its trigger. Hovering or focusing again shows it.
-  useEscapeLayer(visible, wrap, () => {
+  useEscapeLayer(open, wrap, () => {
     cancelTimer();
     setOpen(false);
-    setDismissed(true);
   });
   const existing = children.props["aria-describedby"];
   return (
     <span
       ref={wrap}
-      data-position={placement}
-      className={tooltipClasses({ open: visible })}
+      data-placement={placement}
+      className={tooltipClasses({ open })}
       onMouseEnter={() => {
         hovered.current = true;
-        setDismissed(false);
         schedule(true, enterDelay);
       }}
       onMouseLeave={() => {
@@ -161,10 +177,8 @@ export const Tooltip = React.forwardRef<
           schedule(false, leaveDelay);
       }}
       onFocus={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          setDismissed(false);
+        if (!event.currentTarget.contains(event.relatedTarget))
           schedule(true, 0);
-        }
       }}
       onBlur={(event) => {
         if (
@@ -176,7 +190,6 @@ export const Tooltip = React.forwardRef<
       onClickCapture={() => {
         cancelTimer();
         setOpen(false);
-        setDismissed(true);
       }}
     >
       {React.cloneElement(children, {

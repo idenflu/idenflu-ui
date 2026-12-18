@@ -7,7 +7,7 @@ export function APIReference() {
       id="toast-api"
       numbered={false}
       title="Toast API"
-      description={"Toast의 표시와 표시 기간은 호출부에서 관리합니다. 닫기 버튼은 onDismiss를 전달할 때 나타납니다. 여러 알림의 순서·중복·자동 닫힘은 ToastProvider와 useToast로 관리할 수 있습니다."}
+      description={"Toast의 표시와 표시 기간은 호출부에서 관리합니다. 닫기 버튼은 onClose를 전달할 때 나타납니다. 여러 알림의 순서·중복·자동 닫힘은 ToastProvider와 useToast로 관리할 수 있습니다."}
     >
       <ReferenceTable
         label="Toast 속성"
@@ -16,8 +16,8 @@ export function APIReference() {
           ["children", "undefined", "사용자에게 전달할 알림 메시지입니다."],
           ["severity", "info", "danger를 지정하면 기본 접근성 역할이 alert로 바뀌고, 그 외 상태는 status를 사용합니다."],
           ["action", "undefined", "되돌리기나 자세히 보기 등의 동작을 배치합니다."],
-          ["onDismiss", "undefined", "닫기 버튼을 누르면 호출합니다. 호출부에서 알림을 제거합니다."],
-          ["dismissLabel", "LocaleProvider의 toast.dismiss · '알림 닫기'", "닫기 버튼의 접근 가능한 이름입니다. 이 속성이 LocaleProvider 문구보다 우선합니다."],
+          ["onClose", "undefined", "전달하면 닫기 버튼을 표시하고, 누르면 호출합니다. 호출부에서 알림을 제거합니다."],
+          ["closeLabel", "LocaleProvider의 toast.dismiss · '알림 닫기'", "닫기 버튼의 접근 가능한 이름입니다. 이 속성이 LocaleProvider 문구보다 우선합니다."],
           ["role", "severity에 따라 alert 또는 status", "메시지의 우선순위에 맞는 역할을 명시할 수 있습니다."],
           ["ref", "undefined", "알림 루트 div를 가리킵니다."],
           ["variant", "default", "default는 왼쪽 표시선, fill은 배경 전체에 상태 색을 씁니다."],
@@ -53,7 +53,7 @@ export function APIReference() {
           ["severity / variant / icon", "'info' / 'default' / 상태 아이콘", "Toast 속성과 같습니다. danger는 alert, 그 외는 status 역할입니다."],
           ["action", "undefined", "재시도·실행 취소 등의 동작입니다. 동작에 포커스가 있는 동안에는 자동으로 닫히지 않습니다."],
           ["duration", "ToastProvider의 duration", "이 알림만의 자동 닫힘 시간입니다. null이면 닫을 때까지 유지합니다. 조치가 필요한 오류에 사용하세요."],
-          ["dismissible", "true", "false이면 닫기 버튼을 숨깁니다. 자동 닫힘이나 동작으로 닫히도록 하세요."],
+          ["closable", "true", "false이면 닫기 버튼을 숨깁니다. 자동 닫힘이나 동작으로 닫히도록 하세요."],
           ["onClose", "undefined", "사용자, 시간 만료, dismiss 중 어떤 방법으로든 닫힐 때 한 번 호출됩니다."],
         ]}
       />

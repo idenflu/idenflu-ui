@@ -1,5 +1,5 @@
 import { ExampleSource } from "../../../components/ExampleSource";
-import { PopupAlignDemos } from "../../../convenience-api-demos";
+import { PopupPlacementDemos } from "../../../convenience-api-demos";
 import * as React from "react";
 import { Button, Checkbox, Icon, Popover } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
@@ -69,7 +69,7 @@ export function PopoverDemos() {
         </p>
         <ExampleSource id="doc-components-popover-section-4" code={usage} />
       </Section>
-      <PopupAlignDemos />
+      <PopupPlacementDemos />
       <APIReference />
       <KeyboardReference />
     </>

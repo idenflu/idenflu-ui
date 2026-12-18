@@ -176,7 +176,7 @@ export function ToastDemos() {
           <Toast
             severity={toast.severity}
             variant={toast.variant}
-            onDismiss={dismissToast}
+            onClose={dismissToast}
             action={
               toast.action && (
                 <Button
@@ -220,7 +220,7 @@ export function ToastExample() {
   const [open, setOpen] = useState(false);
   return <>
     <Button ref={trigger} onClick={() => setOpen(true)}>알림 표시</Button>
-    {open && <Toast severity="success" onDismiss={() => {
+    {open && <Toast severity="success" onClose={() => {
       setOpen(false);
       trigger.current?.focus();
     }}>

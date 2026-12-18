@@ -464,7 +464,7 @@ export function InspectionDetail({
                     <div>
                       <dt>점검 담당</dt>
                       <dd>
-                        <Avatar size="sm" color="neutral" variant="circle">
+                        <Avatar size="sm" color="neutral" shape="circle">
                           {inspection.owner.slice(0, 1)}
                         </Avatar>
                         {inspection.owner}

@@ -25,7 +25,8 @@ type BadgeContentProps = {
   dot?: false;
   children?: React.ReactNode;
   variant?: BadgeVariant;
-  rounded?: boolean;
+  /** rounded follows --control-radius; pill rounds both ends. Defaults to rounded. */
+  shape?: "rounded" | "pill";
 };
 
 export type BadgeProps = BadgeSpanProps & {
@@ -36,7 +37,7 @@ export type BadgeProps = BadgeSpanProps & {
   max?: number;
 } & (
     | BadgeContentProps
-    | { dot: true; children?: never; variant?: never; rounded?: never }
+    | { dot: true; children?: never; variant?: never; shape?: never }
   );
 
 const badgeContent = (children: React.ReactNode, max: number | undefined) => {
@@ -63,7 +64,7 @@ const badgeClasses = cva("idsBadge-root", {
       danger: "idsBadge-danger",
     },
     variant: { default: "idsBadge-default", fill: "idsBadge-fill" },
-    rounded: { true: "idsBadge-rounded", false: null },
+    shape: { rounded: null, pill: "idsBadge-pill" },
     dot: { true: "idsBadge-dot", false: null },
   },
 });
@@ -75,7 +76,7 @@ export const Badge = React.forwardRef<
   size,
   color = "neutral",
   variant = "default",
-  rounded = false,
+  shape = "rounded",
   dot = false,
   max,
   children,
@@ -97,7 +98,7 @@ export const Badge = React.forwardRef<
       className={badgeClasses({
         color,
         variant: dot ? null : variant,
-        rounded: !dot && rounded,
+        shape: dot ? null : shape,
         dot,
         className,
       })}

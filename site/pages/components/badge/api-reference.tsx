@@ -17,7 +17,7 @@ export function APIReference() {
           ["size", "상위 크기", "sm·md·lg 크기입니다. 생략하면 상위 data-size를 따르고, 상위 크기가 없으면 md를 사용합니다. 높이·글자·아이콘·점·여백이 함께 바뀝니다."],
           ["color", "neutral", "neutral·primary·success·warning·danger 중 색입니다."],
           ["variant", "default", "default는 연한 배경, fill은 진한 상태 색 배경입니다."],
-          ["rounded", "false", "알약 형태의 모서리를 적용합니다."],
+          ["shape", "rounded", "rounded는 --control-radius를 따르고, pill은 양끝을 둥글게 합니다. dot에는 지정하지 않습니다."],
           ["dot", "false", "내용 없이 채워진 원을 표시합니다. sm·md·lg 지름은 6·8·10px입니다."],
           ["max", "undefined", "children가 숫자이고 이 값보다 크면 max+로 표시합니다. 문구와 아이콘은 바꾸지 않습니다."],
           ["ref", "undefined", "배지 span을 가리킵니다."],

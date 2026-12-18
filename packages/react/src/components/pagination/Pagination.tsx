@@ -1,6 +1,7 @@
 import { cva } from "class-variance-authority";
 import * as React from "react";
 import { useLocale } from "../locale/LocaleProvider";
+import type { Size } from "../../shared/types";
 
 export interface PaginationProps
   extends Omit<React.HTMLAttributes<HTMLElement>, "onChange"> {
@@ -10,6 +11,8 @@ export interface PaginationProps
   previousLabel?: string;
   nextLabel?: string;
   pageLabel?: (page: number) => string;
+  /** Button height: sm, md or lg. Defaults to md. */
+  size?: Size;
 }
 
 export const Pagination = React.forwardRef<
@@ -22,6 +25,7 @@ export const Pagination = React.forwardRef<
   previousLabel,
   nextLabel,
   pageLabel,
+  size = "md",
   className,
   "aria-label": ariaLabel,
   ...props
@@ -55,7 +59,7 @@ export const Pagination = React.forwardRef<
     >
       <button
         className="idsPagination-button idsControl"
-        data-size="md"
+        data-size={size}
         type="button"
         disabled={current === 1}
         onClick={() => onPageChange(current - 1)}
@@ -69,7 +73,7 @@ export const Pagination = React.forwardRef<
           )}
           <button
             className="idsPagination-button idsControl"
-            data-size="md"
+            data-size={size}
             type="button"
             aria-current={number === current ? "page" : undefined}
             aria-label={pageLabel(number)}
@@ -81,7 +85,7 @@ export const Pagination = React.forwardRef<
       ))}
       <button
         className="idsPagination-button idsControl"
-        data-size="md"
+        data-size={size}
         type="button"
         disabled={current === count}
         onClick={() => onPageChange(current + 1)}

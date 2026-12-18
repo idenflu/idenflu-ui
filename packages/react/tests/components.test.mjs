@@ -155,7 +155,7 @@ test('Chip merges caller classes with its appearance and forwards native button 
   const f = fixture(), ref = React.createRef();
   try {
     await f.render(h(Chip, {
-      ref, variant:'default', color:'primary', rounded:true, size:'sm',
+      ref, color:'primary', shape:'pill', size:'sm',
       className:'project-filter', id:'project-filter', type:'submit',
       'data-project':'idenflu',
     }, '프로젝트'));
@@ -166,9 +166,7 @@ test('Chip merges caller classes with its appearance and forwards native button 
     assert.equal(chip.dataset.project,'idenflu');
     assert.equal(chip.id,'project-filter');
     assert.equal(chip.hasAttribute('color'),false);
-    for (const className of ['idsChip-root','idsChip-default','idsChip-primary','idsChip-rounded','project-filter']) {
-      assert.ok(chip.classList.contains(className));
-    }
+    assert.equal(chip.className,'idsChip-root idsChip-primary idsChip-pill project-filter');
   } finally { await f.dispose(); }
 });
 
@@ -196,7 +194,7 @@ test('Chip exposes only the remove button when the label has no action', async (
   const f = fixture(), ref = React.createRef();
   let removed = 0;
   try {
-    await f.render(h(Chip, { ref, closable:true, onRemove:() => removed++ }, '홍길동'));
+    await f.render(h(Chip, { ref, closable:true, onClose:() => removed++ }, '홍길동'));
     const chip = f.container.querySelector('.idsChip-root');
     const remove = chip.querySelector('button');
     assert.equal(chip.querySelectorAll('button').length,1);
@@ -215,9 +213,9 @@ test('Closable Chip keeps only a remove button when action props are supplied', 
   let clicked = 0, captured = 0, removed = 0;
   try {
     const render = disabled => f.render(h(Chip, {
-      ref, disabled, closable:true, removeLabel:'프로젝트 제거', className:'project-chip',
+      ref, disabled, closable:true, closeLabel:'프로젝트 제거', className:'project-chip',
       type:'submit', 'aria-pressed':true, onClick:() => clicked++,
-      onClickCapture:() => captured++, onRemove:() => removed++,
+      onClickCapture:() => captured++, onClose:() => removed++,
     }, '프로젝트'));
     await render(false);
     const chip = f.container.querySelector('.project-chip');
@@ -288,7 +286,7 @@ test('Divider exposes its orientation and label while decorative lines stay hidd
 test('Toast exposes urgency and keeps its action separate from dismissing the notice', async () => {
   const f = fixture(); let retries = 0, dismissals = 0;
   try {
-    await f.render(h(Toast, {severity:'danger', onDismiss:() => dismissals++, action:h('button', {type:'button', onClick:() => retries++}, '다시 시도')}, '저장 실패'));
+    await f.render(h(Toast, {severity:'danger', onClose:() => dismissals++, action:h('button', {type:'button', onClick:() => retries++}, '다시 시도')}, '저장 실패'));
     const toast = f.container.querySelector('.idsToast-root');
     assert.equal(toast.getAttribute('role'), 'alert');
     assert.equal(toast.getAttribute('aria-atomic'), 'true');
@@ -816,12 +814,12 @@ test('Table enables row hover only when interactive and keeps selected rows mark
     assert.equal(table.className, 'idsTable-root idsTable-md project-table');
     assert.equal(table.dataset.density, 'md');
     assert.equal(table.hasAttribute('data-interactive'), false);
-    await f.render(h(Table, { ref, density: 'sm', interactive: true }, body));
+    await f.render(h(Table, { ref, size: 'sm', interactive: true }, body));
     assert.equal(table.className, 'idsTable-root idsTable-sm idsTable-interactive');
     assert.equal(table.dataset.density, 'sm');
     assert.equal(table.getAttribute('data-interactive'), 'true');
     assert.equal(table.querySelector('tr').getAttribute('data-selected'), 'true');
-    await f.render(h(Table, { ref, density: 'lg', interactive: false }, body));
+    await f.render(h(Table, { ref, size: 'lg', interactive: false }, body));
     assert.equal(table.className, 'idsTable-root idsTable-lg');
     assert.equal(table.dataset.density, 'lg');
     assert.equal(table.hasAttribute('data-interactive'), false);

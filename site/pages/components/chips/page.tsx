@@ -59,8 +59,8 @@ function ChipColorExample({ color, label }: (typeof chipColors)[number]) {
           <Chip
             color={color}
             closable
-            removeLabel={`${label} 칩 제거`}
-            onRemove={toggleClosable}
+            closeLabel={`${label} 칩 제거`}
+            onClose={toggleClosable}
             ref={focusAction}
           >
             Closable
@@ -135,7 +135,7 @@ export function ChipDemos() {
       </Section>
       <Section
         title="모서리 스타일"
-        description="기본 모서리와 알약 형태의 라운드를 비교합니다."
+        description='기본 shape="rounded"는 --control-radius를 따르고, shape="pill"은 양끝을 둥글게 합니다.'
       >
         <div className="site-row">
           <Chip
@@ -145,12 +145,12 @@ export function ChipDemos() {
             기본 선택
           </Chip>
           <Chip
-            rounded
+            shape="pill"
             color="primary"
             aria-pressed={roundSelected}
             onClick={() => setRoundSelected((value) => !value)}
           >
-            라운드 선택
+            알약 선택
           </Chip>
         </div>
       </Section>
@@ -184,7 +184,7 @@ export function ChipDemos() {
           <Chip color="primary" aria-pressed={true} disabled>
             Pressed 비활성
           </Chip>
-          <Chip color="primary" closable disabled removeLabel="비활성 칩 제거">
+          <Chip color="primary" closable disabled closeLabel="비활성 칩 제거">
             Closable 비활성
           </Chip>
         </div>
@@ -238,10 +238,10 @@ export function ChipDemos() {
             {recipients.map((name) => (
               <Chip
                 key={name}
-                rounded
+                shape="pill"
                 closable
-                removeLabel={`${name} 제거`}
-                onRemove={() => {
+                closeLabel={`${name} 제거`}
+                onClose={() => {
                   setRecipients((current) =>
                     current.filter((item) => item !== name)
                   );

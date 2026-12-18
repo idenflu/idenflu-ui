@@ -10,7 +10,7 @@ export function StatusIconDemos() {
   const [size,setSize]=React.useState('16');
   return <Section id="status-icon-guide" title="상태 아이콘과 사용 기준" description="상태는 아이콘과 문구로 함께 전달합니다. 강조된 배지에서도 동일한 도형을 사용합니다.">
     <Segmented label="상태 아이콘 크기" value={size} onValueChange={setSize} options={[14,16,18,20].map(value=>({value:String(value),label:`${value}px`}))} />
-    <TableContainer label="상태 아이콘 사용 기준" className="site-status-table"><Table density="sm">
+    <TableContainer label="상태 아이콘 사용 기준" className="site-status-table"><Table size="sm">
       <caption className="sr-only">상태별 기본·강조 아이콘과 배지, 사용 기준</caption>
       <TableHeader><TableRow><TableHeaderCell scope="col">상태</TableHeaderCell><TableHeaderCell scope="col">기본</TableHeaderCell><TableHeaderCell scope="col">강조</TableHeaderCell><TableHeaderCell scope="col">배지</TableHeaderCell><TableHeaderCell scope="col">사용 기준</TableHeaderCell></TableRow></TableHeader>
       <TableBody>{statuses.map(status=>{const item=statusDefinitions[status];return <TableRow key={status} data-status={status}>

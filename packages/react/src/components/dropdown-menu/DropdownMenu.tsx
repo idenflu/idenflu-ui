@@ -1,9 +1,10 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
-import { type PopupAlign, usePopupPosition } from "../../shared/popup-position";
+import { type PopupPlacement, usePopupPosition } from "../../shared/popup-position";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { useOutsidePress } from "../../shared/use-outside-press";
 import { useTriggerRef } from "../../shared/use-trigger-ref";
+import { useValue } from "../../shared/use-value";
 import type { Size } from "../../shared/types";
 import { Divider } from "../divider/Divider";
 
@@ -14,8 +15,16 @@ export type DropdownMenuProps = {
   children: React.ReactNode;
   onSelect: (value: string) => void;
   label?: string;
-  align?: PopupAlign;
-  density?: Size;
+  /** Opens below the trigger at its start, center or end edge and flips above when needed. */
+  placement?: PopupPlacement;
+  /** Height of every menu item: sm, md or lg. Defaults to md. */
+  size?: Size;
+  /** Shows the menu while true. Leave it out to let the menu keep its own state. */
+  open?: boolean;
+  /** Initial state when open is left out. Defaults to false. */
+  defaultOpen?: boolean;
+  /** Called when the trigger, a selection, Escape, an outside press or leaving focus opens or closes the menu. */
+  onOpenChange?: (open: boolean) => void;
 };
 export type DropdownMenuItemProps = {
   value: string;
@@ -26,7 +35,7 @@ export type DropdownMenuItemProps = {
 };
 
 const MenuContext = React.createContext<{
-  density: Size;
+  size: Size;
   select: (value: string) => void;
 } | null>(null);
 const menuItemClasses = cva("idsDropdownMenu-item idsControl", {
@@ -57,7 +66,7 @@ export const DropdownMenuItem = React.forwardRef<
       role="menuitem"
       tabIndex={-1}
       className={menuItemClasses({ color })}
-      data-size={menu?.density ?? "md"}
+      data-size={menu?.size ?? "md"}
       disabled={disabled}
       onClick={() => menu?.select(value)}
     >
@@ -99,15 +108,22 @@ export const DropdownMenu = React.forwardRef<
   children,
   onSelect,
   label,
-  align = "start",
-  density = "md",
+  placement = "bottom-start",
+  size = "md",
+  open: controlledOpen,
+  defaultOpen = false,
+  onOpenChange,
 }, ref) {
-  const [open, setOpen] = React.useState(false);
+  const [open, updateOpen] = useValue(controlledOpen, defaultOpen, onOpenChange);
+  // Blur and other close paths also run while closed; report only real changes.
+  const setOpen = (next: boolean) => {
+    if (next !== open) updateOpen(next);
+  };
   const wrap = React.useRef<HTMLDivElement>(null);
   React.useImperativeHandle(ref, () => wrap.current!, []);
   const button = React.useRef<HTMLButtonElement>(null);
   const menu = React.useRef<HTMLDivElement>(null);
-  usePopupPosition(open, align, button, menu);
+  usePopupPosition(open, placement, button, menu);
   const pendingFocusIndex = React.useRef<number | null>(null);
   useEscapeLayer(open, wrap, () => {
     setOpen(false);
@@ -172,7 +188,7 @@ export const DropdownMenu = React.forwardRef<
       if (event.defaultPrevented) return;
       pendingFocusIndex.current = fromKeyboard && !open ? 0 : null;
       if (!open) button.current?.focus();
-      setOpen((value) => !value);
+      setOpen(!open);
     },
     onKeyDown: (event) => {
       trigger.props.onKeyDown?.(event);
@@ -209,7 +225,7 @@ export const DropdownMenu = React.forwardRef<
         aria-label={label}
         aria-labelledby={label ? undefined : triggerId}
         className="idsDropdownMenu-popup"
-        data-align={align}
+        data-placement={placement}
         hidden={!open}
         onKeyDown={(event) => {
           const all = enabledItems();
@@ -241,7 +257,7 @@ export const DropdownMenu = React.forwardRef<
       >
         <MenuContext.Provider
           value={{
-            density,
+            size,
             select: (value) => {
               setOpen(false);
               onSelect(value);

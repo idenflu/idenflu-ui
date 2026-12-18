@@ -1,5 +1,5 @@
 import { ExampleSource } from "../../../components/ExampleSource";
-import { PopupAlignDemos } from "../../../convenience-api-demos";
+import { PopupPlacementDemos } from "../../../convenience-api-demos";
 import * as React from "react";
 import { Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, Icon } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
@@ -40,12 +40,12 @@ export function MenuDemos() {
         </div>
         <h3>항목 밀도</h3>
         <div className="site-row">
-          {(["sm", "md", "lg"] as const).map((density) => (
+          {(["sm", "md", "lg"] as const).map((size) => (
             <DropdownMenu
-              key={density}
-              density={density}
-              trigger={<Button variant="outline">{density.toUpperCase()}</Button>}
-              label={`${density.toUpperCase()} 작업 메뉴`}
+              key={size}
+              size={size}
+              trigger={<Button variant="outline">{size.toUpperCase()}</Button>}
+              label={`${size.toUpperCase()} 작업 메뉴`}
               onSelect={(value) => setFeedback(`${value} 동작을 선택했습니다.`)}
             >
               <DropdownMenuItem value="수정">수정</DropdownMenuItem>
@@ -58,7 +58,7 @@ export function MenuDemos() {
         </p>
         <ExampleSource id="doc-components-dropdown-menu-section-4" code={usage} />
       </Section>
-      <PopupAlignDemos kind="menu" />
+      <PopupPlacementDemos kind="menu" />
       <APIReference />
       <KeyboardReference />
     </>
@@ -78,7 +78,7 @@ const items = [
 export function MenuExample() {
   const [action, setAction] = useState('');
   return <>
-    <DropdownMenu trigger={<Button variant="outline">더보기</Button>} label="프로젝트 작업" align="end" onSelect={setAction}>
+    <DropdownMenu trigger={<Button variant="outline">더보기</Button>} label="프로젝트 작업" placement="bottom-end" onSelect={setAction}>
       {items.map(item => <DropdownMenuItem key={item.value} value={item.value} icon={item.icon} disabled={item.disabled}>{item.label}</DropdownMenuItem>)}
       <DropdownMenuDivider />
       <DropdownMenuItem value="delete" color="danger" icon={<Icon name="trash" />}>삭제</DropdownMenuItem>

@@ -3,6 +3,7 @@ import { cva } from "class-variance-authority";
 import { KeyboardArrowDownIcon } from "../../icons";
 import { useFormReset } from "../../shared/use-form-reset";
 import { useValue } from "../../shared/use-value";
+import type { Size } from "../../shared/types";
 
 export interface TreeNode {
   value: string;
@@ -25,6 +26,8 @@ export interface TreeProps {
   name?: string;
   /** Fills the current leaf row. The start line and text colour stay when false. */
   showSelectedBackground?: boolean;
+  /** Item height: sm, md or lg. Defaults to md. */
+  size?: Size;
   className?: string;
 }
 
@@ -70,6 +73,7 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
   onExpandedChange,
   name,
   showSelectedBackground = true,
+  size = "md",
   className,
 }, ref) {
   const [current, setCurrent, reset] = useValue<string | null>(
@@ -337,7 +341,7 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
       role="tree"
       aria-label={label}
       data-variant={variant}
-      data-size="md"
+      data-size={size}
       onKeyDown={onKeyDown}
     >
       {name && <input type="hidden" name={name} value={current ?? ""} />}

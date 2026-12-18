@@ -17,9 +17,9 @@ export function IconButtonDemos() {
         <IconButton label={`${size.toUpperCase()} 설정`} tooltip={`${size.toUpperCase()} 설정`} size={size} onClick={() => setFeedback(`${size.toUpperCase()} 설정 버튼을 눌렀습니다.`)}><Icon name="settings" /></IconButton>
         <span className="site-caption">{size.toUpperCase()}</span>
       </div>)}</div>
-      <div className="site-row">{(['top', 'bottom', 'left', 'right'] as const).map(position => <IconButton key={position} tooltipPosition={position} label={`${position} 설정`} tooltip={`${position} 설정`}><Icon name="settings" /></IconButton>)}</div>
+      <div className="site-row">{(['top', 'bottom', 'left', 'right'] as const).map(placement => <IconButton key={placement} tooltipPlacement={placement} label={`${placement} 설정`} tooltip={`${placement} 설정`}><Icon name="settings" /></IconButton>)}</div>
       <div className="site-row">
-        <IconButton label="지연 툴팁 설정" tooltip="표시 500ms, 숨김 300ms" tooltipPosition="bottom"
+        <IconButton label="지연 툴팁 설정" tooltip="표시 500ms, 숨김 300ms" tooltipPlacement="bottom"
           tooltipEnterDelay={500} tooltipLeaveDelay={300}><Icon name="settings" /></IconButton>
       </div>
       <p role="status" className="component-helper">{feedback}</p>
@@ -57,7 +57,7 @@ export function BookmarkActions() {
         <Icon name="bookmark" />
       </IconButton>
       <IconButton label="북마크 초기화" tooltip="저장한 북마크를 해제합니다."
-        tooltipPosition="bottom" tooltipEnterDelay={500} tooltipLeaveDelay={300}
+        tooltipPlacement="bottom" tooltipEnterDelay={500} tooltipLeaveDelay={300}
         onClick={() => setBookmarked(false)}>
         <Icon name="rotate" />
       </IconButton>

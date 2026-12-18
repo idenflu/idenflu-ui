@@ -14,7 +14,7 @@ export interface ToastOptions {
   /** Milliseconds before closing. null keeps the toast until it is dismissed. Defaults to the provider duration. */
   duration?: number | null;
   /** Shows the close button. Defaults to true. */
-  dismissible?: boolean;
+  closable?: boolean;
   /** Called once when the toast closes, whether by the user, the timer or dismiss(). */
   onClose?: () => void;
 }
@@ -97,7 +97,7 @@ function ManagedToast({
       variant={options.variant}
       icon={options.icon}
       action={options.action}
-      onDismiss={options.dismissible === false ? undefined : () => onDismiss(id)}
+      onClose={options.closable === false ? undefined : () => onDismiss(id)}
     >
       {options.message}
     </Toast>

@@ -3,9 +3,9 @@ import { cva } from "class-variance-authority";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 
 export interface ProgressProps
-  extends React.ProgressHTMLAttributes<HTMLProgressElement> {
+  extends Omit<React.ProgressHTMLAttributes<HTMLProgressElement>, "color"> {
   thickness?: "thin" | "normal" | "thick";
-  variant?: "primary" | "success" | "warning" | "danger";
+  color?: "primary" | "success" | "warning" | "danger";
 }
 
 const progressClasses = cva("idsProgress-root", {
@@ -15,7 +15,7 @@ const progressClasses = cva("idsProgress-root", {
       normal: null,
       thick: "idsProgress-thick",
     },
-    variant: {
+    color: {
       primary: null,
       success: "idsProgress-success",
       warning: "idsProgress-warning",
@@ -26,7 +26,7 @@ const progressClasses = cva("idsProgress-root", {
 
 export const Progress = React.forwardRef<HTMLProgressElement, ProgressProps>(
   function Progress(
-    { thickness = "normal", variant = "primary", className, ...props },
+    { thickness = "normal", color = "primary", className, ...props },
     ref
   ) {
     const progressRef = React.useRef<HTMLProgressElement>(null);
@@ -56,23 +56,23 @@ export const Progress = React.forwardRef<HTMLProgressElement, ProgressProps>(
       <progress
         {...props}
         ref={progressRef}
-        className={progressClasses({ thickness, variant, className })}
+        className={progressClasses({ thickness, color, className })}
       />
     );
   }
 );
 
 export interface CircleProgressProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "color"> {
   value: number;
   max?: number;
   label: string;
-  variant?: "primary" | "success";
+  color?: "primary" | "success";
 }
 
 const circleProgressClasses = cva("idsCircleProgress-root", {
   variants: {
-    variant: {
+    color: {
       primary: null,
       success: "idsCircleProgress-success",
     },
@@ -86,7 +86,7 @@ export const CircleProgress = React.forwardRef<
   value,
   max = 100,
   label,
-  variant = "primary",
+  color = "primary",
   className,
   ...props
 }, ref) {
@@ -100,7 +100,7 @@ export const CircleProgress = React.forwardRef<
     <div
       {...props}
       ref={ref}
-      className={circleProgressClasses({ variant, className })}
+      className={circleProgressClasses({ color, className })}
       role="progressbar"
       aria-label={label}
       aria-valuemin={0}

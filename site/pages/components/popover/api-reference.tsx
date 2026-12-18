@@ -16,11 +16,11 @@ export function APIReference() {
           ["trigger", "필수", "클릭 이벤트와 ref를 전달할 수 있는 버튼 요소를 지정합니다. aria-haspopup=\"dialog\", aria-expanded, aria-controls를 추가합니다."],
           ["children", "필수", "팝오버 안에 표시할 내용을 구성합니다."],
           ["label", "undefined", "팝오버의 접근 가능한 이름입니다. 생략하면 트리거의 이름을 aria-labelledby로 연결합니다."],
-          ["open", "undefined", "외부 상태로 열림을 제어합니다."],
-          ["defaultOpen", "false", "외부에서 열림 상태를 제어하지 않을 때 초기값입니다."],
-          ["onOpenChange", "undefined", "열기·닫기 요청이 발생하면 다음 상태를 전달합니다."],
+          ["open", "undefined", "열림 상태를 외부에서 제어합니다. 생략하면 Popover가 상태를 직접 관리합니다."],
+          ["defaultOpen", "false", "open을 생략했을 때의 처음 열림 상태입니다."],
+          ["onOpenChange", "undefined", "트리거, Escape, 바깥 클릭, 포커스 이탈로 열기·닫기가 요청되면 다음 상태를 전달합니다."],
           ["ref", "undefined", "트리거와 내용을 감싼 루트 div를 가리킵니다."],
-          ["align", "start", "트리거를 기준으로 팝업을 start·center·end에 맞춥니다."],
+          ["placement", "bottom-start", "트리거 아래에서 팝업을 시작점(bottom-start)·가운데(bottom)·끝점(bottom-end)에 맞춥니다. 아래 공간이 부족하면 위로 엽니다."],
         ]}
       />
     </Section>
