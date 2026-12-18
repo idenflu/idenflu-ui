@@ -14,7 +14,7 @@ import {
   IconButton,
   Select,
   TextField,
-} from "@idenflu/mono-react";
+} from "@idenflu/idf-ui-react";
 import {
   conveyorStatusLabels as statusLabels,
   conveyorTypeLabels as typeLabels,

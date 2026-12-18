@@ -4,7 +4,7 @@ import { SelectBindingExample } from "./binding-example";
 import { SelectFieldDemo } from "./field-demo";
 import { SelectVariantDemo } from "./variant-demo";
 import * as React from "react";
-import { Grid, Button, Icon, MultiSelect, SearchSelect, Select } from "@idenflu/mono-react";
+import { Grid, Button, Icon, MultiSelect, SearchSelect, Select } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { ExampleSource } from "../../../components/ExampleSource";
 import completeExamples from "../../../dist/complete-examples.json";

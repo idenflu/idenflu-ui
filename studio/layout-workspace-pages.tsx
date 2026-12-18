@@ -26,7 +26,7 @@ import {
   type DataGridFilters,
   type DateValue,
   type SelectOption,
-} from "@idenflu/mono-react";
+} from "@idenflu/idf-ui-react";
 import {
   badgeVariant,
   pageInfo,

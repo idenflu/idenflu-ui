@@ -1,4 +1,4 @@
-import { CodeBlock, Grid, TimePicker } from "@idenflu/mono-react";
+import { CodeBlock, Grid, TimePicker } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 
 const variants = [
@@ -6,8 +6,8 @@ const variants = [
   { variant: "fill", title: "채움 · fill", suffix: "채움" },
 ] as const;
 
-const code = `import { TimePicker } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+const code = `import { TimePicker } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function FillTimePickerExample() {
   return <TimePicker label="회의 시간 · 채움" variant="fill"

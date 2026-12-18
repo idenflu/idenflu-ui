@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Grid, Button, Icon, Select, Switch, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, TextField } from "@idenflu/mono-react";
+import { Grid, Button, Icon, Select, Switch, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 
 const sizes = [
@@ -119,7 +119,7 @@ export function SizeDemos() {
                 <TextField
                   label={`${size.value.toUpperCase()} 입력`}
                   size={size.value}
-                  defaultValue="idenflu mono"
+                  defaultValue="idenflu ui"
                 />
               </div>
               <div

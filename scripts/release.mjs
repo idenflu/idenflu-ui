@@ -11,7 +11,7 @@ import {
 
 const checksum = archive => 'sha512-' + createHash('sha512').update(readFileSync(archive)).digest('base64');
 const delay = () => new Promise(resolve => setTimeout(resolve, 5000));
-const packageUrl = 'https://github.com/orgs/idenflu/packages/npm/package/mono-react';
+const packageUrl = 'https://github.com/orgs/idenflu/packages/npm/package/idf-ui-react';
 
 function confirmed(registry, state) {
   requireThat(registry.latest === state.version && registry.integrity === state.integrity,
@@ -29,7 +29,7 @@ function ensureAvailable(registry, previous, version) {
 }
 
 function prepare(git, services, temp, oldTip, state, resume) {
-  const archive = join(temp, 'mono-react.tgz');
+  const archive = join(temp, 'idf-ui-react.tgz');
   const folder = join(temp, 'candidate');
   const { source, version, previous } = state;
   const commit = git.worktree(folder, resume ? oldTip : source, () => {
@@ -98,7 +98,7 @@ export async function runRelease({ git, services, repo, sha, ref, bump, run, fir
   requireThat(version === nextVersion(previous, state.bump), '준비된 버전이 올바르지 않습니다.');
   const tag = tagName(version);
   log(`[${previous} → ${version}](${packageUrl}) · [원본 main](${url}/commit/${source})`);
-  const temp = mkdtempSync(join(tmpdir(), 'mono-release-'));
+  const temp = mkdtempSync(join(tmpdir(), 'idf-ui-release-'));
   let published = current.latest === version;
   let sent = false;
   try {

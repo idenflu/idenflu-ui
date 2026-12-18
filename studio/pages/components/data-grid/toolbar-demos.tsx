@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Checkbox, DataGrid, Select, type DataGridColumn, type DataGridExportFormat, type DataGridToolbarItem } from '@idenflu/mono-react';
+import { Checkbox, DataGrid, Select, type DataGridColumn, type DataGridExportFormat, type DataGridToolbarItem } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 import { DataGridExtensionsDemo } from './extensions-demo';
 import {ProjectStatusBadge} from '../../../status-definitions';

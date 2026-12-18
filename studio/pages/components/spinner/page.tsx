@@ -1,5 +1,5 @@
 import { ExampleSource } from "../../../components/ExampleSource";
-import { Grid, Button, Spinner } from "@idenflu/mono-react";
+import { Grid, Button, Spinner } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { NovaSpinnerDemos } from "./nova-spinner-demo";
 import { SpinnerNovaColorDemo } from "./nova-color-demo";
@@ -110,8 +110,8 @@ export function SpinnerDemos() {
   );
 }
 
-export const usage = `import { Button, NovaSpinner, Spinner } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+export const usage = `import { Button, NovaSpinner, Spinner } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function SpinnerExample() {
   return <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 24 }}>

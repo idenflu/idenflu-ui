@@ -1,7 +1,7 @@
 export const bindingCode = `import { useState } from 'react';
-import { Button, DateTimePicker, DateTimeRangePicker } from '@idenflu/mono-react';
-import type { DateTimeValue } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Button, DateTimePicker, DateTimeRangePicker } from '@idenflu/idf-ui-react';
+import type { DateTimeValue } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 type Model = {
   scheduledAt: DateTimeValue;
@@ -43,8 +43,8 @@ function utcToPicker(iso: string | null): string | null {
 ${toUtcHelper}`;
 
 export const conversionCode = `import { useState } from 'react';
-import { Button, DateTimePicker } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Button, DateTimePicker } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 ${conversionHelpers}
 
@@ -73,8 +73,8 @@ export function ConversionExample() {
 
 export const formCode = `import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { Button, DateTimePicker, DateTimeRangePicker, TextField } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Button, DateTimePicker, DateTimeRangePicker, TextField } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 // UTC+09:00을 사용하는 서비스의 제출 예시입니다.
 ${toUtcHelper}

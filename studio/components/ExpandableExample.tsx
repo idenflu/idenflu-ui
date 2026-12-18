@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Button, Icon } from "@idenflu/mono-react";
+import { Button, Icon } from "@idenflu/idf-ui-react";
 import { holdInert } from "../inert";
 
 /** Applied to the root element while an example covers the document. */

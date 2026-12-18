@@ -1,5 +1,5 @@
 import * as React from 'react';
-import {DataGrid,Icon,Segmented,Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell,type DataGridColumn} from '@idenflu/mono-react';
+import {DataGrid,Icon,Segmented,Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell,type DataGridColumn} from '@idenflu/idf-ui-react';
 import {Section} from '../../../components/Section';
 import {StatusBadge,statusDefinitions,type DemoStatus} from '../../../status-definitions';
 

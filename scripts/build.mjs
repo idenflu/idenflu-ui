@@ -38,9 +38,9 @@ export async function build(destination = resolve(project, 'dist'), published = 
     .replace('./docs-dist/components.css', `./${files.docsComponents}`)
     .replace('./docs-dist/docs.css', `./${files.docsStyles}`)
     .replace('./docs-dist/app.js', `./${files.docs}`);
-  const versionMeta = published ? `<meta name="mono-published-version" content="${published}" />` : '';
+  const versionMeta = published ? `<meta name="idenflu-ui-published-version" content="${published}" />` : '';
   await writeFile(resolve(destination, 'index.html'), document.replace('</head>', versionMeta + '</head>'));
-  const manifest = { name: 'idenflu-mono', version: published ?? null, files };
+  const manifest = { name: 'idenflu-ui', version: published ?? null, files };
   await writeFile(resolve(destination, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   return manifest;
 }

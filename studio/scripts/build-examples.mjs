@@ -18,7 +18,7 @@ export async function buildExamples(destination = resolve(studioRoot, 'examples/
     alias: {
       ...browserAliases,
       ...Object.fromEntries(['normalize.css', ...componentStyleFiles].map(name =>
-        [`@idenflu/mono-react/${name}`, resolve(packageRoot, 'dist', name)])),
+        [`@idenflu/idf-ui-react/${name}`, resolve(packageRoot, 'dist', name)])),
     },
     nodePaths: [resolve(packageRoot, 'node_modules')],
     loader: { '.woff2': 'file', '.svg': 'file' },

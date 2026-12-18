@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Grid, GridItem, Icon, MultiSelect, NumberField, Select, Slider, TextArea, TextField } from "@idenflu/mono-react";
+import { Grid, GridItem, Icon, MultiSelect, NumberField, Select, Slider, TextArea, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../../components/Section";
 import { fieldLabel, FormActions, FormResult, integerIssue, textValue, usePatternForm } from "../shared";
 

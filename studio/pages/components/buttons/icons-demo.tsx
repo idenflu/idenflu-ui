@@ -1,11 +1,11 @@
-import { Box, Button, CodeBlock } from "@idenflu/mono-react";
+import { Box, Button, CodeBlock } from "@idenflu/idf-ui-react";
 import {
   CopyIcon,
   DownloadIcon,
   PlusIcon,
   SettingsIcon,
   TrashIcon,
-} from "@idenflu/mono-react/icons";
+} from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 
 export const ButtonIconsDemos = () => {

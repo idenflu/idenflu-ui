@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { createPortal } from 'react-dom';
-import { Button, Dialog, Icon, IconButton, Segmented, Select, Slider, Tooltip, type CodeBlockHighlight } from '@idenflu/mono-react';
+import { Button, Dialog, Icon, IconButton, Segmented, Select, Slider, Tooltip, type CodeBlockHighlight } from '@idenflu/idf-ui-react';
 import { CodeHighlightSelect } from './components/CodeHighlightSelect';
 
 type PreferenceKey = 'fontSize' | 'lineHeight' | 'spacing' | 'controlHeight' | 'radius';

@@ -84,5 +84,5 @@ export async function buildStudio(destination = resolve(system, 'docs-dist'), { 
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  console.log('React 모노 문서 빌드 완료', await buildStudio());
+  console.log('React 문서 빌드 완료', await buildStudio());
 }

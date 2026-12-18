@@ -14,7 +14,7 @@ import {
   Tabs,
   TextArea,
   TextField,
-} from "@idenflu/mono-react";
+} from "@idenflu/idf-ui-react";
 import {
   roleNotificationChannels,
   roleNotifications,

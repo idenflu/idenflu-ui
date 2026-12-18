@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Badge, Icon, Segmented, type BadgeColor, type IconName } from "@idenflu/mono-react";
+import { Badge, Icon, Segmented, type BadgeColor, type IconName } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { CodeContent } from "../../../usage-example";
 import { facilityLogisticsIconGroups, iconDescriptions } from "./icon-catalog";
@@ -27,8 +27,8 @@ const equipment: readonly { id: string; name: string; icon: IconName }[] = [
 ];
 
 const equipmentStatusExample = `import { useState } from 'react';
-import { Badge, Icon, Segmented, type BadgeColor, type IconName } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Badge, Icon, Segmented, type BadgeColor, type IconName } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 type Status = 'running' | 'maintenance' | 'fault' | 'stopped';
 const statuses: Record<Status, { label: string; color: BadgeColor; icon: IconName }> = {

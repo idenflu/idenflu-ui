@@ -12,7 +12,7 @@ import { nextVersion, packageName, packagePath, releaseNotes, tagName, versions 
 // Only the registry, GitHub API and expensive package validation are simulated.
 // Commits, worktrees, non-forced pushes, branch checks and tags use real Git.
 function fixture(t) {
-  const dir = mkdtempSync(join(tmpdir(), 'mono-release-test-'));
+  const dir = mkdtempSync(join(tmpdir(), 'idf-ui-release-test-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const cmd = (...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   cmd('init', '--bare', 'remote.git');
@@ -20,7 +20,7 @@ function fixture(t) {
   const root = join(dir, 'source');
   const local = (...args) => cmd('-C', root, ...args);
   local('config', 'user.email', 'test@example.org');
-  local('config', 'user.name', 'Mono test');
+  local('config', 'user.name', 'Release test');
   local('config', 'commit.gpgsign', 'false');
   local('remote', 'add', 'origin', join(dir, 'remote.git'));
   const file = (path, value) => writeFileSync(join(root, path), value);
@@ -73,7 +73,7 @@ function fixture(t) {
       return release;
     },
   };
-  const args = { repo: 'test/mono', run: '123', sha, ref: 'refs/heads/main', bump: 'minor',
+  const args = { repo: 'test/idenflu-ui', run: '123', sha, ref: 'refs/heads/main', bump: 'minor',
     git, services, first: { version, source }, log: () => {}, wait: async () => {} };
   return { local, file, save, git, services, registry, releases, events, args,
     run: (changes = {}) => runRelease({ ...args, ...changes }) };

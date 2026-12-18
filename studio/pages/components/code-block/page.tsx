@@ -1,5 +1,5 @@
 import { ExampleSource } from "../../../components/ExampleSource";
-import { CodeBlock } from '@idenflu/mono-react';
+import { CodeBlock } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 import { APIReference } from "./api-reference";
 import { HighlightDemo } from "./highlight-demo";
@@ -8,8 +8,8 @@ const payload = '{"targets":{"audit.history.cleanup":{"contextPath":"platform.au
 const longPath = '{"path":"platform.audit.history.cleanup.scheduled.retentionPolicy"}';
 const settings = '<settings><audit><retentionDays>1</retentionDays></audit></settings>';
 
-export const codeBlockUsage = `import { CodeBlock } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+export const codeBlockUsage = `import { CodeBlock } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function CodeBlockExample() {
   return <CodeBlock

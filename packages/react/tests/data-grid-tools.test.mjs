@@ -150,7 +150,7 @@ test('CSV creation and editor rendering are server safe while download gives a u
   try {
     delete globalThis.document;
     assert.match(createDataGridCsv({rows:['서버'],columns:[column]}),/서버/);
-    assert.match(renderToString(h(DataGridCellEditor,{value:'mono',label:'프로젝트',onCommit(){},onCancel(){}})),/mono/);
+    assert.match(renderToString(h(DataGridCellEditor,{value:'idenflu',label:'프로젝트',onCommit(){},onCancel(){}})),/idenflu/);
     await assert.rejects(downloadDataGridCsv({rows:[],columns:[column]}),/브라우저.*createDataGridCsv/);
   } finally { Object.defineProperty(globalThis,'document',{configurable:true,value:original}); }
 });

@@ -10,7 +10,7 @@
 
 ## 실행 예제와 복사 코드
 
-- 실행 예제는 `@idenflu/mono-react`와 `@idenflu/mono-react/icons`의 공개 경로에서 컴포넌트와 아이콘을 가져옵니다. 배치가 필요하면 `Box`나 기존 레이아웃 컴포넌트를 사용하고, 컴포넌트의 기본 동작이 예제 전용 스타일에 가려지지 않도록 합니다.
+- 실행 예제는 `@idenflu/idf-ui-react`와 `@idenflu/idf-ui-react/icons`의 공개 경로에서 컴포넌트와 아이콘을 가져옵니다. 배치가 필요하면 `Box`나 기존 레이아웃 컴포넌트를 사용하고, 컴포넌트의 기본 동작이 예제 전용 스타일에 가려지지 않도록 합니다.
 - 한 섹션에서 확인할 동작을 하나로 좁힙니다. 예를 들어 버튼 너비는 동일한 그리드에서 기본 버튼과 `fullWidth` 버튼을 비교합니다. 상태·이벤트가 핵심이면 사용자가 조작하고 결과를 확인할 수 있게 만듭니다. [버튼 너비 예제](../../studio/pages/components/buttons/full-width-demo.tsx)
 - 복사 코드는 관련 데모 바로 아래에 `CodeBlock`으로 표시합니다. 소스 예제는 `format="none"`의 기본 동작을 사용해 원문을 유지하고 복사할 코드에는 `copy`를 지정합니다. JSX 조각은 화면에서 보여 주는 핵심 props와 일치시킵니다. 독립 실행 예제로 제공할 때는 import, 상태, 이벤트, 예제에 필요한 배치를 포함합니다. [전체 TSX 예제 생성기](../../studio/scripts/complete-examples.mjs)
 - 아이콘만 표시하는 버튼에는 접근 가능한 이름을 지정합니다. 로딩·비활성·선택처럼 사용자가 확인할 상태는 패키지의 공개 props로 구현합니다.
@@ -18,7 +18,7 @@
 ## API 표
 
 - 컴포넌트의 주요 공개 props를 `api-reference.tsx`에 정리하고 공용 [ReferenceTable](../../studio/pages/components/field-api-table.tsx)을 사용합니다. 값, 상태, 이벤트, 접근성, 폼 연결, 하위 컴포넌트 구성에 필요한 속성을 우선합니다. 색상, 크기, CSS 변수 등 외형만 바꾸는 항목은 예제로 안내할 수 있습니다. 설명할 동작 속성이 없는 컴포넌트는 API 표를 생략할 수 있습니다. [Button API 표](../../studio/pages/components/buttons/api-reference.tsx)
-- [API 검사 스크립트](../../studio/scripts/check-api-docs.mjs)에 표 파일과 검사할 공개 계약을 등록합니다. `Button`처럼 네이티브 속성이 많은 컴포넌트는 문서에서 설명할 속성을 `Pick<ComponentProps<typeof Mono.Button>, ...>`으로 지정할 수 있습니다. 타입은 공개 선언에서 생성하고, 기본값과 동작 설명은 패키지 구현을 확인해 작성합니다.
+- [API 검사 스크립트](../../studio/scripts/check-api-docs.mjs)에 표 파일과 검사할 공개 계약을 등록합니다. `Button`처럼 네이티브 속성이 많은 컴포넌트는 문서에서 설명할 속성을 `Pick<ComponentProps<typeof UI.Button>, ...>`으로 지정할 수 있습니다. 타입은 공개 선언에서 생성하고, 기본값과 동작 설명은 패키지 구현을 확인해 작성합니다.
 - 검사 대상 API를 추가하거나 타입을 바꿨다면 패키지를 빌드한 뒤 `npm run docs:api`로 메타데이터를 갱신합니다. `npm run check:api`로 공개 선언과 표의 일치를 확인합니다.
 
 ## 검증

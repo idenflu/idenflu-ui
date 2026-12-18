@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Box, Button, Checkbox, CodeBlock, FileUpload } from "@idenflu/mono-react";
+import { Box, Button, Checkbox, CodeBlock, FileUpload } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 
 const fileNames = (files: readonly File[]) =>
@@ -99,8 +99,8 @@ export function KeepFilesDemo() {
 }
 
 export const keepFilesUsage = `import { useState, type FormEvent } from 'react';
-import { Button, FileUpload } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Button, FileUpload } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function EvidenceUpload({ upload }: { upload: (data: FormData) => Promise<void> }) {
   const [files, setFiles] = useState<File[]>([]);

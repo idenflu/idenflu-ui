@@ -1,6 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Grid, Checkbox, Radio, Switch } from "@idenflu/mono-react";
+import { Grid, Checkbox, Radio, Switch } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 
@@ -189,7 +189,7 @@ function SelectionDescriptionExamples() {
   );
 }
 
-export const usage = `import { Checkbox, Radio, Switch } from '@idenflu/mono-react';
+export const usage = `import { Checkbox, Radio, Switch } from '@idenflu/idf-ui-react';
 
 <Checkbox label="이메일 알림" defaultChecked />
 <Switch size="sm" label="이메일 알림" defaultChecked />

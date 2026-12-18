@@ -1,7 +1,7 @@
 export const languageExamples = [
   {
     label: "TSX", value: "tsx",
-    code: `import { Button } from "@idenflu/mono-react";
+    code: `import { Button } from "@idenflu/idf-ui-react";
 
 // 선택한 항목이 있을 때만 저장
 function SaveButton({ count = 0 }) {
@@ -14,7 +14,7 @@ function SaveButton({ count = 0 }) {
   },
   {
     label: "JSX", value: "jsx",
-    code: `import { Badge } from "@idenflu/mono-react";
+    code: `import { Badge } from "@idenflu/idf-ui-react";
 
 // 알림이 있을 때만 표시
 function Inbox({ unread = 2 }) {

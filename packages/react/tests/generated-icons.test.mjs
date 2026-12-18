@@ -71,7 +71,7 @@ test('generator rejects unresolved references and duplicate names', () => {
 });
 
 test('a single icon import excludes unrelated drawings', async () => {
-  const result = await build({ stdin: { contents: "export { PlusIcon } from '@idenflu/mono-react/icons'", resolveDir: new URL('..', import.meta.url).pathname }, bundle: true, write: false, format: 'esm', external: ['react', 'react/jsx-runtime'] });
+  const result = await build({ stdin: { contents: "export { PlusIcon } from '@idenflu/idf-ui-react/icons'", resolveDir: new URL('..', import.meta.url).pathname }, bundle: true, write: false, format: 'esm', external: ['react', 'react/jsx-runtime'] });
   assert.match(result.outputFiles[0].text, /M5 12h14/);
   assert.doesNotMatch(result.outputFiles[0].text, /BookmarkIcon|PinOffIcon/);
 });

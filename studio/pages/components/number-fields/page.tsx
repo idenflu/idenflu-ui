@@ -5,7 +5,7 @@ import { TemporalFieldFormExample } from "../../../temporal-field-form-example";
 import { NumberBindingExample } from "./binding-example";
 import { NumberFieldVariantDemo } from "./variant-demo";
 import * as React from "react";
-import { Grid, Icon, NumberField, Switch } from "@idenflu/mono-react";
+import { Grid, Icon, NumberField, Switch } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
 

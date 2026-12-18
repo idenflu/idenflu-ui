@@ -3,7 +3,7 @@ import type {
   ButtonColor,
   ButtonSize,
   ButtonVariant,
-} from "@idenflu/mono-react";
+} from "@idenflu/idf-ui-react";
 
 /**
  * A documentation link that navigates like an anchor (href, new tab, middle click)

@@ -1,6 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Grid, Button, CircleProgress, Progress, SegmentedProgress, Slider } from "@idenflu/mono-react";
+import { Grid, Button, CircleProgress, Progress, SegmentedProgress, Slider } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 
@@ -263,7 +263,7 @@ export function ProgressDemos() {
   );
 }
 
-export const usage = `import { Progress, SegmentedProgress, CircleProgress } from '@idenflu/mono-react';
+export const usage = `import { Progress, SegmentedProgress, CircleProgress } from '@idenflu/idf-ui-react';
 
 <Progress value={60} max={100} aria-label="파일 업로드" />
 <Progress value={100} max={100} variant="success" aria-label="업로드 완료" />

@@ -12,10 +12,10 @@
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "paths": {
-      "@idenflu/mono-react": [
+      "@idenflu/idf-ui-react": [
         "../packages/react/dist/index.d.ts"
       ],
-      "@idenflu/mono-react/icons": [
+      "@idenflu/idf-ui-react/icons": [
         "../packages/react/dist/icons/index.d.ts"
       ],
       "react": [
@@ -30,7 +30,7 @@
       "react-dom/*": [
         "../packages/react/node_modules/@types/react-dom/*"
       ],
-      "@idenflu/mono-react/package.json": [
+      "@idenflu/idf-ui-react/package.json": [
         "../packages/react/package.json"
       ]
     },

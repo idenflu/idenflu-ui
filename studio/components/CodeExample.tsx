@@ -1,4 +1,4 @@
-import { CodeBlock } from "@idenflu/mono-react";
+import { CodeBlock } from "@idenflu/idf-ui-react";
 
 export function CodeExample({
   title,

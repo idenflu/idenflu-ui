@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Button, DatePicker, DateRangePicker, DateTimePicker, DateTimeRangePicker, NumberField, TimePicker } from '@idenflu/mono-react';
+import { Button, DatePicker, DateRangePicker, DateTimePicker, DateTimeRangePicker, NumberField, TimePicker } from '@idenflu/idf-ui-react';
 import { Section } from './components/Section';
 
 type Kind = 'number' | 'date' | 'time' | 'datetime';

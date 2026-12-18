@@ -19,7 +19,7 @@ import {
   TextField,
   Tree,
   type TreeNode,
-} from "@idenflu/mono-react";
+} from "@idenflu/idf-ui-react";
 import { StudioSettings, ThemeControl } from "./controls";
 import { initialWorkspaceRoles, type WorkspaceRole } from "./layout-role-data";
 import { RoleManagementPage } from "./layout-role-management";

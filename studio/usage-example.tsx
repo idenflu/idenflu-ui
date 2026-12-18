@@ -1,4 +1,4 @@
-import { CodeBlock } from "@idenflu/mono-react";
+import { CodeBlock } from "@idenflu/idf-ui-react";
 import { Section } from "./components/Section";
 
 export function CodeContent({ code, label = "React 사용 예시 코드" }: { code: string; label?: string }) {

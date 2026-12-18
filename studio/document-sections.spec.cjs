@@ -38,7 +38,7 @@ test('shared contents preserve document and section through new tabs, reload and
   const events = contents.locator('a[href$="section=data-grid-events-title"]');
   const propsSection = page.locator('section#data-grid-props');
   await expect(propsSection).toHaveAttribute('aria-labelledby', 'data-grid-props-title');
-  await expect(propsSection.locator(':scope > .idenflu-mono-section-content')).toHaveCSS('display', 'grid');
+  await expect(propsSection.locator(':scope > .idenflu-ui-section-content')).toHaveCSS('display', 'grid');
   await expect(page.locator('.studio-grid-reference-links')).toHaveCount(0);
   await expect(page.locator('.docs-toc-group > span')).toHaveText(['예제','API','사용 기준','코드']);
   await expect(props).toHaveAttribute('href', '#/components/data-grid?section=data-grid-props-title');
@@ -125,7 +125,7 @@ test('mobile contents start collapsed and support keyboard section navigation', 
   const details = page.locator('.docs-toc');
   const summary = details.locator(':scope > summary');
   await expect(details).not.toHaveAttribute('open');
-  const firstExample = page.locator('.route-view .idenflu-mono-section').first();
+  const firstExample = page.locator('.route-view .idenflu-ui-section').first();
   expect(await firstExample.evaluate(element => element.getBoundingClientRect().top)).toBeLessThan(500);
   await summary.focus();
   await summary.press('Enter');

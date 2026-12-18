@@ -1,4 +1,4 @@
-import { Button, CodeBlock } from "@idenflu/mono-react";
+import { Button, CodeBlock } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 
 export const ButtonBasicDemos = () => {
@@ -12,7 +12,7 @@ export const ButtonBasicDemos = () => {
         저장
       </Button>
       <CodeBlock
-        code={`import { Button } from "@idenflu/mono-react";
+        code={`import { Button } from "@idenflu/idf-ui-react";
 
 <Button>저장</Button>`}
         language="jsx"

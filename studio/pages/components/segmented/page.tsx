@@ -1,6 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Box, CodeBlock, Icon, Segmented } from "@idenflu/mono-react";
+import { Box, CodeBlock, Icon, Segmented } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
 import { APIReference } from "./api-reference";
@@ -60,7 +60,7 @@ export function SegmentedDemos() {
           </Box>
         </Box>
         <CodeBlock
-          code={`import { Icon, Segmented } from '@idenflu/mono-react';
+          code={`import { Icon, Segmented } from '@idenflu/idf-ui-react';
 
 <Segmented label="보기 방식" size="md" defaultValue="list"
   options={[
@@ -108,7 +108,7 @@ export function SegmentedDemos() {
           ))}
         </Box>
         <CodeBlock
-          code={`import { Icon, Segmented } from '@idenflu/mono-react';
+          code={`import { Icon, Segmented } from '@idenflu/idf-ui-react';
 
 <Segmented label="보기 방식" size="md" defaultValue="list"
   options={[

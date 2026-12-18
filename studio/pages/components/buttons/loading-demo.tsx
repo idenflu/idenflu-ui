@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Box, Button, Checkbox, CodeBlock } from "@idenflu/mono-react";
+import { Box, Button, Checkbox, CodeBlock } from "@idenflu/idf-ui-react";
 
 /** Matches saveButtonCode below so the copied module behaves like this demo. */
 export const ButtonLoadingDemos = () => {
@@ -52,8 +52,8 @@ export const ButtonLoadingDemos = () => {
 };
 
 const saveButtonCode = `import { useState } from 'react';
-import { Box, Button, Checkbox } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Box, Button, Checkbox } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function SaveButtonExample() {
   const [loading, setLoading] = useState(false);

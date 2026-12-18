@@ -38,7 +38,7 @@ test('React text field examples support search clearing and password visibility'
 
 test('inline multi-select removes and clears selected values', {tag:'@mobile'}, async ({ page }) => {
   await page.goto('/index.html#/components/select');
-  const section = page.locator('.idenflu-mono-section').filter({ has: page.getByRole('heading', { level: 2, name: '태그형 복수 선택', exact: true }) });
+  const section = page.locator('.idenflu-ui-section').filter({ has: page.getByRole('heading', { level: 2, name: '태그형 복수 선택', exact: true }) });
   const trigger = section.getByRole('combobox', { name: /^참여 팀:/ });
   const control = trigger.locator('..');
   await control.getByRole('button', { name: '디자인 제거', exact: true }).click();
@@ -190,7 +190,7 @@ test('chip selection and recipient editing update the visible state', {tag:'@mob
 test('table density preserves data while pagination changes rows and stepper moves between steps', {tag:'@mobile'}, async ({ page }) => {
   await page.goto('/index.html#/components/table');
   const projects = page.getByRole('region', { name: '프로젝트 목록', exact: true });
-  const projectSection = page.locator('.idenflu-mono-section').filter({ has: projects });
+  const projectSection = page.locator('.idenflu-ui-section').filter({ has: projects });
   const firstRow = projects.locator('tbody tr').first();
   await expect(firstRow).toContainText('디자인 시스템');
   const defaultHeight = (await firstRow.boundingBox()).height;
@@ -359,7 +359,7 @@ test('table rows highlight only in interactive tables and selection marks the ch
   const projects = page.getByRole('region', { name: '프로젝트 목록', exact: true });
   await expect(projects.locator('thead th').first()).toHaveCSS('background-color', transparent);
   const files = page.getByRole('region', { name: '공유 파일 목록', exact: true });
-  const section = page.locator('.idenflu-mono-section').filter({ has: files });
+  const section = page.locator('.idenflu-ui-section').filter({ has: files });
   const rows = files.locator('tbody tr');
   await expect(rows.nth(1)).toHaveAttribute('data-selected', 'true');
   await expect(section.getByRole('status')).toHaveText('1개 파일 선택');
@@ -415,7 +415,7 @@ test('table rows highlight only in interactive tables and selection marks the ch
 
 test('menu and popover apply actions report their result', {tag:['@mobile', '@theme']}, async ({ page }) => {
   await page.goto('/index.html#/components/dropdown-menu');
-  const menu = page.locator('.idenflu-mono-section').filter({ has: page.getByRole('heading', { level: 2, name: '작업 메뉴', exact: true }) });
+  const menu = page.locator('.idenflu-ui-section').filter({ has: page.getByRole('heading', { level: 2, name: '작업 메뉴', exact: true }) });
   const menuTrigger = menu.getByRole('button', { name: '더보기' });
   const actions = menu.getByRole('menu', { name: '작업 메뉴' });
   const editItem = actions.getByRole('menuitem', { name: '수정' });
@@ -486,7 +486,7 @@ test('menu and popover apply actions report their result', {tag:['@mobile', '@th
   await expect(actions).toBeHidden();
   await expect(menuTrigger).not.toBeFocused();
   await page.goto('/index.html#/components/popover');
-  const popover = page.locator('.idenflu-mono-section').filter({ has: page.getByRole('heading', { level: 2, name: '설정 팝오버', exact: true }) });
+  const popover = page.locator('.idenflu-ui-section').filter({ has: page.getByRole('heading', { level: 2, name: '설정 팝오버', exact: true }) });
   const trigger = popover.getByRole('button', { name: '표시 설정', exact: true });
   await trigger.click();
   await popover.getByRole('checkbox', { name: '상태' }).uncheck();
@@ -541,7 +541,7 @@ test('selection documents visible and accessible descriptions', {tag:['@mobile',
 
 test('switch tracks and thumbs follow the selection size tokens', {tag:['@mobile','@theme']}, async ({ page }) => {
   await page.goto('/index.html#/components/selection');
-  const sizes = page.locator('.idenflu-mono-section').filter({
+  const sizes = page.locator('.idenflu-ui-section').filter({
     has: page.getByRole('heading', { name: '스위치 사이즈', exact: true }),
   });
   for (const [size, width, height, thumb] of [
@@ -634,7 +634,7 @@ test('drawer validates, discards canceled changes, and restores saved settings',
   await expect(name).toHaveValue('디자인 시스템');
   await name.fill('  새 프로젝트  ');
   await dialog.getByRole('button', { name: '저장' }).click();
-  const editing = page.locator('.idenflu-mono-section').filter({ has: page.getByRole('heading', { level: 2, name: '설정 편집', exact: true }) });
+  const editing = page.locator('.idenflu-ui-section').filter({ has: page.getByRole('heading', { level: 2, name: '설정 편집', exact: true }) });
   await expect(demoStatus(editing)).toHaveText('새 프로젝트 설정을 저장했습니다.');
   await trigger.click();
   await expect(name).toHaveValue('새 프로젝트');

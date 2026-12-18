@@ -1,5 +1,5 @@
-import { Box, Button, CodeBlock, type ButtonSize } from "@idenflu/mono-react";
-import { PlusIcon } from "@idenflu/mono-react/icons";
+import { Box, Button, CodeBlock, type ButtonSize } from "@idenflu/idf-ui-react";
+import { PlusIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { ButtonFullWidthDemo } from "./full-width-demo";
 

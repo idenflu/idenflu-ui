@@ -62,7 +62,7 @@ test('custom actions add projects, complete selected rows and reset local data, 
   const section = sectionFor(page), grid = gridFor(page), builtIn = builtInGridFor(page);
   const rows = grid.locator('tbody tr[data-grid-row-id]');
   // The demo's own status line, not the DataGrid or CodeBlock live regions nested inside the section.
-  const notice = section.locator(':scope > .idenflu-mono-section-content > p[role="status"]');
+  const notice = section.locator(':scope > .idenflu-ui-section-content > p[role="status"]');
   const add = grid.getByRole('button', {name:'프로젝트 추가',exact:true});
   const complete = grid.getByRole('button', {name:'선택 완료 처리',exact:true});
   const search = grid.getByRole('searchbox', {name:searchName,exact:true});

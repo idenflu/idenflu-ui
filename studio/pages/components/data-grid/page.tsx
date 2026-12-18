@@ -1,7 +1,7 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import { ExpandableExample } from "../../../components/ExpandableExample";
 import * as React from 'react';
-import { Badge, CodeBlock, DataGrid, Progress, Segmented, Select, type DataGridCellEdit, type DataGridColumn, type DataGridSort } from '@idenflu/mono-react';
+import { Badge, CodeBlock, DataGrid, Progress, Segmented, Select, type DataGridCellEdit, type DataGridColumn, type DataGridSort } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 import { DataGridReference } from './api-reference';
 import { DataGridToolbarDemos } from './toolbar-demos';
@@ -206,8 +206,8 @@ export function DataGridDemos() {
 }
 
 export const dataGridUsage = `import { useState } from 'react';
-import { Badge, DataGrid, Icon, type DataGridColumn, type DataGridSort } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Badge, DataGrid, Icon, type DataGridColumn, type DataGridSort } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 type Project = { id: string; name: string; hours: number; status:'준비 중'|'진행 중'|'완료'|'보류' };
 const statusAppearance = {

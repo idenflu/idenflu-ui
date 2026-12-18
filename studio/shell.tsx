@@ -6,7 +6,7 @@ import {
   TextField,
   Tree,
   type TreeNode,
-} from "@idenflu/mono-react";
+} from "@idenflu/idf-ui-react";
 import { StudioSettings, ThemeControl, usePreferences } from "./controls";
 import { DocumentContents } from "./components/DocumentContents";
 import { holdInert } from "./inert";
@@ -195,7 +195,7 @@ export function useDocumentRoute() {
   }, []);
   React.useEffect(() => {
     syncHash(current);
-    document.title = `${current.title} — idenflu mono`;
+    document.title = `${current.title} — idenflu ui`;
   }, [current]);
   return current;
 }
@@ -561,10 +561,10 @@ export function DocumentShell({
           <a
             className="wordmark"
             href="#/overview"
-            aria-label="idenflu mono 홈"
+            aria-label="idenflu ui 홈"
             onClick={(event) => navigate("overview", event)}
           >
-            idenflu mono
+            idenflu ui
           </a>
           <IconButton
             className="sidebar-close"
@@ -662,7 +662,7 @@ export function DocumentShell({
               href="#/overview"
               onClick={(event) => navigate("overview", event)}
             >
-              idenflu mono
+              idenflu ui
             </a>
           </div>
           <nav className="breadcrumb" aria-label="현재 위치">
@@ -752,7 +752,7 @@ export function DocumentShell({
           </nav>
         </main>
         <footer className="docs-footer">
-          <span>idenflu mono · {packageVersionLabel}</span>
+          <span>idenflu ui · {packageVersionLabel}</span>
           <span>
             {values.controlHeight}px height / {values.radius}px radius /{" "}
             {spacing}px spacing

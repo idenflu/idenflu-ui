@@ -1,6 +1,6 @@
 import * as React from 'react';
-import { Button, CodeBlock, DateTimePicker, DateTimeRangePicker, Tabs, TextField } from '@idenflu/mono-react';
-import type { DateTimeValue } from '@idenflu/mono-react';
+import { Button, CodeBlock, DateTimePicker, DateTimeRangePicker, Tabs, TextField } from '@idenflu/idf-ui-react';
+import type { DateTimeValue } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 import { bindingCode, conversionCode, formCode } from './usage-code';
 

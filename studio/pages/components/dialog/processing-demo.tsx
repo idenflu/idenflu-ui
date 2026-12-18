@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Icon, NovaSpinner, Progress } from '@idenflu/mono-react';
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Icon, NovaSpinner, Progress } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 
 type Operation = 'sync' | 'batch' | 'blocking';

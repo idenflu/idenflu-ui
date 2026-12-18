@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { DataGrid, Select, type DataGridColumn, type DataGridFilters } from '@idenflu/mono-react';
+import { DataGrid, Select, type DataGridColumn, type DataGridFilters } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 import {ProjectStatusBadge} from '../../../status-definitions';
 

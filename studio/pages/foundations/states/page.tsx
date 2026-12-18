@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Grid, Button, Spinner, TextField } from "@idenflu/mono-react";
+import { Grid, Button, Spinner, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 
 export function StateDemos() {

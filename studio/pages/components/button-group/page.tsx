@@ -1,4 +1,4 @@
-import { Box, Button, ButtonGroup, CodeBlock, Icon } from "@idenflu/mono-react";
+import { Box, Button, ButtonGroup, CodeBlock, Icon } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 
@@ -39,7 +39,7 @@ export const ButtonGroupDemos = () => {
           </ButtonGroup>
         </Box>
         <CodeBlock
-          code={`import { Button, ButtonGroup, Icon } from '@idenflu/mono-react';
+          code={`import { Button, ButtonGroup, Icon } from '@idenflu/idf-ui-react';
 
 <ButtonGroup aria-label="파일 작업">
   <Button><Icon name="copy" />복사</Button>
@@ -89,7 +89,7 @@ export const ButtonGroupDemos = () => {
           ))}
         </Box>
         <CodeBlock
-          code={`import { Button, ButtonGroup, Icon } from '@idenflu/mono-react';
+          code={`import { Button, ButtonGroup, Icon } from '@idenflu/idf-ui-react';
 
 <ButtonGroup aria-label="md 파일 작업" size="md">
   <Button size="sm"><Icon name="copy" />복사</Button>
@@ -122,7 +122,7 @@ export const ButtonGroupDemos = () => {
           </Button>
         </ButtonGroup>
         <CodeBlock
-          code={`import { Button, ButtonGroup, Icon } from '@idenflu/mono-react';
+          code={`import { Button, ButtonGroup, Icon } from '@idenflu/idf-ui-react';
 
 <ButtonGroup aria-label="로딩과 아이콘 전용 버튼 비교" size="md">
   <Button><Icon name="copy" />복사</Button>

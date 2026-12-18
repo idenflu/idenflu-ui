@@ -5,7 +5,7 @@ import { TemporalFieldFormExample } from "../../../temporal-field-form-example";
 import { DateBindingExample } from "./binding-example";
 import { DatePickerVariantDemo } from "./variant-demo";
 import { DatePickerLocaleDemo } from "./locale-demo";
-import { Grid, DatePicker, DateRangePicker } from "@idenflu/mono-react";
+import { Grid, DatePicker, DateRangePicker } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
 

@@ -1,6 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import completeExamples from "../../../dist/complete-examples.json";
-import { Box } from '@idenflu/mono-react';
+import { Box } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 import { APIReference } from "./api-reference";
 

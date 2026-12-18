@@ -45,71 +45,71 @@ export const apiDocumentFiles = [
 // ComponentProps includes the public ref as well as the exported Props interface.
 // Generic aliases keep T visible in the grid reference instead of replacing it with unknown.
 const contracts = {
-  Button: "Pick<ComponentProps<typeof Mono.Button>, 'variant' | 'color' | 'size' | 'fullWidth' | 'iconOnly' | 'loading' | 'children' | 'type' | 'disabled' | 'aria-label' | 'onClick' | 'ref'>",
-  Select: 'ComponentProps<typeof Mono.Select>',
-  SearchSelect: 'ComponentProps<typeof Mono.SearchSelect>',
-  MultiSelect: 'ComponentProps<typeof Mono.MultiSelect>',
-  SelectOption: 'Mono.SelectOption',
-  NumberField: 'ComponentProps<typeof Mono.NumberField>',
-  DatePicker: 'ComponentProps<typeof Mono.DatePicker>',
-  DateRangePicker: 'ComponentProps<typeof Mono.DateRangePicker>',
-  LocaleProvider: 'ComponentProps<typeof Mono.LocaleProvider>',
-  TimePicker: 'ComponentProps<typeof Mono.TimePicker>',
-  DateTimePicker: 'ComponentProps<typeof Mono.DateTimePicker>',
-  DateTimeRangePicker: 'ComponentProps<typeof Mono.DateTimeRangePicker>',
-  'DataGrid<T>': 'Mono.DataGridProps<T>',
-  'DataGridColumn<T>': 'Mono.DataGridColumn<T>',
-  DataGridVirtualizationOptions: 'Mono.DataGridVirtualizationOptions',
-  'DataGridFooterContext<T>': 'Mono.DataGridFooterContext<T>',
-  AccordionItem: "Pick<ComponentProps<typeof Mono.AccordionItem>, 'title' | 'children' | 'open' | 'ref'>",
-  Alert: "Pick<ComponentProps<typeof Mono.Alert>, 'action' | 'role'>",
-  AlertTitle: "Pick<ComponentProps<typeof Mono.AlertTitle>, 'as'>",
-  Avatar: "Pick<ComponentProps<typeof Mono.Avatar>, 'children' | 'role' | 'aria-label'>",
-  Box: "Pick<Mono.BoxProps<keyof HTMLElementTagNameMap & keyof import('react').JSX.IntrinsicElements>, 'as'>",
-  ButtonGroup: "Pick<ComponentProps<typeof Mono.ButtonGroup>, 'children' | 'aria-label' | 'aria-labelledby' | 'ref'>",
-  CardTitle: "Pick<ComponentProps<typeof Mono.CardTitle>, 'as'>",
-  Chip: "Pick<ComponentProps<typeof Mono.Chip>, 'children' | 'onClick' | 'aria-pressed' | 'closable' | 'removeLabel' | 'onRemove' | 'disabled' | 'ref'>",
-  CodeBlock: "Pick<ComponentProps<typeof Mono.CodeBlock>, 'code' | 'language' | 'highlight' | 'format' | 'indentSize' | 'copy' | 'wrap' | 'maxHeight' | 'aria-label'>",
-  Dialog: "Pick<ComponentProps<typeof Mono.Dialog>, 'open' | 'onOpenChange' | 'modal' | 'closeOnBackdrop' | 'initialFocusRef' | 'aria-labelledby' | 'aria-describedby'>",
-  DialogTitle: "Pick<ComponentProps<typeof Mono.DialogTitle>, 'as'>",
-  Divider: "Pick<ComponentProps<typeof Mono.Divider>, 'orientation' | 'label' | 'decorative'>",
-  Drawer: "Pick<ComponentProps<typeof Mono.Drawer>, 'open' | 'onOpenChange' | 'modal' | 'closeOnBackdrop' | 'initialFocusRef' | 'aria-labelledby' | 'aria-describedby'>",
-  DrawerTitle: "Pick<ComponentProps<typeof Mono.DrawerTitle>, 'as'>",
-  DropdownMenu: "Pick<ComponentProps<typeof Mono.DropdownMenu>, 'trigger' | 'children' | 'label' | 'onSelect'>",
-  DropdownMenuItem: "Pick<ComponentProps<typeof Mono.DropdownMenuItem>, 'value' | 'children' | 'disabled'>",
-  FileUpload: "Pick<ComponentProps<typeof Mono.FileUpload>, 'label' | 'triggerLabel' | 'hideLabel' | 'accept' | 'maxSizeBytes' | 'multiple' | 'name' | 'form' | 'required' | 'disabled' | 'helperText' | 'error' | 'files' | 'invalidFileBehavior' | 'onFilesChange' | 'onInvalidFiles'>",
-  SelectableList: "Pick<ComponentProps<typeof Mono.SelectableList>, 'aria-label' | 'aria-labelledby' | 'children'>",
-  SelectableListItem: "Pick<ComponentProps<typeof Mono.SelectableListItem>, 'aria-pressed' | 'onClick' | 'disabled' | 'type'>",
-  Popover: "Pick<ComponentProps<typeof Mono.Popover>, 'trigger' | 'children' | 'label' | 'open' | 'defaultOpen' | 'onOpenChange'>",
-  Progress: "Pick<ComponentProps<typeof Mono.Progress>, 'value' | 'max' | 'aria-label' | 'aria-labelledby'>",
-  CircleProgress: "Pick<ComponentProps<typeof Mono.CircleProgress>, 'value' | 'max' | 'label'>",
-  SegmentedProgress: "Pick<ComponentProps<typeof Mono.SegmentedProgress>, 'value' | 'total' | 'label'>",
-  Segmented: "Pick<ComponentProps<typeof Mono.Segmented>, 'options' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'name' | 'disabled'>",
-  SegmentedOption: "Pick<Mono.SegmentedOption, 'value' | 'label' | 'disabled'>",
-  Checkbox: "Pick<ComponentProps<typeof Mono.Checkbox>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref' | 'indeterminate'>",
-  Radio: "Pick<ComponentProps<typeof Mono.Radio>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref'>",
-  Switch: "Pick<ComponentProps<typeof Mono.Switch>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref'>",
-  Slider: "Pick<ComponentProps<typeof Mono.Slider>, 'value' | 'defaultValue' | 'min' | 'max' | 'step' | 'onValueChange' | 'name' | 'disabled' | 'aria-label' | 'aria-labelledby'>",
-  Slides: "Pick<ComponentProps<typeof Mono.Slides>, 'slides' | 'initialIndex' | 'label'>",
-  SlideTitle: "Pick<ComponentProps<typeof Mono.SlideTitle>, 'as'>",
-  Spinner: "Pick<ComponentProps<typeof Mono.Spinner>, 'label'>",
-  NovaSpinner: "Pick<ComponentProps<typeof Mono.NovaSpinner>, 'label'>",
-  Stepper: "Pick<ComponentProps<typeof Mono.Stepper>, 'steps' | 'currentStep'>",
-  Table: "Pick<ComponentProps<typeof Mono.Table>, 'scrollLabel' | 'ref'>",
-  TableContainer: "Pick<ComponentProps<typeof Mono.TableContainer>, 'label'>",
-  TableHeaderCell: "Pick<ComponentProps<typeof Mono.TableHeaderCell>, 'scope'>",
-  Pagination: "Pick<ComponentProps<typeof Mono.Pagination>, 'page' | 'pageCount' | 'onPageChange' | 'previousLabel' | 'nextLabel' | 'pageLabel' | 'aria-label'>",
-  Tabs: "Pick<ComponentProps<typeof Mono.Tabs>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'onTabClose' | 'orientation'>",
-  TabOption: "Pick<Mono.TabOption, 'value' | 'label' | 'content' | 'disabled' | 'closable' | 'closeLabel'>",
-  TextField: "Pick<ComponentProps<typeof Mono.TextField>, 'label' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'required' | 'readOnly' | 'disabled' | 'helperText' | 'error' | 'ref' | 'type' | 'hideLabel' | 'clearable' | 'action' | 'prefix' | 'suffix' | 'prefixDecorative' | 'suffixDecorative' | 'variant' | 'className' | 'containerClassName' | 'classNames'>",
-  TextArea: "Pick<ComponentProps<typeof Mono.TextArea>, 'label' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'required' | 'readOnly' | 'disabled' | 'helperText' | 'error' | 'ref' | 'rows' | 'maxLength' | 'variant'>",
-  Toast: "Pick<ComponentProps<typeof Mono.Toast>, 'children' | 'severity' | 'action' | 'onDismiss' | 'dismissLabel' | 'role'>",
-  ToastProvider: 'ComponentProps<typeof Mono.ToastProvider>',
-  ToastController: 'Mono.ToastController',
-  ToastOptions: 'Mono.ToastOptions',
-  Tooltip: "Pick<ComponentProps<typeof Mono.Tooltip>, 'content' | 'children' | 'enterDelay' | 'leaveDelay'>",
-  Tree: "Pick<ComponentProps<typeof Mono.Tree>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'expanded' | 'defaultExpanded' | 'onExpandedChange' | 'variant' | 'name' | 'showSelectedBackground'>",
-  TreeNode: "Pick<Mono.TreeNode, 'value' | 'label' | 'children' | 'href' | 'disabled'>",
+  Button: "Pick<ComponentProps<typeof UI.Button>, 'variant' | 'color' | 'size' | 'fullWidth' | 'iconOnly' | 'loading' | 'children' | 'type' | 'disabled' | 'aria-label' | 'onClick' | 'ref'>",
+  Select: 'ComponentProps<typeof UI.Select>',
+  SearchSelect: 'ComponentProps<typeof UI.SearchSelect>',
+  MultiSelect: 'ComponentProps<typeof UI.MultiSelect>',
+  SelectOption: 'UI.SelectOption',
+  NumberField: 'ComponentProps<typeof UI.NumberField>',
+  DatePicker: 'ComponentProps<typeof UI.DatePicker>',
+  DateRangePicker: 'ComponentProps<typeof UI.DateRangePicker>',
+  LocaleProvider: 'ComponentProps<typeof UI.LocaleProvider>',
+  TimePicker: 'ComponentProps<typeof UI.TimePicker>',
+  DateTimePicker: 'ComponentProps<typeof UI.DateTimePicker>',
+  DateTimeRangePicker: 'ComponentProps<typeof UI.DateTimeRangePicker>',
+  'DataGrid<T>': 'UI.DataGridProps<T>',
+  'DataGridColumn<T>': 'UI.DataGridColumn<T>',
+  DataGridVirtualizationOptions: 'UI.DataGridVirtualizationOptions',
+  'DataGridFooterContext<T>': 'UI.DataGridFooterContext<T>',
+  AccordionItem: "Pick<ComponentProps<typeof UI.AccordionItem>, 'title' | 'children' | 'open' | 'ref'>",
+  Alert: "Pick<ComponentProps<typeof UI.Alert>, 'action' | 'role'>",
+  AlertTitle: "Pick<ComponentProps<typeof UI.AlertTitle>, 'as'>",
+  Avatar: "Pick<ComponentProps<typeof UI.Avatar>, 'children' | 'role' | 'aria-label'>",
+  Box: "Pick<UI.BoxProps<keyof HTMLElementTagNameMap & keyof import('react').JSX.IntrinsicElements>, 'as'>",
+  ButtonGroup: "Pick<ComponentProps<typeof UI.ButtonGroup>, 'children' | 'aria-label' | 'aria-labelledby' | 'ref'>",
+  CardTitle: "Pick<ComponentProps<typeof UI.CardTitle>, 'as'>",
+  Chip: "Pick<ComponentProps<typeof UI.Chip>, 'children' | 'onClick' | 'aria-pressed' | 'closable' | 'removeLabel' | 'onRemove' | 'disabled' | 'ref'>",
+  CodeBlock: "Pick<ComponentProps<typeof UI.CodeBlock>, 'code' | 'language' | 'highlight' | 'format' | 'indentSize' | 'copy' | 'wrap' | 'maxHeight' | 'aria-label'>",
+  Dialog: "Pick<ComponentProps<typeof UI.Dialog>, 'open' | 'onOpenChange' | 'modal' | 'closeOnBackdrop' | 'initialFocusRef' | 'aria-labelledby' | 'aria-describedby'>",
+  DialogTitle: "Pick<ComponentProps<typeof UI.DialogTitle>, 'as'>",
+  Divider: "Pick<ComponentProps<typeof UI.Divider>, 'orientation' | 'label' | 'decorative'>",
+  Drawer: "Pick<ComponentProps<typeof UI.Drawer>, 'open' | 'onOpenChange' | 'modal' | 'closeOnBackdrop' | 'initialFocusRef' | 'aria-labelledby' | 'aria-describedby'>",
+  DrawerTitle: "Pick<ComponentProps<typeof UI.DrawerTitle>, 'as'>",
+  DropdownMenu: "Pick<ComponentProps<typeof UI.DropdownMenu>, 'trigger' | 'children' | 'label' | 'onSelect'>",
+  DropdownMenuItem: "Pick<ComponentProps<typeof UI.DropdownMenuItem>, 'value' | 'children' | 'disabled'>",
+  FileUpload: "Pick<ComponentProps<typeof UI.FileUpload>, 'label' | 'triggerLabel' | 'hideLabel' | 'accept' | 'maxSizeBytes' | 'multiple' | 'name' | 'form' | 'required' | 'disabled' | 'helperText' | 'error' | 'files' | 'invalidFileBehavior' | 'onFilesChange' | 'onInvalidFiles'>",
+  SelectableList: "Pick<ComponentProps<typeof UI.SelectableList>, 'aria-label' | 'aria-labelledby' | 'children'>",
+  SelectableListItem: "Pick<ComponentProps<typeof UI.SelectableListItem>, 'aria-pressed' | 'onClick' | 'disabled' | 'type'>",
+  Popover: "Pick<ComponentProps<typeof UI.Popover>, 'trigger' | 'children' | 'label' | 'open' | 'defaultOpen' | 'onOpenChange'>",
+  Progress: "Pick<ComponentProps<typeof UI.Progress>, 'value' | 'max' | 'aria-label' | 'aria-labelledby'>",
+  CircleProgress: "Pick<ComponentProps<typeof UI.CircleProgress>, 'value' | 'max' | 'label'>",
+  SegmentedProgress: "Pick<ComponentProps<typeof UI.SegmentedProgress>, 'value' | 'total' | 'label'>",
+  Segmented: "Pick<ComponentProps<typeof UI.Segmented>, 'options' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'name' | 'disabled'>",
+  SegmentedOption: "Pick<UI.SegmentedOption, 'value' | 'label' | 'disabled'>",
+  Checkbox: "Pick<ComponentProps<typeof UI.Checkbox>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref' | 'indeterminate'>",
+  Radio: "Pick<ComponentProps<typeof UI.Radio>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref'>",
+  Switch: "Pick<ComponentProps<typeof UI.Switch>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref'>",
+  Slider: "Pick<ComponentProps<typeof UI.Slider>, 'value' | 'defaultValue' | 'min' | 'max' | 'step' | 'onValueChange' | 'name' | 'disabled' | 'aria-label' | 'aria-labelledby'>",
+  Slides: "Pick<ComponentProps<typeof UI.Slides>, 'slides' | 'initialIndex' | 'label'>",
+  SlideTitle: "Pick<ComponentProps<typeof UI.SlideTitle>, 'as'>",
+  Spinner: "Pick<ComponentProps<typeof UI.Spinner>, 'label'>",
+  NovaSpinner: "Pick<ComponentProps<typeof UI.NovaSpinner>, 'label'>",
+  Stepper: "Pick<ComponentProps<typeof UI.Stepper>, 'steps' | 'currentStep'>",
+  Table: "Pick<ComponentProps<typeof UI.Table>, 'scrollLabel' | 'ref'>",
+  TableContainer: "Pick<ComponentProps<typeof UI.TableContainer>, 'label'>",
+  TableHeaderCell: "Pick<ComponentProps<typeof UI.TableHeaderCell>, 'scope'>",
+  Pagination: "Pick<ComponentProps<typeof UI.Pagination>, 'page' | 'pageCount' | 'onPageChange' | 'previousLabel' | 'nextLabel' | 'pageLabel' | 'aria-label'>",
+  Tabs: "Pick<ComponentProps<typeof UI.Tabs>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'onTabClose' | 'orientation'>",
+  TabOption: "Pick<UI.TabOption, 'value' | 'label' | 'content' | 'disabled' | 'closable' | 'closeLabel'>",
+  TextField: "Pick<ComponentProps<typeof UI.TextField>, 'label' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'required' | 'readOnly' | 'disabled' | 'helperText' | 'error' | 'ref' | 'type' | 'hideLabel' | 'clearable' | 'action' | 'prefix' | 'suffix' | 'prefixDecorative' | 'suffixDecorative' | 'variant' | 'className' | 'containerClassName' | 'classNames'>",
+  TextArea: "Pick<ComponentProps<typeof UI.TextArea>, 'label' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'required' | 'readOnly' | 'disabled' | 'helperText' | 'error' | 'ref' | 'rows' | 'maxLength' | 'variant'>",
+  Toast: "Pick<ComponentProps<typeof UI.Toast>, 'children' | 'severity' | 'action' | 'onDismiss' | 'dismissLabel' | 'role'>",
+  ToastProvider: 'ComponentProps<typeof UI.ToastProvider>',
+  ToastController: 'UI.ToastController',
+  ToastOptions: 'UI.ToastOptions',
+  Tooltip: "Pick<ComponentProps<typeof UI.Tooltip>, 'content' | 'children' | 'enterDelay' | 'leaveDelay'>",
+  Tree: "Pick<ComponentProps<typeof UI.Tree>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'expanded' | 'defaultExpanded' | 'onExpandedChange' | 'variant' | 'name' | 'showSelectedBackground'>",
+  TreeNode: "Pick<UI.TreeNode, 'value' | 'label' | 'children' | 'href' | 'disabled'>",
 };
 
 // The declaration bundler can reorder equivalent unions. Normalize the type AST
@@ -138,7 +138,7 @@ export function collectPublicAPI({entryPath = resolve(packageRoot, 'dist/index.d
   const probePath = resolve(studioRoot, 'dist/__api_docs_probe__.tsx');
   const names = Object.keys(definitions);
   const source = `import type { ComponentProps } from 'react';
-import * as Mono from '@idenflu/mono-react';
+import * as UI from '@idenflu/idf-ui-react';
 ${names.map((name, index) => `type Contract${index}${name.includes('<T>') ? '<T>' : ''} = ${definitions[name]};`).join('\n')}`;
   const options = {
     strict: true, noEmit: true, skipLibCheck: true,
@@ -147,7 +147,7 @@ ${names.map((name, index) => `type Contract${index}${name.includes('<T>') ? '<T>
     // Only types reached through the public imports belong to this probe.
     // Automatic @types discovery otherwise changes React aliases with the CWD.
     types: [], esModuleInterop: true, baseUrl: packageRoot,
-    paths: {...publicTypePaths, '@idenflu/mono-react': [entryPath]},
+    paths: {...publicTypePaths, '@idenflu/idf-ui-react': [entryPath]},
   };
   const host = ts.createCompilerHost(options);
   const original = host.getSourceFile.bind(host);
@@ -161,7 +161,7 @@ ${names.map((name, index) => `type Contract${index}${name.includes('<T>') ? '<T>
   }));
   const checker = program.getTypeChecker();
   const probe = program.getSourceFile(probePath);
-  const moduleImport = probe.statements.find(node => ts.isImportDeclaration(node) && node.moduleSpecifier.text === '@idenflu/mono-react');
+  const moduleImport = probe.statements.find(node => ts.isImportDeclaration(node) && node.moduleSpecifier.text === '@idenflu/idf-ui-react');
   const moduleSymbol = checker.getSymbolAtLocation(moduleImport.moduleSpecifier);
   const exportedNames = new Set(checker.getExportsOfModule(moduleSymbol).map(symbol => symbol.name));
   const format = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope;
@@ -175,14 +175,14 @@ ${names.map((name, index) => `type Contract${index}${name.includes('<T>') ? '<T>
     }
   }
   function render(type) {
-    let text = checker.typeToString(type, probe, format).replace(/\bMono\./g, '');
+    let text = checker.typeToString(type, probe, format).replace(/\bUI\./g, '');
     // Bundlers rename private aliases (for example Size$1). Expand these so that
     // documentation exposes usable types rather than internal declaration names.
     for (let pass = 0; pass < privateAliases.size; pass++) {
       const previous = text;
       for (const [name, value] of privateAliases) {
         const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        text = text.replace(new RegExp(`(?<![\\w.$])${escaped}(?![\\w$])`, 'g'), `(${value.replace(/\bMono\./g, '')})`);
+        text = text.replace(new RegExp(`(?<![\\w.$])${escaped}(?![\\w$])`, 'g'), `(${value.replace(/\bUI\./g, '')})`);
       }
       if (text === previous) break;
     }
@@ -191,7 +191,7 @@ ${names.map((name, index) => `type Contract${index}${name.includes('<T>') ? '<T>
   const aliases = probe.statements.filter(ts.isTypeAliasDeclaration);
   return {
     schemaVersion: 1,
-    source: '@idenflu/mono-react public declarations',
+    source: '@idenflu/idf-ui-react public declarations',
     contracts: Object.fromEntries(aliases.map((alias, index) => [names[index], Object.fromEntries(
       checker.getPropertiesOfType(checker.getTypeAtLocation(alias))
         .filter(symbol => symbol.name !== 'key')

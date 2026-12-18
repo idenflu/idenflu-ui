@@ -1,4 +1,4 @@
-import { Grid, GridItem, Icon, TextField } from "@idenflu/mono-react";
+import { Grid, GridItem, Icon, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../../components/Section";
 import { FormActions, FormResult, usePatternForm } from "../shared";
 

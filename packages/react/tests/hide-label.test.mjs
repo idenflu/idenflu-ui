@@ -46,7 +46,7 @@ test('TextField hides only its label and removes the horizontal label column', a
       id: 'email', ref, label: h('span', null, '이메일'), hideLabel, required: true,
       type: 'email', labelPosition: 'left', alignment: 'end',
       containerClassName: 'email-field', className: 'email-input',
-      defaultValue: 'mono@example.com', prefix: '@', helperText: '업무 이메일',
+      defaultValue: 'ui@example.com', prefix: '@', helperText: '업무 이메일',
       error: '주소를 확인해주세요', 'aria-describedby': 'external-help',
     });
     await f.render(render(undefined));
@@ -65,7 +65,7 @@ test('TextField hides only its label and removes the horizontal label column', a
     assert.equal(input.required, true);
     assert.equal(ref.current, input);
     assert.equal(input.type, 'email');
-    assert.equal(input.value, 'mono@example.com');
+    assert.equal(input.value, 'ui@example.com');
     assert.equal(input.getAttribute('aria-invalid'), 'true');
     assert.equal(input.getAttribute('aria-describedby'), 'external-help email-prefix email-help email-error');
     assert.ok(root.matches('.idsField-labelHidden.idsField-alignEnd.email-field'));

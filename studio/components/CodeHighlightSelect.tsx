@@ -1,4 +1,4 @@
-import { Select, type CodeBlockHighlight } from "@idenflu/mono-react";
+import { Select, type CodeBlockHighlight } from "@idenflu/idf-ui-react";
 
 const options = [
   { value: "default", label: "Default" },

@@ -1,6 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Button, Icon, List, ListItem, SelectableList, SelectableListItem } from "@idenflu/mono-react";
+import { Button, Icon, List, ListItem, SelectableList, SelectableListItem } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 

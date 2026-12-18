@@ -41,8 +41,8 @@ git switch dev
 
 `dev`에서 개발하고 검증할 변경을 `main`에 병합합니다. CI 전용 `release`에는 패키지 게시 기록만 누적합니다. 흐름은 `dev` → `main` → `release` 단방향입니다.
 
-- [idenflu mono 문서](https://idenflu.github.io/idenflu-design-system-studio/systems/idenflu-mono/index.html#/overview)
-- [Datetime picker](https://idenflu.github.io/idenflu-design-system-studio/systems/idenflu-mono/index.html#/components/datetime-picker)
+- [idenflu ui 문서](https://idenflu.github.io/idenflu-ui/#/overview)
+- [Datetime picker](https://idenflu.github.io/idenflu-ui/#/components/datetime-picker)
 
 설정을 바꾸고 `main`을 푸시한 뒤, Actions에서 build와 deploy가 모두 성공했는지 확인합니다. 문서는 저장소 하위 경로에서도 동작하도록 상대 경로와 해시 라우팅을 사용합니다.
 
@@ -57,14 +57,14 @@ npm run test:package-isolation -- --release
 빌드 결과에 ESM·CommonJS, TypeScript 선언, 개별 React 아이콘과 참조하는 에셋 및 에셋 라이선스가 포함됩니다. CSS는 `styles.css`와 `normalize.css`를 공개 경로로 제공합니다. `base.css`, `tokens.css`, `fields.css`, `theme.css`, `reset.css`는 `styles.css`에 합치지 않는 제거 예정 산출물로 같은 공개 경로에 따로 복사합니다. 개발 시 참조 대상은 [deprecated 스타일](deprecated-styles.md)을 따릅니다. 에셋은 `packages/react/assets/`에서 복사합니다.
 
 1. `main`의 게시 대상 커밋에서 **Design system quality** 성공을 확인합니다.
-2. [Publish React package](https://github.com/idenflu/idenflu-design-system-studio/actions/workflows/publish-react.yml) → **Run workflow**에서 `main`과 **버전 유형** 하나를 선택합니다. 직전 버전이 `0.16.0`이면 `patch`는 `0.16.1`, `minor`는 `0.17.0`, `major`는 `1.0.0`입니다.
+2. [Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml) → **Run workflow**에서 `main`과 **버전 유형** 하나를 선택합니다. 직전 버전이 `0.16.0`이면 `patch`는 `0.16.1`, `minor`는 `0.17.0`, `major`는 `1.0.0`입니다.
 3. 실행 요약에서 패키지, 태그, GitHub Release와 게시 기록을 확인합니다. 이어서 **Deploy GitHub Pages**의 성공과 Studio 하단 버전을 확인합니다.
 
 ### 버전과 변경 이력
 
 첫 실행은 GitHub Packages의 `latest`와 `gitHead`가 [0.16.0의 원본 커밋](https://github.com/idenflu/idenflu-design-system-studio/commit/421ccb7564a55bad983d06bf7acb0dddf39c78cb)과 일치할 때 진행합니다. 기존 미배포 메모를 옮기고 그 메모로 이미 정리한 커밋은 중복 기재하지 않습니다. 별도로 `release`를 만들 필요가 없습니다.
 
-이후에는 `release`의 `release.json`과 직전 태그 `mono-react-vX.Y.Z`, 레지스트리 버전 및 패키지의 SHA-512를 대조합니다. 이전 원본 SHA 이후부터 이번 실행의 `main` SHA까지 일반 커밋을 수집합니다. `feat`, `fix`, `docs` 및 기타 변경을 분류하고 `!` 또는 본문의 `BREAKING CHANGE`를 호환성 변경에 표시합니다.
+이후에는 `release`의 `release.json`과 직전 태그 `idf-ui-react-vX.Y.Z`, 레지스트리 버전 및 패키지의 SHA-512를 대조합니다. 이전 원본 SHA 이후부터 이번 실행의 `main` SHA까지 일반 커밋을 수집합니다. `feat`, `fix`, `docs` 및 기타 변경을 분류하고 `!` 또는 본문의 `BREAKING CHANGE`를 호환성 변경에 표시합니다.
 
 임시 작업 디렉터리에서 대상 소스의 의존성을 유지하며 루트와 React 패키지의 `package.json` 및 `package-lock.json`을 갱신합니다. 이전 누적 변경 이력에 새 버전을 추가합니다. `check:changelog`로 변경 이력을 확인합니다. 원본 커밋에서 통과한 타입·단위·브라우저 검사 결과는 재사용합니다.
 
@@ -80,7 +80,7 @@ Pages는 `main` 푸시와 수동 실행 외에 패키지 게시 워크플로가 
 
 - 게시 작업의 `GITHUB_TOKEN`에는 `actions: read`(품질 검사), `contents: write`(커밋·태그·Release), `packages: write`(조회·게시)가 필요합니다. [패키지 설정](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility)에서 이 저장소의 Actions 접근을 확인합니다.
 - Pages 빌드에는 `contents: read`와 `packages: read`, 배포에는 `contents: read`, `pages: write`, `id-token: write`를 허용합니다.
-- 저장소 **Settings → Rules → Rulesets**에서 `release`와 `mono-react-v*`에 [생성·갱신·삭제 제한](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)을 적용합니다. 강제 푸시를 차단하고 게시 주체만 생성·갱신할 수 있게 설정합니다. 보호 규칙은 관리자가 별도로 적용합니다.
+- 저장소 **Settings → Rules → Rulesets**에서 `release`와 `idf-ui-react-v*`에 [생성·갱신·삭제 제한](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)을 적용합니다. 강제 푸시를 차단하고 게시 주체만 생성·갱신할 수 있게 설정합니다. 보호 규칙은 관리자가 별도로 적용합니다.
 - 전용 GitHub App으로 푸시를 제한할 때는 해당 저장소에만 Contents 쓰기 권한을 부여하고 그 App을 예외로 지정합니다. [App 인증](https://github.com/actions/create-github-app-token)에 사용할 변수 `RELEASE_APP_CLIENT_ID`와 비밀값 `RELEASE_APP_PRIVATE_KEY`를 설정합니다. 이 설정이 없으면 기본 `GITHUB_TOKEN`으로 푸시하므로 해당 주체가 보호 규칙에 막히면 게시 전에 중단됩니다.
 
 ### 실패 복구

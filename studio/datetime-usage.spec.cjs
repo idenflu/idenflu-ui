@@ -98,7 +98,7 @@ test('datetime usage code examples typecheck as standalone components and stay w
   }
   const config = ts.readConfigFile(path.join(root, 'tsconfig.json'), ts.sys.readFile);
   const options = ts.parseJsonConfigFileContent(config.config, ts.sys, root).options;
-  Object.assign(options, { noEmit: true, baseUrl: root, paths: { '@idenflu/mono-react': ['dist/index.d.ts'] } });
+  Object.assign(options, { noEmit: true, baseUrl: root, paths: { '@idenflu/idf-ui-react': ['dist/index.d.ts'] } });
   const host = ts.createCompilerHost(options);
   const original = host.getSourceFile.bind(host);
   host.getSourceFile = (file, language, ...rest) => sources.has(file) ? ts.createSourceFile(file, sources.get(file), language, true) : original(file, language, ...rest);

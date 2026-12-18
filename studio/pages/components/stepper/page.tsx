@@ -1,6 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Button, Icon, Stepper } from "@idenflu/mono-react";
+import { Button, Icon, Stepper } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 
@@ -74,7 +74,7 @@ export function StepperDemos() {
 }
 
 const usage = `import { useState } from 'react';
-import { Button, Stepper } from '@idenflu/mono-react';
+import { Button, Stepper } from '@idenflu/idf-ui-react';
 
 const [current, setCurrent] = useState(0);
 const steps = ["기본 정보", "팀원 초대", "확인"];

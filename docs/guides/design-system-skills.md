@@ -41,7 +41,7 @@ node scripts/design-system.mjs
 Node 앱에서는 다음처럼 실제 설치된 패키지의 버전과 공개 경로를 확인할 수 있습니다. 마지막 인수는 기준 앱 디렉터리입니다.
 
 ```sh
-node .agents/skills/ds-use/scripts/inspect-package.mjs @idenflu/mono-react .
+node .agents/skills/ds-use/scripts/inspect-package.mjs @idenflu/idf-ui-react .
 ```
 
 도구는 지정한 앱부터 상위 폴더까지 가장 가까운 `node_modules`의 설치 정보를 읽습니다. PnP 또는 번들러 별칭을 사용한다면 앱의 실제 모듈 해석 결과도 확인합니다.

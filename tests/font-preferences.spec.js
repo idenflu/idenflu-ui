@@ -1,5 +1,5 @@
 const {test,expect} = require('@playwright/test');
-const storageKey = 'idenflu-mono-preferences-v1';
+const storageKey = 'idenflu-ui-preferences-v1';
 
 for (const prefix of ['', '/dist']) {
   test(`font selection uses bundled Wanted Sans, persists and resets to Pretendard (${prefix || 'dev'})`, {tag:['@mobile','@theme']}, async ({page}) => {

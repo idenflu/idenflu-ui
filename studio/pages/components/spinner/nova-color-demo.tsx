@@ -1,4 +1,4 @@
-import { CodeBlock, NovaSpinner, Spinner } from "@idenflu/mono-react";
+import { CodeBlock, NovaSpinner, Spinner } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 
 /** Spinner color → NovaSpinner variant contract used when Spinner variant="nova". */
@@ -23,8 +23,8 @@ const novaColors = [
   },
 ] as const;
 
-const novaColorExample = `import { NovaSpinner, Spinner } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+const novaColorExample = `import { NovaSpinner, Spinner } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function NovaSpinnerColorExample() {
   return <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 24 }}>

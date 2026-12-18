@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Grid, Button, Chip, Icon } from "@idenflu/mono-react";
+import { Grid, Button, Chip, Icon } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { ExampleSource } from "../../../components/ExampleSource";
 import completeExamples from "../../../dist/complete-examples.json";

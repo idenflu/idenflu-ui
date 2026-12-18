@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Button, Icon, NumberField } from "@idenflu/mono-react";
+import { Button, Icon, NumberField } from "@idenflu/idf-ui-react";
 
 export function NumberBindingExample() {
   const initial='12500.5';

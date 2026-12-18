@@ -3,10 +3,10 @@ const documentCount = require('./dist/navigation.json').filter(route => !/^patte
 
 test('document chrome includes the original home, breadcrumb and footer', { tag: '@mobile' }, async ({ page, isMobile }) => {
   await page.goto('/index.html#/overview');
-  await expect(page).toHaveTitle('Overview — idenflu mono');
+  await expect(page).toHaveTitle('Overview — idenflu ui');
   await expect(page.getByRole('heading', {level:1})).toHaveText(/Form follows\s*function\./);
   await expect(page.getByRole('navigation', {name:'현재 위치'})).toContainText('Getting started');
-  await expect(page.getByRole('contentinfo')).toHaveText('idenflu mono · 개발 빌드36px height / 0px radius / 8px spacing');
+  await expect(page.getByRole('contentinfo')).toHaveText('idenflu ui · 개발 빌드36px height / 0px radius / 8px spacing');
   await expect(page.locator('.docs-topbar')).toHaveCSS('position', 'sticky');
   await expect(page.getByRole('link', {name:'디자인 시스템 갤러리'})).toHaveCount(0);
   if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
@@ -20,11 +20,11 @@ test('document chrome includes the original home, breadcrumb and footer', { tag:
 test('Studio displays the registry version supplied by Pages', {tag:['@theme','@mobile']}, async ({page}) => {
   await page.route('**/index.html', async route => {
     const response = await route.fetch();
-    const body = (await response.text()).replace('</head>', '<meta name="mono-published-version" content="1.2.3"></head>');
+    const body = (await response.text()).replace('</head>', '<meta name="idenflu-ui-published-version" content="1.2.3"></head>');
     await route.fulfill({response, body});
   });
   await page.goto('/index.html#/overview');
-  await expect(page.locator('.docs-footer')).toContainText('idenflu mono · v1.2.3');
+  await expect(page.locator('.docs-footer')).toContainText('idenflu ui · v1.2.3');
   await expect(page.locator('.docs-footer')).not.toContainText('개발 빌드');
 });
 
@@ -88,12 +88,12 @@ test('mobile menu traps focus, dismisses on Escape and restores focus', { tag: [
   const sidebar = page.getByRole('dialog', {name:'문서 메뉴'});
   await expect(sidebar).toHaveAttribute('aria-modal', 'true');
   await expect(page.locator('#docs-main')).toHaveJSProperty('inert', true);
-  await sidebar.getByRole('link', {name:'idenflu mono 홈'}).focus();
+  await sidebar.getByRole('link', {name:'idenflu ui 홈'}).focus();
   await page.keyboard.press('Shift+Tab');
   const tree = sidebar.getByRole('group', {name:'문서 목록'});
   await expect(tree.locator(':scope > details > summary').last()).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(sidebar.getByRole('link', {name:'idenflu mono 홈'})).toBeFocused();
+  await expect(sidebar.getByRole('link', {name:'idenflu ui 홈'})).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(sidebar).not.toBeVisible();
   await expect(trigger).toBeFocused();

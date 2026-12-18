@@ -1,6 +1,6 @@
 import { PageHeader } from './page-heading';
 import * as React from 'react';
-import { Badge, Button, DatePicker, Dialog, DialogContent, DialogActions, DialogTitle, Grid, Icon, NumberField, Select, Stepper, TextArea, TextField } from '@idenflu/mono-react';
+import { Badge, Button, DatePicker, Dialog, DialogContent, DialogActions, DialogTitle, Grid, Icon, NumberField, Select, Stepper, TextArea, TextField } from '@idenflu/idf-ui-react';
 import {
   conveyorDriveLabels, conveyorDriveOptions, conveyorLocationOptions, conveyorOwnerOptions,
   conveyorStatusLabels, conveyorStatusVariant, conveyorTypeLabels, conveyorTypeOptions,

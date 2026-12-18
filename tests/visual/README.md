@@ -9,7 +9,7 @@
 ## 구성
 
 - [`components-fixture.tsx`](components-fixture.tsx): 표본 화면입니다.
-  `@idenflu/mono-react`의 공개 export만 사용합니다.
+  `@idenflu/idf-ui-react`의 공개 export만 사용합니다.
 - [`tsconfig.json`](tsconfig.json): 표본을 패키지 진입점의 타입으로 검사합니다.
   루트 `npm test`의 `tests/visual-fixture.test.mjs`가 실행하며, 공개 타입에 없는
   props가 남으면 실패합니다.

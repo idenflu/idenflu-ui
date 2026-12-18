@@ -6,11 +6,11 @@
 
 | 소스 | 공개 경로 | 역할 |
 | --- | --- | --- |
-| `packages/react/src/styles/base.css` | `@idenflu/mono-react/base.css` | 기존 컴포넌트 루트의 공통 기본 스타일 |
-| `packages/react/src/styles/fields.css` | `@idenflu/mono-react/fields.css` | 기존 폼 필드 공통 스타일. 문서와 대화에서는 field.css로도 부릅니다. |
-| `packages/react/src/styles/reset.css` | `@idenflu/mono-react/reset.css` | 선택적 문서 기본값 |
-| `packages/react/src/styles/theme.css` | `@idenflu/mono-react/theme.css` | 운영체제 고대비 색 재정의 |
-| `packages/react/src/styles/tokens.css` | `@idenflu/mono-react/tokens.css` | 전환 기간의 색·크기·타이포그래피 변수 |
+| `packages/react/src/styles/base.css` | `@idenflu/idf-ui-react/base.css` | 기존 컴포넌트 루트의 공통 기본 스타일 |
+| `packages/react/src/styles/fields.css` | `@idenflu/idf-ui-react/fields.css` | 기존 폼 필드 공통 스타일. 문서와 대화에서는 field.css로도 부릅니다. |
+| `packages/react/src/styles/reset.css` | `@idenflu/idf-ui-react/reset.css` | 선택적 문서 기본값 |
+| `packages/react/src/styles/theme.css` | `@idenflu/idf-ui-react/theme.css` | 운영체제 고대비 색 재정의 |
+| `packages/react/src/styles/tokens.css` | `@idenflu/idf-ui-react/tokens.css` | 전환 기간의 색·크기·타이포그래피 변수 |
 
 목록과 복사 순서는 `packages/react/scripts/styles.mjs`의 `deprecatedStyleArtifacts`가 담당합니다. `componentStyleAddons`와 `documentStyleFiles`는 기존 빌드·개발 서버가 같은 경로를 계속 읽도록 이 목록을 가리킵니다.
 
@@ -28,7 +28,7 @@
 
 위 deprecated 파일에서 셀렉터나 수치를 복사하지 않습니다. 새 변수와 크기 규칙은 컴포넌트 CSS 또는 현재 `styles.css` 입력에 둡니다. 소비 앱이 이미 쓰는 공개 경로는 제거 전까지 유지하며, `styles.css`로 합치거나 경로를 바꾸지 않습니다. 이 파일은 수정·발행·호환 점검을 명시적으로 요청받았을 때만 엽니다.
 
-설치 문서와 Studio 예제는 `@idenflu/mono-react/styles.css`를 사용합니다.
+설치 문서와 Studio 예제는 `@idenflu/idf-ui-react/styles.css`를 사용합니다.
 
 - [프로젝트 적용](../guides/consumer-guide.md)
 - [패키지 README](../../packages/react/README.md)

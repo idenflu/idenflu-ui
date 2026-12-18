@@ -130,11 +130,11 @@ export default defineConfig({
   plugins: [studioDevelopment(), typecheckDevelopment(), react()],
   resolve: {
     alias: [
-      { find: '@idenflu/mono-react/icons', replacement: resolve(pkg, 'src/icons/index.ts') },
-      { find: '@idenflu/mono-react/package.json', replacement: resolve(pkg, 'package.json') },
-      { find: /^@idenflu\/mono-react$/, replacement: resolve(pkg, 'src/index.ts') },
+      { find: '@idenflu/idf-ui-react/icons', replacement: resolve(pkg, 'src/icons/index.ts') },
+      { find: '@idenflu/idf-ui-react/package.json', replacement: resolve(pkg, 'package.json') },
+      { find: /^@idenflu\/idf-ui-react$/, replacement: resolve(pkg, 'src/index.ts') },
       ...['styles.css', ...Object.keys(componentStyleAddons), ...Object.keys(documentStyleFiles)].map(name => ({
-        find: `@idenflu/mono-react/${name}`,
+        find: `@idenflu/idf-ui-react/${name}`,
         replacement: resolve(pkg, 'dist', name),
       })),
       { find: /^react$/, replacement: resolve(pkg, 'node_modules/react/index.js') },

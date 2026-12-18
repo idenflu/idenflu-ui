@@ -1,6 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from 'react';
-import { Table, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, Alert, Button, DatePicker, Dialog, DialogTitle, DialogContent, DialogActions, Drawer, DrawerTitle, DrawerContent, DrawerActions, Icon, Select, Switch, TextArea, TextField, type DrawerSide, type DrawerSize } from '@idenflu/mono-react';
+import { Table, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, Alert, Button, DatePicker, Dialog, DialogTitle, DialogContent, DialogActions, Drawer, DrawerTitle, DrawerContent, DrawerActions, Icon, Select, Switch, TextArea, TextField, type DrawerSide, type DrawerSize } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 import { APIReference } from "./api-reference";
 
@@ -98,8 +98,8 @@ export function DrawerDemos() {
 }
 
 export const usage = `import { useId, useRef, useState } from 'react';
-import { Button, Drawer, DrawerTitle, DrawerContent, DrawerActions, Icon, TextField } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Button, Drawer, DrawerTitle, DrawerContent, DrawerActions, Icon, TextField } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function DrawerExample() {
   const titleId = useId();

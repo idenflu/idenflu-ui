@@ -37,7 +37,7 @@
 
 ### styles.css 기본값
 
-`@idenflu/mono-react/styles.css`만 불러온 앱에서 루트 요소가 계산하는 값입니다. Dark는 루트에 `data-theme="dark"`를 지정한 값입니다. 공개 스타일의 색상 입력에서 생성하므로 색상을 바꾼 뒤 `npm run docs:tokens`로 갱신하며, `npm run check`가 최신 여부를 확인합니다.
+`@idenflu/idf-ui-react/styles.css`만 불러온 앱에서 루트 요소가 계산하는 값입니다. Dark는 루트에 `data-theme="dark"`를 지정한 값입니다. 공개 스타일의 색상 입력에서 생성하므로 색상을 바꾼 뒤 `npm run docs:tokens`로 갱신하며, `npm run check`가 최신 여부를 확인합니다.
 
 <!-- generated:style-colors:start -->
 | 토큰 | Light | Dark | 용도 |
@@ -70,7 +70,7 @@
 
 ### tokens.css 호환 값
 
-제거 예정인 `@idenflu/mono-react/tokens.css`를 함께 불러온 기존 앱에서는 이 파일의 `:root` 선언이 위 기본값보다 우선합니다. 새 앱에서는 불러오지 않습니다. 공개 경로는 제거 전까지 유지하며 대상과 전환 기준은 [deprecated 스타일](../development/deprecated-styles.md)에서 확인합니다. 마지막 열은 같은 역할의 `styles.css` 변수가 다른 값을 쓰는 테마와 그 값을 표시합니다.
+제거 예정인 `@idenflu/idf-ui-react/tokens.css`를 함께 불러온 기존 앱에서는 이 파일의 `:root` 선언이 위 기본값보다 우선합니다. 새 앱에서는 불러오지 않습니다. 공개 경로는 제거 전까지 유지하며 대상과 전환 기준은 [deprecated 스타일](../development/deprecated-styles.md)에서 확인합니다. 마지막 열은 같은 역할의 `styles.css` 변수가 다른 값을 쓰는 테마와 그 값을 표시합니다.
 
 <!-- generated:token-colors:start -->
 | 토큰 | Light | Dark | styles.css 기본값과 차이 |
@@ -138,7 +138,7 @@
 개별 배지는 `size`를 지정하면 높이, 글자, 바로 안쪽에 배치한 아이콘, 점과 여백이 함께 조정됩니다. 개별 SVG 아이콘에 `size`를 지정하면 그 크기가 적용됩니다. 테마에서 배지 전체의 글자와 행간을 조정할 때는 루트의 `--badge-base-font-size`와 `--badge-base-line-height`에 길이 단위를 사용합니다.
 
 ```tsx
-import { Badge, Icon } from '@idenflu/mono-react';
+import { Badge, Icon } from '@idenflu/idf-ui-react';
 
 export function StatusBadges() {
   return <>
@@ -164,7 +164,7 @@ export function StatusBadges() {
 버튼의 접근 가능한 이름에 배지의 의미를 포함하고, 이름으로 전달한 배지에는 `aria-hidden`을 지정합니다.
 
 ```tsx
-import { Badge, BadgeAnchor, Icon, IconButton } from '@idenflu/mono-react';
+import { Badge, BadgeAnchor, Icon, IconButton } from '@idenflu/idf-ui-react';
 
 export function NotificationButton({ unread }: { unread: boolean }) {
   return (
@@ -200,8 +200,8 @@ export function NotificationButton({ unread }: { unread: boolean }) {
 
 ```tsx
 import { useState } from 'react';
-import { Icon, MultiSelect, SearchSelect, Select, TextField } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Icon, MultiSelect, SearchSelect, Select, TextField } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 const teams = [
   { value: 'design', label: '디자인' },
@@ -283,8 +283,8 @@ export function ProjectFilters() {
 
 ```tsx
 import { useState } from 'react';
-import { Icon, IconButton } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Icon, IconButton } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function BookmarkButton() {
   const [bookmarked, setBookmarked] = useState(false);
@@ -307,8 +307,8 @@ export function BookmarkButton() {
 
 ```tsx
 import { useState } from 'react';
-import { Button, DropdownMenu, DropdownMenuItem, Popover } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Button, DropdownMenu, DropdownMenuItem, Popover } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function ToolbarPopups() {
   const [view, setView] = useState('list');
@@ -340,8 +340,8 @@ export function ToolbarPopups() {
 
 ```tsx
 import { useState } from 'react';
-import { Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, Icon } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, Icon } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function ProjectMenu() {
   const [selected, setSelected] = useState('');
@@ -379,8 +379,8 @@ export function ProjectMenu() {
 
 ```tsx
 import { useState } from 'react';
-import { TimePicker, type TimeValue } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { TimePicker, type TimeValue } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function ReminderTime() {
   const [time, setTime] = useState<TimeValue>('09:00');
@@ -396,7 +396,7 @@ export function ReminderTime() {
 `Tabs`는 기본 가로형이며 `orientation="vertical"`을 지정하면 왼쪽 탭 목록과 오른쪽 내용으로 배치합니다. 가로형은 ←·→, 세로형은 ↑·↓로 이동하고 Home·End로 처음과 마지막 탭을 선택합니다. 비활성 탭은 건너뛰며 탭 전환 시 입력값을 유지합니다. `value`·`onValueChange`로 선택 상태를 제어할 수 있습니다.
 
 ```tsx
-import { Tabs } from '@idenflu/mono-react';
+import { Tabs } from '@idenflu/idf-ui-react';
 
 <Tabs label="설정 분류" orientation="vertical" items={[
   { value: 'general', label: '기본 정보', content: <p>워크스페이스 기본 정보</p> },
@@ -414,8 +414,8 @@ import { Tabs } from '@idenflu/mono-react';
 
 ```tsx
 import { useState } from 'react';
-import { DataGrid, type DataGridColumn, type DataGridSort } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { DataGrid, type DataGridColumn, type DataGridSort } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 type Project = { id: string; name: string; hours: number };
 const columns: DataGridColumn<Project>[] = [
@@ -571,7 +571,7 @@ const columns: DataGridColumn<Project>[] = [
 `showSeconds`의 기본값은 `false`입니다. `secondStep`의 기본값은 1이며 초 선택과 직접 입력에 적용합니다. `minuteStep`의 기본값은 1입니다. 두 간격에는 60을 나누어떨어지게 하는 1~60 사이의 정수를 지정하며, 목록과 직접 입력에 적용합니다. `min`·`max`는 같은 날짜 안의 시간까지 제한합니다. `name="booking"`인 범위 입력은 `booking-start`와 `booking-end` 이름으로 확정된 로컬 일시를 제출합니다.
 
 ```tsx
-import { DateTimePicker, DateTimeRangePicker } from '@idenflu/mono-react';
+import { DateTimePicker, DateTimeRangePicker } from '@idenflu/idf-ui-react';
 
 <DateTimePicker label="날짜 및 시간" name="eventAt"
   defaultValue="2026-11-12T14:30" minuteStep={15} />
@@ -614,7 +614,7 @@ function pickerToUtc(value: string | null): string | null {
 `NovaSpinner`는 NOVA Studio 로고를 사용한 로딩 표시입니다. `size`는 픽셀 단위이며 기본값은 48입니다. `appearance="orbit"`은 궤도 회전, `appearance="mark"`는 로고의 밝기 변화만 표시합니다. `variant`는 원본 색상의 `brand`와 `neutral`·`inverse`를 지원하며, 움직임 줄이기 설정에서는 애니메이션을 멈춥니다. `label`로 현재 작업을 설명하고, 버튼에 같은 설명이 있으면 `aria-hidden`으로 중복 안내를 피합니다. `speed`는 한 애니메이션 주기의 밀리초 값이며 기본값은 1200입니다. 양의 유한수가 아니면 기본값을 사용합니다.
 
 ```tsx
-import { NovaSpinner, Spinner } from '@idenflu/mono-react';
+import { NovaSpinner, Spinner } from '@idenflu/idf-ui-react';
 
 <NovaSpinner size={64} label="프로젝트를 준비하는 중" />
 <NovaSpinner size={24} appearance="mark" variant="neutral" />
@@ -630,8 +630,8 @@ import { NovaSpinner, Spinner } from '@idenflu/mono-react';
 `animation`은 `pulse`(기본값), `wave`, `false`를 지원합니다. 움직임 줄이기 설정에서는 정적으로 표시됩니다. 로딩 안내가 필요한 경우 바깥 요소에 `role="status"`와 상태 설명을 지정합니다.
 
 ```tsx
-import { Skeleton } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Skeleton } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 <Skeleton variant="circular" width={44} height={44} />
 <Skeleton variant="rounded" width="100%" height={24} animation="wave" />
@@ -641,7 +641,7 @@ import '@idenflu/mono-react/styles.css';
 ## Select·SearchSelect·MultiSelect
 
 ```tsx
-import { Button, DatePicker, Select } from '@idenflu/mono-react';
+import { Button, DatePicker, Select } from '@idenflu/idf-ui-react';
 import { useRef, useState } from 'react';
 
 function ProjectForm() {
@@ -700,7 +700,7 @@ function ProjectForm() {
 태그형 `MultiSelect`는 입력 영역의 빈 공간·플레이스홀더·프리픽스 아이콘을 클릭해도 옵션을 엽니다. `searchable`이면 팝업 검색창에, 검색이 없으면 콤보박스 버튼에 포커스합니다. 열린 상태에서 빈 공간을 다시 눌러도 검색어와 옵션 목록을 유지합니다. 태그의 X 버튼은 해당 값만 제거합니다. 태그 라벨을 눌러도 선택값이나 목록 상태가 바뀌지 않습니다. X 버튼과 전체 지우기 버튼은 닫힌 목록을 열지 않습니다. 읽기 전용 태그는 Badge로 표시합니다. 읽기 전용에서 +N개로 줄인 개수는 `{label} 선택 항목 N개 더 보기`라는 이름의 별도 버튼입니다. 누르면 편집용 옵션 목록은 열지 않고 선택한 항목을 모두 보여 주는 읽기 전용 목록을 열며, 이 목록에서는 값을 추가하거나 삭제할 수 없습니다. Escape를 누르면 목록을 닫고 개수 버튼으로 포커스가 돌아갑니다. `disabled`에서는 개수로 줄이지 않고 선택값을 모두 줄바꿈해 표시합니다. 화살표 버튼은 열기·닫기, 키보드는 방향키·Enter·Escape를 지원하며, `disabled`에서는 빈 공간도 반응하지 않습니다.
 
 ```tsx
-import { Icon, Select } from '@idenflu/mono-react';
+import { Icon, Select } from '@idenflu/idf-ui-react';
 
 <Select label="담당 팀" prefixIcon={<Icon name="user" />} options={[
   { value: 'design', label: '디자인', description: '제품 경험을 설계합니다.' },
@@ -737,8 +737,8 @@ import { Icon, Select } from '@idenflu/mono-react';
 Tab 키는 포커스 가능한 요소 사이를 이동합니다. 긴 본문에 링크나 입력란이 없다면 `DialogContent`에 `tabIndex={0}`과 접근 가능한 이름을 지정해 키보드로 스크롤할 수 있게 합니다. 처음 포커스를 받을 버튼이나 입력은 `initialFocusRef`로 지정합니다. 하단에서 본문의 폼을 제출할 때는 버튼의 `form` 속성을 본문 폼의 `id`에 연결합니다.
 
 ```tsx
-import { Dialog, DialogTitle, DialogContent, DialogActions, Button } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Dialog, DialogTitle, DialogContent, DialogActions, Button } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 // 구분선형은 variant="divided"를 추가합니다.
 <Dialog open={open} onOpenChange={setOpen}
@@ -765,7 +765,7 @@ import '@idenflu/mono-react/styles.css';
 크기는 화면 안으로 제한하며 `className`·`style`로 조정할 수 있습니다. `--drawer-size`는 패널 크기를 지정하는 CSS 변수입니다. Drawer가 열리면 `side`로 지정한 화면 가장자리에서 안쪽으로 짧게 미끄러지며 나타납니다. 시스템의 동작 줄이기 설정을 켜면 즉시 표시합니다. 배경 닫기를 막아야 하는 편집·확인 흐름에는 `closeOnBackdrop={false}`를 사용하고, 명시적인 닫기 버튼을 제공합니다. 닫기 요청을 보류하려면 앱의 `onOpenChange`에서 미저장 변경이나 처리 상태를 확인합니다.
 
 ```tsx
-import { Button, Drawer, DrawerTitle, DrawerContent, DrawerActions, Icon } from '@idenflu/mono-react';
+import { Button, Drawer, DrawerTitle, DrawerContent, DrawerActions, Icon } from '@idenflu/idf-ui-react';
 
 <Drawer side="right" size="lg" variant="divided"
         open={open} onOpenChange={setOpen} aria-labelledby="settings-title">
@@ -790,7 +790,7 @@ import { Button, Drawer, DrawerTitle, DrawerContent, DrawerActions, Icon } from 
 정적인 안내에는 알림 역할을 생략하고, 작업 후 나타나는 완료 안내에는 `role="status"`, 즉시 알려야 하는 오류에는 `role="alert"`를 지정합니다. 동적 메시지와 동작이 함께 있으면 본문을 감싼 요소에 역할을 지정합니다.
 
 ```tsx
-import { Alert, AlertDescription, AlertTitle, Button } from '@idenflu/mono-react';
+import { Alert, AlertDescription, AlertTitle, Button } from '@idenflu/idf-ui-react';
 
 <Alert severity="danger" variant="outline"
   action={<Button type="button" size="sm" onClick={retrySave}>다시 시도</Button>}>
@@ -832,8 +832,8 @@ import { Alert, AlertDescription, AlertTitle, Button } from '@idenflu/mono-react
 
 ```tsx
 import { useRef, useState } from 'react';
-import { Chip } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Chip } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function ChipExample() {
   const [sortOrder, setSortOrder] = useState('최신순');
@@ -890,7 +890,7 @@ export function ChipExample() {
 `Divider`는 기본 가로 구분선이며, `orientation="vertical"`로 세로 구분선을 표시합니다. 세로 구분선은 flex 부모에서 높이에 맞춰 늘어나므로 블록 안에서 사용할 때는 부모 높이나 `style`을 지정합니다. `label`로 표시할 내용을 전달하고 `align="start | center | end"`로 정렬합니다. `variant="dashed"`는 점선을 표시합니다. 의미 있는 구분선은 `separator`로 제공하며 장식용은 `decorative`로 숨깁니다.
 
 ```tsx
-import { Divider } from '@idenflu/mono-react';
+import { Divider } from '@idenflu/idf-ui-react';
 
 <Divider />
 <Divider align="start" label="추가 정보" />
@@ -935,8 +935,8 @@ import { Divider } from '@idenflu/mono-react';
 각 배치 속성은 단일 값 또는 `{ base, sm, md, lg, xl }` 객체를 받습니다. `sm`은 600px, `md`는 900px, `lg`는 1200px, `xl`은 1440px부터 적용하는 화면 너비 기준입니다. 생략한 구간은 앞 구간의 값을 이어받으며 `base`도 생략하면 해당 속성의 기본값을 사용합니다. 화면 크기에 따라 DOM을 교체하지 않아 입력값과 포커스를 유지합니다.
 
 ```tsx
-import { Grid, GridItem, Select, TextArea, TextField, Button } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Grid, GridItem, Select, TextArea, TextField, Button } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function ProjectForm() {
   return <form onSubmit={event => event.preventDefault()}>
@@ -988,8 +988,8 @@ export function ProjectForm() {
 
 ```tsx
 import { useState, type CSSProperties } from 'react';
-import { Checkbox, Table, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Checkbox, Table, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 const numericStyle: CSSProperties = { textAlign: 'end', whiteSpace: 'nowrap' };
 

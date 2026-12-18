@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { packageStyleLinks } = require('./package-styles.cjs');
 
-const storageKey = 'idenflu-mono-preferences-v1';
+const storageKey = 'idenflu-ui-preferences-v1';
 const palette = [
   ['Primary', '--primary', '#6b42a1'],
   ['Text Primary', '--text', '#242b36'],

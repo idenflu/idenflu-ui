@@ -1,4 +1,4 @@
-import { Grid, GridItem, Checkbox, Radio, Select, Switch } from "@idenflu/mono-react";
+import { Grid, GridItem, Checkbox, Radio, Select, Switch } from "@idenflu/idf-ui-react";
 import { Section } from "../../../../components/Section";
 import { fieldLabel, FormActions, FormResult, GroupError, usePatternForm } from "../shared";
 

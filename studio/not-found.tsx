@@ -22,7 +22,7 @@ const layouts = [{value:'sidebar', title:'사이드바형 업무 화면', descri
 
 // Rendered on its own when the layout query names no sample; no document shell applies here.
 export function LayoutNotFound({layout}: {layout:string}) {
-  React.useEffect(() => { document.title = '레이아웃을 찾을 수 없습니다 — idenflu mono'; }, []);
+  React.useEffect(() => { document.title = '레이아웃을 찾을 수 없습니다 — idenflu ui'; }, []);
   return <main className="studio-not-found-page" aria-labelledby="layout-not-found-title">
     <section className="studio-not-found">
       <p className="doc-kicker">NOT FOUND</p>

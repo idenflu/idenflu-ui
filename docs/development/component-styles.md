@@ -18,7 +18,7 @@
 - `variant`, `color`, `size`, `animation`처럼 prop 값에 따라 루트에 붙는 클래스의 선택자는 루트 블록 밖에 독립된 최상위 규칙으로 선언합니다. 예를 들어 `.idsSkeleton-rounded`와 `.idsSkeleton-wave`는 각각 최상위에 둡니다. 해당 클래스에 적용되는 가상 요소와 미디어 쿼리는 그 규칙 안에 중첩할 수 있습니다.
 - 색상·간격·글꼴·컨트롤 설정은 현재 [공통 스타일 입력](../../packages/react/src/styles/)을 먼저 확인합니다. `idsControl`과 `data-size`는 Button·TextField처럼 공통 컨트롤 크기를 사용하는 요소에 적용합니다.
 - 상태와 요소 관계는 클래스에 범위를 두고 CSS 중첩을 사용합니다. TextField는 그룹 안의 `.idsField-input`으로 입력기 상태를 구분하고, Alert는 제목 바로 뒤에 설명이 있을 때만 두 요소 사이에 간격을 둡니다.
-- 새 컴포넌트 CSS를 추가할 때는 [스타일 빌드 입력](../../packages/react/scripts/styles.mjs)의 `componentStyles`에 등록합니다. 소비 앱은 `@idenflu/mono-react/styles.css`로 불러옵니다. 작업에 참고할 공통 스타일과 제외할 단독 산출물은 [deprecated 스타일](deprecated-styles.md)에서 확인합니다.
+- 새 컴포넌트 CSS를 추가할 때는 [스타일 빌드 입력](../../packages/react/scripts/styles.mjs)의 `componentStyles`에 등록합니다. 소비 앱은 `@idenflu/idf-ui-react/styles.css`로 불러옵니다. 작업에 참고할 공통 스타일과 제외할 단독 산출물은 [deprecated 스타일](deprecated-styles.md)에서 확인합니다.
 
 [Button CSS](../../packages/react/src/components/button/button.css) · [TextField의 공유 필드 CSS](../../packages/react/src/components/field/field.css) · [Alert CSS](../../packages/react/src/components/alert/alert.css)
 

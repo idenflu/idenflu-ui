@@ -61,6 +61,6 @@ npm run example:build
 
 원본은 `packages/react/src/`, `packages/react/assets/`, `studio/`에서 수정하고 생성된 `docs-dist/`·`assets/`는 직접 수정하지 않습니다. 패키지 빌드는 `packages/react/assets/`만 복사하므로 스튜디오 샘플 에셋이 소비 앱에 포함되지 않습니다. 문서 사이트는 루트 `index.html`과 `/assets/` 경로로 제공합니다.
 
-스튜디오의 컴포넌트 import는 공개 `@idenflu/mono-react` 경로를 사용합니다. 개발 서버의 화면은 패키지 소스를 직접 사용하고 배포 빌드와 검사는 빌드한 공개 JS·타입·에셋을 사용하며 컴포넌트 내부 helper를 직접 가져오지 않습니다. 문서 빌드·타입 검사·Node 검사는 루트의 `npm run studio:build`, `npm run studio:check`, `npm run test:studio`로 실행합니다. 패키지 폴더의 `build`·`typecheck`·`test`는 라이브러리만 검사합니다.
+스튜디오의 컴포넌트 import는 공개 `@idenflu/idf-ui-react` 경로를 사용합니다. 개발 서버의 화면은 패키지 소스를 직접 사용하고 배포 빌드와 검사는 빌드한 공개 JS·타입·에셋을 사용하며 컴포넌트 내부 helper를 직접 가져오지 않습니다. 문서 빌드·타입 검사·Node 검사는 루트의 `npm run studio:build`, `npm run studio:check`, `npm run test:studio`로 실행합니다. 패키지 폴더의 `build`·`typecheck`·`test`는 라이브러리만 검사합니다.
 
 기존 HTML 문서와 독립 바닐라 런타임·어댑터는 제거했습니다. React 진입점의 최소 HTML과 React에서 사용하는 공유 스타일·에셋·초기 설정 엔진을 유지합니다.

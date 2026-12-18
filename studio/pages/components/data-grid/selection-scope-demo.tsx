@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { CodeBlock, DataGrid, type DataGridColumn } from '@idenflu/mono-react';
+import { CodeBlock, DataGrid, type DataGridColumn } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 
 type Request = {id:string; title:string; team:string; done:boolean};
@@ -37,8 +37,8 @@ export function DataGridSelectionScopeDemo() {
 }
 
 export const selectionScopeExample = `import { useState } from 'react';
-import { DataGrid, type DataGridColumn } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { DataGrid, type DataGridColumn } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 type Request = { id: string; title: string; done: boolean };
 const columns: DataGridColumn<Request>[] = [

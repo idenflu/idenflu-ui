@@ -1,11 +1,11 @@
 # React 프로젝트에 적용하기
 
-컴포넌트는 `@idenflu/mono-react` 패키지로 제공합니다. 앱 진입점에서 `@idenflu/mono-react/styles.css`를 불러옵니다. [패키지 설치](../../packages/react/README.md) · [컴포넌트 API](../reference/react-components.md)
+컴포넌트는 `@idenflu/idf-ui-react` 패키지로 제공합니다. 앱 진입점에서 `@idenflu/idf-ui-react/styles.css`를 불러옵니다. [패키지 설치](../../packages/react/README.md) · [컴포넌트 API](../reference/react-components.md)
 
 ```tsx
 import { useState } from 'react';
-import { Button, Select } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Button, Select } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function Settings() {
   const [team, setTeam] = useState('design');
@@ -22,10 +22,10 @@ export function Settings() {
 
 ## CodeBlock 구문 강조
 
-`highlight`의 기본값은 `"default"`입니다. Mono 문서처럼 차분한 색상은 `"subtle"`, 키워드와 함수 이름을 선명하게 강조할 때는 `"vivid"`를 사용합니다. `highlight={false}`로 끄거나 지원하지 않는 언어를 지정하면 단색으로 표시합니다. 복사 버튼은 화면에 표시된 코드를 서식 없이 복사합니다.
+`highlight`의 기본값은 `"default"`입니다. idenflu ui 문서처럼 차분한 색상은 `"subtle"`, 키워드와 함수 이름을 선명하게 강조할 때는 `"vivid"`를 사용합니다. `highlight={false}`로 끄거나 지원하지 않는 언어를 지정하면 단색으로 표시합니다. 복사 버튼은 화면에 표시된 코드를 서식 없이 복사합니다.
 
 ```tsx
-import { CodeBlock, CodeBlockHighlightContext } from '@idenflu/mono-react';
+import { CodeBlock, CodeBlockHighlightContext } from '@idenflu/idf-ui-react';
 
 export function Examples() {
   return (
@@ -71,7 +71,7 @@ HTML 소비자용 `IdenfluMono` 런타임과 바닐라 어댑터는 제거했습
 앱 CSS는 패키지 스타일 다음에 불러옵니다. 패키지 규칙과 우선순위가 같으면 뒤에 불러온 앱 규칙이 적용되므로 `!important`나 `.ids*` 내부 클래스 선택자가 필요하지 않습니다. `normalize.css`를 사용한다면 `styles.css`보다 먼저 불러옵니다.
 
 ```tsx
-import '@idenflu/mono-react/styles.css';
+import '@idenflu/idf-ui-react/styles.css';
 import './overrides.css'; // 앱 CSS는 항상 마지막
 ```
 

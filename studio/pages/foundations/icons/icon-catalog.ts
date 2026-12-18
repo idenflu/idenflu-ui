@@ -1,4 +1,4 @@
-import type { IconName } from "@idenflu/mono-react";
+import type { IconName } from "@idenflu/idf-ui-react";
 
 /**
  * Catalog metadata for the Foundations icon list.

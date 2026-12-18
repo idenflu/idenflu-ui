@@ -511,6 +511,6 @@ test('Studio time panels keep the selected time under the pointer', {tag:'@theme
 
 test('Studio DropdownMenu keyboard focus stays distinct from the hovered row', {tag:'@theme'}, async ({page}) => {
   await openStudio(page, 'dropdown-menu');
-  const section = page.locator('.idenflu-mono-section').filter({has:page.getByRole('heading', {level:2, name:'작업 메뉴', exact:true})});
+  const section = page.locator('.idenflu-ui-section').filter({has:page.getByRole('heading', {level:2, name:'작업 메뉴', exact:true})});
   await checkMenu(page, section, section.getByRole('status').and(page.locator(':not(.idsCodeBlock-root [role="status"])')));
 });

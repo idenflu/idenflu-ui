@@ -1,6 +1,6 @@
 import * as React from "react";
 import { createRoot } from "react-dom/client";
-import { CodeBlockHighlightContext } from "@idenflu/mono-react";
+import { CodeBlockHighlightContext } from "@idenflu/idf-ui-react";
 import { usePreferences } from "./controls";
 import { DocumentShell, Overview, notFoundRouteId, useDocumentRoute } from "./shell";
 import { DocumentNotFound, LayoutNotFound } from "./not-found";

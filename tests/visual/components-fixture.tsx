@@ -1,7 +1,7 @@
 // Visual regression sample. It uses only public package exports and is type
 // checked by tests/visual-fixture.test.mjs before screenshots are compared.
 import { createRoot } from 'react-dom/client';
-import { Badge, Button, DataGrid, DatePicker, NumberField, Select, TextField, TimePicker, type BadgeColor, type DataGridColumn } from '@idenflu/mono-react';
+import { Badge, Button, DataGrid, DatePicker, NumberField, Select, TextField, TimePicker, type BadgeColor, type DataGridColumn } from '@idenflu/idf-ui-react';
 
 type Project = { id: string; name: string; status: string; owner: string };
 

@@ -19,7 +19,7 @@ import {
   TextArea,
   TextField,
   TimePicker,
-} from "@idenflu/mono-react";
+} from "@idenflu/idf-ui-react";
 import { conveyorOwnerOptions, type Conveyor } from "./layout-conveyor-data";
 import {
   inspectionDurationOptions,

@@ -1,7 +1,7 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import { PopupAlignDemos } from "../../../convenience-api-demos";
 import * as React from "react";
-import { Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, Icon } from "@idenflu/mono-react";
+import { Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, Icon } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 
@@ -65,8 +65,8 @@ export function MenuDemos() {
 }
 
 export const usage = `import { useState } from 'react';
-import { Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, Icon } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, Icon } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 const items = [
   { value: 'edit', label: '수정', icon: <Icon name="settings" /> },

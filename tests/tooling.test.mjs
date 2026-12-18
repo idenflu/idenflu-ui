@@ -19,7 +19,7 @@ test('distribution is deterministic and contains React documentation and license
     assert(!('styles' in first.files), 'legacy standalone stylesheet must not be distributed');
     assert(!(await readdir(target)).some(file => /^idenflu-mono\./.test(file)), 'legacy bundles must not be distributed');
     const html = await readFile(resolve(target, 'index.html'), 'utf8');
-    assert.ok(html.includes('<meta name="mono-published-version" content="1.2.3"'));
+    assert.ok(html.includes('<meta name="idenflu-ui-published-version" content="1.2.3"'));
     assert(html.includes(first.files.docs));
     assert(html.includes(first.files.preferences));
     assert(html.indexOf(first.files.preferences) < html.indexOf(first.files.docsStyles), 'preferences apply before styles');

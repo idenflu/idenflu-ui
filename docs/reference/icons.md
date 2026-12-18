@@ -3,9 +3,9 @@
 `icons.svg`의 205개 심볼이 아이콘의 단일 원본입니다. Foundations의 아이콘 목록에서 영문 이름과 개별 컴포넌트 이름을 검색할 수 있고, 설비·물류 아이콘은 ‘지게차’, ‘입고’, ‘무인 운반차’ 같은 한글 용도로도 찾을 수 있습니다.
 
 ```tsx
-import { Icon } from '@idenflu/mono-react';
-import { SearchIcon } from '@idenflu/mono-react/icons';
-import '@idenflu/mono-react/styles.css';
+import { Icon } from '@idenflu/idf-ui-react';
+import { SearchIcon } from '@idenflu/idf-ui-react/icons';
+import '@idenflu/idf-ui-react/styles.css';
 
 <Icon name="search" />
 <Icon name="search" size={24} />
@@ -22,7 +22,7 @@ import '@idenflu/mono-react/styles.css';
 
 ## 설비·물류 아이콘 추가
 
-컨베이어 관리와 점검 일정 화면에서 설비 유형과 현장 작업을 구분하는 32종을 제공합니다. 기존 이름과 공개 경로는 그대로 유지하며, 모두 `Icon`의 `name`과 `@idenflu/mono-react/icons`의 개별 컴포넌트로 사용할 수 있습니다.
+컨베이어 관리와 점검 일정 화면에서 설비 유형과 현장 작업을 구분하는 32종을 제공합니다. 기존 이름과 공개 경로는 그대로 유지하며, 모두 `Icon`의 `name`과 `@idenflu/idf-ui-react/icons`의 개별 컴포넌트로 사용할 수 있습니다.
 
 | 분류 | 이름 |
 | --- | --- |
@@ -34,8 +34,8 @@ import '@idenflu/mono-react/styles.css';
 | 설비 관리 | `emergency-stop` 비상 정지, `preventive-maintenance` 예방 정비, `fault` 고장, `vibration` 진동, `pressure` 압력 |
 
 ```tsx
-import { Badge, Icon } from '@idenflu/mono-react';
-import { ForkliftIcon } from '@idenflu/mono-react/icons';
+import { Badge, Icon } from '@idenflu/idf-ui-react';
+import { ForkliftIcon } from '@idenflu/idf-ui-react/icons';
 
 <Icon name="conveyor-belt" />
 <ForkliftIcon size={24} label="지게차" />

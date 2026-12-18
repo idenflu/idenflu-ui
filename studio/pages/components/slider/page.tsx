@@ -1,6 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Grid, SlideDescription, Slider, Slides, SlideTitle } from "@idenflu/mono-react";
+import { Grid, SlideDescription, Slider, Slides, SlideTitle } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
 import { APIReference } from "./api-reference";
@@ -146,7 +146,7 @@ export function SliderDemos() {
 }
 
 const usage = `import { useState } from 'react';
-import { Slider } from '@idenflu/mono-react';
+import { Slider } from '@idenflu/idf-ui-react';
 
 const [value, setValue] = useState(50);
 

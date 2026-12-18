@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Button, CodeBlock, DataGrid, Icon, IconButton, type DataGridColumn } from '@idenflu/mono-react';
+import { Button, CodeBlock, DataGrid, Icon, IconButton, type DataGridColumn } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 import {ProjectStatusBadge} from '../../../status-definitions';
 
@@ -84,8 +84,8 @@ export function DataGridExtensionsDemo() {
 }
 
 const extensionExample = `import * as React from 'react';
-import { Badge, Button, DataGrid, Icon, IconButton, type DataGridColumn } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Badge, Button, DataGrid, Icon, IconButton, type DataGridColumn } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 type Project = {id:string; name:string; owner:string; status:'진행 중'|'검토 중'|'준비 중'|'완료'};
 const initialRows:Project[] = [

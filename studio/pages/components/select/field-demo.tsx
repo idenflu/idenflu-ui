@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Button, CodeBlock, Grid, MultiSelect, SearchSelect, Select } from '@idenflu/mono-react';
+import { Button, CodeBlock, Grid, MultiSelect, SearchSelect, Select } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 
 const teams = [
@@ -10,8 +10,8 @@ const teams = [
 type Errors = Partial<Record<'team' | 'approvalTeam' | 'teams', string>>;
 
 const example = `import { useRef, useState } from 'react';
-import { Button, MultiSelect, SearchSelect, Select } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Button, MultiSelect, SearchSelect, Select } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 const options = [
   { value: 'design', label: '디자인' },

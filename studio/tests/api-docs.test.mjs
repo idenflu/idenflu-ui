@@ -40,10 +40,10 @@ process.stdout.write(JSON.stringify(collectPublicAPI()));`;
 });
 
 test('an exported type or optionality change fails the metadata check and stale declarations are rejected', async () => {
-  const temporary = await mkdtemp(join(tmpdir(), 'mono-studio-api-docs-'));
+  const temporary = await mkdtemp(join(tmpdir(), 'idf-ui-studio-api-docs-'));
   try {
     const entryPath = join(temporary, 'index.d.ts');
-    const definitions = {Widget: 'Mono.WidgetProps'};
+    const definitions = {Widget: 'UI.WidgetProps'};
     await writeFile(entryPath, 'export interface WidgetProps { value?: string; }');
     const original = collectPublicAPI({entryPath, definitions});
     assert.equal(original.contracts.Widget.value.type, 'string | undefined');

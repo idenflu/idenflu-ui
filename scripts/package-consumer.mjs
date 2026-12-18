@@ -13,13 +13,13 @@ const packageRoot = join(root, 'packages/react');
 const packageRequire = createRequire(join(packageRoot, 'package.json'));
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const consumerStyles = ['normalize.css', 'tokens.css', 'base.css', 'styles.css', 'fields.css', 'theme.css'];
-const styleImports = consumerStyles.map(name => `import '@idenflu/mono-react/${name}';`).join('\n');
+const styleImports = consumerStyles.map(name => `import '@idenflu/idf-ui-react/${name}';`).join('\n');
 
 export async function verifyInstalledPackage({ reactVersions, packFrom = packageRoot, build = false, saveTarball } = {}) {
   const metadata = JSON.parse(await readFile(join(packFrom, 'package.json'), 'utf8'));
   const versions = reactVersions ?? [metadata.devDependencies.react];
   if (!versions.length || versions.some(version => !/^\d+\.\d+\.\d+$/.test(version))) throw new Error('React 버전은 18.3.1처럼 지정하세요.');
-  const temporary = await realpath(await mkdtemp(join(tmpdir(), 'mono-react-package-')));
+  const temporary = await realpath(await mkdtemp(join(tmpdir(), 'idf-ui-react-package-')));
   const env = { ...process.env, NODE_ENV: 'development', npm_config_cache: join(temporary, '.npm-cache'), npm_config_registry: 'https://registry.npmjs.org' };
   // Do not let an inherited NODE_PATH resolve the workspace's React or runtime dependencies.
   delete env.NODE_PATH;
@@ -60,19 +60,19 @@ async function verifyConsumer(consumer, archive, packageVersion, version, run) {
   await writeFile(join(consumer, 'package.json'), JSON.stringify({
     private: true,
     type: 'module',
-    dependencies: { '@idenflu/mono-react': `file:${archive}`, react: version, 'react-dom': version },
+    dependencies: { '@idenflu/idf-ui-react': `file:${archive}`, react: version, 'react-dom': version },
     devDependencies: { '@types/react': `^${typeMajor}.0.0`, '@types/react-dom': `^${typeMajor}.0.0` },
   }, null, 2));
   // npm installs the actual release tarball and all runtime dependencies. Nothing
   // is copied into node_modules or resolved through a workspace alias.
   run(npm, ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false']);
   run(npm, ['ls', '--all']);
-  const installed = join(consumer, 'node_modules/@idenflu/mono-react');
+  const installed = join(consumer, 'node_modules/@idenflu/idf-ui-react');
   assert.equal((await lstat(installed)).isSymbolicLink(), false, 'package installation is not a workspace symlink');
   assert.equal(await realpath(installed), installed);
   const installedVersion = async name =>
     JSON.parse(await readFile(join(consumer, 'node_modules', name, 'package.json'), 'utf8')).version;
-  assert.equal(await installedVersion('@idenflu/mono-react'), packageVersion);
+  assert.equal(await installedVersion('@idenflu/idf-ui-react'), packageVersion);
   assert.equal(await installedVersion('react'), version);
   assert.equal(await installedVersion('react-dom'), version);
 
@@ -96,8 +96,8 @@ async function verifyConsumer(consumer, archive, packageVersion, version, run) {
 
 async function verifyConsumerTypes(consumer, run) {
   const source = `import * as React from 'react';
-import { Select, Grid, GridItem, Dialog, type SelectProps, type GridProps } from '@idenflu/mono-react';
-import { SearchIcon, type SvgIconProps } from '@idenflu/mono-react/icons';
+import { Select, Grid, GridItem, Dialog, type SelectProps, type GridProps } from '@idenflu/idf-ui-react';
+import { SearchIcon, type SvgIconProps } from '@idenflu/idf-ui-react/icons';
 ${styleImports}
 const options: SelectProps['options'] = [{value: 'design', label: '디자인'}];
 const select: React.ComponentProps<typeof Select> = { label: '담당 팀', options, ref: React.createRef<HTMLButtonElement>() };
@@ -131,21 +131,21 @@ async function bundleApp(consumer, name, source, options = {}) {
   // metafile.inputs lists every parsed file; outputs show what the app actually keeps.
   const kept = [...new Set(outputs.flatMap(output =>
     Object.entries(output.inputs).filter(([, input]) => input.bytesInOutput > 0).map(([file]) => file)))];
-  const grammar = inputs.find(file => file.endsWith('@idenflu/mono-react/dist/highlight-code.js'));
+  const grammar = inputs.find(file => file.endsWith('@idenflu/idf-ui-react/dist/highlight-code.js'));
   assert.ok(!kept.includes(grammar), `${name}: unused CodeBlock grammars are removed`);
-  const packageStyles = kept.filter(file => /@idenflu\/mono-react\/dist\/[^/]+\.css$/.test(file)).map(file => file.split('/').at(-1));
+  const packageStyles = kept.filter(file => /@idenflu\/idf-ui-react\/dist\/[^/]+\.css$/.test(file)).map(file => file.split('/').at(-1));
   return { inputs, kept, outputs, packageStyles, grammar };
 }
 
 async function verifyConsumerBundle(consumer, run) {
   const app = `import * as React from 'react';
 import {createRoot} from 'react-dom/client';
-import {Button, Select, Grid} from '@idenflu/mono-react';
-import {SearchIcon} from '@idenflu/mono-react/icons';
+import {Button, Select, Grid} from '@idenflu/idf-ui-react';
+import {SearchIcon} from '@idenflu/idf-ui-react/icons';
 `;
   const render = `createRoot(document.getElementById('root')!).render(<Grid columns={{base:1,sm:2}}><Button><SearchIcon />검색</Button><Select label="팀" options={[{value:'design',label:'디자인'}]} /></Grid>);\n`;
   // The recommended entry alone must carry fonts and inline CSS icons.
-  const recommended = await bundleApp(consumer, 'styles-only', `${app}import '@idenflu/mono-react/styles.css';\n${render}`);
+  const recommended = await bundleApp(consumer, 'styles-only', `${app}import '@idenflu/idf-ui-react/styles.css';\n${render}`);
   assert.ok(recommended.grammar, 'CodeBlock grammars are isolated in the ESM package');
   assert.deepEqual(recommended.packageStyles, ['styles.css'], 'the recommended app loads no compatibility styles');
   assert.ok(recommended.kept.some(file => file.endsWith('.woff2')), 'styles.css alone resolves the published fonts');
@@ -167,7 +167,7 @@ async function verifyTreeShaking(consumer, run) {
   const results = {};
   for (const [name, components] of Object.entries(apps)) {
     const { outputs } = await bundleApp(consumer, `size-${name}`, `import {createElement} from 'react';
-import {${components.join(', ')}} from '@idenflu/mono-react';
+import {${components.join(', ')}} from '@idenflu/idf-ui-react';
 (globalThis as any).app = [${components.map(component => `createElement(${component} as any, null, '저장')`).join(', ')}];
 `, options);
     const js = outputs.find(output => output.file.endsWith('.js'));
@@ -185,8 +185,8 @@ import {${components.join(', ')}} from '@idenflu/mono-react';
   // The tree-shaken output still renders with the installed React version.
   await bundleApp(consumer, 'button-ssr', `import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {Button} from '@idenflu/mono-react';
-import {SearchIcon} from '@idenflu/mono-react/icons';
+import {Button} from '@idenflu/idf-ui-react';
+import {SearchIcon} from '@idenflu/idf-ui-react/icons';
 const markup = renderToStaticMarkup(createElement(Button, null, createElement(SearchIcon, {label: '검색'}), '검색'));
 if (!/^<button[^>]+class="[^"]*\\bidsButton-root\\b[^>]*><svg[^>]+aria-label="검색"/.test(markup)) throw new Error(markup);
 `, { ...options, platform: 'node', outExtension: { '.js': '.mjs' } });

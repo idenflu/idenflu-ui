@@ -1,6 +1,6 @@
 const {test, expect} = require('@playwright/test');
 const url = '/index.html#/components/chips';
-const section = (page, title) => page.locator('.idenflu-mono-section').filter({has:page.getByRole('heading',{name:title,exact:true,level:2})});
+const section = (page, title) => page.locator('.idenflu-ui-section').filter({has:page.getByRole('heading',{name:title,exact:true,level:2})});
 
 test('sort chips switch the single active option with the keyboard', {tag:'@mobile'}, async ({page}) => {
   await page.goto(url);

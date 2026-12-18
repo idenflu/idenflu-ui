@@ -18,11 +18,11 @@ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const React=requirePackage('react');
 const {createRoot}=requirePackage('react-dom/client');
 const examples=await createCompleteExamples();
-const temporary=await mkdtemp(join(tmpdir(),'mono-studio-copied-examples-'));
+const temporary=await mkdtemp(join(tmpdir(),'idf-ui-studio-copied-examples-'));
 const components=new Map();
 async function compile(route,code) {
   const filename=join(temporary,route.replaceAll(/[/:]/g,'-')+'.mjs');
-  const executable=code.replace(/^import '@idenflu\/mono-react\/[^']+\.css';$/gm,'');
+  const executable=code.replace(/^import '@idenflu\/idf-ui-react\/[^']+\.css';$/gm,'');
   const result=await build({
     stdin:{contents:executable,loader:'tsx',resolveDir:temporary},
     bundle:true,write:false,jsx:'automatic',format:'esm',platform:'node',target:'es2020',
@@ -55,7 +55,7 @@ test('all complete examples typecheck against public package declarations and ha
   for(const code of Object.values(examples)) {
     assert.doesNotMatch(code,/from\s+['"]\./);
     assert.deepEqual(
-      [...code.matchAll(/^import '@idenflu\/mono-react\/([^']+\.css)';$/gm)].map(match => match[1]),
+      [...code.matchAll(/^import '@idenflu\/idf-ui-react\/([^']+\.css)';$/gm)].map(match => match[1]),
       ['styles.css'],
     );
     assert.match(code,/const exampleStyles/);
@@ -78,9 +78,9 @@ test('inline copy examples in Studio pages typecheck against public package decl
 });
 
 test('inline example collection fails on substitutions it cannot resolve',async()=>{
-  const folder=await mkdtemp(join(tmpdir(),'mono-studio-inline-examples-'));
+  const folder=await mkdtemp(join(tmpdir(),'idf-ui-studio-inline-examples-'));
   try {
-    await writeFile(join(folder,'page.tsx'),"const label = String(Date.now());\nexport const code = `import { Button } from '@idenflu/mono-react';\nexport function Example() { return <Button>${label}</Button>; }`;\n");
+    await writeFile(join(folder,'page.tsx'),"const label = String(Date.now());\nexport const code = `import { Button } from '@idenflu/idf-ui-react';\nexport function Example() { return <Button>${label}</Button>; }`;\n");
     // The error names the unresolved expression where it is declared.
     await assert.rejects(collectInlineExamples(folder),/: page\.tsx:1 String\(Date\.now\(\)\)$/);
   }finally{await rm(folder,{recursive:true,force:true});}
@@ -98,7 +98,7 @@ test('copied Avatar example renders the circle variant',async()=>{
 test('copied Popover example shows the settings icon in its trigger and applies the choices',async()=>{
   const [source,code]=Object.entries(inlineExamples).find(([key])=>key.startsWith('pages/components/popover/'));
   // The former copy left Icon out of both the import and the trigger.
-  assert.match(code,/^import \{[^}]*\bIcon\b[^}]*\} from '@idenflu\/mono-react';$/m);
+  assert.match(code,/^import \{[^}]*\bIcon\b[^}]*\} from '@idenflu\/idf-ui-react';$/m);
   const f=await mount(source,(await compile(source,code)).DisplaySettingsExample);try {
     const trigger=button(f.container,'표시 설정');
     assert.ok(trigger);
@@ -117,7 +117,7 @@ test('every copied example mounts using only the package and its included local 
   for(const route of components.keys()) {
     const f=await mount(route);
     try {
-      assert.ok(f.container.querySelector('.mono-copy-example style'),route);
+      assert.ok(f.container.querySelector('.idenflu-ui-copy-example style'),route);
       const content=route==='components/box' ? 'section[aria-label="프로젝트 정보"]' : 'input,button,table';
       assert.ok(f.container.querySelector(content),route);
     }finally{await f.dispose();}

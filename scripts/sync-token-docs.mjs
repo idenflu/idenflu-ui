@@ -8,7 +8,7 @@ import { updateStudioGuide } from './sync-studio-guide.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const packageRoot = resolve(root, 'packages/react');
 
-// Colors an app receives from @idenflu/mono-react/styles.css. This table comes first.
+// Colors an app receives from @idenflu/idf-ui-react/styles.css. This table comes first.
 const styleMarkers = ['<!-- generated:style-colors:start -->', '<!-- generated:style-colors:end -->'];
 export const styleRoles = [
   ['--canvas', '페이지 배경'],

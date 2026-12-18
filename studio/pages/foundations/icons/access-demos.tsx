@@ -1,5 +1,5 @@
 import * as React from 'react';
-import {Badge,Icon,Segmented,type IconName} from '@idenflu/mono-react';
+import {Badge,Icon,Segmented,type IconName} from '@idenflu/idf-ui-react';
 import {Section} from '../../../components/Section';
 
 const accessIcons:readonly {name:IconName;label:string}[]=[

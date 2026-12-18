@@ -13,7 +13,7 @@ import {
   TableRow,
   TableHeaderCell,
   TableCell,
-} from "@idenflu/mono-react";
+} from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { ExampleSource } from "../../../components/ExampleSource";
 import completeExamples from "../../../dist/complete-examples.json";

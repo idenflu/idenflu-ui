@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Badge, Button, Icon, Spinner, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, TextField, useDataState } from "@idenflu/mono-react";
+import { Badge, Button, Icon, Spinner, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, TextField, useDataState } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { projects } from "../projects";
 import { DataStateComponentDemo } from "./data-state-component-demo";

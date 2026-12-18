@@ -1,7 +1,7 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import { HiddenLabelDemos } from "../../../convenience-api-demos";
 import * as React from "react";
-import { Grid, GridItem, Button, Icon, TextArea, TextField } from "@idenflu/mono-react";
+import { Grid, GridItem, Button, Icon, TextArea, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
 import { APIReference } from "./api-reference";
@@ -66,7 +66,7 @@ function TextFieldHelpers() {
         <TextField
           label="비밀번호"
           type="password"
-          defaultValue="idenflu-mono"
+          defaultValue="idenflu-ui"
           prefixDecorative
           prefix={<Icon name="lock" />}
         />
@@ -268,7 +268,7 @@ export function TextFields() {
           <TextField
             label="프로젝트 주소"
             prefix="idenflu.app /"
-            defaultValue="mono"
+            defaultValue="idenflu"
             helperText="프로젝트의 짧은 주소를 입력해주세요."
           />
           <TextField
@@ -331,7 +331,7 @@ export function TextFields() {
               key={size}
               size={size}
               label={`${size.toUpperCase()} 텍스트 입력`}
-              defaultValue="idenflu mono"
+              defaultValue="idenflu ui"
             />
           ))}
         </Grid>
@@ -343,7 +343,7 @@ export function TextFields() {
   );
 }
 
-export const usage = `import { Icon, TextField } from '@idenflu/mono-react';
+export const usage = `import { Icon, TextField } from '@idenflu/idf-ui-react';
 
 <TextField
   label="이름"

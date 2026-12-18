@@ -1,6 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Button, Toast, type ToastProps } from "@idenflu/mono-react";
+import { Button, Toast, type ToastProps } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 import { ToastManagerDemo } from "./manager-demo";
@@ -212,8 +212,8 @@ export function ToastDemos() {
 }
 
 export const usage = `import { useRef, useState } from 'react';
-import { Button, Toast } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Button, Toast } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function ToastExample() {
   const trigger = useRef<HTMLButtonElement>(null);

@@ -23,7 +23,7 @@ const value = (element, property, breakpoint) => element.style.getPropertyValue(
 
 test('Grid responsive markup is deterministic without browser globals or viewport measurement', () => {
   const view = h(Grid, {columns:{sm:2, lg:4}, gap:{base:2, md:8}, 'aria-label':'프로젝트 정보'},
-    h('input', {name:'name', defaultValue:'mono'}),
+    h('input', {name:'name', defaultValue:'idenflu'}),
     h(GridItem, {colSpan:'full'}, '설명'));
   const descriptors = new Map(['window','document'].map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
   let server;

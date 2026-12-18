@@ -1,6 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Button, Icon, Tabs, TextField } from "@idenflu/mono-react";
+import { Button, Icon, Tabs, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { DetailRows } from "../detail-rows";
 import { APIReference } from "./api-reference";
@@ -307,8 +307,8 @@ export function TabsDemos() {
 }
 
 export const usage = `import { useState } from 'react';
-import { Tabs, type TabOption } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Tabs, type TabOption } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 const items: TabOption[] = [
   { value: 'general', label: '기본 정보', content: <p>워크스페이스의 기본 정보입니다.</p> },

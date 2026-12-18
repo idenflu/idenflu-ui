@@ -8,12 +8,12 @@ const format = process.argv.find(value => value.startsWith('--format='))?.slice(
 async function main() {
   const React = require('react');
   const { renderToString } = require('react-dom/server');
-  const components = format === 'esm' ? await import('@idenflu/mono-react') : require('@idenflu/mono-react');
-  const icons = format === 'esm' ? await import('@idenflu/mono-react/icons') : require('@idenflu/mono-react/icons');
+  const components = format === 'esm' ? await import('@idenflu/idf-ui-react') : require('@idenflu/idf-ui-react');
+  const icons = format === 'esm' ? await import('@idenflu/idf-ui-react/icons') : require('@idenflu/idf-ui-react/icons');
   const { Button, Select, Grid, GridItem, Dialog, DataGrid, NovaSpinner } = components;
   assert.ok([Button, Select, Grid, GridItem, Dialog, DataGrid, NovaSpinner, icons.SearchIcon].every(Boolean));
-  const installedRoot = dirname(require.resolve('@idenflu/mono-react/package.json'));
-  const fromInstalled = createRequire(require.resolve('@idenflu/mono-react'));
+  const installedRoot = dirname(require.resolve('@idenflu/idf-ui-react/package.json'));
+  const fromInstalled = createRequire(require.resolve('@idenflu/idf-ui-react'));
   assert.equal(fromInstalled('react'), React, 'the package shares the consumer React instance');
   assert.equal(require('react-dom/package.json').version, React.version);
   const markup = renderToString(React.createElement(Grid, { columns: { base: 1, sm: 2 } },
@@ -29,9 +29,9 @@ async function main() {
   let inlinedIconCss = false;
   const separatedStyles = ['base.css', 'tokens.css', 'fields.css', 'theme.css'];
   const styleEntries = ['styles.css', ...separatedStyles, 'normalize.css', 'reset.css'];
-  const componentCss = readFileSync(require.resolve('@idenflu/mono-react/styles.css'), 'utf8');
+  const componentCss = readFileSync(require.resolve('@idenflu/idf-ui-react/styles.css'), 'utf8');
   for (const entry of styleEntries) {
-    const filename = require.resolve(`@idenflu/mono-react/${entry}`);
+    const filename = require.resolve(`@idenflu/idf-ui-react/${entry}`);
     const css = readFileSync(filename, 'utf8');
     assert.ok(css.length > 0, `${entry} is published`);
     if (separatedStyles.includes(entry)) {
@@ -51,8 +51,8 @@ async function main() {
   }
   assert.ok(assetCount > 0, 'checks the actual CSS font assets');
   assert.ok(inlinedIconCss, 'published CSS icons stay inlined as data URIs');
-  assert.ok(readFileSync(require.resolve('@idenflu/mono-react/assets/icons/icons.svg')).length > 0, 'wildcard asset export resolves');
-  const pkg = require('@idenflu/mono-react/package.json');
+  assert.ok(readFileSync(require.resolve('@idenflu/idf-ui-react/assets/icons/icons.svg')).length > 0, 'wildcard asset export resolves');
+  const pkg = require('@idenflu/idf-ui-react/package.json');
   assert.deepEqual(pkg.sideEffects, ['**/*.css'], 'CSS stays visible to consumer tree shaking');
   assert.deepEqual(Object.keys(pkg.exports).sort(), ['.', './icons', ...styleEntries.map(name => `./${name}`), './assets/*', './package.json'].sort());
   console.log(`${React.version} ${format}: 공개 import, SSR, CSS 자산 ${assetCount}개 통과`);

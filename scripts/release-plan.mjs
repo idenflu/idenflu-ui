@@ -3,9 +3,9 @@ import { join } from 'node:path';
 import { checkReleaseChangelog } from './check-release-changelog.mjs';
 
 export const packagePath = 'packages/react';
-export const packageName = '@idenflu/mono-react';
+export const packageName = '@idenflu/idf-ui-react';
 export const baseline = { version: '0.16.0', source: '421ccb7564a55bad983d06bf7acb0dddf39c78cb' };
-export const tagName = version => `mono-react-v${version}`;
+export const tagName = version => `idf-ui-react-v${version}`;
 export const versions = ['package.json', 'package-lock.json', `${packagePath}/package.json`, `${packagePath}/package-lock.json`];
 export const stateFile = 'release.json';
 export const managed = [...versions, 'CHANGELOG.md', stateFile];

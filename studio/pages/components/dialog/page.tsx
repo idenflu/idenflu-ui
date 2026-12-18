@@ -1,6 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Grid, Badge, Button, Dialog, DialogContent, DialogActions, DialogTitle, Icon, IconButton, TextField, Toast } from "@idenflu/mono-react";
+import { Grid, Badge, Button, Dialog, DialogContent, DialogActions, DialogTitle, Icon, IconButton, TextField, Toast } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { ProcessingDialogDemo } from "./processing-demo";
 import { DetailRows } from "../detail-rows";
@@ -524,8 +524,8 @@ export function DialogDemos() {
 }
 
 export const usage = `import { useEffect, useId, useRef, useState } from 'react';
-import { Button, Dialog, DialogTitle, DialogContent, DialogActions, Icon, IconButton, NovaSpinner } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Button, Dialog, DialogTitle, DialogContent, DialogActions, Icon, IconButton, NovaSpinner } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function DialogExample() {
   const [open, setOpen] = useState(false);

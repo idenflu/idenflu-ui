@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Grid, GridItem, Button, MultiSelect, SearchSelect, Select } from "@idenflu/mono-react";
+import { Grid, GridItem, Button, MultiSelect, SearchSelect, Select } from "@idenflu/idf-ui-react";
 
 const bindingTeams = [
   {value:'design',label:'디자인'}, {value:'development',label:'개발'},

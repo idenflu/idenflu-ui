@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Button } from '@idenflu/mono-react';
+import { Button } from '@idenflu/idf-ui-react';
 
 export type FormIssues = Record<string, string>;
 export const fieldLabel = (label:string, required = false) => <>{label} <span className={required ? 'form-pattern-required' : 'form-pattern-optional'}>{required ? '필수' : '선택'}</span></>;

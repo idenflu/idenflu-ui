@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const documents = require('../studio/routes.json');
 const { C, h, renderToStaticMarkup } = require('./fixtures/package-style-cases.cjs');
 
-const storageKey = 'idenflu-mono-preferences-v1';
+const storageKey = 'idenflu-ui-preferences-v1';
 const defaults = { fontSize: 14, lineHeight: 22, spacing: 100, controlHeight: 36, radius: 0, fontFamily: 'pretendard', codeHighlight: 'subtle' };
 const custom = { fontSize: 16, lineHeight: 26, spacing: 125, controlHeight: 44, radius: 6, fontFamily: 'pretendard', codeHighlight: 'subtle' };
 const ranges = {
@@ -187,7 +187,7 @@ test('storage failures retain in-memory adjustments and report an unsaved prefer
 test('reset restores defaults without losing theme, form edits or validation state', async ({ page }) => {
   await openApp(page, 'patterns/form/profile');
   await page.locator('.theme-toggle').click();
-  const theme = await page.evaluate(() => ({ current: document.documentElement.dataset.theme, saved: localStorage.getItem('idenflu-mono-theme') }));
+  const theme = await page.evaluate(() => ({ current: document.documentElement.dataset.theme, saved: localStorage.getItem('idenflu-ui-theme') }));
   await page.getByRole('textbox', {name:'이름',exact:true}).fill('편집 중인 사용자');
   await page.getByRole('textbox', {name:'이메일',exact:true}).fill('invalid-email');
   await page.locator('.route-profile form button[type="submit"]').click();
@@ -199,7 +199,7 @@ test('reset restores defaults without losing theme, form edits or validation sta
   await expectRanges(page, defaults);
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--font-size-base').trim())).toBe('14px');
   expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBeNull();
-  expect(await page.evaluate(() => ({ current: document.documentElement.dataset.theme, saved: localStorage.getItem('idenflu-mono-theme') }))).toEqual(theme);
+  expect(await page.evaluate(() => ({ current: document.documentElement.dataset.theme, saved: localStorage.getItem('idenflu-ui-theme') }))).toEqual(theme);
   await expect(page.getByRole('textbox', {name:'이름',exact:true})).toHaveValue('편집 중인 사용자');
   await expect(page.getByRole('textbox', {name:'이메일',exact:true})).toHaveValue('invalid-email');
   await expect(page.getByRole('textbox', {name:'이메일',exact:true})).toHaveAttribute('aria-invalid', 'true');

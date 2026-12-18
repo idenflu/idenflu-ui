@@ -1,4 +1,4 @@
-import { CodeBlock, Grid, Icon, TextArea, TextField } from "@idenflu/mono-react";
+import { CodeBlock, Grid, Icon, TextArea, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 
 const variants = [
@@ -6,15 +6,15 @@ const variants = [
   { variant: "fill", title: "채움 · fill", suffix: "채움" },
 ] as const;
 
-const code = `import { Icon, TextArea, TextField } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+const code = `import { Icon, TextArea, TextField } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function FillTextFieldsExample() {
   return <>
     <TextField label="키워드 · 채움" type="search" variant="fill" placeholder="컴포넌트 검색"
       prefix={<Icon name="search" />} prefixDecorative />
     <TextField label="도메인 · 채움" variant="fill" suffix=".idenflu.app"
-      defaultValue="mono studio" error="공백 없이 입력해주세요." />
+      defaultValue="idenflu ui" error="공백 없이 입력해주세요." />
     <TextArea label="요청 사항 · 채움" variant="fill" rows={3} placeholder="요청 사항을 입력해주세요." />
   </>;
 }`;
@@ -53,7 +53,7 @@ export function TextFieldVariantDemo() {
               label={`도메인 · ${suffix}`}
               variant={variant}
               suffix=".idenflu.app"
-              defaultValue="mono studio"
+              defaultValue="idenflu ui"
               error="공백 없이 입력해주세요."
             />
             <TextField

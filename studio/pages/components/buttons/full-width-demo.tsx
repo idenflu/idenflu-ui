@@ -1,4 +1,4 @@
-import { Box, Button, CodeBlock } from "@idenflu/mono-react";
+import { Box, Button, CodeBlock } from "@idenflu/idf-ui-react";
 
 /** Compares the default and fullWidth widths in one grid inside the size section. */
 export function ButtonFullWidthDemo() {

@@ -1,6 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { FileUpload } from "@idenflu/mono-react";
+import { FileUpload } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 import { KeepFilesDemo } from "./keep-files-demo";
@@ -54,8 +54,8 @@ export function FileDemos() {
 }
 
 export const usage = `import { useState } from 'react';
-import { FileUpload } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { FileUpload } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function FileExample() {
   const [files, setFiles] = useState<File[]>([]);

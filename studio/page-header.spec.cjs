@@ -12,8 +12,8 @@ test('PageHeader examples preserve heading order, actions and public usage code'
   await expect(page.locator('#page-header-composition')).toContainText('공개 API가 아닙니다');
   const code=await page.getByRole('region',{name:'React 사용 예시 코드',exact:true}).textContent();
   expect(code).toContain('const PageHeader');
-  expect(code).not.toMatch(/import\s*\{[^}]*PageHeader[^}]*\}\s*from ['"]@idenflu\/mono-react/);
-  expect(code).toContain("import '@idenflu/mono-react/styles.css'");
+  expect(code).not.toMatch(/import\s*\{[^}]*PageHeader[^}]*\}\s*from ['"]@idenflu\/idf-ui-react/);
+  expect(code).toContain("import '@idenflu/idf-ui-react/styles.css'");
   expect(code).not.toMatch(/from ['"]\.\.?\//);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
 });

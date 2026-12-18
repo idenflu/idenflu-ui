@@ -1,4 +1,4 @@
-import { CodeBlock, Grid, Icon, MultiSelect, SearchSelect, Select } from "@idenflu/mono-react";
+import { CodeBlock, Grid, Icon, MultiSelect, SearchSelect, Select } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 
 const variants = [
@@ -38,8 +38,8 @@ const statusOptions = [
   { value: "archived", label: "보관됨" },
 ];
 
-const code = `import { Icon, MultiSelect, SearchSelect, Select } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+const code = `import { Icon, MultiSelect, SearchSelect, Select } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 const sortOptions = [
   { value: 'latest', label: '최신순' },

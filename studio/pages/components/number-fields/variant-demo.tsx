@@ -1,4 +1,4 @@
-import { CodeBlock, Grid, NumberField } from "@idenflu/mono-react";
+import { CodeBlock, Grid, NumberField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 
 const variants = [
@@ -6,8 +6,8 @@ const variants = [
   { variant: "fill", title: "채움 · fill", suffix: "채움" },
 ] as const;
 
-const code = `import { NumberField } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+const code = `import { NumberField } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function FillNumberFieldsExample() {
   return <>

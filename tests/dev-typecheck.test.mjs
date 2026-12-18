@@ -14,7 +14,7 @@ test('development studio typecheck resolves the package source and detects inval
   const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, resolve(root, 'studio'));
   assert.deepEqual(parsed.errors, []);
   const fixture = resolve(root, 'studio/__dev_typecheck_fixture__.tsx');
-  const source = `import * as React from 'react';\nimport { Button } from '@idenflu/mono-react';\nconst valid = <Button size="sm" />;\nconst invalid = <Button size="not-a-size" />;\n`;
+  const source = `import * as React from 'react';\nimport { Button } from '@idenflu/idf-ui-react';\nconst valid = <Button size="sm" />;\nconst invalid = <Button size="not-a-size" />;\n`;
   const host = ts.createCompilerHost(parsed.options);
   const original = host.getSourceFile.bind(host);
   host.getSourceFile = (file, languageVersion, ...args) => file === fixture

@@ -1,6 +1,6 @@
 import * as React from "react";
-import { Button, Dialog, Icon, Segmented, TextField, type IconName } from "@idenflu/mono-react";
-import * as generatedIcons from "@idenflu/mono-react/icons";
+import { Button, Dialog, Icon, Segmented, TextField, type IconName } from "@idenflu/idf-ui-react";
+import * as generatedIcons from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { CodeContent } from "../../../usage-example";
 import spriteIcons from "../../../dist/sprite-icons.json";
@@ -14,8 +14,8 @@ import {
 } from "./icon-catalog";
 
 const iconUsage = `import { useState } from 'react';
-import { Badge, Button, Icon, IconButton, TextField } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Badge, Button, Icon, IconButton, TextField } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function IconExample() {
   const [pinned, setPinned] = useState(false);
@@ -54,9 +54,9 @@ const componentIcons = spriteIcons.map((name) => {
     IconComponent: generatedIcons[component as keyof typeof generatedIcons],
   };
 });
-const componentIconExample = `import { Button, IconButton } from '@idenflu/mono-react';
-import { SaveIcon, BellIcon, BookmarkIcon } from '@idenflu/mono-react/icons';
-import '@idenflu/mono-react/styles.css';
+const componentIconExample = `import { Button, IconButton } from '@idenflu/idf-ui-react';
+import { SaveIcon, BellIcon, BookmarkIcon } from '@idenflu/idf-ui-react/icons';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function IconExample() {
   return <>
@@ -148,7 +148,7 @@ function FoundationIcons() {
             </p>
             <CodeContent
               key={chosen.name}
-              code={`import { Icon } from '@idenflu/mono-react';\nimport { ${chosen.component} } from '@idenflu/mono-react/icons';\n\n<${chosen.component} size={${size}} />\n// name으로 사용\n<Icon name="${chosen.name}" size={${size}} />${chosenDescription ? `\n// 아이콘만으로 의미를 전달할 때\n<${chosen.component} size={${size}} label="${chosenDescription.label}" />` : ""}`}
+              code={`import { Icon } from '@idenflu/idf-ui-react';\nimport { ${chosen.component} } from '@idenflu/idf-ui-react/icons';\n\n<${chosen.component} size={${size}} />\n// name으로 사용\n<Icon name="${chosen.name}" size={${size}} />${chosenDescription ? `\n// 아이콘만으로 의미를 전달할 때\n<${chosen.component} size={${size}} label="${chosenDescription.label}" />` : ""}`}
             />
           </div>
         )}

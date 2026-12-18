@@ -1,5 +1,5 @@
 import { ExampleSource } from "../../../components/ExampleSource";
-import { Accordion, AccordionItem, Icon } from "@idenflu/mono-react";
+import { Accordion, AccordionItem, Icon } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 

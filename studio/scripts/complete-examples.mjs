@@ -38,23 +38,23 @@ const exampleStyles = `
 .page-header-actions { flex-basis:100%; justify-content:flex-start; margin-inline-start:0; }
 }
 
-.mono-copy-example { font-family:var(--font-family-body); font-size:var(--font-size-body); line-height:var(--line-height-body); color:var(--text); }
-.mono-copy-example .react-studio-section { margin:0 0 32px; }
-.mono-copy-example .react-studio-section-heading { margin-bottom:20px; }
-.mono-copy-example .react-studio-section-heading h2 { font-size:22px; margin:0 0 8px; }
-.mono-copy-example .react-studio-section-heading p, .mono-copy-example .react-studio-caption { color:var(--text-secondary); }
-.mono-copy-example .react-studio-demo, .mono-copy-example .react-studio-stack, .mono-copy-example .react-pattern-stack, .mono-copy-example .react-pattern-form { display:grid; gap:20px; min-width:0; }
-.mono-copy-example .react-studio-row, .mono-copy-example .form-pattern-actions, .mono-copy-example .react-studio-table-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-.mono-copy-example .form-pattern-required { color:var(--primary); font-size:var(--font-size-caption); margin-left:4px; }
-.mono-copy-example .form-pattern-optional { color:var(--text-muted); font-size:var(--font-size-caption); margin-left:4px; }
-.mono-copy-example fieldset { min-width:0; border:0; padding:0; margin:0; }
-.mono-copy-example legend { padding:0; margin-bottom:16px; font-weight:600; }
-.mono-copy-example .form-example-group { display:grid; gap:20px; }
-.mono-copy-example .form-pattern-choices { display:grid; gap:12px; }
-.mono-copy-example .react-studio-field-meta { display:flex; justify-content:space-between; gap:12px; }
-.mono-copy-example .react-studio-table { min-width:640px; }
-.mono-copy-example .react-studio-table-person { display:flex; align-items:center; gap:12px; }
-.mono-copy-example pre { max-width:100%; overflow:auto; padding:16px; background:var(--surface); font-size:13px; }
+.idenflu-ui-copy-example { font-family:var(--font-family-body); font-size:var(--font-size-body); line-height:var(--line-height-body); color:var(--text); }
+.idenflu-ui-copy-example .react-studio-section { margin:0 0 32px; }
+.idenflu-ui-copy-example .react-studio-section-heading { margin-bottom:20px; }
+.idenflu-ui-copy-example .react-studio-section-heading h2 { font-size:22px; margin:0 0 8px; }
+.idenflu-ui-copy-example .react-studio-section-heading p, .idenflu-ui-copy-example .react-studio-caption { color:var(--text-secondary); }
+.idenflu-ui-copy-example .react-studio-demo, .idenflu-ui-copy-example .react-studio-stack, .idenflu-ui-copy-example .react-pattern-stack, .idenflu-ui-copy-example .react-pattern-form { display:grid; gap:20px; min-width:0; }
+.idenflu-ui-copy-example .react-studio-row, .idenflu-ui-copy-example .form-pattern-actions, .idenflu-ui-copy-example .react-studio-table-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.idenflu-ui-copy-example .form-pattern-required { color:var(--primary); font-size:var(--font-size-caption); margin-left:4px; }
+.idenflu-ui-copy-example .form-pattern-optional { color:var(--text-muted); font-size:var(--font-size-caption); margin-left:4px; }
+.idenflu-ui-copy-example fieldset { min-width:0; border:0; padding:0; margin:0; }
+.idenflu-ui-copy-example legend { padding:0; margin-bottom:16px; font-weight:600; }
+.idenflu-ui-copy-example .form-example-group { display:grid; gap:20px; }
+.idenflu-ui-copy-example .form-pattern-choices { display:grid; gap:12px; }
+.idenflu-ui-copy-example .react-studio-field-meta { display:flex; justify-content:space-between; gap:12px; }
+.idenflu-ui-copy-example .react-studio-table { min-width:640px; }
+.idenflu-ui-copy-example .react-studio-table-person { display:flex; align-items:center; gap:12px; }
+.idenflu-ui-copy-example pre { max-width:100%; overflow:auto; padding:16px; background:var(--surface); font-size:13px; }
 `;
 
 export async function createCompleteExamples() {
@@ -90,7 +90,7 @@ export async function createCompleteExamples() {
           if(imported.kind!=='named') throw new Error(`복사 예제에서 지원하지 않는 가져오기: ${name}`);
           await collect(resolve(dirname(file),`${imported.from}.tsx`),imported.name);
         } else {
-          const from=imported.from==='../src'?'@idenflu/mono-react':imported.from;
+          const from=imported.from==='../src'?'@idenflu/idf-ui-react':imported.from;
           if(!imports.has(from)) imports.set(from,new Map());
           imports.get(from).set(name,{...imported,from});
         }
@@ -115,12 +115,12 @@ export async function createCompleteExamples() {
       const named=values.filter(item=>item.kind==='named').map(item=>`${item.typeOnly?'type ':''}${item.name}${item.alias!==item.name?` as ${item.alias}`:''}`);
       if(named.length) lines.push(`import { ${named.join(', ')} } from '${from}';`);
     }
-    lines.push(...componentStyleFiles.map(name => `import '@idenflu/mono-react/${name}';`),'');
+    lines.push(...componentStyleFiles.map(name => `import '@idenflu/idf-ui-react/${name}';`),'');
     for(const {node,source} of nodes) {
       const code=printer.printNode(ts.EmitHint.Unspecified,node,source).replace(/^export\s+(?:default\s+)?/,'');
       lines.push(code,'');
     }
-    lines.push('const exampleStyles = `'+exampleStyles.replaceAll('`','\\`').replaceAll('${','\\${')+'`;','',`export function ${exportName}() {\n  return <div className="mono-copy-example">\n    <style>{exampleStyles}</style>\n    <${target} />\n  </div>;\n}`);
+    lines.push('const exampleStyles = `'+exampleStyles.replaceAll('`','\\`').replaceAll('${','\\${')+'`;','',`export function ${exportName}() {\n  return <div className="idenflu-ui-copy-example">\n    <style>{exampleStyles}</style>\n    <${target} />\n  </div>;\n}`);
     result[route]=lines.join('\n');
   }
   return result;

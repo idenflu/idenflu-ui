@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { CodeBlock, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@idenflu/mono-react';
+import { CodeBlock, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 import {publicAPIType, publicAPINote, type APIContracts, type APIPropertyRow} from '../../../public-api';
 
@@ -148,8 +148,8 @@ const controlledExample = `import { useState } from 'react';
 import {
   DataGrid, type DataGridCellEdit, type DataGridColumn,
   type DataGridFilters, type DataGridSort,
-} from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+} from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 type Task = { id: string; name: string; hours: number };
 const columns: DataGridColumn<Task>[] = [
@@ -199,7 +199,7 @@ export function TaskGrid() {
     onCellEdit={edit} maxHeight={420} />;
 }`;
 
-const sizingExample = `import { type DataGridColumn } from '@idenflu/mono-react';
+const sizingExample = `import { type DataGridColumn } from '@idenflu/idf-ui-react';
 
 type Item = { id: string; name: string; owner: string; status: string };
 const columns: DataGridColumn<Item>[] = [
@@ -236,7 +236,7 @@ const stylingExample = `// JSX: className은 그리드 최상위 요소에 추�
 const csvExample = `import {
   createDataGridCsv, downloadDataGridCsv,
   type DataGridCsvColumn,
-} from '@idenflu/mono-react';
+} from '@idenflu/idf-ui-react';
 
 type Task = { id: string; name: string; hours: number };
 const rows: Task[] = [{ id: 't1', name: '문서 작성', hours: 8 }];
@@ -263,7 +263,7 @@ const saveCsv = async () => {
 const xlsxExample = `import {
   createDataGridXlsx, downloadDataGridXlsx,
   type DataGridXlsxColumn,
-} from '@idenflu/mono-react';
+} from '@idenflu/idf-ui-react';
 
 type Task = { name: string; hours: number };
 const rows: Task[] = [{ name: '문서 작성', hours: 8 }];
@@ -289,8 +289,8 @@ const saveXlsx = async () => {
 // <button type="button" onClick={saveXlsx}>Excel 저장</button>`;
 
 const multiFilterExample = `import { useState } from 'react';
-import { DataGrid, type DataGridColumn, type DataGridFilters } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { DataGrid, type DataGridColumn, type DataGridFilters } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 type Task = { id: string; name: string; status: string };
 const rows: Task[] = [

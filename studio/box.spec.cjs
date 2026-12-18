@@ -18,7 +18,7 @@ test('Box renders the requested and default tags with token-based styles', { tag
     expect(await box.getAttribute(name)).toBeNull();
   }
 
-  await expect(page.getByRole('region', { name: 'React 사용 예시 코드' })).toContainText("import { Box } from '@idenflu/mono-react'");
+  await expect(page.getByRole('region', { name: 'React 사용 예시 코드' })).toContainText("import { Box } from '@idenflu/idf-ui-react'");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
     await page.evaluate(() => document.documentElement.clientWidth),
   );

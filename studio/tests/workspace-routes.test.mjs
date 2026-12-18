@@ -6,7 +6,7 @@ const { build } = requirePackage('esbuild');
 
 // The routes read sample data that also defines menu JSX; only the data and routing logic run here.
 const stubUI = {name:'stub-ui', setup(context) {
-  context.onResolve({filter:/^(react|react\/jsx-runtime|@idenflu\/mono-react)$/}, args => ({path:args.path, namespace:'stub-ui'}));
+  context.onResolve({filter:/^(react|react\/jsx-runtime|@idenflu\/idf-ui-react)$/}, args => ({path:args.path, namespace:'stub-ui'}));
   context.onLoad({filter:/.*/, namespace:'stub-ui'}, () => ({contents:'export const createElement=()=>null,Fragment=null,jsx=()=>null,jsxs=()=>null,Icon=()=>null;', loader:'js'}));
 }};
 const studio = fileURLToPath(new URL('..', import.meta.url));

@@ -1,5 +1,5 @@
 import { ExampleSource } from "../../../components/ExampleSource";
-import { Grid, Badge, Card, CardTitle, CardDescription, CardLabel, CardFooter, Icon } from "@idenflu/mono-react";
+import { Grid, Badge, Card, CardTitle, CardDescription, CardLabel, CardFooter, Icon } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { ButtonLink } from "../../../components/ButtonLink";
 import { APIReference } from "./api-reference";

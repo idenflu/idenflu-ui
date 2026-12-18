@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Button, CodeBlock, CodeBlockHighlightContext, Grid, Select, type CodeBlockHighlight } from "@idenflu/mono-react";
+import { Button, CodeBlock, CodeBlockHighlightContext, Grid, Select, type CodeBlockHighlight } from "@idenflu/idf-ui-react";
 import { CodeHighlightSelect } from "../../../components/CodeHighlightSelect";
 import { Section } from "../../../components/Section";
 import { languageExamples } from "./language-examples";

@@ -1,4 +1,4 @@
-import { Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from "@idenflu/mono-react";
+import { Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from "@idenflu/idf-ui-react";
 import { publicAPIType, type APIContracts, type APIPropertyRow } from "../../public-api";
 
 export type Row=readonly [name:string,type:string,initial:string,description:string];

@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test');
 const url='/index.html#/components/select';
-function section(page,title) { return page.locator('.idenflu-mono-section').filter({has:page.getByRole('heading',{name:title,exact:true})}); }
+function section(page,title) { return page.locator('.idenflu-ui-section').filter({has:page.getByRole('heading',{name:title,exact:true})}); }
 async function size(control) {return control.evaluate(node=>({width:node.getBoundingClientRect().width,height:node.getBoundingClientRect().height}));}
 async function noOverflow(control) {
   await expect.poll(()=>control.evaluate(node=>node.scrollWidth<=node.clientWidth+1)).toBe(true);

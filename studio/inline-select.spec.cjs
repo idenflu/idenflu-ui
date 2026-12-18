@@ -1,12 +1,12 @@
 const { test, expect } = require('@playwright/test');
 
 function taggedSection(page) {
-  return page.locator('.idenflu-mono-section').filter({has:page.getByRole('heading',{name:'태그형 복수 선택',exact:true})});
+  return page.locator('.idenflu-ui-section').filter({has:page.getByRole('heading',{name:'태그형 복수 선택',exact:true})});
 }
 
 test('Select demos compare tag sizes and show editable and read-only summaries', {tag:['@mobile','@theme']}, async ({page, isMobile}) => {
   await page.goto('/index.html#/components/select');
-  const sizeSection = page.locator('.idenflu-mono-section').filter({
+  const sizeSection = page.locator('.idenflu-ui-section').filter({
     has:page.getByRole('heading', {name:'태그 사이즈', exact:true}),
   });
   for (const size of ['SM', 'MD', 'LG']) {
@@ -17,7 +17,7 @@ test('Select demos compare tag sizes and show editable and read-only summaries',
     }
   }
 
-  const summary = page.locator('.idenflu-mono-section').filter({
+  const summary = page.locator('.idenflu-ui-section').filter({
     has:page.getByRole('heading', {name:'+N개 축약', exact:true}),
   });
   const tags = summary.getByRole('group', {name:'태그 하나와 개수 선택 항목', exact:true});

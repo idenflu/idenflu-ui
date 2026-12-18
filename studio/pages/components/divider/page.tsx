@@ -1,5 +1,5 @@
 import { ExampleSource } from "../../../components/ExampleSource";
-import { Grid, Divider } from '@idenflu/mono-react';
+import { Grid, Divider } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 import { APIReference } from "./api-reference";
 
@@ -42,8 +42,8 @@ export function DividerDemos() {
   </>;
 }
 
-export const usage = `import { Divider } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+export const usage = `import { Divider } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function DividerExample() {
   return <div style={{ display: 'grid', gap: 'var(--space-04)' }}>

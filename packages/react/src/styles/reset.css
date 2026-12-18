@@ -1,5 +1,5 @@
 /* Deprecated standalone artifact. Not a reference for new component styles. docs/development/deprecated-styles.md */
-/* Optional document defaults. Import explicitly when adopting mono for the whole app. */
+/* Optional document defaults. Import explicitly when adopting idenflu ui for the whole app. */
 :root {
   color-scheme: light;
   --page-gutter: calc(var(--space-unit) * 14);

@@ -49,7 +49,7 @@ test('DataState loads, filters results and allows clearing the query', async () 
 });
 
 test('package components render on the server without browser-only side effects', () => {
-  assert.match(renderToString(h(TextField, { label: '이름', defaultValue: 'mono' })), /mono/);
+  assert.match(renderToString(h(TextField, { label: '이름', defaultValue: 'idenflu' })), /idenflu/);
   assert.match(renderToString(h(Popover, { trigger:h('button', {type:'button'}, '열기') }, '내용')), /aria-expanded="false"/);
 });
 

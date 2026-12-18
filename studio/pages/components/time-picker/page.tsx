@@ -1,6 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from 'react';
-import { Grid, Button, CodeBlock, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, TimePicker, type TimeValue } from '@idenflu/mono-react';
+import { Grid, Button, CodeBlock, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, TimePicker, type TimeValue } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 import {publicAPIType, publicAPINote, type APIContracts} from '../../../public-api';
 import {TemporalFieldFormExample} from '../../../temporal-field-form-example';
@@ -107,8 +107,8 @@ export function TimePickerDemos() {
 }
 
 export const timePickerUsage = `import { useState } from 'react';
-import { TimePicker, type TimeValue } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { TimePicker, type TimeValue } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function ScheduleTime() {
   const [time, setTime] = useState<TimeValue>('09:30');

@@ -5,7 +5,7 @@ test('complete examples cover PageHeader, Table, Chips, eight forms and three fi
   for(const route of ['patterns/page-header','components/table','components/chips','patterns/form/basic','patterns/form/preferences','patterns/form/password','patterns/form/inquiry','patterns/form/project','patterns/form/booking','patterns/form/states','patterns/form/profile','components/select','components/number-fields','components/date-picker']) {
     await page.goto(base+route);
     const code=await page.getByRole('region',{name:'React 사용 예시 코드',exact:true}).textContent();
-    expect(code).toContain("import '@idenflu/mono-react/styles.css'");
+    expect(code).toContain("import '@idenflu/idf-ui-react/styles.css'");
     expect(code).toMatch(/export function \w+Example\(/);
     expect(code).toContain('const exampleStyles');
     expect(code).not.toMatch(/from ['"]\.\.?\//);

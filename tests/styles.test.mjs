@@ -16,7 +16,7 @@ test('the standalone package cannot rely on document-only tokens', () => {
 });
 
 test('unlisted component CSS and missing published assets fail before packaging', async () => {
-  const folder = await mkdtemp(join(tmpdir(), 'mono-styles-'));
+  const folder = await mkdtemp(join(tmpdir(), 'idf-ui-styles-'));
   const styles = join(folder, 'src/styles');
   const component = join(folder, 'src/components/button');
   const inputs = ['src/styles/space.css', 'src/styles/colors.css', 'src/components/button/button.css'];

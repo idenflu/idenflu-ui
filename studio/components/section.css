@@ -1,13 +1,13 @@
-.idenflu-mono-section {
+.idenflu-ui-section {
   padding-block: var(--space-10);
   border-top: 1px solid var(--border);
 
-  & .idenflu-mono-section-title {
+  & .idenflu-ui-section-title {
     font-size: var(--font-size-title);
     font-weight: var(--font-weight-semibold);
   }
 
-  & .idenflu-mono-section-description {
+  & .idenflu-ui-section-description {
     margin-top: var(--space-02);
     max-width: 680px;
     color: var(--text-secondary);
@@ -15,7 +15,7 @@
   }
 }
 
-.idenflu-mono-section-content {
+.idenflu-ui-section-content {
   display: grid;
   gap: var(--space-04);
   margin-top: var(--space-06);

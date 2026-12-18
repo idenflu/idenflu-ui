@@ -1,4 +1,4 @@
-import { CodeBlock, Grid, Tree, type TreeNode } from "@idenflu/mono-react";
+import { CodeBlock, Grid, Tree, type TreeNode } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 
 const items: TreeNode[] = [

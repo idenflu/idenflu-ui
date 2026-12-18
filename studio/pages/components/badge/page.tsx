@@ -1,4 +1,4 @@
-import { Badge, Icon } from "@idenflu/mono-react";
+import { Badge, Icon } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { StatusBadge } from "../../../status-definitions";
 import { BadgeSizeDemos } from "./size-demo";

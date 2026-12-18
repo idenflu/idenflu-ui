@@ -4,7 +4,7 @@ import {
   CodeBlock,
   type ButtonColor,
   type ButtonVariant,
-} from "@idenflu/mono-react";
+} from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 
 const variants = [

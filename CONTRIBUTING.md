@@ -8,7 +8,7 @@
 
 React 컴포넌트는 `packages/react/src/`, 문서 예시는 `studio/`에서 변경합니다. 문서 경로·메뉴 순서는 같은 폴더의 `routes.json`에서 관리합니다. 컴포넌트 구현·CSS는 `packages/react/src/components/`, 공통 토큰·폰트 선언·초기화는 `packages/react/src/styles/`, 폰트·아이콘 에셋 원본은 `packages/react/assets/`, 문서 전용 CSS·샘플 에셋은 스튜디오 폴더의 `styles/`·`assets/`에서 변경합니다. 생성된 `docs-dist/`·`assets/`는 직접 수정하지 않습니다.
 
-스튜디오는 컴포넌트를 공개 `@idenflu/mono-react` 경로로 가져옵니다. 화면과 예제는 빌드한 공개 JS·타입·에셋을 사용하며 컴포넌트 내부 helper를 직접 가져오지 않습니다. 컴포넌트 동작은 React 상태와 콜백으로 구현합니다. 문서 id를 필수로 참조하거나 데모 데이터·서버 요청을 공통 컴포넌트에 넣지 않습니다. 이벤트·타이머·observer는 React effect의 cleanup에서 정리합니다.
+스튜디오는 컴포넌트를 공개 `@idenflu/idf-ui-react` 경로로 가져옵니다. 화면과 예제는 빌드한 공개 JS·타입·에셋을 사용하며 컴포넌트 내부 helper를 직접 가져오지 않습니다. 컴포넌트 동작은 React 상태와 콜백으로 구현합니다. 문서 id를 필수로 참조하거나 데모 데이터·서버 요청을 공통 컴포넌트에 넣지 않습니다. 이벤트·타이머·observer는 React effect의 cleanup에서 정리합니다.
 
 ## 리뷰와 검증
 
@@ -22,7 +22,7 @@ React 컴포넌트는 `packages/react/src/`, 문서 예시는 `studio/`에서 �
 
 ## 배포와 호환성
 
-- 배포 단위는 `dist/` 전체입니다. React 문서·CSS·테마·설정 파일은 `manifest.json`에서 확인합니다. 재사용 컴포넌트는 `@idenflu/mono-react` 패키지로 배포합니다.
+- 배포 단위는 `dist/` 전체입니다. React 문서·CSS·테마·설정 파일은 `manifest.json`에서 확인합니다. 재사용 컴포넌트는 `@idenflu/idf-ui-react` 패키지로 배포합니다.
 - 동일 소스에서 동일 해시를 생성합니다. 빌드 결과 파일을 직접 수정하거나 `?v=`를 수작업으로 갱신해 릴리스하지 않습니다.
 - 토큰·클래스·속성·값 타입·이벤트 이름/shape·키보드 동작은 소비 계약입니다. 삭제·의미 변경은 breaking change로 기록하고 마이그레이션 예제를 제공합니다.
 - 기능 추가는 minor, 호환 가능한 오류 수정은 patch를 올립니다. 0.x 기간에도 기존 소비자를 임의로 깨지 않습니다.

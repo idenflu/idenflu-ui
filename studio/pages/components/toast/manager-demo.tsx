@@ -6,7 +6,7 @@ import {
   Switch,
   ToastProvider,
   useToast,
-} from "@idenflu/mono-react";
+} from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 
 /** Matches toastManagerCode below so the copied module behaves like this demo. */
@@ -114,8 +114,8 @@ export function ToastManagerDemo() {
 }
 
 const toastManagerCode = `import { useState } from 'react';
-import { Box, Button, Switch, ToastProvider, useToast } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Box, Button, Switch, ToastProvider, useToast } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 function ToastActions() {
   const toast = useToast();

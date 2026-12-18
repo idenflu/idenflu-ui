@@ -2,7 +2,7 @@
   "use strict";
   if (window.IdenfluTheme) return;
 
-  const key = "idenflu-mono-theme";
+  const key = "idenflu-ui-theme";
   const root = document.documentElement;
   const system = window.matchMedia("(prefers-color-scheme: dark)");
   let preference = null;

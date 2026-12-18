@@ -4,7 +4,7 @@ const {renderToStaticMarkup}=require('../packages/react/node_modules/react-dom/s
 const icons=require('../packages/react/dist/icons/index.cjs');
 const base='/index.html#/';
 // Status badges render the public SVG icon components, which carry no name class. Compare their shapes with
-// the same components rendered from @idenflu/mono-react/icons, e.g. circle-dashed -> CircleDashedIcon.
+// the same components rendered from @idenflu/idf-ui-react/icons, e.g. circle-dashed -> CircleDashedIcon.
 const shape=name=>{
   const component=icons[name.split('-').map(part=>part[0].toUpperCase()+part.slice(1)).join('')+'Icon'];
   return renderToStaticMarkup(React.createElement(component)).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');

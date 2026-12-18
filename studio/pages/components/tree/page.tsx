@@ -1,6 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Icon, Tree } from "@idenflu/mono-react";
+import { Icon, Tree } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 import { TreeSelectedBackgroundDemo } from "./selected-background-demo";
@@ -150,8 +150,8 @@ export function TreeDemos() {
 }
 
 export const usage = `import { useState } from 'react';
-import { Tree, type TreeNode } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Tree, type TreeNode } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 const items: TreeNode[] = [{
   value: 'projects', label: '프로젝트', children: [

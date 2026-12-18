@@ -1,4 +1,4 @@
-import { Grid, TextField } from "@idenflu/mono-react";
+import { Grid, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { usePreferences } from "../../../controls";
 
@@ -57,7 +57,7 @@ export function TypographyDemos() {
             <h3 className="react-studio-example-title">한글·영문·숫자</h3>
             <p>일관된 경험을 만드는 디자인 시스템</p>
             <p lang="en">A precise foundation for everyday interfaces.</p>
-            <p>프로젝트 Mono · 2026.11.02 · 12,500원</p>
+            <p>프로젝트 UI · 2026.11.02 · 12,500원</p>
             <p className="react-studio-caption">
               문자 종류가 섞인 문장에서도 같은 서체와 행간을 유지합니다.
             </p>
@@ -157,8 +157,8 @@ export function TypographyDemos() {
   );
 }
 
-export const usage = `import { TextField } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+export const usage = `import { TextField } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function TypographyExample() {
   return <>

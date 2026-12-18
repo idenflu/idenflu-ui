@@ -8,7 +8,7 @@ const iconNames = [...sprite.matchAll(/<symbol\b[^>]*\bid="([^"]+)"/g)].map(matc
 test('every route has one heading and no page overflow', {tag:'@mobile'}, async ({ page }, testInfo) => {
   const errors = [];
   const deprecatedStyles = /\/(?:tokens|base|fields|theme)\.css$/;
-  const deprecatedImports = /@idenflu\/mono-react\/(?:tokens|base|fields|theme)\.css/;
+  const deprecatedImports = /@idenflu\/idf-ui-react\/(?:tokens|base|fields|theme)\.css/;
   const deprecatedRequests = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('request', request => {
@@ -87,7 +87,7 @@ test('built React documentation works without the legacy HTML runtime', {tag:'@s
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/dist/index.html#/components/select');
-  const basicSelect = page.locator('.idenflu-mono-section').filter({has:page.getByRole('heading', {level:2, name:'기본 선택', exact:true})});
+  const basicSelect = page.locator('.idenflu-ui-section').filter({has:page.getByRole('heading', {level:2, name:'기본 선택', exact:true})});
   await expect(basicSelect.getByRole('combobox', {name:'담당 팀: 디자인', exact:true})).toBeVisible();
   expect(await page.evaluate(() => typeof window.IdenfluMono)).toBe('undefined');
   await expect(page.locator('script[type="module"]')).toHaveCount(1);

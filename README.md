@@ -1,22 +1,18 @@
-# idenflu design system studio
+# idenflu ui
 
-[![Deploy GitHub Pages](https://github.com/idenflu/idenflu-design-system-studio/actions/workflows/pages.yml/badge.svg)](https://github.com/idenflu/idenflu-design-system-studio/actions/workflows/pages.yml)
-[![Design system quality](https://github.com/idenflu/idenflu-design-system-studio/actions/workflows/quality.yml/badge.svg)](https://github.com/idenflu/idenflu-design-system-studio/actions/workflows/quality.yml)
-[![Publish React package](https://github.com/idenflu/idenflu-design-system-studio/actions/workflows/publish-react.yml/badge.svg)](https://github.com/idenflu/idenflu-design-system-studio/actions/workflows/publish-react.yml)
+[![Deploy GitHub Pages](https://github.com/idenflu/idenflu-ui/actions/workflows/pages.yml/badge.svg)](https://github.com/idenflu/idenflu-ui/actions/workflows/pages.yml)
+[![Design system quality](https://github.com/idenflu/idenflu-ui/actions/workflows/quality.yml/badge.svg)](https://github.com/idenflu/idenflu-ui/actions/workflows/quality.yml)
+[![Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml/badge.svg)](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml)
 
-idenflu의 디자인 시스템과 문서 스튜디오를 관리하는 저장소입니다. 현재 **idenflu mono** 디자인 시스템과 그 React 구현인 `@idenflu/mono-react` 패키지를 제공합니다.
+idenflu의 디자인 시스템 **idenflu ui**와 문서 스튜디오를 관리하는 저장소입니다. React 구현은 [`@idenflu/idf-ui-react`](packages/react/README.md) 패키지로 제공합니다.
 
-[Mono 문서](https://idenflu.github.io/idenflu-design-system-studio/systems/idenflu-mono/index.html#/overview) · [패키지 설치](packages/react/README.md#설치) · [최신 릴리스](https://github.com/idenflu/idenflu-design-system-studio/releases/latest)
-
-| 디자인 시스템 | 문서 | React 패키지 |
-| --- | --- | --- |
-| idenflu mono | [Mono 문서](https://idenflu.github.io/idenflu-design-system-studio/systems/idenflu-mono/index.html#/overview) | [`@idenflu/mono-react`](packages/react/README.md) |
+[문서](https://idenflu.github.io/idenflu-ui/#/overview) · [패키지 설치](packages/react/README.md#설치) · [최신 릴리스](https://github.com/idenflu/idenflu-ui/releases/latest)
 
 ## 앱에 적용하기
 
-`@idenflu/mono-react`는 GitHub Packages에 게시합니다. 공개 패키지도 `read:packages` 권한이 있는 토큰으로 인증해야 설치할 수 있습니다. `.npmrc` 범위 설정, 인증, 설치 명령은 [패키지 README의 설치](packages/react/README.md#설치)를 따릅니다.
+`@idenflu/idf-ui-react`는 GitHub Packages에 게시합니다. 공개 패키지도 `read:packages` 권한이 있는 토큰으로 인증해야 설치할 수 있습니다. `.npmrc` 범위 설정, 인증, 설치 명령은 [패키지 README의 설치](packages/react/README.md#설치)를 따릅니다.
 
-설치한 뒤에는 앱 진입점에서 `@idenflu/mono-react/styles.css`를 한 번 불러옵니다. 이 파일에 컴포넌트 스타일, 색상·간격 변수, 폰트가 함께 들어 있습니다. 컴포넌트 사용 예제는 [패키지 README의 사용](packages/react/README.md#사용)에서 확인합니다. 테마·스타일 조정과 이전 HTML API 전환은 [프로젝트 적용 가이드](docs/guides/consumer-guide.md)를 따릅니다.
+설치한 뒤에는 앱 진입점에서 `@idenflu/idf-ui-react/styles.css`를 한 번 불러옵니다. 이 파일에 컴포넌트 스타일, 색상·간격 변수, 폰트가 함께 들어 있습니다. 컴포넌트 사용 예제는 [패키지 README의 사용](packages/react/README.md#사용)에서 확인합니다. 테마·스타일 조정과 이전 HTML API 전환은 [프로젝트 적용 가이드](docs/guides/consumer-guide.md)를 따릅니다.
 
 ## 로컬 개발
 
@@ -51,19 +47,19 @@ Vite 개발 서버는 컴포넌트·문서·CSS 변경을 브라우저에 자동
 
 | 대상 | 실행 방식 | 워크플로 |
 | --- | --- | --- |
-| 문서 사이트 | `main` 반영 시 자동 | [Deploy GitHub Pages](https://github.com/idenflu/idenflu-design-system-studio/actions/workflows/pages.yml) |
-| React 패키지 | 필요할 때 수동 실행 | [Publish React package](https://github.com/idenflu/idenflu-design-system-studio/actions/workflows/publish-react.yml) |
+| 문서 사이트 | `main` 반영 시 자동 | [Deploy GitHub Pages](https://github.com/idenflu/idenflu-ui/actions/workflows/pages.yml) |
+| React 패키지 | 필요할 때 수동 실행 | [Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml) |
 
 ### 문서 사이트
 
-`dev`의 변경을 `main`에 반영하면 [Deploy GitHub Pages](https://github.com/idenflu/idenflu-design-system-studio/actions/workflows/pages.yml)가 자동으로 실행됩니다. Pages 설정과 수동 실행은 [GitHub Pages 배포 안내](docs/development/deployment.md#github-pages-배포)를 따릅니다.
+`dev`의 변경을 `main`에 반영하면 [Deploy GitHub Pages](https://github.com/idenflu/idenflu-ui/actions/workflows/pages.yml)가 자동으로 실행됩니다. Pages 설정과 수동 실행은 [GitHub Pages 배포 안내](docs/development/deployment.md#github-pages-배포)를 따릅니다.
 
 ### React 패키지
 
 다음 순서로 게시합니다.
 
-1. 게시할 `main` 커밋의 [Design system quality](https://github.com/idenflu/idenflu-design-system-studio/actions/workflows/quality.yml) 성공을 확인합니다.
-2. [Publish React package](https://github.com/idenflu/idenflu-design-system-studio/actions/workflows/publish-react.yml) → **Run workflow**에서 `main`과 버전 유형을 선택해 실행합니다.
+1. 게시할 `main` 커밋의 [Design system quality](https://github.com/idenflu/idenflu-ui/actions/workflows/quality.yml) 성공을 확인합니다.
+2. [Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml) → **Run workflow**에서 `main`과 버전 유형을 선택해 실행합니다.
 3. 실행 요약에서 패키지·태그·GitHub Release를 확인하고, 후속 Pages 배포가 끝나면 Studio 하단 버전을 확인합니다.
 
 | 버전 유형 | 선택 기준 | 직전 버전이 0.16.1인 경우 |
@@ -80,7 +76,7 @@ CI가 버전과 CHANGELOG를 갱신하고, 동일한 배포 파일을 React 18·
 
 | 경로 | 역할 |
 | --- | --- |
-| `packages/` | 프레임워크별 구현 패키지입니다. 프레임워크 이름을 폴더 이름으로 쓰며, 현재 `react/`가 `@idenflu/mono-react`를 제공합니다. |
+| `packages/` | 프레임워크별 구현 패키지입니다. 프레임워크 이름을 폴더 이름으로 쓰며, 현재 `react/`가 `@idenflu/idf-ui-react`를 제공합니다. |
 | `studio/` | 문서 스튜디오 소스입니다. 사이트 진입점은 루트 `index.html`이며, 문서 소스는 패키지 안에 두지 않습니다. |
 | `docs/` | 사용 가이드, API 참조, 개발·배포, QA, 조사·전환 기록입니다. |
 | `scripts/` | 개발 서버, 검사, 배포 빌드 도구입니다. |
@@ -92,10 +88,10 @@ CI가 버전과 CHANGELOG를 갱신하고, 동일한 배포 파일을 React 18·
 | --- | --- |
 | 전체 문서 목록과 작성 기준 | [문서 안내](docs/README.md) |
 | 문서 탐색·검색·테마와 화면 조정 | [스튜디오 가이드](docs/guides/studio-guide.md) |
-| 컴포넌트별 실행 예제 | [Mono 문서 개요](https://idenflu.github.io/idenflu-design-system-studio/systems/idenflu-mono/index.html#/overview) · [Datetime picker](https://idenflu.github.io/idenflu-design-system-studio/systems/idenflu-mono/index.html#/components/datetime-picker) |
+| 컴포넌트별 실행 예제 | [idenflu ui 문서 개요](https://idenflu.github.io/idenflu-ui/#/overview) · [Datetime picker](https://idenflu.github.io/idenflu-ui/#/components/datetime-picker) |
 | 컴포넌트 속성·값·이벤트 | [컴포넌트 참조](docs/reference/react-components.md) |
 | 변경·리뷰·호환성 기준 | [기여 안내](CONTRIBUTING.md) |
-| 변경 이력 | [패키지 릴리스](https://github.com/idenflu/idenflu-design-system-studio/releases) · [자동화 전 변경 이력](CHANGELOG.md) |
+| 변경 이력 | [패키지 릴리스](https://github.com/idenflu/idenflu-ui/releases) · [자동화 전 변경 이력](CHANGELOG.md) |
 
 ## 라이선스
 

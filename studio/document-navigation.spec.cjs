@@ -2,7 +2,7 @@ const {test, expect} = require('@playwright/test');
 const routes = require('./dist/routes.json');
 
 const base = '/index.html#/';
-const preferencesKey = 'idenflu-mono-preferences-v1';
+const preferencesKey = 'idenflu-ui-preferences-v1';
 const largest = {fontSize:18, lineHeight:32, spacing:150, controlHeight:48, radius:0};
 
 // Load the document again so the first Tab and the shared address start from a fresh page.

@@ -2260,7 +2260,7 @@ test('bounded tables keep the vertical scrollbar between the header and footer',
   const bundle = buildSync({
     stdin:{contents:`import {createElement as h, useState} from 'react';
       import {createRoot} from 'react-dom/client';
-      import {Table, TableHeader, TableBody, TableFooter, TableRow, TableCell, TableHeaderCell} from '@idenflu/mono-react';
+      import {Table, TableHeader, TableBody, TableFooter, TableRow, TableCell, TableHeaderCell} from '@idenflu/idf-ui-react';
       function Example() {
         const [expanded, setExpanded] = useState(false);
         return h('div', {style:{display:'flex', flexDirection:'column', height:280}},
@@ -2274,7 +2274,7 @@ test('bounded tables keep the vertical scrollbar between the header and footer',
       createRoot(document.getElementById('table-example')).render(h(Example));`,resolveDir:resolve(__dirname,'..'),loader:'js'},
     bundle:true,write:false,platform:'browser',format:'iife',logLevel:'silent',
     alias:{
-      '@idenflu/mono-react':resolve(__dirname,'../packages/react/dist/index.js'),
+      '@idenflu/idf-ui-react':resolve(__dirname,'../packages/react/dist/index.js'),
       react:resolve(__dirname,'../node_modules/react'),
       'react-dom':resolve(__dirname,'../node_modules/react-dom'),
     },
@@ -2379,7 +2379,7 @@ test('virtualized DataGrid fills a tall flex parent and can scroll to the final 
   const bundle = buildSync({
     stdin:{contents:`import {createElement as h} from 'react';
       import {createRoot} from 'react-dom/client';
-      import {DataGrid} from '@idenflu/mono-react';
+      import {DataGrid} from '@idenflu/idf-ui-react';
       const rows = Array.from({length:200}, (_, id) => ({id:String(id), name:'프로젝트 ' + (id + 1)}));
       createRoot(document.getElementById('mount-grid')).render(h(DataGrid, {
         label:'가상 프로젝트 목록', rows, columns:[{id:'name', header:'이름', accessor:row=>row.name}],
@@ -2387,7 +2387,7 @@ test('virtualized DataGrid fills a tall flex parent and can scroll to the final 
       }));`,resolveDir:resolve(__dirname,'..'),loader:'js'},
     bundle:true,write:false,platform:'browser',format:'iife',logLevel:'silent',
     alias:{
-      '@idenflu/mono-react':resolve(__dirname,'../packages/react/dist/index.js'),
+      '@idenflu/idf-ui-react':resolve(__dirname,'../packages/react/dist/index.js'),
       react:resolve(__dirname,'../node_modules/react'),
       'react-dom':resolve(__dirname,'../node_modules/react-dom'),
     },
@@ -2452,7 +2452,7 @@ test('standalone calendar disabled days and controls inside Popover retain their
   const bundle=buildSync({
     stdin:{contents:`import * as React from 'react';
       import {createRoot} from 'react-dom/client';
-      import {DatePicker,Popover,TextField,Button,Grid,GridItem,Icon} from '@idenflu/mono-react';
+      import {DatePicker,Popover,TextField,Button,Grid,GridItem,Icon} from '@idenflu/idf-ui-react';
       const h=React.createElement;
       createRoot(document.getElementById('interactive')).render(h(React.Fragment,null,
         h(DatePicker,{label:'선택 가능 일자',defaultValue:'2026-11-12',min:'2026-11-12',max:'2026-11-20'}),
@@ -2463,7 +2463,7 @@ test('standalone calendar disabled days and controls inside Popover retain their
     bundle:true,write:false,platform:'browser',format:'iife',logLevel:'silent',
     // Resolve one React copy even when the repository root also installs React.
     alias:{
-      '@idenflu/mono-react':resolve(__dirname,'../packages/react/dist/index.js'),
+      '@idenflu/idf-ui-react':resolve(__dirname,'../packages/react/dist/index.js'),
       react:resolve(__dirname,'../packages/react/node_modules/react'),
       'react-dom':resolve(__dirname,'../packages/react/node_modules/react-dom'),
     },

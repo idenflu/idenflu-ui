@@ -43,7 +43,7 @@ test('Popover settings trigger keeps its icon on the label color in each theme a
   // The copied example carries the same icon and import as the demo.
   const section = page.locator('#doc-components-popover-section-4').locator('..');
   const code = await section.locator('.idsCodeBlock-body code').textContent();
-  expect(code).toMatch(/^import \{[^}]*\bIcon\b[^}]*\} from '@idenflu\/mono-react';$/m);
+  expect(code).toMatch(/^import \{[^}]*\bIcon\b[^}]*\} from '@idenflu\/idf-ui-react';$/m);
   expect(code).toMatch(/<Icon name="settings" \/>\s*표시 설정/);
   expect(code).toContain('export function DisplaySettingsExample()');
 });

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@idenflu/mono-react';
+import { Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 
 const candidates = [

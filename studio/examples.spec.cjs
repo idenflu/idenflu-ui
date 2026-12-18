@@ -112,7 +112,7 @@ test('Divider is discoverable in Korean and its examples fit the viewport', {tag
   expect(lineHeights[1]).toBeGreaterThan(0);
   await expect(page.getByRole('link', {name:'기존 문서 보기', exact:true})).toHaveCount(0);
   const code = page.getByRole('region', {name:'React 사용 예시 코드',exact:true});
-  await expect(code).toContainText("import { Divider } from '@idenflu/mono-react'");
+  await expect(code).toContainText("import { Divider } from '@idenflu/idf-ui-react'");
   await expect(code).toContainText('<Divider orientation="vertical" label="또는" />');
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
 });
@@ -176,7 +176,7 @@ test('select examples show option descriptions and decorative icons while choosi
   await expect(iconSelect).toContainText('격자 보기');
   await expect(iconSelect.locator('.idsSelect-optionIcon')).toHaveAttribute('aria-hidden', 'true');
   // MultiSelect tags show the same decorative icon next to the label; the remove button is separate.
-  const icons = page.locator('.idenflu-mono-section').filter({has:page.getByRole('heading', {name:'아이콘이 있는 옵션', exact:true})});
+  const icons = page.locator('.idenflu-ui-section').filter({has:page.getByRole('heading', {name:'아이콘이 있는 옵션', exact:true})});
   const tag = icons.locator('.idsSelect-tag').filter({hasText:'격자 보기'});
   await expect(tag.locator('.idsSelect-optionIcon')).toHaveAttribute('aria-hidden', 'true');
   await expect(tag.locator('.idsSelect-optionIcon .icon-grid')).toBeVisible();
@@ -441,7 +441,7 @@ test('file example rejects unsupported types and displays removable PDF selectio
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.locator('.idsFileUpload-result')).toContainText('guide.pdf');
   // The example's feedback line; the section's CodeBlock has its own copy status.
-  const feedback = page.locator('.idenflu-mono-section').filter({has:page.getByRole('heading', {name:'파일 선택', exact:true})}).locator('p[role="status"]');
+  const feedback = page.locator('.idenflu-ui-section').filter({has:page.getByRole('heading', {name:'파일 선택', exact:true})}).locator('p[role="status"]');
   await expect(feedback).toContainText('크기: 2.0 KB');
   await page.locator('.idsFileUpload-result').getByRole('button', {name:'guide.pdf 제거', exact:true}).click();
   await expect(page.locator('.idsFileUpload-result')).toHaveCount(0);

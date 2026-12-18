@@ -157,13 +157,13 @@ test('Chip merges caller classes with its appearance and forwards native button 
     await f.render(h(Chip, {
       ref, variant:'default', color:'primary', rounded:true, size:'sm',
       className:'project-filter', id:'project-filter', type:'submit',
-      'data-project':'mono',
+      'data-project':'idenflu',
     }, '프로젝트'));
     const chip = f.container.querySelector('button');
     assert.equal(ref.current,chip);
     assert.equal(chip.type,'submit');
     assert.equal(chip.dataset.size,'sm');
-    assert.equal(chip.dataset.project,'mono');
+    assert.equal(chip.dataset.project,'idenflu');
     assert.equal(chip.id,'project-filter');
     assert.equal(chip.hasAttribute('color'),false);
     for (const className of ['idsChip-root','idsChip-default','idsChip-primary','idsChip-rounded','project-filter']) {
@@ -383,7 +383,7 @@ test('password TextField keeps its visibility button alongside a custom action w
   const f = fixture();
   try {
     const render = (disabled) => h(TextField, {
-      label: '비밀번호', type: 'password', disabled, value: 'mono', onChange() {},
+      label: '비밀번호', type: 'password', disabled, value: 'idenflu', onChange() {},
       action: h('button', { type: 'button' }, '사용자 동작'),
     });
     await f.render(render(false));
@@ -392,7 +392,7 @@ test('password TextField keeps its visibility button alongside a custom action w
     assert.equal(toggle.getAttribute('aria-controls'), input.id);
     await act(async () => toggle.click());
     assert.equal(input.type, 'text');
-    assert.equal(input.value, 'mono');
+    assert.equal(input.value, 'idenflu');
 
     await f.render(render(true));
     assert.equal(f.container.querySelector('button[aria-controls]'), toggle);

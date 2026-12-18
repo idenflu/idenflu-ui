@@ -1,4 +1,4 @@
-import { Grid, GridItem, Icon, Switch, TextField } from "@idenflu/mono-react";
+import { Grid, GridItem, Icon, Switch, TextField } from "@idenflu/idf-ui-react";
 import { fieldLabel, FormActions, FormResult, textValue, usePatternForm } from "./shared";
 
 function emailValid(text:string) { const input = document.createElement('input'); input.type = 'email'; input.value = text; return input.validity.valid; }

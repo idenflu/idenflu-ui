@@ -1,7 +1,7 @@
 import * as React from "react";
-import { Grid, Button, Icon, TextField } from "@idenflu/mono-react";
+import { Grid, Button, Icon, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
-import { SaveIcon } from "@idenflu/mono-react/icons";
+import { SaveIcon } from "@idenflu/idf-ui-react/icons";
 import { IconExpansionDemos } from "./expansion-demos";
 import { StatusIconDemos } from "./status-demos";
 import { AccessIconDemos } from "./access-demos";

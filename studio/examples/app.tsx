@@ -1,6 +1,6 @@
 import * as React from "react";
-import "@idenflu/mono-react/normalize.css";
-import "@idenflu/mono-react/styles.css";
+import "@idenflu/idf-ui-react/normalize.css";
+import "@idenflu/idf-ui-react/styles.css";
 
 import { createRoot } from "react-dom/client";
 import {
@@ -16,7 +16,7 @@ import {
   Tabs,
   TextField,
   Tree,
-} from "@idenflu/mono-react";
+} from "@idenflu/idf-ui-react";
 
 const options = [
   { value: "design", label: "디자인" },
@@ -27,7 +27,7 @@ function App() {
   const [date, setDate] = React.useState<string | null>("2026-11-02");
   return (
     <main style={{ maxWidth: 960, margin: "0 auto", padding: "48px 24px" }}>
-      <p style={{ color: "var(--text-secondary)" }}>IDENFLU MONO</p>
+      <p style={{ color: "var(--text-secondary)" }}>IDENFLU UI</p>
       <h1 style={{ fontSize: 32, margin: "8px 0 12px" }}>React 컴포넌트</h1>
       <p style={{ color: "var(--text-secondary)", marginBottom: 32 }}>
         패키지에서 불러온 컴포넌트를 직접 조작해 볼 수 있습니다.
@@ -46,7 +46,7 @@ function App() {
             <TextField
               label="프로젝트 주소"
               prefix="idenflu.app /"
-              defaultValue="mono"
+              defaultValue="idenflu"
               helperText="프로젝트의 짧은 이름을 입력하세요."
             />
             <NumberField

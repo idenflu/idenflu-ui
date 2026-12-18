@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@idenflu/mono-react';
+import { Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@idenflu/idf-ui-react';
 import { CodeExample } from './components/CodeExample';
 import { Section } from './components/Section';
 
@@ -26,8 +26,8 @@ const hiddenLabelProps: readonly PropertyRow[] = [
 const hiddenLabelCode = `import { useState } from 'react';
 import {
   Icon, MultiSelect, SearchSelect, Select, TextField,
-} from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+} from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 const teams = [
   { value: 'design', label: '디자인' },
@@ -91,8 +91,8 @@ const popupAlignProps: readonly PropertyRow[] = [
 ];
 
 const popoverAlignCode = `import { useState } from 'react';
-import { Button, Checkbox, Popover } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Button, Checkbox, Popover } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function AlignedPopover() {
   const [open, setOpen] = useState(false);
@@ -108,8 +108,8 @@ export function AlignedPopover() {
 }`;
 
 const menuAlignCode = `import { useState } from 'react';
-import { Button, DropdownMenu, DropdownMenuItem, Icon } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Button, DropdownMenu, DropdownMenuItem, Icon } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function AlignedMenu() {
   const [selected, setSelected] = useState('list');

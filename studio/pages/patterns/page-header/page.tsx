@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Badge, Button, Icon } from '@idenflu/mono-react';
+import { Badge, Button, Icon } from '@idenflu/idf-ui-react';
 import { PageHeader } from '../../../page-heading';
 import { Section } from '../../../components/Section';
 

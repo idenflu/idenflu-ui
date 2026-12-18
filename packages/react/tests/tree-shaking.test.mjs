@@ -69,7 +69,7 @@ import { createElement } from 'react';
 globalThis.app = [${names.map(name => `createElement(${name}, null, '저장')`).join(', ')}];`;
 
 test('published ESM lets apps drop unused components', async () => {
-  const all = await bundle(`import * as mono from './dist/index.js'; globalThis.app = mono;`);
+  const all = await bundle(`import * as ui from './dist/index.js'; globalThis.app = ui;`);
   const button = await bundle(app(['Button']));
   const form = await bundle(app(['Button', 'TextField', 'Select']));
   const grid = await bundle(app(['DataGrid']));

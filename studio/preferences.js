@@ -2,7 +2,7 @@
   "use strict";
   if (window.IdenfluPreferences) return;
 
-  const storageKey = "idenflu-mono-preferences-v1";
+  const storageKey = "idenflu-ui-preferences-v1";
   const defaultsVersion = 2;
   const root = document.documentElement;
   const defaults = Object.freeze({ fontSize: 14, lineHeight: 22, spacing: 100, controlHeight: 36, radius: 0, fontFamily: "pretendard", codeHighlight: "subtle" });

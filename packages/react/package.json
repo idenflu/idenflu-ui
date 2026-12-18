@@ -1,12 +1,12 @@
 {
-  "name": "@idenflu/mono-react",
+  "name": "@idenflu/idf-ui-react",
   "version": "0.16.0",
-  "description": "React components for the idenflu mono design system",
+  "description": "React components for the idenflu ui design system",
   "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/idenflu/idenflu-design-system-studio.git",
+    "url": "git+https://github.com/idenflu/idenflu-ui.git",
     "directory": "packages/react"
   },
   "files": [

@@ -10,7 +10,7 @@
     "noEmit": true,
     "forceConsistentCasingInFileNames": true,
     "paths": {
-      "@idenflu/mono-react": ["../../packages/react/src/index.ts"],
+      "@idenflu/idf-ui-react": ["../../packages/react/src/index.ts"],
       "react": ["../../packages/react/node_modules/@types/react"],
       "react/*": ["../../packages/react/node_modules/@types/react/*"],
       "react-dom": ["../../packages/react/node_modules/@types/react-dom"],

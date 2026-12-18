@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
 const source = await readFile(new URL('../studio/preferences.js', import.meta.url), 'utf8');
-const storageKey = 'idenflu-mono-preferences-v1';
+const storageKey = 'idenflu-ui-preferences-v1';
 const defaults = { fontSize: 14, lineHeight: 22, spacing: 100, controlHeight: 36, radius: 0, fontFamily: 'pretendard', codeHighlight: 'subtle' };
 const custom = { fontSize: 16, lineHeight: 26, spacing: 125, controlHeight: 44, radius: 6, fontFamily: 'pretendard', codeHighlight: 'subtle' };
 const plain = (value) => JSON.parse(JSON.stringify(value));
@@ -216,7 +216,7 @@ test('storage exceptions preserve in-memory controls and accurately report unsav
 });
 
 test('reset removes only preference storage and owned CSS overrides', () => {
-  const otherValues = new Map([['idenflu-mono-theme', 'dark'], ['consumer-draft', 'unsaved text']]);
+  const otherValues = new Map([['idenflu-ui-theme', 'dark'], ['consumer-draft', 'unsaved text']]);
   const app = engine({ values: otherValues });
   app.api.set(custom);
   assert.deepEqual(plain(app.api.reset()), defaults);
@@ -235,7 +235,7 @@ test('storage synchronization reacts only to its key and clears invalid remote p
   assert.equal(app.styles.get('--space-unit'), '5px');
   assert.deepEqual(app.events.at(-1).detail, { values: custom, saved: true, reason: 'storage' });
   const eventCount = app.events.length;
-  app.storageEvent({ key: 'idenflu-mono-theme', newValue: 'dark' });
+  app.storageEvent({ key: 'idenflu-ui-theme', newValue: 'dark' });
   assert.equal(app.events.length, eventCount);
   assert.deepEqual(plain(app.api.get()), custom);
   app.storageEvent({ key: storageKey, newValue: '{broken' });

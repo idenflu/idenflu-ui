@@ -12,9 +12,9 @@ export const packageModules = resolve(packageRoot, 'node_modules');
 export const packageRequire = createRequire(resolve(packageRoot, 'package.json'));
 export const requirePackage = packageRequire;
 export const publicAliases = {
-  '@idenflu/mono-react': resolve(packageRoot, 'dist/index.js'),
-  '@idenflu/mono-react/icons': resolve(packageRoot, 'dist/icons/index.js'),
-  '@idenflu/mono-react/package.json': resolve(packageRoot, 'package.json'),
+  '@idenflu/idf-ui-react': resolve(packageRoot, 'dist/index.js'),
+  '@idenflu/idf-ui-react/icons': resolve(packageRoot, 'dist/icons/index.js'),
+  '@idenflu/idf-ui-react/package.json': resolve(packageRoot, 'package.json'),
 };
 export const browserAliases = {
   ...publicAliases,
@@ -22,9 +22,9 @@ export const browserAliases = {
   'react-dom': dirname(packageRequire.resolve('react-dom/package.json')),
 };
 export const publicTypePaths = {
-  '@idenflu/mono-react': [resolve(packageRoot, 'dist/index.d.ts')],
-  '@idenflu/mono-react/icons': [resolve(packageRoot, 'dist/icons/index.d.ts')],
-  '@idenflu/mono-react/package.json': [resolve(packageRoot, 'package.json')],
+  '@idenflu/idf-ui-react': [resolve(packageRoot, 'dist/index.d.ts')],
+  '@idenflu/idf-ui-react/icons': [resolve(packageRoot, 'dist/icons/index.d.ts')],
+  '@idenflu/idf-ui-react/package.json': [resolve(packageRoot, 'package.json')],
   react: [resolve(packageModules, '@types/react')],
   'react/*': [resolve(packageModules, '@types/react/*')],
   'react-dom': [resolve(packageModules, '@types/react-dom')],

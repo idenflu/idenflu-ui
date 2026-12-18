@@ -43,8 +43,8 @@ async function buttonSnippets() {
 const snippets=await buttonSnippets();
 const fragments=Object.entries(snippets).filter(([,code])=>!isCopiedModule(code));
 // A JSX fragment is checked as the body of a component with the public Button imports in scope.
-const checkedModule=code=>`import { Box, Button, IconButton } from '@idenflu/mono-react';
-import { CopyIcon, DownloadIcon, PlusIcon, SaveIcon, SettingsIcon, TrashIcon } from '@idenflu/mono-react/icons';
+const checkedModule=code=>`import { Box, Button, IconButton } from '@idenflu/idf-ui-react';
+import { CopyIcon, DownloadIcon, PlusIcon, SaveIcon, SettingsIcon, TrashIcon } from '@idenflu/idf-ui-react/icons';
 
 export function Snippet() {
   return <>
@@ -54,7 +54,7 @@ ${code.replace(/^import .+;\n+/gm,'')}
 
 test('Buttons copy snippets parse and typecheck against the public declarations',()=>{
   assert.equal(fragments.length,7,Object.keys(snippets).join(', '));
-  for(const [source,code] of fragments) for(const [,from] of code.matchAll(/^import .+ from ["']([^"']+)["'];$/gm)) assert.equal(from,'@idenflu/mono-react',source);
+  for(const [source,code] of fragments) for(const [,from] of code.matchAll(/^import .+ from ["']([^"']+)["'];$/gm)) assert.equal(from,'@idenflu/idf-ui-react',source);
   assert.equal(checkCompleteExamples(Object.fromEntries(fragments.map(([source,code])=>[source.replace(/\W+/g,'-'),checkedModule(code)]))),fragments.length);
   // A broken opening tag, like the former `<Button loading={loading}` copy, fails the check.
   assert.throws(()=>checkCompleteExamples({broken:checkedModule('<Button loading={false}\n  저장하기\n</Button>')}));
@@ -78,12 +78,12 @@ for(const name of ['window','document','navigator','HTMLElement','Node','Event',
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const React=packageRequire('react');
 const {createRoot}=packageRequire('react-dom/client');
-const temporary=await mkdtemp(join(tmpdir(),'mono-studio-button-examples-'));
+const temporary=await mkdtemp(join(tmpdir(),'idf-ui-studio-button-examples-'));
 after(async()=>{await rm(temporary,{recursive:true,force:true});dom.window.close();});
 
 async function compile(code) {
   const result=await build({
-    stdin:{contents:code.replace(/^import '@idenflu\/mono-react\/[^']+\.css';$/gm,''),loader:'tsx',resolveDir:temporary},
+    stdin:{contents:code.replace(/^import '@idenflu\/idf-ui-react\/[^']+\.css';$/gm,''),loader:'tsx',resolveDir:temporary},
     bundle:true,write:false,jsx:'automatic',format:'esm',platform:'node',target:'es2020',
     alias:publicAliases,nodePaths:[join(packageRoot,'node_modules')],
     plugins:[{name:'shared-react-runtime',setup(build){

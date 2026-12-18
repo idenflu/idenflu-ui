@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Button, DatePicker, DateRangePicker, type DateValue, type DateRangeValue } from "@idenflu/mono-react";
+import { Button, DatePicker, DateRangePicker, type DateValue, type DateRangeValue } from "@idenflu/idf-ui-react";
 
 export function DateBindingExample() {
   const [date,setDate]=React.useState<DateValue>('2026-11-12');

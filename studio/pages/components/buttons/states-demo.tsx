@@ -5,8 +5,8 @@ import {
   Grid,
   IconButton,
   type ButtonVariant,
-} from "@idenflu/mono-react";
-import { SaveIcon } from "@idenflu/mono-react/icons";
+} from "@idenflu/idf-ui-react";
+import { SaveIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { ButtonLoadingDemos } from "./loading-demo";
 

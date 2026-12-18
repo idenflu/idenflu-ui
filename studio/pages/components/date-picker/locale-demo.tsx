@@ -11,7 +11,7 @@ import {
   useToast,
   type DateRangeValue,
   type DateValue,
-} from "@idenflu/mono-react";
+} from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 
 type Language = "ko" | "en";
@@ -108,8 +108,8 @@ const localeCode = `import { useState } from 'react';
 import {
   Box, Button, DatePicker, DateRangePicker, LocaleProvider, Segmented,
   ToastProvider, useToast, type DateRangeValue, type DateValue,
-} from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+} from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 type Language = 'ko' | 'en';
 

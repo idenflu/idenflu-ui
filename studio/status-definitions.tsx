@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Badge, Icon, type BadgeProps } from "@idenflu/mono-react";
+import { Badge, Icon, type BadgeProps } from "@idenflu/idf-ui-react";
 import {
   CircleDashedIcon,
   CircleDotIcon,
@@ -10,7 +10,7 @@ import {
   WarningIcon,
   XCircleIcon,
   BanIcon,
-} from "@idenflu/mono-react/icons";
+} from "@idenflu/idf-ui-react/icons";
 
 export const statusDefinitions = {
   pending: {

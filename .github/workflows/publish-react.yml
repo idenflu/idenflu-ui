@@ -10,7 +10,7 @@ on:
         options: [patch, minor, major]
 
 concurrency:
-  group: publish-mono-react
+  group: publish-idf-ui-react
   cancel-in-progress: false
 
 permissions: {}

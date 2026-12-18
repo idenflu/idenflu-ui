@@ -1,4 +1,4 @@
-import { Grid, DatePicker, NumberField, Radio, Select, Switch } from "@idenflu/mono-react";
+import { Grid, DatePicker, NumberField, Radio, Select, Switch } from "@idenflu/idf-ui-react";
 import { Section } from "../../../../components/Section";
 import { fieldLabel, FormActions, FormResult, GroupError, integerIssue, textValue, usePatternForm } from "../shared";
 

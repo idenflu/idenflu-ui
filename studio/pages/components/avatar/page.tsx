@@ -1,5 +1,5 @@
 import { ExampleSource } from "../../../components/ExampleSource";
-import { Icon, Grid, Avatar } from "@idenflu/mono-react";
+import { Icon, Grid, Avatar } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
 import { APIReference } from "./api-reference";
@@ -114,8 +114,8 @@ export function AvatarDemos() {
   );
 }
 
-export const usage = `import { Avatar } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+export const usage = `import { Avatar } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function AvatarExample() {
   return <Avatar size="md" variant="circle" role="img" aria-label="김민수">김</Avatar>;

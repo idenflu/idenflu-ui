@@ -4,7 +4,7 @@ const {createRequire}=require('node:module');
 const options=Object.fromEntries(process.argv.slice(2).map(value=>{
   const offset=value.indexOf('='); return [value.slice(2,offset),value.slice(offset+1)];
 }));
-const prefix='mono-compat-';
+const prefix='idf-ui-compat-';
 
 async function main() {
   let dom;
@@ -17,7 +17,7 @@ async function main() {
     globalThis.IS_REACT_ACT_ENVIRONMENT=true;
   }
   const React=require('react');
-  const components=options.format==='esm'?await import('@idenflu/mono-react'):require('@idenflu/mono-react');
+  const components=options.format==='esm'?await import('@idenflu/idf-ui-react'):require('@idenflu/idf-ui-react');
   const {Select,SearchSelect,NumberField,DatePicker,DateRangePicker,TimePicker,DateTimePicker,DateTimeRangePicker}=components;
   const h=React.createElement;
   const refs=Object.fromEntries(['team','searchTeam','number','date','rangeStart','rangeEnd','time','datetime','datetimeStart','datetimeEnd'].map(name=>[name,React.createRef()]));

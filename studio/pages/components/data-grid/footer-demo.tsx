@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Button, DataGrid, Icon, type DataGridColumn } from '@idenflu/mono-react';
+import { Button, DataGrid, Icon, type DataGridColumn } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 
 type Project = { id:string; name:string; team:string; budget:number };

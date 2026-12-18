@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Icon } from "@idenflu/mono-react";
+import { Icon } from "@idenflu/idf-ui-react";
 import {
   documentHref,
   groupDocumentSections,

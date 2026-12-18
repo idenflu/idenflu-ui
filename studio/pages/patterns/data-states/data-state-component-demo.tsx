@@ -1,5 +1,5 @@
 import * as React from "react";
-import { CodeBlock, DataState, Segmented } from "@idenflu/mono-react";
+import { CodeBlock, DataState, Segmented } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 
 type Outcome = "success" | "error" | "empty";
@@ -34,8 +34,8 @@ function wait(ms: number, signal: AbortSignal) {
 }
 
 const dataStateExample = `import { useCallback, useState } from 'react';
-import { DataState, Segmented } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { DataState, Segmented } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 type Outcome = 'success' | 'error' | 'empty';
 type Member = { id: string; name: string; team: string };

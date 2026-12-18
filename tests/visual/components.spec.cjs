@@ -11,7 +11,7 @@ test.beforeAll(async () => {
   ({ outputFiles: [{ text: script }] } = await requirePackage('esbuild').build({
     entryPoints: [resolve(__dirname, 'components-fixture.tsx')],
     alias: {
-      '@idenflu/mono-react': resolve(packageRoot, 'dist/index.js'),
+      '@idenflu/idf-ui-react': resolve(packageRoot, 'dist/index.js'),
       react: dirname(requirePackage.resolve('react/package.json')),
       'react-dom': dirname(requirePackage.resolve('react-dom/package.json')),
     },

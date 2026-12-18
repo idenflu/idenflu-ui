@@ -1,4 +1,4 @@
-import { CodeBlock, DateTimePicker, DateTimeRangePicker, Grid } from "@idenflu/mono-react";
+import { CodeBlock, DateTimePicker, DateTimeRangePicker, Grid } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 
 const variants = [
@@ -6,8 +6,8 @@ const variants = [
   { variant: "fill", title: "채움 · fill", suffix: "채움" },
 ] as const;
 
-const code = `import { DateTimePicker, DateTimeRangePicker } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+const code = `import { DateTimePicker, DateTimeRangePicker } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function FillDateTimePickersExample() {
   return <>

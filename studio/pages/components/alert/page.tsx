@@ -1,6 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Grid, Alert, AlertDescription, AlertTitle, Button, Icon } from "@idenflu/mono-react";
+import { Grid, Alert, AlertDescription, AlertTitle, Button, Icon } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 
@@ -122,8 +122,8 @@ export function AlertDemos() {
 }
 
 export const usage = `import { useState } from 'react';
-import { Alert, AlertDescription, AlertTitle, Button, Icon } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Alert, AlertDescription, AlertTitle, Button, Icon } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function AlertExample() {
   const [result, setResult] = useState<'success' | 'danger' | null>(null);

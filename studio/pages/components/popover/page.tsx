@@ -1,7 +1,7 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import { PopupAlignDemos } from "../../../convenience-api-demos";
 import * as React from "react";
-import { Button, Checkbox, Icon, Popover } from "@idenflu/mono-react";
+import { Button, Checkbox, Icon, Popover } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 
@@ -76,8 +76,8 @@ export function PopoverDemos() {
 }
 
 const usage = `import { useState } from 'react';
-import { Box, Button, Checkbox, Icon, Popover } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Box, Button, Checkbox, Icon, Popover } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function DisplaySettingsExample() {
   const [open, setOpen] = useState(false);

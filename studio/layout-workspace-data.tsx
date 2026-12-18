@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Icon, type IconName, type TreeNode } from '@idenflu/mono-react';
+import { Icon, type IconName, type TreeNode } from '@idenflu/idf-ui-react';
 import { initialWorkspaceRoles } from './layout-role-data';
 
 export type Project = {id:string; name:string; team:string; owner:string; status:string; progress:number; due:string; description:string};

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Grid, DateTimePicker, DateTimeRangePicker } from '@idenflu/mono-react';
+import { Grid, DateTimePicker, DateTimeRangePicker } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 import {DateTimeAPIReference} from './api-reference';
 import {TemporalFieldFormExample} from '../../../temporal-field-form-example';

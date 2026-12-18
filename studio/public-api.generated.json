@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "source": "@idenflu/mono-react public declarations",
+  "source": "@idenflu/idf-ui-react public declarations",
   "contracts": {
     "Button": {
       "aria-label": {

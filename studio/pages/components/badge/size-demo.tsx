@@ -12,11 +12,11 @@ import {
   TableRow,
   TableHeaderCell,
   TableCell,
-} from "@idenflu/mono-react";
+} from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { ExampleSource } from "../../../components/ExampleSource";
 import { StatusBadge } from "../../../status-definitions";
-import { BellIcon } from "@idenflu/mono-react/icons";
+import { BellIcon } from "@idenflu/idf-ui-react/icons";
 
 const sizes = [
   { size: "sm", height: 20, font: 12, line: 16, icon: 12, padding: 6 },
@@ -287,8 +287,8 @@ export function BadgeSizeDemos() {
   );
 }
 
-const usage = `import { Badge, BadgeAnchor, Icon, IconButton } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+const usage = `import { Badge, BadgeAnchor, Icon, IconButton } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function BadgeExample() {
   return <div style={{ display: 'grid', gap: 16 }}>

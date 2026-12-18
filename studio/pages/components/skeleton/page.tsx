@@ -1,5 +1,5 @@
 import { ExampleSource } from "../../../components/ExampleSource";
-import { Grid, Skeleton } from "@idenflu/mono-react";
+import { Grid, Skeleton } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 
 export function SkeletonDemos() {
@@ -62,8 +62,8 @@ export function SkeletonDemos() {
   );
 }
 
-export const usage = `import { Skeleton } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+export const usage = `import { Skeleton } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function SkeletonExample() {
   return (

@@ -1,6 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from 'react';
-import { Table, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, Alert, Badge, Button, Card, CardTitle, CardDescription, Grid, GridItem, Icon, Progress, Select, TextArea, TextField } from '@idenflu/mono-react';
+import { Table, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, Alert, Badge, Button, Card, CardTitle, CardDescription, Grid, GridItem, Icon, Progress, Select, TextArea, TextField } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 
 const projects = [
@@ -99,8 +99,8 @@ export function GridDemos() {
 }
 
 export const gridUsage = `import { useState } from 'react';
-import { Grid, GridItem, Select, TextArea, TextField, Button } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Grid, GridItem, Select, TextArea, TextField, Button } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function ProjectGridExample() {
   const [result, setResult] = useState('');

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Box } from "@idenflu/mono-react";
+import { Box } from "@idenflu/idf-ui-react";
 
 export const Section = ({
   id,
@@ -21,11 +21,11 @@ export const Section = ({
       as="section"
       id={id}
       aria-labelledby={id ? `${id}-title` : undefined}
-      className={`idenflu-mono-section ${className}`}
+      className={`idenflu-ui-section ${className}`}
     >
-      <header className="idenflu-mono-section-heading">
+      <header className="idenflu-ui-section-heading">
         <h2
-          className="idenflu-mono-section-title"
+          className="idenflu-ui-section-title"
           id={id ? `${id}-title` : undefined}
           tabIndex={id ? -1 : undefined}
           data-unnumbered={id && !numbered ? "" : undefined}
@@ -33,11 +33,11 @@ export const Section = ({
           {title}
         </h2>
         {description && (
-          <p className="idenflu-mono-section-description">{description}</p>
+          <p className="idenflu-ui-section-description">{description}</p>
         )}
       </header>
       {children && (
-        <div className="idenflu-mono-section-content">{children}</div>
+        <div className="idenflu-ui-section-content">{children}</div>
       )}
     </Box>
   );

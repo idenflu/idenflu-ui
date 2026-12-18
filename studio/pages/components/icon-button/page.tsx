@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Button, Icon, IconButton } from '@idenflu/mono-react';
+import { Button, Icon, IconButton } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 import { ExampleSource } from '../../../components/ExampleSource';
 import { IconButtonReference } from './api-reference';
@@ -41,8 +41,8 @@ export function IconButtonDemos() {
 }
 
 const iconButtonCode = `import { useRef, useState } from 'react';
-import { Button, Icon, IconButton } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css';
+import { Button, Icon, IconButton } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
 export function BookmarkActions() {
   const [bookmarked, setBookmarked] = useState(false);
