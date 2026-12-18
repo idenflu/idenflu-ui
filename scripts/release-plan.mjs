@@ -4,7 +4,9 @@ import { checkReleaseChangelog } from './check-release-changelog.mjs';
 
 export const packagePath = 'packages/react';
 export const packageName = '@idenflu/idf-ui-react';
-export const baseline = { version: '0.16.0', source: '421ccb7564a55bad983d06bf7acb0dddf39c78cb' };
+// The last version before the rename, published as @idenflu/mono-react from idenflu/idenflu-design-system-studio.
+// The first release here continues from it while the new name has nothing in the registry yet.
+export const baseline = { version: '0.16.1', source: '5805713f737394dd259881d8b42775cd84e4e506' };
 export const tagName = version => `idf-ui-react-v${version}`;
 export const versions = ['package.json', 'package-lock.json', `${packagePath}/package.json`, `${packagePath}/package-lock.json`];
 export const stateFile = 'release.json';
@@ -44,11 +46,6 @@ export function prepareFiles(folder, version, changelog) {
   writeFileSync(join(folder, 'CHANGELOG.md'), changelog);
 }
 
-// These changes already have hand-written entries in the first migration's
-// unreleased section, including the grouped icon, field and docs site fixes.
-const migrated = new Set(['912b2d4', '708dcb3', 'f23dd19', '392faa9', 'ed83ba3',
-  'ed4f4c2', '0f78393', '8b91bff', '69b2d62', '9520f4f', '1557fa9', 'd53d669', '864c2e8']);
-
 export function releaseNotes(commits, memo = '') {
   const groups = new Map(['호환성 변경', '추가', '수정', '문서', '기타'].map(key => [key, []]));
   const seen = new Set();
@@ -63,8 +60,8 @@ export function releaseNotes(commits, memo = '') {
   for (const { sha, subject, body } of commits) {
     if (/^(?:chore|docs)\(release\):|^Merge /.test(subject)) continue;
     const [, type, breaking, title] = /^(\w+)(?:\([^)]+\))?(!)?:\s*(.+)$/.exec(subject) ?? [];
-    const change = /^BREAKING[ -]CHANGE:\s*(.+)$/m.exec(body)?.[1];
-    if (memo && migrated.has(sha.slice(0, 7)) && !change && !breaking) continue;
+    // A wrapped footer continues until a blank line or the next trailer such as Co-Authored-By.
+    const change = /^BREAKING[ -]CHANGE:[ \t]*(.+(?:\n(?![\w-]+:[ \t]).+)*)/m.exec(body)?.[1].split('\n').map(line => line.trim()).join(' ');
     const category = breaking || change ? '호환성 변경' : type === 'feat' ? '추가'
       : type === 'fix' ? '수정' : type === 'docs' ? '문서' : '기타';
     const label = change || title || subject;

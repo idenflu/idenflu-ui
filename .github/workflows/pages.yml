@@ -52,15 +52,11 @@ jobs:
           node --input-type=module <<'NODE'
           import { appendFileSync } from 'node:fs';
           import { readRegistry } from './scripts/release-services.mjs';
-          let latest;
-          try {
-            ({ latest } = readRegistry(process.env.NODE_AUTH_TOKEN));
-          } catch (error) {
-            // Only a package that was never published may deploy without a version; other errors stop the build.
-            if (!/\bE404\b/.test(`${error.stdout ?? ''}${error.stderr ?? ''}`)) throw error;
+          // A package that was never published deploys without a version; other registry errors stop the build.
+          const { latest } = readRegistry(process.env.NODE_AUTH_TOKEN);
+          if (latest === undefined) {
             console.log('::notice::아직 게시된 패키지가 없어 문서 사이트 하단에 개발 빌드로 표시합니다.');
-          }
-          if (latest !== undefined) {
+          } else {
             if (!/^\d+\.\d+\.\d+$/.test(latest)) throw Error('게시 버전 형식을 확인하세요.');
             appendFileSync(process.env.GITHUB_ENV, `PUBLISHED_VERSION=${latest}\n`);
           }

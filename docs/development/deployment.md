@@ -57,12 +57,12 @@ npm run test:package-isolation -- --release
 빌드 결과에 ESM·CommonJS, TypeScript 선언, 개별 React 아이콘과 참조하는 에셋 및 에셋 라이선스가 포함됩니다. CSS는 `styles.css`와 `normalize.css`를 공개 경로로 제공합니다. `base.css`, `tokens.css`, `fields.css`, `theme.css`, `reset.css`는 `styles.css`에 합치지 않는 제거 예정 산출물로 같은 공개 경로에 따로 복사합니다. 개발 시 참조 대상은 [deprecated 스타일](deprecated-styles.md)을 따릅니다. 에셋은 `packages/react/assets/`에서 복사합니다.
 
 1. `main`의 게시 대상 커밋에서 **Design system quality** 성공을 확인합니다.
-2. [Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml) → **Run workflow**에서 `main`과 **버전 유형** 하나를 선택합니다. 직전 버전이 `0.16.0`이면 `patch`는 `0.16.1`, `minor`는 `0.17.0`, `major`는 `1.0.0`입니다.
+2. [Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml) → **Run workflow**에서 `main`과 **버전 유형** 하나를 선택합니다. 직전 버전이 `0.16.1`이면 `patch`는 `0.16.2`, `minor`는 `0.17.0`, `major`는 `1.0.0`입니다.
 3. 실행 요약에서 패키지, 태그, GitHub Release와 게시 기록을 확인합니다. 이어서 **Deploy GitHub Pages**의 성공과 문서 사이트 하단 버전을 확인합니다.
 
 ### 버전과 변경 이력
 
-첫 실행은 GitHub Packages의 `latest`와 `gitHead`가 [0.16.0의 원본 커밋](https://github.com/idenflu/idenflu-design-system-studio/commit/421ccb7564a55bad983d06bf7acb0dddf39c78cb)과 일치할 때 진행합니다. 기존 미배포 메모를 옮기고 그 메모로 이미 정리한 커밋은 중복 기재하지 않습니다. 별도로 `release`를 만들 필요가 없습니다.
+첫 실행은 이전 저장소에서 `@idenflu/mono-react`로 게시한 0.16.1과 그 [원본 커밋](https://github.com/idenflu/idenflu-design-system-studio/commit/5805713f737394dd259881d8b42775cd84e4e506)을 기준으로 합니다. 이전 패키지는 이 저장소의 권한으로 조회할 수 없으므로 기준은 `scripts/release-plan.mjs`에 고정하고, GitHub Packages에 `@idenflu/idf-ui-react`의 게시 버전이 하나도 없을 때만 진행합니다. `minor`를 선택하면 0.17.0을 게시하며 기준 이후의 커밋을 수집합니다. `CHANGELOG.md`의 0.16.1 이하 기록은 이전 저장소의 누적 이력을 옮긴 것이며, 맨 위에 `## 미배포` 메모가 있으면 첫 게시의 변경 이력에 함께 넣습니다. 별도로 `release`를 만들 필요가 없습니다.
 
 이후에는 `release`의 `release.json`과 직전 태그 `idf-ui-react-vX.Y.Z`, 레지스트리 버전 및 패키지의 SHA-512를 대조합니다. 이전 원본 SHA 이후부터 이번 실행의 `main` SHA까지 일반 커밋을 수집합니다. `feat`, `fix`, `docs` 및 기타 변경을 분류하고 `!` 또는 본문의 `BREAKING CHANGE`를 호환성 변경에 표시합니다.
 

@@ -6,10 +6,18 @@ const registry = 'https://npm.pkg.github.com';
 
 export function readRegistry(token) {
   // Read dist-tags, versions, integrity and the publication clock from one packument.
-  const data = JSON.parse(execFileSync('npm', [
-    'view', `${packageName}@latest`, 'version', 'versions', 'time', 'dist.integrity', 'gitHead',
-    '--json', '--prefer-online', '--registry', registry,
-  ], { encoding: 'utf8', env: { ...process.env, NODE_AUTH_TOKEN: token } }));
+  let output;
+  try {
+    output = execFileSync('npm', [
+      'view', `${packageName}@latest`, 'version', 'versions', 'time', 'dist.integrity', 'gitHead',
+      '--json', '--prefer-online', '--registry', registry,
+    ], { encoding: 'utf8', env: { ...process.env, NODE_AUTH_TOKEN: token } });
+  } catch (error) {
+    // Only a name that was never published has no packument; permission and network errors still stop.
+    if (/\bE404\b/.test(`${error.stdout ?? ''}${error.stderr ?? ''}`)) return { latest: undefined, versions: [] };
+    throw error;
+  }
+  const data = JSON.parse(output);
   const publishedAt = data.time?.[data.version];
   requireThat(Array.isArray(data.versions) && data.versions.includes(data.version)
     && data['dist.integrity'] && Number.isFinite(Date.parse(publishedAt)), '레지스트리 게시 정보를 확인할 수 없습니다.');

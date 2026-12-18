@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { releaseGit, isSha } from './release-git.mjs';
 import { githubServices } from './release-services.mjs';
 import {
-  baseline, changelogFor, nextVersion, packagePath, prepareFiles, publishedNotes, requireThat, tagName,
+  baseline, changelogFor, nextVersion, prepareFiles, publishedNotes, requireThat, tagName,
 } from './release-plan.mjs';
 
 const checksum = archive => 'sha512-' + createHash('sha512').update(readFileSync(archive)).digest('base64');
@@ -23,8 +23,11 @@ function checkBranches(git, main, release) {
   requireThat(refs.main === main && refs.release === release, '검증 중 원격 main 또는 release가 변경되었습니다.');
 }
 
-function ensureAvailable(registry, previous, version) {
-  requireThat(registry.latest === previous && !registry.versions.includes(version),
+// Until the first release the new name has no registry entry, so the baseline published under the previous name is current.
+const latestOf = (registry, first) => registry.versions.length ? registry.latest : first.version;
+
+function ensureAvailable(registry, previous, version, first) {
+  requireThat(latestOf(registry, first) === previous && !registry.versions.includes(version),
     '기준 버전이 달라졌거나 같은 버전이 이미 게시되었습니다.');
 }
 
@@ -65,7 +68,7 @@ export async function runRelease({ git, services, repo, sha, ref, bump, run, fir
     state = old;
     git.ancestor(state.base, state.source);
     git.ancestor(state.source, main);
-    if (current.latest === state.previous) {
+    if (latestOf(current, first) === state.previous) {
       const parent = git.priorRelease(tip);
       if (parent) {
         const previous = git.readState(parent);
@@ -73,7 +76,7 @@ export async function runRelease({ git, services, repo, sha, ref, bump, run, fir
         requireThat(previous.source === state.base && git.tag(tagName(previous.version)) === previous.commit,
           '복구 기준 태그와 기존 게시 기록이 다릅니다.');
       } else {
-        requireThat(current.gitHead === first.source && first.source === state.base && first.version === state.previous,
+        requireThat(!current.versions.length && first.source === state.base && first.version === state.previous,
           '복구 기준과 최초 게시 버전이 다릅니다.');
       }
     }
@@ -85,9 +88,7 @@ export async function runRelease({ git, services, repo, sha, ref, bump, run, fir
       confirmed(current, old);
       requireThat(git.tag(tagName(old.version)) === old.commit, '직전 패키지 태그와 게시 커밋이 다릅니다.');
     } else {
-      requireThat(current.latest === first.version && current.gitHead === first.source
-        && JSON.parse(git.show(first.source, `${packagePath}/package.json`)).version === first.version,
-      '최초 전환 기준과 실제 게시 버전 또는 gitHead가 다릅니다.');
+      requireThat(!current.versions.length, '새 패키지 이름으로 이미 게시된 버전이 있어 최초 게시 기준을 사용할 수 없습니다.');
     }
     git.ancestor(previous.source, sha);
     requireThat(previous.source !== sha, '새로 게시할 변경이 없습니다.');
@@ -105,7 +106,7 @@ export async function runRelease({ git, services, repo, sha, ref, bump, run, fir
     let commit = tip;
     let receipt = current;
     if (!published) {
-      ensureAvailable(current, previous, version);
+      ensureAvailable(current, previous, version, first);
       requireThat(!git.tag(tag) && !await services.release(tag), '버전 태그나 GitHub Release가 이미 존재합니다.');
       await services.quality(source);
       log('원본 커밋의 품질 검사 통과');
@@ -114,7 +115,7 @@ export async function runRelease({ git, services, repo, sha, ref, bump, run, fir
       const verified = git.readState(commit);
       requireThat(verified.status === 'ready' && verified.integrity === state.integrity, '게시 후보 검증 실패');
       log('버전·변경 이력, 격리 빌드와 React 18·19 앱 설치 검증 통과');
-      ensureAvailable(services.registry(), previous, version);
+      ensureAvailable(services.registry(), previous, version, first);
       checkBranches(git, main, tip);
       requireThat(!git.tag(tag), '검증 중 태그가 생성되었습니다.');
       if (!resume) git.pushRelease(commit);
@@ -166,7 +167,7 @@ export async function runRelease({ git, services, repo, sha, ref, bump, run, fir
 async function main() {
   const { GITHUB_REPOSITORY: repo, GITHUB_REF: ref, GITHUB_SHA: sha, GITHUB_RUN_ID: run, GITHUB_TOKEN: token } = process.env;
   requireThat(process.env.GITHUB_ACTIONS === 'true' && process.env.GITHUB_EVENT_NAME === 'workflow_dispatch'
-    && repo === 'idenflu/idenflu-design-system-studio' && token, '공식 저장소의 수동 실행만 허용합니다.');
+    && repo === 'idenflu/idenflu-ui' && token, '공식 저장소의 수동 실행만 허용합니다.');
   // No publication credentials in package install/build/test subprocesses.
   const pushToken = process.env.RELEASE_PUSH_TOKEN || token;
   delete process.env.RELEASE_PUSH_TOKEN;

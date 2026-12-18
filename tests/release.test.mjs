@@ -44,7 +44,8 @@ function fixture(t) {
   file('sample.txt', 'a');
   const sha = save('feat(input): 새 입력');
   const git = releaseGit(root);
-  const registry = { latest: version, gitHead: source, versions: [version] };
+  // The baseline was published under the previous package name, so the new name starts with no versions.
+  const registry = { latest: undefined, versions: [] };
   const releases = new Map(), events = [];
   const services = {
     quality: async ref => events.push(['quality', ref]),
@@ -131,6 +132,7 @@ test('pending publish is pinned even if main advances and the user selects a dif
   assert.equal(git.tag(tagName('0.17.0')), undefined);
   const sha = save('fix(field): 다음 릴리스에 포함');
   services.publish = publish;
+  await assert.rejects(run({ sha, first: { ...args.first, version: '0.15.0' } }), /기준/);
   const result = await run({ sha, bump: 'major' });
   assert.equal(result.commit, commit);
   assert.equal(result.source, args.sha);
@@ -165,13 +167,13 @@ test('ref, quality, baseline, registry and validation errors stop before release
   await assert.rejects(run({ref:'refs/heads/dev'}), /main/);
   await assert.rejects(run({sha:args.first.source}), /main/);
   await assert.rejects(run({bump:'bogus'}), /유형/);
-  await assert.rejects(run({first:{...args.first, version:'0.15.0'}}), /전환/);
+  await assert.rejects(run({first:{...args.first, version:'0.15.0'}}), /0\.15\.0/);
   await assert.rejects(run({ services:{...services, quality:()=>{throw Error('failed quality');}} }), /failed quality/);
   await assert.rejects(run({ services:{...services, validate:()=>{throw Error('failed build');}} }), /failed build/);
   registry.versions.push('0.17.0');
   await assert.rejects(run(), /이미 게시/);
   assert.equal(git.branches().release, undefined);
-  assert.equal(registry.latest, '0.16.0');
+  assert.equal(registry.latest, undefined);
 });
 
 test('new commits on main during verification stop the publish', async t => {
@@ -194,15 +196,35 @@ test('refuses unmanaged release changes and conflicting registry integrity', asy
   await assert.rejects(run({ sha }));
 });
 
-test('version validation, first migration and duplicate release notes', () => {
+test('version validation, release memo and duplicate release notes', () => {
   assert.throws(() => nextVersion('0.16', 'minor'));
   const note = releaseNotes([
-    {sha:'9520f4f', subject:'feat(icons): 아이콘 32종 추가', body:''},
     {sha:'abcd123', subject:'feat(ui): 메모', body:''},
     {sha:'fe67890', subject:'Merge branch feature', body:''},
     {sha:'bbbaaac', subject:'docs(release): 기록', body:''},
   ], '### 추가\n\n- 메모\n- 메모\n- 아이콘 32종');
   assert.equal(note, '### 추가\n\n- 메모\n- 아이콘 32종');
+});
+
+test('a wrapped BREAKING CHANGE footer becomes one entry without the following trailers', () => {
+  const body = '변경 이유.\n\nBREAKING CHANGE: import 경로를 이전 이름에서\n새 이름으로 바꿔야 한다.\nCo-Authored-By: Test <test@example.org>\n';
+  assert.equal(releaseNotes([{sha:'abcd123', subject:'refactor(react)!: 이름 변경', body}]),
+    '### 호환성 변경\n\n- import 경로를 이전 이름에서 새 이름으로 바꿔야 한다. (`abcd123`)');
+});
+
+test('a never-published package reads as an empty registry and other registry errors still stop', async t => {
+  const { readRegistry } = await import('../scripts/release-services.mjs');
+  const bin = mkdtempSync(join(tmpdir(), 'idf-ui-registry-test-'));
+  t.after(() => rmSync(bin, { recursive: true, force: true }));
+  const npm = code => writeFileSync(join(bin, 'npm'),
+    `#!/bin/sh\necho '{"error":{"code":"${code}","summary":"${code} from fake registry"}}'\nexit 1\n`, { mode: 0o755 });
+  const PATH = process.env.PATH;
+  process.env.PATH = `${bin}:${PATH}`;
+  t.after(() => { process.env.PATH = PATH; });
+  npm('E404');
+  assert.deepEqual(readRegistry('test'), { latest: undefined, versions: [] });
+  npm('E403');
+  assert.throws(() => readRegistry('test'));
 });
 
 test('a racing release update and an existing tag each stop before publishing', async t => {
@@ -213,7 +235,7 @@ test('a racing release update and an existing tag each stop before publishing', 
     local('push', 'origin', 'HEAD:release');
   }}}), /원격 main 또는 release/);
   assert.equal(git.branches().release, args.sha);
-  assert.equal(registry.latest, '0.16.0');
+  assert.equal(registry.latest, undefined);
   const other = fixture(t);
   other.git.pushTag(other.args.sha, tagName('0.17.0'));
   await assert.rejects(other.run(), /태그/);

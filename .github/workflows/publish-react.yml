@@ -17,7 +17,7 @@ permissions: {}
 
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main' && github.repository == 'idenflu/idenflu-design-system-studio'
+    if: github.ref == 'refs/heads/main' && github.repository == 'idenflu/idenflu-ui'
     permissions:
       actions: read
       contents: write
