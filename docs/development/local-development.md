@@ -28,7 +28,7 @@ npm run dev
 npm run example:build
 ```
 
-문서 사용법은 [문서 사이트 가이드](../guides/site-guide.md), 입력의 값·폼 제출 계약은 [컴포넌트 참조](../reference/react-components.md#numberfielddatepickerdaterangepicker), 검사 명령은 [검사 안내](testing.md)를 확인합니다.
+문서 사용법은 [문서 사이트 가이드](../guides/site-guide.md), 입력의 값·폼 제출 계약은 [컴포넌트 참조의 값과 이벤트](../reference/react-components.md#값과-이벤트)와 문서 사이트의 각 입력 API 표, 검사 명령은 [검사 안내](testing.md)를 확인합니다.
 
 ## 파일 구성
 

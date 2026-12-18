@@ -29,7 +29,7 @@ export const fieldProps:readonly APIPropertyRow[]=[
   ['id / name','자동 ID / undefined','id는 입력·라벨 연결에 사용합니다. name을 지정해야 FormData에 포함됩니다. 범위 필드의 제출 이름은 아래 설명을 확인하세요.'],
   ['required / readOnly / disabled','false','required는 필수값을 검증하고 라벨에 필수 표시를 추가합니다. 읽기 전용 값은 제출되며 비활성 값은 FormData에서 제외됩니다.'],
   ['size','기본 크기(md)','높이·여백·아이콘 크기를 같은 토큰으로 관리합니다.'],
-  ['helperText / error','undefined','도움말과 외부 오류입니다. 둘 다 React 노드를 받으며 내부 형식·범위 오류도 표시하고 외부 error가 우선합니다. 네이티브 폼 검증에는 error의 글자를 전달하고, 글자가 없는 노드는 ‘입력값을 확인해주세요.’로 대신합니다.'],
+  ['helperText / error','undefined','도움말과 외부 오류입니다. 둘 다 React 노드를 받으며 내부 형식·범위 오류도 표시하고 외부 error가 우선합니다. undefined·null·false·빈 문자열은 오류가 없는 것으로 봅니다. 네이티브 폼 검증에는 error의 글자를 전달하고, 글자가 없는 노드는 ‘입력값을 확인해주세요.’로 대신합니다.'],
   ['ref','undefined','실제 input을 가리킵니다. 범위 선택의 표준 ref는 시작 입력입니다. ref.current?.focus()로 첫 오류나 원하는 필드로 이동합니다.'],
   ['aria-describedby / aria-invalid','undefined','외부 설명 ID와 내부 도움말·오류 ID를 함께 연결합니다. 외부 aria-invalid 또는 내부 오류가 있으면 오류 상태로 전달합니다. 오류 문구는 error나 별도 설명으로 제공하세요.'],
   ...fieldClassProps,

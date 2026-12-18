@@ -23,7 +23,7 @@ function DialogWidthDemo() {
   return (
     <Section
       title="다이얼로그 너비 비교"
-      description="기본 너비는 콘텐츠에 맞춰집니다. 좁은 화면에서는 좌우 여백을 확보할 수 있는 너비까지 줄어듭니다."
+      description="기본 너비는 콘텐츠에 맞춰집니다. 좁은 화면에서는 좌우에 각각 최소 30px의 여백을 두도록 줄어듭니다."
     >
       <Button
         variant="outline"

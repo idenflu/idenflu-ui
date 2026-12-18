@@ -7,19 +7,19 @@ export function APIReference() {
       id="dropdown-menu-api"
       numbered={false}
       title="DropdownMenu API"
-      description={"DropdownMenuItem을 배치하고 항목을 구분할 때 DropdownMenuDivider를 사용합니다. 메뉴의 열림 상태는 내부에서 관리하며, open과 onOpenChange로 외부에서 제어할 수도 있습니다."}
+      description={"DropdownMenuItem을 배치하고 항목을 구분할 때 DropdownMenuDivider를 사용합니다. 삭제처럼 위험한 항목은 일반 작업과 구분선으로 나눕니다. 메뉴의 열림 상태는 내부에서 관리하며, open과 onOpenChange로 외부에서 제어할 수도 있습니다."}
     >
       <ReferenceTable
         label="DropdownMenu 속성"
         contracts="DropdownMenu"
         rows={[
-          ["trigger", "필수", "클릭·키보드 이벤트와 ref를 전달할 수 있는 버튼 요소를 지정합니다."],
+          ["trigger", "필수", "클릭·키보드 이벤트와 ref를 전달할 수 있는 버튼 요소를 지정합니다. 커스텀 컴포넌트는 전달받은 props와 ref를 실제 button에 전달해야 합니다."],
           ["children", "필수", "메뉴 항목과 구분선을 배치합니다."],
           ["label", "undefined", "메뉴의 접근 가능한 이름을 지정합니다. 생략하면 트리거의 이름을 메뉴 이름으로 연결합니다."],
           ["onSelect", "필수", "활성 항목을 실행하면 항목의 value를 전달하고 메뉴를 닫습니다."],
           ["ref", "undefined", "트리거와 메뉴를 감싼 루트 div를 가리킵니다."],
           ["placement", "bottom-start", "트리거 아래에서 메뉴를 시작점(bottom-start)·가운데(bottom)·끝점(bottom-end)에 맞춥니다. 아래 공간이 부족하면 위로 엽니다."],
-          ["size", "md", "메뉴 항목 높이를 sm·md·lg로 정합니다."],
+          ["size", "md", "메뉴 항목 높이를 sm·md·lg로 정합니다. 기본 최소 높이는 32·36·40px, 상하 패딩은 4·8·12px이며 트리거 크기는 트리거에서 지정합니다."],
           ["open", "undefined", "열림 상태를 외부에서 제어합니다. 생략하면 메뉴가 상태를 직접 관리합니다."],
           ["defaultOpen", "false", "open을 생략했을 때의 처음 열림 상태입니다."],
           ["onOpenChange", "undefined", "트리거, 항목 실행, Escape, 바깥 클릭, 포커스 이탈로 열기·닫기가 요청되면 다음 상태를 전달합니다."],
@@ -33,8 +33,8 @@ export function APIReference() {
           ["children", "필수", "메뉴 항목의 레이블입니다."],
           ["disabled", "false", "항목 실행을 막고 메뉴의 키보드 탐색 대상에서 제외합니다."],
           ["ref", "undefined", "메뉴 항목 button을 가리킵니다."],
-          ["color", "default", "danger는 삭제처럼 되돌리기 어려운 동작을 위험 색으로 표시합니다."],
-          ["icon", "undefined", "항목 앞에 표시할 아이콘입니다."],
+          ["color", "default", "danger는 삭제처럼 되돌리기 어려운 동작의 텍스트와 아이콘을 위험 색으로 표시합니다."],
+          ["icon", "undefined", "항목 앞에 표시할 아이콘입니다. 장식용이며 보조 기술에서 숨깁니다."],
         ]}
       />
     </Section>
@@ -52,8 +52,8 @@ export function KeyboardReference() {
       <ReferenceTable
         label="DropdownMenu 키보드"
         rows={[
-          ["Enter / Space / ↓", "트리거", "열기", "메뉴를 열고 첫 번째 활성 항목에 포커스합니다. 열린 메뉴의 트리거에서 Enter·Space는 메뉴를 닫습니다."],
-          ["↑", "트리거", "열기", "메뉴를 열고 마지막 활성 항목에 포커스합니다."],
+          ["Enter / Space / ↓", "트리거", "열기", "메뉴를 열고 첫 번째 활성 항목에 포커스합니다. 열린 메뉴의 트리거에서 Enter·Space는 메뉴를 닫고, ↓는 첫 번째 활성 항목으로 이동합니다."],
+          ["↑", "트리거", "열기", "메뉴를 열고 마지막 활성 항목에 포커스합니다. 열린 메뉴의 트리거에서는 마지막 활성 항목으로 이동합니다."],
           ["↓ / ↑ / Home / End", "메뉴 항목", "이동", "비활성 항목과 구분선을 건너뛰며 다음·이전·처음·마지막 항목으로 이동합니다. 끝에서는 반대쪽 끝으로 돌아갑니다."],
           ["문자 입력", "메뉴 항목", "이동", "입력한 문자로 시작하는 다음 활성 항목으로 이동합니다. 0.5초 안에 이어 입력하면 단어로 찾고, 같은 문자를 반복하면 그 문자로 시작하는 항목을 차례로 이동합니다. 아이콘은 비교하지 않습니다."],
           ["Enter / Space", "메뉴 항목", "실행", "onSelect에 value를 전달하고 메뉴를 닫은 뒤 트리거로 포커스를 돌려줍니다."],

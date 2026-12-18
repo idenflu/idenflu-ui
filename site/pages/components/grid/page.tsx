@@ -89,7 +89,7 @@ function DashboardGrid() {
 export function GridDemos() {
   return <><ResponsiveCards /><FormGrid /><SpacingGrid /><DashboardGrid />
     <Section id="grid-reference" title="사용 기준" description="Grid는 콘텐츠 배치, GridItem은 개별 항목의 병합과 정렬을 담당합니다. div의 일반 HTML 속성·className·style·ref를 전달하며 별도 ARIA 역할을 부여하지 않습니다.">
-      <p className="site-caption">문서 순서와 키보드 탐색 순서를 같은 흐름으로 유지하세요. 시각적 배치를 위해 항목의 순서를 바꾸지 않습니다. 검색·정렬·선택 등 표 기능이 필요한 경우 DataGrid를 사용합니다.</p>
+      <p className="site-caption">문서 순서와 키보드 탐색 순서를 같은 흐름으로 유지하세요. 시각적 배치를 위해 항목의 순서를 바꾸지 않습니다. Grid는 role="grid"나 방향키 이동을 추가하지 않습니다. 내용이 길면 줄바꿈·말줄임 또는 해당 영역의 스크롤 정책을 함께 지정하세요. 검색·정렬·선택 등 표 기능이 필요한 경우 DataGrid를 사용합니다.</p>
     </Section>
     <APIReference />
   </>;
