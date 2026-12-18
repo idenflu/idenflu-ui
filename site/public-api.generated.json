@@ -1521,6 +1521,10 @@
         "type": "number | undefined",
         "optional": true
       },
+      "ref": {
+        "type": "React.Ref<HTMLSpanElement> | undefined",
+        "optional": true
+      },
       "rounded": {
         "type": "boolean | undefined",
         "optional": true
@@ -1545,6 +1549,10 @@
       },
       "offset": {
         "type": "BadgeAnchorOffset | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLSpanElement> | undefined",
         "optional": true
       }
     },
@@ -2449,6 +2457,10 @@
       },
       "height": {
         "type": "number | string | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLSpanElement> | undefined",
         "optional": true
       },
       "variant": {
