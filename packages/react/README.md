@@ -23,6 +23,26 @@ npm install @idenflu/idf-ui-react
 
 로그인할 때 Username에는 GitHub 계정명, Password에는 위 토큰을 입력합니다. 인증정보는 개인 `~/.npmrc`에서 관리하고, 프로젝트에 공유하는 `.npmrc`에는 위 레지스트리 범위 설정만 넣습니다. CI에서는 토큰을 저장소 시크릿에 보관하고 환경변수로 전달합니다.
 
+### `@idenflu/mono-react`에서 전환
+
+0.16.1까지 `@idenflu/mono-react`로 게시한 패키지는 0.17.0부터 `@idenflu/idf-ui-react`로 게시합니다. 패키지 이름 외의 호환성 변경은 없으며 컴포넌트, CSS 클래스와 변수, `/icons`·`/styles.css` 같은 하위 경로는 그대로 사용합니다. `.npmrc`의 `@idenflu` 범위 설정과 인증도 바꾸지 않습니다.
+
+```sh
+npm uninstall @idenflu/mono-react
+npm install @idenflu/idf-ui-react
+```
+
+소스의 import와 CSS 경로에서 패키지 이름만 바꿉니다.
+
+```diff
+-import { Button } from "@idenflu/mono-react";
+-import "@idenflu/mono-react/styles.css";
++import { Button } from "@idenflu/idf-ui-react";
++import "@idenflu/idf-ui-react/styles.css";
+```
+
+번들러 별칭, 의존성 사전 번들링, 테스트의 모듈 매핑처럼 설정 파일에 적힌 이전 이름도 함께 바꿉니다. 바꾼 뒤 저장소에서 `@idenflu/mono-react`를 검색해 남은 곳이 없는지 확인합니다. 버전별 추가·수정 내용은 [GitHub Releases](https://github.com/idenflu/idenflu-ui/releases)에서 확인합니다.
+
 ## 사용
 
 앱 진입점에서 `@idenflu/idf-ui-react/styles.css`를 불러옵니다. 이 파일에는 컴포넌트 스타일, 공통 색상·간격 변수, 폰트가 들어 있습니다. 기존 앱의 호환성을 위해 `base.css`, `tokens.css`, `fields.css`, `theme.css`, `reset.css`는 개별 경로에서 계속 제공합니다.
