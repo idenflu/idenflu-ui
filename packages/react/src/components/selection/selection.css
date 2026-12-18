@@ -202,13 +202,13 @@
 }
 
 /* Neutral 450 is 4.74:1 on the dark raised face and 3.95:1 on the dark row hover. */
-:where(:root[data-theme="dark"]) .idsSelection {
+:where([data-theme="dark"]) .idsSelection {
   --_selection-border: var(--color-neutral-450);
   --_selection-border-hover: var(--color-neutral-300);
 }
 
 /* Neutral 400 keeps the dark thumb at 6.4:1 and the track itself at 5.5:1 on raised surfaces. */
-:where(:root[data-theme="dark"]) .idsSelection-switch {
+:where([data-theme="dark"]) .idsSelection-switch {
   --switch-track-color: var(--color-neutral-400);
 }
 

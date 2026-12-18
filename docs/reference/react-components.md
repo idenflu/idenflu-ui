@@ -41,7 +41,7 @@
 
 ### styles.css 기본값
 
-`@idenflu/idf-ui-react/styles.css`만 불러온 앱에서 루트 요소가 계산하는 값입니다. Dark는 루트에 `data-theme="dark"`를 지정한 값입니다. 공개 스타일의 색상 입력에서 생성하므로 색상을 바꾼 뒤 `npm run docs:tokens`로 갱신하며, `npm run check`가 최신 여부를 확인합니다.
+`@idenflu/idf-ui-react/styles.css`만 불러온 앱에서 루트 요소가 계산하는 값입니다. Dark는 루트에 `data-theme="dark"`를 지정한 값이며, 같은 속성을 지정한 하위 영역도 이 값을 사용합니다. 공개 스타일의 색상 입력에서 생성하므로 색상을 바꾼 뒤 `npm run docs:tokens`로 갱신하며, `npm run check`가 최신 여부를 확인합니다.
 
 <!-- generated:style-colors:start -->
 | 토큰 | Light | Dark | 용도 |
@@ -109,7 +109,7 @@
 
 ## 레이어·모션·그림자
 
-`styles.css`가 문서 루트에 제공하는 쌓임 순서, 전환 시간과 곡선, 그림자 단계입니다. 공개 스타일 입력에서 생성하므로 값을 바꾼 뒤 `npm run docs:tokens`로 갱신합니다. 앱은 같은 이름의 변수를 `:root`나 `:root[data-theme="dark"]`에 지정해 바꿉니다.
+`styles.css`가 문서 루트에 제공하는 쌓임 순서, 전환 시간과 곡선, 그림자 단계입니다. 공개 스타일 입력에서 생성하므로 값을 바꾼 뒤 `npm run docs:tokens`로 갱신합니다. 앱은 같은 이름의 변수를 `:root`나 `[data-theme="dark"]`에 지정해 바꿉니다.
 
 <!-- generated:style-scales:start -->
 | 토큰 | Light | Dark | 용도 |

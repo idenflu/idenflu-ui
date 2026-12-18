@@ -81,7 +81,8 @@ const rootSelectors = new Map([
   [':root', { themes, specificity: 10 }],
   [':where(:root)', { themes, specificity: 0 }],
   [':root[data-theme="dark"]', { themes: ['dark'], specificity: 20 }],
-  [':where(:root[data-theme="dark"])', { themes: ['dark'], specificity: 0 }],
+  // Dark roles also apply to areas marked data-theme="dark"; the tables document the root.
+  [':where([data-theme="dark"])', { themes: ['dark'], specificity: 0 }],
 ]);
 
 /**

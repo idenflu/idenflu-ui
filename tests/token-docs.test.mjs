@@ -62,7 +62,7 @@ test('the styles.css table resolves both themes with the root cascade', () => {
   // colors.css uses :where() defaults, so the dark overrides apply on top of the light roles.
   assert.equal(tokens.light.get('--canvas'), 'var(--color-white)');
   assert.equal(tokens.dark.get('--canvas'), 'var(--color-neutral-900)');
-  const css = `:root { --a: #111111; }\n:where(:root) { --a: #222222; --b: #333333; }\n:where(:root[data-theme="dark"]) { --a: #444444; --b: #555555; }\n:root[data-theme="dark"] { --c: var(--b); }`;
+  const css = `:root { --a: #111111; }\n:where(:root) { --a: #222222; --b: #333333; }\n:where([data-theme="dark"]) { --a: #444444; --b: #555555; }\n:root[data-theme="dark"] { --c: var(--b); }`;
   const resolved = rootTokens(css);
   assert.equal(resolved.light.get('--a'), '#111111');
   // A plain :root declaration also wins over a zero-specificity dark default.
@@ -72,7 +72,7 @@ test('the styles.css table resolves both themes with the root cascade', () => {
 });
 
 test('changing a public primitive invalidates the document until regeneration without changing API text', () => {
-  const nextCss = `${sources.styleCss}\n:where(:root[data-theme="dark"]) {\n--canvas: var(--documentation-test-canvas);\n--documentation-test-canvas: var(--documentation-test-color);\n--documentation-test-color: #123456;\n}`;
+  const nextCss = `${sources.styleCss}\n:where([data-theme="dark"]) {\n--canvas: var(--documentation-test-canvas);\n--documentation-test-canvas: var(--documentation-test-color);\n--documentation-test-color: #123456;\n}`;
   const next = { ...sources, styleCss: nextCss };
   assert.throws(() => checkTokenDocumentation(next, markdown), /npm run docs:tokens/);
   const generated = syncTokenDocumentation(next, markdown);

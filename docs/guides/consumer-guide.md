@@ -75,13 +75,15 @@ import '@idenflu/idf-ui-react/styles.css';
 import './overrides.css'; // 앱 CSS는 항상 마지막
 ```
 
-다크 테마는 문서 루트에 `data-theme="dark"`를 지정합니다. 앱이 테마 선택과 저장을 관리하며 CSS는 함께 배포하는 폰트·아이콘을 상대 경로로 참조합니다. 테마마다 다른 값은 `:root[data-theme="dark"]`에 지정합니다.
+다크 테마는 문서 루트나 다크로 표시할 영역에 `data-theme="dark"`를 지정합니다. 앱이 테마 선택과 저장을 관리하며 CSS는 함께 배포하는 폰트·아이콘을 상대 경로로 참조합니다. 테마마다 다른 값은 `[data-theme="dark"]`에 지정합니다.
 
 ### 다크 테마 적용
 
-`styles.css`는 `<html>`에 `data-theme="dark"`가 있을 때 다크 색상을 사용하고, 속성이 없거나 다른 값이면 라이트 색상을 사용합니다. 하위 요소의 `data-theme`는 읽지 않으므로 화면 일부만 다른 테마로 바꾸지 않습니다. 운영체제 설정(`prefers-color-scheme`)을 자동으로 따르지 않으므로 기본값과 저장한 선택을 앱이 정해 속성에 반영합니다.
+`styles.css`는 `data-theme="dark"`가 있는 요소와 그 하위 요소에 다크 색상을 사용합니다. `<html>`에 지정하면 화면 전체, 패널이나 미리보기 영역에 지정하면 그 영역만 다크가 됩니다. 속성이 없거나 다른 값이면 라이트 색상을 사용합니다. 다크 영역 안에 `data-theme="light"`로 라이트 영역을 다시 두는 중첩은 지원하지 않습니다.
 
-패키지 CSS는 `color-scheme`을 지정하지 않습니다. 패키지 목록·팝업의 스크롤바와 앱의 기본 폼 컨트롤 같은 브라우저 UI가 테마와 맞도록 앱 CSS에서 같은 조건으로 지정합니다.
+운영체제 설정(`prefers-color-scheme`)은 CSS가 직접 따르지 않습니다. 아래 스크립트처럼 앱이 기본값과 저장한 선택을 정해 속성에 반영하므로 테마를 바꾸는 경로가 하나로 유지되고, 스크립트와 앱 코드도 현재 테마를 같은 속성에서 읽습니다.
+
+패키지 CSS는 `color-scheme`을 지정하지 않습니다. 패키지 목록·팝업의 스크롤바와 앱의 기본 폼 컨트롤 같은 브라우저 UI가 테마와 맞도록 앱 CSS에서 같은 조건으로 지정합니다. `[data-theme="dark"]`로 지정하면 일부 영역에만 다크를 적용해도 그 영역의 브라우저 UI가 함께 바뀝니다.
 
 ```css
 /* app.css: styles.css 다음에 불러옵니다. */
@@ -89,7 +91,7 @@ import './overrides.css'; // 앱 CSS는 항상 마지막
   color-scheme: light;
 }
 
-:root[data-theme="dark"] {
+[data-theme="dark"] {
   color-scheme: dark;
 }
 ```
@@ -110,7 +112,7 @@ import './overrides.css'; // 앱 CSS는 항상 마지막
 </script>
 ```
 
-테마를 바꿀 때도 같은 두 값을 갱신하고 선택을 저장합니다.
+테마를 바꿀 때도 같은 두 값을 갱신하고 선택을 저장합니다. 저장한 선택이 없는 동안 운영체제 설정이 바뀌는 것도 따르려면 `matchMedia`의 변경을 구독합니다.
 
 ```ts
 export function applyTheme(theme: 'light' | 'dark') {
@@ -119,7 +121,21 @@ export function applyTheme(theme: 'light' | 'dark') {
   root.style.colorScheme = theme;
   try { localStorage.setItem('theme', theme); } catch {}
 }
+
+const system = matchMedia('(prefers-color-scheme: dark)');
+system.addEventListener('change', event => {
+  let saved = null;
+  try { saved = localStorage.getItem('theme'); } catch {}
+  if (saved === 'light' || saved === 'dark') return;
+  const theme = event.matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.style.colorScheme = theme;
+});
 ```
+
+#### 다크 영역의 변수
+
+다크 색상 변수와 이를 참조하는 `--text-accent`·`--border-accent`·`--border-danger`·`--control-*` 색 변수는 다크 영역마다 다시 선언합니다. `:root[data-theme="dark"]`에 지정한 값은 `<html>` 전체가 다크일 때만 적용되므로 일부 영역의 다크에도 적용하려면 `[data-theme="dark"]`에 지정합니다. `:root`에만 지정한 색 변수는 다크 영역 안에서 패키지의 다크 값으로 바뀝니다.
 
 ### 적용 범위
 
@@ -127,7 +143,7 @@ export function applyTheme(theme: 'light' | 'dark') {
 
 | 범위 | 지정 위치 | 예 |
 | --- | --- | --- |
-| 앱 전체 | `:root`, `:root[data-theme="dark"]` | 모서리·포커스 색 통일 |
+| 앱 전체 | `:root`, `[data-theme="dark"]` | 모서리·포커스 색 통일 |
 | 특정 영역 | 상위 요소의 클래스 | 필터 영역의 컨트롤 높이 축소 |
 | 개별 컴포넌트 | `className`, `containerClassName`, `classNames.root` | 강조 버튼 하나의 배경 |
 | 내부 요소 | `classNames`의 각 키 | Select 트리거만 다른 모서리 |
@@ -139,7 +155,7 @@ export function applyTheme(theme: 'light' | 'dark') {
   --focus: #6d28d9;
 }
 
-:root[data-theme="dark"] {
+[data-theme="dark"] {
   --focus: #c4b5fd;
 }
 
@@ -182,7 +198,7 @@ export function applyTheme(theme: 'light' | 'dark') {
 
 ### 레이어·모션·그림자 변수
 
-쌓임 순서는 `--z-*`, 전환 시간과 곡선은 `--motion-*`, 떠 있는 표면의 그림자는 `--shadow-*`로 조정합니다. 기본값과 적용 대상은 [레이어·모션·그림자](../reference/react-components.md#레이어모션그림자)에 있습니다. 그림자는 테마마다 값이 다르므로 다크 값은 `:root[data-theme="dark"]`에 따로 지정합니다.
+쌓임 순서는 `--z-*`, 전환 시간과 곡선은 `--motion-*`, 떠 있는 표면의 그림자는 `--shadow-*`로 조정합니다. 기본값과 적용 대상은 [레이어·모션·그림자](../reference/react-components.md#레이어모션그림자)에 있습니다. 그림자는 테마마다 값이 다르므로 다크 값은 `[data-theme="dark"]`에 따로 지정합니다.
 
 모달 Dialog·Drawer와 Popover·DropdownMenu·Select·Tooltip·날짜·시간 팝업은 브라우저가 지원하면 최상위 레이어에 표시되어 앱의 z-index와 관계없이 위에 놓입니다. z-index 변수는 Toast, 모달이 아닌 Dialog·Drawer와 Popover API를 지원하지 않는 브라우저의 팝업 순서에 적용됩니다. 앱의 고정 헤더에는 `--z-sticky`를 사용하면 패키지 팝업과 Toast 아래에 놓입니다.
 
@@ -193,7 +209,7 @@ export function applyTheme(theme: 'light' | 'dark') {
   --motion-fast: 80ms;
 }
 
-:root[data-theme="dark"] {
+[data-theme="dark"] {
   --shadow-popup: 0 6px 20px rgb(0 0 0 / 48%);
 }
 

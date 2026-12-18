@@ -57,7 +57,7 @@ test('shared control tokens are declared on the document root only', () => {
     const selectors = selectorsOf(name);
     assert.ok(selectors.length, `${name} has a package default`);
     for (const selector of selectors) {
-      assert.match(selector, /^(?::root|:where\(:root(?:\[data-theme="dark"\])?\))$/, `${name} is declared only on the root, not on ${selector}`);
+      assert.match(selector, /^(?::root|:where\(:root\)|:where\(\[data-theme="dark"\]\))$/, `${name} is declared only on the root or a dark area, not on ${selector}`);
     }
     assert.match(css, new RegExp(`var\\(${name}\\)`), `${name} is read by components`);
   }
@@ -78,7 +78,7 @@ test('Button, field and Select resolve private values where they are drawn', () 
   const onColor = selectorsOf('--text-on-color').filter(selector => selector.includes('idsButton')).map(selector => selector.replace(/\s+/g, ' ')).sort();
   assert.deepEqual(onColor, [
     '.idsButton-default & :where(.idsSpinner-inverse, .idsNovaSpinner-inverse)',
-    ':where(:root[data-theme="dark"]) .idsButton-danger:where(.idsButton-default):active:not(:disabled)',
+    ':where([data-theme="dark"]) .idsButton-danger:where(.idsButton-default):active:not(:disabled)',
   ]);
   assert.match(css, /:where\(\.idsSpinner-inverse, \.idsNovaSpinner-inverse\) \{\s*--text-on-color: currentColor;/);
   // Select without size has no data-size, so its padding keeps the md default.
@@ -100,11 +100,11 @@ test('layer, motion and shadow scales are root defaults, and shadows have a dark
     assert.ok(selectors.length, `${name} has a package default`);
     for (const selector of selectors) {
       // :where() lets an app :root value win regardless of import order.
-      assert.match(selector, /^:where\(:root(?:\[data-theme="dark"\])?\)$/, `${name} is declared only on the root, not on ${selector}`);
+      assert.match(selector, /^:where\((?::root|\[data-theme="dark"\])\)$/, `${name} is declared only on the root or a dark area, not on ${selector}`);
     }
   }
   for (const name of ['--shadow-popup', '--shadow-toast', '--shadow-dialog']) {
-    assert.deepEqual(selectorsOf(name), [':where(:root)', ':where(:root[data-theme="dark"])'], `${name} is tuned for the dark canvas`);
+    assert.deepEqual(selectorsOf(name), [':where(:root)', ':where([data-theme="dark"])'], `${name} is tuned for the dark canvas`);
   }
 });
 

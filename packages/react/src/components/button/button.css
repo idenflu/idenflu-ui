@@ -98,7 +98,7 @@
  * Dark tints start between the lightest and lighter steps, and the light
  * accent label already reads on the pressed tint.
  */
-:where(:root[data-theme="dark"]) .idsButton-primary {
+:where([data-theme="dark"]) .idsButton-primary {
   --_button-text-pressed: var(--button-text-pressed, var(--_button-text));
   --_button-tint-hover: var(
     --button-tint-hover,
@@ -106,7 +106,7 @@
   );
 }
 
-:where(:root[data-theme="dark"]) .idsButton-danger {
+:where([data-theme="dark"]) .idsButton-danger {
   --_button-text-pressed: var(--button-text-pressed, var(--_button-text));
   --_button-tint-hover: var(
     --button-tint-hover,
@@ -119,7 +119,7 @@
  * 4.5:1. The low specificity lets rules that recolor the fill and
  * --text-on-color together keep their own pair, and --button-text still wins.
  */
-:where(:root[data-theme="dark"])
+:where([data-theme="dark"])
   .idsButton-danger:where(.idsButton-default):active:not(:disabled) {
   --text-on-color: var(--color-white);
 }

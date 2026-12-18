@@ -76,7 +76,7 @@ import '@idenflu/idf-ui-react/styles.css';
 
 ### 스타일 조정
 
-앱의 재정의 CSS는 패키지 스타일을 모두 불러온 뒤에 적용합니다. 다크 테마는 문서 루트에 `data-theme="dark"`를 설정하고, 스크롤바 같은 브라우저 UI도 맞추려면 앱 CSS에서 `color-scheme`을 함께 지정합니다([다크 테마 적용](https://github.com/idenflu/idenflu-ui/blob/main/docs/guides/consumer-guide.md#다크-테마-적용)). 패키지는 공개 CSS 변수를 기본값과 함께 읽기만 하므로 `:root`에 지정하면 앱 전체, 상위 요소에 지정하면 그 영역, `className`에 지정하면 해당 컴포넌트에만 적용됩니다. `!important`나 내부 클래스 선택자는 필요하지 않습니다.
+앱의 재정의 CSS는 패키지 스타일을 모두 불러온 뒤에 적용합니다. 다크 테마는 문서 루트나 다크로 표시할 영역에 `data-theme="dark"`를 설정하고, 스크롤바 같은 브라우저 UI도 맞추려면 앱 CSS에서 `color-scheme`을 함께 지정합니다([다크 테마 적용](https://github.com/idenflu/idenflu-ui/blob/main/docs/guides/consumer-guide.md#다크-테마-적용)). 패키지는 공개 CSS 변수를 기본값과 함께 읽기만 하므로 `:root`에 지정하면 앱 전체, 상위 요소에 지정하면 그 영역, `className`에 지정하면 해당 컴포넌트에만 적용됩니다. `!important`나 내부 클래스 선택자는 필요하지 않습니다.
 
 ```tsx
 import '@idenflu/idf-ui-react/styles.css';
@@ -90,7 +90,7 @@ import './overrides.css';
   --focus: #6d28d9;      /* 키보드 포커스 링 */
 }
 
-:root[data-theme="dark"] {
+[data-theme="dark"] {
   --focus: #c4b5fd;
 }
 
