@@ -46,7 +46,7 @@ const markup = renderToStaticMarkup(h(React.Fragment, null,
     h(C.Button, {className:'brandOutline', variant:'outline'}, '브랜드 외곽'),
     h(C.Button, {className:'brightButton', id:'bright'}, '처리 중',
       h(C.Spinner, {color:'inverse', size:'sm', label:'링 표시'}),
-      h(C.Spinner, {variant:'nova', color:'inverse', size:'sm', label:'노바 표시'}),
+      h(C.Spinner, {variant:'bars', color:'inverse', size:'sm', label:'막대 표시'}),
       h(C.Badge, {color:'danger', variant:'fill'}, '3')),
     h(C.Badge, {color:'danger', variant:'fill', id:'outsideBadge'}, '오류'),
     h(C.TextField, {label:'메모', classNames:{root:'customField'}}),
@@ -198,16 +198,16 @@ test('Button tokens set the default, hover, pressed and outline colors without r
       return {
         background:style(node).backgroundColor, label:style(node).color,
         ring:style(node.querySelector('.idsSpinner-ring')).borderTopColor,
-        nova:style(node.querySelector('.idsNovaSpinner-root path')).fill,
+        bars:style(node.querySelector('.idsSpinner-bars > .idsSpinner-mark')).backgroundColor,
         badge:style(node.querySelector('.idsBadge-root')).color,
       };
     });
     const {['text-on-color']: onColor} = await resolve(scope(page, 'individual'), ['text-on-color']);
     expect(onColor, `${theme} package on-color`).toBe(theme === 'dark' ? 'rgb(29, 29, 29)' : rgb.white);
-    expect(await onFill(), `${theme} inverse spinners on a custom fill`).toEqual({background:rgb.bright, label:rgb.ink, ring:rgb.ink, nova:rgb.ink, badge:onColor});
+    expect(await onFill(), `${theme} inverse spinners on a custom fill`).toEqual({background:rgb.bright, label:rgb.ink, ring:rgb.ink, bars:rgb.ink, badge:onColor});
     await center(page, bright);
     await page.mouse.down();
-    expect(await onFill(), `${theme} pressed spinners follow --button-text-pressed`).toEqual({background:'rgb(204, 187, 47)', label:rgb.plum, ring:rgb.plum, nova:rgb.plum, badge:onColor});
+    expect(await onFill(), `${theme} pressed spinners follow --button-text-pressed`).toEqual({background:'rgb(204, 187, 47)', label:rgb.plum, ring:rgb.plum, bars:rgb.plum, badge:onColor});
     await page.mouse.up();
     await page.mouse.move(0, 0);
     expect((await paint(scope(page, 'individual').locator('#outsideBadge'))).color, `${theme} Badge outside Buttons`).toBe(onColor);

@@ -77,10 +77,10 @@ test('Button, field and Select resolve private values where they are drawn', () 
   // Inverse spinners on a fill follow the current label; other content keeps the inherited on-color.
   const onColor = selectorsOf('--text-on-color').filter(selector => selector.includes('idsButton')).map(selector => selector.replace(/\s+/g, ' ')).sort();
   assert.deepEqual(onColor, [
-    '.idsButton-default & :where(.idsSpinner-inverse, .idsNovaSpinner-inverse)',
+    '.idsButton-default & :where(.idsSpinner-inverse)',
     ':where(:root[data-theme="dark"]) .idsButton-danger:where(.idsButton-default):active:not(:disabled)',
   ]);
-  assert.match(css, /:where\(\.idsSpinner-inverse, \.idsNovaSpinner-inverse\) \{\s*--text-on-color: currentColor;/);
+  assert.match(css, /:where\(\.idsSpinner-inverse\) \{\s*--text-on-color: currentColor;/);
   // Select without size has no data-size, so its padding keeps the md default.
   assert.match(css, /--_select-padding: var\(--control-padding-inline, var\(--space-03\)\);/);
   for (const removedValue of ['--_select-background', '--_select-radius']) {

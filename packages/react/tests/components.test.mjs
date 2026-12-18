@@ -10,7 +10,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
 const { act } = React;
-const { TextField, Checkbox, Switch, Select, SearchSelect, MultiSelect, Tabs, Tree, Segmented, Spinner, NovaSpinner, CircleProgress, SegmentedProgress, Toast, Divider, Tooltip, Chip, Table, TableContainer, TableHeader, TableBody, TableFooter, TableRow, TableHeaderCell, TableCell, Icon } = await import('../dist/index.js');
+const { TextField, Checkbox, Switch, Select, SearchSelect, MultiSelect, Tabs, Tree, Segmented, Spinner, CircleProgress, SegmentedProgress, Toast, Divider, Tooltip, Chip, Table, TableContainer, TableHeader, TableBody, TableFooter, TableRow, TableHeaderCell, TableCell, Icon } = await import('../dist/index.js');
 const h = React.createElement;
 
 function fixture() {
@@ -238,24 +238,6 @@ test('Closable Chip keeps only a remove button when action props are supplied', 
     assert.ok(remove.disabled);
     await click(remove);
     assert.deepEqual([clicked,captured,removed],[0,0,1]);
-  } finally { await f.dispose(); }
-});
-
-test('NovaSpinner provides a single accessible status and supports the existing Spinner API', async () => {
-  const f = fixture();
-  try {
-    await f.render(h(NovaSpinner,{size:64,label:'프로젝트를 준비하는 중','data-operation':'prepare'}));
-    const status = f.container.querySelector('[role="status"]');
-    assert.equal(f.container.querySelectorAll('[role="status"]').length,1);
-    assert.equal(status.getAttribute('aria-label'),'프로젝트를 준비하는 중');
-    assert.equal(status.getAttribute('data-operation'),'prepare');
-    assert.equal(status.querySelector('svg').getAttribute('aria-hidden'),'true');
-    assert.equal(status.querySelector('svg').getAttribute('focusable'),'false');
-    assert.equal(status.style.getPropertyValue('--nova-spinner-size'),'64px');
-    await f.render(h(Spinner,{variant:'nova',size:'sm','aria-hidden':true}));
-    const compact = f.container.querySelector('.idsNovaSpinner-root');
-    assert.equal(compact.style.getPropertyValue('--nova-spinner-size'),'16px');
-    assert.equal(compact.getAttribute('aria-hidden'),'true');
   } finally { await f.dispose(); }
 });
 

@@ -10,8 +10,9 @@ async function main() {
   const { renderToString } = require('react-dom/server');
   const components = format === 'esm' ? await import('@idenflu/idf-ui-react') : require('@idenflu/idf-ui-react');
   const icons = format === 'esm' ? await import('@idenflu/idf-ui-react/icons') : require('@idenflu/idf-ui-react/icons');
-  const { Button, Select, Grid, GridItem, Dialog, DataGrid, NovaSpinner } = components;
-  assert.ok([Button, Select, Grid, GridItem, Dialog, DataGrid, NovaSpinner, icons.SearchIcon].every(Boolean));
+  const { Button, Select, Grid, GridItem, Dialog, DataGrid } = components;
+  assert.ok([Button, Select, Grid, GridItem, Dialog, DataGrid, icons.SearchIcon].every(Boolean));
+  assert.equal(components.NovaSpinner, undefined, 'NovaSpinner was removed in 0.18.0');
   const installedRoot = dirname(require.resolve('@idenflu/idf-ui-react/package.json'));
   const fromInstalled = createRequire(require.resolve('@idenflu/idf-ui-react'));
   assert.equal(fromInstalled('react'), React, 'the package shares the consumer React instance');

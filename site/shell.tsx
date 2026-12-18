@@ -123,6 +123,16 @@ const buttonSectionAliases: Partial<
     section: "button-size-title",
   },
 };
+// Spinner numbered its sections after two NOVA sections until NovaSpinner was removed in 0.18.0.
+const spinnerSectionAliases: Partial<Record<string, string>> = {
+  "doc-components-spinner-section-1": "spinner-variants-title",
+  "doc-components-spinner-section-2": "spinner-variants-title",
+  "doc-components-spinner-section-3": "spinner-variants-title",
+  "doc-components-spinner-section-4": "spinner-sizes-title",
+  "doc-components-spinner-section-5": "spinner-colors-title",
+  "spinner-nova-colors": "spinner-colors-title",
+  "spinner-nova-colors-title": "spinner-colors-title",
+};
 // An unknown hash renders a not-found document at the requested address instead of silently jumping to Overview.
 export const notFoundRouteId = "not-found";
 const notFoundRoute = (requested: string): DocumentRoute => ({
@@ -174,6 +184,9 @@ function resolveRoute() {
       "-"
     )}-section-${targetIndex}`;
   }
+  if (destination === "components/spinner" && destinationSection)
+    destinationSection =
+      spinnerSectionAliases[destinationSection] ?? destinationSection;
   return route
     ? { ...route, section: destinationSection }
     : notFoundRoute(location.hash.replace(/^#\/?/, ""));

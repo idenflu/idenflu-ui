@@ -2268,13 +2268,7 @@
         "optional": true
       },
       "variant": {
-        "type": "\"bars\" | \"dots\" | \"dual\" | \"nova\" | \"ring\" | undefined",
-        "optional": true
-      }
-    },
-    "NovaSpinner": {
-      "label": {
-        "type": "string | undefined",
+        "type": "\"bars\" | \"dots\" | \"dual\" | \"ring\" | undefined",
         "optional": true
       }
     },

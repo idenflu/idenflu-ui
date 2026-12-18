@@ -9,7 +9,7 @@ for (const name of ['window', 'document', 'navigator', 'HTMLElement', 'Node', 'E
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
-const { Spinner, NovaSpinner } = await import('../dist/index.js');
+const { Spinner } = await import('../dist/index.js');
 const { act, createElement: h } = React;
 after(() => dom.window.close());
 
@@ -21,49 +21,30 @@ async function render(element) {
   return { container, async dispose() { await act(async () => root.unmount()); container.remove(); } };
 }
 
-const novaClass = node => [...node.classList].filter(name => /^idsNovaSpinner-(brand|neutral|inverse)$/.test(name));
-
-test('Spinner nova colors use the matching NovaSpinner variant instead of an HTML color attribute', async () => {
-  for (const [color, variant] of [[undefined, 'brand'], ['primary', 'brand'], ['neutral', 'neutral'], ['inverse', 'inverse']]) {
-    const wrapper = await render(h('div', null,
-      h(Spinner, { variant: 'nova', color, label: `${variant} 로딩`, 'data-kind': 'spinner' }),
-      h(NovaSpinner, { size: 24, variant, label: `${variant} 직접 로딩`, 'data-kind': 'nova' })));
+test('Spinner colors map to their classes instead of an HTML color attribute', async () => {
+  for (const [color, expected] of [[undefined, 'primary'], ['primary', 'primary'], ['neutral', 'neutral'], ['inverse', 'inverse']]) {
+    const wrapper = await render(h(Spinner, { color, label: `${expected} 로딩` }));
     try {
-      const spinner = wrapper.container.querySelector('[data-kind="spinner"]');
-      const direct = wrapper.container.querySelector('[data-kind="nova"]');
-      assert.deepEqual(novaClass(spinner), [`idsNovaSpinner-${variant}`], String(color));
-      assert.equal(spinner.className, direct.className, String(color));
+      const spinner = wrapper.container.querySelector('[role="status"]');
+      assert.deepEqual([...spinner.classList].filter(name => /^idsSpinner-(primary|neutral|inverse)$/.test(name)), [`idsSpinner-${expected}`], String(color));
       assert.equal(spinner.hasAttribute('color'), false, String(color));
-      assert.equal(spinner.style.getPropertyValue('--nova-spinner-size'), direct.style.getPropertyValue('--nova-spinner-size'));
-      assert.equal(spinner.getAttribute('role'), 'status');
-      assert.equal(spinner.getAttribute('aria-label'), `${variant} 로딩`);
+      assert.equal(spinner.getAttribute('aria-label'), `${expected} 로딩`);
     } finally { await wrapper.dispose(); }
   }
 });
 
-test('Spinner nova keeps size, speed, label and passthrough props for every color', async () => {
-  const wrapper = await render(h('div', null, ...[['sm', 16], ['md', 24], ['lg', 32]].map(([size, pixels]) =>
-    h(Spinner, { key: size, variant: 'nova', color: 'inverse', size, speed: 900, label: `${pixels}px 처리 중`, className: 'custom', 'aria-hidden': true, 'data-size': size }))));
+test('Spinner keeps size, speed, label and passthrough props for every variant', async () => {
+  const variants = ['ring', 'dual', 'dots', 'bars'];
+  const wrapper = await render(h('div', null, ...variants.map(variant =>
+    h(Spinner, { key: variant, variant, color: 'inverse', size: 'lg', speed: 900, label: `${variant} 처리 중`, className: 'custom', 'aria-hidden': true, 'data-variant': variant }))));
   try {
-    for (const [size, pixels] of [['sm', 16], ['md', 24], ['lg', 32]]) {
-      const spinner = wrapper.container.querySelector(`[data-size="${size}"]`);
-      assert.equal(spinner.style.getPropertyValue('--nova-spinner-size'), `${pixels}px`);
+    for (const variant of variants) {
+      const spinner = wrapper.container.querySelector(`[data-variant="${variant}"]`);
+      assert.equal(spinner.className, `idsSpinner-root idsSpinner-lg idsSpinner-inverse idsSpinner-${variant} custom`);
       assert.equal(spinner.style.getPropertyValue('--spinner-duration'), '900ms');
-      assert.equal(spinner.getAttribute('aria-label'), `${pixels}px 처리 중`);
+      assert.equal(spinner.getAttribute('aria-label'), `${variant} 처리 중`);
       assert.equal(spinner.getAttribute('aria-hidden'), 'true');
-      assert.ok(spinner.classList.contains('custom'));
-      assert.ok(spinner.classList.contains('idsNovaSpinner-inverse'));
+      assert.equal(spinner.querySelectorAll('.idsSpinner-mark').length, variant === 'dots' || variant === 'bars' ? 3 : 0);
     }
-  } finally { await wrapper.dispose(); }
-});
-
-test('Spinner falls back to the brand palette for an unknown nova color and keeps other variants unchanged', async () => {
-  const wrapper = await render(h('div', null,
-    h(Spinner, { variant: 'nova', color: 'toString', 'data-kind': 'unknown' }),
-    h(Spinner, { variant: 'ring', color: 'neutral', 'data-kind': 'ring' })));
-  try {
-    assert.deepEqual(novaClass(wrapper.container.querySelector('[data-kind="unknown"]')), ['idsNovaSpinner-brand']);
-    const ring = wrapper.container.querySelector('[data-kind="ring"]');
-    assert.equal(ring.className, 'idsSpinner-root idsSpinner-md idsSpinner-neutral idsSpinner-ring');
   } finally { await wrapper.dispose(); }
 });

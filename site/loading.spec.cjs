@@ -14,7 +14,7 @@ test('Spinner and Skeleton have separate documents and keep legacy loading links
   await expect(code).toContainText('export function SpinnerExample');
 
   await page.goto(site + 'components/loading?section=doc-components-loading-section-4');
-  await expect(page).toHaveURL(/#\/components\/spinner\?section=doc-components-spinner-section-3$/);
+  await expect(page).toHaveURL(/#\/components\/spinner\?section=spinner-variants-title$/);
   await expect(page.getByRole('heading', {level:2, name:'스피너', exact:true})).toBeFocused();
 
   await page.goto(site + 'components/loading?section=doc-components-loading-section-3');
@@ -47,77 +47,19 @@ test('Spinner and Skeleton have separate documents and keep legacy loading links
   await expect(page.getByRole('heading', {level:1})).toBeFocused();
 });
 
-test('NOVA spinners animate at the requested sizes and remain within the viewport', {tag:'@mobile'}, async ({page}) => {
-  await page.goto('/index.html#/components/spinner');
-  const orbit = page.getByRole('status',{name:'NOVA 궤도 로딩 중',exact:true});
-  const mark = page.getByRole('status',{name:'NOVA 로고 로딩 중',exact:true});
-  await expect(orbit).toBeVisible(); await expect(mark).toBeVisible();
-  expect((await orbit.boundingBox()).width).toBe(96);
-  await expect(orbit.locator('.idsNovaSpinner-arc')).not.toHaveCSS('animation-name','none');
-  await expect(mark.locator('svg')).toHaveAttribute('aria-hidden','true');
-  for (const size of [24,48,72]) {
-    const loader = page.getByRole('status',{name:`NOVA ${size}px 로딩 중`,exact:true});
-    const bounds = await loader.boundingBox();
-    expect(bounds.width).toBe(size); expect(bounds.height).toBe(size);
+test('Spinner links shared before NovaSpinner was removed open the matching section', async ({page}) => {
+  const site = '/index.html#/components/spinner';
+  for (const [section, canonical, heading] of [
+    ['doc-components-spinner-section-1', 'spinner-variants-title', '스피너'],
+    ['doc-components-spinner-section-3', 'spinner-variants-title', '스피너'],
+    ['doc-components-spinner-section-4', 'spinner-sizes-title', '사이즈'],
+    ['doc-components-spinner-section-5', 'spinner-colors-title', '색상과 사용 예시'],
+    ['spinner-nova-colors-title', 'spinner-colors-title', '색상과 사용 예시'],
+  ]) {
+    await page.goto(`${site}?section=${section}`);
+    await expect(page).toHaveURL(new RegExp(`#/components/spinner\\?section=${canonical}$`));
+    await expect(page.getByRole('heading', {level:2, name:heading, exact:true})).toBeFocused();
   }
-  expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
-});
-
-test('NOVA spinners honor reduced motion while keeping their loading description', async ({page}) => {
-  await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto('/index.html#/components/spinner');
-  const orbit = page.getByRole('status',{name:'NOVA 궤도 로딩 중',exact:true});
-  await expect(orbit).toBeVisible();
-  await expect(orbit.locator('.idsNovaSpinner-arc')).toHaveCSS('animation-name','none');
-  for (const facet of await orbit.locator('.idsNovaSpinner-facet').all()) {
-    await expect(facet).toHaveCSS('animation-name','none');
-    await expect(facet).toHaveCSS('opacity','1');
-  }
-  await page.emulateMedia({reducedMotion:'no-preference'});
-  await expect(orbit.locator('.idsNovaSpinner-arc')).not.toHaveCSS('animation-name','none');
-});
-
-test('Spinner nova colors follow the matching NovaSpinner variants on each background', {tag:['@mobile','@theme']}, async ({page}) => {
-  await page.goto('/index.html#/components/spinner');
-  const section = page.locator('#spinner-nova-colors');
-  const paint = locator => locator.evaluate(root => ({
-    color:getComputedStyle(root).color,
-    facets:[...root.querySelectorAll('.idsNovaSpinner-facet')].map(facet => getComputedStyle(facet).fill),
-  }));
-  const brand = await paint(section.getByRole('status',{name:'NovaSpinner brand 로딩 중',exact:true}));
-  expect(brand.color).toBe('rgb(38, 110, 225)');
-  for (const [color, variant] of [['primary','brand'],['neutral','neutral'],['inverse','inverse']]) {
-    const spinner = section.getByRole('status',{name:`Spinner ${color} 색 NOVA 로딩 중`,exact:true});
-    const nova = section.getByRole('status',{name:`NovaSpinner ${variant} 로딩 중`,exact:true});
-    await expect(spinner).toHaveClass(new RegExp(`(^|\\s)idsNovaSpinner-${variant}(\\s|$)`));
-    expect(await spinner.getAttribute('class')).toBe(await nova.getAttribute('class'));
-    const bounds = await spinner.boundingBox();
-    expect(bounds.width).toBe(32); expect(bounds.height).toBe(32);
-    const actual = await paint(spinner);
-    expect(actual).toEqual(await paint(nova));
-    if (color !== 'primary') expect(actual.color, color).not.toBe(brand.color);
-  }
-  // Inverse marks use the readable text color of the inverse surface, not the brand blue.
-  const inverse = section.locator('[data-nova-color="inverse"] .site-inverse');
-  const inverseColors = await inverse.evaluate(stage => ({
-    spinner:getComputedStyle(stage.querySelector('.idsNovaSpinner-root')).color,
-    expected:(() => { const probe = document.createElement('span'); probe.style.color = 'var(--text-on-color)'; stage.append(probe); const value = getComputedStyle(probe).color; probe.remove(); return value; })(),
-    background:getComputedStyle(stage).backgroundColor,
-  }));
-  expect(inverseColors.spinner).toBe(inverseColors.expected);
-  expect(inverseColors.spinner).not.toBe(inverseColors.background);
-  await expect(section.getByRole('region',{name:'NOVA 변형 색상 예시 코드'})).toContainText('color="inverse"');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-    await page.evaluate(() => document.documentElement.clientWidth),
-  );
-});
-
-test('NOVA button loading prevents duplicate activation and reports completion', async ({page}) => {
-  await page.goto('/index.html#/components/spinner');
-  await page.getByRole('button',{name:'예제 작업 시작',exact:true}).click();
-  const pending = page.getByRole('button',{name:'처리 중',exact:true});
-  await expect(pending).toBeDisabled(); await expect(pending).toHaveAttribute('aria-busy','true');
-  await expect(pending.locator('.idsNovaSpinner-root')).toHaveAttribute('aria-hidden','true');
-  await expect(page.getByText('예제 작업을 완료했습니다.',{exact:true})).toBeVisible();
-  await expect(page.getByRole('button',{name:'예제 작업 시작',exact:true})).toBeEnabled();
+  await expect(page.locator('.idsNovaSpinner-root')).toHaveCount(0);
+  await expect(page.getByRole('region', {name:'React 사용 예시 코드'})).not.toContainText('Nova');
 });

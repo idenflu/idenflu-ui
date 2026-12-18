@@ -149,7 +149,7 @@
    * follow the current label instead, including --button-text and the pressed
    * label. Other content keeps the inherited --text-on-color.
    */
-  & :where(.idsSpinner-inverse, .idsNovaSpinner-inverse) {
+  & :where(.idsSpinner-inverse) {
     --text-on-color: currentColor;
   }
 

@@ -99,7 +99,6 @@ const contracts = {
   SlideTitle: "Pick<ComponentProps<typeof UI.SlideTitle>, 'as' | 'size' | 'weight' | 'align'>",
   Skeleton: "Pick<ComponentProps<typeof UI.Skeleton>, 'variant' | 'width' | 'height' | 'animation'>",
   Spinner: "Pick<ComponentProps<typeof UI.Spinner>, 'label' | 'variant' | 'size' | 'color' | 'speed'>",
-  NovaSpinner: "Pick<ComponentProps<typeof UI.NovaSpinner>, 'label'>",
   Stepper: "Pick<ComponentProps<typeof UI.Stepper>, 'steps' | 'currentStep'>",
   Grid: "Pick<ComponentProps<typeof UI.Grid>, 'columns' | 'gap' | 'rowGap' | 'columnGap' | 'alignItems' | 'justifyItems' | 'ref'>",
   GridItem: "Pick<ComponentProps<typeof UI.GridItem>, 'colSpan' | 'rowSpan' | 'alignSelf' | 'justifySelf'>",
@@ -215,14 +214,7 @@ ${names.map((name, index) => `type Contract${index}${name.includes('<T>') ? '<T>
 // Props a component declares in the package, as opposed to the native HTML and React
 // attributes it inherits. A Pick contract must list each of them; a prop that is deliberately
 // left out of the reference tables needs an entry here with the reason.
-export const contractExclusions = {
-  NovaSpinner: {
-    appearance: '0.18.0에서 NovaSpinner를 제거한다(#5).',
-    size: '0.18.0에서 NovaSpinner를 제거한다(#5).',
-    speed: '0.18.0에서 NovaSpinner를 제거한다(#5).',
-    variant: '0.18.0에서 NovaSpinner를 제거한다(#5).',
-  },
-};
+export const contractExclusions = {};
 
 /** Own props of every Pick contract's base type that the contract does not list. */
 export function collectMissingOwnProperties({entryPath = resolve(packageRoot, 'dist/index.d.ts'), definitions = contracts, exclusions = contractExclusions} = {}) {

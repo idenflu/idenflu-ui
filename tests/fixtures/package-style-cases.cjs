@@ -25,7 +25,6 @@ function createCases() {
     ['circle-progress', '.idsCircleProgress-root', h(C.CircleProgress, {value:60,label:'전체 진행률'})],
     ['segmented-progress', '.idsSegmentedProgress-root', h(C.SegmentedProgress, {value:2,total:4,label:'등록 단계'})],
     ['spinner', '.idsSpinner-root', h(C.Spinner, {label:'로딩'})],
-    ['nova-spinner', '.idsNovaSpinner-root', h(C.NovaSpinner, {size:32,label:'처리 중'})],
     ['skeleton', '.idsSkeleton-root', h(C.Skeleton, {style:{width:120,height:16}})],
     ['avatar', '.idsAvatar-root', h(C.Avatar, null, '김')],
     ['card', '.idsCard-root', h(C.Card, null, h(C.CardTitle,null,'프로젝트'), h(C.CardDescription,null,'작업 설명'))],

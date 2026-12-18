@@ -20,7 +20,6 @@
 - [NumberField·DatePicker·DateRangePicker](#numberfielddatepickerdaterangepicker)
 - [DateTimePicker·DateTimeRangePicker](#datetimepickerdatetimerangepicker)
 - [중첩 팝업](#중첩-팝업)
-- [NovaSpinner](#novaspinner)
 - [Skeleton](#skeleton)
 - [Select·SearchSelect·MultiSelect](#selectsearchselectmultiselect)
 - [Tree](#tree)
@@ -106,7 +105,7 @@
 - 선택: `Select`, `SearchSelect`, `MultiSelect`, `Checkbox`, `Radio`, `Switch`, `Segmented`, `Chip`
 - 탐색과 정보: `Tabs`, `Tree`, `Accordion`, `List`, `Table`, `DataGrid`, `Pagination`, `Stepper`, `Card`, `Avatar`, `Icon`, `Divider`
 - 레이아웃: `Grid`, `GridItem`
-- 피드백과 오버레이: `Badge`, `Alert`, `Progress`, `Spinner`, `NovaSpinner`, `Skeleton`, `Dialog`, `Drawer`, `Toast`, `Tooltip`, `Popover`, `DropdownMenu`, `Slides`
+- 피드백과 오버레이: `Badge`, `Alert`, `Progress`, `Spinner`, `Skeleton`, `Dialog`, `Drawer`, `Toast`, `Tooltip`, `Popover`, `DropdownMenu`, `Slides`
 - 데이터 상태: `DataState`, `useDataState` (로딩·실패·빈 목록·검색 결과 없음·정상 목록)
 
 입력과 선택 컴포넌트는 React의 `value`/`onValueChange` 또는 `defaultValue`를 사용합니다. `TextField` 등 네이티브 입력 래퍼는 일반적인 `onChange`를 사용합니다. 날짜와 숫자의 `onValueChange`는 값을 확정하거나 증감할 때 호출하며 숫자는 정밀도를 유지하는 문자열을 전달합니다. `DateRangePicker`의 값은 `[시작일, 종료일]`이며 값은 `YYYY-MM-DD` 또는 `null`입니다.
@@ -613,20 +612,6 @@ function pickerToUtc(value: string | null): string | null {
 
 중첩된 `Dialog`·`Drawer`·`Popover`·`DropdownMenu`·`Select`·날짜 팝업에서는 Escape가 가장 위의 팝업부터 한 단계씩 닫고 해당 트리거로 포커스를 돌려줍니다. 내부 입력이 Escape의 기본 동작을 취소하면 팝업은 유지됩니다.
 
-## NovaSpinner
-
-`NovaSpinner`는 NOVA Studio 로고를 사용한 로딩 표시입니다. `size`는 픽셀 단위이며 기본값은 48입니다. `appearance="orbit"`은 궤도 회전, `appearance="mark"`는 로고의 밝기 변화만 표시합니다. `variant`는 원본 색상의 `brand`와 `neutral`·`inverse`를 지원하며, 움직임 줄이기 설정에서는 애니메이션을 멈춥니다. `label`로 현재 작업을 설명하고, 버튼에 같은 설명이 있으면 `aria-hidden`으로 중복 안내를 피합니다. `speed`는 한 애니메이션 주기의 밀리초 값이며 기본값은 1200입니다. 양의 유한수가 아니면 기본값을 사용합니다.
-
-```tsx
-import { NovaSpinner, Spinner } from '@idenflu/idf-ui-react';
-
-<NovaSpinner size={64} label="프로젝트를 준비하는 중" />
-<NovaSpinner size={24} appearance="mark" variant="neutral" />
-<Spinner variant="nova" size="sm" speed={2400} />
-```
-
-`Spinner`의 `variant="nova"`도 같은 컴포넌트를 사용하며 `sm`·`md`·`lg` 크기는 각각 16·24·32px입니다. `NovaSpinner`의 `inverse`는 강조색 배경 위에 사용하는 단색입니다.
-
 ## Skeleton
 
 `Skeleton`은 로딩 중에 콘텐츠 영역을 미리 표시합니다. `variant`는 `rectangular`(기본값), `circular`, `rounded`를 지원합니다. `width`와 `height`에는 픽셀 단위 숫자나 CSS 문자열을 전달합니다. `style`에 같은 크기 속성이 있으면 `style` 값이 적용됩니다.
@@ -730,7 +715,7 @@ import { Icon, Select } from '@idenflu/idf-ui-react';
 
 모달이 열리면 문서 루트와 본문의 배경 스크롤을 잠급니다. 스크롤바가 사라지며 늘어난 폭은 문서 루트의 좌우 패딩으로 보정해 배경 배치를 유지합니다. 배경의 고정 요소도 기존 위치를 유지해야 한다면 `left`나 `right`에 각각 `var(--ids-scroll-lock-left, 0px)` 또는 `var(--ids-scroll-lock-right, 0px)`를 더할 수 있습니다. 마지막 모달이 닫히거나 제거되면 인라인 스타일과 스크롤 위치를 복원합니다. 이 동작은 `Drawer`와 처리 중 다이얼로그에도 적용됩니다.
 
-처리 중인 작업은 `Dialog` 안에 `NovaSpinner` 또는 `Progress`를 조합합니다. 진행률을 모르면 스피너와 상태 메시지를, 알면 `value`·`max`가 있는 진행률과 처리 건수를 표시합니다. 메시지를 `role="status"`로 알릴 때 장식용 스피너는 `aria-hidden="true"`로 중복 안내를 피합니다. 문서의 처리 예시는 완료·취소·재시작을 지원하며, 취소하거나 화면을 벗어나면 타이머를 정리합니다. 실제 비동기 작업의 취소는 앱에서 연결해야 합니다.
+처리 중인 작업은 `Dialog` 안에 `Spinner` 또는 `Progress`를 조합합니다. 진행률을 모르면 스피너와 상태 메시지를, 알면 `value`·`max`가 있는 진행률과 처리 건수를 표시합니다. 메시지를 `role="status"`로 알릴 때 장식용 스피너는 `aria-hidden="true"`로 중복 안내를 피합니다. 문서의 처리 예시는 완료·취소·재시작을 지원하며, 취소하거나 화면을 벗어나면 타이머를 정리합니다. 실제 비동기 작업의 취소는 앱에서 연결해야 합니다.
 
 버튼 없는 처리형은 취소·닫기 버튼을 생략하고 `onOpenChange`의 닫기 요청을 무시해 Escape·배경 클릭으로 닫히지 않게 합니다. 작업이 완료되면 앱에서 `open`을 `false`로 바꿔 자동으로 닫으며 완료 안내와 실행 버튼 포커스를 복원합니다. 문서의 React 예시는 `<ProcessingDialogExample blocking />`으로 이 유형을 재현합니다.
 

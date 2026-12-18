@@ -524,7 +524,7 @@ export function DialogDemos() {
 }
 
 export const usage = `import { useEffect, useId, useRef, useState } from 'react';
-import { Button, Dialog, DialogTitle, DialogContent, DialogActions, Icon, IconButton, NovaSpinner } from '@idenflu/idf-ui-react';
+import { Button, Dialog, DialogTitle, DialogContent, DialogActions, Icon, IconButton, Spinner } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
 export function DialogExample() {
@@ -578,7 +578,7 @@ export function ProcessingDialogExample({ blocking = false }: { blocking?: boole
       <DialogTitle id={titleId}>데이터 동기화</DialogTitle>
       <DialogContent>
         <div style={{ display: 'grid', justifyItems: 'center', gap: 16 }}>
-          {!done && <NovaSpinner size={56} aria-hidden="true" />}
+          {!done && <Spinner size="lg" aria-hidden="true" />}
           <p role="status" aria-atomic="true">
             {done ? '동기화를 완료했습니다.' : '데이터를 동기화하고 있습니다.'}
           </p>

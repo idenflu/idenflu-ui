@@ -69,7 +69,6 @@ export const componentStyles = [
   "src/components/card/card.css",
   "src/components/skeleton/skeleton.css",
   "src/components/spinner/spinner.css",
-  "src/components/nova-spinner/nova-spinner.css",
   "src/components/file-upload/file-upload.css",
   "src/components/avatar/avatar.css",
   "src/components/stepper/stepper.css",
