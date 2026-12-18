@@ -9,26 +9,153 @@ import {
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const assetRoot = packageRoot;
-// Slider and Slides set these values through React's inline style prop.
-const dynamicTokens = new Set(["--fill", "--fill-position"]);
 
-export function checkStyleTokens(sheets) {
-  const css = sheets
-    .map((sheet) => sheet.text.replace(/\/\*[\s\S]*?\*\//g, ""))
-    .join("\n");
+/**
+ * Custom properties the package CSS reads without declaring them. Every other
+ * var() reference, with or without a fallback, must name a property that the
+ * checked stylesheets declare. Each entry states why the package leaves it
+ * undeclared; `public` hooks must also be described in the documentation.
+ */
+export const undeclaredTokens = [
+  {
+    kind: "public",
+    reason: "Button override hooks. Declaring them would hide app values.",
+    names: [
+      "--button-bg",
+      "--button-bg-hover",
+      "--button-bg-pressed",
+      "--button-border",
+      "--button-text",
+      "--button-text-pressed",
+      "--button-tint-hover",
+      "--button-tint-pressed",
+    ],
+  },
+  {
+    kind: "public",
+    reason: "Field override hooks. Declaring them would hide app values.",
+    names: [
+      "--field-bg",
+      "--field-fill-bg",
+      "--field-border",
+      "--field-border-hover",
+      "--field-text",
+      "--field-label-width",
+    ],
+  },
+  {
+    kind: "public",
+    reason: "Badge type inputs that apps set on the root.",
+    names: ["--badge-base-font-size", "--badge-base-line-height"],
+  },
+  {
+    kind: "public",
+    reason: "Filled Toast text colors for apps that change status colors.",
+    names: [
+      "--toast-on-info",
+      "--toast-on-success",
+      "--toast-on-warning",
+      "--toast-on-danger",
+    ],
+  },
+  {
+    kind: "public",
+    reason: "Inverse NovaSpinner color on app backgrounds.",
+    names: ["--spinner-inverse-color"],
+  },
+  {
+    kind: "public",
+    reason: "Select icon size that apps set on a field or an area.",
+    names: ["--icon-size"],
+  },
+  {
+    kind: "runtime",
+    reason: "Slider writes the filled track position as an inline style.",
+    names: ["--fill", "--fill-position"],
+  },
+  {
+    kind: "runtime",
+    reason: "Progress writes the indeterminate bar position.",
+    names: ["--progress-position"],
+  },
+  {
+    kind: "runtime",
+    reason: "PopupLayer writes the viewport width available to a popup.",
+    names: ["--popup-available-width"],
+  },
+  {
+    kind: "runtime",
+    reason: "Inline MultiSelect tags write the width of the overflow count.",
+    names: ["--_select-more-width"],
+  },
+  {
+    kind: "runtime",
+    reason: "Grid and GridItem write each breakpoint value as an inline style.",
+    pattern:
+      /^--grid-(?:columns|row-gap|column-gap|align|justify|item-(?:column|row|align|justify))-(?:base|sm|md|lg|xl)$/,
+  },
+  {
+    kind: "compatibility",
+    reason:
+      "Undocumented hooks that existing apps may set; the fallback is the default.",
+    names: [
+      "--field-fill-disabled-background",
+      "--toast-focus",
+      "--date-popup-available-height",
+    ],
+  },
+  {
+    kind: "compatibility",
+    reason:
+      "Declared only by the deprecated tokens.css; the fallback is the styles.css value.",
+    names: ["--multi-chip-height", "--multi-tag-padding-y"],
+  },
+];
+
+const stripComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, "");
+const covers = (entry, name) =>
+  entry.names ? entry.names.includes(name) : entry.pattern.test(name);
+
+/**
+ * Throw on a var() reference to a property that the sheets do not declare and
+ * that neither undeclaredTokens nor `allow` (same shape) explains.
+ */
+export function checkStyleTokens(sheets, { allow = [] } = {}) {
+  const entries = [...undeclaredTokens, ...allow];
+  for (const entry of entries) {
+    if (!entry.reason || !(entry.names || entry.pattern))
+      throw new Error("Each undeclared token needs a reason and names or a pattern");
+  }
+  const css = sheets.map((sheet) => stripComments(sheet.text)).join("\n");
   const declared = new Set(
     [...css.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1])
   );
   for (const sheet of sheets) {
-    const text = sheet.text.replace(/\/\*[\s\S]*?\*\//g, "");
-    for (const match of text.matchAll(/var\(\s*(--[\w-]+)\s*([,)])/g)) {
-      if (
-        match[2] !== "," &&
-        !declared.has(match[1]) &&
-        !dynamicTokens.has(match[1])
-      ) {
-        throw new Error(`Undefined token in ${sheet.file}: ${match[1]}`);
-      }
+    for (const match of stripComments(sheet.text).matchAll(/var\(\s*(--[\w-]+)/g)) {
+      const name = match[1];
+      if (declared.has(name) || entries.some((entry) => covers(entry, name)))
+        continue;
+      throw new Error(`Undefined token in ${sheet.file}: ${name}`);
+    }
+  }
+}
+
+/** Fail when an undeclaredTokens entry no longer matches a package reference. */
+export function checkUndeclaredTokenUse(sheets) {
+  const css = sheets.map((sheet) => stripComments(sheet.text)).join("\n");
+  const declared = new Set(
+    [...css.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1])
+  );
+  const read = new Set(
+    [...css.matchAll(/var\(\s*(--[\w-]+)/g)].map((match) => match[1])
+  );
+  for (const entry of undeclaredTokens) {
+    const names = entry.names ?? [...read].filter((name) => entry.pattern.test(name));
+    if (!names.length) throw new Error(`Unused undeclared token pattern: ${entry.pattern}`);
+    for (const name of names) {
+      if (!read.has(name)) throw new Error(`Unused undeclared token: ${name}`);
+      if (declared.has(name))
+        throw new Error(`Undeclared token is declared by the package: ${name}`);
     }
   }
 }
@@ -82,6 +209,9 @@ export async function checkPackageStyles({
     }))
   );
   checkStyleTokens(sheets.slice(0, inputs.length));
+  // Only the published inputs read every allowance, so a stale entry fails here.
+  if (inputs === componentStyles)
+    checkUndeclaredTokenUse(sheets.slice(0, inputs.length));
   // Validate the legacy add-ons separately from the standalone contract.
   checkStyleTokens(sheets.slice(0, componentInputs.length));
   await checkStyleAssets(sheets, assets);
