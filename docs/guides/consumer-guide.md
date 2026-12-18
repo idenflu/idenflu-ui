@@ -77,6 +77,50 @@ import './overrides.css'; // 앱 CSS는 항상 마지막
 
 다크 테마는 문서 루트에 `data-theme="dark"`를 지정합니다. 앱이 테마 선택과 저장을 관리하며 CSS는 함께 배포하는 폰트·아이콘을 상대 경로로 참조합니다. 테마마다 다른 값은 `:root[data-theme="dark"]`에 지정합니다.
 
+### 다크 테마 적용
+
+`styles.css`는 `<html>`에 `data-theme="dark"`가 있을 때 다크 색상을 사용하고, 속성이 없거나 다른 값이면 라이트 색상을 사용합니다. 하위 요소의 `data-theme`는 읽지 않으므로 화면 일부만 다른 테마로 바꾸지 않습니다. 운영체제 설정(`prefers-color-scheme`)을 자동으로 따르지 않으므로 기본값과 저장한 선택을 앱이 정해 속성에 반영합니다.
+
+패키지 CSS는 `color-scheme`을 지정하지 않습니다. 패키지 목록·팝업의 스크롤바와 앱의 기본 폼 컨트롤 같은 브라우저 UI가 테마와 맞도록 앱 CSS에서 같은 조건으로 지정합니다.
+
+```css
+/* app.css: styles.css 다음에 불러옵니다. */
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+```
+
+첫 화면부터 저장한 테마를 표시하려면 `index.html`의 `<head>`에서 스타일보다 먼저 속성을 지정합니다. React가 렌더링한 뒤 지정하면 라이트 화면이 잠깐 보입니다. 스크립트에서 `colorScheme`도 함께 지정하면 CSS를 불러오기 전의 빈 화면도 테마 배경을 따릅니다.
+
+```html
+<script>
+  (() => {
+    let theme = null;
+    try { theme = localStorage.getItem('theme'); } catch {}
+    if (theme !== 'light' && theme !== 'dark') {
+      theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+  })();
+</script>
+```
+
+테마를 바꿀 때도 같은 두 값을 갱신하고 선택을 저장합니다.
+
+```ts
+export function applyTheme(theme: 'light' | 'dark') {
+  const root = document.documentElement;
+  root.dataset.theme = theme;
+  root.style.colorScheme = theme;
+  try { localStorage.setItem('theme', theme); } catch {}
+}
+```
+
 ### 적용 범위
 
 공개 CSS 변수는 CSS 상속을 따릅니다. 패키지는 아래 표의 공개 변수를 컴포넌트 요소에 선언하지 않고 기본값과 함께 읽기만 합니다. 따라서 가장 가까운 요소에 지정한 값이 적용되고, 지정한 범위 밖의 컴포넌트는 영향을 받지 않습니다.
