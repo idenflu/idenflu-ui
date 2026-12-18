@@ -147,3 +147,11 @@ test('Badge size values are declared on badges, not on the root or every data-si
     assert.match(css, new RegExp(`@scope \\(\\[data-size="${size}"\\]\\) \\{\\s*:is\\(\\.idsBadge-root, [^)]*\\):where\\(:not\\(\\[data-size\\]\\)\\) \\{`));
   }
 });
+
+test('the variable font declares its weight axis and the body stack ends with a generic family', () => {
+  // Without a range the face counts as weight 400 only, and browsers synthesize bold for 600 and 700.
+  const face = css.match(/@font-face \{[^}]*font-family: "Pretendard Variable";[^}]*\}/)?.[0];
+  assert.ok(face, 'Pretendard Variable is declared');
+  assert.match(face, /font-weight: 45 930;/);
+  assert.match(css, /--font-family-body:[^;]*"Segoe UI", sans-serif;/);
+});

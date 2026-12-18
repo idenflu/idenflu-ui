@@ -794,6 +794,11 @@ test('public component families own their typography and geometry without docume
   });
   // An undefined package font would make the probe inherit the host font and hide the check below.
   expect(font).not.toBe('Georgia, serif');
+  expect(font).toMatch(/, sans-serif$/);
+  // The variable face covers its weight axis, so medium and bold text are not synthesized.
+  const variableWeights = await page.evaluate(() => [...document.fonts]
+    .filter(face => face.family.replace(/"/g, '') === 'Pretendard Variable').map(face => face.weight));
+  expect(variableWeights).toEqual(['45 930']);
   const broken = await page.evaluate(({cases,font}) => cases.flatMap(({name,selector}) => {
     const element = document.querySelector(`[data-case="${name}"] ${selector}`);
     if (!element) return [`${name}: missing root`];
