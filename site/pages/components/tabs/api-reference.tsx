@@ -20,6 +20,7 @@ export function APIReference() {
           ["onValueChange", "undefined", "선택이 바뀌면 새 탭의 value를 전달합니다."],
           ["onTabClose", "undefined", "닫기 요청을 받은 탭의 value를 전달합니다."],
           ["orientation", "horizontal", "탭 목록의 방향을 정합니다. 세로 탭은 위·아래 방향키로 이동합니다."],
+          ["size", "md", "탭 버튼의 높이를 sm·md·lg로 정합니다."],
           ["ref", "undefined", "탭 목록과 패널을 감싼 루트 div를 가리킵니다."],
           ["className", "undefined", "루트에 추가할 클래스입니다."],
         ]}

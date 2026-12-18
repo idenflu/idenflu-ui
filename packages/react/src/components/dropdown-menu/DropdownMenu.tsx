@@ -16,7 +16,8 @@ export type DropdownMenuProps = {
   label?: string;
   /** Opens below the trigger at its start, center or end edge and flips above when needed. */
   placement?: PopupPlacement;
-  density?: Size;
+  /** Height of every menu item: sm, md or lg. Defaults to md. */
+  size?: Size;
 };
 export type DropdownMenuItemProps = {
   value: string;
@@ -27,7 +28,7 @@ export type DropdownMenuItemProps = {
 };
 
 const MenuContext = React.createContext<{
-  density: Size;
+  size: Size;
   select: (value: string) => void;
 } | null>(null);
 const menuItemClasses = cva("idsDropdownMenu-item idsControl", {
@@ -58,7 +59,7 @@ export const DropdownMenuItem = React.forwardRef<
       role="menuitem"
       tabIndex={-1}
       className={menuItemClasses({ color })}
-      data-size={menu?.density ?? "md"}
+      data-size={menu?.size ?? "md"}
       disabled={disabled}
       onClick={() => menu?.select(value)}
     >
@@ -101,7 +102,7 @@ export const DropdownMenu = React.forwardRef<
   onSelect,
   label,
   placement = "bottom-start",
-  density = "md",
+  size = "md",
 }, ref) {
   const [open, setOpen] = React.useState(false);
   const wrap = React.useRef<HTMLDivElement>(null);
@@ -242,7 +243,7 @@ export const DropdownMenu = React.forwardRef<
       >
         <MenuContext.Provider
           value={{
-            density,
+            size,
             select: (value) => {
               setOpen(false);
               onSelect(value);

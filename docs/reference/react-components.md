@@ -166,7 +166,7 @@
 | `children` | `ReactNode` | — | 짧은 문구, 숫자 또는 문구와 함께 쓰는 장식 아이콘입니다. |
 | `className` | `string` | — | 배지에 추가할 CSS 클래스입니다. |
 
-`dot`을 사용하면 `color`와 `size`로 점을 설정합니다. 문구와 숫자는 `children`으로 전달합니다. `max={99}`처럼 상한을 주면 `100`은 `99+`로 표시되고, 문구·아이콘과 `0` 숨김은 그대로 화면에서 결정합니다. `id`, `title`, `aria-*`, `data-*` 같은 표시용 속성을 전달할 수 있습니다. 크기를 생략하면 가장 가까운 상위 `data-size`를 따르고 상위 설정이 없으면 `md`가 됩니다. 크기 값은 배지에만 선언하므로 `data-size`를 지정한 다른 요소에는 배지 변수가 생기지 않습니다. SM 밀도 표에서 작은 배지를 표시하려면 `size="sm"`을 지정합니다.
+`dot`을 사용하면 `color`와 `size`로 점을 설정합니다. 문구와 숫자는 `children`으로 전달합니다. `max={99}`처럼 상한을 주면 `100`은 `99+`로 표시되고, 문구·아이콘과 `0` 숨김은 그대로 화면에서 결정합니다. `id`, `title`, `aria-*`, `data-*` 같은 표시용 속성을 전달할 수 있습니다. 크기를 생략하면 가장 가까운 상위 `data-size`를 따르고 상위 설정이 없으면 `md`가 됩니다. 크기 값은 배지에만 선언하므로 `data-size`를 지정한 다른 요소에는 배지 변수가 생기지 않습니다. `size="sm"`인 표에서 작은 배지를 표시하려면 배지에도 `size="sm"`을 지정합니다.
 
 문서와 설치한 패키지는 같은 크기 규칙을 사용합니다. 다음 수치는 기본 설정 기준이며 사용자 글자 크기·행간 설정에 따라 글자와 높이가 커질 수 있습니다. 높이는 내용이 잘리지 않도록 필요한 여유를 유지합니다.
 
@@ -439,7 +439,7 @@ export function ToolbarPopups() {
 
 ## DropdownMenu 구분선과 위험 항목
 
-`DropdownMenu`의 `density`는 모든 메뉴 항목의 세로 간격을 조절합니다. `sm`, `md`, `lg` 순서로 기본 최소 높이는 32px, 36px, 40px이고, 상하 패딩은 각각 4px, 8px, 12px입니다. 기본값은 `md`이며 트리거의 크기는 트리거에서 지정합니다.
+`DropdownMenu`의 `size`는 모든 메뉴 항목의 세로 간격을 조절합니다. `sm`, `md`, `lg` 순서로 기본 최소 높이는 32px, 36px, 40px이고, 상하 패딩은 각각 4px, 8px, 12px입니다. 기본값은 `md`이며 트리거의 크기는 트리거에서 지정합니다.
 
 `DropdownMenuDivider`를 일반 작업과 삭제 항목 사이에 배치합니다. `DropdownMenuItem`의 `color="danger"`는 텍스트와 아이콘을 강조하며, 생략 시 기본값은 `default`입니다. 방향키 탐색은 구분선을 건너뜁니다.
 
@@ -457,7 +457,7 @@ export function ProjectMenu() {
 
   return (
     <>
-      <DropdownMenu trigger={<Button>더보기</Button>} label="프로젝트 작업" density="sm" onSelect={setSelected}>
+      <DropdownMenu trigger={<Button>더보기</Button>} label="프로젝트 작업" size="sm" onSelect={setSelected}>
         <DropdownMenuItem value="수정">수정</DropdownMenuItem>
         <DropdownMenuItem value="복제">복제</DropdownMenuItem>
         <DropdownMenuDivider />
@@ -502,7 +502,7 @@ export function ReminderTime() {
 
 ## Tabs
 
-`Tabs`는 기본 가로형이며 `orientation="vertical"`을 지정하면 왼쪽 탭 목록과 오른쪽 내용으로 배치합니다. 가로형은 ←·→, 세로형은 ↑·↓로 이동하고 Home·End로 처음과 마지막 탭을 선택합니다. 비활성 탭은 건너뛰며 탭 전환 시 입력값을 유지합니다. `value`·`onValueChange`로 선택 상태를 제어할 수 있습니다.
+`Tabs`는 기본 가로형이며 `orientation="vertical"`을 지정하면 왼쪽 탭 목록과 오른쪽 내용으로 배치합니다. 가로형은 ←·→, 세로형은 ↑·↓로 이동하고 Home·End로 처음과 마지막 탭을 선택합니다. 비활성 탭은 건너뛰며 탭 전환 시 입력값을 유지합니다. `value`·`onValueChange`로 선택 상태를 제어할 수 있습니다. `size="sm | md | lg"`는 탭 버튼의 높이를 정하며 기본값은 `md`입니다.
 
 ```tsx
 import { Tabs } from '@idenflu/idf-ui-react';
@@ -807,7 +807,7 @@ import { Icon, Select } from '@idenflu/idf-ui-react';
 
 `Tree`는 WAI-ARIA tree 패턴의 탐색 트리입니다. 루트는 `role="tree"`이고 `label`을 접근 가능한 이름으로 사용합니다. 하위 항목이 있는 노드는 `aria-expanded`를 가진 treeitem이며, 하위 목록(`role="group"`)을 `aria-owns`로 연결합니다. `href`가 있는 잎 노드는 treeitem 역할의 링크이고 현재 항목에 `aria-current="page"`를, 그 밖의 잎 노드는 `aria-current="true"`를 적용합니다. `disabled` 노드는 `aria-disabled`로 알리며 방향키 포커스는 받을 수 있지만 선택·열기·닫기는 하지 않습니다.
 
-트리 전체가 하나의 Tab 정지점입니다. Tab으로 들어가면 마지막으로 포커스한 항목, 없으면 현재 항목, 없으면 첫 항목에 포커스합니다.
+트리 전체가 하나의 Tab 정지점입니다. Tab으로 들어가면 마지막으로 포커스한 항목, 없으면 현재 항목, 없으면 첫 항목에 포커스합니다. `size="sm | md | lg"`는 항목의 높이를 정하며 기본값은 `md`입니다.
 
 | 키 | 동작 |
 | --- | --- |
@@ -1098,7 +1098,7 @@ export function ProjectForm() {
 
 기존 HTML 마크업에 패키지의 표 스타일을 적용하려면 `table`에 `idsTable-root`를, 섹션·행·셀에 각각 `idsTable-header`, `idsTable-body`, `idsTable-footer`, `idsTable-row`, `idsTable-cell`을 지정하세요. `th`에는 `idsTable-cell idsTable-headerCell`을 함께 지정합니다. 밀도는 `idsTable-sm`, `idsTable-md`, `idsTable-lg`로 지정하고, 행 hover를 켜려면 `idsTable-interactive`를 추가합니다.
 
-`Table`의 `density`는 `sm`, `md`, `lg`이며 기본값은 `md`입니다. 헤더·본문·푸터의 셀 위아래 패딩은 각각 `--space-01`(4px), `--space-02`(8px), `--space-03`(12px)입니다. 모든 밀도에 같은 글자 크기와 좌우 패딩을 적용합니다. 헤더와 푸터에는 진한 구분선을, 본문 행 사이에는 연한 구분선을 사용합니다. 본문의 마지막 행은 진한 구분선으로 마감하며, 세로 스크롤이 생기면 이 선을 숨깁니다. 열 너비는 데이터에 맞게 `colgroup`으로 정의합니다.
+`Table`의 `size`는 `sm`, `md`, `lg`이며 기본값은 `md`입니다. 헤더·본문·푸터의 셀 위아래 패딩은 각각 `--space-01`(4px), `--space-02`(8px), `--space-03`(12px)입니다. 모든 크기에 같은 글자 크기와 좌우 패딩을 적용합니다. 표는 크기를 `data-size`가 아닌 `data-density`로 표시하므로 셀 안의 `Badge`는 표 크기를 상속하지 않습니다. `Pagination`의 `size`도 `sm`, `md`, `lg`이며 페이지 버튼의 높이를 정합니다. `density`라는 이름은 `default`·`compact` 두 값만 쓰는 `DataGrid`의 행 간격에만 사용합니다. 헤더와 푸터에는 진한 구분선을, 본문 행 사이에는 연한 구분선을 사용합니다. 본문의 마지막 행은 진한 구분선으로 마감하며, 세로 스크롤이 생기면 이 선을 숨깁니다. 열 너비는 데이터에 맞게 `colgroup`으로 정의합니다.
 
 `Table`은 좁은 화면에서 가로로 스크롤할 수 있는 영역을 기본으로 제공합니다. 영역에 접근성 이름을 붙이려면 `scrollLabel`을 지정하세요. 기존 `TableContainer`를 사용하면 해당 컨테이너가 가로 스크롤을 담당합니다.
 
@@ -1140,7 +1140,7 @@ export function FileTableExample() {
     if (next.has(id)) next.delete(id); else next.add(id);
     return next;
   });
-  return <Table scrollLabel="공유 파일 목록" interactive density="sm">
+  return <Table scrollLabel="공유 파일 목록" interactive size="sm">
     <caption className="sr-only">공유 파일과 선택 상태</caption>
     <TableHeader><TableRow>
       <TableHeaderCell scope="col"><Checkbox label={<span className="sr-only">모든 파일 선택</span>}

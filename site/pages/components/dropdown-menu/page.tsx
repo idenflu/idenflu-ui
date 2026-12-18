@@ -40,12 +40,12 @@ export function MenuDemos() {
         </div>
         <h3>항목 밀도</h3>
         <div className="site-row">
-          {(["sm", "md", "lg"] as const).map((density) => (
+          {(["sm", "md", "lg"] as const).map((size) => (
             <DropdownMenu
-              key={density}
-              density={density}
-              trigger={<Button variant="outline">{density.toUpperCase()}</Button>}
-              label={`${density.toUpperCase()} 작업 메뉴`}
+              key={size}
+              size={size}
+              trigger={<Button variant="outline">{size.toUpperCase()}</Button>}
+              label={`${size.toUpperCase()} 작업 메뉴`}
               onSelect={(value) => setFeedback(`${value} 동작을 선택했습니다.`)}
             >
               <DropdownMenuItem value="수정">수정</DropdownMenuItem>

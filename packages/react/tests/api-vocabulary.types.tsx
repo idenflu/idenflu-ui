@@ -1,7 +1,7 @@
 import * as React from 'react';
 import {
-  Avatar, Badge, Button, Card, Chip, DropdownMenu, IconButton, Popover, Skeleton, Tooltip,
-  type Placement,
+  Avatar, Badge, Button, Card, Chip, DataGrid, DropdownMenu, IconButton, Pagination, Popover, Skeleton,
+  Table, Tabs, Tooltip, Tree, type Placement,
 } from '../dist/index.js';
 // @ts-expect-error PopupAlign was replaced by Placement.
 import type { PopupAlign } from '../dist/index.js';
@@ -62,6 +62,21 @@ const center: Placement = 'center';
 <Popover trigger={trigger} align="end">내용</Popover>;
 // @ts-expect-error DropdownMenu align was replaced by placement.
 <DropdownMenu trigger={trigger} align="end" onSelect={() => {}}>항목</DropdownMenu>;
+
+// Size: Table and DropdownMenu use size like other controls; Tabs, Tree and Pagination accept it too.
+<Table size="sm" />;
+<DropdownMenu trigger={trigger} size="lg" onSelect={() => {}}>항목</DropdownMenu>;
+<Tabs label="설정" items={[]} size="sm" />;
+<Tree label="메뉴" items={[]} size="lg" />;
+<Pagination page={1} pageCount={3} onPageChange={() => {}} size="sm" />;
+// DataGrid keeps density for its default and compact row spacing.
+<DataGrid label="목록" rows={[]} columns={[]} getRowId={() => ''} density="compact" />;
+// @ts-expect-error Table density was replaced by size.
+<Table density="sm" />;
+// @ts-expect-error DropdownMenu density was replaced by size.
+<DropdownMenu trigger={trigger} density="sm" onSelect={() => {}}>항목</DropdownMenu>;
+// @ts-expect-error Size is sm, md or lg.
+<Tabs label="설정" items={[]} size="xl" />;
 
 export type { PopupAlign };
 export { placements, center };

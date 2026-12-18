@@ -105,7 +105,7 @@ function standaloneMarkup() {
     h('div', { 'data-fixture-scope': '', 'data-size': 'sm' }, badge(undefined), badge('md'), badge('lg')),
     h('div', { 'data-size': 'lg' }, h('div', { 'data-fixture-nested': 'sm', 'data-size': 'sm' }, badge(undefined))),
     h('div', { 'data-size': 'sm' }, h('div', { 'data-fixture-nested': 'lg', 'data-size': 'lg' }, badge(undefined))),
-    h(Table, { density: 'sm', style: { minWidth: 0 } }, h('tbody', null,
+    h(Table, { size: 'sm', style: { minWidth: 0 } }, h('tbody', null,
       ...sizes.map(size => h('tr', { key: size }, h('td', null, badge(size)))),
       h('tr', { 'data-fixture-compact-default': '' }, h('td', null, badge(undefined))))),
   ));

@@ -382,7 +382,7 @@ export function TableDemos() {
         </div>
         <Table
           scrollLabel="프로젝트 목록"
-          density={density}
+          size={density}
           className="site-table site-table--projects"
         >
           <caption style={visuallyHidden}>
@@ -441,7 +441,7 @@ export function TableDemos() {
         <Table
           maxHeight={280}
           scrollLabel="전체 프로젝트 목록"
-          density="sm"
+          size="sm"
           className="site-table"
         >
           <TableHeader>
@@ -553,7 +553,7 @@ export function TableDemos() {
       >
         <Table
           scrollLabel="11월 청구 내역"
-          density="sm"
+          size="sm"
           className="site-table site-table--billing"
         >
           <caption style={visuallyHidden}>

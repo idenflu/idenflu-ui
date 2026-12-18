@@ -814,12 +814,12 @@ test('Table enables row hover only when interactive and keeps selected rows mark
     assert.equal(table.className, 'idsTable-root idsTable-md project-table');
     assert.equal(table.dataset.density, 'md');
     assert.equal(table.hasAttribute('data-interactive'), false);
-    await f.render(h(Table, { ref, density: 'sm', interactive: true }, body));
+    await f.render(h(Table, { ref, size: 'sm', interactive: true }, body));
     assert.equal(table.className, 'idsTable-root idsTable-sm idsTable-interactive');
     assert.equal(table.dataset.density, 'sm');
     assert.equal(table.getAttribute('data-interactive'), 'true');
     assert.equal(table.querySelector('tr').getAttribute('data-selected'), 'true');
-    await f.render(h(Table, { ref, density: 'lg', interactive: false }, body));
+    await f.render(h(Table, { ref, size: 'lg', interactive: false }, body));
     assert.equal(table.className, 'idsTable-root idsTable-lg');
     assert.equal(table.dataset.density, 'lg');
     assert.equal(table.hasAttribute('data-interactive'), false);

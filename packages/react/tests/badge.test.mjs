@@ -59,7 +59,7 @@ test('Badge leaves its size unset for surrounding size inheritance and retains a
   try {
     const render = size => h('div', { 'data-size': 'lg' },
       h(Badge, { id: 'scoped-badge' }, '기본'),
-      h(Table, { density: 'sm' }, h('tbody', null, h('tr', null,
+      h(Table, { size: 'sm' }, h('tbody', null, h('tr', null,
         h('td', null, h(Badge, { id: 'table-badge', size }, '완료')),
       ))),
     );

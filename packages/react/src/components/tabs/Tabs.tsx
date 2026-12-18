@@ -4,10 +4,11 @@ import { Icon } from '../icon/Icon';
 import { useClientLayoutEffect } from '../../shared/use-client-layout-effect';
 import { useValue } from '../../shared/use-value';
 import { useLocale } from '../locale/LocaleProvider';
+import type { Size } from '../../shared/types';
 
 export interface TabOption { value: string; label: React.ReactNode; content: React.ReactNode; disabled?: boolean; closable?: boolean; closeLabel?: string }
 
-export interface TabsProps { items: readonly TabOption[]; label: string; value?: string; defaultValue?: string; onValueChange?: (value: string) => void; onTabClose?: (value: string) => void; orientation?: 'horizontal' | 'vertical'; className?: string }
+export interface TabsProps { items: readonly TabOption[]; label: string; value?: string; defaultValue?: string; onValueChange?: (value: string) => void; onTabClose?: (value: string) => void; orientation?: 'horizontal' | 'vertical'; /** Tab height: sm, md or lg. Defaults to md. */ size?: Size; className?: string }
 
 const tabsClasses = cva('idsTabs-root', {
   variants: {
@@ -18,7 +19,7 @@ const tabsClasses = cva('idsTabs-root', {
   },
 });
 
-export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({items, label, value, defaultValue, onValueChange, onTabClose, orientation = 'horizontal', className}, ref) {
+export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({items, label, value, defaultValue, onValueChange, onTabClose, orientation = 'horizontal', size = 'md', className}, ref) {
   const first = items.find(item => !item.disabled)?.value ?? '';
   const [current, setCurrent] = useValue(value, defaultValue ?? first, onValueChange);
   const id = React.useId();
@@ -180,7 +181,7 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
   return <div ref={ref} className={tabsClasses({ orientation, className })} data-orientation={orientation}><div ref={list} className="idsTabs-list" role="tablist" aria-label={label} aria-orientation={orientation}>
     {items.map((item, index) => {
       const closable = item.closable && !!onTabClose;
-      const tab = <button ref={node => { refs.current[index] = node; }} type="button" role="tab" className="idsControl idsTabs-tab" data-size="md" id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`} aria-selected={item.value === selected} aria-keyshortcuts={closable ? 'Delete' : undefined} aria-describedby={closable && !item.disabled ? closeHint : undefined} tabIndex={item.value === selected ? 0 : -1} disabled={item.disabled} onClick={() => setCurrent(item.value)} onKeyDown={event => onKeyDown(event, index)} onPointerEnter={closable ? () => hoverClose(index, true) : undefined} onPointerLeave={closable ? () => hoverClose(index, false) : undefined}>{item.label}</button>;
+      const tab = <button ref={node => { refs.current[index] = node; }} type="button" role="tab" className="idsControl idsTabs-tab" data-size={size} id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`} aria-selected={item.value === selected} aria-keyshortcuts={closable ? 'Delete' : undefined} aria-describedby={closable && !item.disabled ? closeHint : undefined} tabIndex={item.value === selected ? 0 : -1} disabled={item.disabled} onClick={() => setCurrent(item.value)} onKeyDown={event => onKeyDown(event, index)} onPointerEnter={closable ? () => hoverClose(index, true) : undefined} onPointerLeave={closable ? () => hoverClose(index, false) : undefined}>{item.label}</button>;
       return closable ? <div className="idsTabs-item" key={item.value}>{tab}</div> : <React.Fragment key={item.value}>{tab}</React.Fragment>;
     })}
   </div>{closableItems.length > 0 && <div ref={closeLayer} className="idsTabs-closeLayer" role="group" aria-label={text.closeGroup(label)}>

@@ -7,7 +7,7 @@ export type PropertyRow = readonly [name: string, type: string, initial: string,
 
 export function ApiTable({ title, rows }: { title: string; rows: readonly PropertyRow[] }) {
   return <TableContainer label={title} className="site-convenience-api-table">
-    <Table density="sm">
+    <Table size="sm">
       <caption className="sr-only">{title}: 속성, 타입, 기본값과 설명</caption>
       <TableHeader><TableRow><TableHeaderCell scope="col">속성</TableHeaderCell><TableHeaderCell scope="col">타입</TableHeaderCell><TableHeaderCell scope="col">기본값</TableHeaderCell><TableHeaderCell scope="col">설명</TableHeaderCell></TableRow></TableHeader>
       <TableBody>{rows.map(([name, type, initial, description]) => <TableRow key={name}>

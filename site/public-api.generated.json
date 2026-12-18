@@ -1831,10 +1831,6 @@
         "type": "React.ReactNode",
         "optional": false
       },
-      "density": {
-        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
-        "optional": true
-      },
       "label": {
         "type": "string | undefined",
         "optional": true
@@ -1849,6 +1845,10 @@
       },
       "ref": {
         "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
       },
       "trigger": {
@@ -2575,10 +2575,6 @@
       }
     },
     "Table": {
-      "density": {
-        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
-        "optional": true
-      },
       "fillHeight": {
         "type": "boolean | undefined",
         "optional": true
@@ -2597,6 +2593,10 @@
       },
       "scrollLabel": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
       }
     },
@@ -2644,6 +2644,10 @@
       "ref": {
         "type": "React.Ref<HTMLElement> | undefined",
         "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
       }
     },
     "Tabs": {
@@ -2677,6 +2681,10 @@
       },
       "ref": {
         "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
       },
       "value": {
@@ -3067,6 +3075,10 @@
       },
       "showSelectedBackground": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
       },
       "value": {

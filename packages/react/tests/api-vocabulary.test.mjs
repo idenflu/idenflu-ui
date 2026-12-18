@@ -11,7 +11,10 @@ for (const name of ['window', 'document', 'navigator', 'HTMLElement', 'Node', 'E
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
-const { Avatar, Badge, Card, Chip, IconButton, Skeleton, Tooltip } = await import('../dist/index.js');
+const {
+  Avatar, Badge, Card, Chip, DropdownMenu, DropdownMenuItem, IconButton, Pagination, Skeleton, Table, Tabs,
+  Tooltip, Tree,
+} = await import('../dist/index.js');
 const { act, createElement: h } = React;
 after(() => dom.window.close());
 
@@ -78,6 +81,40 @@ test('Tooltip and IconButton expose placement on the wrapper and default to top'
       await f.render(h(IconButton, { label: '설정', tooltip: '설정', tooltipPlacement: placement }, 'i'));
       assert.equal(wrapper().dataset.placement, placement);
       assert.equal(f.container.querySelector('button').hasAttribute('tooltipplacement'), false);
+    }
+  } finally { await f.dispose(); }
+});
+
+test('size takes sm, md or lg on Table, DropdownMenu, Tabs, Tree and Pagination and defaults to md', async () => {
+  const f = fixture();
+  const query = selector => [...f.container.querySelectorAll(selector)];
+  const tabs = [{ value: 'a', label: 'A', content: 'a' }, { value: 'b', label: 'B', content: 'b' }];
+  try {
+    for (const size of [undefined, 'sm', 'md', 'lg']) {
+      const expected = size ?? 'md';
+      await f.render(h(Table, { size }, h('tbody')));
+      const table = f.container.querySelector('table');
+      assert.equal(table.className, `idsTable-root idsTable-${expected}`);
+      // Cell badges keep their own size, so the table does not set data-size.
+      assert.equal(table.dataset.density, expected);
+      assert.equal(table.hasAttribute('data-size'), false);
+      assert.equal(table.hasAttribute('size'), false);
+
+      await f.render(h(DropdownMenu, { trigger: h('button', { type: 'button' }, '열기'), size, onSelect() {} },
+        h(DropdownMenuItem, { value: 'edit' }, '편집')));
+      assert.deepEqual(query('[role=menuitem]').map(item => item.dataset.size), [expected]);
+
+      await f.render(h(Tabs, { label: '설정', items: tabs, size }));
+      assert.deepEqual(query('[role=tab]').map(tab => tab.dataset.size), [expected, expected]);
+
+      await f.render(h(Tree, { label: '메뉴', items: [{ value: 'home', label: '홈' }], size }));
+      assert.equal(f.container.querySelector('[role=tree]').dataset.size, expected);
+
+      await f.render(h(Pagination, { page: 2, pageCount: 3, onPageChange() {}, size }));
+      const buttons = query('nav button');
+      assert.equal(buttons.length, 5);
+      for (const button of buttons) assert.equal(button.dataset.size, expected);
+      assert.equal(f.container.querySelector('nav').hasAttribute('size'), false);
     }
   } finally { await f.dispose(); }
 });

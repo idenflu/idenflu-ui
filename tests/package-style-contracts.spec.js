@@ -503,8 +503,8 @@ test('DropdownMenu styles and navigates items with only the public stylesheet', 
         import {createElement as h, Fragment} from 'react';
         import {createRoot} from 'react-dom/client';
         import {Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, Icon} from './dist/index.js';
-        const renderMenu = (name, density) => h(DropdownMenu, {
-          key:name, trigger:h(Button, null, name), label:name + ' 메뉴', density, placement:'bottom-end', onSelect() {},
+        const renderMenu = (name, size) => h(DropdownMenu, {
+          key:name, trigger:h(Button, null, name), label:name + ' 메뉴', size, placement:'bottom-end', onSelect() {},
         },
           h(DropdownMenuItem, {value:'edit'}, '편집'),
           h(DropdownMenuItem, {value:'share', disabled:true}, '공유'),
@@ -512,7 +512,7 @@ test('DropdownMenu styles and navigates items with only the public stylesheet', 
           h(DropdownMenuItem, {value:'delete', color:'danger', icon:h(Icon, {name:'trash'})}, '삭제'),
         );
         createRoot(document.getElementById('dropdown-fixture')).render(h(Fragment, null,
-          renderMenu('작업'), ...['sm', 'md', 'lg'].map(density => renderMenu(density, density)),
+          renderMenu('작업'), ...['sm', 'md', 'lg'].map(size => renderMenu(size, size)),
         ));
       `,
       resolveDir: resolve(__dirname, '../packages/react'),
@@ -597,8 +597,8 @@ test('Select and DropdownMenu rows reach the popup border while search keeps its
           h(SearchSelect, {label:'검색 팀', options, defaultValue:'development'}),
           h(MultiSelect, {label:'체크 팀', options, searchable:true, defaultValue:['design']}),
           h(MultiSelect, {label:'태그 팀', options, searchable:true, presentation:'inline', defaultValue:['design']}),
-          ...['sm', 'md', 'lg'].map(density => h(DropdownMenu, {
-            key:density, trigger:h(Button, null, density + ' 작업'), label:density + ' 메뉴', density, onSelect() {},
+          ...['sm', 'md', 'lg'].map(size => h(DropdownMenu, {
+            key:size, trigger:h(Button, null, size + ' 작업'), label:size + ' 메뉴', size, onSelect() {},
           },
             h(DropdownMenuItem, {value:'edit'}, '편집'),
             h(DropdownMenuDivider),
@@ -2249,7 +2249,7 @@ test('lists and tables size to their rows, cap overflow, or fill their flex pare
 });
 
 test('Table uses shared spacing and row colors with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
-  const renderTable = density => h(C.Table, {density, interactive: true, scrollLabel: density},
+  const renderTable = size => h(C.Table, {size, interactive: true, scrollLabel: size},
     h(C.TableHeader, null, h(C.TableRow, null, h(C.TableHeaderCell, null, '프로젝트'))),
     h(C.TableBody, null,
       h(C.TableRow, {'data-selected':true}, h(C.TableCell, null, '디자인')),

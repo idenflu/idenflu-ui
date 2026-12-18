@@ -119,7 +119,7 @@ export function BadgeSizeDemos() {
           </StatusBadge>
         </div>
         <TableContainer label="SM 밀도 표의 배지 크기">
-          <Table density="sm">
+          <Table size="sm">
             <caption className="sr-only">
               SM 밀도 표에서 명시한 SM·MD·LG 배지 비교
             </caption>

@@ -6,7 +6,7 @@ import { useLocale } from "../locale/LocaleProvider";
 
 const tableClasses = cva("idsTable-root", {
   variants: {
-    density: { sm: "idsTable-sm", md: "idsTable-md", lg: "idsTable-lg" },
+    size: { sm: "idsTable-sm", md: "idsTable-md", lg: "idsTable-lg" },
     interactive: { true: "idsTable-interactive" },
   },
 });
@@ -16,7 +16,8 @@ const TableContainerContext = React.createContext(false);
 /** interactive shows row hover for rows that respond to the pointer. Mark selected rows with data-selected="true". */
 export interface TableProps
   extends React.TableHTMLAttributes<HTMLTableElement> {
-  density?: Size;
+  /** Cell padding: sm, md or lg. Defaults to md. */
+  size?: Size;
   interactive?: boolean;
   /** Fills the remaining height of a bounded column flex layout. */
   fillHeight?: boolean;
@@ -29,7 +30,7 @@ export interface TableProps
 export const Table = React.forwardRef<HTMLTableElement, TableProps>(
   function Table(
     {
-      density = "md",
+      size = "md",
       interactive = false,
       fillHeight = false,
       maxHeight,
@@ -45,13 +46,14 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(
     const viewportId = React.useId();
     const scrollVertically = fillHeight || maxHeight !== undefined;
 
+    // The size is exposed as data-density, not data-size, so badges in cells keep their own size.
     const table = (
       <table
         {...props}
         ref={ref}
-        data-density={density}
+        data-density={size}
         data-interactive={interactive || undefined}
-        className={tableClasses({ density, interactive, className })}
+        className={tableClasses({ size, interactive, className })}
       />
     );
     const contents = hasContainer ? (
