@@ -32,6 +32,10 @@ test('solid badges stay readable, distinct and unclipped across themes and mobil
   }
 });
 
+// Late layout above a section can still scroll it, so related boxes are measured in one frame.
+const boxesOf = (anchor, selectors) => anchor.evaluate((root, list) => [root, ...list.map(selector => root.querySelector(selector))]
+  .map(element => { const { x, y, width, height } = element.getBoundingClientRect(); return { x, y, width, height }; }), selectors);
+
 test('BadgeAnchor overlays dots and counts while the icon button handles focus and activation', { tag: ['@theme', '@mobile'] }, async ({ page }) => {
   await page.goto('/index.html#/components/badge');
   const section = page.locator('#badge-anchor');
@@ -43,10 +47,8 @@ test('BadgeAnchor overlays dots and counts while the icon button handles focus a
   const dot = alertAnchor.locator('.idsBadge-dot');
   await expect(dot).toBeVisible();
   await expect(dot).toHaveAttribute('aria-hidden', 'true');
-  const bellBox = await alertAnchor.boundingBox();
-  const alertsBox = await alerts.boundingBox();
+  const [bellBox, alertsBox, dotBox] = await boxesOf(alertAnchor, ['button', '.idsBadge-dot']);
   expect(bellBox).toEqual(alertsBox);
-  const dotBox = await dot.boundingBox();
   expect(dotBox.width).toBe(6);
   expect(dotBox.height).toBe(6);
   expect(dotBox.y).toBeCloseTo(bellBox.y + 2);
@@ -55,15 +57,15 @@ test('BadgeAnchor overlays dots and counts while the icon button handles focus a
   const countButton = section.getByRole('button', { name: /배송 알림/ });
   const countAnchor = section.locator('.idsBadgeAnchor-root').filter({ has: page.getByRole('button', { name: /배송 알림/ }) });
   const count = countAnchor.locator('.idsBadge-rounded');
-  const anchorBox = await countAnchor.boundingBox();
   await expect(count).toHaveText('3');
   await expect(count).toHaveAttribute('aria-hidden', 'true');
-  const single = await count.boundingBox();
+  const [anchorBox, single] = await boxesOf(countAnchor, ['.idsBadge-rounded']);
   expect(single.width).toBe(single.height);
   expect(single.y).toBeCloseTo(anchorBox.y - 2);
   expect(single.x + single.width).toBeCloseTo(anchorBox.x + anchorBox.width + 2);
 
-  await page.mouse.click(dotBox.x + dotBox.width / 2, dotBox.y + dotBox.height / 2);
+  // The dot ignores the pointer, so a click at its current center must reach the button underneath.
+  await dot.click({ force: true });
   const readAlerts = section.getByRole('button', { name: '알림, 읽지 않은 알림 없음', exact: true });
   await expect(readAlerts).toBeFocused();
   await expect(alertAnchor.locator('.idsBadge-dot')).toHaveCount(0);
