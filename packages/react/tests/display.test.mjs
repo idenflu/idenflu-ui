@@ -1,0 +1,223 @@
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { JSDOM } from 'jsdom';
+
+const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/', pretendToBeVisual: true });
+for (const name of ['window', 'document', 'navigator', 'HTMLElement', 'Node', 'Event', 'MouseEvent']) {
+  Object.defineProperty(globalThis, name, { configurable: true, value: dom.window[name] });
+}
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+const React = await import('react');
+const { createRoot } = await import('react-dom/client');
+const { renderToString } = await import('react-dom/server');
+const { Avatar, Card, CardTitle, CardDescription, CardLabel, CardFooter, Skeleton, Icon } = await import('../dist/index.js');
+const { act, createElement: h } = React;
+after(() => dom.window.close());
+
+function fixture() {
+  const container = document.createElement('div');
+  document.body.append(container);
+  const root = createRoot(container);
+  return {
+    container,
+    async render(element) { await act(async () => root.render(element)); },
+    async dispose() { await act(async () => root.unmount()); container.remove(); },
+  };
+}
+
+test('Avatar renders a span with md, square and primary defaults', async () => {
+  const f = fixture();
+  try {
+    await f.render(h(Avatar, null, '김'));
+    const avatar = f.container.firstElementChild;
+    assert.equal(avatar.tagName, 'SPAN');
+    assert.equal(avatar.className, 'idsAvatar-root idsAvatar-md idsAvatar-square idsAvatar-primary');
+    assert.equal(avatar.textContent, '김');
+    assert.equal(avatar.hasAttribute('role'), false);
+  } finally { await f.dispose(); }
+});
+
+test('Avatar maps every size, variant and color without leaking them as attributes', async () => {
+  const f = fixture();
+  try {
+    for (const size of ['sm', 'md', 'lg']) {
+      for (const variant of ['square', 'circle']) {
+        for (const color of ['primary', 'neutral']) {
+          await f.render(h(Avatar, { size, variant, color }, 'A'));
+          const avatar = f.container.firstElementChild;
+          assert.equal(avatar.className, `idsAvatar-root idsAvatar-${size} idsAvatar-${variant} idsAvatar-${color}`);
+          for (const name of ['size', 'variant', 'color']) assert.equal(avatar.hasAttribute(name), false);
+        }
+      }
+    }
+  } finally { await f.dispose(); }
+});
+
+test('Avatar forwards the image role, accessible name and native props to the span', async () => {
+  const f = fixture(); let clicks = 0;
+  try {
+    await f.render(h(Avatar, {
+      role: 'img', 'aria-label': '김민수', id: 'owner', className: 'owner-avatar', title: '담당자',
+      style: { marginInlineEnd: '4px' }, 'data-user': '42', onClick: () => clicks++,
+    }, h(Icon, { name: 'user' })));
+    const avatar = f.container.querySelector('#owner');
+    assert.equal(avatar.getAttribute('role'), 'img');
+    assert.equal(avatar.getAttribute('aria-label'), '김민수');
+    assert.equal(avatar.className, 'idsAvatar-root idsAvatar-md idsAvatar-square idsAvatar-primary owner-avatar');
+    assert.equal(avatar.title, '담당자');
+    assert.equal(avatar.style.marginInlineEnd, '4px');
+    assert.equal(avatar.dataset.user, '42');
+    assert.equal(avatar.querySelector('.icon-user').getAttribute('aria-hidden'), 'true');
+    await act(async () => avatar.click());
+    assert.equal(clicks, 1);
+  } finally { await f.dispose(); }
+});
+
+test('Card renders an article with its root class and no inline radius by default', async () => {
+  const f = fixture();
+  try {
+    await f.render(h(Card, null, '내용'));
+    const card = f.container.firstElementChild;
+    assert.equal(card.tagName, 'ARTICLE');
+    assert.equal(card.className, 'idsCard-root');
+    assert.equal(card.getAttribute('style'), null);
+    assert.equal(card.textContent, '내용');
+  } finally { await f.dispose(); }
+});
+
+test('Card radius accepts pixels or CSS values and yields to an explicit style borderRadius', async () => {
+  const f = fixture();
+  try {
+    await f.render(h(Card, { radius: 8 }));
+    const card = f.container.firstElementChild;
+    assert.equal(card.style.borderRadius, '8px');
+    assert.equal(card.hasAttribute('radius'), false);
+    await f.render(h(Card, { radius: 'var(--radius-md)' }));
+    assert.equal(card.style.borderRadius, 'var(--radius-md)');
+    await f.render(h(Card, { radius: 8, style: { borderRadius: '2px', padding: '12px' } }));
+    assert.equal(card.style.borderRadius, '2px');
+    assert.equal(card.style.padding, '12px');
+    await f.render(h(Card, { style: { padding: '4px' } }));
+    assert.equal(card.style.borderRadius, '');
+    assert.equal(card.style.padding, '4px');
+  } finally { await f.dispose(); }
+});
+
+test('Card and its parts render their elements, classes and native props', async () => {
+  const f = fixture(); let clicks = 0;
+  try {
+    await f.render(h(Card, { id: 'project', className: 'project-card', 'aria-labelledby': 'project-title', onClick: () => clicks++ },
+      h(CardLabel, { className: 'label', 'data-part': 'label' }, 'PROJECT'),
+      h(CardTitle, { id: 'project-title', className: 'title' }, '디자인 시스템'),
+      h(CardDescription, { className: 'description' }, '공통 기준을 만듭니다.'),
+      h(CardFooter, { className: 'footer', role: 'group' }, '진행 중')));
+    const card = f.container.querySelector('#project');
+    assert.equal(card.className, 'idsCard-root project-card');
+    assert.equal(card.getAttribute('aria-labelledby'), 'project-title');
+    assert.deepEqual([...card.children].map(child => [child.tagName, child.className]), [
+      ['SPAN', 'idsCard-label label'],
+      ['H3', 'idsCard-title title'],
+      ['P', 'idsCard-description description'],
+      ['DIV', 'idsCard-footer footer'],
+    ]);
+    assert.equal(card.querySelector('.idsCard-label').dataset.part, 'label');
+    assert.equal(card.querySelector('.idsCard-footer').getAttribute('role'), 'group');
+    await act(async () => card.querySelector('.idsCard-footer').click());
+    assert.equal(clicks, 1);
+
+    await f.render(h('div', null, h(CardLabel), h(CardTitle), h(CardDescription), h(CardFooter)));
+    assert.deepEqual([...f.container.firstElementChild.children].map(child => child.className),
+      ['idsCard-label', 'idsCard-title', 'idsCard-description', 'idsCard-footer']);
+  } finally { await f.dispose(); }
+});
+
+test('CardTitle uses the requested heading level', async () => {
+  const f = fixture();
+  try {
+    for (const as of ['h1', 'h2', 'h3', 'h4', 'h5', 'h6']) {
+      await f.render(h(CardTitle, { as }, '제목'));
+      const title = f.container.firstElementChild;
+      assert.equal(title.tagName, as.toUpperCase());
+      assert.equal(title.className, 'idsCard-title');
+      assert.equal(title.hasAttribute('as'), false);
+    }
+  } finally { await f.dispose(); }
+});
+
+test('Skeleton defaults to a decorative rectangular pulse placeholder', async () => {
+  const f = fixture();
+  try {
+    await f.render(h(Skeleton));
+    const skeleton = f.container.firstElementChild;
+    assert.equal(skeleton.tagName, 'SPAN');
+    assert.equal(skeleton.className, 'idsSkeleton-root idsSkeleton-rectangular idsSkeleton-pulse');
+    assert.equal(skeleton.getAttribute('aria-hidden'), 'true');
+    assert.equal(skeleton.style.width, '');
+    assert.equal(skeleton.style.height, '');
+  } finally { await f.dispose(); }
+});
+
+test('Skeleton maps every variant and animation, including disabled animation', async () => {
+  const f = fixture();
+  const animations = [['pulse', ' idsSkeleton-pulse'], ['wave', ' idsSkeleton-wave'], [false, '']];
+  try {
+    for (const variant of ['rectangular', 'circular', 'rounded']) {
+      for (const [animation, suffix] of animations) {
+        await f.render(h(Skeleton, { variant, animation }));
+        const skeleton = f.container.firstElementChild;
+        assert.equal(skeleton.className, `idsSkeleton-root idsSkeleton-${variant}${suffix}`);
+        for (const name of ['variant', 'animation', 'width', 'height']) assert.equal(skeleton.hasAttribute(name), false);
+      }
+    }
+  } finally { await f.dispose(); }
+});
+
+test('Skeleton sizes accept pixels or CSS strings and style takes precedence', async () => {
+  const f = fixture();
+  try {
+    await f.render(h(Skeleton, { variant: 'circular', width: 44, height: 44 }));
+    const skeleton = f.container.firstElementChild;
+    assert.equal(skeleton.style.width, '44px');
+    assert.equal(skeleton.style.height, '44px');
+    await f.render(h(Skeleton, { width: '72%', height: '1em' }));
+    assert.equal(skeleton.style.width, '72%');
+    assert.equal(skeleton.style.height, '1em');
+    await f.render(h(Skeleton, { width: 100, height: 20, style: { width: '50%', marginTop: '2px' } }));
+    assert.equal(skeleton.style.width, '50%');
+    assert.equal(skeleton.style.height, '20px');
+    assert.equal(skeleton.style.marginTop, '2px');
+  } finally { await f.dispose(); }
+});
+
+test('Skeleton stays hidden from assistive technology while forwarding native props', async () => {
+  const f = fixture();
+  try {
+    await f.render(h('div', { role: 'status', 'aria-label': '콘텐츠를 불러오는 중' },
+      h(Skeleton, { id: 'line', className: 'line', 'data-row': '1', 'aria-hidden': false })));
+    const skeleton = f.container.querySelector('#line');
+    assert.equal(skeleton.getAttribute('aria-hidden'), 'true');
+    assert.equal(skeleton.className, 'idsSkeleton-root idsSkeleton-rectangular idsSkeleton-pulse line');
+    assert.equal(skeleton.dataset.row, '1');
+    assert.equal(skeleton.parentElement.getAttribute('role'), 'status');
+  } finally { await f.dispose(); }
+});
+
+test('Avatar, Card and Skeleton render the same structure on the server', () => {
+  const markup = new JSDOM(renderToString(h('div', null,
+    h(Avatar, { size: 'lg', variant: 'circle', color: 'neutral', role: 'img', 'aria-label': '사용자' }, 'U'),
+    h(Card, { radius: 12 }, h(CardTitle, { as: 'h2' }, '제목')),
+    h(Skeleton, { variant: 'rounded', width: 24, animation: 'wave' }))));
+  try {
+    const document = markup.window.document;
+    const avatar = document.querySelector('.idsAvatar-root');
+    assert.equal(avatar.className, 'idsAvatar-root idsAvatar-lg idsAvatar-circle idsAvatar-neutral');
+    assert.equal(avatar.getAttribute('aria-label'), '사용자');
+    const card = document.querySelector('article.idsCard-root');
+    assert.equal(card.style.borderRadius, '12px');
+    assert.equal(card.querySelector('h2.idsCard-title').textContent, '제목');
+    const skeleton = document.querySelector('.idsSkeleton-root');
+    assert.equal(skeleton.className, 'idsSkeleton-root idsSkeleton-rounded idsSkeleton-wave');
+    assert.equal(skeleton.getAttribute('aria-hidden'), 'true');
+    assert.equal(skeleton.style.width, '24px');
+  } finally { markup.window.close(); }
+});
