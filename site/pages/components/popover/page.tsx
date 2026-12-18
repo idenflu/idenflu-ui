@@ -3,7 +3,7 @@ import { PopupAlignDemos } from "../../../convenience-api-demos";
 import * as React from "react";
 import { Button, Checkbox, Icon, Popover } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
-import { APIReference } from "./api-reference";
+import { APIReference, KeyboardReference } from "./api-reference";
 
 export function PopoverDemos() {
   const [open, setOpen] = React.useState(false),
@@ -71,6 +71,7 @@ export function PopoverDemos() {
       </Section>
       <PopupAlignDemos />
       <APIReference />
+      <KeyboardReference />
     </>
   );
 }

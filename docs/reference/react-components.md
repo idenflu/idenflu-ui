@@ -332,6 +332,8 @@ export function ToolbarPopups() {
 
 `Popover`와 `DropdownMenu`의 `trigger`는 버튼 요소입니다. Popover의 아이콘 전용 트리거에는 접근 가능한 이름을 지정하세요. 커스텀 컴포넌트는 전달받은 props와 ref를 실제 버튼에 전달해야 합니다. 항목은 `DropdownMenuItem` children으로 지정하며, 아이콘은 장식용입니다.
 
+`Popover`의 내용은 비모달 대화 상자(`role="dialog"`)이며 트리거에 `aria-haspopup="dialog"`·`aria-expanded`·`aria-controls`를 추가합니다. `label`을 생략하면 트리거의 이름을 `aria-labelledby`로 연결합니다. 포커스가 트리거와 팝오버 내용 밖으로 나가면 `DropdownMenu`처럼 닫히며, 내용이 포털로 띄운 요소로 이동한 포커스는 안쪽으로 봅니다.
+
 `DropdownMenu`를 Enter·Space·↓로 열면 첫 번째 활성 항목에, ↑로 열면 마지막 활성 항목에 포커스합니다. 포인터로 열면 트리거에 포커스가 남습니다. 열린 메뉴에서 문자를 입력하면 그 문자로 시작하는 다음 활성 항목으로 이동하며, 0.5초 안에 이어 입력한 문자는 하나의 검색어로 봅니다. `label`을 생략하면 트리거의 이름을 메뉴 이름으로 연결합니다.
 
 ## DropdownMenu 구분선과 위험 항목

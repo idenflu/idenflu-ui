@@ -177,7 +177,7 @@ for (const kind of ['popover', 'menu']) {
         const trigger = section.getByRole('button', { name: align, exact: true });
         await trigger.focus();
         await trigger.press(kind === 'menu' ? 'ArrowDown' : 'Enter');
-        const popup = section.getByRole(kind === 'menu' ? 'menu' : 'region', { name: `${align} ${kind === 'menu' ? '보기 방식' : '표시 설정'}`, exact: true });
+        const popup = section.getByRole(kind === 'menu' ? 'menu' : 'dialog', { name: `${align} ${kind === 'menu' ? '보기 방식' : '표시 설정'}`, exact: true });
         await expectPopupAlignment(page, trigger, popup, align, rtl);
         if (kind === 'menu') await expect(popup.getByRole('menuitem').first()).toBeFocused();
         else await popup.getByRole('checkbox', { name: '설명 표시', exact: true }).focus();
@@ -206,7 +206,7 @@ test('aligned popup examples stay inside a narrow viewport at either edge', {tag
     for (const align of alignments) {
       const trigger = section.getByRole('button', { name: align, exact: true });
       await trigger.click();
-      const popup = section.getByRole(kind === 'menu' ? 'menu' : 'region', { name: `${align} ${kind === 'menu' ? '보기 방식' : '표시 설정'}`, exact: true });
+      const popup = section.getByRole(kind === 'menu' ? 'menu' : 'dialog', { name: `${align} ${kind === 'menu' ? '보기 방식' : '표시 설정'}`, exact: true });
       await expectPopupAlignment(page, trigger, popup, align, false);
       await page.keyboard.press('Escape');
       await expect(trigger).toBeFocused();

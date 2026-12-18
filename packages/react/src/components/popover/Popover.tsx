@@ -47,10 +47,31 @@ export const Popover = ({
     previouslyOpen.current = open;
   }, [open]);
   usePopupPosition(open, align, button, content);
-  useOutsidePointerDown(open, wrap, () => setOpen(false));
+  const close = () => setOpen(false);
+  const markInsidePointer = useOutsidePointerDown(open, wrap, close);
+  // Focus that leaves both the trigger and the content closes the popover, as in
+  // DropdownMenu. React reports focus in portals rendered by the content to the
+  // root's onFocus before the document listener runs, so those keep it open.
+  const leavingTo = React.useRef<EventTarget | null>(null);
+  const latestClose = React.useRef(close);
+  latestClose.current = close;
+  React.useEffect(() => {
+    if (!open) return;
+    const owner = wrap.current?.ownerDocument ?? document;
+    const handle = (event: FocusEvent) => {
+      const target = leavingTo.current;
+      leavingTo.current = null;
+      if (target && target === event.target) latestClose.current();
+    };
+    owner.addEventListener("focusin", handle);
+    return () => owner.removeEventListener("focusin", handle);
+  }, [open]);
   const setTriggerRef = useTriggerRef(trigger, button);
+  const triggerId = trigger.props.id ?? `${id}-trigger`;
   const triggerElement = React.cloneElement(trigger, {
     ref: setTriggerRef,
+    id: label ? trigger.props.id : triggerId,
+    "aria-haspopup": "dialog",
     "aria-expanded": open,
     "aria-controls": id,
     onClick: (event) => {
@@ -59,15 +80,29 @@ export const Popover = ({
     },
   });
   return (
-    <div className="idsPopover-root" ref={wrap}>
+    <div
+      className="idsPopover-root"
+      ref={wrap}
+      onPointerDownCapture={markInsidePointer}
+      onFocus={() => {
+        leavingTo.current = null;
+      }}
+      onBlur={(event) => {
+        const next = event.relatedTarget;
+        // A null target means the window or a non-focusable area took focus.
+        leavingTo.current =
+          next && !event.currentTarget.contains(next) ? next : null;
+      }}
+    >
       {triggerElement}
       <div
         className="idsPopover-content"
         ref={content}
         id={id}
         data-align={align}
-        role="region"
+        role="dialog"
         aria-label={label}
+        aria-labelledby={label ? undefined : triggerId}
         hidden={!open}
       >
         {children}
