@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { DataGrid, Select, type DataGridColumn, type DataGridFilters } from '@idenflu/idf-ui-react';
+import { CodeBlock, DataGrid, Select, type DataGridColumn, type DataGridFilters } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 import {ProjectStatusBadge} from '../../../status-definitions';
 
@@ -44,5 +44,25 @@ export function DataGridMultiFilterDemo() {
         <pre><code>{JSON.stringify(filters,null,2)}</code></pre>
       </div>
     </div>
+    <CodeBlock language="tsx" aria-label="복수 선택 컬럼 필터 코드" copy code={`const [filters, setFilters] = useState<DataGridFilters>({});
+const columns: DataGridColumn<Task>[] = [
+  { id: "name", header: "프로젝트", accessor: (row) => row.name, flex: 1, minWidth: 200, filter: "text" },
+  { id: "team", header: "담당 팀", accessor: (row) => row.team, width: 160, filter: "multi-select",
+    filterOptions: ["프로덕트 디자인", "개발", "기획"].map((value) => ({ value, label: value })) },
+  { id: "hours", header: "예상 시간", accessor: (row) => row.hours, width: 160, filter: "number", align: "end" },
+];
+
+<DataGrid
+  label="복수 선택 필터 데이터그리드"
+  rows={rows}
+  columns={columns}
+  getRowId={(row) => row.id}
+  selectable
+  filters={filters}
+  onFiltersChange={setFilters}
+  toolbarSize="sm"
+  defaultDensity="compact"
+  pagination={false}
+/>`} />
   </Section>;
 }
