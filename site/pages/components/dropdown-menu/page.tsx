@@ -1,5 +1,5 @@
 import { ExampleSource } from "../../../components/ExampleSource";
-import { PopupAlignDemos } from "../../../convenience-api-demos";
+import { PopupPlacementDemos } from "../../../convenience-api-demos";
 import * as React from "react";
 import { Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, Icon } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
@@ -58,7 +58,7 @@ export function MenuDemos() {
         </p>
         <ExampleSource id="doc-components-dropdown-menu-section-4" code={usage} />
       </Section>
-      <PopupAlignDemos kind="menu" />
+      <PopupPlacementDemos kind="menu" />
       <APIReference />
       <KeyboardReference />
     </>
@@ -78,7 +78,7 @@ const items = [
 export function MenuExample() {
   const [action, setAction] = useState('');
   return <>
-    <DropdownMenu trigger={<Button variant="outline">더보기</Button>} label="프로젝트 작업" align="end" onSelect={setAction}>
+    <DropdownMenu trigger={<Button variant="outline">더보기</Button>} label="프로젝트 작업" placement="bottom-end" onSelect={setAction}>
       {items.map(item => <DropdownMenuItem key={item.value} value={item.value} icon={item.icon} disabled={item.disabled}>{item.label}</DropdownMenuItem>)}
       <DropdownMenuDivider />
       <DropdownMenuItem value="delete" color="danger" icon={<Icon name="trash" />}>삭제</DropdownMenuItem>

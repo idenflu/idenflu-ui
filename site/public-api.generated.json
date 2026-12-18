@@ -1827,10 +1827,6 @@
       }
     },
     "DropdownMenu": {
-      "align": {
-        "type": "PopupAlign | undefined",
-        "optional": true
-      },
       "children": {
         "type": "React.ReactNode",
         "optional": false
@@ -1846,6 +1842,10 @@
       "onSelect": {
         "type": "(value: string) => void",
         "optional": false
+      },
+      "placement": {
+        "type": "(\"bottom-end\" | \"bottom-start\" | \"bottom\") | undefined",
+        "optional": true
       },
       "ref": {
         "type": "React.Ref<HTMLDivElement> | undefined",
@@ -2009,10 +2009,6 @@
       }
     },
     "Popover": {
-      "align": {
-        "type": "PopupAlign | undefined",
-        "optional": true
-      },
       "children": {
         "type": "React.ReactNode",
         "optional": false
@@ -2031,6 +2027,10 @@
       },
       "open": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "placement": {
+        "type": "(\"bottom-end\" | \"bottom-start\" | \"bottom\") | undefined",
         "optional": true
       },
       "ref": {
@@ -3015,7 +3015,7 @@
         "type": "number | undefined",
         "optional": true
       },
-      "position": {
+      "placement": {
         "type": "(\"bottom\" | \"left\" | \"right\" | \"top\") | undefined",
         "optional": true
       },

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
-import { type PopupAlign, usePopupPosition } from "../../shared/popup-position";
+import { type PopupPlacement, usePopupPosition } from "../../shared/popup-position";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { useOutsidePress } from "../../shared/use-outside-press";
 import { useTriggerRef } from "../../shared/use-trigger-ref";
@@ -12,7 +12,8 @@ export type PopoverProps = {
   trigger: React.ReactElement<TriggerProps>;
   children: React.ReactNode;
   label?: string;
-  align?: PopupAlign;
+  /** Opens below the trigger at its start, center or end edge and flips above when needed. */
+  placement?: PopupPlacement;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -25,7 +26,7 @@ export const Popover = React.forwardRef<
   trigger,
   children,
   label,
-  align = "start",
+  placement = "bottom-start",
   open: controlledOpen,
   defaultOpen = false,
   onOpenChange,
@@ -50,7 +51,7 @@ export const Popover = React.forwardRef<
       button.current?.focus();
     previouslyOpen.current = open;
   }, [open]);
-  usePopupPosition(open, align, button, content);
+  usePopupPosition(open, placement, button, content);
   const close = () => setOpen(false);
   const markInsidePointer = useOutsidePress(open, wrap, "pointerdown", close);
   // Focus that leaves both the trigger and the content closes the popover, as in
@@ -103,7 +104,7 @@ export const Popover = React.forwardRef<
         className="idsPopover-content"
         ref={content}
         id={id}
-        data-align={align}
+        data-placement={placement}
         role="dialog"
         aria-label={label}
         aria-labelledby={label ? undefined : triggerId}

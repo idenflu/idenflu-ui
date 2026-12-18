@@ -538,7 +538,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
         <Icon name={density === 'compact' ? 'rows-compact' : 'rows-comfortable'} />
       </Button>
     </Tooltip>,
-    columns: showColumnVisibility && columns.length > 1 && <Popover align="end" trigger={<IconButton variant="outline" color="primary" data-grid-columns="" label={text.visibleColumns} tooltip={text.visibleColumns}><Icon name="columns" /></IconButton>} label={text.visibleColumnsGroup(label)}>
+    columns: showColumnVisibility && columns.length > 1 && <Popover placement="bottom-end" trigger={<IconButton variant="outline" color="primary" data-grid-columns="" label={text.visibleColumns} tooltip={text.visibleColumns}><Icon name="columns" /></IconButton>} label={text.visibleColumnsGroup(label)}>
       <ControlSizeContext.Provider value="md"><div className="idsControl idsDataGrid-columnOptions" data-size="md"><strong>{text.visibleColumnsTitle}</strong><p>{text.visibleColumnsHint}</p>{columns.map(column => {
         const checked = visibleColumns.some(item => item.id === column.id);
         return <Checkbox key={column.id} label={column.header} checked={checked} disabled={checked && visibleColumns.length === 1} onChange={() => setHidden(checked ? [...hidden, column.id] : hidden.filter(value => value !== column.id))} />;

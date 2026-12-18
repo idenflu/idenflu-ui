@@ -1,5 +1,10 @@
 import * as React from 'react';
-import { Avatar, Badge, Card, Chip, Skeleton } from '../dist/index.js';
+import {
+  Avatar, Badge, Button, Card, Chip, DropdownMenu, IconButton, Popover, Skeleton, Tooltip,
+  type Placement,
+} from '../dist/index.js';
+// @ts-expect-error PopupAlign was replaced by Placement.
+import type { PopupAlign } from '../dist/index.js';
 
 // Shape: one vocabulary, each component accepts its own subset.
 <Avatar shape="square" />;
@@ -36,4 +41,27 @@ import { Avatar, Badge, Card, Chip, Skeleton } from '../dist/index.js';
 // @ts-expect-error Chip has no variant.
 <Chip variant="default">필터</Chip>;
 
-export {};
+// Placement: one vocabulary, each component accepts the placements it supports.
+const placements: Placement[] = ['top', 'bottom-start', 'left-end', 'right'];
+const trigger = <Button>열기</Button>;
+<Tooltip content="설명" placement="left"><Button>정보</Button></Tooltip>;
+<IconButton label="설정" tooltip="설정" tooltipPlacement="bottom">i</IconButton>;
+<Popover trigger={trigger} placement="bottom-end">내용</Popover>;
+<DropdownMenu trigger={trigger} placement="bottom" onSelect={() => {}}>항목</DropdownMenu>;
+// @ts-expect-error Placement sides are top, bottom, left and right.
+const center: Placement = 'center';
+// @ts-expect-error Tooltip centers on a side and has no start or end alignment.
+<Tooltip content="설명" placement="top-start"><Button>정보</Button></Tooltip>;
+// @ts-expect-error Popover opens below its trigger and flips above on its own.
+<Popover trigger={trigger} placement="top">내용</Popover>;
+// @ts-expect-error Tooltip position was replaced by placement.
+<Tooltip content="설명" position="bottom"><Button>정보</Button></Tooltip>;
+// @ts-expect-error IconButton tooltipPosition was replaced by tooltipPlacement.
+<IconButton label="설정" tooltipPosition="bottom">i</IconButton>;
+// @ts-expect-error Popover align was replaced by placement.
+<Popover trigger={trigger} align="end">내용</Popover>;
+// @ts-expect-error DropdownMenu align was replaced by placement.
+<DropdownMenu trigger={trigger} align="end" onSelect={() => {}}>항목</DropdownMenu>;
+
+export type { PopupAlign };
+export { placements, center };

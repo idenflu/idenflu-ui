@@ -35,17 +35,17 @@ test('loading replaces content without changing width',{tag:'@mobile'},async({pa
   await expect(button).toBeEnabled();
 });
 
-test('IconButton tooltip positions follow their triggers',{tag:'@mobile'},async({page})=>{
+test('IconButton tooltip placements follow their triggers',{tag:'@mobile'},async({page})=>{
   await page.goto('/index.html#/components/icon-button');
-  for(const position of ['top','bottom','left','right']){
-    const trigger=page.getByRole('button',{name:`${position} 설정`,exact:true});
+  for(const placement of ['top','bottom','left','right']){
+    const trigger=page.getByRole('button',{name:`${placement} 설정`,exact:true});
     await trigger.focus();
     const tip=page.locator(`#${await trigger.getAttribute('aria-describedby')}`);
     await expect(tip).toBeVisible();
     const a=await trigger.boundingBox(),b=await tip.boundingBox();
-    if(position==='top') expect(b.y+b.height).toBeLessThanOrEqual(a.y);
-    if(position==='bottom') expect(b.y).toBeGreaterThanOrEqual(a.y+a.height);
-    if(position==='left') expect(b.x+b.width).toBeLessThanOrEqual(a.x);
-    if(position==='right') expect(b.x).toBeGreaterThanOrEqual(a.x+a.width);
+    if(placement==='top') expect(b.y+b.height).toBeLessThanOrEqual(a.y);
+    if(placement==='bottom') expect(b.y).toBeGreaterThanOrEqual(a.y+a.height);
+    if(placement==='left') expect(b.x+b.width).toBeLessThanOrEqual(a.x);
+    if(placement==='right') expect(b.x).toBeGreaterThanOrEqual(a.x+a.width);
   }
 });

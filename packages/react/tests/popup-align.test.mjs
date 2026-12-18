@@ -52,41 +52,44 @@ async function openMenu(Component, node) { if (Component === DropdownMenu) await
 
 for (const Component of [Popover, DropdownMenu]) {
   for (const direction of ['ltr', 'rtl']) {
-    test(`${Component.name} uses logical ${direction} alignment and defaults to start`, async () => {
+    test(`${Component.name} uses logical ${direction} placement and defaults to bottom-start`, async () => {
       const f = fixture(direction);
       try {
-        const expected = direction === 'ltr' ? { start:300, center:220, end:140 } : { start:140, center:220, end:300 };
-        for (const align of [undefined, 'start', 'center', 'end']) {
-          await f.render(view(Component, { align }));
+        const expected = direction === 'ltr'
+          ? { 'bottom-start':300, bottom:220, 'bottom-end':140 }
+          : { 'bottom-start':140, bottom:220, 'bottom-end':300 };
+        for (const placement of [undefined, 'bottom-start', 'bottom', 'bottom-end']) {
+          await f.render(view(Component, { placement }));
           if (popup(f.node).hidden) await openMenu(Component, f.node);
-          assert.equal(popup(f.node).dataset.align, align ?? 'start');
+          assert.equal(popup(f.node).dataset.placement, placement ?? 'bottom-start');
+          assert.equal(popup(f.node).hasAttribute('data-align'), false);
           // JSDOM's CSS parser drops right:auto; verify the positioned edge instead.
-          assert.equal(left(f.node), expected[align ?? 'start']);
+          assert.equal(left(f.node), expected[placement ?? 'bottom-start']);
         }
       } finally { await f.dispose(); }
     });
   }
 
-  test(`${Component.name} clamps both viewport edges without changing the preferred alignment`, async () => {
+  test(`${Component.name} clamps both viewport edges without changing the preferred placement`, async () => {
     const f = fixture();
     try {
       layout.triggerLeft = 960;
       layout.triggerWidth = 40;
-      await f.render(view(Component, { align:'start' }));
+      await f.render(view(Component, { placement:'bottom-start' }));
       await openMenu(Component, f.node);
       assert.equal(left(f.node), 772);
-      assert.equal(popup(f.node).dataset.align, 'start');
+      assert.equal(popup(f.node).dataset.placement, 'bottom-start');
       layout.triggerLeft = -50;
-      await f.render(view(Component, { align:'end' }));
+      await f.render(view(Component, { placement:'bottom-end' }));
       assert.equal(left(f.node), 12);
-      assert.equal(popup(f.node).dataset.align, 'end');
+      assert.equal(popup(f.node).dataset.placement, 'bottom-end');
     } finally { await f.dispose(); }
   });
 
   test(`${Component.name} updates for popup resize, ancestor scroll, viewport resize and scale`, async () => {
     const f = fixture();
     try {
-      await f.render(view(Component, { align:'end' }));
+      await f.render(view(Component, { placement:'bottom-end' }));
       await openMenu(Component, f.node);
       assert.equal(left(f.node), 140);
       const observer = [...observers].find(item => item.targets.has(popup(f.node)));
@@ -111,10 +114,10 @@ for (const Component of [Popover, DropdownMenu]) {
   });
 }
 
-test('end-aligned menus retain keyboard focus, selection, Escape and outside dismissal', async () => {
+test('bottom-end menus retain keyboard focus, selection, Escape and outside dismissal', async () => {
   const f = fixture(), selected = [];
   try {
-    await f.render(view(DropdownMenu, { align:'end', onSelect:value => selected.push(value) }));
+    await f.render(view(DropdownMenu, { placement:'bottom-end', onSelect:value => selected.push(value) }));
     const trigger = f.node.querySelector('[aria-expanded]');
     await key(trigger, 'ArrowUp');
     const items = f.node.querySelectorAll('[role=menuitem]');
@@ -134,7 +137,7 @@ test('end-aligned menus retain keyboard focus, selection, Escape and outside dis
   } finally { await f.dispose(); }
 });
 
-test('aligned popups render on the server', () => {
-  assert.match(renderToString(view(Popover, { align:'center' })), /data-align="center"/);
-  assert.match(renderToString(view(DropdownMenu, { align:'end' })), /data-align="end"/);
+test('placed popups render on the server', () => {
+  assert.match(renderToString(view(Popover, { placement:'bottom' })), /data-placement="bottom"/);
+  assert.match(renderToString(view(DropdownMenu, { placement:'bottom-end' })), /data-placement="bottom-end"/);
 });

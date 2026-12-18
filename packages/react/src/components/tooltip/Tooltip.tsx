@@ -6,8 +6,9 @@ import {
   useAnchoredPopup,
 } from "../../shared/popup-position";
 import { useEscapeLayer } from "../../shared/escape-layer";
+import type { Placement } from "../../shared/types";
 
-type TooltipSide = "top" | "bottom" | "left" | "right";
+type TooltipSide = Extract<Placement, "top" | "bottom" | "left" | "right">;
 const oppositeSide: Record<TooltipSide, TooltipSide> = {
   top: "bottom",
   bottom: "top",
@@ -23,7 +24,8 @@ const tooltipClasses = cva("idsTooltip-root", {
 
 export interface TooltipProps {
   content: React.ReactNode;
-  position?: TooltipSide;
+  /** Preferred side of the trigger. The tooltip flips to the opposite side when only that side has room. */
+  placement?: TooltipSide;
   enterDelay?: number;
   leaveDelay?: number;
   children: React.ReactElement<{ "aria-describedby"?: string }>;
@@ -36,7 +38,7 @@ export const Tooltip = React.forwardRef<
 >(function Tooltip({
   content,
   children,
-  position: placement = "top",
+  placement = "top",
   enterDelay = 0,
   leaveDelay = 0,
 }, ref) {
@@ -148,7 +150,7 @@ export const Tooltip = React.forwardRef<
   return (
     <span
       ref={wrap}
-      data-position={placement}
+      data-placement={placement}
       className={tooltipClasses({ open: visible })}
       onMouseEnter={() => {
         hovered.current = true;

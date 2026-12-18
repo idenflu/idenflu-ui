@@ -15,7 +15,7 @@
 - [숨김 라벨](#숨김-라벨)
 - [Button 비활성 상태](#button-비활성-상태)
 - [IconButton](#iconbutton)
-- [Popover·DropdownMenu 정렬](#popoverdropdownmenu-정렬)
+- [팝업 위치](#팝업-위치)
 - [DropdownMenu 구분선과 위험 항목](#dropdownmenu-구분선과-위험-항목)
 - [TimePicker](#timepicker)
 - [Tabs](#tabs)
@@ -357,12 +357,12 @@ export function ProjectFilters() {
 
 클릭이나 Escape로 숨긴 뒤에도 트리거에 다시 호버하면 지정한 `enterDelay` 후 열립니다. 트리거에 키보드 포커스가 남아 있어도 재호버 동작을 사용할 수 있습니다.
 
-`position`으로 `top`, `bottom`, `left`, `right` 중 우선 배치 방향을 지정합니다. 기본값은 `top`입니다. 위·아래에서는 트리거의 가로 중앙, 좌·우에서는 세로 중앙에 맞춥니다. 지정한 방향의 공간이 부족하면 반대 방향을 시도하고, 화면 가장자리에서는 위치를 보정합니다.
+`placement`로 `top`, `bottom`, `left`, `right` 중 우선 배치 방향을 지정합니다. 기본값은 `top`입니다. 위·아래에서는 트리거의 가로 중앙, 좌·우에서는 세로 중앙에 맞춥니다. 지정한 방향의 공간이 부족하면 반대 방향을 시도하고, 화면 가장자리에서는 위치를 보정합니다.
 
 `enterDelay`와 `leaveDelay`는 포인터가 진입하거나 이탈한 뒤 표시·숨김까지 기다리는 밀리초이며 기본값은 각각 `0`입니다. 키보드 포커스 시에는 즉시 표시되고 포커스가 벗어나면 `leaveDelay`가 적용됩니다. Escape 또는 클릭으로 닫을 때는 즉시 숨겨집니다.
 
 ```tsx
-<Tooltip content="도움말" position="bottom" enterDelay={500} leaveDelay={200}>
+<Tooltip content="도움말" placement="bottom" enterDelay={500} leaveDelay={200}>
   <Button>정보</Button>
 </Tooltip>
 ```
@@ -376,7 +376,7 @@ export function ProjectFilters() {
 | `label` | `string` | 필수 | 버튼의 접근 가능한 이름입니다. |
 | `children` | `ReactNode` | 필수 | 표시할 아이콘입니다. |
 | `tooltip` | `ReactNode \| false` | `undefined` | 툴팁 내용입니다. 생략하거나 `false`를 지정하면 툴팁을 렌더링하지 않습니다. |
-| `tooltipPosition` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | 툴팁의 위치입니다. |
+| `tooltipPlacement` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | 툴팁을 표시할 방향입니다. `Tooltip`의 `placement`와 같습니다. |
 | `tooltipEnterDelay` | `number` | `0` | 포인터가 들어온 뒤 툴팁이 표시되기까지의 시간(ms)입니다. 키보드 포커스에서는 즉시 표시합니다. |
 | `tooltipLeaveDelay` | `number` | `0` | 포인터가 떠난 뒤 툴팁이 숨겨지기까지의 시간(ms)입니다. |
 | `variant` | `'default' \| 'outline' \| 'ghost'` | `'ghost'` | `Button`과 같은 외형입니다. |
@@ -391,7 +391,7 @@ import '@idenflu/idf-ui-react/styles.css';
 export function BookmarkButton() {
   const [bookmarked, setBookmarked] = useState(false);
   return <IconButton label="북마크" variant="outline" size="md"
-    tooltip="북마크 저장 상태를 전환합니다." tooltipPosition="bottom"
+    tooltip="북마크 저장 상태를 전환합니다." tooltipPlacement="bottom"
     tooltipEnterDelay={500} tooltipLeaveDelay={300}
     aria-pressed={bookmarked} onClick={() => setBookmarked(value => !value)}>
     <Icon name="bookmark" />
@@ -399,13 +399,16 @@ export function BookmarkButton() {
 }
 ```
 
-## Popover·DropdownMenu 정렬
+## 팝업 위치
 
-`align`은 팝업 패널을 트리거의 시작점·가운데·끝점에 맞춥니다. `start`와 `end`는 글의 방향을 따라 RTL에서 반대로 배치됩니다. 패널이 화면의 가로 경계를 벗어나면 위치를 자동 보정합니다.
+떠 있는 요소의 위치는 `placement` 하나로 지정합니다. 값은 공개 타입 `Placement`의 어휘(`top`·`bottom`·`left`·`right`, 그리고 각 방향 뒤에 붙는 `-start`·`-end`)를 쓰며, 각 컴포넌트는 지원하는 값만 받습니다. `-start`와 `-end`는 글의 방향을 따라 RTL에서 반대로 배치됩니다.
 
-| 속성 | 타입 | 기본값 | 적용 컴포넌트 |
+| 컴포넌트 | 지원 값 | 기본값 | 공간이 부족할 때 |
 | --- | --- | --- | --- |
-| `align` | `'start' \| 'center' \| 'end'` | `'start'` | `Popover`, `DropdownMenu` |
+| `Tooltip`·`IconButton`(`tooltipPlacement`) | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | 반대쪽이 더 넓으면 반대쪽에 표시 |
+| `Popover`, `DropdownMenu` | `'bottom-start' \| 'bottom' \| 'bottom-end'` | `'bottom-start'` | 아래 공간이 부족하고 위에 공간이 있으면 위로 표시 |
+
+`Popover`와 `DropdownMenu`는 패널을 트리거 아래의 시작점·가운데·끝점에 맞추고, 화면의 가로 경계를 벗어나면 위치를 자동 보정합니다.
 
 ```tsx
 import { useState } from 'react';
@@ -415,11 +418,11 @@ import '@idenflu/idf-ui-react/styles.css';
 export function ToolbarPopups() {
   const [view, setView] = useState('list');
   return <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-    <Popover trigger={<Button variant="outline">표시 설정</Button>} label="표시 설정" align="end">
+    <Popover trigger={<Button variant="outline">표시 설정</Button>} label="표시 설정" placement="bottom-end">
       <strong>표시 설정</strong>
       <p>목록의 추가 정보를 확인합니다.</p>
     </Popover>
-    <DropdownMenu trigger={<Button variant="outline">보기 방식</Button>} label="보기 방식" align="center" onSelect={setView}>
+    <DropdownMenu trigger={<Button variant="outline">보기 방식</Button>} label="보기 방식" placement="bottom" onSelect={setView}>
       <DropdownMenuItem value="list">목록 보기</DropdownMenuItem>
       <DropdownMenuItem value="grid">격자 보기</DropdownMenuItem>
     </DropdownMenu>

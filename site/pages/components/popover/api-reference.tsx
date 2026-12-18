@@ -20,7 +20,7 @@ export function APIReference() {
           ["defaultOpen", "false", "외부에서 열림 상태를 제어하지 않을 때 초기값입니다."],
           ["onOpenChange", "undefined", "열기·닫기 요청이 발생하면 다음 상태를 전달합니다."],
           ["ref", "undefined", "트리거와 내용을 감싼 루트 div를 가리킵니다."],
-          ["align", "start", "트리거를 기준으로 팝업을 start·center·end에 맞춥니다."],
+          ["placement", "bottom-start", "트리거 아래에서 팝업을 시작점(bottom-start)·가운데(bottom)·끝점(bottom-end)에 맞춥니다. 아래 공간이 부족하면 위로 엽니다."],
         ]}
       />
     </Section>

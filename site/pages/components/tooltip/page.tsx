@@ -58,8 +58,8 @@ export function TooltipDemos() {
                 ["bottom", "아래"],
                 ["left", "왼쪽"],
                 ["right", "오른쪽"],
-              ] as const).map(([position, label]) => (
-                <Tooltip key={position} position={position} content={`${label}에 표시되는 툴팁`}>
+              ] as const).map(([placement, label]) => (
+                <Tooltip key={placement} placement={placement} content={`${label}에 표시되는 툴팁`}>
                   <Button variant="outline">{label}</Button>
                 </Tooltip>
               ))}

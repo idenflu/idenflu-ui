@@ -11,7 +11,7 @@ for (const name of ['window', 'document', 'navigator', 'HTMLElement', 'Node', 'E
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
-const { Avatar, Badge, Card, Chip, Skeleton } = await import('../dist/index.js');
+const { Avatar, Badge, Card, Chip, IconButton, Skeleton, Tooltip } = await import('../dist/index.js');
 const { act, createElement: h } = React;
 after(() => dom.window.close());
 
@@ -62,6 +62,23 @@ test('shape uses one vocabulary and each component keeps its former default look
     // A closable chip keeps the pill class on its wrapper.
     await f.render(h(Chip, { shape: 'pill', closable: true }, '필터'));
     assert.ok(f.container.querySelector('.idsChip-closable').classList.contains('idsChip-pill'));
+  } finally { await f.dispose(); }
+});
+
+test('Tooltip and IconButton expose placement on the wrapper and default to top', async () => {
+  const f = fixture();
+  const wrapper = () => f.container.querySelector('.idsTooltip-root');
+  try {
+    await f.render(h(Tooltip, { content: '설명' }, h('button', { type: 'button' }, '정보')));
+    assert.equal(wrapper().dataset.placement, 'top');
+    assert.equal(wrapper().hasAttribute('data-position'), false);
+    for (const placement of ['top', 'bottom', 'left', 'right']) {
+      await f.render(h(Tooltip, { content: '설명', placement }, h('button', { type: 'button' }, '정보')));
+      assert.equal(wrapper().dataset.placement, placement);
+      await f.render(h(IconButton, { label: '설정', tooltip: '설정', tooltipPlacement: placement }, 'i'));
+      assert.equal(wrapper().dataset.placement, placement);
+      assert.equal(f.container.querySelector('button').hasAttribute('tooltipplacement'), false);
+    }
   } finally { await f.dispose(); }
 });
 

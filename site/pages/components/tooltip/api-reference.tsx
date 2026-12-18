@@ -17,7 +17,7 @@ export function APIReference() {
           ["children", "필수", "aria-describedby를 전달할 수 있는 트리거 요소 하나입니다. 키보드로 접근할 수 있는 요소를 사용합니다."],
           ["enterDelay / leaveDelay", "0", "포인터 진입 시 열기와 포인터 또는 포커스 이탈 시 닫기를 지연하는 밀리초입니다. 포커스로 열 때는 즉시 표시합니다."],
           ["ref", "undefined", "트리거를 감싼 span을 가리킵니다."],
-          ["position", "top", "트리거를 기준으로 툴팁을 top·bottom·left·right에 표시합니다."],
+          ["placement", "top", "트리거를 기준으로 툴팁을 top·bottom·left·right에 표시합니다. 그쪽 공간이 부족하고 반대쪽이 더 넓으면 반대쪽에 표시합니다."],
         ]}
       />
     </Section>

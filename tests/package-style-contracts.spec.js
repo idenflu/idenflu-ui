@@ -504,7 +504,7 @@ test('DropdownMenu styles and navigates items with only the public stylesheet', 
         import {createRoot} from 'react-dom/client';
         import {Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, Icon} from './dist/index.js';
         const renderMenu = (name, density) => h(DropdownMenu, {
-          key:name, trigger:h(Button, null, name), label:name + ' 메뉴', density, align:'end', onSelect() {},
+          key:name, trigger:h(Button, null, name), label:name + ' 메뉴', density, placement:'bottom-end', onSelect() {},
         },
           h(DropdownMenuItem, {value:'edit'}, '편집'),
           h(DropdownMenuItem, {value:'share', disabled:true}, '공유'),
@@ -1012,7 +1012,7 @@ test('Tooltip uses the public stylesheet for focus, spacing and inverse colors',
         import {createRoot} from 'react-dom/client';
         import {Button, Tooltip} from './dist/index.js';
         createRoot(document.getElementById('tooltip-fixture')).render(
-          h(Tooltip, {content:'프로젝트 이름을 화면에 표시합니다.', position:'bottom'}, h(Button, null, '도움말'))
+          h(Tooltip, {content:'프로젝트 이름을 화면에 표시합니다.', placement:'bottom'}, h(Button, null, '도움말'))
         );
       `,
       resolveDir: resolve(__dirname, '../packages/react'),
@@ -1069,9 +1069,9 @@ for (const nativePopover of [true, false]) {
           import {createRoot} from 'react-dom/client';
           import {Button, Tooltip} from './dist/index.js';
           createRoot(document.getElementById('tooltip-fixture')).render(
-            ['top', 'bottom', 'left', 'right'].map(position =>
-              h('div', {key:position, style:{position:'fixed', left:'calc(50% - 30px)', top:'calc(50% - 18px)'}},
-                h(Tooltip, {content:'위치 도움말 안내', position}, h(Button, {iconOnly:position === 'top', style:{width:60}}, position))
+            ['top', 'bottom', 'left', 'right'].map(placement =>
+              h('div', {key:placement, style:{position:'fixed', left:'calc(50% - 30px)', top:'calc(50% - 18px)'}},
+                h(Tooltip, {content:'위치 도움말 안내', placement}, h(Button, {iconOnly:placement === 'top', style:{width:60}}, placement))
               )
             )
           );
@@ -1086,11 +1086,11 @@ for (const nativePopover of [true, false]) {
     await expect(page.getByRole('button')).toHaveCount(4);
     await settleFonts(page);
 
-    for (const [position, opposite] of [['top','bottom'], ['bottom','top'], ['left','right'], ['right','left']]) {
-      const button = page.getByRole('button', {name:position, exact:true});
+    for (const [placement, opposite] of [['top','bottom'], ['bottom','top'], ['left','right'], ['right','left']]) {
+      const button = page.getByRole('button', {name:placement, exact:true});
       const tooltip = button.locator('..').getByRole('tooltip', {includeHidden:true});
       await button.focus();
-      await expect(tooltip).toHaveAttribute('data-side', position);
+      await expect(tooltip).toHaveAttribute('data-side', placement);
 
       const measure = () => tooltip.evaluate(element => {
         const popup = element.getBoundingClientRect();
@@ -1103,9 +1103,9 @@ for (const nativePopover of [true, false]) {
         };
       });
       const centered = await measure();
-      const edge = position === 'top' || position === 'bottom';
+      const edge = placement === 'top' || placement === 'bottom';
       // The trigger gap follows the tooltip's block padding (--space-01).
-      expect(centered.gaps[position]).toBeCloseTo(4, 0);
+      expect(centered.gaps[placement]).toBeCloseTo(4, 0);
       expect(edge ? centered.horizontalCenter : centered.verticalCenter).toBeCloseTo(0, 0);
 
       await button.evaluate((element, side) => {
@@ -1114,7 +1114,7 @@ for (const nativePopover of [true, false]) {
         fixture.style[side] = '0';
         fixture.style[side === 'top' || side === 'bottom' ? 'left' : 'top'] = '0';
         window.dispatchEvent(new Event('resize'));
-      }, position);
+      }, placement);
       await expect(tooltip).toHaveAttribute('data-side', opposite);
       const flipped = await measure();
       expect(flipped.fits).toBe(true);

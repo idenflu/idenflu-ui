@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 const route = name => `/index.html#/components/${name}`;
-const alignments = ['start', 'center', 'end'];
+const placements = ['bottom-start', 'bottom', 'bottom-end'];
 const legacyPopupStyles = '.site-convenience-align-example .idsPopover-content,.site-convenience-align-example .idsDropdownMenu-popup { left:auto; right:0; }';
 
 async function expectVisuallyHiddenLabel(control) {
@@ -30,7 +30,8 @@ async function expectVisuallyHiddenLabel(control) {
   expect(label.hidden).toBe(false);
 }
 
-async function expectPopupAlignment(page, trigger, popup, align, rtl) {
+async function expectPopupPlacement(page, trigger, popup, placement, rtl) {
+  const align = placement === 'bottom' ? 'center' : placement.slice('bottom-'.length);
   await expect(popup).toBeVisible();
   const bounds = await trigger.boundingBox(), panel = await popup.boundingBox();
   const width = await page.evaluate(() => document.documentElement.clientWidth);
@@ -41,7 +42,7 @@ async function expectPopupAlignment(page, trigger, popup, align, rtl) {
   expect(Math.abs(panel.x - expected)).toBeLessThanOrEqual(1);
   expect(panel.x).toBeGreaterThanOrEqual(11);
   expect(panel.x + panel.width).toBeLessThanOrEqual(width - 11);
-  await expect(popup).toHaveAttribute('data-align', align);
+  await expect(popup).toHaveAttribute('data-placement', placement);
 }
 
 test('hidden toolbar labels stay accessible and all filters work with the keyboard', async ({ page }) => {
@@ -147,7 +148,7 @@ test('IconButton applies tooltip placement and pointer delays', async ({ page })
   await page.goto(route('icon-button'));
   const button = page.getByRole('button', { name: '지연 툴팁 설정', exact: true });
   const tooltip = button.locator('..').getByRole('tooltip', { includeHidden: true });
-  await expect(button.locator('..')).toHaveAttribute('data-position', 'bottom');
+  await expect(button.locator('..')).toHaveAttribute('data-placement', 'bottom');
   await button.scrollIntoViewIfNeeded();
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
   await button.hover({ force: true });
@@ -166,19 +167,19 @@ test('IconButton applies tooltip placement and pointer delays', async ({ page })
 });
 
 for (const kind of ['popover', 'menu']) {
-  test(`${kind} aligns start, center and end over legacy right CSS in both text directions and restores focus on Escape`, {tag:'@mobile'}, async ({ page }) => {
+  test(`${kind} places bottom-start, bottom and bottom-end over legacy right CSS in both text directions and restores focus on Escape`, {tag:'@mobile'}, async ({ page }) => {
     await page.goto(route(kind === 'popover' ? 'popover' : 'dropdown-menu'));
     await page.addStyleTag({ content: legacyPopupStyles });
     const section = page.locator(`#${kind}-align-demo`);
     const rtlToggle = section.getByRole('checkbox', { name: 'RTL 방향으로 확인', exact: true });
     for (const rtl of [false, true]) {
       await rtlToggle.setChecked(rtl);
-      for (const align of alignments) {
-        const trigger = section.getByRole('button', { name: align, exact: true });
+      for (const placement of placements) {
+        const trigger = section.getByRole('button', { name: placement, exact: true });
         await trigger.focus();
         await trigger.press(kind === 'menu' ? 'ArrowDown' : 'Enter');
-        const popup = section.getByRole(kind === 'menu' ? 'menu' : 'dialog', { name: `${align} ${kind === 'menu' ? '보기 방식' : '표시 설정'}`, exact: true });
-        await expectPopupAlignment(page, trigger, popup, align, rtl);
+        const popup = section.getByRole(kind === 'menu' ? 'menu' : 'dialog', { name: `${placement} ${kind === 'menu' ? '보기 방식' : '표시 설정'}`, exact: true });
+        await expectPopupPlacement(page, trigger, popup, placement, rtl);
         if (kind === 'menu') await expect(popup.getByRole('menuitem').first()).toBeFocused();
         else await popup.getByRole('checkbox', { name: '설명 표시', exact: true }).focus();
         await page.keyboard.press('Escape');
@@ -187,7 +188,7 @@ for (const kind of ['popover', 'menu']) {
       }
     }
     if (kind === 'menu') {
-      const trigger = section.getByRole('button', { name: 'center', exact: true });
+      const trigger = section.getByRole('button', { name: 'bottom', exact: true });
       await trigger.press('ArrowDown');
       await page.keyboard.press('ArrowDown');
       await page.keyboard.press('Enter');
@@ -203,11 +204,11 @@ test('aligned popup examples stay inside a narrow viewport at either edge', {tag
     await page.goto(route(kind === 'popover' ? 'popover' : 'dropdown-menu'));
     await page.addStyleTag({ content: legacyPopupStyles });
     const section = page.locator(`#${kind}-align-demo`);
-    for (const align of alignments) {
-      const trigger = section.getByRole('button', { name: align, exact: true });
+    for (const placement of placements) {
+      const trigger = section.getByRole('button', { name: placement, exact: true });
       await trigger.click();
-      const popup = section.getByRole(kind === 'menu' ? 'menu' : 'dialog', { name: `${align} ${kind === 'menu' ? '보기 방식' : '표시 설정'}`, exact: true });
-      await expectPopupAlignment(page, trigger, popup, align, false);
+      const popup = section.getByRole(kind === 'menu' ? 'menu' : 'dialog', { name: `${placement} ${kind === 'menu' ? '보기 방식' : '표시 설정'}`, exact: true });
+      await expectPopupPlacement(page, trigger, popup, placement, false);
       await page.keyboard.press('Escape');
       await expect(trigger).toBeFocused();
     }

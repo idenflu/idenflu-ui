@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
-import { type PopupAlign, usePopupPosition } from "../../shared/popup-position";
+import { type PopupPlacement, usePopupPosition } from "../../shared/popup-position";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { useOutsidePress } from "../../shared/use-outside-press";
 import { useTriggerRef } from "../../shared/use-trigger-ref";
@@ -14,7 +14,8 @@ export type DropdownMenuProps = {
   children: React.ReactNode;
   onSelect: (value: string) => void;
   label?: string;
-  align?: PopupAlign;
+  /** Opens below the trigger at its start, center or end edge and flips above when needed. */
+  placement?: PopupPlacement;
   density?: Size;
 };
 export type DropdownMenuItemProps = {
@@ -99,7 +100,7 @@ export const DropdownMenu = React.forwardRef<
   children,
   onSelect,
   label,
-  align = "start",
+  placement = "bottom-start",
   density = "md",
 }, ref) {
   const [open, setOpen] = React.useState(false);
@@ -107,7 +108,7 @@ export const DropdownMenu = React.forwardRef<
   React.useImperativeHandle(ref, () => wrap.current!, []);
   const button = React.useRef<HTMLButtonElement>(null);
   const menu = React.useRef<HTMLDivElement>(null);
-  usePopupPosition(open, align, button, menu);
+  usePopupPosition(open, placement, button, menu);
   const pendingFocusIndex = React.useRef<number | null>(null);
   useEscapeLayer(open, wrap, () => {
     setOpen(false);
@@ -209,7 +210,7 @@ export const DropdownMenu = React.forwardRef<
         aria-label={label}
         aria-labelledby={label ? undefined : triggerId}
         className="idsDropdownMenu-popup"
-        data-align={align}
+        data-placement={placement}
         hidden={!open}
         onKeyDown={(event) => {
           const all = enabledItems();

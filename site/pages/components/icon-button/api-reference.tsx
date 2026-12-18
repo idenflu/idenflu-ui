@@ -8,7 +8,7 @@ const iconButtonProps: readonly PropertyRow[] = [
   ['tooltip', 'ReactNode | false', 'undefined', '툴팁에 표시할 내용입니다. 생략하거나 false를 지정하면 툴팁을 렌더링하지 않습니다.'],
   ['variant', "'default' | 'outline' | 'ghost'", "'ghost'", '버튼의 형태를 지정합니다.'],
   ['color', "'primary' | 'secondary' | 'danger'", "'secondary'", '버튼의 색상을 지정합니다.'],
-  ['tooltipPosition', "'top' | 'bottom' | 'left' | 'right'", "'top'", '툴팁의 위치를 지정합니다.'],
+  ['tooltipPlacement', "'top' | 'bottom' | 'left' | 'right'", "'top'", '툴팁을 표시할 트리거의 방향입니다. Tooltip의 placement와 같습니다.'],
   ['tooltipEnterDelay', 'number', '0', '포인터가 들어온 뒤 툴팁을 표시하기까지의 시간(ms)입니다. 키보드 포커스에서는 즉시 표시합니다.'],
   ['tooltipLeaveDelay', 'number', '0', '포인터가 떠난 뒤 툴팁을 숨기기까지의 시간(ms)입니다.'],
   ['loading', 'boolean', 'false', '아이콘 대신 스피너를 표시하고 동작을 비활성화합니다.'],

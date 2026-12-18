@@ -86,20 +86,20 @@ export function MultiSelectTagReference() {
   </Section>;
 }
 
-const popupAlignProps: readonly PropertyRow[] = [
-  ['align', "'start' | 'center' | 'end'", "'start'", '패널을 트리거의 시작점, 가운데, 끝점에 맞춥니다. Popover와 DropdownMenu에서 지원합니다.'],
+const popupPlacementProps: readonly PropertyRow[] = [
+  ['placement', "'bottom-start' | 'bottom' | 'bottom-end'", "'bottom-start'", '패널을 트리거 아래의 시작점, 가운데, 끝점에 맞춥니다. 아래 공간이 부족하고 위에 공간이 있으면 위로 엽니다. Popover와 DropdownMenu에서 지원합니다.'],
 ];
 
 const popoverAlignCode = `import { useState } from 'react';
 import { Button, Checkbox, Popover } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
-export function AlignedPopover() {
+export function PlacedPopover() {
   const [open, setOpen] = useState(false);
   const [showDescription, setShowDescription] = useState(true);
 
   return <Popover trigger={<Button variant="outline">표시 설정</Button>} label="목록 표시 설정"
-    align="end" open={open} onOpenChange={setOpen}>
+    placement="bottom-end" open={open} onOpenChange={setOpen}>
     <strong>표시 설정</strong>
     <Checkbox label="설명 표시" checked={showDescription}
       onChange={event => setShowDescription(event.target.checked)} />
@@ -111,11 +111,11 @@ const menuAlignCode = `import { useState } from 'react';
 import { Button, DropdownMenu, DropdownMenuItem, Icon } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
-export function AlignedMenu() {
+export function PlacedMenu() {
   const [selected, setSelected] = useState('list');
 
   return <div>
-    <DropdownMenu trigger={<Button variant="outline">보기 방식</Button>} label="보기 방식 선택" align="end" onSelect={setSelected}>
+    <DropdownMenu trigger={<Button variant="outline">보기 방식</Button>} label="보기 방식 선택" placement="bottom-end" onSelect={setSelected}>
       <DropdownMenuItem value="list" icon={<Icon name="list" />}>목록 보기</DropdownMenuItem>
       <DropdownMenuItem value="grid" icon={<Icon name="grid" />}>격자 보기</DropdownMenuItem>
       <DropdownMenuItem value="calendar" icon={<Icon name="calendar" />}>캘린더 보기</DropdownMenuItem>
@@ -124,9 +124,9 @@ export function AlignedMenu() {
   </div>;
 }`;
 
-export function PopupAlignReference({ kind = 'popover' }: { kind?: 'popover' | 'menu' }) {
-  return <Section id={`${kind}-align-api`} title="팝업 정렬 API" description="start와 end는 글의 방향을 따릅니다. RTL에서는 시작과 끝이 바뀌며, 팝업이 화면의 가로 경계를 벗어나면 위치를 자동으로 보정합니다.">
-    <ApiTable title={`${kind === 'popover' ? 'Popover' : 'DropdownMenu'} 정렬 속성`} rows={popupAlignProps} />
+export function PopupPlacementReference({ kind = 'popover' }: { kind?: 'popover' | 'menu' }) {
+  return <Section id={`${kind}-align-api`} title="팝업 정렬 API" description="-start와 -end는 글의 방향을 따릅니다. RTL에서는 시작과 끝이 바뀌며, 팝업이 화면의 가로 경계를 벗어나면 위치를 자동으로 보정합니다.">
+    <ApiTable title={`${kind === 'popover' ? 'Popover' : 'DropdownMenu'} 정렬 속성`} rows={popupPlacementProps} />
     <CodeExample title={kind === 'popover' ? '끝점에 맞춘 설정 팝오버' : '끝점에 맞춘 작업 메뉴'}>{kind === 'popover' ? popoverAlignCode : menuAlignCode}</CodeExample>
   </Section>;
 }
