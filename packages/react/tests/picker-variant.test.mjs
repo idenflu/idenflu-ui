@@ -5,7 +5,8 @@ import { JSDOM } from 'jsdom';
 import ts from 'typescript';
 
 // Issue #28: variant="fill" for DatePicker, DateRangePicker, TimePicker, DateTimePicker and DateTimeRangePicker.
-const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/', pretendToBeVisual: true });
+// jsdom hides [popover] without implementing showPopover, so show popups as browsers without the Popover API do.
+const dom = new JSDOM('<!doctype html><html><head><style>[popover]{display:block}</style></head><body></body></html>', { url: 'http://localhost/', pretendToBeVisual: true });
 for (const name of ['window', 'document', 'navigator', 'HTMLElement', 'HTMLInputElement', 'HTMLButtonElement', 'Node', 'Event', 'MouseEvent', 'KeyboardEvent', 'FocusEvent', 'CustomEvent']) {
   Object.defineProperty(globalThis, name, { configurable: true, value: dom.window[name] });
 }

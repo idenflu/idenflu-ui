@@ -4,10 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       bump:
-        description: 버전 유형
+        description: 버전 유형 (auto는 커밋으로 정한 최소 유형)
         type: choice
         required: true
-        options: [patch, minor, major]
+        default: auto
+        options: [auto, patch, minor, major]
 
 concurrency:
   group: publish-idf-ui-react
@@ -32,7 +33,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version: '22'
+          node-version-file: .nvmrc
           registry-url: https://npm.pkg.github.com
           scope: '@idenflu'
           package-manager-cache: false

@@ -25,11 +25,12 @@ React 컴포넌트는 `packages/react/src/`, 문서 예시는 `site/`에서 변�
 - 배포 단위는 `dist/` 전체입니다. React 문서·CSS·테마·설정 파일은 `manifest.json`에서 확인합니다. 재사용 컴포넌트는 `@idenflu/idf-ui-react` 패키지로 배포합니다.
 - 동일 소스에서 동일 해시를 생성합니다. 빌드 결과 파일을 직접 수정하거나 `?v=`를 수작업으로 갱신해 릴리스하지 않습니다.
 - 토큰·클래스·속성·값 타입·이벤트 이름/shape·키보드 동작은 소비 계약입니다. 삭제·의미 변경은 breaking change로 기록하고 마이그레이션 예제를 제공합니다.
-- 기능 추가는 minor, 호환 가능한 오류 수정은 patch를 올립니다. 0.x 기간에도 기존 소비자를 임의로 깨지 않습니다.
+- 기능 추가는 minor, 호환 가능한 오류 수정은 patch를 올립니다. 0.x 기간에도 기존 소비자를 임의로 깨지 않습니다. 게시 워크플로는 변경 이력에 들어갈 커밋으로 최소 유형을 정하고 더 낮은 선택을 거부합니다. 0.x 기간의 호환성 변경은 minor 이상입니다.
 - `dev`에서 개발하고 검증 대상을 `main`에 반영합니다. `release`는 게시 워크플로 전용입니다. 직접 푸시하거나 개발 브랜치에 역병합하지 않습니다. 버전 파일과 미배포 변경 이력은 수동으로 준비할 필요가 없습니다.
-- `feat`는 추가, `fix`는 수정, `docs`는 문서로 분류됩니다. 호환성이 깨지면 커밋 본문에 `BREAKING CHANGE: 변경 내용과 전환 방법`을 기록하세요. 병합 커밋과 릴리스 준비·기록 커밋은 제외됩니다.
-- 대상 `main` 커밋의 품질 검사가 성공하면 **Publish React package → Run workflow**에서 `main`과 버전 유형 하나를 선택합니다. 미완료 게시가 있으면 같은 워크플로로 복구한 뒤 새 릴리스를 시작합니다.
+- `feat`는 추가, `fix`는 수정, `docs`는 문서로 분류됩니다. 호환성이 깨지면 커밋 본문에 `BREAKING CHANGE: 변경 내용과 전환 방법`을 기록하세요. `packages/react/`의 파일을 바꾼 커밋만 들어가며 `packages/react/tests/`만 바꾼 커밋, 병합 커밋과 릴리스 준비·기록 커밋은 제외됩니다.
+- 대상 `main` 커밋의 품질 검사가 성공하면 **Publish React package → Run workflow**에서 `main`을 선택하고, 버전 유형은 기본값 `auto`를 쓰거나 더 높은 유형을 선택합니다. 미완료 게시가 있으면 같은 워크플로로 복구한 뒤 새 릴리스를 시작합니다.
+- [Dependabot](.github/dependabot.yml)은 매주 월요일 루트·`packages/react`의 npm 의존성과 GitHub Actions 업데이트를 `dev` 대상 PR로 엽니다. minor·patch는 개발·런타임 의존성별로 묶고 major는 따로 엽니다. 설정은 `main`에 반영된 뒤 적용됩니다. `packages/react/`를 바꾸는 PR은 변경 이력에 들어가므로 squash 병합할 때 제목을 `type(scope): 한국어 현재형`으로 고칩니다.
 - 저장소 관리자는 `release`와 패키지 태그의 직접 변경을 제한하고 게시 작업에만 필요한 쓰기 권한을 부여합니다. [권한 설정과 실패 복구](docs/development/deployment.md#권한과-보호-규칙)를 확인하세요.
-- `main` 푸시 시 [품질 CI](docs/development/testing.md#품질-ci)가 타입·단위·문서 검사와 Chromium 핵심 검사를 실행합니다. Pages는 문서 사이트를 별도로 빌드·배포합니다. 패키지 게시 시에는 같은 커밋의 품질 검사 결과를 재사용하고, 격리 빌드한 파일을 React 18·19 앱에서 검증합니다.
+- `dev`·`main` 푸시와 두 브랜치를 대상으로 한 PR에서 [품질 CI](docs/development/testing.md#품질-ci)가 타입·단위·문서 검사와 Chromium 핵심 검사를 실행합니다. Pages는 `main`의 품질 CI가 성공한 뒤 문서 사이트를 빌드·배포합니다. 패키지 게시 시에는 같은 커밋의 품질 검사 결과를 재사용하고, 격리 빌드한 파일을 React 18·19 앱에서 검증합니다.
 
 구체적인 Pages 설정·브랜치 반영·패키지 게시 절차는 [배포 안내](docs/development/deployment.md), 문서 위치와 작성 기준은 [문서 안내](docs/README.md)를 확인합니다.

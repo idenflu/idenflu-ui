@@ -16,7 +16,7 @@ idenflu의 디자인 시스템 **idenflu ui**와 문서 사이트를 관리하�
 
 ## 로컬 개발
 
-이 저장소에서 컴포넌트나 문서를 개발할 때의 절차입니다. Node.js 20.19 이상인 20.x 또는 22.12 이상에서 저장소 루트의 명령을 실행합니다.
+이 저장소에서 컴포넌트나 문서를 개발할 때의 절차입니다. Node.js 22.22.2 이상인 22.x, 24.15 이상인 24.x 또는 26 이상에서 저장소 루트의 명령을 실행합니다. CI와 같은 버전은 `.nvmrc`에 있습니다.
 
 ```sh
 npm ci
@@ -41,32 +41,33 @@ Vite 개발 서버는 컴포넌트·문서·CSS 변경을 브라우저에 자동
 | `npm run test:browser` | Playwright로 라이트·다크·320px 브라우저 회귀를 검사합니다. |
 | `npm run build` | `dist/`에 React 문서 사이트를 생성합니다. |
 
-전체 검사 순서, 브라우저 환경과 `main`의 품질 CI 범위는 [검사 안내](docs/development/testing.md)를 따릅니다. 검사 책임과 검증 기록은 [QA 안내](docs/qa/overview.md)에 정리합니다.
+전체 검사 순서, 브라우저 환경과 `dev`·`main`의 품질 CI 범위는 [검사 안내](docs/development/testing.md)를 따릅니다. 검사 책임과 검증 기록은 [QA 안내](docs/qa/overview.md)에 정리합니다.
 
 ## 배포
 
 | 대상 | 실행 방식 | 워크플로 |
 | --- | --- | --- |
-| 문서 사이트 | `main` 반영 시 자동 | [Deploy GitHub Pages](https://github.com/idenflu/idenflu-ui/actions/workflows/pages.yml) |
+| 문서 사이트 | `main` 품질 검사 성공 시 자동 | [Deploy GitHub Pages](https://github.com/idenflu/idenflu-ui/actions/workflows/pages.yml) |
 | React 패키지 | 필요할 때 수동 실행 | [Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml) |
 
 ### 문서 사이트
 
-`dev`의 변경을 `main`에 반영하면 [Deploy GitHub Pages](https://github.com/idenflu/idenflu-ui/actions/workflows/pages.yml)가 자동으로 실행됩니다. Pages 설정과 수동 실행은 [GitHub Pages 배포 안내](docs/development/deployment.md#github-pages-배포)를 따릅니다.
+`dev`의 변경을 `main`에 반영하고 품질 검사가 성공하면 [Deploy GitHub Pages](https://github.com/idenflu/idenflu-ui/actions/workflows/pages.yml)가 자동으로 실행됩니다. Pages 설정과 수동 실행은 [GitHub Pages 배포 안내](docs/development/deployment.md#github-pages-배포)를 따릅니다.
 
 ### React 패키지
 
 다음 순서로 게시합니다.
 
 1. 게시할 `main` 커밋의 [Design system quality](https://github.com/idenflu/idenflu-ui/actions/workflows/quality.yml) 성공을 확인합니다.
-2. [Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml) → **Run workflow**에서 `main`과 버전 유형을 선택해 실행합니다.
+2. [Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml) → **Run workflow**에서 `main`과 버전 유형을 선택해 실행합니다. 기본값 `auto`는 커밋으로 정한 최소 유형을 사용하고, 그보다 낮은 유형은 게시 전에 거부합니다.
 3. 실행 요약에서 패키지·태그·GitHub Release를 확인하고, 후속 Pages 배포가 끝나면 문서 사이트 하단 버전을 확인합니다.
 
 | 버전 유형 | 선택 기준 | 직전 버전이 0.16.1인 경우 |
 | --- | --- | --- |
+| `auto` | `packages/react/`를 바꾼 커밋으로 정한 최소 유형 | 아래 중 하나 |
 | `patch` | 하위 호환 버그 수정·스타일 보정 | 0.16.2 |
 | `minor` | 하위 호환 기능·컴포넌트 추가 | 0.17.0 |
-| `major` | 기존 사용 방식과 호환되지 않는 API 변경 | 1.0.0 |
+| `major` | 기존 사용 방식과 호환되지 않는 API 변경. 0.x 기간에는 `minor`도 허용 | 1.0.0 |
 
 CI가 버전과 CHANGELOG를 갱신하고, 동일한 배포 파일을 React 18·19 앱에서 검증한 뒤 GitHub Packages에 게시합니다. 버전과 게시 기록은 `release` 브랜치에서 관리합니다. 개발자가 버전 파일을 직접 고치거나 `release`를 `main`·`dev`에 역병합할 필요가 없습니다.
 
