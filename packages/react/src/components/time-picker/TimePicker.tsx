@@ -4,8 +4,12 @@ import { Icon } from "../icon/Icon";
 import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { useEscapeLayer } from "../../shared/escape-layer";
-const useClientLayoutEffect =
-  typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
+import { useOutsidePress } from "../../shared/use-outside-press";
+import {
+  pickerPopupStyle,
+  usePickerPopup,
+} from "../../shared/use-picker-popup";
 
 export type TimeValue = string | null;
 export interface TimePickerProps {
@@ -142,12 +146,6 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
     const invalid = !!error || ariaInvalid === true || ariaInvalid === "true";
     const [open, setOpen] = React.useState(false);
     const [panel, setPanel] = React.useState<TimeValue>(null);
-    const [position, setPosition] = React.useState<{
-      top: number;
-      left: number;
-      maxWidth: number;
-      maxHeight: number;
-    } | null>(null);
     const root = React.useRef<HTMLDivElement>(null),
       popup = React.useRef<HTMLDivElement>(null);
     const input = React.useRef<HTMLInputElement>(null),
@@ -311,131 +309,8 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       );
       setOpen(true);
     };
-    useClientLayoutEffect(() => {
-      if (!open) {
-        setPosition(null);
-        return;
-      }
-      const layer = popup.current;
-      let shownAsPopover = false;
-      // Keep the layer inside its dialog and focus scope, while escaping the
-      // clipping and transforms of scrollable ancestors.
-      if (layer && typeof layer.showPopover === "function") {
-        try {
-          layer.showPopover();
-          shownAsPopover = true;
-        } catch {
-          layer.removeAttribute("popover");
-        }
-      }
-      const update = () => {
-        const picker = root.current,
-          anchor = picker?.getBoundingClientRect(),
-          element = popup.current;
-        if (!picker || !anchor || !element) return;
-        const edge = 12,
-          gap = 6,
-          width = document.documentElement.clientWidth,
-          height = window.innerHeight;
-        let leftEdge = edge,
-          rightEdge = width - edge;
-        for (
-          let parent = picker.parentElement;
-          parent;
-          parent = parent.parentElement
-        ) {
-          const style = window.getComputedStyle(parent);
-          if (
-            /(auto|scroll|hidden|clip)/.test(
-              `${style.overflowX} ${style.overflowY}`
-            )
-          ) {
-            const rect = parent.getBoundingClientRect();
-            if (
-              anchor.bottom <= rect.top ||
-              anchor.top >= rect.bottom ||
-              anchor.right <= rect.left ||
-              anchor.left >= rect.right
-            ) {
-              setOpen(false);
-              return;
-            }
-            leftEdge = Math.max(leftEdge, rect.left + parent.clientLeft);
-            rightEdge = Math.min(
-              rightEdge,
-              rect.left + parent.clientLeft + parent.clientWidth
-            );
-          }
-          // A containing top layer escapes clipping from any ancestors above it.
-          if (
-            (shownAsPopover && parent.matches(":popover-open")) ||
-            parent.matches("dialog[open]")
-          )
-            break;
-        }
-        if (
-          anchor.bottom <= edge ||
-          anchor.top >= height - edge ||
-          anchor.right <= edge ||
-          anchor.left >= width - edge
-        ) {
-          setOpen(false);
-          return;
-        }
-        const below = Math.max(0, height - anchor.bottom - gap - edge),
-          above = Math.max(0, anchor.top - gap - edge);
-        // scrollHeight includes the heading and confirmation footer, so upward
-        // placement reserves room for the whole panel rather than just its lists.
-        const up = element.scrollHeight > below && above > below;
-        const maxHeight = up ? above : below,
-          maxWidth = Math.max(0, rightEdge - leftEdge);
-        const popupWidth = Math.min(element.offsetWidth, maxWidth);
-        const next = {
-          top: up
-            ? anchor.top - gap - Math.min(element.scrollHeight, maxHeight)
-            : anchor.bottom + gap,
-          left: Math.max(
-            leftEdge,
-            Math.min(anchor.left, rightEdge - popupWidth)
-          ),
-          maxWidth,
-          maxHeight,
-        };
-        setPosition((previous) =>
-          previous &&
-          previous.top === next.top &&
-          previous.left === next.left &&
-          previous.maxWidth === next.maxWidth &&
-          previous.maxHeight === next.maxHeight
-            ? previous
-            : next
-        );
-      };
-      const outside = (event: PointerEvent) => {
-        if (!root.current?.contains(event.target as Node)) close();
-      };
-      update();
-      window.addEventListener("resize", update);
-      window.addEventListener("scroll", update, true);
-      document.addEventListener("pointerdown", outside);
-      const observer =
-        typeof ResizeObserver === "undefined"
-          ? null
-          : new ResizeObserver(update);
-      if (popup.current) observer?.observe(popup.current);
-      return () => {
-        observer?.disconnect();
-        window.removeEventListener("resize", update);
-        window.removeEventListener("scroll", update, true);
-        document.removeEventListener("pointerdown", outside);
-        if (
-          shownAsPopover &&
-          layer?.isConnected &&
-          layer.matches(":popover-open")
-        )
-          layer.hidePopover();
-      };
-    }, [open]);
+    const position = usePickerPopup(open, root, popup, () => setOpen(false));
+    useOutsidePress(open, root, "pointerdown", () => close());
     const positioned = position !== null;
     useClientLayoutEffect(() => {
       if (open && positioned)
@@ -657,17 +532,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
               aria-label={title}
               tabIndex={-1}
               popover="manual"
-              style={{
-                position: "fixed",
-                margin: 0,
-                top: position?.top ?? 0,
-                bottom: "auto",
-                left: position?.left ?? 0,
-                right: "auto",
-                maxWidth: position?.maxWidth,
-                maxHeight: position?.maxHeight,
-                visibility: position ? "visible" : "hidden",
-              }}
+              style={pickerPopupStyle(position)}
               onMouseDownCapture={(event) => {
                 if (!(event.target as Element).closest("button"))
                   popup.current?.focus({ preventScroll: true });

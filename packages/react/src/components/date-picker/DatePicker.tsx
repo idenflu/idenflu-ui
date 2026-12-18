@@ -4,6 +4,11 @@ import { Icon } from "../icon/Icon";
 import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
+import { useOutsidePress } from "../../shared/use-outside-press";
+import {
+  pickerPopupStyle,
+  usePickerPopup,
+} from "../../shared/use-picker-popup";
 import { type BaseField } from "../../shared/field-types";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { useLocale, type DatePickerMessages } from "../locale/LocaleProvider";
@@ -162,12 +167,6 @@ function DateWidget({
   const [cursor, setCursor] = React.useState(() =>
     clampCursor(parseDate(startingValues[0] ?? "") || new Date())
   );
-  const [position, setPosition] = React.useState<{
-    top: number;
-    left: number;
-    maxWidth: number;
-    maxHeight: number;
-  } | null>(null);
   const pickerRef = React.useRef<HTMLDivElement>(null),
     popupRef = React.useRef<HTMLDivElement>(null),
     triggerRef = React.useRef<HTMLButtonElement>(null);
@@ -259,126 +258,10 @@ function DateWidget({
     if (restore) triggerRef.current?.focus();
   };
   useEscapeLayer(open, pickerRef, () => close(true));
-  useClientLayoutEffect(() => {
-    if (!open) {
-      setPosition(null);
-      return;
-    }
-    const layer = popupRef.current;
-    let shownAsPopover = false;
-    // A manual popover stays in the existing DOM tree (including inside a
-    // native dialog) while escaping overflow and transformed ancestors.
-    if (layer && typeof layer.showPopover === "function") {
-      try {
-        layer.showPopover();
-        shownAsPopover = true;
-      } catch {
-        layer.removeAttribute("popover");
-      }
-    }
-    const update = () => {
-      const picker = pickerRef.current,
-        anchor = picker?.getBoundingClientRect(),
-        popup = popupRef.current;
-      if (!picker || !anchor || !popup) return;
-      const edge = 12,
-        gap = 6,
-        width = document.documentElement.clientWidth,
-        height = window.innerHeight;
-      let leftEdge = edge,
-        rightEdge = width - edge;
-      // Keep the popup within the available width of a scroll container, while
-      // positioning it outside that container's vertical clipping area.
-      for (
-        let parent = picker.parentElement;
-        parent;
-        parent = parent.parentElement
-      ) {
-        const style = window.getComputedStyle(parent);
-        if (
-          /(auto|scroll|hidden|clip)/.test(
-            `${style.overflowX} ${style.overflowY}`
-          )
-        ) {
-          const rect = parent.getBoundingClientRect();
-          if (
-            anchor.bottom <= rect.top ||
-            anchor.top >= rect.bottom ||
-            anchor.right <= rect.left ||
-            anchor.left >= rect.right
-          ) {
-            setOpen(false);
-            return;
-          }
-          leftEdge = Math.max(leftEdge, rect.left + parent.clientLeft);
-          rightEdge = Math.min(
-            rightEdge,
-            rect.left + parent.clientLeft + parent.clientWidth
-          );
-        }
-        // A containing top layer escapes clipping from any ancestors above it.
-        if (
-          (shownAsPopover && parent.matches(":popover-open")) ||
-          parent.matches("dialog[open]")
-        )
-          break;
-      }
-      if (
-        anchor.bottom <= edge ||
-        anchor.top >= height - edge ||
-        anchor.right <= edge ||
-        anchor.left >= width - edge
-      ) {
-        setOpen(false);
-        return;
-      }
-      const below = Math.max(0, height - anchor.bottom - gap - edge),
-        above = Math.max(0, anchor.top - gap - edge);
-      const up = popup.scrollHeight > below && above > below;
-      const maxHeight = up ? above : below,
-        maxWidth = Math.max(0, rightEdge - leftEdge);
-      const popupWidth = Math.min(popup.offsetWidth, maxWidth);
-      const next = {
-        top: up
-          ? anchor.top - gap - Math.min(popup.scrollHeight, maxHeight)
-          : anchor.bottom + gap,
-        left: Math.max(leftEdge, Math.min(anchor.left, rightEdge - popupWidth)),
-        maxHeight,
-        maxWidth,
-      };
-      setPosition((previous) =>
-        previous &&
-        previous.top === next.top &&
-        previous.left === next.left &&
-        previous.maxHeight === next.maxHeight &&
-        previous.maxWidth === next.maxWidth
-          ? previous
-          : next
-      );
-    };
-    const outside = (event: MouseEvent) => {
-      if (!pickerRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    update();
-    window.addEventListener("resize", update);
-    window.addEventListener("scroll", update, true);
-    document.addEventListener("mousedown", outside);
-    const observer =
-      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
-    if (popupRef.current) observer?.observe(popupRef.current);
-    return () => {
-      window.removeEventListener("resize", update);
-      window.removeEventListener("scroll", update, true);
-      document.removeEventListener("mousedown", outside);
-      observer?.disconnect();
-      if (
-        shownAsPopover &&
-        layer?.isConnected &&
-        layer.matches(":popover-open")
-      )
-        layer.hidePopover();
-    };
-  }, [open, cursor.getFullYear(), cursor.getMonth()]);
+  const position = usePickerPopup(open, pickerRef, popupRef, () =>
+    setOpen(false)
+  );
+  useOutsidePress(open, pickerRef, "mousedown", () => setOpen(false));
   const positioned = position !== null;
   useClientLayoutEffect(() => {
     if (open && positioned)
@@ -567,17 +450,7 @@ function DateWidget({
             role="dialog"
             popover="manual"
             aria-label={range ? text.rangeCalendar : text.calendar}
-            style={{
-              position: "fixed",
-              margin: 0,
-              top: position?.top ?? 0,
-              bottom: "auto",
-              left: position?.left ?? 0,
-              right: "auto",
-              maxWidth: position?.maxWidth,
-              maxHeight: position?.maxHeight,
-              visibility: position ? "visible" : "hidden",
-            }}
+            style={pickerPopupStyle(position)}
           >
             {range && (
               <p className="idsDatePicker-instruction">

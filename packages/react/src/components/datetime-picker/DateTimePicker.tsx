@@ -5,6 +5,7 @@ import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { PopupLayer } from "../../shared/PopupLayer";
+import { useOutsidePress } from "../../shared/use-outside-press";
 
 export type DateTimeValue = string | null;
 export type DateTimeRangeValue = readonly [DateTimeValue, DateTimeValue];
@@ -422,15 +423,7 @@ function DateTimeWidget({
     );
     setOpen(true);
   };
-  React.useEffect(() => {
-    if (!open) return;
-    const document = pickerRef.current?.ownerDocument;
-    const outside = (event: MouseEvent) => {
-      if (!pickerRef.current?.contains(event.target as Node)) close();
-    };
-    document?.addEventListener("mousedown", outside);
-    return () => document?.removeEventListener("mousedown", outside);
-  }, [open]);
+  useOutsidePress(open, pickerRef, "mousedown", () => close());
   const cursorKey = dayKey(cursor);
   React.useEffect(() => {
     if (open)
