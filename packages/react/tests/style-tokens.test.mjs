@@ -132,3 +132,18 @@ test('popups, toasts and dialogs stack and cast shadows from the scales', () => 
     assert.doesNotMatch(value, /\d(?:ms|s)\b|\bease(?:-in|-out|-in-out)?\b/, `transition ${value.trim()} uses the motion scale`);
   }
 });
+
+test('Badge size values are declared on badges, not on the root or every data-size element', () => {
+  for (const name of ['--badge-height', '--badge-font-size', '--badge-line-height', '--badge-padding-inline', '--badge-gap', '--badge-dot-size', '--badge-icon-size', '--_badge-step']) {
+    const selectors = selectorsOf(name);
+    assert.ok(selectors.length, `${name} is declared`);
+    for (const selector of selectors) {
+      // Read-only Select count buttons sit among badge tags and share their size.
+      assert.match(selector, /^(?::where\(\[data-size="(?:sm|md|lg)"\]\) )?:is\(\.idsBadge-root, \.idsSelect-more, \.idsSelect-moreMetric\)(?::where\([^)]*\)+)?$/, `${name} is scoped to badges, not ${selector}`);
+    }
+  }
+  // Inherited sizes follow the nearest ancestor through @scope, with a source-order fallback.
+  for (const size of ['sm', 'md', 'lg']) {
+    assert.match(css, new RegExp(`@scope \\(\\[data-size="${size}"\\]\\) \\{\\s*:is\\(\\.idsBadge-root, [^)]*\\):where\\(:not\\(\\[data-size\\]\\)\\) \\{`));
+  }
+});

@@ -79,35 +79,84 @@
   border-radius: 50%;
 }
 
-/* Size */
-
-[data-size="sm"] {
-  --badge-height: max(20px, calc(var(--badge-line-height) + 4px));
-  --badge-padding-inline: 6px;
-  --badge-gap: var(--space-01);
-  --badge-font-size: max(12px, calc(var(--badge-base-font-size, 14px) - 2px));
-  --badge-line-height: max(16px, calc(var(--badge-base-line-height, 22px) - 6px));
-  --badge-dot-size: 6px;
-  --badge-icon-size: 12px;
+/*
+ * Size. Each badge resolves a step (sm -1, md 0, lg 1) from its own data-size,
+ * else the nearest ancestor's data-size, else md, so the values below are only
+ * declared on badges. Read-only Select count buttons sit among badge tags and
+ * take the same size. At the default type inputs the steps give:
+ *
+ *        height  font  line  padding  gap  dot   icon
+ *   sm   20px    12px  16px  6px      4px  6px   12px
+ *   md   24px    13px  18px  8px      6px  8px   14px
+ *   lg   28px    14px  20px  10px     8px  10px  16px
+ *
+ * Font and line height grow with --badge-base-font-size and
+ * --badge-base-line-height; the height keeps room for the line.
+ */
+:is(.idsBadge-root, .idsSelect-more, .idsSelect-moreMetric) {
+  --_badge-step: 0;
+  --badge-font-size: max(
+    calc(13px + 1px * var(--_badge-step)),
+    calc(var(--badge-base-font-size, 14px) - 1px + 1px * var(--_badge-step))
+  );
+  --badge-line-height: max(
+    calc(18px + 2px * var(--_badge-step)),
+    calc(var(--badge-base-line-height, 22px) - 4px + 2px * var(--_badge-step))
+  );
+  --badge-height: max(
+    calc(24px + 4px * var(--_badge-step)),
+    calc(var(--badge-line-height) + 4px)
+  );
+  --badge-padding-inline: calc(8px + 2px * var(--_badge-step));
+  --badge-gap: calc(var(--space-01) * (1.5 + 0.5 * var(--_badge-step)));
+  --badge-dot-size: calc(8px + 2px * var(--_badge-step));
+  --badge-icon-size: calc(14px + 2px * var(--_badge-step));
 }
 
-:root,
-[data-size="md"] {
-  --badge-height: max(24px, calc(var(--badge-line-height) + 4px));
-  --badge-padding-inline: 8px;
-  --badge-gap: calc(var(--space-01) * 1.5);
-  --badge-font-size: max(13px, calc(var(--badge-base-font-size, 14px) - 1px));
-  --badge-line-height: max(18px, calc(var(--badge-base-line-height, 22px) - 4px));
-  --badge-dot-size: 8px;
-  --badge-icon-size: 14px;
+/*
+ * Inherited size. Browsers without @scope apply these in source order when
+ * ancestors with different sizes are nested.
+ */
+:where([data-size="sm"]) :is(.idsBadge-root, .idsSelect-more, .idsSelect-moreMetric):where(:not([data-size])) {
+  --_badge-step: -1;
 }
 
-[data-size="lg"] {
-  --badge-height: max(28px, calc(var(--badge-line-height) + 4px));
-  --badge-padding-inline: 10px;
-  --badge-gap: var(--space-02);
-  --badge-font-size: max(14px, var(--badge-base-font-size, 14px));
-  --badge-line-height: max(20px, calc(var(--badge-base-line-height, 22px) - 2px));
-  --badge-dot-size: 10px;
-  --badge-icon-size: 16px;
+:where([data-size="md"]) :is(.idsBadge-root, .idsSelect-more, .idsSelect-moreMetric):where(:not([data-size])) {
+  --_badge-step: 0;
+}
+
+:where([data-size="lg"]) :is(.idsBadge-root, .idsSelect-more, .idsSelect-moreMetric):where(:not([data-size])) {
+  --_badge-step: 1;
+}
+
+/* Scope proximity lets the nearest ancestor win over the rules above. */
+@scope ([data-size="sm"]) {
+  :is(.idsBadge-root, .idsSelect-more, .idsSelect-moreMetric):where(:not([data-size])) {
+    --_badge-step: -1;
+  }
+}
+
+@scope ([data-size="md"]) {
+  :is(.idsBadge-root, .idsSelect-more, .idsSelect-moreMetric):where(:not([data-size])) {
+    --_badge-step: 0;
+  }
+}
+
+@scope ([data-size="lg"]) {
+  :is(.idsBadge-root, .idsSelect-more, .idsSelect-moreMetric):where(:not([data-size])) {
+    --_badge-step: 1;
+  }
+}
+
+/* The badge's own size. */
+:is(.idsBadge-root, .idsSelect-more, .idsSelect-moreMetric):where([data-size="sm"]) {
+  --_badge-step: -1;
+}
+
+:is(.idsBadge-root, .idsSelect-more, .idsSelect-moreMetric):where([data-size="md"]) {
+  --_badge-step: 0;
+}
+
+:is(.idsBadge-root, .idsSelect-more, .idsSelect-moreMetric):where([data-size="lg"]) {
+  --_badge-step: 1;
 }
