@@ -74,7 +74,7 @@ CI가 원격 브랜치를 재확인한 후 준비 커밋을 `release`에만 올�
 
 ### 문서 사이트 버전
 
-Pages는 `main` 푸시와 수동 실행 외에 패키지 게시 워크플로가 성공했을 때도 [workflow_run](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run)으로 실행됩니다. 항상 `main`을 빌드하고 GitHub Packages에서 읽은 `latest`를 HTML과 `manifest.json`에 넣습니다. 인증 정보는 브라우저에 전달하지 않습니다. 패키지 게시 실패 시 이전 버전을 유지합니다. 배포 버전을 주입하지 않은 로컬 화면에는 ‘개발 빌드’가 표시됩니다.
+Pages는 `main` 푸시와 수동 실행 외에 패키지 게시 워크플로가 성공했을 때도 [workflow_run](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run)으로 실행됩니다. 항상 `main`을 빌드하고 GitHub Packages에서 읽은 `latest`를 HTML과 `manifest.json`에 넣습니다. 인증 정보는 브라우저에 전달하지 않습니다. 패키지 게시 실패 시 이전 버전을 유지합니다. 배포 버전을 주입하지 않은 로컬 화면과 아직 패키지를 게시하지 않은 저장소의 Pages에는 ‘개발 빌드’가 표시됩니다.
 
 ### 권한과 보호 규칙
 
