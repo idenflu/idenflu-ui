@@ -6,6 +6,7 @@ import { type Size } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useValue } from "../../shared/use-value";
 import { useFormReset } from "../../shared/use-form-reset";
+import { useOutsidePointerDown } from "../../shared/use-outside-pointer-down";
 import { InlineSelectTags } from "./InlineSelectTags";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { PopupLayer } from "../../shared/PopupLayer";
@@ -277,17 +278,10 @@ const SelectCore = ({
     };
   }, [open, popupStrategy, options, query, visible.length]);
 
-  React.useEffect(() => {
-    if (!open) return;
-    const handlePointer = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) {
-        setOpen(false);
-        setQuery("");
-      }
-    };
-    document.addEventListener("pointerdown", handlePointer);
-    return () => document.removeEventListener("pointerdown", handlePointer);
-  }, [open]);
+  useOutsidePointerDown(open, root, () => {
+    setOpen(false);
+    setQuery("");
+  });
   React.useEffect(() => {
     if (disabled || readOnly) {
       if (

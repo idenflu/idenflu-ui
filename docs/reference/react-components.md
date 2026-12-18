@@ -225,6 +225,8 @@ export function NotificationButton({ unread }: { unread: boolean }) {
 
 `TextField`, `Select`, `SearchSelect`, `MultiSelect`는 `hideLabel`로 화면의 라벨과 라벨 여백을 숨깁니다. `label`은 계속 필수이며 스크린 리더에 연결됩니다. 제목이나 플레이스홀더로 입력 목적이 드러나는 검색·필터 툴바에 사용합니다. `TextField`의 `labelPosition="left"`와 함께 사용하면 좌측 라벨 공간도 제거합니다.
 
+`Slider`의 `label`은 선택 사항입니다. 지정하면 같은 필드 라벨을 범위 입력에 연결하고 `hideLabel`로 숨길 수 있으며, `className`은 계속 입력에 적용됩니다. 생략하면 지금처럼 입력만 렌더링하므로 `aria-label`이나 `aria-labelledby`로 이름을 붙입니다.
+
 | 속성 | 타입 | 기본값 | 설명 |
 | --- | --- | --- | --- |
 | `label` | `ReactNode` | 필수 | 화면에서 숨겨도 접근 가능한 이름을 제공합니다. |
@@ -358,6 +360,10 @@ export function ToolbarPopups() {
 ```
 
 `Popover`와 `DropdownMenu`의 `trigger`는 버튼 요소입니다. Popover의 아이콘 전용 트리거에는 접근 가능한 이름을 지정하세요. 커스텀 컴포넌트는 전달받은 props와 ref를 실제 버튼에 전달해야 합니다. 항목은 `DropdownMenuItem` children으로 지정하며, 아이콘은 장식용입니다.
+
+`Popover`의 내용은 비모달 대화 상자(`role="dialog"`)이며 트리거에 `aria-haspopup="dialog"`·`aria-expanded`·`aria-controls`를 추가합니다. `label`을 생략하면 트리거의 이름을 `aria-labelledby`로 연결합니다. 포커스가 트리거와 팝오버 내용 밖으로 나가면 `DropdownMenu`처럼 닫히며, 내용이 포털로 띄운 요소로 이동한 포커스는 안쪽으로 봅니다.
+
+`DropdownMenu`를 Enter·Space·↓로 열면 첫 번째 활성 항목에, ↑로 열면 마지막 활성 항목에 포커스합니다. 포인터로 열면 트리거에 포커스가 남습니다. 열린 메뉴에서 문자를 입력하면 그 문자로 시작하는 다음 활성 항목으로 이동하며, 0.5초 안에 이어 입력한 문자는 하나의 검색어로 봅니다. `label`을 생략하면 트리거의 이름을 메뉴 이름으로 연결합니다.
 
 ## DropdownMenu 구분선과 위험 항목
 
@@ -638,7 +644,7 @@ function pickerToUtc(value: string | null): string | null {
 
 ## 중첩 팝업
 
-중첩된 `Dialog`·`Drawer`·`Popover`·`DropdownMenu`·`Select`·날짜 팝업에서는 Escape가 가장 위의 팝업부터 한 단계씩 닫고 해당 트리거로 포커스를 돌려줍니다. 내부 입력이 Escape의 기본 동작을 취소하면 팝업은 유지됩니다.
+중첩된 `Dialog`·`Drawer`·`Popover`·`DropdownMenu`·`Select`·날짜 팝업에서는 Escape가 가장 위의 팝업부터 한 단계씩 닫고 해당 트리거로 포커스를 돌려줍니다. 표시 중인 `Tooltip`도 같은 순서를 따라 먼저 닫히며, 그 뒤의 Escape가 툴팁을 감싼 창을 닫습니다. 내부 입력이 Escape의 기본 동작을 취소하면 팝업과 툴팁은 유지됩니다.
 
 ## NovaSpinner
 
@@ -749,7 +755,7 @@ import { Icon, Select } from '@idenflu/idf-ui-react';
 
 ## Dialog·Drawer
 
-`Dialog`는 `open`과 `onOpenChange`로 제어하며, 제목과 설명을 `aria-labelledby`·`aria-describedby`로 연결합니다. `closeOnBackdrop`은 배경 클릭으로 닫을지 정하며 기본값은 `false`입니다. Escape는 취소로 처리합니다. `initialFocusRef`에 내부 요소의 ref를 전달하면 모달이 열린 직후 해당 요소에 포커스를 줍니다. 생략하면 브라우저의 기본 포커스를 사용하며, 이 속성은 Drawer에서도 사용할 수 있습니다.
+`Dialog`는 `open`과 `onOpenChange`로 제어합니다. 안에 둔 `DialogTitle`은 자동으로 `aria-labelledby`에 연결되며, 설명은 `aria-describedby`로 연결합니다. `closeOnBackdrop`은 배경 클릭으로 닫을지 정하며 기본값은 `false`입니다. Escape는 취소로 처리합니다. `initialFocusRef`에 내부 요소의 ref를 전달하면 모달이 열린 직후 해당 요소에 포커스를 줍니다. 생략하면 브라우저의 기본 포커스를 사용하며, 이 속성은 Drawer에서도 사용할 수 있습니다.
 
 `size`를 생략하면 제목·본문·버튼과 내부 여백에 맞춰 너비를 정합니다. 너비를 지정할 때는 `sm`(360px), `md`(640px), `lg`(800px) 또는 픽셀 단위 숫자를 사용합니다. 예를 들어 `size={720}`은 720px을 지정하고, `size="md"`는 기존 기본 너비인 640px을 지정합니다. 화면이 좁으면 좌우에 각각 최소 24px의 여백을 확보하도록 줄어듭니다. 600px 이하의 구분선형에서는 최소 16px씩 확보합니다.
 
@@ -761,7 +767,7 @@ import { Icon, Select } from '@idenflu/idf-ui-react';
 
 버튼 없는 처리형은 취소·닫기 버튼을 생략하고 `onOpenChange`의 닫기 요청을 무시해 Escape·배경 클릭으로 닫히지 않게 합니다. 작업이 완료되면 앱에서 `open`을 `false`로 바꿔 자동으로 닫으며 완료 안내와 실행 버튼 포커스를 복원합니다. 문서의 React 예시는 `<ProcessingDialogExample blocking />`으로 이 유형을 재현합니다.
 
-기본형과 `variant="divided"` 모두 `DialogTitle`·`DialogContent`·`DialogActions`로 구성합니다. `DialogTitle`은 기본적으로 `h2`를 렌더링하며, `as="h3"`처럼 `h1`부터 `h6`까지 지정할 수 있습니다. `DialogTitle`에 `id`를 지정해 `Dialog`의 `aria-labelledby`와 연결합니다. 제목 옆에 설명이나 닫기 버튼을 둘 때는 `Dialog`의 직접 자식인 `<header>`에 `DialogTitle`과 함께 배치합니다. `DialogActions`는 `<div>`를 렌더링합니다.
+기본형과 `variant="divided"` 모두 `DialogTitle`·`DialogContent`·`DialogActions`로 구성합니다. `DialogTitle`은 기본적으로 `h2`를 렌더링하며, `as="h3"`처럼 `h1`부터 `h6`까지 지정할 수 있습니다. `DialogTitle`의 `id`를 생략하면 자동 ID로 `Dialog`의 `aria-labelledby`와 연결합니다. `Dialog`에 `aria-labelledby`나 `aria-label`을 직접 지정하면 그 값이 우선합니다. 제목 옆에 설명이나 닫기 버튼을 둘 때는 `Dialog`의 직접 자식인 `<header>`에 `DialogTitle`과 함께 배치합니다. `DialogActions`는 `<div>`를 렌더링합니다.
 
 직접 자식인 `DialogContent`가 높이 제한을 넘으면 본문이 스크롤되고 제목과 하단 버튼은 제자리에 있습니다. 본문 스크롤 이벤트는 `DialogContent`의 `onScroll`에서 받습니다. `DialogContent`를 사용하지 않은 Dialog는 창 전체가 스크롤됩니다.
 
@@ -772,9 +778,8 @@ import { Dialog, DialogTitle, DialogContent, DialogActions, Button } from '@iden
 import '@idenflu/idf-ui-react/styles.css';
 
 // 구분선형은 variant="divided"를 추가합니다.
-<Dialog open={open} onOpenChange={setOpen}
-        aria-labelledby="project-title">
-  <DialogTitle id="project-title">프로젝트 안내</DialogTitle>
+<Dialog open={open} onOpenChange={setOpen}>
+  <DialogTitle>프로젝트 안내</DialogTitle>
   <DialogContent><p>프로젝트의 공유 범위를 확인해주세요.</p></DialogContent>
   <DialogActions>
     <Button variant="outline" onClick={() => setOpen(false)}>취소</Button>

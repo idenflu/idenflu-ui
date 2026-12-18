@@ -19,6 +19,7 @@ test.beforeAll(async () => {
       contents: `
         import * as React from 'react';
         import { createRoot } from 'react-dom/client';
+        import { createPortal } from 'react-dom';
         import { Button, Dialog, DialogContent, DropdownMenu, DropdownMenuItem, Popover, Select, MultiSelect, DatePicker, DateTimePicker, DateTimeRangePicker, TimePicker, Tooltip } from './src';
         function ClippedLayers() {
           const [selection, setSelection] = React.useState('');
@@ -37,9 +38,26 @@ test.beforeAll(async () => {
             <output>{selection}</output>
           </div>;
         }
-        function Fixture({ clipped, shortDialog }) {
+        function FocusLeave() {
+          const [layer] = React.useState(() => {
+            const element = document.body.appendChild(document.createElement('div'));
+            // Keep the portal away from the open panel so a pointer can reach it.
+            element.style.cssText = 'position:fixed; right:8px; bottom:8px;';
+            return element;
+          });
+          return <main style={{padding:12, display:'flex', gap:8, alignItems:'flex-start'}}>
+            <Button variant="outline">이전</Button>
+            <Popover trigger={<Button variant="outline">필터</Button>}>
+              <Button>적용</Button>
+              {createPortal(<Button variant="outline">포털 항목</Button>, layer)}
+            </Popover>
+            <Button variant="outline">다음</Button>
+          </main>;
+        }
+        function Fixture({ clipped, shortDialog, mode }) {
           const [open, setOpen] = React.useState(false);
           const [draft, setDraft] = React.useState('');
+          if (mode === 'focus-leave') return <FocusLeave />;
           if (shortDialog) {
             const options = Array.from({length:10}, (_, index) => ({label:'옵션 '+(index+1), value:String(index+1)}));
             const fields = {
@@ -86,7 +104,7 @@ test.beforeAll(async () => {
           </main>;
         }
         const root = document.getElementById('fixture');
-        createRoot(root).render(<Fixture clipped={root.hasAttribute('data-clipped')} shortDialog={root.dataset.shortDialog} />);
+        createRoot(root).render(<Fixture clipped={root.hasAttribute('data-clipped')} shortDialog={root.dataset.shortDialog} mode={root.dataset.mode} />);
       `,
     },
     bundle: true,
@@ -98,10 +116,10 @@ test.beforeAll(async () => {
   fixtureScript = fixture.outputFiles[0].text;
 });
 
-async function renderFixture(page, {clipped = false, shortDialog = ''} = {}) {
+async function renderFixture(page, {clipped = false, shortDialog = '', mode = ''} = {}) {
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    </head><body><div id="fixture" data-short-dialog="${shortDialog}"${clipped ? ' data-clipped' : ''}></div></body></html>`);
+    </head><body><div id="fixture" data-short-dialog="${shortDialog}" data-mode="${mode}"${clipped ? ' data-clipped' : ''}></div></body></html>`);
   await page.addStyleTag({content:fixtureStyles});
   await page.addScriptTag({ content: fixtureScript });
 }
@@ -176,7 +194,7 @@ async function mountFixture(page) {
   await expect(dialog).toBeVisible();
   const popoverTrigger = page.getByRole('button', { name:'설정 팝업', exact:true });
   await popoverTrigger.click();
-  const popover = page.getByRole('region', { name:'설정 메뉴', exact:true });
+  const popover = page.getByRole('dialog', { name:'설정 메뉴', exact:true });
   await expect(popover).toBeVisible();
   return { opener, dialog, popover, popoverTrigger };
 }
@@ -219,7 +237,7 @@ test('native dialog, select, calendar and nested popovers dismiss one Escape lay
 
   const nestedTrigger = popover.getByRole('button', { name:'더보기', exact:true });
   await nestedTrigger.click();
-  const nested = page.getByRole('region', { name:'추가 설정', exact:true });
+  const nested = page.getByRole('dialog', { name:'추가 설정', exact:true });
   await expect(nested).toBeVisible();
   await nested.getByRole('button', { name:'내부 동작', exact:true }).focus();
   await page.keyboard.press('Escape');
@@ -265,7 +283,7 @@ test('anchored layers receive pointer events outside the scroll frame and above 
     if (scope === dialog) await opener.click();
     const frame = scope.locator('[data-scroll-frame]:visible').first();
     const popoverTrigger = frame.getByRole('button', {name:'팝오버', exact:true});
-    const popover = frame.getByRole('region', {name:'팝오버 내용'});
+    const popover = frame.getByRole('dialog', {name:'팝오버 내용'});
     await popoverTrigger.click();
     const scrollOffset = await popover.evaluate(element => {
       const frame = element.closest('[data-scroll-frame]');
@@ -314,4 +332,32 @@ test('anchored layers receive pointer events outside the scroll frame and above 
     await expect(tooltipTrigger).toBeFocused();
     if (scope === dialog) await expect(dialog).toBeVisible();
   }
+});
+
+test('a popover named by its trigger closes when Tab leaves it but not when focus enters its portal', {tag:'@mobile'}, async ({ page }) => {
+  await renderFixture(page, {mode:'focus-leave'});
+  const trigger = page.getByRole('button', {name:'필터', exact:true});
+  await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
+  await trigger.focus();
+  await trigger.press('Enter');
+  const popover = page.getByRole('dialog', {name:'필터', exact:true});
+  await expect(popover).toBeVisible();
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(popover.getByRole('button', {name:'적용', exact:true})).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', {name:'다음', exact:true})).toBeFocused();
+  await expect(popover).toBeHidden();
+
+  await trigger.click();
+  await expect(popover).toBeVisible();
+  const portal = page.getByRole('button', {name:'포털 항목', exact:true});
+  await portal.focus();
+  await portal.click();
+  await expect(portal).toBeFocused();
+  await expect(popover).toBeVisible();
+  await trigger.focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByRole('button', {name:'이전', exact:true})).toBeFocused();
+  await expect(popover).toBeHidden();
 });

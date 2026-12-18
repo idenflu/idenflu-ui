@@ -32,9 +32,9 @@ test('Popover settings trigger keeps its icon on the label color in each theme a
     samples.pressed = await paint(trigger);
     await page.mouse.up();
     // Releasing the pointer opens the panel, so close it before the next theme.
-    await expect(page.getByRole('region', {name:'표시 설정'})).toBeVisible();
+    await expect(page.getByRole('dialog', {name:'표시 설정'})).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('region', {name:'표시 설정'})).toBeHidden();
+    await expect(page.getByRole('dialog', {name:'표시 설정'})).toBeHidden();
     for (const [state, sample] of Object.entries(samples)) expect(sample.icon, `${theme} ${state}`).toBe(sample.label);
     // Light outline labels darken while pressed; the icon must move with them.
     if (theme === 'light') expect(samples.pressed.label).not.toBe(samples.rest.label);

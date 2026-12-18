@@ -2,6 +2,7 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { XIcon } from "../../icons";
 import { RequiredMark } from "../../shared/RequiredMark";
+import { useControlFormReset } from "../../shared/use-control-form-reset";
 import { Divider } from "../divider/Divider";
 import { IconButton } from "../icon-button/IconButton";
 import { useLocale } from "../locale/LocaleProvider";
@@ -125,10 +126,8 @@ export const FileUpload = ({
     setInternalFiles(next);
     onFilesChange?.(next);
   };
-  const latest = React.useRef({ controlled, files, onFilesChange });
   // The submitted input.files, the list and the callbacks describe one selection.
   React.useEffect(() => {
-    latest.current = { controlled, files, onFilesChange };
     if (!input.current) return;
     setInputFiles(input.current, files);
     if (storedValidation && !validation) {
@@ -136,29 +135,13 @@ export const FileUpload = ({
       setValidation(null);
     }
   });
-  React.useEffect(() => {
-    const form = input.current?.form;
-    if (!form) return;
-    let active = true;
-    const reset = (event: Event) => {
-      queueMicrotask(() => {
-        if (active && !event.defaultPrevented) {
-          input.current?.setCustomValidity("");
-          setValidation(null);
-          setInternalFiles([]);
-          // Uncontrolled resets stay silent as before; a controlled owner must clear its files.
-          const current = latest.current;
-          if (current.controlled && current.files.length)
-            current.onFilesChange?.([]);
-        }
-      });
-    };
-    form.addEventListener("reset", reset);
-    return () => {
-      active = false;
-      form.removeEventListener("reset", reset);
-    };
-  }, []);
+  useControlFormReset(input, () => {
+    input.current?.setCustomValidity("");
+    setValidation(null);
+    setInternalFiles([]);
+    // Uncontrolled resets stay silent as before; a controlled owner must clear its files.
+    if (controlled && files.length) onFilesChange?.([]);
+  });
   const validate = (next: File[]) => {
     const accept = (props.accept || "")
       .split(",")

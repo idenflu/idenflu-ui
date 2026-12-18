@@ -4,6 +4,7 @@ import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { type BaseField } from "../../shared/field-types";
 import { type Alignment } from "../../shared/types";
+import { useControlFormReset } from "../../shared/use-control-form-reset";
 import { KeyboardArrowDownIcon, KeyboardArrowUpIcon } from "../../icons";
 import { useLocale } from "../locale/LocaleProvider";
 import { koreanMessages, type NumberFieldMessages } from "../locale/messages";
@@ -206,24 +207,11 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       }
       previousFormat.current = { value, places, grouping };
     }, [value, places, grouping]);
-    React.useEffect(() => {
-      const form = inputRef.current?.form;
-      if (!form) return;
-      let active = true;
-      const reset = (event: Event) => {
-        queueMicrotask(() => {
-          if (!active || event.defaultPrevented) return;
-          if (value === undefined)
-            setDraft(formatNumberDraft(defaultValue ?? "", places, grouping));
-          setError("");
-        });
-      };
-      form.addEventListener("reset", reset);
-      return () => {
-        active = false;
-        form.removeEventListener("reset", reset);
-      };
-    }, [defaultValue, value, places, grouping]);
+    useControlFormReset(inputRef, () => {
+      if (value === undefined)
+        setDraft(formatNumberDraft(defaultValue ?? "", places, grouping));
+      setError("");
+    });
     const parsed = parseNumber(draft, places, grouping, text);
     const boundsError = (number: Parsed) =>
       number.value != null &&

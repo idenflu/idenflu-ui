@@ -2498,7 +2498,7 @@ test('Popover styles and restores focus with only the public stylesheet', {tag:[
   const panel = page.locator('.idsPopover-root > .idsPopover-content');
   await expect(panel).toBeHidden();
   await trigger.press('Enter');
-  await expect(page.getByRole('region', {name:'설정 패널'})).toBeVisible();
+  await expect(page.getByRole('dialog', {name:'설정 패널'})).toBeVisible();
   await expect(panel).toHaveCSS('background-color', testInfo.project.use.colorScheme === 'dark' ? 'rgb(41, 41, 41)' : 'rgb(255, 255, 255)');
   await expect(panel).toHaveCSS('border-top-width', '1px');
   await expect(panel).not.toHaveCSS('box-shadow', 'none');
