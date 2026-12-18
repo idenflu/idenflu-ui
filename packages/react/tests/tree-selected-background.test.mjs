@@ -18,14 +18,14 @@ const render = props => new JSDOM(renderToStaticMarkup(React.createElement(Tree,
 
 test('Tree shows the selected background by default in both variants and only removes the fill when disabled', () => {
   for (const variant of ['tree', 'category']) {
-    for (const [defaultValue, selector, current] of [['system', 'button', 'true'], ['guide', 'a', 'page']]) {
+    for (const [defaultValue, selector, current] of [['system', 'div', 'true'], ['guide', 'a', 'page']]) {
       const filled = render({ variant, defaultValue, className: 'app-tree' });
       const root = filled.querySelector('.idsTree-root');
       assert.ok(root.classList.contains('idsTree-selectedBackground'), `${variant}: fill is the default`);
       assert.ok(root.classList.contains('app-tree'));
       assert.equal(filled.querySelector(`${selector}.idsTree-item[aria-current]`).getAttribute('aria-current'), current);
       assert.equal(filled.querySelectorAll('[aria-current]').length, 1);
-      assert.equal(filled.querySelectorAll('summary[aria-current], .idsTree-categoryGroup[aria-current]').length, 0, 'groups never become current');
+      assert.equal(filled.querySelectorAll('.idsTree-summary[aria-current], .idsTree-categoryGroup[aria-current]').length, 0, 'groups never become current');
 
       const plain = render({ variant, defaultValue, showSelectedBackground: false });
       assert.equal(plain.querySelector('.idsTree-root').classList.contains('idsTree-selectedBackground'), false, `${variant}: the option removes only the fill class`);
@@ -41,6 +41,6 @@ test('the public stylesheet fills current leaves with the selected surfaces', as
   assert.ok(start > 0, 'the fill rule is published in styles.css');
   const rule = css.slice(start, css.indexOf('\n}', start));
   assert.match(rule, /background: var\(--surface-selected\);/);
-  assert.match(rule, /&:is\(:enabled, \[href\]\):hover \{\s*background: var\(--surface-selected-hover\);/);
+  assert.match(rule, /&:not\(\[aria-disabled="true"\]\):hover \{\s*background: var\(--surface-selected-hover\);/);
   assert.doesNotMatch(rule, /idsTree-summary/, 'branch summaries keep their own hover');
 });

@@ -701,7 +701,21 @@ import { Icon, Select } from '@idenflu/idf-ui-react';
 
 ## Tree
 
-`Tree`는 사이드 메뉴와 같은 disclosure 목록으로, Tab과 Enter·Space를 사용합니다. 파일 탐색기 방식의 ARIA tree 키보드 모델은 제공하지 않습니다.
+`Tree`는 WAI-ARIA tree 패턴의 탐색 트리입니다. 루트는 `role="tree"`이고 `label`을 접근 가능한 이름으로 사용합니다. 하위 항목이 있는 노드는 `aria-expanded`를 가진 treeitem이며, 하위 목록(`role="group"`)을 `aria-owns`로 연결합니다. `href`가 있는 잎 노드는 treeitem 역할의 링크이고 현재 항목에 `aria-current="page"`를, 그 밖의 잎 노드는 `aria-current="true"`를 적용합니다. `disabled` 노드는 `aria-disabled`로 알리며 방향키 포커스는 받을 수 있지만 선택·열기·닫기는 하지 않습니다.
+
+트리 전체가 하나의 Tab 정지점입니다. Tab으로 들어가면 마지막으로 포커스한 항목, 없으면 현재 항목, 없으면 첫 항목에 포커스합니다.
+
+| 키 | 동작 |
+| --- | --- |
+| ↓ / ↑ | 화면에 보이는 다음·이전 항목으로 이동합니다. |
+| → | 닫힌 그룹은 펼치고, 펼친 그룹에서는 첫 하위 항목으로 이동합니다. |
+| ← | 펼친 그룹은 접고, 그 밖의 항목에서는 상위 그룹으로 이동합니다. |
+| Home / End | 보이는 첫 항목 또는 마지막 항목으로 이동합니다. |
+| Enter / Space | 그룹은 펼치거나 접고, 잎 항목은 선택합니다. 링크 항목은 주소로 이동합니다. |
+| `*` | 같은 단계의 닫힌 그룹을 모두 펼칩니다. |
+| 문자 입력 | 입력한 문자로 시작하는 다음 항목으로 이동합니다. 한글처럼 조합 중인 입력은 사용하지 않습니다. |
+
+0.18.0에서 그룹은 `<details>`·`<summary>` 대신 `.idsTree-branch`와 `.idsTree-summary[aria-expanded]`로, 링크가 없는 잎 노드는 `<button>` 대신 `div[role="treeitem"]`로 렌더링합니다. 앱 CSS의 `.idsTree-branch[open]`은 `.idsTree-summary[aria-expanded="true"]`로, `:disabled`는 `[aria-disabled="true"]`로 바꿉니다. 테스트에서 `getByRole('group')`·`getByRole('button')`·`getByRole('link')`로 찾던 트리와 항목은 `tree`·`treeitem` 역할로 찾습니다.
 
 ## Slides
 

@@ -27,7 +27,7 @@
 .site-app .docs-topbar-tools {
   gap: 12px;
 }
-.docs-navigation-tree > details {
+.docs-navigation-tree > .idsTree-branch {
   margin-block-start: var(--space-02);
 }
 .docs-navigation-tree .idsTree-children {

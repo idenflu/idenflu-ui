@@ -312,7 +312,7 @@
     "title": "Tree",
     "group": "Components",
     "description": "계층으로 묶인 항목을 펼치고 선택합니다.",
-    "searchTerms": "트리 계층 폴더 탐색 tree disclosure"
+    "searchTerms": "트리 계층 폴더 탐색 방향키 tree treeview"
   },
   {
     "route": "patterns/page-header",

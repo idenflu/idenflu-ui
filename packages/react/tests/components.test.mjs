@@ -616,12 +616,12 @@ test('canceled form reset preserves selection and tree expansion', async () => {
     await click(f.container.querySelector('[role=combobox]'));
     await click([...f.container.querySelectorAll('[role=option]')][1]);
     await click(f.container.querySelectorAll('.idsSegmented-item')[1]);
-    await click(f.container.querySelector('summary'));
+    await click(f.container.querySelector('.idsTree-summary'));
     await click(f.container.querySelector('.idsTree-item'));
     const form = f.container.querySelector('form');
     await act(async () => form.reset());
     assert.deepEqual([...new dom.window.FormData(form).entries()], [['select', 'b'], ['segment', 'b'], ['tree', 'leaf']]);
-    assert.equal(f.container.querySelector('details').open, true);
+    assert.equal(f.container.querySelector('.idsTree-summary').getAttribute('aria-expanded'), 'true');
   } finally { await f.dispose(); }
 });
 
@@ -665,17 +665,20 @@ test('Tree expands branches, selects a leaf and resets the initial state', async
   try {
     const items = [{ value: 'design', label: '디자인', children: [{ value: 'system', label: '시스템' }, { value: 'brand', label: '브랜드' }] }];
     await f.render(h('form', null, h(Tree, { label: '프로젝트', items, name: 'item', onValueChange: value => changes.push(value) })));
-    const form = f.container.querySelector('form'), branch = f.container.querySelector('details');
+    const form = f.container.querySelector('form'), branch = f.container.querySelector('.idsTree-branch');
+    const summary = branch.querySelector('[role=treeitem]'), group = branch.querySelector('[role=group]');
     assert.equal(f.container.querySelector('.idsTree-root').dataset.variant, 'tree');
-    assert.equal(branch.open, false);
-    await click(branch.querySelector('summary'));
-    assert.equal(branch.open, true);
-    await click([...branch.querySelectorAll('button')].find(button => button.textContent === '브랜드'));
+    assert.equal(summary.getAttribute('aria-expanded'), 'false');
+    assert.equal(group.hidden, true);
+    await click(summary);
+    assert.equal(summary.getAttribute('aria-expanded'), 'true');
+    assert.equal(group.hidden, false);
+    await click([...group.querySelectorAll('[role=treeitem]')].find(item => item.textContent === '브랜드'));
     assert.deepEqual(changes, ['brand']);
     assert.equal(new dom.window.FormData(form).get('item'), 'brand');
-    assert.equal(branch.querySelector('[aria-current=true]').textContent, '브랜드');
+    assert.equal(group.querySelector('[aria-current=true]').textContent, '브랜드');
     await act(async () => form.reset());
-    assert.equal(branch.open, false);
+    assert.equal(summary.getAttribute('aria-expanded'), 'false');
     assert.equal(new dom.window.FormData(form).get('item'), '');
   } finally { await f.dispose(); }
 });
@@ -730,25 +733,28 @@ test('Tree category roots share selection and expansion with the default tree st
     const group = f.container.querySelector('.idsTree-root');
     assert.equal(group.dataset.variant, 'category');
     assert.equal(f.container.querySelectorAll('.idsTree-root').length, 1);
-    assert.equal(group.querySelectorAll('details').length, 1);
+    assert.equal(group.querySelectorAll('.idsTree-branch').length, 1);
     const category = group.querySelector('.idsTree-categoryGroup'), heading = category.querySelector('h3');
     assert.equal(heading.textContent, '업무 공간');
     assert.equal(category.getAttribute('aria-labelledby'), heading.id);
-    assert.equal(group.querySelector('button:disabled').textContent, '준비 중');
-    await click([...group.querySelectorAll('button')].find(button => button.textContent === '진행 중 프로젝트'));
+    const disabled = [...group.querySelectorAll('[role=treeitem]')].find(item => item.textContent === '준비 중');
+    assert.equal(disabled.getAttribute('aria-disabled'), 'true');
+    await click(disabled);
+    assert.deepEqual(changes, [], 'a disabled item is not selected');
+    await click([...group.querySelectorAll('[role=treeitem]')].find(item => item.textContent === '진행 중 프로젝트'));
     assert.deepEqual(changes, ['second']);
-    await click(group.querySelector('summary'));
+    await click(group.querySelector('.idsTree-summary'));
     assert.deepEqual(expansion, [['root']]);
     await f.render(render('tree'));
     assert.equal(group.dataset.variant, 'tree');
-    const rootBranch = group.querySelector('details');
+    const [rootBranch, innerBranch] = group.querySelectorAll('.idsTree-summary');
     assert.equal(group.querySelector('.idsTree-categoryGroup'), null);
-    assert.equal(rootBranch.open, true);
-    assert.equal(rootBranch.querySelector('details').open, false);
+    assert.equal(rootBranch.getAttribute('aria-expanded'), 'true');
+    assert.equal(innerBranch.getAttribute('aria-expanded'), 'false');
     assert.equal(group.querySelector('[aria-current=true]').textContent, '진행 중 프로젝트');
     await f.render(render('category'));
     await act(async () => f.container.querySelector('form').reset());
-    assert.equal(group.querySelector('details').open, true);
+    assert.equal(group.querySelector('.idsTree-summary').getAttribute('aria-expanded'), 'true');
     assert.equal(new dom.window.FormData(f.container.querySelector('form')).get('page'), 'first');
   } finally { await f.dispose(); }
 });

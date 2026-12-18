@@ -166,7 +166,7 @@ for (const prefix of ['', '/dist']) {
       if (isMobile) await page.getByRole('button', {name:'메뉴',exact:true}).click();
       const search = page.getByRole('searchbox', {name:'문서 검색'});
       await search.fill(title);
-      const result = page.getByRole('navigation', {name:'문서 탐색'}).getByRole('link', {name:title, exact:true});
+      const result = page.getByRole('navigation', {name:'문서 탐색'}).getByRole('treeitem', {name:title, exact:true});
       await expect(result).toHaveAttribute('href', `#/${route}`);
       await search.press('Enter');
       await expect(page.locator(`[data-route="${route}"]`)).toBeVisible();

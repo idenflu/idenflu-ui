@@ -4,7 +4,7 @@ const sample = '/index.html?layout=sidebar';
 const panel = page => page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
 
 async function navigate(page, label) {
-  await page.locator('.layout-tree-navigation:visible').getByRole('button', { name: label, exact: true }).click();
+  await page.locator('.layout-tree-navigation:visible').getByRole('treeitem', { name: label, exact: true }).click();
   await expect(panel(page).getByRole('heading', { level: 1, name: label, exact: true })).toBeVisible();
 }
 

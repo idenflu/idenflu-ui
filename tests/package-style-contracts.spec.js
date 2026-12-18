@@ -266,10 +266,10 @@ test('Tree styles its branches and item states with the public stylesheet', {tag
     head.append(viewport);
   });
 
-  const tree = page.getByRole('group', {name:'프로젝트 탐색'});
+  const tree = page.getByRole('tree', {name:'프로젝트 탐색'});
   const branch = tree.locator('.idsTree-summary').first();
   const selected = tree.locator('.idsTree-item[aria-current="true"]');
-  const disabled = tree.getByRole('button', {name:'보관된 프로젝트'});
+  const disabled = tree.getByRole('treeitem', {name:'보관된 프로젝트'});
   await expect(tree).toHaveClass(/\bidsTree-root\b.*\bidsTree-category\b.*\bproject-tree\b/);
   await expect(tree.getByRole('heading', {name:'업무 공간'})).toHaveCSS('font-size', '12px');
   await expect(branch).toHaveCSS('min-height', '36px');
@@ -282,18 +282,20 @@ test('Tree styles its branches and item states with the public stylesheet', {tag
     probe.remove();
     return color;
   }));
-  await expect(disabled).toBeDisabled();
+  await expect(disabled).toHaveAttribute('aria-disabled', 'true');
   await expect(disabled).toHaveCSS('cursor', 'not-allowed');
   await expect(tree.locator('.idsTree-summary[aria-disabled="true"]')).toHaveCSS('cursor', 'not-allowed');
   expect(await tree.evaluate(element => element.scrollWidth)).toBeLessThanOrEqual(
     await tree.evaluate(element => element.clientWidth),
   );
-  await page.keyboard.press('Tab');
-  await expect(branch).toBeFocused();
-  await expect(branch).toHaveCSS('outline-style', 'solid');
+  // The tree is one tab stop that enters at the current item; arrow keys move within it.
+  await expect(tree.locator('[tabindex="0"]')).toHaveCount(1);
   await page.keyboard.press('Tab');
   await expect(selected).toBeFocused();
-  await page.keyboard.press('Tab');
+  await expect(selected).toHaveCSS('outline-style', 'solid');
+  await branch.focus();
+  await expect(branch).toHaveCSS('outline-style', 'solid');
+  await tree.locator('.idsTree-summary[aria-disabled="true"]').focus();
   await expect(tree.locator('.idsTree-summary[aria-disabled="true"]')).toBeFocused();
 });
 

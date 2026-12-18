@@ -93,8 +93,8 @@ test('Badge and Alert have separate navigation, demos and React examples', { tag
 
   if (isMobile) await page.getByRole('button', { name: '메뉴', exact: true }).click();
   const navigation = page.getByRole('navigation', { name: '문서 탐색' });
-  await expect(navigation.getByRole('link', { name: 'Badge', exact: true })).toHaveAttribute('href', '#/components/badge');
-  await navigation.getByRole('link', { name: 'Alert', exact: true }).click();
+  await expect(navigation.getByRole('treeitem', { name: 'Badge', exact: true })).toHaveAttribute('href', '#/components/badge');
+  await navigation.getByRole('treeitem', { name: 'Alert', exact: true }).click();
   await expect(page).toHaveURL(/components\/alert$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Alert' })).toBeVisible();
   await expect(page.getByRole('heading', { name: '배지 사이즈', exact: true })).toHaveCount(0);

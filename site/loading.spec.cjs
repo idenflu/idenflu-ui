@@ -42,7 +42,7 @@ test('Spinner and Skeleton have separate documents and keep legacy loading links
   if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
   await search.fill('스켈레톤');
   await expect(page.locator('#docs-search-status')).toHaveText('1개 문서');
-  await nav.getByRole('link', {name:'Skeleton', exact:true}).click();
+  await nav.getByRole('treeitem', {name:'Skeleton', exact:true}).click();
   await expect(page).toHaveURL(/#\/components\/skeleton$/);
   await expect(page.getByRole('heading', {level:1})).toBeFocused();
 });

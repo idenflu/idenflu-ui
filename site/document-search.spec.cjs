@@ -6,7 +6,7 @@ test('Korean group names and synonyms list matching links in the desktop and mob
   await openMenu();
   const search=page.getByRole('searchbox',{name:'문서 검색',exact:true});
   const status=page.locator('#docs-search-status');
-  const links=page.locator('#site-nav').getByRole('link');
+  const links=page.locator('#site-nav a.idsTree-item');
   for(const [query,count] of [['폼',8],['패턴',12],['토큰',3]]){
     await search.fill(query);
     await expect(status).toHaveText(`${count}개 문서`);

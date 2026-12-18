@@ -26,7 +26,7 @@ for (const height of [1000, 520]) {
     await expect(project.getByRole('combobox',{name:'담당 팀: 브랜드 디자인'})).toBeFocused();
     await project.getByRole('button',{name:'취소',exact:true}).click();
 
-    await page.locator('.layout-tree-navigation:visible').getByRole('button',{name:'멤버 관리',exact:true}).click();
+    await page.locator('.layout-tree-navigation:visible').getByRole('treeitem',{name:'멤버 관리',exact:true}).click();
     await page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])').getByRole('button',{name:'멤버 초대',exact:true}).click();
     const invite=page.getByRole('dialog',{name:'멤버 초대',exact:true});
     await invite.getByRole('combobox',{name:/소속 팀:/}).click();

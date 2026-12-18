@@ -406,24 +406,12 @@ export function DocumentShell({
       if (event.key === "Tab") {
         const focusable = [
           ...(sidebar.current?.querySelectorAll<HTMLElement>(
-            "a[href],button:not(:disabled),input:not(:disabled),summary"
+            "a[href],button:not(:disabled),input:not(:disabled),[tabindex]"
           ) || []),
-        ].filter((element) => {
-          if (!element.getClientRects().length) return false;
-          for (
-            let ancestor = element.parentElement;
-            ancestor;
-            ancestor = ancestor.parentElement
-          ) {
-            if (
-              ancestor instanceof HTMLDetailsElement &&
-              !ancestor.open &&
-              ancestor.querySelector(":scope > summary") !== element
-            )
-              return false;
-          }
-          return true;
-        });
+        ].filter(
+          (element) =>
+            element.tabIndex >= 0 && element.getClientRects().length > 0
+        );
         const first = focusable[0],
           last = focusable[focusable.length - 1];
         if (

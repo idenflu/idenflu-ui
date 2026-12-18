@@ -87,9 +87,9 @@ test('Buttons links to the separate documents and old section links still reach 
   // Segmented and IconButton have their own documents, reached from the document navigation next to Buttons.
   if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
   const navigation = page.getByRole('navigation', {name:'문서 탐색', exact:true});
-  await expect(navigation.getByRole('link', {name:'Buttons',exact:true})).toHaveAttribute('aria-current', 'page');
-  await expect(navigation.getByRole('link', {name:'Segmented',exact:true})).toHaveAttribute('href', '#/components/segmented');
-  await expect(navigation.getByRole('link', {name:'IconButton',exact:true})).toHaveAttribute('href', '#/components/icon-button');
+  await expect(navigation.getByRole('treeitem', {name:'Buttons',exact:true})).toHaveAttribute('aria-current', 'page');
+  await expect(navigation.getByRole('treeitem', {name:'Segmented',exact:true})).toHaveAttribute('href', '#/components/segmented');
+  await expect(navigation.getByRole('treeitem', {name:'IconButton',exact:true})).toHaveAttribute('href', '#/components/icon-button');
   if (isMobile) {
     await page.keyboard.press('Escape');
     await expect(navigation).toBeHidden();
