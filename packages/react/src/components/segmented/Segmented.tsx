@@ -57,6 +57,7 @@ export function Segmented({
       className={segmentedClasses({ size, className })}
       role="group"
       aria-label={label}
+      aria-disabled={disabled || undefined}
       data-size={size}
     >
       {name && (

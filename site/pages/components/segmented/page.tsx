@@ -27,7 +27,7 @@ export function SegmentedDemos() {
       <Section
         id="segmented-options"
         title="선택형 버튼"
-        description="선택형 그룹은 항목 중 하나를 선택합니다. 선택된 항목은 옅은 프라이머리 배경으로 구분합니다."
+        description="선택형 그룹은 항목 중 하나를 선택합니다. 선택된 항목은 트랙 안쪽의 칩으로 옅은 프라이머리 배경과 강조 테두리를 표시합니다."
       >
         {/* Wrap the comparison on narrow screens. Each wrapper keeps its Segmented at full width; a wider one scrolls here instead of overlapping options. */}
         <Box

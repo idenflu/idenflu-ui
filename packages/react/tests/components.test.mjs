@@ -602,6 +602,7 @@ test('Segmented keeps native button and form contracts with its size and slot cl
     const form = f.container.querySelector('form');
     assert.ok(root.matches('.idsControl.idsSegmented-root.idsSegmented-md.custom-segmented[data-size=md]'));
     assert.equal(root.getAttribute('aria-label'), '보기');
+    assert.equal(root.hasAttribute('aria-disabled'), false);
     assert.equal(items[0].getAttribute('aria-pressed'), 'true');
     assert.equal(items[2].disabled, true);
     await click(items[1]);
@@ -615,6 +616,7 @@ test('Segmented keeps native button and form contracts with its size and slot cl
     assert.ok(root.matches('.idsSegmented-sm[data-size=sm]'));
     await render({size:'lg', disabled:true});
     assert.ok(root.matches('.idsSegmented-lg[data-size=lg]'));
+    assert.equal(root.getAttribute('aria-disabled'), 'true');
     assert.ok(items.every(item=>item.disabled));
     assert.equal(new dom.window.FormData(form).has('segment'), false);
   } finally { await f.dispose(); }
