@@ -196,6 +196,27 @@ system.addEventListener('change', event => {
 
 포커스 링은 `:focus-visible`일 때 표시합니다. Button은 채움색과 링이 같아도 구분되도록 링 안쪽에 `--canvas` 색 선을 그립니다. 강제 색상 모드에서는 Button·TextField·Select 계열 모두 `--focus` 대신 시스템 `Highlight` 색의 2px 외곽선을 표시합니다.
 
+### 브랜드 색
+
+Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜드 단계 `--color-brand-100`~`--color-brand-900`에서 계산합니다. 기본값은 같은 번호의 Blue 단계입니다. `:root`에서 이 단계를 바꾸면 라이트·다크의 `--primary` 계열, `--focus`, `--surface-selected`가 함께 바뀌고, 다크 영역에도 적용됩니다. Info 상태 색은 Blue 단계를 유지합니다.
+
+```css
+/* overrides.css */
+:root {
+  --color-brand-100: #f3edff;
+  --color-brand-200: #d9c8fb;
+  --color-brand-300: #b79cf2;
+  --color-brand-400: #9370e4;
+  --color-brand-500: #6d28d9;
+  --color-brand-600: #5b21b6;
+  --color-brand-700: #4c1d95;
+  --color-brand-800: #3b1773;
+  --color-brand-900: #261050;
+}
+```
+
+라이트는 500을, 다크는 300을 채움색으로 쓰고 다크의 옅은 배경은 700~900에서 가져오므로 아홉 단계를 모두 지정합니다. 라이트 500과 다크 300은 그 위의 `--text-on-color`와 4.5:1 이상 대비되는 색을 고릅니다. 이전처럼 `--color-blue-*`를 바꾸면 Info 색까지 함께 바뀝니다.
+
 ### 레이어·모션·그림자 변수
 
 쌓임 순서는 `--z-*`, 전환 시간과 곡선은 `--motion-*`, 떠 있는 표면의 그림자는 `--shadow-*`로 조정합니다. 기본값과 적용 대상은 [레이어·모션·그림자](../reference/react-components.md#레이어모션그림자)에 있습니다. 그림자는 테마마다 값이 다르므로 다크 값은 `[data-theme="dark"]`에 따로 지정합니다.

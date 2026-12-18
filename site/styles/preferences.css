@@ -150,14 +150,14 @@
   --border-subtle: var(--color-neutral-250);
   --border-control: var(--border);
   --border-control-hover: var(--border-hover);
-  --primary: var(--color-blue-500);
-  --primary-hover: var(--color-blue-600);
-  --primary-pressed: var(--color-blue-700);
+  --primary: var(--color-brand-500);
+  --primary-hover: var(--color-brand-600);
+  --primary-pressed: var(--color-brand-700);
   --text-accent: var(--primary);
   --border-accent: var(--primary);
-  --primary-control: var(--color-blue-500);
-  --primary-control-hover: var(--color-blue-600);
-  --primary-control-pressed: var(--color-blue-700);
+  --primary-control: var(--color-brand-500);
+  --primary-control-hover: var(--color-brand-600);
+  --primary-control-pressed: var(--color-brand-700);
   --text-on-primary: var(--color-white);
   /* The dialog keeps the package focus color while a custom Primary is previewed. */
   --focus: var(--primary);
@@ -184,13 +184,13 @@
   --border-subtle: var(--color-neutral-700);
   --border-control: var(--border);
   --border-control-hover: var(--border-hover);
-  --primary: var(--color-blue-300);
-  --primary-hover: var(--color-blue-300);
-  --primary-pressed: var(--color-blue-400);
-  --surface-selected: var(--color-blue-900);
-  --primary-control: var(--color-blue-300);
-  --primary-control-hover: var(--color-blue-200);
-  --primary-control-pressed: var(--color-blue-400);
+  --primary: var(--color-brand-300);
+  --primary-hover: var(--color-brand-300);
+  --primary-pressed: var(--color-brand-400);
+  --surface-selected: var(--color-brand-900);
+  --primary-control: var(--color-brand-300);
+  --primary-control-hover: var(--color-brand-200);
+  --primary-control-pressed: var(--color-brand-400);
   --focus: var(--primary);
   --info-surface: color-mix(in srgb, var(--primary) 12%, var(--canvas));
 }

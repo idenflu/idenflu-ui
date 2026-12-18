@@ -62,6 +62,20 @@
   --color-amber-700: #624219;
   --color-amber-800: #482f0f;
   --color-amber-900: #2f1d07;
+
+  /*
+   * Brand steps. Primary actions, focus and selection read these, so an app changes its
+   * brand by overriding them on :root. Info keeps the blue steps as a status color.
+   */
+  --color-brand-100: var(--color-blue-100);
+  --color-brand-200: var(--color-blue-200);
+  --color-brand-300: var(--color-blue-300);
+  --color-brand-400: var(--color-blue-400);
+  --color-brand-500: var(--color-blue-500);
+  --color-brand-600: var(--color-blue-600);
+  --color-brand-700: var(--color-blue-700);
+  --color-brand-800: var(--color-blue-800);
+  --color-brand-900: var(--color-blue-900);
 }
 
 /* Shared semantic colors. Keep each role in the same order across themes. */
@@ -72,12 +86,12 @@
   --surface-raised: var(--color-white);
   --surface-hover: var(--color-neutral-100);
   --surface-pressed: var(--color-neutral-150);
-  --surface-selected: var(--color-blue-100);
+  --surface-selected: var(--color-brand-100);
   /*
    * One step past the selected tint. Body, secondary and Primary text stay at 4.5:1 on it,
    * so selected rows and options can be hovered or made active without changing their text.
    */
-  --surface-selected-hover: color-mix(in srgb, var(--color-blue-200) 25%, var(--color-blue-100));
+  --surface-selected-hover: color-mix(in srgb, var(--color-brand-200) 25%, var(--color-brand-100));
   --surface-disabled: var(--color-neutral-100);
   /* Inverse surfaces carry --text-on-color. */
   --surface-inverse: var(--color-neutral-700);
@@ -107,16 +121,16 @@
   --border-dark: var(--color-neutral-700);
 
   /* Focus */
-  --focus: var(--color-blue-500);
+  --focus: var(--color-brand-500);
   --focus-on-danger: var(--color-red-400);
 
   /* Primary actions */
-  --primary: var(--color-blue-500);
-  --primary-hover: var(--color-blue-600);
-  --primary-pressed: var(--color-blue-700);
-  --primary-light: var(--color-blue-300);
-  --primary-lighter: var(--color-blue-200);
-  --primary-lightest: var(--color-blue-100);
+  --primary: var(--color-brand-500);
+  --primary-hover: var(--color-brand-600);
+  --primary-pressed: var(--color-brand-700);
+  --primary-light: var(--color-brand-300);
+  --primary-lighter: var(--color-brand-200);
+  --primary-lightest: var(--color-brand-100);
 
   --secondary: var(--color-neutral-100);
   --secondary-hover: var(--color-neutral-150);
@@ -168,9 +182,9 @@
   --surface-raised: var(--color-neutral-850);
   --surface-hover: var(--color-neutral-800);
   --surface-pressed: var(--color-neutral-750);
-  --surface-selected: var(--color-blue-900);
+  --surface-selected: var(--color-brand-900);
   /* Blue 800 keeps Primary text at 5.5:1 and secondary text at 4.9:1; Blue 700 would drop both below 4.5:1. */
-  --surface-selected-hover: var(--color-blue-800);
+  --surface-selected-hover: var(--color-brand-800);
   /* Disabled controls sit one step from the raised surface, mirroring Neutral 100 on the light canvas. */
   --surface-disabled: var(--color-neutral-800);
   --surface-inverse: var(--color-neutral-300);
@@ -199,7 +213,7 @@
   --border-dark: var(--color-neutral-300);
 
   /* Focus moves to Blue 300 so the ring keeps 3:1 against the dark raised surface. */
-  --focus: var(--color-blue-300);
+  --focus: var(--color-brand-300);
   --focus-on-danger: var(--color-red-200);
 
   /*
@@ -207,12 +221,12 @@
    * --text-on-color keeps its contrast; an app --primary on the root moves them too.
    * -light, -lighter and -lightest step toward the canvas.
    */
-  --primary: var(--color-blue-300);
+  --primary: var(--color-brand-300);
   --primary-hover: color-mix(in srgb, var(--primary) 80%, var(--color-white));
   --primary-pressed: color-mix(in srgb, var(--primary) 65%, var(--color-white));
-  --primary-light: var(--color-blue-700);
-  --primary-lighter: var(--color-blue-800);
-  --primary-lightest: var(--color-blue-900);
+  --primary-light: var(--color-brand-700);
+  --primary-lighter: var(--color-brand-800);
+  --primary-lightest: var(--color-brand-900);
 
   --secondary: var(--color-neutral-800);
   --secondary-hover: var(--color-neutral-750);

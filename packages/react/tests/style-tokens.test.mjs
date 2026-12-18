@@ -91,6 +91,23 @@ test('Button, field and Select resolve private values where they are drawn', () 
   }
 });
 
+test('brand roles read the brand steps, and Info keeps the blue steps', () => {
+  for (let step = 100; step <= 900; step += 100) {
+    assert.match(css, new RegExp(`--color-brand-${step}: var\\(--color-blue-${step}\\);`), `brand ${step} aliases blue ${step}`);
+  }
+  const values = name => [...css.matchAll(new RegExp(`(?<![\\w-])${name}:\\s*([^;]+);`, 'g'))].map(match => match[1]);
+  const brand = ['--primary', '--primary-hover', '--primary-pressed', '--primary-light', '--primary-lighter', '--primary-lightest',
+    '--focus', '--surface-selected', '--surface-selected-hover'];
+  for (const name of brand) {
+    const palette = values(name).filter(value => value.includes('--color-'));
+    assert.ok(palette.length, `${name} reads the palette`);
+    for (const value of palette) assert.doesNotMatch(value, /--color-blue-/, `${name} reads brand steps, not ${value}`);
+  }
+  for (const name of ['--info', '--info-light', '--info-lighter', '--info-lightest', '--info-dark']) {
+    for (const value of values(name)) assert.match(value, /^var\(--color-blue-\d+\)$/, `${name} keeps the blue status color`);
+  }
+});
+
 const scaleTokens = [
   '--z-focus', '--z-sticky', '--z-dropdown', '--z-popover', '--z-dialog', '--z-toast', '--z-tooltip',
   '--motion-fast', '--motion-normal', '--motion-slow', '--motion-easing', '--motion-easing-out',
