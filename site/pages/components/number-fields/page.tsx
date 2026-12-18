@@ -5,7 +5,7 @@ import { TemporalFieldFormExample } from "../../../temporal-field-form-example";
 import { NumberBindingExample } from "./binding-example";
 import { NumberFieldVariantDemo } from "./variant-demo";
 import * as React from "react";
-import { Grid, Icon, NumberField, Switch } from "@idenflu/idf-ui-react";
+import { CodeBlock, Grid, Icon, NumberField, Switch } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
 
@@ -41,6 +41,27 @@ export function NumberDemos() {
             helperText="소수점 두 자리까지 입력할 수 있습니다."
           />
         </Grid>
+        <CodeBlock
+          code={`<NumberField
+  label="정수만 입력"
+  defaultValue="12"
+  min="0"
+  max="100"
+  unit="개"
+  helperText="0부터 100까지 정수로 입력합니다."
+/>
+<NumberField
+  label="소수 입력"
+  defaultValue="12.5"
+  decimals={2}
+  step="0.01"
+  unit="시간"
+  helperText="소수점 두 자리까지 입력할 수 있습니다."
+/>`}
+          language="tsx"
+          copy
+          aria-label="입력 형식 코드"
+        />
       </Section>
       <Section title="천 단위 구분">
         <Grid
@@ -66,6 +87,13 @@ export function NumberDemos() {
             unit="원"
           />
         </Grid>
+        <CodeBlock
+          code={`<NumberField label="금액" defaultValue="12500" grouping step="1000" unit="원" />
+<NumberField label="소수 금액" defaultValue="12500.5" grouping decimals={2} step="0.5" unit="원" />`}
+          language="tsx"
+          copy
+          aria-label="천 단위 구분 코드"
+        />
       </Section>
       <Section
         title="정렬과 앞뒤 콘텐츠"
@@ -100,6 +128,30 @@ export function NumberDemos() {
             helperText="0.5일 단위로 조정할 수 있습니다."
           />
         </Grid>
+        <CodeBlock
+          code={`<NumberField
+  label="참여 인원"
+  alignment="start"
+  prefix={<Icon name="user" />}
+  defaultValue="8"
+  min="0"
+  max="100"
+  unit="명"
+/>
+<NumberField
+  label="작업 기간"
+  alignment="center"
+  prefix={<Icon name="calendar" />}
+  defaultValue="3"
+  min="0"
+  step="0.5"
+  decimals={1}
+  suffix="일"
+/>`}
+          language="tsx"
+          copy
+          aria-label="정렬과 앞뒤 콘텐츠 코드"
+        />
       </Section>
       <Section title="좌측 라벨">
         <div className="site-stack site-horizontal-fields">
@@ -119,6 +171,20 @@ export function NumberDemos() {
             unit="원"
           />
         </div>
+        <CodeBlock
+          code={`<NumberField
+  label="월간 한도"
+  labelPosition="left"
+  defaultValue="50000"
+  grouping
+  unit="원"
+  helperText="한 달에 사용할 수 있는 최대 금액입니다."
+/>
+<NumberField label="월간 사용량" labelPosition="left" defaultValue="20000" grouping unit="원" />`}
+          language="tsx"
+          copy
+          aria-label="좌측 라벨 숫자 입력 코드"
+        />
       </Section>
       <Section title="증감 단위">
         <Grid
@@ -143,6 +209,15 @@ export function NumberDemos() {
             step="0.5"
           />
         </Grid>
+        <CodeBlock
+          code={`<NumberField label="1 단위" defaultValue="8" step="1" />
+<NumberField label="10 단위" defaultValue="20" step="10" />
+<NumberField label="0.1 단위" defaultValue="1.2" decimals={1} step="0.1" />
+<NumberField label="0.5 단위" defaultValue="2.5" decimals={1} step="0.5" />`}
+          language="tsx"
+          copy
+          aria-label="증감 단위 코드"
+        />
       </Section>
       <Section
         title="포커스 동작"
@@ -167,6 +242,13 @@ export function NumberDemos() {
           label="포커스 시 전체 선택"
           checked={selectAll}
           onChange={(event) => setSelectAll(event.target.checked)}
+        />
+        <CodeBlock
+          code={`<NumberField label="기본 동작" defaultValue="12500" grouping />
+<NumberField label="전체 선택 옵션" defaultValue="12500" grouping selectOnFocus />`}
+          language="tsx"
+          copy
+          aria-label="포커스 동작 코드"
         />
       </Section>
       <Section title="범위와 상태">
@@ -198,6 +280,22 @@ export function NumberDemos() {
           />
           <NumberField label="비활성" defaultValue="0" disabled />
         </Grid>
+        <CodeBlock
+          code={`<NumberField
+  label="최소·최대 범위"
+  defaultValue="5"
+  min="0"
+  max="5"
+  unit="명"
+  helperText="0~5명, 최댓값에서 증가 버튼이 비활성화됩니다."
+/>
+<NumberField label="수량" required />
+<NumberField label="읽기 전용" defaultValue="12.5" decimals={1} readOnly />
+<NumberField label="비활성" defaultValue="0" disabled />`}
+          language="tsx"
+          copy
+          aria-label="범위와 상태 코드"
+        />
       </Section>
       <Section title="사이즈">
         <Grid
@@ -216,6 +314,14 @@ export function NumberDemos() {
             />
           ))}
         </Grid>
+        <CodeBlock
+          code={`{(["sm", "md", "lg"] as const).map((size) => (
+  <NumberField key={size} size={size} label={\`\${size.toUpperCase()} 숫자 입력\`} defaultValue="10" unit="개" />
+))}`}
+          language="tsx"
+          copy
+          aria-label="숫자 입력 크기 코드"
+        />
       </Section>
       <NumberFieldVariantDemo />
       <Section
@@ -227,6 +333,30 @@ export function NumberDemos() {
         <ExampleSource id="doc-components-number-fields-section-15" code={completeExamples["components/number-fields"]} title="값 바인딩과 폼 제출 전체 TSX" />
       </Section>
       <TemporalFieldFormExample kind="number" />
+      <Section
+        id="number-usage"
+        title="사용 기준"
+        description="계산하거나 범위를 검증할 숫자는 NumberField로 입력합니다. 형식만 숫자인 값과 몇 개로 정해진 값은 다른 컴포넌트가 적합합니다."
+      >
+        <dl className="detail-list site-grid-guidelines">
+          <div>
+            <dt>NumberField</dt>
+            <dd>수량·금액·비율처럼 크기를 비교하거나 증감하는 값에 사용합니다. 값은 문자열 또는 null로 주고받아 큰 수와 소수의 정밀도를 유지합니다.</dd>
+          </div>
+          <div>
+            <dt>TextField</dt>
+            <dd>전화번호·우편번호·코드처럼 계산하지 않는 숫자 문자열에 사용합니다. 앞자리 0과 구분 기호를 입력한 그대로 유지합니다.</dd>
+          </div>
+          <div>
+            <dt>Slider</dt>
+            <dd>정확한 값보다 범위 안의 대략적인 위치를 끌어서 조정할 때 사용합니다.</dd>
+          </div>
+          <div>
+            <dt>정해진 숫자</dt>
+            <dd>인원 1~5명처럼 고를 수 있는 숫자가 몇 개로 정해져 있으면 Select나 Segmented로 제공합니다.</dd>
+          </div>
+        </dl>
+      </Section>
       <NumberFieldAPIReference />
     </>
   );
