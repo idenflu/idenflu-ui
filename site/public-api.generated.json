@@ -1618,6 +1618,10 @@
       "as": {
         "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | undefined",
         "optional": true
+      },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
       }
     },
     "Divider": {
@@ -1687,6 +1691,10 @@
     "DrawerTitle": {
       "as": {
         "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | undefined",
+        "optional": true
+      },
+      "id": {
+        "type": "string | undefined",
         "optional": true
       }
     },

@@ -46,6 +46,11 @@ const revealDialogFocus = (
   else if (field.bottom > bottom) content.scrollTop += field.bottom - bottom;
 };
 
+/** DialogTitle reports its ID so the dialog can name itself after the title. */
+const DialogTitleContext = React.createContext<React.Dispatch<
+  React.SetStateAction<string | undefined>
+> | null>(null);
+
 /** Native dialog with modal focus wrapping and shared Escape-layer ordering. */
 export const Dialog = ({
   open,
@@ -71,6 +76,11 @@ export const Dialog = ({
   const openedAsModal = React.useRef<boolean | null>(null);
   const activeModal = openedAsModal.current ?? modal;
   const backdropPointerDown = React.useRef(false);
+  const [titleId, setTitleId] = React.useState<string>();
+  // An explicit name from the caller wins over the DialogTitle link.
+  const labelledBy =
+    props["aria-labelledby"] ??
+    (props["aria-label"] == null ? titleId : undefined);
   useClientLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
@@ -118,6 +128,7 @@ export const Dialog = ({
     <dialog
       {...props}
       aria-modal={props["aria-modal"] ?? (activeModal ? undefined : false)}
+      aria-labelledby={labelledBy}
       ref={ref}
       className={dialogClasses({ variant, className })}
       data-size={size}
@@ -187,7 +198,9 @@ export const Dialog = ({
           onOpenChange(false);
       }}
     >
-      {children}
+      <DialogTitleContext.Provider value={setTitleId}>
+        {children}
+      </DialogTitleContext.Provider>
     </dialog>
   );
 };
@@ -200,10 +213,19 @@ export interface DialogTitleProps
 export const DialogTitle = React.forwardRef<
   HTMLHeadingElement,
   DialogTitleProps
->(({ as: Heading = "h2", className, ...props }, ref) => {
+>(({ as: Heading = "h2", className, id: idProp, ...props }, ref) => {
+  const register = React.useContext(DialogTitleContext);
+  const generated = React.useId();
+  const id = idProp ?? (register ? `${generated}-title` : undefined);
+  useClientLayoutEffect(() => {
+    if (!register || !id) return;
+    register(id);
+    return () => register((current) => (current === id ? undefined : current));
+  }, [register, id]);
   return (
     <Heading
       {...props}
+      id={id}
       ref={ref}
       className={cva("idsDialog-title")({ className })}
     />

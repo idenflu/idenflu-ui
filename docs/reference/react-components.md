@@ -724,7 +724,7 @@ import { Icon, Select } from '@idenflu/idf-ui-react';
 
 ## Dialog·Drawer
 
-`Dialog`는 `open`과 `onOpenChange`로 제어하며, 제목과 설명을 `aria-labelledby`·`aria-describedby`로 연결합니다. `closeOnBackdrop`은 배경 클릭으로 닫을지 정하며 기본값은 `false`입니다. Escape는 취소로 처리합니다. `initialFocusRef`에 내부 요소의 ref를 전달하면 모달이 열린 직후 해당 요소에 포커스를 줍니다. 생략하면 브라우저의 기본 포커스를 사용하며, 이 속성은 Drawer에서도 사용할 수 있습니다.
+`Dialog`는 `open`과 `onOpenChange`로 제어합니다. 안에 둔 `DialogTitle`은 자동으로 `aria-labelledby`에 연결되며, 설명은 `aria-describedby`로 연결합니다. `closeOnBackdrop`은 배경 클릭으로 닫을지 정하며 기본값은 `false`입니다. Escape는 취소로 처리합니다. `initialFocusRef`에 내부 요소의 ref를 전달하면 모달이 열린 직후 해당 요소에 포커스를 줍니다. 생략하면 브라우저의 기본 포커스를 사용하며, 이 속성은 Drawer에서도 사용할 수 있습니다.
 
 `size`를 생략하면 제목·본문·버튼과 내부 여백에 맞춰 너비를 정합니다. 너비를 지정할 때는 `sm`(360px), `md`(640px), `lg`(800px) 또는 픽셀 단위 숫자를 사용합니다. 예를 들어 `size={720}`은 720px을 지정하고, `size="md"`는 기존 기본 너비인 640px을 지정합니다. 화면이 좁으면 좌우에 각각 최소 24px의 여백을 확보하도록 줄어듭니다. 600px 이하의 구분선형에서는 최소 16px씩 확보합니다.
 
@@ -736,7 +736,7 @@ import { Icon, Select } from '@idenflu/idf-ui-react';
 
 버튼 없는 처리형은 취소·닫기 버튼을 생략하고 `onOpenChange`의 닫기 요청을 무시해 Escape·배경 클릭으로 닫히지 않게 합니다. 작업이 완료되면 앱에서 `open`을 `false`로 바꿔 자동으로 닫으며 완료 안내와 실행 버튼 포커스를 복원합니다. 문서의 React 예시는 `<ProcessingDialogExample blocking />`으로 이 유형을 재현합니다.
 
-기본형과 `variant="divided"` 모두 `DialogTitle`·`DialogContent`·`DialogActions`로 구성합니다. `DialogTitle`은 기본적으로 `h2`를 렌더링하며, `as="h3"`처럼 `h1`부터 `h6`까지 지정할 수 있습니다. `DialogTitle`에 `id`를 지정해 `Dialog`의 `aria-labelledby`와 연결합니다. 제목 옆에 설명이나 닫기 버튼을 둘 때는 `Dialog`의 직접 자식인 `<header>`에 `DialogTitle`과 함께 배치합니다. `DialogActions`는 `<div>`를 렌더링합니다.
+기본형과 `variant="divided"` 모두 `DialogTitle`·`DialogContent`·`DialogActions`로 구성합니다. `DialogTitle`은 기본적으로 `h2`를 렌더링하며, `as="h3"`처럼 `h1`부터 `h6`까지 지정할 수 있습니다. `DialogTitle`의 `id`를 생략하면 자동 ID로 `Dialog`의 `aria-labelledby`와 연결합니다. `Dialog`에 `aria-labelledby`나 `aria-label`을 직접 지정하면 그 값이 우선합니다. 제목 옆에 설명이나 닫기 버튼을 둘 때는 `Dialog`의 직접 자식인 `<header>`에 `DialogTitle`과 함께 배치합니다. `DialogActions`는 `<div>`를 렌더링합니다.
 
 직접 자식인 `DialogContent`가 높이 제한을 넘으면 본문이 스크롤되고 제목과 하단 버튼은 제자리에 있습니다. 본문 스크롤 이벤트는 `DialogContent`의 `onScroll`에서 받습니다. `DialogContent`를 사용하지 않은 Dialog는 창 전체가 스크롤됩니다.
 
@@ -747,9 +747,8 @@ import { Dialog, DialogTitle, DialogContent, DialogActions, Button } from '@iden
 import '@idenflu/idf-ui-react/styles.css';
 
 // 구분선형은 variant="divided"를 추가합니다.
-<Dialog open={open} onOpenChange={setOpen}
-        aria-labelledby="project-title">
-  <DialogTitle id="project-title">프로젝트 안내</DialogTitle>
+<Dialog open={open} onOpenChange={setOpen}>
+  <DialogTitle>프로젝트 안내</DialogTitle>
   <DialogContent><p>프로젝트의 공유 범위를 확인해주세요.</p></DialogContent>
   <DialogActions>
     <Button variant="outline" onClick={() => setOpen(false)}>취소</Button>
