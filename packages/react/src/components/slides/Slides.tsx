@@ -1,6 +1,5 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
-import { classes } from "../../shared/classes";
 import type { Alignment } from "../../shared/types";
 import { Button } from "../button/Button";
 import { useLocale } from "../locale/LocaleProvider";
@@ -30,6 +29,8 @@ export interface SlideDescriptionProps
     SlideTextProps {}
 
 const slidesClasses = cva("idsSlides-root");
+const slideTitleClasses = cva("idsSlides-title");
+const slideDescriptionClasses = cva("idsSlides-description");
 
 export const Slides = ({
   slides,
@@ -104,7 +105,7 @@ export const SlideTitle = ({
   return (
     <Heading
       {...props}
-      className={classes("idsSlides-title", className)}
+      className={slideTitleClasses({ className })}
       data-text-size={size}
       data-text-weight={weight}
       data-text-align={align}
@@ -122,7 +123,7 @@ export const SlideDescription = ({
   return (
     <p
       {...props}
-      className={classes("idsSlides-description", className)}
+      className={slideDescriptionClasses({ className })}
       data-text-size={size}
       data-text-weight={weight}
       data-text-align={align}

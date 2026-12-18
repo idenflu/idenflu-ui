@@ -6,7 +6,7 @@
 
 - 루트나 내부 요소의 클래스는 `ids<Component>-<part>` 형식을 사용합니다. 예를 들어 Button은 `idsButton-root`와 `idsButton-loadingLabel`을, TextField는 공유 필드 클래스인 `idsField-root`와 `idsField-action`을 사용합니다.
 - 속성에 따라 클래스가 달라지는 루트는 `cva`로 조합합니다. Button은 `color`와 `variant`를, Alert는 `severity`와 `variant`를 별도 축으로 정의합니다. 기본 Alert에는 `idsAlert-root idsAlert-info`가 붙고, `outline`을 선택하면 `idsAlert-outline`이 추가됩니다.
-- 고정 슬롯에는 해당 슬롯 클래스를 직접 지정합니다. 호출부의 `className`을 받는 슬롯에는 값이 있을 때 템플릿 리터럴로 기본 클래스 뒤에 덧붙입니다. 새로 작성하거나 정리하는 클래스 조합에는 공통 `classes()` 헬퍼를 사용하지 않습니다. 루트에 `cva`를 쓴다면 `className`을 그 호출에 전달합니다. TextField처럼 루트와 실제 입력이 나뉘는 컴포넌트는 각 클래스가 적용되는 DOM 위치를 기존 공개 API에 맞춥니다.
+- 고정 슬롯에는 해당 슬롯 클래스를 직접 지정합니다. 호출부의 `className`을 받는 슬롯에는 값이 있을 때 템플릿 리터럴로 기본 클래스 뒤에 덧붙입니다. 별도의 클래스 조합 헬퍼는 두지 않습니다. 루트에 `cva`를 쓴다면 `className`을 그 호출에 전달하고, `AlertTitle`처럼 슬롯 자체가 컴포넌트인 경우도 `cva("idsAlert-title")({ className })`로 조합합니다. TextField처럼 루트와 실제 입력이 나뉘는 컴포넌트는 각 클래스가 적용되는 DOM 위치를 기존 공개 API에 맞춥니다.
 
 [Button 구현](../../packages/react/src/components/button/Button.tsx) · [TextField 구현](../../packages/react/src/components/text-field/TextField.tsx) · [Alert 구현](../../packages/react/src/components/alert/Alert.tsx) · [Dialog 슬롯 구현](../../packages/react/src/components/dialog/Dialog.tsx)
 
