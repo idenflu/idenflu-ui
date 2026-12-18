@@ -65,9 +65,9 @@
   inset: auto 0 0;
 }
 
+/* Keep the panel opaque: a translucent panel shows the dimmed page through it. */
 @keyframes drawer-enter {
   from {
-    opacity: 0.4;
     translate: var(--drawer-enter-offset);
   }
 }

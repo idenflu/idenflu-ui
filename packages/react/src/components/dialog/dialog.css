@@ -30,6 +30,14 @@
     background: var(--overlay-backdrop);
   }
 
+  /* Drawer shares this timing so the backdrop and panel finish together. */
+  @media (prefers-reduced-motion: no-preference) {
+    &::backdrop {
+      animation: dialog-backdrop-enter var(--motion-normal, 240ms)
+        var(--motion-easing, ease-out);
+    }
+  }
+
   & > :where(header) {
     display: flex;
     align-items: flex-start;
@@ -119,5 +127,11 @@
 
   & > :is(.idsButton-root:not(.idsButton-icon)) {
     min-width: min(84px, 100%);
+  }
+}
+
+@keyframes dialog-backdrop-enter {
+  from {
+    opacity: 0;
   }
 }

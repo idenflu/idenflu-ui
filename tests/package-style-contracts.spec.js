@@ -1494,6 +1494,57 @@ test('default Drawer fills the remaining height and scrolls only its content', {
   expect(scroll.drawer).toBe(0);
 });
 
+// A backdrop that appears at full strength flashes the page, and a translucent panel over it dims the panel area until the entrance ends.
+test('Dialog and Drawer fade the backdrop in under an opaque panel with only the public stylesheet', async ({page},testInfo) => {
+  const markup=renderToStaticMarkup(h(React.Fragment,null,
+    h(C.Dialog,{open:false,onOpenChange(){},'aria-label':'다이얼로그'},h(C.DialogContent,null,'본문')),
+    h(C.Drawer,{open:false,onOpenChange(){},'aria-label':'드로어'},h(C.DrawerContent,null,'본문')),
+  ));
+  await mount(page,testInfo,markup,addPublicStyles);
+  const entrance=name=>page.getByRole('dialog',{name,exact:true,includeHidden:true}).evaluate(element=>{
+    element.showModal();
+    const backdrop=()=>getComputedStyle(element,'::backdrop');
+    const animations=element.ownerDocument.getAnimations().filter(animation=>animation.effect?.target===element);
+    animations.forEach(animation=>{ animation.pause(); animation.currentTime=0; });
+    const result={
+      names:animations.map(animation=>`${animation.effect.pseudoElement ?? ''}${animation.animationName}`).sort(),
+      start:{backdrop:backdrop().opacity, panel:getComputedStyle(element).opacity},
+      timing:{backdrop:[backdrop().animationDuration,backdrop().animationTimingFunction], panel:[getComputedStyle(element).animationDuration,getComputedStyle(element).animationTimingFunction]},
+    };
+    animations.forEach(animation=>animation.finish());
+    result.end={backdrop:backdrop().opacity, color:backdrop().backgroundColor};
+    element.close();
+    return result;
+  });
+  const overlay=await page.evaluate(()=>{
+    const probe=document.createElement('span');
+    probe.style.color='var(--overlay-backdrop)';
+    document.body.append(probe);
+    const color=getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  for (const name of ['다이얼로그','드로어']) {
+    // Each showModal creates a new backdrop, so the second opening must fade in again.
+    for (const round of [1,2]) {
+      const result=await entrance(name);
+      expect(result.names,`${name} ${round}`).toEqual(name === '드로어' ? ['::backdropdialog-backdrop-enter','drawer-enter'] : ['::backdropdialog-backdrop-enter']);
+      expect(result.start,`${name} ${round}`).toEqual({backdrop:'0', panel:'1'});
+      expect(result.end,`${name} ${round}`).toEqual({backdrop:'1', color:overlay});
+      if (name === '드로어') expect(result.timing.backdrop,`${name} ${round}`).toEqual(result.timing.panel);
+    }
+  }
+
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for (const name of ['다이얼로그','드로어']) {
+    const result=await entrance(name);
+    expect(result.names,name).toEqual([]);
+    expect(result.start,name).toEqual({backdrop:'1', panel:'1'});
+  }
+});
+
 test('Dialog and Drawer direct headers align copy and the close button with only the public stylesheet', {tag:['@theme','@mobile','@smoke']}, async ({page},testInfo) => {
   await mount(page, testInfo, '<div id="dialog-header-fixture"></div>', addPublicStyles);
   await page.locator('head').evaluate(head => {
