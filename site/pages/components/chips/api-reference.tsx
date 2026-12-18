@@ -23,7 +23,6 @@ export function APIReference() {
           ["size", "md", "sm·md·lg 크기입니다. 기본 높이는 20·24·28px입니다."],
           ["color", "neutral", "neutral·primary·secondary·success·warning·danger 중 색입니다."],
           ["shape", "rounded", "rounded는 --control-radius를 따르고, pill은 양끝을 둥글게 합니다."],
-          ["variant", "default", "현재는 default 하나만 지원합니다."],
         ]}
       />
     </Section>

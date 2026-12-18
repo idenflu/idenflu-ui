@@ -1648,10 +1648,6 @@
       "size": {
         "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
-      },
-      "variant": {
-        "type": "\"default\" | undefined",
-        "optional": true
       }
     },
     "CodeBlock": {

@@ -32,4 +32,8 @@ import { Avatar, Badge, Card, Chip, Skeleton } from '../dist/index.js';
 // @ts-expect-error Card radius was replaced by shape and style.
 <Card radius={8} />;
 
+// Chip had a single "default" variant, which was removed.
+// @ts-expect-error Chip has no variant.
+<Chip variant="default">필터</Chip>;
+
 export {};

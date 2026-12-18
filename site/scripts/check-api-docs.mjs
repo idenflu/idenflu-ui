@@ -76,7 +76,7 @@ const contracts = {
   ButtonGroup: "Pick<ComponentProps<typeof UI.ButtonGroup>, 'children' | 'aria-label' | 'aria-labelledby' | 'ref' | 'size'>",
   Card: "Pick<ComponentProps<typeof UI.Card>, 'shape' | 'ref'>",
   CardTitle: "Pick<ComponentProps<typeof UI.CardTitle>, 'as' | 'ref'>",
-  Chip: "Pick<ComponentProps<typeof UI.Chip>, 'children' | 'onClick' | 'aria-pressed' | 'closable' | 'removeLabel' | 'onRemove' | 'disabled' | 'ref' | 'size' | 'color' | 'shape' | 'variant'>",
+  Chip: "Pick<ComponentProps<typeof UI.Chip>, 'children' | 'onClick' | 'aria-pressed' | 'closable' | 'removeLabel' | 'onRemove' | 'disabled' | 'ref' | 'size' | 'color' | 'shape'>",
   CodeBlock: "Pick<ComponentProps<typeof UI.CodeBlock>, 'code' | 'language' | 'highlight' | 'format' | 'indentSize' | 'copy' | 'wrap' | 'maxHeight' | 'aria-label' | 'className' | 'ref'>",
   Dialog: "Pick<ComponentProps<typeof UI.Dialog>, 'open' | 'onOpenChange' | 'modal' | 'closeOnBackdrop' | 'initialFocusRef' | 'aria-labelledby' | 'aria-describedby' | 'size' | 'variant' | 'ref'>",
   DialogTitle: "Pick<ComponentProps<typeof UI.DialogTitle>, 'as' | 'id'>",

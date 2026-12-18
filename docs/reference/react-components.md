@@ -956,7 +956,7 @@ import { Alert, AlertDescription, AlertTitle, Button } from '@idenflu/idf-ui-rea
 
 `className`은 바깥 요소의 `idsChip-root` 및 변형 클래스에 추가됩니다. `ref`는 일반 칩에서는 본문 버튼을, `closable` 칩에서는 X 버튼을 가리킵니다. 기본 버튼 타입은 `button`입니다.
 
-기존 선택·삭제 칩에서는 `interactive`를 빼고, 표시용 칩은 `Badge`로 옮깁니다. 기존 `variant="ghost"`는 제거하고 `density`도 제거합니다.
+기존 선택·삭제 칩에서는 `interactive`를 빼고, 표시용 칩은 `Badge`로 옮깁니다. `variant`(`"ghost"`·`"default"`)와 `density`는 제거했으므로 지정하지 않습니다.
 
 ```tsx
 import { useRef, useState } from 'react';

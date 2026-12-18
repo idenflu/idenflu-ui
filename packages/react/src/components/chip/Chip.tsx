@@ -7,7 +7,6 @@ import { useLocale } from "../locale/LocaleProvider";
 export interface ChipProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   size?: Size;
-  variant?: "default";
   color?:
     | "neutral"
     | "primary"
@@ -24,9 +23,6 @@ export interface ChipProps
 
 const chipClasses = cva("idsChip-root", {
   variants: {
-    variant: {
-      default: "idsChip-default",
-    },
     color: {
       neutral: "idsChip-neutral",
       primary: "idsChip-primary",
@@ -43,7 +39,6 @@ export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
   function Chip(
     {
       size = "md",
-      variant = "default",
       color = "neutral",
       shape = "rounded",
       closable = false,
@@ -63,7 +58,7 @@ export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
     ref
   ) {
     const text = useLocale().messages.chip;
-    const classes = chipClasses({ variant, color, shape, className });
+    const classes = chipClasses({ color, shape, className });
 
     if (!closable) {
       return (

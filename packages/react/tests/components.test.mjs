@@ -155,7 +155,7 @@ test('Chip merges caller classes with its appearance and forwards native button 
   const f = fixture(), ref = React.createRef();
   try {
     await f.render(h(Chip, {
-      ref, variant:'default', color:'primary', shape:'pill', size:'sm',
+      ref, color:'primary', shape:'pill', size:'sm',
       className:'project-filter', id:'project-filter', type:'submit',
       'data-project':'idenflu',
     }, '프로젝트'));
@@ -166,9 +166,7 @@ test('Chip merges caller classes with its appearance and forwards native button 
     assert.equal(chip.dataset.project,'idenflu');
     assert.equal(chip.id,'project-filter');
     assert.equal(chip.hasAttribute('color'),false);
-    for (const className of ['idsChip-root','idsChip-default','idsChip-primary','idsChip-pill','project-filter']) {
-      assert.ok(chip.classList.contains(className));
-    }
+    assert.equal(chip.className,'idsChip-root idsChip-primary idsChip-pill project-filter');
   } finally { await f.dispose(); }
 });
 
