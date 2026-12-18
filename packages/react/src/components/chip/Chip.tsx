@@ -2,6 +2,7 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import type { Size } from "../../shared/types";
 import { XIcon } from "../../icons";
+import { useLocale } from "../locale/LocaleProvider";
 
 export interface ChipProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -60,6 +61,7 @@ export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
     },
     ref
   ) {
+    const text = useLocale().messages.chip;
     const classes = chipClasses({ variant, color, rounded, className });
 
     if (!closable) {
@@ -84,7 +86,9 @@ export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
 
     const label = typeof children === "string" ? children.trim() : "";
     const closeLabel =
-      removeLabel ?? props["aria-label"] ?? (label ? `${label} 제거` : "제거");
+      removeLabel ??
+      props["aria-label"] ??
+      (label ? text.removeLabel(label) : text.remove);
 
     return (
       <span

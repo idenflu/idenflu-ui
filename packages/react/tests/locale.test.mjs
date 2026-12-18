@@ -10,7 +10,7 @@ HTMLElement.prototype.getBoundingClientRect = () => ({ top:100, bottom:138, left
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot, hydrateRoot } = await import('react-dom/client');
-const { LocaleProvider, DatePicker, DateRangePicker, Toast } = await import('../dist/index.js');
+const { LocaleProvider, DatePicker, DateRangePicker, Toast, TextField, NumberField, Select, MultiSelect, FileUpload, Pagination, Tabs, Table, CodeBlock, Spinner, Chip, Slides } = await import('../dist/index.js');
 const { act, createElement:h } = React;
 after(() => dom.window.close());
 
@@ -160,4 +160,55 @@ test('server markup with locales hydrates without mismatches', async () => {
     await act(async () => root?.unmount());
     container.remove();
   }
+});
+
+// Content passed in by the app stays English, so any Hangul left in the markup is built-in text.
+const widgets = () => h('form', null,
+  h(TextField, { label:'Query', type:'search', required:true }),
+  h(TextField, { label:h('b', null, 'Code'), type:'search' }),
+  h(TextField, { label:h('b', null, 'Note'), clearable:true }),
+  h(TextField, { label:'Secret', type:'password' }),
+  h(TextField, { label:h('b', null, 'Pin'), type:'password' }),
+  h(NumberField, { label:'Amount' }),
+  h(NumberField, { label:h('b', null, 'Count') }),
+  h(Select, { label:'Fruit', options:[{ value:'a', label:'Apple' }] }),
+  h(MultiSelect, { label:'Tags', clearable:true, maxVisibleLabels:1, defaultValue:['a', 'b'], options:[{ value:'a', label:'Apple' }, { value:'b', label:'Banana' }] }),
+  h(MultiSelect, { label:'Inline', presentation:'inline', clearable:true, defaultValue:['a'], options:[{ value:'a', label:'Apple' }] }),
+  h(FileUpload, {}),
+  h(Pagination, { page:2, pageCount:3, onPageChange() {} }),
+  h(Tabs, { label:'Docs', onTabClose() {}, items:[{ value:'a', label:'Intro', content:'Hello', closable:true }, { value:'b', label:h('b', null, 'Icon'), content:'Icon', closable:true }] }),
+  h(Table, null, h('tbody', null, h('tr', null, h('td', null, 'Cell')))),
+  h(CodeBlock, { code:'const a = 1;', language:'ts' }),
+  h(Spinner),
+  h(Chip, { closable:true, onRemove() {} }, 'Filter'),
+  h(Chip, { closable:true, onRemove() {}, removeLabel:undefined }, h('b', null, 'Icon')),
+  h(Slides, { slides:['One', 'Two'], height:200 }));
+
+test('English replaces the built-in text of every localized component', async () => {
+  const korean = renderToString(widgets());
+  for (const text of ['aria-label="Query 지우기"', 'aria-label="검색어 지우기"', 'aria-label="입력값 지우기"', 'aria-label="Secret 표시"', 'aria-label="비밀번호 표시"', '>필수<', 'aria-label="Amount 증가"', 'aria-label="값 감소"', '선택하세요', ' 외 1개', '>모두 지우기<', 'Inline 모두 지우기', 'Inline 선택 항목', 'Apple 제거', '첨부 파일', '파일 선택', 'aria-label="페이지 탐색"', '2페이지', 'Intro 탭 닫기', 'aria-label="탭 닫기"', 'aria-label="로딩 중"', 'Filter 제거', 'aria-label="제거"', 'aria-label="슬라이드"', '슬라이드 모음', '슬라이드 내용', '>이전<', '>다음<']) assert.ok(korean.includes(text), text);
+
+  const english = renderToString(h(LocaleProvider, { locale:'en' }, widgets()));
+  assert.deepEqual(english.match(/[\uac00-\ud7a3]+/g), null, 'no Korean text remains');
+  for (const text of ['aria-label="Clear Query"', 'aria-label="Clear search"', 'aria-label="Clear input"', 'aria-label="Show Secret"', 'aria-label="Show Password"', '>Required<', 'aria-label="Increase Amount"', 'aria-label="Decrease Value"', '>Select<', ' and 1 more', '>Clear all<', 'Clear all Inline', 'Selected Inline', 'Remove Apple', 'Attachments', 'Choose files', 'aria-label="Pagination"', 'Page 2', 'Close Intro tab', 'aria-label="Close tab"', 'aria-label="Loading"', 'Remove Filter', 'aria-label="Remove"', 'aria-label="Slides"', 'carousel', 'Slide content', '>Previous<', '>Next<']) assert.ok(english.includes(text), text);
+});
+
+test('English validation messages come from the provider', async () => {
+  const f = fixture();
+  try {
+    await f.render(h(LocaleProvider, { locale:'en' }, h('form', null,
+      h(NumberField, { label:'Amount', min:'1', max:'9' }),
+      h(FileUpload, { accept:'.png', invalidFileBehavior:'keep' }))));
+    const input = f.node.querySelector('input[inputmode]') ?? f.node.querySelector('.idsNumberField-input, input:not([type=file])');
+    const check = async value => {
+      await type(input, value);
+      await act(async () => input.dispatchEvent(new FocusEvent('blur', { bubbles:true })));
+      await act(async () => input.dispatchEvent(new FocusEvent('focusout', { bubbles:true })));
+      return input.validationMessage;
+    };
+    assert.equal(await check('abc'), 'Enter a number.');
+    assert.equal(await check('1.5'), 'Enter a whole number.');
+    assert.equal(await check('0'), 'Enter 1 or more.');
+    assert.equal(await check('10'), 'Enter 9 or less.');
+  } finally { await f.dispose(); }
 });

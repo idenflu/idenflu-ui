@@ -13,6 +13,7 @@ import { clampPopupPosition, popupViewport } from "../../shared/popup-position";
 import { Checkbox } from "../selection";
 import { Button } from "../button/Button";
 import { CheckIcon, KeyboardArrowDownIcon, XIcon } from "../../icons";
+import { useLocale } from "../locale/LocaleProvider";
 
 const selectClasses = cva("idsControl idsSelect-root", {
   variants: {
@@ -122,7 +123,7 @@ const SelectCore = ({
   name,
   disabled,
   readOnly,
-  placeholder = "선택하세요",
+  placeholder: placeholderProp,
   className,
   classNames,
   size: sizeProp,
@@ -148,6 +149,8 @@ const SelectCore = ({
   ...aria
 }: SelectCoreProps) => {
   const size = useInheritedControlSize(sizeProp);
+  const text = useLocale().messages.select;
+  const placeholder = placeholderProp ?? text.placeholder;
   const id = React.useId();
   const root = React.useRef<HTMLDivElement>(null);
   const native = React.useRef<HTMLSelectElement>(null);
@@ -188,9 +191,9 @@ const SelectCore = ({
         <span className="idsSelect-summaryLabels">
           {selectedLabels.slice(0, labelLimit).join(", ")}
         </span>
-        <span className="idsSelect-summaryCount">{` 외 ${
-          selectedLabels.length - labelLimit
-        }개`}</span>
+        <span className="idsSelect-summaryCount">
+          {text.moreSelected(selectedLabels.length - labelLimit)}
+        </span>
       </span>
     ) : (
       selectedLabels.join(", ")
@@ -215,7 +218,7 @@ const SelectCore = ({
     attempted && required && !readOnly && !validSelected.length
   );
   const message =
-    error != null ? error : requiredInvalid ? "항목을 선택해주세요." : null;
+    error != null ? error : requiredInvalid ? text.required : null;
   const invalid =
     message != null ||
     aria["aria-invalid"] === true ||
@@ -461,7 +464,7 @@ const SelectCore = ({
             className="idsField-input idsSelect-popupInput"
             type="search"
             role="combobox"
-            aria-label={`${label} 검색`}
+            aria-label={text.search(label)}
             aria-autocomplete="list"
             aria-expanded={open}
             aria-controls={listId}
@@ -490,7 +493,7 @@ const SelectCore = ({
             <button
               type="button"
               className="idsField-action"
-              aria-label="검색어 지우기"
+              aria-label={text.clearSearch}
               onClick={() => {
                 setQuery("");
                 setActive(
@@ -567,7 +570,7 @@ const SelectCore = ({
       </ul>
       {!visible.length && (
         <p className="idsSelect-empty" role="status">
-          검색 결과가 없습니다.
+          {text.noResults}
         </p>
       )}
     </PopupLayer>
@@ -738,7 +741,7 @@ const SelectCore = ({
               <button
                 type="button"
                 className="idsField-action idsSelect-inlineClear"
-                aria-label={`${label} 모두 지우기`}
+                aria-label={text.clearAllLabel(label)}
                 disabled={disabled || readOnly || !selected.length}
                 onClick={onClear}
               >
@@ -829,7 +832,7 @@ const SelectCore = ({
             <ul
               ref={valuesList}
               className="idsSelect-values"
-              aria-label={`${label} 선택 항목 ${selectedOptions.length}개`}
+              aria-label={text.selectedCount(label, selectedOptions.length)}
               tabIndex={0}
             >
               {selectedOptions.map((option) => (
@@ -854,7 +857,7 @@ const SelectCore = ({
             disabled={disabled || readOnly || !selected.length}
             onClick={onClear}
           >
-            모두 지우기
+            {text.clearAll}
           </Button>
         )}
       </div>

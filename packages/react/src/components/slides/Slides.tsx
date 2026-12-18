@@ -3,6 +3,7 @@ import { cva } from "class-variance-authority";
 import { classes } from "../../shared/classes";
 import type { Alignment } from "../../shared/types";
 import { Button } from "../button/Button";
+import { useLocale } from "../locale/LocaleProvider";
 
 export interface SlidesProps {
   slides: React.ReactNode[];
@@ -32,11 +33,13 @@ const slidesClasses = cva("idsSlides-root");
 
 export const Slides = ({
   slides,
-  label = "슬라이드",
+  label: labelProp,
   initialIndex = 0,
   className,
   height,
 }: SlidesProps) => {
+  const text = useLocale().messages.slides;
+  const label = labelProp ?? text.label;
   const [index, setIndex] = React.useState(initialIndex);
   const contentRef = React.useRef<HTMLDivElement>(null);
   const safe = Math.max(0, Math.min(index, slides.length - 1));
@@ -52,7 +55,7 @@ export const Slides = ({
     <section
       className={slidesClasses({ className })}
       aria-label={label}
-      aria-roledescription="슬라이드 모음"
+      aria-roledescription={text.roleDescription}
       data-has-height={hasHeight || undefined}
       style={hasHeight ? { height } : undefined}
     >
@@ -63,7 +66,7 @@ export const Slides = ({
         ref={contentRef}
         className="idsSlides-content"
         role={hasHeight ? "region" : undefined}
-        aria-label={hasHeight ? "슬라이드 내용" : undefined}
+        aria-label={hasHeight ? text.content : undefined}
         tabIndex={hasHeight ? 0 : undefined}
       >
         {slides[safe]}
@@ -75,7 +78,7 @@ export const Slides = ({
           disabled={safe === 0}
           onClick={() => goToSlide(safe - 1)}
         >
-          이전
+          {text.previous}
         </Button>
         <Button
           variant="outline"
@@ -83,7 +86,7 @@ export const Slides = ({
           disabled={safe === slides.length - 1}
           onClick={() => goToSlide(safe + 1)}
         >
-          다음
+          {text.next}
         </Button>
       </div>
     </section>

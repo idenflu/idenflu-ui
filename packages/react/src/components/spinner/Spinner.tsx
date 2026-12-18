@@ -1,6 +1,7 @@
 import * as React from "react";
 import { NovaSpinner, type NovaSpinnerProps } from "../nova-spinner/NovaSpinner";
 import { cva } from "class-variance-authority";
+import { useLocale } from "../locale/LocaleProvider";
 
 export interface SpinnerProps extends React.HTMLAttributes<HTMLSpanElement> {
   size?: "sm" | "md" | "lg";
@@ -47,12 +48,14 @@ export const Spinner = ({
   size = "md",
   color = "primary",
   variant = "ring",
-  label = "로딩 중",
+  label: labelProp,
   speed,
   className,
   style,
   ...props
 }: SpinnerProps) => {
+  const text = useLocale().messages.spinner;
+  const label = labelProp ?? text.loading;
   if (variant === "nova")
     return (
       <NovaSpinner

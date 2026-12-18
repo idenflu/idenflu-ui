@@ -6,6 +6,7 @@ import { classes } from "../../shared/classes";
 import { type Size, type Alignment } from "../../shared/types";
 import { Icon } from "../icon/Icon";
 import { useInputClear } from "./useInputClear";
+import { useLocale } from "../locale/LocaleProvider";
 
 /**
  * Classes added to TextField's inner elements after the package classes.
@@ -99,6 +100,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
     const inputRef = React.useRef<HTMLInputElement>(null);
     React.useImperativeHandle(ref, () => inputRef.current!);
 
+    const text = useLocale().messages.field;
     const { type, required, disabled } = props;
     const inputType = type?.toLowerCase() || "text";
     const effectiveLabelPosition = hideLabel ? "top" : labelPosition;
@@ -108,7 +110,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
       (inputType === "text" || isSearch) &&
       (clearable ?? isSearch) &&
       action == null;
-    const fallbackClearLabel = isSearch ? "검색어 지우기" : "입력값 지우기";
+    const fallbackClearLabel = isSearch ? text.clearSearch : text.clearInput;
     const inputClear = useInputClear(inputRef, automaticClear, props);
     const [passwordVisible, setPasswordVisible] = React.useState(false);
     if (passwordVisible && (!isPassword || disabled)) setPasswordVisible(false);
@@ -196,7 +198,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
                 className="idsField-action"
                 aria-label={
                   typeof label === "string"
-                    ? `${label} 지우기`
+                    ? text.clearLabel(label)
                     : fallbackClearLabel
                 }
                 hidden={!inputClear.canClear}
@@ -214,9 +216,11 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
                 className="idsField-action"
                 disabled={disabled}
                 aria-controls={inputId}
-                aria-label={`${
-                  typeof label === "string" ? label : "비밀번호"
-                } ${passwordVisible ? "숨기기" : "표시"}`}
+                aria-label={(passwordVisible
+                  ? text.hidePassword
+                  : text.showPassword)(
+                  typeof label === "string" ? label : text.password
+                )}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => setPasswordVisible((visible) => !visible)}
               >

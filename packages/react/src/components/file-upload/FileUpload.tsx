@@ -4,6 +4,7 @@ import { XIcon } from "../../icons";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { Divider } from "../divider/Divider";
 import { IconButton } from "../icon-button/IconButton";
+import { useLocale } from "../locale/LocaleProvider";
 
 export interface FileUploadProps
   extends Omit<
@@ -64,8 +65,8 @@ function setInputFiles(input: HTMLInputElement, files: readonly File[]) {
 }
 
 export const FileUpload = ({
-  label = "첨부 파일",
-  triggerLabel = "파일 선택",
+  label: labelProp,
+  triggerLabel: triggerLabelProp,
   hideLabel = false,
   labelPosition = "top",
   helperText,
@@ -84,6 +85,9 @@ export const FileUpload = ({
   "aria-invalid": ariaInvalid,
   ...props
 }: FileUploadProps) => {
+  const text = useLocale().messages.fileUpload;
+  const label = labelProp ?? text.label;
+  const triggerLabel = triggerLabelProp ?? text.trigger;
   const generatedId = React.useId();
   const id = providedId || generatedId;
   const input = React.useRef<HTMLInputElement>(null);
@@ -170,9 +174,9 @@ export const FileUpload = ({
           : file.type.toLowerCase() === token
       );
     const message = next.some((file) => !matches(file))
-      ? "지원하지 않는 파일 형식입니다."
+      ? text.unsupportedType
       : maxSizeBytes != null && next.some((file) => file.size > maxSizeBytes)
-      ? "파일 크기가 허용 범위를 초과합니다."
+      ? text.tooLarge
       : "";
     const element = input.current;
     if (!message) {
@@ -190,7 +194,7 @@ export const FileUpload = ({
       element?.setCustomValidity("");
       setValidation({
         message: files.length
-          ? `${message} 기존 파일 ${files.length}개를 유지합니다.`
+          ? text.keepExisting(message, files.length)
           : message,
         keep: true,
         files,
@@ -278,7 +282,7 @@ export const FileUpload = ({
               />
             </span>
             <p className="idsFileUpload-dragHint" aria-live="polite">
-              {showDragHint ? "마우스를 놓으면 파일이 업로드 됩니다." : null}
+              {showDragHint ? text.dropHint : null}
             </p>
           </div>
           {files.length > 0 && (
@@ -290,7 +294,7 @@ export const FileUpload = ({
               />
               <ul
                 className="idsFileUpload-result"
-                aria-label="선택한 파일"
+                aria-label={text.selectedFiles}
                 role="list"
               >
                 {files.map((file, index) => (
@@ -303,7 +307,7 @@ export const FileUpload = ({
                     </strong>
                     <IconButton
                       className="idsFileUpload-remove"
-                      label={`${file.name} 제거`}
+                      label={text.remove(file.name)}
                       color="danger"
                       size="sm"
                       disabled={disabled}

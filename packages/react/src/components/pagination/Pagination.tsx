@@ -1,5 +1,6 @@
 import { cva } from "class-variance-authority";
 import * as React from "react";
+import { useLocale } from "../locale/LocaleProvider";
 
 export interface PaginationProps
   extends Omit<React.HTMLAttributes<HTMLElement>, "onChange"> {
@@ -15,13 +16,18 @@ export const Pagination = ({
   page,
   pageCount,
   onPageChange,
-  previousLabel = "이전",
-  nextLabel = "다음",
-  pageLabel = (number) => `${number}페이지`,
+  previousLabel,
+  nextLabel,
+  pageLabel,
   className,
-  "aria-label": ariaLabel = "페이지 탐색",
+  "aria-label": ariaLabel,
   ...props
 }: PaginationProps) => {
+  const text = useLocale().messages.pagination;
+  previousLabel ??= text.previous;
+  nextLabel ??= text.next;
+  pageLabel ??= text.page;
+  ariaLabel ??= text.navigation;
   const count = Math.max(
     1,
     Number.isFinite(pageCount) ? Math.floor(pageCount) : 1

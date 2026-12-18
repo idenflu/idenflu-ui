@@ -5,6 +5,8 @@ import { RequiredMark } from "../../shared/RequiredMark";
 import { type BaseField } from "../../shared/field-types";
 import { type Alignment } from "../../shared/types";
 import { KeyboardArrowDownIcon, KeyboardArrowUpIcon } from "../../icons";
+import { useLocale } from "../locale/LocaleProvider";
+import { koreanMessages, type NumberFieldMessages } from "../locale/messages";
 
 type Parsed = {
   value?: bigint;
@@ -16,23 +18,22 @@ type Parsed = {
 function parseNumber(
   text: string,
   decimals: number,
-  grouping: boolean
+  grouping: boolean,
+  messages: NumberFieldMessages = koreanMessages.numberField
 ): Parsed {
   let raw = text.trim();
   if (!raw) return { empty: true };
   if (grouping && raw.includes(",")) {
     if (!/^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?$/.test(raw))
-      return { error: "천 단위 쉼표 위치를 확인해주세요." };
+      return { error: messages.thousandsSeparator };
     raw = raw.replace(/,/g, "");
   }
   const match = raw.match(/^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))$/);
-  if (!match) return { error: "숫자로 입력해주세요." };
+  if (!match) return { error: messages.notNumber };
   const fraction = match[3] ?? match[4] ?? "";
   if (fraction.length > decimals)
     return {
-      error: decimals
-        ? `소수점은 최대 ${decimals}자리까지 입력해주세요.`
-        : "정수만 입력해주세요.",
+      error: decimals ? messages.maxDecimals(decimals) : messages.integer,
     };
   const magnitude =
     BigInt(match[2] || "0") * 10n ** BigInt(decimals) +
@@ -144,6 +145,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     ref
   ) {
     const size = useControlSize(sizeProp);
+    const text = useLocale().messages.numberField;
     const uid = React.useId();
     const inputId = id || `number-${uid}`;
     const places = Number.isInteger(decimals)
@@ -222,37 +224,29 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
         form.removeEventListener("reset", reset);
       };
     }, [defaultValue, value, places, grouping]);
-    const parsed = parseNumber(draft, places, grouping);
+    const parsed = parseNumber(draft, places, grouping, text);
     const boundsError = (number: Parsed) =>
       number.value != null &&
       minParsed.value != null &&
       number.value < minParsed.value
-        ? `${formatNumber(
-            minParsed.value,
-            places,
-            grouping
-          )} 이상 입력해주세요.`
+        ? text.min(formatNumber(minParsed.value, places, grouping))
         : number.value != null &&
           maxParsed.value != null &&
           number.value > maxParsed.value
-        ? `${formatNumber(
-            maxParsed.value,
-            places,
-            grouping
-          )} 이하로 입력해주세요.`
+        ? text.max(formatNumber(maxParsed.value, places, grouping))
         : "";
     const validate = (number: Parsed) =>
       required && number.empty
-        ? "값을 입력해주세요."
+        ? text.required
         : number.error || boundsError(number);
     React.useEffect(() => {
       inputRef.current?.setCustomValidity(
-        externalError || validate(parseNumber(draft, places, grouping)) || ""
+        externalError || validate(parseNumber(draft, places, grouping, text)) || ""
       );
-    }, [draft, places, grouping, min, max, required, externalError]);
+    }, [draft, places, grouping, min, max, required, externalError, text]);
     const commit = () => {
       if (composing.current || disabled || readOnly) return;
-      const result = parseNumber(draft, places, grouping);
+      const result = parseNumber(draft, places, grouping, text);
       const message = validate(result) || "";
       setError(message);
       if (message) return;
@@ -269,7 +263,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     };
     const adjust = (direction: number, multiplier = 1) => {
       if (disabled || readOnly || composing.current) return;
-      const result = parseNumber(draft, places, grouping);
+      const result = parseNumber(draft, places, grouping, text);
       if (result.error) {
         setError(result.error);
         return;
@@ -448,7 +442,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
               <button
                 type="button"
                 className="idsNumberField-step"
-                aria-label={`${typeof label === "string" ? label : "값"} 증가`}
+                aria-label={text.increase(typeof label === "string" ? label : text.value)}
                 aria-controls={inputId}
                 disabled={
                   disabled ||
@@ -465,7 +459,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
               <button
                 type="button"
                 className="idsNumberField-step"
-                aria-label={`${typeof label === "string" ? label : "값"} 감소`}
+                aria-label={text.decrease(typeof label === "string" ? label : text.value)}
                 aria-controls={inputId}
                 disabled={
                   disabled ||
