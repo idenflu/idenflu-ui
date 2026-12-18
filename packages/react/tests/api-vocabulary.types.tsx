@@ -1,7 +1,7 @@
 import * as React from 'react';
 import {
   Avatar, Badge, Button, Card, Chip, DataGrid, DropdownMenu, IconButton, Pagination, Popover, Skeleton,
-  Table, Tabs, Tooltip, Tree, type Placement,
+  Table, Tabs, Toast, Tooltip, Tree, type Placement, type ToastOptions,
 } from '../dist/index.js';
 // @ts-expect-error PopupAlign was replaced by Placement.
 import type { PopupAlign } from '../dist/index.js';
@@ -78,5 +78,23 @@ const center: Placement = 'center';
 // @ts-expect-error Size is sm, md or lg.
 <Tabs label="설정" items={[]} size="xl" />;
 
+// Closing: closable shows the button, closeLabel names it and onClose handles it.
+<Chip closable closeLabel="필터 제거" onClose={event => event.currentTarget.focus()}>필터</Chip>;
+<Tabs label="문서" items={[{ value: 'a', label: 'A', content: 'A', closable: true, closeLabel: 'A 닫기' }]} onClose={(value: string) => value} />;
+<Toast closeLabel="알림 닫기" onClose={() => {}}>저장했습니다.</Toast>;
+const toast: ToastOptions = { message: '저장했습니다.', closable: false, onClose: () => {} };
+// @ts-expect-error Chip onRemove was replaced by onClose.
+<Chip closable onRemove={() => {}}>필터</Chip>;
+// @ts-expect-error Chip removeLabel was replaced by closeLabel.
+<Chip closable removeLabel="필터 제거">필터</Chip>;
+// @ts-expect-error Tabs onTabClose was replaced by onClose.
+<Tabs label="문서" items={[]} onTabClose={() => {}} />;
+// @ts-expect-error Toast onDismiss was replaced by onClose.
+<Toast onDismiss={() => {}}>저장했습니다.</Toast>;
+// @ts-expect-error Toast dismissLabel was replaced by closeLabel.
+<Toast dismissLabel="닫기">저장했습니다.</Toast>;
+// @ts-expect-error ToastOptions dismissible was replaced by closable.
+const legacyToast: ToastOptions = { message: '저장했습니다.', dismissible: false };
+
 export type { PopupAlign };
-export { placements, center };
+export { placements, center, toast, legacyToast };

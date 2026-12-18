@@ -77,7 +77,7 @@ const LocaleContext = React.createContext({
  * Sets the language of built-in labels and date display for its descendants.
  * A nested provider without `locale` keeps the outer language and messages and
  * overrides only what it passes; a nested `locale` starts from that language.
- * Component props such as Toast `dismissLabel` or DatePicker `messages` win.
+ * Component props such as Toast `closeLabel` or DatePicker `messages` win.
  */
 export function LocaleProvider({
   locale,

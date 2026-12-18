@@ -1617,6 +1617,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "closeLabel": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "color": {
         "type": "\"danger\" | \"neutral\" | \"primary\" | \"secondary\" | \"success\" | \"warning\" | undefined",
         "optional": true
@@ -1629,16 +1633,12 @@
         "type": "React.MouseEventHandler<HTMLButtonElement> | undefined",
         "optional": true
       },
-      "onRemove": {
+      "onClose": {
         "type": "React.MouseEventHandler<HTMLButtonElement> | undefined",
         "optional": true
       },
       "ref": {
         "type": "React.Ref<HTMLButtonElement> | undefined",
-        "optional": true
-      },
-      "removeLabel": {
-        "type": "string | undefined",
         "optional": true
       },
       "shape": {
@@ -2667,7 +2667,7 @@
         "type": "string",
         "optional": false
       },
-      "onTabClose": {
+      "onClose": {
         "type": "((value: string) => void) | undefined",
         "optional": true
       },
@@ -2903,7 +2903,7 @@
         "type": "React.ReactNode",
         "optional": true
       },
-      "dismissLabel": {
+      "closeLabel": {
         "type": "string | undefined",
         "optional": true
       },
@@ -2911,7 +2911,7 @@
         "type": "React.ReactNode",
         "optional": true
       },
-      "onDismiss": {
+      "onClose": {
         "type": "(() => void) | undefined",
         "optional": true
       },
@@ -2973,7 +2973,7 @@
         "type": "React.ReactNode",
         "optional": true
       },
-      "dismissible": {
+      "closable": {
         "type": "boolean | undefined",
         "optional": true
       },

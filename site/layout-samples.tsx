@@ -1268,7 +1268,7 @@ export function SidebarLayoutSample() {
           label="열린 업무 화면"
           value={active}
           onValueChange={activate}
-          onTabClose={closeTab}
+          onClose={closeTab}
           items={workspaceTabItems}
         />
       </main>

@@ -21,7 +21,7 @@ test('NumberField steps and neighbouring Chip removals keep separate targets', {
           h('section', {key:size},
             h(NumberField, {size, label:size, defaultValue:'8'}),
             h('aside', null, ['A', 'B'].map(id => h(Chip, {
-              size, key:id, closable:true, onRemove:() => window.removed.push(size + id),
+              size, key:id, closable:true, onClose:() => window.removed.push(size + id),
             }, size + id)))
           )));
       `,

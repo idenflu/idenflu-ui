@@ -22,7 +22,7 @@ function fixture() {
 const fields = (props = {}) => h('form', null,
   h(DatePicker, { label:'날짜', name:'date', defaultValue:'2024-02-29', ...props.date }),
   h(DateRangePicker, { label:'기간', name:'period', defaultValue:['2024-02-28', '2024-03-01'], ...props.range }),
-  h(Toast, { onDismiss() {}, ...props.toast }, '저장했습니다.'));
+  h(Toast, { onClose() {}, ...props.toast }, '저장했습니다.'));
 const triggers = node => [...node.querySelectorAll('.idsField-action')].map(button => button.getAttribute('aria-label'));
 const rangeLabels = node => [...node.querySelectorAll('.idsDatePicker-rangeLabel')].map(label => label.textContent);
 const dismiss = node => node.querySelector('.idsToast-dismiss').getAttribute('aria-label');
@@ -91,7 +91,7 @@ test('partial messages keep defaults, and providers, nested providers and props 
         h('section', { id:'global' }, fields()),
         h(LocaleProvider, { messages:{ datePicker:{ startLabel:'From' } } }, h('section', { id:'local' }, fields())),
         h(LocaleProvider, { locale:'ko' }, h('section', { id:'korean' }, fields())),
-        h('section', { id:'props' }, fields({ date:{ messages:{ openCalendar:'Calendar' } }, range:{ startLabel:'Depart', messages:{ startLabel:'ignored', endLabel:'Return' } }, toast:{ dismissLabel:'Close' } }))),
+        h('section', { id:'props' }, fields({ date:{ messages:{ openCalendar:'Calendar' } }, range:{ startLabel:'Depart', messages:{ startLabel:'ignored', endLabel:'Return' } }, toast:{ closeLabel:'Close' } }))),
       h(LocaleProvider, { messages:{ toast:{ dismiss:'닫기' } } }, h('section', { id:'partial' }, fields())),
       h(LocaleProvider, { locale:'ja-JP' }, h('section', { id:'intl' }, fields()))));
     const section = id => f.node.querySelector(`#${id}`);
@@ -141,7 +141,7 @@ test('instances stay isolated and a language change updates open calendars and e
 test('server markup with locales hydrates without mismatches', async () => {
   const tree = () => h('div', null,
     h(LocaleProvider, { locale:'en-US' }, fields(), h(LocaleProvider, { locale:'ko' }, fields())),
-    fields({ toast:{ dismissLabel:'닫기' } }));
+    fields({ toast:{ closeLabel:'닫기' } }));
   const container = document.createElement('div');
   container.innerHTML = renderToString(tree());
   document.body.append(container);
@@ -176,12 +176,12 @@ const widgets = () => h('form', null,
   h(MultiSelect, { label:'Inline', presentation:'inline', clearable:true, defaultValue:['a'], options:[{ value:'a', label:'Apple' }] }),
   h(FileUpload, {}),
   h(Pagination, { page:2, pageCount:3, onPageChange() {} }),
-  h(Tabs, { label:'Docs', onTabClose() {}, items:[{ value:'a', label:'Intro', content:'Hello', closable:true }, { value:'b', label:h('b', null, 'Icon'), content:'Icon', closable:true }] }),
+  h(Tabs, { label:'Docs', onClose() {}, items:[{ value:'a', label:'Intro', content:'Hello', closable:true }, { value:'b', label:h('b', null, 'Icon'), content:'Icon', closable:true }] }),
   h(Table, null, h('tbody', null, h('tr', null, h('td', null, 'Cell')))),
   h(CodeBlock, { code:'const a = 1;', language:'ts' }),
   h(Spinner),
-  h(Chip, { closable:true, onRemove() {} }, 'Filter'),
-  h(Chip, { closable:true, onRemove() {}, removeLabel:undefined }, h('b', null, 'Icon')),
+  h(Chip, { closable:true, onClose() {} }, 'Filter'),
+  h(Chip, { closable:true, onClose() {}, closeLabel:undefined }, h('b', null, 'Icon')),
   h(Slides, { slides:['One', 'Two'], height:200 }),
   h(DataGrid, { label:'Orders', getRowId:row => row.id, getRowLabel:row => row.name, selectable:true, exportable:true, exportFormats:['csv', 'xlsx'], showColumnFilterToggle:true, defaultSelectedRowIds:['1'], defaultPageSize:5,
     rows:Array.from({ length:6 }, (_, index) => ({ id:String(index + 1), name:`Order ${index + 1}`, total:index })),

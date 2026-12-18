@@ -20,7 +20,7 @@ export function DatePickerAPIReference() {return <>
     ['messages','undefined','바꿀 문구만 그룹별로 전달합니다. 그룹은 datePicker, timePicker, dateTimePicker, toast, field, select, numberField, fileUpload, pagination, tabs, table, codeBlock, spinner, chip, slides, dataGrid, dataState입니다. 이름이 들어가는 문구는 clearLabel(label)처럼 함수로 전달합니다. 빠진 항목은 같은 locale의 기본 문구 또는 상위 LocaleProvider 값을 사용합니다. formatMonth(year, month)·formatDay(year, month, day)의 month는 1-12입니다. weekdays는 일요일부터 7개이며 주 시작 요일은 일요일로 고정입니다.'],
     ['children','undefined','언어 설정을 적용할 영역입니다. 같은 페이지에서 영역마다 다른 언어를 사용할 수 있습니다.'],
   ]} /><ReferenceTable label="문구 우선순위" rows={[
-    ['1. 개별 속성','startLabel · endLabel · dismissLabel · label · error','—','컴포넌트에 직접 지정한 이름과 오류 문구가 가장 우선합니다. ToastProvider의 label은 알림 영역 이름입니다.'],
+    ['1. 개별 속성','startLabel · endLabel · closeLabel · label · error','—','컴포넌트에 직접 지정한 이름과 오류 문구가 가장 우선합니다. ToastProvider의 label은 알림 영역 이름입니다.'],
     ['2. 컴포넌트 messages','Partial<DatePickerMessages>','undefined','DatePicker, DateRangePicker 한 개에만 적용합니다. 전달한 항목만 바꿉니다.'],
     ['3. 가까운 LocaleProvider','messages','undefined','가장 가까운 LocaleProvider의 messages입니다. locale 없이 중첩하면 상위 언어와 문구를 이어받고 전달한 항목만 덮어씁니다.'],
     ['4. 상위 LocaleProvider','locale · messages','—','중첩한 LocaleProvider에 locale을 지정하면 상위 messages를 이어받지 않고 그 언어의 기본 문구부터 다시 시작합니다.'],

@@ -194,7 +194,7 @@ test('Chip exposes only the remove button when the label has no action', async (
   const f = fixture(), ref = React.createRef();
   let removed = 0;
   try {
-    await f.render(h(Chip, { ref, closable:true, onRemove:() => removed++ }, '홍길동'));
+    await f.render(h(Chip, { ref, closable:true, onClose:() => removed++ }, '홍길동'));
     const chip = f.container.querySelector('.idsChip-root');
     const remove = chip.querySelector('button');
     assert.equal(chip.querySelectorAll('button').length,1);
@@ -213,9 +213,9 @@ test('Closable Chip keeps only a remove button when action props are supplied', 
   let clicked = 0, captured = 0, removed = 0;
   try {
     const render = disabled => f.render(h(Chip, {
-      ref, disabled, closable:true, removeLabel:'프로젝트 제거', className:'project-chip',
+      ref, disabled, closable:true, closeLabel:'프로젝트 제거', className:'project-chip',
       type:'submit', 'aria-pressed':true, onClick:() => clicked++,
-      onClickCapture:() => captured++, onRemove:() => removed++,
+      onClickCapture:() => captured++, onClose:() => removed++,
     }, '프로젝트'));
     await render(false);
     const chip = f.container.querySelector('.project-chip');
@@ -286,7 +286,7 @@ test('Divider exposes its orientation and label while decorative lines stay hidd
 test('Toast exposes urgency and keeps its action separate from dismissing the notice', async () => {
   const f = fixture(); let retries = 0, dismissals = 0;
   try {
-    await f.render(h(Toast, {severity:'danger', onDismiss:() => dismissals++, action:h('button', {type:'button', onClick:() => retries++}, '다시 시도')}, '저장 실패'));
+    await f.render(h(Toast, {severity:'danger', onClose:() => dismissals++, action:h('button', {type:'button', onClick:() => retries++}, '다시 시도')}, '저장 실패'));
     const toast = f.container.querySelector('.idsToast-root');
     assert.equal(toast.getAttribute('role'), 'alert');
     assert.equal(toast.getAttribute('aria-atomic'), 'true');

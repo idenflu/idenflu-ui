@@ -59,8 +59,8 @@ function ChipColorExample({ color, label }: (typeof chipColors)[number]) {
           <Chip
             color={color}
             closable
-            removeLabel={`${label} 칩 제거`}
-            onRemove={toggleClosable}
+            closeLabel={`${label} 칩 제거`}
+            onClose={toggleClosable}
             ref={focusAction}
           >
             Closable
@@ -184,7 +184,7 @@ export function ChipDemos() {
           <Chip color="primary" aria-pressed={true} disabled>
             Pressed 비활성
           </Chip>
-          <Chip color="primary" closable disabled removeLabel="비활성 칩 제거">
+          <Chip color="primary" closable disabled closeLabel="비활성 칩 제거">
             Closable 비활성
           </Chip>
         </div>
@@ -240,8 +240,8 @@ export function ChipDemos() {
                 key={name}
                 shape="pill"
                 closable
-                removeLabel={`${name} 제거`}
-                onRemove={() => {
+                closeLabel={`${name} 제거`}
+                onClose={() => {
                   setRecipients((current) =>
                     current.filter((item) => item !== name)
                   );

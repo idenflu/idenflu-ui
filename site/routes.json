@@ -298,7 +298,7 @@
     "title": "Toast",
     "group": "Components",
     "description": "작업 결과를 짧게 알리고 재시도나 실행 취소를 제공합니다.",
-    "searchTerms": "토스트 알림 재시도 실행 취소 toast 여러 알림 대기열 자동 닫힘 중복 ToastProvider useToast 지역화 dismissLabel"
+    "searchTerms": "토스트 알림 재시도 실행 취소 toast 여러 알림 대기열 자동 닫힘 중복 ToastProvider useToast 지역화 closeLabel"
   },
   {
     "route": "components/tooltip",

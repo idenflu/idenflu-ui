@@ -1288,7 +1288,7 @@ test('Toast adapts the action layout and keeps fill actions readable with only t
     body.innerHTML = html;
   }, renderToStaticMarkup(h(C.Toast, {
     action: h(C.Button, {variant:'ghost'}, '다시 시도'),
-    onDismiss() {},
+    onClose() {},
     ...props,
   }, '변경사항을 저장하지 못했습니다. 연결을 확인한 뒤 다시 시도해 주세요.')));
   const toast = page.locator('.idsToast-root');
@@ -1296,7 +1296,7 @@ test('Toast adapts the action layout and keeps fill actions readable with only t
   const action = toast.getByRole('button', {name:'다시 시도'});
   const dismiss = toast.getByRole('button', {name:'알림 닫기'});
 
-  await renderToast({icon:null, onDismiss:undefined, className:'custom-toast'});
+  await renderToast({icon:null, onClose:undefined, className:'custom-toast'});
   await expect(toast).toHaveClass('idsToast-root idsToast-info custom-toast');
   await expect(toast).toHaveCSS('position', 'fixed');
   if (isMobile) await expect(message).toHaveCSS('grid-column', '1 / 4');

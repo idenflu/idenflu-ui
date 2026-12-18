@@ -73,7 +73,7 @@ test('closing is idempotent and onClose runs once for the close button, dismiss 
     assert.deepEqual(closed, ['보관함']);
     await run(() => {
       api.show({ message:'하나', onClose:() => closed.push('하나') });
-      api.show({ message:'둘', dismissible:false, onClose:() => closed.push('둘') });
+      api.show({ message:'둘', closable:false, onClose:() => closed.push('둘') });
     });
     assert.equal(toastOf(f.node, '둘').querySelector('.idsToast-dismiss'), null);
     await run(() => { api.dismiss(); api.dismiss(); });

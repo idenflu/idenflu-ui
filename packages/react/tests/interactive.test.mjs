@@ -141,7 +141,7 @@ test('canceled form reset preserves the slider value', async () => {
 test('slides navigate and toast close action is exposed', async () => {
   const f = fixture(); let closed = 0;
   try {
-    await f.render(h('div', null, h(Slides, { slides: ['첫 번째', '두 번째'] }), h(Toast, { onDismiss: () => closed++ }, '저장됨')));
+    await f.render(h('div', null, h(Slides, { slides: ['첫 번째', '두 번째'] }), h(Toast, { onClose: () => closed++ }, '저장됨')));
     assert.match(f.node.textContent, /첫 번째/);
     await click([...f.node.querySelectorAll('button')].find(button => button.textContent === '다음'));
     assert.match(f.node.textContent, /두 번째/);

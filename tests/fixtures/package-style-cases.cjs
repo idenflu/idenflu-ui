@@ -39,7 +39,7 @@ function createCases() {
     ['dropdown-menu', '.idsDropdownMenu-root', h(C.DropdownMenu,{trigger:h('button',{className:'button button--outline button-inline'},'작업'),onSelect:noop},options.map(item => h(C.DropdownMenuItem,{key:item.value,value:item.value,disabled:item.disabled},item.label)))],
     ['slider', '.idsSlider-root', h(C.Slider,{'aria-label':'진행률',defaultValue:50})],
     ['file-upload', '.idsFileUpload-root', h(C.FileUpload,{label:'첨부 파일'})],
-    ['toast', '.idsToast-root', h(C.Toast,{onDismiss:noop},'변경사항을 저장했습니다.')],
+    ['toast', '.idsToast-root', h(C.Toast,{onClose:noop},'변경사항을 저장했습니다.')],
     ['slides', '.idsSlides-root', h(C.Slides,{slides:[h('p',null,'첫 번째 내용'),h('p',null,'두 번째 내용')]})],
     ['tabs', '.idsTabs-root', h(C.Tabs,{label:'상세 탭',items:[{value:'one',label:'기본',content:'기본 정보'},{value:'two',label:'기록',content:'변경 기록'}]})],
     ['segmented', '.idsSegmented-root', h(C.Segmented,{label:'보기',options,defaultValue:'one'})],

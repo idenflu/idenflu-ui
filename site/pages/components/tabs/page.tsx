@@ -260,12 +260,12 @@ export function TabsDemos() {
       </Section>
       <Section
         title="닫을 수 있는 탭"
-        description="items의 closable과 onTabClose를 함께 지정합니다. 닫기 버튼 또는 Delete 키로 닫으면 인접한 탭으로 이동합니다. 탭 전환 중 입력값은 유지됩니다."
+        description="items의 closable과 onClose를 함께 지정합니다. 닫기 버튼 또는 Delete 키로 닫으면 인접한 탭으로 이동합니다. 탭 전환 중 입력값은 유지됩니다."
       >
         <Tabs
           label="열린 작업"
           defaultValue="projects"
-          onTabClose={(value) =>
+          onClose={(value) =>
             setOpened((items) => items.filter((item) => item !== value))
           }
           items={opened.map((value) => ({
@@ -297,7 +297,7 @@ export function TabsDemos() {
         </Button>
         <p className="site-caption">
           React 라벨에는 closeLabel로 닫기 버튼의 이름을 지정하세요.
-          value·onValueChange로 활성 탭을 제어하고, onTabClose에서 items를
+          value·onValueChange로 활성 탭을 제어하고, onClose에서 items를
           갱신합니다.
         </p>
       </Section>

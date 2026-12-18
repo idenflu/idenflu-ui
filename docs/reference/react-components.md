@@ -934,14 +934,14 @@ import { Alert, AlertDescription, AlertTitle, Button } from '@idenflu/idf-ui-rea
 
 ## Toast
 
-`Toast`의 `severity`에는 `info`·`success`·`warning`·`danger`를 지정합니다. 기본값은 `info`입니다. 기본 알림 역할은 `status`이며 `danger`는 `alert`입니다. `action`에 전달한 재시도·실행 취소 버튼은 기본적으로 메시지 옆에, 화면 너비가 600px 이하일 때는 메시지 아래에 표시됩니다. 표시 상태와 닫기 동작은 앱에서 연결합니다.
+`Toast`의 `severity`에는 `info`·`success`·`warning`·`danger`를 지정합니다. 기본값은 `info`입니다. 기본 알림 역할은 `status`이며 `danger`는 `alert`입니다. `action`에 전달한 재시도·실행 취소 버튼은 기본적으로 메시지 옆에, 화면 너비가 600px 이하일 때는 메시지 아래에 표시됩니다. 표시 상태와 닫기 동작은 앱에서 연결합니다. `onClose`를 전달하면 닫기 버튼을 표시하고, `closeLabel`로 버튼 이름을 바꿉니다. `ToastProvider`의 `show()`에서는 `closable: false`로 닫기 버튼을 숨기고 `onClose`로 닫힘을 받습니다.
 
 기본 `variant="default"`는 왼쪽 표시선에 상태 색상을 사용합니다. `variant="fill"`은 배경 전체에 상태 색상을 적용하며 글자·닫기 버튼·ghost 동작 버튼도 함께 맞춥니다. 직접 색상을 재정의할 때는 `--toast-on-info`·`--toast-on-success`·`--toast-on-warning`·`--toast-on-danger`로 배경 위 글자색을 지정할 수 있습니다. 문서 사이트 화면 조정에서는 색상 변경 시 이 글자색을 자동으로 보정합니다.
 
 상태에 따라 완료 `check-circle`·안내 `info`·주의 `warning`·오류 `x-circle`이 기본 표시됩니다. `icon`에 다른 React 아이콘을 전달해 바꾸거나 `icon={null}`로 숨길 수 있습니다. 아이콘은 장식으로 처리하며 의미는 메시지와 알림 역할로 전달합니다.
 
 ```tsx
-<Toast severity="danger" variant="fill" onDismiss={dismissToast}
+<Toast severity="danger" variant="fill" onClose={dismissToast}
   action={<Button variant="ghost" onClick={retrySave}>다시 시도</Button>}>
   저장하지 못했습니다. 다시 시도해주세요.
 </Toast>
@@ -953,7 +953,7 @@ import { Alert, AlertDescription, AlertTitle, Button } from '@idenflu/idf-ui-rea
 
 선택된 칩의 글자와 아이콘은 `--text-on-color`를 사용합니다. 선택 배경은 `neutral`·`secondary`에 `neutral-500`, `primary`에 `blue-500`, `success`에 `green-500`, `warning`에 `amber-500`, `danger`에 `red-500`을 사용합니다.
 
-`closable` 칩은 본문을 라벨로 표시하며 X만 포커스와 클릭을 받습니다. 삭제 동작은 `onRemove`로 연결하고, `removeLabel`에는 `홍길동 제거`처럼 항목과 동작을 함께 설명하는 이름을 지정합니다. `disabled`는 X 버튼에 적용됩니다. `onClick`, `onClickCapture`, `aria-pressed`, `type`은 일반 칩의 본문 버튼에서 사용합니다.
+`closable` 칩은 본문을 라벨로 표시하며 X만 포커스와 클릭을 받습니다. 삭제 동작은 `onClose`로 연결하고, `closeLabel`에는 `홍길동 제거`처럼 항목과 동작을 함께 설명하는 이름을 지정합니다. 닫을 수 있는 컴포넌트는 `closable`(닫기 버튼 표시)·`closeLabel`(닫기 버튼 이름)·`onClose`(닫기 처리기)를 같은 뜻으로 씁니다. `disabled`는 X 버튼에 적용됩니다. `onClick`, `onClickCapture`, `aria-pressed`, `type`은 일반 칩의 본문 버튼에서 사용합니다.
 
 `size="sm | md | lg"`의 기본 높이는 각각 20·24·28px이며 기본값은 `md`입니다. 긴 라벨이 줄바꿈되면 높이가 늘어날 수 있습니다. 기본 `shape="rounded"`는 `--control-radius`를 따르고 `shape="pill"`은 알약 형태를 적용합니다. 색상은 `color="neutral | primary | secondary | success | warning | danger"`로 지정합니다.
 
@@ -999,8 +999,8 @@ export function ChipExample() {
       <fieldset>
         <legend>수신자</legend>
         {recipients.map(name => (
-          <Chip key={name} shape="pill" closable removeLabel={`${name} 제거`}
-            onRemove={() => {
+          <Chip key={name} shape="pill" closable closeLabel={`${name} 제거`}
+            onClose={() => {
               setRecipients(current => current.filter(item => item !== name));
               recipientInput.current?.focus();
             }}>

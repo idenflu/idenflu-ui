@@ -315,7 +315,7 @@ export function DialogDemos() {
         {toastMessage && (
           <Toast
             severity="success"
-            onDismiss={() => {
+            onClose={() => {
               setToastMessage("");
               formTrigger.current?.focus();
             }}

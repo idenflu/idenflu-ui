@@ -13,7 +13,7 @@ const React = await import('react');
 const { createRoot } = await import('react-dom/client');
 const {
   Avatar, Badge, Card, Chip, DropdownMenu, DropdownMenuItem, IconButton, Pagination, Skeleton, Table, Tabs,
-  Tooltip, Tree,
+  Toast, Tooltip, Tree,
 } = await import('../dist/index.js');
 const { act, createElement: h } = React;
 after(() => dom.window.close());
@@ -116,6 +116,36 @@ test('size takes sm, md or lg on Table, DropdownMenu, Tabs, Tree and Pagination 
       for (const button of buttons) assert.equal(button.dataset.size, expected);
       assert.equal(f.container.querySelector('nav').hasAttribute('size'), false);
     }
+  } finally { await f.dispose(); }
+});
+
+test('closable components name the close button with closeLabel and report it through onClose', async () => {
+  const f = fixture();
+  const calls = [];
+  const closeButton = name => [...f.container.querySelectorAll('button')].find(button => button.getAttribute('aria-label') === name);
+  try {
+    await f.render(h(Chip, { closable: true, closeLabel: '디자인 필터 제거', onClose: event => calls.push(['chip', event.currentTarget.tagName]) }, '디자인'));
+    const chip = f.container.querySelector('.idsChip-closable');
+    for (const name of ['closelabel', 'onclose']) assert.equal(chip.querySelector('button').hasAttribute(name), false);
+    await act(async () => closeButton('디자인 필터 제거').click());
+
+    await f.render(h(Tabs, { label: '문서', onClose: value => calls.push(['tabs', value]), items: [
+      { value: 'intro', label: '소개', content: '소개', closable: true, closeLabel: '소개 탭 닫기' },
+      { value: 'guide', label: '안내', content: '안내' },
+    ] }));
+    await act(async () => closeButton('소개 탭 닫기').click());
+    // Without onClose a closable tab has no close button.
+    await f.render(h(Tabs, { label: '문서', items: [{ value: 'intro', label: '소개', content: '소개', closable: true, closeLabel: '소개 탭 닫기' }] }));
+    assert.equal(closeButton('소개 탭 닫기'), undefined);
+
+    await f.render(h(Toast, { closeLabel: '저장 알림 닫기', onClose: () => calls.push(['toast']) }, '저장했습니다.'));
+    await act(async () => closeButton('저장 알림 닫기').click());
+    assert.equal(f.container.querySelector('.idsToast-root').hasAttribute('closelabel'), false);
+    // Without onClose a toast has no close button.
+    await f.render(h(Toast, { closeLabel: '저장 알림 닫기' }, '저장했습니다.'));
+    assert.equal(closeButton('저장 알림 닫기'), undefined);
+
+    assert.deepEqual(calls, [['chip', 'BUTTON'], ['tabs', 'intro'], ['toast']]);
   } finally { await f.dispose(); }
 });
 

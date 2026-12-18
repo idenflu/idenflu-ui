@@ -11,9 +11,10 @@ export interface ToastProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: "default" | "fill";
   icon?: React.ReactNode;
   action?: React.ReactNode;
-  onDismiss?: () => void;
+  /** Shows a close button that calls this handler. */
+  onClose?: () => void;
   /** Accessible name of the close button. Defaults to the LocaleProvider text, "알림 닫기". */
-  dismissLabel?: string;
+  closeLabel?: string;
 }
 
 const toastClasses = cva("idsToast-root", {
@@ -40,8 +41,8 @@ export const Toast = React.forwardRef<
   variant = "default",
   icon,
   action,
-  onDismiss,
-  dismissLabel,
+  onClose,
+  closeLabel,
   className,
   role,
   ...props
@@ -65,11 +66,11 @@ export const Toast = React.forwardRef<
       )}
       <p className="idsToast-message">{children}</p>
       {action && <div className="idsToast-action">{action}</div>}
-      {onDismiss && (
+      {onClose && (
         <IconButton
           className="idsToast-dismiss"
-          label={dismissLabel ?? text.dismiss}
-          onClick={onDismiss}
+          label={closeLabel ?? text.dismiss}
+          onClick={onClose}
         >
           <XIcon />
         </IconButton>
