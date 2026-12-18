@@ -15,7 +15,8 @@ test('React text field examples support search clearing and password visibility'
   await expect(email).not.toHaveAttribute('aria-invalid', 'true');
   await email.blur();
   await expect(email).toHaveAttribute('aria-invalid', 'true');
-  await expect(page.getByText('올바른 이메일 주소를 입력해주세요.')).toBeVisible();
+  // The field error, not the same message in the section's copy code.
+  await expect(page.getByText('올바른 이메일 주소를 입력해주세요.').and(page.locator(':not(.idsCodeBlock-root *)'))).toBeVisible();
   await email.fill('minsu@example.com');
   await expect(email).not.toHaveAttribute('aria-invalid', 'true');
   const password = page.getByLabel('비밀번호', { exact: true });

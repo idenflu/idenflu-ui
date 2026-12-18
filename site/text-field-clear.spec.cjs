@@ -25,7 +25,8 @@ test('search TextField uses the shared clear action, resets its filter and keeps
   }
   if(isMobile) await clear.tap(); else await clear.click();
   await expect(search).toHaveValue('');await expect(search).toBeFocused();await expect(clear).toBeHidden();
-  await expect(toolbar.getByRole('status')).toContainText('4개 프로젝트');
+  // The filter result line, not the copy status of the section's CodeBlock.
+  await expect(toolbar.locator('p[role="status"]')).toContainText('4개 프로젝트');
   const fieldRing=()=>group.evaluate(element=>getComputedStyle(element,'::after').boxShadow);
   await search.fill('브랜드');
   await expect.poll(fieldRing).not.toBe('none');
