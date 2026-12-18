@@ -23,6 +23,7 @@
 - [Skeleton](#skeleton)
 - [Select·SearchSelect·MultiSelect](#selectsearchselectmultiselect)
 - [Tree](#tree)
+- [Slides](#slides)
 - [FileUpload](#fileupload)
 - [Dialog·Drawer](#dialogdrawer)
 - [Alert](#alert)
@@ -700,6 +701,16 @@ import { Icon, Select } from '@idenflu/idf-ui-react';
 ## Tree
 
 `Tree`는 사이드 메뉴와 같은 disclosure 목록으로, Tab과 Enter·Space를 사용합니다. 파일 탐색기 방식의 ARIA tree 키보드 모델은 제공하지 않습니다.
+
+## Slides
+
+`Slides`는 `slides` 배열을 한 장씩 보여 주고 이전·다음 버튼으로 이동합니다. 현재 위치를 앱 상태와 맞출 때는 `index`와 `onIndexChange`를 함께 전달하고, 내부 상태로 둘 때는 `defaultIndex`로 처음 위치만 정합니다. `onIndexChange`는 버튼으로 이동을 요청할 때 새 인덱스를 전달하며, 범위를 벗어난 `index`는 첫·마지막 슬라이드로 맞춥니다. 0.18.0에서 `initialIndex`는 `defaultIndex`로 바뀌었습니다. 영역 이름과 버튼 문구는 `LocaleProvider`의 `slides` 문구를 따릅니다.
+
+```tsx
+const [index, setIndex] = useState(0);
+
+<Slides label="프로젝트 준비 단계" slides={steps} index={index} onIndexChange={setIndex} />
+```
 
 ## FileUpload
 

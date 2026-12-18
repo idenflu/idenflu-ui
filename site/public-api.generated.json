@@ -2197,16 +2197,24 @@
         "type": "string | undefined",
         "optional": true
       },
+      "defaultIndex": {
+        "type": "number | undefined",
+        "optional": true
+      },
       "height": {
         "type": "Property.Height<number | string> | undefined",
         "optional": true
       },
-      "initialIndex": {
+      "index": {
         "type": "number | undefined",
         "optional": true
       },
       "label": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "onIndexChange": {
+        "type": "((index: number) => void) | undefined",
         "optional": true
       },
       "slides": {

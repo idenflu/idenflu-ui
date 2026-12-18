@@ -8,7 +8,12 @@ import { useLocale } from "../locale/LocaleProvider";
 export interface SlidesProps {
   slides: React.ReactNode[];
   label?: string;
-  initialIndex?: number;
+  /** Zero-based index of the visible slide. Pass it with onIndexChange to control Slides. */
+  index?: number;
+  /** Zero-based index shown first when `index` is not controlled. */
+  defaultIndex?: number;
+  /** Called with the requested zero-based index when the previous or next button is used. */
+  onIndexChange?: (index: number) => void;
   className?: string;
   height?: React.CSSProperties["height"];
 }
@@ -34,21 +39,33 @@ const slidesClasses = cva("idsSlides-root");
 export const Slides = ({
   slides,
   label: labelProp,
-  initialIndex = 0,
+  index: indexProp,
+  defaultIndex = 0,
+  onIndexChange,
   className,
   height,
 }: SlidesProps) => {
   const text = useLocale().messages.slides;
   const label = labelProp ?? text.label;
-  const [index, setIndex] = React.useState(initialIndex);
+  const [internalIndex, setInternalIndex] = React.useState(defaultIndex);
+  const index = indexProp === undefined ? internalIndex : indexProp;
   const contentRef = React.useRef<HTMLDivElement>(null);
-  const safe = Math.max(0, Math.min(index, slides.length - 1));
+  const safe = Number.isFinite(index)
+    ? Math.max(0, Math.min(Math.trunc(index), slides.length - 1))
+    : 0;
   const hasHeight = height !== undefined;
+  // A new slide starts at the top, whether a button or the controlling parent changed it.
+  const shown = React.useRef(safe);
+  React.useEffect(() => {
+    if (shown.current === safe) return;
+    shown.current = safe;
+    if (contentRef.current) contentRef.current.scrollTop = 0;
+  }, [safe]);
   if (!slides.length) return null;
 
   const goToSlide = (nextIndex: number) => {
-    if (hasHeight && contentRef.current) contentRef.current.scrollTop = 0;
-    setIndex(nextIndex);
+    if (indexProp === undefined) setInternalIndex(nextIndex);
+    onIndexChange?.(nextIndex);
   };
 
   return (
