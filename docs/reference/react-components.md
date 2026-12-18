@@ -72,32 +72,6 @@
 
 `--border`는 카드·패널의 구조 경계, `--border-subtle`은 약한 경계입니다. 입력창은 더 선명한 `--control-border`를 사용하며 구조선과 독립적으로 조정합니다. 입력 경계 호버는 `--control-border-hover`를 사용하고 포커스·오류 표시는 유지합니다. 주요 버튼은 `--primary`로 채웁니다. 반전 영역은 `--canvas-inverse` 배경에 `--text-inverse` 글자를 함께 사용합니다. 라이트에서는 캔버스와 카드가 흰색을 공유하고, 다크에서는 배경 명도 차이로 영역을 구분합니다.
 
-### tokens.css 호환 값
-
-제거 예정인 `@idenflu/idf-ui-react/tokens.css`를 함께 불러온 기존 앱에서는 이 파일의 `:root` 선언이 위 기본값보다 우선합니다. 새 앱에서는 불러오지 않습니다. 공개 경로는 제거 전까지 유지하며 대상과 전환 기준은 [deprecated 스타일](../development/deprecated-styles.md)에서 확인합니다. 마지막 열은 같은 역할의 `styles.css` 변수가 다른 값을 쓰는 테마와 그 값을 표시합니다.
-
-<!-- generated:token-colors:start -->
-| 토큰 | Light | Dark | styles.css 기본값과 차이 |
-| --- | --- | --- | --- |
-| `--canvas` | `#FFFFFF` | `#161616` | Dark `#1D1D1D` |
-| `--surface-raised` | `#FFFFFF` | `#222222` | Dark `#292929` |
-| `--surface` | `#F5F5F5` | `#262626` | Dark `#292929` |
-| `--surface-hover` | `#EDEDED` | `#2E2E2E` | Light `#E8E8E8` · Dark `#353535` |
-| `--surface-pressed` | `#E4E4E4` | `#383838` | Light `#DCDCDC` · Dark `#424242` |
-| `--text` | `#1C1C1C` | `#EDEDED` | Dark `#E8E8E8` |
-| `--text-secondary` | `#606060` | `#A6A6A6` | Light `#5D5D5D` · Dark `#9F9F9F` |
-| `--text-muted` | `#6E6E6E` | `#949494` | Light `#6B6B6B` · Dark `#939393` |
-| `--border` | `#E0E0E0` | `#393939` | Light `#CFCFCF` · Dark `#4F4F4F` |
-| `--border-subtle` | `#E6E6E6` | `#333333` | Light `#DCDCDC` · Dark `#353535` |
-| `--divider` | `#E6E6E6` | `#333333` | Light 정의 없음 · Dark `#424242` |
-| `--border-control` | `#C6C6C6` | `#737373` | `--control-border` Light `#B7B7B7` · Dark `#6B6B6B` |
-| `--border-control-hover` | `#999999` | `#999999` | `--control-border-hover` Light `#939393` · Dark `#939393` |
-| `--primary` | `#1062D3` | `#7FB3FD` | Dark `#7FABEE` |
-| `--primary-control` | `#2466C8` | `#3B6CAE` | `--primary` Light `#1062D3` · Dark `#7FABEE` |
-<!-- generated:token-colors:end -->
-
-`--border-control`·`--border-control-hover`·`--primary-control`은 `tokens.css`에만 있습니다. 새 스타일에서는 각각 `--control-border`·`--control-border-hover`·`--primary`를 사용합니다. `--divider`는 `styles.css`에서 다크 테마에만 정의합니다.
-
 키보드 포커스는 `--focus`로 표시합니다. `styles.css`는 라이트에서 Blue 500(`#1062D3`)을, 다크에서는 어두운 입력 배경과 3:1 이상 대비되도록 Blue 300(`#7FABEE`)을 사용합니다. 채움색이 포커스 링과 같을 수 있는 `Button`, 선택된 `Chip`, 달력의 선택일은 링 안쪽에 `--canvas` 색의 1px 선을 두어 링과 채움을 구분합니다. 오류 상태의 입력은 포커스 중에도 `--border-danger`로 표시합니다.
 
 ## 레이어·모션·그림자
@@ -124,7 +98,7 @@
 | `--shadow-dialog` | `0 16px 48px rgb(20 20 20 / 12%)` | `0 16px 48px rgb(0 0 0 / 40%)` | Dialog·Drawer |
 <!-- generated:style-scales:end -->
 
-모달 `Dialog`·`Drawer`와 `Popover`·`DropdownMenu`·`Select`·`Tooltip`·날짜·시간 팝업은 브라우저가 지원하면 최상위 레이어(top layer)에 표시되어 앱의 z-index와 관계없이 위에 놓입니다. z-index 단계는 `Toast`, 모달이 아닌 `Dialog`·`Drawer`와 Popover API를 지원하지 않는 브라우저의 팝업 순서를 정합니다. 앱의 고정 헤더·툴바에 `--z-sticky`를 사용하면 패키지 팝업과 `Toast` 아래에 놓입니다. 다크 테마의 그림자는 어두운 배경에서도 떠 있는 표면을 구분하도록 더 짙습니다. 움직임 줄이기 설정에서는 `Dialog`·`Drawer` 등장과 진행률 변화 애니메이션을 표시하지 않습니다. 제거 예정인 `tokens.css`를 함께 불러온 앱에서는 같은 이름의 z-index·모션·그림자 값도 `tokens.css`의 값이 우선합니다.
+모달 `Dialog`·`Drawer`와 `Popover`·`DropdownMenu`·`Select`·`Tooltip`·날짜·시간 팝업은 브라우저가 지원하면 최상위 레이어(top layer)에 표시되어 앱의 z-index와 관계없이 위에 놓입니다. z-index 단계는 `Toast`, 모달이 아닌 `Dialog`·`Drawer`와 Popover API를 지원하지 않는 브라우저의 팝업 순서를 정합니다. 앱의 고정 헤더·툴바에 `--z-sticky`를 사용하면 패키지 팝업과 `Toast` 아래에 놓입니다. 다크 테마의 그림자는 어두운 배경에서도 떠 있는 표면을 구분하도록 더 짙습니다. 움직임 줄이기 설정에서는 `Dialog`·`Drawer` 등장과 진행률 변화 애니메이션을 표시하지 않습니다.
 
 ## 컴포넌트 범주
 

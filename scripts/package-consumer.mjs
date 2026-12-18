@@ -12,7 +12,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const packageRoot = join(root, 'packages/react');
 const packageRequire = createRequire(join(packageRoot, 'package.json'));
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-const consumerStyles = ['normalize.css', 'tokens.css', 'base.css', 'styles.css', 'fields.css', 'theme.css'];
+const consumerStyles = ['normalize.css', 'styles.css'];
 const styleImports = consumerStyles.map(name => `import '@idenflu/idf-ui-react/${name}';`).join('\n');
 
 export async function verifyInstalledPackage({ reactVersions, packFrom = packageRoot, build = false, saveTarball } = {}) {
@@ -36,8 +36,11 @@ export async function verifyInstalledPackage({ reactVersions, packFrom = package
     const [packed] = JSON.parse(run(npm, ['pack', '--json', '--ignore-scripts', '--pack-destination', temporary], { cwd: packFrom, capture: true }));
     assert.equal(packed.version, metadata.version);
     assert.equal(packed.name, metadata.name);
-    for (const name of [...consumerStyles, 'reset.css']) {
+    for (const name of consumerStyles) {
       assert.ok(packed.files.some(file => file.path === `dist/${name}`), `tarball includes ${name}`);
+    }
+    for (const name of ['base.css', 'tokens.css', 'fields.css', 'theme.css', 'reset.css']) {
+      assert.ok(!packed.files.some(file => file.path === `dist/${name}`), `tarball no longer includes ${name}`);
     }
     assert.ok(packed.files.every(file => !/^(?:src|site|node_modules)\//.test(file.path)), 'tarball excludes implementation and docs site sources');
     for (const path of ['skills/ds-use/SKILL.md', 'skills/ds-use/scripts/inspect-package.mjs']) {
@@ -153,17 +156,17 @@ import {SearchIcon} from '@idenflu/idf-ui-react/icons';
   // The recommended entry alone must carry fonts and inline CSS icons.
   const recommended = await bundleApp(consumer, 'styles-only', `${app}import '@idenflu/idf-ui-react/styles.css';\n${render}`);
   assert.ok(recommended.grammar, 'CodeBlock grammars are isolated in the ESM package');
-  assert.deepEqual(recommended.packageStyles, ['styles.css'], 'the recommended app loads no compatibility styles');
+  assert.deepEqual(recommended.packageStyles, ['styles.css'], 'the recommended app loads only styles.css');
   assert.ok(recommended.kept.some(file => file.endsWith('.woff2')), 'styles.css alone resolves the published fonts');
   assert.ok(recommended.outputs.some(output => output.file.endsWith('.woff2')), 'styles.css alone emits the font files');
   const css = recommended.outputs.find(output => output.file.endsWith('.css'));
   assert.ok(css && (await readFile(css.file, 'utf8')).includes('data:image/svg+xml'), 'styles.css alone keeps CSS icons inlined as data URIs');
-  // Compatibility entries stay importable next to styles.css until they are removed.
-  const legacy = await bundleApp(consumer, 'legacy-styles', `${app}${styleImports}\n${render}`);
-  assert.deepEqual(legacy.packageStyles.sort(), [...consumerStyles].sort(), 'compatibility style entries still bundle');
-  assert.ok(legacy.kept.some(file => file.endsWith('.woff2')), 'compatibility entries resolve the published fonts');
+  // normalize.css is the only optional stylesheet and goes before styles.css.
+  const normalized = await bundleApp(consumer, 'normalized-styles', `${app}${styleImports}\n${render}`);
+  assert.deepEqual(normalized.packageStyles.sort(), [...consumerStyles].sort(), 'normalize.css bundles next to styles.css');
+  assert.ok(normalized.kept.some(file => file.endsWith('.woff2')), 'normalize.css with styles.css resolves the published fonts');
   await verifyTreeShaking(consumer, run);
-  console.log('독립 소비자: ESM/CJS 타입, styles.css 단독·호환 스타일 번들, 폰트·인라인 아이콘 통과');
+  console.log('독립 소비자: ESM/CJS 타입, styles.css 단독·normalize.css 번들, 폰트·인라인 아이콘 통과');
 }
 
 // Browser ESM, ES2022, minified, React external: compares what each app keeps.

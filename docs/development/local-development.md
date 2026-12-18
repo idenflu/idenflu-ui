@@ -34,7 +34,7 @@ npm run example:build
 
 - `index.html`: 문서 사이트의 React 진입점
 - `packages/react/src/components/`: 컴포넌트별 React 구현과 CSS
-- `packages/react/src/styles/`: 현재 공통 스타일은 `colors.css`, `space.css`, `fonts.css`, `shared.css`입니다. `base.css`, `fields.css`, `reset.css`, `theme.css`, `tokens.css`는 제거 예정 산출물이며 개발 참조에서 제외합니다. [deprecated 스타일](deprecated-styles.md)
+- `packages/react/src/styles/`: 현재 공통 스타일은 `colors.css`, `space.css`, `fonts.css`, `shared.css`입니다. `normalize.css`는 선택 사항인 공개 CSS입니다. 0.18.0에서 제거한 단독 CSS는 [제거한 스타일](deprecated-styles.md)을 확인합니다.
 - `packages/react/src/shared/`: 내부 공통 타입·훅·유틸리티
 - `packages/react/assets/`: 공유 폰트·아이콘·출처·라이선스 원본
 - `site/`: 문서 셸, 페이지 샘플·화면 조정 UI·브라우저 검사

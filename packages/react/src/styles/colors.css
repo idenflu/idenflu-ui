@@ -1,4 +1,4 @@
-/* Keep the shared palette as defaults when the transition tokens are imported. */
+/* Primitive palette. :where() keeps app :root values in charge regardless of import order. */
 :where(:root) {
   --color-white: #ffffff;
   --color-ink: #1c1c1c;

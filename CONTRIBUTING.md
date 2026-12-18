@@ -4,7 +4,7 @@
 
 패키지 폴더는 `packages/<framework>/` 규칙을 사용합니다. React 구현은 `packages/react/`에서 관리합니다. 다른 웹 프레임워크 구현은 별도 패키지로 추가하고, 공통 코드가 실제로 생기기 전에는 공유 패키지를 만들지 않습니다.
 
-유사 컴포넌트와 `packages/react/src/styles/`의 `colors.css`, `space.css`, `fonts.css`, `shared.css`를 먼저 확인합니다. 색·높이·간격을 신규 파일에 중복 정의하지 않습니다. primitive 색상 → semantic 역할 → component 변수 순서를 사용하고 기존 공개 변수명을 유지합니다. `base.css`, `fields.css`, `reset.css`, `theme.css`, `tokens.css`는 제거 예정 산출물이므로 개발 참조에서 제외합니다. 기준은 [deprecated 스타일](docs/development/deprecated-styles.md)을 따릅니다.
+유사 컴포넌트와 `packages/react/src/styles/`의 `colors.css`, `space.css`, `fonts.css`, `shared.css`를 먼저 확인합니다. 색·높이·간격을 신규 파일에 중복 정의하지 않습니다. primitive 색상 → semantic 역할 → component 변수 순서를 사용하고 기존 공개 변수명을 유지합니다. `base.css`, `fields.css`, `reset.css`, `theme.css`, `tokens.css`는 0.18.0에서 제거했으며 대체 기준은 [제거한 스타일](docs/development/deprecated-styles.md)을 따릅니다.
 
 React 컴포넌트는 `packages/react/src/`, 문서 예시는 `site/`에서 변경합니다. 문서 경로·메뉴 순서는 같은 폴더의 `routes.json`에서 관리합니다. 컴포넌트 구현·CSS는 `packages/react/src/components/`, 공통 토큰·폰트 선언·초기화는 `packages/react/src/styles/`, 폰트·아이콘 에셋 원본은 `packages/react/assets/`, 문서 전용 CSS·샘플 에셋은 문서 사이트 폴더의 `styles/`·`assets/`에서 변경합니다. 생성된 `docs-dist/`·`assets/`는 직접 수정하지 않습니다.
 

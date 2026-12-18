@@ -6,7 +6,7 @@
 .inspection-editor > header p { margin-top:var(--space-01); color:var(--text-secondary); font-size:var(--font-size-caption); line-height:var(--line-height-caption); }
 .inspection-editor > header > .button,.inspection-detail > header > .button { flex:none; }
 .inspection-editor-form { display:grid; gap:var(--space-05); }
-.inspection-editor-error { display:flex; align-items:flex-start; gap:var(--space-02); padding:var(--space-03); border-inline-start:2px solid var(--danger); background:var(--danger-surface); color:var(--danger-text); font-size:var(--font-size-body); line-height:var(--line-height-body); }
+.inspection-editor-error { display:flex; align-items:flex-start; gap:var(--space-02); padding:var(--space-03); border-inline-start:2px solid var(--danger); background:var(--danger-lightest); color:var(--text-danger); font-size:var(--font-size-body); line-height:var(--line-height-body); }
 .inspection-editor-error > .idsIcon-root { flex:none; margin-top:2px; }
 .inspection-editor-help { display:flex; align-items:flex-start; gap:var(--space-02); color:var(--text-secondary); font-size:var(--font-size-caption); line-height:var(--line-height-caption); }
 .inspection-editor-help > .idsIcon-root { flex:none; }

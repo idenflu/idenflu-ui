@@ -282,13 +282,11 @@ TextField·TextArea·NumberField, Select·SearchSelect·MultiSelect, 날짜·시
 
 ## 스타일 적용 범위
 
-아래 `base.css`, `tokens.css`, `fields.css`, `theme.css`, `reset.css`는 제거 예정인 단독 산출물입니다. 기존 앱의 import는 유지하고, 컴포넌트를 새로 만들 때의 참조 목록에서는 제외합니다. 기준은 [deprecated 스타일](../development/deprecated-styles.md)입니다.
+패키지는 CSS 진입점 두 개를 제공합니다.
 
-- `base.css`는 컴포넌트의 공통 기본 스타일입니다.
-- `styles.css`는 컴포넌트 스타일, 공통 색상·간격 변수, 폰트를 제공합니다.
-- `tokens.css`는 전환 기간에 사용하는 색상·크기·타이포그래피 CSS 변수를 제공합니다.
-- `fields.css`는 폼 필드의 공통 스타일을 제공합니다.
-- `theme.css`는 제거 예정 클래스의 고대비 색상 재정의만 담고 있습니다. 현재 컴포넌트의 강제 색상 모드 대응은 `styles.css`에 포함되어 있으므로 새로 가져오지 않습니다.
-- `normalize.css`나 `reset.css`가 필요하면 위 스타일보다 먼저 가져옵니다.
+- `styles.css`는 컴포넌트 스타일, 공통 색상·간격·레이어 변수, 폰트를 제공합니다.
+- `normalize.css`는 브라우저 기본 스타일의 차이를 줄이는 선택 사항입니다. 사용하려면 `styles.css`보다 먼저 불러옵니다.
+
+`base.css`, `tokens.css`, `fields.css`, `theme.css`, `reset.css`는 0.18.0에서 제거했습니다. 이 경로를 불러오던 앱은 import를 지우고, `reset.css`가 정하던 문서 글꼴·여백·링크 기본값이 필요하면 앱 CSS에 둡니다. 대체 방법은 [제거한 스타일](../development/deprecated-styles.md)을 확인합니다.
 
 문서 사이트는 전역 초기화와 문서 전용 레이아웃을 별도로 합칩니다. 패키지 소비 앱에는 문서 사이트 CSS를 가져오지 않습니다.

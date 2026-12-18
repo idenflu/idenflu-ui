@@ -191,7 +191,7 @@
   --primary-pressed: var(--color-blue-400);
   --surface-selected: var(--color-blue-900);
   --primary-control: var(--color-blue-300);
-  --primary-control-hover: var(--color-blue-350);
+  --primary-control-hover: var(--color-blue-200);
   --primary-control-pressed: var(--color-blue-400);
   --focus: var(--primary);
   --info-surface: color-mix(in srgb, var(--primary) 12%, var(--canvas));

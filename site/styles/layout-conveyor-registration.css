@@ -12,7 +12,7 @@
 .cv-registration-fields { display:grid; gap:var(--space-06); padding:var(--space-06); }
 .cv-registration-initial-status { display:flex; align-items:flex-start; gap:var(--space-02); padding:var(--space-03); color:var(--text-secondary); background:var(--surface); font-size:var(--font-size-caption); line-height:var(--line-height-caption); }
 .cv-registration-initial-status > .idsIcon-root { flex:none; margin-top:2px; }
-.cv-registration-error { display:flex; align-items:flex-start; gap:var(--space-02); margin:var(--space-05) var(--space-06) 0; padding:var(--space-03); border-inline-start:2px solid var(--danger); color:var(--danger-text); background:var(--danger-surface); font-size:var(--font-size-body); line-height:var(--line-height-body); }
+.cv-registration-error { display:flex; align-items:flex-start; gap:var(--space-02); margin:var(--space-05) var(--space-06) 0; padding:var(--space-03); border-inline-start:2px solid var(--danger); color:var(--text-danger); background:var(--danger-lightest); font-size:var(--font-size-body); line-height:var(--line-height-body); }
 .cv-registration-error .idsIcon-root { flex:none; margin-top:2px; }
 .cv-registration-summary { min-width:0; padding:var(--space-05); border:1px solid var(--border); background:var(--surface); }
 .cv-registration-summary-icon { display:flex; align-items:center; justify-content:center; width:44px; height:44px; margin-bottom:var(--space-04); color:var(--primary); background:var(--selected-surface); }

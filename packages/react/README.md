@@ -49,7 +49,7 @@ npm install @idenflu/idf-ui-react
 
 ## 사용
 
-앱 진입점에서 `@idenflu/idf-ui-react/styles.css`를 불러옵니다. 이 파일에는 컴포넌트 스타일, 공통 색상·간격 변수, 폰트가 들어 있습니다. 기존 앱의 호환성을 위해 `base.css`, `tokens.css`, `fields.css`, `theme.css`, `reset.css`는 개별 경로에서 계속 제공합니다.
+앱 진입점에서 `@idenflu/idf-ui-react/styles.css`를 불러옵니다. 이 파일에는 컴포넌트 스타일, 공통 색상·간격 변수, 폰트가 들어 있습니다. 브라우저 기본 스타일을 맞추려면 선택 사항인 `normalize.css`를 그보다 먼저 불러옵니다. `base.css`, `tokens.css`, `fields.css`, `theme.css`, `reset.css`는 0.18.0에서 제거했으므로 import를 지웁니다.
 
 ```tsx
 import '@idenflu/idf-ui-react/styles.css';

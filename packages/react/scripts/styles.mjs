@@ -1,33 +1,8 @@
-import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
-
-// Standalone publish artifacts scheduled for removal. They stay out of
-// styles.css. Do not use them as a reference for new component styles.
-// See docs/development/deprecated-styles.md.
-export const deprecatedStyleArtifacts = {
-  "tokens.css": "src/styles/tokens.css",
-  "base.css": "src/styles/base.css",
-  "fields.css": "src/styles/fields.css",
-  "theme.css": "src/styles/theme.css",
-  "reset.css": "src/styles/reset.css",
-};
-export const componentStyleAddons = {
-  "tokens.css": deprecatedStyleArtifacts["tokens.css"],
-  "base.css": deprecatedStyleArtifacts["base.css"],
-  "fields.css": deprecatedStyleArtifacts["fields.css"],
-  "theme.css": deprecatedStyleArtifacts["theme.css"],
-};
+// Optional standalone stylesheets, published next to styles.css. Apps import
+// them before styles.css; they never enter the default bundle.
 export const documentStyleFiles = {
-  "reset.css": deprecatedStyleArtifacts["reset.css"],
   "normalize.css": "src/styles/normalize.css",
 };
-
-export function readTokenStyles(packageRoot) {
-  return readFile(
-    resolve(packageRoot, deprecatedStyleArtifacts["tokens.css"]),
-    "utf8"
-  );
-}
 
 // Package-root-relative sources, in dependency order. Keep document styles opt-in.
 // Each component owns its base, variants, states and responsive rules together.

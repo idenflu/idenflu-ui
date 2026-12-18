@@ -240,7 +240,7 @@
 .layout-role-header { display:flex; flex:none; flex-wrap:wrap; align-items:flex-start; gap:var(--space-04); padding:var(--space-06); border-bottom:1px solid var(--divider); }
 .layout-role-header > div { min-width:0; flex:1; }
 .layout-role-header > .layout-role-header-actions { display:flex; flex:0 0 auto; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:var(--space-02); margin-inline-start:auto; }
-.layout-role-header-actions .layout-role-delete { color:var(--danger-text); }
+.layout-role-header-actions .layout-role-delete { color:var(--text-danger); }
 .layout-role-header h2 { font-size:var(--font-size-heading); font-weight:var(--font-weight-semibold); }
 .layout-role-header p { margin-top:var(--space-02); color:var(--text-secondary); font-size:var(--font-size-caption); }
 .layout-role-members { display:flex; align-items:center; gap:var(--space-02); margin-top:var(--space-03); color:var(--text-secondary); font-size:var(--font-size-caption); }
@@ -271,7 +271,7 @@
 .layout-role-option-check .idsSelection-control { align-self:start; min-block-size:var(--line-height-body); }
 .layout-role-option-label { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-02); min-width:0; }
 .layout-role-option-label strong { font-weight:var(--font-weight-medium); }
-.layout-role-option-description { margin-top:var(--space-01); padding-inline-start:calc(var(--choice-size) + var(--control-gap)); color:var(--text-secondary); font-size:var(--font-size-caption); }
+.layout-role-option-description { margin-top:var(--space-01); padding-inline-start:calc(18px + var(--space-02)); color:var(--text-secondary); font-size:var(--font-size-caption); }
 /* Unsaved rows follow the warning "변경 중" badge so they never read as the selected role. */
 .layout-role-option[data-changed="true"], .layout-role-notification[data-changed="true"] { background:var(--warning-lightest); box-shadow:inset 3px 0 0 var(--warning); }
 .layout-role-change-mark { color:var(--warning); font-size:var(--font-size-caption); font-weight:var(--font-weight-medium); }

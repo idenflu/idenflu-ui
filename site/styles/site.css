@@ -524,7 +524,7 @@
 }
 .site-processing-visual.is-complete {
   border-radius: 50%;
-  background: var(--success-surface);
+  background: var(--success-lightest);
   color: var(--success);
 }
 .site-processing-visual.is-complete .idsIcon-root {

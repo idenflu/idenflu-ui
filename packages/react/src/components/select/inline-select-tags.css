@@ -6,7 +6,7 @@
   gap: var(--space-01);
   min-width: 0;
   height: calc(var(--_select-height) - 2px);
-  padding: var(--multi-tag-padding-y, var(--space-01)) calc(var(--space-unit) * 1.5);
+  padding: var(--space-01) calc(var(--space-unit) * 1.5);
   overflow: hidden;
 
   &[data-overflow] > .idsSelect-tag {
@@ -70,7 +70,7 @@ button:is(.idsSelect-more, .idsSelect-moreMetric) {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: var(--multi-chip-height, 24px);
+  height: 24px;
   padding: 0 var(--space-02);
   border: 1px solid var(--divider, var(--border-subtle));
   border-radius: var(--control-radius);

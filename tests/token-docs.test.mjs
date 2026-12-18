@@ -6,7 +6,6 @@ import {
   checkTokenDocumentation,
   readColorSources,
   renderStyleColorTable,
-  renderTokenColorTable,
   renderStyleScaleTable,
   rootTokens,
   scaleRoles,
@@ -22,22 +21,14 @@ const guide = await readFile(new URL('../docs/guides/site-guide.md', import.meta
 const ownedBlock = name => new RegExp(`<!-- generated:${name}:start -->\\n([\\s\\S]*?)\\n<!-- generated:${name}:end -->`);
 const tableRows = table => table.split('\n').slice(2).map(row => row.split('|').slice(1, -1).map(cell => cell.trim().replace(/^`|`$/g, '')));
 
-test('published color defaults match styles.css and the tokens.css compatibility values', () => {
+test('published color and scale defaults match styles.css', () => {
   assert.doesNotThrow(() => checkTokenDocumentation(sources, markdown));
 });
 
-test('the installed styles.css table comes first and the compatibility table is separate', () => {
-  const styles = markdown.indexOf('<!-- generated:style-colors:start -->');
-  const compatibility = markdown.indexOf('<!-- generated:token-colors:start -->');
-  assert.ok(styles > 0 && compatibility > styles);
-  const between = markdown.slice(styles, compatibility);
-  assert.match(between, /### tokens\.css 호환 값/);
+test('the styles.css color table lists every documented role', () => {
   const rows = tableRows(markdown.match(ownedBlock('style-colors'))[1]);
   assert.deepEqual(rows.map(row => row[0]), styleRoles.map(([name]) => name));
-  // The default installation path uses the dark canvas from colors.css, not the separate artifact.
   assert.deepEqual(rows.find(row => row[0] === '--canvas').slice(1, 3), ['#FFFFFF', '#1D1D1D']);
-  const legacy = tableRows(markdown.match(ownedBlock('token-colors'))[1]);
-  assert.deepEqual(legacy.find(row => row[0] === '--canvas').slice(1, 4), ['#FFFFFF', '#161616', 'Dark `#1D1D1D']);
 });
 
 test('the styles.css table resolves both themes with the root cascade', () => {
@@ -60,9 +51,8 @@ test('changing a public primitive invalidates the document until regeneration wi
   assert.throws(() => checkTokenDocumentation(next, markdown), /npm run docs:tokens/);
   const generated = syncTokenDocumentation(next, markdown);
   assert.match(generated, /\| `--canvas` \| `#FFFFFF` \| `#123456` \| 페이지 배경 \|/);
-  assert.match(generated, /\| `--canvas` \| `#FFFFFF` \| `#161616` \| Dark `#123456` \|/);
   assert.doesNotThrow(() => checkTokenDocumentation(next, generated));
-  const outside = value => value.replace(/<!-- generated:(?:style|token)-colors:start -->[\s\S]*?<!-- generated:(?:style|token)-colors:end -->/g, 'TABLE');
+  const outside = value => value.replace(/<!-- generated:style-colors:start -->[\s\S]*?<!-- generated:style-colors:end -->/g, 'TABLE');
   assert.equal(outside(generated), outside(markdown));
 });
 
@@ -90,9 +80,7 @@ test('invalid aliases and absent or duplicate ownership markers fail explicitly'
   assert.throws(() => renderStyleColorTable(`${sources.styleCss}\n:root {--canvas: var(--missing);}`), /문서 색상 토큰이 없습니다/);
   assert.throws(() => renderStyleColorTable(`${sources.styleCss}\n:root {--canvas: var(--canvas);}`), /순환 토큰 참조/);
   assert.throws(() => renderStyleColorTable(`${sources.styleCss}\n:root {--canvas: color-mix(in srgb, white 50%, black);}`), /토큰 형식/);
-  assert.throws(() => renderTokenColorTable(`${sources.tokenCss}\n:root {--canvas: var(--missing);}`, sources.styleCss), /문서 색상 토큰이 없습니다/);
   assert.throws(() => syncTokenDocumentation(sources, '# API'), /마커/);
-  assert.throws(() => syncTokenDocumentation(sources, `${markdown}\n<!-- generated:token-colors:start -->`), /마커/);
   assert.throws(() => syncTokenDocumentation(sources, `${markdown}\n<!-- generated:style-colors:end -->`), /마커/);
   assert.throws(() => syncTokenDocumentation(sources, `${markdown}\n<!-- generated:style-scales:start -->`), /마커/);
 });

@@ -1094,7 +1094,7 @@ caption.sr-only {
 }
 .slider-field.is-disabled .slider-label,
 .slider-field.is-disabled .range-ends {
-  color: var(--disabled-text);
+  color: var(--text-disabled);
 }
 .slider-helper {
   margin-top: var(--space-02);
@@ -1486,7 +1486,7 @@ caption.sr-only {
 }
 .form-pattern-error:not(:empty) {
   margin-top: calc(var(--space-unit) * 1.5);
-  color: var(--danger-text);
+  color: var(--text-danger);
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
 }
@@ -1534,7 +1534,7 @@ caption.sr-only {
 }
 .form-pattern-upload:disabled {
   background: var(--surface);
-  color: var(--disabled-text);
+  color: var(--text-disabled);
   cursor: not-allowed;
 }
 .form-pattern-disabled-note {
@@ -1566,7 +1566,7 @@ caption.sr-only {
     padding-top: var(--space-06);
   }
 }
-/* theme.css documentation rules */
+/* Theme documentation rules */
 .sidebar,
 .docs-topbar {
   background: var(--canvas);

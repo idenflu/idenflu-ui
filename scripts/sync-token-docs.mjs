@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { componentStyles, readTokenStyles } from '../packages/react/scripts/styles.mjs';
+import { componentStyles } from '../packages/react/scripts/styles.mjs';
 import { updateSiteGuide } from './sync-site-guide.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -53,27 +53,6 @@ export const scaleRoles = [
   ['--shadow-popup', 'Popover·DropdownMenu·날짜 팝업'],
   ['--shadow-toast', 'Toast'],
   ['--shadow-dialog', 'Dialog·Drawer'],
-];
-
-// Values of the separately published tokens.css, scheduled for removal. Its :root
-// rules override the styles.css defaults in apps that still import it.
-const compatibilityMarkers = ['<!-- generated:token-colors:start -->', '<!-- generated:token-colors:end -->'];
-export const compatibilityRoles = [
-  ['--canvas'],
-  ['--surface-raised'],
-  ['--surface'],
-  ['--surface-hover'],
-  ['--surface-pressed'],
-  ['--text'],
-  ['--text-secondary'],
-  ['--text-muted'],
-  ['--border'],
-  ['--border-subtle'],
-  ['--divider'],
-  ['--border-control', '--control-border'],
-  ['--border-control-hover', '--control-border-hover'],
-  ['--primary'],
-  ['--primary-control', '--primary'],
 ];
 
 const themes = ['light', 'dark'];
@@ -165,27 +144,6 @@ export function renderStyleScaleTable(css) {
   ].join('\n');
 }
 
-/** The compatibility table: tokens.css values and where they differ from styles.css. */
-export function renderTokenColorTable(tokenCss, styleCss) {
-  const legacy = rootTokens(tokenCss), current = rootTokens(styleCss);
-  const difference = (name, publicName) => {
-    const changed = themes.flatMap(theme => {
-      const value = resolveColor(current[theme], publicName);
-      const label = theme === 'light' ? 'Light' : 'Dark';
-      if (value === undefined) return [`${label} 정의 없음`];
-      return value === requiredColor(legacy[theme], name) ? [] : [`${label} \`${value}\``];
-    });
-    const prefix = publicName === name ? '' : `\`${publicName}\` `;
-    return changed.length ? `${prefix}${changed.join(' · ')}` : `${prefix}같음`;
-  };
-  return [
-    '| 토큰 | Light | Dark | styles.css 기본값과 차이 |',
-    '| --- | --- | --- | --- |',
-    ...compatibilityRoles.map(([name, publicName = name]) =>
-      `| \`${name}\` | \`${requiredColor(legacy.light, name)}\` | \`${requiredColor(legacy.dark, name)}\` | ${difference(name, publicName)} |`),
-  ].join('\n');
-}
-
 function replaceBlock(markdown, [start, end], content) {
   const first = markdown.indexOf(start), last = markdown.indexOf(end);
   if (first < 0 || last < first || markdown.indexOf(start, first + start.length) >= 0 || markdown.indexOf(end, last + end.length) >= 0) {
@@ -195,15 +153,14 @@ function replaceBlock(markdown, [start, end], content) {
 }
 
 /** Replace only the owned tables so handwritten API examples remain untouched. */
-export function syncTokenDocumentation({ styleCss, tokenCss }, markdown) {
+export function syncTokenDocumentation({ styleCss }, markdown) {
   const withStyles = replaceBlock(markdown, styleMarkers, renderStyleColorTable(styleCss));
-  const withScales = replaceBlock(withStyles, scaleMarkers, renderStyleScaleTable(styleCss));
-  return replaceBlock(withScales, compatibilityMarkers, renderTokenColorTable(tokenCss, styleCss));
+  return replaceBlock(withStyles, scaleMarkers, renderStyleScaleTable(styleCss));
 }
 
 export function checkTokenDocumentation(sources, markdown) {
   if (syncTokenDocumentation(sources, markdown) !== markdown) {
-    throw new Error('토큰 문서가 공개 스타일 또는 호환 토큰과 다릅니다. npm run docs:tokens를 실행하세요.');
+    throw new Error('토큰 문서가 공개 스타일과 다릅니다. npm run docs:tokens를 실행하세요.');
   }
 }
 
@@ -214,11 +171,7 @@ export async function readPublicStyleTokens(packageDirectory = packageRoot) {
 }
 
 export async function readColorSources(packageDirectory = packageRoot) {
-  return {
-    styleCss: await readPublicStyleTokens(packageDirectory),
-    // Only this documentation table reads the deprecated artifact, to show its compatibility values.
-    tokenCss: await readTokenStyles(packageDirectory),
-  };
+  return { styleCss: await readPublicStyleTokens(packageDirectory) };
 }
 
 /** Generated reference values: color tables and the docs site guide's document count. */
@@ -230,7 +183,7 @@ async function main() {
   if (check) checkTokenDocumentation(sources, markdown);
   else await writeFile(path, syncTokenDocumentation(sources, markdown));
   await updateSiteGuide({ check });
-  console.log(`공개 스타일 색상·단계, 호환 토큰 색상과 문서 사이트 안내의 문서 수를 ${check ? '확인' : '갱신'}했습니다.`);
+  console.log(`공개 스타일 색상·단계와 문서 사이트 안내의 문서 수를 ${check ? '확인' : '갱신'}했습니다.`);
 }
 
 if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) {

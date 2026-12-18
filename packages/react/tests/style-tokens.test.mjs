@@ -99,7 +99,7 @@ test('layer, motion and shadow scales are root defaults, and shadows have a dark
     const selectors = selectorsOf(name);
     assert.ok(selectors.length, `${name} has a package default`);
     for (const selector of selectors) {
-      // :where() lets an app :root value or the deprecated tokens.css win regardless of order.
+      // :where() lets an app :root value win regardless of import order.
       assert.match(selector, /^:where\(:root(?:\[data-theme="dark"\])?\)$/, `${name} is declared only on the root, not on ${selector}`);
     }
   }

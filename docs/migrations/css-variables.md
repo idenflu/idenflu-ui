@@ -17,7 +17,7 @@
 | `--control-px` | `size` 속성 또는 `--space-unit` | Select 계열의 좌우 여백 | 컨트롤 여백은 크기별 내부 값으로 계산합니다. |
 | `--field-group-background` · `--field-group-radius` · `--field-group-focus` | `--field-bg` · `--control-radius` · `--focus` | 아이콘·버튼이 있는 입력 그룹 | 문서화하지 않은 내부 연결 변수였습니다. |
 
-제거 예정인 `tokens.css`를 함께 불러와도 컴포넌트는 이전 이름을 읽지 않습니다. 해당 파일의 공개 경로와 내용은 그대로 유지합니다. 기준은 [deprecated 스타일](../development/deprecated-styles.md)입니다.
+이전 이름을 선언하던 `tokens.css`는 0.18.0에서 제거했습니다. 앱 CSS에 남은 이전 이름은 아래 표대로 바꿉니다. 제거한 다른 단독 CSS는 [제거한 스타일](../development/deprecated-styles.md)을 확인합니다.
 
 ```css
 /* 이전 */

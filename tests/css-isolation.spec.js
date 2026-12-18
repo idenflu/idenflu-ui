@@ -222,15 +222,6 @@ test('pressed styles apply to ordinary Chip buttons while closable Chip keeps it
   await expect(disabled).toHaveCSS('color', await tokenColor('--text-disabled'));
 });
 
-test('document reset is an explicit opt-in for applications adopting the whole system', async ({ page }) => {
-  await setup(page);
-  await page.addStyleTag({ url: '/packages/react/dist/reset.css' });
-  await addPackageStyles(page);
-  await expect(page.locator('html')).toHaveCSS('font-size', '14px');
-  await expect(page.locator('#host a')).toHaveCSS('text-decoration-line', 'none');
-  await expect(page.locator('#host h1')).toHaveCSS('margin-top', '0px');
-});
-
 for (const variant of ['default', 'divided']) {
   test(`${variant} dialog sections keep spacing and aligned actions with only package CSS`, {tag:['@theme','@mobile']}, async ({ page }, testInfo) => {
     const { Dialog, DialogTitle, DialogContent, DialogActions, Button } = require('../packages/react/dist/index.cjs');
