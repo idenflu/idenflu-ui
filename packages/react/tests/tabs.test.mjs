@@ -187,16 +187,18 @@ test('each close button is placed over its tab\'s end, follows scrolling and hid
     const list=layout(f.node,{tabs:{home:{left:10,top:5,width:60,height:36},first:{left:70,top:5,width:90,height:36},last:{left:200,top:5,width:80,height:36}}});
     await act(async()=>list.dispatchEvent(new Event('scroll')));
     const slot=label=>f.node.querySelector(`[aria-label="${label} 탭 닫기"]`).parentElement;
-    assert.equal(slot('first').style.transform,'translate(60px, 0px)');
+    // The style serializer may drop a zero y offset from translate().
+    const offset=label=>{const [,x,y='0px']=/^translate\(([^,)]+)(?:,\s*([^)]+))?\)$/.exec(slot(label).style.transform)??[];return `${x}, ${y}`;};
+    assert.equal(offset('first'),'60px, 0px');
     assert.equal(slot('first').style.width,'90px');
     assert.equal(slot('first').style.height,'36px');
-    assert.equal(slot('last').style.transform,'translate(190px, 0px)');
+    assert.equal(offset('last'),'190px, 0px');
     assert.equal(slot('disabled').hidden,true,'a tab hidden by page styles hides its close button');
     assert.equal(slot('first').hidden,false);
     layout(f.node,{tabs:{home:{left:-40,top:5,width:60,height:36},first:{left:20,top:5,width:90,height:36},last:{left:150,top:5,width:80,height:36}}});
     await act(async()=>list.dispatchEvent(new Event('scroll')));
-    assert.equal(slot('first').style.transform,'translate(10px, 0px)','scrolling the tablist moves the close buttons with their tabs');
-    assert.equal(slot('last').style.transform,'translate(140px, 0px)');
+    assert.equal(offset('first'),'10px, 0px','scrolling the tablist moves the close buttons with their tabs');
+    assert.equal(offset('last'),'140px, 0px');
   }finally{await f.dispose();}
 });
 

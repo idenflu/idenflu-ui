@@ -6,9 +6,9 @@ import {JSDOM} from 'jsdom';
 const dom=new JSDOM('<!doctype html><html><body></body></html>',{url:'http://localhost/',pretendToBeVisual:true});
 for(const name of ['window','document','navigator','HTMLElement','HTMLInputElement','Node','Event','MouseEvent','KeyboardEvent'])Object.defineProperty(globalThis,name,{configurable:true,value:dom.window[name]});
 // jsdom has no DataTransfer constructor. Back it with a real FileList so input.files and FormData see the files.
-const {implSymbol}=createRequire(import.meta.url)('jsdom/lib/jsdom/living/generated/utils.js');
+const {implForWrapper}=createRequire(import.meta.url)('jsdom/lib/generated/idl/webidl2js-api.js');
 class DataTransfer{
-  constructor(){const holder=document.createElement('input');holder.type='file';this.files=holder.files;this.items={add:file=>{this.files[implSymbol].push(file[implSymbol]);}};}
+  constructor(){const holder=document.createElement('input');holder.type='file';this.files=holder.files;this.items={add:file=>{implForWrapper(this.files).push(implForWrapper(file));}};}
 }
 Object.defineProperty(globalThis,'DataTransfer',{configurable:true,value:DataTransfer});
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
