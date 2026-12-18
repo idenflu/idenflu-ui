@@ -10,6 +10,19 @@ import {
   pickerPopupStyle,
   usePickerPopup,
 } from "../../shared/use-picker-popup";
+import { TimeColumns } from "./TimeColumns";
+import {
+  assertTimeSteps,
+  pad,
+  parseTime,
+  secondBounds,
+  snapSecond,
+  stepValues,
+  timeText,
+  type TimeUnit,
+} from "./time-utils";
+
+type Candidate = { prefix: string; first: number; last: number };
 
 export type TimeValue = string | null;
 export interface TimePickerProps {
@@ -43,26 +56,6 @@ const rootClasses = cva("idsField-root idsTimePicker-root", {
   },
 });
 
-const pad = (value: number) => String(value).padStart(2, "0");
-function parseTime(value: string, showSeconds = false) {
-  const text = value.trim();
-  const match =
-    text.match(
-      showSeconds ? /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/ : /^(\d{1,2}):(\d{2})$/
-    ) ||
-    text.match(showSeconds ? /^(\d{2})(\d{2})(\d{2})?$/ : /^(\d{2})(\d{2})$/);
-  if (!match) return null;
-  const hour = Number(match[1]),
-    minute = Number(match[2]),
-    second = Number(match[3] ?? 0);
-  if (hour > 23 || minute > 59 || second > 59) return null;
-  return {
-    hour,
-    minute,
-    second,
-    key: `${pad(hour)}:${pad(minute)}${showSeconds ? `:${pad(second)}` : ""}`,
-  };
-}
 /** Local 24-hour time. Popup choices are pending until explicit confirmation. */
 export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
   function TimePicker(
@@ -91,24 +84,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
     },
     ref
   ) {
-    if (
-      !Number.isInteger(minuteStep) ||
-      minuteStep < 1 ||
-      minuteStep > 60 ||
-      60 % minuteStep !== 0
-    )
-      throw new RangeError(
-        "minuteStep은 60을 나누어떨어지게 하는 양의 정수여야 합니다."
-      );
-    if (
-      !Number.isInteger(secondStep) ||
-      secondStep < 1 ||
-      secondStep > 60 ||
-      60 % secondStep !== 0
-    )
-      throw new RangeError(
-        "secondStep은 60을 나누어떨어지게 하는 양의 정수여야 합니다."
-      );
+    assertTimeSteps(minuteStep, secondStep);
     const normalized = (value: TimeValue) =>
       parseTime(value ?? "", showSeconds)?.key ?? null;
     const display = (value: TimeValue) => normalized(value) ?? value ?? "";
@@ -162,9 +138,9 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
           showSeconds ? "HH:mm:ss" : "HH:mm"
         } 형식으로 입력해주세요.`;
       if (parsed.minute % minuteStep !== 0)
-        return `분은 ${minuteStep}분 단위로 입력해주세요.`;
+        return timeText.minuteUnit(minuteStep);
       if (showSeconds && parsed.second % secondStep !== 0)
-        return `초는 ${secondStep}초 단위로 입력해주세요.`;
+        return timeText.secondUnit(secondStep);
       if ((lower && parsed.key < lower) || (upper && parsed.key > upper))
         return "허용된 시간 범위를 확인해주세요.";
       return "";
@@ -173,54 +149,34 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
     const candidates = React.useMemo(
       () =>
         Array.from({ length: 24 }, (_, hour) =>
-          Array.from({ length: 60 / minuteStep }, (_, index) => {
-            const prefix = `${pad(hour)}:${pad(index * minuteStep)}`;
-            const floor =
+          stepValues(minuteStep).map((minute): Candidate | null => {
+            const prefix = `${pad(hour)}:${pad(minute)}`;
+            const bounds = secondBounds(
               lower && lower.slice(0, 5) === prefix
                 ? Number(lower.slice(6) || 0)
-                : 0;
-            const ceiling =
+                : 0,
               upper && upper.slice(0, 5) === prefix
                 ? Number(upper.slice(6) || 0)
-                : 59;
-            const first = showSeconds
-              ? Math.ceil(floor / secondStep) * secondStep
-              : 0;
-            const last = showSeconds
-              ? Math.floor(ceiling / secondStep) * secondStep
-              : 0;
+                : 59,
+              secondStep,
+              showSeconds
+            );
             if (
               (lower && prefix < lower.slice(0, 5)) ||
               (upper && prefix > upper.slice(0, 5)) ||
-              first > last
+              bounds.first > bounds.last
             )
               return null;
-            return { prefix, first, last };
+            return { prefix, ...bounds };
           })
         )
           .flat()
-          .filter(
-            (item): item is { prefix: string; first: number; last: number } =>
-              item !== null
-          ),
+          .filter((item): item is Candidate => item !== null),
       [lower, upper, minuteStep, showSeconds, secondStep]
     );
-    const candidateValue = (
-      candidate: { prefix: string; first: number; last: number },
-      preferred = 0
-    ) =>
+    const candidateValue = (candidate: Candidate, preferred = 0) =>
       candidate.prefix +
-      (showSeconds
-        ? `:${pad(
-            Math.max(
-              candidate.first,
-              Math.min(
-                candidate.last,
-                Math.ceil(preferred / secondStep) * secondStep
-              )
-            )
-          )}`
-        : "");
+      (showSeconds ? `:${pad(snapSecond(preferred, candidate, secondStep))}` : "");
     const isCandidate = (value: TimeValue) => !!value && !validate(value);
     const close = (restore = false) => {
       setOpen(false);
@@ -338,14 +294,6 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
     const hours = [
       ...new Set(candidates.map((item) => Number(item.prefix.slice(0, 2)))),
     ];
-    const minutes = Array.from(
-      { length: 60 / minuteStep },
-      (_, index) => index * minuteStep
-    );
-    const seconds = Array.from(
-      { length: 60 / secondStep },
-      (_, index) => index * secondStep
-    );
     const availableMinutes = candidates
       .filter((item) => Number(item.prefix.slice(0, 2)) === selected?.hour)
       .map((item) => Number(item.prefix.slice(3, 5)));
@@ -353,13 +301,13 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       (item) => item.prefix === panel?.slice(0, 5)
     );
     const availableSeconds = selectedCandidate
-      ? seconds.filter(
+      ? stepValues(secondStep).filter(
           (second) =>
             second >= selectedCandidate.first &&
             second <= selectedCandidate.last
         )
       : [];
-    const choose = (kind: "hour" | "minute" | "second", number: number) => {
+    const choose = (kind: TimeUnit, number: number) => {
       if (kind === "second" && selectedCandidate) {
         setPanel(candidateValue(selectedCandidate, number));
         return;
@@ -378,47 +326,6 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       setPanel(
         candidate ? candidateValue(candidate, selected?.second ?? 0) : null
       );
-    };
-    const timeKeyDown = (
-      event: React.KeyboardEvent<HTMLButtonElement>,
-      kind: "hour" | "minute" | "second",
-      number: number
-    ) => {
-      if (
-        !["ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"].includes(
-          event.key
-        )
-      )
-        return;
-      const choices =
-        kind === "hour"
-          ? hours
-          : kind === "minute"
-          ? availableMinutes
-          : availableSeconds;
-      if (!choices.length) return;
-      event.preventDefault();
-      const index = Math.max(0, choices.indexOf(number));
-      const offset =
-        event.key === "ArrowUp"
-          ? -1
-          : event.key === "ArrowDown"
-          ? 1
-          : event.key === "PageUp"
-          ? -5
-          : 5;
-      const next =
-        choices[
-          event.key === "Home"
-            ? 0
-            : event.key === "End"
-            ? choices.length - 1
-            : Math.max(0, Math.min(choices.length - 1, index + offset))
-        ];
-      choose(kind, next);
-      event.currentTarget.parentElement
-        ?.querySelector<HTMLButtonElement>(`[data-time-value="${next}"]`)
-        ?.focus();
     };
     const described =
       [
@@ -538,69 +445,22 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
                   popup.current?.focus({ preventScroll: true });
               }}
             >
-              <div
-                className="idsTimePicker-panel"
-                data-show-seconds={showSeconds || undefined}
-              >
-                {(showSeconds
-                  ? (["hour", "minute", "second"] as const)
-                  : (["hour", "minute"] as const)
-                ).map((kind) => {
-                  const label =
-                    kind === "hour" ? "시" : kind === "minute" ? "분" : "초";
-                  const choices =
-                    kind === "hour"
-                      ? Array.from({ length: 24 }, (_, index) => index)
-                      : kind === "minute"
-                      ? minutes
-                      : seconds;
-                  const enabled =
-                    kind === "hour"
-                      ? hours
-                      : kind === "minute"
-                      ? availableMinutes
-                      : availableSeconds;
-                  const current =
-                    kind === "hour"
-                      ? selected?.hour
-                      : kind === "minute"
-                      ? selected?.minute
-                      : selected?.second;
-                  const focusValue =
-                    current !== undefined && enabled.includes(current)
-                      ? current
-                      : enabled[0];
-                  return (
-                    <div className="idsTimePicker-column" key={kind}>
-                      <span className="idsTimePicker-columnLabel">{label}</span>
-                      <div
-                        className="idsTimePicker-list"
-                        role="listbox"
-                        aria-label={label}
-                      >
-                        {choices.map((number) => (
-                          <button
-                            type="button"
-                            role="option"
-                            className="idsTimePicker-option"
-                            key={number}
-                            data-time-value={number}
-                            aria-selected={number === current}
-                            disabled={!enabled.includes(number)}
-                            tabIndex={number === focusValue ? 0 : -1}
-                            onClick={() => choose(kind, number)}
-                            onKeyDown={(event) =>
-                              timeKeyDown(event, kind, number)
-                            }
-                          >
-                            {pad(number)}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              <TimeColumns
+                showSeconds={showSeconds}
+                minuteStep={minuteStep}
+                secondStep={secondStep}
+                enabled={{
+                  hour: hours,
+                  minute: availableMinutes,
+                  second: availableSeconds,
+                }}
+                selected={{
+                  hour: selected?.hour,
+                  minute: selected?.minute,
+                  second: selected?.second,
+                }}
+                onSelect={choose}
+              />
               {!candidates.length && (
                 <p className="idsTimePicker-empty" role="status">
                   선택 가능한 시간이 없습니다.
@@ -613,7 +473,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
                   size="sm"
                   onClick={() => close(true)}
                 >
-                  취소
+                  {timeText.cancel}
                 </Button>
                 <Button
                   size="sm"
@@ -622,7 +482,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
                     if (panel && publish(panel)) close(true);
                   }}
                 >
-                  확인
+                  {timeText.confirm}
                 </Button>
               </div>
             </div>
