@@ -3,6 +3,8 @@ import { cva } from "class-variance-authority";
 import { Icon } from "../icon/Icon";
 import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
+import { type BaseField } from "../../shared/field-types";
+import { fieldValidityMessage, hasFieldError } from "../../shared/field-error";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useFormReset } from "../../shared/use-form-reset";
@@ -27,10 +29,7 @@ import {
 type Candidate = { prefix: string; first: number; last: number };
 
 export type TimeValue = string | null;
-export interface TimePickerProps {
-  label: React.ReactNode;
-  id?: string;
-  name?: string;
+export interface TimePickerProps extends BaseField {
   value?: TimeValue;
   defaultValue?: TimeValue;
   onValueChange?: (value: TimeValue) => void;
@@ -39,21 +38,13 @@ export interface TimePickerProps {
   minuteStep?: number;
   showSeconds?: boolean;
   secondStep?: number;
-  size?: "sm" | "md" | "lg";
-  disabled?: boolean;
-  readOnly?: boolean;
-  required?: boolean;
-  helperText?: React.ReactNode;
-  error?: string;
-  className?: string;
-  "aria-describedby"?: string;
-  "aria-invalid"?: React.AriaAttributes["aria-invalid"];
   /** Field style. fill gives the input and clock button a filled background with a transparent border until hover or focus. The time panel keeps its style. Defaults to "default". */
   variant?: "default" | "fill";
 }
 
 const rootClasses = cva("idsField-root idsTimePicker-root", {
   variants: {
+    hideLabel: { true: "idsField-labelHidden", false: null },
     variant: { default: null, fill: "idsField-fill" },
   },
 });
@@ -63,6 +54,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
   function TimePicker(
     {
       label,
+      hideLabel = false,
       id,
       name,
       value,
@@ -80,6 +72,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       helperText,
       error: externalError,
       className,
+      classNames,
       "aria-describedby": describedBy,
       "aria-invalid": ariaInvalid,
       variant = "default",
@@ -122,8 +115,10 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       display(controlled ? value : defaultValue)
     );
     const [internalError, setError] = React.useState("");
-    const error = externalError || internalError;
-    const invalid = !!error || ariaInvalid === true || ariaInvalid === "true";
+    const error = hasFieldError(externalError) ? externalError : internalError;
+    const showError = hasFieldError(error);
+    const invalid = showError || ariaInvalid === true || ariaInvalid === "true";
+    const externalValidity = fieldValidityMessage(externalError);
     const [open, setOpen] = React.useState(false);
     const [panel, setPanel] = React.useState<TimeValue>(null);
     const root = React.useRef<HTMLDivElement>(null),
@@ -212,10 +207,10 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       if (disabled || readOnly) setOpen(false);
     }, [disabled, readOnly]);
     React.useEffect(() => {
-      input.current?.setCustomValidity(externalError || validate(draft));
+      input.current?.setCustomValidity(externalValidity || validate(draft));
     }, [
       draft,
-      externalError,
+      externalValidity,
       required,
       min,
       max,
@@ -321,16 +316,24 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       [
         describedBy,
         helperText != null && `${base}-help`,
-        error && `${base}-error`,
+        showError && `${base}-error`,
       ]
         .filter(Boolean)
         .join(" ") || undefined;
 
     return (
-      <div className={rootClasses({ variant, className })} data-size={size}>
-        <label className="idsField-label" htmlFor={base}>
+      <div
+        className={rootClasses({ hideLabel, variant, className })}
+        data-size={size}
+      >
+        <label
+          className={`idsField-label${
+            classNames?.label ? ` ${classNames.label}` : ""
+          }`}
+          htmlFor={base}
+        >
           {label}
-          {required && <RequiredMark />}
+          {required && !hideLabel && <RequiredMark />}
         </label>
         <div
           className="idsControl idsField-body idsDatePicker-body"
@@ -349,7 +352,9 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
             <input
               ref={input}
               id={base}
-              className="idsField-input"
+              className={`idsField-input${
+                classNames?.input ? ` ${classNames.input}` : ""
+              }`}
               type="text"
               inputMode="numeric"
               autoComplete="off"
@@ -374,7 +379,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
               onCompositionEnd={() => {
                 composing.current = false;
               }}
-              onInvalid={() => setError(externalError || validate(draft))}
+              onInvalid={() => setError(validate(draft))}
               onKeyDown={(event) => {
                 if (
                   event.nativeEvent.isComposing ||
@@ -479,13 +484,20 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
           )}
         </div>
         {helperText != null && (
-          <p className="idsField-helper" id={`${base}-help`}>
+          <p
+            className={`idsField-helper${
+              classNames?.helperText ? ` ${classNames.helperText}` : ""
+            }`}
+            id={`${base}-help`}
+          >
             {helperText}
           </p>
         )}
-        {error && (
+        {showError && (
           <p
-            className="idsField-helper idsField-error"
+            className={`idsField-helper idsField-error${
+              classNames?.error ? ` ${classNames.error}` : ""
+            }`}
             id={`${base}-error`}
             role="status"
           >

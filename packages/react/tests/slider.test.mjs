@@ -23,12 +23,13 @@ async function mount(element) {
 }
 
 test('without label the Slider stays a bare range input named by aria-label', async () => {
-  const f = await mount(h(Slider, { 'aria-label': '볼륨', className: 'volume', defaultValue: 30 }));
+  const f = await mount(h(Slider, { 'aria-label': '볼륨', className: 'volume', classNames: { input: 'volume-input' }, defaultValue: 30 }));
   try {
     const input = f.node.firstElementChild;
     assert.equal(input.tagName, 'INPUT');
     assert.equal(input.type, 'range');
-    assert.equal(input.className, 'idsSlider-root idsControl volume');
+    // Without a label the input is the outermost element, so className and classNames.input meet there.
+    assert.equal(input.className, 'idsSlider-root idsControl volume volume-input');
     assert.equal(input.getAttribute('aria-label'), '볼륨');
     assert.equal(input.hasAttribute('id'), false);
     assert.equal(f.node.querySelector('label'), null);
@@ -36,19 +37,22 @@ test('without label the Slider stays a bare range input named by aria-label', as
 });
 
 test('label renders the shared field label linked to the input, and hideLabel keeps it for assistive technology', async () => {
+  const ref = React.createRef();
   const f = await mount(h('div', null,
-    h(Slider, { label: h('span', null, '진행률'), className: 'progress', defaultValue: 40 }),
+    h(Slider, { ref, label: h('span', null, '진행률'), className: 'progress', classNames: { label: 'progress-label', input: 'progress-input' }, defaultValue: 40 }),
     h(Slider, { id: 'brightness', label: '밝기', hideLabel: true, size: 'lg' }),
     h(Slider, { label: '보이는 이름', 'aria-label': '직접 지정한 이름' })));
   try {
     const [visible, hidden, overridden] = f.node.querySelectorAll('.idsSlider-field');
     const input = visible.querySelector('input'), label = visible.querySelector('label');
-    assert.ok(visible.matches('.idsField-root.idsSlider-field:not(.idsField-labelHidden)'));
-    assert.equal(visible.firstElementChild, label);
-    assert.ok(label.classList.contains('idsField-label'));
-    assert.equal(label.control, input);
+    // With a label, className moves to the outer field like other fields; the ref stays on the input.
+    assert.ok(visible.matches('.idsField-root.idsSlider-field.progress:not(.idsField-labelHidden)'));
+    assert.ok(visible.firstElementChild === label);
+    assert.deepEqual([...label.classList], ['idsField-label', 'progress-label']);
+    assert.ok(label.control === input);
+    assert.ok(ref.current === input);
     assert.ok(input.id);
-    assert.equal(input.className, 'idsSlider-root idsControl progress');
+    assert.equal(input.className, 'idsSlider-root idsControl progress-input');
     assert.equal(input.value, '40');
 
     const hiddenLabel = hidden.querySelector('label'), hiddenInput = hidden.querySelector('input');

@@ -22,6 +22,7 @@ export function APIReference() {
           ["side", "right", "패널이 열리는 가장자리입니다. right·left·top·bottom."],
           ["size", "md", "좌우 패널은 너비, 위아래 패널은 높이입니다. sm(320px)·md(480px)·lg(640px)·full 또는 픽셀 숫자입니다."],
           ["variant", "default", "divided는 머리글 아래와 동작 영역 위에 구분선을 둡니다."],
+          ["ref", "undefined", "실제 dialog 요소를 가리킵니다. 열고 닫기는 open으로 제어합니다."],
         ]}
       />
       <ReferenceTable

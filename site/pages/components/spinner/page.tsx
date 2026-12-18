@@ -44,7 +44,7 @@ export function SpinnerDemos() {
       <Section id="spinner-sizes" title="사이즈" description="주변 요소의 크기에 맞춰 선택합니다.">
         <Grid
           columns={{ base: 1, sm: 3 }}
-          gap={6}
+          gap={24}
           alignItems="start"
           className="site-size-grid"
         >

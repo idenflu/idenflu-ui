@@ -316,7 +316,7 @@ export function FilterGrid() {
 export function DataGridReference() {
   return <>
     <Section id="data-grid-props" title="속성 · DataGridProps<T>" className="site-grid-reference" description="필수 데이터부터 상태·표시·내보내기까지 실제 지원하는 속성입니다. 이벤트 콜백의 타입과 연결 방법은 아래 이벤트 표에서 확인하세요.">
-      <p className="site-grid-reference-notes">기본값이 undefined인 선택 속성은 생략할 수 있습니다. 제어 속성은 부모 값이 우선하고, default 속성은 최초 비제어 상태에만 적용됩니다.</p>
+      <p className="site-grid-reference-notes">기본값이 undefined인 선택 속성은 생략할 수 있습니다. 제어 속성은 부모 값이 우선하고, default 속성은 최초 비제어 상태에만 적용됩니다. ref는 그리드의 루트 div를 가리킵니다.</p>
       <p className="site-grid-reference-notes">{publicAPINote}</p>
       <PropertyTable title="데이터와 조회 상태" contracts="DataGrid<T>" rows={dataProps} />
       <PropertyTable title="검색·정렬·선택 상태" contracts="DataGrid<T>" rows={stateProps} />

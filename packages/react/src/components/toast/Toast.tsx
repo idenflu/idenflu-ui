@@ -31,7 +31,10 @@ const toastClasses = cva("idsToast-root", {
   },
 });
 
-export const Toast = ({
+export const Toast = React.forwardRef<
+  HTMLDivElement,
+  ToastProps
+>(function Toast({
   children,
   severity = "info",
   variant = "default",
@@ -42,7 +45,7 @@ export const Toast = ({
   className,
   role,
   ...props
-}: ToastProps) => {
+}, ref) {
   const { toast: text } = useLocale().messages;
   const indicator =
     icon === undefined ? <Icon name={feedbackIconNames[severity]} /> : icon;
@@ -51,6 +54,7 @@ export const Toast = ({
     <div
       aria-atomic="true"
       {...props}
+      ref={ref}
       role={role || (severity === "danger" ? "alert" : "status")}
       className={toastClasses({ severity, variant, className })}
     >
@@ -72,4 +76,4 @@ export const Toast = ({
       )}
     </div>
   );
-};
+});

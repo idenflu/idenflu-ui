@@ -42,7 +42,7 @@ function App() {
       >
         <Card>
           <h2>입력</h2>
-          <Grid gap={5} style={{ marginTop: 20 }}>
+          <Grid gap={20} style={{ marginTop: 20 }}>
             <TextField
               label="프로젝트 주소"
               prefix="idenflu.app /"
@@ -62,7 +62,7 @@ function App() {
         </Card>
         <Card>
           <h2>선택과 탐색</h2>
-          <Grid gap={5} style={{ marginTop: 20 }}>
+          <Grid gap={20} style={{ marginTop: 20 }}>
             <Select label="담당 팀" options={options} defaultValue="design" />
             <MultiSelect
               label="참여 팀"

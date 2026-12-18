@@ -16,7 +16,7 @@ export function StateDemos() {
       >
         <Grid
           columns={{ base: 1, sm: 3 }}
-          gap={6}
+          gap={24}
           alignItems="start"
           className="site-size-grid"
         >
@@ -70,8 +70,8 @@ export function StateDemos() {
       >
         <Grid
           columns={{ base: 1, sm: 2 }}
-          rowGap={6}
-          columnGap={8}
+          rowGap={24}
+          columnGap={32}
           alignItems="start"
           className="site-field-grid"
         >
@@ -88,7 +88,7 @@ export function StateDemos() {
           <TextField
             label="포커스"
             defaultValue="김민수"
-            className="is-focused"
+            classNames={{ input: "is-focused" }}
             helperText="키보드 포커스의 외곽선을 미리 보여줍니다."
           />
           <TextField

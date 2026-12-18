@@ -3,6 +3,7 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { type BaseField } from "../../shared/field-types";
+import { fieldValidityMessage, hasFieldError } from "../../shared/field-error";
 import { type Alignment } from "../../shared/types";
 import { useControlFormReset } from "../../shared/use-control-form-reset";
 import { KeyboardArrowDownIcon, KeyboardArrowUpIcon } from "../../icons";
@@ -103,6 +104,7 @@ const rootClasses = cva("idsField-root", {
       top: null,
       left: "idsField-horizontal idsControl",
     },
+    hideLabel: { true: "idsField-labelHidden", false: null },
     alignment: {
       start: "idsField-alignStart",
       center: "idsField-alignCenter",
@@ -116,6 +118,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
   function NumberField(
     {
       label,
+      hideLabel = false,
       id,
       name,
       disabled,
@@ -125,6 +128,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       helperText,
       error: externalError,
       className,
+      classNames,
       "aria-describedby": describedBy,
       "aria-invalid": ariaInvalid,
       value,
@@ -147,6 +151,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
   ) {
     const size = useControlSize(sizeProp);
     const text = useLocale().messages.numberField;
+    const effectiveLabelPosition = hideLabel ? "top" : labelPosition;
     const uid = React.useId();
     const inputId = id || `number-${uid}`;
     const places = Number.isInteger(decimals)
@@ -171,8 +176,9 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       formatNumberDraft(initial, places, grouping)
     );
     const [internalError, setError] = React.useState("");
-    const error = externalError || internalError;
-    const invalid = !!error || ariaInvalid === true || ariaInvalid === "true";
+    const error = hasFieldError(externalError) ? externalError : internalError;
+    const showError = hasFieldError(error);
+    const invalid = showError || ariaInvalid === true || ariaInvalid === "true";
     const composing = React.useRef(false);
     const inputRef = React.useRef<HTMLInputElement>(null);
     React.useImperativeHandle(ref, () => inputRef.current!);
@@ -227,11 +233,14 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       required && number.empty
         ? text.required
         : number.error || boundsError(number);
+    const externalValidity = fieldValidityMessage(externalError);
     React.useEffect(() => {
       inputRef.current?.setCustomValidity(
-        externalError || validate(parseNumber(draft, places, grouping, text)) || ""
+        externalValidity ||
+          validate(parseNumber(draft, places, grouping, text)) ||
+          ""
       );
-    }, [draft, places, grouping, min, max, required, externalError, text]);
+    }, [draft, places, grouping, min, max, required, externalValidity, text]);
     const commit = () => {
       if (composing.current || disabled || readOnly) return;
       const result = parseNumber(draft, places, grouping, text);
@@ -280,18 +289,29 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
         helperText && helperId,
         suffixId,
         unit && `${inputId}-unit`,
-        error && errorId,
+        showError && errorId,
       ]
         .filter(Boolean)
         .join(" ") || undefined;
     return (
       <div
-        className={rootClasses({ labelPosition, alignment, variant, className })}
-        data-size={labelPosition === "left" ? size : undefined}
+        className={rootClasses({
+          labelPosition: effectiveLabelPosition,
+          hideLabel,
+          alignment,
+          variant,
+          className,
+        })}
+        data-size={effectiveLabelPosition === "left" ? size : undefined}
       >
-        <label htmlFor={inputId} className="idsField-label">
+        <label
+          htmlFor={inputId}
+          className={`idsField-label${
+            classNames?.label ? ` ${classNames.label}` : ""
+          }`}
+        >
           {label}
-          {required && <RequiredMark />}
+          {required && !hideLabel && <RequiredMark />}
         </label>
         <div className="idsField-body">
           <div className="idsControl idsField-group" data-size={size}>
@@ -313,7 +333,9 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
               type="text"
               role="spinbutton"
               inputMode={places ? "decimal" : "numeric"}
-              className="idsField-input"
+              className={`idsField-input${
+                classNames?.input ? ` ${classNames.input}` : ""
+              }`}
               value={draft}
               disabled={disabled}
               readOnly={readOnly}
@@ -347,7 +369,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
               }
               onChange={(event) => {
                 setDraft(event.target.value);
-                if (error) setError("");
+                if (internalError) setError("");
               }}
               onBlur={() => {
                 focusPointer.current = null;
@@ -463,9 +485,25 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
               </button>
             </div>
           </div>
-          {helperText && <p id={helperId} className="idsField-helper">{helperText}</p>}
-          {error && (
-            <p id={errorId} className="idsField-helper idsField-error">{error}</p>
+          {helperText && (
+            <p
+              id={helperId}
+              className={`idsField-helper${
+                classNames?.helperText ? ` ${classNames.helperText}` : ""
+              }`}
+            >
+              {helperText}
+            </p>
+          )}
+          {showError && (
+            <p
+              id={errorId}
+              className={`idsField-helper idsField-error${
+                classNames?.error ? ` ${classNames.error}` : ""
+              }`}
+            >
+              {error}
+            </p>
           )}
         </div>
       </div>

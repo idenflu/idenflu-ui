@@ -37,7 +37,10 @@ const slidesClasses = cva("idsSlides-root");
 const slideTitleClasses = cva("idsSlides-title");
 const slideDescriptionClasses = cva("idsSlides-description");
 
-export const Slides = ({
+export const Slides = React.forwardRef<
+  HTMLElement,
+  SlidesProps
+>(function Slides({
   slides,
   label: labelProp,
   index: indexProp,
@@ -45,7 +48,7 @@ export const Slides = ({
   onIndexChange,
   className,
   height,
-}: SlidesProps) => {
+}, ref) {
   const text = useLocale().messages.slides;
   const label = labelProp ?? text.label;
   const [internalIndex, setInternalIndex] = React.useState(defaultIndex);
@@ -71,6 +74,7 @@ export const Slides = ({
 
   return (
     <section
+      ref={ref}
       className={slidesClasses({ className })}
       aria-label={label}
       aria-roledescription={text.roleDescription}
@@ -109,41 +113,49 @@ export const Slides = ({
       </div>
     </section>
   );
-};
+});
 
-export const SlideTitle = ({
+export const SlideTitle = React.forwardRef<
+  HTMLHeadingElement,
+  SlideTitleProps
+>(function SlideTitle({
   as: Heading = "h3",
   size = "heading",
   weight = "semibold",
   align,
   className,
   ...props
-}: SlideTitleProps) => {
+}, ref) {
   return (
     <Heading
       {...props}
+      ref={ref}
       className={slideTitleClasses({ className })}
       data-text-size={size}
       data-text-weight={weight}
       data-text-align={align}
     />
   );
-};
+});
 
-export const SlideDescription = ({
+export const SlideDescription = React.forwardRef<
+  HTMLParagraphElement,
+  SlideDescriptionProps
+>(function SlideDescription({
   size = "body",
   weight = "regular",
   align,
   className,
   ...props
-}: SlideDescriptionProps) => {
+}, ref) {
   return (
     <p
       {...props}
+      ref={ref}
       className={slideDescriptionClasses({ className })}
       data-text-size={size}
       data-text-weight={weight}
       data-text-align={align}
     />
   );
-};
+});

@@ -39,16 +39,20 @@ const menuItemClasses = cva("idsDropdownMenu-item idsControl", {
 });
 
 /** Item icons are decorative; children provide the accessible name. */
-export const DropdownMenuItem = ({
+export const DropdownMenuItem = React.forwardRef<
+  HTMLButtonElement,
+  DropdownMenuItemProps
+>(function DropdownMenuItem({
   value,
   children,
   disabled,
   icon,
   color = "default",
-}: DropdownMenuItemProps) => {
+}, ref) {
   const menu = React.useContext(MenuContext);
   return (
     <button
+      ref={ref}
       type="button"
       role="menuitem"
       tabIndex={-1}
@@ -65,7 +69,7 @@ export const DropdownMenuItem = ({
       {children}
     </button>
   );
-};
+});
 
 /** Item label for typeahead, without the decorative icon. */
 const itemText = (item: HTMLElement) =>
@@ -81,20 +85,26 @@ const itemText = (item: HTMLElement) =>
     .trim()
     .toLocaleLowerCase();
 
-export const DropdownMenuDivider = () => {
-  return <Divider className="idsDropdownMenu-divider" />;
-};
+export const DropdownMenuDivider = React.forwardRef<HTMLDivElement>(
+  function DropdownMenuDivider(_props, ref) {
+    return <Divider ref={ref} className="idsDropdownMenu-divider" />;
+  }
+);
 
-export const DropdownMenu = ({
+export const DropdownMenu = React.forwardRef<
+  HTMLDivElement,
+  DropdownMenuProps
+>(function DropdownMenu({
   trigger,
   children,
   onSelect,
   label,
   align = "start",
   density = "md",
-}: DropdownMenuProps) => {
+}, ref) {
   const [open, setOpen] = React.useState(false);
   const wrap = React.useRef<HTMLDivElement>(null);
+  React.useImperativeHandle(ref, () => wrap.current!, []);
   const button = React.useRef<HTMLButtonElement>(null);
   const menu = React.useRef<HTMLDivElement>(null);
   usePopupPosition(open, align, button, menu);
@@ -244,4 +254,4 @@ export const DropdownMenu = ({
       </div>
     </div>
   );
-};
+});

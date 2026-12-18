@@ -3,6 +3,8 @@ import { cva } from "class-variance-authority";
 import { Icon } from "../icon/Icon";
 import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
+import { type BaseField } from "../../shared/field-types";
+import { fieldValidityMessage, hasFieldError } from "../../shared/field-error";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { PopupLayer } from "../../shared/PopupLayer";
 import { useFormReset } from "../../shared/use-form-reset";
@@ -34,17 +36,7 @@ export type DateTimeValue = string | null;
 export type DateTimeRangeValue = readonly [DateTimeValue, DateTimeValue];
 type Pair = [string, string];
 type Endpoint = 0 | 1;
-type BaseProps = {
-  label: React.ReactNode;
-  id?: string;
-  name?: string;
-  size?: "sm" | "md" | "lg";
-  disabled?: boolean;
-  readOnly?: boolean;
-  required?: boolean;
-  helperText?: React.ReactNode;
-  error?: string;
-  className?: string;
+type BaseProps = BaseField & {
   min?: string;
   max?: string;
   minuteStep?: number;
@@ -88,12 +80,14 @@ type WidgetProps = BaseProps & {
 
 const rootClasses = cva("idsField-root idsDateTimePicker-root", {
   variants: {
+    hideLabel: { true: "idsField-labelHidden", false: null },
     variant: { default: null, fill: "idsField-fill" },
   },
 });
 
 function DateTimeWidget({
   label,
+  hideLabel = false,
   id,
   name,
   size,
@@ -103,6 +97,7 @@ function DateTimeWidget({
   helperText,
   error: externalError,
   className,
+  classNames,
   "aria-describedby": describedBy,
   "aria-invalid": ariaInvalid,
   min,
@@ -182,8 +177,10 @@ function DateTimeWidget({
   );
   const [internalError, setError] = React.useState("");
   const [selectionError, setSelectionError] = React.useState("");
-  const error = externalError || internalError;
-  const invalid = !!error || ariaInvalid === true || ariaInvalid === "true";
+  const error = hasFieldError(externalError) ? externalError : internalError;
+  const showError = hasFieldError(error);
+  const invalid = showError || ariaInvalid === true || ariaInvalid === "true";
+  const externalValidity = fieldValidityMessage(externalError);
   const [open, setOpen] = React.useState(false);
   const [active, setActive] = React.useState<Endpoint>(0);
   const [preview, setPreview] = React.useState<string | null>(null);
@@ -242,7 +239,7 @@ function DateTimeWidget({
     if (disabled || readOnly) close();
   }, [disabled, readOnly]);
   React.useEffect(() => {
-    const message = externalError || validate(draft);
+    const message = externalValidity || validate(draft);
     startRef.current?.setCustomValidity(message);
     endRef.current?.setCustomValidity(message);
   }, [
@@ -256,7 +253,7 @@ function DateTimeWidget({
     locale,
     min,
     max,
-    externalError,
+    externalValidity,
   ]);
   // Reset restores the latest default unless the parent controls the value.
   useFormReset(startRef, () => {
@@ -427,15 +424,20 @@ function DateTimeWidget({
     [
       describedBy,
       helperText != null && `${base}-help`,
-      error && `${base}-error`,
+      showError && `${base}-error`,
     ]
       .filter(Boolean)
       .join(" ") || undefined;
+  const labelClass = `idsField-label${
+    classNames?.label ? ` ${classNames.label}` : ""
+  }`;
   const input = (endpoint: Endpoint) => (
     <input
       ref={endpoint ? endRef : startRef}
       id={range ? `${base}-${endpoint ? "end" : "start"}` : base}
-      className="idsField-input"
+      className={`idsField-input${
+        classNames?.input ? ` ${classNames.input}` : ""
+      }`}
       type="text"
       inputMode="numeric"
       autoComplete="off"
@@ -473,7 +475,7 @@ function DateTimeWidget({
       onCompositionEnd={() => {
         composing.current = false;
       }}
-      onInvalid={() => setError(externalError || validate(draft))}
+      onInvalid={() => setError(validate(draft))}
       onKeyDown={(event) => {
         if (event.nativeEvent.isComposing) return;
         if (event.altKey && event.key === "ArrowDown") {
@@ -510,16 +512,19 @@ function DateTimeWidget({
       : null;
 
   return (
-    <div className={rootClasses({ variant, className })} data-size={size}>
+    <div
+      className={rootClasses({ hideLabel, variant, className })}
+      data-size={size}
+    >
       {range ? (
-        <span className="idsField-label" id={`${base}-label`}>
+        <span className={labelClass} id={`${base}-label`}>
           {label}
-          {required && <RequiredMark />}
+          {required && !hideLabel && <RequiredMark />}
         </span>
       ) : (
-        <label className="idsField-label" htmlFor={base}>
+        <label className={labelClass} htmlFor={base}>
           {label}
-          {required && <RequiredMark />}
+          {required && !hideLabel && <RequiredMark />}
         </label>
       )}
       <div
@@ -708,15 +713,22 @@ function DateTimeWidget({
         )}
       </div>
       {helperText != null && (
-        <p className="idsField-helper" id={`${base}-help`}>
+        <p
+          className={`idsField-helper${
+            classNames?.helperText ? ` ${classNames.helperText}` : ""
+          }`}
+          id={`${base}-help`}
+        >
           {helperText}
         </p>
       )}
       <p
-        className="idsField-helper idsField-error idsDatePicker-error"
+        className={`idsField-helper idsField-error idsDatePicker-error${
+          classNames?.error ? ` ${classNames.error}` : ""
+        }`}
         role="status"
         id={`${base}-error`}
-        hidden={!error}
+        hidden={!showError}
       >
         {error}
       </p>

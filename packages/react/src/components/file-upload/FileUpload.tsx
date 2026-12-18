@@ -2,6 +2,8 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { XIcon } from "../../icons";
 import { RequiredMark } from "../../shared/RequiredMark";
+import { type FieldClassNames } from "../../shared/field-types";
+import { hasFieldError } from "../../shared/field-error";
 import { useControlFormReset } from "../../shared/use-control-form-reset";
 import { Divider } from "../divider/Divider";
 import { IconButton } from "../icon-button/IconButton";
@@ -14,11 +16,15 @@ export interface FileUploadProps
   > {
   label?: React.ReactNode;
   triggerLabel?: React.ReactNode;
+  /** Keep the label accessible while hiding it visually. */
   hideLabel?: boolean;
   labelPosition?: "top" | "left";
   helperText?: React.ReactNode;
   error?: React.ReactNode;
-  containerClassName?: string;
+  /** Added to the outer field that holds the label, picker and messages. Use classNames.input for the file input. */
+  className?: string;
+  /** Classes for inner elements. Supported keys: label, input, helperText, error. */
+  classNames?: FieldClassNames;
   /**
    * Controlled selection. The list and the input's files follow this array, so
    * apply onFilesChange results here and pass [] to clear after an upload.
@@ -65,7 +71,10 @@ function setInputFiles(input: HTMLInputElement, files: readonly File[]) {
   }
 }
 
-export const FileUpload = ({
+export const FileUpload = React.forwardRef<
+  HTMLInputElement,
+  FileUploadProps
+>(function FileUpload({
   label: labelProp,
   triggerLabel: triggerLabelProp,
   hideLabel = false,
@@ -80,18 +89,19 @@ export const FileUpload = ({
   disabled,
   required,
   id: providedId,
-  containerClassName,
   className,
+  classNames,
   "aria-describedby": describedBy,
   "aria-invalid": ariaInvalid,
   ...props
-}: FileUploadProps) => {
+}, ref) {
   const text = useLocale().messages.fileUpload;
   const label = labelProp ?? text.label;
   const triggerLabel = triggerLabelProp ?? text.trigger;
   const generatedId = React.useId();
   const id = providedId || generatedId;
   const input = React.useRef<HTMLInputElement>(null);
+  React.useImperativeHandle(ref, () => input.current!, []);
   const [dragging, setDragging] = React.useState(false);
   const showDragHint = dragging && !disabled;
   // Always a new array, so a controlled owner that ignores a change still re-syncs the input.
@@ -111,10 +121,8 @@ export const FileUpload = ({
       ? storedValidation
       : null;
   const message = validation?.message || error;
-  const hasError = message != null && message !== false && message !== "";
-  const invalid =
-    (!!validation && !validation.keep) ||
-    (error != null && error !== false && error !== "");
+  const hasError = hasFieldError(message);
+  const invalid = (!!validation && !validation.keep) || hasFieldError(error);
   const helperId = `${id}-help`;
   const errorId = `${id}-error`;
   const described =
@@ -208,11 +216,16 @@ export const FileUpload = ({
       className={rootClasses({
         labelPosition: effectiveLabelPosition,
         hideLabel,
-        className: containerClassName,
+        className,
       })}
       data-size={effectiveLabelPosition === "left" ? "md" : undefined}
     >
-      <label className="idsField-label" htmlFor={id}>
+      <label
+        className={`idsField-label${
+          classNames?.label ? ` ${classNames.label}` : ""
+        }`}
+        htmlFor={id}
+      >
         {label}
         {required && !hideLabel && <RequiredMark />}
       </label>
@@ -252,11 +265,9 @@ export const FileUpload = ({
                 type="file"
                 required={required}
                 disabled={disabled}
-                className={
-                  className
-                    ? `idsFileUpload-input ${className}`
-                    : "idsFileUpload-input"
-                }
+                className={`idsFileUpload-input${
+                  classNames?.input ? ` ${classNames.input}` : ""
+                }`}
                 aria-describedby={described}
                 aria-invalid={invalid ? true : ariaInvalid}
                 onChange={(event) =>
@@ -307,14 +318,21 @@ export const FileUpload = ({
         {hasError ? (
           <p
             id={errorId}
-            className="idsFileUpload-error idsField-helper idsField-error"
+            className={`idsFileUpload-error idsField-helper idsField-error${
+              classNames?.error ? ` ${classNames.error}` : ""
+            }`}
             role="alert"
           >
             {message}
           </p>
         ) : (
           helperText != null && (
-            <p id={helperId} className="idsField-helper">
+            <p
+              id={helperId}
+              className={`idsField-helper${
+                classNames?.helperText ? ` ${classNames.helperText}` : ""
+              }`}
+            >
               {helperText}
             </p>
           )
@@ -322,4 +340,4 @@ export const FileUpload = ({
       </div>
     </div>
   );
-};
+});

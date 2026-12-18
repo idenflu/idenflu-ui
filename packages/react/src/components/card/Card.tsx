@@ -5,67 +5,84 @@ export type CardProps = React.HTMLAttributes<HTMLElement> & {
   radius?: React.CSSProperties["borderRadius"];
 };
 
-export const Card = ({ className, radius, style, ...props }: CardProps) => {
+export const Card = React.forwardRef<HTMLElement, CardProps>(function Card({ className, radius, style, ...props }, ref) {
   return (
     <article
       {...props}
+      ref={ref}
       className={className ? `idsCard-root ${className}` : "idsCard-root"}
       style={radius === undefined ? style : { borderRadius: radius, ...style }}
     />
   );
-};
+});
 
 export type CardTitleProps = React.HTMLAttributes<HTMLHeadingElement> & {
   as?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 };
 
-export const CardTitle = ({
+export const CardTitle = React.forwardRef<
+  HTMLHeadingElement,
+  CardTitleProps
+>(function CardTitle({
   as: Heading = "h3",
   className,
   ...props
-}: CardTitleProps) => {
+}, ref) {
   return (
     <Heading
       {...props}
+      ref={ref}
       className={className ? `idsCard-title ${className}` : "idsCard-title"}
     />
   );
-};
+});
 
-export const CardDescription = ({
+export const CardDescription = React.forwardRef<
+  HTMLParagraphElement,
+  React.HTMLAttributes<HTMLParagraphElement>
+>(function CardDescription({
   className,
   ...props
-}: React.HTMLAttributes<HTMLParagraphElement>) => {
+}, ref) {
   return (
     <p
       {...props}
+      ref={ref}
       className={
         className ? `idsCard-description ${className}` : "idsCard-description"
       }
     />
   );
-};
+});
 
-export const CardLabel = ({
+export const CardLabel = React.forwardRef<
+  HTMLSpanElement,
+  React.HTMLAttributes<HTMLSpanElement>
+>(function CardLabel({
   className,
   ...props
-}: React.HTMLAttributes<HTMLSpanElement>) => {
+}, ref) {
   return (
     <span
       {...props}
+      ref={ref}
       className={className ? `idsCard-label ${className}` : "idsCard-label"}
     />
   );
-};
+});
 
-export const CardFooter = ({
+export const CardFooter = React.forwardRef<
+  HTMLDivElement,
+  React.HTMLAttributes<HTMLDivElement>
+>(function CardFooter({
   className,
   ...props
-}: React.HTMLAttributes<HTMLDivElement>) => {
+}, ref) {
   return (
     <div
       {...props}
+      ref={ref}
       className={className ? `idsCard-footer ${className}` : "idsCard-footer"}
     />
   );
-};
+});

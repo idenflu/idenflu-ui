@@ -32,7 +32,10 @@ const spinnerClasses = cva("idsSpinner-root", {
   },
 });
 
-export const Spinner = ({
+export const Spinner = React.forwardRef<
+  HTMLSpanElement,
+  SpinnerProps
+>(function Spinner({
   size = "md",
   color = "primary",
   variant = "ring",
@@ -41,7 +44,7 @@ export const Spinner = ({
   className,
   style,
   ...props
-}: SpinnerProps) => {
+}, ref) {
   const text = useLocale().messages.spinner;
   const label = labelProp ?? text.loading;
   const marks = variant === "dots" || variant === "bars";
@@ -52,6 +55,7 @@ export const Spinner = ({
   return (
     <span
       {...props}
+      ref={ref}
       role="status"
       aria-label={label}
       className={spinnerClasses({ size, color, variant, className })}
@@ -68,4 +72,4 @@ export const Spinner = ({
       )}
     </span>
   );
-};
+});

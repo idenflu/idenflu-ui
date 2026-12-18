@@ -2,6 +2,7 @@ import { useInheritedControlSize } from "../../shared/control-size";
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
+import { hasFieldError } from "../../shared/field-error";
 import { type Size } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useValue } from "../../shared/use-value";
@@ -35,11 +36,10 @@ export interface SelectOption {
 
 /**
  * Classes added to Select's inner elements after the package classes.
- * className keeps targeting the selection wrapper below the label.
+ * className targets the outer field, like every field. Select has no native
+ * input, so trigger takes the place of the input key.
  */
 export interface SelectClassNames {
-  /** Outer field with the label, selection area and messages. */
-  root?: string;
   /** Visible label element. */
   label?: string;
   /** Visible input box: the trigger button, the SearchSelect search group or the inline tag box. */
@@ -63,9 +63,9 @@ interface SelectShared {
   disabled?: boolean;
   readOnly?: boolean;
   placeholder?: string;
-  /** Added to the selection wrapper (idsSelect-root) below the label. */
+  /** Added to the outer field that holds the label, selection area and messages. */
   className?: string;
-  /** Classes for inner elements. Supported keys: root, label, trigger, popup, option, helperText, error. */
+  /** Classes for inner elements. Supported keys: label, trigger, popup, option, helperText, error. */
   classNames?: SelectClassNames;
   size?: Size;
   required?: boolean;
@@ -218,8 +218,12 @@ const SelectCore = ({
   const requiredInvalid = Boolean(
     attempted && required && !readOnly && !validSelected.length
   );
-  const message =
-    error != null ? error : requiredInvalid ? text.required : null;
+  const externalError = hasFieldError(error);
+  const message = externalError
+    ? error
+    : requiredInvalid
+    ? text.required
+    : null;
   const invalid =
     message != null ||
     aria["aria-invalid"] === true ||
@@ -538,7 +542,7 @@ const SelectCore = ({
                   tabIndex={-1}
                   aria-hidden="true"
                   form=""
-                  containerClassName="idsSelect-optionCheckbox"
+                  className="idsSelect-optionCheckbox"
                 />
               ) : (
                 <CheckIcon className="idsSelect-optionCheck" />
@@ -572,7 +576,7 @@ const SelectCore = ({
   return (
     <div
       className={`idsSelect-field${hideLabel ? " idsField-labelHidden" : ""}${
-        classNames?.root ? ` ${classNames.root}` : ""
+        className ? ` ${className}` : ""
       }`}
     >
       <label
@@ -590,7 +594,6 @@ const SelectCore = ({
           search: searchable && !multiple,
           open,
           variant,
-          className,
         })}
         data-size={size}
         data-multiselect={multiple ? "" : undefined}
@@ -871,7 +874,7 @@ const SelectCore = ({
           className={`idsField-helper idsField-error${
             classNames?.error ? ` ${classNames.error}` : ""
           }`}
-          role={error == null && requiredInvalid ? "alert" : undefined}
+          role={!externalError && requiredInvalid ? "alert" : undefined}
         >
           {message}
         </p>

@@ -51,7 +51,7 @@ for (const {name,Component,props,tag,empty} of variants) {
       assert.equal(document.activeElement,control);
       await render({error:undefined,helperText:undefined});
       assert.equal(ref.current,control,'a normal update keeps the public DOM ref stable');
-      assert.equal(control.getAttribute('aria-invalid'),'false');
+      assert.notEqual(control.getAttribute('aria-invalid'),'true');
       assert.equal(control.getAttribute('aria-describedby'),'external-description');
       assert.equal(f.node.querySelector('.idsField-error'),null);
       assert.equal(f.node.querySelector('[helpertext],[error],[buttonref],[inputref]'),null);
@@ -93,13 +93,15 @@ for (const {name,Component,props,tag,empty} of variants) {
   });
 }
 
-test('Select accepts an empty explicit error and preserves external invalid state without an error message', async()=>{
+test('Select treats an empty error as no error and keeps external invalid state without an error message', async()=>{
   const f=fixture();
   try {
+    // Like every field, an empty string renders nothing, so it is not an error.
     await f.render(h(Select,{label:'팀',options,error:''}));
     let control=f.node.querySelector('[role="combobox"]');
-    assert.equal(control.getAttribute('aria-invalid'),'true');
-    assert.ok(document.getElementById(control.getAttribute('aria-describedby')));
+    assert.notEqual(control.getAttribute('aria-invalid'),'true');
+    assert.equal(control.getAttribute('aria-describedby'),null);
+    assert.equal(f.node.querySelector('.idsField-error'),null);
     await f.render(h(Select,{label:'팀',options,'aria-invalid':'true'}));
     control=f.node.querySelector('[role="combobox"]');
     assert.equal(control.getAttribute('aria-invalid'),'true');

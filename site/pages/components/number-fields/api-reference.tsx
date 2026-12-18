@@ -31,7 +31,7 @@ export function NumberFieldAPIReference() {return <>
     ['Tab / Shift+Tab','입력·증감 버튼','기본 탐색','입력과 사용 가능한 증감 버튼을 이동합니다. readOnly와 disabled는 증감할 수 없습니다.'],
   ]} /></Section>
   <Section id="number-styles" title="스타일" description="텍스트 필드와 동일한 테두리·호버·포커스 토큰을 사용합니다."><ReferenceTable label="NumberField 스타일" rows={[
-    ['size / className','지원 속성','md / undefined','크기는 size로 지정합니다. className은 루트에 붙습니다.'],
+    ['size / className / classNames','지원 속성','md / undefined / undefined','크기는 size로 지정합니다. className은 라벨·입력·문구를 감싼 바깥 요소에, classNames는 label·input·helperText·error 요소에 붙습니다.'],
     ['--control-height / --control-padding-inline / --icon-size','공유 크기 토큰','현재 크기 토큰','입력 높이, 좌우 여백, 아이콘 크기입니다.'],
     ['--field-label-width','CSS 변수','120px','왼쪽 라벨 열의 너비입니다.'],
     ['--field-bg / --field-fill-bg / --field-border / --field-border-hover / --field-text','필드 공개 토큰','현재 테마','입력 영역의 배경·fill 배경·기본 테두리·호버 테두리·값 글자색입니다. 포커스·오류·비활성·읽기 전용은 공통 상태 색을 유지합니다. 루트나 상위 영역에 지정하세요.'],

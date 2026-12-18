@@ -10,7 +10,10 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
 const { renderToString } = await import('react-dom/server');
-const { TextField, Select, SearchSelect, MultiSelect } = await import('../dist/index.js');
+const {
+  TextField, TextArea, NumberField, Select, SearchSelect, MultiSelect, DatePicker, DateRangePicker,
+  TimePicker, DateTimePicker, DateTimeRangePicker, FileUpload, Checkbox, Radio, Switch,
+} = await import('../dist/index.js');
 const { act, createElement: h } = React;
 const options = [{ value: 'a', label: '디자인' }, { value: 'b', label: '개발' }];
 after(() => dom.window.close());
@@ -45,7 +48,7 @@ test('TextField hides only its label and removes the horizontal label column', a
     const render = hideLabel => h(TextField, {
       id: 'email', ref, label: h('span', null, '이메일'), hideLabel, required: true,
       type: 'email', labelPosition: 'left', alignment: 'end',
-      containerClassName: 'email-field', className: 'email-input',
+      className: 'email-field', classNames: { input: 'email-input' },
       defaultValue: 'ui@example.com', prefix: '@', helperText: '업무 이메일',
       error: '주소를 확인해주세요', 'aria-describedby': 'external-help',
     });
@@ -147,6 +150,72 @@ for (const [name, Component, variant] of selectVariants) {
       assert.equal(control.getAttribute('aria-expanded'), 'false');
       assert.deepEqual(changes, [multiple ? ['a', 'b'] : 'b']);
       linkedLabel(f.container, control, true);
+    } finally { await f.dispose(); }
+  });
+}
+
+// Fields whose label is a <label> linked to one control.
+const labelledFields = [
+  ['TextArea', TextArea, {}],
+  ['NumberField', NumberField, { labelPosition: 'left' }],
+  ['DatePicker', DatePicker, {}],
+  ['TimePicker', TimePicker, {}],
+  ['DateTimePicker', DateTimePicker, {}],
+  ['FileUpload', FileUpload, { labelPosition: 'left' }],
+];
+
+for (const [name, Component, extra] of labelledFields) {
+  test(`${name} hides only its label and keeps the required mark out of a hidden label`, async () => {
+    const f = fixture();
+    try {
+      const render = hideLabel => h(Component, { ...extra, label: '항목', hideLabel, required: true, helperText: '도움말', className: 'app-field' });
+      await f.render(render(undefined));
+      const control = f.container.querySelector('.idsField-label').control;
+      assert.ok(control, 'the label names a control');
+      const label = linkedLabel(f.container, control, false);
+      assert.ok(label.querySelector('.idsField-required'), 'a visible label shows the required mark');
+      if (extra.labelPosition === 'left') assert.ok(f.container.querySelector('.idsField-horizontal'));
+
+      await f.render(render(true));
+      const hidden = linkedLabel(f.container, control, true);
+      assert.equal(hidden.textContent, '항목', 'the hidden label keeps only its text');
+      assert.equal(control.required, true, 'the control stays required');
+      assert.equal(f.container.querySelector('.idsField-horizontal'), null, 'a hidden label drops the label column');
+      assert.ok(f.container.firstElementChild.matches('.idsField-root.idsField-labelHidden.app-field'));
+      assert.ok(f.container.querySelector('.idsField-label').control === control, 'the same control stays linked');
+    } finally { await f.dispose(); }
+  });
+}
+
+for (const [name, Component] of [['DateRangePicker', DateRangePicker], ['DateTimeRangePicker', DateTimeRangePicker]]) {
+  test(`${name} hides the group label and keeps it as the group's accessible name`, async () => {
+    const f = fixture();
+    try {
+      await f.render(h(Component, { label: '기간', hideLabel: true, required: true }));
+      const label = f.container.querySelector('.idsField-label');
+      assert.ok(label.matches('.idsField-labelHidden > .idsField-label'));
+      assert.equal(label.textContent, '기간');
+      const group = f.container.querySelector('[role=group]');
+      assert.equal(group.getAttribute('aria-labelledby'), label.id);
+      assert.equal(f.container.querySelectorAll('input[required]').length, 2);
+    } finally { await f.dispose(); }
+  });
+}
+
+for (const [name, Component] of [['Checkbox', Checkbox], ['Radio', Radio], ['Switch', Switch]]) {
+  test(`${name} hides its label text and keeps it as the input name`, async () => {
+    const f = fixture(), ref = React.createRef();
+    try {
+      await f.render(h(Component, { ref, label: '알림 받기', hideLabel: true, description: '설명' }));
+      const root = f.container.firstElementChild;
+      assert.ok(root.classList.contains('idsSelection-labelHidden'));
+      const label = root.querySelector('label');
+      assert.ok(label.control === ref.current, 'the label names the input');
+      assert.equal(label.querySelector('.idsSelection-labelText').textContent, '알림 받기');
+      assert.equal(f.container.querySelector('[hidelabel]'), null);
+
+      await f.render(h(Component, { ref, label: '알림 받기' }));
+      assert.equal(f.container.firstElementChild.classList.contains('idsSelection-labelHidden'), false);
     } finally { await f.dispose(); }
   });
 }

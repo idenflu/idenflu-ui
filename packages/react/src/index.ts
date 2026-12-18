@@ -50,3 +50,4 @@ export * from "./components/data-grid/DataGridTools";
 export * from "./components/data-grid/data-grid-xlsx";
 export * from "./components/data-grid/data-grid-xlsx-download";
 export type { PopupAlign } from "./shared/popup-position";
+export type { FieldClassNames } from "./shared/field-types";

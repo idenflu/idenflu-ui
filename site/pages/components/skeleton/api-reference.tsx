@@ -16,6 +16,7 @@ export function APIReference() {
           ["variant", "rectangular", "rectangular·rounded·circular 중 모양입니다."],
           ["width / height", "undefined", "크기입니다. 숫자는 픽셀이며 CSS 길이 문자열도 받습니다."],
           ["animation", "pulse", "pulse·wave 또는 false로 애니메이션을 정합니다. 움직임 줄이기 설정에서는 멈춥니다."],
+          ["ref", "undefined", "스켈레톤 span을 가리킵니다."],
         ]}
       />
     </Section>

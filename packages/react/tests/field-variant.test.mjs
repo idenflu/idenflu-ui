@@ -58,13 +58,13 @@ const cases = [
     { label: '비밀번호', type: 'password', defaultValue: 'secret', action: h('button', { type: 'button' }, '확인') },
     { label: '웹사이트', prefix: 'https://', suffix: '.app', helperText: '주소', error: '주소 확인', labelPosition: 'left', size: 'lg', alignment: 'center' },
     { label: '비활성', disabled: true, placeholder: '입력 불가', prefix: h(Icon, { name: 'user' }), prefixDecorative: true },
-    { label: '읽기 전용', readOnly: true, defaultValue: 'IDN-1024', containerClassName: 'app-field', className: 'app-input' },
+    { label: '읽기 전용', readOnly: true, defaultValue: 'IDN-1024', className: 'app-field', classNames: { input: 'app-input' } },
     { label: '숨긴 라벨', hideLabel: true, required: true },
   ]],
   ['TextArea', TextArea, 'idsField-fill', [
     { label: '설명', rows: 4, defaultValue: '여러 줄' },
     { label: '오류', error: '내용 확인', helperText: '도움말', required: true },
-    { label: '비활성', disabled: true, placeholder: '입력 불가', containerClassName: 'app-field' },
+    { label: '비활성', disabled: true, placeholder: '입력 불가', className: 'app-field' },
   ]],
   ['NumberField', NumberField, 'idsField-fill', [
     { label: '수량', unit: '개' },

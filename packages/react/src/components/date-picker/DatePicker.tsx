@@ -11,6 +11,7 @@ import {
   usePickerPopup,
 } from "../../shared/use-picker-popup";
 import { type BaseField } from "../../shared/field-types";
+import { fieldValidityMessage, hasFieldError } from "../../shared/field-error";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { useLocale, type DatePickerMessages } from "../locale/LocaleProvider";
 import { Calendar } from "./Calendar";
@@ -53,6 +54,7 @@ export interface DateRangePickerProps extends BaseField {
 
 const rootClasses = cva("idsField-root idsDatePicker-root", {
   variants: {
+    hideLabel: { true: "idsField-labelHidden", false: null },
     variant: { default: null, fill: "idsField-fill" },
   },
 });
@@ -76,6 +78,7 @@ type DateProblem = "" | "invalidDate" | "required" | "rangeOrder" | "outOfRange"
 
 function DateWidget({
   label,
+  hideLabel = false,
   id,
   name,
   disabled,
@@ -85,6 +88,7 @@ function DateWidget({
   helperText,
   error: externalError,
   className,
+  classNames,
   "aria-describedby": describedBy,
   "aria-invalid": ariaInvalid,
   range,
@@ -124,8 +128,11 @@ function DateWidget({
     startingValues[1] ?? "",
   ]);
   const [internalError, setError] = React.useState<DateProblem>("");
-  const error = externalError || (internalError && text[internalError]);
-  const invalid = !!error || ariaInvalid === true || ariaInvalid === "true";
+  const error = hasFieldError(externalError)
+    ? externalError
+    : internalError && text[internalError];
+  const showError = hasFieldError(error);
+  const invalid = showError || ariaInvalid === true || ariaInvalid === "true";
   const [open, setOpen] = React.useState(false);
   const [preview, setPreview] = React.useState<string | null>(null);
   const [cursor, setCursor] = React.useState(() =>
@@ -179,7 +186,8 @@ function DateWidget({
     return "";
   };
   const draftProblem = validPair(draft);
-  const validity = externalError || (draftProblem && text[draftProblem]);
+  const validity =
+    fieldValidityMessage(externalError) || (draftProblem && text[draftProblem]);
   React.useEffect(() => {
     startRef.current?.setCustomValidity(validity);
     if (range) endRef.current?.setCustomValidity(validity);
@@ -255,15 +263,20 @@ function DateWidget({
     [
       describedBy,
       helperText != null && `${base}-help`,
-      error && `${base}-error`,
+      showError && `${base}-error`,
     ]
       .filter(Boolean)
       .join(" ") || undefined;
+  const labelClass = `idsField-label${
+    classNames?.label ? ` ${classNames.label}` : ""
+  }`;
   const input = (index: 0 | 1) => (
     <input
       ref={index ? endRef : startRef}
       id={range ? `${base}-${index ? "end" : "start"}` : base}
-      className="idsField-input"
+      className={`idsField-input${
+        classNames?.input ? ` ${classNames.input}` : ""
+      }`}
       type="text"
       inputMode="numeric"
       placeholder="YYYY-MM-DD"
@@ -280,7 +293,7 @@ function DateWidget({
         const next: [string, string] = [...draft];
         next[index] = event.target.value;
         setDraft(next);
-        if (error) setError("");
+        if (internalError) setError("");
       }}
       onBlur={() => publish(draft)}
       onKeyDown={(event) => {
@@ -313,16 +326,19 @@ function DateWidget({
     </button>
   );
   return (
-    <div className={rootClasses({ variant, className })} data-size={size}>
+    <div
+      className={rootClasses({ hideLabel, variant, className })}
+      data-size={size}
+    >
       {range ? (
-        <span className="idsField-label" id={`${base}-label`}>
+        <span className={labelClass} id={`${base}-label`}>
           {label}
-          {required && <RequiredMark />}
+          {required && !hideLabel && <RequiredMark />}
         </span>
       ) : (
-        <label className="idsField-label" htmlFor={base}>
+        <label className={labelClass} htmlFor={base}>
           {label}
-          {required && <RequiredMark />}
+          {required && !hideLabel && <RequiredMark />}
         </label>
       )}
       <div
@@ -427,15 +443,22 @@ function DateWidget({
         )}
       </div>
       {helperText != null && (
-        <p className="idsField-helper" id={`${base}-help`}>
+        <p
+          className={`idsField-helper${
+            classNames?.helperText ? ` ${classNames.helperText}` : ""
+          }`}
+          id={`${base}-help`}
+        >
           {helperText}
         </p>
       )}
       <p
-        className="idsField-helper idsField-error idsDatePicker-error"
+        className={`idsField-helper idsField-error idsDatePicker-error${
+          classNames?.error ? ` ${classNames.error}` : ""
+        }`}
         id={`${base}-error`}
         role="status"
-        hidden={!error}
+        hidden={!showError}
       >
         {error}
       </p>

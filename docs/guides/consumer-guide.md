@@ -145,7 +145,7 @@ system.addEventListener('change', event => {
 | --- | --- | --- |
 | 앱 전체 | `:root`, `[data-theme="dark"]` | 모서리·포커스 색 통일 |
 | 특정 영역 | 상위 요소의 클래스 | 필터 영역의 컨트롤 높이 축소 |
-| 개별 컴포넌트 | `className`, `containerClassName`, `classNames.root` | 강조 버튼 하나의 배경 |
+| 개별 컴포넌트 | `className` | 강조 버튼 하나의 배경 |
 | 내부 요소 | `classNames`의 각 키 | Select 트리거만 다른 모서리 |
 
 ```css
@@ -172,7 +172,7 @@ system.addEventListener('change', event => {
   --button-text: #ffffff;
 }
 
-/* 필드: <TextField classNames={{ root: 'noteField' }}> */
+/* 필드: <TextField className="noteField"> */
 .noteField {
   --field-bg: #f5f3ff;
   --field-border: #8b5cf6;
@@ -267,7 +267,7 @@ TextField·TextArea·NumberField, Select·SearchSelect·MultiSelect, 날짜·시
 | `--field-text` | `--text` | 입력값과 Select 선택값의 글자색 |
 | `--field-label-width` | `120px` | `labelPosition="left"`의 라벨 열 너비 |
 
-포커스하면 테두리 대신 `--focus` 링을 표시합니다. 오류는 `--border-danger`, 비활성은 `--surface-disabled`·`--border-disabled`·`--text-disabled`, 읽기 전용 값은 `--text-readonly`를 유지해 상태를 구분합니다. 앞뒤 내용이나 지우기·비밀번호 버튼이 있는 TextField는 입력을 감싼 그룹이 테두리와 배경을 그립니다. 필드 변수는 `containerClassName`·`classNames.root`나 상위 영역에 지정합니다.
+포커스하면 테두리 대신 `--focus` 링을 표시합니다. 오류는 `--border-danger`, 비활성은 `--surface-disabled`·`--border-disabled`·`--text-disabled`, 읽기 전용 값은 `--text-readonly`를 유지해 상태를 구분합니다. 앞뒤 내용이나 지우기·비밀번호 버튼이 있는 TextField는 입력을 감싼 그룹이 테두리와 배경을 그립니다. 필드 변수는 `className`이나 상위 영역에 지정합니다. 모든 필드의 `className`은 라벨·입력·문구를 감싼 바깥 요소에 붙습니다.
 
 ### Badge·Chip·Dialog 변수
 
@@ -306,35 +306,37 @@ Button·필드와 같이 패키지는 아래 변수를 선언하지 않고 기�
 
 ### `classNames`
 
-`classNames`는 기본 클래스 뒤에 앱 클래스를 추가합니다. 기존 `className`·`containerClassName`의 적용 위치는 바뀌지 않으며, 같은 요소에 `classNames`를 함께 지정하면 두 클래스를 모두 적용합니다. 지원하지 않는 키는 TypeScript에서 오류로 표시합니다. 외형과 동작은 `variant`, `color`, `size` 같은 속성으로 지정합니다.
+`classNames`는 기본 클래스 뒤에 앱 클래스를 추가합니다. 바깥 요소는 모든 필드에서 `className`으로 지정하므로 `root` 키는 없습니다. 모든 필드가 같은 키 이름을 사용하며, 지원하지 않는 키는 TypeScript에서 오류로 표시합니다. 외형과 동작은 `variant`, `color`, `size` 같은 속성으로 지정합니다.
 
 | 컴포넌트 | 키 | 적용 요소 |
 | --- | --- | --- |
-| `TextField` | `root` | 라벨·입력·문구를 감싼 바깥 요소. `containerClassName`과 같은 요소입니다. |
-| | `label` | 라벨 |
-| | `input` | 실제 `input`. `className`과 같은 요소입니다. |
+| `TextField`, `TextArea`, `NumberField`, 날짜·시간 입력, `FileUpload` | `label` | 라벨 |
+| | `input` | 실제 `input`·`textarea`. 범위 입력은 두 입력 모두입니다. |
 | | `helperText` · `error` | 입력 아래의 도움말 · 오류 문구 |
-| `Select`, `SearchSelect`, `MultiSelect` | `root` | 라벨·선택 영역·문구를 감싼 바깥 요소. `className`은 계속 라벨 아래의 선택 영역 래퍼(`idsSelect-root`)에 적용합니다. |
-| | `label` | 라벨 |
+| `Select`, `SearchSelect`, `MultiSelect` | `label` | 라벨 |
 | | `trigger` | 보이는 입력 상자. Select·MultiSelect는 트리거 버튼, SearchSelect는 검색 입력 그룹, 태그형 MultiSelect는 태그 입력 상자입니다. |
 | | `popup` | 옵션 목록 팝업. 읽기 전용 태그의 전체 값 팝업에도 적용합니다. |
 | | `option` | 각 옵션 |
 | | `helperText` · `error` | 필드 아래의 도움말 · 오류 문구 |
+| `Checkbox`, `Radio`, `Switch` | `label` · `input` · `description` | 컨트롤과 글자를 감싼 `label` · 실제 `input` · 설명 |
+| `Slider` | `label` · `input` | 라벨 · 실제 range `input`. `label`이 없으면 `className`도 `input`에 붙습니다. |
 
 ```tsx
 <TextField
   label="이름"
-  classNames={{ root: 'custom-root', label: 'custom-label', input: 'custom-input', helperText: 'custom-helper' }}
+  className="custom-field"
+  classNames={{ label: 'custom-label', input: 'custom-input', helperText: 'custom-helper' }}
 />
 
 <Select
   label="팀"
   options={options}
-  classNames={{ root: 'custom-root', trigger: 'custom-trigger', popup: 'custom-popup', option: 'custom-option' }}
+  className="custom-field"
+  classNames={{ trigger: 'custom-trigger', popup: 'custom-popup', option: 'custom-option' }}
 />
 ```
 
-`classNames.trigger`나 `classNames.popup`에 지정한 CSS 변수는 그 요소와 하위 요소에 상속되고, 같은 Select의 다른 부분에는 적용되지 않습니다. `trigger`에 지정한 `--control-radius`·`--focus`·`--field-*`는 입력 상자와 그 안에서 같은 변수를 읽는 검색 입력에 적용됩니다. `popup`에 지정하면 `--control-radius`는 팝업 모서리와 팝업 안 검색창에, `--field-*`·`--focus`는 팝업 안 검색창에 적용되고, `--focus`는 선택 값 목록의 포커스 표시에도 적용됩니다. `popup`의 `--field-bg`는 팝업 전체 배경을 바꾸지 않습니다. 팝업 배경은 `--surface-raised`를 유지합니다. 크기 변수 `--control-base-height`는 컴포넌트 루트에서 계산하므로 `classNames.root`나 상위 영역에 지정합니다. `--_`로 시작하는 변수와 `.ids*` 클래스의 내부 구조는 구현용이며 공개 계약이 아닙니다.
+`classNames.trigger`나 `classNames.popup`에 지정한 CSS 변수는 그 요소와 하위 요소에 상속되고, 같은 Select의 다른 부분에는 적용되지 않습니다. `trigger`에 지정한 `--control-radius`·`--focus`·`--field-*`는 입력 상자와 그 안에서 같은 변수를 읽는 검색 입력에 적용됩니다. `popup`에 지정하면 `--control-radius`는 팝업 모서리와 팝업 안 검색창에, `--field-*`·`--focus`는 팝업 안 검색창에 적용되고, `--focus`는 선택 값 목록의 포커스 표시에도 적용됩니다. `popup`의 `--field-bg`는 팝업 전체 배경을 바꾸지 않습니다. 팝업 배경은 `--surface-raised`를 유지합니다. 크기 변수 `--control-base-height`는 컴포넌트 루트에서 계산하므로 `className`이나 상위 영역에 지정합니다. `--_`로 시작하는 변수와 `.ids*` 클래스의 내부 구조는 구현용이며 공개 계약이 아닙니다.
 
 ### 화면 조정 CSS 복사
 

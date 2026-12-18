@@ -184,8 +184,9 @@ function appliedFilterText<T>(column: DataGridColumn<T>, value: DataGridFilters[
   return min && max ? `${min}–${max}` : min ? text.atLeast(min) : text.atMost(max ?? '');
 }
 
-/** A client-side data table. Selection is keyed by stable row IDs across pages. */
-export function DataGrid<T>({
+/** A client-side data table. Selection is keyed by stable row IDs across pages. ref is the root group. */
+// forwardRef drops type parameters, so the cast keeps DataGrid generic over its row type.
+export const DataGrid = React.forwardRef(function DataGrid<T>({
   label, rows, columns, getRowId, getRowLabel,
   selectable = false, selectOnRowClick = true, isRowSelectable, selectedRowIds, defaultSelectedRowIds = [], onSelectedRowIdsChange, showSelectAllResults = false, selectionActions, toolbarActions,
   toolbarSize = 'sm', toolbarOrder,
@@ -199,7 +200,7 @@ export function DataGrid<T>({
   loading = false, error, onRetry, emptyMessage: emptyMessageProp, maxHeight, fillHeight = false, scrollResetKey, className,
   exportable = false, exportFileName = 'data-grid.csv', exportFormats = ['csv'], onCellEdit,
   virtualized = false, pagination, footer,
-}: DataGridProps<T>) {
+}: DataGridProps<T>, ref: React.ForwardedRef<HTMLDivElement>) {
   const text = useLocale().messages.dataGrid;
   const searchLabel = searchLabelProp ?? text.search;
   const emptyMessage = emptyMessageProp ?? text.empty;
@@ -231,6 +232,7 @@ export function DataGrid<T>({
   const [exportError, setExportError] = React.useState('');
   const [focusedRowId, setFocusedRowId] = React.useState<string | null>(null);
   const root = React.useRef<HTMLDivElement>(null), scroll = React.useRef<HTMLDivElement>(null);
+  React.useImperativeHandle(ref, () => root.current!, []);
   const header = React.useRef<HTMLTableSectionElement>(null);
   const prepareScroll = React.useRef<((offset:number) => void) | null>(null);
   const [viewportWidth, setViewportWidth] = React.useState<number>();
@@ -515,7 +517,7 @@ export function DataGrid<T>({
   };
 
   const toolbarItems: Record<DataGridToolbarItem, React.ReactNode> = {
-    search: searchable && <TextField hideLabel size={toolbarSize} containerClassName="idsDataGrid-search" label={searchLabel} type="search" placeholder={text.searchPlaceholder} value={query} onChange={event => changeQuery(event.target.value)} prefix={<Icon name="search" />} prefixDecorative action={query ? <button className="idsField-action" type="button" aria-label={text.clearSearch} onClick={() => changeQuery('')}><Icon name="x" /></button> : undefined} />,
+    search: searchable && <TextField hideLabel size={toolbarSize} className="idsDataGrid-search" label={searchLabel} type="search" placeholder={text.searchPlaceholder} value={query} onChange={event => changeQuery(event.target.value)} prefix={<Icon name="search" />} prefixDecorative action={query ? <button className="idsField-action" type="button" aria-label={text.clearSearch} onClick={() => changeQuery('')}><Icon name="x" /></button> : undefined} />,
     selection: selectable && (selectedSet.size > 0 ? <div className="idsDataGrid-selection">
       <div className="idsDataGrid-selectionActions">
         {selectionActions}
@@ -638,4 +640,6 @@ export function DataGrid<T>({
       </div>}</> : footerContent}
     </div>}
   </div>;
-}
+}) as <T>(
+  props: DataGridProps<T> & React.RefAttributes<HTMLDivElement>
+) => React.ReactElement | null;

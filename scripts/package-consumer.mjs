@@ -110,7 +110,7 @@ import { SearchIcon, type SvgIconProps } from '@idenflu/idf-ui-react/icons';
 ${styleImports}
 const options: SelectProps['options'] = [{value: 'design', label: '디자인'}];
 const select: React.ComponentProps<typeof Select> = { label: '담당 팀', options, ref: React.createRef<HTMLButtonElement>() };
-const grid: GridProps = { columns: {base: 1, sm: 2, lg: 3}, gap: 4 };
+const grid: GridProps = { columns: {base: 1, sm: 2, lg: 3}, gap: 16, rowGap: {md: 'var(--space-06)'} };
 const icon: SvgIconProps = {size: 20, label: '검색'};
 React.createElement(Select, select);
 React.createElement(Grid, grid, React.createElement(GridItem, {colSpan: 'full'}));

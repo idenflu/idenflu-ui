@@ -16,7 +16,7 @@ export function LayoutPattern() {
       </article>
     </Section>
     <Section id="layout-equipment-examples" title="설비 관리 예시" description="카드로 설비를 탐색하고, 단계별로 등록하고, 캘린더에서 점검 일정을 관리합니다. 아래 링크로 실제 업무 화면을 열어보세요.">
-      <Grid columns={{base:1,md:2,xl:3}} gap={6}>
+      <Grid columns={{base:1,md:2,xl:3}} gap={24}>
         <Card className="layout-pattern-example"><Icon name="grid"/><CardTitle>카드형 설비 목록</CardTitle><CardDescription>컨베이어의 상태·위치·유닛 수를 비교하고 검색·상태 필터로 대상을 찾습니다. 상세 Drawer에서 기본 정보와 하위 유닛을 확인합니다.</CardDescription><ButtonLink variant="outline" href="?layout=sidebar#/equipment/conveyors" target="_blank" rel="noopener noreferrer" aria-label="컨베이어 카드형 목록 샘플 열기 (새 탭)">카드형 목록 열기 <span aria-hidden="true">↗</span></ButtonLink></Card>
         <Card className="layout-pattern-example"><Icon name="list"/><CardTitle>단계형 설비 등록</CardTitle><CardDescription>기본 정보 → 하위 유닛 → 최종 검토의 순서로 등록합니다. 이전 단계의 값을 유지하며 유닛을 추가·삭제하고 등록 결과를 목록에서 확인합니다.</CardDescription><ButtonLink variant="outline" href="?layout=sidebar#/equipment/conveyors/new" target="_blank" rel="noopener noreferrer" aria-label="컨베이어 단계형 등록 샘플 열기 (새 탭)">단계형 등록 열기 <span aria-hidden="true">↗</span></ButtonLink></Card>
         <Card className="layout-pattern-example"><Icon name="calendar"/><CardTitle>점검 일정 캘린더</CardTitle><CardDescription>월·주별 일정과 선택한 날짜의 점검을 확인합니다. 설비·상태 필터, 일정 등록·변경, 완료 결과 기록과 설비 상세 연결을 사용해보세요.</CardDescription><ButtonLink variant="outline" href="?layout=sidebar#/equipment/inspections" target="_blank" rel="noopener noreferrer" aria-label="점검 일정 캘린더 샘플 열기 (새 탭)">점검 캘린더 열기 <span aria-hidden="true">↗</span></ButtonLink></Card>

@@ -160,7 +160,7 @@ export function ChipDemos() {
       >
         <Grid
           columns={{ base: 1, sm: 2, lg: 3 }}
-          gap={6}
+          gap={24}
           alignItems="start"
           className="site-size-grid site-chip-palette"
         >

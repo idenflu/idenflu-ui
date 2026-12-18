@@ -49,12 +49,16 @@ export interface DataGridCellEditorProps {
   onCancel: () => void;
 }
 
-/** Explicit save/cancel editor. Focus restoration and row updates belong to the grid. */
-export function DataGridCellEditor({ value, label, type = 'text', validate, onCommit, onCancel }: DataGridCellEditorProps) {
+/** Explicit save/cancel editor. Focus restoration and row updates belong to the grid. ref is the input. */
+export const DataGridCellEditor = React.forwardRef<
+  HTMLInputElement,
+  DataGridCellEditorProps
+>(function DataGridCellEditor({ value, label, type = 'text', validate, onCommit, onCancel }, ref) {
   const text = useLocale().messages.dataGrid;
   const [draft, setDraft] = React.useState(value);
   const [error, setError] = React.useState('');
   const input = React.useRef<HTMLInputElement>(null);
+  React.useImperativeHandle(ref, () => input.current!, []);
   const id = React.useId();
   const errorId = `data-grid-editor-${id}-error`;
   React.useEffect(() => { input.current?.focus(); input.current?.select(); }, []);
@@ -79,4 +83,4 @@ export function DataGridCellEditor({ value, label, type = 'text', validate, onCo
     </div>
     {error && <p className="idsDataGrid-editorError" id={errorId} role="alert">{error}</p>}
   </div>;
-}
+});

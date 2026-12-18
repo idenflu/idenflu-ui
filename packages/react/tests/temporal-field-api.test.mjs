@@ -132,7 +132,7 @@ test('range callback refs are replaced and cleared for both endpoints',async()=>
   assert.deepEqual(replacements.map(values=>values.at(-1)),[null,null]);
 });
 
-test('numeric and temporal public types expose input refs and retain native error strings',()=>{
+test('numeric and temporal public types expose input refs and accept React node errors',()=>{
   const program=ts.createProgram([fileURLToPath(new URL('./temporal-field-api.types.tsx',import.meta.url))],{
     target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.ESNext,moduleResolution:ts.ModuleResolutionKind.Bundler,
     jsx:ts.JsxEmit.ReactJSX,lib:['lib.es2020.d.ts','lib.dom.d.ts'],strict:true,skipLibCheck:true,noEmit:true,

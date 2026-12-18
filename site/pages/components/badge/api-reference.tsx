@@ -20,6 +20,7 @@ export function APIReference() {
           ["rounded", "false", "알약 형태의 모서리를 적용합니다."],
           ["dot", "false", "내용 없이 채워진 원을 표시합니다. sm·md·lg 지름은 6·8·10px입니다."],
           ["max", "undefined", "children가 숫자이고 이 값보다 크면 max+로 표시합니다. 문구와 아이콘은 바꾸지 않습니다."],
+          ["ref", "undefined", "배지 span을 가리킵니다."],
         ]}
       />
       <ReferenceTable
@@ -29,6 +30,7 @@ export function APIReference() {
           ["children", "필수", "배지를 겹쳐 놓을 기준 요소입니다."],
           ["badge", "undefined", "모서리에 표시할 Badge입니다. null이면 표시하지 않습니다."],
           ["offset", "top 0 · right 0", "기준 모서리에서 떨어진 거리(px)입니다. top과 bottom, right와 left 중 하나씩 지정합니다."],
+          ["ref", "undefined", "기준 요소와 배지를 감싼 span을 가리킵니다."],
         ]}
       />
     </Section>

@@ -49,10 +49,10 @@ const markup = renderToStaticMarkup(h(React.Fragment, null,
       h(C.Spinner, {variant:'bars', color:'inverse', size:'sm', label:'막대 표시'}),
       h(C.Badge, {color:'danger', variant:'fill'}, '3')),
     h(C.Badge, {color:'danger', variant:'fill', id:'outsideBadge'}, '오류'),
-    h(C.TextField, {label:'메모', classNames:{root:'customField'}}),
-    h(C.TextField, {label:'주소', prefix:'https://', classNames:{root:'customField'}}),
-    h(C.TextField, {label:'오류 메모', error:'확인이 필요합니다.', classNames:{root:'customField'}}),
-    h(C.TextField, {label:'비활성 메모', disabled:true, classNames:{root:'customField'}}),
+    h(C.TextField, {label:'메모', className:'customField'}),
+    h(C.TextField, {label:'주소', prefix:'https://', className:'customField'}),
+    h(C.TextField, {label:'오류 메모', error:'확인이 필요합니다.', className:'customField'}),
+    h(C.TextField, {label:'비활성 메모', disabled:true, className:'customField'}),
     h(C.Select, {label:'담당', options, classNames:{trigger:'customTrigger'}}),
     h(C.Select, {label:'담당 오류', options, error:'선택이 필요합니다.', classNames:{trigger:'customTrigger'}}),
     h(C.Select, {label:'담당 비활성', options, disabled:true, classNames:{trigger:'customTrigger'}}),
@@ -223,7 +223,7 @@ test('Button tokens set the default, hover, pressed and outline colors without r
   }
 });
 
-test('field tokens on classNames.root style TextField while focus, error and disabled keep their colors', async ({page}) => {
+test('field tokens on className style TextField while focus, error and disabled keep their colors', async ({page}) => {
   await mount(page);
   await addAppCSS(page);
   for (const theme of ['light', 'dark']) {

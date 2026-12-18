@@ -21,20 +21,25 @@ const tooltipClasses = cva("idsTooltip-root", {
   },
 });
 
-/** Tooltip content is exposed as the trigger's accessible description. */
-export const Tooltip = ({
-  content,
-  children,
-  position: placement = "top",
-  enterDelay = 0,
-  leaveDelay = 0,
-}: {
+export interface TooltipProps {
   content: React.ReactNode;
   position?: TooltipSide;
   enterDelay?: number;
   leaveDelay?: number;
   children: React.ReactElement<{ "aria-describedby"?: string }>;
-}) => {
+}
+
+/** Tooltip content is exposed as the trigger's accessible description. ref is the wrapper span. */
+export const Tooltip = React.forwardRef<
+  HTMLSpanElement,
+  TooltipProps
+>(function Tooltip({
+  content,
+  children,
+  position: placement = "top",
+  enterDelay = 0,
+  leaveDelay = 0,
+}, ref) {
   const id = React.useId();
   const [dismissed, setDismissed] = React.useState(false);
   const [open, setOpen] = React.useState(false);
@@ -43,6 +48,7 @@ export const Tooltip = ({
     undefined
   );
   const wrap = React.useRef<HTMLSpanElement>(null);
+  React.useImperativeHandle(ref, () => wrap.current!, []);
   const bubble = React.useRef<HTMLSpanElement>(null);
   const cancelTimer = () => {
     clearTimeout(timer.current);
@@ -181,4 +187,4 @@ export const Tooltip = ({
       </span>
     </span>
   );
-};
+});

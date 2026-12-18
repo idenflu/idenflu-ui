@@ -27,6 +27,7 @@ export function APIReference() {
           ["value", "필수", "현재 값이며 0부터 max까지로 제한합니다."],
           ["max", "100", "완료값이며 양의 유한수를 사용합니다."],
           ["label", "필수", "진행 표시의 접근 가능한 이름입니다."],
+          ["ref", "undefined", "progressbar 역할의 루트 div를 가리킵니다."],
           ["variant", "primary", "primary 또는 완료 상태를 나타내는 success 색을 사용합니다."],
         ]}
       />
@@ -37,6 +38,7 @@ export function APIReference() {
           ["value", "필수", "완료한 단계 수입니다."],
           ["total", "필수", "전체 단계 수입니다. 1 이상의 정수를 사용합니다."],
           ["label", "필수", "단계 진행 표시의 접근 가능한 이름입니다."],
+          ["ref", "undefined", "progressbar 역할의 루트 div를 가리킵니다."],
         ]}
       />
     </Section>

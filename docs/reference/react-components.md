@@ -9,6 +9,8 @@
 - [레이어·모션·그림자](#레이어모션그림자)
 - [Badge](#badge)
 - [필수 입력 표시](#필수-입력-표시)
+- [필드 공통 속성](#필드-공통-속성)
+- [ref](#ref)
 - [검색 입력 지우기](#검색-입력-지우기)
 - [숨김 라벨](#숨김-라벨)
 - [Button 비활성 상태](#button-비활성-상태)
@@ -223,6 +225,64 @@ export function NotificationButton({ unread }: { unread: boolean }) {
 
 `TextField`, `TextArea`, `NumberField`, `Select`, `SearchSelect`, `MultiSelect`와 날짜·시간 입력은 `required`를 지정하면 라벨 옆에 `필수`를 표시합니다. `label`에는 필드 이름을 전달하세요. `hideLabel`을 사용하는 필드는 라벨과 표시를 함께 숨깁니다.
 
+## 필드 공통 속성
+
+라벨이 있는 입력 컴포넌트는 같은 이름의 속성을 같은 요소에 적용합니다. 대상은 `TextField`, `TextArea`, `NumberField`, `Select`, `SearchSelect`, `MultiSelect`, `DatePicker`, `DateRangePicker`, `TimePicker`, `DateTimePicker`, `DateTimeRangePicker`, `FileUpload`입니다.
+
+| 속성 | 타입 | 기본값 | 설명 |
+| --- | --- | --- | --- |
+| `hideLabel` | `boolean` | `false` | 라벨을 화면에서 숨기고 접근 가능한 이름으로 유지합니다. 숨긴 라벨에는 필수 표시를 그리지 않고, `labelPosition="left"`의 라벨 열도 없앱니다. |
+| `error` | `ReactNode` | — | 필드 아래의 오류 문구입니다. 컨트롤을 `aria-invalid`로 표시하고 설명으로 연결합니다. `null`·`undefined`·`false`·빈 문자열은 오류가 없는 것으로 봅니다. 네이티브 폼 검증을 사용하는 숫자·날짜·시간 입력은 `setCustomValidity`에 오류의 글자를 전달하고, 글자가 없는 노드는 `입력값을 확인해주세요.`로 대신합니다. |
+| `className` | `string` | — | 라벨·컨트롤·도움말·오류를 감싼 바깥 요소에 추가합니다. 모든 필드가 같은 요소에 적용합니다. |
+| `classNames` | `FieldClassNames` · `SelectClassNames` | — | 내부 요소에 기본 클래스 뒤로 클래스를 추가합니다. 지원하지 않는 키는 TypeScript에서 오류입니다. |
+
+`classNames`의 키는 그 요소를 그리는 속성 이름(`label`, `helperText`, `error`, `description`)이나 요소의 역할(`input`, `trigger`, `popup`, `option`)을 따릅니다.
+
+| 컴포넌트 | 키 |
+| --- | --- |
+| `TextField`, `TextArea`, `NumberField`, 날짜·시간 입력, `FileUpload` | `label` · `input` · `helperText` · `error`. 범위 입력은 두 `input`에 모두 적용합니다. |
+| `Select`, `SearchSelect`, `MultiSelect` | `label` · `trigger` · `popup` · `option` · `helperText` · `error`. 네이티브 입력이 없으므로 보이는 입력 상자를 `trigger`로 지정합니다. |
+| `Checkbox`, `Radio`, `Switch` | `label` · `input` · `description` |
+| `Slider` | `label` · `input` |
+
+`Checkbox`·`Radio`·`Switch`도 `className`을 바깥 요소에 적용하고 `hideLabel`을 지원합니다. 오류는 묶음 단위로 `fieldset`에 표시하므로 개별 `error`는 없습니다. `Slider`는 `label`을 지정하면 라벨과 입력을 감싼 필드 요소를 만들고 `className`을 그 바깥 요소에 적용합니다. `label`이 없으면 `input` 자체가 바깥 요소이므로 `className`도 `input`에 붙습니다. 라벨 유무와 관계없이 입력에는 `classNames.input`, 라벨에는 `classNames.label`을 사용합니다. `Segmented`는 라벨과 문구가 없는 단일 컨트롤이므로 `className`을 그룹 루트에 적용하며 `classNames`·`hideLabel`은 없습니다.
+
+```tsx
+<TextField label="이름" className="profile-name" classNames={{ input: 'profile-name-input' }} />
+<DateRangePicker label="기간" hideLabel className="report-period" />
+<Select label="팀" options={options} className="team-field" classNames={{ trigger: 'team-trigger' }} />
+```
+
+## ref
+
+공개 컴포넌트는 `React.forwardRef`로 ref를 전달하므로 React 18과 19에서 같은 방식으로 사용합니다. 입력 컴포넌트의 ref는 포커스를 받는 실제 입력을, 그 밖의 컴포넌트는 렌더링한 바깥 요소를 가리킵니다.
+
+| 컴포넌트 | ref가 가리키는 요소 |
+| --- | --- |
+| `TextField`, `NumberField`, 날짜·시간 입력, `FileUpload`, `Slider`, `Checkbox`, `Radio`, `Switch` | 실제 `input`. 범위 입력은 시작 `input`입니다. |
+| `TextArea` | `textarea` |
+| `Select`·`MultiSelect` / `SearchSelect` | 트리거 `button` / 검색 `input` |
+| `Button`, `IconButton`, `DropdownMenuItem`, `SelectableListItem` | `button` |
+| `Chip` | 본문 `button`. `closable` 칩은 제거 버튼입니다. |
+| `Dialog`, `Drawer` | `dialog` |
+| `Tooltip` | 트리거를 감싼 `span` |
+| `Popover`, `DropdownMenu` | 트리거와 팝업을 감싼 `div` |
+| `DataGrid` / `DataGridCellEditor` | 그리드 루트 `div` / 편집 `input` |
+| `Pagination` · `Stepper` · `List` · `ListItem` · `Card` | `nav` · `ol` · `ul` · `li` · `article` |
+| `Slides`, `DataState` | 영역을 감싼 `section`. `SlideTitle`·`SlideDescription`은 제목·문단 요소입니다. |
+| `Tree` / `Spinner` | 트리 루트 `div` / `status` 역할의 `span` |
+| `Alert`, `Badge`, `BadgeAnchor`, `Avatar`, `Icon`, `Skeleton`, `Tabs`, `Segmented`, `Toast`, `CodeBlock`, `CircleProgress`, `SegmentedProgress`, `SelectableList`과 각 하위 요소 | 렌더링한 바깥 요소 |
+
+`LocaleProvider`와 `ToastProvider`는 DOM 요소를 렌더링하지 않으므로 ref를 받지 않습니다.
+
+```tsx
+const dialogRef = React.useRef<HTMLDialogElement>(null);
+const tabsRef = React.useRef<HTMLDivElement>(null);
+
+<Dialog ref={dialogRef} open={open} onOpenChange={setOpen} aria-labelledby="dialog-title">…</Dialog>
+<Tabs ref={tabsRef} label="설정" items={items} />
+```
+
 ## 검색 입력 지우기
 
 `TextField type="search"`는 값이 있을 때 공통 `idsField-action` 스타일의
@@ -232,9 +292,9 @@ export function NotificationButton({ unread }: { unread: boolean }) {
 
 ## 숨김 라벨
 
-`TextField`, `Select`, `SearchSelect`, `MultiSelect`는 `hideLabel`로 화면의 라벨과 라벨 여백을 숨깁니다. `label`은 계속 필수이며 스크린 리더에 연결됩니다. 제목이나 플레이스홀더로 입력 목적이 드러나는 검색·필터 툴바에 사용합니다. `TextField`의 `labelPosition="left"`와 함께 사용하면 좌측 라벨 공간도 제거합니다.
+모든 필드와 `Checkbox`·`Radio`·`Switch`는 `hideLabel`로 화면의 라벨과 라벨 여백을 숨깁니다. `label`은 계속 필수이며 스크린 리더에 연결됩니다. 제목이나 플레이스홀더로 입력 목적이 드러나는 검색·필터 툴바나 표의 행 선택에 사용합니다. `labelPosition="left"`와 함께 사용하면 좌측 라벨 공간도 제거합니다.
 
-`Slider`의 `label`은 선택 사항입니다. 지정하면 같은 필드 라벨을 범위 입력에 연결하고 `hideLabel`로 숨길 수 있으며, `className`은 계속 입력에 적용됩니다. 생략하면 지금처럼 입력만 렌더링하므로 `aria-label`이나 `aria-labelledby`로 이름을 붙입니다.
+`Slider`의 `label`은 선택 사항입니다. 지정하면 같은 필드 라벨을 범위 입력에 연결하고 `hideLabel`로 숨길 수 있으며, `className`은 라벨과 입력을 감싼 바깥 요소에 적용됩니다. 입력에 클래스를 붙일 때는 `classNames.input`을 사용합니다. 생략하면 지금처럼 입력만 렌더링하므로 `aria-label`이나 `aria-labelledby`로 이름을 붙입니다.
 
 | 속성 | 타입 | 기본값 | 설명 |
 | --- | --- | --- | --- |
@@ -783,7 +843,7 @@ const [query, setQuery] = useState(searchParams.get('q') ?? '');
 
 ## FileUpload
 
-`FileUpload`는 파일 선택과 드롭, 선택적 `accept`·`maxSizeBytes` 검증을 처리하며 실제 업로드는 애플리케이션에서 연결합니다. `label`의 기본값은 ‘첨부 파일’이며 선택 버튼 문구는 `triggerLabel`로 지정합니다. `required`, `hideLabel`, `labelPosition`, `helperText`, `error`, `containerClassName`은 공통 필드 구조에 적용됩니다. 파일 검증 오류가 있으면 해당 메시지를 표시하고, 오류를 해소하면 앱에서 전달한 오류 또는 도움말을 표시합니다.
+`FileUpload`는 파일 선택과 드롭, 선택적 `accept`·`maxSizeBytes` 검증을 처리하며 실제 업로드는 애플리케이션에서 연결합니다. `label`의 기본값은 ‘첨부 파일’이며 선택 버튼 문구는 `triggerLabel`로 지정합니다. `required`, `hideLabel`, `labelPosition`, `helperText`, `error`, `className`, `classNames`는 공통 필드 구조에 적용됩니다. `className`은 바깥 요소에, `classNames.input`은 파일 `input`에 붙습니다. 파일 검증 오류가 있으면 해당 메시지를 표시하고, 오류를 해소하면 앱에서 전달한 오류 또는 도움말을 표시합니다.
 
 ## Dialog·Drawer
 
@@ -990,15 +1050,17 @@ import { Divider } from '@idenflu/idf-ui-react';
 | 컴포넌트 | 속성 | 타입 | 기본값 | 설명 |
 | --- | --- | --- | --- | --- |
 | Grid | `columns` | `ResponsiveValue<number>` | `1` | 양의 정수 열 수. 각 열은 가용 공간을 균등하게 나눕니다. |
-| Grid | `gap` | `ResponsiveValue<GridSpacing>` | `6` | 두 축의 기본 간격 토큰 |
-| Grid | `rowGap`·`columnGap` | `ResponsiveValue<GridSpacing>` | — | 행·열 간격을 각각 재정의합니다. |
+| Grid | `gap` | `ResponsiveValue<GridGap>` | `'var(--space-06)'` | 두 축의 기본 간격. 숫자는 px, 문자열은 CSS 길이입니다. |
+| Grid | `rowGap`·`columnGap` | `ResponsiveValue<GridGap>` | — | 행·열 간격을 각각 재정의합니다. |
 | Grid | `alignItems` | `ResponsiveValue<'start' \| 'center' \| 'end' \| 'stretch' \| 'baseline'>` | `'stretch'` | 모든 항목의 세로 정렬 |
 | Grid | `justifyItems` | `ResponsiveValue<'start' \| 'center' \| 'end' \| 'stretch'>` | `'stretch'` | 모든 항목의 가로 정렬 |
 | GridItem | `colSpan` | `ResponsiveValue<number \| 'full'>` | `1` | 양의 정수 열 병합 수 또는 전체 열 |
 | GridItem | `rowSpan` | `ResponsiveValue<number>` | `1` | 양의 정수 행 병합 수 |
 | GridItem | `alignSelf`·`justifySelf` | 반응형 정렬 값 또는 `'auto'` | `'auto'` | 항목 하나의 세로·가로 정렬을 재정의합니다. `alignSelf`는 baseline도 지원합니다. |
 
-`GridSpacing`은 `0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 10 | 12`입니다. 숫자는 픽셀이 아닌 디자인 토큰이며 `gap={6}`은 `--space-06`을 사용합니다. 기본 여백에서 24px이고 `--space-unit`이나 화면 조정의 여백 배율을 바꾸면 함께 바뀝니다. `rowGap`·`columnGap`을 명시한 구간부터 해당 축의 값이 유지되며, 축 값을 아직 지정하지 않은 구간은 `gap`을 따릅니다.
+`GridGap`은 `number | string`이며 `Box`의 `gap`과 같은 기준입니다. 숫자는 픽셀이므로 `gap={24}`는 24px이고, 문자열은 `'1.5rem'`, `'var(--space-06)'`, `calc()`처럼 CSS 길이를 그대로 사용합니다. 숫자 간격은 `--space-unit`과 관계없이 고정되므로 여백 배율을 따라야 하는 간격은 `gap="var(--space-06)"`처럼 여백 토큰을 문자열로 지정합니다. 생략하면 `var(--space-06)`을 사용하며 기본 여백에서 24px입니다. `GridItem`의 `gap`·`rowGap`·`columnGap`은 반응형이 아닌 `Box` 스타일 속성으로 같은 기준을 따릅니다. `rowGap`·`columnGap`을 명시한 구간부터 해당 축의 값이 유지되며, 축 값을 아직 지정하지 않은 구간은 `gap`을 따릅니다.
+
+이전 버전의 간격 토큰 번호는 기본 루트 글꼴 16px(`--space-unit: 0.25rem`)에서 번호×4px입니다. `gap={6}`은 `gap={24}`, `rowGap={{ sm:4, lg:6 }}`은 `rowGap={{ sm:16, lg:24 }}`로 바꿉니다. 여백 배율을 계속 따르려면 `gap="var(--space-06)"`처럼 두 자리 토큰 이름의 문자열로 바꿉니다. `0`은 그대로 0px입니다.
 
 각 배치 속성은 단일 값 또는 `{ base, sm, md, lg, xl }` 객체를 받습니다. `sm`은 600px, `md`는 900px, `lg`는 1200px, `xl`은 1440px부터 적용하는 화면 너비 기준입니다. 생략한 구간은 앞 구간의 값을 이어받으며 `base`도 생략하면 해당 속성의 기본값을 사용합니다. 화면 크기에 따라 DOM을 교체하지 않아 입력값과 포커스를 유지합니다.
 
@@ -1008,7 +1070,7 @@ import '@idenflu/idf-ui-react/styles.css';
 
 export function ProjectForm() {
   return <form onSubmit={event => event.preventDefault()}>
-    <Grid columns={{ base:1, sm:2, lg:3 }} gap={6} alignItems="start" padding={16}>
+    <Grid columns={{ base:1, sm:2, lg:3 }} gap={24} alignItems="start" padding={16}>
       <TextField label="프로젝트 이름" name="name" required />
       <Select label="담당 팀" name="team" defaultValue="design"
               options={[{ value:'design', label:'프로덕트 디자인' },

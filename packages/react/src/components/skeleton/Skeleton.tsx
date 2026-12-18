@@ -27,7 +27,10 @@ const skeletonClasses = cva("idsSkeleton-root", {
   },
 });
 
-export const Skeleton = ({
+export const Skeleton = React.forwardRef<
+  HTMLSpanElement,
+  SkeletonProps
+>(function Skeleton({
   variant,
   width,
   height,
@@ -35,13 +38,14 @@ export const Skeleton = ({
   className,
   style,
   ...props
-}: SkeletonProps) => {
+}, ref) {
   return (
     <span
       {...props}
+      ref={ref}
       aria-hidden="true"
       className={skeletonClasses({ variant, animation, className })}
       style={{ width, height, ...style }}
     />
   );
-};
+});

@@ -21,7 +21,9 @@ export function APIReference() {
           ["disabled / required", "false", "조작과 제출을 막거나 네이티브 필수값 검증을 사용합니다."],
           ["ref", "undefined", "실제 input을 가리킵니다."],
           ["size", "상위 컨트롤 크기", "sm·md·lg 크기입니다. 지정하지 않으면 상위 컨트롤 크기를 따릅니다."],
-          ["containerClassName", "undefined", "라벨과 설명을 감싸는 바깥 요소에 추가할 클래스입니다. className은 입력 요소에 붙습니다."],
+          ["hideLabel", "false", "레이블 글자를 화면에서 숨기고 입력의 접근 가능한 이름으로 유지합니다. 표의 행 선택처럼 주변 문맥이 레이블을 대신할 때 사용합니다."],
+          ["className", "undefined", "컨트롤·레이블·설명을 감싼 바깥 요소(.idsSelection)에 클래스를 추가합니다. 필드와 같은 기준입니다."],
+          ["classNames", "undefined", "label은 컨트롤과 레이블 글자를 감싼 label 요소, input은 실제 input, description은 설명에 기본 클래스 뒤로 클래스를 추가합니다."],
         ]}
       />
       <ReferenceTable

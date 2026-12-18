@@ -21,6 +21,7 @@ export function APIReference() {
           ["aria-labelledby / aria-describedby", "DialogTitle ID / undefined", "제목과 보조 설명 요소의 ID를 직접 연결합니다. aria-labelledby나 aria-label을 지정하면 DialogTitle 자동 연결보다 우선합니다."],
           ["size", "undefined", "sm(360px)·md(640px)·lg(800px) 또는 픽셀 숫자로 너비를 정합니다. 지정하지 않으면 내용 너비를 따릅니다."],
           ["variant", "default", "divided는 머리글 아래와 동작 영역 위에 구분선을 둡니다."],
+          ["ref", "undefined", "실제 dialog 요소를 가리킵니다. 열고 닫기는 open으로 제어합니다."],
         ]}
       />
       <ReferenceTable
