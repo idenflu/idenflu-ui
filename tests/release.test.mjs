@@ -341,3 +341,75 @@ test('a lower bump or no package change stops before quality, validation or any 
   assert.equal(registry.latest, '0.17.0');
   assert.notEqual(args.sha, next);
 });
+
+test('GitHub API retries network errors, 5xx and rate limits but not other client errors', async t => {
+  const { githubServices } = await import('../scripts/release-services.mjs');
+  const waits = [], logs = [];
+  const api = githubServices('test/repository', 'test', { wait: async ms => waits.push(ms), log: message => logs.push(message) });
+  const sha = 'a'.repeat(40);
+  const runs = { workflow_runs: [{ head_sha: sha, event: 'push', head_branch: 'main', conclusion: 'success' }] };
+  const network = () => {
+    throw new TypeError('fetch failed', { cause: Object.assign(new Error('other side closed'), { code: 'UND_ERR_SOCKET' }) });
+  };
+  const status = (code, headers) => () => new Response(null, { status: code, headers });
+  let replies = [network, status(502), status(429, { 'retry-after': '3' }), () => Response.json(runs)];
+  const fetch = t.mock.method(globalThis, 'fetch', async () => replies.shift()());
+  await api.quality(sha);
+  assert.equal(fetch.mock.callCount(), 4);
+  assert.deepEqual(waits, [2000, 4000, 3000]);
+  assert.match(logs[0], /GitHub API 요청 실패 — actions\/workflows\/quality\.yml.*fetch failed \(UND_ERR_SOCKET: other side closed\).*2초 후/);
+  assert.match(logs[1], /GitHub API 502/);
+  replies = [status(403, { 'retry-after': '1' }), () => Response.json(runs)];
+  await api.quality(sha);
+  assert.equal(waits.at(-1), 1000);
+  for (const code of [401, 403, 404, 422]) {
+    const calls = fetch.mock.callCount();
+    replies = [status(code), () => Response.json(runs)];
+    await assert.rejects(api.quality(sha), new RegExp(`GitHub API ${code}`));
+    assert.equal(fetch.mock.callCount(), calls + 1, `${code} is not retried`);
+  }
+  const calls = fetch.mock.callCount();
+  replies = [network, network, network, network];
+  await assert.rejects(api.release('idf-ui-react-v1.0.0'), error =>
+    /fetch failed \(UND_ERR_SOCKET: other side closed\)/.test(error.message) && error.cause.message === 'fetch failed');
+  assert.equal(fetch.mock.callCount(), calls + 4);
+});
+
+test('a lost release response is looked up before creating it again', async t => {
+  const { githubServices } = await import('../scripts/release-services.mjs');
+  const api = githubServices('test/repository', 'test', { wait: async () => {}, log: () => {} });
+  let created, posts = 0, failure;
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    if (init.method === 'GET') {
+      assert.ok(url.endsWith('/releases/tags/idf-ui-react-v1.0.0'));
+      return created ? Response.json(created) : new Response(null, { status: 404 });
+    }
+    posts++;
+    const reply = failure(JSON.parse(init.body));
+    if (reply.status === 201) created = { tag_name: 'idf-ui-react-v1.0.0', body: 'notes' };
+    return reply;
+  });
+  // The first request created the release but its response was lost.
+  failure = () => {
+    failure = () => assert.fail('the release must not be created twice');
+    created = { tag_name: 'idf-ui-react-v1.0.0', body: 'notes' };
+    throw new TypeError('fetch failed');
+  };
+  assert.deepEqual(await api.createRelease('idf-ui-react-v1.0.0', 'notes'), created);
+  assert.equal(posts, 1);
+  // A 5xx before creation sends the request again; a validation error is final.
+  created = undefined;
+  posts = 0;
+  failure = body => {
+    failure = next => Response.json(next, { status: 201 });
+    assert.equal(body.tag_name, 'idf-ui-react-v1.0.0');
+    return new Response(null, { status: 502 });
+  };
+  assert.equal((await api.createRelease('idf-ui-react-v1.0.0', 'notes')).tag_name, 'idf-ui-react-v1.0.0');
+  assert.equal(posts, 2);
+  created = undefined;
+  posts = 0;
+  failure = () => new Response(null, { status: 422 });
+  await assert.rejects(api.createRelease('idf-ui-react-v1.0.0', 'notes'), /GitHub API 422/);
+  assert.equal(posts, 1);
+});
