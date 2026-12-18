@@ -15,8 +15,8 @@
 
   @media (prefers-reduced-motion: no-preference) {
     &[open] {
-      animation: drawer-enter var(--motion-normal, 240ms)
-        var(--motion-easing, ease-out);
+      animation: drawer-enter var(--motion-normal)
+        var(--motion-easing-out);
     }
   }
 }

@@ -7,7 +7,9 @@ import {
   readColorSources,
   renderStyleColorTable,
   renderTokenColorTable,
+  renderStyleScaleTable,
   rootTokens,
+  scaleRoles,
   styleRoles,
   syncTokenDocumentation,
 } from '../scripts/sync-token-docs.mjs';
@@ -64,6 +66,26 @@ test('changing a public primitive invalidates the document until regeneration wi
   assert.equal(outside(generated), outside(markdown));
 });
 
+test('the scale table lists layers, motion and shadows from styles.css for both themes', () => {
+  const rows = tableRows(markdown.match(ownedBlock('style-scales'))[1]);
+  assert.deepEqual(rows.map(row => row[0]), scaleRoles.map(([name]) => name));
+  const value = name => rows.find(row => row[0] === name).slice(1, 3);
+  // Popups stay above app sticky regions, then dialogs, toasts and tooltips.
+  const order = ['--z-focus', '--z-sticky', '--z-dropdown', '--z-dialog', '--z-toast', '--z-tooltip'].map(name => Number(value(name)[0]));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.equal(new Set(order).size, order.length);
+  assert.deepEqual(value('--z-popover'), value('--z-dropdown'));
+  for (const name of ['--shadow-popup', '--shadow-toast', '--shadow-dialog']) {
+    const [light, dark] = value(name);
+    assert.notEqual(light, dark, `${name} has a dark value`);
+  }
+  const next = `${sources.styleCss}\n:where(:root) { --z-toast: var(--documentation-test-layer); --documentation-test-layer: 7; }`;
+  assert.match(renderStyleScaleTable(next), /\| `--z-toast` \| `7` \| `7` \| Toast \|/);
+  assert.throws(() => checkTokenDocumentation({ ...sources, styleCss: next }, markdown), /npm run docs:tokens/);
+  assert.throws(() => renderStyleScaleTable(`${sources.styleCss}\n:root { --z-toast: var(--missing); }`), /문서 단계 토큰이 없습니다/);
+  assert.throws(() => renderStyleScaleTable(`${sources.styleCss}\n:root { --z-toast: calc(var(--z-dialog) + 1); }`), /단계 토큰 형식/);
+});
+
 test('invalid aliases and absent or duplicate ownership markers fail explicitly', () => {
   assert.throws(() => renderStyleColorTable(`${sources.styleCss}\n:root {--canvas: var(--missing);}`), /문서 색상 토큰이 없습니다/);
   assert.throws(() => renderStyleColorTable(`${sources.styleCss}\n:root {--canvas: var(--canvas);}`), /순환 토큰 참조/);
@@ -72,6 +94,7 @@ test('invalid aliases and absent or duplicate ownership markers fail explicitly'
   assert.throws(() => syncTokenDocumentation(sources, '# API'), /마커/);
   assert.throws(() => syncTokenDocumentation(sources, `${markdown}\n<!-- generated:token-colors:start -->`), /마커/);
   assert.throws(() => syncTokenDocumentation(sources, `${markdown}\n<!-- generated:style-colors:end -->`), /마커/);
+  assert.throws(() => syncTokenDocumentation(sources, `${markdown}\n<!-- generated:style-scales:start -->`), /마커/);
 });
 
 test('the docs site guide states the registered document count by group', () => {

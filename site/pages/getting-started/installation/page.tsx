@@ -157,7 +157,7 @@ export function InstallationPage() {
             브라우저 기본 스타일을 정규화하려면 <code>@idenflu/idf-ui-react/normalize.css</code>를 <code>styles.css</code>보다 먼저 불러옵니다. 선택 사항입니다.
           </li>
           <li>
-            다크 테마는 문서 루트에 <code>data-theme="dark"</code>를 지정합니다. 앱의 재정의 CSS는 패키지 스타일 다음에 불러옵니다.
+            다크 테마는 문서 루트에 <code>data-theme="dark"</code>를 지정합니다. 패키지 CSS는 <code>color-scheme</code>을 지정하지 않으므로 스크롤바와 기본 폼 컨트롤도 맞추려면 앱 CSS에서 <code>:root[data-theme="dark"]</code>에 <code>color-scheme: dark</code>를 지정합니다. 앱의 재정의 CSS는 패키지 스타일 다음에 불러옵니다.
           </li>
         </ul>
       </Section>

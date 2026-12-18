@@ -1,6 +1,5 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
-import { classes } from "../../shared/classes";
 import { feedbackIconNames } from "../../shared/status-icons";
 import { Icon } from "../icon/Icon";
 
@@ -62,6 +61,9 @@ export const Alert = ({
   );
 };
 
+const alertTitleClasses = cva("idsAlert-title");
+const alertDescriptionClasses = cva("idsAlert-description");
+
 export interface AlertTitleProps extends React.HTMLAttributes<HTMLElement> {
   as?: "strong" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 }
@@ -71,7 +73,7 @@ export const AlertTitle = ({
   className,
   ...props
 }: AlertTitleProps) => {
-  return <Title {...props} className={classes("idsAlert-title", className)} />;
+  return <Title {...props} className={alertTitleClasses({ className })} />;
 };
 
 export const AlertDescription = ({
@@ -79,6 +81,6 @@ export const AlertDescription = ({
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>) => {
   return (
-    <p {...props} className={classes("idsAlert-description", className)} />
+    <p {...props} className={alertDescriptionClasses({ className })} />
   );
 };

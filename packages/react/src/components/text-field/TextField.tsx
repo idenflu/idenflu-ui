@@ -2,7 +2,6 @@ import { useControlSize } from "../../shared/control-size";
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
-import { classes } from "../../shared/classes";
 import { type Size, type Alignment } from "../../shared/types";
 import { Icon } from "../icon/Icon";
 import { useInputClear } from "./useInputClear";
@@ -50,6 +49,10 @@ export interface TextFieldProps
   /** Classes for inner elements. Supported keys: root, label, input, helperText, error. */
   classNames?: TextFieldClassNames;
 }
+
+const groupClasses = cva("idsControl", {
+  variants: { grouped: { true: "idsField-group", false: null } },
+});
 
 const rootClasses = cva("idsField-root", {
   variants: {
@@ -159,7 +162,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
         </label>
         <div className="idsField-body">
           <div
-            className={classes("idsControl", grouped && "idsField-group")}
+            className={groupClasses({ grouped })}
             data-size={size}
           >
             {prefix && (

@@ -74,7 +74,7 @@
 }
 
 .idsTree-indicator {
-  transition: transform var(--motion-fast, 120ms) var(--motion-easing, ease);
+  transition: transform var(--motion-fast) var(--motion-easing);
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;

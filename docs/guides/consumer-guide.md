@@ -77,6 +77,50 @@ import './overrides.css'; // 앱 CSS는 항상 마지막
 
 다크 테마는 문서 루트에 `data-theme="dark"`를 지정합니다. 앱이 테마 선택과 저장을 관리하며 CSS는 함께 배포하는 폰트·아이콘을 상대 경로로 참조합니다. 테마마다 다른 값은 `:root[data-theme="dark"]`에 지정합니다.
 
+### 다크 테마 적용
+
+`styles.css`는 `<html>`에 `data-theme="dark"`가 있을 때 다크 색상을 사용하고, 속성이 없거나 다른 값이면 라이트 색상을 사용합니다. 하위 요소의 `data-theme`는 읽지 않으므로 화면 일부만 다른 테마로 바꾸지 않습니다. 운영체제 설정(`prefers-color-scheme`)을 자동으로 따르지 않으므로 기본값과 저장한 선택을 앱이 정해 속성에 반영합니다.
+
+패키지 CSS는 `color-scheme`을 지정하지 않습니다. 패키지 목록·팝업의 스크롤바와 앱의 기본 폼 컨트롤 같은 브라우저 UI가 테마와 맞도록 앱 CSS에서 같은 조건으로 지정합니다.
+
+```css
+/* app.css: styles.css 다음에 불러옵니다. */
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+```
+
+첫 화면부터 저장한 테마를 표시하려면 `index.html`의 `<head>`에서 스타일보다 먼저 속성을 지정합니다. React가 렌더링한 뒤 지정하면 라이트 화면이 잠깐 보입니다. 스크립트에서 `colorScheme`도 함께 지정하면 CSS를 불러오기 전의 빈 화면도 테마 배경을 따릅니다.
+
+```html
+<script>
+  (() => {
+    let theme = null;
+    try { theme = localStorage.getItem('theme'); } catch {}
+    if (theme !== 'light' && theme !== 'dark') {
+      theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+  })();
+</script>
+```
+
+테마를 바꿀 때도 같은 두 값을 갱신하고 선택을 저장합니다.
+
+```ts
+export function applyTheme(theme: 'light' | 'dark') {
+  const root = document.documentElement;
+  root.dataset.theme = theme;
+  root.style.colorScheme = theme;
+  try { localStorage.setItem('theme', theme); } catch {}
+}
+```
+
 ### 적용 범위
 
 공개 CSS 변수는 CSS 상속을 따릅니다. 패키지는 아래 표의 공개 변수를 컴포넌트 요소에 선언하지 않고 기본값과 함께 읽기만 합니다. 따라서 가장 가까운 요소에 지정한 값이 적용되고, 지정한 범위 밖의 컴포넌트는 영향을 받지 않습니다.
@@ -135,6 +179,30 @@ import './overrides.css'; // 앱 CSS는 항상 마지막
 | `--font-size-base` · `--line-height-base` · `--space-unit` · `--font-family-body` | `0.875rem`(14px) · `1.375rem`(22px) · `0.25rem` · Pretendard | 글자 크기·행간·간격 단위·글꼴. 본문·캡션·컨트롤·제목의 글자 크기와 행간이 앞의 두 값에서 계산되므로 `:root`에 길이 단위로 지정합니다. 일부 영역만 바꿀 때는 `--font-size-body`·`--line-height-body` 같은 역할 변수를 그 영역에 지정합니다. |
 
 포커스 링은 `:focus-visible`일 때 표시합니다. Button은 채움색과 링이 같아도 구분되도록 링 안쪽에 `--canvas` 색 선을 그립니다. 강제 색상 모드에서는 Button·TextField·Select 계열 모두 `--focus` 대신 시스템 `Highlight` 색의 2px 외곽선을 표시합니다.
+
+### 레이어·모션·그림자 변수
+
+쌓임 순서는 `--z-*`, 전환 시간과 곡선은 `--motion-*`, 떠 있는 표면의 그림자는 `--shadow-*`로 조정합니다. 기본값과 적용 대상은 [레이어·모션·그림자](../reference/react-components.md#레이어모션그림자)에 있습니다. 그림자는 테마마다 값이 다르므로 다크 값은 `:root[data-theme="dark"]`에 따로 지정합니다.
+
+모달 Dialog·Drawer와 Popover·DropdownMenu·Select·Tooltip·날짜·시간 팝업은 브라우저가 지원하면 최상위 레이어에 표시되어 앱의 z-index와 관계없이 위에 놓입니다. z-index 변수는 Toast, 모달이 아닌 Dialog·Drawer와 Popover API를 지원하지 않는 브라우저의 팝업 순서에 적용됩니다. 앱의 고정 헤더에는 `--z-sticky`를 사용하면 패키지 팝업과 Toast 아래에 놓입니다.
+
+```css
+/* overrides.css */
+:root {
+  --z-toast: 2100; /* 앱 헤더(z-index 2000)보다 위 */
+  --motion-fast: 80ms;
+}
+
+:root[data-theme="dark"] {
+  --shadow-popup: 0 6px 20px rgb(0 0 0 / 48%);
+}
+
+.appHeader {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+}
+```
 
 ### Button 변수
 
