@@ -2,7 +2,7 @@ import * as React from "react";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { type PopupAlign, usePopupPosition } from "../../shared/popup-position";
 import { useEscapeLayer } from "../../shared/escape-layer";
-import { useOutsidePointerDown } from "../../shared/use-outside-pointer-down";
+import { useOutsidePress } from "../../shared/use-outside-press";
 import { useTriggerRef } from "../../shared/use-trigger-ref";
 import { useValue } from "../../shared/use-value";
 
@@ -48,7 +48,7 @@ export const Popover = ({
   }, [open]);
   usePopupPosition(open, align, button, content);
   const close = () => setOpen(false);
-  const markInsidePointer = useOutsidePointerDown(open, wrap, close);
+  const markInsidePointer = useOutsidePress(open, wrap, "pointerdown", close);
   // Focus that leaves both the trigger and the content closes the popover, as in
   // DropdownMenu. React reports focus in portals rendered by the content to the
   // root's onFocus before the document listener runs, so those keep it open.

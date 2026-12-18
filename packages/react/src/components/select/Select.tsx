@@ -6,7 +6,7 @@ import { type Size } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useValue } from "../../shared/use-value";
 import { useFormReset } from "../../shared/use-form-reset";
-import { useOutsidePointerDown } from "../../shared/use-outside-pointer-down";
+import { useOutsidePress } from "../../shared/use-outside-press";
 import { InlineSelectTags } from "./InlineSelectTags";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { PopupLayer } from "../../shared/PopupLayer";
@@ -278,7 +278,7 @@ const SelectCore = ({
     };
   }, [open, popupStrategy, options, query, visible.length]);
 
-  useOutsidePointerDown(open, root, () => {
+  useOutsidePress(open, root, "pointerdown", () => {
     setOpen(false);
     setQuery("");
   });

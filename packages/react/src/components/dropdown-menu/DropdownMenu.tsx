@@ -2,7 +2,7 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { type PopupAlign, usePopupPosition } from "../../shared/popup-position";
 import { useEscapeLayer } from "../../shared/escape-layer";
-import { useOutsidePointerDown } from "../../shared/use-outside-pointer-down";
+import { useOutsidePress } from "../../shared/use-outside-press";
 import { useTriggerRef } from "../../shared/use-trigger-ref";
 import type { Size } from "../../shared/types";
 import { Divider } from "../divider/Divider";
@@ -146,7 +146,7 @@ export const DropdownMenu = ({
     pendingFocusIndex.current = null;
     if (index !== null) focusItem(index);
   }, [open]);
-  useOutsidePointerDown(open, wrap, () => setOpen(false));
+  useOutsidePress(open, wrap, "pointerdown", () => setOpen(false));
   const setTriggerRef = useTriggerRef(trigger, button);
   const triggerElement = React.cloneElement(trigger, {
     ref: setTriggerRef,
