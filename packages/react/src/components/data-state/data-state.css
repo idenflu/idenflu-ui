@@ -1,6 +1,4 @@
-.data-state,
-.idsDataState-root,
-[data-data-state] {
+.idsDataState-root {
   display: grid;
   gap: var(--space-04);
   min-width: 0;
@@ -13,44 +11,4 @@
 }
 .idsDataState-action {
   justify-self: start;
-}
-[data-data-status] {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
-}
-[data-data-status]:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 4px;
-}
-[data-data-loading] {
-  color: var(--text-secondary);
-}
-[data-data-error] {
-  border-color: var(--danger);
-}
-[data-data-error] strong {
-  color: var(--text-danger);
-}
-[data-data-success] {
-  overflow-x: auto;
-}
-[data-data-state] table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-}
-[data-data-state] th,
-[data-data-state] td {
-  padding: var(--space-03) var(--space-04);
-  border-bottom: 1px solid var(--border);
-  white-space: nowrap;
-}
-[data-data-state] th {
-  background: var(--surface);
-  font-weight: 600;
-}
-[data-data-state] [hidden] {
-  display: none !important;
 }

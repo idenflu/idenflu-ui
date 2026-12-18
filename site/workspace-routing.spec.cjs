@@ -8,7 +8,7 @@ const hash=page=>page.evaluate(()=>location.hash);
 
 async function openFromMenu(page,isMobile,name){
   if(isMobile)await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();
-  await page.locator('.layout-tree-navigation:visible').getByRole('button',{name,exact:true}).click();
+  await page.locator('.layout-tree-navigation:visible').getByRole('treeitem',{name,exact:true}).click();
   await expect(activeTab(page)).toHaveText(new RegExp(name));
 }
 

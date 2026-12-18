@@ -39,7 +39,7 @@ async function mount(page, testInfo) {
   await page.addStyleTag({url:'/packages/react/dist/styles.css'});
   const bundle = buildSync({stdin:{contents:fixture, resolveDir:packageDirectory}, bundle:true, write:false, logLevel:'silent'});
   await page.addScriptTag({content:bundle.outputFiles[0].text});
-  await expect(page.getByRole('group', {name:'배경 없는 트리'})).toBeVisible();
+  await expect(page.getByRole('tree', {name:'배경 없는 트리'})).toBeVisible();
 }
 
 // Computed token colors, serialized the same way as element backgrounds.
@@ -68,11 +68,11 @@ const css = (locator, property) => locator.evaluate((element, property) => getCo
 test('Tree fills the current leaf by default and keeps hover, focus and disabled states apart', {tag:['@theme']}, async ({page}, testInfo) => {
   await mount(page, testInfo);
   const t = await tokens(page);
-  const tree = page.getByRole('group', {name:'기본 트리'});
-  const current = tree.getByRole('button', {name:'디자인 시스템'});
-  const neighbor = tree.getByRole('button', {name:'브랜드 가이드'});
-  const disabled = tree.getByRole('button', {name:'보관된 파일'});
-  const openBranch = tree.locator('summary', {hasText:'디자인'}).last();
+  const tree = page.getByRole('tree', {name:'기본 트리'});
+  const current = tree.getByRole('treeitem', {name:'디자인 시스템'});
+  const neighbor = tree.getByRole('treeitem', {name:'브랜드 가이드'});
+  const disabled = tree.getByRole('treeitem', {name:'보관된 파일'});
+  const openBranch = tree.getByRole('treeitem', {name:'디자인', exact:true});
   expect(t['surface-selected']).not.toBe(t.surface);
 
   await expect(tree).toHaveClass(/\bidsTree-selectedBackground\b/);
@@ -105,8 +105,8 @@ test('Tree fills the current leaf by default and keeps hover, focus and disabled
 
   // Keyboard focus draws its own ring on top of the selected fill.
   await neighbor.focus();
-  await page.keyboard.press('Shift+Tab');
-  await page.keyboard.press('Tab');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowDown');
   await expect(neighbor).toBeFocused();
   await expect(neighbor).toHaveCSS('outline-style', 'solid');
   await expect(neighbor).toHaveCSS('outline-color', t.focus);
@@ -116,9 +116,9 @@ test('Tree fills the current leaf by default and keeps hover, focus and disabled
 test('Tree category links fill the current page and move it on navigation', {tag:['@theme']}, async ({page}, testInfo) => {
   await mount(page, testInfo);
   const t = await tokens(page);
-  const tree = page.getByRole('group', {name:'카테고리 링크'});
-  const guide = tree.getByRole('link', {name:'사용 안내'});
-  const notes = tree.getByRole('link', {name:'변경 기록'});
+  const tree = page.getByRole('tree', {name:'카테고리 링크'});
+  const guide = tree.getByRole('treeitem', {name:'사용 안내'});
+  const notes = tree.getByRole('treeitem', {name:'변경 기록'});
   await expect(tree).toHaveClass(/\bidsTree-category\b.*\bidsTree-selectedBackground\b|\bidsTree-selectedBackground\b.*\bidsTree-category\b/);
   await expect(guide).toHaveAttribute('aria-current', 'page');
   await expect(guide).toHaveCSS('background-color', t['surface-selected']);
@@ -136,9 +136,9 @@ test('Tree category links fill the current page and move it on navigation', {tag
 test('showSelectedBackground={false} keeps the line, text color, current state and focus without the fill', {tag:['@theme']}, async ({page}, testInfo) => {
   await mount(page, testInfo);
   const t = await tokens(page);
-  const tree = page.getByRole('group', {name:'배경 없는 트리'});
-  const current = tree.getByRole('button', {name:'디자인 시스템'});
-  const neighbor = tree.getByRole('button', {name:'브랜드 가이드'});
+  const tree = page.getByRole('tree', {name:'배경 없는 트리'});
+  const current = tree.getByRole('treeitem', {name:'디자인 시스템'});
+  const neighbor = tree.getByRole('treeitem', {name:'브랜드 가이드'});
   await expect(tree).not.toHaveClass(/\bidsTree-selectedBackground\b/);
   await expect(current).toHaveAttribute('aria-current', 'true');
   await expect(current).toHaveCSS('background-color', transparent);
@@ -153,8 +153,8 @@ test('showSelectedBackground={false} keeps the line, text color, current state a
   await page.mouse.move(0, 0);
   await expect(neighbor).toHaveCSS('background-color', transparent);
   await neighbor.focus();
-  await page.keyboard.press('Shift+Tab');
-  await page.keyboard.press('Tab');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowDown');
   await expect(neighbor).toBeFocused();
   await expect(neighbor).toHaveCSS('outline-style', 'solid');
 });

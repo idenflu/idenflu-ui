@@ -183,7 +183,7 @@ import {${components.join(', ')}} from '@idenflu/idf-ui-react';
     results[name] = { gzip: gzipSync(code).length, classes: new Set(code.toString().match(/\bids[A-Z][A-Za-z]*/g)), modules: [...new Set(modules)] };
     console.log(`트리 셰이킹 ${name}: JS gzip ${results[name].gzip} B, 모듈 ${results[name].modules.join(', ')}, 클래스 ${[...results[name].classes].sort().join(' ')}`);
   }
-  assert.deepEqual([...results.button.classes].sort(), ['idsButton', 'idsControl', 'idsNovaSpinner', 'idsSpinner'], 'a Button-only app keeps only Button and its spinner');
+  assert.deepEqual([...results.button.classes].sort(), ['idsButton', 'idsControl', 'idsSpinner'], 'a Button-only app keeps only Button and its spinner');
   for (const leaked of ['idsDatePicker', 'idsTimePicker', 'idsDialog', 'idsTree', 'idsDataGrid', 'idsToast']) {
     assert.ok(!results.form.classes.has(leaked), `a small form app excludes ${leaked}`);
   }

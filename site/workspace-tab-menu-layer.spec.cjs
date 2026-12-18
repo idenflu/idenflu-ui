@@ -9,9 +9,9 @@ for (const scrollGrid of [false, true]) {
     await page.goto(sample);
     const navigation = page.locator('.layout-tree-navigation:visible');
     for (const label of ['진행 중 프로젝트', '검토 요청', '완료된 프로젝트', '마스터-디테일', '멤버 관리', '워크스페이스 설정', '알림 설정', '버티컬 탭 설정']) {
-      await navigation.getByRole('button', { name: label, exact: true }).click();
+      await navigation.getByRole('treeitem', { name: label, exact: true }).click();
     }
-    await navigation.getByRole('button', { name: '전체 프로젝트', exact: true }).click();
+    await navigation.getByRole('treeitem', { name: '전체 프로젝트', exact: true }).click();
     const panel = page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
     const grid = panel.locator('.idsDataGrid-scroll');
     if (scrollGrid) {

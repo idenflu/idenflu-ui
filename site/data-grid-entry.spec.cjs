@@ -43,7 +43,7 @@ for(const nativeGutter of [true,false])test.describe(nativeGutter?'native scroll
     // Match overlay scrollbars, whose native viewport does not reserve space.
     if(!nativeGutter)await page.addStyleTag({content:'.idsDataGrid-scroll { scrollbar-width:none; } .idsDataGrid-scroll::-webkit-scrollbar { display:none; }'});
     for(const title of ['검토 요청','완료된 프로젝트']){
-      await recordEntry(page,title,page.locator('.layout-tree-navigation:visible').getByRole('button',{name:title,exact:true}));
+      await recordEntry(page,title,page.locator('.layout-tree-navigation:visible').getByRole('treeitem',{name:title,exact:true}));
     }
     // Hidden tabs retain their data and geometry when another page is active.
     for(const title of ['검토 요청','완료된 프로젝트']){

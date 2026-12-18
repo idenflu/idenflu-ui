@@ -43,6 +43,7 @@ export const apiDocumentFiles = [
   'toast/api-reference.tsx',
   'tooltip/api-reference.tsx',
   'tree/api-reference.tsx',
+  '../patterns/data-states/api-reference.tsx',
 ].map(file => resolve(siteRoot, 'pages/components', file));
 
 // ComponentProps includes the public ref as well as the exported Props interface.
@@ -64,6 +65,7 @@ const contracts = {
   'DataGridColumn<T>': 'UI.DataGridColumn<T>',
   DataGridVirtualizationOptions: 'UI.DataGridVirtualizationOptions',
   'DataGridFooterContext<T>': 'UI.DataGridFooterContext<T>',
+  'DataState<T>': 'UI.DataStateProps<T>',
   AccordionItem: "Pick<ComponentProps<typeof UI.AccordionItem>, 'title' | 'children' | 'open' | 'ref'>",
   Alert: "Pick<ComponentProps<typeof UI.Alert>, 'action' | 'role' | 'severity' | 'variant' | 'icon'>",
   AlertTitle: "Pick<ComponentProps<typeof UI.AlertTitle>, 'as'>",
@@ -95,11 +97,10 @@ const contracts = {
   Radio: "Pick<ComponentProps<typeof UI.Radio>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref' | 'size' | 'containerClassName'>",
   Switch: "Pick<ComponentProps<typeof UI.Switch>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref' | 'size' | 'containerClassName'>",
   Slider: "Pick<ComponentProps<typeof UI.Slider>, 'label' | 'hideLabel' | 'value' | 'defaultValue' | 'min' | 'max' | 'step' | 'onValueChange' | 'name' | 'disabled' | 'aria-label' | 'aria-labelledby' | 'size'>",
-  Slides: "Pick<ComponentProps<typeof UI.Slides>, 'slides' | 'initialIndex' | 'label' | 'height' | 'className'>",
+  Slides: "Pick<ComponentProps<typeof UI.Slides>, 'slides' | 'index' | 'defaultIndex' | 'onIndexChange' | 'label' | 'height' | 'className'>",
   SlideTitle: "Pick<ComponentProps<typeof UI.SlideTitle>, 'as' | 'size' | 'weight' | 'align'>",
   Skeleton: "Pick<ComponentProps<typeof UI.Skeleton>, 'variant' | 'width' | 'height' | 'animation'>",
   Spinner: "Pick<ComponentProps<typeof UI.Spinner>, 'label' | 'variant' | 'size' | 'color' | 'speed'>",
-  NovaSpinner: "Pick<ComponentProps<typeof UI.NovaSpinner>, 'label'>",
   Stepper: "Pick<ComponentProps<typeof UI.Stepper>, 'steps' | 'currentStep'>",
   Grid: "Pick<ComponentProps<typeof UI.Grid>, 'columns' | 'gap' | 'rowGap' | 'columnGap' | 'alignItems' | 'justifyItems' | 'ref'>",
   GridItem: "Pick<ComponentProps<typeof UI.GridItem>, 'colSpan' | 'rowSpan' | 'alignSelf' | 'justifySelf'>",
@@ -215,14 +216,7 @@ ${names.map((name, index) => `type Contract${index}${name.includes('<T>') ? '<T>
 // Props a component declares in the package, as opposed to the native HTML and React
 // attributes it inherits. A Pick contract must list each of them; a prop that is deliberately
 // left out of the reference tables needs an entry here with the reason.
-export const contractExclusions = {
-  NovaSpinner: {
-    appearance: '0.18.0에서 NovaSpinner를 제거한다(#5).',
-    size: '0.18.0에서 NovaSpinner를 제거한다(#5).',
-    speed: '0.18.0에서 NovaSpinner를 제거한다(#5).',
-    variant: '0.18.0에서 NovaSpinner를 제거한다(#5).',
-  },
-};
+export const contractExclusions = {};
 
 /** Own props of every Pick contract's base type that the contract does not list. */
 export function collectMissingOwnProperties({entryPath = resolve(packageRoot, 'dist/index.d.ts'), definitions = contracts, exclusions = contractExclusions} = {}) {

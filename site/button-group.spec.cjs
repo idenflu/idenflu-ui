@@ -4,7 +4,7 @@ test("Button Group has its own document in the Components navigation", async ({ 
   await page.goto("/index.html#/components/buttons");
   await expect(page.getByRole("group", { name: "파일 작업", exact: true })).toHaveCount(0);
   const navigation = page.getByRole("navigation", { name: "문서 탐색" });
-  const link = navigation.getByRole("link", { name: "Button Group", exact: true });
+  const link = navigation.getByRole("treeitem", { name: "Button Group", exact: true });
   await link.click();
   await expect(page).toHaveURL(/#\/components\/button-group$/);
   await expect(link).toHaveAttribute("aria-current", "page");

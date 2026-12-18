@@ -1334,6 +1334,44 @@
         "optional": false
       }
     },
+    "DataState<T>": {
+      "defaultQuery": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "getKey": {
+        "type": "(item: T, index: number) => React.Key",
+        "optional": false
+      },
+      "initialItems": {
+        "type": "readonly T[] | undefined",
+        "optional": true
+      },
+      "load": {
+        "type": "(signal: AbortSignal) => Promise<readonly T[]>",
+        "optional": false
+      },
+      "matches": {
+        "type": "(item: T, query: string) => boolean",
+        "optional": false
+      },
+      "onQueryChange": {
+        "type": "((query: string) => void) | undefined",
+        "optional": true
+      },
+      "query": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "renderItem": {
+        "type": "(item: T, index: number) => React.ReactNode",
+        "optional": false
+      },
+      "searchLabel": {
+        "type": "string | undefined",
+        "optional": true
+      }
+    },
     "AccordionItem": {
       "children": {
         "type": "React.ReactNode",
@@ -2213,16 +2251,24 @@
         "type": "string | undefined",
         "optional": true
       },
+      "defaultIndex": {
+        "type": "number | undefined",
+        "optional": true
+      },
       "height": {
         "type": "Property.Height<number | string> | undefined",
         "optional": true
       },
-      "initialIndex": {
+      "index": {
         "type": "number | undefined",
         "optional": true
       },
       "label": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "onIndexChange": {
+        "type": "((index: number) => void) | undefined",
         "optional": true
       },
       "slides": {
@@ -2284,13 +2330,7 @@
         "optional": true
       },
       "variant": {
-        "type": "\"bars\" | \"dots\" | \"dual\" | \"nova\" | \"ring\" | undefined",
-        "optional": true
-      }
-    },
-    "NovaSpinner": {
-      "label": {
-        "type": "string | undefined",
+        "type": "\"bars\" | \"dots\" | \"dual\" | \"ring\" | undefined",
         "optional": true
       }
     },

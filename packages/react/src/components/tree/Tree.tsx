@@ -41,6 +41,23 @@ const treeClasses = cva("idsTree-root idsControl", {
   },
 });
 
+/** A treeitem the arrow keys can reach: its ancestors are expanded. */
+interface VisibleItem {
+  node: TreeNode;
+  /** The enclosing branch, or null at the top level and directly under a category heading. */
+  parent: string | null;
+  branch: boolean;
+  open: boolean;
+}
+
+const typeaheadTimeout = 500;
+const hasChildren = (node: TreeNode) => !!node.children?.length;
+
+/**
+ * Navigation tree following the WAI-ARIA treeview pattern. Branches are treeitems that
+ * own their group, leaves are links (with href) or selectable items. One item is in the
+ * tab sequence; the arrow keys, Home, End and typeahead move focus between visible items.
+ */
 export const Tree = ({
   items,
   label,
@@ -67,21 +84,168 @@ export const Tree = ({
     defaultExpanded,
     (next) => onExpandedChange?.([...next])
   );
+  const [active, setActive] = React.useState<string | null>(null);
   const root = React.useRef<HTMLDivElement>(null);
+  const elements = React.useRef(new Map<string, HTMLElement>());
+  const typeahead = React.useRef({ text: "", time: 0 });
   const id = React.useId();
   useFormReset(root, () => {
     reset();
     resetOpened();
   });
 
+  const visible: VisibleItem[] = [];
+  const collect = (
+    entries: readonly TreeNode[],
+    parent: string | null,
+    isRoot: boolean
+  ) => {
+    for (const node of entries) {
+      if (hasChildren(node) && isRoot && variant === "category") {
+        collect(node.children!, null, false);
+        continue;
+      }
+      const branch = hasChildren(node);
+      const open = branch && opened.includes(node.value);
+      visible.push({ node, parent, branch, open });
+      if (open) collect(node.children!, node.value, false);
+    }
+  };
+  collect(items, null, true);
+
+  const isVisible = (candidate: string | null) =>
+    candidate !== null && visible.some((item) => item.node.value === candidate);
+  // The last focused item keeps the tab stop. Otherwise Tab enters at the current item.
+  const tabbable = isVisible(active)
+    ? active
+    : isVisible(current)
+    ? current
+    : (visible.find((item) => !item.node.disabled) ?? visible[0])?.node.value;
+
+  const register = (key: string) => (element: HTMLElement | null) => {
+    if (element) elements.current.set(key, element);
+    else elements.current.delete(key);
+  };
+  const focusItem = (item: VisibleItem | undefined) => {
+    if (item) elements.current.get(item.node.value)?.focus();
+  };
+  const setOpen = (key: string, open: boolean) => {
+    if (opened.includes(key) === open) return;
+    setOpened(open ? [...opened, key] : opened.filter((item) => item !== key));
+  };
+  const itemProps = (node: TreeNode, level: number) => ({
+    ref: register(node.value),
+    role: "treeitem",
+    "aria-level": level,
+    "aria-disabled": node.disabled || undefined,
+    tabIndex: node.value === tabbable ? 0 : -1,
+    onFocus: (event: React.FocusEvent<HTMLElement>) => {
+      if (event.target === event.currentTarget) setActive(node.value);
+    },
+  });
+
+  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.nativeEvent.isComposing
+    )
+      return;
+    const index = visible.findIndex(
+      (item) => elements.current.get(item.node.value) === event.target
+    );
+    if (index < 0) return;
+    const item = visible[index];
+    const { node } = item;
+    const element = event.target as HTMLElement;
+    const link = !item.branch && node.href !== undefined;
+    switch (event.key) {
+      case "ArrowDown":
+        focusItem(visible[index + 1]);
+        break;
+      case "ArrowUp":
+        focusItem(visible[index - 1]);
+        break;
+      case "Home":
+        focusItem(visible[0]);
+        break;
+      case "End":
+        focusItem(visible[visible.length - 1]);
+        break;
+      case "ArrowRight":
+        if (!item.branch) break;
+        // The first child directly follows an expanded branch in the visible order.
+        if (item.open) focusItem(visible[index + 1]);
+        else if (!node.disabled) setOpen(node.value, true);
+        break;
+      case "ArrowLeft":
+        if (item.branch && item.open && !node.disabled) setOpen(node.value, false);
+        else if (item.parent !== null)
+          focusItem(visible.find((entry) => entry.node.value === item.parent));
+        break;
+      case "Enter":
+      case " ":
+        // Enter on a link keeps the browser's own activation, including its history entry.
+        if (link && event.key === "Enter") return;
+        if (node.disabled) break;
+        if (item.branch) setOpen(node.value, !item.open);
+        else if (link) element.click();
+        else setCurrent(node.value);
+        break;
+      case "*": {
+        const siblings = visible.filter(
+          (entry) =>
+            entry.parent === item.parent &&
+            entry.branch &&
+            !entry.open &&
+            !entry.node.disabled
+        );
+        if (siblings.length)
+          setOpened([...opened, ...siblings.map((entry) => entry.node.value)]);
+        break;
+      }
+      default: {
+        if (event.key.length !== 1 || !event.key.trim()) return;
+        // Typeahead: one character moves to the next match; a quickly typed word narrows it.
+        const now = event.timeStamp;
+        const previous = typeahead.current;
+        const text =
+          now - previous.time < typeaheadTimeout
+            ? previous.text + event.key
+            : event.key;
+        typeahead.current = { text, time: now };
+        const repeated = [...text].every((character) => character === text[0]);
+        const query = (repeated ? text[0] : text).toLocaleLowerCase();
+        const start = repeated ? index + 1 : index;
+        for (let step = 0; step < visible.length; step++) {
+          const candidate = visible[(start + step) % visible.length];
+          const name = elements.current
+            .get(candidate.node.value)
+            ?.textContent?.trim()
+            .toLocaleLowerCase();
+          if (name?.startsWith(query)) {
+            focusItem(candidate);
+            break;
+          }
+        }
+      }
+    }
+    event.preventDefault();
+  };
+
+  let order = 0;
   const nodes = (
     entries: readonly TreeNode[],
+    level: number,
     isRoot = false
   ): React.ReactNode =>
-    entries.map((item, index) => {
-      if (item.children?.length) {
+    entries.map((item) => {
+      const key = `${id}-${order++}`;
+      if (hasChildren(item)) {
         if (isRoot && variant === "category") {
-          const headingId = `${id}-category-${index}`;
+          const headingId = `${key}-label`;
           return (
             <div
               key={item.value}
@@ -92,33 +256,38 @@ export const Tree = ({
               <h3 id={headingId} className="idsTree-categoryLabel">
                 {item.label}
               </h3>
-              {nodes(item.children)}
+              {nodes(item.children!, level)}
             </div>
           );
         }
 
         const isOpen = opened.includes(item.value);
         return (
-          <details key={item.value} className="idsTree-branch" open={isOpen}>
-            <summary
+          <div key={item.value} className="idsTree-branch">
+            <div
+              {...itemProps(item, level)}
               className="idsTree-summary"
-              aria-disabled={item.disabled || undefined}
-              onClick={(event) => {
-                event.preventDefault();
-                if (!item.disabled) {
-                  setOpened(
-                    isOpen
-                      ? opened.filter((key) => key !== item.value)
-                      : [...opened, item.value]
-                  );
-                }
+              aria-expanded={isOpen}
+              aria-owns={`${key}-group`}
+              aria-labelledby={`${key}-label`}
+              onClick={() => {
+                if (!item.disabled) setOpen(item.value, !isOpen);
               }}
             >
-              <span className="idsTree-label">{item.label}</span>
+              <span id={`${key}-label`} className="idsTree-label">
+                {item.label}
+              </span>
               <KeyboardArrowDownIcon className="idsTree-indicator" />
-            </summary>
-            <div className="idsTree-children">{nodes(item.children)}</div>
-          </details>
+            </div>
+            <div
+              id={`${key}-group`}
+              className="idsTree-children"
+              role="group"
+              hidden={!isOpen}
+            >
+              {nodes(item.children!, level + 1)}
+            </div>
+          </div>
         );
       }
 
@@ -126,10 +295,9 @@ export const Tree = ({
         return (
           <a
             key={item.value}
+            {...itemProps(item, level)}
             className="idsTree-item"
             href={item.disabled ? undefined : item.href}
-            role={item.disabled ? "link" : undefined}
-            aria-disabled={item.disabled || undefined}
             aria-current={current === item.value ? "page" : undefined}
             onClick={(event) => {
               if (item.disabled) {
@@ -147,16 +315,17 @@ export const Tree = ({
       }
 
       return (
-        <button
+        <div
           key={item.value}
-          type="button"
+          {...itemProps(item, level)}
           className="idsTree-item"
           aria-current={current === item.value ? "true" : undefined}
-          disabled={item.disabled}
-          onClick={() => setCurrent(item.value)}
+          onClick={() => {
+            if (!item.disabled) setCurrent(item.value);
+          }}
         >
           {item.label}
-        </button>
+        </div>
       );
     });
 
@@ -164,13 +333,14 @@ export const Tree = ({
     <div
       ref={root}
       className={treeClasses({ variant, showSelectedBackground, className })}
-      role="group"
+      role="tree"
       aria-label={label}
       data-variant={variant}
       data-size="md"
+      onKeyDown={onKeyDown}
     >
       {name && <input type="hidden" name={name} value={current ?? ""} />}
-      {nodes(items, true)}
+      {nodes(items, 1, true)}
     </div>
   );
 };

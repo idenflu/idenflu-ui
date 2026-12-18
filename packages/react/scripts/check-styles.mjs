@@ -60,11 +60,6 @@ export const undeclaredTokens = [
   },
   {
     kind: "public",
-    reason: "Inverse NovaSpinner color on app backgrounds.",
-    names: ["--spinner-inverse-color"],
-  },
-  {
-    kind: "public",
     reason: "Select icon size that apps set on a field or an area.",
     names: ["--icon-size"],
   },

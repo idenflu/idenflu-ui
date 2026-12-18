@@ -5,7 +5,7 @@ React 문서는 사이트 루트(`/`)에서 제공하며, 문서 소스는 `site
 ## 현재 제공 범위
 
 - Overview 1개와 Foundations 5개
-- 컴포넌트 문서: DataGrid·TimePicker·Divider와 NOVA 스피너 포함
+- 컴포넌트 문서: DataGrid·TimePicker·Divider 포함
 - Patterns의 Layout 개요 1개, Form 8개, 데이터 상태와 빈 상태
 - 사이드바·탑바·푸터·검색·목차·이전 다음 탐색
 - 모바일 메뉴의 포커스 관리와 Escape·배경 클릭 닫기

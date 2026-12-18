@@ -21,10 +21,11 @@
 - [NumberField·DatePicker·DateRangePicker](#numberfielddatepickerdaterangepicker)
 - [DateTimePicker·DateTimeRangePicker](#datetimepickerdatetimerangepicker)
 - [중첩 팝업](#중첩-팝업)
-- [NovaSpinner](#novaspinner)
 - [Skeleton](#skeleton)
 - [Select·SearchSelect·MultiSelect](#selectsearchselectmultiselect)
 - [Tree](#tree)
+- [Slides](#slides)
+- [DataState](#datastate)
 - [FileUpload](#fileupload)
 - [Dialog·Drawer](#dialogdrawer)
 - [Alert](#alert)
@@ -133,7 +134,7 @@
 - 선택: `Select`, `SearchSelect`, `MultiSelect`, `Checkbox`, `Radio`, `Switch`, `Segmented`, `Chip`
 - 탐색과 정보: `Tabs`, `Tree`, `Accordion`, `List`, `Table`, `DataGrid`, `Pagination`, `Stepper`, `Card`, `Avatar`, `Icon`, `Divider`
 - 레이아웃: `Grid`, `GridItem`
-- 피드백과 오버레이: `Badge`, `Alert`, `Progress`, `Spinner`, `NovaSpinner`, `Skeleton`, `Dialog`, `Drawer`, `Toast`, `Tooltip`, `Popover`, `DropdownMenu`, `Slides`
+- 피드백과 오버레이: `Badge`, `Alert`, `Progress`, `Spinner`, `Skeleton`, `Dialog`, `Drawer`, `Toast`, `Tooltip`, `Popover`, `DropdownMenu`, `Slides`
 - 데이터 상태: `DataState`, `useDataState` (로딩·실패·빈 목록·검색 결과 없음·정상 목록)
 
 입력과 선택 컴포넌트는 React의 `value`/`onValueChange` 또는 `defaultValue`를 사용합니다. `TextField` 등 네이티브 입력 래퍼는 일반적인 `onChange`를 사용합니다. 날짜와 숫자의 `onValueChange`는 값을 확정하거나 증감할 때 호출하며 숫자는 정밀도를 유지하는 문자열을 전달합니다. `DateRangePicker`의 값은 `[시작일, 종료일]`이며 값은 `YYYY-MM-DD` 또는 `null`입니다.
@@ -646,20 +647,6 @@ function pickerToUtc(value: string | null): string | null {
 
 중첩된 `Dialog`·`Drawer`·`Popover`·`DropdownMenu`·`Select`·날짜 팝업에서는 Escape가 가장 위의 팝업부터 한 단계씩 닫고 해당 트리거로 포커스를 돌려줍니다. 표시 중인 `Tooltip`도 같은 순서를 따라 먼저 닫히며, 그 뒤의 Escape가 툴팁을 감싼 창을 닫습니다. 내부 입력이 Escape의 기본 동작을 취소하면 팝업과 툴팁은 유지됩니다.
 
-## NovaSpinner
-
-`NovaSpinner`는 NOVA Studio 로고를 사용한 로딩 표시입니다. `size`는 픽셀 단위이며 기본값은 48입니다. `appearance="orbit"`은 궤도 회전, `appearance="mark"`는 로고의 밝기 변화만 표시합니다. `variant`는 원본 색상의 `brand`와 `neutral`·`inverse`를 지원하며, 움직임 줄이기 설정에서는 애니메이션을 멈춥니다. `label`로 현재 작업을 설명하고, 버튼에 같은 설명이 있으면 `aria-hidden`으로 중복 안내를 피합니다. `speed`는 한 애니메이션 주기의 밀리초 값이며 기본값은 1200입니다. 양의 유한수가 아니면 기본값을 사용합니다.
-
-```tsx
-import { NovaSpinner, Spinner } from '@idenflu/idf-ui-react';
-
-<NovaSpinner size={64} label="프로젝트를 준비하는 중" />
-<NovaSpinner size={24} appearance="mark" variant="neutral" />
-<Spinner variant="nova" size="sm" speed={2400} />
-```
-
-`Spinner`의 `variant="nova"`도 같은 컴포넌트를 사용하며 `sm`·`md`·`lg` 크기는 각각 16·24·32px입니다. `NovaSpinner`의 `inverse`는 강조색 배경 위에 사용하는 단색입니다.
-
 ## Skeleton
 
 `Skeleton`은 로딩 중에 콘텐츠 영역을 미리 표시합니다. `variant`는 `rectangular`(기본값), `circular`, `rounded`를 지원합니다. `width`와 `height`에는 픽셀 단위 숫자나 CSS 문자열을 전달합니다. `style`에 같은 크기 속성이 있으면 `style` 값이 적용됩니다.
@@ -747,7 +734,44 @@ import { Icon, Select } from '@idenflu/idf-ui-react';
 
 ## Tree
 
-`Tree`는 사이드 메뉴와 같은 disclosure 목록으로, Tab과 Enter·Space를 사용합니다. 파일 탐색기 방식의 ARIA tree 키보드 모델은 제공하지 않습니다.
+`Tree`는 WAI-ARIA tree 패턴의 탐색 트리입니다. 루트는 `role="tree"`이고 `label`을 접근 가능한 이름으로 사용합니다. 하위 항목이 있는 노드는 `aria-expanded`를 가진 treeitem이며, 하위 목록(`role="group"`)을 `aria-owns`로 연결합니다. `href`가 있는 잎 노드는 treeitem 역할의 링크이고 현재 항목에 `aria-current="page"`를, 그 밖의 잎 노드는 `aria-current="true"`를 적용합니다. `disabled` 노드는 `aria-disabled`로 알리며 방향키 포커스는 받을 수 있지만 선택·열기·닫기는 하지 않습니다.
+
+트리 전체가 하나의 Tab 정지점입니다. Tab으로 들어가면 마지막으로 포커스한 항목, 없으면 현재 항목, 없으면 첫 항목에 포커스합니다.
+
+| 키 | 동작 |
+| --- | --- |
+| ↓ / ↑ | 화면에 보이는 다음·이전 항목으로 이동합니다. |
+| → | 닫힌 그룹은 펼치고, 펼친 그룹에서는 첫 하위 항목으로 이동합니다. |
+| ← | 펼친 그룹은 접고, 그 밖의 항목에서는 상위 그룹으로 이동합니다. |
+| Home / End | 보이는 첫 항목 또는 마지막 항목으로 이동합니다. |
+| Enter / Space | 그룹은 펼치거나 접고, 잎 항목은 선택합니다. 링크 항목은 주소로 이동합니다. |
+| `*` | 같은 단계의 닫힌 그룹을 모두 펼칩니다. |
+| 문자 입력 | 입력한 문자로 시작하는 다음 항목으로 이동합니다. 한글처럼 조합 중인 입력은 사용하지 않습니다. |
+
+0.18.0에서 그룹은 `<details>`·`<summary>` 대신 `.idsTree-branch`와 `.idsTree-summary[aria-expanded]`로, 링크가 없는 잎 노드는 `<button>` 대신 `div[role="treeitem"]`로 렌더링합니다. 앱 CSS의 `.idsTree-branch[open]`은 `.idsTree-summary[aria-expanded="true"]`로, `:disabled`는 `[aria-disabled="true"]`로 바꿉니다. 테스트에서 `getByRole('group')`·`getByRole('button')`·`getByRole('link')`로 찾던 트리와 항목은 `tree`·`treeitem` 역할로 찾습니다. 이전 HTML 마크업용으로 `icon.css`에 남아 있던 `.demo-tree summary` 화살표 규칙도 제거했으므로, 그 마크업을 계속 쓰는 앱은 `.idsTree-root`를 렌더링하는 `Tree`로 바꿉니다.
+
+## Slides
+
+`Slides`는 `slides` 배열을 한 장씩 보여 주고 이전·다음 버튼으로 이동합니다. 현재 위치를 앱 상태와 맞출 때는 `index`와 `onIndexChange`를 함께 전달하고, 내부 상태로 둘 때는 `defaultIndex`로 처음 위치만 정합니다. `onIndexChange`는 버튼으로 이동을 요청할 때 새 인덱스를 전달하며, 범위를 벗어난 `index`는 첫·마지막 슬라이드로 맞춥니다. 0.18.0에서 `initialIndex`는 `defaultIndex`로 바뀌었습니다. 영역 이름과 버튼 문구는 `LocaleProvider`의 `slides` 문구를 따릅니다.
+
+```tsx
+const [index, setIndex] = useState(0);
+
+<Slides label="프로젝트 준비 단계" slides={steps} index={index} onIndexChange={setIndex} />
+```
+
+## DataState
+
+`DataState`와 `useDataState`는 `load`로 목록을 불러오고 `matches`로 검색 결과를 거릅니다. 검색어를 주소나 다른 필터와 맞출 때는 `query`와 `onQueryChange`를 함께 전달하고, 내부 상태로 둘 때는 `defaultQuery`로 처음 검색어만 정합니다. 검색 필드 입력, 지우기 버튼, 검색 초기화 동작은 모두 `onQueryChange`로 새 검색어를 알립니다. `useDataState`가 반환하는 `setQuery`도 같은 규칙을 따르며 렌더링 사이에 바뀌지 않습니다.
+
+루트에는 `idsDataState-root` 클래스와 현재 상태의 `data-state` 속성이 붙습니다. 0.18.0에서 접두사 없는 `data-state` 클래스와 출력하지 않던 `[data-data-*]` 선택자를 제거했습니다. 문구는 `LocaleProvider`의 `dataState` 문구를 따릅니다.
+
+```tsx
+const [query, setQuery] = useState(searchParams.get('q') ?? '');
+
+<DataState load={loadMembers} matches={matchMember} getKey={member => member.id}
+           renderItem={member => member.name} query={query} onQueryChange={setQuery} />
+```
 
 ## FileUpload
 
@@ -763,7 +787,7 @@ import { Icon, Select } from '@idenflu/idf-ui-react';
 
 모달이 열리면 문서 루트와 본문의 배경 스크롤을 잠급니다. 스크롤바가 사라지며 늘어난 폭은 문서 루트의 좌우 패딩으로 보정해 배경 배치를 유지합니다. 배경의 고정 요소도 기존 위치를 유지해야 한다면 `left`나 `right`에 각각 `var(--ids-scroll-lock-left, 0px)` 또는 `var(--ids-scroll-lock-right, 0px)`를 더할 수 있습니다. 마지막 모달이 닫히거나 제거되면 인라인 스타일과 스크롤 위치를 복원합니다. 이 동작은 `Drawer`와 처리 중 다이얼로그에도 적용됩니다.
 
-처리 중인 작업은 `Dialog` 안에 `NovaSpinner` 또는 `Progress`를 조합합니다. 진행률을 모르면 스피너와 상태 메시지를, 알면 `value`·`max`가 있는 진행률과 처리 건수를 표시합니다. 메시지를 `role="status"`로 알릴 때 장식용 스피너는 `aria-hidden="true"`로 중복 안내를 피합니다. 문서의 처리 예시는 완료·취소·재시작을 지원하며, 취소하거나 화면을 벗어나면 타이머를 정리합니다. 실제 비동기 작업의 취소는 앱에서 연결해야 합니다.
+처리 중인 작업은 `Dialog` 안에 `Spinner` 또는 `Progress`를 조합합니다. 진행률을 모르면 스피너와 상태 메시지를, 알면 `value`·`max`가 있는 진행률과 처리 건수를 표시합니다. 메시지를 `role="status"`로 알릴 때 장식용 스피너는 `aria-hidden="true"`로 중복 안내를 피합니다. 문서의 처리 예시는 완료·취소·재시작을 지원하며, 취소하거나 화면을 벗어나면 타이머를 정리합니다. 실제 비동기 작업의 취소는 앱에서 연결해야 합니다.
 
 버튼 없는 처리형은 취소·닫기 버튼을 생략하고 `onOpenChange`의 닫기 요청을 무시해 Escape·배경 클릭으로 닫히지 않게 합니다. 작업이 완료되면 앱에서 `open`을 `false`로 바꿔 자동으로 닫으며 완료 안내와 실행 버튼 포커스를 복원합니다. 문서의 React 예시는 `<ProcessingDialogExample blocking />`으로 이 유형을 재현합니다.
 

@@ -4,6 +4,7 @@ import { Grid, SlideDescription, Slider, Slides, SlideTitle } from "@idenflu/idf
 import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
 import { APIReference } from "./api-reference";
+import { SlidesControlledDemo } from "./slides-controlled-demo";
 
 function SliderExample({
   id,
@@ -161,6 +162,7 @@ export function SliderDemos() {
           ]}
         />
       </Section>
+      <SlidesControlledDemo />
       <APIReference />
     </>
   );

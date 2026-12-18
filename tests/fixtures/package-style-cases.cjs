@@ -25,7 +25,6 @@ function createCases() {
     ['circle-progress', '.idsCircleProgress-root', h(C.CircleProgress, {value:60,label:'전체 진행률'})],
     ['segmented-progress', '.idsSegmentedProgress-root', h(C.SegmentedProgress, {value:2,total:4,label:'등록 단계'})],
     ['spinner', '.idsSpinner-root', h(C.Spinner, {label:'로딩'})],
-    ['nova-spinner', '.idsNovaSpinner-root', h(C.NovaSpinner, {size:32,label:'처리 중'})],
     ['skeleton', '.idsSkeleton-root', h(C.Skeleton, {style:{width:120,height:16}})],
     ['avatar', '.idsAvatar-root', h(C.Avatar, null, '김')],
     ['card', '.idsCard-root', h(C.Card, null, h(C.CardTitle,null,'프로젝트'), h(C.CardDescription,null,'작업 설명'))],
@@ -51,7 +50,7 @@ function createCases() {
     ['datetime-picker', '.idsDatePicker-body', h(C.DateTimePicker,{label:'시작 일시'})],
     ['datetime-range-picker', '.idsDatePicker-body', h(C.DateTimeRangePicker,{label:'예약 기간'})],
     ['time-picker', '.idsDatePicker-body', h(C.TimePicker,{label:'시작 시간',defaultValue:'09:00'})],
-    ['data-state', '.data-state', h(C.DataState,{load:async()=>[],matches:()=>true,initialItems:['프로젝트'],getKey:value=>value,renderItem:value=>value})],
+    ['data-state', '.idsDataState-root', h(C.DataState,{load:async()=>[],matches:()=>true,initialItems:['프로젝트'],getKey:value=>value,renderItem:value=>value})],
     ['divider', '.idsDivider-root', h(C.Divider,{label:'상세 정보'})],
     ['data-grid', '.idsDataGrid-root', h(C.DataGrid,{label:'프로젝트',columns:[{id:'name',header:'이름',accessor:row=>row.name}],rows:[{id:'one',name:'디자인 시스템'}],getRowId:row=>row.id})],
   ];

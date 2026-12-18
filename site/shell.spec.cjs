@@ -57,7 +57,7 @@ test('document search supports Korean aliases, Enter, Escape and the slash short
   await expect(search).toBeFocused();
   await search.fill('프리픽스');
   await expect(page.locator('#docs-search-status')).toHaveText('1개 문서');
-  await expect(page.getByRole('link', {name:'Text fields', exact:true})).toBeVisible();
+  await expect(page.getByRole('treeitem', {name:'Text fields', exact:true})).toBeVisible();
   await search.press('Enter');
   await expect(page).toHaveURL(/#\/components\/text-fields$/);
   await expect(page.getByRole('heading', {level:1})).toBeFocused();
@@ -69,19 +69,19 @@ test('document search supports Korean aliases, Enter, Escape and the slash short
   await search.fill('없는문서xyz');
   await expect(page.locator('#docs-search-status')).toHaveText('검색 결과가 없습니다.');
   await search.press('Escape');
-  await expect(page.getByRole('link', {name:'Text fields', exact:true})).toBeVisible();
+  await expect(page.getByRole('treeitem', {name:'Text fields', exact:true})).toBeVisible();
 });
 
 test('navigation remembers collapsed groups and fills the selected link', { tag: ['@theme', '@mobile'] }, async ({ page, isMobile }) => {
   await page.goto('/index.html#/components/text-fields');
   if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
-  const foundations = page.locator('#site-nav summary').filter({hasText:/^Foundations$/}).locator('..');
-  await foundations.locator('summary').click();
-  await expect(foundations).toHaveAttribute('open', '');
+  const foundations = page.locator('#site-nav .idsTree-summary').filter({hasText:/^Foundations$/});
+  await foundations.click();
+  await expect(foundations).toHaveAttribute('aria-expanded', 'true');
   const search = page.getByRole('searchbox', {name:'문서 검색'});
   await search.fill('숫자');
   await search.press('Escape');
-  await expect(foundations).toHaveAttribute('open', '');
+  await expect(foundations).toHaveAttribute('aria-expanded', 'true');
   const active = page.locator('#site-nav [aria-current="page"]');
   await expect(active).toHaveText('Text fields');
   // #58: the current document uses the Tree selected fill; expanded groups stay unfilled.
@@ -96,9 +96,9 @@ test('navigation remembers collapsed groups and fills the selected link', { tag:
   expect(selected).not.toBe('rgba(0, 0, 0, 0)');
   await page.mouse.move(0, 0);
   await expect(active).toHaveCSS('background-color', selected);
-  await expect(foundations.locator('summary')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-  await foundations.locator('summary').click();
-  await expect(foundations).not.toHaveAttribute('open', '');
+  await expect(foundations).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await foundations.click();
+  await expect(foundations).toHaveAttribute('aria-expanded', 'false');
   await expect(active).toHaveCSS('background-color', selected);
 });
 
@@ -112,8 +112,9 @@ test('mobile menu traps focus, dismisses on Escape and restores focus', { tag: [
   await expect(page.locator('#docs-main')).toHaveJSProperty('inert', true);
   await sidebar.getByRole('link', {name:'idenflu ui 홈'}).focus();
   await page.keyboard.press('Shift+Tab');
-  const tree = sidebar.getByRole('group', {name:'문서 목록'});
-  await expect(tree.locator(':scope > details > summary').last()).toBeFocused();
+  // The tree is one tab stop: Shift+Tab from the first control lands on its current item.
+  const tree = sidebar.getByRole('tree', {name:'문서 목록'});
+  await expect(tree.getByRole('treeitem', {name:'Overview', exact:true})).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(sidebar.getByRole('link', {name:'idenflu ui 홈'})).toBeFocused();
   await page.keyboard.press('Escape');
@@ -130,8 +131,8 @@ test('sidebar tree links open in a new tab or navigate with the keyboard', { tag
   await page.goto('/index.html#/components/text-fields');
   if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
   const navigation = page.getByRole('navigation', {name:'문서 탐색'});
-  const next = navigation.getByRole('link', {name:'Number fields', exact:true});
-  await expect(navigation.getByRole('link', {name:'Text fields', exact:true})).toHaveAttribute('aria-current', 'page');
+  const next = navigation.getByRole('treeitem', {name:'Number fields', exact:true});
+  await expect(navigation.getByRole('treeitem', {name:'Text fields', exact:true})).toHaveAttribute('aria-current', 'page');
   if (!isMobile) {
     const opened = context.waitForEvent('page');
     await next.click({button:'middle'});
@@ -149,7 +150,7 @@ test('sidebar tree links open in a new tab or navigate with the keyboard', { tag
 
 test('TOC and document pagination move focus and use the visible menu order', { tag: '@mobile' }, async ({ page, isMobile }) => {
   await page.goto('/index.html#/components/text-fields');
-  const components = page.locator('#site-nav summary').filter({hasText:/^Components$/}).locator('..');
+  const components = page.locator('#site-nav .idsTree-summary').filter({hasText:/^Components$/}).locator('..');
   await expect(components).toHaveCount(1);
   const titles = await components.locator('a').allTextContents();
   expect(titles.length).toBeGreaterThan(0);
@@ -234,7 +235,7 @@ test('Dialog and Toast have separate pages and keep legacy overlay links', {tag:
   if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
   const search = page.getByRole('searchbox', {name:'문서 검색'});
   await search.fill('다이얼로그');
-  const dialogLink = page.locator('#site-nav').getByRole('link', {name:'Dialog', exact:true});
+  const dialogLink = page.locator('#site-nav').getByRole('treeitem', {name:'Dialog', exact:true});
   await dialogLink.click();
   await expect(page).toHaveURL(/#\/components\/dialog$/);
   await expect(page.getByRole('heading', {level:1})).toBeFocused();

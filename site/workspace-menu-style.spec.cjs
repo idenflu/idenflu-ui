@@ -7,7 +7,7 @@ async function openMenu(page,isMobile){
 }
 async function navigate(page,label,isMobile){
   await openMenu(page,isMobile);
-  await navigation(page).getByRole('button',{name:label,exact:true}).click();
+  await navigation(page).getByRole('treeitem',{name:label,exact:true}).click();
   await expect(panel(page).getByRole('heading',{level:1,name:label,exact:true})).toBeVisible();
 }
 async function chooseStyle(page,current,next){
@@ -22,31 +22,31 @@ test('saved side menu styles keep one tree, category search and branch state',{t
   await navigate(page,'워크스페이스 설정',isMobile);
   await chooseStyle(page,'카테고리형 (기본)','트리형');
   await panel(page).getByRole('button',{name:'변경사항 저장',exact:true}).click();
-  await expect(desktopTree.locator(':scope > details')).toHaveCount(4);
+  await expect(desktopTree.locator(':scope > .idsTree-branch')).toHaveCount(4);
   await chooseStyle(page,'트리형','카테고리형 (기본)');
   await expect(desktopTree.locator('.idsTree-categoryGroup')).toHaveCount(0);
   await panel(page).getByRole('button',{name:'변경사항 저장',exact:true}).click();
   await openMenu(page,isMobile);
-  const tree=navigation(page).getByRole('group',{name:'워크스페이스 트리 메뉴',exact:true});
+  const tree=navigation(page).getByRole('tree',{name:'워크스페이스 트리 메뉴',exact:true});
   await expect(tree).toHaveCount(1);
   await expect(tree.locator('.idsTree-categoryLabel')).toHaveText(['업무 공간','설비 관리','조직 관리','환경 설정']);
-  const branch=tree.locator('details');
+  const branch=tree.locator('.idsTree-summary');
   await expect(branch).toHaveCount(1);
-  await branch.locator('summary').click();
-  await expect(branch).not.toHaveAttribute('open','');
+  await branch.click();
+  await expect(branch).toHaveAttribute('aria-expanded','false');
   const search=page.getByRole('searchbox',{name:'메뉴 검색',exact:true}).last();
   await search.fill('역할');
   await expect(tree.locator('.idsTree-categoryLabel')).toHaveText(['조직 관리']);
-  await expect(tree.getByRole('button',{name:'역할 관리',exact:true})).toBeVisible();
+  await expect(tree.getByRole('treeitem',{name:'역할 관리',exact:true})).toBeVisible();
   await search.fill('');
-  await expect(branch).not.toHaveAttribute('open','');
-  await tree.getByRole('button',{name:'대시보드',exact:true}).click();
+  await expect(branch).toHaveAttribute('aria-expanded','false');
+  await tree.getByRole('treeitem',{name:'대시보드',exact:true}).click();
   await expect(panel(page).getByRole('heading',{level:1,name:'대시보드',exact:true})).toBeVisible();
   await navigate(page,'워크스페이스 설정',isMobile);
   await chooseStyle(page,'카테고리형 (기본)','트리형');
   await panel(page).getByRole('button',{name:'변경사항 저장',exact:true}).click();
   await openMenu(page,isMobile);
   await expect(tree.locator('.idsTree-categoryLabel')).toHaveCount(0);
-  await expect(tree.locator(':scope > details')).toHaveCount(4);
-  await expect(tree.locator('details details')).not.toHaveAttribute('open','');
+  await expect(tree.locator(':scope > .idsTree-branch')).toHaveCount(4);
+  await expect(tree.locator('.idsTree-branch .idsTree-branch > .idsTree-summary')).toHaveAttribute('aria-expanded','false');
 });

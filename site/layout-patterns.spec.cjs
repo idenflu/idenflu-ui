@@ -4,7 +4,7 @@ const sample='/index.html?layout=sidebar';
 const panel=page=>page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
 async function navigate(page,label,isMobile){
   if(isMobile)await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();
-  await page.locator('.layout-tree-navigation:visible').getByRole('button',{name:label,exact:true}).click();
+  await page.locator('.layout-tree-navigation:visible').getByRole('treeitem',{name:label,exact:true}).click();
   await expect(panel(page).getByRole('heading',{level:1,name:label,exact:true})).toBeVisible();
 }
 async function enableColumnFilters(container){
@@ -68,12 +68,12 @@ test('tree groups can be collapsed while searching without changing the saved na
   if(isMobile)await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();
   const nav=page.locator('.layout-tree-navigation:visible');
   await page.getByRole('searchbox',{name:'메뉴 검색',exact:true}).last().fill('프로젝트');
-  const group=nav.locator('details').filter({hasText:'프로젝트 관리'}).last();
-  await expect(group).toHaveAttribute('open','');
-  await group.locator('summary').click();
-  await expect(group).not.toHaveAttribute('open','');
+  const group=nav.getByRole('treeitem',{name:'프로젝트 관리',exact:true});
+  await expect(group).toHaveAttribute('aria-expanded','true');
+  await group.click();
+  await expect(group).toHaveAttribute('aria-expanded','false');
   await page.getByRole('searchbox',{name:'메뉴 검색',exact:true}).last().fill('');
-  await expect(nav.locator('details').filter({hasText:'프로젝트 관리'}).last()).toHaveAttribute('open','');
+  await expect(group).toHaveAttribute('aria-expanded','true');
 });
 
 test('project detail opens in a dialog, preserves the list, and reuses its tab',async({page,isMobile})=>{

@@ -27,7 +27,7 @@
 .site-app .docs-topbar-tools {
   gap: 12px;
 }
-.docs-navigation-tree > details {
+.docs-navigation-tree > .idsTree-branch {
   margin-block-start: var(--space-02);
 }
 .docs-navigation-tree .idsTree-children {
@@ -416,29 +416,6 @@
   padding: var(--space-05);
   background: var(--canvas-inverse);
   color: var(--text-inverse);
-}
-.site-nova-stage {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-06);
-  min-height: 240px;
-  padding: var(--space-08);
-  text-align: center;
-}
-.site-nova-stage .site-caption {
-  margin-top: var(--space-01);
-}
-.site-nova-surface {
-  background: var(--surface);
-}
-/* Follows the filled primary Button, including Control Primary and its readable label color. */
-.site-nova-inverse {
-  --spinner-inverse-color: var(--text-on-primary, var(--text-on-color));
-  background: var(--primary-control, var(--primary));
-  border-color: var(--primary-control, var(--primary));
-  color: var(--text-on-primary, var(--text-on-color));
 }
 .site-section .type-specimen {
   font-size: calc(var(--font-size-base) + 82px);

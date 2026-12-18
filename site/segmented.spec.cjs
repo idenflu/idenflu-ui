@@ -12,7 +12,7 @@ test('Segmented has its own document with working selection', {tag:'@mobile'}, a
   await page.goto('/index.html#/components/buttons');
   if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
   const menu = page.getByRole('navigation', {name:'문서 탐색'});
-  await menu.getByRole('link', {name:'Segmented', exact:true}).click();
+  await menu.getByRole('treeitem', {name:'Segmented', exact:true}).click();
   await expect(page.getByRole('heading', {level:1, name:'Segmented'})).toBeVisible();
 
   const views = page.getByRole('group', {name:'보기 방식', exact:true});

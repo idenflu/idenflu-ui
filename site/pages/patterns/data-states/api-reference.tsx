@@ -1,0 +1,29 @@
+import { Section } from "../../../components/Section";
+import { ReferenceTable } from "../../components/field-api-table";
+
+export function APIReference() {
+  return (
+    <Section
+      id="data-state-api"
+      numbered={false}
+      title="DataState API"
+      description="DataState와 useDataState는 같은 조회·검색 옵션을 받습니다. 검색어는 내부 상태로 두거나 query와 onQueryChange로 앱 상태와 맞춥니다."
+    >
+      <ReferenceTable
+        label="DataState 속성"
+        contracts="DataState<T>"
+        rows={[
+          ["load", "필수", "AbortSignal을 받아 목록을 반환하는 조회 함수입니다. 새 요청을 시작하거나 화면에서 제거되면 이전 요청을 취소합니다."],
+          ["matches", "필수", "항목이 앞뒤 공백을 제외한 검색어와 맞는지 판단합니다. 검색어가 비어 있으면 모든 항목을 표시합니다."],
+          ["initialItems", "[]", "첫 조회 전에 표시할 목록입니다."],
+          ["query", "undefined", "외부에서 제어하는 검색어입니다. 입력과 검색 초기화는 onQueryChange로만 알리므로 부모가 값을 갱신해야 합니다."],
+          ["defaultQuery", "''", "query를 지정하지 않을 때 처음 사용할 검색어입니다."],
+          ["onQueryChange", "undefined", "검색 필드 입력, 지우기 버튼, 검색 초기화로 검색어가 바뀌면 새 값을 전달합니다."],
+          ["renderItem", "필수", "결과 목록의 각 항목 내용을 렌더링합니다."],
+          ["getKey", "필수", "결과 목록 항목의 React key를 반환합니다."],
+          ["searchLabel", "검색", "검색 필드의 라벨입니다. 생략하면 LocaleProvider의 dataState.search 문구를 씁니다."],
+        ]}
+      />
+    </Section>
+  );
+}

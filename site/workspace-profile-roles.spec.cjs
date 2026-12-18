@@ -43,7 +43,7 @@ test('profile roles are disabled and stay unchanged when personal information is
 test('member management changes are reflected in the disabled profile field', async ({ page, isMobile }) => {
   test.skip(isMobile);
   await page.goto(sample);
-  await page.locator('.layout-tree-navigation:visible').getByRole('button', { name: '멤버 관리', exact: true }).click();
+  await page.locator('.layout-tree-navigation:visible').getByRole('treeitem', { name: '멤버 관리', exact: true }).click();
   const row = activePanel(page).locator('tbody tr').filter({ hasText: 'minsu@example.com' });
   await row.getByRole('combobox', { name: /^김민수 역할:/ }).click();
   await row.getByRole('option', { name: '편집자', exact: true }).click();

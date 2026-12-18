@@ -38,7 +38,7 @@
 `--button-bg`, `--button-bg-hover`, `--button-bg-pressed`, `--button-text`, `--button-text-pressed`, `--button-border`, `--button-tint-hover`, `--button-tint-pressed`는 이름을 유지하고 공개 변수로 정리했습니다. 이전에는 패키지가 버튼 요소에 이 변수를 직접 선언해 상위 요소에 지정한 값이 가려졌습니다. 이제 패키지는 기본값과 함께 읽기만 하므로 버튼에 직접 지정한 값과 상위 영역에서 상속한 값이 모두 적용됩니다.
 
 - `--button-text`는 채움 버튼(`variant="default"`)의 레이블에도 적용합니다. 이전에 채움 버튼의 레이블을 바꾸려고 버튼에 `--text-on-color`를 지정했다면 `--button-text`로 바꿉니다. 기존 `--text-on-color` 지정도 계속 레이블에 반영됩니다.
-- 채움 버튼 안의 inverse `Spinner`·`NovaSpinner`는 버튼 레이블 색을 따릅니다.
+- 채움 버튼 안의 inverse `Spinner`는 버튼 레이블 색을 따릅니다.
 - 채움형 `secondary` 비활성 버튼의 레이블은 다른 비활성 버튼과 같이 `--text-disabled`로 표시합니다.
 
 ## 화면 조정 CSS 복사

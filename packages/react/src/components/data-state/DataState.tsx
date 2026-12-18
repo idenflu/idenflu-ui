@@ -10,12 +10,26 @@ export interface DataStateOptions<T> {
   load: (signal: AbortSignal) => Promise<readonly T[]>;
   matches: (item: T, query: string) => boolean;
   initialItems?: readonly T[];
+  /** Search text. Pass it with onQueryChange to keep the search in app state, such as the URL. */
+  query?: string;
+  /** Search text used first when `query` is not controlled. */
+  defaultQuery?: string;
+  /** Called with the requested search text when the field changes or the search is cleared. */
+  onQueryChange?: (query: string) => void;
 }
 
 /** Coordinates requests, retry and filtering without retaining obsolete results. */
-export function useDataState<T>({ load, matches, initialItems = [] }: DataStateOptions<T>) {
+export function useDataState<T>({ load, matches, initialItems = [], query: queryProp, defaultQuery = '', onQueryChange }: DataStateOptions<T>) {
   const [items, setItems] = React.useState<readonly T[]>(initialItems);
-  const [query, setQuery] = React.useState('');
+  const [internalQuery, setInternalQuery] = React.useState(defaultQuery);
+  const query = queryProp ?? internalQuery;
+  const latest = React.useRef({ controlled: queryProp !== undefined, onQueryChange });
+  latest.current = { controlled: queryProp !== undefined, onQueryChange };
+  // Stable like a state setter, so effects and memoized callbacks can depend on it.
+  const setQuery = React.useCallback((next: string) => {
+    if (!latest.current.controlled) setInternalQuery(next);
+    latest.current.onQueryChange?.(next);
+  }, []);
   const [pending, setPending] = React.useState(false);
   const [error, setError] = React.useState<unknown>(null);
   const request = React.useRef<AbortController | null>(null);
@@ -57,9 +71,9 @@ const actionLabel = (text: DataStateMessages, status: DataStatus) => ({
   success: text.refresh,
 })[status];
 
-export function DataState<T>({ load, matches, initialItems, renderItem, getKey, searchLabel }: DataStateProps<T>) {
+export function DataState<T>({ load, matches, initialItems, query, defaultQuery, onQueryChange, renderItem, getKey, searchLabel }: DataStateProps<T>) {
   const text = useLocale().messages.dataState;
-  const state = useDataState({ load, matches, initialItems });
+  const state = useDataState({ load, matches, initialItems, query, defaultQuery, onQueryChange });
   const search = React.useRef<HTMLInputElement>(null);
   const action = React.useRef<HTMLButtonElement>(null);
   const restoreFocus = React.useRef(false);
@@ -81,7 +95,7 @@ export function DataState<T>({ load, matches, initialItems, renderItem, getKey, 
     restoreFocus.current = action.current === action.current?.ownerDocument.activeElement;
     void state.reload();
   };
-  return <section className="data-state idsDataState-root" data-state={status} aria-busy={status === 'loading'}>
+  return <section className="idsDataState-root" data-state={status} aria-busy={status === 'loading'}>
     <TextField ref={search} type="search" label={searchLabel ?? text.search} value={state.query} onChange={event => state.setQuery(event.target.value)} />
     <p role="status" className="idsDataState-status">{status === 'success' ? text.showing(state.visibleItems.length) : statusMessage(text, status)}</p>
     <Button ref={action} className="idsDataState-action" variant={status === 'no-results' ? 'ghost' : 'outline'} loading={status === 'loading'} onClick={runAction}>{actionLabel(text, status)}</Button>
