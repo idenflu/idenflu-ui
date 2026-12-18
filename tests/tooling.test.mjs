@@ -36,7 +36,11 @@ test('distribution is deterministic and contains React documentation and license
     assert((await readFile(resolve(target, 'assets/fonts/LICENSE.txt'), 'utf8')).length > 0);
     assert((await readFile(resolve(target, 'assets/fonts/wanted-sans/OFL.txt'), 'utf8')).includes('SIL OPEN FONT LICENSE Version 1.1'));
     assert.equal((await readFile(resolve(target, 'assets/fonts/wanted-sans/WantedSansVariable.woff2'))).subarray(0, 4).toString(), 'wOF2');
-    assert(styles.includes('Wanted Sans Variable') && styles.includes('../assets/fonts/wanted-sans/WantedSansVariable.woff2'));
+    // The package ships Pretendard Variable only; Wanted Sans belongs to the documentation font preference.
+    assert(!styles.includes('Wanted Sans') && !/Pretendard-(?:Regular|Medium|SemiBold|Bold)/.test(styles));
+    await assert.rejects(access(resolve(target, 'assets/fonts/Pretendard-Regular.woff2')), {code:'ENOENT'});
+    const documentStyles = await readFile(resolve(target, first.files.docsStyles), 'utf8');
+    assert(documentStyles.includes('Wanted Sans Variable') && documentStyles.includes('../assets/fonts/wanted-sans/WantedSansVariable.woff2'));
     assert((await readFile(resolve(target, 'assets/icons/idenflu/SOURCE.md'), 'utf8')).length > 0);
     assert.equal(await readFile(resolve(target, 'assets/nova-workspace.svg'), 'utf8'), await readFile(resolve(project, 'site/assets/nova-workspace.svg'), 'utf8'));
     assert.equal(await readFile(resolve(target, 'assets/icons/icons.svg'), 'utf8'), await readFile(resolve(project, 'packages/react/assets/icons/icons.svg'), 'utf8'));

@@ -18,6 +18,8 @@ test('CodeBlock keeps its header visible while the body scrolls and copies the d
   await payload.focus();
   await expect(payload).toBeFocused();
   await expect(payload).toHaveCSS('outline-style', 'solid');
+  // A late font swap would resize the header text between the two measurements.
+  await page.evaluate(() => document.fonts.ready);
   const before = await label.boundingBox();
   const copyBefore = await copy.boundingBox();
   const body = await payload.boundingBox();

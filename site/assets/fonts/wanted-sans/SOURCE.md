@@ -8,7 +8,7 @@
 - License: SIL Open Font License 1.1, included verbatim in [OFL.txt](./OFL.txt)
 
 The font binary is unmodified. The original reserved family name is retained.
-It is bundled with the documentation and React package, and requested only
-when used. Pretendard remains the default font.
+It is bundled with the documentation site only, for the font preference, and
+requested only when selected. The React package ships Pretendard alone.
 
 [Official webfont guide](https://github.com/wanteddev/wanted-sans/blob/02c9b822349c188ada95f9e2d90c2ed18f853235/packages/wanted-sans/documentation/webfonts/README.md)

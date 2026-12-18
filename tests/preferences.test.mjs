@@ -120,13 +120,13 @@ test('font choices persist, export and synchronize while preserving sizes, color
   assert.equal(next.fontFamily, 'wanted-sans');
   assert.equal(next.fontSize, custom.fontSize);
   assert.equal(next.colors.light['--primary'], '#2255aa');
-  assert.match(app.styles.get('--font-family-body'), /^"Wanted Sans Variable", Pretendard,/);
-  assert.match(app.api.cssText(), /--font-family-body: "Wanted Sans Variable", Pretendard,/);
+  assert.match(app.styles.get('--font-family-body'), /^"Wanted Sans Variable", "Pretendard Variable",/);
+  assert.match(app.api.cssText(), /--font-family-body: "Wanted Sans Variable", "Pretendard Variable",/);
   const restored = engine({stored:app.storage.get(storageKey)});
   assert.deepEqual(plain(restored.api.get()), plain(next));
   restored.storageEvent({key:storageKey,newValue:JSON.stringify({fontFamily:'pretendard',fontSize:16})});
   assert.equal(restored.api.get().fontFamily, 'pretendard');
-  assert.match(restored.styles.get('--font-family-body'), /^Pretendard,/);
+  assert.match(restored.styles.get('--font-family-body'), /^"Pretendard Variable",/);
   app.api.reset();
   assert.equal(app.api.get().fontFamily, 'pretendard');
   assert.equal(app.styles.has('--font-family-body'), false);
