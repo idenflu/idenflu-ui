@@ -50,7 +50,7 @@ function createCases() {
     ['datetime-picker', '.idsDatePicker-body', h(C.DateTimePicker,{label:'시작 일시'})],
     ['datetime-range-picker', '.idsDatePicker-body', h(C.DateTimeRangePicker,{label:'예약 기간'})],
     ['time-picker', '.idsDatePicker-body', h(C.TimePicker,{label:'시작 시간',defaultValue:'09:00'})],
-    ['data-state', '.data-state', h(C.DataState,{load:async()=>[],matches:()=>true,initialItems:['프로젝트'],getKey:value=>value,renderItem:value=>value})],
+    ['data-state', '.idsDataState-root', h(C.DataState,{load:async()=>[],matches:()=>true,initialItems:['프로젝트'],getKey:value=>value,renderItem:value=>value})],
     ['divider', '.idsDivider-root', h(C.Divider,{label:'상세 정보'})],
     ['data-grid', '.idsDataGrid-root', h(C.DataGrid,{label:'프로젝트',columns:[{id:'name',header:'이름',accessor:row=>row.name}],rows:[{id:'one',name:'디자인 시스템'}],getRowId:row=>row.id})],
   ];

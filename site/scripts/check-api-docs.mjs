@@ -43,6 +43,7 @@ export const apiDocumentFiles = [
   'toast/api-reference.tsx',
   'tooltip/api-reference.tsx',
   'tree/api-reference.tsx',
+  '../patterns/data-states/api-reference.tsx',
 ].map(file => resolve(siteRoot, 'pages/components', file));
 
 // ComponentProps includes the public ref as well as the exported Props interface.
@@ -64,6 +65,7 @@ const contracts = {
   'DataGridColumn<T>': 'UI.DataGridColumn<T>',
   DataGridVirtualizationOptions: 'UI.DataGridVirtualizationOptions',
   'DataGridFooterContext<T>': 'UI.DataGridFooterContext<T>',
+  'DataState<T>': 'UI.DataStateProps<T>',
   AccordionItem: "Pick<ComponentProps<typeof UI.AccordionItem>, 'title' | 'children' | 'open' | 'ref'>",
   Alert: "Pick<ComponentProps<typeof UI.Alert>, 'action' | 'role' | 'severity' | 'variant' | 'icon'>",
   AlertTitle: "Pick<ComponentProps<typeof UI.AlertTitle>, 'as'>",

@@ -1352,8 +1352,9 @@ test('NumberField metadata need no docs site typography or reset', {tag:['@theme
   await expect(control).toHaveCSS('border-top-color', expected.border);
   await number.getByRole('spinbutton').focus();
   await expect.poll(() => control.evaluate(element => getComputedStyle(element, '::after').boxShadow)).toContain(expected.border);
-  await expect(page.locator('.data-state')).toHaveCSS('display','grid');
-  await expect(page.locator('.data-state')).toHaveCSS('row-gap','16px');
+  await expect(page.locator('.idsDataState-root')).toHaveCSS('display','grid');
+  await expect(page.locator('.idsDataState-root')).toHaveCSS('row-gap','16px');
+  await expect(page.locator('.data-state')).toHaveCount(0);
 });
 
 test('TextField and NumberField share input alignment and grouped control styles', {tag:['@theme','@mobile','@smoke']}, async ({page},testInfo) => {

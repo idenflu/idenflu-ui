@@ -1334,6 +1334,44 @@
         "optional": false
       }
     },
+    "DataState<T>": {
+      "defaultQuery": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "getKey": {
+        "type": "(item: T, index: number) => React.Key",
+        "optional": false
+      },
+      "initialItems": {
+        "type": "readonly T[] | undefined",
+        "optional": true
+      },
+      "load": {
+        "type": "(signal: AbortSignal) => Promise<readonly T[]>",
+        "optional": false
+      },
+      "matches": {
+        "type": "(item: T, query: string) => boolean",
+        "optional": false
+      },
+      "onQueryChange": {
+        "type": "((query: string) => void) | undefined",
+        "optional": true
+      },
+      "query": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "renderItem": {
+        "type": "(item: T, index: number) => React.ReactNode",
+        "optional": false
+      },
+      "searchLabel": {
+        "type": "string | undefined",
+        "optional": true
+      }
+    },
     "AccordionItem": {
       "children": {
         "type": "React.ReactNode",

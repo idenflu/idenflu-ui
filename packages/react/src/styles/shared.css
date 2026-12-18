@@ -25,6 +25,7 @@
   .idsCircleProgress-root,
   .idsCodeBlock-root,
   .idsDataGrid-root,
+  .idsDataState-root,
   .idsDatePicker-body,
   .idsDialog-root,
   .idsDivider-root,
@@ -54,8 +55,7 @@
   .idsTabs-root,
   .idsToast-root,
   .idsTooltip-root,
-  .idsTree-root,
-  .data-state
+  .idsTree-root
 ) {
   box-sizing: border-box;
   font-family: var(--font-family-body);

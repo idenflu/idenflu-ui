@@ -24,6 +24,7 @@
 - [Select·SearchSelect·MultiSelect](#selectsearchselectmultiselect)
 - [Tree](#tree)
 - [Slides](#slides)
+- [DataState](#datastate)
 - [FileUpload](#fileupload)
 - [Dialog·Drawer](#dialogdrawer)
 - [Alert](#alert)
@@ -710,6 +711,19 @@ import { Icon, Select } from '@idenflu/idf-ui-react';
 const [index, setIndex] = useState(0);
 
 <Slides label="프로젝트 준비 단계" slides={steps} index={index} onIndexChange={setIndex} />
+```
+
+## DataState
+
+`DataState`와 `useDataState`는 `load`로 목록을 불러오고 `matches`로 검색 결과를 거릅니다. 검색어를 주소나 다른 필터와 맞출 때는 `query`와 `onQueryChange`를 함께 전달하고, 내부 상태로 둘 때는 `defaultQuery`로 처음 검색어만 정합니다. 검색 필드 입력, 지우기 버튼, 검색 초기화 동작은 모두 `onQueryChange`로 새 검색어를 알립니다. `useDataState`가 반환하는 `setQuery`도 같은 규칙을 따르며 렌더링 사이에 바뀌지 않습니다.
+
+루트에는 `idsDataState-root` 클래스와 현재 상태의 `data-state` 속성이 붙습니다. 0.18.0에서 접두사 없는 `data-state` 클래스와 출력하지 않던 `[data-data-*]` 선택자를 제거했습니다. 문구는 `LocaleProvider`의 `dataState` 문구를 따릅니다.
+
+```tsx
+const [query, setQuery] = useState(searchParams.get('q') ?? '');
+
+<DataState load={loadMembers} matches={matchMember} getKey={member => member.id}
+           renderItem={member => member.name} query={query} onQueryChange={setQuery} />
 ```
 
 ## FileUpload

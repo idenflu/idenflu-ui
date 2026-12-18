@@ -231,6 +231,34 @@ test('DataState component example matches public field and button styles and kee
   await expect(page.locator('.react-pattern-state[data-state]')).toHaveAttribute('data-state','success');
 });
 
+test('DataState search follows a controlled query from the page state', async ({page}) => {
+  await page.goto('/index.html#/patterns/data-states');
+  const section = page.locator('#data-state-query');
+  const root = section.locator('.idsDataState-root');
+  const search = section.getByRole('searchbox',{name:'팀원 검색',exact:true});
+  const status = root.locator('p[role="status"]');
+  const team = name => section.getByRole('group',{name:'팀 바로 찾기',exact:true}).getByRole('button',{name,exact:true});
+  const appQuery = section.getByText(/^앱 상태의 검색어:/);
+  await expect(search).toHaveValue('개발');
+  await expect(status).toHaveText('2개 항목을 표시합니다.');
+  await expect(team('개발')).toHaveAttribute('aria-pressed','true');
+
+  await team('디자인').click();
+  await expect(search).toHaveValue('디자인');
+  await expect(root.getByRole('listitem')).toHaveText(['김하늘 · 디자인']);
+
+  await search.fill('없는 팀원');
+  await expect(appQuery).toHaveText('앱 상태의 검색어: “없는 팀원”');
+  await expect(team('디자인')).toHaveAttribute('aria-pressed','false');
+  await expect(root).toHaveAttribute('data-state','no-results');
+  await root.getByRole('button',{name:'검색 초기화',exact:true}).click();
+  await expect(search).toHaveValue('');
+  await expect(search).toBeFocused();
+  await expect(appQuery).toHaveText('앱 상태의 검색어: 없음');
+  await expect(status).toHaveText('4개 항목을 표시합니다.');
+  await expect(page.getByRole('table',{name:'DataState 속성'}).getByRole('rowheader',{name:'onQueryChange',exact:true})).toHaveCount(1);
+});
+
 test('empty patterns offer working search reset and project registration navigation', async ({page}) => {
   await page.goto('/index.html#/patterns/empty-state');
   await expect(page.getByRole('heading',{name:'검색 결과가 없습니다',exact:true})).toBeVisible();
