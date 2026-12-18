@@ -119,9 +119,9 @@ test('Chip hover shows a border on enabled unpressed actions and a background on
     await page.mouse.move(0, 0);
     const { shadow, ...before } = await appearance(chip);
     const targetBefore = await appearance(target);
-    const color = await chip.evaluate(element => getComputedStyle(element).getPropertyValue('--chip-border-hover').trim());
+    const color = await chip.evaluate(element => getComputedStyle(element).getPropertyValue('--_chip-border-hover').trim());
     await target.hover();
-    await expect(chip).toHaveCSS('--chip-border', color);
+    await expect(chip).toHaveCSS('--_chip-border', color);
     const { shadow: hoveredShadow, ...after } = await appearance(chip);
     expect(hoveredShadow).not.toBe(shadow);
     expect(after).toEqual(before);

@@ -46,6 +46,23 @@ export const undeclaredTokens = [
   },
   {
     kind: "public",
+    reason: "Badge, Chip and Dialog override hooks. Declaring them would hide app values.",
+    names: [
+      "--badge-bg",
+      "--badge-text",
+      "--badge-fill-bg",
+      "--chip-background",
+      "--chip-border",
+      "--chip-border-hover",
+      "--chip-text",
+      "--chip-pressed-background",
+      "--chip-padding-inline",
+      "--chip-font-size",
+      "--dialog-shadow",
+    ],
+  },
+  {
+    kind: "public",
     reason: "Filled Toast text colors for apps that change status colors.",
     names: [
       "--toast-on-info",

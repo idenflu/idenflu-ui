@@ -71,11 +71,11 @@ test.beforeAll(async () => {
 // Every Dialog variant keeps the same 30px viewport gutter: max-width: calc(100% - 60px).
 const gutter = 30;
 
-async function mountFixture(page) {
+async function mountFixture(page, areaStyle = '') {
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1">
     ${packageStyleLinks}
-    </head><body><div id="fixture" style="--dialog-size: 640px"></div></body></html>`);
+    </head><body><div id="fixture" style="${areaStyle}"></div></body></html>`);
   await page.addScriptTag({ content: fixtureScript });
 }
 
@@ -96,6 +96,21 @@ test('dialog presets and pixel widths fit the viewport with the shared margin', 
     expect(bounds.width).toBeCloseTo(Math.min(size, viewportWidth - gutter * 2), 0);
     expect(bounds.x).toBeGreaterThanOrEqual(gutter);
     expect(viewportWidth - bounds.x - bounds.width).toBeGreaterThanOrEqual(gutter);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+  }
+});
+
+// #5: --dialog-size is read, not declared, so an area value sizes the unsized dialogs inside it.
+test('an area --dialog-size sizes unsized dialogs while presets and pixel sizes keep their widths', {tag:'@mobile'}, async ({page}) => {
+  await mountFixture(page, '--dialog-size: 500px; --dialog-shadow: none');
+  const viewportWidth = page.viewportSize().width;
+  for (const [label, size] of [['Compact', 500], ['Long text', 500], ['Small', 360], ['Large', 800], ['Custom', 720]]) {
+    await page.getByRole('button', {name: label, exact: true}).click();
+    const dialog = page.getByRole('dialog', {name: label, exact: true});
+    await expect(dialog).toBeVisible();
+    expect((await dialog.boundingBox()).width).toBeCloseTo(Math.min(size, viewportWidth - gutter * 2), 0);
+    await expect(dialog).toHaveCSS('box-shadow', 'none');
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
   }

@@ -248,6 +248,41 @@ TextField·TextArea·NumberField, Select·SearchSelect·MultiSelect, 날짜·시
 
 포커스하면 테두리 대신 `--focus` 링을 표시합니다. 오류는 `--border-danger`, 비활성은 `--surface-disabled`·`--border-disabled`·`--text-disabled`, 읽기 전용 값은 `--text-readonly`를 유지해 상태를 구분합니다. 앞뒤 내용이나 지우기·비밀번호 버튼이 있는 TextField는 입력을 감싼 그룹이 테두리와 배경을 그립니다. 필드 변수는 `containerClassName`·`classNames.root`나 상위 영역에 지정합니다.
 
+### Badge·Chip·Dialog 변수
+
+Button·필드와 같이 패키지는 아래 변수를 선언하지 않고 기본값과 함께 읽기만 합니다. 요소의 `className`에 지정하면 그 컴포넌트에, 상위 요소에 지정하면 영역 안의 모든 `color`에 적용됩니다.
+
+| 변수 | 기본값 | 적용 상태 |
+| --- | --- | --- |
+| `--badge-bg` · `--badge-text` | `color`별 옅은 배경과 글자색 | `variant="default"` 배지 |
+| `--badge-fill-bg` | `color`별 채움색 | `variant="fill"`과 `dot`. 글자는 `--text-on-color`입니다. |
+| `--chip-background` · `--chip-text` | `color`별 배경·글자색 | 선택하지 않은 칩 |
+| `--chip-border` · `--chip-border-hover` | `color`별 테두리·호버 테두리 | 선택하지 않은 칩의 1px 테두리 |
+| `--chip-pressed-background` | `color`별 채움색. neutral은 `--primary-lightest` | 선택한 칩(`aria-pressed="true"`)의 배경과 테두리 |
+| `--chip-padding-inline` · `--chip-font-size` | `--space-02` · 본문보다 1px 작은 글자 | 크기별 좌우 여백과 글자 크기의 기준 |
+| `--dialog-size` | 없음(내용 너비) | `size`를 지정하지 않은 Dialog의 너비. `size`에 숫자를 지정하면 이 변수를 Dialog에 씁니다. `sm`·`md`·`lg`는 이 변수보다 우선합니다. |
+| `--dialog-shadow` | `--shadow-dialog` | Dialog 그림자 |
+
+비활성 칩은 변수와 관계없이 `--surface-disabled`·`--border-disabled`·`--text-disabled`로 표시하고, 선택한 neutral 칩은 `--primary` 테두리와 글자를 유지합니다. 숫자 `size`로 연 Dialog의 너비는 그 안에서 연 다른 Dialog에 전해지지 않습니다.
+
+```css
+/* 상태 배지 영역: 이 안의 default 배지만 바뀝니다. */
+.statusSummary {
+  --badge-bg: var(--surface-raised);
+}
+
+/* 필터 칩 영역 */
+.filterChips {
+  --chip-border: var(--border-strong);
+  --chip-border-hover: var(--text-secondary);
+}
+
+/* 설정 화면의 크기 없는 Dialog 너비 */
+.settingsPage {
+  --dialog-size: 560px;
+}
+```
+
 ### `classNames`
 
 `classNames`는 기본 클래스 뒤에 앱 클래스를 추가합니다. 기존 `className`·`containerClassName`의 적용 위치는 바뀌지 않으며, 같은 요소에 `classNames`를 함께 지정하면 두 클래스를 모두 적용합니다. 지원하지 않는 키는 TypeScript에서 오류로 표시합니다. 외형과 동작은 `variant`, `color`, `size` 같은 속성으로 지정합니다.

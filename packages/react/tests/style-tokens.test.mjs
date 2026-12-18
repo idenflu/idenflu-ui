@@ -35,6 +35,9 @@ const publicTokens = [
   '--button-bg', '--button-bg-hover', '--button-bg-pressed', '--button-text', '--button-text-pressed',
   '--button-border', '--button-tint-hover', '--button-tint-pressed',
   '--field-bg', '--field-fill-bg', '--field-border', '--field-border-hover', '--field-text', '--field-label-width',
+  '--badge-bg', '--badge-text', '--badge-fill-bg',
+  '--chip-background', '--chip-border', '--chip-border-hover', '--chip-text', '--chip-pressed-background',
+  '--chip-padding-inline', '--chip-font-size', '--dialog-shadow',
 ];
 const removed = ['--radius-control', '--focus-on-light', '--field-background', '--border-control', '--border-control-hover',
   '--disabled-text', '--control-px', '--field-group-background', '--field-group-radius', '--field-group-focus'];
@@ -117,7 +120,7 @@ test('popups, toasts and dialogs stack and cast shadows from the scales', () => 
     '.idsTooltip-content': ['z-index: var(--z-tooltip)'],
     '.idsToast-root': ['z-index: var(--z-toast)', 'box-shadow: var(--shadow-toast)'],
     '.idsToastRegion-root': ['z-index: var(--z-toast)'],
-    '.idsDialog-root': ['z-index: var(--z-dialog)', '--dialog-shadow: var(--shadow-dialog)'],
+    '.idsDialog-root': ['z-index: var(--z-dialog)', 'box-shadow: var(--dialog-shadow, var(--shadow-dialog))'],
   };
   for (const [selector, expected] of Object.entries(layers)) {
     // The declarations precede any nested rule, so the first block segment holds them.
@@ -134,7 +137,7 @@ test('popups, toasts and dialogs stack and cast shadows from the scales', () => 
 });
 
 test('Badge size values are declared on badges, not on the root or every data-size element', () => {
-  for (const name of ['--badge-height', '--badge-font-size', '--badge-line-height', '--badge-padding-inline', '--badge-gap', '--badge-dot-size', '--badge-icon-size', '--_badge-step']) {
+  for (const name of ['--_badge-height', '--_badge-font-size', '--_badge-line-height', '--_badge-padding-inline', '--_badge-gap', '--_badge-dot-size', '--_badge-icon-size', '--_badge-step']) {
     const selectors = selectorsOf(name);
     assert.ok(selectors.length, `${name} is declared`);
     for (const selector of selectors) {

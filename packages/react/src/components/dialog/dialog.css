@@ -1,31 +1,35 @@
+/*
+ * --dialog-size and --dialog-shadow are public hooks. They are only read, so a
+ * value on the dialog or on an ancestor area applies; the numeric size prop
+ * writes --dialog-size on the dialog. Size presets win over both.
+ */
 .idsDialog-root {
-  --dialog-size: initial;
-  --dialog-shadow: var(--shadow-dialog);
+  --_dialog-size: initial;
 
   position: fixed;
   /* Modal dialogs use the top layer; this orders non-modal ones. */
   z-index: var(--z-dialog);
-  width: var(--dialog-size, fit-content);
+  width: var(--_dialog-size, var(--dialog-size, fit-content));
   max-width: calc(100% - 60px);
   max-height: calc(100% - 60px);
   padding: 0;
   border: none;
   border-radius: var(--control-radius);
   background: var(--surface-raised);
-  box-shadow: var(--dialog-shadow);
+  box-shadow: var(--dialog-shadow, var(--shadow-dialog));
   overflow: auto;
   overscroll-behavior: contain;
 
   &[data-size="sm"] {
-    --dialog-size: 360px;
+    --_dialog-size: 360px;
   }
 
   &[data-size="md"] {
-    --dialog-size: 640px;
+    --_dialog-size: 640px;
   }
 
   &[data-size="lg"] {
-    --dialog-size: 800px;
+    --_dialog-size: 800px;
   }
 
   &::backdrop {
@@ -90,6 +94,11 @@
       overscroll-behavior: contain;
     }
   }
+}
+
+/* A numeric size stays on its dialog, not on dialogs opened inside it. */
+:where(.idsDialog-root[style*="--dialog-size"]) > * {
+  --dialog-size: initial;
 }
 
 .idsDialog-divided {

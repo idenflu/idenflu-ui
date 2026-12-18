@@ -116,7 +116,7 @@ button:is(.idsSelect-more, .idsSelect-moreMetric) {
 
     & .idsSelect-tag.idsBadge-root {
       height: auto;
-      min-height: var(--badge-height);
+      min-height: var(--_badge-height);
       white-space: normal;
       overflow-wrap: anywhere;
     }
@@ -134,10 +134,10 @@ button:is(.idsSelect-more, .idsSelect-moreMetric) {
 
   /* 읽기 전용 개수 버튼은 같은 크기의 배지 태그와 높이와 글자 크기를 맞춘다. */
   & button:is(.idsSelect-more, .idsSelect-moreMetric) {
-    height: var(--badge-height);
-    padding-inline: var(--badge-padding-inline);
-    font-size: var(--badge-font-size);
-    line-height: var(--badge-line-height);
+    height: var(--_badge-height);
+    padding-inline: var(--_badge-padding-inline);
+    font-size: var(--_badge-font-size);
+    line-height: var(--_badge-line-height);
   }
 }
 
