@@ -319,6 +319,7 @@ Button·필드와 같이 패키지는 아래 변수를 선언하지 않고 기�
 | | `option` | 각 옵션 |
 | | `helperText` · `error` | 필드 아래의 도움말 · 오류 문구 |
 | `Checkbox`, `Radio`, `Switch` | `label` · `input` · `description` | 컨트롤과 글자를 감싼 `label` · 실제 `input` · 설명 |
+| `Slider` | `label` · `input` | 라벨 · 실제 range `input`. `label`이 없으면 `className`도 `input`에 붙습니다. |
 
 ```tsx
 <TextField

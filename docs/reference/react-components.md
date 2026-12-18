@@ -243,8 +243,9 @@ export function NotificationButton({ unread }: { unread: boolean }) {
 | `TextField`, `TextArea`, `NumberField`, 날짜·시간 입력, `FileUpload` | `label` · `input` · `helperText` · `error`. 범위 입력은 두 `input`에 모두 적용합니다. |
 | `Select`, `SearchSelect`, `MultiSelect` | `label` · `trigger` · `popup` · `option` · `helperText` · `error`. 네이티브 입력이 없으므로 보이는 입력 상자를 `trigger`로 지정합니다. |
 | `Checkbox`, `Radio`, `Switch` | `label` · `input` · `description` |
+| `Slider` | `label` · `input` |
 
-`Checkbox`·`Radio`·`Switch`도 `className`을 바깥 요소에 적용하고 `hideLabel`을 지원합니다. 오류는 묶음 단위로 `fieldset`에 표시하므로 개별 `error`는 없습니다. `Slider`는 `label`·`hideLabel`을 지원하지만 `className`은 `input`에 적용하며 `classNames`는 없습니다. `Segmented`는 라벨과 문구가 없는 단일 컨트롤이므로 `className`을 그룹 루트에 적용하며 `classNames`·`hideLabel`은 없습니다.
+`Checkbox`·`Radio`·`Switch`도 `className`을 바깥 요소에 적용하고 `hideLabel`을 지원합니다. 오류는 묶음 단위로 `fieldset`에 표시하므로 개별 `error`는 없습니다. `Slider`는 `label`을 지정하면 라벨과 입력을 감싼 필드 요소를 만들고 `className`을 그 바깥 요소에 적용합니다. `label`이 없으면 `input` 자체가 바깥 요소이므로 `className`도 `input`에 붙습니다. 라벨 유무와 관계없이 입력에는 `classNames.input`, 라벨에는 `classNames.label`을 사용합니다. `Segmented`는 라벨과 문구가 없는 단일 컨트롤이므로 `className`을 그룹 루트에 적용하며 `classNames`·`hideLabel`은 없습니다.
 
 ```tsx
 <TextField label="이름" className="profile-name" classNames={{ input: 'profile-name-input' }} />
@@ -291,7 +292,7 @@ const tabsRef = React.useRef<HTMLDivElement>(null);
 
 모든 필드와 `Checkbox`·`Radio`·`Switch`는 `hideLabel`로 화면의 라벨과 라벨 여백을 숨깁니다. `label`은 계속 필수이며 스크린 리더에 연결됩니다. 제목이나 플레이스홀더로 입력 목적이 드러나는 검색·필터 툴바나 표의 행 선택에 사용합니다. `labelPosition="left"`와 함께 사용하면 좌측 라벨 공간도 제거합니다.
 
-`Slider`의 `label`은 선택 사항입니다. 지정하면 같은 필드 라벨을 범위 입력에 연결하고 `hideLabel`로 숨길 수 있으며, `className`은 계속 입력에 적용됩니다. 생략하면 지금처럼 입력만 렌더링하므로 `aria-label`이나 `aria-labelledby`로 이름을 붙입니다.
+`Slider`의 `label`은 선택 사항입니다. 지정하면 같은 필드 라벨을 범위 입력에 연결하고 `hideLabel`로 숨길 수 있으며, `className`은 라벨과 입력을 감싼 바깥 요소에 적용됩니다. 입력에 클래스를 붙일 때는 `classNames.input`을 사용합니다. 생략하면 지금처럼 입력만 렌더링하므로 `aria-label`이나 `aria-labelledby`로 이름을 붙입니다.
 
 | 속성 | 타입 | 기본값 | 설명 |
 | --- | --- | --- | --- |

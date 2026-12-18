@@ -1,5 +1,6 @@
 import * as React from 'react';
 import {
+  Slider,
   TextField,
   TextArea,
   NumberField,
@@ -91,3 +92,8 @@ const selectionClasses: SelectionClassNames = { label: 'label' };
 const unsupported: SelectClassNames = { trigger: 'x', chevron: 'y' };
 void unsupported;
 void React;
+
+// Slider shares the label and input keys; it has no helper or error messages.
+<Slider label="음량" className="volume-field" classNames={{ label: 'volume-label', input: 'volume-input' }} />;
+// @ts-expect-error Slider has no helperText slot.
+<Slider label="음량" classNames={{ helperText: 'x' }} />;

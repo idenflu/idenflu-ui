@@ -2337,6 +2337,14 @@
         "type": "string | undefined",
         "optional": true
       },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "SliderClassNames | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "number | undefined",
         "optional": true

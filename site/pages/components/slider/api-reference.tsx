@@ -13,7 +13,7 @@ export function APIReference() {
         label="Slider 속성"
         contracts="Slider"
         rows={[
-          ["label", "undefined", "입력과 연결할 필드 레이블입니다. 지정하면 다른 필드와 같은 레이블을 입력 위에 표시하고, className은 계속 입력에 적용합니다."],
+          ["label", "undefined", "입력과 연결할 필드 레이블입니다. 지정하면 다른 필드와 같은 레이블을 입력 위에 표시합니다."],
           ["hideLabel", "false", "label을 화면에서 숨기고 보조 기술에는 입력의 이름으로 전달합니다."],
           ["value", "undefined", "외부에서 제어하는 현재 숫자값입니다."],
           ["defaultValue", "0", "내부 상태를 사용할 때의 초기값입니다."],
@@ -23,6 +23,8 @@ export function APIReference() {
           ["aria-label / aria-labelledby", "undefined", "label 없이 입력에 이름을 붙입니다. label과 함께 지정하면 이 값이 이름이 됩니다."],
           ["size", "md", "sm·md·lg 크기입니다."],
           ["ref", "undefined", "실제 range input을 가리킵니다."],
+          ["className", "undefined", "가장 바깥 요소에 추가합니다. label이 있으면 라벨과 입력을 감싼 필드 요소, 없으면 input 자체입니다."],
+          ["classNames", "undefined", "label은 라벨, input은 실제 range input에 기본 클래스 뒤로 클래스를 추가합니다. label 유무와 관계없이 같은 요소에 적용합니다."],
         ]}
       />
       <ReferenceTable
