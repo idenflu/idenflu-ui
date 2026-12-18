@@ -69,7 +69,10 @@ function setInputFiles(input: HTMLInputElement, files: readonly File[]) {
   }
 }
 
-export const FileUpload = ({
+export const FileUpload = React.forwardRef<
+  HTMLInputElement,
+  FileUploadProps
+>(function FileUpload({
   label = "첨부 파일",
   triggerLabel = "파일 선택",
   hideLabel = false,
@@ -89,10 +92,11 @@ export const FileUpload = ({
   "aria-describedby": describedBy,
   "aria-invalid": ariaInvalid,
   ...props
-}: FileUploadProps) => {
+}, ref) {
   const generatedId = React.useId();
   const id = providedId || generatedId;
   const input = React.useRef<HTMLInputElement>(null);
+  React.useImperativeHandle(ref, () => input.current!, []);
   const [dragging, setDragging] = React.useState(false);
   const showDragHint = dragging && !disabled;
   // Always a new array, so a controlled owner that ignores a change still re-syncs the input.
@@ -349,4 +353,4 @@ export const FileUpload = ({
       </div>
     </div>
   );
-};
+});

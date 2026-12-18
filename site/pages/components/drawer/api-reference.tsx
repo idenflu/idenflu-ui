@@ -19,6 +19,7 @@ export function APIReference() {
           ["closeOnBackdrop", "true", "모달 배경을 눌렀을 때 닫기를 요청합니다. false여도 Escape를 사용할 수 있습니다."],
           ["initialFocusRef", "undefined", "열릴 때 포커스를 받을 패널 내부 요소를 지정합니다."],
           ["aria-labelledby / aria-describedby", "undefined", "제목과 보조 설명 요소의 ID를 연결합니다."],
+          ["ref", "undefined", "실제 dialog 요소를 가리킵니다. 열고 닫기는 open으로 제어합니다."],
         ]}
       />
       <ReferenceTable

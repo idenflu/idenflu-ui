@@ -46,8 +46,11 @@ const revealDialogFocus = (
   else if (field.bottom > bottom) content.scrollTop += field.bottom - bottom;
 };
 
-/** Native dialog with modal focus wrapping and shared Escape-layer ordering. */
-export const Dialog = ({
+/** Native dialog with modal focus wrapping and shared Escape-layer ordering. ref is the dialog element. */
+export const Dialog = React.forwardRef<
+  HTMLDialogElement,
+  DialogProps
+>(function Dialog({
   open,
   onOpenChange,
   children,
@@ -64,10 +67,11 @@ export const Dialog = ({
   onPointerDownCapture,
   onPointerCancelCapture,
   ...props
-}: DialogProps) => {
+}, forwardedRef) {
   const customSize =
     typeof size === "number" ? { "--dialog-size": `${size}px` } : undefined;
   const ref = React.useRef<HTMLDialogElement>(null);
+  React.useImperativeHandle(forwardedRef, () => ref.current!, []);
   const openedAsModal = React.useRef<boolean | null>(null);
   const activeModal = openedAsModal.current ?? modal;
   const backdropPointerDown = React.useRef(false);
@@ -190,7 +194,7 @@ export const Dialog = ({
       {children}
     </dialog>
   );
-};
+});
 
 export interface DialogTitleProps
   extends React.HTMLAttributes<HTMLHeadingElement> {

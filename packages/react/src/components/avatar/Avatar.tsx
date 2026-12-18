@@ -26,17 +26,21 @@ const avatarClasses = cva("idsAvatar-root", {
   },
 });
 
-export const Avatar = ({
+export const Avatar = React.forwardRef<
+  HTMLSpanElement,
+  AvatarProps
+>(function Avatar({
   size = "md",
   variant = "square",
   color = "primary",
   className,
   ...props
-}: AvatarProps) => {
+}, ref) {
   return (
     <span
       {...props}
+      ref={ref}
       className={avatarClasses({ size, variant, color, className })}
     />
   );
-};
+});

@@ -15,6 +15,7 @@ export function APIReference() {
         rows={[
           ["children", "undefined", "이니셜, 이미지 또는 아이콘을 넣습니다."],
           ["role / aria-label", "undefined", "이미지로 의미를 전달할 때 img 역할과 실제 이름을 지정합니다."],
+          ["ref", "undefined", "아바타 span을 가리킵니다."],
         ]}
       />
     </Section>

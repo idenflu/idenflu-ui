@@ -35,7 +35,10 @@ const codeBlockClasses = cva("idsCodeBlock-root", {
   },
 });
 
-export const CodeBlock = ({
+export const CodeBlock = React.forwardRef<
+  HTMLDivElement,
+  CodeBlockProps
+>(function CodeBlock({
   code,
   language,
   highlight,
@@ -46,7 +49,7 @@ export const CodeBlock = ({
   maxHeight,
   className,
   "aria-label": ariaLabel,
-}: CodeBlockProps) => {
+}, ref) {
   const inheritedHighlight = React.useContext(CodeBlockHighlightContext);
   const palette = highlight ?? inheritedHighlight;
   const enabled = palette !== false;
@@ -95,6 +98,7 @@ export const CodeBlock = ({
 
   return (
     <div
+      ref={ref}
       className={codeBlockClasses({
         highlight: palette || undefined,
         wrap,
@@ -130,4 +134,4 @@ export const CodeBlock = ({
       </pre>
     </div>
   );
-};
+});

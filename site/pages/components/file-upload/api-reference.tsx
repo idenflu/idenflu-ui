@@ -26,6 +26,7 @@ export function APIReference() {
           ["onFilesChange", "undefined", "선택하거나 제거한 뒤 현재 파일 배열을 전달합니다. 'clear'에서 검증에 실패하면 빈 배열을 전달합니다. 비제어 폼 초기화는 기존처럼 호출하지 않으며, files를 제어하면 폼 초기화 때 []를 요청합니다."],
           ["onInvalidFiles", "undefined", "파일 유형 또는 크기 검증에 실패하면 오류 메시지를 전달합니다. 파일 대화상자와 드롭에 같은 규칙을 적용합니다."],
           ...fieldClassProps,
+          ["ref", "undefined", "실제 file input을 가리킵니다. ref.current?.focus()로 오류가 있는 필드로 이동합니다."],
         ]}
       />
     </Section>

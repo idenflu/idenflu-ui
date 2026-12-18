@@ -15,6 +15,7 @@ export function APIReference() {
         rows={[
           ["action", "undefined", "확인이나 관련 페이지 이동처럼 알림에 대한 동작을 배치합니다."],
           ["role", "undefined", "즉시 알려야 할 동적 메시지에는 alert, 일반 상태 안내에는 status를 지정할 수 있습니다."],
+          ["ref", "undefined", "알림 루트 div를 가리킵니다."],
         ]}
       />
       <ReferenceTable
@@ -22,6 +23,7 @@ export function APIReference() {
         contracts="AlertTitle"
         rows={[
           ["as", "strong", "문서 계층에 맞는 제목 태그가 필요하면 h1부터 h6까지 지정합니다."],
+          ["ref", "undefined", "as로 지정한 제목 요소를 가리킵니다."],
         ]}
       />
     </Section>

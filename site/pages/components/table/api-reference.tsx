@@ -41,6 +41,7 @@ export function APIReference() {
           ["previousLabel / nextLabel", "이전 / 다음", "이전·다음 버튼의 접근 가능한 이름을 지정합니다."],
           ["pageLabel", "페이지 번호 + 페이지", "각 페이지 번호 버튼의 접근 가능한 이름을 생성합니다."],
           ["aria-label", "페이지 탐색", "페이지 탐색 영역의 접근 가능한 이름입니다."],
+          ["ref", "undefined", "nav 요소를 가리킵니다."],
         ]}
       />
     </Section>

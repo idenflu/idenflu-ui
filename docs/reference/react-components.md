@@ -7,6 +7,8 @@
 - [컴포넌트 범주](#컴포넌트-범주)
 - [기본 색상과 경계](#기본-색상과-경계)
 - [Badge](#badge)
+- [필드 공통 속성](#필드-공통-속성)
+- [ref](#ref)
 - [숨김 라벨](#숨김-라벨)
 - [Button 비활성 상태](#button-비활성-상태)
 - [IconButton](#iconbutton)
@@ -209,6 +211,34 @@ export function NotificationButton({ unread }: { unread: boolean }) {
 <TextField label="이름" className="profile-name" classNames={{ input: 'profile-name-input' }} />
 <DateRangePicker label="기간" hideLabel className="report-period" />
 <Select label="팀" options={options} className="team-field" classNames={{ trigger: 'team-trigger' }} />
+```
+
+## ref
+
+공개 컴포넌트는 `React.forwardRef`로 ref를 전달하므로 React 18과 19에서 같은 방식으로 사용합니다. 입력 컴포넌트의 ref는 포커스를 받는 실제 입력을, 그 밖의 컴포넌트는 렌더링한 바깥 요소를 가리킵니다.
+
+| 컴포넌트 | ref가 가리키는 요소 |
+| --- | --- |
+| `TextField`, `NumberField`, 날짜·시간 입력, `FileUpload`, `Slider`, `Checkbox`, `Radio`, `Switch` | 실제 `input`. 범위 입력은 시작 `input`입니다. |
+| `TextArea` | `textarea` |
+| `Select`·`MultiSelect` / `SearchSelect` | 트리거 `button` / 검색 `input` |
+| `Button`, `IconButton`, `DropdownMenuItem`, `SelectableListItem` | `button` |
+| `Chip` | 본문 `button`. `closable` 칩은 제거 버튼입니다. |
+| `Dialog`, `Drawer` | `dialog` |
+| `Tooltip` | 트리거를 감싼 `span` |
+| `Popover`, `DropdownMenu` | 트리거와 팝업을 감싼 `div` |
+| `DataGrid` / `DataGridCellEditor` | 그리드 루트 `div` / 편집 `input` |
+| `Pagination` · `Stepper` · `List` · `ListItem` · `Card` | `nav` · `ol` · `ul` · `li` · `article` |
+| `Alert`, `Badge`, `BadgeAnchor`, `Avatar`, `Icon`, `Skeleton`, `Tabs`, `Segmented`, `Toast`, `CodeBlock`, `CircleProgress`, `SegmentedProgress`, `SelectableList`과 각 하위 요소 | 렌더링한 바깥 요소 |
+
+`Spinner`, `NovaSpinner`, `Slides`, `Tree`, `DataState`는 아직 ref를 받지 않습니다. `LocaleProvider`와 `ToastProvider`는 DOM 요소를 렌더링하지 않습니다.
+
+```tsx
+const dialogRef = React.useRef<HTMLDialogElement>(null);
+const tabsRef = React.useRef<HTMLDivElement>(null);
+
+<Dialog ref={dialogRef} open={open} onOpenChange={setOpen} aria-labelledby="dialog-title">…</Dialog>
+<Tabs ref={tabsRef} label="설정" items={items} />
 ```
 
 ## 숨김 라벨

@@ -1405,6 +1405,10 @@
         "type": "React.ReactNode",
         "optional": true
       },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
       "role": {
         "type": "React.AriaRole | undefined",
         "optional": true
@@ -1413,6 +1417,10 @@
     "AlertTitle": {
       "as": {
         "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"strong\" | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLElement> | undefined",
         "optional": true
       }
     },
@@ -1423,6 +1431,10 @@
       },
       "children": {
         "type": "React.ReactNode",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLSpanElement> | undefined",
         "optional": true
       },
       "role": {
@@ -1457,6 +1469,10 @@
     "CardTitle": {
       "as": {
         "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLHeadingElement> | undefined",
         "optional": true
       }
     },
@@ -1527,6 +1543,10 @@
         "type": "number | string | undefined",
         "optional": true
       },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
       "wrap": {
         "type": "boolean | undefined",
         "optional": true
@@ -1560,6 +1580,10 @@
       "open": {
         "type": "boolean",
         "optional": false
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDialogElement> | undefined",
+        "optional": true
       }
     },
     "DialogTitle": {
@@ -1610,6 +1634,10 @@
       "open": {
         "type": "boolean",
         "optional": false
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDialogElement> | undefined",
+        "optional": true
       }
     },
     "DrawerTitle": {
@@ -1631,6 +1659,10 @@
         "type": "(value: string) => void",
         "optional": false
       },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
       "trigger": {
         "type": "React.ReactElement<(React.ButtonHTMLAttributes<HTMLButtonElement> & React.RefAttributes<HTMLButtonElement>), React.JSXElementConstructor<any> | string>",
         "optional": false
@@ -1643,6 +1675,10 @@
       },
       "disabled": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLButtonElement> | undefined",
         "optional": true
       },
       "value": {
@@ -1715,6 +1751,10 @@
         "type": "((message: string) => void) | undefined",
         "optional": true
       },
+      "ref": {
+        "type": "React.Ref<HTMLInputElement> | undefined",
+        "optional": true
+      },
       "required": {
         "type": "boolean | undefined",
         "optional": true
@@ -1735,6 +1775,10 @@
       },
       "children": {
         "type": "React.ReactNode",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
         "optional": true
       }
     },
@@ -1777,6 +1821,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
       "trigger": {
         "type": "React.ReactElement<(React.ButtonHTMLAttributes<HTMLButtonElement> & React.RefAttributes<HTMLButtonElement>), React.JSXElementConstructor<any> | string>",
         "optional": false
@@ -1809,6 +1857,10 @@
         "type": "number | undefined",
         "optional": true
       },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
       "value": {
         "type": "number",
         "optional": false
@@ -1818,6 +1870,10 @@
       "label": {
         "type": "string",
         "optional": false
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
       },
       "total": {
         "type": "number",
@@ -1852,6 +1908,10 @@
       "options": {
         "type": "readonly SegmentedOption[]",
         "optional": false
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
       },
       "value": {
         "type": "string | undefined",
@@ -2071,6 +2131,10 @@
         "type": "((value: number) => void) | undefined",
         "optional": true
       },
+      "ref": {
+        "type": "React.Ref<HTMLInputElement> | undefined",
+        "optional": true
+      },
       "step": {
         "type": "number | string | undefined",
         "optional": true
@@ -2116,6 +2180,10 @@
       "currentStep": {
         "type": "number",
         "optional": false
+      },
+      "ref": {
+        "type": "React.Ref<HTMLOListElement> | undefined",
+        "optional": true
       },
       "steps": {
         "type": "readonly React.ReactNode[]",
@@ -2172,6 +2240,10 @@
       "previousLabel": {
         "type": "string | undefined",
         "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLElement> | undefined",
+        "optional": true
       }
     },
     "Tabs": {
@@ -2197,6 +2269,10 @@
       },
       "orientation": {
         "type": "\"horizontal\" | \"vertical\" | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
         "optional": true
       },
       "value": {
@@ -2407,6 +2483,10 @@
         "type": "(() => void) | undefined",
         "optional": true
       },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
       "role": {
         "type": "React.AriaRole | undefined",
         "optional": true
@@ -2505,6 +2585,10 @@
       },
       "leaveDelay": {
         "type": "number | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLSpanElement> | undefined",
         "optional": true
       }
     },

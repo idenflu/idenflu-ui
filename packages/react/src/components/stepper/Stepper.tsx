@@ -8,14 +8,17 @@ export interface StepperProps extends React.OlHTMLAttributes<HTMLOListElement> {
 }
 
 /** currentStep is zero-based. */
-export const Stepper = ({
+export const Stepper = React.forwardRef<
+  HTMLOListElement,
+  StepperProps
+>(function Stepper({
   steps,
   currentStep,
   className,
   ...props
-}: StepperProps) => {
+}, ref) {
   return (
-    <ol {...props} className={cva("idsStepper-root")({ className })}>
+    <ol {...props} ref={ref} className={cva("idsStepper-root")({ className })}>
       {steps.map((step, index) => (
         <li
           key={index}
@@ -31,4 +34,4 @@ export const Stepper = ({
       ))}
     </ol>
   );
-};
+});

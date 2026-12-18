@@ -182,8 +182,9 @@ function appliedFilterText<T>(column: DataGridColumn<T>, value: DataGridFilters[
   return min && max ? `${min}–${max}` : min ? `${min} 이상` : `${max} 이하`;
 }
 
-/** A client-side data table. Selection is keyed by stable row IDs across pages. */
-export function DataGrid<T>({
+/** A client-side data table. Selection is keyed by stable row IDs across pages. ref is the root group. */
+// forwardRef drops type parameters, so the cast keeps DataGrid generic over its row type.
+export const DataGrid = React.forwardRef(function DataGrid<T>({
   label, rows, columns, getRowId, getRowLabel,
   selectable = false, selectOnRowClick = true, isRowSelectable, selectedRowIds, defaultSelectedRowIds = [], onSelectedRowIdsChange, showSelectAllResults = false, selectionActions, toolbarActions,
   toolbarSize = 'sm', toolbarOrder,
@@ -197,7 +198,7 @@ export function DataGrid<T>({
   loading = false, error, onRetry, emptyMessage = '등록된 데이터가 없습니다.', maxHeight, fillHeight = false, scrollResetKey, className,
   exportable = false, exportFileName = 'data-grid.csv', exportFormats = ['csv'], onCellEdit,
   virtualized = false, pagination, footer,
-}: DataGridProps<T>) {
+}: DataGridProps<T>, ref: React.ForwardedRef<HTMLDivElement>) {
   const id = React.useId();
   const [density, setDensity] = useGridValue(controlledDensity, defaultDensity, onDensityChange);
   const [query, setQuery] = useGridValue(controlledQuery, defaultQuery, onQueryChange);
@@ -226,6 +227,7 @@ export function DataGrid<T>({
   const [exportError, setExportError] = React.useState('');
   const [focusedRowId, setFocusedRowId] = React.useState<string | null>(null);
   const root = React.useRef<HTMLDivElement>(null), scroll = React.useRef<HTMLDivElement>(null);
+  React.useImperativeHandle(ref, () => root.current!, []);
   const header = React.useRef<HTMLTableSectionElement>(null);
   const prepareScroll = React.useRef<((offset:number) => void) | null>(null);
   const [viewportWidth, setViewportWidth] = React.useState<number>();
@@ -633,4 +635,6 @@ export function DataGrid<T>({
       </div>}</> : footerContent}
     </div>}
   </div>;
-}
+}) as <T>(
+  props: DataGridProps<T> & React.RefAttributes<HTMLDivElement>
+) => React.ReactElement | null;

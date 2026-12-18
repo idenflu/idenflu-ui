@@ -15,7 +15,10 @@ export type PopoverProps = {
   onOpenChange?: (open: boolean) => void;
 };
 
-export const Popover = ({
+export const Popover = React.forwardRef<
+  HTMLDivElement,
+  PopoverProps
+>(function Popover({
   trigger,
   children,
   label,
@@ -23,7 +26,7 @@ export const Popover = ({
   open: controlledOpen,
   defaultOpen = false,
   onOpenChange,
-}: PopoverProps) => {
+}, ref) {
   const [internalOpen, setInternalOpen] = React.useState(defaultOpen);
   const open = controlledOpen ?? internalOpen;
   const setOpen = (next: boolean) => {
@@ -31,6 +34,7 @@ export const Popover = ({
     onOpenChange?.(next);
   };
   const wrap = React.useRef<HTMLDivElement>(null);
+  React.useImperativeHandle(ref, () => wrap.current!, []);
   const button = React.useRef<HTMLButtonElement>(null);
   const content = React.useRef<HTMLDivElement>(null);
   const id = React.useId();
@@ -105,4 +109,4 @@ export const Popover = ({
       </div>
     </div>
   );
-};
+});

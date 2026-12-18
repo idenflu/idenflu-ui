@@ -68,7 +68,10 @@ const badgeClasses = cva("idsBadge-root", {
   },
 });
 
-export const Badge = ({
+export const Badge = React.forwardRef<
+  HTMLSpanElement,
+  BadgeProps
+>(function Badge({
   size,
   color = "neutral",
   variant = "default",
@@ -78,13 +81,14 @@ export const Badge = ({
   children,
   className,
   ...props
-}: BadgeProps) => {
+}, ref) {
   const spanProps = Object.fromEntries(
     Object.entries(props).filter(([name]) => !/^on[A-Z]/.test(name))
   );
   return (
     <span
       {...spanProps}
+      ref={ref}
       tabIndex={undefined}
       contentEditable={undefined}
       draggable={undefined}
@@ -101,4 +105,4 @@ export const Badge = ({
       {dot ? null : badgeContent(children, max)}
     </span>
   );
-};
+});

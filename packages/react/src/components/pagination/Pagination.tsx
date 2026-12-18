@@ -11,7 +11,10 @@ export interface PaginationProps
   pageLabel?: (page: number) => string;
 }
 
-export const Pagination = ({
+export const Pagination = React.forwardRef<
+  HTMLElement,
+  PaginationProps
+>(function Pagination({
   page,
   pageCount,
   onPageChange,
@@ -21,7 +24,7 @@ export const Pagination = ({
   className,
   "aria-label": ariaLabel = "페이지 탐색",
   ...props
-}: PaginationProps) => {
+}, ref) {
   const count = Math.max(
     1,
     Number.isFinite(pageCount) ? Math.floor(pageCount) : 1
@@ -40,6 +43,7 @@ export const Pagination = ({
   return (
     <nav
       {...props}
+      ref={ref}
       aria-label={ariaLabel}
       className={cva("idsPagination-root")({ className })}
     >
@@ -80,4 +84,4 @@ export const Pagination = ({
       </button>
     </nav>
   );
-};
+});

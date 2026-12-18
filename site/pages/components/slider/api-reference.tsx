@@ -19,6 +19,7 @@ export function APIReference() {
           ["onValueChange", "undefined", "조작으로 값이 변경되면 숫자를 전달합니다."],
           ["name / disabled", "undefined / false", "폼 제출 이름을 지정하거나 입력을 비활성화합니다."],
           ["aria-label / aria-labelledby", "undefined", "화면에 보이는 레이블이 직접 연결되지 않은 경우 입력에 이름을 붙입니다."],
+          ["ref", "undefined", "실제 range input을 가리킵니다."],
         ]}
       />
       <ReferenceTable

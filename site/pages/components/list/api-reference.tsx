@@ -7,7 +7,7 @@ export function APIReference() {
       id="list-api"
       numbered={false}
       title="SelectableList API"
-      description={"List와 ListItem은 ul과 li를 렌더링합니다. SelectableList는 버튼 그룹을 구성하며 선택 상태는 호출부에서 관리합니다."}
+      description={"List와 ListItem은 ul과 li를 렌더링하며 ref도 각 요소를 가리킵니다. SelectableList는 버튼 그룹을 구성하며 선택 상태는 호출부에서 관리합니다."}
     >
       <ReferenceTable
         label="SelectableList 속성"
@@ -15,6 +15,7 @@ export function APIReference() {
         rows={[
           ["aria-label / aria-labelledby", "undefined", "선택 버튼 그룹에 이름을 붙입니다."],
           ["children", "undefined", "SelectableListItem 버튼을 배치합니다."],
+          ["ref", "undefined", "버튼 그룹 div를 가리킵니다."],
         ]}
       />
       <ReferenceTable

@@ -16,6 +16,7 @@ export function APIReference() {
           ["content", "필수", "트리거를 설명할 내용을 지정합니다."],
           ["children", "필수", "aria-describedby를 전달할 수 있는 트리거 요소 하나입니다. 키보드로 접근할 수 있는 요소를 사용합니다."],
           ["enterDelay / leaveDelay", "0", "포인터 진입 시 열기와 포인터 또는 포커스 이탈 시 닫기를 지연하는 밀리초입니다. 포커스로 열 때는 즉시 표시합니다."],
+          ["ref", "undefined", "트리거를 감싼 span을 가리킵니다."],
         ]}
       />
     </Section>

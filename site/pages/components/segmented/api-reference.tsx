@@ -20,6 +20,7 @@ export function APIReference() {
           ["onValueChange", "undefined", "새 옵션을 선택하면 해당 value를 전달합니다."],
           ["name", "undefined", "폼에 제출할 숨은 입력의 이름입니다."],
           ["disabled", "false", "그룹의 모든 옵션을 비활성화하고 폼 제출에서 제외합니다."],
+          ["ref", "undefined", "버튼 그룹 div를 가리킵니다."],
         ]}
       />
       <ReferenceTable

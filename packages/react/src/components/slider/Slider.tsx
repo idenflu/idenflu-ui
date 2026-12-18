@@ -15,7 +15,10 @@ export interface SliderProps
 
 const sliderClasses = cva("idsSlider-root idsControl");
 
-export const Slider = ({
+export const Slider = React.forwardRef<
+  HTMLInputElement,
+  SliderProps
+>(function Slider({
   size = "md",
   value,
   defaultValue = 0,
@@ -25,9 +28,10 @@ export const Slider = ({
   className,
   style,
   ...props
-}: SliderProps) => {
+}, ref) {
   const [internal, setInternal] = React.useState(defaultValue);
   const input = React.useRef<HTMLInputElement>(null);
+  React.useImperativeHandle(ref, () => input.current!, []);
   const initial = React.useRef(defaultValue);
   React.useEffect(() => {
     const form = input.current?.form;
@@ -78,4 +82,4 @@ export const Slider = ({
       }}
     />
   );
-};
+});

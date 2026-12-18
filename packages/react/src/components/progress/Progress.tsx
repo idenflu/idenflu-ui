@@ -80,14 +80,17 @@ const circleProgressClasses = cva("idsCircleProgress-root", {
   },
 });
 
-export const CircleProgress = ({
+export const CircleProgress = React.forwardRef<
+  HTMLDivElement,
+  CircleProgressProps
+>(function CircleProgress({
   value,
   max = 100,
   label,
   variant = "primary",
   className,
   ...props
-}: CircleProgressProps) => {
+}, ref) {
   const safeMax = Number.isFinite(max) && max > 0 ? max : 100;
   const safeValue = Number.isFinite(value)
     ? Math.min(safeMax, Math.max(0, value))
@@ -97,6 +100,7 @@ export const CircleProgress = ({
   return (
     <div
       {...props}
+      ref={ref}
       className={circleProgressClasses({ variant, className })}
       role="progressbar"
       aria-label={label}
@@ -130,7 +134,7 @@ export const CircleProgress = ({
       </span>
     </div>
   );
-};
+});
 
 export interface SegmentedProgressProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
@@ -139,13 +143,16 @@ export interface SegmentedProgressProps
   label: string;
 }
 
-export const SegmentedProgress = ({
+export const SegmentedProgress = React.forwardRef<
+  HTMLDivElement,
+  SegmentedProgressProps
+>(function SegmentedProgress({
   value,
   total,
   label,
   className,
   ...props
-}: SegmentedProgressProps) => {
+}, ref) {
   const count = Number.isFinite(total) ? Math.max(1, Math.floor(total)) : 1;
   const current = Number.isFinite(value)
     ? Math.min(count, Math.max(0, Math.floor(value)))
@@ -154,6 +161,7 @@ export const SegmentedProgress = ({
   return (
     <div
       {...props}
+      ref={ref}
       className={cva("idsSegmentedProgress-root")({ className })}
       style={{
         ...props.style,
@@ -175,4 +183,4 @@ export const SegmentedProgress = ({
       ))}
     </div>
   );
-};
+});
