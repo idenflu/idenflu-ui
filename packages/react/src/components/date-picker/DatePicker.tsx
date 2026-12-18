@@ -12,6 +12,8 @@ import {
 import { type BaseField } from "../../shared/field-types";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { useLocale, type DatePickerMessages } from "../locale/LocaleProvider";
+import { Calendar } from "./Calendar";
+import { dateKey, parseDate } from "./date-utils";
 
 export type DateValue = string | null;
 
@@ -49,49 +51,6 @@ const rootClasses = cva("idsField-root idsDatePicker-root", {
     variant: { default: null, fill: "idsField-fill" },
   },
 });
-
-function makeDate(year: number, month: number, day: number) {
-  const d = new Date(2000, 0, 1, 12);
-  d.setFullYear(year, month, day);
-  return d;
-}
-
-function dateKey(date: Date) {
-  return `${String(date.getFullYear()).padStart(4, "0")}-${String(
-    date.getMonth() + 1
-  ).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-}
-
-function parseDate(text: string) {
-  const match =
-    text.trim().match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})$/) ||
-    text.trim().match(/^(\d{4})(\d{2})(\d{2})$/);
-  if (!match) return null;
-  const year = Number(match[1]),
-    month = Number(match[2]),
-    day = Number(match[3]);
-  if (year < 1 || year > 9999 || month < 1 || month > 12 || day < 1 || day > 31)
-    return null;
-  const date = makeDate(year, month - 1, day);
-  return date.getFullYear() === year &&
-    date.getMonth() === month - 1 &&
-    date.getDate() === day
-    ? date
-    : null;
-}
-
-function moveMonth(date: Date, offset: number) {
-  const first = makeDate(date.getFullYear(), date.getMonth() + offset, 1);
-  if (first.getFullYear() < 1 || first.getFullYear() > 9999) return date;
-  return makeDate(
-    first.getFullYear(),
-    first.getMonth(),
-    Math.min(
-      date.getDate(),
-      makeDate(first.getFullYear(), first.getMonth() + 1, 0).getDate()
-    )
-  );
-}
 
 type DateWidgetProps = BaseField & {
   range: boolean;
@@ -287,42 +246,6 @@ function DateWidget({
       close(true);
     }
   };
-  const dayKey = (event: React.KeyboardEvent, day: Date) => {
-    let next: Date | null = null;
-    if (event.key === "ArrowLeft")
-      next = makeDate(day.getFullYear(), day.getMonth(), day.getDate() - 1);
-    if (event.key === "ArrowRight")
-      next = makeDate(day.getFullYear(), day.getMonth(), day.getDate() + 1);
-    if (event.key === "ArrowUp")
-      next = makeDate(day.getFullYear(), day.getMonth(), day.getDate() - 7);
-    if (event.key === "ArrowDown")
-      next = makeDate(day.getFullYear(), day.getMonth(), day.getDate() + 7);
-    if (event.key === "Home")
-      next = makeDate(
-        day.getFullYear(),
-        day.getMonth(),
-        day.getDate() - day.getDay()
-      );
-    if (event.key === "End")
-      next = makeDate(
-        day.getFullYear(),
-        day.getMonth(),
-        day.getDate() + 6 - day.getDay()
-      );
-    if (event.key === "PageUp")
-      next = moveMonth(day, event.shiftKey ? -12 : -1);
-    if (event.key === "PageDown")
-      next = moveMonth(day, event.shiftKey ? 12 : 1);
-    if (next && next.getFullYear() >= 1 && next.getFullYear() <= 9999) {
-      event.preventDefault();
-      setCursor(clampCursor(next));
-    }
-  };
-  const year = cursor.getFullYear(),
-    month = cursor.getMonth(),
-    offset = makeDate(year, month, 1).getDay(),
-    days = makeDate(year, month + 1, 0).getDate();
-  const cells = Math.ceil((offset + days) / 7) * 7;
   const previewStart =
     range &&
     parsed[0] &&
@@ -331,10 +254,10 @@ function DateWidget({
     preview !== dateKey(parsed[0])
       ? dateKey(parsed[0])
       : null;
-  const previewFirst =
-    previewStart && preview ? [previewStart, preview].sort()[0] : null;
-  const previewLast =
-    previewStart && preview ? [previewStart, preview].sort()[1] : null;
+  const previewRange =
+    previewStart && preview
+      ? ([previewStart, preview].sort() as [string, string])
+      : null;
   const described =
     [
       describedBy,
@@ -457,110 +380,28 @@ function DateWidget({
                 {parsed[0] && !parsed[1] ? text.selectEnd : text.selectStart}
               </p>
             )}
-            <div className="idsDatePicker-header">
-              <button
-                type="button"
-                className="idsDatePicker-navigation"
-                aria-label={text.previousMonth}
-                onClick={() => setCursor(clampCursor(moveMonth(cursor, -1)))}
-              >
-                <Icon
-                  name="keyboard-arrow-down"
-                  style={{ transform: "rotate(90deg)" }}
-                />
-              </button>
-              <strong id={`${base}-month`} aria-live="polite">
-                {text.formatMonth(year, month + 1)}
-              </strong>
-              <button
-                type="button"
-                className="idsDatePicker-navigation"
-                aria-label={text.nextMonth}
-                onClick={() => setCursor(clampCursor(moveMonth(cursor, 1)))}
-              >
-                <Icon
-                  name="keyboard-arrow-down"
-                  style={{ transform: "rotate(-90deg)" }}
-                />
-              </button>
-            </div>
-            <div className="idsDatePicker-weekdays" aria-hidden="true">
-              {text.weekdays.map((day, index) => (
-                <span key={index}>{day}</span>
-              ))}
-            </div>
-            <div
-              className="idsDatePicker-grid"
-              role="grid"
-              aria-labelledby={`${base}-month`}
-              aria-multiselectable={range || undefined}
-              onPointerLeave={() => setPreview(null)}
-            >
-              {Array.from({ length: cells / 7 }, (_, row) => (
-                <div className="idsDatePicker-row" role="row" key={row}>
-                  {Array.from({ length: 7 }, (_, col) => {
-                    const n = row * 7 + col - offset + 1;
-                    if (n < 1 || n > days)
-                      return (
-                        <div role="gridcell" aria-hidden="true" key={col} />
-                      );
-                    const d = makeDate(year, month, n),
-                      key = dateKey(d);
-                    const selected =
-                      (!!parsed[0] && dateKey(parsed[0]) === key) ||
-                      (!!parsed[1] && dateKey(parsed[1]) === key);
-                    const within =
-                      !!parsed[0] &&
-                      !!parsed[1] &&
-                      dateKey(parsed[0]) < key &&
-                      key < dateKey(parsed[1]);
-                    const previewWithin =
-                      !!previewFirst &&
-                      !!previewLast &&
-                      key > previewFirst &&
-                      key < previewLast;
-                    const previewEnd = !!previewStart && key === preview;
-                    const today = key === dateKey(new Date());
-                    return (
-                      <div
-                        role="gridcell"
-                        aria-selected={selected || within}
-                        key={col}
-                      >
-                        <button
-                          type="button"
-                          className="idsDatePicker-day"
-                          data-in-range={within || undefined}
-                          data-preview-range={previewWithin || undefined}
-                          data-preview-end={previewEnd || undefined}
-                          aria-label={text.formatDay(year, month + 1, n)}
-                          aria-current={today ? "date" : undefined}
-                          aria-pressed={selected}
-                          tabIndex={key === dateKey(cursor) ? 0 : -1}
-                          disabled={
-                            !!((min && key < min) || (max && key > max))
-                          }
-                          onPointerEnter={() => setPreview(key)}
-                          onFocus={(event) => {
-                            if (event.currentTarget.matches(":focus-visible"))
-                              setPreview(key);
-                          }}
-                          onClick={() => choose(d)}
-                          onKeyDown={(event) => dayKey(event, d)}
-                        >
-                          {n}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
+            <Calendar
+              id={base}
+              text={text}
+              cursor={cursor}
+              onCursorChange={(date) => setCursor(clampCursor(date))}
+              selected={[
+                parsed[0] && dateKey(parsed[0]),
+                parsed[1] && dateKey(parsed[1]),
+              ]}
+              previewRange={previewRange}
+              previewEnd={previewStart && preview}
+              multiselectable={range}
+              isDisabled={(key) => !!((min && key < min) || (max && key > max))}
+              onPreview={setPreview}
+              previewOnFocus
+              onSelect={choose}
+            />
             <div className="idsDatePicker-footer">
               {range && (
                 <span className="idsDatePicker-rangeSummary">
-                  {previewFirst && previewLast
-                    ? `${previewFirst} ~ ${previewLast}`
+                  {previewRange
+                    ? `${previewRange[0]} ~ ${previewRange[1]}`
                     : draft[0] && draft[1]
                     ? `${draft[0]} ~ ${draft[1]}`
                     : draft[0]

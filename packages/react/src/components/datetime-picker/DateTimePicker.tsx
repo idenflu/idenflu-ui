@@ -6,6 +6,8 @@ import { RequiredMark } from "../../shared/RequiredMark";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { PopupLayer } from "../../shared/PopupLayer";
 import { useOutsidePress } from "../../shared/use-outside-press";
+import { Calendar, type CalendarText } from "../date-picker/Calendar";
+import { calendarDate, dateKey } from "../date-picker/date-utils";
 
 export type DateTimeValue = string | null;
 export type DateTimeRangeValue = readonly [DateTimeValue, DateTimeValue];
@@ -48,15 +50,13 @@ export interface DateTimeRangePickerProps extends BaseProps {
 }
 
 const pad = (number: number) => String(number).padStart(2, "0");
-function makeDay(year: number, month: number, day: number) {
-  const result = new Date(2000, 0, 1, 12);
-  result.setFullYear(year, month, day);
-  return result;
-}
-const dayKey = (date: Date) =>
-  `${String(date.getFullYear()).padStart(4, "0")}-${pad(
-    date.getMonth() + 1
-  )}-${pad(date.getDate())}`;
+const calendarText: CalendarText = {
+  previousMonth: "이전 달",
+  nextMonth: "다음 달",
+  formatMonth: (year, month) => `${year}년 ${month}월`,
+  formatDay: (year, month, day) => `${year}년 ${month}월 ${day}일`,
+  weekdays: ["일", "월", "화", "수", "목", "금", "토"],
+};
 const makeTimeKey = (
   date: Date,
   hour: number,
@@ -64,7 +64,7 @@ const makeTimeKey = (
   second: number,
   showSeconds: boolean
 ) =>
-  `${dayKey(date)}T${pad(hour)}:${pad(minute)}${
+  `${dateKey(date)}T${pad(hour)}:${pad(minute)}${
     showSeconds ? `:${pad(second)}` : ""
   }`;
 const comparable = (key: string) => (key.length === 16 ? `${key}:00` : key);
@@ -75,51 +75,23 @@ function parseDateTime(text: string, showSeconds: boolean) {
       /^(\d{4})[-./](\d{1,2})[-./](\d{1,2})[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?$/
     ) || value.match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?$/);
   if (!match || (!showSeconds && match[6] !== undefined)) return null;
-  const year = Number(match[1]),
-    month = Number(match[2]),
-    day = Number(match[3]),
-    hour = Number(match[4]),
+  const date = calendarDate(
+    Number(match[1]),
+    Number(match[2]),
+    Number(match[3])
+  );
+  const hour = Number(match[4]),
     minute = Number(match[5]),
     second = Number(match[6] ?? 0);
-  if (
-    year < 1 ||
-    year > 9999 ||
-    month < 1 ||
-    month > 12 ||
-    day < 1 ||
-    day > 31 ||
-    hour > 23 ||
-    minute > 59 ||
-    second > 59
-  )
-    return null;
-  const date = makeDay(year, month - 1, day);
-  if (
-    date.getFullYear() !== year ||
-    date.getMonth() !== month - 1 ||
-    date.getDate() !== day
-  )
-    return null;
+  if (!date || hour > 23 || minute > 59 || second > 59) return null;
   return {
     date,
     hour,
     minute,
     second,
-    day: dayKey(date),
+    day: dateKey(date),
     key: makeTimeKey(date, hour, minute, second, showSeconds),
   };
-}
-function moveMonth(date: Date, offset: number) {
-  const first = makeDay(date.getFullYear(), date.getMonth() + offset, 1);
-  if (first.getFullYear() < 1 || first.getFullYear() > 9999) return date;
-  return makeDay(
-    first.getFullYear(),
-    first.getMonth(),
-    Math.min(
-      date.getDate(),
-      makeDay(first.getFullYear(), first.getMonth() + 1, 0).getDate()
-    )
-  );
 }
 
 type WidgetProps = BaseProps & {
@@ -202,7 +174,7 @@ function DateTimeWidget({
     const parsed = parse(value);
     return parsed
       ? `${parsed.day.replace(/-/g, ".")} (${
-          "일월화수목금토"[parsed.date.getDay()]
+          calendarText.weekdays[parsed.date.getDay()]
         }) ${pad(parsed.hour)}:${pad(parsed.minute)}${
           showSeconds ? `:${pad(parsed.second)}` : ""
         }`
@@ -243,7 +215,7 @@ function DateTimeWidget({
   const [active, setActive] = React.useState<Endpoint>(0);
   const [preview, setPreview] = React.useState<string | null>(null);
   const clampDay = (date: Date) => {
-    const key = dayKey(date);
+    const key = dateKey(date);
     if (minimum && key < minimum.day) return minimum.date;
     if (maximum && key > maximum.day) return maximum.date;
     return date;
@@ -424,7 +396,7 @@ function DateTimeWidget({
     setOpen(true);
   };
   useOutsidePress(open, pickerRef, "mousedown", () => close());
-  const cursorKey = dayKey(cursor);
+  const cursorKey = dateKey(cursor);
   React.useEffect(() => {
     if (open)
       popupRef.current
@@ -460,7 +432,7 @@ function DateTimeWidget({
     minute: number,
     preferred: number
   ) => {
-    const base = `${dayKey(day)}T${pad(hour)}:${pad(minute)}`;
+    const base = `${dateKey(day)}T${pad(hour)}:${pad(minute)}`;
     const low =
       min && comparable(min).slice(0, 16) === base
         ? Number(comparable(min).slice(17, 19))
@@ -479,7 +451,7 @@ function DateTimeWidget({
     return first <= last && allowed(key) ? key : null;
   };
   const dayTimes = (day: Date) => {
-    const date = dayKey(day);
+    const date = dateKey(day);
     if ((minimum && date < minimum.day) || (maximum && date > maximum.day))
       return [];
     return Array.from({ length: 24 }, (_, hour) =>
@@ -573,37 +545,6 @@ function DateTimeWidget({
       });
   }, [open, active, panel[active], minuteStep, showSeconds, secondStep]);
 
-  const dayKeyboard = (event: React.KeyboardEvent, date: Date) => {
-    let next: Date | null = null;
-    if (event.key === "ArrowLeft")
-      next = makeDay(date.getFullYear(), date.getMonth(), date.getDate() - 1);
-    if (event.key === "ArrowRight")
-      next = makeDay(date.getFullYear(), date.getMonth(), date.getDate() + 1);
-    if (event.key === "ArrowUp")
-      next = makeDay(date.getFullYear(), date.getMonth(), date.getDate() - 7);
-    if (event.key === "ArrowDown")
-      next = makeDay(date.getFullYear(), date.getMonth(), date.getDate() + 7);
-    if (event.key === "Home")
-      next = makeDay(
-        date.getFullYear(),
-        date.getMonth(),
-        date.getDate() - date.getDay()
-      );
-    if (event.key === "End")
-      next = makeDay(
-        date.getFullYear(),
-        date.getMonth(),
-        date.getDate() + 6 - date.getDay()
-      );
-    if (event.key === "PageUp")
-      next = moveMonth(date, event.shiftKey ? -12 : -1);
-    if (event.key === "PageDown")
-      next = moveMonth(date, event.shiftKey ? 12 : 1);
-    if (next && next.getFullYear() >= 1 && next.getFullYear() <= 9999) {
-      event.preventDefault();
-      setCursor(clampDay(next));
-    }
-  };
   const timeKeyboard = (
     event: React.KeyboardEvent,
     kind: "hour" | "minute" | "second",
@@ -745,16 +686,13 @@ function DateTimeWidget({
       <Icon name="calendar" />
     </button>
   );
-  const year = cursor.getFullYear(),
-    month = cursor.getMonth(),
-    offset = makeDay(year, month, 1).getDay(),
-    count = makeDay(year, month + 1, 0).getDate();
-  const rows = Math.ceil((offset + count) / 7);
   const first = parse(panel[0])?.day,
     last = range ? parse(panel[1])?.day : undefined;
   const previewAnchor = range && active === 1 ? first : undefined;
   const previewBounds =
-    preview && previewAnchor ? [previewAnchor, preview].sort() : null;
+    preview && previewAnchor
+      ? ([previewAnchor, preview].sort() as [string, string])
+      : null;
 
   return (
     <div className={rootClasses({ variant, className })} data-size={size}>
@@ -876,104 +814,22 @@ function DateTimeWidget({
             )}
             <div className="idsDateTimePicker-panel">
               <div className="idsDateTimePicker-calendar">
-                <div className="idsDatePicker-header">
-                  <button
-                    type="button"
-                    className="idsDatePicker-navigation"
-                    aria-label="이전 달"
-                    onClick={() => setCursor(clampDay(moveMonth(cursor, -1)))}
-                  >
-                    <Icon
-                      name="keyboard-arrow-down"
-                      style={{ transform: "rotate(90deg)" }}
-                    />
-                  </button>
-                  <strong id={`${base}-month`} aria-live="polite">
-                    {year}년 {month + 1}월
-                  </strong>
-                  <button
-                    type="button"
-                    className="idsDatePicker-navigation"
-                    aria-label="다음 달"
-                    onClick={() => setCursor(clampDay(moveMonth(cursor, 1)))}
-                  >
-                    <Icon
-                      name="keyboard-arrow-down"
-                      style={{ transform: "rotate(-90deg)" }}
-                    />
-                  </button>
-                </div>
-                <div className="idsDatePicker-weekdays" aria-hidden="true">
-                  {"일월화수목금토".split("").map((day) => (
-                    <span key={day}>{day}</span>
-                  ))}
-                </div>
-                <div
-                  className="idsDatePicker-grid"
-                  role="grid"
-                  aria-labelledby={`${base}-month`}
-                  aria-multiselectable={range || undefined}
-                  onPointerLeave={() => setPreview(null)}
-                >
-                  {Array.from({ length: rows }, (_, row) => (
-                    <div className="idsDatePicker-row" role="row" key={row}>
-                      {Array.from({ length: 7 }, (_, column) => {
-                        const number = row * 7 + column - offset + 1;
-                        if (number < 1 || number > count)
-                          return (
-                            <div
-                              role="gridcell"
-                              aria-hidden="true"
-                              key={column}
-                            />
-                          );
-                        const date = makeDay(year, month, number),
-                          key = dayKey(date),
-                          isSelected = key === first || key === last;
-                        const within =
-                          !!first && !!last && first < key && key < last;
-                        const previewWithin =
-                          !!previewBounds &&
-                          previewBounds[0] < key &&
-                          key < previewBounds[1];
-                        const today = key === dayKey(new Date());
-                        return (
-                          <div
-                            role="gridcell"
-                            key={column}
-                            aria-selected={isSelected || within}
-                          >
-                            <button
-                              type="button"
-                              className="idsDatePicker-day"
-                              data-in-range={within || undefined}
-                              data-preview-range={previewWithin || undefined}
-                              data-preview-end={
-                                previewAnchor && key === preview
-                                  ? true
-                                  : undefined
-                              }
-                              aria-label={`${year}년 ${
-                                month + 1
-                              }월 ${number}일`}
-                              aria-current={today ? "date" : undefined}
-                              aria-pressed={isSelected}
-                              tabIndex={key === cursorKey ? 0 : -1}
-                              disabled={!dayTimes(date).length}
-                              onPointerEnter={() => {
-                                if (range && active === 1) setPreview(key);
-                              }}
-                              onClick={() => chooseDay(date)}
-                              onKeyDown={(event) => dayKeyboard(event, date)}
-                            >
-                              {number}
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
+                <Calendar
+                  id={base}
+                  text={calendarText}
+                  cursor={cursor}
+                  onCursorChange={(date) => setCursor(clampDay(date))}
+                  selected={[first, last]}
+                  previewRange={previewBounds}
+                  previewEnd={previewAnchor ? preview : null}
+                  multiselectable={range}
+                  isDisabled={(_, date) => !dayTimes(date).length}
+                  onPreview={(key) => {
+                    // Only the end step previews a range from the chosen start.
+                    if (key === null || (range && active === 1)) setPreview(key);
+                  }}
+                  onSelect={chooseDay}
+                />
               </div>
               <div
                 className="idsTimePicker-panel"
