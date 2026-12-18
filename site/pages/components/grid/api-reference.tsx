@@ -14,7 +14,7 @@ export function APIReference() {
         contracts="Grid"
         rows={[
           ["columns", "1", "양의 정수로 열 수를 지정합니다."],
-          ["gap / rowGap / columnGap", "gap 6", "간격 토큰 0~8·10·12입니다. 기본 여백에서 6은 24px입니다."],
+          ["gap / rowGap / columnGap", "gap var(--space-06)", "Box와 같이 숫자는 px, 문자열은 CSS 길이입니다. 기본값은 기본 여백에서 24px이며 여백 배율을 따릅니다. 숫자 간격은 고정되므로 여백 배율을 따르려면 var(--space-06) 같은 토큰 문자열을 지정합니다."],
           ["alignItems / justifyItems", "stretch", "항목의 세로·가로 정렬입니다."],
           ["ref", "undefined", "Grid 루트 div를 가리킵니다."],
         ]}
