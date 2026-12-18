@@ -1,8 +1,3 @@
----
-description: Git 커밋 메시지 작성 규칙
-alwaysApply: true
----
-
 # Git 커밋 메시지
 
 ## 필수사항
