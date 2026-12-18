@@ -5,7 +5,7 @@ description: 디자인 시스템 패키지의 재사용 컴포넌트를 새로 �
 
 # 디자인 시스템 컴포넌트 개발
 
-저장소 루트에서 `node scripts/design-system.mjs`로 설정을 읽는다. 대상이 지정되었거나 여러 시스템이 있으면 `--list`로 ID를 확인하고 `node scripts/design-system.mjs <ID>`를 실행한다. 요청과 작업 경로로도 구분할 수 없을 때만 사용자에게 묻는다. 경로는 저장소 기준이다.
+저장소 루트에서 `node scripts/design-system.mjs`로 설정을 읽는다. 경로는 저장소 기준이다.
 
 ## 계약과 변경 범위
 

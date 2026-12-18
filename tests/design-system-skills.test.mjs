@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
@@ -19,39 +19,27 @@ function json(file, value) {
   writeFileSync(file, JSON.stringify(value));
 }
 
-test('registered systems resolve their own sources and published package identities', () => {
-  const ids = designSystem(root, '--list');
-  assert.ok(ids.length);
-  for (const id of ids) {
-    const system = designSystem(root, id);
-    assert.equal(system.id, id);
-    if (!system.paths.package) continue;
-    const pkg = JSON.parse(readFileSync(join(root, system.paths.package), 'utf8'));
-    assert.equal(system.package.name, pkg.name);
-    assert.equal(system.package.version, pkg.version);
-    if (system.styleEntry) assert.ok(pkg.exports[system.styleEntry]);
-  }
+test('the repository profile resolves its sources and published package identity', () => {
+  const system = designSystem(root);
+  assert.ok(system.paths.package);
+  const pkg = JSON.parse(readFileSync(join(root, system.paths.package), 'utf8'));
+  assert.equal(system.package.name, pkg.name);
+  assert.equal(system.package.version, pkg.version);
+  assert.ok(pkg.exports[system.styleEntry]);
+  for (const path of Object.values(system.paths)) assert.ok(existsSync(join(root, path)), path);
 });
 
-test('a second design requires explicit selection and inherits no settings', t => {
+test('the profile is read from the repository root as written', t => {
   const dir = workspace(t);
-  const register = id => json(join(dir, 'systems', id, 'design-system.json'), {
-    name: id, paths: { components: `systems/${id}` },
-  });
-  register('wave');
-  assert.equal(designSystem(dir).id, 'wave');
-  register('paper');
-  assert.deepEqual(designSystem(dir, '--list'), ['paper', 'wave']);
-  assert.throws(() => designSystem(dir), /paper, wave/);
-  assert.throws(() => designSystem(dir, 'unknown'));
-  assert.deepEqual(designSystem(dir, 'paper'), {
-    id: 'paper', name: 'paper', paths: { components: 'systems/paper' },
-  });
+  assert.throws(() => designSystem(dir), { code: 'ENOENT' });
+  mkdirSync(join(dir, 'src'));
+  json(join(dir, 'design-system.json'), { name: 'sample', paths: { components: 'src' } });
+  assert.deepEqual(designSystem(dir), { name: 'sample', paths: { components: 'src' } });
 });
 
 test('invalid system paths and unavailable style exports fail early', t => {
   const dir = workspace(t);
-  const profile = join(dir, 'systems', 'sample', 'design-system.json');
+  const profile = join(dir, 'design-system.json');
   json(profile, { name: 'sample', paths: { entry: '..' } });
   assert.throws(() => designSystem(dir), /paths.entry/);
   json(join(dir, 'package.json'), { name: 'sample', exports: { '.': './index.js' } });

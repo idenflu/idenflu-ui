@@ -14,31 +14,15 @@
 
 Claude Code에서는 같은 이름 앞에 `/`를 붙입니다. 예를 들어 `/ds-audit Dialog의 닫기 버튼을 검수해줘`로 요청합니다.
 
-## 개발 대상 선택
+## 작업 설정
 
-검수·개발·문서·시안 스킬은 [설정 조회 도구](../../scripts/design-system.mjs)를 사용합니다. 저장소 루트에서 실행합니다.
+검수·개발·문서·시안 스킬은 [설정 조회 도구](../../scripts/design-system.mjs)로 저장소 루트의 [design-system.json](../../design-system.json)을 읽습니다. 저장소 루트에서 실행합니다.
 
 ```sh
-node scripts/design-system.mjs --list
-node scripts/design-system.mjs idenflu-mono
+node scripts/design-system.mjs
 ```
 
-등록된 디자인이 하나면 ID를 생략할 수 있습니다. 여러 개라면 요청에 시스템 ID나 작업할 파일 경로를 넣어 대상을 구분합니다. 예를 들어 `$ds-docs idenflu-mono의 Table 예제를 점검해줘`처럼 쓸 수 있습니다.
-
-### 새 디자인 등록
-
-1. `systems/<ID>/design-system.json`을 추가합니다. 폴더명이 ID입니다. 아래는 컴포넌트 소스만 있는 가상의 시스템 예입니다.
-2. `paths`에는 저장소 루트 기준으로 실제 존재하는 경로를 적습니다. 등록한 경로는 조회 시 검증합니다. 시스템별 항목은 [Mono 설정 예시](../../systems/idenflu-mono/design-system.json)를 참고합니다.
-3. `node scripts/design-system.mjs <ID>`로 결과를 확인하고 `node --test tests/design-system-skills.test.mjs`를 실행합니다.
-
-```json
-{
-  "name": "Paper",
-  "paths": {
-    "components": "packages/paper/src/components"
-  }
-}
-```
+`paths`에는 저장소 루트 기준으로 실제 존재하는 경로를 적습니다. 등록한 경로는 조회할 때 검증합니다. 설정을 바꾸면 위 명령으로 결과를 확인하고 `node --test tests/design-system-skills.test.mjs`를 실행합니다.
 
 | 설정 | 용도 |
 | --- | --- |
@@ -48,9 +32,7 @@ node scripts/design-system.mjs idenflu-mono
 | `paths.entry`, `components`, `styleInputs`, `foundations` | 공개 API와 컴포넌트, 활성 스타일 입력, 디자인 원칙을 찾습니다. |
 | `paths.studio`, `routes`, `pages`, `apiCheck` | 예제와 페이지 등록, API 검사 위치를 찾습니다. |
 | `paths.componentGuide`, `docsGuide`, `consumerGuide`, `testing` | 각 작업에서 참조할 프로젝트 지침을 연결합니다. |
-| `commands` | 해당 시스템에 적용되는 빌드와 검사 명령을 기록합니다. 조회 도구가 명령을 실행하지 않습니다. |
-
-이 설정은 스킬의 작업 대상을 등록합니다. 새 시스템을 실제 갤러리에 노출하려면 해당 시스템의 빌드와 배포 연결도 별도로 구성해야 합니다.
+| `commands` | 빌드와 검사 명령을 기록합니다. 조회 도구가 명령을 실행하지 않습니다. |
 
 ## 외부 앱에서 사용
 
