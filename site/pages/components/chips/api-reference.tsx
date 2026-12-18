@@ -28,3 +28,22 @@ export function APIReference() {
     </Section>
   );
 }
+
+export function KeyboardReference() {
+  return (
+    <Section
+      id="chips-keyboard"
+      numbered={false}
+      title="키보드"
+      description="Chip은 네이티브 button의 키 동작을 사용합니다. 제거형 칩은 본문이 아닌 X 버튼만 포커스를 받습니다."
+    >
+      <ReferenceTable
+        label="Chip 키보드"
+        rows={[
+          ["Tab / Shift+Tab", "칩 · X 버튼", "이동", "다음·이전 칩이나 X 버튼으로 이동합니다. 비활성 칩과 비활성 X 버튼은 건너뜁니다."],
+          ["Enter / Space", "기본 칩 · X 버튼", "실행 · 제거", "기본 칩은 onClick을, X 버튼은 onClose를 호출합니다. 선택형 칩의 aria-pressed와 칩을 지운 뒤 이동할 포커스는 호출부에서 지정합니다."],
+        ]}
+      />
+    </Section>
+  );
+}

@@ -1,4 +1,4 @@
-import { Badge, Icon } from "@idenflu/idf-ui-react";
+import { Badge, CodeBlock, Icon } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 import { StatusBadge } from "../../../status-definitions";
@@ -22,6 +22,7 @@ export function BadgeDemos() {
           배지는 상태를 안내하는 표시입니다. 선택하거나 필터링할 때는 칩을
           사용합니다.
         </p>
+        <CodeBlock code={statusCode} language="tsx" copy aria-label="상태 배지 코드" />
       </Section>
       <Section
         title="반전 배지"
@@ -53,6 +54,7 @@ export function BadgeDemos() {
           <code>variant="default"</code>는 연한 배경을 표시합니다. 색상은{" "}
           <code>color</code>로 지정합니다.
         </p>
+        <CodeBlock code={fillCode} language="tsx" copy aria-label="반전 배지 코드" />
       </Section>
       <BadgeSizeDemos />
       <Section
@@ -74,6 +76,7 @@ export function BadgeDemos() {
         <p className="site-caption">
           기본과 반전 스타일 모두 같은 상태 아이콘을 사용합니다.
         </p>
+        <CodeBlock code={workflowCode} language="tsx" copy aria-label="업무 상태 배지 코드" />
       </Section>
       <Section
         title="카테고리와 아이콘 배지"
@@ -90,8 +93,54 @@ export function BadgeDemos() {
             예약됨
           </Badge>
         </div>
+        <CodeBlock code={categoryCode} language="tsx" copy aria-label="카테고리와 아이콘 배지 코드" />
+      </Section>
+      <Section
+        id="badge-usage"
+        title="사용 기준"
+        description="Badge는 상태, 분류, 개수를 관련 텍스트나 아이콘 옆에 표시하는 span입니다."
+      >
+        <ul className="site-stack">
+          <li>표시만 하는 정보에 사용합니다. 선택하거나 필터링하는 분류는 Chip을 사용합니다.</li>
+          <li>상태는 색상만으로 구분하지 않고 문구를 함께 표시합니다. 같은 상태에는 같은 색상과 아이콘을 사용합니다.</li>
+          <li>문장으로 설명해야 하는 안내나 오류는 Alert를 사용합니다. 처리 중인 요청의 로딩 표시는 Spinner를 사용합니다.</li>
+          <li>아이콘 버튼에 개수나 점을 겹칠 때는 BadgeAnchor를 사용하고, 배지의 의미를 버튼 이름에 포함합니다.</li>
+        </ul>
       </Section>
       <APIReference />
     </>
   );
 }
+
+const statusCode = `import { Badge, Icon } from "@idenflu/idf-ui-react";
+
+<Badge><Icon name="circle-dashed" />대기</Badge>
+<Badge color="primary"><Icon name="circle-dot" />진행 중</Badge>
+<Badge color="success"><Icon name="check-circle" />완료</Badge>
+<Badge color="warning"><Icon name="warning" />주의</Badge>
+<Badge color="danger"><Icon name="x-circle" />오류</Badge>`;
+
+const fillCode = `import { Badge, Icon } from "@idenflu/idf-ui-react";
+
+<Badge variant="fill"><Icon name="circle-dashed" />대기</Badge>
+<Badge color="primary" variant="fill"><Icon name="circle-dot" />진행 중</Badge>
+<Badge color="success" variant="fill"><Icon name="check-circle" />완료</Badge>
+<Badge color="warning" variant="fill"><Icon name="warning" />주의</Badge>
+<Badge color="danger" variant="fill"><Icon name="x-circle" />오류</Badge>
+
+<Badge color="danger" variant="fill"><Icon name="x-circle" />점검 필요</Badge>`;
+
+const workflowCode = `import { Badge, Icon } from "@idenflu/idf-ui-react";
+
+<Badge color="primary"><Icon name="circle-dot" />검토 중</Badge>
+<Badge><Icon name="pause-circle" />보류</Badge>
+<Badge><Icon name="minus-circle" />비활성</Badge>
+<Badge color="danger"><Icon name="ban" />차단</Badge>
+<Badge color="danger" variant="fill"><Icon name="ban" />차단</Badge>`;
+
+const categoryCode = `import { Badge, Icon } from "@idenflu/idf-ui-react";
+
+<span>여름 셔츠</span>
+<Badge color="primary">NEW</Badge>
+<Badge color="success" shape="pill">무료배송</Badge>
+<Badge color="primary"><Icon name="calendar" />예약됨</Badge>`;

@@ -1,8 +1,8 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Button, Icon, List, ListItem, SelectableList, SelectableListItem } from "@idenflu/idf-ui-react";
+import { Button, CodeBlock, Icon, List, ListItem, SelectableList, SelectableListItem } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
-import { APIReference } from "./api-reference";
+import { APIReference, KeyboardReference } from "./api-reference";
 
 export function ListDemos() {
   const [selected, setSelected] = React.useState("디자인 시스템");
@@ -70,6 +70,7 @@ export function ListDemos() {
         <p role="status" className="component-helper">
           선택: {selected}
         </p>
+        <CodeBlock code={selectableCode} language="tsx" copy aria-label="선택 목록 코드" />
       </Section>
       <Section
         title="아이콘이 있는 목록"
@@ -91,6 +92,7 @@ export function ListDemos() {
             <span>3개</span>
           </ListItem>
         </List>
+        <CodeBlock code={iconCode} language="tsx" copy aria-label="아이콘이 있는 목록 코드" />
       </Section>
       <Section
         id="list-max-height"
@@ -102,6 +104,7 @@ export function ListDemos() {
             <ListItem key={item.name}>{item.name}</ListItem>
           ))}
         </List>
+        <CodeBlock code={maxHeightCode} language="tsx" copy aria-label="최대 높이 목록 코드" />
       </Section>
       <Section
         id="list-fill-height"
@@ -131,10 +134,134 @@ export function ListDemos() {
             선택: {fillHeightSelection}
           </p>
         </div>
+        <CodeBlock code={fillHeightCode} language="tsx" copy aria-label="남은 높이 채우기 코드" />
+      </Section>
+      <Section
+        id="list-usage"
+        title="사용 기준"
+        description="List는 읽기 위주의 짧은 항목 목록, SelectableList는 항목 하나를 고르는 버튼 목록입니다."
+      >
+        <ul className="site-stack">
+          <li>항목을 눌러 현재 선택을 바꿀 때는 SelectableList를 사용하고, 현재 항목에 aria-current를 지정합니다. 선택 상태는 호출부에서 관리합니다.</li>
+          <li>여러 열의 값을 비교하거나 정렬해야 하면 Table이나 DataGrid를 사용합니다.</li>
+          <li>항목에 하위 항목이 있는 계층 구조는 Tree를 사용합니다.</li>
+          <li>항목이 많아질 수 있으면 maxHeight나 fillHeight로 목록 안에서 스크롤합니다.</li>
+        </ul>
       </Section>
       <APIReference />
+      <KeyboardReference />
     </>
   );
 }
 
-export const usage = "<List><ListItem>디자인 시스템</ListItem></List>";
+export const usage = `import { List, ListItem } from "@idenflu/idf-ui-react";
+
+<List>
+  <ListItem>
+    <span>디자인 시스템</span>
+    <span>진행 중</span>
+  </ListItem>
+  <ListItem>
+    <span>브랜드 가이드</span>
+    <span>검토 중</span>
+  </ListItem>
+  <ListItem>
+    <span>웹사이트 개선</span>
+    <span>대기</span>
+  </ListItem>
+</List>`;
+
+const selectableCode = `import { useState } from 'react';
+import { SelectableList, SelectableListItem } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
+
+const projects = [
+  { name: '디자인 시스템', description: '공통 컴포넌트와 사용 기준', state: '진행 중' },
+  { name: '브랜드 가이드', description: '시각 언어와 브랜드 원칙', state: '검토 중' },
+  { name: '웹사이트 개선', description: '웹사이트 사용 경험 개선', state: '대기' },
+  { name: '보관된 프로젝트', description: '현재 선택할 수 없는 프로젝트', state: '보관', disabled: true },
+];
+
+export function SelectableListExample() {
+  const [selected, setSelected] = useState('디자인 시스템');
+  return <>
+    <SelectableList aria-label="프로젝트 선택">
+      {projects.map(project => (
+        <SelectableListItem
+          key={project.name}
+          disabled={project.disabled}
+          aria-current={selected === project.name ? true : undefined}
+          onClick={() => setSelected(project.name)}
+        >
+          <span>
+            <strong>{project.name}</strong>
+            <small>{project.description}</small>
+          </span>
+          <span>{project.state}</span>
+        </SelectableListItem>
+      ))}
+    </SelectableList>
+    <p role="status">선택: {selected}</p>
+  </>;
+}`;
+
+const iconCode = `import { Box, Icon, List, ListItem } from "@idenflu/idf-ui-react";
+
+<List>
+  <ListItem>
+    <Box as="span" display="inline-flex" alignItems="center" gap="var(--space-02)">
+      <Icon name="grid" />
+      컴포넌트
+    </Box>
+    <span>24개</span>
+  </ListItem>
+  <ListItem>
+    <Box as="span" display="inline-flex" alignItems="center" gap="var(--space-02)">
+      <Icon name="calendar" />
+      프로젝트 일정
+    </Box>
+    <span>3개</span>
+  </ListItem>
+</List>`;
+
+const maxHeightCode = `import { List, ListItem } from "@idenflu/idf-ui-react";
+
+<List aria-label="최대 높이가 있는 프로젝트 목록" maxHeight={128}>
+  <ListItem>디자인 시스템</ListItem>
+  <ListItem>브랜드 가이드</ListItem>
+  <ListItem>웹사이트 개선</ListItem>
+  <ListItem>보관된 프로젝트</ListItem>
+</List>`;
+
+const fillHeightCode = `import { useId, useState } from 'react';
+import { Box, Button, SelectableList, SelectableListItem } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
+
+const projects = ['디자인 시스템', '브랜드 가이드', '웹사이트 개선', '보관된 프로젝트'];
+
+export function FillHeightListExample() {
+  const [selected, setSelected] = useState('디자인 시스템');
+  const [showAll, setShowAll] = useState(false);
+  const titleId = useId();
+  return <Box display="flex" flexDirection="column" height={216}>
+    <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--space-02)">
+      <h3 id={titleId}>프로젝트 목록</h3>
+      <Button size="sm" variant="outline" disabled={showAll} onClick={() => setShowAll(true)}>
+        항목 더 보기
+      </Button>
+    </Box>
+    <SelectableList fillHeight aria-labelledby={titleId}>
+      {(showAll ? projects : projects.slice(0, 2)).map(name => (
+        <SelectableListItem
+          key={name}
+          disabled={name === '보관된 프로젝트'}
+          aria-current={selected === name ? true : undefined}
+          onClick={() => setSelected(name)}
+        >
+          {name}
+        </SelectableListItem>
+      ))}
+    </SelectableList>
+    <p role="status">선택: {selected}</p>
+  </Box>;
+}`;

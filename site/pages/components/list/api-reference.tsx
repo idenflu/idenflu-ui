@@ -33,3 +33,24 @@ export function APIReference() {
     </Section>
   );
 }
+
+export function KeyboardReference() {
+  return (
+    <Section
+      id="list-keyboard"
+      numbered={false}
+      title="키보드"
+      description="List와 SelectableList는 별도 키 처리를 추가하지 않고 네이티브 button과 스크롤 동작을 사용합니다."
+    >
+      <ReferenceTable
+        label="List 키보드"
+        rows={[
+          ["Tab / Shift+Tab", "SelectableListItem", "이동", "다음·이전 항목 버튼으로 이동합니다. 비활성 항목은 건너뜁니다. 목록 안에서 스크롤해야 하는 항목은 포커스할 때 보이는 위치로 이동합니다."],
+          ["Enter / Space", "SelectableListItem", "실행", "onClick을 호출합니다. 현재 선택은 호출부에서 aria-current로 표시합니다."],
+          ["Tab", "높이를 제한한 List", "포커스", "maxHeight나 fillHeight를 지정하면 목록이 Tab 순서에 들어가 키보드로 스크롤할 수 있습니다."],
+          ["↑ / ↓ · PageUp / PageDown · Home / End", "높이를 제한한 List", "스크롤", "포커스한 목록을 브라우저 기본 동작으로 스크롤합니다."],
+        ]}
+      />
+    </Section>
+  );
+}

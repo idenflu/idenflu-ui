@@ -1,6 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Button, Icon, Stepper } from "@idenflu/idf-ui-react";
+import { Button, CodeBlock, Icon, Stepper } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 
@@ -67,6 +67,19 @@ export function StepperDemos() {
           ]}
           currentStep={1}
         />
+        <CodeBlock code={iconCode} language="tsx" copy aria-label="아이콘이 있는 단계 코드" />
+      </Section>
+      <Section
+        id="stepper-usage"
+        title="사용 기준"
+        description="Stepper는 정해진 순서로 진행하는 과정에서 현재 단계와 완료한 단계를 표시합니다."
+      >
+        <ul className="site-stack">
+          <li>단계 항목은 누를 수 없는 표시용 목록입니다. 이전·다음 버튼과 현재 단계는 호출부에서 관리합니다.</li>
+          <li>단계 이름 없이 진행 정도만 보여 주면 SegmentedProgress를 사용합니다.</li>
+          <li>순서 없이 같은 수준의 내용을 오가며 보여 줄 때는 Tabs를 사용합니다.</li>
+          <li>단계 목록에는 aria-label로 과정의 이름을 지정합니다. 현재 항목에는 aria-current="step"이 적용됩니다.</li>
+        </ul>
       </Section>
       <APIReference />
     </>
@@ -74,11 +87,52 @@ export function StepperDemos() {
 }
 
 const usage = `import { useState } from 'react';
-import { Button, Stepper } from '@idenflu/idf-ui-react';
+import { Box, Button, Stepper } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
-const [current, setCurrent] = useState(0);
-const steps = ["기본 정보", "팀원 초대", "확인"];
+const steps = ['기본 정보', '팀원 초대', '확인'];
+const descriptions = [
+  '프로젝트 정보를 입력합니다.',
+  '함께 작업할 팀원을 초대합니다.',
+  '입력한 내용을 확인합니다.',
+];
 
-<Stepper aria-label="프로젝트 생성 단계" steps={steps} currentStep={current} />
-<Button variant="outline" disabled={current === 0} onClick={() => setCurrent(current - 1)}>이전</Button>
-<Button disabled={current === steps.length - 1} onClick={() => setCurrent(current + 1)}>다음</Button>`;
+export function StepperExample() {
+  const [current, setCurrent] = useState(0);
+  return <Box display="grid" gap="var(--space-06)">
+    <Stepper aria-label="프로젝트 생성 단계" steps={steps} currentStep={current} />
+    <Box padding="var(--space-05)" backgroundColor="var(--surface)">
+      <strong>{steps[current]}</strong>
+      <p>{descriptions[current]}</p>
+    </Box>
+    <Box display="flex" flexWrap="wrap" gap="var(--space-02)">
+      <Button variant="outline" disabled={current === 0} onClick={() => setCurrent(current - 1)}>
+        이전
+      </Button>
+      <Button disabled={current === steps.length - 1} onClick={() => setCurrent(current + 1)}>
+        다음
+      </Button>
+    </Box>
+  </Box>;
+}`;
+
+const iconCode = `import { Box, Icon, Stepper } from "@idenflu/idf-ui-react";
+
+<Stepper
+  aria-label="프로젝트 작업 단계"
+  steps={[
+    <Box as="span" display="inline-flex" alignItems="center" gap="var(--space-02)">
+      <Icon name="grid" />
+      구성
+    </Box>,
+    <Box as="span" display="inline-flex" alignItems="center" gap="var(--space-02)">
+      <Icon name="calendar" />
+      일정
+    </Box>,
+    <Box as="span" display="inline-flex" alignItems="center" gap="var(--space-02)">
+      <Icon name="check" />
+      확인
+    </Box>,
+  ]}
+  currentStep={1}
+/>`;
