@@ -478,6 +478,7 @@ const [description, setDescription] = useState("");
       <HiddenLabelDemos />
       <Section
         id="text-field-usage"
+        className="site-section"
         title="사용 기준"
         description="자유롭게 입력하는 글에는 TextField와 TextArea를 사용합니다. 값의 형식이 정해져 있으면 전용 입력을 사용합니다."
       >

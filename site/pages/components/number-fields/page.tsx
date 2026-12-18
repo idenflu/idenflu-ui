@@ -335,6 +335,7 @@ export function NumberDemos() {
       <TemporalFieldFormExample kind="number" />
       <Section
         id="number-usage"
+        className="site-section"
         title="사용 기준"
         description="계산하거나 범위를 검증할 숫자는 NumberField로 입력합니다. 형식만 숫자인 값과 몇 개로 정해진 값은 다른 컴포넌트가 적합합니다."
       >

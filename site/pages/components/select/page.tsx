@@ -622,6 +622,7 @@ export function SelectDemos() {
       </Section>
       <Section
         id="select-usage"
+        className="site-section"
         title="사용 기준"
         description="정해진 목록에서 값을 고를 때 Select 계열을 사용합니다. 선택지 수와 함께 볼 필요가 있는지에 따라 다른 선택 컴포넌트를 고릅니다."
       >
