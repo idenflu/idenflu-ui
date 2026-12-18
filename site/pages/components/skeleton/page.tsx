@@ -1,5 +1,5 @@
 import { ExampleSource } from "../../../components/ExampleSource";
-import { Grid, Skeleton } from "@idenflu/idf-ui-react";
+import { CodeBlock, Grid, Skeleton } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 
@@ -38,6 +38,7 @@ export function SkeletonDemos() {
             </div>
           ))}
         </Grid>
+        <CodeBlock code={shapeCode} language="tsx" copy aria-label="스켈레톤 모양 코드" />
       </Section>
       <Section title="애니메이션">
         <Grid columns={{ base: 1, sm: 3 }} gap={24}>
@@ -58,6 +59,19 @@ export function SkeletonDemos() {
             </div>
           ))}
         </Grid>
+        <CodeBlock code={animationCode} language="tsx" copy aria-label="스켈레톤 애니메이션 코드" />
+      </Section>
+      <Section
+        id="skeleton-usage"
+        title="사용 기준"
+        description="Skeleton은 불러올 콘텐츠의 배치를 미리 보여 주는 자리 표시입니다."
+      >
+        <ul className="site-stack">
+          <li>카드, 목록처럼 불러올 콘텐츠의 모양을 알 수 있을 때 사용합니다. 실제 콘텐츠와 비슷한 크기와 모양으로 배치합니다.</li>
+          <li>배치를 예상할 수 없거나 짧은 대기는 Spinner, 진행률을 알 수 있는 작업은 Progress를 사용합니다.</li>
+          <li>Skeleton은 보조 기술에서 숨겨집니다. 감싼 영역에 role="status"와 aria-label을 지정해 불러오는 중임을 알립니다.</li>
+          <li>로딩, 오류, 빈 목록 상태를 함께 전환해야 하면 DataState를 사용합니다.</li>
+        </ul>
       </Section>
       <APIReference />
     </>
@@ -83,3 +97,15 @@ export function SkeletonExample() {
     </div>
   );
 }`;
+
+const shapeCode = `import { Skeleton } from "@idenflu/idf-ui-react";
+
+<Skeleton shape="square" width={44} height={44} animation={false} />
+<Skeleton shape="rounded" width={44} height={44} animation={false} />
+<Skeleton shape="circle" width={44} height={44} animation={false} />`;
+
+const animationCode = `import { Skeleton } from "@idenflu/idf-ui-react";
+
+<Skeleton shape="rounded" width="100%" height={24} animation="pulse" />
+<Skeleton shape="rounded" width="100%" height={24} animation="wave" />
+<Skeleton shape="rounded" width="100%" height={24} animation={false} />`;
