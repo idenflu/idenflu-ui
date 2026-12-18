@@ -18,10 +18,6 @@ npm run dev
 
 의존성이 변경된 브랜치를 받았다면 `npm --prefix packages/react ci`를 먼저 실행합니다. 별도 서버로 미리보기만 열 때는 `npm run studio:build`로 문서를 직접 갱신합니다. 배포 폴더 `dist/`는 `npm run build`로 별도 갱신합니다.
 
-## Storybook Playground
-
-위 의존성을 설치한 뒤 `npm run storybook`을 실행하면 [Button Playground](http://127.0.0.1:6006/?path=/story/button--playground)와 [Spinner Playground](http://127.0.0.1:6006/?path=/story/spinner--playground)를 열 수 있습니다. 각 Playground의 Controls에서 현재 컴포넌트의 props를 바꿔볼 수 있습니다.
-
 ## 로컬 React 예제
 
 문서 스튜디오의 Page header 패턴·Table·Chips·폼 8종과 Select·Number fields·Date picker에는 데이터·상태·이벤트·배치 스타일을 포함한 전체 TSX 예제를 제공합니다. 화면에서 사용하는 구현을 기반으로 코드를 만들고, 문서 빌드 시 공개 패키지 타입으로 검사합니다. 폼은 검증·초기화와 FormData 미리보기를 포함하며 비밀번호·파일 내용은 미리보기에 노출하지 않습니다.

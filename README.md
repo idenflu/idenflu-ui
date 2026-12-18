@@ -28,7 +28,7 @@ npm run dev
 | --- | --- |
 | 문서 | `http://127.0.0.1:4173/#/overview` |
 
-Vite 개발 서버는 컴포넌트·문서·CSS 변경을 브라우저에 자동으로 반영하고, 패키지와 문서의 타입 오류를 터미널에 표시합니다. Storybook Playground와 독립 React 예제는 [로컬 개발 안내](docs/development/local-development.md)에서 확인합니다.
+Vite 개발 서버는 컴포넌트·문서·CSS 변경을 브라우저에 자동으로 반영하고, 패키지와 문서의 타입 오류를 터미널에 표시합니다. 독립 React 예제는 [로컬 개발 안내](docs/development/local-development.md)에서 확인합니다.
 
 ## 검사와 빌드
 
