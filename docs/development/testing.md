@@ -81,7 +81,7 @@ npm run test:visual -- --update-snapshots
 - 저장소 정적 검사, React 타입, 루트·React·문서 사이트 단위 검사, 문서 사이트 빌드·타입과 API 표 검사를 실행합니다. 패키지 단위 검사는 사이트 빌드가 생성한 공개 패키지로 `test:unit`을 실행합니다.
 - Chromium에서 배포본의 문서 검색, Select 조작, 테마 전환·복원, 320px 메뉴와 가로 넘침을 검사합니다. 공개 스타일의 Button, TextField·NumberField, Select, DropdownMenu, Dialog·Drawer, DataGrid, Popover도 확인합니다.
 - [핵심 검사 설정](../../playwright.smoke.config.cjs)은 `@smoke`를 데스크톱에서, `@smokeMobile`을 320px에서 실행합니다. 실패 시 브라우저 보고서와 추적 파일을 7일간 보관합니다.
-- 전체 문서 사이트 회귀, 다크·모바일 전체 검사, Firefox·WebKit은 로컬 검사로 유지합니다. 별도 전체 검사 워크플로나 정기 실행은 없습니다.
+- 아래 전체 브라우저 검사는 로컬 검사로 유지합니다. 별도 전체 검사 워크플로나 정기 실행은 없습니다.
 
 저장소 루트에서 CI의 핵심 브라우저 검사를 재현할 수 있습니다. 빌드된 파일을 제공하는 정적 서버가 자동으로 실행됩니다.
 
@@ -90,6 +90,29 @@ npm run build
 npx playwright install --only-shell chromium
 npm run test:smoke
 ```
+
+### CI에서 실행하지 않는 브라우저 검사
+
+| 검사 | 명령 | 테스트 수 | 실행 위치 |
+| --- | --- | --- | --- |
+| 기본 브라우저 회귀 | `npm run test:browser` | 317 | 로컬 |
+| 문서 사이트 회귀 | `npx playwright test --config site/playwright.config.cjs` | 666 | 로컬 |
+| 브라우저 엔진 호환 | `npm run test:compat` | 15 | 로컬 |
+| 시각 회귀 | `npm run test:visual` | 2 | 로컬 macOS |
+
+CI 러너(`ubuntu-latest`)에서 통과를 확인한 검사만 CI에 추가합니다. 위 검사는 macOS에서만 검증했고, Linux의 글꼴·렌더링·타이밍 차이로 실패하면 관련 없는 PR과 Pages 배포까지 막으므로 확인 전에는 연결하지 않습니다. 시각 회귀의 기준 이미지는 `darwin`만 있어 Linux에서는 비교할 기준이 없습니다. Linux 기준 이미지는 Linux에서 생성하고 [시각 비교 기준](../../tests/visual/README.md)대로 검토한 뒤 추가합니다.
+
+CI에 추가하기 전에 저장소의 Playwright와 같은 버전의 [공식 Linux 이미지](https://playwright.dev/docs/docker)에서 실행합니다. 호스트의 `node_modules`를 Linux용으로 덮어쓰지 않도록 소스를 컨테이너 안에 복사합니다.
+
+```sh
+docker run --rm --ipc=host -v "$PWD":/src:ro mcr.microsoft.com/playwright:v1.64.1-noble bash -c '
+  mkdir /work && tar -C /src --exclude=node_modules --exclude=.git -cf - . | tar -C /work -xf - && cd /work &&
+  npm ci && npm --prefix packages/react ci && npm run build && npm run test:browser'
+```
+
+마지막 명령을 바꿔 다른 검사도 같은 방식으로 확인합니다. 두 번 이상 연속으로 통과하고 실행 시간이 CI 제한 안에 들어오면 품질 CI에 별도 작업으로 추가합니다.
+
+## 패키지 게시 검사
 
 [Publish React package](../../.github/workflows/publish-react.yml)는 대상 `main` 커밋의 품질 검사 성공을 확인합니다. 버전이 반영된 패키지를 문서가 없는 임시 폴더에서 빌드하고 한 번만 포장합니다. 같은 파일을 React 18.3.1과 19.2.0 앱에 각각 설치해 두 검사 모두 통과한 파일만 게시합니다. 로컬에서는 아래 명령으로 현재 작업본의 격리 빌드와 두 버전의 설치 검사를 실행할 수 있습니다. 버전 변경과 게시는 수행하지 않습니다.
 
