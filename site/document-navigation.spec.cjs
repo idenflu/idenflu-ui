@@ -96,9 +96,9 @@ test('brand, overview cards and document links use the theme before and after na
   await expect(card.locator('p')).toHaveCSS('color', secondary);
   await page.keyboard.press('Enter');
   const previous = page.locator('#previous-doc');
-  await expect(previous).toHaveAttribute('href', '#/overview');
+  await expect(previous).toHaveAttribute('href', '#/installation');
   await expect(previous.locator('strong')).toHaveCSS('color', text);
-  await previous.click();
+  await brand.click();
   await page.mouse.move(0, 0);
   await expect(card.locator('h3')).toHaveCSS('color', text);
   await expect(next.locator('strong')).toHaveCSS('color', text);

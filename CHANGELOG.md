@@ -1,5 +1,22 @@
 # 변경 이력
 
+## 0.17.1
+
+### 추가
+
+- 앱에서 연결해 쓰는 ds-use 스킬을 패키지에 포함한다 (`d61e259`)
+
+### 문서
+
+- @idenflu/mono-react에서 전환하는 방법을 안내한다 (`a6f4f10`)
+- 변경 이력에 쓰이는 커밋 작성 기준을 정한다 (`c3eac6c`)
+- 문서 사이트에 설치 안내와 프레임워크 구현을 표시한다 (`b73c724`)
+
+### 기타
+
+- 스킬을 단일 시스템과 개발 서버 설정에 맞춘다 (`81e12a2`)
+- 레이아웃 변동과 로컬 서버에서도 검사를 안정시킨다 (`dfdb76e`)
+
 ## 0.17.0 — 2026-12-18
 
 게시일 2026-12-18 (KST) · 원본 main [`46ae4ce`](https://github.com/idenflu/idenflu-ui/commit/46ae4cef0f133311445d566a4260bc8fdb6ef5b9) · 게시 커밋 [`ac30f78`](https://github.com/idenflu/idenflu-ui/commit/ac30f787a680b1f750e7f7340215f0694284f862) · [실행 기록](https://github.com/idenflu/idenflu-ui/actions/runs/50257401852)

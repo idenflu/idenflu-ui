@@ -23,6 +23,26 @@ npm install @idenflu/idf-ui-react
 
 로그인할 때 Username에는 GitHub 계정명, Password에는 위 토큰을 입력합니다. 인증정보는 개인 `~/.npmrc`에서 관리하고, 프로젝트에 공유하는 `.npmrc`에는 위 레지스트리 범위 설정만 넣습니다. CI에서는 토큰을 저장소 시크릿에 보관하고 환경변수로 전달합니다.
 
+### `@idenflu/mono-react`에서 전환
+
+0.16.1까지 `@idenflu/mono-react`로 게시한 패키지는 0.17.0부터 `@idenflu/idf-ui-react`로 게시합니다. 패키지 이름 외의 호환성 변경은 없으며 컴포넌트, CSS 클래스와 변수, `/icons`·`/styles.css` 같은 하위 경로는 그대로 사용합니다. `.npmrc`의 `@idenflu` 범위 설정과 인증도 바꾸지 않습니다.
+
+```sh
+npm uninstall @idenflu/mono-react
+npm install @idenflu/idf-ui-react
+```
+
+소스의 import와 CSS 경로에서 패키지 이름만 바꿉니다.
+
+```diff
+-import { Button } from "@idenflu/mono-react";
+-import "@idenflu/mono-react/styles.css";
++import { Button } from "@idenflu/idf-ui-react";
++import "@idenflu/idf-ui-react/styles.css";
+```
+
+번들러 별칭, 의존성 사전 번들링, 테스트의 모듈 매핑처럼 설정 파일에 적힌 이전 이름도 함께 바꿉니다. 바꾼 뒤 저장소에서 `@idenflu/mono-react`를 검색해 남은 곳이 없는지 확인합니다. 버전별 추가·수정 내용은 [GitHub Releases](https://github.com/idenflu/idenflu-ui/releases)에서 확인합니다.
+
 ## 사용
 
 앱 진입점에서 `@idenflu/idf-ui-react/styles.css`를 불러옵니다. 이 파일에는 컴포넌트 스타일, 공통 색상·간격 변수, 폰트가 들어 있습니다. 기존 앱의 호환성을 위해 `base.css`, `tokens.css`, `fields.css`, `theme.css`, `reset.css`는 개별 경로에서 계속 제공합니다.
@@ -113,6 +133,18 @@ import './overrides.css';
 ## 아이콘
 
 `Icon`과 `IconButton`으로 아이콘을 표시합니다. 지원 이름·상태별 사용·접근성 기준과 예시는 [React 아이콘 참조](https://github.com/idenflu/idenflu-ui/blob/main/docs/reference/icons.md)에 정리했습니다.
+
+## 에이전트 스킬
+
+패키지에는 앱에서 이 디자인 시스템으로 화면을 만들 때 쓰는 `ds-use` 스킬이 `skills/ds-use/`에 들어 있습니다. 앱 저장소 루트에서 설치된 패키지의 스킬 폴더를 Claude Code(`.claude/skills/`)와 Codex(`.agents/skills/`)에 연결합니다.
+
+```sh
+mkdir -p .claude/skills .agents/skills
+ln -s ../../node_modules/@idenflu/idf-ui-react/skills/ds-use .claude/skills/ds-use
+ln -s ../../node_modules/@idenflu/idf-ui-react/skills/ds-use .agents/skills/ds-use
+```
+
+두 링크를 앱 저장소에 커밋하면 패키지를 설치하거나 업데이트할 때 스킬도 설치한 버전으로 바뀝니다. 설치 전에는 링크 대상이 없어 스킬이 보이지 않습니다. `node_modules`가 앱 폴더보다 위에 있는 워크스페이스에서는 링크 경로의 `../` 수를 맞춥니다. 심볼릭 링크를 쓸 수 없는 Windows 환경이나 `node_modules`가 없는 Yarn PnP에서는 폴더를 복사하고, 패키지를 업데이트할 때 다시 복사합니다.
 
 ## 문서와 개발
 

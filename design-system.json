@@ -3,6 +3,10 @@
   "framework": "React",
   "themes": ["light", "dark"],
   "styleEntry": "./styles.css",
+  "devServer": {
+    "command": "npm run dev",
+    "url": "http://127.0.0.1:4173/#/"
+  },
   "paths": {
     "package": "packages/react/package.json",
     "entry": "packages/react/src/index.ts",
@@ -21,7 +25,8 @@
     "excludedStyles": "docs/development/deprecated-styles.md",
     "docsGuide": "docs/development/component-documentation.md",
     "consumerGuide": "docs/guides/consumer-guide.md",
-    "testing": "docs/development/testing.md"
+    "testing": "docs/development/testing.md",
+    "commitGuide": "docs/development/commit-messages.md"
   },
   "commands": {
     "buildPackage": "npm --prefix packages/react run build",

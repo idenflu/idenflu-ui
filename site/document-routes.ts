@@ -30,7 +30,7 @@ export type DocumentSection = {id:string; title:string};
 export function groupDocumentSections(sections:DocumentSection[]) {
   const groups = [
     {title:'예제', sections:[] as DocumentSection[]},
-    {title:'API', sections:[] as DocumentSection[]},
+    {title:'React API', sections:[] as DocumentSection[]},
     {title:'사용 기준', sections:[] as DocumentSection[]},
     {title:'코드', sections:[] as DocumentSection[]},
   ];

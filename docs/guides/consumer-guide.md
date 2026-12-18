@@ -1,6 +1,6 @@
 # React 프로젝트에 적용하기
 
-컴포넌트는 `@idenflu/idf-ui-react` 패키지로 제공합니다. 앱 진입점에서 `@idenflu/idf-ui-react/styles.css`를 불러옵니다. [패키지 설치](../../packages/react/README.md) · [컴포넌트 API](../reference/react-components.md)
+컴포넌트는 `@idenflu/idf-ui-react` 패키지로 제공합니다. 앱 진입점에서 `@idenflu/idf-ui-react/styles.css`를 불러옵니다. [패키지 설치](../../packages/react/README.md) · [`@idenflu/mono-react`에서 전환](../../packages/react/README.md#idenflumono-react에서-전환) · [컴포넌트 API](../reference/react-components.md)
 
 ```tsx
 import { useState } from 'react';

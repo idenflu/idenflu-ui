@@ -90,7 +90,10 @@ test('built React documentation works without the legacy HTML runtime', {tag:'@s
   const basicSelect = page.locator('.idenflu-ui-section').filter({has:page.getByRole('heading', {level:2, name:'기본 선택', exact:true})});
   await expect(basicSelect.getByRole('combobox', {name:'담당 팀: 디자인', exact:true})).toBeVisible();
   expect(await page.evaluate(() => typeof window.IdenfluMono)).toBe('undefined');
-  await expect(page.locator('script[type="module"]')).toHaveCount(1);
+  // The local Vite server injects its client and React refresh preamble into every HTML page it serves.
+  const modules = await page.locator('script[type="module"]').evaluateAll(scripts => scripts
+    .filter(script => !script.src.includes('/@vite/') && !script.textContent.includes('/@react-refresh')).length);
+  expect(modules).toBe(1);
   const response = await page.request.get('/dist/manifest.json');
   const manifest = await response.json();
   expect(manifest.files.runtime).toBeUndefined();
@@ -98,8 +101,10 @@ test('built React documentation works without the legacy HTML runtime', {tag:'@s
   await basicSelect.getByRole('combobox', {name:'담당 팀: 디자인', exact:true}).click();
   await basicSelect.getByRole('option', {name:'개발', exact:true}).click();
   await expect(basicSelect.getByRole('combobox', {name:'담당 팀: 개발', exact:true})).toBeVisible();
+  // The static server returns 404; the local Vite server answers unknown paths with its HTML page fallback.
   for (const file of ['runtime.js', 'components.js', 'script.js']) {
-    expect((await page.request.get(`/${file}`)).status()).toBe(404);
+    const response = await page.request.get(`/${file}`);
+    expect(response.status() === 404 || response.headers()['content-type']?.startsWith('text/html'), file).toBe(true);
   }
   expect(errors).toEqual([]);
 });

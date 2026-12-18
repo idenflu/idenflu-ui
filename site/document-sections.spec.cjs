@@ -40,7 +40,7 @@ test('shared contents preserve document and section through new tabs, reload and
   await expect(propsSection).toHaveAttribute('aria-labelledby', 'data-grid-props-title');
   await expect(propsSection.locator(':scope > .idenflu-ui-section-content')).toHaveCSS('display', 'grid');
   await expect(page.locator('.site-grid-reference-links')).toHaveCount(0);
-  await expect(page.locator('.docs-toc-group > span')).toHaveText(['예제','API','사용 기준','코드']);
+  await expect(page.locator('.docs-toc-group > span')).toHaveText(['예제','React API','사용 기준','코드']);
   await expect(props).toHaveAttribute('href', '#/components/data-grid?section=data-grid-props-title');
   const grid = page.locator('#data-grid-toolbar-demo').getByRole('group', {name:'상단 도구 모음 데이터그리드',exact:true});
   const density = grid.getByRole('button', {name:'촘촘한 행 간격',exact:true});

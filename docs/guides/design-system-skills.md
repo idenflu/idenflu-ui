@@ -1,6 +1,6 @@
 # 디자인 시스템 스킬
 
-이 저장소에서 Codex는 [공통 스킬 폴더](../../.agents/skills/)를 사용합니다. [Claude Code용 폴더](../../.claude/skills/)의 각 스킬은 같은 원본으로 연결됩니다. 원본을 한 곳에서 관리하려면 심볼릭 링크를 유지하세요.
+이 저장소에서 Codex는 [공통 스킬 폴더](../../.agents/skills/)를 사용합니다. [Claude Code용 폴더](../../.claude/skills/)의 각 스킬은 같은 원본으로 연결됩니다. 원본을 한 곳에서 관리하려면 심볼릭 링크를 유지하세요. 소비 앱에서 쓰는 `ds-use`의 원본은 패키지와 함께 게시되도록 [packages/react/skills/ds-use](../../packages/react/skills/ds-use/)에 두고, `.agents/skills/ds-use`는 이 폴더로 연결합니다.
 
 ## 사용 예시
 
@@ -10,7 +10,7 @@
 | [개발](../../.agents/skills/ds-component/SKILL.md) | `$ds-component Table에 숫자 정렬 옵션을 추가하고 DataGrid에 미치는 영향도 검증해줘.` |
 | [문서](../../.agents/skills/ds-docs/SKILL.md) | `$ds-docs Avatar 복사 코드와 실행 예제, API 표를 맞춰줘.` |
 | [시안](../../.agents/skills/ds-ideate/SKILL.md) | `$ds-ideate Table 헤더와 합계 행 시안 3개를 같은 데이터로 비교해줘.` |
-| [앱 적용](../../.agents/skills/ds-use/SKILL.md) | `$ds-use 이 앱에 설치된 디자인 시스템으로 멤버 검색 화면을 만들어줘.` |
+| [앱 적용](../../packages/react/skills/ds-use/SKILL.md) | `$ds-use 이 앱에 설치된 디자인 시스템으로 멤버 검색 화면을 만들어줘.` |
 
 Claude Code에서는 같은 이름 앞에 `/`를 붙입니다. 예를 들어 `/ds-audit Dialog의 닫기 버튼을 검수해줘`로 요청합니다.
 
@@ -22,26 +22,35 @@ Claude Code에서는 같은 이름 앞에 `/`를 붙입니다. 예를 들어 `/d
 node scripts/design-system.mjs
 ```
 
-`paths`에는 저장소 루트 기준으로 실제 존재하는 경로를 적습니다. 등록한 경로는 조회할 때 검증합니다. 설정을 바꾸면 위 명령으로 결과를 확인하고 `node --test tests/design-system-skills.test.mjs`를 실행합니다.
+`paths`에는 저장소 루트 기준으로 실제 존재하는 경로를 적습니다. 등록한 경로는 조회할 때 검증합니다. 설정을 바꾸면 위 명령으로 결과를 확인하고 `node --test tests/design-system-skills.test.mjs`를 실행합니다. 이 검사는 스킬 본문이 언급한 `paths`·`commands`·`devServer` 항목이 설정에 있는지도 확인하므로, 설정 이름을 바꾸면 스킬 본문도 함께 고칩니다.
 
 | 설정 | 용도 |
 | --- | --- |
 | `name`, `paths` | 필수 항목입니다. 표시 이름과 하나 이상의 참조 경로를 지정합니다. |
 | `framework`, `themes` | 구현 환경과 확인할 테마를 지정합니다. |
+| `devServer.command`, `devServer.url` | 실제 화면을 확인할 개발 서버 명령과 주소입니다. 주소 뒤에 `paths.routes`의 경로를 붙여 엽니다. |
 | `paths.package`, `styleEntry` | package.json에서 패키지명과 버전을 읽습니다. 스타일 공개 경로를 지정하면 exports에 등록되어 있는지 확인합니다. |
 | `paths.entry`, `components`, `styleInputs`, `foundations` | 공개 API와 컴포넌트, 활성 스타일 입력, 디자인 원칙을 찾습니다. |
 | `paths.site`, `routes`, `pages`, `apiCheck` | 예제와 페이지 등록, API 검사 위치를 찾습니다. |
-| `paths.componentGuide`, `docsGuide`, `consumerGuide`, `testing` | 각 작업에서 참조할 프로젝트 지침을 연결합니다. |
+| `paths.componentGuide`, `excludedStyles`, `docsGuide`, `consumerGuide`, `testing`, `commitGuide` | 각 작업에서 참조할 프로젝트 지침을 연결합니다. |
 | `commands` | 빌드와 검사 명령을 기록합니다. 조회 도구가 명령을 실행하지 않습니다. |
 
 ## 외부 앱에서 사용
 
-[ds-use 폴더](../../.agents/skills/ds-use/) 전체를 앱의 `.agents/skills/ds-use/` 또는 `.claude/skills/ds-use/`로 복사합니다. 이 스킬은 단독으로 사용할 수 있습니다.
+`ds-use`는 `@idenflu/idf-ui-react` 패키지의 `skills/ds-use/`로 함께 게시합니다. 앱에서는 설치된 패키지의 폴더를 Claude Code와 Codex의 스킬 폴더에 연결하므로 패키지를 업데이트하면 스킬도 같은 버전으로 바뀝니다. 연결 방법과 Windows·Yarn PnP의 복사 방식은 [패키지 안내의 에이전트 스킬](../../packages/react/README.md#에이전트-스킬)을 따릅니다.
+
+```sh
+mkdir -p .claude/skills .agents/skills
+ln -s ../../node_modules/@idenflu/idf-ui-react/skills/ds-use .claude/skills/ds-use
+ln -s ../../node_modules/@idenflu/idf-ui-react/skills/ds-use .agents/skills/ds-use
+```
+
+스킬 문구만 고친 경우에도 앱에는 다음 패키지 게시부터 반영됩니다. 이 스킬은 저장소 없이 단독으로 사용할 수 있어야 하므로 이 저장소의 경로나 명령에 의존하지 않습니다.
 
 Node 앱에서는 다음처럼 실제 설치된 패키지의 버전과 공개 경로를 확인할 수 있습니다. 마지막 인수는 기준 앱 디렉터리입니다.
 
 ```sh
-node .agents/skills/ds-use/scripts/inspect-package.mjs @idenflu/idf-ui-react .
+node node_modules/@idenflu/idf-ui-react/skills/ds-use/scripts/inspect-package.mjs @idenflu/idf-ui-react .
 ```
 
 도구는 지정한 앱부터 상위 폴더까지 가장 가까운 `node_modules`의 설치 정보를 읽습니다. PnP 또는 번들러 별칭을 사용한다면 앱의 실제 모듈 해석 결과도 확인합니다.

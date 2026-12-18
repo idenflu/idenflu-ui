@@ -1,6 +1,6 @@
 {
   "name": "@idenflu/idf-ui-react",
-  "version": "0.17.0",
+  "version": "0.17.1",
   "description": "React components for the idenflu ui design system",
   "license": "MIT",
   "type": "module",
@@ -10,7 +10,8 @@
     "directory": "packages/react"
   },
   "files": [
-    "dist"
+    "dist",
+    "skills"
   ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
