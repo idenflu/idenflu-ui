@@ -14,15 +14,15 @@ test.beforeAll(async () => {
     import {Grid, GridItem} from './src';
     function Fixture() {
       return <>
-        <Grid id="responsive" columns={{base:1,sm:2,md:3,lg:4,xl:6}} gap={6}>
+        <Grid id="responsive" columns={{base:1,sm:2,md:3,lg:4,xl:6}} gap={24}>
           {Array.from({length:6},(_,i)=><div key={i} style={{height:24}}>{i+1}</div>)}
         </Grid>
-        <Grid id="spans" columns={{base:1,sm:2,md:3}} gap={4}>
+        <Grid id="spans" columns={{base:1,sm:2,md:3}} gap={16}>
           <GridItem id="numeric-span" colSpan={2}>너비 두 열</GridItem>
           <GridItem id="full-span" colSpan="full">전체 너비</GridItem>
           <GridItem id="clamped-span" colSpan={9}>가용 너비 안의 병합</GridItem>
         </Grid>
-        <Grid id="outer" columns={4} gap={8} alignItems="end" justifyItems="center">
+        <Grid id="outer" columns={4} gap={32} alignItems="end" justifyItems="center">
           <GridItem colSpan="full" width="100%">
             <Grid id="nested">
               <GridItem id="nested-item">독립 기본값</GridItem>
@@ -30,8 +30,11 @@ test.beforeAll(async () => {
             </Grid>
           </GridItem>
         </Grid>
-        <Grid id="axis-gaps" columns={2} gap={{base:2,md:8}} rowGap={{sm:4,lg:6}} columnGap={10} paddingBlock={12}>
+        <Grid id="axis-gaps" columns={2} gap={{base:8,md:32}} rowGap={{sm:16,lg:24}} columnGap={40} paddingBlock={12}>
           <div>첫째</div><div>둘째</div>
+        </Grid>
+        <Grid id="length-gaps" columns={2} gap="var(--space-06)" columnGap={{base:'1.5rem',md:'var(--space-10)'}}>
+          <div>첫째</div><div>둘째</div><div>셋째</div>
         </Grid>
       </>;
     }
@@ -69,7 +72,7 @@ test('published Grid CSS handles every breakpoint and numeric spans without impl
   }
 });
 
-test('nested grids and axis overrides stay independent and follow spacing tokens', async ({page}) => {
+test('nested grids and axis overrides stay independent; numbers are pixels and strings are CSS lengths', async ({page}) => {
   await mount(page);
   await expect(page.locator('#outer')).toHaveCSS('align-items','end');
   await expect.poll(() => columnCount(page.locator('#nested'))).toBe(1);
@@ -85,9 +88,18 @@ test('nested grids and axis overrides stay independent and follow spacing tokens
     await expect(page.locator('#axis-gaps')).toHaveCSS('row-gap',`${rowGap}px`);
     await expect(page.locator('#axis-gaps')).toHaveCSS('column-gap','40px');
   }
+  await expect(page.locator('#length-gaps')).toHaveCSS('row-gap','24px');
+  await expect(page.locator('#length-gaps')).toHaveCSS('column-gap','40px');
+  await page.setViewportSize({width:320,height:800});
+  await expect(page.locator('#length-gaps')).toHaveCSS('column-gap','24px');
+  // Pixel numbers stay fixed; token strings and the default gap follow --space-unit.
+  await page.setViewportSize({width:1200,height:800});
   await page.evaluate(() => document.documentElement.style.setProperty('--space-unit','8px'));
-  await expect(page.locator('#axis-gaps')).toHaveCSS('row-gap','48px');
-  await expect(page.locator('#axis-gaps')).toHaveCSS('column-gap','80px');
+  await expect(page.locator('#axis-gaps')).toHaveCSS('row-gap','24px');
+  await expect(page.locator('#axis-gaps')).toHaveCSS('column-gap','40px');
+  await expect(page.locator('#length-gaps')).toHaveCSS('row-gap','48px');
+  await expect(page.locator('#length-gaps')).toHaveCSS('column-gap','80px');
+  await expect(page.locator('#nested')).toHaveCSS('row-gap','48px');
 });
 
 test('Grid demos preserve form behavior, respond to controls and avoid horizontal overflow', {tag:'@mobile'}, async ({page}) => {
@@ -115,8 +127,11 @@ test('Grid demos preserve form behavior, respond to controls and avoid horizonta
   await expect(team).toContainText('프로덕트 디자인');
   await expect(visibility).toContainText('팀원에게 공개');
   await page.getByRole('combobox',{name:/^Grid 간격:/}).click();
-  await page.getByRole('option',{name:'8 · 기본 32px',exact:true}).click();
+  await page.getByRole('option',{name:'32px',exact:true}).click();
   await expect(page.locator('#grid-spacing-preview')).toHaveCSS('column-gap','32px');
+  await page.getByRole('combobox',{name:/^Grid 간격:/}).click();
+  await page.getByRole('option',{name:'var(--space-06) · 여백 배율 반영',exact:true}).click();
+  await expect(page.locator('#grid-spacing-preview')).toHaveCSS('column-gap','24px');
   await page.getByRole('combobox',{name:/^Grid 세로 정렬:/}).click();
   await page.getByRole('option',{name:'가운데 · center',exact:true}).click();
   await expect(page.locator('#grid-spacing-preview')).toHaveCSS('align-items','center');

@@ -31,7 +31,7 @@ export const ButtonStateDemos = () => {
       <Grid
         display="grid"
         gridTemplateColumns="repeat(auto-fit, minmax(min(100%, 256px), 1fr))"
-        gap={4}
+        gap={16}
       >
         {variants.map(({ value, label, description }) => (
           <Box

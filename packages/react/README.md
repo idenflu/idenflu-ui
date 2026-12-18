@@ -128,7 +128,7 @@ import './overrides.css';
 
 `Drawer`는 `side`로 네 방향, `size`로 SM·MD·LG·전체 화면 또는 픽셀 크기를 지정합니다. `DrawerContent`를 직접 자식으로 배치하면 남은 높이를 채우고, 내용이 넘칠 때 본문만 스크롤합니다. 스크롤 중에도 제목과 하단 버튼은 제자리에 유지됩니다. 기본 크기는 오른쪽 480px이며 배경 클릭으로 닫힙니다. [Drawer 사용 안내](https://github.com/idenflu/idenflu-ui/blob/main/docs/reference/react-components.md#dialogdrawer)를 참고하세요.
 
-`Grid`와 `GridItem`은 반응형 열 수·토큰 간격·정렬·열과 행 병합을 제공합니다. `columns={{base:1, sm:2, lg:3}}`처럼 구간별 값을 지정하고 `colSpan="full"`로 전체 너비 항목을 배치합니다. 기본 `gap={6}`은 여백 토큰 `--space-6`을 사용합니다. [Grid 사용 안내](https://github.com/idenflu/idenflu-ui/blob/main/docs/reference/react-components.md#gridgriditem)를 참고하세요.
+`Grid`와 `GridItem`은 반응형 열 수·간격·정렬·열과 행 병합을 제공합니다. `columns={{base:1, sm:2, lg:3}}`처럼 구간별 값을 지정하고 `colSpan="full"`로 전체 너비 항목을 배치합니다. 간격은 `Box`와 같이 숫자(px)나 CSS 길이 문자열로 지정하며 기본값은 여백 토큰 `var(--space-06)`입니다. [Grid 사용 안내](https://github.com/idenflu/idenflu-ui/blob/main/docs/reference/react-components.md#gridgriditem)를 참고하세요.
 
 ## 아이콘
 

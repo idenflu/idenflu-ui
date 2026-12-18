@@ -78,8 +78,8 @@ export function SelectDemos() {
       >
         <Grid
           columns={{ base: 1, sm: 2 }}
-          rowGap={6}
-          columnGap={8}
+          rowGap={24}
+          columnGap={32}
           alignItems="start"
           className="site-field-grid"
         >
@@ -93,8 +93,8 @@ export function SelectDemos() {
       >
         <Grid
           columns={{ base: 1, sm: 2 }}
-          rowGap={6}
-          columnGap={8}
+          rowGap={24}
+          columnGap={32}
           alignItems="start"
           className="site-field-grid"
         >
@@ -133,8 +133,8 @@ export function SelectDemos() {
       >
         <Grid
           columns={{ base: 1, sm: 2 }}
-          rowGap={6}
-          columnGap={8}
+          rowGap={24}
+          columnGap={32}
           alignItems="start"
           className="site-field-grid"
         >
@@ -158,8 +158,8 @@ export function SelectDemos() {
       >
         <Grid
           columns={{ base: 1, sm: 2 }}
-          rowGap={6}
-          columnGap={8}
+          rowGap={24}
+          columnGap={32}
           alignItems="start"
           className="site-field-grid"
         >
@@ -183,8 +183,8 @@ export function SelectDemos() {
       >
         <Grid
           columns={{ base: 1, sm: 2 }}
-          rowGap={6}
-          columnGap={8}
+          rowGap={24}
+          columnGap={32}
           alignItems="start"
           className="site-field-grid"
         >
@@ -206,8 +206,8 @@ export function SelectDemos() {
       >
         <Grid
           columns={{ base: 1, sm: 2 }}
-          rowGap={6}
-          columnGap={8}
+          rowGap={24}
+          columnGap={32}
           alignItems="start"
           className="site-field-grid"
         >
@@ -257,8 +257,8 @@ export function SelectDemos() {
       >
         <Grid
           columns={{ base: 1, sm: 2 }}
-          rowGap={6}
-          columnGap={8}
+          rowGap={24}
+          columnGap={32}
           alignItems="start"
           className="site-field-grid"
         >
@@ -307,7 +307,7 @@ export function SelectDemos() {
       <Section title="태그 사이즈">
         <Grid
           columns={{ base: 1, sm: 2 }}
-          gap={6}
+          gap={24}
           alignItems="start"
           className="site-field-grid"
         >
@@ -335,7 +335,7 @@ export function SelectDemos() {
       >
         <Grid
           columns={{ base: 1, sm: 2 }}
-          gap={6}
+          gap={24}
           alignItems="start"
           className="site-field-grid"
         >
@@ -369,8 +369,8 @@ export function SelectDemos() {
         >
           <Grid
             columns={{ base: 1, sm: 2 }}
-            rowGap={6}
-            columnGap={8}
+            rowGap={24}
+            columnGap={32}
             alignItems="start"
             className="site-field-grid"
           >
@@ -402,7 +402,7 @@ export function SelectDemos() {
       <Section title="사이즈">
         <Grid
           columns={{ base: 1, sm: 3 }}
-          gap={6}
+          gap={24}
           alignItems="start"
           className="site-size-grid"
         >

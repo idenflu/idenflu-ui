@@ -33,7 +33,7 @@ export function DividerDemos() {
       </div>
     </Section>
     <Section title="선 스타일" description="기본 실선과 점선을 비교합니다. 장식만 필요한 경우 decorative로 구분선의 의미를 숨깁니다.">
-      <Grid columns={{base:1,sm:2}} rowGap={6} columnGap={8} alignItems="start" className="site-field-grid">
+      <Grid columns={{base:1,sm:2}} rowGap={24} columnGap={32} alignItems="start" className="site-field-grid">
         <div className="site-example"><h3 className="site-example-title">실선</h3><Divider decorative /><p className="site-caption">관련 영역 사이의 기본 경계</p></div>
         <div className="site-example"><h3 className="site-example-title">점선</h3><Divider variant="dashed" decorative /><p className="site-caption">보조 영역 사이의 가벼운 경계</p></div>
       </Grid>

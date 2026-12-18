@@ -979,15 +979,17 @@ import { Divider } from '@idenflu/idf-ui-react';
 | 컴포넌트 | 속성 | 타입 | 기본값 | 설명 |
 | --- | --- | --- | --- | --- |
 | Grid | `columns` | `ResponsiveValue<number>` | `1` | 양의 정수 열 수. 각 열은 가용 공간을 균등하게 나눕니다. |
-| Grid | `gap` | `ResponsiveValue<GridSpacing>` | `6` | 두 축의 기본 간격 토큰 |
-| Grid | `rowGap`·`columnGap` | `ResponsiveValue<GridSpacing>` | — | 행·열 간격을 각각 재정의합니다. |
+| Grid | `gap` | `ResponsiveValue<GridGap>` | `'var(--space-06)'` | 두 축의 기본 간격. 숫자는 px, 문자열은 CSS 길이입니다. |
+| Grid | `rowGap`·`columnGap` | `ResponsiveValue<GridGap>` | — | 행·열 간격을 각각 재정의합니다. |
 | Grid | `alignItems` | `ResponsiveValue<'start' \| 'center' \| 'end' \| 'stretch' \| 'baseline'>` | `'stretch'` | 모든 항목의 세로 정렬 |
 | Grid | `justifyItems` | `ResponsiveValue<'start' \| 'center' \| 'end' \| 'stretch'>` | `'stretch'` | 모든 항목의 가로 정렬 |
 | GridItem | `colSpan` | `ResponsiveValue<number \| 'full'>` | `1` | 양의 정수 열 병합 수 또는 전체 열 |
 | GridItem | `rowSpan` | `ResponsiveValue<number>` | `1` | 양의 정수 행 병합 수 |
 | GridItem | `alignSelf`·`justifySelf` | 반응형 정렬 값 또는 `'auto'` | `'auto'` | 항목 하나의 세로·가로 정렬을 재정의합니다. `alignSelf`는 baseline도 지원합니다. |
 
-`GridSpacing`은 `0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 10 | 12`입니다. 숫자는 픽셀이 아닌 디자인 토큰이며 `gap={6}`은 `--space-06`을 사용합니다. 기본 여백에서 24px이고 `--space-unit`이나 화면 조정의 여백 배율을 바꾸면 함께 바뀝니다. `rowGap`·`columnGap`을 명시한 구간부터 해당 축의 값이 유지되며, 축 값을 아직 지정하지 않은 구간은 `gap`을 따릅니다.
+`GridGap`은 `number | string`이며 `Box`의 `gap`과 같은 기준입니다. 숫자는 픽셀이므로 `gap={24}`는 24px이고, 문자열은 `'1.5rem'`, `'var(--space-06)'`, `calc()`처럼 CSS 길이를 그대로 사용합니다. 숫자 간격은 `--space-unit`과 관계없이 고정되므로 여백 배율을 따라야 하는 간격은 `gap="var(--space-06)"`처럼 여백 토큰을 문자열로 지정합니다. 생략하면 `var(--space-06)`을 사용하며 기본 여백에서 24px입니다. `GridItem`의 `gap`·`rowGap`·`columnGap`은 반응형이 아닌 `Box` 스타일 속성으로 같은 기준을 따릅니다. `rowGap`·`columnGap`을 명시한 구간부터 해당 축의 값이 유지되며, 축 값을 아직 지정하지 않은 구간은 `gap`을 따릅니다.
+
+이전 버전의 간격 토큰 번호는 기본 루트 글꼴 16px(`--space-unit: 0.25rem`)에서 번호×4px입니다. `gap={6}`은 `gap={24}`, `rowGap={{ sm:4, lg:6 }}`은 `rowGap={{ sm:16, lg:24 }}`로 바꿉니다. 여백 배율을 계속 따르려면 `gap="var(--space-06)"`처럼 두 자리 토큰 이름의 문자열로 바꿉니다. `0`은 그대로 0px입니다.
 
 각 배치 속성은 단일 값 또는 `{ base, sm, md, lg, xl }` 객체를 받습니다. `sm`은 600px, `md`는 900px, `lg`는 1200px, `xl`은 1440px부터 적용하는 화면 너비 기준입니다. 생략한 구간은 앞 구간의 값을 이어받으며 `base`도 생략하면 해당 속성의 기본값을 사용합니다. 화면 크기에 따라 DOM을 교체하지 않아 입력값과 포커스를 유지합니다.
 
@@ -997,7 +999,7 @@ import '@idenflu/idf-ui-react/styles.css';
 
 export function ProjectForm() {
   return <form onSubmit={event => event.preventDefault()}>
-    <Grid columns={{ base:1, sm:2, lg:3 }} gap={6} alignItems="start" padding={16}>
+    <Grid columns={{ base:1, sm:2, lg:3 }} gap={24} alignItems="start" padding={16}>
       <TextField label="프로젝트 이름" name="name" required />
       <Select label="담당 팀" name="team" defaultValue="design"
               options={[{ value:'design', label:'프로덕트 디자인' },

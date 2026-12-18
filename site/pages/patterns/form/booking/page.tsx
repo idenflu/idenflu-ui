@@ -11,7 +11,7 @@ function validDate(text:string) {
 export function BookingPattern() {
   const form = usePatternForm(data => ({date:!textValue(data,'date') ? '예약 날짜를 입력해주세요.' : validDate(textValue(data,'date')) ? '' : '올바른 날짜를 입력해주세요.', attendees:integerIssue(textValue(data,'attendees'),1n,20n,true), format:data.get('format') ? '' : '참석 방식을 선택해주세요.'}), '입력 내용을 확인했습니다.');
   return <Section title="미팅 예약" description="날짜와 참석 정보를 선택하세요."><form {...form.props}>
-    <fieldset className="form-example-group"><legend>일정</legend><Grid columns={{base:1,sm:2}} gap={5} columnGap={6} className="form-pattern-grid">
+    <fieldset className="form-example-group"><legend>일정</legend><Grid columns={{base:1,sm:2}} gap={20} columnGap={24} className="form-pattern-grid">
       <DatePicker label="날짜" name="date" required helperText="YYYY-MM-DD 또는 숫자 8자리로 입력해주세요." error={form.errors.date || undefined} onValueChange={form.afterChange} />
       <Select label="시작 시간" name="time" defaultValue="1000" options={[{value:'0900',label:'오전 9:00'},{value:'1000',label:'오전 10:00'},{value:'1400',label:'오후 2:00'},{value:'1600',label:'오후 4:00'}]} onValueChange={form.clearResult} />
       <Select label="미팅 길이" name="duration" defaultValue="60" options={[{value:'30',label:'30분'},{value:'60',label:'1시간'},{value:'90',label:'1시간 30분'}]} onValueChange={form.clearResult} />

@@ -15,7 +15,7 @@ export function HighlightDemo() {
   return (
     <Section id="code-block-highlight" numbered={false} title="구문 강조"
       description="27개 언어와 형식에서 키워드, 문자열, 숫자, 주석을 구분합니다. 문서 전체의 스타일은 화면 조정에서 변경할 수 있습니다.">
-      <Grid columns={{ base: 1, sm: 2 }} gap={3}>
+      <Grid columns={{ base: 1, sm: 2 }} gap={12}>
         <Select label="예제 언어" options={languageExamples} value={language} onValueChange={setLanguage} />
         <CodeHighlightSelect label="예제 스타일" value={highlight} onChange={setOverride} />
       </Grid>

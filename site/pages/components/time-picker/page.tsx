@@ -47,7 +47,7 @@ export function TimePickerDemos() {
       <ExampleSource id="doc-components-time-picker-section-11" code={timePickerUsage} />
     </Section>
     <Section title="범위와 분 단위" description="선택 목록과 직접 입력에 같은 범위·분 단위 검증을 적용합니다. 허용되지 않는 시간은 비활성으로 표시합니다.">
-      <Grid columns={{base:1,sm:2}} rowGap={6} columnGap={8} alignItems="start" className="site-field-grid">
+      <Grid columns={{base:1,sm:2}} rowGap={24} columnGap={32} alignItems="start" className="site-field-grid">
         <TimePicker id="time-bounded" label="예약 가능 시간" min="09:00" max="18:00" defaultValue="10:30" minuteStep={30} helperText="09:00–18:00 사이에서 30분 단위로 선택합니다." />
         <TimePicker id="time-hourly" label="정각 시간" defaultValue="14:00" minuteStep={60} helperText="분은 00만 선택할 수 있습니다." />
       </Grid>
@@ -58,7 +58,7 @@ export function TimePickerDemos() {
       </div>
     </Section>
     <Section title="입력 상태" description="읽기 전용·비활성·부모 오류 메시지를 기존 필드와 같은 방식으로 표시합니다.">
-      <Grid columns={{base:1,sm:2}} rowGap={6} columnGap={8} alignItems="start" className="site-field-grid">
+      <Grid columns={{base:1,sm:2}} rowGap={24} columnGap={32} alignItems="start" className="site-field-grid">
         <TimePicker label="읽기 전용 시간" defaultValue="09:30" readOnly />
         <TimePicker label="비활성 시간" defaultValue="09:30" disabled />
         <TimePicker label="오류 상태" defaultValue="08:30" error="운영 시간 안에서 선택해주세요." />
@@ -75,7 +75,7 @@ export function TimePickerDemos() {
       </form>
     </Section>
     <Section title="사이즈" description="SM·MD·LG 필드에 같은 시간 선택 동작을 제공합니다.">
-      <Grid columns={{base:1,sm:3}} gap={6} alignItems="start" className="site-size-grid">{(['sm','md','lg'] as const).map(size=><TimePicker key={size} label={`${size.toUpperCase()} 시간`} size={size} defaultValue="14:30" minuteStep={15} />)}</Grid>
+      <Grid columns={{base:1,sm:3}} gap={24} alignItems="start" className="site-size-grid">{(['sm','md','lg'] as const).map(size=><TimePicker key={size} label={`${size.toUpperCase()} 시간`} size={size} defaultValue="14:30" minuteStep={15} />)}</Grid>
     </Section>
     <TimePickerVariantDemo />
     <TemporalFieldFormExample kind="time" />

@@ -230,7 +230,7 @@ export function ConveyorCatalogPage({
       {visible.length ? (
         <Grid
           columns={{ base: 1, sm: 2, xl: 3 }}
-          gap={5}
+          gap={20}
           className="cv-catalog-grid"
         >
           {visible.map((conveyor) => (

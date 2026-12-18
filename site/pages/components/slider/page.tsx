@@ -59,7 +59,7 @@ export function SliderDemos() {
       >
         <Grid
           columns={{ base: 1, sm: 3 }}
-          gap={6}
+          gap={24}
           alignItems="start"
           className="site-size-grid"
         >
@@ -92,7 +92,7 @@ export function SliderDemos() {
       >
         <Grid
           columns={{ base: 1, sm: 3 }}
-          gap={6}
+          gap={24}
           alignItems="start"
           className="site-size-grid"
         >

@@ -21,7 +21,7 @@ export function SkeletonDemos() {
         <ExampleSource id="doc-components-skeleton-section-4" code={usage} />
       </Section>
       <Section title="모양">
-        <Grid columns={{ base: 1, sm: 3 }} gap={6}>
+        <Grid columns={{ base: 1, sm: 3 }} gap={24}>
           {(["rectangular", "circular", "rounded"] as const).map((variant) => (
             <div
               className="site-example site-stack"
@@ -39,7 +39,7 @@ export function SkeletonDemos() {
         </Grid>
       </Section>
       <Section title="애니메이션">
-        <Grid columns={{ base: 1, sm: 3 }} gap={6}>
+        <Grid columns={{ base: 1, sm: 3 }} gap={24}>
           {(["pulse", "wave", false] as const).map((animation) => (
             <div
               className="site-example site-stack"
