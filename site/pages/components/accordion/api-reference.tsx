@@ -22,3 +22,22 @@ export function APIReference() {
     </Section>
   );
 }
+
+export function KeyboardReference() {
+  return (
+    <Section
+      id="accordion-keyboard"
+      numbered={false}
+      title="키보드"
+      description="제목은 네이티브 summary입니다. 별도 키 처리를 추가하지 않고 브라우저 기본 동작을 따릅니다."
+    >
+      <ReferenceTable
+        label="Accordion 키보드"
+        rows={[
+          ["Tab / Shift+Tab", "제목", "이동", "제목과 열린 항목 안의 링크·버튼 사이를 문서 순서대로 이동합니다. 닫힌 항목의 내용은 건너뜁니다."],
+          ["Enter / Space", "제목", "열기·닫기", "항목을 열거나 닫습니다. 포커스는 제목에 남습니다."],
+        ]}
+      />
+    </Section>
+  );
+}
