@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { componentStyleFiles, documentStyles } from './styles.mjs';
 import { browserAliases, packageModules, packageRequire, packageRoot, siteRoot as site } from './runtime.mjs';
 import { createCompleteExamples } from './complete-examples.mjs';
-import { checkCompleteExamples } from './check-complete-examples.mjs';
+import { checkCompleteExamples, checkExampleClasses } from './check-complete-examples.mjs';
 import { collectInlineExamples } from './inline-examples.mjs';
 const { build } = packageRequire('esbuild');
 const { JSDOM } = packageRequire('jsdom');
@@ -48,6 +48,7 @@ export async function buildSite(destination = resolve(system, 'docs-dist'), { ha
   const examples=await createCompleteExamples();
   // Inline copy code in pages is checked with the generated examples against the public types.
   checkCompleteExamples({ ...examples, ...await collectInlineExamples() });
+  checkExampleClasses(examples);
   await writeFile(resolve(metadata, 'complete-examples.json'), JSON.stringify(examples, null, 2));
   const result = await build({
     entryPoints: [resolve(site, 'app.tsx')], outfile: 'app.js', bundle: true, write: false,

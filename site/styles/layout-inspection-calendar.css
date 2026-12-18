@@ -14,7 +14,7 @@
 .inspection-weekdays,.inspection-month-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); }
 .inspection-weekdays { border-bottom:1px solid var(--border); background:var(--surface); }
 .inspection-weekdays > span { padding:var(--space-03) var(--space-02); color:var(--text-secondary); font-size:var(--font-size-caption); text-align:center; }
-.inspection-month-day { min-width:0; min-height:126px; padding:var(--space-02); border-bottom:1px solid var(--divider); border-inline-end:1px solid var(--divider); }
+.inspection-month-day { min-width:0; min-height:126px; padding:var(--space-02); border-bottom:1px solid var(--border-subtle); border-inline-end:1px solid var(--border-subtle); }
 .inspection-month-day:nth-child(7n) { border-inline-end:0; }
 .inspection-month-day:nth-last-child(-n+7) { border-bottom:0; }
 .inspection-month-day[data-outside="true"] { background:var(--surface); }
@@ -36,7 +36,7 @@
 .inspection-day-button[aria-current="date"] > span:first-child { display:flex; align-items:center; justify-content:center; min-width:24px; min-height:24px; padding-inline:var(--space-01); color:var(--text-on-primary); background:var(--primary-control); border-radius:var(--control-radius); }
 .inspection-month-day[data-outside="true"] .inspection-day-button { color:var(--text-secondary); }
 .inspection-day-events { display:grid; gap:var(--space-01); }
-.inspection-event { --inspection-color:var(--primary); display:flex; flex-direction:column; gap:var(--space-01); min-width:0; width:100%; padding:var(--space-02); border:1px solid var(--divider); border-inline-start:2px solid var(--inspection-color); background:var(--field-background); color:var(--text); border-radius:var(--control-radius); text-align:start; font:inherit; cursor:pointer; }
+.inspection-event { --inspection-color:var(--primary); display:flex; flex-direction:column; gap:var(--space-01); min-width:0; width:100%; padding:var(--space-02); border:1px solid var(--border-subtle); border-inline-start:2px solid var(--inspection-color); background:var(--field-background); color:var(--text); border-radius:var(--control-radius); text-align:start; font:inherit; cursor:pointer; }
 .inspection-event[data-status="in-progress"] { --inspection-color:var(--warning); }
 .inspection-event[data-status="completed"] { --inspection-color:var(--success); }
 .inspection-event[data-status="cancelled"] { --inspection-color:var(--text-muted); }
@@ -60,7 +60,7 @@
 .inspection-legend .inspection-calendar-help { flex-basis:100%; }
 .inspection-mobile-count { display:none; }
 .inspection-agenda { min-width:0; padding:var(--space-05); border:1px solid var(--border); background:var(--field-background); }
-.inspection-agenda > header { padding-bottom:var(--space-04); border-bottom:1px solid var(--divider); }
+.inspection-agenda > header { padding-bottom:var(--space-04); border-bottom:1px solid var(--border-subtle); }
 .inspection-agenda > header p { color:var(--text-secondary); font-size:var(--font-size-caption); }
 .inspection-agenda > header h2 { margin:var(--space-02) 0 var(--space-01); font-size:var(--font-size-title); line-height:var(--line-height-title); font-weight:var(--font-weight-semibold); }
 .inspection-agenda > header > span { color:var(--text-secondary); font-size:var(--font-size-caption); }
@@ -77,7 +77,7 @@
 .inspection-agenda-empty h3 { margin:var(--space-03) 0 var(--space-02); font-size:var(--font-size-body); font-weight:var(--font-weight-medium); }
 .inspection-agenda-empty p,.inspection-day-empty { color:var(--text-secondary); font-size:var(--font-size-caption); line-height:var(--line-height-caption); }
 .inspection-week-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); min-height:420px; }
-.inspection-week-day { min-width:0; padding:var(--space-02); border-inline-end:1px solid var(--divider); }
+.inspection-week-day { min-width:0; padding:var(--space-02); border-inline-end:1px solid var(--border-subtle); }
 .inspection-week-day:last-child { border-inline-end:0; }
 .inspection-week-day .inspection-day-button { flex-direction:column; align-items:flex-start; min-height:52px; padding-bottom:var(--space-02); }
 .inspection-week-day .inspection-day-empty { padding-block:var(--space-04); text-align:center; }
@@ -113,7 +113,7 @@
   .inspection-agenda-list,.inspection-layout[data-view="week"] .inspection-agenda-list { grid-template-columns:minmax(0,1fr); }
   .inspection-agenda > .button,.inspection-layout[data-view="week"] .inspection-agenda > .button { width:100%; }
   .inspection-week-grid { grid-template-columns:minmax(0,1fr); min-height:0; }
-  .inspection-week-day { padding:var(--space-03); border-inline-end:0; border-bottom:1px solid var(--divider); }
+  .inspection-week-day { padding:var(--space-03); border-inline-end:0; border-bottom:1px solid var(--border-subtle); }
   .inspection-week-day:last-child { border-bottom:0; }
   .inspection-week-day .inspection-day-button { flex-direction:row; min-height:28px; }
   .inspection-week-day .inspection-day-empty { padding-block:var(--space-02); text-align:start; }

@@ -21,6 +21,7 @@ export function APIReference() {
           ["helperText / error", "undefined", "입력에 도움말 또는 오류를 연결합니다."],
           ["variant", "'default'", "default는 테두리로, fill은 채운 배경으로 입력 영역을 구분합니다. fill에 마우스를 올리면 테두리만 강조하고 포커스하면 포커스 링을 표시합니다."],
           ["ref", "undefined", "실제 input 또는 textarea를 가리킵니다."],
+          ["alignment", "start", "입력값의 가로 정렬입니다. start·center·end."],
           ...fieldClassProps,
         ]}
       />
@@ -33,6 +34,8 @@ export function APIReference() {
           ["action", "undefined", "입력 뒤에 사용자 지정 동작을 배치하며 지우기 버튼을 대신합니다."],
           ["prefix / suffix", "undefined", "입력값의 앞뒤에 단위와 같은 보조 내용을 제공합니다."],
           ["prefixDecorative / suffixDecorative", "false", "앞뒤 내용이 장식일 때 보조 기술에서 숨깁니다."],
+          ["labelPosition", "top", "라벨을 위(top) 또는 왼쪽(left)에 둡니다."],
+          ["size", "상위 컨트롤 크기", "sm·md·lg 높이입니다. 지정하지 않으면 상위 컨트롤 크기를 따릅니다."],
         ]}
       />
       <ReferenceTable

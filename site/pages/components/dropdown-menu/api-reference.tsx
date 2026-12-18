@@ -15,9 +15,11 @@ export function APIReference() {
         rows={[
           ["trigger", "필수", "클릭·키보드 이벤트와 ref를 전달할 수 있는 버튼 요소를 지정합니다."],
           ["children", "필수", "메뉴 항목과 구분선을 배치합니다."],
-          ["label", "undefined", "메뉴의 접근 가능한 이름을 지정합니다."],
+          ["label", "undefined", "메뉴의 접근 가능한 이름을 지정합니다. 생략하면 트리거의 이름을 메뉴 이름으로 연결합니다."],
           ["onSelect", "필수", "활성 항목을 실행하면 항목의 value를 전달하고 메뉴를 닫습니다."],
           ["ref", "undefined", "트리거와 메뉴를 감싼 루트 div를 가리킵니다."],
+          ["align", "start", "트리거를 기준으로 메뉴를 start·center·end에 맞춥니다."],
+          ["density", "md", "메뉴 항목 높이를 sm·md·lg로 정합니다."],
         ]}
       />
       <ReferenceTable
@@ -28,6 +30,31 @@ export function APIReference() {
           ["children", "필수", "메뉴 항목의 레이블입니다."],
           ["disabled", "false", "항목 실행을 막고 메뉴의 키보드 탐색 대상에서 제외합니다."],
           ["ref", "undefined", "메뉴 항목 button을 가리킵니다."],
+          ["color", "default", "danger는 삭제처럼 되돌리기 어려운 동작을 위험 색으로 표시합니다."],
+          ["icon", "undefined", "항목 앞에 표시할 아이콘입니다."],
+        ]}
+      />
+    </Section>
+  );
+}
+
+export function KeyboardReference() {
+  return (
+    <Section
+      id="dropdown-menu-keyboard"
+      numbered={false}
+      title="키보드"
+      description="포인터로 열면 트리거에 포커스가 남고, 키보드로 열면 메뉴 항목으로 포커스가 이동합니다."
+    >
+      <ReferenceTable
+        label="DropdownMenu 키보드"
+        rows={[
+          ["Enter / Space / ↓", "트리거", "열기", "메뉴를 열고 첫 번째 활성 항목에 포커스합니다. 열린 메뉴의 트리거에서 Enter·Space는 메뉴를 닫습니다."],
+          ["↑", "트리거", "열기", "메뉴를 열고 마지막 활성 항목에 포커스합니다."],
+          ["↓ / ↑ / Home / End", "메뉴 항목", "이동", "비활성 항목과 구분선을 건너뛰며 다음·이전·처음·마지막 항목으로 이동합니다. 끝에서는 반대쪽 끝으로 돌아갑니다."],
+          ["문자 입력", "메뉴 항목", "이동", "입력한 문자로 시작하는 다음 활성 항목으로 이동합니다. 0.5초 안에 이어 입력하면 단어로 찾고, 같은 문자를 반복하면 그 문자로 시작하는 항목을 차례로 이동합니다. 아이콘은 비교하지 않습니다."],
+          ["Enter / Space", "메뉴 항목", "실행", "onSelect에 value를 전달하고 메뉴를 닫은 뒤 트리거로 포커스를 돌려줍니다."],
+          ["Escape / Tab", "메뉴 항목", "닫기", "Escape는 메뉴를 닫고 트리거로 포커스를 돌려줍니다. Tab으로 메뉴 밖으로 이동해도 메뉴가 닫힙니다."],
         ]}
       />
     </Section>

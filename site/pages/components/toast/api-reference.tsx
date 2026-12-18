@@ -20,6 +20,8 @@ export function APIReference() {
           ["dismissLabel", "LocaleProvider의 toast.dismiss · '알림 닫기'", "닫기 버튼의 접근 가능한 이름입니다. 이 속성이 LocaleProvider 문구보다 우선합니다."],
           ["role", "severity에 따라 alert 또는 status", "메시지의 우선순위에 맞는 역할을 명시할 수 있습니다."],
           ["ref", "undefined", "알림 루트 div를 가리킵니다."],
+          ["variant", "default", "default는 왼쪽 표시선, fill은 배경 전체에 상태 색을 씁니다."],
+          ["icon", "상태 아이콘", "기본 상태 아이콘 대신 표시할 아이콘입니다. null을 지정하면 아이콘을 숨깁니다."],
         ]}
       />
       <ReferenceTable

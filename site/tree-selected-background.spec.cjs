@@ -17,8 +17,8 @@ test('Tree document compares the default fill with showSelectedBackground={false
   const section = page.locator('#tree-selected-background');
   await expect(section.getByRole('heading', {name:'선택 배경', exact:true})).toBeVisible();
   const t = await tokens(page);
-  const filled = section.getByRole('group', {name:'선택 배경 표시'}).getByRole('button', {name:'디자인 시스템'});
-  const plain = section.getByRole('group', {name:'선택 배경 숨김'}).getByRole('button', {name:'디자인 시스템'});
+  const filled = section.getByRole('tree', {name:'선택 배경 표시'}).getByRole('treeitem', {name:'디자인 시스템'});
+  const plain = section.getByRole('tree', {name:'선택 배경 숨김'}).getByRole('treeitem', {name:'디자인 시스템'});
   for (const current of [filled, plain]) {
     await expect(current).toHaveAttribute('aria-current', 'true');
     await expect(current).toHaveCSS('border-inline-start-color', t.primary);
@@ -33,9 +33,9 @@ test('Tree document compares the default fill with showSelectedBackground={false
 
 test('document menu fills the current page link and moves it on navigation', {tag:'@theme'}, async ({page}) => {
   await page.goto('/index.html#/components/tree');
-  const menu = page.getByRole('group', {name:'문서 목록', exact:true});
-  const tree = menu.getByRole('link', {name:'Tree', exact:true});
-  const tooltip = menu.getByRole('link', {name:'Tooltip', exact:true});
+  const menu = page.getByRole('tree', {name:'문서 목록', exact:true});
+  const tree = menu.getByRole('treeitem', {name:'Tree', exact:true});
+  const tooltip = menu.getByRole('treeitem', {name:'Tooltip', exact:true});
   const t = await tokens(page);
   await expect(tree).toHaveAttribute('aria-current', 'page');
   await expect(tree).toHaveCSS('background-color', t['surface-selected']);
@@ -53,7 +53,7 @@ test('workspace sidebar uses the package fill and selected hover', {tag:'@theme'
   const navigation = page.locator('.layout-tree-navigation:visible');
   const current = navigation.locator('.idsTree-item[aria-current="true"]');
   await expect(current).toHaveCount(1);
-  const neighbor = navigation.locator('button.idsTree-item:not([aria-current]):not(:disabled):visible').first();
+  const neighbor = navigation.locator('.idsTree-item:not([aria-current]):not([aria-disabled="true"]):visible').first();
   const t = await tokens(page);
   await expect(current).toHaveCSS('background-color', t['surface-selected']);
   await neighbor.hover();

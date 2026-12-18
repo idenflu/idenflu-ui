@@ -18,7 +18,10 @@ export function APIReference() {
           ["modal", "true", "모달로 열어 배경 조작을 제한하고 포커스를 패널 안에 유지합니다."],
           ["closeOnBackdrop", "true", "모달 배경을 눌렀을 때 닫기를 요청합니다. false여도 Escape를 사용할 수 있습니다."],
           ["initialFocusRef", "undefined", "열릴 때 포커스를 받을 패널 내부 요소를 지정합니다."],
-          ["aria-labelledby / aria-describedby", "undefined", "제목과 보조 설명 요소의 ID를 연결합니다."],
+          ["aria-labelledby / aria-describedby", "DrawerTitle ID / undefined", "제목과 보조 설명 요소의 ID를 직접 연결합니다. 생략하면 패널 안의 DrawerTitle을 이름으로 연결하며, aria-labelledby나 aria-label을 지정하면 그 값이 우선합니다."],
+          ["side", "right", "패널이 열리는 가장자리입니다. right·left·top·bottom."],
+          ["size", "md", "좌우 패널은 너비, 위아래 패널은 높이입니다. sm(320px)·md(480px)·lg(640px)·full 또는 픽셀 숫자입니다."],
+          ["variant", "default", "divided는 머리글 아래와 동작 영역 위에 구분선을 둡니다."],
           ["ref", "undefined", "실제 dialog 요소를 가리킵니다. 열고 닫기는 open으로 제어합니다."],
         ]}
       />
@@ -27,6 +30,7 @@ export function APIReference() {
         contracts="DrawerTitle"
         rows={[
           ["as", "h2", "제목의 HTML 계층을 지정합니다."],
+          ["id", "자동 ID", "Drawer의 aria-labelledby에 연결할 제목 ID입니다. 생략하면 자동으로 만듭니다."],
         ]}
       />
     </Section>

@@ -440,9 +440,10 @@ test('menu and popover apply actions report their result', {tag:['@mobile', '@th
   await expect(editItem).not.toHaveCSS('background-color', idleBackground);
   await editItem.click();
   await expect(demoStatus(menu)).toHaveText('수정 동작을 선택했습니다.');
+  // Opening from the keyboard focuses the first enabled item; ArrowUp wraps to the last one.
   await page.keyboard.press('Enter');
   await expect(actions).toBeVisible();
-  await expect(menuTrigger).toBeFocused();
+  await expect(editItem).toBeFocused();
   await page.keyboard.press('ArrowUp');
   const divider = actions.getByRole('separator');
   const deleteItem = actions.getByRole('menuitem', { name: '삭제' });
@@ -476,7 +477,7 @@ test('menu and popover apply actions report their result', {tag:['@mobile', '@th
   await expect(menuTrigger).toBeFocused();
   await page.keyboard.press('Space');
   await expect(actions).toBeVisible();
-  await expect(menuTrigger).toBeFocused();
+  await expect(editItem).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(actions).toBeHidden();
   await expect(menuTrigger).toBeFocused();
@@ -568,7 +569,7 @@ test('disabled checkboxes and radios use the disabled background token', {tag:['
   const examples = page.getByRole('region', { name: '선택 컨트롤', exact: true });
   const disabledBackground = await examples.evaluate(section => {
     const probe = document.createElement('span');
-    probe.style.backgroundColor = 'var(--disabled)';
+    probe.style.backgroundColor = 'var(--surface-disabled)';
     section.append(probe);
     const background = getComputedStyle(probe).backgroundColor;
     probe.remove();

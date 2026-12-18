@@ -4,14 +4,15 @@ test('Patterns restores the nested Form menu and omits Layout and Page', {tag:'@
   await page.goto('/index.html#/patterns/form/basic');
   if (isMobile) await page.getByRole('button',{name:'메뉴',exact:true}).click();
   const nav = page.locator('#site-nav');
-  const patterns = nav.locator('summary').filter({hasText:/^Patterns$/}).locator('..');
-  await expect(patterns).toHaveAttribute('open','');
-  const form = patterns.locator('summary').filter({hasText:/^Form$/}).locator('..');
-  await expect(form).toHaveAttribute('open','');
-  await expect(form.getByRole('link')).toHaveCount(8);
+  const patterns = nav.getByRole('treeitem',{name:'Patterns',exact:true});
+  await expect(patterns).toHaveAttribute('aria-expanded','true');
+  const formItem = nav.getByRole('treeitem',{name:'Form',exact:true});
+  await expect(formItem).toHaveAttribute('aria-expanded','true');
+  const form = nav.locator('.idsTree-summary').filter({hasText:/^Form$/}).locator('..');
+  await expect(form.locator('a.idsTree-item')).toHaveCount(8);
   await expect(nav.locator('a[href*="patterns/layout/"]')).toHaveCount(0);
   await expect(nav.locator('a[href*="patterns/page/"]')).toHaveCount(0);
-  await form.getByRole('link',{name:'비밀번호 변경',exact:true}).click();
+  await form.getByRole('treeitem',{name:'비밀번호 변경',exact:true}).click();
   await expect(page).toHaveURL(/patterns\/form\/password$/);
   await expect(page.getByRole('heading',{level:1})).toBeFocused();
 });
@@ -229,6 +230,34 @@ test('DataState component example matches public field and button styles and kee
   await expect(root).toHaveAttribute('data-state','empty');
   await expect(action).toHaveText('목록 불러오기');
   await expect(page.locator('.react-pattern-state[data-state]')).toHaveAttribute('data-state','success');
+});
+
+test('DataState search follows a controlled query from the page state', async ({page}) => {
+  await page.goto('/index.html#/patterns/data-states');
+  const section = page.locator('#data-state-query');
+  const root = section.locator('.idsDataState-root');
+  const search = section.getByRole('searchbox',{name:'팀원 검색',exact:true});
+  const status = root.locator('p[role="status"]');
+  const team = name => section.getByRole('group',{name:'팀 바로 찾기',exact:true}).getByRole('button',{name,exact:true});
+  const appQuery = section.getByText(/^앱 상태의 검색어:/);
+  await expect(search).toHaveValue('개발');
+  await expect(status).toHaveText('2개 항목을 표시합니다.');
+  await expect(team('개발')).toHaveAttribute('aria-pressed','true');
+
+  await team('디자인').click();
+  await expect(search).toHaveValue('디자인');
+  await expect(root.getByRole('listitem')).toHaveText(['김하늘 · 디자인']);
+
+  await search.fill('없는 팀원');
+  await expect(appQuery).toHaveText('앱 상태의 검색어: “없는 팀원”');
+  await expect(team('디자인')).toHaveAttribute('aria-pressed','false');
+  await expect(root).toHaveAttribute('data-state','no-results');
+  await root.getByRole('button',{name:'검색 초기화',exact:true}).click();
+  await expect(search).toHaveValue('');
+  await expect(search).toBeFocused();
+  await expect(appQuery).toHaveText('앱 상태의 검색어: 없음');
+  await expect(status).toHaveText('4개 항목을 표시합니다.');
+  await expect(page.getByRole('table',{name:'DataState 속성'}).getByRole('rowheader',{name:'onQueryChange',exact:true})).toHaveCount(1);
 });
 
 test('empty patterns offer working search reset and project registration navigation', async ({page}) => {

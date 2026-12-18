@@ -45,7 +45,6 @@ export * from "./components/divider/Divider";
 export * from "./components/code-block/CodeBlock";
 export * from "./components/box/Box";
 export * from "./components/grid/Grid";
-export * from "./components/nova-spinner/NovaSpinner";
 export * from "./components/data-grid/DataGrid";
 export * from "./components/data-grid/DataGridTools";
 export * from "./components/data-grid/data-grid-xlsx";

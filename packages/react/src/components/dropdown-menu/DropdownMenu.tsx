@@ -2,6 +2,8 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { type PopupAlign, usePopupPosition } from "../../shared/popup-position";
 import { useEscapeLayer } from "../../shared/escape-layer";
+import { useOutsidePress } from "../../shared/use-outside-press";
+import { useTriggerRef } from "../../shared/use-trigger-ref";
 import type { Size } from "../../shared/types";
 import { Divider } from "../divider/Divider";
 
@@ -69,6 +71,20 @@ export const DropdownMenuItem = React.forwardRef<
   );
 });
 
+/** Item label for typeahead, without the decorative icon. */
+const itemText = (item: HTMLElement) =>
+  [...item.childNodes]
+    .filter(
+      (node) =>
+        !(node as Partial<HTMLElement>).classList?.contains(
+          "idsDropdownMenu-icon"
+        )
+    )
+    .map((node) => node.textContent)
+    .join("")
+    .trim()
+    .toLocaleLowerCase();
+
 export const DropdownMenuDivider = React.forwardRef<HTMLDivElement>(
   function DropdownMenuDivider(_props, ref) {
     return <Divider ref={ref} className="idsDropdownMenu-divider" />;
@@ -98,65 +114,74 @@ export const DropdownMenu = React.forwardRef<
     button.current?.focus();
   });
   const id = React.useId();
-  const focusItem = (index: number) => {
-    const all = menu.current?.querySelectorAll<HTMLButtonElement>(
+  const triggerId = trigger.props.id ?? `${id}-trigger`;
+  const keyboardClick = React.useRef(false);
+  const typeahead = React.useRef<{
+    text: string;
+    timer?: ReturnType<typeof setTimeout>;
+  }>({ text: "" });
+  React.useEffect(() => () => clearTimeout(typeahead.current.timer), []);
+  const enabledItems = () => [
+    ...(menu.current?.querySelectorAll<HTMLButtonElement>(
       '[role="menuitem"]:not(:disabled)'
-    );
-    if (all?.length) all[(index + all.length) % all.length].focus();
+    ) || []),
+  ];
+  const focusItem = (index: number) => {
+    const all = enabledItems();
+    if (all.length) all[(index + all.length) % all.length].focus();
+  };
+  /** Moves to the next enabled item whose label starts with the typed text. */
+  const typeTo = (key: string, all: HTMLButtonElement[], index: number) => {
+    const search = typeahead.current;
+    clearTimeout(search.timer);
+    search.text += key.toLocaleLowerCase();
+    search.timer = setTimeout(() => {
+      search.text = "";
+    }, 500);
+    // Repeating one character cycles through the items that start with it.
+    const chars = [...search.text];
+    const repeated = chars.every((char) => char === chars[0]);
+    const query = repeated ? chars[0] : search.text;
+    // A longer query keeps the current item while it still matches.
+    const start = index < 0 ? 0 : index + (repeated ? 1 : 0);
+    const match = all
+      .map((_, offset) => all[(start + offset) % all.length])
+      .find((item) => itemText(item).startsWith(query));
+    match?.focus();
   };
   React.useEffect(() => {
+    typeahead.current.text = "";
     if (!open) return;
     const index = pendingFocusIndex.current;
     pendingFocusIndex.current = null;
     if (index !== null) focusItem(index);
-    const outside = (event: PointerEvent) => {
-      if (!wrap.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", outside);
-    return () => {
-      document.removeEventListener("pointerdown", outside);
-    };
   }, [open]);
-  // React 18 stores ref on the element; React 19 exposes it as a prop.
-  const triggerRef =
-    Number.parseInt(React.version, 10) >= 19
-      ? trigger.props.ref
-      : (trigger as unknown as { ref?: React.Ref<HTMLButtonElement> }).ref;
-  const refCleanup = React.useRef<(() => void) | void>(undefined);
-  const setTriggerRef = React.useCallback(
-    (node: HTMLButtonElement | null) => {
-      (button as React.RefObject<HTMLButtonElement | null>).current = node;
-      if (typeof triggerRef === "function") {
-        if (node) refCleanup.current = triggerRef(node);
-        else if (refCleanup.current) {
-          refCleanup.current();
-          refCleanup.current = undefined;
-        } else triggerRef(null);
-      } else if (triggerRef)
-        (triggerRef as React.RefObject<HTMLButtonElement | null>).current =
-          node;
-    },
-    [triggerRef]
-  );
+  useOutsidePress(open, wrap, "pointerdown", () => setOpen(false));
+  const setTriggerRef = useTriggerRef(trigger, button);
   const triggerElement = React.cloneElement(trigger, {
     ref: setTriggerRef,
+    id: label ? trigger.props.id : triggerId,
     "aria-haspopup": "menu",
     "aria-expanded": open,
     "aria-controls": id,
     onClick: (event) => {
       trigger.props.onClick?.(event);
+      // Enter and Space activate the button with a click whose detail is 0.
+      const fromKeyboard = keyboardClick.current && event.detail === 0;
+      keyboardClick.current = false;
       if (event.defaultPrevented) return;
-      pendingFocusIndex.current = null;
+      pendingFocusIndex.current = fromKeyboard && !open ? 0 : null;
       if (!open) button.current?.focus();
       setOpen((value) => !value);
     },
     onKeyDown: (event) => {
       trigger.props.onKeyDown?.(event);
-      if (
-        event.defaultPrevented ||
-        (event.key !== "ArrowDown" && event.key !== "ArrowUp")
-      )
+      if (event.defaultPrevented) return;
+      if (event.key === "Enter" || event.key === " ") {
+        keyboardClick.current = true;
         return;
+      }
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
       event.preventDefault();
       const index = event.key === "ArrowDown" ? 0 : -1;
       if (open) {
@@ -182,19 +207,27 @@ export const DropdownMenu = React.forwardRef<
         id={id}
         role="menu"
         aria-label={label}
+        aria-labelledby={label ? undefined : triggerId}
         className="idsDropdownMenu-popup"
         data-align={align}
         hidden={!open}
         onKeyDown={(event) => {
-          const all = [
-            ...(menu.current?.querySelectorAll<HTMLButtonElement>(
-              '[role="menuitem"]:not(:disabled)'
-            ) || []),
-          ];
+          const all = enabledItems();
           const index = all.indexOf(
             document.activeElement as HTMLButtonElement
           );
-          if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+          if (
+            event.key.length === 1 &&
+            event.key !== " " &&
+            !event.ctrlKey &&
+            !event.metaKey &&
+            !event.altKey &&
+            !event.nativeEvent.isComposing
+          ) {
+            typeTo(event.key, all, index);
+          } else if (
+            ["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)
+          ) {
             event.preventDefault();
             focusItem(
               event.key === "Home"

@@ -16,6 +16,8 @@ export function APIReference() {
           ["aria-label / aria-labelledby", "undefined", "선택 버튼 그룹에 이름을 붙입니다."],
           ["children", "undefined", "SelectableListItem 버튼을 배치합니다."],
           ["ref", "undefined", "버튼 그룹 div를 가리킵니다."],
+          ["maxHeight", "undefined", "목록의 최대 높이입니다. 숫자는 픽셀이며 넘치면 목록 안에서 스크롤합니다."],
+          ["fillHeight", "false", "높이가 정해진 세로 flex 레이아웃에서 남은 높이를 채우고 목록 안에서 스크롤합니다."],
         ]}
       />
       <ReferenceTable

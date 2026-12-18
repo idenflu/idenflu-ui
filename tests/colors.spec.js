@@ -295,11 +295,10 @@ test('danger text consumers and inverse spinners retain contrast after a bright 
       const spinners = `
         <span data-kind="ring" class="idsSpinner-root idsSpinner-sm idsSpinner-inverse idsSpinner-ring"></span>
         <span data-kind="dots" class="idsSpinner-root idsSpinner-sm idsSpinner-inverse idsSpinner-dots">${marks}</span>
-        <span data-kind="bars" class="idsSpinner-root idsSpinner-sm idsSpinner-inverse idsSpinner-bars">${marks}</span>
-        <span data-kind="nova" class="idsNovaSpinner-root idsNovaSpinner-mark idsNovaSpinner-inverse" style="--nova-spinner-size:18px"><svg class="idsNovaSpinner-icon" viewBox="0 0 108 108"><path class="idsNovaSpinner-facet" d="M0 10.6667L21.25 0V85.3333L0 96V10.6667Z" fill="#6393E1" /></svg></span>`;
+        <span data-kind="bars" class="idsSpinner-root idsSpinner-sm idsSpinner-inverse idsSpinner-bars">${marks}</span>`;
       frame.srcdoc = `<html data-theme="${theme}"><head>${packageStyleLinks}<style>${window.IdenfluPreferences.cssText()} * { animation:none !important; transition:none !important; }</style></head><body>
         <div id="canvas" style="background:var(--canvas)"><span id="badge" class="idsBadge-root idsBadge-danger idsBadge-default">오류</span><span id="fill" class="idsBadge-root idsBadge-danger idsBadge-fill">오류</span><p id="field" class="idsField-helper idsField-error">필수 항목</p></div>
-        <div id="inverse" style="background:var(--canvas-inverse)">${spinners}</div>
+        <div id="inverse" style="background:var(--surface-inverse)">${spinners}</div>
         <button id="button" type="button" class="idsControl idsButton-root idsButton-default idsButton-primary" data-size="md">처리 중 ${spinners}</button>
       </body></html>`;
       document.body.append(frame);
@@ -315,7 +314,7 @@ test('danger text consumers and inverse spinners retain contrast after a bright 
         const stage = doc.getElementById(container), background = style(stage).backgroundColor;
         for (const spinner of stage.querySelectorAll('[data-kind]')) {
           const kind = spinner.dataset.kind;
-          const foreground = kind === 'ring' ? style(spinner).borderTopColor : kind === 'nova' ? style(spinner.querySelector('path')).fill : style(spinner.firstElementChild).backgroundColor;
+          const foreground = kind === 'ring' ? style(spinner).borderTopColor : style(spinner.firstElementChild).backgroundColor;
           result.push({name:`${container} ${kind}`,kind:'spinner',foreground,background});
         }
       }
@@ -342,7 +341,7 @@ test('neutral themes keep readable text, soft field boundaries and blue focus at
       const probe=document.createElement('span'); document.body.append(probe);
       const resolve=name=>{probe.style.color=`var(${name})`; return getComputedStyle(probe).color;};
       // Package fields draw their boundary from --control-border(-hover) and their focus ring from --focus.
-      const tokens=Object.fromEntries(['--canvas','--surface','--surface-raised','--surface-hover','--surface-pressed','--text','--text-secondary','--text-muted','--text-disabled','--border','--border-strong','--border-hover','--border-subtle','--control-border','--control-border-hover','--disabled','--focus'].map(name=>[name,resolve(name)]));
+      const tokens=Object.fromEntries(['--canvas','--surface','--surface-raised','--surface-hover','--surface-pressed','--text','--text-secondary','--text-muted','--text-disabled','--border','--border-strong','--border-hover','--border-subtle','--control-border','--control-border-hover','--surface-disabled','--focus'].map(name=>[name,resolve(name)]));
       const input=document.querySelector('.site-color-surface .idsField-input');
       const result={tokens,card:getComputedStyle(input.closest('.site-color-surface')).borderTopColor};
       probe.remove();return result;

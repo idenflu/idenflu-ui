@@ -61,6 +61,7 @@ export const Segmented = React.forwardRef<
       className={segmentedClasses({ size, className })}
       role="group"
       aria-label={label}
+      aria-disabled={disabled || undefined}
       data-size={size}
     >
       {name && (

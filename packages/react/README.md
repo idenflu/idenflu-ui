@@ -2,6 +2,10 @@
 
 idenflu ui 디자인 시스템의 React 컴포넌트와 스타일입니다. React와 React DOM 18.3.1 또는 19가 필요합니다.
 
+- [문서 사이트](https://idenflu.github.io/idenflu-ui/): 컴포넌트 예제, API 표, 설치와 테마 안내
+- [변경 이력](https://github.com/idenflu/idenflu-ui/blob/main/CHANGELOG.md)과 [Releases](https://github.com/idenflu/idenflu-ui/releases): 버전별 추가·수정·호환성 변경
+- [이슈](https://github.com/idenflu/idenflu-ui/issues): 버그 신고와 개선 제안
+
 ## 라이선스
 
 이 패키지의 자체 제작 소프트웨어는 [MIT 라이선스](https://github.com/idenflu/idenflu-ui/blob/main/LICENSE)에 따라 상업적 용도를 포함해 사용할 수 있습니다. 소프트웨어의 복사본이나 상당 부분을 배포할 때 저작권 표시와 라이선스 문구를 포함해야 합니다. 함께 제공되는 서드파티 자료에는 각각의 라이선스가 적용됩니다.
@@ -45,7 +49,7 @@ npm install @idenflu/idf-ui-react
 
 ## 사용
 
-앱 진입점에서 `@idenflu/idf-ui-react/styles.css`를 불러옵니다. 이 파일에는 컴포넌트 스타일, 공통 색상·간격 변수, 폰트가 들어 있습니다. 기존 앱의 호환성을 위해 `base.css`, `tokens.css`, `fields.css`, `theme.css`, `reset.css`는 개별 경로에서 계속 제공합니다.
+앱 진입점에서 `@idenflu/idf-ui-react/styles.css`를 불러옵니다. 이 파일에는 컴포넌트 스타일, 공통 색상·간격 변수, 폰트가 들어 있습니다. 브라우저 기본 스타일을 맞추려면 선택 사항인 `normalize.css`를 그보다 먼저 불러옵니다. `base.css`, `tokens.css`, `fields.css`, `theme.css`, `reset.css`는 0.18.0에서 제거했으므로 import를 지웁니다.
 
 ```tsx
 import '@idenflu/idf-ui-react/styles.css';
@@ -72,7 +76,7 @@ import '@idenflu/idf-ui-react/styles.css';
 
 ### 스타일 조정
 
-앱의 재정의 CSS는 패키지 스타일을 모두 불러온 뒤에 적용합니다. 다크 테마는 문서 루트에 `data-theme="dark"`를 설정합니다. 패키지는 공개 CSS 변수를 기본값과 함께 읽기만 하므로 `:root`에 지정하면 앱 전체, 상위 요소에 지정하면 그 영역, `className`에 지정하면 해당 컴포넌트에만 적용됩니다. `!important`나 내부 클래스 선택자는 필요하지 않습니다.
+앱의 재정의 CSS는 패키지 스타일을 모두 불러온 뒤에 적용합니다. 다크 테마는 문서 루트나 다크로 표시할 영역에 `data-theme="dark"`를 설정하고, 스크롤바 같은 브라우저 UI도 맞추려면 앱 CSS에서 `color-scheme`을 함께 지정합니다([다크 테마 적용](https://github.com/idenflu/idenflu-ui/blob/main/docs/guides/consumer-guide.md#다크-테마-적용)). 패키지는 공개 CSS 변수를 기본값과 함께 읽기만 하므로 `:root`에 지정하면 앱 전체, 상위 요소에 지정하면 그 영역, `className`에 지정하면 해당 컴포넌트에만 적용됩니다. `!important`나 내부 클래스 선택자는 필요하지 않습니다.
 
 ```tsx
 import '@idenflu/idf-ui-react/styles.css';
@@ -86,7 +90,7 @@ import './overrides.css';
   --focus: #6d28d9;      /* 키보드 포커스 링 */
 }
 
-:root[data-theme="dark"] {
+[data-theme="dark"] {
   --focus: #c4b5fd;
 }
 
@@ -119,7 +123,7 @@ import './overrides.css';
 - 선택: `Select`, `SearchSelect`, `MultiSelect`, `Checkbox`, `Radio`, `Switch`, `Segmented`, `Chip`
 - 탐색과 정보: `Tabs`, `Tree`, `Accordion`, `List`, `Table`, `DataGrid`, `Pagination`, `Stepper`, `Card`, `Avatar`, `Icon`, `Divider`
 - 레이아웃: `Grid`, `GridItem`
-- 피드백과 오버레이: `Badge`, `Alert`, `Progress`, `Spinner`, `NovaSpinner`, `Skeleton`, `Dialog`, `Drawer`, `Toast`, `Tooltip`, `Popover`, `DropdownMenu`, `Slides`
+- 피드백과 오버레이: `Badge`, `Alert`, `Progress`, `Spinner`, `Skeleton`, `Dialog`, `Drawer`, `Toast`, `Tooltip`, `Popover`, `DropdownMenu`, `Slides`
 - 데이터 상태: `DataState`, `useDataState` (로딩·실패·빈 목록·검색 결과 없음·정상 목록)
 
 입력과 선택 컴포넌트는 React의 `value`/`onValueChange` 또는 `defaultValue`를 사용합니다. `TextField` 등 네이티브 입력 래퍼는 일반적인 `onChange`를 사용합니다. 날짜와 숫자의 `onValueChange`는 값을 확정하거나 증감할 때 호출하며 숫자는 정밀도를 유지하는 문자열을 전달합니다. `DateRangePicker`의 값은 `[시작일, 종료일]`이며 값은 `YYYY-MM-DD` 또는 `null`입니다.

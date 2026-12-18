@@ -26,7 +26,8 @@
   border: 1px solid var(--field-border, var(--control-border));
   border-radius: var(--control-radius);
   background: var(--field-bg, var(--surface-raised));
-  transition: border-color 120ms ease-in-out, box-shadow 120ms ease-in-out;
+  transition: border-color var(--motion-fast) var(--motion-easing),
+    box-shadow var(--motion-fast) var(--motion-easing);
 
   /* Input 스타일 초기화 */
   & .idsField-input {
@@ -69,7 +70,7 @@
       content: "";
       position: absolute;
       inset: -1px;
-      z-index: var(--z-focus, 1);
+      z-index: var(--z-focus);
       border-radius: inherit;
       box-shadow: inset 0 0 0 2px var(--_field-ring);
       pointer-events: none;
@@ -113,7 +114,8 @@
   color: var(--field-text, var(--text));
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
-  transition: border-color 120ms ease-in-out, box-shadow 120ms ease-in-out;
+  transition: border-color var(--motion-fast) var(--motion-easing),
+    box-shadow var(--motion-fast) var(--motion-easing);
 
   &::placeholder {
     color: var(--text-muted);
@@ -223,7 +225,9 @@
   }
 
   &:focus-visible {
-    outline: none;
+    /* The transparent outline shows in forced colors, which drop box-shadow. */
+    outline: 2px solid transparent;
+    outline-offset: -2px;
     box-shadow: inset 0 0 0 2px var(--focus);
   }
 

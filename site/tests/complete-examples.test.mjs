@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {pathToFileURL} from 'node:url';
 import {requirePackage,packageRoot,publicAliases} from '../scripts/runtime.mjs';
 import {createCompleteExamples,completeExampleEntries} from '../scripts/complete-examples.mjs';
-import {checkCompleteExamples} from '../scripts/check-complete-examples.mjs';
+import {checkCompleteExamples,checkExampleClasses,exampleClassNames} from '../scripts/check-complete-examples.mjs';
 import {collectInlineExamples} from '../scripts/inline-examples.mjs';
 
 const {build}=requirePackage('esbuild');
@@ -49,6 +49,13 @@ async function mount(route,component=components.get(route)) {
 async function click(node) {assert.ok(node);await React.act(async()=>node.click());}
 function button(node,text) {return [...node.querySelectorAll('button')].find(item=>item.textContent===text);}
 async function submit(node) {await React.act(async()=>node.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));}
+
+test('every class a complete example renders is styled by styles.css or the example styles',()=>{
+  assert.equal(checkExampleClasses(examples),15);
+  const names=exampleClassNames(examples['patterns/form/basic']);
+  for(const name of ['idenflu-ui-section','idenflu-ui-section-title','form-pattern-required','form-pattern-optional']) assert.ok(names.has(name),name);
+  assert.throws(()=>checkExampleClasses({'components/demo':'export const Demo=()=><div className={`site-only ${"x"}`} />;'}),/components\/demo: site-only/);
+});
 
 test('all complete examples typecheck against public package declarations and have no private imports',()=>{
   assert.equal(checkCompleteExamples(examples),15);

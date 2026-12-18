@@ -93,7 +93,7 @@ test('Escape closes a nonmodal dialog only after its nested popup', async () => 
   try {
     await f.render(h(Example));
     const dialog = document.querySelector('dialog');
-    const popup = dialog.querySelector('[role="region"]');
+    const popup = dialog.querySelector('.idsPopover-content[role="dialog"]');
     await act(async () => document.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true})));
     assert.equal(popup.hidden, true);
     assert.equal(dialog.open, true);

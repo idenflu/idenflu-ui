@@ -65,7 +65,7 @@ test('popover preserves trigger ref and click handler, including prevented click
     await click(button);
     assert.equal(clicks, 1);
     assert.equal(button.getAttribute('aria-expanded'), 'true');
-    assert.equal(f.node.querySelector('[role=region]').id, button.getAttribute('aria-controls'));
+    assert.equal(f.node.querySelector('.idsPopover-content[role=dialog]').id, button.getAttribute('aria-controls'));
     await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key:'Escape', bubbles:true, cancelable:true })));
     assert.equal(button.getAttribute('aria-expanded'), 'false');
     assert.equal(document.activeElement, button);

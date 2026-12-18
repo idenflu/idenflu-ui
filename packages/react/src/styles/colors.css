@@ -1,4 +1,4 @@
-/* Keep the shared palette as defaults when the transition tokens are imported. */
+/* Primitive palette. :where() keeps app :root values in charge regardless of import order. */
 :where(:root) {
   --color-white: #ffffff;
   --color-ink: #1c1c1c;
@@ -62,35 +62,46 @@
   --color-amber-700: #624219;
   --color-amber-800: #482f0f;
   --color-amber-900: #2f1d07;
+
+  /*
+   * Brand steps. Primary actions, focus and selection read these, so an app changes its
+   * brand by overriding them on :root. Info keeps the blue steps as a status color.
+   */
+  --color-brand-100: var(--color-blue-100);
+  --color-brand-200: var(--color-blue-200);
+  --color-brand-300: var(--color-blue-300);
+  --color-brand-400: var(--color-blue-400);
+  --color-brand-500: var(--color-blue-500);
+  --color-brand-600: var(--color-blue-600);
+  --color-brand-700: var(--color-blue-700);
+  --color-brand-800: var(--color-blue-800);
+  --color-brand-900: var(--color-blue-900);
 }
 
 /* Shared semantic colors. Keep each role in the same order across themes. */
 :where(:root) {
   /* Backgrounds and surfaces */
   --canvas: var(--color-white);
-  --canvas-inverse: var(--color-ink);
   --surface: var(--color-neutral-50);
   --surface-raised: var(--color-white);
-  --surface-subtle: var(--surface);
   --surface-hover: var(--color-neutral-100);
   --surface-pressed: var(--color-neutral-150);
-  --surface-selected: var(--color-blue-100);
+  --surface-selected: var(--color-brand-100);
   /*
    * One step past the selected tint. Body, secondary and Primary text stay at 4.5:1 on it,
    * so selected rows and options can be hovered or made active without changing their text.
    */
-  --surface-selected-hover: color-mix(in srgb, var(--color-blue-200) 25%, var(--color-blue-100));
+  --surface-selected-hover: color-mix(in srgb, var(--color-brand-200) 25%, var(--color-brand-100));
   --surface-disabled: var(--color-neutral-100);
+  /* Inverse surfaces carry --text-on-color. */
   --surface-inverse: var(--color-neutral-700);
   --overlay-backdrop: rgb(28 28 28 / 32%);
-  --disabled: var(--color-neutral-100);
 
   /* Text */
   --text: var(--color-ink);
   --text-secondary: var(--color-neutral-650);
   /* Muted text stays at 4.5:1 on the canvas and on the neutral surface. */
   --text-muted: var(--color-neutral-600);
-  --text-inverse: var(--color-white);
   --text-on-color: var(--color-white);
   --text-disabled: var(--color-neutral-500);
   /* Read-only values stay at 4.5:1 on the raised and filled field backgrounds, unlike disabled text. */
@@ -108,24 +119,22 @@
   --border-danger: var(--danger);
   --border-disabled: var(--color-neutral-100);
   --border-dark: var(--color-neutral-700);
-  --border-inverse: var(--color-neutral-100);
 
   /* Focus */
-  --focus: var(--color-blue-500);
+  --focus: var(--color-brand-500);
   --focus-on-danger: var(--color-red-400);
 
   /* Primary actions */
-  --primary: var(--color-blue-500);
-  --primary-hover: var(--color-blue-600);
-  --primary-pressed: var(--color-blue-700);
-  --primary-light: var(--color-blue-300);
-  --primary-lighter: var(--color-blue-200);
-  --primary-lightest: var(--color-blue-100);
+  --primary: var(--color-brand-500);
+  --primary-hover: var(--color-brand-600);
+  --primary-pressed: var(--color-brand-700);
+  --primary-light: var(--color-brand-300);
+  --primary-lighter: var(--color-brand-200);
+  --primary-lightest: var(--color-brand-100);
 
   --secondary: var(--color-neutral-100);
   --secondary-hover: var(--color-neutral-150);
   --secondary-pressed: var(--color-neutral-200);
-  --secondary-light: var(--color-neutral-300);
   --secondary-darkest: var(--color-neutral-950);
 
   /* Feedback */
@@ -152,36 +161,39 @@
   --danger-lighter: var(--color-red-200);
   --danger-lightest: var(--color-red-100);
   --danger-dark: var(--color-red-700);
+
+  /* Elevation: anchored popups, then toasts, then dialogs and drawers. */
+  --shadow-popup: 0 4px 16px rgb(0 0 0 / 10%);
+  --shadow-toast: 0 4px 16px rgb(0 0 0 / 16%);
+  --shadow-dialog: 0 16px 48px rgb(20 20 20 / 12%);
 }
 
 /*
  * Dark roles keep the light meaning: tinted surfaces stay subtle against the canvas,
  * emphasis colors move away from it, and inverse surfaces carry --text-on-color.
+ * They apply to the root or to any area marked data-theme="dark". A custom property
+ * resolves where it is declared, so roles derived from other roles are declared here
+ * again for the area.
  */
-:where(:root[data-theme="dark"]) {
+:where([data-theme="dark"]) {
   /* Backgrounds and surfaces */
   --canvas: var(--color-neutral-900);
-  --canvas-inverse: var(--color-neutral-100);
-  --inverse-canvas: var(--color-neutral-100);
   --surface: var(--color-neutral-850);
   --surface-raised: var(--color-neutral-850);
   --surface-hover: var(--color-neutral-800);
   --surface-pressed: var(--color-neutral-750);
-  --surface-selected: var(--selected-surface);
+  --surface-selected: var(--color-brand-900);
   /* Blue 800 keeps Primary text at 5.5:1 and secondary text at 4.9:1; Blue 700 would drop both below 4.5:1. */
-  --surface-selected-hover: var(--color-blue-800);
-  --selected-surface: var(--color-blue-900);
+  --surface-selected-hover: var(--color-brand-800);
   /* Disabled controls sit one step from the raised surface, mirroring Neutral 100 on the light canvas. */
   --surface-disabled: var(--color-neutral-800);
   --surface-inverse: var(--color-neutral-300);
-  --disabled: var(--color-neutral-850);
   --overlay-backdrop: rgb(0 0 0 / 64%);
 
   /* Text */
   --text: var(--color-neutral-100);
   --text-secondary: var(--color-neutral-400);
   --text-muted: var(--color-neutral-450);
-  --text-inverse: var(--color-neutral-900);
   --text-on-color: var(--color-neutral-900);
   --text-disabled: var(--color-neutral-500);
   --text-readonly: var(--color-neutral-350);
@@ -195,20 +207,26 @@
   --border-strong: var(--color-neutral-600);
   --border-hover: var(--color-neutral-450);
   --border-subtle: var(--color-neutral-800);
+  --border-accent: var(--primary);
+  --border-danger: var(--danger);
   --border-disabled: var(--color-neutral-800);
   --border-dark: var(--color-neutral-300);
-  --divider: var(--color-neutral-750);
 
   /* Focus moves to Blue 300 so the ring keeps 3:1 against the dark raised surface. */
-  --focus: var(--color-blue-300);
+  --focus: var(--color-brand-300);
   --focus-on-danger: var(--color-red-200);
 
-  /* Primary actions */
-  --primary: var(--color-blue-300);
-  --primary-hover: var(--color-blue-300);
-  --primary-pressed: var(--color-blue-400);
-  --primary-lighter: var(--color-blue-800);
-  --primary-lightest: var(--color-blue-900);
+  /*
+   * Primary actions. Hover and pressed fills lighten away from the dark canvas, so the dark
+   * --text-on-color keeps its contrast; an app --primary on the root moves them too.
+   * -light, -lighter and -lightest step toward the canvas.
+   */
+  --primary: var(--color-brand-300);
+  --primary-hover: color-mix(in srgb, var(--primary) 80%, var(--color-white));
+  --primary-pressed: color-mix(in srgb, var(--primary) 65%, var(--color-white));
+  --primary-light: var(--color-brand-700);
+  --primary-lighter: var(--color-brand-800);
+  --primary-lightest: var(--color-brand-900);
 
   --secondary: var(--color-neutral-800);
   --secondary-hover: var(--color-neutral-750);
@@ -217,25 +235,30 @@
 
   /* Feedback */
   --info: var(--color-blue-300);
-  --info-light: var(--color-blue-100);
+  --info-light: var(--color-blue-700);
   --info-lighter: var(--color-blue-800);
   --info-lightest: var(--color-blue-900);
   --info-dark: var(--color-blue-200);
   --success: var(--color-green-300);
-  --success-light: var(--color-green-100);
+  --success-light: var(--color-green-700);
   --success-lighter: var(--color-green-800);
   --success-lightest: var(--color-green-900);
   --success-dark: var(--color-green-200);
   --warning: var(--color-amber-300);
-  --warning-light: var(--color-amber-100);
+  --warning-light: var(--color-amber-700);
   --warning-lighter: var(--color-amber-800);
   --warning-lightest: var(--color-amber-900);
   --warning-dark: var(--color-amber-200);
   --danger: var(--color-red-300);
   --danger-hover: var(--color-red-400);
   --danger-pressed: var(--color-red-500);
-  --danger-light: var(--color-red-100);
+  --danger-light: var(--color-red-700);
   --danger-lighter: var(--color-red-800);
   --danger-lightest: var(--color-red-900);
   --danger-dark: var(--color-red-200);
+
+  /* Elevation: light shadows vanish on the dark canvas, so each step is denser. */
+  --shadow-popup: 0 4px 16px rgb(0 0 0 / 32%);
+  --shadow-toast: 0 4px 16px rgb(0 0 0 / 40%);
+  --shadow-dialog: 0 16px 48px rgb(0 0 0 / 40%);
 }

@@ -1,7 +1,8 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from 'react';
-import { Table, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, Alert, Badge, Button, Card, CardTitle, CardDescription, Grid, GridItem, Icon, Progress, Select, TextArea, TextField } from '@idenflu/idf-ui-react';
+import { Alert, Badge, Button, Card, CardTitle, CardDescription, Grid, GridItem, Icon, Progress, Select, TextArea, TextField } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
+import { APIReference } from './api-reference';
 
 const projects = [
   {name:'디자인 시스템', team:'프로덕트 디자인', progress:72, status:'진행 중'},
@@ -56,7 +57,7 @@ function SpacingGrid() {
       <Select label="Grid 간격" value={String(gap)} onValueChange={value => setGap(/^\d+$/.test(value) ? Number(value) : value)} options={[...[8,16,24,32].map(value => ({value:String(value),label:`${value}px`})), {value:'var(--space-06)',label:'var(--space-06) · 여백 배율 반영'}]} />
       <Select label="Grid 세로 정렬" value={alignment} onValueChange={value => setAlignment(value as typeof alignment)} options={[{value:'stretch',label:'늘이기 · stretch'},{value:'start',label:'시작 · start'},{value:'center',label:'가운데 · center'},{value:'end',label:'끝 · end'}]} />
     </Grid>
-    <Grid id="grid-spacing-preview" columns={{base:1, sm:3}} gap={gap} alignItems={alignment} style={{minHeight:240, padding:'var(--space-04)', background:'var(--surface)', border:'1px solid var(--divider)'}}>
+    <Grid id="grid-spacing-preview" columns={{base:1, sm:3}} gap={gap} alignItems={alignment} style={{minHeight:240, padding:'var(--space-04)', background:'var(--surface)', border:'1px solid var(--border-subtle)'}}>
       <div className="site-example" style={{background:'var(--field-background)'}}><h3 className="site-example-title">간단한 정보</h3><p>프로젝트 12개</p></div>
       <div className="site-example" style={{background:'var(--field-background)'}}><h3 className="site-example-title">요약과 상태</h3><p>이번 주에 4개 프로젝트를 진행하고 있습니다.</p><div><Badge color="primary">진행 중</Badge></div></div>
       <div className="site-example" style={{background:'var(--field-background)'}}><h3 className="site-example-title">다음 일정</h3><p>팀 리뷰</p><p className="site-caption">목요일 오후 2시<br />완료한 작업과 다음 계획을 공유합니다.</p><div><Badge color="warning">검토 필요</Badge></div></div>
@@ -85,16 +86,9 @@ function DashboardGrid() {
 export function GridDemos() {
   return <><ResponsiveCards /><FormGrid /><SpacingGrid /><DashboardGrid />
     <Section id="grid-reference" title="사용 기준" description="Grid는 콘텐츠 배치, GridItem은 개별 항목의 병합과 정렬을 담당합니다. div의 일반 HTML 속성·className·style·ref를 전달하며 별도 ARIA 역할을 부여하지 않습니다.">
-      <Table scrollLabel="Grid 사용 기준"><TableHeader><TableRow><TableHeaderCell scope="col">컴포넌트</TableHeaderCell><TableHeaderCell scope="col">속성</TableHeaderCell><TableHeaderCell scope="col">기본값과 용도</TableHeaderCell></TableRow></TableHeader><TableBody>
-        <TableRow><TableHeaderCell scope="row">Grid</TableHeaderCell><TableCell><code>columns</code></TableCell><TableCell>기본 1열. 양의 정수로 열 수를 지정합니다.</TableCell></TableRow>
-        <TableRow><TableHeaderCell scope="row">Grid</TableHeaderCell><TableCell><code>gap / rowGap / columnGap</code></TableCell><TableCell>gap 기본 var(--space-06), 기본 여백에서 24px입니다. Box와 같이 숫자는 px, 문자열은 CSS 길이입니다.</TableCell></TableRow>
-        <TableRow><TableHeaderCell scope="row">Grid</TableHeaderCell><TableCell><code>alignItems / justifyItems</code></TableCell><TableCell>기본 stretch. 세로·가로 방향의 항목 정렬입니다.</TableCell></TableRow>
-        <TableRow><TableHeaderCell scope="row">GridItem</TableHeaderCell><TableCell><code>colSpan / rowSpan</code></TableCell><TableCell>기본 1. colSpan="full"은 현재 Grid의 전체 열을 사용합니다.</TableCell></TableRow>
-        <TableRow><TableHeaderCell scope="row">GridItem</TableHeaderCell><TableCell><code>alignSelf / justifySelf</code></TableCell><TableCell>개별 항목의 세로·가로 정렬을 지정합니다.</TableCell></TableRow>
-      </TableBody></Table>
-      <p className="site-caption">배치 속성은 단일 값 또는 <code>{'{ base, sm, md, lg, xl }'}</code> 객체를 받습니다. sm 600px·md 900px·lg 1200px·xl 1440px부터 적용하며 생략한 구간은 앞 구간의 값을 이어받습니다. 숫자 열 병합은 현재 Grid의 열 수 안으로 제한합니다.</p>
       <p className="site-caption">문서 순서와 키보드 탐색 순서를 같은 흐름으로 유지하세요. 시각적 배치를 위해 항목의 순서를 바꾸지 않습니다. 검색·정렬·선택 등 표 기능이 필요한 경우 DataGrid를 사용합니다.</p>
     </Section>
+    <APIReference />
   </>;
 }
 

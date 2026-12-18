@@ -31,17 +31,17 @@ npm run test:react-compat -- --react=19.2.0
 
 `tests/style-overrides.spec.js`는 공개 `styles.css`와 앱 CSS만으로 전역·영역·개별·`classNames` 재정의를 라이트·다크에서 비교하고 호버·눌림·키보드 포커스·오류·비활성 표시를 검사합니다. 패키지의 `tests/style-tokens.test.mjs`는 대체된 변수 이름이 남지 않았는지, 공개 변수를 요소에 선언하지 않는지 확인합니다.
 
-`tests/css-isolation.spec.js`와 `tests/package-style-contracts.spec.js`는 문서 CSS와 선택적 `reset.css` 없이 공개 패키지 CSS만 불러옵니다. 외부 앱의 글꼴·기본 여백이 있는 환경에서 컴포넌트별 글꼴·크기, 도움말·오류·비활성 상태, Dialog·Drawer 영역, 팝업 안의 컨트롤과 Spinner 크기를 라이트·다크·모바일에서 검사합니다. 패키지 스타일 토큰 검사도 `reset.css`의 선언에 의존할 수 없도록 분리합니다.
+`tests/css-isolation.spec.js`와 `tests/package-style-contracts.spec.js`는 문서 CSS 없이 공개 패키지 CSS만 불러옵니다. 외부 앱의 글꼴·기본 여백이 있는 환경에서 컴포넌트별 글꼴·크기, 도움말·오류·비활성 상태, Dialog·Drawer 영역, 팝업 안의 컨트롤과 Spinner 크기를 라이트·다크·모바일에서 검사합니다. 패키지 스타일 토큰 검사는 선택 사항인 `normalize.css`의 선언에 의존할 수 없도록 분리합니다.
 
 정적 검사, 라이브러리·문서 검사와 라이트·다크·320px 브라우저 회귀를 각각 실행합니다.
 
 브라우저 검사는 한 번에 하나씩 실행합니다. 모든 Playwright 설정이 같은 `test-results/`를 쓰므로 동시에 실행하면 다른 실행이 결과 폴더를 지워 trace 첨부가 실패합니다. 로컬 실행은 `127.0.0.1:4173`에 이미 떠 있는 서버를 재사용합니다. 다른 브랜치나 worktree의 개발 서버가 그 주소를 쓰고 있으면 그 화면을 검사하므로 먼저 종료합니다.
 
-`npm run test:package`는 패키지를 빌드하고 실제 `npm pack` 결과를 저장소 밖 임시 프로젝트에 설치합니다. 공개 ESM·CJS와 아이콘 import, TypeScript의 ESM·CJS 선언, CSS·폰트·SVG 번들, SSR·hydration을 검사합니다. 스타일 번들은 권장 `styles.css`만 불러온 앱과 호환 경로(`normalize.css`, `tokens.css`, `base.css`, `fields.css`, `theme.css`)를 함께 불러온 앱으로 나눕니다. 권장 앱에는 호환 CSS가 들어가지 않고 폰트 파일과 인라인 아이콘이 포함되어야 합니다. 이어서 Button 단독, Button·TextField·Select 폼, DataGrid 앱을 브라우저용 ESM·ES2022·minify 조건으로 묶어 JS gzip 크기와 실제 출력에 남은 모듈·컴포넌트 클래스를 출력합니다. Button 단독 앱에 다른 컴포넌트 클래스가 남거나 폼 앱에 피커·Dialog·Tree·DataGrid가 들어가면 실패하고, 트리 셰이킹한 Button과 아이콘을 설치한 React 버전으로 서버 렌더링합니다. 패키지 단위 검사의 `tests/tree-shaking.test.mjs`도 빌드한 `dist/`로 같은 조건을 확인합니다. 패키지 빌드는 모듈 최상위의 React `forwardRef`·`memo`·`createContext`와 `cva` 호출에만 순수 호출 주석을 붙이며 소스 파일은 바꾸지 않습니다([`pure-calls.mjs`](../../packages/react/scripts/pure-calls.mjs)). 런타임 의존성은 npm으로 설치하며 워크스페이스 소스를 복사하거나 alias로 연결하지 않습니다. 임시 프로젝트는 종료 후 제거합니다. 이미 빌드했다면 `npm run test:package -- --skip-build`로 실행합니다. 최초 설치에는 npm 레지스트리 접근이 필요합니다.
+`npm run test:package`는 패키지를 빌드하고 실제 `npm pack` 결과를 저장소 밖 임시 프로젝트에 설치합니다. 공개 ESM·CJS와 아이콘 import, TypeScript의 ESM·CJS 선언, CSS·폰트·SVG 번들, SSR·hydration을 검사합니다. 스타일 번들은 권장 `styles.css`만 불러온 앱과 `normalize.css`를 함께 불러온 앱으로 나눕니다. 권장 앱에는 `styles.css`만 들어가고 폰트 파일과 인라인 아이콘이 포함되어야 합니다. 0.18.0에서 제거한 `tokens.css` 등 단독 CSS는 배포 파일과 `exports`에 없어야 합니다. 이어서 Button 단독, Button·TextField·Select 폼, DataGrid 앱을 브라우저용 ESM·ES2022·minify 조건으로 묶어 JS gzip 크기와 실제 출력에 남은 모듈·컴포넌트 클래스를 출력합니다. Button 단독 앱에 다른 컴포넌트 클래스가 남거나 폼 앱에 피커·Dialog·Tree·DataGrid가 들어가면 실패하고, 트리 셰이킹한 Button과 아이콘을 설치한 React 버전으로 서버 렌더링합니다. 패키지 단위 검사의 `tests/tree-shaking.test.mjs`도 빌드한 `dist/`로 같은 조건을 확인합니다. 패키지 빌드는 모듈 최상위의 React `forwardRef`·`memo`·`createContext`와 `cva` 호출에만 순수 호출 주석을 붙이며 소스 파일은 바꾸지 않습니다([`pure-calls.mjs`](../../packages/react/scripts/pure-calls.mjs)). 런타임 의존성은 npm으로 설치하며 워크스페이스 소스를 복사하거나 alias로 연결하지 않습니다. 임시 프로젝트는 종료 후 제거합니다. 이미 빌드했다면 `npm run test:package -- --skip-build`로 실행합니다. 최초 설치에는 npm 레지스트리 접근이 필요합니다.
 
 패키지 배포 파일의 목록만 확인하려면 `npm pack ./packages/react --dry-run`을 사용합니다.
 
-`npm run check`에는 패키지 CSS 입력 누락·중복, 문서 사이트 없이 사용하는 토큰·에셋 경로 검사와 생성 문서의 일치 검사가 포함됩니다. React 참조의 첫 색상 표는 `styles.css`의 색상 입력(`packages/react/src/styles/`)에서, 호환 표는 제거 예정 산출물인 `packages/react/src/styles/tokens.css`에서 생성합니다. 호환 표 생성만 `tokens.css`를 읽으며 이 파일은 컴포넌트 개발 참조가 아닙니다. 문서 사이트 사용 안내의 문서 수와 분류별 수는 `routes.json`에서 생성합니다. 색상이나 문서 경로를 바꾼 뒤에는 `npm run docs:tokens`로 생성 구간을 갱신하고, `npm run check:tokens`로 이 항목만 확인할 수 있습니다. `tests/token-docs.spec.js`는 빌드한 `styles.css`만 불러온 화면과 `tokens.css`를 함께 불러온 화면에서 두 테마의 계산값을 각 표와 비교합니다. 참조 제외 기준은 [deprecated 스타일](deprecated-styles.md)입니다.
+`npm run check`에는 패키지 CSS 입력 누락·중복, 문서 사이트 없이 사용하는 토큰·에셋 경로 검사와 생성 문서의 일치 검사가 포함됩니다. 토큰 검사는 대체값이 있는 `var(--x, …)`도 확인합니다. 패키지가 선언하지 않는 변수는 공개 재정의 변수, 컴포넌트가 실행 중에 쓰는 값, 호환용 변수로 나눠 [스타일 검사](../../packages/react/scripts/check-styles.mjs)의 `undeclaredTokens`에 이유와 함께 등록합니다. 공개 재정의 변수는 문서에 설명이 있어야 하고, 더 이상 읽지 않거나 패키지가 선언하게 된 항목은 검사에서 실패합니다. React 참조의 색상 표는 `styles.css`의 색상 입력(`packages/react/src/styles/`)에서 생성합니다. 문서 사이트 사용 안내의 문서 수와 분류별 수는 `routes.json`에서 생성합니다. 색상이나 문서 경로를 바꾼 뒤에는 `npm run docs:tokens`로 생성 구간을 갱신하고, `npm run check:tokens`로 이 항목만 확인할 수 있습니다. `tests/token-docs.spec.js`는 빌드한 `styles.css`만 불러온 화면에서 두 테마의 계산값을 표와 비교합니다. 제거한 단독 CSS는 [제거한 스타일](deprecated-styles.md)을 확인합니다.
 
 공개 API 문서는 빌드한 `packages/react/dist/index.d.ts`에서 추출한 타입과 실제 문서 사이트 속성 표를 비교합니다. 현재 선택·숫자·날짜·시간·일시 입력과 DataGrid 관련 타입을 검사합니다. API 변경 후에는 React 패키지를 빌드하고 `npm run docs:api`로 생성 자료를 갱신한 뒤 문서 표의 설명·기본값과 변경 내용을 검토합니다. `npm run check:api`는 소스와 공개 선언의 일치, 생성 자료의 최신 여부와 문서 속성·타입·필수 여부·누락을 검사합니다. 기본값·동작 설명은 수기로 관리하며 자동 검증 대상이 아닙니다. 문서 전체 타입 검사는 루트의 `npm run site:check`로 실행합니다. 문서 검사 도구와 복사 예제 생성기는 `site/scripts/`에서 관리합니다.
 
@@ -76,12 +76,12 @@ npm run test:visual -- --update-snapshots
 
 ## 품질 CI
 
-[Design system quality](../../.github/workflows/quality.yml)는 `main` 푸시와 `main`에서의 수동 실행에 같은 핵심 검사를 적용합니다. 작업은 `verify` 하나이며 새 커밋이 도착하면 이전 실행을 취소합니다. `dev` 푸시와 PR에서는 자동 실행하지 않습니다.
+[Design system quality](../../.github/workflows/quality.yml)는 `dev`·`main` 푸시, 두 브랜치를 대상으로 한 PR과 수동 실행에 같은 핵심 검사를 적용합니다. 작업은 `verify` 하나이며 같은 브랜치나 PR에 새 커밋이 도착하면 이전 실행을 취소합니다. `main` 푸시의 검사가 성공해야 [Pages가 배포](deployment.md#github-pages-배포)되고, 패키지 게시는 `main` 푸시 또는 `main` 수동 실행의 성공만 인정합니다.
 
 - 저장소 정적 검사, React 타입, 루트·React·문서 사이트 단위 검사, 문서 사이트 빌드·타입과 API 표 검사를 실행합니다. 패키지 단위 검사는 사이트 빌드가 생성한 공개 패키지로 `test:unit`을 실행합니다.
 - Chromium에서 배포본의 문서 검색, Select 조작, 테마 전환·복원, 320px 메뉴와 가로 넘침을 검사합니다. 공개 스타일의 Button, TextField·NumberField, Select, DropdownMenu, Dialog·Drawer, DataGrid, Popover도 확인합니다.
 - [핵심 검사 설정](../../playwright.smoke.config.cjs)은 `@smoke`를 데스크톱에서, `@smokeMobile`을 320px에서 실행합니다. 실패 시 브라우저 보고서와 추적 파일을 7일간 보관합니다.
-- 전체 문서 사이트 회귀, 다크·모바일 전체 검사, Firefox·WebKit은 로컬 검사로 유지합니다. 별도 전체 검사 워크플로나 정기 실행은 없습니다.
+- 아래 전체 브라우저 검사는 로컬 검사로 유지합니다. 별도 전체 검사 워크플로나 정기 실행은 없습니다.
 
 저장소 루트에서 CI의 핵심 브라우저 검사를 재현할 수 있습니다. 빌드된 파일을 제공하는 정적 서버가 자동으로 실행됩니다.
 
@@ -90,6 +90,29 @@ npm run build
 npx playwright install --only-shell chromium
 npm run test:smoke
 ```
+
+### CI에서 실행하지 않는 브라우저 검사
+
+| 검사 | 명령 | 테스트 수 | 실행 위치 |
+| --- | --- | --- | --- |
+| 기본 브라우저 회귀 | `npm run test:browser` | 317 | 로컬 |
+| 문서 사이트 회귀 | `npx playwright test --config site/playwright.config.cjs` | 666 | 로컬 |
+| 브라우저 엔진 호환 | `npm run test:compat` | 15 | 로컬 |
+| 시각 회귀 | `npm run test:visual` | 2 | 로컬 macOS |
+
+CI 러너(`ubuntu-latest`)에서 통과를 확인한 검사만 CI에 추가합니다. 위 검사는 macOS에서만 검증했고, Linux의 글꼴·렌더링·타이밍 차이로 실패하면 관련 없는 PR과 Pages 배포까지 막으므로 확인 전에는 연결하지 않습니다. 시각 회귀의 기준 이미지는 `darwin`만 있어 Linux에서는 비교할 기준이 없습니다. Linux 기준 이미지는 Linux에서 생성하고 [시각 비교 기준](../../tests/visual/README.md)대로 검토한 뒤 추가합니다.
+
+CI에 추가하기 전에 저장소의 Playwright와 같은 버전의 [공식 Linux 이미지](https://playwright.dev/docs/docker)에서 실행합니다. 호스트의 `node_modules`를 Linux용으로 덮어쓰지 않도록 소스를 컨테이너 안에 복사합니다.
+
+```sh
+docker run --rm --ipc=host -v "$PWD":/src:ro mcr.microsoft.com/playwright:v1.64.1-noble bash -c '
+  mkdir /work && tar -C /src --exclude=node_modules --exclude=.git -cf - . | tar -C /work -xf - && cd /work &&
+  npm ci && npm --prefix packages/react ci && npm run build && npm run test:browser'
+```
+
+마지막 명령을 바꿔 다른 검사도 같은 방식으로 확인합니다. 두 번 이상 연속으로 통과하고 실행 시간이 CI 제한 안에 들어오면 품질 CI에 별도 작업으로 추가합니다.
+
+## 패키지 게시 검사
 
 [Publish React package](../../.github/workflows/publish-react.yml)는 대상 `main` 커밋의 품질 검사 성공을 확인합니다. 버전이 반영된 패키지를 문서가 없는 임시 폴더에서 빌드하고 한 번만 포장합니다. 같은 파일을 React 18.3.1과 19.2.0 앱에 각각 설치해 두 검사 모두 통과한 파일만 게시합니다. 로컬에서는 아래 명령으로 현재 작업본의 격리 빌드와 두 버전의 설치 검사를 실행할 수 있습니다. 버전 변경과 게시는 수행하지 않습니다.
 

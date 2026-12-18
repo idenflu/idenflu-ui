@@ -4,8 +4,10 @@ import { XIcon } from "../../icons";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { type FieldClassNames } from "../../shared/field-types";
 import { hasFieldError } from "../../shared/field-error";
+import { useControlFormReset } from "../../shared/use-control-form-reset";
 import { Divider } from "../divider/Divider";
 import { IconButton } from "../icon-button/IconButton";
+import { useLocale } from "../locale/LocaleProvider";
 
 export interface FileUploadProps
   extends Omit<
@@ -73,8 +75,8 @@ export const FileUpload = React.forwardRef<
   HTMLInputElement,
   FileUploadProps
 >(function FileUpload({
-  label = "첨부 파일",
-  triggerLabel = "파일 선택",
+  label: labelProp,
+  triggerLabel: triggerLabelProp,
   hideLabel = false,
   labelPosition = "top",
   helperText,
@@ -93,6 +95,9 @@ export const FileUpload = React.forwardRef<
   "aria-invalid": ariaInvalid,
   ...props
 }, ref) {
+  const text = useLocale().messages.fileUpload;
+  const label = labelProp ?? text.label;
+  const triggerLabel = triggerLabelProp ?? text.trigger;
   const generatedId = React.useId();
   const id = providedId || generatedId;
   const input = React.useRef<HTMLInputElement>(null);
@@ -129,10 +134,8 @@ export const FileUpload = React.forwardRef<
     setInternalFiles(next);
     onFilesChange?.(next);
   };
-  const latest = React.useRef({ controlled, files, onFilesChange });
   // The submitted input.files, the list and the callbacks describe one selection.
   React.useEffect(() => {
-    latest.current = { controlled, files, onFilesChange };
     if (!input.current) return;
     setInputFiles(input.current, files);
     if (storedValidation && !validation) {
@@ -140,29 +143,13 @@ export const FileUpload = React.forwardRef<
       setValidation(null);
     }
   });
-  React.useEffect(() => {
-    const form = input.current?.form;
-    if (!form) return;
-    let active = true;
-    const reset = (event: Event) => {
-      queueMicrotask(() => {
-        if (active && !event.defaultPrevented) {
-          input.current?.setCustomValidity("");
-          setValidation(null);
-          setInternalFiles([]);
-          // Uncontrolled resets stay silent as before; a controlled owner must clear its files.
-          const current = latest.current;
-          if (current.controlled && current.files.length)
-            current.onFilesChange?.([]);
-        }
-      });
-    };
-    form.addEventListener("reset", reset);
-    return () => {
-      active = false;
-      form.removeEventListener("reset", reset);
-    };
-  }, []);
+  useControlFormReset(input, () => {
+    input.current?.setCustomValidity("");
+    setValidation(null);
+    setInternalFiles([]);
+    // Uncontrolled resets stay silent as before; a controlled owner must clear its files.
+    if (controlled && files.length) onFilesChange?.([]);
+  });
   const validate = (next: File[]) => {
     const accept = (props.accept || "")
       .split(",")
@@ -178,9 +165,9 @@ export const FileUpload = React.forwardRef<
           : file.type.toLowerCase() === token
       );
     const message = next.some((file) => !matches(file))
-      ? "지원하지 않는 파일 형식입니다."
+      ? text.unsupportedType
       : maxSizeBytes != null && next.some((file) => file.size > maxSizeBytes)
-      ? "파일 크기가 허용 범위를 초과합니다."
+      ? text.tooLarge
       : "";
     const element = input.current;
     if (!message) {
@@ -198,7 +185,7 @@ export const FileUpload = React.forwardRef<
       element?.setCustomValidity("");
       setValidation({
         message: files.length
-          ? `${message} 기존 파일 ${files.length}개를 유지합니다.`
+          ? text.keepExisting(message, files.length)
           : message,
         keep: true,
         files,
@@ -289,7 +276,7 @@ export const FileUpload = React.forwardRef<
               />
             </span>
             <p className="idsFileUpload-dragHint" aria-live="polite">
-              {showDragHint ? "마우스를 놓으면 파일이 업로드 됩니다." : null}
+              {showDragHint ? text.dropHint : null}
             </p>
           </div>
           {files.length > 0 && (
@@ -301,7 +288,7 @@ export const FileUpload = React.forwardRef<
               />
               <ul
                 className="idsFileUpload-result"
-                aria-label="선택한 파일"
+                aria-label={text.selectedFiles}
                 role="list"
               >
                 {files.map((file, index) => (
@@ -314,7 +301,7 @@ export const FileUpload = React.forwardRef<
                     </strong>
                     <IconButton
                       className="idsFileUpload-remove"
-                      label={`${file.name} 제거`}
+                      label={text.remove(file.name)}
                       color="danger"
                       size="sm"
                       disabled={disabled}

@@ -3,6 +3,7 @@ import { type Size } from '../../shared/types';
 import { type SelectOption } from './Select';
 import { Badge } from '../badge/Badge';
 import { Chip } from '../chip/Chip';
+import { useLocale } from '../locale/LocaleProvider';
 
 const useClientLayoutEffect = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 function tagLimit(value: number | 'responsive' | undefined) {
@@ -29,6 +30,7 @@ interface InlineSelectTagsProps {
 }
 
 export function InlineSelectTags({label, placeholder, options, size, disabled, readOnly, maxVisibleTags, open, listId, valuesOpen = false, valuesId, onValuesOpenChange, onRemove, onOpen, onFocusControl}: InlineSelectTagsProps) {
+  const text = useLocale().messages.select;
   const host = React.useRef<HTMLDivElement>(null);
   const measure = React.useRef<HTMLDivElement>(null);
   const focusControl = React.useRef(onFocusControl);
@@ -86,7 +88,7 @@ export function InlineSelectTags({label, placeholder, options, size, disabled, r
     win.addEventListener('resize', update);
     void element.ownerDocument.fonts?.ready.then(update);
     return () => { active = false; observer?.disconnect(); win.removeEventListener('resize', update); };
-  }, [options, limit, disabled]);
+  }, [options, limit, disabled, text]);
 
   const renderTag = (option: SelectOption, index?: number) => {
     const className = index === undefined ? "idsSelect-tagMetric" : "idsSelect-tag";
@@ -104,7 +106,7 @@ export function InlineSelectTags({label, placeholder, options, size, disabled, r
         className={className}
         size={size}
         closable
-        removeLabel={`${option.label} 제거`}
+        removeLabel={text.removeOption(option.label)}
         disabled={index === undefined || disabled || option.disabled}
         data-selected-tag-index={index}
         onRemove={index === undefined ? undefined : () => onRemove(option.value)}
@@ -117,8 +119,8 @@ export function InlineSelectTags({label, placeholder, options, size, disabled, r
   const renderMore = (count: number, measuring = false) => {
     const className = measuring ? "idsSelect-moreMetric" : "idsSelect-more";
     const metric = measuring ? "" : undefined;
-    const content = `+${count}개`;
-    const name = `${label} 선택 항목 ${count}개 더 보기`;
+    const content = text.moreTags(count);
+    const name = text.moreTagsLabel(label, count);
 
     // The read-only count is a disclosure button: it lists the values without opening the combobox.
     return readOnly ? (
@@ -153,7 +155,7 @@ export function InlineSelectTags({label, placeholder, options, size, disabled, r
   };
 
   return (
-    <div ref={host} className="idsSelect-tags" data-overflow={hiddenCount ? "" : undefined} role="group" aria-label={`${label} 선택 항목`}>
+    <div ref={host} className="idsSelect-tags" data-overflow={hiddenCount ? "" : undefined} role="group" aria-label={text.selectedGroup(label)}>
       {options.length ? (
         options.slice(0, visibleCount).map((option, index) => (
           <React.Fragment key={option.value}>{renderTag(option, index)}</React.Fragment>

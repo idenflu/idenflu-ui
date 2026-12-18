@@ -71,7 +71,7 @@ test('hidden columns release flexible space and pinned offsets survive narrow ho
   await waitForResponsiveSizing(grid);
   const before = await layout(grid);
   await grid.getByRole('button',{name:'표시 열',exact:true}).click();
-  await grid.getByRole('region',{name:'반응형 열 너비 데이터그리드 표시 열',exact:true}).getByRole('checkbox',{name:'담당자',exact:true}).uncheck();
+  await grid.getByRole('dialog',{name:'반응형 열 너비 데이터그리드 표시 열',exact:true}).getByRole('checkbox',{name:'담당자',exact:true}).uncheck();
   await grid.getByRole('button',{name:'표시 열',exact:true}).click();
   await expect(grid.locator('colgroup col')).toHaveCount(4);
   await expect.poll(async () => {
@@ -82,7 +82,7 @@ test('hidden columns release flexible space and pinned offsets survive narrow ho
   if (after.available > 582) expect(after.widths[1]).toBeGreaterThan(before.widths[1]);
 
   await grid.getByRole('button',{name:'표시 열',exact:true}).click();
-  await grid.getByRole('region',{name:'반응형 열 너비 데이터그리드 표시 열',exact:true}).getByRole('checkbox',{name:'담당자',exact:true}).check();
+  await grid.getByRole('dialog',{name:'반응형 열 너비 데이터그리드 표시 열',exact:true}).getByRole('checkbox',{name:'담당자',exact:true}).check();
   await grid.getByRole('button',{name:'표시 열',exact:true}).click();
   await previewMode(page,'480px').click();
   await expect.poll(async () => (await layout(grid)).table).toBe(582);

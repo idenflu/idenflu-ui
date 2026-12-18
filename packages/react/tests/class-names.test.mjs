@@ -209,3 +209,17 @@ test('classNames accepts only the documented keys for each component', () => {
     getCanonicalFileName: file => file, getCurrentDirectory: () => process.cwd(), getNewLine: () => '\n',
   }));
 });
+
+test('slot components add className after their package class and render nothing extra without it', async () => {
+  const { AlertTitle, AlertDescription, SlideTitle, SlideDescription } = await import('../dist/index.js');
+  const { CheckCircleIcon } = await import('../dist/icons/index.js');
+  const markup = element => renderToStaticMarkup(element);
+  for (const [component, base] of [[AlertTitle, 'idsAlert-title'], [AlertDescription, 'idsAlert-description'], [SlideTitle, 'idsSlides-title'], [SlideDescription, 'idsSlides-description']]) {
+    assert.match(markup(h(component, null, '내용')), new RegExp(`class="${base}"`), base);
+    assert.match(markup(h(component, { className: '' }, '내용')), new RegExp(`class="${base}"`), `${base} with an empty className`);
+    assert.match(markup(h(component, { className: 'app-slot' }, '내용')), new RegExp(`class="${base} app-slot"`), `${base} with className`);
+  }
+  assert.match(markup(h(CheckCircleIcon)), /class="idsIcon"/);
+  assert.match(markup(h(CheckCircleIcon, { className: '' })), /class="idsIcon"/);
+  assert.match(markup(h(CheckCircleIcon, { className: 'app-icon' })), /class="idsIcon app-icon"/);
+});

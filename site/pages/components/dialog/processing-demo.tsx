@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Icon, NovaSpinner, Progress } from '@idenflu/idf-ui-react';
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Icon, Progress, Spinner } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 
 type Operation = 'sync' | 'batch' | 'blocking';
@@ -43,7 +43,7 @@ export function ProcessingDialogDemo() {
     <div className="site-sample-grid">
       <div className="site-example">
         <h3 className="site-example-title">스피너형</h3>
-        <p className="site-caption">NOVA 스피너와 상태 메시지로 처리 중임을 알립니다.</p>
+        <p className="site-caption">스피너와 상태 메시지로 처리 중임을 알립니다.</p>
         <div className="site-row"><Button variant="outline" onClick={() => start('sync')}>동기화 시작</Button></div>
       </div>
       <div className="site-example">
@@ -65,7 +65,7 @@ export function ProcessingDialogDemo() {
         <p id={`${id}-description`}>{operation === 'batch' ? '120개 프로젝트의 상태를 순서대로 갱신합니다.' : blocking ? '워크스페이스의 변경사항을 반영합니다.' : '워크스페이스 데이터를 최신 상태로 맞춥니다.'}</p>
         <div className="site-processing-state">
           <div className={`site-processing-visual${complete ? ' is-complete' : ''}`} aria-hidden="true">
-            {complete ? <Icon name="check" /> : <NovaSpinner size={56} />}
+            {complete ? <Icon name="check" /> : <Spinner size="lg" />}
           </div>
           <div className="site-processing-message" role="status" aria-atomic="true">
             <strong>{complete ? '처리를 완료했습니다' : operation === 'batch' ? '프로젝트를 처리하고 있습니다' : blocking ? '변경사항을 적용하고 있습니다' : '데이터를 동기화하고 있습니다'}</strong>

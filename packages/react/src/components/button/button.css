@@ -12,7 +12,8 @@
   min-height: var(--control-height);
   overflow-wrap: anywhere;
   padding: 0 var(--control-padding-inline);
-  transition: background-color 120ms ease-in-out, color 120ms ease-in-out;
+  transition: background-color var(--motion-fast) var(--motion-easing),
+    color var(--motion-fast) var(--motion-easing);
   width: fit-content;
   max-width: 100%;
   word-break: keep-all;
@@ -93,27 +94,19 @@
 }
 
 /*
- * Dark primary shares one token for its fill and hover, so the fill lightens
- * away from the dark canvas instead. Dark tints start between the lightest and
- * lighter steps, and the light accent label already reads on the pressed tint.
+ * Dark primary fills lighten through --primary-hover and --primary-pressed.
+ * Dark tints start between the lightest and lighter steps, and the light
+ * accent label already reads on the pressed tint.
  */
-:where(:root[data-theme="dark"]) .idsButton-primary {
+:where([data-theme="dark"]) .idsButton-primary {
   --_button-text-pressed: var(--button-text-pressed, var(--_button-text));
-  --_button-bg-hover: var(
-    --button-bg-hover,
-    color-mix(in srgb, var(--primary) 80%, var(--color-white))
-  );
-  --_button-bg-pressed: var(
-    --button-bg-pressed,
-    color-mix(in srgb, var(--primary) 65%, var(--color-white))
-  );
   --_button-tint-hover: var(
     --button-tint-hover,
     color-mix(in srgb, var(--primary-lightest) 75%, var(--primary-lighter))
   );
 }
 
-:where(:root[data-theme="dark"]) .idsButton-danger {
+:where([data-theme="dark"]) .idsButton-danger {
   --_button-text-pressed: var(--button-text-pressed, var(--_button-text));
   --_button-tint-hover: var(
     --button-tint-hover,
@@ -126,7 +119,7 @@
  * 4.5:1. The low specificity lets rules that recolor the fill and
  * --text-on-color together keep their own pair, and --button-text still wins.
  */
-:where(:root[data-theme="dark"])
+:where([data-theme="dark"])
   .idsButton-danger:where(.idsButton-default):active:not(:disabled) {
   --text-on-color: var(--color-white);
 }
@@ -149,7 +142,7 @@
    * follow the current label instead, including --button-text and the pressed
    * label. Other content keeps the inherited --text-on-color.
    */
-  & :where(.idsSpinner-inverse, .idsNovaSpinner-inverse) {
+  & :where(.idsSpinner-inverse) {
     --text-on-color: currentColor;
   }
 
@@ -165,7 +158,7 @@
   }
 
   &:disabled {
-    background: var(--disabled);
+    background: var(--surface-disabled);
   }
 }
 

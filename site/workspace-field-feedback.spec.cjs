@@ -5,7 +5,7 @@ const panel=page=>page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hid
 
 async function navigate(page,label,isMobile){
   if(isMobile)await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();
-  await page.locator('.layout-tree-navigation:visible').getByRole('button',{name:label,exact:true}).click();
+  await page.locator('.layout-tree-navigation:visible').getByRole('treeitem',{name:label,exact:true}).click();
 }
 
 test('workspace settings connect select help and focus the field that needs correction',{tag:'@mobile'},async({page,isMobile})=>{

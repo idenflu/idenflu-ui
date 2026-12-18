@@ -21,6 +21,8 @@ export function APIReference() {
           ["name", "undefined", "폼에 제출할 숨은 입력의 이름입니다."],
           ["disabled", "false", "그룹의 모든 옵션을 비활성화하고 폼 제출에서 제외합니다."],
           ["ref", "undefined", "버튼 그룹 div를 가리킵니다."],
+          ["size", "상위 컨트롤 크기", "sm·md·lg 높이입니다. 지정하지 않으면 상위 컨트롤 크기를 따릅니다."],
+          ["className", "undefined", "그룹 루트에 추가할 클래스입니다."],
         ]}
       />
       <ReferenceTable

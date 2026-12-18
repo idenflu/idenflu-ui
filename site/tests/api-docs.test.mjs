@@ -8,8 +8,8 @@ import {pathToFileURL} from 'node:url';
 import {packageRoot, repositoryRoot, siteRoot} from '../scripts/runtime.mjs';
 import {
   apiMetadataPath, assertDeclarationsCurrent, assertMetadataCurrent,
-  canonicalType, checkAPIDocuments, collectPublicAPI,
-  validateAPICoverage, validateAPIDocument,
+  canonicalType, checkAPIDocuments, collectMissingOwnProperties, collectPublicAPI,
+  validateAPICoverage, validateAPIDocument, validateContractCompleteness,
 } from '../scripts/check-api-docs.mjs';
 
 
@@ -99,6 +99,16 @@ test('property tables cannot reintroduce handwritten types and editorial default
   const first = validateAPIDocument('<ReferenceTable contracts="Widget" rows={[["value", "서술 기본값", "설명"]]} />', metadata);
   const second = validateAPIDocument('<ReferenceTable contracts="Widget" rows={[["value", "다른 서술", "수정한 설명"]]} />', metadata);
   assert.deepEqual(first.documented, second.documented);
+});
+
+test('a Pick contract must list every prop the component declares, not inherited HTML attributes', () => {
+  assert.deepEqual(collectMissingOwnProperties(), []);
+  const definitions = {Alert: "Pick<ComponentProps<typeof UI.Alert>, 'action' | 'role'>"};
+  const missing = collectMissingOwnProperties({definitions, exclusions: {}});
+  assert.deepEqual(missing, ['Alert.icon', 'Alert.severity', 'Alert.variant']);
+  assert.ok(!missing.some(name => /Alert\.(id|title|onClick|className)$/.test(name)));
+  assert.deepEqual(collectMissingOwnProperties({definitions, exclusions: {Alert: {icon: 'reason', severity: 'reason', variant: 'reason'}}}), []);
+  assert.throws(() => validateContractCompleteness(missing), /Alert\.severity/);
 });
 
 test('union normalization ignores order but preserves nullability and nested function types', () => {

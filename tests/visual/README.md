@@ -2,7 +2,8 @@
 
 - 최초 검토 환경: macOS 27.0.1, Apple Silicon, Playwright 1.64.1
 - 브라우저: Playwright Chromium revision 1248, headless, DPR 1
-- 화면: 1080 × 1000, 라이트·다크, 저장소의 Pretendard WOFF2
+- 화면: 1080 × 1000, 라이트·다크, 패키지의 PretendardVariable WOFF2를 400·600 두
+  굵기로 고정
 - 대상: 제목·설명·보조 작업 헤더, 기본·위험 아웃라인·비활성 버튼, 반전 배지,
   도움말·오류 입력, 선택·숫자·날짜·시간 입력, 데이터그리드
 

@@ -3,7 +3,7 @@ const sample='/index.html?layout=sidebar';
 const panel=page=>page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
 async function navigate(page,label,isMobile){
   if(isMobile)await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();
-  await page.locator('.layout-tree-navigation:visible').getByRole('button',{name:label,exact:true}).click();
+  await page.locator('.layout-tree-navigation:visible').getByRole('treeitem',{name:label,exact:true}).click();
 }
 
 test('workspace breadcrumbs follow the menu hierarchy in both styles and project details',async({page,isMobile})=>{

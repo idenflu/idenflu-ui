@@ -28,8 +28,8 @@ test('representative components retain their reviewed appearance', async ({ page
     <link rel="stylesheet" href="/packages/react/dist/normalize.css">
     <link rel="stylesheet" href="/packages/react/dist/styles.css">
     <style>
-      @font-face {font-family:VisualPretendard;src:url('/packages/react/assets/fonts/Pretendard-Regular.woff2')}
-      @font-face {font-family:VisualPretendard;src:url('/packages/react/assets/fonts/Pretendard-SemiBold.woff2');font-weight:600}
+      @font-face {font-family:VisualPretendard;src:url('/packages/react/assets/fonts/PretendardVariable.woff2');font-weight:400}
+      @font-face {font-family:VisualPretendard;src:url('/packages/react/assets/fonts/PretendardVariable.woff2');font-weight:600}
       :root {--font-family-body:VisualPretendard,sans-serif}
       #sheet {width:1000px;padding:28px;background:var(--canvas);color:var(--text)}
       h1 {font-size:24px;line-height:32px;margin:0 0 24px} h2 {font-size:16px;line-height:24px;margin:0 0 16px}

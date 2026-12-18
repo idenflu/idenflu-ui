@@ -1,5 +1,4 @@
 const { test, expect } = require('@playwright/test');
-const { React, C, h, renderToStaticMarkup } = require('./fixtures/package-style-cases.cjs');
 const { buildSync } = require('../packages/react/node_modules/esbuild');
 const { resolve } = require('node:path');
 
@@ -115,50 +114,4 @@ test('DataState search and action match standalone TextField and Button in every
   await expect(root).toHaveAttribute('data-state', 'empty');
   await expect(action).toHaveText('목록 불러오기');
   await expectPublicStyles('outline', 'empty');
-});
-
-test('Spinner nova colors use the matching NovaSpinner variant with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
-  const pairs = [['primary', 'brand'], ['neutral', 'neutral'], ['inverse', 'inverse']];
-  const markup = renderToStaticMarkup(h(React.Fragment, null,
-    ...pairs.map(([color, variant]) => h('div', {
-      key:color,
-      'data-pair':color,
-      style:{display:'flex', gap:8, padding:12, background:color === 'inverse' ? 'var(--canvas-inverse)' : undefined},
-    },
-      h(C.Spinner, {variant:'nova', color, size:'lg', label:`Spinner ${color}`}),
-      h(C.NovaSpinner, {variant, size:32, label:`NovaSpinner ${variant}`}),
-    )),
-    h(C.Spinner, {variant:'nova', label:'기본 색'}),
-    h('span', {id:'neutral-color', style:{color:'var(--text-secondary)'}}),
-    h('span', {id:'inverse-color', style:{color:'var(--text-on-color)'}}),
-  ));
-  await mount(page, testInfo, markup);
-  const paint = locator => locator.evaluate(root => ({
-    className: root.className,
-    color: getComputedStyle(root).color,
-    width: root.getBoundingClientRect().width,
-    fills: [...root.querySelectorAll('.idsNovaSpinner-facet')].map(facet => getComputedStyle(facet).fill),
-  }));
-  const colorOf = selector => page.locator(selector).evaluate(element => getComputedStyle(element).color);
-  const expected = {primary:'rgb(38, 110, 225)', neutral:await colorOf('#neutral-color'), inverse:await colorOf('#inverse-color')};
-
-  for (const [color, variant] of pairs) {
-    const spinner = page.getByRole('status', {name:`Spinner ${color}`, exact:true});
-    const nova = page.getByRole('status', {name:`NovaSpinner ${variant}`, exact:true});
-    const actual = await paint(spinner);
-    expect(actual, color).toEqual(await paint(nova));
-    expect(actual.className, color).toMatch(new RegExp(`(^|\\s)idsNovaSpinner-${variant}(\\s|$)`));
-    expect(actual.color, color).toBe(expected[color]);
-    expect(actual.width, color).toBe(32);
-    await expect(spinner, color).not.toHaveAttribute('color', /./);
-  }
-  const inverseBackground = await page.locator('[data-pair="inverse"]').evaluate(element => getComputedStyle(element).backgroundColor);
-  expect(expected.inverse).not.toBe(inverseBackground);
-  expect(expected.neutral).not.toBe(expected.primary);
-  expect(expected.inverse).not.toBe(expected.primary);
-
-  const fallback = page.getByRole('status', {name:'기본 색', exact:true});
-  await expect(fallback).toHaveClass(/(^|\s)idsNovaSpinner-brand(\s|$)/);
-  await expect(fallback).toHaveCSS('color', expected.primary);
-  await expect(fallback).toHaveCSS('width', '24px');
 });

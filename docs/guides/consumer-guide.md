@@ -75,7 +75,67 @@ import '@idenflu/idf-ui-react/styles.css';
 import './overrides.css'; // 앱 CSS는 항상 마지막
 ```
 
-다크 테마는 문서 루트에 `data-theme="dark"`를 지정합니다. 앱이 테마 선택과 저장을 관리하며 CSS는 함께 배포하는 폰트·아이콘을 상대 경로로 참조합니다. 테마마다 다른 값은 `:root[data-theme="dark"]`에 지정합니다.
+다크 테마는 문서 루트나 다크로 표시할 영역에 `data-theme="dark"`를 지정합니다. 앱이 테마 선택과 저장을 관리하며 CSS는 함께 배포하는 폰트·아이콘을 상대 경로로 참조합니다. 테마마다 다른 값은 `[data-theme="dark"]`에 지정합니다.
+
+### 다크 테마 적용
+
+`styles.css`는 `data-theme="dark"`가 있는 요소와 그 하위 요소에 다크 색상을 사용합니다. `<html>`에 지정하면 화면 전체, 패널이나 미리보기 영역에 지정하면 그 영역만 다크가 됩니다. 속성이 없거나 다른 값이면 라이트 색상을 사용합니다. 다크 영역 안에 `data-theme="light"`로 라이트 영역을 다시 두는 중첩은 지원하지 않습니다.
+
+운영체제 설정(`prefers-color-scheme`)은 CSS가 직접 따르지 않습니다. 아래 스크립트처럼 앱이 기본값과 저장한 선택을 정해 속성에 반영하므로 테마를 바꾸는 경로가 하나로 유지되고, 스크립트와 앱 코드도 현재 테마를 같은 속성에서 읽습니다.
+
+패키지 CSS는 `color-scheme`을 지정하지 않습니다. 패키지 목록·팝업의 스크롤바와 앱의 기본 폼 컨트롤 같은 브라우저 UI가 테마와 맞도록 앱 CSS에서 같은 조건으로 지정합니다. `[data-theme="dark"]`로 지정하면 일부 영역에만 다크를 적용해도 그 영역의 브라우저 UI가 함께 바뀝니다.
+
+```css
+/* app.css: styles.css 다음에 불러옵니다. */
+:root {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+```
+
+첫 화면부터 저장한 테마를 표시하려면 `index.html`의 `<head>`에서 스타일보다 먼저 속성을 지정합니다. React가 렌더링한 뒤 지정하면 라이트 화면이 잠깐 보입니다. 스크립트에서 `colorScheme`도 함께 지정하면 CSS를 불러오기 전의 빈 화면도 테마 배경을 따릅니다.
+
+```html
+<script>
+  (() => {
+    let theme = null;
+    try { theme = localStorage.getItem('theme'); } catch {}
+    if (theme !== 'light' && theme !== 'dark') {
+      theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+  })();
+</script>
+```
+
+테마를 바꿀 때도 같은 두 값을 갱신하고 선택을 저장합니다. 저장한 선택이 없는 동안 운영체제 설정이 바뀌는 것도 따르려면 `matchMedia`의 변경을 구독합니다.
+
+```ts
+export function applyTheme(theme: 'light' | 'dark') {
+  const root = document.documentElement;
+  root.dataset.theme = theme;
+  root.style.colorScheme = theme;
+  try { localStorage.setItem('theme', theme); } catch {}
+}
+
+const system = matchMedia('(prefers-color-scheme: dark)');
+system.addEventListener('change', event => {
+  let saved = null;
+  try { saved = localStorage.getItem('theme'); } catch {}
+  if (saved === 'light' || saved === 'dark') return;
+  const theme = event.matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.style.colorScheme = theme;
+});
+```
+
+#### 다크 영역의 변수
+
+다크 색상 변수와 이를 참조하는 `--text-accent`·`--border-accent`·`--border-danger`·`--control-*` 색 변수는 다크 영역마다 다시 선언합니다. `:root[data-theme="dark"]`에 지정한 값은 `<html>` 전체가 다크일 때만 적용되므로 일부 영역의 다크에도 적용하려면 `[data-theme="dark"]`에 지정합니다. `:root`에만 지정한 색 변수는 다크 영역 안에서 패키지의 다크 값으로 바뀝니다.
 
 ### 적용 범위
 
@@ -83,7 +143,7 @@ import './overrides.css'; // 앱 CSS는 항상 마지막
 
 | 범위 | 지정 위치 | 예 |
 | --- | --- | --- |
-| 앱 전체 | `:root`, `:root[data-theme="dark"]` | 모서리·포커스 색 통일 |
+| 앱 전체 | `:root`, `[data-theme="dark"]` | 모서리·포커스 색 통일 |
 | 특정 영역 | 상위 요소의 클래스 | 필터 영역의 컨트롤 높이 축소 |
 | 개별 컴포넌트 | `className` | 강조 버튼 하나의 배경 |
 | 내부 요소 | `classNames`의 각 키 | Select 트리거만 다른 모서리 |
@@ -95,7 +155,7 @@ import './overrides.css'; // 앱 CSS는 항상 마지막
   --focus: #6d28d9;
 }
 
-:root[data-theme="dark"] {
+[data-theme="dark"] {
   --focus: #c4b5fd;
 }
 
@@ -132,9 +192,54 @@ import './overrides.css'; // 앱 CSS는 항상 마지막
 | `--control-radius` | `0` | Button·IconButton·ButtonGroup, TextField·TextArea·NumberField, Select 계열과 팝업, 날짜·시간 선택, Pagination의 모서리 |
 | `--focus` | 라이트 `#1062D3`, 다크 `#7FABEE` | 위 컨트롤과 Tree·Table·List의 키보드 포커스 링. 오류 상태의 입력은 `--border-danger` 링을 유지합니다. |
 | `--control-base-height` | `36px` | `md` 높이. `sm`은 4px 낮고 `lg`는 4px 높습니다. 컴포넌트 루트나 상위 영역에 지정합니다. |
-| `--font-size-base` · `--line-height-base` · `--space-unit` · `--font-family-body` | `1rem` · `1.5` · `0.25rem` · Pretendard | 글자 크기·행간·간격 단위·글꼴 |
+| `--font-size-base` · `--line-height-base` · `--space-unit` · `--font-family-body` | `0.875rem`(14px) · `1.375rem`(22px) · `0.25rem` · Pretendard Variable | 글자 크기·행간·간격 단위·글꼴. 본문·캡션·컨트롤·제목의 글자 크기와 행간이 앞의 두 값에서 계산되므로 `:root`에 길이 단위로 지정합니다. 일부 영역만 바꿀 때는 `--font-size-body`·`--line-height-body` 같은 역할 변수를 그 영역에 지정합니다. |
 
 포커스 링은 `:focus-visible`일 때 표시합니다. Button은 채움색과 링이 같아도 구분되도록 링 안쪽에 `--canvas` 색 선을 그립니다. 강제 색상 모드에서는 Button·TextField·Select 계열 모두 `--focus` 대신 시스템 `Highlight` 색의 2px 외곽선을 표시합니다.
+
+### 브랜드 색
+
+Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜드 단계 `--color-brand-100`~`--color-brand-900`에서 계산합니다. 기본값은 같은 번호의 Blue 단계입니다. `:root`에서 이 단계를 바꾸면 라이트·다크의 `--primary` 계열, `--focus`, `--surface-selected`가 함께 바뀌고, 다크 영역에도 적용됩니다. Info 상태 색은 Blue 단계를 유지합니다.
+
+```css
+/* overrides.css */
+:root {
+  --color-brand-100: #f3edff;
+  --color-brand-200: #d9c8fb;
+  --color-brand-300: #b79cf2;
+  --color-brand-400: #9370e4;
+  --color-brand-500: #6d28d9;
+  --color-brand-600: #5b21b6;
+  --color-brand-700: #4c1d95;
+  --color-brand-800: #3b1773;
+  --color-brand-900: #261050;
+}
+```
+
+라이트는 500을, 다크는 300을 채움색으로 쓰고 다크의 옅은 배경은 700~900에서 가져오므로 아홉 단계를 모두 지정합니다. 라이트 500과 다크 300은 그 위의 `--text-on-color`와 4.5:1 이상 대비되는 색을 고릅니다. 이전처럼 `--color-blue-*`를 바꾸면 Info 색까지 함께 바뀝니다.
+
+### 레이어·모션·그림자 변수
+
+쌓임 순서는 `--z-*`, 전환 시간과 곡선은 `--motion-*`, 떠 있는 표면의 그림자는 `--shadow-*`로 조정합니다. 기본값과 적용 대상은 [레이어·모션·그림자](../reference/react-components.md#레이어모션그림자)에 있습니다. 그림자는 테마마다 값이 다르므로 다크 값은 `[data-theme="dark"]`에 따로 지정합니다.
+
+모달 Dialog·Drawer와 Popover·DropdownMenu·Select·Tooltip·날짜·시간 팝업은 브라우저가 지원하면 최상위 레이어에 표시되어 앱의 z-index와 관계없이 위에 놓입니다. z-index 변수는 Toast, 모달이 아닌 Dialog·Drawer와 Popover API를 지원하지 않는 브라우저의 팝업 순서에 적용됩니다. 앱의 고정 헤더에는 `--z-sticky`를 사용하면 패키지 팝업과 Toast 아래에 놓입니다.
+
+```css
+/* overrides.css */
+:root {
+  --z-toast: 2100; /* 앱 헤더(z-index 2000)보다 위 */
+  --motion-fast: 80ms;
+}
+
+[data-theme="dark"] {
+  --shadow-popup: 0 6px 20px rgb(0 0 0 / 48%);
+}
+
+.appHeader {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+}
+```
 
 ### Button 변수
 
@@ -147,7 +252,7 @@ import './overrides.css'; // 앱 CSS는 항상 마지막
 | `--button-border` | `--border-accent` · `--control-border` · `--border-danger` | outline 테두리 |
 | `--button-tint-hover` · `--button-tint-pressed` | `color`별 옅은 배경 | outline의 호버·눌림 배경. ghost는 72% 농도로 표시합니다. |
 
-`--button-bg`만 바꾸면 호버·눌림은 `color`의 기본값을 유지하므로 세 값을 함께 지정합니다. 상위 영역에 지정하면 영역 안의 모든 `color`와 `IconButton`에 적용되므로, 특정 버튼만 바꿀 때는 `className`에 지정합니다. 비활성 버튼은 변수와 관계없이 모든 variant의 레이블을 `--text-disabled`로 표시합니다. 배경은 default만 `--disabled`이고 outline·ghost는 투명하며, 테두리는 outline만 `--border-disabled`로 표시합니다. `ButtonGroup` 안의 버튼은 그룹 배경을 사용하며 `--button-text`만 따릅니다.
+`--button-bg`만 바꾸면 호버·눌림은 `color`의 기본값을 유지하므로 세 값을 함께 지정합니다. 상위 영역에 지정하면 영역 안의 모든 `color`와 `IconButton`에 적용되므로, 특정 버튼만 바꿀 때는 `className`에 지정합니다. 비활성 버튼은 변수와 관계없이 모든 variant의 레이블을 `--text-disabled`로 표시합니다. 배경은 default만 `--surface-disabled`이고 outline·ghost는 투명하며, 테두리는 outline만 `--border-disabled`로 표시합니다. `ButtonGroup` 안의 버튼은 그룹 배경을 사용하며 `--button-text`만 따릅니다.
 
 ### 필드 변수
 
@@ -163,6 +268,41 @@ TextField·TextArea·NumberField, Select·SearchSelect·MultiSelect, 날짜·시
 | `--field-label-width` | `120px` | `labelPosition="left"`의 라벨 열 너비 |
 
 포커스하면 테두리 대신 `--focus` 링을 표시합니다. 오류는 `--border-danger`, 비활성은 `--surface-disabled`·`--border-disabled`·`--text-disabled`, 읽기 전용 값은 `--text-readonly`를 유지해 상태를 구분합니다. 앞뒤 내용이나 지우기·비밀번호 버튼이 있는 TextField는 입력을 감싼 그룹이 테두리와 배경을 그립니다. 필드 변수는 `className`이나 상위 영역에 지정합니다. 모든 필드의 `className`은 라벨·입력·문구를 감싼 바깥 요소에 붙습니다.
+
+### Badge·Chip·Dialog 변수
+
+Button·필드와 같이 패키지는 아래 변수를 선언하지 않고 기본값과 함께 읽기만 합니다. 요소의 `className`에 지정하면 그 컴포넌트에, 상위 요소에 지정하면 영역 안의 모든 `color`에 적용됩니다.
+
+| 변수 | 기본값 | 적용 상태 |
+| --- | --- | --- |
+| `--badge-bg` · `--badge-text` | `color`별 옅은 배경과 글자색 | `variant="default"` 배지 |
+| `--badge-fill-bg` | `color`별 채움색 | `variant="fill"`과 `dot`. 글자는 `--text-on-color`입니다. |
+| `--chip-background` · `--chip-text` | `color`별 배경·글자색 | 선택하지 않은 칩 |
+| `--chip-border` · `--chip-border-hover` | `color`별 테두리·호버 테두리 | 선택하지 않은 칩의 1px 테두리 |
+| `--chip-pressed-background` | `color`별 채움색. neutral은 `--primary-lightest` | 선택한 칩(`aria-pressed="true"`)의 배경과 테두리 |
+| `--chip-padding-inline` · `--chip-font-size` | `--space-02` · 본문보다 1px 작은 글자 | 크기별 좌우 여백과 글자 크기의 기준 |
+| `--dialog-size` | 없음(내용 너비) | `size`를 지정하지 않은 Dialog의 너비. `size`에 숫자를 지정하면 이 변수를 Dialog에 씁니다. `sm`·`md`·`lg`는 이 변수보다 우선합니다. |
+| `--dialog-shadow` | `--shadow-dialog` | Dialog 그림자 |
+
+비활성 칩은 변수와 관계없이 `--surface-disabled`·`--border-disabled`·`--text-disabled`로 표시하고, 선택한 neutral 칩은 `--primary` 테두리와 글자를 유지합니다. 숫자 `size`로 연 Dialog의 너비는 그 안에서 연 다른 Dialog에 전해지지 않습니다.
+
+```css
+/* 상태 배지 영역: 이 안의 default 배지만 바뀝니다. */
+.statusSummary {
+  --badge-bg: var(--surface-raised);
+}
+
+/* 필터 칩 영역 */
+.filterChips {
+  --chip-border: var(--border-strong);
+  --chip-border-hover: var(--text-secondary);
+}
+
+/* 설정 화면의 크기 없는 Dialog 너비 */
+.settingsPage {
+  --dialog-size: 560px;
+}
+```
 
 ### `classNames`
 
@@ -215,13 +355,11 @@ TextField·TextArea·NumberField, Select·SearchSelect·MultiSelect, 날짜·시
 
 ## 스타일 적용 범위
 
-아래 `base.css`, `tokens.css`, `fields.css`, `theme.css`, `reset.css`는 제거 예정인 단독 산출물입니다. 기존 앱의 import는 유지하고, 컴포넌트를 새로 만들 때의 참조 목록에서는 제외합니다. 기준은 [deprecated 스타일](../development/deprecated-styles.md)입니다.
+패키지는 CSS 진입점 두 개를 제공합니다.
 
-- `base.css`는 컴포넌트의 공통 기본 스타일입니다.
-- `styles.css`는 컴포넌트 스타일, 공통 색상·간격 변수, 폰트를 제공합니다.
-- `tokens.css`는 전환 기간에 사용하는 색상·크기·타이포그래피 CSS 변수를 제공합니다.
-- `fields.css`는 폼 필드의 공통 스타일을 제공합니다.
-- `theme.css`는 운영체제 고대비 모드의 색상 재정의를 제공합니다.
-- `normalize.css`나 `reset.css`가 필요하면 위 스타일보다 먼저 가져옵니다.
+- `styles.css`는 컴포넌트 스타일, 공통 색상·간격·레이어 변수, 폰트를 제공합니다.
+- `normalize.css`는 브라우저 기본 스타일의 차이를 줄이는 선택 사항입니다. 사용하려면 `styles.css`보다 먼저 불러옵니다.
+
+`base.css`, `tokens.css`, `fields.css`, `theme.css`, `reset.css`는 0.18.0에서 제거했습니다. 이 경로를 불러오던 앱은 import를 지우고, `reset.css`가 정하던 문서 글꼴·여백·링크 기본값이 필요하면 앱 CSS에 둡니다. 대체 방법은 [제거한 스타일](../development/deprecated-styles.md)을 확인합니다.
 
 문서 사이트는 전역 초기화와 문서 전용 레이아웃을 별도로 합칩니다. 패키지 소비 앱에는 문서 사이트 CSS를 가져오지 않습니다.

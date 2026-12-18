@@ -20,6 +20,10 @@ export function APIReference() {
           ["onRemove", "undefined", "제거 버튼을 누르면 호출합니다. 호출부에서 항목을 제거합니다."],
           ["disabled", "false", "기본 버튼이나 제거 버튼을 비활성화합니다."],
           ["ref", "undefined", "기본 버튼 또는 제거형 칩의 제거 버튼을 가리킵니다."],
+          ["size", "md", "sm·md·lg 크기입니다. 기본 높이는 20·24·28px입니다."],
+          ["color", "neutral", "neutral·primary·secondary·success·warning·danger 중 색입니다."],
+          ["rounded", "false", "알약 형태의 모서리를 적용합니다."],
+          ["variant", "default", "현재는 default 하나만 지원합니다."],
         ]}
       />
     </Section>

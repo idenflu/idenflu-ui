@@ -6,9 +6,12 @@
 
 - [컴포넌트 범주](#컴포넌트-범주)
 - [기본 색상과 경계](#기본-색상과-경계)
+- [레이어·모션·그림자](#레이어모션그림자)
 - [Badge](#badge)
+- [필수 입력 표시](#필수-입력-표시)
 - [필드 공통 속성](#필드-공통-속성)
 - [ref](#ref)
+- [검색 입력 지우기](#검색-입력-지우기)
 - [숨김 라벨](#숨김-라벨)
 - [Button 비활성 상태](#button-비활성-상태)
 - [IconButton](#iconbutton)
@@ -20,16 +23,18 @@
 - [NumberField·DatePicker·DateRangePicker](#numberfielddatepickerdaterangepicker)
 - [DateTimePicker·DateTimeRangePicker](#datetimepickerdatetimerangepicker)
 - [중첩 팝업](#중첩-팝업)
-- [NovaSpinner](#novaspinner)
 - [Skeleton](#skeleton)
 - [Select·SearchSelect·MultiSelect](#selectsearchselectmultiselect)
 - [Tree](#tree)
+- [Slides](#slides)
+- [DataState](#datastate)
 - [FileUpload](#fileupload)
 - [Dialog·Drawer](#dialogdrawer)
 - [Alert](#alert)
 - [Toast](#toast)
 - [Chip](#chip)
 - [Divider](#divider)
+- [Card](#card)
 - [Grid·GridItem](#gridgriditem)
 - [Table](#table)
 
@@ -39,26 +44,26 @@
 
 ### styles.css 기본값
 
-`@idenflu/idf-ui-react/styles.css`만 불러온 앱에서 루트 요소가 계산하는 값입니다. Dark는 루트에 `data-theme="dark"`를 지정한 값입니다. 공개 스타일의 색상 입력에서 생성하므로 색상을 바꾼 뒤 `npm run docs:tokens`로 갱신하며, `npm run check`가 최신 여부를 확인합니다.
+`@idenflu/idf-ui-react/styles.css`만 불러온 앱에서 루트 요소가 계산하는 값입니다. Dark는 루트에 `data-theme="dark"`를 지정한 값이며, 같은 속성을 지정한 하위 영역도 이 값을 사용합니다. 공개 스타일의 색상 입력에서 생성하므로 색상을 바꾼 뒤 `npm run docs:tokens`로 갱신하며, `npm run check`가 최신 여부를 확인합니다.
 
 <!-- generated:style-colors:start -->
 | 토큰 | Light | Dark | 용도 |
 | --- | --- | --- | --- |
 | `--canvas` | `#FFFFFF` | `#1D1D1D` | 페이지 배경 |
-| `--canvas-inverse` | `#1C1C1C` | `#E8E8E8` | 반전 배경 |
 | `--surface-raised` | `#FFFFFF` | `#292929` | 카드·패널·입력 배경 |
 | `--surface` | `#F5F5F5` | `#292929` | 보조 영역 |
 | `--surface-hover` | `#E8E8E8` | `#353535` | 중립 영역 호버 |
 | `--surface-pressed` | `#DCDCDC` | `#424242` | 중립 영역 눌림 |
 | `--surface-selected` | `#E5EFFF` | `#041F49` | 선택 항목 배경 |
 | `--surface-disabled` | `#E8E8E8` | `#353535` | 비활성 컨트롤 배경 |
+| `--surface-inverse` | `#4F4F4F` | `#B7B7B7` | 반전 영역 배경 |
 | `--text` | `#1C1C1C` | `#E8E8E8` | 본문·제목 |
 | `--text-secondary` | `#5D5D5D` | `#9F9F9F` | 보조 문구 |
 | `--text-muted` | `#6B6B6B` | `#939393` | 부가 문구 |
 | `--text-readonly` | `#5D5D5D` | `#ABABAB` | 읽기 전용 값 |
 | `--text-disabled` | `#888888` | `#888888` | 비활성 문구 |
 | `--text-danger` | `#C1332F` | `#E69389` | 오류·위험 문구 |
-| `--text-inverse` | `#FFFFFF` | `#1D1D1D` | 반전 배경의 문구 |
+| `--text-on-color` | `#FFFFFF` | `#1D1D1D` | 채움색·반전 영역 위의 문구 |
 | `--border` | `#CFCFCF` | `#4F4F4F` | 카드·패널의 구조 경계 |
 | `--border-subtle` | `#DCDCDC` | `#353535` | 약한 경계 |
 | `--border-disabled` | `#E8E8E8` | `#353535` | 비활성 컨트롤 경계 |
@@ -68,35 +73,69 @@
 | `--focus` | `#1062D3` | `#7FABEE` | 키보드 포커스 |
 <!-- generated:style-colors:end -->
 
-`--border`는 카드·패널의 구조 경계, `--border-subtle`은 약한 경계입니다. 입력창은 더 선명한 `--control-border`를 사용하며 구조선과 독립적으로 조정합니다. 입력 경계 호버는 `--control-border-hover`를 사용하고 포커스·오류 표시는 유지합니다. 주요 버튼은 `--primary`로 채웁니다. 반전 영역은 `--canvas-inverse` 배경에 `--text-inverse` 글자를 함께 사용합니다. 라이트에서는 캔버스와 카드가 흰색을 공유하고, 다크에서는 배경 명도 차이로 영역을 구분합니다.
-
-### tokens.css 호환 값
-
-제거 예정인 `@idenflu/idf-ui-react/tokens.css`를 함께 불러온 기존 앱에서는 이 파일의 `:root` 선언이 위 기본값보다 우선합니다. 새 앱에서는 불러오지 않습니다. 공개 경로는 제거 전까지 유지하며 대상과 전환 기준은 [deprecated 스타일](../development/deprecated-styles.md)에서 확인합니다. 마지막 열은 같은 역할의 `styles.css` 변수가 다른 값을 쓰는 테마와 그 값을 표시합니다.
-
-<!-- generated:token-colors:start -->
-| 토큰 | Light | Dark | styles.css 기본값과 차이 |
-| --- | --- | --- | --- |
-| `--canvas` | `#FFFFFF` | `#161616` | Dark `#1D1D1D` |
-| `--surface-raised` | `#FFFFFF` | `#222222` | Dark `#292929` |
-| `--surface` | `#F5F5F5` | `#262626` | Dark `#292929` |
-| `--surface-hover` | `#EDEDED` | `#2E2E2E` | Light `#E8E8E8` · Dark `#353535` |
-| `--surface-pressed` | `#E4E4E4` | `#383838` | Light `#DCDCDC` · Dark `#424242` |
-| `--text` | `#1C1C1C` | `#EDEDED` | Dark `#E8E8E8` |
-| `--text-secondary` | `#606060` | `#A6A6A6` | Light `#5D5D5D` · Dark `#9F9F9F` |
-| `--text-muted` | `#6E6E6E` | `#949494` | Light `#6B6B6B` · Dark `#939393` |
-| `--border` | `#E0E0E0` | `#393939` | Light `#CFCFCF` · Dark `#4F4F4F` |
-| `--border-subtle` | `#E6E6E6` | `#333333` | Light `#DCDCDC` · Dark `#353535` |
-| `--divider` | `#E6E6E6` | `#333333` | Light 정의 없음 · Dark `#424242` |
-| `--border-control` | `#C6C6C6` | `#737373` | `--control-border` Light `#B7B7B7` · Dark `#6B6B6B` |
-| `--border-control-hover` | `#999999` | `#999999` | `--control-border-hover` Light `#939393` · Dark `#939393` |
-| `--primary` | `#1062D3` | `#7FB3FD` | Dark `#7FABEE` |
-| `--primary-control` | `#2466C8` | `#3B6CAE` | `--primary` Light `#1062D3` · Dark `#7FABEE` |
-<!-- generated:token-colors:end -->
-
-`--border-control`·`--border-control-hover`·`--primary-control`은 `tokens.css`에만 있습니다. 새 스타일에서는 각각 `--control-border`·`--control-border-hover`·`--primary`를 사용합니다. `--divider`는 `styles.css`에서 다크 테마에만 정의합니다.
+`--border`는 카드·패널의 구조 경계, `--border-subtle`은 약한 경계입니다. 입력창은 더 선명한 `--control-border`를 사용하며 구조선과 독립적으로 조정합니다. 입력 경계 호버는 `--control-border-hover`를 사용하고 포커스·오류 표시는 유지합니다. 주요 버튼은 `--primary`로 채웁니다. 반전 영역은 `--surface-inverse` 배경에 `--text-on-color` 글자를 함께 사용합니다. 라이트에서는 캔버스와 카드가 흰색을 공유하고, 다크에서는 배경 명도 차이로 영역을 구분합니다.
 
 키보드 포커스는 `--focus`로 표시합니다. `styles.css`는 라이트에서 Blue 500(`#1062D3`)을, 다크에서는 어두운 입력 배경과 3:1 이상 대비되도록 Blue 300(`#7FABEE`)을 사용합니다. 채움색이 포커스 링과 같을 수 있는 `Button`, 선택된 `Chip`, 달력의 선택일은 링 안쪽에 `--canvas` 색의 1px 선을 두어 링과 채움을 구분합니다. 오류 상태의 입력은 포커스 중에도 `--border-danger`로 표시합니다.
+
+### 공개 색 토큰
+
+앱이 읽거나 재정의할 수 있는 의미 색 토큰 전체입니다. 컴포넌트는 이 토큰과 원시 팔레트(`--color-*`)만 읽습니다. 이름과 분류는 `colors.css`에서 확인해 생성하므로 토큰을 추가·제거하면 `npm run docs:tokens`로 갱신해야 `npm run check`를 통과합니다.
+
+<!-- generated:color-roles:start -->
+| 분류 | 토큰 |
+| --- | --- |
+| 배경·표면 | `--canvas` · `--surface` · `--surface-raised` · `--surface-hover` · `--surface-pressed` · `--surface-selected` · `--surface-selected-hover` · `--surface-disabled` · `--surface-inverse` · `--overlay-backdrop` |
+| 글자 | `--text` · `--text-secondary` · `--text-muted` · `--text-readonly` · `--text-disabled` · `--text-accent` · `--text-danger` · `--text-on-color` |
+| 경계 | `--border` · `--border-strong` · `--border-hover` · `--border-subtle` · `--border-accent` · `--border-danger` · `--border-disabled` · `--border-dark` |
+| 컨트롤 | `--control-border` · `--control-border-hover` · `--control-bg-hover` · `--control-bg-pressed` |
+| 포커스 | `--focus` · `--focus-on-danger` |
+| 주요 동작 | `--primary` · `--primary-hover` · `--primary-pressed` · `--primary-light` · `--primary-lighter` · `--primary-lightest` |
+| 보조 동작 | `--secondary` · `--secondary-hover` · `--secondary-pressed` · `--secondary-darkest` |
+| 정보 | `--info` · `--info-light` · `--info-lighter` · `--info-lightest` · `--info-dark` |
+| 성공 | `--success` · `--success-light` · `--success-lighter` · `--success-lightest` · `--success-dark` |
+| 경고 | `--warning` · `--warning-light` · `--warning-lighter` · `--warning-lightest` · `--warning-dark` |
+| 위험 | `--danger` · `--danger-light` · `--danger-lighter` · `--danger-lightest` · `--danger-dark` · `--danger-hover` · `--danger-pressed` |
+<!-- generated:color-roles:end -->
+
+- 다크 테마의 `-light`·`-lighter`·`-lightest`도 라이트와 같이 기본색에서 캔버스 쪽으로 한 단계씩 가까워집니다. 다크 `--primary-hover`·`--primary-pressed`는 채움색을 밝게 섞어 캔버스에서 멀어지며, 루트의 `--primary`를 바꾸면 함께 바뀝니다.
+- 원시 팔레트의 `--color-brand-100`~`--color-brand-900`은 같은 번호의 Blue 단계를 가리키는 브랜드 별칭입니다. `--primary` 계열, `--focus`, `--surface-selected`·`--surface-selected-hover`가 이 단계를 읽고 Info 계열은 Blue 단계를 그대로 읽습니다. 브랜드 색을 바꾸는 방법은 [브랜드 색](../guides/consumer-guide.md#브랜드-색)에 있습니다.
+- 0.18.0에서 중복이거나 한 테마에만 있던 토큰을 제거했습니다. 앱 CSS는 아래처럼 바꿉니다.
+
+| 제거한 토큰 | 대체 토큰 |
+| --- | --- |
+| `--disabled` | `--surface-disabled` |
+| `--divider` | `--border-subtle` |
+| `--selected-surface` | `--surface-selected` |
+| `--canvas-inverse` · `--inverse-canvas` | `--surface-inverse` |
+| `--text-inverse` | `--text-on-color` |
+| `--surface-subtle` | `--surface` |
+| `--border-inverse` · `--secondary-light` | 없음. 컴포넌트가 읽지 않던 값이므로 필요하면 앱 CSS에 정의합니다. |
+
+## 레이어·모션·그림자
+
+`styles.css`가 문서 루트에 제공하는 쌓임 순서, 전환 시간과 곡선, 그림자 단계입니다. 공개 스타일 입력에서 생성하므로 값을 바꾼 뒤 `npm run docs:tokens`로 갱신합니다. 앱은 같은 이름의 변수를 `:root`나 `[data-theme="dark"]`에 지정해 바꿉니다.
+
+<!-- generated:style-scales:start -->
+| 토큰 | Light | Dark | 용도 |
+| --- | --- | --- | --- |
+| `--z-focus` | `1` | `1` | 겹친 이웃 위의 포커스 표시 |
+| `--z-sticky` | `100` | `100` | 앱의 고정 헤더·툴바 |
+| `--z-dropdown` | `1000` | `1000` | Select·DropdownMenu·날짜 팝업 |
+| `--z-popover` | `1000` | `1000` | Popover |
+| `--z-dialog` | `1100` | `1100` | 모달이 아닌 Dialog·Drawer |
+| `--z-toast` | `1200` | `1200` | Toast |
+| `--z-tooltip` | `1300` | `1300` | Tooltip |
+| `--motion-fast` | `120ms` | `120ms` | 호버·포커스·선택 상태 전환 |
+| `--motion-normal` | `240ms` | `240ms` | Dialog·Drawer 등장, 진행률 변화 |
+| `--motion-slow` | `320ms` | `320ms` | 넓은 영역의 이동 |
+| `--motion-easing` | `ease-in-out` | `ease-in-out` | 상태 전환 곡선 |
+| `--motion-easing-out` | `ease-out` | `ease-out` | 등장·값 변화 곡선 |
+| `--shadow-popup` | `0 4px 16px rgb(0 0 0 / 10%)` | `0 4px 16px rgb(0 0 0 / 32%)` | Popover·DropdownMenu·날짜 팝업 |
+| `--shadow-toast` | `0 4px 16px rgb(0 0 0 / 16%)` | `0 4px 16px rgb(0 0 0 / 40%)` | Toast |
+| `--shadow-dialog` | `0 16px 48px rgb(20 20 20 / 12%)` | `0 16px 48px rgb(0 0 0 / 40%)` | Dialog·Drawer |
+<!-- generated:style-scales:end -->
+
+모달 `Dialog`·`Drawer`와 `Popover`·`DropdownMenu`·`Select`·`Tooltip`·날짜·시간 팝업은 브라우저가 지원하면 최상위 레이어(top layer)에 표시되어 앱의 z-index와 관계없이 위에 놓입니다. z-index 단계는 `Toast`, 모달이 아닌 `Dialog`·`Drawer`와 Popover API를 지원하지 않는 브라우저의 팝업 순서를 정합니다. 앱의 고정 헤더·툴바에 `--z-sticky`를 사용하면 패키지 팝업과 `Toast` 아래에 놓입니다. 다크 테마의 그림자는 어두운 배경에서도 떠 있는 표면을 구분하도록 더 짙습니다. 움직임 줄이기 설정에서는 `Dialog`·`Drawer` 등장과 진행률 변화 애니메이션을 표시하지 않습니다.
 
 ## 컴포넌트 범주
 
@@ -105,7 +144,7 @@
 - 선택: `Select`, `SearchSelect`, `MultiSelect`, `Checkbox`, `Radio`, `Switch`, `Segmented`, `Chip`
 - 탐색과 정보: `Tabs`, `Tree`, `Accordion`, `List`, `Table`, `DataGrid`, `Pagination`, `Stepper`, `Card`, `Avatar`, `Icon`, `Divider`
 - 레이아웃: `Grid`, `GridItem`
-- 피드백과 오버레이: `Badge`, `Alert`, `Progress`, `Spinner`, `NovaSpinner`, `Skeleton`, `Dialog`, `Drawer`, `Toast`, `Tooltip`, `Popover`, `DropdownMenu`, `Slides`
+- 피드백과 오버레이: `Badge`, `Alert`, `Progress`, `Spinner`, `Skeleton`, `Dialog`, `Drawer`, `Toast`, `Tooltip`, `Popover`, `DropdownMenu`, `Slides`
 - 데이터 상태: `DataState`, `useDataState` (로딩·실패·빈 목록·검색 결과 없음·정상 목록)
 
 입력과 선택 컴포넌트는 React의 `value`/`onValueChange` 또는 `defaultValue`를 사용합니다. `TextField` 등 네이티브 입력 래퍼는 일반적인 `onChange`를 사용합니다. 날짜와 숫자의 `onValueChange`는 값을 확정하거나 증감할 때 호출하며 숫자는 정밀도를 유지하는 문자열을 전달합니다. `DateRangePicker`의 값은 `[시작일, 종료일]`이며 값은 `YYYY-MM-DD` 또는 `null`입니다.
@@ -127,7 +166,7 @@
 | `children` | `ReactNode` | — | 짧은 문구, 숫자 또는 문구와 함께 쓰는 장식 아이콘입니다. |
 | `className` | `string` | — | 배지에 추가할 CSS 클래스입니다. |
 
-`dot`을 사용하면 `color`와 `size`로 점을 설정합니다. 문구와 숫자는 `children`으로 전달합니다. `max={99}`처럼 상한을 주면 `100`은 `99+`로 표시되고, 문구·아이콘과 `0` 숨김은 그대로 화면에서 결정합니다. `id`, `title`, `aria-*`, `data-*` 같은 표시용 속성을 전달할 수 있습니다. 크기를 생략하면 상위 `data-size`를 따르고 상위 설정이 없으면 `md`가 됩니다. SM 밀도 표에서 작은 배지를 표시하려면 `size="sm"`을 지정합니다.
+`dot`을 사용하면 `color`와 `size`로 점을 설정합니다. 문구와 숫자는 `children`으로 전달합니다. `max={99}`처럼 상한을 주면 `100`은 `99+`로 표시되고, 문구·아이콘과 `0` 숨김은 그대로 화면에서 결정합니다. `id`, `title`, `aria-*`, `data-*` 같은 표시용 속성을 전달할 수 있습니다. 크기를 생략하면 가장 가까운 상위 `data-size`를 따르고 상위 설정이 없으면 `md`가 됩니다. 크기 값은 배지에만 선언하므로 `data-size`를 지정한 다른 요소에는 배지 변수가 생기지 않습니다. SM 밀도 표에서 작은 배지를 표시하려면 `size="sm"`을 지정합니다.
 
 문서와 설치한 패키지는 같은 크기 규칙을 사용합니다. 다음 수치는 기본 설정 기준이며 사용자 글자 크기·행간 설정에 따라 글자와 높이가 커질 수 있습니다. 높이는 내용이 잘리지 않도록 필요한 여유를 유지합니다.
 
@@ -205,7 +244,7 @@ export function NotificationButton({ unread }: { unread: boolean }) {
 | `Select`, `SearchSelect`, `MultiSelect` | `label` · `trigger` · `popup` · `option` · `helperText` · `error`. 네이티브 입력이 없으므로 보이는 입력 상자를 `trigger`로 지정합니다. |
 | `Checkbox`, `Radio`, `Switch` | `label` · `input` · `description` |
 
-`Checkbox`·`Radio`·`Switch`도 `className`을 바깥 요소에 적용하고 `hideLabel`을 지원합니다. 오류는 묶음 단위로 `fieldset`에 표시하므로 개별 `error`는 없습니다. `Slider`와 `Segmented`는 라벨과 문구가 없는 단일 컨트롤이므로 `className`을 루트(`Slider`는 `input` 자체)에 적용하며 `classNames`·`hideLabel`은 없습니다.
+`Checkbox`·`Radio`·`Switch`도 `className`을 바깥 요소에 적용하고 `hideLabel`을 지원합니다. 오류는 묶음 단위로 `fieldset`에 표시하므로 개별 `error`는 없습니다. `Slider`는 `label`·`hideLabel`을 지원하지만 `className`은 `input`에 적용하며 `classNames`는 없습니다. `Segmented`는 라벨과 문구가 없는 단일 컨트롤이므로 `className`을 그룹 루트에 적용하며 `classNames`·`hideLabel`은 없습니다.
 
 ```tsx
 <TextField label="이름" className="profile-name" classNames={{ input: 'profile-name-input' }} />
@@ -231,7 +270,7 @@ export function NotificationButton({ unread }: { unread: boolean }) {
 | `Pagination` · `Stepper` · `List` · `ListItem` · `Card` | `nav` · `ol` · `ul` · `li` · `article` |
 | `Alert`, `Badge`, `BadgeAnchor`, `Avatar`, `Icon`, `Skeleton`, `Tabs`, `Segmented`, `Toast`, `CodeBlock`, `CircleProgress`, `SegmentedProgress`, `SelectableList`과 각 하위 요소 | 렌더링한 바깥 요소 |
 
-`Spinner`, `NovaSpinner`, `Slides`, `Tree`, `DataState`는 아직 ref를 받지 않습니다. `LocaleProvider`와 `ToastProvider`는 DOM 요소를 렌더링하지 않습니다.
+`Spinner`, `Slides`, `Tree`, `DataState`는 아직 ref를 받지 않습니다. `LocaleProvider`와 `ToastProvider`는 DOM 요소를 렌더링하지 않습니다.
 
 ```tsx
 const dialogRef = React.useRef<HTMLDialogElement>(null);
@@ -241,14 +280,18 @@ const tabsRef = React.useRef<HTMLDivElement>(null);
 <Tabs ref={tabsRef} label="설정" items={items} />
 ```
 
-## 숨김 라벨
+## 검색 입력 지우기
 
-`TextField type="search"`는 값이 있을 때 공통 `.input-action` 스타일의
+`TextField type="search"`는 값이 있을 때 공통 `idsField-action` 스타일의
 지우기 버튼을 표시합니다. 클릭하면 일반 `onChange`에 빈 문자열을 전달하고
 입력에 포커스합니다. `readOnly`·`disabled`에서는 숨기며, `action`을 지정하면
 사용자가 전달한 동작을 우선합니다.
 
+## 숨김 라벨
+
 모든 필드와 `Checkbox`·`Radio`·`Switch`는 `hideLabel`로 화면의 라벨과 라벨 여백을 숨깁니다. `label`은 계속 필수이며 스크린 리더에 연결됩니다. 제목이나 플레이스홀더로 입력 목적이 드러나는 검색·필터 툴바나 표의 행 선택에 사용합니다. `labelPosition="left"`와 함께 사용하면 좌측 라벨 공간도 제거합니다.
+
+`Slider`의 `label`은 선택 사항입니다. 지정하면 같은 필드 라벨을 범위 입력에 연결하고 `hideLabel`로 숨길 수 있으며, `className`은 계속 입력에 적용됩니다. 생략하면 지금처럼 입력만 렌더링하므로 `aria-label`이나 `aria-labelledby`로 이름을 붙입니다.
 
 | 속성 | 타입 | 기본값 | 설명 |
 | --- | --- | --- | --- |
@@ -295,19 +338,17 @@ export function ProjectFilters() {
 
 ## Button 비활성 상태
 
-기존 `disabled` 속성을 사용합니다. 비활성 상태에서도 `variant`의 형태를 유지하며 `Button`과 `IconButton`에 같은 규칙을 적용합니다.
+기존 `disabled` 속성을 사용합니다. 비활성 상태에서는 `color`와 관계없이 `variant`의 형태만 유지하며 `Button`과 `IconButton`에 같은 규칙을 적용합니다.
 
 | variant | 비활성 표시 |
 | --- | --- |
-| `primary` | 차분한 프라이머리 채움과 텍스트 |
-| `secondary` | 중립 회색 채움과 텍스트 |
-| `outline` | 투명 배경과 옅은 회색 테두리 |
-| `ghost` | 배경·테두리 없는 회색 텍스트 |
-| `danger` | 차분한 위험 색상 채움과 텍스트 |
+| `default` | 비활성 채움(`--surface-disabled`)과 비활성 텍스트(`--text-disabled`) |
+| `outline` | 투명 배경과 비활성 테두리(`--border-disabled`), 비활성 텍스트 |
+| `ghost` | 배경·테두리 없는 비활성 텍스트 |
 
-색상은 라이트·다크 테마와 사용자 색상 설정을 따릅니다. 전체 요소의 opacity를 낮추지 않으며 SM·MD·LG 크기를 유지합니다. 비활성 버튼은 클릭·Tab 포커스에서 제외하고 hover·눌림 색상도 바뀌지 않습니다. 강제 색상 모드에서는 시스템의 ButtonFace·GrayText를 사용합니다.
+색상은 라이트·다크 테마와 사용자 색상 설정을 따릅니다. 전체 요소의 opacity를 낮추지 않으며 SM·MD·LG 크기를 유지합니다. 비활성 버튼은 클릭·Tab 포커스에서 제외하고 hover·눌림 색상도 바뀌지 않습니다. 강제 색상 모드에서는 브라우저의 시스템 색을 따릅니다.
 
-필요하면 버튼 범위에서 `--button-disabled-bg`, `--button-disabled-text`, `--button-disabled-shadow`를 재정의할 수 있습니다.
+비활성 색을 바꾸려면 버튼이나 상위 영역에서 `--surface-disabled`, `--text-disabled`, `--border-disabled`를 재정의합니다.
 
 ## Tooltip
 
@@ -325,7 +366,7 @@ export function ProjectFilters() {
 
 ## IconButton
 
-`IconButton`은 아이콘 전용 `Button`이며 기본 스타일은 `ghost`입니다. 필수 `label`은 접근 가능한 이름입니다. 툴팁이 필요한 버튼에 `tooltip`으로 내용을 전달합니다. `Button`의 `variant`, `size`, `disabled`, 네이티브 이벤트와 실제 버튼을 가리키는 `ref`를 지원합니다.
+`IconButton`은 아이콘 전용 `Button`이며 기본 스타일은 `ghost`, 기본 색상은 `secondary`입니다. 필수 `label`은 접근 가능한 이름입니다. 툴팁이 필요한 버튼에 `tooltip`으로 내용을 전달합니다. `Button`의 `variant`, `color`, `size`, `disabled`, 네이티브 이벤트와 실제 버튼을 가리키는 `ref`를 지원합니다.
 
 | 속성 | 타입 | 기본값 | 설명 |
 | --- | --- | --- | --- |
@@ -335,7 +376,8 @@ export function ProjectFilters() {
 | `tooltipPosition` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | 툴팁의 위치입니다. |
 | `tooltipEnterDelay` | `number` | `0` | 포인터가 들어온 뒤 툴팁이 표시되기까지의 시간(ms)입니다. 키보드 포커스에서는 즉시 표시합니다. |
 | `tooltipLeaveDelay` | `number` | `0` | 포인터가 떠난 뒤 툴팁이 숨겨지기까지의 시간(ms)입니다. |
-| `variant` | `'primary' \| 'secondary' \| 'outline' \| 'ghost' \| 'danger'` | `'ghost'` | `Button`과 같은 스타일입니다. |
+| `variant` | `'default' \| 'outline' \| 'ghost'` | `'ghost'` | `Button`과 같은 외형입니다. |
+| `color` | `'primary' \| 'secondary' \| 'danger'` | `'secondary'` | `Button`과 같은 색상입니다. |
 | `size` | `'sm' \| 'md' \| 'lg'` | 기본 컨트롤 크기 | `Button`과 같은 크기입니다. |
 
 ```tsx
@@ -384,6 +426,10 @@ export function ToolbarPopups() {
 ```
 
 `Popover`와 `DropdownMenu`의 `trigger`는 버튼 요소입니다. Popover의 아이콘 전용 트리거에는 접근 가능한 이름을 지정하세요. 커스텀 컴포넌트는 전달받은 props와 ref를 실제 버튼에 전달해야 합니다. 항목은 `DropdownMenuItem` children으로 지정하며, 아이콘은 장식용입니다.
+
+`Popover`의 내용은 비모달 대화 상자(`role="dialog"`)이며 트리거에 `aria-haspopup="dialog"`·`aria-expanded`·`aria-controls`를 추가합니다. `label`을 생략하면 트리거의 이름을 `aria-labelledby`로 연결합니다. 포커스가 트리거와 팝오버 내용 밖으로 나가면 `DropdownMenu`처럼 닫히며, 내용이 포털로 띄운 요소로 이동한 포커스는 안쪽으로 봅니다.
+
+`DropdownMenu`를 Enter·Space·↓로 열면 첫 번째 활성 항목에, ↑로 열면 마지막 활성 항목에 포커스합니다. 포인터로 열면 트리거에 포커스가 남습니다. 열린 메뉴에서 문자를 입력하면 그 문자로 시작하는 다음 활성 항목으로 이동하며, 0.5초 안에 이어 입력한 문자는 하나의 검색어로 봅니다. `label`을 생략하면 트리거의 이름을 메뉴 이름으로 연결합니다.
 
 ## DropdownMenu 구분선과 위험 항목
 
@@ -664,21 +710,7 @@ function pickerToUtc(value: string | null): string | null {
 
 ## 중첩 팝업
 
-중첩된 `Dialog`·`Drawer`·`Popover`·`DropdownMenu`·`Select`·날짜 팝업에서는 Escape가 가장 위의 팝업부터 한 단계씩 닫고 해당 트리거로 포커스를 돌려줍니다. 내부 입력이 Escape의 기본 동작을 취소하면 팝업은 유지됩니다.
-
-## NovaSpinner
-
-`NovaSpinner`는 NOVA Studio 로고를 사용한 로딩 표시입니다. `size`는 픽셀 단위이며 기본값은 48입니다. `appearance="orbit"`은 궤도 회전, `appearance="mark"`는 로고의 밝기 변화만 표시합니다. `variant`는 원본 색상의 `brand`와 `neutral`·`inverse`를 지원하며, 움직임 줄이기 설정에서는 애니메이션을 멈춥니다. `label`로 현재 작업을 설명하고, 버튼에 같은 설명이 있으면 `aria-hidden`으로 중복 안내를 피합니다. `speed`는 한 애니메이션 주기의 밀리초 값이며 기본값은 1200입니다. 양의 유한수가 아니면 기본값을 사용합니다.
-
-```tsx
-import { NovaSpinner, Spinner } from '@idenflu/idf-ui-react';
-
-<NovaSpinner size={64} label="프로젝트를 준비하는 중" />
-<NovaSpinner size={24} appearance="mark" variant="neutral" />
-<Spinner variant="nova" size="sm" speed={2400} />
-```
-
-`Spinner`의 `variant="nova"`도 같은 컴포넌트를 사용하며 `sm`·`md`·`lg` 크기는 각각 16·24·32px입니다. `NovaSpinner`의 `inverse`는 강조색 배경 위에 사용하는 단색입니다.
+중첩된 `Dialog`·`Drawer`·`Popover`·`DropdownMenu`·`Select`·날짜 팝업에서는 Escape가 가장 위의 팝업부터 한 단계씩 닫고 해당 트리거로 포커스를 돌려줍니다. 표시 중인 `Tooltip`도 같은 순서를 따라 먼저 닫히며, 그 뒤의 Escape가 툴팁을 감싼 창을 닫습니다. 내부 입력이 Escape의 기본 동작을 취소하면 팝업과 툴팁은 유지됩니다.
 
 ## Skeleton
 
@@ -767,7 +799,44 @@ import { Icon, Select } from '@idenflu/idf-ui-react';
 
 ## Tree
 
-`Tree`는 사이드 메뉴와 같은 disclosure 목록으로, Tab과 Enter·Space를 사용합니다. 파일 탐색기 방식의 ARIA tree 키보드 모델은 제공하지 않습니다.
+`Tree`는 WAI-ARIA tree 패턴의 탐색 트리입니다. 루트는 `role="tree"`이고 `label`을 접근 가능한 이름으로 사용합니다. 하위 항목이 있는 노드는 `aria-expanded`를 가진 treeitem이며, 하위 목록(`role="group"`)을 `aria-owns`로 연결합니다. `href`가 있는 잎 노드는 treeitem 역할의 링크이고 현재 항목에 `aria-current="page"`를, 그 밖의 잎 노드는 `aria-current="true"`를 적용합니다. `disabled` 노드는 `aria-disabled`로 알리며 방향키 포커스는 받을 수 있지만 선택·열기·닫기는 하지 않습니다.
+
+트리 전체가 하나의 Tab 정지점입니다. Tab으로 들어가면 마지막으로 포커스한 항목, 없으면 현재 항목, 없으면 첫 항목에 포커스합니다.
+
+| 키 | 동작 |
+| --- | --- |
+| ↓ / ↑ | 화면에 보이는 다음·이전 항목으로 이동합니다. |
+| → | 닫힌 그룹은 펼치고, 펼친 그룹에서는 첫 하위 항목으로 이동합니다. |
+| ← | 펼친 그룹은 접고, 그 밖의 항목에서는 상위 그룹으로 이동합니다. |
+| Home / End | 보이는 첫 항목 또는 마지막 항목으로 이동합니다. |
+| Enter / Space | 그룹은 펼치거나 접고, 잎 항목은 선택합니다. 링크 항목은 주소로 이동합니다. |
+| `*` | 같은 단계의 닫힌 그룹을 모두 펼칩니다. |
+| 문자 입력 | 입력한 문자로 시작하는 다음 항목으로 이동합니다. 한글처럼 조합 중인 입력은 사용하지 않습니다. |
+
+0.18.0에서 그룹은 `<details>`·`<summary>` 대신 `.idsTree-branch`와 `.idsTree-summary[aria-expanded]`로, 링크가 없는 잎 노드는 `<button>` 대신 `div[role="treeitem"]`로 렌더링합니다. 앱 CSS의 `.idsTree-branch[open]`은 `.idsTree-summary[aria-expanded="true"]`로, `:disabled`는 `[aria-disabled="true"]`로 바꿉니다. 테스트에서 `getByRole('group')`·`getByRole('button')`·`getByRole('link')`로 찾던 트리와 항목은 `tree`·`treeitem` 역할로 찾습니다. 이전 HTML 마크업용으로 `icon.css`에 남아 있던 `.demo-tree summary` 화살표 규칙도 제거했으므로, 그 마크업을 계속 쓰는 앱은 `.idsTree-root`를 렌더링하는 `Tree`로 바꿉니다.
+
+## Slides
+
+`Slides`는 `slides` 배열을 한 장씩 보여 주고 이전·다음 버튼으로 이동합니다. 현재 위치를 앱 상태와 맞출 때는 `index`와 `onIndexChange`를 함께 전달하고, 내부 상태로 둘 때는 `defaultIndex`로 처음 위치만 정합니다. `onIndexChange`는 버튼으로 이동을 요청할 때 새 인덱스를 전달하며, 범위를 벗어난 `index`는 첫·마지막 슬라이드로 맞춥니다. 0.18.0에서 `initialIndex`는 `defaultIndex`로 바뀌었습니다. 영역 이름과 버튼 문구는 `LocaleProvider`의 `slides` 문구를 따릅니다.
+
+```tsx
+const [index, setIndex] = useState(0);
+
+<Slides label="프로젝트 준비 단계" slides={steps} index={index} onIndexChange={setIndex} />
+```
+
+## DataState
+
+`DataState`와 `useDataState`는 `load`로 목록을 불러오고 `matches`로 검색 결과를 거릅니다. 검색어를 주소나 다른 필터와 맞출 때는 `query`와 `onQueryChange`를 함께 전달하고, 내부 상태로 둘 때는 `defaultQuery`로 처음 검색어만 정합니다. 검색 필드 입력, 지우기 버튼, 검색 초기화 동작은 모두 `onQueryChange`로 새 검색어를 알립니다. `useDataState`가 반환하는 `setQuery`도 같은 규칙을 따르며 렌더링 사이에 바뀌지 않습니다.
+
+루트에는 `idsDataState-root` 클래스와 현재 상태의 `data-state` 속성이 붙습니다. 0.18.0에서 접두사 없는 `data-state` 클래스와 출력하지 않던 `[data-data-*]` 선택자를 제거했습니다. 문구는 `LocaleProvider`의 `dataState` 문구를 따릅니다.
+
+```tsx
+const [query, setQuery] = useState(searchParams.get('q') ?? '');
+
+<DataState load={loadMembers} matches={matchMember} getKey={member => member.id}
+           renderItem={member => member.name} query={query} onQueryChange={setQuery} />
+```
 
 ## FileUpload
 
@@ -775,7 +844,7 @@ import { Icon, Select } from '@idenflu/idf-ui-react';
 
 ## Dialog·Drawer
 
-`Dialog`는 `open`과 `onOpenChange`로 제어하며, 제목과 설명을 `aria-labelledby`·`aria-describedby`로 연결합니다. `closeOnBackdrop`은 배경 클릭으로 닫을지 정하며 기본값은 `false`입니다. Escape는 취소로 처리합니다. `initialFocusRef`에 내부 요소의 ref를 전달하면 모달이 열린 직후 해당 요소에 포커스를 줍니다. 생략하면 브라우저의 기본 포커스를 사용하며, 이 속성은 Drawer에서도 사용할 수 있습니다.
+`Dialog`는 `open`과 `onOpenChange`로 제어합니다. 안에 둔 `DialogTitle`은 자동으로 `aria-labelledby`에 연결되며, 설명은 `aria-describedby`로 연결합니다. `closeOnBackdrop`은 배경 클릭으로 닫을지 정하며 기본값은 `false`입니다. Escape는 취소로 처리합니다. `initialFocusRef`에 내부 요소의 ref를 전달하면 모달이 열린 직후 해당 요소에 포커스를 줍니다. 생략하면 브라우저의 기본 포커스를 사용하며, 이 속성은 Drawer에서도 사용할 수 있습니다.
 
 `size`를 생략하면 제목·본문·버튼과 내부 여백에 맞춰 너비를 정합니다. 너비를 지정할 때는 `sm`(360px), `md`(640px), `lg`(800px) 또는 픽셀 단위 숫자를 사용합니다. 예를 들어 `size={720}`은 720px을 지정하고, `size="md"`는 기존 기본 너비인 640px을 지정합니다. 화면이 좁으면 좌우에 각각 최소 24px의 여백을 확보하도록 줄어듭니다. 600px 이하의 구분선형에서는 최소 16px씩 확보합니다.
 
@@ -783,11 +852,11 @@ import { Icon, Select } from '@idenflu/idf-ui-react';
 
 모달이 열리면 문서 루트와 본문의 배경 스크롤을 잠급니다. 스크롤바가 사라지며 늘어난 폭은 문서 루트의 좌우 패딩으로 보정해 배경 배치를 유지합니다. 배경의 고정 요소도 기존 위치를 유지해야 한다면 `left`나 `right`에 각각 `var(--ids-scroll-lock-left, 0px)` 또는 `var(--ids-scroll-lock-right, 0px)`를 더할 수 있습니다. 마지막 모달이 닫히거나 제거되면 인라인 스타일과 스크롤 위치를 복원합니다. 이 동작은 `Drawer`와 처리 중 다이얼로그에도 적용됩니다.
 
-처리 중인 작업은 `Dialog` 안에 `NovaSpinner` 또는 `Progress`를 조합합니다. 진행률을 모르면 스피너와 상태 메시지를, 알면 `value`·`max`가 있는 진행률과 처리 건수를 표시합니다. 메시지를 `role="status"`로 알릴 때 장식용 스피너는 `aria-hidden="true"`로 중복 안내를 피합니다. 문서의 처리 예시는 완료·취소·재시작을 지원하며, 취소하거나 화면을 벗어나면 타이머를 정리합니다. 실제 비동기 작업의 취소는 앱에서 연결해야 합니다.
+처리 중인 작업은 `Dialog` 안에 `Spinner` 또는 `Progress`를 조합합니다. 진행률을 모르면 스피너와 상태 메시지를, 알면 `value`·`max`가 있는 진행률과 처리 건수를 표시합니다. 메시지를 `role="status"`로 알릴 때 장식용 스피너는 `aria-hidden="true"`로 중복 안내를 피합니다. 문서의 처리 예시는 완료·취소·재시작을 지원하며, 취소하거나 화면을 벗어나면 타이머를 정리합니다. 실제 비동기 작업의 취소는 앱에서 연결해야 합니다.
 
 버튼 없는 처리형은 취소·닫기 버튼을 생략하고 `onOpenChange`의 닫기 요청을 무시해 Escape·배경 클릭으로 닫히지 않게 합니다. 작업이 완료되면 앱에서 `open`을 `false`로 바꿔 자동으로 닫으며 완료 안내와 실행 버튼 포커스를 복원합니다. 문서의 React 예시는 `<ProcessingDialogExample blocking />`으로 이 유형을 재현합니다.
 
-기본형과 `variant="divided"` 모두 `DialogTitle`·`DialogContent`·`DialogActions`로 구성합니다. `DialogTitle`은 기본적으로 `h2`를 렌더링하며, `as="h3"`처럼 `h1`부터 `h6`까지 지정할 수 있습니다. `DialogTitle`에 `id`를 지정해 `Dialog`의 `aria-labelledby`와 연결합니다. 제목 옆에 설명이나 닫기 버튼을 둘 때는 `Dialog`의 직접 자식인 `<header>`에 `DialogTitle`과 함께 배치합니다. `DialogActions`는 `<div>`를 렌더링합니다.
+기본형과 `variant="divided"` 모두 `DialogTitle`·`DialogContent`·`DialogActions`로 구성합니다. `DialogTitle`은 기본적으로 `h2`를 렌더링하며, `as="h3"`처럼 `h1`부터 `h6`까지 지정할 수 있습니다. `DialogTitle`의 `id`를 생략하면 자동 ID로 `Dialog`의 `aria-labelledby`와 연결합니다. `Dialog`에 `aria-labelledby`나 `aria-label`을 직접 지정하면 그 값이 우선합니다. 제목 옆에 설명이나 닫기 버튼을 둘 때는 `Dialog`의 직접 자식인 `<header>`에 `DialogTitle`과 함께 배치합니다. `DialogActions`는 `<div>`를 렌더링합니다.
 
 직접 자식인 `DialogContent`가 높이 제한을 넘으면 본문이 스크롤되고 제목과 하단 버튼은 제자리에 있습니다. 본문 스크롤 이벤트는 `DialogContent`의 `onScroll`에서 받습니다. `DialogContent`를 사용하지 않은 Dialog는 창 전체가 스크롤됩니다.
 
@@ -798,9 +867,8 @@ import { Dialog, DialogTitle, DialogContent, DialogActions, Button } from '@iden
 import '@idenflu/idf-ui-react/styles.css';
 
 // 구분선형은 variant="divided"를 추가합니다.
-<Dialog open={open} onOpenChange={setOpen}
-        aria-labelledby="project-title">
-  <DialogTitle id="project-title">프로젝트 안내</DialogTitle>
+<Dialog open={open} onOpenChange={setOpen}>
+  <DialogTitle>프로젝트 안내</DialogTitle>
   <DialogContent><p>프로젝트의 공유 범위를 확인해주세요.</p></DialogContent>
   <DialogActions>
     <Button variant="outline" onClick={() => setOpen(false)}>취소</Button>
@@ -881,11 +949,11 @@ import { Alert, AlertDescription, AlertTitle, Button } from '@idenflu/idf-ui-rea
 
 `closable` 칩은 본문을 라벨로 표시하며 X만 포커스와 클릭을 받습니다. 삭제 동작은 `onRemove`로 연결하고, `removeLabel`에는 `홍길동 제거`처럼 항목과 동작을 함께 설명하는 이름을 지정합니다. `disabled`는 X 버튼에 적용됩니다. `onClick`, `onClickCapture`, `aria-pressed`, `type`은 일반 칩의 본문 버튼에서 사용합니다.
 
-`size="sm | md | lg"`의 기본 높이는 각각 20·24·28px이며 기본값은 `md`입니다. 긴 라벨이 줄바꿈되면 높이가 늘어날 수 있습니다. `rounded`는 알약 형태를 적용합니다. `variant="default | fill"`과 `color="neutral | primary | secondary | success | warning | danger"`를 조합할 수 있습니다. `fill`은 진한 배경을 쓰며 선택 상태를 테두리로 표시합니다.
+`size="sm | md | lg"`의 기본 높이는 각각 20·24·28px이며 기본값은 `md`입니다. 긴 라벨이 줄바꿈되면 높이가 늘어날 수 있습니다. `rounded`는 알약 형태를 적용합니다. 색상은 `color="neutral | primary | secondary | success | warning | danger"`로 지정합니다.
 
 `className`은 바깥 요소의 `idsChip-root` 및 변형 클래스에 추가됩니다. `ref`는 일반 칩에서는 본문 버튼을, `closable` 칩에서는 X 버튼을 가리킵니다. 기본 버튼 타입은 `button`입니다.
 
-기존 선택·삭제 칩에서는 `interactive`를 빼고, 표시용 칩은 `Badge`로 옮깁니다. 기존 `variant="ghost"`는 `default` 또는 `fill`로 변경하고 `density`는 제거합니다.
+기존 선택·삭제 칩에서는 `interactive`를 빼고, 표시용 칩은 `Badge`로 옮깁니다. 기존 `variant="ghost"`는 제거하고 `density`도 제거합니다.
 
 ```tsx
 import { useRef, useState } from 'react';

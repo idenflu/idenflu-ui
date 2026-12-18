@@ -5,9 +5,11 @@ import { fileURLToPath } from 'node:url';
 import {
   checkTokenDocumentation,
   readColorSources,
+  renderColorRoleTable,
   renderStyleColorTable,
-  renderTokenColorTable,
+  renderStyleScaleTable,
   rootTokens,
+  scaleRoles,
   styleRoles,
   syncTokenDocumentation,
 } from '../scripts/sync-token-docs.mjs';
@@ -20,22 +22,39 @@ const guide = await readFile(new URL('../docs/guides/site-guide.md', import.meta
 const ownedBlock = name => new RegExp(`<!-- generated:${name}:start -->\\n([\\s\\S]*?)\\n<!-- generated:${name}:end -->`);
 const tableRows = table => table.split('\n').slice(2).map(row => row.split('|').slice(1, -1).map(cell => cell.trim().replace(/^`|`$/g, '')));
 
-test('published color defaults match styles.css and the tokens.css compatibility values', () => {
+test('published color and scale defaults match styles.css', () => {
   assert.doesNotThrow(() => checkTokenDocumentation(sources, markdown));
 });
 
-test('the installed styles.css table comes first and the compatibility table is separate', () => {
-  const styles = markdown.indexOf('<!-- generated:style-colors:start -->');
-  const compatibility = markdown.indexOf('<!-- generated:token-colors:start -->');
-  assert.ok(styles > 0 && compatibility > styles);
-  const between = markdown.slice(styles, compatibility);
-  assert.match(between, /### tokens\.css 호환 값/);
+test('the styles.css color table lists every documented role', () => {
   const rows = tableRows(markdown.match(ownedBlock('style-colors'))[1]);
   assert.deepEqual(rows.map(row => row[0]), styleRoles.map(([name]) => name));
-  // The default installation path uses the dark canvas from colors.css, not the separate artifact.
   assert.deepEqual(rows.find(row => row[0] === '--canvas').slice(1, 3), ['#FFFFFF', '#1D1D1D']);
-  const legacy = tableRows(markdown.match(ownedBlock('token-colors'))[1]);
-  assert.deepEqual(legacy.find(row => row[0] === '--canvas').slice(1, 4), ['#FFFFFF', '#161616', 'Dark `#1D1D1D']);
+});
+
+test('the public color role list names exactly the roles colors.css declares', () => {
+  assert.match(markdown.match(ownedBlock('color-roles'))[1], /\| 배경·표면 \| `--canvas` · /);
+  const added = { ...sources, colorCss: `${sources.colorCss}\n:where(:root) { --surface-extra: #ffffff; }` };
+  assert.throws(() => renderColorRoleTable(added), /목록에 없습니다: --surface-extra/);
+  const removed = { ...sources, styleCss: sources.styleCss.replace(/^\s*--focus-on-danger:.*$/gm, '') };
+  assert.throws(() => renderColorRoleTable(removed), /styles\.css에 없습니다: --focus-on-danger/);
+  // Removed in 0.18.0: duplicates and roles that only one theme declared.
+  for (const name of ['--disabled', '--divider', '--selected-surface', '--inverse-canvas', '--canvas-inverse', '--text-inverse', '--border-inverse']) {
+    assert.equal(rootTokens(sources.styleCss).dark.has(name), false, name);
+  }
+});
+
+test('tinted steps move toward the canvas in both themes and dark primary states differ', () => {
+  const tokens = rootTokens(sources.styleCss);
+  const step = (theme, name) => Number(tokens[theme].get(name).match(/^var\(--color-\w+-(\d+)\)$/)[1]);
+  for (const role of ['primary', 'info', 'success', 'warning', 'danger']) {
+    const names = ['', '-light', '-lighter', '-lightest'].map(suffix => `--${role}${suffix}`);
+    const light = names.map(name => step('light', name)), dark = names.map(name => step('dark', name));
+    assert.deepEqual(light, [...light].sort((a, b) => b - a), `light ${role}`);
+    assert.deepEqual(dark, [...dark].sort((a, b) => a - b), `dark ${role}`);
+  }
+  assert.notEqual(tokens.dark.get('--primary-hover'), tokens.dark.get('--primary'));
+  assert.notEqual(tokens.dark.get('--primary-pressed'), tokens.dark.get('--primary-hover'));
 });
 
 test('the styles.css table resolves both themes with the root cascade', () => {
@@ -43,7 +62,7 @@ test('the styles.css table resolves both themes with the root cascade', () => {
   // colors.css uses :where() defaults, so the dark overrides apply on top of the light roles.
   assert.equal(tokens.light.get('--canvas'), 'var(--color-white)');
   assert.equal(tokens.dark.get('--canvas'), 'var(--color-neutral-900)');
-  const css = `:root { --a: #111111; }\n:where(:root) { --a: #222222; --b: #333333; }\n:where(:root[data-theme="dark"]) { --a: #444444; --b: #555555; }\n:root[data-theme="dark"] { --c: var(--b); }`;
+  const css = `:root { --a: #111111; }\n:where(:root) { --a: #222222; --b: #333333; }\n:where([data-theme="dark"]) { --a: #444444; --b: #555555; }\n:root[data-theme="dark"] { --c: var(--b); }`;
   const resolved = rootTokens(css);
   assert.equal(resolved.light.get('--a'), '#111111');
   // A plain :root declaration also wins over a zero-specificity dark default.
@@ -53,25 +72,43 @@ test('the styles.css table resolves both themes with the root cascade', () => {
 });
 
 test('changing a public primitive invalidates the document until regeneration without changing API text', () => {
-  const nextCss = `${sources.styleCss}\n:where(:root[data-theme="dark"]) {\n--canvas: var(--documentation-test-canvas);\n--documentation-test-canvas: var(--documentation-test-color);\n--documentation-test-color: #123456;\n}`;
+  const nextCss = `${sources.styleCss}\n:where([data-theme="dark"]) {\n--canvas: var(--documentation-test-canvas);\n--documentation-test-canvas: var(--documentation-test-color);\n--documentation-test-color: #123456;\n}`;
   const next = { ...sources, styleCss: nextCss };
   assert.throws(() => checkTokenDocumentation(next, markdown), /npm run docs:tokens/);
   const generated = syncTokenDocumentation(next, markdown);
   assert.match(generated, /\| `--canvas` \| `#FFFFFF` \| `#123456` \| 페이지 배경 \|/);
-  assert.match(generated, /\| `--canvas` \| `#FFFFFF` \| `#161616` \| Dark `#123456` \|/);
   assert.doesNotThrow(() => checkTokenDocumentation(next, generated));
-  const outside = value => value.replace(/<!-- generated:(?:style|token)-colors:start -->[\s\S]*?<!-- generated:(?:style|token)-colors:end -->/g, 'TABLE');
+  const outside = value => value.replace(/<!-- generated:style-colors:start -->[\s\S]*?<!-- generated:style-colors:end -->/g, 'TABLE');
   assert.equal(outside(generated), outside(markdown));
+});
+
+test('the scale table lists layers, motion and shadows from styles.css for both themes', () => {
+  const rows = tableRows(markdown.match(ownedBlock('style-scales'))[1]);
+  assert.deepEqual(rows.map(row => row[0]), scaleRoles.map(([name]) => name));
+  const value = name => rows.find(row => row[0] === name).slice(1, 3);
+  // Popups stay above app sticky regions, then dialogs, toasts and tooltips.
+  const order = ['--z-focus', '--z-sticky', '--z-dropdown', '--z-dialog', '--z-toast', '--z-tooltip'].map(name => Number(value(name)[0]));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.equal(new Set(order).size, order.length);
+  assert.deepEqual(value('--z-popover'), value('--z-dropdown'));
+  for (const name of ['--shadow-popup', '--shadow-toast', '--shadow-dialog']) {
+    const [light, dark] = value(name);
+    assert.notEqual(light, dark, `${name} has a dark value`);
+  }
+  const next = `${sources.styleCss}\n:where(:root) { --z-toast: var(--documentation-test-layer); --documentation-test-layer: 7; }`;
+  assert.match(renderStyleScaleTable(next), /\| `--z-toast` \| `7` \| `7` \| Toast \|/);
+  assert.throws(() => checkTokenDocumentation({ ...sources, styleCss: next }, markdown), /npm run docs:tokens/);
+  assert.throws(() => renderStyleScaleTable(`${sources.styleCss}\n:root { --z-toast: var(--missing); }`), /문서 단계 토큰이 없습니다/);
+  assert.throws(() => renderStyleScaleTable(`${sources.styleCss}\n:root { --z-toast: calc(var(--z-dialog) + 1); }`), /단계 토큰 형식/);
 });
 
 test('invalid aliases and absent or duplicate ownership markers fail explicitly', () => {
   assert.throws(() => renderStyleColorTable(`${sources.styleCss}\n:root {--canvas: var(--missing);}`), /문서 색상 토큰이 없습니다/);
   assert.throws(() => renderStyleColorTable(`${sources.styleCss}\n:root {--canvas: var(--canvas);}`), /순환 토큰 참조/);
   assert.throws(() => renderStyleColorTable(`${sources.styleCss}\n:root {--canvas: color-mix(in srgb, white 50%, black);}`), /토큰 형식/);
-  assert.throws(() => renderTokenColorTable(`${sources.tokenCss}\n:root {--canvas: var(--missing);}`, sources.styleCss), /문서 색상 토큰이 없습니다/);
   assert.throws(() => syncTokenDocumentation(sources, '# API'), /마커/);
-  assert.throws(() => syncTokenDocumentation(sources, `${markdown}\n<!-- generated:token-colors:start -->`), /마커/);
   assert.throws(() => syncTokenDocumentation(sources, `${markdown}\n<!-- generated:style-colors:end -->`), /마커/);
+  assert.throws(() => syncTokenDocumentation(sources, `${markdown}\n<!-- generated:style-scales:start -->`), /마커/);
 });
 
 test('the docs site guide states the registered document count by group', () => {

@@ -76,14 +76,14 @@ test('the copied CSS carries the same derived colors and rules, and reset restor
   for (const theme of ['light', 'dark']) {
     app.theme(theme);
     const copied = blocks(app.api.cssText()).find(block => block.selector.split(',\n').includes(scope(theme)))?.values;
-    for (const name of ['--selected-surface', '--surface-selected', '--surface-selected-hover', '--text-accent']) {
+    for (const name of ['--surface-selected', '--surface-selected-hover', '--text-accent']) {
       assert.equal(copied[name], app.styles.get(name), `${theme} ${name} matches the live preview`);
     }
   }
   assert.ok(app.api.cssText().endsWith(app.rules), 'the copied CSS ends with the rules applied on screen');
   assert.match(app.rules, /:root\[data-theme="dark"\] \.idsDatePicker-day\[aria-pressed="true"\]/);
   app.api.reset();
-  for (const name of ['--selected-surface', '--surface-selected', '--surface-selected-hover', '--text-accent']) assert.equal(app.styles.has(name), false, `reset removes ${name}`);
+  for (const name of ['--surface-selected', '--surface-selected-hover', '--text-accent']) assert.equal(app.styles.has(name), false, `reset removes ${name}`);
   assert.equal(app.rules, '');
   assert.doesNotMatch(app.api.cssText(), /surface-selected|text-accent|idsSelection|idsDatePicker/);
 });

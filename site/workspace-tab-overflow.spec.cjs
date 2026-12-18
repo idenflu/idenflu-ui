@@ -42,7 +42,7 @@ test('workspace overflow controls scroll tabs without changing the selection', a
   await page.goto(sample);
   const menu = page.locator('.layout-tree-navigation:visible');
   for (const label of ['진행 중 프로젝트', '검토 요청', '완료된 프로젝트', '마스터-디테일', '멤버 관리', '워크스페이스 설정', '알림 설정', '버티컬 탭 설정']) {
-    await menu.getByRole('button', { name: label, exact: true }).click();
+    await menu.getByRole('treeitem', { name: label, exact: true }).click();
   }
   const list = tabList(page);
   const previous = page.getByRole('button', { name: '이전 탭 보기', exact: true });

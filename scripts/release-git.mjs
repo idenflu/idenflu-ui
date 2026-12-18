@@ -27,6 +27,9 @@ export function releaseGit(root, token) {
   };
   const show = (sha, path) => execute(root, ['show', `${sha}:${path}`]);
   const ancestors = sha => git('show', '-s', '--format=%P', sha).split(' ');
+  // NUL-separated names keep non-ASCII paths unquoted.
+  const changed = sha => execute(root, ['diff-tree', '--root', '--no-commit-id', '--no-renames', '-r', '-z', '--name-only', sha])
+    .split('\0').filter(Boolean);
   const unchanged = (sha, source, allowed) => {
     const paths = git('diff', '--no-renames', '--name-only', source, sha).split('\n').filter(Boolean);
     requireThat(paths.every(path => allowed.includes(path)), 'release에 수동 변경이 있습니다. 병합을 중단합니다.');
@@ -51,7 +54,8 @@ export function releaseGit(root, token) {
       const fields = rows.split('\0');
       const commits = [];
       for (let i = 0; i + 2 < fields.length; i += 3) {
-        commits.push({ sha: fields[i].trim(), subject: fields[i + 1], body: fields[i + 2] });
+        const sha = fields[i].trim();
+        commits.push({ sha, subject: fields[i + 1], body: fields[i + 2], paths: changed(sha) });
       }
       return commits;
     },

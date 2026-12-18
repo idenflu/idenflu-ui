@@ -7,7 +7,7 @@ const { themes, transparent, surface, background, openInTheme, rest } = require(
 async function openMasterDetail(page) {
   await page.goto(sample);
   const menu = page.locator('.layout-tree-navigation:visible');
-  await menu.getByRole('button', { name: '마스터-디테일', exact: true }).click();
+  await menu.getByRole('treeitem', { name: '마스터-디테일', exact: true }).click();
   await expect(panel(page).getByRole('heading', { name: '마스터-디테일', exact: true })).toBeVisible();
   return { menu, content: panel(page) };
 }
@@ -28,7 +28,7 @@ test('master-detail shows the selected project beside its list and reuses its ta
   await expect(second).toHaveAttribute('aria-pressed', 'true');
   await expect(first).toHaveAttribute('aria-pressed', 'false');
   await expect(detail.getByRole('heading', { name: '모바일 앱 온보딩', exact: true })).toBeVisible();
-  await menu.getByRole('button', { name: '마스터-디테일', exact: true }).click();
+  await menu.getByRole('treeitem', { name: '마스터-디테일', exact: true }).click();
   await expect(page.getByRole('tab', { name: '마스터-디테일', exact: true })).toHaveCount(1);
   await expect(detail.getByRole('heading', { name: '모바일 앱 온보딩', exact: true })).toBeVisible();
 });
@@ -56,7 +56,7 @@ test('editing the detail updates the shared project list', async ({ page, isMobi
   await detail.getByRole('combobox', { name: '프로젝트 상태: 진행 중', exact: true }).click();
   await detail.getByRole('option', { name: '완료', exact: true }).click();
   await expect(detail.getByRole('combobox', { name: '프로젝트 상태: 완료', exact: true })).toBeVisible();
-  await menu.getByRole('button', { name: '전체 프로젝트', exact: true }).click();
+  await menu.getByRole('treeitem', { name: '전체 프로젝트', exact: true }).click();
   await expect(panel(page).locator('.idsDataGrid-table tbody tr').filter({ hasText: '디자인 시스템 v2' })).toContainText('완료');
 });
 
@@ -110,7 +110,7 @@ test('the current menu and selected project keep the selected surface apart from
     expect(await background(current), colorScheme).toBe(selected);
     expect(await background(first), colorScheme).toBe(selected);
     // Neighbor hover shows a different surface while the selection stays in place.
-    for (const [neighbor, kept] of [[second, first], [menu.getByRole('button', { name: '전체 프로젝트', exact: true }), current]]) {
+    for (const [neighbor, kept] of [[second, first], [menu.getByRole('treeitem', { name: '전체 프로젝트', exact: true }), current]]) {
       await neighbor.hover();
       const hovered = await background(neighbor);
       expect(hovered, colorScheme).not.toBe(transparent);

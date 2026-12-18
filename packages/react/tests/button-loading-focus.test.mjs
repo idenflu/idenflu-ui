@@ -1,10 +1,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 
-const require = createRequire(import.meta.url);
-const { implForWrapper } = require('jsdom/lib/jsdom/living/generated/utils.js');
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url:'http://localhost/', pretendToBeVisual:true });
 for (const name of ['window', 'document', 'navigator', 'HTMLElement', 'HTMLButtonElement', 'Node', 'Event', 'FocusEvent', 'MouseEvent', 'KeyboardEvent']) Object.defineProperty(globalThis, name, { configurable:true, value:dom.window[name] });
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -19,12 +16,13 @@ function fixture() {
   const root = createRoot(node);
   return { node, render:element => act(async () => root.render(element)), dispose:async () => { await act(async () => root.unmount()); node.remove(); } };
 }
-// Browsers move focus from a button that becomes disabled to the body and fire blur. jsdom keeps it, so do the same here.
+// Like browsers, jsdom moves focus from a button that becomes disabled to the body at the next rendering
+// update and fires blur and focusout.
 const dropFocus = button => act(async () => {
-  assert.equal(document.activeElement, button);
-  implForWrapper(document)._lastFocusedElement = null;
-  button.dispatchEvent(new FocusEvent('blur'));
-  button.dispatchEvent(new FocusEvent('focusout', { bubbles:true }));
+  for (let frame = 0; frame < 3 && document.activeElement === button; frame++) {
+    await new Promise(resolve => dom.window.requestAnimationFrame(() => resolve()));
+  }
+  assert.equal(document.activeElement, document.body);
 });
 const view = (props = {}, withButton = true) => h('form', { onSubmit:event => { event.preventDefault(); props.onSave?.(); } },
   h('input', { 'aria-label':'메모' }),

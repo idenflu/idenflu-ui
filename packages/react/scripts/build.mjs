@@ -3,7 +3,7 @@ import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'tsup';
 import { execFileSync } from 'node:child_process';
-import { componentStyles, componentStyleAddons, documentStyleFiles } from './styles.mjs';
+import { componentStyles, documentStyleFiles } from './styles.mjs';
 import { checkPackageStyles } from './check-styles.mjs';
 import { pureCallsPlugin } from './pure-calls.mjs';
 
@@ -65,6 +65,6 @@ for (const name of libraries) {
   runtimeNotices.push(`${name} ${pkg.version}\n\n${license}`);
 }
 await writeFile(resolve(output, 'THIRD_PARTY_NOTICES.txt'), runtimeNotices.join('\n\n-----\n\n'));
-await Promise.all(Object.entries({ ...componentStyleAddons, ...documentStyleFiles }).map(([name, source]) =>
+await Promise.all(Object.entries(documentStyleFiles).map(([name, source]) =>
   cp(resolve(root, source), resolve(output, name))));
 await cp(assets, resolve(output, 'assets'), { recursive: true });

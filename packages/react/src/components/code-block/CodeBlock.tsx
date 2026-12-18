@@ -4,6 +4,7 @@ import { Icon } from "../icon/Icon";
 import { formatCode } from "./format-code";
 import { highlightCode } from "./highlight-code";
 import { cva } from "class-variance-authority";
+import { useLocale } from "../locale/LocaleProvider";
 
 export type CodeBlockHighlight = "default" | "subtle" | "vivid" | false;
 export const CodeBlockHighlightContext = React.createContext<CodeBlockHighlight>("default");
@@ -72,6 +73,7 @@ export const CodeBlock = React.forwardRef<
     text: string;
   }>();
   const [copyMessage, setCopyMessage] = React.useState("");
+  const messages = useLocale().messages.codeBlock;
 
   // Use the same initial XML text on the server and during hydration.
   React.useEffect(() => {
@@ -90,9 +92,9 @@ export const CodeBlock = React.forwardRef<
     setCopyMessage("");
     try {
       await navigator.clipboard.writeText(text);
-      setCopyMessage("코드를 복사했습니다.");
+      setCopyMessage(messages.copied);
     } catch {
-      setCopyMessage("코드를 복사하지 못했습니다.");
+      setCopyMessage(messages.copyFailed);
     }
   }
 
@@ -119,7 +121,7 @@ export const CodeBlock = React.forwardRef<
             onClick={copyCode}
           >
             <Icon name="copy" size={16} />
-            코드 복사
+            {messages.copy}
           </Button>
         )}
       </div>
@@ -127,7 +129,7 @@ export const CodeBlock = React.forwardRef<
         className="idsCodeBlock-body"
         style={{ maxHeight }}
         role="region"
-        aria-label={ariaLabel ?? `${label} 코드`}
+        aria-label={ariaLabel ?? messages.region(label)}
         tabIndex={0}
       >
         <code>{content}</code>

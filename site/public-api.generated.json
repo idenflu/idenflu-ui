@@ -1382,6 +1382,44 @@
         "optional": false
       }
     },
+    "DataState<T>": {
+      "defaultQuery": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "getKey": {
+        "type": "(item: T, index: number) => React.Key",
+        "optional": false
+      },
+      "initialItems": {
+        "type": "readonly T[] | undefined",
+        "optional": true
+      },
+      "load": {
+        "type": "(signal: AbortSignal) => Promise<readonly T[]>",
+        "optional": false
+      },
+      "matches": {
+        "type": "(item: T, query: string) => boolean",
+        "optional": false
+      },
+      "onQueryChange": {
+        "type": "((query: string) => void) | undefined",
+        "optional": true
+      },
+      "query": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "renderItem": {
+        "type": "(item: T, index: number) => React.ReactNode",
+        "optional": false
+      },
+      "searchLabel": {
+        "type": "string | undefined",
+        "optional": true
+      }
+    },
     "AccordionItem": {
       "children": {
         "type": "React.ReactNode",
@@ -1405,12 +1443,24 @@
         "type": "React.ReactNode",
         "optional": true
       },
+      "icon": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
       "ref": {
         "type": "React.Ref<HTMLDivElement> | undefined",
         "optional": true
       },
       "role": {
         "type": "React.AriaRole | undefined",
+        "optional": true
+      },
+      "severity": {
+        "type": "AlertSeverity | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "AlertVariant | undefined",
         "optional": true
       }
     },
@@ -1433,12 +1483,68 @@
         "type": "React.ReactNode",
         "optional": true
       },
+      "color": {
+        "type": "\"neutral\" | \"primary\" | undefined",
+        "optional": true
+      },
       "ref": {
         "type": "React.Ref<HTMLSpanElement> | undefined",
         "optional": true
       },
       "role": {
         "type": "React.AriaRole | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"circle\" | \"square\" | undefined",
+        "optional": true
+      }
+    },
+    "Badge": {
+      "children": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "color": {
+        "type": "BadgeColor | undefined",
+        "optional": true
+      },
+      "dot": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "max": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "rounded": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "BadgeVariant | undefined",
+        "optional": true
+      }
+    },
+    "BadgeAnchor": {
+      "badge": {
+        "type": "null | React.ReactElement<BadgeProps, React.JSXElementConstructor<any> | string> | undefined",
+        "optional": true
+      },
+      "children": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "offset": {
+        "type": "BadgeAnchorOffset | undefined",
         "optional": true
       }
     },
@@ -1463,6 +1569,10 @@
       },
       "ref": {
         "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
       }
     },
@@ -1489,6 +1599,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "color": {
+        "type": "\"danger\" | \"neutral\" | \"primary\" | \"secondary\" | \"success\" | \"warning\" | undefined",
+        "optional": true
+      },
       "disabled": {
         "type": "boolean | undefined",
         "optional": true
@@ -1508,10 +1622,26 @@
       "removeLabel": {
         "type": "string | undefined",
         "optional": true
+      },
+      "rounded": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"default\" | undefined",
+        "optional": true
       }
     },
     "CodeBlock": {
       "aria-label": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "className": {
         "type": "string | undefined",
         "optional": true
       },
@@ -1584,15 +1714,31 @@
       "ref": {
         "type": "React.Ref<HTMLDialogElement> | undefined",
         "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | number | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"default\" | \"divided\" | undefined",
+        "optional": true
       }
     },
     "DialogTitle": {
       "as": {
         "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | undefined",
         "optional": true
+      },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
       }
     },
     "Divider": {
+      "align": {
+        "type": "\"center\" | \"end\" | \"start\" | undefined",
+        "optional": true
+      },
       "decorative": {
         "type": "boolean | undefined",
         "optional": true
@@ -1603,6 +1749,10 @@
       },
       "orientation": {
         "type": "\"horizontal\" | \"vertical\" | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"dashed\" | \"solid\" | undefined",
         "optional": true
       }
     },
@@ -1638,18 +1788,42 @@
       "ref": {
         "type": "React.Ref<HTMLDialogElement> | undefined",
         "optional": true
+      },
+      "side": {
+        "type": "DrawerSide | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "DrawerSize | number | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"default\" | \"divided\" | undefined",
+        "optional": true
       }
     },
     "DrawerTitle": {
       "as": {
         "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | undefined",
         "optional": true
+      },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
       }
     },
     "DropdownMenu": {
+      "align": {
+        "type": "PopupAlign | undefined",
+        "optional": true
+      },
       "children": {
         "type": "React.ReactNode",
         "optional": false
+      },
+      "density": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
       },
       "label": {
         "type": "string | undefined",
@@ -1673,8 +1847,16 @@
         "type": "React.ReactNode",
         "optional": false
       },
+      "color": {
+        "type": "\"danger\" | \"default\" | undefined",
+        "optional": true
+      },
       "disabled": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "icon": {
+        "type": "React.ReactNode",
         "optional": true
       },
       "ref": {
@@ -1731,6 +1913,10 @@
         "type": "React.ReactNode",
         "optional": true
       },
+      "labelPosition": {
+        "type": "\"left\" | \"top\" | undefined",
+        "optional": true
+      },
       "maxSizeBytes": {
         "type": "number | undefined",
         "optional": true
@@ -1777,6 +1963,14 @@
         "type": "React.ReactNode",
         "optional": true
       },
+      "fillHeight": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "maxHeight": {
+        "type": "number | string | undefined",
+        "optional": true
+      },
       "ref": {
         "type": "React.Ref<HTMLDivElement> | undefined",
         "optional": true
@@ -1801,6 +1995,10 @@
       }
     },
     "Popover": {
+      "align": {
+        "type": "PopupAlign | undefined",
+        "optional": true
+      },
       "children": {
         "type": "React.ReactNode",
         "optional": false
@@ -1843,8 +2041,16 @@
         "type": "number | string | undefined",
         "optional": true
       },
+      "thickness": {
+        "type": "\"normal\" | \"thick\" | \"thin\" | undefined",
+        "optional": true
+      },
       "value": {
         "type": "number | readonly string[] | string | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"danger\" | \"primary\" | \"success\" | \"warning\" | undefined",
         "optional": true
       }
     },
@@ -1864,6 +2070,10 @@
       "value": {
         "type": "number",
         "optional": false
+      },
+      "variant": {
+        "type": "\"primary\" | \"success\" | undefined",
+        "optional": true
       }
     },
     "SegmentedProgress": {
@@ -1885,6 +2095,10 @@
       }
     },
     "Segmented": {
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "string | undefined",
         "optional": true
@@ -1911,6 +2125,10 @@
       },
       "ref": {
         "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
       },
       "value": {
@@ -1985,6 +2203,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      },
       "value": {
         "type": "number | readonly string[] | string | undefined",
         "optional": true
@@ -2037,6 +2259,10 @@
       },
       "required": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
       },
       "value": {
@@ -2093,6 +2319,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      },
       "value": {
         "type": "number | readonly string[] | string | undefined",
         "optional": true
@@ -2115,6 +2345,14 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "hideLabel": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
       "max": {
         "type": "number | string | undefined",
         "optional": true
@@ -2135,6 +2373,10 @@
         "type": "React.Ref<HTMLInputElement> | undefined",
         "optional": true
       },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      },
       "step": {
         "type": "number | string | undefined",
         "optional": true
@@ -2145,12 +2387,28 @@
       }
     },
     "Slides": {
-      "initialIndex": {
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "defaultIndex": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "height": {
+        "type": "Property.Height<number | string> | undefined",
+        "optional": true
+      },
+      "index": {
         "type": "number | undefined",
         "optional": true
       },
       "label": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "onIndexChange": {
+        "type": "((index: number) => void) | undefined",
         "optional": true
       },
       "slides": {
@@ -2159,20 +2417,60 @@
       }
     },
     "SlideTitle": {
+      "align": {
+        "type": "(\"center\" | \"end\" | \"start\") | undefined",
+        "optional": true
+      },
       "as": {
         "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "\"body\" | \"caption\" | \"heading\" | \"title\" | undefined",
+        "optional": true
+      },
+      "weight": {
+        "type": "\"bold\" | \"medium\" | \"regular\" | \"semibold\" | undefined",
+        "optional": true
+      }
+    },
+    "Skeleton": {
+      "animation": {
+        "type": "\"pulse\" | \"wave\" | false | undefined",
+        "optional": true
+      },
+      "height": {
+        "type": "number | string | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"circular\" | \"rectangular\" | \"rounded\" | undefined",
+        "optional": true
+      },
+      "width": {
+        "type": "number | string | undefined",
         "optional": true
       }
     },
     "Spinner": {
+      "color": {
+        "type": "\"inverse\" | \"neutral\" | \"primary\" | undefined",
+        "optional": true
+      },
       "label": {
         "type": "string | undefined",
         "optional": true
-      }
-    },
-    "NovaSpinner": {
-      "label": {
-        "type": "string | undefined",
+      },
+      "size": {
+        "type": "\"lg\" | \"md\" | \"sm\" | undefined",
+        "optional": true
+      },
+      "speed": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"bars\" | \"dots\" | \"dual\" | \"ring\" | undefined",
         "optional": true
       }
     },
@@ -2190,7 +2488,71 @@
         "optional": false
       }
     },
+    "Grid": {
+      "alignItems": {
+        "type": "ResponsiveValue<GridAlignment> | undefined",
+        "optional": true
+      },
+      "columnGap": {
+        "type": "ResponsiveValue<GridGap> | undefined",
+        "optional": true
+      },
+      "columns": {
+        "type": "ResponsiveValue<number> | undefined",
+        "optional": true
+      },
+      "gap": {
+        "type": "ResponsiveValue<GridGap> | undefined",
+        "optional": true
+      },
+      "justifyItems": {
+        "type": "ResponsiveValue<GridJustification> | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
+      "rowGap": {
+        "type": "ResponsiveValue<GridGap> | undefined",
+        "optional": true
+      }
+    },
+    "GridItem": {
+      "alignSelf": {
+        "type": "ResponsiveValue<\"auto\" | GridAlignment> | undefined",
+        "optional": true
+      },
+      "colSpan": {
+        "type": "ResponsiveValue<\"full\" | number> | undefined",
+        "optional": true
+      },
+      "justifySelf": {
+        "type": "ResponsiveValue<\"auto\" | GridJustification> | undefined",
+        "optional": true
+      },
+      "rowSpan": {
+        "type": "ResponsiveValue<number> | undefined",
+        "optional": true
+      }
+    },
     "Table": {
+      "density": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      },
+      "fillHeight": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "interactive": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "maxHeight": {
+        "type": "number | string | undefined",
+        "optional": true
+      },
       "ref": {
         "type": "React.Ref<HTMLTableElement> | undefined",
         "optional": true
@@ -2247,6 +2609,10 @@
       }
     },
     "Tabs": {
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "string | undefined",
         "optional": true
@@ -2311,6 +2677,10 @@
         "type": "React.ReactNode",
         "optional": true
       },
+      "alignment": {
+        "type": "(\"center\" | \"end\" | \"start\") | undefined",
+        "optional": true
+      },
       "className": {
         "type": "string | undefined",
         "optional": true
@@ -2347,6 +2717,10 @@
         "type": "React.ReactNode",
         "optional": false
       },
+      "labelPosition": {
+        "type": "\"left\" | \"top\" | undefined",
+        "optional": true
+      },
       "name": {
         "type": "string | undefined",
         "optional": true
@@ -2375,6 +2749,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      },
       "suffix": {
         "type": "React.ReactNode",
         "optional": true
@@ -2397,6 +2775,10 @@
       }
     },
     "TextArea": {
+      "alignment": {
+        "type": "(\"center\" | \"end\" | \"start\") | undefined",
+        "optional": true
+      },
       "className": {
         "type": "string | undefined",
         "optional": true
@@ -2479,6 +2861,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "icon": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
       "onDismiss": {
         "type": "(() => void) | undefined",
         "optional": true
@@ -2493,6 +2879,10 @@
       },
       "severity": {
         "type": "\"danger\" | \"info\" | \"success\" | \"warning\" | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"default\" | \"fill\" | undefined",
         "optional": true
       }
     },
@@ -2587,12 +2977,20 @@
         "type": "number | undefined",
         "optional": true
       },
+      "position": {
+        "type": "(\"bottom\" | \"left\" | \"right\" | \"top\") | undefined",
+        "optional": true
+      },
       "ref": {
         "type": "React.Ref<HTMLSpanElement> | undefined",
         "optional": true
       }
     },
     "Tree": {
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "defaultExpanded": {
         "type": "readonly string[] | undefined",
         "optional": true

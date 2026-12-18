@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { classes } from '../shared/classes';
 
 export type SvgIconProps = Omit<React.SVGProps<SVGSVGElement>, 'children' | 'dangerouslySetInnerHTML' | 'name'> & {
   size?: number;
@@ -12,7 +11,7 @@ export const SvgIcon = React.forwardRef<SVGSVGElement, InternalProps>(function S
   { size, label, style, className, children, ...props }, ref,
 ) {
   return <svg {...props} ref={ref} width={size ?? 16} height={size ?? 16}
-    className={classes('idsIcon', className)}
+    className={className ? `idsIcon ${className}` : 'idsIcon'}
     data-icon-size={size === undefined ? 'auto' : undefined}
     {...(label ? { role: 'img', 'aria-label': label, 'aria-hidden': undefined } : { 'aria-hidden': true, focusable: false })}
     {...(style ? { style } : {})}>

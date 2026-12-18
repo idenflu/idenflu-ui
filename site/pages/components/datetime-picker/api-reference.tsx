@@ -33,7 +33,7 @@ export function DateTimeAPIReference() {
       ...fieldClassProps,
     ]} />
     <ReferenceTable label="Datetime range picker 추가 속성" contracts="DateTimeRangePicker" rows={[
-      ['startLabel / endLabel',"'시작 일시' / '종료 일시'",'각 입력과 팝업의 시작·종료 단계 이름입니다. 같은 화면에 범위 입력이 여러 개라면 용도가 드러나도록 지정하세요.'],
+      ['startLabel / endLabel',"LocaleProvider의 dateTimePicker.startLabel / endLabel · '시작 일시' / '종료 일시'",'각 입력과 팝업의 시작·종료 단계 이름입니다. 같은 화면에 범위 입력이 여러 개라면 용도가 드러나도록 지정하세요.'],
       ['endInputRef','undefined','종료 input을 가리킵니다. 표준 ref로 시작 입력을, endInputRef로 종료 입력을 각각 제어할 수 있습니다.'],
     ]} />
     <p className="site-caption">UTC 저장이 필요하면 서비스 기준 시간대를 명시해 변환하세요. 비제어 form.reset()은 최초 확정값을 복원하며, 제어형은 부모 값과 오류 상태를 함께 초기화합니다.</p>

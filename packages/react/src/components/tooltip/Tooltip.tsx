@@ -5,6 +5,7 @@ import {
   popupViewport,
   useAnchoredPopup,
 } from "../../shared/popup-position";
+import { useEscapeLayer } from "../../shared/escape-layer";
 
 type TooltipSide = "top" | "bottom" | "left" | "right";
 const oppositeSide: Record<TooltipSide, TooltipSide> = {
@@ -136,26 +137,13 @@ export const Tooltip = React.forwardRef<
   );
   const visible = open && !dismissed;
   useAnchoredPopup(visible, wrap, bubble, position);
-  React.useEffect(() => {
-    const escape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || dismissed || !wrap.current) return;
-      if (
-        !wrap.current.matches(":hover") &&
-        !bubble.current?.matches(":hover") &&
-        !wrap.current.contains(document.activeElement)
-      )
-        return;
-      const dialog = wrap.current.ownerDocument.querySelector("dialog[open]");
-      if (dialog && !dialog.contains(wrap.current)) return;
-      cancelTimer();
-      setOpen(false);
-      setDismissed(true);
-      event.preventDefault();
-      event.stopPropagation();
-    };
-    document.addEventListener("keydown", escape, true);
-    return () => document.removeEventListener("keydown", escape, true);
-  }, [dismissed]);
+  // A visible tooltip is the newest Escape layer, so it closes before a Dialog
+  // or popup that contains its trigger. Hovering or focusing again shows it.
+  useEscapeLayer(visible, wrap, () => {
+    cancelTimer();
+    setOpen(false);
+    setDismissed(true);
+  });
   const existing = children.props["aria-describedby"];
   return (
     <span

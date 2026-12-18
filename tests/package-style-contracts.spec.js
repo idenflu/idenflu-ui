@@ -46,8 +46,12 @@ test('split styles preserve type defaults, theme tokens and forced-color overrid
   ));
   await mount(page, testInfo, markup);
 
+  // Body and control roles derive from --font-size-base 14px and --line-height-base 22px,
+  // the same defaults the docs site shows.
   const input = page.getByRole('textbox', {name:'프로젝트 이름'});
-  await expect(input).toHaveCSS('line-height', '20px');
+  await expect(input).toHaveCSS('font-size', '14px');
+  await expect(input).toHaveCSS('line-height', '22px');
+  await expect(page.getByRole('button', {name:'저장'})).toHaveCSS('line-height', '22px');
   const canvas = () => page.locator('html').evaluate(root =>
     getComputedStyle(root).getPropertyValue('--canvas').trim().toLowerCase());
   expect(await canvas()).toBe(testInfo.project.use.colorScheme === 'dark' ? '#1d1d1d' : '#ffffff');
@@ -191,7 +195,7 @@ test('Segmented uses shared control sizes and semantic states with the public st
       probe.style.color = `var(--${token})`;
       return getComputedStyle(probe).color;
     };
-    const values = {border:color('border'),surface:color('surface-raised'),selected:color('surface-selected'),accent:color('text-accent'),disabled:color('disabled'),disabledText:color('text-disabled'),hover:color('control-bg-hover')};
+    const values = {border:color('border'),surface:color('surface-raised'),selected:color('surface-selected'),accent:color('text-accent'),disabled:color('surface-disabled'),disabledText:color('text-disabled'),hover:color('control-bg-hover')};
     probe.remove();
     return values;
   });
@@ -203,15 +207,17 @@ test('Segmented uses shared control sizes and semantic states with the public st
     await expect(root).toHaveCSS('height',`${height}px`);
     await expect(root).toHaveCSS('background-color',tokens.surface);
     await expect(items).toHaveCount(3);
-    await expect(items.first()).toHaveCSS('height',`${height-2}px`);
+    await expect(root).toHaveCSS('padding-top','2px');
+    await expect(root).toHaveCSS('column-gap','2px');
+    await expect(items.first()).toHaveCSS('height',`${height-6}px`);
     await expect(items.first()).toHaveCSS('padding-inline-start',`${padding}px`);
     await expect(items.first().locator('.idsIcon-root')).toHaveCSS('width',`${icon}px`);
     await expect(items.first()).toHaveAttribute('aria-pressed','true');
     await expect(items.first()).toHaveCSS('background-color',tokens.selected);
     await expect(items.first()).toHaveCSS('color',tokens.accent);
-    await expect(items.nth(1)).toHaveCSS('border-inline-start-color',tokens.border);
+    await expect(items.nth(1)).toHaveCSS('border-inline-start-width','0px');
     await expect(items.last()).toBeDisabled();
-    await expect(items.last()).toHaveCSS('background-color',tokens.disabled);
+    await expect(items.last()).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
     await expect(items.last()).toHaveCSS('color',tokens.disabledText);
     expect((await items.first().boundingBox()).width).toBeCloseTo((await items.nth(1).boundingBox()).width,0);
     expect((await root.boundingBox()).width).toBeLessThanOrEqual((await page.locator('#cases').boundingBox()).width);
@@ -260,10 +266,10 @@ test('Tree styles its branches and item states with the public stylesheet', {tag
     head.append(viewport);
   });
 
-  const tree = page.getByRole('group', {name:'프로젝트 탐색'});
+  const tree = page.getByRole('tree', {name:'프로젝트 탐색'});
   const branch = tree.locator('.idsTree-summary').first();
   const selected = tree.locator('.idsTree-item[aria-current="true"]');
-  const disabled = tree.getByRole('button', {name:'보관된 프로젝트'});
+  const disabled = tree.getByRole('treeitem', {name:'보관된 프로젝트'});
   await expect(tree).toHaveClass(/\bidsTree-root\b.*\bidsTree-category\b.*\bproject-tree\b/);
   await expect(tree.getByRole('heading', {name:'업무 공간'})).toHaveCSS('font-size', '12px');
   await expect(branch).toHaveCSS('min-height', '36px');
@@ -276,18 +282,20 @@ test('Tree styles its branches and item states with the public stylesheet', {tag
     probe.remove();
     return color;
   }));
-  await expect(disabled).toBeDisabled();
+  await expect(disabled).toHaveAttribute('aria-disabled', 'true');
   await expect(disabled).toHaveCSS('cursor', 'not-allowed');
   await expect(tree.locator('.idsTree-summary[aria-disabled="true"]')).toHaveCSS('cursor', 'not-allowed');
   expect(await tree.evaluate(element => element.scrollWidth)).toBeLessThanOrEqual(
     await tree.evaluate(element => element.clientWidth),
   );
-  await page.keyboard.press('Tab');
-  await expect(branch).toBeFocused();
-  await expect(branch).toHaveCSS('outline-style', 'solid');
+  // The tree is one tab stop that enters at the current item; arrow keys move within it.
+  await expect(tree.locator('[tabindex="0"]')).toHaveCount(1);
   await page.keyboard.press('Tab');
   await expect(selected).toBeFocused();
-  await page.keyboard.press('Tab');
+  await expect(selected).toHaveCSS('outline-style', 'solid');
+  await branch.focus();
+  await expect(branch).toHaveCSS('outline-style', 'solid');
+  await tree.locator('.idsTree-summary[aria-disabled="true"]').focus();
   await expect(tree.locator('.idsTree-summary[aria-disabled="true"]')).toBeFocused();
 });
 
@@ -790,6 +798,11 @@ test('public component families own their typography and geometry without docume
   });
   // An undefined package font would make the probe inherit the host font and hide the check below.
   expect(font).not.toBe('Georgia, serif');
+  expect(font).toMatch(/, sans-serif$/);
+  // The variable face covers its weight axis, so medium and bold text are not synthesized.
+  const variableWeights = await page.evaluate(() => [...document.fonts]
+    .filter(face => face.family.replace(/"/g, '') === 'Pretendard Variable').map(face => face.weight));
+  expect(variableWeights).toEqual(['45 930']);
   const broken = await page.evaluate(({cases,font}) => cases.flatMap(({name,selector}) => {
     const element = document.querySelector(`[data-case="${name}"] ${selector}`);
     if (!element) return [`${name}: missing root`];
@@ -1348,8 +1361,9 @@ test('NumberField metadata need no docs site typography or reset', {tag:['@theme
   await expect(control).toHaveCSS('border-top-color', expected.border);
   await number.getByRole('spinbutton').focus();
   await expect.poll(() => control.evaluate(element => getComputedStyle(element, '::after').boxShadow)).toContain(expected.border);
-  await expect(page.locator('.data-state')).toHaveCSS('display','grid');
-  await expect(page.locator('.data-state')).toHaveCSS('row-gap','16px');
+  await expect(page.locator('.idsDataState-root')).toHaveCSS('display','grid');
+  await expect(page.locator('.idsDataState-root')).toHaveCSS('row-gap','16px');
+  await expect(page.locator('.data-state')).toHaveCount(0);
 });
 
 test('TextField and NumberField share input alignment and grouped control styles', {tag:['@theme','@mobile','@smoke']}, async ({page},testInfo) => {
@@ -1949,7 +1963,7 @@ test('disabled Select variants match TextField appearance', {tag:['@theme','@mob
 });
 
 test('all Spinner kinds respect small, medium and large sizes', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
-  const kinds=['ring','dual','dots','bars','nova'];
+  const kinds=['ring','dual','dots','bars'];
   const markup=renderToStaticMarkup(h(React.Fragment,null,...kinds.flatMap(kind=>['sm','md','lg'].map(size=>
     h('div',{'data-kind':kind,'data-spinner-size':size,key:`${kind}-${size}`},h(C.Spinner,{variant:kind,size}))
   ))));
@@ -1985,47 +1999,6 @@ test('spinner durations and staggered animations follow speed in milliseconds', 
     const animated=['dots','bars'].includes(kind) ? root.locator('span') : root;
     for (const element of await animated.all()) await expect(element).toHaveCSS('animation-name','none');
   }
-});
-
-test('NovaSpinner sizes, colors and motion work with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
-  const markup = renderToStaticMarkup(h(React.Fragment, null,
-    h(C.NovaSpinner, {label:'브랜드', className:'loading-example'}),
-    h(C.NovaSpinner, {label:'중립', appearance:'mark', variant:'neutral', size:24, speed:900}),
-    h(C.NovaSpinner, {label:'반전', variant:'inverse', size:0, speed:0}),
-    h('span', {id:'neutral-color', style:{color:'var(--text-secondary)'}}),
-    h('span', {id:'inverse-color', style:{color:'var(--text-on-color)'}}),
-    h('span', {id:'forced-color', style:{color:'CanvasText'}}),
-  ));
-  await mount(page, testInfo, markup, addPublicStyles);
-  await page.emulateMedia({reducedMotion:'no-preference'});
-
-  const brand = page.getByRole('status', {name:'브랜드', exact:true});
-  const neutral = page.getByRole('status', {name:'중립', exact:true});
-  const inverse = page.getByRole('status', {name:'반전', exact:true});
-  const colorOf = selector => page.locator(selector).evaluate(element => getComputedStyle(element).color);
-  await expect(brand).toHaveClass(/\bloading-example\b/);
-  await expect(brand).toHaveCSS('width', '48px');
-  await expect(neutral).toHaveCSS('width', '24px');
-  await expect(inverse).toHaveCSS('height', '48px');
-  await expect(neutral.locator('.idsNovaSpinner-arc')).toHaveCount(0);
-  await expect(brand.locator('.idsNovaSpinner-arc')).toHaveCSS('animation-name', 'nova-orbit-turn');
-  await expect(brand.locator('.idsNovaSpinner-arc')).toHaveCSS('animation-duration', '1.2s');
-  for (const [spinner, duration] of [[brand, '1.2s'], [neutral, '0.9s'], [inverse, '1.2s']]) {
-    const facets = spinner.locator('.idsNovaSpinner-facet');
-    await expect(facets).toHaveCount(3);
-    for (const facet of await facets.all()) await expect(facet).toHaveCSS('animation-duration', duration);
-  }
-  await expect(neutral.locator('.idsNovaSpinner-facetDiagonal')).toHaveCSS('animation-delay', '-0.5s');
-  await expect(brand.locator('.idsNovaSpinner-facetLeft')).toHaveCSS('fill', 'rgb(99, 147, 225)');
-  await expect(neutral.locator('.idsNovaSpinner-facetLeft')).toHaveCSS('fill', await colorOf('#neutral-color'));
-  await expect(inverse.locator('.idsNovaSpinner-facetLeft')).toHaveCSS('fill', await colorOf('#inverse-color'));
-
-  await page.emulateMedia({reducedMotion:'reduce'});
-  for (const element of await page.locator('.idsNovaSpinner-arc, .idsNovaSpinner-facet').all()) {
-    await expect(element).toHaveCSS('animation-name', 'none');
-  }
-  await page.emulateMedia({forcedColors:'active'});
-  await expect(brand.locator('.idsNovaSpinner-facetLeft')).toHaveCSS('fill', await colorOf('#forced-color'));
 });
 
 test('Skeleton shapes and motion work with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
@@ -2489,7 +2462,7 @@ test('Popover styles and restores focus with only the public stylesheet', {tag:[
   const panel = page.locator('.idsPopover-root > .idsPopover-content');
   await expect(panel).toBeHidden();
   await trigger.press('Enter');
-  await expect(page.getByRole('region', {name:'설정 패널'})).toBeVisible();
+  await expect(page.getByRole('dialog', {name:'설정 패널'})).toBeVisible();
   await expect(panel).toHaveCSS('background-color', testInfo.project.use.colorScheme === 'dark' ? 'rgb(41, 41, 41)' : 'rgb(255, 255, 255)');
   await expect(panel).toHaveCSS('border-top-width', '1px');
   await expect(panel).not.toHaveCSS('box-shadow', 'none');

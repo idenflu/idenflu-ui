@@ -2,6 +2,7 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import type { Size } from "../../shared/types";
 import { TableScrollbars } from "./TableScrollbars";
+import { useLocale } from "../locale/LocaleProvider";
 
 const tableClasses = cva("idsTable-root", {
   variants: {
@@ -39,6 +40,7 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(
     ref
   ) {
     const hasContainer = React.useContext(TableContainerContext);
+    const tableText = useLocale().messages.table;
     const viewportRef = React.useRef<HTMLDivElement>(null);
     const viewportId = React.useId();
     const scrollVertically = fillHeight || maxHeight !== undefined;
@@ -89,7 +91,7 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(
           enabled
           scrollRef={viewportRef}
           controls={viewportId}
-          label={scrollLabel || "테이블"}
+          label={scrollLabel || tableText.label}
         />
       </div>
     );

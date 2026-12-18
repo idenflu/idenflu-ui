@@ -119,9 +119,9 @@ test('Chip hover shows a border on enabled unpressed actions and a background on
     await page.mouse.move(0, 0);
     const { shadow, ...before } = await appearance(chip);
     const targetBefore = await appearance(target);
-    const color = await chip.evaluate(element => getComputedStyle(element).getPropertyValue('--chip-border-hover').trim());
+    const color = await chip.evaluate(element => getComputedStyle(element).getPropertyValue('--_chip-border-hover').trim());
     await target.hover();
-    await expect(chip).toHaveCSS('--chip-border', color);
+    await expect(chip).toHaveCSS('--_chip-border', color);
     const { shadow: hoveredShadow, ...after } = await appearance(chip);
     expect(hoveredShadow).not.toBe(shadow);
     expect(after).toEqual(before);
@@ -220,15 +220,6 @@ test('pressed styles apply to ordinary Chip buttons while closable Chip keeps it
   await expect(disabled).toHaveAttribute('aria-pressed', 'true');
   await expect(disabled).toHaveCSS('background-color', await tokenColor('--surface-disabled'));
   await expect(disabled).toHaveCSS('color', await tokenColor('--text-disabled'));
-});
-
-test('document reset is an explicit opt-in for applications adopting the whole system', async ({ page }) => {
-  await setup(page);
-  await page.addStyleTag({ url: '/packages/react/dist/reset.css' });
-  await addPackageStyles(page);
-  await expect(page.locator('html')).toHaveCSS('font-size', '14px');
-  await expect(page.locator('#host a')).toHaveCSS('text-decoration-line', 'none');
-  await expect(page.locator('#host h1')).toHaveCSS('margin-top', '0px');
 });
 
 for (const variant of ['default', 'divided']) {

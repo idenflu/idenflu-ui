@@ -1,6 +1,5 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
-import { classes } from "../../shared/classes";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 
 export interface ProgressProps

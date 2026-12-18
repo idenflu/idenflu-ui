@@ -14,7 +14,7 @@ test('screen settings stay open while the visible workspace remains usable',asyn
   const surface=await page.locator('.layout-sample-app').boundingBox();
   const side=await settings(page).boundingBox();
   expect(surface.x+surface.width).toBeLessThanOrEqual(side.x+1);
-  await page.locator('.layout-workspace-sidebar').getByRole('button',{name:'대시보드',exact:true}).click();
+  await page.locator('.layout-workspace-sidebar').getByRole('treeitem',{name:'대시보드',exact:true}).click();
   await expect(page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])').getByRole('heading',{name:'대시보드',exact:true})).toBeVisible();
   await expect(settings(page)).toBeVisible();
   await settings(page).getByRole('button',{name:'화면 조정 닫기',exact:true}).click();
@@ -45,6 +45,12 @@ test('screen settings do not lock document scrolling or trap keyboard navigation
   await page.keyboard.press('Tab');
   expect(await settings(page).evaluate(element=>element.contains(document.activeElement))).toBe(false);
   await trigger(page).focus();
+  // The trigger's tooltip opened after the panel, so the first Escape closes only the tooltip.
+  const tooltip=page.getByRole('tooltip',{name:'화면 조정',exact:true});
+  await expect(tooltip).toBeVisible();
+  await trigger(page).press('Escape');
+  await expect(tooltip).toBeHidden();
+  await expect(settings(page)).toBeVisible();
   await trigger(page).press('Escape');
   await expect(settings(page)).toBeHidden();
 });

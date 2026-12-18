@@ -1,6 +1,7 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import { Grid, Skeleton } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
+import { APIReference } from "./api-reference";
 
 export function SkeletonDemos() {
   return (
@@ -58,6 +59,7 @@ export function SkeletonDemos() {
           ))}
         </Grid>
       </Section>
+      <APIReference />
     </>
   );
 }

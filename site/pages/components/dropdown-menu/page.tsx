@@ -3,7 +3,7 @@ import { PopupAlignDemos } from "../../../convenience-api-demos";
 import * as React from "react";
 import { Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, Icon } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
-import { APIReference } from "./api-reference";
+import { APIReference, KeyboardReference } from "./api-reference";
 
 export function MenuDemos() {
   const [feedback, setFeedback] = React.useState("");
@@ -11,7 +11,7 @@ export function MenuDemos() {
     <>
       <Section
         title="작업 메뉴"
-        description="관련 동작을 아이콘과 함께 메뉴에 묶습니다. 방향키로 이동하고 Enter로 선택하거나 Escape로 닫을 수 있습니다."
+        description="관련 동작을 아이콘과 함께 메뉴에 묶습니다. 방향키나 항목의 첫 글자로 이동하고 Enter로 선택하거나 Escape로 닫을 수 있습니다."
       >
         <div className="site-row">
           <DropdownMenu
@@ -60,6 +60,7 @@ export function MenuDemos() {
       </Section>
       <PopupAlignDemos kind="menu" />
       <APIReference />
+      <KeyboardReference />
     </>
   );
 }

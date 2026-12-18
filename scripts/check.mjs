@@ -33,7 +33,12 @@ checkTokenDocumentation(
   await readFile(resolve(root, 'docs/reference/react-components.md'), 'utf8'),
 );
 for (const sheet of documentSheets) await checkStyleAssets([sheet], dirname(sheet.file));
-checkStyleTokens([...packageSheets, ...documentSheets, { file: 'index.html', text: html }]);
+// Values that scripts write on the document root; the docs CSS reads them with a fallback.
+const documentRuntimeTokens = [
+  { reason: 'The docs shell measures its header height for anchor offsets.', names: ['--docs-topbar-height'] },
+  { reason: 'The package Dialog scroll lock writes the scrollbar width for fixed elements.', names: ['--ids-scroll-lock-left', '--ids-scroll-lock-right'] },
+];
+checkStyleTokens([...packageSheets, ...documentSheets, { file: 'index.html', text: html }], { allow: documentRuntimeTokens });
 const routes = JSON.parse(await readFile(resolve(site, 'routes.json'), 'utf8'));
 if (routes[0]?.route !== 'overview' || new Set(routes.map(item => item.route)).size !== routes.length) throw new Error('Invalid document routes');
 for (const item of routes) {

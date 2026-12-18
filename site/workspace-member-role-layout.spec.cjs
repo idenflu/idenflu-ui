@@ -4,7 +4,7 @@ const sample = '/index.html?layout=sidebar';
 
 async function openMemberRoles(page) {
   await page.goto(sample);
-  await page.locator('.layout-tree-navigation:visible').getByRole('button', { name: '멤버 관리', exact: true }).click();
+  await page.locator('.layout-tree-navigation:visible').getByRole('treeitem', { name: '멤버 관리', exact: true }).click();
   const panel = page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
   const row = panel.locator('tbody tr').filter({ hasText: 'minsu@example.com' });
   const trigger = row.getByRole('combobox', { name: /^김민수 역할:/ });

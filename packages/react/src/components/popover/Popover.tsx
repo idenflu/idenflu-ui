@@ -2,6 +2,9 @@ import * as React from "react";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { type PopupAlign, usePopupPosition } from "../../shared/popup-position";
 import { useEscapeLayer } from "../../shared/escape-layer";
+import { useOutsidePress } from "../../shared/use-outside-press";
+import { useTriggerRef } from "../../shared/use-trigger-ref";
+import { useValue } from "../../shared/use-value";
 
 type TriggerProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
   React.RefAttributes<HTMLButtonElement>;
@@ -27,12 +30,7 @@ export const Popover = React.forwardRef<
   defaultOpen = false,
   onOpenChange,
 }, ref) {
-  const [internalOpen, setInternalOpen] = React.useState(defaultOpen);
-  const open = controlledOpen ?? internalOpen;
-  const setOpen = (next: boolean) => {
-    if (controlledOpen === undefined) setInternalOpen(next);
-    onOpenChange?.(next);
-  };
+  const [open, setOpen] = useValue(controlledOpen, defaultOpen, onOpenChange);
   const wrap = React.useRef<HTMLDivElement>(null);
   React.useImperativeHandle(ref, () => wrap.current!, []);
   const button = React.useRef<HTMLButtonElement>(null);
@@ -53,39 +51,31 @@ export const Popover = React.forwardRef<
     previouslyOpen.current = open;
   }, [open]);
   usePopupPosition(open, align, button, content);
+  const close = () => setOpen(false);
+  const markInsidePointer = useOutsidePress(open, wrap, "pointerdown", close);
+  // Focus that leaves both the trigger and the content closes the popover, as in
+  // DropdownMenu. React reports focus in portals rendered by the content to the
+  // root's onFocus before the document listener runs, so those keep it open.
+  const leavingTo = React.useRef<EventTarget | null>(null);
+  const latestClose = React.useRef(close);
+  latestClose.current = close;
   React.useEffect(() => {
     if (!open) return;
-    const outside = (event: PointerEvent) => {
-      if (!wrap.current?.contains(event.target as Node)) setOpen(false);
+    const owner = wrap.current?.ownerDocument ?? document;
+    const handle = (event: FocusEvent) => {
+      const target = leavingTo.current;
+      leavingTo.current = null;
+      if (target && target === event.target) latestClose.current();
     };
-    document.addEventListener("pointerdown", outside);
-    return () => {
-      document.removeEventListener("pointerdown", outside);
-    };
-  }, [open, controlledOpen, onOpenChange]);
-  // React 18 stores ref on the element; React 19 exposes it as a prop.
-  const triggerRef =
-    Number.parseInt(React.version, 10) >= 19
-      ? trigger.props.ref
-      : (trigger as unknown as { ref?: React.Ref<HTMLButtonElement> }).ref;
-  const refCleanup = React.useRef<(() => void) | void>(undefined);
-  const setTriggerRef = React.useCallback(
-    (node: HTMLButtonElement | null) => {
-      (button as React.RefObject<HTMLButtonElement | null>).current = node;
-      if (typeof triggerRef === "function") {
-        if (node) refCleanup.current = triggerRef(node);
-        else if (refCleanup.current) {
-          refCleanup.current();
-          refCleanup.current = undefined;
-        } else triggerRef(null);
-      } else if (triggerRef)
-        (triggerRef as React.RefObject<HTMLButtonElement | null>).current =
-          node;
-    },
-    [triggerRef]
-  );
+    owner.addEventListener("focusin", handle);
+    return () => owner.removeEventListener("focusin", handle);
+  }, [open]);
+  const setTriggerRef = useTriggerRef(trigger, button);
+  const triggerId = trigger.props.id ?? `${id}-trigger`;
   const triggerElement = React.cloneElement(trigger, {
     ref: setTriggerRef,
+    id: label ? trigger.props.id : triggerId,
+    "aria-haspopup": "dialog",
     "aria-expanded": open,
     "aria-controls": id,
     onClick: (event) => {
@@ -94,15 +84,29 @@ export const Popover = React.forwardRef<
     },
   });
   return (
-    <div className="idsPopover-root" ref={wrap}>
+    <div
+      className="idsPopover-root"
+      ref={wrap}
+      onPointerDownCapture={markInsidePointer}
+      onFocus={() => {
+        leavingTo.current = null;
+      }}
+      onBlur={(event) => {
+        const next = event.relatedTarget;
+        // A null target means the window or a non-focusable area took focus.
+        leavingTo.current =
+          next && !event.currentTarget.contains(next) ? next : null;
+      }}
+    >
       {triggerElement}
       <div
         className="idsPopover-content"
         ref={content}
         id={id}
         data-align={align}
-        role="region"
+        role="dialog"
         aria-label={label}
+        aria-labelledby={label ? undefined : triggerId}
         hidden={!open}
       >
         {children}

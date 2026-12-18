@@ -4,6 +4,7 @@ import { Grid, SlideDescription, Slider, Slides, SlideTitle } from "@idenflu/idf
 import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
 import { APIReference } from "./api-reference";
+import { SlidesControlledDemo } from "./slides-controlled-demo";
 
 function SliderExample({
   id,
@@ -87,6 +88,27 @@ export function SliderDemos() {
         <ExampleSource id="doc-components-slider-section-4" code={usage} />
       </Section>
       <Section
+        id="slider-label"
+        title="필드 레이블"
+        description="label을 지정하면 다른 입력 필드와 같은 레이블을 슬라이더에 연결합니다. hideLabel은 레이블을 화면에서만 숨깁니다."
+      >
+        <Grid
+          columns={{ base: 1, sm: 2 }}
+          gap={6}
+          alignItems="start"
+          className="site-size-grid"
+        >
+          <div className="site-example">
+            <Slider label="볼륨" defaultValue={40} />
+          </div>
+          <div className="site-example">
+            <Slider label="밝기" hideLabel defaultValue={70} />
+            <p className="site-caption">레이블은 보조 기술에만 전달합니다.</p>
+          </div>
+        </Grid>
+        <ExampleSource id="slider-label-code" code={labelUsage} />
+      </Section>
+      <Section
         title="사이즈"
         description="SM·MD·LG의 조작 영역과 손잡이 크기를 비교해보세요."
       >
@@ -140,6 +162,7 @@ export function SliderDemos() {
           ]}
         />
       </Section>
+      <SlidesControlledDemo />
       <APIReference />
     </>
   );
@@ -153,3 +176,8 @@ const [value, setValue] = useState(50);
 <label htmlFor="progress">진행률</label>
 <Slider id="progress" min={0} max={100} value={value} onValueChange={setValue} />
 <output htmlFor="progress">{value}%</output>`;
+
+const labelUsage = `import { Slider } from '@idenflu/idf-ui-react';
+
+<Slider label="볼륨" defaultValue={40} />
+<Slider label="밝기" hideLabel defaultValue={70} />`;

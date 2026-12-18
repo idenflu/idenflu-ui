@@ -1,15 +1,13 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import { Grid, Button, Spinner } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
-import { NovaSpinnerDemos } from "./nova-spinner-demo";
-import { SpinnerNovaColorDemo } from "./nova-color-demo";
 import { APIReference } from "./api-reference";
 
 export function SpinnerDemos() {
   return (
     <>
-      <NovaSpinnerDemos />
       <Section
+        id="spinner-variants"
         title="스피너"
         description="완료까지 걸리는 시간을 알 수 없는 작업에 사용합니다."
       >
@@ -43,7 +41,7 @@ export function SpinnerDemos() {
           ))}
         </div>
       </Section>
-      <Section title="사이즈" description="주변 요소의 크기에 맞춰 선택합니다.">
+      <Section id="spinner-sizes" title="사이즈" description="주변 요소의 크기에 맞춰 선택합니다.">
         <Grid
           columns={{ base: 1, sm: 3 }}
           gap={24}
@@ -68,6 +66,7 @@ export function SpinnerDemos() {
         </Grid>
       </Section>
       <Section
+        id="spinner-colors"
         title="색상과 사용 예시"
         description="배경에 대비되는 색상을 사용하고 현재 작업을 짧은 문구로 설명합니다."
       >
@@ -104,26 +103,23 @@ export function SpinnerDemos() {
         </div>
         <ExampleSource id="doc-components-spinner-section-6" code={usage} />
       </Section>
-      <SpinnerNovaColorDemo />
       <APIReference />
     </>
   );
 }
 
-export const usage = `import { Button, NovaSpinner, Spinner } from '@idenflu/idf-ui-react';
+export const usage = `import { Button, Spinner } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
 export function SpinnerExample() {
   return <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 24 }}>
     <Spinner size="sm" color="primary" variant="ring" label="목록을 불러오는 중" />
     <Spinner size="sm" color="neutral" variant="ring" label="동기화 중" />
-    <span style={{ display: 'inline-flex', padding: 12, background: 'var(--canvas-inverse)' }}>
+    <span style={{ display: 'inline-flex', padding: 12, background: 'var(--surface-inverse)' }}>
       <Spinner size="sm" color="inverse" variant="bars" label="반전 배경에서 불러오는 중" />
     </span>
     <Button disabled>
       <Spinner size="sm" color="neutral" variant="bars" aria-hidden="true" /> 저장 중
     </Button>
-    <NovaSpinner size={64} label="프로젝트를 준비하는 중" />
-    <NovaSpinner size={40} appearance="mark" variant="neutral" />
   </div>;
 }`;

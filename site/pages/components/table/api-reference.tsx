@@ -15,6 +15,10 @@ export function APIReference() {
         rows={[
           ["scrollLabel", "undefined", "Table 자체의 스크롤 영역에 접근 가능한 이름을 지정합니다. TableContainer로 감싸면 바깥 영역의 이름은 TableContainer의 label을 사용합니다."],
           ["ref", "undefined", "실제 table 요소를 가리킵니다."],
+          ["density", "md", "행 높이를 sm·md·lg로 정합니다."],
+          ["interactive", "false", "행에 포인터 커서와 hover 배경을 표시합니다. 행 전체가 동작할 때 사용합니다."],
+          ["maxHeight", "undefined", "표 영역의 최대 높이입니다. 숫자는 픽셀이며 넘치면 표 안에서 스크롤합니다."],
+          ["fillHeight", "false", "높이가 정해진 세로 flex 레이아웃에서 남은 높이를 채웁니다."],
         ]}
       />
       <ReferenceTable
