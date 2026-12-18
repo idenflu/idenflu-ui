@@ -9,13 +9,6 @@
   --icon-filter: none;
   --font-family-body: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
-  --font-size-base: 14px;
-  --line-height-base: 22px;
-  --font-size-body: var(--font-size-base);
-  --font-size-caption: max(10px, calc(var(--font-size-base) - 2px));
-  --line-height-body: var(--line-height-base);
-  --line-height-control: calc(var(--line-height-base) - 2px);
-  --line-height-caption: max(14px, calc(var(--line-height-base) - 4px));
   color-scheme: light;
 }
 

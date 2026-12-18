@@ -132,7 +132,7 @@ import './overrides.css'; // 앱 CSS는 항상 마지막
 | `--control-radius` | `0` | Button·IconButton·ButtonGroup, TextField·TextArea·NumberField, Select 계열과 팝업, 날짜·시간 선택, Pagination의 모서리 |
 | `--focus` | 라이트 `#1062D3`, 다크 `#7FABEE` | 위 컨트롤과 Tree·Table·List의 키보드 포커스 링. 오류 상태의 입력은 `--border-danger` 링을 유지합니다. |
 | `--control-base-height` | `36px` | `md` 높이. `sm`은 4px 낮고 `lg`는 4px 높습니다. 컴포넌트 루트나 상위 영역에 지정합니다. |
-| `--font-size-base` · `--line-height-base` · `--space-unit` · `--font-family-body` | `1rem` · `1.5` · `0.25rem` · Pretendard | 글자 크기·행간·간격 단위·글꼴 |
+| `--font-size-base` · `--line-height-base` · `--space-unit` · `--font-family-body` | `0.875rem`(14px) · `1.375rem`(22px) · `0.25rem` · Pretendard | 글자 크기·행간·간격 단위·글꼴. 본문·캡션·컨트롤·제목의 글자 크기와 행간이 앞의 두 값에서 계산되므로 `:root`에 길이 단위로 지정합니다. 일부 영역만 바꿀 때는 `--font-size-body`·`--line-height-body` 같은 역할 변수를 그 영역에 지정합니다. |
 
 포커스 링은 `:focus-visible`일 때 표시합니다. Button은 채움색과 링이 같아도 구분되도록 링 안쪽에 `--canvas` 색 선을 그립니다. 강제 색상 모드에서는 Button·TextField·Select 계열 모두 `--focus` 대신 시스템 `Highlight` 색의 2px 외곽선을 표시합니다.
 
@@ -220,7 +220,7 @@ TextField·TextArea·NumberField, Select·SearchSelect·MultiSelect, 날짜·시
 - `styles.css`는 컴포넌트 스타일, 공통 색상·간격 변수, 폰트를 제공합니다.
 - `tokens.css`는 전환 기간에 사용하는 색상·크기·타이포그래피 CSS 변수를 제공합니다.
 - `fields.css`는 폼 필드의 공통 스타일을 제공합니다.
-- `theme.css`는 운영체제 고대비 모드의 색상 재정의를 제공합니다.
+- `theme.css`는 제거 예정 클래스의 고대비 색상 재정의만 담고 있습니다. 현재 컴포넌트의 강제 색상 모드 대응은 `styles.css`에 포함되어 있으므로 새로 가져오지 않습니다.
 - `normalize.css`나 `reset.css`가 필요하면 위 스타일보다 먼저 가져옵니다.
 
 문서 사이트는 전역 초기화와 문서 전용 레이아웃을 별도로 합칩니다. 패키지 소비 앱에는 문서 사이트 CSS를 가져오지 않습니다.

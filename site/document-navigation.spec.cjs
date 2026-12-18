@@ -193,7 +193,7 @@ test('section targets stay below the measured header at 320px and tablet widths 
       const label = `${viewport.width}px ${preferences ? '최대 설정' : '기본 설정'}`;
       await openFresh(page, 'components/buttons');
       await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--font-size-base').trim()), label)
-        .toBe(preferences ? '18px' : '14px');
+        .toBe(preferences ? '18px' : '0.875rem');
       const details = page.locator('.docs-toc');
       await details.locator(':scope > summary').click();
       await details.getByRole('link', {name:'기본 사용법', exact:true}).click();

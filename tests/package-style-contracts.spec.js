@@ -46,8 +46,12 @@ test('split styles preserve type defaults, theme tokens and forced-color overrid
   ));
   await mount(page, testInfo, markup);
 
+  // Body and control roles derive from --font-size-base 14px and --line-height-base 22px,
+  // the same defaults the docs site shows.
   const input = page.getByRole('textbox', {name:'프로젝트 이름'});
-  await expect(input).toHaveCSS('line-height', '20px');
+  await expect(input).toHaveCSS('font-size', '14px');
+  await expect(input).toHaveCSS('line-height', '22px');
+  await expect(page.getByRole('button', {name:'저장'})).toHaveCSS('line-height', '22px');
   const canvas = () => page.locator('html').evaluate(root =>
     getComputedStyle(root).getPropertyValue('--canvas').trim().toLowerCase());
   expect(await canvas()).toBe(testInfo.project.use.colorScheme === 'dark' ? '#1d1d1d' : '#ffffff');
