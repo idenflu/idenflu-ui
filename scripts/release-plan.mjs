@@ -50,7 +50,7 @@ export function prepareFiles(folder, version, changelog) {
 export const affectsPackage = paths => paths.some(path => path.startsWith(`${packagePath}/`)
   && !path.startsWith(`${packagePath}/tests/`));
 
-// Release notes read only the commits that reach package consumers.
+// Release notes and the minimum bump read the same commits that reach package consumers.
 export function packageChanges(commits) {
   const changes = [];
   for (const { sha, subject, body, paths } of commits) {
@@ -82,6 +82,25 @@ export function releaseNotes(commits, memo = '') {
   }
   return [...groups].filter(([, lines]) => lines.length)
     .map(([name, lines]) => `### ${name}\n\n${lines.join('\n')}`).join('\n\n');
+}
+
+const bumps = ['patch', 'minor', 'major'];
+
+// A breaking change raises the minor version while the package is still 0.x.
+export function requiredBump(commits, version) {
+  const categories = new Set(packageChanges(commits).map(change => change.category));
+  if (categories.has('호환성 변경')) return { bump: version.startsWith('0.') ? 'minor' : 'major', reason: '호환성 변경' };
+  if (categories.has('추가')) return { bump: 'minor', reason: '기능 추가' };
+  return { bump: 'patch', reason: '수정·기타 변경' };
+}
+
+export function chooseBump(requested, commits, version) {
+  requireThat(requested === 'auto' || bumps.includes(requested), '버전 유형을 선택하세요.');
+  const { bump, reason } = requiredBump(commits, version);
+  if (requested === 'auto') return bump;
+  requireThat(bumps.indexOf(requested) >= bumps.indexOf(bump),
+    `${reason} 커밋이 있어 \`${bump}\` 이상으로 게시해야 합니다. 선택한 버전 유형은 \`${requested}\`입니다.`);
+  return requested;
 }
 
 export function changelogFor(history, commits, previous, version, first) {

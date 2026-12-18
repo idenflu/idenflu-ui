@@ -7,7 +7,9 @@ import { dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { runRelease } from '../scripts/release.mjs';
 import { releaseGit } from '../scripts/release-git.mjs';
-import { nextVersion, packageName, packagePath, releaseNotes, tagName, versions } from '../scripts/release-plan.mjs';
+import {
+  chooseBump, nextVersion, packageName, packagePath, releaseNotes, requiredBump, tagName, versions,
+} from '../scripts/release-plan.mjs';
 
 // Only the registry, GitHub API and expensive package validation are simulated.
 // Commits, worktrees, non-forced pushes, branch checks and tags use real Git.
@@ -297,4 +299,45 @@ test('release notes count only commits that change the published package', () =>
     commit('a000007', 'docs(react): 전환 안내', [`${packagePath}/README.md`]),
     commit('a000008', 'feat(native): 다른 패키지', [`${packagePath}-native/index.ts`]),
   ]), '### 추가\n\n- 스킬 포함 (`a000004`)\n\n### 수정\n\n- 검사와 함께 수정 (`a000005`)\n\n### 문서\n\n- 전환 안내 (`a000007`)');
+});
+
+test('the minimum bump follows the package commits and a lower request fails', () => {
+  const commit = (subject, body = '', paths = [`${packagePath}/src/index.ts`]) => ({ sha: 'abcd123', subject, body, paths });
+  const fix = commit('fix(react): 수정'), docs = commit('docs(react): 안내');
+  const feat = commit('feat(react): 기능'), breaking = commit('refactor(react)!: 이름 변경');
+  const footer = commit('fix(react): 수정', 'BREAKING CHANGE: 속성을 바꿔야 한다');
+  assert.equal(requiredBump([fix, docs], '0.17.1').bump, 'patch');
+  assert.equal(requiredBump([fix, feat], '0.17.1').bump, 'minor');
+  assert.equal(requiredBump([commit('feat(site): 문서 기능', '', ['site/shell.tsx']), fix], '0.17.1').bump, 'patch');
+  assert.equal(requiredBump([breaking], '0.17.1').bump, 'minor');
+  assert.equal(requiredBump([footer], '1.2.3').bump, 'major');
+  assert.equal(chooseBump('auto', [fix], '0.17.1'), 'patch');
+  assert.equal(chooseBump('auto', [feat, fix], '0.17.1'), 'minor');
+  assert.equal(chooseBump('auto', [breaking], '1.2.3'), 'major');
+  assert.equal(chooseBump('major', [feat], '0.17.1'), 'major');
+  assert.equal(chooseBump('minor', [breaking], '0.17.1'), 'minor');
+  assert.throws(() => chooseBump('patch', [feat], '0.17.1'), /기능 추가 커밋이 있어 `minor` 이상으로 게시해야 합니다. 선택한 버전 유형은 `patch`/);
+  assert.throws(() => chooseBump('minor', [footer], '1.2.3'), /호환성 변경 커밋이 있어 `major` 이상/);
+  assert.throws(() => chooseBump('bogus', [fix], '0.17.1'), /유형/);
+});
+
+test('a lower bump or no package change stops before quality, validation or any push', async t => {
+  const { run, change, events, git, registry, args } = fixture(t);
+  const sha = change('feat(react): 새 기능');
+  await assert.rejects(run({ sha, bump: 'patch' }), /기능 추가 커밋이 있어 `minor` 이상/);
+  assert.deepEqual(events, []);
+  assert.equal(git.branches().release, undefined);
+  const logs = [];
+  const state = await run({ sha, bump: 'auto', log: message => logs.push(message) });
+  assert.equal(state.version, '0.17.0');
+  assert.equal(state.bump, 'minor');
+  assert.match(logs[0], /0\.16\.0 → 0\.17\.0.*`minor` 자동 선택/);
+  assert.match(git.show(state.commit, 'CHANGELOG.md'), /### 추가\n\n- 이전 메모\n- 새 기능[\s\S]*### 수정\n\n- 새 입력/);
+  const count = events.length;
+  change('docs(commit): 커밋 작성 기준', '', 'docs/development/commit-messages.md');
+  const next = change('test(react): 단위 검사 보강', '', `${packagePath}/tests/a.test.mjs`);
+  await assert.rejects(run({ sha: next, bump: 'auto' }), /새로 게시할 변경/);
+  assert.equal(events.length, count);
+  assert.equal(registry.latest, '0.17.0');
+  assert.notEqual(args.sha, next);
 });

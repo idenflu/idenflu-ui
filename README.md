@@ -59,14 +59,15 @@ Vite 개발 서버는 컴포넌트·문서·CSS 변경을 브라우저에 자동
 다음 순서로 게시합니다.
 
 1. 게시할 `main` 커밋의 [Design system quality](https://github.com/idenflu/idenflu-ui/actions/workflows/quality.yml) 성공을 확인합니다.
-2. [Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml) → **Run workflow**에서 `main`과 버전 유형을 선택해 실행합니다.
+2. [Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml) → **Run workflow**에서 `main`과 버전 유형을 선택해 실행합니다. 기본값 `auto`는 커밋으로 정한 최소 유형을 사용하고, 그보다 낮은 유형은 게시 전에 거부합니다.
 3. 실행 요약에서 패키지·태그·GitHub Release를 확인하고, 후속 Pages 배포가 끝나면 문서 사이트 하단 버전을 확인합니다.
 
 | 버전 유형 | 선택 기준 | 직전 버전이 0.16.1인 경우 |
 | --- | --- | --- |
+| `auto` | `packages/react/`를 바꾼 커밋으로 정한 최소 유형 | 아래 중 하나 |
 | `patch` | 하위 호환 버그 수정·스타일 보정 | 0.16.2 |
 | `minor` | 하위 호환 기능·컴포넌트 추가 | 0.17.0 |
-| `major` | 기존 사용 방식과 호환되지 않는 API 변경 | 1.0.0 |
+| `major` | 기존 사용 방식과 호환되지 않는 API 변경. 0.x 기간에는 `minor`도 허용 | 1.0.0 |
 
 CI가 버전과 CHANGELOG를 갱신하고, 동일한 배포 파일을 React 18·19 앱에서 검증한 뒤 GitHub Packages에 게시합니다. 버전과 게시 기록은 `release` 브랜치에서 관리합니다. 개발자가 버전 파일을 직접 고치거나 `release`를 `main`·`dev`에 역병합할 필요가 없습니다.
 

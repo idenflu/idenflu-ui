@@ -57,7 +57,7 @@ npm run test:package-isolation -- --release
 빌드 결과에 ESM·CommonJS, TypeScript 선언, 개별 React 아이콘과 참조하는 에셋 및 에셋 라이선스가 포함됩니다. CSS는 `styles.css`와 `normalize.css`를 공개 경로로 제공합니다. `base.css`, `tokens.css`, `fields.css`, `theme.css`, `reset.css`는 `styles.css`에 합치지 않는 제거 예정 산출물로 같은 공개 경로에 따로 복사합니다. 개발 시 참조 대상은 [deprecated 스타일](deprecated-styles.md)을 따릅니다. 에셋은 `packages/react/assets/`에서 복사합니다.
 
 1. `main`의 게시 대상 커밋에서 **Design system quality** 성공을 확인합니다.
-2. [Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml) → **Run workflow**에서 `main`과 **버전 유형** 하나를 선택합니다. 직전 버전이 `0.16.1`이면 `patch`는 `0.16.2`, `minor`는 `0.17.0`, `major`는 `1.0.0`입니다.
+2. [Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml) → **Run workflow**에서 `main`과 **버전 유형**을 선택합니다. 기본값 `auto`는 [커밋으로 정한 최소 유형](#버전과-변경-이력)을 사용합니다. 직전 버전이 `0.16.1`이면 `patch`는 `0.16.2`, `minor`는 `0.17.0`, `major`는 `1.0.0`입니다.
 3. 실행 요약에서 패키지, 태그, GitHub Release와 게시 기록을 확인합니다. 이어서 **Deploy GitHub Pages**의 성공과 문서 사이트 하단 버전을 확인합니다.
 
 ### 버전과 변경 이력
@@ -65,6 +65,8 @@ npm run test:package-isolation -- --release
 첫 실행은 이전 저장소에서 `@idenflu/mono-react`로 게시한 0.16.1과 그 [원본 커밋](https://github.com/idenflu/idenflu-design-system-studio/commit/5805713f737394dd259881d8b42775cd84e4e506)을 기준으로 합니다. 이전 패키지는 이 저장소의 권한으로 조회할 수 없으므로 기준은 `scripts/release-plan.mjs`에 고정하고, GitHub Packages에 `@idenflu/idf-ui-react`의 게시 버전이 하나도 없을 때만 진행합니다. `minor`를 선택하면 0.17.0을 게시하며 기준 이후의 커밋을 수집합니다. `CHANGELOG.md`의 0.16.1 이하 기록은 이전 저장소의 누적 이력을 옮긴 것이며, 맨 위에 `## 미배포` 메모가 있으면 첫 게시의 변경 이력에 함께 넣습니다. 별도로 `release`를 만들 필요가 없습니다.
 
 이후에는 `release`의 `release.json`과 직전 태그 `idf-ui-react-vX.Y.Z`, 레지스트리 버전 및 패키지의 SHA-512를 대조합니다. 이전 원본 SHA 이후부터 이번 실행의 `main` SHA까지 일반 커밋 중 `packages/react/`의 파일을 바꾼 커밋만 수집합니다. 문서 사이트·저장소 도구·개발 문서나 `packages/react/tests/`만 바꾼 커밋은 패키지 사용자에게 영향이 없으므로 제외합니다. `feat`, `fix`, `docs` 및 기타 변경을 분류하고 `!` 또는 본문의 `BREAKING CHANGE`를 호환성 변경에 표시합니다.
+
+수집한 커밋으로 최소 버전 유형을 정합니다. 호환성 변경이 있으면 `major`(0.x 기간에는 `minor`), `feat`가 있으면 `minor`, 그 밖에는 `patch`입니다. 선택한 유형이 이보다 낮으면 품질 검사 조회·검증·푸시 전에 필요한 유형과 이유를 표시하고 중단합니다. 더 높은 유형은 허용합니다. `auto`는 최소 유형을 그대로 사용하며 실행 요약에 `자동 선택`으로 표시합니다. 미완료 게시를 복구할 때는 처음 정한 유형을 유지합니다.
 
 임시 작업 디렉터리에서 대상 소스의 의존성을 유지하며 루트와 React 패키지의 `package.json` 및 `package-lock.json`을 갱신합니다. 이전 누적 변경 이력에 새 버전을 추가합니다. `check:changelog`로 변경 이력을 확인합니다. 원본 커밋에서 통과한 타입·단위·브라우저 검사 결과는 재사용합니다.
 
