@@ -58,3 +58,18 @@ test('results are unique menu documents, so the count equals the listed links', 
     assert.ok(results.every(route => menu.some(item => item.route === route)), query);
   }
 });
+
+test('every exported component and hook name finds a document', async () => {
+  const {packageRoot} = await import('../scripts/runtime.mjs');
+  const declarations = await readFile(new URL(`file://${packageRoot}/dist/index.d.ts`), 'utf8');
+  const names = new Set([...declarations.matchAll(/^export (?:declare )?(?:const|function) ((?:[A-Z]|use[A-Z])\w*)/gm)].map(match => match[1]));
+  for (const block of declarations.matchAll(/^export \{([^}]+)\}/gm)) {
+    for (const item of block[1].split(',')) {
+      const name = item.trim().split(/\s+as\s+/).pop();
+      if (name && !name.startsWith('type ') && /^(?:[A-Z]|use[A-Z])/.test(name)) names.add(name);
+    }
+  }
+  assert.ok(names.has('MultiSelect') && names.has('useDataState'), 'expected component and hook exports');
+  const missing = [...names].filter(name => !/^(?:[A-Z_]+|.*(?:Context|Props))$/.test(name) && !found(name).length);
+  assert.deepEqual(missing, []);
+});
