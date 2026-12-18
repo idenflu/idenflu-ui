@@ -15,9 +15,9 @@ export function DatePickerAPIReference() {return <>
     ['endInputRef','undefined','DateRangePicker의 종료 input을 가리킵니다. 표준 ref는 시작 input이며 두 입력의 오류 포커스를 따로 제어할 수 있습니다.'],
     ['name','undefined','단일은 name으로, 범위는 name-start와 name-end 두 항목으로 제출됩니다. 예: name="trip" → trip-start / trip-end.'],
   ]} /></Section>
-  <Section id="date-locale-api" title="언어 설정 · LocaleProvider" description="LocaleProvider 아래에 있는 컴포넌트는 기본 문구와 날짜 표시를 공유합니다. 날짜 선택, 알림, 입력 필드(TextField·NumberField·FileUpload·Select 계열), Pagination·Tabs·Slides, Table·CodeBlock·Spinner·Chip의 내장 문구가 대상입니다. 생략하면 기존 한국어 문구와 표시를 그대로 사용합니다."><ReferenceTable label="LocaleProvider 속성" contracts="LocaleProvider" rows={[
+  <Section id="date-locale-api" title="언어 설정 · LocaleProvider" description="LocaleProvider 아래에 있는 컴포넌트는 기본 문구와 날짜 표시를 공유합니다. 날짜 선택, 알림, 입력 필드(TextField·NumberField·FileUpload·Select 계열), Pagination·Tabs·Slides, Table·DataGrid·DataState, CodeBlock·Spinner·Chip의 내장 문구가 대상입니다. 생략하면 기존 한국어 문구와 표시를 그대로 사용합니다."><ReferenceTable label="LocaleProvider 속성" contracts="LocaleProvider" rows={[
     ['locale',"상위 LocaleProvider 또는 'ko'",'BCP 47 언어 태그입니다. ko와 en은 문구와 날짜 표시를 모두 제공합니다. 그 밖의 언어는 월·요일·날짜 이름을 Intl로 표시하고 문구는 messages로 전달하지 않으면 한국어를 유지합니다. 서버와 브라우저에서 같은 결과가 나오도록 UTC 기준으로 표시합니다.'],
-    ['messages','undefined','바꿀 문구만 그룹별로 전달합니다. 그룹은 datePicker, toast, field, select, numberField, fileUpload, pagination, tabs, table, codeBlock, spinner, chip, slides입니다. 이름이 들어가는 문구는 clearLabel(label)처럼 함수로 전달합니다. 빠진 항목은 같은 locale의 기본 문구 또는 상위 LocaleProvider 값을 사용합니다. formatMonth(year, month)·formatDay(year, month, day)의 month는 1-12입니다. weekdays는 일요일부터 7개이며 주 시작 요일은 일요일로 고정입니다.'],
+    ['messages','undefined','바꿀 문구만 그룹별로 전달합니다. 그룹은 datePicker, toast, field, select, numberField, fileUpload, pagination, tabs, table, codeBlock, spinner, chip, slides, dataGrid, dataState입니다. 이름이 들어가는 문구는 clearLabel(label)처럼 함수로 전달합니다. 빠진 항목은 같은 locale의 기본 문구 또는 상위 LocaleProvider 값을 사용합니다. formatMonth(year, month)·formatDay(year, month, day)의 month는 1-12입니다. weekdays는 일요일부터 7개이며 주 시작 요일은 일요일로 고정입니다.'],
     ['children','undefined','언어 설정을 적용할 영역입니다. 같은 페이지에서 영역마다 다른 언어를 사용할 수 있습니다.'],
   ]} /><ReferenceTable label="문구 우선순위" rows={[
     ['1. 개별 속성','startLabel · endLabel · dismissLabel · label · error','—','컴포넌트에 직접 지정한 이름과 오류 문구가 가장 우선합니다. ToastProvider의 label은 알림 영역 이름입니다.'],

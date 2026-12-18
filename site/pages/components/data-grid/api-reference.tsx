@@ -57,12 +57,12 @@ const dataProps: readonly PropertyRow[] = [
   ['getRowLabel','undefined','행 선택과 편집 버튼에 읽어 줄 이름입니다. 생략하면 getRowId의 값을 사용합니다.'],
   ['loading','false','로딩 안내를 표시합니다. 데이터 행과 페이지 버튼을 숨기고 정렬·내보내기·밀도 변경 등을 비활성화합니다.'],
   ['error','undefined','오류 안내 내용입니다. undefined·null·false는 오류가 없는 상태이며, loading과 함께 지정하면 로딩이 먼저 표시됩니다.'],
-  ['emptyMessage',"'등록된 데이터가 없습니다.'",'데이터가 비었을 때의 내용입니다. 검색·필터 결과가 없을 때는 별도의 결과 없음 안내와 조건 초기화 버튼이 표시됩니다.'],
+  ['emptyMessage',"LocaleProvider의 dataGrid.empty · '등록된 데이터가 없습니다.'",'데이터가 비었을 때의 내용입니다. 검색·필터 결과가 없을 때는 별도의 결과 없음 안내와 조건 초기화 버튼이 표시됩니다.'],
 ];
 
 const stateProps: readonly PropertyRow[] = [
   ['searchable','true','검색 입력을 표시하고 전체 검색을 적용합니다. false이면 query를 보관하더라도 검색에는 적용하지 않으며 열별 필터와는 별개입니다. showColumnFilterToggle로 컬럼 필터를 끄면 열별 조건도 적용하지 않습니다.'],
-  ['searchLabel',"'검색'",'검색 입력의 접근 가능한 이름입니다.'],
+  ['searchLabel',"LocaleProvider의 dataGrid.search · '검색'",'검색 입력의 접근 가능한 이름입니다.'],
   ['query','undefined','부모가 제어하는 검색어입니다. 입력을 반영하려면 onQueryChange에서 갱신하세요.'],
   ['defaultQuery',"''",'비제어 검색어의 최초 값입니다. query가 있으면 사용하지 않습니다.'],
   ['filters','undefined','부모가 제어하는 열별 필터입니다. text·select는 문자열, multi-select는 string[], number는 min/max 객체를 사용합니다. 열 ID를 키로 사용하며 해당 열에 filter가 설정되어야 적용됩니다. 컬럼 필터를 끈 동안은 적용하지 않고, 다시 켜면 현재 filters를 적용합니다.'],
@@ -343,7 +343,7 @@ export function DataGridReference() {
         ['onDensityChange','undefined','내장 토글이 전달한 다음 밀도를 부모 상태에 반영합니다.'],
         ['showColumnVisibility','true','표시 열 메뉴를 숨기려면 false로 지정합니다.'],
         ['defaultHiddenColumnIds','[]','최초에 숨길 열 ID입니다. 이후 열 표시 상태는 그리드가 관리합니다.'],
-        ['searchable / searchLabel',"true / '검색'",'검색 입력의 표시 여부와 접근 가능한 이름을 지정합니다. searchable=false이면 전체 검색도 적용하지 않습니다.'],
+        ['searchable / searchLabel',"true / LocaleProvider의 dataGrid.search",'검색 입력의 표시 여부와 접근 가능한 이름을 지정합니다. searchable=false이면 전체 검색도 적용하지 않습니다.'],
         ['exportable / exportFormats',"false / ['csv']","전체·선택 내보내기를 켜고 csv·xlsx 형식을 지정합니다. exportFormats={['csv', 'xlsx']}이면 두 형식의 버튼을 표시합니다."],
         ['exportFileName',"'data-grid.csv'",'형식에 맞는 제안 파일명을 지정합니다. 선택 행 파일명에는 -selected.csv 또는 -selected.xlsx를 붙입니다.'],
         ['toolbarActions','undefined','직접 구현한 상시 작업의 UI를 전달하는 확장 슬롯입니다. 기본 위치는 내장 도구 뒤이며 toolbarOrder의 actions로 묶음 전체를 이동합니다. 묶음 안의 버튼 순서는 전달한 JSX로 정합니다.'],

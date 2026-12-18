@@ -10,7 +10,7 @@ HTMLElement.prototype.getBoundingClientRect = () => ({ top:100, bottom:138, left
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot, hydrateRoot } = await import('react-dom/client');
-const { LocaleProvider, DatePicker, DateRangePicker, Toast, TextField, NumberField, Select, MultiSelect, FileUpload, Pagination, Tabs, Table, CodeBlock, Spinner, Chip, Slides } = await import('../dist/index.js');
+const { LocaleProvider, DatePicker, DateRangePicker, Toast, TextField, NumberField, Select, MultiSelect, FileUpload, Pagination, Tabs, Table, CodeBlock, Spinner, Chip, Slides, DataGrid, DataState } = await import('../dist/index.js');
 const { act, createElement:h } = React;
 after(() => dom.window.close());
 
@@ -182,15 +182,20 @@ const widgets = () => h('form', null,
   h(Spinner),
   h(Chip, { closable:true, onRemove() {} }, 'Filter'),
   h(Chip, { closable:true, onRemove() {}, removeLabel:undefined }, h('b', null, 'Icon')),
-  h(Slides, { slides:['One', 'Two'], height:200 }));
+  h(Slides, { slides:['One', 'Two'], height:200 }),
+  h(DataGrid, { label:'Orders', getRowId:row => row.id, getRowLabel:row => row.name, selectable:true, exportable:true, exportFormats:['csv', 'xlsx'], showColumnFilterToggle:true, defaultSelectedRowIds:['1'], defaultPageSize:5,
+    rows:Array.from({ length:6 }, (_, index) => ({ id:String(index + 1), name:`Order ${index + 1}`, total:index })),
+    columns:[{ id:'name', header:'Name', accessor:row => row.name, filter:'text' }, { id:'total', header:'Total', accessor:row => row.total, filter:'number' }] }),
+  h(DataGrid, { label:'Empty', getRowId:row => row.id, rows:[], columns:[{ id:'name', header:'Name', accessor:row => row.name }] }),
+  h(DataState, { load:async () => [], matches:() => true, renderItem:item => item, getKey:item => item }));
 
 test('English replaces the built-in text of every localized component', async () => {
   const korean = renderToString(widgets());
-  for (const text of ['aria-label="Query 지우기"', 'aria-label="검색어 지우기"', 'aria-label="입력값 지우기"', 'aria-label="Secret 표시"', 'aria-label="비밀번호 표시"', '>필수<', 'aria-label="Amount 증가"', 'aria-label="값 감소"', '선택하세요', ' 외 1개', '>모두 지우기<', 'Inline 모두 지우기', 'Inline 선택 항목', 'Apple 제거', '첨부 파일', '파일 선택', 'aria-label="페이지 탐색"', '2페이지', 'Intro 탭 닫기', 'aria-label="탭 닫기"', 'aria-label="로딩 중"', 'Filter 제거', 'aria-label="제거"', 'aria-label="슬라이드"', '슬라이드 모음', '슬라이드 내용', '>이전<', '>다음<']) assert.ok(korean.includes(text), text);
+  for (const text of ['aria-label="Query 지우기"', 'aria-label="검색어 지우기"', 'aria-label="입력값 지우기"', 'aria-label="Secret 표시"', 'aria-label="비밀번호 표시"', '>필수<', 'aria-label="Amount 증가"', 'aria-label="값 감소"', '선택하세요', ' 외 1개', '>모두 지우기<', 'Inline 모두 지우기', 'Inline 선택 항목', 'Apple 제거', '첨부 파일', '파일 선택', 'aria-label="페이지 탐색"', '2페이지', 'Intro 탭 닫기', 'aria-label="탭 닫기"', 'aria-label="로딩 중"', 'Filter 제거', 'aria-label="제거"', 'aria-label="슬라이드"', '슬라이드 모음', '슬라이드 내용', '>이전<', '>다음<', 'Order 1 선택', '1–5 / 6개 항목', '1개 선택됨', '현재 페이지 전체 선택', 'Name 열 너비', '정렬 안 함', '페이지당 행 수', 'Orders 페이지 탐색', '검색어를 입력하세요', '등록된 데이터가 없습니다.', '등록된 항목이 없습니다.', '목록 불러오기']) assert.ok(korean.includes(text), text);
 
   const english = renderToString(h(LocaleProvider, { locale:'en' }, widgets()));
   assert.deepEqual(english.match(/[\uac00-\ud7a3]+/g), null, 'no Korean text remains');
-  for (const text of ['aria-label="Clear Query"', 'aria-label="Clear search"', 'aria-label="Clear input"', 'aria-label="Show Secret"', 'aria-label="Show Password"', '>Required<', 'aria-label="Increase Amount"', 'aria-label="Decrease Value"', '>Select<', ' and 1 more', '>Clear all<', 'Clear all Inline', 'Selected Inline', 'Remove Apple', 'Attachments', 'Choose files', 'aria-label="Pagination"', 'Page 2', 'Close Intro tab', 'aria-label="Close tab"', 'aria-label="Loading"', 'Remove Filter', 'aria-label="Remove"', 'aria-label="Slides"', 'carousel', 'Slide content', '>Previous<', '>Next<']) assert.ok(english.includes(text), text);
+  for (const text of ['aria-label="Clear Query"', 'aria-label="Clear search"', 'aria-label="Clear input"', 'aria-label="Show Secret"', 'aria-label="Show Password"', '>Required<', 'aria-label="Increase Amount"', 'aria-label="Decrease Value"', '>Select<', ' and 1 more', '>Clear all<', 'Clear all Inline', 'Selected Inline', 'Remove Apple', 'Attachments', 'Choose files', 'aria-label="Pagination"', 'Page 2', 'Close Intro tab', 'aria-label="Close tab"', 'aria-label="Loading"', 'Remove Filter', 'aria-label="Remove"', 'aria-label="Slides"', 'carousel', 'Slide content', '>Previous<', '>Next<', 'Select Order 1', '1–5 of 6', '1 selected', 'Select all on this page', 'Name column width', 'Not sorted', 'Rows per page', 'Orders pagination', 'Enter a search term', 'No data yet.', 'No items yet.', 'Load list']) assert.ok(english.includes(text), text);
 });
 
 test('English validation messages come from the provider', async () => {

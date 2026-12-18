@@ -135,6 +135,92 @@ export interface SlidesMessages {
   next: string;
 }
 
+/** File formats are "CSV" or "Excel". */
+export interface DataGridMessages {
+  search: string;
+  searchPlaceholder: string;
+  clearSearch: string;
+  loading: string;
+  loadFailed: string;
+  empty: string;
+  noResults: string;
+  noResultsHint: string;
+  resetConditions: string;
+  retry: string;
+  resetFilters: string;
+  itemCount: (count: number) => string;
+  pageRange: (start: number, end: number, count: number) => string;
+  selectedCount: (count: number) => string;
+  table: (label: string) => string;
+  pagination: (label: string) => string;
+  rowsPerPage: string;
+  pageSize: (size: number) => string;
+  selectRow: (row: string) => string;
+  selectPage: string;
+  selectResults: string;
+  selectionScope: string;
+  allResultsSelected: (count: number) => string;
+  someResultsSelected: (count: number, selected: number) => string;
+  pageSelected: (count: number) => string;
+  selectAllResults: (count: number) => string;
+  clearResultSelection: string;
+  clearSelection: string;
+  exportSelected: (format: string) => string;
+  exportSelectedTooltip: (format: string) => string;
+  exportAll: (format: string) => string;
+  exportAllTooltip: (format: string) => string;
+  exportFailed: (format: string) => string;
+  columnFilters: string;
+  showColumnFilters: string;
+  hideColumnFilters: string;
+  compactRows: string;
+  useCompactRows: string;
+  useDefaultRows: string;
+  visibleColumns: string;
+  visibleColumnsGroup: (label: string) => string;
+  visibleColumnsTitle: string;
+  visibleColumnsHint: string;
+  hiddenFilters: string;
+  removeFilter: (column: string, value: string) => string;
+  filter: (column: string) => string;
+  filterContains: string;
+  filterAll: string;
+  filterMin: (column: string) => string;
+  filterMax: (column: string) => string;
+  minPlaceholder: string;
+  maxPlaceholder: string;
+  atLeast: (value: string) => string;
+  atMost: (value: string) => string;
+  sortHelp: string;
+  sortState: (priority: number, ascending: boolean) => string;
+  unsorted: string;
+  columnWidth: (column: string) => string;
+  resizeHelp: string;
+  resizeHint: string;
+  editCell: (row: string, column: string) => string;
+  editor: (label: string) => string;
+  save: (label: string) => string;
+  cancel: (label: string) => string;
+  invalidNumber: string;
+  sheetName: string;
+  fileType: (format: string) => string;
+  fileNamePrompt: (format: string) => string;
+}
+
+export interface DataStateMessages {
+  search: string;
+  loading: string;
+  loadFailed: string;
+  empty: string;
+  noResults: string;
+  showing: (count: number) => string;
+  loadingAction: string;
+  retry: string;
+  load: string;
+  clearSearch: string;
+  refresh: string;
+}
+
 export interface LocaleMessages {
   datePicker: DatePickerMessages;
   toast: ToastMessages;
@@ -149,6 +235,8 @@ export interface LocaleMessages {
   spinner: SpinnerMessages;
   chip: ChipMessages;
   slides: SlidesMessages;
+  dataGrid: DataGridMessages;
+  dataState: DataStateMessages;
 }
 
 /** Any subset of messages. Missing entries keep the inherited or built-in value. */
@@ -270,6 +358,98 @@ export const koreanMessages: LocaleMessages = {
     previous: "이전",
     next: "다음",
   },
+  dataGrid: {
+    search: "검색",
+    searchPlaceholder: "검색어를 입력하세요",
+    clearSearch: "검색 초기화",
+    loading: "데이터를 불러오는 중입니다.",
+    loadFailed: "데이터를 불러오지 못했습니다.",
+    empty: "등록된 데이터가 없습니다.",
+    noResults: "검색 결과가 없습니다.",
+    noResultsHint: "검색어나 필터를 바꾸거나 초기화해주세요.",
+    resetConditions: "조건 초기화",
+    retry: "다시 시도",
+    resetFilters: "필터 초기화",
+    itemCount: (count) => `${count}개 항목`,
+    pageRange: (start, end, count) => `${start}–${end} / ${count}개 항목`,
+    selectedCount: (count) => `${count}개 선택됨`,
+    table: (label) => `${label} 표`,
+    pagination: (label) => `${label} 페이지 탐색`,
+    rowsPerPage: "페이지당 행 수",
+    pageSize: (size) => `${size}개`,
+    selectRow: (row) => `${row} 선택`,
+    selectPage: "현재 페이지 전체 선택",
+    selectResults: "검색 결과 전체 선택",
+    selectionScope: "선택 범위",
+    allResultsSelected: (count) => `검색 결과 전체 ${count}건 선택됨`,
+    someResultsSelected: (count, selected) =>
+      `검색 결과 ${count}건 중 ${selected}건 선택됨`,
+    pageSelected: (count) => `현재 페이지 ${count}건 선택됨`,
+    selectAllResults: (count) => `검색 결과 전체 ${count}건 선택`,
+    clearResultSelection: "검색 결과 선택 해제",
+    clearSelection: "선택 해제",
+    exportSelected: (format) =>
+      format === "Excel" ? "선택한 행 Excel 내보내기" : "선택한 행 내보내기",
+    exportSelectedTooltip: (format) =>
+      `선택한 행 ${format === "Excel" ? "Excel (.xlsx)" : format} 내보내기`,
+    exportAll: (format) => `${format} 내보내기`,
+    exportAllTooltip: (format) =>
+      `검색 결과 전체 ${format === "Excel" ? "Excel (.xlsx)" : format} 내보내기`,
+    exportFailed: (format) =>
+      `${format} 파일을 저장하지 못했습니다. 다시 시도해주세요.`,
+    columnFilters: "컬럼 필터",
+    showColumnFilters: "컬럼 필터 켜기",
+    hideColumnFilters: "컬럼 필터 끄기",
+    compactRows: "촘촘한 행 간격",
+    useCompactRows: "촘촘한 행 간격으로 전환",
+    useDefaultRows: "기본 행 간격으로 전환",
+    visibleColumns: "표시 열",
+    visibleColumnsGroup: (label) => `${label} 표시 열`,
+    visibleColumnsTitle: "표시할 열",
+    visibleColumnsHint: "최소 한 개의 열을 표시합니다.",
+    hiddenFilters: "숨긴 열 필터",
+    removeFilter: (column, value) => `${column} 필터 해제: ${value}`,
+    filter: (column) => `${column} 필터`,
+    filterContains: "포함하는 값",
+    filterAll: "전체",
+    filterMin: (column) => `${column} 최솟값`,
+    filterMax: (column) => `${column} 최댓값`,
+    minPlaceholder: "최소",
+    maxPlaceholder: "최대",
+    atLeast: (value) => `${value} 이상`,
+    atMost: (value) => `${value} 이하`,
+    sortHelp:
+      "클릭하면 단일 정렬을 변경합니다. Shift 키를 누르고 클릭하면 정렬 조건을 추가하거나 변경합니다.",
+    sortState: (priority, ascending) =>
+      `${priority}순위 ${ascending ? "오름차순" : "내림차순"}`,
+    unsorted: "정렬 안 함",
+    columnWidth: (column) => `${column} 열 너비`,
+    resizeHelp:
+      "방향키로 10px, Shift와 함께 1px 조절합니다. Home과 End로 최소·최대 너비를 선택하고 Enter 또는 더블클릭으로 원래 너비 설정을 복구합니다.",
+    resizeHint: "드래그·방향키로 조절 · 더블클릭·Enter로 원래 너비 복구",
+    editCell: (row, column) => `${row} ${column} 편집`,
+    editor: (label) => `${label} 편집`,
+    save: (label) => `${label} 저장`,
+    cancel: (label) => `${label} 취소`,
+    invalidNumber: "올바른 숫자를 입력해주세요.",
+    sheetName: "데이터",
+    fileType: (format) => `${format} 파일`,
+    fileNamePrompt: (format) =>
+      `${format} 파일명을 입력해주세요.\n저장 위치는 브라우저의 다운로드 설정을 따릅니다.`,
+  },
+  dataState: {
+    search: "검색",
+    loading: "목록을 불러오는 중입니다.",
+    loadFailed: "목록을 불러오지 못했습니다.",
+    empty: "등록된 항목이 없습니다.",
+    noResults: "검색 결과가 없습니다.",
+    showing: (count) => `${count}개 항목을 표시합니다.`,
+    loadingAction: "불러오는 중",
+    retry: "다시 시도",
+    load: "목록 불러오기",
+    clearSearch: "검색 초기화",
+    refresh: "새로고침",
+  },
 };
 
 export const englishMessages: LanguageMessages = {
@@ -371,5 +551,95 @@ export const englishMessages: LanguageMessages = {
     content: "Slide content",
     previous: "Previous",
     next: "Next",
+  },
+  dataGrid: {
+    search: "Search",
+    searchPlaceholder: "Enter a search term",
+    clearSearch: "Clear search",
+    loading: "Loading data.",
+    loadFailed: "Couldn't load the data.",
+    empty: "No data yet.",
+    noResults: "No results found.",
+    noResultsHint: "Change or reset the search and filters.",
+    resetConditions: "Reset search and filters",
+    retry: "Try again",
+    resetFilters: "Reset filters",
+    itemCount: (count) => `${count} item${count === 1 ? "" : "s"}`,
+    pageRange: (start, end, count) => `${start}–${end} of ${count}`,
+    selectedCount: (count) => `${count} selected`,
+    table: (label) => `${label} table`,
+    pagination: (label) => `${label} pagination`,
+    rowsPerPage: "Rows per page",
+    pageSize: (size) => String(size),
+    selectRow: (row) => `Select ${row}`,
+    selectPage: "Select all on this page",
+    selectResults: "Select all results",
+    selectionScope: "Selection scope",
+    allResultsSelected: (count) => `All ${count} results selected`,
+    someResultsSelected: (count, selected) =>
+      `${selected} of ${count} results selected`,
+    pageSelected: (count) => `${count} selected on this page`,
+    selectAllResults: (count) => `Select all ${count} results`,
+    clearResultSelection: "Clear result selection",
+    clearSelection: "Clear selection",
+    exportSelected: (format) => `Export selected rows as ${format}`,
+    exportSelectedTooltip: (format) =>
+      `Export selected rows as ${format === "Excel" ? "Excel (.xlsx)" : format}`,
+    exportAll: (format) => `Export as ${format}`,
+    exportAllTooltip: (format) =>
+      `Export all results as ${format === "Excel" ? "Excel (.xlsx)" : format}`,
+    exportFailed: (format) => `Couldn't save the ${format} file. Try again.`,
+    columnFilters: "Column filters",
+    showColumnFilters: "Show column filters",
+    hideColumnFilters: "Hide column filters",
+    compactRows: "Compact rows",
+    useCompactRows: "Use compact rows",
+    useDefaultRows: "Use default rows",
+    visibleColumns: "Columns",
+    visibleColumnsGroup: (label) => `${label} columns`,
+    visibleColumnsTitle: "Visible columns",
+    visibleColumnsHint: "At least one column stays visible.",
+    hiddenFilters: "Filters on hidden columns",
+    removeFilter: (column, value) => `Remove ${column} filter: ${value}`,
+    filter: (column) => `Filter ${column}`,
+    filterContains: "Contains",
+    filterAll: "All",
+    filterMin: (column) => `${column} minimum`,
+    filterMax: (column) => `${column} maximum`,
+    minPlaceholder: "Min",
+    maxPlaceholder: "Max",
+    atLeast: (value) => `${value} or more`,
+    atMost: (value) => `${value} or less`,
+    sortHelp:
+      "Click to sort by this column. Shift-click to add or change a sort condition.",
+    sortState: (priority, ascending) =>
+      `Sort ${priority}, ${ascending ? "ascending" : "descending"}`,
+    unsorted: "Not sorted",
+    columnWidth: (column) => `${column} column width`,
+    resizeHelp:
+      "Arrow keys resize by 10px, or 1px with Shift. Home and End choose the minimum and maximum width, and Enter or a double click restores the original width.",
+    resizeHint: "Drag or use arrow keys to resize · Double-click or Enter to restore",
+    editCell: (row, column) => `Edit ${column} of ${row}`,
+    editor: (label) => `Edit ${label}`,
+    save: (label) => `Save ${label}`,
+    cancel: (label) => `Cancel editing ${label}`,
+    invalidNumber: "Enter a valid number.",
+    sheetName: "Data",
+    fileType: (format) => `${format} file`,
+    fileNamePrompt: (format) =>
+      `Enter a ${format} file name.\nThe browser's download settings choose where it is saved.`,
+  },
+  dataState: {
+    search: "Search",
+    loading: "Loading the list.",
+    loadFailed: "Couldn't load the list.",
+    empty: "No items yet.",
+    noResults: "No results found.",
+    showing: (count) => `Showing ${count} item${count === 1 ? "" : "s"}.`,
+    loadingAction: "Loading",
+    retry: "Try again",
+    load: "Load list",
+    clearSearch: "Clear search",
+    refresh: "Refresh",
   },
 };
