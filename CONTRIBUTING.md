@@ -29,6 +29,7 @@ React 컴포넌트는 `packages/react/src/`, 문서 예시는 `site/`에서 변�
 - `dev`에서 개발하고 검증 대상을 `main`에 반영합니다. `release`는 게시 워크플로 전용입니다. 직접 푸시하거나 개발 브랜치에 역병합하지 않습니다. 버전 파일과 미배포 변경 이력은 수동으로 준비할 필요가 없습니다.
 - `feat`는 추가, `fix`는 수정, `docs`는 문서로 분류됩니다. 호환성이 깨지면 커밋 본문에 `BREAKING CHANGE: 변경 내용과 전환 방법`을 기록하세요. `packages/react/`의 파일을 바꾼 커밋만 들어가며 `packages/react/tests/`만 바꾼 커밋, 병합 커밋과 릴리스 준비·기록 커밋은 제외됩니다.
 - 대상 `main` 커밋의 품질 검사가 성공하면 **Publish React package → Run workflow**에서 `main`을 선택하고, 버전 유형은 기본값 `auto`를 쓰거나 더 높은 유형을 선택합니다. 미완료 게시가 있으면 같은 워크플로로 복구한 뒤 새 릴리스를 시작합니다.
+- [Dependabot](.github/dependabot.yml)은 매주 월요일 루트·`packages/react`의 npm 의존성과 GitHub Actions 업데이트를 `dev` 대상 PR로 엽니다. minor·patch는 개발·런타임 의존성별로 묶고 major는 따로 엽니다. 설정은 `main`에 반영된 뒤 적용됩니다. `packages/react/`를 바꾸는 PR은 변경 이력에 들어가므로 squash 병합할 때 제목을 `type(scope): 한국어 현재형`으로 고칩니다.
 - 저장소 관리자는 `release`와 패키지 태그의 직접 변경을 제한하고 게시 작업에만 필요한 쓰기 권한을 부여합니다. [권한 설정과 실패 복구](docs/development/deployment.md#권한과-보호-규칙)를 확인하세요.
 - `dev`·`main` 푸시와 두 브랜치를 대상으로 한 PR에서 [품질 CI](docs/development/testing.md#품질-ci)가 타입·단위·문서 검사와 Chromium 핵심 검사를 실행합니다. Pages는 `main`의 품질 CI가 성공한 뒤 문서 사이트를 빌드·배포합니다. 패키지 게시 시에는 같은 커밋의 품질 검사 결과를 재사용하고, 격리 빌드한 파일을 React 18·19 앱에서 검증합니다.
 
