@@ -510,7 +510,7 @@ export function DataGrid<T>({
   };
 
   const toolbarItems: Record<DataGridToolbarItem, React.ReactNode> = {
-    search: searchable && <TextField hideLabel size={toolbarSize} containerClassName="idsDataGrid-search" label={searchLabel} type="search" placeholder="검색어를 입력하세요" value={query} onChange={event => changeQuery(event.target.value)} prefix={<Icon name="search" />} prefixDecorative action={query ? <button className="idsField-action" type="button" aria-label="검색 초기화" onClick={() => changeQuery('')}><Icon name="x" /></button> : undefined} />,
+    search: searchable && <TextField hideLabel size={toolbarSize} className="idsDataGrid-search" label={searchLabel} type="search" placeholder="검색어를 입력하세요" value={query} onChange={event => changeQuery(event.target.value)} prefix={<Icon name="search" />} prefixDecorative action={query ? <button className="idsField-action" type="button" aria-label="검색 초기화" onClick={() => changeQuery('')}><Icon name="x" /></button> : undefined} />,
     selection: selectable && (selectedSet.size > 0 ? <div className="idsDataGrid-selection">
       <div className="idsDataGrid-selectionActions">
         {selectionActions}

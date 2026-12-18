@@ -43,7 +43,7 @@ export function DatePickerAPIReference() {return <>
     ['Escape / Tab','달력','닫기·기본 탐색','Escape는 달력을 닫고 달력 열기 버튼으로 포커스를 복원합니다. Tab은 입력·달력 컨트롤의 기본 순서를 따릅니다.'],
   ]} /></Section>
   <Section id="date-styles" title="스타일" description="단일 선택과 범위 선택은 동일한 테마·크기 토큰을 공유합니다."><ReferenceTable label="Date picker 스타일" rows={[
-    ['size / className','지원 속성','md / undefined','크기는 size로, 배치와 스타일 조정은 className으로 지정합니다.'],
+    ['size / className / classNames','지원 속성','md / undefined / undefined','크기는 size로, 배치와 스타일 조정은 바깥 요소의 className으로 지정합니다. 라벨·입력·문구는 classNames의 label·input·helperText·error로 지정합니다.'],
     ['--control-height / --control-padding-inline','공유 크기 토큰','현재 크기','입력 높이와 좌우 여백입니다.'],
     ['--surface-raised / --surface-selected / --focus','공유 색상 토큰','현재 테마','입력과 달력의 배경, 범위 배경, 포커스 표시에 사용합니다.'],
     ['.idsDatePicker-body / .idsField-group / .idsDatePicker-rangeGroup','CSS 선택자','컴포넌트 내부','입력 래퍼, 필드 그룹, 범위 필드 그룹입니다.'],

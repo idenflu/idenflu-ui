@@ -4,8 +4,8 @@ import { publicAPINote } from "../../../public-api";
 import { type Row, ReferenceTable } from "../field-api-table";
 
 const sharedStyles:readonly Row[]=[
-  ['size / className / classNames','지원 속성','md / undefined / undefined','크기는 size로 지정합니다. className은 라벨 아래 선택 영역 래퍼에, classNames는 키별 내부 요소에 기본 클래스와 함께 추가합니다.'],
-  ['--control-base-height / --icon-size','공유 크기 토큰','36px / 16px','md 높이와 아이콘 크기입니다. sm·lg는 md에서 4px씩 줄이거나 늘립니다. classNames.root나 상위 영역에 지정하세요.'],
+  ['size / className / classNames','지원 속성','md / undefined / undefined','크기는 size로 지정합니다. className은 라벨·선택 영역·문구를 감싼 바깥 요소에, classNames는 키별 내부 요소에 기본 클래스와 함께 추가합니다.'],
+  ['--control-base-height / --icon-size','공유 크기 토큰','36px / 16px','md 높이와 아이콘 크기입니다. sm·lg는 md에서 4px씩 줄이거나 늘립니다. className이나 상위 영역에 지정하세요.'],
   ['--field-bg / --field-fill-bg / --field-text','필드 공개 토큰','--surface-raised / --surface / --text','입력 영역의 기본 배경, fill 배경, 값 글자색입니다. fill은 포커스할 때 --field-bg로 바뀝니다. 옵션 목록은 --surface-raised를 유지합니다.'],
   ['--field-border / --field-border-hover','필드 공개 토큰','--control-border / --control-border-hover','기본·호버 테두리입니다. fill은 기본 테두리가 투명하고 호버에서 --field-border-hover를 표시합니다.'],
   ['--control-radius / --focus','공통 컨트롤 토큰','0 / 테마별 Blue','입력·팝업의 모서리와 키보드 포커스 링입니다. Button·TextField와 같은 변수입니다. 오류 상태의 링은 --border-danger, 비활성은 --surface-disabled·--border-disabled를 유지합니다.'],
@@ -29,8 +29,8 @@ export function SelectAPIReference() {return <>
       ['checkbox','true','옵션 텍스트 앞에 Checkbox를 표시합니다. false로 지정하면 선택된 옵션에 체크 아이콘을 표시합니다.'],
       ['popupStrategy','최상위 레이어','기본 및 fixed는 화면 경계를 기준으로 팝업을 배치합니다. absolute를 지정하면 필드 기준으로 배치합니다.'],
       ['variant',"'default'",'입력 영역의 스타일입니다. default는 기존 테두리, fill은 채운 배경과 투명한 테두리입니다. Select·MultiSelect는 트리거, SearchSelect는 아이콘을 포함한 검색 입력, 태그형 MultiSelect는 태그와 지우기·열기 버튼을 감싼 영역에 적용합니다. 옵션 목록·팝업 검색창 스타일과 포커스 이동·키보드 조작은 같습니다.'],
-      ['className','undefined','idsSelect-root 래퍼에 추가합니다. 라벨과 도움말은 이 래퍼 밖에 있습니다.'],
-      ['classNames','undefined','root는 라벨·도움말을 포함한 바깥 요소, label은 라벨, trigger는 보이는 입력 상자(트리거 버튼, SearchSelect 검색 그룹, 태그형 입력 상자), popup은 옵션 목록 팝업(읽기 전용 태그의 전체 값 팝업 포함), option은 각 옵션, helperText·error는 아래 문구에 클래스를 추가합니다. 기본 클래스는 유지합니다.'],
+      ['className','undefined','라벨·선택 영역·문구를 감싼 바깥 요소(.idsSelect-field)에 추가합니다. 다른 필드와 같은 위치입니다.'],
+      ['classNames','undefined','label은 라벨, trigger는 보이는 입력 상자(트리거 버튼, SearchSelect 검색 그룹, 태그형 입력 상자), popup은 옵션 목록 팝업(읽기 전용 태그의 전체 값 팝업 포함), option은 각 옵션, helperText·error는 아래 문구에 클래스를 추가합니다. 기본 클래스는 유지합니다.'],
       ['aria-describedby / aria-invalid','undefined','aria-describedby의 외부 ID와 컴포넌트의 도움말·오류 ID를 함께 연결합니다. error나 내부 필수 오류가 있으면 aria-invalid가 true입니다. 외부 aria-invalid만 지정할 때는 오류 문구도 별도로 연결하세요.'],
     ]} />
     <ReferenceTable label="MultiSelect 추가 속성" contracts="MultiSelect" rows={[

@@ -101,6 +101,7 @@ const rootClasses = cva("idsField-root", {
       top: null,
       left: "idsField-horizontal idsControl",
     },
+    hideLabel: { true: "idsField-labelHidden", false: null },
     alignment: {
       start: "idsField-alignStart",
       center: "idsField-alignCenter",
@@ -114,6 +115,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
   function NumberField(
     {
       label,
+      hideLabel = false,
       id,
       name,
       disabled,
@@ -123,6 +125,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       helperText,
       error: externalError,
       className,
+      classNames,
       "aria-describedby": describedBy,
       "aria-invalid": ariaInvalid,
       value,
@@ -144,6 +147,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     ref
   ) {
     const size = useControlSize(sizeProp);
+    const effectiveLabelPosition = hideLabel ? "top" : labelPosition;
     const uid = React.useId();
     const inputId = id || `number-${uid}`;
     const places = Number.isInteger(decimals)
@@ -304,12 +308,23 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
         .join(" ") || undefined;
     return (
       <div
-        className={rootClasses({ labelPosition, alignment, variant, className })}
-        data-size={labelPosition === "left" ? size : undefined}
+        className={rootClasses({
+          labelPosition: effectiveLabelPosition,
+          hideLabel,
+          alignment,
+          variant,
+          className,
+        })}
+        data-size={effectiveLabelPosition === "left" ? size : undefined}
       >
-        <label htmlFor={inputId} className="idsField-label">
+        <label
+          htmlFor={inputId}
+          className={`idsField-label${
+            classNames?.label ? ` ${classNames.label}` : ""
+          }`}
+        >
           {label}
-          {required && <RequiredMark />}
+          {required && !hideLabel && <RequiredMark />}
         </label>
         <div className="idsField-body">
           <div className="idsControl idsField-group" data-size={size}>
@@ -331,7 +346,9 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
               type="text"
               role="spinbutton"
               inputMode={places ? "decimal" : "numeric"}
-              className="idsField-input"
+              className={`idsField-input${
+                classNames?.input ? ` ${classNames.input}` : ""
+              }`}
               value={draft}
               disabled={disabled}
               readOnly={readOnly}
@@ -481,9 +498,25 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
               </button>
             </div>
           </div>
-          {helperText && <p id={helperId} className="idsField-helper">{helperText}</p>}
+          {helperText && (
+            <p
+              id={helperId}
+              className={`idsField-helper${
+                classNames?.helperText ? ` ${classNames.helperText}` : ""
+              }`}
+            >
+              {helperText}
+            </p>
+          )}
           {error && (
-            <p id={errorId} className="idsField-helper idsField-error">{error}</p>
+            <p
+              id={errorId}
+              className={`idsField-helper idsField-error${
+                classNames?.error ? ` ${classNames.error}` : ""
+              }`}
+            >
+              {error}
+            </p>
           )}
         </div>
       </div>

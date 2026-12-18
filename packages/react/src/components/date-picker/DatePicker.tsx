@@ -41,6 +41,7 @@ export interface DateRangePickerProps extends BaseField {
 
 const rootClasses = cva("idsField-root idsDatePicker-root", {
   variants: {
+    hideLabel: { true: "idsField-labelHidden", false: null },
     variant: { default: null, fill: "idsField-fill" },
   },
 });
@@ -107,6 +108,7 @@ type DateProblem = "" | "invalidDate" | "required" | "rangeOrder" | "outOfRange"
 
 function DateWidget({
   label,
+  hideLabel = false,
   id,
   name,
   disabled,
@@ -116,6 +118,7 @@ function DateWidget({
   helperText,
   error: externalError,
   className,
+  classNames,
   "aria-describedby": describedBy,
   "aria-invalid": ariaInvalid,
   range,
@@ -460,11 +463,16 @@ function DateWidget({
     ]
       .filter(Boolean)
       .join(" ") || undefined;
+  const labelClass = `idsField-label${
+    classNames?.label ? ` ${classNames.label}` : ""
+  }`;
   const input = (index: 0 | 1) => (
     <input
       ref={index ? endRef : startRef}
       id={range ? `${base}-${index ? "end" : "start"}` : base}
-      className="idsField-input"
+      className={`idsField-input${
+        classNames?.input ? ` ${classNames.input}` : ""
+      }`}
       type="text"
       inputMode="numeric"
       placeholder="YYYY-MM-DD"
@@ -514,16 +522,19 @@ function DateWidget({
     </button>
   );
   return (
-    <div className={rootClasses({ variant, className })} data-size={size}>
+    <div
+      className={rootClasses({ hideLabel, variant, className })}
+      data-size={size}
+    >
       {range ? (
-        <span className="idsField-label" id={`${base}-label`}>
+        <span className={labelClass} id={`${base}-label`}>
           {label}
-          {required && <RequiredMark />}
+          {required && !hideLabel && <RequiredMark />}
         </span>
       ) : (
-        <label className="idsField-label" htmlFor={base}>
+        <label className={labelClass} htmlFor={base}>
           {label}
-          {required && <RequiredMark />}
+          {required && !hideLabel && <RequiredMark />}
         </label>
       )}
       <div
@@ -720,12 +731,19 @@ function DateWidget({
         )}
       </div>
       {helperText != null && (
-        <p className="idsField-helper" id={`${base}-help`}>
+        <p
+          className={`idsField-helper${
+            classNames?.helperText ? ` ${classNames.helperText}` : ""
+          }`}
+          id={`${base}-help`}
+        >
           {helperText}
         </p>
       )}
       <p
-        className="idsField-helper idsField-error idsDatePicker-error"
+        className={`idsField-helper idsField-error idsDatePicker-error${
+          classNames?.error ? ` ${classNames.error}` : ""
+        }`}
         id={`${base}-error`}
         role="status"
         hidden={!error}

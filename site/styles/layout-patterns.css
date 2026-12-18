@@ -141,12 +141,12 @@
 .layout-filter-panel { display:flex; align-items:end; flex-wrap:wrap; gap:var(--space-03); padding:var(--space-04); margin-bottom:var(--space-05); border:1px solid var(--border); background:var(--field-background); }
 .layout-page-content:has(> .idsDataGrid-root) > .layout-filter-panel.layout-filter-panel--borderless { border-color:transparent; border-inline-width:0; padding-inline:0; }
 .layout-filter-panel > div { width:180px; }
-.layout-filter-panel > div:has(.layout-project-keyword) { width:280px; max-width:100%; }
+.layout-filter-panel > div.layout-project-keyword { width:280px; max-width:100%; }
 .layout-project-status-filter .idsSelect-placeholder { color:var(--text); }
-@media (min-width:601px) { .layout-filter-panel > div:has(> .layout-project-status-filter) { width:240px; } }
+@media (min-width:601px) { .layout-filter-panel > .layout-project-status-filter { width:240px; } }
 @media (max-width:600px) {
   .layout-filter-panel:has(.layout-project-status-filter) > div { flex-basis:calc(50% - var(--space-02) / 2); }
-  .layout-filter-panel > div:has(.layout-project-keyword) { flex-basis:100%; }
+  .layout-filter-panel > div.layout-project-keyword { flex-basis:100%; }
 }
 .layout-filter-panel > .button[type="submit"] { padding-inline:var(--space-03); }
 .layout-sample-app .idsDataGrid-table { min-width:100%; }

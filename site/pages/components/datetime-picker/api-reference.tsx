@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@idenflu/idf-ui-react';
 import {Section} from '../../../components/Section';
 import {publicAPIType, publicAPINote, type APIContracts, type APIPropertyRow} from '../../../public-api';
+import {fieldClassProps} from '../field-api-table';
 
 function ReferenceTable({label, contracts, rows}: {label:string; contracts:APIContracts; rows:readonly APIPropertyRow[]}) {
   return <TableContainer label={label} className="site-time-reference-table"><Table>
@@ -29,7 +30,7 @@ export function DateTimeAPIReference() {
       ['helperText / error','undefined','보조 설명과 외부 오류 메시지입니다. error는 문자열이며 내부 오류보다 우선합니다. 실제 입력의 설명과 네이티브 폼 검증에 연결됩니다.'],
       ['ref','undefined','실제 input을 가리킵니다. 범위의 표준 ref는 시작 input입니다. ref.current?.focus()로 오류 포커스를 이동합니다.'],
       ['aria-describedby / aria-invalid','undefined','외부 설명 ID와 도움말·오류 ID를 함께 연결하며 범위는 양쪽 입력에 적용합니다. 내부 오류가 있으면 aria-invalid=true가 우선하며 그 외에는 전달한 값을 유지합니다.'],
-      ['className','undefined','최상위 래퍼에 추가할 클래스입니다. 입력·팝업의 스타일 범위를 이 클래스 아래에 제한하세요.'],
+      ...fieldClassProps,
     ]} />
     <ReferenceTable label="Datetime range picker 추가 속성" contracts="DateTimeRangePicker" rows={[
       ['startLabel / endLabel',"'시작 일시' / '종료 일시'",'각 입력과 팝업의 시작·종료 단계 이름입니다. 같은 화면에 범위 입력이 여러 개라면 용도가 드러나도록 지정하세요.'],

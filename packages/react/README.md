@@ -102,11 +102,11 @@ import './overrides.css';
 }
 ```
 
-공통 변수 `--control-radius`, `--focus`, `--control-base-height`, `--font-size-base`, `--line-height-base`, `--space-unit`과 컴포넌트 변수 `--button-*`, 필드 변수 `--field-*`를 제공합니다. `TextField`와 `Select`·`SearchSelect`·`MultiSelect`는 내부 요소에 클래스를 추가하는 `classNames`를 지원합니다. `TextField`의 `className`은 입력, `containerClassName`은 바깥 요소, `Select`의 `className`은 선택 영역 래퍼에 그대로 적용합니다.
+공통 변수 `--control-radius`, `--focus`, `--control-base-height`, `--font-size-base`, `--line-height-base`, `--space-unit`과 컴포넌트 변수 `--button-*`, 필드 변수 `--field-*`를 제공합니다. 모든 필드는 `className`을 라벨·입력·문구를 감싼 바깥 요소에 적용하고, 내부 요소에는 `classNames`로 클래스를 추가합니다.
 
 ```tsx
 // options는 { value, label } 배열입니다.
-<TextField label="이름" classNames={{ root: 'custom-root', input: 'custom-input' }} />
+<TextField label="이름" className="custom-field" classNames={{ input: 'custom-input' }} />
 <Select label="팀" options={options} classNames={{ trigger: 'custom-trigger', option: 'custom-option' }} />
 ```
 

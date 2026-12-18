@@ -301,8 +301,10 @@ test('Select uses shared sizes and styles its states with the public stylesheet'
   await mount(page, testInfo, markup, addPublicStyles);
 
   const trigger = page.getByRole('combobox', {name:/^담당 팀:/});
-  const root = page.locator('.team-select');
-  await expect(root).toHaveClass(/\bidsSelect-root\b/);
+  // className is on the outer field; the size stays on the selection area inside it.
+  const field = page.locator('.team-select');
+  await expect(field).toHaveClass(/\bidsSelect-field\b/);
+  const root = field.locator('.idsSelect-root');
   await expect(root).toHaveAttribute('data-size','sm');
   await expect(trigger).toHaveCSS('height','32px');
   await expect(root.locator('.idsSelect-popup')).toBeHidden();
@@ -331,8 +333,8 @@ test('FileUpload styles its controls and states with the public stylesheet', {ta
         import {createRoot} from 'react-dom/client';
         import {FileUpload} from './dist/index.js';
         createRoot(document.getElementById('upload-fixture')).render(h(Fragment, null,
-          h('form', null, h(FileUpload, {id:'attachment', name:'attachment', className:'attachment-input',
-            containerClassName:'attachment-field', label:'첨부 파일', labelPosition:'left',
+          h('form', null, h(FileUpload, {id:'attachment', name:'attachment', className:'attachment-field',
+            classNames:{input:'attachment-input'}, label:'첨부 파일', labelPosition:'left',
             triggerLabel:'PDF 찾기', required:true, multiple:true, accept:'.pdf',
             helperText:'PDF 파일을 선택하세요.',
             onFilesChange: files => document.getElementById('upload-fixture').dataset.fileCount = String(files.length)})),
@@ -1675,7 +1677,7 @@ test('Dialog and Drawer direct headers align copy and the close button with only
 test('text areas share Field styles with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const markup=renderToStaticMarkup(h(React.Fragment,null,
     h('p',{id:'external-help'},'공통 안내'),
-    h(C.TextArea,{label:'설명',id:'description',required:true,rows:3,helperText:'입력 안내',alignment:'start',containerClassName:'custom-container',className:'custom-input','aria-describedby':'external-help'}),
+    h(C.TextArea,{label:'설명',id:'description',required:true,rows:3,helperText:'입력 안내',alignment:'start',className:'custom-container',classNames:{input:'custom-input'},'aria-describedby':'external-help'}),
     h(C.TextArea,{label:'오류 설명',error:'설명을 확인해주세요.',helperText:'오류 입력 안내',alignment:'center'}),
     h(C.TextArea,{label:'읽기 전용 설명',readOnly:true,defaultValue:'수정 불가',alignment:'end'}),
     h(C.TextArea,{label:'비활성 설명',disabled:true,defaultValue:'입력 불가'}),

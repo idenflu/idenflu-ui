@@ -393,6 +393,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "classNames": {
+        "type": "FieldClassNames | undefined",
+        "optional": true
+      },
       "decimals": {
         "type": "number | undefined",
         "optional": true
@@ -415,6 +419,10 @@
       },
       "helperText": {
         "type": "React.ReactNode",
+        "optional": true
+      },
+      "hideLabel": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "id": {
@@ -503,6 +511,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "classNames": {
+        "type": "FieldClassNames | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "DateValue | undefined",
         "optional": true
@@ -517,6 +529,10 @@
       },
       "helperText": {
         "type": "React.ReactNode",
+        "optional": true
+      },
+      "hideLabel": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "id": {
@@ -585,6 +601,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "classNames": {
+        "type": "FieldClassNames | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "DateRangeValue | undefined",
         "optional": true
@@ -607,6 +627,10 @@
       },
       "helperText": {
         "type": "React.ReactNode",
+        "optional": true
+      },
+      "hideLabel": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "id": {
@@ -693,6 +717,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "classNames": {
+        "type": "FieldClassNames | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "TimeValue | undefined",
         "optional": true
@@ -707,6 +735,10 @@
       },
       "helperText": {
         "type": "React.ReactNode",
+        "optional": true
+      },
+      "hideLabel": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "id": {
@@ -758,7 +790,7 @@
         "optional": true
       },
       "size": {
-        "type": "\"lg\" | \"md\" | \"sm\" | undefined",
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
       },
       "value": {
@@ -783,6 +815,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "classNames": {
+        "type": "FieldClassNames | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "DateTimeValue | undefined",
         "optional": true
@@ -797,6 +833,10 @@
       },
       "helperText": {
         "type": "React.ReactNode",
+        "optional": true
+      },
+      "hideLabel": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "id": {
@@ -848,7 +888,7 @@
         "optional": true
       },
       "size": {
-        "type": "\"lg\" | \"md\" | \"sm\" | undefined",
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
       },
       "value": {
@@ -873,6 +913,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "classNames": {
+        "type": "FieldClassNames | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "DateTimeRangeValue | undefined",
         "optional": true
@@ -895,6 +939,10 @@
       },
       "helperText": {
         "type": "React.ReactNode",
+        "optional": true
+      },
+      "hideLabel": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "id": {
@@ -946,7 +994,7 @@
         "optional": true
       },
       "size": {
-        "type": "\"lg\" | \"md\" | \"sm\" | undefined",
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
       },
       "startLabel": {
@@ -1607,6 +1655,14 @@
         "type": "string | undefined",
         "optional": true
       },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "FieldClassNames | undefined",
+        "optional": true
+      },
       "disabled": {
         "type": "boolean | undefined",
         "optional": true
@@ -1821,6 +1877,14 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "SelectionClassNames | undefined",
+        "optional": true
+      },
       "defaultChecked": {
         "type": "boolean | undefined",
         "optional": true
@@ -1830,6 +1894,10 @@
         "optional": true
       },
       "disabled": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "hideLabel": {
         "type": "boolean | undefined",
         "optional": true
       },
@@ -1867,6 +1935,14 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "SelectionClassNames | undefined",
+        "optional": true
+      },
       "defaultChecked": {
         "type": "boolean | undefined",
         "optional": true
@@ -1876,6 +1952,10 @@
         "optional": true
       },
       "disabled": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "hideLabel": {
         "type": "boolean | undefined",
         "optional": true
       },
@@ -1909,6 +1989,14 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "SelectionClassNames | undefined",
+        "optional": true
+      },
       "defaultChecked": {
         "type": "boolean | undefined",
         "optional": true
@@ -1918,6 +2006,10 @@
         "optional": true
       },
       "disabled": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "hideLabel": {
         "type": "boolean | undefined",
         "optional": true
       },
@@ -2148,15 +2240,11 @@
         "optional": true
       },
       "classNames": {
-        "type": "TextFieldClassNames | undefined",
+        "type": "FieldClassNames | undefined",
         "optional": true
       },
       "clearable": {
         "type": "boolean | undefined",
-        "optional": true
-      },
-      "containerClassName": {
-        "type": "string | undefined",
         "optional": true
       },
       "defaultValue": {
@@ -2233,6 +2321,14 @@
       }
     },
     "TextArea": {
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "FieldClassNames | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "number | readonly string[] | string | undefined",
         "optional": true
@@ -2247,6 +2343,10 @@
       },
       "helperText": {
         "type": "React.ReactNode",
+        "optional": true
+      },
+      "hideLabel": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "label": {

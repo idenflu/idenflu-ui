@@ -3,6 +3,7 @@ import { cva } from "class-variance-authority";
 import { Icon } from "../icon/Icon";
 import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
+import { type BaseField } from "../../shared/field-types";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { PopupLayer } from "../../shared/PopupLayer";
 
@@ -10,24 +11,12 @@ export type DateTimeValue = string | null;
 export type DateTimeRangeValue = readonly [DateTimeValue, DateTimeValue];
 type Pair = [string, string];
 type Endpoint = 0 | 1;
-type BaseProps = {
-  label: React.ReactNode;
-  id?: string;
-  name?: string;
-  size?: "sm" | "md" | "lg";
-  disabled?: boolean;
-  readOnly?: boolean;
-  required?: boolean;
-  helperText?: React.ReactNode;
-  error?: string;
-  className?: string;
+type BaseProps = BaseField & {
   min?: string;
   max?: string;
   minuteStep?: number;
   showSeconds?: boolean;
   secondStep?: number;
-  "aria-describedby"?: string;
-  "aria-invalid"?: React.AriaAttributes["aria-invalid"];
   /** Field style. fill gives the inputs and popup button one filled background with a transparent border until hover or focus. A range includes its separator. The calendar and time panel keep their style. Defaults to "default". */
   variant?: "default" | "fill";
 };
@@ -134,12 +123,14 @@ type WidgetProps = BaseProps & {
 
 const rootClasses = cva("idsField-root idsDateTimePicker-root", {
   variants: {
+    hideLabel: { true: "idsField-labelHidden", false: null },
     variant: { default: null, fill: "idsField-fill" },
   },
 });
 
 function DateTimeWidget({
   label,
+  hideLabel = false,
   id,
   name,
   size,
@@ -149,6 +140,7 @@ function DateTimeWidget({
   helperText,
   error: externalError,
   className,
+  classNames,
   "aria-describedby": describedBy,
   "aria-invalid": ariaInvalid,
   min,
@@ -682,11 +674,16 @@ function DateTimeWidget({
     ]
       .filter(Boolean)
       .join(" ") || undefined;
+  const labelClass = `idsField-label${
+    classNames?.label ? ` ${classNames.label}` : ""
+  }`;
   const input = (endpoint: Endpoint) => (
     <input
       ref={endpoint ? endRef : startRef}
       id={range ? `${base}-${endpoint ? "end" : "start"}` : base}
-      className="idsField-input"
+      className={`idsField-input${
+        classNames?.input ? ` ${classNames.input}` : ""
+      }`}
       type="text"
       inputMode="numeric"
       autoComplete="off"
@@ -764,16 +761,19 @@ function DateTimeWidget({
     preview && previewAnchor ? [previewAnchor, preview].sort() : null;
 
   return (
-    <div className={rootClasses({ variant, className })} data-size={size}>
+    <div
+      className={rootClasses({ hideLabel, variant, className })}
+      data-size={size}
+    >
       {range ? (
-        <span className="idsField-label" id={`${base}-label`}>
+        <span className={labelClass} id={`${base}-label`}>
           {label}
-          {required && <RequiredMark />}
+          {required && !hideLabel && <RequiredMark />}
         </span>
       ) : (
-        <label className="idsField-label" htmlFor={base}>
+        <label className={labelClass} htmlFor={base}>
           {label}
-          {required && <RequiredMark />}
+          {required && !hideLabel && <RequiredMark />}
         </label>
       )}
       <div
@@ -1094,12 +1094,19 @@ function DateTimeWidget({
         )}
       </div>
       {helperText != null && (
-        <p className="idsField-helper" id={`${base}-help`}>
+        <p
+          className={`idsField-helper${
+            classNames?.helperText ? ` ${classNames.helperText}` : ""
+          }`}
+          id={`${base}-help`}
+        >
           {helperText}
         </p>
       )}
       <p
-        className="idsField-helper idsField-error idsDatePicker-error"
+        className={`idsField-helper idsField-error idsDatePicker-error${
+          classNames?.error ? ` ${classNames.error}` : ""
+        }`}
         role="status"
         id={`${base}-error`}
         hidden={!error}

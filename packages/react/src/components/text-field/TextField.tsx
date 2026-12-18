@@ -4,25 +4,12 @@ import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { classes } from "../../shared/classes";
 import { type Size, type Alignment } from "../../shared/types";
+import { type FieldClassNames } from "../../shared/field-types";
 import { Icon } from "../icon/Icon";
 import { useInputClear } from "./useInputClear";
 
-/**
- * Classes added to TextField's inner elements after the package classes.
- * Keys that share an element with an existing prop are applied together.
- */
-export interface TextFieldClassNames {
-  /** Outer field with the label, input and messages. Same element as containerClassName. */
-  root?: string;
-  /** Visible label element. */
-  label?: string;
-  /** The native input. Same element as className. */
-  input?: string;
-  /** helperText message below the input. */
-  helperText?: string;
-  /** error message below the input. */
-  error?: string;
-}
+/** TextField classNames keys. Same set as every field: label, input, helperText, error. */
+export type TextFieldClassNames = FieldClassNames;
 
 export interface TextFieldProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "prefix"> {
@@ -44,9 +31,9 @@ export interface TextFieldProps
   size?: Size;
   /** Field style. fill uses a filled background with a transparent border until hover or focus. Defaults to "default". */
   variant?: "default" | "fill";
-  /** Added to the outer field container. className stays on the input. */
-  containerClassName?: string;
-  /** Classes for inner elements. Supported keys: root, label, input, helperText, error. */
+  /** Added to the outer field that holds the label, input and messages. Use classNames.input for the input. */
+  className?: string;
+  /** Classes for inner elements. Supported keys: label, input, helperText, error. */
   classNames?: TextFieldClassNames;
 }
 
@@ -84,7 +71,6 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
       alignment,
       size: sizeProp,
       variant = "default",
-      containerClassName,
       className,
       classNames,
       "aria-describedby": describedBy,
@@ -142,7 +128,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
           hideLabel,
           alignment,
           variant,
-          className: [containerClassName, classNames?.root],
+          className,
         })}
         data-size={effectiveLabelPosition === "left" ? size : undefined}
       >
@@ -177,7 +163,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
               id={inputId}
               aria-invalid={error != null ? true : ariaInvalid}
               aria-describedby={described}
-              className={`idsField-input${className ? ` ${className}` : ""}${
+              className={`idsField-input${
                 classNames?.input ? ` ${classNames.input}` : ""
               }`}
             />

@@ -184,6 +184,32 @@ export function NotificationButton({ unread }: { unread: boolean }) {
 
 `TextField`, `TextArea`, `NumberField`, `Select`, `SearchSelect`, `MultiSelect`와 날짜·시간 입력은 `required`를 지정하면 라벨 옆에 `필수`를 표시합니다. `label`에는 필드 이름을 전달하세요. `hideLabel`을 사용하는 필드는 라벨과 표시를 함께 숨깁니다.
 
+## 필드 공통 속성
+
+라벨이 있는 입력 컴포넌트는 같은 이름의 속성을 같은 요소에 적용합니다. 대상은 `TextField`, `TextArea`, `NumberField`, `Select`, `SearchSelect`, `MultiSelect`, `DatePicker`, `DateRangePicker`, `TimePicker`, `DateTimePicker`, `DateTimeRangePicker`, `FileUpload`입니다.
+
+| 속성 | 타입 | 기본값 | 설명 |
+| --- | --- | --- | --- |
+| `hideLabel` | `boolean` | `false` | 라벨을 화면에서 숨기고 접근 가능한 이름으로 유지합니다. 숨긴 라벨에는 필수 표시를 그리지 않고, `labelPosition="left"`의 라벨 열도 없앱니다. |
+| `className` | `string` | — | 라벨·컨트롤·도움말·오류를 감싼 바깥 요소에 추가합니다. 모든 필드가 같은 요소에 적용합니다. |
+| `classNames` | `FieldClassNames` · `SelectClassNames` | — | 내부 요소에 기본 클래스 뒤로 클래스를 추가합니다. 지원하지 않는 키는 TypeScript에서 오류입니다. |
+
+`classNames`의 키는 그 요소를 그리는 속성 이름(`label`, `helperText`, `error`, `description`)이나 요소의 역할(`input`, `trigger`, `popup`, `option`)을 따릅니다.
+
+| 컴포넌트 | 키 |
+| --- | --- |
+| `TextField`, `TextArea`, `NumberField`, 날짜·시간 입력, `FileUpload` | `label` · `input` · `helperText` · `error`. 범위 입력은 두 `input`에 모두 적용합니다. |
+| `Select`, `SearchSelect`, `MultiSelect` | `label` · `trigger` · `popup` · `option` · `helperText` · `error`. 네이티브 입력이 없으므로 보이는 입력 상자를 `trigger`로 지정합니다. |
+| `Checkbox`, `Radio`, `Switch` | `label` · `input` · `description` |
+
+`Checkbox`·`Radio`·`Switch`도 `className`을 바깥 요소에 적용하고 `hideLabel`을 지원합니다. 오류는 묶음 단위로 `fieldset`에 표시하므로 개별 `error`는 없습니다. `Slider`와 `Segmented`는 라벨과 문구가 없는 단일 컨트롤이므로 `className`을 루트(`Slider`는 `input` 자체)에 적용하며 `classNames`·`hideLabel`은 없습니다.
+
+```tsx
+<TextField label="이름" className="profile-name" classNames={{ input: 'profile-name-input' }} />
+<DateRangePicker label="기간" hideLabel className="report-period" />
+<Select label="팀" options={options} className="team-field" classNames={{ trigger: 'team-trigger' }} />
+```
+
 ## 숨김 라벨
 
 `TextField type="search"`는 값이 있을 때 공통 `.input-action` 스타일의
@@ -191,7 +217,7 @@ export function NotificationButton({ unread }: { unread: boolean }) {
 입력에 포커스합니다. `readOnly`·`disabled`에서는 숨기며, `action`을 지정하면
 사용자가 전달한 동작을 우선합니다.
 
-`TextField`, `Select`, `SearchSelect`, `MultiSelect`는 `hideLabel`로 화면의 라벨과 라벨 여백을 숨깁니다. `label`은 계속 필수이며 스크린 리더에 연결됩니다. 제목이나 플레이스홀더로 입력 목적이 드러나는 검색·필터 툴바에 사용합니다. `TextField`의 `labelPosition="left"`와 함께 사용하면 좌측 라벨 공간도 제거합니다.
+모든 필드와 `Checkbox`·`Radio`·`Switch`는 `hideLabel`로 화면의 라벨과 라벨 여백을 숨깁니다. `label`은 계속 필수이며 스크린 리더에 연결됩니다. 제목이나 플레이스홀더로 입력 목적이 드러나는 검색·필터 툴바나 표의 행 선택에 사용합니다. `labelPosition="left"`와 함께 사용하면 좌측 라벨 공간도 제거합니다.
 
 | 속성 | 타입 | 기본값 | 설명 |
 | --- | --- | --- | --- |
@@ -714,7 +740,7 @@ import { Icon, Select } from '@idenflu/idf-ui-react';
 
 ## FileUpload
 
-`FileUpload`는 파일 선택과 드롭, 선택적 `accept`·`maxSizeBytes` 검증을 처리하며 실제 업로드는 애플리케이션에서 연결합니다. `label`의 기본값은 ‘첨부 파일’이며 선택 버튼 문구는 `triggerLabel`로 지정합니다. `required`, `hideLabel`, `labelPosition`, `helperText`, `error`, `containerClassName`은 공통 필드 구조에 적용됩니다. 파일 검증 오류가 있으면 해당 메시지를 표시하고, 오류를 해소하면 앱에서 전달한 오류 또는 도움말을 표시합니다.
+`FileUpload`는 파일 선택과 드롭, 선택적 `accept`·`maxSizeBytes` 검증을 처리하며 실제 업로드는 애플리케이션에서 연결합니다. `label`의 기본값은 ‘첨부 파일’이며 선택 버튼 문구는 `triggerLabel`로 지정합니다. `required`, `hideLabel`, `labelPosition`, `helperText`, `error`, `className`, `classNames`는 공통 필드 구조에 적용됩니다. `className`은 바깥 요소에, `classNames.input`은 파일 `input`에 붙습니다. 파일 검증 오류가 있으면 해당 메시지를 표시하고, 오류를 해소하면 앱에서 전달한 오류 또는 도움말을 표시합니다.
 
 ## Dialog·Drawer
 

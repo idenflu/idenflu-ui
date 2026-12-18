@@ -88,7 +88,7 @@ export function StateDemos() {
           <TextField
             label="포커스"
             defaultValue="김민수"
-            className="is-focused"
+            classNames={{ input: "is-focused" }}
             helperText="키보드 포커스의 외곽선을 미리 보여줍니다."
           />
           <TextField
