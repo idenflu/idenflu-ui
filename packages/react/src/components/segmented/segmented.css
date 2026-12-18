@@ -39,7 +39,8 @@
   font-weight: var(--font-weight-medium);
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 120ms ease-in-out, color 120ms ease-in-out;
+  transition: background-color var(--motion-fast) var(--motion-easing),
+    color var(--motion-fast) var(--motion-easing);
 
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled) {

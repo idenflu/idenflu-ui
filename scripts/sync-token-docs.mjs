@@ -35,6 +35,26 @@ export const styleRoles = [
   ['--focus', '키보드 포커스'],
 ];
 
+// Layer, motion and elevation scales an app receives from styles.css, in table order.
+const scaleMarkers = ['<!-- generated:style-scales:start -->', '<!-- generated:style-scales:end -->'];
+export const scaleRoles = [
+  ['--z-focus', '겹친 이웃 위의 포커스 표시'],
+  ['--z-sticky', '앱의 고정 헤더·툴바'],
+  ['--z-dropdown', 'Select·DropdownMenu·날짜 팝업'],
+  ['--z-popover', 'Popover'],
+  ['--z-dialog', '모달이 아닌 Dialog·Drawer'],
+  ['--z-toast', 'Toast'],
+  ['--z-tooltip', 'Tooltip'],
+  ['--motion-fast', '호버·포커스·선택 상태 전환'],
+  ['--motion-normal', 'Dialog·Drawer 등장, 진행률 변화'],
+  ['--motion-slow', '넓은 영역의 이동'],
+  ['--motion-easing', '상태 전환 곡선'],
+  ['--motion-easing-out', '등장·값 변화 곡선'],
+  ['--shadow-popup', 'Popover·DropdownMenu·날짜 팝업'],
+  ['--shadow-toast', 'Toast'],
+  ['--shadow-dialog', 'Dialog·Drawer'],
+];
+
 // Values of the separately published tokens.css, scheduled for removal. Its :root
 // rules override the styles.css defaults in apps that still import it.
 const compatibilityMarkers = ['<!-- generated:token-colors:start -->', '<!-- generated:token-colors:end -->'];
@@ -123,6 +143,28 @@ export function renderStyleColorTable(css) {
   ].join('\n');
 }
 
+/** Resolve a scale value through whole-value var() aliases without changing its text. */
+export function resolveScale(tokens, name, visited = new Set()) {
+  if (visited.has(name)) throw new Error(`순환 토큰 참조: ${name}`);
+  const value = tokens.get(name);
+  if (value === undefined) throw new Error(`문서 단계 토큰이 없습니다: ${name}`);
+  const alias = value.match(/^var\((--[\w-]+)\)$/);
+  if (alias) return resolveScale(tokens, alias[1], new Set([...visited, name]));
+  if (value.includes('var(')) throw new Error(`문서 단계 토큰 형식을 확인하세요: ${name} = ${value}`);
+  return value.replace(/\s+/g, ' ');
+}
+
+/** The z-index, motion and shadow scales of styles.css in both themes. */
+export function renderStyleScaleTable(css) {
+  const tokens = rootTokens(css);
+  return [
+    '| 토큰 | Light | Dark | 용도 |',
+    '| --- | --- | --- | --- |',
+    ...scaleRoles.map(([name, description]) =>
+      `| \`${name}\` | \`${resolveScale(tokens.light, name)}\` | \`${resolveScale(tokens.dark, name)}\` | ${description} |`),
+  ].join('\n');
+}
+
 /** The compatibility table: tokens.css values and where they differ from styles.css. */
 export function renderTokenColorTable(tokenCss, styleCss) {
   const legacy = rootTokens(tokenCss), current = rootTokens(styleCss);
@@ -147,7 +189,7 @@ export function renderTokenColorTable(tokenCss, styleCss) {
 function replaceBlock(markdown, [start, end], content) {
   const first = markdown.indexOf(start), last = markdown.indexOf(end);
   if (first < 0 || last < first || markdown.indexOf(start, first + start.length) >= 0 || markdown.indexOf(end, last + end.length) >= 0) {
-    throw new Error('색상 문서의 생성 구간 마커를 확인하세요.');
+    throw new Error('토큰 문서의 생성 구간 마커를 확인하세요.');
   }
   return `${markdown.slice(0, first + start.length)}\n${content}\n${markdown.slice(last)}`;
 }
@@ -155,12 +197,13 @@ function replaceBlock(markdown, [start, end], content) {
 /** Replace only the owned tables so handwritten API examples remain untouched. */
 export function syncTokenDocumentation({ styleCss, tokenCss }, markdown) {
   const withStyles = replaceBlock(markdown, styleMarkers, renderStyleColorTable(styleCss));
-  return replaceBlock(withStyles, compatibilityMarkers, renderTokenColorTable(tokenCss, styleCss));
+  const withScales = replaceBlock(withStyles, scaleMarkers, renderStyleScaleTable(styleCss));
+  return replaceBlock(withScales, compatibilityMarkers, renderTokenColorTable(tokenCss, styleCss));
 }
 
 export function checkTokenDocumentation(sources, markdown) {
   if (syncTokenDocumentation(sources, markdown) !== markdown) {
-    throw new Error('색상 문서가 공개 스타일 또는 호환 토큰과 다릅니다. npm run docs:tokens를 실행하세요.');
+    throw new Error('토큰 문서가 공개 스타일 또는 호환 토큰과 다릅니다. npm run docs:tokens를 실행하세요.');
   }
 }
 
@@ -187,7 +230,7 @@ async function main() {
   if (check) checkTokenDocumentation(sources, markdown);
   else await writeFile(path, syncTokenDocumentation(sources, markdown));
   await updateSiteGuide({ check });
-  console.log(`공개 스타일·호환 토큰 색상과 문서 사이트 안내의 문서 수를 ${check ? '확인' : '갱신'}했습니다.`);
+  console.log(`공개 스타일 색상·단계, 호환 토큰 색상과 문서 사이트 안내의 문서 수를 ${check ? '확인' : '갱신'}했습니다.`);
 }
 
 if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) {

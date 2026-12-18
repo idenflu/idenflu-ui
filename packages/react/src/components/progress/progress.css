@@ -122,17 +122,17 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .idsProgress-root[data-determinate] {
-    transition: background-size var(--motion-normal, 240ms)
-      var(--motion-easing, ease-out);
+    transition: background-size var(--motion-normal)
+      var(--motion-easing-out);
   }
 
   .idsCircleProgress-root .idsCircleProgress-value {
-    transition: stroke-dashoffset var(--motion-normal, 240ms)
-      var(--motion-easing, ease-out);
+    transition: stroke-dashoffset var(--motion-normal)
+      var(--motion-easing-out);
   }
 
   .idsSegmentedProgress-root > .idsSegmentedProgress-segment {
-    transition: background-color var(--motion-normal, 240ms)
-      var(--motion-easing, ease-out);
+    transition: background-color var(--motion-normal)
+      var(--motion-easing-out);
   }
 }

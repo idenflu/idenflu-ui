@@ -34,7 +34,7 @@
 
 .idsAccordion-icon {
   flex: none;
-  transition: rotate 120ms ease-in-out;
+  transition: rotate var(--motion-fast) var(--motion-easing);
 
   .idsAccordion-item[open] > .idsAccordion-header > & {
     rotate: 180deg;

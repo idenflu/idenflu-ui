@@ -167,7 +167,7 @@
     border: 0;
     border-radius: 999px;
     background-color: var(--switch-track-color);
-    transition: background-color 120ms ease-in-out;
+    transition: background-color var(--motion-fast) var(--motion-easing);
 
     &::after {
       content: "";
@@ -178,7 +178,7 @@
       block-size: var(--switch-thumb);
       border-radius: 50%;
       background-color: var(--text-on-color);
-      transition: inset-inline-start 120ms ease-in-out;
+      transition: inset-inline-start var(--motion-fast) var(--motion-easing);
     }
   }
 

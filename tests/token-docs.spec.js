@@ -53,3 +53,22 @@ test('the compatibility table matches apps that still import tokens.css with sty
     expect.soft(colors.dark[token], `${token} dark`).toBe(dark);
   }
 });
+
+test('the layer, motion and shadow table matches styles.css in both themes', async ({ page }) => {
+  const table = rows('style-scales');
+  expect(table.length).toBeGreaterThan(10);
+  await page.goto('/tests/fixtures/blank.html');
+  await page.setContent('<!doctype html><html lang="ko"><head></head><body><p>단계 확인</p></body></html>');
+  await page.addStyleTag({ url: '/packages/react/dist/styles.css' });
+  const read = theme => page.evaluate(([theme, tokens]) => {
+    const root = document.documentElement;
+    if (theme === 'dark') root.dataset.theme = 'dark';
+    else delete root.dataset.theme;
+    return Object.fromEntries(tokens.map(token => [token, getComputedStyle(root).getPropertyValue(token).trim()]));
+  }, [theme, table.map(row => row.token)]);
+  const values = { light: await read('light'), dark: await read('dark') };
+  for (const { token, light, dark } of table) {
+    expect.soft(values.light[token], `${token} light`).toBe(light);
+    expect.soft(values.dark[token], `${token} dark`).toBe(dark);
+  }
+});

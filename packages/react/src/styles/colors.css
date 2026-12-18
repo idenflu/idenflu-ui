@@ -152,6 +152,11 @@
   --danger-lighter: var(--color-red-200);
   --danger-lightest: var(--color-red-100);
   --danger-dark: var(--color-red-700);
+
+  /* Elevation: anchored popups, then toasts, then dialogs and drawers. */
+  --shadow-popup: 0 4px 16px rgb(0 0 0 / 10%);
+  --shadow-toast: 0 4px 16px rgb(0 0 0 / 16%);
+  --shadow-dialog: 0 16px 48px rgb(20 20 20 / 12%);
 }
 
 /*
@@ -238,4 +243,9 @@
   --danger-lighter: var(--color-red-800);
   --danger-lightest: var(--color-red-900);
   --danger-dark: var(--color-red-200);
+
+  /* Elevation: light shadows vanish on the dark canvas, so each step is denser. */
+  --shadow-popup: 0 4px 16px rgb(0 0 0 / 32%);
+  --shadow-toast: 0 4px 16px rgb(0 0 0 / 40%);
+  --shadow-dialog: 0 16px 48px rgb(0 0 0 / 40%);
 }

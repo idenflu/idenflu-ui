@@ -6,6 +6,7 @@
 
 - [컴포넌트 범주](#컴포넌트-범주)
 - [기본 색상과 경계](#기본-색상과-경계)
+- [레이어·모션·그림자](#레이어모션그림자)
 - [Badge](#badge)
 - [필수 입력 표시](#필수-입력-표시)
 - [검색 입력 지우기](#검색-입력-지우기)
@@ -98,6 +99,32 @@
 `--border-control`·`--border-control-hover`·`--primary-control`은 `tokens.css`에만 있습니다. 새 스타일에서는 각각 `--control-border`·`--control-border-hover`·`--primary`를 사용합니다. `--divider`는 `styles.css`에서 다크 테마에만 정의합니다.
 
 키보드 포커스는 `--focus`로 표시합니다. `styles.css`는 라이트에서 Blue 500(`#1062D3`)을, 다크에서는 어두운 입력 배경과 3:1 이상 대비되도록 Blue 300(`#7FABEE`)을 사용합니다. 채움색이 포커스 링과 같을 수 있는 `Button`, 선택된 `Chip`, 달력의 선택일은 링 안쪽에 `--canvas` 색의 1px 선을 두어 링과 채움을 구분합니다. 오류 상태의 입력은 포커스 중에도 `--border-danger`로 표시합니다.
+
+## 레이어·모션·그림자
+
+`styles.css`가 문서 루트에 제공하는 쌓임 순서, 전환 시간과 곡선, 그림자 단계입니다. 공개 스타일 입력에서 생성하므로 값을 바꾼 뒤 `npm run docs:tokens`로 갱신합니다. 앱은 같은 이름의 변수를 `:root`나 `:root[data-theme="dark"]`에 지정해 바꿉니다.
+
+<!-- generated:style-scales:start -->
+| 토큰 | Light | Dark | 용도 |
+| --- | --- | --- | --- |
+| `--z-focus` | `1` | `1` | 겹친 이웃 위의 포커스 표시 |
+| `--z-sticky` | `100` | `100` | 앱의 고정 헤더·툴바 |
+| `--z-dropdown` | `1000` | `1000` | Select·DropdownMenu·날짜 팝업 |
+| `--z-popover` | `1000` | `1000` | Popover |
+| `--z-dialog` | `1100` | `1100` | 모달이 아닌 Dialog·Drawer |
+| `--z-toast` | `1200` | `1200` | Toast |
+| `--z-tooltip` | `1300` | `1300` | Tooltip |
+| `--motion-fast` | `120ms` | `120ms` | 호버·포커스·선택 상태 전환 |
+| `--motion-normal` | `240ms` | `240ms` | Dialog·Drawer 등장, 진행률 변화 |
+| `--motion-slow` | `320ms` | `320ms` | 넓은 영역의 이동 |
+| `--motion-easing` | `ease-in-out` | `ease-in-out` | 상태 전환 곡선 |
+| `--motion-easing-out` | `ease-out` | `ease-out` | 등장·값 변화 곡선 |
+| `--shadow-popup` | `0 4px 16px rgb(0 0 0 / 10%)` | `0 4px 16px rgb(0 0 0 / 32%)` | Popover·DropdownMenu·날짜 팝업 |
+| `--shadow-toast` | `0 4px 16px rgb(0 0 0 / 16%)` | `0 4px 16px rgb(0 0 0 / 40%)` | Toast |
+| `--shadow-dialog` | `0 16px 48px rgb(20 20 20 / 12%)` | `0 16px 48px rgb(0 0 0 / 40%)` | Dialog·Drawer |
+<!-- generated:style-scales:end -->
+
+모달 `Dialog`·`Drawer`와 `Popover`·`DropdownMenu`·`Select`·`Tooltip`·날짜·시간 팝업은 브라우저가 지원하면 최상위 레이어(top layer)에 표시되어 앱의 z-index와 관계없이 위에 놓입니다. z-index 단계는 `Toast`, 모달이 아닌 `Dialog`·`Drawer`와 Popover API를 지원하지 않는 브라우저의 팝업 순서를 정합니다. 앱의 고정 헤더·툴바에 `--z-sticky`를 사용하면 패키지 팝업과 `Toast` 아래에 놓입니다. 다크 테마의 그림자는 어두운 배경에서도 떠 있는 표면을 구분하도록 더 짙습니다. 움직임 줄이기 설정에서는 `Dialog`·`Drawer` 등장과 진행률 변화 애니메이션을 표시하지 않습니다. 제거 예정인 `tokens.css`를 함께 불러온 앱에서는 같은 이름의 z-index·모션·그림자 값도 `tokens.css`의 값이 우선합니다.
 
 ## 컴포넌트 범주
 

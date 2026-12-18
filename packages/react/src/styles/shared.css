@@ -1,3 +1,29 @@
+/*
+ * Layer and motion scales. :where() keeps app :root values in charge. Modal
+ * Dialog and Drawer, and popups raised with the Popover API, sit in the
+ * browser's top layer above every z-index; these values order toasts,
+ * non-modal dialogs and the popups of browsers without the Popover API.
+ */
+:where(:root) {
+  /* A focused control above the neighbours it overlaps. */
+  --z-focus: 1;
+  /* App headers and toolbars stay below package popups. */
+  --z-sticky: 100;
+  --z-dropdown: 1000;
+  --z-popover: 1000;
+  --z-dialog: 1100;
+  --z-toast: 1200;
+  --z-tooltip: 1300;
+
+  --motion-fast: 120ms;
+  --motion-normal: 240ms;
+  --motion-slow: 320ms;
+  /* State changes such as hover, focus and selection. */
+  --motion-easing: ease-in-out;
+  /* Panels that appear and values that settle. */
+  --motion-easing-out: ease-out;
+}
+
 :root {
   --control-radius: 0;
   --control-base-height: 36px;
