@@ -76,7 +76,7 @@ npm run test:visual -- --update-snapshots
 
 ## 품질 CI
 
-[Design system quality](../../.github/workflows/quality.yml)는 `main` 푸시와 `main`에서의 수동 실행에 같은 핵심 검사를 적용합니다. 작업은 `verify` 하나이며 새 커밋이 도착하면 이전 실행을 취소합니다. `dev` 푸시와 PR에서는 자동 실행하지 않습니다.
+[Design system quality](../../.github/workflows/quality.yml)는 `dev`·`main` 푸시, 두 브랜치를 대상으로 한 PR과 수동 실행에 같은 핵심 검사를 적용합니다. 작업은 `verify` 하나이며 같은 브랜치나 PR에 새 커밋이 도착하면 이전 실행을 취소합니다. `main` 푸시의 검사가 성공해야 [Pages가 배포](deployment.md#github-pages-배포)되고, 패키지 게시는 `main` 푸시 또는 `main` 수동 실행의 성공만 인정합니다.
 
 - 저장소 정적 검사, React 타입, 루트·React·문서 사이트 단위 검사, 문서 사이트 빌드·타입과 API 표 검사를 실행합니다. 패키지 단위 검사는 사이트 빌드가 생성한 공개 패키지로 `test:unit`을 실행합니다.
 - Chromium에서 배포본의 문서 검색, Select 조작, 테마 전환·복원, 320px 메뉴와 가로 넘침을 검사합니다. 공개 스타일의 Button, TextField·NumberField, Select, DropdownMenu, Dialog·Drawer, DataGrid, Popover도 확인합니다.

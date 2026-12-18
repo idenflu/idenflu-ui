@@ -86,14 +86,19 @@ export function githubServices(repo, token, { wait, log } = {}) {
   const options = { wait, log };
   const api = (path, body) => withRetry(() => send(path, body), options);
   const releasePath = tag => `releases/tags/${encodeURIComponent(tag)}`;
+  const qualityRun = async sha => {
+    const result = await api(`actions/workflows/quality.yml/runs?branch=main&head_sha=${sha}&per_page=10`);
+    return result.workflow_runs.find(item => item.head_sha === sha && item.head_branch === 'main'
+      && ['push', 'workflow_dispatch'].includes(item.event));
+  };
   return {
     registry: () => readRegistry(token),
+    qualityRun,
     async quality(sha) {
-      const result = await api(`actions/workflows/quality.yml/runs?branch=main&head_sha=${sha}&per_page=10`);
-      const run = result.workflow_runs.find(item => item.head_sha === sha && item.head_branch === 'main'
-        && ['push', 'workflow_dispatch'].includes(item.event));
+      const run = await qualityRun(sha);
       requireThat(run?.conclusion === 'success', `main ${sha}의 품질 검사 성공을 먼저 확인하세요.`);
     },
+    mainSha: async () => (await api('git/ref/heads/main')).object.sha,
     validate: validatePackage,
     publish(archive) {
       // Send the exact bytes verified in the consumer. Never rebuild during publication.

@@ -41,18 +41,18 @@ Vite 개발 서버는 컴포넌트·문서·CSS 변경을 브라우저에 자동
 | `npm run test:browser` | Playwright로 라이트·다크·320px 브라우저 회귀를 검사합니다. |
 | `npm run build` | `dist/`에 React 문서 사이트를 생성합니다. |
 
-전체 검사 순서, 브라우저 환경과 `main`의 품질 CI 범위는 [검사 안내](docs/development/testing.md)를 따릅니다. 검사 책임과 검증 기록은 [QA 안내](docs/qa/overview.md)에 정리합니다.
+전체 검사 순서, 브라우저 환경과 `dev`·`main`의 품질 CI 범위는 [검사 안내](docs/development/testing.md)를 따릅니다. 검사 책임과 검증 기록은 [QA 안내](docs/qa/overview.md)에 정리합니다.
 
 ## 배포
 
 | 대상 | 실행 방식 | 워크플로 |
 | --- | --- | --- |
-| 문서 사이트 | `main` 반영 시 자동 | [Deploy GitHub Pages](https://github.com/idenflu/idenflu-ui/actions/workflows/pages.yml) |
+| 문서 사이트 | `main` 품질 검사 성공 시 자동 | [Deploy GitHub Pages](https://github.com/idenflu/idenflu-ui/actions/workflows/pages.yml) |
 | React 패키지 | 필요할 때 수동 실행 | [Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml) |
 
 ### 문서 사이트
 
-`dev`의 변경을 `main`에 반영하면 [Deploy GitHub Pages](https://github.com/idenflu/idenflu-ui/actions/workflows/pages.yml)가 자동으로 실행됩니다. Pages 설정과 수동 실행은 [GitHub Pages 배포 안내](docs/development/deployment.md#github-pages-배포)를 따릅니다.
+`dev`의 변경을 `main`에 반영하고 품질 검사가 성공하면 [Deploy GitHub Pages](https://github.com/idenflu/idenflu-ui/actions/workflows/pages.yml)가 자동으로 실행됩니다. Pages 설정과 수동 실행은 [GitHub Pages 배포 안내](docs/development/deployment.md#github-pages-배포)를 따릅니다.
 
 ### React 패키지
 

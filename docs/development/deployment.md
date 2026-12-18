@@ -20,9 +20,14 @@ npm run build
 
 저장소의 **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 설정합니다. `Deploy from a branch` 방식은 빌드되지 않은 소스만 올리므로 Git에서 제외한 `docs-dist` 파일이 없어 문서가 표시되지 않습니다.
 
-[Pages 워크플로](../../.github/workflows/pages.yml)는 `main`에 푸시하거나 **Actions → Deploy GitHub Pages → Run workflow**에서 `main`을 선택하면 실행됩니다. 루트와 React 의존성을 설치하고, 검사·`npm run build`·타입 검사를 통과한 `dist/` 전체를 배포합니다. 생성된 JS·CSS를 직접 커밋할 필요는 없습니다.
+[Pages 워크플로](../../.github/workflows/pages.yml)는 `main` 푸시의 [품질 검사](testing.md#품질-ci)가 성공한 뒤 [workflow_run](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run)으로 실행됩니다. 품질 검사가 실패하거나 취소되면 배포하지 않습니다. **Actions → Deploy GitHub Pages → Run workflow**에서 `main`을 선택해 수동으로 실행할 수도 있습니다. 루트와 React 의존성을 설치하고, 검사·`npm run build`·타입 검사를 통과한 `dist/` 전체를 배포합니다. 생성된 JS·CSS를 직접 커밋할 필요는 없습니다.
 
-`dev` 푸시·PR에는 자동 Actions를 실행하지 않습니다. 품질 검사와 Pages 배포는 `main`에 푸시할 때 실행합니다. 수동 품질 검사·Pages 배포·React 패키지 게시도 `main`에서만 작업을 실행합니다.
+빌드 전 `source` 작업이 배포할 커밋을 정합니다([`pages-source.mjs`](../../scripts/pages-source.mjs)).
+
+- 품질 검사로 시작한 실행은 검사한 커밋(`head_sha`)이 아직 `main`의 최신 커밋일 때만 그 커밋을 빌드합니다. 그사이 `main`이 바뀌었으면 건너뛰고 새 커밋의 품질 검사 뒤에 배포하므로 문서가 이전 커밋으로 돌아가지 않습니다.
+- 수동 실행과 패키지 게시 후 실행은 최신 `main` 커밋의 품질 검사 결과를 조회합니다. 성공했으면 그 커밋을 빌드하고, 진행 중이면 건너뛰어 검사가 끝난 뒤의 실행에 맡깁니다. 실패한 커밋은 배포하지 않고 실행을 실패로 표시합니다.
+
+품질 검사는 `dev`·`main` 푸시와 두 브랜치를 대상으로 한 PR에서 실행합니다. Pages 배포는 `main`의 품질 검사가 성공한 뒤에만 실행합니다. 수동 Pages 배포와 React 패키지 게시는 `main`에서만 작업을 실행합니다.
 
 **Settings → Environments → github-pages → Deployment branches and tags**에서도 `main`만 허용합니다. Pages의 Source는 계속 **GitHub Actions**를 사용합니다.
 
@@ -44,7 +49,7 @@ git switch dev
 - [idenflu ui 문서](https://idenflu.github.io/idenflu-ui/#/overview)
 - [Datetime picker](https://idenflu.github.io/idenflu-ui/#/components/datetime-picker)
 
-설정을 바꾸고 `main`을 푸시한 뒤, Actions에서 build와 deploy가 모두 성공했는지 확인합니다. 문서는 저장소 하위 경로에서도 동작하도록 상대 경로와 해시 라우팅을 사용합니다.
+설정을 바꾸고 `main`을 푸시한 뒤, Actions에서 품질 검사에 이어 Pages의 source·build·deploy가 모두 성공했는지 확인합니다. 문서는 저장소 하위 경로에서도 동작하도록 상대 경로와 해시 라우팅을 사용합니다.
 
 ## React 패키지 게시
 
@@ -76,12 +81,12 @@ CI가 원격 브랜치를 재확인한 후 준비 커밋을 `release`에만 올�
 
 ### 문서 사이트 버전
 
-Pages는 `main` 푸시와 수동 실행 외에 패키지 게시 워크플로가 성공했을 때도 [workflow_run](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run)으로 실행됩니다. 항상 `main`을 빌드하고 GitHub Packages에서 읽은 `latest`를 HTML과 `manifest.json`에 넣습니다. 인증 정보는 브라우저에 전달하지 않습니다. 패키지 게시 실패 시 이전 버전을 유지합니다. 배포 버전을 주입하지 않은 로컬 화면과 아직 패키지를 게시하지 않은 저장소의 Pages에는 ‘개발 빌드’가 표시됩니다.
+Pages는 `main` 품질 검사 성공과 수동 실행 외에 패키지 게시 워크플로가 성공했을 때도 실행됩니다. 품질 검사를 통과한 최신 `main`을 빌드하고 GitHub Packages에서 읽은 `latest`를 HTML과 `manifest.json`에 넣습니다. 인증 정보는 브라우저에 전달하지 않습니다. 패키지 게시 실패 시 이전 버전을 유지합니다. 배포 버전을 주입하지 않은 로컬 화면과 아직 패키지를 게시하지 않은 저장소의 Pages에는 ‘개발 빌드’가 표시됩니다.
 
 ### 권한과 보호 규칙
 
 - 게시 작업의 `GITHUB_TOKEN`에는 `actions: read`(품질 검사), `contents: write`(커밋·태그·Release), `packages: write`(조회·게시)가 필요합니다. [패키지 설정](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility)에서 이 저장소의 Actions 접근을 확인합니다.
-- Pages 빌드에는 `contents: read`와 `packages: read`, 배포에는 `contents: read`, `pages: write`, `id-token: write`를 허용합니다.
+- Pages의 커밋 확인에는 `actions: read`(품질 검사 조회)와 `contents: read`, 빌드에는 `contents: read`와 `packages: read`, 배포에는 `contents: read`, `pages: write`, `id-token: write`를 허용합니다.
 - 저장소 **Settings → Rules → Rulesets**에서 `release`와 `idf-ui-react-v*`에 [생성·갱신·삭제 제한](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)을 적용합니다. 강제 푸시를 차단하고 게시 주체만 생성·갱신할 수 있게 설정합니다. 보호 규칙은 관리자가 별도로 적용합니다.
 - 전용 GitHub App으로 푸시를 제한할 때는 해당 저장소에만 Contents 쓰기 권한을 부여하고 그 App을 예외로 지정합니다. [App 인증](https://github.com/actions/create-github-app-token)에 사용할 변수 `RELEASE_APP_CLIENT_ID`와 비밀값 `RELEASE_APP_PRIVATE_KEY`를 설정합니다. 이 설정이 없으면 기본 `GITHUB_TOKEN`으로 푸시하므로 해당 주체가 보호 규칙에 막히면 게시 전에 중단됩니다.
 

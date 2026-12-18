@@ -1,11 +1,10 @@
 name: Deploy GitHub Pages
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+  # A main push deploys after its quality run. Publication refreshes the package version.
   workflow_run:
-    workflows: [Publish React package]
+    workflows: [Design system quality, Publish React package]
     branches: [main]
     types: [completed]
 
@@ -17,8 +16,42 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  source:
+    # Pull request runs and failed runs never deploy, even from a branch named main.
+    if: >-
+      github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch'
+      || github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.head_branch == 'main'
+      && github.event.workflow_run.head_repository.full_name == github.repository
+      && contains(fromJSON('["push", "workflow_dispatch"]'), github.event.workflow_run.event))
+    permissions:
+      actions: read
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      deploy: ${{ steps.source.outputs.deploy }}
+      sha: ${{ steps.source.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Select the verified main commit
+        id: source
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TRIGGER_WORKFLOW: ${{ github.event.workflow_run.name }}
+          TRIGGER_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: node scripts/pages-source.mjs
+
   build:
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    needs: source
+    if: needs.source.outputs.deploy == 'true'
     permissions:
       contents: read
       packages: read
@@ -27,7 +60,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: main
+          ref: ${{ needs.source.outputs.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
