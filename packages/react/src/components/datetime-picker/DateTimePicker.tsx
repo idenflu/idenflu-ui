@@ -4,6 +4,7 @@ import { Icon } from "../icon/Icon";
 import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { type BaseField } from "../../shared/field-types";
+import { fieldValidityMessage, hasFieldError } from "../../shared/field-error";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { PopupLayer } from "../../shared/PopupLayer";
 
@@ -228,8 +229,10 @@ function DateTimeWidget({
   );
   const [internalError, setError] = React.useState("");
   const [selectionError, setSelectionError] = React.useState("");
-  const error = externalError || internalError;
-  const invalid = !!error || ariaInvalid === true || ariaInvalid === "true";
+  const error = hasFieldError(externalError) ? externalError : internalError;
+  const showError = hasFieldError(error);
+  const invalid = showError || ariaInvalid === true || ariaInvalid === "true";
+  const externalValidity = fieldValidityMessage(externalError);
   const [open, setOpen] = React.useState(false);
   const [active, setActive] = React.useState<Endpoint>(0);
   const [preview, setPreview] = React.useState<string | null>(null);
@@ -341,7 +344,7 @@ function DateTimeWidget({
     if (disabled || readOnly) close();
   }, [disabled, readOnly]);
   React.useEffect(() => {
-    const message = externalError || validate(draft);
+    const message = externalValidity || validate(draft);
     startRef.current?.setCustomValidity(message);
     endRef.current?.setCustomValidity(message);
   }, [
@@ -354,7 +357,7 @@ function DateTimeWidget({
     secondStep,
     min,
     max,
-    externalError,
+    externalValidity,
   ]);
   React.useEffect(() => {
     const form = startRef.current?.form;
@@ -670,7 +673,7 @@ function DateTimeWidget({
     [
       describedBy,
       helperText != null && `${base}-help`,
-      error && `${base}-error`,
+      showError && `${base}-error`,
     ]
       .filter(Boolean)
       .join(" ") || undefined;
@@ -721,7 +724,7 @@ function DateTimeWidget({
       onCompositionEnd={() => {
         composing.current = false;
       }}
-      onInvalid={() => setError(externalError || validate(draft))}
+      onInvalid={() => setError(validate(draft))}
       onKeyDown={(event) => {
         if (event.nativeEvent.isComposing) return;
         if (event.altKey && event.key === "ArrowDown") {
@@ -1109,7 +1112,7 @@ function DateTimeWidget({
         }`}
         role="status"
         id={`${base}-error`}
-        hidden={!error}
+        hidden={!showError}
       >
         {error}
       </p>

@@ -5,6 +5,7 @@ import { RequiredMark } from "../../shared/RequiredMark";
 import { classes } from "../../shared/classes";
 import { type Size, type Alignment } from "../../shared/types";
 import { type FieldClassNames } from "../../shared/field-types";
+import { hasFieldError } from "../../shared/field-error";
 import { Icon } from "../icon/Icon";
 import { useInputClear } from "./useInputClear";
 
@@ -107,6 +108,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
       isPassword;
     const helperId = `${inputId}-help`;
     const errorId = `${inputId}-error`;
+    const showError = hasFieldError(error);
     const prefixId =
       prefix != null && !prefixDecorative ? `${inputId}-prefix` : undefined;
     const suffixId =
@@ -117,7 +119,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
         prefixId,
         suffixId,
         helperText && helperId,
-        error && errorId,
+        showError && errorId,
       ]
         .filter(Boolean)
         .join(" ") || undefined;
@@ -161,7 +163,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
               ref={inputRef}
               onChange={inputClear.onChange}
               id={inputId}
-              aria-invalid={error != null ? true : ariaInvalid}
+              aria-invalid={showError ? true : ariaInvalid}
               aria-describedby={described}
               className={`idsField-input${
                 classNames?.input ? ` ${classNames.input}` : ""
@@ -222,7 +224,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
               {helperText}
             </p>
           )}
-          {error && (
+          {showError && (
             <p
               id={errorId}
               className={`idsField-helper idsField-error${

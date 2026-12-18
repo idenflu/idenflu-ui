@@ -28,7 +28,8 @@ export type BaseField = {
   required?: boolean;
   size?: Size;
   helperText?: React.ReactNode;
-  error?: string;
+  /** Message below the field. Any React node; native validation reads its text. */
+  error?: React.ReactNode;
   /** Added to the outer field that holds the label, control and messages. */
   className?: string;
   /** Classes for inner elements. Supported keys: label, input, helperText, error. */

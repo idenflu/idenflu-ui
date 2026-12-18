@@ -20,7 +20,7 @@ const props = [
   ['disabled / readOnly', 'false', '입력과 팝업 조작을 막습니다. disabled 값은 폼 제출에서도 제외합니다.'],
   ['size', 'md', '기존 텍스트필드와 같은 높이·간격 기준을 적용합니다.'],
   ['variant', "'default'", '입력 영역의 스타일입니다. default는 기존 테두리, fill은 입력과 시간 선택 버튼을 채운 배경과 투명한 테두리로 표시합니다. 마우스를 올리면 테두리만 강조하고 입력에 포커스하면 포커스 링을 표시합니다. 시간 선택 패널의 스타일과 키보드 조작은 같습니다.'],
-  ['helperText / error', 'undefined', '보조 설명 또는 부모 폼의 오류 메시지입니다. 오류는 입력 설명과 네이티브 폼 검증에 연결합니다.'],
+  ['helperText / error', 'undefined', '보조 설명 또는 부모 폼의 오류 메시지입니다. React 노드를 받으며 오류는 입력 설명과 네이티브 폼 검증에 연결합니다. 네이티브 검증에는 error의 글자를, 글자가 없으면 ‘입력값을 확인해주세요.’를 사용합니다.'],
   ['ref', 'undefined', '실제 input을 가리킵니다. ref.current?.focus()로 오류가 있는 입력이나 원하는 필드로 이동할 수 있습니다.'],
   ['aria-describedby / aria-invalid', 'undefined', '외부 설명 ID와 도움말·오류 ID를 함께 연결합니다. 내부 오류가 있으면 aria-invalid=true가 우선하며 오류가 없을 때는 외부 값을 유지합니다.'],
   ...fieldClassProps,

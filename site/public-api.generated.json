@@ -410,7 +410,7 @@
         "optional": true
       },
       "error": {
-        "type": "string | undefined",
+        "type": "React.ReactNode",
         "optional": true
       },
       "grouping": {
@@ -524,7 +524,7 @@
         "optional": true
       },
       "error": {
-        "type": "string | undefined",
+        "type": "React.ReactNode",
         "optional": true
       },
       "helperText": {
@@ -622,7 +622,7 @@
         "optional": true
       },
       "error": {
-        "type": "string | undefined",
+        "type": "React.ReactNode",
         "optional": true
       },
       "helperText": {
@@ -730,7 +730,7 @@
         "optional": true
       },
       "error": {
-        "type": "string | undefined",
+        "type": "React.ReactNode",
         "optional": true
       },
       "helperText": {
@@ -828,7 +828,7 @@
         "optional": true
       },
       "error": {
-        "type": "string | undefined",
+        "type": "React.ReactNode",
         "optional": true
       },
       "helperText": {
@@ -934,7 +934,7 @@
         "optional": true
       },
       "error": {
-        "type": "string | undefined",
+        "type": "React.ReactNode",
         "optional": true
       },
       "helperText": {

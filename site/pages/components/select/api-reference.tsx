@@ -22,7 +22,7 @@ export function SelectAPIReference() {return <>
       ['name','undefined','단일 선택은 하나의 값, 복수 선택은 같은 name의 반복 값으로 제출합니다. 선택하지 않은 복수 값은 제출 항목이 없습니다.'],
       ['placeholder',"'선택하세요'",'선택값이 없을 때 표시합니다. label을 대신하지 않습니다.'],
       ['disabled / readOnly / required','false','readOnly는 포커스와 값 제출을 유지하면서 선택 변경을 막습니다. disabled 값은 제출되지 않습니다. required는 라벨에 필수 표시를 추가하며 수정 가능한 필드에서 유효한 선택이 있어야 통과합니다.'],
-      ['helperText / error','undefined','필드 아래에 도움말과 외부 오류를 표시하고 실제 조작 컨트롤의 설명으로 연결합니다. 오류가 없으면 error를 undefined 또는 null로 지정하세요. 외부 error는 내부 필수 선택 오류보다 우선하며 같은 오류 문구를 중복 표시하지 않습니다.'],
+      ['helperText / error','undefined','필드 아래에 도움말과 외부 오류를 표시하고 실제 조작 컨트롤의 설명으로 연결합니다. error는 React 노드를 받으며 undefined·null·false·빈 문자열은 오류가 없는 것으로 봅니다. 문구 없이 오류 상태만 표시하려면 aria-invalid를 사용하세요. 외부 error는 내부 필수 선택 오류보다 우선하며 같은 오류 문구를 중복 표시하지 않습니다.'],
       ['ref','undefined','Select·MultiSelect는 실제 트리거 button, SearchSelect는 검색 input을 가리킵니다. 태그형 MultiSelect도 트리거 button입니다. ref.current?.focus()로 첫 오류나 원하는 필드로 이동합니다.'],
       ['size','기본 크기(md)','트리거와 옵션 목록의 높이·여백을 같은 크기 토큰으로 적용합니다.'],
       ['prefixIcon','undefined','값 앞의 장식 아이콘입니다. 입력값이나 제출값에 포함하지 않습니다.'],

@@ -2,6 +2,7 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { type FieldClassNames } from "../../shared/field-types";
+import { hasFieldError } from "../../shared/field-error";
 import { type Alignment } from "../../shared/types";
 
 export interface TextAreaProps
@@ -54,8 +55,9 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
     const inputId = id || `textarea-${generated}`;
     const helperId = `${inputId}-help`;
     const errorId = `${inputId}-error`;
+    const showError = hasFieldError(error);
     const described =
-      [describedBy, helperText != null && helperId, error != null && errorId]
+      [describedBy, helperText != null && helperId, showError && errorId]
         .filter(Boolean)
         .join(" ") || undefined;
 
@@ -75,7 +77,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
           ref={ref}
           id={inputId}
           aria-describedby={described}
-          aria-invalid={error != null ? true : ariaInvalid}
+          aria-invalid={showError ? true : ariaInvalid}
           className={`idsField-input idsTextArea-input${
             classNames?.input ? ` ${classNames.input}` : ""
           }`}
@@ -90,7 +92,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
             {helperText}
           </p>
         )}
-        {error != null && (
+        {showError && (
           <p
             className={`idsField-helper idsField-error${
               classNames?.error ? ` ${classNames.error}` : ""

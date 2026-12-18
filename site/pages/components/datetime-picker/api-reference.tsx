@@ -27,7 +27,7 @@ export function DateTimeAPIReference() {
       ['required / disabled / readOnly','false','필수값, 비활성, 읽기 전용 상태입니다. 비활성 값은 FormData에서 제외하며 읽기 전용 값은 포함합니다.'],
       ['size','md','텍스트 필드와 같은 높이·간격·아이콘 크기 토큰을 사용합니다.'],
       ['variant',"'default'",'입력 영역의 스타일입니다. default는 기존 테두리, fill은 채운 배경과 투명한 테두리입니다. DateTimePicker는 입력과 선택 버튼을, DateTimeRangePicker는 시작·구분자·종료·버튼을 하나의 영역으로 채웁니다. 마우스를 올리면 테두리만 강조하고 입력에 포커스하면 포커스 링을 표시합니다. 달력·시간 선택 패널의 스타일과 키보드 조작은 같습니다.'],
-      ['helperText / error','undefined','보조 설명과 외부 오류 메시지입니다. error는 문자열이며 내부 오류보다 우선합니다. 실제 입력의 설명과 네이티브 폼 검증에 연결됩니다.'],
+      ['helperText / error','undefined','보조 설명과 외부 오류 메시지입니다. error는 React 노드이며 내부 오류보다 우선합니다. 실제 입력의 설명과 네이티브 폼 검증에 연결되며, 네이티브 검증에는 error의 글자를 사용하고 글자가 없으면 ‘입력값을 확인해주세요.’로 대신합니다.'],
       ['ref','undefined','실제 input을 가리킵니다. 범위의 표준 ref는 시작 input입니다. ref.current?.focus()로 오류 포커스를 이동합니다.'],
       ['aria-describedby / aria-invalid','undefined','외부 설명 ID와 도움말·오류 ID를 함께 연결하며 범위는 양쪽 입력에 적용합니다. 내부 오류가 있으면 aria-invalid=true가 우선하며 그 외에는 전달한 값을 유지합니다.'],
       ...fieldClassProps,

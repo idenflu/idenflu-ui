@@ -3,6 +3,7 @@ import { cva } from "class-variance-authority";
 import { XIcon } from "../../icons";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { type FieldClassNames } from "../../shared/field-types";
+import { hasFieldError } from "../../shared/field-error";
 import { Divider } from "../divider/Divider";
 import { IconButton } from "../icon-button/IconButton";
 
@@ -111,10 +112,8 @@ export const FileUpload = ({
       ? storedValidation
       : null;
   const message = validation?.message || error;
-  const hasError = message != null && message !== false && message !== "";
-  const invalid =
-    (!!validation && !validation.keep) ||
-    (error != null && error !== false && error !== "");
+  const hasError = hasFieldError(message);
+  const invalid = (!!validation && !validation.keep) || hasFieldError(error);
   const helperId = `${id}-help`;
   const errorId = `${id}-error`;
   const described =

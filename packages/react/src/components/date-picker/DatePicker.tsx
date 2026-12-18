@@ -5,6 +5,7 @@ import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { type BaseField } from "../../shared/field-types";
+import { fieldValidityMessage, hasFieldError } from "../../shared/field-error";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { useLocale, type DatePickerMessages } from "../locale/LocaleProvider";
 
@@ -158,8 +159,11 @@ function DateWidget({
     startingValues[1] ?? "",
   ]);
   const [internalError, setError] = React.useState<DateProblem>("");
-  const error = externalError || (internalError && text[internalError]);
-  const invalid = !!error || ariaInvalid === true || ariaInvalid === "true";
+  const error = hasFieldError(externalError)
+    ? externalError
+    : internalError && text[internalError];
+  const showError = hasFieldError(error);
+  const invalid = showError || ariaInvalid === true || ariaInvalid === "true";
   const [open, setOpen] = React.useState(false);
   const [preview, setPreview] = React.useState<string | null>(null);
   const [cursor, setCursor] = React.useState(() =>
@@ -231,7 +235,8 @@ function DateWidget({
     return "";
   };
   const draftProblem = validPair(draft);
-  const validity = externalError || (draftProblem && text[draftProblem]);
+  const validity =
+    fieldValidityMessage(externalError) || (draftProblem && text[draftProblem]);
   React.useEffect(() => {
     startRef.current?.setCustomValidity(validity);
     if (range) endRef.current?.setCustomValidity(validity);
@@ -459,7 +464,7 @@ function DateWidget({
     [
       describedBy,
       helperText != null && `${base}-help`,
-      error && `${base}-error`,
+      showError && `${base}-error`,
     ]
       .filter(Boolean)
       .join(" ") || undefined;
@@ -489,7 +494,7 @@ function DateWidget({
         const next: [string, string] = [...draft];
         next[index] = event.target.value;
         setDraft(next);
-        if (error) setError("");
+        if (internalError) setError("");
       }}
       onBlur={() => publish(draft)}
       onKeyDown={(event) => {
@@ -746,7 +751,7 @@ function DateWidget({
         }`}
         id={`${base}-error`}
         role="status"
-        hidden={!error}
+        hidden={!showError}
       >
         {error}
       </p>

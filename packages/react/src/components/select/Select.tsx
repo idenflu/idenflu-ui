@@ -2,6 +2,7 @@ import { useInheritedControlSize } from "../../shared/control-size";
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
+import { hasFieldError } from "../../shared/field-error";
 import { type Size } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useValue } from "../../shared/use-value";
@@ -213,8 +214,12 @@ const SelectCore = ({
   const requiredInvalid = Boolean(
     attempted && required && !readOnly && !validSelected.length
   );
-  const message =
-    error != null ? error : requiredInvalid ? "항목을 선택해주세요." : null;
+  const externalError = hasFieldError(error);
+  const message = externalError
+    ? error
+    : requiredInvalid
+    ? "항목을 선택해주세요."
+    : null;
   const invalid =
     message != null ||
     aria["aria-invalid"] === true ||
@@ -872,7 +877,7 @@ const SelectCore = ({
           className={`idsField-helper idsField-error${
             classNames?.error ? ` ${classNames.error}` : ""
           }`}
-          role={error == null && requiredInvalid ? "alert" : undefined}
+          role={!externalError && requiredInvalid ? "alert" : undefined}
         >
           {message}
         </p>

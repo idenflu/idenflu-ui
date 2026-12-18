@@ -25,7 +25,6 @@ const shared = { label:'입력', 'aria-describedby':'external-help', 'aria-inval
 <DateRangePicker {...shared} ref={input} endInputRef={button} />;
 // @ts-expect-error The standard range ref exposes the start input.
 <DateTimeRangePicker {...shared} ref={button} />;
-// @ts-expect-error Field errors stay strings because they set native custom validity.
+// Errors are React nodes; native custom validity reads their text.
 <NumberField {...shared} error={<span>오류</span>} />;
-// @ts-expect-error Temporal errors also retain their native validity string contract.
 <DateTimeRangePicker {...shared} error={<span>오류</span>} />;

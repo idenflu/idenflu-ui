@@ -3,6 +3,7 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { type BaseField } from "../../shared/field-types";
+import { fieldValidityMessage, hasFieldError } from "../../shared/field-error";
 import { type Alignment } from "../../shared/types";
 import { KeyboardArrowDownIcon, KeyboardArrowUpIcon } from "../../icons";
 
@@ -172,8 +173,9 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       formatNumberDraft(initial, places, grouping)
     );
     const [internalError, setError] = React.useState("");
-    const error = externalError || internalError;
-    const invalid = !!error || ariaInvalid === true || ariaInvalid === "true";
+    const error = hasFieldError(externalError) ? externalError : internalError;
+    const showError = hasFieldError(error);
+    const invalid = showError || ariaInvalid === true || ariaInvalid === "true";
     const composing = React.useRef(false);
     const inputRef = React.useRef<HTMLInputElement>(null);
     React.useImperativeHandle(ref, () => inputRef.current!);
@@ -249,11 +251,12 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       required && number.empty
         ? "값을 입력해주세요."
         : number.error || boundsError(number);
+    const externalValidity = fieldValidityMessage(externalError);
     React.useEffect(() => {
       inputRef.current?.setCustomValidity(
-        externalError || validate(parseNumber(draft, places, grouping)) || ""
+        externalValidity || validate(parseNumber(draft, places, grouping)) || ""
       );
-    }, [draft, places, grouping, min, max, required, externalError]);
+    }, [draft, places, grouping, min, max, required, externalValidity]);
     const commit = () => {
       if (composing.current || disabled || readOnly) return;
       const result = parseNumber(draft, places, grouping);
@@ -302,7 +305,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
         helperText && helperId,
         suffixId,
         unit && `${inputId}-unit`,
-        error && errorId,
+        showError && errorId,
       ]
         .filter(Boolean)
         .join(" ") || undefined;
@@ -382,7 +385,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
               }
               onChange={(event) => {
                 setDraft(event.target.value);
-                if (error) setError("");
+                if (internalError) setError("");
               }}
               onBlur={() => {
                 focusPointer.current = null;
@@ -508,7 +511,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
               {helperText}
             </p>
           )}
-          {error && (
+          {showError && (
             <p
               id={errorId}
               className={`idsField-helper idsField-error${

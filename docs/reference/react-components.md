@@ -191,6 +191,7 @@ export function NotificationButton({ unread }: { unread: boolean }) {
 | 속성 | 타입 | 기본값 | 설명 |
 | --- | --- | --- | --- |
 | `hideLabel` | `boolean` | `false` | 라벨을 화면에서 숨기고 접근 가능한 이름으로 유지합니다. 숨긴 라벨에는 필수 표시를 그리지 않고, `labelPosition="left"`의 라벨 열도 없앱니다. |
+| `error` | `ReactNode` | — | 필드 아래의 오류 문구입니다. 컨트롤을 `aria-invalid`로 표시하고 설명으로 연결합니다. `null`·`undefined`·`false`·빈 문자열은 오류가 없는 것으로 봅니다. 네이티브 폼 검증을 사용하는 숫자·날짜·시간 입력은 `setCustomValidity`에 오류의 글자를 전달하고, 글자가 없는 노드는 `입력값을 확인해주세요.`로 대신합니다. |
 | `className` | `string` | — | 라벨·컨트롤·도움말·오류를 감싼 바깥 요소에 추가합니다. 모든 필드가 같은 요소에 적용합니다. |
 | `classNames` | `FieldClassNames` · `SelectClassNames` | — | 내부 요소에 기본 클래스 뒤로 클래스를 추가합니다. 지원하지 않는 키는 TypeScript에서 오류입니다. |
 

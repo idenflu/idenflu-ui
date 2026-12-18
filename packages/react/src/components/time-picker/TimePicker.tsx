@@ -4,6 +4,7 @@ import { Icon } from "../icon/Icon";
 import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { type BaseField } from "../../shared/field-types";
+import { fieldValidityMessage, hasFieldError } from "../../shared/field-error";
 import { useEscapeLayer } from "../../shared/escape-layer";
 const useClientLayoutEffect =
   typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
@@ -130,8 +131,10 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       display(controlled ? value : defaultValue)
     );
     const [internalError, setError] = React.useState("");
-    const error = externalError || internalError;
-    const invalid = !!error || ariaInvalid === true || ariaInvalid === "true";
+    const error = hasFieldError(externalError) ? externalError : internalError;
+    const showError = hasFieldError(error);
+    const invalid = showError || ariaInvalid === true || ariaInvalid === "true";
+    const externalValidity = fieldValidityMessage(externalError);
     const [open, setOpen] = React.useState(false);
     const [panel, setPanel] = React.useState<TimeValue>(null);
     const [position, setPosition] = React.useState<{
@@ -247,10 +250,10 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       if (disabled || readOnly) setOpen(false);
     }, [disabled, readOnly]);
     React.useEffect(() => {
-      input.current?.setCustomValidity(externalError || validate(draft));
+      input.current?.setCustomValidity(externalValidity || validate(draft));
     }, [
       draft,
-      externalError,
+      externalValidity,
       required,
       min,
       max,
@@ -541,7 +544,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       [
         describedBy,
         helperText != null && `${base}-help`,
-        error && `${base}-error`,
+        showError && `${base}-error`,
       ]
         .filter(Boolean)
         .join(" ") || undefined;
@@ -604,7 +607,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
               onCompositionEnd={() => {
                 composing.current = false;
               }}
-              onInvalid={() => setError(externalError || validate(draft))}
+              onInvalid={() => setError(validate(draft))}
               onKeyDown={(event) => {
                 if (
                   event.nativeEvent.isComposing ||
@@ -775,7 +778,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
             {helperText}
           </p>
         )}
-        {error && (
+        {showError && (
           <p
             className={`idsField-helper idsField-error${
               classNames?.error ? ` ${classNames.error}` : ""
