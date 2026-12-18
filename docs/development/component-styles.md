@@ -1,6 +1,6 @@
 # React 컴포넌트 클래스와 CSS
 
-`packages/idenflu-mono-react/src/components/`에서 새 컴포넌트를 만들거나 기존 컴포넌트의 클래스와 CSS를 정리할 때 참고합니다. Button은 색상과 외형 조합, TextField는 내부 슬롯과 상태 선택자, Alert는 두 패턴을 적용한 예시입니다.
+`packages/react/src/components/`에서 새 컴포넌트를 만들거나 기존 컴포넌트의 클래스와 CSS를 정리할 때 참고합니다. Button은 색상과 외형 조합, TextField는 내부 슬롯과 상태 선택자, Alert는 두 패턴을 적용한 예시입니다.
 
 ## 클래스 조합
 
@@ -8,7 +8,7 @@
 - 속성에 따라 클래스가 달라지는 루트는 `cva`로 조합합니다. Button은 `color`와 `variant`를, Alert는 `severity`와 `variant`를 별도 축으로 정의합니다. 기본 Alert에는 `idsAlert-root idsAlert-info`가 붙고, `outline`을 선택하면 `idsAlert-outline`이 추가됩니다.
 - 고정 슬롯에는 해당 슬롯 클래스를 직접 지정합니다. 호출부의 `className`을 받는 슬롯에는 값이 있을 때 템플릿 리터럴로 기본 클래스 뒤에 덧붙입니다. 새로 작성하거나 정리하는 클래스 조합에는 공통 `classes()` 헬퍼를 사용하지 않습니다. 루트에 `cva`를 쓴다면 `className`을 그 호출에 전달합니다. TextField처럼 루트와 실제 입력이 나뉘는 컴포넌트는 각 클래스가 적용되는 DOM 위치를 기존 공개 API에 맞춥니다.
 
-[Button 구현](../../packages/idenflu-mono-react/src/components/button/Button.tsx) · [TextField 구현](../../packages/idenflu-mono-react/src/components/text-field/TextField.tsx) · [Alert 구현](../../packages/idenflu-mono-react/src/components/alert/Alert.tsx) · [Dialog 슬롯 구현](../../packages/idenflu-mono-react/src/components/dialog/Dialog.tsx)
+[Button 구현](../../packages/react/src/components/button/Button.tsx) · [TextField 구현](../../packages/react/src/components/text-field/TextField.tsx) · [Alert 구현](../../packages/react/src/components/alert/Alert.tsx) · [Dialog 슬롯 구현](../../packages/react/src/components/dialog/Dialog.tsx)
 
 ## CSS 적용
 
@@ -16,11 +16,11 @@
 - 앱이 바꿀 수 있는 공개 변수(`--button-*`, `--field-*`)는 컴포넌트 요소에 선언하지 않고 `var(--button-bg, var(--primary))`처럼 기본값과 함께 읽습니다. 패키지가 요소에 선언하면 앱이 상위 영역이나 `className`에 지정한 값이 가려집니다. 상태·색상별로 계산할 값은 `--_button-bg`처럼 `--_` 접두사의 내부 변수에 두고, 공개 변수는 그 값을 그리는 요소에서 읽습니다. Select의 모서리·포커스·배경은 `.idsSelect-root`가 아니라 트리거와 팝업에서 읽어 `classNames.trigger`의 값이 적용되게 합니다. 공통 변수 `--control-radius`, `--focus`, `--control-base-height`는 `:root`에만 선언합니다. 목록과 상태별 범위는 [테마와 스타일 조정](../guides/consumer-guide.md#테마와-스타일-조정)을 따릅니다.
 - 내부 요소에 앱 클래스를 받을 때는 `classNames` 객체를 사용하고 지원 키를 컴포넌트별 타입(`TextFieldClassNames`, `SelectClassNames`)으로 정의합니다. 기존 `className`의 위치는 유지하고, 같은 요소에는 기본 클래스, `className`, `classNames` 항목 순서로 붙입니다.
 - `variant`, `color`, `size`, `animation`처럼 prop 값에 따라 루트에 붙는 클래스의 선택자는 루트 블록 밖에 독립된 최상위 규칙으로 선언합니다. 예를 들어 `.idsSkeleton-rounded`와 `.idsSkeleton-wave`는 각각 최상위에 둡니다. 해당 클래스에 적용되는 가상 요소와 미디어 쿼리는 그 규칙 안에 중첩할 수 있습니다.
-- 색상·간격·글꼴·컨트롤 설정은 현재 [공통 스타일 입력](../../packages/idenflu-mono-react/src/styles/)을 먼저 확인합니다. `idsControl`과 `data-size`는 Button·TextField처럼 공통 컨트롤 크기를 사용하는 요소에 적용합니다.
+- 색상·간격·글꼴·컨트롤 설정은 현재 [공통 스타일 입력](../../packages/react/src/styles/)을 먼저 확인합니다. `idsControl`과 `data-size`는 Button·TextField처럼 공통 컨트롤 크기를 사용하는 요소에 적용합니다.
 - 상태와 요소 관계는 클래스에 범위를 두고 CSS 중첩을 사용합니다. TextField는 그룹 안의 `.idsField-input`으로 입력기 상태를 구분하고, Alert는 제목 바로 뒤에 설명이 있을 때만 두 요소 사이에 간격을 둡니다.
-- 새 컴포넌트 CSS를 추가할 때는 [스타일 빌드 입력](../../packages/idenflu-mono-react/scripts/styles.mjs)의 `componentStyles`에 등록합니다. 소비 앱은 `@idenflu/mono-react/styles.css`로 불러옵니다. 작업에 참고할 공통 스타일과 제외할 단독 산출물은 [deprecated 스타일](deprecated-styles.md)에서 확인합니다.
+- 새 컴포넌트 CSS를 추가할 때는 [스타일 빌드 입력](../../packages/react/scripts/styles.mjs)의 `componentStyles`에 등록합니다. 소비 앱은 `@idenflu/mono-react/styles.css`로 불러옵니다. 작업에 참고할 공통 스타일과 제외할 단독 산출물은 [deprecated 스타일](deprecated-styles.md)에서 확인합니다.
 
-[Button CSS](../../packages/idenflu-mono-react/src/components/button/button.css) · [TextField의 공유 필드 CSS](../../packages/idenflu-mono-react/src/components/field/field.css) · [Alert CSS](../../packages/idenflu-mono-react/src/components/alert/alert.css)
+[Button CSS](../../packages/react/src/components/button/button.css) · [TextField의 공유 필드 CSS](../../packages/react/src/components/field/field.css) · [Alert CSS](../../packages/react/src/components/alert/alert.css)
 
 ## 변경 확인
 

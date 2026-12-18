@@ -1,10 +1,10 @@
 import type { CSSProperties } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Spinner } from "../../packages/idenflu-mono-react/src/components/spinner/Spinner";
-import spinnerStyles from "../../packages/idenflu-mono-react/src/components/spinner/spinner.css?inline";
-import novaSpinnerStyles from "../../packages/idenflu-mono-react/src/components/nova-spinner/nova-spinner.css?inline";
-import normalize from "../../packages/idenflu-mono-react/src/styles/normalize.css?inline";
-import colors from "../../packages/idenflu-mono-react/src/styles/colors.css?inline";
+import { Spinner } from "../../packages/react/src/components/spinner/Spinner";
+import spinnerStyles from "../../packages/react/src/components/spinner/spinner.css?inline";
+import novaSpinnerStyles from "../../packages/react/src/components/nova-spinner/nova-spinner.css?inline";
+import normalize from "../../packages/react/src/styles/normalize.css?inline";
+import colors from "../../packages/react/src/styles/colors.css?inline";
 
 const styles = [normalize, colors, spinnerStyles, novaSpinnerStyles].join("\n");
 const previewStyle = {

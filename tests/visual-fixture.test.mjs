@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
-const ts = createRequire(resolve(root, 'packages/idenflu-mono-react/package.json'))('typescript');
+const ts = createRequire(resolve(root, 'packages/react/package.json'))('typescript');
 const visual = resolve(root, 'tests/visual');
 const fixture = resolve(visual, 'components-fixture.tsx');
 const format = errors => ts.formatDiagnostics(errors, { getCanonicalFileName: x => x, getCurrentDirectory: () => root, getNewLine: () => '\n' });
@@ -22,7 +22,7 @@ function diagnostics(source) {
     ? ts.createSourceFile(file, source, languageVersion, true, ts.ScriptKind.TSX)
     : original(file, languageVersion, ...args);
   const program = ts.createProgram(parsed.fileNames, parsed.options, host);
-  assert.ok(program.getSourceFile(resolve(root, 'packages/idenflu-mono-react/src/index.ts')), 'the sample uses the package entry');
+  assert.ok(program.getSourceFile(resolve(root, 'packages/react/src/index.ts')), 'the sample uses the package entry');
   return ts.getPreEmitDiagnostics(program);
 }
 

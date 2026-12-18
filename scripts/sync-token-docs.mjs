@@ -2,11 +2,11 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { componentStyles, readTokenStyles } from '../packages/idenflu-mono-react/scripts/styles.mjs';
+import { componentStyles, readTokenStyles } from '../packages/react/scripts/styles.mjs';
 import { updateStudioGuide } from './sync-studio-guide.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const packageRoot = resolve(root, 'packages/idenflu-mono-react');
+const packageRoot = resolve(root, 'packages/react');
 
 // Colors an app receives from @idenflu/mono-react/styles.css. This table comes first.
 const styleMarkers = ['<!-- generated:style-colors:start -->', '<!-- generated:style-colors:end -->'];

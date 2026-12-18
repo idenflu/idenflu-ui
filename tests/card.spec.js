@@ -1,10 +1,10 @@
 const { test, expect } = require('@playwright/test');
 const { addPackageStyles } = require('./package-styles.cjs');
-const React = require('../packages/idenflu-mono-react/node_modules/react');
-const { renderToStaticMarkup } = require('../packages/idenflu-mono-react/node_modules/react-dom/server');
+const React = require('../packages/react/node_modules/react');
+const { renderToStaticMarkup } = require('../packages/react/node_modules/react-dom/server');
 
 test('card parts use the public stylesheet and radius respects defaults and overrides', { tag: ['@theme', '@mobile'] }, async ({ page, isMobile }, testInfo) => {
-  const { Card, CardTitle, CardDescription, CardLabel, CardFooter } = require('../packages/idenflu-mono-react/dist/index.cjs');
+  const { Card, CardTitle, CardDescription, CardLabel, CardFooter } = require('../packages/react/dist/index.cjs');
   const h = React.createElement;
   const markup = renderToStaticMarkup(h(React.Fragment, null,
     h(Card, { id: 'default', className: 'custom-card' },

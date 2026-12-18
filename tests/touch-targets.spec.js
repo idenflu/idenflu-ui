@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { resolve } = require('node:path');
-const { buildSync } = require('../packages/idenflu-mono-react/node_modules/esbuild');
+const { buildSync } = require('../packages/react/node_modules/esbuild');
 
 test('NumberField steps and neighbouring Chip removals keep separate targets', {tag:'@mobile'}, async ({page, isMobile}) => {
   await page.goto('/');
@@ -8,10 +8,10 @@ test('NumberField steps and neighbouring Chip removals keep separate targets', {
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <style>section {margin:16px 0} aside {display:flex; margin-top:8px}</style>
     <main></main></html>`);
-  await page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+  await page.addStyleTag({url:'/packages/react/dist/styles.css'});
   const bundle = buildSync({
     stdin: {
-      resolveDir: resolve(__dirname, '../packages/idenflu-mono-react'),
+      resolveDir: resolve(__dirname, '../packages/react'),
       contents: `
         import {createElement as h} from 'react';
         import {createRoot} from 'react-dom/client';

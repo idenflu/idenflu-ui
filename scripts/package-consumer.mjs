@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const packageRoot = join(root, 'packages/idenflu-mono-react');
+const packageRoot = join(root, 'packages/react');
 const packageRequire = createRequire(join(packageRoot, 'package.json'));
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const consumerStyles = ['normalize.css', 'tokens.css', 'base.css', 'styles.css', 'fields.css', 'theme.css'];

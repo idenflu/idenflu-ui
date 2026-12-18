@@ -1,10 +1,10 @@
 const { test, expect } = require('@playwright/test');
 const { addPackageStyles } = require('./package-styles.cjs');
 const { React, C, h, renderToStaticMarkup, renderCases } = require('./fixtures/package-style-cases.cjs');
-const { buildSync } = require('../packages/idenflu-mono-react/node_modules/esbuild');
+const { buildSync } = require('../packages/react/node_modules/esbuild');
 const { resolve } = require('node:path');
 
-const addPublicStyles = page => page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+const addPublicStyles = page => page.addStyleTag({url:'/packages/react/dist/styles.css'});
 
 const luminance = color => {
   const values = color.match(/[\d.]+/g).slice(0, 3).map(value => {
@@ -341,7 +341,7 @@ test('FileUpload styles its controls and states with the public stylesheet', {ta
             helperText:'파일을 선택하세요.', error:'다른 파일을 첨부하세요.'}),
         ));
       `,
-      resolveDir: resolve(__dirname, '../packages/idenflu-mono-react'),
+      resolveDir: resolve(__dirname, '../packages/react'),
     },
     bundle: true,
     write: false,
@@ -505,7 +505,7 @@ test('DropdownMenu styles and navigates items with only the public stylesheet', 
           renderMenu('작업'), ...['sm', 'md', 'lg'].map(density => renderMenu(density, density)),
         ));
       `,
-      resolveDir: resolve(__dirname, '../packages/idenflu-mono-react'),
+      resolveDir: resolve(__dirname, '../packages/react'),
     },
     bundle: true,
     write: false,
@@ -604,7 +604,7 @@ test('Select and DropdownMenu rows reach the popup border while search keeps its
           }),
         ));
       `,
-      resolveDir: resolve(__dirname, '../packages/idenflu-mono-react'),
+      resolveDir: resolve(__dirname, '../packages/react'),
     },
     bundle: true,
     write: false,
@@ -940,7 +940,7 @@ test('Progress variants and segments render with the public stylesheet', {tag:['
   await page.setContent(`<!doctype html><html data-theme="${testInfo.project.use.colorScheme}"><head>
     <meta name="viewport" content="width=device-width, initial-scale=1">
   </head><body></body></html>`);
-  await page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+  await page.addStyleTag({url:'/packages/react/dist/styles.css'});
   await page.locator('body').evaluate((body, html) => { body.innerHTML = html; }, markup);
 
   const token = name => page.locator('html').evaluate((root, property) => {
@@ -1000,7 +1000,7 @@ test('Tooltip uses the public stylesheet for focus, spacing and inverse colors',
           h(Tooltip, {content:'프로젝트 이름을 화면에 표시합니다.', position:'bottom'}, h(Button, null, '도움말'))
         );
       `,
-      resolveDir: resolve(__dirname, '../packages/idenflu-mono-react'),
+      resolveDir: resolve(__dirname, '../packages/react'),
     },
     bundle: true,
     write: false,
@@ -1061,7 +1061,7 @@ for (const nativePopover of [true, false]) {
             )
           );
         `,
-        resolveDir: resolve(__dirname, '../packages/idenflu-mono-react'),
+        resolveDir: resolve(__dirname, '../packages/react'),
       },
       bundle: true,
       write: false,
@@ -1113,7 +1113,7 @@ for (const nativePopover of [true, false]) {
 test('Progress transitions follow value changes and respect reduced motion', async ({page}) => {
   await page.goto('/');
   await page.setContent('<div id="progress-fixture"></div>');
-  await page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+  await page.addStyleTag({url:'/packages/react/dist/styles.css'});
   const bundle = buildSync({
     stdin: {
       contents: `
@@ -1130,7 +1130,7 @@ test('Progress transitions follow value changes and respect reduced motion', asy
         )));
         window.renderProgress(1);
       `,
-      resolveDir: resolve(__dirname, '../packages/idenflu-mono-react'),
+      resolveDir: resolve(__dirname, '../packages/react'),
     },
     bundle: true,
     write: false,
@@ -1188,7 +1188,7 @@ test('Alert severity, icons, outlines and actions work with the public styleshee
   await page.setContent(`<!doctype html><html data-theme="${testInfo.project.use.colorScheme}"><head>
     <meta name="viewport" content="width=device-width, initial-scale=1">
   </head><body style="color: var(--text)">${markup}</body></html>`);
-  await page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+  await page.addStyleTag({url:'/packages/react/dist/styles.css'});
 
   const backgrounds = [];
   for (const [severity, icon] of severityIcons) {
@@ -1267,7 +1267,7 @@ test('Toast adapts the action layout and keeps fill actions readable with only t
   await page.setContent(`<!doctype html><html data-theme="${testInfo.project.use.colorScheme}"><head>
     <meta name="viewport" content="width=device-width, initial-scale=1">
   </head><body></body></html>`);
-  await page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+  await page.addStyleTag({url:'/packages/react/dist/styles.css'});
 
   const renderToast = props => page.locator('body').evaluate((body, html) => {
     body.innerHTML = html;
@@ -1533,7 +1533,7 @@ test('Dialog and Drawer direct headers align copy and the close button with only
           h(Example, {name:'다이얼로그'}), h(Example, {name:'드로어', drawer:true}), h(Example, {name:'제목형', header:false}),
         ));
       `,
-      resolveDir: resolve(__dirname, '../packages/idenflu-mono-react'),
+      resolveDir: resolve(__dirname, '../packages/react'),
     },
     bundle: true,
     write: false,
@@ -2274,11 +2274,11 @@ test('bounded tables keep the vertical scrollbar between the header and footer',
       createRoot(document.getElementById('table-example')).render(h(Example));`,resolveDir:resolve(__dirname,'..'),loader:'js'},
     bundle:true,write:false,platform:'browser',format:'iife',logLevel:'silent',
     alias:{
-      '@idenflu/mono-react':resolve(__dirname,'../packages/idenflu-mono-react/dist/index.js'),
+      '@idenflu/mono-react':resolve(__dirname,'../packages/react/dist/index.js'),
       react:resolve(__dirname,'../node_modules/react'),
       'react-dom':resolve(__dirname,'../node_modules/react-dom'),
     },
-    nodePaths:[resolve(__dirname,'../packages/idenflu-mono-react/node_modules')],
+    nodePaths:[resolve(__dirname,'../packages/react/node_modules')],
   });
   await page.addScriptTag({content:bundle.outputFiles[0].text});
   const viewport = page.getByRole('region', {name:'프로젝트 목록',exact:true});
@@ -2387,11 +2387,11 @@ test('virtualized DataGrid fills a tall flex parent and can scroll to the final 
       }));`,resolveDir:resolve(__dirname,'..'),loader:'js'},
     bundle:true,write:false,platform:'browser',format:'iife',logLevel:'silent',
     alias:{
-      '@idenflu/mono-react':resolve(__dirname,'../packages/idenflu-mono-react/dist/index.js'),
+      '@idenflu/mono-react':resolve(__dirname,'../packages/react/dist/index.js'),
       react:resolve(__dirname,'../node_modules/react'),
       'react-dom':resolve(__dirname,'../node_modules/react-dom'),
     },
-    nodePaths:[resolve(__dirname,'../packages/idenflu-mono-react/node_modules')],
+    nodePaths:[resolve(__dirname,'../packages/react/node_modules')],
   });
   await page.addScriptTag({content:bundle.outputFiles[0].text});
   const grid = page.getByRole('group', {name:'가상 프로젝트 목록'});
@@ -2425,7 +2425,7 @@ test('Popover styles and restores focus with only the public stylesheet', {tag:[
           ),
         );
       `,
-      resolveDir: resolve(__dirname, '../packages/idenflu-mono-react'),
+      resolveDir: resolve(__dirname, '../packages/react'),
     },
     bundle: true,
     write: false,
@@ -2463,11 +2463,11 @@ test('standalone calendar disabled days and controls inside Popover retain their
     bundle:true,write:false,platform:'browser',format:'iife',logLevel:'silent',
     // Resolve one React copy even when the repository root also installs React.
     alias:{
-      '@idenflu/mono-react':resolve(__dirname,'../packages/idenflu-mono-react/dist/index.js'),
-      react:resolve(__dirname,'../packages/idenflu-mono-react/node_modules/react'),
-      'react-dom':resolve(__dirname,'../packages/idenflu-mono-react/node_modules/react-dom'),
+      '@idenflu/mono-react':resolve(__dirname,'../packages/react/dist/index.js'),
+      react:resolve(__dirname,'../packages/react/node_modules/react'),
+      'react-dom':resolve(__dirname,'../packages/react/node_modules/react-dom'),
     },
-    nodePaths:[resolve(__dirname,'../packages/idenflu-mono-react/node_modules')],
+    nodePaths:[resolve(__dirname,'../packages/react/node_modules')],
   });
   await page.addScriptTag({content:bundle.outputFiles[0].text});
   const search=page.getByRole('button',{name:'검색 실행',exact:true});

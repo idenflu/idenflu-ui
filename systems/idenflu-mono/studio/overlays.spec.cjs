@@ -3,7 +3,7 @@ const { readFile } = require('node:fs/promises');
 const { createRequire } = require('node:module');
 const { resolve } = require('node:path');
 const { pathToFileURL } = require('node:url');
-const packageRoot = resolve(__dirname, '../../../packages/idenflu-mono-react');
+const packageRoot = resolve(__dirname, '../../../packages/react');
 const requireReact = createRequire(resolve(packageRoot, 'package.json'));
 const { build } = requireReact('esbuild');
 
@@ -11,7 +11,7 @@ let fixtureScript, fixtureStyles;
 test.beforeAll(async () => {
   const { componentStyles } = await import(pathToFileURL(resolve(packageRoot, 'scripts/styles.mjs')));
   fixtureStyles = (await Promise.all(componentStyles.map(file => readFile(resolve(packageRoot, file), 'utf8'))))
-    .join('\n').replaceAll('./assets/', '/packages/idenflu-mono-react/assets/');
+    .join('\n').replaceAll('./assets/', '/packages/react/assets/');
   const fixture = await build({
     stdin: {
       resolveDir: packageRoot,

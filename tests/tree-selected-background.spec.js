@@ -1,10 +1,10 @@
 const { test, expect } = require('@playwright/test');
-const { buildSync } = require('../packages/idenflu-mono-react/node_modules/esbuild');
+const { buildSync } = require('../packages/react/node_modules/esbuild');
 const { resolve } = require('node:path');
 
 // #58: Tree fills the current leaf by default and can turn only that fill off.
 // The page loads nothing but the public styles.css next to a plain app stylesheet.
-const packageDirectory = resolve(__dirname, '../packages/idenflu-mono-react');
+const packageDirectory = resolve(__dirname, '../packages/react');
 const transparent = 'rgba(0, 0, 0, 0)';
 
 const fixture = `
@@ -36,7 +36,7 @@ async function mount(page, testInfo) {
       #cases { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; max-width:960px; }
     </style></head><body><main id="cases"></main></body></html>`);
   await page.locator('html').evaluate((root, theme) => { root.dataset.theme = theme; }, testInfo.project.use.colorScheme);
-  await page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+  await page.addStyleTag({url:'/packages/react/dist/styles.css'});
   const bundle = buildSync({stdin:{contents:fixture, resolveDir:packageDirectory}, bundle:true, write:false, logLevel:'silent'});
   await page.addScriptTag({content:bundle.outputFiles[0].text});
   await expect(page.getByRole('group', {name:'배경 없는 트리'})).toBeVisible();

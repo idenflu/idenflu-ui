@@ -1,12 +1,12 @@
 const { test, expect } = require('@playwright/test');
-const { buildSync } = require('../packages/idenflu-mono-react/node_modules/esbuild');
+const { buildSync } = require('../packages/react/node_modules/esbuild');
 const { resolve } = require('node:path');
 const { React, C, h, renderToStaticMarkup } = require('./fixtures/package-style-cases.cjs');
 
 // #47, #50–#54: selection, hover, active and current states with only the public stylesheet.
 // Colors are read from the rendered page and composited over every background layer below them.
 
-const packageDirectory = resolve(__dirname, '../packages/idenflu-mono-react');
+const packageDirectory = resolve(__dirname, '../packages/react');
 
 // Runs in the page. Installs color readers that composite each layer to opaque sRGB.
 function installPaint() {
@@ -72,7 +72,7 @@ async function mount(page, testInfo, markup, {appCss = '', colorScheme = '', sty
   if (styles) await addPackageStyles(page);
 }
 
-const addPackageStyles = page => page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+const addPackageStyles = page => page.addStyleTag({url:'/packages/react/dist/styles.css'});
 
 async function render(page, source) {
   const bundle = buildSync({

@@ -40,7 +40,7 @@ async function mount(page, testInfo) {
     body { margin:0; padding:16px; font:18px/1.6 Georgia,serif; background:var(--canvas); }
     #cases { display:grid; grid-template-columns:repeat(2, 320px); gap:16px; }
   </style></head><body><main id="cases">${markup}</main></body></html>`);
-  await page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+  await page.addStyleTag({url:'/packages/react/dist/styles.css'});
   // Assert the settled state of each interaction rather than a 120ms border transition.
   await page.addStyleTag({content:'*, *::before, *::after { transition: none !important; }'});
   await page.locator('html').evaluate((element, theme) => { element.dataset.theme = theme; }, testInfo.project.use.colorScheme);

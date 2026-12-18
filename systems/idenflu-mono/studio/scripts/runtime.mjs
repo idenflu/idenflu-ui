@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 export const studioRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const repositoryRoot = resolve(studioRoot, '../../..');
-export const packageRoot = resolve(repositoryRoot, 'packages/idenflu-mono-react');
+export const packageRoot = resolve(repositoryRoot, 'packages/react');
 export const packageModules = resolve(packageRoot, 'node_modules');
 
 // Documentation tools reuse the repository's installed development dependencies.

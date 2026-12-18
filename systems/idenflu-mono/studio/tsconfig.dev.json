@@ -2,13 +2,13 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "paths": {
-      "@idenflu/mono-react": ["../../../packages/idenflu-mono-react/src/index.ts"],
-      "@idenflu/mono-react/icons": ["../../../packages/idenflu-mono-react/src/icons/index.ts"],
-      "@idenflu/mono-react/package.json": ["../../../packages/idenflu-mono-react/package.json"],
-      "react": ["../../../packages/idenflu-mono-react/node_modules/@types/react"],
-      "react/*": ["../../../packages/idenflu-mono-react/node_modules/@types/react/*"],
-      "react-dom": ["../../../packages/idenflu-mono-react/node_modules/@types/react-dom"],
-      "react-dom/*": ["../../../packages/idenflu-mono-react/node_modules/@types/react-dom/*"]
+      "@idenflu/mono-react": ["../../../packages/react/src/index.ts"],
+      "@idenflu/mono-react/icons": ["../../../packages/react/src/icons/index.ts"],
+      "@idenflu/mono-react/package.json": ["../../../packages/react/package.json"],
+      "react": ["../../../packages/react/node_modules/@types/react"],
+      "react/*": ["../../../packages/react/node_modules/@types/react/*"],
+      "react-dom": ["../../../packages/react/node_modules/@types/react-dom"],
+      "react-dom/*": ["../../../packages/react/node_modules/@types/react-dom/*"]
     }
   }
 }

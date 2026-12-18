@@ -13,7 +13,7 @@ import {
 } from '../scripts/sync-token-docs.mjs';
 import { checkStudioGuide, countDocuments, renderDocumentCount, syncStudioGuide } from '../scripts/sync-studio-guide.mjs';
 
-const sources = await readColorSources(fileURLToPath(new URL('../packages/idenflu-mono-react/', import.meta.url)));
+const sources = await readColorSources(fileURLToPath(new URL('../packages/react/', import.meta.url)));
 const markdown = await readFile(new URL('../docs/reference/react-components.md', import.meta.url), 'utf8');
 const routes = JSON.parse(await readFile(new URL('../systems/idenflu-mono/studio/routes.json', import.meta.url), 'utf8'));
 const guide = await readFile(new URL('../docs/guides/studio-guide.md', import.meta.url), 'utf8');

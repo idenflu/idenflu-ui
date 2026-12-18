@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkReleaseChangelog } from './check-release-changelog.mjs';
 
-export const packagePath = 'packages/idenflu-mono-react';
+export const packagePath = 'packages/react';
 export const packageName = '@idenflu/mono-react';
 export const baseline = { version: '0.16.0', source: '421ccb7564a55bad983d06bf7acb0dddf39c78cb' };
 export const tagName = version => `mono-react-v${version}`;

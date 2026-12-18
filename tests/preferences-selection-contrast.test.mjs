@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 // #60: a custom Primary keeps selected dates, check marks, Segmented and Tree accents readable.
 const source = await readFile(new URL('../systems/idenflu-mono/studio/preferences.js', import.meta.url), 'utf8');
-const packageCss = name => readFile(new URL(`../packages/idenflu-mono-react/src/components/${name}`, import.meta.url), 'utf8');
+const packageCss = name => readFile(new URL(`../packages/react/src/components/${name}`, import.meta.url), 'utf8');
 
 function engine() {
   const styles = new Map(), head = [];

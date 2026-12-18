@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig, normalizePath } from 'vite';
 
-const fonts = normalizePath(fileURLToPath(new URL('../packages/idenflu-mono-react/src/styles/fonts.css', import.meta.url)));
+const fonts = normalizePath(fileURLToPath(new URL('../packages/react/src/styles/fonts.css', import.meta.url)));
 
 export default defineConfig({
   cacheDir: fileURLToPath(new URL('../node_modules/.cache/storybook/vite', import.meta.url)),

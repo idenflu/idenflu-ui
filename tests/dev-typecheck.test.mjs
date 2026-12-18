@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
-const requirePackage = createRequire(resolve(root, 'packages/idenflu-mono-react/package.json'));
+const requirePackage = createRequire(resolve(root, 'packages/react/package.json'));
 const ts = requirePackage('typescript');
 
 test('development studio typecheck resolves the package source and detects invalid public props', () => {
@@ -21,7 +21,7 @@ test('development studio typecheck resolves the package source and detects inval
     ? ts.createSourceFile(file, source, languageVersion, true, ts.ScriptKind.TSX)
     : original(file, languageVersion, ...args);
   const program = ts.createProgram([fixture], parsed.options, host);
-  assert.ok(program.getSourceFile(resolve(root, 'packages/idenflu-mono-react/src/index.ts')), 'package import must resolve to source');
+  assert.ok(program.getSourceFile(resolve(root, 'packages/react/src/index.ts')), 'package import must resolve to source');
   const errors = ts.getPreEmitDiagnostics(program);
   assert.equal(errors.length, 1, ts.formatDiagnostics(errors, { getCanonicalFileName: x => x, getCurrentDirectory: () => root, getNewLine: () => '\n' }));
   assert.equal(errors[0].code, 2322);

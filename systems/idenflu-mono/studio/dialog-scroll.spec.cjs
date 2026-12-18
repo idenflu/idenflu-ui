@@ -2,7 +2,7 @@ const {test, expect} = require('@playwright/test');
 const { readFile } = require('node:fs/promises');
 const { createRequire } = require('node:module');
 const { resolve } = require('node:path');
-const packageRoot = resolve(__dirname, '../../../packages/idenflu-mono-react');
+const packageRoot = resolve(__dirname, '../../../packages/react');
 const requireReact = createRequire(resolve(packageRoot, 'package.json'));
 const { build } = requireReact('esbuild');
 let fixtureScript;

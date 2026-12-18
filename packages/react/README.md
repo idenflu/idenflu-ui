@@ -48,7 +48,7 @@ import '@idenflu/mono-react/normalize.css'; // 선택 사항: 앱 전체에 적�
 import '@idenflu/mono-react/styles.css';
 ```
 
-문서 스튜디오의 레이아웃과 예시 CSS, 워크스페이스 로고 등 샘플 에셋은 패키지에 포함하지 않습니다. 패키지 에셋은 `packages/idenflu-mono-react/assets/`의 폰트·아이콘과 해당 라이선스만 복사합니다.
+문서 스튜디오의 레이아웃과 예시 CSS, 워크스페이스 로고 등 샘플 에셋은 패키지에 포함하지 않습니다. 패키지 에셋은 `packages/react/assets/`의 폰트·아이콘과 해당 라이선스만 복사합니다.
 
 ### 스타일 조정
 

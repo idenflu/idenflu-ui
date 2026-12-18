@@ -5,13 +5,13 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import { componentStyles, componentStyleAddons, documentStyleFiles } from './packages/idenflu-mono-react/scripts/styles.mjs';
+import { componentStyles, componentStyleAddons, documentStyleFiles } from './packages/react/scripts/styles.mjs';
 import { componentStyleFiles, documentStyles } from './systems/idenflu-mono/studio/scripts/styles.mjs';
 import { createCompleteExamples } from './systems/idenflu-mono/studio/scripts/complete-examples.mjs';
 import { packageRequire } from './systems/idenflu-mono/studio/scripts/runtime.mjs';
 
 const root = process.cwd();
-const pkg = resolve(root, 'packages/idenflu-mono-react');
+const pkg = resolve(root, 'packages/react');
 const studio = resolve(root, 'systems/idenflu-mono/studio');
 const generated = resolve(studio, 'dist');
 const { JSDOM } = packageRequire('jsdom');
@@ -80,7 +80,7 @@ function studioDevelopment() {
       return [...styles.map(file => `import ${JSON.stringify(file)};`), `import ${JSON.stringify(resolve(studio, 'app.tsx'))};`].join('\n');
     },
     transform(code, id) {
-      if (id === resolve(pkg, 'src/styles/fonts.css')) return code.replaceAll('./assets/fonts/', '/packages/idenflu-mono-react/assets/fonts/');
+      if (id === resolve(pkg, 'src/styles/fonts.css')) return code.replaceAll('./assets/fonts/', '/packages/react/assets/fonts/');
     },
   };
 }

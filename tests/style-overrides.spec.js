@@ -68,7 +68,7 @@ async function mount(page) {
     section { display:grid; justify-items:start; gap:12px; width:320px; margin-bottom:16px; }
     section > * { width:100%; }
   </style></head><body>${markup}</body></html>`);
-  await page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+  await page.addStyleTag({url:'/packages/react/dist/styles.css'});
   await page.addStyleTag({content:'*, *::before, *::after { transition: none !important; }'});
 }
 const addAppCSS = page => page.addStyleTag({content:appCSS});

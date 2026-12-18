@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { resolve } = require('node:path');
-const { buildSync } = require('../packages/idenflu-mono-react/node_modules/esbuild');
+const { buildSync } = require('../packages/react/node_modules/esbuild');
 const { React, C, h, renderToStaticMarkup } = require('./fixtures/package-style-cases.cjs');
 
 // Issue #28: variant="fill" for DatePicker, DateRangePicker, TimePicker, DateTimePicker and DateTimeRangePicker.
@@ -47,7 +47,7 @@ async function mount(page, testInfo, content) {
     body { margin:0; padding:16px; font:18px/1.6 Georgia,serif; background:var(--canvas); }
     #cases { display:grid; grid-template-columns:repeat(2, 440px); gap:16px; }
   </style></head><body><main id="cases">${content}</main></body></html>`);
-  await page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+  await page.addStyleTag({url:'/packages/react/dist/styles.css'});
   // Assert the settled state of each interaction rather than a 120ms border transition.
   await page.addStyleTag({content:'*, *::before, *::after { transition: none !important; }'});
   await page.locator('html').evaluate((element, theme) => { element.dataset.theme = theme; }, testInfo.project.use.colorScheme);
@@ -289,7 +289,7 @@ test('picker popups keep their style and keyboard behavior when the field is fil
           })),
         ));
       `,
-      resolveDir: resolve(__dirname, '../packages/idenflu-mono-react'),
+      resolveDir: resolve(__dirname, '../packages/react'),
     },
     bundle: true,
     write: false,

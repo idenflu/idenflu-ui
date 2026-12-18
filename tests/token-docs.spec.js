@@ -16,7 +16,7 @@ const rows = name => {
 async function computedColors(page, stylesheets, tokens) {
   await page.goto('/');
   await page.setContent('<!doctype html><html lang="ko"><head></head><body><p>색상 확인</p></body></html>');
-  for (const name of stylesheets) await page.addStyleTag({ url: `/packages/idenflu-mono-react/dist/${name}` });
+  for (const name of stylesheets) await page.addStyleTag({ url: `/packages/react/dist/${name}` });
   const read = theme => page.evaluate(([theme, tokens]) => {
     const root = document.documentElement;
     if (theme === 'dark') root.dataset.theme = 'dark';

@@ -1,10 +1,10 @@
 const { test, expect } = require('@playwright/test');
-const { buildSync } = require('../packages/idenflu-mono-react/node_modules/esbuild');
+const { buildSync } = require('../packages/react/node_modules/esbuild');
 const { resolve } = require('node:path');
 
 // #60: a custom Primary from the Studio screen settings, previewed live and applied as copied CSS
 // next to the public styles.css only, keeps marks, selected dates and selected accents readable.
-const packageDirectory = resolve(__dirname, '../packages/idenflu-mono-react');
+const packageDirectory = resolve(__dirname, '../packages/react');
 const preferences = resolve(__dirname, '../systems/idenflu-mono/studio/preferences.js');
 const script = buildSync({
   stdin: { resolveDir: packageDirectory, contents: `
@@ -33,7 +33,7 @@ async function mount(page, theme, css = '') {
     body { margin:0; padding:16px; background:var(--canvas); color:var(--text); }
     #cases { display:grid; gap:16px; max-width:480px; }
   </style></head><body><main id="cases"></main></body></html>`);
-  await page.addStyleTag({ url: '/packages/idenflu-mono-react/dist/styles.css' });
+  await page.addStyleTag({ url: '/packages/react/dist/styles.css' });
   if (css) await page.addStyleTag({ content: css });
   await page.addScriptTag({ content: script });
   await page.getByRole('button', { name: /달력/ }).click();

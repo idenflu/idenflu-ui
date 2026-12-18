@@ -23,7 +23,7 @@
 
 ```sh
 npm test                                    # 표본 타입 검사 포함
-npm --prefix packages/idenflu-mono-react run build
+npm --prefix packages/react run build
 npm run test:visual
 ```
 

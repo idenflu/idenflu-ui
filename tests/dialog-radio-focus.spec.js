@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { buildSync } = require('../packages/idenflu-mono-react/node_modules/esbuild');
+const { buildSync } = require('../packages/react/node_modules/esbuild');
 const { resolve } = require('node:path');
 
 // A standalone app with only the public package: an opener and a Dialog or Drawer
@@ -27,7 +27,7 @@ const fixture = buildSync({
       const root = createRoot(document.getElementById('fixture'));
       window.renderCase = options => root.render(h(Case, {key:JSON.stringify(options), ...options}));
     `,
-    resolveDir: resolve(__dirname, '../packages/idenflu-mono-react'),
+    resolveDir: resolve(__dirname, '../packages/react'),
   },
   bundle: true, write: false, format: 'iife', platform: 'browser', target: 'es2020',
 });
@@ -35,7 +35,7 @@ const fixture = buildSync({
 async function open(page, options) {
   await page.goto('/');
   await page.setContent('<!doctype html><html lang="ko"><head></head><body><div id="fixture"></div></body></html>');
-  await page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+  await page.addStyleTag({url:'/packages/react/dist/styles.css'});
   await page.addScriptTag({content:fixture.outputFiles[0].text});
   await page.evaluate(options => window.renderCase(options), options);
   const opener = page.getByRole('button', {name:'열기', exact:true});

@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const documents = require('../systems/idenflu-mono/studio/routes.json');
-const sprite = readFileSync(resolve(__dirname, '../packages/idenflu-mono-react/assets/icons/icons.svg'), 'utf8');
+const sprite = readFileSync(resolve(__dirname, '../packages/react/assets/icons/icons.svg'), 'utf8');
 const iconNames = [...sprite.matchAll(/<symbol\b[^>]*\bid="([^"]+)"/g)].map(match => match[1]).sort();
 
 test('every route has one heading and no page overflow', {tag:'@mobile'}, async ({ page }, testInfo) => {

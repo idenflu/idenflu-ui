@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { buildSync } = require('../packages/idenflu-mono-react/node_modules/esbuild');
+const { buildSync } = require('../packages/react/node_modules/esbuild');
 const { resolve } = require('node:path');
 
 // A standalone save form with only the public package. The request settles when
@@ -26,7 +26,7 @@ const fixture = buildSync({
       }
       createRoot(document.getElementById('fixture')).render(h(Save));
     `,
-    resolveDir: resolve(__dirname, '../packages/idenflu-mono-react'),
+    resolveDir: resolve(__dirname, '../packages/react'),
   },
   bundle: true, write: false, format: 'iife', platform: 'browser', target: 'es2020',
 });
@@ -34,7 +34,7 @@ const fixture = buildSync({
 async function mount(page, theme = 'light') {
   await page.goto('/');
   await page.setContent(`<!doctype html><html lang="ko" data-theme="${theme}"><head></head><body><div id="fixture"></div></body></html>`);
-  await page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+  await page.addStyleTag({url:'/packages/react/dist/styles.css'});
   await page.addScriptTag({content:fixture.outputFiles[0].text});
   const save = page.getByRole('button', {name:'저장하기', exact:true});
   await expect(save).toBeVisible();

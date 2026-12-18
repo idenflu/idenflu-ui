@@ -37,12 +37,12 @@ jobs:
           cache: npm
           cache-dependency-path: |
             package-lock.json
-            packages/idenflu-mono-react/package-lock.json
+            packages/react/package-lock.json
       - name: Install studio dependencies
         run: npm ci
       - name: Install React dependencies
         run: npm ci
-        working-directory: packages/idenflu-mono-react
+        working-directory: packages/react
       - name: Check source files
         run: npm run check
       - name: Resolve published package version

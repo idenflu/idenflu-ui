@@ -8,9 +8,9 @@ import { fileURLToPath } from 'node:url';
 import { verifyInstalledPackage } from './package-consumer.mjs';
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const source = resolve(repository, 'packages/idenflu-mono-react');
+const source = resolve(repository, 'packages/react');
 const temporary = await realpath(await mkdtemp(join(tmpdir(), 'mono-package-isolation-')));
-const isolated = join(temporary, 'packages/idenflu-mono-react');
+const isolated = join(temporary, 'packages/react');
 const ignored = new Set(['node_modules', 'dist', 'test-results']);
 
 try {

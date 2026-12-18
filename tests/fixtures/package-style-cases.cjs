@@ -1,6 +1,6 @@
-const React = require('../../packages/idenflu-mono-react/node_modules/react');
-const { renderToStaticMarkup } = require('../../packages/idenflu-mono-react/node_modules/react-dom/server');
-const C = require('../../packages/idenflu-mono-react/dist/index.cjs');
+const React = require('../../packages/react/node_modules/react');
+const { renderToStaticMarkup } = require('../../packages/react/node_modules/react-dom/server');
+const C = require('../../packages/react/dist/index.cjs');
 const h = React.createElement;
 const noop = () => {};
 const options = [{value:'one',label:'디자인'}, {value:'two',label:'개발'}];

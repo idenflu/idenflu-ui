@@ -1,6 +1,6 @@
 # React 컴포넌트 참조
 
-설치와 스타일 설정은 [React 패키지 README](../../packages/idenflu-mono-react/README.md), 앱 적용과 HTML 마이그레이션은 [프로젝트 적용 가이드](../guides/consumer-guide.md)를 확인합니다.
+설치와 스타일 설정은 [React 패키지 README](../../packages/react/README.md), 앱 적용과 HTML 마이그레이션은 [프로젝트 적용 가이드](../guides/consumer-guide.md)를 확인합니다.
 
 ## 목차
 

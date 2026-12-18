@@ -1,15 +1,15 @@
 import type { ComponentProps, CSSProperties } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button } from "../../packages/idenflu-mono-react/src/components/button/Button";
-import { Icon } from "../../packages/idenflu-mono-react/src/components/icon/Icon";
-import buttonStyles from "../../packages/idenflu-mono-react/src/components/button/button.css?inline";
-import iconStyles from "../../packages/idenflu-mono-react/src/components/icon/icon.css?inline";
-import spinnerStyles from "../../packages/idenflu-mono-react/src/components/spinner/spinner.css?inline";
-import normalize from "../../packages/idenflu-mono-react/src/styles/normalize.css?inline";
-import fonts from "../../packages/idenflu-mono-react/src/styles/fonts.css?inline";
-import colors from "../../packages/idenflu-mono-react/src/styles/colors.css?inline";
-import shared from "../../packages/idenflu-mono-react/src/styles/shared.css?inline";
-import space from "../../packages/idenflu-mono-react/src/styles/space.css?inline";
+import { Button } from "../../packages/react/src/components/button/Button";
+import { Icon } from "../../packages/react/src/components/icon/Icon";
+import buttonStyles from "../../packages/react/src/components/button/button.css?inline";
+import iconStyles from "../../packages/react/src/components/icon/icon.css?inline";
+import spinnerStyles from "../../packages/react/src/components/spinner/spinner.css?inline";
+import normalize from "../../packages/react/src/styles/normalize.css?inline";
+import fonts from "../../packages/react/src/styles/fonts.css?inline";
+import colors from "../../packages/react/src/styles/colors.css?inline";
+import shared from "../../packages/react/src/styles/shared.css?inline";
+import space from "../../packages/react/src/styles/space.css?inline";
 
 type Args = Pick<
   ComponentProps<typeof Button>,

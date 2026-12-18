@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { createRequire } = require('node:module');
 const { dirname, resolve } = require('node:path');
-const packageRoot = resolve(__dirname, '../../packages/idenflu-mono-react');
+const packageRoot = resolve(__dirname, '../../packages/react');
 const requirePackage = createRequire(resolve(packageRoot, 'package.json'));
 let script;
 
@@ -25,11 +25,11 @@ test('representative components retain their reviewed appearance', async ({ page
   await page.goto('/');
   // Public package entries only: optional normalize.css and the recommended styles.css.
   await page.setContent(`<!doctype html><html lang="ko" data-theme="${testInfo.project.name}"><head><meta charset="utf-8">
-    <link rel="stylesheet" href="/packages/idenflu-mono-react/dist/normalize.css">
-    <link rel="stylesheet" href="/packages/idenflu-mono-react/dist/styles.css">
+    <link rel="stylesheet" href="/packages/react/dist/normalize.css">
+    <link rel="stylesheet" href="/packages/react/dist/styles.css">
     <style>
-      @font-face {font-family:VisualPretendard;src:url('/packages/idenflu-mono-react/assets/fonts/Pretendard-Regular.woff2')}
-      @font-face {font-family:VisualPretendard;src:url('/packages/idenflu-mono-react/assets/fonts/Pretendard-SemiBold.woff2');font-weight:600}
+      @font-face {font-family:VisualPretendard;src:url('/packages/react/assets/fonts/Pretendard-Regular.woff2')}
+      @font-face {font-family:VisualPretendard;src:url('/packages/react/assets/fonts/Pretendard-SemiBold.woff2');font-weight:600}
       :root {--font-family-body:VisualPretendard,sans-serif}
       #sheet {width:1000px;padding:28px;background:var(--canvas);color:var(--text)}
       h1 {font-size:24px;line-height:32px;margin:0 0 24px} h2 {font-size:16px;line-height:24px;margin:0 0 16px}

@@ -3,7 +3,7 @@ const { packageStyleLinks } = require('../../../tests/package-styles.cjs');
 const { createRequire } = require('node:module');
 const { resolve } = require('node:path');
 
-const packageRoot = resolve(__dirname, '../../../packages/idenflu-mono-react');
+const packageRoot = resolve(__dirname, '../../../packages/react');
 const { build } = createRequire(resolve(packageRoot, 'package.json'))('esbuild');
 
 let fixtureScript;

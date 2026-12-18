@@ -5,11 +5,11 @@ import { execFileSync } from 'node:child_process';
 import { documentStyles } from './styles.mjs';
 import { checkTokenDocumentation, readColorSources } from './sync-token-docs.mjs';
 import { checkStudioGuide } from './sync-studio-guide.mjs';
-import { checkPackageStyles, checkStyleAssets, checkStyleTokens } from '../packages/idenflu-mono-react/scripts/check-styles.mjs';
+import { checkPackageStyles, checkStyleAssets, checkStyleTokens } from '../packages/react/scripts/check-styles.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const system = resolve(root, 'systems/idenflu-mono');
-const packageRoot = resolve(root, 'packages/idenflu-mono-react');
+const packageRoot = resolve(root, 'packages/react');
 const studio = resolve(system, 'studio');
 const html = await readFile(resolve(system, 'index.html'), 'utf8');
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);

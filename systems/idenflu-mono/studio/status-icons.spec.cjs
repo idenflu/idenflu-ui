@@ -1,7 +1,7 @@
 const {test,expect}=require('@playwright/test');
-const React=require('../../../packages/idenflu-mono-react/node_modules/react');
-const {renderToStaticMarkup}=require('../../../packages/idenflu-mono-react/node_modules/react-dom/server');
-const icons=require('../../../packages/idenflu-mono-react/dist/icons/index.cjs');
+const React=require('../../../packages/react/node_modules/react');
+const {renderToStaticMarkup}=require('../../../packages/react/node_modules/react-dom/server');
+const icons=require('../../../packages/react/dist/icons/index.cjs');
 const base='/systems/idenflu-mono/index.html#/';
 // Status badges render the public SVG icon components, which carry no name class. Compare their shapes with
 // the same components rendered from @idenflu/mono-react/icons, e.g. circle-dashed -> CircleDashedIcon.

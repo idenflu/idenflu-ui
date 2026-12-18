@@ -13,28 +13,28 @@
     "resolveJsonModule": true,
     "paths": {
       "@idenflu/mono-react": [
-        "../../../packages/idenflu-mono-react/dist/index.d.ts"
+        "../../../packages/react/dist/index.d.ts"
       ],
       "@idenflu/mono-react/icons": [
-        "../../../packages/idenflu-mono-react/dist/icons/index.d.ts"
+        "../../../packages/react/dist/icons/index.d.ts"
       ],
       "react": [
-        "../../../packages/idenflu-mono-react/node_modules/@types/react"
+        "../../../packages/react/node_modules/@types/react"
       ],
       "react/*": [
-        "../../../packages/idenflu-mono-react/node_modules/@types/react/*"
+        "../../../packages/react/node_modules/@types/react/*"
       ],
       "react-dom": [
-        "../../../packages/idenflu-mono-react/node_modules/@types/react-dom"
+        "../../../packages/react/node_modules/@types/react-dom"
       ],
       "react-dom/*": [
-        "../../../packages/idenflu-mono-react/node_modules/@types/react-dom/*"
+        "../../../packages/react/node_modules/@types/react-dom/*"
       ],
       "@idenflu/mono-react/package.json": [
-        "../../../packages/idenflu-mono-react/package.json"
+        "../../../packages/react/package.json"
       ]
     },
-    "typeRoots": ["../../../packages/idenflu-mono-react/node_modules/@types"]
+    "typeRoots": ["../../../packages/react/node_modules/@types"]
   },
   "include": [
     "./app.tsx",

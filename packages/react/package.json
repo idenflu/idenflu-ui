@@ -7,7 +7,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/idenflu/idenflu-design-system-studio.git",
-    "directory": "packages/idenflu-mono-react"
+    "directory": "packages/react"
   },
   "files": [
     "dist"

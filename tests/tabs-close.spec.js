@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { resolve } = require('node:path');
-const { buildSync } = require('../packages/idenflu-mono-react/node_modules/esbuild');
+const { buildSync } = require('../packages/react/node_modules/esbuild');
 
 // Issue #38: a tablist may own only tabs, so each closable tab has one visible, named close button
 // beside the tablist. The same component is rendered on the server first and hydrated later, so the
@@ -32,7 +32,7 @@ const bundle = buildSync({
       container.innerHTML = renderToString(app);
       window.hydrateTabs = () => new Promise(done => { hydrateRoot(container, app); requestAnimationFrame(() => requestAnimationFrame(done)); });
     `,
-    resolveDir: resolve(__dirname, '../packages/idenflu-mono-react'),
+    resolveDir: resolve(__dirname, '../packages/react'),
   },
   bundle: true,
   write: false,
@@ -45,7 +45,7 @@ async function mount(page, testInfo) {
     #horizontal-case { width:min(280px, calc(100vw - 32px)); margin-bottom:24px; }
     #vertical-case { width:min(480px, calc(100vw - 32px)); }
   </style></head><body><main id="tabs-fixture"></main></body></html>`);
-  await page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+  await page.addStyleTag({url:'/packages/react/dist/styles.css'});
   await page.locator('html').evaluate((element, theme) => { element.dataset.theme = theme; }, testInfo.project.use.colorScheme);
   await page.addScriptTag({content:bundle.outputFiles[0].text});
   await page.evaluate(() => document.fonts.ready);

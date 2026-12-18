@@ -10,11 +10,11 @@
     "noEmit": true,
     "forceConsistentCasingInFileNames": true,
     "paths": {
-      "@idenflu/mono-react": ["../../packages/idenflu-mono-react/src/index.ts"],
-      "react": ["../../packages/idenflu-mono-react/node_modules/@types/react"],
-      "react/*": ["../../packages/idenflu-mono-react/node_modules/@types/react/*"],
-      "react-dom": ["../../packages/idenflu-mono-react/node_modules/@types/react-dom"],
-      "react-dom/*": ["../../packages/idenflu-mono-react/node_modules/@types/react-dom/*"]
+      "@idenflu/mono-react": ["../../packages/react/src/index.ts"],
+      "react": ["../../packages/react/node_modules/@types/react"],
+      "react/*": ["../../packages/react/node_modules/@types/react/*"],
+      "react-dom": ["../../packages/react/node_modules/@types/react-dom"],
+      "react-dom/*": ["../../packages/react/node_modules/@types/react-dom/*"]
     },
     "types": []
   },

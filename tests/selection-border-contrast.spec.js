@@ -1,11 +1,11 @@
 const { test, expect } = require('@playwright/test');
-const { buildSync } = require('../packages/idenflu-mono-react/node_modules/esbuild');
+const { buildSync } = require('../packages/react/node_modules/esbuild');
 const { resolve } = require('node:path');
 
 // #63: unchecked Checkbox and Radio outlines keep 3:1 against their face and whatever row or
 // menu state sits behind them, with only the public styles.css loaded.
 const script = buildSync({
-  stdin: { resolveDir: resolve(__dirname, '../packages/idenflu-mono-react'), contents: `
+  stdin: { resolveDir: resolve(__dirname, '../packages/react'), contents: `
     import {createElement as h} from 'react';
     import {createRoot} from 'react-dom/client';
     import {Checkbox, DataGrid, MultiSelect, Radio} from './dist/index.js';
@@ -32,7 +32,7 @@ async function mount(page, theme) {
     body { margin:0; padding:16px; background:var(--canvas); color:var(--text); }
     #cases { display:grid; gap:24px; max-width:640px; }
   </style></head><body><main id="cases"></main></body></html>`);
-  await page.addStyleTag({ url: '/packages/idenflu-mono-react/dist/styles.css' });
+  await page.addStyleTag({ url: '/packages/react/dist/styles.css' });
   await page.addScriptTag({ content: script });
   await expect(page.getByRole('group', { name: '프로젝트 목록', exact: true })).toBeVisible();
   // Composites every background layer under an element to opaque sRGB.

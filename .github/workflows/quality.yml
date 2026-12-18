@@ -25,18 +25,18 @@ jobs:
           cache: npm
           cache-dependency-path: |
             package-lock.json
-            packages/idenflu-mono-react/package-lock.json
+            packages/react/package-lock.json
       - run: npm ci
       - run: npm ci
-        working-directory: packages/idenflu-mono-react
+        working-directory: packages/react
       - run: npm run check
       - run: npm run typecheck
-        working-directory: packages/idenflu-mono-react
+        working-directory: packages/react
       - run: npm test
       # The site build produces the public React package used by all remaining checks.
       - run: npm run build
       - run: npm run test:unit
-        working-directory: packages/idenflu-mono-react
+        working-directory: packages/react
       - run: npm run studio:check
       - run: npm run check:api
       - run: npm run test:studio

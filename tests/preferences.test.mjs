@@ -518,7 +518,7 @@ function assertReadableButtonRule(rule, label) {
 
 // #44: generated rules set public tokens. button.css reads them first and only declares private --_button-* values.
 test('Button styles still read the public tokens that generated preference rules override', async () => {
-  const css = await readFile(new URL('../packages/idenflu-mono-react/src/components/button/button.css', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../packages/react/src/components/button/button.css', import.meta.url), 'utf8');
   assert.match(css, /\.idsButton-primary \{[^}]*--_button-bg: var\(--button-bg, var\(--primary\)\);/);
   assert.match(css, /\.idsButton-primary \{[^}]*--_button-bg-hover: var\(--button-bg-hover, var\(--primary-hover\)\);/);
   assert.match(css, /\.idsButton-primary \{[^}]*--_button-bg-pressed: var\(--button-bg-pressed, var\(--primary-pressed\)\);/);

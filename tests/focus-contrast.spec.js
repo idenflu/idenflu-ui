@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { buildSync } = require('../packages/idenflu-mono-react/node_modules/esbuild');
+const { buildSync } = require('../packages/react/node_modules/esbuild');
 const { resolve } = require('node:path');
 const { React, C, h, renderToStaticMarkup } = require('./fixtures/package-style-cases.cjs');
 
@@ -12,7 +12,7 @@ async function mount(page, testInfo, markup) {
     *, *::before, *::after { transition:none !important; animation:none !important; }
     #cases { display:grid; justify-items:start; gap:12px; padding:16px; background:var(--canvas); color:var(--text); }
   </style></head><body><main id="cases">${markup}</main></body></html>`);
-  await page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+  await page.addStyleTag({url:'/packages/react/dist/styles.css'});
   const theme = testInfo.project.use.colorScheme;
   await page.locator('html').evaluate((element, value) => { element.dataset.theme = value; }, theme);
   return theme;
@@ -151,11 +151,11 @@ test('the selected calendar day keeps a visible keyboard focus ring', {tag:'@the
     bundle:true, write:false, platform:'browser', format:'iife', logLevel:'silent',
     // Resolve one React copy even when the repository root also installs React.
     alias:{
-      '@idenflu/mono-react':resolve(__dirname, '../packages/idenflu-mono-react/dist/index.js'),
-      react:resolve(__dirname, '../packages/idenflu-mono-react/node_modules/react'),
-      'react-dom':resolve(__dirname, '../packages/idenflu-mono-react/node_modules/react-dom'),
+      '@idenflu/mono-react':resolve(__dirname, '../packages/react/dist/index.js'),
+      react:resolve(__dirname, '../packages/react/node_modules/react'),
+      'react-dom':resolve(__dirname, '../packages/react/node_modules/react-dom'),
     },
-    nodePaths:[resolve(__dirname, '../packages/idenflu-mono-react/node_modules')],
+    nodePaths:[resolve(__dirname, '../packages/react/node_modules')],
   });
   await page.addScriptTag({content:bundle.outputFiles[0].text});
   const tokens = await resolveColors(page, ['focus', 'primary']);

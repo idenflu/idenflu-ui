@@ -12,7 +12,7 @@ npm run build
 
 `npm run build`는 React 패키지를 빌드한 뒤 `dist/`에 갤러리와 정식 모노 문서를 생성합니다. 폴더 전체를 정적 호스팅에 배포합니다. React 문서·CSS·테마·설정은 내용 기반 해시를 사용하며 `dist/systems/idenflu-mono/manifest.json`에서 파일명을 확인합니다. 폰트·아이콘과 라이선스도 함께 복사합니다.
 
-컴포넌트 구현·스타일은 `packages/idenflu-mono-react/src/components/`와 `src/styles/`, 공유 에셋 원본은 `packages/idenflu-mono-react/assets/`, 문서 코드·스타일·샘플 에셋 원본은 `systems/idenflu-mono/studio/`에 있습니다. 문서 빌드는 공개 패키지의 `dist/assets/`와 `studio/assets/`를 합쳐 생성된 공개 `systems/idenflu-mono/assets/` 경로로 제공합니다. 로컬 `docs-dist/`와 공개 `assets/`는 Git에서 제외하며 원본을 수정한 뒤 다시 빌드합니다.
+컴포넌트 구현·스타일은 `packages/react/src/components/`와 `src/styles/`, 공유 에셋 원본은 `packages/react/assets/`, 문서 코드·스타일·샘플 에셋 원본은 `systems/idenflu-mono/studio/`에 있습니다. 문서 빌드는 공개 패키지의 `dist/assets/`와 `studio/assets/`를 합쳐 생성된 공개 `systems/idenflu-mono/assets/` 경로로 제공합니다. 로컬 `docs-dist/`와 공개 `assets/`는 Git에서 제외하며 원본을 수정한 뒤 다시 빌드합니다.
 
 이전 manifest의 `files.runtime`과 `files.styles`는 제거했으며, 문서용 스타일은 `files.docsComponents`와 `files.docsStyles`를 사용합니다. 앱에서 재사용할 때는 React 패키지를 설치합니다.
 
@@ -49,13 +49,13 @@ git switch dev
 
 ## React 패키지 게시
 
-로컬에서 게시 전 설치 검사를 재현하려면 루트와 `packages/idenflu-mono-react/`의 의존성을 설치한 뒤 다음 명령을 사용합니다. 정식 게시에는 [대상 커밋의 품질 검사](testing.md#품질-ci) 결과를 사용합니다.
+로컬에서 게시 전 설치 검사를 재현하려면 루트와 `packages/react/`의 의존성을 설치한 뒤 다음 명령을 사용합니다. 정식 게시에는 [대상 커밋의 품질 검사](testing.md#품질-ci) 결과를 사용합니다.
 
 ```sh
 npm run test:package-isolation -- --release
 ```
 
-빌드 결과에 ESM·CommonJS, TypeScript 선언, 개별 React 아이콘과 참조하는 에셋 및 에셋 라이선스가 포함됩니다. CSS는 `styles.css`와 `normalize.css`를 공개 경로로 제공합니다. `base.css`, `tokens.css`, `fields.css`, `theme.css`, `reset.css`는 `styles.css`에 합치지 않는 제거 예정 산출물로 같은 공개 경로에 따로 복사합니다. 개발 시 참조 대상은 [deprecated 스타일](deprecated-styles.md)을 따릅니다. 에셋은 `packages/idenflu-mono-react/assets/`에서 복사합니다.
+빌드 결과에 ESM·CommonJS, TypeScript 선언, 개별 React 아이콘과 참조하는 에셋 및 에셋 라이선스가 포함됩니다. CSS는 `styles.css`와 `normalize.css`를 공개 경로로 제공합니다. `base.css`, `tokens.css`, `fields.css`, `theme.css`, `reset.css`는 `styles.css`에 합치지 않는 제거 예정 산출물로 같은 공개 경로에 따로 복사합니다. 개발 시 참조 대상은 [deprecated 스타일](deprecated-styles.md)을 따릅니다. 에셋은 `packages/react/assets/`에서 복사합니다.
 
 1. `main`의 게시 대상 커밋에서 **Design system quality** 성공을 확인합니다.
 2. [Publish React package](https://github.com/idenflu/idenflu-design-system-studio/actions/workflows/publish-react.yml) → **Run workflow**에서 `main`과 **버전 유형** 하나를 선택합니다. 직전 버전이 `0.16.0`이면 `patch`는 `0.16.1`, `minor`는 `0.17.0`, `major`는 `1.0.0`입니다.
@@ -96,4 +96,4 @@ Pages는 `main` 푸시와 수동 실행 외에 패키지 게시 워크플로가 
 
 동시에 한 건만 진행합니다. 복구가 끝난 뒤 추가 변경을 게시하려면 새 실행을 시작합니다. `npm run test:release`는 임시 로컬 Git 저장소와 모의 레지스트리로 전환·연속 게시·실패·재시도를 검증합니다. 실제 게시 권한은 필요하지 않습니다.
 
-설치·레지스트리 인증은 [패키지 README](../../packages/idenflu-mono-react/README.md)를 확인합니다.
+설치·레지스트리 인증은 [패키지 README](../../packages/react/README.md)를 확인합니다.

@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { React, C, h, renderToStaticMarkup } = require('./fixtures/package-style-cases.cjs');
-const { buildSync } = require('../packages/idenflu-mono-react/node_modules/esbuild');
+const { buildSync } = require('../packages/react/node_modules/esbuild');
 const { resolve } = require('node:path');
 
 // Mounts on a host page whose serif body text would leak into components that rely on legacy classes.
@@ -10,7 +10,7 @@ async function mount(page, testInfo, content) {
     body { font:18px/1.6 Georgia,serif; background:#fff4e5; color:#353535; }
     #cases { display:grid; gap:24px; width:min(760px, calc(100vw - 32px)); }
   </style></head><body><main id="cases">${content}</main></body></html>`);
-  await page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+  await page.addStyleTag({url:'/packages/react/dist/styles.css'});
   await page.locator('html').evaluate((element, theme) => { element.dataset.theme = theme; }, testInfo.project.use.colorScheme);
   await page.evaluate(async () => { document.body.getBoundingClientRect(); await document.fonts.ready; });
 }
@@ -44,7 +44,7 @@ test('DataState search and action match standalone TextField and Button in every
           ),
         ));
       `,
-      resolveDir: resolve(__dirname, '../packages/idenflu-mono-react'),
+      resolveDir: resolve(__dirname, '../packages/react'),
     },
     bundle: true,
     write: false,

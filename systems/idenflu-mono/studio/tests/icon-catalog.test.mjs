@@ -9,7 +9,7 @@ const javascript=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKin
 const catalog=await import(`data:text/javascript;base64,${Buffer.from(javascript).toString('base64')}`);
 const {allIconsCategory,fallbackIconCategory,iconCategoryLabels,iconCategoriesOf,iconDescriptions,facilityLogisticsIconGroups,filterIcons}=catalog;
 
-const sprite=await readFile(new URL('../../../../packages/idenflu-mono-react/assets/icons/icons.svg',import.meta.url),'utf8');
+const sprite=await readFile(new URL('../../../../packages/react/assets/icons/icons.svg',import.meta.url),'utf8');
 const names=[...sprite.matchAll(/<symbol\b[^>]*?\sid="([a-z0-9-]+)"/g)].map(match=>match[1]).sort();
 const componentOf=name=>name.split('-').map(part=>part[0].toUpperCase()+part.slice(1)).join('')+'Icon';
 const items=names.map(name=>({name,component:componentOf(name)}));

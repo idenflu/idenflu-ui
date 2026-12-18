@@ -17,7 +17,7 @@ export async function build(destination = resolve(project, 'dist'), published = 
   const source = resolve(project, 'systems/idenflu-mono');
   const output = resolve(destination, 'systems/idenflu-mono');
   const html = await readFile(resolve(source, 'index.html'), 'utf8');
-  const reactRoot = resolve(project, 'packages/idenflu-mono-react');
+  const reactRoot = resolve(project, 'packages/react');
   await execFileAsync(process.execPath, [resolve(reactRoot, 'scripts/build.mjs')], { cwd: reactRoot });
   await rm(destination, { recursive: true, force: true });
   await mkdir(output, { recursive: true });

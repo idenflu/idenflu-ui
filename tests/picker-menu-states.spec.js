@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { resolve } = require('node:path');
-const { buildSync } = require('../packages/idenflu-mono-react/node_modules/esbuild');
+const { buildSync } = require('../packages/react/node_modules/esbuild');
 
 // #46–#49: selected, range, hover and keyboard focus states of the date and time pickers and DropdownMenu.
 // Colors are read from the rendered page, first with only the public styles.css as a consumer app loads it
@@ -75,7 +75,7 @@ function fixture() {
             showSeconds:true, secondStep:5, defaultValue:['2026-11-12T14:30:15', '2026-11-16T18:00:00']}),
         ));
       `,
-      resolveDir:resolve(__dirname, '../packages/idenflu-mono-react'),
+      resolveDir:resolve(__dirname, '../packages/react'),
     },
     bundle:true,
     write:false,
@@ -94,7 +94,7 @@ async function mountPackage(page, testInfo, colorScheme = 'normal') {
     body { margin:0; padding:12px; background:var(--canvas); color:var(--text); }
     #fixture { display:grid; gap:16px; max-width:560px; }
   </style></head><body><button type="button" id="app-button">앱 버튼</button><main id="fixture"></main></body></html>`);
-  await page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+  await page.addStyleTag({url:'/packages/react/dist/styles.css'});
   await page.locator('html').evaluate((element, theme) => { element.dataset.theme = theme; }, testInfo.project.use.colorScheme);
   await page.addScriptTag({content:fixture()});
   await page.evaluate(() => document.fonts.ready);

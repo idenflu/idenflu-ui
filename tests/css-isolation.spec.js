@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { addPackageStyles } = require('./package-styles.cjs');
-const React = require('../packages/idenflu-mono-react/node_modules/react');
-const { renderToStaticMarkup } = require('../packages/idenflu-mono-react/node_modules/react-dom/server');
+const React = require('../packages/react/node_modules/react');
+const { renderToStaticMarkup } = require('../packages/react/node_modules/react-dom/server');
 
 const host = `<style>
   body { font-family:Georgia,serif; font-size:18px; line-height:1.6; color:#353535; background:#fff4e5; }
@@ -44,7 +44,7 @@ test('component CSS preserves the host page and native controls in both themes',
 });
 
 test('React components keep their geometry without the optional document reset', async ({ page }) => {
-  const { Button, TextField, Card, CardTitle, CardDescription, Tabs } = require('../packages/idenflu-mono-react/dist/index.cjs');
+  const { Button, TextField, Card, CardTitle, CardDescription, Tabs } = require('../packages/react/dist/index.cjs');
   await setup(page);
   const before = await hostMetrics(page);
   const markup = renderToStaticMarkup(React.createElement(React.Fragment, null,
@@ -77,7 +77,7 @@ test('React components keep their geometry without the optional document reset',
 });
 
 test('Chip keeps its size and typography without the optional document reset', async ({ page }) => {
-  const { Chip } = require('../packages/idenflu-mono-react/dist/index.cjs');
+  const { Chip } = require('../packages/react/dist/index.cjs');
   await setup(page);
   const markup = renderToStaticMarkup(React.createElement(React.Fragment, null,
     ...['sm', 'md', 'lg'].map(size => React.createElement(Chip, { key: size, size }, size)),
@@ -93,7 +93,7 @@ test('Chip keeps its size and typography without the optional document reset', a
 });
 
 test('Chip hover shows a border on enabled unpressed actions and a background only on the remove button', { tag: '@theme' }, async ({ page }, testInfo) => {
-  const { Chip } = require('../packages/idenflu-mono-react/dist/index.cjs');
+  const { Chip } = require('../packages/react/dist/index.cjs');
   const colors = ['neutral', 'primary', 'secondary', 'success', 'warning', 'danger'];
   await setup(page);
   const markup = renderToStaticMarkup(React.createElement(React.Fragment, null,
@@ -181,7 +181,7 @@ test('Chip hover shows a border on enabled unpressed actions and a background on
 });
 
 test('pressed styles apply to ordinary Chip buttons while closable Chip keeps its label colors', { tag: '@theme' }, async ({ page }, testInfo) => {
-  const { Chip } = require('../packages/idenflu-mono-react/dist/index.cjs');
+  const { Chip } = require('../packages/react/dist/index.cjs');
   const palette = { neutral:'--primary-lightest', primary:'--primary', secondary:'--secondary-darkest', success:'--success', warning:'--warning', danger:'--danger' };
   await setup(page);
   const markup = renderToStaticMarkup(React.createElement(React.Fragment, null,
@@ -224,7 +224,7 @@ test('pressed styles apply to ordinary Chip buttons while closable Chip keeps it
 
 test('document reset is an explicit opt-in for applications adopting the whole system', async ({ page }) => {
   await setup(page);
-  await page.addStyleTag({ url: '/packages/idenflu-mono-react/dist/reset.css' });
+  await page.addStyleTag({ url: '/packages/react/dist/reset.css' });
   await addPackageStyles(page);
   await expect(page.locator('html')).toHaveCSS('font-size', '14px');
   await expect(page.locator('#host a')).toHaveCSS('text-decoration-line', 'none');
@@ -233,7 +233,7 @@ test('document reset is an explicit opt-in for applications adopting the whole s
 
 for (const variant of ['default', 'divided']) {
   test(`${variant} dialog sections keep spacing and aligned actions with only package CSS`, {tag:['@theme','@mobile']}, async ({ page }, testInfo) => {
-    const { Dialog, DialogTitle, DialogContent, DialogActions, Button } = require('../packages/idenflu-mono-react/dist/index.cjs');
+    const { Dialog, DialogTitle, DialogContent, DialogActions, Button } = require('../packages/react/dist/index.cjs');
     await setup(page);
     const before = await hostMetrics(page);
     const markup = renderToStaticMarkup(React.createElement(Dialog, {
@@ -284,7 +284,7 @@ for (const variant of ['default', 'divided']) {
 }
 
 test('Tabs use shared control sizing and orientation styles with only package CSS', {tag:['@theme','@mobile']}, async ({page}, testInfo) => {
-  const { Tabs } = require('../packages/idenflu-mono-react/dist/index.cjs');
+  const { Tabs } = require('../packages/react/dist/index.cjs');
   await setup(page);
   const items = [
     {value:'one', label:'첫 번째 업무 화면', content:'첫 화면', closable:true},
