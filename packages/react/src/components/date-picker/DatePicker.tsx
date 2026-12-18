@@ -4,6 +4,7 @@ import { Icon } from "../icon/Icon";
 import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
+import { useFormReset } from "../../shared/use-form-reset";
 import { useOutsidePress } from "../../shared/use-outside-press";
 import {
   pickerPopupStyle,
@@ -151,24 +152,12 @@ function DateWidget({
   React.useEffect(() => {
     if (disabled || readOnly) setOpen(false);
   }, [disabled, readOnly]);
-  React.useEffect(() => {
-    const form = startRef.current?.form;
-    if (!form) return;
-    let active = true;
-    const reset = (event: Event) => {
-      queueMicrotask(() => {
-        if (!active || event.defaultPrevented) return;
-        if (!values) setDraft([initial[0] ?? "", initial[1] ?? ""]);
-        setError("");
-        setOpen(false);
-      });
-    };
-    form.addEventListener("reset", reset);
-    return () => {
-      active = false;
-      form.removeEventListener("reset", reset);
-    };
-  }, [values?.[0], values?.[1], initial[0], initial[1]]);
+  // A parent value stays in place; otherwise reset restores the latest default.
+  useFormReset(startRef, () => {
+    if (!values) setDraft([initial[0] ?? "", initial[1] ?? ""]);
+    setError("");
+    setOpen(false);
+  });
   const parsed = draft.map(parseDate);
   const validPair = (pair: [string, string]): DateProblem => {
     const a = parseDate(pair[0]),

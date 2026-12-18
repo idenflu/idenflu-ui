@@ -5,7 +5,9 @@ import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { PopupLayer } from "../../shared/PopupLayer";
+import { useFormReset } from "../../shared/use-form-reset";
 import { useOutsidePress } from "../../shared/use-outside-press";
+import { useValue } from "../../shared/use-value";
 import { Calendar, type CalendarText } from "../date-picker/Calendar";
 import { calendarDate, dateKey } from "../date-picker/date-utils";
 import { TimeColumns } from "../time-picker/TimeColumns";
@@ -187,9 +189,12 @@ function DateTimeWidget({
     parse(pair[0] ?? "")?.key ?? null,
     range ? parse(pair[1] ?? "")?.key ?? null : null,
   ];
-  const [submitted, setSubmitted] = React.useState<DateTimeRangeValue>(() =>
-    canonical(values ?? initial)
+  const [committed, commit, resetCommitted] = useValue(
+    values,
+    initial,
+    onValuesChange
   );
+  const submitted = canonical(committed);
   const [panel, setPanel] = React.useState<Pair>(() =>
     toSelection(toDraft(values ?? initial))
   );
@@ -293,7 +298,6 @@ function DateTimeWidget({
         values?.[1] !== previous.current?.[1])
     ) {
       setDraft(toDraft(values!));
-      setSubmitted(canonical(values!));
       setError("");
       setSelectionError("");
       setOpen(false);
@@ -323,26 +327,14 @@ function DateTimeWidget({
     max,
     externalError,
   ]);
-  React.useEffect(() => {
-    const form = startRef.current?.form;
-    if (!form) return;
-    let mounted = true;
-    const reset = (event: Event) =>
-      queueMicrotask(() => {
-        if (!mounted || event.defaultPrevented) return;
-        setDraft(toDraft(values ?? initial));
-        setSubmitted(canonical(values ?? initial));
-        setError("");
-        setSelectionError("");
-        setOpen(false);
-        setPreview(null);
-      });
-    form.addEventListener("reset", reset);
-    return () => {
-      mounted = false;
-      form.removeEventListener("reset", reset);
-    };
-  }, [controlled, values?.[0], values?.[1], initial[0], initial[1]]);
+  // Reset restores the latest default unless the parent controls the value.
+  useFormReset(startRef, () => {
+    setDraft(toDraft(resetCommitted(initial)));
+    setError("");
+    setSelectionError("");
+    setOpen(false);
+    setPreview(null);
+  });
 
   const publish = (pair: Pair) => {
     if (disabled || readOnly || composing.current) return false;
@@ -356,10 +348,8 @@ function DateTimeWidget({
       range ? parse(pair[1])?.key ?? null : null,
     ];
     setDraft(toDraft(values ?? next));
-    setSubmitted(canonical(values ?? next));
     setError("");
-    if (next[0] !== submitted[0] || next[1] !== submitted[1])
-      onValuesChange?.(next);
+    if (next[0] !== submitted[0] || next[1] !== submitted[1]) commit(next);
     return true;
   };
   const openPanel = (endpoint: Endpoint = 0) => {

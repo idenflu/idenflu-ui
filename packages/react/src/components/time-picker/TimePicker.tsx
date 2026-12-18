@@ -5,6 +5,8 @@ import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
+import { useFormReset } from "../../shared/use-form-reset";
+import { useValue } from "../../shared/use-value";
 import { useOutsidePress } from "../../shared/use-outside-press";
 import {
   pickerPopupStyle,
@@ -108,12 +110,13 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       );
     const uid = React.useId(),
       base = id || `time-${uid}`;
-    const initial = React.useRef(defaultValue);
     const controlled = value !== undefined;
-    const [internalValue, setInternalValue] = React.useState(() =>
-      normalized(defaultValue)
+    const [committed, commit, resetCommitted] = useValue(
+      value,
+      defaultValue,
+      onValueChange
     );
-    const current = controlled ? normalized(value) : normalized(internalValue);
+    const current = normalized(committed);
     const [draft, setDraft] = React.useState(() =>
       display(controlled ? value : defaultValue)
     );
@@ -220,24 +223,11 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       showSeconds,
       secondStep,
     ]);
-    React.useEffect(() => {
-      const form = input.current?.form;
-      if (!form) return;
-      let mounted = true;
-      const reset = (event: Event) =>
-        queueMicrotask(() => {
-          if (!mounted || event.defaultPrevented) return;
-          if (!controlled) setInternalValue(normalized(initial.current));
-          setDraft(display(controlled ? value : initial.current));
-          setError("");
-          setOpen(false);
-        });
-      form.addEventListener("reset", reset);
-      return () => {
-        mounted = false;
-        form.removeEventListener("reset", reset);
-      };
-    }, [controlled, value]);
+    useFormReset(input, () => {
+      setDraft(display(resetCommitted()));
+      setError("");
+      setOpen(false);
+    });
 
     const publish = (text: string) => {
       if (disabled || readOnly || composing.current) return false;
@@ -247,10 +237,9 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
         return false;
       }
       const next = normalized(text);
-      if (!controlled) setInternalValue(next);
       setDraft(controlled ? display(value) : next ?? "");
       setError("");
-      if (next !== current) onValueChange?.(next);
+      if (next !== current) commit(next);
       return true;
     };
     const openPanel = () => {
