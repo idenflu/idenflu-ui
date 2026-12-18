@@ -1,0 +1,78 @@
+/** Local date at noon, so a daylight saving change never moves the day. */
+export function makeDate(year: number, month: number, day: number) {
+  const date = new Date(2000, 0, 1, 12);
+  date.setFullYear(year, month, day);
+  return date;
+}
+
+/** YYYY-MM-DD key of a local date. Keys sort in calendar order. */
+export function dateKey(date: Date) {
+  return `${String(date.getFullYear()).padStart(4, "0")}-${String(
+    date.getMonth() + 1
+  ).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+/** Date of a 1-based month, or null when the day does not exist. */
+export function calendarDate(year: number, month: number, day: number) {
+  if (year < 1 || year > 9999 || month < 1 || month > 12 || day < 1 || day > 31)
+    return null;
+  const date = makeDate(year, month - 1, day);
+  return date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day
+    ? date
+    : null;
+}
+
+/** Reads YYYY-MM-DD, YYYY.MM.DD, YYYY/MM/DD or YYYYMMDD. */
+export function parseDate(text: string) {
+  const value = text.trim();
+  const match =
+    value.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})$/) ||
+    value.match(/^(\d{4})(\d{2})(\d{2})$/);
+  return match
+    ? calendarDate(Number(match[1]), Number(match[2]), Number(match[3]))
+    : null;
+}
+
+/** Same day in another month, limited to that month's last day. */
+export function moveMonth(date: Date, offset: number) {
+  const first = makeDate(date.getFullYear(), date.getMonth() + offset, 1);
+  if (first.getFullYear() < 1 || first.getFullYear() > 9999) return date;
+  return makeDate(
+    first.getFullYear(),
+    first.getMonth(),
+    Math.min(
+      date.getDate(),
+      makeDate(first.getFullYear(), first.getMonth() + 1, 0).getDate()
+    )
+  );
+}
+
+/** Day reached from `day` by a calendar grid key, or null for other keys. */
+export function keyboardDate(key: string, shiftKey: boolean, day: Date) {
+  const year = day.getFullYear(),
+    month = day.getMonth(),
+    date = day.getDate();
+  const next =
+    key === "ArrowLeft"
+      ? makeDate(year, month, date - 1)
+      : key === "ArrowRight"
+      ? makeDate(year, month, date + 1)
+      : key === "ArrowUp"
+      ? makeDate(year, month, date - 7)
+      : key === "ArrowDown"
+      ? makeDate(year, month, date + 7)
+      : key === "Home"
+      ? makeDate(year, month, date - day.getDay())
+      : key === "End"
+      ? makeDate(year, month, date + 6 - day.getDay())
+      : key === "PageUp"
+      ? moveMonth(day, shiftKey ? -12 : -1)
+      : key === "PageDown"
+      ? moveMonth(day, shiftKey ? 12 : 1)
+      : null;
+  return next && next.getFullYear() >= 1 && next.getFullYear() <= 9999
+    ? next
+    : null;
+}

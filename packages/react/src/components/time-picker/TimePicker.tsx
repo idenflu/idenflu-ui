@@ -4,8 +4,27 @@ import { Icon } from "../icon/Icon";
 import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { useEscapeLayer } from "../../shared/escape-layer";
-const useClientLayoutEffect =
-  typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
+import { useFormReset } from "../../shared/use-form-reset";
+import { useValue } from "../../shared/use-value";
+import { useOutsidePress } from "../../shared/use-outside-press";
+import {
+  pickerPopupStyle,
+  usePickerPopup,
+} from "../../shared/use-picker-popup";
+import { TimeColumns } from "./TimeColumns";
+import {
+  assertTimeSteps,
+  pad,
+  parseTime,
+  secondBounds,
+  snapSecond,
+  stepValues,
+  timeText,
+  type TimeUnit,
+} from "./time-utils";
+
+type Candidate = { prefix: string; first: number; last: number };
 
 export type TimeValue = string | null;
 export interface TimePickerProps {
@@ -39,26 +58,6 @@ const rootClasses = cva("idsField-root idsTimePicker-root", {
   },
 });
 
-const pad = (value: number) => String(value).padStart(2, "0");
-function parseTime(value: string, showSeconds = false) {
-  const text = value.trim();
-  const match =
-    text.match(
-      showSeconds ? /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/ : /^(\d{1,2}):(\d{2})$/
-    ) ||
-    text.match(showSeconds ? /^(\d{2})(\d{2})(\d{2})?$/ : /^(\d{2})(\d{2})$/);
-  if (!match) return null;
-  const hour = Number(match[1]),
-    minute = Number(match[2]),
-    second = Number(match[3] ?? 0);
-  if (hour > 23 || minute > 59 || second > 59) return null;
-  return {
-    hour,
-    minute,
-    second,
-    key: `${pad(hour)}:${pad(minute)}${showSeconds ? `:${pad(second)}` : ""}`,
-  };
-}
 /** Local 24-hour time. Popup choices are pending until explicit confirmation. */
 export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
   function TimePicker(
@@ -87,24 +86,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
     },
     ref
   ) {
-    if (
-      !Number.isInteger(minuteStep) ||
-      minuteStep < 1 ||
-      minuteStep > 60 ||
-      60 % minuteStep !== 0
-    )
-      throw new RangeError(
-        "minuteStep은 60을 나누어떨어지게 하는 양의 정수여야 합니다."
-      );
-    if (
-      !Number.isInteger(secondStep) ||
-      secondStep < 1 ||
-      secondStep > 60 ||
-      60 % secondStep !== 0
-    )
-      throw new RangeError(
-        "secondStep은 60을 나누어떨어지게 하는 양의 정수여야 합니다."
-      );
+    assertTimeSteps(minuteStep, secondStep);
     const normalized = (value: TimeValue) =>
       parseTime(value ?? "", showSeconds)?.key ?? null;
     const display = (value: TimeValue) => normalized(value) ?? value ?? "";
@@ -128,12 +110,13 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       );
     const uid = React.useId(),
       base = id || `time-${uid}`;
-    const initial = React.useRef(defaultValue);
     const controlled = value !== undefined;
-    const [internalValue, setInternalValue] = React.useState(() =>
-      normalized(defaultValue)
+    const [committed, commit, resetCommitted] = useValue(
+      value,
+      defaultValue,
+      onValueChange
     );
-    const current = controlled ? normalized(value) : normalized(internalValue);
+    const current = normalized(committed);
     const [draft, setDraft] = React.useState(() =>
       display(controlled ? value : defaultValue)
     );
@@ -142,12 +125,6 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
     const invalid = !!error || ariaInvalid === true || ariaInvalid === "true";
     const [open, setOpen] = React.useState(false);
     const [panel, setPanel] = React.useState<TimeValue>(null);
-    const [position, setPosition] = React.useState<{
-      top: number;
-      left: number;
-      maxWidth: number;
-      maxHeight: number;
-    } | null>(null);
     const root = React.useRef<HTMLDivElement>(null),
       popup = React.useRef<HTMLDivElement>(null);
     const input = React.useRef<HTMLInputElement>(null),
@@ -164,9 +141,9 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
           showSeconds ? "HH:mm:ss" : "HH:mm"
         } 형식으로 입력해주세요.`;
       if (parsed.minute % minuteStep !== 0)
-        return `분은 ${minuteStep}분 단위로 입력해주세요.`;
+        return timeText.minuteUnit(minuteStep);
       if (showSeconds && parsed.second % secondStep !== 0)
-        return `초는 ${secondStep}초 단위로 입력해주세요.`;
+        return timeText.secondUnit(secondStep);
       if ((lower && parsed.key < lower) || (upper && parsed.key > upper))
         return "허용된 시간 범위를 확인해주세요.";
       return "";
@@ -175,54 +152,34 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
     const candidates = React.useMemo(
       () =>
         Array.from({ length: 24 }, (_, hour) =>
-          Array.from({ length: 60 / minuteStep }, (_, index) => {
-            const prefix = `${pad(hour)}:${pad(index * minuteStep)}`;
-            const floor =
+          stepValues(minuteStep).map((minute): Candidate | null => {
+            const prefix = `${pad(hour)}:${pad(minute)}`;
+            const bounds = secondBounds(
               lower && lower.slice(0, 5) === prefix
                 ? Number(lower.slice(6) || 0)
-                : 0;
-            const ceiling =
+                : 0,
               upper && upper.slice(0, 5) === prefix
                 ? Number(upper.slice(6) || 0)
-                : 59;
-            const first = showSeconds
-              ? Math.ceil(floor / secondStep) * secondStep
-              : 0;
-            const last = showSeconds
-              ? Math.floor(ceiling / secondStep) * secondStep
-              : 0;
+                : 59,
+              secondStep,
+              showSeconds
+            );
             if (
               (lower && prefix < lower.slice(0, 5)) ||
               (upper && prefix > upper.slice(0, 5)) ||
-              first > last
+              bounds.first > bounds.last
             )
               return null;
-            return { prefix, first, last };
+            return { prefix, ...bounds };
           })
         )
           .flat()
-          .filter(
-            (item): item is { prefix: string; first: number; last: number } =>
-              item !== null
-          ),
+          .filter((item): item is Candidate => item !== null),
       [lower, upper, minuteStep, showSeconds, secondStep]
     );
-    const candidateValue = (
-      candidate: { prefix: string; first: number; last: number },
-      preferred = 0
-    ) =>
+    const candidateValue = (candidate: Candidate, preferred = 0) =>
       candidate.prefix +
-      (showSeconds
-        ? `:${pad(
-            Math.max(
-              candidate.first,
-              Math.min(
-                candidate.last,
-                Math.ceil(preferred / secondStep) * secondStep
-              )
-            )
-          )}`
-        : "");
+      (showSeconds ? `:${pad(snapSecond(preferred, candidate, secondStep))}` : "");
     const isCandidate = (value: TimeValue) => !!value && !validate(value);
     const close = (restore = false) => {
       setOpen(false);
@@ -266,24 +223,11 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       showSeconds,
       secondStep,
     ]);
-    React.useEffect(() => {
-      const form = input.current?.form;
-      if (!form) return;
-      let mounted = true;
-      const reset = (event: Event) =>
-        queueMicrotask(() => {
-          if (!mounted || event.defaultPrevented) return;
-          if (!controlled) setInternalValue(normalized(initial.current));
-          setDraft(display(controlled ? value : initial.current));
-          setError("");
-          setOpen(false);
-        });
-      form.addEventListener("reset", reset);
-      return () => {
-        mounted = false;
-        form.removeEventListener("reset", reset);
-      };
-    }, [controlled, value]);
+    useFormReset(input, () => {
+      setDraft(display(resetCommitted()));
+      setError("");
+      setOpen(false);
+    });
 
     const publish = (text: string) => {
       if (disabled || readOnly || composing.current) return false;
@@ -293,10 +237,9 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
         return false;
       }
       const next = normalized(text);
-      if (!controlled) setInternalValue(next);
       setDraft(controlled ? display(value) : next ?? "");
       setError("");
-      if (next !== current) onValueChange?.(next);
+      if (next !== current) commit(next);
       return true;
     };
     const openPanel = () => {
@@ -311,131 +254,8 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       );
       setOpen(true);
     };
-    useClientLayoutEffect(() => {
-      if (!open) {
-        setPosition(null);
-        return;
-      }
-      const layer = popup.current;
-      let shownAsPopover = false;
-      // Keep the layer inside its dialog and focus scope, while escaping the
-      // clipping and transforms of scrollable ancestors.
-      if (layer && typeof layer.showPopover === "function") {
-        try {
-          layer.showPopover();
-          shownAsPopover = true;
-        } catch {
-          layer.removeAttribute("popover");
-        }
-      }
-      const update = () => {
-        const picker = root.current,
-          anchor = picker?.getBoundingClientRect(),
-          element = popup.current;
-        if (!picker || !anchor || !element) return;
-        const edge = 12,
-          gap = 6,
-          width = document.documentElement.clientWidth,
-          height = window.innerHeight;
-        let leftEdge = edge,
-          rightEdge = width - edge;
-        for (
-          let parent = picker.parentElement;
-          parent;
-          parent = parent.parentElement
-        ) {
-          const style = window.getComputedStyle(parent);
-          if (
-            /(auto|scroll|hidden|clip)/.test(
-              `${style.overflowX} ${style.overflowY}`
-            )
-          ) {
-            const rect = parent.getBoundingClientRect();
-            if (
-              anchor.bottom <= rect.top ||
-              anchor.top >= rect.bottom ||
-              anchor.right <= rect.left ||
-              anchor.left >= rect.right
-            ) {
-              setOpen(false);
-              return;
-            }
-            leftEdge = Math.max(leftEdge, rect.left + parent.clientLeft);
-            rightEdge = Math.min(
-              rightEdge,
-              rect.left + parent.clientLeft + parent.clientWidth
-            );
-          }
-          // A containing top layer escapes clipping from any ancestors above it.
-          if (
-            (shownAsPopover && parent.matches(":popover-open")) ||
-            parent.matches("dialog[open]")
-          )
-            break;
-        }
-        if (
-          anchor.bottom <= edge ||
-          anchor.top >= height - edge ||
-          anchor.right <= edge ||
-          anchor.left >= width - edge
-        ) {
-          setOpen(false);
-          return;
-        }
-        const below = Math.max(0, height - anchor.bottom - gap - edge),
-          above = Math.max(0, anchor.top - gap - edge);
-        // scrollHeight includes the heading and confirmation footer, so upward
-        // placement reserves room for the whole panel rather than just its lists.
-        const up = element.scrollHeight > below && above > below;
-        const maxHeight = up ? above : below,
-          maxWidth = Math.max(0, rightEdge - leftEdge);
-        const popupWidth = Math.min(element.offsetWidth, maxWidth);
-        const next = {
-          top: up
-            ? anchor.top - gap - Math.min(element.scrollHeight, maxHeight)
-            : anchor.bottom + gap,
-          left: Math.max(
-            leftEdge,
-            Math.min(anchor.left, rightEdge - popupWidth)
-          ),
-          maxWidth,
-          maxHeight,
-        };
-        setPosition((previous) =>
-          previous &&
-          previous.top === next.top &&
-          previous.left === next.left &&
-          previous.maxWidth === next.maxWidth &&
-          previous.maxHeight === next.maxHeight
-            ? previous
-            : next
-        );
-      };
-      const outside = (event: PointerEvent) => {
-        if (!root.current?.contains(event.target as Node)) close();
-      };
-      update();
-      window.addEventListener("resize", update);
-      window.addEventListener("scroll", update, true);
-      document.addEventListener("pointerdown", outside);
-      const observer =
-        typeof ResizeObserver === "undefined"
-          ? null
-          : new ResizeObserver(update);
-      if (popup.current) observer?.observe(popup.current);
-      return () => {
-        observer?.disconnect();
-        window.removeEventListener("resize", update);
-        window.removeEventListener("scroll", update, true);
-        document.removeEventListener("pointerdown", outside);
-        if (
-          shownAsPopover &&
-          layer?.isConnected &&
-          layer.matches(":popover-open")
-        )
-          layer.hidePopover();
-      };
-    }, [open]);
+    const position = usePickerPopup(open, root, popup, () => setOpen(false));
+    useOutsidePress(open, root, "pointerdown", () => close());
     const positioned = position !== null;
     useClientLayoutEffect(() => {
       if (open && positioned)
@@ -463,14 +283,6 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
     const hours = [
       ...new Set(candidates.map((item) => Number(item.prefix.slice(0, 2)))),
     ];
-    const minutes = Array.from(
-      { length: 60 / minuteStep },
-      (_, index) => index * minuteStep
-    );
-    const seconds = Array.from(
-      { length: 60 / secondStep },
-      (_, index) => index * secondStep
-    );
     const availableMinutes = candidates
       .filter((item) => Number(item.prefix.slice(0, 2)) === selected?.hour)
       .map((item) => Number(item.prefix.slice(3, 5)));
@@ -478,13 +290,13 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       (item) => item.prefix === panel?.slice(0, 5)
     );
     const availableSeconds = selectedCandidate
-      ? seconds.filter(
+      ? stepValues(secondStep).filter(
           (second) =>
             second >= selectedCandidate.first &&
             second <= selectedCandidate.last
         )
       : [];
-    const choose = (kind: "hour" | "minute" | "second", number: number) => {
+    const choose = (kind: TimeUnit, number: number) => {
       if (kind === "second" && selectedCandidate) {
         setPanel(candidateValue(selectedCandidate, number));
         return;
@@ -503,47 +315,6 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       setPanel(
         candidate ? candidateValue(candidate, selected?.second ?? 0) : null
       );
-    };
-    const timeKeyDown = (
-      event: React.KeyboardEvent<HTMLButtonElement>,
-      kind: "hour" | "minute" | "second",
-      number: number
-    ) => {
-      if (
-        !["ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"].includes(
-          event.key
-        )
-      )
-        return;
-      const choices =
-        kind === "hour"
-          ? hours
-          : kind === "minute"
-          ? availableMinutes
-          : availableSeconds;
-      if (!choices.length) return;
-      event.preventDefault();
-      const index = Math.max(0, choices.indexOf(number));
-      const offset =
-        event.key === "ArrowUp"
-          ? -1
-          : event.key === "ArrowDown"
-          ? 1
-          : event.key === "PageUp"
-          ? -5
-          : 5;
-      const next =
-        choices[
-          event.key === "Home"
-            ? 0
-            : event.key === "End"
-            ? choices.length - 1
-            : Math.max(0, Math.min(choices.length - 1, index + offset))
-        ];
-      choose(kind, next);
-      event.currentTarget.parentElement
-        ?.querySelector<HTMLButtonElement>(`[data-time-value="${next}"]`)
-        ?.focus();
     };
     const described =
       [
@@ -657,85 +428,28 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
               aria-label={title}
               tabIndex={-1}
               popover="manual"
-              style={{
-                position: "fixed",
-                margin: 0,
-                top: position?.top ?? 0,
-                bottom: "auto",
-                left: position?.left ?? 0,
-                right: "auto",
-                maxWidth: position?.maxWidth,
-                maxHeight: position?.maxHeight,
-                visibility: position ? "visible" : "hidden",
-              }}
+              style={pickerPopupStyle(position)}
               onMouseDownCapture={(event) => {
                 if (!(event.target as Element).closest("button"))
                   popup.current?.focus({ preventScroll: true });
               }}
             >
-              <div
-                className="idsTimePicker-panel"
-                data-show-seconds={showSeconds || undefined}
-              >
-                {(showSeconds
-                  ? (["hour", "minute", "second"] as const)
-                  : (["hour", "minute"] as const)
-                ).map((kind) => {
-                  const label =
-                    kind === "hour" ? "시" : kind === "minute" ? "분" : "초";
-                  const choices =
-                    kind === "hour"
-                      ? Array.from({ length: 24 }, (_, index) => index)
-                      : kind === "minute"
-                      ? minutes
-                      : seconds;
-                  const enabled =
-                    kind === "hour"
-                      ? hours
-                      : kind === "minute"
-                      ? availableMinutes
-                      : availableSeconds;
-                  const current =
-                    kind === "hour"
-                      ? selected?.hour
-                      : kind === "minute"
-                      ? selected?.minute
-                      : selected?.second;
-                  const focusValue =
-                    current !== undefined && enabled.includes(current)
-                      ? current
-                      : enabled[0];
-                  return (
-                    <div className="idsTimePicker-column" key={kind}>
-                      <span className="idsTimePicker-columnLabel">{label}</span>
-                      <div
-                        className="idsTimePicker-list"
-                        role="listbox"
-                        aria-label={label}
-                      >
-                        {choices.map((number) => (
-                          <button
-                            type="button"
-                            role="option"
-                            className="idsTimePicker-option"
-                            key={number}
-                            data-time-value={number}
-                            aria-selected={number === current}
-                            disabled={!enabled.includes(number)}
-                            tabIndex={number === focusValue ? 0 : -1}
-                            onClick={() => choose(kind, number)}
-                            onKeyDown={(event) =>
-                              timeKeyDown(event, kind, number)
-                            }
-                          >
-                            {pad(number)}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              <TimeColumns
+                showSeconds={showSeconds}
+                minuteStep={minuteStep}
+                secondStep={secondStep}
+                enabled={{
+                  hour: hours,
+                  minute: availableMinutes,
+                  second: availableSeconds,
+                }}
+                selected={{
+                  hour: selected?.hour,
+                  minute: selected?.minute,
+                  second: selected?.second,
+                }}
+                onSelect={choose}
+              />
               {!candidates.length && (
                 <p className="idsTimePicker-empty" role="status">
                   선택 가능한 시간이 없습니다.
@@ -748,7 +462,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
                   size="sm"
                   onClick={() => close(true)}
                 >
-                  취소
+                  {timeText.cancel}
                 </Button>
                 <Button
                   size="sm"
@@ -757,7 +471,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
                     if (panel && publish(panel)) close(true);
                   }}
                 >
-                  확인
+                  {timeText.confirm}
                 </Button>
               </div>
             </div>
