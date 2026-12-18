@@ -715,7 +715,7 @@ import { Icon, Select } from '@idenflu/idf-ui-react';
 | `*` | 같은 단계의 닫힌 그룹을 모두 펼칩니다. |
 | 문자 입력 | 입력한 문자로 시작하는 다음 항목으로 이동합니다. 한글처럼 조합 중인 입력은 사용하지 않습니다. |
 
-0.18.0에서 그룹은 `<details>`·`<summary>` 대신 `.idsTree-branch`와 `.idsTree-summary[aria-expanded]`로, 링크가 없는 잎 노드는 `<button>` 대신 `div[role="treeitem"]`로 렌더링합니다. 앱 CSS의 `.idsTree-branch[open]`은 `.idsTree-summary[aria-expanded="true"]`로, `:disabled`는 `[aria-disabled="true"]`로 바꿉니다. 테스트에서 `getByRole('group')`·`getByRole('button')`·`getByRole('link')`로 찾던 트리와 항목은 `tree`·`treeitem` 역할로 찾습니다.
+0.18.0에서 그룹은 `<details>`·`<summary>` 대신 `.idsTree-branch`와 `.idsTree-summary[aria-expanded]`로, 링크가 없는 잎 노드는 `<button>` 대신 `div[role="treeitem"]`로 렌더링합니다. 앱 CSS의 `.idsTree-branch[open]`은 `.idsTree-summary[aria-expanded="true"]`로, `:disabled`는 `[aria-disabled="true"]`로 바꿉니다. 테스트에서 `getByRole('group')`·`getByRole('button')`·`getByRole('link')`로 찾던 트리와 항목은 `tree`·`treeitem` 역할로 찾습니다. 이전 HTML 마크업용으로 `icon.css`에 남아 있던 `.demo-tree summary` 화살표 규칙도 제거했으므로, 그 마크업을 계속 쓰는 앱은 `.idsTree-root`를 렌더링하는 `Tree`로 바꿉니다.
 
 ## Slides
 
