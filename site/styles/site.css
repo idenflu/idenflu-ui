@@ -333,6 +333,56 @@
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
 }
+.site-install-notes {
+  display: grid;
+  gap: var(--space-02);
+  max-width: 680px;
+  padding-inline-start: var(--space-05);
+  color: var(--text-secondary);
+  list-style: disc;
+}
+.site-install-notes code {
+  padding: 0 var(--space-01);
+  background: var(--surface);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--font-size-caption);
+  overflow-wrap: anywhere;
+}
+.site-install-next {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: var(--space-04);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-install-next li {
+  display: grid;
+  gap: var(--space-01);
+  padding-top: var(--space-03);
+  border-top: 1px solid var(--border);
+}
+.site-install-next a {
+  color: var(--text);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+
+  &:is(:hover, :focus-visible) {
+    color: var(--primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+.site-install-next span {
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  word-break: keep-all;
+}
 .site-field-meta {
   display: flex;
   flex-wrap: wrap;

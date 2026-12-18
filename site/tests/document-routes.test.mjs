@@ -32,7 +32,7 @@ test('long document contents group examples, API, usage guidance and complete co
     {id:'code', title:'React 사용 예시'},
   ];
   assert.deepEqual(groupDocumentSections(sections), [
-    {title:'예제', sections:[sections[0]]}, {title:'API', sections:sections.slice(1, 3)},
+    {title:'예제', sections:[sections[0]]}, {title:'React API', sections:sections.slice(1, 3)},
     {title:'사용 기준', sections:[sections[3]]}, {title:'코드', sections:[sections[4]]},
   ]);
 });

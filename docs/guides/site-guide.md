@@ -7,10 +7,10 @@
 문서 수와 메뉴 순서는 [routes.json](../../site/routes.json)을 기준으로 합니다. 아래 문장은 이 목록에서 생성하며 `npm run docs:tokens`로 갱신하고 `npm run check`가 일치 여부를 확인합니다.
 
 <!-- generated:document-count:start -->
-Getting started 1개, Foundations 5개, Components 38개, Patterns 12개(Form 8개 포함)로 총 56개 문서입니다.
+Getting started 2개, Foundations 5개, Components 38개, Patterns 12개(Form 8개 포함)로 총 57개 문서입니다.
 <!-- generated:document-count:end -->
 
-Getting started는 Overview이고, Patterns에는 Layout·Page header·데이터 상태·빈 상태와 Form 예시가 있습니다.
+Getting started는 Overview와 Installation이고, Patterns에는 Layout·Page header·데이터 상태·빈 상태와 Form 예시가 있습니다.
 
 Layout 개요에서는 사이드바 워크스페이스 샘플을 별도 화면으로 열 수 있습니다. 샘플에는 트리·카테고리 메뉴, 동적 탭, 프로젝트·멤버·역할 관리와 설정 화면이 있습니다. 독립 Page 예시는 제공하지 않습니다. 폼 검증·초기화·파일 선택·로딩·재시도와 워크스페이스의 데이터는 로컬 예시이며 실제 데이터 조회·서버 저장·파일 전송·예약은 앱에서 연결합니다.
 

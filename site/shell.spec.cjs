@@ -7,6 +7,7 @@ test('document chrome includes the original home, breadcrumb and footer', { tag:
   await expect(page.getByRole('heading', {level:1})).toHaveText(/Form follows\s*function\./);
   await expect(page.getByRole('navigation', {name:'현재 위치'})).toContainText('Getting started');
   await expect(page.getByRole('contentinfo')).toHaveText('idenflu ui · 개발 빌드36px height / 0px radius / 8px spacing');
+  await expect(page.locator('.sidebar-implementation')).toHaveText('React · 개발 빌드');
   await expect(page.locator('.docs-topbar')).toHaveCSS('position', 'sticky');
   await expect(page.getByRole('link', {name:'디자인 시스템 갤러리'})).toHaveCount(0);
   if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
@@ -26,6 +27,27 @@ test('Docs site displays the registry version supplied by Pages', {tag:['@theme'
   await page.goto('/index.html#/overview');
   await expect(page.locator('.docs-footer')).toContainText('idenflu ui · v1.2.3');
   await expect(page.locator('.docs-footer')).not.toContainText('개발 빌드');
+  await expect(page.locator('.sidebar-implementation')).toHaveText('React · v1.2.3');
+  await expect(page.locator('.overview-framework-list > li').first()).toContainText('v1.2.3');
+});
+
+test('overview lists the framework packages and links React to the installation steps', {tag:'@mobile'}, async ({page}) => {
+  await page.goto('/index.html#/overview');
+  const frameworks = page.getByRole('region', {name:'프레임워크별 구현', exact:true});
+  const rows = frameworks.getByRole('listitem');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toContainText('@idenflu/idf-ui-react');
+  await expect(rows.nth(0)).toContainText('사용 가능');
+  await expect(rows.nth(1)).toContainText('Vue');
+  await expect(rows.nth(1)).toContainText('준비 중');
+  await frameworks.getByRole('link', {name:'설치 안내', exact:true}).click();
+  await expect(page).toHaveURL(/#\/installation$/);
+  await expect(page.getByRole('heading', {level:1})).toHaveText('Installation');
+  await expect(page.getByRole('region', {name:'.npmrc 설정 코드', exact:true})).toContainText('@idenflu:registry=https://npm.pkg.github.com');
+  await expect(page.getByRole('region', {name:'패키지 설치 명령', exact:true})).toContainText('npm install @idenflu/idf-ui-react');
+  await expect(page.getByRole('region', {name:'앱 진입점 코드', exact:true})).toContainText("import '@idenflu/idf-ui-react/styles.css';");
+  await expect(page.locator('#previous-doc')).toHaveAttribute('href', '#/overview');
+  await expect(page.locator('#next-doc')).toHaveAttribute('href', '#/foundations/colors');
 });
 
 test('document search supports Korean aliases, Enter, Escape and the slash shortcut', { tag: '@mobile' }, async ({ page, isMobile }) => {

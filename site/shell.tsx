@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  Badge,
   Button,
   Icon,
   IconButton,
@@ -29,10 +30,12 @@ export type DocumentRoute = (typeof routes)[number] & { section?: string };
 const menuRoutes = navigation
   .map((path) => routes.find((item) => item.route === path)!)
   .filter((item) => item && !/^patterns\/(layout|page)\//.test(item.route));
+// The first group, Getting started, is listed flat above the folded groups.
+const startGroup = menuRoutes[0].group;
 const groups = [
   ...new Set(
     menuRoutes
-      .filter((item) => item.route !== "overview")
+      .filter((item) => item.group !== startGroup)
       .map((item) => item.group.split(" / ")[0])
   ),
 ];
@@ -491,7 +494,7 @@ export function DocumentShell({
     ),
   ];
   const paginationRoutes = [
-    menuRoutes[0],
+    ...menuRoutes.filter((item) => item.group === startGroup),
     ...groups.flatMap((group) => [
       ...subgroups(group).flatMap((subgroup) =>
         menuRoutes.filter((item) => item.group === subgroup)
@@ -511,11 +514,9 @@ export function DocumentShell({
   });
   const documentsIn = (group: string) =>
     shown
-      .filter((item) => item.route !== "overview" && item.group === group)
+      .filter((item) => item.group === group)
       .map(documentNode);
-  const navigationItems = shown
-    .filter((item) => item.route === "overview")
-    .map(documentNode);
+  const navigationItems = documentsIn(startGroup);
   for (const group of groups) {
     const children = subgroups(group).flatMap((subgroup) => {
       const documents = documentsIn(subgroup);
@@ -575,6 +576,9 @@ export function DocumentShell({
             <Icon name="x" />
           </IconButton>
           <p>Design system</p>
+          <p className="sidebar-implementation">
+            <span>React</span> · {packageVersionLabel}
+          </p>
         </div>
         <div className="docs-search">
           <TextField
@@ -763,6 +767,11 @@ export function DocumentShell({
   );
 }
 
+const frameworks = [
+  { name: "React", package: "@idenflu/idf-ui-react" },
+  { name: "Vue" },
+];
+
 export function Overview() {
   const values = usePreferences();
   const [primary, setPrimary] = React.useState("");
@@ -839,6 +848,41 @@ export function Overview() {
             <p>입력 폼과 데이터 상태를 조합한 화면 예시.</p>
           </a>
         </div>
+      </section>
+      <section
+        className="overview-frameworks"
+        aria-labelledby="overview-frameworks-title"
+      >
+        <h2 id="overview-frameworks-title">프레임워크별 구현</h2>
+        <p>
+          같은 디자인 기준을 프레임워크마다 별도 패키지로 제공합니다. 이 문서의
+          예제와 API는 React 구현을 기준으로 합니다.
+        </p>
+        <ul className="overview-framework-list">
+          {frameworks.map((framework) => (
+            <li key={framework.name}>
+              <strong>{framework.name}</strong>
+              <span className="overview-framework-package">
+                {framework.package && <code>{framework.package}</code>}
+              </span>
+              <span className="overview-framework-status">
+                {framework.package ? (
+                  <>
+                    <Badge color="success">사용 가능</Badge>
+                    <span>{packageVersionLabel}</span>
+                  </>
+                ) : (
+                  <Badge>준비 중</Badge>
+                )}
+              </span>
+              {framework.package && (
+                <a className="overview-framework-link" href={documentHref("installation")}>
+                  설치 안내
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
       </section>
     </>
   );
