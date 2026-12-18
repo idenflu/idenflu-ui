@@ -72,7 +72,7 @@ button:is(.idsSelect-more, .idsSelect-moreMetric) {
   justify-content: center;
   height: 24px;
   padding: 0 var(--space-02);
-  border: 1px solid var(--divider, var(--border-subtle));
+  border: 1px solid var(--border-subtle);
   border-radius: var(--control-radius);
   background: var(--surface);
   color: var(--text-secondary);

@@ -91,7 +91,7 @@
   .idsSelection-input:disabled
   + .idsSelection-indicator {
   border-color: var(--border);
-  background-color: var(--disabled);
+  background-color: var(--surface-disabled);
 }
 
 .idsSelection-checkbox {

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import {
   checkTokenDocumentation,
   readColorSources,
+  renderColorRoleTable,
   renderStyleColorTable,
   renderStyleScaleTable,
   rootTokens,
@@ -29,6 +30,31 @@ test('the styles.css color table lists every documented role', () => {
   const rows = tableRows(markdown.match(ownedBlock('style-colors'))[1]);
   assert.deepEqual(rows.map(row => row[0]), styleRoles.map(([name]) => name));
   assert.deepEqual(rows.find(row => row[0] === '--canvas').slice(1, 3), ['#FFFFFF', '#1D1D1D']);
+});
+
+test('the public color role list names exactly the roles colors.css declares', () => {
+  assert.match(markdown.match(ownedBlock('color-roles'))[1], /\| 배경·표면 \| `--canvas` · /);
+  const added = { ...sources, colorCss: `${sources.colorCss}\n:where(:root) { --surface-extra: #ffffff; }` };
+  assert.throws(() => renderColorRoleTable(added), /목록에 없습니다: --surface-extra/);
+  const removed = { ...sources, styleCss: sources.styleCss.replace(/^\s*--focus-on-danger:.*$/gm, '') };
+  assert.throws(() => renderColorRoleTable(removed), /styles\.css에 없습니다: --focus-on-danger/);
+  // Removed in 0.18.0: duplicates and roles that only one theme declared.
+  for (const name of ['--disabled', '--divider', '--selected-surface', '--inverse-canvas', '--canvas-inverse', '--text-inverse', '--border-inverse']) {
+    assert.equal(rootTokens(sources.styleCss).dark.has(name), false, name);
+  }
+});
+
+test('tinted steps move toward the canvas in both themes and dark primary states differ', () => {
+  const tokens = rootTokens(sources.styleCss);
+  const step = (theme, name) => Number(tokens[theme].get(name).match(/^var\(--color-\w+-(\d+)\)$/)[1]);
+  for (const role of ['primary', 'info', 'success', 'warning', 'danger']) {
+    const names = ['', '-light', '-lighter', '-lightest'].map(suffix => `--${role}${suffix}`);
+    const light = names.map(name => step('light', name)), dark = names.map(name => step('dark', name));
+    assert.deepEqual(light, [...light].sort((a, b) => b - a), `light ${role}`);
+    assert.deepEqual(dark, [...dark].sort((a, b) => a - b), `dark ${role}`);
+  }
+  assert.notEqual(tokens.dark.get('--primary-hover'), tokens.dark.get('--primary'));
+  assert.notEqual(tokens.dark.get('--primary-pressed'), tokens.dark.get('--primary-hover'));
 });
 
 test('the styles.css table resolves both themes with the root cascade', () => {

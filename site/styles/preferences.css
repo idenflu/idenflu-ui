@@ -65,15 +65,15 @@
   box-shadow: var(--shadow-popup);
 }
 #site-settings-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-.site-preferences-header { display: flex; align-items: start; justify-content: space-between; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--divider); }
+.site-preferences-header { display: flex; align-items: start; justify-content: space-between; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--border-subtle); }
 .site-preferences-header h2 { margin: 0; padding: 0; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.3px; }
 .site-preferences-header p { margin-top: 2px; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
 .site-preferences-header .site-preferences-hint { margin: 0 0 4px; }
 #site-preferences-close { flex: 0 0 32px; width: 32px; height: 32px; min-height: 32px; padding: 8px; }
 .site-preferences-body { min-height: 0; padding: 16px 20px; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
-.site-preferences-body > section + section { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--divider); }
+.site-preferences-body > section + section { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-subtle); }
 .site-preferences-section-title { margin: 0 0 8px; font-size: 14px; line-height: 22px; font-weight: 600; }
-.site-preferences-font-preview { display:grid; gap:4px; margin-top:12px; padding:12px; border:1px solid var(--divider); background:var(--surface); font-family:var(--font-family-body); font-size:16px; line-height:26px; overflow-wrap:anywhere; }
+.site-preferences-font-preview { display:grid; gap:4px; margin-top:12px; padding:12px; border:1px solid var(--border-subtle); background:var(--surface); font-family:var(--font-family-body); font-size:16px; line-height:26px; overflow-wrap:anywhere; }
 .site-preferences-font-preview p { margin:0; }
 .site-preferences-font-preview p[lang="en"] { color:var(--text-secondary); font-size:14px; line-height:22px; }
 .site-preferences-field { display: grid; grid-template-columns: 88px minmax(0, 1fr) 48px; align-items: center; gap: 12px; min-height: 40px; }
@@ -95,7 +95,7 @@
 #site-preferences-preview .button { justify-self: start; width: auto; }
 #site-preview-feedback:empty { display: none; }
 #site-preview-feedback { color: var(--text-secondary); }
-.site-preferences-footer { padding: 12px 20px; border-top: 1px solid var(--divider); }
+.site-preferences-footer { padding: 12px 20px; border-top: 1px solid var(--border-subtle); }
 .site-preferences-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .site-preferences-actions .button { flex: 1 1 auto; width: auto; font-size: 14px; line-height: 20px; }
 #site-preferences-status { min-height: 18px; margin-top: 6px; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
@@ -150,7 +150,6 @@
   --border-subtle: var(--color-neutral-250);
   --border-control: var(--border);
   --border-control-hover: var(--border-hover);
-  --divider: var(--color-neutral-150);
   --primary: var(--color-blue-500);
   --primary-hover: var(--color-blue-600);
   --primary-pressed: var(--color-blue-700);
@@ -185,7 +184,6 @@
   --border-subtle: var(--color-neutral-700);
   --border-control: var(--border);
   --border-control-hover: var(--border-hover);
-  --divider: var(--color-neutral-750);
   --primary: var(--color-blue-300);
   --primary-hover: var(--color-blue-300);
   --primary-pressed: var(--color-blue-400);
@@ -199,7 +197,7 @@
 .site-preferences-theme-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .site-preferences-theme-row .site-preferences-section-title { margin: 0; }
 .site-preferences-color-group { min-width: 0; padding: 0; margin: 16px 0 0; border: 0; }
-.site-preferences-color-group legend { width: 100%; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--divider); font-size: 12px; line-height: 18px; font-weight: 600; color: var(--text-secondary); }
+.site-preferences-color-group legend { width: 100%; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle); font-size: 12px; line-height: 18px; font-weight: 600; color: var(--text-secondary); }
 .site-preferences-color-field { display: grid; grid-template-columns: minmax(0, 1fr) 160px; align-items: center; gap: 12px; min-height: 40px; }
 .site-preferences-color-field + .site-preferences-color-field { margin-top: 4px; }
 .site-preferences-color-field > label { display: flex; flex-direction: column; min-width: 0; font-weight: 500; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
@@ -217,7 +215,7 @@
   .site-preferences-color-inputs .idsIconButton-root { width: 24px; }
 }
 @media (forced-colors: active) {
-  :root #site-settings-dialog, :root[data-theme="dark"] #site-settings-dialog { --canvas: Canvas; --surface: Canvas; --field-background: Canvas; --text: CanvasText; --text-secondary: CanvasText; --border: CanvasText; --divider: CanvasText; --primary: LinkText; --primary-control: Highlight; --text-on-primary: HighlightText; --focus: Highlight; }
+  :root #site-settings-dialog, :root[data-theme="dark"] #site-settings-dialog { --canvas: Canvas; --surface: Canvas; --field-background: Canvas; --text: CanvasText; --text-secondary: CanvasText; --border: CanvasText; --border-subtle: CanvasText; --primary: LinkText; --primary-control: Highlight; --text-on-primary: HighlightText; --focus: Highlight; }
 }
 
 .site-preferences-contrast:not(:empty) { margin-top: 12px; padding: 12px; border: 1px solid var(--border); color: var(--text); background: var(--surface); font-size: 12px; line-height: 18px; }

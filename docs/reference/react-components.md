@@ -47,20 +47,20 @@
 | 토큰 | Light | Dark | 용도 |
 | --- | --- | --- | --- |
 | `--canvas` | `#FFFFFF` | `#1D1D1D` | 페이지 배경 |
-| `--canvas-inverse` | `#1C1C1C` | `#E8E8E8` | 반전 배경 |
 | `--surface-raised` | `#FFFFFF` | `#292929` | 카드·패널·입력 배경 |
 | `--surface` | `#F5F5F5` | `#292929` | 보조 영역 |
 | `--surface-hover` | `#E8E8E8` | `#353535` | 중립 영역 호버 |
 | `--surface-pressed` | `#DCDCDC` | `#424242` | 중립 영역 눌림 |
 | `--surface-selected` | `#E5EFFF` | `#041F49` | 선택 항목 배경 |
 | `--surface-disabled` | `#E8E8E8` | `#353535` | 비활성 컨트롤 배경 |
+| `--surface-inverse` | `#4F4F4F` | `#B7B7B7` | 반전 영역 배경 |
 | `--text` | `#1C1C1C` | `#E8E8E8` | 본문·제목 |
 | `--text-secondary` | `#5D5D5D` | `#9F9F9F` | 보조 문구 |
 | `--text-muted` | `#6B6B6B` | `#939393` | 부가 문구 |
 | `--text-readonly` | `#5D5D5D` | `#ABABAB` | 읽기 전용 값 |
 | `--text-disabled` | `#888888` | `#888888` | 비활성 문구 |
 | `--text-danger` | `#C1332F` | `#E69389` | 오류·위험 문구 |
-| `--text-inverse` | `#FFFFFF` | `#1D1D1D` | 반전 배경의 문구 |
+| `--text-on-color` | `#FFFFFF` | `#1D1D1D` | 채움색·반전 영역 위의 문구 |
 | `--border` | `#CFCFCF` | `#4F4F4F` | 카드·패널의 구조 경계 |
 | `--border-subtle` | `#DCDCDC` | `#353535` | 약한 경계 |
 | `--border-disabled` | `#E8E8E8` | `#353535` | 비활성 컨트롤 경계 |
@@ -70,9 +70,42 @@
 | `--focus` | `#1062D3` | `#7FABEE` | 키보드 포커스 |
 <!-- generated:style-colors:end -->
 
-`--border`는 카드·패널의 구조 경계, `--border-subtle`은 약한 경계입니다. 입력창은 더 선명한 `--control-border`를 사용하며 구조선과 독립적으로 조정합니다. 입력 경계 호버는 `--control-border-hover`를 사용하고 포커스·오류 표시는 유지합니다. 주요 버튼은 `--primary`로 채웁니다. 반전 영역은 `--canvas-inverse` 배경에 `--text-inverse` 글자를 함께 사용합니다. 라이트에서는 캔버스와 카드가 흰색을 공유하고, 다크에서는 배경 명도 차이로 영역을 구분합니다.
+`--border`는 카드·패널의 구조 경계, `--border-subtle`은 약한 경계입니다. 입력창은 더 선명한 `--control-border`를 사용하며 구조선과 독립적으로 조정합니다. 입력 경계 호버는 `--control-border-hover`를 사용하고 포커스·오류 표시는 유지합니다. 주요 버튼은 `--primary`로 채웁니다. 반전 영역은 `--surface-inverse` 배경에 `--text-on-color` 글자를 함께 사용합니다. 라이트에서는 캔버스와 카드가 흰색을 공유하고, 다크에서는 배경 명도 차이로 영역을 구분합니다.
 
 키보드 포커스는 `--focus`로 표시합니다. `styles.css`는 라이트에서 Blue 500(`#1062D3`)을, 다크에서는 어두운 입력 배경과 3:1 이상 대비되도록 Blue 300(`#7FABEE`)을 사용합니다. 채움색이 포커스 링과 같을 수 있는 `Button`, 선택된 `Chip`, 달력의 선택일은 링 안쪽에 `--canvas` 색의 1px 선을 두어 링과 채움을 구분합니다. 오류 상태의 입력은 포커스 중에도 `--border-danger`로 표시합니다.
+
+### 공개 색 토큰
+
+앱이 읽거나 재정의할 수 있는 의미 색 토큰 전체입니다. 컴포넌트는 이 토큰과 원시 팔레트(`--color-*`)만 읽습니다. 이름과 분류는 `colors.css`에서 확인해 생성하므로 토큰을 추가·제거하면 `npm run docs:tokens`로 갱신해야 `npm run check`를 통과합니다.
+
+<!-- generated:color-roles:start -->
+| 분류 | 토큰 |
+| --- | --- |
+| 배경·표면 | `--canvas` · `--surface` · `--surface-raised` · `--surface-hover` · `--surface-pressed` · `--surface-selected` · `--surface-selected-hover` · `--surface-disabled` · `--surface-inverse` · `--overlay-backdrop` |
+| 글자 | `--text` · `--text-secondary` · `--text-muted` · `--text-readonly` · `--text-disabled` · `--text-accent` · `--text-danger` · `--text-on-color` |
+| 경계 | `--border` · `--border-strong` · `--border-hover` · `--border-subtle` · `--border-accent` · `--border-danger` · `--border-disabled` · `--border-dark` |
+| 컨트롤 | `--control-border` · `--control-border-hover` · `--control-bg-hover` · `--control-bg-pressed` |
+| 포커스 | `--focus` · `--focus-on-danger` |
+| 주요 동작 | `--primary` · `--primary-hover` · `--primary-pressed` · `--primary-light` · `--primary-lighter` · `--primary-lightest` |
+| 보조 동작 | `--secondary` · `--secondary-hover` · `--secondary-pressed` · `--secondary-darkest` |
+| 정보 | `--info` · `--info-light` · `--info-lighter` · `--info-lightest` · `--info-dark` |
+| 성공 | `--success` · `--success-light` · `--success-lighter` · `--success-lightest` · `--success-dark` |
+| 경고 | `--warning` · `--warning-light` · `--warning-lighter` · `--warning-lightest` · `--warning-dark` |
+| 위험 | `--danger` · `--danger-light` · `--danger-lighter` · `--danger-lightest` · `--danger-dark` · `--danger-hover` · `--danger-pressed` |
+<!-- generated:color-roles:end -->
+
+- 다크 테마의 `-light`·`-lighter`·`-lightest`도 라이트와 같이 기본색에서 캔버스 쪽으로 한 단계씩 가까워집니다. 다크 `--primary-hover`·`--primary-pressed`는 채움색을 밝게 섞어 캔버스에서 멀어지며, 루트의 `--primary`를 바꾸면 함께 바뀝니다.
+- 0.18.0에서 중복이거나 한 테마에만 있던 토큰을 제거했습니다. 앱 CSS는 아래처럼 바꿉니다.
+
+| 제거한 토큰 | 대체 토큰 |
+| --- | --- |
+| `--disabled` | `--surface-disabled` |
+| `--divider` | `--border-subtle` |
+| `--selected-surface` | `--surface-selected` |
+| `--canvas-inverse` · `--inverse-canvas` | `--surface-inverse` |
+| `--text-inverse` | `--text-on-color` |
+| `--surface-subtle` | `--surface` |
+| `--border-inverse` · `--secondary-light` | 없음. 컴포넌트가 읽지 않던 값이므로 필요하면 앱 CSS에 정의합니다. |
 
 ## 레이어·모션·그림자
 
@@ -248,13 +281,13 @@ export function ProjectFilters() {
 
 | variant | 비활성 표시 |
 | --- | --- |
-| `default` | 비활성 채움(`--disabled`)과 비활성 텍스트(`--text-disabled`) |
+| `default` | 비활성 채움(`--surface-disabled`)과 비활성 텍스트(`--text-disabled`) |
 | `outline` | 투명 배경과 비활성 테두리(`--border-disabled`), 비활성 텍스트 |
 | `ghost` | 배경·테두리 없는 비활성 텍스트 |
 
 색상은 라이트·다크 테마와 사용자 색상 설정을 따릅니다. 전체 요소의 opacity를 낮추지 않으며 SM·MD·LG 크기를 유지합니다. 비활성 버튼은 클릭·Tab 포커스에서 제외하고 hover·눌림 색상도 바뀌지 않습니다. 강제 색상 모드에서는 브라우저의 시스템 색을 따릅니다.
 
-비활성 색을 바꾸려면 버튼이나 상위 영역에서 `--disabled`, `--text-disabled`, `--border-disabled`를 재정의합니다.
+비활성 색을 바꾸려면 버튼이나 상위 영역에서 `--surface-disabled`, `--text-disabled`, `--border-disabled`를 재정의합니다.
 
 ## Tooltip
 

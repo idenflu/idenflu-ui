@@ -12,20 +12,20 @@ const packageRoot = resolve(root, 'packages/react');
 const styleMarkers = ['<!-- generated:style-colors:start -->', '<!-- generated:style-colors:end -->'];
 export const styleRoles = [
   ['--canvas', '페이지 배경'],
-  ['--canvas-inverse', '반전 배경'],
   ['--surface-raised', '카드·패널·입력 배경'],
   ['--surface', '보조 영역'],
   ['--surface-hover', '중립 영역 호버'],
   ['--surface-pressed', '중립 영역 눌림'],
   ['--surface-selected', '선택 항목 배경'],
   ['--surface-disabled', '비활성 컨트롤 배경'],
+  ['--surface-inverse', '반전 영역 배경'],
   ['--text', '본문·제목'],
   ['--text-secondary', '보조 문구'],
   ['--text-muted', '부가 문구'],
   ['--text-readonly', '읽기 전용 값'],
   ['--text-disabled', '비활성 문구'],
   ['--text-danger', '오류·위험 문구'],
-  ['--text-inverse', '반전 배경의 문구'],
+  ['--text-on-color', '채움색·반전 영역 위의 문구'],
   ['--border', '카드·패널의 구조 경계'],
   ['--border-subtle', '약한 경계'],
   ['--border-disabled', '비활성 컨트롤 경계'],
@@ -33,6 +33,27 @@ export const styleRoles = [
   ['--control-border-hover', '입력 경계 호버'],
   ['--primary', '링크·선택·주요 버튼 배경'],
   ['--focus', '키보드 포커스'],
+];
+
+// Every public semantic color, by role. The check fails when colors.css declares a role
+// that is not listed here, or when a listed role is missing from styles.css.
+const colorRoleMarkers = ['<!-- generated:color-roles:start -->', '<!-- generated:color-roles:end -->'];
+const statusRoles = role => [`--${role}`, `--${role}-light`, `--${role}-lighter`, `--${role}-lightest`, `--${role}-dark`];
+export const colorGroups = [
+  ['배경·표면', ['--canvas', '--surface', '--surface-raised', '--surface-hover', '--surface-pressed', '--surface-selected',
+    '--surface-selected-hover', '--surface-disabled', '--surface-inverse', '--overlay-backdrop']],
+  ['글자', ['--text', '--text-secondary', '--text-muted', '--text-readonly', '--text-disabled', '--text-accent', '--text-danger',
+    '--text-on-color']],
+  ['경계', ['--border', '--border-strong', '--border-hover', '--border-subtle', '--border-accent', '--border-danger',
+    '--border-disabled', '--border-dark']],
+  ['컨트롤', ['--control-border', '--control-border-hover', '--control-bg-hover', '--control-bg-pressed']],
+  ['포커스', ['--focus', '--focus-on-danger']],
+  ['주요 동작', ['--primary', '--primary-hover', '--primary-pressed', '--primary-light', '--primary-lighter', '--primary-lightest']],
+  ['보조 동작', ['--secondary', '--secondary-hover', '--secondary-pressed', '--secondary-darkest']],
+  ['정보', statusRoles('info')],
+  ['성공', statusRoles('success')],
+  ['경고', statusRoles('warning')],
+  ['위험', [...statusRoles('danger'), '--danger-hover', '--danger-pressed']],
 ];
 
 // Layer, motion and elevation scales an app receives from styles.css, in table order.
@@ -122,6 +143,26 @@ export function renderStyleColorTable(css) {
   ].join('\n');
 }
 
+/** Semantic color roles of colors.css: every root token except the palette and shadows. */
+export function colorRoleNames(colorCss) {
+  const tokens = rootTokens(colorCss);
+  return new Set([...tokens.light.keys(), ...tokens.dark.keys()].filter(name => !/^--(?:color|shadow)-/.test(name)));
+}
+
+/** The public color role list, checked against the roles styles.css declares. */
+export function renderColorRoleTable({ styleCss, colorCss }) {
+  const listed = colorGroups.flatMap(([, names]) => names);
+  if (new Set(listed).size !== listed.length) throw new Error('공개 색 토큰 목록에 중복이 있습니다.');
+  const declared = rootTokens(styleCss).light;
+  for (const name of listed) if (!declared.has(name)) throw new Error(`공개 색 토큰이 styles.css에 없습니다: ${name}`);
+  for (const name of colorRoleNames(colorCss)) if (!listed.includes(name)) throw new Error(`공개 색 토큰 목록에 없습니다: ${name}`);
+  return [
+    '| 분류 | 토큰 |',
+    '| --- | --- |',
+    ...colorGroups.map(([group, names]) => `| ${group} | ${names.map(name => `\`${name}\``).join(' · ')} |`),
+  ].join('\n');
+}
+
 /** Resolve a scale value through whole-value var() aliases without changing its text. */
 export function resolveScale(tokens, name, visited = new Set()) {
   if (visited.has(name)) throw new Error(`순환 토큰 참조: ${name}`);
@@ -153,9 +194,10 @@ function replaceBlock(markdown, [start, end], content) {
 }
 
 /** Replace only the owned tables so handwritten API examples remain untouched. */
-export function syncTokenDocumentation({ styleCss }, markdown) {
+export function syncTokenDocumentation({ styleCss, colorCss }, markdown) {
   const withStyles = replaceBlock(markdown, styleMarkers, renderStyleColorTable(styleCss));
-  return replaceBlock(withStyles, scaleMarkers, renderStyleScaleTable(styleCss));
+  const withRoles = replaceBlock(withStyles, colorRoleMarkers, renderColorRoleTable({ styleCss, colorCss }));
+  return replaceBlock(withRoles, scaleMarkers, renderStyleScaleTable(styleCss));
 }
 
 export function checkTokenDocumentation(sources, markdown) {
@@ -171,7 +213,10 @@ export async function readPublicStyleTokens(packageDirectory = packageRoot) {
 }
 
 export async function readColorSources(packageDirectory = packageRoot) {
-  return { styleCss: await readPublicStyleTokens(packageDirectory) };
+  return {
+    styleCss: await readPublicStyleTokens(packageDirectory),
+    colorCss: await readFile(resolve(packageDirectory, 'src/styles/colors.css'), 'utf8'),
+  };
 }
 
 /** Generated reference values: color tables and the docs site guide's document count. */

@@ -117,7 +117,7 @@ export function SpinnerExample() {
   return <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 24 }}>
     <Spinner size="sm" color="primary" variant="ring" label="목록을 불러오는 중" />
     <Spinner size="sm" color="neutral" variant="ring" label="동기화 중" />
-    <span style={{ display: 'inline-flex', padding: 12, background: 'var(--canvas-inverse)' }}>
+    <span style={{ display: 'inline-flex', padding: 12, background: 'var(--surface-inverse)' }}>
       <Spinner size="sm" color="inverse" variant="bars" label="반전 배경에서 불러오는 중" />
     </span>
     <Button disabled>

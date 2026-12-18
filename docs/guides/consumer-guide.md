@@ -215,7 +215,7 @@ export function applyTheme(theme: 'light' | 'dark') {
 | `--button-border` | `--border-accent` · `--control-border` · `--border-danger` | outline 테두리 |
 | `--button-tint-hover` · `--button-tint-pressed` | `color`별 옅은 배경 | outline의 호버·눌림 배경. ghost는 72% 농도로 표시합니다. |
 
-`--button-bg`만 바꾸면 호버·눌림은 `color`의 기본값을 유지하므로 세 값을 함께 지정합니다. 상위 영역에 지정하면 영역 안의 모든 `color`와 `IconButton`에 적용되므로, 특정 버튼만 바꿀 때는 `className`에 지정합니다. 비활성 버튼은 변수와 관계없이 모든 variant의 레이블을 `--text-disabled`로 표시합니다. 배경은 default만 `--disabled`이고 outline·ghost는 투명하며, 테두리는 outline만 `--border-disabled`로 표시합니다. `ButtonGroup` 안의 버튼은 그룹 배경을 사용하며 `--button-text`만 따릅니다.
+`--button-bg`만 바꾸면 호버·눌림은 `color`의 기본값을 유지하므로 세 값을 함께 지정합니다. 상위 영역에 지정하면 영역 안의 모든 `color`와 `IconButton`에 적용되므로, 특정 버튼만 바꿀 때는 `className`에 지정합니다. 비활성 버튼은 변수와 관계없이 모든 variant의 레이블을 `--text-disabled`로 표시합니다. 배경은 default만 `--surface-disabled`이고 outline·ghost는 투명하며, 테두리는 outline만 `--border-disabled`로 표시합니다. `ButtonGroup` 안의 버튼은 그룹 배경을 사용하며 `--button-text`만 따릅니다.
 
 ### 필드 변수
 

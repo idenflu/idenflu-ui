@@ -354,7 +354,7 @@
   align-items: end;
   min-height: 0;
   padding: 0 0 var(--space-10);
-  border-bottom-color: var(--divider);
+  border-bottom-color: var(--border-subtle);
 }
 .route-overview .eyebrow {
   grid-column: 1 / -1;
@@ -376,7 +376,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-06);
   padding-block: var(--space-07);
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--border-subtle);
 }
 .overview-facts dt {
   margin-bottom: var(--space-02);
@@ -450,7 +450,7 @@
   gap: var(--space-02) var(--space-04);
   align-items: center;
   padding-block: var(--space-04);
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--border-subtle);
 }
 .overview-framework-list strong {
   font-weight: var(--font-weight-semibold);

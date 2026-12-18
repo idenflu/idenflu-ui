@@ -15,7 +15,7 @@
 
   /* Items stay transparent when disabled, so a fully disabled group paints the track instead. */
   &[aria-disabled="true"] {
-    background: var(--disabled);
+    background: var(--surface-disabled);
   }
 }
 

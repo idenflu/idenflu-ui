@@ -63,7 +63,7 @@ const buttonTokens: readonly Row[] = [
     "--button-bg / --button-bg-hover / --button-bg-pressed",
     "CSS 변수",
     "color별 채움색",
-    "default의 기본·호버·눌림 배경입니다. primary는 --primary·--primary-hover·--primary-pressed를 기본값으로 사용하며 다크 테마의 호버·눌림은 채움색을 밝게 섞습니다. 세 상태를 함께 지정하세요. 비활성 default는 --disabled 배경을, outline·ghost는 투명한 배경을 유지합니다.",
+    "default의 기본·호버·눌림 배경입니다. primary는 --primary·--primary-hover·--primary-pressed를 기본값으로 사용하며 다크 테마의 두 상태 토큰은 채움색을 밝게 섞은 값입니다. 세 상태를 함께 지정하세요. 비활성 default는 --surface-disabled 배경을, outline·ghost는 투명한 배경을 유지합니다.",
   ],
   [
     "--button-text",

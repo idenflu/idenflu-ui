@@ -94,20 +94,12 @@
 }
 
 /*
- * Dark primary shares one token for its fill and hover, so the fill lightens
- * away from the dark canvas instead. Dark tints start between the lightest and
- * lighter steps, and the light accent label already reads on the pressed tint.
+ * Dark primary fills lighten through --primary-hover and --primary-pressed.
+ * Dark tints start between the lightest and lighter steps, and the light
+ * accent label already reads on the pressed tint.
  */
 :where(:root[data-theme="dark"]) .idsButton-primary {
   --_button-text-pressed: var(--button-text-pressed, var(--_button-text));
-  --_button-bg-hover: var(
-    --button-bg-hover,
-    color-mix(in srgb, var(--primary) 80%, var(--color-white))
-  );
-  --_button-bg-pressed: var(
-    --button-bg-pressed,
-    color-mix(in srgb, var(--primary) 65%, var(--color-white))
-  );
   --_button-tint-hover: var(
     --button-tint-hover,
     color-mix(in srgb, var(--primary-lightest) 75%, var(--primary-lighter))
@@ -166,7 +158,7 @@
   }
 
   &:disabled {
-    background: var(--disabled);
+    background: var(--surface-disabled);
   }
 }
 

@@ -123,7 +123,7 @@ test('Spinner nova colors use the matching NovaSpinner variant with only the pub
     ...pairs.map(([color, variant]) => h('div', {
       key:color,
       'data-pair':color,
-      style:{display:'flex', gap:8, padding:12, background:color === 'inverse' ? 'var(--canvas-inverse)' : undefined},
+      style:{display:'flex', gap:8, padding:12, background:color === 'inverse' ? 'var(--surface-inverse)' : undefined},
     },
       h(C.Spinner, {variant:'nova', color, size:'lg', label:`Spinner ${color}`}),
       h(C.NovaSpinner, {variant, size:32, label:`NovaSpinner ${variant}`}),

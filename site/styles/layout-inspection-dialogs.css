@@ -16,7 +16,7 @@
 .inspection-detail-content { display:grid; gap:var(--space-06); }
 .inspection-detail-status { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-03); }
 .inspection-detail-status > span:last-child { color:var(--text-secondary); font-size:var(--font-size-caption); }
-.inspection-detail-content > section { padding-top:var(--space-05); border-top:1px solid var(--divider); }
+.inspection-detail-content > section { padding-top:var(--space-05); border-top:1px solid var(--border-subtle); }
 .inspection-detail-content h3 { margin:0 0 var(--space-04); font-size:var(--font-size-body); font-weight:var(--font-weight-semibold); }
 .inspection-detail-time { display:flex; align-items:flex-start; gap:var(--space-04); padding:var(--space-05); border:1px solid var(--border); background:var(--surface); }
 .inspection-detail-time > .idsIcon-root { flex:none; width:24px; height:24px; color:var(--primary); }
@@ -31,7 +31,7 @@
 .inspection-detail-equipment h4 { margin:var(--space-01) 0 var(--space-02); font-size:var(--font-size-title); line-height:var(--line-height-title); font-weight:var(--font-weight-semibold); overflow-wrap:anywhere; }
 .inspection-detail-equipment > p { display:flex; align-items:flex-start; gap:var(--space-01); color:var(--text-secondary); font-size:var(--font-size-caption); overflow-wrap:anywhere; }
 .inspection-detail-equipment > p > .idsIcon-root { flex:none; }
-.inspection-detail-equipment dl { display:grid; grid-template-columns:1fr 1fr; gap:var(--space-04); padding-top:var(--space-04); margin-top:var(--space-04); border-top:1px solid var(--divider); }
+.inspection-detail-equipment dl { display:grid; grid-template-columns:1fr 1fr; gap:var(--space-04); padding-top:var(--space-04); margin-top:var(--space-04); border-top:1px solid var(--border-subtle); }
 .inspection-detail-equipment dt { color:var(--text-secondary); font-size:var(--font-size-caption); }
 .inspection-detail-equipment dd { display:flex; align-items:center; gap:var(--space-02); margin-top:var(--space-02); font-size:var(--font-size-body); }
 .inspection-detail-equipment dd .avatar { flex:none; }

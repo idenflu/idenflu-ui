@@ -568,7 +568,7 @@ test('disabled checkboxes and radios use the disabled background token', {tag:['
   const examples = page.getByRole('region', { name: '선택 컨트롤', exact: true });
   const disabledBackground = await examples.evaluate(section => {
     const probe = document.createElement('span');
-    probe.style.backgroundColor = 'var(--disabled)';
+    probe.style.backgroundColor = 'var(--surface-disabled)';
     section.append(probe);
     const background = getComputedStyle(probe).backgroundColor;
     probe.remove();

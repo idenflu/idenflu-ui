@@ -131,8 +131,7 @@
       put("--focus", "var(--primary)");
       put("--selection-background", mix("--primary", 20, "var(--canvas)"));
       const selection = primarySelection(theme, overrides);
-      put("--selected-surface", selection.selected);
-      put("--surface-selected", "var(--selected-surface)");
+      put("--surface-selected", selection.selected);
       put("--surface-selected-hover", selection.selectedHover);
       put("--text-accent", selection.accent);
     }
@@ -161,7 +160,6 @@
     if (overrides["--border"]) {
       put("--border-hover", mix("--border", 75, "var(--text)"));
       put("--border-subtle", "var(--border)");
-      put("--divider", "var(--border)");
     }
     ["danger", "success", "warning", "info"].forEach((role) => {
       if (!overrides[`--${role}`]) return;
