@@ -3,6 +3,8 @@
   "version": "0.16.0",
   "description": "React components for the idenflu ui design system",
   "license": "MIT",
+  "homepage": "https://idenflu.github.io/idenflu-ui/",
+  "bugs": "https://github.com/idenflu/idenflu-ui/issues",
   "type": "module",
   "repository": {
     "type": "git",

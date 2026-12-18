@@ -2,6 +2,10 @@
 
 idenflu ui 디자인 시스템의 React 컴포넌트와 스타일입니다. React와 React DOM 18.3.1 또는 19가 필요합니다.
 
+- [문서 사이트](https://idenflu.github.io/idenflu-ui/): 컴포넌트 예제, API 표, 설치와 테마 안내
+- [변경 이력](https://github.com/idenflu/idenflu-ui/blob/main/CHANGELOG.md)과 [Releases](https://github.com/idenflu/idenflu-ui/releases): 버전별 추가·수정·호환성 변경
+- [이슈](https://github.com/idenflu/idenflu-ui/issues): 버그 신고와 개선 제안
+
 ## 라이선스
 
 이 패키지의 자체 제작 소프트웨어는 [MIT 라이선스](https://github.com/idenflu/idenflu-ui/blob/main/LICENSE)에 따라 상업적 용도를 포함해 사용할 수 있습니다. 소프트웨어의 복사본이나 상당 부분을 배포할 때 저작권 표시와 라이선스 문구를 포함해야 합니다. 함께 제공되는 서드파티 자료에는 각각의 라이선스가 적용됩니다.
