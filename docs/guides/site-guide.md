@@ -43,7 +43,7 @@ Data grid 문서의 넓은 예제는 **넓게 보기**로 목차를 그대로 �
 | 모서리 | 0px | 0–12px |
 | 구문 강조 스타일 | Subtle | Default, Subtle, Vivid, 끄기 |
 
-**구문 강조 스타일**은 문서 전체의 코드 예제에 적용됩니다. CodeBlock 문서에서는 언어와 스타일을 골라 해당 예제만 바꿔 볼 수 있습니다. **문서 설정 따르기**를 누르면 화면 조정에서 선택한 스타일로 돌아갑니다. 이 설정은 React 속성이므로 **CSS 복사**에는 포함되지 않습니다. 앱에 적용하는 방법은 [CodeBlock 구문 강조](consumer-guide.md#codeblock-구문-강조)를 참고하세요.
+**구문 강조 스타일**은 문서 전체의 코드 예제에 적용됩니다. CodeBlock 문서에서는 언어와 스타일을 골라 해당 예제만 바꿔 볼 수 있습니다. **문서 설정 따르기**를 누르면 화면 조정에서 선택한 스타일로 돌아갑니다. 이 설정은 React 속성이므로 **CSS 복사**에는 포함되지 않습니다. 앱에 적용하는 방법은 [CodeBlock API](https://idenflu.github.io/idenflu-ui/#/components/code-block?section=code-block-api-title)를 참고하세요.
 
 색상은 선택기 또는 HEX 코드(`#RRGGBB`, `#RGB`)로 조정합니다. 기본 색상은 Primary, Text Primary, Text Secondary, Surface, Border, Control Primary, Canvas이고 의미 색상은 Danger, Success, Warning, Info입니다. 라이트·다크 테마별로 별도 저장하며, 색상 옆 초기화는 해당 항목만 복원합니다. 전체 **초기화**는 두 테마의 색상과 크기 설정을 복원합니다. **CSS 복사**에는 테마별 색상과 연결된 hover·pressed·상태 배경도 포함합니다.
 

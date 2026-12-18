@@ -6,13 +6,13 @@
 
 idenflu의 디자인 시스템 **idenflu ui**와 문서 사이트를 관리하는 저장소입니다. React 구현은 [`@idenflu/idf-ui-react`](packages/react/README.md) 패키지로 제공합니다.
 
-[문서](https://idenflu.github.io/idenflu-ui/#/overview) · [패키지 설치](packages/react/README.md#설치) · [최신 릴리스](https://github.com/idenflu/idenflu-ui/releases/latest)
+[문서](https://idenflu.github.io/idenflu-ui/#/overview) · [설치](https://idenflu.github.io/idenflu-ui/#/installation) · [최신 릴리스](https://github.com/idenflu/idenflu-ui/releases/latest)
 
 ## 앱에 적용하기
 
-`@idenflu/idf-ui-react`는 GitHub Packages에 게시합니다. 공개 패키지도 `read:packages` 권한이 있는 토큰으로 인증해야 설치할 수 있습니다. `.npmrc` 범위 설정, 인증, 설치 명령은 [패키지 README의 설치](packages/react/README.md#설치)를 따릅니다.
+`@idenflu/idf-ui-react`는 GitHub Packages에 게시합니다. 공개 패키지도 `read:packages` 권한이 있는 토큰으로 인증해야 설치할 수 있습니다. 레지스트리·인증·설치 명령, 스타일 불러오기, 테마와 Provider 설정은 [문서 사이트의 Installation](https://idenflu.github.io/idenflu-ui/#/installation)을 따릅니다.
 
-설치한 뒤에는 앱 진입점에서 `@idenflu/idf-ui-react/styles.css`를 한 번 불러옵니다. 이 파일에 컴포넌트 스타일, 색상·간격 변수, 폰트가 함께 들어 있습니다. 컴포넌트 사용 예제는 [패키지 README의 사용](packages/react/README.md#사용)에서 확인합니다. 테마·스타일 조정과 이전 HTML API 전환은 [프로젝트 적용 가이드](docs/guides/consumer-guide.md)를 따릅니다.
+CSS 변수와 `classNames`로 스타일을 조정하는 방법과 이전 HTML API 전환은 [프로젝트 적용 가이드](docs/guides/consumer-guide.md)를 확인합니다.
 
 ## 로컬 개발
 
