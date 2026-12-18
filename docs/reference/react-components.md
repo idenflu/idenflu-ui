@@ -7,6 +7,8 @@
 - [컴포넌트 범주](#컴포넌트-범주)
 - [기본 색상과 경계](#기본-색상과-경계)
 - [Badge](#badge)
+- [필수 입력 표시](#필수-입력-표시)
+- [검색 입력 지우기](#검색-입력-지우기)
 - [숨김 라벨](#숨김-라벨)
 - [Button 비활성 상태](#button-비활성-상태)
 - [IconButton](#iconbutton)
@@ -28,6 +30,7 @@
 - [Toast](#toast)
 - [Chip](#chip)
 - [Divider](#divider)
+- [Card](#card)
 - [Grid·GridItem](#gridgriditem)
 - [Table](#table)
 
@@ -184,12 +187,14 @@ export function NotificationButton({ unread }: { unread: boolean }) {
 
 `TextField`, `TextArea`, `NumberField`, `Select`, `SearchSelect`, `MultiSelect`와 날짜·시간 입력은 `required`를 지정하면 라벨 옆에 `필수`를 표시합니다. `label`에는 필드 이름을 전달하세요. `hideLabel`을 사용하는 필드는 라벨과 표시를 함께 숨깁니다.
 
-## 숨김 라벨
+## 검색 입력 지우기
 
-`TextField type="search"`는 값이 있을 때 공통 `.input-action` 스타일의
+`TextField type="search"`는 값이 있을 때 공통 `idsField-action` 스타일의
 지우기 버튼을 표시합니다. 클릭하면 일반 `onChange`에 빈 문자열을 전달하고
 입력에 포커스합니다. `readOnly`·`disabled`에서는 숨기며, `action`을 지정하면
 사용자가 전달한 동작을 우선합니다.
+
+## 숨김 라벨
 
 `TextField`, `Select`, `SearchSelect`, `MultiSelect`는 `hideLabel`로 화면의 라벨과 라벨 여백을 숨깁니다. `label`은 계속 필수이며 스크린 리더에 연결됩니다. 제목이나 플레이스홀더로 입력 목적이 드러나는 검색·필터 툴바에 사용합니다. `TextField`의 `labelPosition="left"`와 함께 사용하면 좌측 라벨 공간도 제거합니다.
 
@@ -238,19 +243,17 @@ export function ProjectFilters() {
 
 ## Button 비활성 상태
 
-기존 `disabled` 속성을 사용합니다. 비활성 상태에서도 `variant`의 형태를 유지하며 `Button`과 `IconButton`에 같은 규칙을 적용합니다.
+기존 `disabled` 속성을 사용합니다. 비활성 상태에서는 `color`와 관계없이 `variant`의 형태만 유지하며 `Button`과 `IconButton`에 같은 규칙을 적용합니다.
 
 | variant | 비활성 표시 |
 | --- | --- |
-| `primary` | 차분한 프라이머리 채움과 텍스트 |
-| `secondary` | 중립 회색 채움과 텍스트 |
-| `outline` | 투명 배경과 옅은 회색 테두리 |
-| `ghost` | 배경·테두리 없는 회색 텍스트 |
-| `danger` | 차분한 위험 색상 채움과 텍스트 |
+| `default` | 비활성 채움(`--disabled`)과 비활성 텍스트(`--text-disabled`) |
+| `outline` | 투명 배경과 비활성 테두리(`--border-disabled`), 비활성 텍스트 |
+| `ghost` | 배경·테두리 없는 비활성 텍스트 |
 
-색상은 라이트·다크 테마와 사용자 색상 설정을 따릅니다. 전체 요소의 opacity를 낮추지 않으며 SM·MD·LG 크기를 유지합니다. 비활성 버튼은 클릭·Tab 포커스에서 제외하고 hover·눌림 색상도 바뀌지 않습니다. 강제 색상 모드에서는 시스템의 ButtonFace·GrayText를 사용합니다.
+색상은 라이트·다크 테마와 사용자 색상 설정을 따릅니다. 전체 요소의 opacity를 낮추지 않으며 SM·MD·LG 크기를 유지합니다. 비활성 버튼은 클릭·Tab 포커스에서 제외하고 hover·눌림 색상도 바뀌지 않습니다. 강제 색상 모드에서는 브라우저의 시스템 색을 따릅니다.
 
-필요하면 버튼 범위에서 `--button-disabled-bg`, `--button-disabled-text`, `--button-disabled-shadow`를 재정의할 수 있습니다.
+비활성 색을 바꾸려면 버튼이나 상위 영역에서 `--disabled`, `--text-disabled`, `--border-disabled`를 재정의합니다.
 
 ## Tooltip
 
@@ -268,7 +271,7 @@ export function ProjectFilters() {
 
 ## IconButton
 
-`IconButton`은 아이콘 전용 `Button`이며 기본 스타일은 `ghost`입니다. 필수 `label`은 접근 가능한 이름입니다. 툴팁이 필요한 버튼에 `tooltip`으로 내용을 전달합니다. `Button`의 `variant`, `size`, `disabled`, 네이티브 이벤트와 실제 버튼을 가리키는 `ref`를 지원합니다.
+`IconButton`은 아이콘 전용 `Button`이며 기본 스타일은 `ghost`, 기본 색상은 `secondary`입니다. 필수 `label`은 접근 가능한 이름입니다. 툴팁이 필요한 버튼에 `tooltip`으로 내용을 전달합니다. `Button`의 `variant`, `color`, `size`, `disabled`, 네이티브 이벤트와 실제 버튼을 가리키는 `ref`를 지원합니다.
 
 | 속성 | 타입 | 기본값 | 설명 |
 | --- | --- | --- | --- |
@@ -278,7 +281,8 @@ export function ProjectFilters() {
 | `tooltipPosition` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | 툴팁의 위치입니다. |
 | `tooltipEnterDelay` | `number` | `0` | 포인터가 들어온 뒤 툴팁이 표시되기까지의 시간(ms)입니다. 키보드 포커스에서는 즉시 표시합니다. |
 | `tooltipLeaveDelay` | `number` | `0` | 포인터가 떠난 뒤 툴팁이 숨겨지기까지의 시간(ms)입니다. |
-| `variant` | `'primary' \| 'secondary' \| 'outline' \| 'ghost' \| 'danger'` | `'ghost'` | `Button`과 같은 스타일입니다. |
+| `variant` | `'default' \| 'outline' \| 'ghost'` | `'ghost'` | `Button`과 같은 외형입니다. |
+| `color` | `'primary' \| 'secondary' \| 'danger'` | `'secondary'` | `Button`과 같은 색상입니다. |
 | `size` | `'sm' \| 'md' \| 'lg'` | 기본 컨트롤 크기 | `Button`과 같은 크기입니다. |
 
 ```tsx
@@ -824,11 +828,11 @@ import { Alert, AlertDescription, AlertTitle, Button } from '@idenflu/idf-ui-rea
 
 `closable` 칩은 본문을 라벨로 표시하며 X만 포커스와 클릭을 받습니다. 삭제 동작은 `onRemove`로 연결하고, `removeLabel`에는 `홍길동 제거`처럼 항목과 동작을 함께 설명하는 이름을 지정합니다. `disabled`는 X 버튼에 적용됩니다. `onClick`, `onClickCapture`, `aria-pressed`, `type`은 일반 칩의 본문 버튼에서 사용합니다.
 
-`size="sm | md | lg"`의 기본 높이는 각각 20·24·28px이며 기본값은 `md`입니다. 긴 라벨이 줄바꿈되면 높이가 늘어날 수 있습니다. `rounded`는 알약 형태를 적용합니다. `variant="default | fill"`과 `color="neutral | primary | secondary | success | warning | danger"`를 조합할 수 있습니다. `fill`은 진한 배경을 쓰며 선택 상태를 테두리로 표시합니다.
+`size="sm | md | lg"`의 기본 높이는 각각 20·24·28px이며 기본값은 `md`입니다. 긴 라벨이 줄바꿈되면 높이가 늘어날 수 있습니다. `rounded`는 알약 형태를 적용합니다. 색상은 `color="neutral | primary | secondary | success | warning | danger"`로 지정합니다.
 
 `className`은 바깥 요소의 `idsChip-root` 및 변형 클래스에 추가됩니다. `ref`는 일반 칩에서는 본문 버튼을, `closable` 칩에서는 X 버튼을 가리킵니다. 기본 버튼 타입은 `button`입니다.
 
-기존 선택·삭제 칩에서는 `interactive`를 빼고, 표시용 칩은 `Badge`로 옮깁니다. 기존 `variant="ghost"`는 `default` 또는 `fill`로 변경하고 `density`는 제거합니다.
+기존 선택·삭제 칩에서는 `interactive`를 빼고, 표시용 칩은 `Badge`로 옮깁니다. 기존 `variant="ghost"`는 제거하고 `density`도 제거합니다.
 
 ```tsx
 import { useRef, useState } from 'react';
