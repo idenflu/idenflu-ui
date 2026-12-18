@@ -1,6 +1,8 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { Size } from "../../shared/types";
+import { useControlFormReset } from "../../shared/use-control-form-reset";
+import { useValue } from "../../shared/use-value";
 
 export interface SliderProps
   extends Omit<
@@ -26,25 +28,13 @@ export const Slider = ({
   style,
   ...props
 }: SliderProps) => {
-  const [internal, setInternal] = React.useState(defaultValue);
+  const [current, setValue, reset] = useValue(
+    value,
+    defaultValue,
+    onValueChange
+  );
   const input = React.useRef<HTMLInputElement>(null);
-  const initial = React.useRef(defaultValue);
-  React.useEffect(() => {
-    const form = input.current?.form;
-    if (!form || value !== undefined) return;
-    let active = true;
-    const reset = (event: Event) => {
-      queueMicrotask(() => {
-        if (active && !event.defaultPrevented) setInternal(initial.current);
-      });
-    };
-    form.addEventListener("reset", reset);
-    return () => {
-      active = false;
-      form.removeEventListener("reset", reset);
-    };
-  }, [value]);
-  const current = value ?? internal;
+  useControlFormReset(input, reset);
   const low = Number(min),
     high = Number(max);
   const percent =
@@ -71,11 +61,7 @@ export const Slider = ({
       value={current}
       style={sliderStyle}
       data-size={size}
-      onChange={(event) => {
-        const next = event.currentTarget.valueAsNumber;
-        if (value === undefined) setInternal(next);
-        onValueChange?.(next);
-      }}
+      onChange={(event) => setValue(event.currentTarget.valueAsNumber)}
     />
   );
 };

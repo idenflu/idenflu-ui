@@ -2,6 +2,8 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { type PopupAlign, usePopupPosition } from "../../shared/popup-position";
 import { useEscapeLayer } from "../../shared/escape-layer";
+import { useOutsidePointerDown } from "../../shared/use-outside-pointer-down";
+import { useTriggerRef } from "../../shared/use-trigger-ref";
 import type { Size } from "../../shared/types";
 import { Divider } from "../divider/Divider";
 
@@ -99,35 +101,9 @@ export const DropdownMenu = ({
     const index = pendingFocusIndex.current;
     pendingFocusIndex.current = null;
     if (index !== null) focusItem(index);
-    const outside = (event: PointerEvent) => {
-      if (!wrap.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", outside);
-    return () => {
-      document.removeEventListener("pointerdown", outside);
-    };
   }, [open]);
-  // React 18 stores ref on the element; React 19 exposes it as a prop.
-  const triggerRef =
-    Number.parseInt(React.version, 10) >= 19
-      ? trigger.props.ref
-      : (trigger as unknown as { ref?: React.Ref<HTMLButtonElement> }).ref;
-  const refCleanup = React.useRef<(() => void) | void>(undefined);
-  const setTriggerRef = React.useCallback(
-    (node: HTMLButtonElement | null) => {
-      (button as React.RefObject<HTMLButtonElement | null>).current = node;
-      if (typeof triggerRef === "function") {
-        if (node) refCleanup.current = triggerRef(node);
-        else if (refCleanup.current) {
-          refCleanup.current();
-          refCleanup.current = undefined;
-        } else triggerRef(null);
-      } else if (triggerRef)
-        (triggerRef as React.RefObject<HTMLButtonElement | null>).current =
-          node;
-    },
-    [triggerRef]
-  );
+  useOutsidePointerDown(open, wrap, () => setOpen(false));
+  const setTriggerRef = useTriggerRef(trigger, button);
   const triggerElement = React.cloneElement(trigger, {
     ref: setTriggerRef,
     "aria-haspopup": "menu",
