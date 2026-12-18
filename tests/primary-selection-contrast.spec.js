@@ -2,10 +2,10 @@ const { test, expect } = require('@playwright/test');
 const { buildSync } = require('../packages/react/node_modules/esbuild');
 const { resolve } = require('node:path');
 
-// #60: a custom Primary from the Studio screen settings, previewed live and applied as copied CSS
+// #60: a custom Primary from the docs site screen settings, previewed live and applied as copied CSS
 // next to the public styles.css only, keeps marks, selected dates and selected accents readable.
 const packageDirectory = resolve(__dirname, '../packages/react');
-const preferences = resolve(__dirname, '../studio/preferences.js');
+const preferences = resolve(__dirname, '../site/preferences.js');
 const script = buildSync({
   stdin: { resolveDir: packageDirectory, contents: `
     import {createElement as h} from 'react';

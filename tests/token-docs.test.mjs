@@ -11,12 +11,12 @@ import {
   styleRoles,
   syncTokenDocumentation,
 } from '../scripts/sync-token-docs.mjs';
-import { checkStudioGuide, countDocuments, renderDocumentCount, syncStudioGuide } from '../scripts/sync-studio-guide.mjs';
+import { checkSiteGuide, countDocuments, renderDocumentCount, syncSiteGuide } from '../scripts/sync-site-guide.mjs';
 
 const sources = await readColorSources(fileURLToPath(new URL('../packages/react/', import.meta.url)));
 const markdown = await readFile(new URL('../docs/reference/react-components.md', import.meta.url), 'utf8');
-const routes = JSON.parse(await readFile(new URL('../studio/routes.json', import.meta.url), 'utf8'));
-const guide = await readFile(new URL('../docs/guides/studio-guide.md', import.meta.url), 'utf8');
+const routes = JSON.parse(await readFile(new URL('../site/routes.json', import.meta.url), 'utf8'));
+const guide = await readFile(new URL('../docs/guides/site-guide.md', import.meta.url), 'utf8');
 const ownedBlock = name => new RegExp(`<!-- generated:${name}:start -->\\n([\\s\\S]*?)\\n<!-- generated:${name}:end -->`);
 const tableRows = table => table.split('\n').slice(2).map(row => row.split('|').slice(1, -1).map(cell => cell.trim().replace(/^`|`$/g, '')));
 
@@ -74,8 +74,8 @@ test('invalid aliases and absent or duplicate ownership markers fail explicitly'
   assert.throws(() => syncTokenDocumentation(sources, `${markdown}\n<!-- generated:style-colors:end -->`), /마커/);
 });
 
-test('the Studio guide states the registered document count by group', () => {
-  assert.doesNotThrow(() => checkStudioGuide(routes, guide));
+test('the docs site guide states the registered document count by group', () => {
+  assert.doesNotThrow(() => checkSiteGuide(routes, guide));
   const { total, groups } = countDocuments(routes);
   assert.equal(total, routes.length);
   assert.equal(groups.reduce((sum, group) => sum + group.count, 0), total);
@@ -87,13 +87,13 @@ test('the Studio guide states the registered document count by group', () => {
   assert.match(guide.match(ownedBlock('document-count'))[1], new RegExp(`총 ${routes.length}개 문서입니다\\.$`));
 });
 
-test('adding a route invalidates the Studio guide until regeneration', () => {
+test('adding a route invalidates the docs site guide until regeneration', () => {
   const next = [...routes, { route: 'components/example', title: 'Example', group: 'Components', description: '예시', searchTerms: '' }];
-  assert.throws(() => checkStudioGuide(next, guide), /npm run docs:tokens/);
-  const generated = syncStudioGuide(next, guide);
+  assert.throws(() => checkSiteGuide(next, guide), /npm run docs:tokens/);
+  const generated = syncSiteGuide(next, guide);
   assert.match(generated, new RegExp(`총 ${routes.length + 1}개 문서입니다`));
   assert.equal(renderDocumentCount([
     { group: 'Getting started' }, { group: 'Patterns' }, { group: 'Patterns / Form' }, { group: 'Patterns / Form' },
   ]), 'Getting started 1개, Patterns 3개(Form 2개 포함)로 총 4개 문서입니다.');
-  assert.throws(() => syncStudioGuide(routes, '# Studio'), /마커/);
+  assert.throws(() => syncSiteGuide(routes, '# 문서 사이트'), /마커/);
 });

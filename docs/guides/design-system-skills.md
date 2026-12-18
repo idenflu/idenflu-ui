@@ -30,7 +30,7 @@ node scripts/design-system.mjs
 | `framework`, `themes` | 구현 환경과 확인할 테마를 지정합니다. |
 | `paths.package`, `styleEntry` | package.json에서 패키지명과 버전을 읽습니다. 스타일 공개 경로를 지정하면 exports에 등록되어 있는지 확인합니다. |
 | `paths.entry`, `components`, `styleInputs`, `foundations` | 공개 API와 컴포넌트, 활성 스타일 입력, 디자인 원칙을 찾습니다. |
-| `paths.studio`, `routes`, `pages`, `apiCheck` | 예제와 페이지 등록, API 검사 위치를 찾습니다. |
+| `paths.site`, `routes`, `pages`, `apiCheck` | 예제와 페이지 등록, API 검사 위치를 찾습니다. |
 | `paths.componentGuide`, `docsGuide`, `consumerGuide`, `testing` | 각 작업에서 참조할 프로젝트 지침을 연결합니다. |
 | `commands` | 빌드와 검사 명령을 기록합니다. 조회 도구가 명령을 실행하지 않습니다. |
 

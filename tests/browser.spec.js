@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
-const documents = require('../studio/routes.json');
+const documents = require('../site/routes.json');
 const sprite = readFileSync(resolve(__dirname, '../packages/react/assets/icons/icons.svg'), 'utf8');
 const iconNames = [...sprite.matchAll(/<symbol\b[^>]*\bid="([^"]+)"/g)].map(match => match[1]).sort();
 
@@ -22,7 +22,7 @@ test('every route has one heading and no page overflow', {tag:'@mobile'}, async 
     await expect(page.getByRole('heading', {level:1})).toHaveText(route === 'overview' ? /Form follows\s*function\./ : title);
     const dimensions = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
     expect(dimensions.scroll, route).toBeLessThanOrEqual(dimensions.width);
-    const snippets = await page.locator('.react-studio-code pre, .idsCodeBlock-body').allTextContents();
+    const snippets = await page.locator('.site-code pre, .idsCodeBlock-body').allTextContents();
     expect(snippets.join('\n'), route).not.toMatch(deprecatedImports);
   }
   expect(errors).toEqual([]);
@@ -109,24 +109,24 @@ for (const prefix of ['', '/dist']) {
     const failures = [];
     page.on('response', response => { if (response.status() >= 400 && /\.svg(?:$|\?)/.test(response.url())) failures.push(response.url()); });
     await page.goto(`${prefix}/index.html#/foundations/icons`);
-    const icons = page.locator('.react-studio-icons .idsIcon-root');
+    const icons = page.locator('.site-icons .idsIcon-root');
     await expect(icons).toHaveCount(iconNames.length);
     for (const name of iconNames) {
-      const icon = page.locator(`.react-studio-icons .icon-${name}`);
+      const icon = page.locator(`.site-icons .icon-${name}`);
       await expect(icon).toHaveAttribute('aria-hidden', 'true');
       expect(await icon.evaluate(node => getComputedStyle(node).maskImage), name).toContain('data:image/svg+xml');
     }
     const search = page.getByRole('searchbox', {name:'아이콘 검색'});
     await search.fill('BookmarkIcon');
-    await expect(page.locator('.react-studio-icons li')).toHaveCount(1);
-    await expect(page.locator('.react-studio-icons li')).toContainText('bookmark');
+    await expect(page.locator('.site-icons li')).toHaveCount(1);
+    await expect(page.locator('.site-icons li')).toContainText('bookmark');
     await expect(page.getByText('<Icon name="save" />', {exact:true})).toBeVisible();
     await expect(page.getByText('<SaveIcon />', {exact:false}).first()).toBeVisible();
     expect(failures).toEqual([]);
   });
 }
 
-test('built Studio switches theme and restores it on reload', {tag:'@smoke'}, async ({page}) => {
+test('built docs site switches theme and restores it on reload', {tag:'@smoke'}, async ({page}) => {
   await page.goto('/dist/index.html#/components/buttons');
   const root = page.locator('html');
   const canvas = () => root.evaluate(node => getComputedStyle(node).getPropertyValue('--canvas').trim());

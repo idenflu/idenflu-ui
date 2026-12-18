@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
-const source = await readFile(new URL('../studio/preferences.js', import.meta.url), 'utf8');
+const source = await readFile(new URL('../site/preferences.js', import.meta.url), 'utf8');
 const storageKey = 'idenflu-ui-preferences-v1';
 const defaults = { fontSize: 14, lineHeight: 22, spacing: 100, controlHeight: 36, radius: 0, fontFamily: 'pretendard', codeHighlight: 'subtle' };
 const custom = { fontSize: 16, lineHeight: 26, spacing: 125, controlHeight: 44, radius: 6, fontFamily: 'pretendard', codeHighlight: 'subtle' };
@@ -540,7 +540,7 @@ test('Primary and Control Primary edits fill package Buttons with readable label
       const primaryOnly = buttonRule(app.rules, theme, 'primary');
       assertReadableButtonRule(primaryOnly, `${theme} primary ${color}`);
       assert.equal(primaryOnly['--button-bg'], color, 'Buttons follow Primary while Control Primary is not customized');
-      assert.equal(app.styles.get('--text-on-primary'), primaryOnly['--button-text'], 'Studio examples share the Button label color');
+      assert.equal(app.styles.get('--text-on-primary'), primaryOnly['--button-text'], 'Docs site examples share the Button label color');
       assert.equal(buttonRule(app.rules, other, 'primary'), undefined, 'the other theme keeps package colors');
       app.api.set({colors:{[theme]:{'--primary-control':'#c00098'}}});
       const control = buttonRule(app.rules, theme, 'primary');
@@ -669,7 +669,7 @@ test('a custom Primary moves the shared --focus in each theme, resets and pauses
   }
 });
 
-test('code highlighting validates values, persists off and restores the Studio palette', () => {
+test('code highlighting validates values, persists off and restores the docs site palette', () => {
   const app = engine();
   for (const codeHighlight of [true, 'off', 'inherit', '', null, {}, 1]) {
     assert.deepEqual(plain(app.api.set({codeHighlight})), defaults);

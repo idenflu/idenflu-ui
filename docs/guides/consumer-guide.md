@@ -223,4 +223,4 @@ TextField·TextArea·NumberField, Select·SearchSelect·MultiSelect, 날짜·시
 - `theme.css`는 운영체제 고대비 모드의 색상 재정의를 제공합니다.
 - `normalize.css`나 `reset.css`가 필요하면 위 스타일보다 먼저 가져옵니다.
 
-문서 스튜디오는 전역 초기화와 문서 전용 레이아웃을 별도로 합칩니다. 패키지 소비 앱에는 스튜디오 CSS를 가져오지 않습니다.
+문서 사이트는 전역 초기화와 문서 전용 레이아웃을 별도로 합칩니다. 패키지 소비 앱에는 문서 사이트 CSS를 가져오지 않습니다.

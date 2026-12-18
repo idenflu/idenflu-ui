@@ -11,23 +11,23 @@ npm --prefix packages/react test
 npm run test:package-isolation
 npm run test:package
 npm test
-npm run studio:build
-npm run studio:check
-npm run test:studio
+npm run site:build
+npm run site:check
+npm run test:site
 npm run check:api
 npm run build
 npx playwright install chromium
 npm run test:browser
-npx playwright test --config studio/playwright.config.cjs
+npx playwright test --config site/playwright.config.cjs
 npx playwright install firefox webkit
 npm run test:compat
 npm run test:react-compat -- --react=18.3.1
 npm run test:react-compat -- --react=19.2.0
 ```
 
-패키지의 `typecheck`·`test`는 라이브러리의 값·이벤트·폼·접근성·다중 인스턴스 계약을 검사합니다. 문서 전용 Node 검사는 `npm run test:studio`, 문서 타입 검사는 `npm run studio:check`로 나눕니다. 문서 경로·API 표·복사 예제와 컨베이어·점검 캘린더 샘플 검사는 `studio/tests/`에 있습니다. 저장소 루트의 `npm test`는 설정·개발 서버·결정적 사이트 빌드 등 저장소 전체 도구를 검사하므로 문서 소스를 사용합니다.
+패키지의 `typecheck`·`test`는 라이브러리의 값·이벤트·폼·접근성·다중 인스턴스 계약을 검사합니다. 문서 전용 Node 검사는 `npm run test:site`, 문서 타입 검사는 `npm run site:check`로 나눕니다. 문서 경로·API 표·복사 예제와 컨베이어·점검 캘린더 샘플 검사는 `site/tests/`에 있습니다. 저장소 루트의 `npm test`는 설정·개발 서버·결정적 사이트 빌드 등 저장소 전체 도구를 검사하므로 문서 소스를 사용합니다.
 
-`npm run test:package-isolation`은 `studio/`와 `docs/`가 없는 임시 폴더에 패키지 소스를 복사해 `npm test`를 실행합니다. 이미 설치한 개발 도구는 `node_modules` 심볼릭 링크로 재사용하며 새로 설치하지 않습니다. 문서 파일을 읽는 역방향 의존이 생기면 이 검사가 실패합니다. 실제 배포물 설치 검증은 아래 `test:package`에서 별도로 수행합니다.
+`npm run test:package-isolation`은 `site/`와 `docs/`가 없는 임시 폴더에 패키지 소스를 복사해 `npm test`를 실행합니다. 이미 설치한 개발 도구는 `node_modules` 심볼릭 링크로 재사용하며 새로 설치하지 않습니다. 문서 파일을 읽는 역방향 의존이 생기면 이 검사가 실패합니다. 실제 배포물 설치 검증은 아래 `test:package`에서 별도로 수행합니다.
 
 `tests/style-overrides.spec.js`는 공개 `styles.css`와 앱 CSS만으로 전역·영역·개별·`classNames` 재정의를 라이트·다크에서 비교하고 호버·눌림·키보드 포커스·오류·비활성 표시를 검사합니다. 패키지의 `tests/style-tokens.test.mjs`는 대체된 변수 이름이 남지 않았는지, 공개 변수를 요소에 선언하지 않는지 확인합니다.
 
@@ -39,9 +39,9 @@ npm run test:react-compat -- --react=19.2.0
 
 패키지 배포 파일의 목록만 확인하려면 `npm pack ./packages/react --dry-run`을 사용합니다.
 
-`npm run check`에는 패키지 CSS 입력 누락·중복, 스튜디오 없이 사용하는 토큰·에셋 경로 검사와 생성 문서의 일치 검사가 포함됩니다. React 참조의 첫 색상 표는 `styles.css`의 색상 입력(`packages/react/src/styles/`)에서, 호환 표는 제거 예정 산출물인 `packages/react/src/styles/tokens.css`에서 생성합니다. 호환 표 생성만 `tokens.css`를 읽으며 이 파일은 컴포넌트 개발 참조가 아닙니다. Studio 사용 안내의 문서 수와 분류별 수는 `routes.json`에서 생성합니다. 색상이나 문서 경로를 바꾼 뒤에는 `npm run docs:tokens`로 생성 구간을 갱신하고, `npm run check:tokens`로 이 항목만 확인할 수 있습니다. `tests/token-docs.spec.js`는 빌드한 `styles.css`만 불러온 화면과 `tokens.css`를 함께 불러온 화면에서 두 테마의 계산값을 각 표와 비교합니다. 참조 제외 기준은 [deprecated 스타일](deprecated-styles.md)입니다.
+`npm run check`에는 패키지 CSS 입력 누락·중복, 문서 사이트 없이 사용하는 토큰·에셋 경로 검사와 생성 문서의 일치 검사가 포함됩니다. React 참조의 첫 색상 표는 `styles.css`의 색상 입력(`packages/react/src/styles/`)에서, 호환 표는 제거 예정 산출물인 `packages/react/src/styles/tokens.css`에서 생성합니다. 호환 표 생성만 `tokens.css`를 읽으며 이 파일은 컴포넌트 개발 참조가 아닙니다. 문서 사이트 사용 안내의 문서 수와 분류별 수는 `routes.json`에서 생성합니다. 색상이나 문서 경로를 바꾼 뒤에는 `npm run docs:tokens`로 생성 구간을 갱신하고, `npm run check:tokens`로 이 항목만 확인할 수 있습니다. `tests/token-docs.spec.js`는 빌드한 `styles.css`만 불러온 화면과 `tokens.css`를 함께 불러온 화면에서 두 테마의 계산값을 각 표와 비교합니다. 참조 제외 기준은 [deprecated 스타일](deprecated-styles.md)입니다.
 
-공개 API 문서는 빌드한 `packages/react/dist/index.d.ts`에서 추출한 타입과 실제 Studio 속성 표를 비교합니다. 현재 선택·숫자·날짜·시간·일시 입력과 DataGrid 관련 타입을 검사합니다. API 변경 후에는 React 패키지를 빌드하고 `npm run docs:api`로 생성 자료를 갱신한 뒤 문서 표의 설명·기본값과 변경 내용을 검토합니다. `npm run check:api`는 소스와 공개 선언의 일치, 생성 자료의 최신 여부와 문서 속성·타입·필수 여부·누락을 검사합니다. 기본값·동작 설명은 수기로 관리하며 자동 검증 대상이 아닙니다. 문서 전체 타입 검사는 루트의 `npm run studio:check`로 실행합니다. 문서 검사 도구와 복사 예제 생성기는 `studio/scripts/`에서 관리합니다.
+공개 API 문서는 빌드한 `packages/react/dist/index.d.ts`에서 추출한 타입과 실제 문서 사이트 속성 표를 비교합니다. 현재 선택·숫자·날짜·시간·일시 입력과 DataGrid 관련 타입을 검사합니다. API 변경 후에는 React 패키지를 빌드하고 `npm run docs:api`로 생성 자료를 갱신한 뒤 문서 표의 설명·기본값과 변경 내용을 검토합니다. `npm run check:api`는 소스와 공개 선언의 일치, 생성 자료의 최신 여부와 문서 속성·타입·필수 여부·누락을 검사합니다. 기본값·동작 설명은 수기로 관리하며 자동 검증 대상이 아닙니다. 문서 전체 타입 검사는 루트의 `npm run site:check`로 실행합니다. 문서 검사 도구와 복사 예제 생성기는 `site/scripts/`에서 관리합니다.
 
 ## 브라우저 환경 선택
 
@@ -53,7 +53,7 @@ npm run test:react-compat -- --react=19.2.0
 
 ## 브라우저 엔진과 React 호환성
 
-`npm run test:compat`는 Chromium·Firefox·WebKit에서 핵심 시나리오 5개씩, 총 15개를 실행합니다. 범위는 네이티브 Dialog 안의 선택·달력·시간·중첩 팝업 닫기와 포커스 복원, 스크롤 컨테이너와 모달 안의 팝업 가려짐, Select 폼 초기화, 일시 선택 확정·취소, 역전된 일시 범위 검증입니다. 전체 Studio 검사는 Chromium에서 계속 실행합니다.
+`npm run test:compat`는 Chromium·Firefox·WebKit에서 핵심 시나리오 5개씩, 총 15개를 실행합니다. 범위는 네이티브 Dialog 안의 선택·달력·시간·중첩 팝업 닫기와 포커스 복원, 스크롤 컨테이너와 모달 안의 팝업 가려짐, Select 폼 초기화, 일시 선택 확정·취소, 역전된 일시 범위 검증입니다. 전체 문서 사이트 검사는 Chromium에서 계속 실행합니다.
 
 macOS 27에서 번들 Firefox가 `Could not find profile folder`로 시작하지 못하면 [Playwright의 Firefox 앱 데이터 경로 이슈](https://github.com/microsoft/playwright/issues/42768)를 확인합니다. 로컬 재현 환경에서는 새 임시 디렉터리를 `CFFIXED_USER_HOME`으로 지정하는 우회를 검토할 수 있습니다. 기존 사용자 프로필을 변경하지 않고 실행 OS·Playwright 버전·우회 적용 여부를 검증 기록에 함께 남깁니다.
 
@@ -76,10 +76,10 @@ npm run test:visual -- --update-snapshots
 
 [Design system quality](../../.github/workflows/quality.yml)는 `main` 푸시와 `main`에서의 수동 실행에 같은 핵심 검사를 적용합니다. 작업은 `verify` 하나이며 새 커밋이 도착하면 이전 실행을 취소합니다. `dev` 푸시와 PR에서는 자동 실행하지 않습니다.
 
-- 저장소 정적 검사, React 타입, 루트·React·Studio 단위 검사, Studio 빌드·타입과 API 표 검사를 실행합니다. 패키지 단위 검사는 사이트 빌드가 생성한 공개 패키지로 `test:unit`을 실행합니다.
+- 저장소 정적 검사, React 타입, 루트·React·문서 사이트 단위 검사, 문서 사이트 빌드·타입과 API 표 검사를 실행합니다. 패키지 단위 검사는 사이트 빌드가 생성한 공개 패키지로 `test:unit`을 실행합니다.
 - Chromium에서 배포본의 문서 검색, Select 조작, 테마 전환·복원, 320px 메뉴와 가로 넘침을 검사합니다. 공개 스타일의 Button, TextField·NumberField, Select, DropdownMenu, Dialog·Drawer, DataGrid, Popover도 확인합니다.
 - [핵심 검사 설정](../../playwright.smoke.config.cjs)은 `@smoke`를 데스크톱에서, `@smokeMobile`을 320px에서 실행합니다. 실패 시 브라우저 보고서와 추적 파일을 7일간 보관합니다.
-- 전체 Studio 회귀, 다크·모바일 전체 검사, Firefox·WebKit은 로컬 검사로 유지합니다. 별도 전체 검사 워크플로나 정기 실행은 없습니다.
+- 전체 문서 사이트 회귀, 다크·모바일 전체 검사, Firefox·WebKit은 로컬 검사로 유지합니다. 별도 전체 검사 워크플로나 정기 실행은 없습니다.
 
 저장소 루트에서 CI의 핵심 브라우저 검사를 재현할 수 있습니다. 빌드된 파일을 제공하는 정적 서버가 자동으로 실행됩니다.
 

@@ -37,9 +37,9 @@ jobs:
       - run: npm run build
       - run: npm run test:unit
         working-directory: packages/react
-      - run: npm run studio:check
+      - run: npm run site:check
       - run: npm run check:api
-      - run: npm run test:studio
+      - run: npm run test:site
       - run: npx playwright install --only-shell chromium
       - run: npm run test:smoke
       - uses: actions/upload-artifact@v4

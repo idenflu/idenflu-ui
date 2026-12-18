@@ -1322,7 +1322,7 @@ test('Toast adapts the action layout and keeps fill actions readable with only t
   await expect(dismiss).toHaveCSS('outline-style', 'solid');
 });
 
-test('NumberField metadata need no Studio typography or reset', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+test('NumberField metadata need no docs site typography or reset', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   await mount(page,testInfo,renderCases().markup);
   const number = page.locator('[data-case="number-field"]');
   // NumberField renders its metadata and control with the shared Field slots.

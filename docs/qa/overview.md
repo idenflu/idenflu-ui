@@ -10,11 +10,11 @@
 | 게시용 격리 빌드와 동일 파일의 React 18·19 설치 검증 | [격리 빌드](../../scripts/test-package-isolation.mjs), `npm run test:package-isolation -- --release` |
 | 설정 값·저장·복원·색상 파생과 결정적 빌드 | [루트 Node 검사](../../tests/) |
 | 컴포넌트 값·이벤트·폼 초기화·다중 인스턴스·정리 | [React 단위 검사](../../packages/react/tests/) |
-| 문서·업무 예제·복사 코드의 상태와 계약 | [Studio Node 검사](../../studio/tests/), `npm run test:studio` |
+| 문서·업무 예제·복사 코드의 상태와 계약 | [문서 사이트 Node 검사](../../site/tests/), `npm run test:site` |
 | 문서 없이 패키지 빌드·단위 검사 실행 | [패키지 격리 검사](../../scripts/test-package-isolation.mjs), `npm run test:package-isolation` |
 | 전체 경로·제목·넘침·배포본·리다이렉트·소비 앱 CSS 격리 | [기본 브라우저 검사](../../tests/browser.spec.js), [CSS 격리 검사](../../tests/css-isolation.spec.js) |
-| 실제 포커스·키보드·팝업 배치·네이티브 모달·스크롤·반응형 | [Studio 브라우저 검사](../../studio/) |
-| 공개 선언과 문서 속성·타입·필수 여부의 일치 | [API 문서 검사](../../studio/scripts/check-api-docs.mjs), `npm run check:api` |
+| 실제 포커스·키보드·팝업 배치·네이티브 모달·스크롤·반응형 | [문서 사이트 브라우저 검사](../../site/) |
+| 공개 선언과 문서 속성·타입·필수 여부의 일치 | [API 문서 검사](../../site/scripts/check-api-docs.mjs), `npm run check:api` |
 | Chromium·Firefox·WebKit 핵심 입력·팝업 계약 | [브라우저 엔진 구성](../../playwright.compat.config.cjs), `npm run test:compat` |
 | React 18.3.1·19.2.0, 공개 ESM·CJS SSR와 hydration | [React 호환성 검사](../../scripts/test-react-compat.mjs), `npm run test:react-compat -- --react=버전` |
 | 대표 컴포넌트의 라이트·다크 이미지 비교 | [시각 회귀](../../tests/visual/components.spec.cjs), `npm run test:visual` |
@@ -33,7 +33,7 @@
 - 패키지는 스타일 적용 범위, 모듈·타입·에셋·라이선스의 포함 여부와 예제 코드를 확인합니다.
 - 문서는 섹션 주소의 직접 열기·새 탭·새로고침·뒤로/앞으로 이동, 잘못된 문서·섹션, 모바일 목차와 제목 포커스를 확인합니다.
 
-브라우저 엔진 검사는 핵심 시나리오 4개를 각 엔진에서 실행하는 범위이며 전체 Studio 검사는 Chromium을 기준으로 합니다. React 호환성은 두 지원 버전의 서버 렌더링·hydration과 대표 폼 계약을 확인합니다.
+브라우저 엔진 검사는 핵심 시나리오 4개를 각 엔진에서 실행하는 범위이며 전체 문서 사이트 검사는 Chromium을 기준으로 합니다. React 호환성은 두 지원 버전의 서버 렌더링·hydration과 대표 폼 계약을 확인합니다.
 
 시각 기준은 현재 macOS(`darwin`) 라이트·다크 2개로 로컬에서 비교합니다. 같은 OS와 고정된 Playwright·브라우저 버전을 사용하며, Linux CI 기준은 아직 없습니다. 의도한 변경이라도 이미지를 먼저 검토하고 명시적으로 갱신합니다. 기준이 없는 환경의 결과를 자동 승인하지 않습니다.
 

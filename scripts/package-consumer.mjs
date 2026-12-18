@@ -39,7 +39,7 @@ export async function verifyInstalledPackage({ reactVersions, packFrom = package
     for (const name of [...consumerStyles, 'reset.css']) {
       assert.ok(packed.files.some(file => file.path === `dist/${name}`), `tarball includes ${name}`);
     }
-    assert.ok(packed.files.every(file => !/^(?:src|studio|node_modules)\//.test(file.path)), 'tarball excludes implementation and Studio sources');
+    assert.ok(packed.files.every(file => !/^(?:src|site|node_modules)\//.test(file.path)), 'tarball excludes implementation and docs site sources');
     // Pack once. Every React version installs these exact bytes in its own project.
     const archive = join(temporary, packed.filename);
     for (const version of versions) {

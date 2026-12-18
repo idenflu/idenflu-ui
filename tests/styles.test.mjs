@@ -7,10 +7,10 @@ import { checkPackageStyles, checkStyleTokens } from '../packages/react/scripts/
 import { componentStyleAddons } from '../packages/react/scripts/styles.mjs';
 
 test('the standalone package cannot rely on document-only tokens', () => {
-  const component = { file: 'button.css', text: '.button { color: var(--studio-color); }' };
-  const document = { file: 'studio.css', text: ':root { --studio-color: blue; }' };
+  const component = { file: 'button.css', text: '.button { color: var(--site-color); }' };
+  const document = { file: 'site.css', text: ':root { --site-color: blue; }' };
   assert.doesNotThrow(() => checkStyleTokens([component, document]));
-  assert.throws(() => checkStyleTokens([component]), /button.css: --studio-color/);
+  assert.throws(() => checkStyleTokens([component]), /button.css: --site-color/);
   assert.doesNotThrow(() => checkStyleTokens([{ file: 'button.css', text: '.button { color: var(--custom-color, blue); }' }]));
   assert.throws(() => checkStyleTokens([{ file: 'button.css', text: '/* --missing: blue; */ .button { color: var(--missing); }' }]), /--missing/);
 });

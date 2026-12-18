@@ -28,7 +28,7 @@
 
 위 deprecated 파일에서 셀렉터나 수치를 복사하지 않습니다. 새 변수와 크기 규칙은 컴포넌트 CSS 또는 현재 `styles.css` 입력에 둡니다. 소비 앱이 이미 쓰는 공개 경로는 제거 전까지 유지하며, `styles.css`로 합치거나 경로를 바꾸지 않습니다. 이 파일은 수정·발행·호환 점검을 명시적으로 요청받았을 때만 엽니다.
 
-설치 문서와 Studio 예제는 `@idenflu/idf-ui-react/styles.css`를 사용합니다.
+설치 문서와 문서 사이트 예제는 `@idenflu/idf-ui-react/styles.css`를 사용합니다.
 
 - [프로젝트 적용](../guides/consumer-guide.md)
 - [패키지 README](../../packages/react/README.md)

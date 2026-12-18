@@ -12,7 +12,7 @@ npm run build
 
 `npm run build`는 React 패키지를 빌드한 뒤 `dist/` 루트에 React 문서 사이트를 생성합니다. 폴더 전체를 정적 호스팅에 배포합니다. React 문서·CSS·테마·설정은 내용 기반 해시를 사용하며 `dist/manifest.json`에서 파일명을 확인합니다. 폰트·아이콘과 라이선스도 함께 복사합니다.
 
-컴포넌트 구현·스타일은 `packages/react/src/components/`와 `src/styles/`, 공유 에셋 원본은 `packages/react/assets/`, 문서 코드·스타일·샘플 에셋 원본은 `studio/`에 있습니다. 문서 빌드는 공개 패키지의 `dist/assets/`와 `studio/assets/`를 합쳐 생성된 공개 `assets/` 경로로 제공합니다. 로컬 `docs-dist/`와 공개 `assets/`는 Git에서 제외하며 원본을 수정한 뒤 다시 빌드합니다.
+컴포넌트 구현·스타일은 `packages/react/src/components/`와 `src/styles/`, 공유 에셋 원본은 `packages/react/assets/`, 문서 코드·스타일·샘플 에셋 원본은 `site/`에 있습니다. 문서 빌드는 공개 패키지의 `dist/assets/`와 `site/assets/`를 합쳐 생성된 공개 `assets/` 경로로 제공합니다. 로컬 `docs-dist/`와 공개 `assets/`는 Git에서 제외하며 원본을 수정한 뒤 다시 빌드합니다.
 
 이전 manifest의 `files.runtime`과 `files.styles`는 제거했으며, 문서용 스타일은 `files.docsComponents`와 `files.docsStyles`를 사용합니다. 앱에서 재사용할 때는 React 패키지를 설치합니다.
 
@@ -58,7 +58,7 @@ npm run test:package-isolation -- --release
 
 1. `main`의 게시 대상 커밋에서 **Design system quality** 성공을 확인합니다.
 2. [Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml) → **Run workflow**에서 `main`과 **버전 유형** 하나를 선택합니다. 직전 버전이 `0.16.0`이면 `patch`는 `0.16.1`, `minor`는 `0.17.0`, `major`는 `1.0.0`입니다.
-3. 실행 요약에서 패키지, 태그, GitHub Release와 게시 기록을 확인합니다. 이어서 **Deploy GitHub Pages**의 성공과 Studio 하단 버전을 확인합니다.
+3. 실행 요약에서 패키지, 태그, GitHub Release와 게시 기록을 확인합니다. 이어서 **Deploy GitHub Pages**의 성공과 문서 사이트 하단 버전을 확인합니다.
 
 ### 버전과 변경 이력
 
@@ -72,7 +72,7 @@ npm run test:package-isolation -- --release
 
 CI가 원격 브랜치를 재확인한 후 준비 커밋을 `release`에만 올립니다. 검증한 파일을 그대로 게시하고 레지스트리의 버전과 해시를 다시 확인합니다. 태그는 준비 커밋을 가리킵니다. 같은 변경 이력으로 GitHub Release를 만들고, KST 게시일·원본 SHA·게시 커밋·실행 링크를 후속 커밋에 기록합니다. `main`과 `dev`는 변경하지 않습니다.
 
-### Studio 버전
+### 문서 사이트 버전
 
 Pages는 `main` 푸시와 수동 실행 외에 패키지 게시 워크플로가 성공했을 때도 [workflow_run](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run)으로 실행됩니다. 항상 `main`을 빌드하고 GitHub Packages에서 읽은 `latest`를 HTML과 `manifest.json`에 넣습니다. 인증 정보는 브라우저에 전달하지 않습니다. 패키지 게시 실패 시 이전 버전을 유지합니다. 배포 버전을 주입하지 않은 로컬 화면에는 ‘개발 빌드’가 표시됩니다.
 
@@ -90,7 +90,7 @@ Pages는 `main` 푸시와 수동 실행 외에 패키지 게시 워크플로가 
 | 품질 검사 실패, 새 변경 없음, 준비 중 원격 변경 | 실행 로그와 최신 SHA를 확인합니다. 변경이 있고 검사가 성공하면 최신 `main`에서 실행합니다. |
 | `release.json`이 `ready`이고 패키지 미게시 | 같은 워크플로를 실행합니다. 새 선택값보다 준비된 버전과 커밋이 우선하며 패키지 검증과 해시 비교 후 게시합니다. |
 | `ready`이고 해당 버전이 이미 게시됨 | 같은 워크플로가 레지스트리 해시를 확인하고 누락된 태그·Release·기록만 복구합니다. |
-| `published`이고 Studio 배포만 실패 | Pages만 `main`에서 다시 실행합니다. |
+| `published`이고 문서 사이트 배포만 실패 | Pages만 `main`에서 다시 실행합니다. |
 | 태그·해시·원본이 불일치하거나 수동 변경 발견 | 강제 푸시하거나 태그를 덮어쓰지 않습니다. 관리자와 게시 파일·태그 대상·실행 기록을 대조한 뒤 일치하는 상태를 복원합니다. |
 
 동시에 한 건만 진행합니다. 복구가 끝난 뒤 추가 변경을 게시하려면 새 실행을 시작합니다. `npm run test:release`는 임시 로컬 Git 저장소와 모의 레지스트리로 전환·연속 게시·실패·재시도를 검증합니다. 실제 게시 권한은 필요하지 않습니다.

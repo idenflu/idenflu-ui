@@ -12,11 +12,11 @@
     "spacing": "packages/react/src/styles/space.css",
     "fonts": "packages/react/src/styles/fonts.css",
     "shared": "packages/react/src/styles/shared.css",
-    "foundations": "studio/pages/foundations",
-    "studio": "studio",
-    "routes": "studio/routes.json",
-    "pages": "studio/pages/index.ts",
-    "apiCheck": "studio/scripts/check-api-docs.mjs",
+    "foundations": "site/pages/foundations",
+    "site": "site",
+    "routes": "site/routes.json",
+    "pages": "site/pages/index.ts",
+    "apiCheck": "site/scripts/check-api-docs.mjs",
     "componentGuide": "docs/development/component-styles.md",
     "excludedStyles": "docs/development/deprecated-styles.md",
     "docsGuide": "docs/development/component-documentation.md",
@@ -28,11 +28,11 @@
     "testPackage": "npm --prefix packages/react test",
     "checkStyles": "npm run check",
     "testPublicStyles": "npx playwright test tests/css-isolation.spec.js tests/package-style-contracts.spec.js",
-    "buildStudio": "npm run studio:build",
-    "checkStudio": "npm run studio:check",
-    "testStudio": "npm run test:studio",
+    "buildSite": "npm run site:build",
+    "checkSite": "npm run site:check",
+    "testSite": "npm run test:site",
     "syncApi": "npm run docs:api",
     "checkApi": "npm run check:api",
-    "testStudioBrowser": "npx playwright test --config studio/playwright.config.cjs"
+    "testSiteBrowser": "npx playwright test --config site/playwright.config.cjs"
   }
 }

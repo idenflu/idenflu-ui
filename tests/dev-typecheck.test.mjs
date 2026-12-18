@@ -7,13 +7,13 @@ const root = resolve(import.meta.dirname, '..');
 const requirePackage = createRequire(resolve(root, 'packages/react/package.json'));
 const ts = requirePackage('typescript');
 
-test('development studio typecheck resolves the package source and detects invalid public props', () => {
-  const configFile = resolve(root, 'studio/tsconfig.dev.json');
+test('development site typecheck resolves the package source and detects invalid public props', () => {
+  const configFile = resolve(root, 'site/tsconfig.dev.json');
   const config = ts.readConfigFile(configFile, ts.sys.readFile);
   assert.equal(config.error, undefined);
-  const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, resolve(root, 'studio'));
+  const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, resolve(root, 'site'));
   assert.deepEqual(parsed.errors, []);
-  const fixture = resolve(root, 'studio/__dev_typecheck_fixture__.tsx');
+  const fixture = resolve(root, 'site/__dev_typecheck_fixture__.tsx');
   const source = `import * as React from 'react';\nimport { Button } from '@idenflu/idf-ui-react';\nconst valid = <Button size="sm" />;\nconst invalid = <Button size="not-a-size" />;\n`;
   const host = ts.createCompilerHost(parsed.options);
   const original = host.getSourceFile.bind(host);

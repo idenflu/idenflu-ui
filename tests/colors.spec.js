@@ -21,7 +21,7 @@ const tokenValue = (page, token) => page.evaluate(name => getComputedStyle(docum
 
 async function openSettings(page) {
   await page.getByRole('button', { name: '화면 조정', exact: true }).click();
-  await expect(page.locator('#studio-settings-dialog')).toBeVisible();
+  await expect(page.locator('#site-settings-dialog')).toBeVisible();
 }
 
 async function selectTheme(page, label) {
@@ -65,12 +65,12 @@ test('all base and semantic colors update the palette and rendered components wi
     expect(bounds.x, label).toBeGreaterThanOrEqual(0);
     expect(bounds.x + bounds.width, label).toBeLessThanOrEqual(page.viewportSize().width);
     await expect(page.locator(`[data-color-token="${token}"] .token-value`)).toHaveText(value.toUpperCase());
-    await expect(page.locator(`[data-color-token="${token}"] .react-studio-swatch`)).toHaveCSS('background-color', rgb(value));
+    await expect(page.locator(`[data-color-token="${token}"] .site-swatch`)).toHaveCSS('background-color', rgb(value));
   }
-  await page.locator('#studio-preferences-close').click();
+  await page.locator('#site-preferences-close').click();
   await expect(page.getByRole('button', { name: '저장하기', exact: true })).toHaveCSS('background-color', rgb('#7041a5'));
-  await expect(page.locator('.react-studio-color-link')).toHaveCSS('color', rgb('#6b42a1'));
-  await expect(page.locator('.react-studio-color-surface')).toHaveCSS('background-color', rgb('#edf2f7'));
+  await expect(page.locator('.site-color-link')).toHaveCSS('color', rgb('#6b42a1'));
+  await expect(page.locator('.site-color-surface')).toHaveCSS('background-color', rgb('#edf2f7'));
   await expect(page.locator('.idsBadge-success')).toHaveCSS('color', rgb('#237346'));
   const sizes = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
   expect(sizes.scroll).toBeLessThanOrEqual(sizes.width);
@@ -123,7 +123,7 @@ test('theme palettes persist separately, export together and reset to theme defa
   await expect(hexField(page, 'Primary')).toHaveValue('#673ab7');
   await selectTheme(page, '다크');
   await expect(hexField(page, 'Primary')).toHaveValue('#c4a7ff');
-  await page.locator('#studio-preferences-close').click();
+  await page.locator('#site-preferences-close').click();
   await page.reload();
   await expect(page.locator('[data-route="foundations/colors"]')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -157,7 +157,7 @@ test('high contrast uses system colors and restores saved colors when disabled',
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(page.getByText('고대비 모드에서는 시스템 색상을 사용합니다.', { exact: false })).toBeVisible();
   await expect(hexField(page, 'Primary')).toHaveCount(0);
-  await expect(page.locator('#studio-settings-dialog input[type="color"]')).toHaveCount(0);
+  await expect(page.locator('#site-settings-dialog input[type="color"]')).toHaveCount(0);
   await expect.poll(() => tokenValue(page, '--primary')).not.toBe('#7844aa');
   expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--primary'))).toBe('');
   expect(await page.evaluate(key => localStorage.getItem(key), storageKey)).toBe(saved);
@@ -260,7 +260,7 @@ test('edited primary and default dark Danger colors export readable real button 
   const dangerButton = await tokenValue(page, '--danger-control');
   expect(dangerButton).not.toBe(defaultDanger);
   expect(await tokenValue(page, '--danger')).toBe(defaultDanger);
-  await page.locator('#studio-preferences-close').click();
+  await page.locator('#site-preferences-close').click();
   await page.reload();
   await expect(page.locator('[data-route="foundations/colors"]')).toBeVisible();
   for (const sample of await exportedButtonColors(page)) {
@@ -269,13 +269,13 @@ test('edited primary and default dark Danger colors export readable real button 
 });
 
 test('low text contrast is announced and clears when the edited foreground is reset', async ({ page }) => {
-  const status = page.locator('#studio-color-contrast');
+  const status = page.locator('#site-color-contrast');
   await changeHex(page, 'Text Primary', '#ffffff');
   await expect(status).toHaveAttribute('role', 'status');
   await expect(status).toHaveAttribute('aria-live', 'polite');
   await expect(status).toContainText('일부 글자색의 대비가 권장 기준 4.5:1보다 낮습니다.');
   await expect(status).toContainText('본문 / 배경: 1.00:1');
-  await expect(hexField(page, 'Text Primary')).toHaveAttribute('aria-describedby', /studio-color-contrast/);
+  await expect(hexField(page, 'Text Primary')).toHaveAttribute('aria-describedby', /site-color-contrast/);
   await page.getByRole('button', {name:'Text Primary 색상 초기화',exact:true}).click();
   await expect(status).not.toContainText('본문 / 배경');
   await expect(hexField(page, 'Text Primary')).not.toHaveValue('#ffffff');
@@ -343,8 +343,8 @@ test('neutral themes keep readable text, soft field boundaries and blue focus at
       const resolve=name=>{probe.style.color=`var(${name})`; return getComputedStyle(probe).color;};
       // Package fields draw their boundary from --control-border(-hover) and their focus ring from --focus.
       const tokens=Object.fromEntries(['--canvas','--surface','--surface-raised','--surface-hover','--surface-pressed','--text','--text-secondary','--text-muted','--text-disabled','--border','--border-strong','--border-hover','--border-subtle','--control-border','--control-border-hover','--disabled','--focus'].map(name=>[name,resolve(name)]));
-      const input=document.querySelector('.react-studio-color-surface .idsField-input');
-      const result={tokens,card:getComputedStyle(input.closest('.react-studio-color-surface')).borderTopColor};
+      const input=document.querySelector('.site-color-surface .idsField-input');
+      const result={tokens,card:getComputedStyle(input.closest('.site-color-surface')).borderTopColor};
       probe.remove();return result;
     });
     for (const [name,color] of Object.entries(sample.tokens)) {
@@ -358,7 +358,7 @@ test('neutral themes keep readable text, soft field boundaries and blue focus at
     }
     expect(sample.card).toBe(sample.tokens['--border']);
     expect(measuredRgbContrast(sample.tokens['--control-border'],sample.tokens['--surface-raised'])).toBeGreaterThan(measuredRgbContrast(sample.card,sample.tokens['--surface-raised']));
-    const input=page.locator('.react-studio-color-surface .idsField-input');
+    const input=page.locator('.site-color-surface .idsField-input');
     await expect(input).toHaveCSS('border-top-color',sample.tokens['--control-border']);
     if(!test.info().project.use.isMobile) {
       await input.hover();
@@ -378,7 +378,7 @@ test('neutral themes keep readable text, soft field boundaries and blue focus at
 test('Control Primary starts valid, follows Primary and with radius reaches rendered Buttons until reset', async ({ page }) => {
   const control = hexField(page, 'Control Primary');
   const save = page.getByRole('button', { name: '저장하기', exact: true });
-  const close = page.locator('#studio-settings-dialog').getByRole('button', { name: '닫기', exact: true });
+  const close = page.locator('#site-settings-dialog').getByRole('button', { name: '닫기', exact: true });
   const primary = await tokenValue(page, '--primary');
   expect(primary).toMatch(/^#[0-9a-f]{6}$/);
   await expect(control).toHaveValue(primary);

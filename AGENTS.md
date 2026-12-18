@@ -7,4 +7,4 @@ Git 커밋을 만들거나 커밋 메시지를 작성할 때는
 
 React 컴포넌트의 클래스나 CSS를 설계하거나 변경할 때는 [컴포넌트 클래스와 CSS](docs/development/component-styles.md)를 참조합니다.
 
-`studio/`에서 컴포넌트 문서, 예제 또는 API 표를 추가하거나 수정할 때는 [스튜디오 컴포넌트 문서 작성 기준](docs/development/component-documentation.md)을 참조합니다.
+`site/`에서 컴포넌트 문서, 예제 또는 API 표를 추가하거나 수정할 때는 [문서 사이트 컴포넌트 문서 작성 기준](docs/development/component-documentation.md)을 참조합니다.

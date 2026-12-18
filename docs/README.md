@@ -7,7 +7,7 @@
 | 문서 | 용도 |
 | --- | --- |
 | [프로젝트 적용](guides/consumer-guide.md) | 소비 앱 연결, 스타일·테마 설정, 이전 HTML API에서 전환 |
-| [문서 스튜디오](guides/studio-guide.md) | 문서 탐색·검색, 테마와 화면 조정 사용 |
+| [문서 사이트](guides/site-guide.md) | 문서 탐색·검색, 테마와 화면 조정 사용 |
 | [디자인 시스템 스킬](guides/design-system-skills.md) | 컴포넌트 검수·개발·문서·시안·앱 적용과 작업 설정 |
 
 ## API 참조 · `reference/`
@@ -40,7 +40,7 @@
 | 문서 | 용도 |
 | --- | --- |
 | [아이콘 확장 근거](research/icon-research.md) | 공식 자료·선정 판단·도형 변경의 근거 |
-| [React 문서 전환](migrations/react-studio.md) | 이전 구현 제거·현재 진입점·전환 범위 |
+| [React 문서 전환](migrations/react-site.md) | 이전 구현 제거·현재 진입점·전환 범위 |
 | [CSS 변수 전환](migrations/css-variables.md) | 대체한 CSS 변수의 새 이름·화면 조정 CSS 복사 변경·새 스타일 API |
 | [변경 이력](../CHANGELOG.md) | 버전별 사용자 영향과 호환성 변경 |
 
@@ -52,4 +52,4 @@
 - 가이드는 작업 방법, 참조는 공개 API 계약, QA는 검사 범위와 근거, 리서치는 선정 이유, 전환 기록은 이전 구현과 호환 관계를 다룹니다.
 - 같은 절차를 여러 문서에 복사하지 않고 담당 문서를 링크합니다. 파일을 옮기면 상대 링크·목차 앵커와 GitHub 절대 링크를 함께 갱신합니다.
 - 에셋 출처·라이선스는 에셋 폴더에 유지합니다. [아이콘 SOURCE.md](../packages/react/assets/icons/idenflu/SOURCE.md)는 에셋과 함께 배포됩니다.
-- 문서 사이트의 실제 페이지·제목·메뉴 순서는 [routes.json](../studio/routes.json)을 기준으로 합니다.
+- 문서 사이트의 실제 페이지·제목·메뉴 순서는 [routes.json](../site/routes.json)을 기준으로 합니다.

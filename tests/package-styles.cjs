@@ -1,4 +1,4 @@
-const { componentStyleFiles } = require('../studio/scripts/styles.mjs');
+const { componentStyleFiles } = require('../site/scripts/styles.mjs');
 
 const urls = componentStyleFiles.map(name => `/packages/react/dist/${name}`);
 const packageStyleLinks = urls.map(url => `<link rel="stylesheet" href="${url}">`).join('\n');

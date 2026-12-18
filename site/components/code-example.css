@@ -1,0 +1,19 @@
+.site-convenience-reference-group {
+  display: grid;
+  gap: var(--space-03);
+  min-width: 0;
+}
+.site-code {
+  max-height: 480px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-04);
+  background: var(--surface);
+}
+.site-code:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+.site-code pre {
+  font: 13px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace;
+}

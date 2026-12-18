@@ -45,7 +45,7 @@ export function prepareFiles(folder, version, changelog) {
 }
 
 // These changes already have hand-written entries in the first migration's
-// unreleased section, including the grouped icon, field and Studio fixes.
+// unreleased section, including the grouped icon, field and docs site fixes.
 const migrated = new Set(['912b2d4', '708dcb3', 'f23dd19', '392faa9', 'ed83ba3',
   'ed4f4c2', '0f78393', '8b91bff', '69b2d62', '9520f4f', '1557fa9', 'd53d669', '864c2e8']);
 

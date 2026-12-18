@@ -38,7 +38,7 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             packages/react/package-lock.json
-      - name: Install studio dependencies
+      - name: Install site dependencies
         run: npm ci
       - name: Install React dependencies
         run: npm ci
@@ -58,8 +58,8 @@ jobs:
           NODE
       - name: Build static site
         run: npm run build
-      - name: Check studio types
-        run: npm run studio:check
+      - name: Check site types
+        run: npm run site:check
       - name: Upload built site
         uses: actions/upload-pages-artifact@v4
         with:

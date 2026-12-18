@@ -1,0 +1,225 @@
+/* Keep the settings controls steady while the surrounding design changes. */
+:root { --site-settings-width:440px; }
+/* Control Primary follows the package --primary until it is customized; docs site examples read these aliases. */
+:root {
+  --primary-control: var(--primary);
+  --primary-control-hover: var(--primary-hover);
+  --primary-control-pressed: var(--primary-pressed);
+  --text-on-primary: var(--text-on-color);
+}
+@media (min-width:1200px) {
+  :root[data-site-settings-open] body { padding-inline-end:var(--site-settings-width); }
+  :root[data-site-settings-open] .layout-floating-settings { right:calc(var(--site-settings-width) + var(--space-06) + var(--ids-scroll-lock-right, 0px)); }
+}
+#site-settings-dialog {
+  --font-size-base: 14px;
+  --font-size-body: 14px;
+  --font-size-caption: 12px;
+  --font-size-title: 18px;
+  --font-size-heading: 24px;
+  --line-height-base: 22px;
+  --line-height-body: 22px;
+  --line-height-control: 20px;
+  --line-height-caption: 18px;
+  --line-height-title: 26px;
+  --line-height-heading: 32px;
+  --space-unit: 4px;
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --control-base-height: 36px;
+  --size-sm-height: 30px;
+  --size-md-height: 36px;
+  --size-lg-height: 42px;
+  --control-height: 36px;
+  --control-px: 12px;
+  --control-gap: 8px;
+  --icon-size: 16px;
+  --range-thumb-width: 12px;
+  --range-thumb-height: 20px;
+  --control-radius: 0px;
+  position: fixed;
+  z-index: calc(var(--z-sidebar) + 1);
+  inset: 0 0 0 auto;
+  width: min(var(--site-settings-width), calc(100vw - 24px));
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+  color: var(--text);
+  font-family: var(--font-family-body);
+  font-size: 14px;
+  line-height: 22px;
+  box-shadow: var(--shadow-popup);
+}
+#site-settings-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.site-preferences-header { display: flex; align-items: start; justify-content: space-between; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--divider); }
+.site-preferences-header h2 { margin: 0; padding: 0; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.3px; }
+.site-preferences-header p { margin-top: 2px; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+.site-preferences-header .site-preferences-hint { margin: 0 0 4px; }
+#site-preferences-close { flex: 0 0 32px; width: 32px; height: 32px; min-height: 32px; padding: 8px; }
+.site-preferences-body { min-height: 0; padding: 16px 20px; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.site-preferences-body > section + section { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--divider); }
+.site-preferences-section-title { margin: 0 0 8px; font-size: 14px; line-height: 22px; font-weight: 600; }
+.site-preferences-font-preview { display:grid; gap:4px; margin-top:12px; padding:12px; border:1px solid var(--divider); background:var(--surface); font-family:var(--font-family-body); font-size:16px; line-height:26px; overflow-wrap:anywhere; }
+.site-preferences-font-preview p { margin:0; }
+.site-preferences-font-preview p[lang="en"] { color:var(--text-secondary); font-size:14px; line-height:22px; }
+.site-preferences-field { display: grid; grid-template-columns: 88px minmax(0, 1fr) 48px; align-items: center; gap: 12px; min-height: 40px; }
+.site-preferences-field + .site-preferences-field { margin-top: 8px; }
+.site-preferences-label { display: contents; }
+.site-preferences-label label { grid-column: 1; grid-row: 1; }
+.site-preferences-label output { grid-column: 3; grid-row: 1; text-align: end; }
+.site-preferences-field .idsSlider-root { grid-column: 2; grid-row: 1; min-width: 0; }
+.site-preferences-label label { color: var(--text); font-size: 14px; line-height: 22px; font-weight: 500; }
+.site-preferences-label output { color: var(--text-secondary); font-size: 14px; line-height: 22px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.site-preferences-hint { margin-top: 2px; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+#site-settings-dialog .site-preferences-field .idsSlider-root { height: 32px; }
+.site-preferences-preview-heading { margin-top: 28px; margin-bottom: 12px; font-size: 14px; line-height: 22px; font-weight: 600; }
+#site-preferences-preview { display: grid; min-width: 0; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--border); background: var(--surface); font-size: var(--font-size-body); line-height: var(--line-height-body); overflow-wrap: anywhere; }
+#site-preferences-preview h3 { margin: 0; font-size: var(--font-size-title); line-height: var(--line-height-title); font-weight: 600; }
+#site-preferences-preview p { margin: 0; font-size: inherit; line-height: inherit; }
+#site-preferences-preview .field-label { margin: 0; line-height: inherit; }
+#site-preferences-preview .idsTextField-input, #site-preferences-preview .button { min-width: 0; max-width: 100%; border-radius: var(--control-radius); font-size: var(--font-size-body); line-height: var(--line-height-control); }
+#site-preferences-preview .button { justify-self: start; width: auto; }
+#site-preview-feedback:empty { display: none; }
+#site-preview-feedback { color: var(--text-secondary); }
+.site-preferences-footer { padding: 12px 20px; border-top: 1px solid var(--divider); }
+.site-preferences-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.site-preferences-actions .button { flex: 1 1 auto; width: auto; font-size: 14px; line-height: 20px; }
+#site-preferences-status { min-height: 18px; margin-top: 6px; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+#site-preferences-storage-note { margin-top: 4px; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+
+/* Documentation chrome remains usable at the largest body settings. */
+.docs-topbar {
+  --control-height: 32px;
+  --control-px: 8px;
+  --control-gap: 6px;
+  --font-size-body: 14px;
+  --line-height-control: 20px;
+  --control-radius: 0px;
+}
+.docs-topbar .idsIconButton-root { flex: 0 0 32px; width: 32px; height: 32px; min-height: 32px; padding: 7px; }
+.docs-topbar-tools { gap: 12px; }
+.mobile-topbar-actions { flex: 0 0 auto; gap: 6px; }
+.mobile-topbar-actions #open-menu { min-height: 32px; padding: 6px 8px; font-size: 14px; line-height: 20px; white-space: nowrap; }
+@media (max-width: 900px) {
+  .docs-topbar { padding: 16px 24px 12px; }
+  .mobile-brand { gap: 8px; margin-bottom: 12px; }
+  .mobile-brand > a { min-width: 0; flex: 0 1 auto; font-size: 16px; line-height: 24px; letter-spacing: .3px; white-space: nowrap; }
+}
+@media (max-width: 380px) {
+  .docs-topbar { padding-inline: 16px; }
+  .site-preferences-header { padding-inline: 16px; }
+  .site-preferences-body { padding-inline: 16px; }
+  .site-preferences-field { grid-template-columns: 76px minmax(0, 1fr) 44px; gap: 8px; }
+  .site-preferences-footer { padding-inline: 16px; }
+}
+@media (max-height: 520px) {
+  .site-preferences-header { padding-block: 12px; }
+  .site-preferences-footer { padding-block: 10px; }
+  .site-preferences-header p { display: none; }
+}
+@media (forced-colors: active) {
+  #site-settings-dialog { border-color: CanvasText; }
+}
+
+/* Keep reset and editing controls readable even while previewing custom colors. */
+#site-settings-dialog {
+  --canvas: var(--color-white);
+  --surface: var(--color-neutral-50);
+  --surface-raised: var(--canvas);
+  --surface-hover: var(--color-neutral-100);
+  --surface-pressed: var(--color-neutral-200);
+  --text: var(--color-ink);
+  --text-secondary: var(--color-neutral-650);
+  --text-muted: var(--color-neutral-550);
+  --border: var(--color-neutral-300);
+  --border-hover: var(--color-neutral-450);
+  --border-subtle: var(--color-neutral-250);
+  --border-control: var(--border);
+  --border-control-hover: var(--border-hover);
+  --divider: var(--color-neutral-150);
+  --primary: var(--color-blue-500);
+  --primary-hover: var(--color-blue-600);
+  --primary-pressed: var(--color-blue-700);
+  --text-accent: var(--primary);
+  --border-accent: var(--primary);
+  --primary-control: var(--color-blue-500);
+  --primary-control-hover: var(--color-blue-600);
+  --primary-control-pressed: var(--color-blue-700);
+  --text-on-primary: var(--color-white);
+  /* The dialog keeps the package focus color while a custom Primary is previewed. */
+  --focus: var(--primary);
+  --info-surface: color-mix(in srgb, var(--primary) 12%, var(--canvas));
+  --field-background: var(--canvas);
+}
+/* Generated Button tokens target public classes. initial drops them, so the dialog's own primary actions use package defaults. */
+#site-settings-dialog .idsButton-default.idsButton-primary {
+  --button-bg: initial;
+  --button-bg-hover: initial;
+  --button-bg-pressed: initial;
+  --button-text: initial;
+}
+:root[data-theme="dark"] #site-settings-dialog {
+  --canvas: var(--color-neutral-900);
+  --surface: var(--color-neutral-850);
+  --surface-hover: var(--color-neutral-800);
+  --surface-pressed: var(--color-neutral-750);
+  --text: var(--color-neutral-100);
+  --text-secondary: var(--color-neutral-400);
+  --text-muted: var(--color-neutral-450);
+  --border: var(--color-neutral-600);
+  --border-hover: var(--color-neutral-750);
+  --border-subtle: var(--color-neutral-700);
+  --border-control: var(--border);
+  --border-control-hover: var(--border-hover);
+  --divider: var(--color-neutral-750);
+  --primary: var(--color-blue-300);
+  --primary-hover: var(--color-blue-300);
+  --primary-pressed: var(--color-blue-400);
+  --surface-selected: var(--color-blue-900);
+  --primary-control: var(--color-blue-300);
+  --primary-control-hover: var(--color-blue-350);
+  --primary-control-pressed: var(--color-blue-400);
+  --focus: var(--primary);
+  --info-surface: color-mix(in srgb, var(--primary) 12%, var(--canvas));
+}
+.site-preferences-theme-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.site-preferences-theme-row .site-preferences-section-title { margin: 0; }
+.site-preferences-color-group { min-width: 0; padding: 0; margin: 16px 0 0; border: 0; }
+.site-preferences-color-group legend { width: 100%; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--divider); font-size: 12px; line-height: 18px; font-weight: 600; color: var(--text-secondary); }
+.site-preferences-color-field { display: grid; grid-template-columns: minmax(0, 1fr) 160px; align-items: center; gap: 12px; min-height: 40px; }
+.site-preferences-color-field + .site-preferences-color-field { margin-top: 4px; }
+.site-preferences-color-field > label { display: flex; flex-direction: column; min-width: 0; font-weight: 500; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.site-preferences-color-field small { color: var(--text-secondary); font-size: 11px; line-height: 16px; font-weight: 400; }
+.site-preferences-color-inputs { --control-height: 32px; display: grid; grid-template-columns: 28px minmax(0, 1fr) 28px; align-items: center; gap: 6px; }
+.site-preferences-color-inputs input[type="color"] { display: block; width: 28px; height: 28px; padding: 2px; border: 1px solid var(--border); background: var(--canvas); cursor: pointer; }
+.site-preferences-color-inputs .idsField-input { min-width: 0; padding-inline: 8px; font-variant-numeric: tabular-nums; }
+.site-preferences-color-inputs .idsIconButton-root { width: 28px; height: 32px; min-height: 32px; padding: 0; font-size: 18px; }
+@media (max-width: 380px) {
+  .site-preferences-color-field { grid-template-columns: minmax(0, 1fr) 144px; gap: 8px; }
+  .site-preferences-color-field > label { font-size: 12px; line-height: 18px; }
+  .site-preferences-color-field small { font-size: 10px; line-height: 14px; }
+  .site-preferences-color-inputs { grid-template-columns: 24px minmax(0, 1fr) 24px; gap: 4px; }
+  .site-preferences-color-inputs input[type="color"] { width: 24px; height: 28px; }
+  .site-preferences-color-inputs .idsIconButton-root { width: 24px; }
+}
+@media (forced-colors: active) {
+  :root #site-settings-dialog, :root[data-theme="dark"] #site-settings-dialog { --canvas: Canvas; --surface: Canvas; --field-background: Canvas; --text: CanvasText; --text-secondary: CanvasText; --border: CanvasText; --divider: CanvasText; --primary: LinkText; --primary-control: Highlight; --text-on-primary: HighlightText; --focus: Highlight; }
+}
+
+.site-preferences-contrast:not(:empty) { margin-top: 12px; padding: 12px; border: 1px solid var(--border); color: var(--text); background: var(--surface); font-size: 12px; line-height: 18px; }
+.site-preferences-contrast p { margin: 0; }
+.site-preferences-contrast ul { margin: 8px 0; padding-left: 18px; }

@@ -3,7 +3,7 @@ import { realpathSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { componentStyles, readTokenStyles } from '../packages/react/scripts/styles.mjs';
-import { updateStudioGuide } from './sync-studio-guide.mjs';
+import { updateSiteGuide } from './sync-site-guide.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const packageRoot = resolve(root, 'packages/react');
@@ -178,7 +178,7 @@ export async function readColorSources(packageDirectory = packageRoot) {
   };
 }
 
-/** Generated reference values: color tables and the Studio guide's document count. */
+/** Generated reference values: color tables and the docs site guide's document count. */
 async function main() {
   const check = process.argv.includes('--check');
   const sources = await readColorSources();
@@ -186,8 +186,8 @@ async function main() {
   const markdown = await readFile(path, 'utf8');
   if (check) checkTokenDocumentation(sources, markdown);
   else await writeFile(path, syncTokenDocumentation(sources, markdown));
-  await updateStudioGuide({ check });
-  console.log(`공개 스타일·호환 토큰 색상과 Studio 문서 수를 ${check ? '확인' : '갱신'}했습니다.`);
+  await updateSiteGuide({ check });
+  console.log(`공개 스타일·호환 토큰 색상과 문서 사이트 안내의 문서 수를 ${check ? '확인' : '갱신'}했습니다.`);
 }
 
 if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) {

@@ -33,7 +33,7 @@ function fixture(t) {
   mkdirSync(join(root, packagePath), { recursive: true });
   const version = '0.16.0';
   for (const path of versions) {
-    const name = path.startsWith(packagePath) ? packageName : 'studio';
+    const name = path.startsWith(packagePath) ? packageName : 'site';
     const meta = { name, version };
     if (path.endsWith('lock.json')) meta.packages = { '': { name, version } };
     file(path, JSON.stringify(meta));
@@ -103,7 +103,7 @@ for (const [bump, version] of [['patch','0.16.1'],['minor','0.17.0'],['major','1
 test('second release keeps history once, applies new dependencies and excludes release bookkeeping', async t => {
   const { run, file, save, git, releases } = fixture(t);
   const first = await run();
-  file('package-lock.json', JSON.stringify({ name: 'studio', version: '0.16.0', packages: { '': {version:'0.16.0'}, 'node_modules/lib': { version: '2.0.0' } } }));
+  file('package-lock.json', JSON.stringify({ name: 'site', version: '0.16.0', packages: { '': {version:'0.16.0'}, 'node_modules/lib': { version: '2.0.0' } } }));
   save('chore(release): 자동 게시 커밋');
   save('fix(field): 테두리 수정');
   const sha = save('feat(api)!: 변경', 'BREAKING CHANGE: 이전 속성 제거');

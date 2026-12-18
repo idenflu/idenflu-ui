@@ -4,7 +4,7 @@ const { buildSync } = require('../packages/react/node_modules/esbuild');
 const { React, C, h, renderToStaticMarkup } = require('./fixtures/package-style-cases.cjs');
 
 // Issue #28: variant="fill" for DatePicker, DateRangePicker, TimePicker, DateTimePicker and DateTimeRangePicker.
-// Only the public styles.css is loaded so the contract does not depend on Studio CSS.
+// Only the public styles.css is loaded so the contract does not depend on docs site CSS.
 const variants = [['default', '기본'], ['fill', '채움']];
 const kinds = [
   {name:'날짜', component:'DatePicker', value:'2026-11-12', popup:'.idsDatePicker-popup'},

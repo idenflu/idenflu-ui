@@ -3,7 +3,7 @@ const { React, C, h, renderToStaticMarkup } = require('./fixtures/package-style-
 
 // Issue #22: variant="fill" for TextField, TextArea, NumberField and Select.
 // Issue #28: the same contract for SearchSelect and MultiSelect, including inline tags.
-// Only the public styles.css is loaded so the contract does not depend on Studio CSS.
+// Only the public styles.css is loaded so the contract does not depend on docs site CSS.
 const options = [{value:'one',label:'디자인'}, {value:'two',label:'개발'}];
 const variants = [['default', '기본'], ['fill', '채움']];
 const kinds = [

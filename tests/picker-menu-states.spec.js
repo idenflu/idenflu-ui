@@ -4,7 +4,7 @@ const { buildSync } = require('../packages/react/node_modules/esbuild');
 
 // #46–#49: selected, range, hover and keyboard focus states of the date and time pickers and DropdownMenu.
 // Colors are read from the rendered page, first with only the public styles.css as a consumer app loads it
-// and then in Studio. Each step follows the order a user acts in: keyboard focus first, then the pointer.
+// and then in the docs site. Each step follows the order a user acts in: keyboard focus first, then the pointer.
 
 const TODAY = new Date(2026, 10, 10, 12);
 const transparent = 'rgba(0, 0, 0, 0)';
@@ -14,7 +14,7 @@ const TOKENS = [
   'surface-raised', 'surface-hover', 'surface-selected', 'surface-selected-hover', 'control-border', 'focus',
 ];
 
-// The fixture mirrors the Studio examples named in the issues. Ids match Studio so one set of locators serves both.
+// The fixture mirrors the docs site examples named in the issues. Ids match the docs site so one set of locators serves both.
 const calendars = [
   {name:'DatePicker', label:'범위 제한 날짜', open:'달력 열기', dialog:'날짜 선택 달력', ends:[2], plain:3},
   {name:'DateRangePicker', label:'선택된 기간', open:'달력 열기', dialog:'기간 선택 달력', ends:[2, 6], interior:[3, 4, 5], plain:9},
@@ -29,7 +29,7 @@ const timePanels = [
   {name:'DateTimeRangePicker', input:'#datetime-multiday-start', open:'기간 및 시간 선택 열기', dialog:'기간 및 시간 선택', hour:'14', minute:'30', other:'45', cancel:'00', confirmed:'2026-11-12 14:45', next:true},
 ];
 // Seconds-enabled panels: each column's selected value and its neighbour under the pointer.
-// These keep the 1-minute step of the Studio examples, so the neighbours sit next to the centered selection.
+// These keep the 1-minute step of the docs site examples, so the neighbours sit next to the centered selection.
 const secondPanels = [
   {name:'TimePicker seconds', input:'#time-seconds', open:'초 단위 시간 선택 열기', dialog:'초 단위 시간 선택',
     selected:{시:'09', 분:'30', 초:'15'}, other:{시:'10', 분:'31', 초:'20'}},
@@ -100,7 +100,7 @@ async function mountPackage(page, testInfo, colorScheme = 'normal') {
   await page.evaluate(() => document.fonts.ready);
 }
 
-async function openStudio(page, route) {
+async function openSite(page, route) {
   await page.goto(`/index.html#/components/${route}`);
   await page.addStyleTag({content:noTransitions});
 }
@@ -489,28 +489,28 @@ test('#49 DropdownMenu keyboard focus stays distinct from the hovered row', {tag
   await checkMenu(page, scope, scope.getByRole('status'));
 });
 
-test('Studio date and datetime calendars keep selected, range and month button colors', {tag:'@theme'}, async ({page}) => {
+test('Docs site date and datetime calendars keep selected, range and month button colors', {tag:'@theme'}, async ({page}) => {
   for (const [route, specs] of [['date-picker', calendars.slice(0, 2)], ['datetime-picker', calendars.slice(2)]]) {
-    await openStudio(page, route);
+    await openSite(page, route);
     const t = await resolveTokens(page);
     for (const spec of specs) {
       await checkCalendar(page, spec);
-      await checkMonthButtons(page, spec, t, 'Studio');
+      await checkMonthButtons(page, spec, t, 'Docs site');
     }
   }
 });
 
-test('Studio time panels keep the selected time under the pointer', {tag:'@theme'}, async ({page}) => {
-  await openStudio(page, 'time-picker');
+test('Docs site time panels keep the selected time under the pointer', {tag:'@theme'}, async ({page}) => {
+  await openSite(page, 'time-picker');
   await checkTimePanel(page, timePanels[0]);
   await checkTimeColumns(page, secondPanels[0]);
-  await openStudio(page, 'datetime-picker');
+  await openSite(page, 'datetime-picker');
   for (const spec of timePanels.slice(1)) await checkTimePanel(page, spec);
   await checkTimeColumns(page, secondPanels[1]);
 });
 
-test('Studio DropdownMenu keyboard focus stays distinct from the hovered row', {tag:'@theme'}, async ({page}) => {
-  await openStudio(page, 'dropdown-menu');
+test('Docs site DropdownMenu keyboard focus stays distinct from the hovered row', {tag:'@theme'}, async ({page}) => {
+  await openSite(page, 'dropdown-menu');
   const section = page.locator('.idenflu-ui-section').filter({has:page.getByRole('heading', {level:2, name:'작업 메뉴', exact:true})});
   await checkMenu(page, section, section.getByRole('status').and(page.locator(':not(.idsCodeBlock-root [role="status"])')));
 });

@@ -4,7 +4,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { buildStudio } from '../studio/scripts/build-studio.mjs';
+import { buildSite } from '../site/scripts/build-site.mjs';
 
 const execFileAsync = promisify(execFile);
 
@@ -21,7 +21,7 @@ export async function build(destination = resolve(project, 'dist'), published = 
   await mkdir(destination, { recursive: true });
   await cp(resolve(project, 'LICENSE'), resolve(destination, 'LICENSE'));
   async function bundle(names, extension, prefix) {
-    const chunks = await Promise.all(names.map(async (name) => `/* ${name} */\n${await readFile(resolve(project, 'studio', name), 'utf8')}`));
+    const chunks = await Promise.all(names.map(async (name) => `/* ${name} */\n${await readFile(resolve(project, 'site', name), 'utf8')}`));
     const text = chunks.join(extension === 'js' ? '\n;\n' : '\n');
     const file = `${prefix}.${digest(text)}.${extension}`;
     await writeFile(resolve(destination, file), text);
@@ -31,10 +31,10 @@ export async function build(destination = resolve(project, 'dist'), published = 
     theme: await bundle(['theme.js'], 'js', 'theme'),
     preferences: await bundle(['preferences.js'], 'js', 'preferences'),
   };
-  const studio = await buildStudio(resolve(destination, 'docs-dist'), { hashed: true });
-  Object.assign(files, { docsStyles: `docs-dist/${studio.docs}`, docsComponents: `docs-dist/${studio.components}`, docs: `docs-dist/${studio.app}` });
-  const document = html.replace('./studio/theme.js', `./${files.theme}`)
-    .replace('./studio/preferences.js', `./${files.preferences}`)
+  const site = await buildSite(resolve(destination, 'docs-dist'), { hashed: true });
+  Object.assign(files, { docsStyles: `docs-dist/${site.docs}`, docsComponents: `docs-dist/${site.components}`, docs: `docs-dist/${site.app}` });
+  const document = html.replace('./site/theme.js', `./${files.theme}`)
+    .replace('./site/preferences.js', `./${files.preferences}`)
     .replace('./docs-dist/components.css', `./${files.docsComponents}`)
     .replace('./docs-dist/docs.css', `./${files.docsStyles}`)
     .replace('./docs-dist/app.js', `./${files.docs}`);

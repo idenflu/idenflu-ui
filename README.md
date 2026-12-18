@@ -4,7 +4,7 @@
 [![Design system quality](https://github.com/idenflu/idenflu-ui/actions/workflows/quality.yml/badge.svg)](https://github.com/idenflu/idenflu-ui/actions/workflows/quality.yml)
 [![Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml/badge.svg)](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml)
 
-idenflu의 디자인 시스템 **idenflu ui**와 문서 스튜디오를 관리하는 저장소입니다. React 구현은 [`@idenflu/idf-ui-react`](packages/react/README.md) 패키지로 제공합니다.
+idenflu의 디자인 시스템 **idenflu ui**와 문서 사이트를 관리하는 저장소입니다. React 구현은 [`@idenflu/idf-ui-react`](packages/react/README.md) 패키지로 제공합니다.
 
 [문서](https://idenflu.github.io/idenflu-ui/#/overview) · [패키지 설치](packages/react/README.md#설치) · [최신 릴리스](https://github.com/idenflu/idenflu-ui/releases/latest)
 
@@ -36,7 +36,7 @@ Vite 개발 서버는 컴포넌트·문서·CSS 변경을 브라우저에 자동
 | --- | --- |
 | `npm run check` | 패키지 CSS 입력, 토큰·에셋 경로, 생성 문서의 일치 여부를 정적으로 검사합니다. |
 | `npm test` | 저장소 도구, 화면 조정, 시각 예제 타입을 Node로 검사합니다. |
-| `npm run test:studio` | 문서 경로, API 표, 복사 예제를 Node로 검사합니다. |
+| `npm run test:site` | 문서 경로, API 표, 복사 예제를 Node로 검사합니다. |
 | `npm run test:package` | 실제 `npm pack` 결과를 임시 앱에 설치해 ESM·CJS, CSS·폰트, SSR·hydration, 번들 크기를 검사합니다. |
 | `npm run test:browser` | Playwright로 라이트·다크·320px 브라우저 회귀를 검사합니다. |
 | `npm run build` | `dist/`에 React 문서 사이트를 생성합니다. |
@@ -60,7 +60,7 @@ Vite 개발 서버는 컴포넌트·문서·CSS 변경을 브라우저에 자동
 
 1. 게시할 `main` 커밋의 [Design system quality](https://github.com/idenflu/idenflu-ui/actions/workflows/quality.yml) 성공을 확인합니다.
 2. [Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml) → **Run workflow**에서 `main`과 버전 유형을 선택해 실행합니다.
-3. 실행 요약에서 패키지·태그·GitHub Release를 확인하고, 후속 Pages 배포가 끝나면 Studio 하단 버전을 확인합니다.
+3. 실행 요약에서 패키지·태그·GitHub Release를 확인하고, 후속 Pages 배포가 끝나면 문서 사이트 하단 버전을 확인합니다.
 
 | 버전 유형 | 선택 기준 | 직전 버전이 0.16.1인 경우 |
 | --- | --- | --- |
@@ -77,7 +77,7 @@ CI가 버전과 CHANGELOG를 갱신하고, 동일한 배포 파일을 React 18·
 | 경로 | 역할 |
 | --- | --- |
 | `packages/` | 프레임워크별 구현 패키지입니다. 프레임워크 이름을 폴더 이름으로 쓰며, 현재 `react/`가 `@idenflu/idf-ui-react`를 제공합니다. |
-| `studio/` | 문서 스튜디오 소스입니다. 사이트 진입점은 루트 `index.html`이며, 문서 소스는 패키지 안에 두지 않습니다. |
+| `site/` | 문서 사이트 소스입니다. 사이트 진입점은 루트 `index.html`이며, 문서 소스는 패키지 안에 두지 않습니다. |
 | `docs/` | 사용 가이드, API 참조, 개발·배포, QA, 조사·전환 기록입니다. |
 | `scripts/` | 개발 서버, 검사, 배포 빌드 도구입니다. |
 | `tests/` | 저장소 도구, 공개 스타일, 설치와 시각 회귀 검사입니다. |
@@ -87,7 +87,7 @@ CI가 버전과 CHANGELOG를 갱신하고, 동일한 배포 파일을 React 18·
 | 목적 | 문서 |
 | --- | --- |
 | 전체 문서 목록과 작성 기준 | [문서 안내](docs/README.md) |
-| 문서 탐색·검색·테마와 화면 조정 | [스튜디오 가이드](docs/guides/studio-guide.md) |
+| 문서 탐색·검색·테마와 화면 조정 | [문서 사이트 가이드](docs/guides/site-guide.md) |
 | 컴포넌트별 실행 예제 | [idenflu ui 문서 개요](https://idenflu.github.io/idenflu-ui/#/overview) · [Datetime picker](https://idenflu.github.io/idenflu-ui/#/components/datetime-picker) |
 | 컴포넌트 속성·값·이벤트 | [컴포넌트 참조](docs/reference/react-components.md) |
 | 변경·리뷰·호환성 기준 | [기여 안내](CONTRIBUTING.md) |

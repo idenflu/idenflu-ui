@@ -151,7 +151,7 @@ export async function runRelease({ git, services, repo, sha, ref, bump, run, fir
     });
     requireThat(git.branches().release === commit, '게시 후 release가 변경되었습니다.');
     git.pushRelease(final);
-    log(`[게시 기록](${url}/commit/${final}) 저장 완료 · Studio 배포는 별도 Pages 실행에서 확인하세요.`);
+    log(`[게시 기록](${url}/commit/${final}) 저장 완료 · 문서 사이트 배포는 별도 Pages 실행에서 확인하세요.`);
     return complete;
   } catch (error) {
     if (published) log('패키지 게시 후 기록 단계 실패 · 같은 워크플로를 다시 실행하면 미완료 기록을 복구합니다.');

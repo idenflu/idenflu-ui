@@ -6,14 +6,14 @@ import { resolve, sep } from 'node:path';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { componentStyles, componentStyleAddons, documentStyleFiles } from './packages/react/scripts/styles.mjs';
-import { componentStyleFiles, documentStyles } from './studio/scripts/styles.mjs';
-import { createCompleteExamples } from './studio/scripts/complete-examples.mjs';
-import { packageRequire } from './studio/scripts/runtime.mjs';
+import { componentStyleFiles, documentStyles } from './site/scripts/styles.mjs';
+import { createCompleteExamples } from './site/scripts/complete-examples.mjs';
+import { packageRequire } from './site/scripts/runtime.mjs';
 
 const root = process.cwd();
 const pkg = resolve(root, 'packages/react');
-const studio = resolve(root, 'studio');
-const generated = resolve(studio, 'dist');
+const site = resolve(root, 'site');
+const generated = resolve(site, 'dist');
 const { JSDOM } = packageRequire('jsdom');
 
 async function writeChanged(name, value) {
@@ -23,7 +23,7 @@ async function writeChanged(name, value) {
 }
 async function updateMetadata() {
   await mkdir(generated, { recursive: true });
-  const routes = JSON.parse(await readFile(resolve(studio, 'routes.json'), 'utf8'));
+  const routes = JSON.parse(await readFile(resolve(site, 'routes.json'), 'utf8'));
   if (routes[0]?.route !== 'overview' || new Set(routes.map(item => item.route)).size !== routes.length) throw new Error('문서 경로 목록을 확인해주세요.');
   const dom = new JSDOM(await readFile(resolve(pkg, 'assets/icons/icons.svg'), 'utf8'), { contentType: 'image/svg+xml' });
   const icons = [...dom.window.document.documentElement.children].map(symbol => symbol.getAttribute('id')).sort();
@@ -34,10 +34,10 @@ async function updateMetadata() {
   ]);
 }
 
-function studioDevelopment() {
+function siteDevelopment() {
   let timer, running = Promise.resolve();
   return {
-    name: 'studio-development',
+    name: 'site-development',
     apply: 'serve',
     async buildStart() { await updateMetadata(); },
     configureServer(server) {
@@ -46,7 +46,7 @@ function studioDevelopment() {
         const url = new URL(req.url, 'http://localhost');
         if (url.pathname.startsWith(assetPrefix)) {
           const name = decodeURIComponent(url.pathname.slice(assetPrefix.length));
-          for (const dir of [resolve(pkg, 'assets'), resolve(studio, 'assets')]) {
+          for (const dir of [resolve(pkg, 'assets'), resolve(site, 'assets')]) {
             const file = resolve(dir, name);
             if (file.startsWith(dir + sep) && existsSync(file)) {
               req.url = '/' + file.slice(root.length + 1).split(sep).join('/') + url.search;
@@ -57,7 +57,7 @@ function studioDevelopment() {
         next();
       });
       const schedule = file => {
-        if (!(file === resolve(studio, 'routes.json') || file === resolve(pkg, 'assets/icons/icons.svg') || (file.startsWith(studio + sep) && /\.[jt]sx?$/.test(file) && !/\.(spec|test)\./.test(file)))) return;
+        if (!(file === resolve(site, 'routes.json') || file === resolve(pkg, 'assets/icons/icons.svg') || (file.startsWith(site + sep) && /\.[jt]sx?$/.test(file) && !/\.(spec|test)\./.test(file)))) return;
         clearTimeout(timer);
         timer = setTimeout(() => {
           running = running.catch(() => {}).then(updateMetadata).catch(error => server.config.logger.error(`[dev] 문서 데이터 갱신 실패: ${error.stack || error}`));
@@ -72,18 +72,18 @@ function studioDevelopment() {
       handler(html, context) {
         if (context.filename !== resolve(root, 'index.html')) return html;
         const result = html.replace('    <link rel="stylesheet" href="./docs-dist/components.css" />\n    <link rel="stylesheet" href="./docs-dist/docs.css" />', '')
-          .replace('./docs-dist/app.js', '/@id/virtual:studio-entry');
+          .replace('./docs-dist/app.js', '/@id/virtual:site-entry');
         if (result.includes('docs-dist/')) throw new Error('개발 서버가 index.html의 docs-dist 참조를 소스 진입점으로 바꾸지 못했습니다.');
         return result;
       },
     },
-    resolveId(id) { if (id === 'virtual:studio-entry') return '\0virtual:studio-entry'; },
+    resolveId(id) { if (id === 'virtual:site-entry') return '\0virtual:site-entry'; },
     load(id) {
-      if (id !== '\0virtual:studio-entry') return;
+      if (id !== '\0virtual:site-entry') return;
       const packageStyles = ['normalize.css', ...componentStyleFiles].flatMap(name =>
         name === 'styles.css' ? componentStyles : [componentStyleAddons[name] ?? documentStyleFiles[name]]);
-      const styles = [...packageStyles.map(name => resolve(pkg, name)), ...documentStyles.map(name => resolve(studio, 'styles', name)), resolve(studio, 'styles/studio.css')];
-      return [...styles.map(file => `import ${JSON.stringify(file)};`), `import ${JSON.stringify(resolve(studio, 'app.tsx'))};`].join('\n');
+      const styles = [...packageStyles.map(name => resolve(pkg, name)), ...documentStyles.map(name => resolve(site, 'styles', name)), resolve(site, 'styles/site.css')];
+      return [...styles.map(file => `import ${JSON.stringify(file)};`), `import ${JSON.stringify(resolve(site, 'app.tsx'))};`].join('\n');
     },
     transform(code, id) {
       if (id === resolve(pkg, 'src/styles/fonts.css')) return code.replaceAll('./assets/fonts/', '/packages/react/assets/fonts/');
@@ -104,7 +104,7 @@ function typecheckDevelopment() {
         const tsc = packageRequire.resolve('typescript/bin/tsc');
         for (const [name, config] of [
           ['패키지', resolve(pkg, 'tsconfig.json')],
-          ['스튜디오', resolve(studio, 'tsconfig.dev.json')],
+          ['문서 사이트', resolve(site, 'tsconfig.dev.json')],
         ]) {
           const child = spawn(process.execPath, [tsc, '-p', config, '--noEmit', '--watch', '--preserveWatchOutput', '--pretty', 'false'], { stdio: ['ignore', 'pipe', 'pipe'] });
           children.add(child);
@@ -127,7 +127,7 @@ function typecheckDevelopment() {
 }
 
 export default defineConfig({
-  plugins: [studioDevelopment(), typecheckDevelopment(), react()],
+  plugins: [siteDevelopment(), typecheckDevelopment(), react()],
   resolve: {
     alias: [
       { find: '@idenflu/idf-ui-react/icons', replacement: resolve(pkg, 'src/icons/index.ts') },

@@ -19,11 +19,11 @@ try {
     recursive: true,
     filter: path => !relative(source, path).split(/[\\/]/).some(part => ignored.has(part)),
   });
-  // The repository-wide license is shared by all packages, not owned by Studio.
+  // The repository-wide license is shared by all packages, not owned by the docs site.
   await cp(join(repository, 'LICENSE'), join(temporary, 'LICENSE'));
   // Reuse installed development tools only; all source and tests run from the copy.
   await symlink(join(source, 'node_modules'), join(isolated, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir');
-  assert.equal(existsSync(join(temporary, 'studio')), false);
+  assert.equal(existsSync(join(temporary, 'site')), false);
   assert.equal(existsSync(join(temporary, 'docs')), false);
   if (process.argv.includes('--release')) {
     // The source SHA passed unit tests on main. Build the versioned candidate in isolation.
@@ -51,6 +51,6 @@ function testIsolatedSource() {
     env: environment,
   });
   if (result.error) throw result.error;
-  assert.equal(result.status, 0, 'the library builds and passes its own tests without Studio or documentation sources');
+  assert.equal(result.status, 0, 'the library builds and passes its own tests without the docs site or documentation sources');
   console.log('문서·예제 없는 임시 소스 디렉터리: 패키지 빌드·단위 검사 통과');
 }

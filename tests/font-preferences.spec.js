@@ -16,7 +16,7 @@ for (const prefix of ['', '/dist']) {
     await page.getByRole('option',{name:'Wanted Sans',exact:true}).click();
     await expect(picker).toHaveAccessibleName('글꼴: Wanted Sans');
     await expect(page.locator('.type-name')).toHaveText('Wanted Sans');
-    for (const selector of ['body','#studio-settings-dialog','.studio-preferences-font-preview']) {
+    for (const selector of ['body','#site-settings-dialog','.site-preferences-font-preview']) {
       await expect(page.locator(selector)).toHaveCSS('font-family', /Wanted Sans Variable/);
     }
     const loaded = await page.evaluate(async () => {
@@ -34,7 +34,7 @@ for (const prefix of ['', '/dist']) {
     await expect(page.locator('body')).toHaveCSS('font-family', /Wanted Sans Variable/);
     await page.getByRole('button',{name:'화면 조정',exact:true}).click();
     await expect(picker).toHaveAccessibleName('글꼴: Wanted Sans');
-    await page.locator('#studio-settings-dialog').getByRole('button',{name:'초기화',exact:true}).click();
+    await page.locator('#site-settings-dialog').getByRole('button',{name:'초기화',exact:true}).click();
     await expect(picker).toHaveAccessibleName('글꼴: Pretendard');
     await expect(page.locator('body')).toHaveCSS('font-family', /^Pretendard,/);
     expect(await page.evaluate(key=>localStorage.getItem(key),storageKey)).toBeNull();

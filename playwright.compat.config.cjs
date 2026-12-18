@@ -1,11 +1,11 @@
 const { defineConfig } = require('@playwright/test');
 const base = require('./playwright.config');
 
-// Small browser-engine contract suite; the full Studio suite remains Chromium.
+// Small browser-engine contract suite; the full docs site suite remains Chromium.
 module.exports = defineConfig({
   ...base,
   outputDir: './test-results/compat',
-  testDir: './studio',
+  testDir: './site',
   testMatch: ['overlays.spec.cjs', 'select-binding-reset.spec.cjs', 'datetime-picker.spec.cjs'],
   grep: /native dialog, select|anchored layers|Select binding resets|datetime selection stays pending|datetime range rejects/,
   projects: ['chromium', 'firefox', 'webkit'].map(browserName => ({

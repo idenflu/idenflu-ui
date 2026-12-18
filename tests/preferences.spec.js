@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const documents = require('../studio/routes.json');
+const documents = require('../site/routes.json');
 const { C, h, renderToStaticMarkup } = require('./fixtures/package-style-cases.cjs');
 
 const storageKey = 'idenflu-ui-preferences-v1';
@@ -22,7 +22,7 @@ async function openApp(page, route = 'components/text-fields', prefix = '') {
 async function openSettings(page) {
   const opener = page.getByRole('button', {name:'화면 조정',exact:true});
   await opener.click();
-  await expect(page.locator('#studio-settings-dialog')).toBeVisible();
+  await expect(page.locator('#site-settings-dialog')).toBeVisible();
   return opener;
 }
 
@@ -90,7 +90,7 @@ test('previous defaults migrate to 36px while an explicit new 38px preference su
 
 test('size tokens render matching button, input and select heights at 32, 36 and 40px', async ({page}) => {
   await openApp(page,'foundations/sizes');
-  const sizes = await page.locator('.route-sizes .react-studio-size-grid > section').evaluateAll(cards => cards.map(card => ['.idsButton-root','.idsField-input','.idsSelect-trigger'].map(selector => card.querySelector(selector).getBoundingClientRect().height)));
+  const sizes = await page.locator('.route-sizes .site-size-grid > section').evaluateAll(cards => cards.map(card => ['.idsButton-root','.idsField-input','.idsSelect-trigger'].map(selector => card.querySelector(selector).getBoundingClientRect().height)));
   expect(sizes).toEqual([[32,32,32],[36,36,36],[40,40,40]]);
 });
 
@@ -112,7 +112,7 @@ test('live adjustments change rendered controls, persist on reload and copy curr
   expect(rendered.buttonPadding).toBeGreaterThan(before.buttonPadding);
   expect(rendered.buttonRadius).toBe(6);
   expect(rendered.inputRadius).toBe(6);
-  await page.locator('#studio-preferences-close').click();
+  await page.locator('#site-preferences-close').click();
   await page.evaluate(() => { location.hash = '#/components/text-fields'; });
   await expect(page.locator('.route-text-fields')).toBeVisible();
   expect(await preferences(page)).toEqual(custom);
@@ -179,7 +179,7 @@ test('storage failures retain in-memory adjustments and report an unsaved prefer
   await openSettings(page);
   await expectRanges(page, custom);
   expect((await metrics(page)).bodyFont).toBe(16);
-  await page.locator('#studio-settings-dialog').getByRole('button', {name:'초기화',exact:true}).click();
+  await page.locator('#site-settings-dialog').getByRole('button', {name:'초기화',exact:true}).click();
   expect(await preferences(page)).toEqual(defaults);
   expect(errors).toEqual([]);
 });
@@ -194,7 +194,7 @@ test('reset restores defaults without losing theme, form edits or validation sta
   await expect(page.getByRole('textbox', {name:'이메일',exact:true})).toHaveAttribute('aria-invalid', 'true');
   await page.evaluate((value) => window.IdenfluPreferences.set(value), custom);
   await openSettings(page);
-  await page.locator('#studio-settings-dialog').getByRole('button', {name:'초기화',exact:true}).click();
+  await page.locator('#site-settings-dialog').getByRole('button', {name:'초기화',exact:true}).click();
   expect(await preferences(page)).toEqual(defaults);
   await expectRanges(page, defaults);
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--font-size-base').trim())).toBe('14px');
@@ -203,7 +203,7 @@ test('reset restores defaults without losing theme, form edits or validation sta
   await expect(page.getByRole('textbox', {name:'이름',exact:true})).toHaveValue('편집 중인 사용자');
   await expect(page.getByRole('textbox', {name:'이메일',exact:true})).toHaveValue('invalid-email');
   await expect(page.getByRole('textbox', {name:'이메일',exact:true})).toHaveAttribute('aria-invalid', 'true');
-  await page.locator('#studio-preferences-close').click();
+  await page.locator('#site-preferences-close').click();
   await page.reload();
   await page.waitForFunction(() => Boolean(window.IdenfluPreferences));
   expect(await preferences(page)).toEqual(defaults);
@@ -215,7 +215,7 @@ test('settings support keyboard adjustment, nonmodal focus and Escape return', {
   const opener = page.getByRole('button', {name:'화면 조정',exact:true});
   await opener.focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('#studio-settings-dialog')).toBeVisible();
+  await expect(page.locator('#site-settings-dialog')).toBeVisible();
   const font = page.locator('#react-pref-fontSize');
   await expect(page.getByRole('combobox',{name:/^글꼴:/})).toBeFocused();
   await font.focus();
@@ -226,17 +226,17 @@ test('settings support keyboard adjustment, nonmodal focus and Escape return', {
   await expect(font).toHaveValue('12');
   await font.press('End');
   await expect(font).toHaveValue('18');
-  await expect(page.locator('#studio-settings-dialog')).toHaveAttribute('aria-modal','false');
-  await page.locator('#studio-settings-dialog').getByRole('button',{name:'닫기',exact:true}).focus();
+  await expect(page.locator('#site-settings-dialog')).toHaveAttribute('aria-modal','false');
+  await page.locator('#site-settings-dialog').getByRole('button',{name:'닫기',exact:true}).focus();
   await page.keyboard.press('Tab');
-  expect(await page.evaluate(() => document.querySelector('#studio-settings-dialog').contains(document.activeElement))).toBe(false);
+  expect(await page.evaluate(() => document.querySelector('#site-settings-dialog').contains(document.activeElement))).toBe(false);
   await font.focus();
   await page.keyboard.press('Escape');
-  await expect(page.locator('#studio-settings-dialog')).toBeHidden();
+  await expect(page.locator('#site-settings-dialog')).toBeHidden();
   await expect(opener).toBeFocused();
   await opener.click();
   await page.setViewportSize({ width: page.viewportSize().width > 900 ? 320 : 1440, height: 900 });
-  await page.locator('#studio-preferences-close').click();
+  await page.locator('#site-preferences-close').click();
   await expect(page.getByRole('button', {name:'화면 조정',exact:true})).toBeFocused();
 });
 
@@ -253,7 +253,7 @@ test('largest preferences remain usable across every route and settings controls
     expect(dimensions.scroll, route).toBeLessThanOrEqual(dimensions.width);
   }
   await openSettings(page);
-  const dialog = await page.locator('#studio-settings-dialog').boundingBox();
+  const dialog = await page.locator('#site-settings-dialog').boundingBox();
   expect(dialog.x).toBeGreaterThanOrEqual(0);
   expect(dialog.x + dialog.width).toBeLessThanOrEqual(320);
   for (const selector of Object.values(ranges)) {
@@ -264,10 +264,10 @@ test('largest preferences remain usable across every route and settings controls
     expect(box.y, selector).toBeGreaterThanOrEqual(0);
     expect(box.y + box.height, selector).toBeLessThanOrEqual(740);
   }
-  await expect(page.locator('#studio-preferences-close')).toBeVisible();
+  await expect(page.locator('#site-preferences-close')).toBeVisible();
   await testInfo.attach('preferences-largest-mobile.png', { body: await page.screenshot(), contentType: 'image/png' });
-  await page.locator('#studio-preferences-close').click();
-  await expect(page.locator('#studio-settings-dialog')).toBeHidden();
+  await page.locator('#site-preferences-close').click();
+  await expect(page.locator('#site-settings-dialog')).toBeHidden();
 });
 
 test('built React documentation loads preferences early and consumer styles retain their own defaults', async ({ page }) => {
@@ -299,7 +299,7 @@ test('built React documentation loads preferences early and consumer styles reta
     await loaded;
     const button = frame.contentDocument.querySelector('#consumer-button');
     const style = frame.contentWindow.getComputedStyle(button);
-    const value = { font: parseFloat(style.fontSize), height: button.getBoundingClientRect().height, runtime: Boolean(frame.contentWindow.IdenfluMono), dialog: Boolean(frame.contentDocument.querySelector('#studio-settings-dialog')) };
+    const value = { font: parseFloat(style.fontSize), height: button.getBoundingClientRect().height, runtime: Boolean(frame.contentWindow.IdenfluMono), dialog: Boolean(frame.contentDocument.querySelector('#site-settings-dialog')) };
     frame.remove();
     return value;
   }, {files, markup});

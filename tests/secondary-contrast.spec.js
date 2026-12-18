@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const { PlusIcon } = require('../packages/react/dist/icons/index.cjs');
 const { React, C, h, renderToStaticMarkup } = require('./fixtures/package-style-cases.cjs');
 
-// Same public entry as package-style-contracts: only dist/styles.css, without Studio preferences or user colors.
+// Same public entry as package-style-contracts: only dist/styles.css, without docs site preferences or user colors.
 const addPublicStyles = page => page.addStyleTag({url:'/packages/react/dist/styles.css'});
 
 // The page draws the theme canvas and text the way a consumer would. Motion is removed so states are sampled at their final colors.
