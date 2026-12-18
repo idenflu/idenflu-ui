@@ -13,12 +13,14 @@ export function APIReference() {
         label="Slider 속성"
         contracts="Slider"
         rows={[
+          ["label", "undefined", "입력과 연결할 필드 레이블입니다. 지정하면 다른 필드와 같은 레이블을 입력 위에 표시하고, className은 계속 입력에 적용합니다."],
+          ["hideLabel", "false", "label을 화면에서 숨기고 보조 기술에는 입력의 이름으로 전달합니다."],
           ["value", "undefined", "외부에서 제어하는 현재 숫자값입니다."],
           ["defaultValue", "0", "내부 상태를 사용할 때의 초기값입니다."],
           ["min / max / step", "0 / 100 / 1", "선택할 수 있는 최솟값과 최댓값, 값의 증감 간격입니다."],
           ["onValueChange", "undefined", "조작으로 값이 변경되면 숫자를 전달합니다."],
           ["name / disabled", "undefined / false", "폼 제출 이름을 지정하거나 입력을 비활성화합니다."],
-          ["aria-label / aria-labelledby", "undefined", "화면에 보이는 레이블이 직접 연결되지 않은 경우 입력에 이름을 붙입니다."],
+          ["aria-label / aria-labelledby", "undefined", "label 없이 입력에 이름을 붙입니다. label과 함께 지정하면 이 값이 이름이 됩니다."],
           ["size", "md", "sm·md·lg 크기입니다."],
         ]}
       />

@@ -198,6 +198,8 @@ export function NotificationButton({ unread }: { unread: boolean }) {
 
 `TextField`, `Select`, `SearchSelect`, `MultiSelect`는 `hideLabel`로 화면의 라벨과 라벨 여백을 숨깁니다. `label`은 계속 필수이며 스크린 리더에 연결됩니다. 제목이나 플레이스홀더로 입력 목적이 드러나는 검색·필터 툴바에 사용합니다. `TextField`의 `labelPosition="left"`와 함께 사용하면 좌측 라벨 공간도 제거합니다.
 
+`Slider`의 `label`은 선택 사항입니다. 지정하면 같은 필드 라벨을 범위 입력에 연결하고 `hideLabel`로 숨길 수 있으며, `className`은 계속 입력에 적용됩니다. 생략하면 지금처럼 입력만 렌더링하므로 `aria-label`이나 `aria-labelledby`로 이름을 붙입니다.
+
 | 속성 | 타입 | 기본값 | 설명 |
 | --- | --- | --- | --- |
 | `label` | `ReactNode` | 필수 | 화면에서 숨겨도 접근 가능한 이름을 제공합니다. |

@@ -2171,6 +2171,14 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "hideLabel": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
       "max": {
         "type": "number | string | undefined",
         "optional": true

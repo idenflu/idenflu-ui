@@ -9,6 +9,10 @@ export interface SliderProps
     React.InputHTMLAttributes<HTMLInputElement>,
     "type" | "value" | "defaultValue" | "onChange" | "size"
   > {
+  /** Field label linked to the range input. Without it, name the input with aria-label or aria-labelledby. */
+  label?: React.ReactNode;
+  /** Keep the label accessible while hiding it visually. */
+  hideLabel?: boolean;
   size?: Size;
   value?: number;
   defaultValue?: number;
@@ -16,8 +20,14 @@ export interface SliderProps
 }
 
 const sliderClasses = cva("idsSlider-root idsControl");
+const fieldClasses = cva("idsField-root idsSlider-field", {
+  variants: { hideLabel: { true: "idsField-labelHidden", false: null } },
+});
 
+/** Range input. With label it renders the shared field label; className stays on the input. */
 export const Slider = ({
+  label,
+  hideLabel = false,
   size = "md",
   value,
   defaultValue = 0,
@@ -35,6 +45,9 @@ export const Slider = ({
   );
   const input = React.useRef<HTMLInputElement>(null);
   useControlFormReset(input, reset);
+  const generatedId = React.useId();
+  const labelled = label != null;
+  const inputId = labelled ? props.id || `slider-${generatedId}` : props.id;
   const low = Number(min),
     high = Number(max);
   const percent =
@@ -50,9 +63,10 @@ export const Slider = ({
     "--fill-position": `calc(${percent}% + ${12 * (0.5 - percent / 100)}px)`,
   };
 
-  return (
+  const control = (
     <input
       {...props}
+      id={inputId}
       ref={input}
       type="range"
       className={sliderClasses({ className })}
@@ -63,5 +77,14 @@ export const Slider = ({
       data-size={size}
       onChange={(event) => setValue(event.currentTarget.valueAsNumber)}
     />
+  );
+  if (!labelled) return control;
+  return (
+    <div className={fieldClasses({ hideLabel })}>
+      <label className="idsField-label" htmlFor={inputId}>
+        {label}
+      </label>
+      {control}
+    </div>
   );
 };
