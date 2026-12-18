@@ -22,7 +22,7 @@ test.beforeAll(async () => {
 test('representative components retain their reviewed appearance', async ({ page }, testInfo) => {
   const errors=[];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto('/');
+  await page.goto('/tests/fixtures/blank.html');
   // Public package entries only: optional normalize.css and the recommended styles.css.
   await page.setContent(`<!doctype html><html lang="ko" data-theme="${testInfo.project.name}"><head><meta charset="utf-8">
     <link rel="stylesheet" href="/packages/react/dist/normalize.css">

@@ -116,7 +116,7 @@ import './overrides.css';
 
 ## 문서와 개발
 
-컴포넌트 구현과 CSS는 `src/components/<component>/`, 공통 토큰·폰트·기본 스타일·선택적 초기화는 `src/styles/`, 내부 공통 훅·타입은 `src/shared/`에서 관리합니다. 결합 순서는 `scripts/styles.mjs`에 명시하며 빌드 시 누락된 CSS·토큰·에셋을 검사합니다. 문서용 도구·검사·예제는 저장소의 `systems/idenflu-mono/studio/`에서 관리합니다. 이 폴더의 `npm run build`·`npm run typecheck`·`npm test`는 라이브러리만 대상으로 하며 Studio 소스를 읽지 않습니다. 문서 명령은 저장소 루트에서 `npm run studio:build`·`npm run studio:check`·`npm run test:studio`·`npm run example:build`로 실행합니다.
+컴포넌트 구현과 CSS는 `src/components/<component>/`, 공통 토큰·폰트·기본 스타일·선택적 초기화는 `src/styles/`, 내부 공통 훅·타입은 `src/shared/`에서 관리합니다. 결합 순서는 `scripts/styles.mjs`에 명시하며 빌드 시 누락된 CSS·토큰·에셋을 검사합니다. 문서용 도구·검사·예제는 저장소의 `studio/`에서 관리합니다. 이 폴더의 `npm run build`·`npm run typecheck`·`npm test`는 라이브러리만 대상으로 하며 Studio 소스를 읽지 않습니다. 문서 명령은 저장소 루트에서 `npm run studio:build`·`npm run studio:check`·`npm run test:studio`·`npm run example:build`로 실행합니다.
 
 - [프로젝트 적용과 HTML 구현 마이그레이션](https://github.com/idenflu/idenflu-design-system-studio/blob/main/docs/guides/consumer-guide.md)
 - [문서 스튜디오와 실행 가능한 예제](https://github.com/idenflu/idenflu-design-system-studio/blob/main/docs/guides/studio-guide.md)

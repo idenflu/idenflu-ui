@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const routesPath = resolve(root, 'systems/idenflu-mono/studio/routes.json');
+const routesPath = resolve(root, 'studio/routes.json');
 const guidePath = resolve(root, 'docs/guides/studio-guide.md');
 const start = '<!-- generated:document-count:start -->';
 const end = '<!-- generated:document-count:end -->';

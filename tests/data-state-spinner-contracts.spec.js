@@ -5,7 +5,7 @@ const { resolve } = require('node:path');
 
 // Mounts on a host page whose serif body text would leak into components that rely on legacy classes.
 async function mount(page, testInfo, content) {
-  await page.goto('/');
+  await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head><style>
     body { font:18px/1.6 Georgia,serif; background:#fff4e5; color:#353535; }
     #cases { display:grid; gap:24px; width:min(760px, calc(100vw - 32px)); }

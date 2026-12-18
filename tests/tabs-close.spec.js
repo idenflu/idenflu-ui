@@ -39,7 +39,7 @@ const bundle = buildSync({
 });
 
 async function mount(page, testInfo) {
-  await page.goto('/');
+  await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head><style>
     body { margin:0; padding:16px; background:var(--canvas); }
     #horizontal-case { width:min(280px, calc(100vw - 32px)); margin-bottom:24px; }

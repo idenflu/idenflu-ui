@@ -23,7 +23,7 @@ try {
   await cp(join(repository, 'LICENSE'), join(temporary, 'LICENSE'));
   // Reuse installed development tools only; all source and tests run from the copy.
   await symlink(join(source, 'node_modules'), join(isolated, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir');
-  assert.equal(existsSync(join(temporary, 'systems')), false);
+  assert.equal(existsSync(join(temporary, 'studio')), false);
   assert.equal(existsSync(join(temporary, 'docs')), false);
   if (process.argv.includes('--release')) {
     // The source SHA passed unit tests on main. Build the versioned candidate in isolation.

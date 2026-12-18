@@ -12,11 +12,11 @@
     "spacing": "packages/react/src/styles/space.css",
     "fonts": "packages/react/src/styles/fonts.css",
     "shared": "packages/react/src/styles/shared.css",
-    "foundations": "systems/idenflu-mono/studio/pages/foundations",
-    "studio": "systems/idenflu-mono/studio",
-    "routes": "systems/idenflu-mono/studio/routes.json",
-    "pages": "systems/idenflu-mono/studio/pages/index.ts",
-    "apiCheck": "systems/idenflu-mono/studio/scripts/check-api-docs.mjs",
+    "foundations": "studio/pages/foundations",
+    "studio": "studio",
+    "routes": "studio/routes.json",
+    "pages": "studio/pages/index.ts",
+    "apiCheck": "studio/scripts/check-api-docs.mjs",
     "componentGuide": "docs/development/component-styles.md",
     "excludedStyles": "docs/development/deprecated-styles.md",
     "docsGuide": "docs/development/component-documentation.md",
@@ -33,6 +33,6 @@
     "testStudio": "npm run test:studio",
     "syncApi": "npm run docs:api",
     "checkApi": "npm run check:api",
-    "testStudioBrowser": "npx playwright test --config systems/idenflu-mono/studio/playwright.config.cjs"
+    "testStudioBrowser": "npx playwright test --config studio/playwright.config.cjs"
   }
 }

@@ -6,7 +6,7 @@
 
 유사 컴포넌트와 `packages/react/src/styles/`의 `colors.css`, `space.css`, `fonts.css`, `shared.css`를 먼저 확인합니다. 색·높이·간격을 신규 파일에 중복 정의하지 않습니다. primitive 색상 → semantic 역할 → component 변수 순서를 사용하고 기존 공개 변수명을 유지합니다. `base.css`, `fields.css`, `reset.css`, `theme.css`, `tokens.css`는 제거 예정 산출물이므로 개발 참조에서 제외합니다. 기준은 [deprecated 스타일](docs/development/deprecated-styles.md)을 따릅니다.
 
-React 컴포넌트는 `packages/react/src/`, 문서 예시는 `systems/idenflu-mono/studio/`에서 변경합니다. 문서 경로·메뉴 순서는 같은 폴더의 `routes.json`에서 관리합니다. 컴포넌트 구현·CSS는 `packages/react/src/components/`, 공통 토큰·폰트 선언·초기화는 `packages/react/src/styles/`, 폰트·아이콘 에셋 원본은 `packages/react/assets/`, 문서 전용 CSS·샘플 에셋은 스튜디오 폴더의 `styles/`·`assets/`에서 변경합니다. 생성된 `systems/idenflu-mono/docs-dist/`·`systems/idenflu-mono/assets/`는 직접 수정하지 않습니다.
+React 컴포넌트는 `packages/react/src/`, 문서 예시는 `studio/`에서 변경합니다. 문서 경로·메뉴 순서는 같은 폴더의 `routes.json`에서 관리합니다. 컴포넌트 구현·CSS는 `packages/react/src/components/`, 공통 토큰·폰트 선언·초기화는 `packages/react/src/styles/`, 폰트·아이콘 에셋 원본은 `packages/react/assets/`, 문서 전용 CSS·샘플 에셋은 스튜디오 폴더의 `styles/`·`assets/`에서 변경합니다. 생성된 `docs-dist/`·`assets/`는 직접 수정하지 않습니다.
 
 스튜디오는 컴포넌트를 공개 `@idenflu/mono-react` 경로로 가져옵니다. 화면과 예제는 빌드한 공개 JS·타입·에셋을 사용하며 컴포넌트 내부 helper를 직접 가져오지 않습니다. 컴포넌트 동작은 React 상태와 콜백으로 구현합니다. 문서 id를 필수로 참조하거나 데모 데이터·서버 요청을 공통 컴포넌트에 넣지 않습니다. 이벤트·타이머·observer는 React effect의 cleanup에서 정리합니다.
 
@@ -14,7 +14,7 @@ React 컴포넌트는 `packages/react/src/`, 문서 예시는 `systems/idenflu-m
 
 1. [로컬 개발 안내](docs/development/local-development.md)에 따라 의존성을 설치하고, [검사 안내](docs/development/testing.md)의 정적·단위·타입·빌드 검사를 통과시킵니다.
 2. 기본·Studio 브라우저 회귀를 실행합니다. 환경 태그와 분할 실행은 [브라우저 검사 기준](docs/development/testing.md#브라우저-환경-선택), 검사 책임·변경별 확인 사항은 [QA 안내](docs/qa/overview.md)를 따릅니다.
-3. 기능 변경에는 사용자 영향을 드러내는 회귀 시나리오를 추가합니다. `packages/react/tests/`에서 단독 사용과 다중 인스턴스의 상태·이벤트·unmount 정리를 확인합니다. 문서·업무 예제 검사는 `systems/idenflu-mono/studio/tests/`에 두고 `npm run test:studio`로 실행합니다.
+3. 기능 변경에는 사용자 영향을 드러내는 회귀 시나리오를 추가합니다. `packages/react/tests/`에서 단독 사용과 다중 인스턴스의 상태·이벤트·unmount 정리를 확인합니다. 문서·업무 예제 검사는 `studio/tests/`에 두고 `npm run test:studio`로 실행합니다.
 4. 포커스·키보드·기본/hover/selected/disabled/readonly/error/loading/empty 중 해당 상태를 확인합니다. reduced-motion·forced-colors·긴 라벨·좁은 화면을 포함합니다.
 5. 해당 컴포넌트의 적용 가이드·코드·값/이벤트 계약을 갱신합니다. 변경 이력은 커밋에서 생성하므로 사용자에게 미치는 영향을 제목에 적습니다.
 

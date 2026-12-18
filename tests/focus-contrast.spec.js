@@ -7,7 +7,7 @@ const { React, C, h, renderToStaticMarkup } = require('./fixtures/package-style-
 // Rings and the colors under them are read from the rendered page, not from token values.
 
 async function mount(page, testInfo, markup) {
-  await page.goto('/');
+  await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head><style>
     *, *::before, *::after { transition:none !important; animation:none !important; }
     #cases { display:grid; justify-items:start; gap:12px; padding:16px; background:var(--canvas); color:var(--text); }

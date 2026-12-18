@@ -62,7 +62,7 @@ const markup = renderToStaticMarkup(h(React.Fragment, null,
 ));
 
 async function mount(page) {
-  await page.goto('/');
+  await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head><style>
     body { margin:0; padding:16px; background:var(--canvas); }
     section { display:grid; justify-items:start; gap:12px; width:320px; margin-bottom:16px; }

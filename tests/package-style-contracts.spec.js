@@ -19,7 +19,7 @@ function textContrast(text, background) {
 }
 
 async function mount(page, testInfo, content, applyStyles = addPackageStyles) {
-  await page.goto('/');
+  await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head><style>
     body { font:18px/1.6 Georgia,serif; background:#fff4e5; color:#353535; }
     #cases { display:grid; gap:24px; width:min(760px, calc(100vw - 32px)); }
@@ -936,7 +936,7 @@ test('Progress variants and segments render with the public stylesheet', {tag:['
     h(C.CircleProgress, {value: 30, max: 50, variant: 'success', label: '원형 진행률'}),
     h(C.SegmentedProgress, {value: 2, total: 4, label: '분할 진행률'}),
   ));
-  await page.goto('/');
+  await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html data-theme="${testInfo.project.use.colorScheme}"><head>
     <meta name="viewport" content="width=device-width, initial-scale=1">
   </head><body></body></html>`);
@@ -1111,7 +1111,7 @@ for (const nativePopover of [true, false]) {
 }
 
 test('Progress transitions follow value changes and respect reduced motion', async ({page}) => {
-  await page.goto('/');
+  await page.goto('/tests/fixtures/blank.html');
   await page.setContent('<div id="progress-fixture"></div>');
   await page.addStyleTag({url:'/packages/react/dist/styles.css'});
   const bundle = buildSync({
@@ -1184,7 +1184,7 @@ test('Alert severity, icons, outlines and actions work with the public styleshee
     h(C.AlertTitle, {as:'h2'}, '저장 실패'),
     h(C.AlertDescription, null, '연결을 확인한 뒤 다시 시도해 주세요. '.repeat(4))),
   ));
-  await page.goto('/');
+  await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html data-theme="${testInfo.project.use.colorScheme}"><head>
     <meta name="viewport" content="width=device-width, initial-scale=1">
   </head><body style="color: var(--text)">${markup}</body></html>`);
@@ -1263,7 +1263,7 @@ test('Alert severity, icons, outlines and actions work with the public styleshee
 });
 
 test('Toast adapts the action layout and keeps fill actions readable with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page, isMobile},testInfo) => {
-  await page.goto('/');
+  await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html data-theme="${testInfo.project.use.colorScheme}"><head>
     <meta name="viewport" content="width=device-width, initial-scale=1">
   </head><body></body></html>`);

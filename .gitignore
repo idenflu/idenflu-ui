@@ -3,7 +3,7 @@ dist/
 test-results/
 playwright-report/
 .DS_Store
-systems/idenflu-mono/docs-dist/
-systems/idenflu-mono/assets/
+/docs-dist/
+/assets/
 .idea/
 /.ai/mcp/mcp.json

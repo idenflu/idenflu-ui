@@ -1,10 +1,10 @@
 # 문서 스튜디오 사용하기
 
-개발 서버 실행은 [로컬 개발 안내](../development/local-development.md)를 따릅니다. 정식 문서는 `/systems/idenflu-mono/index.html#/overview`에서 엽니다.
+개발 서버 실행은 [로컬 개발 안내](../development/local-development.md)를 따릅니다. 문서는 사이트 루트의 `/#/overview`에서 엽니다.
 
 ## 제공 범위
 
-문서 수와 메뉴 순서는 [routes.json](../../systems/idenflu-mono/studio/routes.json)을 기준으로 합니다. 아래 문장은 이 목록에서 생성하며 `npm run docs:tokens`로 갱신하고 `npm run check`가 일치 여부를 확인합니다.
+문서 수와 메뉴 순서는 [routes.json](../../studio/routes.json)을 기준으로 합니다. 아래 문장은 이 목록에서 생성하며 `npm run docs:tokens`로 갱신하고 `npm run check`가 일치 여부를 확인합니다.
 
 <!-- generated:document-count:start -->
 Getting started 1개, Foundations 5개, Components 38개, Patterns 12개(Form 8개 포함)로 총 56개 문서입니다.

@@ -24,7 +24,7 @@ for (const [route, label, container, textColor, background] of [
   ['select', '읽기 전용 검색 선택', '.idsSelect-searchControl', 'var(--text-readonly)', 'var(--field-bg, var(--surface-raised))'],
 ]) {
   test(`read-only ${route} keeps its normal background and readable text @mobile @theme`, async ({ page }) => {
-    await page.goto(`/systems/idenflu-mono/index.html#/components/${route}`);
+    await page.goto(`/index.html#/components/${route}`);
     const field = page.getByRole(route === 'select' ? 'combobox' : route === 'number-fields' ? 'spinbutton' : 'textbox', { name: label, exact: true });
     await field.scrollIntoViewIfNeeded();
     await expect(field).toHaveAttribute('readonly', '');

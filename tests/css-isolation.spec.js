@@ -11,7 +11,7 @@ const host = `<style>
   <button type="button">기존 버튼</button><input placeholder="기존 입력" />
 </main>`;
 async function setup(page) {
-  await page.goto('/');
+  await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><body>${host}<div id="components" style="width:240px"></div></body></html>`);
 }
 async function hostMetrics(page) {

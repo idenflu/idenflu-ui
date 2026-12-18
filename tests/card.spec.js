@@ -19,7 +19,7 @@ test('card parts use the public stylesheet and radius respects defaults and over
     h(Card, { id: 'string', radius: '1rem' }),
     h(Card, { id: 'style', radius: 8, style: { borderRadius: 3 } }),
   ));
-  await page.goto('/');
+  await page.goto('/tests/fixtures/blank.html');
   const theme = testInfo.project.use.colorScheme;
   await page.setContent(`<!doctype html><html data-theme="${theme}"><head>
     <meta name="viewport" content="width=device-width, initial-scale=1">

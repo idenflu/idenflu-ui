@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const documents = require('../systems/idenflu-mono/studio/routes.json');
+const documents = require('../studio/routes.json');
 const { C, h, renderToStaticMarkup } = require('./fixtures/package-style-cases.cjs');
 
 const storageKey = 'idenflu-mono-preferences-v1';
@@ -14,7 +14,7 @@ const ranges = {
 };
 
 async function openApp(page, route = 'components/text-fields', prefix = '') {
-  await page.goto(`${prefix}/systems/idenflu-mono/index.html#/${route}`);
+  await page.goto(`${prefix}/index.html#/${route}`);
   await page.waitForFunction(() => Boolean(window.IdenfluPreferences));
   await expect(page.locator(`[data-route="${route}"]`)).toBeVisible();
 }
@@ -274,11 +274,11 @@ test('built React documentation loads preferences early and consumer styles reta
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await openApp(page, 'components/text-fields', '/dist');
-  const response = await page.request.get('/dist/systems/idenflu-mono/manifest.json');
+  const response = await page.request.get('/dist/manifest.json');
   expect(response.ok()).toBe(true);
   const { files } = await response.json();
   expect(typeof files.preferences).toBe('string');
-  expect((await page.request.get(`/dist/systems/idenflu-mono/${files.preferences}`)).ok()).toBe(true);
+  expect((await page.request.get(`/dist/${files.preferences}`)).ok()).toBe(true);
   const early = await page.evaluate((name) => {
     const script = [...document.scripts].find((element) => element.src.endsWith(`/${name}`));
     const sheet = document.querySelector('link[rel="stylesheet"]');
@@ -294,7 +294,7 @@ test('built React documentation loads preferences early and consumer styles reta
   const consumer = await page.evaluate(async ({files, markup}) => {
     const frame = document.createElement('iframe');
     const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
-    frame.srcdoc = `<link rel="stylesheet" href="/dist/systems/idenflu-mono/${files.docsComponents}">${markup}`;
+    frame.srcdoc = `<link rel="stylesheet" href="/dist/${files.docsComponents}">${markup}`;
     document.body.append(frame);
     await loaded;
     const button = frame.contentDocument.querySelector('#consumer-button');

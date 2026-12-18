@@ -26,7 +26,7 @@ const script = buildSync({
 }).outputFiles[0].text;
 
 async function mount(page, theme) {
-  await page.goto('/');
+  await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko" data-theme="${theme}"><head><style>
     *, *::before, *::after { transition:none !important; }
     body { margin:0; padding:16px; background:var(--canvas); color:var(--text); }

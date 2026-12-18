@@ -15,7 +15,7 @@ import { checkStudioGuide, countDocuments, renderDocumentCount, syncStudioGuide 
 
 const sources = await readColorSources(fileURLToPath(new URL('../packages/react/', import.meta.url)));
 const markdown = await readFile(new URL('../docs/reference/react-components.md', import.meta.url), 'utf8');
-const routes = JSON.parse(await readFile(new URL('../systems/idenflu-mono/studio/routes.json', import.meta.url), 'utf8'));
+const routes = JSON.parse(await readFile(new URL('../studio/routes.json', import.meta.url), 'utf8'));
 const guide = await readFile(new URL('../docs/guides/studio-guide.md', import.meta.url), 'utf8');
 const ownedBlock = name => new RegExp(`<!-- generated:${name}:start -->\\n([\\s\\S]*?)\\n<!-- generated:${name}:end -->`);
 const tableRows = table => table.split('\n').slice(2).map(row => row.split('|').slice(1, -1).map(cell => cell.trim().replace(/^`|`$/g, '')));

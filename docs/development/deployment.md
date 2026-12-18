@@ -10,15 +10,15 @@
 npm run build
 ```
 
-`npm run build`는 React 패키지를 빌드한 뒤 `dist/`에 갤러리와 정식 모노 문서를 생성합니다. 폴더 전체를 정적 호스팅에 배포합니다. React 문서·CSS·테마·설정은 내용 기반 해시를 사용하며 `dist/systems/idenflu-mono/manifest.json`에서 파일명을 확인합니다. 폰트·아이콘과 라이선스도 함께 복사합니다.
+`npm run build`는 React 패키지를 빌드한 뒤 `dist/` 루트에 React 문서 사이트를 생성합니다. 폴더 전체를 정적 호스팅에 배포합니다. React 문서·CSS·테마·설정은 내용 기반 해시를 사용하며 `dist/manifest.json`에서 파일명을 확인합니다. 폰트·아이콘과 라이선스도 함께 복사합니다.
 
-컴포넌트 구현·스타일은 `packages/react/src/components/`와 `src/styles/`, 공유 에셋 원본은 `packages/react/assets/`, 문서 코드·스타일·샘플 에셋 원본은 `systems/idenflu-mono/studio/`에 있습니다. 문서 빌드는 공개 패키지의 `dist/assets/`와 `studio/assets/`를 합쳐 생성된 공개 `systems/idenflu-mono/assets/` 경로로 제공합니다. 로컬 `docs-dist/`와 공개 `assets/`는 Git에서 제외하며 원본을 수정한 뒤 다시 빌드합니다.
+컴포넌트 구현·스타일은 `packages/react/src/components/`와 `src/styles/`, 공유 에셋 원본은 `packages/react/assets/`, 문서 코드·스타일·샘플 에셋 원본은 `studio/`에 있습니다. 문서 빌드는 공개 패키지의 `dist/assets/`와 `studio/assets/`를 합쳐 생성된 공개 `assets/` 경로로 제공합니다. 로컬 `docs-dist/`와 공개 `assets/`는 Git에서 제외하며 원본을 수정한 뒤 다시 빌드합니다.
 
 이전 manifest의 `files.runtime`과 `files.styles`는 제거했으며, 문서용 스타일은 `files.docsComponents`와 `files.docsStyles`를 사용합니다. 앱에서 재사용할 때는 React 패키지를 설치합니다.
 
 ## GitHub Pages 배포
 
-저장소의 **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 설정합니다. `Deploy from a branch` 방식은 빌드되지 않은 소스만 올리므로 Git에서 제외한 `docs-dist` 파일이 없어 모노 문서가 표시되지 않습니다.
+저장소의 **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 설정합니다. `Deploy from a branch` 방식은 빌드되지 않은 소스만 올리므로 Git에서 제외한 `docs-dist` 파일이 없어 문서가 표시되지 않습니다.
 
 [Pages 워크플로](../../.github/workflows/pages.yml)는 `main`에 푸시하거나 **Actions → Deploy GitHub Pages → Run workflow**에서 `main`을 선택하면 실행됩니다. 루트와 React 의존성을 설치하고, 검사·`npm run build`·타입 검사를 통과한 `dist/` 전체를 배포합니다. 생성된 JS·CSS를 직접 커밋할 필요는 없습니다.
 
@@ -41,7 +41,6 @@ git switch dev
 
 `dev`에서 개발하고 검증할 변경을 `main`에 병합합니다. CI 전용 `release`에는 패키지 게시 기록만 누적합니다. 흐름은 `dev` → `main` → `release` 단방향입니다.
 
-- [디자인 시스템 갤러리](https://idenflu.github.io/idenflu-design-system-studio/)
 - [idenflu mono 문서](https://idenflu.github.io/idenflu-design-system-studio/systems/idenflu-mono/index.html#/overview)
 - [Datetime picker](https://idenflu.github.io/idenflu-design-system-studio/systems/idenflu-mono/index.html#/components/datetime-picker)
 

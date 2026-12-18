@@ -52,7 +52,7 @@ function installPaint() {
 // The consumer imports only styles.css and paints the page with the theme roles. Without
 // colorScheme the root keeps the browser default, so native controls start from light system colors.
 async function mount(page, testInfo, markup, {appCss = '', colorScheme = '', styles = true} = {}) {
-  await page.goto('/');
+  await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>

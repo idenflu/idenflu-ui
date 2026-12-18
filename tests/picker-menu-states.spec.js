@@ -87,7 +87,7 @@ function fixture() {
 // --canvas and --text, and color-scheme left to the app. The app also has a plain button of its own.
 async function mountPackage(page, testInfo, colorScheme = 'normal') {
   await page.clock.setFixedTime(TODAY);
-  await page.goto('/');
+  await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>
     ${noTransitions}
     html { color-scheme:${colorScheme}; }
@@ -101,7 +101,7 @@ async function mountPackage(page, testInfo, colorScheme = 'normal') {
 }
 
 async function openStudio(page, route) {
-  await page.goto(`/systems/idenflu-mono/index.html#/components/${route}`);
+  await page.goto(`/index.html#/components/${route}`);
   await page.addStyleTag({content:noTransitions});
 }
 

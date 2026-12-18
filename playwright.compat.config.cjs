@@ -5,7 +5,7 @@ const base = require('./playwright.config');
 module.exports = defineConfig({
   ...base,
   outputDir: './test-results/compat',
-  testDir: './systems/idenflu-mono/studio',
+  testDir: './studio',
   testMatch: ['overlays.spec.cjs', 'select-binding-reset.spec.cjs', 'datetime-picker.spec.cjs'],
   grep: /native dialog, select|anchored layers|Select binding resets|datetime selection stays pending|datetime range rejects/,
   projects: ['chromium', 'firefox', 'webkit'].map(browserName => ({

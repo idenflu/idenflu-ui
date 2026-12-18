@@ -35,7 +35,7 @@ async function mount(page, testInfo) {
     ),
     h('div', {'data-case':''}, h(C.NumberField, {label:'최댓값 채움', variant:'fill', defaultValue:'5', min:'0', max:'5'})),
   ));
-  await page.goto('/');
+  await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head><style>
     body { margin:0; padding:16px; font:18px/1.6 Georgia,serif; background:var(--canvas); }
     #cases { display:grid; grid-template-columns:repeat(2, 320px); gap:16px; }

@@ -5,7 +5,7 @@ for (const prefix of ['', '/dist']) {
   test(`font selection uses bundled Wanted Sans, persists and resets to Pretendard (${prefix || 'dev'})`, {tag:['@mobile','@theme']}, async ({page}) => {
     const failedFonts = [];
     page.on('response', response => { if (response.status() >= 400 && /\.woff2(?:$|\?)/.test(response.url())) failedFonts.push(response.url()); });
-    await page.goto(`${prefix}/systems/idenflu-mono/index.html#/foundations/typography`);
+    await page.goto(`${prefix}/index.html#/foundations/typography`);
     await expect(page.locator('.type-name')).toHaveText('Pretendard');
     await expect(page.locator('body')).toHaveCSS('font-family', /^Pretendard,/);
     await page.getByRole('button',{name:'화면 조정',exact:true}).click();
@@ -30,7 +30,7 @@ for (const prefix of ['', '/dist']) {
     await page.reload();
     await expect(page.locator('.type-name')).toHaveText('Wanted Sans');
     await expect(page.locator('body')).toHaveCSS('font-family', /Wanted Sans Variable/);
-    await page.goto(`${prefix}/systems/idenflu-mono/index.html?layout=sidebar`);
+    await page.goto(`${prefix}/index.html?layout=sidebar`);
     await expect(page.locator('body')).toHaveCSS('font-family', /Wanted Sans Variable/);
     await page.getByRole('button',{name:'화면 조정',exact:true}).click();
     await expect(picker).toHaveAccessibleName('글꼴: Wanted Sans');
@@ -44,11 +44,11 @@ for (const prefix of ['', '/dist']) {
 }
 
 test('font selection and reset synchronize to another open document without losing numeric preferences', async ({page,context}) => {
-  await page.goto('/systems/idenflu-mono/index.html#/components/buttons');
+  await page.goto('/index.html#/components/buttons');
   await page.evaluate(()=>window.IdenfluPreferences.set({fontSize:16,lineHeight:26}));
   const other = await context.newPage();
   try {
-    await other.goto('/systems/idenflu-mono/index.html#/components/text-fields');
+    await other.goto('/index.html#/components/text-fields');
     await page.getByRole('button',{name:'화면 조정',exact:true}).click();
     await page.getByRole('combobox',{name:/^글꼴:/}).click();
     await page.getByRole('option',{name:'Wanted Sans',exact:true}).click();

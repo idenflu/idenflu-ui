@@ -6,13 +6,13 @@ import { resolve, sep } from 'node:path';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { componentStyles, componentStyleAddons, documentStyleFiles } from './packages/react/scripts/styles.mjs';
-import { componentStyleFiles, documentStyles } from './systems/idenflu-mono/studio/scripts/styles.mjs';
-import { createCompleteExamples } from './systems/idenflu-mono/studio/scripts/complete-examples.mjs';
-import { packageRequire } from './systems/idenflu-mono/studio/scripts/runtime.mjs';
+import { componentStyleFiles, documentStyles } from './studio/scripts/styles.mjs';
+import { createCompleteExamples } from './studio/scripts/complete-examples.mjs';
+import { packageRequire } from './studio/scripts/runtime.mjs';
 
 const root = process.cwd();
 const pkg = resolve(root, 'packages/react');
-const studio = resolve(root, 'systems/idenflu-mono/studio');
+const studio = resolve(root, 'studio');
 const generated = resolve(studio, 'dist');
 const { JSDOM } = packageRequire('jsdom');
 
@@ -41,7 +41,7 @@ function studioDevelopment() {
     apply: 'serve',
     async buildStart() { await updateMetadata(); },
     configureServer(server) {
-      const assetPrefix = '/systems/idenflu-mono/assets/';
+      const assetPrefix = '/assets/';
       server.middlewares.use((req, _res, next) => {
         const url = new URL(req.url, 'http://localhost');
         if (url.pathname.startsWith(assetPrefix)) {
@@ -67,7 +67,7 @@ function studioDevelopment() {
       server.httpServer?.once('close', () => clearTimeout(timer));
     },
     transformIndexHtml(html, context) {
-      if (!context.path.startsWith('/systems/idenflu-mono/')) return html;
+      if (context.filename !== resolve(root, 'index.html')) return html;
       return html.replace('    <link rel="stylesheet" href="./docs-dist/components.css" />\n    <link rel="stylesheet" href="./docs-dist/docs.css" />', '')
         .replace('./docs-dist/app.js', '/@id/virtual:studio-entry');
     },

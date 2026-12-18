@@ -4,76 +4,23 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#ffffff" />
-    <title>Design systems — idenflu</title>
+    <title>idenflu mono — Design System</title>
     <link rel="icon" href="./assets/favicon.ico" />
-    <link rel="stylesheet" href="./styles.css" />
-    <script src="./gallery-entry.js"></script>
+    <link
+      rel="preload"
+      href="./assets/fonts/Pretendard-Regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script src="./studio/theme.js"></script>
+    <script src="./studio/preferences.js"></script>
+    <link rel="stylesheet" href="./docs-dist/components.css" />
+    <link rel="stylesheet" href="./docs-dist/docs.css" />
   </head>
-  <body>
-    <header class="gallery-topbar">
-      <a class="gallery-brand" href="./index.html"
-        >idenflu <span>design systems</span></a
-      >
-    </header>
-    <main class="gallery-main">
-      <div class="gallery-hero">
-        <div>
-          <p class="gallery-kicker">DESIGN SYSTEM COLLECTION</p>
-          <h1 id="gallery-title" tabindex="-1">
-            Design systems<span class="gallery-title-dot">.</span>
-          </h1>
-        </div>
-        <p class="gallery-lede">
-          일관된 경험을 만드는 디자인 시스템을 살펴보세요.
-        </p>
-      </div>
-      <div class="gallery-heading">
-        <h2>전체 디자인 시스템</h2>
-        <span>01 SYSTEM</span>
-      </div>
-      <div class="gallery-grid">
-        <a
-          class="gallery-card"
-          href="./systems/idenflu-mono/index.html#/overview"
-          aria-label="idenflu mono 디자인 시스템 보기"
-        >
-          <div class="gallery-preview gallery-preview--mono" aria-hidden="true">
-            <div class="gallery-preview-top">
-              <span class="gallery-preview-brand">idenflu mono</span
-              ><span>DESIGN SYSTEM</span>
-            </div>
-            <div class="gallery-preview-body">
-              <div class="gallery-preview-sidebar">
-                <span></span><span></span><span></span><span></span>
-              </div>
-              <div class="gallery-preview-content">
-                <strong>Form follows<br />function.</strong>
-                <div class="gallery-preview-palette">
-                  <i></i><i></i><i></i><i></i>
-                </div>
-                <div class="gallery-preview-line"></div>
-                <div class="gallery-preview-chip">Button</div>
-              </div>
-            </div>
-          </div>
-          <div class="gallery-card-info">
-            <span class="gallery-card-number">01 / DESIGN SYSTEM</span>
-            <h3 class="gallery-card-title">idenflu mono</h3>
-            <p class="gallery-card-description">
-              절제된 색과 명확한 구조로 만드는 인터페이스.
-            </p>
-            <div class="gallery-card-bottom">
-              <span class="gallery-card-meta">현재 작업 중</span
-              ><span class="gallery-card-cta"
-                >살펴보기 <span aria-hidden="true">→</span></span
-              >
-            </div>
-          </div>
-        </a>
-      </div>
-    </main>
-    <footer class="gallery-footer">
-      <span>idenflu design systems</span>
-    </footer>
+  <body class="docs-app">
+    <div id="root"></div>
+    <noscript>문서를 보려면 JavaScript를 활성화해주세요.</noscript>
+    <script type="module" src="./docs-dist/app.js"></script>
   </body>
 </html>

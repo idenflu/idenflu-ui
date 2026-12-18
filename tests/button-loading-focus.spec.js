@@ -32,7 +32,7 @@ const fixture = buildSync({
 });
 
 async function mount(page, theme = 'light') {
-  await page.goto('/');
+  await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko" data-theme="${theme}"><head></head><body><div id="fixture"></div></body></html>`);
   await page.addStyleTag({url:'/packages/react/dist/styles.css'});
   await page.addScriptTag({content:fixture.outputFiles[0].text});

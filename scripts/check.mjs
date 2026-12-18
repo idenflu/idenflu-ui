@@ -8,10 +8,9 @@ import { checkStudioGuide } from './sync-studio-guide.mjs';
 import { checkPackageStyles, checkStyleAssets, checkStyleTokens } from '../packages/react/scripts/check-styles.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const system = resolve(root, 'systems/idenflu-mono');
 const packageRoot = resolve(root, 'packages/react');
-const studio = resolve(system, 'studio');
-const html = await readFile(resolve(system, 'index.html'), 'utf8');
+const studio = resolve(root, 'studio');
+const html = await readFile(resolve(root, 'index.html'), 'utf8');
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
 const unique = new Set(ids);
 if (unique.size !== ids.length) throw new Error('Duplicate HTML IDs');
@@ -23,7 +22,7 @@ for (const match of html.matchAll(/(?:src|href)="\.\/([^"?#]+)(?:[?#][^"]*)?"/g)
   // Public site assets are generated; validate their authoritative sources on a clean checkout.
   if (match[1].startsWith('assets/')) {
     await access(resolve(packageRoot, match[1])).catch(() => access(resolve(studio, match[1])));
-  } else await access(resolve(system, match[1]));
+  } else await access(resolve(root, match[1]));
 }
 if (!html.includes('id="root"') || !html.includes('type="module" src="./docs-dist/app.js"')) throw new Error('Missing canonical React entry');
 const packageSheets = await checkPackageStyles();

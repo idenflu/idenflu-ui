@@ -28,7 +28,7 @@ const fixture = `
 `;
 
 async function mount(page, testInfo) {
-  await page.goto('/');
+  await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head>
     <style>
       *, *::before, *::after { transition:none !important; }

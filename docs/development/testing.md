@@ -18,16 +18,16 @@ npm run check:api
 npm run build
 npx playwright install chromium
 npm run test:browser
-npx playwright test --config systems/idenflu-mono/studio/playwright.config.cjs
+npx playwright test --config studio/playwright.config.cjs
 npx playwright install firefox webkit
 npm run test:compat
 npm run test:react-compat -- --react=18.3.1
 npm run test:react-compat -- --react=19.2.0
 ```
 
-패키지의 `typecheck`·`test`는 라이브러리의 값·이벤트·폼·접근성·다중 인스턴스 계약을 검사합니다. 문서 전용 Node 검사는 `npm run test:studio`, 문서 타입 검사는 `npm run studio:check`로 나눕니다. 문서 경로·API 표·복사 예제와 컨베이어·점검 캘린더 샘플 검사는 `systems/idenflu-mono/studio/tests/`에 있습니다. 저장소 루트의 `npm test`는 설정·개발 서버·결정적 사이트 빌드 등 저장소 전체 도구를 검사하므로 문서 소스를 사용합니다.
+패키지의 `typecheck`·`test`는 라이브러리의 값·이벤트·폼·접근성·다중 인스턴스 계약을 검사합니다. 문서 전용 Node 검사는 `npm run test:studio`, 문서 타입 검사는 `npm run studio:check`로 나눕니다. 문서 경로·API 표·복사 예제와 컨베이어·점검 캘린더 샘플 검사는 `studio/tests/`에 있습니다. 저장소 루트의 `npm test`는 설정·개발 서버·결정적 사이트 빌드 등 저장소 전체 도구를 검사하므로 문서 소스를 사용합니다.
 
-`npm run test:package-isolation`은 `systems/`와 `docs/`가 없는 임시 폴더에 패키지 소스를 복사해 `npm test`를 실행합니다. 이미 설치한 개발 도구는 `node_modules` 심볼릭 링크로 재사용하며 새로 설치하지 않습니다. 문서 파일을 읽는 역방향 의존이 생기면 이 검사가 실패합니다. 실제 배포물 설치 검증은 아래 `test:package`에서 별도로 수행합니다.
+`npm run test:package-isolation`은 `studio/`와 `docs/`가 없는 임시 폴더에 패키지 소스를 복사해 `npm test`를 실행합니다. 이미 설치한 개발 도구는 `node_modules` 심볼릭 링크로 재사용하며 새로 설치하지 않습니다. 문서 파일을 읽는 역방향 의존이 생기면 이 검사가 실패합니다. 실제 배포물 설치 검증은 아래 `test:package`에서 별도로 수행합니다.
 
 `tests/style-overrides.spec.js`는 공개 `styles.css`와 앱 CSS만으로 전역·영역·개별·`classNames` 재정의를 라이트·다크에서 비교하고 호버·눌림·키보드 포커스·오류·비활성 표시를 검사합니다. 패키지의 `tests/style-tokens.test.mjs`는 대체된 변수 이름이 남지 않았는지, 공개 변수를 요소에 선언하지 않는지 확인합니다.
 
@@ -41,7 +41,7 @@ npm run test:react-compat -- --react=19.2.0
 
 `npm run check`에는 패키지 CSS 입력 누락·중복, 스튜디오 없이 사용하는 토큰·에셋 경로 검사와 생성 문서의 일치 검사가 포함됩니다. React 참조의 첫 색상 표는 `styles.css`의 색상 입력(`packages/react/src/styles/`)에서, 호환 표는 제거 예정 산출물인 `packages/react/src/styles/tokens.css`에서 생성합니다. 호환 표 생성만 `tokens.css`를 읽으며 이 파일은 컴포넌트 개발 참조가 아닙니다. Studio 사용 안내의 문서 수와 분류별 수는 `routes.json`에서 생성합니다. 색상이나 문서 경로를 바꾼 뒤에는 `npm run docs:tokens`로 생성 구간을 갱신하고, `npm run check:tokens`로 이 항목만 확인할 수 있습니다. `tests/token-docs.spec.js`는 빌드한 `styles.css`만 불러온 화면과 `tokens.css`를 함께 불러온 화면에서 두 테마의 계산값을 각 표와 비교합니다. 참조 제외 기준은 [deprecated 스타일](deprecated-styles.md)입니다.
 
-공개 API 문서는 빌드한 `packages/react/dist/index.d.ts`에서 추출한 타입과 실제 Studio 속성 표를 비교합니다. 현재 선택·숫자·날짜·시간·일시 입력과 DataGrid 관련 타입을 검사합니다. API 변경 후에는 React 패키지를 빌드하고 `npm run docs:api`로 생성 자료를 갱신한 뒤 문서 표의 설명·기본값과 변경 내용을 검토합니다. `npm run check:api`는 소스와 공개 선언의 일치, 생성 자료의 최신 여부와 문서 속성·타입·필수 여부·누락을 검사합니다. 기본값·동작 설명은 수기로 관리하며 자동 검증 대상이 아닙니다. 문서 전체 타입 검사는 루트의 `npm run studio:check`로 실행합니다. 문서 검사 도구와 복사 예제 생성기는 `systems/idenflu-mono/studio/scripts/`에서 관리합니다.
+공개 API 문서는 빌드한 `packages/react/dist/index.d.ts`에서 추출한 타입과 실제 Studio 속성 표를 비교합니다. 현재 선택·숫자·날짜·시간·일시 입력과 DataGrid 관련 타입을 검사합니다. API 변경 후에는 React 패키지를 빌드하고 `npm run docs:api`로 생성 자료를 갱신한 뒤 문서 표의 설명·기본값과 변경 내용을 검토합니다. `npm run check:api`는 소스와 공개 선언의 일치, 생성 자료의 최신 여부와 문서 속성·타입·필수 여부·누락을 검사합니다. 기본값·동작 설명은 수기로 관리하며 자동 검증 대상이 아닙니다. 문서 전체 타입 검사는 루트의 `npm run studio:check`로 실행합니다. 문서 검사 도구와 복사 예제 생성기는 `studio/scripts/`에서 관리합니다.
 
 ## 브라우저 환경 선택
 

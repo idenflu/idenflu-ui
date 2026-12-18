@@ -6,7 +6,7 @@
 
 idenflu의 디자인 시스템과 문서 스튜디오를 관리하는 저장소입니다. 현재 **idenflu mono** 디자인 시스템과 그 React 구현인 `@idenflu/mono-react` 패키지를 제공합니다.
 
-[갤러리](https://idenflu.github.io/idenflu-design-system-studio/) · [Mono 문서](https://idenflu.github.io/idenflu-design-system-studio/systems/idenflu-mono/index.html#/overview) · [패키지 설치](packages/react/README.md#설치) · [최신 릴리스](https://github.com/idenflu/idenflu-design-system-studio/releases/latest)
+[Mono 문서](https://idenflu.github.io/idenflu-design-system-studio/systems/idenflu-mono/index.html#/overview) · [패키지 설치](packages/react/README.md#설치) · [최신 릴리스](https://github.com/idenflu/idenflu-design-system-studio/releases/latest)
 
 | 디자인 시스템 | 문서 | React 패키지 |
 | --- | --- | --- |
@@ -30,8 +30,7 @@ npm run dev
 
 | 화면 | 로컬 주소 |
 | --- | --- |
-| 갤러리 | `http://127.0.0.1:4173/` |
-| Mono 문서 | `http://127.0.0.1:4173/systems/idenflu-mono/index.html#/overview` |
+| 문서 | `http://127.0.0.1:4173/#/overview` |
 
 Vite 개발 서버는 컴포넌트·문서·CSS 변경을 브라우저에 자동으로 반영하고, 패키지와 문서의 타입 오류를 터미널에 표시합니다. Storybook Playground와 독립 React 예제는 [로컬 개발 안내](docs/development/local-development.md)에서 확인합니다.
 
@@ -44,7 +43,7 @@ Vite 개발 서버는 컴포넌트·문서·CSS 변경을 브라우저에 자동
 | `npm run test:studio` | 문서 경로, API 표, 복사 예제를 Node로 검사합니다. |
 | `npm run test:package` | 실제 `npm pack` 결과를 임시 앱에 설치해 ESM·CJS, CSS·폰트, SSR·hydration, 번들 크기를 검사합니다. |
 | `npm run test:browser` | Playwright로 라이트·다크·320px 브라우저 회귀를 검사합니다. |
-| `npm run build` | `dist/`에 갤러리와 React 문서를 생성합니다. |
+| `npm run build` | `dist/`에 React 문서 사이트를 생성합니다. |
 
 전체 검사 순서, 브라우저 환경과 `main`의 품질 CI 범위는 [검사 안내](docs/development/testing.md)를 따릅니다. 검사 책임과 검증 기록은 [QA 안내](docs/qa/overview.md)에 정리합니다.
 
@@ -82,7 +81,7 @@ CI가 버전과 CHANGELOG를 갱신하고, 동일한 배포 파일을 React 18·
 | 경로 | 역할 |
 | --- | --- |
 | `packages/` | 프레임워크별 구현 패키지입니다. 프레임워크 이름을 폴더 이름으로 쓰며, 현재 `react/`가 `@idenflu/mono-react`를 제공합니다. |
-| `systems/` | 디자인 시스템별 문서 스튜디오와 문서 진입점입니다. 문서 소스는 패키지 안에 두지 않습니다. |
+| `studio/` | 문서 스튜디오 소스입니다. 사이트 진입점은 루트 `index.html`이며, 문서 소스는 패키지 안에 두지 않습니다. |
 | `docs/` | 사용 가이드, API 참조, 개발·배포, QA, 조사·전환 기록입니다. |
 | `scripts/` | 개발 서버, 검사, 배포 빌드 도구입니다. |
 | `tests/` | 저장소 도구, 공개 스타일, 설치와 시각 회귀 검사입니다. |
@@ -102,4 +101,4 @@ CI가 버전과 CHANGELOG를 갱신하고, 동일한 배포 파일을 React 18·
 
 이 프로젝트의 자체 제작 소프트웨어는 [MIT 라이선스](LICENSE)에 따라 상업적 용도를 포함해 사용할 수 있습니다. 소프트웨어의 복사본이나 상당 부분을 배포할 때 저작권 표시와 라이선스 문구를 포함해야 합니다. 폰트, 아이콘 등 서드파티 자료에는 각각의 라이선스가 적용됩니다.
 
-번들에 포함된 라이브러리의 고지는 React 패키지의 `dist/THIRD_PARTY_NOTICES.txt`와 문서 사이트 배포물의 `systems/idenflu-mono/docs-dist/THIRD_PARTY_NOTICES.txt`에 제공합니다. 폰트·아이콘의 라이선스와 출처 문서는 해당 에셋 폴더에 함께 배포합니다.
+번들에 포함된 라이브러리의 고지는 React 패키지의 `dist/THIRD_PARTY_NOTICES.txt`와 문서 사이트 배포물의 `docs-dist/THIRD_PARTY_NOTICES.txt`에 제공합니다. 폰트·아이콘의 라이선스와 출처 문서는 해당 에셋 폴더에 함께 배포합니다.

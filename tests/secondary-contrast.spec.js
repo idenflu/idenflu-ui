@@ -7,7 +7,7 @@ const addPublicStyles = page => page.addStyleTag({url:'/packages/react/dist/styl
 
 // The page draws the theme canvas and text the way a consumer would. Motion is removed so states are sampled at their final colors.
 async function mount(page, testInfo, content) {
-  await page.goto('/');
+  await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head><style>
     *, *::before, *::after { transition:none !important; animation:none !important; }
     #cases { display:grid; justify-items:start; gap:12px; padding:16px; background:var(--canvas); color:var(--text); }

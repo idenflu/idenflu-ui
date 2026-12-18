@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
-const documents = require('../systems/idenflu-mono/studio/routes.json');
+const documents = require('../studio/routes.json');
 const sprite = readFileSync(resolve(__dirname, '../packages/react/assets/icons/icons.svg'), 'utf8');
 const iconNames = [...sprite.matchAll(/<symbol\b[^>]*\bid="([^"]+)"/g)].map(match => match[1]).sort();
 
@@ -14,7 +14,7 @@ test('every route has one heading and no page overflow', {tag:'@mobile'}, async 
   page.on('request', request => {
     if (deprecatedStyles.test(new URL(request.url()).pathname)) deprecatedRequests.push(request.url());
   });
-  await page.goto('/systems/idenflu-mono/index.html#/overview');
+  await page.goto('/index.html#/overview');
   for (const {route, title} of documents) {
     await page.evaluate((value) => { location.hash = `#/${value}`; }, route);
     await expect(page.locator(`[data-route="${route}"]`)).toBeVisible();
@@ -37,7 +37,7 @@ test('every route has one heading and no page overflow', {tag:'@mobile'}, async 
 
 test('system high contrast and reduced motion retain focus and state', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
-  await page.goto('/systems/idenflu-mono/index.html#/components/buttons');
+  await page.goto('/index.html#/components/buttons');
   const button = page.locator('[data-route="components/buttons"] button').first();
   await button.focus();
   await page.keyboard.press('Tab');
@@ -50,7 +50,7 @@ test('system high contrast and reduced motion retain focus and state', async ({ 
 
 test('hover tooltip accepts pointer movement and Escape without trigger focus', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === 'mobile', 'Touch devices have no persistent hover');
-  await page.goto('/systems/idenflu-mono/index.html#/components/tooltip');
+  await page.goto('/index.html#/components/tooltip');
   await page.locator('#doc-title').focus();
   const wrap = page.locator('.route-tooltip .idsTooltip-root').first();
   await wrap.locator('button').hover();
@@ -64,7 +64,7 @@ test('hover tooltip accepts pointer movement and Escape without trigger focus', 
 
 test('tooltip delays pointer enter and leave and cancels pending actions', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === 'mobile', 'Touch devices have no persistent hover');
-  await page.goto('/systems/idenflu-mono/index.html#/components/tooltip');
+  await page.goto('/index.html#/components/tooltip');
   const button = page.getByRole('button', {name: '지연 툴팁'});
   const tooltip = button.locator('..').getByRole('tooltip', {includeHidden: true});
   await button.hover();
@@ -86,12 +86,12 @@ test('tooltip delays pointer enter and leave and cancels pending actions', async
 test('built React documentation works without the legacy HTML runtime', {tag:'@smoke'}, async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/dist/systems/idenflu-mono/index.html#/components/select');
+  await page.goto('/dist/index.html#/components/select');
   const basicSelect = page.locator('.idenflu-mono-section').filter({has:page.getByRole('heading', {level:2, name:'기본 선택', exact:true})});
   await expect(basicSelect.getByRole('combobox', {name:'담당 팀: 디자인', exact:true})).toBeVisible();
   expect(await page.evaluate(() => typeof window.IdenfluMono)).toBe('undefined');
   await expect(page.locator('script[type="module"]')).toHaveCount(1);
-  const response = await page.request.get('/dist/systems/idenflu-mono/manifest.json');
+  const response = await page.request.get('/dist/manifest.json');
   const manifest = await response.json();
   expect(manifest.files.runtime).toBeUndefined();
   expect(manifest.files.styles).toBeUndefined();
@@ -99,7 +99,7 @@ test('built React documentation works without the legacy HTML runtime', {tag:'@s
   await basicSelect.getByRole('option', {name:'개발', exact:true}).click();
   await expect(basicSelect.getByRole('combobox', {name:'담당 팀: 개발', exact:true})).toBeVisible();
   for (const file of ['runtime.js', 'components.js', 'script.js']) {
-    expect((await page.request.get(`/systems/idenflu-mono/${file}`)).status()).toBe(404);
+    expect((await page.request.get(`/${file}`)).status()).toBe(404);
   }
   expect(errors).toEqual([]);
 });
@@ -108,7 +108,7 @@ for (const prefix of ['', '/dist']) {
   test(`foundation icons use the sprite catalog (${prefix || 'dev'})`, async ({page}) => {
     const failures = [];
     page.on('response', response => { if (response.status() >= 400 && /\.svg(?:$|\?)/.test(response.url())) failures.push(response.url()); });
-    await page.goto(`${prefix}/systems/idenflu-mono/index.html#/foundations/icons`);
+    await page.goto(`${prefix}/index.html#/foundations/icons`);
     const icons = page.locator('.react-studio-icons .idsIcon-root');
     await expect(icons).toHaveCount(iconNames.length);
     for (const name of iconNames) {
@@ -127,7 +127,7 @@ for (const prefix of ['', '/dist']) {
 }
 
 test('built Studio switches theme and restores it on reload', {tag:'@smoke'}, async ({page}) => {
-  await page.goto('/dist/systems/idenflu-mono/index.html#/components/buttons');
+  await page.goto('/dist/index.html#/components/buttons');
   const root = page.locator('html');
   const canvas = () => root.evaluate(node => getComputedStyle(node).getPropertyValue('--canvas').trim());
   await expect(root).toHaveAttribute('data-theme', 'light');
@@ -146,12 +146,13 @@ test('built Studio switches theme and restores it on reload', {tag:'@smoke'}, as
 
 for (const prefix of ['', '/dist']) {
   const tags = prefix ? ['@mobile', '@smoke', '@smokeMobile'] : ['@mobile'];
-  test(`root gallery opens the current mono components (${prefix || 'dev'})`, {tag:tags}, async ({page,isMobile}) => {
+  test(`site root opens the documentation and its search (${prefix || 'dev'})`, {tag:tags}, async ({page,isMobile}) => {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto(`${prefix}/index.html`);
-    await page.getByRole('link', {name:'idenflu mono 디자인 시스템 보기'}).click();
-    await expect(page).toHaveURL(new RegExp(`${prefix}/systems/idenflu-mono/index\\.html#/overview$`));
+    await page.goto(`${prefix}/`);
+    await expect(page.locator('[data-route="overview"]')).toBeVisible();
+    expect((await page.request.get(`${prefix}/assets/favicon.ico`)).ok()).toBe(true);
+    await expect(page.getByRole('link', {name:'디자인 시스템 갤러리'})).toHaveCount(0);
     // Enter opens the document whose title matches exactly, even when an earlier result also contains it (Datetime picker for Time picker).
     for (const route of ['components/data-grid', 'components/time-picker']) {
       const title = documents.find(item => item.route === route).title;
@@ -172,9 +173,9 @@ for (const prefix of ['', '/dist']) {
     }
     expect(errors).toEqual([]);
   });
-  test(`root documentation bookmarks preserve query and route (${prefix || 'dev'})`, async ({page}) => {
-    await page.goto(`${prefix}/index.html?source=bookmark#/components/time-picker`);
-    await expect(page).toHaveURL(new RegExp(`${prefix}/systems/idenflu-mono/index\\.html\\?source=bookmark#/components/time-picker$`));
+  test(`site root bookmarks open the route without redirecting (${prefix || 'dev'})`, async ({page}) => {
+    await page.goto(`${prefix}/?source=bookmark#/components/time-picker`);
+    await expect(page).toHaveURL(new RegExp(`${prefix}/\\?source=bookmark#/components/time-picker$`));
     await expect(page.locator('[data-route="components/time-picker"]')).toBeVisible();
   });
 }

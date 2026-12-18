@@ -38,7 +38,7 @@ async function changeHex(page, label, value) {
 
 // Each case selects its own themes; only viewport-sensitive cases need a mobile repeat.
 test.beforeEach(async ({ page }) => {
-  await page.goto('/systems/idenflu-mono/index.html#/foundations/colors');
+  await page.goto('/index.html#/foundations/colors');
   await expect(page.locator('[data-route="foundations/colors"]')).toBeVisible();
   await openSettings(page);
   await selectTheme(page, '라이트');

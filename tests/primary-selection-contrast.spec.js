@@ -5,7 +5,7 @@ const { resolve } = require('node:path');
 // #60: a custom Primary from the Studio screen settings, previewed live and applied as copied CSS
 // next to the public styles.css only, keeps marks, selected dates and selected accents readable.
 const packageDirectory = resolve(__dirname, '../packages/react');
-const preferences = resolve(__dirname, '../systems/idenflu-mono/studio/preferences.js');
+const preferences = resolve(__dirname, '../studio/preferences.js');
 const script = buildSync({
   stdin: { resolveDir: packageDirectory, contents: `
     import {createElement as h} from 'react';
@@ -26,7 +26,7 @@ const script = buildSync({
 const combinations = [['light', '#ffeb3b'], ['dark', '#134674'], ['light', '#767676']];
 
 async function mount(page, theme, css = '') {
-  await page.goto('/');
+  await page.goto('/tests/fixtures/blank.html');
   await page.evaluate(() => localStorage.clear());
   await page.setContent(`<!doctype html><html lang="ko" data-theme="${theme}"><head><style>
     *, *::before, *::after { transition:none !important; }

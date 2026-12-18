@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-const studio = '/systems/idenflu-mono/index.html';
+const studio = '/index.html';
 // Icons paint currentColor as their background, so the icon color is its computed background.
 const paint = trigger => trigger.evaluate(element => ({
   label:getComputedStyle(element).color,

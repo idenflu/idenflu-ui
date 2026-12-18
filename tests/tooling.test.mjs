@@ -13,7 +13,7 @@ test('distribution is deterministic and contains React documentation and license
     assert.deepEqual(first, second);
     assert.equal(first.version, '1.2.3');
     await assert.rejects(build(resolve(folder, 'invalid'), '1.2.3"><script>'), /게시 버전/);
-    const target = resolve(folder, 'first/systems/idenflu-mono');
+    const target = resolve(folder, 'first');
     for (const file of Object.values(first.files)) await access(resolve(target, file));
     assert(!('runtime' in first.files), 'legacy runtime must not be distributed');
     assert(!('styles' in first.files), 'legacy standalone stylesheet must not be distributed');
@@ -30,12 +30,15 @@ test('distribution is deterministic and contains React documentation and license
     const styles = await readFile(resolve(target, first.files.docsComponents), 'utf8');
     assert(styles.includes('../assets/fonts/'), 'bundled fonts resolve beside canonical documentation');
     await assert.rejects(access(resolve(folder, 'first/packages/react')), {code:'ENOENT'});
+    for (const file of ['systems', 'studio', 'gallery-entry.js', 'styles.css']) {
+      await assert.rejects(access(resolve(target, file)), {code:'ENOENT'}, `${file} must not be distributed`);
+    }
     assert((await readFile(resolve(target, 'assets/fonts/LICENSE.txt'), 'utf8')).length > 0);
     assert((await readFile(resolve(target, 'assets/fonts/wanted-sans/OFL.txt'), 'utf8')).includes('SIL OPEN FONT LICENSE Version 1.1'));
     assert.equal((await readFile(resolve(target, 'assets/fonts/wanted-sans/WantedSansVariable.woff2'))).subarray(0, 4).toString(), 'wOF2');
     assert(styles.includes('Wanted Sans Variable') && styles.includes('../assets/fonts/wanted-sans/WantedSansVariable.woff2'));
     assert((await readFile(resolve(target, 'assets/icons/idenflu/SOURCE.md'), 'utf8')).length > 0);
-    assert.equal(await readFile(resolve(target, 'assets/nova-workspace.svg'), 'utf8'), await readFile(resolve(project, 'systems/idenflu-mono/studio/assets/nova-workspace.svg'), 'utf8'));
+    assert.equal(await readFile(resolve(target, 'assets/nova-workspace.svg'), 'utf8'), await readFile(resolve(project, 'studio/assets/nova-workspace.svg'), 'utf8'));
     assert.equal(await readFile(resolve(target, 'assets/icons/icons.svg'), 'utf8'), await readFile(resolve(project, 'packages/react/assets/icons/icons.svg'), 'utf8'));
     await assert.rejects(access(resolve(project, 'packages/react/dist/assets/nova-workspace.svg')), {code:'ENOENT'});
     const notices = await readFile(resolve(target, 'docs-dist/THIRD_PARTY_NOTICES.txt'), 'utf8');
