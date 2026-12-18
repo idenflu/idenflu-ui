@@ -66,10 +66,16 @@ function studioDevelopment() {
       server.watcher.on('change', schedule).on('add', schedule).on('unlink', schedule);
       server.httpServer?.once('close', () => clearTimeout(timer));
     },
-    transformIndexHtml(html, context) {
-      if (context.filename !== resolve(root, 'index.html')) return html;
-      return html.replace('    <link rel="stylesheet" href="./docs-dist/components.css" />\n    <link rel="stylesheet" href="./docs-dist/docs.css" />', '')
-        .replace('./docs-dist/app.js', '/@id/virtual:studio-entry');
+    // Runs before Vite rewrites relative URLs, so the source entry replaces any stale docs-dist build.
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html, context) {
+        if (context.filename !== resolve(root, 'index.html')) return html;
+        const result = html.replace('    <link rel="stylesheet" href="./docs-dist/components.css" />\n    <link rel="stylesheet" href="./docs-dist/docs.css" />', '')
+          .replace('./docs-dist/app.js', '/@id/virtual:studio-entry');
+        if (result.includes('docs-dist/')) throw new Error('개발 서버가 index.html의 docs-dist 참조를 소스 진입점으로 바꾸지 못했습니다.');
+        return result;
+      },
     },
     resolveId(id) { if (id === 'virtual:studio-entry') return '\0virtual:studio-entry'; },
     load(id) {

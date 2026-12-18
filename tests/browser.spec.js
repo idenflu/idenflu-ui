@@ -151,6 +151,8 @@ for (const prefix of ['', '/dist']) {
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(`${prefix}/`);
     await expect(page.locator('[data-route="overview"]')).toBeVisible();
+    // The Vite server renders the source entry, never a stale docs-dist build left in the repository root.
+    if (!prefix && !process.env.CI) await expect(page.locator('script[src*="docs-dist/"], link[href*="docs-dist/"]')).toHaveCount(0);
     expect((await page.request.get(`${prefix}/assets/favicon.ico`)).ok()).toBe(true);
     await expect(page.getByRole('link', {name:'디자인 시스템 갤러리'})).toHaveCount(0);
     // Enter opens the document whose title matches exactly, even when an earlier result also contains it (Datetime picker for Time picker).
