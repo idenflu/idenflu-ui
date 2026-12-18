@@ -937,7 +937,7 @@ test('Divider draws its lines with only the public stylesheet', {tag:['@theme','
   expect(await pseudoStyle(vertical, '::before', 'border-top-width')).toBe('0px');
 });
 
-test('Progress variants and segments render with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+test('Progress colors and segments render with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const bars = [
     ['normal', 'primary', '8px'],
     ['thin', 'success', '4px'],
@@ -945,10 +945,10 @@ test('Progress variants and segments render with the public stylesheet', {tag:['
     ['normal', 'danger', '8px'],
   ];
   const markup = renderToStaticMarkup(h(React.Fragment, null,
-    bars.map(([thickness, variant]) => h(C.Progress, {
-      key: variant, thickness, variant, value: 60, max: 100, 'aria-label': variant,
+    bars.map(([thickness, color]) => h(C.Progress, {
+      key: color, thickness, color, value: 60, max: 100, 'aria-label': color,
     })),
-    h(C.CircleProgress, {value: 30, max: 50, variant: 'success', label: '원형 진행률'}),
+    h(C.CircleProgress, {value: 30, max: 50, color: 'success', label: '원형 진행률'}),
     h(C.SegmentedProgress, {value: 2, total: 4, label: '분할 진행률'}),
   ));
   await page.goto('/tests/fixtures/blank.html');
@@ -967,15 +967,15 @@ test('Progress variants and segments render with the public stylesheet', {tag:['
     return color;
   }, name);
   const trackColor = await token('control-border');
-  for (const [, variant, height] of bars) {
-    const bar = page.getByRole('progressbar', {name: variant, exact: true});
+  for (const [, color, height] of bars) {
+    const bar = page.getByRole('progressbar', {name: color, exact: true});
     await expect(bar).toHaveCSS('height', height);
     await expect(bar).toHaveJSProperty('position', 0.6);
     const fill = await bar.evaluate(element =>
       getComputedStyle(element).getPropertyValue('--progress-fill').trim(),
     );
     expect(fill).toBe(await page.locator('html').evaluate((root, name) =>
-      getComputedStyle(root).getPropertyValue(`--${name}`).trim(), variant));
+      getComputedStyle(root).getPropertyValue(`--${name}`).trim(), color));
   }
 
   const circle = page.getByRole('progressbar', {name: '원형 진행률'});

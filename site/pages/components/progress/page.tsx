@@ -7,12 +7,12 @@ import { APIReference } from "./api-reference";
 function ProgressExample({
   label,
   value,
-  variant = "primary",
+  color = "primary",
   description,
 }: {
   label: string;
   value: number;
-  variant?: "primary" | "success" | "warning" | "danger";
+  color?: "primary" | "success" | "warning" | "danger";
   description?: string;
 }) {
   return (
@@ -21,7 +21,7 @@ function ProgressExample({
         <span>{label}</span>
         <strong>{value}%</strong>
       </div>
-      <Progress value={value} max={100} variant={variant} aria-label={label} />
+      <Progress value={value} max={100} color={color} aria-label={label} />
       {description && <p className="site-caption">{description}</p>}
     </div>
   );
@@ -100,7 +100,7 @@ export function ProgressDemos() {
             <ProgressExample
               label="파일 업로드"
               value={value}
-              variant={value === 100 ? "success" : "primary"}
+              color={value === 100 ? "success" : "primary"}
               description={
                 value === 0
                   ? "업로드를 시작하기 전입니다."
@@ -141,30 +141,30 @@ export function ProgressDemos() {
               {
                 label: "파일 업로드 중",
                 value: 60,
-                variant: "primary",
+                color: "primary",
                 description: "작업이 정상적으로 진행되고 있습니다.",
               },
               {
                 label: "업로드 완료",
                 value: 100,
-                variant: "success",
+                color: "success",
                 description: "모든 파일이 업로드되었습니다.",
               },
               {
                 label: "저장 공간 주의",
                 value: 80,
-                variant: "warning",
+                color: "warning",
                 description: "전체 용량의 80%를 사용하고 있습니다.",
               },
               {
                 label: "동기화 중단",
                 value: 35,
-                variant: "danger",
+                color: "danger",
                 description: "연결을 확인한 뒤 다시 시도해주세요.",
               },
             ] as const
           ).map((item) => (
-            <div className="site-example" key={item.variant}>
+            <div className="site-example" key={item.color}>
               <ProgressExample {...item} />
             </div>
           ))}
@@ -250,7 +250,7 @@ export function ProgressDemos() {
                 <CircleProgress
                   value={100}
                   label="원형 완료"
-                  variant="success"
+                  color="success"
                 />
                 <span>완료</span>
               </div>
@@ -266,7 +266,7 @@ export function ProgressDemos() {
 export const usage = `import { Progress, SegmentedProgress, CircleProgress } from '@idenflu/idf-ui-react';
 
 <Progress value={60} max={100} aria-label="파일 업로드" />
-<Progress value={100} max={100} variant="success" aria-label="업로드 완료" />
+<Progress value={100} max={100} color="success" aria-label="업로드 완료" />
 <Progress value={60} max={100} thickness="thin" aria-label="얇은 진행률" />
 <SegmentedProgress value={3} total={5} label="프로젝트 설정 진행률" />
 <CircleProgress value={60} label="진행률" />`;

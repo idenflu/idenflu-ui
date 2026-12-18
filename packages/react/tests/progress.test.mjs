@@ -42,18 +42,18 @@ test('Progress renders a native progress with primary normal defaults and forwar
   } finally { await f.dispose(); }
 });
 
-test('Progress maps each thickness and variant without leaking them as attributes', async () => {
+test('Progress maps each thickness and color without leaking them as attributes', async () => {
   const f = fixture();
   const thickness = { thin: ' idsProgress-thin', normal: '', thick: ' idsProgress-thick' };
-  const variant = { primary: '', success: ' idsProgress-success', warning: ' idsProgress-warning', danger: ' idsProgress-danger' };
+  const color = { primary: '', success: ' idsProgress-success', warning: ' idsProgress-warning', danger: ' idsProgress-danger' };
   try {
     for (const [thicknessName, thicknessClass] of Object.entries(thickness)) {
-      for (const [variantName, variantClass] of Object.entries(variant)) {
-        await f.render(h(Progress, { thickness: thicknessName, variant: variantName, value: 1, className: 'upload' }));
+      for (const [colorName, colorClass] of Object.entries(color)) {
+        await f.render(h(Progress, { thickness: thicknessName, color: colorName, value: 1, className: 'upload' }));
         const progress = f.container.firstElementChild;
-        assert.equal(progress.className, `idsProgress-root${thicknessClass}${variantClass} upload`);
+        assert.equal(progress.className, `idsProgress-root${thicknessClass}${colorClass} upload`);
         assert.equal(progress.hasAttribute('thickness'), false);
-        assert.equal(progress.hasAttribute('variant'), false);
+        assert.equal(progress.hasAttribute('color'), false);
       }
     }
   } finally { await f.dispose(); }
@@ -146,7 +146,7 @@ test('CircleProgress exposes a labelled progressbar with a decorative ring and p
   } finally { await f.dispose(); }
 });
 
-test('CircleProgress defaults to max 100, maps variants and clamps invalid values', async () => {
+test('CircleProgress defaults to max 100, maps colors and clamps invalid values', async () => {
   const f = fixture();
   const cases = [
     [{ value: 40 }, '100', '40', '40%'],
@@ -169,10 +169,10 @@ test('CircleProgress defaults to max 100, maps variants and clamps invalid value
       assert.equal(circle.textContent, text, message);
       assert.equal(circle.querySelector('.idsCircleProgress-value').getAttribute('stroke-dashoffset'), String(100 - parseInt(text, 10)), message);
     }
-    for (const [variant, className] of [['primary', 'idsCircleProgress-root'], ['success', 'idsCircleProgress-root idsCircleProgress-success']]) {
-      await f.render(h(CircleProgress, { value: 100, label: '완료', variant }));
+    for (const [color, className] of [['primary', 'idsCircleProgress-root'], ['success', 'idsCircleProgress-root idsCircleProgress-success']]) {
+      await f.render(h(CircleProgress, { value: 100, label: '완료', color }));
       assert.equal(f.container.firstElementChild.className, className);
-      assert.equal(f.container.firstElementChild.hasAttribute('variant'), false);
+      assert.equal(f.container.firstElementChild.hasAttribute('color'), false);
     }
   } finally { await f.dispose(); }
 });
@@ -235,7 +235,7 @@ test('SegmentedProgress normalizes totals to positive integers and clamps the va
 
 test('progress components render accessible values on the server', () => {
   const markup = new JSDOM(renderToString(h('div', null,
-    h(Progress, { value: 40, max: 100, variant: 'success', thickness: 'thick', 'aria-label': '업로드' }),
+    h(Progress, { value: 40, max: 100, color: 'success', thickness: 'thick', 'aria-label': '업로드' }),
     h(CircleProgress, { value: 3, max: 4, label: '검사' }),
     h(SegmentedProgress, { value: 2, total: 3, label: '단계' }))));
   try {

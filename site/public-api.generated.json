@@ -2045,6 +2045,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "color": {
+        "type": "\"danger\" | \"primary\" | \"success\" | \"warning\" | undefined",
+        "optional": true
+      },
       "max": {
         "type": "number | string | undefined",
         "optional": true
@@ -2056,13 +2060,13 @@
       "value": {
         "type": "number | readonly string[] | string | undefined",
         "optional": true
-      },
-      "variant": {
-        "type": "\"danger\" | \"primary\" | \"success\" | \"warning\" | undefined",
-        "optional": true
       }
     },
     "CircleProgress": {
+      "color": {
+        "type": "\"primary\" | \"success\" | undefined",
+        "optional": true
+      },
       "label": {
         "type": "string",
         "optional": false
@@ -2078,10 +2082,6 @@
       "value": {
         "type": "number",
         "optional": false
-      },
-      "variant": {
-        "type": "\"primary\" | \"success\" | undefined",
-        "optional": true
       }
     },
     "SegmentedProgress": {
