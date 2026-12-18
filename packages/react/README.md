@@ -126,13 +126,7 @@ import './overrides.css';
 - 피드백과 오버레이: `Badge`, `Alert`, `Progress`, `Spinner`, `Skeleton`, `Dialog`, `Drawer`, `Toast`, `Tooltip`, `Popover`, `DropdownMenu`, `Slides`
 - 데이터 상태: `DataState`, `useDataState` (로딩·실패·빈 목록·검색 결과 없음·정상 목록)
 
-입력과 선택 컴포넌트는 React의 `value`/`onValueChange` 또는 `defaultValue`를 사용합니다. `TextField` 등 네이티브 입력 래퍼는 일반적인 `onChange`를 사용합니다. 날짜와 숫자의 `onValueChange`는 값을 확정하거나 증감할 때 호출하며 숫자는 정밀도를 유지하는 문자열을 전달합니다. `DateRangePicker`의 값은 `[시작일, 종료일]`이며 값은 `YYYY-MM-DD` 또는 `null`입니다.
-
-속성·값과 이벤트 계약·키보드 동작·전체 코드 예시는 [React 컴포넌트 참조](https://github.com/idenflu/idenflu-ui/blob/main/docs/reference/react-components.md)를 확인합니다.
-
-`Drawer`는 `side`로 네 방향, `size`로 SM·MD·LG·전체 화면 또는 픽셀 크기를 지정합니다. `DrawerContent`를 직접 자식으로 배치하면 남은 높이를 채우고, 내용이 넘칠 때 본문만 스크롤합니다. 스크롤 중에도 제목과 하단 버튼은 제자리에 유지됩니다. 기본 크기는 오른쪽 480px이며 배경 클릭으로 닫힙니다. [Drawer 사용 안내](https://github.com/idenflu/idenflu-ui/blob/main/docs/reference/react-components.md#dialogdrawer)를 참고하세요.
-
-`Grid`와 `GridItem`은 반응형 열 수·간격·정렬·열과 행 병합을 제공합니다. `columns={{base:1, sm:2, lg:3}}`처럼 구간별 값을 지정하고 `colSpan="full"`로 전체 너비 항목을 배치합니다. 간격은 `Box`와 같이 숫자(px)나 CSS 길이 문자열로 지정하며 기본값은 여백 토큰 `var(--space-06)`입니다. [Grid 사용 안내](https://github.com/idenflu/idenflu-ui/blob/main/docs/reference/react-components.md#gridgriditem)를 참고하세요.
+컴포넌트별 속성·값·이벤트·키보드 동작과 실행 예제는 [문서 사이트](https://idenflu.github.io/idenflu-ui/#/overview)의 각 컴포넌트 문서에 있습니다. API 표는 공개 타입 선언과 대조해 검사합니다. 여러 컴포넌트에 공통인 API 규칙과 컴포넌트별 문서 위치는 [React 컴포넌트 참조](https://github.com/idenflu/idenflu-ui/blob/main/docs/reference/react-components.md)를 확인합니다.
 
 ## 아이콘
 

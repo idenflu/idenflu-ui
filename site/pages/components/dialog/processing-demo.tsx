@@ -39,7 +39,7 @@ export function ProcessingDialogDemo() {
     setOperation(null);
   };
 
-  return <Section title="처리 중 인디케이터" description="스피너형·진행률형과 버튼 없이 완료를 기다리는 유형을 비교합니다. 예시는 잠시 후 완료됩니다.">
+  return <Section title="처리 중 인디케이터" description='스피너형·진행률형과 버튼 없이 완료를 기다리는 유형을 비교합니다. 예시는 잠시 후 완료됩니다. 상태 메시지는 role="status"로 알리고 장식용 스피너에는 aria-hidden="true"를 지정합니다. 실제 작업의 취소는 앱에서 연결합니다.'>
     <div className="site-sample-grid">
       <div className="site-example">
         <h3 className="site-example-title">스피너형</h3>
@@ -79,6 +79,6 @@ export function ProcessingDialogDemo() {
       </DialogContent>
       {!blocking && <DialogActions><Button ref={action} variant={complete ? 'default' : 'outline'} onClick={close}>{complete ? '확인' : '작업 취소'}</Button></DialogActions>}
     </Dialog>
-    <p className="site-caption">스피너형·진행률형은 작업 취소 버튼이나 Escape로 취소합니다. 버튼 없는 처리형은 Escape·배경 클릭으로 닫히지 않으며, 완료 후 자동으로 닫히고 실행 버튼으로 돌아갑니다.</p>
+    <p className="site-caption">스피너형·진행률형은 작업 취소 버튼이나 Escape로 취소합니다. 버튼 없는 처리형은 Escape·배경 클릭으로 닫히지 않으며, 완료 후 자동으로 닫히고 실행 버튼으로 돌아갑니다. 이 유형은 취소·닫기 버튼을 생략하고 onOpenChange의 닫기 요청을 무시하며, 완료되면 앱에서 open을 false로 바꿉니다.</p>
   </Section>;
 }

@@ -14,7 +14,7 @@
 
 | 문서 | 용도 |
 | --- | --- |
-| [React 컴포넌트](reference/react-components.md) | 속성·값·이벤트·키보드 계약과 코드 예제 |
+| [React 컴포넌트](reference/react-components.md) | 컴포넌트별 사이트 문서 위치, 공통 API 규칙, 색·단계 토큰 기본값 |
 | [아이콘](reference/icons.md) | 공개 이름·분류·표현·접근성·사용 예제 |
 | [아이콘 디자인 원칙](reference/icon-design-principles.md) | Outline 아이콘의 형태·그리드·공간 기준 |
 
@@ -40,6 +40,7 @@
 | 문서 | 용도 |
 | --- | --- |
 | [아이콘 확장 근거](research/icon-research.md) | 공식 자료·선정 판단·도형 변경의 근거 |
+| [DataGrid 기능 범위](research/data-grid.md) | 기능 범위와 접근성 결정에 참고한 공식 문서 |
 | [React 문서 전환](migrations/react-site.md) | 이전 구현 제거·현재 진입점·전환 범위 |
 | [CSS 변수 전환](migrations/css-variables.md) | 대체한 CSS 변수의 새 이름·화면 조정 CSS 복사 변경·새 스타일 API |
 | [변경 이력](../CHANGELOG.md) | 버전별 사용자 영향과 호환성 변경 |
@@ -50,6 +51,7 @@
 - `CONTRIBUTING.md`에는 변경·리뷰·호환성·릴리스 기준을, 상세 명령과 절차는 `development/`에 기록합니다.
 - 패키지 `README.md`는 설치·빠른 사용 안내로 유지합니다. 패키지는 `dist/`만 배포하므로 상세 문서 링크는 GitHub 절대 주소를 사용합니다.
 - 가이드는 작업 방법, 참조는 공개 API 계약, QA는 검사 범위와 근거, 리서치는 선정 이유, 전환 기록은 이전 구현과 호환 관계를 다룹니다.
+- 컴포넌트별 속성·기본값·동작 설명은 문서 사이트의 API 표에만 둡니다. [React 컴포넌트](reference/react-components.md)에는 여러 컴포넌트에 공통인 규칙, 생성한 토큰 표와 사이트 문서 링크만 둡니다.
 - 같은 절차를 여러 문서에 복사하지 않고 담당 문서를 링크합니다. 파일을 옮기면 상대 링크·목차 앵커와 GitHub 절대 링크를 함께 갱신합니다.
 - 에셋 출처·라이선스는 에셋 폴더에 유지합니다. [아이콘 SOURCE.md](../packages/react/assets/icons/idenflu/SOURCE.md)는 에셋과 함께 배포됩니다.
 - 문서 사이트의 실제 페이지·제목·메뉴 순서는 [routes.json](../site/routes.json)을 기준으로 합니다.

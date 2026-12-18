@@ -34,8 +34,8 @@ export function APIReference() {
           rows={[
             ["value", "필수", "선택과 펼침 상태에 사용하는 고유한 값입니다."],
             ["label", "필수", "노드에 표시할 내용입니다."],
-            ["children", "undefined", "하위 노드 목록입니다."],
-            ["href", "undefined", "잎 노드의 이동 주소입니다. treeitem 역할의 링크로 렌더링하며 현재 항목에는 aria-current=page를 적용합니다."],
+            ["children", "undefined", "하위 노드 목록입니다. 접을 수 있는 노드는 aria-expanded를 가진 treeitem으로 렌더링하고, 하위 목록(role=\"group\")을 aria-owns로 연결합니다."],
+            ["href", "undefined", "잎 노드의 이동 주소입니다. treeitem 역할의 링크로 렌더링하며 현재 항목에는 aria-current=page를 적용합니다. href가 없는 잎 노드의 현재 항목에는 aria-current=true를 적용합니다."],
             ["disabled", "false", "잎 노드 선택 또는 접을 수 있는 노드의 열기·닫기를 막습니다. aria-disabled로 알리며 방향키 포커스는 받을 수 있습니다."],
           ]}
         />

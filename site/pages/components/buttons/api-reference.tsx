@@ -39,7 +39,11 @@ const buttonProps: readonly APIPropertyRow[] = [
     "버튼에 표시할 텍스트나 아이콘입니다. 동작을 드러내는 이름을 사용합니다.",
   ],
   ["type", "'button'", "폼 제출에는 submit, 폼 초기화에는 reset을 지정합니다."],
-  ["disabled", "false", "버튼을 비활성화해 클릭과 키보드 포커스를 막습니다."],
+  [
+    "disabled",
+    "false",
+    "버튼을 비활성화해 클릭과 키보드 포커스를 막습니다. color와 관계없이 variant의 형태만 유지하며 전체 opacity를 낮추지 않고 크기와 호버·눌림 색도 바꾸지 않습니다. IconButton에도 같은 규칙을 적용합니다.",
+  ],
   [
     "aria-label",
     "undefined",
@@ -94,6 +98,12 @@ const buttonTokens: readonly Row[] = [
     "공통 CSS 변수",
     "0 / 테마별 Blue",
     "TextField·Select와 같은 모서리 반경과 키보드 포커스 링 색입니다. 포커스 링 안쪽에는 --canvas 선을 표시합니다.",
+  ],
+  [
+    "--surface-disabled / --text-disabled / --border-disabled",
+    "공통 CSS 변수",
+    "테마별 Neutral",
+    "비활성 버튼의 배경·글자·테두리 색입니다. 비활성 색을 바꾸려면 버튼이나 상위 영역에서 재정의합니다. 라이트·다크 테마를 따르며 강제 색상 모드에서는 브라우저의 시스템 색을 따릅니다.",
   ],
   [
     "적용 위치",

@@ -13,7 +13,7 @@ export function APIReference() {
         label="Popover 속성"
         contracts="Popover"
         rows={[
-          ["trigger", "필수", "클릭 이벤트와 ref를 전달할 수 있는 버튼 요소를 지정합니다. aria-haspopup=\"dialog\", aria-expanded, aria-controls를 추가합니다."],
+          ["trigger", "필수", "클릭 이벤트와 ref를 전달할 수 있는 버튼 요소를 지정합니다. aria-haspopup=\"dialog\", aria-expanded, aria-controls를 추가합니다. 커스텀 컴포넌트는 전달받은 props와 ref를 실제 button에 전달하며, 아이콘만 있는 트리거에는 접근 가능한 이름을 지정합니다."],
           ["children", "필수", "팝오버 안에 표시할 내용을 구성합니다."],
           ["label", "undefined", "팝오버의 접근 가능한 이름입니다. 생략하면 트리거의 이름을 aria-labelledby로 연결합니다."],
           ["open", "undefined", "열림 상태를 외부에서 제어합니다. 생략하면 Popover가 상태를 직접 관리합니다."],
