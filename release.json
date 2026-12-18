@@ -1,0 +1,10 @@
+{
+  "status": "ready",
+  "version": "0.17.0",
+  "bump": "minor",
+  "previous": "0.16.1",
+  "base": "5805713f737394dd259881d8b42775cd84e4e506",
+  "source": "46ae4cef0f133311445d566a4260bc8fdb6ef5b9",
+  "run": "50257401852",
+  "integrity": "sha512-5/lrUz2mdkRPjsKFF7846dOdh0z/2or1vFwZB7rPCIAn2r0ofVvFkhk3jlOW2Ve+E4DHLEDUTiZimAXT5A8Onw=="
+}
