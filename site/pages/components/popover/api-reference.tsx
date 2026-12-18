@@ -19,6 +19,7 @@ export function APIReference() {
           ["open", "undefined", "외부 상태로 열림을 제어합니다."],
           ["defaultOpen", "false", "외부에서 열림 상태를 제어하지 않을 때 초기값입니다."],
           ["onOpenChange", "undefined", "열기·닫기 요청이 발생하면 다음 상태를 전달합니다."],
+          ["align", "start", "트리거를 기준으로 팝업을 start·center·end에 맞춥니다."],
         ]}
       />
     </Section>

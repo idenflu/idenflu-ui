@@ -26,6 +26,8 @@ export function APIReference() {
           ["invalidFileBehavior", "'clear'", "'clear'는 기존처럼 선택을 비우고 오류 상태로 표시하며 onFilesChange([])를 호출합니다. 'keep'은 무효 파일이 하나라도 섞인 선택 전체를 거부하고 이전 파일을 유지합니다. 오류를 안내하지만 유지한 파일로 제출할 수 있고 onFilesChange는 호출하지 않습니다."],
           ["onFilesChange", "undefined", "선택하거나 제거한 뒤 현재 파일 배열을 전달합니다. 'clear'에서 검증에 실패하면 빈 배열을 전달합니다. 비제어 폼 초기화는 기존처럼 호출하지 않으며, files를 제어하면 폼 초기화 때 []를 요청합니다."],
           ["onInvalidFiles", "undefined", "파일 유형 또는 크기 검증에 실패하면 오류 메시지를 전달합니다. 파일 대화상자와 드롭에 같은 규칙을 적용합니다."],
+          ["labelPosition", "top", "라벨을 위(top) 또는 왼쪽(left)에 둡니다."],
+          ["containerClassName", "undefined", "필드 바깥 요소에 추가할 클래스입니다."],
         ]}
       />
     </Section>

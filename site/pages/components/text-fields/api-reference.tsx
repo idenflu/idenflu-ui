@@ -21,6 +21,8 @@ export function APIReference() {
           ["helperText / error", "undefined", "입력에 도움말 또는 오류를 연결합니다."],
           ["variant", "'default'", "default는 테두리로, fill은 채운 배경으로 입력 영역을 구분합니다. fill에 마우스를 올리면 테두리만 강조하고 포커스하면 포커스 링을 표시합니다."],
           ["ref", "undefined", "실제 input 또는 textarea를 가리킵니다."],
+          ["alignment", "start", "입력값의 가로 정렬입니다. start·center·end."],
+          ["containerClassName", "undefined", "필드 바깥 요소에 추가할 클래스입니다. className은 입력 요소에 붙습니다."],
         ]}
       />
       <ReferenceTable
@@ -35,6 +37,8 @@ export function APIReference() {
           ["prefixDecorative / suffixDecorative", "false", "앞뒤 내용이 장식일 때 보조 기술에서 숨깁니다."],
           ["className / containerClassName", "undefined", "className은 실제 input에, containerClassName은 라벨·입력·문구를 감싼 바깥 요소에 추가합니다. 기본 클래스는 유지합니다."],
           ["classNames", "undefined", "root는 바깥 요소(containerClassName과 같은 요소), label은 라벨, input은 실제 input(className과 같은 요소), helperText·error는 아래 문구에 클래스를 추가합니다. 같은 요소의 기존 속성과 함께 적용합니다."],
+          ["labelPosition", "top", "라벨을 위(top) 또는 왼쪽(left)에 둡니다."],
+          ["size", "상위 컨트롤 크기", "sm·md·lg 높이입니다. 지정하지 않으면 상위 컨트롤 크기를 따릅니다."],
         ]}
       />
       <ReferenceTable

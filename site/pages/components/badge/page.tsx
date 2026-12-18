@@ -1,5 +1,6 @@
 import { Badge, Icon } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
+import { APIReference } from "./api-reference";
 import { StatusBadge } from "../../../status-definitions";
 import { BadgeSizeDemos } from "./size-demo";
 
@@ -90,6 +91,7 @@ export function BadgeDemos() {
           </Badge>
         </div>
       </Section>
+      <APIReference />
     </>
   );
 }

@@ -19,6 +19,7 @@ export function APIReference() {
           ["onValueChange", "undefined", "조작으로 값이 변경되면 숫자를 전달합니다."],
           ["name / disabled", "undefined / false", "폼 제출 이름을 지정하거나 입력을 비활성화합니다."],
           ["aria-label / aria-labelledby", "undefined", "화면에 보이는 레이블이 직접 연결되지 않은 경우 입력에 이름을 붙입니다."],
+          ["size", "md", "sm·md·lg 크기입니다."],
         ]}
       />
       <ReferenceTable
@@ -28,6 +29,8 @@ export function APIReference() {
           ["slides", "필수", "순서대로 탐색할 콘텐츠 배열입니다."],
           ["initialIndex", "0", "처음 표시할 슬라이드의 0부터 시작하는 인덱스입니다."],
           ["label", "슬라이드", "슬라이드 영역의 접근 가능한 이름입니다."],
+          ["height", "undefined", "슬라이드 영역의 높이입니다. CSS height 값을 그대로 씁니다."],
+          ["className", "undefined", "루트에 추가할 클래스입니다."],
         ]}
       />
       <ReferenceTable
@@ -35,6 +38,9 @@ export function APIReference() {
         contracts="SlideTitle"
         rows={[
           ["as", "h3", "슬라이드 제목의 HTML 계층을 지정합니다."],
+          ["size", "heading", "caption·body·title·heading 중 글자 크기입니다."],
+          ["weight", "semibold", "regular·medium·semibold·bold 중 굵기입니다."],
+          ["align", "undefined", "start·center·end 중 가로 정렬입니다."],
         ]}
       />
     </Section>

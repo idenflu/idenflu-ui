@@ -16,6 +16,7 @@ export const apiDocumentFiles = [
   'accordion/api-reference.tsx',
   'alert/api-reference.tsx',
   'avatar/api-reference.tsx',
+  'badge/api-reference.tsx',
   'box/api-reference.tsx',
   'button-group/api-reference.tsx',
   'card/api-reference.tsx',
@@ -26,11 +27,13 @@ export const apiDocumentFiles = [
   'drawer/api-reference.tsx',
   'dropdown-menu/api-reference.tsx',
   'file-upload/api-reference.tsx',
+  'grid/api-reference.tsx',
   'list/api-reference.tsx',
   'popover/api-reference.tsx',
   'progress/api-reference.tsx',
   'segmented/api-reference.tsx',
   'selection/api-reference.tsx',
+  'skeleton/api-reference.tsx',
   'slider/api-reference.tsx',
   'spinner/api-reference.tsx',
   'stepper/api-reference.tsx',
@@ -62,53 +65,58 @@ const contracts = {
   DataGridVirtualizationOptions: 'UI.DataGridVirtualizationOptions',
   'DataGridFooterContext<T>': 'UI.DataGridFooterContext<T>',
   AccordionItem: "Pick<ComponentProps<typeof UI.AccordionItem>, 'title' | 'children' | 'open' | 'ref'>",
-  Alert: "Pick<ComponentProps<typeof UI.Alert>, 'action' | 'role'>",
+  Alert: "Pick<ComponentProps<typeof UI.Alert>, 'action' | 'role' | 'severity' | 'variant' | 'icon'>",
   AlertTitle: "Pick<ComponentProps<typeof UI.AlertTitle>, 'as'>",
-  Avatar: "Pick<ComponentProps<typeof UI.Avatar>, 'children' | 'role' | 'aria-label'>",
+  Avatar: "Pick<ComponentProps<typeof UI.Avatar>, 'children' | 'role' | 'aria-label' | 'size' | 'variant' | 'color'>",
+  Badge: "Pick<ComponentProps<typeof UI.Badge>, 'children' | 'size' | 'color' | 'variant' | 'rounded' | 'dot' | 'max'>",
+  BadgeAnchor: "Pick<ComponentProps<typeof UI.BadgeAnchor>, 'children' | 'badge' | 'offset'>",
   Box: "Pick<UI.BoxProps<keyof HTMLElementTagNameMap & keyof import('react').JSX.IntrinsicElements>, 'as'>",
-  ButtonGroup: "Pick<ComponentProps<typeof UI.ButtonGroup>, 'children' | 'aria-label' | 'aria-labelledby' | 'ref'>",
+  ButtonGroup: "Pick<ComponentProps<typeof UI.ButtonGroup>, 'children' | 'aria-label' | 'aria-labelledby' | 'ref' | 'size'>",
   CardTitle: "Pick<ComponentProps<typeof UI.CardTitle>, 'as'>",
-  Chip: "Pick<ComponentProps<typeof UI.Chip>, 'children' | 'onClick' | 'aria-pressed' | 'closable' | 'removeLabel' | 'onRemove' | 'disabled' | 'ref'>",
-  CodeBlock: "Pick<ComponentProps<typeof UI.CodeBlock>, 'code' | 'language' | 'highlight' | 'format' | 'indentSize' | 'copy' | 'wrap' | 'maxHeight' | 'aria-label'>",
-  Dialog: "Pick<ComponentProps<typeof UI.Dialog>, 'open' | 'onOpenChange' | 'modal' | 'closeOnBackdrop' | 'initialFocusRef' | 'aria-labelledby' | 'aria-describedby'>",
+  Chip: "Pick<ComponentProps<typeof UI.Chip>, 'children' | 'onClick' | 'aria-pressed' | 'closable' | 'removeLabel' | 'onRemove' | 'disabled' | 'ref' | 'size' | 'color' | 'rounded' | 'variant'>",
+  CodeBlock: "Pick<ComponentProps<typeof UI.CodeBlock>, 'code' | 'language' | 'highlight' | 'format' | 'indentSize' | 'copy' | 'wrap' | 'maxHeight' | 'aria-label' | 'className'>",
+  Dialog: "Pick<ComponentProps<typeof UI.Dialog>, 'open' | 'onOpenChange' | 'modal' | 'closeOnBackdrop' | 'initialFocusRef' | 'aria-labelledby' | 'aria-describedby' | 'size' | 'variant'>",
   DialogTitle: "Pick<ComponentProps<typeof UI.DialogTitle>, 'as'>",
-  Divider: "Pick<ComponentProps<typeof UI.Divider>, 'orientation' | 'label' | 'decorative'>",
-  Drawer: "Pick<ComponentProps<typeof UI.Drawer>, 'open' | 'onOpenChange' | 'modal' | 'closeOnBackdrop' | 'initialFocusRef' | 'aria-labelledby' | 'aria-describedby'>",
+  Divider: "Pick<ComponentProps<typeof UI.Divider>, 'orientation' | 'label' | 'decorative' | 'variant' | 'align'>",
+  Drawer: "Pick<ComponentProps<typeof UI.Drawer>, 'open' | 'onOpenChange' | 'modal' | 'closeOnBackdrop' | 'initialFocusRef' | 'aria-labelledby' | 'aria-describedby' | 'side' | 'size' | 'variant'>",
   DrawerTitle: "Pick<ComponentProps<typeof UI.DrawerTitle>, 'as'>",
-  DropdownMenu: "Pick<ComponentProps<typeof UI.DropdownMenu>, 'trigger' | 'children' | 'label' | 'onSelect'>",
-  DropdownMenuItem: "Pick<ComponentProps<typeof UI.DropdownMenuItem>, 'value' | 'children' | 'disabled'>",
-  FileUpload: "Pick<ComponentProps<typeof UI.FileUpload>, 'label' | 'triggerLabel' | 'hideLabel' | 'accept' | 'maxSizeBytes' | 'multiple' | 'name' | 'form' | 'required' | 'disabled' | 'helperText' | 'error' | 'files' | 'invalidFileBehavior' | 'onFilesChange' | 'onInvalidFiles'>",
-  SelectableList: "Pick<ComponentProps<typeof UI.SelectableList>, 'aria-label' | 'aria-labelledby' | 'children'>",
+  DropdownMenu: "Pick<ComponentProps<typeof UI.DropdownMenu>, 'trigger' | 'children' | 'label' | 'onSelect' | 'align' | 'density'>",
+  DropdownMenuItem: "Pick<ComponentProps<typeof UI.DropdownMenuItem>, 'value' | 'children' | 'disabled' | 'color' | 'icon'>",
+  FileUpload: "Pick<ComponentProps<typeof UI.FileUpload>, 'label' | 'triggerLabel' | 'hideLabel' | 'accept' | 'maxSizeBytes' | 'multiple' | 'name' | 'form' | 'required' | 'disabled' | 'helperText' | 'error' | 'files' | 'invalidFileBehavior' | 'onFilesChange' | 'onInvalidFiles' | 'labelPosition' | 'containerClassName'>",
+  SelectableList: "Pick<ComponentProps<typeof UI.SelectableList>, 'aria-label' | 'aria-labelledby' | 'children' | 'maxHeight' | 'fillHeight'>",
   SelectableListItem: "Pick<ComponentProps<typeof UI.SelectableListItem>, 'aria-pressed' | 'onClick' | 'disabled' | 'type'>",
-  Popover: "Pick<ComponentProps<typeof UI.Popover>, 'trigger' | 'children' | 'label' | 'open' | 'defaultOpen' | 'onOpenChange'>",
-  Progress: "Pick<ComponentProps<typeof UI.Progress>, 'value' | 'max' | 'aria-label' | 'aria-labelledby'>",
-  CircleProgress: "Pick<ComponentProps<typeof UI.CircleProgress>, 'value' | 'max' | 'label'>",
+  Popover: "Pick<ComponentProps<typeof UI.Popover>, 'trigger' | 'children' | 'label' | 'open' | 'defaultOpen' | 'onOpenChange' | 'align'>",
+  Progress: "Pick<ComponentProps<typeof UI.Progress>, 'value' | 'max' | 'aria-label' | 'aria-labelledby' | 'variant' | 'thickness'>",
+  CircleProgress: "Pick<ComponentProps<typeof UI.CircleProgress>, 'value' | 'max' | 'label' | 'variant'>",
   SegmentedProgress: "Pick<ComponentProps<typeof UI.SegmentedProgress>, 'value' | 'total' | 'label'>",
-  Segmented: "Pick<ComponentProps<typeof UI.Segmented>, 'options' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'name' | 'disabled'>",
+  Segmented: "Pick<ComponentProps<typeof UI.Segmented>, 'options' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'name' | 'disabled' | 'size' | 'className'>",
   SegmentedOption: "Pick<UI.SegmentedOption, 'value' | 'label' | 'disabled'>",
-  Checkbox: "Pick<ComponentProps<typeof UI.Checkbox>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref' | 'indeterminate'>",
-  Radio: "Pick<ComponentProps<typeof UI.Radio>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref'>",
-  Switch: "Pick<ComponentProps<typeof UI.Switch>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref'>",
-  Slider: "Pick<ComponentProps<typeof UI.Slider>, 'value' | 'defaultValue' | 'min' | 'max' | 'step' | 'onValueChange' | 'name' | 'disabled' | 'aria-label' | 'aria-labelledby'>",
-  Slides: "Pick<ComponentProps<typeof UI.Slides>, 'slides' | 'initialIndex' | 'label'>",
-  SlideTitle: "Pick<ComponentProps<typeof UI.SlideTitle>, 'as'>",
-  Spinner: "Pick<ComponentProps<typeof UI.Spinner>, 'label'>",
+  Checkbox: "Pick<ComponentProps<typeof UI.Checkbox>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref' | 'indeterminate' | 'size' | 'containerClassName'>",
+  Radio: "Pick<ComponentProps<typeof UI.Radio>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref' | 'size' | 'containerClassName'>",
+  Switch: "Pick<ComponentProps<typeof UI.Switch>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref' | 'size' | 'containerClassName'>",
+  Slider: "Pick<ComponentProps<typeof UI.Slider>, 'value' | 'defaultValue' | 'min' | 'max' | 'step' | 'onValueChange' | 'name' | 'disabled' | 'aria-label' | 'aria-labelledby' | 'size'>",
+  Slides: "Pick<ComponentProps<typeof UI.Slides>, 'slides' | 'initialIndex' | 'label' | 'height' | 'className'>",
+  SlideTitle: "Pick<ComponentProps<typeof UI.SlideTitle>, 'as' | 'size' | 'weight' | 'align'>",
+  Skeleton: "Pick<ComponentProps<typeof UI.Skeleton>, 'variant' | 'width' | 'height' | 'animation'>",
+  Spinner: "Pick<ComponentProps<typeof UI.Spinner>, 'label' | 'variant' | 'size' | 'color' | 'speed'>",
   NovaSpinner: "Pick<ComponentProps<typeof UI.NovaSpinner>, 'label'>",
   Stepper: "Pick<ComponentProps<typeof UI.Stepper>, 'steps' | 'currentStep'>",
-  Table: "Pick<ComponentProps<typeof UI.Table>, 'scrollLabel' | 'ref'>",
+  Grid: "Pick<ComponentProps<typeof UI.Grid>, 'columns' | 'gap' | 'rowGap' | 'columnGap' | 'alignItems' | 'justifyItems' | 'ref'>",
+  GridItem: "Pick<ComponentProps<typeof UI.GridItem>, 'colSpan' | 'rowSpan' | 'alignSelf' | 'justifySelf'>",
+  Table: "Pick<ComponentProps<typeof UI.Table>, 'scrollLabel' | 'ref' | 'density' | 'interactive' | 'maxHeight' | 'fillHeight'>",
   TableContainer: "Pick<ComponentProps<typeof UI.TableContainer>, 'label'>",
   TableHeaderCell: "Pick<ComponentProps<typeof UI.TableHeaderCell>, 'scope'>",
   Pagination: "Pick<ComponentProps<typeof UI.Pagination>, 'page' | 'pageCount' | 'onPageChange' | 'previousLabel' | 'nextLabel' | 'pageLabel' | 'aria-label'>",
-  Tabs: "Pick<ComponentProps<typeof UI.Tabs>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'onTabClose' | 'orientation'>",
+  Tabs: "Pick<ComponentProps<typeof UI.Tabs>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'onTabClose' | 'orientation' | 'className'>",
   TabOption: "Pick<UI.TabOption, 'value' | 'label' | 'content' | 'disabled' | 'closable' | 'closeLabel'>",
-  TextField: "Pick<ComponentProps<typeof UI.TextField>, 'label' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'required' | 'readOnly' | 'disabled' | 'helperText' | 'error' | 'ref' | 'type' | 'hideLabel' | 'clearable' | 'action' | 'prefix' | 'suffix' | 'prefixDecorative' | 'suffixDecorative' | 'variant' | 'className' | 'containerClassName' | 'classNames'>",
-  TextArea: "Pick<ComponentProps<typeof UI.TextArea>, 'label' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'required' | 'readOnly' | 'disabled' | 'helperText' | 'error' | 'ref' | 'rows' | 'maxLength' | 'variant'>",
-  Toast: "Pick<ComponentProps<typeof UI.Toast>, 'children' | 'severity' | 'action' | 'onDismiss' | 'dismissLabel' | 'role'>",
+  TextField: "Pick<ComponentProps<typeof UI.TextField>, 'label' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'required' | 'readOnly' | 'disabled' | 'helperText' | 'error' | 'ref' | 'type' | 'hideLabel' | 'clearable' | 'action' | 'prefix' | 'suffix' | 'prefixDecorative' | 'suffixDecorative' | 'variant' | 'className' | 'containerClassName' | 'classNames' | 'alignment' | 'labelPosition' | 'size'>",
+  TextArea: "Pick<ComponentProps<typeof UI.TextArea>, 'label' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'required' | 'readOnly' | 'disabled' | 'helperText' | 'error' | 'ref' | 'rows' | 'maxLength' | 'variant' | 'alignment' | 'containerClassName'>",
+  Toast: "Pick<ComponentProps<typeof UI.Toast>, 'children' | 'severity' | 'action' | 'onDismiss' | 'dismissLabel' | 'role' | 'variant' | 'icon'>",
   ToastProvider: 'ComponentProps<typeof UI.ToastProvider>',
   ToastController: 'UI.ToastController',
   ToastOptions: 'UI.ToastOptions',
-  Tooltip: "Pick<ComponentProps<typeof UI.Tooltip>, 'content' | 'children' | 'enterDelay' | 'leaveDelay'>",
-  Tree: "Pick<ComponentProps<typeof UI.Tree>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'expanded' | 'defaultExpanded' | 'onExpandedChange' | 'variant' | 'name' | 'showSelectedBackground'>",
+  Tooltip: "Pick<ComponentProps<typeof UI.Tooltip>, 'content' | 'children' | 'enterDelay' | 'leaveDelay' | 'position'>",
+  Tree: "Pick<ComponentProps<typeof UI.Tree>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'expanded' | 'defaultExpanded' | 'onExpandedChange' | 'variant' | 'name' | 'showSelectedBackground' | 'className'>",
   TreeNode: "Pick<UI.TreeNode, 'value' | 'label' | 'children' | 'href' | 'disabled'>",
 };
 
@@ -202,6 +210,63 @@ ${names.map((name, index) => `type Contract${index}${name.includes('<T>') ? '<T>
         }]),
     )])),
   };
+}
+
+// Props a component declares in the package, as opposed to the native HTML and React
+// attributes it inherits. A Pick contract must list each of them; a prop that is deliberately
+// left out of the reference tables needs an entry here with the reason.
+export const contractExclusions = {
+  NovaSpinner: {
+    appearance: '0.18.0에서 NovaSpinner를 제거한다(#5).',
+    size: '0.18.0에서 NovaSpinner를 제거한다(#5).',
+    speed: '0.18.0에서 NovaSpinner를 제거한다(#5).',
+    variant: '0.18.0에서 NovaSpinner를 제거한다(#5).',
+  },
+};
+
+/** Own props of every Pick contract's base type that the contract does not list. */
+export function collectMissingOwnProperties({entryPath = resolve(packageRoot, 'dist/index.d.ts'), definitions = contracts, exclusions = contractExclusions} = {}) {
+  const picks = Object.entries(definitions).flatMap(([name, text]) => {
+    const file = ts.createSourceFile('contract.ts', `type C = ${text};`, ts.ScriptTarget.Latest, true);
+    const type = file.statements[0].type;
+    return ts.isTypeReferenceNode(type) && type.typeName.getText(file) === 'Pick' && type.typeArguments?.length === 2
+      ? [[name, type.typeArguments[0].getText(file)]]
+      : [];
+  });
+  const probePath = resolve(siteRoot, 'dist/__api_own_probe__.tsx');
+  const source = `import type { ComponentProps } from 'react';
+import * as UI from '@idenflu/idf-ui-react';
+${picks.map(([name, base], index) => `type Base${index}${name.includes('<T>') ? '<T>' : ''} = ${base};`).join('\n')}`;
+  const options = {
+    strict: true, noEmit: true, skipLibCheck: true,
+    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler, jsx: ts.JsxEmit.ReactJSX,
+    types: [], esModuleInterop: true, baseUrl: packageRoot,
+    paths: {...publicTypePaths, '@idenflu/idf-ui-react': [entryPath]},
+  };
+  const host = ts.createCompilerHost(options);
+  const original = host.getSourceFile.bind(host);
+  host.getSourceFile = (file, languageVersion, ...args) => file === probePath
+    ? ts.createSourceFile(file, source, languageVersion, true, ts.ScriptKind.TSX)
+    : original(file, languageVersion, ...args);
+  const program = ts.createProgram([probePath], options, host);
+  const checker = program.getTypeChecker();
+  const probe = program.getSourceFile(probePath);
+  const contractsMetadata = collectPublicAPI({entryPath, definitions}).contracts;
+  const missing = [];
+  probe.statements.filter(ts.isTypeAliasDeclaration).forEach((alias, index) => {
+    const [name] = picks[index];
+    for (const symbol of checker.getPropertiesOfType(checker.getTypeAtLocation(alias))) {
+      const own = symbol.declarations?.some(declaration => !declaration.getSourceFile().fileName.includes('/node_modules/'));
+      if (!own || Object.hasOwn(contractsMetadata[name], symbol.name) || exclusions[name]?.[symbol.name]) continue;
+      missing.push(`${name}.${symbol.name}`);
+    }
+  });
+  return missing.sort();
+}
+
+export function validateContractCompleteness(missing) {
+  if (missing.length) throw new Error(`Public API contracts omit props the components declare. Add them to the contract and the reference tables, or to contractExclusions with a reason: ${missing.join(', ')}`);
 }
 
 const serialize = metadata => `${JSON.stringify(metadata, null, 2)}\n`;
@@ -348,6 +413,7 @@ export async function checkAPIDocuments({write = false} = {}) {
     }
   }
   validateAPICoverage(metadata, documented);
+  validateContractCompleteness(collectMissingOwnProperties());
   if (write) await writeFile(apiMetadataPath, serialize(metadata));
   return {tables, properties};
 }

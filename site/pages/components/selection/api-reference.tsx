@@ -20,6 +20,8 @@ export function APIReference() {
           ["onChange", "undefined", "선택 상태가 바뀌면 입력 이벤트를 전달합니다. event.currentTarget.checked로 상태를 읽습니다."],
           ["disabled / required", "false", "조작과 제출을 막거나 네이티브 필수값 검증을 사용합니다."],
           ["ref", "undefined", "실제 input을 가리킵니다."],
+          ["size", "상위 컨트롤 크기", "sm·md·lg 크기입니다. 지정하지 않으면 상위 컨트롤 크기를 따릅니다."],
+          ["containerClassName", "undefined", "라벨과 설명을 감싸는 바깥 요소에 추가할 클래스입니다. className은 입력 요소에 붙습니다."],
         ]}
       />
       <ReferenceTable

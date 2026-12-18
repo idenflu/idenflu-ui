@@ -24,50 +24,6 @@ const sizes = [
   { size: "lg", height: 28, font: 14, line: 20, icon: 16, padding: 10 },
 ] as const;
 
-const props = [
-  [
-    "size",
-    '"sm" | "md" | "lg" · 선택',
-    "명시한 크기를 적용합니다. 생략하면 상위 data-size를 따르고, 상위 크기가 없으면 md를 사용합니다.",
-  ],
-  [
-    "color",
-    '"neutral" | "primary" | "success" | "warning" | "danger" · 기본: neutral',
-    "표시할 정보의 의미에 맞는 색상입니다.",
-  ],
-  [
-    "variant",
-    '"default" | "fill" · 기본: default',
-    "default는 연한 배경, fill은 상태색으로 채운 배경을 사용합니다.",
-  ],
-  [
-    "rounded",
-    "boolean · 기본: false",
-    "라벨과 숫자 배지의 양끝을 둥글게 표시합니다.",
-  ],
-  [
-    "dot",
-    "boolean · 기본: false",
-    "내용 없이 채워진 원을 표시합니다. sm/md/lg 지름은 6/8/10px입니다.",
-  ],
-  [
-    "max",
-    "number · 선택",
-    "children가 숫자이고 이 값보다 크면 max+로 표시합니다. 문구와 아이콘은 바꾸지 않습니다.",
-  ],
-  [
-    "children",
-    "ReactNode",
-    "짧은 문구, 숫자 또는 문구와 함께 쓰는 장식 아이콘입니다.",
-  ],
-  ["className", "string · 선택", "배지 span에 추가할 CSS 클래스입니다."],
-  [
-    "일반 HTML 속성",
-    "span 속성 일부",
-    "id, title, aria-*, data-* 같은 표시용 속성을 전달합니다.",
-  ],
-] as const;
-
 export function BadgeSizeDemos() {
   const [unread, setUnread] = React.useState(true);
   const [count, setCount] = React.useState(3);
@@ -247,41 +203,6 @@ export function BadgeSizeDemos() {
           적용하며, 음수는 바깥쪽으로 이동합니다.
         </p>
         <ExampleSource id="doc-components-badge-section-9" code={usage} />
-      </Section>
-      <Section
-        id="badge-api"
-        title="Badge 속성"
-        description="Badge는 상태, 분류, 알림 개수를 표시하는 span입니다. 클릭하거나 선택하는 분류에는 Chip을 사용하세요."
-      >
-        <TableContainer label="Badge 속성">
-          <Table>
-            <caption className="sr-only">Badge 속성, 타입과 기본값</caption>
-            <TableHeader>
-              <TableRow>
-                <TableHeaderCell scope="col">속성</TableHeaderCell>
-                <TableHeaderCell scope="col">타입 · 기본값</TableHeaderCell>
-                <TableHeaderCell scope="col">설명</TableHeaderCell>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {props.map(([name, type, description]) => (
-                <TableRow key={name}>
-                  <TableHeaderCell scope="row">
-                    <code>{name}</code>
-                  </TableHeaderCell>
-                  <TableCell>
-                    <code>{type}</code>
-                  </TableCell>
-                  <TableCell>{description}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-        <p className="site-caption">
-          <code>size</code>를 선택하면 높이, 글자, 아이콘, 점과 여백이 함께
-          조정됩니다.
-        </p>
       </Section>
     </>
   );

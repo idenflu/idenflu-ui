@@ -16,6 +16,7 @@ export function APIReference() {
           ["children", "undefined", "함께 사용할 버튼을 배치합니다."],
           ["aria-label / aria-labelledby", "undefined", "그룹의 용도를 직접 지정하거나 화면에 보이는 제목의 ID를 연결합니다."],
           ["ref", "undefined", "그룹 div를 가리킵니다."],
+          ["size", "undefined", "sm·md·lg를 지정하면 그룹 안 버튼의 크기를 한 번에 맞춥니다."],
         ]}
       />
     </Section>
