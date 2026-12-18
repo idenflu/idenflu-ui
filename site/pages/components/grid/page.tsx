@@ -1,6 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from 'react';
-import { Alert, Badge, Button, Card, CardTitle, CardDescription, Grid, GridItem, Icon, Progress, Select, TextArea, TextField } from '@idenflu/idf-ui-react';
+import { Alert, Badge, Button, Card, CardTitle, CardDescription, CodeBlock, Grid, GridItem, Icon, Progress, Select, TextArea, TextField } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 import { APIReference } from './api-reference';
 
@@ -20,6 +20,7 @@ function ResponsiveCards() {
       </Card>)}
     </Grid>
     <p className="site-caption"><code>{'columns={{ base:1, sm:2, lg:3 }}'}</code> · <code>{'gap={16}'}</code>: 16px 간격</p>
+    <CodeBlock code={responsiveCode} language="tsx" copy aria-label="반응형 카드 배치 코드" />
   </Section>;
 }
 
@@ -63,6 +64,7 @@ function SpacingGrid() {
       <div className="site-example" style={{background:'var(--field-background)'}}><h3 className="site-example-title">다음 일정</h3><p>팀 리뷰</p><p className="site-caption">목요일 오후 2시<br />완료한 작업과 다음 계획을 공유합니다.</p><div><Badge color="warning">검토 필요</Badge></div></div>
     </Grid>
     <p className="site-caption"><code>gap</code>은 두 축에 적용합니다. <code>rowGap</code>·<code>columnGap</code>으로 각 축의 간격을 따로 지정할 수 있습니다. 숫자 간격은 고정 픽셀이고, <code>{'gap="var(--space-06)"'}</code>처럼 여백 토큰을 문자열로 지정하면 화면 조정의 여백 배율도 따릅니다.</p>
+    <CodeBlock code={spacingCode} language="tsx" copy aria-label="Grid 간격과 정렬 코드" />
   </Section>;
 }
 
@@ -80,6 +82,7 @@ function DashboardGrid() {
       <Card className="site-stack"><CardTitle style={{margin:0}}>팀원</CardTitle><strong style={{fontSize:'var(--font-size-heading)'}}>8명</strong><CardDescription className="site-caption">디자인·개발·기획이 함께 참여합니다.</CardDescription></Card>
       <Card className="site-stack"><CardTitle style={{margin:0}}>다음 리뷰</CardTitle><CardDescription>11월 12일 · 오후 2시</CardDescription><div><Badge color="primary">예정됨</Badge></div></Card>
     </Grid>
+    <CodeBlock code={dashboardCode} language="tsx" copy aria-label="중첩 그리드와 행 병합 코드" />
   </Section>;
 }
 
@@ -93,7 +96,7 @@ export function GridDemos() {
 }
 
 export const gridUsage = `import { useState } from 'react';
-import { Grid, GridItem, Select, TextArea, TextField, Button } from '@idenflu/idf-ui-react';
+import { Alert, Button, Grid, GridItem, Select, TextArea, TextField } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
 export function ProjectGridExample() {
@@ -109,17 +112,89 @@ export function ProjectGridExample() {
       <Select label="담당 팀" name="team" defaultValue="design"
               options={[{ value:'design', label:'프로덕트 디자인' },
                         { value:'engineering', label:'플랫폼 개발' }]} />
+      <Select label="공유 범위" name="visibility" defaultValue="team"
+              options={[{ value:'team', label:'팀원에게 공개' },
+                        { value:'workspace', label:'워크스페이스에 공개' }]} />
+      <GridItem colSpan={{ base:1, sm:2, lg:2 }}>
+        <TextArea label="프로젝트 설명" name="description" rows={3} />
+      </GridItem>
       <TextField label="담당자" name="owner" />
       <GridItem colSpan="full">
-        <TextArea label="설명" name="description" rows={4} />
+        <Alert>전체 너비 항목은 colSpan="full"을 사용합니다.</Alert>
       </GridItem>
       <GridItem colSpan="full">
         <div style={{ display:'flex', flexWrap:'wrap', gap:'var(--space-02)' }}>
-          <Button type="submit">저장</Button>
-          <Button type="reset" variant="outline">초기화</Button>
+          <Button type="submit">프로젝트 만들기</Button>
+          <Button type="reset" variant="outline">입력 초기화</Button>
         </div>
       </GridItem>
       <GridItem colSpan="full"><p role="status">{result}</p></GridItem>
     </Grid>
   </form>;
 }`;
+
+const responsiveCode = `import { Badge, Card, CardDescription, CardTitle, Grid, Progress } from "@idenflu/idf-ui-react";
+
+<Grid columns={{ base: 1, sm: 2, lg: 3 }} gap={16}>
+  <Card>
+    <Badge color="primary">진행 중</Badge>
+    <CardTitle>디자인 시스템</CardTitle>
+    <CardDescription>프로덕트 디자인</CardDescription>
+    <Progress value={72} max={100} aria-label="디자인 시스템 진행률" />
+  </Card>
+  <Card>
+    <Badge color="primary">검토 중</Badge>
+    <CardTitle>브랜드 가이드</CardTitle>
+    <CardDescription>브랜드 디자인</CardDescription>
+    <Progress value={45} max={100} aria-label="브랜드 가이드 진행률" />
+  </Card>
+  <Card>
+    <Badge color="success">완료</Badge>
+    <CardTitle>서비스 운영</CardTitle>
+    <CardDescription>서비스 기획</CardDescription>
+    <Progress value={100} max={100} aria-label="서비스 운영 진행률" />
+  </Card>
+</Grid>`;
+
+const spacingCode = `import { Grid } from "@idenflu/idf-ui-react";
+
+<Grid columns={{ base: 1, sm: 3 }} gap={16} alignItems="stretch">
+  <div>간단한 정보</div>
+  <div>요약과 상태</div>
+  <div>다음 일정</div>
+</Grid>
+
+<Grid columns={{ base: 1, sm: 3 }} gap="var(--space-06)" alignItems="center">
+  <div>간단한 정보</div>
+  <div>요약과 상태</div>
+  <div>다음 일정</div>
+</Grid>
+
+<Grid columns={{ base: 1, sm: 3 }} rowGap={16} columnGap={32} alignItems="start">
+  <div>간단한 정보</div>
+  <div>요약과 상태</div>
+  <div>다음 일정</div>
+</Grid>`;
+
+const dashboardCode = `import { Card, CardDescription, CardTitle, Grid, GridItem } from "@idenflu/idf-ui-react";
+
+<Grid columns={{ base: 1, sm: 2, lg: 3 }} gap={16}>
+  <GridItem colSpan={{ base: 1, sm: 2 }} rowSpan={{ base: 1, lg: 2 }}>
+    <Card style={{ height: "100%" }}>
+      <CardTitle>프로젝트 현황</CardTitle>
+      <CardDescription>이번 주 작업 진행 상황</CardDescription>
+      <Grid columns={{ base: 1, sm: 2 }} gap={16}>
+        <div>전체 작업 48</div>
+        <div>완료한 작업 32</div>
+      </Grid>
+    </Card>
+  </GridItem>
+  <Card>
+    <CardTitle>팀원</CardTitle>
+    <strong>8명</strong>
+  </Card>
+  <Card>
+    <CardTitle>다음 리뷰</CardTitle>
+    <CardDescription>11월 12일 · 오후 2시</CardDescription>
+  </Card>
+</Grid>`;
