@@ -5,17 +5,21 @@ import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/', pretendToBeVisual: true });
-for (const name of ['window', 'document', 'navigator', 'HTMLElement', 'Node', 'Event', 'MouseEvent']) {
+for (const name of ['window', 'document', 'navigator', 'HTMLElement', 'Node', 'Event', 'MouseEvent', 'KeyboardEvent', 'FocusEvent']) {
   Object.defineProperty(globalThis, name, { configurable: true, value: dom.window[name] });
 }
+Object.defineProperty(document.documentElement, 'clientWidth', { configurable: true, value: 1024 });
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
 const {
-  Avatar, Badge, Card, Chip, DropdownMenu, DropdownMenuItem, IconButton, Pagination, Skeleton, Table, Tabs,
-  Toast, Tooltip, Tree,
+  Avatar, Badge, Card, Chip, Dialog, DialogTitle, Drawer, DrawerTitle, DropdownMenu, DropdownMenuItem, IconButton,
+  Pagination, Popover, Skeleton, Table, Tabs, Toast, Tooltip, Tree,
 } = await import('../dist/index.js');
 const { act, createElement: h } = React;
+const dialogPrototype = dom.window.HTMLDialogElement.prototype;
+dialogPrototype.showModal ??= function () { this.setAttribute('open', ''); };
+dialogPrototype.close ??= function () { this.removeAttribute('open'); };
 after(() => dom.window.close());
 
 function fixture() {
@@ -146,6 +150,77 @@ test('closable components name the close button with closeLabel and report it th
     assert.equal(closeButton('저장 알림 닫기'), undefined);
 
     assert.deepEqual(calls, [['chip', 'BUTTON'], ['tabs', 'intro'], ['toast']]);
+  } finally { await f.dispose(); }
+});
+
+test('overlays take open, defaultOpen and onOpenChange and report only real changes', async () => {
+  const f = fixture();
+  const changes = [];
+  const record = name => next => changes.push([name, next]);
+  const escape = target => act(async () => target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
+  const mouse = (target, type) => act(async () => target.dispatchEvent(new MouseEvent(type, { bubbles: true, relatedTarget: document.body })));
+  const blur = target => act(async () => target.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: document.body })));
+  const take = () => changes.splice(0);
+  try {
+    // Dialog and Drawer keep their own state when open is left out, so onOpenChange is optional.
+    await f.render(h(Dialog, { key: 'dialog', defaultOpen: true, onOpenChange: record('dialog') }, h(DialogTitle, null, '설정')));
+    const dialog = () => f.container.querySelector('dialog');
+    assert.equal(dialog().open, true);
+    await escape(dialog());
+    assert.equal(dialog().open, false);
+    assert.deepEqual(take(), [['dialog', false]]);
+    await f.render(h(Drawer, { key: 'drawer', defaultOpen: true }, h(DrawerTitle, null, '필터')));
+    await escape(dialog());
+    assert.equal(dialog().open, false);
+    // A controlled dialog only reports the request and stays as given.
+    await f.render(h(Dialog, { key: 'controlled', open: true, onOpenChange: record('dialog') }, h(DialogTitle, null, '설정')));
+    await escape(dialog());
+    assert.equal(dialog().open, true);
+    assert.deepEqual(take(), [['dialog', false]]);
+
+    const menu = props => h(DropdownMenu, { trigger: h('button', { type: 'button' }, '작업'), onSelect: () => {}, onOpenChange: record('menu'), ...props },
+      h(DropdownMenuItem, { value: 'copy' }, '복사'));
+    const popup = () => f.container.querySelector('[role="menu"]');
+    await f.render(menu({ key: 'default-open', defaultOpen: true }));
+    assert.equal(popup().hidden, false);
+    await act(async () => popup().querySelector('[role="menuitem"]').click());
+    assert.equal(popup().hidden, true);
+    assert.deepEqual(take(), [['menu', false]]);
+    // Leaving a closed menu reports nothing.
+    await blur(f.container.querySelector('[aria-haspopup="menu"]'));
+    assert.deepEqual(take(), []);
+    await act(async () => f.container.querySelector('[aria-haspopup="menu"]').click());
+    assert.deepEqual(take(), [['menu', true]]);
+    await f.render(menu({ key: 'controlled', open: true }));
+    await act(async () => popup().querySelector('[role="menuitem"]').click());
+    assert.equal(popup().hidden, false);
+    assert.deepEqual(take(), [['menu', false]]);
+
+    const tooltip = props => h(Tooltip, { content: '도움말', onOpenChange: record('tooltip'), ...props }, h('button', { type: 'button' }, '정보'));
+    const wrapper = () => f.container.querySelector('.idsTooltip-root');
+    const shown = () => wrapper().classList.contains('idsTooltip-open');
+    await f.render(tooltip({ key: 'default-open', defaultOpen: true }));
+    assert.equal(shown(), true);
+    await escape(wrapper());
+    assert.equal(shown(), false);
+    await mouse(wrapper().firstElementChild, 'mouseout');
+    await mouse(wrapper().firstElementChild, 'mouseover');
+    assert.equal(shown(), true);
+    assert.deepEqual(take(), [['tooltip', false], ['tooltip', true]]);
+    await f.render(tooltip({ key: 'controlled-open', open: true }));
+    assert.equal(shown(), true);
+    await escape(wrapper());
+    assert.equal(shown(), true);
+    await f.render(tooltip({ key: 'controlled-closed', open: false }));
+    await mouse(wrapper().firstElementChild, 'mouseover');
+    assert.equal(shown(), false);
+    assert.deepEqual(take(), [['tooltip', false], ['tooltip', true]]);
+
+    await f.render(h(Popover, { key: 'popover', trigger: h('button', { type: 'button' }, '설정'), defaultOpen: true, onOpenChange: record('popover') }, '내용'));
+    assert.equal(f.container.querySelector('[role="dialog"]').hidden, false);
+    await escape(f.container.querySelector('[aria-haspopup="dialog"]'));
+    assert.equal(f.container.querySelector('[role="dialog"]').hidden, true);
+    assert.deepEqual(take(), [['popover', false]]);
   } finally { await f.dispose(); }
 });
 

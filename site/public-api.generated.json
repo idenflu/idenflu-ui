@@ -1709,6 +1709,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "defaultOpen": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "initialFocusRef": {
         "type": "React.RefObject<HTMLElement | null> | undefined",
         "optional": true
@@ -1718,12 +1722,12 @@
         "optional": true
       },
       "onOpenChange": {
-        "type": "(open: boolean) => void",
-        "optional": false
+        "type": "((open: boolean) => void) | undefined",
+        "optional": true
       },
       "open": {
-        "type": "boolean",
-        "optional": false
+        "type": "boolean | undefined",
+        "optional": true
       },
       "ref": {
         "type": "React.Ref<HTMLDialogElement> | undefined",
@@ -1783,6 +1787,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "defaultOpen": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "initialFocusRef": {
         "type": "React.RefObject<HTMLElement | null> | undefined",
         "optional": true
@@ -1792,12 +1800,12 @@
         "optional": true
       },
       "onOpenChange": {
-        "type": "(open: boolean) => void",
-        "optional": false
+        "type": "((open: boolean) => void) | undefined",
+        "optional": true
       },
       "open": {
-        "type": "boolean",
-        "optional": false
+        "type": "boolean | undefined",
+        "optional": true
       },
       "ref": {
         "type": "React.Ref<HTMLDialogElement> | undefined",
@@ -1831,13 +1839,25 @@
         "type": "React.ReactNode",
         "optional": false
       },
+      "defaultOpen": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "label": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "onOpenChange": {
+        "type": "((open: boolean) => void) | undefined",
         "optional": true
       },
       "onSelect": {
         "type": "(value: string) => void",
         "optional": false
+      },
+      "open": {
+        "type": "boolean | undefined",
+        "optional": true
       },
       "placement": {
         "type": "(\"bottom-end\" | \"bottom-start\" | \"bottom\") | undefined",
@@ -3015,12 +3035,24 @@
         "type": "React.ReactNode",
         "optional": false
       },
+      "defaultOpen": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "enterDelay": {
         "type": "number | undefined",
         "optional": true
       },
       "leaveDelay": {
         "type": "number | undefined",
+        "optional": true
+      },
+      "onOpenChange": {
+        "type": "((open: boolean) => void) | undefined",
+        "optional": true
+      },
+      "open": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "placement": {

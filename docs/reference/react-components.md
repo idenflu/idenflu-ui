@@ -16,6 +16,7 @@
 - [Button 비활성 상태](#button-비활성-상태)
 - [IconButton](#iconbutton)
 - [팝업 위치](#팝업-위치)
+- [열림 상태](#열림-상태)
 - [DropdownMenu 구분선과 위험 항목](#dropdownmenu-구분선과-위험-항목)
 - [TimePicker](#timepicker)
 - [Tabs](#tabs)
@@ -359,7 +360,7 @@ export function ProjectFilters() {
 
 `placement`로 `top`, `bottom`, `left`, `right` 중 우선 배치 방향을 지정합니다. 기본값은 `top`입니다. 위·아래에서는 트리거의 가로 중앙, 좌·우에서는 세로 중앙에 맞춥니다. 지정한 방향의 공간이 부족하면 반대 방향을 시도하고, 화면 가장자리에서는 위치를 보정합니다.
 
-`enterDelay`와 `leaveDelay`는 포인터가 진입하거나 이탈한 뒤 표시·숨김까지 기다리는 밀리초이며 기본값은 각각 `0`입니다. 키보드 포커스 시에는 즉시 표시되고 포커스가 벗어나면 `leaveDelay`가 적용됩니다. Escape 또는 클릭으로 닫을 때는 즉시 숨겨집니다.
+`enterDelay`와 `leaveDelay`는 포인터가 진입하거나 이탈한 뒤 표시·숨김까지 기다리는 밀리초이며 기본값은 각각 `0`입니다. 키보드 포커스 시에는 즉시 표시되고 포커스가 벗어나면 `leaveDelay`가 적용됩니다. Escape 또는 클릭으로 닫을 때는 즉시 숨겨집니다. `open`을 지정하면 호버·포커스와 관계없이 그 값대로 표시하고, 호버·포커스·Escape·클릭은 `onOpenChange`로 요청만 전달합니다.
 
 ```tsx
 <Tooltip content="도움말" placement="bottom" enterDelay={500} leaveDelay={200}>
@@ -436,6 +437,19 @@ export function ToolbarPopups() {
 `Popover`의 내용은 비모달 대화 상자(`role="dialog"`)이며 트리거에 `aria-haspopup="dialog"`·`aria-expanded`·`aria-controls`를 추가합니다. `label`을 생략하면 트리거의 이름을 `aria-labelledby`로 연결합니다. 포커스가 트리거와 팝오버 내용 밖으로 나가면 `DropdownMenu`처럼 닫히며, 내용이 포털로 띄운 요소로 이동한 포커스는 안쪽으로 봅니다.
 
 `DropdownMenu`를 Enter·Space·↓로 열면 첫 번째 활성 항목에, ↑로 열면 마지막 활성 항목에 포커스합니다. 포인터로 열면 트리거에 포커스가 남습니다. 열린 메뉴에서 문자를 입력하면 그 문자로 시작하는 다음 활성 항목으로 이동하며, 0.5초 안에 이어 입력한 문자는 하나의 검색어로 봅니다. `label`을 생략하면 트리거의 이름을 메뉴 이름으로 연결합니다.
+
+## 열림 상태
+
+`Dialog`·`Drawer`·`Popover`·`DropdownMenu`·`Tooltip`은 열림 상태를 `open`·`defaultOpen`·`onOpenChange`로 다룹니다. `open`을 지정하면 앱이 상태를 제어하며, 컴포넌트는 Escape·바깥 클릭·트리거 조작 같은 열기·닫기 요청을 `onOpenChange`로 전달하고 표시는 `open`을 따릅니다. `open`을 생략하면 컴포넌트가 상태를 직접 관리하고 `defaultOpen`(기본값 `false`)으로 처음 상태를 정합니다. 이때도 상태가 바뀔 때마다 `onOpenChange`가 호출됩니다.
+
+```tsx
+// 앱이 제어합니다.
+<Dialog open={open} onOpenChange={setOpen} aria-labelledby="settings-title">…</Dialog>
+// 처음부터 열고 Escape·배경 클릭·method="dialog" 폼 제출로 스스로 닫습니다.
+<Dialog defaultOpen onOpenChange={next => { if (!next) onDone(); }}>…</Dialog>
+// 메뉴는 스스로 열고 닫으며, 열릴 때만 앱에 알립니다.
+<DropdownMenu trigger={<Button>작업</Button>} onSelect={run} onOpenChange={next => { if (next) load(); }}>…</DropdownMenu>
+```
 
 ## DropdownMenu 구분선과 위험 항목
 
@@ -850,7 +864,7 @@ const [query, setQuery] = useState(searchParams.get('q') ?? '');
 
 ## Dialog·Drawer
 
-`Dialog`는 `open`과 `onOpenChange`로 제어합니다. 안에 둔 `DialogTitle`은 자동으로 `aria-labelledby`에 연결되며, 설명은 `aria-describedby`로 연결합니다. `closeOnBackdrop`은 배경 클릭으로 닫을지 정하며 기본값은 `false`입니다. Escape는 취소로 처리합니다. `initialFocusRef`에 내부 요소의 ref를 전달하면 모달이 열린 직후 해당 요소에 포커스를 줍니다. 생략하면 브라우저의 기본 포커스를 사용하며, 이 속성은 Drawer에서도 사용할 수 있습니다.
+`Dialog`는 `open`과 `onOpenChange`로 제어하거나, `open`을 생략하고 `defaultOpen`으로 처음 상태를 정해 스스로 관리하게 합니다([열림 상태](#열림-상태)). 안에 둔 `DialogTitle`은 자동으로 `aria-labelledby`에 연결되며, 설명은 `aria-describedby`로 연결합니다. `closeOnBackdrop`은 배경 클릭으로 닫을지 정하며 기본값은 `false`입니다. Escape는 취소로 처리합니다. `initialFocusRef`에 내부 요소의 ref를 전달하면 모달이 열린 직후 해당 요소에 포커스를 줍니다. 생략하면 브라우저의 기본 포커스를 사용하며, 이 속성은 Drawer에서도 사용할 수 있습니다.
 
 `size`를 생략하면 제목·본문·버튼과 내부 여백에 맞춰 너비를 정합니다. 너비를 지정할 때는 `sm`(360px), `md`(640px), `lg`(800px) 또는 픽셀 단위 숫자를 사용합니다. 예를 들어 `size={720}`은 720px을 지정하고, `size="md"`는 기존 기본 너비인 640px을 지정합니다. 화면이 좁으면 좌우에 각각 최소 24px의 여백을 확보하도록 줄어듭니다. 600px 이하의 구분선형에서는 최소 16px씩 확보합니다.
 

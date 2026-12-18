@@ -4,6 +4,7 @@ import { type PopupPlacement, usePopupPosition } from "../../shared/popup-positi
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { useOutsidePress } from "../../shared/use-outside-press";
 import { useTriggerRef } from "../../shared/use-trigger-ref";
+import { useValue } from "../../shared/use-value";
 import type { Size } from "../../shared/types";
 import { Divider } from "../divider/Divider";
 
@@ -18,6 +19,12 @@ export type DropdownMenuProps = {
   placement?: PopupPlacement;
   /** Height of every menu item: sm, md or lg. Defaults to md. */
   size?: Size;
+  /** Shows the menu while true. Leave it out to let the menu keep its own state. */
+  open?: boolean;
+  /** Initial state when open is left out. Defaults to false. */
+  defaultOpen?: boolean;
+  /** Called when the trigger, a selection, Escape, an outside press or leaving focus opens or closes the menu. */
+  onOpenChange?: (open: boolean) => void;
 };
 export type DropdownMenuItemProps = {
   value: string;
@@ -103,8 +110,15 @@ export const DropdownMenu = React.forwardRef<
   label,
   placement = "bottom-start",
   size = "md",
+  open: controlledOpen,
+  defaultOpen = false,
+  onOpenChange,
 }, ref) {
-  const [open, setOpen] = React.useState(false);
+  const [open, updateOpen] = useValue(controlledOpen, defaultOpen, onOpenChange);
+  // Blur and other close paths also run while closed; report only real changes.
+  const setOpen = (next: boolean) => {
+    if (next !== open) updateOpen(next);
+  };
   const wrap = React.useRef<HTMLDivElement>(null);
   React.useImperativeHandle(ref, () => wrap.current!, []);
   const button = React.useRef<HTMLButtonElement>(null);
@@ -174,7 +188,7 @@ export const DropdownMenu = React.forwardRef<
       if (event.defaultPrevented) return;
       pendingFocusIndex.current = fromKeyboard && !open ? 0 : null;
       if (!open) button.current?.focus();
-      setOpen((value) => !value);
+      setOpen(!open);
     },
     onKeyDown: (event) => {
       trigger.props.onKeyDown?.(event);

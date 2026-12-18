@@ -3,15 +3,20 @@ import { cva } from "class-variance-authority";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { lockDialogScroll } from "../../shared/dialog-scroll-lock";
 import { useEscapeLayer } from "../../shared/escape-layer";
+import { useValue } from "../../shared/use-value";
 import { Size } from "../../shared/types";
 import { tabSequence } from "./dialog-focus";
 
-type DismissibleProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+type OpenProps = {
+  /** Shows the dialog while true. Leave it out to let the dialog keep its own state. */
+  open?: boolean;
+  /** Initial state when open is left out. Defaults to false. */
+  defaultOpen?: boolean;
+  /** Called with false on Escape, a backdrop click or a form method="dialog" submission. */
+  onOpenChange?: (open: boolean) => void;
 };
 
-export type DialogProps = DismissibleProps & {
+export type DialogProps = OpenProps & {
   modal?: boolean;
   closeOnBackdrop?: boolean;
   variant?: "default" | "divided";
@@ -56,7 +61,8 @@ export const Dialog = React.forwardRef<
   HTMLDialogElement,
   DialogProps
 >(function Dialog({
-  open,
+  open: controlledOpen,
+  defaultOpen = false,
   onOpenChange,
   children,
   className,
@@ -73,6 +79,7 @@ export const Dialog = React.forwardRef<
   onPointerCancelCapture,
   ...props
 }, forwardedRef) {
+  const [open, setOpen] = useValue(controlledOpen, defaultOpen, onOpenChange);
   const customSize =
     typeof size === "number" ? { "--dialog-size": `${size}px` } : undefined;
   const ref = React.useRef<HTMLDialogElement>(null);
@@ -113,7 +120,7 @@ export const Dialog = React.forwardRef<
       if (dialog.open) dialog.close();
     }
   }, [open, activeModal, initialFocusRef]);
-  const isTopLayer = useEscapeLayer(open, ref, () => onOpenChange(false));
+  const isTopLayer = useEscapeLayer(open, ref, () => setOpen(false));
   const isBackdrop = (
     event:
       | React.MouseEvent<HTMLDialogElement>
@@ -186,12 +193,12 @@ export const Dialog = React.forwardRef<
           beganOnBackdrop &&
           isBackdrop(event)
         )
-          onOpenChange(false);
+          setOpen(false);
       }}
       onCancel={(event) => {
         if (event.target !== event.currentTarget) return;
         event.preventDefault();
-        if (isTopLayer()) onOpenChange(false);
+        if (isTopLayer()) setOpen(false);
       }}
       onClose={(event) => {
         if (
@@ -199,7 +206,7 @@ export const Dialog = React.forwardRef<
           open &&
           !event.currentTarget.open
         )
-          onOpenChange(false);
+          setOpen(false);
       }}
     >
       <DialogTitleContext.Provider value={setTitleId}>

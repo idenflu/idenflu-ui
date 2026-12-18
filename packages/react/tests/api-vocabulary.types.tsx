@@ -1,7 +1,7 @@
 import * as React from 'react';
 import {
-  Avatar, Badge, Button, Card, Chip, DataGrid, DropdownMenu, IconButton, Pagination, Popover, Skeleton,
-  Table, Tabs, Toast, Tooltip, Tree, type Placement, type ToastOptions,
+  Avatar, Badge, Button, Card, Chip, DataGrid, Dialog, Drawer, DropdownMenu, IconButton, Pagination, Popover,
+  Skeleton, Table, Tabs, Toast, Tooltip, Tree, type Placement, type ToastOptions,
 } from '../dist/index.js';
 // @ts-expect-error PopupAlign was replaced by Placement.
 import type { PopupAlign } from '../dist/index.js';
@@ -95,6 +95,17 @@ const toast: ToastOptions = { message: '저장했습니다.', closable: false, o
 <Toast dismissLabel="닫기">저장했습니다.</Toast>;
 // @ts-expect-error ToastOptions dismissible was replaced by closable.
 const legacyToast: ToastOptions = { message: '저장했습니다.', dismissible: false };
+
+// Open state: every overlay is controlled with open or keeps its own state from defaultOpen.
+const onOpenChange = (open: boolean) => open;
+<Dialog defaultOpen>설정</Dialog>;
+<Dialog open onOpenChange={onOpenChange}>설정</Dialog>;
+<Drawer defaultOpen onOpenChange={onOpenChange}>필터</Drawer>;
+<DropdownMenu trigger={<button />} onSelect={() => {}} open defaultOpen onOpenChange={onOpenChange}>{null}</DropdownMenu>;
+<Popover trigger={<button />} open defaultOpen onOpenChange={onOpenChange}>내용</Popover>;
+<Tooltip content="도움말" open defaultOpen onOpenChange={onOpenChange}><button /></Tooltip>;
+// @ts-expect-error open is a boolean.
+<Tooltip content="도움말" open="true"><button /></Tooltip>;
 
 export type { PopupAlign };
 export { placements, center, toast, legacyToast };
