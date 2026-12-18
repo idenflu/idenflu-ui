@@ -71,7 +71,8 @@ const actionLabel = (text: DataStateMessages, status: DataStatus) => ({
   success: text.refresh,
 })[status];
 
-export function DataState<T>({ load, matches, initialItems, query, defaultQuery, onQueryChange, renderItem, getKey, searchLabel }: DataStateProps<T>) {
+// forwardRef drops type parameters, so the cast keeps DataState generic over its items.
+export const DataState = React.forwardRef(function DataState<T>({ load, matches, initialItems, query, defaultQuery, onQueryChange, renderItem, getKey, searchLabel }: DataStateProps<T>, ref: React.ForwardedRef<HTMLElement>) {
   const text = useLocale().messages.dataState;
   const state = useDataState({ load, matches, initialItems, query, defaultQuery, onQueryChange });
   const search = React.useRef<HTMLInputElement>(null);
@@ -95,10 +96,12 @@ export function DataState<T>({ load, matches, initialItems, query, defaultQuery,
     restoreFocus.current = action.current === action.current?.ownerDocument.activeElement;
     void state.reload();
   };
-  return <section className="idsDataState-root" data-state={status} aria-busy={status === 'loading'}>
+  return <section ref={ref} className="idsDataState-root" data-state={status} aria-busy={status === 'loading'}>
     <TextField ref={search} type="search" label={searchLabel ?? text.search} value={state.query} onChange={event => state.setQuery(event.target.value)} />
     <p role="status" className="idsDataState-status">{status === 'success' ? text.showing(state.visibleItems.length) : statusMessage(text, status)}</p>
     <Button ref={action} className="idsDataState-action" variant={status === 'no-results' ? 'ghost' : 'outline'} loading={status === 'loading'} onClick={runAction}>{actionLabel(text, status)}</Button>
     {status === 'success' && <List>{state.visibleItems.map((item, index) => <ListItem key={getKey(item, index)}>{renderItem(item, index)}</ListItem>)}</List>}
   </section>;
-}
+}) as <T>(
+  props: DataStateProps<T> & React.RefAttributes<HTMLElement>
+) => React.ReactElement | null;

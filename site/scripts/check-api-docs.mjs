@@ -97,10 +97,10 @@ const contracts = {
   Radio: "Pick<ComponentProps<typeof UI.Radio>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref' | 'size' | 'hideLabel' | 'className' | 'classNames'>",
   Switch: "Pick<ComponentProps<typeof UI.Switch>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref' | 'size' | 'hideLabel' | 'className' | 'classNames'>",
   Slider: "Pick<ComponentProps<typeof UI.Slider>, 'label' | 'hideLabel' | 'value' | 'defaultValue' | 'min' | 'max' | 'step' | 'onValueChange' | 'name' | 'disabled' | 'aria-label' | 'aria-labelledby' | 'size' | 'ref' | 'className' | 'classNames'>",
-  Slides: "Pick<ComponentProps<typeof UI.Slides>, 'slides' | 'index' | 'defaultIndex' | 'onIndexChange' | 'label' | 'height' | 'className'>",
-  SlideTitle: "Pick<ComponentProps<typeof UI.SlideTitle>, 'as' | 'size' | 'weight' | 'align'>",
+  Slides: "Pick<ComponentProps<typeof UI.Slides>, 'slides' | 'index' | 'defaultIndex' | 'onIndexChange' | 'label' | 'height' | 'className' | 'ref'>",
+  SlideTitle: "Pick<ComponentProps<typeof UI.SlideTitle>, 'as' | 'size' | 'weight' | 'align' | 'ref'>",
   Skeleton: "Pick<ComponentProps<typeof UI.Skeleton>, 'variant' | 'width' | 'height' | 'animation' | 'ref'>",
-  Spinner: "Pick<ComponentProps<typeof UI.Spinner>, 'label' | 'variant' | 'size' | 'color' | 'speed'>",
+  Spinner: "Pick<ComponentProps<typeof UI.Spinner>, 'label' | 'variant' | 'size' | 'color' | 'speed' | 'ref'>",
   Stepper: "Pick<ComponentProps<typeof UI.Stepper>, 'steps' | 'currentStep' | 'ref'>",
   Grid: "Pick<ComponentProps<typeof UI.Grid>, 'columns' | 'gap' | 'rowGap' | 'columnGap' | 'alignItems' | 'justifyItems' | 'ref'>",
   GridItem: "Pick<ComponentProps<typeof UI.GridItem>, 'colSpan' | 'rowSpan' | 'alignSelf' | 'justifySelf'>",
@@ -117,7 +117,7 @@ const contracts = {
   ToastController: 'UI.ToastController',
   ToastOptions: 'UI.ToastOptions',
   Tooltip: "Pick<ComponentProps<typeof UI.Tooltip>, 'content' | 'children' | 'enterDelay' | 'leaveDelay' | 'position' | 'ref'>",
-  Tree: "Pick<ComponentProps<typeof UI.Tree>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'expanded' | 'defaultExpanded' | 'onExpandedChange' | 'variant' | 'name' | 'showSelectedBackground' | 'className'>",
+  Tree: "Pick<ComponentProps<typeof UI.Tree>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'expanded' | 'defaultExpanded' | 'onExpandedChange' | 'variant' | 'name' | 'showSelectedBackground' | 'className' | 'ref'>",
   TreeNode: "Pick<UI.TreeNode, 'value' | 'label' | 'children' | 'href' | 'disabled'>",
 };
 

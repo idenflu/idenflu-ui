@@ -4,6 +4,7 @@ import {
   Card, CardTitle, CardDescription, CardLabel, CardFooter, Badge, BadgeAnchor, Avatar, Icon, Skeleton,
   Pagination, Tooltip, Popover, DropdownMenu, DropdownMenuItem, DropdownMenuDivider, CodeBlock, Toast,
   Stepper, CircleProgress, SegmentedProgress, List, ListItem, SelectableList, DataGrid, DataGridCellEditor,
+  Spinner, Tree, Slides, SlideTitle, SlideDescription, DataState,
 } from '../dist/index.js';
 
 const noop = () => {};
@@ -50,6 +51,11 @@ const element = React.createRef<HTMLElement>();
 <ListItem ref={React.createRef<HTMLLIElement>()} />;
 <SelectableList ref={div} aria-label="목록" />;
 <DataGridCellEditor ref={input} value="" label="이름" onCommit={noop} onCancel={noop} />;
+<Spinner ref={span} />;
+<Tree ref={div} label="메뉴" items={[{ value: 'a', label: '개요' }]} />;
+<Slides ref={element} slides={['첫 슬라이드']} />;
+<SlideTitle ref={React.createRef<HTMLHeadingElement>()}>제목</SlideTitle>;
+<SlideDescription ref={React.createRef<HTMLParagraphElement>()}>설명</SlideDescription>;
 
 // DataGrid stays generic over its row type while accepting a ref.
 type Row = { id: string; name: string };
@@ -61,10 +67,23 @@ type Row = { id: string; name: string };
   columns={[{ id: 'name', header: '이름', accessor: row => row.name }]}
 />;
 
+// DataState stays generic over its items while accepting a ref.
+<DataState<string>
+  ref={element}
+  load={async () => ['사과']}
+  matches={(item, query) => item.includes(query)}
+  renderItem={item => item}
+  getKey={item => item}
+/>;
+
 // A ref to a different element type is rejected.
 // @ts-expect-error Slider forwards to an input, not a div.
 <Slider ref={div} aria-label="음량" />;
 // @ts-expect-error Dialog forwards to a dialog element.
 <Dialog ref={span} open={false} onOpenChange={noop} />;
+// @ts-expect-error Tree forwards to a div, not a span.
+<Tree ref={span} label="메뉴" items={[]} />;
+// @ts-expect-error DataState items still follow the item type.
+<DataState<string> load={async () => [1]} matches={() => true} renderItem={item => item} getKey={item => item} />;
 // @ts-expect-error DataGrid rows still follow the row type.
 <DataGrid<Row> label="사용자" rows={[{ id: 1 }]} getRowId={row => row.id} columns={[]} />;

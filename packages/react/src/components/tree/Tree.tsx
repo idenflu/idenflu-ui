@@ -58,7 +58,7 @@ const hasChildren = (node: TreeNode) => !!node.children?.length;
  * own their group, leaves are links (with href) or selectable items. One item is in the
  * tab sequence; the arrow keys, Home, End and typeahead move focus between visible items.
  */
-export const Tree = ({
+export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
   items,
   label,
   variant = "tree",
@@ -71,7 +71,7 @@ export const Tree = ({
   name,
   showSelectedBackground = true,
   className,
-}: TreeProps) => {
+}, ref) {
   const [current, setCurrent, reset] = useValue<string | null>(
     value,
     defaultValue,
@@ -86,6 +86,7 @@ export const Tree = ({
   );
   const [active, setActive] = React.useState<string | null>(null);
   const root = React.useRef<HTMLDivElement>(null);
+  React.useImperativeHandle(ref, () => root.current!, []);
   const elements = React.useRef(new Map<string, HTMLElement>());
   const typeahead = React.useRef({ text: "", time: 0 });
   const id = React.useId();
@@ -343,4 +344,4 @@ export const Tree = ({
       {nodes(items, 1, true)}
     </div>
   );
-};
+});

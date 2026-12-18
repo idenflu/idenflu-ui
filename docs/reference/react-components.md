@@ -269,9 +269,11 @@ export function NotificationButton({ unread }: { unread: boolean }) {
 | `Popover`, `DropdownMenu` | 트리거와 팝업을 감싼 `div` |
 | `DataGrid` / `DataGridCellEditor` | 그리드 루트 `div` / 편집 `input` |
 | `Pagination` · `Stepper` · `List` · `ListItem` · `Card` | `nav` · `ol` · `ul` · `li` · `article` |
+| `Slides`, `DataState` | 영역을 감싼 `section`. `SlideTitle`·`SlideDescription`은 제목·문단 요소입니다. |
+| `Tree` / `Spinner` | 트리 루트 `div` / `status` 역할의 `span` |
 | `Alert`, `Badge`, `BadgeAnchor`, `Avatar`, `Icon`, `Skeleton`, `Tabs`, `Segmented`, `Toast`, `CodeBlock`, `CircleProgress`, `SegmentedProgress`, `SelectableList`과 각 하위 요소 | 렌더링한 바깥 요소 |
 
-`Spinner`, `Slides`, `Tree`, `DataState`는 아직 ref를 받지 않습니다. `LocaleProvider`와 `ToastProvider`는 DOM 요소를 렌더링하지 않습니다.
+`LocaleProvider`와 `ToastProvider`는 DOM 요소를 렌더링하지 않으므로 ref를 받지 않습니다.
 
 ```tsx
 const dialogRef = React.useRef<HTMLDialogElement>(null);

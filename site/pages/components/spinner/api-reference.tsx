@@ -18,6 +18,7 @@ export function APIReference() {
           ["size", "md", "sm·md·lg 크기입니다."],
           ["color", "primary", "primary·neutral·inverse 색입니다. inverse는 진한 배경 위에서 씁니다."],
           ["speed", "1200", "한 주기의 시간(ms)입니다. 0 이하나 숫자가 아닌 값은 기본값을 씁니다."],
+          ["ref", "undefined", "status 역할의 span을 가리킵니다."],
         ]}
       />
     </Section>

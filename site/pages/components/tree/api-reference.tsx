@@ -24,6 +24,7 @@ export function APIReference() {
             ["name", "undefined", "선택값을 폼으로 제출할 때 숨은 입력의 이름입니다."],
             ["showSelectedBackground", "true", "현재 잎 노드의 행 전체에 선택 배경을 표시합니다. false는 배경만 끄고 왼쪽 선, 글자색, aria-current와 포커스 표시를 유지합니다. 펼친 그룹에는 선택 배경이 생기지 않습니다."],
             ["className", "undefined", "루트에 추가할 클래스입니다."],
+            ["ref", "undefined", "트리 루트 div를 가리킵니다."],
           ]}
         />
         <ReferenceTable

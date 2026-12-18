@@ -38,6 +38,7 @@ export function APIReference() {
           ["label", "슬라이드", "슬라이드 영역의 접근 가능한 이름입니다. 생략하면 LocaleProvider의 slides.label 문구를 씁니다."],
           ["height", "undefined", "슬라이드 영역의 높이입니다. CSS height 값을 그대로 씁니다."],
           ["className", "undefined", "루트에 추가할 클래스입니다."],
+          ["ref", "undefined", "슬라이드 영역 section을 가리킵니다."],
         ]}
       />
       <ReferenceTable
@@ -48,6 +49,7 @@ export function APIReference() {
           ["size", "heading", "caption·body·title·heading 중 글자 크기입니다."],
           ["weight", "semibold", "regular·medium·semibold·bold 중 굵기입니다."],
           ["align", "undefined", "start·center·end 중 가로 정렬입니다."],
+          ["ref", "undefined", "제목 요소를 가리킵니다."],
         ]}
       />
     </Section>

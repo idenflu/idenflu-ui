@@ -2427,6 +2427,10 @@
         "type": "((index: number) => void) | undefined",
         "optional": true
       },
+      "ref": {
+        "type": "React.Ref<HTMLElement> | undefined",
+        "optional": true
+      },
       "slides": {
         "type": "React.ReactNode[]",
         "optional": false
@@ -2439,6 +2443,10 @@
       },
       "as": {
         "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLHeadingElement> | undefined",
         "optional": true
       },
       "size": {
@@ -2479,6 +2487,10 @@
       },
       "label": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLSpanElement> | undefined",
         "optional": true
       },
       "size": {
@@ -3041,6 +3053,10 @@
       },
       "onValueChange": {
         "type": "((value: string) => void) | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
         "optional": true
       },
       "showSelectedBackground": {

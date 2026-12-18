@@ -67,6 +67,12 @@ const cases = [
   ['SelectableList', { 'aria-label': '목록' }, '.idsSelectableList-root', 'HTMLDivElement'],
   ['DataGrid', { label: '사용자', rows: [], columns: [{ id: 'name', header: '이름', accessor: row => row.name }], getRowId: row => row.id }, '.idsDataGrid-root', 'HTMLDivElement'],
   ['DataGridCellEditor', { value: '홍길동', label: '이름', onCommit: noop, onCancel: noop }, '.idsDataGrid-editor input', 'HTMLInputElement'],
+  ['Spinner', {}, 'span.idsSpinner-root', 'HTMLSpanElement'],
+  ['Tree', { label: '메뉴', items: [{ value: 'a', label: '개요' }] }, 'div.idsTree-root', 'HTMLDivElement'],
+  ['Slides', { slides: ['첫 슬라이드', '둘째 슬라이드'] }, 'section.idsSlides-root', 'HTMLElement'],
+  ['SlideTitle', { children: '제목' }, 'h3.idsSlides-title', 'HTMLHeadingElement'],
+  ['SlideDescription', { children: '설명' }, 'p.idsSlides-description', 'HTMLParagraphElement'],
+  ['DataState', { initialItems: ['사과'], load: async () => ['사과'], matches: () => true, renderItem: item => item, getKey: item => item }, 'section.idsDataState-root', 'HTMLElement'],
 ];
 
 for (const [name, props, selector, type] of cases) {

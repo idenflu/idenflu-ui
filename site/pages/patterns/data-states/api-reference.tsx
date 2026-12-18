@@ -7,7 +7,7 @@ export function APIReference() {
       id="data-state-api"
       numbered={false}
       title="DataState API"
-      description="DataState와 useDataState는 같은 조회·검색 옵션을 받습니다. 검색어는 내부 상태로 두거나 query와 onQueryChange로 앱 상태와 맞춥니다."
+      description="DataState와 useDataState는 같은 조회·검색 옵션을 받습니다. 검색어는 내부 상태로 두거나 query와 onQueryChange로 앱 상태와 맞춥니다. DataState의 ref는 루트 section을 가리킵니다."
     >
       <ReferenceTable
         label="DataState 속성"
