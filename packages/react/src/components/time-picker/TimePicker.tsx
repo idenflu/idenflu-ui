@@ -8,6 +8,7 @@ import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useFormReset } from "../../shared/use-form-reset";
 import { useValue } from "../../shared/use-value";
 import { useOutsidePress } from "../../shared/use-outside-press";
+import { useLocale } from "../locale/LocaleProvider";
 import {
   pickerPopupStyle,
   usePickerPopup,
@@ -20,7 +21,6 @@ import {
   secondBounds,
   snapSecond,
   stepValues,
-  timeText,
   type TimeUnit,
 } from "./time-utils";
 
@@ -108,6 +108,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
           showSeconds ? "HH:mm 또는 HH:mm:ss" : "HH:mm"
         } 형식으로 지정해주세요.`
       );
+    const messages = useLocale().messages.timePicker;
     const uid = React.useId(),
       base = id || `time-${uid}`;
     const controlled = value !== undefined;
@@ -132,20 +133,19 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
     React.useImperativeHandle(ref, () => input.current!);
     const composing = React.useRef(false);
     const previous = React.useRef({ value, controlled });
-    const title = typeof label === "string" ? `${label} 선택` : "시간 선택";
+    const title =
+      typeof label === "string" ? messages.select(label) : messages.selectUnnamed;
     const validate = (text: string) => {
       const parsed = parseTime(text, showSeconds);
-      if (!text.trim()) return required ? "시간을 입력해주세요." : "";
+      if (!text.trim()) return required ? messages.required : "";
       if (!parsed)
-        return `올바른 시간을 ${
-          showSeconds ? "HH:mm:ss" : "HH:mm"
-        } 형식으로 입력해주세요.`;
+        return messages.invalid(showSeconds);
       if (parsed.minute % minuteStep !== 0)
-        return timeText.minuteUnit(minuteStep);
+        return messages.minuteUnit(minuteStep);
       if (showSeconds && parsed.second % secondStep !== 0)
-        return timeText.secondUnit(secondStep);
+        return messages.secondUnit(secondStep);
       if ((lower && parsed.key < lower) || (upper && parsed.key > upper))
-        return "허용된 시간 범위를 확인해주세요.";
+        return messages.outOfRange;
       return "";
     };
     // Keep one interval per eligible minute instead of materializing up to 86,400 times.
@@ -222,6 +222,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       minuteStep,
       showSeconds,
       secondStep,
+      messages,
     ]);
     useFormReset(input, () => {
       setDraft(display(resetCommitted()));
@@ -394,7 +395,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
               className="idsField-action"
               type="button"
               disabled={disabled || readOnly}
-              aria-label={`${title} 열기`}
+              aria-label={messages.open(title)}
               aria-haspopup="dialog"
               aria-expanded={open}
               aria-controls={`${base}-popup`}
@@ -452,7 +453,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
               />
               {!candidates.length && (
                 <p className="idsTimePicker-empty" role="status">
-                  선택 가능한 시간이 없습니다.
+                  {messages.noOptions}
                 </p>
               )}
               <div className="idsTimePicker-footer">
@@ -462,7 +463,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
                   size="sm"
                   onClick={() => close(true)}
                 >
-                  {timeText.cancel}
+                  {messages.cancel}
                 </Button>
                 <Button
                   size="sm"
@@ -471,7 +472,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
                     if (panel && publish(panel)) close(true);
                   }}
                 >
-                  {timeText.confirm}
+                  {messages.confirm}
                 </Button>
               </div>
             </div>

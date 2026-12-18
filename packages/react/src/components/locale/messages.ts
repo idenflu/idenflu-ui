@@ -24,6 +24,48 @@ export interface DatePickerMessages {
   weekdays: readonly string[];
 }
 
+/** Shared by TimePicker and the time panel of DateTimePicker. */
+export interface TimePickerMessages {
+  hour: string;
+  minute: string;
+  second: string;
+  cancel: string;
+  confirm: string;
+  minuteUnit: (step: number) => string;
+  secondUnit: (step: number) => string;
+  /** Popup name of a field with a text label. */
+  select: (label: string) => string;
+  /** Popup name used when the label is not text. */
+  selectUnnamed: string;
+  open: (popup: string) => string;
+  invalid: (showSeconds: boolean) => string;
+  required: string;
+  outOfRange: string;
+  noOptions: string;
+}
+
+/** DateTimePicker text. The calendar uses the datePicker month, day and weekday labels. */
+export interface DateTimePickerMessages {
+  startLabel: string;
+  endLabel: string;
+  open: string;
+  openRange: string;
+  popup: string;
+  rangePopup: string;
+  endpoints: string;
+  emptyEndpoint: string;
+  emptySummary: string;
+  emptyStart: string;
+  emptyEnd: string;
+  previous: string;
+  next: string;
+  invalid: (showSeconds: boolean) => string;
+  required: string;
+  incompleteRange: string;
+  outOfRange: string;
+  rangeOrder: string;
+}
+
 export interface ToastMessages {
   /** Accessible name of the close button. */
   dismiss: string;
@@ -223,6 +265,8 @@ export interface DataStateMessages {
 
 export interface LocaleMessages {
   datePicker: DatePickerMessages;
+  timePicker: TimePickerMessages;
+  dateTimePicker: DateTimePickerMessages;
   toast: ToastMessages;
   field: FieldMessages;
   select: SelectMessages;
@@ -278,6 +322,46 @@ export const koreanMessages: LocaleMessages = {
     formatMonth: (year, month) => `${year}년 ${month}월`,
     formatDay: (year, month, day) => `${year}년 ${month}월 ${day}일`,
     weekdays: ["일", "월", "화", "수", "목", "금", "토"],
+  },
+  timePicker: {
+    hour: "시",
+    minute: "분",
+    second: "초",
+    cancel: "취소",
+    confirm: "확인",
+    minuteUnit: (step) => `분은 ${step}분 단위로 입력해주세요.`,
+    secondUnit: (step) => `초는 ${step}초 단위로 입력해주세요.`,
+    select: (label) => `${label} 선택`,
+    selectUnnamed: "시간 선택",
+    open: (popup) => `${popup} 열기`,
+    invalid: (showSeconds) =>
+      `올바른 시간을 ${showSeconds ? "HH:mm:ss" : "HH:mm"} 형식으로 입력해주세요.`,
+    required: "시간을 입력해주세요.",
+    outOfRange: "허용된 시간 범위를 확인해주세요.",
+    noOptions: "선택 가능한 시간이 없습니다.",
+  },
+  dateTimePicker: {
+    startLabel: "시작 일시",
+    endLabel: "종료 일시",
+    open: "날짜 및 시간 선택 열기",
+    openRange: "기간 및 시간 선택 열기",
+    popup: "날짜 및 시간 선택",
+    rangePopup: "기간 및 시간 선택",
+    endpoints: "수정할 일시",
+    emptyEndpoint: "날짜와 시간 선택",
+    emptySummary: "날짜와 시간을 선택하세요.",
+    emptyStart: "시작 일시 선택",
+    emptyEnd: "종료 일시 선택",
+    previous: "이전",
+    next: "다음",
+    invalid: (showSeconds) =>
+      `올바른 날짜와 시간을 ${
+        showSeconds ? "YYYY-MM-DD HH:mm:ss" : "YYYY-MM-DD HH:mm"
+      } 형식으로 입력해주세요.`,
+    required: "날짜와 시간을 입력해주세요.",
+    incompleteRange: "시작 일시와 종료 일시를 모두 입력해주세요.",
+    outOfRange: "허용된 날짜와 시간 범위를 확인해주세요.",
+    rangeOrder: "종료 일시는 시작 일시보다 빠를 수 없습니다.",
   },
   toast: { dismiss: "알림 닫기", region: "알림" },
   field: {
@@ -470,6 +554,46 @@ export const englishMessages: LanguageMessages = {
     required: "Enter a date.",
     rangeOrder: "The end date cannot be before the start date.",
     outOfRange: "Choose a date within the allowed range.",
+  },
+  timePicker: {
+    hour: "Hour",
+    minute: "Minute",
+    second: "Second",
+    cancel: "Cancel",
+    confirm: "Done",
+    minuteUnit: (step) => `Enter minutes in steps of ${step}.`,
+    secondUnit: (step) => `Enter seconds in steps of ${step}.`,
+    select: (label) => `${label} picker`,
+    selectUnnamed: "Time picker",
+    open: (popup) => `Open ${popup}`,
+    invalid: (showSeconds) =>
+      `Enter a valid time as ${showSeconds ? "HH:mm:ss" : "HH:mm"}.`,
+    required: "Enter a time.",
+    outOfRange: "Choose a time within the allowed range.",
+    noOptions: "No times are available.",
+  },
+  dateTimePicker: {
+    startLabel: "Start",
+    endLabel: "End",
+    open: "Open date and time picker",
+    openRange: "Open date and time range picker",
+    popup: "Choose date and time",
+    rangePopup: "Choose date and time range",
+    endpoints: "Date and time to edit",
+    emptyEndpoint: "Choose date and time",
+    emptySummary: "Choose a date and time.",
+    emptyStart: "Choose start",
+    emptyEnd: "Choose end",
+    previous: "Previous",
+    next: "Next",
+    invalid: (showSeconds) =>
+      `Enter a valid date and time as ${
+        showSeconds ? "YYYY-MM-DD HH:mm:ss" : "YYYY-MM-DD HH:mm"
+      }.`,
+    required: "Enter a date and time.",
+    incompleteRange: "Enter both the start and the end.",
+    outOfRange: "Choose a date and time within the allowed range.",
+    rangeOrder: "The end cannot be before the start.",
   },
   toast: { dismiss: "Dismiss notification", region: "Notifications" },
   field: {

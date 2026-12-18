@@ -15,18 +15,18 @@ import {
   assertTimeSteps,
   formatTime,
   stepValues,
-  timeText,
   type TimeUnit,
 } from "../time-picker/time-utils";
+import { useLocale } from "../locale/LocaleProvider";
 import {
   comparable,
-  dateTimeText as text,
   dayCandidates,
   endpointIssue,
   makeTimeKey,
   minuteCandidate,
   parseDateTime,
   valueIssue,
+  invalidLimitsError,
   withinLimits,
 } from "./datetime-utils";
 
@@ -114,12 +114,22 @@ function DateTimeWidget({
   values,
   initial,
   onValuesChange,
-  startLabel = text.startLabel,
-  endLabel = text.endLabel,
+  startLabel: startLabelProp,
+  endLabel: endLabelProp,
   inputRef,
   endInputRef,
   variant = "default",
 }: WidgetProps) {
+  const locale = useLocale().messages;
+  const timeText = locale.timePicker;
+  const text = { ...locale.dateTimePicker, calendar: locale.datePicker };
+  const issueText = {
+    ...locale.dateTimePicker,
+    minuteUnit: timeText.minuteUnit,
+    secondUnit: timeText.secondUnit,
+  };
+  const startLabel = startLabelProp ?? text.startLabel;
+  const endLabel = endLabelProp ?? text.endLabel;
   assertTimeSteps(minuteStep, secondStep);
   const timeKey = (date: Date, hour: number, minute: number, second = 0) =>
     makeTimeKey(date, hour, minute, second, showSeconds);
@@ -149,7 +159,7 @@ function DateTimeWidget({
     (max && (!maximum || comparable(maximum.key) !== comparable(max))) ||
     (min && max && comparable(min) > comparable(max))
   )
-    throw new RangeError(text.invalidLimits);
+    throw new RangeError(invalidLimitsError);
 
   const uid = React.useId(),
     base = id || `datetime-${uid}`;
@@ -199,9 +209,9 @@ function DateTimeWidget({
 
   const rules = { showSeconds, minuteStep, secondStep, min, max };
   const validateEndpoint = (value: string, mustSelect = false) =>
-    endpointIssue(value, rules, mustSelect);
+    endpointIssue(value, rules, issueText, mustSelect);
   const validate = (pair: Pair, mustSelect = false) =>
-    valueIssue(pair, { ...rules, range, required }, mustSelect);
+    valueIssue(pair, { ...rules, range, required }, issueText, mustSelect);
   const close = (restore = false) => {
     setOpen(false);
     setSelectionError("");
@@ -243,6 +253,7 @@ function DateTimeWidget({
     minuteStep,
     showSeconds,
     secondStep,
+    locale,
     min,
     max,
     externalError,

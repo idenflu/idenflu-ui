@@ -1,16 +1,9 @@
 export type TimeUnit = "hour" | "minute" | "second";
 
-/** Built-in text shared by TimePicker and the date and time pickers. */
-export const timeText = {
-  hour: "시",
-  minute: "분",
-  second: "초",
-  cancel: "취소",
-  confirm: "확인",
-  minuteStepError: "minuteStep은 60을 나누어떨어지게 하는 양의 정수여야 합니다.",
-  secondStepError: "secondStep은 60을 나누어떨어지게 하는 양의 정수여야 합니다.",
-  minuteUnit: (step: number) => `분은 ${step}분 단위로 입력해주세요.`,
-  secondUnit: (step: number) => `초는 ${step}초 단위로 입력해주세요.`,
+/** Developer errors for invalid step props. Screen text comes from LocaleProvider. */
+const stepErrors = {
+  minute: "minuteStep은 60을 나누어떨어지게 하는 양의 정수여야 합니다.",
+  second: "secondStep은 60을 나누어떨어지게 하는 양의 정수여야 합니다.",
 };
 
 export const pad = (value: number) => String(value).padStart(2, "0");
@@ -62,8 +55,8 @@ const validStep = (step: number) =>
 
 /** Throws unless both steps divide an hour and a minute evenly. */
 export function assertTimeSteps(minuteStep: number, secondStep: number) {
-  if (!validStep(minuteStep)) throw new RangeError(timeText.minuteStepError);
-  if (!validStep(secondStep)) throw new RangeError(timeText.secondStepError);
+  if (!validStep(minuteStep)) throw new RangeError(stepErrors.minute);
+  if (!validStep(secondStep)) throw new RangeError(stepErrors.second);
 }
 
 /** Minutes or seconds of one hour or minute at the given step. */

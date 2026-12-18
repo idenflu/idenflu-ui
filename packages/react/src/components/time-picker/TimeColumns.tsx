@@ -1,5 +1,6 @@
 import * as React from "react";
-import { pad, stepValues, timeText, type TimeUnit } from "./time-utils";
+import { pad, stepValues, type TimeUnit } from "./time-utils";
+import { useLocale } from "../locale/LocaleProvider";
 
 type TimeColumnsProps = {
   showSeconds: boolean;
@@ -26,6 +27,7 @@ export function TimeColumns({
   onSelect,
   labelId,
 }: TimeColumnsProps) {
+  const text = useLocale().messages.timePicker;
   const units: readonly TimeUnit[] = showSeconds
     ? ["hour", "minute", "second"]
     : ["hour", "minute"];
@@ -67,7 +69,7 @@ export function TimeColumns({
       data-show-seconds={showSeconds || undefined}
     >
       {units.map((unit) => {
-        const label = timeText[unit],
+        const label = text[unit],
           allowed = enabled[unit],
           current = selected[unit];
         const choices =

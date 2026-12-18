@@ -1,4 +1,4 @@
-import type { CalendarText } from "../date-picker/Calendar";
+import type { DateTimePickerMessages, TimePickerMessages } from "../locale/messages";
 import { calendarDate, dateKey } from "../date-picker/date-utils";
 import {
   formatTime,
@@ -7,44 +7,15 @@ import {
   snapSecond,
   stepValues,
   timeOfDay,
-  timeText,
 } from "../time-picker/time-utils";
 
-const calendar: CalendarText = {
-  previousMonth: "이전 달",
-  nextMonth: "다음 달",
-  formatMonth: (year, month) => `${year}년 ${month}월`,
-  formatDay: (year, month, day) => `${year}년 ${month}월 ${day}일`,
-  weekdays: ["일", "월", "화", "수", "목", "금", "토"],
-};
+/** Developer error for invalid min or max props. Screen text comes from LocaleProvider. */
+export const invalidLimitsError =
+  "유효한 날짜·시간 범위를 YYYY-MM-DDTHH:mm[:ss] 형식으로 지정해주세요.";
 
-/** Built-in text of DateTimePicker and DateTimeRangePicker. */
-export const dateTimeText = {
-  calendar,
-  startLabel: "시작 일시",
-  endLabel: "종료 일시",
-  open: "날짜 및 시간 선택 열기",
-  openRange: "기간 및 시간 선택 열기",
-  popup: "날짜 및 시간 선택",
-  rangePopup: "기간 및 시간 선택",
-  endpoints: "수정할 일시",
-  emptyEndpoint: "날짜와 시간 선택",
-  emptySummary: "날짜와 시간을 선택하세요.",
-  emptyStart: "시작 일시 선택",
-  emptyEnd: "종료 일시 선택",
-  previous: "이전",
-  next: "다음",
-  invalid: (showSeconds: boolean) =>
-    `올바른 날짜와 시간을 ${
-      showSeconds ? "YYYY-MM-DD HH:mm:ss" : "YYYY-MM-DD HH:mm"
-    } 형식으로 입력해주세요.`,
-  required: "날짜와 시간을 입력해주세요.",
-  incompleteRange: "시작 일시와 종료 일시를 모두 입력해주세요.",
-  outOfRange: "허용된 날짜와 시간 범위를 확인해주세요.",
-  rangeOrder: "종료 일시는 시작 일시보다 빠를 수 없습니다.",
-  invalidLimits:
-    "유효한 날짜·시간 범위를 YYYY-MM-DDTHH:mm[:ss] 형식으로 지정해주세요.",
-};
+/** Validation text: DateTimePicker messages plus the time step messages. */
+export type DateTimeIssueText = DateTimePickerMessages &
+  Pick<TimePickerMessages, "minuteUnit" | "secondUnit">;
 
 /** YYYY-MM-DDTHH:mm, or with :ss when seconds are shown. */
 export const makeTimeKey = (
@@ -109,16 +80,17 @@ const offSecondStep = (value: Parsed, rules: DateTimeRules) =>
 export function endpointIssue(
   text: string,
   rules: DateTimeRules,
+  messages: DateTimeIssueText,
   mustSelect = false
 ) {
   const parsed = parseDateTime(text, rules.showSeconds);
-  if (text.trim() && !parsed) return dateTimeText.invalid(rules.showSeconds);
-  if (mustSelect && !parsed) return dateTimeText.required;
+  if (text.trim() && !parsed) return messages.invalid(rules.showSeconds);
+  if (mustSelect && !parsed) return messages.required;
   if (parsed && offMinuteStep(parsed, rules))
-    return timeText.minuteUnit(rules.minuteStep);
+    return messages.minuteUnit(rules.minuteStep);
   if (parsed && offSecondStep(parsed, rules))
-    return timeText.secondUnit(rules.secondStep);
-  if (parsed && !withinLimits(parsed.key, rules)) return dateTimeText.outOfRange;
+    return messages.secondUnit(rules.secondStep);
+  if (parsed && !withinLimits(parsed.key, rules)) return messages.outOfRange;
   return "";
 }
 
@@ -126,6 +98,7 @@ export function endpointIssue(
 export function valueIssue(
   pair: readonly [string, string],
   rules: DateTimeRules & { range: boolean; required?: boolean },
+  messages: DateTimeIssueText,
   mustSelect = false
 ) {
   const { range } = rules;
@@ -136,24 +109,24 @@ export function valueIssue(
   const any = (check: (value: Parsed) => boolean) =>
     parsed.some((value) => value && check(value));
   if ((pair[0].trim() && !parsed[0]) || (range && pair[1].trim() && !parsed[1]))
-    return dateTimeText.invalid(rules.showSeconds);
+    return messages.invalid(rules.showSeconds);
   if ((rules.required || mustSelect) && (!parsed[0] || (range && !parsed[1])))
-    return dateTimeText.required;
+    return messages.required;
   if (range && Boolean(parsed[0]) !== Boolean(parsed[1]))
-    return dateTimeText.incompleteRange;
+    return messages.incompleteRange;
   if (any((value) => offMinuteStep(value, rules)))
-    return timeText.minuteUnit(rules.minuteStep);
+    return messages.minuteUnit(rules.minuteStep);
   if (any((value) => offSecondStep(value, rules)))
-    return timeText.secondUnit(rules.secondStep);
+    return messages.secondUnit(rules.secondStep);
   if (any((value) => !withinLimits(value.key, rules)))
-    return dateTimeText.outOfRange;
+    return messages.outOfRange;
   if (
     range &&
     parsed[0] &&
     parsed[1] &&
     comparable(parsed[0].key) > comparable(parsed[1].key)
   )
-    return dateTimeText.rangeOrder;
+    return messages.rangeOrder;
   return "";
 }
 
