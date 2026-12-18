@@ -41,7 +41,11 @@ export interface DateRangePickerProps extends BaseField {
   startLabel?: string;
   endLabel?: string;
   /** Ref to the end input; the standard ref points to the start input. */ endInputRef?: React.Ref<HTMLInputElement>;
-  /** Field style. fill gives the start and end inputs, separator and calendar button one filled background with a transparent border until hover or focus. The calendar keeps its style. Defaults to "default". */
+  /**
+   * Field style. fill gives the start and end inputs, separator and calendar
+   * button one filled background with a transparent border until hover or
+   * focus. The calendar keeps its style. Defaults to "default".
+   */
   variant?: "default" | "fill";
   /** Labels and date formats for this field. startLabel and endLabel win over messages. Missing entries come from LocaleProvider, then Korean. */
   messages?: Partial<DatePickerMessages>;

@@ -8,20 +8,27 @@ import { PopupLayer } from "../../shared/PopupLayer";
 import { useFormReset } from "../../shared/use-form-reset";
 import { useOutsidePress } from "../../shared/use-outside-press";
 import { useValue } from "../../shared/use-value";
-import { Calendar, type CalendarText } from "../date-picker/Calendar";
-import { calendarDate, dateKey } from "../date-picker/date-utils";
+import { Calendar } from "../date-picker/Calendar";
+import { dateKey } from "../date-picker/date-utils";
 import { TimeColumns } from "../time-picker/TimeColumns";
 import {
   assertTimeSteps,
   formatTime,
-  pad,
-  secondBounds,
-  snapSecond,
   stepValues,
-  timeOfDay,
   timeText,
   type TimeUnit,
 } from "../time-picker/time-utils";
+import {
+  comparable,
+  dateTimeText as text,
+  dayCandidates,
+  endpointIssue,
+  makeTimeKey,
+  minuteCandidate,
+  parseDateTime,
+  valueIssue,
+  withinLimits,
+} from "./datetime-utils";
 
 export type DateTimeValue = string | null;
 export type DateTimeRangeValue = readonly [DateTimeValue, DateTimeValue];
@@ -45,7 +52,12 @@ type BaseProps = {
   secondStep?: number;
   "aria-describedby"?: string;
   "aria-invalid"?: React.AriaAttributes["aria-invalid"];
-  /** Field style. fill gives the inputs and popup button one filled background with a transparent border until hover or focus. A range includes its separator. The calendar and time panel keep their style. Defaults to "default". */
+  /**
+   * Field style. fill gives the inputs and popup button one filled background
+   * with a transparent border until hover or focus. A range includes its
+   * separator. The calendar and time panel keep their style. Defaults to
+   * "default".
+   */
   variant?: "default" | "fill";
 };
 export interface DateTimePickerProps extends BaseProps {
@@ -61,44 +73,6 @@ export interface DateTimeRangePickerProps extends BaseProps {
   endLabel?: string;
   /** Ref to the end input; the standard ref points to the start input. */
   endInputRef?: React.Ref<HTMLInputElement>;
-}
-
-const calendarText: CalendarText = {
-  previousMonth: "이전 달",
-  nextMonth: "다음 달",
-  formatMonth: (year, month) => `${year}년 ${month}월`,
-  formatDay: (year, month, day) => `${year}년 ${month}월 ${day}일`,
-  weekdays: ["일", "월", "화", "수", "목", "금", "토"],
-};
-const makeTimeKey = (
-  date: Date,
-  hour: number,
-  minute: number,
-  second: number,
-  showSeconds: boolean
-) => `${dateKey(date)}T${formatTime(hour, minute, second, showSeconds)}`;
-const comparable = (key: string) => (key.length === 16 ? `${key}:00` : key);
-function parseDateTime(text: string, showSeconds: boolean) {
-  const value = text.trim();
-  const match =
-    value.match(
-      /^(\d{4})[-./](\d{1,2})[-./](\d{1,2})[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?$/
-    ) || value.match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?$/);
-  if (!match || (!showSeconds && match[6] !== undefined)) return null;
-  const date = calendarDate(
-    Number(match[1]),
-    Number(match[2]),
-    Number(match[3])
-  );
-  const time = timeOfDay(
-    Number(match[4]),
-    Number(match[5]),
-    Number(match[6] ?? 0),
-    showSeconds
-  );
-  if (!date || !time) return null;
-  const day = dateKey(date);
-  return { ...time, date, day, key: `${day}T${time.key}` };
 }
 
 type WidgetProps = BaseProps & {
@@ -140,8 +114,8 @@ function DateTimeWidget({
   values,
   initial,
   onValuesChange,
-  startLabel = "시작 일시",
-  endLabel = "종료 일시",
+  startLabel = text.startLabel,
+  endLabel = text.endLabel,
   inputRef,
   endInputRef,
   variant = "default",
@@ -149,7 +123,7 @@ function DateTimeWidget({
   assertTimeSteps(minuteStep, secondStep);
   const timeKey = (date: Date, hour: number, minute: number, second = 0) =>
     makeTimeKey(date, hour, minute, second, showSeconds);
-  const parse = (text: string) => parseDateTime(text, showSeconds);
+  const parse = (value: string) => parseDateTime(value, showSeconds);
   const display = (value: DateTimeValue) =>
     value ? parse(value)?.key.replace("T", " ") ?? value : "";
   const toDraft = (values: DateTimeRangeValue): Pair => [
@@ -164,7 +138,7 @@ function DateTimeWidget({
     const parsed = parse(value);
     return parsed
       ? `${parsed.day.replace(/-/g, ".")} (${
-          calendarText.weekdays[parsed.date.getDay()]
+          text.calendar.weekdays[parsed.date.getDay()]
         }) ${formatTime(parsed.hour, parsed.minute, parsed.second, showSeconds)}`
       : empty;
   };
@@ -175,9 +149,7 @@ function DateTimeWidget({
     (max && (!maximum || comparable(maximum.key) !== comparable(max))) ||
     (min && max && comparable(min) > comparable(max))
   )
-    throw new RangeError(
-      "유효한 날짜·시간 범위를 YYYY-MM-DDTHH:mm[:ss] 형식으로 지정해주세요."
-    );
+    throw new RangeError(text.invalidLimits);
 
   const uid = React.useId(),
     base = id || `datetime-${uid}`;
@@ -225,63 +197,11 @@ function DateTimeWidget({
   const previous = React.useRef(values);
   const previousControlled = React.useRef(controlled);
 
-  const validateEndpoint = (value: string, mustSelect = false) => {
-    const parsed = parse(value);
-    if (value.trim() && !parsed)
-      return `올바른 날짜와 시간을 ${
-        showSeconds ? "YYYY-MM-DD HH:mm:ss" : "YYYY-MM-DD HH:mm"
-      } 형식으로 입력해주세요.`;
-    if (mustSelect && !parsed) return "날짜와 시간을 입력해주세요.";
-    if (parsed && parsed.minute % minuteStep !== 0)
-      return timeText.minuteUnit(minuteStep);
-    if (parsed && showSeconds && parsed.second % secondStep !== 0)
-      return timeText.secondUnit(secondStep);
-    if (
-      parsed &&
-      ((min && comparable(parsed.key) < comparable(min)) ||
-        (max && comparable(parsed.key) > comparable(max)))
-    )
-      return "허용된 날짜와 시간 범위를 확인해주세요.";
-    return "";
-  };
-  const validate = (pair: Pair, mustSelect = false) => {
-    const parsed = [parse(pair[0]), range ? parse(pair[1]) : null];
-    if (
-      (pair[0].trim() && !parsed[0]) ||
-      (range && pair[1].trim() && !parsed[1])
-    )
-      return `올바른 날짜와 시간을 ${
-        showSeconds ? "YYYY-MM-DD HH:mm:ss" : "YYYY-MM-DD HH:mm"
-      } 형식으로 입력해주세요.`;
-    if ((required || mustSelect) && (!parsed[0] || (range && !parsed[1])))
-      return "날짜와 시간을 입력해주세요.";
-    if (range && Boolean(parsed[0]) !== Boolean(parsed[1]))
-      return "시작 일시와 종료 일시를 모두 입력해주세요.";
-    if (parsed.some((value) => value && value.minute % minuteStep !== 0))
-      return timeText.minuteUnit(minuteStep);
-    if (
-      showSeconds &&
-      parsed.some((value) => value && value.second % secondStep !== 0)
-    )
-      return timeText.secondUnit(secondStep);
-    if (
-      parsed.some(
-        (value) =>
-          value &&
-          ((min && comparable(value.key) < comparable(min)) ||
-            (max && comparable(value.key) > comparable(max)))
-      )
-    )
-      return "허용된 날짜와 시간 범위를 확인해주세요.";
-    if (
-      range &&
-      parsed[0] &&
-      parsed[1] &&
-      comparable(parsed[0].key) > comparable(parsed[1].key)
-    )
-      return "종료 일시는 시작 일시보다 빠를 수 없습니다.";
-    return "";
-  };
+  const rules = { showSeconds, minuteStep, secondStep, min, max };
+  const validateEndpoint = (value: string, mustSelect = false) =>
+    endpointIssue(value, rules, mustSelect);
+  const validate = (pair: Pair, mustSelect = false) =>
+    valueIssue(pair, { ...rules, range, required }, mustSelect);
   const close = (restore = false) => {
     setOpen(false);
     setSelectionError("");
@@ -384,62 +304,22 @@ function DateTimeWidget({
 
   const minutes = stepValues(minuteStep),
     seconds = stepValues(secondStep);
-  const allowed = (key: string) =>
-    !(
-      (min && comparable(key) < comparable(min)) ||
-      (max && comparable(key) > comparable(max))
-    );
+  const allowed = (key: string) => withinLimits(key, rules);
   const selected = parse(panel[active]);
   const startSelection = range && active === 1 ? parse(panel[0]) : null;
   const selectionDay = selected?.date ?? cursor;
   const preferredHour = selected?.hour ?? startSelection?.hour ?? 0,
     preferredMinute = selected?.minute ?? startSelection?.minute ?? 0,
     preferredSecond = selected?.second ?? startSelection?.second ?? 0;
-  // Each minute contributes at most one candidate, avoiding 86,400 entries per day.
-  const minuteCandidate = (
-    day: Date,
-    hour: number,
-    minute: number,
-    preferred: number
-  ) => {
-    const base = `${dateKey(day)}T${pad(hour)}:${pad(minute)}`;
-    const low =
-      min && comparable(min).slice(0, 16) === base
-        ? Number(comparable(min).slice(17, 19))
-        : 0;
-    const high =
-      max && comparable(max).slice(0, 16) === base
-        ? Number(comparable(max).slice(17, 19))
-        : 59;
-    const bounds = secondBounds(low, high, secondStep, showSeconds);
-    const key = timeKey(
-      day,
-      hour,
-      minute,
-      snapSecond(preferred, bounds, secondStep)
-    );
-    return bounds.first <= bounds.last && allowed(key) ? key : null;
-  };
-  const dayTimes = (day: Date) => {
-    const date = dateKey(day);
-    if ((minimum && date < minimum.day) || (maximum && date > maximum.day))
-      return [];
-    return Array.from({ length: 24 }, (_, hour) =>
-      minutes.map((minute) =>
-        minuteCandidate(day, hour, minute, preferredSecond)
-      )
-    )
-      .flat()
-      .filter((key): key is string => key !== null);
-  };
+  const minuteKey = (day: Date, hour: number, minute: number) =>
+    minuteCandidate(day, hour, minute, preferredSecond, rules);
+  const dayTimes = (day: Date) => dayCandidates(day, preferredSecond, rules);
   const available = dayTimes(selectionDay);
   const availableHours = Array.from({ length: 24 }, (_, index) => index).filter(
     (hour) => available.some((value) => Number(value.slice(11, 13)) === hour)
   );
   const availableMinutes = minutes.filter(
-    (minute) =>
-      minuteCandidate(selectionDay, preferredHour, minute, preferredSecond) !==
-      null
+    (minute) => minuteKey(selectionDay, preferredHour, minute) !== null
   );
   const availableSeconds = seconds.filter((second) =>
     allowed(timeKey(selectionDay, preferredHour, preferredMinute, second))
@@ -473,12 +353,7 @@ function DateTimeWidget({
       const key = timeKey(selectionDay, preferredHour, preferredMinute, number);
       if (allowed(key)) updatePanel(key);
     } else if (kind === "minute") {
-      const key = minuteCandidate(
-        selectionDay,
-        preferredHour,
-        number,
-        preferredSecond
-      );
+      const key = minuteKey(selectionDay, preferredHour, number);
       if (key) updatePanel(key);
     } else {
       const candidates = available.filter(
@@ -606,7 +481,7 @@ function DateTimeWidget({
       className="idsField-action"
       type="button"
       disabled={disabled || readOnly}
-      aria-label={range ? "기간 및 시간 선택 열기" : "날짜 및 시간 선택 열기"}
+      aria-label={range ? text.openRange : text.open}
       aria-haspopup="dialog"
       aria-expanded={open}
       aria-controls={`${base}-popup`}
@@ -710,13 +585,13 @@ function DateTimeWidget({
             id={`${base}-popup`}
             role="dialog"
             tabIndex={-1}
-            aria-label={range ? "기간 및 시간 선택" : "날짜 및 시간 선택"}
+            aria-label={range ? text.rangePopup : text.popup}
           >
             {range && (
               <div
                 className="idsDateTimePicker-rangeTabs"
                 role="group"
-                aria-label="수정할 일시"
+                aria-label={text.endpoints}
               >
                 {([0, 1] as const).map((endpoint) => (
                   <button
@@ -735,7 +610,7 @@ function DateTimeWidget({
                     <strong>
                       {panel[endpoint]
                         ? display(panel[endpoint])
-                        : "날짜와 시간 선택"}
+                        : text.emptyEndpoint}
                     </strong>
                   </button>
                 ))}
@@ -745,7 +620,7 @@ function DateTimeWidget({
               <div className="idsDateTimePicker-calendar">
                 <Calendar
                   id={base}
-                  text={calendarText}
+                  text={text.calendar}
                   cursor={cursor}
                   onCursorChange={(date) => setCursor(clampDay(date))}
                   selected={[first, last]}
@@ -787,17 +662,17 @@ function DateTimeWidget({
               <div className="idsDateTimePicker-summary" aria-live="polite">
                 {range ? (
                   <>
-                    <span>{summary(panel[0], "시작 일시 선택")}</span>
-                    <span> ~ {summary(panel[1], "종료 일시 선택")}</span>
+                    <span>{summary(panel[0], text.emptyStart)}</span>
+                    <span> ~ {summary(panel[1], text.emptyEnd)}</span>
                   </>
                 ) : (
-                  summary(panel[0], "날짜와 시간을 선택하세요.")
+                  summary(panel[0], text.emptySummary)
                 )}
               </div>
               <div className="idsDateTimePicker-actions">
                 {range && active === 1 && (
                   <Button variant="ghost" onClick={() => switchEndpoint(0)}>
-                    이전
+                    {text.previous}
                   </Button>
                 )}
                 <Button
@@ -814,7 +689,7 @@ function DateTimeWidget({
                     range && active === 0 ? switchEndpoint(1) : confirm()
                   }
                 >
-                  {range && active === 0 ? "다음" : timeText.confirm}
+                  {range && active === 0 ? text.next : timeText.confirm}
                 </Button>
               </div>
             </div>
