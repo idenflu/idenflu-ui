@@ -5,7 +5,7 @@ import { TemporalFieldFormExample } from "../../../temporal-field-form-example";
 import { DateBindingExample } from "./binding-example";
 import { DatePickerVariantDemo } from "./variant-demo";
 import { DatePickerLocaleDemo } from "./locale-demo";
-import { Grid, DatePicker, DateRangePicker } from "@idenflu/idf-ui-react";
+import { CodeBlock, Grid, DatePicker, DateRangePicker } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
 
@@ -35,6 +35,19 @@ export function DateDemos() {
             helperText="2026년 11월 안에서 선택합니다."
           />
         </Grid>
+        <CodeBlock
+          code={`<DatePicker label="날짜" helperText="YYYY-MM-DD 또는 숫자 8자리로 입력해주세요." />
+<DatePicker
+  label="범위 제한 날짜"
+  min="2026-11-01"
+  max="2026-11-30"
+  defaultValue="2026-11-02"
+  helperText="2026년 11월 안에서 선택합니다."
+/>`}
+          language="tsx"
+          copy
+          aria-label="날짜 선택 코드"
+        />
       </Section>
       <Section
         title="기간 선택"
@@ -56,6 +69,13 @@ export function DateDemos() {
             defaultValue={["2026-11-02", "2026-11-06"]}
           />
         </Grid>
+        <CodeBlock
+          code={`<DateRangePicker label="기간" helperText="시작일과 종료일을 선택하세요." />
+<DateRangePicker label="선택된 기간" defaultValue={["2026-11-02", "2026-11-06"]} />`}
+          language="tsx"
+          copy
+          aria-label="기간 선택 코드"
+        />
       </Section>
       <Section title="입력 상태">
         <Grid
@@ -78,6 +98,15 @@ export function DateDemos() {
           />
           <DateRangePicker label="비활성 기간" disabled />
         </Grid>
+        <CodeBlock
+          code={`<DatePicker label="읽기 전용 날짜" defaultValue="2026-11-02" readOnly />
+<DatePicker label="비활성 날짜" disabled />
+<DateRangePicker label="읽기 전용 기간" defaultValue={["2026-11-02", "2026-11-06"]} readOnly />
+<DateRangePicker label="비활성 기간" disabled />`}
+          language="tsx"
+          copy
+          aria-label="날짜 입력 상태 코드"
+        />
       </Section>
       <Section title="사이즈">
         <Grid
@@ -108,6 +137,17 @@ export function DateDemos() {
             />
           ))}
         </Grid>
+        <CodeBlock
+          code={`{(["sm", "md", "lg"] as const).map((size) => (
+  <DatePicker key={size} size={size} label={\`\${size.toUpperCase()} 날짜\`} />
+))}
+{(["sm", "md", "lg"] as const).map((size) => (
+  <DateRangePicker key={size} size={size} label={\`\${size.toUpperCase()} 기간\`} />
+))}`}
+          language="tsx"
+          copy
+          aria-label="날짜 선택 크기 코드"
+        />
       </Section>
       <DatePickerVariantDemo />
       <Section
@@ -120,6 +160,31 @@ export function DateDemos() {
       </Section>
       <TemporalFieldFormExample kind="date" />
       <DatePickerLocaleDemo />
+      <Section
+        id="date-usage"
+        className="site-section"
+        title="사용 기준"
+        description="시간 없이 날짜만 다룰 때 DatePicker와 DateRangePicker를 사용합니다. 값은 시간대가 없는 YYYY-MM-DD 문자열입니다."
+      >
+        <dl className="detail-list site-grid-guidelines">
+          <div>
+            <dt>DatePicker</dt>
+            <dd>마감일·생년월일처럼 날짜 하나를 입력할 때 사용합니다.</dd>
+          </div>
+          <div>
+            <dt>DateRangePicker</dt>
+            <dd>조회 기간·휴가 기간처럼 시작일과 종료일을 함께 입력할 때 사용합니다. 폼에는 시작·종료 값을 각각 제출합니다.</dd>
+          </div>
+          <div>
+            <dt>DateTimePicker</dt>
+            <dd>회의·예약처럼 같은 날짜 안에서도 시각이 의미를 가지면 DateTimePicker나 DateTimeRangePicker를 사용합니다.</dd>
+          </div>
+          <div>
+            <dt>TimePicker</dt>
+            <dd>알림 시간·운영 시작 시간처럼 날짜와 관계없이 반복되는 시각에는 TimePicker를 사용합니다.</dd>
+          </div>
+        </dl>
+      </Section>
       <DatePickerAPIReference />
     </>
   );
