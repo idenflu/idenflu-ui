@@ -45,6 +45,12 @@ test('screen settings do not lock document scrolling or trap keyboard navigation
   await page.keyboard.press('Tab');
   expect(await settings(page).evaluate(element=>element.contains(document.activeElement))).toBe(false);
   await trigger(page).focus();
+  // The trigger's tooltip opened after the panel, so the first Escape closes only the tooltip.
+  const tooltip=page.getByRole('tooltip',{name:'화면 조정',exact:true});
+  await expect(tooltip).toBeVisible();
+  await trigger(page).press('Escape');
+  await expect(tooltip).toBeHidden();
+  await expect(settings(page)).toBeVisible();
   await trigger(page).press('Escape');
   await expect(settings(page)).toBeHidden();
 });
