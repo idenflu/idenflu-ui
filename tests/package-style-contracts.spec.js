@@ -195,7 +195,7 @@ test('Segmented uses shared control sizes and semantic states with the public st
       probe.style.color = `var(--${token})`;
       return getComputedStyle(probe).color;
     };
-    const values = {border:color('border'),surface:color('surface-raised'),selected:color('surface-selected'),accent:color('text-accent'),disabled:color('disabled'),disabledText:color('text-disabled'),hover:color('control-bg-hover')};
+    const values = {border:color('border'),surface:color('surface-raised'),selected:color('surface-selected'),accent:color('text-accent'),disabled:color('surface-disabled'),disabledText:color('text-disabled'),hover:color('control-bg-hover')};
     probe.remove();
     return values;
   });

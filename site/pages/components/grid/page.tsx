@@ -57,7 +57,7 @@ function SpacingGrid() {
       <Select label="Grid 간격" value={String(gap)} onValueChange={value => setGap(Number(value) as 2 | 4 | 6 | 8)} options={[2,4,6,8].map(value => ({value:String(value),label:`${value} · 기본 ${value * 4}px`}))} />
       <Select label="Grid 세로 정렬" value={alignment} onValueChange={value => setAlignment(value as typeof alignment)} options={[{value:'stretch',label:'늘이기 · stretch'},{value:'start',label:'시작 · start'},{value:'center',label:'가운데 · center'},{value:'end',label:'끝 · end'}]} />
     </Grid>
-    <Grid id="grid-spacing-preview" columns={{base:1, sm:3}} gap={gap} alignItems={alignment} style={{minHeight:240, padding:'var(--space-04)', background:'var(--surface)', border:'1px solid var(--divider)'}}>
+    <Grid id="grid-spacing-preview" columns={{base:1, sm:3}} gap={gap} alignItems={alignment} style={{minHeight:240, padding:'var(--space-04)', background:'var(--surface)', border:'1px solid var(--border-subtle)'}}>
       <div className="site-example" style={{background:'var(--field-background)'}}><h3 className="site-example-title">간단한 정보</h3><p>프로젝트 12개</p></div>
       <div className="site-example" style={{background:'var(--field-background)'}}><h3 className="site-example-title">요약과 상태</h3><p>이번 주에 4개 프로젝트를 진행하고 있습니다.</p><div><Badge color="primary">진행 중</Badge></div></div>
       <div className="site-example" style={{background:'var(--field-background)'}}><h3 className="site-example-title">다음 일정</h3><p>팀 리뷰</p><p className="site-caption">목요일 오후 2시<br />완료한 작업과 다음 계획을 공유합니다.</p><div><Badge color="warning">검토 필요</Badge></div></div>

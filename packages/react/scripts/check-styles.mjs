@@ -1,11 +1,7 @@
 import { access, readFile, readdir } from "node:fs/promises";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  componentStyles,
-  componentStyleAddons,
-  documentStyleFiles,
-} from "./styles.mjs";
+import { componentStyles, documentStyleFiles } from "./styles.mjs";
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const assetRoot = packageRoot;
@@ -47,6 +43,23 @@ export const undeclaredTokens = [
     kind: "public",
     reason: "Badge type inputs that apps set on the root.",
     names: ["--badge-base-font-size", "--badge-base-line-height"],
+  },
+  {
+    kind: "public",
+    reason: "Badge, Chip and Dialog override hooks. Declaring them would hide app values.",
+    names: [
+      "--badge-bg",
+      "--badge-text",
+      "--badge-fill-bg",
+      "--chip-background",
+      "--chip-border",
+      "--chip-border-hover",
+      "--chip-text",
+      "--chip-pressed-background",
+      "--chip-padding-inline",
+      "--chip-font-size",
+      "--dialog-shadow",
+    ],
   },
   {
     kind: "public",
@@ -98,12 +111,6 @@ export const undeclaredTokens = [
       "--toast-focus",
       "--date-popup-available-height",
     ],
-  },
-  {
-    kind: "compatibility",
-    reason:
-      "Declared only by the deprecated tokens.css; the fallback is the styles.css value.",
-    names: ["--multi-chip-height", "--multi-tag-padding-y"],
   },
 ];
 
@@ -175,8 +182,7 @@ export async function checkPackageStyles({
   assets = assetRoot,
   inputs = componentStyles,
 } = {}) {
-  const componentInputs = [...inputs, ...Object.values(componentStyleAddons)];
-  const publishedInputs = [...componentInputs, ...Object.values(documentStyleFiles)];
+  const publishedInputs = [...inputs, ...Object.values(documentStyleFiles)];
   const expected = new Set(publishedInputs);
   if (expected.size !== publishedInputs.length)
     throw new Error(
@@ -207,8 +213,6 @@ export async function checkPackageStyles({
   // Only the published inputs read every allowance, so a stale entry fails here.
   if (inputs === componentStyles)
     checkUndeclaredTokenUse(sheets.slice(0, inputs.length));
-  // Validate the legacy add-ons separately from the standalone contract.
-  checkStyleTokens(sheets.slice(0, componentInputs.length));
   await checkStyleAssets(sheets, assets);
   return sheets;
 }

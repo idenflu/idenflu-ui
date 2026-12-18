@@ -88,7 +88,7 @@
   --code-punctuation: #393454;
 }
 
-:where(:root[data-theme="dark"]) .idsCodeBlock-default {
+:where([data-theme="dark"]) .idsCodeBlock-default {
   --code-keyword: #c3a4ff;
   --code-function: #89bdff;
   --code-property: #73d4e3;
@@ -98,7 +98,7 @@
   --code-punctuation: #d1d3db;
 }
 
-:where(:root[data-theme="dark"]) .idsCodeBlock-subtle {
+:where([data-theme="dark"]) .idsCodeBlock-subtle {
   --code-keyword: #c4ced7;
   --code-function: #a1c1da;
   --code-property: #aabeca;
@@ -108,7 +108,7 @@
   --code-punctuation: #dadbdd;
 }
 
-:where(:root[data-theme="dark"]) .idsCodeBlock-vivid {
+:where([data-theme="dark"]) .idsCodeBlock-vivid {
   --code-keyword: #ff77b9;
   --code-function: #bc9dff;
   --code-property: #5fc8ff;

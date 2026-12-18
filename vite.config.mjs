@@ -5,7 +5,7 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import { componentStyles, componentStyleAddons, documentStyleFiles } from './packages/react/scripts/styles.mjs';
+import { componentStyles, documentStyleFiles } from './packages/react/scripts/styles.mjs';
 import { componentStyleFiles, documentStyles } from './site/scripts/styles.mjs';
 import { createCompleteExamples } from './site/scripts/complete-examples.mjs';
 import { packageRequire } from './site/scripts/runtime.mjs';
@@ -81,7 +81,7 @@ function siteDevelopment() {
     load(id) {
       if (id !== '\0virtual:site-entry') return;
       const packageStyles = ['normalize.css', ...componentStyleFiles].flatMap(name =>
-        name === 'styles.css' ? componentStyles : [componentStyleAddons[name] ?? documentStyleFiles[name]]);
+        name === 'styles.css' ? componentStyles : [documentStyleFiles[name]]);
       const styles = [...packageStyles.map(name => resolve(pkg, name)), ...documentStyles.map(name => resolve(site, 'styles', name)), resolve(site, 'styles/site.css')];
       return [...styles.map(file => `import ${JSON.stringify(file)};`), `import ${JSON.stringify(resolve(site, 'app.tsx'))};`].join('\n');
     },
@@ -133,7 +133,7 @@ export default defineConfig({
       { find: '@idenflu/idf-ui-react/icons', replacement: resolve(pkg, 'src/icons/index.ts') },
       { find: '@idenflu/idf-ui-react/package.json', replacement: resolve(pkg, 'package.json') },
       { find: /^@idenflu\/idf-ui-react$/, replacement: resolve(pkg, 'src/index.ts') },
-      ...['styles.css', ...Object.keys(componentStyleAddons), ...Object.keys(documentStyleFiles)].map(name => ({
+      ...['styles.css', ...Object.keys(documentStyleFiles)].map(name => ({
         find: `@idenflu/idf-ui-react/${name}`,
         replacement: resolve(pkg, 'dist', name),
       })),

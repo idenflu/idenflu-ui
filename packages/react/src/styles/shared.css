@@ -27,6 +27,10 @@
 :root {
   --control-radius: 0;
   --control-base-height: 36px;
+}
+
+/* Control colors follow the theme roles, so a dark area resolves them again. */
+:root, :where([data-theme="dark"]) {
   --control-bg-hover: var(--surface-hover);
   --control-bg-pressed: var(--surface-pressed);
   --control-border: var(--border-strong);

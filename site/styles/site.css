@@ -31,7 +31,7 @@
   margin-block-start: var(--space-02);
 }
 .docs-navigation-tree .idsTree-children {
-  border-inline-start-color: var(--divider);
+  border-inline-start-color: var(--border-subtle);
 }
 .site-app .overview-links {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -103,7 +103,7 @@
 }
 .site-progress-playground {
   min-width: 0;
-  border: 1px solid var(--divider);
+  border: 1px solid var(--border-subtle);
 }
 .site-progress-preview {
   padding: var(--space-06);
@@ -114,7 +114,7 @@
   align-items: center;
   gap: var(--space-04);
   padding: var(--space-03) var(--space-06);
-  border-top: 1px solid var(--divider);
+  border-top: 1px solid var(--border-subtle);
   background: var(--surface);
 }
 .site-progress-controls label,
@@ -304,7 +304,7 @@
   align-content: start;
   gap: var(--space-04);
   padding: var(--space-05);
-  border: 1px solid var(--divider);
+  border: 1px solid var(--border-subtle);
 }
 .site-field-grid > .site-example,
 .site-size-grid > .site-example,
@@ -395,7 +395,7 @@
 .site-tree-sample {
   max-width: 360px;
   padding: var(--space-03);
-  border: 1px solid var(--divider);
+  border: 1px solid var(--border-subtle);
 }
 .site-app .site-tree-sample .idsTree-root {
   max-width: none;
@@ -414,8 +414,8 @@
 }
 .site-inverse {
   padding: var(--space-05);
-  background: var(--canvas-inverse);
-  color: var(--text-inverse);
+  background: var(--surface-inverse);
+  color: var(--text-on-color);
 }
 .site-section .type-specimen {
   font-size: calc(var(--font-size-base) + 82px);
@@ -443,7 +443,7 @@
   grid-template-columns: 112px minmax(0, 1fr);
   gap: var(--space-04);
   padding-block: var(--space-03);
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--border-subtle);
 }
 .site-section .detail-list dt {
   color: var(--text-secondary);
@@ -484,7 +484,7 @@
   margin-top: var(--space-05);
   padding: var(--space-04);
   background: var(--surface);
-  border: 1px solid var(--divider);
+  border: 1px solid var(--border-subtle);
 }
 .site-processing-state {
   display: grid;
@@ -501,7 +501,7 @@
 }
 .site-processing-visual.is-complete {
   border-radius: 50%;
-  background: var(--success-surface);
+  background: var(--success-lightest);
   color: var(--success);
 }
 .site-processing-visual.is-complete .idsIcon-root {
@@ -546,7 +546,7 @@
 }
 .site-drawer-options > div {
   padding-block: var(--space-04);
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--border-subtle);
 }
 .site-drawer-options > div:first-child {
   padding-top: 0;
@@ -602,7 +602,7 @@
   gap: var(--space-02);
   min-width: 0;
   padding: var(--space-03);
-  border: 1px solid var(--divider);
+  border: 1px solid var(--border-subtle);
 }
 .site-icon-expansion-list code {
   max-width: 100%;
@@ -750,7 +750,7 @@
   height: 100%;
   min-height: 100px;
   padding: var(--space-02);
-  border: 1px solid var(--divider);
+  border: 1px solid var(--border-subtle);
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -800,7 +800,7 @@
   gap: var(--space-04);
   min-width: 0;
   padding-block: var(--space-04);
-  border-top: 1px solid var(--divider);
+  border-top: 1px solid var(--border-subtle);
 }
 .site-icon-pair {
   display: grid;
@@ -1131,7 +1131,7 @@
 }
 .site-grid-reference-notes > div {
   padding-block: var(--space-03);
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--border-subtle);
 }
 .site-convenience-api-table {
   min-width: 0;
@@ -1186,7 +1186,7 @@
   min-width: 0;
   min-height: 300px;
   padding: var(--space-04);
-  border: 1px solid var(--divider);
+  border: 1px solid var(--border-subtle);
 }
 .site-convenience-icon-sizes {
   display: flex;
@@ -1267,7 +1267,7 @@
   gap: var(--space-03);
   min-width: 0;
   padding-block: var(--space-05);
-  border-top: 1px solid var(--divider);
+  border-top: 1px solid var(--border-subtle);
 }
 .icon-catalog li > span:last-child {
   color: var(--text-secondary);

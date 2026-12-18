@@ -49,7 +49,7 @@ npm install @idenflu/idf-ui-react
 
 ## 사용
 
-앱 진입점에서 `@idenflu/idf-ui-react/styles.css`를 불러옵니다. 이 파일에는 컴포넌트 스타일, 공통 색상·간격 변수, 폰트가 들어 있습니다. 기존 앱의 호환성을 위해 `base.css`, `tokens.css`, `fields.css`, `theme.css`, `reset.css`는 개별 경로에서 계속 제공합니다.
+앱 진입점에서 `@idenflu/idf-ui-react/styles.css`를 불러옵니다. 이 파일에는 컴포넌트 스타일, 공통 색상·간격 변수, 폰트가 들어 있습니다. 브라우저 기본 스타일을 맞추려면 선택 사항인 `normalize.css`를 그보다 먼저 불러옵니다. `base.css`, `tokens.css`, `fields.css`, `theme.css`, `reset.css`는 0.18.0에서 제거했으므로 import를 지웁니다.
 
 ```tsx
 import '@idenflu/idf-ui-react/styles.css';
@@ -76,7 +76,7 @@ import '@idenflu/idf-ui-react/styles.css';
 
 ### 스타일 조정
 
-앱의 재정의 CSS는 패키지 스타일을 모두 불러온 뒤에 적용합니다. 다크 테마는 문서 루트에 `data-theme="dark"`를 설정하고, 스크롤바 같은 브라우저 UI도 맞추려면 앱 CSS에서 `color-scheme`을 함께 지정합니다([다크 테마 적용](https://github.com/idenflu/idenflu-ui/blob/main/docs/guides/consumer-guide.md#다크-테마-적용)). 패키지는 공개 CSS 변수를 기본값과 함께 읽기만 하므로 `:root`에 지정하면 앱 전체, 상위 요소에 지정하면 그 영역, `className`에 지정하면 해당 컴포넌트에만 적용됩니다. `!important`나 내부 클래스 선택자는 필요하지 않습니다.
+앱의 재정의 CSS는 패키지 스타일을 모두 불러온 뒤에 적용합니다. 다크 테마는 문서 루트나 다크로 표시할 영역에 `data-theme="dark"`를 설정하고, 스크롤바 같은 브라우저 UI도 맞추려면 앱 CSS에서 `color-scheme`을 함께 지정합니다([다크 테마 적용](https://github.com/idenflu/idenflu-ui/blob/main/docs/guides/consumer-guide.md#다크-테마-적용)). 패키지는 공개 CSS 변수를 기본값과 함께 읽기만 하므로 `:root`에 지정하면 앱 전체, 상위 요소에 지정하면 그 영역, `className`에 지정하면 해당 컴포넌트에만 적용됩니다. `!important`나 내부 클래스 선택자는 필요하지 않습니다.
 
 ```tsx
 import '@idenflu/idf-ui-react/styles.css';
@@ -90,7 +90,7 @@ import './overrides.css';
   --focus: #6d28d9;      /* 키보드 포커스 링 */
 }
 
-:root[data-theme="dark"] {
+[data-theme="dark"] {
   --focus: #c4b5fd;
 }
 

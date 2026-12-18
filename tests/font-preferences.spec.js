@@ -7,7 +7,7 @@ for (const prefix of ['', '/dist']) {
     page.on('response', response => { if (response.status() >= 400 && /\.woff2(?:$|\?)/.test(response.url())) failedFonts.push(response.url()); });
     await page.goto(`${prefix}/index.html#/foundations/typography`);
     await expect(page.locator('.type-name')).toHaveText('Pretendard');
-    await expect(page.locator('body')).toHaveCSS('font-family', /^Pretendard,/);
+    await expect(page.locator('body')).toHaveCSS('font-family', /^"Pretendard Variable",/);
     await page.getByRole('button',{name:'화면 조정',exact:true}).click();
     const picker = page.getByRole('combobox',{name:/^글꼴:/});
     await expect(picker).toBeFocused();
@@ -25,7 +25,7 @@ for (const prefix of ['', '/dist']) {
     });
     expect(loaded.length).toBeGreaterThan(0);
     expect(loaded.every(face=>face.family==='Wanted Sans Variable'&&face.status==='loaded')).toBe(true);
-    expect(await page.evaluate(()=>window.IdenfluPreferences.cssText())).toContain('--font-family-body: "Wanted Sans Variable", Pretendard,');
+    expect(await page.evaluate(()=>window.IdenfluPreferences.cssText())).toContain('--font-family-body: "Wanted Sans Variable", "Pretendard Variable",');
     expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).fontFamily,storageKey)).toBe('wanted-sans');
     await page.reload();
     await expect(page.locator('.type-name')).toHaveText('Wanted Sans');
@@ -36,7 +36,7 @@ for (const prefix of ['', '/dist']) {
     await expect(picker).toHaveAccessibleName('글꼴: Wanted Sans');
     await page.locator('#site-settings-dialog').getByRole('button',{name:'초기화',exact:true}).click();
     await expect(picker).toHaveAccessibleName('글꼴: Pretendard');
-    await expect(page.locator('body')).toHaveCSS('font-family', /^Pretendard,/);
+    await expect(page.locator('body')).toHaveCSS('font-family', /^"Pretendard Variable",/);
     expect(await page.evaluate(key=>localStorage.getItem(key),storageKey)).toBeNull();
     expect(failedFonts).toEqual([]);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth)).toBe(false);
@@ -56,7 +56,7 @@ test('font selection and reset synchronize to another open document without losi
     expect(await other.evaluate(()=>window.IdenfluPreferences.get())).toMatchObject({fontFamily:'wanted-sans',fontSize:16,lineHeight:26});
     await other.evaluate(()=>window.IdenfluPreferences.reset());
     await expect(page.getByRole('combobox',{name:/^글꼴:/})).toHaveAccessibleName('글꼴: Pretendard');
-    await expect(page.locator('body')).toHaveCSS('font-family', /^Pretendard,/);
+    await expect(page.locator('body')).toHaveCSS('font-family', /^"Pretendard Variable",/);
     expect(await page.evaluate(()=>window.IdenfluPreferences.get())).toMatchObject({fontFamily:'pretendard',fontSize:14,lineHeight:22});
   } finally { await other.close(); }
 });

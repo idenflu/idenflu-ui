@@ -213,10 +213,10 @@ test('Button tokens set the default, hover, pressed and outline colors without r
     expect((await paint(scope(page, 'individual').locator('#outsideBadge'))).color, `${theme} Badge outside Buttons`).toBe(onColor);
 
     // Disabled keeps the shared disabled colors even when the tokens are set.
-    const tokens = await resolve(scope(page, 'individual'), ['disabled', 'text-disabled', 'primary', 'secondary', 'text']);
-    expect(await paint(button(page, 'individual', '브랜드 비활성')), `${theme} brand disabled`).toMatchObject({background:tokens.disabled, color:tokens['text-disabled']});
+    const tokens = await resolve(scope(page, 'individual'), ['surface-disabled', 'text-disabled', 'primary', 'secondary', 'text']);
+    expect(await paint(button(page, 'individual', '브랜드 비활성')), `${theme} brand disabled`).toMatchObject({background:tokens['surface-disabled'], color:tokens['text-disabled']});
     // The filled secondary label now follows the disabled color like every other disabled Button.
-    expect(await paint(button(page, 'global', '보조 비활성')), `${theme} secondary disabled`).toMatchObject({background:tokens.disabled, color:tokens['text-disabled']});
+    expect(await paint(button(page, 'global', '보조 비활성')), `${theme} secondary disabled`).toMatchObject({background:tokens['surface-disabled'], color:tokens['text-disabled']});
     expect(await paint(button(page, 'global', '보조')), `${theme} secondary enabled`).toMatchObject({background:tokens.secondary, color:tokens.text});
     // Buttons without the class keep the package fill.
     expect((await paint(button(page, 'global', '저장'))).background, `${theme} other Buttons`).toBe(tokens.primary);

@@ -23,7 +23,7 @@
 | 문서 | 용도 |
 | --- | --- |
 | [로컬 개발](development/local-development.md) | 의존성·개발 서버·로컬 예제·소스 파일 구성 |
-| [Deprecated 스타일](development/deprecated-styles.md) | 제거 예정 CSS 산출물과 개발 참조에서 제외하는 파일 |
+| [제거한 스타일](development/deprecated-styles.md) | 0.18.0에서 제거한 단독 CSS와 대체 참조 |
 | [검사와 CI](development/testing.md) | 로컬 전체 검사·브라우저 환경 태그·main 핵심 검사와 배포 검증 |
 | [배포와 패키지 게시](development/deployment.md) | 정적 빌드·GitHub Pages·React 패키지 게시 |
 | [커밋 메시지](development/commit-messages.md) | 커밋 제목·본문 형식과 작성 언어 |

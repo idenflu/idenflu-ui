@@ -143,7 +143,7 @@ test('published Badge styles match the docs site and expand safely with larger p
   await expectSize(page.locator('[data-fixture-nested="sm"] .idsBadge-root'), 'sm');
   await expectSize(page.locator('[data-fixture-nested="lg"] .idsBadge-root'), 'lg');
   expect(await page.evaluate(() => ['html', '[data-fixture-scope]', '[data-fixture-nested="lg"]'].map(selector =>
-    getComputedStyle(document.querySelector(selector)).getPropertyValue('--badge-height')))).toEqual(['', '', '']);
+    getComputedStyle(document.querySelector(selector)).getPropertyValue('--_badge-height')))).toEqual(['', '', '']);
   await page.locator('html').evaluate(element => {
     element.style.setProperty('--badge-base-font-size', '20px');
     element.style.setProperty('--badge-base-line-height', '32px');

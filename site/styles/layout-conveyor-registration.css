@@ -3,7 +3,7 @@
 .cv-registration-form { min-width:0; }
 .cv-registration-main { display:grid; grid-template-columns:minmax(0,1fr) minmax(220px,280px); gap:var(--space-06); align-items:start; }
 .cv-registration-panel { min-width:0; border:1px solid var(--border); background:var(--field-background); }
-.cv-registration-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:var(--space-03); padding:var(--space-06); border-bottom:1px solid var(--divider); }
+.cv-registration-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:var(--space-03); padding:var(--space-06); border-bottom:1px solid var(--border-subtle); }
 .cv-registration-heading > div { min-width:0; }
 .cv-registration-heading > div > span { color:var(--text-secondary); font-size:var(--font-size-caption); letter-spacing:.7px; }
 .cv-registration-heading h2 { margin:var(--space-01) 0 var(--space-02); font-size:var(--font-size-title); line-height:var(--line-height-title); font-weight:var(--font-weight-semibold); }
@@ -12,14 +12,14 @@
 .cv-registration-fields { display:grid; gap:var(--space-06); padding:var(--space-06); }
 .cv-registration-initial-status { display:flex; align-items:flex-start; gap:var(--space-02); padding:var(--space-03); color:var(--text-secondary); background:var(--surface); font-size:var(--font-size-caption); line-height:var(--line-height-caption); }
 .cv-registration-initial-status > .idsIcon-root { flex:none; margin-top:2px; }
-.cv-registration-error { display:flex; align-items:flex-start; gap:var(--space-02); margin:var(--space-05) var(--space-06) 0; padding:var(--space-03); border-inline-start:2px solid var(--danger); color:var(--danger-text); background:var(--danger-surface); font-size:var(--font-size-body); line-height:var(--line-height-body); }
+.cv-registration-error { display:flex; align-items:flex-start; gap:var(--space-02); margin:var(--space-05) var(--space-06) 0; padding:var(--space-03); border-inline-start:2px solid var(--danger); color:var(--text-danger); background:var(--danger-lightest); font-size:var(--font-size-body); line-height:var(--line-height-body); }
 .cv-registration-error .idsIcon-root { flex:none; margin-top:2px; }
 .cv-registration-summary { min-width:0; padding:var(--space-05); border:1px solid var(--border); background:var(--surface); }
-.cv-registration-summary-icon { display:flex; align-items:center; justify-content:center; width:44px; height:44px; margin-bottom:var(--space-04); color:var(--primary); background:var(--selected-surface); }
+.cv-registration-summary-icon { display:flex; align-items:center; justify-content:center; width:44px; height:44px; margin-bottom:var(--space-04); color:var(--primary); background:var(--surface-selected); }
 .cv-registration-summary-kicker { color:var(--text-secondary); font-size:var(--font-size-caption); letter-spacing:.8px; }
 .cv-registration-summary > h2 { margin:var(--space-02) 0 var(--space-01); font-size:var(--font-size-title); line-height:var(--line-height-title); font-weight:var(--font-weight-semibold); overflow-wrap:anywhere; }
 .cv-registration-summary > p { color:var(--text-secondary); font-size:var(--font-size-caption); line-height:var(--line-height-caption); overflow-wrap:anywhere; }
-.cv-registration-summary > dl { display:grid; gap:var(--space-04); padding:var(--space-05) 0; margin:var(--space-05) 0; border-top:1px solid var(--divider); border-bottom:1px solid var(--divider); }
+.cv-registration-summary > dl { display:grid; gap:var(--space-04); padding:var(--space-05) 0; margin:var(--space-05) 0; border-top:1px solid var(--border-subtle); border-bottom:1px solid var(--border-subtle); }
 .cv-registration-summary dl > div { display:flex; align-items:start; justify-content:space-between; gap:var(--space-03); }
 .cv-registration-summary dt { flex:none; color:var(--text-secondary); font-size:var(--font-size-caption); }
 .cv-registration-summary dd { margin:0; text-align:end; font-size:var(--font-size-body); line-height:var(--line-height-body); overflow-wrap:anywhere; }
@@ -36,7 +36,7 @@
 .cv-registration-unit-number { display:inline-flex; flex:none; align-items:center; justify-content:center; width:28px; height:28px; color:var(--text-secondary); background:var(--surface); font-size:var(--font-size-caption); }
 .cv-registration-add { width:100%; justify-content:center; min-height:var(--control-height); }
 .cv-registration-review { display:grid; gap:var(--space-06); padding:var(--space-06); }
-.cv-registration-review > section + section { padding-top:var(--space-05); border-top:1px solid var(--divider); }
+.cv-registration-review > section + section { padding-top:var(--space-05); border-top:1px solid var(--border-subtle); }
 .cv-registration-review-title { display:flex; align-items:center; justify-content:space-between; gap:var(--space-03); margin-bottom:var(--space-05); }
 .cv-registration-review-title h3 { font-size:var(--font-size-body); font-weight:var(--font-weight-semibold); }
 .cv-registration-review-title h3 > span { margin-inline-start:var(--space-01); color:var(--text-secondary); font-weight:400; }
@@ -51,7 +51,7 @@
 .cv-registration-review-units > li > div { min-width:0; }
 .cv-registration-review-units strong { font-size:var(--font-size-body); font-weight:var(--font-weight-medium); overflow-wrap:anywhere; }
 .cv-registration-review-units p { margin-top:var(--space-01); color:var(--text-secondary); font-size:var(--font-size-caption); line-height:var(--line-height-caption); }
-.cv-registration-actions { display:flex; align-items:center; justify-content:space-between; gap:var(--space-04); margin-top:var(--space-06); padding:var(--space-04) 0; border-top:1px solid var(--divider); }
+.cv-registration-actions { display:flex; align-items:center; justify-content:space-between; gap:var(--space-04); margin-top:var(--space-06); padding:var(--space-04) 0; border-top:1px solid var(--border-subtle); }
 .cv-registration-actions > div { display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:var(--space-03); }
 .cv-registration-actions > div > span { color:var(--text-secondary); font-size:var(--font-size-caption); }
 @media (max-width:1200px) {

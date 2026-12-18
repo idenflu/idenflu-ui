@@ -451,10 +451,10 @@ test('Table and DataGrid share selected, selected-hover and hover rows across pi
 });
 
 test('app selection colors still reach lists, tables, Segmented and Pagination', {tag:'@theme'}, async ({page}, testInfo) => {
-  // Light apps set the shared roles; dark apps set the selected surface that the dark roles read, as derived Primary colors do.
+  // Apps set the same selected roles in both themes, as derived Primary colors do.
   const appCss = `
     :root:not([data-theme="dark"]) { --surface-selected:rgb(232, 244, 226); --surface-selected-hover:rgb(214, 234, 206); }
-    :root[data-theme="dark"] { --selected-surface:rgb(46, 32, 74); --surface-selected-hover:rgb(64, 44, 104); }
+    :root[data-theme="dark"] { --surface-selected:rgb(46, 32, 74); --surface-selected-hover:rgb(64, 44, 104); }
   `;
   const markup = renderToStaticMarkup(h(React.Fragment, null,
     h(C.SelectableList, {'aria-label':'프로젝트'}, h(C.SelectableListItem, {'aria-current':true}, '현재 프로젝트')),
@@ -559,7 +559,7 @@ test('Segmented and Pagination keep the current value apart from hover and focus
   await expect.poll(() => disabledGroup.evaluate(element => getComputedStyle(element).backgroundColor))
     .toEqual(await disabledGroup.evaluate(element => {
       const probe = document.createElement('span');
-      probe.style.color = 'var(--disabled)';
+      probe.style.color = 'var(--surface-disabled)';
       element.append(probe);
       const color = getComputedStyle(probe).color;
       probe.remove();

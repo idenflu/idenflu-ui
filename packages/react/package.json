@@ -41,11 +41,6 @@
     },
     "./styles.css": "./dist/styles.css",
     "./normalize.css": "./dist/normalize.css",
-    "./base.css": "./dist/base.css",
-    "./tokens.css": "./dist/tokens.css",
-    "./fields.css": "./dist/fields.css",
-    "./theme.css": "./dist/theme.css",
-    "./reset.css": "./dist/reset.css",
     "./assets/*": "./dist/assets/*",
     "./package.json": "./package.json"
   },

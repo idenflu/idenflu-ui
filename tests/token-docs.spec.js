@@ -45,15 +45,6 @@ test('the default color table matches styles.css in both themes', async ({ page 
   }
 });
 
-test('the compatibility table matches apps that still import tokens.css with styles.css', async ({ page }) => {
-  const table = rows('token-colors');
-  const colors = await computedColors(page, ['styles.css', 'tokens.css'], table.map(row => row.token));
-  for (const { token, light, dark } of table) {
-    expect.soft(colors.light[token], `${token} light`).toBe(light);
-    expect.soft(colors.dark[token], `${token} dark`).toBe(dark);
-  }
-});
-
 test('the layer, motion and shadow table matches styles.css in both themes', async ({ page }) => {
   const table = rows('style-scales');
   expect(table.length).toBeGreaterThan(10);
