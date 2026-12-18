@@ -19,6 +19,11 @@ export function designSystem(root) {
       throw new Error(`paths.${key} 경로가 저장소 밖을 가리킵니다.`);
     }
   }
+  const { devServer } = config;
+  if (devServer !== undefined && (typeof devServer?.command !== 'string' || !devServer.command
+    || typeof devServer.url !== 'string' || !/^https?:\/\//.test(devServer.url))) {
+    throw new Error('devServer에는 command와 http(s) url을 지정하세요.');
+  }
   const result = { ...config };
   if (paths.package) {
     const pkg = JSON.parse(readFileSync(resolve(base, paths.package), 'utf8'));

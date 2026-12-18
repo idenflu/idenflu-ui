@@ -22,16 +22,17 @@ Claude Code에서는 같은 이름 앞에 `/`를 붙입니다. 예를 들어 `/d
 node scripts/design-system.mjs
 ```
 
-`paths`에는 저장소 루트 기준으로 실제 존재하는 경로를 적습니다. 등록한 경로는 조회할 때 검증합니다. 설정을 바꾸면 위 명령으로 결과를 확인하고 `node --test tests/design-system-skills.test.mjs`를 실행합니다.
+`paths`에는 저장소 루트 기준으로 실제 존재하는 경로를 적습니다. 등록한 경로는 조회할 때 검증합니다. 설정을 바꾸면 위 명령으로 결과를 확인하고 `node --test tests/design-system-skills.test.mjs`를 실행합니다. 이 검사는 스킬 본문이 언급한 `paths`·`commands`·`devServer` 항목이 설정에 있는지도 확인하므로, 설정 이름을 바꾸면 스킬 본문도 함께 고칩니다.
 
 | 설정 | 용도 |
 | --- | --- |
 | `name`, `paths` | 필수 항목입니다. 표시 이름과 하나 이상의 참조 경로를 지정합니다. |
 | `framework`, `themes` | 구현 환경과 확인할 테마를 지정합니다. |
+| `devServer.command`, `devServer.url` | 실제 화면을 확인할 개발 서버 명령과 주소입니다. 주소 뒤에 `paths.routes`의 경로를 붙여 엽니다. |
 | `paths.package`, `styleEntry` | package.json에서 패키지명과 버전을 읽습니다. 스타일 공개 경로를 지정하면 exports에 등록되어 있는지 확인합니다. |
 | `paths.entry`, `components`, `styleInputs`, `foundations` | 공개 API와 컴포넌트, 활성 스타일 입력, 디자인 원칙을 찾습니다. |
 | `paths.site`, `routes`, `pages`, `apiCheck` | 예제와 페이지 등록, API 검사 위치를 찾습니다. |
-| `paths.componentGuide`, `docsGuide`, `consumerGuide`, `testing` | 각 작업에서 참조할 프로젝트 지침을 연결합니다. |
+| `paths.componentGuide`, `excludedStyles`, `docsGuide`, `consumerGuide`, `testing`, `commitGuide` | 각 작업에서 참조할 프로젝트 지침을 연결합니다. |
 | `commands` | 빌드와 검사 명령을 기록합니다. 조회 도구가 명령을 실행하지 않습니다. |
 
 ## 외부 앱에서 사용

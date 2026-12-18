@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
@@ -29,6 +29,20 @@ test('the repository profile resolves its sources and published package identity
   for (const path of Object.values(system.paths)) assert.ok(existsSync(join(root, path)), path);
 });
 
+test('settings named in the skill instructions exist in the repository profile', () => {
+  const system = designSystem(root);
+  const groups = { paths: system.paths, commands: system.commands, devServer: system.devServer };
+  const known = new Set([...Object.keys(system), ...Object.values(groups).flatMap(group => Object.keys(group ?? {}))]);
+  const skills = join(root, '.agents/skills');
+  for (const name of readdirSync(skills)) {
+    const text = readFileSync(join(skills, name, 'SKILL.md'), 'utf8');
+    for (const [, group, key] of text.matchAll(/\b(paths|commands|devServer)\.([A-Za-z]+)/g)) {
+      assert.ok(Object.hasOwn(groups[group] ?? {}, key), `${name}: ${group}.${key}`);
+    }
+    for (const [, key] of text.matchAll(/`([a-z][A-Za-z]+)`/g)) assert.ok(known.has(key), `${name}: ${key}`);
+  }
+});
+
 test('the profile is read from the repository root as written', t => {
   const dir = workspace(t);
   assert.throws(() => designSystem(dir), { code: 'ENOENT' });
@@ -45,6 +59,8 @@ test('invalid system paths and unavailable style exports fail early', t => {
   json(join(dir, 'package.json'), { name: 'sample', exports: { '.': './index.js' } });
   json(profile, { name: 'sample', paths: { package: 'package.json' }, styleEntry: './ui.css' });
   assert.throws(() => designSystem(dir), /ui\.css/);
+  json(profile, { name: 'sample', paths: { package: 'package.json' }, devServer: { command: 'npm run dev', url: 'localhost:4173' } });
+  assert.throws(() => designSystem(dir), /devServer/);
 });
 
 test('ds-use works independently and finds the nearest installed version without loading it', t => {
