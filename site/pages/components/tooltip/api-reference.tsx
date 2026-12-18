@@ -7,7 +7,7 @@ export function APIReference() {
       id="tooltip-api"
       numbered={false}
       title="Tooltip API"
-      description={"트리거에 포커스하거나 포인터를 올리면 보조 설명을 표시합니다. 설명은 트리거의 접근 가능한 이름을 보완합니다."}
+      description={"트리거에 포커스하거나 포인터를 올리면 보조 설명을 표시합니다. 설명은 트리거의 접근 가능한 이름을 보완합니다. Escape는 열린 툴팁을 먼저 닫고, 다음 Escape부터 툴팁을 감싼 Dialog나 팝업을 닫습니다."}
     >
       <ReferenceTable
         label="Tooltip 속성"

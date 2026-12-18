@@ -617,7 +617,7 @@ function pickerToUtc(value: string | null): string | null {
 
 ## 중첩 팝업
 
-중첩된 `Dialog`·`Drawer`·`Popover`·`DropdownMenu`·`Select`·날짜 팝업에서는 Escape가 가장 위의 팝업부터 한 단계씩 닫고 해당 트리거로 포커스를 돌려줍니다. 내부 입력이 Escape의 기본 동작을 취소하면 팝업은 유지됩니다.
+중첩된 `Dialog`·`Drawer`·`Popover`·`DropdownMenu`·`Select`·날짜 팝업에서는 Escape가 가장 위의 팝업부터 한 단계씩 닫고 해당 트리거로 포커스를 돌려줍니다. 표시 중인 `Tooltip`도 같은 순서를 따라 먼저 닫히며, 그 뒤의 Escape가 툴팁을 감싼 창을 닫습니다. 내부 입력이 Escape의 기본 동작을 취소하면 팝업과 툴팁은 유지됩니다.
 
 ## NovaSpinner
 
