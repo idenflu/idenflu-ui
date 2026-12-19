@@ -41,6 +41,7 @@
     },
     "./styles.css": "./dist/styles.css",
     "./normalize.css": "./dist/normalize.css",
+    "./tokens.json": "./dist/tokens.json",
     "./assets/*": "./dist/assets/*",
     "./package.json": "./package.json"
   },
@@ -50,6 +51,8 @@
   "scripts": {
     "generate:icons": "node scripts/generate-icons.mjs",
     "check:icons": "node scripts/generate-icons.mjs --check",
+    "generate:tokens": "node scripts/generate-tokens.mjs",
+    "check:tokens": "node scripts/generate-tokens.mjs --check",
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "npm run build && npm run test:unit",

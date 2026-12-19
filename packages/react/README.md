@@ -68,6 +68,7 @@ export function Example() {
 
 - 다크 테마, `color-scheme`, Next.js 서버 렌더링, `LocaleProvider`·`ToastProvider` 설정: [Installation](https://idenflu.github.io/idenflu-ui/#/installation?section=installation-theme-title)
 - 공개 CSS 변수와 `classNames`로 스타일 조정: [테마와 스타일 조정](https://github.com/idenflu/idenflu-ui/blob/main/docs/guides/consumer-guide.md#테마와-스타일-조정)
+- 캔버스·차트처럼 CSS 변수를 읽기 어려운 코드에서 `@idenflu/idf-ui-react/tokens.json`으로 라이트·다크 색상과 간격·글자 기본값 읽기: [캔버스와 차트에서 토큰 읽기](https://github.com/idenflu/idenflu-ui/blob/main/docs/guides/consumer-guide.md#캔버스와-차트에서-토큰-읽기)
 
 ## 컴포넌트
 

@@ -7,6 +7,7 @@ import { checkTokenDocumentation, readColorSources } from './sync-token-docs.mjs
 import { checkSiteGuide } from './sync-site-guide.mjs';
 import { checkRepositorySiteLinks } from './check-site-links.mjs';
 import { checkPackageStyles, checkStyleAssets, checkStyleTokens } from '../packages/react/scripts/check-styles.mjs';
+import { syncTokenJson } from '../packages/react/scripts/generate-tokens.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const packageRoot = resolve(root, 'packages/react');
@@ -33,6 +34,8 @@ checkTokenDocumentation(
   await readColorSources(packageRoot),
   await readFile(resolve(root, 'docs/reference/react-components.md'), 'utf8'),
 );
+// tokens.json must match the styles.css inputs; a stale file lists the changed token names.
+await syncTokenJson({ check: true, packageDirectory: packageRoot });
 for (const sheet of documentSheets) await checkStyleAssets([sheet], dirname(sheet.file));
 // Values that scripts write on the document root; the docs CSS reads them with a fallback.
 const documentRuntimeTokens = [

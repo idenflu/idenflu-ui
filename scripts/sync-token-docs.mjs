@@ -2,8 +2,12 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { componentStyles } from '../packages/react/scripts/styles.mjs';
+import { readPublicStyleTokens, rootTokens } from '../packages/react/scripts/css-tokens.mjs';
+import { describeTokenChanges, syncTokenJson } from '../packages/react/scripts/generate-tokens.mjs';
 import { updateSiteGuide } from './sync-site-guide.mjs';
+
+// The root cascade and the styles.css inputs are shared with the package's tokens.json generator.
+export { readPublicStyleTokens, rootTokens };
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const packageRoot = resolve(root, 'packages/react');
@@ -75,42 +79,6 @@ export const scaleRoles = [
   ['--shadow-toast', 'Toast'],
   ['--shadow-dialog', 'Dialog·Drawer'],
 ];
-
-const themes = ['light', 'dark'];
-const rootSelectors = new Map([
-  [':root', { themes, specificity: 10 }],
-  [':where(:root)', { themes, specificity: 0 }],
-  [':root[data-theme="dark"]', { themes: ['dark'], specificity: 20 }],
-  // Dark roles also apply to areas marked data-theme="dark"; the tables document the root.
-  [':where([data-theme="dark"])', { themes: ['dark'], specificity: 0 }],
-]);
-
-/**
- * Collect custom properties from top-level root rules and apply the cascade per theme:
- * a :where() default loses to :root, and a later rule wins at equal specificity.
- */
-export function rootTokens(css) {
-  const source = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  const winners = { light: new Map(), dark: new Map() };
-  let order = 0;
-  for (const match of source.matchAll(/^([^{}\n]+?)\s*\{([^{}]*)\}/gm)) {
-    const selectors = match[1].split(',').map(selector => selector.trim());
-    for (const selector of selectors) {
-      const rule = rootSelectors.get(selector);
-      if (!rule) continue;
-      for (const declaration of match[2].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
-        order += 1;
-        for (const theme of rule.themes) {
-          const current = winners[theme].get(declaration[1]);
-          if (!current || rule.specificity >= current.specificity) {
-            winners[theme].set(declaration[1], { value: declaration[2].trim(), specificity: rule.specificity, order });
-          }
-        }
-      }
-    }
-  }
-  return Object.fromEntries(themes.map(theme => [theme, new Map([...winners[theme]].map(([name, entry]) => [name, entry.value]))]));
-}
 
 /** Resolve a static color through var() aliases, or undefined when the theme omits it. */
 export function resolveColor(tokens, name, visited = new Set()) {
@@ -207,12 +175,6 @@ export function checkTokenDocumentation(sources, markdown) {
   }
 }
 
-/** Root tokens of the styles.css inputs, in bundle order. Component rules are excluded. */
-export async function readPublicStyleTokens(packageDirectory = packageRoot) {
-  const inputs = componentStyles.filter(path => path.startsWith('src/styles/'));
-  return (await Promise.all(inputs.map(path => readFile(resolve(packageDirectory, path), 'utf8')))).join('\n');
-}
-
 export async function readColorSources(packageDirectory = packageRoot) {
   return {
     styleCss: await readPublicStyleTokens(packageDirectory),
@@ -220,7 +182,7 @@ export async function readColorSources(packageDirectory = packageRoot) {
   };
 }
 
-/** Generated reference values: color tables and the docs site guide's document count. */
+/** Generated reference values: color tables, the package tokens.json and the docs site guide's document count. */
 async function main() {
   const check = process.argv.includes('--check');
   const sources = await readColorSources();
@@ -228,8 +190,10 @@ async function main() {
   const markdown = await readFile(path, 'utf8');
   if (check) checkTokenDocumentation(sources, markdown);
   else await writeFile(path, syncTokenDocumentation(sources, markdown));
+  const tokenChanges = describeTokenChanges(await syncTokenJson({ check, packageDirectory: packageRoot }));
+  if (tokenChanges) console.log(`packages/react/src/tokens.json: ${tokenChanges}`);
   await updateSiteGuide({ check });
-  console.log(`공개 스타일 색상·단계와 문서 사이트 안내의 문서 수를 ${check ? '확인' : '갱신'}했습니다.`);
+  console.log(`공개 스타일 색상·단계, 패키지 토큰 JSON과 문서 사이트 안내의 문서 수를 ${check ? '확인' : '갱신'}했습니다.`);
 }
 
 if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) {

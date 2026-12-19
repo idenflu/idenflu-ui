@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { componentStyles, documentStyleFiles } from './styles.mjs';
 import { checkPackageStyles } from './check-styles.mjs';
 import { pureCallsPlugin } from './pure-calls.mjs';
+import { syncTokenJson, tokenJsonPath } from './generate-tokens.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const assets = resolve(root, 'assets');
@@ -16,6 +17,8 @@ let pureCalls = 0;
 
 execFileSync(process.execPath, [resolve(root, 'scripts/generate-icons.mjs'), '--check'], { stdio: 'inherit' });
 await checkPackageStyles();
+// tokens.json is generated from the styles.css inputs and committed; a stale file stops the build.
+await syncTokenJson({ check: true });
 await build({
   entry: { index: resolve(root, 'src/index.ts'), 'icons/index': resolve(root, 'src/icons/index.ts') },
   format: ['esm', 'cjs'],
@@ -51,6 +54,7 @@ await cp(resolve(root, '../../LICENSE'), resolve(output, 'LICENSE'));
 const styles = await Promise.all(componentStyles.map(async (name) =>
   `/* ${name} */\n${await readFile(resolve(root, name), 'utf8')}`));
 await writeFile(resolve(output, 'styles.css'), styles.join('\n'));
+await cp(resolve(root, tokenJsonPath), resolve(output, 'tokens.json'));
 const runtimeNotices = [];
 const libraries = new Set(['@tanstack/react-virtual', '@tanstack/virtual-core', 'refractor']);
 for (const name of libraries) {

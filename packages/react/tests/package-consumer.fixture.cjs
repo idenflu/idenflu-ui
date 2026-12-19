@@ -55,7 +55,8 @@ async function main() {
   assert.ok(readFileSync(require.resolve('@idenflu/idf-ui-react/assets/icons/icons.svg')).length > 0, 'wildcard asset export resolves');
   const pkg = require('@idenflu/idf-ui-react/package.json');
   assert.deepEqual(pkg.sideEffects, ['**/*.css'], 'CSS stays visible to consumer tree shaking');
-  assert.deepEqual(Object.keys(pkg.exports).sort(), ['.', './icons', ...styleEntries.map(name => `./${name}`), './assets/*', './package.json'].sort());
+  // tokens.json is data for code outside CSS; scripts/package-consumer.mjs checks how apps read it.
+  assert.deepEqual(Object.keys(pkg.exports).sort(), ['.', './icons', ...styleEntries.map(name => `./${name}`), './tokens.json', './assets/*', './package.json'].sort());
   console.log(`${React.version} ${format}: 공개 import, SSR, CSS 자산 ${assetCount}개 통과`);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
