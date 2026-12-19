@@ -192,7 +192,8 @@ for (const kind of ['popover', 'menu']) {
       await trigger.press('ArrowDown');
       await page.keyboard.press('ArrowDown');
       await page.keyboard.press('Enter');
-      await expect(section.getByRole('status')).toContainText('선택한 보기: 격자 보기');
+      // The section's CodeBlock has its own copy status.
+      await expect(section.getByRole('status').filter({ hasText: '선택한 보기' })).toContainText('선택한 보기: 격자 보기');
       await expect(trigger).toBeFocused();
     }
   });

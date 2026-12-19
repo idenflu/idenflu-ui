@@ -59,6 +59,19 @@ export function MenuDemos() {
         <ExampleSource id="doc-components-dropdown-menu-section-4" code={usage} />
       </Section>
       <PopupPlacementDemos kind="menu" />
+      <Section
+        id="dropdown-menu-usage-guide"
+        numbered={false}
+        title="사용 기준"
+        description="버튼 하나에서 실행할 동작이 여러 개일 때 DropdownMenu로 묶습니다. 항목을 실행하면 메뉴를 닫습니다."
+      >
+        <ul>
+          <li>자주 쓰는 동작이 두세 개뿐이라면 메뉴에 숨기지 않고 Button이나 ButtonGroup으로 보여 줍니다.</li>
+          <li>체크박스나 입력처럼 여러 값을 바꾼 뒤 적용해야 한다면 Popover를 사용합니다.</li>
+          <li>폼에 제출할 값을 고르는 경우에는 Select를, 보기 방식처럼 항상 보이는 선택지는 Segmented를 사용합니다.</li>
+          <li>삭제처럼 되돌리기 어려운 항목은 color="danger"로 표시하고 DropdownMenuDivider로 다른 항목과 구분합니다.</li>
+        </ul>
+      </Section>
       <APIReference />
       <KeyboardReference />
     </>
@@ -69,22 +82,31 @@ export const usage = `import { useState } from 'react';
 import { Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, Icon } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
-const items = [
-  { value: 'edit', label: '수정', icon: <Icon name="settings" /> },
-  { value: 'copy', label: '복사', icon: <Icon name="copy" /> },
-  { value: 'share', label: '공유', disabled: true, icon: <Icon name="link" /> },
-];
-
 export function MenuExample() {
   const [action, setAction] = useState('');
   return <>
-    <DropdownMenu trigger={<Button variant="outline">더보기</Button>} label="프로젝트 작업" placement="bottom-end" onSelect={setAction}>
-      {items.map(item => <DropdownMenuItem key={item.value} value={item.value} icon={item.icon} disabled={item.disabled}>{item.label}</DropdownMenuItem>)}
+    <DropdownMenu trigger={<Button>더보기</Button>} label="작업 메뉴" onSelect={setAction}>
+      <DropdownMenuItem value="edit" icon={<Icon name="settings" />}>수정</DropdownMenuItem>
+      <DropdownMenuItem value="copy" icon={<Icon name="copy" />}>복사</DropdownMenuItem>
+      <DropdownMenuItem value="share" disabled icon={<Icon name="link" />}>공유</DropdownMenuItem>
       <DropdownMenuDivider />
       <DropdownMenuItem value="delete" color="danger" icon={<Icon name="trash" />}>삭제</DropdownMenuItem>
     </DropdownMenu>
     <p role="status">{action === 'edit' ? '수정을 선택했습니다.' :
                       action === 'copy' ? '복사를 선택했습니다.' :
                       action === 'delete' ? '삭제를 선택했습니다.' : ''}</p>
+  </>;
+}
+
+// 항목 밀도: size로 메뉴 항목 높이를 sm·md·lg 중에서 정합니다. 기본값은 md입니다.
+export function MenuSizeExample({ onSelect }: { onSelect: (value: string) => void }) {
+  return <>
+    {(['sm', 'md', 'lg'] as const).map(size => (
+      <DropdownMenu key={size} size={size} trigger={<Button variant="outline">{size.toUpperCase()}</Button>}
+                    label={\`\${size.toUpperCase()} 작업 메뉴\`} onSelect={onSelect}>
+        <DropdownMenuItem value="edit">수정</DropdownMenuItem>
+        <DropdownMenuItem value="copy">복사</DropdownMenuItem>
+      </DropdownMenu>
+    ))}
   </>;
 }`;

@@ -1,7 +1,7 @@
 import * as React from 'react';
-import { Grid, Button, Checkbox, DropdownMenu, DropdownMenuItem, Icon, MultiSelect, Popover, SearchSelect, Select, TextField } from '@idenflu/idf-ui-react';
+import { Grid, Button, Checkbox, CodeBlock, DropdownMenu, DropdownMenuItem, Icon, MultiSelect, Popover, SearchSelect, Select, TextField } from '@idenflu/idf-ui-react';
 import { Section } from './components/Section';
-import { HiddenLabelReference, PopupPlacementReference } from './convenience-api-reference';
+import { HiddenLabelReference, PopupPlacementReference, menuAlignCode, popoverAlignCode } from './convenience-api-reference';
 
 const teams = [
   { value: 'design', label: '디자인' },
@@ -89,6 +89,7 @@ export function PopupPlacementDemos({ kind = 'popover' }: { kind?: 'popover' | '
         {kind === 'popover' ? <PlacedPopover placement={placement} /> : <DropdownMenu trigger={<Button variant="outline">{placement}</Button>} label={`${placement} 보기 방식`} placement={placement} onSelect={setView}>{menuItems.map(item => <DropdownMenuItem key={item.value} value={item.value} icon={item.icon}>{item.label}</DropdownMenuItem>)}</DropdownMenu>}
       </div>)}</div>
       {kind === 'menu' && <p role="status" className="component-helper">선택한 보기: {view}</p>}
+      <CodeBlock code={kind === 'popover' ? popoverAlignCode : menuAlignCode} language="tsx" copy aria-label={kind === 'popover' ? '트리거 기준 정렬 팝오버 예제 코드' : '트리거 기준 정렬 메뉴 예제 코드'} />
     </Section>
     <PopupPlacementReference kind={kind} />
   </>;

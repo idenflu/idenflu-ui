@@ -90,43 +90,61 @@ const popupPlacementProps: readonly PropertyRow[] = [
   ['placement', "'bottom-start' | 'bottom' | 'bottom-end'", "'bottom-start'", '패널을 트리거 아래의 시작점, 가운데, 끝점에 맞춥니다. 아래 공간이 부족하고 위에 공간이 있으면 위로 엽니다. Popover와 DropdownMenu에서 지원합니다.'],
 ];
 
-const popoverAlignCode = `import { useState } from 'react';
-import { Button, Checkbox, Popover } from '@idenflu/idf-ui-react';
-import '@idenflu/idf-ui-react/styles.css';
+export const popoverAlignCode = `import { useState } from 'react';
+import { Box, Button, Checkbox, Popover } from '@idenflu/idf-ui-react';
 
-export function PlacedPopover() {
+type Placement = 'bottom-start' | 'bottom' | 'bottom-end';
+
+function PlacedPopover({ placement }: { placement: Placement }) {
   const [open, setOpen] = useState(false);
   const [showDescription, setShowDescription] = useState(true);
 
-  return <Popover trigger={<Button variant="outline">표시 설정</Button>} label="목록 표시 설정"
-    placement="bottom-end" open={open} onOpenChange={setOpen}>
-    <strong>표시 설정</strong>
-    <Checkbox label="설명 표시" checked={showDescription}
-      onChange={event => setShowDescription(event.target.checked)} />
-    <Button onClick={() => setOpen(false)}>적용</Button>
+  return <Popover trigger={<Button variant="outline">{placement}</Button>} label={\`\${placement} 표시 설정\`}
+    placement={placement} open={open} onOpenChange={setOpen}>
+    <Box display="grid" gap={12} justifyItems="start">
+      <strong>표시 설정</strong>
+      <Checkbox label="설명 표시" checked={showDescription}
+        onChange={event => setShowDescription(event.target.checked)} />
+      <Button onClick={() => setOpen(false)}>적용</Button>
+    </Box>
   </Popover>;
+}
+
+// -start와 -end는 글의 방향을 따르므로 RTL에서는 시작과 끝이 바뀝니다.
+export function PlacedPopovers() {
+  return <Box display="flex" flexWrap="wrap" gap={8}>
+    <PlacedPopover placement="bottom-start" />
+    <PlacedPopover placement="bottom" />
+    <PlacedPopover placement="bottom-end" />
+  </Box>;
 }`;
 
-const menuAlignCode = `import { useState } from 'react';
-import { Button, DropdownMenu, DropdownMenuItem, Icon } from '@idenflu/idf-ui-react';
-import '@idenflu/idf-ui-react/styles.css';
+export const menuAlignCode = `import { useState } from 'react';
+import { Box, Button, DropdownMenu, DropdownMenuItem, Icon } from '@idenflu/idf-ui-react';
 
-export function PlacedMenu() {
-  const [selected, setSelected] = useState('list');
+const placements = ['bottom-start', 'bottom', 'bottom-end'] as const;
 
-  return <div>
-    <DropdownMenu trigger={<Button variant="outline">보기 방식</Button>} label="보기 방식 선택" placement="bottom-end" onSelect={setSelected}>
-      <DropdownMenuItem value="list" icon={<Icon name="list" />}>목록 보기</DropdownMenuItem>
-      <DropdownMenuItem value="grid" icon={<Icon name="grid" />}>격자 보기</DropdownMenuItem>
-      <DropdownMenuItem value="calendar" icon={<Icon name="calendar" />}>캘린더 보기</DropdownMenuItem>
-    </DropdownMenu>
-    <p role="status">선택한 보기: {selected}</p>
-  </div>;
+// -start와 -end는 글의 방향을 따르므로 RTL에서는 시작과 끝이 바뀝니다.
+export function PlacedMenus() {
+  const [view, setView] = useState('목록 보기');
+
+  return <Box display="grid" gap={12}>
+    <Box display="flex" flexWrap="wrap" gap={8}>
+      {placements.map(placement => (
+        <DropdownMenu key={placement} trigger={<Button variant="outline">{placement}</Button>}
+          label={\`\${placement} 보기 방식\`} placement={placement} onSelect={setView}>
+          <DropdownMenuItem value="목록 보기" icon={<Icon name="list" />}>목록 보기</DropdownMenuItem>
+          <DropdownMenuItem value="격자 보기" icon={<Icon name="grid" />}>격자 보기</DropdownMenuItem>
+          <DropdownMenuItem value="캘린더 보기" icon={<Icon name="calendar" />}>캘린더 보기</DropdownMenuItem>
+        </DropdownMenu>
+      ))}
+    </Box>
+    <p role="status">선택한 보기: {view}</p>
+  </Box>;
 }`;
 
 export function PopupPlacementReference({ kind = 'popover' }: { kind?: 'popover' | 'menu' }) {
   return <Section id={`${kind}-align-api`} title="팝업 정렬 API" description="-start와 -end는 글의 방향을 따릅니다. RTL에서는 시작과 끝이 바뀌며, 팝업이 화면의 가로 경계를 벗어나면 위치를 자동으로 보정합니다.">
     <ApiTable title={`${kind === 'popover' ? 'Popover' : 'DropdownMenu'} 정렬 속성`} rows={popupPlacementProps} />
-    <CodeExample title={kind === 'popover' ? '끝점에 맞춘 설정 팝오버' : '끝점에 맞춘 작업 메뉴'}>{kind === 'popover' ? popoverAlignCode : menuAlignCode}</CodeExample>
   </Section>;
 }

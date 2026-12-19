@@ -1,7 +1,7 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import { Grid, Button, Icon, IconButton, Tooltip } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
-import { APIReference } from "./api-reference";
+import { APIReference, KeyboardReference } from "./api-reference";
 
 export function TooltipDemos() {
   return (
@@ -71,11 +71,44 @@ export function TooltipDemos() {
         </p>
         <ExampleSource id="doc-components-tooltip-section-2" code={usage} />
       </Section>
+      <Section
+        id="tooltip-usage-guide"
+        numbered={false}
+        title="사용 기준"
+        description="포인터를 올리거나 포커스한 요소를 짧게 보충 설명할 때 Tooltip을 사용합니다. 설명은 트리거의 접근 가능한 설명으로 연결됩니다."
+      >
+        <ul>
+          <li>아이콘만 있는 버튼에는 IconButton의 label로 이름을 지정하고, tooltip으로 같은 안내를 함께 표시합니다.</li>
+          <li>버튼, 링크, 입력처럼 조작할 내용이 필요하면 Popover를 사용합니다. Tooltip 내용에는 키보드로 이동할 수 없습니다.</li>
+          <li>필수 설명과 오류 안내는 툴팁에만 두지 않고 필드의 helperText나 error로 화면에 표시합니다.</li>
+        </ul>
+      </Section>
       <APIReference />
+      <KeyboardReference />
     </>
   );
 }
 
-const usage = `<Tooltip content="프로젝트를 구분할 수 있는 이름입니다.">
-  <Button variant="outline">프로젝트 이름</Button>
-</Tooltip>`;
+const usage = `import { Button, Icon, IconButton, Tooltip } from '@idenflu/idf-ui-react';
+
+const placements = [['top', '위'], ['bottom', '아래'], ['left', '왼쪽'], ['right', '오른쪽']] as const;
+
+export function TooltipExample() {
+  return <>
+    <Tooltip content="프로젝트를 구분할 수 있는 이름입니다.">
+      <Button variant="outline">프로젝트 이름</Button>
+    </Tooltip>
+    {/* 아이콘 버튼의 이름은 label로 지정하고, 툴팁은 보조 설명으로 연결합니다. */}
+    <Tooltip content="화면에 표시할 항목을 설정합니다.">
+      <IconButton type="button" label="표시 설정 도움말"><Icon name="settings" /></IconButton>
+    </Tooltip>
+    <Tooltip content="잠시 후 표시되고 숨겨집니다." enterDelay={500} leaveDelay={500}>
+      <Button variant="outline">지연 툴팁</Button>
+    </Tooltip>
+    {placements.map(([placement, label]) => (
+      <Tooltip key={placement} placement={placement} content={\`\${label}에 표시되는 툴팁\`}>
+        <Button variant="outline">{label}</Button>
+      </Tooltip>
+    ))}
+  </>;
+}`;

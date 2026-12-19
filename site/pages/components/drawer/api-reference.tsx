@@ -37,3 +37,22 @@ export function APIReference() {
     </Section>
   );
 }
+
+export function KeyboardReference() {
+  return (
+    <Section
+      id="drawer-keyboard"
+      numbered={false}
+      title="키보드"
+      description="Drawer는 Dialog와 같은 모달 동작을 사용합니다. 열린 동안 포커스가 패널 안에서 순환하고, 닫으면 열기 전 포커스가 있던 요소로 돌아갑니다."
+    >
+      <ReferenceTable
+        label="Drawer 키보드"
+        rows={[
+          ["Tab / Shift+Tab", "패널 안", "이동", "포커스할 수 있는 다음·이전 요소로 이동합니다. 마지막 요소 다음에는 첫 요소로, 첫 요소 이전에는 마지막 요소로 돌아갑니다."],
+          ["Escape", "패널 안", "닫기", "onOpenChange에 false를 전달합니다. closeOnBackdrop이 false여도 사용할 수 있습니다. 패널 안에서 연 Dialog·달력·메뉴가 있으면 가장 위의 것부터 닫습니다."],
+        ]}
+      />
+    </Section>
+  );
+}

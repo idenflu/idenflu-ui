@@ -64,3 +64,23 @@ export function APIReference() {
     </Section>
   );
 }
+
+export function KeyboardReference() {
+  return (
+    <Section
+      id="toast-keyboard"
+      numbered={false}
+      title="키보드"
+      description="알림은 표시될 때 포커스를 가져가지 않습니다. 알림 안의 버튼은 Tab 순서에 포함됩니다."
+    >
+      <ReferenceTable
+        label="Toast 키보드"
+        rows={[
+          ["Tab / Shift+Tab", "알림의 버튼", "이동", "action으로 둔 버튼과 닫기 버튼으로 이동합니다. ToastProvider의 알림 영역은 children 뒤에 렌더링되어 앱 영역 다음 순서에 옵니다."],
+          ["Enter / Space", "동작·닫기 버튼", "실행", "action 버튼을 실행하거나 onClose를 호출합니다. 단독 Toast는 닫힌 뒤 호출부에서 포커스를 옮길 위치를 정합니다."],
+          ["포커스 이동", "ToastProvider 알림", "자동 닫힘 멈춤", "알림 영역에 포커스가 있는 동안에는 자동으로 닫히지 않습니다. 포커스가 있던 알림이 닫히면 알림 영역에 들어오기 전 요소로 포커스를 돌려줍니다."],
+        ]}
+      />
+    </Section>
+  );
+}

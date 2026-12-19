@@ -1,10 +1,10 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Grid, Badge, Button, Dialog, DialogContent, DialogActions, DialogTitle, Icon, IconButton, TextField, Toast } from "@idenflu/idf-ui-react";
+import { Grid, Badge, Button, CodeBlock, Dialog, DialogContent, DialogActions, DialogTitle, Icon, IconButton, TextField, Toast } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { ProcessingDialogDemo } from "./processing-demo";
 import { DetailRows } from "../detail-rows";
-import { APIReference } from "./api-reference";
+import { APIReference, KeyboardReference } from "./api-reference";
 
 const dialogWidths = [
   { value: undefined, label: "콘텐츠에 맞춤" },
@@ -72,6 +72,7 @@ function DialogWidthDemo() {
           </Button>
         </DialogActions>
       </Dialog>
+      <CodeBlock code={widthUsage} language="tsx" copy aria-label="다이얼로그 너비 예제 코드" />
     </Section>
   );
 }
@@ -517,23 +518,39 @@ export function DialogDemos() {
             </Button>
           </DialogActions>
         </Dialog>
+        <CodeBlock code={dividedUsage} language="tsx" copy aria-label="구분선이 있는 다이얼로그 예제 코드" />
+      </Section>
+      <Section
+        id="dialog-usage-guide"
+        numbered={false}
+        title="사용 기준"
+        description="흐름을 잠시 멈추고 확인·결정·짧은 입력을 받아야 할 때 Dialog를 사용합니다."
+      >
+        <ul>
+          <li>목록이나 화면의 맥락을 유지하면서 상세 정보를 보거나 긴 설정을 편집할 때는 Drawer를 사용합니다.</li>
+          <li>버튼 옆에서 간단한 설정을 바꾸고 다른 화면 조작도 계속할 수 있어야 한다면 비모달 Popover를 사용합니다.</li>
+          <li>작업 결과처럼 응답이 필요 없는 안내는 흐름을 막지 않는 Toast로 알립니다.</li>
+          <li>되돌리기 어려운 동작은 Dialog로 확인하고, 처음 포커스는 취소 버튼에 둡니다.</li>
+        </ul>
       </Section>
       <APIReference />
+      <KeyboardReference />
     </>
   );
 }
 
-export const usage = `import { useEffect, useId, useRef, useState } from 'react';
-import { Button, Dialog, DialogTitle, DialogContent, DialogActions, Icon, IconButton, Spinner } from '@idenflu/idf-ui-react';
+export const usage = `import { useId, useRef, useState, type FormEvent } from 'react';
+import { Button, Dialog, DialogTitle, DialogContent, DialogActions, Icon, IconButton, TextField } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
+// 안내: 배경을 누르거나 Escape로 닫고, 처음에는 확인 버튼에 포커스합니다.
 export function DialogExample() {
   const [open, setOpen] = useState(false);
   const titleId = useId();
   const descriptionId = useId();
   const confirmRef = useRef<HTMLButtonElement>(null);
   return <>
-    <Button onClick={() => setOpen(true)}>안내 열기</Button>
+    <Button variant="outline" onClick={() => setOpen(true)}>안내 열기</Button>
     <Dialog open={open} onOpenChange={setOpen} closeOnBackdrop initialFocusRef={confirmRef}
             aria-labelledby={titleId} aria-describedby={descriptionId}>
       <header>
@@ -552,44 +569,118 @@ export function DialogExample() {
   </>;
 }
 
-// 버튼 없는 유형은 <ProcessingDialogExample blocking />으로 사용합니다.
-export function ProcessingDialogExample({ blocking = false }: { blocking?: boolean }) {
-  const titleId = useId();
-  const action = useRef<HTMLButtonElement>(null);
+// 삭제 확인: 배경을 눌러도 닫지 않고, 처음에는 취소 버튼에 포커스합니다.
+export function DeleteDialogExample({ onDelete }: { onDelete: () => void }) {
   const [open, setOpen] = useState(false);
-  const [done, setDone] = useState(false);
-  useEffect(() => {
-    if (!open) return;
-    // 실제 앱에서는 비동기 작업 결과에 맞춰 완료 상태를 갱신합니다.
-    const timer = window.setTimeout(() => {
-      setDone(true);
-      if (blocking) setOpen(false);
-    }, 4500);
-    return () => window.clearTimeout(timer);
-  }, [open, blocking]);
-  useEffect(() => {
-    if (open && done) action.current?.focus();
-  }, [open, done]);
+  const titleId = useId();
+  const cancelRef = useRef<HTMLButtonElement>(null);
   return <>
-    <Button onClick={() => { setDone(false); setOpen(true); }}>
-      {blocking ? '버튼 없는 처리 시작' : '동기화 시작'}
-    </Button>
-    <Dialog open={open} onOpenChange={next => { if (!blocking) setOpen(next); }} aria-labelledby={titleId}>
-      <DialogTitle id={titleId}>데이터 동기화</DialogTitle>
+    <Button variant="outline" onClick={() => setOpen(true)}>삭제 확인</Button>
+    <Dialog open={open} onOpenChange={setOpen} initialFocusRef={cancelRef} aria-labelledby={titleId}>
+      <DialogTitle id={titleId}>프로젝트를 삭제할까요?</DialogTitle>
       <DialogContent>
-        <div style={{ display: 'grid', justifyItems: 'center', gap: 16 }}>
-          {!done && <Spinner size="lg" aria-hidden="true" />}
-          <p role="status" aria-atomic="true">
-            {done ? '동기화를 완료했습니다.' : '데이터를 동기화하고 있습니다.'}
-          </p>
-          {blocking && <p>완료되면 자동으로 닫힙니다.</p>}
-        </div>
+        <p>선택한 프로젝트를 목록에서 삭제합니다.</p>
       </DialogContent>
-      {!blocking && <DialogActions>
-        <Button ref={action} variant={done ? 'default' : 'outline'} onClick={() => setOpen(false)}>
-          {done ? '확인' : '작업 취소'}
-        </Button>
-      </DialogActions>}
+      <DialogActions>
+        <Button ref={cancelRef} variant="outline" onClick={() => setOpen(false)}>취소</Button>
+        <Button color="danger" onClick={() => { onDelete(); setOpen(false); }}>삭제</Button>
+      </DialogActions>
+    </Dialog>
+  </>;
+}
+
+// 입력과 검증: 하단 버튼을 form 속성으로 본문 폼과 연결하고, 오류가 있으면 입력란으로 이동합니다.
+export function ProjectDialogExample({ onCreate }: { onCreate: (name: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [error, setError] = useState('');
+  const nameRef = useRef<HTMLInputElement>(null);
+  const titleId = useId();
+  const formId = useId();
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const value = name.trim();
+    if (!value) {
+      setError('프로젝트 이름을 입력해주세요.');
+      nameRef.current?.focus();
+      return;
+    }
+    onCreate(value);
+    setOpen(false);
+  };
+  return <>
+    <Button variant="outline" onClick={() => { setName(''); setError(''); setOpen(true); }}>
+      다이얼로그 열기
+    </Button>
+    <Dialog open={open} onOpenChange={setOpen} closeOnBackdrop initialFocusRef={nameRef}
+            aria-labelledby={titleId}>
+      <DialogTitle id={titleId}>새 프로젝트</DialogTitle>
+      <DialogContent>
+        <form id={formId} noValidate onSubmit={submit}>
+          <TextField ref={nameRef} label="프로젝트 이름" name="project" required maxLength={40}
+                     value={name} error={error || undefined}
+                     onChange={event => { setName(event.target.value); setError(''); }} />
+        </form>
+      </DialogContent>
+      <DialogActions>
+        <Button variant="outline" onClick={() => setOpen(false)}>취소</Button>
+        <Button type="submit" form={formId}>만들기</Button>
+      </DialogActions>
+    </Dialog>
+  </>;
+}`;
+
+const widthUsage = `import { useState } from 'react';
+import { Button, Dialog, DialogTitle, DialogContent, DialogActions } from '@idenflu/idf-ui-react';
+
+export function DialogWidthExample() {
+  const [open, setOpen] = useState(false);
+  return <>
+    <Button variant="outline" onClick={() => setOpen(true)}>너비 미리보기 열기</Button>
+    {/* size를 생략하면 콘텐츠에 맞춥니다. sm 360px · md 640px · lg 800px
+        또는 size={720}처럼 픽셀 숫자를 지정합니다. */}
+    <Dialog size="md" open={open} onOpenChange={setOpen}>
+      <DialogTitle>다이얼로그 너비 비교</DialogTitle>
+      <DialogContent>
+        <p>좁은 화면에서는 좌우 여백을 남기고 줄어듭니다.</p>
+      </DialogContent>
+      <DialogActions>
+        <Button variant="outline" onClick={() => setOpen(false)}>닫기</Button>
+      </DialogActions>
+    </Dialog>
+  </>;
+}`;
+
+const dividedUsage = `import { useId, useState } from 'react';
+import { Button, Dialog, DialogTitle, DialogContent, DialogActions, Icon, IconButton } from '@idenflu/idf-ui-react';
+
+export function DividedDialogExample() {
+  const [open, setOpen] = useState(false);
+  const titleId = useId();
+  const descriptionId = useId();
+  return <>
+    <Button variant="outline" onClick={() => setOpen(true)}>구분선 타입 열기</Button>
+    {/* 긴 본문은 DialogContent 안에서만 스크롤하고 헤더와 하단 버튼은 고정합니다. */}
+    <Dialog variant="divided" open={open} onOpenChange={setOpen} closeOnBackdrop
+            style={{ maxHeight: 'min(640px, calc(100dvh - 32px))' }}
+            aria-labelledby={titleId} aria-describedby={descriptionId}>
+      <header>
+        <div>
+          <DialogTitle id={titleId}>프로젝트 상세</DialogTitle>
+          <p id={descriptionId}>프로젝트의 기본 정보와 공유 범위를 확인합니다.</p>
+        </div>
+        <IconButton label="프로젝트 상세 닫기" onClick={() => setOpen(false)}>
+          <Icon name="x" />
+        </IconButton>
+      </header>
+      {/* 스크롤되는 본문은 키보드로도 스크롤할 수 있게 tabIndex와 이름을 지정합니다. */}
+      <DialogContent tabIndex={0} aria-label="프로젝트 상세 본문">
+        <p>공통 컴포넌트와 패턴을 정리하고, 제품 전반에 일관된 사용 경험을 적용합니다.</p>
+      </DialogContent>
+      <DialogActions>
+        <Button variant="outline" onClick={() => setOpen(false)}>취소</Button>
+        <Button onClick={() => setOpen(false)}>확인</Button>
+      </DialogActions>
     </Dialog>
   </>;
 }`;
