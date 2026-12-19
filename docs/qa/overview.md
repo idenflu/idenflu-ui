@@ -1,4 +1,4 @@
-# idenflu ui 검증 안내
+# Idenflu UI 검증 안내
 
 마지막으로 링크를 남긴 공개 자동 검증 기록은 **2026-11-04, `d5cc1fd`**입니다. [해당 품질 CI](https://github.com/idenflu/idenflu-design-system-studio/actions/runs/41686480379)의 작업별 로그와 보고서에서 당시 결과를 확인할 수 있습니다. 아래 표는 현재 검사 구성이며, 이후 추가한 검사의 결과까지 이 과거 실행 기록이 증명하지는 않습니다. 전체 검사 명령은 [검사 안내](../development/testing.md)에 있습니다.
 

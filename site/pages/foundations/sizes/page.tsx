@@ -119,7 +119,7 @@ export function SizeDemos() {
                 <TextField
                   label={`${size.value.toUpperCase()} 입력`}
                   size={size.value}
-                  defaultValue="idenflu ui"
+                  defaultValue="Idenflu UI"
                 />
               </div>
               <div

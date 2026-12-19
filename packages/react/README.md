@@ -1,6 +1,6 @@
 # @idenflu/idf-ui-react
 
-idenflu ui 디자인 시스템의 React 컴포넌트와 스타일입니다. React와 React DOM 18.3.1 이상 또는 19가 필요합니다.
+Idenflu UI 디자인 시스템의 React 컴포넌트와 스타일입니다. React와 React DOM 18.3.1 이상 또는 19가 필요합니다.
 
 - [문서 사이트](https://idenflu.github.io/idenflu-ui/#/overview): 컴포넌트 예제, API 표, [설치와 테마 안내](https://idenflu.github.io/idenflu-ui/#/installation)
 - [변경 이력](https://github.com/idenflu/idenflu-ui/blob/main/CHANGELOG.md)과 [Releases](https://github.com/idenflu/idenflu-ui/releases): 버전별 추가·수정·호환성 변경

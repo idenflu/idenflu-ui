@@ -41,7 +41,7 @@ export function ColorDemos() {
     <Section title="색상 사용 예시" description="역할에 맞는 색상 토큰을 사용하면 라이트·다크 테마에 함께 적용됩니다.">
       <Grid columns={{base:1,sm:2}} rowGap={24} columnGap={32} alignItems="start" className="site-field-grid">
         <div className="site-example"><h3 className="site-example-title">주요 동작과 링크</h3><p className="site-caption">버튼에는 --primary-control, 링크에는 --primary를 사용합니다.</p><div className="site-row"><Button onClick={() => setMessage('변경사항을 저장했습니다.')}>저장하기</Button><a className="site-color-link" href="#/components/buttons">버튼 자세히 보기</a></div></div>
-        <div className="site-example"><h3 className="site-example-title">배경과 텍스트</h3><p className="site-caption">밝기가 다른 중립 배경으로 위계를 표현합니다. 카드 외곽선은 약하게, 입력창 경계는 더 선명하게 표시합니다. 회색 영역의 입력창은 --field-border를 Neutral 500으로 지정해 3:1을 유지합니다.</p><div className="site-color-surface"><strong>프로젝트 설정</strong><p>팀과 함께 사용할 기본 정보를 관리합니다.</p><div style={{marginTop:'var(--space-04)'}}><TextField label="프로젝트 이름" defaultValue="idenflu ui" /></div></div></div>
+        <div className="site-example"><h3 className="site-example-title">배경과 텍스트</h3><p className="site-caption">밝기가 다른 중립 배경으로 위계를 표현합니다. 카드 외곽선은 약하게, 입력창 경계는 더 선명하게 표시합니다. 회색 영역의 입력창은 --field-border를 Neutral 500으로 지정해 3:1을 유지합니다.</p><div className="site-color-surface"><strong>프로젝트 설정</strong><p>팀과 함께 사용할 기본 정보를 관리합니다.</p><div style={{marginTop:'var(--space-04)'}}><TextField label="프로젝트 이름" defaultValue="Idenflu UI" /></div></div></div>
         <div className="site-example"><h3 className="site-example-title">상태 표시</h3><p className="site-caption">색상과 문구를 함께 사용해 상태를 구분합니다.</p><div className="site-row"><Badge color="primary">진행 중</Badge><Badge color="success">완료</Badge><Badge color="warning">검토 필요</Badge><Badge color="danger">오류</Badge></div></div>
         <div className="site-example"><h3 className="site-example-title">안내 메시지</h3><p className="site-caption">의미 색상과 배경을 함께 사용해 정보를 전달합니다.</p><Alert severity="success"><AlertTitle>저장 완료</AlertTitle><AlertDescription>변경사항이 적용되었습니다.</AlertDescription></Alert></div>
       </Grid>
@@ -65,7 +65,7 @@ export function ColorExample() {
     <Alert severity="success"><AlertTitle>저장 완료</AlertTitle><AlertDescription>변경사항이 적용되었습니다.</AlertDescription></Alert>
     <div style={grayArea}>
       <h3>프로젝트 설정</h3>
-      <TextField label="프로젝트 이름" defaultValue="idenflu ui" />
+      <TextField label="프로젝트 이름" defaultValue="Idenflu UI" />
     </div>
   </>;
 }`;

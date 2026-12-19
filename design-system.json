@@ -1,5 +1,5 @@
 {
-  "name": "idenflu ui",
+  "name": "Idenflu UI",
   "framework": "React",
   "themes": ["light", "dark"],
   "styleEntry": "./styles.css",

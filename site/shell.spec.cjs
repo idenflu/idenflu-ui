@@ -3,15 +3,17 @@ const documentCount = require('./dist/navigation.json').filter(route => !/^patte
 
 test('document chrome includes the original home, breadcrumb and footer', { tag: '@mobile' }, async ({ page, isMobile }) => {
   await page.goto('/index.html#/overview');
-  await expect(page).toHaveTitle('Overview — idenflu ui');
+  await expect(page).toHaveTitle('Overview — Idenflu UI');
   await expect(page.getByRole('heading', {level:1})).toHaveText(/Form follows\s*function\./);
   await expect(page.getByRole('navigation', {name:'현재 위치'})).toContainText('Getting started');
-  await expect(page.getByRole('contentinfo')).toHaveText('idenflu ui · 개발 빌드36px height / 0px radius / 8px spacing');
+  await expect(page.getByRole('contentinfo')).toHaveText('Idenflu UI · 개발 빌드36px height / 0px radius / 8px spacing');
   await expect(page.locator('.sidebar-implementation')).toHaveText('React · 개발 빌드');
   await expect(page.locator('.docs-topbar')).toHaveCSS('position', 'sticky');
   await expect(page.getByRole('link', {name:'디자인 시스템 갤러리'})).toHaveCount(0);
   if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
   await expect(page.locator('.sidebar')).toHaveCSS('position', 'fixed');
+  // The home link's accessible name starts with the visible wordmark (WCAG 2.5.3).
+  await expect(page.getByRole('link', {name:'Idenflu UI 홈', exact:true})).toHaveText('Idenflu UI');
   await expect(page.locator('#docs-search-status')).toHaveText(`${documentCount}개 문서`);
   await expect(page.locator('#site-nav')).toContainText('Patterns');
   await expect(page.locator('#site-nav a[href*="patterns/layout/"]')).toHaveCount(0);
@@ -25,7 +27,7 @@ test('Docs site displays the registry version supplied by Pages', {tag:['@theme'
     await route.fulfill({response, body});
   });
   await page.goto('/index.html#/overview');
-  await expect(page.locator('.docs-footer')).toContainText('idenflu ui · v1.2.3');
+  await expect(page.locator('.docs-footer')).toContainText('Idenflu UI · v1.2.3');
   await expect(page.locator('.docs-footer')).not.toContainText('개발 빌드');
   await expect(page.locator('.sidebar-implementation')).toHaveText('React · v1.2.3');
   await expect(page.locator('.overview-framework-list > li').first()).toContainText('v1.2.3');
@@ -129,13 +131,13 @@ test('mobile menu traps focus, dismisses on Escape and restores focus', { tag: [
   const sidebar = page.getByRole('dialog', {name:'문서 메뉴'});
   await expect(sidebar).toHaveAttribute('aria-modal', 'true');
   await expect(page.locator('#docs-main')).toHaveJSProperty('inert', true);
-  await sidebar.getByRole('link', {name:'idenflu ui 홈'}).focus();
+  await sidebar.getByRole('link', {name:'Idenflu UI 홈', exact:true}).focus();
   await page.keyboard.press('Shift+Tab');
   // The tree is one tab stop: Shift+Tab from the first control lands on its current item.
   const tree = sidebar.getByRole('tree', {name:'문서 목록'});
   await expect(tree.getByRole('treeitem', {name:'Overview', exact:true})).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(sidebar.getByRole('link', {name:'idenflu ui 홈'})).toBeFocused();
+  await expect(sidebar.getByRole('link', {name:'Idenflu UI 홈', exact:true})).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(sidebar).not.toBeVisible();
   await expect(trigger).toBeFocused();

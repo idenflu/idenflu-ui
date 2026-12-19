@@ -46,7 +46,7 @@ git switch dev
 
 `dev`에서 개발하고 검증할 변경을 `main`에 병합합니다. CI 전용 `release`에는 패키지 게시 기록만 누적합니다. 흐름은 `dev` → `main` → `release` 단방향입니다.
 
-- [idenflu ui 문서](https://idenflu.github.io/idenflu-ui/#/overview)
+- [Idenflu UI 문서](https://idenflu.github.io/idenflu-ui/#/overview)
 - [Datetime picker](https://idenflu.github.io/idenflu-ui/#/components/datetime-picker)
 
 설정을 바꾸고 `main`을 푸시한 뒤, Actions에서 품질 검사에 이어 Pages의 source·build·deploy가 모두 성공했는지 확인합니다. 문서는 저장소 하위 경로에서도 동작하도록 상대 경로와 해시 라우팅을 사용합니다.

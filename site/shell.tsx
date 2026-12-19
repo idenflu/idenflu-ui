@@ -210,7 +210,7 @@ export function useDocumentRoute() {
   }, []);
   React.useEffect(() => {
     syncHash(current);
-    document.title = `${current.title} — idenflu ui`;
+    document.title = `${current.title} — Idenflu UI`;
   }, [current]);
   return current;
 }
@@ -562,10 +562,10 @@ export function DocumentShell({
           <a
             className="wordmark"
             href="#/overview"
-            aria-label="idenflu ui 홈"
+            aria-label="Idenflu UI 홈"
             onClick={(event) => navigate("overview", event)}
           >
-            idenflu ui
+            Idenflu UI
           </a>
           <IconButton
             className="sidebar-close"
@@ -666,7 +666,7 @@ export function DocumentShell({
               href="#/overview"
               onClick={(event) => navigate("overview", event)}
             >
-              idenflu ui
+              Idenflu UI
             </a>
           </div>
           <nav className="breadcrumb" aria-label="현재 위치">
@@ -756,7 +756,7 @@ export function DocumentShell({
           </nav>
         </main>
         <footer className="docs-footer">
-          <span>idenflu ui · {packageVersionLabel}</span>
+          <span>Idenflu UI · {packageVersionLabel}</span>
           <span>
             {values.controlHeight}px height / {values.radius}px radius /{" "}
             {spacing}px spacing

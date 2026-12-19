@@ -1,10 +1,10 @@
-# idenflu ui
+# Idenflu UI
 
 [![Deploy GitHub Pages](https://github.com/idenflu/idenflu-ui/actions/workflows/pages.yml/badge.svg)](https://github.com/idenflu/idenflu-ui/actions/workflows/pages.yml)
 [![Design system quality](https://github.com/idenflu/idenflu-ui/actions/workflows/quality.yml/badge.svg)](https://github.com/idenflu/idenflu-ui/actions/workflows/quality.yml)
 [![Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml/badge.svg)](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml)
 
-idenflu의 디자인 시스템 **idenflu ui**와 문서 사이트를 관리하는 저장소입니다. React 구현은 [`@idenflu/idf-ui-react`](packages/react/README.md) 패키지로 제공합니다.
+idenflu의 디자인 시스템 **Idenflu UI**와 문서 사이트를 관리하는 저장소입니다. React 구현은 [`@idenflu/idf-ui-react`](packages/react/README.md) 패키지로 제공합니다.
 
 [문서](https://idenflu.github.io/idenflu-ui/#/overview) · [설치](https://idenflu.github.io/idenflu-ui/#/installation) · [최신 릴리스](https://github.com/idenflu/idenflu-ui/releases/latest)
 
@@ -89,7 +89,7 @@ CI가 버전과 CHANGELOG를 갱신하고, 동일한 배포 파일을 React 18·
 | --- | --- |
 | 전체 문서 목록과 작성 기준 | [문서 안내](docs/README.md) |
 | 문서 탐색·검색·테마와 화면 조정 | [문서 사이트 가이드](docs/guides/site-guide.md) |
-| 컴포넌트별 실행 예제 | [idenflu ui 문서 개요](https://idenflu.github.io/idenflu-ui/#/overview) · [Datetime picker](https://idenflu.github.io/idenflu-ui/#/components/datetime-picker) |
+| 컴포넌트별 실행 예제 | [Idenflu UI 문서 개요](https://idenflu.github.io/idenflu-ui/#/overview) · [Datetime picker](https://idenflu.github.io/idenflu-ui/#/components/datetime-picker) |
 | 컴포넌트 속성·값·이벤트 | 문서 사이트의 컴포넌트별 API 표 · [공통 규칙과 문서 위치](docs/reference/react-components.md) |
 | 변경·리뷰·호환성 기준 | [기여 안내](CONTRIBUTING.md) |
 | 변경 이력 | [패키지 릴리스](https://github.com/idenflu/idenflu-ui/releases) · [자동화 전 변경 이력](CHANGELOG.md) |

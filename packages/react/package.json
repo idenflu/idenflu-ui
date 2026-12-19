@@ -1,7 +1,7 @@
 {
   "name": "@idenflu/idf-ui-react",
   "version": "0.16.0",
-  "description": "React components for the idenflu ui design system",
+  "description": "React components for the Idenflu UI design system",
   "license": "MIT",
   "homepage": "https://idenflu.github.io/idenflu-ui/",
   "bugs": "https://github.com/idenflu/idenflu-ui/issues",

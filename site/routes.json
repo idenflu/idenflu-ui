@@ -3,14 +3,14 @@
     "route": "overview",
     "title": "Overview",
     "group": "Getting started",
-    "description": "idenflu ui의 디자인 철학과 원칙, 기본값을 정한 이유와 프레임워크별 구현을 살펴보세요.",
+    "description": "Idenflu UI의 디자인 철학과 원칙, 기본값을 정한 이유와 프레임워크별 구현을 살펴보세요.",
     "searchTerms": "시작 개요 소개 디자인 철학 디자인 원칙 설계 방향 명료함 절제 정밀함 일관성 효율성 접근성 프레임워크 구현 React Vue getting started overview philosophy design principles"
   },
   {
     "route": "installation",
     "title": "Installation",
     "group": "Getting started",
-    "description": "React 앱에 idenflu ui 패키지를 설치하고 스타일과 테마를 적용합니다.",
+    "description": "React 앱에 Idenflu UI 패키지를 설치하고 스타일과 테마를 적용합니다.",
     "searchTerms": "설치 시작하기 패키지 npm 레지스트리 GitHub Packages npmrc 인증 로그인 스타일 불러오기 테마 설정 data-theme color-scheme LocaleProvider ToastProvider Next.js JSON 캔버스 차트 tokens.json canvas chart install installation setup registry react"
   },
   {

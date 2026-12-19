@@ -93,7 +93,7 @@ const chipColors = ['neutral', 'primary', 'secondary', 'success', 'warning', 'da
 
 test('TextField, Button, pressed Chip, Checkbox and Tabs keep a visible keyboard focus ring', {tag:'@theme'}, async ({page}, testInfo) => {
   const theme = await mount(page, testInfo, renderToStaticMarkup(h(React.Fragment, null,
-    h(C.TextField, {label:'프로젝트 이름', defaultValue:'idenflu ui'}),
+    h(C.TextField, {label:'프로젝트 이름', defaultValue:'Idenflu UI'}),
     h(C.TextField, {label:'주소', prefix:'https://', defaultValue:'idenflu.io'}),
     h(C.TextField, {label:'담당자', error:'담당자를 입력하세요.'}),
     ...buttonColors.flatMap(color => buttonVariants.map(variant =>

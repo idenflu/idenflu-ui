@@ -461,13 +461,13 @@ const [description, setDescription] = useState("");
               key={size}
               size={size}
               label={`${size.toUpperCase()} 텍스트 입력`}
-              defaultValue="idenflu ui"
+              defaultValue="Idenflu UI"
             />
           ))}
         </Grid>
         <CodeBlock
           code={`{(["sm", "md", "lg"] as const).map((size) => (
-  <TextField key={size} size={size} label={\`\${size.toUpperCase()} 텍스트 입력\`} defaultValue="idenflu ui" />
+  <TextField key={size} size={size} label={\`\${size.toUpperCase()} 텍스트 입력\`} defaultValue="Idenflu UI" />
 ))}`}
           language="tsx"
           copy
