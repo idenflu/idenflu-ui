@@ -271,7 +271,9 @@ test('Tree styles its branches and item states with the public stylesheet', {tag
   const selected = tree.locator('.idsTree-item[aria-current="true"]');
   const disabled = tree.getByRole('treeitem', {name:'보관된 프로젝트'});
   await expect(tree).toHaveClass(/\bidsTree-root\b.*\bidsTree-category\b.*\bproject-tree\b/);
-  await expect(tree.getByRole('heading', {name:'업무 공간'})).toHaveCSS('font-size', '12px');
+  // The category label names its group instead of being a heading inside the tree.
+  await expect(tree.getByRole('group', {name:'업무 공간', exact:true})).toHaveCount(1);
+  await expect(tree.locator('.idsTree-categoryLabel', {hasText:'업무 공간'})).toHaveCSS('font-size', '12px');
   await expect(branch).toHaveCSS('min-height', '36px');
   await expect(branch.locator('.idsTree-indicator')).toHaveCSS('transform', 'matrix(-1, 0, 0, -1, 0, 0)');
   await expect(selected).toHaveCSS('border-inline-start-color', await selected.evaluate(element => {

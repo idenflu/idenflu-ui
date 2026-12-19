@@ -72,9 +72,14 @@ test('Tree exposes the ARIA tree structure with one tab stop', () => {
   assert.deepEqual(tabStops(hiddenCurrent), ['Projects'], 'a collapsed current item leaves the tab stop on the first item');
 
   const category = new JSDOM(renderToStaticMarkup(h(Tree, { label: '메뉴', variant: 'category', items, defaultExpanded: ['design'] }))).window.document;
-  const heading = category.querySelector('.idsTree-categoryGroup > h3');
-  assert.equal(heading.textContent, 'Projects');
-  assert.equal(category.querySelector('.idsTree-categoryGroup').getAttribute('role'), 'group');
+  // A tree group may contain only treeitems, so the visible label names the group without being a heading.
+  const categoryGroup = category.querySelector('.idsTree-categoryGroup');
+  const categoryLabel = categoryGroup.querySelector('.idsTree-categoryLabel');
+  assert.equal(categoryLabel.textContent, 'Projects');
+  assert.equal(categoryLabel.getAttribute('aria-hidden'), 'true');
+  assert.equal(categoryGroup.getAttribute('role'), 'group');
+  assert.equal(categoryGroup.getAttribute('aria-labelledby'), categoryLabel.id);
+  assert.equal(category.querySelectorAll('[role="tree"] :is(h1, h2, h3, h4, h5, h6, [role="heading"])').length, 0);
   assert.equal(treeitem(category, 'Design').getAttribute('aria-level'), '1', 'items under a category heading start the tree');
   assert.equal(treeitem(category, 'System').getAttribute('aria-level'), '2');
 });

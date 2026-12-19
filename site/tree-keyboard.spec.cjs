@@ -40,3 +40,42 @@ test('Tree document example follows the ARIA tree keyboard model', {tag:'@mobile
   const keyboard = page.getByRole('table', {name:'Tree 키보드'});
   await expect(keyboard.getByRole('rowheader', {name:'Enter / Space', exact:true})).toBeVisible();
 });
+
+test('category Tree names each group by its label without exposing headings inside the tree', async ({page}) => {
+  const { runAxe } = require('../tests/axe.cjs');
+  await page.goto('/index.html#/components/tree');
+  const tree = page.getByRole('tree', {name:'카테고리 메뉴', exact:true});
+  await expect(tree).toBeVisible();
+  const result = await runAxe(page, {include:'[role="tree"][aria-label="카테고리 메뉴"]'});
+  expect(result.violations).toEqual([]);
+  expect(result.incomplete.filter(rule => rule.id.startsWith('aria-'))).toEqual([]);
+
+  // Category names announce on entering a group; items keep their levels under it.
+  await expect(tree).toMatchAriaSnapshot(`
+    - tree "카테고리 메뉴":
+      - group "업무 공간":
+        - treeitem "디자인" [expanded] [level=1]:
+          - group:
+            - treeitem "디자인 시스템" [level=2]
+            - treeitem "브랜드 가이드" [level=2]
+      - group "환경 설정":
+        - treeitem "프로필" [level=1]
+        - treeitem "알림 설정" [level=1]
+      - treeitem "도움말" [level=1]
+  `);
+  await expect(tree.getByRole('heading')).toHaveCount(0);
+
+  const item = name => tree.getByRole('treeitem', {name, exact:true});
+  await item('디자인 시스템').focus();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await expect(item('프로필')).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(item('디자인')).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(item('디자인')).toHaveAttribute('aria-expanded', 'false');
+  await page.keyboard.press('ArrowDown');
+  await expect(item('프로필')).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(item('도움말')).toBeFocused();
+});

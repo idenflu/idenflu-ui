@@ -250,17 +250,20 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
       const key = `${id}-${order++}`;
       if (hasChildren(item)) {
         if (isRoot && variant === "category") {
-          const headingId = `${key}-label`;
+          const labelId = `${key}-label`;
+          // A group inside a tree may contain only treeitems. The visible category label
+          // names the group through aria-labelledby and stays out of the accessibility tree,
+          // so assistive technology announces it once when focus enters the group.
           return (
             <div
               key={item.value}
               className="idsTree-categoryGroup"
               role="group"
-              aria-labelledby={headingId}
+              aria-labelledby={labelId}
             >
-              <h3 id={headingId} className="idsTree-categoryLabel">
+              <div id={labelId} className="idsTree-categoryLabel" aria-hidden="true">
                 {item.label}
-              </h3>
+              </div>
               {nodes(item.children!, level)}
             </div>
           );

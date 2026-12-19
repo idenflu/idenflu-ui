@@ -732,9 +732,11 @@ test('Tree category roots share selection and expansion with the default tree st
     assert.equal(group.dataset.variant, 'category');
     assert.equal(f.container.querySelectorAll('.idsTree-root').length, 1);
     assert.equal(group.querySelectorAll('.idsTree-branch').length, 1);
-    const category = group.querySelector('.idsTree-categoryGroup'), heading = category.querySelector('h3');
-    assert.equal(heading.textContent, '업무 공간');
-    assert.equal(category.getAttribute('aria-labelledby'), heading.id);
+    // The visible category label names the group; a tree group may contain only treeitems.
+    const category = group.querySelector('.idsTree-categoryGroup'), categoryLabel = category.querySelector('.idsTree-categoryLabel');
+    assert.equal(categoryLabel.textContent, '업무 공간');
+    assert.equal(category.getAttribute('aria-labelledby'), categoryLabel.id);
+    assert.equal(category.querySelector('h1, h2, h3, h4, h5, h6'), null);
     const disabled = [...group.querySelectorAll('[role=treeitem]')].find(item => item.textContent === '준비 중');
     assert.equal(disabled.getAttribute('aria-disabled'), 'true');
     await click(disabled);
