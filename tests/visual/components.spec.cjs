@@ -146,6 +146,16 @@ for (const mode of visionModes) {
     // Shapes differ, so the icons differ even where their colors do not.
     for (const [a, b] of [[success, warning], [warning, danger], [success, danger], [info, danger]]) expect(meanDifference(a, b)).toBeGreaterThan(20);
     expect(meanDifference(unchecked, checked)).toBeGreaterThan(20);
+    // The pressed density toggle stays apart from the idle neutral tool next to it.
+    const tools = page.locator('#status-cues .idsDataGrid-tools');
+    const pressed = tools.locator('.idsButton-root[aria-pressed="true"]');
+    await expect(pressed).toHaveAccessibleName('촘촘한 행 간격');
+    const toolRects = await Promise.all([pressed, tools.locator('[data-grid-columns]')].map(button => button.evaluate(node => {
+      const { x, y, width, height } = node.getBoundingClientRect();
+      return { x: x + 4, y: y + 4, width: width - 8, height: height - 8 };
+    })));
+    const [pressedPixels, idlePixels] = await regionPixels(page, toolRects);
+    expect(meanDifference(pressedPixels, idlePixels)).toBeGreaterThan(60);
     if (mode.name === 'forced-colors') {
       // Box-shadow edges disappear in forced colors; every toolbar button keeps a drawn edge.
       const buttons = page.locator('#status-cues .idsDataGrid-root .idsButton-root');

@@ -32,7 +32,7 @@ macOS 이미지를 Linux 기준으로 쓰거나 그 반대로 비교하지 않�
 | 이미지 | 내용 |
 | --- | --- |
 | `components.png` | 제목·설명·보조 작업 헤더, 기본·위험 아웃라인·비활성 버튼, 반전 배지, 도움말·오류 입력, 선택·숫자·날짜·시간 입력, DataGrid |
-| `status-cues.png` | 안내·완료·주의·오류 Alert, 의미별 Badge, 선택 행과 선택 작업·도구 모음이 있는 DataGrid |
+| `status-cues.png` | 안내·완료·주의·오류 Alert, 의미별 Badge, 선택 행과 선택 작업·도구 모음이 있는 DataGrid(촘촘한 행 간격 토글을 누른 상태) |
 | `control-states.png` | 버튼과 입력의 기본·오류 상태 |
 | `focus-button.png`, `focus-field.png`, `focus-error-field.png` | 키보드 포커스를 버튼, 입력, 오류 입력에 하나씩 둔 상태 |
 | `surfaces.png` | Card와 열린 Popover의 표면 경계 |
@@ -51,6 +51,8 @@ macOS 이미지를 Linux 기준으로 쓰거나 그 반대로 비교하지 않�
 - Alert 아이콘이 표면과 구분되게 그려지고, 아이콘 모양끼리도 다릅니다.
 - 선택한 행의 체크박스는 선택되지 않은 행과 다르게 그려지고 접근 가능한
   선택 상태를 유지합니다.
+- 눌린 행 간격 토글과 옆의 표시 열 버튼은 내부 픽셀 평균 차이가 60을 넘습니다.
+  색 없이도 눌림 상태가 구분되어야 합니다.
 - 강제 색상 모드에서 DataGrid 도구 모음의 모든 버튼 가장자리가 그려집니다.
 
 ## 실행
@@ -89,9 +91,10 @@ docker run --rm --platform linux/amd64 --ipc=host -e CI=1 -v "$PWD":/src:ro \
    (예: `b01be1c`에서 PageHeader를 일반 `header`로 바꾼 일)은 의도한 변화로
    구분합니다. 허용 오차(`maxDiffPixelRatio`)는 넓히지 않습니다.
 3. 의도한 변화만 남았을 때 macOS에서는
-   `npm run test:visual -- --update-snapshots`로 `baselines/darwin/`을, 위
-   Docker 명령의 마지막을 `npm run test:visual -- --update-snapshots`로 바꿔
-   `baselines/linux/`를 갱신합니다. 컨테이너에서 만든 이미지는
+   `npm run test:visual -- --update-snapshots=all`로 `baselines/darwin/`을, 위
+   Docker 명령의 마지막을 `npm run test:visual -- --update-snapshots=all`로
+   바꿔 `baselines/linux/`를 갱신합니다. 값 없는 `--update-snapshots`는 실패한
+   이미지만 다시 쓰므로, 허용 오차 안에 든 작은 색 변화가 이전 기준에 남습니다. 컨테이너에서 만든 이미지는
    `docker cp`나 쓰기 가능한 볼륨으로 꺼냅니다. 두 기준의 새 이미지를 다시
    열어 두 테마를 확인합니다.
 4. 커밋에 변경 사유와 검토한 환경(OS, 아키텍처, Playwright·Chromium 버전)을
@@ -117,10 +120,13 @@ docker run --rm --platform linux/amd64 --ipc=host -e CI=1 -v "$PWD":/src:ro \
   영향이 없습니다.
 - macOS에서는 2회 연속 통과를 확인했습니다.
 - GitHub Actions(`ubuntu-latest`)의 첫 실행([run 50453077412](https://github.com/idenflu/idenflu-ui/actions/runs/50453077412), `dca01fc`)에서 `visual` 작업이 통과했습니다. 작업 전체 1분 13초, 시각 검사 9.9초입니다.
+- #20의 색상 변경에 맞춰 두 기준의 `components`, `status-cues`,
+  `control-states`, `focus-*` 이미지를 갱신했습니다. `surfaces.png`는 바뀌지
+  않았습니다. Linux 기준은 갱신 후 같은 컨테이너에서 2회 연속 통과했습니다.
 
 ### 확대 순서
 
-1. 색상 변경(#20)의 영향이 큰 선택 컨트롤(Checkbox, Radio, Switch, Segmented,
+1. 색상 변경의 영향이 큰 선택 컨트롤(Checkbox, Radio, Switch, Segmented,
    Chip)과 Tabs, Pagination
 2. 팝업 계열(Select 목록, DatePicker, DropdownMenu, Tooltip, Dialog)의 열린 상태
 3. Toast, Progress, Stepper 등 상태 표시

@@ -63,7 +63,7 @@ createRoot(document.getElementById('states')!).render(<main id="state-sheet">
     <div className="row">{badgeColors.map(color => <Badge key={color} color={color}>{statusLabels[color]}</Badge>)}</div>
     <DataGrid label="설비 점검" columns={selectionColumns} rows={selectionRows} getRowId={row => row.id} getRowLabel={row => row.name}
       selectable defaultSelectedRowIds={['2']} selectionActions={<Button size="sm" variant="outline">점검 요청</Button>}
-      toolbarActions={<Button size="sm">설비 추가</Button>} pagination={false} searchable={false} />
+      toolbarActions={<Button size="sm">설비 추가</Button>} pagination={false} searchable={false} defaultDensity="compact" />
   </section>
   <section id="control-states"><h2>기본, 포커스, 오류</h2>
     <div className="row"><Button>저장</Button><Button variant="outline">취소</Button><Button color="danger" variant="outline">삭제</Button></div>
