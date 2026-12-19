@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { evaluateToken, readStyleInputs, rootTokens } from '../scripts/css-tokens.mjs';
-import { checkTokenJson, createTokenJson, diffTokenJson, renderTokenJson, schemaVersion } from '../scripts/generate-tokens.mjs';
+import { checkTokenJson, createTokenJson, diffTokenJson, renderTokenJson, schemaVersion, scopedRules } from '../scripts/generate-tokens.mjs';
 
 const root = new URL('../', import.meta.url);
 const inputs = await readStyleInputs(fileURLToPath(root));
@@ -24,11 +24,15 @@ test('the build publishes the committed file as dist/tokens.json', async () => {
   assert.equal(pkg.exports['./tokens.json'], './dist/tokens.json');
 });
 
-test('color, space and typography tokens come from their stylesheets with both themes', () => {
+const rootCategories = ['color', 'space', 'typography', 'control', 'elevation', 'motion', 'layer'];
+
+test('root tokens come from their stylesheets with both themes', () => {
   const tokens = JSON.parse(committed);
   assert.equal(tokens.schemaVersion, schemaVersion);
   assert.deepEqual(Object.keys(tokens.themes), ['light', 'dark']);
-  assert.deepEqual(tokens.units, { dimension: 'px', rootFontSize: 16 });
+  assert.deepEqual(tokens.units, { dimension: 'px', duration: 'ms', rootFontSize: 16 });
+  // The first three categories keep their place and meaning; later ones are additions.
+  assert.deepEqual(Object.keys(tokens).slice(4), [...rootCategories, 'scoped']);
   const declared = path => Object.keys(Object.fromEntries(rootTokens(inputs.find(input => input.path === path).css).light));
   // Every color of colors.css except elevation, then the shared.css control colors that alias them.
   assert.deepEqual(Object.keys(tokens.color), [
@@ -37,10 +41,18 @@ test('color, space and typography tokens come from their stylesheets with both t
   ]);
   assert.deepEqual(Object.keys(tokens.space), declared('src/styles/space.css'));
   assert.deepEqual(Object.keys(tokens.typography), declared('src/styles/fonts.css'));
-  for (const name of ['--shadow-popup', '--z-toast', '--motion-fast', '--control-radius', '--control-base-height']) {
-    assert.ok(!Object.values(tokens).some(group => group && typeof group === 'object' && name in group), `${name} stays CSS-only`);
-  }
-  for (const category of ['color', 'space', 'typography']) {
+  const shared = declared('src/styles/shared.css');
+  assert.deepEqual(Object.keys(tokens.control), ['--control-radius', '--control-base-height']);
+  assert.deepEqual(Object.keys(tokens.elevation), declared('src/styles/colors.css').filter(name => name.startsWith('--shadow-')));
+  assert.deepEqual(Object.keys(tokens.motion), shared.filter(name => name.startsWith('--motion-')));
+  assert.deepEqual(Object.keys(tokens.layer), shared.filter(name => name.startsWith('--z-')));
+  // Every public root token has exactly one category; private --_ values stay out.
+  const published = rootCategories.flatMap(category => Object.keys(tokens[category]));
+  assert.equal(new Set(published).size, published.length);
+  const publicRoot = Object.keys(Object.fromEntries(rootTokens(inputs.map(input => input.css).join('\n')).light)).filter(name => !name.startsWith('--_'));
+  assert.deepEqual([...published].sort(), [...publicRoot].sort());
+  assert.ok(!published.some(name => name.startsWith('--_')));
+  for (const category of rootCategories) {
     for (const [name, token] of Object.entries(tokens[category])) {
       for (const theme of ['light', 'dark']) {
         assert.notEqual(token[theme].value, null, `${name} ${theme}: ${token[theme].reason}`);
@@ -57,6 +69,45 @@ test('color, space and typography tokens come from their stylesheets with both t
   assert.equal(tokens.typography['--font-weight-bold'].type, 'number');
   assert.equal(tokens.typography['--line-height-sm'].type, 'number');
   assert.equal(tokens.typography['--line-height-base'].type, 'dimension');
+  // px, ms, unitless numbers and composite values are separate types.
+  assert.deepEqual(tokens.control['--control-radius'].light, { value: 0, css: '0', references: [] });
+  assert.equal(tokens.control['--control-radius'].type, 'dimension');
+  assert.deepEqual(tokens.control['--control-base-height'].light, { value: 36, css: '36px', references: [] });
+  assert.equal(tokens.motion['--motion-fast'].type, 'duration');
+  assert.equal(tokens.motion['--motion-fast'].light.value, 120);
+  assert.equal(tokens.motion['--motion-easing'].type, 'easing');
+  assert.equal(tokens.motion['--motion-easing'].light.value, 'ease-in-out');
+  assert.equal(tokens.layer['--z-toast'].type, 'number');
+  assert.ok(tokens.layer['--z-dialog'].light.value < tokens.layer['--z-toast'].light.value);
+  assert.equal(tokens.elevation['--shadow-popup'].type, 'shadow');
+  assert.deepEqual(tokens.elevation['--shadow-popup'].light.value, [{ inset: false, offsetX: 0, offsetY: 4, blur: 16, spread: 0, color: 'rgba(0, 0, 0, 0.1)' }]);
+  assert.notDeepEqual(tokens.elevation['--shadow-popup'].light.value, tokens.elevation['--shadow-popup'].dark.value);
+});
+
+test('selector-scoped control values record the component, state and the root inputs they read', () => {
+  const tokens = JSON.parse(committed);
+  const shared = inputs.find(input => input.path === 'src/styles/shared.css').css;
+  const selectors = scopedRules(shared).map(rule => rule.selector);
+  assert.deepEqual(selectors, ['sm', 'md', 'lg'].map(size => `.idsControl[data-size="${size}"]`));
+  assert.deepEqual(Object.keys(tokens.scoped), ['--control-height', '--control-padding-inline']);
+  const heights = tokens.scoped['--control-height'];
+  assert.equal(heights.type, 'dimension');
+  assert.deepEqual(heights.variants.map(variant => [variant.selector, variant.component, variant.state.size, variant.light.value]), [
+    ['.idsControl[data-size="sm"]', 'idsControl', 'sm', 32],
+    ['.idsControl[data-size="md"]', 'idsControl', 'md', 36],
+    ['.idsControl[data-size="lg"]', 'idsControl', 'lg', 40],
+  ]);
+  // The control's own variable is computed; an app changes the root input in references.
+  for (const variant of heights.variants) assert.deepEqual(variant.light.references, ['--control-base-height']);
+  assert.deepEqual(tokens.scoped['--control-padding-inline'].variants[1].light, { value: 12, css: 'var(--space-03, 12px)', references: ['--space-03', '--space-unit'] });
+  // Scoped values are not root tokens, and private values are not published.
+  for (const name of Object.keys(tokens.scoped)) {
+    assert.ok(!rootCategories.some(category => name in tokens[category]), name);
+    assert.ok(!name.startsWith('--_'), name);
+  }
+  // A base height override moves every size, as the browser computes it.
+  const taller = withCss('src/styles/shared.css', css => css.replace('--control-base-height: 36px;', '--control-base-height: 44px;'));
+  assert.deepEqual(createTokenJson(taller).scoped['--control-height'].variants.map(variant => variant.dark.value), [40, 44, 48]);
 });
 
 test('aliases and calculations keep their CSS and the tokens an app override would change', () => {
@@ -76,7 +127,7 @@ test('changing only a source reports the changed token names until regeneration'
   assert.throws(() => checkTokenJson(unit, committed), error => {
     assert.match(error.message, /packages\/react\/src\/tokens\.json이 공개 스타일과 다릅니다/);
     assert.match(error.message, /변경: --space-unit, --space-01, --space-02,/);
-    assert.match(error.message, /--space-20\)/);
+    assert.match(error.message, /--space-20, --control-padding-inline\)/);
     assert.match(error.message, /npm run docs:tokens/);
     return true;
   });
@@ -93,6 +144,22 @@ test('changing only a source reports the changed token names until regeneration'
   const removed = withCss('src/styles/fonts.css', css => css.replace(/^\s*--font-weight-light:.*$/m, ''));
   assert.throws(() => checkTokenJson(added, committed), /추가: --chart-grid/);
   assert.throws(() => checkTokenJson(removed, committed), /삭제: --font-weight-light/);
+
+  // The added categories and the scoped values report their names in the same way.
+  const motion = withCss('src/styles/shared.css', css => css.replace('--motion-fast: 120ms;', '--motion-fast: 0.1s;'));
+  assert.throws(() => checkTokenJson(motion, committed), /변경: --motion-fast\)/);
+  assert.equal(createTokenJson(motion).motion['--motion-fast'].light.value, 100);
+  const base = withCss('src/styles/shared.css', css => css.replace('--control-base-height: 36px;', '--control-base-height: 40px;'));
+  assert.throws(() => checkTokenJson(base, committed), /변경: --control-base-height, --control-height\)/);
+  const size = withCss('src/styles/shared.css', css => css.replace('--control-padding-inline: var(--space-04, 16px);', '--control-padding-inline: var(--space-05, 20px);'));
+  assert.throws(() => checkTokenJson(size, committed), /변경: --control-padding-inline\)/);
+  const shadow = withCss('src/styles/colors.css', css => css.replace('--shadow-toast: 0 4px 16px rgb(0 0 0 / 40%);', '--shadow-toast: 0 6px 20px rgb(0 0 0 / 48%);'));
+  assert.throws(() => checkTokenJson(shadow, committed), /변경: --shadow-toast\)/);
+  // A public root token that no category takes fails instead of staying CSS-only.
+  const stray = withCss('src/styles/shared.css', css => `${css}\n:root { --focus-width: 2px; }`);
+  assert.throws(() => createTokenJson(stray), /분류하지 않은 공개 토큰입니다: --focus-width/);
+  const privateValue = withCss('src/styles/shared.css', css => `${css}\n:root { --_focus-width: 2px; }`);
+  assert.doesNotThrow(() => createTokenJson(privateValue));
   assert.throws(() => checkTokenJson(inputs, committed.replace('"schemaVersion": 1', '"schemaVersion": 0')), /변경: schemaVersion/);
   assert.throws(() => checkTokenJson(inputs, '{'), /공개 스타일과 다릅니다\. /);
 });
@@ -140,6 +207,41 @@ test('supported expressions compute the browser default and the rest stay unreso
     assert.equal(result.type, null, name);
     assert.match(result.reason, reason, name);
     assert.equal(result.css, rootTokens(css).light.get(name), `${name} keeps its CSS`);
+  }
+  // Durations, timing functions and shadows have their own types.
+  const motion = `:root {
+    --fast: 120ms; --seconds: 0.2s; --double: calc(var(--fast) * 2); --longest: max(var(--fast), 0.3s);
+    --ease: ease-in-out; --curve: cubic-bezier(0.2, 0, 0, 1); --steps: steps(4, end); --bad-curve: cubic-bezier(2, 0, 0, 1);
+    --unknown-ease: wobble; --not-time: 4px;
+    --one: 0 4px 16px rgb(0 0 0 / 10%);
+    --layers: inset 0 0 0 1px #ffffff, 0 2px 4px 1px rgba(0, 0, 0, 0.5);
+    --no-shadow: none; --current: 0 1px 2px; --em-shadow: 0 1em 2px #000; --flat: 0 #000;
+    --zero: 0; --three: 3;
+  }`;
+  assert.deepEqual(evaluate(motion, '--fast', 'duration'), { type: 'duration', value: 120, css: '120ms', references: [] });
+  assert.equal(evaluate(motion, '--seconds', 'duration').value, 200);
+  assert.equal(evaluate(motion, '--double', 'duration').value, 240);
+  assert.equal(evaluate(motion, '--longest', 'duration').value, 300);
+  assert.deepEqual(evaluate(motion, '--ease', 'easing'), { type: 'easing', value: 'ease-in-out', css: 'ease-in-out', references: [] });
+  assert.equal(evaluate(motion, '--curve', 'easing').value, 'cubic-bezier(0.2, 0, 0, 1)');
+  assert.deepEqual(evaluate(motion, '--one', 'shadow').value, [{ inset: false, offsetX: 0, offsetY: 4, blur: 16, spread: 0, color: 'rgba(0, 0, 0, 0.1)' }]);
+  assert.deepEqual(evaluate(motion, '--layers', 'shadow').value, [
+    { inset: true, offsetX: 0, offsetY: 0, blur: 0, spread: 1, color: '#FFFFFF' },
+    { inset: false, offsetX: 0, offsetY: 2, blur: 4, spread: 1, color: 'rgba(0, 0, 0, 0.5)' },
+  ]);
+  assert.deepEqual(evaluate(motion, '--no-shadow', 'shadow').value, []);
+  assert.deepEqual([evaluate(motion, '--zero', 'length').type, evaluate(motion, '--zero', 'length').value], ['dimension', 0]);
+  assert.deepEqual([evaluate(motion, '--three', 'number').type, evaluate(motion, '--three', 'number').value], ['number', 3]);
+  for (const [name, expect, reason] of [
+    ['--steps', 'easing', /steps\(\)/], ['--bad-curve', 'easing', /x outside 0 to 1/], ['--unknown-ease', 'easing', /easing wobble/],
+    ['--not-time', 'duration', /dimension is not a duration/], ['--fast', 'math', /duration is not a dimension or number/],
+    ['--current', 'shadow', /currentcolor/], ['--em-shadow', 'shadow', /unit em/], ['--flat', 'shadow', /box-shadow lengths/],
+    ['--three', 'length', /number is not a dimension/],
+  ]) {
+    const result = evaluate(motion, name, expect);
+    assert.equal(result.value, null, name);
+    assert.match(result.reason, reason, name);
+    assert.equal(result.css, rootTokens(motion).light.get(name), `${name} keeps its CSS`);
   }
   assert.throws(() => evaluate(':root { --a: var(--b); }', '--a'), /정의하지 않은 토큰/);
   assert.throws(() => evaluate(':root { --a: var(--b); --b: calc(var(--a) + 1px); }', '--a'), /순환 토큰 참조: --a → --b → --a/);

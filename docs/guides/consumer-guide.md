@@ -282,7 +282,7 @@ Button·필드와 같이 패키지는 아래 변수를 선언하지 않고 기�
 
 ## 캔버스와 차트에서 토큰 읽기
 
-캔버스나 차트 라이브러리처럼 CSS 변수를 바로 읽기 어려운 코드는 `@idenflu/idf-ui-react/tokens.json`에서 `styles.css`와 같은 색상, 간격, 글자 기본값을 읽습니다. 앱의 라이트·다크 테마에 맞춰 캔버스 범례를 그리는 전체 예제는 [문서 사이트의 캔버스와 차트의 토큰](https://idenflu.github.io/idenflu-ui/#/installation?section=installation-tokens-title)에 있습니다.
+캔버스나 차트 라이브러리처럼 CSS 변수를 바로 읽기 어려운 코드는 `@idenflu/idf-ui-react/tokens.json`에서 `styles.css`와 같은 색상, 간격, 글자, 컨트롤 크기, 그림자, 모션과 레이어 기본값을 읽습니다. 앱의 라이트·다크 테마에 맞춰 캔버스 범례를 그리는 전체 예제는 [문서 사이트의 캔버스와 차트의 토큰](https://idenflu.github.io/idenflu-ui/#/installation?section=installation-tokens-title)에 있습니다.
 
 ```ts
 import tokens from '@idenflu/idf-ui-react/tokens.json' with { type: 'json' };
@@ -300,26 +300,35 @@ Node의 ESM에서는 `with { type: 'json' }`가 필요하고 CommonJS는 `requir
 | --- | --- |
 | `schemaVersion` | 형식 버전. 현재 `1`입니다. 필드를 추가하면 유지하고, 필드 이름이나 값 형식을 바꾸거나 제거하면 올립니다. |
 | `themes` | 테마 이름과 적용 위치. `light`는 `:root`, `dark`는 `[data-theme="dark"]`입니다. |
-| `units` | `dimension` 값의 단위 `px`와 rem을 계산한 루트 글자 크기 `16` |
+| `units` | `dimension` 값의 단위 `px`, `duration` 값의 단위 `ms`와 rem을 계산한 루트 글자 크기 `16` |
 | `color` | `colors.css`의 원시 팔레트(`--color-*`)와 의미 색, 이를 그대로 가리키는 `--control-*` 색 |
 | `space` | `--space-unit`과 `--space-01`~`--space-20` |
 | `typography` | 글꼴, 굵기, 글자 크기와 행간 토큰 |
-| `<토큰>.type` | `color`, `dimension`, `number`, `fontFamily` 중 하나 |
+| `control` | 컨트롤의 기준 높이 `--control-base-height`와 모서리 `--control-radius` |
+| `elevation` | 떠 있는 표면의 그림자 `--shadow-*` |
+| `motion` | 전환 시간 `--motion-fast`·`--motion-normal`·`--motion-slow`와 곡선 `--motion-easing*` |
+| `layer` | 쌓임 순서 `--z-*` |
+| `scoped` | 루트가 아닌 컴포넌트 선택자에서 계산되는 값. 크기별 `--control-height`, `--control-padding-inline` |
+| `<토큰>.type` | `color`, `dimension`, `number`, `fontFamily`, `duration`, `easing`, `shadow` 중 하나 |
 | `<토큰>.light`, `<토큰>.dark` | 그 테마의 `value`, `css`, `references` |
+| `scoped.<토큰>.variants` | 선택자마다 `selector`, 컴포넌트 클래스 `component`, `data-*` 상태 `state`와 테마별 `light`, `dark` |
 
-z-index, 모션, 그림자와 컨트롤 높이, 모서리는 포함하지 않으므로 CSS 변수로 사용합니다.
+비공개 `--_*` 변수는 포함하지 않습니다.
 
 ### 이름, 단위와 계산식
 
 - 토큰은 CSS 변수 이름 그대로 찾습니다. `tokens.color['--primary']`와 `var(--primary)`가 같은 토큰입니다.
 - 불투명한 색은 `#RRGGBB`, 투명도가 있는 색은 `rgba(r, g, b, a)`입니다. `color-mix()` 결과는 채널을 8비트로 반올림합니다.
 - `dimension`은 px 숫자입니다. rem은 브라우저 기본 글자 크기 16px로 계산하므로 사용자가 브라우저의 기본 글자 크기를 바꾸면 화면의 값과 달라질 수 있습니다.
-- `number`는 행간 비율이나 굵기처럼 단위가 없는 값이며 소수점 여섯째 자리까지 기록합니다. `fontFamily`는 캔버스의 `font`에 그대로 쓸 수 있는 CSS 글꼴 목록입니다.
+- `number`는 행간 비율, 굵기와 z-index처럼 단위가 없는 값이며 소수점 여섯째 자리까지 기록합니다. `fontFamily`는 캔버스의 `font`에 그대로 쓸 수 있는 CSS 글꼴 목록입니다.
+- `duration`은 ms 숫자입니다. `easing`은 `ease-in-out` 같은 키워드나 `cubic-bezier(a, b, c, d)` 문자열입니다.
+- `shadow`는 그림자 층의 배열이며 층마다 `inset`, `offsetX`, `offsetY`, `blur`, `spread`(px 숫자)와 `color`를 담습니다. 그림자가 없으면 빈 배열입니다.
+- `scoped` 값은 그 선택자가 붙은 요소에서만 계산됩니다. 예를 들어 `--control-height`는 `.idsControl[data-size="sm"]`처럼 크기를 지정한 컨트롤에 있고 루트에는 없습니다.
 - `value`는 별칭(`var()`)과 `calc()`, `min()`, `max()`, `clamp()`, sRGB의 `color-mix()`, `rgb()`를 계산한 결과입니다. `css`는 원본 식, `references`는 계산에 쓰인 토큰을 참조 순서대로 모두 담습니다.
 - 계산할 수 없는 식은 값을 추측하지 않고 `value`를 `null`로, 이유를 `reason`에 남깁니다. 이때는 `css`를 화면의 계산값과 함께 사용합니다.
 
 ### 기본값과 앱의 재정의
 
-`value`는 `styles.css`만 불러온 앱의 기본값입니다. `references`가 빈 토큰은 CSS에 값이 직접 선언된 입력이고, 나머지는 그 입력에서 계산한 값입니다. 앱이 토큰 자체나 `references`에 있는 토큰을 재정의하면 화면의 값이 JSON과 달라집니다. 예를 들어 [브랜드 색](#브랜드-색)을 바꾸면 `--primary`의 값이, `--space-unit`을 바꾸면 모든 `--space-*` 값이 바뀝니다. 그리는 코드에도 같은 재정의를 적용하거나, DOM이 있는 화면이라면 `getComputedStyle`로 계산값을 읽습니다.
+`value`는 `styles.css`만 불러온 앱의 기본값입니다. `references`가 빈 토큰은 CSS에 값이 직접 선언된 입력이고, 나머지는 그 입력에서 계산한 값입니다. 앱이 토큰 자체나 `references`에 있는 토큰을 재정의하면 화면의 값이 JSON과 달라집니다. 예를 들어 [브랜드 색](#브랜드-색)을 바꾸면 `--primary`의 값이, `--space-unit`을 바꾸면 모든 `--space-*` 값이, `--control-base-height`를 바꾸면 `scoped`의 크기별 `--control-height`가 바뀝니다. 그리는 코드에도 같은 재정의를 적용하거나, DOM이 있는 화면이라면 `getComputedStyle`로 계산값을 읽습니다.
 
 Figma 변수와의 동기화는 실제로 사용할 Figma 라이브러리와 관리 주체를 확인한 뒤 결정합니다. 그 전까지 `tokens.json`은 Figma 변수나 다른 토큰 도구의 형식으로 변환하지 않습니다.
