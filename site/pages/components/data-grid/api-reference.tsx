@@ -324,7 +324,7 @@ export function DataGridReference() {
       <PropertyTable title="CSV·Excel 내보내기" contracts="DataGrid<T>" rows={exportProps} />
     </Section>
 
-    <Section id="data-grid-toolbar" title="상단 도구 모음" className="site-grid-reference" description="toolbarSize로 상단 도구와 컬럼 필터의 공통 크기를, toolbarOrder로 도구의 배치와 Tab 순서를 설정합니다. 내장 도구는 표시 속성으로 설정하고, 업무 버튼은 toolbarActions 또는 selectionActions로 추가합니다. 아이콘 버튼으로 표시하는 내장 도구는 접근 가능한 이름과 툴팁을 제공합니다.">
+    <Section id="data-grid-toolbar" title="상단 도구 모음" className="site-grid-reference" description="toolbarSize로 상단 도구와 컬럼 필터의 공통 크기를, toolbarOrder로 도구의 배치와 Tab 순서를 설정합니다. 내장 도구는 표시 속성으로 설정하고, 업무 버튼은 toolbarActions 또는 selectionActions로 추가합니다. 아이콘 버튼으로 표시하는 내장 도구는 접근 가능한 이름과 툴팁을 제공합니다. 제목과 데이터가 먼저 보이도록 내장 도구는 중립색 외곽선으로 표시하고, 켜진 컬럼 필터와 밀도 토글만 Primary로 채워 눌린 상태를 구분합니다.">
       <DetailTable title="내장 도구의 역할" rows={[
         ['컬럼 필터 토글', 'showColumnFilterToggle=true이고 필터 가능한 열이 있으면 표시합니다. 초기에는 꺼져 있으며 켜면 열별 필터 행을 표시하고 조건을 적용합니다. 끄면 필터 행을 숨기고 조건을 적용하지 않으며 onFiltersChange({})로 초기화를 요청합니다.'],
         ['밀도 전환', '기본 행 간격과 compact를 전환합니다. 로딩·오류 상태에서는 비활성화합니다.'],
