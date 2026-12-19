@@ -428,7 +428,7 @@ test('vertical tabs keep their side by side layout and support keyboard navigati
   await expect(panel).toBeFocused();
   expect(await container.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-  await expect(page.getByRole('region', {name:'React 사용 예시 코드',exact:true})).toContainText('orientation="vertical"');
+  await expect(page.getByRole('region', {name:'세로 탭 예제 코드',exact:true})).toContainText('orientation="vertical"');
 });
 
 test('file example rejects unsupported types and displays removable PDF selection', async ({ page }) => {

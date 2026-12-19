@@ -1,9 +1,8 @@
-import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
 import { Box, CodeBlock, Icon, Segmented } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
-import { APIReference } from "./api-reference";
+import { APIReference, KeyboardReference } from "./api-reference";
 
 const viewLabels: Record<string, string> = {
   list: "목록",
@@ -60,17 +59,10 @@ export function SegmentedDemos() {
           </Box>
         </Box>
         <CodeBlock
-          code={`import { Icon, Segmented } from '@idenflu/idf-ui-react';
-
-<Segmented label="보기 방식" size="md" defaultValue="list"
-  options={[
-    { value: 'list', label: <><Icon name="list" />목록</> },
-    { value: 'grid', label: <><Icon name="grid" />격자</> },
-    { value: 'calendar', label: <><Icon name="calendar" />캘린더</> },
-  ]}
-/>`}
+          code={optionsUsage}
           language="tsx"
           copy
+          aria-label="선택형 버튼 예제 코드"
           maxHeight={480}
         />
       </Section>
@@ -108,21 +100,85 @@ export function SegmentedDemos() {
           ))}
         </Box>
         <CodeBlock
-          code={`import { Icon, Segmented } from '@idenflu/idf-ui-react';
-
-<Segmented label="보기 방식" size="md" defaultValue="list"
-  options={[
-    { value: 'list', label: <><Icon name="list" />목록</> },
-    { value: 'grid', label: <><Icon name="grid" />격자</> },
-    { value: 'calendar', label: <><Icon name="calendar" />캘린더</> },
-  ]}
-/>`}
+          code={sizesUsage}
           language="tsx"
           copy
+          aria-label="선택형 버튼 사이즈 예제 코드"
           maxHeight={480}
         />
       </Section>
+      <Section
+        id="segmented-usage-guide"
+        numbered={false}
+        title="사용 기준"
+        description="몇 개의 짧은 선택지 중 하나를 바로 적용할 때 Segmented를 사용합니다."
+      >
+        <ul>
+          <li>
+            같은 내용의 보기 방식이나 조회 범위를 바꿀 때 사용합니다. 선택마다
+            다른 패널을 표시할 때는 Tabs를 사용합니다.
+          </li>
+          <li>
+            선택지가 많거나 이름이 길면 Select를 사용합니다. 폼에서 설명이
+            필요한 선택지는 라디오 그룹으로 표시합니다.
+          </li>
+          <li>
+            서로 다른 동작을 실행하는 버튼은 ButtonGroup으로 묶습니다.
+          </li>
+          <li>
+            폼으로 제출할 때는 name을 지정합니다. 선택값은 숨은 입력으로
+            함께 제출합니다.
+          </li>
+        </ul>
+      </Section>
       <APIReference />
+      <KeyboardReference />
     </>
   );
 }
+
+const optionsUsage = `import { Box, Icon, Segmented } from '@idenflu/idf-ui-react';
+
+const viewOptions = [
+  { value: 'list', label: <><Icon name="list" />목록</> },
+  { value: 'grid', label: <><Icon name="grid" />격자</> },
+  { value: 'calendar', label: <><Icon name="calendar" />캘린더</> },
+];
+
+const periodOptions = [
+  { value: 'day', label: '일간' },
+  { value: 'week', label: '주간' },
+  { value: 'month', label: '월간' },
+];
+
+export function SegmentedExample() {
+  return (
+    <Box display="flex" flexWrap="wrap" rowGap={16} columnGap={12}>
+      <Segmented
+        label="보기 방식"
+        options={viewOptions}
+        onValueChange={(value) => console.log(value)}
+      />
+      <Segmented label="조회 기간" options={periodOptions}
+                 defaultValue="week" />
+    </Box>
+  );
+}`;
+
+const sizesUsage = `import { Box, Icon, Segmented } from '@idenflu/idf-ui-react';
+
+const viewOptions = [
+  { value: 'list', label: <><Icon name="list" />목록</> },
+  { value: 'grid', label: <><Icon name="grid" />격자</> },
+  { value: 'calendar', label: <><Icon name="calendar" />캘린더</> },
+];
+
+export function SegmentedSizesExample() {
+  return (
+    <Box display="flex" flexWrap="wrap" rowGap={16} columnGap={12}>
+      <Segmented label="SM 보기 방식" size="sm" options={viewOptions} />
+      <Segmented label="MD 보기 방식" size="md" options={viewOptions} />
+      <Segmented label="LG 보기 방식" size="lg" options={viewOptions} />
+    </Box>
+  );
+}`;

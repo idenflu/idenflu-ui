@@ -24,7 +24,7 @@ test('Segmented has its own document with working selection', {tag:'@mobile'}, a
   await expect.poll(() => logs).toContain('격자 보기를 선택했습니다.');
   await expect(page.getByRole('group', {name:'조회 기간'}).getByRole('button', {name:'주간'})).toHaveAttribute('aria-pressed', 'true');
   const options = page.locator('#segmented-options');
-  await expect(options.getByRole('region', {name:'tsx 코드', exact:true})).toContainText('<Segmented');
+  await expect(options.getByRole('region', {name:'선택형 버튼 예제 코드', exact:true})).toContainText('<Segmented');
 });
 
 test('Segmented disables the whole group or single options and submits the selected value', {tag:'@mobile'}, async ({page}) => {

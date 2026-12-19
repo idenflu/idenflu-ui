@@ -39,3 +39,25 @@ export function APIReference() {
     </Section>
   );
 }
+
+export function KeyboardReference() {
+  return (
+    <Section
+      id="tabs-keyboard"
+      numbered={false}
+      title="키보드"
+      description="탭 목록은 선택한 탭 하나만 Tab 순서에 둡니다. 방향키로 포커스를 옮기면 그 탭을 바로 선택합니다."
+    >
+      <ReferenceTable
+        label="Tabs 키보드"
+        rows={[
+          ["Tab / Shift+Tab", "탭 목록", "진입·이동", "선택한 탭으로 들어갑니다. 다음 Tab은 선택한 탭의 패널로 이동합니다. 닫기 버튼은 Tab 순서에 넣지 않습니다."],
+          ["← / →", "가로 탭", "이전·다음 탭", "이전·다음 탭을 선택하고 포커스를 옮깁니다. 끝에서는 반대쪽 끝으로 돌아가고 비활성 탭은 건너뜁니다."],
+          ["↑ / ↓", "세로 탭", "이전·다음 탭", "orientation이 vertical일 때 위·아래 방향키로 이동합니다. 끝에서는 반대쪽 끝으로 돌아가고 비활성 탭은 건너뜁니다."],
+          ["Home / End", "탭", "처음·마지막 탭", "사용할 수 있는 첫 탭이나 마지막 탭을 선택합니다."],
+          ["Delete", "closable 탭", "탭 닫기", "onClose가 있을 때 탭의 value를 전달합니다. 선택한 탭을 닫으면 앞쪽 탭을, 없으면 뒤쪽 탭을 선택하고 포커스를 옮깁니다."],
+        ]}
+      />
+    </Section>
+  );
+}

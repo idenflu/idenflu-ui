@@ -1,6 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Icon, Tree } from "@idenflu/idf-ui-react";
+import { CodeBlock, Icon, Tree } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 import { TreeSelectedBackgroundDemo } from "./selected-background-demo";
@@ -99,6 +99,12 @@ export function TreeDemos() {
             ]}
           />
         </div>
+        <CodeBlock
+          language="tsx"
+          copy
+          aria-label="루트 카테고리 트리 예제 코드"
+          code={categoryUsage}
+        />
       </Section>
       <Section
         title="아이콘이 있는 트리"
@@ -142,8 +148,38 @@ export function TreeDemos() {
             ]}
           />
         </div>
+        <CodeBlock
+          language="tsx"
+          copy
+          aria-label="아이콘이 있는 트리 예제 코드"
+          code={iconUsage}
+        />
       </Section>
       <TreeSelectedBackgroundDemo />
+      <Section
+        id="tree-usage-guide"
+        numbered={false}
+        title="사용 기준"
+        description="계층이 있는 항목을 펼쳐 보며 하나를 고를 때 Tree를 사용합니다."
+      >
+        <ul>
+          <li>
+            같은 수준의 내용을 한 화면에서 나눠 볼 때는 Tabs를 사용합니다.
+          </li>
+          <li>
+            계층이 없는 짧은 목록에서 하나를 고를 때는 Select나 라디오를
+            사용합니다. 항목에 대한 작업 목록은 DropdownMenu로 표시합니다.
+          </li>
+          <li>
+            그룹 제목을 접지 않고 고정할 때는 variant="category"를
+            지정합니다.
+          </li>
+          <li>
+            항목에 href를 지정하면 링크로 이동합니다. 사용할 수 없는 항목은
+            disabled로 표시하고 위치를 유지합니다.
+          </li>
+        </ul>
+      </Section>
       <APIReference />
     </>
   );
@@ -154,9 +190,20 @@ import { Tree, type TreeNode } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
 const items: TreeNode[] = [{
-  value: 'projects', label: '프로젝트', children: [
-    { value: 'system', label: '디자인 시스템' },
-    { value: 'brand', label: '브랜드 가이드' },
+  value: 'project', label: '프로젝트', children: [
+    {
+      value: 'design', label: '디자인', children: [
+        { value: 'system', label: '디자인 시스템' },
+        { value: 'brand', label: '브랜드 가이드' },
+      ],
+    },
+    {
+      value: 'development', label: '개발', children: [
+        { value: 'components', label: '컴포넌트' },
+        { value: 'docs', label: '문서' },
+      ],
+    },
+    { value: 'about', label: '프로젝트 소개' },
     { value: 'archived', label: '보관된 파일', disabled: true },
   ],
 }];
@@ -164,9 +211,65 @@ const items: TreeNode[] = [{
 export function TreeExample() {
   const [selected, setSelected] = useState('system');
   return <div style={{ maxWidth: 360 }}>
-    <Tree label="프로젝트 탐색" items={items}
-          defaultExpanded={['projects']}
+    <Tree label="프로젝트 파일" items={items}
+          defaultExpanded={['project', 'design']}
           value={selected} onValueChange={setSelected} />
     <p role="status">선택한 값: {selected}</p>
   </div>;
+}`;
+
+const categoryUsage = `import { Tree, type TreeNode } from '@idenflu/idf-ui-react';
+
+const items: TreeNode[] = [
+  {
+    value: 'work', label: '업무 공간', children: [
+      {
+        value: 'design', label: '디자인', children: [
+          { value: 'system', label: '디자인 시스템' },
+          { value: 'brand', label: '브랜드 가이드' },
+        ],
+      },
+    ],
+  },
+  {
+    value: 'settings', label: '환경 설정', children: [
+      { value: 'profile', label: '프로필' },
+      { value: 'notifications', label: '알림 설정' },
+    ],
+  },
+  { value: 'help', label: '도움말' },
+];
+
+export function CategoryTreeExample() {
+  return (
+    <Tree label="카테고리 메뉴" variant="category" items={items}
+          defaultExpanded={['design']} defaultValue="system" />
+  );
+}`;
+
+const iconUsage = `import { Box, Icon, Tree, type IconName, type TreeNode } from '@idenflu/idf-ui-react';
+
+function IconLabel({ icon, children }: { icon: IconName; children: string }) {
+  return (
+    <Box as="span" display="inline-flex" alignItems="center" gap="var(--space-02)">
+      <Icon name={icon} size={16} />
+      {children}
+    </Box>
+  );
+}
+
+const items: TreeNode[] = [{
+  value: 'workspace',
+  label: <IconLabel icon="grid">워크스페이스</IconLabel>,
+  children: [
+    { value: 'list', label: <IconLabel icon="list">프로젝트 목록</IconLabel> },
+    { value: 'schedule', label: <IconLabel icon="calendar">프로젝트 일정</IconLabel> },
+  ],
+}];
+
+export function IconTreeExample() {
+  return (
+    <Tree label="아이콘 프로젝트 메뉴" items={items}
+          defaultExpanded={['workspace']} defaultValue="list" />
+  );
 }`;
