@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Checkbox, DataGrid, Select, type DataGridColumn, type DataGridExportFormat, type DataGridToolbarItem } from '@idenflu/idf-ui-react';
+import { Checkbox, CodeBlock, DataGrid, Select, type DataGridColumn, type DataGridExportFormat, type DataGridToolbarItem } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 import { DataGridExtensionsDemo } from './extensions-demo';
 import {ProjectStatusBadge} from '../../../status-definitions';
@@ -61,5 +61,26 @@ export function DataGridToolbarDemos() {
       pagination={false} maxHeight={320} />
     <p className="component-helper">현재 밀도: {density === 'compact' ? 'Compact' : 'Default'}</p>
     <p className="site-caption">이 예제는 DataGrid 내장 도구만 표시합니다. 검색어를 입력하면 검색 초기화, 컬럼 필터에 값을 입력하면 필터 초기화, 행을 선택하면 선택 CSV·선택 Excel·선택 해제가 나타납니다. CSV·Excel 표시 옵션은 전체와 선택 행 버튼에 함께 적용합니다. 컬럼 필터 토글을 사용하지 않으면 필터 행을 항상 표시합니다. 업무 버튼 추가는 다음 상단 도구 확장 예제를 확인하세요.</p>
+    <CodeBlock language="tsx" aria-label="상단 기능 버튼 구성 코드" copy code={`const [density, setDensity] = useState<"default" | "compact">("compact");
+
+<DataGrid
+  label="상단 도구 모음 데이터그리드"
+  rows={rows}
+  columns={columns}
+  getRowId={(row) => row.id}
+  searchable
+  showColumnFilterToggle
+  showDensityToggle
+  density={density}
+  onDensityChange={setDensity}
+  showColumnVisibility
+  toolbarSize="sm"
+  toolbarOrder={["columnFilters"]}
+  selectable
+  exportable
+  exportFormats={["csv", "xlsx"]}
+  exportFileName="toolbar-projects.csv"
+  pagination={false}
+/>`} />
   </Section><DataGridExtensionsDemo /></>;
 }

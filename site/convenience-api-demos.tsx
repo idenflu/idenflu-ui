@@ -38,10 +38,32 @@ function HiddenLabelToolbar() {
   </div>;
 }
 
+const hiddenLabelToolbarCode = `<div role="group" aria-label="프로젝트 필터">
+  <TextField label="프로젝트 검색" hideLabel type="search" placeholder="프로젝트 검색"
+    value={query} onChange={event => setQuery(event.target.value)}
+    prefix={<Icon name="search" />} prefixDecorative />
+  <Select label="프로젝트 상태" hideLabel options={statuses}
+    value={status} onValueChange={setStatus} />
+  <MultiSelect label="참여 팀" hideLabel options={teams} placeholder="참여 팀"
+    value={selectedTeams} onValueChange={setSelectedTeams} />
+</div>`;
+
+const hiddenLabelCompareCode = {
+  'text-field': `<TextField label="프로젝트 검색" type="search" placeholder="프로젝트 검색"
+  prefix={<Icon name="search" />} prefixDecorative />
+<TextField label="프로젝트 검색" hideLabel type="search" placeholder="프로젝트 검색"
+  prefix={<Icon name="search" />} prefixDecorative />`,
+  select: `<Select label="담당 팀" options={teams} defaultValue="design" />
+<Select label="담당 팀" hideLabel options={teams} defaultValue="design" />
+<SearchSelect label="팀 검색" hideLabel options={teams} placeholder="팀 검색" />
+<MultiSelect label="참여 팀" hideLabel options={teams} defaultValue={['design']} clearable />`,
+};
+
 export function HiddenLabelDemos({ kind = 'text-field' }: { kind?: 'text-field' | 'select' }) {
   return <>
     <Section id={`${kind}-hide-label-toolbar`} title="라벨을 숨긴 검색과 필터" description="검색과 필터를 한 줄에 배치합니다. 화면의 라벨 공간은 제거하고 입력의 접근 가능한 이름은 유지합니다.">
       <HiddenLabelToolbar />
+      <CodeBlock code={hiddenLabelToolbarCode} language="tsx" copy aria-label="라벨을 숨긴 검색과 필터 코드" />
     </Section>
     <Section id={`${kind}-hide-label-compare`} title="보이는 라벨과 숨김 라벨" description="같은 label을 유지한 채 hideLabel만 바꿉니다. Tab으로 이동해도 입력 이름과 선택 동작은 같습니다.">
       {kind === 'text-field' ? <Grid columns={{base:1,sm:2}} rowGap={24} columnGap={32} alignItems="start" className="site-field-grid">
@@ -51,6 +73,7 @@ export function HiddenLabelDemos({ kind = 'text-field' }: { kind?: 'text-field' 
         <div className="site-stack"><h3 className="site-example-title">기본 라벨</h3><Select label="담당 팀" options={teams} defaultValue="design" /><SearchSelect label="팀 검색" options={teams} placeholder="팀 검색" /><MultiSelect label="참여 팀" options={teams} defaultValue={['design']} clearable /></div>
         <div className="site-stack"><h3 className="site-example-title">hideLabel</h3><Select label="담당 팀" hideLabel options={teams} defaultValue="design" /><SearchSelect label="팀 검색" hideLabel options={teams} placeholder="팀 검색" /><MultiSelect label="참여 팀" hideLabel options={teams} defaultValue={['design']} clearable /></div>
       </Grid>}
+      <CodeBlock code={hiddenLabelCompareCode[kind]} language="tsx" copy aria-label="보이는 라벨과 숨김 라벨 코드" />
     </Section>
     <HiddenLabelReference kind={kind} />
   </>;

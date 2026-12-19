@@ -4,7 +4,7 @@ import { SelectBindingExample } from "./binding-example";
 import { SelectFieldDemo } from "./field-demo";
 import { SelectVariantDemo } from "./variant-demo";
 import * as React from "react";
-import { Grid, Button, Icon, MultiSelect, SearchSelect, Select } from "@idenflu/idf-ui-react";
+import { Grid, Button, CodeBlock, Icon, MultiSelect, SearchSelect, Select } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { ExampleSource } from "../../../components/ExampleSource";
 import completeExamples from "../../../dist/complete-examples.json";
@@ -86,6 +86,20 @@ export function SelectDemos() {
           <Select label="담당 팀" options={options} defaultValue="design" />
           <Select label="비활성" options={options} disabled />
         </Grid>
+        <CodeBlock
+          code={`const options = [
+  { value: "design", label: "디자인" },
+  { value: "development", label: "개발" },
+  { value: "marketing", label: "마케팅" },
+  { value: "operations", label: "운영", disabled: true },
+];
+
+<Select label="담당 팀" options={options} defaultValue="design" />
+<Select label="비활성" options={options} disabled />`}
+          language="tsx"
+          copy
+          aria-label="기본 선택 코드"
+        />
       </Section>
       <Section
         title="읽기 전용"
@@ -126,6 +140,28 @@ export function SelectDemos() {
             clearable
           />
         </Grid>
+        <CodeBlock
+          code={`<Select label="읽기 전용 선택" options={options} defaultValue="design" readOnly />
+<SearchSelect label="읽기 전용 검색 선택" options={options} defaultValue="design" readOnly />
+<MultiSelect
+  label="읽기 전용 복수 선택"
+  options={options}
+  defaultValue={["design", "development"]}
+  readOnly
+  clearable
+/>
+<MultiSelect
+  label="읽기 전용 태그 선택"
+  options={options}
+  defaultValue={["design", "development"]}
+  readOnly
+  presentation="inline"
+  clearable
+/>`}
+          language="tsx"
+          copy
+          aria-label="읽기 전용 선택 코드"
+        />
       </Section>
       <Section
         title="보조 설명이 있는 옵션"
@@ -151,6 +187,24 @@ export function SelectDemos() {
             placeholder="팀 검색"
           />
         </Grid>
+        <CodeBlock
+          code={`const describedOptions = [
+  { value: "product", label: "프로덕트 디자인", description: "제품과 사용 경험을 설계합니다." },
+  { value: "operations", label: "운영", description: "현재 선택할 수 없는 팀입니다.", disabled: true },
+];
+
+<Select
+  label="담당 팀 · 설명"
+  options={describedOptions}
+  defaultValue="product"
+  prefixIcon={<Icon name="user" />}
+  checkbox={false}
+/>
+<SearchSelect label="팀 검색 · 설명" options={describedOptions} placeholder="팀 검색" />`}
+          language="tsx"
+          copy
+          aria-label="보조 설명 옵션 코드"
+        />
       </Section>
       <Section
         title="아이콘이 있는 옵션"
@@ -176,6 +230,25 @@ export function SelectDemos() {
             clearable
           />
         </Grid>
+        <CodeBlock
+          code={`const iconOptions = [
+  { value: "list", label: "목록 보기", icon: <Icon name="list" /> },
+  { value: "grid", label: "격자 보기", icon: <Icon name="grid" /> },
+  { value: "calendar", label: "캘린더 보기", icon: <Icon name="calendar" /> },
+];
+
+<Select label="보기 방식 · 아이콘" options={iconOptions} defaultValue="list" />
+<MultiSelect
+  label="표시 방식 · 아이콘"
+  options={iconOptions}
+  defaultValue={["grid"]}
+  presentation="inline"
+  clearable
+/>`}
+          language="tsx"
+          copy
+          aria-label="아이콘 옵션 코드"
+        />
       </Section>
       <Section
         title="검색 선택"
@@ -199,6 +272,13 @@ export function SelectDemos() {
             defaultValue="design"
           />
         </Grid>
+        <CodeBlock
+          code={`<SearchSelect label="팀 검색" options={options} placeholder="팀 검색" />
+<SearchSelect label="선택된 팀 검색" options={options} defaultValue="design" />`}
+          language="tsx"
+          copy
+          aria-label="검색 선택 코드"
+        />
       </Section>
       <Section
         title="복수 선택"
@@ -250,6 +330,28 @@ export function SelectDemos() {
             선택 초기화
           </Button>
         </div>
+        <CodeBlock
+          code={`const [teams, setTeams] = useState<string[]>(["development"]);
+
+<MultiSelect
+  label="여러 팀"
+  options={options}
+  value={teams}
+  onValueChange={setTeams}
+  searchable
+  clearable
+/>
+<MultiSelect label="검색 없는 복수 선택" options={options} defaultValue={["design"]} clearable />
+<Button variant="outline" onClick={() => setTeams(options.map((option) => option.value))}>
+  모두 선택
+</Button>
+<Button variant="ghost" onClick={() => setTeams([])}>
+  선택 초기화
+</Button>`}
+          language="tsx"
+          copy
+          aria-label="복수 선택 코드"
+        />
       </Section>
       <Section
         title="태그형 복수 선택"
@@ -303,6 +405,23 @@ export function SelectDemos() {
             선택 초기화
           </Button>
         </div>
+        <CodeBlock
+          code={`const [tags, setTags] = useState<string[]>(["design"]);
+
+<MultiSelect
+  label="참여 팀"
+  options={options}
+  value={tags}
+  onValueChange={setTags}
+  searchable
+  presentation="inline"
+  clearable
+/>
+<MultiSelect label="검색 없는 태그 선택" options={options} presentation="inline" clearable />`}
+          language="tsx"
+          copy
+          aria-label="태그형 복수 선택 코드"
+        />
       </Section>
       <Section title="태그 사이즈">
         <Grid
@@ -328,6 +447,29 @@ export function SelectDemos() {
             })
           )}
         </Grid>
+        <CodeBlock
+          code={`{(["sm", "md", "lg"] as const).map((size) => (
+  <MultiSelect
+    key={size}
+    size={size}
+    label={\`\${size.toUpperCase()} 편집 가능 태그\`}
+            options={options}
+            presentation="inline"
+            defaultValue={["design"]}
+          />
+        ))}
+        <MultiSelect
+          label="SM 읽기 전용 태그"
+          size="sm"
+          options={options}
+          presentation="inline"
+          defaultValue={["design"]}
+          readOnly
+        />`}
+          language="tsx"
+          copy
+          aria-label="태그 크기 코드"
+        />
       </Section>
       <Section
         title="+N개 축약"
@@ -357,6 +499,26 @@ export function SelectDemos() {
             })
           )}
         </Grid>
+        <CodeBlock
+          code={`<MultiSelect
+  label="태그 하나와 개수"
+  options={options}
+  presentation="inline"
+  defaultValue={["design", "development", "marketing"]}
+  maxVisibleTags={1}
+/>
+<MultiSelect
+  label="개수만 표시 · 읽기 전용"
+  options={options}
+  presentation="inline"
+  defaultValue={["design", "development", "marketing"]}
+  maxVisibleTags={0}
+  readOnly
+/>`}
+          language="tsx"
+          copy
+          aria-label="+N개 축약 코드"
+        />
       </Section>
       <Section title="필수 선택">
         <form
@@ -397,6 +559,25 @@ export function SelectDemos() {
             {result}
           </p>
         </form>
+        <CodeBlock
+          code={`<form onSubmit={(event) => event.preventDefault()}>
+  <Select
+    label="담당 팀"
+    name="team"
+    options={options}
+    required
+    helperText="선택하지 않고 확인하면 필수 오류를 표시합니다."
+  />
+  <Select label="오류 상태" options={options} error="담당 팀 선택을 확인해주세요." />
+  <Button type="submit">선택 확인</Button>
+  <Button type="reset" variant="outline">
+    선택 초기화
+  </Button>
+</form>`}
+          language="tsx"
+          copy
+          aria-label="필수 선택 코드"
+        />
       </Section>
       <SelectFieldDemo />
       <Section title="사이즈">
@@ -416,6 +597,14 @@ export function SelectDemos() {
             />
           ))}
         </Grid>
+        <CodeBlock
+          code={`{(["sm", "md", "lg"] as const).map((size) => (
+  <Select key={size} size={size} label={\`\${size.toUpperCase()} 선택\`} options={options} defaultValue="design" />
+))}`}
+          language="tsx"
+          copy
+          aria-label="선택 크기 코드"
+        />
       </Section>
       <SelectVariantDemo />
       <HiddenLabelDemos kind="select" />
@@ -430,6 +619,19 @@ export function SelectDemos() {
           title="값 바인딩과 폼 제출 전체 TSX"
           code={completeExamples["components/select"]}
         />
+      </Section>
+      <Section
+        id="select-usage"
+        title="사용 기준"
+        description="정해진 목록에서 값을 고를 때 Select 계열을 사용합니다. 선택지 수와 함께 볼 필요가 있는지에 따라 다른 선택 컴포넌트를 고릅니다."
+      >
+        <ul className="site-stack">
+          <li>Select는 값 하나를 고르며 선택지가 많아 화면에 모두 펼치기 어려울 때 사용합니다.</li>
+          <li>SearchSelect는 선택지가 많아 이름을 입력해 찾는 편이 빠를 때 사용합니다. 선택값은 Select와 같은 문자열입니다.</li>
+          <li>MultiSelect는 여러 값을 고를 때 사용하며 선택값은 문자열 배열입니다. presentation="inline"은 선택한 값을 태그로 표시합니다.</li>
+          <li>보기 방식·기간 필터처럼 선택지가 적고 모두 한눈에 비교해야 하면 Segmented를 사용합니다.</li>
+          <li>폼에서 선택지가 적고 각 항목의 설명을 함께 읽어야 하면 하나만 고르는 Radio나 여러 개를 켜고 끄는 Checkbox를 사용합니다.</li>
+        </ul>
       </Section>
       <SelectAPIReference />
     </>

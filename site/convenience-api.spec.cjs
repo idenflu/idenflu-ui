@@ -68,9 +68,11 @@ test('hidden toolbar labels stay accessible and all filters work with the keyboa
   await expect(teams).toHaveAccessibleName('참여 팀: 디자인');
   await teams.press('Escape');
   await expect(teams).toBeFocused();
-  await expect(section.getByRole('status')).toContainText('1개 프로젝트 · 디자인 시스템');
+  // The filter result line, not the copy status of the section's CodeBlock.
+  const result = section.locator('p[role="status"]');
+  await expect(result).toContainText('1개 프로젝트 · 디자인 시스템');
   await search.fill('없는 프로젝트');
-  await expect(section.getByRole('status')).toContainText('0개 프로젝트');
+  await expect(result).toContainText('0개 프로젝트');
 });
 
 test('Select, SearchSelect and MultiSelect compare visible labels with hidden labels without changing keyboard selection', async ({ page }) => {

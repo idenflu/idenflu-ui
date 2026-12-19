@@ -1,7 +1,7 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import { HiddenLabelDemos } from "../../../convenience-api-demos";
 import * as React from "react";
-import { Grid, GridItem, Button, Icon, TextArea, TextField } from "@idenflu/idf-ui-react";
+import { Grid, GridItem, Button, CodeBlock, Icon, TextArea, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
 import { APIReference } from "./api-reference";
@@ -200,12 +200,56 @@ export function TextFields() {
             autoComplete="name"
           />
         </Grid>
+        <CodeBlock
+          code={`<TextField
+  label="프로젝트 이름"
+  defaultValue="디자인 시스템"
+  helperText="목록에서 쉽게 구분할 이름을 입력해주세요."
+/>
+<TextField label="담당자" placeholder="이름을 입력해주세요" autoComplete="name" />`}
+          language="tsx"
+          copy
+          aria-label="기본 입력 코드"
+        />
       </Section>
       <Section
         title="필수와 선택"
         description="필수·선택 여부를 라벨에 표시합니다. 이름을 비운 채 확인하면 오류를 안내하고, 회사명은 생략할 수 있습니다."
       >
         <RequiredTextFields />
+        <CodeBlock
+          code={`const [name, setName] = useState("");
+const [error, setError] = useState("");
+
+<form
+  noValidate
+  onSubmit={(event) => {
+    event.preventDefault();
+    setError(name.trim() ? "" : "이름을 입력해주세요.");
+  }}
+>
+  <TextField
+    label="이름"
+    name="name"
+    required
+    autoComplete="name"
+    value={name}
+    onChange={(event) => setName(event.target.value)}
+    error={error || undefined}
+    helperText={error ? undefined : "반드시 입력해야 하는 항목입니다."}
+  />
+  <TextField
+    label={<>회사명 <span>선택</span></>}
+    name="company"
+    autoComplete="organization"
+    helperText="입력하지 않아도 확인할 수 있습니다."
+  />
+  <Button type="submit">입력 확인</Button>
+</form>`}
+          language="tsx"
+          copy
+          aria-label="필수와 선택 입력 코드"
+        />
       </Section>
       <Section
         title="좌측 라벨"
@@ -226,6 +270,19 @@ export function TextFields() {
             defaultValue="minsu"
           />
         </div>
+        <CodeBlock
+          code={`<TextField
+  label="웹사이트"
+  labelPosition="left"
+  prefix="https://"
+  defaultValue="idenflu.app"
+  helperText="프로토콜을 제외한 주소를 입력해주세요."
+/>
+<TextField label="이메일 계정" labelPosition="left" suffix="@idenflu.com" defaultValue="minsu" />`}
+          language="tsx"
+          copy
+          aria-label="좌측 라벨 입력 코드"
+        />
       </Section>
       <Section
         title="텍스트 정렬"
@@ -253,6 +310,14 @@ export function TextFields() {
             defaultValue="12,500"
           />
         </Grid>
+        <CodeBlock
+          code={`<TextField label="왼쪽 정렬" alignment="start" defaultValue="프로젝트 이름" />
+<TextField label="가운데 정렬" alignment="center" defaultValue="A-1024" />
+<TextField label="오른쪽 정렬" alignment="end" defaultValue="12,500" />`}
+          language="tsx"
+          copy
+          aria-label="텍스트 정렬 코드"
+        />
       </Section>
       <Section
         title="프리픽스와 서픽스"
@@ -279,12 +344,68 @@ export function TextFields() {
             helperText="값의 단위를 오른쪽에 표시합니다."
           />
         </Grid>
+        <CodeBlock
+          code={`<TextField
+  label="프로젝트 주소"
+  prefix="idenflu.app /"
+  defaultValue="idenflu"
+  helperText="프로젝트의 짧은 주소를 입력해주세요."
+/>
+<TextField
+  label="너비"
+  inputMode="numeric"
+  suffix="px"
+  defaultValue="100"
+  helperText="값의 단위를 오른쪽에 표시합니다."
+/>`}
+          language="tsx"
+          copy
+          aria-label="프리픽스와 서픽스 코드"
+        />
       </Section>
       <Section
         title="아이콘과 입력 보조"
         description="검색 초기화, 이메일 검증, 비밀번호 표시와 글자 수를 직접 확인할 수 있습니다."
       >
         <TextFieldHelpers />
+        <CodeBlock
+          code={`const [search, setSearch] = useState("");
+const [emailError, setEmailError] = useState("");
+const [description, setDescription] = useState("");
+
+<TextField
+  label="검색"
+  type="search"
+  value={search}
+  onChange={(event) => setSearch(event.target.value)}
+  placeholder="컴포넌트 검색"
+  prefix={<Icon name="search" />}
+  prefixDecorative
+  clearable
+/>
+<TextField
+  label="이메일"
+  type="email"
+  prefix={<Icon name="mail" />}
+  prefixDecorative
+  onBlur={(event) =>
+    setEmailError(event.currentTarget.validity.valid ? "" : "올바른 이메일 주소를 입력해주세요.")
+  }
+  error={emailError || undefined}
+/>
+<TextField label="비밀번호" type="password" prefix={<Icon name="lock" />} prefixDecorative />
+<TextArea
+  label="설명"
+  rows={3}
+  maxLength={160}
+  value={description}
+  onChange={(event) => setDescription(event.target.value)}
+  helperText={\`\${description.length} / 160\`}
+/>`}
+          language="tsx"
+          copy
+          aria-label="아이콘과 입력 보조 코드"
+        />
         <ExampleSource id="doc-components-text-fields-section-12" code={usage} />
       </Section>
       <Section title="입력 상태">
@@ -318,6 +439,15 @@ export function TextFields() {
             helperText="현재 사용할 수 없는 항목입니다."
           />
         </Grid>
+        <CodeBlock
+          code={`<TextField label="기본 상태" placeholder="내용을 입력해주세요" helperText="입력 전의 기본 상태입니다." />
+<TextField label="오류 상태" defaultValue="잘못된 값" error="입력한 내용을 확인해주세요." />
+<TextField label="읽기 전용" readOnly defaultValue="IDN-1024" helperText="값을 읽고 복사할 수 있습니다." />
+<TextField label="비활성" disabled defaultValue="수정할 수 없음" helperText="현재 사용할 수 없는 항목입니다." />`}
+          language="tsx"
+          copy
+          aria-label="입력 상태 코드"
+        />
       </Section>
       <Section title="사이즈">
         <Grid
@@ -335,9 +465,29 @@ export function TextFields() {
             />
           ))}
         </Grid>
+        <CodeBlock
+          code={`{(["sm", "md", "lg"] as const).map((size) => (
+  <TextField key={size} size={size} label={\`\${size.toUpperCase()} 텍스트 입력\`} defaultValue="idenflu ui" />
+))}`}
+          language="tsx"
+          copy
+          aria-label="텍스트 입력 크기 코드"
+        />
       </Section>
       <TextFieldVariantDemo />
       <HiddenLabelDemos />
+      <Section
+        id="text-field-usage"
+        title="사용 기준"
+        description="자유롭게 입력하는 글에는 TextField와 TextArea를 사용합니다. 값의 형식이 정해져 있으면 전용 입력을 사용합니다."
+      >
+        <ul className="site-stack">
+          <li>TextField는 이름·주소·검색어처럼 한 줄로 입력하는 값에 사용합니다. type으로 search·email·password 같은 네이티브 입력 형식을 지정합니다.</li>
+          <li>TextArea는 설명·요청 사항처럼 여러 줄로 입력하는 글에 사용합니다. 길이 제한은 maxLength로 지정합니다.</li>
+          <li>수량·금액처럼 범위를 검증하거나 증감할 숫자는 NumberField를 사용합니다. 우편번호·코드처럼 계산하지 않는 숫자는 TextField에 inputMode를 지정해 입력합니다.</li>
+          <li>정해진 값 중에서 고르게 할 때는 Select 계열을, 날짜와 시간은 DatePicker·TimePicker·DateTimePicker를 사용합니다.</li>
+        </ul>
+      </Section>
       <APIReference />
     </>
   );
