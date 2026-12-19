@@ -8,7 +8,7 @@
 | --- | --- |
 | [프로젝트 적용](guides/consumer-guide.md) | CSS 변수·`classNames` 스타일 조정, 폼 연결, 이전 HTML API에서 전환 |
 | [문서 사이트](guides/site-guide.md) | 문서 탐색·검색, 테마와 화면 조정 사용 |
-| [디자인 시스템 스킬](guides/design-system-skills.md) | 컴포넌트 검수·시각 평가·개발·문서·시안·앱 적용과 작업 설정 |
+| [디자인 시스템 스킬](guides/design-system-skills.md) | 업무 화면 패턴·토큰 설계, 시각 평가·시안, 구현·검수·문서·앱 적용 |
 
 ## API 참조 · `reference/`
 
@@ -33,6 +33,7 @@
 | 문서 | 용도 |
 | --- | --- |
 | [전체 검증](qa/overview.md) | 검사 책임·변경별 확인 사항·공개 검증 기록 |
+| [디자인 시스템 검토](qa/design-system-review.md) | 2026-12-19 화면 검토, 재현한 문제와 개선 우선순위 |
 | [Datetime picker](qa/datetime-picker.md) | 일시 선택기의 검사 범위·재현 명령·검증 한계 |
 
 ## 조사와 전환 기록
