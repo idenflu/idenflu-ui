@@ -5,6 +5,9 @@ const packageRoot = resolve(__dirname, '../../packages/react');
 const requirePackage = createRequire(resolve(packageRoot, 'package.json'));
 let script;
 
+test.skip(process.platform === 'linux' && process.env.GITHUB_ACTIONS !== 'true',
+  'Linux 화면 비교는 GitHub Actions의 visual 작업에서 실행합니다.');
+
 test.beforeAll(async () => {
   // The sample is type checked by tests/visual-fixture.test.mjs. Here it is
   // bundled against the built public package with the package's own React.

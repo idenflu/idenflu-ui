@@ -4,6 +4,8 @@
 
 ## 로컬 전체 검사
 
+로컬 검사에는 Linux 컨테이너나 Docker가 필요하지 않습니다. Linux 화면 비교는 [품질 CI](#품질-ci)의 `visual` 작업에서 확인합니다.
+
 ```sh
 npm run check
 npm --prefix packages/react run typecheck
@@ -91,16 +93,14 @@ macOS 27에서 번들 Firefox가 `Could not find profile folder`로 시작하지
 
 ## 시각 회귀
 
-`npm run test:visual`은 공개 패키지의 대표 화면과 상태를 라이트와 다크에서 비교합니다. 헤더·버튼·반전 배지·입력·선택기·DataGrid에 더해 의미별 Alert·Badge, 선택 행이 있는 DataGrid, 버튼과 입력의 키보드 포커스·오류, Card와 열린 Popover의 표면을 촬영합니다. 표본 [`components-fixture.tsx`](../../tests/visual/components-fixture.tsx)는 공개 export만 사용하며, 루트 `npm test`의 `tests/visual-fixture.test.mjs`가 패키지 타입으로 검사하므로 공개 타입에 없는 props는 품질 CI에서도 실패합니다. 화면 비교는 빌드한 `dist/index.js`와 공개 `normalize.css`·`styles.css`만 사용하므로 실행 전 패키지만 빌드합니다. 기준 이미지는 품질 CI와 같은 Playwright Linux 이미지에서 만든 `linux`와 macOS의 `darwin`을 각각 7개씩 두 테마로 관리합니다. 같은 검사에서 강제 색상 모드와 색각 이상 시뮬레이션 네 가지를 적용해 완료·주의·오류·선택이 아이콘, 문구, 체크 표시로 구분되는지도 확인합니다.
+macOS에서 `npm run test:visual`을 실행하면 공개 패키지의 대표 화면과 상태를 `baselines/darwin/`과 비교합니다. 라이트·다크마다 헤더·버튼·배지·입력·선택기·DataGrid, 포커스·오류, Card와 열린 Popover 등 표본 7개를 검사합니다. 강제 색상 모드와 색각 이상 시뮬레이션 네 가지에서는 문구·아이콘·체크 표시로 상태를 구분할 수 있는지 확인합니다.
 
 ```sh
 npm --prefix packages/react run build
 npm run test:visual
-# 의도한 스타일 변경을 검토한 뒤 기준 이미지를 갱신할 때만 실행
-npm run test:visual -- --update-snapshots
 ```
 
-기준 이미지 비교는 같은 OS와 저장소에 고정된 Playwright·브라우저 버전에서 실행합니다. 다른 환경에서 기준 이미지가 없으면 검사가 실패합니다. 자동으로 승인하거나 기존 기준을 덮어쓰지 않습니다. 실패하면 `test-results/visual/`의 실제·기준·차이 이미지를 라이트·다크에서 열고 차이를 만든 커밋을 찾습니다. 컴포넌트 회귀는 코드를 고치고, 표본 변경이나 의도한 스타일 변경만 기준에 반영하며 허용 오차는 넓히지 않습니다. 갱신한 이미지를 다시 확인하고 변경 사유와 검토 환경을 커밋에 남깁니다. 상세 절차와 Linux 기준을 Docker에서 갱신하는 명령은 [시각 비교 기준](../../tests/visual/README.md)을 따릅니다. 기준이 없는 이미지는 실패하므로 새 이미지는 두 기준을 함께 만듭니다.
+루트 `npm test`는 운영체제와 관계없이 [시각 표본](../../tests/visual/components-fixture.tsx)의 공개 타입을 검사합니다. Linux 화면 비교와 기준 이미지 생성은 GitHub Actions의 `visual` 작업에서만 수행합니다. 로컬 Linux와 Docker에서는 시각 검사를 건너뜁니다. macOS 기준 갱신과 CI 결과 검토는 [시각 비교 기준](../../tests/visual/README.md#기준-이미지-검토)을 따릅니다.
 
 ## 품질 CI
 
@@ -130,17 +130,7 @@ npm run test:smoke
 | 문서 사이트 회귀 | `npx playwright test --config site/playwright.config.cjs` | 684 | 로컬 |
 | 브라우저 엔진 호환 | `npm run test:compat` | 15 | 로컬 |
 
-CI 러너(`ubuntu-latest`)에서 통과를 확인한 검사만 CI에 추가합니다. 위 검사는 macOS에서만 검증했고, Linux의 글꼴·렌더링·타이밍 차이로 실패하면 관련 없는 PR과 Pages 배포까지 막으므로 확인 전에는 연결하지 않습니다. 시각 회귀는 아래 방식으로 Linux 기준을 만들고 반복 실행을 확인한 뒤 `visual` 작업으로 추가했습니다.
-
-CI에 추가하기 전에 저장소의 Playwright와 같은 버전의 [공식 Linux 이미지](https://playwright.dev/docs/docker)에서 실행합니다. 호스트의 `node_modules`를 Linux용으로 덮어쓰지 않도록 소스를 컨테이너 안에 복사합니다.
-
-```sh
-docker run --rm --ipc=host -v "$PWD":/src:ro mcr.microsoft.com/playwright:v1.64.1-noble bash -c '
-  mkdir /work && tar -C /src --exclude=node_modules --exclude=.git -cf - . | tar -C /work -xf - && cd /work &&
-  npm ci && npm --prefix packages/react ci && npm run build && npm run test:browser'
-```
-
-마지막 명령을 바꿔 다른 검사도 같은 방식으로 확인합니다. 두 번 이상 연속으로 통과하고 실행 시간이 CI 제한 안에 들어오면 품질 CI에 별도 작업으로 추가합니다.
+위 검사를 품질 CI에 추가할 때는 GitHub Actions의 Linux 러너에서 글꼴·렌더링·타이밍 차이를 확인합니다. 두 번 이상 연속으로 통과하고 실행 시간이 CI 제한 안에 들어오면 별도 작업으로 추가합니다.
 
 ## 패키지 게시 검사
 

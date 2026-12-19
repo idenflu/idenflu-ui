@@ -2,7 +2,7 @@
 
 | 기준 | 환경 | 실행 위치 |
 | --- | --- | --- |
-| `baselines/linux/` | `mcr.microsoft.com/playwright:v1.64.1-noble`(linux/amd64), Playwright 1.64.1 Chromium | 품질 CI, 로컬 Docker |
+| `baselines/linux/` | `mcr.microsoft.com/playwright:v1.64.1-noble`(linux/amd64), Playwright 1.64.1 Chromium | GitHub Actions의 `visual` 작업 |
 | `baselines/darwin/` | macOS 27.0.1, Apple Silicon, Playwright 1.64.1 Chromium | 로컬 |
 
 두 기준은 같은 표본과 조건으로 각각 만들고 따로 검토합니다. 글꼴 래스터화가 달라
@@ -57,29 +57,18 @@ macOS 이미지를 Linux 기준으로 쓰거나 그 반대로 비교하지 않�
 
 ## 실행
 
-저장소 루트에서 실행합니다. 문서 사이트 빌드는 필요하지 않습니다.
+로컬에서는 macOS의 Chromium으로 `baselines/darwin/`과 비교합니다. 저장소 루트에서 실행하며 문서 사이트 빌드는 필요하지 않습니다.
 
 ```sh
 npm test                                    # 표본 타입 검사 포함
 npm --prefix packages/react run build
-npm run test:visual                         # macOS: baselines/darwin과 비교
+npm run test:visual
 ```
 
-Linux 기준은 품질 CI와 같은 이미지에서 비교합니다. 호스트의 `node_modules`를
-덮어쓰지 않도록 소스를 컨테이너 안에 복사하고, CI와 같은 정적 서버를 쓰도록
-`CI=1`을 지정합니다. Apple Silicon에서는 `--platform linux/amd64`로 CI 러너와
-같은 아키텍처를 사용합니다.
-
-```sh
-docker run --rm --platform linux/amd64 --ipc=host -e CI=1 -v "$PWD":/src:ro \
-  mcr.microsoft.com/playwright:v1.64.1-noble bash -c '
-  mkdir /work && tar -C /src --exclude=node_modules --exclude=.git -cf - . | tar -C /work -xf - && cd /work &&
-  npm ci && npm --prefix packages/react ci && npm --prefix packages/react run build && npm run test:visual'
-```
-
-`CI` 없이 실행하면 Vite 개발 서버가 표본 페이지에 클라이언트를 주입합니다.
-컨테이너의 첫 실행에서 의존성 최적화 후 페이지를 다시 불러와 첫 검사가
-실패할 수 있으므로 Linux 확인에는 `CI=1`을 사용합니다.
+Linux 화면 비교는 [Design system quality](../../.github/workflows/quality.yml)의
+`visual` 작업에서만 실행합니다. 로컬 Linux와 Docker에서는 시각 검사를 건너뜁니다.
+PR을 열기 전에 확인하려면 GitHub Actions에서 **Design system quality → Run workflow**를
+열고 검사할 브랜치를 선택합니다. 로컬에서 Linux 기준을 만들거나 갱신할 필요는 없습니다.
 
 ## 기준 이미지 검토
 
@@ -90,18 +79,17 @@ docker run --rm --platform linux/amd64 --ipc=host -e CI=1 -v "$PWD":/src:ro \
 2. 차이를 만든 커밋과 원인을 찾습니다. 컴포넌트 회귀는 코드를 고치고, 표본 변경
    (예: `b01be1c`에서 PageHeader를 일반 `header`로 바꾼 일)은 의도한 변화로
    구분합니다. 허용 오차(`maxDiffPixelRatio`)는 넓히지 않습니다.
-3. 의도한 변화만 남았을 때 macOS에서는
-   `npm run test:visual -- --update-snapshots=all`로 `baselines/darwin/`을, 위
-   Docker 명령의 마지막을 `npm run test:visual -- --update-snapshots=all`로
-   바꿔 `baselines/linux/`를 갱신합니다. 값 없는 `--update-snapshots`는 실패한
-   이미지만 다시 쓰므로, 허용 오차 안에 든 작은 색 변화가 이전 기준에 남습니다. 컨테이너에서 만든 이미지는
-   `docker cp`나 쓰기 가능한 볼륨으로 꺼냅니다. 두 기준의 새 이미지를 다시
-   열어 두 테마를 확인합니다.
-4. 커밋에 변경 사유와 검토한 환경(OS, 아키텍처, Playwright·Chromium 버전)을
-   남깁니다.
+3. macOS에서 의도한 변화만 남았을 때 `npm run test:visual -- --update-snapshots=all`로
+   `baselines/darwin/`을 갱신합니다. 두 테마의 변경 내역을 검토하고
+   `npm run test:visual`을 다시 실행합니다.
+4. Linux 기준을 바꿔야 한다면 해당 커밋의 GitHub Actions에서 `visual-diff`를
+   내려받습니다. 테마별 차이를 검토하고 의도한 변경에 한해 `-actual.png` 파일을
+   원래 기준 파일 이름으로 `baselines/linux/light/` 또는 `baselines/linux/dark/`에
+   반영합니다. 예를 들어 라이트의 `components-actual.png`는
+   `baselines/linux/light/components.png`에 대응합니다. 새 기준은 CI를 다시 실행해 확인합니다.
+5. 커밋에 변경 사유와 검토한 환경을 남깁니다. Linux 기준은 해당 CI 실행 링크도 기록합니다.
 
-다른 OS·브라우저 버전의 차이를 기존 기준에 자동으로 반영하지 않습니다. 기준이
-없는 이미지는 실패로 보고되므로 새 이미지를 추가할 때 두 기준을 함께 만듭니다.
+새 표본도 각 환경에서 촬영한 이미지를 검토합니다. 기준이 없는 이미지는 자동으로 승인하지 않습니다.
 
 ## 검증 기록
 
