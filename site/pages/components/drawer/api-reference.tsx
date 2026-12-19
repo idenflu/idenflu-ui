@@ -7,7 +7,7 @@ export function APIReference() {
       id="drawer-api"
       numbered={false}
       title="Drawer API"
-      description={"DrawerTitle, DrawerContent, DrawerActions로 패널을 구성합니다. 열기와 닫기는 open으로 제어하거나 defaultOpen으로 패널에 맡깁니다. 제목과 설명, 닫기 버튼은 header로 묶습니다. DrawerContent와 DrawerActions는 div로 렌더링하며 HTML 속성과 ref를 전달합니다. 본문 스크롤 이벤트는 DrawerContent의 onScroll에서 받습니다. DialogTitle·DialogContent·DialogActions도 함께 사용할 수 있습니다."}
+      description={"DrawerTitle, DrawerContent, DrawerActions로 패널을 구성합니다. 열기와 닫기는 open으로 제어하거나 defaultOpen으로 패널에 맡깁니다. 제목과 설명, 닫기 버튼은 header로 묶습니다. DrawerContent와 DrawerActions는 div로 렌더링하며 HTML 속성과 ref를 전달합니다. 본문 스크롤 이벤트는 DrawerContent의 onScroll에서 받습니다. DialogTitle, DialogContent, DialogActions도 함께 사용할 수 있습니다."}
     >
       <ReferenceTable
         label="Drawer 속성"
