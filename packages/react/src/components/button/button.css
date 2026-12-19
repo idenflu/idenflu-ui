@@ -23,6 +23,19 @@
   }
 
   /*
+   * Forced colors drop fills and box-shadow, so filled and outline buttons
+   * would read as plain text. A system-color outline keeps every edge.
+   */
+  @media (forced-colors: active) {
+    outline: 1px solid ButtonText;
+    outline-offset: -1px;
+
+    &:disabled {
+      outline-color: GrayText;
+    }
+  }
+
+  /*
    * A canvas line separates the ring from fills that share the focus color,
    * such as the primary fill in both themes.
    */

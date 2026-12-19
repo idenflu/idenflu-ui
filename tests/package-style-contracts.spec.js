@@ -77,12 +77,17 @@ test('split styles preserve type defaults, theme tokens and forced-color overrid
   await expect(input).toHaveCSS('border-top-color', system.text);
   await expect(page.locator('.idsField-error')).toHaveCSS('color', system.text);
 
+  // Forced colors drop the button fill and box-shadow edge; a system-color outline keeps the edge.
+  const button = page.getByRole('button', {name:'저장'});
+  await expect(button).toHaveCSS('outline-style', 'solid');
+  await expect(button).toHaveCSS('outline-width', '1px');
+  await expect(button).toHaveCSS('outline-color', system.text);
+
   await page.keyboard.press('Tab');
   await expect(input).toBeFocused();
   await expect(input).toHaveCSS('outline-style', 'solid');
   await expect(input).toHaveCSS('outline-color', system.highlight);
   await page.keyboard.press('Tab');
-  const button = page.getByRole('button', {name:'저장'});
   await expect(button).toBeFocused();
   await expect(button).toHaveCSS('outline-style', 'solid');
   await expect(button).toHaveCSS('outline-color', system.highlight);
