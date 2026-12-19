@@ -29,3 +29,23 @@ export function APIReference() {
     </Section>
   );
 }
+
+export function KeyboardReference() {
+  return (
+    <Section
+      id="code-block-keyboard"
+      numbered={false}
+      title="키보드"
+      description="코드 본문은 Tab으로 포커스할 수 있는 영역입니다. copy를 지정하면 머리글에 복사 버튼을 표시합니다."
+    >
+      <ReferenceTable
+        label="CodeBlock 키보드"
+        rows={[
+          ["Tab / Shift+Tab", "복사 버튼·코드 본문", "이동", "복사 버튼과 코드 본문 영역으로 이동합니다. 본문 영역의 이름은 aria-label이며, 생략하면 언어 이름과 코드를 합친 이름입니다."],
+          ["Enter / Space", "복사 버튼", "복사", "화면에 표시된 코드를 클립보드에 복사하고 결과 문구를 상태 메시지로 알립니다."],
+          ["방향키", "코드 본문", "스크롤", "maxHeight나 긴 줄 때문에 넘친 본문을 스크롤합니다."],
+        ]}
+      />
+    </Section>
+  );
+}

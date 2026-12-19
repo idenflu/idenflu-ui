@@ -22,3 +22,22 @@ export function APIReference() {
     </Section>
   );
 }
+
+export function KeyboardReference() {
+  return (
+    <Section
+      id="button-group-keyboard"
+      numbered={false}
+      title="키보드"
+      description="ButtonGroup은 버튼을 group 역할로 묶기만 하고 키보드 동작을 추가하지 않습니다. 방향키 탐색은 제공하지 않습니다."
+    >
+      <ReferenceTable
+        label="ButtonGroup 키보드"
+        rows={[
+          ["Tab / Shift+Tab", "버튼", "이동", "그룹 안의 다음·이전 버튼으로 이동합니다. 비활성 버튼은 건너뜁니다."],
+          ["Enter / Space", "버튼", "실행", "포커스한 버튼의 onClick을 실행합니다."],
+        ]}
+      />
+    </Section>
+  );
+}

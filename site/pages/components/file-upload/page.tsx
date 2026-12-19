@@ -1,8 +1,8 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { FileUpload } from "@idenflu/idf-ui-react";
+import { CodeBlock, FileUpload } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
-import { APIReference } from "./api-reference";
+import { APIReference, KeyboardReference } from "./api-reference";
 import { KeepFilesDemo } from "./keep-files-demo";
 
 function formatFileSize(bytes: number) {
@@ -46,9 +46,40 @@ export function FileDemos() {
           accept="image/png,image/jpeg,application/pdf"
           disabled
         />
+        <CodeBlock
+          language="tsx"
+          copy
+          aria-label="비활성 파일 업로드 예제 코드"
+          code={disabledUsage}
+        />
       </Section>
       <KeepFilesDemo />
+      <Section
+        id="file-upload-usage-guide"
+        numbered={false}
+        title="사용 기준"
+        description="사용자의 기기에서 파일을 골라 폼에 첨부할 때 FileUpload를 사용합니다."
+      >
+        <ul>
+          <li>
+            허용할 형식은 accept로, 파일 하나의 최대 크기는 maxSizeBytes로
+            지정합니다. 같은 기준을 helperText에도 적습니다.
+          </li>
+          <li>
+            여러 파일을 받을 때만 multiple을 지정합니다. 폼으로 제출하려면
+            name을 지정합니다.
+          </li>
+          <li>
+            검증에 실패해도 이전 파일을 유지하려면 invalidFileBehavior를
+            "keep"으로 지정합니다.
+          </li>
+          <li>
+            파일이 아닌 링크나 텍스트를 받을 때는 TextField를 사용합니다.
+          </li>
+        </ul>
+      </Section>
       <APIReference />
+      <KeyboardReference />
     </>
   );
 }
@@ -60,11 +91,23 @@ import '@idenflu/idf-ui-react/styles.css';
 export function FileExample() {
   const [files, setFiles] = useState<File[]>([]);
   return <>
-    <FileUpload label="첨부 파일" required
+    <FileUpload label="첨부 파일" required multiple
                 helperText="PNG, JPG 또는 PDF 파일을 최대 5MB까지 선택할 수 있습니다."
                 accept="image/png,image/jpeg,application/pdf"
                 maxSizeBytes={5 * 1024 * 1024} onFilesChange={setFiles} />
     <p role="status">{files.length ? files.map(file => file.name).join(', ') :
                      '선택한 파일이 없습니다.'}</p>
   </>;
+}`;
+
+const disabledUsage = `import { FileUpload } from '@idenflu/idf-ui-react';
+
+export function DisabledFileExample() {
+  return (
+    <FileUpload
+      label="비활성 첨부 파일"
+      accept="image/png,image/jpeg,application/pdf"
+      disabled
+    />
+  );
 }`;

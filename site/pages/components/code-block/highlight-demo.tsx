@@ -32,6 +32,14 @@ export function HighlightDemo() {
         Default는 색상을 고르게 사용하고, Subtle은 채도를 낮추고, Vivid는 키워드와 함수 이름을 굵고 선명하게 표시합니다.
         끄기를 선택하거나 지원하지 않는 언어를 지정하면 단색으로 표시합니다.
       </p>
+      <CodeBlock
+        language="tsx"
+        copy
+        aria-label="구문 강조 사용 코드"
+        code={`import { CodeBlock } from '@idenflu/idf-ui-react';
+
+<CodeBlock language="${example.label}" highlight=${prop} code={source} copy wrap />`}
+      />
     </Section>
   );
 }

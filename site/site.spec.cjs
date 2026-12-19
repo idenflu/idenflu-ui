@@ -202,12 +202,12 @@ test('table density preserves data while pagination changes rows and stepper mov
   expect((await firstRow.boundingBox()).height).toBeGreaterThan(defaultHeight);
   await projectSection.getByRole('button', { name: '2페이지' }).click();
   await expect(firstRow).toContainText('고객 지원 워크스페이스');
-  await expect(projectSection.getByRole('status')).toContainText('5–8 / 16');
+  await expect(demoStatus(projectSection)).toContainText('5–8 / 16');
   await projectSection.getByRole('button', { name: '4페이지' }).click();
-  await expect(projectSection.getByRole('status')).toContainText('13–16 / 16');
+  await expect(demoStatus(projectSection)).toContainText('13–16 / 16');
   await expect(projectSection.getByRole('button', { name: '다음', exact: true })).toBeDisabled();
   await projectSection.getByRole('button', { name: 'MD', exact: true }).click();
-  await expect(projectSection.getByRole('status')).toContainText('13–16 / 16');
+  await expect(demoStatus(projectSection)).toContainText('13–16 / 16');
   await page.goto('/index.html#/components/stepper');
   await page.getByRole('button', { name: '다음', exact: true }).click();
   await expect(page.getByRole('list', { name: '프로젝트 생성 단계' }).locator('[aria-current="step"]')).toContainText('팀원 초대');
@@ -362,7 +362,7 @@ test('table rows highlight only in interactive tables and selection marks the ch
   const section = page.locator('.idenflu-ui-section').filter({ has: files });
   const rows = files.locator('tbody tr');
   await expect(rows.nth(1)).toHaveAttribute('data-selected', 'true');
-  await expect(section.getByRole('status')).toHaveText('1개 파일 선택');
+  await expect(demoStatus(section)).toHaveText('1개 파일 선택');
   if (!isMobile) {
     const staticRow = projects.locator('tbody tr').first();
     await staticRow.hover();
@@ -395,7 +395,7 @@ test('table rows highlight only in interactive tables and selection marks the ch
   }
   await rows.nth(0).getByText('브랜드 가이드 v3.pdf', { exact: true }).click();
   await expect(rows.nth(0)).toHaveAttribute('data-selected', 'true');
-  await expect(section.getByRole('status')).toHaveText('2개 파일 선택');
+  await expect(demoStatus(section)).toHaveText('2개 파일 선택');
   await section.getByRole('checkbox', { name: '브랜드 가이드 v3.pdf 선택' }).uncheck();
   await expect(rows.nth(0)).not.toHaveAttribute('data-selected');
   const all = section.getByRole('checkbox', { name: '모든 파일 선택' });
@@ -410,7 +410,7 @@ test('table rows highlight only in interactive tables and selection marks the ch
   await expect(rows.nth(0)).not.toHaveCSS('background-color', transparent);
   await section.getByRole('button', { name: '선택 해제' }).click();
   await expect(files.locator('tbody tr[data-selected="true"]')).toHaveCount(0);
-  await expect(section.getByRole('status')).toHaveText('선택한 파일 없음');
+  await expect(demoStatus(section)).toHaveText('선택한 파일 없음');
 });
 
 test('menu and popover apply actions report their result', {tag:['@mobile', '@theme']}, async ({ page }) => {
@@ -522,7 +522,7 @@ test('selection controls synchronize mixed and all-selected states', {tag:'@mobi
 test('selection documents visible and accessible descriptions', {tag:['@mobile','@theme']}, async ({ page }) => {
   await page.goto('/index.html#/components/selection');
   const examples = page.getByRole('region', { name: 'description 예시' });
-  const code = page.getByRole('region', { name: 'React 사용 예시 코드' });
+  const code = page.getByRole('region', { name: '선택 설명 예제 코드', exact: true });
   for (const [role, name, description] of [
     ['checkbox', '프로젝트 소식 받기', '새 기능과 주요 변경 사항을 이메일로 받습니다.'],
     ['radio', '즉시 받기', '새 알림이 생길 때마다 전송합니다.'],

@@ -1,9 +1,9 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Grid, SlideDescription, Slider, Slides, SlideTitle } from "@idenflu/idf-ui-react";
+import { CodeBlock, Grid, SlideDescription, Slider, Slides, SlideTitle } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
-import { APIReference } from "./api-reference";
+import { APIReference, KeyboardReference } from "./api-reference";
 import { SlidesControlledDemo } from "./slides-controlled-demo";
 
 function SliderExample({
@@ -128,6 +128,12 @@ export function SliderDemos() {
             </div>
           ))}
         </Grid>
+        <CodeBlock
+          language="tsx"
+          copy
+          aria-label="슬라이더 사이즈 예제 코드"
+          code={sizesUsage}
+        />
       </Section>
       <Section
         title="슬라이드"
@@ -161,23 +167,118 @@ export function SliderDemos() {
             </>,
           ]}
         />
+        <CodeBlock
+          language="tsx"
+          copy
+          aria-label="슬라이드 예제 코드"
+          code={slidesUsage}
+        />
       </Section>
       <SlidesControlledDemo />
+      <Section
+        id="slider-usage-guide"
+        numbered={false}
+        title="사용 기준"
+        description="정확한 수치보다 범위 안의 상대적인 위치가 중요할 때 Slider를 사용합니다."
+      >
+        <ul>
+          <li>
+            정확한 숫자를 입력하거나 범위가 넓으면 NumberField를 사용합니다.
+            Slider 옆에 현재 값을 함께 표시합니다.
+          </li>
+          <li>
+            몇 개의 고정된 값 중에서 고를 때는 Segmented나 Select를
+            사용합니다.
+          </li>
+          <li>
+            순서대로 읽는 안내 콘텐츠는 Slides로 표시합니다. 순서 없이 내용을
+            나눠 볼 때는 Tabs를 사용합니다.
+          </li>
+          <li>
+            단계 선택처럼 앱 상태와 위치를 맞출 때는 index와 onIndexChange를
+            함께 지정합니다.
+          </li>
+        </ul>
+      </Section>
       <APIReference />
+      <KeyboardReference />
     </>
   );
 }
 
-const usage = `import { useState } from 'react';
-import { Slider } from '@idenflu/idf-ui-react';
+const usage = `import { useId, useState } from 'react';
+import { Box, Grid, Slider } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
-const [value, setValue] = useState(50);
+function PercentSlider({ label, initialValue = 50, step = 1, disabled = false }: {
+  label: string;
+  initialValue?: number;
+  step?: number;
+  disabled?: boolean;
+}) {
+  const id = useId();
+  const [value, setValue] = useState(initialValue);
+  return (
+    <Box display="grid" gap={8}>
+      <Box display="flex" justifyContent="space-between" gap={8}>
+        <label htmlFor={id}>{label}</label>
+        <output htmlFor={id}>{value}%</output>
+      </Box>
+      <Slider id={id} min={0} max={100} step={step}
+              value={value} onValueChange={setValue} disabled={disabled} />
+    </Box>
+  );
+}
 
-<label htmlFor="progress">진행률</label>
-<Slider id="progress" min={0} max={100} value={value} onValueChange={setValue} />
-<output htmlFor="progress">{value}%</output>`;
+export function SliderExample() {
+  return (
+    <Grid columns={{ base: 1, sm: 3 }} gap={24} alignItems="start">
+      <PercentSlider label="진행률" />
+      <PercentSlider label="단계별 조절" initialValue={60} step={10} />
+      <PercentSlider label="비활성" initialValue={35} disabled />
+    </Grid>
+  );
+}`;
 
 const labelUsage = `import { Slider } from '@idenflu/idf-ui-react';
 
 <Slider label="볼륨" defaultValue={40} />
 <Slider label="밝기" hideLabel defaultValue={70} />`;
+
+const sizesUsage = `import { Grid, Slider } from '@idenflu/idf-ui-react';
+
+export function SliderSizesExample() {
+  return (
+    <Grid columns={{ base: 1, sm: 3 }} gap={24} alignItems="start">
+      <Slider label="SM 슬라이더" size="sm" defaultValue={50} />
+      <Slider label="MD 슬라이더" size="md" defaultValue={50} />
+      <Slider label="LG 슬라이더" size="lg" defaultValue={50} />
+    </Grid>
+  );
+}`;
+
+const slidesUsage = `import { SlideDescription, Slides, SlideTitle } from '@idenflu/idf-ui-react';
+
+export function SlidesExample() {
+  return (
+    <Slides
+      label="프로젝트 안내"
+      slides={[
+        <>
+          <SlideTitle>프로젝트 시작</SlideTitle>
+          <SlideDescription>먼저 프로젝트 이름과 목적을 정합니다.</SlideDescription>
+        </>,
+        <>
+          <SlideTitle size="title" weight="bold" align="center">팀원 초대</SlideTitle>
+          <SlideDescription size="caption" align="center">
+            필요한 팀원을 초대하고 역할을 나눕니다.
+          </SlideDescription>
+        </>,
+        <>
+          <SlideTitle>설정 확인</SlideTitle>
+          <SlideDescription>입력한 정보와 참여자를 검토합니다.</SlideDescription>
+        </>,
+      ]}
+    />
+  );
+}`;

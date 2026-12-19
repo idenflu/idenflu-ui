@@ -33,3 +33,22 @@ export function APIReference() {
     </Section>
   );
 }
+
+export function KeyboardReference() {
+  return (
+    <Section
+      id="file-upload-keyboard"
+      numbered={false}
+      title="키보드"
+      description="파일 선택 버튼은 네이티브 file input입니다. 선택한 파일마다 제거 버튼을 표시합니다."
+    >
+      <ReferenceTable
+        label="FileUpload 키보드"
+        rows={[
+          ["Tab / Shift+Tab", "파일 입력·제거 버튼", "이동", "파일 입력과 각 파일의 제거 버튼으로 이동합니다. disabled이면 둘 다 건너뜁니다."],
+          ["Enter / Space", "파일 입력·제거 버튼", "선택·제거", "파일 입력에서는 브라우저의 파일 선택 창을 엽니다. 제거 버튼에서는 해당 파일을 빼고 onFilesChange에 남은 파일을 전달한 뒤 파일 입력으로 포커스를 옮깁니다."],
+        ]}
+      />
+    </Section>
+  );
+}
