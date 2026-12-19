@@ -57,6 +57,8 @@ export const Popover = React.forwardRef<
   // Focus that leaves both the trigger and the content closes the popover, as in
   // DropdownMenu. React reports focus in portals rendered by the content to the
   // root's onFocus before the document listener runs, so those keep it open.
+  // The content itself takes focus from presses on labels, text and gaps, so an
+  // ancestor with tabIndex={-1} cannot take that focus and close the popover.
   const leavingTo = React.useRef<EventTarget | null>(null);
   const latestClose = React.useRef(close);
   latestClose.current = close;
@@ -106,6 +108,7 @@ export const Popover = React.forwardRef<
         id={id}
         data-placement={placement}
         role="dialog"
+        tabIndex={open ? -1 : undefined}
         aria-label={label}
         aria-labelledby={label ? undefined : triggerId}
         hidden={!open}

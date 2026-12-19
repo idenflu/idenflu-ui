@@ -31,8 +31,13 @@
       }
     }
 
+    /*
+     * The shared pressed background is neutral, not the color fill, so the
+     * label keeps its action color instead of the fill's on-color text.
+     */
     &:active:not(:disabled) {
       background: var(--control-bg-pressed);
+      color: var(--_button-text-pressed);
     }
 
     &:focus-visible {
@@ -49,6 +54,25 @@
       color: var(--text-disabled);
     }
   }
+}
+
+/*
+ * Dark Primary and Danger labels read on their own tints but fall near 4.3:1
+ * on the gray pressed background, so in a group they move one step further
+ * from it. --button-text-pressed and --button-text still win.
+ */
+:where([data-theme="dark"]) .idsButtonGroup-root > .idsButton-primary {
+  --_button-text-pressed: var(
+    --button-text-pressed,
+    var(--button-text, var(--primary-pressed))
+  );
+}
+
+:where([data-theme="dark"]) .idsButtonGroup-root > .idsButton-danger {
+  --_button-text-pressed: var(
+    --button-text-pressed,
+    var(--button-text, var(--danger-dark))
+  );
 }
 
 .idsButtonGroup-root:is(

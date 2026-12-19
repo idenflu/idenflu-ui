@@ -100,6 +100,31 @@ test('focus that goes nowhere, or never entered, leaves the popover open', async
   } finally { await f.dispose(); }
 });
 
+// #35: a press on a label, text or a gap moves focus to the nearest focusable
+// ancestor. The open content is that ancestor, not a grid or page with tabIndex={-1}.
+test('the open content takes focus from presses inside it, even within a tabIndex={-1} ancestor', async () => {
+  const f = fixture();
+  try {
+    await f.render(h('div', {tabIndex:-1, 'data-ancestor':''},
+      h(Popover, { trigger: h('button', null, '설정') },
+        h('label', null, h('input', {type:'checkbox'}), '담당 팀'), h('p', null, '안내'))));
+    const trigger = f.node.querySelector('[aria-haspopup=dialog]');
+    const popup = f.node.querySelector('.idsPopover-content');
+    assert.equal(popup.hasAttribute('tabindex'), false, 'a closed popover adds no focus target');
+    await focus(trigger);
+    await act(async () => trigger.click());
+    assert.equal(popup.tabIndex, -1);
+    const checkbox = popup.querySelector('input');
+    await focus(checkbox);
+    await focus(popup);
+    assert.equal(trigger.getAttribute('aria-expanded'), 'true', 'focus on the content keeps it open');
+    await focus(checkbox);
+    assert.equal(trigger.getAttribute('aria-expanded'), 'true');
+    await focus(f.node.querySelector('[data-ancestor]'));
+    assert.equal(trigger.getAttribute('aria-expanded'), 'false', 'focus on the ancestor itself still leaves');
+  } finally { await f.dispose(); }
+});
+
 test('focus and presses inside a portal rendered by the content keep the popover open', async () => {
   const f = fixture(), layer = document.createElement('div');
   document.body.append(layer);

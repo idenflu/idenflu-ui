@@ -5,6 +5,7 @@ import { RequiredMark } from "../../shared/RequiredMark";
 import { type BaseField } from "../../shared/field-types";
 import { fieldValidityMessage, hasFieldError } from "../../shared/field-error";
 import { type Alignment } from "../../shared/types";
+import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useControlFormReset } from "../../shared/use-control-form-reset";
 import { KeyboardArrowDownIcon, KeyboardArrowUpIcon } from "../../icons";
 import { useLocale } from "../locale/LocaleProvider";
@@ -280,6 +281,34 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       setError("");
       onValueChange?.(formatNumber(next, places));
     };
+    // A focused step button that reaches a bound disables itself, which would drop
+    // keyboard focus to the body. The input takes focus back so arrow keys keep
+    // adjusting the value. Focus already moved elsewhere stays where it is, and a
+    // controlled value may disable the button on a later render.
+    const stepFocus = React.useRef<HTMLButtonElement | null>(null);
+    useClientLayoutEffect(() => {
+      const button = stepFocus.current;
+      if (!button?.disabled) return;
+      stepFocus.current = null;
+      const owner = button.ownerDocument;
+      const active = owner.activeElement;
+      if (active === button || active === null || active === owner.body)
+        inputRef.current?.focus();
+    });
+    const stepProps = (direction: number) => ({
+      onMouseDown: (event: React.MouseEvent) => event.preventDefault(),
+      onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
+        const button = event.currentTarget;
+        // Pointer presses keep focus where it was, so only a focused button is tracked.
+        if (button.ownerDocument.activeElement === button)
+          stepFocus.current = button;
+        adjust(direction);
+      },
+      onBlur: (event: React.FocusEvent<HTMLButtonElement>) => {
+        if (!event.currentTarget.disabled && stepFocus.current === event.currentTarget)
+          stepFocus.current = null;
+      },
+    });
     const suffixId = suffix != null ? `${inputId}-suffix` : undefined;
     const helperId = `${inputId}-help`;
     const errorId = `${inputId}-error`;
@@ -461,8 +490,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
                     maxParsed.value != null &&
                     parsed.value >= maxParsed.value)
                 }
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => adjust(1)}
+                {...stepProps(1)}
               >
                 <KeyboardArrowUpIcon />
               </button>
@@ -478,8 +506,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
                     minParsed.value != null &&
                     parsed.value <= minParsed.value)
                 }
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => adjust(-1)}
+                {...stepProps(-1)}
               >
                 <KeyboardArrowDownIcon />
               </button>

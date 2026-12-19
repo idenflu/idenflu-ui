@@ -126,3 +126,86 @@ test("ButtonGroup shares outline and interaction styles across colors", {
     await page.mouse.up();
   }
 });
+
+// #69: the shared pressed background is neutral, so each label keeps its action color and
+// 4.5:1 after the 120ms transition. tests/button-group-pressed.spec.js checks the same
+// contract with only the public package.
+const channels = (value) => {
+  const srgb = value.match(/^color\(srgb ([\d.e+-]+) ([\d.e+-]+) ([\d.e+-]+)/);
+  return srgb ? srgb.slice(1, 4).map(Number) : value.match(/[\d.]+/g).slice(0, 3).map((channel) => Number(channel) / 255);
+};
+const luminance = (value) => {
+  const [r, g, b] = channels(value).map((channel) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+};
+
+test("ButtonGroup document keeps pressed labels and icons readable in both themes", async ({ page }) => {
+  const logs = [];
+  page.on("console", (message) => logs.push(message.text()));
+  await page.goto("/index.html#/components/button-group");
+  const group = page.getByRole("group", { name: "파일 작업", exact: true });
+  const settled = (button) => button.evaluate(async (element) => {
+    await Promise.all(element.getAnimations({ subtree: true }).filter((a) => a instanceof CSSTransition).map((animation) => animation.finished));
+    const style = getComputedStyle(element);
+    return {
+      color: style.color,
+      icon: getComputedStyle(element.querySelector(".idsIcon-root")).backgroundColor,
+      background: style.backgroundColor,
+      shadow: style.boxShadow,
+    };
+  });
+
+  for (const theme of ["light", "dark"]) {
+    await page.emulateMedia({ colorScheme: theme });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    const color = await group.evaluate((element) => {
+      const probe = document.createElement("span");
+      element.append(probe);
+      const result = Object.fromEntries(["primary", "primary-pressed", "text", "danger", "danger-pressed", "danger-dark",
+        "surface-hover", "surface-pressed", "focus"].map((token) => {
+        probe.style.color = `var(--${token})`;
+        return [token, getComputedStyle(probe).color];
+      }));
+      probe.remove();
+      return result;
+    });
+    const expected = {
+      복사: [color.primary, color["primary-pressed"]],
+      내보내기: [color.text, color.text],
+      삭제: [color.danger, theme === "dark" ? color["danger-dark"] : color["danger-pressed"]],
+    };
+    for (const [name, [hoverColor, pressedColor]] of Object.entries(expected)) {
+      const button = group.getByRole("button", { name, exact: true });
+      const report = (state, sample) => `${theme} ${name} ${state}: ${sample.color} on ${sample.background}, ${contrast(sample.color, sample.background).toFixed(2)}:1`;
+      await page.mouse.move(0, 0);
+      await button.hover();
+      const hover = await settled(button);
+      expect([hover.color, hover.icon, hover.background], report("hover", hover)).toEqual([hoverColor, hoverColor, color["surface-hover"]]);
+      expect(contrast(hover.color, hover.background), report("hover", hover)).toBeGreaterThanOrEqual(4.5);
+      await page.mouse.down();
+      const pressed = await settled(button);
+      expect([pressed.color, pressed.icon, pressed.background], report("pressed", pressed)).toEqual([pressedColor, pressedColor, color["surface-pressed"]]);
+      expect(contrast(pressed.color, pressed.background), report("pressed", pressed)).toBeGreaterThanOrEqual(4.5);
+      await page.mouse.up();
+      await expect.poll(() => logs.at(-1)).toBe(`${name}를 선택했습니다.`);
+      expect(await settled(button), `${theme} ${name} released`).toEqual(hover);
+    }
+
+    // Space shows the same pressed label with the keyboard focus ring.
+    const remove = group.getByRole("button", { name: "삭제", exact: true });
+    await page.mouse.move(0, 0);
+    await group.getByRole("button", { name: "내보내기", exact: true }).focus();
+    await page.keyboard.press("Tab");
+    await expect(remove).toBeFocused();
+    await page.keyboard.down("Space");
+    const pressed = await settled(remove);
+    expect([pressed.color, pressed.icon, pressed.shadow], `${theme} Space`).toEqual([expected.삭제[1], expected.삭제[1], `${color.focus} 0px 0px 0px 2px inset`]);
+    await page.keyboard.up("Space");
+    await expect.poll(() => logs.at(-1)).toBe("삭제를 선택했습니다.");
+    await expect(remove).toHaveCSS("color", color.danger);
+  }
+});
