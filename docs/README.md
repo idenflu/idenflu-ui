@@ -16,6 +16,7 @@
 | --- | --- |
 | [React 컴포넌트](reference/react-components.md) | 컴포넌트별 사이트 문서 위치, 공통 API 규칙, 색·단계 토큰 기본값 |
 | [아이콘](reference/icons.md) | 공개 이름·분류·표현·접근성·사용 예제 |
+| [디자인 철학과 원칙](reference/design-principles.md) | 업무 화면의 여섯 가지 설계 원칙과 기본값을 정한 이유 |
 | [아이콘 디자인 원칙](reference/icon-design-principles.md) | Outline 아이콘의 형태·그리드·공간 기준 |
 
 ## 개발과 운영 · `development/`

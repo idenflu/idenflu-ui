@@ -5,7 +5,7 @@ description: 검색·목록·상세, 입력·저장 등 여러 컴포넌트를 �
 
 # 업무 화면 패턴 설계와 검증
 
-저장소 루트에서 `node scripts/design-system.mjs`로 설정을 읽는다. `paths.routes`에서 관련 패턴을 찾고 `paths.pages`에서 실제 예제를 확인한다. `paths.entry`와 `paths.components`를 대조해 공개 조합과 예제 전용 로직을 구분한다.
+저장소 루트에서 `node scripts/design-system.mjs`로 설정을 읽는다. `paths.principles`의 예시를 참고해 사용자가 현재 상태를 이해하고 다음 행동을 선택할 수 있는지 확인한다. `paths.routes`에서 관련 패턴을 찾고 `paths.pages`에서 실제 예제를 확인한다. `paths.entry`와 `paths.components`를 대조해 공개 조합과 예제 전용 로직을 구분한다.
 
 ## 작업 흐름 설계
 

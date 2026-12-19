@@ -5,7 +5,7 @@ description: 디자인 시스템 컴포넌트의 새 시안이나 변형을 만�
 
 # 컴포넌트 디자인 시안
 
-저장소 루트에서 `node scripts/design-system.mjs`로 설정을 읽는다. 경로는 저장소 기준이다.
+저장소 루트에서 `node scripts/design-system.mjs`로 설정을 읽는다. `paths.principles`에서 작업에 해당하는 원칙을 골라 시안 간 차이를 비교한다.
 
 ## 비교 기준
 

@@ -5,7 +5,7 @@ description: 여러 컴포넌트가 공유하는 색상·타이포그래피·간
 
 # 공통 스타일과 토큰 설계
 
-저장소 루트에서 `node scripts/design-system.mjs`로 설정을 읽는다. `paths.componentGuide`, `paths.excludedStyles`, `paths.consumerGuide`에서 현재 규칙과 공개 범위를 확인한다. `paths.styleInputs`에 등록된 원본을 기준으로 `paths.foundations`의 설명과 실제 사용처를 대조한다.
+저장소 루트에서 `node scripts/design-system.mjs`로 설정을 읽는다. `paths.principles`에서 기본값을 정한 이유를 확인하고 값이나 용도가 바뀌면 설명도 갱신한다. `paths.componentGuide`, `paths.excludedStyles`, `paths.consumerGuide`에서 현재 규칙과 공개 범위를 확인한다. `paths.styleInputs`에 등록된 원본을 기준으로 `paths.foundations`의 설명과 실제 사용처를 대조한다.
 
 ## 토큰의 역할과 범위
 

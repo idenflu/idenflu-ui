@@ -41,7 +41,8 @@ node scripts/design-system.mjs
 | `framework`, `themes` | 구현 환경과 확인할 테마를 지정합니다. |
 | `devServer.command`, `devServer.url` | 실제 화면을 확인할 개발 서버 명령과 주소입니다. 주소 뒤에 `paths.routes`의 경로를 붙여 엽니다. |
 | `paths.package`, `styleEntry` | package.json에서 패키지명과 버전을 읽습니다. 스타일 공개 경로를 지정하면 exports에 등록되어 있는지 확인합니다. |
-| `paths.entry`, `components`, `styleInputs`, `foundations` | 공개 API와 컴포넌트, 활성 스타일 입력, 디자인 원칙을 찾습니다. |
+| `paths.principles` | 문서 사이트의 Overview와 스킬이 함께 쓰는 [디자인 철학과 원칙](../reference/design-principles.md)입니다. |
+| `paths.entry`, `components`, `styleInputs`, `foundations` | 공개 API와 컴포넌트, 활성 스타일 입력, 기초 스타일 문서를 찾습니다. |
 | `paths.colors`, `spacing`, `fonts`, `shared` | 색상, 간격, 타이포그래피와 공통 컨트롤 값의 원본을 찾습니다. |
 | `paths.site`, `routes`, `pages`, `apiCheck` | 예제와 페이지 등록, API 검사 위치를 찾습니다. |
 | `paths.componentGuide`, `excludedStyles`, `docsGuide`, `consumerGuide`, `testing`, `commitGuide` | 각 작업에서 참조할 프로젝트 지침을 연결합니다. |

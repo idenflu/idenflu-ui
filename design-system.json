@@ -8,6 +8,7 @@
     "url": "http://127.0.0.1:4173/#/"
   },
   "paths": {
+    "principles": "docs/reference/design-principles.md",
     "package": "packages/react/package.json",
     "entry": "packages/react/src/index.ts",
     "components": "packages/react/src/components",

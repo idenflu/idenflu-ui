@@ -5,7 +5,7 @@ description: 디자인 시스템 컴포넌트와 문서 예제의 동작·접근
 
 # 디자인 시스템 구현 검수
 
-저장소 루트에서 `node scripts/design-system.mjs`로 설정을 읽는다. 경로는 저장소 기준이다.
+저장소 루트에서 `node scripts/design-system.mjs`로 설정을 읽는다. 검사할 업무 흐름과 관련된 `paths.principles`의 원칙을 확인하고, 결함 판정은 재현 결과와 동작 명세에 근거한다.
 
 ## 재현과 원인 구분
 

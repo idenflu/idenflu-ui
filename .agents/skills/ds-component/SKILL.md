@@ -5,7 +5,7 @@ description: 디자인 시스템 패키지의 컴포넌트 개발, 공개 API·�
 
 # 디자인 시스템 컴포넌트 개발
 
-저장소 루트에서 `node scripts/design-system.mjs`로 설정을 읽는다. 경로는 저장소 기준이다.
+저장소 루트에서 `node scripts/design-system.mjs`로 설정을 읽는다. 위계나 동작을 정할 때 `paths.principles`의 설계 의도와 인접 컴포넌트의 관례를 대조한다.
 
 ## 계약과 변경 범위
 
