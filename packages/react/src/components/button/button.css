@@ -33,6 +33,13 @@
     &:disabled {
       outline-color: GrayText;
     }
+
+    /* Pressed toggles lose their fill too, so they take the system selection colors. */
+    &[aria-pressed="true"]:not(:disabled) {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
   }
 
   /*
@@ -46,6 +53,11 @@
     @media (forced-colors: active) {
       outline: 2px solid Highlight;
       outline-offset: -2px;
+
+      /* A pressed toggle is already filled with Highlight, so its ring sits outside. */
+      &[aria-pressed="true"] {
+        outline-offset: 1px;
+      }
     }
   }
 
