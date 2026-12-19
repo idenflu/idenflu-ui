@@ -18,8 +18,9 @@
 .cv-catalog-drawing { display:block; width:100%; height:auto; max-height:155px; }
 .cv-art-ground { fill:none; stroke:var(--border); stroke-width:1; }
 .cv-art-frame,.cv-art-outline { fill:none; stroke:var(--text-secondary); stroke-width:1.2; stroke-linejoin:round; }
-.cv-art-belt { fill:var(--info-surface); }
-.cv-art-side { fill:var(--field-background); }
+/* Package tokens keep the drawing readable in both themes; an undefined fill would paint black. */
+.cv-art-belt { fill:var(--primary-lightest); }
+.cv-art-side { fill:var(--surface-raised); }
 .cv-art-roller { fill:none; stroke:var(--primary); stroke-width:3.5; stroke-linecap:round; }
 .cv-art-chain { fill:none; stroke:var(--primary); stroke-width:2.5; stroke-dasharray:4 2; }
 .cv-art-guide { fill:none; stroke:var(--primary); stroke-width:1; opacity:.45; }
