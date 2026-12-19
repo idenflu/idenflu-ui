@@ -116,13 +116,13 @@ export function TimePickerDemos() {
     <TimePickerVariantDemo />
     <TemporalFieldFormExample kind="time" />
     {/* Unnumbered so the following property and event sections keep their generated addresses. */}
-    <Section id="time-picker-usage" className="site-section" numbered={false} title="사용 기준" description="날짜 없이 하루 안의 시각만 다룰 때 TimePicker를 사용합니다. 값은 HH:mm 또는 HH:mm:ss 문자열입니다.">
-      <dl className="detail-list site-grid-guidelines">
-        <div><dt>TimePicker</dt><dd>알림 시간·운영 시작 시간처럼 날짜와 관계없이 반복되는 시각에 사용합니다.</dd></div>
-        <div><dt>DateTimePicker</dt><dd>특정 날짜의 일정처럼 날짜와 시각이 함께 의미를 가지거나 자정을 넘는 기간은 DateTimePicker나 DateTimeRangePicker를 사용합니다.</dd></div>
-        <div><dt>시간 범위</dt><dd>같은 날의 시작·종료 시각은 TimePicker 두 개에 min·max를 연결해 구성합니다.</dd></div>
-        <div><dt>Select</dt><dd>오전·오후 회차처럼 고를 수 있는 시각이 몇 개로 정해져 있으면 Select로 제공합니다.</dd></div>
-      </dl>
+    <Section id="time-picker-usage" numbered={false} title="사용 기준" description="날짜 없이 하루 안의 시각만 다룰 때 TimePicker를 사용합니다. 값은 HH:mm 또는 HH:mm:ss 문자열입니다.">
+      <ul className="site-stack">
+        <li>TimePicker는 알림 시간·운영 시작 시간처럼 날짜와 관계없이 반복되는 시각에 사용합니다.</li>
+        <li>특정 날짜의 일정처럼 날짜와 시각이 함께 의미를 가지거나 자정을 넘는 기간은 DateTimePicker나 DateTimeRangePicker를 사용합니다.</li>
+        <li>같은 날의 시작·종료 시각은 TimePicker 두 개에 min·max를 연결해 구성합니다.</li>
+        <li>오전·오후 회차처럼 고를 수 있는 시각이 몇 개로 정해져 있으면 Select로 제공합니다.</li>
+      </ul>
     </Section>
     <Section title="속성" description="시간은 날짜·시간대 변환 없이 HH:mm 또는 초 선택 시 HH:mm:ss 문자열로 주고받습니다. 빈 값은 null입니다.">
       <p className="site-caption">{publicAPINote}</p>

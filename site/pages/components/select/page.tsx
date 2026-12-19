@@ -622,32 +622,16 @@ export function SelectDemos() {
       </Section>
       <Section
         id="select-usage"
-        className="site-section"
         title="사용 기준"
         description="정해진 목록에서 값을 고를 때 Select 계열을 사용합니다. 선택지 수와 함께 볼 필요가 있는지에 따라 다른 선택 컴포넌트를 고릅니다."
       >
-        <dl className="detail-list site-grid-guidelines">
-          <div>
-            <dt>Select</dt>
-            <dd>값 하나를 고르며 선택지가 많아 화면에 모두 펼치기 어려울 때 사용합니다.</dd>
-          </div>
-          <div>
-            <dt>SearchSelect</dt>
-            <dd>선택지가 많아 이름을 입력해 찾는 편이 빠를 때 사용합니다. 선택값은 Select와 같은 문자열입니다.</dd>
-          </div>
-          <div>
-            <dt>MultiSelect</dt>
-            <dd>여러 값을 고를 때 사용하며 선택값은 문자열 배열입니다. presentation="inline"은 선택한 값을 태그로 표시합니다.</dd>
-          </div>
-          <div>
-            <dt>Segmented</dt>
-            <dd>보기 방식·기간 필터처럼 선택지가 적고 모두 한눈에 비교해야 할 때 선택형 버튼으로 표시합니다.</dd>
-          </div>
-          <div>
-            <dt>Radio·Checkbox</dt>
-            <dd>폼에서 선택지가 적고 각 항목의 설명을 함께 읽어야 할 때 사용합니다. 하나만 고르면 Radio, 여러 개를 켜고 끄면 Checkbox입니다.</dd>
-          </div>
-        </dl>
+        <ul className="site-stack">
+          <li>Select는 값 하나를 고르며 선택지가 많아 화면에 모두 펼치기 어려울 때 사용합니다.</li>
+          <li>SearchSelect는 선택지가 많아 이름을 입력해 찾는 편이 빠를 때 사용합니다. 선택값은 Select와 같은 문자열입니다.</li>
+          <li>MultiSelect는 여러 값을 고를 때 사용하며 선택값은 문자열 배열입니다. presentation="inline"은 선택한 값을 태그로 표시합니다.</li>
+          <li>보기 방식·기간 필터처럼 선택지가 적고 모두 한눈에 비교해야 하면 Segmented를 사용합니다.</li>
+          <li>폼에서 선택지가 적고 각 항목의 설명을 함께 읽어야 하면 하나만 고르는 Radio나 여러 개를 켜고 끄는 Checkbox를 사용합니다.</li>
+        </ul>
       </Section>
       <SelectAPIReference />
     </>

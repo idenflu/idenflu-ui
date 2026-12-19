@@ -335,28 +335,15 @@ export function NumberDemos() {
       <TemporalFieldFormExample kind="number" />
       <Section
         id="number-usage"
-        className="site-section"
         title="사용 기준"
         description="계산하거나 범위를 검증할 숫자는 NumberField로 입력합니다. 형식만 숫자인 값과 몇 개로 정해진 값은 다른 컴포넌트가 적합합니다."
       >
-        <dl className="detail-list site-grid-guidelines">
-          <div>
-            <dt>NumberField</dt>
-            <dd>수량·금액·비율처럼 크기를 비교하거나 증감하는 값에 사용합니다. 값은 문자열 또는 null로 주고받아 큰 수와 소수의 정밀도를 유지합니다.</dd>
-          </div>
-          <div>
-            <dt>TextField</dt>
-            <dd>전화번호·우편번호·코드처럼 계산하지 않는 숫자 문자열에 사용합니다. 앞자리 0과 구분 기호를 입력한 그대로 유지합니다.</dd>
-          </div>
-          <div>
-            <dt>Slider</dt>
-            <dd>정확한 값보다 범위 안의 대략적인 위치를 끌어서 조정할 때 사용합니다.</dd>
-          </div>
-          <div>
-            <dt>정해진 숫자</dt>
-            <dd>인원 1~5명처럼 고를 수 있는 숫자가 몇 개로 정해져 있으면 Select나 Segmented로 제공합니다.</dd>
-          </div>
-        </dl>
+        <ul className="site-stack">
+          <li>NumberField는 수량·금액·비율처럼 크기를 비교하거나 증감하는 값에 사용합니다. 값은 문자열 또는 null로 주고받아 큰 수와 소수의 정밀도를 유지합니다.</li>
+          <li>전화번호·우편번호·코드처럼 계산하지 않는 숫자 문자열은 TextField를 사용합니다. 앞자리 0과 구분 기호를 입력한 그대로 유지합니다.</li>
+          <li>정확한 값보다 범위 안의 대략적인 위치를 끌어서 조정할 때는 Slider를 사용합니다.</li>
+          <li>인원 1~5명처럼 고를 수 있는 숫자가 몇 개로 정해져 있으면 Select나 Segmented로 제공합니다.</li>
+        </ul>
       </Section>
       <NumberFieldAPIReference />
     </>

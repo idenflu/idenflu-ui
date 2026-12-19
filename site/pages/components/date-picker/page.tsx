@@ -162,28 +162,15 @@ export function DateDemos() {
       <DatePickerLocaleDemo />
       <Section
         id="date-usage"
-        className="site-section"
         title="사용 기준"
         description="시간 없이 날짜만 다룰 때 DatePicker와 DateRangePicker를 사용합니다. 값은 시간대가 없는 YYYY-MM-DD 문자열입니다."
       >
-        <dl className="detail-list site-grid-guidelines">
-          <div>
-            <dt>DatePicker</dt>
-            <dd>마감일·생년월일처럼 날짜 하나를 입력할 때 사용합니다.</dd>
-          </div>
-          <div>
-            <dt>DateRangePicker</dt>
-            <dd>조회 기간·휴가 기간처럼 시작일과 종료일을 함께 입력할 때 사용합니다. 폼에는 시작·종료 값을 각각 제출합니다.</dd>
-          </div>
-          <div>
-            <dt>DateTimePicker</dt>
-            <dd>회의·예약처럼 같은 날짜 안에서도 시각이 의미를 가지면 DateTimePicker나 DateTimeRangePicker를 사용합니다.</dd>
-          </div>
-          <div>
-            <dt>TimePicker</dt>
-            <dd>알림 시간·운영 시작 시간처럼 날짜와 관계없이 반복되는 시각에는 TimePicker를 사용합니다.</dd>
-          </div>
-        </dl>
+        <ul className="site-stack">
+          <li>DatePicker는 마감일·생년월일처럼 날짜 하나를 입력할 때 사용합니다.</li>
+          <li>DateRangePicker는 조회 기간·휴가 기간처럼 시작일과 종료일을 함께 입력할 때 사용합니다. 폼에는 시작·종료 값을 각각 제출합니다.</li>
+          <li>회의·예약처럼 같은 날짜 안에서도 시각이 의미를 가지면 DateTimePicker나 DateTimeRangePicker를 사용합니다.</li>
+          <li>알림 시간·운영 시작 시간처럼 날짜와 관계없이 반복되는 시각에는 TimePicker를 사용합니다.</li>
+        </ul>
       </Section>
       <DatePickerAPIReference />
     </>

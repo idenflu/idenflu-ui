@@ -140,14 +140,13 @@ export function DateTimeDemos() {
     <DateTimeVariantDemo />
     <TemporalFieldFormExample kind="datetime" />
     {/* Unnumbered so the following React example keeps its generated section address. */}
-    <Section id="datetime-usage" className="site-section" numbered={false} title="사용 기준" description="날짜와 시각이 함께 의미를 가질 때 DateTimePicker를 사용합니다. 값은 시간대가 없는 YYYY-MM-DDTHH:mm 문자열입니다.">
-      <dl className="detail-list site-grid-guidelines">
-        <div><dt>DateTimePicker</dt><dd>회의 시작·게시 예약처럼 특정 날짜의 시각 하나를 입력할 때 사용합니다.</dd></div>
-        <div><dt>DateTimeRange<wbr />Picker</dt><dd>예약·이용 기간처럼 시작과 종료 일시가 모두 필요할 때 사용합니다. 자정을 넘거나 여러 날에 걸친 기간도 입력할 수 있습니다.</dd></div>
-        <div><dt>DatePicker</dt><dd>마감일처럼 시각이 의미 없는 값은 DatePicker나 DateRangePicker로 입력합니다.</dd></div>
-        <div><dt>TimePicker</dt><dd>알림 시간처럼 날짜와 관계없이 반복되는 시각은 TimePicker로 입력합니다.</dd></div>
-        <div><dt>시간대</dt><dd>입력값에는 시간대가 없습니다. UTC로 저장한다면 서비스 기준 시간대를 정해 변환하세요.</dd></div>
-      </dl>
+    <Section id="datetime-usage" numbered={false} title="사용 기준" description="날짜와 시각이 함께 의미를 가질 때 DateTimePicker를 사용합니다. 값은 시간대가 없는 YYYY-MM-DDTHH:mm 문자열입니다.">
+      <ul className="site-stack">
+        <li>DateTimePicker는 회의 시작·게시 예약처럼 특정 날짜의 시각 하나를 입력할 때 사용합니다.</li>
+        <li>DateTimeRangePicker는 예약·이용 기간처럼 시작과 종료 일시가 모두 필요할 때 사용합니다. 자정을 넘거나 여러 날에 걸친 기간도 입력할 수 있습니다.</li>
+        <li>마감일처럼 시각이 의미 없는 값은 DatePicker나 DateRangePicker로, 알림 시간처럼 날짜와 관계없이 반복되는 시각은 TimePicker로 입력합니다.</li>
+        <li>입력값에는 시간대가 없습니다. UTC로 저장한다면 서비스 기준 시간대를 정해 변환하세요.</li>
+      </ul>
     </Section>
     <DateTimeAPIReference />
     <Section id="datetime-keyboard" numbered={false} title="키보드" description="패널에서 고른 값은 확인을 눌러야 반영됩니다. 날짜 이동은 Date picker 달력과 같은 키를 사용합니다.">

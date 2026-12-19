@@ -478,28 +478,15 @@ const [description, setDescription] = useState("");
       <HiddenLabelDemos />
       <Section
         id="text-field-usage"
-        className="site-section"
         title="사용 기준"
         description="자유롭게 입력하는 글에는 TextField와 TextArea를 사용합니다. 값의 형식이 정해져 있으면 전용 입력을 사용합니다."
       >
-        <dl className="detail-list site-grid-guidelines">
-          <div>
-            <dt>TextField</dt>
-            <dd>이름·주소·검색어처럼 한 줄로 입력하는 값에 사용합니다. type으로 search·email·password 같은 네이티브 입력 형식을 지정합니다.</dd>
-          </div>
-          <div>
-            <dt>TextArea</dt>
-            <dd>설명·요청 사항처럼 여러 줄로 입력하는 글에 사용합니다. 길이 제한은 maxLength로 지정합니다.</dd>
-          </div>
-          <div>
-            <dt>NumberField</dt>
-            <dd>수량·금액처럼 범위를 검증하거나 증감할 숫자에 사용합니다. 우편번호·코드처럼 계산하지 않는 숫자는 TextField에 inputMode를 지정해 입력합니다.</dd>
-          </div>
-          <div>
-            <dt>선택 입력</dt>
-            <dd>정해진 값 중에서 고르게 할 때는 Select 계열을, 날짜와 시간은 DatePicker·TimePicker·DateTimePicker를 사용합니다.</dd>
-          </div>
-        </dl>
+        <ul className="site-stack">
+          <li>TextField는 이름·주소·검색어처럼 한 줄로 입력하는 값에 사용합니다. type으로 search·email·password 같은 네이티브 입력 형식을 지정합니다.</li>
+          <li>TextArea는 설명·요청 사항처럼 여러 줄로 입력하는 글에 사용합니다. 길이 제한은 maxLength로 지정합니다.</li>
+          <li>수량·금액처럼 범위를 검증하거나 증감할 숫자는 NumberField를 사용합니다. 우편번호·코드처럼 계산하지 않는 숫자는 TextField에 inputMode를 지정해 입력합니다.</li>
+          <li>정해진 값 중에서 고르게 할 때는 Select 계열을, 날짜와 시간은 DatePicker·TimePicker·DateTimePicker를 사용합니다.</li>
+        </ul>
       </Section>
       <APIReference />
     </>
