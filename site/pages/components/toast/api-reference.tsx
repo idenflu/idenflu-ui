@@ -15,13 +15,19 @@ export function APIReference() {
         rows={[
           ["children", "undefined", "사용자에게 전달할 알림 메시지입니다."],
           ["severity", "info", "danger를 지정하면 기본 접근성 역할이 alert로 바뀌고, 그 외 상태는 status를 사용합니다."],
-          ["action", "undefined", "되돌리기나 자세히 보기 등의 동작을 배치합니다."],
+          ["action", "undefined", "되돌리기나 자세히 보기 등의 동작을 배치합니다. 기본적으로 메시지 옆에, 화면 너비 600px 이하에서는 메시지 아래에 표시합니다."],
           ["onClose", "undefined", "전달하면 닫기 버튼을 표시하고, 누르면 호출합니다. 호출부에서 알림을 제거합니다."],
           ["closeLabel", "LocaleProvider의 toast.dismiss · '알림 닫기'", "닫기 버튼의 접근 가능한 이름입니다. 이 속성이 LocaleProvider 문구보다 우선합니다."],
           ["role", "severity에 따라 alert 또는 status", "메시지의 우선순위에 맞는 역할을 명시할 수 있습니다."],
           ["ref", "undefined", "알림 루트 div를 가리킵니다."],
-          ["variant", "default", "default는 왼쪽 표시선, fill은 배경 전체에 상태 색을 씁니다."],
-          ["icon", "상태 아이콘", "기본 상태 아이콘 대신 표시할 아이콘입니다. null을 지정하면 아이콘을 숨깁니다."],
+          ["variant", "default", "default는 왼쪽 표시선, fill은 배경 전체에 상태 색을 씁니다. fill은 글자, 닫기 버튼, ghost 동작 버튼의 색도 함께 맞춥니다."],
+          ["icon", "상태 아이콘", "기본 상태 아이콘 대신 표시할 아이콘입니다. null을 지정하면 아이콘을 숨깁니다. 기본 아이콘은 info·success·warning·danger에 각각 info·check-circle·warning·x-circle입니다. 아이콘은 장식으로 처리하므로 의미는 메시지와 알림 역할로 전달합니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="Toast 스타일 토큰"
+        rows={[
+          ["--toast-on-info / --toast-on-success / --toast-on-warning / --toast-on-danger", "CSS 변수", "--text-on-color", "fill 배경 위의 글자·아이콘·닫기 버튼·ghost 동작 버튼 색입니다. 상태 색을 직접 바꿀 때 배경과 대비가 맞도록 함께 지정합니다."],
         ]}
       />
       <ReferenceTable

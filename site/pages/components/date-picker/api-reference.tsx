@@ -7,7 +7,7 @@ export function DatePickerAPIReference() {return <>
     ...fieldProps,
     ['variant',"'default'",'입력 영역의 스타일입니다. default는 기존 테두리, fill은 채운 배경과 투명한 테두리입니다. DatePicker는 입력과 달력 열기 버튼을, DateRangePicker는 시작일·구분자·종료일·버튼을 하나의 영역으로 채웁니다. 마우스를 올리면 테두리만 강조하고 입력에 포커스하면 포커스 링을 표시합니다. 달력 스타일과 키보드 조작은 같습니다.'],
   ]} /><ReferenceTable label="Date picker 날짜 속성" contracts={['DatePicker','DateRangePicker']} rows={[
-    ['value / defaultValue','null / [null, null]','단일 DateValue는 YYYY-MM-DD 문자열 또는 null입니다. 범위 DateRangeValue는 readonly [DateValue, DateValue]입니다. value는 부모 제어, defaultValue는 비제어 초기값입니다.'],
+    ['value / defaultValue','null / [null, null]','단일 DateValue는 YYYY-MM-DD 문자열 또는 null입니다. 범위 DateRangeValue는 readonly [DateValue, DateValue]입니다. value는 부모 제어, defaultValue는 비제어 초기값입니다. value가 undefined일 때만 defaultValue를 사용하며 제어형의 null은 빈 값입니다.'],
     ['onValueChange','undefined','직접 입력 또는 달력 선택에서 확정된 날짜나 범위를 전달합니다. 범위의 첫 날짜 선택은 [시작일, null]을 전달합니다.'],
     ['min / max','제한 없음','YYYY-MM-DD 형식의 포함 경계입니다. 잘못된 날짜·형식 또는 min > max는 RangeError를 발생시킵니다.'],
     ['startLabel / endLabel',"locale의 startLabel / endLabel · '시작일' / '종료일'",'DateRangePicker의 각 입력 이름입니다. 같은 페이지에 기간 선택이 여러 개라면 용도가 드러나는 라벨을 지정하세요. 지정하면 messages와 LocaleProvider보다 우선합니다.'],

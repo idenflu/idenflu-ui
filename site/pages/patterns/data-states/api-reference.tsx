@@ -7,7 +7,7 @@ export function APIReference() {
       id="data-state-api"
       numbered={false}
       title="DataState API"
-      description="DataState와 useDataState는 같은 조회·검색 옵션을 받습니다. 검색어는 내부 상태로 두거나 query와 onQueryChange로 앱 상태와 맞춥니다. DataState의 ref는 루트 section을 가리킵니다."
+      description="DataState와 useDataState는 같은 조회·검색 옵션을 받습니다. 검색어는 내부 상태로 두거나 query와 onQueryChange로 앱 상태와 맞춥니다. useDataState가 반환하는 setQuery도 onQueryChange로 새 검색어를 알리며 렌더링 사이에 바뀌지 않습니다. DataState의 ref는 루트 section을 가리킵니다. 루트에는 idsDataState-root 클래스와 현재 상태(loading·error·empty·no-results·success)의 data-state 속성이 붙습니다. 상태 문구와 버튼 문구는 LocaleProvider의 dataState 문구를 따릅니다."
     >
       <ReferenceTable
         label="DataState 속성"

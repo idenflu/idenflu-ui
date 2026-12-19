@@ -8,15 +8,15 @@ import { TimePickerVariantDemo } from './variant-demo';
 import { ReferenceTable as KeyboardTable, fieldClassProps } from '../field-api-table';
 
 const props = [
-  ['label', '필수', '입력 필드의 라벨입니다. 팝업과 선택 버튼의 접근 가능한 이름에도 사용합니다.'],
-  ['value / defaultValue', 'null', 'TimeValue는 24시간 형식의 HH:mm 문자열 또는 null이며 초 선택 시 HH:mm:ss입니다. value가 있으면 부모가 상태를 관리하고 defaultValue는 처음에만 적용합니다.'],
-  ['onValueChange', 'undefined', '직접 입력의 Enter·포커스 이탈 또는 팝업 확인에서 검증을 통과한 시간 문자열이나 null을 전달합니다.'],
+  ['label', '필수', '입력 필드의 라벨입니다. 문자열이면 팝업과 선택 버튼의 접근 가능한 이름에도 사용합니다.'],
+  ['value / defaultValue', 'null', 'TimeValue는 24시간 형식의 HH:mm 문자열 또는 null이며 초 선택 시 HH:mm:ss입니다. value가 undefined가 아니면 부모가 상태를 관리하며 제어형의 null은 빈 값입니다. defaultValue는 비제어일 때 처음에만 적용합니다.'],
+  ['onValueChange', 'undefined', '직접 입력의 Enter·포커스 이탈 또는 팝업 확인에서 검증을 통과한 시간 문자열이나 null을 전달합니다. 직접 입력한 H:mm·HHmm은 확정할 때 HH:mm으로 정리합니다. 형식·범위가 잘못된 입력은 오류를 표시하고 이전 확정값을 유지합니다.'],
   ['min / max', '제한 없음', 'HH:mm 형식의 시작·종료 시각입니다. 초 선택 시 HH:mm:ss도 지원하며 HH:mm은 초를 00으로 보완합니다. 경계를 포함하고 같은 날의 범위만 지원합니다.'],
   ['showSeconds', 'false', '초 선택을 켜면 HH:mm:ss 형식으로 표시하고 제출합니다. HH:mm 입력은 초를 00으로 보완합니다.'],
   ['secondStep', '1', '초 선택과 직접 입력의 단위입니다. 60을 나누어떨어지게 하는 양의 정수를 지정합니다.'],
   ['minuteStep', '1', '분 선택과 직접 입력의 단위입니다. 1·5·10·15·20·30·60처럼 60을 나누어떨어지게 하는 양의 정수를 지정합니다.'],
   ['id / name', '자동 ID / undefined', '입력 ID와 폼 제출 키입니다. 폼에는 확정된 시간 값을 제출하며 빈 값은 빈 문자열입니다.'],
-  ['required', 'false', '빈 값의 확정을 막고 폼 검증에서 입력을 요구합니다.'],
+  ['required', 'false', '빈 값의 확정을 막고 폼 검증에서 입력을 요구합니다. 라벨에 필수 표시를 추가합니다.'],
   ['disabled / readOnly', 'false', '입력과 팝업 조작을 막습니다. disabled 값은 폼 제출에서도 제외합니다.'],
   ['size', 'md', '기존 텍스트필드와 같은 높이·간격 기준을 적용합니다.'],
   ['variant', "'default'", '입력 영역의 스타일입니다. default는 기존 테두리, fill은 입력과 시간 선택 버튼을 채운 배경과 투명한 테두리로 표시합니다. 마우스를 올리면 테두리만 강조하고 입력에 포커스하면 포커스 링을 표시합니다. 시간 선택 패널의 스타일과 키보드 조작은 같습니다.'],
