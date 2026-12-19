@@ -37,7 +37,7 @@ npm run test:react-compat -- --react=19.2.0
 
 브라우저 검사는 한 번에 하나씩 실행합니다. 모든 Playwright 설정이 같은 `test-results/`를 쓰므로 동시에 실행하면 다른 실행이 결과 폴더를 지워 trace 첨부가 실패합니다. 로컬 실행은 `127.0.0.1:4173`에 이미 떠 있는 서버를 재사용합니다. 다른 브랜치나 worktree의 개발 서버가 그 주소를 쓰고 있으면 그 화면을 검사하므로 먼저 종료합니다.
 
-`npm run test:package`는 패키지를 빌드하고 실제 `npm pack` 결과를 저장소 밖 임시 프로젝트에 설치합니다. 공개 ESM·CJS와 아이콘 import, TypeScript의 ESM·CJS 선언, CSS·폰트·SVG 번들, SSR·hydration을 검사합니다. 스타일 번들은 권장 `styles.css`만 불러온 앱과 `normalize.css`를 함께 불러온 앱으로 나눕니다. 권장 앱에는 `styles.css`만 들어가고 폰트 파일과 인라인 아이콘이 포함되어야 합니다. 0.18.0에서 제거한 `tokens.css` 등 단독 CSS는 배포 파일과 `exports`에 없어야 합니다. 이어서 Button 단독, Button·TextField·Select 폼, DataGrid 앱을 브라우저용 ESM·ES2022·minify 조건으로 묶어 JS gzip 크기와 실제 출력에 남은 모듈·컴포넌트 클래스를 출력합니다. Button 단독 앱에 다른 컴포넌트 클래스가 남거나 폼 앱에 피커·Dialog·Tree·DataGrid가 들어가면 실패하고, 트리 셰이킹한 Button과 아이콘을 설치한 React 버전으로 서버 렌더링합니다. 패키지 단위 검사의 `tests/tree-shaking.test.mjs`도 빌드한 `dist/`로 같은 조건을 확인합니다. 패키지 빌드는 모듈 최상위의 React `forwardRef`·`memo`·`createContext`와 `cva` 호출에만 순수 호출 주석을 붙이며 소스 파일은 바꾸지 않습니다([`pure-calls.mjs`](../../packages/react/scripts/pure-calls.mjs)). 런타임 의존성은 npm으로 설치하며 워크스페이스 소스를 복사하거나 alias로 연결하지 않습니다. 임시 프로젝트는 종료 후 제거합니다. 이미 빌드했다면 `npm run test:package -- --skip-build`로 실행합니다. 최초 설치에는 npm 레지스트리 접근이 필요합니다.
+`npm run test:package`는 패키지를 빌드하고 실제 `npm pack` 결과를 저장소 밖 임시 프로젝트에 설치합니다. 공개 ESM·CJS와 아이콘 import, TypeScript의 ESM·CJS 선언, CSS·폰트·SVG 번들, SSR·hydration을 검사합니다. 스타일 번들은 권장 `styles.css`만 불러온 앱과 `normalize.css`를 함께 불러온 앱으로 나눕니다. 권장 앱에는 `styles.css`만 들어가고 폰트 파일과 인라인 아이콘이 포함되어야 합니다. 0.18.0에서 제거한 `tokens.css` 등 단독 CSS는 배포 파일과 `exports`에 없어야 합니다. 이어서 Button 단독, Button, TextField, Select 폼, DataGrid, CodeBlock, 지연 경로에서만 CodeBlock을 쓰는 앱을 브라우저용 ESM, ES2022, minify 조건으로 묶고 `styles.css`의 CSS와 글꼴을 따로 묶습니다. 첫 화면 JS, 지연 로드 JS, CSS의 gzip 크기와 글꼴 수, 전송량을 [크기 기준](../../packages/react/tests/bundle-size-budget.json)과 비교해 변경 전후 크기를 출력합니다. 허용 증가량을 넘으면 늘어난 모듈과 새로 포함된 컴포넌트 클래스를 표시하고 실패합니다. Button 단독 앱에 다른 컴포넌트 클래스가 남거나 폼 앱에 피커, Dialog, Tree, DataGrid가 들어가도 실패하고, 트리 셰이킹한 Button과 아이콘을 설치한 React 버전으로 서버 렌더링합니다. 패키지 단위 검사의 `tests/tree-shaking.test.mjs`도 빌드한 `dist/`로 같은 표본과 기준을 확인하므로 품질 CI에서도 실행됩니다. 측정 조건, 허용 증가량의 근거와 기준 갱신 방법은 [초기 로딩 비용](../qa/initial-load.md)을 따릅니다. 패키지 빌드는 모듈 최상위의 React `forwardRef`·`memo`·`createContext`와 `cva` 호출에만 순수 호출 주석을 붙이며 소스 파일은 바꾸지 않습니다([`pure-calls.mjs`](../../packages/react/scripts/pure-calls.mjs)). 런타임 의존성은 npm으로 설치하며 워크스페이스 소스를 복사하거나 alias로 연결하지 않습니다. 임시 프로젝트는 종료 후 제거합니다. 이미 빌드했다면 `npm run test:package -- --skip-build`로 실행합니다. 최초 설치에는 npm 레지스트리 접근이 필요합니다.
 
 패키지 배포 파일의 목록만 확인하려면 `npm pack ./packages/react --dry-run`을 사용합니다.
 
@@ -80,7 +80,7 @@ npm run test:visual -- --update-snapshots
 
 작업은 `verify` 하나이며 같은 브랜치나 PR에 새 검사가 시작되면 이전 실행을 취소합니다. `main` 푸시의 검사가 성공해야 [Pages가 배포](deployment.md#github-pages-배포)되고, 패키지 게시는 `main` 푸시 또는 `main` 수동 실행의 성공만 인정합니다.
 
-- 저장소 정적 검사, React 타입, 루트·React·문서 사이트 단위 검사, 문서 사이트 빌드·타입과 API 표 검사를 실행합니다. 패키지 단위 검사는 사이트 빌드가 생성한 공개 패키지로 `test:unit`을 실행합니다.
+- 저장소 정적 검사, React 타입, 루트·React·문서 사이트 단위 검사, 문서 사이트 빌드·타입과 API 표 검사를 실행합니다. 패키지 단위 검사는 사이트 빌드가 생성한 공개 패키지로 `test:unit`을 실행하고 표본 앱의 번들 크기 기준도 비교합니다.
 - Chromium에서 배포본의 문서 검색, Select 조작, 테마 전환·복원, 320px 메뉴와 가로 넘침을 검사합니다. 공개 스타일의 Button, TextField·NumberField, Select, DropdownMenu, Dialog·Drawer, DataGrid, Popover도 확인합니다.
 - [핵심 검사 설정](../../playwright.smoke.config.cjs)은 `@smoke`를 데스크톱에서, `@smokeMobile`을 320px에서 실행합니다. 실패 시 브라우저 보고서와 추적 파일을 7일간 보관합니다.
 - 아래 전체 브라우저 검사는 로컬 검사로 유지합니다. 별도 전체 검사 워크플로나 정기 실행은 없습니다.

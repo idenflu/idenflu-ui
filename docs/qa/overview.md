@@ -17,6 +17,7 @@
 | 공개 선언과 문서 속성·타입·필수 여부의 일치, 시범 계약의 TSDoc 설명·기본값 | [API 문서 검사](../../site/scripts/check-api-docs.mjs), `npm run check:api` |
 | Chromium·Firefox·WebKit 핵심 입력·팝업 계약 | [브라우저 엔진 구성](../../playwright.compat.config.cjs), `npm run test:compat` |
 | React 18.3.1·19.2.0, 공개 ESM·CJS SSR와 hydration | [React 호환성 검사](../../scripts/test-react-compat.mjs), `npm run test:react-compat -- --react=버전` |
+| 표본 앱의 첫 화면 JS, CSS, 글꼴 크기 기준 | [크기 표본](../../packages/react/tests/bundle-size.mjs), 패키지 단위 검사와 `npm run test:package`, [초기 로딩 비용](initial-load.md) |
 | 대표 컴포넌트의 라이트·다크 이미지 비교 | [시각 회귀](../../tests/visual/components.spec.cjs), `npm run test:visual` |
 | 일시 입력·범위 단계·시간 목록·시간대 사용 예시 | [Datetime picker 검증 안내](datetime-picker.md) |
 

@@ -37,6 +37,7 @@
 | [디자인 시스템 검토](qa/design-system-review.md) | 2026-12-19 화면 검토, 재현한 문제와 개선 우선순위 |
 | [Datetime picker](qa/datetime-picker.md) | 일시 선택기의 검사 범위·재현 명령·검증 한계 |
 | [접근성 검토](qa/accessibility.md) | 접근성 결함의 수정 근거, 측정값과 미확인 항목 |
+| [초기 로딩 비용](qa/initial-load.md) | 표본 앱의 JS, CSS, 글꼴 전송량과 크기 기준, 글꼴 서브셋과 CodeBlock 지연 로드의 보류 근거 |
 
 ## 조사와 전환 기록
 
