@@ -27,7 +27,7 @@ npm run build
 - 품질 검사로 시작한 실행은 검사한 커밋(`head_sha`)이 아직 `main`의 최신 커밋일 때만 그 커밋을 빌드합니다. 그사이 `main`이 바뀌었으면 건너뛰고 새 커밋의 품질 검사 뒤에 배포하므로 문서가 이전 커밋으로 돌아가지 않습니다.
 - 수동 실행과 패키지 게시 후 실행은 최신 `main` 커밋의 품질 검사 결과를 조회합니다. 성공했으면 그 커밋을 빌드하고, 진행 중이면 건너뛰어 검사가 끝난 뒤의 실행에 맡깁니다. 실패한 커밋은 배포하지 않고 실행을 실패로 표시합니다.
 
-품질 검사는 `dev`·`main` 푸시와 두 브랜치를 대상으로 한 PR에서 실행합니다. Pages 배포는 `main`의 품질 검사가 성공한 뒤에만 실행합니다. 수동 Pages 배포와 React 패키지 게시는 `main`에서만 작업을 실행합니다.
+품질 검사는 `main` 푸시와 `dev`·`main`을 대상으로 한 PR에서 실행합니다. Pages 배포는 `main`의 품질 검사가 성공한 뒤에만 실행합니다. 수동 Pages 배포와 React 패키지 게시는 `main`에서만 작업을 실행합니다.
 
 **Settings → Environments → github-pages → Deployment branches and tags**에서도 `main`만 허용합니다. Pages의 Source는 계속 **GitHub Actions**를 사용합니다.
 
