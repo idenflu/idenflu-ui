@@ -1,55 +1,84 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "source": "@idenflu/idf-ui-react public declarations",
   "contracts": {
     "Button": {
       "aria-label": {
         "type": "string | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "children": {
         "type": "React.ReactNode",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "color": {
         "type": "ButtonColor | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "색상 계열을 정합니다. primary는 기본 동작, secondary는 보조 동작, danger는 삭제 등 위험한 동작에 사용합니다.",
+        "defaultValue": "'primary'"
       },
       "disabled": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "fullWidth": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "텍스트 버튼이 컨테이너 너비를 채웁니다. 기본 너비는 내용과 좌우 여백에 맞춥니다.",
+        "defaultValue": "false"
       },
       "iconOnly": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "아이콘을 정사각형 버튼에 표시합니다. aria-label 또는 aria-labelledby로 동작의 이름을 지정합니다.",
+        "defaultValue": "false"
       },
       "loading": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "스피너를 표시하고 버튼을 비활성화하며 aria-busy를 true로 설정합니다. 기존 레이블은 너비를 유지합니다.",
+        "defaultValue": "false"
       },
       "onClick": {
         "type": "React.MouseEventHandler<HTMLButtonElement> | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "ref": {
         "type": "React.Ref<HTMLButtonElement> | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "size": {
         "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "높이와 좌우 여백을 조정합니다. 값을 생략하면 DataGrid 상단 도구처럼 크기를 정하는 상위 컨트롤의 크기를 따르고, 상위 크기가 없으면 md를 사용합니다. 크기를 지정한 ButtonGroup 안에서는 그룹의 높이와 여백이 우선합니다.",
+        "defaultValue": "상위 컨트롤 크기, 없으면 'md'",
+        "examples": [
+          "```tsx\n// size를 생략한 버튼은 toolbarSize=\"sm\"을 따릅니다.\n<DataGrid label=\"프로젝트\" rows={rows} columns={columns} toolbarSize=\"sm\"\n  toolbarActions={<Button>프로젝트 추가</Button>} />\n```"
+        ]
       },
       "type": {
         "type": "\"button\" | \"reset\" | \"submit\" | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "네이티브 button의 type입니다. 폼 안의 버튼이 실수로 제출하지 않도록 기본값은 브라우저 기본값인 submit이 아닌 button입니다. 폼 제출에는 submit, 폼 초기화에는 reset을 지정합니다.",
+        "defaultValue": "'button'"
       },
       "variant": {
         "type": "ButtonVariant | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "강조 강도를 정합니다. default는 채운 버튼, outline은 테두리 버튼, ghost는 테두리 없는 버튼입니다. outline과 ghost는 호버와 눌림에서 color 계열의 옅은 배경을 표시하며 ghost가 더 은은합니다.",
+        "defaultValue": "'default'"
       }
     },
     "Select": {
@@ -2741,177 +2770,271 @@
     "TextField": {
       "action": {
         "type": "React.ReactNode",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "입력 뒤에 사용자 지정 동작을 배치하며 지우기 버튼을 대신합니다. password의 값 표시 버튼과는 함께 표시합니다.",
+        "defaultValue": "undefined"
       },
       "alignment": {
         "type": "(\"center\" | \"end\" | \"start\") | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "입력값의 가로 정렬입니다. start, center, end 중에서 지정합니다.",
+        "defaultValue": "'start'"
       },
       "className": {
         "type": "string | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "라벨, 입력, 문구를 감싼 바깥 요소(.idsField-root)에 클래스를 추가합니다. 너비나 필드 토큰(--field-*)은 이 클래스에 지정하고, 입력 요소에는 classNames.input을 사용합니다.",
+        "defaultValue": "undefined"
       },
       "classNames": {
         "type": "FieldClassNames | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "내부 요소에 기본 클래스 뒤로 클래스를 추가합니다. label은 라벨, input은 실제 입력, helperText와 error는 아래 문구입니다.",
+        "defaultValue": "undefined"
       },
       "clearable": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "값이 있을 때 입력 뒤에 지우기 버튼을 표시합니다. type이 text나 search일 때만 적용하며, action을 지정하면 지우기 버튼 대신 action을 표시합니다. 지우기 버튼은 공통 idsField-action 스타일을 사용합니다.",
+        "defaultValue": "type이 'search'이면 true, 그 밖에는 false"
       },
       "defaultValue": {
         "type": "number | readonly string[] | string | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "disabled": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "error": {
         "type": "React.ReactNode",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "입력 아래에 오류 문구를 표시합니다. 값이 있으면 입력에 aria-invalid를 적용하고 오류 문구를 설명으로 연결합니다. undefined, null, 불리언 값과 빈 문자열은 오류가 없는 것으로 봅니다.",
+        "defaultValue": "undefined"
       },
       "helperText": {
         "type": "React.ReactNode",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "입력 아래에 도움말을 표시하고 입력의 설명으로 연결합니다.",
+        "defaultValue": "undefined"
       },
       "hideLabel": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "화면에서 라벨을 숨기고 접근 가능한 이름은 유지합니다. 숨긴 라벨에는 필수 표시를 그리지 않습니다.",
+        "defaultValue": "false"
       },
       "label": {
         "type": "React.ReactNode",
-        "optional": false
+        "optional": false,
+        "source": "package",
+        "description": "입력의 레이블입니다. 문자열이나 React 노드를 전달합니다."
       },
       "labelPosition": {
         "type": "\"left\" | \"top\" | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "라벨을 입력 위(top) 또는 왼쪽(left)에 둡니다. hideLabel을 지정하면 위쪽 배치를 사용해 라벨 열을 없앱니다.",
+        "defaultValue": "'top'"
       },
       "name": {
         "type": "string | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "onChange": {
         "type": "React.ChangeEventHandler<HTMLInputElement, HTMLInputElement> | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "prefix": {
         "type": "React.ReactNode",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "입력값 앞에 단위나 아이콘 같은 보조 내용을 표시합니다. prefixDecorative를 지정하지 않으면 입력의 설명으로 연결합니다.",
+        "defaultValue": "undefined"
       },
       "prefixDecorative": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "prefix가 아이콘처럼 장식일 때 보조 기술에서 숨기고 입력의 설명에서 제외합니다.",
+        "defaultValue": "false",
+        "examples": [
+          "```tsx\n<TextField label=\"검색\" type=\"search\" prefix={<Icon name=\"search\" />}\n  prefixDecorative />\n```"
+        ]
       },
       "readOnly": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "ref": {
         "type": "React.Ref<HTMLInputElement> | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "required": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "size": {
         "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "입력 높이를 sm, md, lg 중에서 정합니다. 값을 생략하면 DataGrid 상단 도구처럼 크기를 정하는 상위 컨트롤의 크기를 따르고, 상위 크기가 없으면 md를 사용합니다.",
+        "defaultValue": "상위 컨트롤 크기, 없으면 'md'"
       },
       "suffix": {
         "type": "React.ReactNode",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "입력값 뒤에 단위 같은 보조 내용을 표시합니다. suffixDecorative를 지정하지 않으면 입력의 설명으로 연결합니다.",
+        "defaultValue": "undefined"
       },
       "suffixDecorative": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "suffix가 장식일 때 보조 기술에서 숨기고 입력의 설명에서 제외합니다.",
+        "defaultValue": "false"
       },
       "type": {
         "type": "React.HTMLInputTypeAttribute | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "네이티브 입력 타입입니다. search는 기본으로 지우기 버튼을 표시하고, password는 값 표시 전환 버튼을 추가합니다.",
+        "defaultValue": "'text'"
       },
       "value": {
         "type": "number | readonly string[] | string | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "variant": {
         "type": "\"default\" | \"fill\" | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "default는 테두리로, fill은 채운 배경으로 입력 영역을 구분합니다. fill에 마우스를 올리면 테두리만 강조하고 포커스하면 포커스 링을 표시합니다.",
+        "defaultValue": "'default'"
       }
     },
     "TextArea": {
       "alignment": {
         "type": "(\"center\" | \"end\" | \"start\") | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "입력값의 가로 정렬입니다. start, center, end 중에서 지정합니다.",
+        "defaultValue": "'start'"
       },
       "className": {
         "type": "string | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "라벨, 입력, 문구를 감싼 바깥 요소(.idsField-root)에 클래스를 추가합니다. 너비나 필드 토큰(--field-*)은 이 클래스에 지정하고, 입력 요소에는 classNames.input을 사용합니다.",
+        "defaultValue": "undefined"
       },
       "classNames": {
         "type": "FieldClassNames | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "내부 요소에 기본 클래스 뒤로 클래스를 추가합니다. label은 라벨, input은 실제 입력, helperText와 error는 아래 문구입니다.",
+        "defaultValue": "undefined"
       },
       "defaultValue": {
         "type": "number | readonly string[] | string | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "disabled": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "error": {
         "type": "React.ReactNode",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "입력 아래에 오류 문구를 표시합니다. 값이 있으면 입력에 aria-invalid를 적용하고 오류 문구를 설명으로 연결합니다. undefined, null, 불리언 값과 빈 문자열은 오류가 없는 것으로 봅니다.",
+        "defaultValue": "undefined"
       },
       "helperText": {
         "type": "React.ReactNode",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "입력 아래에 도움말을 표시하고 입력의 설명으로 연결합니다.",
+        "defaultValue": "undefined"
       },
       "hideLabel": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "화면에서 라벨을 숨기고 접근 가능한 이름은 유지합니다. 숨긴 라벨에는 필수 표시를 그리지 않습니다.",
+        "defaultValue": "false"
       },
       "label": {
         "type": "React.ReactNode",
-        "optional": false
+        "optional": false,
+        "source": "package",
+        "description": "입력의 레이블입니다. 문자열이나 React 노드를 전달합니다."
       },
       "maxLength": {
         "type": "number | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "name": {
         "type": "string | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "onChange": {
         "type": "React.ChangeEventHandler<HTMLTextAreaElement, HTMLTextAreaElement> | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "readOnly": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "ref": {
         "type": "React.Ref<HTMLTextAreaElement> | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "required": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "rows": {
         "type": "number | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "value": {
         "type": "number | readonly string[] | string | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "variant": {
         "type": "\"default\" | \"fill\" | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "default는 테두리로, fill은 채운 배경으로 입력 영역을 구분합니다. fill에 마우스를 올리면 테두리만 강조하고 포커스하면 포커스 링을 표시합니다.",
+        "defaultValue": "'default'"
       }
     },
     "Toast": {

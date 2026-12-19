@@ -1,15 +1,18 @@
 import { Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from "@idenflu/idf-ui-react";
-import { publicAPIType, type APIContracts, type APIPropertyRow } from "../../public-api";
+import { publicAPIDocs, publicAPIType, type APIContracts, type APIPropertyRow, type SourceDocumentedRow } from "../../public-api";
 
 export type Row=readonly [name:string,type:string,initial:string,description:string];
 
 type ReferenceTableProps = {label:string} & (
-  {contracts:APIContracts;rows:readonly APIPropertyRow[]} | {contracts?:undefined;rows:readonly Row[]}
+  {contracts:APIContracts;rows:readonly (APIPropertyRow|SourceDocumentedRow)[]} | {contracts?:undefined;rows:readonly Row[]}
 );
 
 export function ReferenceTable(props:ReferenceTableProps) {
   const {label}=props;
-  const rows:readonly Row[]=props.contracts === undefined ? props.rows : props.rows.map(([name,initial,description])=>[name,publicAPIType(props.contracts!,name),initial,description]);
+  const rows:readonly Row[]=props.contracts === undefined ? props.rows : props.rows.map(row=>{
+    const [initial,description]=row.length === 1 ? publicAPIDocs(props.contracts!,row[0]) : [row[1],row[2]];
+    return [row[0],publicAPIType(props.contracts!,row[0]),initial,description];
+  });
   return <TableContainer label={label} className="site-convenience-api-table"><Table size="sm">
     <caption className="sr-only">{label}: 항목, 타입, 기본값과 사용 방법</caption>
     <TableHeader><TableRow><TableHeaderCell scope="col">항목</TableHeaderCell><TableHeaderCell scope="col">타입</TableHeaderCell><TableHeaderCell scope="col">기본값</TableHeaderCell><TableHeaderCell scope="col">설명</TableHeaderCell></TableRow></TableHeader>
