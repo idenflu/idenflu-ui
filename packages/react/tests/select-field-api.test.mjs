@@ -110,6 +110,26 @@ test('Select treats an empty error as no error and keeps external invalid state 
   } finally { await f.dispose(); }
 });
 
+test('option checkboxes are inert decorations inside each option', async()=>{
+  const f=fixture();
+  try {
+    for (const {name,Component,props} of variants) {
+      await f.render(h(Component,{label:'팀',options,...props}));
+      const popup=f.node.querySelector('[role="listbox"]');
+      const checkboxes=[...popup.querySelectorAll('[role="option"] input')];
+      // The option is the only control: the drawn checkbox cannot take focus or join its content.
+      assert.equal(checkboxes.length,options.length,name);
+      for (const input of checkboxes) {
+        assert.equal(input.hasAttribute('inert'),true,name);
+        assert.equal(input.getAttribute('aria-hidden'),'true',name);
+        assert.equal(input.getAttribute('form'),'',name);
+      }
+    }
+    await f.render(h(Select,{label:'팀',options,checkbox:false}));
+    assert.equal(f.node.querySelector('[role="listbox"] input'),null);
+  } finally { await f.dispose(); }
+});
+
 test('controlled selections stay authoritative when the parent keeps its value on reset', async()=>{
   const f=fixture();
   try {

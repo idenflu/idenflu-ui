@@ -11,6 +11,7 @@ import { useOutsidePress } from "../../shared/use-outside-press";
 import { InlineSelectTags } from "./InlineSelectTags";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { PopupLayer } from "../../shared/PopupLayer";
+import { inertProps } from "../../shared/inert";
 import { clampPopupPosition, popupViewport } from "../../shared/popup-position";
 import { Checkbox } from "../selection";
 import { Button } from "../button/Button";
@@ -533,6 +534,7 @@ const SelectCore = ({
             >
               {checkbox ? (
                 // Detach the visual checkbox from the enclosing form so a native reset leaves it in sync with aria-selected.
+                // inert keeps the native input, which forced colors draw, out of focus and the option's content.
                 <Checkbox
                   size="sm"
                   label={null}
@@ -541,6 +543,7 @@ const SelectCore = ({
                   readOnly
                   tabIndex={-1}
                   aria-hidden="true"
+                  {...inertProps}
                   form=""
                   className="idsSelect-optionCheckbox"
                 />
