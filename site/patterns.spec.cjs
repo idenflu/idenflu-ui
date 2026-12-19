@@ -165,6 +165,59 @@ test('data patterns distinguish loading, error, empty and filtered results and i
   await expect(region).toHaveAttribute('data-state','success'); await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
+test('composed data states keep keyboard focus after search reset, retry and loading sample data', async ({page}) => {
+  await page.goto('/index.html#/patterns/data-states');
+  const region = page.locator('.react-pattern-state[data-state]');
+  const search = page.getByRole('searchbox',{name:'프로젝트 검색',exact:true});
+  const results = page.getByRole('region',{name:'프로젝트 조회 결과',exact:true});
+  const activeFollows = locator => locator.evaluate(element => {
+    const active = document.activeElement;
+    return !!active && active !== document.body && !!(element.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  const pressPanelButton = async name => {
+    const button = region.getByRole('button',{name,exact:true});
+    await button.focus();
+    await page.keyboard.press('Enter');
+  };
+
+  await search.fill('zzzcodex');
+  await expect(region).toHaveAttribute('data-state','no-results');
+  await pressPanelButton('검색 초기화');
+  await expect(search).toHaveValue('');
+  await expect(search).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(results).toBeFocused();
+
+  for (const [start, name] of [['조회 실패','다시 시도'], ['빈 목록','예제 데이터 불러오기']]) {
+    await page.getByRole('button',{name:start,exact:true}).click();
+    await expect(region.getByRole('button',{name,exact:true})).toBeVisible();
+    await pressPanelButton(name);
+    await expect(region).toHaveAttribute('data-state','success');
+    await expect(results, `${name} 후 결과 영역`).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(search).toBeFocused();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect.poll(() => activeFollows(results), `${name} 후 다음 Tab`).toBe(true);
+  }
+
+  // Focus moved while the request runs stays where the user put it.
+  await page.getByRole('button',{name:'조회 실패',exact:true}).click();
+  await expect(region).toHaveAttribute('data-state','error');
+  await pressPanelButton('다시 시도');
+  await page.keyboard.press('Tab');
+  const moved = await page.evaluate(() => {
+    const active = document.activeElement;
+    active?.setAttribute('data-test-moved-focus','');
+    return active === document.body ? 'body' : active?.tagName;
+  });
+  expect(moved).not.toBe('body');
+  await expect(region).toHaveAttribute('data-state','success');
+  await page.waitForTimeout(100);
+  await expect(page.locator('[data-test-moved-focus]')).toBeFocused();
+  await expect(results).not.toBeFocused();
+});
+
 test('DataState component example matches public field and button styles and keeps one action through each state', {tag:'@theme'}, async ({page}) => {
   await page.goto('/index.html#/patterns/data-states');
   const section = page.locator('#data-state-component');
