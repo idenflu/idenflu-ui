@@ -7,6 +7,18 @@ import { APIReference } from "./api-reference";
 export function StepperDemos() {
   const [current, setCurrent] = React.useState(0);
   const steps = ["기본 정보", "팀원 초대", "확인"];
+  const titleRef = React.useRef<HTMLElement>(null);
+  const focusTitle = React.useRef(false);
+  React.useLayoutEffect(() => {
+    if (!focusTitle.current) return;
+    focusTitle.current = false;
+    titleRef.current?.focus();
+  }, [current]);
+  const go = (next: number) => {
+    // The pressed button becomes disabled at the first and last step, so focus moves to the new step title.
+    focusTitle.current = next === 0 || next === steps.length - 1;
+    setCurrent(next);
+  };
   return (
     <>
       <Section
@@ -19,7 +31,7 @@ export function StepperDemos() {
           currentStep={current}
         />
         <div className="step-panel">
-          <strong>{steps[current]}</strong>
+          <strong ref={titleRef} tabIndex={-1}>{steps[current]}</strong>
           <p>
             {current === 0
               ? "프로젝트 정보를 입력합니다."
@@ -32,13 +44,13 @@ export function StepperDemos() {
           <Button
             variant="outline"
             disabled={current === 0}
-            onClick={() => setCurrent(current - 1)}
+            onClick={() => go(current - 1)}
           >
             이전
           </Button>
           <Button
             disabled={current === steps.length - 1}
-            onClick={() => setCurrent(current + 1)}
+            onClick={() => go(current + 1)}
           >
             다음
           </Button>
@@ -86,7 +98,7 @@ export function StepperDemos() {
   );
 }
 
-const usage = `import { useState } from 'react';
+const usage = `import { useLayoutEffect, useRef, useState } from 'react';
 import { Box, Button, Stepper } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
@@ -99,17 +111,29 @@ const descriptions = [
 
 export function StepperExample() {
   const [current, setCurrent] = useState(0);
+  const titleRef = useRef<HTMLElement>(null);
+  const focusTitle = useRef(false);
+  useLayoutEffect(() => {
+    if (!focusTitle.current) return;
+    focusTitle.current = false;
+    titleRef.current?.focus();
+  }, [current]);
+  const go = (next: number) => {
+    // 첫 단계와 마지막 단계에서는 누른 버튼이 비활성화되므로 바뀐 단계 제목으로 포커스를 옮깁니다.
+    focusTitle.current = next === 0 || next === steps.length - 1;
+    setCurrent(next);
+  };
   return <Box display="grid" gap="var(--space-06)">
     <Stepper aria-label="프로젝트 생성 단계" steps={steps} currentStep={current} />
     <Box padding="var(--space-05)" backgroundColor="var(--surface)">
-      <strong>{steps[current]}</strong>
+      <strong ref={titleRef} tabIndex={-1}>{steps[current]}</strong>
       <p>{descriptions[current]}</p>
     </Box>
     <Box display="flex" flexWrap="wrap" gap="var(--space-02)">
-      <Button variant="outline" disabled={current === 0} onClick={() => setCurrent(current - 1)}>
+      <Button variant="outline" disabled={current === 0} onClick={() => go(current - 1)}>
         이전
       </Button>
-      <Button disabled={current === steps.length - 1} onClick={() => setCurrent(current + 1)}>
+      <Button disabled={current === steps.length - 1} onClick={() => go(current + 1)}>
         다음
       </Button>
     </Box>

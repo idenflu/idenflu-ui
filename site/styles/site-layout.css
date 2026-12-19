@@ -1317,6 +1317,10 @@ caption.sr-only {
 .step-panel strong {
   font-weight: var(--font-weight-semibold);
 }
+.step-panel strong:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
 .step-panel p {
   margin-top: calc(var(--space-unit) * 1.5);
   color: var(--text-secondary);
