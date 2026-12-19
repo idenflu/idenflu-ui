@@ -90,6 +90,7 @@ async function verifyConsumer(consumer, archive, packageVersion, version, run) {
   for (const format of ['esm', 'cjs']) run(process.execPath, [fixture, `--format=${format}`]);
   await verifyConsumerTypes(consumer, run);
   await verifyConsumerBundle(consumer, run);
+  await verifyTokenJson(consumer, installed, run);
 
   const hydrationFixture = join(consumer, 'ssr-hydration.fixture.cjs');
   await cp(join(packageRoot, 'tests/ssr-hydration.fixture.cjs'), hydrationFixture);
@@ -101,6 +102,104 @@ async function verifyConsumer(consumer, archive, packageVersion, version, run) {
     run(process.execPath, [hydrationFixture, '--mode=hydrate', ...shared]);
   }
   console.log(`React ${version}: 실제 tarball 설치, ESM/CJS, 타입, CSS·자산 번들, SSR/hydration 통과`);
+}
+
+// The canvas legend from the installation guide: it reads tokens.json for the canvas's theme.
+const tokenLegend = `import tokens from '@idenflu/idf-ui-react/tokens.json' with { type: 'json' };
+
+type Theme = keyof typeof tokens.themes;
+type ColorToken = keyof typeof tokens.color;
+
+const series: { label: string; color: ColorToken }[] = [
+  { label: '완료', color: '--success' },
+  { label: '검토 필요', color: '--warning' },
+  { label: '오류', color: '--danger' },
+];
+
+export function drawLegend(canvas: HTMLCanvasElement) {
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  const theme: Theme = canvas.closest('[data-theme="dark"]') ? 'dark' : 'light';
+  const color = (name: ColorToken) => tokens.color[name][theme].value;
+  const gap = tokens.space['--space-02'][theme].value;
+  const size = tokens.typography['--font-size-caption'][theme].value;
+  const family = tokens.typography['--font-family-body'][theme].value;
+
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.font = \`\${size}px \${family}\`;
+  context.textBaseline = 'middle';
+  let x = 0;
+  for (const item of series) {
+    context.fillStyle = color(item.color);
+    context.fillRect(x, (canvas.height - size) / 2, size, size);
+    x += size + gap;
+    context.fillStyle = color('--text');
+    context.fillText(item.label, x, canvas.height / 2);
+    x += context.measureText(item.label).width + gap * 2;
+  }
+}
+`;
+
+// tokens.json is read directly from the installed package and stays out of component bundles.
+async function verifyTokenJson(consumer, installed, run) {
+  const file = await readFile(join(installed, 'dist/tokens.json'), 'utf8');
+  const tokens = JSON.parse(file);
+  assert.equal(tokens.schemaVersion, 1);
+  assert.deepEqual(Object.keys(tokens.themes), ['light', 'dark']);
+  for (const category of ['color', 'space', 'typography']) {
+    assert.ok(Object.keys(tokens[category]).length > 0, `tokens.json has ${category} tokens`);
+    for (const [name, token] of Object.entries(tokens[category])) {
+      for (const theme of ['light', 'dark']) assert.notEqual(token[theme].value, null, `${name} ${theme} has a default value`);
+    }
+  }
+  // Node reads the same file through the export map with an import attribute or require().
+  await writeFile(join(consumer, 'tokens-node.mjs'), `import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import tokens from '@idenflu/idf-ui-react/tokens.json' with { type: 'json' };
+const require = createRequire(import.meta.url);
+const path = require.resolve('@idenflu/idf-ui-react/tokens.json');
+assert.match(path, /node_modules[\\\\/]@idenflu[\\\\/]idf-ui-react[\\\\/]dist[\\\\/]tokens\\.json$/);
+assert.deepEqual(tokens, JSON.parse(readFileSync(path, 'utf8')));
+assert.deepEqual(require('@idenflu/idf-ui-react/tokens.json'), tokens);
+console.log('tokens.json: ESM import 속성과 require로 읽기 통과');
+`);
+  run(process.execPath, [join(consumer, 'tokens-node.mjs')]);
+  // The documented example type checks against the published JSON.
+  await writeFile(join(consumer, 'tokens-legend.mts'), tokenLegend);
+  const tsc = packageRequire.resolve('typescript/lib/tsc.js');
+  run(process.execPath, [tsc, '--noEmit', '--strict', '--resolveJsonModule', '--module', 'NodeNext', '--moduleResolution', 'NodeNext', '--target', 'ES2022', '--lib', 'ES2022,DOM', 'tokens-legend.mts']);
+  // A bundled legend keeps the JSON and draws each theme's colors and font.
+  const legend = await bundleApp(consumer, 'tokens-legend', tokenLegend, { minify: true });
+  assert.ok(legend.kept.some(path => path.endsWith('@idenflu/idf-ui-react/dist/tokens.json')), 'the legend bundle includes tokens.json');
+  await writeFile(join(consumer, 'tokens-legend-run.mjs'), `import assert from 'node:assert/strict';
+import { drawLegend } from './out/tokens-legend/tokens-legend.js';
+const tokens = ${file.trim()};
+const drawn = {};
+for (const theme of ['light', 'dark']) {
+  const fills = [];
+  let font = '';
+  const context = { clearRect() {}, fillRect() {}, fillText() {}, measureText: text => ({ width: text.length * 10 }), textBaseline: '',
+    set fillStyle(value) { fills.push(value); }, set font(value) { font = value; } };
+  drawLegend({ width: 320, height: 40, getContext: () => context, closest: selector => theme === 'dark' && selector === '[data-theme="dark"]' ? {} : null });
+  assert.deepEqual(fills, ['--success', '--text', '--warning', '--text', '--danger', '--text'].map(name => tokens.color[name][theme].value));
+  assert.equal(font, tokens.typography['--font-size-caption'][theme].value + 'px ' + tokens.typography['--font-family-body'][theme].value);
+  drawn[theme] = fills;
+}
+assert.notDeepEqual(drawn.light, drawn.dark);
+console.log('tokens.json: 캔버스 범례가 라이트·다크 값을 사용');
+`);
+  run(process.execPath, [join(consumer, 'tokens-legend-run.mjs')]);
+  // A component app parses the package entries and styles.css but never the JSON.
+  const components = await bundleApp(consumer, 'tokens-free-components', `import {createElement} from 'react';
+import {Button, Select, DataGrid} from '@idenflu/idf-ui-react';
+import {SearchIcon} from '@idenflu/idf-ui-react/icons';
+import '@idenflu/idf-ui-react/styles.css';
+(globalThis as any).app = [Button, Select, DataGrid, SearchIcon].map(component => createElement(component as any));
+`, { external: ['react', 'react-dom'] });
+  assert.ok(components.inputs.some(path => path.endsWith('@idenflu/idf-ui-react/dist/index.js')), 'the component app parses the package entry');
+  assert.ok(!components.inputs.some(path => path.endsWith('tokens.json')), 'a component app bundle does not include tokens.json');
+  console.log('tokens.json: 설치 경로 읽기, 타입, 범례 번들 포함, 컴포넌트 번들 제외 통과');
 }
 
 async function verifyConsumerTypes(consumer, run) {
