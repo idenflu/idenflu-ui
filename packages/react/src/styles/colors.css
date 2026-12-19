@@ -43,25 +43,31 @@
   --color-red-800: #5e1513;
   --color-red-900: #400c0a;
 
-  --color-green-100: #eaf1ea;
-  --color-green-200: #c6d7c8;
-  --color-green-300: #a3bda6;
-  --color-green-400: #81a486;
-  --color-green-500: #5f8c66;
-  --color-green-600: #4b7151;
-  --color-green-700: #38563d;
-  --color-green-800: #273e2a;
-  --color-green-900: #162618;
+  /*
+   * Green peaks at OKLCH chroma 0.135 (hue 155) and amber at 0.13 (hue 62, toward orange),
+   * below blue and red, so completion and warning read as their own hues without
+   * outweighing primary actions. The 600 steps keep status text at 4.5:1 on white and on
+   * their 100 tints.
+   */
+  --color-green-100: #e0f5e6;
+  --color-green-200: #b3dec1;
+  --color-green-300: #86c69c;
+  --color-green-400: #54af78;
+  --color-green-500: #23965a;
+  --color-green-600: #127a46;
+  --color-green-700: #0a5d34;
+  --color-green-800: #054324;
+  --color-green-900: #052915;
 
-  --color-amber-100: #f5ede4;
-  --color-amber-200: #dfccb6;
-  --color-amber-300: #c8ab8a;
-  --color-amber-400: #b28b5d;
-  --color-amber-500: #9b6b2d;
-  --color-amber-600: #7e5623;
-  --color-amber-700: #624219;
-  --color-amber-800: #482f0f;
-  --color-amber-900: #2f1d07;
+  --color-amber-100: #feeada;
+  --color-amber-200: #efc7a4;
+  --color-amber-300: #dca371;
+  --color-amber-400: #c98038;
+  --color-amber-500: #ab6101;
+  --color-amber-600: #8b4e02;
+  --color-amber-700: #6c3c01;
+  --color-amber-800: #502a01;
+  --color-amber-900: #341a01;
 
   /*
    * Brand steps. Primary actions, focus and selection read these, so an app changes its
