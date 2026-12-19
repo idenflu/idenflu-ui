@@ -2,7 +2,7 @@ import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
 import { Button, Toast, type ToastProps } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
-import { APIReference } from "./api-reference";
+import { APIReference, KeyboardReference } from "./api-reference";
 import { ToastManagerDemo } from "./manager-demo";
 
 export function ToastDemos() {
@@ -206,25 +206,77 @@ export function ToastDemos() {
         <ExampleSource id="doc-components-toast-section-2" code={usage} />
       </Section>
       <ToastManagerDemo />
+      <Section
+        id="toast-usage-guide"
+        numbered={false}
+        title="사용 기준"
+        description="작업 결과처럼 사용자의 응답 없이도 흐름을 이어 갈 수 있는 짧은 안내에 Toast를 사용합니다."
+      >
+        <ul>
+          <li>여러 알림을 순서대로 표시하거나 자동으로 닫으려면 앱 최상위에 ToastProvider를 두고 useToast로 표시합니다.</li>
+          <li>입력 오류처럼 원인이 있는 위치에서 확인해야 하는 안내는 필드의 error나 화면 안의 Alert로 표시합니다.</li>
+          <li>계속하기 전에 결정이 필요하다면 Toast 대신 Dialog로 확인합니다.</li>
+          <li>오류처럼 조치가 필요한 알림은 사용자가 닫을 때까지 유지하고, 다시 시도나 실행 취소 동작을 함께 제공합니다.</li>
+        </ul>
+      </Section>
       <APIReference />
+      <KeyboardReference />
     </>
   );
 }
 
-export const usage = `import { useRef, useState } from 'react';
-import { Button, Toast } from '@idenflu/idf-ui-react';
+export const usage = `import { useRef, useState, type MouseEvent } from 'react';
+import { Button, Toast, type ToastProps } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
+type Notice = {
+  message: string;
+  severity: NonNullable<ToastProps['severity']>;
+  variant?: ToastProps['variant'];
+  action?: 'retry' | 'undo';
+};
+
 export function ToastExample() {
-  const trigger = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
+  const origin = useRef<HTMLButtonElement | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [archived, setArchived] = useState(false);
+  // 새 알림은 이전 알림을 교체합니다. 알림은 표시될 때 포커스를 가져가지 않습니다.
+  const show = (event: MouseEvent<HTMLButtonElement>, next: Notice) => {
+    origin.current = event.currentTarget;
+    setNotice(next);
+  };
+  // 알림을 닫으면 알림을 연 버튼으로 포커스를 돌려줍니다.
+  const close = () => {
+    setNotice(null);
+    origin.current?.focus();
+  };
   return <>
-    <Button ref={trigger} onClick={() => setOpen(true)}>알림 표시</Button>
-    {open && <Toast severity="success" onClose={() => {
-      setOpen(false);
-      trigger.current?.focus();
-    }}>
-      변경사항이 저장되었습니다.
+    <Button color="secondary" onClick={event => show(event, {
+      message: '변경사항이 저장되었습니다.', severity: 'success',
+    })}>알림 표시</Button>
+    <Button variant="outline" onClick={event => show(event, {
+      message: '저장하지 못했습니다. 다시 시도해주세요.', severity: 'danger', action: 'retry',
+    })}>오류 알림 표시</Button>
+    <Button variant="outline" onClick={event => {
+      setArchived(true);
+      show(event, { message: '초안 문서를 보관했습니다.', severity: 'info', action: 'undo' });
+    }}>항목 보관</Button>
+    {/* variant="fill"은 상태 색상으로 배경 전체를 강조합니다. */}
+    <Button variant="outline" onClick={event => show(event, {
+      message: '저장 공간이 부족합니다. 사용량을 확인해주세요.', severity: 'warning', variant: 'fill',
+    })}>주의 배경 토스트</Button>
+    <p role="status">{archived ? '초안 문서: 보관됨' : '초안 문서: 목록에 표시 중'}</p>
+    {notice && <Toast severity={notice.severity} variant={notice.variant} onClose={close}
+      action={notice.action && <Button variant="ghost" onClick={() => {
+        if (notice.action === 'undo') {
+          setArchived(false);
+          close();
+          return;
+        }
+        setNotice({ ...notice, message: '다시 시도해 변경사항을 저장했습니다.', severity: 'success', action: undefined });
+        origin.current?.focus();
+      }}>{notice.action === 'undo' ? '실행 취소' : '다시 시도'}</Button>}>
+      {notice.message}
     </Toast>}
   </>;
 }`;

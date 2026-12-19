@@ -37,3 +37,22 @@ export function APIReference() {
     </Section>
   );
 }
+
+export function KeyboardReference() {
+  return (
+    <Section
+      id="segmented-keyboard"
+      numbered={false}
+      title="키보드"
+      description="각 옵션은 aria-pressed로 선택 상태를 알리는 버튼입니다. 방향키 탐색은 제공하지 않습니다."
+    >
+      <ReferenceTable
+        label="Segmented 키보드"
+        rows={[
+          ["Tab / Shift+Tab", "옵션", "이동", "다음·이전 옵션으로 이동합니다. 비활성 옵션과 비활성 그룹은 건너뜁니다."],
+          ["Enter / Space", "옵션", "선택", "포커스한 옵션을 선택하고 onValueChange에 value를 전달합니다."],
+        ]}
+      />
+    </Section>
+  );
+}

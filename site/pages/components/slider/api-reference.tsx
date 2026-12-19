@@ -55,3 +55,25 @@ export function APIReference() {
     </Section>
   );
 }
+
+export function KeyboardReference() {
+  return (
+    <Section
+      id="slider-keyboard"
+      numbered={false}
+      title="키보드"
+      description="Slider는 네이티브 range input의 키보드 동작을 사용합니다. Slides는 이전·다음 버튼으로 이동합니다."
+    >
+      <ReferenceTable
+        label="Slider / Slides 키보드"
+        rows={[
+          ["← / ↓", "Slider", "값 감소", "step만큼 값을 줄이고 onValueChange에 새 값을 전달합니다."],
+          ["→ / ↑", "Slider", "값 증가", "step만큼 값을 늘리고 onValueChange에 새 값을 전달합니다."],
+          ["Home / End", "Slider", "최솟값·최댓값", "min이나 max로 이동합니다. 비활성 Slider는 Tab 순서에서 제외합니다."],
+          ["Enter / Space", "Slides 이전·다음 버튼", "슬라이드 이동", "이전·다음 슬라이드를 표시하고 onIndexChange에 새 인덱스를 전달합니다. 첫·마지막 슬라이드에서는 해당 버튼을 비활성화합니다. 현재 위치는 1 / 3 형식으로 읽어 줍니다."],
+          ["Tab / Shift+Tab", "Slides 본문", "본문 이동", "height를 지정하면 본문이 포커스할 수 있는 영역이 됩니다. 포커스한 뒤 방향키로 넘친 내용을 스크롤합니다."],
+        ]}
+      />
+    </Section>
+  );
+}

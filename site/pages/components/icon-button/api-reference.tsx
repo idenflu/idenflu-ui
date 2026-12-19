@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Section } from '../../../components/Section';
 import { ApiTable, type PropertyRow } from '../../../convenience-api-reference';
+import { ReferenceTable } from '../field-api-table';
 
 const iconButtonProps: readonly PropertyRow[] = [
   ['label', 'string', '필수', '버튼의 접근 가능한 이름입니다. 동작이 드러나는 짧은 이름을 지정합니다.'],
@@ -21,5 +22,15 @@ const iconButtonProps: readonly PropertyRow[] = [
 export function IconButtonReference() {
   return <Section id="icon-button-api" title="IconButton API" description="label은 접근 가능한 이름을 지정합니다. 툴팁이 필요한 버튼에는 tooltip을 지정합니다.">
     <ApiTable title="아이콘 버튼 속성" rows={iconButtonProps} />
+  </Section>;
+}
+
+export function IconButtonKeyboardReference() {
+  return <Section id="icon-button-keyboard" numbered={false} title="키보드" description="IconButton은 네이티브 button입니다. tooltip을 지정하면 Tooltip의 키보드 동작을 함께 따릅니다.">
+    <ReferenceTable label="IconButton 키보드" rows={[
+      ['Tab / Shift+Tab', '버튼', '이동·툴팁 표시', '버튼으로 이동하면 tooltipEnterDelay와 관계없이 툴팁을 바로 표시하고, 벗어나면 tooltipLeaveDelay 뒤에 숨깁니다. disabled나 loading인 버튼은 건너뜁니다.'],
+      ['Enter / Space', '버튼', '실행', 'onClick을 실행하고 툴팁을 숨깁니다. 포커스는 버튼에 남습니다.'],
+      ['Escape', '버튼', '툴팁 숨김', '열린 툴팁을 숨깁니다. 툴팁이 닫힌 뒤의 Escape는 버튼을 감싼 Dialog나 팝업을 닫습니다.'],
+    ]} />
   </Section>;
 }

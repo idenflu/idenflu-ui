@@ -70,6 +70,18 @@ export function PopoverDemos() {
         <ExampleSource id="doc-components-popover-section-4" code={usage} />
       </Section>
       <PopupPlacementDemos />
+      <Section
+        id="popover-usage-guide"
+        numbered={false}
+        title="사용 기준"
+        description="트리거 옆에서 짧은 설정이나 보조 내용을 열고, 다른 화면 조작도 계속할 수 있어야 할 때 Popover를 사용합니다."
+      >
+        <ul>
+          <li>동작을 하나 골라 바로 실행하는 목록은 DropdownMenu를 사용합니다.</li>
+          <li>버튼이나 입력이 없는 짧은 설명은 Tooltip으로 표시합니다. Tooltip 내용에는 키보드로 이동할 수 없습니다.</li>
+          <li>사용자가 답할 때까지 다른 조작을 막아야 하거나 내용이 길다면 Dialog나 Drawer를 사용합니다.</li>
+        </ul>
+      </Section>
       <APIReference />
       <KeyboardReference />
     </>

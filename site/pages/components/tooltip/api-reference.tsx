@@ -26,3 +26,23 @@ export function APIReference() {
     </Section>
   );
 }
+
+export function KeyboardReference() {
+  return (
+    <Section
+      id="tooltip-keyboard"
+      numbered={false}
+      title="키보드"
+      description="툴팁은 포커스를 받지 않습니다. 트리거에 키보드 포커스가 들어오면 enterDelay와 관계없이 바로 표시합니다."
+    >
+      <ReferenceTable
+        label="Tooltip 키보드"
+        rows={[
+          ["Tab / Shift+Tab", "트리거", "표시·숨김", "트리거로 이동하면 툴팁을 표시하고, 포커스가 트리거를 벗어나면 leaveDelay 뒤에 숨깁니다. 포인터가 트리거 위에 있으면 유지합니다."],
+          ["Enter / Space", "트리거", "실행·숨김", "트리거를 실행하면 툴팁을 숨깁니다. 포커스는 트리거에 남고, 다시 포커스하면 표시합니다."],
+          ["Escape", "트리거", "숨김", "열린 툴팁을 먼저 숨깁니다. 툴팁이 닫힌 뒤의 Escape는 툴팁을 감싼 Dialog나 팝업을 닫습니다."],
+        ]}
+      />
+    </Section>
+  );
+}

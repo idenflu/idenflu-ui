@@ -216,7 +216,8 @@ test('Dialog and Toast have separate pages and keep legacy overlay links', {tag:
   await expect(page.getByRole('button', {name:'알림 표시', exact:true})).toHaveCount(0);
   const code = page.getByRole('region', {name:'React 사용 예시 코드'});
   await expect(code).toContainText('export function DialogExample');
-  await expect(code).toContainText('export function ProcessingDialogExample');
+  // Each demo section carries its own copy code below the demo.
+  await expect(page.getByRole('region', {name:'처리 중 인디케이터 예제 코드', exact:true})).toContainText('export function ProcessingDialogExample');
 
   await page.goto(site + 'components/overlays?section=doc-components-overlays-section-3');
   await expect(page).toHaveURL(/#\/components\/dialog\?section=doc-components-dialog-section-3$/);

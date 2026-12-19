@@ -4,6 +4,7 @@ import {
   Badge,
   Button,
   Checkbox,
+  CodeBlock,
   Pagination,
   Segmented,
   Table,
@@ -18,7 +19,7 @@ import { Section } from "../../../components/Section";
 import { ExampleSource } from "../../../components/ExampleSource";
 import completeExamples from "../../../dist/complete-examples.json";
 import { ProjectStatusBadge } from "../../../status-definitions";
-import { APIReference } from "./api-reference";
+import { APIReference, KeyboardReference } from "./api-reference";
 
 const visuallyHidden: React.CSSProperties = {
   position: "absolute",
@@ -272,7 +273,10 @@ const secondaryTextStyle: React.CSSProperties = {
   lineHeight: "var(--line-height-caption)",
 };
 
-function FillHeightTableDemo() {
+/** The docs page adds each section's copy code below its demo. */
+type DemoChildren = { children?: React.ReactNode };
+
+function FillHeightTableDemo({ children }: DemoChildren) {
   const [rowCount, setRowCount] = React.useState(2);
 
   return (
@@ -334,21 +338,304 @@ function FillHeightTableDemo() {
           </TableFooter>
         </Table>
       </div>
+      {children}
     </Section>
   );
 }
 
-export function TableDemos() {
+function ProjectPagesDemo({ children }: DemoChildren) {
   const [page, setPage] = React.useState(1);
   const [density, setDensity] = React.useState<"sm" | "md" | "lg">("md");
-  const [selectedFiles, setSelectedFiles] = React.useState<ReadonlySet<string>>(
-    () => new Set(["design-tokens"])
-  );
   const pageSize = 4;
   const visible = projects.slice((page - 1) * pageSize, page * pageSize);
+
+  return (
+    <Section
+      title="테이블과 페이지"
+      description="16개 프로젝트를 4개씩 표시합니다. 행 밀도를 전환하거나 페이지를 바꿔 다양한 길이와 상태의 데이터를 확인하세요."
+    >
+      <div className="site-table-toolbar">
+        <Segmented
+          label="프로젝트 테이블 밀도"
+          size="sm"
+          value={density}
+          options={[
+            { value: "sm", label: "SM" },
+            { value: "md", label: "MD" },
+            { value: "lg", label: "LG" },
+          ]}
+          onValueChange={(value) =>
+            setDensity(value === "sm" || value === "lg" ? value : "md")
+          }
+        />
+      </div>
+      <Table
+        scrollLabel="프로젝트 목록"
+        size={density}
+        className="site-table site-table--projects"
+      >
+        <caption style={visuallyHidden}>
+          프로젝트별 담당 팀·담당자와 진행 상태
+        </caption>
+        <colgroup>
+          <col className="table-col-project" />
+          <col className="table-col-team" />
+          <col className="table-col-owner" />
+          <col className="table-col-status" />
+        </colgroup>
+        <TableHeader>
+          <TableRow>
+            <TableHeaderCell scope="col">프로젝트</TableHeaderCell>
+            <TableHeaderCell scope="col">담당 팀</TableHeaderCell>
+            <TableHeaderCell scope="col">담당자</TableHeaderCell>
+            <TableHeaderCell scope="col">상태</TableHeaderCell>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {visible.map((row) => (
+            <TableRow key={row.name}>
+              <TableCell>{row.name}</TableCell>
+              <TableCell>{row.team}</TableCell>
+              <TableCell>
+                {row.owner ?? <span style={mutedStyle}>미지정</span>}
+              </TableCell>
+              <TableCell>
+                <ProjectStatusBadge
+                  value={row.status}
+                  size={density === "sm" ? "sm" : undefined}
+                />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      <div className="site-table-footer">
+        <p role="status" className="component-helper">
+          {(page - 1) * pageSize + 1}–
+          {Math.min(page * pageSize, projects.length)} / {projects.length}개
+          프로젝트
+        </p>
+        <Pagination
+          page={page}
+          pageCount={Math.ceil(projects.length / pageSize)}
+          onPageChange={setPage}
+        />
+      </div>
+      {children}
+    </Section>
+  );
+}
+
+function ScrollTableDemo({ children }: DemoChildren) {
+  return (
+    <Section
+      title="스크롤 테이블"
+      description="최대 높이는 280px입니다. 본문을 스크롤하는 동안 헤더와 합계 행은 고정됩니다. 좁은 화면에서는 오른쪽으로 스크롤해 나머지 열을 볼 수 있습니다."
+    >
+      <Table
+        maxHeight={280}
+        scrollLabel="전체 프로젝트 목록"
+        size="sm"
+        className="site-table"
+      >
+        <TableHeader>
+          <TableRow>
+            <TableHeaderCell scope="col">프로젝트</TableHeaderCell>
+            <TableHeaderCell scope="col">담당 팀</TableHeaderCell>
+            <TableHeaderCell scope="col">담당자</TableHeaderCell>
+            <TableHeaderCell scope="col">상태</TableHeaderCell>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {projects.map((project) => (
+            <TableRow key={project.name}>
+              <TableCell>{project.name}</TableCell>
+              <TableCell>{project.team}</TableCell>
+              <TableCell>
+                {project.owner ?? <span style={mutedStyle}>미지정</span>}
+              </TableCell>
+              <TableCell>
+                <ProjectStatusBadge value={project.status} size="sm" />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+        <TableFooter>
+          <TableRow>
+            <TableHeaderCell scope="row" colSpan={3}>
+              전체 프로젝트
+            </TableHeaderCell>
+            <TableCell>{projects.length}개</TableCell>
+          </TableRow>
+        </TableFooter>
+      </Table>
+      {children}
+    </Section>
+  );
+}
+
+function MemberTableDemo({ children }: DemoChildren) {
+  return (
+    <Section
+      title="멤버와 보조 정보"
+      description="아바타와 이름·이메일을 함께 표시하고, 긴 영문 주소와 미지정 항목을 처리합니다. 활성 멤버가 아니면 아바타를 Neutral로 표시하고, 빈 값에는 의미가 분명한 문구를 사용합니다."
+    >
+      <Table
+        scrollLabel="워크스페이스 멤버 목록"
+        className="site-table site-table--members"
+      >
+        <caption style={visuallyHidden}>
+          워크스페이스 멤버의 이메일·팀·가입일과 계정 상태
+        </caption>
+        <colgroup>
+          <col className="table-col-member" />
+          <col className="table-col-team" />
+          <col className="table-col-date" />
+          <col className="table-col-status" />
+        </colgroup>
+        <TableHeader>
+          <TableRow>
+            <TableHeaderCell scope="col">멤버</TableHeaderCell>
+            <TableHeaderCell scope="col">소속 팀</TableHeaderCell>
+            <TableHeaderCell scope="col">가입일</TableHeaderCell>
+            <TableHeaderCell scope="col">상태</TableHeaderCell>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {members.map((member) => (
+            <TableRow key={member.email}>
+              <TableCell>
+                <div className="site-table-person">
+                  <Avatar
+                    size="sm"
+                    shape="circle"
+                    color={member.status === "활성" ? "primary" : "neutral"}
+                    aria-hidden="true"
+                  >
+                    {member.name.slice(0, 1)}
+                  </Avatar>
+                  <div>
+                    <span style={primaryTextStyle}>{member.name}</span>
+                    <span style={secondaryTextStyle}>{member.email}</span>
+                  </div>
+                </div>
+              </TableCell>
+              <TableCell>
+                {member.team ?? <span style={mutedStyle}>미지정</span>}
+              </TableCell>
+              <TableCell style={dateStyle}>
+                {member.joined ? (
+                  <time dateTime={member.joined}>
+                    {formatDate(member.joined)}
+                  </time>
+                ) : (
+                  <span style={mutedStyle}>가입 전</span>
+                )}
+              </TableCell>
+              <TableCell>
+                <Badge color={member.color}>{member.status}</Badge>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      <p className="site-caption">
+        전체 6명 · 활성 3명 · 초대 중 2명 · 비활성 1명
+      </p>
+      {children}
+    </Section>
+  );
+}
+
+function BillingTableDemo({ children }: DemoChildren) {
   const invoiceTotal = invoices.reduce(
     (sum, invoice) => sum + invoice.amount,
     0
+  );
+
+  return (
+    <Section
+      title="금액과 날짜 · SM"
+      description="숫자는 오른쪽에 정렬하고, 날짜와 금액은 자릿수 폭을 맞춥니다. 0원·환불 금액과 합계 행을 포함한 정산 예시입니다. Table은 표 전체에 고정폭 숫자를 적용하며, 셀의 정렬·줄바꿈·보조 문구 스타일은 사용하는 곳에서 지정합니다."
+    >
+      <Table
+        scrollLabel="11월 청구 내역"
+        size="sm"
+        className="site-table site-table--billing"
+      >
+        <caption style={visuallyHidden}>
+          2026년 11월 이용 요금·수량·청구 금액과 결제 상태
+        </caption>
+        <colgroup>
+          <col className="table-col-invoice" />
+          <col className="table-col-date" />
+          <col className="table-col-quantity" />
+          <col className="table-col-amount" />
+          <col className="table-col-status" />
+        </colgroup>
+        <TableHeader>
+          <TableRow>
+            <TableHeaderCell scope="col">청구 항목</TableHeaderCell>
+            <TableHeaderCell scope="col">청구일</TableHeaderCell>
+            <TableHeaderCell scope="col" style={numericStyle}>
+              수량
+            </TableHeaderCell>
+            <TableHeaderCell scope="col" style={numericStyle}>
+              금액
+            </TableHeaderCell>
+            <TableHeaderCell scope="col">상태</TableHeaderCell>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {invoices.map((invoice) => (
+            <TableRow key={invoice.id}>
+              <TableCell>
+                <span style={primaryTextStyle}>{invoice.name}</span>
+                <span style={secondaryTextStyle}>{invoice.id}</span>
+              </TableCell>
+              <TableCell style={dateStyle}>
+                <time dateTime={invoice.date}>
+                  {formatDate(invoice.date)}
+                </time>
+              </TableCell>
+              <TableCell style={numericStyle}>
+                {formatNumber.format(invoice.quantity)}
+              </TableCell>
+              <TableCell style={numericStyle}>
+                {formatNumber.format(invoice.amount)}원
+              </TableCell>
+              <TableCell>
+                <Badge size="sm" color={invoice.color}>
+                  {invoice.status}
+                </Badge>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+        <TableFooter>
+          <TableRow>
+            <TableHeaderCell scope="row" colSpan={3}>
+              합계
+            </TableHeaderCell>
+            <TableCell style={numericStyle}>
+              {formatNumber.format(invoiceTotal)}원
+            </TableCell>
+            <TableCell>5건</TableCell>
+          </TableRow>
+        </TableFooter>
+      </Table>
+      <p className="site-caption">
+        통화: KRW · 음수 금액은 환불 또는 크레딧을 의미합니다. 좁은 화면에서는
+        각 표를 가로로 스크롤하세요.
+      </p>
+      {children}
+    </Section>
+  );
+}
+
+function FileSelectionDemo({ children }: DemoChildren) {
+  const [selectedFiles, setSelectedFiles] = React.useState<ReadonlySet<string>>(
+    () => new Set(["design-tokens"])
   );
   const allFilesSelected = selectedFiles.size === files.length;
   const toggleFile = (id: string) =>
@@ -360,378 +647,427 @@ export function TableDemos() {
     });
 
   return (
-    <>
-      <Section
-        title="테이블과 페이지"
-        description="16개 프로젝트를 4개씩 표시합니다. 행 밀도를 전환하거나 페이지를 바꿔 다양한 길이와 상태의 데이터를 확인하세요."
-      >
-        <div className="site-table-toolbar">
-          <Segmented
-            label="프로젝트 테이블 밀도"
-            size="sm"
-            value={density}
-            options={[
-              { value: "sm", label: "SM" },
-              { value: "md", label: "MD" },
-              { value: "lg", label: "LG" },
-            ]}
-            onValueChange={(value) =>
-              setDensity(value === "sm" || value === "lg" ? value : "md")
-            }
-          />
-        </div>
-        <Table
-          scrollLabel="프로젝트 목록"
-          size={density}
-          className="site-table site-table--projects"
+    <Section
+      title="행 선택"
+      description='행을 클릭하거나 체크박스로 파일을 선택합니다. interactive 표에서만 행 hover를 표시하고, 선택한 행은 data-selected="true"로 배경과 시작선을 강조합니다. 표 안의 체크박스는 행 높이를 늘리지 않습니다. 행 클릭 외에 체크박스처럼 키보드로 조작할 수 있는 선택 컨트롤도 제공하세요.'
+    >
+      <div className="site-table-toolbar">
+        <p role="status" className="site-caption">
+          {selectedFiles.size
+            ? `${selectedFiles.size}개 파일 선택`
+            : "선택한 파일 없음"}
+        </p>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!selectedFiles.size}
+          onClick={() => setSelectedFiles(new Set())}
         >
-          <caption style={visuallyHidden}>
-            프로젝트별 담당 팀·담당자와 진행 상태
-          </caption>
-          <colgroup>
-            <col className="table-col-project" />
-            <col className="table-col-team" />
-            <col className="table-col-owner" />
-            <col className="table-col-status" />
-          </colgroup>
-          <TableHeader>
-            <TableRow>
-              <TableHeaderCell scope="col">프로젝트</TableHeaderCell>
-              <TableHeaderCell scope="col">담당 팀</TableHeaderCell>
-              <TableHeaderCell scope="col">담당자</TableHeaderCell>
-              <TableHeaderCell scope="col">상태</TableHeaderCell>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {visible.map((row) => (
-              <TableRow key={row.name}>
-                <TableCell>{row.name}</TableCell>
-                <TableCell>{row.team}</TableCell>
+          선택 해제
+        </Button>
+      </div>
+      <Table
+        scrollLabel="공유 파일 목록"
+        interactive
+        className="site-table site-table--files"
+      >
+        <caption style={visuallyHidden}>
+          공유 파일의 소유자·크기·수정일과 선택 상태
+        </caption>
+        <colgroup>
+          <col className="table-col-select" />
+          <col className="table-col-file" />
+          <col className="table-col-owner" />
+          <col className="table-col-size" />
+          <col className="table-col-date" />
+        </colgroup>
+        <TableHeader>
+          <TableRow>
+            <TableHeaderCell scope="col">
+              <Checkbox
+                label={<span style={visuallyHidden}>모든 파일 선택</span>}
+                checked={allFilesSelected}
+                indeterminate={selectedFiles.size > 0 && !allFilesSelected}
+                onChange={() =>
+                  setSelectedFiles(
+                    allFilesSelected
+                      ? new Set()
+                      : new Set(files.map((file) => file.id))
+                  )
+                }
+              />
+            </TableHeaderCell>
+            <TableHeaderCell scope="col">파일</TableHeaderCell>
+            <TableHeaderCell scope="col">소유자</TableHeaderCell>
+            <TableHeaderCell scope="col" style={numericStyle}>
+              크기
+            </TableHeaderCell>
+            <TableHeaderCell scope="col">수정일</TableHeaderCell>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {files.map((file) => {
+            const selected = selectedFiles.has(file.id);
+            return (
+              <TableRow
+                key={file.id}
+                data-selected={selected || undefined}
+                onClick={(event) => {
+                  if (
+                    !(event.target as Element).closest(
+                      "label, input, button, a"
+                    )
+                  )
+                    toggleFile(file.id);
+                }}
+              >
                 <TableCell>
-                  {row.owner ?? <span style={mutedStyle}>미지정</span>}
-                </TableCell>
-                <TableCell>
-                  <ProjectStatusBadge
-                    value={row.status}
-                    size={density === "sm" ? "sm" : undefined}
+                  <Checkbox
+                    label={
+                      <span style={visuallyHidden}>{file.name} 선택</span>
+                    }
+                    checked={selected}
+                    onChange={() => toggleFile(file.id)}
                   />
                 </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-        <div className="site-table-footer">
-          <p role="status" className="component-helper">
-            {(page - 1) * pageSize + 1}–
-            {Math.min(page * pageSize, projects.length)} / {projects.length}개
-            프로젝트
-          </p>
-          <Pagination
-            page={page}
-            pageCount={Math.ceil(projects.length / pageSize)}
-            onPageChange={setPage}
-          />
-        </div>
-      </Section>
-
-      <Section
-        title="스크롤 테이블"
-        description="최대 높이는 280px입니다. 본문을 스크롤하는 동안 헤더와 합계 행은 고정됩니다. 좁은 화면에서는 오른쪽으로 스크롤해 나머지 열을 볼 수 있습니다."
-      >
-        <Table
-          maxHeight={280}
-          scrollLabel="전체 프로젝트 목록"
-          size="sm"
-          className="site-table"
-        >
-          <TableHeader>
-            <TableRow>
-              <TableHeaderCell scope="col">프로젝트</TableHeaderCell>
-              <TableHeaderCell scope="col">담당 팀</TableHeaderCell>
-              <TableHeaderCell scope="col">담당자</TableHeaderCell>
-              <TableHeaderCell scope="col">상태</TableHeaderCell>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {projects.map((project) => (
-              <TableRow key={project.name}>
-                <TableCell>{project.name}</TableCell>
-                <TableCell>{project.team}</TableCell>
+                <TableCell>{file.name}</TableCell>
                 <TableCell>
-                  {project.owner ?? <span style={mutedStyle}>미지정</span>}
+                  {file.owner ?? <span style={mutedStyle}>미지정</span>}
                 </TableCell>
-                <TableCell>
-                  <ProjectStatusBadge value={project.status} size="sm" />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-          <TableFooter>
-            <TableRow>
-              <TableHeaderCell scope="row" colSpan={3}>
-                전체 프로젝트
-              </TableHeaderCell>
-              <TableCell>{projects.length}개</TableCell>
-            </TableRow>
-          </TableFooter>
-        </Table>
-      </Section>
-
-      <FillHeightTableDemo />
-
-      <Section
-        title="멤버와 보조 정보"
-        description="아바타와 이름·이메일을 함께 표시하고, 긴 영문 주소와 미지정 항목을 처리합니다. 활성 멤버가 아니면 아바타를 Neutral로 표시하고, 빈 값에는 의미가 분명한 문구를 사용합니다."
-      >
-        <Table
-          scrollLabel="워크스페이스 멤버 목록"
-          className="site-table site-table--members"
-        >
-          <caption style={visuallyHidden}>
-            워크스페이스 멤버의 이메일·팀·가입일과 계정 상태
-          </caption>
-          <colgroup>
-            <col className="table-col-member" />
-            <col className="table-col-team" />
-            <col className="table-col-date" />
-            <col className="table-col-status" />
-          </colgroup>
-          <TableHeader>
-            <TableRow>
-              <TableHeaderCell scope="col">멤버</TableHeaderCell>
-              <TableHeaderCell scope="col">소속 팀</TableHeaderCell>
-              <TableHeaderCell scope="col">가입일</TableHeaderCell>
-              <TableHeaderCell scope="col">상태</TableHeaderCell>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {members.map((member) => (
-              <TableRow key={member.email}>
-                <TableCell>
-                  <div className="site-table-person">
-                    <Avatar
-                      size="sm"
-                      shape="circle"
-                      color={member.status === "활성" ? "primary" : "neutral"}
-                      aria-hidden="true"
-                    >
-                      {member.name.slice(0, 1)}
-                    </Avatar>
-                    <div>
-                      <span style={primaryTextStyle}>{member.name}</span>
-                      <span style={secondaryTextStyle}>{member.email}</span>
-                    </div>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  {member.team ?? <span style={mutedStyle}>미지정</span>}
+                <TableCell style={numericStyle}>
+                  {formatSize.format(file.size)}MB
                 </TableCell>
                 <TableCell style={dateStyle}>
-                  {member.joined ? (
-                    <time dateTime={member.joined}>
-                      {formatDate(member.joined)}
-                    </time>
-                  ) : (
-                    <span style={mutedStyle}>가입 전</span>
-                  )}
-                </TableCell>
-                <TableCell>
-                  <Badge color={member.color}>{member.status}</Badge>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-        <p className="site-caption">
-          전체 6명 · 활성 3명 · 초대 중 2명 · 비활성 1명
-        </p>
-      </Section>
-
-      <Section
-        title="금액과 날짜 · SM"
-        description="숫자는 오른쪽에 정렬하고, 날짜와 금액은 자릿수 폭을 맞춥니다. 0원·환불 금액과 합계 행을 포함한 정산 예시입니다. Table은 표 전체에 고정폭 숫자를 적용하며, 셀의 정렬·줄바꿈·보조 문구 스타일은 사용하는 곳에서 지정합니다."
-      >
-        <Table
-          scrollLabel="11월 청구 내역"
-          size="sm"
-          className="site-table site-table--billing"
-        >
-          <caption style={visuallyHidden}>
-            2026년 11월 이용 요금·수량·청구 금액과 결제 상태
-          </caption>
-          <colgroup>
-            <col className="table-col-invoice" />
-            <col className="table-col-date" />
-            <col className="table-col-quantity" />
-            <col className="table-col-amount" />
-            <col className="table-col-status" />
-          </colgroup>
-          <TableHeader>
-            <TableRow>
-              <TableHeaderCell scope="col">청구 항목</TableHeaderCell>
-              <TableHeaderCell scope="col">청구일</TableHeaderCell>
-              <TableHeaderCell scope="col" style={numericStyle}>
-                수량
-              </TableHeaderCell>
-              <TableHeaderCell scope="col" style={numericStyle}>
-                금액
-              </TableHeaderCell>
-              <TableHeaderCell scope="col">상태</TableHeaderCell>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {invoices.map((invoice) => (
-              <TableRow key={invoice.id}>
-                <TableCell>
-                  <span style={primaryTextStyle}>{invoice.name}</span>
-                  <span style={secondaryTextStyle}>{invoice.id}</span>
-                </TableCell>
-                <TableCell style={dateStyle}>
-                  <time dateTime={invoice.date}>
-                    {formatDate(invoice.date)}
+                  <time dateTime={file.updated}>
+                    {formatDate(file.updated)}
                   </time>
                 </TableCell>
-                <TableCell style={numericStyle}>
-                  {formatNumber.format(invoice.quantity)}
-                </TableCell>
-                <TableCell style={numericStyle}>
-                  {formatNumber.format(invoice.amount)}원
-                </TableCell>
-                <TableCell>
-                  <Badge size="sm" color={invoice.color}>
-                    {invoice.status}
-                  </Badge>
-                </TableCell>
               </TableRow>
-            ))}
-          </TableBody>
-          <TableFooter>
-            <TableRow>
-              <TableHeaderCell scope="row" colSpan={3}>
-                합계
-              </TableHeaderCell>
-              <TableCell style={numericStyle}>
-                {formatNumber.format(invoiceTotal)}원
-              </TableCell>
-              <TableCell>5건</TableCell>
-            </TableRow>
-          </TableFooter>
-        </Table>
-        <p className="site-caption">
-          통화: KRW · 음수 금액은 환불 또는 크레딧을 의미합니다. 좁은 화면에서는
-          각 표를 가로로 스크롤하세요.
-        </p>
-      </Section>
+            );
+          })}
+        </TableBody>
+      </Table>
+      {children}
+    </Section>
+  );
+}
 
-      <Section
-        title="행 선택"
-        description='행을 클릭하거나 체크박스로 파일을 선택합니다. interactive 표에서만 행 hover를 표시하고, 선택한 행은 data-selected="true"로 배경과 시작선을 강조합니다. 표 안의 체크박스는 행 높이를 늘리지 않습니다. 행 클릭 외에 체크박스처럼 키보드로 조작할 수 있는 선택 컨트롤도 제공하세요.'
-      >
-        <div className="site-table-toolbar">
-          <p role="status" className="site-caption">
-            {selectedFiles.size
-              ? `${selectedFiles.size}개 파일 선택`
-              : "선택한 파일 없음"}
-          </p>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={!selectedFiles.size}
-            onClick={() => setSelectedFiles(new Set())}
-          >
-            선택 해제
-          </Button>
-        </div>
-        <Table
-          scrollLabel="공유 파일 목록"
-          interactive
-          className="site-table site-table--files"
-        >
-          <caption style={visuallyHidden}>
-            공유 파일의 소유자·크기·수정일과 선택 상태
-          </caption>
-          <colgroup>
-            <col className="table-col-select" />
-            <col className="table-col-file" />
-            <col className="table-col-owner" />
-            <col className="table-col-size" />
-            <col className="table-col-date" />
-          </colgroup>
-          <TableHeader>
-            <TableRow>
-              <TableHeaderCell scope="col">
-                <Checkbox
-                  label={<span style={visuallyHidden}>모든 파일 선택</span>}
-                  checked={allFilesSelected}
-                  indeterminate={selectedFiles.size > 0 && !allFilesSelected}
-                  onChange={() =>
-                    setSelectedFiles(
-                      allFilesSelected
-                        ? new Set()
-                        : new Set(files.map((file) => file.id))
-                    )
-                  }
-                />
-              </TableHeaderCell>
-              <TableHeaderCell scope="col">파일</TableHeaderCell>
-              <TableHeaderCell scope="col">소유자</TableHeaderCell>
-              <TableHeaderCell scope="col" style={numericStyle}>
-                크기
-              </TableHeaderCell>
-              <TableHeaderCell scope="col">수정일</TableHeaderCell>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {files.map((file) => {
-              const selected = selectedFiles.has(file.id);
-              return (
-                <TableRow
-                  key={file.id}
-                  data-selected={selected || undefined}
-                  onClick={(event) => {
-                    if (
-                      !(event.target as Element).closest(
-                        "label, input, button, a"
-                      )
-                    )
-                      toggleFile(file.id);
-                  }}
-                >
-                  <TableCell>
-                    <Checkbox
-                      label={
-                        <span style={visuallyHidden}>{file.name} 선택</span>
-                      }
-                      checked={selected}
-                      onChange={() => toggleFile(file.id)}
-                    />
-                  </TableCell>
-                  <TableCell>{file.name}</TableCell>
-                  <TableCell>
-                    {file.owner ?? <span style={mutedStyle}>미지정</span>}
-                  </TableCell>
-                  <TableCell style={numericStyle}>
-                    {formatSize.format(file.size)}MB
-                  </TableCell>
-                  <TableCell style={dateStyle}>
-                    <time dateTime={file.updated}>
-                      {formatDate(file.updated)}
-                    </time>
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
-      </Section>
+export function TableDemos() {
+  return (
+    <>
+      <ProjectPagesDemo />
+      <ScrollTableDemo />
+      <FillHeightTableDemo />
+      <MemberTableDemo />
+      <BillingTableDemo />
+      <FileSelectionDemo />
     </>
   );
 }
 
+const projectsUsage = `import { useState } from 'react';
+import {
+  Badge, Pagination, Segmented, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow,
+} from '@idenflu/idf-ui-react';
+
+const [page, setPage] = useState(1);
+const [density, setDensity] = useState<'sm' | 'md' | 'lg'>('md');
+const pageSize = 4;
+const visible = projects.slice((page - 1) * pageSize, page * pageSize);
+
+<Segmented
+  label="프로젝트 테이블 밀도" size="sm" value={density}
+  options={[
+    { value: 'sm', label: 'SM' },
+    { value: 'md', label: 'MD' },
+    { value: 'lg', label: 'LG' },
+  ]}
+  onValueChange={(value) => setDensity(value as 'sm' | 'md' | 'lg')}
+/>
+<Table scrollLabel="프로젝트 목록" size={density}>
+  <TableHeader>
+    <TableRow>
+      <TableHeaderCell scope="col">프로젝트</TableHeaderCell>
+      <TableHeaderCell scope="col">담당 팀</TableHeaderCell>
+      <TableHeaderCell scope="col">담당자</TableHeaderCell>
+      <TableHeaderCell scope="col">상태</TableHeaderCell>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    {visible.map((row) => (
+      <TableRow key={row.name}>
+        <TableCell>{row.name}</TableCell>
+        <TableCell>{row.team}</TableCell>
+        <TableCell>{row.owner ?? '미지정'}</TableCell>
+        <TableCell><Badge>{row.status}</Badge></TableCell>
+      </TableRow>
+    ))}
+  </TableBody>
+</Table>
+<Pagination
+  page={page}
+  pageCount={Math.ceil(projects.length / pageSize)}
+  onPageChange={setPage}
+/>`;
+
+const scrollUsage = `import {
+  Badge, Table, TableBody, TableCell, TableFooter, TableHeader, TableHeaderCell, TableRow,
+} from '@idenflu/idf-ui-react';
+
+<Table maxHeight={280} scrollLabel="전체 프로젝트 목록" size="sm">
+  <TableHeader>
+    <TableRow>
+      <TableHeaderCell scope="col">프로젝트</TableHeaderCell>
+      <TableHeaderCell scope="col">담당 팀</TableHeaderCell>
+      <TableHeaderCell scope="col">담당자</TableHeaderCell>
+      <TableHeaderCell scope="col">상태</TableHeaderCell>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    {projects.map((project) => (
+      <TableRow key={project.name}>
+        <TableCell>{project.name}</TableCell>
+        <TableCell>{project.team}</TableCell>
+        <TableCell>{project.owner ?? '미지정'}</TableCell>
+        <TableCell><Badge size="sm">{project.status}</Badge></TableCell>
+      </TableRow>
+    ))}
+  </TableBody>
+  <TableFooter>
+    <TableRow>
+      <TableHeaderCell scope="row" colSpan={3}>전체 프로젝트</TableHeaderCell>
+      <TableCell>{projects.length}개</TableCell>
+    </TableRow>
+  </TableFooter>
+</Table>`;
+
+const fillHeightUsage = `import { useState } from 'react';
+import {
+  Badge, Box, Button, Table, TableBody, TableCell, TableFooter, TableHeader, TableHeaderCell, TableRow,
+} from '@idenflu/idf-ui-react';
+
+const [rowCount, setRowCount] = useState(2);
+const rows = projects.slice(0, rowCount);
+
+<Box display="flex" flexDirection="column"
+     height="min(300px, 60vh)" gap="var(--space-03)">
+  <Button size="sm" variant="outline"
+          disabled={rowCount >= projects.length}
+          onClick={() => setRowCount((count) => count + 1)}>
+    행 추가
+  </Button>
+  <Table fillHeight scrollLabel="프로젝트 표 스크롤">
+    <TableHeader>
+      <TableRow>
+        <TableHeaderCell scope="col">프로젝트</TableHeaderCell>
+        <TableHeaderCell scope="col">담당 팀</TableHeaderCell>
+        <TableHeaderCell scope="col">상태</TableHeaderCell>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      {rows.map((project) => (
+        <TableRow key={project.name}>
+          <TableCell>{project.name}</TableCell>
+          <TableCell>{project.team}</TableCell>
+          <TableCell><Badge size="sm">{project.status}</Badge></TableCell>
+        </TableRow>
+      ))}
+    </TableBody>
+    <TableFooter>
+      <TableRow>
+        <TableHeaderCell scope="row" colSpan={2}>표시된 프로젝트</TableHeaderCell>
+        <TableCell>{rows.length}개</TableCell>
+      </TableRow>
+    </TableFooter>
+  </Table>
+</Box>`;
+
+const membersUsage = `import {
+  Avatar, Badge, Box, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow,
+} from '@idenflu/idf-ui-react';
+
+<Table scrollLabel="워크스페이스 멤버 목록">
+  <TableHeader>
+    <TableRow>
+      <TableHeaderCell scope="col">멤버</TableHeaderCell>
+      <TableHeaderCell scope="col">소속 팀</TableHeaderCell>
+      <TableHeaderCell scope="col">가입일</TableHeaderCell>
+      <TableHeaderCell scope="col">상태</TableHeaderCell>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    {members.map((member) => (
+      <TableRow key={member.email}>
+        <TableCell>
+          <Box display="flex" alignItems="center" gap="var(--space-03)" minWidth={0}>
+            <Avatar size="sm" shape="circle" aria-hidden="true"
+                    color={member.status === '활성' ? 'primary' : 'neutral'}>
+              {member.name.slice(0, 1)}
+            </Avatar>
+            <Box minWidth={0}>
+              <div>{member.name}</div>
+              <div>{member.email}</div>
+            </Box>
+          </Box>
+        </TableCell>
+        <TableCell>{member.team ?? '미지정'}</TableCell>
+        <TableCell>{member.joined ?? '가입 전'}</TableCell>
+        <TableCell><Badge color={member.color}>{member.status}</Badge></TableCell>
+      </TableRow>
+    ))}
+  </TableBody>
+</Table>`;
+
+const billingUsage = `import {
+  Badge, Table, TableBody, TableCell, TableFooter, TableHeader, TableHeaderCell, TableRow,
+} from '@idenflu/idf-ui-react';
+
+const numeric = { textAlign: 'end', whiteSpace: 'nowrap' } as const;
+const total = invoices.reduce((sum, invoice) => sum + invoice.amount, 0);
+
+<Table scrollLabel="11월 청구 내역" size="sm">
+  <TableHeader>
+    <TableRow>
+      <TableHeaderCell scope="col">청구 항목</TableHeaderCell>
+      <TableHeaderCell scope="col">청구일</TableHeaderCell>
+      <TableHeaderCell scope="col" style={numeric}>수량</TableHeaderCell>
+      <TableHeaderCell scope="col" style={numeric}>금액</TableHeaderCell>
+      <TableHeaderCell scope="col">상태</TableHeaderCell>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    {invoices.map((invoice) => (
+      <TableRow key={invoice.id}>
+        <TableCell>{invoice.name}</TableCell>
+        <TableCell><time dateTime={invoice.date}>{invoice.date}</time></TableCell>
+        <TableCell style={numeric}>{invoice.quantity.toLocaleString('ko-KR')}</TableCell>
+        <TableCell style={numeric}>{invoice.amount.toLocaleString('ko-KR')}원</TableCell>
+        <TableCell>
+          <Badge size="sm" color={invoice.color}>{invoice.status}</Badge>
+        </TableCell>
+      </TableRow>
+    ))}
+  </TableBody>
+  <TableFooter>
+    <TableRow>
+      <TableHeaderCell scope="row" colSpan={3}>합계</TableHeaderCell>
+      <TableCell style={numeric}>{total.toLocaleString('ko-KR')}원</TableCell>
+      <TableCell>{invoices.length}건</TableCell>
+    </TableRow>
+  </TableFooter>
+</Table>`;
+
+const filesUsage = `import { useState } from 'react';
+import {
+  Button, Checkbox, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow,
+} from '@idenflu/idf-ui-react';
+
+const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
+const allSelected = selected.size === files.length;
+const toggle = (id: string) =>
+  setSelected((current) => {
+    const next = new Set(current);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    return next;
+  });
+
+<p role="status">
+  {selected.size ? selected.size + '개 파일 선택' : '선택한 파일 없음'}
+</p>
+<Button size="sm" variant="outline" disabled={!selected.size}
+        onClick={() => setSelected(new Set())}>
+  선택 해제
+</Button>
+<Table scrollLabel="공유 파일 목록" interactive>
+  <TableHeader>
+    <TableRow>
+      <TableHeaderCell scope="col">
+        <Checkbox
+          label="모든 파일 선택" hideLabel
+          checked={allSelected}
+          indeterminate={selected.size > 0 && !allSelected}
+          onChange={() =>
+            setSelected(allSelected ? new Set() : new Set(files.map((file) => file.id)))
+          }
+        />
+      </TableHeaderCell>
+      <TableHeaderCell scope="col">파일</TableHeaderCell>
+      <TableHeaderCell scope="col">소유자</TableHeaderCell>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    {files.map((file) => (
+      <TableRow
+        key={file.id}
+        data-selected={selected.has(file.id) || undefined}
+        onClick={(event) => {
+          const target = event.target as Element;
+          if (!target.closest('label, input, button, a')) toggle(file.id);
+        }}
+      >
+        <TableCell>
+          <Checkbox label={file.name + ' 선택'} hideLabel
+                    checked={selected.has(file.id)}
+                    onChange={() => toggle(file.id)} />
+        </TableCell>
+        <TableCell>{file.name}</TableCell>
+        <TableCell>{file.owner ?? '미지정'}</TableCell>
+      </TableRow>
+    ))}
+  </TableBody>
+</Table>`;
+
+function SectionCode({ label, code }: { label: string; code: string }) {
+  return <CodeBlock language="tsx" copy aria-label={label} code={code} />;
+}
+
 export function TablePage() {
   return <>
-    <TableDemos />
+    <ProjectPagesDemo>
+      <SectionCode label="테이블과 페이지 예제 코드" code={projectsUsage} />
+    </ProjectPagesDemo>
+    <ScrollTableDemo>
+      <SectionCode label="스크롤 테이블 예제 코드" code={scrollUsage} />
+    </ScrollTableDemo>
+    <FillHeightTableDemo>
+      <SectionCode label="남은 높이 채우기 예제 코드" code={fillHeightUsage} />
+    </FillHeightTableDemo>
+    <MemberTableDemo>
+      <SectionCode label="멤버와 보조 정보 예제 코드" code={membersUsage} />
+    </MemberTableDemo>
+    <BillingTableDemo>
+      <SectionCode label="금액과 날짜 예제 코드" code={billingUsage} />
+    </BillingTableDemo>
+    <FileSelectionDemo>
+      <SectionCode label="행 선택 예제 코드" code={filesUsage} />
+    </FileSelectionDemo>
     <ExampleSource id="doc-components-table-section-7" code={completeExamples["components/table"]} />
+    <Section
+      id="table-usage-guide"
+      numbered={false}
+      title="사용 기준"
+      description="읽기 위주의 행과 열 데이터를 비교할 때 Table을 사용합니다."
+    >
+      <ul>
+        <li>
+          정렬, 필터, 열 크기 조절, 셀 편집, 많은 행의 가상 스크롤이 필요하면
+          DataGrid를 사용합니다.
+        </li>
+        <li>
+          열 비교 없이 항목을 나열하거나 하나를 고를 때는 List를 사용합니다.
+        </li>
+        <li>
+          행 전체가 동작할 때만 interactive를 지정합니다. 선택한 행은
+          data-selected로 표시하고 체크박스를 함께 둡니다.
+        </li>
+        <li>
+          머리글 셀에는 scope를 지정하고, 스크롤 영역에는 scrollLabel로
+          이름을 붙입니다.
+        </li>
+      </ul>
+    </Section>
     <APIReference />
+    <KeyboardReference />
   </>;
 }

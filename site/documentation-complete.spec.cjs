@@ -16,9 +16,12 @@ test('complete examples cover PageHeader, Table, Chips, eight forms and three fi
 test('copying a complete example includes its state, handlers and local styles',async({page,context})=>{
   await context.grantPermissions(['clipboard-read','clipboard-write']);
   await page.goto(base+'components/table');
-  const code=await page.getByRole('region',{name:'React 사용 예시 코드',exact:true}).textContent();
-  await page.getByRole('button',{name:'코드 복사',exact:true}).click();
-  await expect(page.getByText('코드를 복사했습니다.',{exact:true})).toBeVisible();
+  const region=page.getByRole('region',{name:'React 사용 예시 코드',exact:true});
+  const code=await region.textContent();
+  // Each table section has its own copy button; use the complete example's.
+  const block=page.locator('.idsCodeBlock-root').filter({has:region});
+  await block.getByRole('button',{name:'코드 복사',exact:true}).click();
+  await expect(block.getByText('코드를 복사했습니다.',{exact:true})).toBeVisible();
   expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(code);
   expect(code).toContain('toggleFile');expect(code).toContain('selectedFiles');
 });

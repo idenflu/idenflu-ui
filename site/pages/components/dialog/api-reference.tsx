@@ -45,3 +45,23 @@ export function APIReference() {
     </Section>
   );
 }
+
+export function KeyboardReference() {
+  return (
+    <Section
+      id="dialog-keyboard"
+      numbered={false}
+      title="키보드"
+      description="모달로 열면 배경을 조작할 수 없고, 포커스가 대화상자 안에서 순환합니다. 닫으면 열기 전 포커스가 있던 요소로 돌아갑니다."
+    >
+      <ReferenceTable
+        label="Dialog 키보드"
+        rows={[
+          ["Tab / Shift+Tab", "대화상자 안", "이동", "포커스할 수 있는 다음·이전 요소로 이동합니다. 모달에서는 마지막 요소 다음에 첫 요소로, 첫 요소 이전에 마지막 요소로 돌아갑니다. 같은 name의 라디오 그룹은 한 번에 지나갑니다."],
+          ["Escape", "대화상자 안", "닫기", "onOpenChange에 false를 전달합니다. 툴팁이나 팝업이 위에 열려 있으면 가장 위의 것부터 닫습니다. IME 조합 중에는 닫지 않습니다."],
+          ["Enter", "method=\"dialog\" 폼", "제출·닫기", "입력란의 Enter나 제출 버튼으로 폼을 제출하면 대화상자를 닫고 onOpenChange에 false를 전달합니다."],
+        ]}
+      />
+    </Section>
+  );
+}

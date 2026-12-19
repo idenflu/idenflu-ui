@@ -36,3 +36,23 @@ export function APIReference() {
     </Section>
   );
 }
+
+export function KeyboardReference() {
+  return (
+    <Section
+      id="selection-keyboard"
+      numbered={false}
+      title="키보드"
+      description="Checkbox, Radio, Switch는 네이티브 input의 키보드 동작을 그대로 사용합니다. 라벨을 눌러도 같은 입력을 조작합니다."
+    >
+      <ReferenceTable
+        label="Checkbox / Radio / Switch 키보드"
+        rows={[
+          ["Tab / Shift+Tab", "입력", "이동", "다음·이전 컨트롤로 이동합니다. 같은 name의 Radio 그룹은 한 번에 지나가며, 선택한 Radio에 포커스합니다. 비활성 입력은 건너뜁니다."],
+          ["Space", "입력", "전환·선택", "Checkbox와 Switch는 선택 상태를 바꾸고 onChange를 호출합니다. Radio는 포커스한 항목을 선택합니다. Switch는 role=\"switch\"인 체크박스 입력입니다."],
+          ["방향키", "Radio 그룹", "이동·선택", "같은 name의 이전·다음 Radio로 이동하며 선택합니다. 비활성 Radio는 건너뜁니다."],
+        ]}
+      />
+    </Section>
+  );
+}
