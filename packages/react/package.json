@@ -71,7 +71,7 @@
     "react-dom": "19.2.0",
     "refractor": "5.0.0",
     "tsup": "8.5.1",
-    "typescript": "5.9.3"
+    "typescript": "7.0.2"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
