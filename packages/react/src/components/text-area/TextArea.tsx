@@ -5,19 +5,53 @@ import { type FieldClassNames } from "../../shared/field-types";
 import { hasFieldError } from "../../shared/field-error";
 import { type Alignment } from "../../shared/types";
 
+// These props share one docs table with TextField, so their comments match the
+// TextField comments. npm run check:api reports a mismatch by prop name.
 export interface TextAreaProps
   extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+  /** 입력의 레이블입니다. 문자열이나 React 노드를 전달합니다. */
   label: React.ReactNode;
-  /** Keep the label accessible while hiding it visually. */
+  /**
+   * 화면에서 라벨을 숨기고 접근 가능한 이름은 유지합니다. 숨긴 라벨에는 필수
+   * 표시를 그리지 않습니다.
+   * @defaultValue false
+   */
   hideLabel?: boolean;
+  /**
+   * 입력 아래에 도움말을 표시하고 입력의 설명으로 연결합니다.
+   * @defaultValue undefined
+   */
   helperText?: React.ReactNode;
+  /**
+   * 입력 아래에 오류 문구를 표시합니다. 값이 있으면 입력에 aria-invalid를
+   * 적용하고 오류 문구를 설명으로 연결합니다. undefined, null, 불리언 값과 빈
+   * 문자열은 오류가 없는 것으로 봅니다.
+   * @defaultValue undefined
+   */
   error?: React.ReactNode;
+  /**
+   * 입력값의 가로 정렬입니다. start, center, end 중에서 지정합니다.
+   * @defaultValue 'start'
+   */
   alignment?: Alignment;
-  /** Field style. fill uses a filled background with a transparent border until hover or focus. Defaults to "default". */
+  /**
+   * default는 테두리로, fill은 채운 배경으로 입력 영역을 구분합니다. fill에
+   * 마우스를 올리면 테두리만 강조하고 포커스하면 포커스 링을 표시합니다.
+   * @defaultValue 'default'
+   */
   variant?: "default" | "fill";
-  /** Added to the outer field that holds the label, textarea and messages. Use classNames.input for the textarea. */
+  /**
+   * 라벨, 입력, 문구를 감싼 바깥 요소(.idsField-root)에 클래스를 추가합니다.
+   * 너비나 필드 토큰(--field-*)은 이 클래스에 지정하고, 입력 요소에는
+   * classNames.input을 사용합니다.
+   * @defaultValue undefined
+   */
   className?: string;
-  /** Classes for inner elements. Supported keys: label, input, helperText, error. */
+  /**
+   * 내부 요소에 기본 클래스 뒤로 클래스를 추가합니다. label은 라벨, input은
+   * 실제 입력, helperText와 error는 아래 문구입니다.
+   * @defaultValue undefined
+   */
   classNames?: FieldClassNames;
 }
 
