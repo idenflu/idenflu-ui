@@ -2529,3 +2529,89 @@ test('standalone calendar disabled days and controls inside Popover retain their
   await allowed.click();
   await expect(page.getByLabel('선택 가능 일자',{exact:true})).toHaveValue('2026-11-13');
 });
+
+test('Button, TextField, Select and NumberField share a row across type and control height settings', {tag:'@theme'}, async ({page},testInfo) => {
+  const rows = [
+    {key:'ko', button:'변경 저장', text:'프로젝트 일정', option:'디자인 시스템', unit:'원'},
+    {key:'en', button:'Save changes', text:'Project plan', option:'Design system', unit:'USD'},
+  ];
+  const cell = child => h('div', {style:{flex:'1 1 0', minWidth:0}}, child);
+  await mount(page, testInfo, renderToStaticMarkup(h(React.Fragment, null, rows.map(row => h('div', {key:row.key, 'data-row':row.key, style:{display:'flex', gap:8, alignItems:'center'}},
+    h(C.Button, null, row.button),
+    cell(h(C.TextField, {label:`${row.key} 텍스트`, hideLabel:true, defaultValue:row.text})),
+    cell(h(C.Select, {label:`${row.key} 선택`, hideLabel:true, options:[{value:'a', label:row.option}], defaultValue:'a'})),
+    cell(h(C.NumberField, {label:`${row.key} 금액`, hideLabel:true, defaultValue:'1234567', grouping:true, unit:row.unit})),
+  )))), addPublicStyles);
+
+  // Each docs screen setting changes one root token; the others keep their defaults.
+  const settings = [[], ['--font-size-base','18px'], ['--font-size-base','12px'], ['--line-height-base','32px'], ['--line-height-base','18px'], ['--control-base-height','48px'], ['--control-base-height','32px']];
+  for (const [name, value] of settings) {
+    const setting = name ? `${name}: ${value}` : '기본값';
+    await page.locator('html').evaluate((root, [property, size]) => {
+      root.style.removeProperty('--font-size-base'); root.style.removeProperty('--line-height-base'); root.style.removeProperty('--control-base-height');
+      if (property) root.style.setProperty(property, size);
+    }, [name, value]);
+    await settleFonts(page);
+    const result = await page.evaluate(() => [...document.querySelectorAll('[data-row]')].map(row => {
+      const glyphs = node => { const range = document.createRange(); range.selectNodeContents(node); return range.getBoundingClientRect(); };
+      const middle = rect => rect.top + rect.height / 2;
+      // Inputs center their text in the content box.
+      const contentMiddle = element => {
+        const rect = element.getBoundingClientRect(), style = getComputedStyle(element);
+        return (rect.top + parseFloat(style.borderTopWidth) + parseFloat(style.paddingTop) + rect.bottom - parseFloat(style.borderBottomWidth) - parseFloat(style.paddingBottom)) / 2;
+      };
+      const button = row.querySelector('.idsButton-root');
+      const input = row.querySelector('.idsField-root:not(:has(.idsField-group)) .idsField-input');
+      const trigger = row.querySelector('.idsSelect-trigger'), value = trigger.querySelector('.idsSelect-valueText');
+      const group = row.querySelector('.idsField-group'), amount = group.querySelector('input'), unit = group.querySelector('.idsNumberField-unit');
+      const boxes = {button:button.getBoundingClientRect(), text:input.getBoundingClientRect(), select:trigger.getBoundingClientRect(), number:group.getBoundingClientRect()};
+      const text = {button:middle(glyphs(button)), text:contentMiddle(input), select:middle(glyphs(value)), number:contentMiddle(amount), unit:middle(glyphs(unit))};
+      const offsets = Object.entries(text).map(([key, center]) => Math.abs(center - middle(boxes[key === 'unit' ? 'number' : key])));
+      return {
+        row:row.dataset.row,
+        heights:[...new Set(Object.values(boxes).map(rect => Math.round(rect.height * 2) / 2))],
+        tops:[...new Set(Object.values(boxes).map(rect => Math.round(rect.top * 2) / 2))],
+        offset:Math.max(...offsets),
+        spread:Math.max(...Object.values(text)) - Math.min(...Object.values(text)),
+        clipped:[[button, button], [input, input], [value, value], [amount, amount]].filter(([element]) => element.scrollWidth > element.clientWidth).map(([element]) => element.className),
+        control:parseFloat(getComputedStyle(button).height),
+      };
+    }));
+    for (const row of result) {
+      const message = `${setting} · ${row.row}`;
+      expect(row.heights, `${message} 높이`).toEqual([row.control]);
+      expect(row.tops, `${message} 위치`).toHaveLength(1);
+      // Half-pixel rounding of the glyph box is the only allowed difference.
+      expect(row.offset, `${message} 글자 중심`).toBeLessThanOrEqual(1);
+      expect(row.spread, `${message} 기준선`).toBeLessThanOrEqual(1);
+      expect(row.clipped, `${message} 잘림`).toEqual([]);
+    }
+  }
+
+  // Keyboard focus draws the shared focus color on every control once transitions end.
+  await page.locator('html').evaluate(root => root.removeAttribute('style'));
+  const focusColor = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement('span'));
+    probe.style.color = 'var(--focus)';
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+  await page.locator('#host').click();
+  const names = [];
+  for (let step = 0; step < 6; step++) {
+    await page.keyboard.press('Tab');
+    const focus = await page.evaluate(async () => {
+      const element = document.activeElement;
+      const candidates = [element, element.closest('.idsField-group'), element.closest('.idsControl')].filter(Boolean);
+      await Promise.all(candidates.flatMap(node => node.getAnimations()).map(animation => animation.finished));
+      // Grouped fields draw the ring on ::after above the prefix, suffix and stepper.
+      const shadows = candidates.flatMap(node => [getComputedStyle(node).boxShadow, getComputedStyle(node, '::after').boxShadow]);
+      const label = element.id && document.querySelector(`label[for="${element.id}"]`)?.textContent;
+      return {name:label || element.getAttribute('aria-label') || element.textContent.trim(), shadows};
+    });
+    names.push(focus.name);
+    expect(focus.shadows.some(shadow => shadow.includes(focusColor)), `${focus.name} 포커스 표시`).toBe(true);
+  }
+  expect(names).toEqual(['변경 저장', 'ko 텍스트', 'ko 선택', 'ko 금액', 'ko 금액 증가', 'ko 금액 감소']);
+});
