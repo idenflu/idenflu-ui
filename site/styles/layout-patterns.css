@@ -115,23 +115,38 @@
 .layout-workspace-tabs > .idsTabs-panel { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; padding:0; }
 .layout-workspace-tabs > .idsTabs-panel:focus-visible { outline:2px solid var(--focus); outline-offset:-2px; }
 .layout-page-content { width:100%; max-width:1680px; margin:0 auto; padding:var(--space-08); }
-/* List screens reserve their remaining height for the grid's own viewport. */
-.layout-workspace-tabs > .idsTabs-panel:has(> .layout-page-content > .idsDataGrid-root) { overflow:hidden; }
+/*
+ * List screens give the remaining height to the grid's own viewport, which keeps the header and footer in place.
+ * Size containment keeps the full table out of the minimum height calculation. On short screens
+ * the tab panel scrolls, leaving room for the header, optional filters and at least one full row.
+ */
 .layout-page-content:has(> .idsDataGrid-root) { display:flex; flex-direction:column; height:100%; min-height:0; }
 .layout-page-content:has(> .idsDataGrid-root) > :not(.idsDataGrid-root) { flex:none; }
-.layout-page-content > .idsDataGrid-root { display:flex; flex-direction:column; flex:1; min-height:0; }
+.layout-page-content > .idsDataGrid-root { --layout-grid-header-min:max(var(--data-grid-header-height,48px),calc(var(--control-base-height,36px) + var(--space-02))); --layout-grid-rows-min:calc((var(--line-height-body) + var(--space-04)) * 2); display:flex; flex-direction:column; flex:1; min-height:auto; }
 .layout-page-content > .idsDataGrid-root > :is(.idsDataGrid-toolbar,.idsDataGrid-footer) { flex:none; }
-.layout-page-content > .idsDataGrid-root > .idsDataGrid-viewport { flex:1; min-height:0; }
-.layout-floating-settings { position:fixed; right:calc(var(--space-06) + var(--ids-scroll-lock-right, 0px)); bottom:var(--space-06); z-index:20; }
+.layout-page-content > .idsDataGrid-root > .idsDataGrid-viewport { contain:size; flex:1 1 0px; min-height:calc(var(--layout-grid-header-min) + var(--layout-grid-rows-min) + 2px); }
+.layout-page-content > .idsDataGrid-root:has(.idsDataGrid-filterRow) > .idsDataGrid-viewport { min-height:calc(var(--layout-grid-header-min) + var(--control-base-height,36px) + var(--space-03) + var(--layout-grid-rows-min) + 2px); }
+/*
+ * Screen settings live in the topbar tools. Wider screens float the button at the bottom right; at 600px and
+ * below it stays in the topbar so it never covers fields or actions, and the account name gives up its room.
+ */
+@media (min-width:601px) {
+  .layout-floating-settings { position:fixed; right:calc(var(--space-06) + var(--ids-scroll-lock-right, 0px)); bottom:var(--space-06); z-index:20; }
+  .layout-floating-settings .site-settings-open { width:48px; height:48px; padding:14px; border-radius:50%; background:var(--primary-control); color:var(--text-on-primary); box-shadow:var(--shadow-popup); }
+  .layout-floating-settings .site-settings-open:hover { background:var(--primary-control-hover); }
+  .layout-floating-settings .site-settings-open:focus-visible { outline:2px solid var(--focus); outline-offset:3px; }
+}
+@media (max-width:600px) {
+  .layout-floating-settings { display:flex; flex:none; }
+  .layout-floating-settings .site-settings-open { flex:0 0 max(40px,var(--control-base-height,36px)); width:max(40px,var(--control-base-height,36px)); height:max(40px,var(--control-base-height,36px)); min-height:max(40px,var(--control-base-height,36px)); color:var(--text-secondary); }
+  .layout-account-menu .layout-account-name { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+}
 /* Not-found tab: shows the requested address so the reader can correct it. */
 .layout-not-found { max-width:640px; }
 .layout-not-found > p { color:var(--text-secondary); font-size:var(--font-size-caption); }
 .layout-not-found > code { display:inline-block; margin-top:var(--space-01); padding:var(--space-01) var(--space-02); background:var(--surface); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:var(--font-size-caption); overflow-wrap:anywhere; }
 .layout-not-found > ul { display:grid; gap:var(--space-02); margin-top:var(--space-04); padding-left:var(--space-05); color:var(--text-secondary); list-style:disc; }
 .layout-not-found-actions { display:flex; flex-wrap:wrap; gap:var(--space-02); margin-top:var(--space-05); }
-.layout-floating-settings .site-settings-open { width:48px; height:48px; padding:14px; border-radius:50%; background:var(--primary-control); color:var(--text-on-primary); box-shadow:var(--shadow-popup); }
-.layout-floating-settings .site-settings-open:hover { background:var(--primary-control-hover); }
-.layout-floating-settings .site-settings-open:focus-visible { outline:2px solid var(--focus); outline-offset:3px; }
 .layout-page-heading { margin-bottom:var(--space-06); }
 .layout-pattern-example { display:flex; flex-direction:column; align-items:flex-start; gap:var(--space-04); padding:var(--space-06); }
 .layout-pattern-example > .idsIcon-root { color:var(--primary); }

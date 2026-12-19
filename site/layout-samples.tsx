@@ -1059,6 +1059,10 @@ export function SidebarLayoutSample() {
             <span>메뉴 및 프로젝트 검색</span>
             <kbd>⌘ K</kbd>
           </Button>
+          {/* Floats at the bottom right on wide screens; stays here at 600px and below (layout-patterns.css). */}
+          <div className="layout-floating-settings">
+            <SiteSettings tooltipPlacement="bottom" />
+          </div>
           <ThemeControl tooltipPlacement="bottom" />
           <div className="layout-notification-popover">
             <Popover
@@ -1275,9 +1279,6 @@ export function SidebarLayoutSample() {
       <span className="sr-only" role="status">
         {notice}
       </span>
-      <div className="layout-floating-settings">
-        <SiteSettings />
-      </div>
       <Drawer
         side="left"
         size={288}

@@ -391,24 +391,32 @@ test('mobile Drawer restores focus and active tabs stay visible after resizing',
 
 test('project grids fill the content height and keep scrolling inside the rows',{tag:'@mobile'},async({page,isMobile})=>{
   await page.goto(sample);
+  // A narrow tab that cannot hold the header, the filter row and about two rows scrolls the panel
+  // while the rows keep their minimum height (#57). Wide screens keep the grid inside the panel.
   const assertGridFit=async()=>{
-    await expect.poll(()=>panel(page).evaluate(element=>{
+    await expect.poll(()=>panel(page).evaluate((element,mobile)=>{
       const content=element.querySelector('.layout-page-content');
       const grid=content.querySelector('.idsDataGrid-root');
       const viewport=grid.querySelector('.idsDataGrid-scroll');
+      const rowArea=grid.querySelector('.idsDataGrid-viewport');
       const caption=content.querySelector('.layout-content-caption');
       const contentRect=content.getBoundingClientRect(),gridRect=grid.getBoundingClientRect();
       const panelRect=element.getBoundingClientRect(),footerRect=grid.querySelector('.idsDataGrid-footer').getBoundingClientRect();
       const captionHeight=caption?.getClientRects().length?caption.getBoundingClientRect().height+parseFloat(getComputedStyle(caption).marginTop):0;
       const bottomPadding=parseFloat(getComputedStyle(content).paddingBottom);
+      const fits=element.scrollHeight<=element.clientHeight+1;
+      const atMinimum=rowArea.getBoundingClientRect().height<=parseFloat(getComputedStyle(rowArea).minHeight)+1;
+      const header=grid.querySelector('thead').getBoundingClientRect().height;
+      const firstRow=grid.querySelector('tbody tr[data-grid-row-id]');
       return {
         pageFits:document.documentElement.scrollHeight<=window.innerHeight+1,
-        panelFits:element.scrollHeight<=element.clientHeight+1,
-        gridFills:Math.abs(contentRect.bottom-bottomPadding-gridRect.bottom-captionHeight)<=2,
-        rowAreaVisible:viewport.clientHeight>grid.querySelector('thead').getBoundingClientRect().height+20,
-        footerFits:footerRect.top>=panelRect.top&&footerRect.bottom<=panelRect.bottom+1,
+        panelFits:fits||(mobile&&atMinimum),
+        gridFills:!fits||Math.abs(contentRect.bottom-bottomPadding-gridRect.bottom-captionHeight)<=2,
+        // The first data row fits whole below the sticky header.
+        rowAreaVisible:viewport.clientHeight>header+20&&(!firstRow||viewport.clientHeight+1>=header+firstRow.getBoundingClientRect().height),
+        footerFits:!fits||footerRect.top>=panelRect.top&&footerRect.bottom<=panelRect.bottom+1,
       };
-    })).toEqual({pageFits:true,panelFits:true,gridFills:true,rowAreaVisible:true,footerFits:true});
+    },isMobile)).toEqual({pageFits:true,panelFits:true,gridFills:true,rowAreaVisible:true,footerFits:true});
   };
   await assertGridFit();
   await navigate(page,'진행 중 프로젝트',isMobile);
@@ -421,9 +429,11 @@ test('project grids fill the content height and keep scrolling inside the rows',
   await assertGridFit();
   const scrollbar=grid.getByRole('scrollbar',{name:'전체 프로젝트 목록 세로 스크롤',exact:true});
   await scrollbar.focus();
+  const panelScroll=await panel(page).evaluate(element=>element.scrollTop);
   await scrollbar.press('End');
   await expect.poll(()=>grid.locator('.idsDataGrid-scroll').evaluate(element=>element.scrollTop)).toBeGreaterThan(0);
-  await expect.poll(()=>panel(page).evaluate(element=>element.scrollTop)).toBe(0);
+  // Rows scroll inside the grid; the panel keeps its position.
+  await expect.poll(()=>panel(page).evaluate(element=>element.scrollTop)).toBe(panelScroll);
   await grid.getByRole('button',{name:'촘촘한 행 간격',exact:true}).click();
   await expect(grid.getByRole('button',{name:'촘촘한 행 간격',exact:true})).toHaveAttribute('aria-pressed','false');
   await assertGridFit();
@@ -619,20 +629,25 @@ test('project column filters combine criteria, clear selections, and reset withi
   await expect(rows).toHaveCount(120);
 });
 
-test('project column filter toggle clears hidden criteria and restores an empty filter row',{tag:'@mobile'},async({page})=>{
+test('project column filter toggle clears hidden criteria and restores an empty filter row',{tag:'@mobile'},async({page,isMobile})=>{
   await page.goto(sample);
   const grid=panel(page).getByRole('group',{name:'전체 프로젝트 목록',exact:true});
   const toggle=grid.getByRole('button',{name:'컬럼 필터',exact:true});
   const filter=grid.getByRole('textbox',{name:'프로젝트 필터',exact:true});
   const rows=grid.locator('tr[data-grid-row-id]');
   const initial=await grid.boundingBox();
+  // The grid keeps its height while the panel has room. A narrow tab may scroll the panel instead,
+  // but only while the rows sit at their minimum height (#57).
   const expectContentFit=async()=>{
-    await expect.poll(async()=>{
-      const bounds=await grid.boundingBox();
-      return Math.abs(bounds.height-initial.height)<=2;
-    }).toBe(true);
-    expect(await panel(page).evaluate(element=>element.scrollHeight<=element.clientHeight+1)).toBe(true);
-    expect(await page.evaluate(()=>document.documentElement.scrollHeight<=window.innerHeight+1)).toBe(true);
+    await expect.poll(()=>grid.evaluate((element,{height,mobile})=>{
+      const tab=element.closest('.idsTabs-panel'),rowArea=element.querySelector('.idsDataGrid-viewport');
+      const fits=tab.scrollHeight<=tab.clientHeight+1;
+      const atMinimum=rowArea.getBoundingClientRect().height<=parseFloat(getComputedStyle(rowArea).minHeight)+1;
+      return {
+        kept:fits?Math.abs(element.getBoundingClientRect().height-height)<=2:mobile&&atMinimum,
+        pageFits:document.documentElement.scrollHeight<=window.innerHeight+1,
+      };
+    },{height:initial.height,mobile:isMobile})).toEqual({kept:true,pageFits:true});
   };
   await expect(toggle).toHaveAttribute('aria-pressed','false');
   await expect(grid.locator('.idsDataGrid-filterRow')).toHaveCount(0);
