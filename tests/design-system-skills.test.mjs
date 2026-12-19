@@ -63,6 +63,17 @@ test('invalid system paths and unavailable style exports fail early', t => {
   assert.throws(() => designSystem(dir), /devServer/);
 });
 
+test('Codex and Claude Code resolve the same design system skills', () => {
+  const codex = join(root, '.agents/skills');
+  const claude = join(root, '.claude/skills');
+  const names = dir => readdirSync(dir).filter(name => name.startsWith('ds-')).sort();
+  const skills = names(codex);
+  assert.deepEqual(names(claude), skills);
+  for (const name of skills) {
+    assert.equal(realpathSync(join(claude, name)), realpathSync(join(codex, name)), name);
+  }
+});
+
 test('ds-use ships in the package and the repository agents link to that copy', () => {
   const source = realpathSync(join(root, 'packages/react/skills/ds-use'));
   for (const folder of ['.agents/skills/ds-use', '.claude/skills/ds-use']) assert.equal(realpathSync(join(root, folder)), source, folder);

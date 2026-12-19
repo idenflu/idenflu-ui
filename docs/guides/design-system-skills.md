@@ -6,6 +6,8 @@
 
 | 작업 | Codex에서 요청하는 예 |
 | --- | --- |
+| [업무 화면 패턴](../../.agents/skills/ds-pattern/SKILL.md) | `$ds-pattern 멤버 검색에서 상세를 보고 목록으로 돌아올 때 검색 조건과 선택을 유지하는 흐름을 설계해줘.` |
+| [토큰 설계](../../.agents/skills/ds-foundation/SKILL.md) | `$ds-foundation 공통 컨트롤 높이를 조정할 때 Button, TextField, Select와 앱 재정의에 미치는 영향을 검토해줘.` |
 | [구현 검수](../../.agents/skills/ds-audit/SKILL.md) | `$ds-audit Dialog의 닫기 버튼이 패키지와 문서 중 어디서 깨지는지 확인해줘.` |
 | [시각 평가](../../.agents/skills/ds-critique/SKILL.md) | `$ds-critique Table의 ‘금액과 날짜’ 예제에서 행별 금액과 합계를 쉽게 구분할 수 있는지 위계와 간격을 중심으로 평가해줘.` |
 | [개발](../../.agents/skills/ds-component/SKILL.md) | `$ds-component Table에 숫자 정렬 옵션을 추가하고 DataGrid에 미치는 영향도 검증해줘.` |
@@ -19,9 +21,13 @@ Claude Code에서는 같은 이름 앞에 `/`를 붙입니다. 예를 들어 `/d
 
 예를 들어 표의 합계가 눈에 잘 띄는지 평가할 때는 `ds-critique`를 씁니다. 숫자 정렬을 유지하면서 합계를 강조하는 시안은 `ds-ideate`로 비교합니다. 선택한 시안을 Table 기본 스타일에 적용할 때는 `ds-component`를 쓰고, 좁은 화면에서 합계가 잘리는지 확인할 때는 `ds-audit`을 씁니다.
 
+여러 화면에 걸친 검색·선택·복귀 방식은 `ds-pattern`으로 설계하고, 실제 앱에 연결할 때는 `ds-use`를 씁니다. 여러 컴포넌트에서 글자 크기와 행간이 함께 달라져야 한다면 `ds-foundation`으로 공통 규칙과 영향 범위부터 검토합니다.
+
+업무 화면의 정보 밀도와 시안 비교 기준은 [Impeccable의 디자인 지침](https://github.com/pbakaus/impeccable/blob/main/.agents/skills/impeccable/SKILL.md)을 참고했습니다. 이 저장소의 스킬은 Impeccable 설치 없이 동작합니다.
+
 ## 작업 설정
 
-검수·시각 평가·개발·문서·시안 스킬은 [설정 조회 도구](../../scripts/design-system.mjs)로 저장소 루트의 [design-system.json](../../design-system.json)을 읽습니다. 저장소 루트에서 실행합니다.
+저장소에서 작업할 때는 [설정 조회 도구](../../scripts/design-system.mjs)로 [design-system.json](../../design-system.json)을 읽습니다. 저장소 루트에서 실행합니다.
 
 ```sh
 node scripts/design-system.mjs
@@ -36,6 +42,7 @@ node scripts/design-system.mjs
 | `devServer.command`, `devServer.url` | 실제 화면을 확인할 개발 서버 명령과 주소입니다. 주소 뒤에 `paths.routes`의 경로를 붙여 엽니다. |
 | `paths.package`, `styleEntry` | package.json에서 패키지명과 버전을 읽습니다. 스타일 공개 경로를 지정하면 exports에 등록되어 있는지 확인합니다. |
 | `paths.entry`, `components`, `styleInputs`, `foundations` | 공개 API와 컴포넌트, 활성 스타일 입력, 디자인 원칙을 찾습니다. |
+| `paths.colors`, `spacing`, `fonts`, `shared` | 색상, 간격, 타이포그래피와 공통 컨트롤 값의 원본을 찾습니다. |
 | `paths.site`, `routes`, `pages`, `apiCheck` | 예제와 페이지 등록, API 검사 위치를 찾습니다. |
 | `paths.componentGuide`, `excludedStyles`, `docsGuide`, `consumerGuide`, `testing`, `commitGuide` | 각 작업에서 참조할 프로젝트 지침을 연결합니다. |
 | `commands` | 빌드와 검사 명령을 기록합니다. 조회 도구가 명령을 실행하지 않습니다. |

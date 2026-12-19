@@ -1,0 +1,4 @@
+interface:
+  display_name: "디자인 시스템 업무 화면 패턴 설계"
+  short_description: "업무 흐름과 상태 전환을 설계하고 실제 화면에서 복구 경로까지 검증합니다"
+  default_prompt: "$ds-pattern 멤버 검색에서 상세 정보를 보고 목록으로 돌아올 때 검색 조건과 선택을 유지하는 흐름을 설계해줘."
