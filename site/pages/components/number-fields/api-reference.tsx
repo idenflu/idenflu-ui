@@ -23,6 +23,7 @@ export function NumberFieldAPIReference() {return <>
     ['제어 / 비제어','value 또는 defaultValue','선택 사항','value 사용 시 부모 상태를 갱신하세요. 비제어 form.reset()은 초기 표시값을 복원합니다. 제어 초기화는 부모 값과 필요할 경우 예제의 revision key로 임시 입력까지 복원합니다.'],
     ['FormData와 요청 값','표시 문자열 / 확정 문자열','name 필요','grouping일 때 FormData는 12,500.5 같은 문자열입니다. 정확한 금액 요청에는 onValueChange로 보관한 12500.5 문자열을 사용하세요. 큰 정수·금액을 무조건 Number로 변환하지 마세요.'],
     ['증감과 범위','step 단위·경계 포함','—','증감 결과는 min·max 안으로 제한합니다. 직접 입력한 범위 초과값은 자동 보정하지 않고 오류로 표시합니다.'],
+    ['증감 버튼 배치','마우스: 위아래 / 터치: 좌우','—','마우스 환경에서는 입력값과 단위가 들어갈 폭을 확보하도록 두 버튼을 위아래로 쌓습니다. 터치 환경(pointer: coarse)에서는 필드 높이의 정사각형 두 개를 좌우로 둡니다. 어느 환경에서든 값을 직접 입력하거나 방향키와 PageUp, PageDown으로 조절할 수 있습니다.'],
   ]} /></Section>
   <Section id="number-keyboard" title="키보드" description="IME 조합 중에는 값 확정과 증감을 실행하지 않습니다."><ReferenceTable label="NumberField 키보드" rows={[
     ['↑ / ↓','입력 필드','step 증감','1 step씩 증감하며 범위 안으로 제한합니다.'],

@@ -36,6 +36,7 @@
 | [전체 검증](qa/overview.md) | 검사 책임·변경별 확인 사항·공개 검증 기록 |
 | [디자인 시스템 검토](qa/design-system-review.md) | 2026-12-19 화면 검토, 재현한 문제와 개선 우선순위 |
 | [Datetime picker](qa/datetime-picker.md) | 일시 선택기의 검사 범위·재현 명령·검증 한계 |
+| [접근성 검토](qa/accessibility.md) | 접근성 결함의 수정 근거, 측정값과 미확인 항목 |
 
 ## 조사와 전환 기록
 
