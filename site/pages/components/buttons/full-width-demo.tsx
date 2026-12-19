@@ -9,7 +9,7 @@ export function ButtonFullWidthDemo() {
         <Button>기본 버튼</Button>
         <Button fullWidth>전체 너비 버튼</Button>
       </Box>
-      <CodeBlock
+      <CodeBlock aria-label="버튼 너비 코드"
         code={`<Box display="grid" gap={12} width="100%" maxWidth={360}>
   <Button>기본 버튼</Button>
   <Button fullWidth>전체 너비 버튼</Button>

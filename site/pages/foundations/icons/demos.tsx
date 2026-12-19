@@ -79,14 +79,14 @@ export function IconDemos() {
           </div>
           <div className="site-example">
             <h3 className="site-example-title">선택 상태</h3>
+            {/* A toggle keeps its label; aria-pressed and the filled style show the state. */}
             <Button
-              variant="outline"
-              aria-label="북마크"
+              variant={bookmarked ? "default" : "outline"}
               aria-pressed={bookmarked}
               onClick={() => setBookmarked((value) => !value)}
             >
               <Icon name="bookmark" />
-              {bookmarked ? "북마크됨" : "북마크 추가"}
+              북마크
             </Button>
           </div>
         </Grid>

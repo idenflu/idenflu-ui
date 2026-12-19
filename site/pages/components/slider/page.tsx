@@ -106,7 +106,7 @@ export function SliderDemos() {
             <p className="site-caption">레이블은 보조 기술에만 전달합니다.</p>
           </div>
         </Grid>
-        <ExampleSource id="slider-label-code" code={labelUsage} />
+        <ExampleSource id="slider-label-code" code={labelUsage} label="필드 레이블 예시 코드" />
       </Section>
       <Section
         title="사이즈"

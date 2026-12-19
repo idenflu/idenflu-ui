@@ -30,7 +30,7 @@ export const ButtonIconsDemos = () => {
             다운로드
           </Button>
         </Box>
-        <CodeBlock
+        <CodeBlock aria-label="아이콘 조합 코드"
           code={`<Button>
   <PlusIcon />
   새로 만들기
@@ -86,7 +86,7 @@ export const ButtonIconsDemos = () => {
             <TrashIcon />
           </Button>
         </Box>
-        <CodeBlock
+        <CodeBlock aria-label="아이콘 전용 버튼 코드"
           code={`<Button iconOnly aria-label="추가">
   <PlusIcon />
 </Button>

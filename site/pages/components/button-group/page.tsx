@@ -38,7 +38,7 @@ export const ButtonGroupDemos = () => {
             </Button>
           </ButtonGroup>
         </Box>
-        <CodeBlock
+        <CodeBlock aria-label="색상과 상태 코드"
           code={`import { Button, ButtonGroup, Icon } from '@idenflu/idf-ui-react';
 
 <ButtonGroup aria-label="파일 작업">
@@ -88,7 +88,7 @@ export const ButtonGroupDemos = () => {
             </Box>
           ))}
         </Box>
-        <CodeBlock
+        <CodeBlock aria-label="크기 코드"
           code={`import { Button, ButtonGroup, Icon } from '@idenflu/idf-ui-react';
 
 <ButtonGroup aria-label="sm 파일 작업" size="sm">
@@ -129,7 +129,7 @@ export const ButtonGroupDemos = () => {
             <Icon name="undo" />
           </Button>
         </ButtonGroup>
-        <CodeBlock
+        <CodeBlock aria-label="로딩과 아이콘 전용 코드"
           code={`import { Button, ButtonGroup, Icon } from '@idenflu/idf-ui-react';
 
 <ButtonGroup aria-label="로딩과 아이콘 전용 버튼 비교" size="md">

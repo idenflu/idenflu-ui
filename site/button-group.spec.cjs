@@ -10,10 +10,10 @@ test("Button Group has its own document in the Components navigation", async ({ 
   await expect(link).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("heading", { level: 1, name: "Button Group", exact: true })).toBeVisible();
   const section = (name) => page.locator(".idenflu-ui-section").filter({ has: page.getByRole("heading", { name, exact: true }) });
-  await expect(section("색상과 상태").getByRole("region", { name: "tsx 코드", exact: true })).toContainText(
+  await expect(section("색상과 상태").getByRole("region", { name: "색상과 상태 코드", exact: true })).toContainText(
     '<ButtonGroup aria-label="파일 작업">'
   );
-  await expect(section("크기").getByRole("region", { name: "tsx 코드", exact: true })).toContainText(
+  await expect(section("크기").getByRole("region", { name: "크기 코드", exact: true })).toContainText(
     '<ButtonGroup aria-label="md 파일 작업" size="md">'
   );
 });

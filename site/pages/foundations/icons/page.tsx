@@ -37,7 +37,7 @@ export function IconExample() {
       <Icon name="columns" size={20} />
       <span>표시 열</span>
     </div>
-    <Button variant="outline" aria-pressed="true"><Icon name="bookmark" />북마크됨</Button>
+    <Button variant="default" aria-pressed="true"><Icon name="bookmark" />북마크</Button>
     <TextField label="프로젝트 검색" prefix={<Icon name="search" />} prefixDecorative />
   </>;
 }`;
@@ -207,9 +207,9 @@ export function IconsPage() {
         description="name 기반 Icon과 개별 아이콘 컴포넌트를 사용할 수 있습니다."
       >
         <h3>Icon</h3>
-        <CodeContent code={iconUsage} />
+        <CodeContent code={iconUsage} label="Icon 사용 예시 코드" />
         <h3>개별 아이콘 컴포넌트</h3>
-        <CodeContent code={componentIconExample} />
+        <CodeContent code={componentIconExample} label="개별 아이콘 컴포넌트 예시 코드" />
       </Section>
     </>
   );

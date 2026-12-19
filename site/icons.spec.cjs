@@ -91,9 +91,8 @@ test('catalog searches names and both usage examples are available', {tag:['@mob
   await search.fill('CalendarClockIcon');
   await expect(page.locator('.site-icons li')).toHaveCount(1);
   await expect(page.locator('.site-icons li')).toContainText('calendar-clock');
-  const examples = page.getByRole('region', {name:'React 사용 예시 코드'});
-  await expect(examples.nth(0)).toContainText('<Icon name="save"');
-  await expect(examples.nth(1)).toContainText('SaveIcon');
+  await expect(page.getByRole('region', {name:'Icon 사용 예시 코드', exact:true})).toContainText('<Icon name="save"');
+  await expect(page.getByRole('region', {name:'개별 아이콘 컴포넌트 예시 코드', exact:true})).toContainText('SaveIcon');
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
 });
 
@@ -264,4 +263,17 @@ test('only the current icon category looks selected once pointer and focus leave
     expect(focused.shadow,colorScheme).not.toBe(resting.shadow);
     expect(focused.background,colorScheme).not.toBe(selected.background);
   }
+});
+
+test('bookmark toggle keeps its visible label as its name and reports the state with aria-pressed', async ({page}) => {
+  await page.goto(url);
+  const toggle = page.getByRole('button', {name:'북마크', exact:true});
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(toggle).toHaveText('북마크');
+  await expect(toggle).toHaveClass(/idsButton-default/);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(toggle).toHaveClass(/idsButton-outline/);
 });

@@ -25,7 +25,7 @@ function pickerToUtc(value: DateTimeValue) {
 
 function ValuePreview({ label, value }: { label: string; value: unknown }) {
   return <div className="site-stack" role="region" aria-label={label}>
-    <h4 className="site-example-title">{label}</h4>
+    <h3 className="site-example-title">{label}</h3>
     <div className="site-code react-datetime-value"><pre>{JSON.stringify(value, null, 2)}</pre></div>
   </div>;
 }

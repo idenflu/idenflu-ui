@@ -82,7 +82,7 @@ export const ButtonStateDemos = () => {
           </Box>
         ))}
       </Grid>
-      <CodeBlock
+      <CodeBlock aria-label="상태 코드"
         code={`{(["default", "outline", "ghost"] as const).map((variant) => (
   <Box key={variant} display="flex" flexWrap="wrap" alignItems="center" gap={12}>
     <Button variant={variant}>저장</Button>
