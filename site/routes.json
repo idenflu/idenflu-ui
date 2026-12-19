@@ -10,8 +10,8 @@
     "route": "installation",
     "title": "Installation",
     "group": "Getting started",
-    "description": "React 앱에 idenflu ui 패키지를 설치하고 스타일을 적용합니다.",
-    "searchTerms": "설치 시작하기 패키지 npm 레지스트리 GitHub Packages npmrc 인증 로그인 스타일 불러오기 install installation setup registry react"
+    "description": "React 앱에 idenflu ui 패키지를 설치하고 스타일과 테마를 적용합니다.",
+    "searchTerms": "설치 시작하기 패키지 npm 레지스트리 GitHub Packages npmrc 인증 로그인 스타일 불러오기 테마 설정 data-theme color-scheme LocaleProvider ToastProvider Next.js install installation setup registry react"
   },
   {
     "route": "foundations/colors",

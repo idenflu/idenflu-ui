@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { documentStyles } from './styles.mjs';
 import { checkTokenDocumentation, readColorSources } from './sync-token-docs.mjs';
 import { checkSiteGuide } from './sync-site-guide.mjs';
+import { checkRepositorySiteLinks } from './check-site-links.mjs';
 import { checkPackageStyles, checkStyleAssets, checkStyleTokens } from '../packages/react/scripts/check-styles.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -46,6 +47,7 @@ for (const item of routes) {
   if (/^patterns\/(layout|page)\//.test(item.route)) throw new Error(`Excluded pattern: ${item.route}`);
 }
 checkSiteGuide(routes, await readFile(resolve(root, 'docs/guides/site-guide.md'), 'utf8'));
+const siteLinkCount = await checkRepositorySiteLinks(root);
 let scripts = 0;
 for (const directory of [site, resolve(site, 'scripts'), resolve(site, 'tests'), resolve(root, 'tests'), resolve(root, 'scripts')]) {
   for (const file of await readdir(directory)) if (/\.(?:m?js)$/.test(file)) { execFileSync(process.execPath, ['--check', resolve(directory, file)]); scripts++; }
@@ -65,4 +67,4 @@ for (const name of siteFiles) {
     }
   }
 }
-console.log(`${routes.length} routes, ${ids.length} unique IDs, CSS tokens/assets and ${scripts} scripts checked`);
+console.log(`${routes.length} routes, ${siteLinkCount} docs site links, ${ids.length} unique IDs, CSS tokens/assets and ${scripts} scripts checked`);

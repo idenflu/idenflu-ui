@@ -16,9 +16,9 @@ export function APIReference() {
           ["open", "undefined", "열림 상태를 외부에서 제어합니다. 생략하면 Dialog가 상태를 직접 관리합니다."],
           ["defaultOpen", "false", "open을 생략했을 때의 처음 열림 상태입니다."],
           ["onOpenChange", "undefined", "Escape, 배경 클릭, method=\"dialog\" 폼 제출로 닫기가 요청되면 false를 전달합니다. open을 지정했다면 호출부에서 갱신합니다."],
-          ["modal", "true", "모달로 열어 배경 조작을 제한하고 포커스를 대화상자 안에 유지합니다."],
+          ["modal", "true", "모달로 열어 배경 조작과 스크롤을 막고 포커스를 대화상자 안에 유지합니다. 모드는 열 때 정해지며 열린 동안 바꾼 값은 다시 열 때 적용합니다. false는 배경 조작·스크롤·Tab 이동을 허용하고 aria-modal=\"false\"를 제공하며, Escape로 닫을 때는 안쪽 팝업을 먼저 닫습니다."],
           ["closeOnBackdrop", "false", "모달 배경을 눌렀을 때 닫기를 요청합니다."],
-          ["initialFocusRef", "undefined", "열릴 때 포커스를 받을 내부 요소를 지정합니다."],
+          ["initialFocusRef", "undefined", "열릴 때 포커스를 받을 내부 요소를 지정합니다. 생략하면 브라우저의 기본 포커스를 사용합니다."],
           ["aria-labelledby / aria-describedby", "DialogTitle ID / undefined", "제목과 보조 설명 요소의 ID를 직접 연결합니다. aria-labelledby나 aria-label을 지정하면 DialogTitle 자동 연결보다 우선합니다."],
           ["size", "undefined", "sm(360px)·md(640px)·lg(800px) 또는 픽셀 숫자로 너비를 정합니다. 지정하지 않으면 내용 너비를 따릅니다."],
           ["variant", "default", "divided는 머리글 아래와 동작 영역 위에 구분선을 둡니다."],
@@ -31,6 +31,15 @@ export function APIReference() {
         rows={[
           ["as", "h2", "제목의 HTML 계층을 지정합니다."],
           ["id", "자동 ID", "Dialog의 aria-labelledby에 연결할 제목 ID입니다. 생략하면 자동으로 만듭니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="Dialog 구성 요소"
+        rows={[
+          ["header", "HTML 요소", "—", "제목 옆에 설명이나 닫기 버튼을 둘 때 Dialog의 직접 자식인 header에 DialogTitle과 함께 배치합니다."],
+          ["DialogContent", "div", "—", "직접 자식으로 두면 높이 제한을 넘을 때 본문만 스크롤하고 제목과 하단 버튼은 제자리에 둡니다. 스크롤 이벤트는 onScroll에서 받습니다. DialogContent가 없으면 창 전체가 스크롤됩니다. 링크나 입력이 없는 긴 본문에는 tabIndex={0}과 접근 가능한 이름을 지정합니다."],
+          ["DialogActions", "div", "—", "하단 버튼 영역입니다. 본문의 폼을 제출할 때는 버튼의 form 속성을 폼의 id에 연결합니다."],
+          ["--ids-scroll-lock-left / --ids-scroll-lock-right", "CSS 변수", "—", "모달이 열리면 문서 루트와 본문의 스크롤을 잠그고, 스크롤바가 사라져 늘어난 폭을 루트 좌우 패딩으로 보정하며 이 변수에 기록합니다. 배경의 고정 요소는 left·right에 var(--ids-scroll-lock-left, 0px)·var(--ids-scroll-lock-right, 0px)를 더해 위치를 유지합니다. 마지막 모달이 닫히거나 제거되면 인라인 스타일과 스크롤 위치를 복원합니다. Drawer에도 적용됩니다."],
         ]}
       />
     </Section>

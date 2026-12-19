@@ -1,7 +1,7 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import { Accordion, AccordionItem, Icon } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
-import { APIReference } from "./api-reference";
+import { APIReference, KeyboardReference } from "./api-reference";
 
 export function AccordionDemos() {
   return (
@@ -46,9 +46,43 @@ export function AccordionDemos() {
         </Accordion>
         <ExampleSource id="doc-components-accordion-section-2" code={usage} />
       </Section>
+      <Section
+        id="accordion-usage"
+        title="사용 기준"
+        description="필요할 때 펼쳐 보는 보조 정보를 제목 아래에 접어 둡니다."
+      >
+        <ul className="site-stack">
+          <li>자주 묻는 질문, 상세 안내처럼 모두 읽지 않아도 되는 내용에 사용합니다.</li>
+          <li>반드시 확인해야 하는 오류와 핵심 정보는 접지 않고 Alert 등으로 바로 표시합니다.</li>
+          <li>같은 수준의 내용을 하나씩 전환해 보여 줄 때는 Tabs를 사용합니다.</li>
+        </ul>
+      </Section>
       <APIReference />
+      <KeyboardReference />
     </>
   );
 }
 
-export const usage = '<Accordion><AccordionItem title="제목">내용</AccordionItem></Accordion>';
+export const usage = `import { Accordion, AccordionItem, Box, Icon } from "@idenflu/idf-ui-react";
+
+<Accordion>
+  <AccordionItem title="여러 항목을 동시에 열 수 있나요?">
+    <p>각 항목은 독립적으로 열고 닫을 수 있습니다.</p>
+  </AccordionItem>
+  <AccordionItem title="어떤 내용을 넣으면 좋을까요?">
+    <p>필요할 때 확인할 짧은 설명과 사용 안내를 담습니다.</p>
+    <p>
+      <a href="/components/alert">Alert 예시 보기</a>
+    </p>
+  </AccordionItem>
+  <AccordionItem
+    title={
+      <Box as="span" display="inline-flex" alignItems="center" gap="var(--space-02)">
+        <Icon name="settings" />
+        알림 설정은 어디서 변경하나요?
+      </Box>
+    }
+  >
+    <p>설정 화면에서 이메일과 활동 알림을 변경할 수 있습니다.</p>
+  </AccordionItem>
+</Accordion>`;

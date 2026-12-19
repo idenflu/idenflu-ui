@@ -19,7 +19,7 @@ export function APIReference() {
           ["defaultValue", "첫 번째 활성 탭 값 또는 빈 문자열", "내부 상태를 사용할 때의 초기 선택값입니다."],
           ["onValueChange", "undefined", "선택이 바뀌면 새 탭의 value를 전달합니다."],
           ["onClose", "undefined", "closable 탭을 닫으면 그 탭의 value를 전달합니다. 호출부에서 items에서 제거합니다."],
-          ["orientation", "horizontal", "탭 목록의 방향을 정합니다. 세로 탭은 위·아래 방향키로 이동합니다."],
+          ["orientation", "horizontal", "탭 목록의 방향을 정합니다. 가로 탭은 왼쪽·오른쪽, 세로 탭은 위·아래 방향키로 이동합니다."],
           ["size", "md", "탭 버튼의 높이를 sm·md·lg로 정합니다."],
           ["ref", "undefined", "탭 목록과 패널을 감싼 루트 div를 가리킵니다."],
           ["className", "undefined", "루트에 추가할 클래스입니다."],

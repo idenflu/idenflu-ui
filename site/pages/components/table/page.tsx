@@ -556,7 +556,7 @@ function BillingTableDemo({ children }: DemoChildren) {
   return (
     <Section
       title="금액과 날짜 · SM"
-      description="숫자는 오른쪽에 정렬하고, 날짜와 금액은 자릿수 폭을 맞춥니다. 0원·환불 금액과 합계 행을 포함한 정산 예시입니다."
+      description="숫자는 오른쪽에 정렬하고, 날짜와 금액은 자릿수 폭을 맞춥니다. 0원·환불 금액과 합계 행을 포함한 정산 예시입니다. Table은 표 전체에 고정폭 숫자를 적용하며, 셀의 정렬·줄바꿈·보조 문구 스타일은 사용하는 곳에서 지정합니다."
     >
       <Table
         scrollLabel="11월 청구 내역"
@@ -649,7 +649,7 @@ function FileSelectionDemo({ children }: DemoChildren) {
   return (
     <Section
       title="행 선택"
-      description="행을 클릭하거나 체크박스로 파일을 선택합니다. interactive 표에서만 행 hover를 표시하고, 선택한 행은 data-selected로 강조합니다."
+      description='행을 클릭하거나 체크박스로 파일을 선택합니다. interactive 표에서만 행 hover를 표시하고, 선택한 행은 data-selected="true"로 배경과 시작선을 강조합니다. 표 안의 체크박스는 행 높이를 늘리지 않습니다. 행 클릭 외에 체크박스처럼 키보드로 조작할 수 있는 선택 컨트롤도 제공하세요.'
     >
       <div className="site-table-toolbar">
         <p role="status" className="site-caption">

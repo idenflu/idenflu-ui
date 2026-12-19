@@ -1,6 +1,6 @@
 # React 프로젝트에 적용하기
 
-컴포넌트는 `@idenflu/idf-ui-react` 패키지로 제공합니다. 앱 진입점에서 `@idenflu/idf-ui-react/styles.css`를 불러옵니다. [패키지 설치](../../packages/react/README.md) · [`@idenflu/mono-react`에서 전환](../../packages/react/README.md#idenflumono-react에서-전환) · [컴포넌트 API](../reference/react-components.md)
+컴포넌트는 `@idenflu/idf-ui-react` 패키지로 제공합니다. 설치·인증, 스타일 불러오기, 테마와 Provider 설정은 [문서 사이트의 Installation](https://idenflu.github.io/idenflu-ui/#/installation)을, 컴포넌트별 속성은 사이트의 API 표를 기준으로 합니다. 이 문서는 앱에서 스타일을 조정하고 폼을 연결하며 이전 HTML API에서 전환하는 방법을 다룹니다. [`@idenflu/mono-react`에서 전환](../../packages/react/README.md#idenflumono-react에서-전환) · [React 컴포넌트 참조](../reference/react-components.md)
 
 ```tsx
 import { useState } from 'react';
@@ -19,27 +19,6 @@ export function Settings() {
   </>;
 }
 ```
-
-## CodeBlock 구문 강조
-
-`highlight`의 기본값은 `"default"`입니다. idenflu ui 문서처럼 차분한 색상은 `"subtle"`, 키워드와 함수 이름을 선명하게 강조할 때는 `"vivid"`를 사용합니다. `highlight={false}`로 끄거나 지원하지 않는 언어를 지정하면 단색으로 표시합니다. 복사 버튼은 화면에 표시된 코드를 서식 없이 복사합니다.
-
-```tsx
-import { CodeBlock, CodeBlockHighlightContext } from '@idenflu/idf-ui-react';
-
-export function Examples() {
-  return (
-    <CodeBlockHighlightContext.Provider value="subtle">
-      <CodeBlock language="ts" code="const size: number = 16;" copy />
-      <CodeBlock language="json" code='{"size":16}' format="pretty" highlight="vivid" />
-    </CodeBlockHighlightContext.Provider>
-  );
-}
-```
-
-여러 예제에 같은 스타일을 지정하려면 위처럼 `CodeBlockHighlightContext.Provider`로 묶습니다. 각 블록에 지정한 `highlight`가 우선합니다.
-
-`language`는 대소문자를 구분하지 않습니다. TSX, JSX, TypeScript(ts), JavaScript(js), HTML, CSS, SCSS, JSON, XML, YAML(yml), Markdown(md), SQL, GraphQL(gql), Shell(bash, sh), Dockerfile, Python(py), Java, C, C++(cpp), C#(cs), Go, Rust, PHP, Ruby, Swift, Kotlin, Dart를 지원합니다.
 
 ## 이전 HTML 구현에서 전환하기
 
@@ -68,72 +47,16 @@ HTML 소비자용 `IdenfluMono` 런타임과 바닐라 어댑터는 제거했습
 
 ## 테마와 스타일 조정
 
-앱 CSS는 패키지 스타일 다음에 불러옵니다. 패키지 규칙과 우선순위가 같으면 뒤에 불러온 앱 규칙이 적용되므로 `!important`나 `.ids*` 내부 클래스 선택자가 필요하지 않습니다. `normalize.css`를 사용한다면 `styles.css`보다 먼저 불러옵니다.
+앱 CSS는 패키지 스타일 다음에 불러옵니다. 패키지 규칙과 우선순위가 같으면 뒤에 불러온 앱 규칙이 적용되므로 `!important`나 `.ids*` 내부 클래스 선택자가 필요하지 않습니다.
 
 ```tsx
 import '@idenflu/idf-ui-react/styles.css';
 import './overrides.css'; // 앱 CSS는 항상 마지막
 ```
 
-다크 테마는 문서 루트나 다크로 표시할 영역에 `data-theme="dark"`를 지정합니다. 앱이 테마 선택과 저장을 관리하며 CSS는 함께 배포하는 폰트·아이콘을 상대 경로로 참조합니다. 테마마다 다른 값은 `[data-theme="dark"]`에 지정합니다.
+다크 테마의 적용 범위, `color-scheme`, 첫 화면부터 저장한 테마를 표시하는 초기화 스크립트는 [문서 사이트의 테마 설정](https://idenflu.github.io/idenflu-ui/#/installation?section=installation-theme-title)을 따릅니다. 테마마다 다른 변수 값은 `[data-theme="dark"]`에 지정합니다.
 
-### 다크 테마 적용
-
-`styles.css`는 `data-theme="dark"`가 있는 요소와 그 하위 요소에 다크 색상을 사용합니다. `<html>`에 지정하면 화면 전체, 패널이나 미리보기 영역에 지정하면 그 영역만 다크가 됩니다. 속성이 없거나 다른 값이면 라이트 색상을 사용합니다. 다크 영역 안에 `data-theme="light"`로 라이트 영역을 다시 두는 중첩은 지원하지 않습니다.
-
-운영체제 설정(`prefers-color-scheme`)은 CSS가 직접 따르지 않습니다. 아래 스크립트처럼 앱이 기본값과 저장한 선택을 정해 속성에 반영하므로 테마를 바꾸는 경로가 하나로 유지되고, 스크립트와 앱 코드도 현재 테마를 같은 속성에서 읽습니다.
-
-패키지 CSS는 `color-scheme`을 지정하지 않습니다. 패키지 목록·팝업의 스크롤바와 앱의 기본 폼 컨트롤 같은 브라우저 UI가 테마와 맞도록 앱 CSS에서 같은 조건으로 지정합니다. `[data-theme="dark"]`로 지정하면 일부 영역에만 다크를 적용해도 그 영역의 브라우저 UI가 함께 바뀝니다.
-
-```css
-/* app.css: styles.css 다음에 불러옵니다. */
-:root {
-  color-scheme: light;
-}
-
-[data-theme="dark"] {
-  color-scheme: dark;
-}
-```
-
-첫 화면부터 저장한 테마를 표시하려면 `index.html`의 `<head>`에서 스타일보다 먼저 속성을 지정합니다. React가 렌더링한 뒤 지정하면 라이트 화면이 잠깐 보입니다. 스크립트에서 `colorScheme`도 함께 지정하면 CSS를 불러오기 전의 빈 화면도 테마 배경을 따릅니다.
-
-```html
-<script>
-  (() => {
-    let theme = null;
-    try { theme = localStorage.getItem('theme'); } catch {}
-    if (theme !== 'light' && theme !== 'dark') {
-      theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.style.colorScheme = theme;
-  })();
-</script>
-```
-
-테마를 바꿀 때도 같은 두 값을 갱신하고 선택을 저장합니다. 저장한 선택이 없는 동안 운영체제 설정이 바뀌는 것도 따르려면 `matchMedia`의 변경을 구독합니다.
-
-```ts
-export function applyTheme(theme: 'light' | 'dark') {
-  const root = document.documentElement;
-  root.dataset.theme = theme;
-  root.style.colorScheme = theme;
-  try { localStorage.setItem('theme', theme); } catch {}
-}
-
-const system = matchMedia('(prefers-color-scheme: dark)');
-system.addEventListener('change', event => {
-  let saved = null;
-  try { saved = localStorage.getItem('theme'); } catch {}
-  if (saved === 'light' || saved === 'dark') return;
-  const theme = event.matches ? 'dark' : 'light';
-  document.documentElement.dataset.theme = theme;
-  document.documentElement.style.colorScheme = theme;
-});
-```
-
-#### 다크 영역의 변수
+### 다크 영역의 변수
 
 다크 색상 변수와 이를 참조하는 `--text-accent`·`--border-accent`·`--border-danger`·`--control-*` 색 변수는 다크 영역마다 다시 선언합니다. `:root[data-theme="dark"]`에 지정한 값은 `<html>` 전체가 다크일 때만 적용되므로 일부 영역의 다크에도 적용하려면 `[data-theme="dark"]`에 지정합니다. `:root`에만 지정한 색 변수는 다크 영역 안에서 패키지의 다크 값으로 바뀝니다.
 
@@ -353,14 +276,3 @@ Button·필드와 같이 패키지는 아래 변수를 선언하지 않고 기�
 ```
 
 이전 변수 이름에서 옮기는 방법은 [CSS 변수 전환](../migrations/css-variables.md)을 확인합니다. 문서의 화면 조정 UI와 개인 저장값은 재사용 React 컴포넌트 패키지에 포함되지 않습니다. 실제 데이터 조회·서버 저장·파일 전송·예약 동작은 앱에서 연결합니다.
-
-## 스타일 적용 범위
-
-패키지는 CSS 진입점 두 개를 제공합니다.
-
-- `styles.css`는 컴포넌트 스타일, 공통 색상·간격·레이어 변수, 폰트를 제공합니다.
-- `normalize.css`는 브라우저 기본 스타일의 차이를 줄이는 선택 사항입니다. 사용하려면 `styles.css`보다 먼저 불러옵니다.
-
-`base.css`, `tokens.css`, `fields.css`, `theme.css`, `reset.css`는 0.18.0에서 제거했습니다. 이 경로를 불러오던 앱은 import를 지우고, `reset.css`가 정하던 문서 글꼴·여백·링크 기본값이 필요하면 앱 CSS에 둡니다. 대체 방법은 [제거한 스타일](../development/deprecated-styles.md)을 확인합니다.
-
-문서 사이트는 전역 초기화와 문서 전용 레이아웃을 별도로 합칩니다. 패키지 소비 앱에는 문서 사이트 CSS를 가져오지 않습니다.

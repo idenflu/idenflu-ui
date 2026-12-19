@@ -1,6 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Grid, Button, CircleProgress, Progress, SegmentedProgress, Slider } from "@idenflu/idf-ui-react";
+import { Grid, Button, CircleProgress, CodeBlock, Progress, SegmentedProgress, Slider } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 
@@ -82,6 +82,7 @@ function ProgressMotionExample() {
           </Button>
         </div>
       </div>
+      <CodeBlock code={motionCode} language="tsx" copy aria-label="진행률 값 변경 코드" />
     </Section>
   );
 }
@@ -169,6 +170,7 @@ export function ProgressDemos() {
             </div>
           ))}
         </Grid>
+        <CodeBlock code={colorCode} language="tsx" copy aria-label="상태별 진행률 코드" />
       </Section>
       <Section
         title="두께 비교"
@@ -200,6 +202,7 @@ export function ProgressDemos() {
             </div>
           ))}
         </div>
+        <CodeBlock code={thicknessCode} language="tsx" copy aria-label="진행률 두께 코드" />
       </Section>
       <Section
         title="형태별 사용"
@@ -257,16 +260,98 @@ export function ProgressDemos() {
             </div>
           </div>
         </Grid>
+        <CodeBlock code={shapeCode} language="tsx" copy aria-label="분할형과 원형 진행률 코드" />
+      </Section>
+      <Section
+        id="progress-usage"
+        title="사용 기준"
+        description="작업이 얼마나 진행되었는지 알 수 있을 때 진행 표시를 사용합니다."
+      >
+        <ul className="site-stack">
+          <li>파일 업로드처럼 전체 양을 알 수 있는 작업은 Progress, 정해진 단계 수는 SegmentedProgress, 카드처럼 좁은 영역의 비율은 CircleProgress를 사용합니다.</li>
+          <li>완료 시점을 알 수 없는 짧은 대기는 Spinner, 불러올 콘텐츠의 배치를 미리 보여 줄 때는 Skeleton을 사용합니다.</li>
+          <li>단계마다 이름을 보여 줘야 하면 Stepper를 사용합니다.</li>
+          <li>진행 표시에는 무엇의 진행률인지 이름을 지정하고, 색상과 함께 현재 상황을 문구로 설명합니다.</li>
+        </ul>
       </Section>
       <APIReference />
     </>
   );
 }
 
-export const usage = `import { Progress, SegmentedProgress, CircleProgress } from '@idenflu/idf-ui-react';
+export const usage = `import { useState } from 'react';
+import { Box, Progress, Slider } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
-<Progress value={60} max={100} aria-label="파일 업로드" />
+export function ProgressUploadExample() {
+  const [value, setValue] = useState(60);
+  return <Box display="grid" gap="var(--space-04)" maxWidth={480}>
+    <Box display="grid" gap="var(--space-02)">
+      <Box display="flex" justifyContent="space-between" gap="var(--space-04)">
+        <span>파일 업로드</span>
+        <strong>{value}%</strong>
+      </Box>
+      <Progress
+        value={value}
+        max={100}
+        color={value === 100 ? 'success' : 'primary'}
+        aria-label="파일 업로드"
+      />
+      <p>
+        {value === 0
+          ? '업로드를 시작하기 전입니다.'
+          : value === 100
+          ? '모든 파일의 업로드가 완료되었습니다.'
+          : '전체 100MB 중 ' + value + 'MB를 업로드했습니다.'}
+      </p>
+    </Box>
+    <Slider label="진행률 조정" value={value} onValueChange={setValue} aria-valuetext={value + '%'} />
+  </Box>;
+}`;
+
+const motionCode = `import { useState } from 'react';
+import { Box, Button, CircleProgress, Progress, SegmentedProgress } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
+
+const total = 5;
+
+export function ProgressMotionExample() {
+  const [step, setStep] = useState(0);
+  const percent = (step / total) * 100;
+  return <Box display="grid" gap="var(--space-05)">
+    <Progress value={percent} max={100} aria-label="선형 진행률" />
+    <CircleProgress value={percent} label="원형 진행률" />
+    <SegmentedProgress value={step} total={total} label="분할 진행률" />
+    <Box display="flex" flexWrap="wrap" gap="var(--space-02)">
+      <Button variant="outline" disabled={step === 0} onClick={() => setStep(current => Math.max(0, current - 1))}>
+        이전 단계
+      </Button>
+      <Button disabled={step === total} onClick={() => setStep(current => Math.min(total, current + 1))}>
+        다음 단계
+      </Button>
+      <Button variant="ghost" disabled={step === 0} onClick={() => setStep(0)}>
+        초기화
+      </Button>
+    </Box>
+  </Box>;
+}`;
+
+const colorCode = `import { Progress } from "@idenflu/idf-ui-react";
+
+<Progress value={60} max={100} color="primary" aria-label="파일 업로드 중" />
 <Progress value={100} max={100} color="success" aria-label="업로드 완료" />
-<Progress value={60} max={100} thickness="thin" aria-label="얇은 진행률" />
+<Progress value={80} max={100} color="warning" aria-label="저장 공간 주의" />
+<Progress value={35} max={100} color="danger" aria-label="동기화 중단" />`;
+
+const thicknessCode = `import { Progress } from "@idenflu/idf-ui-react";
+
+<Progress value={60} max={100} thickness="thin" aria-label="얇게 4px 진행률" />
+<Progress value={60} max={100} aria-label="기본 8px 진행률" />
+<Progress value={60} max={100} thickness="thick" aria-label="두껍게 12px 진행률" />`;
+
+const shapeCode = `import { CircleProgress, SegmentedProgress } from "@idenflu/idf-ui-react";
+
 <SegmentedProgress value={3} total={5} label="프로젝트 설정 진행률" />
-<CircleProgress value={60} label="진행률" />`;
+
+<CircleProgress value={60} label="원형 진행률" />
+<CircleProgress value={100} label="원형 완료" color="success" />`;

@@ -252,9 +252,10 @@ test('list examples cap scrolling and fill the space between the title and selec
   await expect(capped).toBeFocused();
   await expect.poll(() => capped.evaluate(list => list.scrollTop)).toBeGreaterThan(0);
 
-  const section = page.getByRole('region', {name:'남은 높이 채우기'});
+  const section = page.getByRole('region', {name:'남은 높이 채우기', exact:true});
   const filled = section.getByRole('group', {name:'프로젝트 목록'});
-  const summary = section.getByRole('status');
+  // The selection summary; the section's CodeBlock has its own copy status.
+  const summary = section.locator('p[role="status"]');
   const layout = () => filled.evaluate(list => ({
     height: list.clientHeight,
     contentHeight: list.scrollHeight,

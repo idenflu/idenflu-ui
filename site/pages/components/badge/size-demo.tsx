@@ -3,6 +3,7 @@ import {
   Grid,
   Badge,
   BadgeAnchor,
+  CodeBlock,
   Icon,
   IconButton,
   Table,
@@ -98,6 +99,7 @@ export function BadgeSizeDemos() {
           사용합니다. 사용자 글자 크기·행간 설정에 따라 글자와 높이가 커져도
           내용이 잘리지 않도록 여유를 유지합니다.
         </p>
+        <CodeBlock code={sizeCode} language="tsx" copy aria-label="배지 사이즈 코드" />
       </Section>
       <Section
         id="badge-size-inheritance"
@@ -151,6 +153,7 @@ export function BadgeSizeDemos() {
             </TableBody>
           </Table>
         </TableContainer>
+        <CodeBlock code={inheritanceCode} language="tsx" copy aria-label="배지 크기 상속 코드" />
       </Section>
       <Section
         id="badge-anchor"
@@ -208,37 +211,81 @@ export function BadgeSizeDemos() {
   );
 }
 
-const usage = `import { Badge, BadgeAnchor, Icon, IconButton } from '@idenflu/idf-ui-react';
+const sizeCode = `import { Badge, Icon } from "@idenflu/idf-ui-react";
+
+<Badge size="sm" color="success">완료</Badge>
+<Badge size="sm" color="success"><Icon name="check-circle" />완료</Badge>
+<Badge size="sm" color="success" variant="fill"><Icon name="check-circle" />완료</Badge>
+
+<Badge size="md" color="success">완료</Badge>
+<Badge size="md" color="success"><Icon name="check-circle" />완료</Badge>
+<Badge size="md" color="success" variant="fill"><Icon name="check-circle" />완료</Badge>
+
+<Badge size="lg" color="success">완료</Badge>
+<Badge size="lg" color="success"><Icon name="check-circle" />완료</Badge>
+<Badge size="lg" color="success" variant="fill"><Icon name="check-circle" />완료</Badge>`;
+
+const inheritanceCode = `import {
+  Badge,
+  Icon,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableRow,
+} from "@idenflu/idf-ui-react";
+
+<div data-size="sm">
+  <Badge color="success"><Icon name="check-circle" />SM 상속</Badge>
+  <Badge size="md" color="success"><Icon name="check-circle" />MD 지정</Badge>
+  <Badge size="lg" color="success"><Icon name="check-circle" />LG 지정</Badge>
+</div>
+
+<TableContainer label="SM 밀도 표의 배지 크기">
+  <Table size="sm">
+    <TableBody>
+      <TableRow>
+        <TableCell><Badge size="sm" color="success"><Icon name="check-circle" />SM 지정</Badge></TableCell>
+        <TableCell><Badge size="md" color="success"><Icon name="check-circle" />MD 지정</Badge></TableCell>
+        <TableCell><Badge size="lg" color="success"><Icon name="check-circle" />LG 지정</Badge></TableCell>
+      </TableRow>
+    </TableBody>
+  </Table>
+</TableContainer>`;
+
+const usage = `import { useState } from 'react';
+import { Badge, BadgeAnchor, Box, Icon, IconButton } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
 export function BadgeExample() {
-  return <div style={{ display: 'grid', gap: 16 }}>
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-      <Badge size="sm" color="warning">검토 필요</Badge>
-      <Badge size="md" color="warning"><Icon name="warning" />검토 필요</Badge>
-      <Badge size="lg" color="warning" variant="fill"><Icon name="warning" />검토 필요</Badge>
-      <Badge><Icon name="circle-dashed" />대기</Badge>
-      <Badge color="primary"><Icon name="circle-dot" />진행 중</Badge>
-      <Badge><Icon name="pause-circle" />보류</Badge>
-      <Badge color="danger"><Icon name="x-circle" />오류</Badge>
-      <Badge color="primary">NEW</Badge>
-      <Badge color="success" shape="pill">무료배송</Badge>
-    </div>
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-      <IconButton label="알림, 읽지 않은 알림 있음">
-        <BadgeAnchor badge={<Badge color="danger" size="sm" dot aria-hidden />} offset={{ top: -2, right: -2 }}>
-          <Icon name="bell" />
-        </BadgeAnchor>
+  const [unread, setUnread] = useState(true);
+  const [count, setCount] = useState(3);
+  return <Box display="flex" flexWrap="wrap" gap="var(--space-02)">
+    <BadgeAnchor
+      badge={unread ? <Badge color="danger" size="sm" dot aria-hidden /> : null}
+      offset={{ top: 2, right: 2 }}
+    >
+      <IconButton
+        label={unread ? '알림, 읽지 않은 알림 있음' : '알림, 읽지 않은 알림 없음'}
+        onClick={() => setUnread(value => !value)}
+      >
+        <Icon name="bell" />
       </IconButton>
-      <IconButton label="배송 알림, 124개">
-        <BadgeAnchor badge={<Badge color="primary" size="sm" variant="fill" shape="pill" aria-hidden max={99}>124</Badge>} offset={{ bottom: -4, right: -8 }}>
-          <Icon name="package" />
-        </BadgeAnchor>
+    </BadgeAnchor>
+    <BadgeAnchor
+      badge={
+        <Badge color="primary" size="sm" variant="fill" shape="pill" aria-hidden max={99}>
+          {count}
+        </Badge>
+      }
+      offset={{ top: -2, right: -2 }}
+    >
+      <IconButton
+        label={\`배송 알림, \${count}개\`}
+        onClick={() => setCount(value => (value === 3 ? 124 : 3))}
+      >
+        <Icon name="package" />
       </IconButton>
-    </div>
-    <div data-size="sm" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-      <Badge color="success"><Icon name="check-circle" />SM 상속</Badge>
-      <Badge size="md" color="success"><Icon name="check-circle" />MD 지정</Badge>
-    </div>
-  </div>;
+    </BadgeAnchor>
+  </Box>;
 }`;

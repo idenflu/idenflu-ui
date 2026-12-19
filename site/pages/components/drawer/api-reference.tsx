@@ -7,7 +7,7 @@ export function APIReference() {
       id="drawer-api"
       numbered={false}
       title="Drawer API"
-      description={"DrawerTitle, DrawerContent, DrawerActions로 패널을 구성합니다. 열기와 닫기는 open으로 제어하거나 defaultOpen으로 패널에 맡깁니다."}
+      description={"DrawerTitle, DrawerContent, DrawerActions로 패널을 구성합니다. 열기와 닫기는 open으로 제어하거나 defaultOpen으로 패널에 맡깁니다. 제목과 설명, 닫기 버튼은 header로 묶습니다. DrawerContent와 DrawerActions는 div로 렌더링하며 HTML 속성과 ref를 전달합니다. 본문 스크롤 이벤트는 DrawerContent의 onScroll에서 받습니다. DialogTitle·DialogContent·DialogActions도 함께 사용할 수 있습니다."}
     >
       <ReferenceTable
         label="Drawer 속성"
@@ -17,11 +17,11 @@ export function APIReference() {
           ["defaultOpen", "false", "open을 생략했을 때의 처음 열림 상태입니다."],
           ["onOpenChange", "undefined", "Escape 또는 배경 클릭 등으로 닫기가 요청되면 false를 전달합니다. open을 지정했다면 호출부에서 갱신합니다."],
           ["modal", "true", "모달로 열어 배경 조작을 제한하고 포커스를 패널 안에 유지합니다."],
-          ["closeOnBackdrop", "true", "모달 배경을 눌렀을 때 닫기를 요청합니다. false여도 Escape를 사용할 수 있습니다."],
+          ["closeOnBackdrop", "true", "모달 배경을 눌렀을 때 닫기를 요청합니다. false여도 Escape를 사용할 수 있습니다. 편집·확인 흐름에서는 false로 두고 닫기 버튼을 제공하며, 미저장 변경이나 처리 상태는 onOpenChange에서 확인합니다."],
           ["initialFocusRef", "undefined", "열릴 때 포커스를 받을 패널 내부 요소를 지정합니다."],
           ["aria-labelledby / aria-describedby", "DrawerTitle ID / undefined", "제목과 보조 설명 요소의 ID를 직접 연결합니다. 생략하면 패널 안의 DrawerTitle을 이름으로 연결하며, aria-labelledby나 aria-label을 지정하면 그 값이 우선합니다."],
-          ["side", "right", "패널이 열리는 가장자리입니다. right·left·top·bottom."],
-          ["size", "md", "좌우 패널은 너비, 위아래 패널은 높이입니다. sm(320px)·md(480px)·lg(640px)·full 또는 픽셀 숫자입니다."],
+          ["side", "right", "패널이 열리는 가장자리입니다. right·left·top·bottom. 논리 방향이 아닌 물리적 화면 가장자리이며, 열릴 때 이 가장자리에서 안쪽으로 짧게 미끄러지며 나타납니다."],
+          ["size", "md", "좌우 패널은 너비, 위아래 패널은 높이입니다. sm(320px)·md(480px)·lg(640px)·full 또는 픽셀 숫자입니다. --drawer-size는 Drawer의 style로 패널에 직접 지정하며, 상위 요소에 지정한 값은 적용되지 않습니다."],
           ["variant", "default", "divided는 머리글 아래와 동작 영역 위에 구분선을 둡니다."],
           ["ref", "undefined", "실제 dialog 요소를 가리킵니다. 열고 닫기는 open 또는 defaultOpen으로 정합니다."],
         ]}

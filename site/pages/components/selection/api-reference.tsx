@@ -7,7 +7,7 @@ export function APIReference() {
       id="selection-api"
       numbered={false}
       title="Checkbox / Radio / Switch API"
-      description={"Checkbox, Radio, Switch는 네이티브 input을 사용합니다. 같은 name을 사용하는 Radio는 한 그룹으로 선택됩니다."}
+      description={"Checkbox, Radio, Switch는 네이티브 input을 사용합니다. 같은 name을 사용하는 Radio는 한 그룹으로 선택됩니다. 개별 error 속성은 없으며 오류는 묶음을 감싼 fieldset 단위로 표시합니다."}
     >
       <ReferenceTable
         label="Checkbox / Radio / Switch 속성"

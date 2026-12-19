@@ -35,7 +35,7 @@ export function APIReference() {
           ["index", "undefined", "외부에서 제어하는 현재 슬라이드의 0부터 시작하는 인덱스입니다. 범위를 벗어나면 첫·마지막 슬라이드를 표시합니다."],
           ["defaultIndex", "0", "index를 지정하지 않을 때 처음 표시할 슬라이드의 인덱스입니다."],
           ["onIndexChange", "undefined", "이전·다음 버튼으로 이동을 요청하면 새 인덱스를 전달합니다. index를 제어할 때는 이 값으로 상태를 갱신합니다."],
-          ["label", "슬라이드", "슬라이드 영역의 접근 가능한 이름입니다. 생략하면 LocaleProvider의 slides.label 문구를 씁니다."],
+          ["label", "슬라이드", "슬라이드 영역의 접근 가능한 이름입니다. 생략하면 LocaleProvider의 slides.label 문구를 씁니다. 이전·다음 버튼 문구는 slides.previous·slides.next를 따릅니다."],
           ["height", "undefined", "슬라이드 영역의 높이입니다. CSS height 값을 그대로 씁니다."],
           ["className", "undefined", "루트에 추가할 클래스입니다."],
           ["ref", "undefined", "슬라이드 영역 section을 가리킵니다."],

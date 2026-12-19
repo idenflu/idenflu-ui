@@ -19,7 +19,7 @@ export function ApiTable({ title, rows }: { title: string; rows: readonly Proper
 
 const hiddenLabelProps: readonly PropertyRow[] = [
   ['label', 'TextField: ReactNode / Select 계열: string', '필수', '입력의 이름입니다. hideLabel을 켜도 전달해야 하며 스크린 리더에 계속 연결됩니다.'],
-  ['hideLabel', 'boolean', 'false', '화면에서 라벨과 라벨 여백을 숨깁니다. TextField, Select, SearchSelect, MultiSelect에서 지원합니다.'],
+  ['hideLabel', 'boolean', 'false', '화면에서 라벨과 라벨 여백을 숨깁니다. 모든 필드와 Checkbox·Radio·Switch에서 지원합니다.'],
   ['labelPosition', "'top' | 'left'", "'top'", 'TextField의 보이는 라벨 위치입니다. hideLabel이 true이면 좌측 라벨 공간도 제거합니다.'],
 ];
 
@@ -70,7 +70,7 @@ export function ProjectFilters() {
 export function HiddenLabelReference({ kind = 'text-field' }: { kind?: 'text-field' | 'select' }) {
   return <Section id={`${kind}-hide-label-api`} title="숨김 라벨 API" description="주변 제목과 플레이스홀더로 입력 목적이 충분히 보이는 툴바에서 사용합니다. 플레이스홀더와 별개로 label은 항상 제공합니다.">
     <ApiTable title="숨김 라벨 속성" rows={hiddenLabelProps} />
-    {kind === 'text-field' && <p className="component-helper">TextField의 type="search"는 검색어가 있을 때 공통 지우기 버튼을 표시합니다. 클릭하면 onChange로 빈 문자열을 전달하고 입력 포커스를 유지합니다. readOnly·disabled에서는 숨기며, action을 지정하면 사용자 버튼을 우선합니다.</p>}
+    {kind === 'text-field' && <p className="component-helper">TextField의 type="search"는 검색어가 있을 때 공통 지우기 버튼을 표시합니다. 클릭하면 onChange로 빈 문자열을 전달하고 입력에 포커스합니다. readOnly·disabled에서는 숨기며, action을 지정하면 사용자 버튼을 우선합니다.</p>}
     <CodeExample title="검색과 필터에 hideLabel 적용">{hiddenLabelCode}</CodeExample>
   </Section>;
 }
@@ -144,7 +144,7 @@ export function PlacedMenus() {
 }`;
 
 export function PopupPlacementReference({ kind = 'popover' }: { kind?: 'popover' | 'menu' }) {
-  return <Section id={`${kind}-align-api`} title="팝업 정렬 API" description="-start와 -end는 글의 방향을 따릅니다. RTL에서는 시작과 끝이 바뀌며, 팝업이 화면의 가로 경계를 벗어나면 위치를 자동으로 보정합니다.">
+  return <Section id={`${kind}-align-api`} title="팝업 정렬 API" description="값은 공개 타입 Placement의 어휘를 따르며 컴포넌트마다 지원하는 값만 받습니다. -start와 -end는 글의 방향을 따릅니다. RTL에서는 시작과 끝이 바뀌며, 팝업이 화면의 가로 경계를 벗어나면 위치를 자동으로 보정합니다.">
     <ApiTable title={`${kind === 'popover' ? 'Popover' : 'DropdownMenu'} 정렬 속성`} rows={popupPlacementProps} />
   </Section>;
 }

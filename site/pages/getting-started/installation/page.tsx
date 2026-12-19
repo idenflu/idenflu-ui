@@ -57,12 +57,42 @@ export function Providers({ children }: { children: React.ReactNode }) {
     </LocaleProvider>
   );
 }`;
+const colorScheme = `/* app.css: styles.css 다음에 불러옵니다. */
+:root {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}`;
 const themeScript = `<script>
-  try {
-    const theme = localStorage.getItem('theme');
-    if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
-  } catch {}
+  (() => {
+    let theme = null;
+    try { theme = localStorage.getItem('theme'); } catch {}
+    if (theme !== 'light' && theme !== 'dark') {
+      theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+  })();
 </script>`;
+const themeSwitch = `export function applyTheme(theme: 'light' | 'dark') {
+  const root = document.documentElement;
+  root.dataset.theme = theme;
+  root.style.colorScheme = theme;
+  try { localStorage.setItem('theme', theme); } catch {}
+}
+
+const system = matchMedia('(prefers-color-scheme: dark)');
+system.addEventListener('change', event => {
+  let saved = null;
+  try { saved = localStorage.getItem('theme'); } catch {}
+  if (saved === 'light' || saved === 'dark') return;
+  const theme = event.matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.style.colorScheme = theme;
+});`;
+const consumerGuide = "https://github.com/idenflu/idenflu-ui/blob/main/docs/guides/consumer-guide.md";
 const firstScreen = `import { Button, TextField } from '@idenflu/idf-ui-react';
 
 export function App() {
@@ -117,6 +147,9 @@ export function InstallationPage() {
             인증 정보는 개인 <code>~/.npmrc</code>에 저장됩니다. 프로젝트에 공유하는 <code>.npmrc</code>에는 레지스트리 범위만 둡니다.
           </li>
           <li>CI에서는 토큰을 저장소 시크릿에 보관하고 환경 변수로 전달합니다.</li>
+          <li>
+            토큰과 로그인 방식은 <a href="https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry">GitHub Packages의 npm 레지스트리 안내</a>를 참고합니다.
+          </li>
         </ul>
       </Section>
       <Section
@@ -157,7 +190,45 @@ export function InstallationPage() {
             브라우저 기본 스타일을 정규화하려면 <code>@idenflu/idf-ui-react/normalize.css</code>를 <code>styles.css</code>보다 먼저 불러옵니다. 선택 사항입니다.
           </li>
           <li>
-            다크 테마는 문서 루트나 다크로 표시할 영역에 <code>data-theme="dark"</code>를 지정합니다. 패키지 CSS는 <code>color-scheme</code>을 지정하지 않으므로 스크롤바와 기본 폼 컨트롤도 맞추려면 앱 CSS에서 <code>[data-theme="dark"]</code>에 <code>color-scheme: dark</code>를 지정합니다. 앱의 재정의 CSS는 패키지 스타일 다음에 불러옵니다.
+            패키지가 공개하는 CSS는 <code>styles.css</code>와 <code>normalize.css</code>뿐입니다. <code>SearchIcon</code> 같은 개별 아이콘 컴포넌트는 <code>@idenflu/idf-ui-react/icons</code>에서 가져옵니다.
+          </li>
+          <li>
+            styles.css는 함께 배포하는 폰트·아이콘 파일을 상대 경로로 참조합니다. Pretendard Variable 글꼴은 패키지 컴포넌트에 적용하며, 앱의 본문 글꼴은 바꾸지 않으므로 앱 텍스트에도 쓰려면 앱 CSS의 <code>body</code>에 <code>font-family: var(--font-family-body)</code>를 지정합니다.
+          </li>
+          <li>
+            앱의 재정의 CSS는 패키지 스타일 다음에 불러옵니다. 공개 CSS 변수와 <code>classNames</code>로 조정하는 방법은 <a href={`${consumerGuide}#테마와-스타일-조정`}>프로젝트 적용 가이드</a>를 참고합니다.
+          </li>
+        </ul>
+      </Section>
+      <Section
+        id="installation-theme"
+        title="테마"
+        description='styles.css는 라이트와 다크 테마를 제공합니다. data-theme="dark"를 지정한 요소와 그 하위 요소에 다크 색상을 사용합니다.'
+      >
+        <ul className="site-install-notes">
+          <li>
+            <code>&lt;html&gt;</code>에 지정하면 화면 전체, 패널이나 미리보기 영역에 지정하면 그 영역만 다크가 됩니다. 속성이 없거나 다른 값이면 라이트 색상을 사용합니다. 다크 영역 안에 <code>data-theme="light"</code>로 라이트 영역을 다시 두는 중첩은 지원하지 않습니다.
+          </li>
+          <li>
+            패키지 CSS는 운영체제 설정(<code>prefers-color-scheme</code>)을 직접 따르지 않고 <code>color-scheme</code>도 지정하지 않습니다. 스크롤바와 기본 폼 컨트롤 같은 브라우저 UI가 테마와 맞도록 앱 CSS에서 같은 조건으로 <code>color-scheme</code>을 지정합니다.
+          </li>
+        </ul>
+        <CodeBlock code={colorScheme} language="css" copy aria-label="color-scheme 설정 코드" />
+        <ul className="site-install-notes">
+          <li>
+            첫 화면부터 저장한 테마를 표시하려면 <code>&lt;head&gt;</code>에서 스타일보다 먼저 속성을 지정합니다. React가 렌더링한 뒤 지정하면 라이트 화면이 잠깐 보입니다. 저장한 선택이 없으면 운영체제 설정을 기본값으로 사용하고, <code>colorScheme</code>도 함께 지정해 CSS를 불러오기 전의 빈 화면도 테마 배경을 따르게 합니다.
+          </li>
+        </ul>
+        <CodeBlock code={themeScript} language="html" copy aria-label="테마 초기화 스크립트" />
+        <ul className="site-install-notes">
+          <li>
+            테마를 바꿀 때도 같은 두 값을 갱신하고 선택을 저장합니다. 저장한 선택이 없는 동안 운영체제 설정이 바뀌는 것도 따르려면 <code>matchMedia</code>의 변경을 구독합니다.
+          </li>
+        </ul>
+        <CodeBlock code={themeSwitch} language="ts" copy aria-label="테마 전환 코드" />
+        <ul className="site-install-notes">
+          <li>
+            테마마다 다른 변수 값은 <code>[data-theme="dark"]</code>에 지정합니다. 다크 영역에서 다시 선언해야 하는 변수는 <a href={`${consumerGuide}#다크-영역의-변수`}>프로젝트 적용 가이드의 다크 영역의 변수</a>를 확인합니다.
           </li>
         </ul>
       </Section>
@@ -172,15 +243,14 @@ export function InstallationPage() {
             <code>styles.css</code>는 루트 레이아웃에서 한 번만 불러옵니다. Vite는 위 진입점 예제처럼 <code>main.tsx</code>에서 불러옵니다.
           </li>
           <li>
-            테마는 서버 HTML의 <code>&lt;html data-theme&gt;</code>에 바로 지정해야 첫 화면이 다른 테마로 깜빡이지 않습니다. 사용자가 고른 테마를 브라우저에만 저장한다면 <code>&lt;head&gt;</code>의 인라인 스크립트로 그리기 전에 지정하고 <code>&lt;html&gt;</code>에 <code>suppressHydrationWarning</code>을 둡니다.
+            테마는 서버 HTML의 <code>&lt;html data-theme&gt;</code>에 바로 지정해야 첫 화면이 다른 테마로 깜빡이지 않습니다. 사용자가 고른 테마를 브라우저에만 저장한다면 <a href="#/installation?section=installation-theme-title">테마</a>의 초기화 스크립트를 <code>&lt;head&gt;</code>에 두고 <code>&lt;html&gt;</code>에 <code>suppressHydrationWarning</code>을 둡니다.
           </li>
         </ul>
-        <CodeBlock code={themeScript} language="html" copy aria-label="테마 초기화 스크립트" />
       </Section>
       <Section
         id="installation-providers"
         title="Provider 설정"
-        description="LocaleProvider는 컴포넌트 내장 문구와 날짜 표시 언어를, ToastProvider는 useToast로 띄우는 알림 영역을 제공합니다. 둘 다 필요한 범위에만 두면 되며 생략하면 한국어 문구를 사용합니다."
+        description="LocaleProvider는 컴포넌트 내장 문구와 날짜 표시 언어를, ToastProvider는 useToast로 띄우는 알림 영역을 제공합니다. LocaleProvider를 생략하면 한국어 문구를 사용합니다. useToast는 ToastProvider 안에서만 호출할 수 있으므로 알림을 띄우는 범위를 감쌉니다."
       >
         <CodeBlock code={providers} language="tsx" copy aria-label="Provider 설정 코드" />
         <ul className="site-install-notes">

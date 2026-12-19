@@ -1,12 +1,12 @@
 # 문서 안내
 
-프로젝트 시작은 [저장소 README](../README.md), 패키지 설치는 [React 패키지 README](../packages/react/README.md)를 확인합니다. 이 폴더는 상세 문서를 용도별로 모읍니다.
+프로젝트 시작은 [저장소 README](../README.md), 패키지 설치·스타일·테마 설정은 [문서 사이트의 Installation](https://idenflu.github.io/idenflu-ui/#/installation)을 확인합니다. 이 폴더는 상세 문서를 용도별로 모읍니다.
 
 ## 사용 가이드 · `guides/`
 
 | 문서 | 용도 |
 | --- | --- |
-| [프로젝트 적용](guides/consumer-guide.md) | 소비 앱 연결, 스타일·테마 설정, 이전 HTML API에서 전환 |
+| [프로젝트 적용](guides/consumer-guide.md) | CSS 변수·`classNames` 스타일 조정, 폼 연결, 이전 HTML API에서 전환 |
 | [문서 사이트](guides/site-guide.md) | 문서 탐색·검색, 테마와 화면 조정 사용 |
 | [디자인 시스템 스킬](guides/design-system-skills.md) | 컴포넌트 검수·개발·문서·시안·앱 적용과 작업 설정 |
 
@@ -14,7 +14,7 @@
 
 | 문서 | 용도 |
 | --- | --- |
-| [React 컴포넌트](reference/react-components.md) | 속성·값·이벤트·키보드 계약과 코드 예제 |
+| [React 컴포넌트](reference/react-components.md) | 컴포넌트별 사이트 문서 위치, 공통 API 규칙, 색·단계 토큰 기본값 |
 | [아이콘](reference/icons.md) | 공개 이름·분류·표현·접근성·사용 예제 |
 | [아이콘 디자인 원칙](reference/icon-design-principles.md) | Outline 아이콘의 형태·그리드·공간 기준 |
 
@@ -40,6 +40,7 @@
 | 문서 | 용도 |
 | --- | --- |
 | [아이콘 확장 근거](research/icon-research.md) | 공식 자료·선정 판단·도형 변경의 근거 |
+| [DataGrid 기능 범위](research/data-grid.md) | 기능 범위와 접근성 결정에 참고한 공식 문서 |
 | [React 문서 전환](migrations/react-site.md) | 이전 구현 제거·현재 진입점·전환 범위 |
 | [CSS 변수 전환](migrations/css-variables.md) | 대체한 CSS 변수의 새 이름·화면 조정 CSS 복사 변경·새 스타일 API |
 | [변경 이력](../CHANGELOG.md) | 버전별 사용자 영향과 호환성 변경 |
@@ -48,8 +49,10 @@
 
 - 루트 `README.md`는 프로젝트 소개·바로가기, 앱 적용과 로컬 개발의 진입점, 검사·배포 요약, 문서 진입점으로 유지합니다. 패키지 게시의 권한·보호 규칙과 실패 복구는 [배포와 패키지 게시](development/deployment.md#react-패키지-게시)에만 둡니다.
 - `CONTRIBUTING.md`에는 변경·리뷰·호환성·릴리스 기준을, 상세 명령과 절차는 `development/`에 기록합니다.
-- 패키지 `README.md`는 설치·빠른 사용 안내로 유지합니다. 패키지는 `dist/`만 배포하므로 상세 문서 링크는 GitHub 절대 주소를 사용합니다.
+- 소비 앱의 설치·인증·스타일 불러오기·테마·Provider 설정은 문서 사이트의 Installation에만 둡니다. 다른 문서는 해당 섹션으로 링크합니다.
+- 패키지 `README.md`는 설치 명령·스타일 불러오기의 빠른 시작과 이전 패키지에서의 전환 안내로 유지합니다. 패키지는 `dist/`와 `skills/`만 배포하므로 상세 문서 링크는 GitHub 또는 문서 사이트의 절대 주소를 사용합니다.
 - 가이드는 작업 방법, 참조는 공개 API 계약, QA는 검사 범위와 근거, 리서치는 선정 이유, 전환 기록은 이전 구현과 호환 관계를 다룹니다.
+- 컴포넌트별 속성·기본값·동작 설명은 문서 사이트의 API 표에만 둡니다. [React 컴포넌트](reference/react-components.md)에는 여러 컴포넌트에 공통인 규칙, 생성한 토큰 표와 사이트 문서 링크만 둡니다.
 - 같은 절차를 여러 문서에 복사하지 않고 담당 문서를 링크합니다. 파일을 옮기면 상대 링크·목차 앵커와 GitHub 절대 링크를 함께 갱신합니다.
 - 에셋 출처·라이선스는 에셋 폴더에 유지합니다. [아이콘 SOURCE.md](../packages/react/assets/icons/idenflu/SOURCE.md)는 에셋과 함께 배포됩니다.
 - 문서 사이트의 실제 페이지·제목·메뉴 순서는 [routes.json](../site/routes.json)을 기준으로 합니다.
