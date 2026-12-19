@@ -42,6 +42,8 @@ test('outline buttons keep semantic colors, keyboard focus and disabled behavior
       await page.mouse.move(0,0);
       const idle=await look(button);
       await button.hover();
+      // The tint fades in from transparent, which Chromium reports as oklab(0 0 0 / 0) mid-transition.
+      await button.evaluate(el=>Promise.all(el.getAnimations().map(animation=>animation.finished)));
       await expect(button).not.toHaveCSS('background-color','rgba(0, 0, 0, 0)');
       hovered[name]=await look(button);
       expect([hovered[name].color,hovered[name].shadow]).toEqual([idle.color,idle.shadow]);
