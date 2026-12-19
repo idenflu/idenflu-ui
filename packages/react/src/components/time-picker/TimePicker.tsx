@@ -403,7 +403,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
               aria-label={messages.open(title)}
               aria-haspopup="dialog"
               aria-expanded={open}
-              aria-controls={`${base}-popup`}
+              aria-controls={open ? `${base}-popup` : undefined}
               onMouseDown={(event) => event.preventDefault()}
               onBlur={(event) => {
                 if (

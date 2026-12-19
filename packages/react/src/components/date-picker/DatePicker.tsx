@@ -313,7 +313,7 @@ function DateWidget({
       aria-label={text.openCalendar}
       aria-haspopup="dialog"
       aria-expanded={open}
-      aria-controls={`${base}-calendar`}
+      aria-controls={open ? `${base}-calendar` : undefined}
       onClick={() => {
         if (open) close(true);
         else {

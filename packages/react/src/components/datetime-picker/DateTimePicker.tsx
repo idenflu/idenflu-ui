@@ -497,7 +497,7 @@ function DateTimeWidget({
       aria-label={range ? text.openRange : text.open}
       aria-haspopup="dialog"
       aria-expanded={open}
-      aria-controls={`${base}-popup`}
+      aria-controls={open ? `${base}-popup` : undefined}
       onClick={() => (open ? close(true) : openPanel())}
     >
       <Icon name="calendar" />
