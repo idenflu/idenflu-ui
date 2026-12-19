@@ -181,7 +181,7 @@
 
 ### styles.css 기본값
 
-`@idenflu/idf-ui-react/styles.css`만 불러온 앱에서 루트 요소가 계산하는 값입니다. Dark는 루트에 `data-theme="dark"`를 지정한 값이며, 같은 속성을 지정한 하위 영역도 이 값을 사용합니다. 공개 스타일의 색상 입력에서 생성하므로 색상을 바꾼 뒤 `npm run docs:tokens`로 갱신하며, `npm run check`가 최신 여부를 확인합니다.
+`@idenflu/idf-ui-react/styles.css`만 불러온 앱에서 루트 요소가 계산하는 값입니다. Dark는 루트에 `data-theme="dark"`를 지정한 값이며, 같은 속성을 지정한 하위 영역도 이 값을 사용합니다. 공개 스타일의 색상 입력에서 생성하므로 색상을 바꾼 뒤 `npm run docs:tokens`로 갱신하며, `npm run check`가 최신 여부를 확인합니다. 캔버스나 차트 코드는 같은 값을 패키지의 `tokens.json`에서 읽습니다([캔버스와 차트에서 토큰 읽기](../guides/consumer-guide.md#캔버스와-차트에서-토큰-읽기)).
 
 <!-- generated:style-colors:start -->
 | 토큰 | Light | Dark | 용도 |

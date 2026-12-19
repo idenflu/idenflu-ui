@@ -92,6 +92,47 @@ system.addEventListener('change', event => {
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.colorScheme = theme;
 });`;
+const tokenLegend = `import tokens from '@idenflu/idf-ui-react/tokens.json' with { type: 'json' };
+
+type Theme = keyof typeof tokens.themes;
+type ColorToken = keyof typeof tokens.color;
+
+const series: { label: string; color: ColorToken }[] = [
+  { label: '완료', color: '--success' },
+  { label: '검토 필요', color: '--warning' },
+  { label: '오류', color: '--danger' },
+];
+
+export function drawLegend(canvas: HTMLCanvasElement) {
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  const theme: Theme = canvas.closest('[data-theme="dark"]') ? 'dark' : 'light';
+  const color = (name: ColorToken) => tokens.color[name][theme].value;
+  const gap = tokens.space['--space-02'][theme].value;
+  const size = tokens.typography['--font-size-caption'][theme].value;
+  const family = tokens.typography['--font-family-body'][theme].value;
+
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.font = \`\${size}px \${family}\`;
+  context.textBaseline = 'middle';
+  let x = 0;
+  for (const item of series) {
+    context.fillStyle = color(item.color);
+    context.fillRect(x, (canvas.height - size) / 2, size, size);
+    x += size + gap;
+    context.fillStyle = color('--text');
+    context.fillText(item.label, x, canvas.height / 2);
+    x += context.measureText(item.label).width + gap * 2;
+  }
+}`;
+const tokenRedraw = `const canvas = document.querySelector<HTMLCanvasElement>('#status-legend')!;
+drawLegend(canvas);
+
+// 테마를 바꾸면 범례를 다시 그립니다.
+new MutationObserver(() => drawLegend(canvas)).observe(document.documentElement, {
+  attributes: true,
+  attributeFilter: ['data-theme'],
+});`;
 const consumerGuide = "https://github.com/idenflu/idenflu-ui/blob/main/docs/guides/consumer-guide.md";
 const firstScreen = `import { Button, TextField } from '@idenflu/idf-ui-react';
 
@@ -229,6 +270,38 @@ export function InstallationPage() {
         <ul className="site-install-notes">
           <li>
             테마마다 다른 변수 값은 <code>[data-theme="dark"]</code>에 지정합니다. 다크 영역에서 다시 선언해야 하는 변수는 <a href={`${consumerGuide}#다크-영역의-변수`}>프로젝트 적용 가이드의 다크 영역의 변수</a>를 확인합니다.
+          </li>
+        </ul>
+      </Section>
+      <Section
+        id="installation-tokens"
+        title="캔버스와 차트의 토큰"
+        description="캔버스나 차트처럼 CSS 변수를 바로 읽기 어려운 코드는 tokens.json에서 styles.css와 같은 색상, 간격, 글자 기본값을 테마별로 읽습니다."
+      >
+        <ul className="site-install-notes">
+          <li>
+            <code>@idenflu/idf-ui-react/tokens.json</code>은 토큰을 CSS 변수 이름으로 찾고, 각 토큰의 <code>light</code>와 <code>dark</code>에 테마별 값을 둡니다. 아래 범례는 캔버스가 놓인 영역의 <code>data-theme</code>에 맞는 상태 색과 글자 크기로 그립니다.
+          </li>
+        </ul>
+        <CodeBlock code={tokenLegend} language="tsx" copy aria-label="캔버스 범례 코드" />
+        <ul className="site-install-notes">
+          <li>
+            테마를 바꾸는 코드가 <code>data-theme</code>를 갱신하면 범례도 다시 그립니다.
+          </li>
+        </ul>
+        <CodeBlock code={tokenRedraw} language="ts" copy aria-label="테마 변경 시 다시 그리는 코드" />
+        <ul className="site-install-notes">
+          <li>
+            색상은 <code>#RRGGBB</code> 또는 <code>rgba()</code>, 간격과 글자 크기는 px 숫자, 행간 비율과 굵기는 단위 없는 숫자, 글꼴은 CSS 글꼴 목록입니다. rem 값은 브라우저 기본 글자 크기 16px로 계산합니다.
+          </li>
+          <li>
+            값은 styles.css의 기본값입니다. 앱에서 토큰이나 그 토큰의 <code>references</code>에 있는 토큰을 재정의했다면 그리는 코드에도 같은 값을 적용합니다.
+          </li>
+          <li>
+            Node의 ESM에서는 <code>with {"{ type: 'json' }"}</code>를 붙이고, TypeScript는 <code>resolveJsonModule</code>을 켭니다. JSON은 이 파일을 불러온 코드의 번들에만 포함되고 컴포넌트만 사용하는 앱에는 들어가지 않습니다.
+          </li>
+          <li>
+            파일 구조, 단위와 계산식 표현은 <a href={`${consumerGuide}#캔버스와-차트에서-토큰-읽기`}>프로젝트 적용 가이드의 캔버스와 차트에서 토큰 읽기</a>에 있습니다.
           </li>
         </ul>
       </Section>
