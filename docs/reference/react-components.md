@@ -188,7 +188,7 @@
 | --- | --- | --- | --- |
 | `--canvas` | `#FFFFFF` | `#1D1D1D` | 페이지 배경 |
 | `--surface-raised` | `#FFFFFF` | `#292929` | 카드·패널·입력 배경 |
-| `--surface` | `#F5F5F5` | `#292929` | 보조 영역 |
+| `--surface` | `#F5F5F5` | `#232323` | 보조 영역 |
 | `--surface-hover` | `#E8E8E8` | `#353535` | 중립 영역 호버 |
 | `--surface-pressed` | `#DCDCDC` | `#424242` | 중립 영역 눌림 |
 | `--surface-selected` | `#E5EFFF` | `#041F49` | 선택 항목 배경 |

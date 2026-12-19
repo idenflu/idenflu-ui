@@ -184,7 +184,11 @@
 :where([data-theme="dark"]) {
   /* Backgrounds and surfaces */
   --canvas: var(--color-neutral-900);
-  --surface: var(--color-neutral-850);
+  /*
+   * Halfway between the canvas and raised surfaces, so gray areas inside cards and panels
+   * stay visible as they do in light (1.07:1 to the canvas, 1.08:1 to raised surfaces).
+   */
+  --surface: color-mix(in srgb, var(--color-neutral-900) 50%, var(--color-neutral-850));
   --surface-raised: var(--color-neutral-850);
   --surface-hover: var(--color-neutral-800);
   --surface-pressed: var(--color-neutral-750);

@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readPublicStyleTokens, rootTokens } from '../packages/react/scripts/css-tokens.mjs';
+import { evaluateToken, readPublicStyleTokens, rootTokens } from '../packages/react/scripts/css-tokens.mjs';
 import { describeTokenChanges, syncTokenJson } from '../packages/react/scripts/generate-tokens.mjs';
 import { updateSiteGuide } from './sync-site-guide.mjs';
 
@@ -80,7 +80,10 @@ export const scaleRoles = [
   ['--shadow-dialog', 'Dialog·Drawer'],
 ];
 
-/** Resolve a static color through var() aliases, or undefined when the theme omits it. */
+/**
+ * Resolve a static color through var() aliases, or undefined when the theme omits it.
+ * An opaque sRGB color-mix() of tokens, such as the dark --surface, uses the tokens.json evaluator.
+ */
 export function resolveColor(tokens, name, visited = new Set()) {
   if (visited.has(name)) throw new Error(`순환 토큰 참조: ${name}`);
   const value = tokens.get(name);
@@ -91,8 +94,10 @@ export function resolveColor(tokens, name, visited = new Set()) {
     if (resolved === undefined) throw new Error(`문서 색상 토큰이 없습니다: ${alias[1]}`);
     return resolved;
   }
-  if (!/^#[\da-f]{6}$/i.test(value)) throw new Error(`문서 색상 토큰 형식을 확인하세요: ${name} = ${value}`);
-  return value.toUpperCase();
+  if (/^#[\da-f]{6}$/i.test(value)) return value.toUpperCase();
+  const mixed = value.startsWith('color-mix(') ? evaluateToken(tokens, name, 'color').value : null;
+  if (typeof mixed !== 'string' || !/^#[\da-f]{6}$/i.test(mixed)) throw new Error(`문서 색상 토큰 형식을 확인하세요: ${name} = ${value}`);
+  return mixed.toUpperCase();
 }
 
 const requiredColor = (tokens, name) => {
