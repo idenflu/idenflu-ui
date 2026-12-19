@@ -13,6 +13,12 @@ const menu = routes.filter(item => !/^patterns\/(layout|page)\//.test(item.route
 const found = query => searchDocuments(menu, query).map(item => item.route);
 const formPatterns = menu.filter(item => item.group === 'Patterns / Form').map(item => item.route);
 
+test('design principles and philosophy searches lead to Overview', () => {
+  for (const query of ['디자인 철학', '디자인 원칙', '명료함', 'design principles']) {
+    assert.equal(found(query)[0], 'overview', query);
+  }
+});
+
 test('Korean font words and their English name find Typography first', () => {
   for (const query of ['폰트', '글꼴', '타이포그래피', 'typography', 'Typography']) {
     assert.deepEqual(found(query), ['foundations/typography'], query);

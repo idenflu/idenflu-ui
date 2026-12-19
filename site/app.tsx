@@ -2,7 +2,7 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import { CodeBlockHighlightContext } from "@idenflu/idf-ui-react";
 import { usePreferences } from "./controls";
-import { DocumentShell, Overview, notFoundRouteId, useDocumentRoute } from "./shell";
+import { DocumentShell, notFoundRouteId, useDocumentRoute } from "./shell";
 import { DocumentNotFound, LayoutNotFound } from "./not-found";
 import { documentPages } from "./pages";
 import { UsageExample } from "./usage-example";
@@ -13,7 +13,7 @@ function DocumentationApp() {
   const current = useDocumentRoute();
   const { route } = current;
   const page = documentPages[route];
-  const Page = route === "overview" ? Overview : route === notFoundRouteId ? DocumentNotFound : page?.Page;
+  const Page = route === notFoundRouteId ? DocumentNotFound : page?.Page;
   const complete = completeExamples[route as keyof typeof completeExamples];
   const code = complete || page?.usage;
 

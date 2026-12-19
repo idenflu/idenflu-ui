@@ -34,37 +34,6 @@
 .navigation a[aria-current="page"] {
   color: var(--primary);
 }
-.hero {
-  min-height: 200px;
-  display: grid;
-  grid-template-columns: 208px 1fr auto;
-  column-gap: var(--space-06);
-  align-items: start;
-  padding-block: var(--space-10) calc(var(--space-unit) * 5.5);
-  border-bottom: 1px solid var(--border-subtle);
-  scroll-margin-top: 24px;
-}
-.eyebrow {
-  padding-top: calc(var(--space-unit) * 2.25);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
-  letter-spacing: 2px;
-  font-weight: var(--font-weight-medium);
-}
-.hero h1 {
-  font-size: clamp(54px, 5.25vw, 82px);
-  line-height: 0.94;
-  letter-spacing: -3.3px;
-  font-weight: var(--font-weight-semibold);
-}
-.hero-description {
-  align-self: end;
-  margin-bottom: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-body);
-  white-space: nowrap;
-}
 .system-grid {
   display: grid;
   grid-template-columns: 0.9fr 1.05fr 1.5fr;
@@ -535,27 +504,9 @@ caption.sr-only {
     gap: var(--space-03);
   }
 }
-@media (min-width: 1500px) {
-  .hero {
-    grid-template-columns: 220px 1fr auto;
-  }
-}
 @media (max-width: 1180px) {
   :root {
     --page-gutter: calc(var(--space-unit) * 9);
-  }
-  .hero {
-    grid-template-columns: 160px 1fr;
-    min-height: 210px;
-  }
-  .hero-description {
-    grid-column: 2;
-    margin-top: var(--space-04);
-    font-size: var(--font-size-body);
-    line-height: var(--line-height-body);
-  }
-  .hero h1 {
-    font-size: calc(var(--font-size-base) + 50px);
   }
   .system-grid {
     grid-template-columns: 0.9fr 1fr 1.35fr;
@@ -587,9 +538,6 @@ caption.sr-only {
   }
 }
 @media (max-width: 900px) {
-  .hero h1 {
-    font-size: calc(var(--font-size-base) + 46px);
-  }
   .system-grid {
     grid-template-columns: 1fr 1.15fr;
     row-gap: var(--space-08);
@@ -647,25 +595,6 @@ caption.sr-only {
     padding-block: var(--space-02);
     font-size: var(--font-size-caption);
     line-height: var(--line-height-caption);
-  }
-  .hero {
-    min-height: 0;
-    padding-block: var(--space-07);
-    grid-template-columns: 1fr;
-    row-gap: calc(var(--space-unit) * 4.5);
-  }
-  .eyebrow {
-    padding-top: 0;
-    font-size: max(10px, calc(var(--font-size-base) - 3px));
-  }
-  .hero h1 {
-    font-size: clamp(44px, 13vw, 68px);
-    letter-spacing: -2.5px;
-  }
-  .hero-description {
-    grid-column: 1;
-    margin-top: 0;
-    white-space: normal;
   }
   .system-grid {
     grid-template-columns: 1fr;

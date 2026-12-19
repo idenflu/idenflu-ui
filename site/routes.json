@@ -3,8 +3,8 @@
     "route": "overview",
     "title": "Overview",
     "group": "Getting started",
-    "description": "idenflu ui의 기본 원칙과 프레임워크별 구현을 살펴보세요.",
-    "searchTerms": "시작 개요 소개 원칙 프레임워크 구현 React Vue getting started overview"
+    "description": "idenflu ui의 디자인 철학과 원칙, 기본값을 정한 이유와 프레임워크별 구현을 살펴보세요.",
+    "searchTerms": "시작 개요 소개 디자인 철학 디자인 원칙 설계 방향 명료함 절제 정밀함 일관성 효율성 접근성 프레임워크 구현 React Vue getting started overview philosophy design principles"
   },
   {
     "route": "installation",

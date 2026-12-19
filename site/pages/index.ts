@@ -1,3 +1,4 @@
+import { OverviewPage } from "./getting-started/overview/page";
 import { InstallationPage } from "./getting-started/installation/page";
 import { ColorDemos, usage as colorDemosUsage } from "./foundations/colors/page";
 import { TypographyDemos, usage as typographyDemosUsage } from "./foundations/typography/page";
@@ -56,6 +57,7 @@ import { DataStatesPattern, usage as dataStatesPatternUsage } from "./patterns/d
 import { EmptyStatePattern, usage as emptyStatePatternUsage } from "./patterns/empty-state/page";
 
 export const documentPages: Partial<Record<string, { Page: React.ComponentType; usage?: string; inlineUsage?: boolean }>> = {
+  "overview": { Page: OverviewPage },
   "installation": { Page: InstallationPage },
   "foundations/colors": { Page: ColorDemos, usage: colorDemosUsage },
   "foundations/typography": { Page: TypographyDemos, usage: typographyDemosUsage },

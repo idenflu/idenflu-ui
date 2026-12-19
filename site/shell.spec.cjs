@@ -31,6 +31,25 @@ test('Docs site displays the registry version supplied by Pages', {tag:['@theme'
   await expect(page.locator('.overview-framework-list > li').first()).toContainText('v1.2.3');
 });
 
+test('overview explains principles and separates design defaults from live settings', {tag:['@mobile','@theme']}, async ({page}) => {
+  await page.goto('/index.html#/overview');
+  await expect(page.getByText('형태는 기능을 따릅니다.', {exact:true})).toBeVisible();
+  const principles = page.getByRole('region', {name:'디자인 원칙', exact:true});
+  await expect(principles.getByRole('heading', {level:3})).toHaveText([
+    '명료함 Clarity', '절제 Restraint', '정밀함 Precision',
+    '일관성 Consistency', '효율성 Efficiency', '접근성 Accessibility',
+  ]);
+  await expect(principles.getByRole('listitem').first()).toContainText('필터 초기화');
+  const basics = page.getByRole('region', {name:'기본값을 정한 이유', exact:true});
+  const primary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--primary').trim().toUpperCase());
+  const values = basics.locator('.overview-value strong');
+  await expect(values).toHaveText([primary, '14px / 22px', '36px', '0px']);
+  await page.evaluate(() => window.IdenfluPreferences.set({fontSize:18, lineHeight:28, controlHeight:44, radius:8}));
+  await expect(values).toHaveText([primary, '18px / 28px', '44px', '8px']);
+  await expect(basics.getByText(/기본 반경은 0px/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
 test('overview lists the framework packages and links React to the installation steps', {tag:'@mobile'}, async ({page}) => {
   await page.goto('/index.html#/overview');
   const frameworks = page.getByRole('region', {name:'프레임워크별 구현', exact:true});

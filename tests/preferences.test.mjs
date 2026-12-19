@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { readDesignPrinciples } from '../site/scripts/design-principles.mjs';
 
 const source = await readFile(new URL('../site/preferences.js', import.meta.url), 'utf8');
 const storageKey = 'idenflu-ui-preferences-v1';
@@ -71,6 +72,19 @@ function engine({ stored, values = new Map(), blocked = {}, forced = false } = {
     storageEvent(event) { (listeners.get('storage') || []).forEach((listener) => listener(event)); },
   };
 }
+
+test('Overview explains the same sizes as the preference defaults', async () => {
+  const { fontSize, lineHeight, controlHeight, radius } = engine().api.defaults;
+  const { foundations } = await readDesignPrinciples();
+  const dimensions = Object.fromEntries(foundations.items.map(({ term, body }) =>
+    [term, Array.from(body.matchAll(/\b(\d+)px/g), match => Number(match[1]))]));
+  assert.deepEqual(dimensions, {
+    Primary: [],
+    Typography: [fontSize, lineHeight],
+    'Control height': [controlHeight],
+    'Corner radius': [radius],
+  });
+});
 
 test('preference engine starts with defaults, returns copies and initializes once', () => {
   const app = engine();
