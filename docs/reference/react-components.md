@@ -210,7 +210,7 @@
 | `--focus` | `#1062D3` | `#7FABEE` | 키보드 포커스 |
 <!-- generated:style-colors:end -->
 
-`--border`는 카드·패널의 구조 경계, `--border-subtle`은 약한 경계입니다. 입력창은 더 선명한 `--control-border`를 사용하며 구조선과 독립적으로 조정합니다. 입력 경계 호버는 `--control-border-hover`를 사용하고 포커스·오류 표시는 유지합니다. 주요 버튼은 `--primary`로 채웁니다. 반전 영역은 `--surface-inverse` 배경에 `--text-on-color` 글자를 함께 사용합니다. 라이트에서는 캔버스와 카드가 흰색을 공유하고, 다크에서는 배경 명도 차이로 영역을 구분합니다.
+`--border`는 카드·패널의 구조 경계, `--border-subtle`은 약한 경계입니다. 버튼 외곽선과 진행률·슬라이더 트랙은 더 선명한 `--control-border`를 사용하며 구조선과 독립적으로 조정합니다. 입력창 테두리는 필드 바깥 배경과 3:1 이상 대비되도록 따로 정합니다. 라이트의 흰 화면·카드·팝업은 Neutral 450(`#939393`), DataGrid 필터 행처럼 `--surface` 위에 놓인 필드는 Neutral 500(`#888888`), 다크는 Neutral 550(`#797979`)이고 호버는 라이트 Neutral 600, 다크 Neutral 400입니다. 앱은 `--field-border`·`--field-border-hover`로 바꾸며 포커스·오류 표시는 유지합니다([필드 변수](../guides/consumer-guide.md#필드-변수)). 주요 버튼은 `--primary`로 채웁니다. 반전 영역은 `--surface-inverse` 배경에 `--text-on-color` 글자를 함께 사용합니다. 라이트에서는 캔버스와 카드가 흰색을 공유하고, 다크에서는 배경 명도 차이로 영역을 구분합니다. 다크 `--surface`는 캔버스와 카드의 중간(`#232323`)이어서 카드 안의 회색 영역이 라이트처럼 구분됩니다(캔버스와 1.07:1, 카드와 1.08:1).
 
 키보드 포커스는 `--focus`로 표시합니다. `styles.css`는 라이트에서 Blue 500(`#1062D3`)을, 다크에서는 어두운 입력 배경과 3:1 이상 대비되도록 Blue 300(`#7FABEE`)을 사용합니다. 채움색이 포커스 링과 같을 수 있는 `Button`, 선택된 `Chip`, 달력의 선택일은 링 안쪽에 `--canvas` 색의 1px 선을 두어 링과 채움을 구분합니다. 오류 상태의 입력은 포커스 중에도 `--border-danger`로 표시합니다.
 
@@ -234,6 +234,8 @@
 | 위험 | `--danger` · `--danger-light` · `--danger-lighter` · `--danger-lightest` · `--danger-dark` · `--danger-hover` · `--danger-pressed` |
 <!-- generated:color-roles:end -->
 
+- Green·Amber는 OKLCH 채도를 최대 0.135·0.13으로 Blue·Red(0.18~0.19)보다 낮춰, 완료와 주의를 초록과 주황으로 구분하면서 주요 동작보다 눈에 띄지 않게 합니다. 라이트의 상태 글자 `--success`·`--warning`은 흰 배경에서 5.39:1·6.59:1, 같은 상태의 `-lightest` 배경에서 4.71:1·5.64:1입니다.
+- 다크의 기본 Alert는 넓은 영역의 색을 줄이도록 `-lightest`를 `--canvas`와 70:30으로 섞은 배경을 씁니다. Badge와 선택 메뉴는 `-lightest`를 그대로 쓰고, 라이트 Alert와 배경이 없는 외곽선형 Alert는 바뀌지 않습니다.
 - 다크 테마의 `-light`·`-lighter`·`-lightest`도 라이트와 같이 기본색에서 캔버스 쪽으로 한 단계씩 가까워집니다. 다크 `--primary-hover`·`--primary-pressed`는 채움색을 밝게 섞어 캔버스에서 멀어지며, 루트의 `--primary`를 바꾸면 함께 바뀝니다.
 - 원시 팔레트의 `--color-brand-100`~`--color-brand-900`은 같은 번호의 Blue 단계를 가리키는 브랜드 별칭입니다. `--primary` 계열, `--focus`, `--surface-selected`·`--surface-selected-hover`가 이 단계를 읽고 Info 계열은 Blue 단계를 그대로 읽습니다. 브랜드 색을 바꾸는 방법은 [브랜드 색](../guides/consumer-guide.md#브랜드-색)에 있습니다.
 - 0.18.0에서 중복이거나 한 테마에만 있던 토큰을 제거했습니다. 앱 CSS는 아래처럼 바꿉니다.
