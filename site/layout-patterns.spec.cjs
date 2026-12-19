@@ -36,11 +36,39 @@ test('Layout introduces the sidebar workspace and opens the sample in a new tab'
   await expect(page.getByRole('heading',{level:1,name:'Layout',exact:true})).toBeVisible();
   await expect(page.locator('.layout-pattern-card')).toHaveCount(1);
   const opening=page.waitForEvent('popup');
-  await page.getByRole('link',{name:'사이드바형 샘플 화면 열기 (새 탭)',exact:true}).click();
+  await page.getByRole('link',{name:'샘플 화면 열기, 사이드바형 레이아웃 (새 탭)',exact:true}).click();
   const opened=await opening;
   await expect(opened).toHaveURL(/\?layout=sidebar$/);
   await expect(panel(opened).getByRole('heading',{name:'전체 프로젝트',exact:true})).toBeVisible();
   await expect(opened.locator('.docs-layout')).toHaveCount(0);
+});
+
+test('Layout sample links start their accessible names with the visible text and open the matching sample',async({page})=>{
+  await page.goto(overview);
+  const examples=page.locator('#layout-equipment-examples');
+  for(const [visible,hash,heading] of [
+    ['카드형 목록 열기','#/equipment/conveyors','컨베이어'],
+    ['단계형 등록 열기','#/equipment/conveyors/new','컨베이어 등록'],
+    ['점검 캘린더 열기','#/equipment/inspections','점검 일정'],
+  ]){
+    // Speech input users say the visible words, so the name must begin with them (WCAG 2.5.3).
+    const link=examples.getByRole('link',{name:new RegExp(`^${visible}`)});
+    await expect(link).toHaveCount(1);
+    const text=await link.evaluate(element=>{
+      const copy=element.cloneNode(true);
+      copy.querySelectorAll('[aria-hidden="true"]').forEach(node=>node.remove());
+      return copy.textContent.trim();
+    });
+    expect(text).toBe(visible);
+    await expect(link).toHaveAccessibleName(new RegExp(`^${visible}, .+ \\(새 탭\\)$`));
+    await expect(link).toHaveAttribute('target','_blank');
+    const opening=page.waitForEvent('popup');
+    await link.click();
+    const opened=await opening;
+    await expect(opened).toHaveURL(new RegExp(`\\?layout=sidebar${hash.replace(/\//g,'\\/')}$`));
+    await expect(panel(opened).getByRole('heading',{level:1,name:heading,exact:true})).toBeVisible();
+    await opened.close();
+  }
 });
 
 test('tree navigation opens unique tabs, preserves state, and closes to the adjacent screen',{tag:'@mobile'},async({page,isMobile})=>{
