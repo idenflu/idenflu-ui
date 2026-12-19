@@ -2620,3 +2620,34 @@ test('Button, TextField, Select and NumberField share a row across type and cont
   }
   expect(names).toEqual(['변경 저장', 'ko 텍스트', 'ko 선택', 'ko 금액', 'ko 금액 증가', 'ko 금액 감소']);
 });
+
+test('range fields fit their own panel at either viewport width, including larger text', {tag:['@theme','@mobile']}, async ({page}, testInfo) => {
+  const markup = [C.DateRangePicker,C.DateTimeRangePicker].flatMap((Picker,i) =>
+    ['default','fill'].flatMap(variant => [false,true].map(readOnly =>
+      renderToStaticMarkup(h(Picker, {
+        variant,readOnly,label: (i ? '일시' : '날짜') + variant + readOnly,
+        defaultValue: i ? ['2026-11-02T09:30','2026-11-06T18:30'] : ['2026-11-02','2026-11-06'],
+      }))))).join('');
+  await mount(page,testInfo,markup,addPublicStyles);
+  const panel=page.locator('#cases');
+  for(const [width,enlarged] of [[272,false],[272,true],[640,true],[640,false]]) {
+    await panel.evaluate((root,{width,enlarged})=>{
+      root.style.width=width+'px';
+      Object.assign(root.style,{maxWidth:'none'});
+      for(const [name,value] of Object.entries({'--font-size-body':'18px','--space-unit':'6px','--control-base-height':'48px','--line-height-body':'32px'}))
+        root.style.setProperty(name,enlarged?value:'');
+    }, {width,enlarged});
+    const groups = panel.locator('.idsDatePicker-rangeGroup');
+    await expect(groups).toHaveCount(8);
+    await page.evaluate(()=>document.fonts.ready);
+    const boxes=await groups.evaluateAll(nodes=>nodes.map(group=>{
+      const fields=[...group.querySelectorAll('input:not([type=hidden])')];
+      return {whole:fields.every(input=>input.value && input.clientWidth>=input.scrollWidth),
+        stacked:fields[0].offsetTop!==fields[1].offsetTop,
+        action:group.querySelector('button').offsetWidth>0};
+    }));
+    for (const [i,box] of boxes.entries()) {
+      expect(box, JSON.stringify({width,enlarged,i})).toEqual({whole:true, stacked:width===272&&(enlarged||i>=4), action:true});
+    }
+  }
+});

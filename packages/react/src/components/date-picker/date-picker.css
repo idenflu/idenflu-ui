@@ -18,18 +18,66 @@
   }
 }
 
+/* Compare the allocated field width to the size of the displayed digits. */
+.idsDatePicker-body:has(> .idsDatePicker-rangeGroup) {
+  container: picker-range / inline-size;
+  font-size: var(--font-size-body);
+}
+
 .idsDatePicker-rangeGroup {
   --picker-range-separator-width: var(--space-04);
+  --_range-stacked:
+    "start action" calc(var(--control-height) - 1px)
+    "end action" calc(var(--control-height) - 1px)
+    / minmax(0, 1fr) calc(var(--control-height) - 2px);
 
   display: grid;
-  grid-template-columns:
-    minmax(0, 1fr) var(--picker-range-separator-width)
+  height: auto;
+  grid-template:
+    "start separator end action" calc(var(--control-height) - 2px)
+    / minmax(0, 1fr) var(--picker-range-separator-width)
     minmax(0, 1fr) calc(var(--control-height) - 2px);
   align-items: center;
 
   & > .idsField-input {
+    grid-area: start;
     padding-inline: var(--space-01);
     text-align: center;
+
+    &:nth-of-type(2) {
+      grid-area: end;
+      box-shadow: var(--_range-divider, none);
+    }
+  }
+
+  & > .idsDatePicker-rangeSeparator {
+    grid-area: separator;
+    display: var(--_range-separator, block);
+  }
+
+  & > .idsField-action {
+    grid-area: action;
+    height: 100%;
+    border-inline-start: var(--_range-edge, 0);
+  }
+}
+
+/* Two dates need less room than two full date and time strings. */
+@container picker-range (width < 18em) {
+  .idsDatePicker-rangeGroup {
+    grid-template: var(--_range-stacked);
+    --_range-separator: none;
+    --_range-divider: inset 0 1px var(--border-subtle);
+    --_range-edge: 1px solid var(--border-subtle);
+  }
+}
+
+@container picker-range (width < 27em) {
+  .idsDateTimePicker-rangeGroup {
+    grid-template: var(--_range-stacked);
+    --_range-separator: none;
+    --_range-divider: inset 0 1px var(--border-subtle);
+    --_range-edge: 1px solid var(--border-subtle);
   }
 }
 
