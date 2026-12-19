@@ -59,7 +59,9 @@ test('theme toggle updates color codes and persists across reload', {tag:'@theme
   // Every swatch shows the hex code of the color it paints in the current theme.
   const readSwatches = () => page.locator('[data-color-token]').evaluateAll(items => items.map(item => {
     const paint = getComputedStyle(item.querySelector('.site-swatch')).backgroundColor;
-    const channels = paint.match(/[\d.]+/g).map(Number);
+    // color-mix() roles such as the dark --surface paint color(srgb …) channels from 0 to 1.
+    const srgb = paint.startsWith('color(srgb ');
+    const channels = paint.match(/[\d.]+/g).map(Number).map((value, index) => srgb && index < 3 ? value * 255 : value);
     const hex = channels.length === 4 && channels[3] === 0 ? '' :
       '#' + channels.slice(0, 3).map(value => Math.round(value).toString(16).padStart(2, '0')).join('').toUpperCase();
     return {token:item.dataset.colorToken, code:item.querySelector('code').textContent, hex};

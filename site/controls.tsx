@@ -15,6 +15,25 @@ const validColor = (value:string) => /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(valu
 function selectTheme(theme:Theme) {
   window.IdenfluTheme.set(theme);
 }
+// Mixed roles such as the dark --surface keep their color-mix() text as the custom property value,
+// so the panel reads the painted color as #rrggbb. An undeclared token stays empty.
+function paintedColors(styles:CSSStyleDeclaration, tokens:readonly string[]) {
+  const probe = document.createElement('span');
+  probe.hidden = true;
+  // Forced colors would replace the painted color with a system color.
+  probe.style.forcedColorAdjust = 'none';
+  document.body.append(probe);
+  const colors = Object.fromEntries(tokens.map(token => {
+    if (!styles.getPropertyValue(token).trim()) return [token, ''];
+    probe.style.color = `var(${token})`;
+    const color = getComputedStyle(probe).color;
+    const srgb = color.match(/^color\(srgb ([\d.e+-]+) ([\d.e+-]+) ([\d.e+-]+)/);
+    const channels = srgb ? srgb.slice(1, 4).map(value => Number(value) * 255) : (color.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+    return [token, channels.length === 3 ? `#${channels.map(value => Math.round(value).toString(16).padStart(2, '0')).join('')}` : ''];
+  }));
+  probe.remove();
+  return colors;
+}
 function usePalette() {
   const read = () => {
     const root = document.documentElement, styles = getComputedStyle(root);
@@ -25,11 +44,12 @@ function usePalette() {
       ['링크 / 배경','--primary','--canvas'], ['Danger / 배경','--danger-text','--canvas'],
       ['Success / 배경','--success','--canvas'], ['Warning / 배경','--warning','--canvas'], ['Info / 배경','--info','--canvas'],
     ];
+    const painted = paintedColors(styles, [...new Set([...checks.flatMap(([, foreground, background]) => [foreground, background]), ...baseColors.map(([token]) => token), ...semanticColors.map(([token]) => token)])]);
     const warnings = checks.flatMap(([label,foreground,background]) => {
-      const ratio = window.IdenfluPreferences.contrastRatio(styles.getPropertyValue(foreground).trim(),styles.getPropertyValue(background).trim());
+      const ratio = window.IdenfluPreferences.contrastRatio(painted[foreground],painted[background]);
       return ratio !== null && ratio < 4.5 ? [{label,ratio}] : [];
     });
-    const value = (token:ColorToken) => styles.getPropertyValue(token).trim().toLowerCase();
+    const value = (token:ColorToken) => painted[token];
     // Control Primary follows Primary until customized, so its field always starts from the Button fill.
     const current = (token:ColorToken) => token === '--primary-control' && !validColor(value(token)) ? value('--primary') : value(token);
     return {warnings, forcedColors:window.matchMedia('(forced-colors: active)').matches, theme, colors:Object.fromEntries([...baseColors,...semanticColors].map(([token]) => [token,current(token)])) as Record<ColorToken,string>};

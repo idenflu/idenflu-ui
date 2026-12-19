@@ -5,12 +5,27 @@ import { Section } from '../../../components/Section';
 const baseColors = [['Primary','--primary'], ['Text Primary','--text'], ['Text Secondary','--text-secondary'], ['Surface','--surface'], ['Border','--border'], ['Control Primary','--primary-control'], ['Canvas','--canvas'], ['Surface Raised','--surface-raised'], ['Control Border','--control-border']];
 const semanticColors = [['Danger','--danger'], ['Success','--success'], ['Warning','--warning'], ['Info','--info']];
 const meanings:Record<string,string> = {'--danger':'삭제 · 오류 · 위험', '--success':'완료 · 성공 · 확인', '--warning':'주의 · 검토 · 보류', '--info':'안내 · 정보 · 진행'};
+// Mixed roles such as the dark --surface compute to color(srgb …), so the code shows the painted color as hex.
+const hexColor = (color:string) => {
+  const srgb = color.match(/^color\(srgb ([\d.e+-]+) ([\d.e+-]+) ([\d.e+-]+)/);
+  const channels = srgb ? srgb.slice(1, 4).map(value => Number(value) * 255) : (color.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+  return channels.length === 3 ? `#${channels.map(value => Math.round(value).toString(16).padStart(2, '0')).join('').toUpperCase()}` : '';
+};
 export function ColorDemos() {
   const [message, setMessage] = React.useState('');
   const readColors = () => {
     const root = document.documentElement;
     const styles = getComputedStyle(root);
-    return {theme:root.dataset.theme === 'dark' ? 'Dark' : 'Light', values:Object.fromEntries([...baseColors, ...semanticColors].map(([, token]) => [token, styles.getPropertyValue(token).trim().toUpperCase()]))};
+    const probe = document.createElement('span');
+    probe.hidden = true;
+    probe.style.forcedColorAdjust = 'none';
+    document.body.append(probe);
+    const values = Object.fromEntries([...baseColors, ...semanticColors].map(([, token]) => {
+      probe.style.color = `var(${token})`;
+      return [token, styles.getPropertyValue(token).trim() ? hexColor(getComputedStyle(probe).color) : ''];
+    }));
+    probe.remove();
+    return {theme:root.dataset.theme === 'dark' ? 'Dark' : 'Light', values};
   };
   const [colors, setColors] = React.useState(readColors);
   React.useEffect(() => {
