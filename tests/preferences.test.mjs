@@ -5,8 +5,8 @@ import vm from 'node:vm';
 
 const source = await readFile(new URL('../site/preferences.js', import.meta.url), 'utf8');
 const storageKey = 'idenflu-ui-preferences-v1';
-const defaults = { fontSize: 14, lineHeight: 22, spacing: 100, controlHeight: 36, radius: 0, fontFamily: 'pretendard', codeHighlight: 'subtle' };
-const custom = { fontSize: 16, lineHeight: 26, spacing: 125, controlHeight: 44, radius: 6, fontFamily: 'pretendard', codeHighlight: 'subtle' };
+const defaults = { fontSize: 14, lineHeight: 22, spacing: 100, controlHeight: 36, radius: 0, fontFamily: 'pretendard', codeHighlight: 'default' };
+const custom = { fontSize: 16, lineHeight: 26, spacing: 125, controlHeight: 44, radius: 6, fontFamily: 'pretendard', codeHighlight: 'default' };
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
 function engine({ stored, values = new Map(), blocked = {}, forced = false } = {}) {
@@ -97,8 +97,20 @@ test('previous default snapshots adopt 36px without losing colors or custom size
   assert.deepEqual(plain(engine({stored:JSON.stringify(customized)}).api.get()), customized);
   previous.api.set({controlHeight:38});
   const record = previous.storage.get(storageKey);
-  assert.equal(JSON.parse(record).defaultsVersion, 2);
+  assert.equal(JSON.parse(record).defaultsVersion, 3);
   assert.equal(engine({stored:record}).api.get().controlHeight, 38);
+});
+
+test('records saved before version 3 move from the Subtle default to Default', () => {
+  const colors = {light:{'--primary':'#2255aa'}};
+  for (const defaultsVersion of [undefined, 2]) {
+    const stored = JSON.stringify({...custom, codeHighlight:'subtle', colors, defaultsVersion});
+    assert.deepEqual(plain(engine({stored}).api.get()), {...custom, codeHighlight:'default', colors});
+  }
+  assert.equal(engine({stored:JSON.stringify({...custom, codeHighlight:'vivid', defaultsVersion:2})}).api.get().codeHighlight, 'vivid');
+  const app = engine();
+  app.api.set({codeHighlight:'subtle'});
+  assert.equal(engine({stored:app.storage.get(storageKey)}).api.get().codeHighlight, 'subtle');
 });
 
 test('strict partial updates ignore invalid types, unknown keys and inherited values', () => {
@@ -184,7 +196,7 @@ test('successful updates apply CSS, persist exact state and return exportable cu
   }
   assert.equal(app.styles.has('--radius-control'), false, 'the replaced radius name is not applied');
   assert.doesNotMatch(app.api.cssText(), /--radius-control/, 'the copied CSS has no replaced radius alias');
-  assert.deepEqual(JSON.parse(app.storage.get(storageKey)), { ...custom, defaultsVersion: 2 });
+  assert.deepEqual(JSON.parse(app.storage.get(storageKey)), { ...custom, defaultsVersion: 3 });
   assert.deepEqual(app.events.at(-1), { type: 'preferenceschange', detail: { values: custom, saved: true, reason: 'set' } });
   assert.equal(app.styles.get('--unrelated-property'), 'keep');
 });
@@ -661,7 +673,7 @@ test('a custom Primary moves the shared --focus in each theme, resets and pauses
     app.api.reset();
     assert.equal(app.styles.has('--focus'), false, 'reset removes the focus override');
     assert.doesNotMatch(app.api.cssText(), /--focus:/);
-    const record = JSON.stringify({ ...defaults, colors:{[theme]:{'--primary':'#6d28d9'}}, defaultsVersion:2 });
+    const record = JSON.stringify({ ...defaults, colors:{[theme]:{'--primary':'#6d28d9'}}, defaultsVersion:3 });
     const forced = engine({stored:record, forced:true});
     forced.theme(theme);
     assert.equal(forced.styles.has('--focus'), false, 'system colors keep Highlight in forced-colors mode');
@@ -681,5 +693,5 @@ test('code highlighting validates values, persists off and restores the docs sit
   }
   app.storageEvent({key:storageKey, newValue:JSON.stringify({codeHighlight:'vivid'})});
   assert.equal(app.api.get().codeHighlight, 'vivid');
-  assert.equal(app.api.reset().codeHighlight, 'subtle');
+  assert.equal(app.api.reset().codeHighlight, 'default');
 });

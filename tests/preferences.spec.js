@@ -3,8 +3,8 @@ const documents = require('../site/routes.json');
 const { C, h, renderToStaticMarkup } = require('./fixtures/package-style-cases.cjs');
 
 const storageKey = 'idenflu-ui-preferences-v1';
-const defaults = { fontSize: 14, lineHeight: 22, spacing: 100, controlHeight: 36, radius: 0, fontFamily: 'pretendard', codeHighlight: 'subtle' };
-const custom = { fontSize: 16, lineHeight: 26, spacing: 125, controlHeight: 44, radius: 6, fontFamily: 'pretendard', codeHighlight: 'subtle' };
+const defaults = { fontSize: 14, lineHeight: 22, spacing: 100, controlHeight: 36, radius: 0, fontFamily: 'pretendard', codeHighlight: 'default' };
+const custom = { fontSize: 16, lineHeight: 26, spacing: 125, controlHeight: 44, radius: 6, fontFamily: 'pretendard', codeHighlight: 'default' };
 const ranges = {
   fontSize: '#react-pref-fontSize',
   lineHeight: '#react-pref-lineHeight',

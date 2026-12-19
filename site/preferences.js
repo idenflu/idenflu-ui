@@ -3,9 +3,9 @@
   if (window.IdenfluPreferences) return;
 
   const storageKey = "idenflu-ui-preferences-v1";
-  const defaultsVersion = 2;
+  const defaultsVersion = 3;
   const root = document.documentElement;
-  const defaults = Object.freeze({ fontSize: 14, lineHeight: 22, spacing: 100, controlHeight: 36, radius: 0, fontFamily: "pretendard", codeHighlight: "subtle" });
+  const defaults = Object.freeze({ fontSize: 14, lineHeight: 22, spacing: 100, controlHeight: 36, radius: 0, fontFamily: "pretendard", codeHighlight: "default" });
   const validHighlight = value => ["default", "subtle", "vivid", false].includes(value);
   const fonts = Object.freeze([
     Object.freeze({ value: "pretendard", label: "Pretendard", family: '"Pretendard Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }),
@@ -288,6 +288,8 @@
       // Older snapshots stored the complete default size even when only colors changed.
       const previousDefaults = keys.every(key => !own(parsed, key) || parsed[key] === (key === 'controlHeight' ? 38 : defaults[key]));
       if (parsed.defaultsVersion === undefined && parsed.controlHeight === 38 && previousDefaults) parsed.controlHeight = defaults.controlHeight;
+      // Subtle was the code highlight default before version 3 and was saved with every change.
+      if (!(parsed.defaultsVersion >= 3) && parsed.codeHighlight === "subtle") parsed.codeHighlight = defaults.codeHighlight;
       return normalize(parsed);
     } catch { return null; }
   }

@@ -114,7 +114,7 @@ export function SiteSettings({ tooltipPlacement }: { tooltipPlacement?: 'bottom'
           <h3 id="site-code-title" className="site-preferences-section-title">코드 블록</h3>
           <CodeHighlightSelect label="구문 강조 스타일" value={values.codeHighlight}
             onChange={codeHighlight => window.IdenfluPreferences.set({codeHighlight})} />
-          <p className="site-preferences-hint">문서의 코드 예제에 적용합니다. 기본 스타일은 Subtle입니다.</p>
+          <p className="site-preferences-hint">문서의 코드 예제에 적용합니다. 기본 스타일은 Default입니다.</p>
         </section>
         <section aria-labelledby="site-layout-title">
           <h3 id="site-layout-title" className="site-preferences-section-title">크기·간격</h3>

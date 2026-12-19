@@ -15,7 +15,6 @@ export function CodeBlockExample() {
   return <CodeBlock
     code={${JSON.stringify(payload)}}
     language="json"
-    highlight="subtle"
     format="pretty"
     indentSize={4}
     copy
