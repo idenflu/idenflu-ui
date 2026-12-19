@@ -98,6 +98,11 @@ export const undeclaredTokens = [
   },
   {
     kind: "runtime",
+    reason: "DataGrid writes the measured width of its sticky start columns.",
+    names: ["--_data-grid-pinned-width"],
+  },
+  {
+    kind: "runtime",
     reason: "Grid and GridItem write each breakpoint value as an inline style.",
     pattern:
       /^--grid-(?:columns|row-gap|column-gap|align|justify|item-(?:column|row|align|justify))-(?:base|sm|md|lg|xl)$/,

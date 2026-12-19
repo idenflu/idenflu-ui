@@ -89,6 +89,17 @@
     }
   }
 
+  /* The grid measures its viewport and releases pinning while sticky columns leave no room. */
+  &[data-pinning="released"] .idsDataGrid-table {
+    & tbody :is(.idsDataGrid-pinned, .idsDataGrid-selectCell) {
+      position: static;
+    }
+
+    & thead :is(.idsDataGrid-pinned, .idsDataGrid-selectCell) {
+      inset-inline-start: auto !important;
+    }
+  }
+
   & :is(.idsDataGrid-pinned, .idsDataGrid-selectCell) {
     position: sticky;
     z-index: 1;
@@ -344,6 +355,16 @@
   max-width: 100%;
   overflow: auto;
   border-block: 1px solid var(--border);
+  /* Focus and scrollIntoView keep targets clear of the sticky start columns. */
+  scroll-padding-inline-start: var(--_data-grid-pinned-width, 0px);
+
+  .idsDataGrid-root[data-pinning="released"] > .idsDataGrid-viewport > & {
+    scroll-padding-inline-start: 0px;
+  }
+
+  @media (max-width: 600px) {
+    scroll-padding-inline-start: 0px;
+  }
 
   &:focus-visible {
     /* The transparent outline shows in forced colors, which drop box-shadow. */
