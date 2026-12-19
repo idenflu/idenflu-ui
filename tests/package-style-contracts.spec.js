@@ -1620,6 +1620,16 @@ test('Dialog and Drawer direct headers align copy and the close button with only
     await expect(header).toHaveCSS('display', 'flex');
     await expect(header).toHaveCSS('border-bottom-width', '1px');
     await expect(header.getByRole('heading', {level:2})).toHaveCSS('border-bottom-width', '0px');
+    // The app sets no color-scheme, so the browser's dialog color stays black; the title must follow --text.
+    const text = await dialog.evaluate(element => {
+      const probe = element.ownerDocument.createElement('span');
+      probe.style.color = 'var(--text)';
+      element.append(probe);
+      const value = getComputedStyle(probe).color;
+      probe.remove();
+      return value;
+    });
+    await expect(header.getByRole('heading', {level:2})).toHaveCSS('color', text);
     const layout = await header.evaluate(element => {
       const rect = node => {
         const {top, right, bottom, left, width, height} = node.getBoundingClientRect();

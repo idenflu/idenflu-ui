@@ -16,6 +16,8 @@
   border: none;
   border-radius: var(--control-radius);
   background: var(--surface-raised);
+  /* The UA dialog color is CanvasText, which stays black in the dark theme unless the app sets color-scheme. */
+  color: var(--text);
   box-shadow: var(--dialog-shadow, var(--shadow-dialog));
   overflow: auto;
   overscroll-behavior: contain;
