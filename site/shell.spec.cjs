@@ -68,7 +68,7 @@ test('overview lists the framework packages and links React to the installation 
   await expect(page.getByRole('region', {name:'패키지 설치 명령', exact:true})).toContainText('npm install @idenflu/idf-ui-react');
   await expect(page.getByRole('region', {name:'앱 진입점 코드', exact:true})).toContainText("import '@idenflu/idf-ui-react/styles.css';");
   await expect(page.locator('#previous-doc')).toHaveAttribute('href', '#/overview');
-  await expect(page.locator('#next-doc')).toHaveAttribute('href', '#/foundations/colors');
+  await expect(page.locator('#next-doc')).toHaveAttribute('href', '#/customization');
 });
 
 test('document search supports Korean aliases, Enter, Escape and the slash shortcut', { tag: '@mobile' }, async ({ page, isMobile }) => {

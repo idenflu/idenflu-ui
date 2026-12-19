@@ -15,6 +15,7 @@ export const publicAliases = {
   '@idenflu/idf-ui-react': resolve(packageRoot, 'dist/index.js'),
   '@idenflu/idf-ui-react/icons': resolve(packageRoot, 'dist/icons/index.js'),
   '@idenflu/idf-ui-react/package.json': resolve(packageRoot, 'package.json'),
+  '@idenflu/idf-ui-react/tokens.json': resolve(packageRoot, 'dist/tokens.json'),
 };
 export const browserAliases = {
   ...publicAliases,
@@ -25,7 +26,8 @@ export const publicTypePaths = {
   '@idenflu/idf-ui-react': [resolve(packageRoot, 'dist/index.d.ts')],
   '@idenflu/idf-ui-react/icons': [resolve(packageRoot, 'dist/icons/index.d.ts')],
   '@idenflu/idf-ui-react/package.json': [resolve(packageRoot, 'package.json')],
-  react: [resolve(packageModules, '@types/react')],
+  '@idenflu/idf-ui-react/tokens.json': [resolve(packageRoot, 'dist/tokens.json')],
+  react:[resolve(packageModules, '@types/react')],
   'react/*': [resolve(packageModules, '@types/react/*')],
   'react-dom': [resolve(packageModules, '@types/react-dom')],
   'react-dom/*': [resolve(packageModules, '@types/react-dom/*')],

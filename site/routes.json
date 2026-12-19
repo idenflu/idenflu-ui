@@ -14,6 +14,13 @@
     "searchTerms": "설치 시작하기 패키지 npm 레지스트리 GitHub Packages npmrc 인증 로그인 스타일 불러오기 테마 설정 data-theme color-scheme LocaleProvider ToastProvider Next.js JSON 캔버스 차트 tokens.json canvas chart install installation setup registry react"
   },
   {
+    "route": "customization",
+    "title": "Customization",
+    "group": "Getting started",
+    "description": "공통 스타일에서 개별 요소까지 스타일을 적용할 범위와 우선순위를 정합니다.",
+    "searchTerms": "스타일 오버라이드 재정의 커스터마이징 사용자 정의 브랜드 테마 덮어쓰기 CSS variables className classNames override"
+  },
+  {
     "route": "foundations/colors",
     "title": "Colors",
     "group": "Foundations",
@@ -28,11 +35,39 @@
     "searchTerms": "타이포그래피 타이포 폰트 글꼴 서체 글자 크기 글자 굵기 줄 간격 행간 제목 본문 캡션 폰트 토큰 font typeface typography font-size line-height"
   },
   {
+    "route": "foundations/spacing",
+    "title": "Spacing",
+    "group": "Foundations",
+    "description": "같은 그룹 안의 간격과 그룹 사이의 거리를 비교합니다.",
+    "searchTerms": "간격 여백 배율 패딩 토큰 space gap Grid margin padding"
+  },
+  {
     "route": "foundations/sizes",
     "title": "Sizes",
     "group": "Foundations",
     "description": "sm, md, lg 세 가지 크기로 높이와 패딩, 아이콘을 일관되게 관리합니다.",
     "searchTerms": "크기 사이즈 컨트롤 높이 패딩 여백 간격 간격 토큰 크기 토큰 size spacing space token"
+  },
+  {
+    "route": "foundations/border-radius",
+    "title": "Border & Radius",
+    "group": "Foundations",
+    "description": "영역 경계와 입력 테두리, 포커스 표시와 모서리 반경을 비교합니다.",
+    "searchTerms": "테두리 경계선 반경 라운드 둥글기 radius stroke focus"
+  },
+  {
+    "route": "foundations/elevation",
+    "title": "Elevation",
+    "group": "Foundations",
+    "description": "카드와 팝업, 모달을 표면과 그림자, 표시 순서로 구분합니다.",
+    "searchTerms": "높이 그림자 표면 레이어 쌓임 최상위 shadow z-index layer"
+  },
+  {
+    "route": "foundations/motion",
+    "title": "Motion",
+    "group": "Foundations",
+    "description": "전환 시간과 속도 곡선이 동작에 미치는 영향을 확인합니다.",
+    "searchTerms": "모션 움직임 줄이기 시간 곡선 애니메이션 reduced motion duration easing transition"
   },
   {
     "route": "foundations/icons",
@@ -89,6 +124,13 @@
     "group": "Components",
     "description": "복사·내보내기처럼 각각 실행하는 관련 동작을 하나의 테두리로 묶습니다.",
     "searchTerms": "버튼 그룹 동작형 액션 복사 내보내기 삭제 outline ButtonGroup"
+  },
+  {
+    "route": "foundations/tokens",
+    "title": "Design Tokens",
+    "group": "Foundations",
+    "description": "Web과 React에서 사용하는 토큰의 기본값, 현재 값과 참조 관계를 확인하고 복사합니다.",
+    "searchTerms": "디자인 토큰 변수 검색 복사 색상 간격 글자 크기 간격 토큰 CSS variables tokens.json space-06"
   },
   {
     "route": "components/buttons",

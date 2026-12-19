@@ -28,7 +28,7 @@ test('Korean font words and their English name find Typography first', () => {
 test('dark mode and token words find the related foundation documents', () => {
   assert.deepEqual(found('다크'), ['foundations/colors']);
   assert.deepEqual(found('색상 토큰'), ['foundations/colors']);
-  assert.deepEqual(found('토큰'), ['foundations/colors', 'foundations/typography', 'foundations/sizes']);
+  assert.deepEqual(found('토큰'), ['foundations/colors', 'foundations/typography', 'foundations/spacing', 'foundations/sizes', 'foundations/tokens']);
   assert.deepEqual(found('기초 스타일'), menu.filter(item => item.group === 'Foundations').map(item => item.route));
 });
 

@@ -146,6 +146,7 @@ export function App() {
 }`;
 
 const nextSteps = [
+  { href: "#/customization", title: "Customization", text: "앱, 영역, 컴포넌트와 내부 요소의 스타일 재정의" },
   { href: "#/foundations/colors", title: "Colors", text: "색상 토큰과 라이트·다크 테마" },
   { href: "#/components/buttons", title: "Buttons", text: "실행 예제와 속성으로 보는 첫 컴포넌트" },
   { href: "#/patterns/layout", title: "Layout", text: "사이드바와 페이지 헤더로 화면 구성" },

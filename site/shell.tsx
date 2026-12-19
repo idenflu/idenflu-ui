@@ -190,6 +190,18 @@ function resolveRoute() {
     ? { ...route, section: destinationSection }
     : notFoundRoute(location.hash.replace(/^#\/?/, ""));
 }
+/**
+ * Before the heading takes focus on a route change, a page may restore its own position,
+ * such as a list returning from one of its items. It cancels this event to do so.
+ */
+export const documentFocusRequestEvent = "documentfocusrequest";
+const pageRestoresFocus = (route: string) =>
+  !document.dispatchEvent(
+    new CustomEvent(documentFocusRequestEvent, {
+      cancelable: true,
+      detail: { route },
+    })
+  );
 const syncHash = (current: DocumentRoute) => {
   if (current.route === notFoundRouteId) return;
   const canonical = documentHref(current.route, current.section);
@@ -477,7 +489,7 @@ export function DocumentShell({
           nav.current.scrollTop -= viewport.top - bounds.top;
       }
       if (current.section) focusSection(current.section);
-      else if (moveFocus) focusHeading();
+      else if (moveFocus && !pageRestoresFocus(current.route)) focusHeading();
     });
     return () => cancelAnimationFrame(frame);
   }, [current.route, current.section]);

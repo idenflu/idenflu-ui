@@ -1,3 +1,9 @@
+import { DesignTokensDemos } from "./foundations/tokens/page";
+import { MotionDemos } from "./foundations/motion/page";
+import { ElevationDemos } from "./foundations/elevation/page";
+import { BorderRadiusDemos } from "./foundations/border-radius/page";
+import { SpacingDemos } from "./foundations/spacing/page";
+import { CustomizationPage } from "./getting-started/customization/page";
 import { OverviewPage } from "./getting-started/overview/page";
 import { InstallationPage } from "./getting-started/installation/page";
 import { ColorDemos, usage as colorDemosUsage } from "./foundations/colors/page";
@@ -59,11 +65,17 @@ import { EmptyStatePattern, usage as emptyStatePatternUsage } from "./patterns/e
 export const documentPages: Partial<Record<string, { Page: React.ComponentType; usage?: string; inlineUsage?: boolean }>> = {
   "overview": { Page: OverviewPage },
   "installation": { Page: InstallationPage },
+  "customization": { Page: CustomizationPage },
   "foundations/colors": { Page: ColorDemos, usage: colorDemosUsage },
   "foundations/typography": { Page: TypographyDemos, usage: typographyDemosUsage },
+  "foundations/spacing": { Page: SpacingDemos },
   "foundations/sizes": { Page: SizeDemos },
+  "foundations/border-radius": { Page: BorderRadiusDemos },
+  "foundations/elevation": { Page: ElevationDemos },
+  "foundations/motion": { Page: MotionDemos },
   "foundations/icons": { Page: IconsPage },
   "foundations/states": { Page: StateDemos },
+  "foundations/tokens": { Page: DesignTokensDemos },
   "components/buttons": { Page: ButtonDemos },
   "components/button-group": { Page: ButtonGroupDemos },
   "components/segmented": { Page: SegmentedDemos },

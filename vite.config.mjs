@@ -134,6 +134,7 @@ export default defineConfig({
     alias: [
       { find: '@idenflu/idf-ui-react/icons', replacement: resolve(pkg, 'src/icons/index.ts') },
       { find: '@idenflu/idf-ui-react/package.json', replacement: resolve(pkg, 'package.json') },
+      { find: '@idenflu/idf-ui-react/tokens.json', replacement: resolve(pkg, 'src/tokens.json') },
       { find: /^@idenflu\/idf-ui-react$/, replacement: resolve(pkg, 'src/index.ts') },
       ...['styles.css', ...Object.keys(documentStyleFiles)].map(name => ({
         find: `@idenflu/idf-ui-react/${name}`,
