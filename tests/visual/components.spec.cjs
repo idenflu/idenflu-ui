@@ -19,28 +19,145 @@ test.beforeAll(async () => {
   }));
 });
 
-test('representative components retain their reviewed appearance', async ({ page }, testInfo) => {
-  const errors=[];
+// Fixed data, the package font at two weights for every text including the sheet
+// headings, a 1080 × 1000 viewport at DPR 1 (playwright.visual.config.cjs) and
+// disabled animations keep runs comparable. No text falls back to system fonts,
+// which differ between macOS and Linux.
+async function mount(page, theme) {
+  const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/tests/fixtures/blank.html');
   // Public package entries only: optional normalize.css and the recommended styles.css.
-  await page.setContent(`<!doctype html><html lang="ko" data-theme="${testInfo.project.name}"><head><meta charset="utf-8">
+  await page.setContent(`<!doctype html><html lang="ko" data-theme="${theme}"><head><meta charset="utf-8">
     <link rel="stylesheet" href="/packages/react/dist/normalize.css">
     <link rel="stylesheet" href="/packages/react/dist/styles.css">
     <style>
       @font-face {font-family:VisualPretendard;src:url('/packages/react/assets/fonts/PretendardVariable.woff2');font-weight:400}
       @font-face {font-family:VisualPretendard;src:url('/packages/react/assets/fonts/PretendardVariable.woff2');font-weight:600}
       :root {--font-family-body:VisualPretendard,sans-serif}
-      #sheet {width:1000px;padding:28px;background:var(--canvas);color:var(--text)}
+      #sheet, #state-sheet {width:1000px;padding:28px;background:var(--canvas);color:var(--text);font-family:var(--font-family-body)}
       h1 {font-size:24px;line-height:32px;margin:0 0 24px} h2 {font-size:16px;line-height:24px;margin:0 0 16px}
       .sheet-header {display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px}
       .sheet-header h1 {margin:0 0 8px} .sheet-header p {margin:0;color:var(--text-secondary)}
       section+section {margin-top:28px} .row {display:flex;gap:12px;align-items:center;margin-bottom:12px}
       .fields {display:grid;grid-template-columns:1fr 1fr;gap:20px 24px}
-    </style></head><body><div id="fixture"></div></body></html>`);
+      .stack {display:grid;gap:12px;margin-bottom:16px}
+      .surface-row {display:flex;gap:24px;align-items:flex-start;min-height:180px} .surface-row > .idsCard-root {width:360px}
+      .popover-copy {margin:0}
+    </style></head><body><div id="fixture"></div><div id="states"></div></body></html>`);
   await page.addScriptTag({ content: script });
   await expect(page.getByRole('heading', {name:'컴포넌트 시각 기준'})).toBeVisible();
+  await expect(page.getByRole('heading', {name:'상태 시각 기준'})).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
+  return errors;
+}
+
+test('representative components retain their reviewed appearance', async ({ page }, testInfo) => {
+  const errors = await mount(page, testInfo.project.name);
   expect(errors).toEqual([]);
   await expect(page.locator('#sheet')).toHaveScreenshot('components.png');
 });
+
+test('semantic states, focus, errors and surfaces retain their reviewed appearance', async ({ page }, testInfo) => {
+  const errors = await mount(page, testInfo.project.name);
+  expect(errors).toEqual([]);
+  await expect(page.locator('#status-cues')).toHaveScreenshot('status-cues.png');
+  const controls = page.locator('#control-states');
+  await expect(controls).toHaveScreenshot('control-states.png');
+
+  // Keyboard focus, one control at a time.
+  for (const [name, target] of [['focus-button', controls.getByRole('button', {name:'저장', exact:true})], ['focus-field', controls.getByRole('textbox', {name:'설비명'})], ['focus-error-field', controls.getByRole('textbox', {name:'점검 주기'})]]) {
+    await target.focus();
+    await expect(target).toBeFocused();
+    expect(await target.evaluate(element => element.matches(':focus-visible'))).toBe(true);
+    await expect(controls).toHaveScreenshot(`${name}.png`);
+  }
+  await page.evaluate(() => document.activeElement.blur());
+
+  // The popup is in the top layer, so the section keeps room for it below the trigger.
+  const surfaces = page.locator('#surfaces');
+  await surfaces.scrollIntoViewIfNeeded();
+  await page.getByRole('button', {name:'점검 메모'}).click();
+  await expect(page.getByText('센서 교체 후 다시 측정합니다.')).toBeVisible();
+  await page.mouse.move(0, 0);
+  await expect(surfaces).toHaveScreenshot('surfaces.png');
+});
+
+// Reads pixels of viewport regions from a screenshot with the page's own canvas.
+async function regionPixels(page, rects) {
+  const png = await page.screenshot({ animations: 'disabled', caret: 'hide' });
+  return page.evaluate(async ({ data, rects }) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = new OffscreenCanvas(image.width, image.height);
+    const context = canvas.getContext('2d');
+    context.drawImage(image, 0, 0);
+    return rects.map(({ x, y, width, height }) => Array.from(context.getImageData(Math.round(x), Math.round(y), Math.round(width), Math.round(height)).data));
+  }, { data: png.toString('base64'), rects });
+}
+// Pixels that differ from the region's top-left pixel, the surface behind the mark.
+const markPixels = pixels => {
+  let count = 0;
+  for (let index = 0; index < pixels.length; index += 4)
+    if (Math.abs(pixels[index] - pixels[0]) + Math.abs(pixels[index + 1] - pixels[1]) + Math.abs(pixels[index + 2] - pixels[2]) > 96) count++;
+  return count;
+};
+const meanDifference = (a, b) => {
+  let total = 0;
+  for (let index = 0; index < a.length; index += 4) total += Math.abs(a[index] - b[index]) + Math.abs(a[index + 1] - b[index + 1]) + Math.abs(a[index + 2] - b[index + 2]);
+  return total / (a.length / 4);
+};
+
+const visionModes = [
+  { name: 'forced-colors', apply: page => page.emulateMedia({ forcedColors: 'active' }) },
+  ...['achromatopsia', 'protanopia', 'deuteranopia', 'tritanopia'].map(type => ({
+    name: type,
+    apply: async page => (await page.context().newCDPSession(page)).send('Emulation.setEmulatedVisionDeficiency', { type }),
+  })),
+];
+
+// Completion, warning, error and selection must not rely on hue alone: each keeps an icon,
+// text or check mark that stays visible without color.
+for (const mode of visionModes) {
+  test(`status cues stay distinguishable in ${mode.name}`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'light', 'Forced colors and vision simulation replace the theme colors.');
+    const errors = await mount(page, 'light');
+    expect(errors).toEqual([]);
+    const section = page.locator('#status-cues');
+    await section.evaluate(element => element.scrollIntoView({ block: 'start' }));
+    await mode.apply(page);
+
+    const alerts = page.locator('#status-cues .idsAlert-root');
+    await expect(alerts).toHaveCount(4);
+    expect(await alerts.locator('.idsAlert-title').allTextContents()).toEqual(['안내', '완료', '주의', '오류']);
+    const badges = page.locator('#status-cues > .row .idsBadge-root');
+    expect(await badges.allTextContents()).toEqual(['대기', '진행 중', '완료', '주의', '오류']);
+    const grid = page.getByRole('table', { name: '설비 점검' });
+    await expect(grid.getByRole('checkbox', { name: '컨베이어 B 라인 선택' })).toBeChecked();
+    await expect(grid.getByRole('checkbox', { name: '컨베이어 A 라인 선택' })).not.toBeChecked();
+    await expect(grid.getByRole('cell', { name: '완료' })).toBeVisible();
+
+    const icons = await alerts.locator('.idsAlert-icon').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
+    const checks = await Promise.all(['컨베이어 A 라인 선택', '컨베이어 B 라인 선택'].map(name =>
+      grid.getByRole('checkbox', { name }).evaluate(input => input.closest('.idsSelection-control').getBoundingClientRect().toJSON())));
+    const [info, success, warning, danger, unchecked, checked] = await regionPixels(page, [...icons, ...checks]);
+    for (const icon of [info, success, warning, danger]) expect(markPixels(icon)).toBeGreaterThan(20);
+    // Shapes differ, so the icons differ even where their colors do not.
+    for (const [a, b] of [[success, warning], [warning, danger], [success, danger], [info, danger]]) expect(meanDifference(a, b)).toBeGreaterThan(20);
+    expect(meanDifference(unchecked, checked)).toBeGreaterThan(20);
+    if (mode.name === 'forced-colors') {
+      // Box-shadow edges disappear in forced colors; every toolbar button keeps a drawn edge.
+      const buttons = page.locator('#status-cues .idsDataGrid-root .idsButton-root');
+      const edges = await buttons.evaluateAll(nodes => nodes.map(node => {
+        const { x, y, height } = node.getBoundingClientRect();
+        return { x, y: y + 4, width: 1, height: height - 8 };
+      }));
+      expect(edges.length).toBeGreaterThan(3);
+      const strips = await regionPixels(page, edges.map(edge => ({ ...edge, x: edge.x - 2, width: 4 })));
+      strips.forEach((strip, index) => expect(markPixels(strip)).toBeGreaterThan(edges[index].height / 2));
+    }
+
+    await testInfo.attach(`status-cues-${mode.name}.png`, { body: await section.screenshot({ animations: 'disabled', caret: 'hide' }), contentType: 'image/png' });
+  });
+}

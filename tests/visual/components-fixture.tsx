@@ -1,7 +1,7 @@
 // Visual regression sample. It uses only public package exports and is type
 // checked by tests/visual-fixture.test.mjs before screenshots are compared.
 import { createRoot } from 'react-dom/client';
-import { Badge, Button, DataGrid, DatePicker, NumberField, Select, TextField, TimePicker, type BadgeColor, type DataGridColumn } from '@idenflu/idf-ui-react';
+import { Alert, AlertDescription, AlertTitle, Badge, Button, Card, CardDescription, CardFooter, CardLabel, CardTitle, DataGrid, DatePicker, NumberField, Popover, Select, TextField, TimePicker, type AlertSeverity, type BadgeColor, type DataGridColumn } from '@idenflu/idf-ui-react';
 
 type Project = { id: string; name: string; status: string; owner: string };
 
@@ -15,6 +15,24 @@ const rows: Project[] = [
   { id: '2', name: '컴포넌트 가이드', status: '검토 중', owner: '이서연' },
 ];
 const badgeColors: BadgeColor[] = ['neutral', 'primary', 'success', 'warning', 'danger'];
+const alerts: { severity: AlertSeverity; title: string; description: string }[] = [
+  { severity: 'info', title: '안내', description: '점검은 매주 금요일 18시에 시작합니다.' },
+  { severity: 'success', title: '완료', description: '설비 점검 결과를 저장했습니다.' },
+  { severity: 'warning', title: '주의', description: '점검 기한이 3일 남았습니다.' },
+  { severity: 'danger', title: '오류', description: '센서 응답이 없어 점검을 완료하지 못했습니다.' },
+];
+const statusLabels: Record<BadgeColor, string> = { neutral: '대기', primary: '진행 중', success: '완료', warning: '주의', danger: '오류' };
+const selectionRows: Project[] = [
+  { id: '1', name: '컨베이어 A 라인', status: '완료', owner: '김민수' },
+  { id: '2', name: '컨베이어 B 라인', status: '주의', owner: '이서연' },
+  { id: '3', name: '포장 설비', status: '오류', owner: '박지훈' },
+];
+const statusColor: Record<string, BadgeColor> = { 완료: 'success', 주의: 'warning', 오류: 'danger' };
+const selectionColumns: DataGridColumn<Project>[] = [
+  { id: 'name', header: '설비', width: 450, accessor: row => row.name },
+  { id: 'status', header: '상태', width: 220, accessor: row => row.status, cell: row => <Badge color={statusColor[row.status]}>{row.status}</Badge> },
+  { id: 'owner', header: '담당자', width: 220, accessor: row => row.owner },
+];
 
 createRoot(document.getElementById('fixture')!).render(<main id="sheet">
   <header className="sheet-header">
@@ -33,4 +51,36 @@ createRoot(document.getElementById('fixture')!).render(<main id="sheet">
     <TimePicker label="알림 시간" defaultValue="09:30" disabled />
   </div></section>
   <section><h2>목록</h2><DataGrid label="프로젝트 목록" columns={columns} rows={rows} getRowId={row => row.id} pagination={false} searchable={false} /></section>
+</main>);
+
+// States that color changes affect most. Focus and open popups are set by the test.
+createRoot(document.getElementById('states')!).render(<main id="state-sheet">
+  <h1>상태 시각 기준</h1>
+  <section id="status-cues"><h2>의미별 상태</h2>
+    <div className="stack">{alerts.map(alert => <Alert key={alert.severity} severity={alert.severity}>
+      <AlertTitle>{alert.title}</AlertTitle><AlertDescription>{alert.description}</AlertDescription>
+    </Alert>)}</div>
+    <div className="row">{badgeColors.map(color => <Badge key={color} color={color}>{statusLabels[color]}</Badge>)}</div>
+    <DataGrid label="설비 점검" columns={selectionColumns} rows={selectionRows} getRowId={row => row.id} getRowLabel={row => row.name}
+      selectable defaultSelectedRowIds={['2']} selectionActions={<Button size="sm" variant="outline">점검 요청</Button>}
+      toolbarActions={<Button size="sm">설비 추가</Button>} pagination={false} searchable={false} />
+  </section>
+  <section id="control-states"><h2>기본, 포커스, 오류</h2>
+    <div className="row"><Button>저장</Button><Button variant="outline">취소</Button><Button color="danger" variant="outline">삭제</Button></div>
+    <div className="fields">
+      <TextField label="설비명" defaultValue="컨베이어 A 라인" />
+      <TextField label="점검 주기" defaultValue="0" error="1일 이상 입력하세요." />
+      <Select label="담당 팀" defaultValue="ops" options={[{ value: 'ops', label: '설비 운영' }, { value: 'qa', label: '품질 관리' }]} />
+      <NumberField label="허용 오차" defaultValue="120" unit="%" max="100" error="100% 이하로 입력하세요." />
+    </div>
+  </section>
+  <section id="surfaces"><h2>표면</h2>
+    <div className="surface-row">
+      <Card><CardLabel>설비</CardLabel><CardTitle>컨베이어 A 라인</CardTitle><CardDescription>다음 점검은 12월 23일입니다.</CardDescription>
+        <CardFooter><Button size="sm" variant="outline">상세 보기</Button></CardFooter></Card>
+      <Popover label="점검 메모" placement="bottom-start" trigger={<Button variant="outline">점검 메모</Button>}>
+        <p className="popover-copy">센서 교체 후 다시 측정합니다.</p>
+      </Popover>
+    </div>
+  </section>
 </main>);
