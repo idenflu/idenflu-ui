@@ -8,6 +8,7 @@ import { gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { annotatePureCalls } from '../scripts/pure-calls.mjs';
+import { compareSizeBudget, measureSizeSamples, readSizeBudget, sizeBudgetHint, writeSizeBudget } from './bundle-size.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -101,4 +102,21 @@ export const element = createElement(Button, { loading: false }, createElement(S
   assert.match(markup, /^<button[^>]+class="[^"]*\bidsButton-root\b/);
   assert.match(markup, /<svg[^>]+aria-label="검색"/);
   assert.match(markup, /검색<\/button>$/);
+});
+
+// The installed-package check (npm run test:package) compares the same samples with this budget.
+test('sample apps stay within their bundle size budget', async () => {
+  const results = await measureSizeSamples({ build, resolveDir: root, from: { js: './dist/index.js', css: './dist/styles.css' } });
+  const grammar = file => file.endsWith('dist/highlight-code.js');
+  assert.ok(results['code-block'].kept.some(grammar), 'a CodeBlock app keeps the grammar module');
+  assert.equal(results['code-block'].deferredGzip, 0, 'CodeBlock grammars load with the first screen');
+  assert.ok(results['code-block-route'].kept.some(grammar));
+  assert.deepEqual(results.styles.fonts.count, 1, 'styles.css emits one font file');
+  if (process.env.UPDATE_BUNDLE_SIZE === '1') {
+    await writeSizeBudget(results);
+    return;
+  }
+  const { report, failures } = compareSizeBudget(results, await readSizeBudget());
+  console.log(report.join('\n'));
+  assert.deepEqual(failures, [], `번들 크기 기준 초과\n${failures.join('\n')}\n${sizeBudgetHint}`);
 });

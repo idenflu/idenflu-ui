@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gzipSync } from 'node:zlib';
+import { compareSizeBudget, measureSizeSamples, readSizeBudget, sizeBudgetHint } from '../packages/react/tests/bundle-size.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const packageRoot = join(root, 'packages/react');
@@ -172,25 +172,28 @@ import {SearchIcon} from '@idenflu/idf-ui-react/icons';
 // Browser ESM, ES2022, minified, React external: compares what each app keeps.
 async function verifyTreeShaking(consumer, run) {
   const options = { minify: true, target: 'es2022', treeShaking: true, external: ['react', 'react-dom'] };
-  const apps = { button: ['Button'], form: ['Button', 'TextField', 'Select'], 'data-grid': ['DataGrid'] };
-  const results = {};
-  for (const [name, components] of Object.entries(apps)) {
-    const { outputs } = await bundleApp(consumer, `size-${name}`, `import {createElement} from 'react';
-import {${components.join(', ')}} from '@idenflu/idf-ui-react';
-(globalThis as any).app = [${components.map(component => `createElement(${component} as any, null, '저장')`).join(', ')}];
-`, options);
-    const js = outputs.find(output => output.file.endsWith('.js'));
-    const code = await readFile(js.file);
-    const modules = Object.entries(js.inputs).filter(([file, input]) => input.bytesInOutput && file.includes('node_modules/'))
-      .map(([file]) => file.split('node_modules/').at(-1).replace(/\/(?:dist|build|lib)\/.*$/, ''));
-    results[name] = { gzip: gzipSync(code).length, classes: new Set(code.toString().match(/\bids[A-Z][A-Za-z]*/g)), modules: [...new Set(modules)] };
-    console.log(`트리 셰이킹 ${name}: JS gzip ${results[name].gzip} B, 모듈 ${results[name].modules.join(', ')}, 클래스 ${[...results[name].classes].sort().join(' ')}`);
+  // Same samples and budget as packages/react/tests/tree-shaking.test.mjs, built from the installed package.
+  const results = await measureSizeSamples({ build: packageRequire('esbuild').build, resolveDir: consumer, from: { js: '@idenflu/idf-ui-react', css: '@idenflu/idf-ui-react/styles.css' } });
+  const grammar = file => file.endsWith('@idenflu/idf-ui-react/dist/highlight-code.js');
+  for (const [name, result] of Object.entries(results)) {
+    for (const file of result.inputs.filter(file => !file.startsWith('size-sample:'))) {
+      const path = relative(consumer, resolve(consumer, file));
+      assert.ok(!path.startsWith('..') && !isAbsolute(path), `size-${name}: bundle input stays in the installed consumer: ${file}`);
+    }
+    if (name === 'styles') continue;
+    const modules = Object.keys(result.modules).map(module => module.replace(/^(@idenflu\/idf-ui-react)\/.*$/, '$1'));
+    console.log(`트리 셰이킹 ${name}: JS gzip ${result.gzip} B, 모듈 ${[...new Set(modules)].join(', ')}, 클래스 ${result.classes.join(' ')}`);
   }
-  assert.deepEqual([...results.button.classes].sort(), ['idsButton', 'idsControl', 'idsSpinner'], 'a Button-only app keeps only Button and its spinner');
+  for (const name of ['button', 'form', 'data-grid']) assert.ok(!results[name].kept.some(grammar), `size-${name}: unused CodeBlock grammars are removed`);
+  assert.ok(results['code-block'].kept.some(grammar), 'a CodeBlock app keeps the grammar module');
+  assert.deepEqual(results.button.classes, ['idsButton', 'idsControl', 'idsSpinner'], 'a Button-only app keeps only Button and its spinner');
   for (const leaked of ['idsDatePicker', 'idsTimePicker', 'idsDialog', 'idsTree', 'idsDataGrid', 'idsToast']) {
-    assert.ok(!results.form.classes.has(leaked), `a small form app excludes ${leaked}`);
+    assert.ok(!results.form.classes.includes(leaked), `a small form app excludes ${leaked}`);
   }
   assert.ok(results.button.gzip < results.form.gzip && results.form.gzip < results['data-grid'].gzip, 'bundle size follows the imported components');
+  const { report, failures } = compareSizeBudget(results, await readSizeBudget());
+  console.log(`번들 크기 기준\n${report.join('\n')}`);
+  assert.deepEqual(failures, [], `번들 크기 기준 초과\n${failures.join('\n')}\n${sizeBudgetHint}`);
   // The tree-shaken output still renders with the installed React version.
   await bundleApp(consumer, 'button-ssr', `import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
