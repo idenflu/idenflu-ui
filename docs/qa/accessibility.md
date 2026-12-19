@@ -56,6 +56,22 @@ axe는 각 화면의 현재 상태만 검사합니다. 조작 뒤에 드러나�
 - [패턴 검사](../../site/patterns.spec.cjs)는 데이터 상태 예제에서 검색 초기화, 재시도, 샘플 데이터 불러오기 뒤에 초점이 `body`로 사라지지 않는지 확인합니다(#13).
 - [공개 스타일 검사](../../tests/package-style-contracts.spec.js)의 같은 행 검사는 Button, TextField, Select, NumberField를 글자 크기, 행간, 컨트롤 높이를 바꾼 설정에서 한 줄에 두고 높이, 글자 중심, 잘림, 키보드 포커스 표시를 비교합니다. Select 트리거 높이를 일부러 바꾼 빌드에서 실패하는지 확인했습니다.
 
+## 색 이외의 상태 단서
+
+2026-12-19에 [시각 비교 표본](../../tests/visual/README.md#색-이외의-상태-단서)의 의미별 Alert와 Badge, 선택 행이 있는 DataGrid를 라이트에서 확인했습니다. 강제 색상 모드는 Playwright의 `forcedColors: 'active'`, 색각 이상은 Chromium의 시각 결함 에뮬레이션입니다. macOS Chromium과 Playwright Linux 이미지에서 같은 검사가 통과했습니다.
+
+| 조건 | 완료·주의·오류 | 선택 |
+| --- | --- | --- |
+| 강제 색상 | Alert와 Badge의 배경이 사라집니다. Alert는 아이콘과 제목, Badge는 문구로 구분합니다. | 행 테두리가 강조되고 기본 체크박스의 체크 표시가 보입니다. |
+| achromatopsia | 배경이 모두 비슷한 회색이 됩니다. 아이콘 모양과 제목, Badge 문구로 구분합니다. | 체크 표시와 선택 행의 진한 배경으로 구분합니다. |
+| protanopia, deuteranopia | 완료·주의·오류 배경과 Badge가 비슷한 베이지 계열로 수렴합니다. 아이콘과 문구로 구분합니다. | 파란 체크박스와 행 배경이 유지됩니다. |
+| tritanopia | 안내는 청록, 주의와 오류는 분홍 계열로 가까워집니다. 아이콘과 문구로 구분합니다. | 체크 표시와 행 배경이 유지됩니다. |
+
+- **고친 결함** · 강제 색상 모드에서 Button과 IconButton의 가장자리가 사라져 글자만 남았습니다. 채움 버튼의 배경과 아웃라인 버튼의 `box-shadow`가 모두 제거되기 때문입니다. 강제 색상 모드에서만 `ButtonText` 1px outline을 그리고 비활성 버튼은 `GrayText`를 씁니다. 키보드 포커스는 기존대로 2px `Highlight`입니다. 시각 검사는 DataGrid 도구 모음 버튼 왼쪽 가장자리의 픽셀을, [공개 스타일 검사](../../tests/package-style-contracts.spec.js)는 계산된 outline을 확인하며 수정 전 빌드에서는 둘 다 실패했습니다.
+- **후속 검토** · 강제 색상 모드에서 Badge는 문구만 남아 주변 글자와 모양으로 구분되지 않습니다. 의미는 문구로 전달되므로 결함으로 분류하지 않았습니다. Segmented, Chip 등 `box-shadow`로 테두리를 그리는 다른 컨트롤은 이번에 확인하지 않았습니다.
+- **#20 참고** · 적록 색각 이상에서 완료·주의·오류의 색 차이가 거의 사라집니다. 색상을 조정할 때도 아이콘과 문구를 함께 두는 현재 구성을 유지해야 합니다.
+- **미확인** · Windows 고대비 테마별 팔레트와 실제 색각 이상 사용자의 판별은 확인하지 않았습니다.
+
 ## 2026-12-19 · Tree, Layout 링크, NumberField
 
 검토 환경은 macOS 27.0.1, Playwright 1.64.1의 Chromium 156.0.8078.4, axe-core 4.14.1입니다. [디자인 시스템 검토](design-system-review.md)에서 재현한 항목을 다룹니다.

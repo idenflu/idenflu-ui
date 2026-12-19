@@ -91,7 +91,7 @@ macOS 27에서 번들 Firefox가 `Could not find profile folder`로 시작하지
 
 ## 시각 회귀
 
-`npm run test:visual`은 공개 패키지의 헤더·버튼·반전 배지·입력·선택기·데이터그리드 대표 화면을 라이트와 다크에서 비교합니다. 표본 [`components-fixture.tsx`](../../tests/visual/components-fixture.tsx)는 공개 export만 사용하며, 루트 `npm test`의 `tests/visual-fixture.test.mjs`가 패키지 타입으로 검사하므로 공개 타입에 없는 props는 품질 CI에서도 실패합니다. 화면 비교는 빌드한 `dist/index.js`와 공개 `normalize.css`·`styles.css`만 사용하므로 실행 전 패키지만 빌드합니다. 현재 검토한 기준 이미지는 macOS(`darwin`)의 Chromium 2개이며, Linux CI 시각 검사는 아직 연결하지 않습니다.
+`npm run test:visual`은 공개 패키지의 대표 화면과 상태를 라이트와 다크에서 비교합니다. 헤더·버튼·반전 배지·입력·선택기·DataGrid에 더해 의미별 Alert·Badge, 선택 행이 있는 DataGrid, 버튼과 입력의 키보드 포커스·오류, Card와 열린 Popover의 표면을 촬영합니다. 표본 [`components-fixture.tsx`](../../tests/visual/components-fixture.tsx)는 공개 export만 사용하며, 루트 `npm test`의 `tests/visual-fixture.test.mjs`가 패키지 타입으로 검사하므로 공개 타입에 없는 props는 품질 CI에서도 실패합니다. 화면 비교는 빌드한 `dist/index.js`와 공개 `normalize.css`·`styles.css`만 사용하므로 실행 전 패키지만 빌드합니다. 기준 이미지는 품질 CI와 같은 Playwright Linux 이미지에서 만든 `linux`와 macOS의 `darwin`을 각각 7개씩 두 테마로 관리합니다. 같은 검사에서 강제 색상 모드와 색각 이상 시뮬레이션 네 가지를 적용해 완료·주의·오류·선택이 아이콘, 문구, 체크 표시로 구분되는지도 확인합니다.
 
 ```sh
 npm --prefix packages/react run build
@@ -100,17 +100,18 @@ npm run test:visual
 npm run test:visual -- --update-snapshots
 ```
 
-기준 이미지 비교는 같은 OS와 저장소에 고정된 Playwright·브라우저 버전에서 실행합니다. 다른 환경에서 기준 이미지가 없으면 검사가 실패합니다. 자동으로 승인하거나 기존 기준을 덮어쓰지 않습니다. 실패하면 `test-results/visual/`의 실제·기준·차이 이미지를 라이트·다크에서 열고 차이를 만든 커밋을 찾습니다. 컴포넌트 회귀는 코드를 고치고, 표본 변경이나 의도한 스타일 변경만 기준에 반영하며 허용 오차는 넓히지 않습니다. 갱신한 이미지를 다시 확인하고 변경 사유와 검토 환경을 커밋에 남깁니다. 상세 절차는 [시각 비교 기준](../../tests/visual/README.md)을 따릅니다. Linux 기준은 해당 환경에서 별도로 검토한 뒤 추가합니다.
+기준 이미지 비교는 같은 OS와 저장소에 고정된 Playwright·브라우저 버전에서 실행합니다. 다른 환경에서 기준 이미지가 없으면 검사가 실패합니다. 자동으로 승인하거나 기존 기준을 덮어쓰지 않습니다. 실패하면 `test-results/visual/`의 실제·기준·차이 이미지를 라이트·다크에서 열고 차이를 만든 커밋을 찾습니다. 컴포넌트 회귀는 코드를 고치고, 표본 변경이나 의도한 스타일 변경만 기준에 반영하며 허용 오차는 넓히지 않습니다. 갱신한 이미지를 다시 확인하고 변경 사유와 검토 환경을 커밋에 남깁니다. 상세 절차와 Linux 기준을 Docker에서 갱신하는 명령은 [시각 비교 기준](../../tests/visual/README.md)을 따릅니다. 기준이 없는 이미지는 실패하므로 새 이미지는 두 기준을 함께 만듭니다.
 
 ## 품질 CI
 
 [Design system quality](../../.github/workflows/quality.yml)는 `main` 푸시, `dev`·`main`을 대상으로 한 PR과 수동 실행에 같은 핵심 검사를 적용합니다. `dev` 푸시만으로는 실행되지 않습니다. PR을 열기 전에도 **Actions → Design system quality → Run workflow**에서 `dev`를 선택해 검사할 수 있습니다.
 
-작업은 `verify` 하나이며 같은 브랜치나 PR에 새 검사가 시작되면 이전 실행을 취소합니다. `main` 푸시의 검사가 성공해야 [Pages가 배포](deployment.md#github-pages-배포)되고, 패키지 게시는 `main` 푸시 또는 `main` 수동 실행의 성공만 인정합니다.
+작업은 `verify`와 `visual` 두 개이며 같은 브랜치나 PR에 새 검사가 시작되면 이전 실행을 취소합니다. 두 작업이 모두 성공해야 검사가 성공합니다. `main` 푸시의 검사가 성공해야 [Pages가 배포](deployment.md#github-pages-배포)되고, 패키지 게시는 `main` 푸시 또는 `main` 수동 실행의 성공만 인정합니다.
 
 - 저장소 정적 검사, React 타입, 루트·React·문서 사이트 단위 검사, 문서 사이트 빌드·타입과 API 표 검사를 실행합니다. 패키지 단위 검사는 사이트 빌드가 생성한 공개 패키지로 `test:unit`을 실행하고 표본 앱의 번들 크기 기준도 비교합니다.
 - Chromium에서 배포본의 문서 검색, Select 조작, 테마 전환·복원, 320px 메뉴와 가로 넘침을 검사합니다. 공개 스타일의 Button, TextField·NumberField, Select, DropdownMenu, Dialog·Drawer, DataGrid, Popover도 확인합니다.
 - [핵심 검사 설정](../../playwright.smoke.config.cjs)은 `@smoke`를 데스크톱에서, `@smokeMobile`을 320px에서 실행합니다. 실패 시 브라우저 보고서와 추적 파일을 7일간 보관합니다.
+- `visual` 작업은 `mcr.microsoft.com/playwright:v1.64.1-noble` 컨테이너에서 패키지를 빌드하고 `npm run test:visual`을 `baselines/linux/`와 비교합니다. 실패하면 실제·기준·차이 이미지와 보고서를 `visual-diff` 아티팩트로 7일간 보관합니다.
 - 아래 전체 브라우저 검사는 로컬 검사로 유지합니다. 별도 전체 검사 워크플로나 정기 실행은 없습니다.
 
 저장소 루트에서 CI의 핵심 브라우저 검사를 재현할 수 있습니다. 빌드된 파일을 제공하는 정적 서버가 자동으로 실행됩니다.
@@ -125,12 +126,11 @@ npm run test:smoke
 
 | 검사 | 명령 | 테스트 수 | 실행 위치 |
 | --- | --- | --- | --- |
-| 기본 브라우저 회귀 | `npm run test:browser` | 321 | 로컬 |
+| 기본 브라우저 회귀 | `npm run test:browser` | 322 | 로컬 |
 | 문서 사이트 회귀 | `npx playwright test --config site/playwright.config.cjs` | 684 | 로컬 |
 | 브라우저 엔진 호환 | `npm run test:compat` | 15 | 로컬 |
-| 시각 회귀 | `npm run test:visual` | 2 | 로컬 macOS |
 
-CI 러너(`ubuntu-latest`)에서 통과를 확인한 검사만 CI에 추가합니다. 위 검사는 macOS에서만 검증했고, Linux의 글꼴·렌더링·타이밍 차이로 실패하면 관련 없는 PR과 Pages 배포까지 막으므로 확인 전에는 연결하지 않습니다. 시각 회귀의 기준 이미지는 `darwin`만 있어 Linux에서는 비교할 기준이 없습니다. Linux 기준 이미지는 Linux에서 생성하고 [시각 비교 기준](../../tests/visual/README.md)대로 검토한 뒤 추가합니다.
+CI 러너(`ubuntu-latest`)에서 통과를 확인한 검사만 CI에 추가합니다. 위 검사는 macOS에서만 검증했고, Linux의 글꼴·렌더링·타이밍 차이로 실패하면 관련 없는 PR과 Pages 배포까지 막으므로 확인 전에는 연결하지 않습니다. 시각 회귀는 아래 방식으로 Linux 기준을 만들고 반복 실행을 확인한 뒤 `visual` 작업으로 추가했습니다.
 
 CI에 추가하기 전에 저장소의 Playwright와 같은 버전의 [공식 Linux 이미지](https://playwright.dev/docs/docker)에서 실행합니다. 호스트의 `node_modules`를 Linux용으로 덮어쓰지 않도록 소스를 컨테이너 안에 복사합니다.
 
