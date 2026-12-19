@@ -53,6 +53,34 @@ npm run test:react-compat -- --react=19.2.0
 
 문서 탐색은 `#/components/data-grid?section=data-grid-props-title`처럼 문서와 섹션이 함께 있는 주소를 검사합니다. `document-navigation.spec.cjs`는 모든 문서의 목차 대상이 하나뿐인지, 화면 조정을 키운 320px·태블릿에서도 이동한 제목이 고정 헤더 아래에 보이는지, 첫 Tab의 본문 바로가기와 시각적으로 숨긴 표 설명을 검사합니다. 목차 클릭·새 탭·직접 열기·새로고침·뒤로/앞으로 이동에서 제목 포커스와 문서 상태를 확인하고, 모바일에서는 기본 접힘과 키보드 탐색을 확인합니다. 없는 문서는 요청 주소에서 안내하고, 없는 섹션은 해당 문서를 계속 사용할 수 있어야 합니다.
 
+## 접근성 자동 검사
+
+[axe-core](https://github.com/dequelabs/axe-core)를 두 범위로 나눠 실행합니다. 결과를 분류하는 기준과 예외는 [`tests/axe.cjs`](../../tests/axe.cjs)에서 함께 관리합니다.
+
+| 범위 | 검사 | 대상 |
+| --- | --- | --- |
+| 공개 패키지 | [`tests/accessibility.spec.js`](../../tests/accessibility.spec.js) | 빌드한 `dist/`와 `styles.css`만 불러온 대표 컴포넌트, 날짜·시간 선택과 Select, MultiSelect, Dialog를 연 상태 |
+| 문서 사이트 | [`site/accessibility.spec.cjs`](../../site/accessibility.spec.cjs) | `routes.json`의 모든 문서를 문서 틀까지 포함해 첫 화면 상태로 검사 |
+
+두 검사 모두 라이트·다크·320px 모바일에서 실행합니다. 실패하면 규칙별로 대상 요소를 출력하고, 문서 사이트 검사는 같은 규칙에 걸린 경로를 묶어 공통 문서 틀이나 공유 예제의 문제가 한 항목으로 보이게 합니다.
+
+- **위반** · 예외에 해당하지 않으면 실패합니다.
+- **검토한 예외** · `axeExceptions`에 규칙, 사유, 대상을 판별하는 조건과 해당 검사 범위를 적습니다. 범위 안에서 더 이상 일치하는 요소가 없는 예외는 실패로 보고하므로 마크업이 바뀌면 예외를 지웁니다.
+- **수동 검토** · axe가 배경을 계산하지 못한 `color-contrast` 미완료 결과만 실패에서 제외하고 사유별 개수를 테스트 주석으로 남깁니다. 다른 규칙의 미완료 결과는 실패로 처리합니다.
+
+현재 예외와 사유, 수동 검토 개수는 [접근성 검토 기록](../qa/accessibility.md#axe-core-자동-검사)에 있습니다. 예외를 추가할 때는 WCAG 기준이나 화면 맥락으로 결함이 아님을 설명할 수 있어야 하며, 고칠 수 있는 결과는 컴포넌트나 예제를 수정합니다.
+
+공통 컨트롤 배치는 `tests/package-style-contracts.spec.js`의 같은 행 검사에서 Button, TextField, Select, NumberField를 한 줄에 둡니다. 기본값, 글자 크기 18px·12px, 행간 32px·18px, 컨트롤 높이 48px·32px를 하나씩 적용하고 한글, 영문, 단위가 있는 금액의 높이·위쪽 위치·글자 중심, 잘림, 키보드 포커스 표시를 라이트·다크에서 비교합니다.
+
+```sh
+npm --prefix packages/react run build
+npx playwright test tests/accessibility.spec.js
+npx playwright test --config site/playwright.config.cjs site/accessibility.spec.cjs
+npx playwright test tests/package-style-contracts.spec.js -g "share a row"
+```
+
+axe 검사는 자동으로 찾을 수 있는 규칙만 다룹니다. 스크린리더 낭독, 음성 입력, 물리적 터치 조작과 상호작용 뒤의 상태는 [접근성 검토 기록](../qa/accessibility.md)에 확인 여부를 따로 남깁니다.
+
 ## 브라우저 엔진과 React 호환성
 
 `npm run test:compat`는 Chromium·Firefox·WebKit에서 핵심 시나리오 5개씩, 총 15개를 실행합니다. 범위는 네이티브 Dialog 안의 선택·달력·시간·중첩 팝업 닫기와 포커스 복원, 스크롤 컨테이너와 모달 안의 팝업 가려짐, Select 폼 초기화, 일시 선택 확정·취소, 역전된 일시 범위 검증입니다. 전체 문서 사이트 검사는 Chromium에서 계속 실행합니다.
@@ -97,8 +125,8 @@ npm run test:smoke
 
 | 검사 | 명령 | 테스트 수 | 실행 위치 |
 | --- | --- | --- | --- |
-| 기본 브라우저 회귀 | `npm run test:browser` | 317 | 로컬 |
-| 문서 사이트 회귀 | `npx playwright test --config site/playwright.config.cjs` | 666 | 로컬 |
+| 기본 브라우저 회귀 | `npm run test:browser` | 321 | 로컬 |
+| 문서 사이트 회귀 | `npx playwright test --config site/playwright.config.cjs` | 684 | 로컬 |
 | 브라우저 엔진 호환 | `npm run test:compat` | 15 | 로컬 |
 | 시각 회귀 | `npm run test:visual` | 2 | 로컬 macOS |
 
