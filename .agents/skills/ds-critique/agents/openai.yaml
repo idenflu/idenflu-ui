@@ -1,0 +1,4 @@
+interface:
+  display_name: "디자인 시스템 시각 평가"
+  short_description: "실제 화면의 위계와 비례를 평가하고 유지할 점과 개선 순서를 제안합니다"
+  default_prompt: "$ds-critique Table에서 행별 금액과 합계를 쉽게 구분할 수 있는지 위계와 간격을 중심으로 평가해줘."

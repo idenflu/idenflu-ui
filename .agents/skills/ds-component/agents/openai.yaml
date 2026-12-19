@@ -1,4 +1,4 @@
 interface:
   display_name: "디자인 시스템 컴포넌트 개발"
-  short_description: "공개 API와 기존 동작을 지키며 컴포넌트를 구현하고 검증합니다"
+  short_description: "컴포넌트 기능과 디자인을 구현하고 기존 사용처의 호환성을 검증합니다"
   default_prompt: "$ds-component Table에 숫자 정렬 옵션을 추가하고 기존 사용처와 호환되는지 검증해줘."

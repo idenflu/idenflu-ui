@@ -6,7 +6,8 @@
 
 | 작업 | Codex에서 요청하는 예 |
 | --- | --- |
-| [검수](../../.agents/skills/ds-audit/SKILL.md) | `$ds-audit Dialog의 닫기 버튼이 패키지와 문서 중 어디서 깨지는지 확인해줘.` |
+| [구현 검수](../../.agents/skills/ds-audit/SKILL.md) | `$ds-audit Dialog의 닫기 버튼이 패키지와 문서 중 어디서 깨지는지 확인해줘.` |
+| [시각 평가](../../.agents/skills/ds-critique/SKILL.md) | `$ds-critique Table의 ‘금액과 날짜’ 예제에서 행별 금액과 합계를 쉽게 구분할 수 있는지 위계와 간격을 중심으로 평가해줘.` |
 | [개발](../../.agents/skills/ds-component/SKILL.md) | `$ds-component Table에 숫자 정렬 옵션을 추가하고 DataGrid에 미치는 영향도 검증해줘.` |
 | [문서](../../.agents/skills/ds-docs/SKILL.md) | `$ds-docs Avatar 복사 코드와 실행 예제, API 표를 맞춰줘.` |
 | [시안](../../.agents/skills/ds-ideate/SKILL.md) | `$ds-ideate Table 헤더와 합계 행 시안 3개를 같은 데이터로 비교해줘.` |
@@ -14,9 +15,13 @@
 
 Claude Code에서는 같은 이름 앞에 `/`를 붙입니다. 예를 들어 `/ds-audit Dialog의 닫기 버튼을 검수해줘`로 요청합니다.
 
+각 스킬은 독립적으로 쓸 수 있습니다. 같은 작업을 이어갈 때는 앞서 확인한 문제와 유지할 요소, 적용 범위를 다음 요청에 활용하세요.
+
+예를 들어 표의 합계가 눈에 잘 띄는지 평가할 때는 `ds-critique`를 씁니다. 숫자 정렬을 유지하면서 합계를 강조하는 시안은 `ds-ideate`로 비교합니다. 선택한 시안을 Table 기본 스타일에 적용할 때는 `ds-component`를 쓰고, 좁은 화면에서 합계가 잘리는지 확인할 때는 `ds-audit`을 씁니다.
+
 ## 작업 설정
 
-검수·개발·문서·시안 스킬은 [설정 조회 도구](../../scripts/design-system.mjs)로 저장소 루트의 [design-system.json](../../design-system.json)을 읽습니다. 저장소 루트에서 실행합니다.
+검수·시각 평가·개발·문서·시안 스킬은 [설정 조회 도구](../../scripts/design-system.mjs)로 저장소 루트의 [design-system.json](../../design-system.json)을 읽습니다. 저장소 루트에서 실행합니다.
 
 ```sh
 node scripts/design-system.mjs

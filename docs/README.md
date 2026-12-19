@@ -8,7 +8,7 @@
 | --- | --- |
 | [프로젝트 적용](guides/consumer-guide.md) | CSS 변수·`classNames` 스타일 조정, 폼 연결, 이전 HTML API에서 전환 |
 | [문서 사이트](guides/site-guide.md) | 문서 탐색·검색, 테마와 화면 조정 사용 |
-| [디자인 시스템 스킬](guides/design-system-skills.md) | 컴포넌트 검수·개발·문서·시안·앱 적용과 작업 설정 |
+| [디자인 시스템 스킬](guides/design-system-skills.md) | 컴포넌트 검수·시각 평가·개발·문서·시안·앱 적용과 작업 설정 |
 
 ## API 참조 · `reference/`
 
