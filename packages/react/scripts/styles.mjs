@@ -20,6 +20,7 @@ export const componentStyles = [
   "src/components/text-area/text-area.css",
   "src/components/select/select.css",
   "src/components/selection/selection.css",
+  "src/components/selection/selection-group.css",
   "src/components/segmented/segmented.css",
   "src/components/tabs/tabs.css",
   "src/components/badge/badge.css",

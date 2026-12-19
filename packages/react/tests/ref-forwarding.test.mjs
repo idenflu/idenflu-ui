@@ -39,6 +39,8 @@ const cases = [
   ['Slider', { 'aria-label': '음량' }, 'input[type="range"]', 'HTMLInputElement'],
   ['FileUpload', { label: '첨부 파일' }, 'input[type="file"]', 'HTMLInputElement'],
   ['Segmented', { label: '보기', options: [{ value: 'a', label: '목록' }] }, '.idsSegmented-root', 'HTMLDivElement'],
+  ['CheckboxGroup', { label: '알림 채널', children: h(UI.Checkbox, { label: '이메일', value: 'email' }) }, 'fieldset.idsSelectionGroup-root', 'HTMLFieldSetElement'],
+  ['RadioGroup', { label: '점검 주기', children: h(UI.Radio, { label: '매일', value: 'daily' }) }, 'fieldset.idsSelectionGroup-root', 'HTMLFieldSetElement'],
   ['Tabs', { label: '탭', items: [{ value: 'a', label: '개요', content: '내용' }] }, '.idsTabs-root', 'HTMLDivElement'],
   ['Alert', { children: '알림' }, '.idsAlert-root', 'HTMLDivElement'],
   ['AlertTitle', { children: '제목' }, 'strong.idsAlert-title', 'HTMLElement'],

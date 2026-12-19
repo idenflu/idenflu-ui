@@ -2,6 +2,7 @@ import { useControlSize } from "../../shared/control-size";
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import type { Size } from "../../shared/types";
+import { SelectionGroupContext } from "./selection-group-context";
 
 /**
  * Classes added to the inner elements of Checkbox, Radio and Switch after the
@@ -67,6 +68,24 @@ export function SelectionField({
   const generatedId = React.useId();
   const inputId = id ?? generatedId;
   const descriptionId = description != null && `${generatedId}-description`;
+  // A CheckboxGroup reaches Checkbox and Switch, a RadioGroup reaches Radio.
+  const context = React.useContext(SelectionGroupContext);
+  const group =
+    context && (context.kind === "radio") === (kind === "radio")
+      ? context
+      : null;
+  const itemValue = inputProps.value == null ? "on" : String(inputProps.value);
+  // A group that owns the selection checks the item by its value.
+  const groupSelection = group?.isSelected
+    ? {
+        checked: group.isSelected(itemValue),
+        defaultChecked: undefined,
+        onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
+          inputProps.onChange?.(event);
+          group.onSelectedChange?.(itemValue, event.currentTarget.checked);
+        },
+      }
+    : null;
 
   return (
     <div
@@ -82,6 +101,9 @@ export function SelectionField({
         <span className="idsSelection-control">
           <input
             {...inputProps}
+            name={inputProps.name ?? group?.name}
+            required={inputProps.required ?? group?.required}
+            {...groupSelection}
             ref={inputRef}
             id={inputId}
             type={kind === "radio" ? "radio" : "checkbox"}

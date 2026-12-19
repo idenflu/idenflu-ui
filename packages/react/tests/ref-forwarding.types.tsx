@@ -4,7 +4,7 @@ import {
   Card, CardTitle, CardDescription, CardLabel, CardFooter, Badge, BadgeAnchor, Avatar, Icon, Skeleton,
   Pagination, Tooltip, Popover, DropdownMenu, DropdownMenuItem, DropdownMenuDivider, CodeBlock, Toast,
   Stepper, CircleProgress, SegmentedProgress, List, ListItem, SelectableList, DataGrid, DataGridCellEditor,
-  Spinner, Tree, Slides, SlideTitle, SlideDescription, DataState,
+  Spinner, Tree, Slides, SlideTitle, SlideDescription, DataState, CheckboxGroup, RadioGroup, Checkbox, Radio,
 } from '../dist/index.js';
 
 const noop = () => {};
@@ -20,6 +20,8 @@ const element = React.createRef<HTMLElement>();
 <Slider ref={input} aria-label="음량" />;
 <FileUpload ref={input} label="첨부 파일" />;
 <Segmented ref={div} label="보기" options={[{ value: 'a', label: '목록' }]} />;
+<CheckboxGroup ref={React.createRef<HTMLFieldSetElement>()} label="알림 채널"><Checkbox label="이메일" value="email" /></CheckboxGroup>;
+<RadioGroup ref={React.createRef<HTMLFieldSetElement>()} label="점검 주기"><Radio label="매일" value="daily" /></RadioGroup>;
 <Tabs ref={div} label="탭" items={[{ value: 'a', label: '개요', content: '내용' }]} />;
 <Alert ref={div}>알림</Alert>;
 <AlertTitle ref={element}>제목</AlertTitle>;
@@ -81,6 +83,8 @@ type Row = { id: string; name: string };
 <Slider ref={div} aria-label="음량" />;
 // @ts-expect-error Dialog forwards to a dialog element.
 <Dialog ref={span} open={false} onOpenChange={noop} />;
+// @ts-expect-error RadioGroup forwards to a fieldset, not a div.
+<RadioGroup ref={div} label="점검 주기"><Radio label="매일" value="daily" /></RadioGroup>;
 // @ts-expect-error Tree forwards to a div, not a span.
 <Tree ref={span} label="메뉴" items={[]} />;
 // @ts-expect-error DataState items still follow the item type.

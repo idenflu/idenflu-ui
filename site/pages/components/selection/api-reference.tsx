@@ -7,7 +7,7 @@ export function APIReference() {
       id="selection-api"
       numbered={false}
       title="Checkbox / Radio / Switch API"
-      description={"Checkbox, Radio, Switch는 네이티브 input을 사용합니다. 같은 name을 사용하는 Radio는 한 그룹으로 선택됩니다. 개별 error 속성은 없으며 오류는 묶음을 감싼 fieldset 단위로 표시합니다."}
+      description={"Checkbox, Radio, Switch는 네이티브 input을 사용합니다. 같은 name을 사용하는 Radio는 한 그룹으로 선택됩니다. 개별 error 속성은 없으며 필수 여부와 오류는 CheckboxGroup·RadioGroup에 지정합니다."}
     >
       <ReferenceTable
         label="Checkbox / Radio / Switch 속성"
@@ -37,6 +37,55 @@ export function APIReference() {
   );
 }
 
+export function GroupAPIReference() {
+  return (
+    <Section
+      id="selection-group-api"
+      numbered={false}
+      title="CheckboxGroup / RadioGroup API"
+      description={"항목을 fieldset으로 묶고 label을 legend로 표시해 묶음의 접근 가능한 이름으로 사용합니다. CheckboxGroup은 Checkbox와 Switch를, RadioGroup은 Radio를 받으며 다른 종류의 항목에는 name·required·선택값을 전달하지 않습니다. value·defaultValue·onValueChange 중 하나를 지정하면 묶음이 항목의 value로 선택 상태를 정하고, 모두 생략하면 항목의 checked·onChange를 그대로 사용합니다."}
+    >
+      <ReferenceTable
+        label="CheckboxGroup / RadioGroup 속성"
+        contracts={["CheckboxGroup", "RadioGroup"]}
+        rows={[
+          ["label", "필수", "묶음 제목입니다. legend로 표시하고 aria-labelledby로 묶음의 접근 가능한 이름이 됩니다."],
+          ["children", "필수", "묶을 Checkbox·Switch 또는 Radio입니다. 설명 문구는 helperText나 항목의 description을 사용합니다."],
+          ["name", "undefined", "name을 지정하지 않은 항목에 전달할 제출 이름입니다. 항목의 name이 우선합니다. RadioGroup에서 생략하면 방향키 이동을 위해 생성한 이름을 공유하므로, 폼으로 제출할 때는 지정합니다."],
+          ["required", "false", "제목 옆에 필수 표시를 추가합니다. RadioGroup은 aria-required와 Radio의 네이티브 required를, CheckboxGroup은 필수 표시를 묶음 설명으로 연결합니다. 체크박스 묶음의 최소 선택 검증은 앱에서 error로 표시합니다."],
+          ["disabled", "false", "fieldset을 비활성화해 모든 항목의 조작과 제출을 막습니다."],
+          ["helperText", "undefined", "항목 아래의 도움말입니다. aria-describedby로 묶음에 연결하며, 항목에는 각자의 description만 연결합니다."],
+          ["error", "undefined", "항목 아래의 오류 문구입니다. 묶음을 aria-invalid로 표시하고 설명으로 연결하며, 선택하지 않은 항목의 테두리를 오류 색으로 바꿉니다. undefined, null, 불리언 값과 빈 문자열은 오류가 없는 것으로 봅니다."],
+          ["aria-invalid", "undefined", "error 문구 없이 묶음을 오류 상태로 표시합니다. 오류 문구를 다른 곳에 둘 때 aria-describedby와 함께 사용합니다."],
+          ["aria-describedby", "undefined", "묶음 설명으로 함께 연결할 외부 요소 ID입니다. helperText·error보다 앞에 연결합니다."],
+          ["orientation", "vertical", "vertical은 항목을 세로로 쌓습니다. horizontal은 한 줄에 놓고 줄이 모자라면 다음 줄로 넘기며, 한 줄보다 긴 라벨은 항목 안에서 줄바꿈합니다."],
+          ["size", "상위 컨트롤 크기", "항목의 sm·md·lg 크기와 클릭 영역 높이입니다. 항목의 size가 우선합니다."],
+          ["hideLabel", "false", "제목을 화면에서 숨기고 묶음의 접근 가능한 이름으로 유지합니다."],
+          ["className", "undefined", "제목·항목·문구를 감싼 fieldset(.idsSelectionGroup-root)에 클래스를 추가합니다."],
+          ["classNames", "undefined", "label은 제목, helperText는 도움말, error는 오류 문구에 기본 클래스 뒤로 클래스를 추가합니다."],
+          ["ref", "undefined", "fieldset 요소를 가리킵니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="CheckboxGroup 선택값"
+        contracts="CheckboxGroup"
+        rows={[
+          ["value / defaultValue", "undefined", "선택한 항목의 value 목록입니다. value는 제어 상태, defaultValue는 비제어 상태의 처음 목록이며 폼을 초기화하면 처음 목록으로 돌아갑니다."],
+          ["onValueChange", "undefined", "항목을 선택하거나 해제하면 새 value 목록을 전달합니다. 목록은 선택한 순서를 따릅니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="RadioGroup 선택값"
+        contracts="RadioGroup"
+        rows={[
+          ["value / defaultValue", "undefined", "선택한 Radio의 value입니다. null은 선택하지 않은 상태입니다. 폼을 초기화하면 defaultValue로 돌아갑니다."],
+          ["onValueChange", "undefined", "다른 Radio를 선택하면 그 value를 전달합니다."],
+        ]}
+      />
+    </Section>
+  );
+}
+
 export function KeyboardReference() {
   return (
     <Section
@@ -50,7 +99,7 @@ export function KeyboardReference() {
         rows={[
           ["Tab / Shift+Tab", "입력", "이동", "다음·이전 컨트롤로 이동합니다. 같은 name의 Radio 그룹은 한 번에 지나가며, 선택한 Radio에 포커스합니다. 비활성 입력은 건너뜁니다."],
           ["Space", "입력", "전환·선택", "Checkbox와 Switch는 선택 상태를 바꾸고 onChange를 호출합니다. Radio는 포커스한 항목을 선택합니다. Switch는 role=\"switch\"인 체크박스 입력입니다."],
-          ["방향키", "Radio 그룹", "이동·선택", "같은 name의 이전·다음 Radio로 이동하며 선택합니다. 비활성 Radio는 건너뜁니다."],
+          ["방향키", "Radio 그룹", "이동·선택", "같은 name의 이전·다음 Radio로 이동하며 선택합니다. 비활성 Radio는 건너뜁니다. RadioGroup은 안의 Radio에 같은 name을 전달합니다."],
         ]}
       />
     </Section>

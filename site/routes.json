@@ -235,7 +235,7 @@
     "title": "Selection controls",
     "group": "Components",
     "description": "복수 선택, 단일 선택, 켜고 끄기를 명확하게 구분합니다.",
-    "searchTerms": "체크박스 라디오 토글 스위치 checkbox radio switch"
+    "searchTerms": "체크박스 라디오 토글 스위치 묶음 그룹 필수 오류 가로 배치 checkbox radio switch fieldset CheckboxGroup RadioGroup"
   },
   {
     "route": "components/skeleton",

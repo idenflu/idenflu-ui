@@ -1,6 +1,6 @@
-import { Grid, DatePicker, NumberField, Radio, Select, Switch } from "@idenflu/idf-ui-react";
+import { Grid, DatePicker, NumberField, Radio, RadioGroup, Select, Switch } from "@idenflu/idf-ui-react";
 import { Section } from "../../../../components/Section";
-import { fieldLabel, FormActions, FormResult, GroupError, integerIssue, textValue, usePatternForm } from "../shared";
+import { FormActions, FormResult, integerIssue, textValue, usePatternForm } from "../shared";
 
 function validDate(text:string) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text); if (!match) return false;
@@ -17,7 +17,7 @@ export function BookingPattern() {
       <Select label="미팅 길이" name="duration" defaultValue="60" options={[{value:'30',label:'30분'},{value:'60',label:'1시간'},{value:'90',label:'1시간 30분'}]} onValueChange={form.clearResult} />
       <NumberField label="참석 인원" name="attendees" required defaultValue="1" min="1" max="20" unit="명" error={form.errors.attendees || undefined} onValueChange={form.afterChange} />
     </Grid></fieldset>
-    <fieldset className="form-pattern-choices"><legend>{fieldLabel('참석 방식',true)}</legend><Radio label="온라인 · 화상 회의로 참여합니다." name="format" value="online" required aria-invalid={!!form.errors.format || undefined} aria-describedby={form.errors.format ? 'booking-format-error' : undefined} /><Radio label="오프라인 · 회의실에 직접 방문합니다." name="format" value="offline" required aria-invalid={!!form.errors.format || undefined} aria-describedby={form.errors.format ? 'booking-format-error' : undefined} /><GroupError id="booking-format-error">{form.errors.format}</GroupError></fieldset>
+    <RadioGroup label="참석 방식" name="format" required error={form.errors.format || undefined}><Radio label="온라인 · 화상 회의로 참여합니다." value="online" /><Radio label="오프라인 · 회의실에 직접 방문합니다." value="offline" /></RadioGroup>
     <Switch label="시작 전 알림" name="reminder" defaultChecked /><p className="site-caption">시작 10분 전에 알림을 받습니다.</p>
     <FormActions /><FormResult values={form.values}>{form.result}</FormResult><p className="site-caption">입력 확인용 예시이며 일정이 실제로 예약되지는 않습니다.</p>
   </form></Section>;

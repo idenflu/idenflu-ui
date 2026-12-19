@@ -2391,6 +2391,154 @@
         "optional": true
       }
     },
+    "CheckboxGroup": {
+      "aria-describedby": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "aria-invalid": {
+        "type": "\"false\" | \"grammar\" | \"spelling\" | \"true\" | boolean | undefined",
+        "optional": true
+      },
+      "children": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "SelectionGroupClassNames | undefined",
+        "optional": true
+      },
+      "defaultValue": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
+      "disabled": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "error": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "helperText": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "hideLabel": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "name": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "onValueChange": {
+        "type": "((value: string[]) => void) | undefined",
+        "optional": true
+      },
+      "orientation": {
+        "type": "\"horizontal\" | \"vertical\" | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLFieldSetElement> | undefined",
+        "optional": true
+      },
+      "required": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      },
+      "value": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      }
+    },
+    "RadioGroup": {
+      "aria-describedby": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "aria-invalid": {
+        "type": "\"false\" | \"grammar\" | \"spelling\" | \"true\" | boolean | undefined",
+        "optional": true
+      },
+      "children": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "SelectionGroupClassNames | undefined",
+        "optional": true
+      },
+      "defaultValue": {
+        "type": "null | string | undefined",
+        "optional": true
+      },
+      "disabled": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "error": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "helperText": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "hideLabel": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "name": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "onValueChange": {
+        "type": "((value: string) => void) | undefined",
+        "optional": true
+      },
+      "orientation": {
+        "type": "\"horizontal\" | \"vertical\" | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLFieldSetElement> | undefined",
+        "optional": true
+      },
+      "required": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      },
+      "value": {
+        "type": "null | string | undefined",
+        "optional": true
+      }
+    },
     "Slider": {
       "aria-label": {
         "type": "string | undefined",

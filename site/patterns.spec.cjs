@@ -20,11 +20,19 @@ test('Patterns restores the nested Form menu and omits Layout and Page', {tag:'@
 test('notification preferences validate groups and reset choices and Select state', async ({page}) => {
   await page.goto('/index.html#/patterns/form/preferences');
   await page.getByRole('button',{name:'설정 확인',exact:true}).click();
-  const channel = page.getByRole('group',{name:'알림 채널 필수',exact:true});
-  const contact = page.getByRole('group',{name:'선호 연락 방법 필수',exact:true});
+  // CheckboxGroup and RadioGroup name the group with the title alone and link the
+  // required mark and the error to the group.
+  const channel = page.getByRole('group',{name:'알림 채널',exact:true});
+  const contact = page.getByRole('radiogroup',{name:'선호 연락 방법',exact:true});
+  await expect(channel).toHaveAttribute('aria-invalid','true');
+  await expect(channel).toHaveAccessibleDescription('필수 알림 채널을 하나 이상 선택해주세요.');
+  await expect(contact).toHaveAttribute('aria-required','true');
+  await expect(contact).toHaveAccessibleDescription('연락 방법을 선택해주세요.');
   await expect(channel.getByRole('checkbox',{name:'이메일',exact:true})).toBeFocused();
   await channel.getByRole('checkbox',{name:'이메일',exact:true}).check();
   await contact.getByRole('radio',{name:'이메일',exact:true}).check();
+  await expect(channel).not.toHaveAttribute('aria-invalid','true');
+  await expect(contact).not.toHaveAttribute('aria-invalid','true');
   const timezone = page.getByRole('combobox',{name:/^시간대:/});
   await timezone.click(); await page.getByRole('option',{name:'런던',exact:true}).click();
   await page.getByRole('switch',{name:'주간 요약 받기',exact:true}).uncheck();
