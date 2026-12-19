@@ -1,6 +1,22 @@
+/*
+ * Track steps keep 3:1 against every fill the progress types support in each theme:
+ * the default Info fill, the brand Primary at its default steps, and the success,
+ * warning and danger fills. Light fills sit on Neutral 200 and dark fills on
+ * Neutral 700. The track is private to progress, so --control-border keeps its
+ * meaning for buttons and sliders.
+ */
+:is(.idsProgress-root, .idsCircleProgress-root, .idsSegmentedProgress-root) {
+  --_progress-track: var(--color-neutral-200);
+}
+
+:where([data-theme="dark"]) :is(.idsProgress-root, .idsCircleProgress-root, .idsSegmentedProgress-root) {
+  --_progress-track: var(--color-neutral-700);
+}
+
 .idsProgress-root {
-  --progress-fill: var(--primary);
-  --track-color: var(--control-border);
+  /* Info by default, so uploads and steps keep their color when an app changes its brand. */
+  --progress-fill: var(--info);
+  --track-color: var(--_progress-track);
 
   display: block;
   width: 100%;
@@ -50,8 +66,8 @@
 }
 
 .idsCircleProgress-root {
-  --progress-fill: var(--primary);
-  --track-color: var(--control-border);
+  --progress-fill: var(--info);
+  --track-color: var(--_progress-track);
 
   position: relative;
   display: grid;
@@ -90,6 +106,39 @@
   }
 }
 
+.idsSegmentedProgress-root {
+  --progress-fill: var(--info);
+  --track-color: var(--_progress-track);
+
+  display: grid;
+  gap: var(--space-01);
+
+  & > .idsSegmentedProgress-segment {
+    height: 8px;
+    background-color: var(--track-color);
+
+    /* Keep unfilled steps countable against both canvas and card surfaces. */
+    @media (forced-colors: none) {
+      &:not([data-complete]) {
+        outline: 1px solid var(--color-neutral-500);
+        outline-offset: -1px;
+      }
+    }
+
+    &[data-complete] {
+      background-color: var(--progress-fill);
+    }
+  }
+}
+
+/* Color. These follow the roots so an explicit color replaces the Info default. */
+
+.idsProgress-primary,
+.idsCircleProgress-primary,
+.idsSegmentedProgress-primary {
+  --progress-fill: var(--primary);
+}
+
 .idsProgress-success,
 .idsCircleProgress-success {
   --progress-fill: var(--success);
@@ -103,20 +152,33 @@
   --progress-fill: var(--danger);
 }
 
-.idsSegmentedProgress-root {
-  --progress-fill: var(--primary);
-  --track-color: var(--control-border);
+/*
+ * Forced colors replace backgrounds and strokes with the same system color, which
+ * would merge the completed and remaining parts. Highlight marks the completed part,
+ * and a CanvasText edge or ring keeps the remaining part and its extent visible.
+ */
+@media (forced-colors: active) {
+  :is(.idsProgress-root, .idsCircleProgress-root, .idsSegmentedProgress-root) {
+    --progress-fill: Highlight;
+    --track-color: Canvas;
 
-  display: grid;
-  gap: var(--space-01);
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
 
-  & > .idsSegmentedProgress-segment {
-    height: 8px;
+  .idsProgress-root {
+    border: 1px solid CanvasText;
     background-color: var(--track-color);
+  }
 
-    &[data-complete] {
-      background-color: var(--progress-fill);
-    }
+  .idsCircleProgress-root .idsCircleProgress-track {
+    stroke: CanvasText;
+    stroke-width: 1;
+  }
+
+  .idsSegmentedProgress-root > .idsSegmentedProgress-segment {
+    box-sizing: border-box;
+    border: 1px solid CanvasText;
   }
 }
 

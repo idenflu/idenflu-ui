@@ -14,7 +14,7 @@ function ResponsiveCards() {
   return <Section id="grid-responsive" title="반응형 카드 배치" description="기본 1열에서 600px 이상 2열, 1200px 이상 3열로 바뀝니다. 각 항목의 순서는 화면 크기와 관계없이 유지됩니다.">
     <Grid id="grid-responsive-cards" columns={{base:1, sm:2, lg:3}} gap={16}>
       {projects.map(project => <Card key={project.name} className="site-stack">
-        <div className="site-row"><Icon name="folder" /><Badge color={project.progress === 100 ? 'success' : 'primary'}>{project.status}</Badge></div>
+        <div className="site-row"><Icon name="folder" /><Badge color={project.progress === 100 ? 'success' : 'info'}>{project.status}</Badge></div>
         <div><CardTitle style={{margin:0}}>{project.name}</CardTitle><CardDescription className="site-caption">{project.team}</CardDescription></div>
         <div className="site-stack"><Progress value={project.progress} max={100} aria-label={`${project.name} 진행률`} /><span className="site-caption">진행률 {project.progress}%</span></div>
       </Card>)}
@@ -60,7 +60,7 @@ function SpacingGrid() {
     </Grid>
     <Grid id="grid-spacing-preview" columns={{base:1, sm:3}} gap={gap} alignItems={alignment} style={{minHeight:240, padding:'var(--space-04)', background:'var(--surface)', border:'1px solid var(--border-subtle)'}}>
       <div className="site-example" style={{background:'var(--field-background)'}}><h3 className="site-example-title">간단한 정보</h3><p>프로젝트 12개</p></div>
-      <div className="site-example" style={{background:'var(--field-background)'}}><h3 className="site-example-title">요약과 상태</h3><p>이번 주에 4개 프로젝트를 진행하고 있습니다.</p><div><Badge color="primary">진행 중</Badge></div></div>
+      <div className="site-example" style={{background:'var(--field-background)'}}><h3 className="site-example-title">요약과 상태</h3><p>이번 주에 4개 프로젝트를 진행하고 있습니다.</p><div><Badge color="info">진행 중</Badge></div></div>
       <div className="site-example" style={{background:'var(--field-background)'}}><h3 className="site-example-title">다음 일정</h3><p>팀 리뷰</p><p className="site-caption">목요일 오후 2시<br />완료한 작업과 다음 계획을 공유합니다.</p><div><Badge color="warning">검토 필요</Badge></div></div>
     </Grid>
     <p className="site-caption"><code>gap</code>은 두 축에 적용합니다. <code>rowGap</code>·<code>columnGap</code>으로 각 축의 간격을 따로 지정할 수 있습니다. 숫자 간격은 고정 픽셀이고, <code>{'gap="var(--space-06)"'}</code>처럼 여백 토큰을 문자열로 지정하면 화면 조정의 여백 배율도 따릅니다.</p>
@@ -80,7 +80,7 @@ function DashboardGrid() {
         {projects.map(project => <div key={project.name} className="site-stack"><div className="site-row" style={{justifyContent:'space-between'}}><span>{project.name}</span><span className="site-caption">{project.progress}%</span></div><Progress value={project.progress} max={100} aria-label={`대시보드 ${project.name} 진행률`} /></div>)}
       </Card></GridItem>
       <Card className="site-stack"><CardTitle style={{margin:0}}>팀원</CardTitle><strong style={{fontSize:'var(--font-size-heading)'}}>8명</strong><CardDescription className="site-caption">디자인·개발·기획이 함께 참여합니다.</CardDescription></Card>
-      <Card className="site-stack"><CardTitle style={{margin:0}}>다음 리뷰</CardTitle><CardDescription>11월 12일 · 오후 2시</CardDescription><div><Badge color="primary">예정됨</Badge></div></Card>
+      <Card className="site-stack"><CardTitle style={{margin:0}}>다음 리뷰</CardTitle><CardDescription>11월 12일 · 오후 2시</CardDescription><div><Badge color="info">예정됨</Badge></div></Card>
     </Grid>
     <CodeBlock code={dashboardCode} language="tsx" copy aria-label="중첩 그리드와 행 병합 코드" />
   </Section>;
@@ -137,13 +137,13 @@ const responsiveCode = `import { Badge, Card, CardDescription, CardTitle, Grid, 
 
 <Grid columns={{ base: 1, sm: 2, lg: 3 }} gap={16}>
   <Card>
-    <Badge color="primary">진행 중</Badge>
+    <Badge color="info">진행 중</Badge>
     <CardTitle>디자인 시스템</CardTitle>
     <CardDescription>프로덕트 디자인</CardDescription>
     <Progress value={72} max={100} aria-label="디자인 시스템 진행률" />
   </Card>
   <Card>
-    <Badge color="primary">검토 중</Badge>
+    <Badge color="info">검토 중</Badge>
     <CardTitle>브랜드 가이드</CardTitle>
     <CardDescription>브랜드 디자인</CardDescription>
     <Progress value={45} max={100} aria-label="브랜드 가이드 진행률" />

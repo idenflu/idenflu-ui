@@ -73,7 +73,7 @@ export function ProcessingDialogDemo() {
           </div>
           {operation === 'batch' && <div className="site-processing-progress">
             <div aria-hidden="true"><span>{processed} / {total}개 처리</span><strong>{Math.round(processed / total * 100)}%</strong></div>
-            <Progress value={processed} max={total} color={complete ? 'success' : 'primary'} aria-label="프로젝트 처리 진행률" aria-valuetext={`${total}개 중 ${processed}개 처리`} />
+            <Progress value={processed} max={total} color={complete ? 'success' : 'info'} aria-label="프로젝트 처리 진행률" aria-valuetext={`${total}개 중 ${processed}개 처리`} />
           </div>}
         </div>
       </DialogContent>
@@ -119,7 +119,7 @@ export function ProcessingDialogExample({ mode = 'spinner' }: { mode?: 'spinner'
           <p role="status" aria-atomic="true">
             {done ? '동기화를 완료했습니다.' : '데이터를 동기화하고 있습니다.'}
           </p>
-          {mode === 'progress' && <Progress value={processed} max={total} color={done ? 'success' : 'primary'}
+          {mode === 'progress' && <Progress value={processed} max={total} color={done ? 'success' : 'info'}
             aria-label="동기화 진행률" aria-valuetext={\`\${total}개 중 \${processed}개 처리\`} />}
           {blocking && <p>완료되면 자동으로 닫힙니다.</p>}
         </div>

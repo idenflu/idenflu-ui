@@ -110,6 +110,22 @@ test('Badge server markup exposes explicit sizes without fixing the default or l
   assert.equal(container.querySelector('[size], [variant], [color]'), null);
 });
 
+test('Badge keeps info and primary as separate color classes for every variant', async () => {
+  const f = fixture();
+  try {
+    // #32: info marks ongoing and informational states; primary is explicit brand emphasis.
+    for (const color of ['info', 'primary']) {
+      for (const props of [{}, { variant: 'fill' }, { dot: true, 'aria-label': '상태' }]) {
+        await f.render(h(Badge, { id: 'role', color, ...props }, props.dot ? undefined : '진행 중'));
+        const badge = f.container.querySelector('#role');
+        assert.ok(badge.classList.contains(`idsBadge-${color}`), `${color} ${JSON.stringify(props)}`);
+        assert.equal(badge.classList.contains(`idsBadge-${color === 'info' ? 'primary' : 'info'}`), false);
+        assert.equal(badge.hasAttribute('color'), false);
+      }
+    }
+  } finally { await f.dispose(); }
+});
+
 test('Badge caps a numeric child at max and leaves other content unchanged', async () => {
   const f = fixture();
   try {

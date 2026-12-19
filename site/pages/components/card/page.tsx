@@ -25,7 +25,7 @@ export function CardDemos() {
               일관된 제품 경험을 위한 공통 기준을 만듭니다.
             </CardDescription>
             <CardFooter>
-              <Badge color="primary">진행 중</Badge>
+              <Badge color="info">진행 중</Badge>
               <span>최근 수정 · 오늘</span>
             </CardFooter>
           </Card>
@@ -116,7 +116,7 @@ export const usage = `import { Badge, Card, CardDescription, CardFooter, CardLab
     <CardTitle>디자인 시스템</CardTitle>
     <CardDescription>일관된 제품 경험을 위한 공통 기준을 만듭니다.</CardDescription>
     <CardFooter>
-      <Badge color="primary">진행 중</Badge>
+      <Badge color="info">진행 중</Badge>
       <span>최근 수정 · 오늘</span>
     </CardFooter>
   </Card>

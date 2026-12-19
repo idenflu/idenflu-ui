@@ -7,7 +7,7 @@ type Project = { id: string; name: string; status: string; owner: string };
 
 const columns: DataGridColumn<Project>[] = [
   { id: 'name', header: '프로젝트', width: 472, accessor: row => row.name },
-  { id: 'status', header: '상태', width: 236, accessor: row => row.status, cell: row => <Badge color="primary">{row.status}</Badge> },
+  { id: 'status', header: '상태', width: 236, accessor: row => row.status, cell: row => <Badge color="info">{row.status}</Badge> },
   { id: 'owner', header: '담당자', width: 236, accessor: row => row.owner },
 ];
 const rows: Project[] = [
@@ -21,7 +21,9 @@ const alerts: { severity: AlertSeverity; title: string; description: string }[] 
   { severity: 'warning', title: '주의', description: '점검 기한이 3일 남았습니다.' },
   { severity: 'danger', title: '오류', description: '센서 응답이 없어 점검을 완료하지 못했습니다.' },
 ];
-const statusLabels: Record<BadgeColor, string> = { neutral: '대기', primary: '진행 중', success: '완료', warning: '주의', danger: '오류' };
+const statuses = [
+  ['neutral', '대기'], ['info', '진행 중'], ['success', '완료'], ['warning', '주의'], ['danger', '오류'],
+] as const satisfies ReadonlyArray<[BadgeColor, string]>;
 const selectionRows: Project[] = [
   { id: '1', name: '컨베이어 A 라인', status: '완료', owner: '김민수' },
   { id: '2', name: '컨베이어 B 라인', status: '주의', owner: '이서연' },
@@ -60,7 +62,7 @@ createRoot(document.getElementById('states')!).render(<main id="state-sheet">
     <div className="stack">{alerts.map(alert => <Alert key={alert.severity} severity={alert.severity}>
       <AlertTitle>{alert.title}</AlertTitle><AlertDescription>{alert.description}</AlertDescription>
     </Alert>)}</div>
-    <div className="row">{badgeColors.map(color => <Badge key={color} color={color}>{statusLabels[color]}</Badge>)}</div>
+    <div className="row">{statuses.map(([color, label]) => <Badge key={color} color={color}>{label}</Badge>)}</div>
     <DataGrid label="설비 점검" columns={selectionColumns} rows={selectionRows} getRowId={row => row.id} getRowLabel={row => row.name}
       selectable defaultSelectedRowIds={['2']} selectionActions={<Button size="sm" variant="outline">점검 요청</Button>}
       toolbarActions={<Button size="sm">설비 추가</Button>} pagination={false} searchable={false} defaultDensity="compact" />

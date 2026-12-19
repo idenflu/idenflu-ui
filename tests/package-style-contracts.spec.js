@@ -945,18 +945,22 @@ test('Divider draws its lines with only the public stylesheet', {tag:['@theme','
 });
 
 test('Progress colors and segments render with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  // #32: an omitted color draws the Info fill, and primary is an explicit brand opt-in.
   const bars = [
-    ['normal', 'primary', '8px'],
-    ['thin', 'success', '4px'],
-    ['thick', 'warning', '12px'],
-    ['normal', 'danger', '8px'],
+    ['normal', undefined, 'info', '8px'],
+    ['normal', 'primary', 'primary', '8px'],
+    ['thin', 'success', 'success', '4px'],
+    ['thick', 'warning', 'warning', '12px'],
+    ['normal', 'danger', 'danger', '8px'],
   ];
   const markup = renderToStaticMarkup(h(React.Fragment, null,
-    bars.map(([thickness, color]) => h(C.Progress, {
-      key: color, thickness, color, value: 60, max: 100, 'aria-label': color,
+    bars.map(([thickness, color, name]) => h(C.Progress, {
+      key: name, thickness, color, value: 60, max: 100, 'aria-label': name,
     })),
     h(C.CircleProgress, {value: 30, max: 50, color: 'success', label: '원형 진행률'}),
+    h(C.CircleProgress, {value: 30, max: 50, label: '원형 기본'}),
     h(C.SegmentedProgress, {value: 2, total: 4, label: '분할 진행률'}),
+    h(C.SegmentedProgress, {value: 2, total: 4, color: 'primary', label: '분할 브랜드'}),
   ));
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html data-theme="${testInfo.project.use.colorScheme}"><head>
@@ -973,16 +977,18 @@ test('Progress colors and segments render with the public stylesheet', {tag:['@t
     probe.remove();
     return color;
   }, name);
-  const trackColor = await token('control-border');
-  for (const [, color, height] of bars) {
-    const bar = page.getByRole('progressbar', {name: color, exact: true});
+  // #33: the track is a progress-only neutral step, so --control-border keeps its button and slider meaning.
+  const trackColor = await token(testInfo.project.use.colorScheme === 'dark' ? 'color-neutral-700' : 'color-neutral-200');
+  expect(trackColor).not.toBe(await token('control-border'));
+  for (const [, , name, height] of bars) {
+    const bar = page.getByRole('progressbar', {name, exact: true});
     await expect(bar).toHaveCSS('height', height);
     await expect(bar).toHaveJSProperty('position', 0.6);
     const fill = await bar.evaluate(element =>
       getComputedStyle(element).getPropertyValue('--progress-fill').trim(),
     );
-    expect(fill).toBe(await page.locator('html').evaluate((root, name) =>
-      getComputedStyle(root).getPropertyValue(`--${name}`).trim(), color));
+    expect(fill, name).toBe(await page.locator('html').evaluate((root, property) =>
+      getComputedStyle(root).getPropertyValue(`--${property}`).trim(), name));
   }
 
   const circle = page.getByRole('progressbar', {name: '원형 진행률'});
@@ -990,15 +996,226 @@ test('Progress colors and segments render with the public stylesheet', {tag:['@t
   await expect(circle).toHaveText('60%');
   await expect(circle.locator('.idsCircleProgress-track')).toHaveCSS('stroke', trackColor);
   await expect(circle.locator('.idsCircleProgress-value')).toHaveCSS('stroke', await token('success'));
+  const plainCircle = page.getByRole('progressbar', {name: '원형 기본'});
+  await expect(plainCircle.locator('.idsCircleProgress-value')).toHaveCSS('stroke', await token('info'));
 
   const segmented = page.getByRole('progressbar', {name: '분할 진행률'});
   const segments = segmented.locator('.idsSegmentedProgress-segment');
   await expect(segmented).toHaveCSS('column-gap', '4px');
   await expect(segments).toHaveCount(4);
+  const paintedSegments = locator => locator.locator('.idsSegmentedProgress-segment').evaluateAll(elements =>
+    elements.map(element => getComputedStyle(element).backgroundColor));
+  const info = await token('info');
+  expect(await paintedSegments(segmented)).toEqual([info, info, trackColor, trackColor]);
   const primary = await token('primary');
-  expect(await segments.evaluateAll(elements =>
-    elements.map(element => getComputedStyle(element).backgroundColor),
-  )).toEqual([primary, primary, trackColor, trackColor]);
+  expect(await paintedSegments(page.getByRole('progressbar', {name: '분할 브랜드'}))).toEqual([primary, primary, trackColor, trackColor]);
+});
+
+// Mounts the three progress types through React so the linear bar paints its determinate gradient.
+async function mountProgressStates(page, theme, appCSS = '') {
+  await page.goto('/tests/fixtures/blank.html');
+  await page.setContent(`<!doctype html><html lang="ko" data-theme="${theme}"><head></head><body>
+    <div id="progress-canvas" style="padding:16px;background:var(--canvas)"></div>
+    <div id="progress-card" style="padding:16px;background:var(--surface-raised)"></div>
+  </body></html>`);
+  await page.addStyleTag({url:'/packages/react/dist/styles.css'});
+  if (appCSS) await page.addStyleTag({content: appCSS});
+  // Segments change color with a transition; the measured colors are the settled ones.
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const bundle = buildSync({
+    stdin: {
+      contents: `
+        import {createElement as h, Fragment} from 'react';
+        import {flushSync} from 'react-dom';
+        import {createRoot} from 'react-dom/client';
+        import {Progress, CircleProgress, SegmentedProgress} from './dist/index.js';
+        const roots = ['progress-canvas', 'progress-card'].map(id => [id, createRoot(document.getElementById(id))]);
+        window.renderProgressStates = (percent, color) => flushSync(() => roots.forEach(([id, root]) => root.render(h(Fragment, null,
+          h(Progress, {value: percent, max: 100, color, 'aria-label': id + ' linear'}),
+          h(CircleProgress, {value: percent, color, label: id + ' circle'}),
+          h(SegmentedProgress, {value: Math.round(percent / 20), total: 5, color, label: id + ' segmented'}),
+        ))));
+        window.renderProgressStates(60);
+      `,
+      resolveDir: resolve(__dirname, '../packages/react'),
+    },
+    bundle: true,
+    write: false,
+  });
+  await page.addScriptTag({content:bundle.outputFiles[0].text});
+  await expect(page.getByRole('progressbar', {name: 'progress-card segmented'})).toBeVisible();
+}
+
+// Reads the colors the browser paints for the completed and remaining parts and the background behind them.
+function paintedProgress(page, container) {
+  return page.evaluate(id => {
+    const area = document.getElementById(id);
+    const style = element => getComputedStyle(element);
+    const linear = area.querySelector('.idsProgress-root');
+    const segments = [...area.querySelectorAll('.idsSegmentedProgress-segment')];
+    return {
+      background: style(area).backgroundColor,
+      linear: {fill: style(linear).backgroundImage.match(/rgba?\([^)]*\)/)?.[0], track: style(linear).backgroundColor, size: style(linear).backgroundSize},
+      circle: {fill: style(area.querySelector('.idsCircleProgress-value')).stroke, track: style(area.querySelector('.idsCircleProgress-track')).stroke, offset: area.querySelector('.idsCircleProgress-value').getAttribute('stroke-dashoffset')},
+      segmented: {
+        fill: segments.find(segment => segment.hasAttribute('data-complete')) && style(segments.find(segment => segment.hasAttribute('data-complete'))).backgroundColor,
+        track: segments.find(segment => !segment.hasAttribute('data-complete')) && style(segments.find(segment => !segment.hasAttribute('data-complete'))).backgroundColor,
+        complete: segments.filter(segment => segment.hasAttribute('data-complete')).length,
+      },
+    };
+  }, container);
+}
+
+// #33: the default fill and its track stay 3:1 apart in every progress type, and the completed part keeps
+// 3:1 against the canvas and card around it. Measured on painted colors, so a token rename cannot pass it,
+// and the same check holds whatever role (#32) the default fill reads.
+test('default progress keeps 3:1 between completed and remaining parts and against its background', {tag:'@theme'}, async ({page}, testInfo) => {
+  const theme = testInfo.project.use.colorScheme;
+  await mountProgressStates(page, theme);
+  const results = [];
+  for (const container of ['progress-canvas', 'progress-card']) {
+    const painted = await paintedProgress(page, container);
+    const remaining = page.locator('#' + container + ' .idsSegmentedProgress-segment:not([data-complete])').first();
+    await expect(remaining).toHaveCSS('outline-style', 'solid');
+    const edge = await remaining.evaluate(e => getComputedStyle(e).outlineColor);
+    expect(textContrast(edge, painted.background), `segmented ${theme} ${container} edge ${edge} / ${painted.background}`).toBeGreaterThanOrEqual(3);
+    for (const type of ['linear', 'circle', 'segmented']) {
+      const {fill, track} = painted[type];
+      expect(fill, `${type} ${theme} fill is painted`).toMatch(/^rgb\(/);
+      expect(track, `${type} ${theme} track is painted`).toMatch(/^rgb\(/);
+      for (const [pair, first, second] of [['fill/track', fill, track], ['fill/background', fill, painted.background]]) {
+        const ratio = textContrast(first, second);
+        results.push(`${type} ${theme} ${container} ${pair}: ${first} / ${second} = ${ratio.toFixed(2)}:1`);
+        // The target is 3:1 before rounding.
+        expect(ratio, `${type} ${theme} ${container} ${pair}: ${first} / ${second} = ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
+      }
+      // Recorded only: the remaining track sits lighter (light) or darker (dark) than the fill by design.
+      const trackRatio = textContrast(track, painted.background);
+      results.push(`${type} ${theme} ${container} track/background: ${track} / ${painted.background} = ${trackRatio.toFixed(2)}:1`);
+    }
+  }
+  await testInfo.attach(`progress-contrast-${theme}.txt`, {body: results.join('\n'), contentType: 'text/plain'});
+
+  // 0% shows only the track and 100% only the fill, in all three types.
+  for (const [percent, size, offset, complete] of [[0, '0% 100%', '100', 0], [100, '100% 100%', '0', 5]]) {
+    await page.evaluate(value => window.renderProgressStates(value), percent);
+    const painted = await paintedProgress(page, 'progress-canvas');
+    expect(painted.linear.size, `${percent}% linear`).toBe(size);
+    expect(painted.circle.offset, `${percent}% circle`).toBe(offset);
+    expect(painted.segmented.complete, `${percent}% segmented`).toBe(complete);
+  }
+});
+
+test('forced colors keep completed and remaining progress apart with system colors', async ({page}) => {
+  await mountProgressStates(page, 'light');
+  await page.emulateMedia({forcedColors: 'active', reducedMotion: 'reduce'});
+  // Chromium doesn't expose the native progress value through getComputedStyle.
+  // Sample the actual completed and remaining pixels on either side of 60%.
+  const png = await page.locator('#progress-canvas .idsProgress-root').screenshot();
+  const painted = await page.evaluate(async base64 => {
+    const image = new Image();
+    image.src = 'data:image/png;base64,' + base64;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext('2d');
+    context.drawImage(image, 0, 0);
+    const sample = x => 'rgb(' + context.getImageData(x * canvas.width, canvas.height / 2, 1, 1).data.slice(0, 3).join(', ') + ')';
+    const area = document.getElementById('progress-canvas');
+    const style = element => getComputedStyle(element);
+    const linear = area.querySelector('.idsProgress-root');
+    const segments = [...area.querySelectorAll('.idsSegmentedProgress-segment')];
+    return {
+      linear: {fill: sample(0.3), track: sample(0.8), edge: style(linear).borderTopColor, edgeWidth: style(linear).borderTopWidth},
+      circle: {fill: style(area.querySelector('.idsCircleProgress-value')).stroke, track: style(area.querySelector('.idsCircleProgress-track')).stroke},
+      segmented: {fill: style(segments[0]).backgroundColor, track: style(segments[4]).backgroundColor, edge: style(segments[4]).borderTopColor},
+    };
+  }, png.toString('base64'));
+  for (const [type, {fill, track}] of Object.entries(painted)) expect(fill, `${type} forced colors`).not.toBe(track);
+  // The remaining part keeps a drawn edge, so its extent stays visible on the system canvas.
+  expect(painted.linear.edgeWidth).toBe('1px');
+  expect(painted.linear.edge).not.toBe(painted.linear.track);
+  expect(painted.segmented.edge).not.toBe(painted.segmented.track);
+});
+
+// #32: a brand change moves explicit primary badges and progress, while info badges and the
+// default progress keep the Info color. Removing the brand returns primary to the default steps.
+test('brand steps move explicit primary badges and progress while info and default progress stay', {tag:'@theme'}, async ({page}, testInfo) => {
+  const theme = testInfo.project.use.colorScheme;
+  // The purple brand from the consumer guide.
+  const brandCSS = `:root {
+    --color-brand-100: #f3edff; --color-brand-200: #d9c8fb; --color-brand-300: #b79cf2;
+    --color-brand-400: #9370e4; --color-brand-500: #6d28d9; --color-brand-600: #5b21b6;
+    --color-brand-700: #4c1d95; --color-brand-800: #3b1773; --color-brand-900: #261050;
+  }`;
+  const badges = renderToStaticMarkup(h(React.Fragment, null,
+    ['info', 'primary'].map(color => h('div', {key: color, 'data-badges': color},
+      h(C.Badge, {color}, '진행 중'),
+      h(C.Badge, {color, variant: 'fill'}, '진행 중'),
+      h(C.Badge, {color, dot: true, 'aria-label': '진행 중'}),
+    )),
+  ));
+  await mountProgressStates(page, theme);
+  await page.locator('#progress-canvas').evaluate((area, html) => area.insertAdjacentHTML('afterend', `<div id="badge-area" style="background:var(--canvas)">${html}</div>`), badges);
+  const sample = async () => page.evaluate(() => {
+    const style = element => getComputedStyle(element);
+    const badge = color => {
+      const [plain, fill, dot] = document.querySelectorAll(`[data-badges="${color}"] .idsBadge-root`);
+      return {text: style(plain).color, background: style(plain).backgroundColor, fillText: style(fill).color, fill: style(fill).backgroundColor, dot: style(dot).backgroundColor};
+    };
+    const progress = () => {
+      const area = document.getElementById('progress-canvas');
+      return {
+        linear: style(area.querySelector('.idsProgress-root')).backgroundImage.match(/rgba?\([^)]*\)/)?.[0],
+        circle: style(area.querySelector('.idsCircleProgress-value')).stroke,
+        segmented: style(area.querySelector('.idsSegmentedProgress-segment[data-complete]')).backgroundColor,
+      };
+    };
+    const probe = document.createElement('span');
+    document.body.append(probe);
+    const token = name => { probe.style.color = `var(${name})`; return style(probe).color; };
+    const tokens = {info: token('--info'), primary: token('--primary')};
+    probe.remove();
+    const defaults = progress();
+    window.renderProgressStates(60, 'primary');
+    const primary = progress();
+    window.renderProgressStates(60);
+    return {tokens, info: badge('info'), primaryBadge: badge('primary'), defaults, primary};
+  });
+
+  const base = await sample();
+  // The default brand is blue, so both roles start from the same color.
+  expect(base.tokens.primary).toBe(base.tokens.info);
+  const brandTag = await page.addStyleTag({content: brandCSS});
+  const branded = await sample();
+  expect(branded.tokens.primary, 'the brand changed').not.toBe(base.tokens.primary);
+  expect(branded.tokens.info, 'Info keeps the blue steps').toBe(base.tokens.info);
+  expect(branded.info, 'info badges keep the Info color').toEqual(base.info);
+  expect(branded.defaults, 'progress without color keeps the Info fill').toEqual(base.defaults);
+  for (const type of ['linear', 'circle', 'segmented']) expect(branded.primary[type], `${type} primary follows the brand`).toBe(branded.tokens.primary);
+  expect(branded.primaryBadge.text, 'default primary badge text').toBe(branded.tokens.primary);
+  expect(branded.primaryBadge.fill, 'fill primary badge').toBe(branded.tokens.primary);
+  expect(branded.primaryBadge.dot, 'primary dot').toBe(branded.tokens.primary);
+  expect(branded.primaryBadge.background, 'default primary badge tint follows the brand').not.toBe(base.primaryBadge.background);
+  for (const [name, state] of [['default', base], ['brand', branded]]) {
+    for (const [color, badge] of [['info', state.info], ['primary', state.primaryBadge]]) {
+      expect(textContrast(badge.text, badge.background), `${theme} ${name} ${color} badge text ${badge.text} / ${badge.background}`).toBeGreaterThanOrEqual(4.5);
+      expect(textContrast(badge.fillText, badge.fill), `${theme} ${name} ${color} fill badge text ${badge.fillText} / ${badge.fill}`).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+  // The explicit primary fill of this brand also keeps 3:1 against the progress track.
+  const brandedTrack = await paintedProgress(page, 'progress-canvas');
+  await page.evaluate(() => window.renderProgressStates(60, 'primary'));
+  const brandedPrimary = await paintedProgress(page, 'progress-canvas');
+  for (const type of ['linear', 'circle', 'segmented']) {
+    const ratio = textContrast(brandedPrimary[type].fill, brandedTrack[type].track);
+    expect(ratio, `${type} ${theme} brand primary ${brandedPrimary[type].fill} / ${brandedTrack[type].track} = ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
+  }
+  await page.evaluate(() => window.renderProgressStates(60));
+
+  await brandTag.evaluate(element => element.remove());
+  expect(await sample(), 'removing the brand restores the defaults').toEqual(base);
 });
 
 test('Tooltip uses the public stylesheet for focus, spacing and inverse colors', {tag:['@theme','@mobile']}, async ({page}, testInfo) => {

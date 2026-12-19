@@ -78,7 +78,7 @@ export const initialMembers:Member[]=[
   {id:'member-4',name:'정수빈',email:'subin@example.com',team:'브랜드 디자인',roles:['뷰어']},
 ];
 export const initialSettings:WorkspaceSettings={name:'제품팀',description:'함께 더 나은 제품 경험을 만드는 공간입니다.',timezone:'seoul',sideMenuStyle:'category',projectNotifications:true,weeklySummary:true,mentionNotifications:true};
-export const badgeVariant=(status:string)=>status==='완료'?'success' as const:status==='검토 중'?'warning' as const:status==='진행 중'?'primary' as const:'neutral' as const;
+export const badgeVariant=(status:string)=>status==='완료'?'success' as const:(status==='검토 중'||status==='진행 중')?'info' as const:'neutral' as const;
 
 export function workspaceTree(style:WorkspaceSettings['sideMenuStyle']=initialSettings.sideMenuStyle):TreeNode[]{
   const category=style==='category';

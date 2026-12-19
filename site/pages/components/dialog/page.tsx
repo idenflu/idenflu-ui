@@ -394,7 +394,7 @@ export function DialogDemos() {
           <DialogContent>
             <div className="site-stack">
               <div>
-                <Badge color="primary">진행 중</Badge>
+                <Badge color="info">진행 중</Badge>
               </div>
               <DetailRows
                 style={{ margin: 0 }}

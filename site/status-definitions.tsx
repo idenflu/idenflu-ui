@@ -24,7 +24,7 @@ export const statusDefinitions = {
     label: "진행 중",
     icon: <CircleDotIcon />,
     solidIcon: "circle-dot",
-    color: "primary",
+    color: "info",
     description:
       "작업이 진행 중인 상태. 요청의 로딩 애니메이션은 Spinner로 표시",
   },
@@ -32,7 +32,7 @@ export const statusDefinitions = {
     label: "검토 중",
     icon: <CircleDotIcon />,
     solidIcon: "circle-dot",
-    color: "primary",
+    color: "info",
     description: "검토가 진행 중인 상태. 검토가 필요한 주의 상태와 구분",
   },
   paused: {
@@ -60,7 +60,7 @@ export const statusDefinitions = {
     label: "안내",
     icon: <InfoIcon />,
     solidIcon: "info",
-    color: "primary",
+    color: "info",
     description: "사용자에게 전달하는 부가 정보",
   },
   warning: {

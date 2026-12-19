@@ -16,7 +16,7 @@ export function APIReference() {
           ["value", "undefined", "진행값입니다. 생략하면 완료 시점을 알 수 없는 진행 상태로 표시합니다."],
           ["max", "1", "네이티브 progress의 완료값입니다."],
           ["aria-label / aria-labelledby", "undefined", "진행 표시가 무엇을 나타내는지 이름을 지정합니다."],
-          ["color", "primary", "primary·success·warning·danger 중 진행 막대의 색입니다."],
+          ["color", "info", "info·primary·success·warning·danger 중 진행 막대의 색입니다. 기본 info는 브랜드를 바꿔도 Blue 상태색을 유지하고, primary는 브랜드 단계를 따릅니다."],
           ["thickness", "normal", "thin·normal·thick 중 막대 두께입니다."],
         ]}
       />
@@ -28,7 +28,7 @@ export function APIReference() {
           ["max", "100", "완료값이며 양의 유한수를 사용합니다."],
           ["label", "필수", "진행 표시의 접근 가능한 이름입니다."],
           ["ref", "undefined", "progressbar 역할의 루트 div를 가리킵니다."],
-          ["color", "primary", "primary 또는 완료 상태를 나타내는 success 색을 사용합니다."],
+          ["color", "info", "기본 info, 브랜드 단계를 따르는 primary, 완료 상태를 나타내는 success 중 색입니다."],
         ]}
       />
       <ReferenceTable
@@ -39,6 +39,7 @@ export function APIReference() {
           ["total", "필수", "전체 단계 수입니다. 1 이상의 정수를 사용합니다."],
           ["label", "필수", "단계 진행 표시의 접근 가능한 이름입니다."],
           ["ref", "undefined", "progressbar 역할의 루트 div를 가리킵니다."],
+          ["color", "info", "완료한 단계의 색입니다. 기본 info는 브랜드를 바꿔도 유지하고, primary는 브랜드 단계를 따릅니다."],
         ]}
       />
     </Section>

@@ -20,7 +20,8 @@ export function BadgeDemos() {
         </div>
         <p className="site-caption">
           배지는 상태를 안내하는 표시입니다. 선택하거나 필터링할 때는 칩을
-          사용합니다.
+          사용합니다. 진행 중·검토 중·안내는 <code>color="info"</code>로
+          표시해 앱이 브랜드 색을 바꿔도 Blue 상태색을 유지합니다.
         </p>
         <CodeBlock code={statusCode} language="tsx" copy aria-label="상태 배지 코드" />
       </Section>
@@ -93,6 +94,10 @@ export function BadgeDemos() {
             예약됨
           </Badge>
         </div>
+        <p className="site-caption">
+          <code>color="primary"</code>는 브랜드 강조에 사용합니다. 기본·반전·점
+          배지 모두 브랜드 단계를 따르므로 앱의 브랜드 색과 함께 바뀝니다.
+        </p>
         <CodeBlock code={categoryCode} language="tsx" copy aria-label="카테고리와 아이콘 배지 코드" />
       </Section>
       <Section
@@ -115,7 +120,7 @@ export function BadgeDemos() {
 const statusCode = `import { Badge, Icon } from "@idenflu/idf-ui-react";
 
 <Badge><Icon name="circle-dashed" />대기</Badge>
-<Badge color="primary"><Icon name="circle-dot" />진행 중</Badge>
+<Badge color="info"><Icon name="circle-dot" />진행 중</Badge>
 <Badge color="success"><Icon name="check-circle" />완료</Badge>
 <Badge color="warning"><Icon name="warning" />주의</Badge>
 <Badge color="danger"><Icon name="x-circle" />오류</Badge>`;
@@ -123,7 +128,7 @@ const statusCode = `import { Badge, Icon } from "@idenflu/idf-ui-react";
 const fillCode = `import { Badge, Icon } from "@idenflu/idf-ui-react";
 
 <Badge variant="fill"><Icon name="circle-dashed" />대기</Badge>
-<Badge color="primary" variant="fill"><Icon name="circle-dot" />진행 중</Badge>
+<Badge color="info" variant="fill"><Icon name="circle-dot" />진행 중</Badge>
 <Badge color="success" variant="fill"><Icon name="check-circle" />완료</Badge>
 <Badge color="warning" variant="fill"><Icon name="warning" />주의</Badge>
 <Badge color="danger" variant="fill"><Icon name="x-circle" />오류</Badge>
@@ -132,7 +137,7 @@ const fillCode = `import { Badge, Icon } from "@idenflu/idf-ui-react";
 
 const workflowCode = `import { Badge, Icon } from "@idenflu/idf-ui-react";
 
-<Badge color="primary"><Icon name="circle-dot" />검토 중</Badge>
+<Badge color="info"><Icon name="circle-dot" />검토 중</Badge>
 <Badge><Icon name="pause-circle" />보류</Badge>
 <Badge><Icon name="minus-circle" />비활성</Badge>
 <Badge color="danger"><Icon name="ban" />차단</Badge>

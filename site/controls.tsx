@@ -44,15 +44,21 @@ function usePalette() {
       ['링크 / 배경','--primary','--canvas'], ['Danger / 배경','--danger-text','--canvas'],
       ['Success / 배경','--success','--canvas'], ['Warning / 배경','--warning','--canvas'], ['Info / 배경','--info','--canvas'],
     ];
-    const painted = paintedColors(styles, [...new Set([...checks.flatMap(([, foreground, background]) => [foreground, background]), ...baseColors.map(([token]) => token), ...semanticColors.map(([token]) => token)])]);
+    const painted = paintedColors(styles, [...new Set([...checks.flatMap(([, foreground, background]) => [foreground, background]), ...baseColors.map(([token]) => token), ...semanticColors.map(([token]) => token), '--_field-border', '--_field-border-hover'])]);
     const warnings = checks.flatMap(([label,foreground,background]) => {
       const ratio = window.IdenfluPreferences.contrastRatio(painted[foreground],painted[background]);
       return ratio !== null && ratio < 4.5 ? [{label,ratio}] : [];
     });
+    // Fields fill with the Canvas, so their resting and hover boundaries keep 3:1 (before rounding) against it.
+    // The color engine moves them along the Neutral steps by the same rule, so this reports only what it could not reach.
+    const boundaryWarnings = ([['입력 테두리 / 배경','--_field-border'],['입력 테두리 호버 / 배경','--_field-border-hover']] as const).flatMap(([label,token]) => {
+      const ratio = window.IdenfluPreferences.contrastRatio(painted[token],painted['--canvas']);
+      return ratio !== null && ratio < 3 ? [{label,ratio}] : [];
+    });
     const value = (token:ColorToken) => painted[token];
     // Control Primary follows Primary until customized, so its field always starts from the Button fill.
     const current = (token:ColorToken) => token === '--primary-control' && !validColor(value(token)) ? value('--primary') : value(token);
-    return {warnings, forcedColors:window.matchMedia('(forced-colors: active)').matches, theme, colors:Object.fromEntries([...baseColors,...semanticColors].map(([token]) => [token,current(token)])) as Record<ColorToken,string>};
+    return {warnings, boundaryWarnings, forcedColors:window.matchMedia('(forced-colors: active)').matches, theme, colors:Object.fromEntries([...baseColors,...semanticColors].map(([token]) => [token,current(token)])) as Record<ColorToken,string>};
   };
   const [palette,setPalette] = React.useState(read);
   React.useEffect(() => {
@@ -151,9 +157,10 @@ export function SiteSettings({ tooltipPlacement }: { tooltipPlacement?: 'bottom'
             <Segmented label="색상을 조정할 테마" size="sm" value={palette.theme} options={[{value:'light',label:'라이트'},{value:'dark',label:'다크'}]} onValueChange={value => selectTheme(value === 'dark' ? 'dark' : 'light')} />
           </div>
           {palette.forcedColors ? <p className="site-preferences-hint">고대비 모드에서는 시스템 색상을 사용합니다. 색상 조정은 고대비 모드를 해제한 뒤 사용할 수 있습니다.</p> : <>
-          <p id="site-color-format" className="site-preferences-hint">기본색은 중립 회색, 주요 동작과 선택은 블루를 사용합니다. 버튼 글자의 대비는 자동 보정되며, 입력창도 Border 설정을 따릅니다.</p>
+          <p id="site-color-format" className="site-preferences-hint">기본색은 중립 회색, 주요 동작과 선택은 블루를 사용합니다. 버튼 글자의 대비는 자동 보정되며, 입력창 테두리는 Canvas와 3:1 이상이 되도록 중립 회색 단계에서 보정합니다.</p>
           <div id="site-color-contrast" className="site-preferences-contrast" role="status" aria-live="polite" aria-atomic="true">
             {palette.warnings.length > 0 && <><p>일부 글자색의 대비가 권장 기준 4.5:1보다 낮습니다.</p><ul>{palette.warnings.map(({label,ratio}) => <li key={label}>{label}: {ratio.toFixed(2)}:1</li>)}</ul><p>글자색이나 배경색을 조정해주세요.</p></>}
+            {palette.boundaryWarnings.length > 0 && <><p>입력 테두리의 대비가 기준 3:1보다 낮습니다.</p><ul>{palette.boundaryWarnings.map(({label,ratio}) => <li key={label}>{label}: {ratio.toFixed(2)}:1</li>)}</ul><p>Canvas 색을 조정해주세요.</p></>}
           </div>
           {[["기본 색상",baseColors],["의미 색상",semanticColors]].map(([title,items]) => <fieldset className="site-preferences-color-group" key={title as string}><legend>{title as string}</legend>{(items as typeof baseColors).map(([token,label]) => <ColorField key={`${palette.theme}-${token}`} token={token} label={label} value={palette.colors[token]} custom={Boolean(values.colors?.[palette.theme]?.[token])} onChange={value => window.IdenfluPreferences.set({colors:{[palette.theme]:{[token]:value}}})} onReset={() => window.IdenfluPreferences.set({colors:{[palette.theme]:{[token]:null}}})} />)}</fieldset>)}
           </>}

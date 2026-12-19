@@ -15,7 +15,7 @@ export function APIReference() {
         rows={[
           ["children", "undefined", "표시할 글자나 숫자입니다. dot을 지정하면 넣지 않습니다. 문구와 함께 장식 아이콘을 넣을 수 있습니다."],
           ["size", "상위 크기", "sm·md·lg 크기입니다. 생략하면 상위 data-size를 따르고, 상위 크기가 없으면 md를 사용합니다. 높이·글자·아이콘·점·여백이 함께 바뀝니다. size를 지정한 아이콘은 그 크기를 유지합니다."],
-          ["color", "neutral", "neutral·primary·success·warning·danger 중 색입니다."],
+          ["color", "neutral", "neutral·info·primary·success·warning·danger 중 색입니다. 진행 중·검토 중·안내는 Blue 상태색을 유지하는 info를, 브랜드 강조는 브랜드 단계를 따르는 primary를 사용합니다. 기본·반전·점 배지가 같은 색 역할을 따릅니다."],
           ["variant", "default", "default는 연한 배경, fill은 진한 상태 색 배경입니다."],
           ["shape", "rounded", "rounded는 --control-radius를 따르고, pill은 양끝을 둥글게 합니다. dot에는 지정하지 않습니다."],
           ["dot", "false", "내용 없이 채워진 원을 표시합니다. sm·md·lg 지름은 6·8·10px입니다."],

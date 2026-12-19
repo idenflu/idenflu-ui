@@ -41,8 +41,9 @@
  * Field boundaries keep 3:1 against the background around them. Light fields on the
  * white canvas and raised surfaces use Neutral 450, and gray --surface areas such as the
  * DataGrid filter row switch to the on-surface step. Dark canvases, cards and popups
- * share Neutral 550. Hover moves one step further from the background. Buttons, Progress
- * and Slider keep --control-border; apps still set --field-border(-hover) to override.
+ * share Neutral 550. Hover moves one step further from the background. Buttons and Slider
+ * keep --control-border, and Progress draws its own track; apps still set
+ * --field-border(-hover) to override.
  */
 :where(:root) {
   --_field-border: var(--color-neutral-450);

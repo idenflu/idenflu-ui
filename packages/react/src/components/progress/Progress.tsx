@@ -2,10 +2,14 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 
+/*
+ * The default fill is the Info status color, so uploads and steps keep their color
+ * when an app changes its brand. primary opts a progress into the brand steps.
+ */
 export interface ProgressProps
   extends Omit<React.ProgressHTMLAttributes<HTMLProgressElement>, "color"> {
   thickness?: "thin" | "normal" | "thick";
-  color?: "primary" | "success" | "warning" | "danger";
+  color?: "info" | "primary" | "success" | "warning" | "danger";
 }
 
 const progressClasses = cva("idsProgress-root", {
@@ -16,7 +20,8 @@ const progressClasses = cva("idsProgress-root", {
       thick: "idsProgress-thick",
     },
     color: {
-      primary: null,
+      info: null,
+      primary: "idsProgress-primary",
       success: "idsProgress-success",
       warning: "idsProgress-warning",
       danger: "idsProgress-danger",
@@ -26,7 +31,7 @@ const progressClasses = cva("idsProgress-root", {
 
 export const Progress = React.forwardRef<HTMLProgressElement, ProgressProps>(
   function Progress(
-    { thickness = "normal", color = "primary", className, ...props },
+    { thickness = "normal", color = "info", className, ...props },
     ref
   ) {
     const progressRef = React.useRef<HTMLProgressElement>(null);
@@ -67,13 +72,14 @@ export interface CircleProgressProps
   value: number;
   max?: number;
   label: string;
-  color?: "primary" | "success";
+  color?: "info" | "primary" | "success";
 }
 
 const circleProgressClasses = cva("idsCircleProgress-root", {
   variants: {
     color: {
-      primary: null,
+      info: null,
+      primary: "idsCircleProgress-primary",
       success: "idsCircleProgress-success",
     },
   },
@@ -86,7 +92,7 @@ export const CircleProgress = React.forwardRef<
   value,
   max = 100,
   label,
-  color = "primary",
+  color = "info",
   className,
   ...props
 }, ref) {
@@ -136,11 +142,21 @@ export const CircleProgress = React.forwardRef<
 });
 
 export interface SegmentedProgressProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "color"> {
   value: number;
   total: number;
   label: string;
+  color?: "info" | "primary";
 }
+
+const segmentedProgressClasses = cva("idsSegmentedProgress-root", {
+  variants: {
+    color: {
+      info: null,
+      primary: "idsSegmentedProgress-primary",
+    },
+  },
+});
 
 export const SegmentedProgress = React.forwardRef<
   HTMLDivElement,
@@ -149,6 +165,7 @@ export const SegmentedProgress = React.forwardRef<
   value,
   total,
   label,
+  color = "info",
   className,
   ...props
 }, ref) {
@@ -161,7 +178,7 @@ export const SegmentedProgress = React.forwardRef<
     <div
       {...props}
       ref={ref}
-      className={cva("idsSegmentedProgress-root")({ className })}
+      className={segmentedProgressClasses({ color, className })}
       style={{
         ...props.style,
         gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))`,

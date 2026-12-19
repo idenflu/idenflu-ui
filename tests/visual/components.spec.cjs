@@ -122,6 +122,33 @@ const visionModes = [
 
 // Completion, warning, error and selection must not rely on hue alone: each keeps an icon,
 // text or check mark that stays visible without color.
+test('the in-progress status stays independent of the selected row and its brand action', async ({ page }, testInfo) => {
+  expect(await mount(page, testInfo.project.name)).toEqual([]);
+  const section = page.locator('#status-cues');
+  const status = section.getByText('진행 중', { exact: true });
+  const action = section.getByRole('button', { name: '설비 추가' });
+  const colors = locator => locator.evaluate(element => {
+    const style = getComputedStyle(element);
+    return [style.color, style.backgroundColor];
+  });
+  const originalStatus = await colors(status);
+  const originalAction = await colors(action);
+  const brand = await page.addStyleTag({ content: `
+    :root {
+      --color-brand-100: #f3edff;
+      --color-brand-300: #b79cf2;
+      --color-brand-500: #6d28d9;
+      --color-brand-900: #261050;
+    }
+  ` });
+  await expect.poll(() => colors(action)).not.toEqual(originalAction);
+  expect(await colors(status)).toEqual(originalStatus);
+  await expect(section.getByRole('checkbox', { name: '컨베이어 B 라인 선택' })).toBeChecked();
+  await brand.evaluate(element => element.remove());
+  await expect.poll(() => colors(action)).toEqual(originalAction);
+  expect(await colors(status)).toEqual(originalStatus);
+});
+
 for (const mode of visionModes) {
   test(`status cues stay distinguishable in ${mode.name}`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'light', 'Forced colors and vision simulation replace the theme colors.');

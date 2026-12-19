@@ -95,8 +95,8 @@ const initialRows:Project[] = [
 ];
 const statusAppearance = {
   '준비 중':{variant:'neutral',icon:'circle-dashed'},
-  '진행 중':{variant:'primary',icon:'circle-dot'},
-  '검토 중':{variant:'primary',icon:'circle-dot'},
+  '진행 중':{variant:'info',icon:'circle-dot'},
+  '검토 중':{variant:'info',icon:'circle-dot'},
   '완료':{variant:'success',icon:'check-circle'},
 } as const;
 const columns:DataGridColumn<Project>[] = [

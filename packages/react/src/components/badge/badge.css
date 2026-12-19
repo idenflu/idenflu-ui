@@ -33,9 +33,20 @@
   --_badge-fill-bg: var(--badge-fill-bg, var(--surface-inverse));
 }
 
-.idsBadge-primary {
+/*
+ * Info marks ongoing, in-review and informational states and keeps the blue status
+ * steps when an app changes its brand. Primary is explicit brand emphasis: the
+ * default, fill and dot variants all follow the brand steps.
+ */
+.idsBadge-info {
   --_badge-bg: var(--badge-bg, var(--info-lightest));
   --_badge-text: var(--badge-text, var(--info));
+  --_badge-fill-bg: var(--badge-fill-bg, var(--info));
+}
+
+.idsBadge-primary {
+  --_badge-bg: var(--badge-bg, var(--primary-lightest));
+  --_badge-text: var(--badge-text, var(--text-accent));
   --_badge-fill-bg: var(--badge-fill-bg, var(--primary));
 }
 

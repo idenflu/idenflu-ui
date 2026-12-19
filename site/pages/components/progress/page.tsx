@@ -7,12 +7,12 @@ import { APIReference } from "./api-reference";
 function ProgressExample({
   label,
   value,
-  color = "primary",
+  color = "info",
   description,
 }: {
   label: string;
   value: number;
-  color?: "primary" | "success" | "warning" | "danger";
+  color?: "info" | "primary" | "success" | "warning" | "danger";
   description?: string;
 }) {
   return (
@@ -101,7 +101,7 @@ export function ProgressDemos() {
             <ProgressExample
               label="파일 업로드"
               value={value}
-              color={value === 100 ? "success" : "primary"}
+              color={value === 100 ? "success" : "info"}
               description={
                 value === 0
                   ? "업로드를 시작하기 전입니다."
@@ -142,7 +142,7 @@ export function ProgressDemos() {
               {
                 label: "파일 업로드 중",
                 value: 60,
-                color: "primary",
+                color: "info",
                 description: "작업이 정상적으로 진행되고 있습니다.",
               },
               {
@@ -171,6 +171,49 @@ export function ProgressDemos() {
           ))}
         </Grid>
         <CodeBlock code={colorCode} language="tsx" copy aria-label="상태별 진행률 코드" />
+      </Section>
+      <Section
+        id="progress-color-role"
+        title="기본 색과 브랜드 색"
+        className="site-progress-section"
+        description={'color를 생략하면 Info 상태색으로 채워 앱이 브랜드 색을 바꿔도 진행 표시의 색이 유지됩니다. 브랜드를 강조할 진행 표시에만 color="primary"를 지정합니다.'}
+      >
+        <Grid
+          columns={{ base: 1, sm: 2 }}
+          rowGap={24}
+          columnGap={32}
+          alignItems="start"
+          className="site-field-grid"
+        >
+          <div className="site-example">
+            <ProgressExample
+              label="기본 Info"
+              value={60}
+              description="color를 생략하거나 info를 지정합니다."
+            />
+            <SegmentedProgress value={3} total={5} label="기본 Info 분할 진행률" />
+          </div>
+          <div className="site-example">
+            <ProgressExample
+              label="브랜드 Primary"
+              value={60}
+              color="primary"
+              description="브랜드 단계를 따릅니다."
+            />
+            <SegmentedProgress
+              value={3}
+              total={5}
+              color="primary"
+              label="브랜드 Primary 분할 진행률"
+            />
+          </div>
+        </Grid>
+        <p className="site-caption">
+          기본 브랜드는 Blue라서 두 색이 같습니다. 화면 조정에서 Primary 색을
+          바꾸면 브랜드 진행 표시만 바뀝니다. 남은 구간(트랙)은 두 색 모두와
+          3:1 이상 구분되는 Neutral 단계를 사용합니다.
+        </p>
+        <CodeBlock code={roleCode} language="tsx" copy aria-label="기본 색과 브랜드 색 진행률 코드" />
       </Section>
       <Section
         title="두께 비교"
@@ -294,7 +337,7 @@ export function ProgressUploadExample() {
       <Progress
         value={value}
         max={100}
-        color={value === 100 ? 'success' : 'primary'}
+        color={value === 100 ? 'success' : 'info'}
         aria-label="파일 업로드"
       />
       <p>
@@ -338,10 +381,20 @@ export function ProgressMotionExample() {
 
 const colorCode = `import { Progress } from "@idenflu/idf-ui-react";
 
-<Progress value={60} max={100} color="primary" aria-label="파일 업로드 중" />
+<Progress value={60} max={100} color="info" aria-label="파일 업로드 중" />
 <Progress value={100} max={100} color="success" aria-label="업로드 완료" />
 <Progress value={80} max={100} color="warning" aria-label="저장 공간 주의" />
 <Progress value={35} max={100} color="danger" aria-label="동기화 중단" />`;
+
+const roleCode = `import { Progress, SegmentedProgress } from "@idenflu/idf-ui-react";
+
+// 기본 Info: 브랜드를 바꿔도 Blue 상태색을 유지합니다.
+<Progress value={60} max={100} aria-label="기본 Info" />
+<SegmentedProgress value={3} total={5} label="기본 Info 분할 진행률" />
+
+// 브랜드 Primary: --color-brand-* 단계를 따릅니다.
+<Progress value={60} max={100} color="primary" aria-label="브랜드 Primary" />
+<SegmentedProgress value={3} total={5} color="primary" label="브랜드 Primary 분할 진행률" />`;
 
 const thicknessCode = `import { Progress } from "@idenflu/idf-ui-react";
 

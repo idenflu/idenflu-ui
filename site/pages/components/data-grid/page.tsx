@@ -302,7 +302,7 @@ import '@idenflu/idf-ui-react/styles.css';
 type Project = { id: string; name: string; hours: number; status:'준비 중'|'진행 중'|'완료'|'보류' };
 const statusAppearance = {
   '준비 중':{variant:'neutral',icon:'circle-dashed'},
-  '진행 중':{variant:'primary',icon:'circle-dot'},
+  '진행 중':{variant:'info',icon:'circle-dot'},
   '완료':{variant:'success',icon:'check-circle'},
   '보류':{variant:'neutral',icon:'pause-circle'},
 } as const;

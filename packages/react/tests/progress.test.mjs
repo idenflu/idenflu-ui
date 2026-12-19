@@ -26,7 +26,7 @@ function fixture() {
 }
 const position = progress => progress.style.getPropertyValue('--progress-position');
 
-test('Progress renders a native progress with primary normal defaults and forwards its ref', async () => {
+test('Progress renders a native progress with info normal defaults and forwards its ref', async () => {
   const f = fixture(); const ref = React.createRef();
   try {
     await f.render(h(Progress, { ref, value: 60, max: 100, 'aria-label': '파일 업로드' }));
@@ -45,7 +45,8 @@ test('Progress renders a native progress with primary normal defaults and forwar
 test('Progress maps each thickness and color without leaking them as attributes', async () => {
   const f = fixture();
   const thickness = { thin: ' idsProgress-thin', normal: '', thick: ' idsProgress-thick' };
-  const color = { primary: '', success: ' idsProgress-success', warning: ' idsProgress-warning', danger: ' idsProgress-danger' };
+  // #32: info is the default fill; primary is an explicit opt-in to the brand color.
+  const color = { info: '', primary: ' idsProgress-primary', success: ' idsProgress-success', warning: ' idsProgress-warning', danger: ' idsProgress-danger' };
   try {
     for (const [thicknessName, thicknessClass] of Object.entries(thickness)) {
       for (const [colorName, colorClass] of Object.entries(color)) {
@@ -56,6 +57,9 @@ test('Progress maps each thickness and color without leaking them as attributes'
         assert.equal(progress.hasAttribute('color'), false);
       }
     }
+    // An omitted color and an explicit info render the same Info fill; only primary follows the brand.
+    await f.render(h(Progress, { value: 1, className: 'upload' }));
+    assert.equal(f.container.firstElementChild.className, 'idsProgress-root upload');
   } finally { await f.dispose(); }
 });
 
@@ -169,9 +173,14 @@ test('CircleProgress defaults to max 100, maps colors and clamps invalid values'
       assert.equal(circle.textContent, text, message);
       assert.equal(circle.querySelector('.idsCircleProgress-value').getAttribute('stroke-dashoffset'), String(100 - parseInt(text, 10)), message);
     }
-    for (const [color, className] of [['primary', 'idsCircleProgress-root'], ['success', 'idsCircleProgress-root idsCircleProgress-success']]) {
+    for (const [color, className] of [
+      [undefined, 'idsCircleProgress-root'],
+      ['info', 'idsCircleProgress-root'],
+      ['primary', 'idsCircleProgress-root idsCircleProgress-primary'],
+      ['success', 'idsCircleProgress-root idsCircleProgress-success'],
+    ]) {
       await f.render(h(CircleProgress, { value: 100, label: '완료', color }));
-      assert.equal(f.container.firstElementChild.className, className);
+      assert.equal(f.container.firstElementChild.className, className, String(color));
       assert.equal(f.container.firstElementChild.hasAttribute('color'), false);
     }
   } finally { await f.dispose(); }
@@ -204,6 +213,24 @@ test('SegmentedProgress exposes completed steps as a labelled progressbar', asyn
     assert.equal(f.container.firstElementChild, progress);
     assert.equal(progress.getAttribute('aria-valuenow'), '4');
     assert.equal(progress.querySelectorAll('[data-complete]').length, 4);
+  } finally { await f.dispose(); }
+});
+
+test('SegmentedProgress keeps the Info default and opts into the brand color only with primary', async () => {
+  const f = fixture();
+  try {
+    for (const [color, className] of [
+      [undefined, 'idsSegmentedProgress-root wizard'],
+      ['info', 'idsSegmentedProgress-root wizard'],
+      ['primary', 'idsSegmentedProgress-root idsSegmentedProgress-primary wizard'],
+    ]) {
+      await f.render(h(SegmentedProgress, { value: 2, total: 4, label: '단계', className: 'wizard', color }));
+      const progress = f.container.firstElementChild;
+      assert.equal(progress.className, className, String(color));
+      // color used to fall through to the div as an HTML attribute.
+      assert.equal(progress.hasAttribute('color'), false, String(color));
+      assert.equal(progress.querySelectorAll('[data-complete]').length, 2);
+    }
   } finally { await f.dispose(); }
 });
 

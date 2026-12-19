@@ -140,6 +140,39 @@ Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜
 
 라이트는 500을, 다크는 300을 채움색으로 쓰고 다크의 옅은 배경은 700~900에서 가져오므로 아홉 단계를 모두 지정합니다. 라이트 500과 다크 300은 그 위의 `--text-on-color`와 4.5:1 이상 대비되는 색을 고릅니다. 이전처럼 `--color-blue-*`를 바꾸면 Info 색까지 함께 바뀝니다.
 
+### 진행 상태와 브랜드 강조
+
+진행 중·검토 중·안내 같은 상태와 진행 표시는 Info 상태 색을, 브랜드 강조는 Primary를 사용합니다. 브랜드 단계를 바꾸면 `color="primary"`를 지정한 Badge와 진행 표시만 바뀌고, Info와 진행 표시의 기본 색은 Blue 단계를 유지합니다. 기본 브랜드는 Blue이므로 기본 테마의 화면 색은 그대로입니다.
+
+| 대상 | 이전 | 변경 후 |
+| --- | --- | --- |
+| `Badge` 진행 상태 | 별도 색이 없어 `color="primary"` 사용 | `color="info"`. 기본형은 `--info-lightest` 배경과 `--info` 글자, `fill`·`dot`은 `--info` 채움 |
+| `Badge color="primary"` | 진행 상태와 브랜드 강조에 함께 사용 | 브랜드 강조 전용. 기본형은 `--primary-lightest` 배경과 `--text-accent` 글자, `fill`·`dot`은 `--primary` 채움으로 모두 브랜드 단계를 따름 |
+| `Progress`·`CircleProgress`·`SegmentedProgress` 기본 색 | `--primary` | `--info`. `color="primary"`를 지정하면 `--primary` |
+| `SegmentedProgress` `color` | 없음 | `info`(기본)·`primary` |
+| 진행 표시의 남은 구간 | `--control-border`(라이트 Neutral 300 `#B7B7B7`, 다크 Neutral 600 `#6B6B6B`) | 진행 표시 전용 라이트 Neutral 200 `#CFCFCF`, 다크 Neutral 700 `#4F4F4F` |
+
+분할형에는 남은 칸의 수가 보이도록 각 빈 칸 안쪽에 1px 경계선을 추가했습니다. 남은 구간은 채운 구간과 3:1 이상 구분되도록 바꿨습니다. 기본 Info 채움과의 대비는 라이트 2.82:1에서 3.63:1, 다크 2.27:1에서 3.50:1로 올라갑니다. 채운 구간은 화면 배경과 라이트 5.66:1, 다크 7.19:1을 유지합니다. 버튼·슬라이더의 `--control-border`는 바뀌지 않습니다. 고대비 모드에서는 채운 구간을 시스템 `Highlight`로 칠하고, 남은 구간은 `Canvas` 배경에 `CanvasText` 테두리를 그립니다. 원형은 남은 구간을 `CanvasText` 선으로 표시합니다.
+
+진행 상태를 브랜드와 분리하려면 배지를 `color="info"`로 바꿉니다. 진행 표시는 `color`를 생략하면 Info를 사용합니다. 브랜드 색으로 유지할 진행 표시에는 `color="primary"`를 지정합니다.
+
+```tsx
+// 이전: 진행 상태가 브랜드 색을 따랐습니다.
+<Badge color="primary"><Icon name="circle-dot" />진행 중</Badge>
+<Progress value={60} max={100} aria-label="파일 업로드" />
+
+// 변경 후: 진행 상태는 Info로 고정합니다.
+<Badge color="info"><Icon name="circle-dot" />진행 중</Badge>
+<Progress value={60} max={100} aria-label="파일 업로드" />
+
+// 브랜드 강조로 유지할 때만 primary를 지정합니다.
+<Badge color="primary">NEW</Badge>
+<Progress value={60} max={100} color="primary" aria-label="온보딩 진행률" />
+<SegmentedProgress value={3} total={5} color="primary" label="온보딩 단계" />
+```
+
+`--badge-bg`·`--badge-text`·`--badge-fill-bg`는 `info`와 `primary`에도 그대로 적용됩니다. 진행 표시의 채움색과 남은 구간 색은 공개 변수가 아니므로 `color`로 지정합니다.
+
 ### 레이어·모션·그림자 변수
 
 쌓임 순서는 `--z-*`, 전환 시간과 곡선은 `--motion-*`, 떠 있는 표면의 그림자는 `--shadow-*`로 조정합니다. 기본값과 적용 대상은 [레이어·모션·그림자](../reference/react-components.md#레이어모션그림자)에 있습니다. 그림자는 테마마다 값이 다르므로 다크 값은 `[data-theme="dark"]`에 따로 지정합니다.
@@ -190,7 +223,7 @@ TextField·TextArea·NumberField, Select·SearchSelect·MultiSelect, 날짜·시
 | `--field-text` | `--text` | 입력값과 Select 선택값의 글자색 |
 | `--field-label-width` | `120px` | `labelPosition="left"`의 라벨 열 너비 |
 
-필드 테두리의 기본값은 버튼·진행률·슬라이더가 쓰는 `--control-border`와 별개입니다. 흰 화면·카드·팝업 위의 필드를 기준으로 정했으므로, 앱이 `--surface` 같은 연회색 영역에 필드를 두면 그 영역에 `--field-border: var(--color-neutral-500)`을 지정합니다. 라이트 `#F5F5F5`에서 3.25:1, 다크 화면·카드에서 4.1:1 이상입니다. 이전 버전에서 `--control-border`로 입력 테두리를 바꿨다면 같은 값을 `--field-border`로 옮깁니다.
+필드 테두리의 기본값은 버튼·슬라이더가 쓰는 `--control-border`, 진행 표시의 남은 구간 색과 별개입니다. 흰 화면·카드·팝업 위의 필드를 기준으로 정했으므로, 앱이 `--surface` 같은 연회색 영역에 필드를 두면 그 영역에 `--field-border: var(--color-neutral-500)`을 지정합니다. 라이트 `#F5F5F5`에서 3.25:1, 다크 화면·카드에서 4.1:1 이상입니다. 이전 버전에서 `--control-border`로 입력 테두리를 바꿨다면 같은 값을 `--field-border`로 옮깁니다.
 
 포커스하면 테두리 대신 `--focus` 링을 표시합니다. 오류는 `--border-danger`, 비활성은 `--surface-disabled`·`--border-disabled`·`--text-disabled`, 읽기 전용 값은 `--text-readonly`를 유지해 상태를 구분합니다. 앞뒤 내용이나 지우기·비밀번호 버튼이 있는 TextField는 입력을 감싼 그룹이 테두리와 배경을 그립니다. 필드 변수는 `className`이나 상위 영역에 지정합니다. 모든 필드의 `className`은 라벨·입력·문구를 감싼 바깥 요소에 붙습니다.
 
@@ -200,8 +233,8 @@ Button·필드와 같이 패키지는 아래 변수를 선언하지 않고 기�
 
 | 변수 | 기본값 | 적용 상태 |
 | --- | --- | --- |
-| `--badge-bg` · `--badge-text` | `color`별 옅은 배경과 글자색 | `variant="default"` 배지 |
-| `--badge-fill-bg` | `color`별 채움색 | `variant="fill"`과 `dot`. 글자는 `--text-on-color`입니다. |
+| `--badge-bg` · `--badge-text` | `color`별 옅은 배경과 글자색. `info`는 `--info-lightest`·`--info`, `primary`는 `--primary-lightest`·`--text-accent` | `variant="default"` 배지 |
+| `--badge-fill-bg` | `color`별 채움색. `info`는 `--info`, `primary`는 `--primary` | `variant="fill"`과 `dot`. 글자는 `--text-on-color`입니다. |
 | `--chip-background` · `--chip-text` | `color`별 배경·글자색 | 선택하지 않은 칩 |
 | `--chip-border` · `--chip-border-hover` | `color`별 테두리·호버 테두리 | 선택하지 않은 칩의 1px 테두리 |
 | `--chip-pressed-background` | `color`별 채움색. neutral은 `--primary-lightest` | 선택한 칩(`aria-pressed="true"`)의 배경과 테두리 |
@@ -266,7 +299,9 @@ Button·필드와 같이 패키지는 아래 변수를 선언하지 않고 기�
 
 ### 화면 조정 CSS 복사
 
-문서 상단 **화면 조정 → CSS 복사**는 위 표와 같은 변수로 현재 설정을 내보냅니다. 모서리는 `--control-radius`, Primary를 바꾼 테마의 포커스는 `--focus`, 채움 버튼은 `--button-bg`·`--button-bg-hover`·`--button-bg-pressed`·`--button-text`를 사용합니다. 복사한 CSS를 패키지 스타일 뒤에 적용합니다.
+문서 상단 **화면 조정 → CSS 복사**는 위 표와 같은 변수로 현재 설정을 내보냅니다. 모서리는 `--control-radius`, Primary를 바꾼 테마의 포커스는 `--focus`, 채움 버튼은 `--button-bg`·`--button-bg-hover`·`--button-bg-pressed`·`--button-text`를 사용합니다. Primary나 Info를 바꾸면 그 색의 Badge 배경과 글자를 `--badge-bg`·`--badge-text`·`--text-on-color`로 함께 보정합니다. 복사한 CSS를 패키지 스타일 뒤에 적용합니다.
+
+Canvas를 바꿔 입력 테두리나 호버 테두리와 배경의 대비가 3:1(반올림 전)보다 낮아지면 Neutral 단계에서 보정합니다. 기본 테두리는 배경에서 멀어지는 쪽으로 처음 3:1에 닿는 단계로 옮기고, 호버 테두리는 거기서 같은 쪽으로 세 단계 떨어진 단계를 씁니다. 예를 들어 라이트 Canvas `#F5F5F5`에서는 Neutral 450(2.82:1)을 Neutral 500(3.25:1)으로, 호버를 Neutral 650으로 바꿉니다. 기본 Canvas와 두 테두리 모두 3:1을 넘는 Canvas는 패키지 값을 그대로 씁니다. 이 보정은 테마별로 적용하고, 패키지 내부 단계 `--_field-border`·`--_field-border-hover`로 내보내므로 앱의 `--field-border`·`--field-border-hover`, DataGrid 필터 행과 셀 편집기의 테두리가 우선합니다. 내부 단계는 공개 계약이 아니므로 패키지를 올린 뒤에는 CSS를 다시 복사합니다.
 
 ```css
 :root {

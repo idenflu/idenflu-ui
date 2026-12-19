@@ -2,8 +2,13 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { type Size } from "../../shared/types";
 
+/**
+ * info marks ongoing, in-review and informational states and keeps the blue
+ * status steps. primary follows the brand steps for explicit brand emphasis.
+ */
 export type BadgeColor =
   | "neutral"
+  | "info"
   | "primary"
   | "success"
   | "warning"
@@ -58,6 +63,7 @@ const badgeClasses = cva("idsBadge-root", {
   variants: {
     color: {
       neutral: "idsBadge-neutral",
+      info: "idsBadge-info",
       primary: "idsBadge-primary",
       success: "idsBadge-success",
       warning: "idsBadge-warning",
