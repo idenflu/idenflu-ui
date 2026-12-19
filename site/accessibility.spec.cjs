@@ -1,0 +1,29 @@
+const { test, expect } = require('@playwright/test');
+const { auditAxe, axeExceptions } = require('../tests/axe.cjs');
+const routes = require('./routes.json').map(item => item.route);
+
+// Every documentation route through the shared document shell. Results are grouped by
+// rule so a problem in the shell or a shared example reads as one finding with its routes.
+test('documentation routes have no axe violations outside reviewed exceptions', {tag:['@theme','@mobile']}, async ({page}) => {
+  test.setTimeout(240000);
+  const findings = {}, accepted = new Set();
+  const reviewReasons = {};
+  let reviewCount = 0;
+  for (const route of routes) {
+    await page.goto(`/index.html#/${route}`);
+    await expect(page.locator('main h1').first()).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const result = await auditAxe(page);
+    for (const id of Object.keys(result.accepted)) accepted.add(id);
+    reviewCount += result.reviewCount;
+    for (const [reason, count] of Object.entries(result.reviewReasons)) reviewReasons[reason] = (reviewReasons[reason] ?? 0) + count;
+    for (const rule of [...result.unexpected, ...result.incomplete.map(rule => ({...rule, id:`${rule.id} (incomplete)`}))]) {
+      findings[rule.id] ??= [];
+      findings[rule.id].push(`${route}: ${rule.targets.slice(0, 3).join(' | ')}${rule.targets.length > 3 ? ` (+${rule.targets.length - 3})` : ''}`);
+    }
+  }
+  expect(findings).toEqual({});
+  // Exceptions describe current markup; remove an entry once nothing matches it.
+  expect(axeExceptions.filter(entry => entry.checks.includes('docs')).map(entry => entry.id).filter(id => !accepted.has(id))).toEqual([]);
+  test.info().annotations.push({type:'axe review', description:`${reviewCount} color-contrast results need manual review ${JSON.stringify(reviewReasons)}`});
+});
