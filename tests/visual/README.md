@@ -116,6 +116,7 @@ docker run --rm --platform linux/amd64 --ipc=host -e CI=1 -v "$PWD":/src:ro \
   선택 행 표시만 표시되었습니다. 다크의 Primary는 `--color-brand-300`을 써서
   영향이 없습니다.
 - macOS에서는 2회 연속 통과를 확인했습니다.
+- GitHub Actions(`ubuntu-latest`)의 첫 실행([run 50453077412](https://github.com/idenflu/idenflu-ui/actions/runs/50453077412), `dca01fc`)에서 `visual` 작업이 통과했습니다. 작업 전체 1분 13초, 시각 검사 9.9초입니다.
 
 ### 확대 순서
 
