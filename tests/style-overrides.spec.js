@@ -228,7 +228,7 @@ test('field tokens on className style TextField while focus, error and disabled 
   await addAppCSS(page);
   for (const theme of ['light', 'dark']) {
     await setTheme(page, theme);
-    const tokens = await resolve(scope(page, 'individual'), ['border-danger', 'surface-disabled', 'border-disabled', 'text-disabled', 'control-border', 'surface-raised']);
+    const tokens = await resolve(scope(page, 'individual'), ['border-danger', 'surface-disabled', 'border-disabled', 'text-disabled', '_field-border', 'surface-raised']);
     const memo = input(page, 'individual', '메모');
     expect(await paint(memo), `${theme} field rest`).toMatchObject({background:rgb.fieldBg, border:rgb.fieldBorder, color:rgb.plum, radius:'4px'});
     await center(page, memo);
@@ -252,7 +252,7 @@ test('field tokens on className style TextField while focus, error and disabled 
 
     expect(await paint(input(page, 'individual', '비활성 메모')), `${theme} disabled field`).toMatchObject({background:tokens['surface-disabled'], border:tokens['border-disabled'], color:tokens['text-disabled']});
     // Fields outside the class keep the package surface.
-    expect(await paint(input(page, 'global', '이름')), `${theme} other fields`).toMatchObject({background:tokens['surface-raised'], border:tokens['control-border']});
+    expect(await paint(input(page, 'global', '이름')), `${theme} other fields`).toMatchObject({background:tokens['surface-raised'], border:tokens['_field-border']});
   }
 });
 
@@ -261,7 +261,7 @@ test('classNames.trigger limits Select tokens to that box and keeps error, disab
   await addAppCSS(page);
   for (const theme of ['light', 'dark']) {
     await setTheme(page, theme);
-    const tokens = await resolve(scope(page, 'individual'), ['border-danger', 'surface-disabled', 'border-disabled', 'control-border-hover', 'surface-raised']);
+    const tokens = await resolve(scope(page, 'individual'), ['border-danger', 'surface-disabled', 'border-disabled', '_field-border-hover', 'surface-raised']);
     const select = trigger(page, 'individual', '담당');
     expect(await paint(select), `${theme} trigger rest`).toMatchObject({radius:'13px', background:rgb.pinkBg, border:rgb.pink});
     await keyboardFocus(page, select);
@@ -285,7 +285,7 @@ test('classNames.trigger limits Select tokens to that box and keeps error, disab
     const fill = trigger(page, 'individual', '담당 채움');
     expect(await paint(fill), `${theme} fill rest`).toMatchObject({background:rgb.pinkFill, border:rgb.transparent});
     await center(page, fill);
-    expect((await paint(fill)).border, `${theme} fill hover`).toBe(tokens['control-border-hover']);
+    expect((await paint(fill)).border, `${theme} fill hover`).toBe(tokens['_field-border-hover']);
     await keyboardFocus(page, fill);
     const fillFocused = await paint(fill);
     expect([fillFocused.background, ringColor(fillFocused.shadow)], `${theme} fill focus`).toEqual([rgb.pinkBg, rgb.pink]);

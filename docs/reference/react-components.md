@@ -204,8 +204,8 @@
 | `--border` | `#CFCFCF` | `#4F4F4F` | 카드·패널의 구조 경계 |
 | `--border-subtle` | `#DCDCDC` | `#353535` | 약한 경계 |
 | `--border-disabled` | `#E8E8E8` | `#353535` | 비활성 컨트롤 경계 |
-| `--control-border` | `#B7B7B7` | `#6B6B6B` | 입력창 경계 |
-| `--control-border-hover` | `#939393` | `#939393` | 입력 경계 호버 |
+| `--control-border` | `#B7B7B7` | `#6B6B6B` | 버튼 외곽선·진행률 트랙 등 컨트롤 경계 |
+| `--control-border-hover` | `#939393` | `#939393` | 컨트롤 경계 호버 |
 | `--primary` | `#1062D3` | `#7FABEE` | 링크·선택·주요 버튼 배경 |
 | `--focus` | `#1062D3` | `#7FABEE` | 키보드 포커스 |
 <!-- generated:style-colors:end -->

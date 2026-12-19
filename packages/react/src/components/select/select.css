@@ -98,10 +98,10 @@
 
 .idsSelect-trigger,
 .idsSelect-inlineControl {
-  --_select-border: var(--field-border, var(--control-border));
+  --_select-border: var(--field-border, var(--_field-border));
   --_select-hover-border: var(
     --field-border-hover,
-    var(--control-border-hover)
+    var(--_field-border-hover)
   );
   --_select-focus: var(--focus);
 

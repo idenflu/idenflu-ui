@@ -185,10 +185,12 @@ TextField·TextArea·NumberField, Select·SearchSelect·MultiSelect, 날짜·시
 | --- | --- | --- |
 | `--field-bg` | `--surface-raised` | 기본형의 입력 영역 배경. `variant="fill"`은 포커스할 때 이 배경을 사용합니다. Select 옵션 목록 팝업 전체의 배경은 `--surface-raised`를 유지하고, 팝업 안 검색창의 입력 영역에만 적용합니다. |
 | `--field-fill-bg` | `--surface` | `variant="fill"`의 기본·호버 배경 |
-| `--field-border` | `--control-border` | 기본형의 기본 테두리. fill은 기본 테두리가 투명합니다. |
-| `--field-border-hover` | `--control-border-hover` | 호버 테두리(기본형·fill) |
+| `--field-border` | 라이트 Neutral 450(`#939393`), DataGrid 필터 행 Neutral 500(`#888888`), 다크 Neutral 550(`#797979`) | 기본형의 기본 테두리. 필드 바깥 배경과 3:1 이상 대비됩니다. fill은 기본 테두리가 투명합니다. |
+| `--field-border-hover` | 라이트 Neutral 600(`#6B6B6B`), 다크 Neutral 400(`#9F9F9F`) | 호버 테두리(기본형·fill) |
 | `--field-text` | `--text` | 입력값과 Select 선택값의 글자색 |
 | `--field-label-width` | `120px` | `labelPosition="left"`의 라벨 열 너비 |
+
+필드 테두리의 기본값은 버튼·진행률·슬라이더가 쓰는 `--control-border`와 별개입니다. 흰 화면·카드·팝업 위의 필드를 기준으로 정했으므로, 앱이 `--surface` 같은 연회색 영역에 필드를 두면 그 영역에 `--field-border: var(--color-neutral-500)`을 지정합니다. 라이트 `#F5F5F5`에서 3.25:1, 다크 화면·카드에서 4.1:1 이상입니다. 이전 버전에서 `--control-border`로 입력 테두리를 바꿨다면 같은 값을 `--field-border`로 옮깁니다.
 
 포커스하면 테두리 대신 `--focus` 링을 표시합니다. 오류는 `--border-danger`, 비활성은 `--surface-disabled`·`--border-disabled`·`--text-disabled`, 읽기 전용 값은 `--text-readonly`를 유지해 상태를 구분합니다. 앞뒤 내용이나 지우기·비밀번호 버튼이 있는 TextField는 입력을 감싼 그룹이 테두리와 배경을 그립니다. 필드 변수는 `className`이나 상위 영역에 지정합니다. 모든 필드의 `className`은 라벨·입력·문구를 감싼 바깥 요소에 붙습니다.
 

@@ -333,17 +333,19 @@ test('danger text consumers and inverse spinners retain contrast after a bright 
   }
 });
 
-test('neutral themes keep readable text, soft field boundaries and blue focus at every viewport', {tag:'@mobile'}, async ({page}) => {
+test('neutral themes keep readable text, field boundaries at 3:1 and blue focus at every viewport', {tag:'@mobile'}, async ({page}) => {
   for (const theme of ['light','dark']) {
     await selectTheme(page, theme === 'light' ? '라이트' : '다크');
     await page.getByRole('button',{name:'화면 조정 닫기',exact:true}).click();
     const sample = await page.evaluate(() => {
       const probe=document.createElement('span'); document.body.append(probe);
       const resolve=name=>{probe.style.color=`var(${name})`; return getComputedStyle(probe).color;};
-      // Package fields draw their boundary from --control-border(-hover) and their focus ring from --focus.
-      const tokens=Object.fromEntries(['--canvas','--surface','--surface-raised','--surface-hover','--surface-pressed','--text','--text-secondary','--text-muted','--text-disabled','--border','--border-strong','--border-hover','--border-subtle','--control-border','--control-border-hover','--surface-disabled','--focus'].map(name=>[name,resolve(name)]));
+      // Package fields draw their boundary from the private field defaults unless --field-border(-hover) is set,
+      // and their focus ring from --focus. Buttons, Progress and Slider keep --control-border.
+      const tokens=Object.fromEntries(['--canvas','--surface','--surface-raised','--surface-hover','--surface-pressed','--text','--text-secondary','--text-muted','--text-disabled','--border','--border-strong','--border-hover','--border-subtle','--control-border','--control-border-hover','--_field-border','--_field-border-on-surface','--_field-border-hover','--color-neutral-500','--surface-disabled','--focus'].map(name=>[name,resolve(name)]));
       const input=document.querySelector('.site-color-surface .idsField-input');
-      const result={tokens,card:getComputedStyle(input.closest('.site-color-surface')).borderTopColor};
+      const area=input.closest('.site-color-surface');
+      const result={tokens,card:getComputedStyle(area).borderTopColor,area:getComputedStyle(area).backgroundColor,field:getComputedStyle(input).backgroundColor};
       probe.remove();return result;
     });
     for (const [name,color] of Object.entries(sample.tokens)) {
@@ -353,15 +355,21 @@ test('neutral themes keep readable text, soft field boundaries and blue focus at
     }
     for(const background of ['--canvas','--surface','--surface-raised']) {
       for(const foreground of ['--text','--text-secondary','--text-muted']) expect(measuredRgbContrast(sample.tokens[foreground],sample.tokens[background]),`${theme} ${foreground}/${background}`).toBeGreaterThanOrEqual(4.5);
-      expect(measuredRgbContrast(sample.tokens['--control-border-hover'],sample.tokens[background]),`${theme} hovered field boundary on ${background}`).toBeGreaterThan(measuredRgbContrast(sample.tokens['--control-border'],sample.tokens[background]));
+      expect(measuredRgbContrast(sample.tokens['--_field-border-hover'],sample.tokens[background]),`${theme} hovered field boundary on ${background}`).toBeGreaterThan(measuredRgbContrast(sample.tokens['--_field-border'],sample.tokens[background]));
     }
+    // The default boundary reaches 3:1 on the canvas, cards and popups, and the on-surface step on the gray surface.
+    for(const background of ['--canvas','--surface-raised']) expect(measuredRgbContrast(sample.tokens['--_field-border'],sample.tokens[background]),`${theme} field boundary on ${background}`).toBeGreaterThanOrEqual(3);
+    expect(measuredRgbContrast(sample.tokens['--_field-border-on-surface'],sample.tokens['--surface']),`${theme} field boundary on --surface`).toBeGreaterThanOrEqual(3);
     expect(sample.card).toBe(sample.tokens['--border']);
-    expect(measuredRgbContrast(sample.tokens['--control-border'],sample.tokens['--surface-raised'])).toBeGreaterThan(measuredRgbContrast(sample.card,sample.tokens['--surface-raised']));
+    expect(sample.area).toBe(sample.tokens['--surface']);
+    expect(measuredRgbContrast(sample.tokens['--_field-border'],sample.tokens['--surface-raised'])).toBeGreaterThan(measuredRgbContrast(sample.card,sample.tokens['--surface-raised']));
+    // The example sits on --surface, so it applies the documented app override for gray areas.
     const input=page.locator('.site-color-surface .idsField-input');
-    await expect(input).toHaveCSS('border-top-color',sample.tokens['--control-border']);
+    await expect(input).toHaveCSS('border-top-color',sample.tokens['--color-neutral-500']);
+    for(const background of [sample.area,sample.field]) expect(measuredRgbContrast(sample.tokens['--color-neutral-500'],background),`${theme} example field boundary`).toBeGreaterThanOrEqual(3);
     if(!test.info().project.use.isMobile) {
       await input.hover();
-      await expect(input).toHaveCSS('border-top-color',sample.tokens['--control-border-hover']);
+      await expect(input).toHaveCSS('border-top-color',sample.tokens['--_field-border-hover']);
     }
     await input.focus();
     // The ring transitions in from transparent, so wait for the settled 2px --focus ring.

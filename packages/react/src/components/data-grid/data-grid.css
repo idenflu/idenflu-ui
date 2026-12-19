@@ -126,6 +126,9 @@
   }
 
   & .idsDataGrid-filterRow > td {
+    /* Filter fields sit on the gray surface, so their boundary moves one step darker. */
+    --_field-border: var(--_field-border-on-surface);
+
     position: sticky;
     top: var(--data-grid-header-height);
     z-index: 2;

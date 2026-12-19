@@ -33,8 +33,8 @@ export const styleRoles = [
   ['--border', '카드·패널의 구조 경계'],
   ['--border-subtle', '약한 경계'],
   ['--border-disabled', '비활성 컨트롤 경계'],
-  ['--control-border', '입력창 경계'],
-  ['--control-border-hover', '입력 경계 호버'],
+  ['--control-border', '버튼 외곽선·진행률 트랙 등 컨트롤 경계'],
+  ['--control-border-hover', '컨트롤 경계 호버'],
   ['--primary', '링크·선택·주요 버튼 배경'],
   ['--focus', '키보드 포커스'],
 ];

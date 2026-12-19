@@ -695,6 +695,9 @@
   border: 1px solid var(--border);
 }
 .site-color-surface {
+  /* Fields on the gray surface take the documented app override to keep 3:1. */
+  --field-border: var(--color-neutral-500);
+
   padding: var(--space-04);
   border: 1px solid var(--border);
   background: var(--surface);

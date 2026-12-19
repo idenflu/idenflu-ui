@@ -43,9 +43,10 @@ export function createTokenJson(inputs) {
     if (!inputs.some(input => input.path === category.path)) throw new Error(`토큰 원본이 styles.css 입력에 없습니다: ${category.path}`);
     const names = [...tokens.light.keys()].filter(name => owner.get(name) === category.path && category.include(name));
     // Color roles declared with other shared values, such as --control-border, alias a color token.
+    // Private --_ values, such as the field boundary defaults, are not part of the document.
     if (category.name === 'color') {
       for (const name of tokens.light.keys()) {
-        if (owner.get(name) === category.path) continue;
+        if (owner.get(name) === category.path || name.startsWith('--_')) continue;
         const aliases = themes.map(theme => tokens[theme].get(name).match(/^var\((--[\w-]+)\)$/)?.[1]);
         if (aliases.every(alias => alias && names.includes(alias))) names.push(name);
       }

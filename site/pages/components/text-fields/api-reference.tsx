@@ -54,7 +54,7 @@ export function APIReference() {
           label="TextField / TextArea 스타일 토큰"
           rows={[
             ["--field-bg / --field-fill-bg", "CSS 변수", "--surface-raised / --surface", "기본 입력 영역의 배경과 fill 배경입니다. fill은 포커스할 때 --field-bg로 바뀝니다. 비활성은 --surface-disabled를 유지합니다."],
-            ["--field-border / --field-border-hover", "CSS 변수", "--control-border / --control-border-hover", "기본·호버 테두리입니다. 포커스하면 테두리 대신 --focus 링을, 오류는 --border-danger를 표시합니다."],
+            ["--field-border / --field-border-hover", "CSS 변수", "바깥 배경과 3:1 이상인 회색", "기본·호버 테두리입니다. 라이트는 기본 Neutral 450, 호버 Neutral 600이고 DataGrid 필터 행의 기본은 Neutral 500입니다. 다크는 기본 Neutral 550, 호버 Neutral 400입니다. 포커스하면 테두리 대신 --focus 링을, 오류는 --border-danger를 표시합니다."],
             ["--field-text", "CSS 변수", "--text", "입력값 글자색입니다. 읽기 전용은 --text-readonly, 비활성은 --text-disabled를 유지합니다."],
             ["--control-radius / --focus", "공통 CSS 변수", "0 / 테마별 Blue", "Button·Select와 같은 모서리 반경과 키보드 포커스 링 색입니다."],
             ["적용 위치", "상속 범위", "—", "앞뒤 내용이나 지우기 버튼이 있는 입력은 감싼 그룹이 테두리와 배경을 그립니다. 필드 토큰은 className이나 상위 영역에 지정하세요."],

@@ -1725,7 +1725,7 @@ test('text areas share Field styles with the public stylesheet', {tag:['@theme',
     const probe=document.createElement('div'); document.body.append(probe);
     const color=token=>{probe.style.color=`var(--${token})`;return getComputedStyle(probe).color;};
     const values={
-      border:color('control-border'), hover:color('control-border-hover'), focus:color('focus'),
+      border:color('_field-border'), hover:color('_field-border-hover'), focus:color('focus'),
       danger:color('border-danger'), errorText:color('text-danger'), disabled:color('text-disabled'), readOnly:color('text-readonly'),
       disabledBorder:color('border-disabled'), disabledSurface:color('surface-disabled'), surface:color('surface-raised'),
     };
@@ -1819,7 +1819,7 @@ test('temporal pickers use public Field styles for sizes, feedback and focus', {
       return getComputedStyle(probe).color;
     };
     const values = {
-      border: color('control-border'),
+      border: color('_field-border'),
       danger: color('border-danger'),
       disabled: color('text-disabled'),
       readOnly: color('text-readonly'),

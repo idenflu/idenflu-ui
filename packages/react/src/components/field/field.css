@@ -12,8 +12,9 @@
 
 /*
  * Public --field-* tokens are read here and never declared by the package, so
- * a value on any ancestor or on the field root reaches the input. Focus, error,
- * disabled and read-only states keep their shared tokens.
+ * a value on any ancestor or on the field root reaches the input. Without them
+ * the boundary follows the background around the field (shared.css). Focus,
+ * error, disabled and read-only states keep their shared tokens.
  */
 .idsField-group {
   --_field-ring: var(--focus);
@@ -23,7 +24,7 @@
   align-items: stretch;
   min-width: 0;
   height: var(--control-height, var(--control-base-height));
-  border: 1px solid var(--field-border, var(--control-border));
+  border: 1px solid var(--field-border, var(--_field-border));
   border-radius: var(--control-radius);
   background: var(--field-bg, var(--surface-raised));
   transition: border-color var(--motion-fast) var(--motion-easing),
@@ -53,7 +54,7 @@
           ),
         :focus-within
       ) {
-      border-color: var(--field-border-hover, var(--control-border-hover));
+      border-color: var(--field-border-hover, var(--_field-border-hover));
     }
   }
 
@@ -109,7 +110,7 @@
   height: var(--control-height);
   padding: 0 var(--control-padding-inline);
   background: var(--field-bg, var(--surface-raised));
-  border: 1px solid var(--field-border, var(--control-border));
+  border: 1px solid var(--field-border, var(--_field-border));
   border-radius: var(--control-radius);
   color: var(--field-text, var(--text));
   font-size: var(--font-size-body);
@@ -134,7 +135,7 @@
 
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled, [readonly], :focus-visible, [aria-invalid="true"]) {
-      border-color: var(--field-border-hover, var(--control-border-hover));
+      border-color: var(--field-border-hover, var(--_field-border-hover));
     }
   }
 
