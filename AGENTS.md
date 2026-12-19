@@ -1,5 +1,9 @@
 # 프로젝트 지침
 
+GitHub 이슈를 검토·등록·수정·종료할 때는
+[GitHub 이슈 관리 기준](docs/development/issue-management.md)을 따릅니다.
+새 이슈는 Labels·Type·Priority·Effort를 지정하고 실제 저장값과 초기 상태를 확인합니다.
+
 Git 커밋을 만들거나 커밋 메시지를 작성할 때는
 [Git 커밋 메시지 규칙](docs/development/commit-messages.md)을 따릅니다.
 

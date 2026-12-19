@@ -2,6 +2,8 @@
 
 ## 변경 전
 
+버그 제보, 기능 추가·개선, 디자인 검토는 [GitHub 이슈 관리 기준](docs/development/issue-management.md)에 따라 기존 이슈를 확인한 뒤 등록합니다. 조직 전용 필드를 설정할 수 없는 제보는 관리자가 접수할 때 보완합니다.
+
 패키지 폴더는 `packages/<framework>/` 규칙을 사용합니다. React 구현은 `packages/react/`에서 관리합니다. 다른 웹 프레임워크 구현은 별도 패키지로 추가하고, 공통 코드가 실제로 생기기 전에는 공유 패키지를 만들지 않습니다.
 
 유사 컴포넌트와 `packages/react/src/styles/`의 `colors.css`, `space.css`, `fonts.css`, `shared.css`를 먼저 확인합니다. 색·높이·간격을 신규 파일에 중복 정의하지 않습니다. primitive 색상 → semantic 역할 → component 변수 순서를 사용하고 기존 공개 변수명을 유지합니다. `base.css`, `fields.css`, `reset.css`, `theme.css`, `tokens.css`는 0.18.0에서 제거했으며 대체 기준은 [제거한 스타일](docs/development/deprecated-styles.md)을 따릅니다.

@@ -8,7 +8,7 @@
 | --- | --- |
 | [프로젝트 적용](guides/consumer-guide.md) | CSS 변수·`classNames` 스타일 조정, 폼 연결, 이전 HTML API에서 전환 |
 | [문서 사이트](guides/site-guide.md) | 문서 탐색·검색, 테마와 화면 조정 사용 |
-| [디자인 시스템 스킬](guides/design-system-skills.md) | 업무 화면 패턴·토큰 설계, 시각 평가·시안, 구현·검수·문서·앱 적용 |
+| [디자인 시스템 스킬](guides/design-system-skills.md) | 업무 화면 패턴·토큰 설계, 시각 평가·시안, 구현·검수·문서·앱 적용, GitHub 이슈 관리 |
 
 ## API 참조 · `reference/`
 
@@ -24,6 +24,7 @@
 | 문서 | 용도 |
 | --- | --- |
 | [로컬 개발](development/local-development.md) | 의존성·개발 서버·로컬 예제·소스 파일 구성 |
+| [GitHub 이슈 관리](development/issue-management.md) | 이슈 양식, 유형·라벨·우선순위·작업 규모, 검토와 상태 전환 |
 | [제거한 스타일](development/deprecated-styles.md) | 0.18.0에서 제거한 단독 CSS와 대체 참조 |
 | [검사와 CI](development/testing.md) | 로컬 전체 검사·브라우저 환경 태그·main 핵심 검사와 배포 검증 |
 | [배포와 패키지 게시](development/deployment.md) | 정적 빌드·GitHub Pages·React 패키지 게시 |

@@ -1,0 +1,47 @@
+name: 버그 제보
+type: Bug
+description: 컴포넌트, 문서 또는 도구가 기대와 다르게 동작합니다.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [기존 이슈](https://github.com/idenflu/idenflu-ui/issues)를 먼저 확인해 주세요. 제목에는 대상과 증상을 적어 주세요.
+        [관리 기준](https://github.com/idenflu/idenflu-ui/blob/main/docs/development/issue-management.md)에 따라 사이드바에서 Priority와 Effort를 지정합니다. 권한이 없으면 관리자가 보완합니다.
+  - type: textarea
+    id: symptom
+    attributes:
+      label: 실제 동작과 영향
+      description: 어느 화면에서 어떤 작업이 어려워졌나요?
+      placeholder: DataGrid에서 셀 편집 중 저장 버튼으로 이동하면 입력칸 테두리가 행 배경에 묻힙니다.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 재현 순서
+      description: 시작 화면이나 최소 예제, 조작 순서를 적어 주세요. 간헐적인 문제는 발생 조건을 적어 주세요.
+      placeholder: |
+        1. DataGrid의 작업 이름 편집 버튼을 누릅니다.
+        2. 입력칸에서 Tab을 눌러 저장 버튼으로 이동합니다.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대 동작
+      description: 같은 순서로 다시 확인했을 때 어떤 결과가 나와야 하나요?
+      placeholder: 저장 버튼에 포커스가 있어도 편집 중인 입력칸의 경계가 보입니다.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 확인 환경
+      description: 아는 범위에서 패키지 버전이나 커밋, 브라우저, 테마, 화면 폭을 적어 주세요.
+      placeholder: macOS Chromium, 라이트, 1440px
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 근거와 관련 이슈
+      description: 문서와 단독 예제의 차이, 캡처, 로그나 관련 번호를 남겨 주세요. 민감한 정보는 가려 주세요.

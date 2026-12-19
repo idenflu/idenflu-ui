@@ -27,6 +27,8 @@
     "docsGuide": "docs/development/component-documentation.md",
     "consumerGuide": "docs/guides/consumer-guide.md",
     "testing": "docs/development/testing.md",
+    "issueGuide": "docs/development/issue-management.md",
+    "issueTemplates": ".github/ISSUE_TEMPLATE",
     "commitGuide": "docs/development/commit-messages.md"
   },
   "commands": {

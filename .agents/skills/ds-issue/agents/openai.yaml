@@ -1,0 +1,4 @@
+interface:
+  display_name: "디자인 시스템 GitHub 이슈 관리"
+  short_description: "이슈 유형과 우선순위·작업 규모를 정하고 실제 GitHub 속성과 상태를 확인합니다"
+  default_prompt: "$ds-issue 열린 이슈의 Type, Labels, Priority, Effort를 검토하고 누락된 값과 진행 순서를 제안해줘."
