@@ -52,3 +52,38 @@ jobs:
             test-results/
           if-no-files-found: ignore
           retention-days: 7
+
+  # Screenshots are compared against Linux baselines made in this exact image,
+  # so fonts and rendering match the reviewed images.
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            packages/react/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: packages/react
+      - run: npm run build
+        working-directory: packages/react
+      - run: npm run test:visual
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: visual-diff
+          path: |
+            test-results/visual/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
