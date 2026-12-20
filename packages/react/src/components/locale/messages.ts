@@ -100,6 +100,9 @@ export interface SelectMessages {
   noResults: string;
   clearAll: string;
   clearAllLabel: (label: string) => string;
+  clearSelection?: (label: string) => string;
+  selectResults?: (count: number) => string;
+  deselectResults?: (count: number) => string;
   selectedGroup: (label: string) => string;
   selectedCount: (label: string, count: number) => string;
   /** Hidden tag counter, such as "+3개". */
@@ -125,6 +128,7 @@ export interface NumberFieldMessages {
 export interface FileUploadMessages {
   label: string;
   trigger: string;
+  addFiles?: string;
   unsupportedType: string;
   tooLarge: string;
   keepExisting: (message: string, count: number) => string;
@@ -138,9 +142,15 @@ export interface PaginationMessages {
   previous: string;
   next: string;
   page: (page: number) => string;
+  jump?: string;
+  jumpRange?: (from: number, to: number) => string;
+  pageNumber?: string;
+  go?: string;
+  invalidPage?: (count: number) => string;
 }
 
 export interface TabsMessages {
+  allTabs?: string;
   close: (label: string) => string;
   closeUnnamed: string;
   closeGroup: (label: string) => string;
@@ -221,6 +231,7 @@ export interface DataGridMessages {
   visibleColumns: string;
   visibleColumnsGroup: (label: string) => string;
   visibleColumnsTitle: string;
+  resetColumns?: string;
   visibleColumnsHint: string;
   hiddenFilters: string;
   removeFilter: (column: string, value: string) => string;
@@ -301,7 +312,10 @@ export type LanguageMessages = {
     : LocaleMessages[Group];
 };
 
-export const koreanMessages: LocaleMessages = {
+// Older app dictionaries may omit new labels. Both built-in languages must supply them.
+type BuiltInMessages<T> = { [Group in keyof T]: Required<T[Group]> };
+
+export const koreanMessages: BuiltInMessages<LocaleMessages> = {
   datePicker: {
     openCalendar: "달력 열기",
     previousMonth: "이전 달",
@@ -382,6 +396,9 @@ export const koreanMessages: LocaleMessages = {
     noResults: "검색 결과가 없습니다.",
     clearAll: "모두 지우기",
     clearAllLabel: (label) => `${label} 모두 지우기`,
+    clearSelection: (label) => `${label} 선택 지우기`,
+    selectResults: (count) => `검색 결과 ${count}개 선택`,
+    deselectResults: (count) => `검색 결과 ${count}개 해제`,
     selectedGroup: (label) => `${label} 선택 항목`,
     selectedCount: (label, count) => `${label} 선택 항목 ${count}개`,
     moreTags: (count) => `+${count}개`,
@@ -403,6 +420,7 @@ export const koreanMessages: LocaleMessages = {
   fileUpload: {
     label: "첨부 파일",
     trigger: "파일 선택",
+    addFiles: "파일 추가",
     unsupportedType: "지원하지 않는 파일 형식입니다.",
     tooLarge: "파일 크기가 허용 범위를 초과합니다.",
     keepExisting: (message, count) => `${message} 기존 파일 ${count}개를 유지합니다.`,
@@ -415,9 +433,15 @@ export const koreanMessages: LocaleMessages = {
     previous: "이전",
     next: "다음",
     page: (page) => `${page}페이지`,
+    jump: "페이지 바로 이동",
+    jumpRange: (from, to) => `${from}~${to}페이지 바로 이동`,
+    pageNumber: "페이지 번호",
+    go: "이동",
+    invalidPage: (count) => `1부터 ${count}까지의 정수를 입력하세요.`,
   },
   tabs: {
     close: (label) => `${label} 탭 닫기`,
+    allTabs: "전체 탭",
     closeUnnamed: "탭 닫기",
     closeGroup: (label) => `${label} 탭 닫기`,
     closeHint: "Delete 키로 탭을 닫을 수 있습니다.",
@@ -490,6 +514,7 @@ export const koreanMessages: LocaleMessages = {
     visibleColumns: "표시 열",
     visibleColumnsGroup: (label) => `${label} 표시 열`,
     visibleColumnsTitle: "표시할 열",
+    resetColumns: "기본 열 복원",
     visibleColumnsHint: "최소 한 개의 열을 표시합니다.",
     hiddenFilters: "숨긴 열 필터",
     removeFilter: (column, value) => `${column} 필터 해제: ${value}`,
@@ -536,7 +561,7 @@ export const koreanMessages: LocaleMessages = {
   },
 };
 
-export const englishMessages: LanguageMessages = {
+export const englishMessages: BuiltInMessages<LanguageMessages> = {
   datePicker: {
     openCalendar: "Open calendar",
     previousMonth: "Previous month",
@@ -614,6 +639,9 @@ export const englishMessages: LanguageMessages = {
     noResults: "No results found.",
     clearAll: "Clear all",
     clearAllLabel: (label) => `Clear all ${label}`,
+    clearSelection: (label) => `Clear selection for ${label}`,
+    selectResults: (count) => `Select ${count} result${count === 1 ? "" : "s"}`,
+    deselectResults: (count) => `Deselect ${count} result${count === 1 ? "" : "s"}`,
     selectedGroup: (label) => `Selected ${label}`,
     selectedCount: (label, count) => `${count} selected in ${label}`,
     moreTags: (count) => `+${count}`,
@@ -636,6 +664,7 @@ export const englishMessages: LanguageMessages = {
   fileUpload: {
     label: "Attachments",
     trigger: "Choose files",
+    addFiles: "Add files",
     unsupportedType: "This file type is not supported.",
     tooLarge: "The file is larger than allowed.",
     keepExisting: (message, count) =>
@@ -649,9 +678,15 @@ export const englishMessages: LanguageMessages = {
     previous: "Previous",
     next: "Next",
     page: (page) => `Page ${page}`,
+    jump: "Jump to page",
+    jumpRange: (from, to) => `Jump to a page, ${from}–${to}`,
+    pageNumber: "Page number",
+    go: "Go",
+    invalidPage: (count) => `Enter a whole number from 1 to ${count}.`,
   },
   tabs: {
     close: (label) => `Close ${label} tab`,
+    allTabs: "All tabs",
     closeUnnamed: "Close tab",
     closeGroup: (label) => `Close ${label} tabs`,
     closeHint: "Press Delete to close the tab.",
@@ -722,6 +757,7 @@ export const englishMessages: LanguageMessages = {
     visibleColumns: "Columns",
     visibleColumnsGroup: (label) => `${label} columns`,
     visibleColumnsTitle: "Visible columns",
+    resetColumns: "Restore default columns",
     visibleColumnsHint: "At least one column stays visible.",
     hiddenFilters: "Filters on hidden columns",
     removeFilter: (column, value) => `Remove ${column} filter: ${value}`,
