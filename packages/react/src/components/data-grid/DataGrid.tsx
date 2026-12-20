@@ -22,6 +22,7 @@ import { useLocale } from '../locale/LocaleProvider';
 import type { DataGridMessages } from '../locale/messages';
 import { getDataGridColumnWidthBounds as widthBounds, getDataGridResizeOverrides, resizeDataGridColumn, resolveDataGridColumnWidths, type DataGridColumnResizes } from './data-grid-sizing';
 import { resolveDataGridToolbarOrder, type DataGridToolbarItem } from './data-grid-toolbar';
+import { useFocusAfterReset } from './data-grid-reset-focus';
 export type { DataGridVirtualizationOptions } from './data-grid-virtual';
 export type { DataGridToolbarItem } from './data-grid-toolbar';
 export type { DataGridExportFormat } from './data-grid-file';
@@ -233,6 +234,11 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   const [focusedRowId, setFocusedRowId] = React.useState<string | null>(null);
   const root = React.useRef<HTMLDivElement>(null), scroll = React.useRef<HTMLDivElement>(null);
   React.useImperativeHandle(ref, () => root.current!, []);
+  // A reset hides the button that was pressed. Continue where the next criterion is
+  // entered: the search field, else the first column filter, else the table itself.
+  const focusAfterReset = useFocusAfterReset(() => root.current?.querySelector<HTMLElement>('.idsDataGrid-search input')
+    ?? root.current?.querySelector<HTMLElement>('.idsDataGrid-filterRow input:not(:disabled), .idsDataGrid-filterRow button:not(:disabled)')
+    ?? scroll.current ?? root.current);
   const header = React.useRef<HTMLTableSectionElement>(null);
   const prepareScroll = React.useRef<((offset:number) => void) | null>(null);
   const [viewportWidth, setViewportWidth] = React.useState<number>();
@@ -524,7 +530,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   // Secondary tools stay neutral so the title and data read first. A pressed toggle fills
   // with primary, which keeps its state at 3:1 or more against the toolbar in both themes.
   const toolbarItems: Record<DataGridToolbarItem, React.ReactNode> = {
-    search: searchable && <TextField hideLabel size={toolbarSize} className="idsDataGrid-search" label={searchLabel} type="search" placeholder={text.searchPlaceholder} value={query} onChange={event => changeQuery(event.target.value)} prefix={<Icon name="search" />} prefixDecorative action={query ? <button className="idsField-action" type="button" aria-label={text.clearSearch} onClick={() => changeQuery('')}><Icon name="x" /></button> : undefined} />,
+    search: searchable && <TextField hideLabel size={toolbarSize} className="idsDataGrid-search" label={searchLabel} type="search" clearable={false} placeholder={text.searchPlaceholder} value={query} onChange={event => changeQuery(event.target.value)} prefix={<Icon name="search" />} prefixDecorative action={query ? <button className="idsField-action" type="button" aria-label={text.clearSearch} onClick={event => { focusAfterReset(event.currentTarget); changeQuery(''); }}><Icon name="x" /></button> : undefined} />,
     selection: selectable && (selectedSet.size > 0 ? <div className="idsDataGrid-selection">
       <div className="idsDataGrid-selectionActions">
         {selectionActions}
@@ -552,7 +558,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
       })}</div></ControlSizeContext.Provider>
     </Popover>,
     export: <>{enabledExportFormats.map(format=><Tooltip key={format} content={text.exportAllTooltip(format==='xlsx'?'Excel':'CSV')}><Button color="secondary" variant="outline" iconOnly aria-label={text.exportAll(format==='xlsx'?'Excel':'CSV')} disabled={blocked || !count || exporting} aria-busy={exporting || undefined} onClick={() => exportFile(format,filtered,dataGridFileName(exportFileName,format))}><Icon name={format==='xlsx'?'excel':'download'} /></Button></Tooltip>)}</>,
-    resetFilters: activeFilters && <Button variant="ghost" onClick={() => { setFilters({}); resetPageFor(query, sorting, {}); }}>{text.resetFilters}</Button>,
+    resetFilters: activeFilters && <Button variant="ghost" onClick={event => { focusAfterReset(event.currentTarget); setFilters({}); resetPageFor(query, sorting, {}); }}>{text.resetFilters}</Button>,
     actions: toolbarActions != null && <div className="idsDataGrid-toolbarActions">{toolbarActions}</div>,
   };
 
@@ -633,7 +639,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
         }} onBlurCapture={event => {
           if (!event.relatedTarget || !event.currentTarget.contains(event.relatedTarget as Node)) setFocusedRowId(null);
         }} emptyContent={blocked || !count ? <TableRow key="state" aria-rowindex={virtualEnabled ? headerRows + 1 : undefined}><TableCell className="idsDataGrid-stateCell" colSpan={Math.max(1, visibleColumns.length + (selectable ? 1 : 0))}>
-          <div className="idsDataGrid-state" style={{width:viewportWidth ?? '100%'}}>{loading ? <><Spinner aria-hidden="true" /><p>{text.loading}</p></> : hasError ? <><p>{error}</p>{onRetry && <Button variant="outline" onClick={onRetry}>{text.retry}</Button>}</> : rows.length && (needle || activeFilters) ? <><Icon name="search" /><strong>{text.noResults}</strong><p>{text.noResultsHint}</p><Button variant="outline" onClick={() => { setQuery(''); setFilters({}); resetPageFor('', sorting, {}); }}>{text.resetConditions}</Button></> : <><Icon name="grid" /><p>{emptyMessage}</p></>}</div>
+          <div className="idsDataGrid-state" style={{width:viewportWidth ?? '100%'}}>{loading ? <><Spinner aria-hidden="true" /><p>{text.loading}</p></> : hasError ? <><p>{error}</p>{onRetry && <Button variant="outline" onClick={onRetry}>{text.retry}</Button>}</> : rows.length && (needle || activeFilters) ? <><Icon name="search" /><strong>{text.noResults}</strong><p>{text.noResultsHint}</p><Button variant="outline" onClick={event => { focusAfterReset(event.currentTarget); setQuery(''); setFilters({}); resetPageFor('', sorting, {}); }}>{text.resetConditions}</Button></> : <><Icon name="grid" /><p>{emptyMessage}</p></>}</div>
         </TableCell></TableRow> : undefined} />
       </Table>
     </TableContainer>

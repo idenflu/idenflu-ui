@@ -57,7 +57,7 @@ const dataProps: readonly PropertyRow[] = [
   ['getRowLabel','undefined','행 선택과 편집 버튼에 읽어 줄 이름입니다. 생략하면 getRowId의 값을 사용합니다.'],
   ['loading','false','로딩 안내를 표시합니다. 데이터 행과 페이지 버튼을 숨기고 정렬·내보내기·밀도 변경 등을 비활성화합니다.'],
   ['error','undefined','오류 안내 내용입니다. undefined·null·false는 오류가 없는 상태이며, loading과 함께 지정하면 로딩이 먼저 표시됩니다. 로딩과 마찬가지로 이전 데이터 행을 표시하지 않습니다.'],
-  ['emptyMessage',"LocaleProvider의 dataGrid.empty · '등록된 데이터가 없습니다.'",'데이터가 비었을 때의 내용입니다. 검색·필터 결과가 없을 때는 별도의 결과 없음 안내와 조건 초기화 버튼이 표시됩니다.'],
+  ['emptyMessage',"LocaleProvider의 dataGrid.empty · '등록된 데이터가 없습니다.'",'데이터가 비었을 때의 내용입니다. 검색·필터 결과가 없을 때는 별도의 안내와 조건 초기화 버튼이 표시됩니다. 초기화로 버튼이 사라지면 검색 입력, 첫 열 필터, 표 순으로 포커스를 돌려줍니다. 이미 다른 곳으로 이동했다면 포커스를 유지합니다.'],
 ];
 
 const stateProps: readonly PropertyRow[] = [
