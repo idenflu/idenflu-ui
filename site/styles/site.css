@@ -898,16 +898,16 @@
 .react-pattern-form .form-pattern-choices .idsSelection + .idsSelection {
   margin-top: 0;
 }
-.react-pattern-form
-  :is(.field-error, .idsTextField-error, .idsNumberField-error) {
+.react-pattern-form .field-error {
   margin-top: var(--space-01);
 }
-.react-pattern-form :is(.idsNumberField-error, .idsDatePicker-error) {
-  display: block;
-  min-height: calc(var(--line-height-caption) * 2);
+/* Blur can reveal an error between pointer down and up. Keep the submit button in place. */
+.react-pattern-form .idsField-body:has(.idsNumberField-step):not(:has(.idsField-error)) {
+  padding-block-end: calc(var(--line-height-caption) + var(--space-01));
 }
-.react-pattern-form :is(.idsNumberField-error, .idsDatePicker-error)[hidden] {
+.react-pattern-form .idsDatePicker-error[hidden] {
   display: block !important;
+  min-height: var(--line-height-caption);
   visibility: hidden;
 }
 .react-pattern-form > .site-caption {
@@ -990,12 +990,6 @@
 @media (max-width: 600px) {
   .site-app .overview-links {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .react-pattern-form :is(.idsNumberField-error, .idsDatePicker-error) {
-    min-height: 0;
-  }
-  .react-pattern-form :is(.idsNumberField-error, .idsDatePicker-error)[hidden] {
-    display: none !important;
   }
   .site-table-toolbar,
   .site-table-footer {

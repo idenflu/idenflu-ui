@@ -1620,13 +1620,6 @@ img[src*="/icons/"] {
   width: auto;
 }
 @media (max-width: 600px) {
-  .react-pattern-form .form-pattern-budget .idsNumberField-error {
-    min-height: calc(var(--line-height-caption) * 2);
-  }
-  .react-pattern-form .form-pattern-budget .idsNumberField-error[hidden] {
-    display: block !important;
-    visibility: hidden;
-  }
   .number-fields-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-06);
