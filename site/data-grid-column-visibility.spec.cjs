@@ -120,6 +120,11 @@ test('the last visible column stays visible from every part of its row', {tag:'@
 
 test('the column popover closes from outside, Escape and its button, and the keyboard selects several columns', {tag:'@mobile'}, async ({page}) => {
   await page.goto(route);
+  // Make room below the trigger. A tall popup can otherwise open above it,
+  // covering the heading that serves as the outside click target.
+  await projectGrid(page).locator('.idsDataGrid-heading').evaluate(heading => {
+    window.scrollBy({top:heading.getBoundingClientRect().top - innerHeight / 5, behavior:'instant'});
+  });
   let {grid, popover, trigger, checkbox, header} = await openColumns(page);
   // The grid title is outside the popover, inside the grid's tabIndex={-1} root.
   await grid.locator('.idsDataGrid-heading strong').click();

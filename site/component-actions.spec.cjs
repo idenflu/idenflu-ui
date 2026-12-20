@@ -4,6 +4,37 @@ const views = { tag: ['@theme', '@mobile'] };
 const button = (root, name) => root.getByRole('button', {name, exact:true});
 const press = (node, touch) => touch ? node.tap() : node.click();
 
+test('Table, DataGrid and Slides keep keyboard focus at both ends', views, async ({page}) => {
+  for (const [route, name] of [['table', '페이지 탐색'], ['data-grid', '프로젝트 데이터그리드 페이지 탐색']]) {
+    await page.goto('/index.html#/components/' + route);
+    const nav = page.getByRole('navigation', {name, exact:true});
+    const numbers = nav.locator('button[aria-label$="페이지"]');
+    await button(nav, '2페이지').press('Enter');
+    await button(nav, '이전').press('Space');
+    await expect(button(nav, '1페이지')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(button(nav, '2페이지')).toBeFocused();
+
+    const last = Number(await numbers.last().textContent());
+    await numbers.last().press('Enter');
+    await button(nav, (last - 1) + '페이지').press('Space');
+    await button(nav, '다음').press('Enter');
+    await expect(button(nav, last + '페이지')).toBeFocused();
+  }
+
+  await page.goto('/index.html#/components/slider');
+  const slides = page.getByRole('region', {name:'프로젝트 안내'});
+  const next = button(slides, '다음');
+  const previous = button(slides, '이전');
+  await next.press('Space');
+  await expect(next).toBeFocused();
+  await next.press('Enter');
+  await expect(previous).toBeFocused();
+  await previous.press('Space');
+  await previous.press('Enter');
+  await expect(next).toBeFocused();
+});
+
 test('The preset follows both date fields through edits, clearing and reset', views, async ({page, isMobile}) => {
   await page.goto('/index.html#/components/date-picker');
   const demo = page.locator('#date-range-presets');
