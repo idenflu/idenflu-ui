@@ -328,6 +328,7 @@ test('member invitation validates and submits through the modal footer',async({p
 
 test('quick search opens a matching menu and tab management preserves pinned home',{tag:'@mobile'},async({page})=>{
   await page.goto(sample);
+  await expect(panel(page).getByRole('heading',{name:'전체 프로젝트',level:1,exact:true})).toBeVisible();
   await page.keyboard.press('ControlOrMeta+k');
   const search=page.getByRole('dialog',{name:'빠른 검색',exact:true});
   await expect(search.getByRole('searchbox')).toBeFocused();

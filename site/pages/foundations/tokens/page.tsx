@@ -17,7 +17,6 @@ import { documentHref, parseDocumentHash } from "../../../document-routes";
 import { packageVersionLabel, publishedVersion } from "../../../published-version";
 import { DocumentationSource, UnpublishedNotice } from "../../../published-version-notice";
 import { documentFocusRequestEvent } from "../../../shell";
-import { TokenUsageDetails } from "./token-usage";
 import {
   designTokenCatalog,
   designTokenDocument,
@@ -282,6 +281,24 @@ function useCopy(): CopyState {
   return { message, copy: text => void copy(text) };
 }
 
+// Only a token detail needs the full list of CSS declarations and source locations.
+type UsageView = typeof import("./token-usage").TokenUsageDetails;
+function TokenUsage({ name }: { name: string }) {
+  const [Details, setDetails] = React.useState<UsageView | null>(null);
+  const [failed, setFailed] = React.useState(false);
+  React.useEffect(() => {
+    let active = true;
+    import("./token-usage").then(({ TokenUsageDetails }) => {
+      if (active) setDetails(() => TokenUsageDetails);
+    }).catch(() => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, []);
+  if (Details) return <Details name={name} />;
+  return failed
+    ? <p role="alert">사용처를 불러오지 못했습니다. <button type="button" onClick={() => location.reload()}>새로고침</button></p>
+    : <p role="status">패키지 CSS 사용처를 불러오는 중입니다.</p>;
+}
+
 function TokenDetail({
   entry, values, theme, onBack, onOpen,
 }: {
@@ -456,7 +473,7 @@ function TokenDetail({
         <p className="design-tokens-reason">현재값을 계산할 수 없어 복사하지 않습니다. CSS 식과 이유를 확인하세요.</p>
       )}
       <p className="design-tokens-copy-status" role="status">{message}</p>
-      <TokenUsageDetails name={entry.name} />
+      <TokenUsage name={entry.name} />
       <h3 className="design-tokens-subtitle">관련 문서</h3>
       <ul className="design-tokens-links">
         {description.examples.map(example => (

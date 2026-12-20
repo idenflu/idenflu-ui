@@ -82,6 +82,8 @@ try {
         await act('detail', async()=>{
           await link.press('Enter');
           await page.locator('#token-web-react-space-06-title').waitFor();
+          await page.getByText('패키지 CSS 사용처를 불러오는 중입니다.', {exact:true}).waitFor({state:'hidden'});
+          if (await page.getByText('사용처를 불러오지 못했습니다.', {exact:false}).count()) throw Error('사용처 로드 실패');
         });
       }
       if (errors.length) throw new Error(errors.join(' '));
