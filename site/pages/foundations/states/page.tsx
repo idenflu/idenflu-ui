@@ -2,9 +2,11 @@ import * as React from "react";
 import { Grid, Button, Spinner, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { RelatedLinks, tokenHref } from "../foundation-parts";
+import { StateComparison } from "./comparison";
 
-// Preview classes in site.css show each state with the same tokens as real interaction,
-// so the previews follow the theme and leave other buttons' behavior unchanged.
+// Preview classes in site.css paint each state from the values the component resolves for
+// real interaction, so the previews follow the theme, the color settings and every button
+// variant, and leave other buttons' behavior unchanged.
 const buttonStates = [
   { label: "기본", state: "" },
   { label: "호버", state: "site-state-preview-hover" },
@@ -135,6 +137,7 @@ export function StateDemos() {
           />
         </Grid>
       </Section>
+      <StateComparison />
       <Section id="states-related" title="관련 기준">
         <RelatedLinks items={related} />
       </Section>

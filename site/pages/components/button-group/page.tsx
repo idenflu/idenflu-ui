@@ -11,6 +11,11 @@ export const ButtonGroupDemos = () => {
         title="색상과 상태"
         description="각 버튼의 color는 텍스트와 아이콘에 함께 적용됩니다. 테두리와 구분선, hover·pressed·focus 스타일은 그룹에서 공통으로 사용합니다."
       >
+        <p>
+          <a className="foundation-token-link" href="#/foundations/states?section=states-compare">상태 비교</a>에서
+          ButtonGroup과 테마를 선택하면 두 테마의 눌림 상태를 함께 볼 수 있습니다.
+          화면 조정에서 색상별 대비를 확인하세요.
+        </p>
         {/* At large text sizes a group wider than the column scrolls here; the page and the labels keep their width. */}
         <Box overflowX="auto">
           <ButtonGroup aria-label="파일 작업">

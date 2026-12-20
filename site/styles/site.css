@@ -312,16 +312,60 @@
   align-self: stretch;
 }
 /*
- * Interaction states previews. Hover and pressed set the public button tokens to the
- * package state colors, and focus repeats the keyboard rings of button.css and field.css,
- * so each preview follows the theme and only the marked elements change.
+ * Interaction states previews. Each one paints what the package rule for that state paints,
+ * from the same values the component resolves on itself (--_button-*, --control-bg-*, the
+ * field steps), so previews follow the theme, the docs color settings and an app's public
+ * --button-* or --field-* values, and only the marked elements change. Focus repeats the
+ * keyboard rings of button.css, buttonGroup.css and field.css. interaction-states.spec.cjs
+ * and state-comparison.spec.cjs compare the previews with real interaction.
  */
-.site-state-preview-hover {
-  --button-bg: var(--primary-hover);
+.idsButton-default.site-state-preview-hover {
+  background: var(--_button-bg-hover);
 }
-.site-state-preview-pressed {
-  --button-bg: var(--primary-pressed);
-  --button-bg-hover: var(--primary-pressed);
+/* A pressed preview keeps its look under the pointer, as a held button does. */
+.idsButton-default.site-state-preview-pressed,
+.idsButton-default.site-state-preview-pressed:hover {
+  background: var(--_button-bg-pressed);
+  color: var(--button-text-pressed, var(--_button-label));
+}
+/* The dark danger fill turns its label white while pressed (button.css). */
+:where([data-theme="dark"]) .idsButton-danger:where(.idsButton-default).site-state-preview-pressed {
+  --text-on-color: var(--color-white);
+}
+.idsButton-outline.site-state-preview-hover {
+  background: var(--_button-tint-hover);
+}
+.idsButton-outline.site-state-preview-pressed,
+.idsButton-outline.site-state-preview-pressed:hover {
+  background: var(--_button-tint-pressed);
+  color: var(--_button-text-pressed);
+}
+.idsButton-ghost.site-state-preview-hover {
+  background: color-mix(in srgb, var(--_button-tint-hover) 72%, transparent);
+}
+.idsButton-ghost.site-state-preview-pressed,
+.idsButton-ghost.site-state-preview-pressed:hover {
+  background: color-mix(in srgb, var(--_button-tint-pressed) 72%, transparent);
+  color: var(--_button-text-pressed);
+}
+/* Grouped buttons share a neutral hover and pressed background and keep their action color. */
+.idsButtonGroup-root > .idsButton-root.site-state-preview-hover {
+  background: var(--control-bg-hover);
+}
+.idsButtonGroup-root > .idsButton-root.site-state-preview-pressed,
+.idsButtonGroup-root > .idsButton-root.site-state-preview-pressed:hover {
+  background: var(--control-bg-pressed);
+  color: var(--_button-text-pressed);
+}
+.idsButtonGroup-root > .idsButton-root.site-state-preview-focus {
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+.idsField-input.site-state-preview-hover {
+  border-color: var(--field-border-hover, var(--_field-border-hover));
+}
+/* A focused fill field returns to the raised field background. */
+.idsField-fill .idsField-input.site-state-preview-focus {
+  background: var(--field-bg, var(--surface-raised));
 }
 .idsButton-root.site-state-preview-focus {
   box-shadow: inset 0 0 0 2px var(--focus), inset 0 0 0 3px var(--canvas);
@@ -337,6 +381,114 @@
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
+}
+/*
+ * State comparison (#87). Columns wrap to one per row on narrow screens, and names and
+ * conditions wrap instead of clipping so every column keeps what it compares.
+ */
+.site-compare-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  align-items: start;
+  gap: var(--space-04);
+}
+.site-compare-axis {
+  display: grid;
+  gap: var(--space-02);
+  min-width: 0;
+}
+.site-compare-axis-label {
+  font-weight: var(--font-weight-medium);
+}
+.site-compare-reset {
+  align-self: end;
+}
+.site-compare-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: start;
+  gap: var(--space-04);
+  margin-top: var(--space-04);
+}
+.site-compare-column {
+  display: grid;
+  gap: var(--space-03);
+  min-width: 0;
+  padding: var(--space-04);
+  border: 1px solid var(--border-subtle);
+}
+.site-compare-heading {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  font-weight: var(--font-weight-semibold);
+}
+.site-compare-heading,
+.site-compare-conditions,
+.site-compare-state-name {
+  overflow-wrap: anywhere;
+}
+.site-compare-body {
+  display: grid;
+  gap: var(--space-03);
+  min-width: 0;
+}
+.site-compare-part {
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  font-weight: var(--font-weight-semibold);
+}
+.site-compare-states {
+  display: grid;
+  gap: var(--space-03);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-compare-state {
+  display: grid;
+  gap: var(--space-01);
+  min-width: 0;
+}
+.site-compare-state-name {
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+.site-compare-sample,
+.site-compare-live {
+  min-width: 0;
+}
+.site-compare-live {
+  padding-top: var(--space-03);
+  border-top: 1px solid var(--border-subtle);
+}
+.site-compare-feedback:empty {
+  display: none;
+}
+.site-compare-frame {
+  display: block;
+  width: 100%;
+  min-height: var(--space-20);
+  border: 0;
+}
+.site-compare-frame-body {
+  padding: var(--space-01);
+}
+.site-compare-docs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-02) var(--space-04);
+  margin-top: var(--space-04);
+}
+.site-compare-docs ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-02) var(--space-04);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .site-section .choice-group.site-example {
   gap: 0;

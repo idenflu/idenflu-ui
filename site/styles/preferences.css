@@ -221,3 +221,32 @@
 .site-preferences-contrast:not(:empty) { margin-top: 12px; padding: 12px; border: 1px solid var(--border); color: var(--text); background: var(--surface); font-size: 12px; line-height: 18px; }
 .site-preferences-contrast p { margin: 0; }
 .site-preferences-contrast ul { margin: 8px 0; padding-left: 18px; }
+
+/* Component state contrast report (#86). Text names every verdict, so color is never the only cue. */
+.site-preferences-component-contrast { margin-top: 12px; border: 1px solid var(--border-subtle); font-size: 12px; line-height: 18px; }
+.site-preferences-component-contrast > summary { display: flex; flex-wrap: wrap; gap: 0 8px; padding: 8px 12px; font-weight: 600; cursor: pointer; }
+.site-preferences-component-contrast > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.site-preferences-contrast-summary { color: var(--text-secondary); font-weight: 400; font-variant-numeric: tabular-nums; }
+.site-preferences-component-contrast-body { display: grid; gap: 8px; padding: 0 12px 12px; }
+.site-preferences-component-contrast-body .site-preferences-hint { margin: 0; }
+.site-preferences-contrast-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.site-preferences-contrast-table th,
+.site-preferences-contrast-table td { padding: 6px 4px; border-top: 1px solid var(--border-subtle); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+.site-preferences-contrast-table thead th { color: var(--text-secondary); font-weight: 600; }
+.site-preferences-contrast-table tbody th { font-weight: 400; }
+.site-preferences-contrast-table td > span { display: block; }
+.site-preferences-contrast-component { font-weight: 600; }
+.site-preferences-contrast-color { display: flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+/* The swatch shows the measured color itself, so forced colors must not repaint it. */
+.site-preferences-contrast-swatch { flex: 0 0 12px; width: 12px; height: 12px; border: 1px solid var(--border); forced-color-adjust: none; }
+.site-preferences-contrast-ratio { font-weight: 600; font-variant-numeric: tabular-nums; }
+.site-preferences-contrast-table [data-status="fail"] .site-preferences-contrast-verdict { color: var(--text-danger); font-weight: 600; }
+.site-preferences-contrast-table :is([data-status="unmeasured"], [data-status="exempt"], [data-status="forced"]) .site-preferences-contrast-verdict { color: var(--text-secondary); }
+
+/*
+ * Real components the report measures. They stay out of view, pointer and keyboard reach and the
+ * accessibility tree, sit outside the settings dialog so its own colors do not apply, and skip
+ * transitions so a theme or color change is read at its final value.
+ */
+.site-contrast-samples { position: fixed; top: 0; left: -10000px; display: grid; gap: 8px; width: 480px; padding: 16px; background: var(--canvas); visibility: hidden; pointer-events: none; }
+.site-contrast-samples * { transition: none !important; }

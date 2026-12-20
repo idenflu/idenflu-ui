@@ -2,6 +2,8 @@ import * as React from 'react';
 import { createPortal } from 'react-dom';
 import { Button, Dialog, Icon, IconButton, Segmented, Select, Slider, Tooltip, type CodeBlockHighlight } from '@idenflu/idf-ui-react';
 import { CodeHighlightSelect } from './components/CodeHighlightSelect';
+import { ComponentContrastTable, useComponentContrast } from './pages/foundations/states/component-contrast';
+import { formatRatio, reviewComponentContrast } from './pages/foundations/states/contrast';
 
 type PreferenceKey = 'fontSize' | 'lineHeight' | 'spacing' | 'controlHeight' | 'radius';
 type PreferenceFont = 'pretendard' | 'wanted-sans';
@@ -45,15 +47,16 @@ function usePalette() {
       ['Success / 배경','--success','--canvas'], ['Warning / 배경','--warning','--canvas'], ['Info / 배경','--info','--canvas'],
     ];
     const painted = paintedColors(styles, [...new Set([...checks.flatMap(([, foreground, background]) => [foreground, background]), ...baseColors.map(([token]) => token), ...semanticColors.map(([token]) => token), '--_field-border', '--_field-border-hover'])]);
+    // Each warning keeps its painted pair, so the component state report can leave the same pair to it.
     const warnings = checks.flatMap(([label,foreground,background]) => {
       const ratio = window.IdenfluPreferences.contrastRatio(painted[foreground],painted[background]);
-      return ratio !== null && ratio < 4.5 ? [{label,ratio}] : [];
+      return ratio !== null && ratio < 4.5 ? [{label,ratio,foreground:painted[foreground],background:painted[background],criterion:4.5}] : [];
     });
     // Fields fill with the Canvas, so their resting and hover boundaries keep 3:1 (before rounding) against it.
     // The color engine moves them along the Neutral steps by the same rule, so this reports only what it could not reach.
     const boundaryWarnings = ([['입력 테두리 / 배경','--_field-border'],['입력 테두리 호버 / 배경','--_field-border-hover']] as const).flatMap(([label,token]) => {
       const ratio = window.IdenfluPreferences.contrastRatio(painted[token],painted['--canvas']);
-      return ratio !== null && ratio < 3 ? [{label,ratio}] : [];
+      return ratio !== null && ratio < 3 ? [{label,ratio,foreground:painted[token],background:painted['--canvas'],criterion:3}] : [];
     });
     const value = (token:ColorToken) => painted[token];
     // Control Primary follows Primary until customized, so its field always starts from the Button fill.
@@ -105,6 +108,9 @@ export function SiteSettings({ tooltipPlacement }: { tooltipPlacement?: 'bottom'
     trigger.current?.focus({preventScroll:true});
   };
   const palette = usePalette();
+  // Component states are measured only while the panel is open; the report never changes a chosen color.
+  const componentContrast = useComponentContrast(open);
+  const componentReview = componentContrast.report && reviewComponentContrast(componentContrast.report.results, [...palette.warnings, ...palette.boundaryWarnings]);
   React.useLayoutEffect(() => {
     if (!open) return;
     document.documentElement.setAttribute('data-site-settings-open','');
@@ -161,7 +167,11 @@ export function SiteSettings({ tooltipPlacement }: { tooltipPlacement?: 'bottom'
           <div id="site-color-contrast" className="site-preferences-contrast" role="status" aria-live="polite" aria-atomic="true">
             {palette.warnings.length > 0 && <><p>일부 글자색의 대비가 권장 기준 4.5:1보다 낮습니다.</p><ul>{palette.warnings.map(({label,ratio}) => <li key={label}>{label}: {ratio.toFixed(2)}:1</li>)}</ul><p>글자색이나 배경색을 조정해주세요.</p></>}
             {palette.boundaryWarnings.length > 0 && <><p>입력 테두리의 대비가 기준 3:1보다 낮습니다.</p><ul>{palette.boundaryWarnings.map(({label,ratio}) => <li key={label}>{label}: {ratio.toFixed(2)}:1</li>)}</ul><p>Canvas 색을 조정해주세요.</p></>}
+            {componentReview && componentReview.warnings.length > 0 && <><p>컴포넌트 상태의 대비가 기준보다 낮은 조합이 있습니다.</p><ul>{componentReview.warnings.map(warning => <li key={warning.labels.join()}>{warning.labels.join(', ')}: {formatRatio(warning.ratio)} (기준 {warning.criterion}:1)</li>)}</ul><p>컴포넌트 상태별 대비에서 전경과 배경 색을 확인해주세요.</p></>}
           </div>
+          </>}
+          {componentContrast.report && componentReview && <ComponentContrastTable report={{...componentContrast.report, results:componentReview.results}} />}
+          {!palette.forcedColors && <>
           {[["기본 색상",baseColors],["의미 색상",semanticColors]].map(([title,items]) => <fieldset className="site-preferences-color-group" key={title as string}><legend>{title as string}</legend>{(items as typeof baseColors).map(([token,label]) => <ColorField key={`${palette.theme}-${token}`} token={token} label={label} value={palette.colors[token]} custom={Boolean(values.colors?.[palette.theme]?.[token])} onChange={value => window.IdenfluPreferences.set({colors:{[palette.theme]:{[token]:value}}})} onReset={() => window.IdenfluPreferences.set({colors:{[palette.theme]:{[token]:null}}})} />)}</fieldset>)}
           </>}
         </section>
@@ -172,6 +182,7 @@ export function SiteSettings({ tooltipPlacement }: { tooltipPlacement?: 'bottom'
         <Button onClick={close}>닫기</Button>
       </div><p id="site-preferences-status" role="status" aria-live="polite">{message}</p></footer>
     </Dialog>, document.body)}
+    {componentContrast.samples}
   </>;
 }
 export function ThemeControl({ tooltipPlacement }: { tooltipPlacement?: 'bottom' } = {}) {
