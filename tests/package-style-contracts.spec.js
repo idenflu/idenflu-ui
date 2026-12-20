@@ -2061,7 +2061,11 @@ test('temporal pickers use public Field styles for sizes, feedback and focus', {
     await expect(group('large')).toHaveCSS('background-color', tokens.surface);
     await expect(input('large')).toHaveAttribute('readonly', '');
     await expect(input('large')).toHaveCSS('color', tokens.readOnly);
-    await expect(action('large')).toBeDisabled();
+    // #75: the read-only open button stays disabled and is not drawn, so the role query no longer finds it.
+    const readOnlyAction = group('large').locator('.idsField-action');
+    await expect(readOnlyAction).toBeDisabled();
+    await expect(readOnlyAction).toBeHidden();
+    await expect(action('large')).toHaveCount(0);
     await expect(group('disabled')).toHaveCSS('background-color', tokens.disabledSurface);
     await expect(input('disabled')).toBeDisabled();
     await expect(input('disabled')).toHaveCSS('color', tokens.disabled);

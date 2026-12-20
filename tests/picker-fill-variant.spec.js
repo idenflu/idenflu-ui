@@ -142,8 +142,13 @@ test('picker fill keeps the default geometry and the default variant keeps its b
       for (const [index, field] of fills.entries()) {
         expect(await offset(field), `${kind.name} ${state} input ${index + 1}`).toEqual(await offset(defaults[index]));
       }
-      expect(await offset(group(fills[0]).locator('.idsField-action')), `${kind.name} ${state} button`)
-        .toEqual(await offset(group(defaults[0]).locator('.idsField-action')));
+      const buttons = [group(fills[0]).locator('.idsField-action'), group(defaults[0]).locator('.idsField-action')];
+      if (state === '읽기 전용' && !kind.range) {
+        // #75: a single read-only picker takes the button out of the layout in both styles.
+        for (const button of buttons) await expect(button, `${kind.name} ${state} button`).toHaveCSS('display', 'none');
+      } else {
+        expect(await offset(buttons[0]), `${kind.name} ${state} button`).toEqual(await offset(buttons[1]));
+      }
       if (kind.range) {
         expect(await offset(group(fills[0]).locator('.idsDatePicker-rangeSeparator')), `${kind.name} ${state} separator`)
           .toEqual(await offset(group(defaults[0]).locator('.idsDatePicker-rangeSeparator')));

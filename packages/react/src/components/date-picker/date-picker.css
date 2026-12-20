@@ -16,6 +16,19 @@
   & > .idsField-action:focus-visible {
     box-shadow: inset 0 0 0 2px var(--focus);
   }
+
+  /*
+   * 읽기 전용 값은 달력이나 시간 패널로 바꿀 수 없으므로 열기 버튼을 그리지 않는다.
+   * 단일 날짜·시간·일시는 값이 시작 정렬이라 버튼 자리를 입력에 돌려준다.
+   * 비활성을 함께 지정하면 비활성 표현이 우선한다. 이 그룹의 버튼에만 적용해
+   * TextField의 action처럼 앱이 넣은 버튼은 그대로 둔다.
+   */
+  &:not(.idsDatePicker-rangeGroup):has(
+      > .idsField-input[readonly]:not(:disabled)
+    )
+    > .idsField-action {
+    display: none;
+  }
 }
 
 /* Compare the allocated field width to the size of the displayed digits. */
@@ -59,6 +72,14 @@
     grid-area: action;
     height: 100%;
     border-inline-start: var(--_range-edge, 0);
+  }
+
+  /*
+   * 기간 값은 가운데 정렬이라 버튼 열을 없애면 열 폭의 절반만큼 움직인다.
+   * 읽기 전용에서는 버튼과 세로 배치의 구분선만 감추고 마지막 열은 남긴다.
+   */
+  &:has(> .idsField-input[readonly]:not(:disabled)) > .idsField-action {
+    visibility: hidden;
   }
 }
 

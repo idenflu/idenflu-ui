@@ -58,13 +58,26 @@
     &
       :is(
         .idsSelect-trigger,
-        .idsSelect-trigger .idsSelect-chevron,
         .idsSelect-prefixIcon,
         .idsSelect-optionIcon,
         .idsSelect-searchInput,
         .idsSelect-inlineTrigger
       ) {
       color: var(--text-readonly);
+    }
+
+    /*
+     * 목록을 열거나 선택을 지울 수 없으므로 펼침 화살표와 태그 지우기 버튼을 그리지 않는다.
+     * 트리거의 값은 시작 정렬이라 화살표 자리를 값 영역으로 돌려준다. 태그형의 열기
+     * 버튼은 라벨 연결과 포커스를 맡으므로 상자를 남기고 화살표만 감춘다.
+     */
+    & > .idsSelect-trigger > .idsSelect-chevron,
+    & > .idsSelect-inlineControl > .idsSelect-inlineClear {
+      display: none;
+    }
+
+    & .idsSelect-inlineTrigger > .idsSelect-chevron {
+      visibility: hidden;
     }
 
     & .idsSelect-searchInput::placeholder {

@@ -18,10 +18,19 @@ for(const [picker,labels] of [['date-picker',['조회 기간','계약 기간']],
         await expect(inputs.first()).toHaveAccessibleName(/시작/);
         await expect(inputs.last()).toHaveAccessibleName(/종료/);
         await expect.poll(()=>inputs.evaluateAll(nodes=>nodes.every(e=>e.value && e.scrollWidth<=e.clientWidth))).toBe(true);
-        const button=group.getByRole('button');
-        await expect(button).toBeVisible();
-        if(index%2)await expect(button).toBeDisabled();
-        else await expect(button).toBeEnabled();
+        const button=group.locator('.idsField-action');
+        if(index%2){
+          await expect(button).toBeDisabled();
+          await expect(button).toBeHidden();
+          // Hide the icon, but keep the last column so both dates still align.
+          await expect(button).toHaveCSS('visibility','hidden');
+          await expect(group.getByRole('button')).toHaveCount(0);
+          const widths=group=>group.getByRole('textbox').evaluateAll(inputs=>inputs.map(i=>i.clientWidth));
+          expect(await widths(group)).toEqual(await widths(groups[index-1]));
+        }else{
+          await expect(button).toBeVisible();
+          await expect(button).toBeEnabled();
+        }
         await inputs.first().focus();
         await page.keyboard.press('Tab');
         await expect(inputs.last()).toBeFocused();

@@ -141,7 +141,7 @@ test('controlled values move focus when the bound arrives, and focus moved elsew
   expect(await changes(page, '지연 인원')).toEqual(['3']);
 });
 
-test('pointer steps leave focus where it was, and read-only fields keep their disabled steps', async ({page}) => {
+test('pointer steps leave focus where it was, and read-only fields hide their disabled steps', async ({page}) => {
   await mount(page);
   const seats = field(page, '좌석');
   await page.mouse.click(300, 4);
@@ -158,9 +158,16 @@ test('pointer steps leave focus where it was, and read-only fields keep their di
   await expect(seats.input).toBeFocused();
   expect(await changes(page, '좌석')).toEqual(['5', '4', '5']);
 
+  // #75: read-only steps stay disabled and are not drawn, so they leave the accessibility tree.
   const fixed = field(page, '고정');
-  await expect(fixed.increase).toBeDisabled();
-  await expect(fixed.decrease).toBeDisabled();
+  const fixedSteps = fixed.input.locator('xpath=..').locator('.idsNumberField-step');
+  await expect(fixedSteps).toHaveCount(2);
+  for (const step of await fixedSteps.all()) {
+    await expect(step).toBeDisabled();
+    await expect(step).toBeHidden();
+  }
+  await expect(fixed.increase).toHaveCount(0);
+  await expect(fixed.decrease).toHaveCount(0);
   await fixed.input.focus();
   await page.keyboard.press('ArrowDown');
   await expect(fixed.input).toHaveValue('5');
