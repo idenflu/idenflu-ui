@@ -619,4 +619,49 @@
   color: var(--text-secondary);
   font-size: var(--font-size-body);
   line-height: var(--line-height-control);
+
+  /* 검색 실패는 결과 없음과 구분해 위험 색으로 표시한다. */
+  &[data-status="error"] {
+    color: var(--text-danger);
+  }
+}
+
+/*
+ * 검색 실패 후 다시 시도. 실패 문구 아래의 한 줄 동작으로 검색 결과 일괄 선택과 같은
+ * 높이·여백·강조색을 쓴다. 누르거나 Enter로 실행해도 검색창의 검색어와 포커스를 유지한다.
+ */
+.idsSelect-retry {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: 100%;
+  min-height: var(--_select-height);
+  margin: 0;
+  padding: var(--space-02) var(--_select-padding);
+  border: 0;
+  border-block-start: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-accent);
+  font: inherit;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-control);
+  text-align: start;
+  cursor: pointer;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--surface-hover);
+    }
+  }
+
+  &:active {
+    background: var(--surface-pressed);
+  }
+
+  &:focus-visible {
+    /* The transparent outline shows in forced colors, which drop box-shadow. */
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    box-shadow: inset 0 0 0 2px var(--focus);
+  }
 }

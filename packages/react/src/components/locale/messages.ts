@@ -36,6 +36,8 @@ export interface DatePickerMessages {
   /** Header arrows while the year list of 12 years is shown. */
   previousYears?: string;
   nextYears?: string;
+  /** Error for a typed date that DatePicker isDateDisabled rejects, such as a holiday. */
+  unavailableDate?: string;
 }
 
 /** Shared by TimePicker and the time panel of DateTimePicker. */
@@ -117,6 +119,14 @@ export interface SelectMessages {
   clearSelection?: (label: string) => string;
   selectResults?: (count: number) => string;
   deselectResults?: (count: number) => string;
+  /** List text while results for the search text load (searchStatus "loading"). */
+  searching?: string;
+  /** List text after the results failed to load (searchStatus "error"). */
+  searchFailed?: string;
+  /** Action that requests the results for the same search text again. */
+  retry?: string;
+  /** Server search list without results while the search text is empty. */
+  searchPrompt?: string;
   selectedGroup: (label: string) => string;
   selectedCount: (label: string, count: number) => string;
   /** Hidden tag counter, such as "+3개". */
@@ -149,6 +159,14 @@ export interface FileUploadMessages {
   dropHint: string;
   selectedFiles: string;
   remove: (name: string) => string;
+  /** Error when a pick or drop would hold more files than maxFiles. */
+  tooManyFiles?: (max: number) => string;
+  /** Error when the files would add up to more than maxTotalSizeBytes. `max` includes the size unit. */
+  totalTooLarge?: (max: string) => string;
+  /** maxFiles usage, such as "2/3개". */
+  countUsage?: (count: number, max: number) => string;
+  /** maxTotalSizeBytes usage from two formatted sizes, such as "650 B/1,000 B". */
+  sizeUsage?: (size: string, max: string) => string;
 }
 
 export interface PaginationMessages {
@@ -358,6 +376,7 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     nextYear: "다음 해",
     previousYears: "이전 12년",
     nextYears: "다음 12년",
+    unavailableDate: "선택할 수 없는 날짜입니다. 다른 날짜를 선택해주세요.",
   },
   timePicker: {
     hour: "시",
@@ -421,6 +440,10 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     clearSelection: (label) => `${label} 선택 지우기`,
     selectResults: (count) => `검색 결과 ${count}개 선택`,
     deselectResults: (count) => `검색 결과 ${count}개 해제`,
+    searching: "검색 결과를 불러오는 중입니다.",
+    searchFailed: "검색 결과를 불러오지 못했습니다.",
+    retry: "다시 시도",
+    searchPrompt: "검색어를 입력하세요.",
     selectedGroup: (label) => `${label} 선택 항목`,
     selectedCount: (label, count) => `${label} 선택 항목 ${count}개`,
     moreTags: (count) => `+${count}개`,
@@ -449,6 +472,10 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     dropHint: "마우스를 놓으면 파일이 업로드 됩니다.",
     selectedFiles: "선택한 파일",
     remove: (name) => `${name} 제거`,
+    tooManyFiles: (max) => `파일 개수가 허용 범위(최대 ${max}개)를 초과합니다.`,
+    totalTooLarge: (max) => `파일 크기 합계가 허용 범위(최대 ${max})를 초과합니다.`,
+    countUsage: (count, max) => `${count}/${max}개`,
+    sizeUsage: (size, max) => `${size}/${max}`,
   },
   pagination: {
     navigation: "페이지 탐색",
@@ -607,6 +634,7 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     nextYear: "Next year",
     previousYears: "Previous 12 years",
     nextYears: "Next 12 years",
+    unavailableDate: "This date is unavailable. Choose another date.",
   },
   timePicker: {
     hour: "Hour",
@@ -670,6 +698,10 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     clearSelection: (label) => `Clear selection for ${label}`,
     selectResults: (count) => `Select ${count} result${count === 1 ? "" : "s"}`,
     deselectResults: (count) => `Deselect ${count} result${count === 1 ? "" : "s"}`,
+    searching: "Loading results.",
+    searchFailed: "Couldn't load results.",
+    retry: "Try again",
+    searchPrompt: "Type to search.",
     selectedGroup: (label) => `Selected ${label}`,
     selectedCount: (label, count) => `${count} selected in ${label}`,
     moreTags: (count) => `+${count}`,
@@ -700,6 +732,10 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     dropHint: "Release to upload the files.",
     selectedFiles: "Selected files",
     remove: (name) => `Remove ${name}`,
+    tooManyFiles: (max) => `You can attach up to ${max} file${max === 1 ? "" : "s"}.`,
+    totalTooLarge: (max) => `The files add up to more than ${max}.`,
+    countUsage: (count, max) => `${count}/${max} file${max === 1 ? "" : "s"}`,
+    sizeUsage: (size, max) => `${size}/${max}`,
   },
   pagination: {
     navigation: "Pagination",

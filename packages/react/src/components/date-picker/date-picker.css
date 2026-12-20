@@ -243,6 +243,7 @@
   /* 일반 날짜만 호버 배경을 바꿉니다. 선택일과 기간 채움은 아래에서 각자의 호버 색을 정합니다. */
   &:hover:not(
       :disabled,
+      [aria-disabled="true"],
       [aria-pressed="true"],
       [data-in-range],
       [data-preview-range],
@@ -251,7 +252,12 @@
     background: var(--surface-hover);
   }
 
-  &:disabled {
+  /*
+   * 범위 밖 날짜는 disabled, 앱이 막은 휴무일·마감일은 aria-disabled입니다.
+   * 휴무일은 포커스를 받아 한 달 전체가 막혀도 키보드로 다른 달로 이동할 수 있고,
+   * 보이는 모습은 비활성 날짜와 같습니다.
+   */
+  &:is(:disabled, [aria-disabled="true"]) {
     color: var(--text-disabled);
     cursor: not-allowed;
   }
@@ -276,7 +282,7 @@
     background: var(--primary);
     color: var(--text-on-color);
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled, [aria-disabled="true"]) {
       background: var(--primary-hover);
     }
 

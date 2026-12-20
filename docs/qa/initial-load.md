@@ -40,16 +40,16 @@
 
 ## 크기 검사
 
-[표본과 비교 규칙](../../packages/react/tests/bundle-size.mjs)과 [기준 파일](../../packages/react/tests/bundle-size-budget.json)을 패키지 단위 검사와 `npm run test:package`가 함께 사용합니다. 품질 CI는 빌드한 `dist/`로, `test:package`는 실제 tarball을 설치한 앱으로 같은 표본을 묶습니다. 아래 기준은 2026-12-20에 패키지 빌드와 설치한 tarball 양쪽에서 확인했습니다. 위의 첫 화면 표는 최초 조사 당시의 측정값입니다.
+[표본과 비교 규칙](../../packages/react/tests/bundle-size.mjs)과 [기준 파일](../../packages/react/tests/bundle-size-budget.json)을 패키지 단위 검사와 `npm run test:package`가 함께 사용합니다. 품질 CI는 빌드한 `dist/`로, `test:package`는 실제 tarball을 설치한 앱으로 같은 표본을 묶습니다. 아래 기준은 2026-12-21에 패키지 빌드와 설치한 tarball 양쪽에서 확인했습니다. 위의 첫 화면 표는 최초 조사 당시의 측정값입니다.
 
 | 표본 | 기준 | 허용 증가량 | 근거 |
 | --- | ---: | ---: | --- |
-| `button` | 5,892 B | 300 B | Badge 유입(+365 B) 이상을 잡습니다. 더 작은 유입은 Button 단독의 클래스 검사가 잡습니다. |
-| `form` | 17,099 B | 500 B | Tooltip(+790 B), Dialog(+2,000 B), NumberField(+2,237 B), DatePicker(+3,618 B) 유입을 잡습니다. |
-| `data-grid` | 47,479 B | 1,000 B | Tree(+1,482 B), Dialog(+1,963 B) 유입을 잡습니다. |
-| `code-block` | 54,783 B | 1,000 B | Tooltip(+1,789 B), Dialog(+2,570 B) 유입을 잡습니다. |
-| `code-block-route` | 54,919 B | 1,000 B | 첫 화면 JS와 지연 로드 JS에 각각 적용합니다. |
-| `styles` | 30,563 B | 1,000 B | 컴포넌트 하나의 CSS 정도입니다. 글꼴은 개수가 같고 전송량이 늘지 않아야 합니다. |
+| `button` | 6,061 B | 300 B | Badge 유입(+365 B) 이상을 잡습니다. 더 작은 유입은 Button 단독의 클래스 검사가 잡습니다. |
+| `form` | 17,867 B | 500 B | Tooltip(+790 B), Dialog(+2,000 B), NumberField(+2,237 B), DatePicker(+3,618 B) 유입을 잡습니다. |
+| `data-grid` | 48,216 B | 1,000 B | Tree(+1,482 B), Dialog(+1,963 B) 유입을 잡습니다. |
+| `code-block` | 54,961 B | 1,000 B | Tooltip(+1,789 B), Dialog(+2,570 B) 유입을 잡습니다. |
+| `code-block-route` | 55,094 B | 1,000 B | 첫 화면 JS와 지연 로드 JS에 각각 적용합니다. |
+| `styles` | 30,902 B | 1,000 B | 컴포넌트 하나의 CSS 정도입니다. 글꼴은 개수가 같고 전송량이 늘지 않아야 합니다. |
 
 2026-12-20에 읽기 전용 필드와 표의 스크롤 방향 표시를 반영해 CSS 기준을 28,856 B에서
 29,972 B로 갱신했습니다. 검색 초기화 후 포커스 복귀와 가로 스크롤 위치 추적을 포함한
@@ -62,6 +62,11 @@ DataGrid JS 기준은 45,065 B에서 46,023 B로 바뀌었습니다. 압축 전 
 폼은 선택 지우기와 일괄 선택을 포함해 902 B, DataGrid는 페이지 바로 이동과
 열 복원까지 포함해 1,456 B 늘었습니다. 공통 CSS는 591 B 늘었습니다.
 표본에 포함되는 컴포넌트 종류, 지연 로드 크기, 글꼴, 허용 증가량은 유지했습니다.
+
+2026-12-21에는 날짜·첨부 제한과 검색 상태의 공통 번역을 추가해 Button이 169 B 늘었습니다.
+서버 검색과 선택값 유지를 포함한 폼은 768 B, DataGrid는 737 B 늘었습니다.
+두 표본 모두 FilterBar와 TreeSelect의 구현이 포함되지 않는지 검사합니다.
+공통 CSS는 339 B 늘었고 글꼴과 표본별 허용 증가량은 유지했습니다.
 
 macOS의 Node.js 24.22.3(zlib 1.2.12)으로 기준을 측정했습니다.
 직전의 DataGrid 46,023 B와 CSS 29,972 B를 측정한 빌드에서

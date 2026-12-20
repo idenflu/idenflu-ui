@@ -17,6 +17,7 @@ import { Checkbox } from "../selection";
 import { Button } from "../button/Button";
 import { CheckIcon, KeyboardArrowDownIcon, XIcon } from "../../icons";
 import { useLocale } from "../locale/LocaleProvider";
+import { NativeSelect } from "./NativeSelect";
 
 const selectClasses = cva("idsControl idsSelect-root", {
   variants: {
@@ -92,7 +93,27 @@ export interface SelectProps extends SelectShared {
   clearable?: boolean;
 }
 
-export interface MultiSelectProps extends SelectShared {
+/**
+ * Search shared by SearchSelect and searchable MultiSelect. The app owns requests,
+ * cancellation and response order; the field reports the search text, shows the
+ * results it receives with their status and offers a retry.
+ */
+interface SelectSearch {
+  /** local filters options by label. server shows options as given, for results the app fetched for the search text. Defaults to "local". */
+  searchMode?: "local" | "server";
+  /** Called with the search text whenever it changes, including '' when closing the list or resetting the form clears it. Never changes the selection. */
+  onQueryChange?: (query: string) => void;
+  /** Status of the results for the current search text. While loading or after an error the list shows only the status, so no option can be chosen. Defaults to "success". */
+  searchStatus?: "success" | "loading" | "error";
+  /** With searchStatus "error", show a retry action in the list. Called with the current search text, which stays in the field. */
+  onRetry?: (query: string) => void;
+  /** With searchMode "server", labels and icons for selected values missing from options, such as saved values before the first search. The value still decides the selection. */
+  selectedOptions?: readonly SelectOption[];
+}
+
+export interface SearchSelectProps extends SelectProps, SelectSearch {}
+
+export interface MultiSelectProps extends SelectShared, SelectSearch {
   value?: readonly string[];
   defaultValue?: readonly string[];
   onValueChange?: (value: string[]) => void;
@@ -108,7 +129,7 @@ export interface MultiSelectProps extends SelectShared {
   maxVisibleTags?: number | "responsive";
 }
 
-interface SelectCoreProps extends SelectShared {
+interface SelectCoreProps extends SelectShared, SelectSearch {
   selected: readonly string[];
   onSelect: (value: string) => void;
   onReset: () => void;
@@ -156,6 +177,11 @@ const SelectCore = ({
   onClear,
   onSelectMany,
   variant,
+  searchMode = "local",
+  onQueryChange,
+  searchStatus = "success",
+  onRetry,
+  selectedOptions: knownOptions,
   buttonRef,
   inputRef,
   ...aria
@@ -165,7 +191,6 @@ const SelectCore = ({
   const placeholder = placeholderProp ?? text.placeholder;
   const id = React.useId();
   const root = React.useRef<HTMLDivElement>(null);
-  const native = React.useRef<HTMLSelectElement>(null);
   const trigger = React.useRef<HTMLButtonElement>(null);
   const search = React.useRef<HTMLInputElement>(null);
   React.useImperativeHandle(buttonRef, () => trigger.current!, [
@@ -191,11 +216,59 @@ const SelectCore = ({
   const [clearRequest, setClearRequest] = React.useState(0);
   // Set while focus returns to the SearchSelect input after clearing, which must not open the list.
   const quietFocus = React.useRef(false);
+  // The search text last reported to onQueryChange, so each change is reported once.
+  const reportedQuery = React.useRef("");
+  const changeQuery = (next: string) => {
+    setQuery(next);
+    if (reportedQuery.current === next) return;
+    reportedQuery.current = next;
+    onQueryChange?.(next);
+  };
+  // Server results replace options on every search, so a selection may be missing from them.
+  const server = Boolean(searchable) && searchMode === "server";
+  const status = searchable ? searchStatus : "success";
+  // Results that do not belong to the current search text can neither be shown nor chosen.
+  const resultsPending = status !== "success";
+  const retryAvailable =
+    status === "error" && Boolean(onRetry) && !disabled && !readOnly;
+  // Options the user chose or saw for each selected value, kept until it is deselected.
+  const remembered = React.useRef(new Map<string, SelectOption>());
+  const remember = (items: readonly SelectOption[]) => {
+    if (server) for (const item of items) remembered.current.set(item.value, item);
+  };
   // A bulk selection may contain every option. Look up each value once per row.
   const selectedSet = new Set(selected);
-  const selectedOptions = options.filter((option) =>
-    selectedSet.has(option.value)
-  );
+  const selectedOptions: SelectOption[] = [];
+  if (server) {
+    // Index once per result set, even when every row is selected. The latest
+    // result takes precedence over an initial label supplied by the app.
+    const byValue = new Map<string, SelectOption>();
+    for (const source of [knownOptions, options]) {
+      for (const option of source ?? []) {
+        if (selectedSet.has(option.value)) byValue.set(option.value, option);
+      }
+    }
+    for (const value of selectedSet) {
+      if (value !== "")
+        selectedOptions.push(
+          byValue.get(value) ?? remembered.current.get(value) ?? { value, label: value }
+        );
+    }
+  } else {
+    for (const option of options)
+      if (selectedSet.has(option.value)) selectedOptions.push(option);
+  }
+  useClientLayoutEffect(() => {
+    const memory = remembered.current;
+    if (!server) {
+      memory.clear();
+      return;
+    }
+    for (const value of [...memory.keys()])
+      if (!selectedSet.has(value)) memory.delete(value);
+    // Keep labels provided with saved values even if the parent later drops that list.
+    for (const option of selectedOptions) memory.set(option.value, option);
+  });
   const selectedLabels = selectedOptions.map((option) => option.label);
   const labelLimit =
     maxVisibleLabels !== undefined &&
@@ -219,17 +292,6 @@ const SelectCore = ({
   const validSelected = selectedOptions
     .filter((option) => option.value !== "" && !option.disabled)
     .map((option) => option.value);
-  useClientLayoutEffect(() => {
-    // A user-triggered native reset can run after reset listeners and React updates.
-    // Keep its defaults aligned with the committed selection so it cannot overwrite
-    // React's value with a stale placeholder after those updates have finished.
-    const values = new Set(multiple ? validSelected : [validSelected[0] ?? ""]);
-    for (const option of native.current?.options ?? []) {
-      const isSelected = values.has(option.value);
-      if (option.defaultSelected !== isSelected)
-        option.defaultSelected = isSelected;
-    }
-  });
   const requiredInvalid = Boolean(
     attempted && required && !readOnly && !validSelected.length
   );
@@ -251,11 +313,28 @@ const SelectCore = ({
     ]
       .filter(Boolean)
       .join(" ") || undefined;
-  const filter = searchable && query.toLocaleLowerCase();
-  const visible = filter
+  // Server results already match the search text, such as an employee number missing from the label.
+  const filter = searchable && !server && query.toLocaleLowerCase();
+  // The first enabled option whose label matches typed text. Server results are not known yet.
+  const localMatch = (next: string) =>
+    server
+      ? null
+      : options.find(
+          (option) =>
+            !option.disabled &&
+            option.label.toLocaleLowerCase().includes(next.toLocaleLowerCase())
+        )?.value ?? null;
+  const visible = resultsPending
+    ? []
+    : filter
     ? options.filter((option) => option.label.toLocaleLowerCase().includes(filter))
     : options;
   const enabled = visible.filter((option) => !option.disabled);
+  // New server results arrive without a keyboard position; start from the first enabled result.
+  const activeValue =
+    server && !enabled.some((option) => option.value === active)
+      ? enabled[0]?.value ?? null
+      : active;
   // The bulk action covers enabled options matching the search among those provided, never unloaded data.
   const bulkAvailable = Boolean(
     multiple && searchable && showSelectAll && onSelectMany
@@ -273,6 +352,7 @@ const SelectCore = ({
       if (bulkDeselect) next.delete(value);
       else next.add(value);
     }
+    if (!bulkDeselect) remember(enabled);
     onSelectMany([...next]);
   };
   // Single selection hides its clear button when nothing visible is selected.
@@ -303,7 +383,7 @@ const SelectCore = ({
     onReset();
     setOpen(false);
     setValuesOpen(false);
-    setQuery("");
+    changeQuery("");
     setActive(null);
     setAttempted(false);
   });
@@ -337,11 +417,11 @@ const SelectCore = ({
       win.removeEventListener("resize", update);
       popup.style.left = "";
     };
-  }, [open, popupStrategy, options, query, visible.length]);
+  }, [open, popupStrategy, options, query, visible.length, status]);
 
   useOutsidePress(open, root, "pointerdown", () => {
     setOpen(false);
-    setQuery("");
+    changeQuery("");
   });
   React.useEffect(() => {
     if (disabled || readOnly) {
@@ -354,7 +434,7 @@ const SelectCore = ({
       )
         trigger.current?.focus();
       setOpen(false);
-      setQuery("");
+      changeQuery("");
       setActive(null);
       setAttempted(false);
     }
@@ -372,11 +452,18 @@ const SelectCore = ({
         null
     );
   };
+  // Focus that returns to the SearchSelect input must not reopen the list or clear its text.
+  const focusSearchQuietly = () => {
+    quietFocus.current = true;
+    search.current?.focus();
+    quietFocus.current = false;
+  };
   const closeMenu = (restoreFocus = false) => {
     setOpen(false);
-    setQuery("");
-    if (restoreFocus)
-      (searchable && !multiple ? search : trigger).current?.focus();
+    changeQuery("");
+    if (!restoreFocus) return;
+    if (searchable && !multiple) focusSearchQuietly();
+    else trigger.current?.focus();
   };
   const focusInlineControl = () => {
     if (open && searchable) search.current?.focus();
@@ -421,7 +508,7 @@ const SelectCore = ({
       setActive(null);
       return;
     }
-    const index = enabled.findIndex((option) => option.value === active);
+    const index = enabled.findIndex((option) => option.value === activeValue);
     setActive(
       enabled[
         index < 0
@@ -434,9 +521,17 @@ const SelectCore = ({
   };
   const selectOption = (value: string) => {
     const option = options.find((item) => item.value === value);
-    if (readOnly || !option || option.disabled) return;
+    if (readOnly || resultsPending || !option || option.disabled) return;
+    remember([option]);
     onSelect(value);
     if (!multiple) closeMenu(true);
+  };
+  const retry = () => {
+    if (!retryAvailable || !onRetry) return;
+    // The retry action leaves with the error, so focus stays in the search with its text.
+    if (search.current?.ownerDocument.activeElement !== search.current)
+      focusSearchQuietly();
+    onRetry(query);
   };
   // Tab from the popup search reaches the search clear and bulk buttons before leaving the list.
   const popupActionAfterSearch =
@@ -444,21 +539,22 @@ const SelectCore = ({
   const closeOnTabOut = (event: React.KeyboardEvent, last: boolean) => {
     if (event.key === "Tab" && !event.shiftKey && last) {
       setOpen(false);
-      setQuery("");
+      changeQuery("");
     }
   };
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (readOnly) return;
     if (event.key === "Tab") {
+      // The retry action follows the search, after the search clear and bulk buttons.
       if (
         !event.shiftKey &&
-        multiple &&
+        open &&
         event.currentTarget === search.current &&
-        popupActionAfterSearch
+        ((multiple && popupActionAfterSearch) || retryAvailable)
       )
         return;
       setOpen(false);
-      setQuery("");
+      changeQuery("");
       return;
     }
     // Keys pressed while an input method composes text, including Safari's Enter
@@ -481,16 +577,23 @@ const SelectCore = ({
       );
     } else if (
       open &&
+      event.key === "Enter" &&
+      retryAvailable &&
+      event.currentTarget === search.current
+    ) {
+      // A failed search has no options, so Enter in its search repeats the request.
+      event.preventDefault();
+      retry();
+    } else if (
+      open &&
       (event.key === "Enter" ||
         (event.key === " " && !(event.target instanceof HTMLInputElement)))
     ) {
       event.preventDefault();
-      if (active) selectOption(active);
+      if (activeValue) selectOption(activeValue);
     }
   };
-  const activeIndex = options.findIndex(
-    (option) => option.value === active && visible.includes(option)
-  );
+  const activeIndex = visible.findIndex((option) => option.value === activeValue);
   const listId = `${id}-list`;
   const prefix =
     prefixIcon != null ? (
@@ -533,6 +636,17 @@ const SelectCore = ({
   const triggerClass = classNames?.trigger ? ` ${classNames.trigger}` : "";
   const popupClass = classNames?.popup ? ` ${classNames.popup}` : "";
   const optionClass = classNames?.option ? ` ${classNames.option}` : "";
+  // Only a search that succeeded without results is reported as empty.
+  const listStatus =
+    status === "loading"
+      ? text.searching
+      : status === "error"
+      ? text.searchFailed
+      : visible.length
+      ? null
+      : server && !query.trim()
+      ? text.searchPrompt
+      : text.noResults;
   const popup = (
     <PopupLayer
       open={open}
@@ -564,16 +678,8 @@ const SelectCore = ({
             value={query}
             onChange={(event) => {
               const next = event.target.value;
-              setQuery(next);
-              setActive(
-                options.find(
-                  (option) =>
-                    !option.disabled &&
-                    option.label
-                      .toLocaleLowerCase()
-                      .includes(next.toLocaleLowerCase())
-                )?.value ?? null
-              );
+              changeQuery(next);
+              setActive(localMatch(next));
             }}
             onKeyDown={onKeyDown}
           />
@@ -583,14 +689,15 @@ const SelectCore = ({
               className="idsField-action"
               aria-label={text.clearSearch}
               onClick={() => {
-                setQuery("");
-                setActive(
-                  options.find((option) => !option.disabled)?.value ?? null
-                );
+                changeQuery("");
+                setActive(localMatch(""));
                 search.current?.focus();
               }}
               onKeyDown={(event) =>
-                closeOnTabOut(event, bulkAvailable && !bulkValues.length)
+                closeOnTabOut(
+                  event,
+                  bulkAvailable && !bulkValues.length && !retryAvailable
+                )
               }
             >
               <XIcon className="idsSelect-clearIcon" />
@@ -606,7 +713,7 @@ const SelectCore = ({
           // A pointer press keeps focus in the search so the next query can follow.
           onMouseDown={(event) => event.preventDefault()}
           onClick={applyBulk}
-          onKeyDown={(event) => closeOnTabOut(event, true)}
+          onKeyDown={(event) => closeOnTabOut(event, !retryAvailable)}
         >
           {(bulkDeselect ? text.deselectResults : text.selectResults)(
             bulkValues.length
@@ -619,17 +726,18 @@ const SelectCore = ({
         className="idsSelect-options"
         role="listbox"
         aria-label={label}
+        hidden={visible.length === 0 && status !== "loading"}
         aria-multiselectable={multiple || undefined}
+        aria-busy={status === "loading" || undefined}
       >
-        {visible.map((option) => {
-          const index = options.indexOf(option);
+        {visible.map((option, index) => {
           const isSelected = selectedSet.has(option.value);
           return (
             <li
               key={option.value}
               id={`${id}-option-${index}`}
               className={`idsSelect-option${optionClass}`}
-              data-active={active === option.value ? "" : undefined}
+              data-active={activeValue === option.value ? "" : undefined}
               role="option"
               aria-selected={isSelected}
               aria-disabled={option.disabled || undefined}
@@ -676,10 +784,26 @@ const SelectCore = ({
           );
         })}
       </ul>
-      {!visible.length && (
-        <p className="idsSelect-empty" role="status">
-          {text.noResults}
+      {listStatus != null && (
+        <p
+          className="idsSelect-empty"
+          role="status"
+          data-status={status === "success" ? undefined : status}
+        >
+          {listStatus}
         </p>
+      )}
+      {retryAvailable && (
+        <button
+          type="button"
+          className="idsSelect-retry"
+          // A pointer press keeps focus in the search, which keeps its text for the retry.
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={retry}
+          onKeyDown={(event) => closeOnTabOut(event, true)}
+        >
+          {text.retry}
+        </button>
       )}
     </PopupLayer>
   );
@@ -709,33 +833,18 @@ const SelectCore = ({
         data-multiselect={multiple ? "" : undefined}
         data-readonly={readOnly ? "" : undefined}
       >
-        <select
-          ref={native}
-          className="idsSelect-native"
-          aria-hidden="true"
-          tabIndex={-1}
+        <NativeSelect
           name={name}
           multiple={multiple}
           required={required && !readOnly}
           disabled={disabled}
           value={multiple ? validSelected : validSelected[0] ?? ""}
-          onChange={() => {}}
-          onInvalid={(event) => {
-            event.preventDefault();
-            setAttempted(true);
-            const control = event.currentTarget;
-            const firstInvalid =
-              control.form &&
-              Array.from(control.form.elements).find((element) => {
-                const candidate = element as HTMLInputElement;
-                return candidate.willValidate && !candidate.validity.valid;
-              });
-            if (!firstInvalid || firstInvalid === control)
-              (searchable && !multiple ? search : trigger).current?.focus();
-          }}
+          controlRef={searchable && !multiple ? search : trigger}
+          onInvalid={() => setAttempted(true)}
         >
           {!multiple && <option value="">{placeholder}</option>}
-          {options
+          {/* Server results come and go, so the form keeps the selection itself. */}
+          {(server ? selectedOptions : options)
             .filter((option) => option.value !== "")
             .map((option) => (
               <option
@@ -746,7 +855,7 @@ const SelectCore = ({
                 {option.label}
               </option>
             ))}
-        </select>
+        </NativeSelect>
         {searchable && !multiple ? (
           <div
             className={`idsField-group idsSelect-searchControl${triggerClass}`}
@@ -776,8 +885,9 @@ const SelectCore = ({
               placeholder={placeholder}
               value={open ? query : selectedLabels[0] ?? ""}
               onFocus={() => {
-                if (quietFocus.current) return;
-                setQuery("");
+                // Focus returning from the list's own buttons keeps the search text.
+                if (quietFocus.current || open) return;
+                changeQuery("");
                 openMenu();
               }}
               onClick={() => {
@@ -785,17 +895,9 @@ const SelectCore = ({
               }}
               onChange={(event) => {
                 const next = event.target.value;
-                setQuery(next);
+                changeQuery(next);
                 setOpen(true);
-                setActive(
-                  options.find(
-                    (option) =>
-                      !option.disabled &&
-                      option.label
-                        .toLocaleLowerCase()
-                        .includes(next.toLocaleLowerCase())
-                  )?.value ?? null
-                );
+                setActive(localMatch(next));
               }}
               onKeyDown={onKeyDown}
             />
@@ -1016,7 +1118,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
   }
 );
 
-export const SearchSelect = React.forwardRef<HTMLInputElement, SelectProps>(
+export const SearchSelect = React.forwardRef<HTMLInputElement, SearchSelectProps>(
   function SearchSelect(
     { value, defaultValue = "", onValueChange, ...props },
     ref

@@ -1,0 +1,98 @@
+/*
+ * FilterBar places search fields, the actions that run or reset the search and a
+ * summary of the criteria applied to the results. It draws no surface of its own;
+ * a panel border, background or padding belongs to the screen's className.
+ *
+ * Fields wrap on the bar's own lines. The actions stay together at the end of the
+ * last field line and move to the next line as one group when it runs out of room,
+ * so a search button never wraps away from its reset button. The summary always
+ * takes a line of its own and long criteria wrap inside their chips.
+ */
+.idsFilterBar-root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-03);
+  min-width: 0;
+
+  /*
+   * Receives focus only when the last applied criterion is removed and the bar has
+   * no field or action to take it.
+   */
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * The wrapper only groups the fields for selectors. Its children join the bar's
+ * lines so that the actions can share the last one instead of a separate box.
+ */
+.idsFilterBar-fields {
+  display: contents;
+}
+
+/* Zero specificity, so a field's own className can set its width or flex basis. */
+:where(.idsFilterBar-fields) > * {
+  flex: 1 1 12rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.idsFilterBar-actions {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-02);
+  min-width: 0;
+  max-width: 100%;
+  margin-inline-start: auto;
+}
+
+.idsFilterBar-filters {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-02);
+  min-width: 0;
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+.idsFilterBar-filtersLabel {
+  color: var(--text-secondary);
+}
+
+.idsFilterBar-filterList {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-02);
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & > li {
+    display: flex;
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+/* Long labels and values wrap inside the chip instead of widening the bar. */
+.idsFilterBar-filter {
+  min-width: 0;
+  text-align: start;
+}
+
+/* A criterion without a remove button is plain text in the chip outline. */
+.idsFilterBar-staticFilter {
+  cursor: auto;
+}

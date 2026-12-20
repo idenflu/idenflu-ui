@@ -27,6 +27,16 @@ export interface DatePickerProps extends BaseField {
   onValueChange?: (value: DateValue) => void;
   min?: string;
   max?: string;
+  /**
+   * Returns true for a local YYYY-MM-DD date that cannot be chosen, such as a
+   * holiday or a fully booked day. The calendar marks it aria-disabled but keeps
+   * it focusable, so the keyboard can leave a month without an available day;
+   * clicks, Enter and Today do not choose it. A typed date shows the
+   * unavailableDate error, is not passed to onValueChange and fails form
+   * validation. Only dates within min and max are checked. Called while
+   * rendering, so keep it fast. Defaults to undefined.
+   */
+  isDateDisabled?: (date: string) => boolean;
   /** Field style. fill gives the input and calendar button a filled background with a transparent border until hover or focus. The calendar keeps its style. Defaults to "default". */
   variant?: "default" | "fill";
   /** Labels and date formats for this field. Missing entries come from LocaleProvider, then Korean. */
@@ -66,6 +76,8 @@ type DateWidgetProps = BaseField & {
   onValuesChange?: (value: DateRangeValue) => void;
   min?: string;
   max?: string;
+  /** DatePicker isDateDisabled. DateRangePicker does not pass it. */
+  unavailable?: (key: string) => boolean;
   startLabel?: string;
   endLabel?: string;
   inputRef?: React.Ref<HTMLInputElement>;
@@ -74,7 +86,13 @@ type DateWidgetProps = BaseField & {
   messages?: Partial<DatePickerMessages>;
 };
 
-type DateProblem = "" | "invalidDate" | "required" | "rangeOrder" | "outOfRange";
+type DateProblem =
+  | ""
+  | "invalidDate"
+  | "required"
+  | "rangeOrder"
+  | "outOfRange"
+  | "unavailableDate";
 
 function DateWidget({
   label,
@@ -97,6 +115,7 @@ function DateWidget({
   onValuesChange,
   min,
   max,
+  unavailable,
   startLabel,
   endLabel,
   inputRef,
@@ -126,6 +145,8 @@ function DateWidget({
     );
   const outside = (key: string) =>
     !!((min && key < min) || (max && key > max));
+  // A day must satisfy min, max and the app's rule. The rule never sees days outside the limits.
+  const blocked = (key: string) => outside(key) || !!unavailable?.(key);
   const clampCursor = (date: Date) => {
     const key = dateKey(date);
     if (min && key < min) return parseDate(min) || date;
@@ -193,6 +214,8 @@ function DateWidget({
       )
     )
       return "outOfRange";
+    if ([a, b].some((d) => d && unavailable?.(dateKey(d))))
+      return "unavailableDate";
     return "";
   };
   const draftProblem = validPair(draft);
@@ -241,7 +264,7 @@ function DateWidget({
   }, [open, cursor, positioned]);
   const choose = (date: Date) => {
     const key = dateKey(date);
-    if (outside(key)) return;
+    if (blocked(key)) return;
     if (!range) {
       publish([key, ""]);
       close(true);
@@ -414,6 +437,7 @@ function DateWidget({
               previewEnd={previewStart && preview}
               multiselectable={range}
               isDisabled={outside}
+              isUnavailable={unavailable}
               onPreview={setPreview}
               previewOnFocus
               onSelect={choose}
@@ -445,7 +469,7 @@ function DateWidget({
                 <Button
                   variant="ghost"
                   size="sm"
-                  disabled={outside(dateKey(new Date()))}
+                  disabled={blocked(dateKey(new Date()))}
                   onClick={() => choose(new Date())}
                 >
                   {text.today}
@@ -481,12 +505,13 @@ function DateWidget({
 
 export const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
   function DatePicker(
-    { value, defaultValue = null, onValueChange, ...props },
+    { value, defaultValue = null, onValueChange, isDateDisabled, ...props },
     ref
   ) {
     return (
       <DateWidget
         {...props}
+        unavailable={isDateDisabled}
         inputRef={ref}
         range={false}
         values={value === undefined ? undefined : [value, null]}

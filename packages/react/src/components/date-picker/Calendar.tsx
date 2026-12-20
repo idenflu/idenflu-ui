@@ -50,6 +50,13 @@ type CalendarProps = {
   previewEnd: string | null;
   multiselectable: boolean;
   isDisabled: (key: string, date: Date) => boolean;
+  /**
+   * Days that cannot be chosen but keep the roving focus, such as holidays.
+   * They are aria-disabled rather than disabled, so the keyboard can still move
+   * through and leave a month in which no day is available. Not called for
+   * days that isDisabled already disables.
+   */
+  isUnavailable?: (key: string) => boolean;
   /** A day under the pointer, or null when the pointer leaves the grid. */
   onPreview: (key: string | null) => void;
   /** Also preview days that receive visible keyboard focus. */
@@ -100,6 +107,7 @@ export function Calendar({
   previewEnd,
   multiselectable,
   isDisabled,
+  isUnavailable,
   onPreview,
   previewOnFocus,
   onSelect,
@@ -226,10 +234,13 @@ export function Calendar({
       return <div role="gridcell" aria-hidden="true" key={column} />;
     const date = makeDate(year, month, number),
       key = dateKey(date);
-    const selected = key === first || key === last;
     const within = !!first && !!last && first < key && key < last;
     const previewWithin =
       !!previewRange && previewRange[0] < key && key < previewRange[1];
+    const disabled = isDisabled(key, date);
+    const unavailable = !disabled && !!isUnavailable?.(key);
+    // A rejected typed date can still be the cursor, but was never selected.
+    const selected = !unavailable && (key === first || key === last);
     return (
       <div role="gridcell" aria-selected={selected || within} key={column}>
         <button
@@ -242,7 +253,8 @@ export function Calendar({
           aria-current={key === today ? "date" : undefined}
           aria-pressed={selected}
           tabIndex={key === cursorKey ? 0 : -1}
-          disabled={isDisabled(key, date)}
+          disabled={disabled}
+          aria-disabled={unavailable || undefined}
           onPointerEnter={() => onPreview(key)}
           onFocus={
             previewOnFocus
@@ -252,7 +264,10 @@ export function Calendar({
                 }
               : undefined
           }
-          onClick={() => onSelect(date)}
+          onClick={() => {
+            // Pointer, touch, Enter and Space all arrive here as a click.
+            if (!unavailable) onSelect(date);
+          }}
           onKeyDown={(event) => {
             const next = keyboardDate(event.key, event.shiftKey, date);
             if (!next) return;
