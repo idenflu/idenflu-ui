@@ -121,6 +121,7 @@ async function mountStandalone(page, theme) {
 
 test('published Badge styles match the docs site and expand safely with larger public font settings', { tag: ['@mobile', '@theme'] }, async ({ page }) => {
   await page.goto(route);
+  await expect(sample(page, sizes[0]).first()).toBeVisible();
   const theme = await page.locator('html').getAttribute('data-theme');
   const site = {};
   for (const size of sizes) site[size] = await metrics(sample(page, size));

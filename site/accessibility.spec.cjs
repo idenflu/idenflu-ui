@@ -11,6 +11,7 @@ test('documentation routes have no axe violations outside reviewed exceptions', 
   let reviewCount = 0;
   for (const route of routes) {
     await page.goto(`/index.html#/${route}`);
+    await expect(page.locator(`.route-view[data-route="${route}"]`).first()).toBeVisible();
     await expect(page.locator('main h1').first()).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     const result = await auditAxe(page);

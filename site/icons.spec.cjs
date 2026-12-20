@@ -131,8 +131,8 @@ test('catalog filters split equipment and logistics, find Korean words and list 
   const filters=page.getByRole('group',{name:'아이콘 분류',exact:true});
   const search=page.getByRole('searchbox',{name:'아이콘 검색',exact:true});
   const status=page.locator('.site-icon-browser > [role="status"]');
+  await expect(catalogNames(page)).toHaveCount(205);
   const all=await catalogNames(page).allTextContents();
-  expect(all.length).toBe(205);
   expect(new Set(all).size).toBe(all.length);
   await expect(status).toContainText('전체 205개 중 205개');
   for(const label of ['소통·미디어','물류']) {

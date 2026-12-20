@@ -57,7 +57,8 @@ export async function buildSite(destination = resolve(system, 'docs-dist'), { ha
   checkExampleClasses(examples);
   await writeFile(resolve(metadata, 'complete-examples.json'), JSON.stringify(examples, null, 2));
   const result = await build({
-    entryPoints: [resolve(site, 'app.tsx')], outfile: 'app.js', bundle: true, write: false,
+    entryPoints: [resolve(site, 'app.tsx')], outdir: destination, bundle: true, write: false,
+    splitting: true, chunkNames: 'part-[hash]',
     format: 'esm', target: 'es2020', minify: hashed,
     nodePaths: [packageModules],
     // Documentation consumes the same public build as an installed application.
@@ -80,7 +81,11 @@ export async function buildSite(destination = resolve(system, 'docs-dist'), { ha
   await mkdir(destination, { recursive: true });
   await writeFile(resolve(destination, 'THIRD_PARTY_NOTICES.txt'), [packageNotices, ...documentNotices].join('\n\n-----\n\n'));
   const files = {};
-  for (const [name, extension, content] of [['app', 'js', result.outputFiles[0].text], ['components', 'css', components], ['docs', 'css', docs]]) {
+  const app = result.outputFiles.find(file => file.path === resolve(destination, 'app.js'));
+  for (const file of result.outputFiles) {
+    if (file !== app) await writeFile(file.path, file.contents);
+  }
+  for (const [name, extension, content] of [['app', 'js', app.text], ['components', 'css', components], ['docs', 'css', docs]]) {
     const hash = hashed ? '.' + createHash('sha256').update(content).digest('hex').slice(0, 12) : '';
     files[name] = `${name}${hash}.${extension}`;
     await writeFile(resolve(destination, files[name]), content);
