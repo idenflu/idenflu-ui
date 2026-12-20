@@ -87,3 +87,30 @@ jobs:
             playwright-report/
           if-no-files-found: ignore
           retention-days: 7
+
+  # Release review evidence: rebuilds the latest release tag and compares its public
+  # API and styles with this build, then writes the result to the run summary.
+  # It only reads Git and never changes versions, tags or packages. Pages and
+  # publishing wait for this workflow, so a failed comparison marks the job and
+  # leaves the run result unchanged. See docs/development/release-compatibility.md.
+  compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # The previous release tag, its release commit and every commit since are needed.
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: packages/react/package-lock.json
+      - run: npm ci
+        working-directory: packages/react
+      - run: npm run build
+        working-directory: packages/react
+      - run: node scripts/release-compat.mjs
