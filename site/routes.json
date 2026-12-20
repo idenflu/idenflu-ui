@@ -165,21 +165,21 @@
     "title": "Data grid",
     "group": "Components",
     "description": "데이터를 검색·필터·정렬하고 열을 조정하거나 셀을 편집합니다.",
-    "searchTerms": "데이터그리드 데이터 그리드 datagrid grid 검색 필터 정렬 행 선택 컬럼 열 고정 리사이즈 편집 CSV 내보내기 속성 이벤트 스타일 props callback API flex 가상화 DataGridCellEditor"
+    "searchTerms": "데이터그리드 데이터 그리드 datagrid grid 검색 필터 정렬 행 선택 컬럼 열 고정 기본 열 복원 표시 열 페이지 바로 이동 리사이즈 편집 CSV 내보내기 속성 이벤트 스타일 props callback API flex 가상화 DataGridCellEditor"
   },
   {
     "route": "components/date-picker",
     "title": "Date picker",
     "group": "Components",
     "description": "날짜를 직접 입력하거나 달력에서 선택합니다.",
-    "searchTerms": "날짜 달력 기간 예약 date calendar DateRangePicker DateValue DateRangeValue onValueChange startLabel endLabel min max FormData 속성 이벤트 스타일 키보드 바인딩 지역화 언어 영어 locale LocaleProvider messages useLocale"
+    "searchTerms": "날짜 달력 연도 월 이동 기간 빠른 선택 최근 7일 이번 달 지난달 예약 date calendar DateRangePicker DateValue DateRangeValue onValueChange startLabel endLabel min max FormData 속성 이벤트 스타일 키보드 바인딩 지역화 언어 영어 locale LocaleProvider messages useLocale"
   },
   {
     "route": "components/datetime-picker",
     "title": "Datetime picker",
     "group": "Components",
     "description": "날짜와 시간을 함께 입력하거나 달력과 시·분 목록에서 선택합니다.",
-    "searchTerms": "날짜 시간 일시 기간 범위 예약 일정 시 분 datetime date time range picker"
+    "searchTerms": "날짜 시간 일시 달력 연도 월 이동 기간 범위 예약 일정 시 분 datetime date time range picker"
   },
   {
     "route": "components/dialog",
@@ -214,7 +214,7 @@
     "title": "File upload",
     "group": "Components",
     "description": "파일을 선택하고 선택 결과를 확인합니다.",
-    "searchTerms": "파일 첨부 업로드 upload"
+    "searchTerms": "파일 첨부 업로드 추가 교체 중복 append multiple upload"
   },
   {
     "route": "components/grid",
@@ -270,7 +270,7 @@
     "title": "Select",
     "group": "Components",
     "description": "하나 또는 여러 개의 항목을 선택합니다.",
-    "searchTerms": "선택 셀렉트 검색 복수 멀티 태그 combobox 속성 이벤트 스타일 키보드 maxVisibleTags maxVisibleLabels searchable clearable popupStrategy onValueChange FormData 축약 바인딩 Select SearchSelect MultiSelect"
+    "searchTerms": "선택 셀렉트 검색 복수 멀티 태그 combobox 속성 이벤트 스타일 키보드 maxVisibleTags maxVisibleLabels searchable clearable showSelectAll 선택 지우기 검색 결과 일괄 선택 해제 popupStrategy onValueChange FormData 축약 바인딩 Select SearchSelect MultiSelect"
   },
   {
     "route": "components/selection",
@@ -312,14 +312,14 @@
     "title": "Table & pagination",
     "group": "Components",
     "description": "정보를 행 단위로 정리하고 페이지로 나눠 탐색합니다.",
-    "searchTerms": "표 테이블 페이지네이션 pagination 행 선택 selection TableContainer TableHeader TableBody TableFooter TableRow TableHeaderCell TableCell"
+    "searchTerms": "표 테이블 페이지네이션 페이지 바로 이동 pagination 행 선택 selection TableContainer TableHeader TableBody TableFooter TableRow TableHeaderCell TableCell"
   },
   {
     "route": "components/tabs",
     "title": "Tabs",
     "group": "Components",
     "description": "같은 맥락의 정보를 나눠 탐색합니다.",
-    "searchTerms": "탭 패널 tab"
+    "searchTerms": "탭 패널 전체 탭 목록 가로 넘침 tab"
   },
   {
     "route": "components/text-fields",
