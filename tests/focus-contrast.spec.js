@@ -37,9 +37,11 @@ function focusPaint(element, kind) {
   const shadows = value => [...value.matchAll(/(rgba?\([^)]*\)|color\([^)]*\)) 0px 0px 0px \d+px inset/g)].map(match => parse(match[1]));
   const target = kind === 'group' ? element.closest('.idsField-group') : kind === 'indicator' ? element.nextElementSibling : element;
   const style = getComputedStyle(target);
+  // A transparent outline is the forced-colors fallback of a box-shadow ring, not a visible band.
+  const outline = style.outlineStyle === 'none' ? null : parse(style.outlineColor);
   const rings = kind === 'group'
     ? shadows(getComputedStyle(target, '::after').boxShadow)
-    : [...(style.outlineStyle === 'none' ? [] : [parse(style.outlineColor)]), ...shadows(style.boxShadow)];
+    : [...(outline && outline[3] > 0 ? [outline] : []), ...shadows(style.boxShadow)];
   const outside = surface(target.parentElement);
   // The Checkbox outline is offset outward onto its surroundings; every other ring is drawn inside the control.
   const fill = kind === 'indicator' ? outside : surface(target);
@@ -91,7 +93,7 @@ const chipColors = ['neutral', 'primary', 'secondary', 'success', 'warning', 'da
 
 test('TextField, Button, pressed Chip, Checkbox and Tabs keep a visible keyboard focus ring', {tag:'@theme'}, async ({page}, testInfo) => {
   const theme = await mount(page, testInfo, renderToStaticMarkup(h(React.Fragment, null,
-    h(C.TextField, {label:'프로젝트 이름', defaultValue:'idenflu ui'}),
+    h(C.TextField, {label:'프로젝트 이름', defaultValue:'Idenflu UI'}),
     h(C.TextField, {label:'주소', prefix:'https://', defaultValue:'idenflu.io'}),
     h(C.TextField, {label:'담당자', error:'담당자를 입력하세요.'}),
     ...buttonColors.flatMap(color => buttonVariants.map(variant =>
@@ -138,6 +140,17 @@ test('TextField, Button, pressed Chip, Checkbox and Tabs keep a visible keyboard
   await expect(chip).toBeFocused();
   await expect(chip).toHaveCSS('box-shadow', 'none');
   await expect(chip).toHaveCSS('outline-style', 'solid');
+
+  // The Tab ring is a box-shadow; its transparent outline is what remains in forced colors.
+  const tab = page.getByRole('tab', {name:'기본', exact:true});
+  await tab.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(tab).toBeFocused();
+  await expect(tab).toHaveCSS('box-shadow', 'none');
+  await expect(tab).toHaveCSS('outline-style', 'solid');
+  await expect(tab).toHaveCSS('outline-width', '2px');
+  await expect(tab).not.toHaveCSS('outline-color', 'rgba(0, 0, 0, 0)');
 });
 
 test('the selected calendar day keeps a visible keyboard focus ring', {tag:'@theme'}, async ({page}, testInfo) => {

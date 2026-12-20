@@ -65,15 +65,15 @@
   box-shadow: var(--shadow-popup);
 }
 #site-settings-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-.site-preferences-header { display: flex; align-items: start; justify-content: space-between; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--divider); }
+.site-preferences-header { display: flex; align-items: start; justify-content: space-between; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--border-subtle); }
 .site-preferences-header h2 { margin: 0; padding: 0; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.3px; }
 .site-preferences-header p { margin-top: 2px; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
 .site-preferences-header .site-preferences-hint { margin: 0 0 4px; }
 #site-preferences-close { flex: 0 0 32px; width: 32px; height: 32px; min-height: 32px; padding: 8px; }
 .site-preferences-body { min-height: 0; padding: 16px 20px; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
-.site-preferences-body > section + section { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--divider); }
+.site-preferences-body > section + section { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-subtle); }
 .site-preferences-section-title { margin: 0 0 8px; font-size: 14px; line-height: 22px; font-weight: 600; }
-.site-preferences-font-preview { display:grid; gap:4px; margin-top:12px; padding:12px; border:1px solid var(--divider); background:var(--surface); font-family:var(--font-family-body); font-size:16px; line-height:26px; overflow-wrap:anywhere; }
+.site-preferences-font-preview { display:grid; gap:4px; margin-top:12px; padding:12px; border:1px solid var(--border-subtle); background:var(--surface); font-family:var(--font-family-body); font-size:16px; line-height:26px; overflow-wrap:anywhere; }
 .site-preferences-font-preview p { margin:0; }
 .site-preferences-font-preview p[lang="en"] { color:var(--text-secondary); font-size:14px; line-height:22px; }
 .site-preferences-field { display: grid; grid-template-columns: 88px minmax(0, 1fr) 48px; align-items: center; gap: 12px; min-height: 40px; }
@@ -95,7 +95,7 @@
 #site-preferences-preview .button { justify-self: start; width: auto; }
 #site-preview-feedback:empty { display: none; }
 #site-preview-feedback { color: var(--text-secondary); }
-.site-preferences-footer { padding: 12px 20px; border-top: 1px solid var(--divider); }
+.site-preferences-footer { padding: 12px 20px; border-top: 1px solid var(--border-subtle); }
 .site-preferences-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .site-preferences-actions .button { flex: 1 1 auto; width: auto; font-size: 14px; line-height: 20px; }
 #site-preferences-status { min-height: 18px; margin-top: 6px; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
@@ -150,15 +150,14 @@
   --border-subtle: var(--color-neutral-250);
   --border-control: var(--border);
   --border-control-hover: var(--border-hover);
-  --divider: var(--color-neutral-150);
-  --primary: var(--color-blue-500);
-  --primary-hover: var(--color-blue-600);
-  --primary-pressed: var(--color-blue-700);
+  --primary: var(--color-brand-500);
+  --primary-hover: var(--color-brand-600);
+  --primary-pressed: var(--color-brand-700);
   --text-accent: var(--primary);
   --border-accent: var(--primary);
-  --primary-control: var(--color-blue-500);
-  --primary-control-hover: var(--color-blue-600);
-  --primary-control-pressed: var(--color-blue-700);
+  --primary-control: var(--color-brand-500);
+  --primary-control-hover: var(--color-brand-600);
+  --primary-control-pressed: var(--color-brand-700);
   --text-on-primary: var(--color-white);
   /* The dialog keeps the package focus color while a custom Primary is previewed. */
   --focus: var(--primary);
@@ -185,21 +184,20 @@
   --border-subtle: var(--color-neutral-700);
   --border-control: var(--border);
   --border-control-hover: var(--border-hover);
-  --divider: var(--color-neutral-750);
-  --primary: var(--color-blue-300);
-  --primary-hover: var(--color-blue-300);
-  --primary-pressed: var(--color-blue-400);
-  --surface-selected: var(--color-blue-900);
-  --primary-control: var(--color-blue-300);
-  --primary-control-hover: var(--color-blue-350);
-  --primary-control-pressed: var(--color-blue-400);
+  --primary: var(--color-brand-300);
+  --primary-hover: var(--color-brand-300);
+  --primary-pressed: var(--color-brand-400);
+  --surface-selected: var(--color-brand-900);
+  --primary-control: var(--color-brand-300);
+  --primary-control-hover: var(--color-brand-200);
+  --primary-control-pressed: var(--color-brand-400);
   --focus: var(--primary);
   --info-surface: color-mix(in srgb, var(--primary) 12%, var(--canvas));
 }
 .site-preferences-theme-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .site-preferences-theme-row .site-preferences-section-title { margin: 0; }
 .site-preferences-color-group { min-width: 0; padding: 0; margin: 16px 0 0; border: 0; }
-.site-preferences-color-group legend { width: 100%; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--divider); font-size: 12px; line-height: 18px; font-weight: 600; color: var(--text-secondary); }
+.site-preferences-color-group legend { width: 100%; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle); font-size: 12px; line-height: 18px; font-weight: 600; color: var(--text-secondary); }
 .site-preferences-color-field { display: grid; grid-template-columns: minmax(0, 1fr) 160px; align-items: center; gap: 12px; min-height: 40px; }
 .site-preferences-color-field + .site-preferences-color-field { margin-top: 4px; }
 .site-preferences-color-field > label { display: flex; flex-direction: column; min-width: 0; font-weight: 500; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
@@ -217,9 +215,38 @@
   .site-preferences-color-inputs .idsIconButton-root { width: 24px; }
 }
 @media (forced-colors: active) {
-  :root #site-settings-dialog, :root[data-theme="dark"] #site-settings-dialog { --canvas: Canvas; --surface: Canvas; --field-background: Canvas; --text: CanvasText; --text-secondary: CanvasText; --border: CanvasText; --divider: CanvasText; --primary: LinkText; --primary-control: Highlight; --text-on-primary: HighlightText; --focus: Highlight; }
+  :root #site-settings-dialog, :root[data-theme="dark"] #site-settings-dialog { --canvas: Canvas; --surface: Canvas; --field-background: Canvas; --text: CanvasText; --text-secondary: CanvasText; --border: CanvasText; --border-subtle: CanvasText; --primary: LinkText; --primary-control: Highlight; --text-on-primary: HighlightText; --focus: Highlight; }
 }
 
 .site-preferences-contrast:not(:empty) { margin-top: 12px; padding: 12px; border: 1px solid var(--border); color: var(--text); background: var(--surface); font-size: 12px; line-height: 18px; }
 .site-preferences-contrast p { margin: 0; }
 .site-preferences-contrast ul { margin: 8px 0; padding-left: 18px; }
+
+/* Component state contrast report (#86). Text names every verdict, so color is never the only cue. */
+.site-preferences-component-contrast { margin-top: 12px; border: 1px solid var(--border-subtle); font-size: 12px; line-height: 18px; }
+.site-preferences-component-contrast > summary { display: flex; flex-wrap: wrap; gap: 0 8px; padding: 8px 12px; font-weight: 600; cursor: pointer; }
+.site-preferences-component-contrast > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.site-preferences-contrast-summary { color: var(--text-secondary); font-weight: 400; font-variant-numeric: tabular-nums; }
+.site-preferences-component-contrast-body { display: grid; gap: 8px; padding: 0 12px 12px; }
+.site-preferences-component-contrast-body .site-preferences-hint { margin: 0; }
+.site-preferences-contrast-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.site-preferences-contrast-table th,
+.site-preferences-contrast-table td { padding: 6px 4px; border-top: 1px solid var(--border-subtle); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+.site-preferences-contrast-table thead th { color: var(--text-secondary); font-weight: 600; }
+.site-preferences-contrast-table tbody th { font-weight: 400; }
+.site-preferences-contrast-table td > span { display: block; }
+.site-preferences-contrast-component { font-weight: 600; }
+.site-preferences-contrast-color { display: flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+/* The swatch shows the measured color itself, so forced colors must not repaint it. */
+.site-preferences-contrast-swatch { flex: 0 0 12px; width: 12px; height: 12px; border: 1px solid var(--border); forced-color-adjust: none; }
+.site-preferences-contrast-ratio { font-weight: 600; font-variant-numeric: tabular-nums; }
+.site-preferences-contrast-table [data-status="fail"] .site-preferences-contrast-verdict { color: var(--text-danger); font-weight: 600; }
+.site-preferences-contrast-table :is([data-status="unmeasured"], [data-status="exempt"], [data-status="forced"]) .site-preferences-contrast-verdict { color: var(--text-secondary); }
+
+/*
+ * Real components the report measures. They stay out of view, pointer and keyboard reach and the
+ * accessibility tree, sit outside the settings dialog so its own colors do not apply, and skip
+ * transitions so a theme or color change is read at its final value.
+ */
+.site-contrast-samples { position: fixed; top: 0; left: -10000px; display: grid; gap: 8px; width: 480px; padding: 16px; background: var(--canvas); visibility: hidden; pointer-events: none; }
+.site-contrast-samples * { transition: none !important; }

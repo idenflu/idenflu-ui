@@ -81,7 +81,7 @@ export const ButtonColorDemos = () => {
           </tbody>
         </Box>
       </Box>
-      <CodeBlock
+      <CodeBlock aria-label="외형과 색상 코드"
         code={`<Button>저장</Button>
 <Button color="secondary">취소</Button>
 <Button color="danger">삭제</Button>

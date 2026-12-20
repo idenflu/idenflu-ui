@@ -1,18 +1,18 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Grid, Button, CircleProgress, Progress, SegmentedProgress, Slider } from "@idenflu/idf-ui-react";
+import { Grid, Button, CircleProgress, CodeBlock, Progress, SegmentedProgress, Slider } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 
 function ProgressExample({
   label,
   value,
-  variant = "primary",
+  color = "info",
   description,
 }: {
   label: string;
   value: number;
-  variant?: "primary" | "success" | "warning" | "danger";
+  color?: "info" | "primary" | "success" | "warning" | "danger";
   description?: string;
 }) {
   return (
@@ -21,7 +21,7 @@ function ProgressExample({
         <span>{label}</span>
         <strong>{value}%</strong>
       </div>
-      <Progress value={value} max={100} variant={variant} aria-label={label} />
+      <Progress value={value} max={100} color={color} aria-label={label} />
       {description && <p className="site-caption">{description}</p>}
     </div>
   );
@@ -82,6 +82,7 @@ function ProgressMotionExample() {
           </Button>
         </div>
       </div>
+      <CodeBlock code={motionCode} language="tsx" copy aria-label="진행률 값 변경 코드" />
     </Section>
   );
 }
@@ -100,7 +101,7 @@ export function ProgressDemos() {
             <ProgressExample
               label="파일 업로드"
               value={value}
-              variant={value === 100 ? "success" : "primary"}
+              color={value === 100 ? "success" : "info"}
               description={
                 value === 0
                   ? "업로드를 시작하기 전입니다."
@@ -131,8 +132,8 @@ export function ProgressDemos() {
       >
         <Grid
           columns={{ base: 1, sm: 2 }}
-          rowGap={6}
-          columnGap={8}
+          rowGap={24}
+          columnGap={32}
           alignItems="start"
           className="site-field-grid"
         >
@@ -141,34 +142,78 @@ export function ProgressDemos() {
               {
                 label: "파일 업로드 중",
                 value: 60,
-                variant: "primary",
+                color: "info",
                 description: "작업이 정상적으로 진행되고 있습니다.",
               },
               {
                 label: "업로드 완료",
                 value: 100,
-                variant: "success",
+                color: "success",
                 description: "모든 파일이 업로드되었습니다.",
               },
               {
                 label: "저장 공간 주의",
                 value: 80,
-                variant: "warning",
+                color: "warning",
                 description: "전체 용량의 80%를 사용하고 있습니다.",
               },
               {
                 label: "동기화 중단",
                 value: 35,
-                variant: "danger",
+                color: "danger",
                 description: "연결을 확인한 뒤 다시 시도해주세요.",
               },
             ] as const
           ).map((item) => (
-            <div className="site-example" key={item.variant}>
+            <div className="site-example" key={item.color}>
               <ProgressExample {...item} />
             </div>
           ))}
         </Grid>
+        <CodeBlock code={colorCode} language="tsx" copy aria-label="상태별 진행률 코드" />
+      </Section>
+      <Section
+        id="progress-color-role"
+        title="기본 색과 브랜드 색"
+        className="site-progress-section"
+        description={'color를 생략하면 Info 상태색으로 채워 앱이 브랜드 색을 바꿔도 진행 표시의 색이 유지됩니다. 브랜드를 강조할 진행 표시에만 color="primary"를 지정합니다.'}
+      >
+        <Grid
+          columns={{ base: 1, sm: 2 }}
+          rowGap={24}
+          columnGap={32}
+          alignItems="start"
+          className="site-field-grid"
+        >
+          <div className="site-example">
+            <ProgressExample
+              label="기본 Info"
+              value={60}
+              description="color를 생략하거나 info를 지정합니다."
+            />
+            <SegmentedProgress value={3} total={5} label="기본 Info 분할 진행률" />
+          </div>
+          <div className="site-example">
+            <ProgressExample
+              label="브랜드 Primary"
+              value={60}
+              color="primary"
+              description="브랜드 단계를 따릅니다."
+            />
+            <SegmentedProgress
+              value={3}
+              total={5}
+              color="primary"
+              label="브랜드 Primary 분할 진행률"
+            />
+          </div>
+        </Grid>
+        <p className="site-caption">
+          기본 브랜드는 Blue라서 두 색이 같습니다. 화면 조정에서 Primary 색을
+          바꾸면 브랜드 진행 표시만 바뀝니다. 남은 구간(트랙)은 두 색 모두와
+          3:1 이상 구분되는 Neutral 단계를 사용합니다.
+        </p>
+        <CodeBlock code={roleCode} language="tsx" copy aria-label="기본 색과 브랜드 색 진행률 코드" />
       </Section>
       <Section
         title="두께 비교"
@@ -200,6 +245,7 @@ export function ProgressDemos() {
             </div>
           ))}
         </div>
+        <CodeBlock code={thicknessCode} language="tsx" copy aria-label="진행률 두께 코드" />
       </Section>
       <Section
         title="형태별 사용"
@@ -208,8 +254,8 @@ export function ProgressDemos() {
       >
         <Grid
           columns={{ base: 1, sm: 2 }}
-          rowGap={6}
-          columnGap={8}
+          rowGap={24}
+          columnGap={32}
           alignItems="start"
           className="site-field-grid"
         >
@@ -250,23 +296,115 @@ export function ProgressDemos() {
                 <CircleProgress
                   value={100}
                   label="원형 완료"
-                  variant="success"
+                  color="success"
                 />
                 <span>완료</span>
               </div>
             </div>
           </div>
         </Grid>
+        <CodeBlock code={shapeCode} language="tsx" copy aria-label="분할형과 원형 진행률 코드" />
+      </Section>
+      <Section
+        id="progress-usage"
+        title="사용 기준"
+        description="작업이 얼마나 진행되었는지 알 수 있을 때 진행 표시를 사용합니다."
+      >
+        <ul className="site-stack">
+          <li>파일 업로드처럼 전체 양을 알 수 있는 작업은 Progress, 정해진 단계 수는 SegmentedProgress, 카드처럼 좁은 영역의 비율은 CircleProgress를 사용합니다.</li>
+          <li>완료 시점을 알 수 없는 짧은 대기는 Spinner, 불러올 콘텐츠의 배치를 미리 보여 줄 때는 Skeleton을 사용합니다.</li>
+          <li>단계마다 이름을 보여 줘야 하면 Stepper를 사용합니다.</li>
+          <li>진행 표시에는 무엇의 진행률인지 이름을 지정하고, 색상과 함께 현재 상황을 문구로 설명합니다.</li>
+        </ul>
       </Section>
       <APIReference />
     </>
   );
 }
 
-export const usage = `import { Progress, SegmentedProgress, CircleProgress } from '@idenflu/idf-ui-react';
+export const usage = `import { useState } from 'react';
+import { Box, Progress, Slider } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
 
-<Progress value={60} max={100} aria-label="파일 업로드" />
-<Progress value={100} max={100} variant="success" aria-label="업로드 완료" />
-<Progress value={60} max={100} thickness="thin" aria-label="얇은 진행률" />
+export function ProgressUploadExample() {
+  const [value, setValue] = useState(60);
+  return <Box display="grid" gap="var(--space-04)" maxWidth={480}>
+    <Box display="grid" gap="var(--space-02)">
+      <Box display="flex" justifyContent="space-between" gap="var(--space-04)">
+        <span>파일 업로드</span>
+        <strong>{value}%</strong>
+      </Box>
+      <Progress
+        value={value}
+        max={100}
+        color={value === 100 ? 'success' : 'info'}
+        aria-label="파일 업로드"
+      />
+      <p>
+        {value === 0
+          ? '업로드를 시작하기 전입니다.'
+          : value === 100
+          ? '모든 파일의 업로드가 완료되었습니다.'
+          : '전체 100MB 중 ' + value + 'MB를 업로드했습니다.'}
+      </p>
+    </Box>
+    <Slider label="진행률 조정" value={value} onValueChange={setValue} aria-valuetext={value + '%'} />
+  </Box>;
+}`;
+
+const motionCode = `import { useState } from 'react';
+import { Box, Button, CircleProgress, Progress, SegmentedProgress } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
+
+const total = 5;
+
+export function ProgressMotionExample() {
+  const [step, setStep] = useState(0);
+  const percent = (step / total) * 100;
+  return <Box display="grid" gap="var(--space-05)">
+    <Progress value={percent} max={100} aria-label="선형 진행률" />
+    <CircleProgress value={percent} label="원형 진행률" />
+    <SegmentedProgress value={step} total={total} label="분할 진행률" />
+    <Box display="flex" flexWrap="wrap" gap="var(--space-02)">
+      <Button variant="outline" disabled={step === 0} onClick={() => setStep(current => Math.max(0, current - 1))}>
+        이전 단계
+      </Button>
+      <Button disabled={step === total} onClick={() => setStep(current => Math.min(total, current + 1))}>
+        다음 단계
+      </Button>
+      <Button variant="ghost" disabled={step === 0} onClick={() => setStep(0)}>
+        초기화
+      </Button>
+    </Box>
+  </Box>;
+}`;
+
+const colorCode = `import { Progress } from "@idenflu/idf-ui-react";
+
+<Progress value={60} max={100} color="info" aria-label="파일 업로드 중" />
+<Progress value={100} max={100} color="success" aria-label="업로드 완료" />
+<Progress value={80} max={100} color="warning" aria-label="저장 공간 주의" />
+<Progress value={35} max={100} color="danger" aria-label="동기화 중단" />`;
+
+const roleCode = `import { Progress, SegmentedProgress } from "@idenflu/idf-ui-react";
+
+// 기본 Info: 브랜드를 바꿔도 Blue 상태색을 유지합니다.
+<Progress value={60} max={100} aria-label="기본 Info" />
+<SegmentedProgress value={3} total={5} label="기본 Info 분할 진행률" />
+
+// 브랜드 Primary: --color-brand-* 단계를 따릅니다.
+<Progress value={60} max={100} color="primary" aria-label="브랜드 Primary" />
+<SegmentedProgress value={3} total={5} color="primary" label="브랜드 Primary 분할 진행률" />`;
+
+const thicknessCode = `import { Progress } from "@idenflu/idf-ui-react";
+
+<Progress value={60} max={100} thickness="thin" aria-label="얇게 4px 진행률" />
+<Progress value={60} max={100} aria-label="기본 8px 진행률" />
+<Progress value={60} max={100} thickness="thick" aria-label="두껍게 12px 진행률" />`;
+
+const shapeCode = `import { CircleProgress, SegmentedProgress } from "@idenflu/idf-ui-react";
+
 <SegmentedProgress value={3} total={5} label="프로젝트 설정 진행률" />
-<CircleProgress value={60} label="진행률" />`;
+
+<CircleProgress value={60} label="원형 진행률" />
+<CircleProgress value={100} label="원형 완료" color="success" />`;

@@ -1,55 +1,84 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "source": "@idenflu/idf-ui-react public declarations",
   "contracts": {
     "Button": {
       "aria-label": {
         "type": "string | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "children": {
         "type": "React.ReactNode",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "color": {
         "type": "ButtonColor | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "색상 계열을 정합니다. primary는 기본 동작, secondary는 보조 동작, danger는 삭제 등 위험한 동작에 사용합니다.",
+        "defaultValue": "'primary'"
       },
       "disabled": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "fullWidth": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "텍스트 버튼이 컨테이너 너비를 채웁니다. 기본 너비는 내용과 좌우 여백에 맞춥니다.",
+        "defaultValue": "false"
       },
       "iconOnly": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "아이콘을 정사각형 버튼에 표시합니다. aria-label 또는 aria-labelledby로 동작의 이름을 지정합니다.",
+        "defaultValue": "false"
       },
       "loading": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "스피너를 표시하고 버튼을 비활성화하며 aria-busy를 true로 설정합니다. 기존 레이블은 너비를 유지합니다.",
+        "defaultValue": "false"
       },
       "onClick": {
         "type": "React.MouseEventHandler<HTMLButtonElement> | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "ref": {
         "type": "React.Ref<HTMLButtonElement> | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "size": {
         "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "높이와 좌우 여백을 조정합니다. 값을 생략하면 DataGrid 상단 도구처럼 크기를 정하는 상위 컨트롤의 크기를 따르고, 상위 크기가 없으면 md를 사용합니다. 크기를 지정한 ButtonGroup 안에서는 그룹의 높이와 여백이 우선합니다.",
+        "defaultValue": "상위 컨트롤 크기, 없으면 'md'",
+        "examples": [
+          "```tsx\n// size를 생략한 버튼은 toolbarSize=\"sm\"을 따릅니다.\n<DataGrid label=\"프로젝트\" rows={rows} columns={columns} toolbarSize=\"sm\"\n  toolbarActions={<Button>프로젝트 추가</Button>} />\n```"
+        ]
       },
       "type": {
         "type": "\"button\" | \"reset\" | \"submit\" | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "네이티브 button의 type입니다. 폼 안의 버튼이 실수로 제출하지 않도록 기본값은 브라우저 기본값인 submit이 아닌 button입니다. 폼 제출에는 submit, 폼 초기화에는 reset을 지정합니다.",
+        "defaultValue": "'button'"
       },
       "variant": {
         "type": "ButtonVariant | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "강조 강도를 정합니다. default는 채운 버튼, outline은 테두리 버튼, ghost는 테두리 없는 버튼입니다. outline과 ghost는 호버와 눌림에서 color 계열의 옅은 배경을 표시하며 ghost가 더 은은합니다.",
+        "defaultValue": "'default'"
       }
     },
     "Select": {
@@ -393,6 +422,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "classNames": {
+        "type": "FieldClassNames | undefined",
+        "optional": true
+      },
       "decimals": {
         "type": "number | undefined",
         "optional": true
@@ -406,7 +439,7 @@
         "optional": true
       },
       "error": {
-        "type": "string | undefined",
+        "type": "React.ReactNode",
         "optional": true
       },
       "grouping": {
@@ -415,6 +448,10 @@
       },
       "helperText": {
         "type": "React.ReactNode",
+        "optional": true
+      },
+      "hideLabel": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "id": {
@@ -503,6 +540,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "classNames": {
+        "type": "FieldClassNames | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "DateValue | undefined",
         "optional": true
@@ -512,11 +553,15 @@
         "optional": true
       },
       "error": {
-        "type": "string | undefined",
+        "type": "React.ReactNode",
         "optional": true
       },
       "helperText": {
         "type": "React.ReactNode",
+        "optional": true
+      },
+      "hideLabel": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "id": {
@@ -585,6 +630,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "classNames": {
+        "type": "FieldClassNames | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "DateRangeValue | undefined",
         "optional": true
@@ -602,11 +651,15 @@
         "optional": true
       },
       "error": {
-        "type": "string | undefined",
+        "type": "React.ReactNode",
         "optional": true
       },
       "helperText": {
         "type": "React.ReactNode",
+        "optional": true
+      },
+      "hideLabel": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "id": {
@@ -693,6 +746,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "classNames": {
+        "type": "FieldClassNames | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "TimeValue | undefined",
         "optional": true
@@ -702,11 +759,15 @@
         "optional": true
       },
       "error": {
-        "type": "string | undefined",
+        "type": "React.ReactNode",
         "optional": true
       },
       "helperText": {
         "type": "React.ReactNode",
+        "optional": true
+      },
+      "hideLabel": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "id": {
@@ -758,7 +819,7 @@
         "optional": true
       },
       "size": {
-        "type": "\"lg\" | \"md\" | \"sm\" | undefined",
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
       },
       "value": {
@@ -783,6 +844,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "classNames": {
+        "type": "FieldClassNames | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "DateTimeValue | undefined",
         "optional": true
@@ -792,11 +857,15 @@
         "optional": true
       },
       "error": {
-        "type": "string | undefined",
+        "type": "React.ReactNode",
         "optional": true
       },
       "helperText": {
         "type": "React.ReactNode",
+        "optional": true
+      },
+      "hideLabel": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "id": {
@@ -848,7 +917,7 @@
         "optional": true
       },
       "size": {
-        "type": "\"lg\" | \"md\" | \"sm\" | undefined",
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
       },
       "value": {
@@ -873,6 +942,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "classNames": {
+        "type": "FieldClassNames | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "DateTimeRangeValue | undefined",
         "optional": true
@@ -890,11 +963,15 @@
         "optional": true
       },
       "error": {
-        "type": "string | undefined",
+        "type": "React.ReactNode",
         "optional": true
       },
       "helperText": {
         "type": "React.ReactNode",
+        "optional": true
+      },
+      "hideLabel": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "id": {
@@ -946,7 +1023,7 @@
         "optional": true
       },
       "size": {
-        "type": "\"lg\" | \"md\" | \"sm\" | undefined",
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
       },
       "startLabel": {
@@ -1334,6 +1411,44 @@
         "optional": false
       }
     },
+    "DataState<T>": {
+      "defaultQuery": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "getKey": {
+        "type": "(item: T, index: number) => React.Key",
+        "optional": false
+      },
+      "initialItems": {
+        "type": "readonly T[] | undefined",
+        "optional": true
+      },
+      "load": {
+        "type": "(signal: AbortSignal) => Promise<readonly T[]>",
+        "optional": false
+      },
+      "matches": {
+        "type": "(item: T, query: string) => boolean",
+        "optional": false
+      },
+      "onQueryChange": {
+        "type": "((query: string) => void) | undefined",
+        "optional": true
+      },
+      "query": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "renderItem": {
+        "type": "(item: T, index: number) => React.ReactNode",
+        "optional": false
+      },
+      "searchLabel": {
+        "type": "string | undefined",
+        "optional": true
+      }
+    },
     "AccordionItem": {
       "children": {
         "type": "React.ReactNode",
@@ -1357,14 +1472,34 @@
         "type": "React.ReactNode",
         "optional": true
       },
+      "icon": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
       "role": {
         "type": "React.AriaRole | undefined",
+        "optional": true
+      },
+      "severity": {
+        "type": "AlertSeverity | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "AlertVariant | undefined",
         "optional": true
       }
     },
     "AlertTitle": {
       "as": {
         "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"strong\" | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLElement> | undefined",
         "optional": true
       }
     },
@@ -1377,8 +1512,76 @@
         "type": "React.ReactNode",
         "optional": true
       },
+      "color": {
+        "type": "\"neutral\" | \"primary\" | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLSpanElement> | undefined",
+        "optional": true
+      },
       "role": {
         "type": "React.AriaRole | undefined",
+        "optional": true
+      },
+      "shape": {
+        "type": "\"circle\" | \"square\" | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      }
+    },
+    "Badge": {
+      "children": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "color": {
+        "type": "BadgeColor | undefined",
+        "optional": true
+      },
+      "dot": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "max": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLSpanElement> | undefined",
+        "optional": true
+      },
+      "shape": {
+        "type": "\"pill\" | \"rounded\" | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "BadgeVariant | undefined",
+        "optional": true
+      }
+    },
+    "BadgeAnchor": {
+      "badge": {
+        "type": "null | React.ReactElement<BadgeProps, React.JSXElementConstructor<any> | string> | undefined",
+        "optional": true
+      },
+      "children": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "offset": {
+        "type": "BadgeAnchorOffset | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLSpanElement> | undefined",
         "optional": true
       }
     },
@@ -1404,11 +1607,29 @@
       "ref": {
         "type": "React.Ref<HTMLDivElement> | undefined",
         "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      }
+    },
+    "Card": {
+      "ref": {
+        "type": "React.Ref<HTMLElement> | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"default\" | \"fill\" | undefined",
+        "optional": true
       }
     },
     "CardTitle": {
       "as": {
         "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLHeadingElement> | undefined",
         "optional": true
       }
     },
@@ -1425,6 +1646,14 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "closeLabel": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "color": {
+        "type": "\"danger\" | \"neutral\" | \"primary\" | \"secondary\" | \"success\" | \"warning\" | undefined",
+        "optional": true
+      },
       "disabled": {
         "type": "boolean | undefined",
         "optional": true
@@ -1433,7 +1662,7 @@
         "type": "React.MouseEventHandler<HTMLButtonElement> | undefined",
         "optional": true
       },
-      "onRemove": {
+      "onClose": {
         "type": "React.MouseEventHandler<HTMLButtonElement> | undefined",
         "optional": true
       },
@@ -1441,13 +1670,21 @@
         "type": "React.Ref<HTMLButtonElement> | undefined",
         "optional": true
       },
-      "removeLabel": {
-        "type": "string | undefined",
+      "shape": {
+        "type": "\"pill\" | \"rounded\" | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
       }
     },
     "CodeBlock": {
       "aria-label": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "className": {
         "type": "string | undefined",
         "optional": true
       },
@@ -1479,6 +1716,10 @@
         "type": "number | string | undefined",
         "optional": true
       },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
       "wrap": {
         "type": "boolean | undefined",
         "optional": true
@@ -1497,6 +1738,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "defaultOpen": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "initialFocusRef": {
         "type": "React.RefObject<HTMLElement | null> | undefined",
         "optional": true
@@ -1506,21 +1751,41 @@
         "optional": true
       },
       "onOpenChange": {
-        "type": "(open: boolean) => void",
-        "optional": false
+        "type": "((open: boolean) => void) | undefined",
+        "optional": true
       },
       "open": {
-        "type": "boolean",
-        "optional": false
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDialogElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | number | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"default\" | \"divided\" | undefined",
+        "optional": true
       }
     },
     "DialogTitle": {
       "as": {
         "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | undefined",
         "optional": true
+      },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
       }
     },
     "Divider": {
+      "align": {
+        "type": "\"center\" | \"end\" | \"start\" | undefined",
+        "optional": true
+      },
       "decorative": {
         "type": "boolean | undefined",
         "optional": true
@@ -1531,6 +1796,10 @@
       },
       "orientation": {
         "type": "\"horizontal\" | \"vertical\" | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"dashed\" | \"solid\" | undefined",
         "optional": true
       }
     },
@@ -1547,6 +1816,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "defaultOpen": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "initialFocusRef": {
         "type": "React.RefObject<HTMLElement | null> | undefined",
         "optional": true
@@ -1556,17 +1829,37 @@
         "optional": true
       },
       "onOpenChange": {
-        "type": "(open: boolean) => void",
-        "optional": false
+        "type": "((open: boolean) => void) | undefined",
+        "optional": true
       },
       "open": {
-        "type": "boolean",
-        "optional": false
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDialogElement> | undefined",
+        "optional": true
+      },
+      "side": {
+        "type": "DrawerSide | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "DrawerSize | number | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"default\" | \"divided\" | undefined",
+        "optional": true
       }
     },
     "DrawerTitle": {
       "as": {
         "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | undefined",
+        "optional": true
+      },
+      "id": {
+        "type": "string | undefined",
         "optional": true
       }
     },
@@ -1575,13 +1868,37 @@
         "type": "React.ReactNode",
         "optional": false
       },
+      "defaultOpen": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "label": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "onOpenChange": {
+        "type": "((open: boolean) => void) | undefined",
         "optional": true
       },
       "onSelect": {
         "type": "(value: string) => void",
         "optional": false
+      },
+      "open": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "placement": {
+        "type": "(\"bottom-end\" | \"bottom-start\" | \"bottom\") | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
       },
       "trigger": {
         "type": "React.ReactElement<(React.ButtonHTMLAttributes<HTMLButtonElement> & React.RefAttributes<HTMLButtonElement>), React.JSXElementConstructor<any> | string>",
@@ -1593,8 +1910,20 @@
         "type": "React.ReactNode",
         "optional": false
       },
+      "color": {
+        "type": "\"danger\" | \"default\" | undefined",
+        "optional": true
+      },
       "disabled": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "icon": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLButtonElement> | undefined",
         "optional": true
       },
       "value": {
@@ -1605,6 +1934,14 @@
     "FileUpload": {
       "accept": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "FieldClassNames | undefined",
         "optional": true
       },
       "disabled": {
@@ -1639,6 +1976,10 @@
         "type": "React.ReactNode",
         "optional": true
       },
+      "labelPosition": {
+        "type": "\"left\" | \"top\" | undefined",
+        "optional": true
+      },
       "maxSizeBytes": {
         "type": "number | undefined",
         "optional": true
@@ -1657,6 +1998,10 @@
       },
       "onInvalidFiles": {
         "type": "((message: string) => void) | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLInputElement> | undefined",
         "optional": true
       },
       "required": {
@@ -1679,6 +2024,18 @@
       },
       "children": {
         "type": "React.ReactNode",
+        "optional": true
+      },
+      "fillHeight": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "maxHeight": {
+        "type": "number | string | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
         "optional": true
       }
     },
@@ -1721,6 +2078,14 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "placement": {
+        "type": "(\"bottom-end\" | \"bottom-start\" | \"bottom\") | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
       "trigger": {
         "type": "React.ReactElement<(React.ButtonHTMLAttributes<HTMLButtonElement> & React.RefAttributes<HTMLButtonElement>), React.JSXElementConstructor<any> | string>",
         "optional": false
@@ -1735,8 +2100,16 @@
         "type": "string | undefined",
         "optional": true
       },
+      "color": {
+        "type": "\"danger\" | \"info\" | \"primary\" | \"success\" | \"warning\" | undefined",
+        "optional": true
+      },
       "max": {
         "type": "number | string | undefined",
+        "optional": true
+      },
+      "thickness": {
+        "type": "\"normal\" | \"thick\" | \"thin\" | undefined",
         "optional": true
       },
       "value": {
@@ -1745,6 +2118,10 @@
       }
     },
     "CircleProgress": {
+      "color": {
+        "type": "\"info\" | \"primary\" | \"success\" | undefined",
+        "optional": true
+      },
       "label": {
         "type": "string",
         "optional": false
@@ -1753,15 +2130,27 @@
         "type": "number | undefined",
         "optional": true
       },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
       "value": {
         "type": "number",
         "optional": false
       }
     },
     "SegmentedProgress": {
+      "color": {
+        "type": "\"info\" | \"primary\" | undefined",
+        "optional": true
+      },
       "label": {
         "type": "string",
         "optional": false
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
       },
       "total": {
         "type": "number",
@@ -1773,6 +2162,10 @@
       }
     },
     "Segmented": {
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "string | undefined",
         "optional": true
@@ -1796,6 +2189,14 @@
       "options": {
         "type": "readonly SegmentedOption[]",
         "optional": false
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
       },
       "value": {
         "type": "string | undefined",
@@ -1821,6 +2222,14 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "SelectionClassNames | undefined",
+        "optional": true
+      },
       "defaultChecked": {
         "type": "boolean | undefined",
         "optional": true
@@ -1830,6 +2239,10 @@
         "optional": true
       },
       "disabled": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "hideLabel": {
         "type": "boolean | undefined",
         "optional": true
       },
@@ -1857,6 +2270,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      },
       "value": {
         "type": "number | readonly string[] | string | undefined",
         "optional": true
@@ -1865,6 +2282,14 @@
     "Radio": {
       "checked": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "SelectionClassNames | undefined",
         "optional": true
       },
       "defaultChecked": {
@@ -1876,6 +2301,10 @@
         "optional": true
       },
       "disabled": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "hideLabel": {
         "type": "boolean | undefined",
         "optional": true
       },
@@ -1897,6 +2326,10 @@
       },
       "required": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
       },
       "value": {
@@ -1909,6 +2342,14 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "SelectionClassNames | undefined",
+        "optional": true
+      },
       "defaultChecked": {
         "type": "boolean | undefined",
         "optional": true
@@ -1918,6 +2359,10 @@
         "optional": true
       },
       "disabled": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "hideLabel": {
         "type": "boolean | undefined",
         "optional": true
       },
@@ -1941,8 +2386,160 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      },
       "value": {
         "type": "number | readonly string[] | string | undefined",
+        "optional": true
+      }
+    },
+    "CheckboxGroup": {
+      "aria-describedby": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "aria-invalid": {
+        "type": "\"false\" | \"grammar\" | \"spelling\" | \"true\" | boolean | undefined",
+        "optional": true
+      },
+      "children": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "SelectionGroupClassNames | undefined",
+        "optional": true
+      },
+      "defaultValue": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
+      "disabled": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "error": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "helperText": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "hideLabel": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "name": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "onValueChange": {
+        "type": "((value: string[]) => void) | undefined",
+        "optional": true
+      },
+      "orientation": {
+        "type": "\"horizontal\" | \"vertical\" | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLFieldSetElement> | undefined",
+        "optional": true
+      },
+      "required": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      },
+      "value": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      }
+    },
+    "RadioGroup": {
+      "aria-describedby": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "aria-invalid": {
+        "type": "\"false\" | \"grammar\" | \"spelling\" | \"true\" | boolean | undefined",
+        "optional": true
+      },
+      "children": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "SelectionGroupClassNames | undefined",
+        "optional": true
+      },
+      "defaultValue": {
+        "type": "null | string | undefined",
+        "optional": true
+      },
+      "disabled": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "error": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "helperText": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "hideLabel": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "name": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "onValueChange": {
+        "type": "((value: string) => void) | undefined",
+        "optional": true
+      },
+      "orientation": {
+        "type": "\"horizontal\" | \"vertical\" | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLFieldSetElement> | undefined",
+        "optional": true
+      },
+      "required": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      },
+      "value": {
+        "type": "null | string | undefined",
         "optional": true
       }
     },
@@ -1955,12 +2552,28 @@
         "type": "string | undefined",
         "optional": true
       },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "SliderClassNames | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "number | undefined",
         "optional": true
       },
       "disabled": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "hideLabel": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "React.ReactNode",
         "optional": true
       },
       "max": {
@@ -1979,6 +2592,14 @@
         "type": "((value: number) => void) | undefined",
         "optional": true
       },
+      "ref": {
+        "type": "React.Ref<HTMLInputElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      },
       "step": {
         "type": "number | string | undefined",
         "optional": true
@@ -1989,12 +2610,32 @@
       }
     },
     "Slides": {
-      "initialIndex": {
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "defaultIndex": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "height": {
+        "type": "Property.Height<number | string> | undefined",
+        "optional": true
+      },
+      "index": {
         "type": "number | undefined",
         "optional": true
       },
       "label": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "onIndexChange": {
+        "type": "((index: number) => void) | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLElement> | undefined",
         "optional": true
       },
       "slides": {
@@ -2003,20 +2644,72 @@
       }
     },
     "SlideTitle": {
+      "align": {
+        "type": "(\"center\" | \"end\" | \"start\") | undefined",
+        "optional": true
+      },
       "as": {
         "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLHeadingElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "\"body\" | \"caption\" | \"heading\" | \"title\" | undefined",
+        "optional": true
+      },
+      "weight": {
+        "type": "\"bold\" | \"medium\" | \"regular\" | \"semibold\" | undefined",
+        "optional": true
+      }
+    },
+    "Skeleton": {
+      "animation": {
+        "type": "\"pulse\" | \"wave\" | false | undefined",
+        "optional": true
+      },
+      "height": {
+        "type": "number | string | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLSpanElement> | undefined",
+        "optional": true
+      },
+      "shape": {
+        "type": "\"circle\" | \"rounded\" | \"square\" | undefined",
+        "optional": true
+      },
+      "width": {
+        "type": "number | string | undefined",
         "optional": true
       }
     },
     "Spinner": {
+      "color": {
+        "type": "\"inverse\" | \"neutral\" | \"primary\" | undefined",
+        "optional": true
+      },
       "label": {
         "type": "string | undefined",
         "optional": true
-      }
-    },
-    "NovaSpinner": {
-      "label": {
-        "type": "string | undefined",
+      },
+      "ref": {
+        "type": "React.Ref<HTMLSpanElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "\"lg\" | \"md\" | \"sm\" | undefined",
+        "optional": true
+      },
+      "speed": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"bars\" | \"dots\" | \"dual\" | \"ring\" | undefined",
         "optional": true
       }
     },
@@ -2025,18 +2718,86 @@
         "type": "number",
         "optional": false
       },
+      "ref": {
+        "type": "React.Ref<HTMLOListElement> | undefined",
+        "optional": true
+      },
       "steps": {
         "type": "readonly React.ReactNode[]",
         "optional": false
       }
     },
+    "Grid": {
+      "alignItems": {
+        "type": "ResponsiveValue<GridAlignment> | undefined",
+        "optional": true
+      },
+      "columnGap": {
+        "type": "ResponsiveValue<GridGap> | undefined",
+        "optional": true
+      },
+      "columns": {
+        "type": "ResponsiveValue<number> | undefined",
+        "optional": true
+      },
+      "gap": {
+        "type": "ResponsiveValue<GridGap> | undefined",
+        "optional": true
+      },
+      "justifyItems": {
+        "type": "ResponsiveValue<GridJustification> | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
+      "rowGap": {
+        "type": "ResponsiveValue<GridGap> | undefined",
+        "optional": true
+      }
+    },
+    "GridItem": {
+      "alignSelf": {
+        "type": "ResponsiveValue<\"auto\" | GridAlignment> | undefined",
+        "optional": true
+      },
+      "colSpan": {
+        "type": "ResponsiveValue<\"full\" | number> | undefined",
+        "optional": true
+      },
+      "justifySelf": {
+        "type": "ResponsiveValue<\"auto\" | GridJustification> | undefined",
+        "optional": true
+      },
+      "rowSpan": {
+        "type": "ResponsiveValue<number> | undefined",
+        "optional": true
+      }
+    },
     "Table": {
+      "fillHeight": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "interactive": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "maxHeight": {
+        "type": "number | string | undefined",
+        "optional": true
+      },
       "ref": {
         "type": "React.Ref<HTMLTableElement> | undefined",
         "optional": true
       },
       "scrollLabel": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
       }
     },
@@ -2080,9 +2841,21 @@
       "previousLabel": {
         "type": "string | undefined",
         "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
       }
     },
     "Tabs": {
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "string | undefined",
         "optional": true
@@ -2095,7 +2868,7 @@
         "type": "string",
         "optional": false
       },
-      "onTabClose": {
+      "onClose": {
         "type": "((value: string) => void) | undefined",
         "optional": true
       },
@@ -2105,6 +2878,14 @@
       },
       "orientation": {
         "type": "\"horizontal\" | \"vertical\" | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
       },
       "value": {
@@ -2141,153 +2922,271 @@
     "TextField": {
       "action": {
         "type": "React.ReactNode",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "입력 뒤에 사용자 지정 동작을 배치하며 지우기 버튼을 대신합니다. password의 값 표시 버튼과는 함께 표시합니다.",
+        "defaultValue": "undefined"
+      },
+      "alignment": {
+        "type": "(\"center\" | \"end\" | \"start\") | undefined",
+        "optional": true,
+        "source": "package",
+        "description": "입력값의 가로 정렬입니다. start, center, end 중에서 지정합니다.",
+        "defaultValue": "'start'"
       },
       "className": {
         "type": "string | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "라벨, 입력, 문구를 감싼 바깥 요소(.idsField-root)에 클래스를 추가합니다. 너비나 필드 토큰(--field-*)은 이 클래스에 지정하고, 입력 요소에는 classNames.input을 사용합니다.",
+        "defaultValue": "undefined"
       },
       "classNames": {
-        "type": "TextFieldClassNames | undefined",
-        "optional": true
+        "type": "FieldClassNames | undefined",
+        "optional": true,
+        "source": "package",
+        "description": "내부 요소에 기본 클래스 뒤로 클래스를 추가합니다. label은 라벨, input은 실제 입력, helperText와 error는 아래 문구입니다.",
+        "defaultValue": "undefined"
       },
       "clearable": {
         "type": "boolean | undefined",
-        "optional": true
-      },
-      "containerClassName": {
-        "type": "string | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "값이 있을 때 입력 뒤에 지우기 버튼을 표시합니다. type이 text나 search일 때만 적용하며, action을 지정하면 지우기 버튼 대신 action을 표시합니다. 지우기 버튼은 공통 idsField-action 스타일을 사용합니다.",
+        "defaultValue": "type이 'search'이면 true, 그 밖에는 false"
       },
       "defaultValue": {
         "type": "number | readonly string[] | string | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "disabled": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "error": {
         "type": "React.ReactNode",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "입력 아래에 오류 문구를 표시합니다. 값이 있으면 입력에 aria-invalid를 적용하고 오류 문구를 설명으로 연결합니다. undefined, null, 불리언 값과 빈 문자열은 오류가 없는 것으로 봅니다.",
+        "defaultValue": "undefined"
       },
       "helperText": {
         "type": "React.ReactNode",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "입력 아래에 도움말을 표시하고 입력의 설명으로 연결합니다.",
+        "defaultValue": "undefined"
       },
       "hideLabel": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "화면에서 라벨을 숨기고 접근 가능한 이름은 유지합니다. 숨긴 라벨에는 필수 표시를 그리지 않습니다.",
+        "defaultValue": "false"
       },
       "label": {
         "type": "React.ReactNode",
-        "optional": false
+        "optional": false,
+        "source": "package",
+        "description": "입력의 레이블입니다. 문자열이나 React 노드를 전달합니다."
+      },
+      "labelPosition": {
+        "type": "\"left\" | \"top\" | undefined",
+        "optional": true,
+        "source": "package",
+        "description": "라벨을 입력 위(top) 또는 왼쪽(left)에 둡니다. hideLabel을 지정하면 위쪽 배치를 사용해 라벨 열을 없앱니다.",
+        "defaultValue": "'top'"
       },
       "name": {
         "type": "string | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "onChange": {
         "type": "React.ChangeEventHandler<HTMLInputElement, HTMLInputElement> | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "prefix": {
         "type": "React.ReactNode",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "입력값 앞에 단위나 아이콘 같은 보조 내용을 표시합니다. prefixDecorative를 지정하지 않으면 입력의 설명으로 연결합니다.",
+        "defaultValue": "undefined"
       },
       "prefixDecorative": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "prefix가 아이콘처럼 장식일 때 보조 기술에서 숨기고 입력의 설명에서 제외합니다.",
+        "defaultValue": "false",
+        "examples": [
+          "```tsx\n<TextField label=\"검색\" type=\"search\" prefix={<Icon name=\"search\" />}\n  prefixDecorative />\n```"
+        ]
       },
       "readOnly": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "ref": {
         "type": "React.Ref<HTMLInputElement> | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "required": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true,
+        "source": "package",
+        "description": "입력 높이를 sm, md, lg 중에서 정합니다. 값을 생략하면 DataGrid 상단 도구처럼 크기를 정하는 상위 컨트롤의 크기를 따르고, 상위 크기가 없으면 md를 사용합니다.",
+        "defaultValue": "상위 컨트롤 크기, 없으면 'md'"
       },
       "suffix": {
         "type": "React.ReactNode",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "입력값 뒤에 단위 같은 보조 내용을 표시합니다. suffixDecorative를 지정하지 않으면 입력의 설명으로 연결합니다.",
+        "defaultValue": "undefined"
       },
       "suffixDecorative": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "suffix가 장식일 때 보조 기술에서 숨기고 입력의 설명에서 제외합니다.",
+        "defaultValue": "false"
       },
       "type": {
         "type": "React.HTMLInputTypeAttribute | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "네이티브 입력 타입입니다. search는 기본으로 지우기 버튼을 표시하고, password는 값 표시 전환 버튼을 추가합니다.",
+        "defaultValue": "'text'"
       },
       "value": {
         "type": "number | readonly string[] | string | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "variant": {
         "type": "\"default\" | \"fill\" | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "default는 테두리로, fill은 채운 배경으로 입력 영역을 구분합니다. fill에 마우스를 올리면 테두리만 강조하고 포커스하면 포커스 링을 표시합니다.",
+        "defaultValue": "'default'"
       }
     },
     "TextArea": {
+      "alignment": {
+        "type": "(\"center\" | \"end\" | \"start\") | undefined",
+        "optional": true,
+        "source": "package",
+        "description": "입력값의 가로 정렬입니다. start, center, end 중에서 지정합니다.",
+        "defaultValue": "'start'"
+      },
+      "className": {
+        "type": "string | undefined",
+        "optional": true,
+        "source": "package",
+        "description": "라벨, 입력, 문구를 감싼 바깥 요소(.idsField-root)에 클래스를 추가합니다. 너비나 필드 토큰(--field-*)은 이 클래스에 지정하고, 입력 요소에는 classNames.input을 사용합니다.",
+        "defaultValue": "undefined"
+      },
+      "classNames": {
+        "type": "FieldClassNames | undefined",
+        "optional": true,
+        "source": "package",
+        "description": "내부 요소에 기본 클래스 뒤로 클래스를 추가합니다. label은 라벨, input은 실제 입력, helperText와 error는 아래 문구입니다.",
+        "defaultValue": "undefined"
+      },
       "defaultValue": {
         "type": "number | readonly string[] | string | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "disabled": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "error": {
         "type": "React.ReactNode",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "입력 아래에 오류 문구를 표시합니다. 값이 있으면 입력에 aria-invalid를 적용하고 오류 문구를 설명으로 연결합니다. undefined, null, 불리언 값과 빈 문자열은 오류가 없는 것으로 봅니다.",
+        "defaultValue": "undefined"
       },
       "helperText": {
         "type": "React.ReactNode",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "입력 아래에 도움말을 표시하고 입력의 설명으로 연결합니다.",
+        "defaultValue": "undefined"
+      },
+      "hideLabel": {
+        "type": "boolean | undefined",
+        "optional": true,
+        "source": "package",
+        "description": "화면에서 라벨을 숨기고 접근 가능한 이름은 유지합니다. 숨긴 라벨에는 필수 표시를 그리지 않습니다.",
+        "defaultValue": "false"
       },
       "label": {
         "type": "React.ReactNode",
-        "optional": false
+        "optional": false,
+        "source": "package",
+        "description": "입력의 레이블입니다. 문자열이나 React 노드를 전달합니다."
       },
       "maxLength": {
         "type": "number | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "name": {
         "type": "string | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "onChange": {
         "type": "React.ChangeEventHandler<HTMLTextAreaElement, HTMLTextAreaElement> | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "readOnly": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "ref": {
         "type": "React.Ref<HTMLTextAreaElement> | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "required": {
         "type": "boolean | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "rows": {
         "type": "number | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "value": {
         "type": "number | readonly string[] | string | undefined",
-        "optional": true
+        "optional": true,
+        "source": "inherited"
       },
       "variant": {
         "type": "\"default\" | \"fill\" | undefined",
-        "optional": true
+        "optional": true,
+        "source": "package",
+        "description": "default는 테두리로, fill은 채운 배경으로 입력 영역을 구분합니다. fill에 마우스를 올리면 테두리만 강조하고 포커스하면 포커스 링을 표시합니다.",
+        "defaultValue": "'default'"
       }
     },
     "Toast": {
@@ -2299,12 +3198,20 @@
         "type": "React.ReactNode",
         "optional": true
       },
-      "dismissLabel": {
+      "closeLabel": {
         "type": "string | undefined",
         "optional": true
       },
-      "onDismiss": {
+      "icon": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "onClose": {
         "type": "(() => void) | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
         "optional": true
       },
       "role": {
@@ -2313,6 +3220,10 @@
       },
       "severity": {
         "type": "\"danger\" | \"info\" | \"success\" | \"warning\" | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"default\" | \"fill\" | undefined",
         "optional": true
       }
     },
@@ -2357,7 +3268,7 @@
         "type": "React.ReactNode",
         "optional": true
       },
-      "dismissible": {
+      "closable": {
         "type": "boolean | undefined",
         "optional": true
       },
@@ -2399,6 +3310,10 @@
         "type": "React.ReactNode",
         "optional": false
       },
+      "defaultOpen": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "enterDelay": {
         "type": "number | undefined",
         "optional": true
@@ -2406,9 +3321,29 @@
       "leaveDelay": {
         "type": "number | undefined",
         "optional": true
+      },
+      "onOpenChange": {
+        "type": "((open: boolean) => void) | undefined",
+        "optional": true
+      },
+      "open": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "placement": {
+        "type": "(\"bottom\" | \"left\" | \"right\" | \"top\") | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLSpanElement> | undefined",
+        "optional": true
       }
     },
     "Tree": {
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "defaultExpanded": {
         "type": "readonly string[] | undefined",
         "optional": true
@@ -2441,8 +3376,16 @@
         "type": "((value: string) => void) | undefined",
         "optional": true
       },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
       "showSelectedBackground": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
       },
       "value": {

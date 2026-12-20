@@ -19,7 +19,7 @@ function SaveButton({ count = 0 }) {
 // 알림이 있을 때만 표시
 function Inbox({ unread = 2 }) {
   if (!unread) return null;
-  return <Badge color="primary">
+  return <Badge color="info">
     {unread}개의 새 알림
   </Badge>;
 }`,

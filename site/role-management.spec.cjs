@@ -9,8 +9,8 @@ const list=page=>panel(page).getByRole('group',{name:'역할 목록',exact:true}
 async function navigateToRoles(page,isMobile){
   if(isMobile)await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();
   const navigation=page.locator('.layout-tree-navigation:visible');
-  await expect(navigation.getByRole('button',{name:'역할 관리',exact:true})).toBeVisible();
-  await navigation.getByRole('button',{name:'역할 관리',exact:true}).click();
+  await expect(navigation.getByRole('treeitem',{name:'역할 관리',exact:true})).toBeVisible();
+  await navigation.getByRole('treeitem',{name:'역할 관리',exact:true}).click();
   await expect(panel(page).getByRole('heading',{level:1,name:'역할 관리',exact:true})).toBeVisible();
 }
 
@@ -30,7 +30,7 @@ async function openConnections(page,name){
 
 async function navigateToMembers(page,isMobile){
   if(isMobile)await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();
-  await page.locator('.layout-tree-navigation:visible').getByRole('button',{name:'멤버 관리',exact:true}).click();
+  await page.locator('.layout-tree-navigation:visible').getByRole('treeitem',{name:'멤버 관리',exact:true}).click();
   await expect(panel(page).getByRole('heading',{level:1,name:'멤버 관리',exact:true})).toBeVisible();
 }
 

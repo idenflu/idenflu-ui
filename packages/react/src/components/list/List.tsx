@@ -23,32 +23,36 @@ const listVariants = cva("idsList-root", {
   },
 });
 
-export const List = ({
+export const List = React.forwardRef<HTMLUListElement, ListProps>(function List({
   className,
   maxHeight,
   fillHeight,
   style,
   tabIndex,
   ...props
-}: ListProps) => {
+}, ref) {
   const scrollable = fillHeight || maxHeight !== undefined;
 
   return (
     <ul
       {...props}
+      ref={ref}
       className={listVariants({ className, fillHeight, scrollable })}
       style={maxHeight === undefined ? style : { ...style, maxHeight }}
       tabIndex={tabIndex ?? (scrollable ? 0 : undefined)}
     />
   );
-};
+});
 
-export const ListItem = ({
+export const ListItem = React.forwardRef<
+  HTMLLIElement,
+  React.LiHTMLAttributes<HTMLLIElement>
+>(function ListItem({
   className,
   ...props
-}: React.LiHTMLAttributes<HTMLLIElement>) => {
-  return <li {...props} className={cva("idsList-item")({ className })} />;
-};
+}, ref) {
+  return <li {...props} ref={ref} className={cva("idsList-item")({ className })} />;
+});
 
 export interface SelectableListProps
   extends React.HTMLAttributes<HTMLDivElement>,
@@ -65,24 +69,28 @@ const selectableListVariants = cva("idsSelectableList-root", {
   },
 });
 
-export const SelectableList = ({
+export const SelectableList = React.forwardRef<
+  HTMLDivElement,
+  SelectableListProps
+>(function SelectableList({
   className,
   role = "group",
   maxHeight,
   fillHeight,
   style,
   ...props
-}: SelectableListProps) => {
+}, ref) {
   const scrollable = fillHeight || maxHeight !== undefined;
   return (
     <div
       {...props}
+      ref={ref}
       role={role}
       className={selectableListVariants({ className, fillHeight, scrollable })}
       style={maxHeight === undefined ? style : { ...style, maxHeight }}
     />
   );
-};
+});
 
 export const SelectableListItem = React.forwardRef<
   HTMLButtonElement,

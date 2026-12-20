@@ -3,8 +3,8 @@ const documents = require('../site/routes.json');
 const { C, h, renderToStaticMarkup } = require('./fixtures/package-style-cases.cjs');
 
 const storageKey = 'idenflu-ui-preferences-v1';
-const defaults = { fontSize: 14, lineHeight: 22, spacing: 100, controlHeight: 36, radius: 0, fontFamily: 'pretendard', codeHighlight: 'subtle' };
-const custom = { fontSize: 16, lineHeight: 26, spacing: 125, controlHeight: 44, radius: 6, fontFamily: 'pretendard', codeHighlight: 'subtle' };
+const defaults = { fontSize: 14, lineHeight: 22, spacing: 100, controlHeight: 36, radius: 0, fontFamily: 'pretendard', codeHighlight: 'default' };
+const custom = { fontSize: 16, lineHeight: 26, spacing: 125, controlHeight: 44, radius: 6, fontFamily: 'pretendard', codeHighlight: 'default' };
 const ranges = {
   fontSize: '#react-pref-fontSize',
   lineHeight: '#react-pref-lineHeight',
@@ -197,7 +197,7 @@ test('reset restores defaults without losing theme, form edits or validation sta
   await page.locator('#site-settings-dialog').getByRole('button', {name:'초기화',exact:true}).click();
   expect(await preferences(page)).toEqual(defaults);
   await expectRanges(page, defaults);
-  await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--font-size-base').trim())).toBe('14px');
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--font-size-base').trim())).toBe('0.875rem');
   expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBeNull();
   expect(await page.evaluate(() => ({ current: document.documentElement.dataset.theme, saved: localStorage.getItem('idenflu-ui-theme') }))).toEqual(theme);
   await expect(page.getByRole('textbox', {name:'이름',exact:true})).toHaveValue('편집 중인 사용자');

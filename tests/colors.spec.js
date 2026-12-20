@@ -295,11 +295,10 @@ test('danger text consumers and inverse spinners retain contrast after a bright 
       const spinners = `
         <span data-kind="ring" class="idsSpinner-root idsSpinner-sm idsSpinner-inverse idsSpinner-ring"></span>
         <span data-kind="dots" class="idsSpinner-root idsSpinner-sm idsSpinner-inverse idsSpinner-dots">${marks}</span>
-        <span data-kind="bars" class="idsSpinner-root idsSpinner-sm idsSpinner-inverse idsSpinner-bars">${marks}</span>
-        <span data-kind="nova" class="idsNovaSpinner-root idsNovaSpinner-mark idsNovaSpinner-inverse" style="--nova-spinner-size:18px"><svg class="idsNovaSpinner-icon" viewBox="0 0 108 108"><path class="idsNovaSpinner-facet" d="M0 10.6667L21.25 0V85.3333L0 96V10.6667Z" fill="#6393E1" /></svg></span>`;
+        <span data-kind="bars" class="idsSpinner-root idsSpinner-sm idsSpinner-inverse idsSpinner-bars">${marks}</span>`;
       frame.srcdoc = `<html data-theme="${theme}"><head>${packageStyleLinks}<style>${window.IdenfluPreferences.cssText()} * { animation:none !important; transition:none !important; }</style></head><body>
         <div id="canvas" style="background:var(--canvas)"><span id="badge" class="idsBadge-root idsBadge-danger idsBadge-default">오류</span><span id="fill" class="idsBadge-root idsBadge-danger idsBadge-fill">오류</span><p id="field" class="idsField-helper idsField-error">필수 항목</p></div>
-        <div id="inverse" style="background:var(--canvas-inverse)">${spinners}</div>
+        <div id="inverse" style="background:var(--surface-inverse)">${spinners}</div>
         <button id="button" type="button" class="idsControl idsButton-root idsButton-default idsButton-primary" data-size="md">처리 중 ${spinners}</button>
       </body></html>`;
       document.body.append(frame);
@@ -315,7 +314,7 @@ test('danger text consumers and inverse spinners retain contrast after a bright 
         const stage = doc.getElementById(container), background = style(stage).backgroundColor;
         for (const spinner of stage.querySelectorAll('[data-kind]')) {
           const kind = spinner.dataset.kind;
-          const foreground = kind === 'ring' ? style(spinner).borderTopColor : kind === 'nova' ? style(spinner.querySelector('path')).fill : style(spinner.firstElementChild).backgroundColor;
+          const foreground = kind === 'ring' ? style(spinner).borderTopColor : style(spinner.firstElementChild).backgroundColor;
           result.push({name:`${container} ${kind}`,kind:'spinner',foreground,background});
         }
       }
@@ -334,17 +333,19 @@ test('danger text consumers and inverse spinners retain contrast after a bright 
   }
 });
 
-test('neutral themes keep readable text, soft field boundaries and blue focus at every viewport', {tag:'@mobile'}, async ({page}) => {
+test('neutral themes keep readable text, field boundaries at 3:1 and blue focus at every viewport', {tag:'@mobile'}, async ({page}) => {
   for (const theme of ['light','dark']) {
     await selectTheme(page, theme === 'light' ? '라이트' : '다크');
     await page.getByRole('button',{name:'화면 조정 닫기',exact:true}).click();
     const sample = await page.evaluate(() => {
       const probe=document.createElement('span'); document.body.append(probe);
       const resolve=name=>{probe.style.color=`var(${name})`; return getComputedStyle(probe).color;};
-      // Package fields draw their boundary from --control-border(-hover) and their focus ring from --focus.
-      const tokens=Object.fromEntries(['--canvas','--surface','--surface-raised','--surface-hover','--surface-pressed','--text','--text-secondary','--text-muted','--text-disabled','--border','--border-strong','--border-hover','--border-subtle','--control-border','--control-border-hover','--disabled','--focus'].map(name=>[name,resolve(name)]));
+      // Package fields draw their boundary from the private field defaults unless --field-border(-hover) is set,
+      // and their focus ring from --focus. Buttons and Slider keep --control-border, and Progress draws its own track.
+      const tokens=Object.fromEntries(['--canvas','--surface','--surface-raised','--surface-hover','--surface-pressed','--text','--text-secondary','--text-muted','--text-disabled','--border','--border-strong','--border-hover','--border-subtle','--control-border','--control-border-hover','--_field-border','--_field-border-on-surface','--_field-border-hover','--color-neutral-500','--surface-disabled','--focus'].map(name=>[name,resolve(name)]));
       const input=document.querySelector('.site-color-surface .idsField-input');
-      const result={tokens,card:getComputedStyle(input.closest('.site-color-surface')).borderTopColor};
+      const area=input.closest('.site-color-surface');
+      const result={tokens,card:getComputedStyle(area).borderTopColor,area:getComputedStyle(area).backgroundColor,field:getComputedStyle(input).backgroundColor};
       probe.remove();return result;
     });
     for (const [name,color] of Object.entries(sample.tokens)) {
@@ -354,15 +355,21 @@ test('neutral themes keep readable text, soft field boundaries and blue focus at
     }
     for(const background of ['--canvas','--surface','--surface-raised']) {
       for(const foreground of ['--text','--text-secondary','--text-muted']) expect(measuredRgbContrast(sample.tokens[foreground],sample.tokens[background]),`${theme} ${foreground}/${background}`).toBeGreaterThanOrEqual(4.5);
-      expect(measuredRgbContrast(sample.tokens['--control-border-hover'],sample.tokens[background]),`${theme} hovered field boundary on ${background}`).toBeGreaterThan(measuredRgbContrast(sample.tokens['--control-border'],sample.tokens[background]));
+      expect(measuredRgbContrast(sample.tokens['--_field-border-hover'],sample.tokens[background]),`${theme} hovered field boundary on ${background}`).toBeGreaterThan(measuredRgbContrast(sample.tokens['--_field-border'],sample.tokens[background]));
     }
+    // The default boundary reaches 3:1 on the canvas, cards and popups, and the on-surface step on the gray surface.
+    for(const background of ['--canvas','--surface-raised']) expect(measuredRgbContrast(sample.tokens['--_field-border'],sample.tokens[background]),`${theme} field boundary on ${background}`).toBeGreaterThanOrEqual(3);
+    expect(measuredRgbContrast(sample.tokens['--_field-border-on-surface'],sample.tokens['--surface']),`${theme} field boundary on --surface`).toBeGreaterThanOrEqual(3);
     expect(sample.card).toBe(sample.tokens['--border']);
-    expect(measuredRgbContrast(sample.tokens['--control-border'],sample.tokens['--surface-raised'])).toBeGreaterThan(measuredRgbContrast(sample.card,sample.tokens['--surface-raised']));
+    expect(sample.area).toBe(sample.tokens['--surface']);
+    expect(measuredRgbContrast(sample.tokens['--_field-border'],sample.tokens['--surface-raised'])).toBeGreaterThan(measuredRgbContrast(sample.card,sample.tokens['--surface-raised']));
+    // The example sits on --surface, so it applies the documented app override for gray areas.
     const input=page.locator('.site-color-surface .idsField-input');
-    await expect(input).toHaveCSS('border-top-color',sample.tokens['--control-border']);
+    await expect(input).toHaveCSS('border-top-color',sample.tokens['--color-neutral-500']);
+    for(const background of [sample.area,sample.field]) expect(measuredRgbContrast(sample.tokens['--color-neutral-500'],background),`${theme} example field boundary`).toBeGreaterThanOrEqual(3);
     if(!test.info().project.use.isMobile) {
       await input.hover();
-      await expect(input).toHaveCSS('border-top-color',sample.tokens['--control-border-hover']);
+      await expect(input).toHaveCSS('border-top-color',sample.tokens['--_field-border-hover']);
     }
     await input.focus();
     // The ring transitions in from transparent, so wait for the settled 2px --focus ring.
@@ -373,6 +380,103 @@ test('neutral themes keep readable text, soft field boundaries and blue focus at
     expect(measuredRgbContrast(painted.ring,painted.background),`${theme} focus ring on the input`).toBeGreaterThanOrEqual(3);
     if(theme==='light') await openSettings(page);
   }
+});
+
+// #37: fields fill with the Canvas, so a custom Canvas can sink the default boundary under 3:1. The site moves
+// the boundary along the Neutral steps only then, through the package's internal field steps, so the default
+// canvas, an app --field-border(-hover), the DataGrid filter row and the cell editor keep their boundaries.
+test('a custom Canvas keeps rendered field boundaries at 3:1 and resets with the Canvas', async ({ page }) => {
+  await page.evaluate(() => {
+    const probe = document.createElement('div');
+    probe.id = 'field-boundary-probe';
+    probe.style.cssText = 'position:fixed; right:0; bottom:0; width:240px; padding:8px; background:var(--canvas)';
+    probe.innerHTML = `
+      <div class="idsField-group" id="probe-field" style="transition:none"><input class="idsField-input" aria-label="경계 확인"></div>
+      <div style="--field-border:#c0c0c0; --field-border-hover:#a0a0a0"><div class="idsField-group" id="probe-app" style="transition:none"><input class="idsField-input" aria-label="앱 테두리"></div></div>
+      <div class="idsDataGrid-root"><table><tbody><tr class="idsDataGrid-filterRow"><td id="probe-filter"></td></tr></tbody></table></div>
+      <div class="idsDataGrid-editor" id="probe-editor"></div>`;
+    document.body.append(probe);
+  });
+  const sample = () => page.evaluate(() => {
+    const style = id => getComputedStyle(document.getElementById(id));
+    return {
+      background: style('field-boundary-probe').backgroundColor,
+      field: style('probe-field').backgroundColor,
+      border: style('probe-field').borderTopColor,
+      app: style('probe-app').borderTopColor,
+      filter: style('probe-filter').getPropertyValue('--_field-border').trim(),
+      editor: style('probe-editor').getPropertyValue('--_field-border').trim(),
+    };
+  });
+  const expectBoundary = (state, label) => {
+    for (const background of [state.background, state.field]) {
+      const ratio = measuredRgbContrast(state.border, background);
+      expect(ratio, `${label}: ${state.border} / ${background} = ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
+    }
+  };
+  const status = page.locator('#site-color-contrast');
+
+  // The default white canvas keeps the package Neutral 450.
+  const base = await sample();
+  expect(base.border).toBe(rgb('#939393'));
+  expectBoundary(base, 'light default');
+
+  // Neutral 450 is 2.82:1 on #F5F5F5, so the boundary moves to Neutral 500 and hover keeps its distance.
+  await changeHex(page, 'Canvas', '#f5f5f5');
+  await expect.poll(() => tokenValue(page, '--canvas')).toBe('#f5f5f5');
+  const light = await sample();
+  expect(light.background).toBe(rgb('#f5f5f5'));
+  expect(light.field).toBe(rgb('#f5f5f5'));
+  expect(light.border).toBe(rgb('#888888'));
+  expectBoundary(light, 'light #f5f5f5');
+  expect(await tokenValue(page, '--_field-border-hover')).toBe('#5d5d5d');
+  expect(light.app, 'an app --field-border still wins').toBe(rgb('#c0c0c0'));
+  expect(light.filter, 'the filter row keeps its on-surface step').toBe(base.filter);
+  expect(light.editor, 'the cell editor keeps its step').toBe(base.editor);
+  await expect(status).not.toContainText('입력 테두리');
+
+  // The copied CSS paints the same boundary with only the package stylesheet.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => { window.copiedFieldCss = text; } } });
+  });
+  await page.getByRole('button', { name: 'CSS 복사', exact: true }).click();
+  const exported = await page.evaluate(async (packageStyleLinks) => {
+    const frame = document.createElement('iframe');
+    const loaded = new Promise(resolve => frame.addEventListener('load', resolve, { once: true }));
+    frame.srcdoc = `<html data-theme="light"><head>${packageStyleLinks}<style>${window.copiedFieldCss}</style></head><body style="margin:0">
+      <div id="area" style="padding:8px; background:var(--canvas)"><div id="field" class="idsField-group" style="transition:none"><input class="idsField-input" aria-label="복사한 경계"></div></div></body></html>`;
+    document.body.append(frame);
+    await loaded;
+    const style = id => frame.contentWindow.getComputedStyle(frame.contentDocument.getElementById(id));
+    const result = { background: style('area').backgroundColor, field: style('field').backgroundColor, border: style('field').borderTopColor };
+    frame.remove();
+    return result;
+  }, packageStyleLinks);
+  expect(exported.background).toBe(rgb('#f5f5f5'));
+  expect(exported.border).toBe(rgb('#888888'));
+  expectBoundary(exported, 'copied CSS light #f5f5f5');
+
+  // The correction is theme-scoped: the dark page keeps Neutral 550 until its own Canvas fails.
+  await selectTheme(page, '다크');
+  const darkBase = await sample();
+  expect(darkBase.border).toBe(rgb('#797979'));
+  expectBoundary(darkBase, 'dark default');
+  await changeHex(page, 'Canvas', '#3a3a3a');
+  await expect.poll(() => tokenValue(page, '--canvas')).toBe('#3a3a3a');
+  const dark = await sample();
+  expect(dark.border, 'Neutral 550 is 2.61:1 on #3a3a3a, so it moves one step lighter').toBe(rgb('#888888'));
+  expectBoundary(dark, 'dark #3a3a3a');
+  expect(dark.filter).toBe(darkBase.filter);
+  expect(dark.editor).toBe(darkBase.editor);
+
+  // Resetting the dark Canvas restores its boundary and leaves the light correction.
+  await page.getByRole('button', { name: 'Canvas 색상 초기화', exact: true }).click();
+  await expect.poll(async () => (await sample()).border).toBe(rgb('#797979'));
+  await selectTheme(page, '라이트');
+  await expect.poll(async () => (await sample()).border).toBe(rgb('#888888'));
+  await page.getByRole('button', { name: '초기화', exact: true }).click();
+  await expect.poll(async () => (await sample()).border).toBe(rgb('#939393'));
+  expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--_field-border'))).toBe('');
 });
 
 test('Control Primary starts valid, follows Primary and with radius reaches rendered Buttons until reset', async ({ page }) => {

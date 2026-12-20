@@ -53,7 +53,7 @@
 .layout-tree-label { display:flex; align-items:center; gap:var(--space-02); width:100%; min-width:0; }
 .layout-tree-label > .idsIcon-root { flex:none; width:16px; height:16px; }
 .layout-tree-label > span:last-child { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.layout-workspace-topbar { grid-area:topbar; display:flex; align-items:center; justify-content:space-between; min-width:0; gap:var(--space-04); padding:0 var(--space-06); border-bottom:1px solid var(--border); background:var(--field-background); z-index:calc(var(--z-dropdown, 30) + 1); }
+.layout-workspace-topbar { grid-area:topbar; display:flex; align-items:center; justify-content:space-between; min-width:0; gap:var(--space-04); padding:0 var(--space-06); border-bottom:1px solid var(--border); background:var(--field-background); z-index:31; }
 .layout-topbar-location { display:flex; align-items:center; gap:var(--space-02); flex:1; min-width:0; }
 .layout-topbar-location nav { display:flex; align-items:center; gap:var(--space-02); min-width:0; font-size:max(10px,calc(var(--font-size-base) - 2px)); color:var(--text-secondary); }
 .layout-topbar-location nav > span { white-space:nowrap; max-width:120px; overflow:hidden; text-overflow:ellipsis; }
@@ -75,7 +75,7 @@
 .layout-notification-popover header { display:flex; justify-content:space-between; align-items:center; padding:var(--space-03) var(--space-04); border-bottom:1px solid var(--border); }
 .layout-notification-popover h2 { font-size:var(--font-size-body); font-weight:var(--font-weight-semibold); }
 .layout-notification-popover header .button { margin-top:0; }
-.layout-notification-popover .idsPopover-content > button { display:flex; align-items:flex-start; gap:var(--space-03); width:100%; padding:var(--space-03) var(--space-04); border:0; border-bottom:1px solid var(--divider); background:transparent; color:var(--text); text-align:start; }
+.layout-notification-popover .idsPopover-content > button { display:flex; align-items:flex-start; gap:var(--space-03); width:100%; padding:var(--space-03) var(--space-04); border:0; border-bottom:1px solid var(--border-subtle); background:transparent; color:var(--text); text-align:start; }
 .layout-notification-popover .idsPopover-content > button > .idsIcon-root { margin-block-start:max(0px,calc((var(--line-height-body) - 16px) / 2)); }
 .layout-notification-popover .idsPopover-content > button:hover { background:var(--surface-hover); }
 .layout-notification-popover .idsPopover-content > button.is-unread > .idsIcon-root { color:var(--primary); }
@@ -88,8 +88,8 @@
 .layout-notification-popover small { grid-column:1; color:var(--text-secondary); font-size:max(10px,calc(var(--font-size-base) - 2px)); line-height:1.5; }
 .layout-mobile-menu { display:none; }
 .layout-workspace-content { --layout-tab-height:max(44px,calc(var(--control-height) + 6px)); grid-area:content; position:relative; display:flex; flex-direction:column; min-width:0; min-height:0; overflow:hidden; }
-/* The public styles do not define --z-dropdown, so the fallbacks keep the toolbar above the positioned tabs root and the topbar's popovers above the toolbar. */
-.layout-tabs-toolbar { position:absolute; display:flex; align-items:center; justify-content:center; right:0; top:0; width:44px; height:var(--layout-tab-height); border-bottom:1px solid var(--border); background:var(--field-background); z-index:var(--z-dropdown, 30); }
+/* The toolbar sits above the positioned tabs root and the topbar one step higher so its popovers stay above the toolbar. Both stay below the sample's skip link. */
+.layout-tabs-toolbar { position:absolute; display:flex; align-items:center; justify-content:center; right:0; top:0; width:44px; height:var(--layout-tab-height); border-bottom:1px solid var(--border); background:var(--field-background); z-index:30; }
 .layout-tabs-toolbar[data-overflow="true"] { width:108px; }
 .layout-tabs-scroll-controls { display:flex; align-items:center; height:100%; }
 .layout-tabs-scroll-button { flex:none; }
@@ -100,7 +100,7 @@
 .layout-tabs-trigger-icon .idsIcon-root { width:20px; height:20px; }
 .layout-tabs-toolbar .idsDropdownMenu-popup { max-height:min(70dvh,480px); overflow-y:auto; }
 .layout-tabs-toolbar .idsDropdownMenu-item:focus:not(:focus-visible):not(:hover) { background:transparent; }
-.layout-tabs-toolbar .idsDropdownMenu-item:nth-last-child(2) { margin-top:var(--space-01); border-top:1px solid var(--divider); }
+.layout-tabs-toolbar .idsDropdownMenu-item:nth-last-child(2) { margin-top:var(--space-01); border-top:1px solid var(--border-subtle); }
 .layout-tabs-trigger-label { display:none; }
 .layout-workspace-tabs { display:flex; flex-direction:column; flex:1; min-height:0; overflow:hidden; }
 .layout-workspace-tabs > .idsTabs-list { display:flex; gap:0; flex:none; height:var(--layout-tab-height); min-height:var(--layout-tab-height); padding:0; margin-right:44px; border-bottom:1px solid var(--border); background:var(--field-background); scrollbar-width:none; }
@@ -115,23 +115,38 @@
 .layout-workspace-tabs > .idsTabs-panel { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; padding:0; }
 .layout-workspace-tabs > .idsTabs-panel:focus-visible { outline:2px solid var(--focus); outline-offset:-2px; }
 .layout-page-content { width:100%; max-width:1680px; margin:0 auto; padding:var(--space-08); }
-/* List screens reserve their remaining height for the grid's own viewport. */
-.layout-workspace-tabs > .idsTabs-panel:has(> .layout-page-content > .idsDataGrid-root) { overflow:hidden; }
+/*
+ * List screens give the remaining height to the grid's own viewport, which keeps the header and footer in place.
+ * Size containment keeps the full table out of the minimum height calculation. On short screens
+ * the tab panel scrolls, leaving room for the header, optional filters and at least one full row.
+ */
 .layout-page-content:has(> .idsDataGrid-root) { display:flex; flex-direction:column; height:100%; min-height:0; }
 .layout-page-content:has(> .idsDataGrid-root) > :not(.idsDataGrid-root) { flex:none; }
-.layout-page-content > .idsDataGrid-root { display:flex; flex-direction:column; flex:1; min-height:0; }
+.layout-page-content > .idsDataGrid-root { --layout-grid-header-min:max(var(--data-grid-header-height,48px),calc(var(--control-base-height,36px) + var(--space-02))); --layout-grid-rows-min:calc((var(--line-height-body) + var(--space-04)) * 2); display:flex; flex-direction:column; flex:1; min-height:auto; }
 .layout-page-content > .idsDataGrid-root > :is(.idsDataGrid-toolbar,.idsDataGrid-footer) { flex:none; }
-.layout-page-content > .idsDataGrid-root > .idsDataGrid-viewport { flex:1; min-height:0; }
-.layout-floating-settings { position:fixed; right:calc(var(--space-06) + var(--ids-scroll-lock-right, 0px)); bottom:var(--space-06); z-index:20; }
+.layout-page-content > .idsDataGrid-root > .idsDataGrid-viewport { contain:size; flex:1 1 0px; min-height:calc(var(--layout-grid-header-min) + var(--layout-grid-rows-min) + 2px); }
+.layout-page-content > .idsDataGrid-root:has(.idsDataGrid-filterRow) > .idsDataGrid-viewport { min-height:calc(var(--layout-grid-header-min) + var(--control-base-height,36px) + var(--space-03) + var(--layout-grid-rows-min) + 2px); }
+/*
+ * Screen settings live in the topbar tools. Wider screens float the button at the bottom right; at 600px and
+ * below it stays in the topbar so it never covers fields or actions, and the account name gives up its room.
+ */
+@media (min-width:601px) {
+  .layout-floating-settings { position:fixed; right:calc(var(--space-06) + var(--ids-scroll-lock-right, 0px)); bottom:var(--space-06); z-index:20; }
+  .layout-floating-settings .site-settings-open { width:48px; height:48px; padding:14px; border-radius:50%; background:var(--primary-control); color:var(--text-on-primary); box-shadow:var(--shadow-popup); }
+  .layout-floating-settings .site-settings-open:hover { background:var(--primary-control-hover); }
+  .layout-floating-settings .site-settings-open:focus-visible { outline:2px solid var(--focus); outline-offset:3px; }
+}
+@media (max-width:600px) {
+  .layout-floating-settings { display:flex; flex:none; }
+  .layout-floating-settings .site-settings-open { flex:0 0 max(40px,var(--control-base-height,36px)); width:max(40px,var(--control-base-height,36px)); height:max(40px,var(--control-base-height,36px)); min-height:max(40px,var(--control-base-height,36px)); color:var(--text-secondary); }
+  .layout-account-menu .layout-account-name { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+}
 /* Not-found tab: shows the requested address so the reader can correct it. */
 .layout-not-found { max-width:640px; }
 .layout-not-found > p { color:var(--text-secondary); font-size:var(--font-size-caption); }
 .layout-not-found > code { display:inline-block; margin-top:var(--space-01); padding:var(--space-01) var(--space-02); background:var(--surface); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:var(--font-size-caption); overflow-wrap:anywhere; }
 .layout-not-found > ul { display:grid; gap:var(--space-02); margin-top:var(--space-04); padding-left:var(--space-05); color:var(--text-secondary); list-style:disc; }
 .layout-not-found-actions { display:flex; flex-wrap:wrap; gap:var(--space-02); margin-top:var(--space-05); }
-.layout-floating-settings .site-settings-open { width:48px; height:48px; padding:14px; border-radius:50%; background:var(--primary-control); color:var(--text-on-primary); box-shadow:var(--shadow-popup); }
-.layout-floating-settings .site-settings-open:hover { background:var(--primary-control-hover); }
-.layout-floating-settings .site-settings-open:focus-visible { outline:2px solid var(--focus); outline-offset:3px; }
 .layout-page-heading { margin-bottom:var(--space-06); }
 .layout-pattern-example { display:flex; flex-direction:column; align-items:flex-start; gap:var(--space-04); padding:var(--space-06); }
 .layout-pattern-example > .idsIcon-root { color:var(--primary); }
@@ -141,12 +156,12 @@
 .layout-filter-panel { display:flex; align-items:end; flex-wrap:wrap; gap:var(--space-03); padding:var(--space-04); margin-bottom:var(--space-05); border:1px solid var(--border); background:var(--field-background); }
 .layout-page-content:has(> .idsDataGrid-root) > .layout-filter-panel.layout-filter-panel--borderless { border-color:transparent; border-inline-width:0; padding-inline:0; }
 .layout-filter-panel > div { width:180px; }
-.layout-filter-panel > div:has(.layout-project-keyword) { width:280px; max-width:100%; }
+.layout-filter-panel > div.layout-project-keyword { width:280px; max-width:100%; }
 .layout-project-status-filter .idsSelect-placeholder { color:var(--text); }
-@media (min-width:601px) { .layout-filter-panel > div:has(> .layout-project-status-filter) { width:240px; } }
+@media (min-width:601px) { .layout-filter-panel > .layout-project-status-filter { width:240px; } }
 @media (max-width:600px) {
   .layout-filter-panel:has(.layout-project-status-filter) > div { flex-basis:calc(50% - var(--space-02) / 2); }
-  .layout-filter-panel > div:has(.layout-project-keyword) { flex-basis:100%; }
+  .layout-filter-panel > div.layout-project-keyword { flex-basis:100%; }
 }
 .layout-filter-panel > .button[type="submit"] { padding-inline:var(--space-03); }
 .layout-sample-app .idsDataGrid-table { min-width:100%; }
@@ -186,7 +201,7 @@
 .layout-home-columns { display:grid; grid-template-columns:minmax(0,2fr) minmax(240px,1fr); gap:var(--space-05); margin-bottom:var(--space-05); }
 .layout-recent header { display:flex; align-items:center; justify-content:space-between; gap:var(--space-03); margin-bottom:var(--space-04); }
 .layout-recent header p { margin-top:var(--space-02); }
-.layout-recent > button { display:flex; align-items:center; gap:var(--space-03); width:100%; padding:var(--space-04) 0; border:0; border-top:1px solid var(--divider); background:transparent; color:var(--text); text-align:start; }
+.layout-recent > button { display:flex; align-items:center; gap:var(--space-03); width:100%; padding:var(--space-04) 0; border:0; border-top:1px solid var(--border-subtle); background:transparent; color:var(--text); text-align:start; }
 .layout-recent > button:hover { color:var(--primary); }
 .layout-recent > button > span:not(.idsBadge-root):not(.idsIcon-root):not(.layout-recent-icon) { display:grid; flex:1; min-width:0; gap:var(--space-01); }
 .layout-recent > button small { color:var(--text-secondary); }
@@ -208,7 +223,7 @@
 .layout-master-detail { display:grid; grid-template-columns:minmax(240px,min(34%,320px)) minmax(0,1fr); align-items:start; gap:var(--space-05); }
 .layout-master-panel, .layout-master-detail-panel { min-width:0; border:1px solid var(--border); background:var(--field-background); }
 .layout-master-detail-panel { container:layout-master-detail / inline-size; }
-.layout-master-toolbar { display:grid; gap:var(--space-04); padding:var(--space-05); border-bottom:1px solid var(--divider); }
+.layout-master-toolbar { display:grid; gap:var(--space-04); padding:var(--space-05); border-bottom:1px solid var(--border-subtle); }
 .layout-master-toolbar h2, .layout-master-content h3 { font-size:var(--font-size-body); font-weight:var(--font-weight-semibold); }
 .layout-master-list { max-height:clamp(160px,calc(100dvh - 440px),640px); overflow-y:auto; overscroll-behavior:contain; }
 @media (min-width:901px) {
@@ -219,7 +234,7 @@
   .layout-master-toolbar { flex:none; }
   .layout-master-list { flex:1; min-height:0; max-height:none; }
 }
-.layout-master-item { display:flex; align-items:center; gap:var(--space-03); width:100%; min-height:64px; padding:var(--space-03) var(--space-04); border:0; border-left:2px solid transparent; border-bottom:1px solid var(--divider); background:transparent; color:var(--text); text-align:start; cursor:pointer; }
+.layout-master-item { display:flex; align-items:center; gap:var(--space-03); width:100%; min-height:64px; padding:var(--space-03) var(--space-04); border:0; border-left:2px solid transparent; border-bottom:1px solid var(--border-subtle); background:transparent; color:var(--text); text-align:start; cursor:pointer; }
 .layout-master-item:last-child { border-bottom:0; }
 .layout-master-item:hover { background:var(--surface); }
 .layout-master-item[aria-pressed="true"] { border-left-color:var(--primary); background:var(--surface-selected); }
@@ -237,10 +252,10 @@
 .layout-role-item { min-height:84px; }
 .layout-role-item strong, .layout-role-header h2, .layout-role-header p { overflow-wrap:anywhere; }
 .layout-role-detail { display:flex; flex-direction:column; min-height:0; }
-.layout-role-header { display:flex; flex:none; flex-wrap:wrap; align-items:flex-start; gap:var(--space-04); padding:var(--space-06); border-bottom:1px solid var(--divider); }
+.layout-role-header { display:flex; flex:none; flex-wrap:wrap; align-items:flex-start; gap:var(--space-04); padding:var(--space-06); border-bottom:1px solid var(--border-subtle); }
 .layout-role-header > div { min-width:0; flex:1; }
 .layout-role-header > .layout-role-header-actions { display:flex; flex:0 0 auto; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:var(--space-02); margin-inline-start:auto; }
-.layout-role-header-actions .layout-role-delete { color:var(--danger-text); }
+.layout-role-header-actions .layout-role-delete { color:var(--text-danger); }
 .layout-role-header h2 { font-size:var(--font-size-heading); font-weight:var(--font-weight-semibold); }
 .layout-role-header p { margin-top:var(--space-02); color:var(--text-secondary); font-size:var(--font-size-caption); }
 .layout-role-members { display:flex; align-items:center; gap:var(--space-02); margin-top:var(--space-03); color:var(--text-secondary); font-size:var(--font-size-caption); }
@@ -257,7 +272,7 @@
 .layout-role-permission-empty { display:grid; justify-items:center; gap:var(--space-03); }
 .layout-role-permission-group { margin-top:var(--space-04); border:1px solid var(--border); }
 /* Permission rows lead with their checkbox; the group header's checkbox selects the whole group. */
-.layout-role-permission-group > header { padding:0 var(--space-04); border-bottom:1px solid var(--divider); background:var(--surface); }
+.layout-role-permission-group > header { padding:0 var(--space-04); border-bottom:1px solid var(--border-subtle); background:var(--surface); }
 .layout-role-group-check { width:100%; }
 .layout-role-group-check .idsSelection-label { min-block-size:40px; }
 .layout-role-group-title { display:flex; align-items:baseline; flex-wrap:wrap; gap:var(--space-01) var(--space-03); min-width:0; }
@@ -265,24 +280,24 @@
 .layout-role-group-count { color:var(--text-secondary); font-size:var(--font-size-caption); }
 .layout-role-options { display:block; }
 .layout-role-option { min-width:0; padding:var(--space-02) var(--space-04) var(--space-03); }
-.layout-role-option + .layout-role-option { border-top:1px solid var(--divider); }
+.layout-role-option + .layout-role-option { border-top:1px solid var(--border-subtle); }
 .layout-role-option-check { width:100%; }
 .layout-role-option-check .idsSelection-label { align-items:start; min-block-size:var(--line-height-body); }
 .layout-role-option-check .idsSelection-control { align-self:start; min-block-size:var(--line-height-body); }
 .layout-role-option-label { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-02); min-width:0; }
 .layout-role-option-label strong { font-weight:var(--font-weight-medium); }
-.layout-role-option-description { margin-top:var(--space-01); padding-inline-start:calc(var(--choice-size) + var(--control-gap)); color:var(--text-secondary); font-size:var(--font-size-caption); }
+.layout-role-option-description { margin-top:var(--space-01); padding-inline-start:calc(18px + var(--space-02)); color:var(--text-secondary); font-size:var(--font-size-caption); }
 /* Unsaved rows follow the warning "변경 중" badge so they never read as the selected role. */
 .layout-role-option[data-changed="true"], .layout-role-notification[data-changed="true"] { background:var(--warning-lightest); box-shadow:inset 3px 0 0 var(--warning); }
 .layout-role-change-mark { color:var(--warning); font-size:var(--font-size-caption); font-weight:var(--font-weight-medium); }
 /* Notifications read as a matrix: one row per notification, one column per channel. */
 .layout-role-notifications { --layout-role-channel-width:72px; border:1px solid var(--border); }
 .layout-role-notification-head, .layout-role-notification { display:grid; grid-template-columns:minmax(0,1fr) repeat(2,var(--layout-role-channel-width)); align-items:stretch; }
-.layout-role-notification-head { border-bottom:1px solid var(--divider); background:var(--surface); color:var(--text-secondary); font-size:var(--font-size-caption); font-weight:var(--font-weight-medium); }
+.layout-role-notification-head { border-bottom:1px solid var(--border-subtle); background:var(--surface); color:var(--text-secondary); font-size:var(--font-size-caption); font-weight:var(--font-weight-medium); }
 .layout-role-notification-head > span:first-child { padding:var(--space-02) var(--space-04); }
 /* Channel columns carry their own left rule so the matrix reads as a table. */
-.layout-role-notification-head > span:not(:first-child), .layout-role-channel { display:flex; align-items:center; justify-content:center; border-inline-start:1px solid var(--divider); }
-.layout-role-notification + .layout-role-notification { border-top:1px solid var(--divider); }
+.layout-role-notification-head > span:not(:first-child), .layout-role-channel { display:flex; align-items:center; justify-content:center; border-inline-start:1px solid var(--border-subtle); }
+.layout-role-notification + .layout-role-notification { border-top:1px solid var(--border-subtle); }
 .layout-role-notification-info { min-width:0; padding:var(--space-03) var(--space-04); }
 .layout-role-notification-info strong { font-weight:var(--font-weight-medium); }
 .layout-role-notification-info > .layout-role-change-mark { margin-inline-start:var(--space-02); }
@@ -290,12 +305,17 @@
 .layout-role-channel { width:100%; min-height:100%; gap:0; }
 .layout-role-channel .idsSelection-label { gap:0; }
 .layout-role-channel-note { margin-top:var(--space-02); }
-.layout-role-footer { display:flex; flex:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-03); padding:var(--space-04) var(--space-06); border-top:1px solid var(--divider); }
+.layout-role-footer { display:flex; flex:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-03); padding:var(--space-04) var(--space-06); border-top:1px solid var(--border-subtle); }
 .layout-role-footer > div { display:flex; gap:var(--space-02); margin-left:auto; }
 .layout-role-footer [role="status"] { color:var(--success); font-size:var(--font-size-caption); }
 .layout-role-footer .layout-role-change-summary { color:var(--warning); }
 .layout-role-form { display:grid; gap:var(--space-04); }
 .layout-role-dialog { width:min(520px,calc(100vw - 32px)); }
+.layout-discard-dialog :is(.idsDialog-title, p) {
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+}
 @media (min-width:901px) {
   .layout-role-detail { height:100%; }
   .layout-role-tabs > .idsTabs-panel { flex:1; }
@@ -311,11 +331,11 @@
   .layout-role-footer { padding:var(--space-04); }
 }
 .layout-master-content { padding:var(--space-06); }
-.layout-master-header { display:flex; align-items:center; justify-content:space-between; gap:var(--space-04); flex-wrap:wrap; padding-bottom:var(--space-05); border-bottom:1px solid var(--divider); }
+.layout-master-header { display:flex; align-items:center; justify-content:space-between; gap:var(--space-04); flex-wrap:wrap; padding-bottom:var(--space-05); border-bottom:1px solid var(--border-subtle); }
 .layout-master-header > div { min-width:0; }
 .layout-master-header h2 { margin-top:var(--space-01); overflow-wrap:anywhere; font-size:var(--font-size-title); font-weight:var(--font-weight-semibold); }
 .layout-master-header > .button { width:auto; }
-.layout-master-overview { padding:var(--space-05) 0; border-bottom:1px solid var(--divider); }
+.layout-master-overview { padding:var(--space-05) 0; border-bottom:1px solid var(--border-subtle); }
 .layout-master-overview > p { margin-top:var(--space-04); color:var(--text-secondary); line-height:1.7; }
 .layout-master-overview .layout-detail-progress { margin:var(--space-05) 0 0; }
 .layout-master-properties { padding-top:var(--space-05); }
@@ -335,18 +355,18 @@
 .layout-settings-tabs :is(.layout-settings,.layout-notification-settings) { max-width:none; }
 .layout-settings h2 { margin-bottom:var(--space-02); }
 .layout-settings .component-helper { margin-top:var(--space-01); }
-.layout-settings-actions { display:flex; justify-content:space-between; align-items:center; gap:var(--space-03); flex-wrap:wrap; padding-top:var(--space-04); border-top:1px solid var(--divider); }
+.layout-settings-actions { display:flex; justify-content:space-between; align-items:center; gap:var(--space-03); flex-wrap:wrap; padding-top:var(--space-04); border-top:1px solid var(--border-subtle); }
 .layout-settings-actions [role="status"] { color:var(--success); font-size:max(10px,calc(var(--font-size-base) - 2px)); }
 .layout-notification-settings { max-width:820px; }
 .layout-notification-settings > h2 { margin-bottom:var(--space-05); }
-.layout-notification-settings > div { display:flex; justify-content:space-between; align-items:center; gap:var(--space-05); padding:var(--space-05) 0; border-top:1px solid var(--divider); }
+.layout-notification-settings > div { display:flex; justify-content:space-between; align-items:center; gap:var(--space-05); padding:var(--space-05) 0; border-top:1px solid var(--border-subtle); }
 .layout-notification-settings h3 { font-weight:var(--font-weight-medium); margin-bottom:var(--space-02); }
 .layout-notification-settings .idsSelection-switch { flex:none; margin:0; }
 .layout-project-form { display:grid; gap:var(--space-05); }
 .layout-delete-project-list { display:grid; gap:var(--space-03); margin-block:var(--space-04); padding:var(--space-04); background:var(--surface); }
 .layout-delete-project-list > li { display:grid; gap:var(--space-01); }
 .layout-delete-project-list > li > span { color:var(--text-secondary); font-size:var(--font-size-caption); }
-.layout-delete-project-summary { padding-top:var(--space-02); border-top:1px solid var(--divider); color:var(--text-secondary); font-size:var(--font-size-caption); }
+.layout-delete-project-summary { padding-top:var(--space-02); border-top:1px solid var(--border-subtle); color:var(--text-secondary); font-size:var(--font-size-caption); }
 .layout-project-form-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-04); }
 .layout-project-form-row > * { min-width:0; }
 .layout-sample-app ~ dialog, .layout-sample-app dialog { font-family:inherit; }
@@ -358,7 +378,7 @@
 .layout-command-results:has(> .layout-empty) { display:grid; place-items:center; }
 .layout-command-results section + section { margin-top:var(--space-04); }
 .layout-command-results h3 { font-size:max(10px,calc(var(--font-size-base) - 3px)); color:var(--text-secondary); padding:var(--space-02); }
-.layout-command-results button { display:flex; align-items:center; gap:var(--space-03); width:100%; padding:var(--space-03); border:0; border-bottom:1px solid var(--divider); background:transparent; color:var(--text); text-align:start; }
+.layout-command-results button { display:flex; align-items:center; gap:var(--space-03); width:100%; padding:var(--space-03); border:0; border-bottom:1px solid var(--border-subtle); background:transparent; color:var(--text); text-align:start; }
 .layout-command-results button > .idsIcon-root:first-child { align-self:flex-start; margin-top:max(0px,calc((var(--line-height-body) - 16px) / 2)); }
 .layout-command-results button:hover { background:var(--surface-hover); }
 .layout-command-results button > span:not(.idsIcon-root) { display:grid; flex:1; gap:2px; }

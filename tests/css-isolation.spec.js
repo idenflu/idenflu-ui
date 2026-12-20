@@ -98,11 +98,11 @@ test('Chip hover shows a border on enabled unpressed actions and a background on
   await setup(page);
   const markup = renderToStaticMarkup(React.createElement(React.Fragment, null,
     ...colors.map(color => React.createElement(Chip, { key: color, color }, color)),
-    React.createElement(Chip, { closable: true, color: 'primary', onClick() {}, removeLabel: '프로젝트 제거' }, '프로젝트'),
-    React.createElement(Chip, { closable: true, color: 'primary', 'aria-pressed': true, removeLabel: '선택 프로젝트 제거' }, '선택 프로젝트'),
+    React.createElement(Chip, { closable: true, color: 'primary', onClick() {}, closeLabel: '프로젝트 제거' }, '프로젝트'),
+    React.createElement(Chip, { closable: true, color: 'primary', 'aria-pressed': true, closeLabel: '선택 프로젝트 제거' }, '선택 프로젝트'),
     React.createElement(Chip, { color: 'primary', 'aria-pressed': true }, '선택'),
     React.createElement(Chip, { disabled: true, color: 'primary' }, '비활성'),
-    React.createElement(Chip, { closable: true, disabled: true, color: 'primary', removeLabel: '비활성 제거' }, '비활성 태그'),
+    React.createElement(Chip, { closable: true, disabled: true, color: 'primary', closeLabel: '비활성 제거' }, '비활성 태그'),
   ));
   const container = page.locator('#components');
   await container.evaluate((element, { markup, theme }) => {
@@ -119,9 +119,9 @@ test('Chip hover shows a border on enabled unpressed actions and a background on
     await page.mouse.move(0, 0);
     const { shadow, ...before } = await appearance(chip);
     const targetBefore = await appearance(target);
-    const color = await chip.evaluate(element => getComputedStyle(element).getPropertyValue('--chip-border-hover').trim());
+    const color = await chip.evaluate(element => getComputedStyle(element).getPropertyValue('--_chip-border-hover').trim());
     await target.hover();
-    await expect(chip).toHaveCSS('--chip-border', color);
+    await expect(chip).toHaveCSS('--_chip-border', color);
     const { shadow: hoveredShadow, ...after } = await appearance(chip);
     expect(hoveredShadow).not.toBe(shadow);
     expect(after).toEqual(before);
@@ -186,7 +186,7 @@ test('pressed styles apply to ordinary Chip buttons while closable Chip keeps it
   await setup(page);
   const markup = renderToStaticMarkup(React.createElement(React.Fragment, null,
     ...Object.keys(palette).map(color => React.createElement(Chip, { key: color, color, 'aria-pressed': true }, color)),
-    React.createElement(Chip, { closable: true, color:'primary', 'aria-pressed': true, removeLabel:'프로젝트 제거' }, '프로젝트'),
+    React.createElement(Chip, { closable: true, color:'primary', 'aria-pressed': true, closeLabel:'프로젝트 제거' }, '프로젝트'),
     React.createElement(Chip, { disabled: true, color:'primary', 'aria-pressed': true }, '비활성'),
   ));
   const container = page.locator('#components');
@@ -220,15 +220,6 @@ test('pressed styles apply to ordinary Chip buttons while closable Chip keeps it
   await expect(disabled).toHaveAttribute('aria-pressed', 'true');
   await expect(disabled).toHaveCSS('background-color', await tokenColor('--surface-disabled'));
   await expect(disabled).toHaveCSS('color', await tokenColor('--text-disabled'));
-});
-
-test('document reset is an explicit opt-in for applications adopting the whole system', async ({ page }) => {
-  await setup(page);
-  await page.addStyleTag({ url: '/packages/react/dist/reset.css' });
-  await addPackageStyles(page);
-  await expect(page.locator('html')).toHaveCSS('font-size', '14px');
-  await expect(page.locator('#host a')).toHaveCSS('text-decoration-line', 'none');
-  await expect(page.locator('#host h1')).toHaveCSS('margin-top', '0px');
 });
 
 for (const variant of ['default', 'divided']) {
@@ -293,7 +284,7 @@ test('Tabs use shared control sizing and orientation styles with only package CS
   ];
   const markup = renderToStaticMarkup(React.createElement(React.Fragment, null,
     ...['horizontal','vertical'].map(orientation => React.createElement(Tabs, {
-      key:orientation, orientation, label:orientation, items, onTabClose() {},
+      key:orientation, orientation, label:orientation, items, onClose() {},
     })),
   ));
   const container = page.locator('#components');

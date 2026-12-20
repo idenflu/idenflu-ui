@@ -1,0 +1,43 @@
+name: 기존 기능 개선
+type: Task
+description: 기존 동작, 문서, 개발 도구의 사용성이나 성능 개선을 제안합니다.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [기존 이슈](https://github.com/idenflu/idenflu-ui/issues)를 먼저 확인해 주세요. 제목에는 개선할 대상과 원하는 결과를 적어 주세요.
+        [관리 기준](https://github.com/idenflu/idenflu-ui/blob/main/docs/development/issue-management.md)에 따라 사이드바에서 Priority와 Effort를 지정합니다. 권한이 없으면 관리자가 보완합니다.
+  - type: textarea
+    id: problem
+    attributes:
+      label: 현재 불편한 점
+      description: 누가 어떤 일을 하다 겪는 문제인가요? 지금 쓰는 우회 방법이 있다면 알려 주세요.
+      placeholder: 연회색 배경으로 바꾸면 입력칸의 테두리가 흐려집니다.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 원하는 사용 흐름
+      description: 개선 후 사용자가 할 수 있어야 하는 일을 설명해 주세요.
+      placeholder: 배경을 바꿔도 입력칸의 테두리가 선명하고 복사한 CSS에서도 같은 색을 확인합니다.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 영향 범위와 호환성
+      description: 관련 컴포넌트나 문서, 유지할 동작, 소비 앱의 변경 여부를 적어 주세요.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 완료 기준
+      description: 사용자가 직접 확인할 수 있는 결과를 적어 주세요.
+      placeholder: |
+        - [ ] 배경을 초기화하면 입력칸 테두리도 처음 색으로 돌아옵니다.
+  - type: textarea
+    id: related
+    attributes:
+      label: 관련 자료와 선행 작업
+      description: 참고할 화면이나 코드, 먼저 해결할 이슈와 그 이유를 적어 주세요.

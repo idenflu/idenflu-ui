@@ -11,7 +11,7 @@ export const ButtonBasicDemos = () => {
       <Button onClick={() => console.log("저장 버튼을 눌렀습니다.")}>
         저장
       </Button>
-      <CodeBlock
+      <CodeBlock aria-label="기본 사용법 코드"
         code={`import { Button } from "@idenflu/idf-ui-react";
 
 <Button>저장</Button>`}

@@ -56,10 +56,10 @@ test('BadgeAnchor overlays dots and counts while the icon button handles focus a
 
   const countButton = section.getByRole('button', { name: /배송 알림/ });
   const countAnchor = section.locator('.idsBadgeAnchor-root').filter({ has: page.getByRole('button', { name: /배송 알림/ }) });
-  const count = countAnchor.locator('.idsBadge-rounded');
+  const count = countAnchor.locator('.idsBadge-pill');
   await expect(count).toHaveText('3');
   await expect(count).toHaveAttribute('aria-hidden', 'true');
-  const [anchorBox, single] = await boxesOf(countAnchor, ['.idsBadge-rounded']);
+  const [anchorBox, single] = await boxesOf(countAnchor, ['.idsBadge-pill']);
   expect(single.width).toBe(single.height);
   expect(single.y).toBeCloseTo(anchorBox.y - 2);
   expect(single.x + single.width).toBeCloseTo(anchorBox.x + anchorBox.width + 2);
@@ -93,8 +93,8 @@ test('Badge and Alert have separate navigation, demos and React examples', { tag
 
   if (isMobile) await page.getByRole('button', { name: '메뉴', exact: true }).click();
   const navigation = page.getByRole('navigation', { name: '문서 탐색' });
-  await expect(navigation.getByRole('link', { name: 'Badge', exact: true })).toHaveAttribute('href', '#/components/badge');
-  await navigation.getByRole('link', { name: 'Alert', exact: true }).click();
+  await expect(navigation.getByRole('treeitem', { name: 'Badge', exact: true })).toHaveAttribute('href', '#/components/badge');
+  await navigation.getByRole('treeitem', { name: 'Alert', exact: true }).click();
   await expect(page).toHaveURL(/components\/alert$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Alert' })).toBeVisible();
   await expect(page.getByRole('heading', { name: '배지 사이즈', exact: true })).toHaveCount(0);

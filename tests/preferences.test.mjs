@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { readDesignPrinciples } from '../site/scripts/design-principles.mjs';
 
 const source = await readFile(new URL('../site/preferences.js', import.meta.url), 'utf8');
 const storageKey = 'idenflu-ui-preferences-v1';
-const defaults = { fontSize: 14, lineHeight: 22, spacing: 100, controlHeight: 36, radius: 0, fontFamily: 'pretendard', codeHighlight: 'subtle' };
-const custom = { fontSize: 16, lineHeight: 26, spacing: 125, controlHeight: 44, radius: 6, fontFamily: 'pretendard', codeHighlight: 'subtle' };
+const defaults = { fontSize: 14, lineHeight: 22, spacing: 100, controlHeight: 36, radius: 0, fontFamily: 'pretendard', codeHighlight: 'default' };
+const custom = { fontSize: 16, lineHeight: 26, spacing: 125, controlHeight: 44, radius: 6, fontFamily: 'pretendard', codeHighlight: 'default' };
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
 function engine({ stored, values = new Map(), blocked = {}, forced = false } = {}) {
@@ -72,6 +73,19 @@ function engine({ stored, values = new Map(), blocked = {}, forced = false } = {
   };
 }
 
+test('Overview explains the same sizes as the preference defaults', async () => {
+  const { fontSize, lineHeight, controlHeight, radius } = engine().api.defaults;
+  const { foundations } = await readDesignPrinciples();
+  const dimensions = Object.fromEntries(foundations.items.map(({ term, body }) =>
+    [term, Array.from(body.matchAll(/\b(\d+)px/g), match => Number(match[1]))]));
+  assert.deepEqual(dimensions, {
+    Primary: [],
+    Typography: [fontSize, lineHeight],
+    'Control height': [controlHeight],
+    'Corner radius': [radius],
+  });
+});
+
 test('preference engine starts with defaults, returns copies and initializes once', () => {
   const app = engine();
   assert.deepEqual(plain(app.api.get()), defaults);
@@ -97,8 +111,20 @@ test('previous default snapshots adopt 36px without losing colors or custom size
   assert.deepEqual(plain(engine({stored:JSON.stringify(customized)}).api.get()), customized);
   previous.api.set({controlHeight:38});
   const record = previous.storage.get(storageKey);
-  assert.equal(JSON.parse(record).defaultsVersion, 2);
+  assert.equal(JSON.parse(record).defaultsVersion, 3);
   assert.equal(engine({stored:record}).api.get().controlHeight, 38);
+});
+
+test('records saved before version 3 move from the Subtle default to Default', () => {
+  const colors = {light:{'--primary':'#2255aa'}};
+  for (const defaultsVersion of [undefined, 2]) {
+    const stored = JSON.stringify({...custom, codeHighlight:'subtle', colors, defaultsVersion});
+    assert.deepEqual(plain(engine({stored}).api.get()), {...custom, codeHighlight:'default', colors});
+  }
+  assert.equal(engine({stored:JSON.stringify({...custom, codeHighlight:'vivid', defaultsVersion:2})}).api.get().codeHighlight, 'vivid');
+  const app = engine();
+  app.api.set({codeHighlight:'subtle'});
+  assert.equal(engine({stored:app.storage.get(storageKey)}).api.get().codeHighlight, 'subtle');
 });
 
 test('strict partial updates ignore invalid types, unknown keys and inherited values', () => {
@@ -120,13 +146,13 @@ test('font choices persist, export and synchronize while preserving sizes, color
   assert.equal(next.fontFamily, 'wanted-sans');
   assert.equal(next.fontSize, custom.fontSize);
   assert.equal(next.colors.light['--primary'], '#2255aa');
-  assert.match(app.styles.get('--font-family-body'), /^"Wanted Sans Variable", Pretendard,/);
-  assert.match(app.api.cssText(), /--font-family-body: "Wanted Sans Variable", Pretendard,/);
+  assert.match(app.styles.get('--font-family-body'), /^"Wanted Sans Variable", "Pretendard Variable",/);
+  assert.match(app.api.cssText(), /--font-family-body: "Wanted Sans Variable", "Pretendard Variable",/);
   const restored = engine({stored:app.storage.get(storageKey)});
   assert.deepEqual(plain(restored.api.get()), plain(next));
   restored.storageEvent({key:storageKey,newValue:JSON.stringify({fontFamily:'pretendard',fontSize:16})});
   assert.equal(restored.api.get().fontFamily, 'pretendard');
-  assert.match(restored.styles.get('--font-family-body'), /^Pretendard,/);
+  assert.match(restored.styles.get('--font-family-body'), /^"Pretendard Variable",/);
   app.api.reset();
   assert.equal(app.api.get().fontFamily, 'pretendard');
   assert.equal(app.styles.has('--font-family-body'), false);
@@ -184,7 +210,7 @@ test('successful updates apply CSS, persist exact state and return exportable cu
   }
   assert.equal(app.styles.has('--radius-control'), false, 'the replaced radius name is not applied');
   assert.doesNotMatch(app.api.cssText(), /--radius-control/, 'the copied CSS has no replaced radius alias');
-  assert.deepEqual(JSON.parse(app.storage.get(storageKey)), { ...custom, defaultsVersion: 2 });
+  assert.deepEqual(JSON.parse(app.storage.get(storageKey)), { ...custom, defaultsVersion: 3 });
   assert.deepEqual(app.events.at(-1), { type: 'preferenceschange', detail: { values: custom, saved: true, reason: 'set' } });
   assert.equal(app.styles.get('--unrelated-property'), 'keep');
 });
@@ -575,7 +601,8 @@ const themedRule = (css, theme, selector) => ruleBlocks(css).find(({selectors}) 
 test('a customized Danger routes readable status text to the danger Badge and field errors only', () => {
   const untouched = engine();
   untouched.api.set({colors:{light:{'--primary':'#2255aa'}}});
-  assert.doesNotMatch(untouched.rules, /idsBadge|idsField/, 'package status colors stay in place until Danger changes');
+  // A Primary edit only reaches the brand (primary) Badge; status Badges and field errors keep the package colors.
+  assert.doesNotMatch(untouched.rules, /idsBadge-(?:danger|info|success|warning)|idsField/, 'package status colors stay in place until Danger changes');
   for (const [theme, canvas] of [['light', null], ['light', '#fffdf5'], ['dark', null], ['dark', '#101010']]) {
     for (const danger of ['#f2a3a7', '#ffffff', '#000000', '#ffeb3b', '#777777']) {
       const app = engine();
@@ -604,6 +631,132 @@ test('a customized Danger routes readable status text to the danger Badge and fi
   assert.equal(themedRule(app.rules, 'light', '.idsBadge-fill.idsBadge-danger')['--text-on-color'], '#ffffff');
   app.api.set({colors:{light:{'--danger':null}}});
   assert.doesNotMatch(app.rules, /idsBadge|idsField/);
+});
+
+// #32: Badge info marks ongoing and informational states, primary is brand emphasis. A Primary edit
+// moves only the primary Badge and an Info edit only the info Badge, each with readable text.
+test('Primary and Info edits move their own Badge role with readable text', () => {
+  const blend = (from, to, amount) => '#' + from.slice(1).match(/../g).map((part, index) => {
+    const channel = parseInt(part, 16), target = parseInt(to.slice(1).match(/../g)[index], 16);
+    return Math.round(channel + (target - channel) * amount).toString(16).padStart(2, '0');
+  }).join('');
+  for (const [theme, canvas] of [['light', null], ['light', '#f5f5f5'], ['dark', null], ['dark', '#101010']]) {
+    const page = canvas || (theme === 'dark' ? '#1d1d1d' : '#ffffff');
+    for (const color of ['#6d28d9', '#b79cf2', '#ffeb3b', '#000000', '#777777', '#137d8d']) {
+      const label = `${theme} ${color} on ${page}`;
+      const brand = engine();
+      brand.theme(theme);
+      brand.api.set({colors:{[theme]:{'--primary':color, ...(canvas ? {'--canvas':canvas} : {})}}});
+      const primaryBadge = themedRule(brand.rules, theme, '.idsBadge-default.idsBadge-primary');
+      assert.equal(primaryBadge['--badge-bg'], blend(page, color, 0.14), `${label} primary tint is the selected surface`);
+      assert(measuredContrast(brand.styles.get('--text-accent'), primaryBadge['--badge-bg']) >= 4.5, `${label} primary badge text`);
+      const primaryFill = themedRule(brand.rules, theme, '.idsBadge-fill.idsBadge-primary');
+      assert(measuredContrast(primaryFill['--text-on-color'], color) >= 4.5, `${label} filled primary badge`);
+      assert.equal(themedRule(brand.rules, theme, '.idsBadge-default.idsBadge-info'), undefined, `${label} info badge keeps the package Info`);
+
+      const info = engine();
+      info.theme(theme);
+      info.api.set({colors:{[theme]:{'--info':color, ...(canvas ? {'--canvas':canvas} : {})}}});
+      const infoBadge = themedRule(info.rules, theme, '.idsBadge-default.idsBadge-info');
+      assert.equal(infoBadge['--badge-bg'], blend(page, color, 0.12), `${label} info tint`);
+      assert(measuredContrast(infoBadge['--badge-text'], infoBadge['--badge-bg']) >= 4.5, `${label} info badge text`);
+      assert(measuredContrast(infoBadge['--badge-text'], page) >= 4.5, `${label} info text on the page`);
+      const infoFill = themedRule(info.rules, theme, '.idsBadge-fill.idsBadge-info');
+      assert(measuredContrast(infoFill['--text-on-color'], color) >= 4.5, `${label} filled info badge`);
+      assert.equal(themedRule(info.rules, theme, '.idsBadge-default.idsBadge-primary'), undefined, `${label} primary badge keeps the brand`);
+      assert.equal([...info.styles.keys()].some(name => name.startsWith('--badge-primary')), false, 'no replaced Badge tokens');
+    }
+  }
+  const app = engine();
+  app.api.set({colors:{light:{'--primary':'#6d28d9','--info':'#137d8d'}}});
+  assert.match(app.api.cssText(), /:root\[data-theme="light"\] \.idsBadge-default\.idsBadge-primary \{/);
+  assert.match(app.api.cssText(), /:root\[data-theme="light"\] \.idsBadge-fill\.idsBadge-info \{/);
+  app.api.set({colors:{light:{'--primary':null}}});
+  assert.doesNotMatch(app.rules, /idsBadge-primary/, 'an individual reset removes the primary Badge rules');
+  assert.match(app.rules, /idsBadge-info/);
+  app.api.reset();
+  assert.doesNotMatch(app.rules, /idsBadge/);
+});
+
+// #37: fields fill with the Canvas and draw their boundary with Neutral steps. A custom Canvas moves
+// the boundary along those steps only when the default step falls under 3:1 (before rounding), through
+// the package's internal field steps so --field-border(-hover), the filter row and the cell editor keep theirs.
+const colorCss = await readFile(new URL('../packages/react/src/styles/colors.css', import.meta.url), 'utf8');
+const neutral = Object.fromEntries([...colorCss.matchAll(/--color-neutral-(\d+): (#[0-9a-f]{6});/g)].map(([, step, color]) => [step, color]));
+test('the pre-render Canvas calculation uses the current package Neutral steps', () => {
+  const palette = source.match(/const neutralSteps = Object.freeze\((\[[^;]+\])\);/)[1];
+  assert.deepEqual(Object.fromEntries(JSON.parse(palette.replace(/,\s*\]$/, ']'))), neutral);
+});
+const neutralHex = value => neutral[value?.match(/^var\(--color-neutral-(\d+)\)$/)?.[1]];
+test('a custom Canvas moves the field boundary along the Neutral steps only below 3:1', () => {
+  const packageSteps = {light:{border:'#939393', hover:'#6b6b6b'}, dark:{border:'#797979', hover:'#9f9f9f'}};
+  // The default canvas and canvases that already keep 3:1 leave the package steps.
+  for (const [theme, colors] of [['light', {'--primary':'#6d28d9'}], ['light', {'--canvas':'#fffdf5'}], ['light', {'--canvas':'#000000'}], ['dark', {'--canvas':'#101010'}], ['dark', {'--canvas':'#ffffff'}]]) {
+    const app = engine();
+    app.theme(theme);
+    app.api.set({colors:{[theme]:colors}});
+    assert.equal(app.styles.has('--_field-border'), false, `${theme} ${JSON.stringify(colors)} keeps the package boundary`);
+    if (theme === 'dark' && colors['--canvas'] === '#ffffff') {
+      // The normal step passes on white, but Neutral 400 on hover only reaches 2.65:1.
+      assert.equal(app.styles.get('--_field-border-hover'), 'var(--color-neutral-700)');
+      assert.doesNotMatch(app.api.cssText(), /--_field-border:/);
+    } else {
+      assert.equal(app.styles.has('--_field-border-hover'), false);
+      assert.doesNotMatch(app.api.cssText(), /--_field-border/);
+    }
+  }
+  // The #F5F5F5 canvas from the issue moves the light boundary from Neutral 450 (2.82:1) to 500.
+  const issue = engine();
+  issue.api.set({colors:{light:{'--canvas':'#f5f5f5'}}});
+  assert(measuredContrast('#939393', '#f5f5f5') < 3);
+  assert.equal(issue.styles.get('--_field-border'), 'var(--color-neutral-500)');
+  assert.equal(issue.styles.get('--_field-border-hover'), 'var(--color-neutral-650)');
+  for (const theme of ['light', 'dark']) {
+    for (const canvas of ['#f5f5f5', '#eeeeee', '#dddddd', '#cccccc', '#bbbbbb', '#999999', '#777777', '#555555', '#3a3a3a', '#2a2a2a', '#101010', '#fff4e5', '#e8eefc']) {
+      const app = engine();
+      app.theme(theme);
+      app.api.set({colors:{[theme]:{'--canvas':canvas}}});
+      const border = neutralHex(app.styles.get('--_field-border')) || packageSteps[theme].border;
+      const hover = neutralHex(app.styles.get('--_field-border-hover')) || packageSteps[theme].hover;
+      const label = `${theme} canvas ${canvas}: border ${border}`;
+      const ratio = measuredContrast(border, canvas);
+      assert(ratio >= 3, `${label} = ${ratio.toFixed(2)}:1`);
+      assert(measuredContrast(hover, canvas) >= 3 && hover !== border, `${label} hover ${hover}`);
+      assert.equal(app.styles.has('--_field-border'), measuredContrast(packageSteps[theme].border, canvas) < 3, `${label} moves only when the package step fails`);
+      if (app.styles.has('--_field-border')) {
+        assert(measuredContrast(hover, canvas) >= ratio, `${label} hover ${hover} stays further from the canvas`);
+        // The first step that reaches 3:1, not the strongest one.
+        const steps = Object.values(neutral);
+        const previous = steps[steps.indexOf(border) - Math.sign(steps.indexOf(border) - steps.indexOf(packageSteps[theme].border))];
+        if (previous !== packageSteps[theme].border) assert(measuredContrast(previous, canvas) < 3, `${label} is the nearest passing step`);
+      }
+      // Public field tokens stay with the app, and the filter row's on-surface step is untouched.
+      for (const property of ['--field-border', '--field-border-hover', '--_field-border-on-surface']) assert.equal(app.styles.has(property), false, `${label} ${property}`);
+    }
+  }
+});
+
+test('the field boundary correction is theme-scoped, exports with the colors and clears with resets', () => {
+  const app = engine();
+  app.api.set({colors:{light:{'--canvas':'#f5f5f5'}, dark:{'--canvas':'#3a3a3a'}}});
+  const blocks = ruleBlocks(app.api.cssText());
+  const light = blocks.find(({selectors}) => selectors.includes(':root[data-theme="light"]') && selectors.length === 2)?.values;
+  const dark = blocks.find(({selectors}) => selectors.length === 1 && selectors[0] === ':root[data-theme="dark"]')?.values;
+  assert.equal(light['--_field-border'], 'var(--color-neutral-500)');
+  assert.equal(dark['--_field-border'], 'var(--color-neutral-500)', 'dark #3a3a3a moves Neutral 550 one step lighter');
+  assert.equal(dark['--_field-border-hover'], 'var(--color-neutral-350)');
+  assert.equal(app.styles.get('--_field-border-hover'), 'var(--color-neutral-650)', 'the light page applies its own steps');
+  app.theme('dark');
+  assert.equal(app.styles.get('--_field-border-hover'), 'var(--color-neutral-350)');
+  const hydrated = engine({stored:app.storage.get(storageKey)});
+  assert.equal(hydrated.styles.get('--_field-border'), 'var(--color-neutral-500)', 'stored canvases restore the boundary');
+  app.api.set({colors:{dark:{'--canvas':null}}});
+  assert.equal(app.styles.has('--_field-border'), false, 'resetting the Canvas restores the package boundary');
+  app.theme('light');
+  assert.equal(app.styles.get('--_field-border'), 'var(--color-neutral-500)', 'the other theme keeps its correction');
+  app.api.reset();
+  assert.equal(app.styles.has('--_field-border'), false);
+  assert.doesNotMatch(app.api.cssText(), /--_field-border/);
 });
 
 test('scoped Button rules match the copied CSS, hydrate, synchronize, reset and pause in forced colors', () => {
@@ -661,7 +814,7 @@ test('a custom Primary moves the shared --focus in each theme, resets and pauses
     app.api.reset();
     assert.equal(app.styles.has('--focus'), false, 'reset removes the focus override');
     assert.doesNotMatch(app.api.cssText(), /--focus:/);
-    const record = JSON.stringify({ ...defaults, colors:{[theme]:{'--primary':'#6d28d9'}}, defaultsVersion:2 });
+    const record = JSON.stringify({ ...defaults, colors:{[theme]:{'--primary':'#6d28d9'}}, defaultsVersion:3 });
     const forced = engine({stored:record, forced:true});
     forced.theme(theme);
     assert.equal(forced.styles.has('--focus'), false, 'system colors keep Highlight in forced-colors mode');
@@ -681,5 +834,5 @@ test('code highlighting validates values, persists off and restores the docs sit
   }
   app.storageEvent({key:storageKey, newValue:JSON.stringify({codeHighlight:'vivid'})});
   assert.equal(app.api.get().codeHighlight, 'vivid');
-  assert.equal(app.api.reset().codeHighlight, 'subtle');
+  assert.equal(app.api.reset().codeHighlight, 'default');
 });

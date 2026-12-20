@@ -3,10 +3,12 @@ import { cva } from 'class-variance-authority';
 import { Icon } from '../icon/Icon';
 import { useClientLayoutEffect } from '../../shared/use-client-layout-effect';
 import { useValue } from '../../shared/use-value';
+import { useLocale } from '../locale/LocaleProvider';
+import type { Size } from '../../shared/types';
 
 export interface TabOption { value: string; label: React.ReactNode; content: React.ReactNode; disabled?: boolean; closable?: boolean; closeLabel?: string }
 
-export interface TabsProps { items: readonly TabOption[]; label: string; value?: string; defaultValue?: string; onValueChange?: (value: string) => void; onTabClose?: (value: string) => void; orientation?: 'horizontal' | 'vertical'; className?: string }
+export interface TabsProps { items: readonly TabOption[]; label: string; value?: string; defaultValue?: string; onValueChange?: (value: string) => void; /** Called with the value of a closable tab the user closes. The caller removes it from items. */ onClose?: (value: string) => void; orientation?: 'horizontal' | 'vertical'; /** Tab height: sm, md or lg. Defaults to md. */ size?: Size; className?: string }
 
 const tabsClasses = cva('idsTabs-root', {
   variants: {
@@ -17,7 +19,7 @@ const tabsClasses = cva('idsTabs-root', {
   },
 });
 
-export function Tabs({items, label, value, defaultValue, onValueChange, onTabClose, orientation = 'horizontal', className}: TabsProps) {
+export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({items, label, value, defaultValue, onValueChange, onClose, orientation = 'horizontal', size = 'md', className}, ref) {
   const first = items.find(item => !item.disabled)?.value ?? '';
   const [current, setCurrent] = useValue(value, defaultValue ?? first, onValueChange);
   const id = React.useId();
@@ -37,13 +39,13 @@ export function Tabs({items, label, value, defaultValue, onValueChange, onTabClo
   }, [items, selected]);
   const closeTab = (index: number) => {
     const item = items[index];
-    if (!item.closable || item.disabled || !onTabClose) return;
+    if (!item.closable || item.disabled || !onClose) return;
     pendingClose.current = item.value;
     if (item.value === selected) {
       const next = [...items.slice(0,index)].reverse().find(item => !item.disabled) ?? items.slice(index+1).find(item => !item.disabled);
       if (next) setCurrent(next.value);
     }
-    onTabClose(item.value);
+    onClose(item.value);
   };
   React.useEffect(() => {
     if (pendingClose.current && !items.some(item => item.value === pendingClose.current)) {
@@ -74,7 +76,7 @@ export function Tabs({items, label, value, defaultValue, onValueChange, onTabClo
     return () => { observer?.disconnect(); win?.removeEventListener('resize', reveal); };
   }, [itemStructure, selected, orientation]);
   const onKeyDown = (event: React.KeyboardEvent, index: number) => {
-    if (event.key === 'Delete' && items[index].closable && onTabClose) { event.preventDefault(); closeTab(index); return; }
+    if (event.key === 'Delete' && items[index].closable && onClose) { event.preventDefault(); closeTab(index); return; }
     const nextKey = orientation === 'horizontal' ? 'ArrowRight' : 'ArrowDown';
     const previousKey = orientation === 'horizontal' ? 'ArrowLeft' : 'ArrowUp';
     if (![nextKey, previousKey, 'Home', 'End'].includes(event.key)) return;
@@ -87,9 +89,10 @@ export function Tabs({items, label, value, defaultValue, onValueChange, onTabClo
     pendingKeyboardFocus.current = items[target].value;
     setCurrent(items[target].value);
   };
-  const closeName = (item: TabOption) => item.closeLabel || (typeof item.label === 'string' ? `${item.label} 탭 닫기` : '탭 닫기');
+  const text = useLocale().messages.tabs;
+  const closeName = (item: TabOption) => item.closeLabel || (typeof item.label === 'string' ? text.close(item.label) : text.closeUnnamed);
   const closeHint = `${id}-close-hint`;
-  const closableItems = onTabClose ? items.flatMap((item, index) => item.closable ? [{ item, index }] : []) : [];
+  const closableItems = onClose ? items.flatMap((item, index) => item.closable ? [{ item, index }] : []) : [];
   const closeKeys = JSON.stringify(closableItems.map(({ item }) => item.value));
   const placeCloses = React.useRef(() => {});
   // Each slot follows its tab so the close button sits at the tab's end while staying outside the tablist.
@@ -175,16 +178,16 @@ export function Tabs({items, label, value, defaultValue, onValueChange, onTabClo
   useClientLayoutEffect(() => { placeCloses.current(); });
   const hoverClose = (index: number, hovered: boolean) => closeRefs.current[index]?.toggleAttribute('data-tab-hover', hovered);
   // A tablist may own only tabs, so each named close button is a sibling of the tablist placed over its tab's end.
-  return <div className={tabsClasses({ orientation, className })} data-orientation={orientation}><div ref={list} className="idsTabs-list" role="tablist" aria-label={label} aria-orientation={orientation}>
+  return <div ref={ref} className={tabsClasses({ orientation, className })} data-orientation={orientation}><div ref={list} className="idsTabs-list" role="tablist" aria-label={label} aria-orientation={orientation}>
     {items.map((item, index) => {
-      const closable = item.closable && !!onTabClose;
-      const tab = <button ref={node => { refs.current[index] = node; }} type="button" role="tab" className="idsControl idsTabs-tab" data-size="md" id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`} aria-selected={item.value === selected} aria-keyshortcuts={closable ? 'Delete' : undefined} aria-describedby={closable && !item.disabled ? closeHint : undefined} tabIndex={item.value === selected ? 0 : -1} disabled={item.disabled} onClick={() => setCurrent(item.value)} onKeyDown={event => onKeyDown(event, index)} onPointerEnter={closable ? () => hoverClose(index, true) : undefined} onPointerLeave={closable ? () => hoverClose(index, false) : undefined}>{item.label}</button>;
+      const closable = item.closable && !!onClose;
+      const tab = <button ref={node => { refs.current[index] = node; }} type="button" role="tab" className="idsControl idsTabs-tab" data-size={size} id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`} aria-selected={item.value === selected} aria-keyshortcuts={closable ? 'Delete' : undefined} aria-describedby={closable && !item.disabled ? closeHint : undefined} tabIndex={item.value === selected ? 0 : -1} disabled={item.disabled} onClick={() => setCurrent(item.value)} onKeyDown={event => onKeyDown(event, index)} onPointerEnter={closable ? () => hoverClose(index, true) : undefined} onPointerLeave={closable ? () => hoverClose(index, false) : undefined}>{item.label}</button>;
       return closable ? <div className="idsTabs-item" key={item.value}>{tab}</div> : <React.Fragment key={item.value}>{tab}</React.Fragment>;
     })}
-  </div>{closableItems.length > 0 && <div ref={closeLayer} className="idsTabs-closeLayer" role="group" aria-label={`${label} 탭 닫기`}>
-    <span id={closeHint} hidden>Delete 키로 탭을 닫을 수 있습니다.</span>
+  </div>{closableItems.length > 0 && <div ref={closeLayer} className="idsTabs-closeLayer" role="group" aria-label={text.closeGroup(label)}>
+    <span id={closeHint} hidden>{text.closeHint}</span>
     {closableItems.map(({ item, index }) => <span key={item.value} className="idsTabs-closeSlot" data-tab-index={index}>
       <button ref={node => { closeRefs.current[index] = node; }} type="button" className="idsTabs-close" tabIndex={-1} disabled={item.disabled} aria-label={closeName(item)} data-selected={item.value === selected ? '' : undefined} onMouseDown={event => event.preventDefault()} onClick={() => closeTab(index)}><Icon name="x" /></button>
     </span>)}
   </div>}{items.map((item, index) => <div key={item.value} className="idsTabs-panel" role="tabpanel" id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`} hidden={item.value !== selected} tabIndex={0}>{item.content}</div>)}</div>;
-}
+});

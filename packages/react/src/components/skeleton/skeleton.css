@@ -3,18 +3,18 @@
   background: var(--surface-pressed);
 }
 
-/* Variant */
+/* Shape */
 
-.idsSkeleton-rectangular {
+.idsSkeleton-square {
   border-radius: 0;
-}
-
-.idsSkeleton-circular {
-  border-radius: 50%;
 }
 
 .idsSkeleton-rounded {
   border-radius: 4px;
+}
+
+.idsSkeleton-circle {
+  border-radius: 50%;
 }
 
 /* Animation */

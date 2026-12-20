@@ -89,6 +89,17 @@
     }
   }
 
+  /* The grid measures its viewport and releases pinning while sticky columns leave no room. */
+  &[data-pinning="released"] .idsDataGrid-table {
+    & tbody :is(.idsDataGrid-pinned, .idsDataGrid-selectCell) {
+      position: static;
+    }
+
+    & thead :is(.idsDataGrid-pinned, .idsDataGrid-selectCell) {
+      inset-inline-start: auto !important;
+    }
+  }
+
   & :is(.idsDataGrid-pinned, .idsDataGrid-selectCell) {
     position: sticky;
     z-index: 1;
@@ -115,6 +126,9 @@
   }
 
   & .idsDataGrid-filterRow > td {
+    /* Filter fields sit on the gray surface, so their boundary moves one step darker. */
+    --_field-border: var(--_field-border-on-surface);
+
     position: sticky;
     top: var(--data-grid-header-height);
     z-index: 2;
@@ -279,8 +293,29 @@
     font-size: var(--font-size-caption);
   }
 
+  /*
+   * Each column row is one label that fills the popover width, so the box, the
+   * name and the space after the name all toggle the column once. The row tint
+   * reaches a little into the popover padding while the text stays aligned with
+   * the title. The last visible column is disabled and gets no tint.
+   */
+  & > .idsSelection {
+    display: grid;
+  }
+
   & .idsSelection-label {
     min-block-size: 32px;
+    margin-inline: calc(var(--space-02) * -1);
+    padding-inline: var(--space-02);
+    border-radius: var(--control-radius);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &
+      .idsSelection:has(.idsSelection-input:enabled)
+      .idsSelection-label:hover {
+      background: var(--surface-hover);
+    }
   }
 }
 
@@ -344,9 +379,23 @@
   max-width: 100%;
   overflow: auto;
   border-block: 1px solid var(--border);
+  /* Keep the shade off pinned cells, and the keyboard target beyond the shade. */
+  --_table-scroll-start-inset: var(--_data-grid-pinned-width, 0px);
+  --_table-scroll-layer: 5;
+  scroll-padding-inline-start: calc(var(--_table-scroll-start-inset) + var(--_table-scroll-shade) + var(--_table-scroll-ring));
+
+  .idsDataGrid-root[data-pinning="released"] > .idsDataGrid-viewport > & {
+    --_table-scroll-start-inset: 0px;
+  }
+
+  @media (max-width: 600px) {
+    --_table-scroll-start-inset: 0px;
+  }
 
   &:focus-visible {
-    outline: none;
+    /* The transparent outline shows in forced colors, which drop box-shadow. */
+    outline: 2px solid transparent;
+    outline-offset: -2px;
     box-shadow: inset 0 0 0 2px var(--focus);
   }
 
@@ -394,7 +443,9 @@
   }
 
   &:focus-visible {
-    outline: none;
+    /* The transparent outline shows in forced colors, which drop box-shadow. */
+    outline: 2px solid transparent;
+    outline-offset: -2px;
     box-shadow: inset 0 0 0 2px var(--focus);
   }
 
@@ -534,7 +585,16 @@
   color: var(--text-secondary);
 }
 
+/*
+ * The editor stays on the row hover, keyboard focus and selected backgrounds
+ * while focus moves to save or cancel, so its boundary moves one step further
+ * from them: light Neutral 550 keeps 3.48:1 on the selected hover row and dark
+ * Neutral 500 keeps 3.46:1 on the row hover. Field hover still moves past it,
+ * and --field-border(-hover) still win.
+ */
 .idsDataGrid-editor {
+  --_field-border: var(--color-neutral-550);
+
   display: flex;
   flex-wrap: wrap;
   align-items: start;
@@ -546,6 +606,10 @@
     box-sizing: border-box;
     min-width: 0;
   }
+}
+
+:where([data-theme="dark"]) .idsDataGrid-editor {
+  --_field-border: var(--color-neutral-500);
 }
 
 .idsDataGrid-editorControls {

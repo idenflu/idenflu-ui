@@ -13,6 +13,12 @@ const menu = routes.filter(item => !/^patterns\/(layout|page)\//.test(item.route
 const found = query => searchDocuments(menu, query).map(item => item.route);
 const formPatterns = menu.filter(item => item.group === 'Patterns / Form').map(item => item.route);
 
+test('design principles and philosophy searches lead to Overview', () => {
+  for (const query of ['디자인 철학', '디자인 원칙', '명료함', 'design principles']) {
+    assert.equal(found(query)[0], 'overview', query);
+  }
+});
+
 test('Korean font words and their English name find Typography first', () => {
   for (const query of ['폰트', '글꼴', '타이포그래피', 'typography', 'Typography']) {
     assert.deepEqual(found(query), ['foundations/typography'], query);
@@ -22,7 +28,7 @@ test('Korean font words and their English name find Typography first', () => {
 test('dark mode and token words find the related foundation documents', () => {
   assert.deepEqual(found('다크'), ['foundations/colors']);
   assert.deepEqual(found('색상 토큰'), ['foundations/colors']);
-  assert.deepEqual(found('토큰'), ['foundations/colors', 'foundations/typography', 'foundations/sizes']);
+  assert.deepEqual(found('토큰'), ['foundations/colors', 'foundations/typography', 'foundations/spacing', 'foundations/sizes', 'foundations/tokens']);
   assert.deepEqual(found('기초 스타일'), menu.filter(item => item.group === 'Foundations').map(item => item.route));
 });
 
@@ -57,4 +63,19 @@ test('results are unique menu documents, so the count equals the listed links', 
     assert.equal(new Set(results).size, results.length, query);
     assert.ok(results.every(route => menu.some(item => item.route === route)), query);
   }
+});
+
+test('every exported component and hook name finds a document', async () => {
+  const {packageRoot} = await import('../scripts/runtime.mjs');
+  const declarations = await readFile(new URL(`file://${packageRoot}/dist/index.d.ts`), 'utf8');
+  const names = new Set([...declarations.matchAll(/^export (?:declare )?(?:const|function) ((?:[A-Z]|use[A-Z])\w*)/gm)].map(match => match[1]));
+  for (const block of declarations.matchAll(/^export \{([^}]+)\}/gm)) {
+    for (const item of block[1].split(',')) {
+      const name = item.trim().split(/\s+as\s+/).pop();
+      if (name && !name.startsWith('type ') && /^(?:[A-Z]|use[A-Z])/.test(name)) names.add(name);
+    }
+  }
+  assert.ok(names.has('MultiSelect') && names.has('useDataState'), 'expected component and hook exports');
+  const missing = [...names].filter(name => !/^(?:[A-Z_]+|.*(?:Context|Props))$/.test(name) && !found(name).length);
+  assert.deepEqual(missing, []);
 });

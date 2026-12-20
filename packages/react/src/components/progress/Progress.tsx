@@ -1,12 +1,15 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
-import { classes } from "../../shared/classes";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 
+/*
+ * The default fill is the Info status color, so uploads and steps keep their color
+ * when an app changes its brand. primary opts a progress into the brand steps.
+ */
 export interface ProgressProps
-  extends React.ProgressHTMLAttributes<HTMLProgressElement> {
+  extends Omit<React.ProgressHTMLAttributes<HTMLProgressElement>, "color"> {
   thickness?: "thin" | "normal" | "thick";
-  variant?: "primary" | "success" | "warning" | "danger";
+  color?: "info" | "primary" | "success" | "warning" | "danger";
 }
 
 const progressClasses = cva("idsProgress-root", {
@@ -16,8 +19,9 @@ const progressClasses = cva("idsProgress-root", {
       normal: null,
       thick: "idsProgress-thick",
     },
-    variant: {
-      primary: null,
+    color: {
+      info: null,
+      primary: "idsProgress-primary",
       success: "idsProgress-success",
       warning: "idsProgress-warning",
       danger: "idsProgress-danger",
@@ -27,7 +31,7 @@ const progressClasses = cva("idsProgress-root", {
 
 export const Progress = React.forwardRef<HTMLProgressElement, ProgressProps>(
   function Progress(
-    { thickness = "normal", variant = "primary", className, ...props },
+    { thickness = "normal", color = "info", className, ...props },
     ref
   ) {
     const progressRef = React.useRef<HTMLProgressElement>(null);
@@ -57,37 +61,41 @@ export const Progress = React.forwardRef<HTMLProgressElement, ProgressProps>(
       <progress
         {...props}
         ref={progressRef}
-        className={progressClasses({ thickness, variant, className })}
+        className={progressClasses({ thickness, color, className })}
       />
     );
   }
 );
 
 export interface CircleProgressProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "color"> {
   value: number;
   max?: number;
   label: string;
-  variant?: "primary" | "success";
+  color?: "info" | "primary" | "success";
 }
 
 const circleProgressClasses = cva("idsCircleProgress-root", {
   variants: {
-    variant: {
-      primary: null,
+    color: {
+      info: null,
+      primary: "idsCircleProgress-primary",
       success: "idsCircleProgress-success",
     },
   },
 });
 
-export const CircleProgress = ({
+export const CircleProgress = React.forwardRef<
+  HTMLDivElement,
+  CircleProgressProps
+>(function CircleProgress({
   value,
   max = 100,
   label,
-  variant = "primary",
+  color = "info",
   className,
   ...props
-}: CircleProgressProps) => {
+}, ref) {
   const safeMax = Number.isFinite(max) && max > 0 ? max : 100;
   const safeValue = Number.isFinite(value)
     ? Math.min(safeMax, Math.max(0, value))
@@ -97,7 +105,8 @@ export const CircleProgress = ({
   return (
     <div
       {...props}
-      className={circleProgressClasses({ variant, className })}
+      ref={ref}
+      className={circleProgressClasses({ color, className })}
       role="progressbar"
       aria-label={label}
       aria-valuemin={0}
@@ -130,22 +139,36 @@ export const CircleProgress = ({
       </span>
     </div>
   );
-};
+});
 
 export interface SegmentedProgressProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "color"> {
   value: number;
   total: number;
   label: string;
+  color?: "info" | "primary";
 }
 
-export const SegmentedProgress = ({
+const segmentedProgressClasses = cva("idsSegmentedProgress-root", {
+  variants: {
+    color: {
+      info: null,
+      primary: "idsSegmentedProgress-primary",
+    },
+  },
+});
+
+export const SegmentedProgress = React.forwardRef<
+  HTMLDivElement,
+  SegmentedProgressProps
+>(function SegmentedProgress({
   value,
   total,
   label,
+  color = "info",
   className,
   ...props
-}: SegmentedProgressProps) => {
+}, ref) {
   const count = Number.isFinite(total) ? Math.max(1, Math.floor(total)) : 1;
   const current = Number.isFinite(value)
     ? Math.min(count, Math.max(0, Math.floor(value)))
@@ -154,7 +177,8 @@ export const SegmentedProgress = ({
   return (
     <div
       {...props}
-      className={cva("idsSegmentedProgress-root")({ className })}
+      ref={ref}
+      className={segmentedProgressClasses({ color, className })}
       style={{
         ...props.style,
         gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))`,
@@ -175,4 +199,4 @@ export const SegmentedProgress = ({
       ))}
     </div>
   );
-};
+});

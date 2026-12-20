@@ -4,14 +4,15 @@ test('Patterns restores the nested Form menu and omits Layout and Page', {tag:'@
   await page.goto('/index.html#/patterns/form/basic');
   if (isMobile) await page.getByRole('button',{name:'메뉴',exact:true}).click();
   const nav = page.locator('#site-nav');
-  const patterns = nav.locator('summary').filter({hasText:/^Patterns$/}).locator('..');
-  await expect(patterns).toHaveAttribute('open','');
-  const form = patterns.locator('summary').filter({hasText:/^Form$/}).locator('..');
-  await expect(form).toHaveAttribute('open','');
-  await expect(form.getByRole('link')).toHaveCount(8);
+  const patterns = nav.getByRole('treeitem',{name:'Patterns',exact:true});
+  await expect(patterns).toHaveAttribute('aria-expanded','true');
+  const formItem = nav.getByRole('treeitem',{name:'Form',exact:true});
+  await expect(formItem).toHaveAttribute('aria-expanded','true');
+  const form = nav.locator('.idsTree-summary').filter({hasText:/^Form$/}).locator('..');
+  await expect(form.locator('a.idsTree-item')).toHaveCount(8);
   await expect(nav.locator('a[href*="patterns/layout/"]')).toHaveCount(0);
   await expect(nav.locator('a[href*="patterns/page/"]')).toHaveCount(0);
-  await form.getByRole('link',{name:'비밀번호 변경',exact:true}).click();
+  await form.getByRole('treeitem',{name:'비밀번호 변경',exact:true}).click();
   await expect(page).toHaveURL(/patterns\/form\/password$/);
   await expect(page.getByRole('heading',{level:1})).toBeFocused();
 });
@@ -19,11 +20,19 @@ test('Patterns restores the nested Form menu and omits Layout and Page', {tag:'@
 test('notification preferences validate groups and reset choices and Select state', async ({page}) => {
   await page.goto('/index.html#/patterns/form/preferences');
   await page.getByRole('button',{name:'설정 확인',exact:true}).click();
-  const channel = page.getByRole('group',{name:'알림 채널 필수',exact:true});
-  const contact = page.getByRole('group',{name:'선호 연락 방법 필수',exact:true});
+  // CheckboxGroup and RadioGroup name the group with the title alone and link the
+  // required mark and the error to the group.
+  const channel = page.getByRole('group',{name:'알림 채널',exact:true});
+  const contact = page.getByRole('radiogroup',{name:'선호 연락 방법',exact:true});
+  await expect(channel).toHaveAttribute('aria-invalid','true');
+  await expect(channel).toHaveAccessibleDescription('필수 알림 채널을 하나 이상 선택해주세요.');
+  await expect(contact).toHaveAttribute('aria-required','true');
+  await expect(contact).toHaveAccessibleDescription('연락 방법을 선택해주세요.');
   await expect(channel.getByRole('checkbox',{name:'이메일',exact:true})).toBeFocused();
   await channel.getByRole('checkbox',{name:'이메일',exact:true}).check();
   await contact.getByRole('radio',{name:'이메일',exact:true}).check();
+  await expect(channel).not.toHaveAttribute('aria-invalid','true');
+  await expect(contact).not.toHaveAttribute('aria-invalid','true');
   const timezone = page.getByRole('combobox',{name:/^시간대:/});
   await timezone.click(); await page.getByRole('option',{name:'런던',exact:true}).click();
   await page.getByRole('switch',{name:'주간 요약 받기',exact:true}).uncheck();
@@ -164,6 +173,59 @@ test('data patterns distinguish loading, error, empty and filtered results and i
   await expect(region).toHaveAttribute('data-state','success'); await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
+test('composed data states keep keyboard focus after search reset, retry and loading sample data', async ({page}) => {
+  await page.goto('/index.html#/patterns/data-states');
+  const region = page.locator('.react-pattern-state[data-state]');
+  const search = page.getByRole('searchbox',{name:'프로젝트 검색',exact:true});
+  const results = page.getByRole('region',{name:'프로젝트 조회 결과',exact:true});
+  const activeFollows = locator => locator.evaluate(element => {
+    const active = document.activeElement;
+    return !!active && active !== document.body && !!(element.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  const pressPanelButton = async name => {
+    const button = region.getByRole('button',{name,exact:true});
+    await button.focus();
+    await page.keyboard.press('Enter');
+  };
+
+  await search.fill('zzzcodex');
+  await expect(region).toHaveAttribute('data-state','no-results');
+  await pressPanelButton('검색 초기화');
+  await expect(search).toHaveValue('');
+  await expect(search).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(results).toBeFocused();
+
+  for (const [start, name] of [['조회 실패','다시 시도'], ['빈 목록','예제 데이터 불러오기']]) {
+    await page.getByRole('button',{name:start,exact:true}).click();
+    await expect(region.getByRole('button',{name,exact:true})).toBeVisible();
+    await pressPanelButton(name);
+    await expect(region).toHaveAttribute('data-state','success');
+    await expect(results, `${name} 후 결과 영역`).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(search).toBeFocused();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect.poll(() => activeFollows(results), `${name} 후 다음 Tab`).toBe(true);
+  }
+
+  // Focus moved while the request runs stays where the user put it.
+  await page.getByRole('button',{name:'조회 실패',exact:true}).click();
+  await expect(region).toHaveAttribute('data-state','error');
+  await pressPanelButton('다시 시도');
+  await page.keyboard.press('Tab');
+  const moved = await page.evaluate(() => {
+    const active = document.activeElement;
+    active?.setAttribute('data-test-moved-focus','');
+    return active === document.body ? 'body' : active?.tagName;
+  });
+  expect(moved).not.toBe('body');
+  await expect(region).toHaveAttribute('data-state','success');
+  await page.waitForTimeout(100);
+  await expect(page.locator('[data-test-moved-focus]')).toBeFocused();
+  await expect(results).not.toBeFocused();
+});
+
 test('DataState component example matches public field and button styles and keeps one action through each state', {tag:'@theme'}, async ({page}) => {
   await page.goto('/index.html#/patterns/data-states');
   const section = page.locator('#data-state-component');
@@ -229,6 +291,34 @@ test('DataState component example matches public field and button styles and kee
   await expect(root).toHaveAttribute('data-state','empty');
   await expect(action).toHaveText('목록 불러오기');
   await expect(page.locator('.react-pattern-state[data-state]')).toHaveAttribute('data-state','success');
+});
+
+test('DataState search follows a controlled query from the page state', async ({page}) => {
+  await page.goto('/index.html#/patterns/data-states');
+  const section = page.locator('#data-state-query');
+  const root = section.locator('.idsDataState-root');
+  const search = section.getByRole('searchbox',{name:'팀원 검색',exact:true});
+  const status = root.locator('p[role="status"]');
+  const team = name => section.getByRole('group',{name:'팀 바로 찾기',exact:true}).getByRole('button',{name,exact:true});
+  const appQuery = section.getByText(/^앱 상태의 검색어:/);
+  await expect(search).toHaveValue('개발');
+  await expect(status).toHaveText('2개 항목을 표시합니다.');
+  await expect(team('개발')).toHaveAttribute('aria-pressed','true');
+
+  await team('디자인').click();
+  await expect(search).toHaveValue('디자인');
+  await expect(root.getByRole('listitem')).toHaveText(['김하늘 · 디자인']);
+
+  await search.fill('없는 팀원');
+  await expect(appQuery).toHaveText('앱 상태의 검색어: “없는 팀원”');
+  await expect(team('디자인')).toHaveAttribute('aria-pressed','false');
+  await expect(root).toHaveAttribute('data-state','no-results');
+  await root.getByRole('button',{name:'검색 초기화',exact:true}).click();
+  await expect(search).toHaveValue('');
+  await expect(search).toBeFocused();
+  await expect(appQuery).toHaveText('앱 상태의 검색어: 없음');
+  await expect(status).toHaveText('4개 항목을 표시합니다.');
+  await expect(page.getByRole('table',{name:'DataState 속성'}).getByRole('rowheader',{name:'onQueryChange',exact:true})).toHaveCount(1);
 });
 
 test('empty patterns offer working search reset and project registration navigation', async ({page}) => {

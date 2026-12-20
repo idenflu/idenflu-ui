@@ -2,18 +2,34 @@ import * as React from 'react';
 import { Button } from '../button/Button';
 import { List, ListItem } from '../list/List';
 import { TextField } from '../text-field/TextField';
+import { useLocale } from '../locale/LocaleProvider';
+import type { DataStateMessages } from '../locale/messages';
 
 export type DataStatus = 'loading' | 'error' | 'empty' | 'no-results' | 'success';
 export interface DataStateOptions<T> {
   load: (signal: AbortSignal) => Promise<readonly T[]>;
   matches: (item: T, query: string) => boolean;
   initialItems?: readonly T[];
+  /** Search text. Pass it with onQueryChange to keep the search in app state, such as the URL. */
+  query?: string;
+  /** Search text used first when `query` is not controlled. */
+  defaultQuery?: string;
+  /** Called with the requested search text when the field changes or the search is cleared. */
+  onQueryChange?: (query: string) => void;
 }
 
 /** Coordinates requests, retry and filtering without retaining obsolete results. */
-export function useDataState<T>({ load, matches, initialItems = [] }: DataStateOptions<T>) {
+export function useDataState<T>({ load, matches, initialItems = [], query: queryProp, defaultQuery = '', onQueryChange }: DataStateOptions<T>) {
   const [items, setItems] = React.useState<readonly T[]>(initialItems);
-  const [query, setQuery] = React.useState('');
+  const [internalQuery, setInternalQuery] = React.useState(defaultQuery);
+  const query = queryProp ?? internalQuery;
+  const latest = React.useRef({ controlled: queryProp !== undefined, onQueryChange });
+  latest.current = { controlled: queryProp !== undefined, onQueryChange };
+  // Stable like a state setter, so effects and memoized callbacks can depend on it.
+  const setQuery = React.useCallback((next: string) => {
+    if (!latest.current.controlled) setInternalQuery(next);
+    latest.current.onQueryChange?.(next);
+  }, []);
   const [pending, setPending] = React.useState(false);
   const [error, setError] = React.useState<unknown>(null);
   const request = React.useRef<AbortController | null>(null);
@@ -41,22 +57,24 @@ export interface DataStateProps<T> extends DataStateOptions<T> {
   getKey: (item: T, index: number) => React.Key;
   searchLabel?: string;
 }
-const statusMessages: Record<Exclude<DataStatus, 'success'>, string> = {
-  loading: '목록을 불러오는 중입니다.',
-  error: '목록을 불러오지 못했습니다.',
-  empty: '등록된 항목이 없습니다.',
-  'no-results': '검색 결과가 없습니다.',
-};
-const actionLabels: Record<DataStatus, string> = {
-  loading: '불러오는 중',
-  error: '다시 시도',
-  empty: '목록 불러오기',
-  'no-results': '검색 초기화',
-  success: '새로고침',
-};
+const statusMessage = (text: DataStateMessages, status: Exclude<DataStatus, 'success'>) => ({
+  loading: text.loading,
+  error: text.loadFailed,
+  empty: text.empty,
+  'no-results': text.noResults,
+})[status];
+const actionLabel = (text: DataStateMessages, status: DataStatus) => ({
+  loading: text.loadingAction,
+  error: text.retry,
+  empty: text.load,
+  'no-results': text.clearSearch,
+  success: text.refresh,
+})[status];
 
-export function DataState<T>({ load, matches, initialItems, renderItem, getKey, searchLabel = '검색' }: DataStateProps<T>) {
-  const state = useDataState({ load, matches, initialItems });
+// forwardRef drops type parameters, so the cast keeps DataState generic over its items.
+export const DataState = React.forwardRef(function DataState<T>({ load, matches, initialItems, query, defaultQuery, onQueryChange, renderItem, getKey, searchLabel }: DataStateProps<T>, ref: React.ForwardedRef<HTMLElement>) {
+  const text = useLocale().messages.dataState;
+  const state = useDataState({ load, matches, initialItems, query, defaultQuery, onQueryChange });
   const search = React.useRef<HTMLInputElement>(null);
   const action = React.useRef<HTMLButtonElement>(null);
   const restoreFocus = React.useRef(false);
@@ -78,10 +96,12 @@ export function DataState<T>({ load, matches, initialItems, renderItem, getKey, 
     restoreFocus.current = action.current === action.current?.ownerDocument.activeElement;
     void state.reload();
   };
-  return <section className="data-state idsDataState-root" data-state={status} aria-busy={status === 'loading'}>
-    <TextField ref={search} type="search" label={searchLabel} value={state.query} onChange={event => state.setQuery(event.target.value)} />
-    <p role="status" className="idsDataState-status">{status === 'success' ? `${state.visibleItems.length}개 항목을 표시합니다.` : statusMessages[status]}</p>
-    <Button ref={action} className="idsDataState-action" variant={status === 'no-results' ? 'ghost' : 'outline'} loading={status === 'loading'} onClick={runAction}>{actionLabels[status]}</Button>
+  return <section ref={ref} className="idsDataState-root" data-state={status} aria-busy={status === 'loading'}>
+    <TextField ref={search} type="search" label={searchLabel ?? text.search} value={state.query} onChange={event => state.setQuery(event.target.value)} />
+    <p role="status" className="idsDataState-status">{status === 'success' ? text.showing(state.visibleItems.length) : statusMessage(text, status)}</p>
+    <Button ref={action} className="idsDataState-action" variant={status === 'no-results' ? 'ghost' : 'outline'} loading={status === 'loading'} onClick={runAction}>{actionLabel(text, status)}</Button>
     {status === 'success' && <List>{state.visibleItems.map((item, index) => <ListItem key={getKey(item, index)}>{renderItem(item, index)}</ListItem>)}</List>}
   </section>;
-}
+}) as <T>(
+  props: DataStateProps<T> & React.RefAttributes<HTMLElement>
+) => React.ReactElement | null;

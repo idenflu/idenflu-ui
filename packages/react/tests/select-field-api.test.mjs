@@ -51,7 +51,7 @@ for (const {name,Component,props,tag,empty} of variants) {
       assert.equal(document.activeElement,control);
       await render({error:undefined,helperText:undefined});
       assert.equal(ref.current,control,'a normal update keeps the public DOM ref stable');
-      assert.equal(control.getAttribute('aria-invalid'),'false');
+      assert.notEqual(control.getAttribute('aria-invalid'),'true');
       assert.equal(control.getAttribute('aria-describedby'),'external-description');
       assert.equal(f.node.querySelector('.idsField-error'),null);
       assert.equal(f.node.querySelector('[helpertext],[error],[buttonref],[inputref]'),null);
@@ -93,18 +93,40 @@ for (const {name,Component,props,tag,empty} of variants) {
   });
 }
 
-test('Select accepts an empty explicit error and preserves external invalid state without an error message', async()=>{
+test('Select treats an empty error as no error and keeps external invalid state without an error message', async()=>{
   const f=fixture();
   try {
+    // Like every field, an empty string renders nothing, so it is not an error.
     await f.render(h(Select,{label:'팀',options,error:''}));
     let control=f.node.querySelector('[role="combobox"]');
-    assert.equal(control.getAttribute('aria-invalid'),'true');
-    assert.ok(document.getElementById(control.getAttribute('aria-describedby')));
+    assert.notEqual(control.getAttribute('aria-invalid'),'true');
+    assert.equal(control.getAttribute('aria-describedby'),null);
+    assert.equal(f.node.querySelector('.idsField-error'),null);
     await f.render(h(Select,{label:'팀',options,'aria-invalid':'true'}));
     control=f.node.querySelector('[role="combobox"]');
     assert.equal(control.getAttribute('aria-invalid'),'true');
     assert.equal(control.getAttribute('aria-describedby'),null);
     assert.equal(f.node.querySelector('.idsField-error'),null);
+  } finally { await f.dispose(); }
+});
+
+test('option checkboxes are inert decorations inside each option', async()=>{
+  const f=fixture();
+  try {
+    for (const {name,Component,props} of variants) {
+      await f.render(h(Component,{label:'팀',options,...props}));
+      const popup=f.node.querySelector('[role="listbox"]');
+      const checkboxes=[...popup.querySelectorAll('[role="option"] input')];
+      // The option is the only control: the drawn checkbox cannot take focus or join its content.
+      assert.equal(checkboxes.length,options.length,name);
+      for (const input of checkboxes) {
+        assert.equal(input.hasAttribute('inert'),true,name);
+        assert.equal(input.getAttribute('aria-hidden'),'true',name);
+        assert.equal(input.getAttribute('form'),'',name);
+      }
+    }
+    await f.render(h(Select,{label:'팀',options,checkbox:false}));
+    assert.equal(f.node.querySelector('[role="listbox"] input'),null);
   } finally { await f.dispose(); }
 });
 

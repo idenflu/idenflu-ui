@@ -20,6 +20,9 @@ export function APIReference() {
           ["onValueChange", "undefined", "새 옵션을 선택하면 해당 value를 전달합니다."],
           ["name", "undefined", "폼에 제출할 숨은 입력의 이름입니다."],
           ["disabled", "false", "그룹의 모든 옵션을 비활성화하고 폼 제출에서 제외합니다."],
+          ["ref", "undefined", "버튼 그룹 div를 가리킵니다."],
+          ["size", "상위 컨트롤 크기", "sm·md·lg 높이입니다. 지정하지 않으면 상위 컨트롤 크기를 따릅니다."],
+          ["className", "undefined", "그룹 루트에 추가할 클래스입니다."],
         ]}
       />
       <ReferenceTable
@@ -29,6 +32,25 @@ export function APIReference() {
           ["value", "필수", "선택 및 폼 제출에 사용할 고유한 문자열입니다."],
           ["label", "필수", "버튼에 표시할 내용입니다."],
           ["disabled", "false", "옵션 하나를 비활성화합니다."],
+        ]}
+      />
+    </Section>
+  );
+}
+
+export function KeyboardReference() {
+  return (
+    <Section
+      id="segmented-keyboard"
+      numbered={false}
+      title="키보드"
+      description="각 옵션은 aria-pressed로 선택 상태를 알리는 버튼입니다. 방향키 탐색은 제공하지 않습니다."
+    >
+      <ReferenceTable
+        label="Segmented 키보드"
+        rows={[
+          ["Tab / Shift+Tab", "옵션", "이동", "다음·이전 옵션으로 이동합니다. 비활성 옵션과 비활성 그룹은 건너뜁니다."],
+          ["Enter / Space", "옵션", "선택", "포커스한 옵션을 선택하고 onValueChange에 value를 전달합니다."],
         ]}
       />
     </Section>

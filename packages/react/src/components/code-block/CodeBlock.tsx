@@ -4,6 +4,7 @@ import { Icon } from "../icon/Icon";
 import { formatCode } from "./format-code";
 import { highlightCode } from "./highlight-code";
 import { cva } from "class-variance-authority";
+import { useLocale } from "../locale/LocaleProvider";
 
 export type CodeBlockHighlight = "default" | "subtle" | "vivid" | false;
 export const CodeBlockHighlightContext = React.createContext<CodeBlockHighlight>("default");
@@ -35,7 +36,10 @@ const codeBlockClasses = cva("idsCodeBlock-root", {
   },
 });
 
-export const CodeBlock = ({
+export const CodeBlock = React.forwardRef<
+  HTMLDivElement,
+  CodeBlockProps
+>(function CodeBlock({
   code,
   language,
   highlight,
@@ -46,7 +50,7 @@ export const CodeBlock = ({
   maxHeight,
   className,
   "aria-label": ariaLabel,
-}: CodeBlockProps) => {
+}, ref) {
   const inheritedHighlight = React.useContext(CodeBlockHighlightContext);
   const palette = highlight ?? inheritedHighlight;
   const enabled = palette !== false;
@@ -69,6 +73,7 @@ export const CodeBlock = ({
     text: string;
   }>();
   const [copyMessage, setCopyMessage] = React.useState("");
+  const messages = useLocale().messages.codeBlock;
 
   // Use the same initial XML text on the server and during hydration.
   React.useEffect(() => {
@@ -87,14 +92,15 @@ export const CodeBlock = ({
     setCopyMessage("");
     try {
       await navigator.clipboard.writeText(text);
-      setCopyMessage("코드를 복사했습니다.");
+      setCopyMessage(messages.copied);
     } catch {
-      setCopyMessage("코드를 복사하지 못했습니다.");
+      setCopyMessage(messages.copyFailed);
     }
   }
 
   return (
     <div
+      ref={ref}
       className={codeBlockClasses({
         highlight: palette || undefined,
         wrap,
@@ -115,7 +121,7 @@ export const CodeBlock = ({
             onClick={copyCode}
           >
             <Icon name="copy" size={16} />
-            코드 복사
+            {messages.copy}
           </Button>
         )}
       </div>
@@ -123,11 +129,11 @@ export const CodeBlock = ({
         className="idsCodeBlock-body"
         style={{ maxHeight }}
         role="region"
-        aria-label={ariaLabel ?? `${label} 코드`}
+        aria-label={ariaLabel ?? messages.region(label)}
         tabIndex={0}
       >
         <code>{content}</code>
       </pre>
     </div>
   );
-};
+});

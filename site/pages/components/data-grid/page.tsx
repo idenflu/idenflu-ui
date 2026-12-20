@@ -3,6 +3,7 @@ import { ExpandableExample } from "../../../components/ExpandableExample";
 import * as React from 'react';
 import { Badge, CodeBlock, DataGrid, Progress, Segmented, Select, type DataGridCellEdit, type DataGridColumn, type DataGridSort } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
+import { ReferenceTable } from '../field-api-table';
 import { DataGridReference } from './api-reference';
 import { DataGridToolbarDemos } from './toolbar-demos';
 import { DataGridMultiFilterDemo } from './multi-filter-demo';
@@ -116,6 +117,36 @@ export function DataGridDemos() {
       <p role="status" className="component-helper">정렬: {sortModel.length ? sortModel.map((sort,index)=>`${index+1}. ${projectColumns.find(column=>column.id===sort.columnId)?.header} ${sort.direction === 'asc' ? '오름차순' : '내림차순'}`).join(' · ') : '원래 순서'}</p>
       <p className="site-caption">행 또는 체크박스를 클릭해 선택합니다. 헤더의 전체 선택은 현재 페이지에 적용하며, 페이지를 모두 선택하면 나타나는 ‘검색 결과 전체 N건 선택’으로 검색·필터 결과 전체를 선택합니다. 다른 페이지와 검색 결과에서도 선택을 유지합니다. CSV와 Excel(.xlsx)은 표시 중인 열을 사용하며 검색 결과 전체와 선택한 행을 구분해 내려받습니다. Excel 버튼에는 엑셀 아이콘을 사용합니다.</p>
       <p className="site-caption">필터를 입력한 열을 표시 열에서 숨겨도 조건은 유지됩니다. 툴바 아래 ‘숨긴 열 필터’에 ‘프로젝트 · 디자인 시스템’처럼 열 이름과 조건을 표시하며, X 버튼(Tab 후 Enter·Space)으로 해당 조건만 해제합니다. 열을 다시 표시하면 필터 입력에 같은 값이 나타납니다.</p>
+      <CodeBlock language="tsx" aria-label="프로젝트 데이터그리드 코드" copy code={`const columns: DataGridColumn<Project>[] = [
+  { id: "name", header: "프로젝트", accessor: (row) => row.name, width: 260, minWidth: 160, pinned: "start", filter: "text" },
+  { id: "team", header: "담당 팀", accessor: (row) => row.team, width: 170, filter: "select",
+    filterOptions: teams.map((value) => ({ value, label: value })) },
+  { id: "budget", header: "예산", accessor: (row) => row.budget, width: 170, align: "end", filter: "number" },
+];
+
+const [selected, setSelected] = useState<string[]>([]);
+const [sortModel, setSortModel] = useState<DataGridSort[]>([{ columnId: "name", direction: "asc" }]);
+
+<DataGrid
+  label="프로젝트 데이터그리드"
+  rows={projects}
+  columns={columns}
+  getRowId={(row) => row.id}
+  getRowLabel={(row) => row.name}
+  selectable
+  selectedRowIds={selected}
+  onSelectedRowIdsChange={setSelected}
+  showSelectAllResults
+  searchLabel="프로젝트 검색"
+  defaultPageSize={5}
+  pageSizeOptions={[5, 10, 20, 50, 100]}
+  sortModel={sortModel}
+  onSortModelChange={setSortModel}
+  exportable
+  exportFormats={["csv", "xlsx"]}
+  exportFileName="idenflu-projects.csv"
+  maxHeight={480}
+/>`} />
     </Section>
     <DataGridStatusDemos />
     <Section id="data-grid-height-demo" title="고정 높이와 flex 배치" description="그리드 높이가 행보다 클 때의 본문과 스크롤을 확인합니다.">
@@ -170,6 +201,25 @@ export function DataGridDemos() {
       </ExpandableExample>
       <p role="status" className="component-helper">{virtualNotice}</p>
       <p className="site-caption">가상 스크롤의 전체 선택은 검색 결과 전체에 적용합니다. CSV와 Excel(.xlsx)도 화면 밖의 결과를 포함합니다. 행의 높이는 실제 콘텐츠에 맞춰 측정하며 검색·정렬은 전달한 데이터 전체를 브라우저에서 처리합니다.</p>
+      <CodeBlock language="tsx" aria-label="가상 스크롤 코드" copy code={`const [density, setDensity] = useState<"default" | "compact">("default");
+const [selected, setSelected] = useState<string[]>([]);
+
+<DataGrid
+  label="대용량 데이터그리드"
+  rows={rows}
+  columns={columns}
+  getRowId={(row) => row.id}
+  getRowLabel={(row) => row.name}
+  virtualized={{ estimateRowHeight: density === "compact" ? 61 : 73, overscan: 8 }}
+  maxHeight={420}
+  density={density}
+  onDensityChange={setDensity}
+  selectable
+  selectedRowIds={selected}
+  onSelectedRowIdsChange={setSelected}
+  exportable
+  exportFormats={["csv", "xlsx"]}
+/>`} />
     </Section>
     <Section title="로딩·빈 데이터·오류" description="조회 상태에 맞는 안내를 그리드 안에 표시합니다. 오류에서 다시 시도하면 샘플 데이터를 표시합니다.">
       <div className="site-row"><Segmented label="데이터그리드 조회 상태" value={state} onValueChange={setState} options={[{value:'loading',label:'로딩'},{value:'empty',label:'빈 데이터'},{value:'error',label:'오류'},{value:'success',label:'조회 완료'}]} /></div>
@@ -179,6 +229,18 @@ export function DataGridDemos() {
         getRowId={row=>row.id} searchable={false} showColumnVisibility={false}
         loading={state === 'loading'} error={state === 'error' ? '프로젝트를 불러오지 못했습니다. 연결을 확인해주세요.' : undefined}
         onRetry={()=>setState('success')} emptyMessage="아직 등록한 프로젝트가 없습니다." />
+      <CodeBlock language="tsx" aria-label="로딩·빈 데이터·오류 코드" copy code={`<DataGrid
+  label="조회 상태 데이터그리드"
+  rows={rows}
+  columns={columns}
+  getRowId={(row) => row.id}
+  searchable={false}
+  showColumnVisibility={false}
+  loading={status === "loading"}
+  error={status === "error" ? "프로젝트를 불러오지 못했습니다. 연결을 확인해주세요." : undefined}
+  onRetry={load}
+  emptyMessage="아직 등록한 프로젝트가 없습니다."
+/>`} />
     </Section>
     <Section title="반응형 열 너비" description="상태는 120px, 담당자는 25%, 프로젝트와 담당 팀은 남은 공간을 2:1로 나눕니다. 화면이 좁아지면 최소 너비를 유지하고 표 안에서 가로로 스크롤합니다.">
       <div className="site-row"><Segmented label="열 너비 예시 폭" size="sm" value={previewWidth} onValueChange={setPreviewWidth} options={[{value:'fluid',label:'화면에 맞춤'},{value:'720',label:'720px'},{value:'480',label:'480px'}]} /></div>
@@ -188,6 +250,23 @@ export function DataGridDemos() {
           searchable={false} pagination={false} maxHeight={320} />
       </div>
       <p className="site-caption">열을 숨기면 남은 공간을 다시 배분합니다. 직접 조절한 열은 px로 고정되며, 열 경계를 더블클릭하거나 Enter를 누르면 원래 비율로 돌아갑니다.</p>
+      <CodeBlock language="tsx" aria-label="반응형 열 너비 코드" copy code={`const columns: DataGridColumn<Project>[] = [
+  { id: "name", header: "프로젝트", accessor: (row) => row.name, flex: 2, minWidth: 180, pinned: "start" },
+  { id: "team", header: "담당 팀", accessor: (row) => row.team, flex: 1, minWidth: 120, maxWidth: 260 },
+  { id: "owner", header: "담당자", accessor: (row) => row.owner, width: "25%", minWidth: 110, maxWidth: 300 },
+  { id: "status", header: "상태", accessor: (row) => row.status, width: 120, resizable: false },
+];
+
+<DataGrid
+  label="반응형 열 너비 데이터그리드"
+  rows={rows}
+  columns={columns}
+  getRowId={(row) => row.id}
+  selectable
+  searchable={false}
+  pagination={false}
+  maxHeight={320}
+/>`} />
     </Section>
     <Section title="사용 기준" description="일반 테이블은 읽기 중심의 표에, 데이터그리드는 검색·열 조작·선택·편집이 결합된 목록에 사용합니다.">
       <dl className="detail-list site-grid-guidelines">
@@ -196,8 +275,19 @@ export function DataGridDemos() {
         <div><dt>키보드</dt><dd>Tab으로 컨트롤을 탐색합니다. 열 경계에서 ←·→는 10px, Shift와 함께 누르면 1px씩 조절하며 Home·End는 최소·최대 너비로 이동합니다. Enter는 원래 너비 설정을 복구합니다.</dd></div>
         <div><dt>데이터 연결</dt><dd>행은 고유하고 안정적인 ID가 필요합니다. 편집 결과는 onCellEdit에서 rows 상태를 갱신하세요. 서버 저장은 이 콜백에서 별도로 연결합니다.</dd></div>
         <div><dt>가상 스크롤</dt><dd>virtualized를 켜면 화면 근처 행과 입력·포커스 유지에 필요한 행을 렌더링합니다. 기본은 페이지 이동 없이 전체 검색 결과를 스크롤하며, pagination을 지정하면 페이지 이동과 함께 사용할 수 있습니다.</dd></div>
-        <div><dt>처리 범위</dt><dd>가상화는 세로 방향의 행 렌더링을 줄입니다. 전체 rows의 검색·정렬 계산과 데이터 메모리는 유지합니다. 서버 페이지 이동·열 가상화·행 그룹화는 포함하지 않습니다.</dd></div>
+        <div><dt>처리 범위</dt><dd>가상화는 세로 방향의 행 렌더링을 줄입니다. 전체 rows의 검색·정렬 계산과 데이터 메모리는 유지합니다. 서버 페이지 이동·열 가상화·행 그룹화·피벗과 스프레드시트식 셀 범위 선택은 포함하지 않습니다.</dd></div>
       </dl>
+    </Section>
+    <Section id="data-grid-keyboard" title="키보드" description="행과 셀 사이를 화살표 키로 이동하지 않습니다. Tab으로 컨트롤을 탐색하고 열 제목, 열 경계, 체크박스, 편집 버튼에서 다음 키를 사용합니다.">
+      <ReferenceTable label="DataGrid 키보드" rows={[
+        ['Tab / Shift+Tab','툴바·표 안의 컨트롤','기본 탐색','검색과 도구 버튼, 열 제목, 열 경계, 체크박스, 편집 버튼을 문서 순서로 이동합니다. 도구의 순서는 toolbarOrder로 바꿉니다.'],
+        ['Enter / Space','열 제목','정렬 변경','오름차순 → 내림차순 → 해제 순서로 바꾸고 다른 열의 정렬은 해제합니다. Shift와 함께 누르면 기존 정렬에 조건을 추가하거나 바꿉니다.'],
+        ['Space','체크박스','행 선택','행 체크박스는 해당 행을, 헤더 체크박스는 현재 페이지의 선택 가능한 행을 선택하거나 해제합니다. 페이지 이동이 없으면 검색 결과 전체가 대상입니다.'],
+        ['← / → · Shift','열 경계','너비 조절','10px씩 조절하며 Shift와 함께 누르면 1px씩 조절합니다.'],
+        ['Home / End','열 경계','최소·최대 너비','열의 최소 또는 최대 너비로 바꿉니다.'],
+        ['Enter','열 경계','너비 복구','직접 조절한 너비를 지우고 열의 원래 너비 설정으로 돌아갑니다.'],
+        ['Enter / Space · Escape','셀 편집','편집·저장·취소','편집 버튼은 편집기를 열고 입력값 전체를 선택합니다. 입력에서 Enter는 검증 후 저장, Escape는 취소이며 끝나면 같은 셀의 편집 버튼으로 포커스를 돌립니다.'],
+      ]} />
     </Section>
     <DataGridSelectionScopeDemo />
     <DataGridToolbarDemos />
@@ -212,7 +302,7 @@ import '@idenflu/idf-ui-react/styles.css';
 type Project = { id: string; name: string; hours: number; status:'준비 중'|'진행 중'|'완료'|'보류' };
 const statusAppearance = {
   '준비 중':{variant:'neutral',icon:'circle-dashed'},
-  '진행 중':{variant:'primary',icon:'circle-dot'},
+  '진행 중':{variant:'info',icon:'circle-dot'},
   '완료':{variant:'success',icon:'check-circle'},
   '보류':{variant:'neutral',icon:'pause-circle'},
 } as const;

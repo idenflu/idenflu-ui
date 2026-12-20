@@ -82,6 +82,27 @@
   --alert-title-color: var(--danger-dark);
 }
 
+/*
+ * Dark default alerts mix 70% of the -lightest tint with the canvas, so wide alert
+ * areas carry less color than badges and selected menu items, which keep the shared
+ * tints. Titles and descriptions stay above 6:1; outline alerts stay transparent.
+ */
+:where([data-theme="dark"]) .idsAlert-info {
+  --alert-bg: color-mix(in srgb, var(--info-lightest) 70%, var(--canvas));
+}
+
+:where([data-theme="dark"]) .idsAlert-success {
+  --alert-bg: color-mix(in srgb, var(--success-lightest) 70%, var(--canvas));
+}
+
+:where([data-theme="dark"]) .idsAlert-warning {
+  --alert-bg: color-mix(in srgb, var(--warning-lightest) 70%, var(--canvas));
+}
+
+:where([data-theme="dark"]) .idsAlert-danger {
+  --alert-bg: color-mix(in srgb, var(--danger-lightest) 70%, var(--canvas));
+}
+
 /* Variant */
 
 .idsAlert-outline {

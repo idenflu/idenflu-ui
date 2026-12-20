@@ -340,7 +340,7 @@ export function RoleManagementPage({
           {selected && draft ? (
             <>
               <header className="layout-role-header">
-                <Avatar variant="circle" color="neutral">
+                <Avatar shape="circle" color="neutral">
                   <Icon name="shield-check" />
                 </Avatar>
                 <div>
@@ -441,7 +441,7 @@ export function RoleManagementPage({
                             >
                               <header>
                                 <Checkbox
-                                  containerClassName="layout-role-group-check"
+                                  className="layout-role-group-check"
                                   label={
                                     <span className="layout-role-group-title">
                                       <strong>{group}</strong>
@@ -487,7 +487,7 @@ export function RoleManagementPage({
                                       data-changed={changed || undefined}
                                     >
                                       <Checkbox
-                                        containerClassName="layout-role-option-check"
+                                        className="layout-role-option-check"
                                         label={
                                           <span className="layout-role-option-label">
                                             <strong>{item.name}</strong>
@@ -603,7 +603,7 @@ export function RoleManagementPage({
                                       label={
                                         <span className="sr-only">{label}</span>
                                       }
-                                      containerClassName={`layout-role-channel layout-role-channel--${channel}`}
+                                      className={`layout-role-channel layout-role-channel--${channel}`}
                                       aria-label={`${item.name} ${label}`}
                                       aria-describedby={descriptionId}
                                       checked={

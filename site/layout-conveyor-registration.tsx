@@ -14,8 +14,13 @@ const basicOrder = ['code','name','location','type','owner','installedAt'] as co
 const unitOrder = ['name','kind','length','width','drive'] as const;
 const lengthText = (units:readonly ConveyorUnit[]) => `${(units.reduce((total,item)=>total+item.length,0)/1000).toLocaleString('ko-KR',{maximumFractionDigits:1})}m`;
 
-export function ConveyorRegistrationPage({active=true,existingCodes,onCreate,onCancel}: {
-  active?:boolean;existingCodes:readonly string[];onCreate:(draft:ConveyorDraft)=>void;onCancel:()=>void;
+export interface ConveyorRegistrationHandle {
+  /** True while the form holds input that has not been registered, including an install date typed but not yet applied. */
+  hasUnsavedChanges:()=>boolean;
+}
+
+export function ConveyorRegistrationPage({active=true,existingCodes,onCreate,onCancel,ref}: {
+  active?:boolean;existingCodes:readonly string[];onCreate:(draft:ConveyorDraft)=>void;onCancel:()=>void;ref?:React.Ref<ConveyorRegistrationHandle>;
 }) {
   const initial=React.useRef(createConveyorDraft());
   const [draft,setDraft]=React.useState<ConveyorDraft>(initial.current);
@@ -49,11 +54,16 @@ export function ConveyorRegistrationPage({active=true,existingCodes,onCreate,onC
     setUnitErrors(current=>({...current,[unitId]:{...current[unitId],[key]:undefined}}));
     setMessage('');
   };
+  // A submitted draft is already registered, so closing it afterwards asks nothing.
+  const hasUnsavedChanges=()=>{
+    if(submittingRef.current)return false;
+    const dateInput=basicRefs.current.installedAt as HTMLInputElement|null;
+    return dirty||Boolean(dateInput&&dateInput.value.trim()!==draft.installedAt);
+  };
+  React.useImperativeHandle(ref,()=>({hasUnsavedChanges}));
   const requestCancel=()=>{
     if(submittingRef.current)return;
-    const dateInput=basicRefs.current.installedAt as HTMLInputElement|null;
-    const pendingDate=Boolean(dateInput&&dateInput.value.trim()!==draft.installedAt);
-    if(dirty||pendingDate)setCancelOpen(true);else onCancel();
+    if(hasUnsavedChanges())setCancelOpen(true);else onCancel();
   };
   const changeStep=(next:number)=>{setMessage('');setStep(next);};
   const checkNative=()=>{
@@ -123,7 +133,7 @@ export function ConveyorRegistrationPage({active=true,existingCodes,onCreate,onC
             <header className="cv-registration-heading"><div><span>STEP {String(step+1).padStart(2,'0')} / 03</span><h2 id={`${id}-step-heading`} ref={stepHeading} tabIndex={-1}>{steps[step]}</h2><p>{step===0?'설비를 식별할 정보와 설치 위치를 입력하세요.':step===1?'실제 이송 구간을 구성하는 조각 단위로 유닛을 추가하세요.':'설비와 하위 유닛의 정보를 확인하고 등록하세요.'}</p></div>{step===1&&<Badge>{draft.units.length}개 유닛</Badge>}</header>
             {message&&<p role="alert" className="cv-registration-error"><Icon name="x-circle"/>{message}</p>}
             {step===0&&<div className="cv-registration-fields">
-              <Grid columns={{base:1,sm:2}} gap={6}>
+              <Grid columns={{base:1,sm:2}} gap={24}>
                 <TextField ref={node=>{basicRefs.current.code=node;}} label="설비 코드" name="code" value={draft.code} onChange={event=>changeBasic('code',event.target.value)} error={basicErrors.code} required maxLength={24} placeholder="예: CV-007" helperText="영문·숫자·하이픈·밑줄, 3~24자" autoComplete="off"/>
                 <TextField ref={node=>{basicRefs.current.name=node;}} label="설비 이름" name="name" value={draft.name} onChange={event=>changeBasic('name',event.target.value)} error={basicErrors.name} required maxLength={60} placeholder="예: 포장 구역 보조 컨베이어"/>
                 <Select ref={node=>{basicRefs.current.location=node;}} label="설치 위치" name="location" options={conveyorLocationOptions} value={draft.location} onValueChange={value=>changeBasic('location',value)} error={basicErrors.location} required placeholder="설치 위치 선택" popupStrategy="fixed"/>
@@ -137,7 +147,7 @@ export function ConveyorRegistrationPage({active=true,existingCodes,onCreate,onC
             {step===1&&<div className="cv-registration-unit-list">
               {draft.units.map((unit,index)=><section className="cv-registration-unit" key={unit.id} role="group" aria-label={`유닛 ${index+1}`}>
                 <header><div><span className="cv-registration-unit-number">{String(index+1).padStart(2,'0')}</span><h3>{unit.name.trim()||`새 유닛 ${index+1}`}</h3></div><Button variant="ghost" size="sm" aria-label={`유닛 ${index+1} 삭제`} disabled={draft.units.length===1} onClick={()=>removeUnit(unit.id,index)}><Icon name="trash"/>삭제</Button></header>
-                <Grid columns={{base:1,sm:2}} gap={5}>
+                <Grid columns={{base:1,sm:2}} gap={20}>
                   <TextField ref={node=>{unitRefs.current[`${unit.id}:name`]=node;}} label="유닛 이름" name={`${unit.id}-name`} value={unit.name} onChange={event=>changeUnit(unit.id,'name',event.target.value)} maxLength={40} error={unitErrors[unit.id]?.name} required/>
                   <Select ref={node=>{unitRefs.current[`${unit.id}:kind`]=node;}} label="유닛 유형" name={`${unit.id}-kind`} value={unit.kind} options={conveyorUnitKindOptions} onValueChange={value=>changeUnit(unit.id,'kind',value as ConveyorUnit['kind'])} error={unitErrors[unit.id]?.kind} popupStrategy="fixed"/>
                   <NumberField ref={node=>{unitRefs.current[`${unit.id}:length`]=node;}} label="길이" name={`${unit.id}-length`} value={String(unit.length||'')} onValueChange={value=>changeUnit(unit.id,'length',Number(value)||0)} min="100" max="20000" step="100" unit="mm" error={unitErrors[unit.id]?.length} required/>

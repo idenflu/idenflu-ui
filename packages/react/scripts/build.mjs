@@ -3,9 +3,10 @@ import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'tsup';
 import { execFileSync } from 'node:child_process';
-import { componentStyles, componentStyleAddons, documentStyleFiles } from './styles.mjs';
+import { componentStyles, documentStyleFiles } from './styles.mjs';
 import { checkPackageStyles } from './check-styles.mjs';
 import { pureCallsPlugin } from './pure-calls.mjs';
+import { syncTokenJson, tokenJsonPath } from './generate-tokens.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const assets = resolve(root, 'assets');
@@ -16,6 +17,8 @@ let pureCalls = 0;
 
 execFileSync(process.execPath, [resolve(root, 'scripts/generate-icons.mjs'), '--check'], { stdio: 'inherit' });
 await checkPackageStyles();
+// tokens.json is generated from the styles.css inputs and committed; a stale file stops the build.
+await syncTokenJson({ check: true });
 await build({
   entry: { index: resolve(root, 'src/index.ts'), 'icons/index': resolve(root, 'src/icons/index.ts') },
   format: ['esm', 'cjs'],
@@ -51,6 +54,7 @@ await cp(resolve(root, '../../LICENSE'), resolve(output, 'LICENSE'));
 const styles = await Promise.all(componentStyles.map(async (name) =>
   `/* ${name} */\n${await readFile(resolve(root, name), 'utf8')}`));
 await writeFile(resolve(output, 'styles.css'), styles.join('\n'));
+await cp(resolve(root, tokenJsonPath), resolve(output, 'tokens.json'));
 const runtimeNotices = [];
 const libraries = new Set(['@tanstack/react-virtual', '@tanstack/virtual-core', 'refractor']);
 for (const name of libraries) {
@@ -65,6 +69,6 @@ for (const name of libraries) {
   runtimeNotices.push(`${name} ${pkg.version}\n\n${license}`);
 }
 await writeFile(resolve(output, 'THIRD_PARTY_NOTICES.txt'), runtimeNotices.join('\n\n-----\n\n'));
-await Promise.all(Object.entries({ ...componentStyleAddons, ...documentStyleFiles }).map(([name, source]) =>
+await Promise.all(Object.entries(documentStyleFiles).map(([name, source]) =>
   cp(resolve(root, source), resolve(output, name))));
 await cp(assets, resolve(output, 'assets'), { recursive: true });

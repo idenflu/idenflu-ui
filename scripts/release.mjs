@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { releaseGit, isSha } from './release-git.mjs';
 import { githubServices } from './release-services.mjs';
 import {
-  baseline, changelogFor, nextVersion, prepareFiles, publishedNotes, requireThat, tagName,
+  baseline, changelogFor, chooseBump, nextVersion, prepareFiles, publishedNotes, requireThat, tagName,
 } from './release-plan.mjs';
 
 const checksum = archive => 'sha512-' + createHash('sha512').update(readFileSync(archive)).digest('base64');
@@ -31,16 +31,14 @@ function ensureAvailable(registry, previous, version, first) {
     '기준 버전이 달라졌거나 같은 버전이 이미 게시되었습니다.');
 }
 
-function prepare(git, services, temp, oldTip, state, resume) {
+// Without new notes the pending candidate is validated again as it is.
+function prepare(git, services, temp, oldTip, state, notes) {
+  const resume = !notes;
   const archive = join(temp, 'idf-ui-react.tgz');
   const folder = join(temp, 'candidate');
-  const { source, version, previous } = state;
+  const { source, version } = state;
   const commit = git.worktree(folder, resume ? oldTip : source, () => {
-    if (!resume) {
-      const notes = changelogFor(git.show(oldTip ?? source, 'CHANGELOG.md'), git.commits(state.base, source),
-        previous, version, !oldTip);
-      prepareFiles(folder, version, notes);
-    }
+    if (!resume) prepareFiles(folder, version, notes);
     services.validate(folder, archive);
     const integrity = checksum(archive);
     if (resume) {
@@ -56,13 +54,13 @@ function prepare(git, services, temp, oldTip, state, resume) {
 
 export async function runRelease({ git, services, repo, sha, ref, bump, run, first = baseline, log = console.log, wait = delay }) {
   requireThat(ref === 'refs/heads/main' && isSha(sha), 'main에서만 실행할 수 있습니다.');
-  requireThat(['major', 'minor', 'patch'].includes(bump), '버전 유형을 선택하세요.');
+  requireThat(['auto', 'major', 'minor', 'patch'].includes(bump), '버전 유형을 선택하세요.');
   const url = `https://github.com/${repo}`;
   const { main, release: tip } = git.branches();
   const old = tip && git.readState(tip);
   const resume = old?.status === 'ready';
   const current = services.registry();
-  let state;
+  let state, notes;
   if (resume) {
     // A new dispatch may point at a newer main. Never substitute it for a pending source.
     state = old;
@@ -92,13 +90,18 @@ export async function runRelease({ git, services, repo, sha, ref, bump, run, fir
     }
     git.ancestor(previous.source, sha);
     requireThat(previous.source !== sha, '새로 게시할 변경이 없습니다.');
-    state = { status: 'ready', version: nextVersion(previous.version, bump), bump, previous: previous.version,
-      base: previous.source, source: sha, run };
+    // Check the bump and the notes before quality, validation or any push.
+    const commits = git.commits(previous.source, sha);
+    const chosen = chooseBump(bump, commits, previous.version);
+    const version = nextVersion(previous.version, chosen);
+    notes = changelogFor(git.show(tip ?? sha, 'CHANGELOG.md'), commits, previous.version, version, !tip);
+    state = { status: 'ready', version, bump: chosen, previous: previous.version, base: previous.source, source: sha, run };
   }
   const { version, previous, source } = state;
   requireThat(version === nextVersion(previous, state.bump), '준비된 버전이 올바르지 않습니다.');
   const tag = tagName(version);
-  log(`[${previous} → ${version}](${packageUrl}) · [원본 main](${url}/commit/${source})`);
+  const picked = resume || bump !== 'auto' ? '' : ' 자동 선택';
+  log(`[${previous} → ${version}](${packageUrl}) · \`${state.bump}\`${picked} · [원본 main](${url}/commit/${source})`);
   const temp = mkdtempSync(join(tmpdir(), 'idf-ui-release-'));
   let published = current.latest === version;
   let sent = false;
@@ -110,7 +113,7 @@ export async function runRelease({ git, services, repo, sha, ref, bump, run, fir
       requireThat(!git.tag(tag) && !await services.release(tag), '버전 태그나 GitHub Release가 이미 존재합니다.');
       await services.quality(source);
       log('원본 커밋의 품질 검사 통과');
-      const candidate = prepare(git, services, temp, tip, state, resume);
+      const candidate = prepare(git, services, temp, tip, state, notes);
       commit = candidate.commit;
       const verified = git.readState(commit);
       requireThat(verified.status === 'ready' && verified.integrity === state.integrity, '게시 후보 검증 실패');

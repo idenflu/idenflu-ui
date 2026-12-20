@@ -223,7 +223,7 @@ export function InspectionEditor({
             helperText={selectedConveyor?.location}
             popupStrategy="fixed"
           />
-          <Grid columns={{ base: 1, sm: 2 }} gap={5}>
+          <Grid columns={{ base: 1, sm: 2 }} gap={20}>
             <Select
               ref={(node) => {
                 fields.current.kind = node;
@@ -464,7 +464,7 @@ export function InspectionDetail({
                     <div>
                       <dt>점검 담당</dt>
                       <dd>
-                        <Avatar size="sm" color="neutral" variant="circle">
+                        <Avatar size="sm" color="neutral" shape="circle">
                           {inspection.owner.slice(0, 1)}
                         </Avatar>
                         {inspection.owner}

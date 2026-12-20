@@ -30,7 +30,7 @@ test('Badge maps each explicit size to data-size while preserving content, varia
   try {
     for (const size of ['sm', 'md', 'lg']) {
       await f.render(h(Badge, {
-        size, color: 'success', variant: 'fill', rounded: true, className: 'custom-badge',
+        size, color: 'success', variant: 'fill', shape: 'pill', className: 'custom-badge',
         id: 'status', title: '처리 상태', role: 'status', 'data-record': 'complete',
         onClick: () => clicks++, tabIndex: 0,
       }, h(Icon, { name: 'check' }), '완료'));
@@ -42,11 +42,11 @@ test('Badge maps each explicit size to data-size while preserving content, varia
       assert.equal(badge.getAttribute('title'), '처리 상태');
       assert.equal(badge.getAttribute('data-record'), 'complete');
       assert.equal(badge.textContent, '완료');
-      assert.equal(badge.className, 'idsBadge-root idsBadge-success idsBadge-fill idsBadge-rounded custom-badge');
+      assert.equal(badge.className, 'idsBadge-root idsBadge-success idsBadge-fill idsBadge-pill custom-badge');
       assert.equal(badge.querySelector('.idsIcon-root').getAttribute('aria-hidden'), 'true');
       assert.equal(badge.hasAttribute('variant'), false);
       assert.equal(badge.hasAttribute('color'), false);
-      assert.equal(badge.hasAttribute('rounded'), false);
+      assert.equal(badge.hasAttribute('shape'), false);
       assert.equal(badge.hasAttribute('tabindex'), false);
       await act(async () => badge.click());
     }
@@ -59,7 +59,7 @@ test('Badge leaves its size unset for surrounding size inheritance and retains a
   try {
     const render = size => h('div', { 'data-size': 'lg' },
       h(Badge, { id: 'scoped-badge' }, '기본'),
-      h(Table, { density: 'sm' }, h('tbody', null, h('tr', null,
+      h(Table, { size: 'sm' }, h('tbody', null, h('tr', null,
         h('td', null, h(Badge, { id: 'table-badge', size }, '완료')),
       ))),
     );
@@ -110,6 +110,22 @@ test('Badge server markup exposes explicit sizes without fixing the default or l
   assert.equal(container.querySelector('[size], [variant], [color]'), null);
 });
 
+test('Badge keeps info and primary as separate color classes for every variant', async () => {
+  const f = fixture();
+  try {
+    // #32: info marks ongoing and informational states; primary is explicit brand emphasis.
+    for (const color of ['info', 'primary']) {
+      for (const props of [{}, { variant: 'fill' }, { dot: true, 'aria-label': '상태' }]) {
+        await f.render(h(Badge, { id: 'role', color, ...props }, props.dot ? undefined : '진행 중'));
+        const badge = f.container.querySelector('#role');
+        assert.ok(badge.classList.contains(`idsBadge-${color}`), `${color} ${JSON.stringify(props)}`);
+        assert.equal(badge.classList.contains(`idsBadge-${color === 'info' ? 'primary' : 'info'}`), false);
+        assert.equal(badge.hasAttribute('color'), false);
+      }
+    }
+  } finally { await f.dispose(); }
+});
+
 test('Badge caps a numeric child at max and leaves other content unchanged', async () => {
   const f = fixture();
   try {
@@ -134,7 +150,7 @@ test('BadgeAnchor defaults each axis and updates opposing offsets when its badge
   const f = fixture();
   try {
     const dot = h(Badge, { dot: true, color: 'danger', 'aria-hidden': true });
-    const count = h(Badge, { variant: 'fill', rounded: true }, '99+');
+    const count = h(Badge, { variant: 'fill', shape: 'pill' }, '99+');
     const render = (badge, offset) => f.render(h(BadgeAnchor, { badge, offset }, h(Icon, { name: 'bell' })));
     const overlay = () => f.container.querySelector('.idsBadgeAnchor-overlay');
 

@@ -8,7 +8,9 @@
 
 .idsList-root {
   &.idsList-scrollable:focus-visible {
-    outline: none;
+    /* The transparent outline shows in forced colors, which drop box-shadow. */
+    outline: 2px solid transparent;
+    outline-offset: -2px;
     box-shadow: inset 0 0 0 2px var(--focus);
   }
 }
@@ -57,7 +59,7 @@
 
   /* The start line keeps the current row apart from a hovered neighbour, which is lighter in the dark theme. */
   &[aria-current="true"] {
-    background: var(--selected-surface, var(--surface-selected));
+    background: var(--surface-selected);
     box-shadow: inset 2px 0 var(--primary);
     pointer-events: none;
   }

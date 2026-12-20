@@ -2,53 +2,130 @@ import { useControlSize } from "../../shared/control-size";
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
-import { classes } from "../../shared/classes";
 import { type Size, type Alignment } from "../../shared/types";
+import { type FieldClassNames } from "../../shared/field-types";
+import { hasFieldError } from "../../shared/field-error";
 import { Icon } from "../icon/Icon";
 import { useInputClear } from "./useInputClear";
+import { useLocale } from "../locale/LocaleProvider";
 
-/**
- * Classes added to TextField's inner elements after the package classes.
- * Keys that share an element with an existing prop are applied together.
- */
-export interface TextFieldClassNames {
-  /** Outer field with the label, input and messages. Same element as containerClassName. */
-  root?: string;
-  /** Visible label element. */
-  label?: string;
-  /** The native input. Same element as className. */
-  input?: string;
-  /** helperText message below the input. */
-  helperText?: string;
-  /** error message below the input. */
-  error?: string;
-}
+/** TextField classNames keys. Same set as every field: label, input, helperText, error. */
+export type TextFieldClassNames = FieldClassNames;
 
+// Prop comments are the IDE help and the docs site API table (npm run docs:api).
+// Props shared with TextArea in one table keep the same comment in both files.
+// See docs/development/component-documentation.md before editing them.
 export interface TextFieldProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "prefix"> {
+  /** 입력의 레이블입니다. 문자열이나 React 노드를 전달합니다. */
   label: React.ReactNode;
-  /** Keep the label accessible while hiding it visually. */
+  /**
+   * 화면에서 라벨을 숨기고 접근 가능한 이름은 유지합니다. 숨긴 라벨에는 필수
+   * 표시를 그리지 않습니다.
+   * @defaultValue false
+   */
   hideLabel?: boolean;
+  /**
+   * 입력 아래에 도움말을 표시하고 입력의 설명으로 연결합니다.
+   * @defaultValue undefined
+   */
   helperText?: React.ReactNode;
+  /**
+   * 입력 아래에 오류 문구를 표시합니다. 값이 있으면 입력에 aria-invalid를
+   * 적용하고 오류 문구를 설명으로 연결합니다. undefined, null, 불리언 값과 빈
+   * 문자열은 오류가 없는 것으로 봅니다.
+   * @defaultValue undefined
+   */
   error?: React.ReactNode;
+  /**
+   * 입력값 앞에 단위나 아이콘 같은 보조 내용을 표시합니다. prefixDecorative를
+   * 지정하지 않으면 입력의 설명으로 연결합니다.
+   * @defaultValue undefined
+   */
   prefix?: React.ReactNode;
+  /**
+   * 입력값 뒤에 단위 같은 보조 내용을 표시합니다. suffixDecorative를 지정하지
+   * 않으면 입력의 설명으로 연결합니다.
+   * @defaultValue undefined
+   */
   suffix?: React.ReactNode;
-  /** Show the clear button for text and search inputs. Defaults to true for search. */
+  /**
+   * 값이 있을 때 입력 뒤에 지우기 버튼을 표시합니다. type이 text나 search일
+   * 때만 적용하며, action을 지정하면 지우기 버튼 대신 action을 표시합니다.
+   * 지우기 버튼은 공통 idsField-action 스타일을 사용합니다.
+   * @defaultValue type이 'search'이면 true, 그 밖에는 false
+   */
   clearable?: boolean;
-  /** Custom trailing action. Replaces the clear button and appears alongside the password visibility button. */
+  /**
+   * 입력 뒤에 사용자 지정 동작을 배치하며 지우기 버튼을 대신합니다. password의
+   * 값 표시 버튼과는 함께 표시합니다.
+   * @defaultValue undefined
+   */
   action?: React.ReactNode;
+  /**
+   * prefix가 아이콘처럼 장식일 때 보조 기술에서 숨기고 입력의 설명에서
+   * 제외합니다.
+   * @defaultValue false
+   * @example
+   * ```tsx
+   * <TextField label="검색" type="search" prefix={<Icon name="search" />}
+   *   prefixDecorative />
+   * ```
+   */
   prefixDecorative?: boolean;
+  /**
+   * suffix가 장식일 때 보조 기술에서 숨기고 입력의 설명에서 제외합니다.
+   * @defaultValue false
+   */
   suffixDecorative?: boolean;
+  /**
+   * 라벨을 입력 위(top) 또는 왼쪽(left)에 둡니다. hideLabel을 지정하면 위쪽
+   * 배치를 사용해 라벨 열을 없앱니다.
+   * @defaultValue 'top'
+   */
   labelPosition?: "top" | "left";
+  /**
+   * 입력값의 가로 정렬입니다. start, center, end 중에서 지정합니다.
+   * @defaultValue 'start'
+   */
   alignment?: Alignment;
+  /**
+   * 입력 높이를 sm, md, lg 중에서 정합니다. 값을 생략하면 DataGrid 상단 도구처럼
+   * 크기를 정하는 상위 컨트롤의 크기를 따르고, 상위 크기가 없으면 md를
+   * 사용합니다.
+   * @defaultValue 상위 컨트롤 크기, 없으면 'md'
+   */
   size?: Size;
-  /** Field style. fill uses a filled background with a transparent border until hover or focus. Defaults to "default". */
+  /**
+   * default는 테두리로, fill은 채운 배경으로 입력 영역을 구분합니다. fill에
+   * 마우스를 올리면 테두리만 강조하고 포커스하면 포커스 링을 표시합니다.
+   * @defaultValue 'default'
+   */
   variant?: "default" | "fill";
-  /** Added to the outer field container. className stays on the input. */
-  containerClassName?: string;
-  /** Classes for inner elements. Supported keys: root, label, input, helperText, error. */
+  /**
+   * 라벨, 입력, 문구를 감싼 바깥 요소(.idsField-root)에 클래스를 추가합니다.
+   * 너비나 필드 토큰(--field-*)은 이 클래스에 지정하고, 입력 요소에는
+   * classNames.input을 사용합니다.
+   * @defaultValue undefined
+   */
+  className?: string;
+  /**
+   * 내부 요소에 기본 클래스 뒤로 클래스를 추가합니다. label은 라벨, input은
+   * 실제 입력, helperText와 error는 아래 문구입니다.
+   * @defaultValue undefined
+   */
   classNames?: TextFieldClassNames;
+  /**
+   * 네이티브 입력 타입입니다. search는 기본으로 지우기 버튼을 표시하고,
+   * password는 값 표시 전환 버튼을 추가합니다.
+   * @defaultValue 'text'
+   */
+  type?: React.HTMLInputTypeAttribute;
 }
+
+const groupClasses = cva("idsControl", {
+  variants: { grouped: { true: "idsField-group", false: null } },
+});
 
 const rootClasses = cva("idsField-root", {
   variants: {
@@ -84,7 +161,6 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
       alignment,
       size: sizeProp,
       variant = "default",
-      containerClassName,
       className,
       classNames,
       "aria-describedby": describedBy,
@@ -99,6 +175,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
     const inputRef = React.useRef<HTMLInputElement>(null);
     React.useImperativeHandle(ref, () => inputRef.current!);
 
+    const text = useLocale().messages.field;
     const { type, required, disabled } = props;
     const inputType = type?.toLowerCase() || "text";
     const effectiveLabelPosition = hideLabel ? "top" : labelPosition;
@@ -108,7 +185,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
       (inputType === "text" || isSearch) &&
       (clearable ?? isSearch) &&
       action == null;
-    const fallbackClearLabel = isSearch ? "검색어 지우기" : "입력값 지우기";
+    const fallbackClearLabel = isSearch ? text.clearSearch : text.clearInput;
     const inputClear = useInputClear(inputRef, automaticClear, props);
     const [passwordVisible, setPasswordVisible] = React.useState(false);
     if (passwordVisible && (!isPassword || disabled)) setPasswordVisible(false);
@@ -121,6 +198,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
       isPassword;
     const helperId = `${inputId}-help`;
     const errorId = `${inputId}-error`;
+    const showError = hasFieldError(error);
     const prefixId =
       prefix != null && !prefixDecorative ? `${inputId}-prefix` : undefined;
     const suffixId =
@@ -131,7 +209,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
         prefixId,
         suffixId,
         helperText && helperId,
-        error && errorId,
+        showError && errorId,
       ]
         .filter(Boolean)
         .join(" ") || undefined;
@@ -142,7 +220,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
           hideLabel,
           alignment,
           variant,
-          className: [containerClassName, classNames?.root],
+          className,
         })}
         data-size={effectiveLabelPosition === "left" ? size : undefined}
       >
@@ -157,7 +235,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
         </label>
         <div className="idsField-body">
           <div
-            className={classes("idsControl", grouped && "idsField-group")}
+            className={groupClasses({ grouped })}
             data-size={size}
           >
             {prefix && (
@@ -175,9 +253,9 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
               ref={inputRef}
               onChange={inputClear.onChange}
               id={inputId}
-              aria-invalid={error != null ? true : ariaInvalid}
+              aria-invalid={showError ? true : ariaInvalid}
               aria-describedby={described}
-              className={`idsField-input${className ? ` ${className}` : ""}${
+              className={`idsField-input${
                 classNames?.input ? ` ${classNames.input}` : ""
               }`}
             />
@@ -196,7 +274,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
                 className="idsField-action"
                 aria-label={
                   typeof label === "string"
-                    ? `${label} 지우기`
+                    ? text.clearLabel(label)
                     : fallbackClearLabel
                 }
                 hidden={!inputClear.canClear}
@@ -214,9 +292,11 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
                 className="idsField-action"
                 disabled={disabled}
                 aria-controls={inputId}
-                aria-label={`${
-                  typeof label === "string" ? label : "비밀번호"
-                } ${passwordVisible ? "숨기기" : "표시"}`}
+                aria-label={(passwordVisible
+                  ? text.hidePassword
+                  : text.showPassword)(
+                  typeof label === "string" ? label : text.password
+                )}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => setPasswordVisible((visible) => !visible)}
               >
@@ -236,7 +316,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
               {helperText}
             </p>
           )}
-          {error && (
+          {showError && (
             <p
               id={errorId}
               className={`idsField-helper idsField-error${

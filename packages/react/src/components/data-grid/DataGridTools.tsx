@@ -1,7 +1,8 @@
 import * as React from 'react';
 import { Icon } from '../icon/Icon';
 import { IconButton } from '../icon-button/IconButton';
-import { saveDataGridFile } from './data-grid-file';
+import { saveDataGridFile, type DataGridFileMessages } from './data-grid-file';
+import { useLocale } from '../locale/LocaleProvider';
 
 export interface DataGridCsvColumn<T> {
   header: string;
@@ -30,11 +31,13 @@ export function createDataGridCsv<T>({ rows, columns }: DataGridCsvOptions<T>) {
 
 export interface DownloadDataGridCsvOptions<T> extends DataGridCsvOptions<T> {
   fileName?: string;
+  /** Text of the save dialog. Defaults to Korean. */
+  messages?: Partial<DataGridFileMessages>;
 }
 
 /** Prompts for a local save destination, falling back to a named browser download. */
-export async function downloadDataGridCsv<T>({ fileName = 'data-grid.csv', ...options }: DownloadDataGridCsvOptions<T>) {
-  return saveDataGridFile({format:'csv',fileName,createBlob:()=>new Blob([createDataGridCsv(options)],{type:'text/csv;charset=utf-8'})});
+export async function downloadDataGridCsv<T>({ fileName = 'data-grid.csv', messages, ...options }: DownloadDataGridCsvOptions<T>) {
+  return saveDataGridFile({format:'csv',fileName,messages,createBlob:()=>new Blob([createDataGridCsv(options)],{type:'text/csv;charset=utf-8'})});
 }
 
 export interface DataGridCellEditorProps {
@@ -46,22 +49,27 @@ export interface DataGridCellEditorProps {
   onCancel: () => void;
 }
 
-/** Explicit save/cancel editor. Focus restoration and row updates belong to the grid. */
-export function DataGridCellEditor({ value, label, type = 'text', validate, onCommit, onCancel }: DataGridCellEditorProps) {
+/** Explicit save/cancel editor. Focus restoration and row updates belong to the grid. ref is the input. */
+export const DataGridCellEditor = React.forwardRef<
+  HTMLInputElement,
+  DataGridCellEditorProps
+>(function DataGridCellEditor({ value, label, type = 'text', validate, onCommit, onCancel }, ref) {
+  const text = useLocale().messages.dataGrid;
   const [draft, setDraft] = React.useState(value);
   const [error, setError] = React.useState('');
   const input = React.useRef<HTMLInputElement>(null);
+  React.useImperativeHandle(ref, () => input.current!, []);
   const id = React.useId();
   const errorId = `data-grid-editor-${id}-error`;
   React.useEffect(() => { input.current?.focus(); input.current?.select(); }, []);
   const commit = () => {
     const numberIssue = type === 'number' && (input.current?.validity.badInput || (draft.trim() !== '' && !Number.isFinite(Number(draft))));
-    const issue = numberIssue ? '올바른 숫자를 입력해주세요.' : validate?.(draft);
+    const issue = numberIssue ? text.invalidNumber : validate?.(draft);
     if (issue) { setError(issue); input.current?.focus(); return; }
     setError('');
     onCommit(draft);
   };
-  return <div className="idsControl idsDataGrid-editor" data-size="md" role="group" aria-label={`${label} 편집`} onKeyDown={event => {
+  return <div className="idsControl idsDataGrid-editor" data-size="md" role="group" aria-label={text.editor(label)} onKeyDown={event => {
     if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onCancel(); }
     else if (event.key === 'Enter' && event.target === input.current) { event.preventDefault(); event.stopPropagation(); commit(); }
@@ -70,9 +78,9 @@ export function DataGridCellEditor({ value, label, type = 'text', validate, onCo
       value={draft} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined}
       onChange={event => { setDraft(event.target.value); setError(''); }} />
     <div className="idsDataGrid-editorControls">
-      <IconButton type="button" size="md" label={`${label} 저장`} onClick={commit}><Icon name="check" /></IconButton>
-      <IconButton type="button" size="md" label={`${label} 취소`} onClick={onCancel}><Icon name="x" /></IconButton>
+      <IconButton type="button" size="md" label={text.save(label)} onClick={commit}><Icon name="check" /></IconButton>
+      <IconButton type="button" size="md" label={text.cancel(label)} onClick={onCancel}><Icon name="x" /></IconButton>
     </div>
     {error && <p className="idsDataGrid-editorError" id={errorId} role="alert">{error}</p>}
   </div>;
-}
+});

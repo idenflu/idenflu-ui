@@ -5,7 +5,7 @@
 ## 페이지 구성
 
 - 컴포넌트의 문서는 `site/pages/components/<문서 경로>/page.tsx`에 둡니다. `page.tsx`에서 데모를 읽는 순서대로 조합하고 API 표를 뒤에 배치합니다. 여러 데모가 있는 페이지는 `full-width-demo.tsx`, `loading-demo.tsx`처럼 목적이 드러나는 이름으로 나눕니다. 짧은 페이지는 한 파일에 둘 수 있습니다.
-- 새 페이지는 [문서 경로 목록](../../site/routes.json)과 [페이지 연결 목록](../../site/pages/index.ts)에 함께 등록합니다. 제목은 공개 컴포넌트 이름과 연결하고, 검색 키워드에는 사용자가 찾을 한국어 기능명과 영어 컴포넌트 이름을 넣습니다.
+- 새 페이지는 [문서 경로 목록](../../site/routes.json)과 [페이지 연결 목록](../../site/pages/index.ts)에 함께 등록합니다. 컴포넌트 문서는 [React 컴포넌트 참조](../reference/react-components.md#컴포넌트-문서)의 표에도 링크를 추가하며, `npm run check`가 누락과 없는 섹션 링크를 확인합니다. 제목은 공개 컴포넌트 이름과 연결하고, 검색 키워드에는 사용자가 찾을 한국어 기능명과 영어 컴포넌트 이름을 넣습니다.
 - 데모와 API 표에 공용 [Section](../../site/components/Section.tsx)을 사용합니다. 제목에는 확인할 기능을, 설명에는 조작 방법이나 기대 동작을 적습니다. 공유할 섹션에는 `button-full-width` 같은 명시적 `id`를 지정합니다. 문서를 옮길 때 이미 공유된 주소에서 해당 내용으로 이동할 수 있는지 확인합니다.
 
 ## 실행 예제와 복사 코드
@@ -20,6 +20,34 @@
 - 컴포넌트의 주요 공개 props를 `api-reference.tsx`에 정리하고 공용 [ReferenceTable](../../site/pages/components/field-api-table.tsx)을 사용합니다. 값, 상태, 이벤트, 접근성, 폼 연결, 하위 컴포넌트 구성에 필요한 속성을 우선합니다. 색상, 크기, CSS 변수 등 외형만 바꾸는 항목은 예제로 안내할 수 있습니다. 설명할 동작 속성이 없는 컴포넌트는 API 표를 생략할 수 있습니다. [Button API 표](../../site/pages/components/buttons/api-reference.tsx)
 - [API 검사 스크립트](../../site/scripts/check-api-docs.mjs)에 표 파일과 검사할 공개 계약을 등록합니다. `Button`처럼 네이티브 속성이 많은 컴포넌트는 문서에서 설명할 속성을 `Pick<ComponentProps<typeof UI.Button>, ...>`으로 지정할 수 있습니다. 타입은 공개 선언에서 생성하고, 기본값과 동작 설명은 패키지 구현을 확인해 작성합니다.
 - 검사 대상 API를 추가하거나 타입을 바꿨다면 패키지를 빌드한 뒤 `npm run docs:api`로 메타데이터를 갱신합니다. `npm run check:api`로 공개 선언과 표의 일치를 확인합니다.
+
+### 소스 주석에서 가져오는 설명
+
+Button, TextField와 TextField 표를 함께 쓰는 TextArea는 패키지가 선언한 속성의 설명과 기본값을 소스의 TSDoc에서 가져옵니다. 같은 주석이 빌드한 공개 선언에 남아 IDE 도움말이 되고, 문서 표도 같은 문장을 표시합니다. 대상 계약은 [API 검사 스크립트](../../site/scripts/check-api-docs.mjs)의 `sourceDocumentedContracts`에 등록하며, 다른 표는 위 방식대로 문서에서 작성합니다.
+
+- 패키지가 선언한 속성은 주석의 첫 문단에 짧은 동작 설명을, `@defaultValue`에 기본값을 적습니다. 표에는 `["size"]`처럼 이름만 적습니다. 같은 설명을 표에 다시 쓰거나 이름 하나에 여러 속성을 묶으면 검사가 실패합니다.
+- React에서 상속한 HTML 속성(`onClick`, `name`, `value`, `ref` 등)은 패키지 주석이 없으므로 표에 `[이름, 기본값, 설명]`을 작성합니다. React 타입의 영어 주석은 표에 가져오지 않습니다. 네이티브 기본값이나 동작을 바꾸는 속성은 같은 타입으로 다시 선언하고 주석을 답니다. Button `type`의 기본값 button과 TextField `type`의 search, password 동작이 예입니다.
+- 여러 계약을 묶은 표의 행은 각 선언의 주석과 기본값이 같아야 합니다. 다르면 문장을 맞추거나 컴포넌트별 표로 나눕니다.
+- 패키지 속성의 설명을 표에 남겨야 하면 `descriptionExceptions`에 이유와 함께 등록합니다. 주석도 예외 등록도 없으면 설명 누락으로, 더 이상 맞지 않는 예외는 사용하지 않는 항목으로 실패합니다.
+
+주석은 다음 기준으로 작성합니다.
+
+- 설명은 문서 사이트와 같은 한국어로 한두 문장만 적고, 사용자가 알아야 할 접근성 영향(`aria-busy` 설정, 접근 가능한 이름 필요 등)을 포함합니다. 별도 번역본은 두지 않습니다.
+- 선택 속성에는 모두 `@defaultValue`를 적습니다. 적용하는 기본값이 없으면 `undefined`를 적습니다. 상위 컴포넌트나 다른 속성에 따라 달라지면 `상위 컨트롤 크기, 없으면 'md'`처럼 조건을 적습니다. 구현의 구조 분해 기본값이나 타입에서 기본값을 추정하지 않습니다. 필수 속성은 `@defaultValue` 없이 표에 `필수`로 표시합니다.
+- `Size`, `Alignment`처럼 공개하지 않은 타입 이름을 쓰지 않습니다. 사용자가 가져올 수 없는 이름이 들어가면 검사가 실패합니다.
+- 다른 컴포넌트와 함께 쓰는 짧은 조합 예시는 `@example`에 둡니다. 예시는 IDE 도움말과 생성 자료에만 남고 표에는 표시하지 않습니다. 긴 사용 예시, 상태와 이벤트를 연결한 예시, 키보드 안내는 문서 페이지의 실행 예제와 키보드 표에서 관리합니다.
+
+주석을 고친 뒤 패키지를 빌드하고 `npm run docs:api`로 생성 자료를 갱신합니다. 빌드를 빠뜨리면 `Public declarations do not match the source exports: Button.size (description)`, 생성을 빠뜨리면 `Public API table metadata is stale: Button.size (description)`처럼 검사가 컴포넌트와 속성 이름을 알려 줍니다.
+
+#### 시범 적용 결과
+
+Button 7개, TextField 17개, TextArea 8개 속성의 설명과 기본값을 주석으로 옮겼습니다. 세 계약의 상속 속성 23개는 표에서 작성합니다. 설치한 패키지의 IDE 도움말과 문서 표에서 한국어 설명, Button `size`와 TextField `clearable`의 조건부 기본값, 두 `@example` 조합 예시가 같게 보이는 것을 확인했습니다. 다른 표로 확대하기 전에 다음 수동 편집 사례를 정리해야 합니다.
+
+- 상속 속성의 IDE 도움말은 React 타입의 영어 설명으로 남습니다. Button `disabled`처럼 문서 설명이 긴 속성은 다시 선언하지 않고 표에서 관리합니다.
+- 공유 타입으로 모으지 않은 공통 속성은 선언마다 같은 주석을 복사합니다. TextField와 TextArea의 `label`, `helperText`, `error`, `variant`, `alignment`, `hideLabel`, `className`, `classNames`는 두 파일을 함께 고치고, 검사가 차이를 알려 줍니다.
+- 다른 필드 표가 쓰는 `fieldClassProps`(`hideLabel`, `className`, `classNames`)는 여전히 표에서 작성하므로 TextField 주석과 문장이 다를 수 있습니다. 확대할 때 `BaseField` 같은 공유 선언의 주석으로 옮길지 정합니다.
+- `prefix / suffix`처럼 한 행에 묶었던 속성은 속성마다 행을 나눠 표가 길어집니다.
+- 기본값 칸은 전체를 코드 글꼴로 표시하므로 조건 문장도 코드 글꼴로 보입니다. 주석의 기본값에는 백틱을 쓰지 않습니다.
 
 ## 검증
 

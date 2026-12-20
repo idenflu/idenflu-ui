@@ -62,7 +62,7 @@ function tokens(page) {
     const probe = document.createElement('span');
     document.body.append(probe);
     const color = value => { probe.style.color = value; return getComputedStyle(probe).color; };
-    const result = Object.fromEntries(['canvas', 'surface', 'surface-raised', 'surface-disabled', 'control-border', 'control-border-hover', 'focus', 'border-danger', 'text-disabled', 'text-readonly']
+    const result = Object.fromEntries(['canvas', 'surface', 'surface-raised', 'surface-disabled', '_field-border', '_field-border-hover', 'focus', 'border-danger', 'text-disabled', 'text-readonly']
       .map(name => [name, color(`var(--${name})`)]));
     probe.remove();
     return result;
@@ -113,7 +113,7 @@ test('fill keeps the default geometry and leaves the default variant on its bord
       expect(await offset(fillField), `${kind.name} ${state} text position`).toEqual(await offset(defaultField));
     }
     const base = await paint(surface(control(page, kind, '기본', 'default'), kind));
-    expect(base.border, `${kind.name} default border`).toBe(color['control-border']);
+    expect(base.border, `${kind.name} default border`).toBe(color['_field-border']);
     expect(base.background, `${kind.name} default background`).toBe(color['surface-raised']);
   }
 });
@@ -128,7 +128,7 @@ test('fill surfaces follow the hover, focus and error contract without overlappi
       expect([resting.background, resting.border, resting.borderWidth], `${kind.name} ${state} resting`).toEqual([color.surface, transparent, '1px']);
       await hover(page, box);
       const hovered = await paint(box);
-      expect([hovered.background, hovered.border], `${kind.name} ${state} hover keeps the background`).toEqual([color.surface, color['control-border-hover']]);
+      expect([hovered.background, hovered.border], `${kind.name} ${state} hover keeps the background`).toEqual([color.surface, color['_field-border-hover']]);
       await page.mouse.move(0, 0);
       await field.focus();
       const focused = await paint(box);
@@ -225,7 +225,7 @@ test('NumberField fill stays active when only one step is disabled', {tag:['@the
   const resting = await paint(group);
   expect([resting.background, resting.border]).toEqual([color.surface, transparent]);
   await hover(page, input);
-  expect((await paint(group)).border).toBe(color['control-border-hover']);
+  expect((await paint(group)).border).toBe(color['_field-border-hover']);
 });
 
 test('fill leaves popups, popup search boxes and options unchanged', {tag:['@theme']}, async ({page}, testInfo) => {
@@ -260,7 +260,7 @@ test('fill leaves popups, popup search boxes and options unchanged', {tag:['@the
   for (const kind of selects.filter(kind => kind.popupSearch)) {
     const {search} = await popupStyle(kind, 'fill');
     expect(search, `${kind.name} popup search`).not.toBeNull();
-    expect(search[1], `${kind.name} popup search border`).toBe(color['control-border']);
+    expect(search[1], `${kind.name} popup search border`).toBe(color['_field-border']);
   }
   await expect(page.locator('.idsSelect-fill')).toHaveCount(selects.length * Object.keys(states).length);
 });

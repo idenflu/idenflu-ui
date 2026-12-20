@@ -14,7 +14,7 @@ export function FillTextFieldsExample() {
     <TextField label="키워드 · 채움" type="search" variant="fill" placeholder="컴포넌트 검색"
       prefix={<Icon name="search" />} prefixDecorative />
     <TextField label="도메인 · 채움" variant="fill" suffix=".idenflu.app"
-      defaultValue="idenflu ui" error="공백 없이 입력해주세요." />
+      defaultValue="Idenflu UI" error="공백 없이 입력해주세요." />
     <TextArea label="요청 사항 · 채움" variant="fill" rows={3} placeholder="요청 사항을 입력해주세요." />
   </>;
 }`;
@@ -28,8 +28,8 @@ export function TextFieldVariantDemo() {
     >
       <Grid
         columns={{ base: 1, sm: 2 }}
-        rowGap={6}
-        columnGap={8}
+        rowGap={24}
+        columnGap={32}
         alignItems="start"
         className="site-field-grid"
       >
@@ -53,7 +53,7 @@ export function TextFieldVariantDemo() {
               label={`도메인 · ${suffix}`}
               variant={variant}
               suffix=".idenflu.app"
-              defaultValue="idenflu ui"
+              defaultValue="Idenflu UI"
               error="공백 없이 입력해주세요."
             />
             <TextField

@@ -10,7 +10,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
 const { act } = React;
-const { TextField, Checkbox, Switch, Select, SearchSelect, MultiSelect, Tabs, Tree, Segmented, Spinner, NovaSpinner, CircleProgress, SegmentedProgress, Toast, Divider, Tooltip, Chip, Table, TableContainer, TableHeader, TableBody, TableFooter, TableRow, TableHeaderCell, TableCell, Icon } = await import('../dist/index.js');
+const { TextField, Checkbox, Switch, Select, SearchSelect, MultiSelect, Tabs, Tree, Segmented, Spinner, CircleProgress, SegmentedProgress, Toast, Divider, Tooltip, Chip, Table, TableContainer, TableHeader, TableBody, TableFooter, TableRow, TableHeaderCell, TableCell, Icon } = await import('../dist/index.js');
 const h = React.createElement;
 
 function fixture() {
@@ -155,7 +155,7 @@ test('Chip merges caller classes with its appearance and forwards native button 
   const f = fixture(), ref = React.createRef();
   try {
     await f.render(h(Chip, {
-      ref, variant:'default', color:'primary', rounded:true, size:'sm',
+      ref, color:'primary', shape:'pill', size:'sm',
       className:'project-filter', id:'project-filter', type:'submit',
       'data-project':'idenflu',
     }, '프로젝트'));
@@ -166,9 +166,7 @@ test('Chip merges caller classes with its appearance and forwards native button 
     assert.equal(chip.dataset.project,'idenflu');
     assert.equal(chip.id,'project-filter');
     assert.equal(chip.hasAttribute('color'),false);
-    for (const className of ['idsChip-root','idsChip-default','idsChip-primary','idsChip-rounded','project-filter']) {
-      assert.ok(chip.classList.contains(className));
-    }
+    assert.equal(chip.className,'idsChip-root idsChip-primary idsChip-pill project-filter');
   } finally { await f.dispose(); }
 });
 
@@ -196,7 +194,7 @@ test('Chip exposes only the remove button when the label has no action', async (
   const f = fixture(), ref = React.createRef();
   let removed = 0;
   try {
-    await f.render(h(Chip, { ref, closable:true, onRemove:() => removed++ }, '홍길동'));
+    await f.render(h(Chip, { ref, closable:true, onClose:() => removed++ }, '홍길동'));
     const chip = f.container.querySelector('.idsChip-root');
     const remove = chip.querySelector('button');
     assert.equal(chip.querySelectorAll('button').length,1);
@@ -215,9 +213,9 @@ test('Closable Chip keeps only a remove button when action props are supplied', 
   let clicked = 0, captured = 0, removed = 0;
   try {
     const render = disabled => f.render(h(Chip, {
-      ref, disabled, closable:true, removeLabel:'프로젝트 제거', className:'project-chip',
+      ref, disabled, closable:true, closeLabel:'프로젝트 제거', className:'project-chip',
       type:'submit', 'aria-pressed':true, onClick:() => clicked++,
-      onClickCapture:() => captured++, onRemove:() => removed++,
+      onClickCapture:() => captured++, onClose:() => removed++,
     }, '프로젝트'));
     await render(false);
     const chip = f.container.querySelector('.project-chip');
@@ -238,24 +236,6 @@ test('Closable Chip keeps only a remove button when action props are supplied', 
     assert.ok(remove.disabled);
     await click(remove);
     assert.deepEqual([clicked,captured,removed],[0,0,1]);
-  } finally { await f.dispose(); }
-});
-
-test('NovaSpinner provides a single accessible status and supports the existing Spinner API', async () => {
-  const f = fixture();
-  try {
-    await f.render(h(NovaSpinner,{size:64,label:'프로젝트를 준비하는 중','data-operation':'prepare'}));
-    const status = f.container.querySelector('[role="status"]');
-    assert.equal(f.container.querySelectorAll('[role="status"]').length,1);
-    assert.equal(status.getAttribute('aria-label'),'프로젝트를 준비하는 중');
-    assert.equal(status.getAttribute('data-operation'),'prepare');
-    assert.equal(status.querySelector('svg').getAttribute('aria-hidden'),'true');
-    assert.equal(status.querySelector('svg').getAttribute('focusable'),'false');
-    assert.equal(status.style.getPropertyValue('--nova-spinner-size'),'64px');
-    await f.render(h(Spinner,{variant:'nova',size:'sm','aria-hidden':true}));
-    const compact = f.container.querySelector('.idsNovaSpinner-root');
-    assert.equal(compact.style.getPropertyValue('--nova-spinner-size'),'16px');
-    assert.equal(compact.getAttribute('aria-hidden'),'true');
   } finally { await f.dispose(); }
 });
 
@@ -306,7 +286,7 @@ test('Divider exposes its orientation and label while decorative lines stay hidd
 test('Toast exposes urgency and keeps its action separate from dismissing the notice', async () => {
   const f = fixture(); let retries = 0, dismissals = 0;
   try {
-    await f.render(h(Toast, {severity:'danger', onDismiss:() => dismissals++, action:h('button', {type:'button', onClick:() => retries++}, '다시 시도')}, '저장 실패'));
+    await f.render(h(Toast, {severity:'danger', onClose:() => dismissals++, action:h('button', {type:'button', onClick:() => retries++}, '다시 시도')}, '저장 실패'));
     const toast = f.container.querySelector('.idsToast-root');
     assert.equal(toast.getAttribute('role'), 'alert');
     assert.equal(toast.getAttribute('aria-atomic'), 'true');
@@ -602,6 +582,7 @@ test('Segmented keeps native button and form contracts with its size and slot cl
     const form = f.container.querySelector('form');
     assert.ok(root.matches('.idsControl.idsSegmented-root.idsSegmented-md.custom-segmented[data-size=md]'));
     assert.equal(root.getAttribute('aria-label'), '보기');
+    assert.equal(root.hasAttribute('aria-disabled'), false);
     assert.equal(items[0].getAttribute('aria-pressed'), 'true');
     assert.equal(items[2].disabled, true);
     await click(items[1]);
@@ -615,6 +596,7 @@ test('Segmented keeps native button and form contracts with its size and slot cl
     assert.ok(root.matches('.idsSegmented-sm[data-size=sm]'));
     await render({size:'lg', disabled:true});
     assert.ok(root.matches('.idsSegmented-lg[data-size=lg]'));
+    assert.equal(root.getAttribute('aria-disabled'), 'true');
     assert.ok(items.every(item=>item.disabled));
     assert.equal(new dom.window.FormData(form).has('segment'), false);
   } finally { await f.dispose(); }
@@ -632,12 +614,12 @@ test('canceled form reset preserves selection and tree expansion', async () => {
     await click(f.container.querySelector('[role=combobox]'));
     await click([...f.container.querySelectorAll('[role=option]')][1]);
     await click(f.container.querySelectorAll('.idsSegmented-item')[1]);
-    await click(f.container.querySelector('summary'));
+    await click(f.container.querySelector('.idsTree-summary'));
     await click(f.container.querySelector('.idsTree-item'));
     const form = f.container.querySelector('form');
     await act(async () => form.reset());
     assert.deepEqual([...new dom.window.FormData(form).entries()], [['select', 'b'], ['segment', 'b'], ['tree', 'leaf']]);
-    assert.equal(f.container.querySelector('details').open, true);
+    assert.equal(f.container.querySelector('.idsTree-summary').getAttribute('aria-expanded'), 'true');
   } finally { await f.dispose(); }
 });
 
@@ -681,17 +663,20 @@ test('Tree expands branches, selects a leaf and resets the initial state', async
   try {
     const items = [{ value: 'design', label: '디자인', children: [{ value: 'system', label: '시스템' }, { value: 'brand', label: '브랜드' }] }];
     await f.render(h('form', null, h(Tree, { label: '프로젝트', items, name: 'item', onValueChange: value => changes.push(value) })));
-    const form = f.container.querySelector('form'), branch = f.container.querySelector('details');
+    const form = f.container.querySelector('form'), branch = f.container.querySelector('.idsTree-branch');
+    const summary = branch.querySelector('[role=treeitem]'), group = branch.querySelector('[role=group]');
     assert.equal(f.container.querySelector('.idsTree-root').dataset.variant, 'tree');
-    assert.equal(branch.open, false);
-    await click(branch.querySelector('summary'));
-    assert.equal(branch.open, true);
-    await click([...branch.querySelectorAll('button')].find(button => button.textContent === '브랜드'));
+    assert.equal(summary.getAttribute('aria-expanded'), 'false');
+    assert.equal(group.hidden, true);
+    await click(summary);
+    assert.equal(summary.getAttribute('aria-expanded'), 'true');
+    assert.equal(group.hidden, false);
+    await click([...group.querySelectorAll('[role=treeitem]')].find(item => item.textContent === '브랜드'));
     assert.deepEqual(changes, ['brand']);
     assert.equal(new dom.window.FormData(form).get('item'), 'brand');
-    assert.equal(branch.querySelector('[aria-current=true]').textContent, '브랜드');
+    assert.equal(group.querySelector('[aria-current=true]').textContent, '브랜드');
     await act(async () => form.reset());
-    assert.equal(branch.open, false);
+    assert.equal(summary.getAttribute('aria-expanded'), 'false');
     assert.equal(new dom.window.FormData(form).get('item'), '');
   } finally { await f.dispose(); }
 });
@@ -746,25 +731,30 @@ test('Tree category roots share selection and expansion with the default tree st
     const group = f.container.querySelector('.idsTree-root');
     assert.equal(group.dataset.variant, 'category');
     assert.equal(f.container.querySelectorAll('.idsTree-root').length, 1);
-    assert.equal(group.querySelectorAll('details').length, 1);
-    const category = group.querySelector('.idsTree-categoryGroup'), heading = category.querySelector('h3');
-    assert.equal(heading.textContent, '업무 공간');
-    assert.equal(category.getAttribute('aria-labelledby'), heading.id);
-    assert.equal(group.querySelector('button:disabled').textContent, '준비 중');
-    await click([...group.querySelectorAll('button')].find(button => button.textContent === '진행 중 프로젝트'));
+    assert.equal(group.querySelectorAll('.idsTree-branch').length, 1);
+    // The visible category label names the group; a tree group may contain only treeitems.
+    const category = group.querySelector('.idsTree-categoryGroup'), categoryLabel = category.querySelector('.idsTree-categoryLabel');
+    assert.equal(categoryLabel.textContent, '업무 공간');
+    assert.equal(category.getAttribute('aria-labelledby'), categoryLabel.id);
+    assert.equal(category.querySelector('h1, h2, h3, h4, h5, h6'), null);
+    const disabled = [...group.querySelectorAll('[role=treeitem]')].find(item => item.textContent === '준비 중');
+    assert.equal(disabled.getAttribute('aria-disabled'), 'true');
+    await click(disabled);
+    assert.deepEqual(changes, [], 'a disabled item is not selected');
+    await click([...group.querySelectorAll('[role=treeitem]')].find(item => item.textContent === '진행 중 프로젝트'));
     assert.deepEqual(changes, ['second']);
-    await click(group.querySelector('summary'));
+    await click(group.querySelector('.idsTree-summary'));
     assert.deepEqual(expansion, [['root']]);
     await f.render(render('tree'));
     assert.equal(group.dataset.variant, 'tree');
-    const rootBranch = group.querySelector('details');
+    const [rootBranch, innerBranch] = group.querySelectorAll('.idsTree-summary');
     assert.equal(group.querySelector('.idsTree-categoryGroup'), null);
-    assert.equal(rootBranch.open, true);
-    assert.equal(rootBranch.querySelector('details').open, false);
+    assert.equal(rootBranch.getAttribute('aria-expanded'), 'true');
+    assert.equal(innerBranch.getAttribute('aria-expanded'), 'false');
     assert.equal(group.querySelector('[aria-current=true]').textContent, '진행 중 프로젝트');
     await f.render(render('category'));
     await act(async () => f.container.querySelector('form').reset());
-    assert.equal(group.querySelector('details').open, true);
+    assert.equal(group.querySelector('.idsTree-summary').getAttribute('aria-expanded'), 'true');
     assert.equal(new dom.window.FormData(f.container.querySelector('form')).get('page'), 'first');
   } finally { await f.dispose(); }
 });
@@ -826,12 +816,12 @@ test('Table enables row hover only when interactive and keeps selected rows mark
     assert.equal(table.className, 'idsTable-root idsTable-md project-table');
     assert.equal(table.dataset.density, 'md');
     assert.equal(table.hasAttribute('data-interactive'), false);
-    await f.render(h(Table, { ref, density: 'sm', interactive: true }, body));
+    await f.render(h(Table, { ref, size: 'sm', interactive: true }, body));
     assert.equal(table.className, 'idsTable-root idsTable-sm idsTable-interactive');
     assert.equal(table.dataset.density, 'sm');
     assert.equal(table.getAttribute('data-interactive'), 'true');
     assert.equal(table.querySelector('tr').getAttribute('data-selected'), 'true');
-    await f.render(h(Table, { ref, density: 'lg', interactive: false }, body));
+    await f.render(h(Table, { ref, size: 'lg', interactive: false }, body));
     assert.equal(table.className, 'idsTable-root idsTable-lg');
     assert.equal(table.dataset.density, 'lg');
     assert.equal(table.hasAttribute('data-interactive'), false);

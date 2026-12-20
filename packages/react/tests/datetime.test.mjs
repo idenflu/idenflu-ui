@@ -1,7 +1,8 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/', pretendToBeVisual: true });
+// jsdom hides [popover] without implementing showPopover, so show popups as browsers without the Popover API do.
+const dom = new JSDOM('<!doctype html><html><head><style>[popover]{display:block}</style></head><body></body></html>', { url: 'http://localhost/', pretendToBeVisual: true });
 for (const name of ['window', 'document', 'navigator', 'HTMLElement', 'HTMLInputElement', 'Node', 'Event', 'MouseEvent', 'KeyboardEvent', 'CustomEvent']) Object.defineProperty(globalThis, name, { configurable: true, value: dom.window[name] });
 Object.defineProperty(document.documentElement, 'clientWidth', { configurable: true, value: 1024 });
 HTMLElement.prototype.getBoundingClientRect = () => ({ top: 100, bottom: 138, left: 100, right: 420, width: 320, height: 38, x: 100, y: 100, toJSON() {} });
@@ -154,9 +155,13 @@ test('DatePicker validates leap days and normalizes eight-digit input', async ()
 
 test('DatePicker clamps keyboard focus to boundaries and Escape restores trigger', async () => {
   const f = fixture();
-  try { await f.render(h(DatePicker, { label: '날짜', min: '2020-01-10', max: '2020-01-20' })); const trigger = f.container.querySelector('.idsField-action'); await click(trigger);
+  try { await f.render(h(DatePicker, { label: '날짜', min: '2020-01-10', max: '2020-01-20' })); const trigger = f.container.querySelector('.idsField-action');
+    // aria-controls may only reference an element that exists, so it follows the open calendar.
+    assert.equal(trigger.hasAttribute('aria-controls'), false); await click(trigger);
+    assert.equal(document.getElementById(trigger.getAttribute('aria-controls'))?.getAttribute('role'), 'dialog');
     assert.equal(document.activeElement.getAttribute('aria-label'), '2020년 1월 20일'); await key(document.activeElement, 'ArrowRight'); assert.equal(document.activeElement.getAttribute('aria-label'), '2020년 1월 20일');
     await key(document.activeElement, 'Escape'); assert.equal(trigger.getAttribute('aria-expanded'), 'false'); assert.equal(document.activeElement, trigger);
+    assert.equal(trigger.hasAttribute('aria-controls'), false);
   } finally { await f.dispose(); }
 });
 

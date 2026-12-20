@@ -83,6 +83,35 @@ test('tooltip delays pointer enter and leave and cancels pending actions', async
   await expect(tooltip).toBeHidden();
 });
 
+test('a delayed example bundle cannot replace the next page or steal its focus', {tag:'@smoke'}, async ({ page }) => {
+  await page.goto('/dist/index.html#/overview');
+  await expect(page.locator('[data-route="overview"]')).toBeVisible();
+  // The overview must not fetch the entire examples bundle. Hold its first
+  // request while navigating away, then reuse that module on a later visit.
+  const part = /\/dist\/docs-dist\/part-[\w-]+\.js$/;
+  let resume;
+  const gate = new Promise(resolve => { resume = resolve; });
+  await page.route(part, async route => {
+    await gate;
+    await route.continue();
+  });
+  const request = page.waitForRequest(part);
+  await page.evaluate(() => { location.hash = '#/components/buttons'; });
+  await request;
+  await page.evaluate(() => { location.hash = '#/overview'; });
+  await expect(page).toHaveTitle(/Overview/);
+  resume();
+  await page.unrouteAll({behavior:'wait'});
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('[data-route="overview"]')).toBeVisible();
+  await page.evaluate(() => { location.hash = '#/foundations/tokens?section=token-web-react-space-06'; });
+  await expect(page.locator('#token-web-react-space-06-title')).toBeFocused();
+  await page.evaluate(() => { location.hash = '#/components/buttons'; });
+  await expect(page.locator('[data-route="components/buttons"]')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#token-web-react-space-06-title')).toBeFocused();
+});
+
 test('built React documentation works without the legacy HTML runtime', {tag:'@smoke'}, async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -166,7 +195,7 @@ for (const prefix of ['', '/dist']) {
       if (isMobile) await page.getByRole('button', {name:'메뉴',exact:true}).click();
       const search = page.getByRole('searchbox', {name:'문서 검색'});
       await search.fill(title);
-      const result = page.getByRole('navigation', {name:'문서 탐색'}).getByRole('link', {name:title, exact:true});
+      const result = page.getByRole('navigation', {name:'문서 탐색'}).getByRole('treeitem', {name:title, exact:true});
       await expect(result).toHaveAttribute('href', `#/${route}`);
       await search.press('Enter');
       await expect(page.locator(`[data-route="${route}"]`)).toBeVisible();

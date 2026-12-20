@@ -1,3 +1,4 @@
+import { TypographyWhen, TypographyFoundationSections } from "./foundation-sections";
 import { Grid, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { usePreferences } from "../../../controls";
@@ -35,14 +36,15 @@ export function TypographyDemos() {
   ];
   return (
     <>
+      <TypographyWhen />
       <Section
         title="Typeface"
         description="Pretendard가 기본 글꼴입니다. 화면 조정에서 Wanted Sans를 선택해 한글·영문·숫자의 표현을 비교할 수 있습니다."
       >
         <Grid
           columns={{ base: 1, sm: 2 }}
-          rowGap={6}
-          columnGap={8}
+          rowGap={24}
+          columnGap={32}
           alignItems="start"
           className="site-field-grid"
         >
@@ -88,8 +90,8 @@ export function TypographyDemos() {
       >
         <Grid
           columns={{ base: 1, sm: 2 }}
-          rowGap={6}
-          columnGap={8}
+          rowGap={24}
+          columnGap={32}
           alignItems="start"
           className="site-field-grid"
         >
@@ -121,8 +123,8 @@ export function TypographyDemos() {
       >
         <Grid
           columns={{ base: 1, sm: 2 }}
-          rowGap={6}
-          columnGap={8}
+          rowGap={24}
+          columnGap={32}
           alignItems="start"
           className="site-field-grid"
         >
@@ -153,6 +155,7 @@ export function TypographyDemos() {
           </div>
         </Grid>
       </Section>
+      <TypographyFoundationSections />
     </>
   );
 }

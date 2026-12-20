@@ -3,15 +3,22 @@
     "route": "overview",
     "title": "Overview",
     "group": "Getting started",
-    "description": "idenflu ui의 기본 원칙과 프레임워크별 구현을 살펴보세요.",
-    "searchTerms": "시작 개요 소개 원칙 프레임워크 구현 React Vue getting started overview"
+    "description": "Idenflu UI의 디자인 철학과 원칙, 기본값을 정한 이유와 프레임워크별 구현을 살펴보세요.",
+    "searchTerms": "시작 개요 소개 디자인 철학 디자인 원칙 설계 방향 명료함 절제 정밀함 일관성 효율성 접근성 프레임워크 구현 React Vue getting started overview philosophy design principles"
   },
   {
     "route": "installation",
     "title": "Installation",
     "group": "Getting started",
-    "description": "React 앱에 idenflu ui 패키지를 설치하고 스타일을 적용합니다.",
-    "searchTerms": "설치 시작하기 패키지 npm 레지스트리 GitHub Packages npmrc 인증 로그인 스타일 불러오기 install installation setup registry react"
+    "description": "React 앱에 Idenflu UI 패키지를 설치하고 스타일과 테마를 적용합니다.",
+    "searchTerms": "설치 시작하기 패키지 npm 레지스트리 GitHub Packages npmrc 인증 로그인 스타일 불러오기 테마 설정 data-theme color-scheme LocaleProvider ToastProvider Next.js JSON 캔버스 차트 tokens.json canvas chart install installation setup registry react"
+  },
+  {
+    "route": "customization",
+    "title": "Customization",
+    "group": "Getting started",
+    "description": "공통 스타일에서 개별 요소까지 스타일을 적용할 범위와 우선순위를 정합니다.",
+    "searchTerms": "스타일 오버라이드 재정의 커스터마이징 사용자 정의 브랜드 테마 덮어쓰기 CSS variables className classNames override"
   },
   {
     "route": "foundations/colors",
@@ -28,11 +35,39 @@
     "searchTerms": "타이포그래피 타이포 폰트 글꼴 서체 글자 크기 글자 굵기 줄 간격 행간 제목 본문 캡션 폰트 토큰 font typeface typography font-size line-height"
   },
   {
+    "route": "foundations/spacing",
+    "title": "Spacing",
+    "group": "Foundations",
+    "description": "같은 그룹 안의 간격과 그룹 사이의 거리를 비교합니다.",
+    "searchTerms": "간격 여백 배율 패딩 토큰 space gap Grid margin padding"
+  },
+  {
     "route": "foundations/sizes",
     "title": "Sizes",
     "group": "Foundations",
     "description": "sm, md, lg 세 가지 크기로 높이와 패딩, 아이콘을 일관되게 관리합니다.",
     "searchTerms": "크기 사이즈 컨트롤 높이 패딩 여백 간격 간격 토큰 크기 토큰 size spacing space token"
+  },
+  {
+    "route": "foundations/border-radius",
+    "title": "Border & Radius",
+    "group": "Foundations",
+    "description": "영역 경계와 입력 테두리, 포커스 표시와 모서리 반경을 비교합니다.",
+    "searchTerms": "테두리 경계선 반경 라운드 둥글기 radius stroke focus"
+  },
+  {
+    "route": "foundations/elevation",
+    "title": "Elevation",
+    "group": "Foundations",
+    "description": "카드와 팝업, 모달을 표면과 그림자, 표시 순서로 구분합니다.",
+    "searchTerms": "높이 그림자 표면 레이어 쌓임 최상위 shadow z-index layer"
+  },
+  {
+    "route": "foundations/motion",
+    "title": "Motion",
+    "group": "Foundations",
+    "description": "전환 시간과 속도 곡선이 동작에 미치는 영향을 확인합니다.",
+    "searchTerms": "모션 움직임 줄이기 시간 곡선 애니메이션 reduced motion duration easing transition"
   },
   {
     "route": "foundations/icons",
@@ -53,14 +88,14 @@
     "title": "Accordion",
     "group": "Components",
     "description": "필요한 정보를 펼쳐서 확인합니다.",
-    "searchTerms": "아코디언 접기 펼치기 accordion details"
+    "searchTerms": "아코디언 접기 펼치기 accordion details AccordionItem"
   },
   {
     "route": "components/alert",
     "title": "Alert",
     "group": "Components",
     "description": "안내, 작업 결과, 주의와 오류를 관련 콘텐츠 가까이에 표시합니다.",
-    "searchTerms": "인라인 알림 안내 성공 주의 오류 alert"
+    "searchTerms": "인라인 알림 안내 성공 주의 오류 alert AlertTitle AlertDescription"
   },
   {
     "route": "components/avatar",
@@ -91,6 +126,13 @@
     "searchTerms": "버튼 그룹 동작형 액션 복사 내보내기 삭제 outline ButtonGroup"
   },
   {
+    "route": "foundations/tokens",
+    "title": "Design Tokens",
+    "group": "Foundations",
+    "description": "Web과 React에서 사용하는 토큰의 기본값, 현재 값과 참조 관계를 확인하고 복사합니다.",
+    "searchTerms": "디자인 토큰 변수 검색 복사 색상 간격 글자 크기 간격 토큰 CSS variables tokens.json space-06"
+  },
+  {
     "route": "components/buttons",
     "title": "Buttons",
     "group": "Components",
@@ -102,7 +144,7 @@
     "title": "Card",
     "group": "Components",
     "description": "관련된 내용과 행동을 하나의 영역으로 묶습니다.",
-    "searchTerms": "카드 요약 card"
+    "searchTerms": "요약 채움 테두리 없는 카드 card fill CardTitle CardDescription CardFooter CardLabel"
   },
   {
     "route": "components/chips",
@@ -123,14 +165,14 @@
     "title": "Data grid",
     "group": "Components",
     "description": "데이터를 검색·필터·정렬하고 열을 조정하거나 셀을 편집합니다.",
-    "searchTerms": "데이터그리드 데이터 그리드 datagrid grid 검색 필터 정렬 행 선택 컬럼 열 고정 리사이즈 편집 CSV 내보내기 속성 이벤트 스타일 props callback API flex 가상화"
+    "searchTerms": "데이터그리드 데이터 그리드 datagrid grid 검색 필터 정렬 행 선택 컬럼 열 고정 리사이즈 편집 CSV 내보내기 속성 이벤트 스타일 props callback API flex 가상화 DataGridCellEditor"
   },
   {
     "route": "components/date-picker",
     "title": "Date picker",
     "group": "Components",
     "description": "날짜를 직접 입력하거나 달력에서 선택합니다.",
-    "searchTerms": "날짜 달력 기간 예약 date calendar DateRangePicker DateValue DateRangeValue onValueChange startLabel endLabel min max FormData 속성 이벤트 스타일 키보드 바인딩 지역화 언어 영어 locale LocaleProvider messages"
+    "searchTerms": "날짜 달력 기간 예약 date calendar DateRangePicker DateValue DateRangeValue onValueChange startLabel endLabel min max FormData 속성 이벤트 스타일 키보드 바인딩 지역화 언어 영어 locale LocaleProvider messages useLocale"
   },
   {
     "route": "components/datetime-picker",
@@ -144,7 +186,7 @@
     "title": "Dialog",
     "group": "Components",
     "description": "안내, 확인, 입력처럼 사용자의 집중이 필요한 작업을 표시합니다.",
-    "searchTerms": "다이얼로그 모달 확인 dialog modal"
+    "searchTerms": "다이얼로그 모달 확인 dialog modal DialogTitle DialogContent DialogActions"
   },
   {
     "route": "components/divider",
@@ -158,14 +200,14 @@
     "title": "Drawer",
     "group": "Components",
     "description": "현재 화면을 유지하면서 상세 정보와 설정을 확인합니다.",
-    "searchTerms": "드로어 패널 상세 drawer"
+    "searchTerms": "드로어 패널 상세 drawer DrawerTitle DrawerContent DrawerActions"
   },
   {
     "route": "components/dropdown-menu",
     "title": "Dropdown menu",
     "group": "Components",
     "description": "관련된 동작을 하나의 메뉴에 모아 보여줍니다.",
-    "searchTerms": "메뉴 액션 드롭다운 menu"
+    "searchTerms": "메뉴 액션 드롭다운 menu DropdownMenuItem DropdownMenuDivider"
   },
   {
     "route": "components/file-upload",
@@ -193,7 +235,7 @@
     "title": "List",
     "group": "Components",
     "description": "관련 항목을 읽고 선택할 수 있도록 정렬합니다.",
-    "searchTerms": "목록 리스트 list"
+    "searchTerms": "목록 리스트 list ListItem SelectableList SelectableListItem"
   },
   {
     "route": "components/number-fields",
@@ -214,7 +256,7 @@
     "title": "Progress",
     "group": "Components",
     "description": "작업의 진행 상황을 숫자와 함께 표시합니다.",
-    "searchTerms": "진행률 진행바 원형 progress"
+    "searchTerms": "진행률 진행바 원형 progress CircleProgress SegmentedProgress"
   },
   {
     "route": "components/segmented",
@@ -228,14 +270,14 @@
     "title": "Select",
     "group": "Components",
     "description": "하나 또는 여러 개의 항목을 선택합니다.",
-    "searchTerms": "선택 셀렉트 검색 복수 멀티 태그 combobox 속성 이벤트 스타일 키보드 maxVisibleTags maxVisibleLabels searchable clearable popupStrategy onValueChange FormData 축약 바인딩"
+    "searchTerms": "선택 셀렉트 검색 복수 멀티 태그 combobox 속성 이벤트 스타일 키보드 maxVisibleTags maxVisibleLabels searchable clearable popupStrategy onValueChange FormData 축약 바인딩 Select SearchSelect MultiSelect"
   },
   {
     "route": "components/selection",
     "title": "Selection controls",
     "group": "Components",
     "description": "복수 선택, 단일 선택, 켜고 끄기를 명확하게 구분합니다.",
-    "searchTerms": "체크박스 라디오 토글 스위치 checkbox radio switch"
+    "searchTerms": "체크박스 라디오 토글 스위치 묶음 그룹 필수 오류 가로 배치 checkbox radio switch fieldset CheckboxGroup RadioGroup"
   },
   {
     "route": "components/skeleton",
@@ -249,14 +291,14 @@
     "title": "Slider & slide",
     "group": "Components",
     "description": "범위에서 값을 조절하거나 콘텐츠를 순서대로 살펴봅니다.",
-    "searchTerms": "슬라이더 범위 슬라이드 range"
+    "searchTerms": "슬라이더 범위 슬라이드 range Slider Slides SlideTitle SlideDescription 캐러셀 carousel"
   },
   {
     "route": "components/spinner",
     "title": "Spinner",
     "group": "Components",
     "description": "완료 시점을 알 수 없는 작업이 진행 중임을 표시합니다.",
-    "searchTerms": "로딩 스피너 nova spinner"
+    "searchTerms": "로딩 스피너 spinner"
   },
   {
     "route": "components/stepper",
@@ -270,7 +312,7 @@
     "title": "Table & pagination",
     "group": "Components",
     "description": "정보를 행 단위로 정리하고 페이지로 나눠 탐색합니다.",
-    "searchTerms": "표 테이블 페이지네이션 pagination 행 선택 selection"
+    "searchTerms": "표 테이블 페이지네이션 pagination 행 선택 selection TableContainer TableHeader TableBody TableFooter TableRow TableHeaderCell TableCell"
   },
   {
     "route": "components/tabs",
@@ -298,7 +340,7 @@
     "title": "Toast",
     "group": "Components",
     "description": "작업 결과를 짧게 알리고 재시도나 실행 취소를 제공합니다.",
-    "searchTerms": "토스트 알림 재시도 실행 취소 toast 여러 알림 대기열 자동 닫힘 중복 ToastProvider useToast 지역화 dismissLabel"
+    "searchTerms": "토스트 알림 재시도 실행 취소 toast 여러 알림 대기열 자동 닫힘 중복 ToastProvider useToast 지역화 closeLabel"
   },
   {
     "route": "components/tooltip",
@@ -312,7 +354,7 @@
     "title": "Tree",
     "group": "Components",
     "description": "계층으로 묶인 항목을 펼치고 선택합니다.",
-    "searchTerms": "트리 계층 폴더 탐색 tree disclosure"
+    "searchTerms": "트리 계층 폴더 탐색 방향키 tree treeview"
   },
   {
     "route": "patterns/page-header",
@@ -389,7 +431,7 @@
     "title": "데이터 상태",
     "group": "Patterns",
     "description": "로딩, 조회 실패와 재시도, 최초 빈 데이터와 검색 결과 없음을 구분합니다.",
-    "searchTerms": "데이터 상태 로딩 빈 데이터 조회 실패 재시도 data state loading error retry"
+    "searchTerms": "데이터 상태 로딩 빈 데이터 조회 실패 재시도 검색어 제어 data state loading error retry query DataState useDataState"
   },
   {
     "route": "patterns/empty-state",

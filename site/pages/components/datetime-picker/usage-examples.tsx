@@ -25,7 +25,7 @@ function pickerToUtc(value: DateTimeValue) {
 
 function ValuePreview({ label, value }: { label: string; value: unknown }) {
   return <div className="site-stack" role="region" aria-label={label}>
-    <h4 className="site-example-title">{label}</h4>
+    <h3 className="site-example-title">{label}</h3>
     <div className="site-code react-datetime-value"><pre>{JSON.stringify(value, null, 2)}</pre></div>
   </div>;
 }
@@ -63,7 +63,7 @@ function ConversionExample() {
   const [value, setValue] = React.useState<DateTimeValue>(() => utcToPicker(serverValue));
   const utcIso = pickerToUtc(value);
   return <div className="site-stack">
-    <p className="site-caption">이 예시는 서비스 시간대를 UTC+09:00으로 고정합니다. 서버의 UTC 값을 불러와 표시하고, 선택한 일시를 UTC·숫자 문자열·타임스탬프로 변환합니다.</p>
+    <p className="site-caption">이 예시는 서비스 시간대를 UTC+09:00으로 고정합니다. 서버의 UTC 값을 불러와 표시하고, 선택한 일시를 UTC·숫자 문자열·타임스탬프로 변환합니다. 예를 들어 2026-11-12T05:30:00.000Z는 2026-11-12T14:30이 됩니다. 변환 결과는 브라우저의 로컬 시간대와 관계없이 같고 빈 값은 null입니다. 시간대가 없는 컴포넌트 값에 Z를 붙이면 UTC로 해석되므로 사용하지 않습니다. 다른 서비스 시간대에는 그 시간대의 규칙을 적용합니다.</p>
     <ValuePreview label="서버 응답 예시" value={{ scheduledAt: serverValue }} />
     <div style={{ maxWidth: 560 }}>
       <DateTimePicker id="datetime-convert" label="서비스 기준 일시 · UTC+09:00" value={value} onValueChange={setValue}

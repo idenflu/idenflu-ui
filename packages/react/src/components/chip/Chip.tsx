@@ -2,11 +2,11 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import type { Size } from "../../shared/types";
 import { XIcon } from "../../icons";
+import { useLocale } from "../locale/LocaleProvider";
 
 export interface ChipProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   size?: Size;
-  variant?: "default";
   color?:
     | "neutral"
     | "primary"
@@ -14,17 +14,18 @@ export interface ChipProps
     | "success"
     | "warning"
     | "danger";
-  rounded?: boolean;
+  /** rounded follows --control-radius; pill rounds both ends. Defaults to rounded. */
+  shape?: "rounded" | "pill";
+  /** Shows a close button after the label. The chip body is then not a button. */
   closable?: boolean;
-  removeLabel?: string;
-  onRemove?: React.MouseEventHandler<HTMLButtonElement>;
+  /** Accessible name of the close button. */
+  closeLabel?: string;
+  /** Called when the close button is clicked. The caller removes the chip. */
+  onClose?: React.MouseEventHandler<HTMLButtonElement>;
 }
 
 const chipClasses = cva("idsChip-root", {
   variants: {
-    variant: {
-      default: "idsChip-default",
-    },
     color: {
       neutral: "idsChip-neutral",
       primary: "idsChip-primary",
@@ -33,7 +34,7 @@ const chipClasses = cva("idsChip-root", {
       warning: "idsChip-warning",
       danger: "idsChip-danger",
     },
-    rounded: { true: "idsChip-rounded", false: null },
+    shape: { rounded: null, pill: "idsChip-pill" },
   },
 });
 
@@ -41,12 +42,11 @@ export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
   function Chip(
     {
       size = "md",
-      variant = "default",
       color = "neutral",
-      rounded = false,
+      shape = "rounded",
       closable = false,
-      removeLabel,
-      onRemove,
+      closeLabel,
+      onClose,
       className,
       type = "button",
       children,
@@ -60,7 +60,8 @@ export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
     },
     ref
   ) {
-    const classes = chipClasses({ variant, color, rounded, className });
+    const text = useLocale().messages.chip;
+    const classes = chipClasses({ color, shape, className });
 
     if (!closable) {
       return (
@@ -83,8 +84,10 @@ export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
     }
 
     const label = typeof children === "string" ? children.trim() : "";
-    const closeLabel =
-      removeLabel ?? props["aria-label"] ?? (label ? `${label} 제거` : "제거");
+    const closeName =
+      closeLabel ??
+      props["aria-label"] ??
+      (label ? text.removeLabel(label) : text.remove);
 
     return (
       <span
@@ -105,8 +108,8 @@ export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
           type="button"
           disabled={disabled}
           className="idsChip-remove"
-          aria-label={closeLabel}
-          onClick={onRemove}
+          aria-label={closeName}
+          onClick={onClose}
         >
           <XIcon />
         </button>

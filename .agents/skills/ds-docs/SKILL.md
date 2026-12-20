@@ -5,7 +5,7 @@ description: 디자인 시스템의 컴포넌트 문서, 실행 데모, 복사 �
 
 # 컴포넌트 문서와 예제
 
-저장소 루트에서 `node scripts/design-system.mjs`로 설정을 읽는다. 경로는 저장소 기준이다.
+저장소 루트에서 `node scripts/design-system.mjs`로 설정을 읽는다. 설계 이유를 설명할 때 `paths.principles`를 참고한다. 문서 사이트 첫 화면의 철학과 예시는 이 원본에서 수정한다.
 
 ## 사용자가 보는 동작부터 확인
 

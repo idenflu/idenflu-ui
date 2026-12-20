@@ -1,0 +1,67 @@
+/*
+ * CheckboxGroup and RadioGroup. The legend, help and error reuse the field label and
+ * message classes so a group reads like the fields around it. :where() keeps app rules
+ * in charge of the font, like the component roots in shared.css.
+ */
+:where(.idsSelectionGroup-root) {
+  box-sizing: border-box;
+  font-family: var(--font-family-body);
+}
+
+.idsSelectionGroup-root {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--text);
+}
+
+.idsSelectionGroup-label {
+  max-inline-size: 100%;
+  padding: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+/*
+ * The items container is an idsControl, so each label keeps the click height of a field
+ * of the same size and rows need no extra gap.
+ */
+.idsSelectionGroup-items {
+  display: grid;
+  justify-items: start;
+  min-inline-size: 0;
+}
+
+/*
+ * Items sit on one line and move to the next one when the line runs out. An item wider
+ * than the line keeps the full width and wraps its label inside it.
+ */
+.idsSelectionGroup-horizontal > .idsSelectionGroup-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: var(--space-06);
+}
+
+.idsSelectionGroup-labelHidden > .idsSelectionGroup-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  margin: -1px;
+}
+
+/*
+ * An invalid group outlines its unchecked boxes and circles with the danger border,
+ * like an invalid field, and keeps it on hover. Checked and disabled items keep their
+ * own colors, and the message below names the problem.
+ */
+.idsSelectionGroup-root[aria-invalid="true"] .idsSelection {
+  --_selection-border: var(--border-danger);
+  --_selection-border-hover: var(--border-danger);
+}

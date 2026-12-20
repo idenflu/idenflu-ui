@@ -3,6 +3,7 @@ import {
   Grid,
   Badge,
   BadgeAnchor,
+  CodeBlock,
   Icon,
   IconButton,
   Table,
@@ -24,50 +25,6 @@ const sizes = [
   { size: "lg", height: 28, font: 14, line: 20, icon: 16, padding: 10 },
 ] as const;
 
-const props = [
-  [
-    "size",
-    '"sm" | "md" | "lg" · 선택',
-    "명시한 크기를 적용합니다. 생략하면 상위 data-size를 따르고, 상위 크기가 없으면 md를 사용합니다.",
-  ],
-  [
-    "color",
-    '"neutral" | "primary" | "success" | "warning" | "danger" · 기본: neutral',
-    "표시할 정보의 의미에 맞는 색상입니다.",
-  ],
-  [
-    "variant",
-    '"default" | "fill" · 기본: default',
-    "default는 연한 배경, fill은 상태색으로 채운 배경을 사용합니다.",
-  ],
-  [
-    "rounded",
-    "boolean · 기본: false",
-    "라벨과 숫자 배지의 양끝을 둥글게 표시합니다.",
-  ],
-  [
-    "dot",
-    "boolean · 기본: false",
-    "내용 없이 채워진 원을 표시합니다. sm/md/lg 지름은 6/8/10px입니다.",
-  ],
-  [
-    "max",
-    "number · 선택",
-    "children가 숫자이고 이 값보다 크면 max+로 표시합니다. 문구와 아이콘은 바꾸지 않습니다.",
-  ],
-  [
-    "children",
-    "ReactNode",
-    "짧은 문구, 숫자 또는 문구와 함께 쓰는 장식 아이콘입니다.",
-  ],
-  ["className", "string · 선택", "배지 span에 추가할 CSS 클래스입니다."],
-  [
-    "일반 HTML 속성",
-    "span 속성 일부",
-    "id, title, aria-*, data-* 같은 표시용 속성을 전달합니다.",
-  ],
-] as const;
-
 export function BadgeSizeDemos() {
   const [unread, setUnread] = React.useState(true);
   const [count, setCount] = React.useState(3);
@@ -81,7 +38,7 @@ export function BadgeSizeDemos() {
       >
         <Grid
           columns={{ base: 1, sm: 3 }}
-          gap={6}
+          gap={24}
           alignItems="start"
           className="site-size-grid"
         >
@@ -142,6 +99,7 @@ export function BadgeSizeDemos() {
           사용합니다. 사용자 글자 크기·행간 설정에 따라 글자와 높이가 커져도
           내용이 잘리지 않도록 여유를 유지합니다.
         </p>
+        <CodeBlock code={sizeCode} language="tsx" copy aria-label="배지 사이즈 코드" />
       </Section>
       <Section
         id="badge-size-inheritance"
@@ -163,7 +121,7 @@ export function BadgeSizeDemos() {
           </StatusBadge>
         </div>
         <TableContainer label="SM 밀도 표의 배지 크기">
-          <Table density="sm">
+          <Table size="sm">
             <caption className="sr-only">
               SM 밀도 표에서 명시한 SM·MD·LG 배지 비교
             </caption>
@@ -195,6 +153,7 @@ export function BadgeSizeDemos() {
             </TableBody>
           </Table>
         </TableContainer>
+        <CodeBlock code={inheritanceCode} language="tsx" copy aria-label="배지 크기 상속 코드" />
       </Section>
       <Section
         id="badge-anchor"
@@ -225,7 +184,7 @@ export function BadgeSizeDemos() {
                 color="primary"
                 size="sm"
                 variant="fill"
-                rounded
+                shape="pill"
                 aria-hidden
                 max={99}
               >
@@ -248,76 +207,85 @@ export function BadgeSizeDemos() {
         </p>
         <ExampleSource id="doc-components-badge-section-9" code={usage} />
       </Section>
-      <Section
-        id="badge-api"
-        title="Badge 속성"
-        description="Badge는 상태, 분류, 알림 개수를 표시하는 span입니다. 클릭하거나 선택하는 분류에는 Chip을 사용하세요."
-      >
-        <TableContainer label="Badge 속성">
-          <Table>
-            <caption className="sr-only">Badge 속성, 타입과 기본값</caption>
-            <TableHeader>
-              <TableRow>
-                <TableHeaderCell scope="col">속성</TableHeaderCell>
-                <TableHeaderCell scope="col">타입 · 기본값</TableHeaderCell>
-                <TableHeaderCell scope="col">설명</TableHeaderCell>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {props.map(([name, type, description]) => (
-                <TableRow key={name}>
-                  <TableHeaderCell scope="row">
-                    <code>{name}</code>
-                  </TableHeaderCell>
-                  <TableCell>
-                    <code>{type}</code>
-                  </TableCell>
-                  <TableCell>{description}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-        <p className="site-caption">
-          <code>size</code>를 선택하면 높이, 글자, 아이콘, 점과 여백이 함께
-          조정됩니다.
-        </p>
-      </Section>
     </>
   );
 }
 
-const usage = `import { Badge, BadgeAnchor, Icon, IconButton } from '@idenflu/idf-ui-react';
+const sizeCode = `import { Badge, Icon } from "@idenflu/idf-ui-react";
+
+<Badge size="sm" color="success">완료</Badge>
+<Badge size="sm" color="success"><Icon name="check-circle" />완료</Badge>
+<Badge size="sm" color="success" variant="fill"><Icon name="check-circle" />완료</Badge>
+
+<Badge size="md" color="success">완료</Badge>
+<Badge size="md" color="success"><Icon name="check-circle" />완료</Badge>
+<Badge size="md" color="success" variant="fill"><Icon name="check-circle" />완료</Badge>
+
+<Badge size="lg" color="success">완료</Badge>
+<Badge size="lg" color="success"><Icon name="check-circle" />완료</Badge>
+<Badge size="lg" color="success" variant="fill"><Icon name="check-circle" />완료</Badge>`;
+
+const inheritanceCode = `import {
+  Badge,
+  Icon,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableRow,
+} from "@idenflu/idf-ui-react";
+
+<div data-size="sm">
+  <Badge color="success"><Icon name="check-circle" />SM 상속</Badge>
+  <Badge size="md" color="success"><Icon name="check-circle" />MD 지정</Badge>
+  <Badge size="lg" color="success"><Icon name="check-circle" />LG 지정</Badge>
+</div>
+
+<TableContainer label="SM 밀도 표의 배지 크기">
+  <Table size="sm">
+    <TableBody>
+      <TableRow>
+        <TableCell><Badge size="sm" color="success"><Icon name="check-circle" />SM 지정</Badge></TableCell>
+        <TableCell><Badge size="md" color="success"><Icon name="check-circle" />MD 지정</Badge></TableCell>
+        <TableCell><Badge size="lg" color="success"><Icon name="check-circle" />LG 지정</Badge></TableCell>
+      </TableRow>
+    </TableBody>
+  </Table>
+</TableContainer>`;
+
+const usage = `import { useState } from 'react';
+import { Badge, BadgeAnchor, Box, Icon, IconButton } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
 export function BadgeExample() {
-  return <div style={{ display: 'grid', gap: 16 }}>
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-      <Badge size="sm" color="warning">검토 필요</Badge>
-      <Badge size="md" color="warning"><Icon name="warning" />검토 필요</Badge>
-      <Badge size="lg" color="warning" variant="fill"><Icon name="warning" />검토 필요</Badge>
-      <Badge><Icon name="circle-dashed" />대기</Badge>
-      <Badge color="primary"><Icon name="circle-dot" />진행 중</Badge>
-      <Badge><Icon name="pause-circle" />보류</Badge>
-      <Badge color="danger"><Icon name="x-circle" />오류</Badge>
-      <Badge color="primary">NEW</Badge>
-      <Badge color="success" rounded>무료배송</Badge>
-    </div>
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-      <IconButton label="알림, 읽지 않은 알림 있음">
-        <BadgeAnchor badge={<Badge color="danger" size="sm" dot aria-hidden />} offset={{ top: -2, right: -2 }}>
-          <Icon name="bell" />
-        </BadgeAnchor>
+  const [unread, setUnread] = useState(true);
+  const [count, setCount] = useState(3);
+  return <Box display="flex" flexWrap="wrap" gap="var(--space-02)">
+    <BadgeAnchor
+      badge={unread ? <Badge color="danger" size="sm" dot aria-hidden /> : null}
+      offset={{ top: 2, right: 2 }}
+    >
+      <IconButton
+        label={unread ? '알림, 읽지 않은 알림 있음' : '알림, 읽지 않은 알림 없음'}
+        onClick={() => setUnread(value => !value)}
+      >
+        <Icon name="bell" />
       </IconButton>
-      <IconButton label="배송 알림, 124개">
-        <BadgeAnchor badge={<Badge color="primary" size="sm" variant="fill" rounded aria-hidden max={99}>124</Badge>} offset={{ bottom: -4, right: -8 }}>
-          <Icon name="package" />
-        </BadgeAnchor>
+    </BadgeAnchor>
+    <BadgeAnchor
+      badge={
+        <Badge color="primary" size="sm" variant="fill" shape="pill" aria-hidden max={99}>
+          {count}
+        </Badge>
+      }
+      offset={{ top: -2, right: -2 }}
+    >
+      <IconButton
+        label={\`배송 알림, \${count}개\`}
+        onClick={() => setCount(value => (value === 3 ? 124 : 3))}
+      >
+        <Icon name="package" />
       </IconButton>
-    </div>
-    <div data-size="sm" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-      <Badge color="success"><Icon name="check-circle" />SM 상속</Badge>
-      <Badge size="md" color="success"><Icon name="check-circle" />MD 지정</Badge>
-    </div>
-  </div>;
+    </BadgeAnchor>
+  </Box>;
 }`;

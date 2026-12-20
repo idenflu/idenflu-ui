@@ -46,8 +46,12 @@ test('split styles preserve type defaults, theme tokens and forced-color overrid
   ));
   await mount(page, testInfo, markup);
 
+  // Body and control roles derive from --font-size-base 14px and --line-height-base 22px,
+  // the same defaults the docs site shows.
   const input = page.getByRole('textbox', {name:'프로젝트 이름'});
-  await expect(input).toHaveCSS('line-height', '20px');
+  await expect(input).toHaveCSS('font-size', '14px');
+  await expect(input).toHaveCSS('line-height', '22px');
+  await expect(page.getByRole('button', {name:'저장'})).toHaveCSS('line-height', '22px');
   const canvas = () => page.locator('html').evaluate(root =>
     getComputedStyle(root).getPropertyValue('--canvas').trim().toLowerCase());
   expect(await canvas()).toBe(testInfo.project.use.colorScheme === 'dark' ? '#1d1d1d' : '#ffffff');
@@ -73,12 +77,17 @@ test('split styles preserve type defaults, theme tokens and forced-color overrid
   await expect(input).toHaveCSS('border-top-color', system.text);
   await expect(page.locator('.idsField-error')).toHaveCSS('color', system.text);
 
+  // Forced colors drop the button fill and box-shadow edge; a system-color outline keeps the edge.
+  const button = page.getByRole('button', {name:'저장'});
+  await expect(button).toHaveCSS('outline-style', 'solid');
+  await expect(button).toHaveCSS('outline-width', '1px');
+  await expect(button).toHaveCSS('outline-color', system.text);
+
   await page.keyboard.press('Tab');
   await expect(input).toBeFocused();
   await expect(input).toHaveCSS('outline-style', 'solid');
   await expect(input).toHaveCSS('outline-color', system.highlight);
   await page.keyboard.press('Tab');
-  const button = page.getByRole('button', {name:'저장'});
   await expect(button).toBeFocused();
   await expect(button).toHaveCSS('outline-style', 'solid');
   await expect(button).toHaveCSS('outline-color', system.highlight);
@@ -191,7 +200,7 @@ test('Segmented uses shared control sizes and semantic states with the public st
       probe.style.color = `var(--${token})`;
       return getComputedStyle(probe).color;
     };
-    const values = {border:color('border'),surface:color('surface-raised'),selected:color('surface-selected'),accent:color('text-accent'),disabled:color('disabled'),disabledText:color('text-disabled'),hover:color('control-bg-hover')};
+    const values = {border:color('border'),surface:color('surface-raised'),selected:color('surface-selected'),accent:color('text-accent'),disabled:color('surface-disabled'),disabledText:color('text-disabled'),hover:color('control-bg-hover')};
     probe.remove();
     return values;
   });
@@ -203,15 +212,17 @@ test('Segmented uses shared control sizes and semantic states with the public st
     await expect(root).toHaveCSS('height',`${height}px`);
     await expect(root).toHaveCSS('background-color',tokens.surface);
     await expect(items).toHaveCount(3);
-    await expect(items.first()).toHaveCSS('height',`${height-2}px`);
+    await expect(root).toHaveCSS('padding-top','2px');
+    await expect(root).toHaveCSS('column-gap','2px');
+    await expect(items.first()).toHaveCSS('height',`${height-6}px`);
     await expect(items.first()).toHaveCSS('padding-inline-start',`${padding}px`);
     await expect(items.first().locator('.idsIcon-root')).toHaveCSS('width',`${icon}px`);
     await expect(items.first()).toHaveAttribute('aria-pressed','true');
     await expect(items.first()).toHaveCSS('background-color',tokens.selected);
     await expect(items.first()).toHaveCSS('color',tokens.accent);
-    await expect(items.nth(1)).toHaveCSS('border-inline-start-color',tokens.border);
+    await expect(items.nth(1)).toHaveCSS('border-inline-start-width','0px');
     await expect(items.last()).toBeDisabled();
-    await expect(items.last()).toHaveCSS('background-color',tokens.disabled);
+    await expect(items.last()).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
     await expect(items.last()).toHaveCSS('color',tokens.disabledText);
     expect((await items.first().boundingBox()).width).toBeCloseTo((await items.nth(1).boundingBox()).width,0);
     expect((await root.boundingBox()).width).toBeLessThanOrEqual((await page.locator('#cases').boundingBox()).width);
@@ -260,12 +271,14 @@ test('Tree styles its branches and item states with the public stylesheet', {tag
     head.append(viewport);
   });
 
-  const tree = page.getByRole('group', {name:'프로젝트 탐색'});
+  const tree = page.getByRole('tree', {name:'프로젝트 탐색'});
   const branch = tree.locator('.idsTree-summary').first();
   const selected = tree.locator('.idsTree-item[aria-current="true"]');
-  const disabled = tree.getByRole('button', {name:'보관된 프로젝트'});
+  const disabled = tree.getByRole('treeitem', {name:'보관된 프로젝트'});
   await expect(tree).toHaveClass(/\bidsTree-root\b.*\bidsTree-category\b.*\bproject-tree\b/);
-  await expect(tree.getByRole('heading', {name:'업무 공간'})).toHaveCSS('font-size', '12px');
+  // The category label names its group instead of being a heading inside the tree.
+  await expect(tree.getByRole('group', {name:'업무 공간', exact:true})).toHaveCount(1);
+  await expect(tree.locator('.idsTree-categoryLabel', {hasText:'업무 공간'})).toHaveCSS('font-size', '12px');
   await expect(branch).toHaveCSS('min-height', '36px');
   await expect(branch.locator('.idsTree-indicator')).toHaveCSS('transform', 'matrix(-1, 0, 0, -1, 0, 0)');
   await expect(selected).toHaveCSS('border-inline-start-color', await selected.evaluate(element => {
@@ -276,18 +289,20 @@ test('Tree styles its branches and item states with the public stylesheet', {tag
     probe.remove();
     return color;
   }));
-  await expect(disabled).toBeDisabled();
+  await expect(disabled).toHaveAttribute('aria-disabled', 'true');
   await expect(disabled).toHaveCSS('cursor', 'not-allowed');
   await expect(tree.locator('.idsTree-summary[aria-disabled="true"]')).toHaveCSS('cursor', 'not-allowed');
   expect(await tree.evaluate(element => element.scrollWidth)).toBeLessThanOrEqual(
     await tree.evaluate(element => element.clientWidth),
   );
-  await page.keyboard.press('Tab');
-  await expect(branch).toBeFocused();
-  await expect(branch).toHaveCSS('outline-style', 'solid');
+  // The tree is one tab stop that enters at the current item; arrow keys move within it.
+  await expect(tree.locator('[tabindex="0"]')).toHaveCount(1);
   await page.keyboard.press('Tab');
   await expect(selected).toBeFocused();
-  await page.keyboard.press('Tab');
+  await expect(selected).toHaveCSS('outline-style', 'solid');
+  await branch.focus();
+  await expect(branch).toHaveCSS('outline-style', 'solid');
+  await tree.locator('.idsTree-summary[aria-disabled="true"]').focus();
   await expect(tree.locator('.idsTree-summary[aria-disabled="true"]')).toBeFocused();
 });
 
@@ -301,8 +316,10 @@ test('Select uses shared sizes and styles its states with the public stylesheet'
   await mount(page, testInfo, markup, addPublicStyles);
 
   const trigger = page.getByRole('combobox', {name:/^담당 팀:/});
-  const root = page.locator('.team-select');
-  await expect(root).toHaveClass(/\bidsSelect-root\b/);
+  // className is on the outer field; the size stays on the selection area inside it.
+  const field = page.locator('.team-select');
+  await expect(field).toHaveClass(/\bidsSelect-field\b/);
+  const root = field.locator('.idsSelect-root');
   await expect(root).toHaveAttribute('data-size','sm');
   await expect(trigger).toHaveCSS('height','32px');
   await expect(root.locator('.idsSelect-popup')).toBeHidden();
@@ -331,8 +348,8 @@ test('FileUpload styles its controls and states with the public stylesheet', {ta
         import {createRoot} from 'react-dom/client';
         import {FileUpload} from './dist/index.js';
         createRoot(document.getElementById('upload-fixture')).render(h(Fragment, null,
-          h('form', null, h(FileUpload, {id:'attachment', name:'attachment', className:'attachment-input',
-            containerClassName:'attachment-field', label:'첨부 파일', labelPosition:'left',
+          h('form', null, h(FileUpload, {id:'attachment', name:'attachment', className:'attachment-field',
+            classNames:{input:'attachment-input'}, label:'첨부 파일', labelPosition:'left',
             triggerLabel:'PDF 찾기', required:true, multiple:true, accept:'.pdf',
             helperText:'PDF 파일을 선택하세요.',
             onFilesChange: files => document.getElementById('upload-fixture').dataset.fileCount = String(files.length)})),
@@ -493,8 +510,8 @@ test('DropdownMenu styles and navigates items with only the public stylesheet', 
         import {createElement as h, Fragment} from 'react';
         import {createRoot} from 'react-dom/client';
         import {Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, Icon} from './dist/index.js';
-        const renderMenu = (name, density) => h(DropdownMenu, {
-          key:name, trigger:h(Button, null, name), label:name + ' 메뉴', density, align:'end', onSelect() {},
+        const renderMenu = (name, size) => h(DropdownMenu, {
+          key:name, trigger:h(Button, null, name), label:name + ' 메뉴', size, placement:'bottom-end', onSelect() {},
         },
           h(DropdownMenuItem, {value:'edit'}, '편집'),
           h(DropdownMenuItem, {value:'share', disabled:true}, '공유'),
@@ -502,7 +519,7 @@ test('DropdownMenu styles and navigates items with only the public stylesheet', 
           h(DropdownMenuItem, {value:'delete', color:'danger', icon:h(Icon, {name:'trash'})}, '삭제'),
         );
         createRoot(document.getElementById('dropdown-fixture')).render(h(Fragment, null,
-          renderMenu('작업'), ...['sm', 'md', 'lg'].map(density => renderMenu(density, density)),
+          renderMenu('작업'), ...['sm', 'md', 'lg'].map(size => renderMenu(size, size)),
         ));
       `,
       resolveDir: resolve(__dirname, '../packages/react'),
@@ -587,8 +604,8 @@ test('Select and DropdownMenu rows reach the popup border while search keeps its
           h(SearchSelect, {label:'검색 팀', options, defaultValue:'development'}),
           h(MultiSelect, {label:'체크 팀', options, searchable:true, defaultValue:['design']}),
           h(MultiSelect, {label:'태그 팀', options, searchable:true, presentation:'inline', defaultValue:['design']}),
-          ...['sm', 'md', 'lg'].map(density => h(DropdownMenu, {
-            key:density, trigger:h(Button, null, density + ' 작업'), label:density + ' 메뉴', density, onSelect() {},
+          ...['sm', 'md', 'lg'].map(size => h(DropdownMenu, {
+            key:size, trigger:h(Button, null, size + ' 작업'), label:size + ' 메뉴', size, onSelect() {},
           },
             h(DropdownMenuItem, {value:'edit'}, '편집'),
             h(DropdownMenuDivider),
@@ -788,6 +805,11 @@ test('public component families own their typography and geometry without docume
   });
   // An undefined package font would make the probe inherit the host font and hide the check below.
   expect(font).not.toBe('Georgia, serif');
+  expect(font).toMatch(/, sans-serif$/);
+  // The variable face covers its weight axis, so medium and bold text are not synthesized.
+  const variableWeights = await page.evaluate(() => [...document.fonts]
+    .filter(face => face.family.replace(/"/g, '') === 'Pretendard Variable').map(face => face.weight));
+  expect(variableWeights).toEqual(['45 930']);
   const broken = await page.evaluate(({cases,font}) => cases.flatMap(({name,selector}) => {
     const element = document.querySelector(`[data-case="${name}"] ${selector}`);
     if (!element) return [`${name}: missing root`];
@@ -922,19 +944,23 @@ test('Divider draws its lines with only the public stylesheet', {tag:['@theme','
   expect(await pseudoStyle(vertical, '::before', 'border-top-width')).toBe('0px');
 });
 
-test('Progress variants and segments render with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+test('Progress colors and segments render with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  // #32: an omitted color draws the Info fill, and primary is an explicit brand opt-in.
   const bars = [
-    ['normal', 'primary', '8px'],
-    ['thin', 'success', '4px'],
-    ['thick', 'warning', '12px'],
-    ['normal', 'danger', '8px'],
+    ['normal', undefined, 'info', '8px'],
+    ['normal', 'primary', 'primary', '8px'],
+    ['thin', 'success', 'success', '4px'],
+    ['thick', 'warning', 'warning', '12px'],
+    ['normal', 'danger', 'danger', '8px'],
   ];
   const markup = renderToStaticMarkup(h(React.Fragment, null,
-    bars.map(([thickness, variant]) => h(C.Progress, {
-      key: variant, thickness, variant, value: 60, max: 100, 'aria-label': variant,
+    bars.map(([thickness, color, name]) => h(C.Progress, {
+      key: name, thickness, color, value: 60, max: 100, 'aria-label': name,
     })),
-    h(C.CircleProgress, {value: 30, max: 50, variant: 'success', label: '원형 진행률'}),
+    h(C.CircleProgress, {value: 30, max: 50, color: 'success', label: '원형 진행률'}),
+    h(C.CircleProgress, {value: 30, max: 50, label: '원형 기본'}),
     h(C.SegmentedProgress, {value: 2, total: 4, label: '분할 진행률'}),
+    h(C.SegmentedProgress, {value: 2, total: 4, color: 'primary', label: '분할 브랜드'}),
   ));
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html data-theme="${testInfo.project.use.colorScheme}"><head>
@@ -951,16 +977,18 @@ test('Progress variants and segments render with the public stylesheet', {tag:['
     probe.remove();
     return color;
   }, name);
-  const trackColor = await token('control-border');
-  for (const [, variant, height] of bars) {
-    const bar = page.getByRole('progressbar', {name: variant, exact: true});
+  // #33: the track is a progress-only neutral step, so --control-border keeps its button and slider meaning.
+  const trackColor = await token(testInfo.project.use.colorScheme === 'dark' ? 'color-neutral-700' : 'color-neutral-200');
+  expect(trackColor).not.toBe(await token('control-border'));
+  for (const [, , name, height] of bars) {
+    const bar = page.getByRole('progressbar', {name, exact: true});
     await expect(bar).toHaveCSS('height', height);
     await expect(bar).toHaveJSProperty('position', 0.6);
     const fill = await bar.evaluate(element =>
       getComputedStyle(element).getPropertyValue('--progress-fill').trim(),
     );
-    expect(fill).toBe(await page.locator('html').evaluate((root, name) =>
-      getComputedStyle(root).getPropertyValue(`--${name}`).trim(), variant));
+    expect(fill, name).toBe(await page.locator('html').evaluate((root, property) =>
+      getComputedStyle(root).getPropertyValue(`--${property}`).trim(), name));
   }
 
   const circle = page.getByRole('progressbar', {name: '원형 진행률'});
@@ -968,15 +996,226 @@ test('Progress variants and segments render with the public stylesheet', {tag:['
   await expect(circle).toHaveText('60%');
   await expect(circle.locator('.idsCircleProgress-track')).toHaveCSS('stroke', trackColor);
   await expect(circle.locator('.idsCircleProgress-value')).toHaveCSS('stroke', await token('success'));
+  const plainCircle = page.getByRole('progressbar', {name: '원형 기본'});
+  await expect(plainCircle.locator('.idsCircleProgress-value')).toHaveCSS('stroke', await token('info'));
 
   const segmented = page.getByRole('progressbar', {name: '분할 진행률'});
   const segments = segmented.locator('.idsSegmentedProgress-segment');
   await expect(segmented).toHaveCSS('column-gap', '4px');
   await expect(segments).toHaveCount(4);
+  const paintedSegments = locator => locator.locator('.idsSegmentedProgress-segment').evaluateAll(elements =>
+    elements.map(element => getComputedStyle(element).backgroundColor));
+  const info = await token('info');
+  expect(await paintedSegments(segmented)).toEqual([info, info, trackColor, trackColor]);
   const primary = await token('primary');
-  expect(await segments.evaluateAll(elements =>
-    elements.map(element => getComputedStyle(element).backgroundColor),
-  )).toEqual([primary, primary, trackColor, trackColor]);
+  expect(await paintedSegments(page.getByRole('progressbar', {name: '분할 브랜드'}))).toEqual([primary, primary, trackColor, trackColor]);
+});
+
+// Mounts the three progress types through React so the linear bar paints its determinate gradient.
+async function mountProgressStates(page, theme, appCSS = '') {
+  await page.goto('/tests/fixtures/blank.html');
+  await page.setContent(`<!doctype html><html lang="ko" data-theme="${theme}"><head></head><body>
+    <div id="progress-canvas" style="padding:16px;background:var(--canvas)"></div>
+    <div id="progress-card" style="padding:16px;background:var(--surface-raised)"></div>
+  </body></html>`);
+  await page.addStyleTag({url:'/packages/react/dist/styles.css'});
+  if (appCSS) await page.addStyleTag({content: appCSS});
+  // Segments change color with a transition; the measured colors are the settled ones.
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const bundle = buildSync({
+    stdin: {
+      contents: `
+        import {createElement as h, Fragment} from 'react';
+        import {flushSync} from 'react-dom';
+        import {createRoot} from 'react-dom/client';
+        import {Progress, CircleProgress, SegmentedProgress} from './dist/index.js';
+        const roots = ['progress-canvas', 'progress-card'].map(id => [id, createRoot(document.getElementById(id))]);
+        window.renderProgressStates = (percent, color) => flushSync(() => roots.forEach(([id, root]) => root.render(h(Fragment, null,
+          h(Progress, {value: percent, max: 100, color, 'aria-label': id + ' linear'}),
+          h(CircleProgress, {value: percent, color, label: id + ' circle'}),
+          h(SegmentedProgress, {value: Math.round(percent / 20), total: 5, color, label: id + ' segmented'}),
+        ))));
+        window.renderProgressStates(60);
+      `,
+      resolveDir: resolve(__dirname, '../packages/react'),
+    },
+    bundle: true,
+    write: false,
+  });
+  await page.addScriptTag({content:bundle.outputFiles[0].text});
+  await expect(page.getByRole('progressbar', {name: 'progress-card segmented'})).toBeVisible();
+}
+
+// Reads the colors the browser paints for the completed and remaining parts and the background behind them.
+function paintedProgress(page, container) {
+  return page.evaluate(id => {
+    const area = document.getElementById(id);
+    const style = element => getComputedStyle(element);
+    const linear = area.querySelector('.idsProgress-root');
+    const segments = [...area.querySelectorAll('.idsSegmentedProgress-segment')];
+    return {
+      background: style(area).backgroundColor,
+      linear: {fill: style(linear).backgroundImage.match(/rgba?\([^)]*\)/)?.[0], track: style(linear).backgroundColor, size: style(linear).backgroundSize},
+      circle: {fill: style(area.querySelector('.idsCircleProgress-value')).stroke, track: style(area.querySelector('.idsCircleProgress-track')).stroke, offset: area.querySelector('.idsCircleProgress-value').getAttribute('stroke-dashoffset')},
+      segmented: {
+        fill: segments.find(segment => segment.hasAttribute('data-complete')) && style(segments.find(segment => segment.hasAttribute('data-complete'))).backgroundColor,
+        track: segments.find(segment => !segment.hasAttribute('data-complete')) && style(segments.find(segment => !segment.hasAttribute('data-complete'))).backgroundColor,
+        complete: segments.filter(segment => segment.hasAttribute('data-complete')).length,
+      },
+    };
+  }, container);
+}
+
+// #33: the default fill and its track stay 3:1 apart in every progress type, and the completed part keeps
+// 3:1 against the canvas and card around it. Measured on painted colors, so a token rename cannot pass it,
+// and the same check holds whatever role (#32) the default fill reads.
+test('default progress keeps 3:1 between completed and remaining parts and against its background', {tag:'@theme'}, async ({page}, testInfo) => {
+  const theme = testInfo.project.use.colorScheme;
+  await mountProgressStates(page, theme);
+  const results = [];
+  for (const container of ['progress-canvas', 'progress-card']) {
+    const painted = await paintedProgress(page, container);
+    const remaining = page.locator('#' + container + ' .idsSegmentedProgress-segment:not([data-complete])').first();
+    await expect(remaining).toHaveCSS('outline-style', 'solid');
+    const edge = await remaining.evaluate(e => getComputedStyle(e).outlineColor);
+    expect(textContrast(edge, painted.background), `segmented ${theme} ${container} edge ${edge} / ${painted.background}`).toBeGreaterThanOrEqual(3);
+    for (const type of ['linear', 'circle', 'segmented']) {
+      const {fill, track} = painted[type];
+      expect(fill, `${type} ${theme} fill is painted`).toMatch(/^rgb\(/);
+      expect(track, `${type} ${theme} track is painted`).toMatch(/^rgb\(/);
+      for (const [pair, first, second] of [['fill/track', fill, track], ['fill/background', fill, painted.background]]) {
+        const ratio = textContrast(first, second);
+        results.push(`${type} ${theme} ${container} ${pair}: ${first} / ${second} = ${ratio.toFixed(2)}:1`);
+        // The target is 3:1 before rounding.
+        expect(ratio, `${type} ${theme} ${container} ${pair}: ${first} / ${second} = ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
+      }
+      // Recorded only: the remaining track sits lighter (light) or darker (dark) than the fill by design.
+      const trackRatio = textContrast(track, painted.background);
+      results.push(`${type} ${theme} ${container} track/background: ${track} / ${painted.background} = ${trackRatio.toFixed(2)}:1`);
+    }
+  }
+  await testInfo.attach(`progress-contrast-${theme}.txt`, {body: results.join('\n'), contentType: 'text/plain'});
+
+  // 0% shows only the track and 100% only the fill, in all three types.
+  for (const [percent, size, offset, complete] of [[0, '0% 100%', '100', 0], [100, '100% 100%', '0', 5]]) {
+    await page.evaluate(value => window.renderProgressStates(value), percent);
+    const painted = await paintedProgress(page, 'progress-canvas');
+    expect(painted.linear.size, `${percent}% linear`).toBe(size);
+    expect(painted.circle.offset, `${percent}% circle`).toBe(offset);
+    expect(painted.segmented.complete, `${percent}% segmented`).toBe(complete);
+  }
+});
+
+test('forced colors keep completed and remaining progress apart with system colors', async ({page}) => {
+  await mountProgressStates(page, 'light');
+  await page.emulateMedia({forcedColors: 'active', reducedMotion: 'reduce'});
+  // Chromium doesn't expose the native progress value through getComputedStyle.
+  // Sample the actual completed and remaining pixels on either side of 60%.
+  const png = await page.locator('#progress-canvas .idsProgress-root').screenshot();
+  const painted = await page.evaluate(async base64 => {
+    const image = new Image();
+    image.src = 'data:image/png;base64,' + base64;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext('2d');
+    context.drawImage(image, 0, 0);
+    const sample = x => 'rgb(' + context.getImageData(x * canvas.width, canvas.height / 2, 1, 1).data.slice(0, 3).join(', ') + ')';
+    const area = document.getElementById('progress-canvas');
+    const style = element => getComputedStyle(element);
+    const linear = area.querySelector('.idsProgress-root');
+    const segments = [...area.querySelectorAll('.idsSegmentedProgress-segment')];
+    return {
+      linear: {fill: sample(0.3), track: sample(0.8), edge: style(linear).borderTopColor, edgeWidth: style(linear).borderTopWidth},
+      circle: {fill: style(area.querySelector('.idsCircleProgress-value')).stroke, track: style(area.querySelector('.idsCircleProgress-track')).stroke},
+      segmented: {fill: style(segments[0]).backgroundColor, track: style(segments[4]).backgroundColor, edge: style(segments[4]).borderTopColor},
+    };
+  }, png.toString('base64'));
+  for (const [type, {fill, track}] of Object.entries(painted)) expect(fill, `${type} forced colors`).not.toBe(track);
+  // The remaining part keeps a drawn edge, so its extent stays visible on the system canvas.
+  expect(painted.linear.edgeWidth).toBe('1px');
+  expect(painted.linear.edge).not.toBe(painted.linear.track);
+  expect(painted.segmented.edge).not.toBe(painted.segmented.track);
+});
+
+// #32: a brand change moves explicit primary badges and progress, while info badges and the
+// default progress keep the Info color. Removing the brand returns primary to the default steps.
+test('brand steps move explicit primary badges and progress while info and default progress stay', {tag:'@theme'}, async ({page}, testInfo) => {
+  const theme = testInfo.project.use.colorScheme;
+  // The purple brand from the consumer guide.
+  const brandCSS = `:root {
+    --color-brand-100: #f3edff; --color-brand-200: #d9c8fb; --color-brand-300: #b79cf2;
+    --color-brand-400: #9370e4; --color-brand-500: #6d28d9; --color-brand-600: #5b21b6;
+    --color-brand-700: #4c1d95; --color-brand-800: #3b1773; --color-brand-900: #261050;
+  }`;
+  const badges = renderToStaticMarkup(h(React.Fragment, null,
+    ['info', 'primary'].map(color => h('div', {key: color, 'data-badges': color},
+      h(C.Badge, {color}, '진행 중'),
+      h(C.Badge, {color, variant: 'fill'}, '진행 중'),
+      h(C.Badge, {color, dot: true, 'aria-label': '진행 중'}),
+    )),
+  ));
+  await mountProgressStates(page, theme);
+  await page.locator('#progress-canvas').evaluate((area, html) => area.insertAdjacentHTML('afterend', `<div id="badge-area" style="background:var(--canvas)">${html}</div>`), badges);
+  const sample = async () => page.evaluate(() => {
+    const style = element => getComputedStyle(element);
+    const badge = color => {
+      const [plain, fill, dot] = document.querySelectorAll(`[data-badges="${color}"] .idsBadge-root`);
+      return {text: style(plain).color, background: style(plain).backgroundColor, fillText: style(fill).color, fill: style(fill).backgroundColor, dot: style(dot).backgroundColor};
+    };
+    const progress = () => {
+      const area = document.getElementById('progress-canvas');
+      return {
+        linear: style(area.querySelector('.idsProgress-root')).backgroundImage.match(/rgba?\([^)]*\)/)?.[0],
+        circle: style(area.querySelector('.idsCircleProgress-value')).stroke,
+        segmented: style(area.querySelector('.idsSegmentedProgress-segment[data-complete]')).backgroundColor,
+      };
+    };
+    const probe = document.createElement('span');
+    document.body.append(probe);
+    const token = name => { probe.style.color = `var(${name})`; return style(probe).color; };
+    const tokens = {info: token('--info'), primary: token('--primary')};
+    probe.remove();
+    const defaults = progress();
+    window.renderProgressStates(60, 'primary');
+    const primary = progress();
+    window.renderProgressStates(60);
+    return {tokens, info: badge('info'), primaryBadge: badge('primary'), defaults, primary};
+  });
+
+  const base = await sample();
+  // The default brand is blue, so both roles start from the same color.
+  expect(base.tokens.primary).toBe(base.tokens.info);
+  const brandTag = await page.addStyleTag({content: brandCSS});
+  const branded = await sample();
+  expect(branded.tokens.primary, 'the brand changed').not.toBe(base.tokens.primary);
+  expect(branded.tokens.info, 'Info keeps the blue steps').toBe(base.tokens.info);
+  expect(branded.info, 'info badges keep the Info color').toEqual(base.info);
+  expect(branded.defaults, 'progress without color keeps the Info fill').toEqual(base.defaults);
+  for (const type of ['linear', 'circle', 'segmented']) expect(branded.primary[type], `${type} primary follows the brand`).toBe(branded.tokens.primary);
+  expect(branded.primaryBadge.text, 'default primary badge text').toBe(branded.tokens.primary);
+  expect(branded.primaryBadge.fill, 'fill primary badge').toBe(branded.tokens.primary);
+  expect(branded.primaryBadge.dot, 'primary dot').toBe(branded.tokens.primary);
+  expect(branded.primaryBadge.background, 'default primary badge tint follows the brand').not.toBe(base.primaryBadge.background);
+  for (const [name, state] of [['default', base], ['brand', branded]]) {
+    for (const [color, badge] of [['info', state.info], ['primary', state.primaryBadge]]) {
+      expect(textContrast(badge.text, badge.background), `${theme} ${name} ${color} badge text ${badge.text} / ${badge.background}`).toBeGreaterThanOrEqual(4.5);
+      expect(textContrast(badge.fillText, badge.fill), `${theme} ${name} ${color} fill badge text ${badge.fillText} / ${badge.fill}`).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+  // The explicit primary fill of this brand also keeps 3:1 against the progress track.
+  const brandedTrack = await paintedProgress(page, 'progress-canvas');
+  await page.evaluate(() => window.renderProgressStates(60, 'primary'));
+  const brandedPrimary = await paintedProgress(page, 'progress-canvas');
+  for (const type of ['linear', 'circle', 'segmented']) {
+    const ratio = textContrast(brandedPrimary[type].fill, brandedTrack[type].track);
+    expect(ratio, `${type} ${theme} brand primary ${brandedPrimary[type].fill} / ${brandedTrack[type].track} = ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
+  }
+  await page.evaluate(() => window.renderProgressStates(60));
+
+  await brandTag.evaluate(element => element.remove());
+  expect(await sample(), 'removing the brand restores the defaults').toEqual(base);
 });
 
 test('Tooltip uses the public stylesheet for focus, spacing and inverse colors', {tag:['@theme','@mobile']}, async ({page}, testInfo) => {
@@ -997,7 +1236,7 @@ test('Tooltip uses the public stylesheet for focus, spacing and inverse colors',
         import {createRoot} from 'react-dom/client';
         import {Button, Tooltip} from './dist/index.js';
         createRoot(document.getElementById('tooltip-fixture')).render(
-          h(Tooltip, {content:'프로젝트 이름을 화면에 표시합니다.', position:'bottom'}, h(Button, null, '도움말'))
+          h(Tooltip, {content:'프로젝트 이름을 화면에 표시합니다.', placement:'bottom'}, h(Button, null, '도움말'))
         );
       `,
       resolveDir: resolve(__dirname, '../packages/react'),
@@ -1054,9 +1293,9 @@ for (const nativePopover of [true, false]) {
           import {createRoot} from 'react-dom/client';
           import {Button, Tooltip} from './dist/index.js';
           createRoot(document.getElementById('tooltip-fixture')).render(
-            ['top', 'bottom', 'left', 'right'].map(position =>
-              h('div', {key:position, style:{position:'fixed', left:'calc(50% - 30px)', top:'calc(50% - 18px)'}},
-                h(Tooltip, {content:'위치 도움말 안내', position}, h(Button, {iconOnly:position === 'top', style:{width:60}}, position))
+            ['top', 'bottom', 'left', 'right'].map(placement =>
+              h('div', {key:placement, style:{position:'fixed', left:'calc(50% - 30px)', top:'calc(50% - 18px)'}},
+                h(Tooltip, {content:'위치 도움말 안내', placement}, h(Button, {iconOnly:placement === 'top', style:{width:60}}, placement))
               )
             )
           );
@@ -1071,11 +1310,11 @@ for (const nativePopover of [true, false]) {
     await expect(page.getByRole('button')).toHaveCount(4);
     await settleFonts(page);
 
-    for (const [position, opposite] of [['top','bottom'], ['bottom','top'], ['left','right'], ['right','left']]) {
-      const button = page.getByRole('button', {name:position, exact:true});
+    for (const [placement, opposite] of [['top','bottom'], ['bottom','top'], ['left','right'], ['right','left']]) {
+      const button = page.getByRole('button', {name:placement, exact:true});
       const tooltip = button.locator('..').getByRole('tooltip', {includeHidden:true});
       await button.focus();
-      await expect(tooltip).toHaveAttribute('data-side', position);
+      await expect(tooltip).toHaveAttribute('data-side', placement);
 
       const measure = () => tooltip.evaluate(element => {
         const popup = element.getBoundingClientRect();
@@ -1088,9 +1327,9 @@ for (const nativePopover of [true, false]) {
         };
       });
       const centered = await measure();
-      const edge = position === 'top' || position === 'bottom';
+      const edge = placement === 'top' || placement === 'bottom';
       // The trigger gap follows the tooltip's block padding (--space-01).
-      expect(centered.gaps[position]).toBeCloseTo(4, 0);
+      expect(centered.gaps[placement]).toBeCloseTo(4, 0);
       expect(edge ? centered.horizontalCenter : centered.verticalCenter).toBeCloseTo(0, 0);
 
       await button.evaluate((element, side) => {
@@ -1099,7 +1338,7 @@ for (const nativePopover of [true, false]) {
         fixture.style[side] = '0';
         fixture.style[side === 'top' || side === 'bottom' ? 'left' : 'top'] = '0';
         window.dispatchEvent(new Event('resize'));
-      }, position);
+      }, placement);
       await expect(tooltip).toHaveAttribute('data-side', opposite);
       const flipped = await measure();
       expect(flipped.fits).toBe(true);
@@ -1273,7 +1512,7 @@ test('Toast adapts the action layout and keeps fill actions readable with only t
     body.innerHTML = html;
   }, renderToStaticMarkup(h(C.Toast, {
     action: h(C.Button, {variant:'ghost'}, '다시 시도'),
-    onDismiss() {},
+    onClose() {},
     ...props,
   }, '변경사항을 저장하지 못했습니다. 연결을 확인한 뒤 다시 시도해 주세요.')));
   const toast = page.locator('.idsToast-root');
@@ -1281,7 +1520,7 @@ test('Toast adapts the action layout and keeps fill actions readable with only t
   const action = toast.getByRole('button', {name:'다시 시도'});
   const dismiss = toast.getByRole('button', {name:'알림 닫기'});
 
-  await renderToast({icon:null, onDismiss:undefined, className:'custom-toast'});
+  await renderToast({icon:null, onClose:undefined, className:'custom-toast'});
   await expect(toast).toHaveClass('idsToast-root idsToast-info custom-toast');
   await expect(toast).toHaveCSS('position', 'fixed');
   if (isMobile) await expect(message).toHaveCSS('grid-column', '1 / 4');
@@ -1346,8 +1585,9 @@ test('NumberField metadata need no docs site typography or reset', {tag:['@theme
   await expect(control).toHaveCSS('border-top-color', expected.border);
   await number.getByRole('spinbutton').focus();
   await expect.poll(() => control.evaluate(element => getComputedStyle(element, '::after').boxShadow)).toContain(expected.border);
-  await expect(page.locator('.data-state')).toHaveCSS('display','grid');
-  await expect(page.locator('.data-state')).toHaveCSS('row-gap','16px');
+  await expect(page.locator('.idsDataState-root')).toHaveCSS('display','grid');
+  await expect(page.locator('.idsDataState-root')).toHaveCSS('row-gap','16px');
+  await expect(page.locator('.data-state')).toHaveCount(0);
 });
 
 test('TextField and NumberField share input alignment and grouped control styles', {tag:['@theme','@mobile','@smoke']}, async ({page},testInfo) => {
@@ -1494,6 +1734,57 @@ test('default Drawer fills the remaining height and scrolls only its content', {
   expect(scroll.drawer).toBe(0);
 });
 
+// A backdrop that appears at full strength flashes the page, and a translucent panel over it dims the panel area until the entrance ends.
+test('Dialog and Drawer fade the backdrop in under an opaque panel with only the public stylesheet', async ({page},testInfo) => {
+  const markup=renderToStaticMarkup(h(React.Fragment,null,
+    h(C.Dialog,{open:false,onOpenChange(){},'aria-label':'다이얼로그'},h(C.DialogContent,null,'본문')),
+    h(C.Drawer,{open:false,onOpenChange(){},'aria-label':'드로어'},h(C.DrawerContent,null,'본문')),
+  ));
+  await mount(page,testInfo,markup,addPublicStyles);
+  const entrance=name=>page.getByRole('dialog',{name,exact:true,includeHidden:true}).evaluate(element=>{
+    element.showModal();
+    const backdrop=()=>getComputedStyle(element,'::backdrop');
+    const animations=element.ownerDocument.getAnimations().filter(animation=>animation.effect?.target===element);
+    animations.forEach(animation=>{ animation.pause(); animation.currentTime=0; });
+    const result={
+      names:animations.map(animation=>`${animation.effect.pseudoElement ?? ''}${animation.animationName}`).sort(),
+      start:{backdrop:backdrop().opacity, panel:getComputedStyle(element).opacity},
+      timing:{backdrop:[backdrop().animationDuration,backdrop().animationTimingFunction], panel:[getComputedStyle(element).animationDuration,getComputedStyle(element).animationTimingFunction]},
+    };
+    animations.forEach(animation=>animation.finish());
+    result.end={backdrop:backdrop().opacity, color:backdrop().backgroundColor};
+    element.close();
+    return result;
+  });
+  const overlay=await page.evaluate(()=>{
+    const probe=document.createElement('span');
+    probe.style.color='var(--overlay-backdrop)';
+    document.body.append(probe);
+    const color=getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  for (const name of ['다이얼로그','드로어']) {
+    // Each showModal creates a new backdrop, so the second opening must fade in again.
+    for (const round of [1,2]) {
+      const result=await entrance(name);
+      expect(result.names,`${name} ${round}`).toEqual(name === '드로어' ? ['::backdropdialog-backdrop-enter','drawer-enter'] : ['::backdropdialog-backdrop-enter']);
+      expect(result.start,`${name} ${round}`).toEqual({backdrop:'0', panel:'1'});
+      expect(result.end,`${name} ${round}`).toEqual({backdrop:'1', color:overlay});
+      if (name === '드로어') expect(result.timing.backdrop,`${name} ${round}`).toEqual(result.timing.panel);
+    }
+  }
+
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for (const name of ['다이얼로그','드로어']) {
+    const result=await entrance(name);
+    expect(result.names,name).toEqual([]);
+    expect(result.start,name).toEqual({backdrop:'1', panel:'1'});
+  }
+});
+
 test('Dialog and Drawer direct headers align copy and the close button with only the public stylesheet', {tag:['@theme','@mobile','@smoke']}, async ({page},testInfo) => {
   await mount(page, testInfo, '<div id="dialog-header-fixture"></div>', addPublicStyles);
   await page.locator('head').evaluate(head => {
@@ -1551,6 +1842,16 @@ test('Dialog and Drawer direct headers align copy and the close button with only
     await expect(header).toHaveCSS('display', 'flex');
     await expect(header).toHaveCSS('border-bottom-width', '1px');
     await expect(header.getByRole('heading', {level:2})).toHaveCSS('border-bottom-width', '0px');
+    // The app sets no color-scheme, so the browser's dialog color stays black; the title must follow --text.
+    const text = await dialog.evaluate(element => {
+      const probe = element.ownerDocument.createElement('span');
+      probe.style.color = 'var(--text)';
+      element.append(probe);
+      const value = getComputedStyle(probe).color;
+      probe.remove();
+      return value;
+    });
+    await expect(header.getByRole('heading', {level:2})).toHaveCSS('color', text);
     const layout = await header.evaluate(element => {
       const rect = node => {
         const {top, right, bottom, left, width, height} = node.getBoundingClientRect();
@@ -1624,7 +1925,7 @@ test('Dialog and Drawer direct headers align copy and the close button with only
 test('text areas share Field styles with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const markup=renderToStaticMarkup(h(React.Fragment,null,
     h('p',{id:'external-help'},'공통 안내'),
-    h(C.TextArea,{label:'설명',id:'description',required:true,rows:3,helperText:'입력 안내',alignment:'start',containerClassName:'custom-container',className:'custom-input','aria-describedby':'external-help'}),
+    h(C.TextArea,{label:'설명',id:'description',required:true,rows:3,helperText:'입력 안내',alignment:'start',className:'custom-container',classNames:{input:'custom-input'},'aria-describedby':'external-help'}),
     h(C.TextArea,{label:'오류 설명',error:'설명을 확인해주세요.',helperText:'오류 입력 안내',alignment:'center'}),
     h(C.TextArea,{label:'읽기 전용 설명',readOnly:true,defaultValue:'수정 불가',alignment:'end'}),
     h(C.TextArea,{label:'비활성 설명',disabled:true,defaultValue:'입력 불가'}),
@@ -1641,7 +1942,7 @@ test('text areas share Field styles with the public stylesheet', {tag:['@theme',
     const probe=document.createElement('div'); document.body.append(probe);
     const color=token=>{probe.style.color=`var(--${token})`;return getComputedStyle(probe).color;};
     const values={
-      border:color('control-border'), hover:color('control-border-hover'), focus:color('focus'),
+      border:color('_field-border'), hover:color('_field-border-hover'), focus:color('focus'),
       danger:color('border-danger'), errorText:color('text-danger'), disabled:color('text-disabled'), readOnly:color('text-readonly'),
       disabledBorder:color('border-disabled'), disabledSurface:color('surface-disabled'), surface:color('surface-raised'),
     };
@@ -1735,7 +2036,7 @@ test('temporal pickers use public Field styles for sizes, feedback and focus', {
       return getComputedStyle(probe).color;
     };
     const values = {
-      border: color('control-border'),
+      border: color('_field-border'),
       danger: color('border-danger'),
       disabled: color('text-disabled'),
       readOnly: color('text-readonly'),
@@ -1760,7 +2061,11 @@ test('temporal pickers use public Field styles for sizes, feedback and focus', {
     await expect(group('large')).toHaveCSS('background-color', tokens.surface);
     await expect(input('large')).toHaveAttribute('readonly', '');
     await expect(input('large')).toHaveCSS('color', tokens.readOnly);
-    await expect(action('large')).toBeDisabled();
+    // #75: the read-only open button stays disabled and is not drawn, so the role query no longer finds it.
+    const readOnlyAction = group('large').locator('.idsField-action');
+    await expect(readOnlyAction).toBeDisabled();
+    await expect(readOnlyAction).toBeHidden();
+    await expect(action('large')).toHaveCount(0);
     await expect(group('disabled')).toHaveCSS('background-color', tokens.disabledSurface);
     await expect(input('disabled')).toBeDisabled();
     await expect(input('disabled')).toHaveCSS('color', tokens.disabled);
@@ -1896,7 +2201,7 @@ test('disabled Select variants match TextField appearance', {tag:['@theme','@mob
 });
 
 test('all Spinner kinds respect small, medium and large sizes', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
-  const kinds=['ring','dual','dots','bars','nova'];
+  const kinds=['ring','dual','dots','bars'];
   const markup=renderToStaticMarkup(h(React.Fragment,null,...kinds.flatMap(kind=>['sm','md','lg'].map(size=>
     h('div',{'data-kind':kind,'data-spinner-size':size,key:`${kind}-${size}`},h(C.Spinner,{variant:kind,size}))
   ))));
@@ -1934,54 +2239,13 @@ test('spinner durations and staggered animations follow speed in milliseconds', 
   }
 });
 
-test('NovaSpinner sizes, colors and motion work with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
-  const markup = renderToStaticMarkup(h(React.Fragment, null,
-    h(C.NovaSpinner, {label:'브랜드', className:'loading-example'}),
-    h(C.NovaSpinner, {label:'중립', appearance:'mark', variant:'neutral', size:24, speed:900}),
-    h(C.NovaSpinner, {label:'반전', variant:'inverse', size:0, speed:0}),
-    h('span', {id:'neutral-color', style:{color:'var(--text-secondary)'}}),
-    h('span', {id:'inverse-color', style:{color:'var(--text-on-color)'}}),
-    h('span', {id:'forced-color', style:{color:'CanvasText'}}),
-  ));
-  await mount(page, testInfo, markup, addPublicStyles);
-  await page.emulateMedia({reducedMotion:'no-preference'});
-
-  const brand = page.getByRole('status', {name:'브랜드', exact:true});
-  const neutral = page.getByRole('status', {name:'중립', exact:true});
-  const inverse = page.getByRole('status', {name:'반전', exact:true});
-  const colorOf = selector => page.locator(selector).evaluate(element => getComputedStyle(element).color);
-  await expect(brand).toHaveClass(/\bloading-example\b/);
-  await expect(brand).toHaveCSS('width', '48px');
-  await expect(neutral).toHaveCSS('width', '24px');
-  await expect(inverse).toHaveCSS('height', '48px');
-  await expect(neutral.locator('.idsNovaSpinner-arc')).toHaveCount(0);
-  await expect(brand.locator('.idsNovaSpinner-arc')).toHaveCSS('animation-name', 'nova-orbit-turn');
-  await expect(brand.locator('.idsNovaSpinner-arc')).toHaveCSS('animation-duration', '1.2s');
-  for (const [spinner, duration] of [[brand, '1.2s'], [neutral, '0.9s'], [inverse, '1.2s']]) {
-    const facets = spinner.locator('.idsNovaSpinner-facet');
-    await expect(facets).toHaveCount(3);
-    for (const facet of await facets.all()) await expect(facet).toHaveCSS('animation-duration', duration);
-  }
-  await expect(neutral.locator('.idsNovaSpinner-facetDiagonal')).toHaveCSS('animation-delay', '-0.5s');
-  await expect(brand.locator('.idsNovaSpinner-facetLeft')).toHaveCSS('fill', 'rgb(99, 147, 225)');
-  await expect(neutral.locator('.idsNovaSpinner-facetLeft')).toHaveCSS('fill', await colorOf('#neutral-color'));
-  await expect(inverse.locator('.idsNovaSpinner-facetLeft')).toHaveCSS('fill', await colorOf('#inverse-color'));
-
-  await page.emulateMedia({reducedMotion:'reduce'});
-  for (const element of await page.locator('.idsNovaSpinner-arc, .idsNovaSpinner-facet').all()) {
-    await expect(element).toHaveCSS('animation-name', 'none');
-  }
-  await page.emulateMedia({forcedColors:'active'});
-  await expect(brand.locator('.idsNovaSpinner-facetLeft')).toHaveCSS('fill', await colorOf('#forced-color'));
-});
-
 test('Skeleton shapes and motion work with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const markup = renderToStaticMarkup(h('div', {
     role:'status',
     'aria-label':'콘텐츠를 불러오는 중',
     style:{display:'grid', gridTemplateColumns:'44px 200px', gap:16},
   },
-    h(C.Skeleton, {className:'profile-placeholder', variant:'circular', width:44, height:44}),
+    h(C.Skeleton, {className:'profile-placeholder', shape:'circle', width:44, height:44}),
     h('div', null,
       h(C.Skeleton, {'data-part':'title', width:'42%', height:14}),
       h(C.Skeleton, {'data-part':'line', width:'100%', height:10}),
@@ -2024,10 +2288,10 @@ test('Skeleton shapes and motion work with only the public stylesheet', {tag:['@
 test('Skeleton props configure shape, dimensions and animation', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const markup = renderToStaticMarkup(h('div', {style:{width:200}},
     h(C.Skeleton, {id:'skeleton-default', width:'50%', height:24}),
-    h(C.Skeleton, {id:'skeleton-circle', variant:'circular', width:44, height:44, animation:false}),
+    h(C.Skeleton, {id:'skeleton-circle', shape:'circle', width:44, height:44, animation:false}),
     h(C.Skeleton, {
       id:'skeleton-wave',
-      variant:'rounded',
+      shape:'rounded',
       width:80,
       height:'18px',
       animation:'wave',
@@ -2223,7 +2487,7 @@ test('lists and tables size to their rows, cap overflow, or fill their flex pare
 });
 
 test('Table uses shared spacing and row colors with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
-  const renderTable = density => h(C.Table, {density, interactive: true, scrollLabel: density},
+  const renderTable = size => h(C.Table, {size, interactive: true, scrollLabel: size},
     h(C.TableHeader, null, h(C.TableRow, null, h(C.TableHeaderCell, null, '프로젝트'))),
     h(C.TableBody, null,
       h(C.TableRow, {'data-selected':true}, h(C.TableCell, null, '디자인')),
@@ -2436,7 +2700,7 @@ test('Popover styles and restores focus with only the public stylesheet', {tag:[
   const panel = page.locator('.idsPopover-root > .idsPopover-content');
   await expect(panel).toBeHidden();
   await trigger.press('Enter');
-  await expect(page.getByRole('region', {name:'설정 패널'})).toBeVisible();
+  await expect(page.getByRole('dialog', {name:'설정 패널'})).toBeVisible();
   await expect(panel).toHaveCSS('background-color', testInfo.project.use.colorScheme === 'dark' ? 'rgb(41, 41, 41)' : 'rgb(255, 255, 255)');
   await expect(panel).toHaveCSS('border-top-width', '1px');
   await expect(panel).not.toHaveCSS('box-shadow', 'none');
@@ -2458,7 +2722,7 @@ test('standalone calendar disabled days and controls inside Popover retain their
         h(DatePicker,{label:'선택 가능 일자',defaultValue:'2026-11-12',min:'2026-11-12',max:'2026-11-20'}),
         h(Popover,{trigger:h('button', {type:'button'}, '검색 설정'),label:'검색 설정',defaultOpen:true},
           h(TextField,{label:'프로젝트 검색',action:h(Button,{iconOnly:true,'aria-label':'검색 실행'},h(Icon,{name:'search'}))})),
-        h(Grid,{columns:2,gap:4},h(GridItem,null,'첫 열'),h(GridItem,null,'둘째 열'))
+        h(Grid,{columns:2,gap:16},h(GridItem,null,'첫 열'),h(GridItem,null,'둘째 열'))
       ));`,resolveDir:resolve(__dirname,'..'),loader:'js'},
     bundle:true,write:false,platform:'browser',format:'iife',logLevel:'silent',
     // Resolve one React copy even when the repository root also installs React.
@@ -2490,4 +2754,121 @@ test('standalone calendar disabled days and controls inside Popover retain their
   await expect(blocked).toHaveCSS('color',disabledColor);
   await allowed.click();
   await expect(page.getByLabel('선택 가능 일자',{exact:true})).toHaveValue('2026-11-13');
+});
+
+test('Button, TextField, Select and NumberField share a row across type and control height settings', {tag:'@theme'}, async ({page},testInfo) => {
+  const rows = [
+    {key:'ko', button:'변경 저장', text:'프로젝트 일정', option:'디자인 시스템', unit:'원'},
+    {key:'en', button:'Save changes', text:'Project plan', option:'Design system', unit:'USD'},
+  ];
+  const cell = child => h('div', {style:{flex:'1 1 0', minWidth:0}}, child);
+  await mount(page, testInfo, renderToStaticMarkup(h(React.Fragment, null, rows.map(row => h('div', {key:row.key, 'data-row':row.key, style:{display:'flex', gap:8, alignItems:'center'}},
+    h(C.Button, null, row.button),
+    cell(h(C.TextField, {label:`${row.key} 텍스트`, hideLabel:true, defaultValue:row.text})),
+    cell(h(C.Select, {label:`${row.key} 선택`, hideLabel:true, options:[{value:'a', label:row.option}], defaultValue:'a'})),
+    cell(h(C.NumberField, {label:`${row.key} 금액`, hideLabel:true, defaultValue:'1234567', grouping:true, unit:row.unit})),
+  )))), addPublicStyles);
+
+  // Each docs screen setting changes one root token; the others keep their defaults.
+  const settings = [[], ['--font-size-base','18px'], ['--font-size-base','12px'], ['--line-height-base','32px'], ['--line-height-base','18px'], ['--control-base-height','48px'], ['--control-base-height','32px']];
+  for (const [name, value] of settings) {
+    const setting = name ? `${name}: ${value}` : '기본값';
+    await page.locator('html').evaluate((root, [property, size]) => {
+      root.style.removeProperty('--font-size-base'); root.style.removeProperty('--line-height-base'); root.style.removeProperty('--control-base-height');
+      if (property) root.style.setProperty(property, size);
+    }, [name, value]);
+    await settleFonts(page);
+    const result = await page.evaluate(() => [...document.querySelectorAll('[data-row]')].map(row => {
+      const glyphs = node => { const range = document.createRange(); range.selectNodeContents(node); return range.getBoundingClientRect(); };
+      const middle = rect => rect.top + rect.height / 2;
+      // Inputs center their text in the content box.
+      const contentMiddle = element => {
+        const rect = element.getBoundingClientRect(), style = getComputedStyle(element);
+        return (rect.top + parseFloat(style.borderTopWidth) + parseFloat(style.paddingTop) + rect.bottom - parseFloat(style.borderBottomWidth) - parseFloat(style.paddingBottom)) / 2;
+      };
+      const button = row.querySelector('.idsButton-root');
+      const input = row.querySelector('.idsField-root:not(:has(.idsField-group)) .idsField-input');
+      const trigger = row.querySelector('.idsSelect-trigger'), value = trigger.querySelector('.idsSelect-valueText');
+      const group = row.querySelector('.idsField-group'), amount = group.querySelector('input'), unit = group.querySelector('.idsNumberField-unit');
+      const boxes = {button:button.getBoundingClientRect(), text:input.getBoundingClientRect(), select:trigger.getBoundingClientRect(), number:group.getBoundingClientRect()};
+      const text = {button:middle(glyphs(button)), text:contentMiddle(input), select:middle(glyphs(value)), number:contentMiddle(amount), unit:middle(glyphs(unit))};
+      const offsets = Object.entries(text).map(([key, center]) => Math.abs(center - middle(boxes[key === 'unit' ? 'number' : key])));
+      return {
+        row:row.dataset.row,
+        heights:[...new Set(Object.values(boxes).map(rect => Math.round(rect.height * 2) / 2))],
+        tops:[...new Set(Object.values(boxes).map(rect => Math.round(rect.top * 2) / 2))],
+        offset:Math.max(...offsets),
+        spread:Math.max(...Object.values(text)) - Math.min(...Object.values(text)),
+        clipped:[[button, button], [input, input], [value, value], [amount, amount]].filter(([element]) => element.scrollWidth > element.clientWidth).map(([element]) => element.className),
+        control:parseFloat(getComputedStyle(button).height),
+      };
+    }));
+    for (const row of result) {
+      const message = `${setting} · ${row.row}`;
+      expect(row.heights, `${message} 높이`).toEqual([row.control]);
+      expect(row.tops, `${message} 위치`).toHaveLength(1);
+      // Half-pixel rounding of the glyph box is the only allowed difference.
+      expect(row.offset, `${message} 글자 중심`).toBeLessThanOrEqual(1);
+      expect(row.spread, `${message} 기준선`).toBeLessThanOrEqual(1);
+      expect(row.clipped, `${message} 잘림`).toEqual([]);
+    }
+  }
+
+  // Keyboard focus draws the shared focus color on every control once transitions end.
+  await page.locator('html').evaluate(root => root.removeAttribute('style'));
+  const focusColor = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement('span'));
+    probe.style.color = 'var(--focus)';
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+  await page.locator('#host').click();
+  const names = [];
+  for (let step = 0; step < 6; step++) {
+    await page.keyboard.press('Tab');
+    const focus = await page.evaluate(async () => {
+      const element = document.activeElement;
+      const candidates = [element, element.closest('.idsField-group'), element.closest('.idsControl')].filter(Boolean);
+      await Promise.all(candidates.flatMap(node => node.getAnimations()).map(animation => animation.finished));
+      // Grouped fields draw the ring on ::after above the prefix, suffix and stepper.
+      const shadows = candidates.flatMap(node => [getComputedStyle(node).boxShadow, getComputedStyle(node, '::after').boxShadow]);
+      const label = element.id && document.querySelector(`label[for="${element.id}"]`)?.textContent;
+      return {name:label || element.getAttribute('aria-label') || element.textContent.trim(), shadows};
+    });
+    names.push(focus.name);
+    expect(focus.shadows.some(shadow => shadow.includes(focusColor)), `${focus.name} 포커스 표시`).toBe(true);
+  }
+  expect(names).toEqual(['변경 저장', 'ko 텍스트', 'ko 선택', 'ko 금액', 'ko 금액 증가', 'ko 금액 감소']);
+});
+
+test('range fields fit their own panel at either viewport width, including larger text', {tag:['@theme','@mobile']}, async ({page}, testInfo) => {
+  const markup = [C.DateRangePicker,C.DateTimeRangePicker].flatMap((Picker,i) =>
+    ['default','fill'].flatMap(variant => [false,true].map(readOnly =>
+      renderToStaticMarkup(h(Picker, {
+        variant,readOnly,label: (i ? '일시' : '날짜') + variant + readOnly,
+        defaultValue: i ? ['2026-11-02T09:30','2026-11-06T18:30'] : ['2026-11-02','2026-11-06'],
+      }))))).join('');
+  await mount(page,testInfo,markup,addPublicStyles);
+  const panel=page.locator('#cases');
+  for(const [width,enlarged] of [[272,false],[272,true],[640,true],[640,false]]) {
+    await panel.evaluate((root,{width,enlarged})=>{
+      root.style.width=width+'px';
+      Object.assign(root.style,{maxWidth:'none'});
+      for(const [name,value] of Object.entries({'--font-size-body':'18px','--space-unit':'6px','--control-base-height':'48px','--line-height-body':'32px'}))
+        root.style.setProperty(name,enlarged?value:'');
+    }, {width,enlarged});
+    const groups = panel.locator('.idsDatePicker-rangeGroup');
+    await expect(groups).toHaveCount(8);
+    await page.evaluate(()=>document.fonts.ready);
+    const boxes=await groups.evaluateAll(nodes=>nodes.map(group=>{
+      const fields=[...group.querySelectorAll('input:not([type=hidden])')];
+      return {whole:fields.every(input=>input.value && input.clientWidth>=input.scrollWidth),
+        stacked:fields[0].offsetTop!==fields[1].offsetTop,
+        action:group.querySelector('button').offsetWidth>0};
+    }));
+    for (const [i,box] of boxes.entries()) {
+      expect(box, JSON.stringify({width,enlarged,i})).toEqual({whole:true, stacked:width===272&&(enlarged||i>=4), action:true});
+    }
+  }
 });

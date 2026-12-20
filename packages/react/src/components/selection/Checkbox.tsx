@@ -8,11 +8,13 @@ export interface CheckboxProps extends SelectionFieldProps {
 
 export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
   function Checkbox({ indeterminate = false, onChange, ...props }, ref) {
-    const inputRef = React.useRef<HTMLInputElement>(null);
-    React.useEffect(() => {
-      if (inputRef.current) inputRef.current.indeterminate = indeterminate;
-    }, [indeterminate]);
-    React.useImperativeHandle(ref, () => inputRef.current!, []);
+    // A duplicate can become the group's owner when the previous item leaves.
+    // Forward the replacement node as well as its indeterminate state.
+    const inputRef = React.useCallback((node: HTMLInputElement | null) => {
+      if (node) node.indeterminate = indeterminate;
+      if (typeof ref === "function") return ref(node);
+      if (ref) ref.current = node;
+    }, [ref, indeterminate]);
 
     return (
       <SelectionField

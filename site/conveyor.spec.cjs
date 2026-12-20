@@ -26,7 +26,7 @@ const currentStep=page=>panel(page).getByRole('list',{name:'컨베이어 등록 
 test('equipment menu and direct addresses open the conveyor catalog and registration',{tag:'@mobile'},async({page,isMobile})=>{
   await page.goto(sample);
   if(isMobile)await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();
-  await page.locator('.layout-tree-navigation:visible').getByRole('button',{name:'컨베이어',exact:true}).click();
+  await page.locator('.layout-tree-navigation:visible').getByRole('treeitem',{name:'컨베이어',exact:true}).click();
   await expect(page).toHaveURL(/#\/equipment\/conveyors$/);
   await expect(panel(page).getByRole('heading',{level:1,name:'컨베이어',exact:true})).toBeVisible();
   await expect(page.getByRole('navigation',{name:'현재 위치',exact:true})).toContainText('설비 관리');
@@ -84,7 +84,7 @@ test('conveyor details expose base information and units and restore keyboard fo
 test('browser history closes a conveyor drawer before returning to another workspace screen',{tag:'@mobile'},async({page,isMobile})=>{
   await page.goto(`${sample}#/projects`);
   if(isMobile)await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();
-  await page.locator('.layout-tree-navigation:visible').getByRole('button',{name:'컨베이어',exact:true}).click();
+  await page.locator('.layout-tree-navigation:visible').getByRole('treeitem',{name:'컨베이어',exact:true}).click();
   await expect(page).toHaveURL(/#\/equipment\/conveyors$/);
   await cards(page).first().getByRole('button',{name:/상세 보기$/}).click();
   await expect(page.getByRole('dialog',{name:'컨베이어 상세',exact:true})).toBeVisible();
@@ -100,7 +100,7 @@ test('browser history closes a conveyor drawer before returning to another works
 test('history navigation dismisses registration confirmation while preserving its draft',{tag:'@mobile'},async({page,isMobile})=>{
   await page.goto(`${sample}#/projects`);
   if(isMobile)await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();
-  await page.locator('.layout-tree-navigation:visible').getByRole('button',{name:'컨베이어',exact:true}).click();
+  await page.locator('.layout-tree-navigation:visible').getByRole('treeitem',{name:'컨베이어',exact:true}).click();
   await panel(page).getByRole('button',{name:'새 컨베이어',exact:true}).click();
   await panel(page).getByRole('textbox',{name:'설비 이름',exact:true}).fill('히스토리 이동 후 보존할 초안');
   await panel(page).getByRole('button',{name:'등록 취소',exact:true}).click();

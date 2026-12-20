@@ -2,6 +2,8 @@ import * as React from 'react';
 import { createPortal } from 'react-dom';
 import { Button, Dialog, Icon, IconButton, Segmented, Select, Slider, Tooltip, type CodeBlockHighlight } from '@idenflu/idf-ui-react';
 import { CodeHighlightSelect } from './components/CodeHighlightSelect';
+import { ComponentContrastTable, useComponentContrast } from './pages/foundations/states/component-contrast';
+import { formatRatio, reviewComponentContrast } from './pages/foundations/states/contrast';
 
 type PreferenceKey = 'fontSize' | 'lineHeight' | 'spacing' | 'controlHeight' | 'radius';
 type PreferenceFont = 'pretendard' | 'wanted-sans';
@@ -15,6 +17,25 @@ const validColor = (value:string) => /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(valu
 function selectTheme(theme:Theme) {
   window.IdenfluTheme.set(theme);
 }
+// Mixed roles such as the dark --surface keep their color-mix() text as the custom property value,
+// so the panel reads the painted color as #rrggbb. An undeclared token stays empty.
+function paintedColors(styles:CSSStyleDeclaration, tokens:readonly string[]) {
+  const probe = document.createElement('span');
+  probe.hidden = true;
+  // Forced colors would replace the painted color with a system color.
+  probe.style.forcedColorAdjust = 'none';
+  document.body.append(probe);
+  const colors = Object.fromEntries(tokens.map(token => {
+    if (!styles.getPropertyValue(token).trim()) return [token, ''];
+    probe.style.color = `var(${token})`;
+    const color = getComputedStyle(probe).color;
+    const srgb = color.match(/^color\(srgb ([\d.e+-]+) ([\d.e+-]+) ([\d.e+-]+)/);
+    const channels = srgb ? srgb.slice(1, 4).map(value => Number(value) * 255) : (color.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+    return [token, channels.length === 3 ? `#${channels.map(value => Math.round(value).toString(16).padStart(2, '0')).join('')}` : ''];
+  }));
+  probe.remove();
+  return colors;
+}
 function usePalette() {
   const read = () => {
     const root = document.documentElement, styles = getComputedStyle(root);
@@ -25,14 +46,22 @@ function usePalette() {
       ['링크 / 배경','--primary','--canvas'], ['Danger / 배경','--danger-text','--canvas'],
       ['Success / 배경','--success','--canvas'], ['Warning / 배경','--warning','--canvas'], ['Info / 배경','--info','--canvas'],
     ];
+    const painted = paintedColors(styles, [...new Set([...checks.flatMap(([, foreground, background]) => [foreground, background]), ...baseColors.map(([token]) => token), ...semanticColors.map(([token]) => token), '--_field-border', '--_field-border-hover'])]);
+    // Each warning keeps its painted pair, so the component state report can leave the same pair to it.
     const warnings = checks.flatMap(([label,foreground,background]) => {
-      const ratio = window.IdenfluPreferences.contrastRatio(styles.getPropertyValue(foreground).trim(),styles.getPropertyValue(background).trim());
-      return ratio !== null && ratio < 4.5 ? [{label,ratio}] : [];
+      const ratio = window.IdenfluPreferences.contrastRatio(painted[foreground],painted[background]);
+      return ratio !== null && ratio < 4.5 ? [{label,ratio,foreground:painted[foreground],background:painted[background],criterion:4.5}] : [];
     });
-    const value = (token:ColorToken) => styles.getPropertyValue(token).trim().toLowerCase();
+    // Fields fill with the Canvas, so their resting and hover boundaries keep 3:1 (before rounding) against it.
+    // The color engine moves them along the Neutral steps by the same rule, so this reports only what it could not reach.
+    const boundaryWarnings = ([['입력 테두리 / 배경','--_field-border'],['입력 테두리 호버 / 배경','--_field-border-hover']] as const).flatMap(([label,token]) => {
+      const ratio = window.IdenfluPreferences.contrastRatio(painted[token],painted['--canvas']);
+      return ratio !== null && ratio < 3 ? [{label,ratio,foreground:painted[token],background:painted['--canvas'],criterion:3}] : [];
+    });
+    const value = (token:ColorToken) => painted[token];
     // Control Primary follows Primary until customized, so its field always starts from the Button fill.
     const current = (token:ColorToken) => token === '--primary-control' && !validColor(value(token)) ? value('--primary') : value(token);
-    return {warnings, forcedColors:window.matchMedia('(forced-colors: active)').matches, theme, colors:Object.fromEntries([...baseColors,...semanticColors].map(([token]) => [token,current(token)])) as Record<ColorToken,string>};
+    return {warnings, boundaryWarnings, forcedColors:window.matchMedia('(forced-colors: active)').matches, theme, colors:Object.fromEntries([...baseColors,...semanticColors].map(([token]) => [token,current(token)])) as Record<ColorToken,string>};
   };
   const [palette,setPalette] = React.useState(read);
   React.useEffect(() => {
@@ -68,7 +97,7 @@ export function usePreferences() {
   }, []);
   return values;
 }
-export function SiteSettings({ tooltipPosition }: { tooltipPosition?: 'bottom' } = {}) {
+export function SiteSettings({ tooltipPlacement }: { tooltipPlacement?: 'bottom' } = {}) {
   const [open, setOpen] = React.useState(false);
   const [values, setValues] = React.useState(() => window.IdenfluPreferences.get());
   const [message, setMessage] = React.useState('');
@@ -79,6 +108,9 @@ export function SiteSettings({ tooltipPosition }: { tooltipPosition?: 'bottom' }
     trigger.current?.focus({preventScroll:true});
   };
   const palette = usePalette();
+  // Component states are measured only while the panel is open; the report never changes a chosen color.
+  const componentContrast = useComponentContrast(open);
+  const componentReview = componentContrast.report && reviewComponentContrast(componentContrast.report.results, [...palette.warnings, ...palette.boundaryWarnings]);
   React.useLayoutEffect(() => {
     if (!open) return;
     document.documentElement.setAttribute('data-site-settings-open','');
@@ -100,7 +132,7 @@ export function SiteSettings({ tooltipPosition }: { tooltipPosition?: 'bottom' }
   }, [open]);
   const fields: [PreferenceKey, string][] = [['fontSize','글자 크기'],['lineHeight','행간'],['spacing','여백'],['controlHeight','컨트롤 높이'],['radius','모서리']];
   return <>
-    <Tooltip content="화면 조정" position={tooltipPosition}><IconButton ref={trigger} type="button" className="site-settings-open" label="화면 조정" aria-haspopup="dialog" aria-expanded={open} aria-controls="site-settings-dialog" onClick={() => open ? close() : setOpen(true)}><Icon name="settings" /></IconButton></Tooltip>
+    <Tooltip content="화면 조정" placement={tooltipPlacement}><IconButton ref={trigger} type="button" className="site-settings-open" label="화면 조정" aria-haspopup="dialog" aria-expanded={open} aria-controls="site-settings-dialog" onClick={() => open ? close() : setOpen(true)}><Icon name="settings" /></IconButton></Tooltip>
     {createPortal(<Dialog id="site-settings-dialog" open={open} modal={false} onOpenChange={next => next ? setOpen(true) : close()} aria-labelledby="react-settings-title" aria-describedby="react-settings-description">
       <header className="site-preferences-header"><div><h2 id="react-settings-title">화면 조정</h2><p id="react-settings-description">변경사항은 이 브라우저에 자동 저장됩니다.</p></div><IconButton type="button" id="site-preferences-close" label="화면 조정 닫기" onClick={close}><Icon name="x" /></IconButton></header>
       <div className="site-preferences-body" ref={body}>
@@ -114,7 +146,7 @@ export function SiteSettings({ tooltipPosition }: { tooltipPosition?: 'bottom' }
           <h3 id="site-code-title" className="site-preferences-section-title">코드 블록</h3>
           <CodeHighlightSelect label="구문 강조 스타일" value={values.codeHighlight}
             onChange={codeHighlight => window.IdenfluPreferences.set({codeHighlight})} />
-          <p className="site-preferences-hint">문서의 코드 예제에 적용합니다. 기본 스타일은 Subtle입니다.</p>
+          <p className="site-preferences-hint">문서의 코드 예제에 적용합니다. 기본 스타일은 Default입니다.</p>
         </section>
         <section aria-labelledby="site-layout-title">
           <h3 id="site-layout-title" className="site-preferences-section-title">크기·간격</h3>
@@ -131,10 +163,15 @@ export function SiteSettings({ tooltipPosition }: { tooltipPosition?: 'bottom' }
             <Segmented label="색상을 조정할 테마" size="sm" value={palette.theme} options={[{value:'light',label:'라이트'},{value:'dark',label:'다크'}]} onValueChange={value => selectTheme(value === 'dark' ? 'dark' : 'light')} />
           </div>
           {palette.forcedColors ? <p className="site-preferences-hint">고대비 모드에서는 시스템 색상을 사용합니다. 색상 조정은 고대비 모드를 해제한 뒤 사용할 수 있습니다.</p> : <>
-          <p id="site-color-format" className="site-preferences-hint">기본색은 중립 회색, 주요 동작과 선택은 블루를 사용합니다. 버튼 글자의 대비는 자동 보정되며, 입력창도 Border 설정을 따릅니다.</p>
+          <p id="site-color-format" className="site-preferences-hint">기본색은 중립 회색, 주요 동작과 선택은 블루를 사용합니다. 버튼 글자의 대비는 자동 보정되며, 입력창 테두리는 Canvas와 3:1 이상이 되도록 중립 회색 단계에서 보정합니다.</p>
           <div id="site-color-contrast" className="site-preferences-contrast" role="status" aria-live="polite" aria-atomic="true">
             {palette.warnings.length > 0 && <><p>일부 글자색의 대비가 권장 기준 4.5:1보다 낮습니다.</p><ul>{palette.warnings.map(({label,ratio}) => <li key={label}>{label}: {ratio.toFixed(2)}:1</li>)}</ul><p>글자색이나 배경색을 조정해주세요.</p></>}
+            {palette.boundaryWarnings.length > 0 && <><p>입력 테두리의 대비가 기준 3:1보다 낮습니다.</p><ul>{palette.boundaryWarnings.map(({label,ratio}) => <li key={label}>{label}: {ratio.toFixed(2)}:1</li>)}</ul><p>Canvas 색을 조정해주세요.</p></>}
+            {componentReview && componentReview.warnings.length > 0 && <><p>컴포넌트 상태의 대비가 기준보다 낮은 조합이 있습니다.</p><ul>{componentReview.warnings.map(warning => <li key={warning.labels.join()}>{warning.labels.join(', ')}: {formatRatio(warning.ratio)} (기준 {warning.criterion}:1)</li>)}</ul><p>컴포넌트 상태별 대비에서 전경과 배경 색을 확인해주세요.</p></>}
           </div>
+          </>}
+          {componentContrast.report && componentReview && <ComponentContrastTable report={{...componentContrast.report, results:componentReview.results}} />}
+          {!palette.forcedColors && <>
           {[["기본 색상",baseColors],["의미 색상",semanticColors]].map(([title,items]) => <fieldset className="site-preferences-color-group" key={title as string}><legend>{title as string}</legend>{(items as typeof baseColors).map(([token,label]) => <ColorField key={`${palette.theme}-${token}`} token={token} label={label} value={palette.colors[token]} custom={Boolean(values.colors?.[palette.theme]?.[token])} onChange={value => window.IdenfluPreferences.set({colors:{[palette.theme]:{[token]:value}}})} onReset={() => window.IdenfluPreferences.set({colors:{[palette.theme]:{[token]:null}}})} />)}</fieldset>)}
           </>}
         </section>
@@ -145,9 +182,10 @@ export function SiteSettings({ tooltipPosition }: { tooltipPosition?: 'bottom' }
         <Button onClick={close}>닫기</Button>
       </div><p id="site-preferences-status" role="status" aria-live="polite">{message}</p></footer>
     </Dialog>, document.body)}
+    {componentContrast.samples}
   </>;
 }
-export function ThemeControl({ tooltipPosition }: { tooltipPosition?: 'bottom' } = {}) {
+export function ThemeControl({ tooltipPlacement }: { tooltipPlacement?: 'bottom' } = {}) {
   const [theme, setTheme] = React.useState(() => document.documentElement.dataset.theme || 'light');
   React.useEffect(() => {
     const observer = new MutationObserver(() => setTheme(window.IdenfluTheme.get()));
@@ -155,7 +193,7 @@ export function ThemeControl({ tooltipPosition }: { tooltipPosition?: 'bottom' }
     return () => observer.disconnect();
   }, []);
   const label = `${theme === 'dark' ? '라이트' : '다크'} 모드로 전환`;
-  return <Tooltip content={label} position={tooltipPosition}><IconButton type="button" className="theme-toggle" label={label} aria-pressed={theme === 'dark'} onClick={() => selectTheme(theme === 'dark' ? 'light' : 'dark')}>
+  return <Tooltip content={label} placement={tooltipPlacement}><IconButton type="button" className="theme-toggle" label={label} aria-pressed={theme === 'dark'} onClick={() => selectTheme(theme === 'dark' ? 'light' : 'dark')}>
     <Icon name="moon" size={18} className="theme-icon-moon" />
     <Icon name="sun" size={18} className="theme-icon-sun" />
   </IconButton></Tooltip>;

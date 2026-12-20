@@ -5,9 +5,11 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import { componentStyles, componentStyleAddons, documentStyleFiles } from './packages/react/scripts/styles.mjs';
+import { componentStyles, documentStyleFiles } from './packages/react/scripts/styles.mjs';
 import { componentStyleFiles, documentStyles } from './site/scripts/styles.mjs';
 import { createCompleteExamples } from './site/scripts/complete-examples.mjs';
+import { generateTokenUsages } from './site/scripts/token-usages.mjs';
+import { principlesFile, readDesignPrinciples } from './site/scripts/design-principles.mjs';
 import { packageRequire } from './site/scripts/runtime.mjs';
 
 const root = process.cwd();
@@ -28,7 +30,11 @@ async function updateMetadata() {
   const dom = new JSDOM(await readFile(resolve(pkg, 'assets/icons/icons.svg'), 'utf8'), { contentType: 'image/svg+xml' });
   const icons = [...dom.window.document.documentElement.children].map(symbol => symbol.getAttribute('id')).sort();
   dom.window.close();
+  const usage = await generateTokenUsages();
   await Promise.all([
+    writeChanged('token-usages.json', usage),
+    writeChanged('token-names.json', Object.keys(usage.tokens)),
+    writeChanged('design-principles.json', await readDesignPrinciples()),
     writeChanged('routes.json', routes), writeChanged('navigation.json', routes.map(item => item.route)),
     writeChanged('sprite-icons.json', icons), writeChanged('complete-examples.json', await createCompleteExamples()),
   ]);
@@ -57,7 +63,8 @@ function siteDevelopment() {
         next();
       });
       const schedule = file => {
-        if (!(file === resolve(site, 'routes.json') || file === resolve(pkg, 'assets/icons/icons.svg') || (file.startsWith(site + sep) && /\.[jt]sx?$/.test(file) && !/\.(spec|test)\./.test(file)))) return;
+        const tokenInput = file === resolve(pkg, 'src/tokens.json') || (file.startsWith(pkg + sep) && file.endsWith('.css') && !file.startsWith(resolve(pkg, 'dist') + sep));
+        if (!(tokenInput || file === principlesFile || file === resolve(site, 'routes.json') || file === resolve(pkg, 'assets/icons/icons.svg') || (file.startsWith(site + sep) && /\.[jt]sx?$/.test(file) && !/\.(spec|test)\./.test(file)))) return;
         clearTimeout(timer);
         timer = setTimeout(() => {
           running = running.catch(() => {}).then(updateMetadata).catch(error => server.config.logger.error(`[dev] 문서 데이터 갱신 실패: ${error.stack || error}`));
@@ -81,7 +88,7 @@ function siteDevelopment() {
     load(id) {
       if (id !== '\0virtual:site-entry') return;
       const packageStyles = ['normalize.css', ...componentStyleFiles].flatMap(name =>
-        name === 'styles.css' ? componentStyles : [componentStyleAddons[name] ?? documentStyleFiles[name]]);
+        name === 'styles.css' ? componentStyles : [documentStyleFiles[name]]);
       const styles = [...packageStyles.map(name => resolve(pkg, name)), ...documentStyles.map(name => resolve(site, 'styles', name)), resolve(site, 'styles/site.css')];
       return [...styles.map(file => `import ${JSON.stringify(file)};`), `import ${JSON.stringify(resolve(site, 'app.tsx'))};`].join('\n');
     },
@@ -132,8 +139,9 @@ export default defineConfig({
     alias: [
       { find: '@idenflu/idf-ui-react/icons', replacement: resolve(pkg, 'src/icons/index.ts') },
       { find: '@idenflu/idf-ui-react/package.json', replacement: resolve(pkg, 'package.json') },
+      { find: '@idenflu/idf-ui-react/tokens.json', replacement: resolve(pkg, 'src/tokens.json') },
       { find: /^@idenflu\/idf-ui-react$/, replacement: resolve(pkg, 'src/index.ts') },
-      ...['styles.css', ...Object.keys(componentStyleAddons), ...Object.keys(documentStyleFiles)].map(name => ({
+      ...['styles.css', ...Object.keys(documentStyleFiles)].map(name => ({
         find: `@idenflu/idf-ui-react/${name}`,
         replacement: resolve(pkg, 'dist', name),
       })),

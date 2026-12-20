@@ -4,7 +4,7 @@
 
 ## 의존성과 개발 서버
 
-Node.js 20.19 이상인 20.x 또는 22.12 이상에서 루트와 React 패키지의 의존성을 설치합니다.
+Node.js 22.22.2 이상인 22.x, 24.15 이상인 24.x 또는 26 이상에서 루트와 React 패키지의 의존성을 설치합니다. `.nvmrc`는 CI와 같은 22를 지정하므로 nvm에서는 `nvm use`로 맞출 수 있습니다.
 
 ```sh
 npm ci
@@ -28,13 +28,13 @@ npm run dev
 npm run example:build
 ```
 
-문서 사용법은 [문서 사이트 가이드](../guides/site-guide.md), 입력의 값·폼 제출 계약은 [컴포넌트 참조](../reference/react-components.md#numberfielddatepickerdaterangepicker), 검사 명령은 [검사 안내](testing.md)를 확인합니다.
+문서 사용법은 [문서 사이트 가이드](../guides/site-guide.md), 입력의 값·폼 제출 계약은 [컴포넌트 참조의 값과 이벤트](../reference/react-components.md#값과-이벤트)와 문서 사이트의 각 입력 API 표, 검사 명령은 [검사 안내](testing.md)를 확인합니다.
 
 ## 파일 구성
 
 - `index.html`: 문서 사이트의 React 진입점
 - `packages/react/src/components/`: 컴포넌트별 React 구현과 CSS
-- `packages/react/src/styles/`: 현재 공통 스타일은 `colors.css`, `space.css`, `fonts.css`, `shared.css`입니다. `base.css`, `fields.css`, `reset.css`, `theme.css`, `tokens.css`는 제거 예정 산출물이며 개발 참조에서 제외합니다. [deprecated 스타일](deprecated-styles.md)
+- `packages/react/src/styles/`: 현재 공통 스타일은 `colors.css`, `space.css`, `fonts.css`, `shared.css`입니다. `normalize.css`는 선택 사항인 공개 CSS입니다. 0.18.0에서 제거한 단독 CSS는 [제거한 스타일](deprecated-styles.md)을 확인합니다.
 - `packages/react/src/shared/`: 내부 공통 타입·훅·유틸리티
 - `packages/react/assets/`: 공유 폰트·아이콘·출처·라이선스 원본
 - `site/`: 문서 셸, 페이지 샘플·화면 조정 UI·브라우저 검사

@@ -3,15 +3,17 @@ const documentCount = require('./dist/navigation.json').filter(route => !/^patte
 
 test('document chrome includes the original home, breadcrumb and footer', { tag: '@mobile' }, async ({ page, isMobile }) => {
   await page.goto('/index.html#/overview');
-  await expect(page).toHaveTitle('Overview — idenflu ui');
+  await expect(page).toHaveTitle('Overview — Idenflu UI');
   await expect(page.getByRole('heading', {level:1})).toHaveText(/Form follows\s*function\./);
   await expect(page.getByRole('navigation', {name:'현재 위치'})).toContainText('Getting started');
-  await expect(page.getByRole('contentinfo')).toHaveText('idenflu ui · 개발 빌드36px height / 0px radius / 8px spacing');
+  await expect(page.getByRole('contentinfo')).toHaveText('Idenflu UI · 개발 빌드36px height / 0px radius / 8px spacing');
   await expect(page.locator('.sidebar-implementation')).toHaveText('React · 개발 빌드');
   await expect(page.locator('.docs-topbar')).toHaveCSS('position', 'sticky');
   await expect(page.getByRole('link', {name:'디자인 시스템 갤러리'})).toHaveCount(0);
   if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
   await expect(page.locator('.sidebar')).toHaveCSS('position', 'fixed');
+  // The home link's accessible name starts with the visible wordmark (WCAG 2.5.3).
+  await expect(page.getByRole('link', {name:'Idenflu UI 홈', exact:true})).toHaveText('Idenflu UI');
   await expect(page.locator('#docs-search-status')).toHaveText(`${documentCount}개 문서`);
   await expect(page.locator('#site-nav')).toContainText('Patterns');
   await expect(page.locator('#site-nav a[href*="patterns/layout/"]')).toHaveCount(0);
@@ -25,10 +27,29 @@ test('Docs site displays the registry version supplied by Pages', {tag:['@theme'
     await route.fulfill({response, body});
   });
   await page.goto('/index.html#/overview');
-  await expect(page.locator('.docs-footer')).toContainText('idenflu ui · v1.2.3');
+  await expect(page.locator('.docs-footer')).toContainText('Idenflu UI · v1.2.3');
   await expect(page.locator('.docs-footer')).not.toContainText('개발 빌드');
   await expect(page.locator('.sidebar-implementation')).toHaveText('React · v1.2.3');
   await expect(page.locator('.overview-framework-list > li').first()).toContainText('v1.2.3');
+});
+
+test('overview explains principles and separates design defaults from live settings', {tag:['@mobile','@theme']}, async ({page}) => {
+  await page.goto('/index.html#/overview');
+  await expect(page.getByText('형태는 기능을 따릅니다.', {exact:true})).toBeVisible();
+  const principles = page.getByRole('region', {name:'디자인 원칙', exact:true});
+  await expect(principles.getByRole('heading', {level:3})).toHaveText([
+    '명료함 Clarity', '절제 Restraint', '정밀함 Precision',
+    '일관성 Consistency', '효율성 Efficiency', '접근성 Accessibility',
+  ]);
+  await expect(principles.getByRole('listitem').first()).toContainText('필터 초기화');
+  const basics = page.getByRole('region', {name:'기본값을 정한 이유', exact:true});
+  const primary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--primary').trim().toUpperCase());
+  const values = basics.locator('.overview-value strong');
+  await expect(values).toHaveText([primary, '14px / 22px', '36px', '0px']);
+  await page.evaluate(() => window.IdenfluPreferences.set({fontSize:18, lineHeight:28, controlHeight:44, radius:8}));
+  await expect(values).toHaveText([primary, '18px / 28px', '44px', '8px']);
+  await expect(basics.getByText(/기본 반경은 0px/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
 test('overview lists the framework packages and links React to the installation steps', {tag:'@mobile'}, async ({page}) => {
@@ -47,7 +68,7 @@ test('overview lists the framework packages and links React to the installation 
   await expect(page.getByRole('region', {name:'패키지 설치 명령', exact:true})).toContainText('npm install @idenflu/idf-ui-react');
   await expect(page.getByRole('region', {name:'앱 진입점 코드', exact:true})).toContainText("import '@idenflu/idf-ui-react/styles.css';");
   await expect(page.locator('#previous-doc')).toHaveAttribute('href', '#/overview');
-  await expect(page.locator('#next-doc')).toHaveAttribute('href', '#/foundations/colors');
+  await expect(page.locator('#next-doc')).toHaveAttribute('href', '#/customization');
 });
 
 test('document search supports Korean aliases, Enter, Escape and the slash shortcut', { tag: '@mobile' }, async ({ page, isMobile }) => {
@@ -57,7 +78,7 @@ test('document search supports Korean aliases, Enter, Escape and the slash short
   await expect(search).toBeFocused();
   await search.fill('프리픽스');
   await expect(page.locator('#docs-search-status')).toHaveText('1개 문서');
-  await expect(page.getByRole('link', {name:'Text fields', exact:true})).toBeVisible();
+  await expect(page.getByRole('treeitem', {name:'Text fields', exact:true})).toBeVisible();
   await search.press('Enter');
   await expect(page).toHaveURL(/#\/components\/text-fields$/);
   await expect(page.getByRole('heading', {level:1})).toBeFocused();
@@ -69,19 +90,19 @@ test('document search supports Korean aliases, Enter, Escape and the slash short
   await search.fill('없는문서xyz');
   await expect(page.locator('#docs-search-status')).toHaveText('검색 결과가 없습니다.');
   await search.press('Escape');
-  await expect(page.getByRole('link', {name:'Text fields', exact:true})).toBeVisible();
+  await expect(page.getByRole('treeitem', {name:'Text fields', exact:true})).toBeVisible();
 });
 
 test('navigation remembers collapsed groups and fills the selected link', { tag: ['@theme', '@mobile'] }, async ({ page, isMobile }) => {
   await page.goto('/index.html#/components/text-fields');
   if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
-  const foundations = page.locator('#site-nav summary').filter({hasText:/^Foundations$/}).locator('..');
-  await foundations.locator('summary').click();
-  await expect(foundations).toHaveAttribute('open', '');
+  const foundations = page.locator('#site-nav .idsTree-summary').filter({hasText:/^Foundations$/});
+  await foundations.click();
+  await expect(foundations).toHaveAttribute('aria-expanded', 'true');
   const search = page.getByRole('searchbox', {name:'문서 검색'});
   await search.fill('숫자');
   await search.press('Escape');
-  await expect(foundations).toHaveAttribute('open', '');
+  await expect(foundations).toHaveAttribute('aria-expanded', 'true');
   const active = page.locator('#site-nav [aria-current="page"]');
   await expect(active).toHaveText('Text fields');
   // #58: the current document uses the Tree selected fill; expanded groups stay unfilled.
@@ -96,9 +117,9 @@ test('navigation remembers collapsed groups and fills the selected link', { tag:
   expect(selected).not.toBe('rgba(0, 0, 0, 0)');
   await page.mouse.move(0, 0);
   await expect(active).toHaveCSS('background-color', selected);
-  await expect(foundations.locator('summary')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-  await foundations.locator('summary').click();
-  await expect(foundations).not.toHaveAttribute('open', '');
+  await expect(foundations).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await foundations.click();
+  await expect(foundations).toHaveAttribute('aria-expanded', 'false');
   await expect(active).toHaveCSS('background-color', selected);
 });
 
@@ -110,12 +131,13 @@ test('mobile menu traps focus, dismisses on Escape and restores focus', { tag: [
   const sidebar = page.getByRole('dialog', {name:'문서 메뉴'});
   await expect(sidebar).toHaveAttribute('aria-modal', 'true');
   await expect(page.locator('#docs-main')).toHaveJSProperty('inert', true);
-  await sidebar.getByRole('link', {name:'idenflu ui 홈'}).focus();
+  await sidebar.getByRole('link', {name:'Idenflu UI 홈', exact:true}).focus();
   await page.keyboard.press('Shift+Tab');
-  const tree = sidebar.getByRole('group', {name:'문서 목록'});
-  await expect(tree.locator(':scope > details > summary').last()).toBeFocused();
+  // The tree is one tab stop: Shift+Tab from the first control lands on its current item.
+  const tree = sidebar.getByRole('tree', {name:'문서 목록'});
+  await expect(tree.getByRole('treeitem', {name:'Overview', exact:true})).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(sidebar.getByRole('link', {name:'idenflu ui 홈'})).toBeFocused();
+  await expect(sidebar.getByRole('link', {name:'Idenflu UI 홈', exact:true})).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(sidebar).not.toBeVisible();
   await expect(trigger).toBeFocused();
@@ -130,8 +152,8 @@ test('sidebar tree links open in a new tab or navigate with the keyboard', { tag
   await page.goto('/index.html#/components/text-fields');
   if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
   const navigation = page.getByRole('navigation', {name:'문서 탐색'});
-  const next = navigation.getByRole('link', {name:'Number fields', exact:true});
-  await expect(navigation.getByRole('link', {name:'Text fields', exact:true})).toHaveAttribute('aria-current', 'page');
+  const next = navigation.getByRole('treeitem', {name:'Number fields', exact:true});
+  await expect(navigation.getByRole('treeitem', {name:'Text fields', exact:true})).toHaveAttribute('aria-current', 'page');
   if (!isMobile) {
     const opened = context.waitForEvent('page');
     await next.click({button:'middle'});
@@ -149,7 +171,7 @@ test('sidebar tree links open in a new tab or navigate with the keyboard', { tag
 
 test('TOC and document pagination move focus and use the visible menu order', { tag: '@mobile' }, async ({ page, isMobile }) => {
   await page.goto('/index.html#/components/text-fields');
-  const components = page.locator('#site-nav summary').filter({hasText:/^Components$/}).locator('..');
+  const components = page.locator('#site-nav .idsTree-summary').filter({hasText:/^Components$/}).locator('..');
   await expect(components).toHaveCount(1);
   const titles = await components.locator('a').allTextContents();
   expect(titles.length).toBeGreaterThan(0);
@@ -215,7 +237,8 @@ test('Dialog and Toast have separate pages and keep legacy overlay links', {tag:
   await expect(page.getByRole('button', {name:'알림 표시', exact:true})).toHaveCount(0);
   const code = page.getByRole('region', {name:'React 사용 예시 코드'});
   await expect(code).toContainText('export function DialogExample');
-  await expect(code).toContainText('export function ProcessingDialogExample');
+  // Each demo section carries its own copy code below the demo.
+  await expect(page.getByRole('region', {name:'처리 중 인디케이터 예제 코드', exact:true})).toContainText('export function ProcessingDialogExample');
 
   await page.goto(site + 'components/overlays?section=doc-components-overlays-section-3');
   await expect(page).toHaveURL(/#\/components\/dialog\?section=doc-components-dialog-section-3$/);
@@ -234,7 +257,7 @@ test('Dialog and Toast have separate pages and keep legacy overlay links', {tag:
   if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
   const search = page.getByRole('searchbox', {name:'문서 검색'});
   await search.fill('다이얼로그');
-  const dialogLink = page.locator('#site-nav').getByRole('link', {name:'Dialog', exact:true});
+  const dialogLink = page.locator('#site-nav').getByRole('treeitem', {name:'Dialog', exact:true});
   await dialogLink.click();
   await expect(page).toHaveURL(/#\/components\/dialog$/);
   await expect(page.getByRole('heading', {level:1})).toBeFocused();

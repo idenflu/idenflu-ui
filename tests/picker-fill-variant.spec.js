@@ -69,7 +69,7 @@ function tokens(page) {
     const probe = document.createElement('span');
     document.body.append(probe);
     const color = value => { probe.style.color = value; return getComputedStyle(probe).color; };
-    const result = Object.fromEntries(['canvas', 'surface', 'surface-raised', 'control-border', 'control-border-hover', 'focus', 'border-danger', 'text-disabled']
+    const result = Object.fromEntries(['canvas', 'surface', 'surface-raised', '_field-border', '_field-border-hover', 'focus', 'border-danger', 'text-disabled']
       .map(name => [name, color(`var(--${name})`)]));
     probe.remove();
     return result;
@@ -142,15 +142,20 @@ test('picker fill keeps the default geometry and the default variant keeps its b
       for (const [index, field] of fills.entries()) {
         expect(await offset(field), `${kind.name} ${state} input ${index + 1}`).toEqual(await offset(defaults[index]));
       }
-      expect(await offset(group(fills[0]).locator('.idsField-action')), `${kind.name} ${state} button`)
-        .toEqual(await offset(group(defaults[0]).locator('.idsField-action')));
+      const buttons = [group(fills[0]).locator('.idsField-action'), group(defaults[0]).locator('.idsField-action')];
+      if (state === '읽기 전용' && !kind.range) {
+        // #75: a single read-only picker takes the button out of the layout in both styles.
+        for (const button of buttons) await expect(button, `${kind.name} ${state} button`).toHaveCSS('display', 'none');
+      } else {
+        expect(await offset(buttons[0]), `${kind.name} ${state} button`).toEqual(await offset(buttons[1]));
+      }
       if (kind.range) {
         expect(await offset(group(fills[0]).locator('.idsDatePicker-rangeSeparator')), `${kind.name} ${state} separator`)
           .toEqual(await offset(group(defaults[0]).locator('.idsDatePicker-rangeSeparator')));
       }
     }
     const base = await paint(group(inputs(page, kind, '기본', 'default')[0]));
-    expect([base.background, base.border], `${kind.name} default surface`).toEqual([color['surface-raised'], color['control-border']]);
+    expect([base.background, base.border], `${kind.name} default surface`).toEqual([color['surface-raised'], color['_field-border']]);
     await expect(page.locator('.idsField-fill').filter({has:inputs(page, kind, '기본', 'default')[0]})).toHaveCount(0);
   }
 });
@@ -166,7 +171,7 @@ test('picker fill matches the fill field on hover and focus, with one ring aroun
       const name = `${kind.name} ${state}`;
       const actual = await interaction(page, inputs(page, kind, state, 'fill'));
       expect(surface(actual.resting), `${name} resting`).toEqual([color.surface, transparent, '1px', 'none']);
-      expect([actual.hovered.background, actual.hovered.border], `${name} hover keeps the background`).toEqual([color.surface, color['control-border-hover']]);
+      expect([actual.hovered.background, actual.hovered.border], `${name} hover keeps the background`).toEqual([color.surface, color['_field-border-hover']]);
       for (const [index, focused] of actual.focused.entries()) {
         expect([focused.background, focused.afterShadow], `${name} input ${index + 1} focus`).toEqual([color['surface-raised'], focusRing]);
         expect(focused.inputShadow, `${name} input ${index + 1} draws no ring of its own`).toBe('none');

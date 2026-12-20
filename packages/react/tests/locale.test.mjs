@@ -10,7 +10,7 @@ HTMLElement.prototype.getBoundingClientRect = () => ({ top:100, bottom:138, left
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot, hydrateRoot } = await import('react-dom/client');
-const { LocaleProvider, DatePicker, DateRangePicker, Toast } = await import('../dist/index.js');
+const { LocaleProvider, DatePicker, DateRangePicker, Toast, TextField, NumberField, Select, MultiSelect, FileUpload, Pagination, Tabs, Table, CodeBlock, Spinner, Chip, Slides, DataGrid, DataState, TimePicker, DateTimePicker, DateTimeRangePicker } = await import('../dist/index.js');
 const { act, createElement:h } = React;
 after(() => dom.window.close());
 
@@ -22,7 +22,7 @@ function fixture() {
 const fields = (props = {}) => h('form', null,
   h(DatePicker, { label:'날짜', name:'date', defaultValue:'2024-02-29', ...props.date }),
   h(DateRangePicker, { label:'기간', name:'period', defaultValue:['2024-02-28', '2024-03-01'], ...props.range }),
-  h(Toast, { onDismiss() {}, ...props.toast }, '저장했습니다.'));
+  h(Toast, { onClose() {}, ...props.toast }, '저장했습니다.'));
 const triggers = node => [...node.querySelectorAll('.idsField-action')].map(button => button.getAttribute('aria-label'));
 const rangeLabels = node => [...node.querySelectorAll('.idsDatePicker-rangeLabel')].map(label => label.textContent);
 const dismiss = node => node.querySelector('.idsToast-dismiss').getAttribute('aria-label');
@@ -91,7 +91,7 @@ test('partial messages keep defaults, and providers, nested providers and props 
         h('section', { id:'global' }, fields()),
         h(LocaleProvider, { messages:{ datePicker:{ startLabel:'From' } } }, h('section', { id:'local' }, fields())),
         h(LocaleProvider, { locale:'ko' }, h('section', { id:'korean' }, fields())),
-        h('section', { id:'props' }, fields({ date:{ messages:{ openCalendar:'Calendar' } }, range:{ startLabel:'Depart', messages:{ startLabel:'ignored', endLabel:'Return' } }, toast:{ dismissLabel:'Close' } }))),
+        h('section', { id:'props' }, fields({ date:{ messages:{ openCalendar:'Calendar' } }, range:{ startLabel:'Depart', messages:{ startLabel:'ignored', endLabel:'Return' } }, toast:{ closeLabel:'Close' } }))),
       h(LocaleProvider, { messages:{ toast:{ dismiss:'닫기' } } }, h('section', { id:'partial' }, fields())),
       h(LocaleProvider, { locale:'ja-JP' }, h('section', { id:'intl' }, fields()))));
     const section = id => f.node.querySelector(`#${id}`);
@@ -141,7 +141,7 @@ test('instances stay isolated and a language change updates open calendars and e
 test('server markup with locales hydrates without mismatches', async () => {
   const tree = () => h('div', null,
     h(LocaleProvider, { locale:'en-US' }, fields(), h(LocaleProvider, { locale:'ko' }, fields())),
-    fields({ toast:{ dismissLabel:'닫기' } }));
+    fields({ toast:{ closeLabel:'닫기' } }));
   const container = document.createElement('div');
   container.innerHTML = renderToString(tree());
   document.body.append(container);
@@ -160,4 +160,85 @@ test('server markup with locales hydrates without mismatches', async () => {
     await act(async () => root?.unmount());
     container.remove();
   }
+});
+
+// Content passed in by the app stays English, so any Hangul left in the markup is built-in text.
+const widgets = () => h('form', null,
+  h(TextField, { label:'Query', type:'search', required:true }),
+  h(TextField, { label:h('b', null, 'Code'), type:'search' }),
+  h(TextField, { label:h('b', null, 'Note'), clearable:true }),
+  h(TextField, { label:'Secret', type:'password' }),
+  h(TextField, { label:h('b', null, 'Pin'), type:'password' }),
+  h(NumberField, { label:'Amount' }),
+  h(NumberField, { label:h('b', null, 'Count') }),
+  h(Select, { label:'Fruit', options:[{ value:'a', label:'Apple' }] }),
+  h(MultiSelect, { label:'Tags', clearable:true, maxVisibleLabels:1, defaultValue:['a', 'b'], options:[{ value:'a', label:'Apple' }, { value:'b', label:'Banana' }] }),
+  h(MultiSelect, { label:'Inline', presentation:'inline', clearable:true, defaultValue:['a'], options:[{ value:'a', label:'Apple' }] }),
+  h(FileUpload, {}),
+  h(Pagination, { page:2, pageCount:3, onPageChange() {} }),
+  h(Tabs, { label:'Docs', onClose() {}, items:[{ value:'a', label:'Intro', content:'Hello', closable:true }, { value:'b', label:h('b', null, 'Icon'), content:'Icon', closable:true }] }),
+  h(Table, null, h('tbody', null, h('tr', null, h('td', null, 'Cell')))),
+  h(CodeBlock, { code:'const a = 1;', language:'ts' }),
+  h(Spinner),
+  h(Chip, { closable:true, onClose() {} }, 'Filter'),
+  h(Chip, { closable:true, onClose() {}, closeLabel:undefined }, h('b', null, 'Icon')),
+  h(Slides, { slides:['One', 'Two'], height:200 }),
+  h(DataGrid, { label:'Orders', getRowId:row => row.id, getRowLabel:row => row.name, selectable:true, exportable:true, exportFormats:['csv', 'xlsx'], showColumnFilterToggle:true, defaultSelectedRowIds:['1'], defaultPageSize:5,
+    rows:Array.from({ length:6 }, (_, index) => ({ id:String(index + 1), name:`Order ${index + 1}`, total:index })),
+    columns:[{ id:'name', header:'Name', accessor:row => row.name, filter:'text' }, { id:'total', header:'Total', accessor:row => row.total, filter:'number' }] }),
+  h(DataGrid, { label:'Empty', getRowId:row => row.id, rows:[], columns:[{ id:'name', header:'Name', accessor:row => row.name }] }),
+  h(DataState, { load:async () => [], matches:() => true, renderItem:item => item, getKey:item => item }),
+  h(TimePicker, { label:'Start time' }),
+  h(TimePicker, { label:h('b', null, 'At') }),
+  h(DateTimePicker, { label:'Meeting' }),
+  h(DateTimeRangePicker, { label:'Stay' }));
+
+test('English replaces the built-in text of every localized component', async () => {
+  const korean = renderToString(widgets());
+  for (const text of ['aria-label="Query 지우기"', 'aria-label="검색어 지우기"', 'aria-label="입력값 지우기"', 'aria-label="Secret 표시"', 'aria-label="비밀번호 표시"', '>필수<', 'aria-label="Amount 증가"', 'aria-label="값 감소"', '선택하세요', ' 외 1개', '>모두 지우기<', 'Inline 모두 지우기', 'Inline 선택 항목', 'Apple 제거', '첨부 파일', '파일 선택', 'aria-label="페이지 탐색"', '2페이지', 'Intro 탭 닫기', 'aria-label="탭 닫기"', 'aria-label="로딩 중"', 'Filter 제거', 'aria-label="제거"', 'aria-label="슬라이드"', '슬라이드 모음', '슬라이드 내용', '>이전<', '>다음<', 'Order 1 선택', '1–5 / 6개 항목', '1개 선택됨', '현재 페이지 전체 선택', 'Name 열 너비', '정렬 안 함', '페이지당 행 수', 'Orders 페이지 탐색', '검색어를 입력하세요', '등록된 데이터가 없습니다.', '등록된 항목이 없습니다.', '목록 불러오기', 'Start time 선택 열기', '시간 선택 열기', '날짜 및 시간 선택 열기', '기간 및 시간 선택 열기', '>시작 일시<', '>종료 일시<']) assert.ok(korean.includes(text), text);
+
+  const english = renderToString(h(LocaleProvider, { locale:'en' }, widgets()));
+  assert.deepEqual(english.match(/[\uac00-\ud7a3]+/g), null, 'no Korean text remains');
+  for (const text of ['aria-label="Clear Query"', 'aria-label="Clear search"', 'aria-label="Clear input"', 'aria-label="Show Secret"', 'aria-label="Show Password"', '>Required<', 'aria-label="Increase Amount"', 'aria-label="Decrease Value"', '>Select<', ' and 1 more', '>Clear all<', 'Clear all Inline', 'Selected Inline', 'Remove Apple', 'Attachments', 'Choose files', 'aria-label="Pagination"', 'Page 2', 'Close Intro tab', 'aria-label="Close tab"', 'aria-label="Loading"', 'Remove Filter', 'aria-label="Remove"', 'aria-label="Slides"', 'carousel', 'Slide content', '>Previous<', '>Next<', 'Select Order 1', '1–5 of 6', '1 selected', 'Select all on this page', 'Name column width', 'Not sorted', 'Rows per page', 'Orders pagination', 'Enter a search term', 'No data yet.', 'No items yet.', 'Load list', 'Open Start time picker', 'Open Time picker', 'Open date and time picker', 'Open date and time range picker', '>Start<', '>End<']) assert.ok(english.includes(text), text);
+});
+
+test('English validation messages come from the provider', async () => {
+  const f = fixture();
+  try {
+    await f.render(h(LocaleProvider, { locale:'en' }, h('form', null,
+      h(NumberField, { label:'Amount', min:'1', max:'9' }),
+      h(FileUpload, { accept:'.png', invalidFileBehavior:'keep' }))));
+    const input = f.node.querySelector('input[inputmode]') ?? f.node.querySelector('.idsNumberField-input, input:not([type=file])');
+    const check = async value => {
+      await type(input, value);
+      await act(async () => input.dispatchEvent(new FocusEvent('blur', { bubbles:true })));
+      await act(async () => input.dispatchEvent(new FocusEvent('focusout', { bubbles:true })));
+      return input.validationMessage;
+    };
+    assert.equal(await check('abc'), 'Enter a number.');
+    assert.equal(await check('1.5'), 'Enter a whole number.');
+    assert.equal(await check('0'), 'Enter 1 or more.');
+    assert.equal(await check('10'), 'Enter 9 or less.');
+  } finally { await f.dispose(); }
+});
+
+test('English time and date-time popups use the provider text and calendar names', async () => {
+  const f = fixture();
+  try {
+    await f.render(h(LocaleProvider, { locale:'en' }, h('form', null,
+      h(TimePicker, { label:'Start time', defaultValue:'09:30' }),
+      h(DateTimePicker, { label:'Meeting', defaultValue:'2024-02-29T09:30' }))));
+    const popupText = async index => {
+      await act(async () => f.node.querySelectorAll('button[aria-haspopup="dialog"]')[index].click());
+      const popup = [...f.node.ownerDocument.querySelectorAll('.idsDatePicker-popup')].pop();
+      const text = popup.textContent;
+      await act(async () => popup.dispatchEvent(new KeyboardEvent('keydown', { key:'Escape', bubbles:true })));
+      return text;
+    };
+    const time = await popupText(0);
+    for (const label of ['Hour', 'Minute', 'Cancel', 'Done']) assert.ok(time.includes(label), label);
+    const dateTime = await popupText(1);
+    for (const label of ['February 2024', 'Sun', 'Sat', 'Hour', 'Minute']) assert.ok(dateTime.includes(label), label);
+    assert.deepEqual(`${time}${dateTime}`.match(/[\uac00-\ud7a3]+/g), null, 'no Korean text remains');
+  } finally { await f.dispose(); }
 });

@@ -1,6 +1,5 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
-import { classes } from "../../shared/classes";
 import { feedbackIconNames } from "../../shared/status-icons";
 import { Icon } from "../icon/Icon";
 
@@ -30,7 +29,10 @@ const alertClasses = cva("idsAlert-root", {
   },
 });
 
-export const Alert = ({
+export const Alert = React.forwardRef<
+  HTMLDivElement,
+  AlertProps
+>(function Alert({
   severity = "info",
   variant = "default",
   icon,
@@ -39,12 +41,12 @@ export const Alert = ({
   className,
   dangerouslySetInnerHTML,
   ...props
-}: AlertProps) => {
+}, ref) {
   const indicator =
     icon === undefined ? <Icon name={feedbackIconNames[severity]} /> : icon;
 
   return (
-    <div {...props} className={alertClasses({ variant, severity, className })}>
+    <div {...props} ref={ref} className={alertClasses({ variant, severity, className })}>
       {indicator != null && typeof indicator !== "boolean" && (
         <span className="idsAlert-icon" aria-hidden="true">
           {indicator}
@@ -60,25 +62,41 @@ export const Alert = ({
       </div>
     </div>
   );
-};
+});
+
+const alertTitleClasses = cva("idsAlert-title");
+const alertDescriptionClasses = cva("idsAlert-description");
 
 export interface AlertTitleProps extends React.HTMLAttributes<HTMLElement> {
   as?: "strong" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 }
 
-export const AlertTitle = ({
+export const AlertTitle = React.forwardRef<
+  HTMLElement,
+  AlertTitleProps
+>(function AlertTitle({
   as: Title = "strong",
   className,
   ...props
-}: AlertTitleProps) => {
-  return <Title {...props} className={classes("idsAlert-title", className)} />;
-};
+}, ref) {
+  // strong and h1-h6 share HTMLElement; the cast only satisfies the heading union.
+  return (
+    <Title
+      {...props}
+      ref={ref as React.Ref<HTMLHeadingElement>}
+      className={alertTitleClasses({ className })}
+    />
+  );
+});
 
-export const AlertDescription = ({
+export const AlertDescription = React.forwardRef<
+  HTMLParagraphElement,
+  React.HTMLAttributes<HTMLParagraphElement>
+>(function AlertDescription({
   className,
   ...props
-}: React.HTMLAttributes<HTMLParagraphElement>) => {
+}, ref) {
   return (
-    <p {...props} className={classes("idsAlert-description", className)} />
+    <p {...props} ref={ref} className={alertDescriptionClasses({ className })} />
   );
-};
+});

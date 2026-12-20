@@ -1,4 +1,6 @@
 import * as React from 'react';
+import { useLocale } from '../locale/LocaleProvider';
+import { SCROLL_EDGE_TOLERANCE, scrollRemaining } from './table-scroll-edges';
 
 const useClientLayoutEffect = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
@@ -15,6 +17,7 @@ interface Props {
 
 /** Native scrollbar surfaces keep compositor dragging separate from the rows. */
 export function TableScrollbars({enabled, scrollRef, headerRef, prepareScrollRef, controls, label, viewportWidth}: Props) {
+  const text = useLocale().messages.table;
   const vertical = React.useRef<HTMLDivElement>(null), horizontal = React.useRef<HTMLDivElement>(null);
   const [metrics,setMetrics] = React.useState({width:0,height:0,extent:0,breadth:0,top:0,left:0,header:0,footer:0,split:0,borderTop:0,size:15});
   const [extent,setExtent] = React.useState({height:0,width:0});
@@ -164,7 +167,7 @@ export function TableScrollbars({enabled, scrollRef, headerRef, prepareScrollRef
   },[scrollRef,prepareScrollRef,syncControls]);
   const finishAxis = React.useCallback((axis:'top'|'left') => {
     const control = axis === 'top' ? vertical.current : horizontal.current;
-    const atEnd = control && (axis === 'top' ? control.scrollTop >= control.scrollHeight-control.clientHeight-1 : Math.abs(control.scrollLeft) >= control.scrollWidth-control.clientWidth-1);
+    const atEnd = control && scrollRemaining(control,axis) <= SCROLL_EDGE_TOLERANCE;
     active.current[axis] = false;refreshExtent();
     const element = scrollRef.current;
     if (atEnd && element) move(axis,axis === 'top' ? element.scrollHeight-element.clientHeight : Math.sign(control.scrollLeft)*(element.scrollWidth-element.clientWidth));
@@ -225,12 +228,12 @@ export function TableScrollbars({enabled, scrollRef, headerRef, prepareScrollRef
         {metrics.split > 0 && <span className="idsTable-scrollbarHeaderDivider" style={{top:metrics.split-1}} />}
       </div>}
       {metrics.footer > 0 && <div className="idsTable-scrollbarFooter" aria-hidden="true" style={{width:metrics.size,height:metrics.footer}} />}
-      <div ref={vertical} className="idsTable-scrollbarVertical" role="scrollbar" tabIndex={0} aria-label={`${label} 세로 스크롤`} aria-controls={controls} aria-orientation="vertical" aria-valuemin={0} aria-valuemax={Math.max(0,metrics.extent-metrics.height)} aria-valuenow={Math.max(0,metrics.top)}
+      <div ref={vertical} className="idsTable-scrollbarVertical" role="scrollbar" tabIndex={0} aria-label={text.verticalScroll(label)} aria-controls={controls} aria-orientation="vertical" aria-valuemin={0} aria-valuemax={Math.max(0,metrics.extent-metrics.height)} aria-valuenow={Math.max(0,metrics.top)}
         style={{width:metrics.size,height:metrics.height-pinnedHeight,marginTop:scrollbarTop}}
         onPointerDownCapture={event=>start('top',event)} onScroll={event=>onScroll('top',event)} onKeyDown={event=>key('top',event)}>
         <div aria-hidden="true" style={{width:1,height:Math.max(0,extent.height-pinnedHeight)}} />
       </div></>}
-    {showHorizontal && <div ref={horizontal} className="idsTable-scrollbarHorizontal" role="scrollbar" tabIndex={0} aria-label={`${label} 가로 스크롤`} aria-controls={controls} aria-orientation="horizontal" aria-valuemin={0} aria-valuemax={Math.max(0,metrics.breadth-metrics.width)} aria-valuenow={Math.abs(metrics.left)}
+    {showHorizontal && <div ref={horizontal} className="idsTable-scrollbarHorizontal" role="scrollbar" tabIndex={0} aria-label={text.horizontalScroll(label)} aria-controls={controls} aria-orientation="horizontal" aria-valuemin={0} aria-valuemax={Math.max(0,metrics.breadth-metrics.width)} aria-valuenow={Math.abs(metrics.left)}
       style={{height:metrics.size}} onPointerDownCapture={event=>start('left',event)} onScroll={event=>onScroll('left',event)} onKeyDown={event=>key('left',event)}>
       <div aria-hidden="true" style={{height:1,width:extent.width}} />
     </div>}

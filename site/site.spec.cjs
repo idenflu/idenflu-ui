@@ -15,7 +15,8 @@ test('React text field examples support search clearing and password visibility'
   await expect(email).not.toHaveAttribute('aria-invalid', 'true');
   await email.blur();
   await expect(email).toHaveAttribute('aria-invalid', 'true');
-  await expect(page.getByText('올바른 이메일 주소를 입력해주세요.')).toBeVisible();
+  // The field error, not the same message in the section's copy code.
+  await expect(page.getByText('올바른 이메일 주소를 입력해주세요.').and(page.locator(':not(.idsCodeBlock-root *)'))).toBeVisible();
   await email.fill('minsu@example.com');
   await expect(email).not.toHaveAttribute('aria-invalid', 'true');
   const password = page.getByLabel('비밀번호', { exact: true });
@@ -58,7 +59,9 @@ test('theme toggle updates color codes and persists across reload', {tag:'@theme
   // Every swatch shows the hex code of the color it paints in the current theme.
   const readSwatches = () => page.locator('[data-color-token]').evaluateAll(items => items.map(item => {
     const paint = getComputedStyle(item.querySelector('.site-swatch')).backgroundColor;
-    const channels = paint.match(/[\d.]+/g).map(Number);
+    // color-mix() roles such as the dark --surface paint color(srgb …) channels from 0 to 1.
+    const srgb = paint.startsWith('color(srgb ');
+    const channels = paint.match(/[\d.]+/g).map(Number).map((value, index) => srgb && index < 3 ? value * 255 : value);
     const hex = channels.length === 4 && channels[3] === 0 ? '' :
       '#' + channels.slice(0, 3).map(value => Math.round(value).toString(16).padStart(2, '0')).join('').toUpperCase();
     return {token:item.dataset.colorToken, code:item.querySelector('code').textContent, hex};
@@ -202,12 +205,12 @@ test('table density preserves data while pagination changes rows and stepper mov
   expect((await firstRow.boundingBox()).height).toBeGreaterThan(defaultHeight);
   await projectSection.getByRole('button', { name: '2페이지' }).click();
   await expect(firstRow).toContainText('고객 지원 워크스페이스');
-  await expect(projectSection.getByRole('status')).toContainText('5–8 / 16');
+  await expect(demoStatus(projectSection)).toContainText('5–8 / 16');
   await projectSection.getByRole('button', { name: '4페이지' }).click();
-  await expect(projectSection.getByRole('status')).toContainText('13–16 / 16');
+  await expect(demoStatus(projectSection)).toContainText('13–16 / 16');
   await expect(projectSection.getByRole('button', { name: '다음', exact: true })).toBeDisabled();
   await projectSection.getByRole('button', { name: 'MD', exact: true }).click();
-  await expect(projectSection.getByRole('status')).toContainText('13–16 / 16');
+  await expect(demoStatus(projectSection)).toContainText('13–16 / 16');
   await page.goto('/index.html#/components/stepper');
   await page.getByRole('button', { name: '다음', exact: true }).click();
   await expect(page.getByRole('list', { name: '프로젝트 생성 단계' }).locator('[aria-current="step"]')).toContainText('팀원 초대');
@@ -252,9 +255,10 @@ test('list examples cap scrolling and fill the space between the title and selec
   await expect(capped).toBeFocused();
   await expect.poll(() => capped.evaluate(list => list.scrollTop)).toBeGreaterThan(0);
 
-  const section = page.getByRole('region', {name:'남은 높이 채우기'});
+  const section = page.getByRole('region', {name:'남은 높이 채우기', exact:true});
   const filled = section.getByRole('group', {name:'프로젝트 목록'});
-  const summary = section.getByRole('status');
+  // The selection summary; the section's CodeBlock has its own copy status.
+  const summary = section.locator('p[role="status"]');
   const layout = () => filled.evaluate(list => ({
     height: list.clientHeight,
     contentHeight: list.scrollHeight,
@@ -362,7 +366,7 @@ test('table rows highlight only in interactive tables and selection marks the ch
   const section = page.locator('.idenflu-ui-section').filter({ has: files });
   const rows = files.locator('tbody tr');
   await expect(rows.nth(1)).toHaveAttribute('data-selected', 'true');
-  await expect(section.getByRole('status')).toHaveText('1개 파일 선택');
+  await expect(demoStatus(section)).toHaveText('1개 파일 선택');
   if (!isMobile) {
     const staticRow = projects.locator('tbody tr').first();
     await staticRow.hover();
@@ -395,7 +399,7 @@ test('table rows highlight only in interactive tables and selection marks the ch
   }
   await rows.nth(0).getByText('브랜드 가이드 v3.pdf', { exact: true }).click();
   await expect(rows.nth(0)).toHaveAttribute('data-selected', 'true');
-  await expect(section.getByRole('status')).toHaveText('2개 파일 선택');
+  await expect(demoStatus(section)).toHaveText('2개 파일 선택');
   await section.getByRole('checkbox', { name: '브랜드 가이드 v3.pdf 선택' }).uncheck();
   await expect(rows.nth(0)).not.toHaveAttribute('data-selected');
   const all = section.getByRole('checkbox', { name: '모든 파일 선택' });
@@ -410,7 +414,7 @@ test('table rows highlight only in interactive tables and selection marks the ch
   await expect(rows.nth(0)).not.toHaveCSS('background-color', transparent);
   await section.getByRole('button', { name: '선택 해제' }).click();
   await expect(files.locator('tbody tr[data-selected="true"]')).toHaveCount(0);
-  await expect(section.getByRole('status')).toHaveText('선택한 파일 없음');
+  await expect(demoStatus(section)).toHaveText('선택한 파일 없음');
 });
 
 test('menu and popover apply actions report their result', {tag:['@mobile', '@theme']}, async ({ page }) => {
@@ -440,9 +444,10 @@ test('menu and popover apply actions report their result', {tag:['@mobile', '@th
   await expect(editItem).not.toHaveCSS('background-color', idleBackground);
   await editItem.click();
   await expect(demoStatus(menu)).toHaveText('수정 동작을 선택했습니다.');
+  // Opening from the keyboard focuses the first enabled item; ArrowUp wraps to the last one.
   await page.keyboard.press('Enter');
   await expect(actions).toBeVisible();
-  await expect(menuTrigger).toBeFocused();
+  await expect(editItem).toBeFocused();
   await page.keyboard.press('ArrowUp');
   const divider = actions.getByRole('separator');
   const deleteItem = actions.getByRole('menuitem', { name: '삭제' });
@@ -476,7 +481,7 @@ test('menu and popover apply actions report their result', {tag:['@mobile', '@th
   await expect(menuTrigger).toBeFocused();
   await page.keyboard.press('Space');
   await expect(actions).toBeVisible();
-  await expect(menuTrigger).toBeFocused();
+  await expect(editItem).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(actions).toBeHidden();
   await expect(menuTrigger).toBeFocused();
@@ -521,7 +526,7 @@ test('selection controls synchronize mixed and all-selected states', {tag:'@mobi
 test('selection documents visible and accessible descriptions', {tag:['@mobile','@theme']}, async ({ page }) => {
   await page.goto('/index.html#/components/selection');
   const examples = page.getByRole('region', { name: 'description 예시' });
-  const code = page.getByRole('region', { name: 'React 사용 예시 코드' });
+  const code = page.getByRole('region', { name: '선택 설명 예제 코드', exact: true });
   for (const [role, name, description] of [
     ['checkbox', '프로젝트 소식 받기', '새 기능과 주요 변경 사항을 이메일로 받습니다.'],
     ['radio', '즉시 받기', '새 알림이 생길 때마다 전송합니다.'],
@@ -568,7 +573,7 @@ test('disabled checkboxes and radios use the disabled background token', {tag:['
   const examples = page.getByRole('region', { name: '선택 컨트롤', exact: true });
   const disabledBackground = await examples.evaluate(section => {
     const probe = document.createElement('span');
-    probe.style.backgroundColor = 'var(--disabled)';
+    probe.style.backgroundColor = 'var(--surface-disabled)';
     section.append(probe);
     const background = getComputedStyle(probe).backgroundColor;
     probe.remove();

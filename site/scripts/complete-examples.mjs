@@ -23,39 +23,84 @@ export const completeExampleEntries = {
 };
 
 // Only presentation styles used by copied examples; no documentation shell or app reset.
-const exampleStyles = `
+// Every class an example renders must come from the package styles.css or from this block
+// (checked by checkExampleClasses), so a copied example looks like the documented one.
+export const exampleStyles = `
+.idenflu-ui-copy-example { font-family:var(--font-family-body); font-size:var(--font-size-body); line-height:var(--line-height-body); color:var(--text); }
+
+.idenflu-ui-section { padding-block:var(--space-10); border-top:1px solid var(--border); }
+.idenflu-ui-section-title { margin:0; font-size:var(--font-size-title); line-height:var(--line-height-title); font-weight:var(--font-weight-semibold); }
+.idenflu-ui-section-description { margin:var(--space-02) 0 0; max-width:680px; color:var(--text-secondary); }
+.idenflu-ui-section-content { display:grid; gap:var(--space-04); margin-top:var(--space-06); min-width:0; }
+
 .page-header { box-sizing:border-box; display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:var(--space-04); min-width:0; color:var(--text); }
 .page-header-content { display:flex; flex:1 1 20rem; flex-direction:column; gap:var(--space-02); min-width:0; max-width:100%; }
 .page-header-eyebrow { color:var(--text-secondary); font-size:max(10px,calc(var(--font-size-base) - 4px)); line-height:var(--line-height-caption); letter-spacing:1px; overflow-wrap:anywhere; }
 .page-header-title { margin:0; color:inherit; font-family:var(--font-family-body); font-size:calc(var(--font-size-base) + 12px); line-height:1.3; font-weight:var(--font-weight-semibold); letter-spacing:-.7px; overflow-wrap:anywhere; }
-.page-header-description { color:var(--text-secondary); font-size:max(10px,calc(var(--font-size-base) - 1px)); line-height:var(--line-height-body); overflow-wrap:anywhere; }
+.page-header-description { margin:0; color:var(--text-secondary); font-size:max(10px,calc(var(--font-size-base) - 1px)); line-height:var(--line-height-body); overflow-wrap:anywhere; }
 .page-header-actions { display:flex; flex:0 1 auto; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:var(--space-02); min-width:0; max-width:100%; margin-inline-start:auto; }
 .page-header-actions > * { min-width:0; max-width:100%; }
-.page-header-actions > .button { white-space:normal; overflow-wrap:anywhere; }
 @media (max-width:600px) {
 .page-header { align-items:flex-start; }
 .page-header-title { font-size:calc(var(--font-size-base) + 9px); }
 .page-header-actions { flex-basis:100%; justify-content:flex-start; margin-inline-start:0; }
 }
 
-.idenflu-ui-copy-example { font-family:var(--font-family-body); font-size:var(--font-size-body); line-height:var(--line-height-body); color:var(--text); }
-.idenflu-ui-copy-example .site-section { margin:0 0 32px; }
-.idenflu-ui-copy-example .site-section-heading { margin-bottom:20px; }
-.idenflu-ui-copy-example .site-section-heading h2 { font-size:22px; margin:0 0 8px; }
-.idenflu-ui-copy-example .site-section-heading p, .idenflu-ui-copy-example .site-caption { color:var(--text-secondary); }
-.idenflu-ui-copy-example .site-demo, .idenflu-ui-copy-example .site-stack, .idenflu-ui-copy-example .react-pattern-stack, .idenflu-ui-copy-example .react-pattern-form { display:grid; gap:20px; min-width:0; }
-.idenflu-ui-copy-example .site-row, .idenflu-ui-copy-example .form-pattern-actions, .idenflu-ui-copy-example .site-table-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-.idenflu-ui-copy-example .form-pattern-required { color:var(--primary); font-size:var(--font-size-caption); margin-left:4px; }
-.idenflu-ui-copy-example .form-pattern-optional { color:var(--text-muted); font-size:var(--font-size-caption); margin-left:4px; }
-.idenflu-ui-copy-example fieldset { min-width:0; border:0; padding:0; margin:0; }
-.idenflu-ui-copy-example legend { padding:0; margin-bottom:16px; font-weight:600; }
-.idenflu-ui-copy-example .form-example-group { display:grid; gap:20px; }
-.idenflu-ui-copy-example .form-pattern-choices { display:grid; gap:12px; }
-.idenflu-ui-copy-example .site-field-meta { display:flex; justify-content:space-between; gap:12px; }
-.idenflu-ui-copy-example .site-table { min-width:640px; }
-.idenflu-ui-copy-example .site-table-person { display:flex; align-items:center; gap:12px; }
-.idenflu-ui-copy-example pre { max-width:100%; overflow:auto; padding:16px; background:var(--surface); font-size:13px; }
+.component-helper, .site-caption { margin:0; color:var(--text-secondary); font-size:var(--font-size-caption); line-height:var(--line-height-caption); }
+.site-demo, .site-stack { display:grid; gap:var(--space-05); min-width:0; }
+.react-pattern-stack { display:grid; align-content:start; gap:var(--space-02); min-width:0; }
+.react-pattern-form { display:grid; gap:var(--space-05); max-width:720px; min-width:0; }
+.react-pattern-form-states { align-items:start; }
+.site-row, .form-pattern-actions { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-02); min-width:0; }
+.site-field-meta { display:flex; justify-content:space-between; gap:var(--space-03); }
+fieldset { min-width:0; margin:0; padding:0; border:0; }
+legend { margin-bottom:var(--space-04); padding:0; font-weight:var(--font-weight-semibold); }
+.form-example-group { display:grid; gap:var(--space-05); }
+.form-pattern-choices { display:grid; align-content:start; }
+.form-pattern-required, .form-pattern-optional { margin-left:4px; font-size:var(--font-size-caption); }
+.form-pattern-required { color:var(--primary); }
+.form-pattern-optional { color:var(--text-muted); }
+.react-pattern-form .field-error { margin-top:var(--space-01); }
+.field-label { margin:0; }
+.form-pattern-result:empty { display:none; }
+.form-pattern-result:not(:empty) { margin:0; color:var(--success); font-size:var(--font-size-caption); line-height:var(--line-height-caption); }
+.form-pattern-preview { display:grid; gap:var(--space-02); min-width:0; }
+.form-pattern-preview pre, .field-binding-output { max-width:100%; max-height:320px; margin:0; overflow:auto; padding:var(--space-04); background:var(--surface); color:var(--text); font:13px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.form-pattern-preview pre:focus-visible, .field-binding-output:focus-visible { outline:2px solid var(--focus); outline-offset:-2px; }
+.react-pattern-form .idsField-body:has(.idsNumberField-step):not(:has(.idsField-error)) { padding-block-end:calc(var(--line-height-caption) + var(--space-01)); }
+.react-pattern-form .idsDatePicker-error[hidden] { display:block !important; min-height:var(--line-height-caption); visibility:hidden; }
+
+.site-table-toolbar, .site-table-footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-03) var(--space-04); min-width:0; }
+.site-table-toolbar .idsSegmented-root, .site-table-footer .idsPagination-root { flex:0 0 auto; margin-inline-start:auto; }
+.site-table { table-layout:fixed; }
+.site-table--projects { min-width:640px; }
+.site-table--members { min-width:720px; }
+.site-table--billing { min-width:800px; }
+.site-table--files { min-width:760px; }
+.site-table--projects .table-col-project { width:44%; }
+.site-table--projects .table-col-team { width:20%; }
+.site-table--projects :is(.table-col-owner, .table-col-status) { width:18%; }
+.site-table--members .table-col-member { width:40%; }
+.site-table--members :is(.table-col-team, .table-col-date, .table-col-status) { width:20%; }
+.site-table--billing .table-col-invoice { width:36%; }
+.site-table--billing .table-col-date { width:18%; }
+.site-table--billing .table-col-quantity { width:10%; }
+.site-table--billing .table-col-amount { width:20%; }
+.site-table--billing .table-col-status { width:16%; }
+.site-table--files .table-col-select { width:60px; }
+.site-table--files .table-col-file { width:44%; }
+.site-table--files .table-col-owner { width:18%; }
+.site-table--files .table-col-size { width:14%; }
+.site-table-person { display:flex; align-items:center; gap:var(--space-03); min-width:0; }
+
+.site-example { display:grid; align-content:start; gap:var(--space-04); min-width:0; padding:var(--space-05); border:1px solid var(--border); }
+.site-size-grid > .site-example { align-self:stretch; }
+.site-example-title { font-size:var(--font-size-body); line-height:var(--line-height-body); font-weight:var(--font-weight-semibold); }
+.site-chip-palette .site-example-title { display:grid; gap:var(--space-01); }
 `;
+
+// Structural wrappers and test hooks that need no style of their own, here or on the docs site.
+export const exampleHookClasses = new Set(['idenflu-ui-section-heading', 'form-pattern-grid', 'form-pattern-field--wide', 'site-size-chip']);
 
 export async function createCompleteExamples() {
   const modules=new Map();

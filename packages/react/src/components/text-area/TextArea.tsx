@@ -1,17 +1,58 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
+import { type FieldClassNames } from "../../shared/field-types";
+import { hasFieldError } from "../../shared/field-error";
 import { type Alignment } from "../../shared/types";
 
+// These props share one docs table with TextField, so their comments match the
+// TextField comments. npm run check:api reports a mismatch by prop name.
 export interface TextAreaProps
   extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+  /** 입력의 레이블입니다. 문자열이나 React 노드를 전달합니다. */
   label: React.ReactNode;
+  /**
+   * 화면에서 라벨을 숨기고 접근 가능한 이름은 유지합니다. 숨긴 라벨에는 필수
+   * 표시를 그리지 않습니다.
+   * @defaultValue false
+   */
+  hideLabel?: boolean;
+  /**
+   * 입력 아래에 도움말을 표시하고 입력의 설명으로 연결합니다.
+   * @defaultValue undefined
+   */
   helperText?: React.ReactNode;
+  /**
+   * 입력 아래에 오류 문구를 표시합니다. 값이 있으면 입력에 aria-invalid를
+   * 적용하고 오류 문구를 설명으로 연결합니다. undefined, null, 불리언 값과 빈
+   * 문자열은 오류가 없는 것으로 봅니다.
+   * @defaultValue undefined
+   */
   error?: React.ReactNode;
+  /**
+   * 입력값의 가로 정렬입니다. start, center, end 중에서 지정합니다.
+   * @defaultValue 'start'
+   */
   alignment?: Alignment;
-  /** Field style. fill uses a filled background with a transparent border until hover or focus. Defaults to "default". */
+  /**
+   * default는 테두리로, fill은 채운 배경으로 입력 영역을 구분합니다. fill에
+   * 마우스를 올리면 테두리만 강조하고 포커스하면 포커스 링을 표시합니다.
+   * @defaultValue 'default'
+   */
   variant?: "default" | "fill";
-  containerClassName?: string;
+  /**
+   * 라벨, 입력, 문구를 감싼 바깥 요소(.idsField-root)에 클래스를 추가합니다.
+   * 너비나 필드 토큰(--field-*)은 이 클래스에 지정하고, 입력 요소에는
+   * classNames.input을 사용합니다.
+   * @defaultValue undefined
+   */
+  className?: string;
+  /**
+   * 내부 요소에 기본 클래스 뒤로 클래스를 추가합니다. label은 라벨, input은
+   * 실제 입력, helperText와 error는 아래 문구입니다.
+   * @defaultValue undefined
+   */
+  classNames?: FieldClassNames;
 }
 
 const rootClasses = cva("idsField-root idsTextArea-root", {
@@ -21,6 +62,7 @@ const rootClasses = cva("idsField-root idsTextArea-root", {
       center: "idsField-alignCenter",
       end: "idsField-alignEnd",
     },
+    hideLabel: { true: "idsField-labelHidden", false: null },
     variant: { default: null, fill: "idsField-fill" },
   },
 });
@@ -30,12 +72,13 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
     {
       id,
       label,
+      hideLabel = false,
       helperText,
       error,
       alignment,
       variant = "default",
-      containerClassName,
       className,
+      classNames,
       "aria-describedby": describedBy,
       "aria-invalid": ariaInvalid,
       ...props
@@ -46,36 +89,50 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
     const inputId = id || `textarea-${generated}`;
     const helperId = `${inputId}-help`;
     const errorId = `${inputId}-error`;
+    const showError = hasFieldError(error);
     const described =
-      [describedBy, helperText != null && helperId, error != null && errorId]
+      [describedBy, helperText != null && helperId, showError && errorId]
         .filter(Boolean)
         .join(" ") || undefined;
 
     return (
-      <div className={rootClasses({ alignment, variant, className: containerClassName })}>
-        <label className="idsField-label" htmlFor={inputId}>
+      <div className={rootClasses({ alignment, hideLabel, variant, className })}>
+        <label
+          className={`idsField-label${
+            classNames?.label ? ` ${classNames.label}` : ""
+          }`}
+          htmlFor={inputId}
+        >
           {label}
-          {props.required && <RequiredMark />}
+          {props.required && !hideLabel && <RequiredMark />}
         </label>
         <textarea
           {...props}
           ref={ref}
           id={inputId}
           aria-describedby={described}
-          aria-invalid={error != null ? true : ariaInvalid}
-          className={
-            className
-              ? `idsField-input idsTextArea-input ${className}`
-              : "idsField-input idsTextArea-input"
-          }
+          aria-invalid={showError ? true : ariaInvalid}
+          className={`idsField-input idsTextArea-input${
+            classNames?.input ? ` ${classNames.input}` : ""
+          }`}
         />
         {helperText != null && (
-          <p className="idsField-helper" id={helperId}>
+          <p
+            className={`idsField-helper${
+              classNames?.helperText ? ` ${classNames.helperText}` : ""
+            }`}
+            id={helperId}
+          >
             {helperText}
           </p>
         )}
-        {error != null && (
-          <p className="idsField-helper idsField-error" id={errorId}>
+        {showError && (
+          <p
+            className={`idsField-helper idsField-error${
+              classNames?.error ? ` ${classNames.error}` : ""
+            }`}
+            id={errorId}
+          >
             {error}
           </p>
         )}

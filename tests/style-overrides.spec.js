@@ -46,13 +46,13 @@ const markup = renderToStaticMarkup(h(React.Fragment, null,
     h(C.Button, {className:'brandOutline', variant:'outline'}, '브랜드 외곽'),
     h(C.Button, {className:'brightButton', id:'bright'}, '처리 중',
       h(C.Spinner, {color:'inverse', size:'sm', label:'링 표시'}),
-      h(C.Spinner, {variant:'nova', color:'inverse', size:'sm', label:'노바 표시'}),
+      h(C.Spinner, {variant:'bars', color:'inverse', size:'sm', label:'막대 표시'}),
       h(C.Badge, {color:'danger', variant:'fill'}, '3')),
     h(C.Badge, {color:'danger', variant:'fill', id:'outsideBadge'}, '오류'),
-    h(C.TextField, {label:'메모', classNames:{root:'customField'}}),
-    h(C.TextField, {label:'주소', prefix:'https://', classNames:{root:'customField'}}),
-    h(C.TextField, {label:'오류 메모', error:'확인이 필요합니다.', classNames:{root:'customField'}}),
-    h(C.TextField, {label:'비활성 메모', disabled:true, classNames:{root:'customField'}}),
+    h(C.TextField, {label:'메모', className:'customField'}),
+    h(C.TextField, {label:'주소', prefix:'https://', className:'customField'}),
+    h(C.TextField, {label:'오류 메모', error:'확인이 필요합니다.', className:'customField'}),
+    h(C.TextField, {label:'비활성 메모', disabled:true, className:'customField'}),
     h(C.Select, {label:'담당', options, classNames:{trigger:'customTrigger'}}),
     h(C.Select, {label:'담당 오류', options, error:'선택이 필요합니다.', classNames:{trigger:'customTrigger'}}),
     h(C.Select, {label:'담당 비활성', options, disabled:true, classNames:{trigger:'customTrigger'}}),
@@ -198,37 +198,37 @@ test('Button tokens set the default, hover, pressed and outline colors without r
       return {
         background:style(node).backgroundColor, label:style(node).color,
         ring:style(node.querySelector('.idsSpinner-ring')).borderTopColor,
-        nova:style(node.querySelector('.idsNovaSpinner-root path')).fill,
+        bars:style(node.querySelector('.idsSpinner-bars > .idsSpinner-mark')).backgroundColor,
         badge:style(node.querySelector('.idsBadge-root')).color,
       };
     });
     const {['text-on-color']: onColor} = await resolve(scope(page, 'individual'), ['text-on-color']);
     expect(onColor, `${theme} package on-color`).toBe(theme === 'dark' ? 'rgb(29, 29, 29)' : rgb.white);
-    expect(await onFill(), `${theme} inverse spinners on a custom fill`).toEqual({background:rgb.bright, label:rgb.ink, ring:rgb.ink, nova:rgb.ink, badge:onColor});
+    expect(await onFill(), `${theme} inverse spinners on a custom fill`).toEqual({background:rgb.bright, label:rgb.ink, ring:rgb.ink, bars:rgb.ink, badge:onColor});
     await center(page, bright);
     await page.mouse.down();
-    expect(await onFill(), `${theme} pressed spinners follow --button-text-pressed`).toEqual({background:'rgb(204, 187, 47)', label:rgb.plum, ring:rgb.plum, nova:rgb.plum, badge:onColor});
+    expect(await onFill(), `${theme} pressed spinners follow --button-text-pressed`).toEqual({background:'rgb(204, 187, 47)', label:rgb.plum, ring:rgb.plum, bars:rgb.plum, badge:onColor});
     await page.mouse.up();
     await page.mouse.move(0, 0);
     expect((await paint(scope(page, 'individual').locator('#outsideBadge'))).color, `${theme} Badge outside Buttons`).toBe(onColor);
 
     // Disabled keeps the shared disabled colors even when the tokens are set.
-    const tokens = await resolve(scope(page, 'individual'), ['disabled', 'text-disabled', 'primary', 'secondary', 'text']);
-    expect(await paint(button(page, 'individual', '브랜드 비활성')), `${theme} brand disabled`).toMatchObject({background:tokens.disabled, color:tokens['text-disabled']});
+    const tokens = await resolve(scope(page, 'individual'), ['surface-disabled', 'text-disabled', 'primary', 'secondary', 'text']);
+    expect(await paint(button(page, 'individual', '브랜드 비활성')), `${theme} brand disabled`).toMatchObject({background:tokens['surface-disabled'], color:tokens['text-disabled']});
     // The filled secondary label now follows the disabled color like every other disabled Button.
-    expect(await paint(button(page, 'global', '보조 비활성')), `${theme} secondary disabled`).toMatchObject({background:tokens.disabled, color:tokens['text-disabled']});
+    expect(await paint(button(page, 'global', '보조 비활성')), `${theme} secondary disabled`).toMatchObject({background:tokens['surface-disabled'], color:tokens['text-disabled']});
     expect(await paint(button(page, 'global', '보조')), `${theme} secondary enabled`).toMatchObject({background:tokens.secondary, color:tokens.text});
     // Buttons without the class keep the package fill.
     expect((await paint(button(page, 'global', '저장'))).background, `${theme} other Buttons`).toBe(tokens.primary);
   }
 });
 
-test('field tokens on classNames.root style TextField while focus, error and disabled keep their colors', async ({page}) => {
+test('field tokens on className style TextField while focus, error and disabled keep their colors', async ({page}) => {
   await mount(page);
   await addAppCSS(page);
   for (const theme of ['light', 'dark']) {
     await setTheme(page, theme);
-    const tokens = await resolve(scope(page, 'individual'), ['border-danger', 'surface-disabled', 'border-disabled', 'text-disabled', 'control-border', 'surface-raised']);
+    const tokens = await resolve(scope(page, 'individual'), ['border-danger', 'surface-disabled', 'border-disabled', 'text-disabled', '_field-border', 'surface-raised']);
     const memo = input(page, 'individual', '메모');
     expect(await paint(memo), `${theme} field rest`).toMatchObject({background:rgb.fieldBg, border:rgb.fieldBorder, color:rgb.plum, radius:'4px'});
     await center(page, memo);
@@ -252,7 +252,7 @@ test('field tokens on classNames.root style TextField while focus, error and dis
 
     expect(await paint(input(page, 'individual', '비활성 메모')), `${theme} disabled field`).toMatchObject({background:tokens['surface-disabled'], border:tokens['border-disabled'], color:tokens['text-disabled']});
     // Fields outside the class keep the package surface.
-    expect(await paint(input(page, 'global', '이름')), `${theme} other fields`).toMatchObject({background:tokens['surface-raised'], border:tokens['control-border']});
+    expect(await paint(input(page, 'global', '이름')), `${theme} other fields`).toMatchObject({background:tokens['surface-raised'], border:tokens['_field-border']});
   }
 });
 
@@ -261,7 +261,7 @@ test('classNames.trigger limits Select tokens to that box and keeps error, disab
   await addAppCSS(page);
   for (const theme of ['light', 'dark']) {
     await setTheme(page, theme);
-    const tokens = await resolve(scope(page, 'individual'), ['border-danger', 'surface-disabled', 'border-disabled', 'control-border-hover', 'surface-raised']);
+    const tokens = await resolve(scope(page, 'individual'), ['border-danger', 'surface-disabled', 'border-disabled', '_field-border-hover', 'surface-raised']);
     const select = trigger(page, 'individual', '담당');
     expect(await paint(select), `${theme} trigger rest`).toMatchObject({radius:'13px', background:rgb.pinkBg, border:rgb.pink});
     await keyboardFocus(page, select);
@@ -285,7 +285,7 @@ test('classNames.trigger limits Select tokens to that box and keeps error, disab
     const fill = trigger(page, 'individual', '담당 채움');
     expect(await paint(fill), `${theme} fill rest`).toMatchObject({background:rgb.pinkFill, border:rgb.transparent});
     await center(page, fill);
-    expect((await paint(fill)).border, `${theme} fill hover`).toBe(tokens['control-border-hover']);
+    expect((await paint(fill)).border, `${theme} fill hover`).toBe(tokens['_field-border-hover']);
     await keyboardFocus(page, fill);
     const fillFocused = await paint(fill);
     expect([fillFocused.background, ringColor(fillFocused.shadow)], `${theme} fill focus`).toEqual([rgb.pinkBg, rgb.pink]);

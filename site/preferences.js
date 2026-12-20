@@ -3,13 +3,13 @@
   if (window.IdenfluPreferences) return;
 
   const storageKey = "idenflu-ui-preferences-v1";
-  const defaultsVersion = 2;
+  const defaultsVersion = 3;
   const root = document.documentElement;
-  const defaults = Object.freeze({ fontSize: 14, lineHeight: 22, spacing: 100, controlHeight: 36, radius: 0, fontFamily: "pretendard", codeHighlight: "subtle" });
+  const defaults = Object.freeze({ fontSize: 14, lineHeight: 22, spacing: 100, controlHeight: 36, radius: 0, fontFamily: "pretendard", codeHighlight: "default" });
   const validHighlight = value => ["default", "subtle", "vivid", false].includes(value);
   const fonts = Object.freeze([
-    Object.freeze({ value: "pretendard", label: "Pretendard", family: 'Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }),
-    Object.freeze({ value: "wanted-sans", label: "Wanted Sans", family: '"Wanted Sans Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }),
+    Object.freeze({ value: "pretendard", label: "Pretendard", family: '"Pretendard Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }),
+    Object.freeze({ value: "wanted-sans", label: "Wanted Sans", family: '"Wanted Sans Variable", "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }),
   ]);
   const font = (value) => fonts.find(item => item.value === value);
   const ranges = Object.freeze({
@@ -118,6 +118,35 @@
     const foreground = contrastRatio("#ffffff", background) >= contrastRatio("#000000", background) ? "#ffffff" : "#000000";
     return { foreground, hover: blendColor(background, foreground === "#ffffff" ? "#000000" : "#ffffff", 0.12) };
   }
+  // The package Neutral steps (colors.css) and the field boundary steps shared.css uses on the
+  // default canvas. Fields fill with --surface-raised, which follows a custom Canvas here.
+  const neutralSteps = Object.freeze([
+    [50, "#f5f5f5"], [100, "#e8e8e8"], [150, "#dcdcdc"], [200, "#cfcfcf"], [250, "#c3c3c3"],
+    [300, "#b7b7b7"], [350, "#ababab"], [400, "#9f9f9f"], [450, "#939393"], [500, "#888888"],
+    [550, "#797979"], [600, "#6b6b6b"], [650, "#5d5d5d"], [700, "#4f4f4f"], [750, "#424242"],
+    [800, "#353535"], [850, "#292929"], [900, "#1d1d1d"], [950, "#121212"],
+  ]);
+  const fieldBoundarySteps = Object.freeze({ light: { border: 450, hover: 600 }, dark: { border: 550, hover: 400 } });
+  // A custom Canvas can leave the default field boundary under 3:1. Only then the boundary moves
+  // along the Neutral steps, away from the canvas, to the first step that reaches 3:1 before rounding,
+  // and hover keeps its distance one group further. The default canvas keeps the package steps.
+  function fieldBoundary(theme, overrides) {
+    const canvas = themeCanvas(theme, overrides);
+    const steps = fieldBoundarySteps[theme];
+    const index = step => neutralSteps.findIndex(([value]) => value === step);
+    const ratio = position => contrastRatio(neutralSteps[position][1], canvas);
+    let border = index(steps.border);
+    const hoverDistance = Math.abs(index(steps.hover) - border);
+    if (!overrides["--canvas"]) return {};
+    // A light Canvas in a dark theme (or vice versa) can pass at rest but fail on hover.
+    if (ratio(border) >= 3 && ratio(index(steps.hover)) >= 3) return {};
+    // Darker on a light canvas, lighter on a dark one.
+    const direction = contrastRatio("#000000", canvas) >= contrastRatio("#ffffff", canvas) ? 1 : -1;
+    const last = direction > 0 ? neutralSteps.length - 1 : 0;
+    while (border !== last && ratio(border) < 3) border += direction;
+    const hover = Math.min(neutralSteps.length - 1, Math.max(0, border + direction * hoverDistance));
+    return { border: neutralSteps[border][0], hover: neutralSteps[hover][0] };
+  }
   function colorValues(theme) {
     const overrides = values.colors?.[theme] || {};
     const defaultCanvas = themeCanvas(theme, {});
@@ -131,8 +160,7 @@
       put("--focus", "var(--primary)");
       put("--selection-background", mix("--primary", 20, "var(--canvas)"));
       const selection = primarySelection(theme, overrides);
-      put("--selected-surface", selection.selected);
-      put("--surface-selected", "var(--selected-surface)");
+      put("--surface-selected", selection.selected);
       put("--surface-selected-hover", selection.selectedHover);
       put("--text-accent", selection.accent);
     }
@@ -154,6 +182,15 @@
     }
     if (overrides["--text-secondary"]) put("--text-muted", "var(--text-secondary)");
     if (overrides["--canvas"]) put("--surface-raised", "var(--canvas)");
+    // The boundary is set on the package's internal field steps, so an app's --field-border(-hover),
+    // the DataGrid filter row on --surface and the cell editor keep their own boundaries.
+    const boundary = fieldBoundary(theme, overrides);
+    if (boundary.border && boundary.border !== fieldBoundarySteps[theme].border) {
+      put("--_field-border", `var(--color-neutral-${boundary.border})`);
+    }
+    if (boundary.hover && boundary.hover !== fieldBoundarySteps[theme].hover) {
+      put("--_field-border-hover", `var(--color-neutral-${boundary.hover})`);
+    }
     if (overrides["--surface"]) {
       put("--surface-hover", mix("--surface", 92, "var(--text)"));
       put("--surface-pressed", mix("--surface", 84, "var(--text)"));
@@ -161,15 +198,10 @@
     if (overrides["--border"]) {
       put("--border-hover", mix("--border", 75, "var(--text)"));
       put("--border-subtle", "var(--border)");
-      put("--divider", "var(--border)");
     }
     ["danger", "success", "warning", "info"].forEach((role) => {
       if (!overrides[`--${role}`]) return;
       put(`--${role}-surface`, mix(`--${role}`, 12, "var(--canvas)"));
-      if (role === "info") {
-        put("--badge-primary-background", mix("--info", 22, "var(--canvas)"));
-        put("--badge-primary-text", "var(--info)");
-      }
       put(`--toast-on-${role}`, readableColor(theme === "dark" ? "#141414" : "#ffffff", [overrides[`--${role}`]]));
       if (role === "danger") {
         const canvas = overrides["--canvas"] || defaultCanvas;
@@ -203,10 +235,14 @@
   // Package Buttons read the public --button-bg* and --button-text tokens.
   // Scope them to the public Button classes so badges, chips and toasts keep the shared foreground.
   // A customized Danger also routes its readable --danger-text to the danger Badge and field errors,
-  // and gives the filled danger Badge an on-color readable on that Danger.
+  // and gives the filled danger Badge an on-color readable on that Danger. A customized Primary tints
+  // the primary Badge with the selected surface its accent text is readable on, and a customized Info
+  // does the same for the info Badge, so each Badge keeps its own role.
   function componentRules(theme) {
     const overrides = values.colors?.[theme] || {};
     const derived = new Map(colorValues(theme));
+    // The package --text-on-color of each theme; filled badges move it only as far as they must.
+    const onColor = theme === "dark" ? "#1d1d1d" : "#ffffff";
     const rule = (color, background, token, foreground) => [`.idsButton-default.idsButton-${color}`, [
       ["--button-bg", background],
       ["--button-bg-hover", derived.get(`${token}-hover`)],
@@ -222,6 +258,15 @@
       rules.push([".idsSelection-input:checked + .idsSelection-indicator", [["--text-on-color", fill.foreground]]]);
       rules.push([".idsSelection-input:indeterminate + .idsSelection-indicator", [["--text-on-color", fill.foreground]]]);
       rules.push(['.idsDatePicker-day[aria-pressed="true"]', [["--text-on-color", fill.foreground], ["--primary-hover", fill.hover]]]);
+      // The default primary Badge keeps the accent --text-accent already resolves to.
+      rules.push([".idsBadge-default.idsBadge-primary", [["--badge-bg", primarySelection(theme, overrides).selected]]]);
+      rules.push([".idsBadge-fill.idsBadge-primary", [["--text-on-color", readableColor(onColor, [overrides["--primary"]])]]]);
+    }
+    if (overrides["--info"]) {
+      const canvas = themeCanvas(theme, overrides);
+      const surface = blendColor(canvas, overrides["--info"], 0.12);
+      rules.push([".idsBadge-default.idsBadge-info", [["--badge-bg", surface], ["--badge-text", readableColor(overrides["--info"], [canvas, surface])]]]);
+      rules.push([".idsBadge-fill.idsBadge-info", [["--text-on-color", readableColor(onColor, [overrides["--info"]])]]]);
     }
     if (derived.has("--danger-control")) rules.push(rule("danger", derived.get("--danger-control"), "--danger-control", "--text-on-danger"));
     if (derived.has("--danger-text")) {
@@ -230,7 +275,6 @@
       rules.push([".idsBadge-default.idsBadge-danger", [["--badge-bg", surface], ["--badge-text", derived.get("--danger-text")]]]);
       rules.push([".idsField-error", [["--text-danger", derived.get("--danger-text")]]]);
       // The filled danger Badge keeps the chosen Danger fill and moves the package on-color only as far as it must.
-      const onColor = theme === "dark" ? "#1d1d1d" : "#ffffff";
       rules.push([".idsBadge-fill.idsBadge-danger", [["--text-on-color", readableColor(onColor, [overrides["--danger"]])]]]);
     }
     return rules;
@@ -290,6 +334,8 @@
       // Older snapshots stored the complete default size even when only colors changed.
       const previousDefaults = keys.every(key => !own(parsed, key) || parsed[key] === (key === 'controlHeight' ? 38 : defaults[key]));
       if (parsed.defaultsVersion === undefined && parsed.controlHeight === 38 && previousDefaults) parsed.controlHeight = defaults.controlHeight;
+      // Subtle was the code highlight default before version 3 and was saved with every change.
+      if (!(parsed.defaultsVersion >= 3) && parsed.codeHighlight === "subtle") parsed.codeHighlight = defaults.codeHighlight;
       return normalize(parsed);
     } catch { return null; }
   }

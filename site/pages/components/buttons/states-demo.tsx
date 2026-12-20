@@ -31,7 +31,7 @@ export const ButtonStateDemos = () => {
       <Grid
         display="grid"
         gridTemplateColumns="repeat(auto-fit, minmax(min(100%, 256px), 1fr))"
-        gap={4}
+        gap={16}
       >
         {variants.map(({ value, label, description }) => (
           <Box
@@ -82,7 +82,7 @@ export const ButtonStateDemos = () => {
           </Box>
         ))}
       </Grid>
-      <CodeBlock
+      <CodeBlock aria-label="상태 코드"
         code={`{(["default", "outline", "ghost"] as const).map((variant) => (
   <Box key={variant} display="flex" flexWrap="wrap" alignItems="center" gap={12}>
     <Button variant={variant}>저장</Button>

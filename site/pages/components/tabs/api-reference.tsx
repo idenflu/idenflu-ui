@@ -18,8 +18,11 @@ export function APIReference() {
           ["value", "undefined", "외부에서 제어할 때 현재 선택된 탭의 값입니다."],
           ["defaultValue", "첫 번째 활성 탭 값 또는 빈 문자열", "내부 상태를 사용할 때의 초기 선택값입니다."],
           ["onValueChange", "undefined", "선택이 바뀌면 새 탭의 value를 전달합니다."],
-          ["onTabClose", "undefined", "닫기 요청을 받은 탭의 value를 전달합니다."],
-          ["orientation", "horizontal", "탭 목록의 방향을 정합니다. 세로 탭은 위·아래 방향키로 이동합니다."],
+          ["onClose", "undefined", "closable 탭을 닫으면 그 탭의 value를 전달합니다. 호출부에서 items에서 제거합니다."],
+          ["orientation", "horizontal", "탭 목록의 방향을 정합니다. 가로 탭은 왼쪽·오른쪽, 세로 탭은 위·아래 방향키로 이동합니다."],
+          ["size", "md", "탭 버튼의 높이를 sm·md·lg로 정합니다."],
+          ["ref", "undefined", "탭 목록과 패널을 감싼 루트 div를 가리킵니다."],
+          ["className", "undefined", "루트에 추가할 클래스입니다."],
         ]}
       />
       <ReferenceTable
@@ -29,8 +32,30 @@ export function APIReference() {
           ["value", "필수", "탭 선택과 닫기 요청에 사용하는 고유한 값입니다."],
           ["label / content", "필수", "탭 버튼의 이름과 선택 시 표시할 패널 내용입니다."],
           ["disabled", "false", "탭을 비활성화하고 키보드 탐색에서 건너뜁니다."],
-          ["closable", "false", "onTabClose와 함께 사용해 탭 닫기를 활성화합니다."],
+          ["closable", "false", "Tabs의 onClose와 함께 사용해 탭 닫기 버튼과 Delete 키를 활성화합니다."],
           ["closeLabel", "탭 레이블 + 탭 닫기 또는 탭 닫기", "닫기 버튼의 접근 가능한 이름을 지정합니다."],
+        ]}
+      />
+    </Section>
+  );
+}
+
+export function KeyboardReference() {
+  return (
+    <Section
+      id="tabs-keyboard"
+      numbered={false}
+      title="키보드"
+      description="탭 목록은 선택한 탭 하나만 Tab 순서에 둡니다. 방향키로 포커스를 옮기면 그 탭을 바로 선택합니다."
+    >
+      <ReferenceTable
+        label="Tabs 키보드"
+        rows={[
+          ["Tab / Shift+Tab", "탭 목록", "진입·이동", "선택한 탭으로 들어갑니다. 다음 Tab은 선택한 탭의 패널로 이동합니다. 닫기 버튼은 Tab 순서에 넣지 않습니다."],
+          ["← / →", "가로 탭", "이전·다음 탭", "이전·다음 탭을 선택하고 포커스를 옮깁니다. 끝에서는 반대쪽 끝으로 돌아가고 비활성 탭은 건너뜁니다."],
+          ["↑ / ↓", "세로 탭", "이전·다음 탭", "orientation이 vertical일 때 위·아래 방향키로 이동합니다. 끝에서는 반대쪽 끝으로 돌아가고 비활성 탭은 건너뜁니다."],
+          ["Home / End", "탭", "처음·마지막 탭", "사용할 수 있는 첫 탭이나 마지막 탭을 선택합니다."],
+          ["Delete", "closable 탭", "탭 닫기", "onClose가 있을 때 탭의 value를 전달합니다. 선택한 탭을 닫으면 앞쪽 탭을, 없으면 뒤쪽 탭을 선택하고 포커스를 옮깁니다."],
         ]}
       />
     </Section>

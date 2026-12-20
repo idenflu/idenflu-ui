@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {pathToFileURL} from 'node:url';
 import {requirePackage,packageRoot,publicAliases} from '../scripts/runtime.mjs';
 import {createCompleteExamples,completeExampleEntries} from '../scripts/complete-examples.mjs';
-import {checkCompleteExamples} from '../scripts/check-complete-examples.mjs';
+import {checkCompleteExamples,checkExampleClasses,exampleClassNames} from '../scripts/check-complete-examples.mjs';
 import {collectInlineExamples} from '../scripts/inline-examples.mjs';
 
 const {build}=requirePackage('esbuild');
@@ -50,6 +50,13 @@ async function click(node) {assert.ok(node);await React.act(async()=>node.click(
 function button(node,text) {return [...node.querySelectorAll('button')].find(item=>item.textContent===text);}
 async function submit(node) {await React.act(async()=>node.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));}
 
+test('every class a complete example renders is styled by styles.css or the example styles',()=>{
+  assert.equal(checkExampleClasses(examples),15);
+  const names=exampleClassNames(examples['patterns/form/basic']);
+  for(const name of ['idenflu-ui-section','idenflu-ui-section-title','form-pattern-required','form-pattern-optional']) assert.ok(names.has(name),name);
+  assert.throws(()=>checkExampleClasses({'components/demo':'export const Demo=()=><div className={`site-only ${"x"}`} />;'}),/components\/demo: site-only/);
+});
+
 test('all complete examples typecheck against public package declarations and have no private imports',()=>{
   assert.equal(checkCompleteExamples(examples),15);
   for(const code of Object.values(examples)) {
@@ -71,10 +78,10 @@ test('inline copy examples in docs site pages typecheck against public package d
   // Template substitutions are resolved, so the checked code is the copied code.
   const codeBlock=entries.find(([source])=>source.startsWith('pages/components/code-block/'));
   assert.match(codeBlock[1],/code=\{"\{\\"targets\\"/);
-  // An unknown prop such as the former Avatar shape fails the check.
+  // An unknown prop such as the former Avatar variant fails the check.
   const avatar=entries.find(([source])=>source.startsWith('pages/components/avatar/'))[1];
-  assert.match(avatar,/<Avatar size="md" variant="circle"/);
-  assert.throws(()=>checkCompleteExamples({'avatar-shape':avatar.replace('variant="circle"','shape="circle"')}),/shape/);
+  assert.match(avatar,/<Avatar size="md" shape="circle"/);
+  assert.throws(()=>checkCompleteExamples({'avatar-variant':avatar.replace('shape="circle"','variant="circle"')}),/variant/);
 });
 
 test('inline example collection fails on substitutions it cannot resolve',async()=>{
@@ -86,7 +93,7 @@ test('inline example collection fails on substitutions it cannot resolve',async(
   }finally{await rm(folder,{recursive:true,force:true});}
 });
 
-test('copied Avatar example renders the circle variant',async()=>{
+test('copied Avatar example renders the circle shape',async()=>{
   const [source,code]=Object.entries(inlineExamples).find(([key])=>key.startsWith('pages/components/avatar/'));
   const f=await mount(source,(await compile(source,code)).AvatarExample);try {
     const avatar=f.container.querySelector('[role="img"][aria-label="김민수"]');

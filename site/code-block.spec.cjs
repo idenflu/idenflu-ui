@@ -18,6 +18,8 @@ test('CodeBlock keeps its header visible while the body scrolls and copies the d
   await payload.focus();
   await expect(payload).toBeFocused();
   await expect(payload).toHaveCSS('outline-style', 'solid');
+  // A late font swap would resize the header text between the two measurements.
+  await page.evaluate(() => document.fonts.ready);
   const before = await label.boundingBox();
   const copyBefore = await copy.boundingBox();
   const body = await payload.boundingBox();
@@ -65,7 +67,7 @@ test('CodeBlock wraps a long JSON value without horizontal overflow', { tag: ['@
   expect(await preview.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
 });
 
-test('Docs site inherits Subtle, persists choices and keeps local overrides separate', {tag:['@theme', '@mobile']}, async ({ page }) => {
+test('Docs site inherits Default, persists choices and keeps local overrides separate', {tag:['@theme', '@mobile']}, async ({ page }) => {
   await page.goto('/index.html#/components/code-block');
   const block = name => page.locator('.idsCodeBlock-root').filter({
     has: page.getByRole('region', {name, exact:true}),
@@ -77,17 +79,17 @@ test('Docs site inherits Subtle, persists choices and keeps local overrides sepa
     await page.getByRole('option', {name:option, exact:true}).click();
   };
   const settings = page.getByRole('button', {name:'화면 조정', exact:true});
-  await expect(preview).toHaveClass(/idsCodeBlock-subtle/);
+  await expect(preview).toHaveClass(/idsCodeBlock-default/);
   await expect(preview.locator('.idsCodeBlock-keyword').first()).toHaveText('import');
   await choose('예제 언어', 'Python');
   await expect(preview.locator('code')).toContainText('class Invoice');
   await choose('예제 스타일', 'Vivid');
   await expect(preview).toHaveClass(/idsCodeBlock-vivid/);
-  await expect(sample).toHaveClass(/idsCodeBlock-subtle/);
+  await expect(sample).toHaveClass(/idsCodeBlock-default/);
   await page.getByRole('button', {name:'문서 설정 따르기'}).click();
   await settings.click();
-  await choose('구문 강조 스타일', 'Default');
-  await expect(preview).toHaveClass(/idsCodeBlock-default/);
+  await choose('구문 강조 스타일', 'Subtle');
+  await expect(preview).toHaveClass(/idsCodeBlock-subtle/);
   await choose('구문 강조 스타일', '끄기');
   await expect(sample.locator('code span')).toHaveCount(0);
   await expect(preview.locator('code span')).toHaveCount(0);
@@ -102,7 +104,7 @@ test('Docs site inherits Subtle, persists choices and keeps local overrides sepa
   await expect(source).toHaveClass(/idsCodeBlock-vivid/);
   await settings.click();
   await page.getByRole('dialog',{name:'화면 조정'}).getByRole('button',{name:'초기화',exact:true}).click();
-  await expect(source).toHaveClass(/idsCodeBlock-subtle/);
+  await expect(source).toHaveClass(/idsCodeBlock-default/);
 });
 
 test('CodeBlock reports a clipboard write failure', async ({ page }) => {

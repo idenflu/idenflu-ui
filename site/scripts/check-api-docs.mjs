@@ -16,6 +16,7 @@ export const apiDocumentFiles = [
   'accordion/api-reference.tsx',
   'alert/api-reference.tsx',
   'avatar/api-reference.tsx',
+  'badge/api-reference.tsx',
   'box/api-reference.tsx',
   'button-group/api-reference.tsx',
   'card/api-reference.tsx',
@@ -26,11 +27,13 @@ export const apiDocumentFiles = [
   'drawer/api-reference.tsx',
   'dropdown-menu/api-reference.tsx',
   'file-upload/api-reference.tsx',
+  'grid/api-reference.tsx',
   'list/api-reference.tsx',
   'popover/api-reference.tsx',
   'progress/api-reference.tsx',
   'segmented/api-reference.tsx',
   'selection/api-reference.tsx',
+  'skeleton/api-reference.tsx',
   'slider/api-reference.tsx',
   'spinner/api-reference.tsx',
   'stepper/api-reference.tsx',
@@ -40,6 +43,7 @@ export const apiDocumentFiles = [
   'toast/api-reference.tsx',
   'tooltip/api-reference.tsx',
   'tree/api-reference.tsx',
+  '../patterns/data-states/api-reference.tsx',
 ].map(file => resolve(siteRoot, 'pages/components', file));
 
 // ComponentProps includes the public ref as well as the exported Props interface.
@@ -61,56 +65,74 @@ const contracts = {
   'DataGridColumn<T>': 'UI.DataGridColumn<T>',
   DataGridVirtualizationOptions: 'UI.DataGridVirtualizationOptions',
   'DataGridFooterContext<T>': 'UI.DataGridFooterContext<T>',
+  'DataState<T>': 'UI.DataStateProps<T>',
   AccordionItem: "Pick<ComponentProps<typeof UI.AccordionItem>, 'title' | 'children' | 'open' | 'ref'>",
-  Alert: "Pick<ComponentProps<typeof UI.Alert>, 'action' | 'role'>",
-  AlertTitle: "Pick<ComponentProps<typeof UI.AlertTitle>, 'as'>",
-  Avatar: "Pick<ComponentProps<typeof UI.Avatar>, 'children' | 'role' | 'aria-label'>",
+  Alert: "Pick<ComponentProps<typeof UI.Alert>, 'action' | 'role' | 'severity' | 'variant' | 'icon' | 'ref'>",
+  AlertTitle: "Pick<ComponentProps<typeof UI.AlertTitle>, 'as' | 'ref'>",
+  Avatar: "Pick<ComponentProps<typeof UI.Avatar>, 'children' | 'role' | 'aria-label' | 'size' | 'shape' | 'color' | 'ref'>",
+  Badge: "Pick<ComponentProps<typeof UI.Badge>, 'children' | 'size' | 'color' | 'variant' | 'shape' | 'dot' | 'max' | 'ref'>",
+  BadgeAnchor: "Pick<ComponentProps<typeof UI.BadgeAnchor>, 'children' | 'badge' | 'offset' | 'ref'>",
   Box: "Pick<UI.BoxProps<keyof HTMLElementTagNameMap & keyof import('react').JSX.IntrinsicElements>, 'as'>",
-  ButtonGroup: "Pick<ComponentProps<typeof UI.ButtonGroup>, 'children' | 'aria-label' | 'aria-labelledby' | 'ref'>",
-  CardTitle: "Pick<ComponentProps<typeof UI.CardTitle>, 'as'>",
-  Chip: "Pick<ComponentProps<typeof UI.Chip>, 'children' | 'onClick' | 'aria-pressed' | 'closable' | 'removeLabel' | 'onRemove' | 'disabled' | 'ref'>",
-  CodeBlock: "Pick<ComponentProps<typeof UI.CodeBlock>, 'code' | 'language' | 'highlight' | 'format' | 'indentSize' | 'copy' | 'wrap' | 'maxHeight' | 'aria-label'>",
-  Dialog: "Pick<ComponentProps<typeof UI.Dialog>, 'open' | 'onOpenChange' | 'modal' | 'closeOnBackdrop' | 'initialFocusRef' | 'aria-labelledby' | 'aria-describedby'>",
-  DialogTitle: "Pick<ComponentProps<typeof UI.DialogTitle>, 'as'>",
-  Divider: "Pick<ComponentProps<typeof UI.Divider>, 'orientation' | 'label' | 'decorative'>",
-  Drawer: "Pick<ComponentProps<typeof UI.Drawer>, 'open' | 'onOpenChange' | 'modal' | 'closeOnBackdrop' | 'initialFocusRef' | 'aria-labelledby' | 'aria-describedby'>",
-  DrawerTitle: "Pick<ComponentProps<typeof UI.DrawerTitle>, 'as'>",
-  DropdownMenu: "Pick<ComponentProps<typeof UI.DropdownMenu>, 'trigger' | 'children' | 'label' | 'onSelect'>",
-  DropdownMenuItem: "Pick<ComponentProps<typeof UI.DropdownMenuItem>, 'value' | 'children' | 'disabled'>",
-  FileUpload: "Pick<ComponentProps<typeof UI.FileUpload>, 'label' | 'triggerLabel' | 'hideLabel' | 'accept' | 'maxSizeBytes' | 'multiple' | 'name' | 'form' | 'required' | 'disabled' | 'helperText' | 'error' | 'files' | 'invalidFileBehavior' | 'onFilesChange' | 'onInvalidFiles'>",
-  SelectableList: "Pick<ComponentProps<typeof UI.SelectableList>, 'aria-label' | 'aria-labelledby' | 'children'>",
+  ButtonGroup: "Pick<ComponentProps<typeof UI.ButtonGroup>, 'children' | 'aria-label' | 'aria-labelledby' | 'ref' | 'size'>",
+  Card: "Pick<ComponentProps<typeof UI.Card>, 'variant' | 'ref'>",
+  CardTitle: "Pick<ComponentProps<typeof UI.CardTitle>, 'as' | 'ref'>",
+  Chip: "Pick<ComponentProps<typeof UI.Chip>, 'children' | 'onClick' | 'aria-pressed' | 'closable' | 'closeLabel' | 'onClose' | 'disabled' | 'ref' | 'size' | 'color' | 'shape'>",
+  CodeBlock: "Pick<ComponentProps<typeof UI.CodeBlock>, 'code' | 'language' | 'highlight' | 'format' | 'indentSize' | 'copy' | 'wrap' | 'maxHeight' | 'aria-label' | 'className' | 'ref'>",
+  Dialog: "Pick<ComponentProps<typeof UI.Dialog>, 'open' | 'defaultOpen' | 'onOpenChange' | 'modal' | 'closeOnBackdrop' | 'initialFocusRef' | 'aria-labelledby' | 'aria-describedby' | 'size' | 'variant' | 'ref'>",
+  DialogTitle: "Pick<ComponentProps<typeof UI.DialogTitle>, 'as' | 'id'>",
+  Divider: "Pick<ComponentProps<typeof UI.Divider>, 'orientation' | 'label' | 'decorative' | 'variant' | 'align'>",
+  Drawer: "Pick<ComponentProps<typeof UI.Drawer>, 'open' | 'defaultOpen' | 'onOpenChange' | 'modal' | 'closeOnBackdrop' | 'initialFocusRef' | 'aria-labelledby' | 'aria-describedby' | 'side' | 'size' | 'variant' | 'ref'>",
+  DrawerTitle: "Pick<ComponentProps<typeof UI.DrawerTitle>, 'as' | 'id'>",
+  DropdownMenu: "Pick<ComponentProps<typeof UI.DropdownMenu>, 'trigger' | 'children' | 'label' | 'onSelect' | 'placement' | 'size' | 'open' | 'defaultOpen' | 'onOpenChange' | 'ref'>",
+  DropdownMenuItem: "Pick<ComponentProps<typeof UI.DropdownMenuItem>, 'value' | 'children' | 'disabled' | 'color' | 'icon' | 'ref'>",
+  FileUpload: "Pick<ComponentProps<typeof UI.FileUpload>, 'label' | 'triggerLabel' | 'hideLabel' | 'accept' | 'maxSizeBytes' | 'multiple' | 'name' | 'form' | 'required' | 'disabled' | 'helperText' | 'error' | 'files' | 'invalidFileBehavior' | 'onFilesChange' | 'onInvalidFiles' | 'labelPosition' | 'className' | 'classNames' | 'ref'>",
+  SelectableList: "Pick<ComponentProps<typeof UI.SelectableList>, 'aria-label' | 'aria-labelledby' | 'children' | 'maxHeight' | 'fillHeight' | 'ref'>",
   SelectableListItem: "Pick<ComponentProps<typeof UI.SelectableListItem>, 'aria-pressed' | 'onClick' | 'disabled' | 'type'>",
-  Popover: "Pick<ComponentProps<typeof UI.Popover>, 'trigger' | 'children' | 'label' | 'open' | 'defaultOpen' | 'onOpenChange'>",
-  Progress: "Pick<ComponentProps<typeof UI.Progress>, 'value' | 'max' | 'aria-label' | 'aria-labelledby'>",
-  CircleProgress: "Pick<ComponentProps<typeof UI.CircleProgress>, 'value' | 'max' | 'label'>",
-  SegmentedProgress: "Pick<ComponentProps<typeof UI.SegmentedProgress>, 'value' | 'total' | 'label'>",
-  Segmented: "Pick<ComponentProps<typeof UI.Segmented>, 'options' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'name' | 'disabled'>",
+  Popover: "Pick<ComponentProps<typeof UI.Popover>, 'trigger' | 'children' | 'label' | 'open' | 'defaultOpen' | 'onOpenChange' | 'placement' | 'ref'>",
+  Progress: "Pick<ComponentProps<typeof UI.Progress>, 'value' | 'max' | 'aria-label' | 'aria-labelledby' | 'color' | 'thickness'>",
+  CircleProgress: "Pick<ComponentProps<typeof UI.CircleProgress>, 'value' | 'max' | 'label' | 'color' | 'ref'>",
+  SegmentedProgress: "Pick<ComponentProps<typeof UI.SegmentedProgress>, 'value' | 'total' | 'label' | 'ref' | 'color'>",
+  Segmented: "Pick<ComponentProps<typeof UI.Segmented>, 'options' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'name' | 'disabled' | 'size' | 'className' | 'ref'>",
   SegmentedOption: "Pick<UI.SegmentedOption, 'value' | 'label' | 'disabled'>",
-  Checkbox: "Pick<ComponentProps<typeof UI.Checkbox>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref' | 'indeterminate'>",
-  Radio: "Pick<ComponentProps<typeof UI.Radio>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref'>",
-  Switch: "Pick<ComponentProps<typeof UI.Switch>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref'>",
-  Slider: "Pick<ComponentProps<typeof UI.Slider>, 'value' | 'defaultValue' | 'min' | 'max' | 'step' | 'onValueChange' | 'name' | 'disabled' | 'aria-label' | 'aria-labelledby'>",
-  Slides: "Pick<ComponentProps<typeof UI.Slides>, 'slides' | 'initialIndex' | 'label'>",
-  SlideTitle: "Pick<ComponentProps<typeof UI.SlideTitle>, 'as'>",
-  Spinner: "Pick<ComponentProps<typeof UI.Spinner>, 'label'>",
-  NovaSpinner: "Pick<ComponentProps<typeof UI.NovaSpinner>, 'label'>",
-  Stepper: "Pick<ComponentProps<typeof UI.Stepper>, 'steps' | 'currentStep'>",
-  Table: "Pick<ComponentProps<typeof UI.Table>, 'scrollLabel' | 'ref'>",
+  Checkbox: "Pick<ComponentProps<typeof UI.Checkbox>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref' | 'indeterminate' | 'size' | 'hideLabel' | 'className' | 'classNames'>",
+  Radio: "Pick<ComponentProps<typeof UI.Radio>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref' | 'size' | 'hideLabel' | 'className' | 'classNames'>",
+  Switch: "Pick<ComponentProps<typeof UI.Switch>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref' | 'size' | 'hideLabel' | 'className' | 'classNames'>",
+  CheckboxGroup: "Pick<ComponentProps<typeof UI.CheckboxGroup>, 'label' | 'children' | 'value' | 'defaultValue' | 'onValueChange' | 'name' | 'required' | 'disabled' | 'helperText' | 'error' | 'aria-invalid' | 'aria-describedby' | 'orientation' | 'size' | 'hideLabel' | 'className' | 'classNames' | 'ref'>",
+  RadioGroup: "Pick<ComponentProps<typeof UI.RadioGroup>, 'label' | 'children' | 'value' | 'defaultValue' | 'onValueChange' | 'name' | 'required' | 'disabled' | 'helperText' | 'error' | 'aria-invalid' | 'aria-describedby' | 'orientation' | 'size' | 'hideLabel' | 'className' | 'classNames' | 'ref'>",
+  Slider: "Pick<ComponentProps<typeof UI.Slider>, 'label' | 'hideLabel' | 'value' | 'defaultValue' | 'min' | 'max' | 'step' | 'onValueChange' | 'name' | 'disabled' | 'aria-label' | 'aria-labelledby' | 'size' | 'ref' | 'className' | 'classNames'>",
+  Slides: "Pick<ComponentProps<typeof UI.Slides>, 'slides' | 'index' | 'defaultIndex' | 'onIndexChange' | 'label' | 'height' | 'className' | 'ref'>",
+  SlideTitle: "Pick<ComponentProps<typeof UI.SlideTitle>, 'as' | 'size' | 'weight' | 'align' | 'ref'>",
+  Skeleton: "Pick<ComponentProps<typeof UI.Skeleton>, 'shape' | 'width' | 'height' | 'animation' | 'ref'>",
+  Spinner: "Pick<ComponentProps<typeof UI.Spinner>, 'label' | 'variant' | 'size' | 'color' | 'speed' | 'ref'>",
+  Stepper: "Pick<ComponentProps<typeof UI.Stepper>, 'steps' | 'currentStep' | 'ref'>",
+  Grid: "Pick<ComponentProps<typeof UI.Grid>, 'columns' | 'gap' | 'rowGap' | 'columnGap' | 'alignItems' | 'justifyItems' | 'ref'>",
+  GridItem: "Pick<ComponentProps<typeof UI.GridItem>, 'colSpan' | 'rowSpan' | 'alignSelf' | 'justifySelf'>",
+  Table: "Pick<ComponentProps<typeof UI.Table>, 'scrollLabel' | 'ref' | 'size' | 'interactive' | 'maxHeight' | 'fillHeight'>",
   TableContainer: "Pick<ComponentProps<typeof UI.TableContainer>, 'label'>",
   TableHeaderCell: "Pick<ComponentProps<typeof UI.TableHeaderCell>, 'scope'>",
-  Pagination: "Pick<ComponentProps<typeof UI.Pagination>, 'page' | 'pageCount' | 'onPageChange' | 'previousLabel' | 'nextLabel' | 'pageLabel' | 'aria-label'>",
-  Tabs: "Pick<ComponentProps<typeof UI.Tabs>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'onTabClose' | 'orientation'>",
+  Pagination: "Pick<ComponentProps<typeof UI.Pagination>, 'page' | 'pageCount' | 'onPageChange' | 'previousLabel' | 'nextLabel' | 'pageLabel' | 'aria-label' | 'size' | 'ref'>",
+  Tabs: "Pick<ComponentProps<typeof UI.Tabs>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'onClose' | 'orientation' | 'size' | 'className' | 'ref'>",
   TabOption: "Pick<UI.TabOption, 'value' | 'label' | 'content' | 'disabled' | 'closable' | 'closeLabel'>",
-  TextField: "Pick<ComponentProps<typeof UI.TextField>, 'label' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'required' | 'readOnly' | 'disabled' | 'helperText' | 'error' | 'ref' | 'type' | 'hideLabel' | 'clearable' | 'action' | 'prefix' | 'suffix' | 'prefixDecorative' | 'suffixDecorative' | 'variant' | 'className' | 'containerClassName' | 'classNames'>",
-  TextArea: "Pick<ComponentProps<typeof UI.TextArea>, 'label' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'required' | 'readOnly' | 'disabled' | 'helperText' | 'error' | 'ref' | 'rows' | 'maxLength' | 'variant'>",
-  Toast: "Pick<ComponentProps<typeof UI.Toast>, 'children' | 'severity' | 'action' | 'onDismiss' | 'dismissLabel' | 'role'>",
+  TextField: "Pick<ComponentProps<typeof UI.TextField>, 'label' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'required' | 'readOnly' | 'disabled' | 'helperText' | 'error' | 'ref' | 'type' | 'hideLabel' | 'clearable' | 'action' | 'prefix' | 'suffix' | 'prefixDecorative' | 'suffixDecorative' | 'variant' | 'className' | 'classNames' | 'alignment' | 'labelPosition' | 'size'>",
+  TextArea: "Pick<ComponentProps<typeof UI.TextArea>, 'label' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'required' | 'readOnly' | 'disabled' | 'helperText' | 'error' | 'ref' | 'rows' | 'maxLength' | 'variant' | 'alignment' | 'hideLabel' | 'className' | 'classNames'>",
+  Toast: "Pick<ComponentProps<typeof UI.Toast>, 'children' | 'severity' | 'action' | 'onClose' | 'closeLabel' | 'role' | 'variant' | 'icon' | 'ref'>",
   ToastProvider: 'ComponentProps<typeof UI.ToastProvider>',
   ToastController: 'UI.ToastController',
   ToastOptions: 'UI.ToastOptions',
-  Tooltip: "Pick<ComponentProps<typeof UI.Tooltip>, 'content' | 'children' | 'enterDelay' | 'leaveDelay'>",
-  Tree: "Pick<ComponentProps<typeof UI.Tree>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'expanded' | 'defaultExpanded' | 'onExpandedChange' | 'variant' | 'name' | 'showSelectedBackground'>",
+  Tooltip: "Pick<ComponentProps<typeof UI.Tooltip>, 'content' | 'children' | 'enterDelay' | 'leaveDelay' | 'placement' | 'open' | 'defaultOpen' | 'onOpenChange' | 'ref'>",
+  Tree: "Pick<ComponentProps<typeof UI.Tree>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'expanded' | 'defaultExpanded' | 'onExpandedChange' | 'variant' | 'name' | 'showSelectedBackground' | 'size' | 'className' | 'ref'>",
   TreeNode: "Pick<UI.TreeNode, 'value' | 'label' | 'children' | 'href' | 'disabled'>",
 };
+
+// Pilot: these contracts read each package-declared prop's description and default from
+// its TSDoc, so one comment feeds both the IDE help and the docs table. Props inherited
+// from React's HTML attributes keep [name, default, description] rows in the table.
+// TextArea joins because it shares the TextField table; shared rows need identical TSDoc.
+export const sourceDocumentedContracts = ['Button', 'TextField', 'TextArea'];
+
+// A package-declared prop of a source-documented contract whose description deliberately
+// stays in the table. Each entry needs the reason; unused entries fail the check.
+export const descriptionExceptions = {};
 
 // The declaration bundler can reorder equivalent unions. Normalize the type AST
 // so that harmless ordering differences do not hide a real source/declaration drift.
@@ -134,7 +156,7 @@ export function canonicalType(text) {
 }
 
 /** Extract the exported API, never the component's implementation parameter types. */
-export function collectPublicAPI({entryPath = resolve(packageRoot, 'dist/index.d.ts'), definitions = contracts} = {}) {
+export function collectPublicAPI({entryPath = resolve(packageRoot, 'dist/index.d.ts'), definitions = contracts, documented = sourceDocumentedContracts} = {}) {
   const probePath = resolve(siteRoot, 'dist/__api_docs_probe__.tsx');
   const names = Object.keys(definitions);
   const source = `import type { ComponentProps } from 'react';
@@ -166,9 +188,11 @@ ${names.map((name, index) => `type Contract${index}${name.includes('<T>') ? '<T>
   const exportedNames = new Set(checker.getExportsOfModule(moduleSymbol).map(symbol => symbol.name));
   const format = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope;
   const privateAliases = new Map();
+  const privateNames = new Set();
   for (const file of program.getSourceFiles()) {
     if (file.fileName.includes('/node_modules/') || file === probe) continue;
     for (const declaration of file.statements) {
+      if ((ts.isInterfaceDeclaration(declaration) || ts.isTypeAliasDeclaration(declaration)) && !exportedNames.has(declaration.name.text)) privateNames.add(declaration.name.text);
       if (!ts.isTypeAliasDeclaration(declaration) || exportedNames.has(declaration.name.text)) continue;
       const type = checker.getTypeFromTypeNode(declaration.type);
       privateAliases.set(declaration.name.text, checker.typeToString(type, probe, format | ts.TypeFormatFlags.InTypeAlias));
@@ -188,9 +212,30 @@ ${names.map((name, index) => `type Contract${index}${name.includes('<T>') ? '<T>
     }
     return canonicalType(text);
   }
+  const internalNames = new RegExp(`(?<![\\w.$-])(?:${[...privateNames].map(name => name.replace(/[$]/g, '\\$&')).join('|') || '(?!)'})(?![\\w$])`, 'g');
+  const leaks = [];
+  // Read the comment from the declaration the user's IDE shows. A prop is the package's
+  // when any declaration lives outside node_modules; otherwise React declared it.
+  function documentation(contract, symbol) {
+    if (!symbol.declarations?.some(declaration => !declaration.getSourceFile().fileName.includes('/node_modules/'))) return {source: 'inherited'};
+    const text = parts => ts.displayPartsToString(parts ?? []).trim();
+    const tags = symbol.getJsDocTags(checker);
+    const description = normalizeDocText(text(symbol.getDocumentationComment(checker)));
+    const defaultValue = tags.filter(tag => tag.name === 'defaultValue').map(tag => normalizeDocText(text(tag.text)));
+    const examples = tags.filter(tag => tag.name === 'example').map(tag => text(tag.text));
+    const entry = {
+      source: 'package',
+      ...(description ? {description} : {}),
+      ...(defaultValue.length ? {defaultValue: defaultValue[0]} : {}),
+      ...(examples.length ? {examples} : {}),
+    };
+    const exposed = [...new Set([description, ...defaultValue, ...examples].join('\n').match(internalNames) ?? [])];
+    if (exposed.length) leaks.push(`${contract}.${symbol.name} (${exposed.join(', ')})`);
+    return entry;
+  }
   const aliases = probe.statements.filter(ts.isTypeAliasDeclaration);
-  return {
-    schemaVersion: 1,
+  const metadata = {
+    schemaVersion: 2,
     source: '@idenflu/idf-ui-react public declarations',
     contracts: Object.fromEntries(aliases.map((alias, index) => [names[index], Object.fromEntries(
       checker.getPropertiesOfType(checker.getTypeAtLocation(alias))
@@ -199,9 +244,67 @@ ${names.map((name, index) => `type Contract${index}${name.includes('<T>') ? '<T>
         .map(symbol => [symbol.name, {
           type: render(checker.getTypeOfSymbolAtLocation(symbol, alias)),
           optional: Boolean(symbol.flags & ts.SymbolFlags.Optional),
+          ...(documented.includes(names[index]) ? documentation(names[index], symbol) : {}),
         }]),
     )])),
   };
+  if (leaks.length) throw new Error(`TSDoc shown in the API tables names internal types that users cannot import: ${leaks.join(', ')}. Describe the values instead.`);
+  return metadata;
+}
+
+/** Comments wrap at 80 columns; the table and the metadata keep one line per paragraph. */
+export function normalizeDocText(text) {
+  return text.split(/\n\s*\n/).map(paragraph => paragraph.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean).join('\n\n');
+}
+
+// Props a component declares in the package, as opposed to the native HTML and React
+// attributes it inherits. A Pick contract must list each of them; a prop that is deliberately
+// left out of the reference tables needs an entry here with the reason.
+export const contractExclusions = {};
+
+/** Own props of every Pick contract's base type that the contract does not list. */
+export function collectMissingOwnProperties({entryPath = resolve(packageRoot, 'dist/index.d.ts'), definitions = contracts, exclusions = contractExclusions} = {}) {
+  const picks = Object.entries(definitions).flatMap(([name, text]) => {
+    const file = ts.createSourceFile('contract.ts', `type C = ${text};`, ts.ScriptTarget.Latest, true);
+    const type = file.statements[0].type;
+    return ts.isTypeReferenceNode(type) && type.typeName.getText(file) === 'Pick' && type.typeArguments?.length === 2
+      ? [[name, type.typeArguments[0].getText(file)]]
+      : [];
+  });
+  const probePath = resolve(siteRoot, 'dist/__api_own_probe__.tsx');
+  const source = `import type { ComponentProps } from 'react';
+import * as UI from '@idenflu/idf-ui-react';
+${picks.map(([name, base], index) => `type Base${index}${name.includes('<T>') ? '<T>' : ''} = ${base};`).join('\n')}`;
+  const options = {
+    strict: true, noEmit: true, skipLibCheck: true,
+    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler, jsx: ts.JsxEmit.ReactJSX,
+    types: [], esModuleInterop: true, baseUrl: packageRoot,
+    paths: {...publicTypePaths, '@idenflu/idf-ui-react': [entryPath]},
+  };
+  const host = ts.createCompilerHost(options);
+  const original = host.getSourceFile.bind(host);
+  host.getSourceFile = (file, languageVersion, ...args) => file === probePath
+    ? ts.createSourceFile(file, source, languageVersion, true, ts.ScriptKind.TSX)
+    : original(file, languageVersion, ...args);
+  const program = ts.createProgram([probePath], options, host);
+  const checker = program.getTypeChecker();
+  const probe = program.getSourceFile(probePath);
+  const contractsMetadata = collectPublicAPI({entryPath, definitions}).contracts;
+  const missing = [];
+  probe.statements.filter(ts.isTypeAliasDeclaration).forEach((alias, index) => {
+    const [name] = picks[index];
+    for (const symbol of checker.getPropertiesOfType(checker.getTypeAtLocation(alias))) {
+      const own = symbol.declarations?.some(declaration => !declaration.getSourceFile().fileName.includes('/node_modules/'));
+      if (!own || Object.hasOwn(contractsMetadata[name], symbol.name) || exclusions[name]?.[symbol.name]) continue;
+      missing.push(`${name}.${symbol.name}`);
+    }
+  });
+  return missing.sort();
+}
+
+export function validateContractCompleteness(missing) {
+  if (missing.length) throw new Error(`Public API contracts omit props the components declare. Add them to the contract and the reference tables, or to contractExclusions with a reason: ${missing.join(', ')}`);
 }
 
 const serialize = metadata => `${JSON.stringify(metadata, null, 2)}\n`;
@@ -220,15 +323,50 @@ function firstMetadataDifference(expected, actual, path = 'metadata') {
   return `${path}: expected ${JSON.stringify(expected) ?? 'undefined'}; actual ${JSON.stringify(actual) ?? 'undefined'}`;
 }
 
+/**
+ * Every contract property whose generated entry differs, as Contract.prop (fields), so a
+ * stale file names each component and prop rather than only the first JSON path.
+ */
+export function metadataDifferences(expected, actual) {
+  const differences = [];
+  for (const key of new Set([...Object.keys(expected ?? {}), ...Object.keys(actual ?? {})])) {
+    if (key !== 'contracts' && JSON.stringify(expected?.[key]) !== JSON.stringify(actual?.[key])) differences.push(key);
+  }
+  const expectedContracts = expected?.contracts ?? {}, actualContracts = actual?.contracts ?? {};
+  for (const contract of new Set([...Object.keys(expectedContracts), ...Object.keys(actualContracts)])) {
+    const left = expectedContracts[contract], right = actualContracts[contract];
+    if (!left || !right) {
+      differences.push(`${contract} (${left ? 'missing from the generated file' : 'no longer public'})`);
+      continue;
+    }
+    for (const property of new Set([...Object.keys(left), ...Object.keys(right)])) {
+      if (!left[property] || !right[property]) {
+        differences.push(`${contract}.${property} (${left[property] ? 'missing from the generated file' : 'no longer public'})`);
+        continue;
+      }
+      const fields = [...new Set([...Object.keys(left[property]), ...Object.keys(right[property])])]
+        .filter(field => JSON.stringify(left[property][field]) !== JSON.stringify(right[property][field]));
+      if (fields.length) differences.push(`${contract}.${property} (${fields.join(', ')})`);
+    }
+    if (!differences.some(item => item.startsWith(`${contract}.`)) && Object.keys(left).join('\0') !== Object.keys(right).join('\0')) differences.push(`${contract} (property order)`);
+  }
+  return differences;
+}
+
+const listDifferences = (expected, actual) => {
+  const differences = metadataDifferences(expected, actual);
+  return differences.length > 20 ? `${differences.slice(0, 20).join(', ')} and ${differences.length - 20} more` : differences.join(', ');
+};
+
 export function assertMetadataCurrent(expected, actual) {
   if (serialize(expected) !== serialize(actual)) {
-    throw new Error(`Public API table metadata is stale. Build the React declarations, then run npm run docs:api and review the diff.\nFirst difference at ${firstMetadataDifference(expected, actual)}.`);
+    throw new Error(`Public API table metadata is stale: ${listDifferences(expected, actual)}. Build the React declarations, then run npm run docs:api and review the diff.\nFirst difference at ${firstMetadataDifference(expected, actual)}.`);
   }
 }
 
 export function assertDeclarationsCurrent(source, declarations) {
   if (serialize(source) !== serialize(declarations)) {
-    throw new Error('Public declarations do not match the source exports. Build the React package before checking or generating API documentation.');
+    throw new Error(`Public declarations do not match the source exports: ${listDifferences(source, declarations)}. Build the React package before checking or generating API documentation.`);
   }
 }
 
@@ -292,6 +430,14 @@ export function validateAPIDocument(source, metadata, fileName = 'api-reference.
   let tables = 0;
   let properties = 0;
   const documented = new Map();
+  const editorial = new Map();
+  const add = (map, name, property) => {
+    if (!map.has(name)) map.set(name, new Set());
+    map.get(name).add(property);
+  };
+  const missingReason = entry => entry.source === 'inherited' ? 'because React declares it'
+    : entry.source === 'package' ? 'because its declaration has no comment'
+      : 'because its contract does not read TSDoc';
   function visit(node) {
     if (ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)) {
       const attrs = node.attributes.properties.filter(ts.isJsxAttribute);
@@ -308,13 +454,24 @@ export function validateAPIDocument(source, metadata, fileName = 'api-reference.
         if (!rows?.initializer || !ts.isJsxExpression(rows.initializer)) fail(node, 'API tables must pass explicit rows.');
         for (const row of array(rows.initializer.expression)) {
           const cells = array(row);
-          if (cells.length !== 3 || !ts.isStringLiteral(cells[0])) fail(row, 'API property rows must contain [name, default, description]; types come from public declarations.');
-          for (const property of cells[0].text.split('/').map(name => name.trim())) {
+          if (![1, 3].includes(cells.length) || !ts.isStringLiteral(cells[0])) fail(row, 'API property rows must contain [name] to read its TSDoc or [name, default, description]; types come from public declarations.');
+          const fromSource = cells.length === 1;
+          const propertyNames = cells[0].text.split('/').map(name => name.trim());
+          if (fromSource && propertyNames.length > 1) fail(cells[0], `A row that reads TSDoc names one property so that each prop keeps its own description: ${cells[0].text}.`);
+          for (const property of propertyNames) {
             const matching = contractNames.filter(name => Object.hasOwn(metadata.contracts[name], property));
             if (!matching.length) fail(cells[0], `Unknown property ${property} in ${contractNames.join(' / ')}.`);
+            if (fromSource) {
+              const entries = matching.map(name => metadata.contracts[name][property]);
+              const undocumented = matching.filter(name => !metadata.contracts[name][property].description);
+              if (undocumented.length) fail(cells[0], `${undocumented.map(name => `${name}.${property}`).join(', ')} has no TSDoc description ${missingReason(metadata.contracts[undocumented[0]][property])}. Write [name, default, description] instead.`);
+              if (new Set(entries.map(entry => JSON.stringify([entry.description, entry.defaultValue ?? null, entry.optional]))).size > 1) {
+                fail(cells[0], `${matching.join(' / ')}.${property}: the TSDoc descriptions or defaults differ. Use the same comment in each declaration or document the prop in separate tables.`);
+              }
+            }
             for (const name of matching) {
-              if (!documented.has(name)) documented.set(name, new Set());
-              documented.get(name).add(property);
+              add(documented, name, property);
+              if (!fromSource) add(editorial, name, property);
             }
             properties++;
           }
@@ -325,7 +482,48 @@ export function validateAPIDocument(source, metadata, fileName = 'api-reference.
     ts.forEachChild(node, visit);
   }
   visit(file);
-  return {tables, properties, documented};
+  return {tables, properties, documented, editorial};
+}
+
+/**
+ * Package-declared props of source-documented contracts need a TSDoc summary and an
+ * explicit @defaultValue, and their rows must read them instead of repeating them.
+ * Inherited props and descriptionExceptions keep their editorial rows.
+ */
+export function validateSourceDocumentation(metadata, editorial, exceptions = descriptionExceptions) {
+  const missing = [], missingDefaults = [], requiredDefaults = [], repeated = [], unusedExceptions = [];
+  let described = 0, inherited = 0, excepted = 0;
+  for (const [contract, properties] of Object.entries(metadata.contracts)) {
+    for (const [property, entry] of Object.entries(properties)) {
+      const name = `${contract}.${property}`;
+      if (entry.source === 'inherited') inherited++;
+      if (entry.source !== 'package') continue;
+      if (exceptions[contract]?.[property]) {
+        if (editorial.get(contract)?.has(property)) excepted++;
+        else unusedExceptions.push(`${name} (the table reads its TSDoc)`);
+        continue;
+      }
+      if (!entry.description) missing.push(name);
+      else described++;
+      if (entry.optional && entry.defaultValue === undefined) missingDefaults.push(name);
+      if (!entry.optional && entry.defaultValue !== undefined) requiredDefaults.push(name);
+      if (editorial.get(contract)?.has(property)) repeated.push(name);
+    }
+  }
+  for (const [contract, properties] of Object.entries(exceptions)) {
+    for (const property of Object.keys(properties)) {
+      if (metadata.contracts[contract]?.[property]?.source !== 'package') unusedExceptions.push(`${contract}.${property} (not a package prop of a source-documented contract)`);
+    }
+  }
+  const problems = [
+    missing.length && `Missing TSDoc descriptions. Add a comment, or a descriptionExceptions entry with the reason: ${missing.join(', ')}`,
+    missingDefaults.length && `Missing @defaultValue. Write the condition when the default depends on context: ${missingDefaults.join(', ')}`,
+    requiredDefaults.length && `Required props cannot declare @defaultValue: ${requiredDefaults.join(', ')}`,
+    repeated.length && `Table rows repeat descriptions that live in TSDoc. Use [name] so the table reads the comment: ${repeated.join(', ')}`,
+    unusedExceptions.length && `Unused descriptionExceptions entries: ${unusedExceptions.join(', ')}`,
+  ].filter(Boolean);
+  if (problems.length) throw new Error(problems.join('\n'));
+  return {described, inherited, excepted};
 }
 
 export async function checkAPIDocuments({write = false} = {}) {
@@ -335,6 +533,7 @@ export async function checkAPIDocuments({write = false} = {}) {
   let tables = 0;
   let properties = 0;
   const documented = new Map();
+  const editorial = new Map();
   const sharedPath = resolve(siteRoot, 'pages/components/field-api-table.tsx');
   const sharedSources = new Map([[sharedPath, await readFile(sharedPath, 'utf8')]]);
   for (const file of apiDocumentFiles) {
@@ -342,20 +541,24 @@ export async function checkAPIDocuments({write = false} = {}) {
     if (!result.tables) throw new Error(`${file} has no public API tables.`);
     tables += result.tables;
     properties += result.properties;
-    for (const [name, properties] of result.documented) {
-      if (!documented.has(name)) documented.set(name, new Set());
-      for (const property of properties) documented.get(name).add(property);
+    for (const [target, source] of [[documented, result.documented], [editorial, result.editorial]]) {
+      for (const [name, properties] of source) {
+        if (!target.has(name)) target.set(name, new Set());
+        for (const property of properties) target.get(name).add(property);
+      }
     }
   }
   validateAPICoverage(metadata, documented);
+  const sources = validateSourceDocumentation(metadata, editorial);
+  validateContractCompleteness(collectMissingOwnProperties());
   if (write) await writeFile(apiMetadataPath, serialize(metadata));
-  return {tables, properties};
+  return {tables, properties, ...sources};
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const result = await checkAPIDocuments({write: process.argv.includes('--write')});
-    console.log(`Public API documentation: ${result.tables} tables, ${result.properties} property references checked. Defaults and descriptions remain editorial content.`);
+    console.log(`Public API documentation: ${result.tables} tables, ${result.properties} property references checked. TSDoc supplies ${result.described} descriptions and defaults for ${sourceDocumentedContracts.join(', ')}; their ${result.inherited} inherited props, ${result.excepted} exceptions and the other contracts use table text.`);
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

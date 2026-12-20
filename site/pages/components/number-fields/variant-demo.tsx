@@ -1,3 +1,4 @@
+import * as React from "react";
 import { CodeBlock, Grid, NumberField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 
@@ -6,16 +7,43 @@ const variants = [
   { variant: "fill", title: "채움 · fill", suffix: "채움" },
 ] as const;
 
-const code = `import { NumberField } from '@idenflu/idf-ui-react';
+const discountError = (value: string | null) =>
+  value !== null && Number(value) > 100 ? "100 이하로 입력해주세요." : undefined;
+
+const code = `import { useState } from 'react';
+import { NumberField } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
 export function FillNumberFieldsExample() {
+  // 확정된 값으로 오류를 다시 계산하므로 100 이하로 고치면 오류가 사라집니다.
+  const [discount, setDiscount] = useState<string | null>('120');
+  const discountError = discount !== null && Number(discount) > 100
+    ? '100 이하로 입력해주세요.'
+    : undefined;
   return <>
     <NumberField label="재고 · 채움" variant="fill" unit="개" />
     <NumberField label="좌석 · 채움" variant="fill" defaultValue="5" min="0" max="5" unit="석"
       helperText="최대 5석까지 입력할 수 있습니다." />
+    <NumberField label="할인율 · 채움" variant="fill" defaultValue="120" unit="%"
+      error={discountError} onValueChange={setDiscount} />
   </>;
 }`;
+
+// The error follows the committed value: correcting it to 100 or less clears the message,
+// outline and aria-invalid together, and committing a larger value shows them again.
+function DiscountField({ variant, suffix }: Pick<(typeof variants)[number], "variant" | "suffix">) {
+  const [discount, setDiscount] = React.useState<string | null>("120");
+  return (
+    <NumberField
+      label={`할인율 · ${suffix}`}
+      variant={variant}
+      defaultValue="120"
+      unit="%"
+      error={discountError(discount)}
+      onValueChange={setDiscount}
+    />
+  );
+}
 
 export function NumberFieldVariantDemo() {
   return (
@@ -26,8 +54,8 @@ export function NumberFieldVariantDemo() {
     >
       <Grid
         columns={{ base: 1, sm: 2 }}
-        rowGap={6}
-        columnGap={8}
+        rowGap={24}
+        columnGap={32}
         alignItems="start"
         className="site-field-grid"
       >
@@ -44,13 +72,7 @@ export function NumberFieldVariantDemo() {
               unit="석"
               helperText="최대 5석까지 입력할 수 있습니다."
             />
-            <NumberField
-              label={`할인율 · ${suffix}`}
-              variant={variant}
-              defaultValue="120"
-              unit="%"
-              error="100 이하로 입력해주세요."
-            />
+            <DiscountField variant={variant} suffix={suffix} />
             <NumberField
               label={`배송비 · ${suffix}`}
               variant={variant}

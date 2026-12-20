@@ -58,13 +58,26 @@
     &
       :is(
         .idsSelect-trigger,
-        .idsSelect-trigger .idsSelect-chevron,
         .idsSelect-prefixIcon,
         .idsSelect-optionIcon,
         .idsSelect-searchInput,
         .idsSelect-inlineTrigger
       ) {
       color: var(--text-readonly);
+    }
+
+    /*
+     * 목록을 열거나 선택을 지울 수 없으므로 펼침 화살표와 태그 지우기 버튼을 그리지 않는다.
+     * 트리거의 값은 시작 정렬이라 화살표 자리를 값 영역으로 돌려준다. 태그형의 열기
+     * 버튼은 라벨 연결과 포커스를 맡으므로 상자를 남기고 화살표만 감춘다.
+     */
+    & > .idsSelect-trigger > .idsSelect-chevron,
+    & > .idsSelect-inlineControl > .idsSelect-inlineClear {
+      display: none;
+    }
+
+    & .idsSelect-inlineTrigger > .idsSelect-chevron {
+      visibility: hidden;
     }
 
     & .idsSelect-searchInput::placeholder {
@@ -98,10 +111,10 @@
 
 .idsSelect-trigger,
 .idsSelect-inlineControl {
-  --_select-border: var(--field-border, var(--control-border));
+  --_select-border: var(--field-border, var(--_field-border));
   --_select-hover-border: var(
     --field-border-hover,
-    var(--control-border-hover)
+    var(--_field-border-hover)
   );
   --_select-focus: var(--focus);
 
@@ -112,7 +125,7 @@
   border: 1px solid var(--_select-border);
   border-radius: var(--control-radius);
   background: var(--field-bg, var(--surface-raised));
-  transition: border-color var(--motion-fast, 120ms) var(--motion-easing, ease);
+  transition: border-color var(--motion-fast) var(--motion-easing);
 }
 
 .idsSelect-trigger[aria-invalid="true"],
@@ -169,7 +182,7 @@
       content: "";
       position: absolute;
       inset: -1px;
-      z-index: 1;
+      z-index: var(--z-focus);
       border-radius: inherit;
       box-shadow: inset 0 0 0 2px var(--_select-focus);
       pointer-events: none;
@@ -289,7 +302,7 @@
   position: absolute;
   top: calc(100% + 6px);
   left: 0;
-  z-index: var(--z-dropdown, 10);
+  z-index: var(--z-dropdown);
   min-width: 100%;
   width: max-content;
   max-width: min(320px, var(--popup-available-width, calc(100vw - 24px)));

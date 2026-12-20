@@ -11,9 +11,10 @@ export interface ToastProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: "default" | "fill";
   icon?: React.ReactNode;
   action?: React.ReactNode;
-  onDismiss?: () => void;
+  /** Shows a close button that calls this handler. */
+  onClose?: () => void;
   /** Accessible name of the close button. Defaults to the LocaleProvider text, "알림 닫기". */
-  dismissLabel?: string;
+  closeLabel?: string;
 }
 
 const toastClasses = cva("idsToast-root", {
@@ -31,18 +32,21 @@ const toastClasses = cva("idsToast-root", {
   },
 });
 
-export const Toast = ({
+export const Toast = React.forwardRef<
+  HTMLDivElement,
+  ToastProps
+>(function Toast({
   children,
   severity = "info",
   variant = "default",
   icon,
   action,
-  onDismiss,
-  dismissLabel,
+  onClose,
+  closeLabel,
   className,
   role,
   ...props
-}: ToastProps) => {
+}, ref) {
   const { toast: text } = useLocale().messages;
   const indicator =
     icon === undefined ? <Icon name={feedbackIconNames[severity]} /> : icon;
@@ -51,6 +55,7 @@ export const Toast = ({
     <div
       aria-atomic="true"
       {...props}
+      ref={ref}
       role={role || (severity === "danger" ? "alert" : "status")}
       className={toastClasses({ severity, variant, className })}
     >
@@ -61,15 +66,15 @@ export const Toast = ({
       )}
       <p className="idsToast-message">{children}</p>
       {action && <div className="idsToast-action">{action}</div>}
-      {onDismiss && (
+      {onClose && (
         <IconButton
           className="idsToast-dismiss"
-          label={dismissLabel ?? text.dismiss}
-          onClick={onDismiss}
+          label={closeLabel ?? text.dismiss}
+          onClick={onClose}
         >
           <XIcon />
         </IconButton>
       )}
     </div>
   );
-};
+});

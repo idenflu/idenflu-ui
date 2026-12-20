@@ -1,21 +1,27 @@
+/*
+ * Public hooks (--chip-background, --chip-border, --chip-border-hover,
+ * --chip-text, --chip-pressed-background, --chip-padding-inline and
+ * --chip-font-size) are only read, so a value on the chip or on an ancestor
+ * area replaces the default.
+ */
 .idsChip-root {
-  --chip-padding-inline: var(--space-02, 8px);
-  --chip-font-size: calc(var(--font-size-body, 0.875rem) - 1px);
+  --_chip-padding-inline: var(--chip-padding-inline, var(--space-02, 8px));
+  --_chip-font-size: var(--chip-font-size, calc(var(--font-size-body, 0.875rem) - 1px));
 
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-02, 8px);
   max-width: 100%;
-  min-height: var(--chip-min-height);
+  min-height: var(--_chip-min-height);
   padding-block: 0;
   border: 0;
   border-radius: var(--control-radius);
-  background: var(--chip-background);
-  box-shadow: inset 0 0 0 1px var(--chip-border);
-  color: var(--chip-text);
+  background: var(--_chip-background);
+  box-shadow: inset 0 0 0 1px var(--_chip-border);
+  color: var(--_chip-text);
   cursor: pointer;
-  line-height: min(1.25em, calc(var(--chip-min-height) - 2px));
+  line-height: min(1.25em, calc(var(--_chip-min-height) - 2px));
   overflow-wrap: anywhere;
 
   &:focus-visible {
@@ -30,17 +36,17 @@
   }
 
   &:where(button):hover:enabled:not([aria-pressed="true"]) {
-    --chip-border: var(--chip-border-hover);
+    --_chip-border: var(--_chip-border-hover);
   }
 
   &[aria-pressed="true"] {
-    --chip-border: var(--chip-pressed-background);
-    --chip-background: var(--chip-pressed-background);
-    --chip-text: var(--text-on-color);
+    --_chip-border: var(--_chip-pressed-background);
+    --_chip-background: var(--_chip-pressed-background);
+    --_chip-text: var(--text-on-color);
 
     &:is(.idsChip-neutral) {
-      --chip-border: var(--primary);
-      --chip-text: var(--primary);
+      --_chip-border: var(--primary);
+      --_chip-text: var(--primary);
     }
 
     /*
@@ -64,8 +70,8 @@
 
   &:disabled,
   &[aria-disabled="true"] {
-    --chip-background: var(--surface-disabled);
-    --chip-border: var(--border-disabled);
+    --_chip-background: var(--surface-disabled);
+    --_chip-border: var(--border-disabled);
     color: var(--text-disabled);
     cursor: not-allowed;
   }
@@ -79,8 +85,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  block-size: max(16px, calc(var(--chip-min-height) - 4px));
-  inline-size: max(16px, calc(var(--chip-min-height) - 4px));
+  block-size: max(16px, calc(var(--_chip-min-height) - 4px));
+  inline-size: max(16px, calc(var(--_chip-min-height) - 4px));
   padding: 0;
   border: 0;
   border-radius: 999px;
@@ -113,8 +119,8 @@
     &::before {
       content: "";
       position: absolute;
-      inset-block: calc((100% - var(--chip-min-height)) / 2);
-      inset-inline: calc((100% - max(24px, var(--chip-min-height))) / 2);
+      inset-block: calc((100% - var(--_chip-min-height)) / 2);
+      inset-inline: calc((100% - max(24px, var(--_chip-min-height))) / 2);
     }
   }
 }
@@ -123,76 +129,82 @@
   cursor: default;
 }
 
-.idsChip-rounded {
+.idsChip-pill {
   border-radius: 999px;
 }
 
 /* Size */
 
 .idsChip-root[data-size="sm"] {
-  --chip-min-height: 20px;
-  padding-inline: calc(var(--chip-padding-inline) - 2px);
-  font-size: calc(var(--chip-font-size) - 1px);
+  --_chip-min-height: 20px;
+  padding-inline: calc(var(--_chip-padding-inline) - 2px);
+  font-size: calc(var(--_chip-font-size) - 1px);
 }
 
 .idsChip-root[data-size="md"] {
-  --chip-min-height: 24px;
-  padding-inline: var(--chip-padding-inline);
-  font-size: var(--chip-font-size);
+  --_chip-min-height: 24px;
+  padding-inline: var(--_chip-padding-inline);
+  font-size: var(--_chip-font-size);
 }
 
 .idsChip-root[data-size="lg"] {
-  --chip-min-height: 28px;
-  padding-inline: calc(var(--chip-padding-inline) + 2px);
-  font-size: var(--chip-font-size);
+  --_chip-min-height: 28px;
+  padding-inline: calc(var(--_chip-padding-inline) + 2px);
+  font-size: var(--_chip-font-size);
 }
 
 /* colors */
 
 .idsChip-neutral {
-  --chip-border: var(--border);
-  --chip-border-hover: var(--border-hover);
-  --chip-background: transparent;
-  --chip-text: var(--text);
-  --chip-pressed-background: var(--primary-lightest);
+  --_chip-border: var(--chip-border, var(--border));
+  --_chip-border-hover: var(--chip-border-hover, var(--border-hover));
+  --_chip-background: var(--chip-background, transparent);
+  --_chip-text: var(--chip-text, var(--text));
+  --_chip-pressed-background: var(
+    --chip-pressed-background,
+    var(--primary-lightest)
+  );
 }
 
 .idsChip-primary {
-  --chip-border: var(--primary-lighter);
-  --chip-border-hover: var(--primary);
-  --chip-background: var(--primary-lightest);
-  --chip-text: var(--primary);
-  --chip-pressed-background: var(--primary);
+  --_chip-border: var(--chip-border, var(--primary-lighter));
+  --_chip-border-hover: var(--chip-border-hover, var(--primary));
+  --_chip-background: var(--chip-background, var(--primary-lightest));
+  --_chip-text: var(--chip-text, var(--primary));
+  --_chip-pressed-background: var(--chip-pressed-background, var(--primary));
 }
 
 .idsChip-secondary {
-  --chip-border: var(--border-strong);
-  --chip-border-hover: var(--secondary-darkest);
-  --chip-background: var(--secondary);
-  --chip-text: var(--text);
-  --chip-pressed-background: var(--secondary-darkest);
+  --_chip-border: var(--chip-border, var(--border-strong));
+  --_chip-border-hover: var(--chip-border-hover, var(--secondary-darkest));
+  --_chip-background: var(--chip-background, var(--secondary));
+  --_chip-text: var(--chip-text, var(--text));
+  --_chip-pressed-background: var(
+    --chip-pressed-background,
+    var(--secondary-darkest)
+  );
 }
 
 .idsChip-success {
-  --chip-border: var(--success-lighter);
-  --chip-border-hover: var(--success);
-  --chip-background: var(--success-lightest);
-  --chip-text: var(--success);
-  --chip-pressed-background: var(--success);
+  --_chip-border: var(--chip-border, var(--success-lighter));
+  --_chip-border-hover: var(--chip-border-hover, var(--success));
+  --_chip-background: var(--chip-background, var(--success-lightest));
+  --_chip-text: var(--chip-text, var(--success));
+  --_chip-pressed-background: var(--chip-pressed-background, var(--success));
 }
 
 .idsChip-warning {
-  --chip-border: var(--warning-lighter);
-  --chip-border-hover: var(--warning);
-  --chip-background: var(--warning-lightest);
-  --chip-text: var(--warning);
-  --chip-pressed-background: var(--warning);
+  --_chip-border: var(--chip-border, var(--warning-lighter));
+  --_chip-border-hover: var(--chip-border-hover, var(--warning));
+  --_chip-background: var(--chip-background, var(--warning-lightest));
+  --_chip-text: var(--chip-text, var(--warning));
+  --_chip-pressed-background: var(--chip-pressed-background, var(--warning));
 }
 
 .idsChip-danger {
-  --chip-border: var(--danger-lighter);
-  --chip-border-hover: var(--danger);
-  --chip-background: var(--danger-lightest);
-  --chip-text: var(--danger);
-  --chip-pressed-background: var(--danger);
+  --_chip-border: var(--chip-border, var(--danger-lighter));
+  --_chip-border-hover: var(--chip-border-hover, var(--danger));
+  --_chip-background: var(--chip-background, var(--danger-lightest));
+  --_chip-text: var(--chip-text, var(--danger));
+  --_chip-pressed-background: var(--chip-pressed-background, var(--danger));
 }

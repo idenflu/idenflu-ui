@@ -5,7 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { componentStyleFiles, documentStyles } from './styles.mjs';
 import { browserAliases, packageModules, packageRequire, packageRoot, siteRoot as site } from './runtime.mjs';
 import { createCompleteExamples } from './complete-examples.mjs';
-import { checkCompleteExamples } from './check-complete-examples.mjs';
+import { readDesignPrinciples } from './design-principles.mjs';
+import { generateTokenUsages } from './token-usages.mjs';
+import { checkCompleteExamples, checkExampleClasses } from './check-complete-examples.mjs';
 import { collectInlineExamples } from './inline-examples.mjs';
 const { build } = packageRequire('esbuild');
 const { JSDOM } = packageRequire('jsdom');
@@ -39,6 +41,10 @@ export async function buildSite(destination = resolve(system, 'docs-dist'), { ha
   const routes = JSON.parse(await readFile(resolve(site, 'routes.json'), 'utf8'));
   if (routes[0]?.route !== 'overview' || new Set(routes.map(item => item.route)).size !== routes.length) throw new Error('문서 경로 목록을 확인해주세요.');
   await mkdir(metadata, { recursive: true });
+  const usage = await generateTokenUsages();
+  await writeFile(resolve(metadata, 'token-usages.json'), JSON.stringify(usage));
+  await writeFile(resolve(metadata, 'token-names.json'), JSON.stringify(Object.keys(usage.tokens)));
+  await writeFile(resolve(metadata, 'design-principles.json'), JSON.stringify(await readDesignPrinciples(), null, 2));
   await writeFile(resolve(metadata, 'routes.json'), JSON.stringify(routes, null, 2));
   await writeFile(resolve(metadata, 'navigation.json'), JSON.stringify(routes.map(item => item.route), null, 2));
   const sprite = new JSDOM(await readFile(resolve(packageAssets, 'icons/icons.svg'), 'utf8'), { contentType: 'image/svg+xml' });
@@ -48,9 +54,11 @@ export async function buildSite(destination = resolve(system, 'docs-dist'), { ha
   const examples=await createCompleteExamples();
   // Inline copy code in pages is checked with the generated examples against the public types.
   checkCompleteExamples({ ...examples, ...await collectInlineExamples() });
+  checkExampleClasses(examples);
   await writeFile(resolve(metadata, 'complete-examples.json'), JSON.stringify(examples, null, 2));
   const result = await build({
-    entryPoints: [resolve(site, 'app.tsx')], outfile: 'app.js', bundle: true, write: false,
+    entryPoints: [resolve(site, 'app.tsx')], outdir: destination, bundle: true, write: false,
+    splitting: true, chunkNames: 'part-[hash]',
     format: 'esm', target: 'es2020', minify: hashed,
     nodePaths: [packageModules],
     // Documentation consumes the same public build as an installed application.
@@ -73,7 +81,11 @@ export async function buildSite(destination = resolve(system, 'docs-dist'), { ha
   await mkdir(destination, { recursive: true });
   await writeFile(resolve(destination, 'THIRD_PARTY_NOTICES.txt'), [packageNotices, ...documentNotices].join('\n\n-----\n\n'));
   const files = {};
-  for (const [name, extension, content] of [['app', 'js', result.outputFiles[0].text], ['components', 'css', components], ['docs', 'css', docs]]) {
+  const app = result.outputFiles.find(file => file.path === resolve(destination, 'app.js'));
+  for (const file of result.outputFiles) {
+    if (file !== app) await writeFile(file.path, file.contents);
+  }
+  for (const [name, extension, content] of [['app', 'js', app.text], ['components', 'css', components], ['docs', 'css', docs]]) {
     const hash = hashed ? '.' + createHash('sha256').update(content).digest('hex').slice(0, 12) : '';
     files[name] = `${name}${hash}.${extension}`;
     await writeFile(resolve(destination, files[name]), content);

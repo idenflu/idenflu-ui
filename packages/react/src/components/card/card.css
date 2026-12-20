@@ -1,7 +1,19 @@
 .idsCard-root {
   padding: var(--space-06);
   border: 1px solid var(--border);
-  border-radius: 0;
+  border-radius: var(--control-radius);
+  background: var(--surface-raised);
+}
+
+.idsCard-fill {
+  --_field-border: var(--_field-border-on-surface);
+
+  border-color: transparent;
+  background: var(--surface);
+}
+
+.idsCard-fill:where([data-theme="dark"]),
+:where([data-theme="dark"]) .idsCard-fill {
   background: var(--surface-raised);
 }
 

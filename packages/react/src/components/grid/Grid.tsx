@@ -4,7 +4,8 @@ import { cva } from "class-variance-authority";
 
 export type GridBreakpoint = "base" | "sm" | "md" | "lg" | "xl";
 export type ResponsiveValue<T> = T | Partial<Record<GridBreakpoint, T>>;
-export type GridSpacing = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 10 | 12;
+/** Same basis as Box gap: numbers are pixels, strings are any CSS length. */
+export type GridGap = number | string;
 export type GridAlignment = "start" | "center" | "end" | "stretch" | "baseline";
 export type GridJustification = Exclude<GridAlignment, "baseline">;
 
@@ -21,10 +22,13 @@ export interface GridProps
     > {
   /** Equal-width columns. Responsive values carry forward to larger breakpoints. */
   columns?: ResponsiveValue<number>;
-  /** Spacing token number, not pixels. 6 is 24px at the default space unit. */
-  gap?: ResponsiveValue<GridSpacing>;
-  rowGap?: ResponsiveValue<GridSpacing>;
-  columnGap?: ResponsiveValue<GridSpacing>;
+  /**
+   * Numbers are pixels and strings are CSS lengths, as in Box.
+   * Defaults to var(--space-06), 24px at the default space unit.
+   */
+  gap?: ResponsiveValue<GridGap>;
+  rowGap?: ResponsiveValue<GridGap>;
+  columnGap?: ResponsiveValue<GridGap>;
   alignItems?: ResponsiveValue<GridAlignment>;
   justifyItems?: ResponsiveValue<GridJustification>;
 }
@@ -72,14 +76,16 @@ const variables = <T,>(
 
 const integer = (value: number) =>
   Number.isFinite(value) && value > 0 ? Math.floor(value) || 1 : 1;
-const spacing = (value: GridSpacing) =>
-  value === 0 ? "0px" : `var(--space-${String(value).padStart(2, "0")})`;
+// Every breakpoint is written so a nested Grid never inherits its parent's gaps.
+const defaultGap = "var(--space-06)";
+const length = (value: GridGap) =>
+  typeof value === "number" ? `${value}px` : value;
 
 /** Layout only: preserves DOM reading order and adds no interactive grid role. */
 export const Grid = React.forwardRef<HTMLDivElement, GridProps>(function Grid(
   {
     columns = 1,
-    gap = 6,
+    gap = defaultGap,
     rowGap,
     columnGap,
     alignItems = "stretch",
@@ -90,9 +96,9 @@ export const Grid = React.forwardRef<HTMLDivElement, GridProps>(function Grid(
   },
   ref
 ) {
-  const gaps = resolve<GridSpacing>(gap, 6);
-  const rows = resolve<GridSpacing | undefined>(rowGap, undefined);
-  const columnsGap = resolve<GridSpacing | undefined>(columnGap, undefined);
+  const gaps = resolve<GridGap>(gap, defaultGap);
+  const rows = resolve<GridGap | undefined>(rowGap, undefined);
+  const columnsGap = resolve<GridGap | undefined>(columnGap, undefined);
   const boxStyle = extractBoxStyles(props);
   return (
     <div
@@ -104,12 +110,12 @@ export const Grid = React.forwardRef<HTMLDivElement, GridProps>(function Grid(
         ...variables(
           "row-gap",
           rows.map((value, index) => value ?? gaps[index]),
-          spacing
+          length
         ),
         ...variables(
           "column-gap",
           columnsGap.map((value, index) => value ?? gaps[index]),
-          spacing
+          length
         ),
         ...variables("align", resolve(alignItems, "stretch"), (value) => value),
         ...variables(

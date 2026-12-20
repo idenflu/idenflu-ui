@@ -2,8 +2,13 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { type Size } from "../../shared/types";
 
+/**
+ * info marks ongoing, in-review and informational states and keeps the blue
+ * status steps. primary follows the brand steps for explicit brand emphasis.
+ */
 export type BadgeColor =
   | "neutral"
+  | "info"
   | "primary"
   | "success"
   | "warning"
@@ -25,7 +30,8 @@ type BadgeContentProps = {
   dot?: false;
   children?: React.ReactNode;
   variant?: BadgeVariant;
-  rounded?: boolean;
+  /** rounded follows --control-radius; pill rounds both ends. Defaults to rounded. */
+  shape?: "rounded" | "pill";
 };
 
 export type BadgeProps = BadgeSpanProps & {
@@ -36,7 +42,7 @@ export type BadgeProps = BadgeSpanProps & {
   max?: number;
 } & (
     | BadgeContentProps
-    | { dot: true; children?: never; variant?: never; rounded?: never }
+    | { dot: true; children?: never; variant?: never; shape?: never }
   );
 
 const badgeContent = (children: React.ReactNode, max: number | undefined) => {
@@ -57,34 +63,39 @@ const badgeClasses = cva("idsBadge-root", {
   variants: {
     color: {
       neutral: "idsBadge-neutral",
+      info: "idsBadge-info",
       primary: "idsBadge-primary",
       success: "idsBadge-success",
       warning: "idsBadge-warning",
       danger: "idsBadge-danger",
     },
     variant: { default: "idsBadge-default", fill: "idsBadge-fill" },
-    rounded: { true: "idsBadge-rounded", false: null },
+    shape: { rounded: null, pill: "idsBadge-pill" },
     dot: { true: "idsBadge-dot", false: null },
   },
 });
 
-export const Badge = ({
+export const Badge = React.forwardRef<
+  HTMLSpanElement,
+  BadgeProps
+>(function Badge({
   size,
   color = "neutral",
   variant = "default",
-  rounded = false,
+  shape = "rounded",
   dot = false,
   max,
   children,
   className,
   ...props
-}: BadgeProps) => {
+}, ref) {
   const spanProps = Object.fromEntries(
     Object.entries(props).filter(([name]) => !/^on[A-Z]/.test(name))
   );
   return (
     <span
       {...spanProps}
+      ref={ref}
       tabIndex={undefined}
       contentEditable={undefined}
       draggable={undefined}
@@ -93,7 +104,7 @@ export const Badge = ({
       className={badgeClasses({
         color,
         variant: dot ? null : variant,
-        rounded: !dot && rounded,
+        shape: dot ? null : shape,
         dot,
         className,
       })}
@@ -101,4 +112,4 @@ export const Badge = ({
       {dot ? null : badgeContent(children, max)}
     </span>
   );
-};
+});

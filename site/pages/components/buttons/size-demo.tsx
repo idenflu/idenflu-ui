@@ -32,7 +32,7 @@ export const ButtonSizeDemos = () => {
           </Box>
         ))}
       </Box>
-      <CodeBlock
+      <CodeBlock aria-label="크기와 너비 코드"
         code={`<Button size="sm">
   <PlusIcon />
   추가

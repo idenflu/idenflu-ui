@@ -1,8 +1,8 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from 'react';
-import { Table, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, Alert, Button, DatePicker, Dialog, DialogTitle, DialogContent, DialogActions, Drawer, DrawerTitle, DrawerContent, DrawerActions, Icon, Select, Switch, TextArea, TextField, type DrawerSide, type DrawerSize } from '@idenflu/idf-ui-react';
+import { Table, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, Alert, Button, CodeBlock, DatePicker, Dialog, DialogTitle, DialogContent, DialogActions, Drawer, DrawerTitle, DrawerContent, DrawerActions, Icon, Select, Switch, TextArea, TextField, type DrawerSide, type DrawerSize } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
-import { APIReference } from "./api-reference";
+import { APIReference, KeyboardReference } from "./api-reference";
 
 const sides = [{value:'right', label:'오른쪽'}, {value:'left', label:'왼쪽'}, {value:'top', label:'위쪽'}, {value:'bottom', label:'아래쪽'}] as const;
 const sizes = [{value:'sm', label:'SM · 320px'}, {value:'md', label:'MD · 480px'}, {value:'lg', label:'LG · 640px'}, {value:560, label:'사용자 지정 · 560px'}, {value:'full', label:'전체 화면'}] as const;
@@ -55,6 +55,7 @@ function PlacementDrawer() {
       <DrawerContent><div className="site-drawer-form"><Alert>목록의 맥락을 유지하면서 상세 정보나 보조 작업을 제공합니다.</Alert><p>간단한 필터는 작은 패널에, 상세 편집은 넓은 패널에 배치하세요. 전체 화면에서도 닫기 버튼과 하단 동작은 계속 사용할 수 있습니다.</p></div></DrawerContent>
       <DrawerActions><Button onClick={() => setOpen(false)}>확인</Button></DrawerActions>
     </Drawer>
+    <CodeBlock code={placementUsage} language="tsx" copy aria-label="위치와 크기 예제 코드" />
   </Section>;
 }
 
@@ -80,12 +81,18 @@ function LongContentDrawer() {
         <DialogActions><Button variant="outline" onClick={() => setConfirmOpen(false)}>돌아가기</Button><Button onClick={() => { setConfirmOpen(false); setMessage('알림 설정을 적용했습니다.'); }}>적용</Button></DialogActions>
       </Dialog>
     </Drawer>
+    <CodeBlock code={nestedUsage} language="tsx" copy aria-label="긴 본문과 중첩 확인 예제 코드" />
   </Section>;
 }
 
 export function DrawerDemos() {
   return <><SettingsDrawer /><PlacementDrawer /><LongContentDrawer />
     <Section title="사용 기준" description="열기·닫기는 open과 onOpenChange로 제어합니다. 제목과 설명을 접근성 속성으로 연결하고, 본문 폼과 하단 제출 버튼은 form 속성으로 연결합니다.">
+      <ul>
+        <li>목록이나 화면의 맥락을 유지하면서 상세 정보를 보거나 여러 항목을 편집할 때 Drawer를 사용합니다.</li>
+        <li>짧은 확인이나 되돌리기 어려운 결정은 화면 가운데의 Dialog로 묻습니다. Drawer 안에서 다시 확인할 때도 Dialog를 겹쳐 엽니다.</li>
+        <li>트리거 옆에서 몇 가지 설정만 바꾸고 다른 화면 조작도 계속할 수 있어야 한다면 Popover를 사용합니다.</li>
+      </ul>
       <Table scrollLabel="Drawer 사용 기준"><TableHeader><TableRow><TableHeaderCell scope="col">속성</TableHeaderCell><TableHeaderCell scope="col">기본값</TableHeaderCell><TableHeaderCell scope="col">설명</TableHeaderCell></TableRow></TableHeader><TableBody>
         <TableRow><TableHeaderCell scope="row"><code>side</code></TableHeaderCell><TableCell>right</TableCell><TableCell>right · left · top · bottom</TableCell></TableRow>
         <TableRow><TableHeaderCell scope="row"><code>size</code></TableHeaderCell><TableCell>md · 480px</TableCell><TableCell>sm · md · lg · full 또는 픽셀 숫자</TableCell></TableRow>
@@ -94,6 +101,7 @@ export function DrawerDemos() {
       <p className="site-caption">열린 동안 배경 스크롤과 포커스 이동을 제한하고 닫으면 실행 버튼으로 돌아갑니다. Escape는 가장 위의 팝업부터 닫습니다. 움직임 줄이기 설정에서는 등장 애니메이션을 생략합니다.</p>
     </Section>
     <APIReference />
+    <KeyboardReference />
   </>;
 }
 
@@ -137,6 +145,69 @@ export function DrawerExample() {
         <Button variant="outline" onClick={() => setOpen(false)}>취소</Button>
         <Button type="submit" form={formId} disabled={!draft.trim()}>저장</Button>
       </DrawerActions>
+    </Drawer>
+  </>;
+}`;
+
+const placementUsage = `import { useState } from 'react';
+import { Button, Drawer, DrawerTitle, DrawerContent, DrawerActions } from '@idenflu/idf-ui-react';
+
+export function DrawerPlacementExample() {
+  const [open, setOpen] = useState(false);
+  return <>
+    <Button variant="outline" onClick={() => setOpen(true)}>패널 미리보기</Button>
+    {/* side: right · left · top · bottom
+        size: 좌우 패널은 너비, 위아래 패널은 높이입니다. sm 320px · md 480px · lg 640px · full 또는 픽셀 숫자 */}
+    <Drawer side="left" size={560} variant="divided" open={open} onOpenChange={setOpen}>
+      <header>
+        <DrawerTitle>왼쪽 패널</DrawerTitle>
+      </header>
+      <DrawerContent>
+        <p>화면보다 크면 화면 안에 맞춥니다.</p>
+      </DrawerContent>
+      <DrawerActions>
+        <Button onClick={() => setOpen(false)}>확인</Button>
+      </DrawerActions>
+    </Drawer>
+  </>;
+}`;
+
+const nestedUsage = `import { useState } from 'react';
+import { Button, Dialog, DialogTitle, DialogContent, DialogActions, Drawer, DrawerTitle, DrawerContent, DrawerActions, Switch } from '@idenflu/idf-ui-react';
+
+export function NotificationDrawerExample() {
+  const [open, setOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [message, setMessage] = useState('');
+  return <>
+    <Button variant="outline" onClick={() => setOpen(true)}>알림 설정 열기</Button>
+    <p role="status">{message}</p>
+    {/* 배경을 눌러도 닫지 않고, 닫기 버튼이나 Escape로 닫습니다. */}
+    <Drawer size="lg" variant="divided" closeOnBackdrop={false} open={open} onOpenChange={setOpen}>
+      <header>
+        <DrawerTitle>알림 설정</DrawerTitle>
+      </header>
+      {/* 긴 목록은 DrawerContent 안에서 스크롤합니다. */}
+      <DrawerContent>
+        <Switch label="프로젝트 변경 알림" defaultChecked />
+        <Switch label="댓글과 멘션 알림" defaultChecked />
+        <Switch label="주간 요약" />
+      </DrawerContent>
+      <DrawerActions>
+        <Button variant="outline" onClick={() => setOpen(false)}>닫기</Button>
+        <Button onClick={() => setConfirmOpen(true)}>설정 적용</Button>
+      </DrawerActions>
+      {/* Drawer 안에서 연 Dialog는 Escape로 먼저 닫히고, 패널의 입력값은 유지됩니다. */}
+      <Dialog variant="divided" open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <DialogTitle>알림 설정 적용</DialogTitle>
+        <DialogContent>
+          <p>선택한 알림 설정을 적용할까요?</p>
+        </DialogContent>
+        <DialogActions>
+          <Button variant="outline" onClick={() => setConfirmOpen(false)}>돌아가기</Button>
+          <Button onClick={() => { setConfirmOpen(false); setMessage('설정을 적용했습니다.'); }}>적용</Button>
+        </DialogActions>
+      </Dialog>
     </Drawer>
   </>;
 }`;

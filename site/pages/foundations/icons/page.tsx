@@ -1,3 +1,4 @@
+import { RelatedLinks } from "../foundation-parts";
 import * as React from "react";
 import { Button, Dialog, Icon, Segmented, TextField, type IconName } from "@idenflu/idf-ui-react";
 import * as generatedIcons from "@idenflu/idf-ui-react/icons";
@@ -31,13 +32,13 @@ export function IconExample() {
     <Badge><Icon name="star" />소유자</Badge>
     <Badge color="success"><Icon name="shield-check" />접근 허용</Badge>
     <Badge color="danger"><Icon name="shield-off" />접근 거부</Badge>
-    <Badge color="primary"><Icon name="circle-dot" />진행 중</Badge>
+    <Badge color="info"><Icon name="circle-dot" />진행 중</Badge>
     <Badge color="danger" variant="fill"><Icon name="x-circle" />오류</Badge>
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
       <Icon name="columns" size={20} />
       <span>표시 열</span>
     </div>
-    <Button variant="outline" aria-pressed="true"><Icon name="bookmark" />북마크됨</Button>
+    <Button variant="default" aria-pressed="true"><Icon name="bookmark" />북마크</Button>
     <TextField label="프로젝트 검색" prefix={<Icon name="search" />} prefixDecorative />
   </>;
 }`;
@@ -207,9 +208,16 @@ export function IconsPage() {
         description="name 기반 Icon과 개별 아이콘 컴포넌트를 사용할 수 있습니다."
       >
         <h3>Icon</h3>
-        <CodeContent code={iconUsage} />
+        <CodeContent code={iconUsage} label="Icon 사용 예시 코드" />
         <h3>개별 아이콘 컴포넌트</h3>
-        <CodeContent code={componentIconExample} />
+        <CodeContent code={componentIconExample} label="개별 아이콘 컴포넌트 예시 코드" />
+      </Section>
+      <Section id="icons-related" title="관련 기준">
+        <RelatedLinks items={[
+          { href: "#/foundations/sizes", title: "Sizes", text: "버튼 높이와 아이콘 크기를 비교합니다." },
+          { href: "#/foundations/states", title: "Interaction states", text: "아이콘 버튼의 상태를 구분합니다." },
+          { href: "#/foundations/tokens?section=token-web-react-text", title: "Design Tokens", text: "아이콘이 따르는 글자색을 확인합니다." },
+        ]} />
       </Section>
     </>
   );

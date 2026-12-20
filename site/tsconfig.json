@@ -32,6 +32,9 @@
       ],
       "@idenflu/idf-ui-react/package.json": [
         "../packages/react/package.json"
+      ],
+      "@idenflu/idf-ui-react/tokens.json": [
+        "../packages/react/dist/tokens.json"
       ]
     },
     "typeRoots": ["../packages/react/node_modules/@types"]

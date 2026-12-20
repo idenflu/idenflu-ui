@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Button, type ButtonProps } from "../button/Button";
-import { Tooltip } from "../tooltip/Tooltip";
+import { Tooltip, type TooltipProps } from "../tooltip/Tooltip";
 import { cva } from "class-variance-authority";
 
 export interface IconButtonProps
@@ -13,7 +13,7 @@ export interface IconButtonProps
   children: React.ReactNode;
   /** Optional tooltip content. Pass false to omit it. */
   tooltip?: React.ReactNode | false;
-  tooltipPosition?: "top" | "bottom" | "left" | "right";
+  tooltipPlacement?: TooltipProps["placement"];
   /** Delay in milliseconds before showing the tooltip on pointer enter. */
   tooltipEnterDelay?: number;
   /** Delay in milliseconds before hiding the tooltip on pointer leave. */
@@ -26,7 +26,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
     {
       label,
       tooltip,
-      tooltipPosition,
+      tooltipPlacement,
       tooltipEnterDelay,
       tooltipLeaveDelay,
       variant = "ghost",
@@ -58,7 +58,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
     return (
       <Tooltip
         content={tooltip}
-        position={tooltipPosition}
+        placement={tooltipPlacement}
         enterDelay={tooltipEnterDelay}
         leaveDelay={tooltipLeaveDelay}
       >

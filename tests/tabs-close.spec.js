@@ -21,7 +21,7 @@ const bundle = buildSync({
         const label = orientation === 'vertical' ? '세로 작업' : '열린 작업';
         return h(Tabs, {
           label, orientation, value, onValueChange:setValue,
-          onTabClose:key => { window.closedTabs.push(label + ':' + key); setItems(list => list.filter(item => item !== key)); },
+          onClose:key => { window.closedTabs.push(label + ':' + key); setItems(list => list.filter(item => item !== key)); },
           items:items.map(item => ({value:item, label:item, closable:item !== '대시보드', disabled:item === '비활성', content:h('p', null, item + ' 화면')})),
         });
       }

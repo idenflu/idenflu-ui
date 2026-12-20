@@ -1,6 +1,26 @@
 import * as React from "react";
 import { Grid, Button, Spinner, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
+import { RelatedLinks, tokenHref } from "../foundation-parts";
+import { StateComparison } from "./comparison";
+
+// Preview classes in site.css paint each state from the values the component resolves for
+// real interaction, so the previews follow the theme, the color settings and every button
+// variant, and leave other buttons' behavior unchanged.
+const buttonStates = [
+  { label: "기본", state: "" },
+  { label: "호버", state: "site-state-preview-hover" },
+  { label: "눌림", state: "site-state-preview-pressed" },
+  { label: "포커스", state: "site-state-preview-focus" },
+] as const;
+
+const related = [
+  { href: "#/components/buttons?section=button-states-title", title: "Buttons 상태", text: "실제 버튼에서 호버·눌림·포커스와 비활성·처리 중 확인" },
+  { href: "#/components/text-fields?section=text-fields-api-title", title: "Text fields API", text: "error와 aria-invalid로 오류 상태 연결" },
+  { href: "#/foundations/colors", title: "Colors", text: "주요 동작, 포커스, 오류 색의 테마별 값" },
+  { href: tokenHref("--focus") ?? "#/foundations/tokens", title: "Design Tokens", text: "--focus의 토큰 상세" },
+  { href: "#/customization?section=customization-app-title", title: "Customization", text: "앱 전체의 포커스 색과 버튼 변수 바꾸기" },
+] as const;
 
 export function StateDemos() {
   const [feedback, setFeedback] = React.useState("");
@@ -16,16 +36,11 @@ export function StateDemos() {
       >
         <Grid
           columns={{ base: 1, sm: 3 }}
-          gap={6}
+          gap={24}
           alignItems="start"
           className="site-size-grid"
         >
-          {[
-            { label: "기본", state: "" },
-            { label: "호버", state: "is-hovered" },
-            { label: "눌림", state: "is-pressed" },
-            { label: "포커스", state: "is-focused" },
-          ].map((item) => (
+          {buttonStates.map((item) => (
             <div
               className="site-example site-stack"
               key={item.label}
@@ -70,8 +85,8 @@ export function StateDemos() {
       >
         <Grid
           columns={{ base: 1, sm: 2 }}
-          rowGap={6}
-          columnGap={8}
+          rowGap={24}
+          columnGap={32}
           alignItems="start"
           className="site-field-grid"
         >
@@ -88,7 +103,7 @@ export function StateDemos() {
           <TextField
             label="포커스"
             defaultValue="김민수"
-            className="is-focused"
+            classNames={{ input: "site-state-preview-focus" }}
             helperText="키보드 포커스의 외곽선을 미리 보여줍니다."
           />
           <TextField
@@ -121,6 +136,10 @@ export function StateDemos() {
             helperText="조작과 폼 제출에서 제외됩니다."
           />
         </Grid>
+      </Section>
+      <StateComparison />
+      <Section id="states-related" title="관련 기준">
+        <RelatedLinks items={related} />
       </Section>
     </>
   );

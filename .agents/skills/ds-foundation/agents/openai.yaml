@@ -1,0 +1,4 @@
+interface:
+  display_name: "디자인 시스템 토큰 설계"
+  short_description: "색상·글꼴·간격 토큰의 역할과 테마별 영향, 앱 호환성을 검토합니다"
+  default_prompt: "$ds-foundation Button과 TextField의 높이와 글자 크기를 조정할 때 공통 토큰과 앱 재정의에 미치는 영향을 검토해줘."

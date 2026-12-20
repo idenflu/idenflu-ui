@@ -1,0 +1,118 @@
+{
+  "samples": {
+    "button": {
+      "allowance": 300,
+      "gzip": 5600,
+      "deferredGzip": 0,
+      "modules": {
+        "@idenflu/idf-ui-react/dist/index.js": 19442,
+        "class-variance-authority": 642,
+        "clsx": 362
+      },
+      "classes": [
+        "idsButton",
+        "idsControl",
+        "idsSpinner"
+      ]
+    },
+    "form": {
+      "allowance": 500,
+      "gzip": 16197,
+      "deferredGzip": 0,
+      "modules": {
+        "@idenflu/idf-ui-react/dist/chunk-*.js": 16398,
+        "@idenflu/idf-ui-react/dist/index.js": 46007,
+        "class-variance-authority": 642,
+        "clsx": 362
+      },
+      "classes": [
+        "idsBadge",
+        "idsButton",
+        "idsChip",
+        "idsControl",
+        "idsField",
+        "idsIcon",
+        "idsSelect",
+        "idsSelection",
+        "idsSpinner"
+      ]
+    },
+    "data-grid": {
+      "allowance": 1000,
+      "gzip": 46023,
+      "deferredGzip": 0,
+      "modules": {
+        "@idenflu/idf-ui-react/dist/chunk-*.js": 16398,
+        "@idenflu/idf-ui-react/dist/index.js": 103838,
+        "@tanstack/react-virtual": 1900,
+        "@tanstack/virtual-core": 32804,
+        "class-variance-authority": 642,
+        "clsx": 362
+      },
+      "classes": [
+        "idsBadge",
+        "idsButton",
+        "idsChip",
+        "idsControl",
+        "idsDataGrid",
+        "idsField",
+        "idsIcon",
+        "idsIconButton",
+        "idsPagination",
+        "idsPopover",
+        "idsSelect",
+        "idsSelection",
+        "idsSpinner",
+        "idsTable",
+        "idsTooltip"
+      ]
+    },
+    "code-block": {
+      "allowance": 1000,
+      "gzip": 54488,
+      "deferredGzip": 0,
+      "modules": {
+        "@idenflu/idf-ui-react/dist/highlight-code.js": 142305,
+        "@idenflu/idf-ui-react/dist/index.js": 22418,
+        "class-variance-authority": 642,
+        "clsx": 362
+      },
+      "classes": [
+        "idsButton",
+        "idsCodeBlock",
+        "idsControl",
+        "idsIcon",
+        "idsSpinner"
+      ]
+    },
+    "code-block-route": {
+      "allowance": 1000,
+      "gzip": 54621,
+      "deferredGzip": 128,
+      "modules": {
+        "@idenflu/idf-ui-react/dist/highlight-code.js": 142305,
+        "@idenflu/idf-ui-react/dist/index.js": 22418,
+        "class-variance-authority": 642,
+        "clsx": 362
+      },
+      "classes": [
+        "idsButton",
+        "idsCodeBlock",
+        "idsControl",
+        "idsIcon",
+        "idsSpinner"
+      ]
+    },
+    "styles": {
+      "allowance": 1000,
+      "gzip": 29972,
+      "deferredGzip": 0,
+      "fonts": {
+        "count": 1,
+        "bytes": 2057688
+      },
+      "modules": {},
+      "classes": []
+    }
+  }
+}

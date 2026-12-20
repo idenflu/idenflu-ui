@@ -1,0 +1,282 @@
+import * as React from "react";
+import { Button, CodeBlock, Grid, Select, TextField } from "@idenflu/idf-ui-react";
+import { Section } from "../../../components/Section";
+
+const entry = `// main.tsx: 패키지 스타일을 먼저, 앱 CSS를 마지막에 불러옵니다.
+import '@idenflu/idf-ui-react/styles.css';
+import './app.css';`;
+
+const appCss = `/* app.css */
+:root {
+  --control-radius: 4px;
+  --focus: #6d28d9;
+}
+
+[data-theme="dark"] {
+  --focus: #c4b5fd;
+}`;
+
+const appCode = `import { Button, TextField } from '@idenflu/idf-ui-react';
+
+// app.css의 :root 값이 앱의 모든 컨트롤에 적용되므로 컴포넌트 코드는 그대로 둡니다.
+export function AccountForm() {
+  return (
+    <form>
+      <TextField label="이메일" defaultValue="haneul@example.com" />
+      <Button type="submit">저장</Button>
+    </form>
+  );
+}`;
+
+const areaCss = `/* app.css: 이 요소 안의 컨트롤만 낮아집니다. */
+.compactFilter {
+  --control-base-height: 32px;
+}`;
+
+const areaCode = `import { Button, Select, TextField } from '@idenflu/idf-ui-react';
+
+export function ProjectFilter() {
+  return (
+    <div className="compactFilter">
+      <TextField label="검색어" />
+      <Select
+        label="상태"
+        defaultValue="all"
+        options={[
+          { value: 'all', label: '전체' },
+          { value: 'done', label: '완료' },
+        ]}
+      />
+      <Button>검색</Button>
+    </div>
+  );
+}`;
+
+const componentCss = `/* app.css: className을 지정한 Button 하나만 바뀝니다. */
+.brandButton {
+  --button-bg: #6d28d9;
+  --button-bg-hover: #5b21b6;
+  --button-bg-pressed: #4c1d95;
+  --button-text: #ffffff;
+}`;
+
+const componentCode = `import { Button } from '@idenflu/idf-ui-react';
+
+export function PublishActions() {
+  return (
+    <>
+      <Button className="brandButton">게시하기</Button>
+      <Button variant="outline">미리보기</Button>
+    </>
+  );
+}`;
+
+const elementCss = `/* app.css: classNames.trigger를 받은 트리거만 바뀝니다. */
+.teamTrigger {
+  --control-radius: 12px;
+}`;
+
+const elementCode = `import { Select } from '@idenflu/idf-ui-react';
+
+export function TeamSelect() {
+  return (
+    <Select
+      label="담당 팀"
+      classNames={{ trigger: 'teamTrigger' }}
+      defaultValue="design"
+      options={[
+        { value: 'design', label: '디자인' },
+        { value: 'development', label: '개발' },
+      ]}
+    />
+  );
+}`;
+
+// The preview applies the copied declarations to its own box instead of the docs site root,
+// so only the example on the right changes and the rest of this page keeps its styles.
+const appPreviewCss = appCss
+  .replace(/\[data-theme="dark"\]/g, '[data-theme="dark"] .customization-app-preview')
+  .replace(/:root/g, ".customization-app-preview");
+
+const statusOptions = [
+  { value: "all", label: "전체" },
+  { value: "done", label: "완료" },
+];
+const teamOptions = [
+  { value: "design", label: "디자인" },
+  { value: "development", label: "개발" },
+];
+
+function Comparison({
+  scope,
+  customLabel,
+  children,
+}: {
+  scope: string;
+  customLabel: string;
+  children: (custom: boolean) => React.ReactNode;
+}) {
+  return (
+    <Grid columns={{ base: 1, sm: 2 }} gap="var(--space-06)" alignItems="start" data-customization={scope}>
+      <section className="site-example" data-scope="default" aria-label={`${customLabel}: 기본 모양`}>
+        <h3 className="site-example-title">기본 모양</h3>
+        {children(false)}
+      </section>
+      <section className="site-example" data-scope="custom" aria-label={`${customLabel}: 재정의 적용`}>
+        <h3 className="site-example-title">재정의 적용 · {customLabel}</h3>
+        {children(true)}
+      </section>
+    </Grid>
+  );
+}
+
+function ScopeCode({ css, code, name }: { css: string; code: string; name: string }) {
+  return (
+    <div className="site-stack">
+      <CodeBlock code={css} language="css" copy aria-label={`${name} CSS 코드`} />
+      <CodeBlock code={code} language="tsx" copy maxHeight={480} aria-label={`${name} React 코드`} />
+    </div>
+  );
+}
+
+function ApiLinks({ items }: { items: readonly { href: string; label: string }[] }) {
+  return (
+    <p className="site-caption">
+      관련 API:{" "}
+      {items.map((item, index) => (
+        <React.Fragment key={item.href}>
+          {index > 0 && " · "}
+          <a href={item.href}>{item.label}</a>
+        </React.Fragment>
+      ))}
+    </p>
+  );
+}
+
+export function CustomizationPage() {
+  return (
+    <>
+      <style>{[appPreviewCss, areaCss, componentCss, elementCss].join("\n\n")}</style>
+      <Section
+        id="customization-order"
+        title="앱 CSS 불러오기 순서"
+        description="재정의는 앱 CSS 한 파일에 모으고 패키지의 styles.css 다음에 불러옵니다. 패키지 규칙과 우선순위가 같으면 나중에 불러온 앱 규칙이 적용됩니다."
+      >
+        <CodeBlock code={entry} language="tsx" copy aria-label="앱 CSS 불러오기 코드" />
+        <p className="site-caption">
+          styles.css를 불러오는 방법은 <a href="#/installation?section=installation-styles-title">Installation의 스타일 불러오기</a>를 따릅니다.
+        </p>
+      </Section>
+      <Section
+        id="customization-precedence"
+        title="우선순위와 변수 상속"
+        description="공개 CSS 변수는 CSS 상속을 따릅니다. 어디에 지정하느냐가 적용 범위를 정합니다."
+      >
+        <ul className="site-install-notes">
+          <li>
+            패키지는 공개 변수를 컴포넌트 요소에 선언하지 않고 기본값과 함께 읽기만 합니다. 따라서 가장 가까운 조상에 지정한 값이 적용되고, 지정한 범위 밖의 컴포넌트는 기본값을 유지합니다.
+          </li>
+          <li>
+            패키지의 색 기본값은 <code>:where()</code>로, 모서리·높이 기본값은 <code>:root</code> 하나로 선언되어 있습니다. 그래서 나중에 불러온 앱의 <code>:root</code>와 <code>[data-theme="dark"]</code> 규칙이 그대로 적용됩니다.
+          </li>
+          <li>
+            앱 전체는 <code>:root</code>, 일부 영역은 그 영역 요소의 클래스, 컴포넌트 하나는 <code>className</code>, 컴포넌트 안의 특정 요소는 <code>classNames</code>에 지정합니다.
+          </li>
+          <li>
+            공개 변수·<code>className</code>·<code>classNames</code>만으로 조정하므로 <code>.ids</code>로 시작하는 내부 클래스 선택자와 <code>!important</code>가 필요하지 않습니다.
+          </li>
+        </ul>
+      </Section>
+      <Section
+        id="customization-app"
+        title="앱 전체: 모서리와 포커스 색"
+        description=':root에 공통 모서리와 포커스 색을, [data-theme="dark"]에 다크 테마의 포커스 색을 지정합니다. 아래 미리보기는 같은 선언을 :root 대신 미리보기 영역에 적용합니다.'
+      >
+        <Comparison scope="app" customLabel=":root">
+          {(custom) => (
+            <div className={custom ? "customization-app-preview site-stack" : "site-stack"}>
+              <TextField label={custom ? "이메일 · 재정의" : "이메일 · 기본"} defaultValue="haneul@example.com" />
+              <div className="site-row">
+                <Button>저장</Button>
+                <Button variant="outline">취소</Button>
+              </div>
+            </div>
+          )}
+        </Comparison>
+        <p className="site-caption">입력이나 버튼으로 Tab을 눌러 이동하면 포커스 링 색을 비교할 수 있습니다.</p>
+        <ScopeCode css={appCss} code={appCode} name="앱 전체" />
+        <ApiLinks
+          items={[
+            { href: "#/foundations/border-radius", label: "Border & Radius" },
+            { href: "#/components/buttons?section=button-api-title", label: "Button API" },
+            { href: "#/components/text-fields?section=text-fields-api-title", label: "Text fields API" },
+          ]}
+        />
+      </Section>
+      <Section
+        id="customization-area"
+        title="영역: 필터 영역의 컨트롤 높이"
+        description="상위 요소의 클래스에 --control-base-height를 지정하면 그 안의 sm·md·lg 높이가 함께 바뀝니다. 영역 밖의 컨트롤은 그대로입니다."
+      >
+        <Comparison scope="area" customLabel=".compactFilter">
+          {(custom) => (
+            <div className={custom ? "compactFilter site-stack" : "site-stack"}>
+              <TextField label={custom ? "검색어 · 필터 영역" : "검색어 · 기본"} />
+              <Select label={custom ? "상태 · 필터 영역" : "상태 · 기본"} defaultValue="all" options={statusOptions} />
+              <div className="site-row">
+                <Button>검색</Button>
+              </div>
+            </div>
+          )}
+        </Comparison>
+        <ScopeCode css={areaCss} code={areaCode} name="영역" />
+        <ApiLinks
+          items={[
+            { href: "#/components/text-fields?section=text-fields-api-title", label: "Text fields API" },
+            { href: "#/components/select?section=select-styles-title", label: "Select 스타일" },
+            { href: "#/foundations/sizes", label: "Sizes" },
+          ]}
+        />
+      </Section>
+      <Section
+        id="customization-component"
+        title="컴포넌트 하나: Button 배경"
+        description="className을 지정한 Button 하나의 기본·호버·눌림 배경을 바꿉니다. --button-bg만 바꾸면 호버·눌림은 기본값을 유지하므로 세 값을 함께 지정합니다."
+      >
+        <Comparison scope="component" customLabel="className">
+          {(custom) => (
+            <div className="site-row">
+              <Button className={custom ? "brandButton" : undefined}>게시하기</Button>
+              <Button variant="outline">미리보기</Button>
+            </div>
+          )}
+        </Comparison>
+        <ScopeCode css={componentCss} code={componentCode} name="컴포넌트 하나" />
+        <ApiLinks items={[{ href: "#/components/buttons?section=button-api-title", label: "Button API와 Button 스타일 토큰" }]} />
+      </Section>
+      <Section
+        id="customization-element"
+        title="내부 요소: Select 트리거 모서리"
+        description="classNames.trigger에 클래스를 지정하면 라벨과 옵션 목록은 그대로 두고 트리거의 모서리만 바뀝니다."
+      >
+        <Comparison scope="element" customLabel="classNames.trigger">
+          {(custom) => (
+            <Select
+              label={custom ? "담당 팀 · 트리거 재정의" : "담당 팀 · 기본"}
+              classNames={custom ? { trigger: "teamTrigger" } : undefined}
+              defaultValue="design"
+              options={teamOptions}
+            />
+          )}
+        </Comparison>
+        <ScopeCode css={elementCss} code={elementCode} name="내부 요소" />
+        <ApiLinks
+          items={[
+            { href: "#/components/select?section=select-props-title", label: "Select 속성(classNames)" },
+            { href: "#/components/select?section=select-styles-title", label: "Select 스타일" },
+          ]}
+        />
+      </Section>
+    </>
+  );
+}

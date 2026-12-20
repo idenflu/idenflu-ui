@@ -12,7 +12,7 @@ test('Segmented has its own document with working selection', {tag:'@mobile'}, a
   await page.goto('/index.html#/components/buttons');
   if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
   const menu = page.getByRole('navigation', {name:'문서 탐색'});
-  await menu.getByRole('link', {name:'Segmented', exact:true}).click();
+  await menu.getByRole('treeitem', {name:'Segmented', exact:true}).click();
   await expect(page.getByRole('heading', {level:1, name:'Segmented'})).toBeVisible();
 
   const views = page.getByRole('group', {name:'보기 방식', exact:true});
@@ -24,7 +24,7 @@ test('Segmented has its own document with working selection', {tag:'@mobile'}, a
   await expect.poll(() => logs).toContain('격자 보기를 선택했습니다.');
   await expect(page.getByRole('group', {name:'조회 기간'}).getByRole('button', {name:'주간'})).toHaveAttribute('aria-pressed', 'true');
   const options = page.locator('#segmented-options');
-  await expect(options.getByRole('region', {name:'tsx 코드', exact:true})).toContainText('<Segmented');
+  await expect(options.getByRole('region', {name:'선택형 버튼 예제 코드', exact:true})).toContainText('<Segmented');
 });
 
 test('Segmented disables the whole group or single options and submits the selected value', {tag:'@mobile'}, async ({page}) => {

@@ -46,6 +46,25 @@ export function prepareFiles(folder, version, changelog) {
   writeFileSync(join(folder, 'CHANGELOG.md'), changelog);
 }
 
+// Package tests are not published, so commits that only change them stay out of the release.
+export const affectsPackage = paths => paths.some(path => path.startsWith(`${packagePath}/`)
+  && !path.startsWith(`${packagePath}/tests/`));
+
+// Release notes and the minimum bump read the same commits that reach package consumers.
+export function packageChanges(commits) {
+  const changes = [];
+  for (const { sha, subject, body, paths } of commits) {
+    if (/^(?:chore|docs)\(release\):|^Merge /.test(subject) || !affectsPackage(paths)) continue;
+    const [, type, breaking, title] = /^(\w+)(?:\([^)]+\))?(!)?:\s*(.+)$/.exec(subject) ?? [];
+    // A wrapped footer continues until a blank line or the next trailer such as Co-Authored-By.
+    const change = /^BREAKING[ -]CHANGE:[ \t]*(.+(?:\n(?![\w-]+:[ \t]).+)*)/m.exec(body)?.[1].split('\n').map(line => line.trim()).join(' ');
+    const category = breaking || change ? '호환성 변경' : type === 'feat' ? '추가'
+      : type === 'fix' ? '수정' : type === 'docs' ? '문서' : '기타';
+    changes.push({ sha, category, label: change || title || subject });
+  }
+  return changes;
+}
+
 export function releaseNotes(commits, memo = '') {
   const groups = new Map(['호환성 변경', '추가', '수정', '문서', '기타'].map(key => [key, []]));
   const seen = new Set();
@@ -57,19 +76,31 @@ export function releaseNotes(commits, memo = '') {
       seen.add(line);
     }
   }
-  for (const { sha, subject, body } of commits) {
-    if (/^(?:chore|docs)\(release\):|^Merge /.test(subject)) continue;
-    const [, type, breaking, title] = /^(\w+)(?:\([^)]+\))?(!)?:\s*(.+)$/.exec(subject) ?? [];
-    // A wrapped footer continues until a blank line or the next trailer such as Co-Authored-By.
-    const change = /^BREAKING[ -]CHANGE:[ \t]*(.+(?:\n(?![\w-]+:[ \t]).+)*)/m.exec(body)?.[1].split('\n').map(line => line.trim()).join(' ');
-    const category = breaking || change ? '호환성 변경' : type === 'feat' ? '추가'
-      : type === 'fix' ? '수정' : type === 'docs' ? '문서' : '기타';
-    const label = change || title || subject;
+  for (const { sha, category, label } of packageChanges(commits)) {
     if (seen.has('- ' + label)) continue;
     groups.get(category).push(`- ${label} (\`${sha.slice(0, 7)}\`)`);
   }
   return [...groups].filter(([, lines]) => lines.length)
     .map(([name, lines]) => `### ${name}\n\n${lines.join('\n')}`).join('\n\n');
+}
+
+const bumps = ['patch', 'minor', 'major'];
+
+// A breaking change raises the minor version while the package is still 0.x.
+export function requiredBump(commits, version) {
+  const categories = new Set(packageChanges(commits).map(change => change.category));
+  if (categories.has('호환성 변경')) return { bump: version.startsWith('0.') ? 'minor' : 'major', reason: '호환성 변경' };
+  if (categories.has('추가')) return { bump: 'minor', reason: '기능 추가' };
+  return { bump: 'patch', reason: '수정·기타 변경' };
+}
+
+export function chooseBump(requested, commits, version) {
+  requireThat(requested === 'auto' || bumps.includes(requested), '버전 유형을 선택하세요.');
+  const { bump, reason } = requiredBump(commits, version);
+  if (requested === 'auto') return bump;
+  requireThat(bumps.indexOf(requested) >= bumps.indexOf(bump),
+    `${reason} 커밋이 있어 \`${bump}\` 이상으로 게시해야 합니다. 선택한 버전 유형은 \`${requested}\`입니다.`);
+  return requested;
 }
 
 export function changelogFor(history, commits, previous, version, first) {

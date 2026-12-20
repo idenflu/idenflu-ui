@@ -1,5 +1,5 @@
 {
-  "name": "idenflu ui",
+  "name": "Idenflu UI",
   "framework": "React",
   "themes": ["light", "dark"],
   "styleEntry": "./styles.css",
@@ -8,6 +8,7 @@
     "url": "http://127.0.0.1:4173/#/"
   },
   "paths": {
+    "principles": "docs/reference/design-principles.md",
     "package": "packages/react/package.json",
     "entry": "packages/react/src/index.ts",
     "components": "packages/react/src/components",
@@ -26,6 +27,8 @@
     "docsGuide": "docs/development/component-documentation.md",
     "consumerGuide": "docs/guides/consumer-guide.md",
     "testing": "docs/development/testing.md",
+    "issueGuide": "docs/development/issue-management.md",
+    "issueTemplates": ".github/ISSUE_TEMPLATE",
     "commitGuide": "docs/development/commit-messages.md"
   },
   "commands": {

@@ -1,0 +1,42 @@
+name: 기능 추가
+type: Feature
+description: 새 컴포넌트, 공개 API 또는 사용자가 새롭게 수행할 작업을 제안합니다.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [기존 이슈](https://github.com/idenflu/idenflu-ui/issues)를 먼저 확인하고 제목에 추가할 기능과 목적을 적어 주세요.
+        [관리 기준](https://github.com/idenflu/idenflu-ui/blob/main/docs/development/issue-management.md)에 따라 사이드바에서 Priority와 Effort를 지정합니다. 권한이 없으면 관리자가 보완합니다.
+  - type: textarea
+    id: background
+    attributes:
+      label: 배경
+      description: 누가 어떤 일을 하려고 하나요? 현재 방법의 한계도 알려 주세요.
+      placeholder: 긴 등록 폼에서 제출 후 오류가 있는 필드를 하나씩 찾기 어렵습니다.
+    validations:
+      required: true
+  - type: textarea
+    id: feature
+    attributes:
+      label: 추가할 기능과 사용 흐름
+      description: 사용자가 수행할 작업과 새로 제공할 동작을 설명해 주세요.
+      placeholder: 폼 상단에서 오류를 모아 보고 항목을 선택하면 해당 필드로 이동합니다.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 적용 범위와 호환성
+      description: 필요한 컴포넌트·API, 함께 바뀌는 문서와 유지할 동작을 적어 주세요.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 완료 기준
+      placeholder: |
+        - [ ] 오류 요약에서 항목을 선택하면 해당 입력칸에 키보드 포커스가 갑니다.
+  - type: textarea
+    id: related
+    attributes:
+      label: 관련 자료와 선행 작업
+      description: 참고할 화면이나 코드, 먼저 해결할 이슈와 이유를 적어 주세요.

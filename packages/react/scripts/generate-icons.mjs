@@ -77,8 +77,6 @@ export function generateIcons(text) {
 }
 
 ` + masks.join('\n') + '\n');
-  const arrow = masks.find(rule => rule.startsWith('.icon-keyboard-arrow-down '));
-  files.set('../../components/icon/icon.css', files.get('../../components/icon/icon.css') + arrow.replace('.icon-keyboard-arrow-down', '.demo-tree summary') + '\n');
   dom.window.close();
   return files;
 }

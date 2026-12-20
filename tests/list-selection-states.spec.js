@@ -451,10 +451,10 @@ test('Table and DataGrid share selected, selected-hover and hover rows across pi
 });
 
 test('app selection colors still reach lists, tables, Segmented and Pagination', {tag:'@theme'}, async ({page}, testInfo) => {
-  // Light apps set the shared roles; dark apps set the selected surface that the dark roles read, as derived Primary colors do.
+  // Apps set the same selected roles in both themes, as derived Primary colors do.
   const appCss = `
     :root:not([data-theme="dark"]) { --surface-selected:rgb(232, 244, 226); --surface-selected-hover:rgb(214, 234, 206); }
-    :root[data-theme="dark"] { --selected-surface:rgb(46, 32, 74); --surface-selected-hover:rgb(64, 44, 104); }
+    :root[data-theme="dark"] { --surface-selected:rgb(46, 32, 74); --surface-selected-hover:rgb(64, 44, 104); }
   `;
   const markup = renderToStaticMarkup(h(React.Fragment, null,
     h(C.SelectableList, {'aria-label':'프로젝트'}, h(C.SelectableListItem, {'aria-current':true}, '현재 프로젝트')),
@@ -517,7 +517,7 @@ test('Segmented and Pagination keep the current value apart from hover and focus
   const t = await tokens(page, ['surface-selected', 'control-bg-hover', 'text-accent', 'border-accent', 'text-disabled']);
   const ring = ' 0px 0px 0px 2px inset';
 
-  // Segmented: the selected item keeps its fill and gains a bottom line; hover and focus look different.
+  // Segmented: the selected chip keeps its fill and gains a 1px accent border; hover and focus look different.
   const period = page.getByRole('group', {name:'조회 기간'});
   const [day, week, month] = ['일간', '주간', '월간'].map(name => period.getByRole('button', {name}));
   await expect(week).toHaveAttribute('aria-pressed', 'true');
@@ -554,8 +554,21 @@ test('Segmented and Pagination keep the current value apart from hover and focus
   await expect(disabledWeek).toBeDisabled();
   await expect.poll(() => surfaceOf(disabledWeek)).toEqual(t['surface-selected']);
   expect(await boxShadow(disabledWeek)).toContain(rgb(t['text-disabled']));
+  const disabledGroup = page.getByRole('group', {name:'비활성 기간'});
+  await expect(disabledGroup).toHaveAttribute('aria-disabled', 'true');
+  await expect.poll(() => disabledGroup.evaluate(element => getComputedStyle(element).backgroundColor))
+    .toEqual(await disabledGroup.evaluate(element => {
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--surface-disabled)';
+      element.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    }));
+  const disabledDay = disabledGroup.getByRole('button', {name:'일간'});
+  await expect(disabledDay).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 
-  // Selecting another value moves the line and the submitted value.
+  // Selecting another value moves the accent border and the submitted value.
   await month.click();
   await expect(month).toHaveAttribute('aria-pressed', 'true');
   expect(await boxShadow(month)).toContain(rgb(t['border-accent']));

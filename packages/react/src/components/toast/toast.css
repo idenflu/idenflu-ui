@@ -2,7 +2,7 @@
   position: fixed;
   right: var(--space-06);
   bottom: var(--space-06);
-  z-index: var(--z-toast, 10);
+  z-index: var(--z-toast);
   display: flex;
   align-items: center;
   gap: var(--space-02);
@@ -13,7 +13,7 @@
   border-left: 2px solid var(--toast-accent);
   background: var(--surface-raised);
   color: var(--text);
-  box-shadow: var(--shadow-popup, 0 4px 16px rgb(0 0 0 / 16%));
+  box-shadow: var(--shadow-toast);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
 
@@ -102,7 +102,7 @@
   position: fixed;
   right: var(--space-06);
   bottom: var(--space-06);
-  z-index: var(--z-toast, 10);
+  z-index: var(--z-toast);
   display: flex;
   flex-direction: column;
   gap: var(--space-02);

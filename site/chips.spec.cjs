@@ -66,7 +66,7 @@ test('all six color cards show fixed, toggle and closable chips', {tag:['@theme'
 test('disabled chips have a separate section and reject interaction', {tag:['@theme','@mobile']}, async ({page}) => {
   await page.goto(url);
   const examples = section(page, '비활성화');
-  const buttons = examples.getByRole('button');
+  const buttons = examples.getByRole('group', {name:'비활성 칩 예제'}).getByRole('button');
   await expect(buttons).toHaveCount(3);
   await expect(examples.getByRole('button', {name:'비활성', exact:true})).toBeDisabled();
   const pressed = examples.getByRole('button', {name:'Pressed 비활성'});
@@ -74,17 +74,17 @@ test('disabled chips have a separate section and reject interaction', {tag:['@th
   await expect(pressed).toHaveAttribute('aria-pressed', 'true');
   const remove = examples.getByRole('button', {name:'비활성 칩 제거'});
   await expect(remove).toBeDisabled();
-  await expect(section(page, '선택 칩').getByRole('button')).toHaveCount(3);
+  await expect(section(page, '선택 칩').getByRole('group', {name:'분야 필터'}).getByRole('button')).toHaveCount(3);
 
-  const lastColor = section(page, '색상').getByRole('button', {name:'위험 칩 제거'});
-  await lastColor.focus();
+  // Tab skips the three disabled chips: the color code is followed by the disabled section's code.
+  await section(page, '색상').getByRole('region', {name:'색상 코드', exact:true}).focus();
   await page.keyboard.press('Tab');
-  await expect(section(page, '사이즈').getByRole('button', {name:'SM', exact:true})).toBeFocused();
+  await expect(examples.getByRole('button', {name:'코드 복사', exact:true})).toBeFocused();
 });
 
-test('rounded chips keep their shape when selected using the keyboard', {tag:'@theme'}, async ({page}) => {
+test('pill chips keep their shape when selected using the keyboard', {tag:'@theme'}, async ({page}) => {
   await page.goto(url);
-  const round = page.getByRole('button',{name:'라운드 선택',exact:true});
+  const round = page.getByRole('button',{name:'알약 선택',exact:true});
   await round.press('Space');
   await expect(round).toHaveAttribute('aria-pressed','true');
   const radius = await round.evaluate(el => ({radius:parseFloat(getComputedStyle(el).borderTopLeftRadius),height:el.getBoundingClientRect().height}));

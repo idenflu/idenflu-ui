@@ -22,7 +22,7 @@ export const inspectionDurationOptions = [
   {value:'30',label:'30분'}, {value:'60',label:'1시간'},
   {value:'90',label:'1시간 30분'}, {value:'120',label:'2시간'},
 ];
-export const inspectionStatusVariant = (status:InspectionStatus) => status==='completed'?'success' as const:status==='in-progress'?'warning' as const:status==='scheduled'?'primary' as const:'neutral' as const;
+export const inspectionStatusVariant = (status:InspectionStatus) => status==='completed'?'success' as const:(status==='in-progress'||status==='scheduled')?'info' as const:'neutral' as const;
 
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 function dateValue(key:string):Date|null {

@@ -33,7 +33,10 @@ const segmentedClasses = cva("idsControl idsSegmented-root", {
   },
 });
 
-export function Segmented({
+export const Segmented = React.forwardRef<
+  HTMLDivElement,
+  SegmentedProps
+>(function Segmented({
   options,
   label,
   value,
@@ -43,13 +46,14 @@ export function Segmented({
   disabled,
   size: sizeProp,
   className,
-}: SegmentedProps) {
+}, ref) {
   const size = useControlSize(sizeProp);
   const initial =
     defaultValue ?? options.find((option) => !option.disabled)?.value ?? "";
   const [current, setCurrent, reset] = useValue(value, initial, onValueChange);
   const root = React.useRef<HTMLDivElement>(null);
   useFormReset(root, reset);
+  React.useImperativeHandle(ref, () => root.current!, []);
 
   return (
     <div
@@ -57,6 +61,7 @@ export function Segmented({
       className={segmentedClasses({ size, className })}
       role="group"
       aria-label={label}
+      aria-disabled={disabled || undefined}
       data-size={size}
     >
       {name && (
@@ -76,4 +81,4 @@ export function Segmented({
       ))}
     </div>
   );
-}
+});

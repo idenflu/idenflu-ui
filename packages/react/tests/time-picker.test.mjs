@@ -2,7 +2,8 @@ import {test,after} from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 
-const dom=new JSDOM('<!doctype html><html><body></body></html>',{url:'http://localhost/',pretendToBeVisual:true});
+// jsdom hides [popover] without implementing showPopover, so show popups as browsers without the Popover API do.
+const dom=new JSDOM('<!doctype html><html><head><style>[popover]{display:block}</style></head><body></body></html>',{url:'http://localhost/',pretendToBeVisual:true});
 for(const name of ['window','document','navigator','HTMLElement','HTMLInputElement','Node','Event','MouseEvent','KeyboardEvent']){
   Object.defineProperty(globalThis,name,{configurable:true,value:dom.window[name]});
 }

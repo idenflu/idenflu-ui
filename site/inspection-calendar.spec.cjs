@@ -50,7 +50,7 @@ async function closeDetail(page) {
 test('equipment navigation opens the calendar and its month and week views follow the selected date',{tag:'@mobile'},async({page,isMobile})=>{
   await page.goto(`${sample}#/projects`);
   if(isMobile)await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();
-  await page.locator('.layout-tree-navigation:visible').getByRole('button',{name:'점검 일정',exact:true}).click();
+  await page.locator('.layout-tree-navigation:visible').getByRole('treeitem',{name:'점검 일정',exact:true}).click();
   await expect(page).toHaveURL(/#\/equipment\/inspections$/);
   await expect(panel(page).getByRole('heading',{level:1,name:'점검 일정',exact:true})).toBeVisible();
   await expect(page.getByRole('navigation',{name:'현재 위치',exact:true})).toContainText('설비 관리');
@@ -230,7 +230,7 @@ test('completing an inspection requires a result and links the updated inspectio
 test('history navigation closes an inspection overlay before another workspace page becomes active',{tag:'@mobile'},async({page,isMobile})=>{
   await page.goto(`${sample}#/projects`);
   if(isMobile)await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();
-  await page.locator('.layout-tree-navigation:visible').getByRole('button',{name:'점검 일정',exact:true}).click();
+  await page.locator('.layout-tree-navigation:visible').getByRole('treeitem',{name:'점검 일정',exact:true}).click();
   await panel(page).getByRole('button',{name:'점검 일정 등록',exact:true}).click();
   await editor(page).getByRole('textbox',{name:'점검 이름',exact:true}).fill('저장하지 않은 점검');
   await page.goBack();

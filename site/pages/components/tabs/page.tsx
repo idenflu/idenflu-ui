@@ -1,9 +1,9 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Button, Icon, Tabs, TextField } from "@idenflu/idf-ui-react";
+import { Button, CodeBlock, Icon, Tabs, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { DetailRows } from "../detail-rows";
-import { APIReference } from "./api-reference";
+import { APIReference, KeyboardReference } from "./api-reference";
 
 export function TabsDemos() {
   const [opened, setOpened] = React.useState(["home", "projects", "draft"]);
@@ -98,6 +98,12 @@ export function TabsDemos() {
             content: <p>{label} 화면입니다.</p>,
           }))}
         />
+        <CodeBlock
+          language="tsx"
+          copy
+          aria-label="가로 스크롤 탭 예제 코드"
+          code={scrollUsage}
+        />
       </Section>
       <Section
         title="세로 탭"
@@ -174,6 +180,12 @@ export function TabsDemos() {
             },
           ]}
         />
+        <CodeBlock
+          language="tsx"
+          copy
+          aria-label="세로 탭 예제 코드"
+          code={verticalUsage}
+        />
       </Section>
       <Section
         title="비활성 탭"
@@ -217,6 +229,12 @@ export function TabsDemos() {
             },
           ]}
         />
+        <CodeBlock
+          language="tsx"
+          copy
+          aria-label="비활성 탭 예제 코드"
+          code={disabledUsage}
+        />
       </Section>
       <Section
         title="아이콘이 있는 탭"
@@ -257,15 +275,21 @@ export function TabsDemos() {
             },
           ]}
         />
+        <CodeBlock
+          language="tsx"
+          copy
+          aria-label="아이콘이 있는 탭 예제 코드"
+          code={iconUsage}
+        />
       </Section>
       <Section
         title="닫을 수 있는 탭"
-        description="items의 closable과 onTabClose를 함께 지정합니다. 닫기 버튼 또는 Delete 키로 닫으면 인접한 탭으로 이동합니다. 탭 전환 중 입력값은 유지됩니다."
+        description="items의 closable과 onClose를 함께 지정합니다. 닫기 버튼 또는 Delete 키로 닫으면 인접한 탭으로 이동합니다. 탭 전환 중 입력값은 유지됩니다."
       >
         <Tabs
           label="열린 작업"
           defaultValue="projects"
-          onTabClose={(value) =>
+          onClose={(value) =>
             setOpened((items) => items.filter((item) => item !== value))
           }
           items={opened.map((value) => ({
@@ -297,11 +321,42 @@ export function TabsDemos() {
         </Button>
         <p className="site-caption">
           React 라벨에는 closeLabel로 닫기 버튼의 이름을 지정하세요.
-          value·onValueChange로 활성 탭을 제어하고, onTabClose에서 items를
+          value·onValueChange로 활성 탭을 제어하고, onClose에서 items를
           갱신합니다.
         </p>
+        <CodeBlock
+          language="tsx"
+          copy
+          aria-label="닫을 수 있는 탭 예제 코드"
+          code={closableUsage}
+        />
+      </Section>
+      <Section
+        id="tabs-usage-guide"
+        numbered={false}
+        title="사용 기준"
+        description="같은 화면 안에서 관련 내용을 나눠 볼 때 Tabs를 사용합니다."
+      >
+        <ul>
+          <li>
+            탭마다 다른 패널을 표시합니다. 같은 목록의 보기 방식이나 필터만
+            바꿀 때는 Segmented를 사용합니다.
+          </li>
+          <li>
+            선택지가 많거나 화면 공간이 좁으면 Select로 고릅니다. 계층이
+            있는 분류는 Tree로 탐색합니다.
+          </li>
+          <li>
+            다른 페이지로 이동하는 메뉴에는 Tabs 대신 링크를 사용합니다.
+          </li>
+          <li>
+            사용할 수 없는 탭은 disabled로 남겨 위치를 유지합니다. 사용자가
+            열고 닫는 작업 탭만 closable과 onClose를 지정합니다.
+          </li>
+        </ul>
       </Section>
       <APIReference />
+      <KeyboardReference />
     </>
   );
 }
@@ -311,31 +366,191 @@ import { Tabs, type TabOption } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
 const items: TabOption[] = [
-  { value: 'general', label: '기본 정보', content: <p>워크스페이스의 기본 정보입니다.</p> },
-  { value: 'notifications', label: '알림', content: <p>이메일과 활동 알림을 설정합니다.</p> },
-  { value: 'security', label: '보안', disabled: true, content: <p>관리자에게 문의하세요.</p> },
+  {
+    value: 'general',
+    label: '기본 정보',
+    content: <p>함께 작업하는 공간의 기본 정보입니다.</p>,
+  },
+  {
+    value: 'notifications',
+    label: '알림',
+    content: <p>중요한 소식만 필요한 곳에서 받아보세요.</p>,
+  },
+  {
+    value: 'security',
+    label: '보안',
+    content: <p>계정의 로그인 방식을 확인할 수 있습니다.</p>,
+  },
 ];
 
 export function TabsExample() {
   const [tab, setTab] = useState('general');
-  return <Tabs label="설정 분류" items={items}
-               value={tab} onValueChange={setTab} />;
-}
+  return (
+    <Tabs label="설정 분류" items={items}
+          value={tab} onValueChange={setTab} />
+  );
+}`;
 
-export function VerticalTabsExample() {
-  return <Tabs label="세로 설정 분류" orientation="vertical" items={items} />;
-}
+const scrollUsage = `import { Box, Tabs, type TabOption } from '@idenflu/idf-ui-react';
+
+const labels = [
+  '전체 프로젝트', '진행 중 프로젝트', '검토 요청', '완료된 프로젝트',
+  '멤버 관리', '워크스페이스 설정', '알림 설정', '프로젝트 검색',
+  '사용자 관리', '역할 및 권한', '설비 모니터링', '시스템 환경 설정',
+  '작업 이력 조회', '활동 기록',
+];
+
+const items: TabOption[] = labels.map((label, index) => ({
+  value: String(index),
+  label,
+  content: <p>{label} 화면입니다.</p>,
+}));
 
 export function ScrollableTabsExample() {
-  const scrollItems: TabOption[] = [
-    '전체 프로젝트', '진행 중 프로젝트', '검토 요청', '완료된 프로젝트',
-    '멤버 관리', '워크스페이스 설정', '알림 설정', '프로젝트 검색',
-    '사용자 관리', '역할 및 권한', '설비 모니터링', '시스템 환경 설정',
-    '작업 이력 조회', '활동 기록',
-  ].map((label, index) => ({
-    value: String(index), label, content: <p>{label} 화면입니다.</p>,
-  }));
-  return <div style={{ width: '100%', minWidth: 0 }}>
-    <Tabs label="가로 스크롤 탭 예제" items={scrollItems} />
-  </div>;
+  return (
+    <Box width="100%" minWidth={0}>
+      <Tabs label="가로 스크롤 탭 예제" items={items} />
+    </Box>
+  );
+}`;
+
+const verticalUsage = `import {
+  Box, Icon, Tabs, TextField, type IconName, type TabOption,
+} from '@idenflu/idf-ui-react';
+
+function IconLabel({ icon, children }: { icon: IconName; children: string }) {
+  return (
+    <Box as="span" display="inline-flex" alignItems="center" gap="var(--space-02)">
+      <Icon name={icon} size={16} />
+      {children}
+    </Box>
+  );
+}
+
+const items: TabOption[] = [
+  {
+    value: 'general',
+    label: <IconLabel icon="settings">기본 정보</IconLabel>,
+    content: <TextField label="워크스페이스 이름" defaultValue="idenflu" />,
+  },
+  {
+    value: 'notifications',
+    label: <IconLabel icon="mail">알림</IconLabel>,
+    content: (
+      <TextField label="알림 받을 이메일" type="email"
+                 defaultValue="team@idenflu.com" />
+    ),
+  },
+  {
+    value: 'security',
+    label: <IconLabel icon="shield-check">보안</IconLabel>,
+    disabled: true,
+    content: <p>보안 설정은 관리자만 변경할 수 있습니다.</p>,
+  },
+  {
+    value: 'members',
+    label: <IconLabel icon="users">멤버</IconLabel>,
+    content: <p>총 12명의 멤버가 함께 작업하고 있습니다.</p>,
+  },
+];
+
+export function VerticalTabsExample() {
+  return (
+    <Tabs label="워크스페이스 세로 설정"
+          orientation="vertical" items={items} />
+  );
+}`;
+
+const disabledUsage = `import { Tabs, type TabOption } from '@idenflu/idf-ui-react';
+
+const items: TabOption[] = [
+  {
+    value: 'active',
+    label: '진행 중 · 3',
+    content: <p>디자인 시스템, 브랜드 가이드, 웹사이트 개선을 작업하고 있습니다.</p>,
+  },
+  {
+    value: 'archived',
+    label: '보관됨',
+    disabled: true,
+    content: <p>보관된 프로젝트는 관리자만 확인할 수 있습니다.</p>,
+  },
+  {
+    value: 'completed',
+    label: '완료 · 2',
+    content: <p>계정 설정과 알림 개선 작업을 완료했습니다.</p>,
+  },
+];
+
+export function DisabledTabsExample() {
+  return <Tabs label="프로젝트 분류" items={items} />;
+}`;
+
+const iconUsage = `import { Box, Icon, Tabs, type IconName, type TabOption } from '@idenflu/idf-ui-react';
+
+function IconLabel({ icon, children }: { icon: IconName; children: string }) {
+  return (
+    <Box as="span" display="inline-flex" alignItems="center" gap="var(--space-02)">
+      <Icon name={icon} size={16} />
+      {children}
+    </Box>
+  );
+}
+
+const items: TabOption[] = [
+  {
+    value: 'list',
+    label: <IconLabel icon="list">목록</IconLabel>,
+    content: <p>목록으로 프로젝트를 확인합니다.</p>,
+  },
+  {
+    value: 'grid',
+    label: <IconLabel icon="grid">격자</IconLabel>,
+    content: <p>격자로 프로젝트를 확인합니다.</p>,
+  },
+  {
+    value: 'calendar',
+    label: <IconLabel icon="calendar">일정</IconLabel>,
+    content: <p>일정별로 프로젝트를 확인합니다.</p>,
+  },
+];
+
+export function IconTabsExample() {
+  return <Tabs label="보기 탭" items={items} />;
+}`;
+
+const closableUsage = `import { useState } from 'react';
+import { Button, Tabs, TextField } from '@idenflu/idf-ui-react';
+
+const labels: Record<string, string> = {
+  home: '홈 (고정)',
+  projects: '프로젝트',
+  draft: '작성 중',
+};
+
+export function ClosableTabsExample() {
+  const [opened, setOpened] = useState(['home', 'projects', 'draft']);
+  return (
+    <>
+      <Tabs
+        label="열린 작업"
+        defaultValue="projects"
+        onClose={(value) =>
+          setOpened((items) => items.filter((item) => item !== value))
+        }
+        items={opened.map((value) => ({
+          value,
+          label: labels[value],
+          closable: value !== 'home',
+          content: value === 'home'
+            ? <p>항상 유지하는 기본 화면입니다.</p>
+            : <TextField label={value === 'projects' ? '프로젝트 검색' : '메모'} />,
+        }))}
+      />
+      <Button variant="outline" size="sm"
+              onClick={() => setOpened(['home', 'projects', 'draft'])}>
+        예시 탭 다시 열기
+      </Button>
+    </>
+  );
 }`;

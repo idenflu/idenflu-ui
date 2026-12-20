@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
-import { KeyboardArrowDownIcon, KeyboardArrowUpIcon } from "../../icons";
+import { KeyboardArrowDownIcon } from "../../icons";
 
 export interface AccordionProps extends React.HTMLAttributes<HTMLDivElement> {}
 
@@ -25,22 +25,17 @@ export const AccordionItem = React.forwardRef<
   HTMLDetailsElement,
   AccordionItemProps
 >(function AccordionItem({ title, children, className, ...props }, ref) {
-  const [isOpen, setIsOpen] = React.useState(false);
-
-  const handleToggle = () => {
-    setIsOpen(!isOpen);
-  };
-
+  // The arrow follows the native open state through CSS, so the caller's onToggle,
+  // open and defaultOpen-like usage all reach <details> unchanged.
   return (
     <details
       {...props}
       ref={ref}
       className={accordionItemClasses({ className })}
-      onToggle={handleToggle}
     >
       <summary className="idsAccordion-header">
         <span className="idsAccordion-title">{title}</span>
-        {isOpen ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
+        <KeyboardArrowDownIcon className="idsAccordion-icon" />
       </summary>
       <div className="idsAccordion-body">{children}</div>
     </details>

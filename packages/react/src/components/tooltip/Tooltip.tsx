@@ -5,8 +5,11 @@ import {
   popupViewport,
   useAnchoredPopup,
 } from "../../shared/popup-position";
+import { useEscapeLayer } from "../../shared/escape-layer";
+import { useValue } from "../../shared/use-value";
+import type { Placement } from "../../shared/types";
 
-type TooltipSide = "top" | "bottom" | "left" | "right";
+type TooltipSide = Extract<Placement, "top" | "bottom" | "left" | "right">;
 const oppositeSide: Record<TooltipSide, TooltipSide> = {
   top: "bottom",
   bottom: "top",
@@ -20,28 +23,51 @@ const tooltipClasses = cva("idsTooltip-root", {
   },
 });
 
-/** Tooltip content is exposed as the trigger's accessible description. */
-export const Tooltip = ({
-  content,
-  children,
-  position: placement = "top",
-  enterDelay = 0,
-  leaveDelay = 0,
-}: {
+export interface TooltipProps {
   content: React.ReactNode;
-  position?: TooltipSide;
+  /** Preferred side of the trigger. The tooltip flips to the opposite side when only that side has room. */
+  placement?: TooltipSide;
   enterDelay?: number;
   leaveDelay?: number;
+  /** Shows the tooltip while true. Leave it out to let hover and focus control it. */
+  open?: boolean;
+  /** Initial state when open is left out. Defaults to false. */
+  defaultOpen?: boolean;
+  /** Called when hover, focus, a click or Escape shows or hides the tooltip. */
+  onOpenChange?: (open: boolean) => void;
   children: React.ReactElement<{ "aria-describedby"?: string }>;
-}) => {
+}
+
+/** Tooltip content is exposed as the trigger's accessible description. ref is the wrapper span. */
+export const Tooltip = React.forwardRef<
+  HTMLSpanElement,
+  TooltipProps
+>(function Tooltip({
+  content,
+  children,
+  placement = "top",
+  enterDelay = 0,
+  leaveDelay = 0,
+  open: controlledOpen,
+  defaultOpen = false,
+  onOpenChange,
+}, ref) {
   const id = React.useId();
-  const [dismissed, setDismissed] = React.useState(false);
-  const [open, setOpen] = React.useState(false);
+  const [open, updateOpen] = useValue(controlledOpen, defaultOpen, onOpenChange);
+  // Delayed changes read the latest state and handler, and only real changes are reported.
+  const latest = React.useRef({ open, updateOpen });
+  latest.current = { open, updateOpen };
+  const setOpen = React.useCallback((next: boolean) => {
+    if (latest.current.open === next) return;
+    latest.current.open = next;
+    latest.current.updateOpen(next);
+  }, []);
   const hovered = React.useRef(false);
   const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined
   );
   const wrap = React.useRef<HTMLSpanElement>(null);
+  React.useImperativeHandle(ref, () => wrap.current!, []);
   const bubble = React.useRef<HTMLSpanElement>(null);
   const cancelTimer = () => {
     clearTimeout(timer.current);
@@ -128,37 +154,21 @@ export const Tooltip = ({
     },
     [placement]
   );
-  const visible = open && !dismissed;
-  useAnchoredPopup(visible, wrap, bubble, position);
-  React.useEffect(() => {
-    const escape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || dismissed || !wrap.current) return;
-      if (
-        !wrap.current.matches(":hover") &&
-        !bubble.current?.matches(":hover") &&
-        !wrap.current.contains(document.activeElement)
-      )
-        return;
-      const dialog = wrap.current.ownerDocument.querySelector("dialog[open]");
-      if (dialog && !dialog.contains(wrap.current)) return;
-      cancelTimer();
-      setOpen(false);
-      setDismissed(true);
-      event.preventDefault();
-      event.stopPropagation();
-    };
-    document.addEventListener("keydown", escape, true);
-    return () => document.removeEventListener("keydown", escape, true);
-  }, [dismissed]);
+  useAnchoredPopup(open, wrap, bubble, position);
+  // A visible tooltip is the newest Escape layer, so it closes before a Dialog
+  // or popup that contains its trigger. Hovering or focusing again shows it.
+  useEscapeLayer(open, wrap, () => {
+    cancelTimer();
+    setOpen(false);
+  });
   const existing = children.props["aria-describedby"];
   return (
     <span
       ref={wrap}
-      data-position={placement}
-      className={tooltipClasses({ open: visible })}
+      data-placement={placement}
+      className={tooltipClasses({ open })}
       onMouseEnter={() => {
         hovered.current = true;
-        setDismissed(false);
         schedule(true, enterDelay);
       }}
       onMouseLeave={() => {
@@ -167,10 +177,8 @@ export const Tooltip = ({
           schedule(false, leaveDelay);
       }}
       onFocus={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          setDismissed(false);
+        if (!event.currentTarget.contains(event.relatedTarget))
           schedule(true, 0);
-        }
       }}
       onBlur={(event) => {
         if (
@@ -182,7 +190,6 @@ export const Tooltip = ({
       onClickCapture={() => {
         cancelTimer();
         setOpen(false);
-        setDismissed(true);
       }}
     >
       {React.cloneElement(children, {
@@ -193,4 +200,4 @@ export const Tooltip = ({
       </span>
     </span>
   );
-};
+});

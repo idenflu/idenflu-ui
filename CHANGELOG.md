@@ -1,5 +1,103 @@
 # 변경 이력
 
+## 0.18.0
+
+### 호환성 변경
+
+- NovaSpinner를 import하는 코드는 Spinner로 바꾸거나 로고 애니메이션을 앱에 직접 둔다. Spinner variant="nova"는 ring·dual· dots·bars 중 하나로 바꾸고, .idsNovaSpinner-* 클래스와 --nova-spinner-* 변수를 쓰는 앱 CSS를 지운다. (`5b9d090`)
+- Slides의 initialIndex를 defaultIndex로 바꾼다. 현재 위치를 앱 상태로 관리하려면 index와 onIndexChange를 함께 전달한다. (`2bad568`)
+- DataState 루트에서 data-state 클래스가 빠진다. 앱 CSS나 테스트의 .data-state 선택자를 .idsDataState-root로 바꾸고, [data-data-*] 선택자에 기대던 스타일은 앱에서 직접 정의한다. (`e8ab12c`)
+- Tree 루트 역할이 group에서 tree로, 항목이 button·link 에서 treeitem으로 바뀐다. 그룹은 details·summary 대신 .idsTree-branch·.idsTree-summary[aria-expanded]로, 링크 없는 잎 노드는 button 대신 div[role="treeitem"]로 렌더링한다. 앱 CSS의 .idsTree-branch[open]은 .idsTree-summary[aria-expanded="true"]로, :disabled·:enabled는 [aria-disabled="true"] 기준으로 바꾸고, 테스트는 getByRole('tree')·getByRole('treeitem')으로 찾는다. 트리 안의 항목 이동은 Tab 대신 방향키로 한다. (`5b3dbb9`)
+- 공개 styles.css와 icon.css에 .demo-tree summary의 화살표 마스크가 없다. 이전 .demo-tree 마크업을 쓰는 앱은 Tree 컴포넌트로 바꾸거나 해당 아이콘 규칙을 앱 CSS에 직접 정의한다. (`d538137`)
+- base.css, tokens.css, fields.css, theme.css, reset.css import를 지우고 styles.css만 불러옵니다. 필요하면 normalize.css를 그 앞에 두고, reset.css의 문서 기본값이나 tokens.css에만 있던 변수는 앱 CSS에 직접 정의합니다. (`37863b3`)
+- 지운 색 토큰을 새 이름으로 바꿉니다. --disabled는 --surface-disabled, --divider는 --border-subtle, --selected-surface는 --surface-selected, --canvas-inverse와 --inverse-canvas는 --surface-inverse, --text-inverse는 --text-on-color, --surface-subtle은 --surface로 바꾸고, --border-inverse·--secondary-light가 필요하면 앱 CSS에 정의합니다. (`b077c00`)
+- <html> 외의 요소에 data-theme="dark"가 있으면 이제 그 영역이 다크로 표시되므로 의도하지 않은 속성은 지웁니다. 앱의 다크 재정의를 일부 영역에도 적용하려면 :root[data-theme="dark"] 대신 [data-theme="dark"]에 지정합니다. (`8771896`)
+- 필드의 className은 이제 라벨·입력·문구를 감싼 바깥 요소에 붙습니다. TextField·TextArea·FileUpload·Checkbox·Radio·Switch의 입력에 주던 className은 classNames.input으로, containerClassName과 classNames.root는 className으로 옮기세요. Select·SearchSelect· MultiSelect의 className은 선택 영역 래퍼(.idsSelect-root) 대신 바깥 요소(.idsSelect-field)에 붙으므로 래퍼를 꾸미던 CSS는 `.앱클래스 .idsSelect-root`로 바꾸세요. (`d7e6b40`)
+- --badge-height 등 Badge 크기 변수와 --chip-min-height를 지정했다면 지우고 size나 --badge-base-font-size· --badge-base-line-height로 조정합니다. 상위 영역에 둔 --badge-*· --chip-*·--dialog-size가 이제 그 안의 컴포넌트에 적용되므로 의도하지 않은 지정은 지웁니다. (`b92bfbb`)
+- TextField·TextArea·Select·SearchSelect·MultiSelect에 error=""를 넘기면 더는 오류 상태가 되지 않습니다. 문구 없이 오류 상태만 표시하려면 aria-invalid를 지정하세요. error 타입이 ReactNode로 넓어졌으므로 필드 props에서 error를 string으로 받아 쓰던 코드는 타입을 확인하세요. (`18a0de9`)
+- font-family: Pretendard나 Wanted Sans Variable을 지정했다면 "Pretendard Variable"로 바꾸거나 --font-family-body를 따릅니다. assets/fonts의 Pretendard-*.woff2와 wanted-sans 파일을 참조했다면 PretendardVariable.woff2를 쓰거나 앱에 직접 둡니다. (`767e7fd`)
+- Grid의 gap·rowGap·columnGap 숫자는 이제 토큰 번호가 아닌 px입니다. 기본 루트 글꼴 16px(--space-unit 0.25rem)에서 토큰 n은 n×4px이므로 gap={6}은 gap={24}, rowGap={{ sm:4, lg:6 }}은 rowGap={{ sm:16, lg:24 }}로 바꾸세요. --space-unit이나 여백 배율을 계속 따르려면 gap="var(--space-06)"처럼 두 자리 토큰 이름 문자열로 바꾸세요. GridSpacing 타입은 GridGap으로 바꾸세요. (`1295e2b`)
+- Progress와 CircleProgress의 variant를 color로 바꾸세요. 값(primary·success·warning·danger)은 같습니다. (`d9c23b0`)
+- Avatar variant는 shape로, Badge·Chip rounded는 shape="pill"로, Skeleton variant="rectangular|circular|rounded"는 shape="square|circle|rounded"로 바꾸세요. Card radius={8}은 shape="rounded"로, 다른 반경은 style={{ borderRadius }}로 옮기세요. .idsBadge-rounded·.idsChip-rounded 선택자는 -pill로, .idsSkeleton-rectangular·-circular는 -square·-circle로 바꾸세요. (`38f9b2a`)
+- Chip에 넘기던 variant="default"를 지우세요. .idsChip-default 선택자는 .idsChip-root로 바꾸세요. (`0dc5233`)
+- Tooltip position은 placement로, IconButton tooltipPosition은 tooltipPlacement로 바꾸세요. Popover· DropdownMenu의 align="start|center|end"는 placement= "bottom-start|bottom|bottom-end"로 바꾸세요. PopupAlign 타입은 Placement나 PopoverProps["placement"]로, [data-align]· [data-position] 선택자는 [data-placement]로 바꾸세요. (`c97af2d`)
+- Table과 DropdownMenu의 density를 size로 바꾸세요. 값(sm·md·lg)과 기본값(md)은 같습니다. DataGrid의 density는 그대로 씁니다. (`f0ad171`)
+- Chip의 onRemove·removeLabel을 onClose·closeLabel로, Tabs의 onTabClose를 onClose로, Toast의 onDismiss·dismissLabel을 onClose·closeLabel로, toast 옵션의 dismissible을 closable로 바꾸세요. 인자와 동작은 같습니다. (`9e758c9`)
+- 입력 테두리를 `--control-border`·`--control-border-hover`로 바꾸던 앱은 같은 값을 `--field-border`·`--field-border-hover`로 옮깁니다. (`3770699`)
+- 기본 진행률이 브랜드색을 따라야 하면 color="primary"를 지정하세요. 기존 Primary 배지의 기본형을 안내색으로 유지하려면 color="info"를 지정하세요. (`e6e3653`)
+- Card에서 shape와 .idsCard-rounded 사용을 제거한다. 기존 둥근 모서리를 유지하려면 style={{ borderRadius: 8 }}을 지정한다. (`9d9a21e`)
+
+### 추가
+
+- Segmented 선택 항목을 트랙 안쪽 칩으로 표시한다 (`5300544`)
+- 내장 문구를 LocaleProvider로 바꿀 수 있게 한다 (`0deffe8`)
+- DataGrid와 DataState 문구도 LocaleProvider를 따른다 (`2260078`)
+- z-index·모션·그림자 단계를 토큰으로 제공한다 (`2229887`)
+- DropdownMenu를 키보드로 열면 항목에 포커스한다 (`8eec48c`)
+- DialogTitle을 Dialog 이름으로 자동 연결한다 (`600acc9`)
+- Slider에 label과 hideLabel을 추가한다 (`5544848`)
+- 시간·일시 선택기 문구도 LocaleProvider를 따른다 (`a2ae652`)
+- 브랜드 색을 바꾸는 --color-brand-* 별칭을 추가한다 (`7da238f`)
+- 공개 컴포넌트가 실제 요소로 ref를 전달한다 (`a3140ad`)
+- Slider 클래스 규칙을 다른 필드와 맞춘다 (`58053be`)
+- 남은 표시 컴포넌트도 ref를 전달한다 (`7e407e8`)
+- 오버레이 열림 상태를 open·defaultOpen으로 맞춘다 (`14d5c5a`)
+- 색상·간격·글자 기본값을 tokens.json으로 제공한다 (`6036da5`)
+- CheckboxGroup과 RadioGroup을 추가한다 (`b5a7809`)
+- 토큰 JSON에 크기와 레이어와 모션 값을 추가한다 (`6dfb28d`)
+- 표에서 가로로 더 볼 열이 있는 방향을 표시한다 (`4cc1456`)
+
+### 수정
+
+- Dialog·Drawer를 열 때 배경이 깜빡이지 않게 한다 (`d8358c1`)
+- Accordion이 사용자의 onToggle을 호출하게 한다 (`296aa6e`)
+- 글자 크기와 행간이 기준 변수를 따르게 한다 (`273802c`)
+- Popover에 이름과 팝업 역할을 주고 포커스가 나가면 닫는다 (`8bfaa16`)
+- Badge 크기 변수를 배지에만 선언한다 (`ddf57cf`)
+- 가변 글꼴에 굵기 범위와 대체 글꼴을 지정한다 (`4e9f5cd`)
+- Tooltip의 Escape를 공용 Escape 계층으로 처리한다 (`98fc8d7`)
+- 강제 색상 모드에서도 포커스 링을 표시한다 (`11abdac`)
+- DataGrid 고정 열이 좁은 표에서 다른 열을 가리지 않는다 (`05918e5`)
+- 카테고리 Tree의 범주명을 그룹 이름으로만 노출한다 (`4b8f133`)
+- 닫힌 날짜·시간 선택이 없는 팝업을 참조하지 않는다 (`54076ff`)
+- Select 옵션의 체크박스 표시를 조작 요소에서 제외한다 (`8b31adb`)
+- Dialog 제목이 테마의 글자색을 따른다 (`dcb0226`)
+- 강제 색상 모드에서 버튼 가장자리를 표시한다 (`869d963`)
+- 완료·주의 상태색이 초록과 주황으로 구분된다 (`813a4c6`)
+- 다크 테마의 보조 표면이 카드와 구분된다 (`96c304d`)
+- 다크 테마의 기본 Alert 배경이 덜 짙다 (`55ce750`)
+- DataGrid 도구 모음의 보조 도구를 중립색으로 표시한다 (`76c3979`)
+- 강제 색상 모드에서 눌린 토글 버튼을 강조한다 (`19d0d9a`)
+- 버튼과 편집 중인 입력의 대비와 포커스를 유지한다 (`ff025a5`)
+- 기간 입력을 필드 폭과 글자 크기에 맞춰 배치한다 (`9c0c7ae`)
+- 읽기 전용 입력에서 변경 아이콘을 숨기고 값 위치를 유지한다 (`0f562eb`)
+- 선택 그룹에서 누락되거나 중복된 값을 구분한다 (`e6b5f2b`)
+- DataGrid 초기화 후 검색 입력으로 포커스를 돌린다 (`4c4ef7f`)
+
+### 문서
+
+- 패키지에서 문서 사이트와 변경 이력으로 연결한다 (`73ecb8b`)
+- 다크 테마와 color-scheme 지정 방법을 안내한다 (`4273c4a`)
+- 컴포넌트 속성 설명을 사이트 API 표로 모은다 (`687dd4b`)
+- 설치·테마 안내를 문서 사이트로 모은다 (`5ddecef`)
+- 업무 화면 설계에 공통 디자인 원칙을 적용한다 (`8aa4ec8`)
+- Button과 TextField 속성 도움말을 한국어로 제공한다 (`8482fe5`)
+- 제품명 표기를 Idenflu UI로 통일한다 (`6a3e0ff`)
+
+### 기타
+
+- jsdom을 31로 올려 취약한 의존성을 없앤다 (`508aa5d`)
+- 패키지가 지원하는 Node.js 버전을 명시한다 (`9e48f4f`)
+- 날짜·시간 선택기 팝업 배치를 공통 훅으로 옮긴다 (`22c85d6`)
+- 날짜 선택기 달력을 공통 컴포넌트로 합친다 (`4f6dbf0`)
+- 시간 선택 목록을 공통 컴포넌트로 합친다 (`69a832f`)
+- 선택기 값과 폼 초기화에 공통 훅을 쓴다 (`88207e5`)
+- 일시 선택기의 해석·검사·문구를 모듈로 나눈다 (`257ae20`)
+- 스타일 검사가 대체값 있는 변수도 확인한다 (`62b0161`)
+- 팝업과 필드의 중복 상태 처리를 공용 hook으로 옮긴다 (`5b455a3`)
+- classes() 대신 cva로 클래스를 조합한다 (`af415ac`)
+- 바깥 누름 처리를 한 hook으로 합친다 (`a57138c`)
+
 ## 0.17.1 — 2026-12-18
 
 게시일 2026-12-18 (KST) · 원본 main [`b73c724`](https://github.com/idenflu/idenflu-ui/commit/b73c724fee293e6ae5c4d6ad454d254bd149b65a) · 게시 커밋 [`127b375`](https://github.com/idenflu/idenflu-ui/commit/127b37557b2fb609d79c7023c803ee4b7bdba075) · [실행 기록](https://github.com/idenflu/idenflu-ui/actions/runs/50263078903)

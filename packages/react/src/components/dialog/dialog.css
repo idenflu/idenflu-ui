@@ -1,33 +1,49 @@
+/*
+ * --dialog-size and --dialog-shadow are public hooks. They are only read, so a
+ * value on the dialog or on an ancestor area applies; the numeric size prop
+ * writes --dialog-size on the dialog. Size presets win over both.
+ */
 .idsDialog-root {
-  --dialog-size: initial;
-  --dialog-shadow: 0 16px 48px rgb(20 20 20 / 12%);
+  --_dialog-size: initial;
 
   position: fixed;
-  width: var(--dialog-size, fit-content);
+  /* Modal dialogs use the top layer; this orders non-modal ones. */
+  z-index: var(--z-dialog);
+  width: var(--_dialog-size, var(--dialog-size, fit-content));
   max-width: calc(100% - 60px);
   max-height: calc(100% - 60px);
   padding: 0;
   border: none;
   border-radius: var(--control-radius);
   background: var(--surface-raised);
-  box-shadow: var(--dialog-shadow, none);
+  /* The UA dialog color is CanvasText, which stays black in the dark theme unless the app sets color-scheme. */
+  color: var(--text);
+  box-shadow: var(--dialog-shadow, var(--shadow-dialog));
   overflow: auto;
   overscroll-behavior: contain;
 
   &[data-size="sm"] {
-    --dialog-size: 360px;
+    --_dialog-size: 360px;
   }
 
   &[data-size="md"] {
-    --dialog-size: 640px;
+    --_dialog-size: 640px;
   }
 
   &[data-size="lg"] {
-    --dialog-size: 800px;
+    --_dialog-size: 800px;
   }
 
   &::backdrop {
     background: var(--overlay-backdrop);
+  }
+
+  /* Drawer shares this timing so the backdrop and panel finish together. */
+  @media (prefers-reduced-motion: no-preference) {
+    &::backdrop {
+      animation: dialog-backdrop-enter var(--motion-normal)
+        var(--motion-easing-out);
+    }
   }
 
   & > :where(header) {
@@ -82,6 +98,11 @@
   }
 }
 
+/* A numeric size stays on its dialog, not on dialogs opened inside it. */
+:where(.idsDialog-root[style*="--dialog-size"]) > * {
+  --dialog-size: initial;
+}
+
 .idsDialog-divided {
   & > :is(header, .idsDialog-title) {
     border-bottom: 1px solid var(--border);
@@ -119,5 +140,11 @@
 
   & > :is(.idsButton-root:not(.idsButton-icon)) {
     min-width: min(84px, 100%);
+  }
+}
+
+@keyframes dialog-backdrop-enter {
+  from {
+    opacity: 0;
   }
 }

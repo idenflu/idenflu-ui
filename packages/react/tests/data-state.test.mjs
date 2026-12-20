@@ -10,7 +10,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
 const { renderToStaticMarkup } = await import('react-dom/server');
-const { DataState, TextField, Button } = await import('../dist/index.js');
+const { DataState, TextField, Button, useDataState } = await import('../dist/index.js');
 const { act, createElement: h } = React;
 after(() => dom.window.close());
 
@@ -55,7 +55,7 @@ test('DataState renders the public TextField and Button markup instead of legacy
   assert.equal(action.getAttribute('type'), 'button');
   assert.equal(action.textContent, '목록 불러오기');
   const root = doc.querySelector('section');
-  assert.ok(root.classList.contains('data-state') && root.classList.contains('idsDataState-root'));
+  assert.equal(root.className, 'idsDataState-root', 'only the prefixed class is rendered');
   assert.equal(root.getAttribute('data-state'), 'empty');
 });
 
@@ -131,5 +131,65 @@ test('DataState clears an unmatched search from the action or the field and keep
     await act(async () => clear.click());
     assert.equal(input.value, '');
     assert.equal(statusText(f.container), '2개 항목을 표시합니다.');
+  } finally { await f.dispose(); }
+});
+
+test('DataState starts from defaultQuery and reports every search change without a query prop', async () => {
+  const f = fixture(), changes = [];
+  try {
+    await f.render(h(DataState, { load: async () => [], initialItems: ['디자인', '개발'], defaultQuery: '디자', onQueryChange: next => changes.push(next), matches: (item, query) => item.includes(query), getKey: item => item, renderItem: item => item }));
+    const input = f.container.querySelector('input');
+    assert.equal(input.value, '디자');
+    assert.equal(statusText(f.container), '1개 항목을 표시합니다.');
+    await type(input, '없는 팀');
+    assert.equal(input.value, '없는 팀');
+    await act(async () => buttonNamed(f.container, '검색 초기화').click());
+    assert.equal(input.value, '');
+    assert.deepEqual(changes, ['없는 팀', '']);
+  } finally { await f.dispose(); }
+});
+
+test('DataState follows a controlled query and only requests changes from the field and the clear action', async () => {
+  const f = fixture(), changes = [];
+  const render = query => f.render(h(DataState, { load: async () => [], initialItems: ['디자인', '개발'], query, onQueryChange: next => changes.push(next), matches: (item, query) => item.includes(query), getKey: item => item, renderItem: item => item }));
+  try {
+    await render('개발');
+    const input = f.container.querySelector('input');
+    assert.equal(input.value, '개발');
+    assert.equal(statusText(f.container), '1개 항목을 표시합니다.');
+    await type(input, '없는 팀');
+    assert.deepEqual(changes, ['없는 팀']);
+    assert.equal(input.value, '개발', 'the parent has not accepted the typed value');
+    assert.equal(statusText(f.container), '1개 항목을 표시합니다.');
+    await render('없는 팀');
+    assert.equal(statusText(f.container), '검색 결과가 없습니다.');
+    await act(async () => buttonNamed(f.container, '검색 초기화').click());
+    assert.deepEqual(changes, ['없는 팀', '']);
+    assert.equal(document.activeElement, input, 'clearing still returns focus to the field');
+    await render('');
+    assert.equal(statusText(f.container), '2개 항목을 표시합니다.');
+  } finally { await f.dispose(); }
+});
+
+test('useDataState shares the controlled query options and keeps setQuery stable', async () => {
+  const f = fixture(), seen = [], setters = new Set();
+  function Probe({ query, onQueryChange }) {
+    const state = useDataState({ load: async () => [], initialItems: ['디자인', '개발'], matches: (item, value) => item.includes(value), query, defaultQuery: '디', onQueryChange });
+    setters.add(state.setQuery);
+    seen.push([state.query, state.visibleItems.length, state.status]);
+    return h('button', { type: 'button', onClick: () => state.setQuery('없는 팀') }, '검색');
+  }
+  try {
+    const changes = [];
+    await f.render(h(Probe, { onQueryChange: next => changes.push(next) }));
+    assert.deepEqual(seen.at(-1), ['디', 1, 'success']);
+    await act(async () => f.container.querySelector('button').click());
+    assert.deepEqual(seen.at(-1), ['없는 팀', 0, 'no-results']);
+    await f.render(h(Probe, { query: '개', onQueryChange: next => changes.push(`controlled:${next}`) }));
+    assert.deepEqual(seen.at(-1), ['개', 1, 'success']);
+    await act(async () => f.container.querySelector('button').click());
+    assert.deepEqual(seen.at(-1), ['개', 1, 'success'], 'a controlled query waits for the parent');
+    assert.deepEqual(changes, ['없는 팀', 'controlled:없는 팀'], 'the latest onQueryChange is called');
+    assert.equal(setters.size, 1);
   } finally { await f.dispose(); }
 });

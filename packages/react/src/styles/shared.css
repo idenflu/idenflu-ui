@@ -1,10 +1,60 @@
+/*
+ * Layer and motion scales. :where() keeps app :root values in charge. Modal
+ * Dialog and Drawer, and popups raised with the Popover API, sit in the
+ * browser's top layer above every z-index; these values order toasts,
+ * non-modal dialogs and the popups of browsers without the Popover API.
+ */
+:where(:root) {
+  /* A focused control above the neighbours it overlaps. */
+  --z-focus: 1;
+  /* App headers and toolbars stay below package popups. */
+  --z-sticky: 100;
+  --z-dropdown: 1000;
+  --z-popover: 1000;
+  --z-dialog: 1100;
+  --z-toast: 1200;
+  --z-tooltip: 1300;
+
+  --motion-fast: 120ms;
+  --motion-normal: 240ms;
+  --motion-slow: 320ms;
+  /* State changes such as hover, focus and selection. */
+  --motion-easing: ease-in-out;
+  /* Panels that appear and values that settle. */
+  --motion-easing-out: ease-out;
+}
+
 :root {
   --control-radius: 0;
   --control-base-height: 36px;
+}
+
+/* Control colors follow the theme roles, so a dark area resolves them again. */
+:root, :where([data-theme="dark"]) {
   --control-bg-hover: var(--surface-hover);
   --control-bg-pressed: var(--surface-pressed);
   --control-border: var(--border-strong);
   --control-border-hover: var(--border-hover);
+}
+
+/*
+ * Field boundaries keep 3:1 against the background around them. Light fields on the
+ * white canvas and raised surfaces use Neutral 450, and gray --surface areas such as the
+ * DataGrid filter row switch to the on-surface step. Dark canvases, cards and popups
+ * share Neutral 550. Hover moves one step further from the background. Buttons and Slider
+ * keep --control-border, and Progress draws its own track; apps still set
+ * --field-border(-hover) to override.
+ */
+:where(:root) {
+  --_field-border: var(--color-neutral-450);
+  --_field-border-on-surface: var(--color-neutral-500);
+  --_field-border-hover: var(--color-neutral-600);
+}
+
+:where([data-theme="dark"]) {
+  --_field-border: var(--color-neutral-550);
+  --_field-border-on-surface: var(--color-neutral-550);
+  --_field-border-hover: var(--color-neutral-400);
 }
 
 /* Public component roots own the package font and box model without document
@@ -25,6 +75,7 @@
   .idsCircleProgress-root,
   .idsCodeBlock-root,
   .idsDataGrid-root,
+  .idsDataState-root,
   .idsDatePicker-body,
   .idsDialog-root,
   .idsDivider-root,
@@ -35,7 +86,6 @@
   .idsField-input,
   .idsIconButton-root,
   .idsList-root,
-  .idsNovaSpinner-root,
   .idsPagination-root,
   .idsPopover-root,
   .idsProgress-root,
@@ -55,8 +105,7 @@
   .idsTabs-root,
   .idsToast-root,
   .idsTooltip-root,
-  .idsTree-root,
-  .data-state
+  .idsTree-root
 ) {
   box-sizing: border-box;
   font-family: var(--font-family-body);

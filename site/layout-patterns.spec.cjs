@@ -4,7 +4,7 @@ const sample='/index.html?layout=sidebar';
 const panel=page=>page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
 async function navigate(page,label,isMobile){
   if(isMobile)await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();
-  await page.locator('.layout-tree-navigation:visible').getByRole('button',{name:label,exact:true}).click();
+  await page.locator('.layout-tree-navigation:visible').getByRole('treeitem',{name:label,exact:true}).click();
   await expect(panel(page).getByRole('heading',{level:1,name:label,exact:true})).toBeVisible();
 }
 async function enableColumnFilters(container){
@@ -36,11 +36,39 @@ test('Layout introduces the sidebar workspace and opens the sample in a new tab'
   await expect(page.getByRole('heading',{level:1,name:'Layout',exact:true})).toBeVisible();
   await expect(page.locator('.layout-pattern-card')).toHaveCount(1);
   const opening=page.waitForEvent('popup');
-  await page.getByRole('link',{name:'사이드바형 샘플 화면 열기 (새 탭)',exact:true}).click();
+  await page.getByRole('link',{name:'샘플 화면 열기, 사이드바형 레이아웃 (새 탭)',exact:true}).click();
   const opened=await opening;
   await expect(opened).toHaveURL(/\?layout=sidebar$/);
   await expect(panel(opened).getByRole('heading',{name:'전체 프로젝트',exact:true})).toBeVisible();
   await expect(opened.locator('.docs-layout')).toHaveCount(0);
+});
+
+test('Layout sample links start their accessible names with the visible text and open the matching sample',async({page})=>{
+  await page.goto(overview);
+  const examples=page.locator('#layout-equipment-examples');
+  for(const [visible,hash,heading] of [
+    ['카드형 목록 열기','#/equipment/conveyors','컨베이어'],
+    ['단계형 등록 열기','#/equipment/conveyors/new','컨베이어 등록'],
+    ['점검 캘린더 열기','#/equipment/inspections','점검 일정'],
+  ]){
+    // Speech input users say the visible words, so the name must begin with them (WCAG 2.5.3).
+    const link=examples.getByRole('link',{name:new RegExp(`^${visible}`)});
+    await expect(link).toHaveCount(1);
+    const text=await link.evaluate(element=>{
+      const copy=element.cloneNode(true);
+      copy.querySelectorAll('[aria-hidden="true"]').forEach(node=>node.remove());
+      return copy.textContent.trim();
+    });
+    expect(text).toBe(visible);
+    await expect(link).toHaveAccessibleName(new RegExp(`^${visible}, .+ \\(새 탭\\)$`));
+    await expect(link).toHaveAttribute('target','_blank');
+    const opening=page.waitForEvent('popup');
+    await link.click();
+    const opened=await opening;
+    await expect(opened).toHaveURL(new RegExp(`\\?layout=sidebar${hash.replace(/\//g,'\\/')}$`));
+    await expect(panel(opened).getByRole('heading',{level:1,name:heading,exact:true})).toBeVisible();
+    await opened.close();
+  }
 });
 
 test('tree navigation opens unique tabs, preserves state, and closes to the adjacent screen',{tag:'@mobile'},async({page,isMobile})=>{
@@ -68,12 +96,12 @@ test('tree groups can be collapsed while searching without changing the saved na
   if(isMobile)await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();
   const nav=page.locator('.layout-tree-navigation:visible');
   await page.getByRole('searchbox',{name:'메뉴 검색',exact:true}).last().fill('프로젝트');
-  const group=nav.locator('details').filter({hasText:'프로젝트 관리'}).last();
-  await expect(group).toHaveAttribute('open','');
-  await group.locator('summary').click();
-  await expect(group).not.toHaveAttribute('open','');
+  const group=nav.getByRole('treeitem',{name:'프로젝트 관리',exact:true});
+  await expect(group).toHaveAttribute('aria-expanded','true');
+  await group.click();
+  await expect(group).toHaveAttribute('aria-expanded','false');
   await page.getByRole('searchbox',{name:'메뉴 검색',exact:true}).last().fill('');
-  await expect(nav.locator('details').filter({hasText:'프로젝트 관리'}).last()).toHaveAttribute('open','');
+  await expect(group).toHaveAttribute('aria-expanded','true');
 });
 
 test('project detail opens in a dialog, preserves the list, and reuses its tab',async({page,isMobile})=>{
@@ -300,6 +328,7 @@ test('member invitation validates and submits through the modal footer',async({p
 
 test('quick search opens a matching menu and tab management preserves pinned home',{tag:'@mobile'},async({page})=>{
   await page.goto(sample);
+  await expect(panel(page).getByRole('heading',{name:'전체 프로젝트',level:1,exact:true})).toBeVisible();
   await page.keyboard.press('ControlOrMeta+k');
   const search=page.getByRole('dialog',{name:'빠른 검색',exact:true});
   await expect(search.getByRole('searchbox')).toBeFocused();
@@ -344,7 +373,7 @@ test('project overview card keeps its content height beside taller properties',a
 test('opening one notification leaves the others unread',async({page})=>{
   await page.goto(sample);
   await page.getByRole('button',{name:'업무 알림 3개',exact:true}).click();
-  await page.getByRole('region',{name:'업무 알림'}).getByRole('button',{name:/프로젝트 검토 요청/}).click();
+  await page.getByRole('dialog',{name:'업무 알림'}).getByRole('button',{name:/프로젝트 검토 요청/}).click();
   await expect(page.getByRole('button',{name:'업무 알림 2개',exact:true})).toBeVisible();
 });
 
@@ -363,24 +392,32 @@ test('mobile Drawer restores focus and active tabs stay visible after resizing',
 
 test('project grids fill the content height and keep scrolling inside the rows',{tag:'@mobile'},async({page,isMobile})=>{
   await page.goto(sample);
+  // A narrow tab that cannot hold the header, the filter row and about two rows scrolls the panel
+  // while the rows keep their minimum height (#57). Wide screens keep the grid inside the panel.
   const assertGridFit=async()=>{
-    await expect.poll(()=>panel(page).evaluate(element=>{
+    await expect.poll(()=>panel(page).evaluate((element,mobile)=>{
       const content=element.querySelector('.layout-page-content');
       const grid=content.querySelector('.idsDataGrid-root');
       const viewport=grid.querySelector('.idsDataGrid-scroll');
+      const rowArea=grid.querySelector('.idsDataGrid-viewport');
       const caption=content.querySelector('.layout-content-caption');
       const contentRect=content.getBoundingClientRect(),gridRect=grid.getBoundingClientRect();
       const panelRect=element.getBoundingClientRect(),footerRect=grid.querySelector('.idsDataGrid-footer').getBoundingClientRect();
       const captionHeight=caption?.getClientRects().length?caption.getBoundingClientRect().height+parseFloat(getComputedStyle(caption).marginTop):0;
       const bottomPadding=parseFloat(getComputedStyle(content).paddingBottom);
+      const fits=element.scrollHeight<=element.clientHeight+1;
+      const atMinimum=rowArea.getBoundingClientRect().height<=parseFloat(getComputedStyle(rowArea).minHeight)+1;
+      const header=grid.querySelector('thead').getBoundingClientRect().height;
+      const firstRow=grid.querySelector('tbody tr[data-grid-row-id]');
       return {
         pageFits:document.documentElement.scrollHeight<=window.innerHeight+1,
-        panelFits:element.scrollHeight<=element.clientHeight+1,
-        gridFills:Math.abs(contentRect.bottom-bottomPadding-gridRect.bottom-captionHeight)<=2,
-        rowAreaVisible:viewport.clientHeight>grid.querySelector('thead').getBoundingClientRect().height+20,
-        footerFits:footerRect.top>=panelRect.top&&footerRect.bottom<=panelRect.bottom+1,
+        panelFits:fits||(mobile&&atMinimum),
+        gridFills:!fits||Math.abs(contentRect.bottom-bottomPadding-gridRect.bottom-captionHeight)<=2,
+        // The first data row fits whole below the sticky header.
+        rowAreaVisible:viewport.clientHeight>header+20&&(!firstRow||viewport.clientHeight+1>=header+firstRow.getBoundingClientRect().height),
+        footerFits:!fits||footerRect.top>=panelRect.top&&footerRect.bottom<=panelRect.bottom+1,
       };
-    })).toEqual({pageFits:true,panelFits:true,gridFills:true,rowAreaVisible:true,footerFits:true});
+    },isMobile)).toEqual({pageFits:true,panelFits:true,gridFills:true,rowAreaVisible:true,footerFits:true});
   };
   await assertGridFit();
   await navigate(page,'진행 중 프로젝트',isMobile);
@@ -393,9 +430,11 @@ test('project grids fill the content height and keep scrolling inside the rows',
   await assertGridFit();
   const scrollbar=grid.getByRole('scrollbar',{name:'전체 프로젝트 목록 세로 스크롤',exact:true});
   await scrollbar.focus();
+  const panelScroll=await panel(page).evaluate(element=>element.scrollTop);
   await scrollbar.press('End');
   await expect.poll(()=>grid.locator('.idsDataGrid-scroll').evaluate(element=>element.scrollTop)).toBeGreaterThan(0);
-  await expect.poll(()=>panel(page).evaluate(element=>element.scrollTop)).toBe(0);
+  // Rows scroll inside the grid; the panel keeps its position.
+  await expect.poll(()=>panel(page).evaluate(element=>element.scrollTop)).toBe(panelScroll);
   await grid.getByRole('button',{name:'촘촘한 행 간격',exact:true}).click();
   await expect(grid.getByRole('button',{name:'촘촘한 행 간격',exact:true})).toHaveAttribute('aria-pressed','false');
   await assertGridFit();
@@ -443,6 +482,7 @@ test('project search finds names and IDs on submit with compact headers and cons
     const grid=panel(page).getByRole('group',{name:`${title} 목록`,exact:true});
     const keyword=search.getByRole('searchbox',{name:'프로젝트명 / ID',exact:true});
     const results=grid.locator('tr[data-grid-row-id]');
+    await expect(results.first()).toBeVisible();
     const originalCount=await results.count();
     const id=await results.first().getAttribute('data-grid-row-id');
     const name=await results.first().locator('.layout-project-link-title > span:not(.idsIcon-root)').innerText();
@@ -591,20 +631,25 @@ test('project column filters combine criteria, clear selections, and reset withi
   await expect(rows).toHaveCount(120);
 });
 
-test('project column filter toggle clears hidden criteria and restores an empty filter row',{tag:'@mobile'},async({page})=>{
+test('project column filter toggle clears hidden criteria and restores an empty filter row',{tag:'@mobile'},async({page,isMobile})=>{
   await page.goto(sample);
   const grid=panel(page).getByRole('group',{name:'전체 프로젝트 목록',exact:true});
   const toggle=grid.getByRole('button',{name:'컬럼 필터',exact:true});
   const filter=grid.getByRole('textbox',{name:'프로젝트 필터',exact:true});
   const rows=grid.locator('tr[data-grid-row-id]');
   const initial=await grid.boundingBox();
+  // The grid keeps its height while the panel has room. A narrow tab may scroll the panel instead,
+  // but only while the rows sit at their minimum height (#57).
   const expectContentFit=async()=>{
-    await expect.poll(async()=>{
-      const bounds=await grid.boundingBox();
-      return Math.abs(bounds.height-initial.height)<=2;
-    }).toBe(true);
-    expect(await panel(page).evaluate(element=>element.scrollHeight<=element.clientHeight+1)).toBe(true);
-    expect(await page.evaluate(()=>document.documentElement.scrollHeight<=window.innerHeight+1)).toBe(true);
+    await expect.poll(()=>grid.evaluate((element,{height,mobile})=>{
+      const tab=element.closest('.idsTabs-panel'),rowArea=element.querySelector('.idsDataGrid-viewport');
+      const fits=tab.scrollHeight<=tab.clientHeight+1;
+      const atMinimum=rowArea.getBoundingClientRect().height<=parseFloat(getComputedStyle(rowArea).minHeight)+1;
+      return {
+        kept:fits?Math.abs(element.getBoundingClientRect().height-height)<=2:mobile&&atMinimum,
+        pageFits:document.documentElement.scrollHeight<=window.innerHeight+1,
+      };
+    },{height:initial.height,mobile:isMobile})).toEqual({kept:true,pageFits:true});
   };
   await expect(toggle).toHaveAttribute('aria-pressed','false');
   await expect(grid.locator('.idsDataGrid-filterRow')).toHaveCount(0);
@@ -719,7 +764,9 @@ test('project footers update the last query time on search and preserve it when 
     const footer=grid.locator('.idsDataGrid-footer');
     const time=footer.locator('time');
     const count=footer.locator('.layout-grid-footer > p').first();
-    const originalCount=await grid.locator('tr[data-grid-row-id]').count();
+    const rows=grid.locator('tr[data-grid-row-id]');
+    await expect(rows.first()).toBeVisible();
+    const originalCount=await rows.count();
     const initial=await time.getAttribute('datetime');
     expect(Number.isFinite(Date.parse(initial))).toBe(true);
     await expect(time).toBeVisible();

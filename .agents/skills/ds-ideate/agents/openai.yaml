@@ -1,4 +1,4 @@
 interface:
   display_name: "디자인 시스템 시안 비교"
-  short_description: "같은 데이터와 상태에서 컴포넌트 디자인 대안을 비교합니다"
+  short_description: "같은 데이터와 상태에서 컴포넌트 디자인 대안을 만들고 비교합니다"
   default_prompt: "$ds-ideate Table 헤더와 합계 행을 개선할 시안을 같은 데이터로 비교해줘."

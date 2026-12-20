@@ -74,14 +74,14 @@ export function SelectVariantDemo() {
     >
       <Grid
         columns={{ base: 1, sm: 2 }}
-        rowGap={6}
-        columnGap={8}
+        rowGap={24}
+        columnGap={32}
         alignItems="start"
         className="site-field-grid"
       >
         {variants.map(({ variant, title, suffix }) => (
           // Grid keeps a minmax(0, 1fr) column so inline tags and long values fit the column instead of widening it.
-          <Grid key={variant} gap={4}>
+          <Grid key={variant} gap={16}>
             <h3 className="site-example-title">{title}</h3>
             <Select
               label={`정렬 기준 · ${suffix}`}

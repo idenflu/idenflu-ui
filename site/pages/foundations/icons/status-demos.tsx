@@ -1,5 +1,5 @@
 import * as React from 'react';
-import {DataGrid,Icon,Segmented,Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell,type DataGridColumn} from '@idenflu/idf-ui-react';
+import {CodeBlock,DataGrid,Icon,Segmented,Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell,type DataGridColumn} from '@idenflu/idf-ui-react';
 import {Section} from '../../../components/Section';
 import {StatusBadge,statusDefinitions,type DemoStatus} from '../../../status-definitions';
 
@@ -10,7 +10,7 @@ export function StatusIconDemos() {
   const [size,setSize]=React.useState('16');
   return <Section id="status-icon-guide" title="상태 아이콘과 사용 기준" description="상태는 아이콘과 문구로 함께 전달합니다. 강조된 배지에서도 동일한 도형을 사용합니다.">
     <Segmented label="상태 아이콘 크기" value={size} onValueChange={setSize} options={[14,16,18,20].map(value=>({value:String(value),label:`${value}px`}))} />
-    <TableContainer label="상태 아이콘 사용 기준" className="site-status-table"><Table density="sm">
+    <TableContainer label="상태 아이콘 사용 기준" className="site-status-table"><Table size="sm">
       <caption className="sr-only">상태별 기본·강조 아이콘과 배지, 사용 기준</caption>
       <TableHeader><TableRow><TableHeaderCell scope="col">상태</TableHeaderCell><TableHeaderCell scope="col">기본</TableHeaderCell><TableHeaderCell scope="col">강조</TableHeaderCell><TableHeaderCell scope="col">배지</TableHeaderCell><TableHeaderCell scope="col">사용 기준</TableHeaderCell></TableRow></TableHeader>
       <TableBody>{statuses.map(status=>{const item=statusDefinitions[status];return <TableRow key={status} data-status={status}>
@@ -24,6 +24,30 @@ export function StatusIconDemos() {
   </Section>;
 }
 
+const statusGridCode = `const columns: DataGridColumn<StatusRow>[] = [
+  { id: "status", header: "상태", accessor: (row) => row.label, width: 130, filter: "select",
+    filterOptions: rows.map((row) => ({ value: row.label, label: row.label })),
+    cell: (row) => (
+      <Badge color={row.color} variant={variant}>
+        <Icon name={row.icon} />
+        {row.label}
+      </Badge>
+    ) },
+  { id: "description", header: "사용 기준", accessor: (row) => row.description, flex: 1, minWidth: 300 },
+];
+
+<DataGrid
+  label="상태 기준 데이터그리드"
+  rows={rows}
+  columns={columns}
+  getRowId={(row) => row.id}
+  getRowLabel={(row) => row.label}
+  searchable={false}
+  pagination={false}
+  defaultDensity="compact"
+  showColumnVisibility={false}
+/>`;
+
 export function DataGridStatusDemos() {
   const [variant,setVariant]=React.useState<'default'|'fill'>('default');
   const columns:DataGridColumn<typeof rows[number]>[]=[
@@ -33,5 +57,6 @@ export function DataGridStatusDemos() {
   return <Section id="data-grid-status-demo" title="상태 표시" description="배지·토스트와 같은 상태 도형을 셀에서 사용합니다. accessor는 문자열을 반환해 검색·정렬·내보내기의 원시 값을 유지합니다.">
     <Segmented label="그리드 상태 배지 스타일" value={variant} onValueChange={value=>setVariant(value==='fill'?'fill':'default')} options={[{value:'default',label:'기본'},{value:'fill',label:'반전'}]} />
     <DataGrid label="상태 기준 데이터그리드" rows={rows} columns={columns} getRowId={row=>row.id} getRowLabel={row=>row.label} searchable={false} pagination={false} defaultDensity="compact" showColumnVisibility={false} maxHeight={440} />
+    <CodeBlock language="tsx" aria-label="상태 표시 데이터그리드 코드" copy code={statusGridCode} />
   </Section>;
 }

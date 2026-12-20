@@ -16,20 +16,89 @@
   & > .idsField-action:focus-visible {
     box-shadow: inset 0 0 0 2px var(--focus);
   }
+
+  /*
+   * 읽기 전용 값은 달력이나 시간 패널로 바꿀 수 없으므로 열기 버튼을 그리지 않는다.
+   * 단일 날짜·시간·일시는 값이 시작 정렬이라 버튼 자리를 입력에 돌려준다.
+   * 비활성을 함께 지정하면 비활성 표현이 우선한다. 이 그룹의 버튼에만 적용해
+   * TextField의 action처럼 앱이 넣은 버튼은 그대로 둔다.
+   */
+  &:not(.idsDatePicker-rangeGroup):has(
+      > .idsField-input[readonly]:not(:disabled)
+    )
+    > .idsField-action {
+    display: none;
+  }
+}
+
+/* Compare the allocated field width to the size of the displayed digits. */
+.idsDatePicker-body:has(> .idsDatePicker-rangeGroup) {
+  container: picker-range / inline-size;
+  font-size: var(--font-size-body);
 }
 
 .idsDatePicker-rangeGroup {
   --picker-range-separator-width: var(--space-04);
+  --_range-stacked:
+    "start action" calc(var(--control-height) - 1px)
+    "end action" calc(var(--control-height) - 1px)
+    / minmax(0, 1fr) calc(var(--control-height) - 2px);
 
   display: grid;
-  grid-template-columns:
-    minmax(0, 1fr) var(--picker-range-separator-width)
+  height: auto;
+  grid-template:
+    "start separator end action" calc(var(--control-height) - 2px)
+    / minmax(0, 1fr) var(--picker-range-separator-width)
     minmax(0, 1fr) calc(var(--control-height) - 2px);
   align-items: center;
 
   & > .idsField-input {
+    grid-area: start;
     padding-inline: var(--space-01);
     text-align: center;
+
+    &:nth-of-type(2) {
+      grid-area: end;
+      box-shadow: var(--_range-divider, none);
+    }
+  }
+
+  & > .idsDatePicker-rangeSeparator {
+    grid-area: separator;
+    display: var(--_range-separator, block);
+  }
+
+  & > .idsField-action {
+    grid-area: action;
+    height: 100%;
+    border-inline-start: var(--_range-edge, 0);
+  }
+
+  /*
+   * 기간 값은 가운데 정렬이라 버튼 열을 없애면 열 폭의 절반만큼 움직인다.
+   * 읽기 전용에서는 버튼과 세로 배치의 구분선만 감추고 마지막 열은 남긴다.
+   */
+  &:has(> .idsField-input[readonly]:not(:disabled)) > .idsField-action {
+    visibility: hidden;
+  }
+}
+
+/* Two dates need less room than two full date and time strings. */
+@container picker-range (width < 18em) {
+  .idsDatePicker-rangeGroup {
+    grid-template: var(--_range-stacked);
+    --_range-separator: none;
+    --_range-divider: inset 0 1px var(--border-subtle);
+    --_range-edge: 1px solid var(--border-subtle);
+  }
+}
+
+@container picker-range (width < 27em) {
+  .idsDateTimePicker-rangeGroup {
+    grid-template: var(--_range-stacked);
+    --_range-separator: none;
+    --_range-divider: inset 0 1px var(--border-subtle);
+    --_range-edge: 1px solid var(--border-subtle);
   }
 }
 
@@ -52,7 +121,7 @@
   position: absolute;
   top: calc(100% + 6px);
   left: 0;
-  z-index: var(--z-dropdown, 10);
+  z-index: var(--z-dropdown);
   max-height: var(--date-popup-available-height, calc(100dvh - 24px));
   padding: var(--space-03);
   overflow-y: auto;
@@ -61,7 +130,7 @@
   border-radius: var(--control-radius);
   background: var(--surface-raised);
   color: var(--text);
-  box-shadow: var(--shadow-popup, 0 4px 16px rgb(0 0 0 / 10%));
+  box-shadow: var(--shadow-popup);
 }
 
 .idsDatePicker-instruction {

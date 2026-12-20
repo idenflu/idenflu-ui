@@ -10,7 +10,7 @@ after(()=>dom.window.close());
 
 async function fixture(props={}){
   const node=document.createElement('div');document.body.append(node);const root=createRoot(node);const events=[];
-  function Workspace(){const [items,setItems]=React.useState(['home','first','disabled','last']);const [value,setValue]=React.useState('last');return h(Tabs,{...props,label:'업무 화면',value,onValueChange:setValue,onTabClose:key=>{events.push(key);setItems(values=>values.filter(value=>value!==key));},items:items.map(key=>({value:key,label:key,closable:key!=='home',disabled:key==='disabled',content:h('input',{'aria-label':`${key} 입력`,defaultValue:''})}))});}
+  function Workspace(){const [items,setItems]=React.useState(['home','first','disabled','last']);const [value,setValue]=React.useState('last');return h(Tabs,{...props,label:'업무 화면',value,onValueChange:setValue,onClose:key=>{events.push(key);setItems(values=>values.filter(value=>value!==key));},items:items.map(key=>({value:key,label:key,closable:key!=='home',disabled:key==='disabled',content:h('input',{'aria-label':`${key} 입력`,defaultValue:''})}))});}
   await act(async()=>root.render(h(Workspace)));
   return {node,events,dispose:async()=>{await act(async()=>root.unmount());node.remove();}};
 }
@@ -78,7 +78,7 @@ test('vertical tabs use up and down, skip disabled tabs and preserve panel input
 
 test('closing the first enabled tab selects its next neighbour',async()=>{
   const node=document.createElement('div');document.body.append(node);const root=createRoot(node);
-  function Example(){const [items,setItems]=React.useState(['a','b']);return h(Tabs,{label:'문서',onTabClose:value=>setItems(values=>values.filter(key=>key!==value)),items:items.map(value=>({value,label:value,closable:true,content:value}))});}
+  function Example(){const [items,setItems]=React.useState(['a','b']);return h(Tabs,{label:'문서',onClose:value=>setItems(values=>values.filter(key=>key!==value)),items:items.map(value=>({value,label:value,closable:true,content:value}))});}
   try{await act(async()=>root.render(h(Example)));await click(node.querySelector('[aria-label="a 탭 닫기"]'));assert.equal(selected(node).textContent,'b');assert.equal(document.activeElement,selected(node));await key(selected(node),'Delete');assert.equal(node.querySelectorAll('[role=tab]').length,0);}finally{await act(async()=>root.unmount());node.remove();}
 });
 
@@ -187,16 +187,18 @@ test('each close button is placed over its tab\'s end, follows scrolling and hid
     const list=layout(f.node,{tabs:{home:{left:10,top:5,width:60,height:36},first:{left:70,top:5,width:90,height:36},last:{left:200,top:5,width:80,height:36}}});
     await act(async()=>list.dispatchEvent(new Event('scroll')));
     const slot=label=>f.node.querySelector(`[aria-label="${label} 탭 닫기"]`).parentElement;
-    assert.equal(slot('first').style.transform,'translate(60px, 0px)');
+    // The style serializer may drop a zero y offset from translate().
+    const offset=label=>{const [,x,y='0px']=/^translate\(([^,)]+)(?:,\s*([^)]+))?\)$/.exec(slot(label).style.transform)??[];return `${x}, ${y}`;};
+    assert.equal(offset('first'),'60px, 0px');
     assert.equal(slot('first').style.width,'90px');
     assert.equal(slot('first').style.height,'36px');
-    assert.equal(slot('last').style.transform,'translate(190px, 0px)');
+    assert.equal(offset('last'),'190px, 0px');
     assert.equal(slot('disabled').hidden,true,'a tab hidden by page styles hides its close button');
     assert.equal(slot('first').hidden,false);
     layout(f.node,{tabs:{home:{left:-40,top:5,width:60,height:36},first:{left:20,top:5,width:90,height:36},last:{left:150,top:5,width:80,height:36}}});
     await act(async()=>list.dispatchEvent(new Event('scroll')));
-    assert.equal(slot('first').style.transform,'translate(10px, 0px)','scrolling the tablist moves the close buttons with their tabs');
-    assert.equal(slot('last').style.transform,'translate(140px, 0px)');
+    assert.equal(offset('first'),'10px, 0px','scrolling the tablist moves the close buttons with their tabs');
+    assert.equal(offset('last'),'140px, 0px');
   }finally{await f.dispose();}
 });
 
@@ -235,8 +237,8 @@ test('wheel and horizontal swipes over a close button scroll the tablist instead
 test('tabs without a close handler render no close actions and own only tabs',async()=>{
   const node=document.createElement('div');document.body.append(node);const root=createRoot(node);
   try{
-    for(const onTabClose of [undefined,()=>{}]){
-      await act(async()=>root.render(h(Tabs,{label:'일반 탭',onTabClose,items:[{value:'one',label:'하나',content:'1'},{value:'two',label:'둘',content:'2'}]})));
+    for(const onClose of [undefined,()=>{}]){
+      await act(async()=>root.render(h(Tabs,{label:'일반 탭',onClose,items:[{value:'one',label:'하나',content:'1'},{value:'two',label:'둘',content:'2'}]})));
       const list=node.querySelector('[role=tablist]');
       assert.deepEqual(ownedRoles(list),['tab','tab']);
       assert.equal(node.querySelector('.idsTabs-closeLayer, .idsTabs-close, [role=group], [aria-describedby]'),null);

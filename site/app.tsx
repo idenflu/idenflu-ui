@@ -2,38 +2,72 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import { CodeBlockHighlightContext } from "@idenflu/idf-ui-react";
 import { usePreferences } from "./controls";
-import { DocumentShell, Overview, notFoundRouteId, useDocumentRoute } from "./shell";
+import { DocumentShell, notFoundRouteId, useDocumentRoute } from "./shell";
 import { DocumentNotFound, LayoutNotFound } from "./not-found";
-import { documentPages } from "./pages";
-import { UsageExample } from "./usage-example";
-import completeExamples from "./dist/complete-examples.json";
-import { SidebarLayoutSample } from "./layout-samples";
+import { OverviewPage } from "./pages/getting-started/overview/page";
+
+// Keep the existing shell mounted until the new page can handle heading focus,
+// section links and history restoration. Cache only successful imports.
+type DocumentView = React.ComponentType<{ route: string }>;
+const modules = {
+  "foundations/tokens": async () => (await import("./pages/foundations/tokens/page")).DesignTokensDemos,
+  examples: async () => (await import("./document-content")).default,
+};
+type Bundle = keyof typeof modules;
+function bundleFor(route: string): Bundle | null {
+  if (route === "overview" || route === notFoundRouteId) return null;
+  return route === "foundations/tokens" ? route : "examples";
+}
+
+function Loading({ failed }: { failed: boolean }) {
+  return failed
+    ? <p role="alert">문서를 불러오지 못했습니다. <button type="button" onClick={() => location.reload()}>새로고침</button></p>
+    : <p role="status">문서를 불러오는 중입니다.</p>;
+}
 
 function DocumentationApp() {
   const current = useDocumentRoute();
-  const { route } = current;
-  const page = documentPages[route];
-  const Page = route === "overview" ? Overview : route === notFoundRouteId ? DocumentNotFound : page?.Page;
-  const complete = completeExamples[route as keyof typeof completeExamples];
-  const code = complete || page?.usage;
-
+  const [pages, setPages] = React.useState<Partial<Record<Bundle, DocumentView>>>({});
+  const [failed, setFailed] = React.useState<Bundle | null>(null);
+  const requested = bundleFor(current.route);
+  const [visible, setVisible] = React.useState(current);
+  React.useEffect(() => {
+    if (!requested || pages[requested]) {
+      setVisible(current);
+      return;
+    }
+    let active = true;
+    modules[requested]().then(Page => {
+      if (active) setPages(values => ({ ...values, [requested]: Page }));
+    }).catch(() => { if (active) setFailed(requested); });
+    return () => { active = false; };
+  }, [current, requested, pages]);
+  const shown = !requested || pages[requested] ? current : visible;
+  const key = bundleFor(shown.route);
+  const Page = key ? pages[key] : shown.route === notFoundRouteId ? DocumentNotFound : OverviewPage;
+  if (requested && failed === requested) return <Loading failed />;
+  if (!Page) return <Loading failed={false} />;
   return (
-    <DocumentShell current={current}>
-      {Page && <Page key={route} />}
-      {code && !page?.inlineUsage && <UsageExample key={`code-${route}`} code={code} complete={Boolean(complete)} />}
+    <DocumentShell current={shown}>
+      <Page key={shown.route} route={shown.route} />
     </DocumentShell>
   );
 }
 
-function App() {
-  const layout = new URLSearchParams(location.search).get("layout");
-  if (layout === "sidebar") return <SidebarLayoutSample />;
-  if (layout !== null) return <LayoutNotFound layout={layout} />;
-  return <DocumentationApp />;
-}
 function SiteCodeStyle({ children }: { children: React.ReactNode }) {
   const { codeHighlight } = usePreferences();
   return <CodeBlockHighlightContext.Provider value={codeHighlight}>{children}</CodeBlockHighlightContext.Provider>;
 }
 
-createRoot(document.getElementById("root")!).render(<SiteCodeStyle><App /></SiteCodeStyle>);
+const root = createRoot(document.getElementById("root")!);
+const layout = new URLSearchParams(location.search).get("layout");
+function render(view: React.ReactNode) {
+  root.render(<SiteCodeStyle>{view}</SiteCodeStyle>);
+}
+if (layout === "sidebar") {
+  render(<Loading failed={false} />);
+  import("./layout-samples").then(({ SidebarLayoutSample }) => render(<SidebarLayoutSample />))
+    .catch(() => render(<Loading failed />));
+} else {
+  render(layout === null ? <DocumentationApp /> : <LayoutNotFound layout={layout} />);
+}

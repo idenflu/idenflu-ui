@@ -10,7 +10,7 @@ const save=page=>detail(page).getByRole('button',{name:'변경사항 저장',exa
 
 async function navigateToRoles(page,isMobile){
   if(isMobile)await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();
-  await page.locator('.layout-tree-navigation:visible').getByRole('button',{name:'역할 관리',exact:true}).click();
+  await page.locator('.layout-tree-navigation:visible').getByRole('treeitem',{name:'역할 관리',exact:true}).click();
   await expect(panel(page).getByRole('heading',{level:1,name:'역할 관리',exact:true})).toBeVisible();
 }
 

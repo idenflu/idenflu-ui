@@ -1,13 +1,18 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
-import { classes } from "../../shared/classes";
 import type { Alignment } from "../../shared/types";
 import { Button } from "../button/Button";
+import { useLocale } from "../locale/LocaleProvider";
 
 export interface SlidesProps {
   slides: React.ReactNode[];
   label?: string;
-  initialIndex?: number;
+  /** Zero-based index of the visible slide. Pass it with onIndexChange to control Slides. */
+  index?: number;
+  /** Zero-based index shown first when `index` is not controlled. */
+  defaultIndex?: number;
+  /** Called with the requested zero-based index when the previous or next button is used. */
+  onIndexChange?: (index: number) => void;
   className?: string;
   height?: React.CSSProperties["height"];
 }
@@ -29,30 +34,50 @@ export interface SlideDescriptionProps
     SlideTextProps {}
 
 const slidesClasses = cva("idsSlides-root");
+const slideTitleClasses = cva("idsSlides-title");
+const slideDescriptionClasses = cva("idsSlides-description");
 
-export const Slides = ({
+export const Slides = React.forwardRef<
+  HTMLElement,
+  SlidesProps
+>(function Slides({
   slides,
-  label = "슬라이드",
-  initialIndex = 0,
+  label: labelProp,
+  index: indexProp,
+  defaultIndex = 0,
+  onIndexChange,
   className,
   height,
-}: SlidesProps) => {
-  const [index, setIndex] = React.useState(initialIndex);
+}, ref) {
+  const text = useLocale().messages.slides;
+  const label = labelProp ?? text.label;
+  const [internalIndex, setInternalIndex] = React.useState(defaultIndex);
+  const index = indexProp === undefined ? internalIndex : indexProp;
   const contentRef = React.useRef<HTMLDivElement>(null);
-  const safe = Math.max(0, Math.min(index, slides.length - 1));
+  const safe = Number.isFinite(index)
+    ? Math.max(0, Math.min(Math.trunc(index), slides.length - 1))
+    : 0;
   const hasHeight = height !== undefined;
+  // A new slide starts at the top, whether a button or the controlling parent changed it.
+  const shown = React.useRef(safe);
+  React.useEffect(() => {
+    if (shown.current === safe) return;
+    shown.current = safe;
+    if (contentRef.current) contentRef.current.scrollTop = 0;
+  }, [safe]);
   if (!slides.length) return null;
 
   const goToSlide = (nextIndex: number) => {
-    if (hasHeight && contentRef.current) contentRef.current.scrollTop = 0;
-    setIndex(nextIndex);
+    if (indexProp === undefined) setInternalIndex(nextIndex);
+    onIndexChange?.(nextIndex);
   };
 
   return (
     <section
+      ref={ref}
       className={slidesClasses({ className })}
       aria-label={label}
-      aria-roledescription="슬라이드 모음"
+      aria-roledescription={text.roleDescription}
       data-has-height={hasHeight || undefined}
       style={hasHeight ? { height } : undefined}
     >
@@ -63,7 +88,7 @@ export const Slides = ({
         ref={contentRef}
         className="idsSlides-content"
         role={hasHeight ? "region" : undefined}
-        aria-label={hasHeight ? "슬라이드 내용" : undefined}
+        aria-label={hasHeight ? text.content : undefined}
         tabIndex={hasHeight ? 0 : undefined}
       >
         {slides[safe]}
@@ -75,7 +100,7 @@ export const Slides = ({
           disabled={safe === 0}
           onClick={() => goToSlide(safe - 1)}
         >
-          이전
+          {text.previous}
         </Button>
         <Button
           variant="outline"
@@ -83,46 +108,54 @@ export const Slides = ({
           disabled={safe === slides.length - 1}
           onClick={() => goToSlide(safe + 1)}
         >
-          다음
+          {text.next}
         </Button>
       </div>
     </section>
   );
-};
+});
 
-export const SlideTitle = ({
+export const SlideTitle = React.forwardRef<
+  HTMLHeadingElement,
+  SlideTitleProps
+>(function SlideTitle({
   as: Heading = "h3",
   size = "heading",
   weight = "semibold",
   align,
   className,
   ...props
-}: SlideTitleProps) => {
+}, ref) {
   return (
     <Heading
       {...props}
-      className={classes("idsSlides-title", className)}
+      ref={ref}
+      className={slideTitleClasses({ className })}
       data-text-size={size}
       data-text-weight={weight}
       data-text-align={align}
     />
   );
-};
+});
 
-export const SlideDescription = ({
+export const SlideDescription = React.forwardRef<
+  HTMLParagraphElement,
+  SlideDescriptionProps
+>(function SlideDescription({
   size = "body",
   weight = "regular",
   align,
   className,
   ...props
-}: SlideDescriptionProps) => {
+}, ref) {
   return (
     <p
       {...props}
-      className={classes("idsSlides-description", className)}
+      ref={ref}
+      className={slideDescriptionClasses({ className })}
       data-text-size={size}
       data-text-weight={weight}
       data-text-align={align}
     />
   );
-};
+});

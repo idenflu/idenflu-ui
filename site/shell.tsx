@@ -1,6 +1,5 @@
 import * as React from "react";
 import {
-  Badge,
   Button,
   Icon,
   IconButton,
@@ -11,7 +10,7 @@ import {
 import { SiteSettings, ThemeControl, usePreferences } from "./controls";
 import { DocumentContents } from "./components/DocumentContents";
 import { holdInert } from "./inert";
-import { packageVersionLabel } from "./published-version";
+import { documentationCommit, packageVersionLabel } from "./published-version";
 import routes from "./dist/routes.json";
 import navigation from "./dist/navigation.json";
 import {
@@ -21,10 +20,21 @@ import {
   type DocumentSection,
 } from "./document-routes";
 import {
+  cssVariableQuery,
   documentSearchTarget,
   normalizeDocumentSearch as normalize,
   searchDocuments,
+  tokenSearchTarget,
 } from "./document-search";
+import tokenNames from "./dist/token-names.json";
+import { tokenKey, tokenSectionId } from "./design-tokens/model";
+import { webReactImplementation } from "./design-tokens/implementations";
+
+// An exact CSS variable name in the document search opens that token's detail here.
+const tokenRoute = "foundations/tokens";
+const designTokensByName = new Map(tokenNames.map(name => [name, {
+  name, id: tokenSectionId(webReactImplementation.id, tokenKey(name)),
+}]));
 
 export type DocumentRoute = (typeof routes)[number] & { section?: string };
 const menuRoutes = navigation
@@ -123,6 +133,16 @@ const buttonSectionAliases: Partial<
     section: "button-size-title",
   },
 };
+// Spinner numbered its sections after two NOVA sections until NovaSpinner was removed in 0.18.0.
+const spinnerSectionAliases: Partial<Record<string, string>> = {
+  "doc-components-spinner-section-1": "spinner-variants-title",
+  "doc-components-spinner-section-2": "spinner-variants-title",
+  "doc-components-spinner-section-3": "spinner-variants-title",
+  "doc-components-spinner-section-4": "spinner-sizes-title",
+  "doc-components-spinner-section-5": "spinner-colors-title",
+  "spinner-nova-colors": "spinner-colors-title",
+  "spinner-nova-colors-title": "spinner-colors-title",
+};
 // An unknown hash renders a not-found document at the requested address instead of silently jumping to Overview.
 export const notFoundRouteId = "not-found";
 const notFoundRoute = (requested: string): DocumentRoute => ({
@@ -174,10 +194,25 @@ function resolveRoute() {
       "-"
     )}-section-${targetIndex}`;
   }
+  if (destination === "components/spinner" && destinationSection)
+    destinationSection =
+      spinnerSectionAliases[destinationSection] ?? destinationSection;
   return route
     ? { ...route, section: destinationSection }
     : notFoundRoute(location.hash.replace(/^#\/?/, ""));
 }
+/**
+ * Before the heading takes focus on a route change, a page may restore its own position,
+ * such as a list returning from one of its items. It cancels this event to do so.
+ */
+export const documentFocusRequestEvent = "documentfocusrequest";
+const pageRestoresFocus = (route: string) =>
+  !document.dispatchEvent(
+    new CustomEvent(documentFocusRequestEvent, {
+      cancelable: true,
+      detail: { route },
+    })
+  );
 const syncHash = (current: DocumentRoute) => {
   if (current.route === notFoundRouteId) return;
   const canonical = documentHref(current.route, current.section);
@@ -198,7 +233,7 @@ export function useDocumentRoute() {
   }, []);
   React.useEffect(() => {
     syncHash(current);
-    document.title = `${current.title} — idenflu ui`;
+    document.title = `${current.title} — Idenflu UI`;
   }, [current]);
   return current;
 }
@@ -248,6 +283,18 @@ export function DocumentShell({
   const needle = normalize(query.trim());
   // Titles, descriptions, synonyms, routes and Korean group names are searchable.
   const shown = searchDocuments(menuRoutes, query);
+  // Only a full token name such as --primary-pressed adds a token; it is a map lookup, so
+  // typing never builds token details or measures values.
+  const token = tokenSearchTarget(designTokensByName, query);
+  const tokenOpen =
+    !!token && current.route === tokenRoute && current.section === token.id;
+  const searchStatus = token
+    ? shown.length
+      ? `토큰 1개 · 문서 ${shown.length}개`
+      : "토큰 1개"
+    : shown.length
+    ? `${shown.length}개 문서`
+    : "검색 결과가 없습니다.";
   const updateSearch = (value: string) => {
     setQuery(value);
     if (!normalize(value.trim()))
@@ -350,6 +397,15 @@ export function DocumentShell({
     if (path === current.route && !current.section)
       requestAnimationFrame(focusHeading);
   };
+  // A link click keeps its own navigation; Enter sets the hash. The open detail gets focus again.
+  const openToken = (event?: React.MouseEvent) => {
+    if (!token || (event && !isStandardClick(event))) return;
+    closeMenu(false);
+    if (tokenOpen) {
+      event?.preventDefault();
+      requestAnimationFrame(() => focusSection(token.id));
+    } else if (!event) location.hash = documentHref(tokenRoute, token.id);
+  };
 
   React.useLayoutEffect(() => {
     const open = mobile && menuOpen;
@@ -393,24 +449,12 @@ export function DocumentShell({
       if (event.key === "Tab") {
         const focusable = [
           ...(sidebar.current?.querySelectorAll<HTMLElement>(
-            "a[href],button:not(:disabled),input:not(:disabled),summary"
+            "a[href],button:not(:disabled),input:not(:disabled),[tabindex]"
           ) || []),
-        ].filter((element) => {
-          if (!element.getClientRects().length) return false;
-          for (
-            let ancestor = element.parentElement;
-            ancestor;
-            ancestor = ancestor.parentElement
-          ) {
-            if (
-              ancestor instanceof HTMLDetailsElement &&
-              !ancestor.open &&
-              ancestor.querySelector(":scope > summary") !== element
-            )
-              return false;
-          }
-          return true;
-        });
+        ].filter(
+          (element) =>
+            element.tabIndex >= 0 && element.getClientRects().length > 0
+        );
         const first = focusable[0],
           last = focusable[focusable.length - 1];
         if (
@@ -477,7 +521,7 @@ export function DocumentShell({
           nav.current.scrollTop -= viewport.top - bounds.top;
       }
       if (current.section) focusSection(current.section);
-      else if (moveFocus) focusHeading();
+      else if (moveFocus && !pageRestoresFocus(current.route)) focusHeading();
     });
     return () => cancelAnimationFrame(frame);
   }, [current.route, current.section]);
@@ -562,10 +606,10 @@ export function DocumentShell({
           <a
             className="wordmark"
             href="#/overview"
-            aria-label="idenflu ui 홈"
+            aria-label="Idenflu UI 홈"
             onClick={(event) => navigate("overview", event)}
           >
-            idenflu ui
+            Idenflu UI
           </a>
           <IconButton
             className="sidebar-close"
@@ -598,6 +642,10 @@ export function DocumentShell({
                 event.preventDefault();
                 event.stopPropagation();
                 clearSearch();
+              } else if (event.key === "Enter" && token) {
+                // The query is the token's exact name, so its detail comes before matching documents.
+                event.preventDefault();
+                openToken();
               } else if (event.key === "Enter" && shown.length) {
                 event.preventDefault();
                 // An exact title wins over earlier partial matches, such as Datetime picker for Time picker.
@@ -608,7 +656,7 @@ export function DocumentShell({
             }}
           />
           <p id="docs-search-status" role="status">
-            {shown.length ? `${shown.length}개 문서` : "검색 결과가 없습니다."}
+            {searchStatus}
           </p>
         </div>
         <nav
@@ -617,9 +665,38 @@ export function DocumentShell({
           ref={nav}
           aria-label="문서 탐색"
         >
-          {!shown.length && (
+          {token && (
+            <div
+              className="docs-search-group"
+              role="group"
+              aria-labelledby="docs-search-token-title"
+            >
+              <p className="docs-search-group-title" id="docs-search-token-title">
+                토큰
+              </p>
+              <a
+                className="docs-search-token"
+                href={documentHref(tokenRoute, token.id)}
+                aria-current={tokenOpen ? "page" : undefined}
+                onClick={(event) => openToken(event)}
+              >
+                <code>{token.name}</code>
+                <span>Design Tokens 상세</span>
+              </a>
+            </div>
+          )}
+          {token && !!shown.length && (
+            <p className="docs-search-group-title docs-search-documents-title">
+              문서
+            </p>
+          )}
+          {!shown.length && !token && (
             <div className="docs-search-empty">
-              <p>문서 이름이나 다른 키워드로 검색해보세요.</p>
+              <p>
+                {cssVariableQuery(query)
+                  ? "토큰은 --primary-pressed처럼 전체 CSS 변수 이름으로 찾을 수 있습니다."
+                  : "문서 이름이나 다른 키워드로 검색해보세요."}
+              </p>
               <Button
                 type="button"
                 variant="outline"
@@ -666,7 +743,7 @@ export function DocumentShell({
               href="#/overview"
               onClick={(event) => navigate("overview", event)}
             >
-              idenflu ui
+              Idenflu UI
             </a>
           </div>
           <nav className="breadcrumb" aria-label="현재 위치">
@@ -677,8 +754,8 @@ export function DocumentShell({
             </span>
           </nav>
           <div className="docs-topbar-tools">
-            <SiteSettings tooltipPosition="bottom" />
-            <ThemeControl tooltipPosition="bottom" />
+            <SiteSettings tooltipPlacement="bottom" />
+            <ThemeControl tooltipPlacement="bottom" />
             <Button
               ref={menuButton}
               className="site-menu-button"
@@ -756,7 +833,7 @@ export function DocumentShell({
           </nav>
         </main>
         <footer className="docs-footer">
-          <span>idenflu ui · {packageVersionLabel}</span>
+          <span>Idenflu UI · {packageVersionLabel}{documentationCommit && ` · 문서 ${documentationCommit}`}</span>
           <span>
             {values.controlHeight}px height / {values.radius}px radius /{" "}
             {spacing}px spacing
@@ -764,126 +841,5 @@ export function DocumentShell({
         </footer>
       </div>
     </div>
-  );
-}
-
-const frameworks = [
-  { name: "React", package: "@idenflu/idf-ui-react" },
-  { name: "Vue" },
-];
-
-export function Overview() {
-  const values = usePreferences();
-  const [primary, setPrimary] = React.useState("");
-  React.useEffect(() => {
-    const root = document.documentElement;
-    const update = () =>
-      setPrimary(
-        getComputedStyle(root)
-          .getPropertyValue("--primary")
-          .trim()
-          .toUpperCase()
-      );
-    const observer = new MutationObserver(update);
-    observer.observe(root, {
-      attributes: true,
-      attributeFilter: ["data-theme", "style"],
-    });
-    update();
-    return () => observer.disconnect();
-  }, []);
-  return (
-    <>
-      <section className="hero" aria-labelledby="page-title">
-        <p className="eyebrow">DESIGN SYSTEM</p>
-        <h1 id="page-title" tabIndex={-1}>
-          Form follows
-          <br />
-          function.
-        </h1>
-        <p className="hero-description">
-          A precise foundation for everyday interfaces.
-        </p>
-      </section>
-      <dl className="overview-facts">
-        <div>
-          <dt>Primary</dt>
-          <dd>
-            <span className="inline-color" aria-hidden="true" />
-            {primary}
-          </dd>
-        </div>
-        <div>
-          <dt>Typography</dt>
-          <dd>
-            {values.fontSize}px / {values.lineHeight}px
-          </dd>
-        </div>
-        <div>
-          <dt>Control height</dt>
-          <dd>{values.controlHeight}px</dd>
-        </div>
-        <div>
-          <dt>Corner radius</dt>
-          <dd>{values.radius}px</dd>
-        </div>
-      </dl>
-      <section className="overview-start">
-        <h2>하나의 기준으로, 일관되게.</h2>
-        <p>기초 스타일부터 컴포넌트와 폼 패턴까지 찾아보세요.</p>
-        <div className="overview-links">
-          <a href="#/foundations/colors">
-            <span>01 / Foundations</span>
-            <h3>기초 스타일</h3>
-            <p>색상, 타이포그래피와 인터랙션의 기본 규칙.</p>
-          </a>
-          <a href="#/components/buttons">
-            <span>02 / Components</span>
-            <h3>컴포넌트</h3>
-            <p>버튼부터 테이블까지, 직접 사용해보는 기본 요소.</p>
-          </a>
-          <a href="#/patterns/form/basic">
-            <span>03 / Patterns</span>
-            <h3>패턴</h3>
-            <p>입력 폼과 데이터 상태를 조합한 화면 예시.</p>
-          </a>
-        </div>
-      </section>
-      <section
-        className="overview-frameworks"
-        aria-labelledby="overview-frameworks-title"
-      >
-        <h2 id="overview-frameworks-title">프레임워크별 구현</h2>
-        <p>
-          같은 디자인 기준을 프레임워크마다 별도 패키지로 제공합니다. 이 문서의
-          예제와 API는 React 구현을 기준으로 합니다.
-        </p>
-        <ul className="overview-framework-list">
-          {frameworks.map((framework) => (
-            <li key={framework.name}>
-              <strong>{framework.name}</strong>
-              <span className="overview-framework-package">
-                {framework.package && <code>{framework.package}</code>}
-              </span>
-              <span className="overview-framework-status">
-                {framework.package ? (
-                  <>
-                    <Badge color="success">사용 가능</Badge>
-                    <span>{packageVersionLabel}</span>
-                  </>
-                ) : (
-                  <Badge>준비 중</Badge>
-                )}
-              </span>
-              {framework.package && (
-                <a className="overview-framework-link" href={documentHref("installation")}>
-                  설치 안내
-                </a>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
-    </>
   );
 }

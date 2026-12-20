@@ -1,22 +1,22 @@
-# idenflu ui
+# Idenflu UI
 
 [![Deploy GitHub Pages](https://github.com/idenflu/idenflu-ui/actions/workflows/pages.yml/badge.svg)](https://github.com/idenflu/idenflu-ui/actions/workflows/pages.yml)
 [![Design system quality](https://github.com/idenflu/idenflu-ui/actions/workflows/quality.yml/badge.svg)](https://github.com/idenflu/idenflu-ui/actions/workflows/quality.yml)
 [![Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml/badge.svg)](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml)
 
-idenflu의 디자인 시스템 **idenflu ui**와 문서 사이트를 관리하는 저장소입니다. React 구현은 [`@idenflu/idf-ui-react`](packages/react/README.md) 패키지로 제공합니다.
+idenflu의 디자인 시스템 **Idenflu UI**와 문서 사이트를 관리하는 저장소입니다. React 구현은 [`@idenflu/idf-ui-react`](packages/react/README.md) 패키지로 제공합니다.
 
-[문서](https://idenflu.github.io/idenflu-ui/#/overview) · [패키지 설치](packages/react/README.md#설치) · [최신 릴리스](https://github.com/idenflu/idenflu-ui/releases/latest)
+[문서](https://idenflu.github.io/idenflu-ui/#/overview) · [설치](https://idenflu.github.io/idenflu-ui/#/installation) · [최신 릴리스](https://github.com/idenflu/idenflu-ui/releases/latest)
 
 ## 앱에 적용하기
 
-`@idenflu/idf-ui-react`는 GitHub Packages에 게시합니다. 공개 패키지도 `read:packages` 권한이 있는 토큰으로 인증해야 설치할 수 있습니다. `.npmrc` 범위 설정, 인증, 설치 명령은 [패키지 README의 설치](packages/react/README.md#설치)를 따릅니다.
+`@idenflu/idf-ui-react`는 GitHub Packages에 게시합니다. 공개 패키지도 `read:packages` 권한이 있는 토큰으로 인증해야 설치할 수 있습니다. 레지스트리·인증·설치 명령, 스타일 불러오기, 테마와 Provider 설정은 [문서 사이트의 Installation](https://idenflu.github.io/idenflu-ui/#/installation)을 따릅니다.
 
-설치한 뒤에는 앱 진입점에서 `@idenflu/idf-ui-react/styles.css`를 한 번 불러옵니다. 이 파일에 컴포넌트 스타일, 색상·간격 변수, 폰트가 함께 들어 있습니다. 컴포넌트 사용 예제는 [패키지 README의 사용](packages/react/README.md#사용)에서 확인합니다. 테마·스타일 조정과 이전 HTML API 전환은 [프로젝트 적용 가이드](docs/guides/consumer-guide.md)를 따릅니다.
+CSS 변수와 `classNames`로 스타일을 조정하는 방법과 이전 HTML API 전환은 [프로젝트 적용 가이드](docs/guides/consumer-guide.md)를 확인합니다.
 
 ## 로컬 개발
 
-이 저장소에서 컴포넌트나 문서를 개발할 때의 절차입니다. Node.js 20.19 이상인 20.x 또는 22.12 이상에서 저장소 루트의 명령을 실행합니다.
+이 저장소에서 컴포넌트나 문서를 개발할 때의 절차입니다. Node.js 22.22.2 이상인 22.x, 24.15 이상인 24.x 또는 26 이상에서 저장소 루트의 명령을 실행합니다. CI와 같은 버전은 `.nvmrc`에 있습니다.
 
 ```sh
 npm ci
@@ -41,32 +41,33 @@ Vite 개발 서버는 컴포넌트·문서·CSS 변경을 브라우저에 자동
 | `npm run test:browser` | Playwright로 라이트·다크·320px 브라우저 회귀를 검사합니다. |
 | `npm run build` | `dist/`에 React 문서 사이트를 생성합니다. |
 
-전체 검사 순서, 브라우저 환경과 `main`의 품질 CI 범위는 [검사 안내](docs/development/testing.md)를 따릅니다. 검사 책임과 검증 기록은 [QA 안내](docs/qa/overview.md)에 정리합니다.
+전체 검사 순서, 브라우저 환경과 `dev`·`main`의 품질 CI 범위는 [검사 안내](docs/development/testing.md)를 따릅니다. 검사 책임과 검증 기록은 [QA 안내](docs/qa/overview.md)에 정리합니다.
 
 ## 배포
 
 | 대상 | 실행 방식 | 워크플로 |
 | --- | --- | --- |
-| 문서 사이트 | `main` 반영 시 자동 | [Deploy GitHub Pages](https://github.com/idenflu/idenflu-ui/actions/workflows/pages.yml) |
+| 문서 사이트 | `main` 품질 검사 성공 시 자동 | [Deploy GitHub Pages](https://github.com/idenflu/idenflu-ui/actions/workflows/pages.yml) |
 | React 패키지 | 필요할 때 수동 실행 | [Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml) |
 
 ### 문서 사이트
 
-`dev`의 변경을 `main`에 반영하면 [Deploy GitHub Pages](https://github.com/idenflu/idenflu-ui/actions/workflows/pages.yml)가 자동으로 실행됩니다. Pages 설정과 수동 실행은 [GitHub Pages 배포 안내](docs/development/deployment.md#github-pages-배포)를 따릅니다.
+`dev`의 변경을 `main`에 반영하고 품질 검사가 성공하면 [Deploy GitHub Pages](https://github.com/idenflu/idenflu-ui/actions/workflows/pages.yml)가 자동으로 실행됩니다. Pages 설정과 수동 실행은 [GitHub Pages 배포 안내](docs/development/deployment.md#github-pages-배포)를 따릅니다.
 
 ### React 패키지
 
 다음 순서로 게시합니다.
 
 1. 게시할 `main` 커밋의 [Design system quality](https://github.com/idenflu/idenflu-ui/actions/workflows/quality.yml) 성공을 확인합니다.
-2. [Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml) → **Run workflow**에서 `main`과 버전 유형을 선택해 실행합니다.
+2. [Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml) → **Run workflow**에서 `main`과 버전 유형을 선택해 실행합니다. 기본값 `auto`는 커밋으로 정한 최소 유형을 사용하고, 그보다 낮은 유형은 게시 전에 거부합니다.
 3. 실행 요약에서 패키지·태그·GitHub Release를 확인하고, 후속 Pages 배포가 끝나면 문서 사이트 하단 버전을 확인합니다.
 
 | 버전 유형 | 선택 기준 | 직전 버전이 0.16.1인 경우 |
 | --- | --- | --- |
+| `auto` | `packages/react/`를 바꾼 커밋으로 정한 최소 유형 | 아래 중 하나 |
 | `patch` | 하위 호환 버그 수정·스타일 보정 | 0.16.2 |
 | `minor` | 하위 호환 기능·컴포넌트 추가 | 0.17.0 |
-| `major` | 기존 사용 방식과 호환되지 않는 API 변경 | 1.0.0 |
+| `major` | 기존 사용 방식과 호환되지 않는 API 변경. 0.x 기간에는 `minor`도 허용 | 1.0.0 |
 
 CI가 버전과 CHANGELOG를 갱신하고, 동일한 배포 파일을 React 18·19 앱에서 검증한 뒤 GitHub Packages에 게시합니다. 버전과 게시 기록은 `release` 브랜치에서 관리합니다. 개발자가 버전 파일을 직접 고치거나 `release`를 `main`·`dev`에 역병합할 필요가 없습니다.
 
@@ -88,8 +89,8 @@ CI가 버전과 CHANGELOG를 갱신하고, 동일한 배포 파일을 React 18·
 | --- | --- |
 | 전체 문서 목록과 작성 기준 | [문서 안내](docs/README.md) |
 | 문서 탐색·검색·테마와 화면 조정 | [문서 사이트 가이드](docs/guides/site-guide.md) |
-| 컴포넌트별 실행 예제 | [idenflu ui 문서 개요](https://idenflu.github.io/idenflu-ui/#/overview) · [Datetime picker](https://idenflu.github.io/idenflu-ui/#/components/datetime-picker) |
-| 컴포넌트 속성·값·이벤트 | [컴포넌트 참조](docs/reference/react-components.md) |
+| 컴포넌트별 실행 예제 | [Idenflu UI 문서 개요](https://idenflu.github.io/idenflu-ui/#/overview) · [Datetime picker](https://idenflu.github.io/idenflu-ui/#/components/datetime-picker) |
+| 컴포넌트 속성·값·이벤트 | 문서 사이트의 컴포넌트별 API 표 · [공통 규칙과 문서 위치](docs/reference/react-components.md) |
 | 변경·리뷰·호환성 기준 | [기여 안내](CONTRIBUTING.md) |
 | 변경 이력 | [패키지 릴리스](https://github.com/idenflu/idenflu-ui/releases) · [자동화 전 변경 이력](CHANGELOG.md) |
 

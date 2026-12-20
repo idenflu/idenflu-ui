@@ -230,7 +230,7 @@ export function ConveyorCatalogPage({
       {visible.length ? (
         <Grid
           columns={{ base: 1, sm: 2, xl: 3 }}
-          gap={5}
+          gap={20}
           className="cv-catalog-grid"
         >
           {visible.map((conveyor) => (
@@ -278,7 +278,7 @@ export function ConveyorCatalogPage({
               </div>
               <footer className="cv-catalog-card-footer">
                 <span>
-                  <Avatar size="sm" variant="circle" color="neutral">
+                  <Avatar size="sm" shape="circle" color="neutral">
                     {conveyor.owner.slice(0, 1)}
                   </Avatar>
                   {conveyor.owner}

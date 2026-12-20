@@ -85,7 +85,9 @@ test('selected Excel export includes chosen records outside current results and 
   await page.goto(route);
   await page.evaluate(()=>{window.showSaveFilePicker=undefined;});
   const projectGrid=grid(page);
-  const selected=await projectGrid.locator('tbody tr[data-grid-row-id] .site-grid-project strong').allTextContents();
+  const titles=projectGrid.locator('tbody tr[data-grid-row-id] .site-grid-project strong');
+  await expect(titles).toHaveCount(5);
+  const selected=await titles.allTextContents();
   expect(selected).toHaveLength(5);
   await projectGrid.getByRole('checkbox',{name:'현재 페이지 전체 선택',exact:true}).check();
   const selectedExcel=projectGrid.getByRole('button',{name:'선택한 행 Excel 내보내기',exact:true});

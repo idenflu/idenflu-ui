@@ -3,15 +3,20 @@ import { cva } from "class-variance-authority";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { lockDialogScroll } from "../../shared/dialog-scroll-lock";
 import { useEscapeLayer } from "../../shared/escape-layer";
+import { useValue } from "../../shared/use-value";
 import { Size } from "../../shared/types";
 import { tabSequence } from "./dialog-focus";
 
-type DismissibleProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+type OpenProps = {
+  /** Shows the dialog while true. Leave it out to let the dialog keep its own state. */
+  open?: boolean;
+  /** Initial state when open is left out. Defaults to false. */
+  defaultOpen?: boolean;
+  /** Called with false on Escape, a backdrop click or a form method="dialog" submission. */
+  onOpenChange?: (open: boolean) => void;
 };
 
-export type DialogProps = DismissibleProps & {
+export type DialogProps = OpenProps & {
   modal?: boolean;
   closeOnBackdrop?: boolean;
   variant?: "default" | "divided";
@@ -46,9 +51,18 @@ const revealDialogFocus = (
   else if (field.bottom > bottom) content.scrollTop += field.bottom - bottom;
 };
 
-/** Native dialog with modal focus wrapping and shared Escape-layer ordering. */
-export const Dialog = ({
-  open,
+/** DialogTitle reports its ID so the dialog can name itself after the title. */
+const DialogTitleContext = React.createContext<React.Dispatch<
+  React.SetStateAction<string | undefined>
+> | null>(null);
+
+/** Native dialog with modal focus wrapping and shared Escape-layer ordering. ref is the dialog element. */
+export const Dialog = React.forwardRef<
+  HTMLDialogElement,
+  DialogProps
+>(function Dialog({
+  open: controlledOpen,
+  defaultOpen = false,
   onOpenChange,
   children,
   className,
@@ -64,13 +78,20 @@ export const Dialog = ({
   onPointerDownCapture,
   onPointerCancelCapture,
   ...props
-}: DialogProps) => {
+}, forwardedRef) {
+  const [open, setOpen] = useValue(controlledOpen, defaultOpen, onOpenChange);
   const customSize =
     typeof size === "number" ? { "--dialog-size": `${size}px` } : undefined;
   const ref = React.useRef<HTMLDialogElement>(null);
+  React.useImperativeHandle(forwardedRef, () => ref.current!, []);
   const openedAsModal = React.useRef<boolean | null>(null);
   const activeModal = openedAsModal.current ?? modal;
   const backdropPointerDown = React.useRef(false);
+  const [titleId, setTitleId] = React.useState<string>();
+  // An explicit name from the caller wins over the DialogTitle link.
+  const labelledBy =
+    props["aria-labelledby"] ??
+    (props["aria-label"] == null ? titleId : undefined);
   useClientLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
@@ -99,7 +120,7 @@ export const Dialog = ({
       if (dialog.open) dialog.close();
     }
   }, [open, activeModal, initialFocusRef]);
-  const isTopLayer = useEscapeLayer(open, ref, () => onOpenChange(false));
+  const isTopLayer = useEscapeLayer(open, ref, () => setOpen(false));
   const isBackdrop = (
     event:
       | React.MouseEvent<HTMLDialogElement>
@@ -118,6 +139,7 @@ export const Dialog = ({
     <dialog
       {...props}
       aria-modal={props["aria-modal"] ?? (activeModal ? undefined : false)}
+      aria-labelledby={labelledBy}
       ref={ref}
       className={dialogClasses({ variant, className })}
       data-size={size}
@@ -171,12 +193,12 @@ export const Dialog = ({
           beganOnBackdrop &&
           isBackdrop(event)
         )
-          onOpenChange(false);
+          setOpen(false);
       }}
       onCancel={(event) => {
         if (event.target !== event.currentTarget) return;
         event.preventDefault();
-        if (isTopLayer()) onOpenChange(false);
+        if (isTopLayer()) setOpen(false);
       }}
       onClose={(event) => {
         if (
@@ -184,13 +206,15 @@ export const Dialog = ({
           open &&
           !event.currentTarget.open
         )
-          onOpenChange(false);
+          setOpen(false);
       }}
     >
-      {children}
+      <DialogTitleContext.Provider value={setTitleId}>
+        {children}
+      </DialogTitleContext.Provider>
     </dialog>
   );
-};
+});
 
 export interface DialogTitleProps
   extends React.HTMLAttributes<HTMLHeadingElement> {
@@ -200,10 +224,19 @@ export interface DialogTitleProps
 export const DialogTitle = React.forwardRef<
   HTMLHeadingElement,
   DialogTitleProps
->(({ as: Heading = "h2", className, ...props }, ref) => {
+>(({ as: Heading = "h2", className, id: idProp, ...props }, ref) => {
+  const register = React.useContext(DialogTitleContext);
+  const generated = React.useId();
+  const id = idProp ?? (register ? `${generated}-title` : undefined);
+  useClientLayoutEffect(() => {
+    if (!register || !id) return;
+    register(id);
+    return () => register((current) => (current === id ? undefined : current));
+  }, [register, id]);
   return (
     <Heading
       {...props}
+      id={id}
       ref={ref}
       className={cva("idsDialog-title")({ className })}
     />

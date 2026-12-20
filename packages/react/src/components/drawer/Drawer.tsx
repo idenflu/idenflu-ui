@@ -38,21 +38,25 @@ const drawerClasses = cva("idsDrawer-root", {
   },
 });
 
-/** Edge-aligned modal with a dedicated scroll area in DrawerContent. */
-export const Drawer = ({
+/** Edge-aligned modal with a dedicated scroll area in DrawerContent. ref is the dialog element. */
+export const Drawer = React.forwardRef<
+  HTMLDialogElement,
+  DrawerProps
+>(function Drawer({
   className,
   closeOnBackdrop = true,
   side = "right",
   size = "md",
   style,
   ...props
-}: DrawerProps) => {
+}, ref) {
   const preset = typeof size === "number" ? undefined : size;
   const customSize =
     typeof size === "number" ? { "--drawer-size": `${size}px` } : undefined;
   return (
     <Dialog
       {...props}
+      ref={ref}
       closeOnBackdrop={closeOnBackdrop}
       data-side={side}
       data-drawer-size={preset}
@@ -60,7 +64,7 @@ export const Drawer = ({
       className={drawerClasses({ side, size: preset, className })}
     />
   );
-};
+});
 
 export const DrawerTitle = React.forwardRef<
   HTMLHeadingElement,

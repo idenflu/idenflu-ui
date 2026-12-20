@@ -15,10 +15,6 @@
 
 .idsTree-branch {
   margin: 0;
-
-  &[open] > .idsTree-summary > .idsTree-indicator {
-    transform: rotate(180deg);
-  }
 }
 
 .idsTree-summary,
@@ -48,14 +44,9 @@
 .idsTree-summary {
   justify-content: space-between;
   gap: var(--space-03);
-  list-style: none;
 
-  &::-webkit-details-marker {
-    display: none;
-  }
-
-  &::marker {
-    content: "";
+  &[aria-expanded="true"] > .idsTree-indicator {
+    transform: rotate(180deg);
   }
 
   &:hover:not([aria-disabled="true"]) {
@@ -74,7 +65,7 @@
 }
 
 .idsTree-indicator {
-  transition: transform var(--motion-fast, 120ms) var(--motion-easing, ease);
+  transition: transform var(--motion-fast) var(--motion-easing);
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
@@ -84,6 +75,11 @@
 .idsTree-children {
   margin-inline-start: calc(var(--space-unit) * 4.5);
   border-inline-start: 1px solid var(--border);
+
+  /* Collapsed groups stay out of view even when app CSS sets a display value. */
+  &[hidden] {
+    display: none;
+  }
 
   & > .idsTree-item,
   & > .idsTree-branch > .idsTree-summary {
@@ -99,7 +95,7 @@
   border-inline-start: 2px solid transparent;
   text-decoration: none;
 
-  &:is(:enabled, [href]):hover {
+  &:not([aria-disabled="true"]):hover {
     background: var(--surface);
     color: var(--text);
   }
@@ -115,7 +111,7 @@
     }
   }
 
-  &:is(:disabled, [aria-disabled="true"]) {
+  &[aria-disabled="true"] {
     color: var(--text-disabled);
     cursor: not-allowed;
   }
@@ -125,7 +121,7 @@
 .idsTree-selectedBackground .idsTree-item[aria-current] {
   background: var(--surface-selected);
 
-  &:is(:enabled, [href]):hover {
+  &:not([aria-disabled="true"]):hover {
     background: var(--surface-selected-hover);
   }
 }

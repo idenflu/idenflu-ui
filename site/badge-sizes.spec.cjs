@@ -103,7 +103,9 @@ function standaloneMarkup() {
     h('div', { 'data-fixture-default': '' }, badge(undefined)),
     h('div', { 'data-fixture-explicit-icon': '' }, h(Badge, { size: 'lg' }, h(CheckCircleIcon, { size: 10 }), '완료')),
     h('div', { 'data-fixture-scope': '', 'data-size': 'sm' }, badge(undefined), badge('md'), badge('lg')),
-    h(Table, { density: 'sm', style: { minWidth: 0 } }, h('tbody', null,
+    h('div', { 'data-size': 'lg' }, h('div', { 'data-fixture-nested': 'sm', 'data-size': 'sm' }, badge(undefined))),
+    h('div', { 'data-size': 'sm' }, h('div', { 'data-fixture-nested': 'lg', 'data-size': 'lg' }, badge(undefined))),
+    h(Table, { size: 'sm', style: { minWidth: 0 } }, h('tbody', null,
       ...sizes.map(size => h('tr', { key: size }, h('td', null, badge(size)))),
       h('tr', { 'data-fixture-compact-default': '' }, h('td', null, badge(undefined))))),
   ));
@@ -119,6 +121,7 @@ async function mountStandalone(page, theme) {
 
 test('published Badge styles match the docs site and expand safely with larger public font settings', { tag: ['@mobile', '@theme'] }, async ({ page }) => {
   await page.goto(route);
+  await expect(sample(page, sizes[0]).first()).toBeVisible();
   const theme = await page.locator('html').getAttribute('data-theme');
   const site = {};
   for (const size of sizes) site[size] = await metrics(sample(page, size));
@@ -137,6 +140,11 @@ test('published Badge styles match the docs site and expand safely with larger p
     const badges = page.locator(selector);
     for (let index = 0; index < sizes.length; index++) await expectSize(badges.nth(index), sizes[index]);
   }
+  // The nearest data-size wins, and only badges receive the size values.
+  await expectSize(page.locator('[data-fixture-nested="sm"] .idsBadge-root'), 'sm');
+  await expectSize(page.locator('[data-fixture-nested="lg"] .idsBadge-root'), 'lg');
+  expect(await page.evaluate(() => ['html', '[data-fixture-scope]', '[data-fixture-nested="lg"]'].map(selector =>
+    getComputedStyle(document.querySelector(selector)).getPropertyValue('--_badge-height')))).toEqual(['', '', '']);
   await page.locator('html').evaluate(element => {
     element.style.setProperty('--badge-base-font-size', '20px');
     element.style.setProperty('--badge-base-line-height', '32px');

@@ -1,5 +1,5 @@
 import { ExampleSource } from "../../../components/ExampleSource";
-import { Grid, Badge, Card, CardTitle, CardDescription, CardLabel, CardFooter, Icon } from "@idenflu/idf-ui-react";
+import { Grid, Badge, Card, CardTitle, CardDescription, CardLabel, CardFooter, CodeBlock, Icon } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { ButtonLink } from "../../../components/ButtonLink";
 import { APIReference } from "./api-reference";
@@ -8,13 +8,13 @@ export function CardDemos() {
   return (
     <>
       <Section
-        title="기본 카드"
-        description="제목, 요약, 상태와 보조 정보를 같은 순서로 배치합니다."
+        title="기본 카드와 채움 카드"
+        description='기본 카드는 테두리로, variant="fill"은 배경색으로 영역을 구분합니다. 화면 조정에서 모서리를 바꾸면 두 카드에 함께 적용됩니다.'
       >
         <Grid
           columns={{ base: 1, sm: 2 }}
-          rowGap={6}
-          columnGap={8}
+          rowGap={24}
+          columnGap={32}
           alignItems="start"
           className="site-field-grid"
         >
@@ -25,11 +25,11 @@ export function CardDemos() {
               일관된 제품 경험을 위한 공통 기준을 만듭니다.
             </CardDescription>
             <CardFooter>
-              <Badge color="primary">진행 중</Badge>
+              <Badge color="info">진행 중</Badge>
               <span>최근 수정 · 오늘</span>
             </CardFooter>
           </Card>
-          <Card>
+          <Card variant="fill">
             <CardLabel>GUIDE</CardLabel>
             <CardTitle>브랜드 가이드</CardTitle>
             <CardDescription>
@@ -45,9 +45,9 @@ export function CardDemos() {
       </Section>
       <Section
         title="동작이 있는 카드"
-        description="radius={8}로 모서리를 조절하고 이동할 곳을 설명하는 링크를 제공합니다."
+        description="카드 하단에 이동할 곳을 설명하는 링크를 둡니다."
       >
-        <Card radius={8} className="site-card-sample">
+        <Card className="site-card-sample">
           <CardLabel>RESOURCE</CardLabel>
           <CardTitle>컴포넌트 살펴보기</CardTitle>
           <CardDescription>
@@ -59,6 +59,7 @@ export function CardDemos() {
             </ButtonLink>
           </CardFooter>
         </Card>
+        <CodeBlock code={actionCode} language="tsx" copy aria-label="동작이 있는 카드 코드" />
       </Section>
       <Section
         title="아이콘이 있는 카드"
@@ -66,8 +67,8 @@ export function CardDemos() {
       >
         <Grid
           columns={{ base: 1, sm: 2 }}
-          rowGap={6}
-          columnGap={8}
+          rowGap={24}
+          columnGap={32}
           alignItems="start"
           className="site-field-grid"
         >
@@ -88,10 +89,80 @@ export function CardDemos() {
             <CardDescription>프로젝트 일정을 확인합니다.</CardDescription>
           </Card>
         </Grid>
+        <CodeBlock code={iconCode} language="tsx" copy aria-label="아이콘이 있는 카드 코드" />
+      </Section>
+      <Section
+        id="card-usage"
+        title="사용 기준"
+        description="Card는 제목, 요약, 상태를 하나의 콘텐츠 단위로 묶는 article입니다."
+      >
+        <ul className="site-stack">
+          <li>프로젝트, 문서처럼 같은 형식의 항목을 나란히 비교할 때 사용합니다. 여러 카드의 열 배치는 Grid로 지정합니다.</li>
+          <li>요약 정보처럼 가볍게 묶을 때는 <code>variant="fill"</code>을 사용합니다. 주변 배경과 카드 색이 같거나 경계가 뚜렷해야 할 때는 기본 카드를 사용합니다.</li>
+          <li>모서리는 <code>--control-radius</code>를 따릅니다. 카드 하나만 다르게 표시하려면 <code>{"style={{ borderRadius: 8 }}"}</code>처럼 지정합니다.</li>
+          <li>제목 없이 배치나 여백만 필요하면 Box를, 여러 열의 값을 비교하는 목록은 Table을 사용합니다.</li>
+          <li>Card에는 클릭 동작이 없습니다. 이동이나 실행이 필요하면 이동할 곳을 설명하는 링크나 버튼을 카드 안에 둡니다.</li>
+          <li>CardTitle은 기본 h3입니다. 카드가 놓인 문서의 제목 계층에 맞게 as를 지정합니다.</li>
+        </ul>
       </Section>
       <APIReference />
     </>
   );
 }
 
-export const usage = "<Card radius={8}><CardTitle>프로젝트</CardTitle><CardDescription>상세 내용</CardDescription></Card>";
+export const usage = `import { Badge, Card, CardDescription, CardFooter, CardLabel, CardTitle, Grid } from "@idenflu/idf-ui-react";
+
+<Grid columns={{ base: 1, sm: 2 }} rowGap={24} columnGap={32} alignItems="start">
+  <Card>
+    <CardLabel>PROJECT</CardLabel>
+    <CardTitle>디자인 시스템</CardTitle>
+    <CardDescription>일관된 제품 경험을 위한 공통 기준을 만듭니다.</CardDescription>
+    <CardFooter>
+      <Badge color="info">진행 중</Badge>
+      <span>최근 수정 · 오늘</span>
+    </CardFooter>
+  </Card>
+  <Card variant="fill">
+    <CardLabel>GUIDE</CardLabel>
+    <CardTitle>브랜드 가이드</CardTitle>
+    <CardDescription>브랜드의 시각 언어와 사용 원칙을 정리합니다.</CardDescription>
+    <CardFooter>
+      <Badge>검토 중</Badge>
+      <span>최근 수정 · 어제</span>
+    </CardFooter>
+  </Card>
+</Grid>`;
+
+const actionCode = `import { Card, CardDescription, CardFooter, CardLabel, CardTitle, Icon } from "@idenflu/idf-ui-react";
+
+<Card>
+  <CardLabel>RESOURCE</CardLabel>
+  <CardTitle>컴포넌트 살펴보기</CardTitle>
+  <CardDescription>자주 쓰는 UI 요소와 사용 예시를 확인합니다.</CardDescription>
+  <CardFooter>
+    <a href="/components/buttons">
+      컴포넌트 보기 <Icon name="arrow-right" />
+    </a>
+  </CardFooter>
+</Card>`;
+
+const iconCode = `import { Box, Card, CardDescription, CardTitle, Icon } from "@idenflu/idf-ui-react";
+
+<Card>
+  <CardTitle>
+    <Box as="span" display="inline-flex" alignItems="center" gap="var(--space-02)">
+      <Icon name="grid" />
+      컴포넌트
+    </Box>
+  </CardTitle>
+  <CardDescription>공통 요소와 사용 예시를 확인합니다.</CardDescription>
+</Card>
+<Card>
+  <CardTitle>
+    <Box as="span" display="inline-flex" alignItems="center" gap="var(--space-02)">
+      <Icon name="calendar" />
+      일정
+    </Box>
+  </CardTitle>
+  <CardDescription>프로젝트 일정을 확인합니다.</CardDescription>
+</Card>`;

@@ -5,7 +5,9 @@ import { execFileSync } from 'node:child_process';
 import { documentStyles } from './styles.mjs';
 import { checkTokenDocumentation, readColorSources } from './sync-token-docs.mjs';
 import { checkSiteGuide } from './sync-site-guide.mjs';
+import { checkRepositorySiteLinks } from './check-site-links.mjs';
 import { checkPackageStyles, checkStyleAssets, checkStyleTokens } from '../packages/react/scripts/check-styles.mjs';
+import { syncTokenJson } from '../packages/react/scripts/generate-tokens.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const packageRoot = resolve(root, 'packages/react');
@@ -32,8 +34,15 @@ checkTokenDocumentation(
   await readColorSources(packageRoot),
   await readFile(resolve(root, 'docs/reference/react-components.md'), 'utf8'),
 );
+// tokens.json must match the styles.css inputs; a stale file lists the changed token names.
+await syncTokenJson({ check: true, packageDirectory: packageRoot });
 for (const sheet of documentSheets) await checkStyleAssets([sheet], dirname(sheet.file));
-checkStyleTokens([...packageSheets, ...documentSheets, { file: 'index.html', text: html }]);
+// Values that scripts write on the document root; the docs CSS reads them with a fallback.
+const documentRuntimeTokens = [
+  { reason: 'The docs shell measures its header height for anchor offsets.', names: ['--docs-topbar-height'] },
+  { reason: 'The package Dialog scroll lock writes the scrollbar width for fixed elements.', names: ['--ids-scroll-lock-left', '--ids-scroll-lock-right'] },
+];
+checkStyleTokens([...packageSheets, ...documentSheets, { file: 'index.html', text: html }], { allow: documentRuntimeTokens });
 const routes = JSON.parse(await readFile(resolve(site, 'routes.json'), 'utf8'));
 if (routes[0]?.route !== 'overview' || new Set(routes.map(item => item.route)).size !== routes.length) throw new Error('Invalid document routes');
 for (const item of routes) {
@@ -41,6 +50,7 @@ for (const item of routes) {
   if (/^patterns\/(layout|page)\//.test(item.route)) throw new Error(`Excluded pattern: ${item.route}`);
 }
 checkSiteGuide(routes, await readFile(resolve(root, 'docs/guides/site-guide.md'), 'utf8'));
+const siteLinkCount = await checkRepositorySiteLinks(root);
 let scripts = 0;
 for (const directory of [site, resolve(site, 'scripts'), resolve(site, 'tests'), resolve(root, 'tests'), resolve(root, 'scripts')]) {
   for (const file of await readdir(directory)) if (/\.(?:m?js)$/.test(file)) { execFileSync(process.execPath, ['--check', resolve(directory, file)]); scripts++; }
@@ -60,4 +70,4 @@ for (const name of siteFiles) {
     }
   }
 }
-console.log(`${routes.length} routes, ${ids.length} unique IDs, CSS tokens/assets and ${scripts} scripts checked`);
+console.log(`${routes.length} routes, ${siteLinkCount} docs site links, ${ids.length} unique IDs, CSS tokens/assets and ${scripts} scripts checked`);

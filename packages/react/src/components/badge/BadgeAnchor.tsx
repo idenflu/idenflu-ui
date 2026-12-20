@@ -16,10 +16,13 @@ export interface BadgeAnchorProps {
   offset?: BadgeAnchorOffset;
 }
 
-export function BadgeAnchor({ children, badge, offset }: BadgeAnchorProps) {
+export const BadgeAnchor = React.forwardRef<
+  HTMLSpanElement,
+  BadgeAnchorProps
+>(function BadgeAnchor({ children, badge, offset }, ref) {
   const { top, right, bottom, left } = offset ?? {};
   return (
-    <span className="idsBadgeAnchor-root">
+    <span ref={ref} className="idsBadgeAnchor-root">
       {children}
       {badge && (
         <span
@@ -36,4 +39,4 @@ export function BadgeAnchor({ children, badge, offset }: BadgeAnchorProps) {
       )}
     </span>
   );
-}
+});

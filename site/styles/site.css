@@ -27,11 +27,11 @@
 .site-app .docs-topbar-tools {
   gap: 12px;
 }
-.docs-navigation-tree > details {
+.docs-navigation-tree > .idsTree-branch {
   margin-block-start: var(--space-02);
 }
 .docs-navigation-tree .idsTree-children {
-  border-inline-start-color: var(--divider);
+  border-inline-start-color: var(--border-subtle);
 }
 .site-app .overview-links {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -69,6 +69,57 @@
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
 }
+/* An exact token name lists its detail above the matching documents, as its own group. */
+.docs-search-group {
+  display: grid;
+  gap: var(--space-01);
+  margin-block-end: var(--space-04);
+}
+.docs-search-group-title {
+  margin: 0;
+  padding-inline: var(--space-02);
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-caption);
+}
+.docs-search-documents-title {
+  margin-block-end: var(--space-01);
+}
+.docs-search-token {
+  display: grid;
+  gap: var(--space-01);
+  min-width: 0;
+  padding: var(--space-02);
+  border-radius: var(--control-radius);
+  color: var(--text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  &[aria-current="page"] {
+    background: var(--surface-selected);
+  }
+
+  & code {
+    color: var(--text-accent);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  & span {
+    color: var(--text-secondary);
+    font-size: var(--font-size-caption);
+    line-height: var(--line-height-caption);
+  }
+}
 .site-row {
   display: flex;
   align-items: center;
@@ -103,7 +154,7 @@
 }
 .site-progress-playground {
   min-width: 0;
-  border: 1px solid var(--divider);
+  border: 1px solid var(--border-subtle);
 }
 .site-progress-preview {
   padding: var(--space-06);
@@ -114,7 +165,7 @@
   align-items: center;
   gap: var(--space-04);
   padding: var(--space-03) var(--space-06);
-  border-top: 1px solid var(--divider);
+  border-top: 1px solid var(--border-subtle);
   background: var(--surface);
 }
 .site-progress-controls label,
@@ -304,12 +355,191 @@
   align-content: start;
   gap: var(--space-04);
   padding: var(--space-05);
-  border: 1px solid var(--divider);
+  border: 1px solid var(--border-subtle);
 }
 .site-field-grid > .site-example,
 .site-size-grid > .site-example,
 .site-sample-grid > .site-example {
   align-self: stretch;
+}
+/*
+ * Interaction states previews. Each one paints what the package rule for that state paints,
+ * from the same values the component resolves on itself (--_button-*, --control-bg-*, the
+ * field steps), so previews follow the theme, the docs color settings and an app's public
+ * --button-* or --field-* values, and only the marked elements change. Focus repeats the
+ * keyboard rings of button.css, buttonGroup.css and field.css. interaction-states.spec.cjs
+ * and state-comparison.spec.cjs compare the previews with real interaction.
+ */
+.idsButton-default.site-state-preview-hover {
+  background: var(--_button-bg-hover);
+}
+/* A pressed preview keeps its look under the pointer, as a held button does. */
+.idsButton-default.site-state-preview-pressed,
+.idsButton-default.site-state-preview-pressed:hover {
+  background: var(--_button-bg-pressed);
+  color: var(--button-text-pressed, var(--_button-label));
+}
+/* The dark danger fill turns its label white while pressed (button.css). */
+:where([data-theme="dark"]) .idsButton-danger:where(.idsButton-default).site-state-preview-pressed {
+  --text-on-color: var(--color-white);
+}
+.idsButton-outline.site-state-preview-hover {
+  background: var(--_button-tint-hover);
+}
+.idsButton-outline.site-state-preview-pressed,
+.idsButton-outline.site-state-preview-pressed:hover {
+  background: var(--_button-tint-pressed);
+  color: var(--_button-text-pressed);
+}
+.idsButton-ghost.site-state-preview-hover {
+  background: color-mix(in srgb, var(--_button-tint-hover) 72%, transparent);
+}
+.idsButton-ghost.site-state-preview-pressed,
+.idsButton-ghost.site-state-preview-pressed:hover {
+  background: color-mix(in srgb, var(--_button-tint-pressed) 72%, transparent);
+  color: var(--_button-text-pressed);
+}
+/* Grouped buttons share a neutral hover and pressed background and keep their action color. */
+.idsButtonGroup-root > .idsButton-root.site-state-preview-hover {
+  background: var(--control-bg-hover);
+}
+.idsButtonGroup-root > .idsButton-root.site-state-preview-pressed,
+.idsButtonGroup-root > .idsButton-root.site-state-preview-pressed:hover {
+  background: var(--control-bg-pressed);
+  color: var(--_button-text-pressed);
+}
+.idsButtonGroup-root > .idsButton-root.site-state-preview-focus {
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+.idsField-input.site-state-preview-hover {
+  border-color: var(--field-border-hover, var(--_field-border-hover));
+}
+/* A focused fill field returns to the raised field background. */
+.idsField-fill .idsField-input.site-state-preview-focus {
+  background: var(--field-bg, var(--surface-raised));
+}
+.idsButton-root.site-state-preview-focus {
+  box-shadow: inset 0 0 0 2px var(--focus), inset 0 0 0 3px var(--canvas);
+}
+.idsField-input.site-state-preview-focus,
+.idsField-input.site-state-preview-focus:hover {
+  border-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+@media (forced-colors: active) {
+  .idsButton-root.site-state-preview-focus,
+  .idsField-input.site-state-preview-focus {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+/*
+ * State comparison (#87). Columns wrap to one per row on narrow screens, and names and
+ * conditions wrap instead of clipping so every column keeps what it compares.
+ */
+.site-compare-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  align-items: start;
+  gap: var(--space-04);
+}
+.site-compare-axis {
+  display: grid;
+  gap: var(--space-02);
+  min-width: 0;
+}
+.site-compare-axis-label {
+  font-weight: var(--font-weight-medium);
+}
+.site-compare-reset {
+  align-self: end;
+}
+.site-compare-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: start;
+  gap: var(--space-04);
+  margin-top: var(--space-04);
+}
+.site-compare-column {
+  display: grid;
+  gap: var(--space-03);
+  min-width: 0;
+  padding: var(--space-04);
+  border: 1px solid var(--border-subtle);
+}
+.site-compare-heading {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  font-weight: var(--font-weight-semibold);
+}
+.site-compare-heading,
+.site-compare-conditions,
+.site-compare-state-name {
+  overflow-wrap: anywhere;
+}
+.site-compare-body {
+  display: grid;
+  gap: var(--space-03);
+  min-width: 0;
+}
+.site-compare-part {
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  font-weight: var(--font-weight-semibold);
+}
+.site-compare-states {
+  display: grid;
+  gap: var(--space-03);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-compare-state {
+  display: grid;
+  gap: var(--space-01);
+  min-width: 0;
+}
+.site-compare-state-name {
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+.site-compare-sample,
+.site-compare-live {
+  min-width: 0;
+}
+.site-compare-live {
+  padding-top: var(--space-03);
+  border-top: 1px solid var(--border-subtle);
+}
+.site-compare-feedback:empty {
+  display: none;
+}
+.site-compare-frame {
+  display: block;
+  width: 100%;
+  min-height: var(--space-20);
+  border: 0;
+}
+.site-compare-frame-body {
+  padding: var(--space-01);
+}
+.site-compare-docs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-02) var(--space-04);
+  margin-top: var(--space-04);
+}
+.site-compare-docs ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-02) var(--space-04);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .site-section .choice-group.site-example {
   gap: 0;
@@ -395,7 +625,7 @@
 .site-tree-sample {
   max-width: 360px;
   padding: var(--space-03);
-  border: 1px solid var(--divider);
+  border: 1px solid var(--border-subtle);
 }
 .site-app .site-tree-sample .idsTree-root {
   max-width: none;
@@ -414,31 +644,8 @@
 }
 .site-inverse {
   padding: var(--space-05);
-  background: var(--canvas-inverse);
-  color: var(--text-inverse);
-}
-.site-nova-stage {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-06);
-  min-height: 240px;
-  padding: var(--space-08);
-  text-align: center;
-}
-.site-nova-stage .site-caption {
-  margin-top: var(--space-01);
-}
-.site-nova-surface {
-  background: var(--surface);
-}
-/* Follows the filled primary Button, including Control Primary and its readable label color. */
-.site-nova-inverse {
-  --spinner-inverse-color: var(--text-on-primary, var(--text-on-color));
-  background: var(--primary-control, var(--primary));
-  border-color: var(--primary-control, var(--primary));
-  color: var(--text-on-primary, var(--text-on-color));
+  background: var(--surface-inverse);
+  color: var(--text-on-color);
 }
 .site-section .type-specimen {
   font-size: calc(var(--font-size-base) + 82px);
@@ -466,7 +673,7 @@
   grid-template-columns: 112px minmax(0, 1fr);
   gap: var(--space-04);
   padding-block: var(--space-03);
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--border-subtle);
 }
 .site-section .detail-list dt {
   color: var(--text-secondary);
@@ -507,7 +714,7 @@
   margin-top: var(--space-05);
   padding: var(--space-04);
   background: var(--surface);
-  border: 1px solid var(--divider);
+  border: 1px solid var(--border-subtle);
 }
 .site-processing-state {
   display: grid;
@@ -524,7 +731,7 @@
 }
 .site-processing-visual.is-complete {
   border-radius: 50%;
-  background: var(--success-surface);
+  background: var(--success-lightest);
   color: var(--success);
 }
 .site-processing-visual.is-complete .idsIcon-root {
@@ -569,7 +776,7 @@
 }
 .site-drawer-options > div {
   padding-block: var(--space-04);
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--border-subtle);
 }
 .site-drawer-options > div:first-child {
   padding-top: 0;
@@ -625,7 +832,7 @@
   gap: var(--space-02);
   min-width: 0;
   padding: var(--space-03);
-  border: 1px solid var(--divider);
+  border: 1px solid var(--border-subtle);
 }
 .site-icon-expansion-list code {
   max-width: 100%;
@@ -718,6 +925,9 @@
   border: 1px solid var(--border);
 }
 .site-color-surface {
+  /* Fields on the gray surface take the documented app override to keep 3:1. */
+  --field-border: var(--color-neutral-500);
+
   padding: var(--space-04);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -773,7 +983,7 @@
   height: 100%;
   min-height: 100px;
   padding: var(--space-02);
-  border: 1px solid var(--divider);
+  border: 1px solid var(--border-subtle);
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -823,7 +1033,7 @@
   gap: var(--space-04);
   min-width: 0;
   padding-block: var(--space-04);
-  border-top: 1px solid var(--divider);
+  border-top: 1px solid var(--border-subtle);
 }
 .site-icon-pair {
   display: grid;
@@ -891,16 +1101,16 @@
 .react-pattern-form .form-pattern-choices .idsSelection + .idsSelection {
   margin-top: 0;
 }
-.react-pattern-form
-  :is(.field-error, .idsTextField-error, .idsNumberField-error) {
+.react-pattern-form .field-error {
   margin-top: var(--space-01);
 }
-.react-pattern-form :is(.idsNumberField-error, .idsDatePicker-error) {
-  display: block;
-  min-height: calc(var(--line-height-caption) * 2);
+/* Blur can reveal an error between pointer down and up. Keep the submit button in place. */
+.react-pattern-form .idsField-body:has(.idsNumberField-step):not(:has(.idsField-error)) {
+  padding-block-end: calc(var(--line-height-caption) + var(--space-01));
 }
-.react-pattern-form :is(.idsNumberField-error, .idsDatePicker-error)[hidden] {
+.react-pattern-form .idsDatePicker-error[hidden] {
   display: block !important;
+  min-height: var(--line-height-caption);
   visibility: hidden;
 }
 .react-pattern-form > .site-caption {
@@ -983,12 +1193,6 @@
 @media (max-width: 600px) {
   .site-app .overview-links {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .react-pattern-form :is(.idsNumberField-error, .idsDatePicker-error) {
-    min-height: 0;
-  }
-  .react-pattern-form :is(.idsNumberField-error, .idsDatePicker-error)[hidden] {
-    display: none !important;
   }
   .site-table-toolbar,
   .site-table-footer {
@@ -1154,7 +1358,7 @@
 }
 .site-grid-reference-notes > div {
   padding-block: var(--space-03);
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--border-subtle);
 }
 .site-convenience-api-table {
   min-width: 0;
@@ -1209,7 +1413,7 @@
   min-width: 0;
   min-height: 300px;
   padding: var(--space-04);
-  border: 1px solid var(--divider);
+  border: 1px solid var(--border-subtle);
 }
 .site-convenience-icon-sizes {
   display: flex;
@@ -1290,7 +1494,7 @@
   gap: var(--space-03);
   min-width: 0;
   padding-block: var(--space-05);
-  border-top: 1px solid var(--divider);
+  border-top: 1px solid var(--border-subtle);
 }
 .icon-catalog li > span:last-child {
   color: var(--text-secondary);
@@ -1320,4 +1524,117 @@
 .site-icon-dialog .idsCodeBlock-root {
   max-width: 100%;
   overflow: auto;
+}
+
+/* Foundation comparisons and sources */
+.foundation-source, .design-tokens-source {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));
+  gap:var(--space-04);
+  padding:var(--space-04);
+  border-block:1px solid var(--border-subtle);
+  background:var(--surface);
+}
+:is(.foundation-source,.design-tokens-source,.design-tokens-detail,.design-tokens-values) dt {
+  color:var(--text-secondary);
+  font-size:var(--font-size-caption);
+  line-height:var(--line-height-caption);
+  font-weight:var(--font-weight-semibold);
+  margin-block-end:var(--space-01);
+}
+:is(.foundation-source,.design-tokens-source,.design-tokens-detail,.design-tokens-values) :is(div,dd,code),
+.design-tokens-heading, .design-tokens-link code, .design-tokens-path, .design-tokens-location,
+.design-tokens-reason { min-width:0; white-space:normal; overflow-wrap:anywhere; }
+.foundation-platform { display:flex; gap:var(--space-03); align-items:baseline; }
+.foundation-platform-name { color:var(--text-accent); font-weight:var(--font-weight-semibold); }
+.foundation-numeric { text-align:end; font-variant-numeric:tabular-nums; }
+.foundation-token-link, .design-tokens-link, .design-tokens-back a, .design-tokens-links a, .design-tokens-detail a { color:var(--text-accent); text-decoration:underline; text-underline-offset:0.2em; }
+.foundation-token-link:focus-visible, [class^="design-tokens-"] a:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+.foundation-palettes, .foundation-group, .foundation-group-form, .foundation-radius-samples, .foundation-motion-tracks { display:grid; gap:var(--space-04); min-width:0; }
+.foundation-group-sample[data-grouped] .foundation-group-form { gap:var(--space-08); }
+.foundation-group-title { font-weight:var(--font-weight-semibold); }
+.foundation-palette { display:grid; grid-template-columns:repeat(auto-fit,minmax(5.5em,1fr)); gap:var(--space-01); margin-top:var(--space-02); list-style:none; }
+.foundation-palette li { overflow-wrap:anywhere; text-align:center; font-size:var(--font-size-caption); }
+.foundation-palette-chip { display:block; height:var(--space-08); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 10%,transparent); }
+.foundation-pair-sample { display:inline-block; padding:var(--space-01) var(--space-03); }
+.foundation-space-bar, .design-tokens-bar { display:block; height:var(--space-03); background:var(--primary); }
+.foundation-focus-sample { outline:2px solid var(--focus); outline-offset:2px; padding:var(--space-02) var(--space-03); }
+.foundation-radius-sample { display:grid; grid-template-columns:auto auto minmax(0,1fr); align-items:center; gap:var(--space-02); }
+.foundation-surface-stage { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,176px),1fr)); gap:var(--space-06); padding:var(--space-06); background:var(--surface); }
+.foundation-surface { display:grid; align-content:start; gap:var(--space-02); padding:var(--space-04); background:var(--surface-raised); overflow-wrap:anywhere; }
+.foundation-surface:first-child { border:1px solid var(--border); }
+.foundation-motion-row { display:grid; gap:var(--space-02); }
+.foundation-motion-track { display:block; position:relative; height:var(--space-05); background:var(--surface); }
+.foundation-motion-dot { position:absolute; inset-inline-start:0; width:var(--space-05); height:100%; background:var(--primary); }
+.foundation-motion-tracks[data-moved] .foundation-motion-dot { inset-inline-start:calc(100% - var(--space-05)); }
+@media (prefers-reduced-motion:reduce) {
+  .foundation-motion-dot { transition:none !important; }
+}
+
+:is(.foundation-source,.design-tokens-source,.design-tokens-detail,.design-tokens-values) dd { margin:0; }
+/* Token explorer */
+.design-tokens-filters { display:grid; grid-template-columns:2fr 1fr 1fr; gap:var(--space-03); }
+.design-tokens-status, .design-tokens-copy, .design-tokens-links, .design-tokens-path { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-02) var(--space-03); list-style:none; }
+.design-tokens-status, .design-tokens-location, .design-tokens-label, .design-tokens-reason, .design-tokens-components { color:var(--text-secondary); }
+.design-tokens-list { list-style:none; min-width:0; }
+.design-tokens-row {
+  display:grid;
+  grid-template-columns:80px minmax(120px,1fr) minmax(0,2.5fr);
+  align-items:start;
+  gap:var(--space-03);
+  padding-block:var(--space-04);
+  border-block-end:1px solid var(--border-subtle);
+}
+.design-tokens-row:first-child { border-block-start:1px solid var(--border); }
+.design-tokens-heading { display:grid; gap:var(--space-01); }
+.design-tokens-values, .design-tokens-detail { display:grid; min-width:0; grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr)); gap:var(--space-03); }
+.design-tokens-usage { grid-column:1/-1; }
+.design-tokens-detail { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.design-tokens-detail > div { border-block-start:1px solid var(--border-subtle); padding-top:var(--space-03); }
+.design-tokens-copy-status:empty { display:none; }
+.design-tokens-changed,.design-tokens-notice { margin-inline-start:var(--space-02); font-size:var(--font-size-caption); color:var(--info); }
+.design-tokens-subtitle { font-size:var(--font-size-title); font-weight:var(--font-weight-semibold); }
+.design-tokens-preview { display:grid; place-items:center start; min-height:var(--space-08); min-width:0; }
+.design-tokens-bar { max-inline-size:100%; }
+.design-tokens-swatch,.design-tokens-shadow { display:block; width:var(--space-12); height:var(--space-08); border:1px solid var(--border); border-radius:var(--control-radius); background:var(--surface-raised); }
+.design-tokens-glyph { font-size:var(--font-size-title); color:var(--text-secondary); }
+@media (max-width:960px) {
+  .design-tokens-row { grid-template-columns:64px minmax(0,1fr); }
+  .design-tokens-values { grid-column:1/-1; }
+  .design-tokens-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .design-tokens-query { grid-column:1/-1; }
+}
+@media (max-width:480px) {
+  .design-tokens-filters, .design-tokens-detail { grid-template-columns:minmax(0,1fr); }
+  .foundation-radius-sample { grid-template-columns:auto minmax(0,1fr); }
+  .foundation-radius-sample > code { grid-column:1/-1; }
+}
+[data-route="foundations/elevation"] :is(.site-example, .site-install-notes, .site-caption) { overflow-wrap:anywhere; }
+
+/* The token detail keeps long selectors readable even in a narrow menu layout. */
+.token-source, .token-source-groups, .token-source details[open] > ul, .token-source-lines {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-03);
+  overflow-wrap: anywhere;
+  list-style: none;
+}
+.token-source a { color: var(--text-accent); text-decoration: underline; text-underline-offset: .2em; }
+.token-source ul { padding-inline-start: 0; margin-block-end: 0; }
+.token-source summary { padding-block: var(--space-01); cursor: pointer; }
+.token-source > p, .token-source-lines { color: var(--text-secondary); }
+.token-source-groups { border-block-start: 1px solid var(--border); gap: 0; }
+.token-source-groups > li {
+  display: grid;
+  grid-template-columns: minmax(100px, 22%) minmax(0, 1fr);
+  gap: var(--space-02);
+  padding-block: var(--space-03);
+  border-block-end: 1px solid var(--border);
+}
+.token-source details[open] > ul { margin-block-start: var(--space-03); }
+.token-source-lines { gap: var(--space-01); font-size: var(--font-size-caption); margin-block-start: var(--space-02); }
+.token-source-lines li { display: grid; gap: var(--space-01); margin-block-end: var(--space-02); }
+.token-source code { white-space: normal; }
+@media (max-width: 600px) {
+  .token-source-groups > li { grid-template-columns: minmax(0, 1fr); }
 }

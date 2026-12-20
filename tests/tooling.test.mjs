@@ -4,15 +4,22 @@ import { mkdtemp, readFile, readdir, rm, access } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { build, project } from '../scripts/build.mjs';
+import { sourceSurface } from '../scripts/publication.mjs';
 
 test('distribution is deterministic and contains React documentation and licenses', async () => {
   const folder = await mkdtemp(resolve(tmpdir(), 'idenflu-build-'));
   try {
-    const first = await build(resolve(folder, 'first'), '1.2.3');
-    const second = await build(resolve(folder, 'second'), '1.2.3');
+    // A release tag with every documented import, deployed from a later documentation commit.
+    const release = await sourceSurface();
+    const source = '20d0feb6a6bb6fa9ad024142875d3240d022f8b3';
+    const first = await build(resolve(folder, 'first'), '1.2.3', { release, source });
+    const second = await build(resolve(folder, 'second'), '1.2.3', { release, source });
     assert.deepEqual(first, second);
     assert.equal(first.version, '1.2.3');
+    assert.equal(first.source, source);
+    assert.deepEqual(first.unpublished, { paths: [], names: {} });
     await assert.rejects(build(resolve(folder, 'invalid'), '1.2.3"><script>'), /게시 버전/);
+    await assert.rejects(build(resolve(folder, 'unversioned'), undefined, { release }), /게시 버전 없이/);
     const target = resolve(folder, 'first');
     for (const file of Object.values(first.files)) await access(resolve(target, file));
     assert(!('runtime' in first.files), 'legacy runtime must not be distributed');
@@ -20,6 +27,7 @@ test('distribution is deterministic and contains React documentation and license
     assert(!(await readdir(target)).some(file => /^idenflu-mono\./.test(file)), 'legacy bundles must not be distributed');
     const html = await readFile(resolve(target, 'index.html'), 'utf8');
     assert.ok(html.includes('<meta name="idenflu-ui-published-version" content="1.2.3"'));
+    assert.ok(html.includes(`<script type="application/json" id="idenflu-ui-publication">${JSON.stringify({ source, unpublished: first.unpublished })}</script></head>`));
     assert(html.includes(first.files.docs));
     assert(html.includes(first.files.preferences));
     assert(html.indexOf(first.files.preferences) < html.indexOf(first.files.docsStyles), 'preferences apply before styles');
@@ -36,7 +44,11 @@ test('distribution is deterministic and contains React documentation and license
     assert((await readFile(resolve(target, 'assets/fonts/LICENSE.txt'), 'utf8')).length > 0);
     assert((await readFile(resolve(target, 'assets/fonts/wanted-sans/OFL.txt'), 'utf8')).includes('SIL OPEN FONT LICENSE Version 1.1'));
     assert.equal((await readFile(resolve(target, 'assets/fonts/wanted-sans/WantedSansVariable.woff2'))).subarray(0, 4).toString(), 'wOF2');
-    assert(styles.includes('Wanted Sans Variable') && styles.includes('../assets/fonts/wanted-sans/WantedSansVariable.woff2'));
+    // The package ships Pretendard Variable only; Wanted Sans belongs to the documentation font preference.
+    assert(!styles.includes('Wanted Sans') && !/Pretendard-(?:Regular|Medium|SemiBold|Bold)/.test(styles));
+    await assert.rejects(access(resolve(target, 'assets/fonts/Pretendard-Regular.woff2')), {code:'ENOENT'});
+    const documentStyles = await readFile(resolve(target, first.files.docsStyles), 'utf8');
+    assert(documentStyles.includes('Wanted Sans Variable') && documentStyles.includes('../assets/fonts/wanted-sans/WantedSansVariable.woff2'));
     assert((await readFile(resolve(target, 'assets/icons/idenflu/SOURCE.md'), 'utf8')).length > 0);
     assert.equal(await readFile(resolve(target, 'assets/nova-workspace.svg'), 'utf8'), await readFile(resolve(project, 'site/assets/nova-workspace.svg'), 'utf8'));
     assert.equal(await readFile(resolve(target, 'assets/icons/icons.svg'), 'utf8'), await readFile(resolve(project, 'packages/react/assets/icons/icons.svg'), 'utf8'));

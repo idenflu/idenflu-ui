@@ -3,8 +3,13 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { type BaseField } from "../../shared/field-types";
+import { fieldValidityMessage, hasFieldError } from "../../shared/field-error";
 import { type Alignment } from "../../shared/types";
+import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
+import { useControlFormReset } from "../../shared/use-control-form-reset";
 import { KeyboardArrowDownIcon, KeyboardArrowUpIcon } from "../../icons";
+import { useLocale } from "../locale/LocaleProvider";
+import { koreanMessages, type NumberFieldMessages } from "../locale/messages";
 
 type Parsed = {
   value?: bigint;
@@ -16,23 +21,22 @@ type Parsed = {
 function parseNumber(
   text: string,
   decimals: number,
-  grouping: boolean
+  grouping: boolean,
+  messages: NumberFieldMessages = koreanMessages.numberField
 ): Parsed {
   let raw = text.trim();
   if (!raw) return { empty: true };
   if (grouping && raw.includes(",")) {
     if (!/^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?$/.test(raw))
-      return { error: "천 단위 쉼표 위치를 확인해주세요." };
+      return { error: messages.thousandsSeparator };
     raw = raw.replace(/,/g, "");
   }
   const match = raw.match(/^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))$/);
-  if (!match) return { error: "숫자로 입력해주세요." };
+  if (!match) return { error: messages.notNumber };
   const fraction = match[3] ?? match[4] ?? "";
   if (fraction.length > decimals)
     return {
-      error: decimals
-        ? `소수점은 최대 ${decimals}자리까지 입력해주세요.`
-        : "정수만 입력해주세요.",
+      error: decimals ? messages.maxDecimals(decimals) : messages.integer,
     };
   const magnitude =
     BigInt(match[2] || "0") * 10n ** BigInt(decimals) +
@@ -101,6 +105,7 @@ const rootClasses = cva("idsField-root", {
       top: null,
       left: "idsField-horizontal idsControl",
     },
+    hideLabel: { true: "idsField-labelHidden", false: null },
     alignment: {
       start: "idsField-alignStart",
       center: "idsField-alignCenter",
@@ -114,6 +119,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
   function NumberField(
     {
       label,
+      hideLabel = false,
       id,
       name,
       disabled,
@@ -123,6 +129,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       helperText,
       error: externalError,
       className,
+      classNames,
       "aria-describedby": describedBy,
       "aria-invalid": ariaInvalid,
       value,
@@ -144,6 +151,8 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     ref
   ) {
     const size = useControlSize(sizeProp);
+    const text = useLocale().messages.numberField;
+    const effectiveLabelPosition = hideLabel ? "top" : labelPosition;
     const uid = React.useId();
     const inputId = id || `number-${uid}`;
     const places = Number.isInteger(decimals)
@@ -168,8 +177,9 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       formatNumberDraft(initial, places, grouping)
     );
     const [internalError, setError] = React.useState("");
-    const error = externalError || internalError;
-    const invalid = !!error || ariaInvalid === true || ariaInvalid === "true";
+    const error = hasFieldError(externalError) ? externalError : internalError;
+    const showError = hasFieldError(error);
+    const invalid = showError || ariaInvalid === true || ariaInvalid === "true";
     const composing = React.useRef(false);
     const inputRef = React.useRef<HTMLInputElement>(null);
     React.useImperativeHandle(ref, () => inputRef.current!);
@@ -204,55 +214,37 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       }
       previousFormat.current = { value, places, grouping };
     }, [value, places, grouping]);
-    React.useEffect(() => {
-      const form = inputRef.current?.form;
-      if (!form) return;
-      let active = true;
-      const reset = (event: Event) => {
-        queueMicrotask(() => {
-          if (!active || event.defaultPrevented) return;
-          if (value === undefined)
-            setDraft(formatNumberDraft(defaultValue ?? "", places, grouping));
-          setError("");
-        });
-      };
-      form.addEventListener("reset", reset);
-      return () => {
-        active = false;
-        form.removeEventListener("reset", reset);
-      };
-    }, [defaultValue, value, places, grouping]);
-    const parsed = parseNumber(draft, places, grouping);
+    useControlFormReset(inputRef, () => {
+      if (value === undefined)
+        setDraft(formatNumberDraft(defaultValue ?? "", places, grouping));
+      setError("");
+    });
+    const parsed = parseNumber(draft, places, grouping, text);
     const boundsError = (number: Parsed) =>
       number.value != null &&
       minParsed.value != null &&
       number.value < minParsed.value
-        ? `${formatNumber(
-            minParsed.value,
-            places,
-            grouping
-          )} 이상 입력해주세요.`
+        ? text.min(formatNumber(minParsed.value, places, grouping))
         : number.value != null &&
           maxParsed.value != null &&
           number.value > maxParsed.value
-        ? `${formatNumber(
-            maxParsed.value,
-            places,
-            grouping
-          )} 이하로 입력해주세요.`
+        ? text.max(formatNumber(maxParsed.value, places, grouping))
         : "";
     const validate = (number: Parsed) =>
       required && number.empty
-        ? "값을 입력해주세요."
+        ? text.required
         : number.error || boundsError(number);
+    const externalValidity = fieldValidityMessage(externalError);
     React.useEffect(() => {
       inputRef.current?.setCustomValidity(
-        externalError || validate(parseNumber(draft, places, grouping)) || ""
+        externalValidity ||
+          validate(parseNumber(draft, places, grouping, text)) ||
+          ""
       );
-    }, [draft, places, grouping, min, max, required, externalError]);
+    }, [draft, places, grouping, min, max, required, externalValidity, text]);
     const commit = () => {
       if (composing.current || disabled || readOnly) return;
-      const result = parseNumber(draft, places, grouping);
+      const result = parseNumber(draft, places, grouping, text);
       const message = validate(result) || "";
       setError(message);
       if (message) return;
@@ -269,7 +261,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     };
     const adjust = (direction: number, multiplier = 1) => {
       if (disabled || readOnly || composing.current) return;
-      const result = parseNumber(draft, places, grouping);
+      const result = parseNumber(draft, places, grouping, text);
       if (result.error) {
         setError(result.error);
         return;
@@ -289,6 +281,34 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       setError("");
       onValueChange?.(formatNumber(next, places));
     };
+    // A focused step button that reaches a bound disables itself, which would drop
+    // keyboard focus to the body. The input takes focus back so arrow keys keep
+    // adjusting the value. Focus already moved elsewhere stays where it is, and a
+    // controlled value may disable the button on a later render.
+    const stepFocus = React.useRef<HTMLButtonElement | null>(null);
+    useClientLayoutEffect(() => {
+      const button = stepFocus.current;
+      if (!button?.disabled) return;
+      stepFocus.current = null;
+      const owner = button.ownerDocument;
+      const active = owner.activeElement;
+      if (active === button || active === null || active === owner.body)
+        inputRef.current?.focus();
+    });
+    const stepProps = (direction: number) => ({
+      onMouseDown: (event: React.MouseEvent) => event.preventDefault(),
+      onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
+        const button = event.currentTarget;
+        // Pointer presses keep focus where it was, so only a focused button is tracked.
+        if (button.ownerDocument.activeElement === button)
+          stepFocus.current = button;
+        adjust(direction);
+      },
+      onBlur: (event: React.FocusEvent<HTMLButtonElement>) => {
+        if (!event.currentTarget.disabled && stepFocus.current === event.currentTarget)
+          stepFocus.current = null;
+      },
+    });
     const suffixId = suffix != null ? `${inputId}-suffix` : undefined;
     const helperId = `${inputId}-help`;
     const errorId = `${inputId}-error`;
@@ -298,18 +318,29 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
         helperText && helperId,
         suffixId,
         unit && `${inputId}-unit`,
-        error && errorId,
+        showError && errorId,
       ]
         .filter(Boolean)
         .join(" ") || undefined;
     return (
       <div
-        className={rootClasses({ labelPosition, alignment, variant, className })}
-        data-size={labelPosition === "left" ? size : undefined}
+        className={rootClasses({
+          labelPosition: effectiveLabelPosition,
+          hideLabel,
+          alignment,
+          variant,
+          className,
+        })}
+        data-size={effectiveLabelPosition === "left" ? size : undefined}
       >
-        <label htmlFor={inputId} className="idsField-label">
+        <label
+          htmlFor={inputId}
+          className={`idsField-label${
+            classNames?.label ? ` ${classNames.label}` : ""
+          }`}
+        >
           {label}
-          {required && <RequiredMark />}
+          {required && !hideLabel && <RequiredMark />}
         </label>
         <div className="idsField-body">
           <div className="idsControl idsField-group" data-size={size}>
@@ -331,7 +362,9 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
               type="text"
               role="spinbutton"
               inputMode={places ? "decimal" : "numeric"}
-              className="idsField-input"
+              className={`idsField-input${
+                classNames?.input ? ` ${classNames.input}` : ""
+              }`}
               value={draft}
               disabled={disabled}
               readOnly={readOnly}
@@ -365,7 +398,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
               }
               onChange={(event) => {
                 setDraft(event.target.value);
-                if (error) setError("");
+                if (internalError) setError("");
               }}
               onBlur={() => {
                 focusPointer.current = null;
@@ -448,7 +481,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
               <button
                 type="button"
                 className="idsNumberField-step"
-                aria-label={`${typeof label === "string" ? label : "값"} 증가`}
+                aria-label={text.increase(typeof label === "string" ? label : text.value)}
                 aria-controls={inputId}
                 disabled={
                   disabled ||
@@ -457,15 +490,14 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
                     maxParsed.value != null &&
                     parsed.value >= maxParsed.value)
                 }
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => adjust(1)}
+                {...stepProps(1)}
               >
                 <KeyboardArrowUpIcon />
               </button>
               <button
                 type="button"
                 className="idsNumberField-step"
-                aria-label={`${typeof label === "string" ? label : "값"} 감소`}
+                aria-label={text.decrease(typeof label === "string" ? label : text.value)}
                 aria-controls={inputId}
                 disabled={
                   disabled ||
@@ -474,16 +506,31 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
                     minParsed.value != null &&
                     parsed.value <= minParsed.value)
                 }
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => adjust(-1)}
+                {...stepProps(-1)}
               >
                 <KeyboardArrowDownIcon />
               </button>
             </div>
           </div>
-          {helperText && <p id={helperId} className="idsField-helper">{helperText}</p>}
-          {error && (
-            <p id={errorId} className="idsField-helper idsField-error">{error}</p>
+          {helperText && (
+            <p
+              id={helperId}
+              className={`idsField-helper${
+                classNames?.helperText ? ` ${classNames.helperText}` : ""
+              }`}
+            >
+              {helperText}
+            </p>
+          )}
+          {showError && (
+            <p
+              id={errorId}
+              className={`idsField-helper idsField-error${
+                classNames?.error ? ` ${classNames.error}` : ""
+              }`}
+            >
+              {error}
+            </p>
           )}
         </div>
       </div>

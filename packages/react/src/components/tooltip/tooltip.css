@@ -19,7 +19,7 @@
 .idsTooltip-content {
   display: none;
   position: absolute;
-  z-index: var(--z-tooltip, 10);
+  z-index: var(--z-tooltip);
   width: max-content;
   max-width: min(260px, calc(100vw - 48px));
   border: 0;
