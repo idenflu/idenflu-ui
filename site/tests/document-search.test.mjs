@@ -32,6 +32,13 @@ test('dark mode and token words find the related foundation documents', () => {
   assert.deepEqual(found('기초 스타일'), menu.filter(item => item.group === 'Foundations').map(item => item.route));
 });
 
+test('search terms find the new controls and input options', () => {
+  for (const [query, component] of [
+    ['필터바', 'filter-bar'], ['조직도', 'tree-select'], ['서버 검색', 'select'],
+    ['isDateDisabled', 'date-picker'], ['maxTotalSizeBytes', 'file-upload'],
+  ]) assert.ok(found(query).includes('components/' + component), query);
+});
+
 test('Korean group names find whole groups, including every form pattern', () => {
   assert.equal(formPatterns.length, 8);
   assert.deepEqual(found('폼'), formPatterns);

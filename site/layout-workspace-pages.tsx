@@ -6,6 +6,7 @@ import {
   Button,
   DataGrid,
   DatePicker,
+  FilterBar,
   Icon,
   MultiSelect,
   NumberField,
@@ -25,6 +26,7 @@ import {
   type DataGridColumn,
   type DataGridFilters,
   type DateValue,
+  type FilterBarFilter,
   type SelectOption,
 } from "@idenflu/idf-ui-react";
 import {
@@ -337,6 +339,10 @@ const projectQueryDateTime = new Intl.DateTimeFormat("ko-KR", {
   hourCycle: "h23",
 });
 
+/** Conditions of a project query. The keyword keeps its original case for display. */
+type ProjectCriteria = { keyword: string; team: string; statuses: string[] };
+const statusFilterId = "status:";
+
 export function ProjectsPage({
   page,
   projects,
@@ -353,11 +359,12 @@ export function ProjectsPage({
   const [keyword, setKeyword] = React.useState("");
   const [team, setTeam] = React.useState("all");
   const [selectedStatuses, setSelectedStatuses] = React.useState<string[]>([]);
-  const [filters, setFilters] = React.useState<{
-    keyword: string;
-    team: string;
-    statuses: string[];
-  } | null>({ keyword: "", team: "all", statuses: [] });
+  // The conditions of the last successful query; null until the next search after a reset.
+  const [filters, setFilters] = React.useState<ProjectCriteria | null>({
+    keyword: "",
+    team: "all",
+    statuses: [],
+  });
   const [columnFilters, setColumnFilters] = React.useState<DataGridFilters>({});
   const [selected, setSelected] = React.useState<string[]>([]);
   const [scrollResetKey, setScrollResetKey] = React.useState(0);
@@ -370,13 +377,9 @@ export function ProjectsPage({
     },
     []
   );
-  const searchProjects = () => {
-    if (queryTimer.current !== null) return;
-    const nextFilters = {
-      keyword: keyword.trim().toLocaleLowerCase(),
-      team,
-      statuses: [...selectedStatuses],
-    };
+  // One query at a time. The results and their applied conditions change only when it succeeds.
+  const queryProjects = (nextFilters: ProjectCriteria) => {
+    if (queryTimer.current !== null) return false;
     setLoading(true);
     setSelected([]);
     queryTimer.current = window.setTimeout(() => {
@@ -386,6 +389,35 @@ export function ProjectsPage({
       setLastQueriedAt(new Date());
       setLoading(false);
     }, 1000 + Math.floor(Math.random() * 2001));
+    return true;
+  };
+  const searchProjects = () => {
+    queryProjects({
+      keyword: keyword.trim(),
+      team,
+      statuses: [...selectedStatuses],
+    });
+  };
+  // Removing an applied condition queries the other applied conditions again, not the
+  // fields being edited. A field follows only while it still shows the removed value.
+  const removeAppliedFilter = (filter: FilterBarFilter) => {
+    if (!filters) return;
+    const status = filter.id.startsWith(statusFilterId)
+      ? filter.id.slice(statusFilterId.length)
+      : null;
+    const queried = queryProjects({
+      keyword: filter.id === "keyword" ? "" : filters.keyword,
+      team: filter.id === "team" ? "all" : filters.team,
+      statuses: filters.statuses.filter((item) => item !== status),
+    });
+    if (!queried) return;
+    if (filter.id === "keyword" && keyword.trim() === filters.keyword)
+      setKeyword("");
+    if (filter.id === "team" && team === filters.team) setTeam("all");
+    if (status !== null)
+      setSelectedStatuses((current) =>
+        current.filter((item) => item !== status)
+      );
   };
   const resetProjects = () => {
     if (queryTimer.current !== null) {
@@ -418,7 +450,7 @@ export function ProjectsPage({
               (!filters.keyword ||
                 `${project.name} ${project.id}`
                   .toLocaleLowerCase()
-                  .includes(filters.keyword)) &&
+                  .includes(filters.keyword.toLocaleLowerCase())) &&
               (filters.team === "all" || project.team === filters.team) &&
               (!filters.statuses.length ||
                 filters.statuses.includes(project.status))
@@ -426,6 +458,31 @@ export function ProjectsPage({
         : [],
     [projects, filterStatus, filters]
   );
+  const appliedFilters: FilterBarFilter[] = filters
+    ? [
+        ...(filters.keyword
+          ? [{ id: "keyword", label: "검색어", value: filters.keyword }]
+          : []),
+        ...(filters.team !== "all"
+          ? [
+              {
+                id: "team",
+                label: "담당 팀",
+                value:
+                  teams.find((option) => option.value === filters.team)
+                    ?.label ?? filters.team,
+              },
+            ]
+          : []),
+        ...statuses
+          .filter((option) => filters.statuses.includes(option.value))
+          .map((option) => ({
+            id: `${statusFilterId}${option.value}`,
+            label: "프로젝트 상태",
+            value: option.label,
+          })),
+      ]
+    : [];
   const availableIds = React.useMemo(
     () => new Set(rows.map((row) => row.id)),
     [rows]
@@ -525,16 +582,31 @@ export function ProjectsPage({
         title={pageInfo[page].title}
         description={pageInfo[page].description}
       />
-      <form
-        role="search"
-        aria-label="프로젝트 필터 검색"
+      <FilterBar
+        label="프로젝트 필터 검색"
         className={`layout-filter-panel${
           page === "active-projects" ? " layout-filter-panel--borderless" : ""
         }`}
-        onSubmit={(event) => {
-          event.preventDefault();
-          searchProjects();
-        }}
+        onSubmit={searchProjects}
+        filters={appliedFilters}
+        filtersLabel="적용된 조건"
+        onFilterRemove={removeAppliedFilter}
+        actions={
+          <>
+            <Button variant="outline" onClick={resetProjects}>
+              <Icon name="rotate" />
+              초기화
+            </Button>
+            <Button
+              type="submit"
+              disabled={loading}
+              aria-busy={loading || undefined}
+            >
+              <Icon name="search" />
+              검색
+            </Button>
+          </>
+        }
       >
         <TextField
           className="layout-project-keyword"
@@ -565,19 +637,7 @@ export function ProjectsPage({
           clearable={selectedStatuses.length > 0}
           popupStrategy="fixed"
         />
-        <Button variant="outline" onClick={resetProjects}>
-          <Icon name="rotate" />
-          초기화
-        </Button>
-        <Button
-          type="submit"
-          disabled={loading}
-          aria-busy={loading || undefined}
-        >
-          <Icon name="search" />
-          검색
-        </Button>
-      </form>
+      </FilterBar>
       <DataGrid
         label={`${pageInfo[page].title} 목록`}
         rows={rows}
@@ -1131,13 +1191,19 @@ export function MembersPage({
 }) {
   const [query, setQuery] = React.useState(""),
     [team, setTeam] = React.useState("all");
+  // Members filter as the fields change, so the applied conditions are the field values.
+  const keyword = query.trim();
   const visible = members.filter(
     (member) =>
       `${member.name} ${member.email}`
         .toLocaleLowerCase()
-        .includes(query.toLocaleLowerCase()) &&
+        .includes(keyword.toLocaleLowerCase()) &&
       (team === "all" || member.team === team)
   );
+  const memberFilters: FilterBarFilter[] = [
+    ...(keyword ? [{ id: "query", label: "검색어", value: keyword }] : []),
+    ...(team !== "all" ? [{ id: "team", label: "소속 팀", value: team }] : []),
+  ];
   return (
     <>
       <PageHeader
@@ -1157,7 +1223,19 @@ export function MembersPage({
           멤버를 초대하려면 역할을 먼저 추가하세요.
         </p>
       )}
-      <div className="layout-member-filters">
+      <FilterBar
+        label="멤버 필터 검색"
+        className="layout-member-filters"
+        filters={memberFilters}
+        filtersLabel="적용된 조건"
+        onFilterRemove={(filter) =>
+          filter.id === "query" ? setQuery("") : setTeam("all")
+        }
+        onFiltersClear={() => {
+          setQuery("");
+          setTeam("all");
+        }}
+      >
         <TextField
           label="멤버 검색"
           type="search"
@@ -1173,7 +1251,7 @@ export function MembersPage({
           options={[{ value: "all", label: "전체 팀" }, ...teams]}
           onValueChange={setTeam}
         />
-      </div>
+      </FilterBar>
       <TableContainer
         label="워크스페이스 멤버 목록"
         className="layout-members-table"

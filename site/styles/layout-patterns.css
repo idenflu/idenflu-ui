@@ -155,17 +155,22 @@
 .layout-pattern-example > .idsCard-title { font-size:var(--font-size-title); font-weight:var(--font-weight-semibold); }
 .layout-pattern-example > .idsCard-description { color:var(--text-secondary); line-height:var(--line-height-body); }
 .layout-pattern-example > .idsButton-root { margin-top:auto; }
-.layout-filter-panel { display:flex; align-items:end; flex-wrap:wrap; gap:var(--space-03); padding:var(--space-04); margin-bottom:var(--space-05); border:1px solid var(--border); background:var(--field-background); }
+/*
+ * Project and member searches use FilterBar for the field, action and applied-condition layout.
+ * The screen adds only the panel surface and the field widths it wants to keep.
+ */
+.layout-filter-panel { padding:var(--space-04); margin-bottom:var(--space-05); border:1px solid var(--border); background:var(--field-background); }
 .layout-page-content:has(> .idsDataGrid-root) > .layout-filter-panel.layout-filter-panel--borderless { border-color:transparent; border-inline-width:0; padding-inline:0; }
-.layout-filter-panel > div { width:180px; }
-.layout-filter-panel > div.layout-project-keyword { width:280px; max-width:100%; }
+.layout-filter-panel .idsFilterBar-fields > * { flex:0 1 180px; }
+.layout-filter-panel .idsFilterBar-fields > .layout-project-keyword { flex-basis:280px; }
 .layout-project-status-filter .idsSelect-placeholder { color:var(--text); }
-@media (min-width:601px) { .layout-filter-panel > .layout-project-status-filter { width:240px; } }
+@media (min-width:601px) { .layout-filter-panel .idsFilterBar-fields > .layout-project-status-filter { flex-basis:240px; } }
 @media (max-width:600px) {
-  .layout-filter-panel:has(.layout-project-status-filter) > div { flex-basis:calc(50% - var(--space-02) / 2); }
-  .layout-filter-panel > div.layout-project-keyword { flex-basis:100%; }
+  .layout-filter-panel .idsFilterBar-fields > * { flex:1 1 40%; }
+  .layout-filter-panel .idsFilterBar-fields > .layout-project-keyword { flex-basis:100%; }
+  .layout-filter-panel .idsFilterBar-actions { flex-basis:100%; }
+  .layout-filter-panel .idsFilterBar-actions > * { flex:1 1 0; }
 }
-.layout-filter-panel > .button[type="submit"] { padding-inline:var(--space-03); }
 .layout-sample-app .idsDataGrid-table { min-width:100%; }
 .layout-grid-footer { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-02) var(--space-04); width:100%; padding-inline-end:48px; }
 .layout-grid-footer > p { margin:0; }
@@ -346,9 +351,9 @@
 @container layout-master-detail (max-width:560px) { .layout-master-fields { grid-template-columns:minmax(0,1fr); } }
 @media (max-width:900px) { .layout-master-detail { grid-template-columns:minmax(0,1fr); } .layout-master-list { max-height:320px; } }
 @media (max-width:600px) { .layout-master-fields { grid-template-columns:minmax(0,1fr); } .layout-master-content { padding:var(--space-04); } }
-.layout-member-filters { display:flex; align-items:end; flex-wrap:wrap; gap:var(--space-04); margin-bottom:var(--space-05); }
-.layout-member-filters > div:first-child { width:320px; }
-.layout-member-filters > div:last-child { width:200px; }
+.layout-member-filters { margin-bottom:var(--space-05); }
+.layout-member-filters .idsFilterBar-fields > * { flex:0 1 200px; }
+.layout-member-filters .idsFilterBar-fields > :first-child { flex-basis:320px; }
 .layout-inline-select { width:320px; max-width:100%; }
 .layout-members-table { overflow:visible; }
 .layout-members-table .idsTable-root { min-width:650px; }
@@ -422,8 +427,6 @@
   .layout-page-heading { margin-bottom:var(--space-05); }
   .layout-page-heading .page-header-actions > .button { width:100%; }
   .layout-panel { padding:var(--space-04); }
-  .layout-filter-panel > div { width:calc(50% - 6px); }
-  .layout-filter-panel > .button { padding-inline:0; font-size:max(10px,calc(var(--font-size-base) - 3px)); }
   .layout-tabs-toolbar { width:80px; }
   .layout-tabs-toolbar[data-overflow="true"] { width:80px; }
   .layout-tabs-scroll-controls { display:none; }
@@ -435,7 +438,7 @@
   .layout-workspace-tabs > .idsTabs-list > .idsTabs-item { flex:1; min-width:0; max-width:100%; }
   .layout-workspace-tabs > .idsTabs-list .idsTabs-tab { justify-content:flex-start; width:100%; max-width:none; }
   .layout-workspace-tabs .idsTabs-close { opacity:1; pointer-events:auto; }
-  .layout-member-filters > div:first-child, .layout-member-filters > div:last-child { width:100%; }
+  .layout-member-filters .idsFilterBar-fields > * { flex:1 1 100%; }
   .layout-notification-settings > div { gap:var(--space-03); }
   .layout-page-content:has(> .idsDataGrid-root) { gap:var(--space-03); padding:var(--space-03); }
   .layout-page-content:has(> .idsDataGrid-root) > .layout-page-heading { flex-wrap:nowrap; margin:0; gap:var(--space-02); }
@@ -445,8 +448,6 @@
   .layout-page-content:has(> .idsDataGrid-root) .layout-page-heading > .page-header-actions { flex:none; width:auto; }
   .layout-page-content:has(> .idsDataGrid-root) .layout-page-heading .page-header-actions > .button { width:auto; padding-inline:var(--space-02); font-size:var(--font-size-caption); }
   .layout-page-content:has(> .idsDataGrid-root) > .layout-filter-panel { margin:0; padding:var(--space-03); gap:var(--space-02); }
-  .layout-page-content:has(> .idsDataGrid-root) .layout-filter-panel > div { width:calc(50% - 4px); }
-  .layout-page-content:has(> .idsDataGrid-root) .layout-filter-panel > .button { min-height:28px; }
   .layout-page-content > .idsDataGrid-root > .idsDataGrid-toolbar { padding:var(--space-03); gap:var(--space-02); }
   .layout-page-content > .idsDataGrid-root .idsDataGrid-tools { gap:var(--space-02); }
   .layout-page-content > .idsDataGrid-root .idsDataGrid-search { flex:1; width:auto; }

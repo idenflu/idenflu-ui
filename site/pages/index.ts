@@ -23,11 +23,13 @@ import { DateDemos } from "./components/date-picker/page";
 import { DateTimePage } from "./components/datetime-picker/page";
 import { TimePickerDemos } from "./components/time-picker/page";
 import { TreeDemos } from "./components/tree/page";
+import { TreeSelectPage } from "./components/tree-select/page";
 import { TabsDemos } from "./components/tabs/page";
 import { ProgressDemos } from "./components/progress/page";
 import { SpinnerDemos } from "./components/spinner/page";
 import { SkeletonDemos } from "./components/skeleton/page";
 import { FileDemos } from "./components/file-upload/page";
+import { FilterBarPage } from "./components/filter-bar/page";
 import { BadgeDemos } from "./components/badge/page";
 import { AlertDemos } from "./components/alert/page";
 import { AccordionDemos } from "./components/accordion/page";
@@ -88,11 +90,13 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "components/datetime-picker": { Page: DateTimePage },
   "components/time-picker": { Page: TimePickerDemos },
   "components/tree": { Page: TreeDemos },
+  "components/tree-select": { Page: TreeSelectPage },
   "components/tabs": { Page: TabsDemos },
   "components/progress": { Page: ProgressDemos },
   "components/spinner": { Page: SpinnerDemos },
   "components/skeleton": { Page: SkeletonDemos },
   "components/file-upload": { Page: FileDemos },
+  "components/filter-bar": { Page: FilterBarPage },
   "components/badge": { Page: BadgeDemos },
   "components/alert": { Page: AlertDemos },
   "components/accordion": { Page: AccordionDemos },

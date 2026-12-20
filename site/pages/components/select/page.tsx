@@ -2,6 +2,7 @@ import { HiddenLabelDemos } from "../../../convenience-api-demos";
 import { SelectAPIReference } from "./api-reference";
 import { SelectBindingExample } from "./binding-example";
 import { SelectFieldDemo } from "./field-demo";
+import { SelectServerSearchDemo } from "./server-search-demo";
 import { SelectVariantDemo } from "./variant-demo";
 import * as React from "react";
 import { Grid, Button, CodeBlock, Icon, MultiSelect, SearchSelect, Select } from "@idenflu/idf-ui-react";
@@ -545,6 +546,7 @@ const [reviewer, setReviewer] = useState("design");
           aria-label="검색 결과 일괄 선택 코드"
         />
       </Section>
+      <SelectServerSearchDemo />
       <Section title="태그 사이즈">
         <Grid
           columns={{ base: 1, sm: 2 }}
@@ -750,6 +752,7 @@ const [reviewer, setReviewer] = useState("design");
         <ul className="site-stack">
           <li>Select는 값 하나를 고르며 선택지가 많아 화면에 모두 펼치기 어려울 때 사용합니다.</li>
           <li>SearchSelect는 선택지가 많아 이름을 입력해 찾는 편이 빠를 때 사용합니다. 선택값은 Select와 같은 문자열입니다.</li>
+          <li>담당자·거래처처럼 모든 선택지를 미리 받기 어렵거나 사번처럼 라벨에 없는 값으로 찾아야 하면 SearchSelect나 searchable MultiSelect에 searchMode="server"를 지정하고 검색어마다 서버 결과를 전달합니다.</li>
           <li>MultiSelect는 여러 값을 고를 때 사용하며 선택값은 문자열 배열입니다. presentation="inline"은 선택한 값을 태그로 표시합니다.</li>
           <li>보기 방식·기간 필터처럼 선택지가 적고 모두 한눈에 비교해야 하면 Segmented를 사용합니다.</li>
           <li>폼에서 선택지가 적고 각 항목의 설명을 함께 읽어야 하면 하나만 고르는 Radio나 여러 개를 켜고 끄는 Checkbox를 사용합니다.</li>

@@ -34,7 +34,9 @@
 | 입력 | `DateTimePicker`, `DateTimeRangePicker` | [Datetime picker](https://idenflu.github.io/idenflu-ui/#/components/datetime-picker) · [API](https://idenflu.github.io/idenflu-ui/#/components/datetime-picker?section=datetime-props-title) |
 | 입력 | `Slider` | [Slider & slide](https://idenflu.github.io/idenflu-ui/#/components/slider) · [API](https://idenflu.github.io/idenflu-ui/#/components/slider?section=slider-api-title) |
 | 입력 | `FileUpload` | [File upload](https://idenflu.github.io/idenflu-ui/#/components/file-upload) · [API](https://idenflu.github.io/idenflu-ui/#/components/file-upload?section=file-upload-api-title) |
+| 선택 | `FilterBar` | [Filter bar](https://idenflu.github.io/idenflu-ui/#/components/filter-bar) · [API](https://idenflu.github.io/idenflu-ui/#/components/filter-bar?section=filter-bar-api-title) |
 | 선택 | `Select`, `SearchSelect`, `MultiSelect` | [Select](https://idenflu.github.io/idenflu-ui/#/components/select) · [API](https://idenflu.github.io/idenflu-ui/#/components/select?section=select-props-title) |
+| 선택 | `TreeSelect` | [Tree select](https://idenflu.github.io/idenflu-ui/#/components/tree-select) · [API](https://idenflu.github.io/idenflu-ui/#/components/tree-select?section=tree-select-api-title) |
 | 선택 | `Checkbox`, `Radio`, `Switch`, `CheckboxGroup`, `RadioGroup` | [Selection controls](https://idenflu.github.io/idenflu-ui/#/components/selection) · [API](https://idenflu.github.io/idenflu-ui/#/components/selection?section=selection-api-title) · [묶음 API](https://idenflu.github.io/idenflu-ui/#/components/selection?section=selection-group-api-title) |
 | 선택 | `Segmented` | [Segmented](https://idenflu.github.io/idenflu-ui/#/components/segmented) · [API](https://idenflu.github.io/idenflu-ui/#/components/segmented?section=segmented-api-title) |
 | 선택 | `Chip` | [Chips](https://idenflu.github.io/idenflu-ui/#/components/chips) · [API](https://idenflu.github.io/idenflu-ui/#/components/chips?section=chips-api-title) |

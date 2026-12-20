@@ -129,3 +129,68 @@ test('Clearing selects returns focus and bulk selection keeps a filtered list op
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   }
 });
+
+test('TreeSelect displays the chosen path and keeps a five-level tree within the field popup', views, async ({page, isMobile}) => {
+  await page.goto('/index.html#/components/tree-select');
+  const demo = page.locator('#tree-select-search');
+  await press(demo.getByRole('combobox'), isMobile);
+  await demo.getByRole('searchbox').fill('운영팀');
+  const matches = demo.getByRole('treeitem', {name:/운영팀/});
+  await expect(matches).toHaveCount(2);
+  await press(matches.last(), isMobile);
+  await expect(demo.getByRole('status').filter({ hasText: '선택한 값' })).toContainText(/branch-ops.*지사.*운영팀.*1회/);
+  const narrow = page.locator('#tree-select-long-path').getByRole('combobox', {name:/^좁은 필드/});
+  await press(narrow, isMobile);
+  const tree = page.locator('#tree-select-long-path .idsTreeSelect-tree:visible');
+  await expect(tree.getByText('서비스운영자동화및품질관리팀')).toBeVisible();
+  expect(await tree.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(narrow).toBeFocused();
+});
+
+test('FileUpload shows the exact limit, rejects excess bytes or count and clears usage on reset', views, async ({page}) => {
+  await page.goto('/index.html#/components/file-upload');
+  const demo = page.locator('#file-upload-limits');
+  const pick = (name, size) => demo.locator('input[type=file]').setInputFiles({
+    name, mimeType:'text/plain', buffer:Buffer.alloc(size),
+  });
+  const usage = demo.locator('.idsFileUpload-usage');
+  await pick('A.txt', 400);
+  await pick('B.txt', 500);
+  await pick('C.txt', 101);
+  await expect(demo.getByRole('alert')).toContainText('합계');
+  await expect(usage).toContainText('2/3개 · 900 B/1,000 B');
+  await pick('C.txt', 100);
+  await expect(usage).toContainText('3/3개 · 1,000 B/1,000 B');
+  await pick('D.txt', 1);
+  await expect(demo.getByRole('alert')).toContainText('개수');
+  await expect(usage).toContainText('3/3개 · 1,000 B/1,000 B');
+  await button(demo, '폼 초기화').click();
+  await expect(usage).toContainText('0/3개 · 0 B/1,000 B');
+});
+
+test('a closed booking day stays unselected on a pointer or touch, and the server can close a new day', views, async ({page, isMobile}) => {
+  await page.goto('/index.html#/components/date-picker');
+  const demo = page.locator('#date-unavailable');
+  const status = demo.getByRole('status', {name:'휴무일 예제 확정값'});
+  const calendar = button(demo, '달력 열기');
+  const day = n => button(demo, '2026년 12월 ' + n + '일');
+  await calendar.scrollIntoViewIfNeeded();
+  await press(calendar, isMobile);
+  for (const n of [24, 31]) {
+    await expect(day(n)).toBeDisabled();
+    // Send actual input despite aria-disabled to exercise the handler guard.
+    if (isMobile) await day(n).tap({force:true});
+    else await day(n).click({force:true});
+    await expect(day(n)).toBeVisible();
+    await expect(status).toContainText('확정값 2026-12-22');
+  }
+  await press(day(23), isMobile);
+  await expect(status).toContainText('확정값 2026-12-23');
+  await press(calendar, isMobile);
+  await press(day(30), isMobile);
+  await button(demo, '예약 요청').click();
+  await expect(demo.locator('input[name="meetingDate"]')).toHaveAttribute('aria-invalid','true');
+  await press(calendar, isMobile);
+  await expect(day(30)).toBeDisabled();
+});

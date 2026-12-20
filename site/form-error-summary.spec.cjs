@@ -139,6 +139,10 @@ test('booking summary reaches the attendance radio group and keeps choices throu
   await expect(date).toBeFocused();
   await date.fill('2026-12-24');
   await date.press('Enter');
+  await expect(date).toHaveAttribute('aria-invalid', 'true');
+  await expect(links).toHaveText(['날짜']);
+  await date.fill('2026-12-30');
+  await date.press('Enter');
   await expect(summary).toHaveCount(0);
 
   // A booked date comes back from the server as an error of the date field; other choices stay.

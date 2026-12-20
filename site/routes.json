@@ -172,7 +172,7 @@
     "title": "Date picker",
     "group": "Components",
     "description": "날짜를 직접 입력하거나 달력에서 선택합니다.",
-    "searchTerms": "날짜 달력 연도 월 이동 기간 빠른 선택 최근 7일 이번 달 지난달 예약 date calendar DateRangePicker DateValue DateRangeValue onValueChange startLabel endLabel min max FormData 속성 이벤트 스타일 키보드 바인딩 지역화 언어 영어 locale LocaleProvider messages useLocale"
+    "searchTerms": "날짜 달력 연도 월 이동 기간 빠른 선택 최근 7일 이번 달 지난달 예약 date calendar DateRangePicker DateValue DateRangeValue onValueChange startLabel endLabel min max FormData 속성 이벤트 스타일 키보드 바인딩 지역화 언어 영어 locale LocaleProvider messages useLocale 휴무일 예약 마감일 선택 제한 isDateDisabled"
   },
   {
     "route": "components/datetime-picker",
@@ -214,7 +214,14 @@
     "title": "File upload",
     "group": "Components",
     "description": "파일을 선택하고 선택 결과를 확인합니다.",
-    "searchTerms": "파일 첨부 업로드 추가 교체 중복 append multiple upload"
+    "searchTerms": "파일 첨부 업로드 추가 교체 중복 append multiple upload 최대 개수 합계 용량 사용량 maxFiles maxTotalSizeBytes maxSizeBytes"
+  },
+  {
+    "route": "components/filter-bar",
+    "title": "Filter bar",
+    "group": "Components",
+    "description": "검색 조건을 입력하고 조회 결과에 적용한 조건을 확인하거나 해제합니다.",
+    "searchTerms": "필터 바 필터바 검색 조회 조건 초기화 적용 해제 즉시 반영 FilterBar"
   },
   {
     "route": "components/grid",
@@ -270,7 +277,7 @@
     "title": "Select",
     "group": "Components",
     "description": "하나 또는 여러 개의 항목을 선택합니다.",
-    "searchTerms": "선택 셀렉트 검색 복수 멀티 태그 combobox 속성 이벤트 스타일 키보드 maxVisibleTags maxVisibleLabels searchable clearable showSelectAll 선택 지우기 검색 결과 일괄 선택 해제 popupStrategy onValueChange FormData 축약 바인딩 Select SearchSelect MultiSelect"
+    "searchTerms": "선택 셀렉트 검색 복수 멀티 태그 combobox 속성 이벤트 스타일 키보드 maxVisibleTags maxVisibleLabels searchable clearable showSelectAll 선택 지우기 검색 결과 일괄 선택 해제 popupStrategy onValueChange FormData 축약 바인딩 Select SearchSelect MultiSelect 서버 검색 비동기 로딩 실패 재시도 remote async"
   },
   {
     "route": "components/selection",
@@ -355,6 +362,13 @@
     "group": "Components",
     "description": "계층으로 묶인 항목을 펼치고 선택합니다.",
     "searchTerms": "트리 계층 폴더 탐색 방향키 tree treeview"
+  },
+  {
+    "route": "components/tree-select",
+    "title": "Tree select",
+    "group": "Components",
+    "description": "조직이나 분류를 검색하고 상위 경로를 확인해 항목 하나를 선택합니다.",
+    "searchTerms": "트리 선택 계층형 검색 부서 조직도 카테고리 경로 펼치기 TreeSelect TreeSelectNode"
   },
   {
     "route": "patterns/page-header",

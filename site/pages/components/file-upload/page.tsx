@@ -5,6 +5,7 @@ import { Section } from "../../../components/Section";
 import { APIReference, KeyboardReference } from "./api-reference";
 import { AppendFilesDemo } from "./append-files-demo";
 import { KeepFilesDemo } from "./keep-files-demo";
+import { FileLimitsDemo } from "./limits-demo";
 
 function formatFileSize(bytes: number) {
   return bytes < 1024 * 1024
@@ -56,6 +57,7 @@ export function FileDemos() {
       </Section>
       <KeepFilesDemo />
       <AppendFilesDemo />
+      <FileLimitsDemo />
       <Section
         id="file-upload-usage-guide"
         numbered={false}
@@ -79,6 +81,11 @@ export function FileDemos() {
             여러 폴더에서 파일을 모아야 하면 multiple과 append를 함께 지정하고,
             잘못 고른 파일 때문에 모은 파일이 사라지지 않도록 invalidFileBehavior를
             "keep"으로 지정합니다.
+          </li>
+          <li>
+            제출할 수 있는 개수나 전체 용량이 정해져 있으면 maxFiles와
+            maxTotalSizeBytes를 지정합니다. 버튼 아래에 사용량을 표시하므로
+            helperText에는 한도의 이유나 파일 하나의 기준을 적습니다.
           </li>
           <li>
             파일이 아닌 링크나 텍스트를 받을 때는 TextField를 사용합니다.

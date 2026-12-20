@@ -64,6 +64,7 @@ export const componentDocuments: Readonly<Record<string, string>> = {
   DropdownMenu: "components/dropdown-menu",
   Field: "components/text-fields",
   FileUpload: "components/file-upload",
+  FilterBar: "components/filter-bar",
   Grid: "components/grid",
   GridItem: "components/grid",
   Icon: "foundations/icons",
@@ -92,6 +93,7 @@ export const componentDocuments: Readonly<Record<string, string>> = {
   ToastRegion: "components/toast",
   Tooltip: "components/tooltip",
   Tree: "components/tree",
+  TreeSelect: "components/tree-select",
 };
 
 export const componentLabel = (component: string) => (component === sharedComponent ? "공통 스타일" : component);

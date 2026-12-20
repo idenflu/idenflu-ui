@@ -18,8 +18,8 @@ export function SelectAPIReference() {return <>
       ['label / hideLabel','필수 / false','label은 숨겨도 접근 가능한 이름으로 유지합니다. hideLabel은 화면의 라벨과 라벨 여백을 제거합니다.'],
       ['options','필수','고유하고 안정적인 value를 가진 옵션 목록입니다. 옵션의 세부 구조는 다음 표를 확인하세요.'],
       ['value / defaultValue',"'' / []",'단일 선택은 문자열, 복수 선택은 배열입니다. value는 부모가 제어하고 defaultValue는 비제어 상태의 초기값입니다. 두 방식을 섞지 마세요.'],
-      ['onValueChange','undefined','선택·해제·선택 지우기·전체 지우기·검색 결과 일괄 선택 후의 문자열 또는 전체 문자열 배열을 한 번 전달합니다. 검색어 입력·지우기와 한글 조합 중 Enter로는 호출하지 않습니다.'],
-      ['name','undefined','단일 선택은 하나의 값, 복수 선택은 같은 name의 반복 값으로 제출합니다. 선택하지 않은 복수 값은 제출 항목이 없습니다.'],
+      ['onValueChange','undefined','선택·해제·선택 지우기·전체 지우기·검색 결과 일괄 선택 후의 문자열 또는 전체 문자열 배열을 한 번 전달합니다. 검색어 입력·지우기, 한글 조합 중 Enter, 서버 검색의 대기·실패·다시 시도로는 호출하지 않습니다.'],
+      ['name','undefined','단일 선택은 하나의 값, 복수 선택은 같은 name의 반복 값으로 제출합니다. 선택하지 않은 복수 값은 제출 항목이 없습니다. searchMode="server"에서는 현재 결과에 없는 선택값도 제출합니다.'],
       ['placeholder',"LocaleProvider의 select.placeholder · '선택하세요'",'선택값이 없을 때 표시합니다. label을 대신하지 않습니다.'],
       ['disabled / readOnly / required','false','readOnly는 포커스와 값 제출을 유지하면서 선택 변경을 막습니다. disabled 값은 제출되지 않습니다. required는 라벨에 필수 표시를 추가하며 수정 가능한 필드에서 유효한 선택이 있어야 통과합니다.'],
       ['helperText / error','undefined','필드 아래에 도움말과 외부 오류를 표시하고 실제 조작 컨트롤의 설명으로 연결합니다. error는 React 노드를 받으며 undefined·null·false·빈 문자열은 오류가 없는 것으로 봅니다. 문구 없이 오류 상태만 표시하려면 aria-invalid를 사용하세요. 외부 error는 내부 필수 선택 오류보다 우선하며 같은 오류 문구를 중복 표시하지 않습니다.'],
@@ -36,10 +36,17 @@ export function SelectAPIReference() {return <>
     <ReferenceTable label="Select · SearchSelect 추가 속성" contracts={['Select','SearchSelect']} rows={[
       ['clearable','false',"값이 있을 때 필드 안에 선택 지우기 버튼을 표시합니다. 누르면 onValueChange('')를 한 번 호출하고 트리거나 검색창으로 포커스를 돌려주며 목록은 열지 않습니다. 빈 값·disabled·readOnly에서는 버튼을 숨깁니다. 검색어를 지우거나 Escape·Tab으로 목록을 닫는 동작은 선택값을 유지합니다. required 필드에서 지우면 빈 필드와 같은 필수 검증을 받고, 이미 제출을 시도한 필드는 바로 필수 오류를 표시합니다."],
     ]} />
+    <ReferenceTable label="SearchSelect · MultiSelect 서버 검색 속성" contracts={['SearchSelect','MultiSelect']} rows={[
+      ['searchMode',"'local'",'local은 options를 label의 대소문자를 구분하지 않는 부분 일치로 거릅니다. server는 options를 거르지 않고 그대로 표시하므로 onQueryChange로 받은 검색어에 맞춰 앱이 요청한 결과를 전달합니다. 사번처럼 label에 없는 값으로 찾은 결과도 표시합니다. MultiSelect는 searchable과 함께 지정합니다.'],
+      ['onQueryChange','undefined',"검색어가 바뀔 때마다 새 검색어로 한 번 호출합니다. 한글 조합 중 입력도 전달하며, 검색어 지우기·목록 닫기·폼 초기화로 검색어가 비면 ''를 전달합니다. 선택값은 바꾸지 않으며 onValueChange와 별개입니다. 요청·취소·응답 순서는 앱에서 관리합니다."],
+      ['searchStatus',"'success'",'현재 검색어의 결과 상태입니다. loading·error에서는 목록에 상태 문구만 표시하고 이전 결과를 숨겨 클릭·Enter·검색 결과 일괄 선택으로 확정할 수 없게 하며, loading이면 목록에 aria-busy를 지정합니다. 디바운스하더라도 onQueryChange 안에서 바로 loading으로 바꾸세요. success에서 결과가 없을 때만 ‘검색 결과가 없습니다.’를, server에서 검색어가 비어 있으면 ‘검색어를 입력하세요.’를 표시합니다.'],
+      ['onRetry','undefined','searchStatus가 error이면 실패 문구 아래에 ‘다시 시도’ 버튼을 표시하고 현재 검색어로 호출합니다. 검색창의 Enter도 같은 동작입니다. 검색어와 검색창 포커스를 유지하며 readOnly·disabled에서는 표시하지 않습니다.'],
+      ['selectedOptions','undefined','searchMode="server"에서 현재 options에 없는 선택값의 label·icon을 찾는 옵션 목록입니다. 저장된 값처럼 아직 검색하지 않은 선택값에 지정하세요. 사용자가 고른 옵션은 결과가 바뀌어도 컴포넌트가 기억합니다. 표시 문구는 현재 options, selectedOptions, 기억한 옵션 순서로 찾고 모두 없으면 value를 표시합니다. 선택 여부는 value가 정합니다.'],
+    ]} />
     <ReferenceTable label="MultiSelect 추가 속성" contracts="MultiSelect" rows={[
-      ['searchable','false','MultiSelect 옵션 목록에 검색창을 표시합니다. 단일 검색은 SearchSelect를 사용합니다. 검색은 옵션 label의 대소문자를 구분하지 않는 부분 일치입니다.'],
+      ['searchable','false','MultiSelect 옵션 목록에 검색창을 표시합니다. 단일 검색은 SearchSelect를 사용합니다. 검색은 옵션 label의 대소문자를 구분하지 않는 부분 일치이며, searchMode="server"이면 앱이 전달한 결과를 그대로 표시합니다.'],
       ['clearable','false','전체 지우기 버튼을 표시합니다. 태그형은 필드 안에, 기본형은 필드 아래에 표시합니다. 검색 결과와 관계없이 모든 선택값을 지우며 빈 값에서는 비활성화됩니다. 지운 뒤에는 트리거로 포커스를 돌려주고 목록은 열지 않습니다.'],
-      ['showSelectAll','false','searchable과 함께 지정하면 검색창 아래에 ‘검색 결과 N개 선택’ 버튼을 표시합니다. N은 현재 옵션 중 검색어와 일치하는 선택 가능 항목 수입니다. 일부만 선택했다면 나머지를 추가하고, 모두 선택했다면 이 항목만 해제합니다. 검색 결과 밖의 선택값·검색어·목록은 유지합니다. 검색어가 비어 있으면 현재 제공된 모든 선택 가능 옵션이 대상이며, 비활성 옵션과 아직 불러오지 않은 데이터는 포함하지 않습니다. 대상이 없으면 비활성화됩니다.'],
+      ['showSelectAll','false','searchable과 함께 지정하면 검색창 아래에 ‘검색 결과 N개 선택’ 버튼을 표시합니다. N은 현재 옵션 중 검색어와 일치하는 선택 가능 항목 수입니다. 일부만 선택했다면 나머지를 추가하고, 모두 선택했다면 이 항목만 해제합니다. 검색 결과 밖의 선택값·검색어·목록은 유지합니다. 검색어가 비어 있으면 현재 제공된 모든 선택 가능 옵션이 대상이며, 비활성 옵션과 아직 불러오지 않은 데이터는 포함하지 않습니다. searchMode="server"에서는 현재 받은 결과 중 선택 가능한 항목이 대상이고 searchStatus가 loading·error이면 0개로 비활성화됩니다. 대상이 없으면 비활성화됩니다.'],
       ['presentation',"'default'",'기본은 선택 라벨 한 줄, inline은 제거 가능한 태그입니다. 표시 개수 옵션은 아래 축약 API를 참고하세요.'],
       ['maxVisibleLabels','undefined','기본형에서 표시할 라벨 수를 제한하는 양의 정수입니다. 생략하면 모든 라벨을 표시하며, 접근 가능한 이름에는 항상 전체 선택값을 유지합니다. 자세한 축약 규칙은 아래 표를 확인하세요.'],
       ['maxVisibleTags',"'responsive'",'태그형에서 표시할 태그 수를 제한합니다. 0은 개수만, responsive는 입력 너비에 맞춰 표시합니다.'],
@@ -54,6 +61,7 @@ export function SelectAPIReference() {return <>
   <MultiSelectTagReference />
   <Section id="select-events" title="이벤트와 폼 연결" description="선택을 즉시 확정합니다. 별도 확인 버튼이나 onOpenChange 속성은 없습니다."><ReferenceTable label="Select 이벤트와 제출" rows={[
     ['onValueChange','(value: string) => void 또는 (value: string[]) => void','undefined',"옵션 선택·해제, 선택 지우기, 전체 지우기, 검색 결과 일괄 선택에서 실행마다 한 번 호출합니다. 단일은 선택 후 닫히고 복수는 목록을 유지합니다. 단일 선택을 지우면 ''를, 복수 선택을 모두 지우면 빈 배열을 전달합니다. 검색어 입력만으로 선택 콜백을 호출하지 않습니다."],
+    ['서버 검색 흐름','onQueryChange → searchStatus → options','searchMode="server"',"검색어가 바뀌면 앱은 이전 요청을 취소하고 searchStatus를 loading으로 바꾼 뒤 새 요청을 보냅니다. 마지막 요청의 응답만 options와 success로, 실패는 error로 반영합니다. 결과가 바뀌어도 선택한 값의 라벨·태그·제출값은 유지되고, 목록을 닫으면 ''가 전달되므로 앱은 대기 중인 요청을 취소하거나 기본 결과를 준비합니다."],
     ['두 지우기 동작','검색어 지우기 / clearable','—',"검색어 지우기는 검색창의 글자만 비우고 선택값을 유지합니다. SearchSelect에서 검색어를 비운 뒤 Escape·Tab으로 닫으면 기존 선택이 다시 표시됩니다. 선택 지우기 버튼(clearable)은 검색어와 관계없이 선택값만 ''로 되돌립니다. MultiSelect의 모두 지우기는 모든 선택값을, 검색 결과 해제는 현재 결과에 해당하는 값만 지웁니다."],
     ['제어 상태','value + onValueChange','선택 사항','부모 상태를 갱신해야 화면과 선택값이 함께 바뀝니다. 초기화는 부모의 onReset에서도 value를 복원하세요.'],
     ['비제어 상태','defaultValue','선택 사항','컴포넌트가 상태를 관리합니다. form.reset()은 초기 선택을 복원하고 목록·검색어·내부 필수 오류를 초기화합니다.'],
@@ -67,9 +75,10 @@ export function SelectAPIReference() {return <>
     ['Enter / Space','트리거','열기·닫기','닫힌 트리거를 실행합니다. 목록이 열린 트리거에서 Enter·Space는 활성 옵션을 선택합니다. 검색창의 Space는 검색 문자를 입력합니다.'],
     ['↑ / ↓','트리거·검색창','열기·이동','목록을 열거나 비활성 항목을 건너뛰며 활성 옵션을 이동합니다.'],
     ['Home / End','열린 트리거','처음·마지막','처음 또는 마지막 유효 옵션으로 이동합니다. 검색창에서는 텍스트 커서의 기본 동작을 유지합니다.'],
-    ['한글 조합 중 Enter·방향키','검색창','입력기 우선','조합 중인 키는 입력기가 처리하므로 옵션을 확정하거나 활성 항목을 옮기지 않으며 검색어와 목록을 유지합니다. 조합을 마친 뒤 따로 누른 Enter·방향키부터 목록을 조작합니다.'],
-    ['Escape / Tab','옵션 목록','취소·이동','Escape는 목록을 닫고 트리거로 포커스를 복원합니다. Tab은 목록을 닫고 다음 컨트롤로 이동합니다. showSelectAll이면 팝업 검색창의 Tab이 검색어 지우기·검색 결과 일괄 버튼으로 이동하고, 마지막 버튼에서 Tab을 누르면 목록을 닫습니다. Shift+Tab은 검색창으로 돌아갑니다.'],
-    ['Enter / Space · 버튼','지우기·일괄 버튼','실행','선택 지우기·모두 지우기를 실행한 버튼이 사라지거나 비활성화되면 트리거(SearchSelect는 검색창)로 포커스를 옮기며 목록은 열지 않습니다. 다른 요소로 이미 이동했거나 부모가 값을 바꾼 경우에는 포커스를 옮기지 않습니다. 검색 결과 일괄 버튼은 실행 뒤에도 포커스와 목록을 유지합니다.'],
+    ['한글 조합 중 Enter·방향키','검색창','입력기 우선','조합 중인 키는 입력기가 처리하므로 옵션을 확정하거나 활성 항목을 옮기지 않으며 검색어와 목록을 유지합니다. 다시 시도도 실행하지 않습니다. 조합을 마친 뒤 따로 누른 Enter·방향키부터 목록을 조작합니다.'],
+    ['Enter · 검색 실패','검색창','다시 시도','searchStatus가 error이고 onRetry가 있으면 같은 검색어로 다시 요청합니다. 검색 중에는 Enter로 확정할 옵션이 없고 폼도 제출하지 않습니다. 새 결과가 도착하면 첫 번째 선택 가능 결과가 활성 옵션이 됩니다.'],
+    ['Escape / Tab','옵션 목록','취소·이동','Escape는 목록을 닫고 트리거(SearchSelect는 검색창)로 포커스를 복원하며 목록을 다시 열지 않습니다. Tab은 목록을 닫고 다음 컨트롤로 이동합니다. showSelectAll이면 팝업 검색창의 Tab이 검색어 지우기·검색 결과 일괄 버튼으로, 검색 실패 중이면 다시 시도 버튼까지 이동하고, 마지막 버튼에서 Tab을 누르면 목록을 닫습니다. Shift+Tab은 검색창으로 돌아갑니다.'],
+    ['Enter / Space · 버튼','지우기·일괄·다시 시도 버튼','실행','선택 지우기·모두 지우기를 실행한 버튼이 사라지거나 비활성화되면 트리거(SearchSelect는 검색창)로 포커스를 옮기며 목록은 열지 않습니다. 다른 요소로 이미 이동했거나 부모가 값을 바꾼 경우에는 포커스를 옮기지 않습니다. 검색 결과 일괄 버튼은 실행 뒤에도 포커스와 목록을 유지합니다. 다시 시도 버튼은 실행하면 검색어를 유지한 채 검색창으로 포커스를 돌려줍니다.'],
     ['도움말·오류 안내','실제 트리거·검색 입력','설명 연결','helperText·error와 aria-describedby로 전달한 설명을 함께 연결합니다. 오류는 색상과 문구로 표시하며, 부모의 검증 동작에서 필요할 때 ref로 포커스를 이동하세요.'],
   ]} /></Section>
   <Section id="select-styles" title="스타일" description="입력과 팝업은 같은 테마·크기 토큰을 사용합니다."><ReferenceTable label="Select 스타일" rows={[
