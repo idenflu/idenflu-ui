@@ -33,6 +33,25 @@ const formValues = (form, name) => new dom.window.FormData(form).getAll(name);
 const describedText = element => (element.getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean)
   .map(id => document.getElementById(id)?.textContent.trim());
 
+test('remounting an item independently keeps its value and group change handler', async () => {
+  const f = fixture(), changes = [];
+  let remount;
+  function Child() {
+    const [key, setKey] = React.useState(0);
+    remount = () => setKey(1);
+    return h(Checkbox, { key, label: 'A', value: 'a' });
+  }
+  try {
+    await f.render(h(React.StrictMode, null, h(CheckboxGroup, {
+      label: '선택', defaultValue: ['a'], onValueChange: value => changes.push(value),
+    }, h(Child))));
+    await act(async () => remount());
+    assert.deepEqual(checkedValues(f.container), ['a']);
+    await click(input(f.container, 'a'));
+    assert.deepEqual(changes, [[]]);
+  } finally { await f.dispose(); }
+});
+
 test('RadioGroup names a radiogroup with its legend and links required, help and error', async () => {
   const f = fixture(), ref = React.createRef();
   try {

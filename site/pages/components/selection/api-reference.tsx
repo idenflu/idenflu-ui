@@ -17,7 +17,7 @@ export function APIReference() {
           ["label", "필수", "입력의 레이블입니다."],
           ["description", "undefined", "입력에 접근성 설명을 연결합니다."],
           ["checked / defaultChecked", "undefined", "제어 상태의 현재 선택 여부 또는 비제어 상태의 초기 선택 여부입니다."],
-          ["name / value", "undefined / on", "제출 필드의 이름과 선택 시 제출할 값입니다."],
+          ["name / value", "undefined / on", "제출 필드의 이름과 선택 시 제출할 값입니다. CheckboxGroup·RadioGroup이 선택을 관리할 때는 묶음 안에서 항목을 구분하는 고유한 value를 지정합니다."],
           ["onChange", "undefined", "선택 상태가 바뀌면 입력 이벤트를 전달합니다. event.currentTarget.checked로 상태를 읽습니다."],
           ["disabled / required", "false", "조작과 제출을 막거나 네이티브 필수값 검증을 사용합니다."],
           ["ref", "undefined", "실제 input을 가리킵니다."],
@@ -44,7 +44,7 @@ export function GroupAPIReference() {
       id="selection-group-api"
       numbered={false}
       title="CheckboxGroup / RadioGroup API"
-      description={"항목을 fieldset으로 묶고 label을 legend로 표시해 묶음의 접근 가능한 이름으로 사용합니다. CheckboxGroup은 Checkbox와 Switch를, RadioGroup은 Radio를 받으며 다른 종류의 항목에는 name·required·선택값을 전달하지 않습니다. value·defaultValue·onValueChange 중 하나를 지정하면 묶음이 항목의 value로 선택 상태를 정하고, 모두 생략하면 항목의 checked·onChange를 그대로 사용합니다."}
+      description={"항목을 fieldset으로 묶고 label을 legend로 표시해 묶음의 접근 가능한 이름으로 사용합니다. CheckboxGroup은 Checkbox와 Switch를, RadioGroup은 Radio를 받으며 다른 종류의 항목에는 name·required·선택값을 전달하지 않습니다. value·defaultValue·onValueChange 중 하나를 지정하면 묶음이 항목의 value로 선택 상태를 정하고, 모두 생략하면 항목의 checked·onChange를 그대로 사용합니다. 묶음이 선택을 정할 때는 항목마다 고유한 value가 필요하며, 제목만 제공하고 항목이 각자 상태를 관리하는 묶음에서는 value를 생략할 수 있습니다."}
     >
       <UnpublishedNotice components={["CheckboxGroup", "RadioGroup"]} />
       <ReferenceTable
@@ -52,7 +52,7 @@ export function GroupAPIReference() {
         contracts={["CheckboxGroup", "RadioGroup"]}
         rows={[
           ["label", "필수", "묶음 제목입니다. legend로 표시하고 aria-labelledby로 묶음의 접근 가능한 이름이 됩니다."],
-          ["children", "필수", "묶을 Checkbox·Switch 또는 Radio입니다. 설명 문구는 helperText나 항목의 description을 사용합니다."],
+          ["children", "필수", "묶을 Checkbox·Switch 또는 Radio입니다. 묶음이 선택을 정할 때 value가 없거나 앞 항목과 같은 value를 쓰는 항목은 다른 항목과 함께 선택되지 않도록 묶음 선택에서 제외합니다. 제외한 항목은 각자의 checked·defaultChecked·onChange로 동작하고 선택값에 들어가지 않으며, 묶음이 원인을 콘솔 오류로 한 번 알립니다. 설명 문구는 helperText나 항목의 description을 사용합니다."],
           ["name", "undefined", "name을 지정하지 않은 항목에 전달할 제출 이름입니다. 항목의 name이 우선합니다. RadioGroup에서 생략하면 방향키 이동을 위해 생성한 이름을 공유하므로, 폼으로 제출할 때는 지정합니다."],
           ["required", "false", "제목 옆에 필수 표시를 추가합니다. RadioGroup은 aria-required와 Radio의 네이티브 required를, CheckboxGroup은 필수 표시를 묶음 설명으로 연결합니다. 체크박스 묶음의 최소 선택 검증은 앱에서 error로 표시합니다."],
           ["disabled", "false", "fieldset을 비활성화해 모든 항목의 조작과 제출을 막습니다."],

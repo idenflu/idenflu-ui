@@ -1,3 +1,4 @@
+import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useControlSize } from "../../shared/control-size";
 import * as React from "react";
 import { cva } from "class-variance-authority";
@@ -74,18 +75,26 @@ export function SelectionField({
     context && (context.kind === "radio") === (kind === "radio")
       ? context
       : null;
-  const itemValue = inputProps.value == null ? "on" : String(inputProps.value);
-  // A group that owns the selection checks the item by its value.
-  const groupSelection = group?.isSelected
-    ? {
-        checked: group.isSelected(itemValue),
-        defaultChecked: undefined,
-        onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
-          inputProps.onChange?.(event);
-          group.onSelectedChange?.(itemValue, event.currentTarget.checked);
-        },
-      }
-    : null;
+  const itemValue =
+    inputProps.value == null ? undefined : String(inputProps.value);
+  // A group that owns the selection checks the item by its value. An item it cannot
+  // tell apart, without a value or repeating an earlier one, keeps its own checked
+  // state and native value instead of following a value shared with its siblings.
+  const [duplicate, setDuplicate] = React.useState(false);
+  const register = group?.register;
+  useClientLayoutEffect(() => register?.(itemValue, setDuplicate), [register, itemValue]);
+  const groupValue = duplicate ? undefined : itemValue;
+  const groupSelection =
+    group?.isSelected && groupValue !== undefined
+      ? {
+          checked: group.isSelected(groupValue),
+          defaultChecked: undefined,
+          onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
+            inputProps.onChange?.(event);
+            group.onSelectedChange?.(groupValue, event.currentTarget.checked);
+          },
+        }
+      : null;
 
   return (
     <div
@@ -100,6 +109,7 @@ export function SelectionField({
       >
         <span className="idsSelection-control">
           <input
+            key={groupSelection ? "managed" : "individual"}
             {...inputProps}
             name={inputProps.name ?? group?.name}
             required={inputProps.required ?? group?.required}

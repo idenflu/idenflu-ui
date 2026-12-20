@@ -28,7 +28,10 @@ export interface SelectionGroupClassNames {
 interface SelectionGroupSharedProps {
   /** 묶음 제목입니다. legend로 표시하며 묶음의 접근 가능한 이름이 됩니다. */
   label: React.ReactNode;
-  /** 묶을 항목입니다. CheckboxGroup은 Checkbox·Switch를, RadioGroup은 Radio를 받습니다. */
+  /**
+   * 묶을 항목입니다. CheckboxGroup은 Checkbox·Switch를, RadioGroup은 Radio를 받습니다.
+   * 묶음이 선택을 관리하면 항목마다 고유한 value를 지정합니다.
+   */
   children: React.ReactNode;
   /**
    * 제목을 화면에서 숨기고 묶음의 접근 가능한 이름으로 유지합니다.
@@ -141,6 +144,56 @@ const groupClasses = cva("idsSelectionGroup-root", {
 
 const emptySelection: readonly string[] = [];
 
+// Register after commit. A child may unmount or change value independently of
+// the group, and an interrupted render must never reserve a value.
+function useItemRegistration(component: string, label: React.ReactNode, onDuplicate?: () => void) {
+  type Listener = (duplicate: boolean) => void;
+  const name = typeof label === "string" || typeof label === "number" ? ` "${label}"` : "";
+  return React.useMemo(() => {
+    const items = new Map<string | undefined, Set<Listener>>();
+    let reported = "";
+    const check = () => {
+      const missing = items.get(undefined)?.size ?? 0;
+      const repeated = [...items].filter(([value, set]) => value !== undefined && set.size > 1);
+      const duplicateCount = repeated.reduce((sum, [, set]) => sum + set.size - 1, 0);
+      const problems = [
+        missing && `value가 없는 항목 ${missing}개`,
+        duplicateCount && `value가 중복된 항목 ${duplicateCount}개(${repeated.map(([v]) => JSON.stringify(v)).join(", ")})`,
+      ].filter(Boolean).join("와 ");
+      if (problems === reported) return;
+      reported = problems;
+      if (problems) console.error(
+        `${component}${name}: 선택을 관리하는 묶음은 항목마다 고유한 value가 필요합니다. ` +
+        `${problems}를 묶음 선택에서 제외했습니다. 같은 value는 처음 항목만 포함하며, ` +
+        "제외한 항목은 각자의 checked·defaultChecked·onChange로 동작하고 선택값에 들어가지 않습니다."
+      );
+    };
+    let scheduled = false;
+    const report = () => {
+      if (scheduled) return;
+      scheduled = true;
+      queueMicrotask(() => { scheduled = false; check(); });
+    };
+    return (value: string | undefined, notify: Listener) => {
+      const set = items.get(value) ?? new Set<Listener>();
+      items.set(value, set);
+      set.add(notify);
+      notify(value !== undefined && set.size > 1);
+      // The browser deselects the previous radio as it inserts a second checked
+      // one with the same name. Restore the original when the duplicate detaches.
+      if (value !== undefined && set.size > 1) onDuplicate?.();
+      if (value === undefined || set.size > 1) report();
+      return () => {
+        const first = set.values().next().value;
+        set.delete(notify);
+        if (!set.size) items.delete(value);
+        else if (first === notify) set.values().next().value?.(false);
+        if (reported) report();
+      };
+    };
+  }, [component, name, onDuplicate]);
+}
+
 interface SelectionGroupRootProps extends Omit<SelectionGroupSharedProps, "name"> {
   kind: "checkbox" | "radio";
   group: SelectionGroupContextValue;
@@ -250,7 +303,10 @@ function SelectionGroupRoot({
 /**
  * Checkbox·Switch를 제목·필수 여부·도움말·오류와 함께 fieldset으로 묶습니다.
  * value·defaultValue·onValueChange 중 하나를 지정하면 묶음이 항목의 value로
- * 선택 상태를 정하고, 모두 생략하면 각 항목을 개별로 제어합니다.
+ * 선택 상태를 정하고, 모두 생략하면 각 항목을 개별로 제어합니다. 묶음이 선택을
+ * 정할 때는 항목마다 고유한 value가 필요합니다. value가 없거나 앞 항목과 같은
+ * value를 쓰는 항목은 다른 항목과 함께 선택되지 않도록 묶음 선택에서 제외해
+ * 개별 상태로 두고, 원인을 콘솔 오류로 알립니다.
  * @example
  * ```tsx
  * <CheckboxGroup label="알림 채널" name="channels" required error={error}>
@@ -275,12 +331,14 @@ export const CheckboxGroup = React.forwardRef<
     defaultValue ?? emptySelection,
     onValueChange && ((next) => onValueChange([...next]))
   );
+  const register = useItemRegistration("CheckboxGroup", props.label);
   // Redraws the items after a reset so controlled inputs show the value in effect again.
   const [, redraw] = React.useReducer((count: number) => count + 1, 0);
   const group: SelectionGroupContextValue = {
     kind: "checkbox",
     name,
     ...(owned && {
+      register,
       isSelected: (item: string) => selected.includes(item),
       onSelectedChange: (item: string, checked: boolean) =>
         setSelected(
@@ -310,7 +368,9 @@ export const CheckboxGroup = React.forwardRef<
  * Radio를 제목·필수 여부·도움말·오류와 함께 radiogroup 역할의 fieldset으로
  * 묶습니다. 항목은 같은 name을 공유하므로 방향키로 이동하고 Tab 한 번으로 묶음을
  * 벗어납니다. value·defaultValue·onValueChange 중 하나를 지정하면 묶음이 선택을
- * 정하고, 모두 생략하면 각 항목을 개별로 제어합니다.
+ * 정하고, 모두 생략하면 각 항목을 개별로 제어합니다. 묶음이 선택을 정할 때
+ * value가 없거나 앞 항목과 같은 value를 쓰는 Radio는 묶음 선택에서 제외하고
+ * 콘솔 오류로 알립니다.
  * @example
  * ```tsx
  * <RadioGroup label="점검 주기" name="cycle" required error={error}>
@@ -339,11 +399,13 @@ export const RadioGroup = React.forwardRef<HTMLFieldSetElement, RadioGroupProps>
         })
     );
     const [, redraw] = React.useReducer((count: number) => count + 1, 0);
+    const register = useItemRegistration("RadioGroup", props.label, redraw);
     const group: SelectionGroupContextValue = {
       kind: "radio",
       name: name ?? generatedName,
       required: required || undefined,
       ...(owned && {
+        register,
         isSelected: (item: string) => item === selected,
         onSelectedChange: (item: string, checked: boolean) => {
           if (checked) setSelected(item);
