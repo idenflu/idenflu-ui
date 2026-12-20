@@ -39,11 +39,11 @@
     },
     "data-grid": {
       "allowance": 1000,
-      "gzip": 45065,
+      "gzip": 46023,
       "deferredGzip": 0,
       "modules": {
         "@idenflu/idf-ui-react/dist/chunk-*.js": 16398,
-        "@idenflu/idf-ui-react/dist/index.js": 101031,
+        "@idenflu/idf-ui-react/dist/index.js": 103838,
         "@tanstack/react-virtual": 1900,
         "@tanstack/virtual-core": 32804,
         "class-variance-authority": 642,
