@@ -19,6 +19,10 @@ const options = [
 
 const tagSummaryValues = ["design", "development", "marketing"];
 
+// Spaces after commas let a long selection wrap on narrow screens.
+const arrayText = (values: readonly string[]) =>
+  `[${values.map((value) => JSON.stringify(value)).join(", ")}]`;
+
 const multipleOptions = [
   { value: "design", label: "디자인" },
   { value: "development", label: "개발" },
@@ -70,6 +74,10 @@ export function SelectDemos() {
   ]);
   const [tags, setTags] = React.useState<string[]>(["design"]);
   const [simpleTags, setSimpleTags] = React.useState<string[]>([]);
+  const [filterTeam, setFilterTeam] = React.useState("design");
+  const [filterReviewer, setFilterReviewer] = React.useState("design");
+  const [resultTeams, setResultTeams] = React.useState<string[]>(["development"]);
+  const [resultTags, setResultTags] = React.useState<string[]>(["development"]);
   return (
     <>
       <Section
@@ -281,6 +289,57 @@ export function SelectDemos() {
         />
       </Section>
       <Section
+        id="select-clearable"
+        numbered={false}
+        title="선택 지우기"
+        description="clearable은 값이 있을 때 필드 안에 지우기 버튼을 표시합니다. 버튼은 선택값만 ''로 되돌리고 필드로 포커스를 돌려주며 목록은 열지 않습니다. 검토 팀에서 검색어를 지우거나 Escape·Tab으로 닫으면 선택값이 유지되는 것과 비교해 보세요."
+      >
+        <Grid
+          columns={{ base: 1, sm: 2 }}
+          rowGap={24}
+          columnGap={32}
+          alignItems="start"
+          className="site-field-grid"
+        >
+          <Select
+            label="필터 · 담당 팀"
+            options={options}
+            value={filterTeam}
+            onValueChange={setFilterTeam}
+            clearable
+          />
+          <SearchSelect
+            label="필터 · 검토 팀"
+            options={options}
+            value={filterReviewer}
+            onValueChange={setFilterReviewer}
+            placeholder="팀 검색"
+            clearable
+          />
+        </Grid>
+        <p className="component-helper">
+          value: 담당 팀 {JSON.stringify(filterTeam)} · 검토 팀{" "}
+          {JSON.stringify(filterReviewer)}
+        </p>
+        <CodeBlock
+          code={`const [team, setTeam] = useState("design");
+const [reviewer, setReviewer] = useState("design");
+
+<Select label="필터 · 담당 팀" options={options} value={team} onValueChange={setTeam} clearable />
+<SearchSelect
+  label="필터 · 검토 팀"
+  options={options}
+  value={reviewer}
+  onValueChange={setReviewer}
+  placeholder="팀 검색"
+  clearable
+/>`}
+          language="tsx"
+          copy
+          aria-label="선택 지우기 코드"
+        />
+      </Section>
+      <Section
         title="복수 선택"
         description="10개 팀을 검색하거나 목록에서 선택합니다. 모두 선택해도 입력 영역의 크기를 유지합니다."
       >
@@ -421,6 +480,69 @@ export function SelectDemos() {
           language="tsx"
           copy
           aria-label="태그형 복수 선택 코드"
+        />
+      </Section>
+      <Section
+        id="select-search-results"
+        numbered={false}
+        title="검색 결과 일괄 선택"
+        description="showSelectAll은 검색창 아래에 현재 검색 결과 중 선택 가능한 항목 수와 일괄 동작을 표시합니다. 개발을 선택한 채 ‘영’을 검색해 실행하면 운영·영업이 추가되고, 다시 실행하면 두 항목만 해제됩니다. 모두 지우기는 검색 결과와 관계없이 개발까지 지웁니다. 검색어가 비어 있으면 현재 제공된 모든 선택 가능 옵션이 대상이며 비활성 옵션과 아직 불러오지 않은 데이터는 포함하지 않습니다."
+      >
+        <Grid
+          columns={{ base: 1, sm: 2 }}
+          rowGap={24}
+          columnGap={32}
+          alignItems="start"
+          className="site-field-grid"
+        >
+          <MultiSelect
+            label="일괄 선택 · 여러 팀"
+            options={multipleOptions}
+            value={resultTeams}
+            onValueChange={setResultTeams}
+            searchable
+            showSelectAll
+            clearable
+          />
+          <MultiSelect
+            label="일괄 선택 · 참여 팀"
+            options={multipleOptions}
+            value={resultTags}
+            onValueChange={setResultTags}
+            searchable
+            showSelectAll
+            presentation="inline"
+            clearable
+          />
+        </Grid>
+        <p className="component-helper">
+          value: 여러 팀 {arrayText(resultTeams)} · 참여 팀{" "}
+          {arrayText(resultTags)}
+        </p>
+        <CodeBlock
+          code={`const [teams, setTeams] = useState<string[]>(["development"]);
+
+<MultiSelect
+  label="일괄 선택 · 여러 팀"
+  options={options}
+  value={teams}
+  onValueChange={setTeams}
+  searchable
+  showSelectAll
+  clearable
+/>
+<MultiSelect
+  label="일괄 선택 · 참여 팀"
+  options={options}
+  defaultValue={["development"]}
+  searchable
+  showSelectAll
+  presentation="inline"
+  clearable
+/>`}
+          language="tsx"
+          copy
+          aria-label="검색 결과 일괄 선택 코드"
         />
       </Section>
       <Section title="태그 사이즈">

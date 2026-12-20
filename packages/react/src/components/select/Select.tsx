@@ -88,6 +88,8 @@ export interface SelectProps extends SelectShared {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
+  /** Show a button in the field that resets the selection to ''. Hidden while empty, disabled or read-only. Clearing the search text keeps the selection. Defaults to false. */
+  clearable?: boolean;
 }
 
 export interface MultiSelectProps extends SelectShared {
@@ -96,7 +98,10 @@ export interface MultiSelectProps extends SelectShared {
   onValueChange?: (value: string[]) => void;
   searchable?: boolean;
   presentation?: "default" | "inline";
+  /** Show a button that clears every selected value. Defaults to false. */
   clearable?: boolean;
+  /** With searchable, show an action that selects every enabled option matching the search, or deselects them when all are selected. An empty search targets every enabled option. Defaults to false. */
+  showSelectAll?: boolean;
   /** Summarize additional labels as a count. Positive integers only; ignored for inline tags. */
   maxVisibleLabels?: number;
   /** Fit inline tags to the available width, optionally limiting their number. Zero shows only the count. */
@@ -113,7 +118,10 @@ interface SelectCoreProps extends SelectShared {
   clearable?: boolean;
   maxVisibleLabels?: number;
   maxVisibleTags?: number | "responsive";
+  showSelectAll?: boolean;
   onClear?: () => void;
+  /** Replaces the whole multiple selection in one change. */
+  onSelectMany?: (values: readonly string[]) => void;
   buttonRef?: React.ForwardedRef<HTMLButtonElement>;
   inputRef?: React.ForwardedRef<HTMLInputElement>;
 }
@@ -144,7 +152,9 @@ const SelectCore = ({
   clearable = false,
   maxVisibleLabels,
   maxVisibleTags = "responsive",
+  showSelectAll = false,
   onClear,
+  onSelectMany,
   variant,
   buttonRef,
   inputRef,
@@ -177,8 +187,14 @@ const SelectCore = ({
   const [query, setQuery] = React.useState("");
   const [active, setActive] = React.useState<string | null>(null);
   const [attempted, setAttempted] = React.useState(false);
+  // Counts clear-button activations so the commit that applies one can restore focus.
+  const [clearRequest, setClearRequest] = React.useState(0);
+  // Set while focus returns to the SearchSelect input after clearing, which must not open the list.
+  const quietFocus = React.useRef(false);
+  // A bulk selection may contain every option. Look up each value once per row.
+  const selectedSet = new Set(selected);
   const selectedOptions = options.filter((option) =>
-    selected.includes(option.value)
+    selectedSet.has(option.value)
   );
   const selectedLabels = selectedOptions.map((option) => option.label);
   const labelLimit =
@@ -200,11 +216,9 @@ const SelectCore = ({
     ) : (
       selectedLabels.join(", ")
     );
-  const validSelected = selected.filter(
-    (value) =>
-      value !== "" &&
-      options.some((option) => option.value === value && !option.disabled)
-  );
+  const validSelected = selectedOptions
+    .filter((option) => option.value !== "" && !option.disabled)
+    .map((option) => option.value);
   useClientLayoutEffect(() => {
     // A user-triggered native reset can run after reset listeners and React updates.
     // Keep its defaults aligned with the committed selection so it cannot overwrite
@@ -237,12 +251,54 @@ const SelectCore = ({
     ]
       .filter(Boolean)
       .join(" ") || undefined;
-  const visible = options.filter(
-    (option) =>
-      !searchable ||
-      option.label.toLocaleLowerCase().includes(query.toLocaleLowerCase())
-  );
+  const filter = searchable && query.toLocaleLowerCase();
+  const visible = filter
+    ? options.filter((option) => option.label.toLocaleLowerCase().includes(filter))
+    : options;
   const enabled = visible.filter((option) => !option.disabled);
+  // The bulk action covers enabled options matching the search among those provided, never unloaded data.
+  const bulkAvailable = Boolean(
+    multiple && searchable && showSelectAll && onSelectMany
+  );
+  const bulkValues = bulkAvailable
+    ? enabled.map((option) => option.value).filter(Boolean)
+    : [];
+  const bulkDeselect =
+    bulkValues.length > 0 &&
+    bulkValues.every((value) => selectedSet.has(value));
+  const applyBulk = () => {
+    if (disabled || readOnly || !onSelectMany || !bulkValues.length) return;
+    const next = new Set(selectedSet);
+    for (const value of bulkValues) {
+      if (bulkDeselect) next.delete(value);
+      else next.add(value);
+    }
+    onSelectMany([...next]);
+  };
+  // Single selection hides its clear button when nothing visible is selected.
+  const canClear =
+    !disabled &&
+    !readOnly &&
+    (multiple ? selected.length > 0 : selectedOptions.length > 0);
+  const clearSelection = () => {
+    if (!canClear || !onClear) return;
+    setClearRequest((count) => count + 1);
+    onClear();
+  };
+  useClientLayoutEffect(() => {
+    const field = root.current;
+    if (!clearRequest || selected.length || !field) return;
+    // The clear button is now disabled or hidden. Replace only the focus it loses,
+    // never focus the user or the parent already moved elsewhere.
+    const owner = field.ownerDocument,
+      focused = owner.activeElement;
+    if (focused && focused !== owner.body && !field.contains(focused)) return;
+    if (searchable && !multiple) {
+      quietFocus.current = true;
+      search.current?.focus();
+      quietFocus.current = false;
+    } else (open && searchable ? search : trigger).current?.focus();
+  }, [clearRequest]);
   useFormReset(root, () => {
     onReset();
     setOpen(false);
@@ -311,7 +367,7 @@ const SelectCore = ({
     if (disabled || readOnly) return;
     setOpen(true);
     setActive(
-      enabled.find((option) => selected.includes(option.value))?.value ??
+      enabled.find((option) => selectedSet.has(option.value))?.value ??
         enabled[0]?.value ??
         null
     );
@@ -382,13 +438,33 @@ const SelectCore = ({
     onSelect(value);
     if (!multiple) closeMenu(true);
   };
+  // Tab from the popup search reaches the search clear and bulk buttons before leaving the list.
+  const popupActionAfterSearch =
+    bulkAvailable && (query !== "" || bulkValues.length > 0);
+  const closeOnTabOut = (event: React.KeyboardEvent, last: boolean) => {
+    if (event.key === "Tab" && !event.shiftKey && last) {
+      setOpen(false);
+      setQuery("");
+    }
+  };
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (readOnly) return;
     if (event.key === "Tab") {
+      if (
+        !event.shiftKey &&
+        multiple &&
+        event.currentTarget === search.current &&
+        popupActionAfterSearch
+      )
+        return;
       setOpen(false);
       setQuery("");
       return;
     }
+    // Keys pressed while an input method composes text, including Safari's Enter
+    // that ends the composition (keyCode 229), belong to the input method.
+    if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229)
+      return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       if (!open) openMenu();
@@ -441,6 +517,19 @@ const SelectCore = ({
     else if (optionBounds.bottom > listBounds.bottom)
       list.scrollTop += optionBounds.bottom - listBounds.bottom;
   }, [open, activeIndex, id]);
+  // Select places it over the trigger, which cannot hold a button; SearchSelect ends its search group with it.
+  const valueClear =
+    clearable && !multiple ? (
+      <button
+        type="button"
+        className="idsField-action idsSelect-valueClear"
+        aria-label={text.clearSelection(label)}
+        hidden={!canClear}
+        onClick={clearSelection}
+      >
+        <XIcon className="idsSelect-clearIcon" />
+      </button>
+    ) : null;
   const triggerClass = classNames?.trigger ? ` ${classNames.trigger}` : "";
   const popupClass = classNames?.popup ? ` ${classNames.popup}` : "";
   const optionClass = classNames?.option ? ` ${classNames.option}` : "";
@@ -500,11 +589,29 @@ const SelectCore = ({
                 );
                 search.current?.focus();
               }}
+              onKeyDown={(event) =>
+                closeOnTabOut(event, bulkAvailable && !bulkValues.length)
+              }
             >
               <XIcon className="idsSelect-clearIcon" />
             </button>
           )}
         </div>
+      )}
+      {bulkAvailable && (
+        <button
+          type="button"
+          className="idsSelect-bulkAction"
+          disabled={!bulkValues.length}
+          // A pointer press keeps focus in the search so the next query can follow.
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={applyBulk}
+          onKeyDown={(event) => closeOnTabOut(event, true)}
+        >
+          {(bulkDeselect ? text.deselectResults : text.selectResults)(
+            bulkValues.length
+          )}
+        </button>
       )}
       <ul
         ref={popupOptions}
@@ -516,7 +623,7 @@ const SelectCore = ({
       >
         {visible.map((option) => {
           const index = options.indexOf(option);
-          const isSelected = selected.includes(option.value);
+          const isSelected = selectedSet.has(option.value);
           return (
             <li
               key={option.value}
@@ -669,6 +776,7 @@ const SelectCore = ({
               placeholder={placeholder}
               value={open ? query : selectedLabels[0] ?? ""}
               onFocus={() => {
+                if (quietFocus.current) return;
                 setQuery("");
                 openMenu();
               }}
@@ -691,6 +799,7 @@ const SelectCore = ({
               }}
               onKeyDown={onKeyDown}
             />
+            {valueClear}
           </div>
         ) : multiple && presentation === "inline" ? (
           <div
@@ -742,8 +851,8 @@ const SelectCore = ({
                 type="button"
                 className="idsField-action idsSelect-inlineClear"
                 aria-label={text.clearAllLabel(label)}
-                disabled={disabled || readOnly || !selected.length}
-                onClick={onClear}
+                disabled={!canClear}
+                onClick={clearSelection}
               >
                 <XIcon className="idsSelect-clearIcon" />
               </button>
@@ -814,6 +923,7 @@ const SelectCore = ({
             <KeyboardArrowDownIcon className="idsSelect-chevron" />
           </button>
         )}
+        {!searchable && valueClear}
         {popup}
         {valuesAvailable && (
           <PopupLayer
@@ -854,8 +964,8 @@ const SelectCore = ({
             color="secondary"
             size={size}
             className="idsSelect-clear"
-            disabled={disabled || readOnly || !selected.length}
-            onClick={onClear}
+            disabled={!canClear}
+            onClick={clearSelection}
           >
             {text.clearAll}
           </Button>
@@ -899,6 +1009,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
         buttonRef={ref}
         selected={selected ? [selected] : []}
         onSelect={setSelected}
+        onClear={() => setSelected("")}
         onReset={reset}
       />
     );
@@ -922,6 +1033,7 @@ export const SearchSelect = React.forwardRef<HTMLInputElement, SelectProps>(
         searchable
         selected={selected ? [selected] : []}
         onSelect={setSelected}
+        onClear={() => setSelected("")}
         onReset={reset}
       />
     );
@@ -947,6 +1059,7 @@ export const MultiSelect = React.forwardRef<
       multiple
       selected={selected}
       onClear={() => setSelected([])}
+      onSelectMany={setSelected}
       onSelect={(next) =>
         setSelected(
           selected.includes(next)

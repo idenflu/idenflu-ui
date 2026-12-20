@@ -15,3 +15,12 @@ const input = React.createRef<HTMLInputElement>();
 <SearchSelect label="팀 검색" options={options} ref={button} />;
 // @ts-expect-error MultiSelect exposes its trigger, including searchable/inline variants.
 <MultiSelect label="참여 팀" options={options} searchable ref={input} />;
+
+// #95 single selection clears to '', #93 bulk selection of search results.
+<Select label="팀" options={options} clearable onValueChange={(value: string) => value} />;
+<SearchSelect label="팀 검색" options={options} clearable />;
+<MultiSelect label="참여 팀" options={options} searchable showSelectAll clearable onValueChange={(value: string[]) => value} />;
+// @ts-expect-error Selecting every search result is a multiple-selection action.
+<SearchSelect label="팀 검색" options={options} showSelectAll />;
+// @ts-expect-error Select has no search results to select in bulk.
+<Select label="팀" options={options} showSelectAll />;

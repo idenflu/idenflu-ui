@@ -102,6 +102,10 @@
         "type": "SelectClassNames | undefined",
         "optional": true
       },
+      "clearable": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "string | undefined",
         "optional": true
@@ -194,6 +198,10 @@
       },
       "classNames": {
         "type": "SelectClassNames | undefined",
+        "optional": true
+      },
+      "clearable": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "defaultValue": {
@@ -367,6 +375,10 @@
         "optional": true
       },
       "searchable": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "showSelectAll": {
         "type": "boolean | undefined",
         "optional": true
       },
@@ -1934,6 +1946,10 @@
     "FileUpload": {
       "accept": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "append": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "className": {

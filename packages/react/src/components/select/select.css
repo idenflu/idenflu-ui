@@ -22,11 +22,18 @@
   }
 
   &:not([data-readonly], .idsSelect-open) {
+    /* 트리거 위에 겹친 선택 지우기 버튼을 가리킬 때도 필드의 호버 테두리를 유지한다. */
     &
       > .idsSelect-trigger:hover:not(
         :disabled,
         :focus-visible,
         [aria-disabled="true"],
+        [aria-invalid="true"]
+      ),
+    &
+      > .idsSelect-trigger:has(~ .idsSelect-valueClear:hover):not(
+        :disabled,
+        :focus-visible,
         [aria-invalid="true"]
       ),
     &
@@ -198,6 +205,22 @@
   }
 }
 
+/*
+ * 단일 Select의 선택 지우기. 트리거 버튼 안에는 버튼을 둘 수 없어 펼침 화살표 앞에 겹쳐 두고,
+ * 값 문구가 버튼 아래로 들어가지 않도록 값 영역의 끝 여백을 버튼 폭만큼 늘린다.
+ * SearchSelect는 검색 그룹의 끝 버튼으로 배치하므로 이 규칙을 받지 않는다.
+ */
+.idsSelect-root > .idsSelect-valueClear {
+  position: absolute;
+  inset-block-start: 1px;
+  inset-inline-end: calc(var(--_select-padding) + var(--icon-size, 16px));
+}
+
+.idsSelect-trigger:has(~ .idsSelect-valueClear:not([hidden]))
+  > .idsSelect-valueContent {
+  margin-inline-end: calc(var(--_select-height) - 2px - var(--space-03));
+}
+
 .idsSelect-trigger:disabled,
 .idsSelect-inlineControl:has(> .idsSelect-inlineTrigger:disabled) {
   border-color: var(--border-disabled);
@@ -322,7 +345,7 @@
       min-height: 0;
     }
 
-    & > .idsSelect-popupSearch {
+    & > :is(.idsSelect-popupSearch, .idsSelect-bulkAction) {
       flex: none;
     }
   }
@@ -348,6 +371,52 @@
 
   &::-webkit-search-decoration {
     appearance: none;
+  }
+}
+
+/*
+ * 검색 결과 일괄 선택·해제. 검색창과 목록 사이의 한 줄 동작으로 옵션과 같은 높이·여백을 쓰고
+ * 구분선으로 목록과 나눈다. 좁은 팝업에서는 문구를 줄바꿈한다.
+ */
+.idsSelect-bulkAction {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--_select-height);
+  margin: 0;
+  padding: var(--space-02) var(--_select-padding);
+  border: 0;
+  border-block-end: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-accent);
+  font: inherit;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-control);
+  text-align: start;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      background: var(--surface-hover);
+    }
+  }
+
+  &:active:not(:disabled) {
+    background: var(--surface-pressed);
+  }
+
+  &:focus-visible {
+    /* The transparent outline shows in forced colors, which drop box-shadow. */
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    box-shadow: inset 0 0 0 2px var(--focus);
+  }
+
+  &:disabled {
+    color: var(--text-disabled);
+    cursor: not-allowed;
   }
 }
 
