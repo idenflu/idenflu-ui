@@ -311,6 +311,11 @@
 .layout-role-footer .layout-role-change-summary { color:var(--warning); }
 .layout-role-form { display:grid; gap:var(--space-04); }
 .layout-role-dialog { width:min(520px,calc(100vw - 32px)); }
+.layout-discard-dialog :is(.idsDialog-title, p) {
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+}
 @media (min-width:901px) {
   .layout-role-detail { height:100%; }
   .layout-role-tabs > .idsTabs-panel { flex:1; }

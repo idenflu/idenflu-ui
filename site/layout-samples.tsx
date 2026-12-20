@@ -24,7 +24,10 @@ import { SiteSettings, ThemeControl } from "./controls";
 import { initialWorkspaceRoles, type WorkspaceRole } from "./layout-role-data";
 import { RoleManagementPage } from "./layout-role-management";
 import { ConveyorCatalogPage } from "./layout-conveyor-catalog";
-import { ConveyorRegistrationPage } from "./layout-conveyor-registration";
+import {
+  ConveyorRegistrationPage,
+  type ConveyorRegistrationHandle,
+} from "./layout-conveyor-registration";
 import {
   initialConveyors,
   type Conveyor,
@@ -79,6 +82,15 @@ import {
 
 const withTab = (tabs: WorkspaceTab[], tab: WorkspaceTab) =>
   tabs.some((item) => item.key === tab.key) ? tabs : [...tabs, tab];
+// A close that would discard the registration draft waits here until the user confirms it.
+type WorkTabCloseRequest =
+  | { scope: "tab"; key: string }
+  | { scope: "others" | "all" };
+const discardTitles: Record<WorkTabCloseRequest["scope"], string> = {
+  tab: "컨베이어 등록 탭을 닫을까요?",
+  others: "다른 작업 탭을 닫을까요?",
+  all: "작업 탭을 모두 닫을까요?",
+};
 // The parent menu group to expand for a tab, if it belongs to one.
 const tabMenuPage = (tab: WorkspaceTab | undefined): WorkspacePage | null =>
   !tab || tab.page === "not-found"
@@ -323,6 +335,11 @@ export function SidebarLayoutSample() {
   >(null);
   const [conveyorResetKey, setConveyorResetKey] = React.useState(0);
   const conveyorSequence = React.useRef(0);
+  const registrationForm = React.useRef<ConveyorRegistrationHandle>(null);
+  const [closeRequest, setCloseRequest] =
+    React.useState<WorkTabCloseRequest | null>(null);
+  const keepDraftButton = React.useRef<HTMLButtonElement>(null);
+  const focusTabAfterClose = React.useRef(false);
   const [inspections, setInspections] = React.useState(() =>
     createInitialInspections(initialConveyors)
   );
@@ -490,10 +507,56 @@ export function SidebarLayoutSample() {
   };
   const openProject = (id: string) =>
     openTab({ key: `project:${id}`, page: "project-detail", projectId: id });
-  const closeTab = (key: string) =>
-    setTabs((values) =>
-      values.filter((tab) => tab.key !== key || tab.page === "home")
+  // Closing a registration with unsaved input asks first. The draft lives only in this sample's state,
+  // so a reload still starts the form empty.
+  const discardsDraft = (closing: readonly WorkspaceTab[]) =>
+    closing.some((tab) => tab.page === "conveyor-registration") &&
+    !!registrationForm.current?.hasUnsavedChanges();
+  const closeTab = (key: string) => {
+    const tab = tabs.find((item) => item.key === key);
+    if (!tab || tab.page === "home") return;
+    if (discardsDraft([tab])) {
+      // Tabs has already selected the neighbouring tab by the time it reports the close,
+      // so keep the screen and menu the user is still working in until they decide.
+      setActive(active);
+      setExpanded(expanded);
+      setCloseRequest({ scope: "tab", key });
+      return;
+    }
+    setTabs((values) => values.filter((item) => item.key !== key));
+  };
+  const applyWorkTabClose = (scope: "others" | "all") => {
+    if (scope === "all") {
+      setTabs([{ key: "home", page: "home" }]);
+      setActive("home");
+    } else
+      setTabs((values) =>
+        values.filter((tab) => tab.page === "home" || tab.key === active)
+      );
+  };
+  const closeWorkTabs = (scope: "others" | "all") => {
+    const closing = tabs.filter(
+      (tab) => tab.page !== "home" && (scope === "all" || tab.key !== active)
     );
+    if (discardsDraft(closing)) setCloseRequest({ scope });
+    else applyWorkTabClose(scope);
+  };
+  const discardDraftAndClose = () => {
+    const request = closeRequest;
+    setCloseRequest(null);
+    if (!request) return;
+    focusTabAfterClose.current = true;
+    if (request.scope !== "tab") {
+      applyWorkTabClose(request.scope);
+      return;
+    }
+    const index = tabs.findIndex((tab) => tab.key === request.key);
+    if (index < 0) return;
+    setTabs(tabs.filter((tab) => tab.key !== request.key));
+    // Selects the same neighbour Tabs picks for a closed selected tab: the previous one, else the next.
+    const next = tabs[index - 1] ?? tabs[index + 1];
+    if (request.key === active && next) activate(next.key);
+  };
   const updateProject = (id: string, patch: Partial<Project>) => {
     setProjects((values) =>
       values.map((project) =>
@@ -552,6 +615,8 @@ export function SidebarLayoutSample() {
         tabs,
         projects
       );
+      // History moves away without closing anything, so a pending close is dropped with the draft kept.
+      setCloseRequest(null);
       setTabs(next.tabs);
       setActive(next.active);
       expandFor(next.tabs.find((tab) => tab.key === next.active));
@@ -577,6 +642,16 @@ export function SidebarLayoutSample() {
   React.useEffect(() => {
     if (searchOpen) searchInput.current?.focus();
   }, [searchOpen]);
+  // Runs after the confirmation dialog has closed and returned focus, which may have been to a removed tab.
+  React.useEffect(() => {
+    if (closeRequest || !focusTabAfterClose.current) return;
+    focusTabAfterClose.current = false;
+    workspaceRef.current
+      ?.querySelector<HTMLElement>(
+        '.layout-workspace-tabs > .idsTabs-list [role="tab"][aria-selected="true"]'
+      )
+      ?.focus();
+  }, [closeRequest]);
   React.useEffect(() => {
     if (deleteProjectIds) deleteCancel.current?.focus();
     else if (deleteConfirmed.current) {
@@ -878,6 +953,7 @@ export function SidebarLayoutSample() {
     if (tab.page === "conveyor-registration")
       return (
         <ConveyorRegistrationPage
+          ref={registrationForm}
           active={activeTab.page === "conveyor-registration"}
           existingCodes={conveyors.map((conveyor) => conveyor.code)}
           onCreate={createConveyor}
@@ -1256,15 +1332,7 @@ export function SidebarLayoutSample() {
               activate(value.slice(4));
               return;
             }
-            if (value === "all") {
-              setTabs([{ key: "home", page: "home" }]);
-              setActive("home");
-            } else
-              setTabs((values) =>
-                values.filter(
-                  (tab) => tab.page === "home" || tab.key === active
-                )
-              );
+            closeWorkTabs(value === "all" ? "all" : "others");
           }}
         />
         <Tabs
@@ -1350,6 +1418,52 @@ export function SidebarLayoutSample() {
           >
             <Icon name="trash" />
             삭제
+          </Button>
+        </DialogActions>
+      </Dialog>
+      <Dialog
+        open={closeRequest !== null}
+        className="layout-discard-dialog"
+        onOpenChange={(open) => {
+          if (!open) setCloseRequest(null);
+        }}
+        variant="divided"
+        initialFocusRef={keepDraftButton}
+        aria-labelledby="workspace-discard-title"
+        aria-describedby="workspace-discard-description"
+      >
+        <header>
+          <DialogTitle id="workspace-discard-title">
+            {discardTitles[closeRequest?.scope ?? "tab"]}
+          </DialogTitle>
+          <Button
+            size="sm"
+            variant="ghost"
+            aria-label="확인 창 닫기"
+            onClick={() => setCloseRequest(null)}
+          >
+            <Icon name="x" />
+          </Button>
+        </header>
+        <DialogContent>
+          <p id="workspace-discard-description">
+            탭을 닫으면 입력한 컨베이어 정보와 유닛 구성이 사라집니다.
+          </p>
+        </DialogContent>
+        <DialogActions>
+          <Button
+            ref={keepDraftButton}
+            variant="outline"
+            onClick={() => setCloseRequest(null)}
+          >
+            계속 작성
+          </Button>
+          <Button
+            variant="outline"
+            color="danger"
+            onClick={discardDraftAndClose}
+          >
+            저장하지 않고 닫기
           </Button>
         </DialogActions>
       </Dialog>

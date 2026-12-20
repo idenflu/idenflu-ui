@@ -600,7 +600,7 @@ export function ProjectsPage({
         onSelectedRowIdsChange={setSelected}
         toolbarOrder={["selection", "actions"]}
         toolbarActions={
-          <Button onClick={onCreate} disabled={loading}>
+          <Button variant="outline" onClick={onCreate} disabled={loading}>
             <Icon name="plus" />새 프로젝트
           </Button>
         }

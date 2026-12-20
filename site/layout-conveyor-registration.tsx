@@ -14,8 +14,13 @@ const basicOrder = ['code','name','location','type','owner','installedAt'] as co
 const unitOrder = ['name','kind','length','width','drive'] as const;
 const lengthText = (units:readonly ConveyorUnit[]) => `${(units.reduce((total,item)=>total+item.length,0)/1000).toLocaleString('ko-KR',{maximumFractionDigits:1})}m`;
 
-export function ConveyorRegistrationPage({active=true,existingCodes,onCreate,onCancel}: {
-  active?:boolean;existingCodes:readonly string[];onCreate:(draft:ConveyorDraft)=>void;onCancel:()=>void;
+export interface ConveyorRegistrationHandle {
+  /** True while the form holds input that has not been registered, including an install date typed but not yet applied. */
+  hasUnsavedChanges:()=>boolean;
+}
+
+export function ConveyorRegistrationPage({active=true,existingCodes,onCreate,onCancel,ref}: {
+  active?:boolean;existingCodes:readonly string[];onCreate:(draft:ConveyorDraft)=>void;onCancel:()=>void;ref?:React.Ref<ConveyorRegistrationHandle>;
 }) {
   const initial=React.useRef(createConveyorDraft());
   const [draft,setDraft]=React.useState<ConveyorDraft>(initial.current);
@@ -49,11 +54,16 @@ export function ConveyorRegistrationPage({active=true,existingCodes,onCreate,onC
     setUnitErrors(current=>({...current,[unitId]:{...current[unitId],[key]:undefined}}));
     setMessage('');
   };
+  // A submitted draft is already registered, so closing it afterwards asks nothing.
+  const hasUnsavedChanges=()=>{
+    if(submittingRef.current)return false;
+    const dateInput=basicRefs.current.installedAt as HTMLInputElement|null;
+    return dirty||Boolean(dateInput&&dateInput.value.trim()!==draft.installedAt);
+  };
+  React.useImperativeHandle(ref,()=>({hasUnsavedChanges}));
   const requestCancel=()=>{
     if(submittingRef.current)return;
-    const dateInput=basicRefs.current.installedAt as HTMLInputElement|null;
-    const pendingDate=Boolean(dateInput&&dateInput.value.trim()!==draft.installedAt);
-    if(dirty||pendingDate)setCancelOpen(true);else onCancel();
+    if(hasUnsavedChanges())setCancelOpen(true);else onCancel();
   };
   const changeStep=(next:number)=>{setMessage('');setStep(next);};
   const checkNative=()=>{
