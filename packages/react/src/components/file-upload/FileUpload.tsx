@@ -34,6 +34,14 @@ export interface FileUploadProps
   onInvalidFiles?: (message: string) => void;
   maxSizeBytes?: number;
   /**
+   * With multiple, a new dialog selection or drop is added after the current files
+   * instead of replacing them. A file with the same name, size and last modified
+   * time as a listed file is skipped. Only the added files are validated, and
+   * invalidFileBehavior decides what a rejected addition does to the current files.
+   * Ignored without multiple. Defaults to false.
+   */
+  append?: boolean;
+  /**
    * 'clear' (default) empties the selection and marks the field invalid.
    * 'keep' rejects the whole selection and keeps the previous valid files.
    */
@@ -53,6 +61,22 @@ const rootClasses = cva("idsField-root idsFileUpload-root", {
 const sameFiles = (current: ArrayLike<File> | null, next: readonly File[]) =>
   (current?.length ?? 0) === next.length &&
   next.every((file, index) => current?.[index] === file);
+
+// Picking the same file again yields a new File object, so identity cannot detect it.
+const fileKey = (file: File) => `${file.name}\0${file.size}\0${file.lastModified}`;
+
+/** Adds files after the current ones, skipping any that are already listed. */
+function appendFiles(current: readonly File[], added: readonly File[]) {
+  const seen = new Set(current.map(fileKey));
+  const next = [...current];
+  for (const file of added) {
+    const key = fileKey(file);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    next.push(file);
+  }
+  return next;
+}
 
 /** Returns false when the browser cannot assign files programmatically. */
 function setInputFiles(input: HTMLInputElement, files: readonly File[]) {
@@ -85,6 +109,7 @@ export const FileUpload = React.forwardRef<
   onFilesChange,
   onInvalidFiles,
   maxSizeBytes,
+  append = false,
   invalidFileBehavior = "clear",
   disabled,
   required,
@@ -97,7 +122,7 @@ export const FileUpload = React.forwardRef<
 }, ref) {
   const text = useLocale().messages.fileUpload;
   const label = labelProp ?? text.label;
-  const triggerLabel = triggerLabelProp ?? text.trigger;
+  const appending = append && !!props.multiple;
   const generatedId = React.useId();
   const id = providedId || generatedId;
   const input = React.useRef<HTMLInputElement>(null);
@@ -108,6 +133,9 @@ export const FileUpload = React.forwardRef<
   const [internalFiles, setInternalFiles] = React.useState<readonly File[]>([]);
   const controlled = controlledFiles !== undefined;
   const files = controlledFiles ?? internalFiles;
+  // The trigger tells whether the next pick adds to the listed files or replaces them.
+  const adding = appending && files.length > 0;
+  const triggerLabel = triggerLabelProp ?? (adding ? text.addFiles : text.trigger);
   // A message describes the files it was raised for. When a controlled owner
   // replaces them (for example [] after an upload), the message and validity go.
   // keep: the rejected selection never became the value, so the field stays valid.
@@ -125,8 +153,15 @@ export const FileUpload = React.forwardRef<
   const invalid = (!!validation && !validation.keep) || hasFieldError(error);
   const helperId = `${id}-help`;
   const errorId = `${id}-error`;
+  const triggerId = `${id}-trigger`;
+  // The visible trigger text is hidden from the accessibility tree, so the add mode
+  // reaches screen readers through the description.
   const described =
-    [describedBy, hasError ? errorId : helperText != null && helperId]
+    [
+      describedBy,
+      adding && triggerId,
+      hasError ? errorId : helperText != null && helperId,
+    ]
       .filter(Boolean)
       .join(" ") || undefined;
   const effectiveLabelPosition = hideLabel ? "top" : labelPosition;
@@ -150,7 +185,8 @@ export const FileUpload = React.forwardRef<
     // Uncontrolled resets stay silent as before; a controlled owner must clear its files.
     if (controlled && files.length) onFilesChange?.([]);
   });
-  const validate = (next: File[]) => {
+  /** Validates the picked or dropped files; in append mode they join the listed files. */
+  const validate = (selection: File[]) => {
     const accept = (props.accept || "")
       .split(",")
       .map((token) => token.trim().toLowerCase())
@@ -164,17 +200,27 @@ export const FileUpload = React.forwardRef<
           ? file.type.toLowerCase().startsWith(token.slice(0, -1))
           : file.type.toLowerCase() === token
       );
-    const message = next.some((file) => !matches(file))
+    const message = selection.some((file) => !matches(file))
       ? text.unsupportedType
-      : maxSizeBytes != null && next.some((file) => file.size > maxSizeBytes)
+      : maxSizeBytes != null &&
+        selection.some((file) => file.size > maxSizeBytes)
       ? text.tooLarge
       : "";
     const element = input.current;
+    // Older browsers report a cancelled dialog as an empty pick. There is nothing
+    // to add, so the files, the notice and the validity stay as they were.
+    if (appending && !selection.length) {
+      if (element) setInputFiles(element, files);
+      return;
+    }
     if (!message) {
+      const next = appending ? appendFiles(files, selection) : selection;
       setValidation(null);
       element?.setCustomValidity("");
+      // A dialog pick replaced input.files with only the new files.
       if (element) setInputFiles(element, next);
-      commit(next);
+      // Picking only listed files adds nothing, so no change is reported.
+      if (!appending || next.length > files.length) commit(next);
       return;
     }
     // Dialog selections already replaced input.files; restore the previous files.
@@ -257,7 +303,9 @@ export const FileUpload = React.forwardRef<
               className="idsFileUpload-trigger idsControl idsButton-root idsButton-outline idsButton-primary"
               data-size="md"
             >
-              <span aria-hidden="true">{triggerLabel}</span>
+              <span id={triggerId} aria-hidden="true">
+                {triggerLabel}
+              </span>
               <input
                 {...props}
                 ref={input}

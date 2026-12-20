@@ -214,6 +214,11 @@
 .route-view .component-panel > .component-body:first-child {
   margin-top: 0;
 }
+/* 긴 파일 이름과 API 이름도 좁은 예제 열 안에 표시한다. */
+.route-file-upload :is(.component-helper, .detail-list dd) {
+  overflow-wrap: anywhere;
+}
+
 .route-select .field-stack {
   max-width: 560px;
 }

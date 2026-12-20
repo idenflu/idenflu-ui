@@ -21,6 +21,8 @@ after(()=>dom.window.close());
 const pdf=name=>new dom.window.File(['%PDF'],name,{type:'application/pdf'});
 const text=name=>new dom.window.File(['text'],name,{type:'text/plain'});
 const large=name=>new dom.window.File(['0123456789'],name,{type:'application/pdf'});
+/** Picking the same file again yields a new File with the same name, size and modification time. */
+const stamped=(name,lastModified,content='%PDF')=>new dom.window.File([content],name,{type:'application/pdf',lastModified});
 const accept={accept:'application/pdf',maxSizeBytes:8};
 function fixture(){
   const node=document.createElement('div');document.body.append(node);const root=createRoot(node);
@@ -52,6 +54,8 @@ const listed=node=>[...node.querySelectorAll('.idsFileUpload-fileName')].map(ele
 const selected=input=>Array.from(input.files).map(file=>file.name);
 const submitted=form=>new dom.window.FormData(form).getAll('attachments').map(file=>file.name).filter(Boolean);
 const alertText=node=>node.querySelector('[role="alert"]')?.textContent??'';
+const triggerText=node=>node.querySelector('.idsFileUpload-trigger > span').textContent;
+const description=input=>(input.getAttribute('aria-describedby')||'').split(' ').filter(Boolean).map(id=>document.getElementById(id).textContent);
 /** The screen list, input.files, FormData and the last callback value describe one selection. */
 function assertSelection(f,names,log){
   assert.deepEqual(listed(f.node),names);
@@ -205,6 +209,136 @@ test('a controlled owner decides the value: ignored changes are reverted and for
     await reset(g.form);
     assert.deepEqual(applied,[[]]);
     assertSelection(g,[]);
+  }finally{await g.dispose();}
+});
+
+test('append adds dialog picks and drops after the listed files and tells that the next pick adds',async()=>{
+  const f=fixture(),changes=[];
+  try{
+    await f.render(inForm({...accept,multiple:true,append:true,helperText:'PDF만 추가합니다.',onFilesChange:files=>changes.push(files.map(file=>file.name))}));
+    assert.equal(triggerText(f.node),'파일 선택','an empty field has nothing to add to');
+    assert.deepEqual(description(f.input),['PDF만 추가합니다.']);
+    await choose(f.input,[pdf('a.pdf'),pdf('b.pdf')]);
+    assertSelection(f,['a.pdf','b.pdf'],changes);
+    assert.equal(triggerText(f.node),'파일 추가');
+    assert.deepEqual(description(f.input),['파일 추가','PDF만 추가합니다.'],'the hidden trigger text reaches screen readers');
+    await choose(f.input,[pdf('c.pdf')]);
+    assertSelection(f,['a.pdf','b.pdf','c.pdf'],changes);
+    await drop(f.node,[pdf('d.pdf')]);
+    assertSelection(f,['a.pdf','b.pdf','c.pdf','d.pdf'],changes);
+    await act(async()=>f.node.querySelector('button[aria-label="b.pdf 제거"]').click());
+    assertSelection(f,['a.pdf','c.pdf','d.pdf'],changes);
+    assert.equal(document.activeElement,f.input);
+    assert.equal(changes.length,4);
+    await reset(f.form);
+    assertSelection(f,[]);
+    assert.equal(changes.length,4,'an uncontrolled reset stays silent');
+    assert.equal(triggerText(f.node),'파일 선택');
+  }finally{await f.dispose();}
+});
+
+test('without append or multiple a new pick still replaces the files and the trigger keeps its label',async()=>{
+  for(const props of [{multiple:true},{append:true},{multiple:true,append:false}]){
+    const f=fixture(),changes=[];
+    try{
+      await f.render(inForm({...accept,...props,onFilesChange:files=>changes.push(files.map(file=>file.name))}));
+      await choose(f.input,props.multiple?[pdf('a.pdf'),pdf('b.pdf')]:[pdf('a.pdf')]);
+      await choose(f.input,[pdf('c.pdf')]);
+      assertSelection(f,['c.pdf'],changes);
+      await drop(f.node,[pdf('d.pdf')]);
+      assertSelection(f,['d.pdf'],changes);
+      assert.equal(triggerText(f.node),'파일 선택');
+      assert.equal(f.input.hasAttribute('aria-describedby'),false);
+    }finally{await f.dispose();}
+  }
+  const g=fixture();
+  try{
+    await g.render(inForm({...accept,multiple:true,append:true,triggerLabel:'증빙 고르기'}));
+    await choose(g.input,[pdf('a.pdf')]);
+    assert.equal(triggerText(g.node),'증빙 고르기','an explicit trigger label wins');
+  }finally{await g.dispose();}
+});
+
+test('append skips a file with the same name, size and modification time and reports no change when nothing is added',async()=>{
+  const f=fixture(),changes=[];
+  try{
+    await f.render(inForm({...accept,multiple:true,append:true,onFilesChange:files=>changes.push(files.map(file=>file.name))}));
+    const first=stamped('a.pdf',1);
+    await choose(f.input,[first]);
+    await choose(f.input,[stamped('a.pdf',1)]);
+    assert.equal(changes.length,1,'picking the same file again changes nothing');
+    assertSelection(f,['a.pdf'],changes);
+    assert.equal(f.input.files[0],first,'the listed file stays in input.files');
+    await drop(f.node,[stamped('a.pdf',1),stamped('b.pdf',1),stamped('b.pdf',1)]);
+    assertSelection(f,['a.pdf','b.pdf'],changes);
+    // Same name from another folder: a different size or modification time is another file.
+    await choose(f.input,[stamped('a.pdf',2),stamped('a.pdf',1,'%PDF-2')]);
+    assertSelection(f,['a.pdf','b.pdf','a.pdf','a.pdf'],changes);
+    assert.equal(changes.length,3);
+  }finally{await f.dispose();}
+});
+
+test('append validates only added files: keep preserves the accumulated list, clear empties it and an empty pick changes nothing',async()=>{
+  const f=fixture(),changes=[],errors=[];
+  try{
+    await f.render(inForm({...accept,multiple:true,append:true,invalidFileBehavior:'keep',onFilesChange:files=>changes.push(files.map(file=>file.name)),onInvalidFiles:message=>errors.push(message)}));
+    await choose(f.input,[pdf('a.pdf'),pdf('b.pdf')]);
+    await choose(f.input,[pdf('c.pdf'),text('note.txt')]);
+    assert.deepEqual(errors,['지원하지 않는 파일 형식입니다.']);
+    assertSelection(f,['a.pdf','b.pdf'],changes);
+    assert.equal(alertText(f.node),'지원하지 않는 파일 형식입니다. 기존 파일 2개를 유지합니다.');
+    assert.equal(f.input.checkValidity(),true);
+    await drop(f.node,[large('big.pdf')]);
+    assert.deepEqual(errors.at(-1),'파일 크기가 허용 범위를 초과합니다.');
+    assertSelection(f,['a.pdf','b.pdf'],changes);
+    // Older browsers report a cancelled dialog as an empty pick.
+    await choose(f.input,[]);
+    assertSelection(f,['a.pdf','b.pdf'],changes);
+    assert.match(alertText(f.node),/기존 파일 2개를 유지합니다/,'a cancelled dialog keeps the notice');
+    assert.equal(changes.length,1);
+    await choose(f.input,[pdf('c.pdf')]);
+    assertSelection(f,['a.pdf','b.pdf','c.pdf'],changes);
+    assert.equal(alertText(f.node),'');
+  }finally{await f.dispose();}
+  const g=fixture(),cleared=[];
+  try{
+    await g.render(inForm({...accept,multiple:true,append:true,onFilesChange:files=>cleared.push(files.map(file=>file.name))}));
+    await choose(g.input,[pdf('a.pdf'),pdf('b.pdf')]);
+    await drop(g.node,[text('note.txt')]);
+    assertSelection(g,[],cleared);
+    assert.equal(g.input.getAttribute('aria-invalid'),'true');
+    assert.equal(g.input.checkValidity(),false);
+    assert.equal(triggerText(g.node),'파일 선택');
+    await choose(g.input,[]);
+    assert.equal(g.input.checkValidity(),false,'a cancelled dialog keeps the clear error');
+    await choose(g.input,[pdf('c.pdf')]);
+    assertSelection(g,['c.pdf'],cleared);
+    assert.equal(g.input.checkValidity(),true);
+  }finally{await g.dispose();}
+});
+
+test('controlled append publishes the accumulated files, reverts ignored changes and requests [] on form reset',async()=>{
+  const f=fixture(),log=[];
+  try{
+    await f.render(h(Owner,{...accept,multiple:true,append:true,invalidFileBehavior:'keep',initial:[pdf('a.pdf')],log}));
+    assert.equal(triggerText(f.node),'파일 추가');
+    await choose(f.input,[pdf('b.pdf')]);
+    assertSelection(f,['a.pdf','b.pdf'],log);
+    await drop(f.node,[pdf('c.pdf')]);
+    assertSelection(f,['a.pdf','b.pdf','c.pdf'],log);
+    await choose(f.input,[text('note.txt')]);
+    assertSelection(f,['a.pdf','b.pdf','c.pdf'],log);
+    await act(async()=>f.node.querySelector('button[aria-label="b.pdf 제거"]').click());
+    assertSelection(f,['a.pdf','c.pdf'],log);
+    await reset(f.form);
+    assertSelection(f,[],log);
+  }finally{await f.dispose();}
+  const g=fixture(),ignored=[];
+  try{
+    await g.render(h(Owner,{...accept,multiple:true,append:true,ignore:true,initial:[pdf('a.pdf')],log:ignored}));
+    await choose(g.input,[pdf('b.pdf')]);
+    assert.deepEqual(ignored,[['a.pdf','b.pdf']]);
+    assertSelection(g,['a.pdf']);
   }finally{await g.dispose();}
 });
 

@@ -3,6 +3,7 @@ import * as React from "react";
 import { CodeBlock, FileUpload } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference, KeyboardReference } from "./api-reference";
+import { AppendFilesDemo } from "./append-files-demo";
 import { KeepFilesDemo } from "./keep-files-demo";
 
 function formatFileSize(bytes: number) {
@@ -54,6 +55,7 @@ export function FileDemos() {
         />
       </Section>
       <KeepFilesDemo />
+      <AppendFilesDemo />
       <Section
         id="file-upload-usage-guide"
         numbered={false}
@@ -71,6 +73,11 @@ export function FileDemos() {
           </li>
           <li>
             검증에 실패해도 이전 파일을 유지하려면 invalidFileBehavior를
+            "keep"으로 지정합니다.
+          </li>
+          <li>
+            여러 폴더에서 파일을 모아야 하면 multiple과 append를 함께 지정하고,
+            잘못 고른 파일 때문에 모은 파일이 사라지지 않도록 invalidFileBehavior를
             "keep"으로 지정합니다.
           </li>
           <li>

@@ -11,6 +11,7 @@ import {ProjectStatusBadge} from '../../../status-definitions';
 import {DataGridStatusDemos} from '../../foundations/icons/status-demos';
 import { DataGridFooterDemo } from './footer-demo';
 import { DataGridSelectionScopeDemo } from './selection-scope-demo';
+import { DataGridColumnResetDemo } from './column-reset-demo';
 
 type Project = {
   id:string; name:string; team:string; owner:string | null;
@@ -286,11 +287,13 @@ const [selected, setSelected] = useState<string[]>([]);
         ['← / → · Shift','열 경계','너비 조절','10px씩 조절하며 Shift와 함께 누르면 1px씩 조절합니다.'],
         ['Home / End','열 경계','최소·최대 너비','열의 최소 또는 최대 너비로 바꿉니다.'],
         ['Enter','열 경계','너비 복구','직접 조절한 너비를 지우고 열의 원래 너비 설정으로 돌아갑니다.'],
+        ['Enter / Space','표시 열 팝업의 기본 열 복원','열 구성 복원','defaultHiddenColumnIds의 처음 열 구성으로 되돌립니다. 팝업은 열린 채로 포커스가 버튼에 남아 열 선택을 이어갈 수 있으며 Escape로 닫으면 표시 열 버튼으로 돌아갑니다.'],
         ['Enter / Space · Escape','셀 편집','편집·저장·취소','편집 버튼은 편집기를 열고 입력값 전체를 선택합니다. 입력에서 Enter는 검증 후 저장, Escape는 취소이며 끝나면 같은 셀의 편집 버튼으로 포커스를 돌립니다.'],
       ]} />
     </Section>
     <DataGridSelectionScopeDemo />
     <DataGridToolbarDemos />
+    <DataGridColumnResetDemo />
     <DataGridReference />
   </>;
 }
