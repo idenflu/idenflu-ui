@@ -10,6 +10,7 @@ import {
   Switch,
 } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
+import { UnpublishedNotice } from "../../../published-version-notice";
 import {
   APIReference,
   GroupAPIReference,
@@ -77,6 +78,7 @@ function SelectionExamples() {
         title="선택 컨트롤"
         description="복수 선택은 체크박스, 하나의 선택은 라디오, 즉시 반영되는 설정은 스위치로 표현합니다."
       >
+        <UnpublishedNotice code={controlsUsage} />
         <Grid
           columns={{ base: 1, sm: 3 }}
           gap={24}
@@ -145,6 +147,7 @@ function SelectionExamples() {
         title="스위치 사이즈"
         description="기본 크기는 md입니다. 트랙은 작고 가볍게, 클릭 영역은 같은 사이즈의 입력 컨트롤 높이로 유지합니다. 묶음의 size는 안의 Switch에 전달됩니다. 라벨을 누르거나 Tab·Space로 조작해보세요."
       >
+        <UnpublishedNotice code={switchSizesUsage} />
         <Grid
           columns={{ base: 1, sm: 3 }}
           gap={24}
@@ -182,6 +185,7 @@ function SelectionExamples() {
         />
       </Section>
       <Section title="선택 예시" description="알림 수신 여부를 선택합니다.">
+        <UnpublishedNotice code={usage} />
         <div className="site-row">
           <Checkbox label="메일로 받기" />
           <Switch label="일정 알림" />
@@ -199,6 +203,7 @@ function SelectionDescriptionExamples() {
       title="description 예시"
       description="선택했을 때 적용되는 내용을 라벨 아래에 설명할 수 있습니다."
     >
+      <UnpublishedNotice code={descriptionUsage} />
       <Grid
         columns={{ base: 1, sm: 3 }}
         gap={24}
@@ -256,6 +261,7 @@ function SelectionGroupExamples() {
       title="묶음 제목과 오류"
       description="CheckboxGroup과 RadioGroup은 항목을 fieldset으로 묶고 제목, 필수 표시, 도움말, 오류를 묶음에 연결합니다. 항목을 고르면 오류가 사라지고, 방향키로 Radio 사이를 이동합니다."
     >
+      <UnpublishedNotice code={groupUsage} />
       <Grid
         columns={{ base: 1, sm: 2 }}
         gap={24}
@@ -313,6 +319,7 @@ function SelectionOrientationExample() {
       title="가로 배치"
       description="orientation='horizontal'은 항목을 한 줄에 놓고, 줄이 모자라면 다음 줄로 넘깁니다. 화면 폭을 줄여 줄바꿈을 확인해보세요."
     >
+      <UnpublishedNotice code={orientationUsage} />
       <div className="site-example">
         <CheckboxGroup
           label="표시할 열"

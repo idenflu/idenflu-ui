@@ -10,7 +10,7 @@ import {
 import { SiteSettings, ThemeControl, usePreferences } from "./controls";
 import { DocumentContents } from "./components/DocumentContents";
 import { holdInert } from "./inert";
-import { packageVersionLabel } from "./published-version";
+import { documentationCommit, packageVersionLabel } from "./published-version";
 import routes from "./dist/routes.json";
 import navigation from "./dist/navigation.json";
 import {
@@ -768,7 +768,7 @@ export function DocumentShell({
           </nav>
         </main>
         <footer className="docs-footer">
-          <span>Idenflu UI · {packageVersionLabel}</span>
+          <span>Idenflu UI · {packageVersionLabel}{documentationCommit && ` · 문서 ${documentationCommit}`}</span>
           <span>
             {values.controlHeight}px height / {values.radius}px radius /{" "}
             {spacing}px spacing

@@ -1,4 +1,5 @@
 import { Section } from "../../../components/Section";
+import { UnpublishedNotice } from "../../../published-version-notice";
 import { ReferenceTable } from "../field-api-table";
 
 export function APIReference() {
@@ -45,6 +46,7 @@ export function GroupAPIReference() {
       title="CheckboxGroup / RadioGroup API"
       description={"항목을 fieldset으로 묶고 label을 legend로 표시해 묶음의 접근 가능한 이름으로 사용합니다. CheckboxGroup은 Checkbox와 Switch를, RadioGroup은 Radio를 받으며 다른 종류의 항목에는 name·required·선택값을 전달하지 않습니다. value·defaultValue·onValueChange 중 하나를 지정하면 묶음이 항목의 value로 선택 상태를 정하고, 모두 생략하면 항목의 checked·onChange를 그대로 사용합니다."}
     >
+      <UnpublishedNotice components={["CheckboxGroup", "RadioGroup"]} />
       <ReferenceTable
         label="CheckboxGroup / RadioGroup 속성"
         contracts={["CheckboxGroup", "RadioGroup"]}

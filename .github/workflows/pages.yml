@@ -61,6 +61,8 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: ${{ needs.source.outputs.sha }}
+          # Release tags tell the build which documented imports the published version has.
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
@@ -94,7 +96,11 @@ jobs:
             appendFileSync(process.env.GITHUB_ENV, `PUBLISHED_VERSION=${latest}\n`);
           }
           NODE
+      # The build reads the published version's tag and records the documentation commit,
+      # so the site tells installable imports apart from ones the source added after it.
       - name: Build static site
+        env:
+          DOCS_SOURCE_SHA: ${{ needs.source.outputs.sha }}
         run: npm run build
       - name: Check site types
         run: npm run site:check

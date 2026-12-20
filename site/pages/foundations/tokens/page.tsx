@@ -14,7 +14,8 @@ import {
 } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { documentHref, parseDocumentHash } from "../../../document-routes";
-import { packageVersionLabel } from "../../../published-version";
+import { packageVersionLabel, publishedVersion } from "../../../published-version";
+import { DocumentationSource, UnpublishedNotice } from "../../../published-version-notice";
 import { documentFocusRequestEvent } from "../../../shell";
 import {
   designTokenCatalog,
@@ -208,23 +209,33 @@ function TokenPreview({ entry }: { entry: TokenCatalogEntry }) {
   return <span className="design-tokens-preview" aria-hidden="true">{preview}</span>;
 }
 
+/** The release `npm install` gives, apart from the documentation commit the token data comes from. */
 function SourceSummary() {
   const implementation = webReactImplementation;
   return (
-    <dl className="design-tokens-source">
-      <div>
-        <dt>구현</dt>
-        <dd>{implementation.label}</dd>
-      </div>
-      <div>
-        <dt>패키지</dt>
-        <dd><code>{implementation.packageName}</code> {packageVersionLabel}</dd>
-      </div>
-      <div>
-        <dt>기준 데이터</dt>
-        <dd><code>{implementation.publicPath}</code> · <code>{implementation.source}</code>에서 생성</dd>
-      </div>
-    </dl>
+    <>
+      <dl className="design-tokens-source">
+        <div>
+          <dt>구현</dt>
+          <dd>{implementation.label}</dd>
+        </div>
+        <div>
+          <dt>게시 패키지</dt>
+          <dd>
+            <code>{implementation.packageName}</code> {publishedVersion ? packageVersionLabel : "· 게시 정보가 없는 개발 빌드"}
+          </dd>
+        </div>
+        <div>
+          <dt>문서 기준</dt>
+          <dd><DocumentationSource /></dd>
+        </div>
+        <div>
+          <dt>기준 데이터</dt>
+          <dd><code>{implementation.publicPath}</code> · <code>{implementation.source}</code>에서 생성</dd>
+        </div>
+      </dl>
+      {implementation.publicPath && <UnpublishedNotice specifiers={[implementation.publicPath]} />}
+    </>
   );
 }
 

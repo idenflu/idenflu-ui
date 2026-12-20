@@ -1,5 +1,6 @@
 import { CodeBlock } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
+import { InstallableVersionNote, UnpublishedNotice } from "../../../published-version-notice";
 
 const registry = "@idenflu:registry=https://npm.pkg.github.com";
 const login = "npm login --scope=@idenflu --registry=https://npm.pkg.github.com --auth-type=legacy";
@@ -219,13 +220,20 @@ export function InstallationPage() {
         title="패키지 설치"
         description="React 구현 패키지를 설치합니다. 아이콘은 같은 패키지의 @idenflu/idf-ui-react/icons 경로에서 가져옵니다."
       >
+        <UnpublishedNotice specifiers={["@idenflu/idf-ui-react/icons"]} />
         <CodeBlock code={install} language="sh" copy aria-label="패키지 설치 명령" />
+        <ul className="site-install-notes">
+          <li>
+            <InstallableVersionNote />
+          </li>
+        </ul>
       </Section>
       <Section
         id="installation-styles"
         title="스타일 불러오기"
         description="앱 진입점에서 styles.css를 한 번 불러옵니다. 컴포넌트 스타일, 색상·간격 변수, 폰트가 함께 들어 있습니다."
       >
+        <UnpublishedNotice code={entry} specifiers={["@idenflu/idf-ui-react/normalize.css"]} />
         <CodeBlock code={entry} language="tsx" copy aria-label="앱 진입점 코드" />
         <ul className="site-install-notes">
           <li>
@@ -279,6 +287,7 @@ export function InstallationPage() {
         title="캔버스와 차트의 토큰"
         description="캔버스나 차트처럼 CSS 변수를 바로 읽기 어려운 코드는 tokens.json에서 styles.css와 같은 색상, 간격, 글자 기본값을 테마별로 읽습니다."
       >
+        <UnpublishedNotice code={[tokenLegend, tokenRedraw]} />
         <ul className="site-install-notes">
           <li>
             <code>@idenflu/idf-ui-react/tokens.json</code>은 토큰을 CSS 변수 이름으로 찾고, 각 토큰의 <code>light</code>와 <code>dark</code>에 테마별 값을 둡니다. 아래 범례는 캔버스가 놓인 영역의 <code>data-theme</code>에 맞는 상태 색과 글자 크기로 그립니다.
@@ -311,6 +320,7 @@ export function InstallationPage() {
         title="Next.js와 서버 렌더링"
         description="컴포넌트는 서버에서 렌더링한 뒤 브라우저에서 hydrate할 수 있습니다. 패키지 진입점에 'use client'가 있어 App Router의 서버 컴포넌트에서도 가져올 수 있습니다."
       >
+        <UnpublishedNotice code={nextLayout} />
         <CodeBlock code={nextLayout} language="tsx" copy aria-label="Next.js 루트 레이아웃 코드" />
         <ul className="site-install-notes">
           <li>
@@ -326,6 +336,7 @@ export function InstallationPage() {
         title="Provider 설정"
         description="LocaleProvider는 컴포넌트 내장 문구와 날짜 표시 언어를, ToastProvider는 useToast로 띄우는 알림 영역을 제공합니다. LocaleProvider를 생략하면 한국어 문구를 사용합니다. useToast는 ToastProvider 안에서만 호출할 수 있으므로 알림을 띄우는 범위를 감쌉니다."
       >
+        <UnpublishedNotice code={providers} />
         <CodeBlock code={providers} language="tsx" copy aria-label="Provider 설정 코드" />
         <ul className="site-install-notes">
           <li>
@@ -352,6 +363,7 @@ export function InstallationPage() {
         title="첫 화면 만들기"
         description="공개 경로에서 컴포넌트를 가져와 렌더링합니다."
       >
+        <UnpublishedNotice code={firstScreen} />
         <CodeBlock code={firstScreen} language="tsx" copy aria-label="첫 화면 코드" />
       </Section>
       <Section
