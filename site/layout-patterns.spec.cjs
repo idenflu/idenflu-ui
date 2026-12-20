@@ -482,6 +482,7 @@ test('project search finds names and IDs on submit with compact headers and cons
     const grid=panel(page).getByRole('group',{name:`${title} 목록`,exact:true});
     const keyword=search.getByRole('searchbox',{name:'프로젝트명 / ID',exact:true});
     const results=grid.locator('tr[data-grid-row-id]');
+    await expect(results.first()).toBeVisible();
     const originalCount=await results.count();
     const id=await results.first().getAttribute('data-grid-row-id');
     const name=await results.first().locator('.layout-project-link-title > span:not(.idsIcon-root)').innerText();
@@ -763,7 +764,9 @@ test('project footers update the last query time on search and preserve it when 
     const footer=grid.locator('.idsDataGrid-footer');
     const time=footer.locator('time');
     const count=footer.locator('.layout-grid-footer > p').first();
-    const originalCount=await grid.locator('tr[data-grid-row-id]').count();
+    const rows=grid.locator('tr[data-grid-row-id]');
+    await expect(rows.first()).toBeVisible();
+    const originalCount=await rows.count();
     const initial=await time.getAttribute('datetime');
     expect(Number.isFinite(Date.parse(initial))).toBe(true);
     await expect(time).toBeVisible();

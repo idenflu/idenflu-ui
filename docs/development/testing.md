@@ -122,12 +122,15 @@ npx playwright install --only-shell chromium
 npm run test:smoke
 ```
 
+[게시본 호환성 보고서](release-compatibility.md)는 별도 읽기 전용 작업으로 실행합니다.
+기준을 찾지 못하면 해당 단계와 요약에 실패를 기록합니다. 보고 결과는 게시 버전이나 배포 조건을 바꾸지 않습니다.
+
 ### CI에서 실행하지 않는 브라우저 검사
 
 | 검사 | 명령 | 테스트 수 | 실행 위치 |
 | --- | --- | --- | --- |
-| 기본 브라우저 회귀 | `npm run test:browser` | 322 | 로컬 |
-| 문서 사이트 회귀 | `npx playwright test --config site/playwright.config.cjs` | 684 | 로컬 |
+| 기본 브라우저 회귀 | `npm run test:browser` | 404 | 로컬 |
+| 문서 사이트 회귀 | `npx playwright test --config site/playwright.config.cjs` | 782 | 로컬 |
 | 브라우저 엔진 호환 | `npm run test:compat` | 15 | 로컬 |
 
 위 검사를 품질 CI에 추가할 때는 GitHub Actions의 Linux 러너에서 글꼴·렌더링·타이밍 차이를 확인합니다. 두 번 이상 연속으로 통과하고 실행 시간이 CI 제한 안에 들어오면 별도 작업으로 추가합니다.
