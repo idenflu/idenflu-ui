@@ -49,3 +49,24 @@
     padding-inline: var(--space-02);
   }
 }
+
+/* 생략 부호는 페이지 버튼과 같은 크기라 번호와 자리를 바꿔도 줄 너비가 달라지지 않는다. */
+.idsPagination-gap[aria-expanded="true"] {
+  background: var(--control-bg-hover);
+  color: var(--text);
+}
+
+.idsPagination-jumpRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-02);
+
+  & > .idsField-root {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  & > .idsButton-root {
+    flex: none;
+  }
+}

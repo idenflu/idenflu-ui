@@ -103,6 +103,8 @@
 .layout-tabs-toolbar .idsDropdownMenu-item:nth-last-child(2) { margin-top:var(--space-01); border-top:1px solid var(--border-subtle); }
 .layout-tabs-trigger-label { display:none; }
 .layout-workspace-tabs { display:flex; flex-direction:column; flex:1; min-height:0; overflow:hidden; }
+/* 업무 화면은 좌우 이동과 열려 있는 탭 목록을 전용 도구 모음에서 제공한다. */
+.layout-workspace-tabs > .idsTabs-allTabs { display:none; }
 .layout-workspace-tabs > .idsTabs-list { display:flex; gap:0; flex:none; height:var(--layout-tab-height); min-height:var(--layout-tab-height); padding:0; margin-right:44px; border-bottom:1px solid var(--border); background:var(--field-background); scrollbar-width:none; }
 .layout-workspace-tabs > .idsTabs-list::-webkit-scrollbar { display:none; }
 .layout-workspace-content:has(.layout-tabs-toolbar[data-overflow="true"]) .layout-workspace-tabs > .idsTabs-list { margin-right:108px; }

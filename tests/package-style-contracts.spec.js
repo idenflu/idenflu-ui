@@ -2705,6 +2705,14 @@ test('Popover styles and restores focus with only the public stylesheet', {tag:[
   await expect(panel).toHaveCSS('border-top-width', '1px');
   await expect(panel).not.toHaveCSS('box-shadow', 'none');
   await expect(panel).toHaveCSS('width', testInfo.project.name === 'mobile' ? '272px' : '288px');
+  // The width limit includes padding even when the host does not reset box sizing.
+  if (testInfo.project.name === 'mobile') {
+    await page.evaluate(() => document.documentElement.style.setProperty('--space-unit', '6px'));
+    await expect.poll(async () => {
+      const bounds = await panel.boundingBox();
+      return bounds.x >= 0 && bounds.x + bounds.width <= page.viewportSize().width;
+    }).toBe(true);
+  }
   await expect(panel.getByRole('button', {name:'저장'})).toBeDisabled();
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();

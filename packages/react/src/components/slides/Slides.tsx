@@ -3,6 +3,7 @@ import { cva } from "class-variance-authority";
 import type { Alignment } from "../../shared/types";
 import { Button } from "../button/Button";
 import { useLocale } from "../locale/LocaleProvider";
+import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 
 export interface SlidesProps {
   slides: React.ReactNode[];
@@ -65,11 +66,37 @@ export const Slides = React.forwardRef<
     shown.current = safe;
     if (contentRef.current) contentRef.current.scrollTop = 0;
   }, [safe]);
+  // Reaching the first or last slide disables the pressed button, which would
+  // drop keyboard focus to the body. The opposite button takes it instead. Focus
+  // already moved elsewhere stays put, and a controlled index may disable the
+  // button on a later render.
+  const previousRef = React.useRef<HTMLButtonElement>(null);
+  const nextRef = React.useRef<HTMLButtonElement>(null);
+  const pressed = React.useRef<HTMLButtonElement | null>(null);
+  useClientLayoutEffect(() => {
+    const button = pressed.current;
+    if (!button?.disabled) return;
+    pressed.current = null;
+    const owner = button.ownerDocument;
+    const active = owner.activeElement;
+    if (active === button || active === null || active === owner.body)
+      (button === previousRef.current ? nextRef : previousRef).current?.focus();
+  });
   if (!slides.length) return null;
 
-  const goToSlide = (nextIndex: number) => {
+  const goToSlide = (
+    event: React.MouseEvent<HTMLButtonElement>,
+    nextIndex: number
+  ) => {
+    const button = event.currentTarget;
+    // A press that leaves focus elsewhere, as pointer presses do in Safari, is not tracked.
+    pressed.current = button.ownerDocument.activeElement === button ? button : null;
     if (indexProp === undefined) setInternalIndex(nextIndex);
     onIndexChange?.(nextIndex);
+  };
+  const keepPressed = (event: React.FocusEvent<HTMLButtonElement>) => {
+    if (!event.currentTarget.disabled && pressed.current === event.currentTarget)
+      pressed.current = null;
   };
 
   return (
@@ -95,18 +122,22 @@ export const Slides = React.forwardRef<
       </div>
       <div className="idsSlides-actions">
         <Button
+          ref={previousRef}
           variant="outline"
           color="secondary"
           disabled={safe === 0}
-          onClick={() => goToSlide(safe - 1)}
+          onClick={(event) => goToSlide(event, safe - 1)}
+          onBlur={keepPressed}
         >
           {text.previous}
         </Button>
         <Button
+          ref={nextRef}
           variant="outline"
           color="secondary"
           disabled={safe === slides.length - 1}
-          onClick={() => goToSlide(safe + 1)}
+          onClick={(event) => goToSlide(event, safe + 1)}
+          onBlur={keepPressed}
         >
           {text.next}
         </Button>

@@ -366,7 +366,10 @@ test('scrollable tabs example fills its parent and overflows without resizing th
   await expect.poll(() => list.evaluate(element => {
     const root = element.closest('.idsTabs-root');
     const parentWidth = root.parentElement.getBoundingClientRect().width;
-    return Math.abs(element.getBoundingClientRect().width - parentWidth);
+    const list = element.getBoundingClientRect();
+    const trigger = root.querySelector('.idsTabs-allTabs')?.getBoundingClientRect();
+    if (!trigger?.width) return Infinity;
+    return Math.max(Math.abs(list.right - trigger.left), Math.abs(list.width + trigger.width - parentWidth));
   })).toBeLessThan(1);
   await expect.poll(() => list.evaluate(element => element.scrollWidth - element.clientWidth)).toBeGreaterThan(0);
   await expect(list).toHaveCSS('scrollbar-width', 'none');
