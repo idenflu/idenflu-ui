@@ -39,7 +39,8 @@ const head = readHead();
 export const publishedVersion = head.version;
 export const packageVersionLabel = publishedVersion ? `v${publishedVersion}` : "개발 빌드";
 /** The commit the documentation and its examples were built from, shortened, when the build recorded it. */
-export const documentationCommit = head.source?.slice(0, 7);
+export const documentationRevision = head.source;
+export const documentationCommit = documentationRevision?.slice(0, 7);
 /** Whether this build compared the documented imports with what the published release has. */
 export const releaseCompared = head.comparison !== undefined;
 

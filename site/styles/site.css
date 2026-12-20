@@ -69,6 +69,57 @@
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
 }
+/* An exact token name lists its detail above the matching documents, as its own group. */
+.docs-search-group {
+  display: grid;
+  gap: var(--space-01);
+  margin-block-end: var(--space-04);
+}
+.docs-search-group-title {
+  margin: 0;
+  padding-inline: var(--space-02);
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-caption);
+}
+.docs-search-documents-title {
+  margin-block-end: var(--space-01);
+}
+.docs-search-token {
+  display: grid;
+  gap: var(--space-01);
+  min-width: 0;
+  padding: var(--space-02);
+  border-radius: var(--control-radius);
+  color: var(--text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  &[aria-current="page"] {
+    background: var(--surface-selected);
+  }
+
+  & code {
+    color: var(--text-accent);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  & span {
+    color: var(--text-secondary);
+    font-size: var(--font-size-caption);
+    line-height: var(--line-height-caption);
+  }
+}
 .site-row {
   display: flex;
   align-items: center;
@@ -1559,3 +1610,31 @@
   .foundation-radius-sample > code { grid-column:1/-1; }
 }
 [data-route="foundations/elevation"] :is(.site-example, .site-install-notes, .site-caption) { overflow-wrap:anywhere; }
+
+/* The token detail keeps long selectors readable even in a narrow menu layout. */
+.token-source, .token-source-groups, .token-source details[open] > ul, .token-source-lines {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-03);
+  overflow-wrap: anywhere;
+  list-style: none;
+}
+.token-source a { color: var(--text-accent); text-decoration: underline; text-underline-offset: .2em; }
+.token-source ul { padding-inline-start: 0; margin-block-end: 0; }
+.token-source summary { padding-block: var(--space-01); cursor: pointer; }
+.token-source > p, .token-source-lines { color: var(--text-secondary); }
+.token-source-groups { border-block-start: 1px solid var(--border); gap: 0; }
+.token-source-groups > li {
+  display: grid;
+  grid-template-columns: minmax(100px, 22%) minmax(0, 1fr);
+  gap: var(--space-02);
+  padding-block: var(--space-03);
+  border-block-end: 1px solid var(--border);
+}
+.token-source details[open] > ul { margin-block-start: var(--space-03); }
+.token-source-lines { gap: var(--space-01); font-size: var(--font-size-caption); margin-block-start: var(--space-02); }
+.token-source-lines li { display: grid; gap: var(--space-01); margin-block-end: var(--space-02); }
+.token-source code { white-space: normal; }
+@media (max-width: 600px) {
+  .token-source-groups > li { grid-template-columns: minmax(0, 1fr); }
+}

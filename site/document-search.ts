@@ -37,3 +37,18 @@ export function documentSearchTarget<T extends SearchableDocument>(shown:readonl
   const needle = normalizeDocumentSearch(query.trim());
   return shown.find(item => normalizeDocumentSearch(item.title) === needle) ?? shown[0];
 }
+
+/** The CSS custom property a query names, such as --primary-pressed, or null for keywords. */
+export function cssVariableQuery(query:string) {
+  const name = query.trim().toLocaleLowerCase();
+  return /^--[\w-]+$/.test(name) ? name : null;
+}
+
+/**
+ * The token whose CSS variable name is exactly the query. Keywords and partial names find
+ * documents only, so tokens are never registered one by one as document synonyms.
+ */
+export function tokenSearchTarget<T>(tokens:ReadonlyMap<string, T>, query:string):T | undefined {
+  const name = cssVariableQuery(query);
+  return name ? tokens.get(name) : undefined;
+}

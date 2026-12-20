@@ -6,6 +6,7 @@ import { componentStyleFiles, documentStyles } from './styles.mjs';
 import { browserAliases, packageModules, packageRequire, packageRoot, siteRoot as site } from './runtime.mjs';
 import { createCompleteExamples } from './complete-examples.mjs';
 import { readDesignPrinciples } from './design-principles.mjs';
+import { generateTokenUsages } from './token-usages.mjs';
 import { checkCompleteExamples, checkExampleClasses } from './check-complete-examples.mjs';
 import { collectInlineExamples } from './inline-examples.mjs';
 const { build } = packageRequire('esbuild');
@@ -40,6 +41,9 @@ export async function buildSite(destination = resolve(system, 'docs-dist'), { ha
   const routes = JSON.parse(await readFile(resolve(site, 'routes.json'), 'utf8'));
   if (routes[0]?.route !== 'overview' || new Set(routes.map(item => item.route)).size !== routes.length) throw new Error('문서 경로 목록을 확인해주세요.');
   await mkdir(metadata, { recursive: true });
+  const usage = await generateTokenUsages();
+  await writeFile(resolve(metadata, 'token-usages.json'), JSON.stringify(usage));
+  await writeFile(resolve(metadata, 'token-names.json'), JSON.stringify(Object.keys(usage.tokens)));
   await writeFile(resolve(metadata, 'design-principles.json'), JSON.stringify(await readDesignPrinciples(), null, 2));
   await writeFile(resolve(metadata, 'routes.json'), JSON.stringify(routes, null, 2));
   await writeFile(resolve(metadata, 'navigation.json'), JSON.stringify(routes.map(item => item.route), null, 2));

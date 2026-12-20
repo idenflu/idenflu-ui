@@ -17,6 +17,7 @@ import { documentHref, parseDocumentHash } from "../../../document-routes";
 import { packageVersionLabel, publishedVersion } from "../../../published-version";
 import { DocumentationSource, UnpublishedNotice } from "../../../published-version-notice";
 import { documentFocusRequestEvent } from "../../../shell";
+import { TokenUsageDetails } from "./token-usage";
 import {
   designTokenCatalog,
   designTokenDocument,
@@ -455,6 +456,7 @@ function TokenDetail({
         <p className="design-tokens-reason">현재값을 계산할 수 없어 복사하지 않습니다. CSS 식과 이유를 확인하세요.</p>
       )}
       <p className="design-tokens-copy-status" role="status">{message}</p>
+      <TokenUsageDetails name={entry.name} />
       <h3 className="design-tokens-subtitle">관련 문서</h3>
       <ul className="design-tokens-links">
         {description.examples.map(example => (

@@ -20,10 +20,21 @@ import {
   type DocumentSection,
 } from "./document-routes";
 import {
+  cssVariableQuery,
   documentSearchTarget,
   normalizeDocumentSearch as normalize,
   searchDocuments,
+  tokenSearchTarget,
 } from "./document-search";
+import tokenNames from "./dist/token-names.json";
+import { tokenKey, tokenSectionId } from "./design-tokens/model";
+import { webReactImplementation } from "./design-tokens/implementations";
+
+// An exact CSS variable name in the document search opens that token's detail here.
+const tokenRoute = "foundations/tokens";
+const designTokensByName = new Map(tokenNames.map(name => [name, {
+  name, id: tokenSectionId(webReactImplementation.id, tokenKey(name)),
+}]));
 
 export type DocumentRoute = (typeof routes)[number] & { section?: string };
 const menuRoutes = navigation
@@ -272,6 +283,18 @@ export function DocumentShell({
   const needle = normalize(query.trim());
   // Titles, descriptions, synonyms, routes and Korean group names are searchable.
   const shown = searchDocuments(menuRoutes, query);
+  // Only a full token name such as --primary-pressed adds a token; it is a map lookup, so
+  // typing never builds token details or measures values.
+  const token = tokenSearchTarget(designTokensByName, query);
+  const tokenOpen =
+    !!token && current.route === tokenRoute && current.section === token.id;
+  const searchStatus = token
+    ? shown.length
+      ? `토큰 1개 · 문서 ${shown.length}개`
+      : "토큰 1개"
+    : shown.length
+    ? `${shown.length}개 문서`
+    : "검색 결과가 없습니다.";
   const updateSearch = (value: string) => {
     setQuery(value);
     if (!normalize(value.trim()))
@@ -373,6 +396,15 @@ export function DocumentShell({
     closeMenu(false);
     if (path === current.route && !current.section)
       requestAnimationFrame(focusHeading);
+  };
+  // A link click keeps its own navigation; Enter sets the hash. The open detail gets focus again.
+  const openToken = (event?: React.MouseEvent) => {
+    if (!token || (event && !isStandardClick(event))) return;
+    closeMenu(false);
+    if (tokenOpen) {
+      event?.preventDefault();
+      requestAnimationFrame(() => focusSection(token.id));
+    } else if (!event) location.hash = documentHref(tokenRoute, token.id);
   };
 
   React.useLayoutEffect(() => {
@@ -610,6 +642,10 @@ export function DocumentShell({
                 event.preventDefault();
                 event.stopPropagation();
                 clearSearch();
+              } else if (event.key === "Enter" && token) {
+                // The query is the token's exact name, so its detail comes before matching documents.
+                event.preventDefault();
+                openToken();
               } else if (event.key === "Enter" && shown.length) {
                 event.preventDefault();
                 // An exact title wins over earlier partial matches, such as Datetime picker for Time picker.
@@ -620,7 +656,7 @@ export function DocumentShell({
             }}
           />
           <p id="docs-search-status" role="status">
-            {shown.length ? `${shown.length}개 문서` : "검색 결과가 없습니다."}
+            {searchStatus}
           </p>
         </div>
         <nav
@@ -629,9 +665,38 @@ export function DocumentShell({
           ref={nav}
           aria-label="문서 탐색"
         >
-          {!shown.length && (
+          {token && (
+            <div
+              className="docs-search-group"
+              role="group"
+              aria-labelledby="docs-search-token-title"
+            >
+              <p className="docs-search-group-title" id="docs-search-token-title">
+                토큰
+              </p>
+              <a
+                className="docs-search-token"
+                href={documentHref(tokenRoute, token.id)}
+                aria-current={tokenOpen ? "page" : undefined}
+                onClick={(event) => openToken(event)}
+              >
+                <code>{token.name}</code>
+                <span>Design Tokens 상세</span>
+              </a>
+            </div>
+          )}
+          {token && !!shown.length && (
+            <p className="docs-search-group-title docs-search-documents-title">
+              문서
+            </p>
+          )}
+          {!shown.length && !token && (
             <div className="docs-search-empty">
-              <p>문서 이름이나 다른 키워드로 검색해보세요.</p>
+              <p>
+                {cssVariableQuery(query)
+                  ? "토큰은 --primary-pressed처럼 전체 CSS 변수 이름으로 찾을 수 있습니다."
+                  : "문서 이름이나 다른 키워드로 검색해보세요."}
+              </p>
               <Button
                 type="button"
                 variant="outline"
