@@ -379,15 +379,17 @@
   max-width: 100%;
   overflow: auto;
   border-block: 1px solid var(--border);
-  /* Focus and scrollIntoView keep targets clear of the sticky start columns. */
-  scroll-padding-inline-start: var(--_data-grid-pinned-width, 0px);
+  /* Keep the shade off pinned cells, and the keyboard target beyond the shade. */
+  --_table-scroll-start-inset: var(--_data-grid-pinned-width, 0px);
+  --_table-scroll-layer: 5;
+  scroll-padding-inline-start: calc(var(--_table-scroll-start-inset) + var(--_table-scroll-shade) + var(--_table-scroll-ring));
 
   .idsDataGrid-root[data-pinning="released"] > .idsDataGrid-viewport > & {
-    scroll-padding-inline-start: 0px;
+    --_table-scroll-start-inset: 0px;
   }
 
   @media (max-width: 600px) {
-    scroll-padding-inline-start: 0px;
+    --_table-scroll-start-inset: 0px;
   }
 
   &:focus-visible {

@@ -1,13 +1,61 @@
 .idsTable-scroll {
+  /* Edge shades stay within the cell inline padding and inside the focus ring. */
+  --_table-scroll-shade: var(--space-04);
+  --_table-scroll-ring: 2px;
+  --_table-scroll-fade: color-mix(in srgb, var(--canvas) 70%, transparent);
+  --_table-scroll-start-inset: 0px;
+  --_table-scroll-layer: 2;
+  --_table-scroll-height: 0px;
+  --_table-scroll-block-size: max(0px, calc(var(--_table-scroll-height) - 2 * var(--_table-scroll-ring)));
+
   min-width: 0;
   max-width: 100%;
   overflow-x: auto;
+  /* Keyboard focus and scrollIntoView stop clear of both shades. */
+  scroll-padding-inline: calc(var(--_table-scroll-shade) + var(--_table-scroll-ring));
 
   &:focus-visible {
     /* The transparent outline shows in forced colors, which drop box-shadow. */
     outline: 2px solid transparent;
     outline-offset: -2px;
     box-shadow: inset 0 0 0 2px var(--focus);
+  }
+
+  /*
+   * data-scroll-start and data-scroll-end mark the logical edges that still hide
+   * columns. The shades stick to the scrollport, so they cover the header and any
+   * filter row but never the scrollbars outside it. Their negative margins cancel
+   * their size, so the table keeps its position and scroll size.
+   */
+  @media (forced-colors: none) {
+    &[data-scroll-start]::before,
+    &[data-scroll-end]::after {
+      content: "";
+      display: block;
+      position: sticky;
+      inset-block: var(--_table-scroll-ring);
+      z-index: var(--_table-scroll-layer);
+      flex: none;
+      inline-size: var(--_table-scroll-shade);
+      block-size: var(--_table-scroll-block-size);
+      margin-inline-end: calc(-1 * var(--_table-scroll-shade));
+      pointer-events: none;
+      background: linear-gradient(to right, var(--_table-scroll-fade), transparent);
+    }
+
+    &[data-scroll-start]::before {
+      inset-inline-start: max(var(--_table-scroll-ring), var(--_table-scroll-start-inset));
+      margin-block-end: calc(-1 * var(--_table-scroll-block-size));
+    }
+
+    &[data-scroll-end]::after {
+      inset-inline-start: calc(100% - var(--_table-scroll-shade) - var(--_table-scroll-ring));
+      margin-block-start: calc(-1 * var(--_table-scroll-block-size));
+    }
+
+    &:dir(ltr)::after, &:dir(rtl)::before {
+      transform: scaleX(-1);
+    }
   }
 
   &[data-native-scrollbars] {

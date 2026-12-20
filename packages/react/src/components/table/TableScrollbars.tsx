@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { useLocale } from '../locale/LocaleProvider';
+import { SCROLL_EDGE_TOLERANCE, scrollRemaining } from './table-scroll-edges';
 
 const useClientLayoutEffect = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
@@ -166,7 +167,7 @@ export function TableScrollbars({enabled, scrollRef, headerRef, prepareScrollRef
   },[scrollRef,prepareScrollRef,syncControls]);
   const finishAxis = React.useCallback((axis:'top'|'left') => {
     const control = axis === 'top' ? vertical.current : horizontal.current;
-    const atEnd = control && (axis === 'top' ? control.scrollTop >= control.scrollHeight-control.clientHeight-1 : Math.abs(control.scrollLeft) >= control.scrollWidth-control.clientWidth-1);
+    const atEnd = control && scrollRemaining(control,axis) <= SCROLL_EDGE_TOLERANCE;
     active.current[axis] = false;refreshExtent();
     const element = scrollRef.current;
     if (atEnd && element) move(axis,axis === 'top' ? element.scrollHeight-element.clientHeight : Math.sign(control.scrollLeft)*(element.scrollWidth-element.clientWidth));

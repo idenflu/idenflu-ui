@@ -1,0 +1,107 @@
+const {test,expect} = require('@playwright/test');
+const {resolve} = require('node:path');
+const {buildSync} = require('../packages/react/node_modules/esbuild');
+
+const fixture = buildSync({
+  stdin:{resolveDir:resolve(__dirname,'../packages/react'),contents:`
+    import {createElement as h} from 'react';
+    import {createRoot} from 'react-dom/client';
+    import {Table,TableContainer,TableBody,TableRow,TableCell,DataGrid} from './dist/index.js';
+    function table(maxHeight) {
+      return h(Table,{maxHeight,style:{width:720}},h(TableBody,null,
+        Array.from({length:5},(_,i)=>h(TableRow,{key:i},[1,2,3,4].map(n=>
+          h(TableCell,{key:n},h('button',null,'항목 '+n)))))));
+    }
+    const columns = ['이름','분류','시작일','만료일'].map((header,i)=>({
+      id:'column-'+i,header,width:180,minWidth:100,accessor:row=>header,pinned:i===0?'start':undefined,
+    }));
+    createRoot(document.querySelector('main')).render(h('div',null,
+      table(),table(110),h(TableContainer,{label:'컨테이너'},table()),
+      h(DataGrid,{label:'목록',rows:[{id:'a'}],columns,getRowId:r=>r.id,searchable:false,pagination:false,resizable:true})));
+  `},bundle:true,write:false,
+}).outputFiles[0].text;
+
+async function mount(page,theme){
+  await page.goto('/tests/fixtures/blank.html');
+  await page.setContent(`<!doctype html><html lang="ko" data-theme="${theme}"><head>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="stylesheet" href="/packages/react/dist/styles.css">
+    <style>body{margin:0;background:var(--canvas)}main{width:min(470px, 92vw)}main>div{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}</style>
+    </head><body><main></main></body></html>`);
+  await page.addScriptTag({content:fixture});
+  const views=page.locator('.idsTable-scroll');
+  await expect(views).toHaveCount(4);
+  return views;
+}
+const edges = async view => view.evaluate(el=>['start','end'].map(side=>el.hasAttribute('data-scroll-'+side)));
+const shift = (view, offset)=>view.evaluate((el,x)=>el.scrollLeft=x,offset);
+const shade = (view,pseudo)=>view.evaluate((el,pseudo)=>{
+  const style=getComputedStyle(el,pseudo);
+  return {left:parseFloat(style.insetInlineStart),paint:style.backgroundImage,content:style.content,
+    duration:style.transitionDuration,events:style.pointerEvents, width:parseFloat(style.width)};
+},pseudo);
+
+test('table and grid shades follow actual overflow, direction, resize and forced colors @mobile @theme',async({page},info)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const views=await mount(page,info.project.use.colorScheme);
+  for(const direction of [1,-1]){
+    await page.locator('main').evaluate((el,d)=>el.dir=d===1?'ltr':'rtl',direction);
+    for(const view of await views.all()){
+      await shift(view,0);
+      await expect.poll(()=>edges(view)).toEqual([false,true]);
+      const end=await shade(view,'::after');
+      expect(end.paint).toContain('linear-gradient');
+      expect(end.events).toBe('none');
+      expect(end.duration).toBe('0s');
+      const width=await view.evaluate(el=>el.clientWidth);
+      expect(end.left+end.width).toBeCloseTo(width-2,0);
+      await shift(view,direction*100);
+      await expect.poll(()=>edges(view)).toEqual([true,true]);
+      const start=await shade(view,'::before');
+      expect(start.paint).toContain('linear-gradient');
+      const sticky=await view.locator('tbody .idsDataGrid-pinned').first().evaluateAll(cells=>
+        cells[0] && getComputedStyle(cells[0]).position==='sticky' ? cells[0].getBoundingClientRect().width : 0);
+      expect(start.left).toBeCloseTo(sticky||2,0);
+      const max=await view.evaluate(el=>el.scrollWidth-el.clientWidth);
+      await shift(view,direction*(max-1));
+      await expect.poll(()=>edges(view)).toEqual([true,false]);
+      await shift(view,0);
+      await expect.poll(()=>edges(view)).toEqual([false,true]);
+    }
+  }
+  await page.locator('main').evaluate(el=>{el.dir='ltr';el.style.width='1050px';});
+  for(const view of await views.all()) await expect.poll(()=>edges(view)).toEqual([false,false]);
+  await page.locator('main').evaluate(el=>el.style.width='288px');
+  await page.emulateMedia({forcedColors:'active'});
+  for(const view of await views.all()){
+    await expect.poll(()=>edges(view)).toEqual([false,true]);
+    expect((await shade(view,'::after')).content).toBe('none');
+    await shift(view,10000);
+    await expect.poll(()=>edges(view)).toEqual([true,false]);
+  }
+});
+
+test('keyboard navigation and touch can reach the last column @mobile',async({page,isMobile})=>{
+  const views=await mount(page,'light');
+  const table=views.first();
+  await table.focus();
+  for(let i=0;i<4;i++) await page.keyboard.press('Tab');
+  const last=table.getByRole('button',{name:'항목 4'}).first();
+  await expect(last).toBeFocused();
+  await expect(last).toBeInViewport({ratio:1});
+  if(!isMobile) return;
+  const client=await page.context().newCDPSession(page);
+  for(const view of await views.all()){
+    await view.scrollIntoViewIfNeeded();
+    await shift(view,0);
+    await expect.poll(()=>edges(view)).toEqual([false,true]);
+    const {x,y,width,height}=await view.boundingBox();
+    const touch=(type,offset)=>client.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:x+width*offset,y:y+height/2}]});
+    for(let i=0;i<5 && (await edges(view))[1];i++){
+      await touch('touchStart',.9);
+      for(let j=8;j>=1;j--) await touch('touchMove',j/10);
+      await touch('touchEnd');
+    }
+    await expect.poll(()=>edges(view)).toEqual([true,false]);
+  }
+});

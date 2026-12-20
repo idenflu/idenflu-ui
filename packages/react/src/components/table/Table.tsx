@@ -2,6 +2,7 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import type { Size } from "../../shared/types";
 import { TableScrollbars } from "./TableScrollbars";
+import { useTableScrollEdges } from "./table-scroll-edges";
 import { useLocale } from "../locale/LocaleProvider";
 
 const tableClasses = cva("idsTable-root", {
@@ -45,6 +46,8 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(
     const viewportRef = React.useRef<HTMLDivElement>(null);
     const viewportId = React.useId();
     const scrollVertically = fillHeight || maxHeight !== undefined;
+    // Inside a TableContainer without its own scroll area, the container tracks the edges.
+    useTableScrollEdges(viewportRef, scrollVertically ? "vertical" : hasContainer ? "nested" : "inline");
 
     // The size is exposed as data-density, not data-size, so badges in cells keep their own size.
     const table = (
@@ -179,11 +182,14 @@ export const TableContainer = React.forwardRef<
   HTMLDivElement,
   TableContainerProps
 >(function TableContainer({ label, className, tabIndex = 0, ...props }, ref) {
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  React.useImperativeHandle(ref, () => scrollRef.current!, []);
+  useTableScrollEdges(scrollRef);
   return (
     <TableContainerContext.Provider value={true}>
       <div
         {...props}
-        ref={ref}
+        ref={scrollRef}
         role="region"
         aria-label={label}
         tabIndex={tabIndex}
