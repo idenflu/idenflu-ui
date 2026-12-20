@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, readdir, rm, access } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
-import { build, project, sourceSurface } from '../scripts/build.mjs';
+import { build, project } from '../scripts/build.mjs';
+import { sourceSurface } from '../scripts/publication.mjs';
 
 test('distribution is deterministic and contains React documentation and licenses', async () => {
   const folder = await mkdtemp(resolve(tmpdir(), 'idenflu-build-'));

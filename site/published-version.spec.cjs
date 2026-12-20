@@ -7,7 +7,7 @@ let heads;
 
 // The head markup scripts/build.mjs writes for the 0.17.1 tag and for a release that has every documented import.
 test.beforeAll(async () => {
-  const { publicationHead, sourceSurface, unpublishedSurface } = await import('../scripts/build.mjs');
+  const { publicationHead, sourceSurface, unpublishedSurface } = await import('../scripts/publication.mjs');
   const { surfaceAtVersion0171 } = await import('../tests/fixtures/published-release.mjs');
   const source = await sourceSurface();
   heads = {

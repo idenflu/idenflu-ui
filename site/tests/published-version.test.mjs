@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
-import { publicationHead, sourceSurface, tagSurface, unpublishedSurface } from '../../scripts/build.mjs';
+import { publicationHead, sourceSurface, tagSurface, unpublishedSurface } from '../../scripts/publication.mjs';
 import { surfaceAtVersion0171 } from '../../tests/fixtures/published-release.mjs';
 
 const react = '@idenflu/idf-ui-react';

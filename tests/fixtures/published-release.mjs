@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { packageSurface, project } from '../../scripts/build.mjs';
+import { packageSurface } from '../../scripts/publication.mjs';
+import { repositoryRoot as project } from '../../site/scripts/runtime.mjs';
 
 const packageRoot = resolve(project, 'packages/react');
 const read = async (file) => {
