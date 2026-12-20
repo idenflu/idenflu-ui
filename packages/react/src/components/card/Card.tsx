@@ -2,22 +2,22 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 
 export type CardProps = React.HTMLAttributes<HTMLElement> & {
-  /** Corner shape. square has no radius and rounded uses 8px. Use style for other radii. */
-  shape?: "square" | "rounded";
+  /** 기본 카드는 테두리로, fill은 배경색으로 영역을 구분합니다. */
+  variant?: "default" | "fill";
 };
 
 const cardClasses = cva("idsCard-root", {
   variants: {
-    shape: { square: null, rounded: "idsCard-rounded" },
+    variant: { default: null, fill: "idsCard-fill" },
   },
 });
 
-export const Card = React.forwardRef<HTMLElement, CardProps>(function Card({ className, shape = "square", ...props }, ref) {
+export const Card = React.forwardRef<HTMLElement, CardProps>(function Card({ className, variant = "default", ...props }, ref) {
   return (
     <article
       {...props}
       ref={ref}
-      className={cardClasses({ shape, className })}
+      className={cardClasses({ variant, className })}
     />
   );
 });

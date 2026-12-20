@@ -112,10 +112,12 @@ import './overrides.css'; // 앱 CSS는 항상 마지막
 
 | 변수 | 기본값 | 적용 대상 |
 | --- | --- | --- |
-| `--control-radius` | `0` | Button·IconButton·ButtonGroup, TextField·TextArea·NumberField, Select 계열과 팝업, 날짜·시간 선택, Pagination의 모서리 |
-| `--focus` | 라이트 `#1062D3`, 다크 `#7FABEE` | 위 컨트롤과 Tree·Table·List의 키보드 포커스 링. 오류 상태의 입력은 `--border-danger` 링을 유지합니다. |
+| `--control-radius` | `0` | Card, Button·IconButton·ButtonGroup, TextField·TextArea·NumberField, Select 계열과 팝업, 날짜·시간 선택, Pagination의 모서리 |
+| `--focus` | 라이트 `#1062D3`, 다크 `#7FABEE` | 버튼·입력·선택 컨트롤과 Tree·Table·List의 키보드 포커스 링. 오류 상태의 입력은 `--border-danger` 링을 유지합니다. |
 | `--control-base-height` | `36px` | `md` 높이. `sm`은 4px 낮고 `lg`는 4px 높습니다. 컴포넌트 루트나 상위 영역에 지정합니다. |
 | `--font-size-base` · `--line-height-base` · `--space-unit` · `--font-family-body` | `0.875rem`(14px) · `1.375rem`(22px) · `0.25rem` · Pretendard Variable | 글자 크기·행간·간격 단위·글꼴. 본문·캡션·컨트롤·제목의 글자 크기와 행간이 앞의 두 값에서 계산되므로 `:root`에 길이 단위로 지정합니다. 일부 영역만 바꿀 때는 `--font-size-body`·`--line-height-body` 같은 역할 변수를 그 영역에 지정합니다. |
+
+`Card`의 `shape` 속성과 `.idsCard-rounded` 클래스는 제거했습니다. 기존 코드에서 `shape`를 지우면 기본 카드와 `<Card variant="fill">` 모두 `--control-radius`를 따릅니다. 특정 카드의 모서리를 고정하려면 기존 `rounded`에는 `style={{ borderRadius: 8 }}`, `square`에는 `style={{ borderRadius: 0 }}`을 사용합니다.
 
 포커스 링은 `:focus-visible`일 때 표시합니다. Button은 채움색과 링이 같아도 구분되도록 링 안쪽에 `--canvas` 색 선을 그립니다. 강제 색상 모드에서는 Button·TextField·Select 계열 모두 `--focus` 대신 시스템 `Highlight` 색의 2px 외곽선을 표시합니다.
 
@@ -223,7 +225,7 @@ TextField·TextArea·NumberField, Select·SearchSelect·MultiSelect, 날짜·시
 | `--field-text` | `--text` | 입력값과 Select 선택값의 글자색 |
 | `--field-label-width` | `120px` | `labelPosition="left"`의 라벨 열 너비 |
 
-필드 테두리의 기본값은 버튼·슬라이더가 쓰는 `--control-border`, 진행 표시의 남은 구간 색과 별개입니다. 흰 화면·카드·팝업 위의 필드를 기준으로 정했으므로, 앱이 `--surface` 같은 연회색 영역에 필드를 두면 그 영역에 `--field-border: var(--color-neutral-500)`을 지정합니다. 라이트 `#F5F5F5`에서 3.25:1, 다크 화면·카드에서 4.1:1 이상입니다. 이전 버전에서 `--control-border`로 입력 테두리를 바꿨다면 같은 값을 `--field-border`로 옮깁니다.
+필드 테두리의 기본값은 버튼·슬라이더가 쓰는 `--control-border`, 진행 표시의 남은 구간 색과 별개입니다. 라이트의 채움 카드와 DataGrid 필터 행은 회색 배경에 맞춰 필드 테두리 색을 자동으로 조정합니다. 앱이 직접 만든 `--surface` 영역에 필드를 두면 그 영역에 `--field-border: var(--color-neutral-500)`을 지정합니다. 라이트 `#F5F5F5`에서 3.25:1, 다크 화면·카드에서 4.1:1 이상입니다. 이전 버전에서 `--control-border`로 입력 테두리를 바꿨다면 같은 값을 `--field-border`로 옮깁니다.
 
 포커스하면 테두리 대신 `--focus` 링을 표시합니다. 오류는 `--border-danger`, 비활성은 `--surface-disabled`·`--border-disabled`·`--text-disabled`, 읽기 전용 값은 `--text-readonly`를 유지해 상태를 구분합니다. 앞뒤 내용이나 지우기·비밀번호 버튼이 있는 TextField는 입력을 감싼 그룹이 테두리와 배경을 그립니다. 필드 변수는 `className`이나 상위 영역에 지정합니다. 모든 필드의 `className`은 라벨·입력·문구를 감싼 바깥 요소에 붙습니다.
 

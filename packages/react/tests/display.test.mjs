@@ -73,7 +73,7 @@ test('Avatar forwards the image role, accessible name and native props to the sp
   } finally { await f.dispose(); }
 });
 
-test('Card renders a square article with its root class and no inline radius by default', async () => {
+test('Card renders an article with its root class and no inline radius by default', async () => {
   const f = fixture();
   try {
     await f.render(h(Card, null, '내용'));
@@ -85,17 +85,17 @@ test('Card renders a square article with its root class and no inline radius by 
   } finally { await f.dispose(); }
 });
 
-test('Card shape adds the rounded class and leaves other radii to style', async () => {
+test('Card variant toggles the fill class and preserves style overrides', async () => {
   const f = fixture();
   try {
-    await f.render(h(Card, { shape: 'rounded', className: 'project-card' }));
+    await f.render(h(Card, { variant: 'fill', className: 'project-card' }));
     const card = f.container.firstElementChild;
-    assert.equal(card.className, 'idsCard-root idsCard-rounded project-card');
+    assert.equal(card.className, 'idsCard-root idsCard-fill project-card');
     assert.equal(card.getAttribute('style'), null);
-    assert.equal(card.hasAttribute('shape'), false);
-    await f.render(h(Card, { shape: 'square' }));
+    assert.equal(card.hasAttribute('variant'), false);
+    await f.render(h(Card, { variant: 'default' }));
     assert.equal(card.className, 'idsCard-root');
-    await f.render(h(Card, { shape: 'rounded', style: { borderRadius: '2px', padding: '12px' } }));
+    await f.render(h(Card, { variant: 'fill', style: { borderRadius: '2px', padding: '12px' } }));
     assert.equal(card.style.borderRadius, '2px');
     assert.equal(card.style.padding, '12px');
     await f.render(h(Card, { style: { padding: '4px' } }));
@@ -206,7 +206,7 @@ test('Skeleton stays hidden from assistive technology while forwarding native pr
 test('Avatar, Card and Skeleton render the same structure on the server', () => {
   const markup = new JSDOM(renderToString(h('div', null,
     h(Avatar, { size: 'lg', shape: 'circle', color: 'neutral', role: 'img', 'aria-label': '사용자' }, 'U'),
-    h(Card, { shape: 'rounded' }, h(CardTitle, { as: 'h2' }, '제목')),
+    h(Card, { variant: 'fill' }, h(CardTitle, { as: 'h2' }, '제목')),
     h(Skeleton, { shape: 'rounded', width: 24, animation: 'wave' }))));
   try {
     const document = markup.window.document;
@@ -214,7 +214,7 @@ test('Avatar, Card and Skeleton render the same structure on the server', () => 
     assert.equal(avatar.className, 'idsAvatar-root idsAvatar-lg idsAvatar-circle idsAvatar-neutral');
     assert.equal(avatar.getAttribute('aria-label'), '사용자');
     const card = document.querySelector('article.idsCard-root');
-    assert.equal(card.className, 'idsCard-root idsCard-rounded');
+    assert.equal(card.className, 'idsCard-root idsCard-fill');
     assert.equal(card.querySelector('h2.idsCard-title').textContent, '제목');
     const skeleton = document.querySelector('.idsSkeleton-root');
     assert.equal(skeleton.className, 'idsSkeleton-root idsSkeleton-rounded idsSkeleton-wave');

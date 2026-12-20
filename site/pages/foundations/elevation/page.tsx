@@ -86,7 +86,7 @@ export function ElevationDemos() {
         description="높이는 표면이 페이지에 붙어 있는지, 잠시 떠 있는지, 다른 조작을 막는지 알려줍니다."
       >
         <ul className="site-install-notes">
-          <li>카드·패널은 페이지에 붙어 있는 영역이므로 그림자 없이 <code>--border</code> 경계와 배경으로 구분합니다.</li>
+          <li>카드와 패널에는 그림자를 쓰지 않습니다. 기본 카드와 패널은 <code>--border</code>로, 채움 카드는 배경색으로 영역을 구분합니다.</li>
           <li>Popover·DropdownMenu·날짜 팝업처럼 트리거 옆에 잠시 뜨는 표면은 <code>--shadow-popup</code>을 사용합니다.</li>
           <li>Toast는 <code>--shadow-toast</code>, 모달 Dialog·Drawer는 가장 넓게 퍼지는 <code>--shadow-dialog</code>를 사용합니다.</li>
           <li>그림자는 테마마다 값이 다릅니다. 어두운 배경에서도 떠 있는 표면이 구분되도록 Dark 값이 더 짙습니다.</li>

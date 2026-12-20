@@ -53,8 +53,8 @@ const contrast = (foreground: string, background: string, theme: Theme) =>
   contrastText(formatDefault(foreground, theme), formatDefault(background, theme));
 
 const boundaries = [
-  { place: "라이트 · 흰 화면·카드·팝업", theme: "light", token: fieldBorderSteps.light.base, backgrounds: ["--canvas", "--surface-raised"] },
-  { place: "라이트 · 회색 --surface 영역", theme: "light", token: fieldBorderSteps.light.onSurface, backgrounds: ["--surface"] },
+  { place: "라이트 · 흰 화면·기본 카드·팝업", theme: "light", token: fieldBorderSteps.light.base, backgrounds: ["--canvas", "--surface-raised"] },
+  { place: "라이트 · 채움 카드 등 --surface 영역", theme: "light", token: fieldBorderSteps.light.onSurface, backgrounds: ["--surface"] },
   { place: "라이트 · 호버", theme: "light", token: fieldBorderSteps.light.hover, backgrounds: ["--surface-raised"] },
   { place: "다크 · 화면·카드·팝업", theme: "dark", token: fieldBorderSteps.dark.base, backgrounds: ["--canvas", "--surface-raised"] },
   { place: "다크 · 호버", theme: "dark", token: fieldBorderSteps.dark.hover, backgrounds: ["--surface-raised"] },

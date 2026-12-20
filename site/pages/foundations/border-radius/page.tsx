@@ -89,10 +89,10 @@ export function BorderRadiusDemos() {
         description="경계선은 영역과 컨트롤의 범위를, 색이 다른 경계와 링은 상태를 알려줍니다. 모서리는 컨트롤 전체가 같은 값을 공유합니다."
       >
         <ul className="site-install-notes">
-          <li>카드·패널은 <code>--border</code>로 감싸고, 그 안의 구분은 더 약한 <code>--border-subtle</code>로 나눕니다.</li>
+          <li>기본 카드와 패널은 <code>--border</code>로 감싸고, 그 안의 구분은 더 약한 <code>--border-subtle</code>로 나눕니다.</li>
           <li>입력 경계는 바깥 배경과 3:1 이상 대비되도록 영역 경계보다 선명하게 표시합니다.</li>
           <li>오류는 <code>--border-danger</code>, 키보드 포커스는 <code>--focus</code> 링으로 표시하며 오류 입력은 포커스 중에도 위험색을 유지합니다.</li>
-          <li>모서리는 <code>--control-radius</code> 하나로 버튼·입력·선택 컨트롤을 함께 바꿉니다. 기본값은 {formatDefault("--control-radius")}입니다.</li>
+          <li><code>--control-radius</code>로 카드와 버튼·입력·선택 컨트롤의 모서리를 함께 바꿉니다. 기본값은 {formatDefault("--control-radius")}입니다.</li>
         </ul>
       </Section>
       <Section
@@ -201,7 +201,7 @@ export function BorderRadiusDemos() {
                 <TableCell>{formatDefault("--control-radius", "light")}</TableCell>
                 <TableCell>{formatDefault("--control-radius", "dark")}</TableCell>
                 <TableCell data-cell="current">{current.radius}px</TableCell>
-                <TableCell>버튼·입력·선택 컨트롤과 팝업의 모서리</TableCell>
+                <TableCell>카드·버튼·입력·선택 컨트롤과 팝업의 모서리</TableCell>
               </TableRow>
             </TableBody>
           </Table>

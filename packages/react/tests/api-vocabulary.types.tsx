@@ -16,16 +16,18 @@ import type { PopupAlign } from '../dist/index.js';
 <Skeleton shape="square" />;
 <Skeleton shape="rounded" />;
 <Skeleton shape="circle" />;
-<Card shape="square" />;
-<Card shape="rounded" style={{ borderRadius: 12 }} />;
+<Card variant="default" />;
+<Card variant="fill" style={{ borderRadius: 12 }} />;
 // @ts-expect-error Avatar has no pill shape.
 <Avatar shape="pill" />;
 // @ts-expect-error A dot badge has no shape.
 <Badge dot shape="pill" />;
 // @ts-expect-error Skeleton has no pill shape.
 <Skeleton shape="pill" />;
-// @ts-expect-error Card radii other than the shapes go through style.
-<Card shape="pill" />;
+// @ts-expect-error Card follows --control-radius instead of accepting shape.
+<Card shape="rounded" />;
+// @ts-expect-error The bordered card is the default variant.
+<Card variant="outline" />;
 // @ts-expect-error Avatar variant was replaced by shape.
 <Avatar variant="circle" />;
 // @ts-expect-error Badge rounded was replaced by shape="pill".
@@ -34,7 +36,7 @@ import type { PopupAlign } from '../dist/index.js';
 <Chip rounded>필터</Chip>;
 // @ts-expect-error Skeleton variant was replaced by shape.
 <Skeleton variant="circular" />;
-// @ts-expect-error Card radius was replaced by shape and style.
+// @ts-expect-error Individual card radii go through style.
 <Card radius={8} />;
 
 // Chip had a single "default" variant, which was removed.

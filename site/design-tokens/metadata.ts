@@ -230,7 +230,7 @@ export function describeToken(key: string): TokenDescription | null {
     const size = match[1] === "font-size";
     return description(key, "typography", match[1], [`${role} ${size ? "글자 크기" : "행간"}`, text, `${match[2]} ${role}`]);
   }
-  if (key === "control-radius") return description(key, "control", "control-shape", ["컨트롤 모서리", "버튼, 입력과 선택 컨트롤이 함께 쓰는 모서리 둥글기입니다.", "radius corner border-radius 둥글기", ["Button", "TextField", "Select"]]);
+  if (key === "control-radius") return description(key, "control", "control-shape", ["컨트롤 모서리", "카드와 버튼, 입력, 선택 컨트롤이 함께 쓰는 모서리 둥글기입니다.", "radius corner border-radius 둥글기", ["Button", "TextField", "Select", "Card"]]);
   if (key === "control-base-height") return description(key, "control", "control-size", ["컨트롤 기준 높이", "중간(md) 크기 컨트롤의 높이입니다. 작은(sm)·큰(lg) 크기의 높이가 이 값에서 계산됩니다.", "base height 기준 높이", ["Button", "TextField", "Select"]]);
   if (key === "control-height") return description(key, "control", "control-size", ["컨트롤 높이", "크기(data-size)를 지정한 컨트롤의 높이입니다. 크기마다 컨트롤 기준 높이에서 계산합니다.", "height size sm md lg 높이 크기", ["Button", "TextField", "Select"]]);
   if (key === "control-padding-inline") return description(key, "control", "control-size", ["컨트롤 좌우 패딩", "크기(data-size)를 지정한 컨트롤의 좌우 안쪽 여백입니다. 크기마다 간격 단계를 따릅니다.", "padding inline 패딩 여백 sm md lg", ["Button", "TextField", "Select"]]);

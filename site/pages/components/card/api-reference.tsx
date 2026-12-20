@@ -13,7 +13,7 @@ export function APIReference() {
         label="Card 속성"
         contracts="Card"
         rows={[
-          ["shape", "square", "square는 각진 모서리, rounded는 8px 둥근 모서리입니다. 다른 반경은 style의 borderRadius로 지정하며 style이 shape보다 우선합니다."],
+          ["variant", "default", "default는 1px 테두리로 영역을 구분합니다. fill은 테두리 없이 라이트에서는 --surface, 다크에서는 --surface-raised 배경을 사용합니다."],
           ["ref", "undefined", "카드 article을 가리킵니다."],
         ]}
       />

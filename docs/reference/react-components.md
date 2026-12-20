@@ -83,8 +83,8 @@
 | --- | --- | --- |
 | `color` | 표시할 정보의 의미에 맞는 색 | `Button`, `IconButton`, `Badge`, `Chip`, `Avatar`, `Progress`, `CircleProgress`, `SegmentedProgress`, `Spinner`, `DropdownMenuItem` |
 | `severity` | 상태 메시지의 종류. `info`·`success`·`warning`·`danger` | `Alert`, `Toast`, `useToast`의 `show()` 옵션 |
-| `variant` | 색과 별개인 외형. 값은 컴포넌트마다 다릅니다. | `Button`, 필드, `Badge`, `Alert`, `Toast`, `Dialog`, `Drawer`, `Divider`, `Spinner`, `Tree` |
-| `shape` | 모서리 모양. `square`·`rounded`·`pill`·`circle` 중 컴포넌트가 지원하는 값만 받습니다. | `Avatar`, `Badge`, `Card`, `Chip`, `Skeleton` |
+| `variant` | 색과 별개인 외형. 값은 컴포넌트마다 다릅니다. | `Button`, 필드, `Badge`, `Card`, `Alert`, `Toast`, `Dialog`, `Drawer`, `Divider`, `Spinner`, `Tree` |
+| `shape` | 모서리 모양. `square`·`rounded`·`pill`·`circle` 중 컴포넌트가 지원하는 값만 받습니다. | `Avatar`, `Badge`, `Chip`, `Skeleton` |
 | `size` | `sm`·`md`·`lg` 크기이며 기본값은 `md`입니다. `Dialog`·`Drawer`는 픽셀 숫자도 받습니다. | 버튼, 필드, 선택 컨트롤, `Table`, `Pagination`, `Tabs`, `Tree`, `DropdownMenu` 등 |
 | `density` | `DataGrid`의 행 간격 `default`·`compact` | `DataGrid` |
 | `placement` | 떠 있는 요소의 위치. [팝업 위치](#팝업-위치) | `Tooltip`, `Popover`, `DropdownMenu`, `IconButton`의 `tooltipPlacement` |
@@ -212,7 +212,7 @@
 | `--focus` | `#1062D3` | `#7FABEE` | 키보드 포커스 |
 <!-- generated:style-colors:end -->
 
-`--border`는 카드·패널의 구조 경계, `--border-subtle`은 약한 경계입니다. 버튼 외곽선과 진행률·슬라이더 트랙은 더 선명한 `--control-border`를 사용하며 구조선과 독립적으로 조정합니다. 입력창 테두리는 필드 바깥 배경과 3:1 이상 대비되도록 따로 정합니다. 라이트의 흰 화면·카드·팝업은 Neutral 450(`#939393`), DataGrid 필터 행처럼 `--surface` 위에 놓인 필드는 Neutral 500(`#888888`), 다크는 Neutral 550(`#797979`)이고 호버는 라이트 Neutral 600, 다크 Neutral 400입니다. 앱은 `--field-border`·`--field-border-hover`로 바꾸며 포커스·오류 표시는 유지합니다([필드 변수](../guides/consumer-guide.md#필드-변수)). 주요 버튼은 `--primary`로 채웁니다. 반전 영역은 `--surface-inverse` 배경에 `--text-on-color` 글자를 함께 사용합니다. 라이트에서는 캔버스와 카드가 흰색을 공유하고, 다크에서는 배경 명도 차이로 영역을 구분합니다. 다크 `--surface`는 캔버스와 카드의 중간(`#232323`)이어서 카드 안의 회색 영역이 라이트처럼 구분됩니다(캔버스와 1.07:1, 카드와 1.08:1).
+`--border`는 카드·패널의 구조 경계, `--border-subtle`은 약한 경계입니다. 버튼 외곽선과 진행률·슬라이더 트랙은 더 선명한 `--control-border`를 사용하며 구조선과 독립적으로 조정합니다. 입력창 테두리는 필드 바깥 배경과 3:1 이상 대비되도록 따로 정합니다. 라이트의 흰 화면·기본 카드·팝업은 Neutral 450(`#939393`), 채움 카드나 DataGrid 필터 행처럼 `--surface` 위에 놓인 필드는 Neutral 500(`#888888`), 다크는 Neutral 550(`#797979`)이고 호버는 라이트 Neutral 600, 다크 Neutral 400입니다. 앱은 `--field-border`·`--field-border-hover`로 바꾸며 포커스·오류 표시는 유지합니다([필드 변수](../guides/consumer-guide.md#필드-변수)). 주요 버튼은 `--primary`로 채웁니다. 반전 영역은 `--surface-inverse` 배경에 `--text-on-color` 글자를 함께 사용합니다. 라이트에서는 캔버스와 기본 카드가 흰색을 공유하고, 다크에서는 배경 명도 차이로 영역을 구분합니다. 다크 `--surface`는 캔버스와 카드의 중간(`#232323`)이어서 카드 안의 회색 영역이 라이트처럼 구분됩니다(캔버스와 1.07:1, 카드와 1.08:1).
 
 키보드 포커스는 `--focus`로 표시합니다. `styles.css`는 라이트에서 Blue 500(`#1062D3`)을, 다크에서는 어두운 입력 배경과 3:1 이상 대비되도록 Blue 300(`#7FABEE`)을 사용합니다. 채움색이 포커스 링과 같을 수 있는 `Button`, 선택된 `Chip`, 달력의 선택일은 링 안쪽에 `--canvas` 색의 1px 선을 두어 링과 채움을 구분합니다. 오류 상태의 입력은 포커스 중에도 `--border-danger`로 표시합니다.
 

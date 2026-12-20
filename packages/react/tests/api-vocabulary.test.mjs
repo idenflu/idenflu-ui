@@ -13,7 +13,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
 const {
-  Avatar, Badge, Card, Chip, Dialog, DialogTitle, Drawer, DrawerTitle, DropdownMenu, DropdownMenuItem, IconButton,
+  Avatar, Badge, Chip, Dialog, DialogTitle, Drawer, DrawerTitle, DropdownMenu, DropdownMenuItem, IconButton,
   Pagination, Popover, Skeleton, Table, Tabs, Toast, Tooltip, Tree,
 } = await import('../dist/index.js');
 const { act, createElement: h } = React;
@@ -47,8 +47,6 @@ test('shape uses one vocabulary and each component keeps its former default look
     [Skeleton, {}, 'square', 'idsSkeleton-square', 'square'],
     [Skeleton, {}, 'rounded', 'idsSkeleton-rounded', 'square'],
     [Skeleton, {}, 'circle', 'idsSkeleton-circle', 'square'],
-    [Card, {}, 'square', null, 'square'],
-    [Card, {}, 'rounded', 'idsCard-rounded', 'square'],
   ];
   try {
     for (const [Component, props, shape, className, fallback] of cases) {

@@ -1618,8 +1618,8 @@
         "type": "React.Ref<HTMLElement> | undefined",
         "optional": true
       },
-      "shape": {
-        "type": "\"rounded\" | \"square\" | undefined",
+      "variant": {
+        "type": "\"default\" | \"fill\" | undefined",
         "optional": true
       }
     },
