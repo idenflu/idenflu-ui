@@ -31,7 +31,10 @@ function intlDates(locale: string) {
   };
   const month = format({ year: "numeric", month: "long" }),
     day = format({ year: "numeric", month: "long", day: "numeric" }),
-    weekday = format({ weekday: "short" });
+    weekday = format({ weekday: "short" }),
+    yearOnly = format({ year: "numeric" }),
+    // Compact names fit the header and the three-column grid. Grid labels keep the full month.
+    monthOnly = format({ month: "short" });
   return {
     formatMonth: (year: number, value: number) =>
       month.format(date(year, value, 1)),
@@ -41,6 +44,8 @@ function intlDates(locale: string) {
     weekdays: Array.from({ length: 7 }, (_, index) =>
       weekday.format(date(2023, 1, 1 + index))
     ),
+    formatYear: (year: number) => yearOnly.format(date(year, 1, 1)),
+    formatMonthName: (value: number) => monthOnly.format(date(2000, value, 1)),
   };
 }
 

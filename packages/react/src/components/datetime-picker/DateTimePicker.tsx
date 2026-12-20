@@ -11,7 +11,7 @@ import { useFormReset } from "../../shared/use-form-reset";
 import { useOutsidePress } from "../../shared/use-outside-press";
 import { useValue } from "../../shared/use-value";
 import { Calendar } from "../date-picker/Calendar";
-import { dateKey } from "../date-picker/date-utils";
+import { dateKey, makeDate } from "../date-picker/date-utils";
 import { TimeColumns } from "../time-picker/TimeColumns";
 import {
   assertTimeSteps,
@@ -184,10 +184,21 @@ function DateTimeWidget({
   const [open, setOpen] = React.useState(false);
   const [active, setActive] = React.useState<Endpoint>(0);
   const [preview, setPreview] = React.useState<string | null>(null);
+  const rules = { showSeconds, minuteStep, secondStep, min, max };
+  // A boundary day may contain no step-aligned time. Use the same effective
+  // bounds for the keyboard cursor, the month list and the navigation arrows.
+  const [firstDay, lastDay] = React.useMemo(() => {
+    const limitDay = (limit: typeof minimum, direction: number) => {
+      if (!limit || dayCandidates(limit.date, 0, rules).length) return limit?.date;
+      const date = limit.date;
+      return makeDate(date.getFullYear(), date.getMonth(), date.getDate() + direction);
+    };
+    return [limitDay(minimum, 1), limitDay(maximum, -1)];
+  }, [min, max, minuteStep, secondStep, showSeconds]);
   const clampDay = (date: Date) => {
-    const key = dateKey(date);
-    if (minimum && key < minimum.day) return minimum.date;
-    if (maximum && key > maximum.day) return maximum.date;
+    if (firstDay && lastDay && firstDay > lastDay) return minimum!.date;
+    if (firstDay && date < firstDay) return firstDay;
+    if (lastDay && date > lastDay) return lastDay;
     return date;
   };
   const [cursor, setCursor] = React.useState(() =>
@@ -204,7 +215,6 @@ function DateTimeWidget({
   const previous = React.useRef(values);
   const previousControlled = React.useRef(controlled);
 
-  const rules = { showSeconds, minuteStep, secondStep, min, max };
   const validateEndpoint = (value: string, mustSelect = false) =>
     endpointIssue(value, rules, issueText, mustSelect);
   const validate = (pair: Pair, mustSelect = false) =>
@@ -234,7 +244,7 @@ function DateTimeWidget({
   }, [controlled, values?.[0], values?.[1]]);
   React.useEffect(() => {
     setCursor((date) => clampDay(date));
-  }, [min, max]);
+  }, [firstDay, lastDay]);
   React.useEffect(() => {
     if (disabled || readOnly) close();
   }, [disabled, readOnly]);
@@ -639,6 +649,8 @@ function DateTimeWidget({
                   text={text.calendar}
                   cursor={cursor}
                   onCursorChange={(date) => setCursor(clampDay(date))}
+                  min={firstDay && dateKey(firstDay)}
+                  max={lastDay && dateKey(lastDay)}
                   selected={[first, last]}
                   previewRange={previewBounds}
                   previewEnd={previewAnchor ? preview : null}

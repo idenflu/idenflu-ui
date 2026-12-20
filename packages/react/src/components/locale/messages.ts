@@ -22,6 +22,20 @@ export interface DatePickerMessages {
   formatDay: (year: number, month: number, day: number) => string;
   /** Seven column labels from Sunday. */
   weekdays: readonly string[];
+  /** Year button and year list text, such as "2026년". */
+  formatYear?: (year: number) => string;
+  /** Month button and month list text without the year, such as "11월" or "Nov". */
+  formatMonthName?: (month: number) => string;
+  /** Accessible name of the header year button from its text, such as "2026년, 연도 선택". */
+  chooseYear?: (label: string) => string;
+  /** Accessible name of the header month button from its text, such as "11월, 월 선택". */
+  chooseMonth?: (label: string) => string;
+  /** Header arrows while the month list is shown. */
+  previousYear?: string;
+  nextYear?: string;
+  /** Header arrows while the year list of 12 years is shown. */
+  previousYears?: string;
+  nextYears?: string;
 }
 
 /** Shared by TimePicker and the time panel of DateTimePicker. */
@@ -302,7 +316,7 @@ export type PartialLocaleMessages = {
 /** Date formatting that Intl provides for languages other than Korean. */
 export type IntlDateMessages = Pick<
   DatePickerMessages,
-  "formatMonth" | "formatDay" | "weekdays"
+  "formatMonth" | "formatDay" | "weekdays" | "formatYear" | "formatMonthName"
 >;
 
 /** Built-in text of a language; Intl supplies the date formats. */
@@ -336,6 +350,14 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     formatMonth: (year, month) => `${year}년 ${month}월`,
     formatDay: (year, month, day) => `${year}년 ${month}월 ${day}일`,
     weekdays: ["일", "월", "화", "수", "목", "금", "토"],
+    formatYear: (year) => `${year}년`,
+    formatMonthName: (month) => `${month}월`,
+    chooseYear: (label) => `${label}, 연도 선택`,
+    chooseMonth: (label) => `${label}, 월 선택`,
+    previousYear: "이전 해",
+    nextYear: "다음 해",
+    previousYears: "이전 12년",
+    nextYears: "다음 12년",
   },
   timePicker: {
     hour: "시",
@@ -579,6 +601,12 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     required: "Enter a date.",
     rangeOrder: "The end date cannot be before the start date.",
     outOfRange: "Choose a date within the allowed range.",
+    chooseYear: (label) => `${label}, choose year`,
+    chooseMonth: (label) => `${label}, choose month`,
+    previousYear: "Previous year",
+    nextYear: "Next year",
+    previousYears: "Previous 12 years",
+    nextYears: "Next 12 years",
   },
   timePicker: {
     hour: "Hour",

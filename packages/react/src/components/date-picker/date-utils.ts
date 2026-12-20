@@ -35,18 +35,20 @@ export function parseDate(text: string) {
     : null;
 }
 
+/** `day` of a 0-based month, limited to its last day so 31 or Feb 29 never skips the month. */
+export function dayInMonth(year: number, month: number, day: number) {
+  return makeDate(
+    year,
+    month,
+    Math.min(day, makeDate(year, month + 1, 0).getDate())
+  );
+}
+
 /** Same day in another month, limited to that month's last day. */
 export function moveMonth(date: Date, offset: number) {
   const first = makeDate(date.getFullYear(), date.getMonth() + offset, 1);
   if (first.getFullYear() < 1 || first.getFullYear() > 9999) return date;
-  return makeDate(
-    first.getFullYear(),
-    first.getMonth(),
-    Math.min(
-      date.getDate(),
-      makeDate(first.getFullYear(), first.getMonth() + 1, 0).getDate()
-    )
-  );
+  return dayInMonth(first.getFullYear(), first.getMonth(), date.getDate());
 }
 
 /** Day reached from `day` by a calendar grid key, or null for other keys. */

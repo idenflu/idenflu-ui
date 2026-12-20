@@ -105,7 +105,15 @@ function DateWidget({
   messages,
 }: DateWidgetProps) {
   const locale = useLocale().messages.datePicker;
-  const text = messages ? { ...locale, ...messages } : locale;
+  // An explicit undefined keeps the provider entry, as LocaleProvider does.
+  const text = messages
+    ? {
+        ...locale,
+        ...(Object.fromEntries(
+          Object.entries(messages).filter(([, entry]) => entry !== undefined)
+        ) as Partial<DatePickerMessages>),
+      }
+    : locale;
   const uid = React.useId(),
     base = id || `date-${uid}`;
   if (
@@ -116,6 +124,8 @@ function DateWidget({
     throw new RangeError(
       "유효한 날짜 범위를 YYYY-MM-DD 형식으로 지정해주세요."
     );
+  const outside = (key: string) =>
+    !!((min && key < min) || (max && key > max));
   const clampCursor = (date: Date) => {
     const key = dateKey(date);
     if (min && key < min) return parseDate(min) || date;
@@ -231,7 +241,7 @@ function DateWidget({
   }, [open, cursor, positioned]);
   const choose = (date: Date) => {
     const key = dateKey(date);
-    if ((min && key < min) || (max && key > max)) return;
+    if (outside(key)) return;
     if (!range) {
       publish([key, ""]);
       close(true);
@@ -394,6 +404,8 @@ function DateWidget({
               text={text}
               cursor={cursor}
               onCursorChange={(date) => setCursor(clampCursor(date))}
+              min={min}
+              max={max}
               selected={[
                 parsed[0] && dateKey(parsed[0]),
                 parsed[1] && dateKey(parsed[1]),
@@ -401,7 +413,7 @@ function DateWidget({
               previewRange={previewRange}
               previewEnd={previewStart && preview}
               multiselectable={range}
-              isDisabled={(key) => !!((min && key < min) || (max && key > max))}
+              isDisabled={outside}
               onPreview={setPreview}
               previewOnFocus
               onSelect={choose}
@@ -433,6 +445,7 @@ function DateWidget({
                 <Button
                   variant="ghost"
                   size="sm"
+                  disabled={outside(dateKey(new Date()))}
                   onClick={() => choose(new Date())}
                 >
                   {text.today}
