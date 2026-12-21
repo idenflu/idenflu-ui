@@ -91,7 +91,7 @@ function FoundationIcons() {
           label="아이콘 검색"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="이름, 컴포넌트, 분류 또는 한글 용도 검색"
+          placeholder="이름, 컴포넌트, 분류 또는 한글 이름·용도 검색"
         />
         <Segmented
           label="목록 아이콘 크기"
@@ -228,7 +228,7 @@ export function IconsPage() {
     <>
       <Section
         title="아이콘 목록"
-        description="영문 이름, 컴포넌트 이름 또는 지게차·입고 같은 한글 용도로 찾아보세요. 설비와 물류에 함께 쓰는 아이콘은 두 분류에서 모두 표시하고, 전체 목록에서는 한 번만 표시합니다. 형태를 Fill로 바꾸면 Fill 도형을 제공하는 22종만 표시합니다."
+        description="영문 이름, 컴포넌트 이름 또는 북마크·경고·지게차 같은 한글 이름과 용도로 찾아보세요. 설비와 물류에 함께 쓰는 아이콘은 두 분류에서 모두 표시하고, 전체 목록에서는 한 번만 표시합니다. 형태를 Fill로 바꾸면 Fill 도형을 제공하는 22종만 표시합니다."
       >
         <FoundationIcons />
       </Section>

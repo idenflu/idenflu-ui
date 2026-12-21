@@ -1,6 +1,6 @@
 # React 아이콘 참조
 
-`icons.svg`의 205개 심볼이 Outline 아이콘의 원본이고, 그중 22종의 Fill 도형은 `icons-fill.svg`에 있습니다. Foundations의 아이콘 목록에서 영문 이름과 개별 컴포넌트 이름을 검색할 수 있고, 설비·물류 아이콘은 ‘지게차’, ‘입고’, ‘무인 운반차’ 같은 한글 용도로도 찾을 수 있습니다.
+`icons.svg`의 205개 심볼이 Outline 아이콘의 원본이고, 그중 22종의 Fill 도형은 `icons-fill.svg`에 있습니다. Foundations의 아이콘 목록에서 영문 이름과 개별 컴포넌트 이름을 검색할 수 있고, Fill 지원 22종과 검색·추가·삭제 같은 기본 아이콘, 설비·물류 아이콘은 ‘북마크’, ‘즐겨찾기’, ‘경고’, ‘지게차’ 같은 한글 이름과 동의어, 용도로도 찾을 수 있습니다. 한글 이름과 검색어는 [아이콘 목록 데이터](../../site/pages/foundations/icons/icon-catalog.ts)의 `iconDescriptions`에 있습니다.
 
 ```tsx
 import { Icon } from '@idenflu/idf-ui-react';

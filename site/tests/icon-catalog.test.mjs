@@ -105,3 +105,50 @@ test('the Fill comparison lists exactly the Fill drawings and the generated Fill
   for(const name of ['circle-dashed','circle-dot','bell-dot','search']) assert.equal(supportsFill(name),false,name);
   assert.equal(supportsFill('bookmark'),true);
 });
+
+// #108: Korean names, synonyms and purposes find icons without knowing the English name.
+test('Korean names, synonyms and purposes find the Fill and common icons once each',()=>{
+  assert.deepEqual(search('북마크'),['bookmark']);
+  assert.deepEqual(search('즐겨찾기'),['star']);
+  assert.deepEqual(search('경고'),['warning']);
+  assert.deepEqual(search('검색'),['search']);
+  assert.deepEqual(search('좋아요'),['heart']);
+  assert.deepEqual(search(' 좋아요 '),['heart']);
+  // Every Fill icon has a Korean name, and that name finds the icon.
+  for(const name of fillIconNames){
+    const description=iconDescriptions[name];
+    assert.ok(description?.label.trim(),`${name} label`);
+    assert.ok(description.keywords.some(word=>/[가-힣]/.test(word)),`${name} Korean keyword`);
+    for(const word of [description.label,...description.keywords]) assert.ok(search(word).includes(name),`${name}: ${word}`);
+  }
+  for(const name of ['search','plus','edit','trash','save','download','upload','x','check']) assert.ok(iconDescriptions[name]?.keywords.length,name);
+  // Several words of one icon match the query, and a word shared by icons lists each icon once.
+  assert.deepEqual(search('정렬'),['sort','sort-ascending','sort-descending']);
+  assert.deepEqual(search('더 보기'),['more-horizontal','more-vertical']);
+  for(const word of Object.values(iconDescriptions).flatMap(item=>[item.label,...item.keywords])){
+    const found=search(word);
+    assert.equal(new Set(found).size,found.length,word);
+  }
+});
+
+test('Korean search combines with categories and the Fill list, and clearing the query restores the filter',()=>{
+  const fillItems=items.filter(item=>supportsFill(item.name));
+  const fillSearch=(query,category=allIconsCategory)=>filterIcons(fillItems,category,query).map(item=>item.name);
+  assert.deepEqual(search('검색','탐색·화살표'),['search']);
+  assert.deepEqual(search('검색','데이터·화면'),[]);
+  assert.deepEqual(search('즐겨찾기','소통·미디어'),['star']);
+  assert.deepEqual(fillSearch('검색'),[]);
+  assert.deepEqual(fillSearch('search'),[]);
+  assert.deepEqual(fillSearch('북마크'),['bookmark']);
+  assert.deepEqual(fillSearch('경고'),['warning']);
+  assert.deepEqual(fillSearch('경고','소통·미디어'),[]);
+  assert.deepEqual(fillSearch('알림','소통·미디어'),['bell']);
+  assert.deepEqual(fillSearch('필터'),['filter']);
+  assert.deepEqual(search('필터'),['filter','filter-clear']);
+  // An empty query returns the current filter list in its original order.
+  assert.deepEqual(fillSearch(''),fillItems.map(item=>item.name));
+  assert.deepEqual(fillSearch('','소통·미디어'),fillItems.map(item=>item.name).filter(name=>iconCategoriesOf(name).includes('소통·미디어')));
+  assert.deepEqual(search('없는아이콘이름'),[]);
+  assert.deepEqual(search('bookmark'),['bookmark']);
+  assert.deepEqual(search('지게차'),['forklift']);
+});
