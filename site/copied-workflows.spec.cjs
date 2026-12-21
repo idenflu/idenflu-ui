@@ -98,6 +98,19 @@ test('six copied FilterBar demos are self-contained', {tag:['@mobile','@theme']}
       if (key === 'many' || key === 'surface') {
         await page.locator('main').screenshot({path:info.outputPath(key + '.png')});
       }
+      if (key === 'many') {
+        // Tabbing straight from the start date to the end date keeps both dates.
+        const start = page.getByRole('textbox', {name:'시작일', exact:true});
+        const end = page.getByRole('textbox', {name:'종료일', exact:true});
+        await start.fill('2026-07-01');
+        await start.press('Tab');
+        await expect(end).toBeFocused();
+        await end.fill('2026-08-31');
+        await page.getByRole('button',{name:'조회',exact:true}).click();
+        await expect(start).toHaveValue('2026-07-01');
+        await expect(end).toHaveValue('2026-08-31');
+        await expect(page.locator('output')).toHaveText('결과 2건 · 디자인 시스템 v2, 파트너 포털');
+      }
     }
   }
 });

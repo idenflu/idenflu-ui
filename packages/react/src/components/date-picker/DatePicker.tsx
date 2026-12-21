@@ -180,7 +180,9 @@ function DateWidget({
   React.useEffect(() => {
     setCursor((previousCursor) => clampCursor(previousCursor));
   }, [min, max]);
-  React.useEffect(() => {
+  // publish shows the previous parent value until the new one arrives. Syncing before paint
+  // keeps an edit that follows at once (Tab to the end date) from starting with that value.
+  useClientLayoutEffect(() => {
     if (
       values &&
       (values[0] !== previous.current?.[0] ||
