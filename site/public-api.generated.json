@@ -1040,6 +1040,10 @@
         "type": "((value: DateRangeValue) => void) | undefined",
         "optional": true
       },
+      "rangeLayout": {
+        "type": "\"auto\" | \"inline\" | \"stacked\" | undefined",
+        "optional": true
+      },
       "readOnly": {
         "type": "boolean | undefined",
         "optional": true
@@ -1350,6 +1354,10 @@
       },
       "onValueChange": {
         "type": "((value: DateTimeRangeValue) => void) | undefined",
+        "optional": true
+      },
+      "rangeLayout": {
+        "type": "\"auto\" | \"inline\" | \"stacked\" | undefined",
         "optional": true
       },
       "readOnly": {

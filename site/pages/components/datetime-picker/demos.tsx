@@ -4,6 +4,7 @@ import { Section } from '../../../components/Section';
 import {DateTimeAPIReference} from './api-reference';
 import {TemporalFieldFormExample} from '../../../temporal-field-form-example';
 import { DateTimeVariantDemo } from './variant-demo';
+import { DateTimeRangeLayoutDemo } from './range-layout-demo';
 import { ReferenceTable } from '../field-api-table';
 
 const sizes = ['sm', 'md', 'lg'] as const;
@@ -166,12 +167,15 @@ export function DateTimeDemos() {
 ))}`} language="tsx" copy aria-label="일시 선택 크기 코드" />
     </Section>
     <DateTimeVariantDemo />
+    {/* Unnumbered so the generated addresses of the following sections stay the same. */}
+    <DateTimeRangeLayoutDemo />
     <TemporalFieldFormExample kind="datetime" />
     {/* Unnumbered so the following React example keeps its generated section address. */}
     <Section id="datetime-usage" numbered={false} title="사용 기준" description="날짜와 시각이 함께 의미를 가질 때 DateTimePicker를 사용합니다. 값은 시간대가 없는 YYYY-MM-DDTHH:mm 문자열입니다.">
       <ul className="site-stack">
         <li>DateTimePicker는 회의 시작·게시 예약처럼 특정 날짜의 시각 하나를 입력할 때 사용합니다.</li>
         <li>DateTimeRangePicker는 예약·이용 기간처럼 시작과 종료 일시가 모두 필요할 때 사용합니다. 자정을 넘거나 여러 날에 걸친 기간도 입력할 수 있습니다.</li>
+        <li>DateTimeRangePicker는 필드 폭이 27em보다 좁으면 두 줄로 바뀝니다. 조회 행처럼 높이가 일정해야 하면 rangeLayout="inline"과 27em 이상의 폭을, 항상 두 줄이어야 하면 rangeLayout="stacked"를 지정합니다.</li>
         <li>마감일처럼 시각이 의미 없는 값은 DatePicker나 DateRangePicker로, 알림 시간처럼 날짜와 관계없이 반복되는 시각은 TimePicker로 입력합니다.</li>
         <li>입력값에는 시간대가 없습니다. UTC로 저장한다면 서비스 기준 시간대를 정해 변환하세요.</li>
       </ul>

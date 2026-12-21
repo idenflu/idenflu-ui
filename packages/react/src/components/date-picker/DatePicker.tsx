@@ -58,6 +58,13 @@ export interface DateRangePickerProps extends BaseField {
    * focus. The calendar keeps its style. Defaults to "default".
    */
   variant?: "default" | "fill";
+  /**
+   * Arrangement of the start and end inputs. auto keeps them on one row and
+   * stacks them in two rows when the field is narrower than 18em. inline always
+   * keeps one row; below that width each input clips its value and scrolls
+   * inside the input. stacked always uses the two rows. Defaults to "auto".
+   */
+  rangeLayout?: "auto" | "inline" | "stacked";
   /** Labels and date formats for this field. startLabel and endLabel win over messages. Missing entries come from LocaleProvider, then Korean. */
   messages?: Partial<DatePickerMessages>;
 }
@@ -68,6 +75,19 @@ const rootClasses = cva("idsField-root idsDatePicker-root", {
     variant: { default: null, fill: "idsField-fill" },
   },
 });
+
+const rangeGroupClasses = cva(
+  "idsField-group idsDatePicker-group idsDatePicker-rangeGroup",
+  {
+    variants: {
+      rangeLayout: {
+        auto: null,
+        inline: "idsDatePicker-rangeInline",
+        stacked: "idsDatePicker-rangeStacked",
+      },
+    },
+  }
+);
 
 type DateWidgetProps = BaseField & {
   range: boolean;
@@ -83,6 +103,7 @@ type DateWidgetProps = BaseField & {
   inputRef?: React.Ref<HTMLInputElement>;
   endInputRef?: React.Ref<HTMLInputElement>;
   variant?: "default" | "fill";
+  rangeLayout?: "auto" | "inline" | "stacked";
   messages?: Partial<DatePickerMessages>;
 };
 
@@ -121,6 +142,7 @@ function DateWidget({
   inputRef,
   endInputRef,
   variant = "default",
+  rangeLayout = "auto",
   messages,
 }: DateWidgetProps) {
   const locale = useLocale().messages.datePicker;
@@ -383,7 +405,7 @@ function DateWidget({
       >
         {range ? (
           <div
-            className="idsField-group idsDatePicker-group idsDatePicker-rangeGroup"
+            className={rangeGroupClasses({ rangeLayout })}
             role="group"
             aria-labelledby={`${base}-label`}
           >
