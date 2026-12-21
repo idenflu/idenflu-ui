@@ -92,8 +92,9 @@ export function InlineSelectTags({label, placeholder, options, size, disabled, r
 
   const renderTag = (option: SelectOption, index?: number) => {
     const className = index === undefined ? "idsSelect-tagMetric" : "idsSelect-tag";
+    // An unavailable value stays removable so the user can fix a selection the form will not submit.
     const content = (
-      <span className="idsSelect-tagContent">
+      <span className="idsSelect-tagContent" data-unavailable={option.disabled && !disabled ? "" : undefined}>
         {option.icon && <span className="idsSelect-optionIcon" aria-hidden="true">{option.icon}</span>}
         <span className="idsSelect-tagLabel">{option.label}</span>
       </span>
@@ -107,7 +108,7 @@ export function InlineSelectTags({label, placeholder, options, size, disabled, r
         size={size}
         closable
         closeLabel={text.removeOption(option.label)}
-        disabled={index === undefined || disabled || option.disabled}
+        disabled={index === undefined || disabled}
         data-selected-tag-index={index}
         onClose={index === undefined ? undefined : () => onRemove(option.value)}
       >

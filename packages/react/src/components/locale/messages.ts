@@ -127,6 +127,8 @@ export interface SelectMessages {
   retry?: string;
   /** Server search list without results while the search text is empty. */
   searchPrompt?: string;
+  /** Field message for selected values that are disabled, so the form does not submit them. */
+  unavailableSelected?: (labels: readonly string[]) => string;
   selectedGroup: (label: string) => string;
   selectedCount: (label: string, count: number) => string;
   /** Hidden tag counter, such as "+3개". */
@@ -444,6 +446,7 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     searchFailed: "검색 결과를 불러오지 못했습니다.",
     retry: "다시 시도",
     searchPrompt: "검색어를 입력하세요.",
+    unavailableSelected: (labels) => `제출에서 제외된 항목(${labels.join(", ")})`,
     selectedGroup: (label) => `${label} 선택 항목`,
     selectedCount: (label, count) => `${label} 선택 항목 ${count}개`,
     moreTags: (count) => `+${count}개`,
@@ -702,6 +705,7 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     searchFailed: "Couldn't load results.",
     retry: "Try again",
     searchPrompt: "Type to search.",
+    unavailableSelected: (labels) => `Excluded from submission (${labels.join(", ")})`,
     selectedGroup: (label) => `Selected ${label}`,
     selectedCount: (label, count) => `${count} selected in ${label}`,
     moreTags: (count) => `+${count}`,

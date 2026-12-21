@@ -472,6 +472,15 @@
   min-width: 0;
 }
 
+/* A selected value the form will not submit. The strike does not rely on color alone. */
+.idsSelect-value[data-unavailable] {
+  color: var(--text-muted);
+
+  & .idsSelect-valueLabel {
+    text-decoration: line-through;
+  }
+}
+
 .idsSelect-option {
   display: flex;
   align-items: center;

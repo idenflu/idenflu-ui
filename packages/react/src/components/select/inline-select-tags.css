@@ -40,6 +40,15 @@
   color: var(--text-disabled);
 }
 
+/* A selected value the form will not submit. It stays removable, so only the label changes. */
+.idsSelect-tagContent[data-unavailable] {
+  color: var(--text-muted);
+
+  & .idsSelect-tagLabel {
+    text-decoration: line-through;
+  }
+}
+
 .idsSelect-tagContent {
   display: flex;
   align-items: center;

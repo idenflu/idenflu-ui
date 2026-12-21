@@ -107,7 +107,7 @@ interface SelectSearch {
   searchStatus?: "success" | "loading" | "error";
   /** With searchStatus "error", show a retry action in the list. Called with the current search text, which stays in the field. */
   onRetry?: (query: string) => void;
-  /** With searchMode "server", labels and icons for selected values missing from options, such as saved values before the first search. The value still decides the selection. */
+  /** Saved labels and icons for server selections outside the results. A changed disabled flag updates availability, but a label alone cannot re-enable a selection. */
   selectedOptions?: readonly SelectOption[];
 }
 
@@ -231,44 +231,71 @@ const SelectCore = ({
   const resultsPending = status !== "success";
   const retryAvailable =
     status === "error" && Boolean(onRetry) && !disabled && !readOnly;
-  // Options the user chose or saw for each selected value, kept until it is deselected.
+  // The option last shown for each selected value. Its disabled flag is the
+  // latest availability: only a successful result, the user's choice or a
+  // change in saved availability updates it, so a value missing from the results or
+  // stale options shown while loading or after an error never re-enables it.
+  // Saved values stay after deselection because form reset can bring them back.
   const remembered = React.useRef(new Map<string, SelectOption>());
+  // The disabled flag of each saved option as last applied.
+  const savedDisabled = React.useRef(new Set<string>());
   const remember = (items: readonly SelectOption[]) => {
     if (server) for (const item of items) remembered.current.set(item.value, item);
   };
   // A bulk selection may contain every option. Look up each value once per row.
   const selectedSet = new Set(selected);
   const selectedOptions: SelectOption[] = [];
+  const savedByValue = new Map<string, SelectOption>();
   if (server) {
-    // Index once per result set, even when every row is selected. The latest
-    // result takes precedence over an initial label supplied by the app.
-    const byValue = new Map<string, SelectOption>();
-    for (const source of [knownOptions, options]) {
-      for (const option of source ?? []) {
-        if (selectedSet.has(option.value)) byValue.set(option.value, option);
-      }
-    }
+    // Index once per result set, even when every row is selected.
+    const current = new Map<string, SelectOption>();
+    for (const option of knownOptions ?? []) savedByValue.set(option.value, option);
+    for (const option of options)
+      if (selectedSet.has(option.value)) current.set(option.value, option);
     for (const value of selectedSet) {
-      if (value !== "")
-        selectedOptions.push(
-          byValue.get(value) ?? remembered.current.get(value) ?? { value, label: value }
-        );
+      if (value === "") continue;
+      const saved = savedByValue.get(value);
+      const memory = remembered.current.get(value);
+      // Labels: the current results take precedence over the saved and remembered options.
+      const shown = current.get(value) ?? saved ?? memory ?? { value, label: value };
+      // A saved option that newly arrives disabled, or whose flag the app flips, is new
+      // information. One that arrives with only a label keeps what is already known.
+      const savedChange =
+        saved !== undefined && savedDisabled.current.has(value) !== Boolean(saved.disabled);
+      const result = status === "success" ? current.get(value) : undefined;
+      const availability = result ?? (savedChange ? saved : memory) ?? saved;
+      const unavailable = Boolean(availability?.disabled);
+      selectedOptions.push(
+        Boolean(shown.disabled) === unavailable ? shown : { ...shown, disabled: unavailable }
+      );
     }
   } else {
     for (const option of options)
       if (selectedSet.has(option.value)) selectedOptions.push(option);
   }
   useClientLayoutEffect(() => {
-    const memory = remembered.current;
+    const memory = remembered.current,
+      seen = savedDisabled.current;
     if (!server) {
       memory.clear();
+      seen.clear();
       return;
     }
     for (const value of [...memory.keys()])
-      if (!selectedSet.has(value)) memory.delete(value);
+      if (!selectedSet.has(value) && !savedByValue.has(value)) memory.delete(value);
+    for (const value of seen)
+      if (!savedByValue.has(value)) seen.delete(value);
     // Keep labels provided with saved values even if the parent later drops that list.
-    for (const option of selectedOptions) memory.set(option.value, option);
+    for (const option of selectedOptions) {
+      memory.set(option.value, option);
+      if (savedByValue.get(option.value)?.disabled) seen.add(option.value);
+      else seen.delete(option.value);
+    }
   });
+  // Values shown as selected that the form cannot submit. A disabled field submits nothing.
+  const unavailableOptions = disabled
+    ? []
+    : selectedOptions.filter((option) => option.value !== "" && option.disabled);
   const selectedLabels = selectedOptions.map((option) => option.label);
   const labelLimit =
     maxVisibleLabels !== undefined &&
@@ -296,11 +323,17 @@ const SelectCore = ({
     attempted && required && !readOnly && !validSelected.length
   );
   const externalError = hasFieldError(error);
+  // Shown as soon as a selection becomes unavailable, not only after submitting.
+  const unavailableMessage = unavailableOptions.length
+    ? text.unavailableSelected(unavailableOptions.map((option) => option.label))
+    : null;
   const message = externalError
     ? error
     : requiredInvalid
-    ? text.required
-    : null;
+    ? unavailableMessage
+      ? `${text.required} ${unavailableMessage}`
+      : text.required
+    : unavailableMessage;
   const invalid =
     message != null ||
     aria["aria-invalid"] === true ||
@@ -1048,7 +1081,11 @@ const SelectCore = ({
               tabIndex={0}
             >
               {selectedOptions.map((option) => (
-                <li key={option.value} className="idsSelect-value">
+                <li
+                  key={option.value}
+                  className="idsSelect-value"
+                  data-unavailable={option.disabled ? "" : undefined}
+                >
                   {option.icon && (
                     <span className="idsSelect-optionIcon" aria-hidden="true">
                       {option.icon}
