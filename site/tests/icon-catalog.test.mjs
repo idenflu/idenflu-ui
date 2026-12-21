@@ -7,7 +7,7 @@ const ts=requirePackage('typescript');
 const source=await readFile(new URL('../pages/foundations/icons/icon-catalog.ts',import.meta.url),'utf8');
 const javascript=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2020}}).outputText;
 const catalog=await import(`data:text/javascript;base64,${Buffer.from(javascript).toString('base64')}`);
-const {allIconsCategory,fallbackIconCategory,iconCategoryLabels,iconCategoriesOf,iconDescriptions,facilityLogisticsIconGroups,filterIcons}=catalog;
+const {allIconsCategory,fallbackIconCategory,iconCategoryLabels,iconCategoriesOf,iconDescriptions,facilityLogisticsIconGroups,filterIcons,fillIconGroups,fillIconNames,supportsFill}=catalog;
 
 const sprite=await readFile(new URL('../../packages/react/assets/icons/icons.svg',import.meta.url),'utf8');
 const names=[...sprite.matchAll(/<symbol\b[^>]*?\sid="([a-z0-9-]+)"/g)].map(match=>match[1]).sort();
@@ -87,4 +87,21 @@ test('Korean words find equipment and logistics icons while English names and co
   assert.deepEqual(search('forkliftICON'),['forklift']);
   assert.deepEqual(search('agv'),['agv']);
   assert.deepEqual(search('list-','데이터·화면'),['list-checks','list-expand','list-fold']);
+});
+
+test('the Fill comparison lists exactly the Fill drawings and the generated FillIconName type',async()=>{
+  const fillSprite=await readFile(new URL('../../packages/react/assets/icons/icons-fill.svg',import.meta.url),'utf8');
+  const fillSymbols=[...fillSprite.matchAll(/<symbol\b[^>]*?\sid="([a-z0-9-]+)"/g)].map(match=>match[1]).sort();
+  const generated=await readFile(new URL('../../packages/react/src/icons/icon-names.ts',import.meta.url),'utf8');
+  const typed=generated.match(/export type FillIconName = ([^;]+);/)[1].split(' | ').map(value=>JSON.parse(value));
+  assert.equal(fillIconNames.length,22);
+  assert.equal(new Set(fillIconNames).size,22);
+  assert.deepEqual([...fillIconNames].sort(),fillSymbols);
+  assert.deepEqual([...fillIconNames].sort(),typed);
+  assert.deepEqual(fillIconGroups.map(group=>group.names.length),[4,1,5,5,4,3]);
+  // Fill names are a subset of the outline catalog, which keeps its 205 names.
+  for(const name of fillIconNames) assert.ok(names.includes(name),name);
+  assert.equal(names.length,205);
+  for(const name of ['circle-dashed','circle-dot','bell-dot','search']) assert.equal(supportsFill(name),false,name);
+  assert.equal(supportsFill('bookmark'),true);
 });

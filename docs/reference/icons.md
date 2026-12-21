@@ -1,6 +1,6 @@
 # React 아이콘 참조
 
-`icons.svg`의 205개 심볼이 아이콘의 단일 원본입니다. Foundations의 아이콘 목록에서 영문 이름과 개별 컴포넌트 이름을 검색할 수 있고, 설비·물류 아이콘은 ‘지게차’, ‘입고’, ‘무인 운반차’ 같은 한글 용도로도 찾을 수 있습니다.
+`icons.svg`의 205개 심볼이 Outline 아이콘의 원본이고, 그중 22종의 Fill 도형은 `icons-fill.svg`에 있습니다. Foundations의 아이콘 목록에서 영문 이름과 개별 컴포넌트 이름을 검색할 수 있고, 설비·물류 아이콘은 ‘지게차’, ‘입고’, ‘무인 운반차’ 같은 한글 용도로도 찾을 수 있습니다.
 
 ```tsx
 import { Icon } from '@idenflu/idf-ui-react';
@@ -14,9 +14,57 @@ import '@idenflu/idf-ui-react/styles.css';
 
 `Icon`과 개별 아이콘 컴포넌트의 기본 크기는 16px입니다. 숫자 `size`를 전달하면 가로와 세로에 픽셀 단위로 적용합니다. `Icon`은 현재 글자색으로 표시되며 접근성 트리에서 숨겨집니다. 의미를 전달하는 개별 아이콘에는 `label`을 지정하세요. 아이콘만 있는 버튼에는 버튼의 접근 가능한 이름을 지정하세요.
 
-기존 이름과 Filled 아이콘은 최종 목록에서 제거되었습니다. 예를 들어 `add`, `close`, `person`, `microsoft-excel`은 각각 `plus`, `x`, `user`, `excel`로 변경합니다.
+기존 이름과 `-fill` 이름의 Filled 아이콘은 최종 목록에서 제거되었습니다. 예를 들어 `add`, `close`, `person`, `microsoft-excel`은 각각 `plus`, `x`, `user`, `excel`로 변경합니다. 선택·강조 상태의 채운 형태는 아래 [Outline과 Fill](#outline과-fill)의 `variant`를 사용합니다.
 
 아이콘 원본을 수정한 후 패키지 디렉터리에서 `npm run generate:icons`를 실행하고 `npm run check:icons`로 생성 결과를 확인합니다. 생성된 컴포넌트와 마스크 CSS, 이름 타입은 직접 수정하지 않습니다. 형태 기준은 [아이콘 디자인 원칙](icon-design-principles.md)을 참고합니다.
+
+## Outline과 Fill
+
+기본 상태에는 Outline을, 선택하거나 강조할 때 같은 이름의 Fill을 사용합니다. `variant`를 생략하면 지금처럼 Outline으로 표시되므로 기존 코드는 바꿀 필요가 없습니다. 크기, 글자색 상속, 접근성 트리에서 숨기는 동작도 두 형태가 같습니다.
+
+```tsx
+import { useState } from 'react';
+import { Icon, IconButton } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
+
+export function BookmarkToggle() {
+  const [bookmarked, setBookmarked] = useState(false);
+  return (
+    <IconButton
+      label="북마크"
+      aria-pressed={bookmarked}
+      onClick={() => setBookmarked(value => !value)}
+    >
+      <Icon name="bookmark" variant={bookmarked ? 'fill' : 'outline'} />
+    </IconButton>
+  );
+}
+```
+
+Fill 도형은 다음 22종에서 제공하며 공개 타입 `FillIconName`과 같습니다.
+
+| 용도 | 이름 | Fill을 쓰는 경우 |
+| --- | --- | --- |
+| 선택 토글 | `bookmark`, `star`, `heart`, `pin` | 북마크 저장, 즐겨찾기 등록, 좋아요 선택, 항목 고정 |
+| 필터 적용 | `filter` | 필터 조건이 하나 이상 적용된 상태 |
+| 홈·프로젝트 메뉴 | `home`, `dashboard`, `grid`, `folder`, `clock` | 홈·대시보드나 프로젝트 목록에서 현재 메뉴 |
+| 일정·관리 메뉴 | `calendar`, `user`, `shield-check`, `settings`, `bell` | 점검 일정, 멤버, 권한, 설정, 알림 중 현재 위치 |
+| 결과·안내 | `info`, `check-circle`, `warning`, `x-circle` | 안내, 성공, 주의, 오류를 문구와 함께 강조 |
+| 작업 상태 | `pause-circle`, `minus-circle`, `ban` | 보류, 비활성, 차단을 문구와 함께 강조 |
+
+- 메뉴에서는 현재 위치의 항목에만 Fill을 사용합니다. 알림 메뉴의 선택은 `bell`의 Fill로, 읽지 않은 알림은 `bell-dot`으로 구분합니다.
+- 상태를 강조할 때는 상태 문구를 함께 표시합니다. 대기의 `circle-dashed`와 진행·검토 중의 `circle-dot`은 점선과 점이 구분되도록 Outline을 유지합니다. Alert·Toast·Badge와 기존 메뉴의 기본 아이콘은 Outline 그대로입니다.
+- 화살표·편집·정렬 같은 일반 동작과 설비·물류 아이콘은 Fill을 제공하지 않습니다.
+- 토글 버튼의 이름은 상태와 관계없이 같게 두고 `aria-pressed`로 선택 상태를 전달합니다. 아이콘의 형태는 시각적 보조 수단입니다.
+
+### 지원하지 않는 이름
+
+- JSX에 이름을 직접 쓰면 Fill이 없는 이름의 `variant="fill"`은 타입 오류입니다. 예를 들어 `<Icon name="search" variant="fill" />`은 컴파일되지 않습니다.
+- `IconName` 타입의 변수처럼 범위가 넓은 이름이나 JavaScript에서 Fill이 없는 이름에 `fill`을 전달하면 오류 없이 Outline으로 표시합니다. 항상 Fill로 표시해야 하는 값은 `FillIconName`으로 좁혀 사용하세요.
+- `IconProps`는 기존처럼 확장할 수 있는 interface입니다. `IconProps<'search'>`처럼 이름을 지정하면 그 이름에서 허용하는 `variant`만 받습니다.
+- Fill은 name 기반 `Icon`에서 제공합니다. `@idenflu/idf-ui-react/icons`의 개별 컴포넌트는 Outline만 제공합니다.
+
+Fill 도형의 원본은 `assets/icons/icons-fill.svg`입니다. 심볼 `id`는 Outline 이름과 같아야 하며, 생성기는 Outline에 없는 이름이나 허용하지 않는 요소·속성을 거부합니다. 생성 결과는 `FillIconName` 타입과 `.idsIcon-fill.icon-<이름>` 마스크 CSS입니다. Foundations 아이콘 목록의 형태 선택과 ‘Outline과 Fill 22종’ 섹션에서 16px·24px, 라이트·다크 테마의 두 형태를 비교할 수 있습니다.
 
 알림 상태에는 기존 `bell` 외에 `bell-dot`, `bell-check`를 사용할 수 있습니다.
 

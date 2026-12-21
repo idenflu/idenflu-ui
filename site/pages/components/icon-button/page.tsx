@@ -25,9 +25,9 @@ export function IconButtonDemos() {
       <p role="status" className="component-helper">{feedback}</p>
       <CodeBlock code={sizeCode} language="tsx" copy aria-label="아이콘 전용 버튼 예제 코드" />
     </Section>
-    <Section id="icon-button-states" title="툴팁과 선택 상태" description="북마크를 전환하거나 자세히 보기를 펼칠 수 있습니다. 비활성 버튼과 ref로 포커스를 이동하는 동작도 확인할 수 있습니다.">
+    <Section id="icon-button-states" title="툴팁과 선택 상태" description="북마크를 저장하면 아이콘이 Fill로 채워지고 해제하거나 초기화하면 Outline으로 돌아옵니다. 자세히 보기를 펼칠 수 있습니다. 비활성 버튼과 ref로 포커스를 이동하는 동작도 확인할 수 있습니다.">
       <div className="site-row">
-        <IconButton ref={bookmarkRef} label="북마크" variant="outline" aria-pressed={bookmarked} onClick={() => setBookmarked(value => !value)}><Icon name="bookmark" /></IconButton>
+        <IconButton ref={bookmarkRef} label="북마크" variant="outline" aria-pressed={bookmarked} onClick={() => setBookmarked(value => !value)}><Icon name="bookmark" variant={bookmarked ? 'fill' : 'outline'} /></IconButton>
         <IconButton label="북마크 초기화" tooltip={<span>저장한 북마크를 해제합니다.</span>} onClick={() => setBookmarked(false)}><Icon name="rotate" /></IconButton>
         <IconButton label="자세히 보기" aria-expanded={details} aria-controls={detailsId} onClick={() => setDetails(value => !value)}><Icon name="info" /></IconButton>
         <IconButton label="삭제할 항목 없음" disabled><Icon name="trash" /></IconButton>
@@ -85,7 +85,8 @@ export function BookmarkActions() {
       <IconButton ref={bookmarkRef} label="북마크"
         variant="outline" aria-pressed={bookmarked}
         onClick={() => setBookmarked(value => !value)}>
-        <Icon name="bookmark" />
+        {/* 저장하면 Fill, 해제하면 Outline으로 바뀝니다. 버튼 이름은 '북마크'로 유지합니다. */}
+        <Icon name="bookmark" variant={bookmarked ? 'fill' : 'outline'} />
       </IconButton>
       <IconButton label="북마크 초기화" tooltip={<span>저장한 북마크를 해제합니다.</span>}
         onClick={() => setBookmarked(false)}>

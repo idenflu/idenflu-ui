@@ -1,11 +1,14 @@
 # 아이콘 확장 근거
 
-현재는 `icons.svg`를 단일 원본으로 하는 **Outline 205종**을 제공합니다.
-Filled와 기존 별칭은 제공하지 않습니다. 현재 사용법과 이름 정책은
+**Outline 205종**의 원본은 `icons.svg`입니다. 그중 **22종**은
+`icons-fill.svg`에 Fill 전용 도형이 있습니다. 같은 이름으로
+`<Icon name="bookmark" variant="fill" />`처럼 사용합니다.
+개별 아이콘 컴포넌트는 Outline만 지원하며, 이전 `-fill` 이름과 별칭은 제공하지 않습니다.
+현재 사용법과 이름 정책은
 [아이콘 참조](../reference/icons.md), 형태 기준은
 [아이콘 디자인 원칙](../reference/icon-design-principles.md)을 따릅니다.
 아래 2026-11-02·04 조사 내용은 당시의 선정 근거를 보존한 기록이며,
-Filled·별칭·선 끝 처리에 대한 설명도 당시 정책입니다.
+`-fill` 이름의 Filled·별칭·선 끝 처리에 대한 설명도 당시 정책입니다.
 
 조사일: 2026-11-02. MUI·Material Symbols·Ant Design·Heroicons·Lucide의 공식 문서와 카탈로그를 비교했다. 아래 선정은 여러 라이브러리에 반복해서 등장하는 개념과 이 스튜디오의 탐색·폼·데이터·커머스 용도를 기준으로 한다. 다운로드 수나 실제 제품 사용 빈도의 순위를 측정한 결과는 아니다.
 

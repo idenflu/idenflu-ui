@@ -12,6 +12,7 @@ import {
   iconCategoriesOf,
   iconCategoryLabels,
   iconDescriptions,
+  supportsFill,
 } from "./icon-catalog";
 
 const iconUsage = `import { useState } from 'react';
@@ -20,6 +21,7 @@ import '@idenflu/idf-ui-react/styles.css';
 
 export function IconExample() {
   const [pinned, setPinned] = useState(false);
+  const [bookmarked, setBookmarked] = useState(false);
   return <>
     <Button><Icon name="save" />저장</Button>
     <Button variant="outline"><Icon name="excel" />Excel 내보내기</Button>
@@ -38,7 +40,10 @@ export function IconExample() {
       <Icon name="columns" size={20} />
       <span>표시 열</span>
     </div>
-    <Button variant="default" aria-pressed="true"><Icon name="bookmark" />북마크</Button>
+    <Button variant={bookmarked ? 'default' : 'outline'} aria-pressed={bookmarked}
+      onClick={() => setBookmarked(value => !value)}>
+      <Icon name="bookmark" variant={bookmarked ? 'fill' : 'outline'} />북마크
+    </Button>
     <TextField label="프로젝트 검색" prefix={<Icon name="search" />} prefixDecorative />
   </>;
 }`;
@@ -71,8 +76,11 @@ function FoundationIcons() {
   const [query, setQuery] = React.useState("");
   const [category, setCategory] = React.useState(allIconsCategory);
   const [size, setSize] = React.useState("24");
+  const [form, setForm] = React.useState<"outline" | "fill">("outline");
   const [selected, setSelected] = React.useState<string | null>(null);
-  const visible = filterIcons(componentIcons, category, query);
+  // Fill shows only the names with a Fill drawing, so no card falls back to the outline.
+  const listed = form === "fill" ? componentIcons.filter((item) => supportsFill(item.name)) : componentIcons;
+  const visible = filterIcons(listed, category, query);
   const chosen = componentIcons.find((item) => item.name === selected);
   const chosenDescription = chosen && iconDescriptions[chosen.name as IconName];
   return (
@@ -93,6 +101,15 @@ function FoundationIcons() {
             value: String(value),
             label: `${value}px`,
           }))}
+        />
+        <Segmented
+          label="아이콘 형태"
+          value={form}
+          onValueChange={(value) => setForm(value === "fill" ? "fill" : "outline")}
+          options={[
+            { value: "outline", label: "Outline" },
+            { value: "fill", label: "Fill" },
+          ]}
         />
       </div>
       <div
@@ -118,7 +135,7 @@ function FoundationIcons() {
         })}
       </div>
       <p className="component-helper" role="status">
-        전체 {componentIcons.length}개 중 {visible.length}개 · 아이콘을 선택하면
+        {form === "fill" ? `Fill 지원 ${listed.length}개` : `전체 ${listed.length}개`} 중 {visible.length}개 · 아이콘을 선택하면
         사용 코드를 확인할 수 있습니다.
       </p>
       <Dialog
@@ -133,7 +150,14 @@ function FoundationIcons() {
         {chosen && (
           <div className="site-icon-detail">
             <div className="site-row">
-              <Icon name={chosen.name as IconName} size={Number(size)} />
+              {supportsFill(chosen.name) ? (
+                <span className="site-icon-variant-pair" role="group" aria-label={`${chosen.name} Outline과 Fill 비교`}>
+                  <Icon name={chosen.name} size={Number(size)} />
+                  <Icon name={chosen.name} variant="fill" size={Number(size)} />
+                </span>
+              ) : (
+                <Icon name={chosen.name as IconName} size={Number(size)} />
+              )}
               <strong>{chosen.name}</strong>
               {chosenDescription && <span>{chosenDescription.label}</span>}
               <Button
@@ -145,11 +169,12 @@ function FoundationIcons() {
               </Button>
             </div>
             <p className="site-caption">
-              분류: {iconCategoriesOf(chosen.name).join(", ")}
+              분류: {iconCategoriesOf(chosen.name).join(", ")} · 형태:{" "}
+              {supportsFill(chosen.name) ? "Outline, Fill" : "Outline"}
             </p>
             <CodeContent
               key={chosen.name}
-              code={`import { Icon } from '@idenflu/idf-ui-react';\nimport { ${chosen.component} } from '@idenflu/idf-ui-react/icons';\n\n<${chosen.component} size={${size}} />\n// name으로 사용\n<Icon name="${chosen.name}" size={${size}} />${chosenDescription ? `\n// 아이콘만으로 의미를 전달할 때\n<${chosen.component} size={${size}} label="${chosenDescription.label}" />` : ""}`}
+              code={`import { Icon } from '@idenflu/idf-ui-react';\nimport { ${chosen.component} } from '@idenflu/idf-ui-react/icons';\n\n<${chosen.component} size={${size}} />\n// name으로 사용\n<Icon name="${chosen.name}" size={${size}} />${supportsFill(chosen.name) ? `\n// 선택하거나 강조할 때\n<Icon name="${chosen.name}" variant="fill" size={${size}} />` : ""}${chosenDescription ? `\n// 아이콘만으로 의미를 전달할 때\n<${chosen.component} size={${size}} label="${chosenDescription.label}" />` : ""}`}
             />
           </div>
         )}
@@ -165,7 +190,11 @@ function FoundationIcons() {
                 aria-pressed={selected === name}
                 onClick={() => setSelected(name)}
               >
-                <Icon name={name as IconName} size={Number(size)} />
+                {form === "fill" && supportsFill(name) ? (
+                  <Icon name={name} variant="fill" size={Number(size)} />
+                ) : (
+                  <Icon name={name as IconName} size={Number(size)} />
+                )}
                 <span>{name}</span>
                 <small>{component}</small>
                 {iconDescriptions[name as IconName] && (
@@ -184,6 +213,7 @@ function FoundationIcons() {
             onClick={() => {
               setQuery("");
               setCategory("전체");
+              setForm("outline");
             }}
           >
             검색 초기화
@@ -198,14 +228,14 @@ export function IconsPage() {
     <>
       <Section
         title="아이콘 목록"
-        description="영문 이름, 컴포넌트 이름 또는 지게차·입고 같은 한글 용도로 찾아보세요. 설비와 물류에 함께 쓰는 아이콘은 두 분류에서 모두 표시하고, 전체 목록에서는 한 번만 표시합니다."
+        description="영문 이름, 컴포넌트 이름 또는 지게차·입고 같은 한글 용도로 찾아보세요. 설비와 물류에 함께 쓰는 아이콘은 두 분류에서 모두 표시하고, 전체 목록에서는 한 번만 표시합니다. 형태를 Fill로 바꾸면 Fill 도형을 제공하는 22종만 표시합니다."
       >
         <FoundationIcons />
       </Section>
       <IconDemos />
       <Section
         title="React 사용 예시"
-        description="name 기반 Icon과 개별 아이콘 컴포넌트를 사용할 수 있습니다."
+        description="name 기반 Icon과 개별 아이콘 컴포넌트를 사용할 수 있습니다. Fill 형태는 Icon의 variant로 선택합니다."
       >
         <h3>Icon</h3>
         <CodeContent code={iconUsage} label="Icon 사용 예시 코드" />

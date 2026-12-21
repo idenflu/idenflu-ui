@@ -1045,6 +1045,11 @@
   justify-items: start;
   gap: var(--space-02);
 }
+.site-icon-variant-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-02);
+}
 .site-icon-pair small {
   color: var(--text-secondary);
   font-size: var(--font-size-caption);

@@ -1,4 +1,4 @@
-import type { IconName } from "@idenflu/idf-ui-react";
+import type { FillIconName, IconName } from "@idenflu/idf-ui-react";
 
 /**
  * Catalog metadata for the Foundations icon list.
@@ -217,6 +217,30 @@ export const facilityLogisticsIconGroups: readonly FacilityLogisticsIconGroup[] 
     names: ["emergency-stop", "preventive-maintenance", "fault", "vibration", "pressure"],
   },
 ];
+
+export interface FillIconGroup {
+  id: string;
+  label: string;
+  usage: string;
+  names: readonly FillIconName[];
+}
+
+/** The 22 icons with a Fill drawing, grouped by the state that uses Fill. */
+export const fillIconGroups: readonly FillIconGroup[] = [
+  { id: "toggles", label: "선택 토글", usage: "북마크 저장, 즐겨찾기 등록, 좋아요 선택, 항목 고정", names: ["bookmark", "star", "heart", "pin"] },
+  { id: "filter", label: "필터 적용", usage: "필터 조건이 하나 이상 적용된 상태", names: ["filter"] },
+  { id: "project-menu", label: "홈·프로젝트 메뉴", usage: "홈·대시보드나 프로젝트 목록에서 현재 메뉴", names: ["home", "dashboard", "grid", "folder", "clock"] },
+  { id: "admin-menu", label: "일정·관리 메뉴", usage: "점검 일정, 멤버, 권한, 설정, 알림 중 현재 위치", names: ["calendar", "user", "shield-check", "settings", "bell"] },
+  { id: "results", label: "결과·안내", usage: "안내, 성공, 주의, 오류를 문구와 함께 강조", names: ["info", "check-circle", "warning", "x-circle"] },
+  { id: "work-states", label: "작업 상태", usage: "보류, 비활성, 차단을 문구와 함께 강조", names: ["pause-circle", "minus-circle", "ban"] },
+];
+
+export const fillIconNames: readonly FillIconName[] = fillIconGroups.flatMap((group) => group.names);
+
+/** Whether the name has a Fill drawing, so `<Icon variant="fill">` can be used with it. */
+export function supportsFill(name: string): name is FillIconName {
+  return (fillIconNames as readonly string[]).includes(name);
+}
 
 /** Every category an icon belongs to, in the filter order. */
 export function iconCategoriesOf(name: string): string[] {
