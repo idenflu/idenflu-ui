@@ -72,7 +72,7 @@ export function TabsDemos() {
       </Section>
       <Section
         title="가로 스크롤 탭"
-        description="탭 목록의 너비를 초과하면 가로로 스크롤할 수 있습니다. 트랙패드나 터치로 이동하거나 방향키 및 Home·End 키로 탭을 선택해 보세요. 스크롤바는 표시하지 않으며 선택된 탭은 자동으로 보이는 위치로 이동합니다."
+        description="탭 목록의 너비를 초과하면 가로로 스크롤할 수 있습니다. 트랙패드나 터치로 이동하거나 방향키 및 Home·End 키로 탭을 선택해 보세요. 스크롤바는 표시하지 않으며 선택된 탭은 자동으로 보이는 위치로 이동합니다. 탭이 넘칠 때만 목록 끝에 전체 탭 버튼이 나타나고, 현재 탭이 표시된 목록에서 화면 밖의 ‘활동 기록’ 같은 탭을 바로 선택할 수 있습니다. 화면을 넓히거나 글자 크기를 줄여 모든 탭이 보이면 버튼은 사라집니다."
       >
         <Tabs
           className="site-tabs-overflow"
@@ -353,6 +353,11 @@ export function TabsDemos() {
             사용할 수 없는 탭은 disabled로 남겨 위치를 유지합니다. 사용자가
             열고 닫는 작업 탭만 closable과 onClose를 지정합니다.
           </li>
+          <li>
+            가로 탭이 넘치면 전체 탭 버튼을 기본으로 제공합니다. 앱에서 이미
+            넘친 탭 메뉴를 만들었다면 .idsTabs-allTabs를 숨겨 같은 기능이
+            두 번 보이지 않게 합니다. 숨기면 탭 목록의 여백도 함께 사라집니다.
+          </li>
         </ul>
       </Section>
       <APIReference />
@@ -407,6 +412,7 @@ const items: TabOption[] = labels.map((label, index) => ({
 }));
 
 export function ScrollableTabsExample() {
+  // 탭이 넘칠 때만 목록 끝에 '전체 탭' 버튼이 나타납니다. 별도 속성은 없습니다.
   return (
     <Box width="100%" minWidth={0}>
       <Tabs label="가로 스크롤 탭 예제" items={items} />

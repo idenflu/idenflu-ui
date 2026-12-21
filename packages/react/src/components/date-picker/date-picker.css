@@ -102,7 +102,8 @@
   }
 }
 
-.idsDatePicker-rangeLabel {
+.idsDatePicker-rangeLabel,
+.idsDatePicker-heading {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -118,7 +119,9 @@
 }
 
 .idsDatePicker-popup {
+  box-sizing: border-box;
   position: absolute;
+  max-width: var(--popup-available-width, calc(100vw - 24px));
   top: calc(100% + 6px);
   left: 0;
   z-index: var(--z-dropdown);
@@ -145,25 +148,72 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: var(--space-03);
+}
 
-  & > strong {
-    font-weight: var(--font-weight-semibold);
+/* 단독 달력은 일곱 칸을 기준으로 폭을 정하고, 일시 달력은 패널의 너비에 맞춘다. */
+.idsDatePicker-popup > .idsDatePicker-grid {
+  width: calc(var(--control-height) * 7);
+  max-width: 100%;
+}
+.idsDatePicker-title {
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: center;
+  width: 0;
+}
+
+.idsDatePicker-titleButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-01);
+  min-width: 0;
+  height: var(--control-height);
+  padding-inline: var(--space-01);
+  border: 0;
+  background: var(--surface-raised);
+  color: var(--text);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+
+  & > span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  & > .idsIcon-root {
+    transition: rotate var(--motion-fast) var(--motion-easing);
+  }
+
+  &[aria-expanded="true"] > .idsIcon-root {
+    rotate: 180deg;
+  }
+
+  &:hover {
+    background: var(--surface-hover);
   }
 }
 
 .idsDatePicker-navigation {
   display: grid;
   place-items: center;
-  width: var(--control-height);
+  width: min(var(--control-height), 14%);
   height: var(--control-height);
-  padding: calc(var(--space-unit) * 2.5);
+  padding: 0;
   border: 0;
   background: var(--surface-raised);
   /* Without color-scheme, native buttons fall back to the browser's black ButtonText. */
   color: var(--text);
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: var(--surface-hover);
+  }
+
+  /* 이동할 달·해·12년에 선택할 수 있는 날짜가 없습니다. */
+  &:disabled {
+    color: var(--text-disabled);
+    cursor: not-allowed;
   }
 }
 
@@ -181,7 +231,8 @@
 }
 
 .idsDatePicker-day {
-  width: var(--control-height);
+  width: min(100%, var(--control-height));
+  padding: 0;
   height: var(--control-height);
   border: 0;
   background: var(--surface-raised);
@@ -192,6 +243,7 @@
   /* 일반 날짜만 호버 배경을 바꿉니다. 선택일과 기간 채움은 아래에서 각자의 호버 색을 정합니다. */
   &:hover:not(
       :disabled,
+      [aria-disabled="true"],
       [aria-pressed="true"],
       [data-in-range],
       [data-preview-range],
@@ -200,7 +252,12 @@
     background: var(--surface-hover);
   }
 
-  &:disabled {
+  /*
+   * 범위 밖 날짜는 disabled, 앱이 막은 휴무일·마감일은 aria-disabled입니다.
+   * 휴무일은 포커스를 받아 한 달 전체가 막혀도 키보드로 다른 달로 이동할 수 있고,
+   * 보이는 모습은 비활성 날짜와 같습니다.
+   */
+  &:is(:disabled, [aria-disabled="true"]) {
     color: var(--text-disabled);
     cursor: not-allowed;
   }
@@ -225,7 +282,7 @@
     background: var(--primary);
     color: var(--text-on-color);
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled, [aria-disabled="true"]) {
       background: var(--primary-hover);
     }
 
@@ -240,8 +297,62 @@
   }
 }
 
+/* 연도·월 목록은 요일 격자를 같은 너비의 3열 4행으로 바꿉니다. */
+.idsDatePicker-grid[data-view] {
+  display: grid;
+  gap: var(--space-01);
+}
+
+.idsDatePicker-cellRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-01);
+
+  /* 날짜 화면에 표시 중인 연도·월은 선택일과 같은 채움으로 표시합니다. */
+  & > [aria-selected="true"] > .idsDatePicker-cell {
+    background: var(--primary);
+    color: var(--text-on-color);
+    box-shadow: none;
+
+    &:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 3px var(--canvas);
+    }
+  }
+}
+
+.idsDatePicker-cell {
+  width: 100%;
+  height: calc(var(--control-height) * 1.5);
+  padding-inline: var(--space-01);
+  border: 0;
+  background: var(--surface-raised);
+  color: var(--text);
+  font: inherit;
+  line-height: var(--line-height-control);
+  overflow-wrap: anywhere;
+
+  &:hover:not(:disabled) {
+    background: var(--surface-hover);
+  }
+
+  &:disabled {
+    color: var(--text-disabled);
+    cursor: not-allowed;
+  }
+
+  &[aria-current="date"] {
+    box-shadow: inset 0 0 0 1px var(--control-border);
+  }
+}
+
 .idsDatePicker-day,
-.idsDatePicker-navigation {
+.idsDatePicker-navigation,
+.idsDatePicker-titleButton,
+.idsDatePicker-cell {
   &:focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: -2px;

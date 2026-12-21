@@ -52,6 +52,16 @@
   }
 }
 
+/* maxFiles·maxTotalSizeBytes 사용량. 끌어다 놓는 동안에도 한도를 보도록 버튼 아래 줄에 둡니다. */
+.idsFileUpload-usage {
+  grid-row: 2;
+  margin: var(--space-02) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  font-variant-numeric: tabular-nums;
+}
+
 .idsFileUpload-trigger {
   grid-area: 1 / 1;
   position: relative;

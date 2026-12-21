@@ -97,7 +97,14 @@ test('closable tabs expose one named close button per tab outside the tablist be
 
   const tab = name => list.getByRole('tab', {name, exact:true});
   const close = name => horizontal.getByRole('button', {name:`${name} 탭 닫기`, exact:true});
+  // The all-tabs trigger reserves the end of the row. Bring the target tab
+  // fully into the remaining space before checking its independent close layer.
+  const reveal = async name => {
+    await tab(name).evaluate(node => node.scrollIntoView({inline:'nearest', block:'nearest', behavior:'instant'}));
+    await expect.poll(() => geometry(tab(name), close(name))).toMatchObject({insideTab:true, hit:true});
+  };
   for (const name of ['작성 중', '검토 대기']) {
+    await reveal(name);
     const box = await geometry(tab(name), close(name));
     expect(box.insideTab, `${name} close sits on its tab`).toBe(true);
     expect(box.hit, `${name} close receives the pointer`).toBe(true);
@@ -143,7 +150,7 @@ test('closable tabs expose one named close button per tab outside the tablist be
 
   // Closing an inactive tab keeps the current screen; closing the selected one moves focus to its neighbour.
   await tab('작성 중').focus();
-  await aligned('검토 대기');
+  await reveal('검토 대기');
   const activate = locator => isMobile ? locator.tap() : locator.click();
   await activate(close('검토 대기'));
   expect(await page.evaluate(() => window.closedTabs)).toEqual(['열린 작업:검토 대기']);
@@ -166,7 +173,9 @@ test('closable tabs expose one named close button per tab outside the tablist be
   await expect(list.getByRole('tab', {selected:true})).toBeFocused();
   expect(await page.evaluate(() => window.closedTabs)).toEqual(['열린 작업:검토 대기', '열린 작업:작성 중', '열린 작업:배포 기록']);
   expect(await ownedRoles(list)).toEqual(Array(labels.length - 3).fill('tab'));
-  // The close buttons never join the tab order: Tab leaves the tablist for the panel.
+  // The overflow trigger is the only Tab stop between the tablist and its panel.
+  await page.keyboard.press('Tab');
+  await expect(horizontal.getByRole('button', {name:'전체 탭', exact:true})).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(horizontal.getByRole('tabpanel')).toBeFocused();
 

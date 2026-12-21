@@ -11,14 +11,23 @@ function validDate(text:string) {
 }
 
 const bookingLabels = {date:'날짜', attendees:'참석 인원', format:'참석 방식'};
-// Dates the mock server reports as fully booked.
 const bookedDates = ['2026-12-24', '2026-12-31'];
+const isBooked = (date:string) => bookedDates.includes(date);
+const bookedDuringSubmit = '2026-12-30';
+const bookedMessage = '예약이 마감된 날짜입니다. 다른 날짜를 선택해주세요.';
+
+function dateIssue(date:string) {
+  if (!date) return '예약 날짜를 입력해주세요.';
+  if (!validDate(date)) return '올바른 날짜를 입력해주세요.';
+  return isBooked(date) ? bookedMessage : '';
+}
 
 /** Stands in for the API. A fully booked date is a field error; a failed save belongs to the whole form. */
 async function saveBooking(data:FormData, outcome:ServerOutcome, signal:AbortSignal):Promise<SubmitResult> {
   await wait(400, signal);
   if (outcome === 'failure') return {formError:'일시적인 서버 오류입니다. 입력한 내용은 그대로 두었으니 다시 제출해주세요.'};
-  if (bookedDates.includes(textValue(data,'date'))) return {fieldErrors:{date:'예약이 마감된 날짜입니다. 다른 날짜를 선택해주세요.'}};
+  const date = textValue(data,'date');
+  if (isBooked(date) || date === bookedDuringSubmit) return {fieldErrors:{date:bookedMessage}};
   return {};
 }
 
@@ -26,16 +35,16 @@ export function BookingPattern() {
   const [outcome,setOutcome] = React.useState<ServerOutcome>('success');
   const form = useServerForm({
     labels:bookingLabels,
-    validate:data => ({date:!textValue(data,'date') ? '예약 날짜를 입력해주세요.' : validDate(textValue(data,'date')) ? '' : '올바른 날짜를 입력해주세요.', attendees:integerIssue(textValue(data,'attendees'),1n,20n,true), format:data.get('format') ? '' : '참석 방식을 선택해주세요.'}),
+    validate:data => ({date:dateIssue(textValue(data,'date')), attendees:integerIssue(textValue(data,'attendees'),1n,20n,true), format:data.get('format') ? '' : '참석 방식을 선택해주세요.'}),
     submit:(data,signal) => saveBooking(data,outcome,signal),
     success:'입력 내용을 확인했습니다.',
   });
   return <Section title="미팅 예약" description="날짜와 참석 정보를 선택하세요. 제출에 실패하면 오류 요약의 링크로 해당 입력이나 참석 방식의 선택지로 이동할 수 있습니다.">
-    <ServerResponseChoice value={outcome} onValueChange={setOutcome}>모의 서버는 {bookedDates.join(', ')}을 예약이 마감된 날짜로 처리합니다. 저장 실패를 고르면 특정 입력이 아닌 폼 전체의 오류로 응답합니다.</ServerResponseChoice>
+    <ServerResponseChoice value={outcome} onValueChange={setOutcome}>{bookedDates.join(', ')}은 이미 마감되어 선택할 수 없습니다. {bookedDuringSubmit}은 제출 직전에 마감된 경우입니다. 저장 실패를 고르면 폼 전체에 오류가 표시됩니다.</ServerResponseChoice>
     <form {...form.props}>
     <ErrorSummary items={form.summary} onSelect={form.focusField} />
     <fieldset className="form-example-group"><legend>일정</legend><Grid columns={{base:1,sm:2}} gap={20} columnGap={24} className="form-pattern-grid">
-      <DatePicker label="날짜" name="date" required helperText="YYYY-MM-DD 또는 숫자 8자리로 입력해주세요." error={form.errors.date || undefined} onValueChange={form.afterChange} />
+      <DatePicker label="날짜" name="date" required isDateDisabled={isBooked} helperText="YYYY-MM-DD 또는 숫자 8자리로 입력해주세요." error={form.errors.date || undefined} onValueChange={form.afterChange} />
       <Select label="시작 시간" name="time" defaultValue="1000" options={[{value:'0900',label:'오전 9:00'},{value:'1000',label:'오전 10:00'},{value:'1400',label:'오후 2:00'},{value:'1600',label:'오후 4:00'}]} onValueChange={form.clearResult} />
       <Select label="미팅 길이" name="duration" defaultValue="60" options={[{value:'30',label:'30분'},{value:'60',label:'1시간'},{value:'90',label:'1시간 30분'}]} onValueChange={form.clearResult} />
       <NumberField label="참석 인원" name="attendees" required defaultValue="1" min="1" max="20" unit="명" error={form.errors.attendees || undefined} onValueChange={form.afterChange} />

@@ -12,6 +12,7 @@ const displayValue = (value: string | null) => value ? value.replace('T', ' ') :
 export function DateTimeDemos() {
   const [value, setValue] = React.useState<string | null>('2026-11-12T14:30');
   const [range, setRange] = React.useState<readonly [string | null, string | null]>(['2026-11-12T09:00', '2026-11-12T17:30']);
+  const [history, setHistory] = React.useState<string | null>('2026-11-12T14:30');
 
   return <>
     <Section title="날짜와 시간 선택" description="달력과 시·분 목록에서 값을 고른 뒤 확인합니다. 취소하면 확정된 값은 유지됩니다.">
@@ -72,6 +73,33 @@ export function DateTimeDemos() {
   defaultValue={["2026-11-12T14:30", "2026-11-16T18:00"]}
   minuteStep={15}
 />`} language="tsx" copy aria-label="날짜·시간 범위 코드" />
+    </Section>
+
+    {/* Unnumbered so the generated addresses of the following sections stay the same. */}
+    <Section id="datetime-jump" numbered={false} title="연도와 월로 바로 이동" description="달력 제목의 연도·월 버튼으로 3열 4행의 연도·월 목록을 열어 먼 날짜로 이동합니다. 탐색하는 동안 고른 시·분과 범위의 현재 단계는 유지되고, 확인을 눌러야 값이 반영됩니다. 취소하면 확정된 값은 그대로입니다.">
+      <div className="site-stack" style={{ maxWidth: 720 }}>
+        <DateTimePicker id="datetime-jump-single" label="작업 이력 일시" value={history} onValueChange={setHistory} min="2022-01-01T00:00" max="2026-12-31T23:45" minuteStep={15} helperText="2022–2026년 안에서 선택합니다. 고를 수 있는 날짜가 없는 연도·월은 비활성화합니다." />
+        <p role="status" aria-label="바로 이동 확정 일시" className="site-caption">바로 이동 후 확정값 {displayValue(history)}</p>
+        <DateTimeRangePicker id="datetime-jump-range" label="장기 예약" startLabel="장기 예약 시작 일시" endLabel="장기 예약 종료 일시" defaultValue={['2026-11-12T09:00', '2026-11-12T18:00']} minuteStep={30} helperText="종료 단계에서 다음 해의 월로 바로 이동해 종료 일시를 고를 수 있습니다." />
+      </div>
+      <CodeBlock code={`const [history, setHistory] = useState<DateTimeValue>("2026-11-12T14:30");
+
+{/* 연도·월 버튼은 기본으로 제공되며 확인 전에는 값이 바뀌지 않습니다. */}
+<DateTimePicker
+  label="작업 이력 일시"
+  value={history}
+  onValueChange={setHistory}
+  min="2022-01-01T00:00"
+  max="2026-12-31T23:45"
+  minuteStep={15}
+/>
+<DateTimeRangePicker
+  label="장기 예약"
+  startLabel="장기 예약 시작 일시"
+  endLabel="장기 예약 종료 일시"
+  defaultValue={["2026-11-12T09:00", "2026-11-12T18:00"]}
+  minuteStep={30}
+/>`} language="tsx" copy aria-label="연도와 월로 바로 이동 코드" />
     </Section>
 
     <Section title="선택 범위와 시간 단위" description="날짜뿐 아니라 같은 날의 시작·종료 시간까지 제한합니다. 허용되지 않는 값은 입력해도 확정되지 않습니다.">
@@ -157,9 +185,11 @@ export function DateTimeDemos() {
         ['← / → · ↑ / ↓','달력 날짜','하루·한 주','하루 또는 한 주 단위로 이동하며 min·max 범위 안으로 제한합니다.'],
         ['Home / End','달력 날짜','주 처음·끝','일요일 또는 토요일로 이동합니다.'],
         ['PageUp / PageDown · Shift','달력 날짜','월·연도 이동','한 달씩 이동하며 Shift와 함께 누르면 1년씩 이동합니다.'],
+        ['Enter / Space','연도·월 버튼·항목','목록 열기·선택','연도·월 버튼은 날짜 칸을 3열 4행의 목록으로 바꿉니다. 연도를 고르면 월 목록을, 월을 고르면 그 달의 날짜를 열며 선택 중인 시·분·초는 유지합니다.'],
+        ['← / → · ↑ / ↓ · Home / End · PageUp / PageDown','연도·월 목록','항목 이동','한 칸·한 줄씩 이동하고 Home·End는 줄의 처음·끝으로 이동합니다. PageUp·PageDown은 월 목록에서 1년, 연도 목록에서 12년씩 이동하며 선택할 수 없는 연도·월로는 이동하지 않습니다.'],
         ['↑ / ↓ · PageUp / PageDown · Home / End','시·분·초 목록','항목 이동','허용된 항목 사이를 이동하며 이동한 항목을 바로 선택합니다. ↑·↓는 한 항목, PageUp·PageDown은 5개 항목씩 이동하고 Home·End는 처음·끝으로 이동합니다.'],
-        ['Tab / Shift+Tab','일시 선택 패널','기본 탐색','범위 단계, 이전·다음 달, 날짜, 시·분·초 목록, 패널 하단 버튼 순서로 이동합니다. 달력과 각 목록은 선택된 항목 하나만 Tab 순서에 포함합니다. 포커스가 필드 밖으로 나가면 패널을 닫습니다.'],
-        ['Escape','일시 선택 패널','취소','선택 중인 변경을 버리고 패널을 닫은 뒤 달력 버튼으로 포커스를 돌립니다.'],
+        ['Tab / Shift+Tab','일시 선택 패널','기본 탐색','범위 단계, 이전 버튼, 연도·월 버튼, 다음 버튼, 날짜, 시·분·초 목록, 패널 하단 버튼 순서로 이동합니다. 달력과 각 목록은 선택된 항목 하나만 Tab 순서에 포함합니다. 포커스가 필드 밖으로 나가면 패널을 닫습니다.'],
+        ['Escape','일시 선택 패널','취소','연도·월 목록에서는 탐색만 취소하고 날짜 화면과 처음 누른 연도·월 버튼으로 돌아갑니다. 그 밖에서는 선택 중인 변경을 버리고 패널을 닫은 뒤 달력 버튼으로 포커스를 돌립니다.'],
       ]} />
     </Section>
   </>;

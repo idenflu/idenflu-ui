@@ -81,11 +81,11 @@ test('published ESM lets apps drop unused components', async () => {
   // Button renders its own spinner while loading. Any other component class
   // means unrelated initialisation leaked into a Button-only app.
   assert.deepEqual([...button.classes].sort(), ['idsButton', 'idsControl', 'idsSpinner']);
-  for (const leaked of ['idsDatePicker', 'idsTimePicker', 'idsDialog', 'idsTree', 'idsDataGrid', 'idsToast']) {
+  for (const leaked of ['idsDatePicker', 'idsTimePicker', 'idsDialog', 'idsTree', 'idsTreeSelect', 'idsFilterBar', 'idsDataGrid', 'idsToast']) {
     assert.ok(!form.classes.has(leaked), `form app excludes ${leaked}`);
   }
   for (const used of ['idsButton', 'idsField', 'idsSelect']) assert.ok(form.classes.has(used), `form app keeps ${used}`);
-  for (const leaked of ['idsTree', 'idsToast', 'idsSlides']) assert.ok(!grid.classes.has(leaked), `DataGrid app excludes ${leaked}`);
+  for (const leaked of ['idsTree', 'idsTreeSelect', 'idsFilterBar', 'idsToast', 'idsSlides']) assert.ok(!grid.classes.has(leaked), `DataGrid app excludes ${leaked}`);
   assert.ok(grid.classes.has('idsDataGrid'));
   assert.ok(button.gzip * 5 < all.gzip, `Button app ${button.gzip} B gzip stays far below the full package ${all.gzip} B`);
   assert.ok(form.gzip < grid.gzip && grid.gzip < all.gzip);

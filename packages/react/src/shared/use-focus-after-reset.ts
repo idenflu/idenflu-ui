@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useClientLayoutEffect } from '../../shared/use-client-layout-effect';
+import { useClientLayoutEffect } from './use-client-layout-effect';
 
 interface PendingReset {
   button: HTMLElement;
@@ -7,7 +7,7 @@ interface PendingReset {
 }
 
 /**
- * Keeps keyboard focus in the grid when a reset removes the button that was pressed.
+ * Keeps keyboard focus in a control when a reset removes the button that was pressed.
  * Clearing the search or resetting the conditions hides that button, which would drop
  * focus on the document body. Call the returned function from the button's click
  * handler. Once a commit no longer contains the button and focus has fallen to the

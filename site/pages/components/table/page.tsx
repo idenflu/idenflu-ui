@@ -352,7 +352,7 @@ function ProjectPagesDemo({ children }: DemoChildren) {
   return (
     <Section
       title="테이블과 페이지"
-      description="16개 프로젝트를 4개씩 표시합니다. 행 밀도를 전환하거나 페이지를 바꿔 다양한 길이와 상태의 데이터를 확인하세요."
+      description="16개 프로젝트를 4개씩 표시합니다. 7페이지까지는 모든 번호를 표시하므로 4페이지를 바로 고를 수 있습니다. 행 밀도를 전환하거나 페이지를 바꿔 다양한 길이와 상태의 데이터를 확인하세요."
     >
       <div className="site-table-toolbar">
         <Segmented
@@ -418,6 +418,34 @@ function ProjectPagesDemo({ children }: DemoChildren) {
         <Pagination
           page={page}
           pageCount={Math.ceil(projects.length / pageSize)}
+          onPageChange={setPage}
+        />
+      </div>
+      {children}
+    </Section>
+  );
+}
+
+function JumpPagesDemo({ children }: DemoChildren) {
+  const [page, setPage] = React.useState(1);
+  const pageSize = 10;
+  const total = 1000;
+
+  return (
+    <Section
+      id="pagination-jump"
+      title="많은 페이지와 바로 이동"
+      description="1,000건을 10개씩 나눈 100페이지입니다. 생략 부호(…)를 눌러 페이지 번호를 입력하고 Enter나 이동 버튼으로 확정하면 그 페이지로 이동하며, Escape로 취소합니다. 8페이지부터는 페이지를 바꿔도 버튼 수가 7개로 유지돼 이전·다음 버튼의 위치가 바뀌지 않습니다."
+    >
+      <div className="site-table-footer">
+        <p role="status" className="component-helper">
+          {formatNumber.format((page - 1) * pageSize + 1)}–
+          {formatNumber.format(page * pageSize)} / {formatNumber.format(total)}건
+        </p>
+        <Pagination
+          aria-label="검색 결과 페이지"
+          page={page}
+          pageCount={total / pageSize}
           onPageChange={setPage}
         />
       </div>
@@ -761,6 +789,7 @@ export function TableDemos() {
       <MemberTableDemo />
       <BillingTableDemo />
       <FileSelectionDemo />
+      <JumpPagesDemo />
     </>
   );
 }
@@ -807,6 +836,24 @@ const visible = projects.slice((page - 1) * pageSize, page * pageSize);
 <Pagination
   page={page}
   pageCount={Math.ceil(projects.length / pageSize)}
+  onPageChange={setPage}
+/>`;
+
+const jumpUsage = `import { useState } from 'react';
+import { Pagination } from '@idenflu/idf-ui-react';
+
+const total = 1000;
+const pageSize = 10;
+const [page, setPage] = useState(1);
+// 페이지 데이터는 호출부가 page로 조회합니다.
+
+<p role="status">
+  {(page - 1) * pageSize + 1}–{page * pageSize} / {total}건
+</p>
+<Pagination
+  aria-label="검색 결과 페이지"
+  page={page}
+  pageCount={Math.ceil(total / pageSize)}
   onPageChange={setPage}
 />`;
 
@@ -1042,6 +1089,10 @@ export function TablePage() {
     <FileSelectionDemo>
       <SectionCode label="행 선택 예제 코드" code={filesUsage} />
     </FileSelectionDemo>
+    {/* Added after the earlier demos so their generated section addresses stay the same. */}
+    <JumpPagesDemo>
+      <SectionCode label="많은 페이지와 바로 이동 예제 코드" code={jumpUsage} />
+    </JumpPagesDemo>
     <ExampleSource id="doc-components-table-section-7" code={completeExamples["components/table"]} />
     <Section
       id="table-usage-guide"

@@ -5,6 +5,9 @@ import { TemporalFieldFormExample } from "../../../temporal-field-form-example";
 import { DateBindingExample } from "./binding-example";
 import { DatePickerVariantDemo } from "./variant-demo";
 import { DatePickerLocaleDemo } from "./locale-demo";
+import { DateJumpDemo } from "./jump-demo";
+import { DateRangePresetsDemo } from "./range-presets-demo";
+import { DateUnavailableDemo } from "./unavailable-dates-demo";
 import { CodeBlock, Grid, DatePicker, DateRangePicker } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
@@ -77,6 +80,10 @@ export function DateDemos() {
           aria-label="기간 선택 코드"
         />
       </Section>
+      {/* Unnumbered so the generated addresses of the following sections stay the same. */}
+      <DateJumpDemo />
+      <DateUnavailableDemo />
+      <DateRangePresetsDemo />
       <Section title="입력 상태">
         <Grid
           columns={{ base: 1, sm: 2 }}

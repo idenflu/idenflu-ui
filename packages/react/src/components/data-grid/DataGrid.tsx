@@ -22,7 +22,7 @@ import { useLocale } from '../locale/LocaleProvider';
 import type { DataGridMessages } from '../locale/messages';
 import { getDataGridColumnWidthBounds as widthBounds, getDataGridResizeOverrides, resizeDataGridColumn, resolveDataGridColumnWidths, type DataGridColumnResizes } from './data-grid-sizing';
 import { resolveDataGridToolbarOrder, type DataGridToolbarItem } from './data-grid-toolbar';
-import { useFocusAfterReset } from './data-grid-reset-focus';
+import { useFocusAfterReset } from '../../shared/use-focus-after-reset';
 export type { DataGridVirtualizationOptions } from './data-grid-virtual';
 export type { DataGridToolbarItem } from './data-grid-toolbar';
 export type { DataGridExportFormat } from './data-grid-file';
@@ -226,7 +226,9 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   const [requestedPage, setPage] = useGridValue(controlledPage, defaultPage, onPageChange);
   const [requestedPageSize, setPageSize] = useGridValue(controlledPageSize, defaultPageSize, onPageSizeChange);
   const [selected, setSelected] = useGridValue<readonly string[]>(selectedRowIds, defaultSelectedRowIds, values => onSelectedRowIdsChange?.([...values]));
-  const [hidden, setHidden] = React.useState<readonly string[]>(defaultHiddenColumnIds);
+  // Restoring the default columns returns to the hidden IDs given on the first render.
+  const [initialHidden] = React.useState<readonly string[]>(() => [...defaultHiddenColumnIds]);
+  const [hidden, setHidden] = React.useState(initialHidden);
   const [resizes, setResizes] = React.useState<DataGridColumnResizes>(() => new Map());
   const [editing, setEditing] = React.useState<{rowId:string; columnId:string} | null>(null);
   const [exporting, setExporting] = React.useState(false);
@@ -555,7 +557,11 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
       <ControlSizeContext.Provider value="md"><div className="idsControl idsDataGrid-columnOptions" data-size="md"><strong>{text.visibleColumnsTitle}</strong><p>{text.visibleColumnsHint}</p>{columns.map(column => {
         const checked = visibleColumns.some(item => item.id === column.id);
         return <Checkbox key={column.id} label={column.header} checked={checked} disabled={checked && visibleColumns.length === 1} onChange={() => setHidden(checked ? [...hidden, column.id] : hidden.filter(value => value !== column.id))} />;
-      })}</div></ControlSizeContext.Provider>
+      })}
+      {/* Only the column visibility changes: criteria, selection, page and resized widths stay.
+          The button stays enabled so keyboard focus remains on it inside the popover. */}
+      <Button className="idsDataGrid-columnReset" variant="outline" color="secondary" onClick={() => setHidden(initialHidden)}>{text.resetColumns}</Button>
+      </div></ControlSizeContext.Provider>
     </Popover>,
     export: <>{enabledExportFormats.map(format=><Tooltip key={format} content={text.exportAllTooltip(format==='xlsx'?'Excel':'CSV')}><Button color="secondary" variant="outline" iconOnly aria-label={text.exportAll(format==='xlsx'?'Excel':'CSV')} disabled={blocked || !count || exporting} aria-busy={exporting || undefined} onClick={() => exportFile(format,filtered,dataGridFileName(exportFileName,format))}><Icon name={format==='xlsx'?'excel':'download'} /></Button></Tooltip>)}</>,
     resetFilters: activeFilters && <Button variant="ghost" onClick={event => { focusAfterReset(event.currentTarget); setFilters({}); resetPageFor(query, sorting, {}); }}>{text.resetFilters}</Button>,

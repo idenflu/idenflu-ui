@@ -13,10 +13,11 @@ export function ReferenceTable(props:ReferenceTableProps) {
     const [initial,description]=row.length === 1 ? publicAPIDocs(props.contracts!,row[0]) : [row[1],row[2]];
     return [row[0],publicAPIType(props.contracts!,row[0]),initial,description];
   });
+  // 키보드 표에서는 같은 키 조합을 여러 대상에 사용할 수 있다.
   return <TableContainer label={label} className="site-convenience-api-table"><Table size="sm">
     <caption className="sr-only">{label}: 항목, 타입, 기본값과 사용 방법</caption>
     <TableHeader><TableRow><TableHeaderCell scope="col">항목</TableHeaderCell><TableHeaderCell scope="col">타입</TableHeaderCell><TableHeaderCell scope="col">기본값</TableHeaderCell><TableHeaderCell scope="col">설명</TableHeaderCell></TableRow></TableHeader>
-    <TableBody>{rows.map(([name,type,initial,description])=><TableRow key={name}><TableHeaderCell scope="row"><code>{name}</code></TableHeaderCell><TableCell><code>{type}</code></TableCell><TableCell><code>{initial}</code></TableCell><TableCell>{description}</TableCell></TableRow>)}</TableBody>
+    <TableBody>{rows.map(([name,type,initial,description])=><TableRow key={JSON.stringify([name,type])}><TableHeaderCell scope="row"><code>{name}</code></TableHeaderCell><TableCell><code>{type}</code></TableCell><TableCell><code>{initial}</code></TableCell><TableCell>{description}</TableCell></TableRow>)}</TableBody>
   </Table></TableContainer>;
 }
 

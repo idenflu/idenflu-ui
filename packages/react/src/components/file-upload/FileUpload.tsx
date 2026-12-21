@@ -34,6 +34,30 @@ export interface FileUploadProps
   onInvalidFiles?: (message: string) => void;
   maxSizeBytes?: number;
   /**
+   * Most files the field may hold. A dialog pick or drop that would go over it
+   * is rejected as a whole and invalidFileBehavior decides what happens to the
+   * current files. With append the new files count together with the listed
+   * ones after duplicates are skipped. The usage, such as "2/3개", is shown
+   * under the trigger and described on the input. Defaults to undefined, which
+   * adds no limit or usage.
+   */
+  maxFiles?: number;
+  /**
+   * Most bytes all files may add up to, checked like maxFiles after accept and
+   * maxSizeBytes. The usage is shown in 1,024-based units, such as
+   * "650 B/1,000 B" or "18.5 MB/20 MB". Defaults to undefined, which adds no
+   * limit or usage.
+   */
+  maxTotalSizeBytes?: number;
+  /**
+   * With multiple, a new dialog selection or drop is added after the current files
+   * instead of replacing them. A file with the same name, size and last modified
+   * time as a listed file is skipped. Only the added files are validated, and
+   * invalidFileBehavior decides what a rejected addition does to the current files.
+   * Ignored without multiple. Defaults to false.
+   */
+  append?: boolean;
+  /**
    * 'clear' (default) empties the selection and marks the field invalid.
    * 'keep' rejects the whole selection and keeps the previous valid files.
    */
@@ -53,6 +77,36 @@ const rootClasses = cva("idsField-root idsFileUpload-root", {
 const sameFiles = (current: ArrayLike<File> | null, next: readonly File[]) =>
   (current?.length ?? 0) === next.length &&
   next.every((file, index) => current?.[index] === file);
+
+// Picking the same file again yields a new File object, so identity cannot detect it.
+const fileKey = (file: File) => `${file.name}\0${file.size}\0${file.lastModified}`;
+
+function formatFileSize(bytes: number, locale: string) {
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  let unit = 0;
+  // Promote values that would otherwise round to 1,024 in the smaller unit.
+  while (unit < units.length - 1 && Math.round(bytes * 10) / 10 >= 1024) {
+    bytes /= 1024;
+    unit += 1;
+  }
+  return `${bytes.toLocaleString(locale, { maximumFractionDigits: 1 })} ${units[unit]}`;
+}
+
+const totalSize = (files: readonly File[]) =>
+  files.reduce((sum, file) => sum + file.size, 0);
+
+/** Adds files after the current ones, skipping any that are already listed. */
+function appendFiles(current: readonly File[], added: readonly File[]) {
+  const seen = new Set(current.map(fileKey));
+  const next = [...current];
+  for (const file of added) {
+    const key = fileKey(file);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    next.push(file);
+  }
+  return next;
+}
 
 /** Returns false when the browser cannot assign files programmatically. */
 function setInputFiles(input: HTMLInputElement, files: readonly File[]) {
@@ -85,6 +139,9 @@ export const FileUpload = React.forwardRef<
   onFilesChange,
   onInvalidFiles,
   maxSizeBytes,
+  maxFiles,
+  maxTotalSizeBytes,
+  append = false,
   invalidFileBehavior = "clear",
   disabled,
   required,
@@ -95,9 +152,10 @@ export const FileUpload = React.forwardRef<
   "aria-invalid": ariaInvalid,
   ...props
 }, ref) {
-  const text = useLocale().messages.fileUpload;
+  const { locale, messages } = useLocale();
+  const text = messages.fileUpload;
   const label = labelProp ?? text.label;
-  const triggerLabel = triggerLabelProp ?? text.trigger;
+  const appending = append && !!props.multiple;
   const generatedId = React.useId();
   const id = providedId || generatedId;
   const input = React.useRef<HTMLInputElement>(null);
@@ -108,6 +166,20 @@ export const FileUpload = React.forwardRef<
   const [internalFiles, setInternalFiles] = React.useState<readonly File[]>([]);
   const controlled = controlledFiles !== undefined;
   const files = controlledFiles ?? internalFiles;
+  // The trigger tells whether the next pick adds to the listed files or replaces them.
+  const adding = appending && files.length > 0;
+  const triggerLabel = triggerLabelProp ?? (adding ? text.addFiles : text.trigger);
+  // Usage follows the listed files, so removal, replacement and reset update it.
+  const usage = [
+    maxFiles != null && text.countUsage(files.length, maxFiles),
+    maxTotalSizeBytes != null &&
+      text.sizeUsage(
+        formatFileSize(totalSize(files), locale),
+        formatFileSize(maxTotalSizeBytes, locale)
+      ),
+  ]
+    .filter(Boolean)
+    .join(" · ");
   // A message describes the files it was raised for. When a controlled owner
   // replaces them (for example [] after an upload), the message and validity go.
   // keep: the rejected selection never became the value, so the field stays valid.
@@ -125,8 +197,17 @@ export const FileUpload = React.forwardRef<
   const invalid = (!!validation && !validation.keep) || hasFieldError(error);
   const helperId = `${id}-help`;
   const errorId = `${id}-error`;
+  const triggerId = `${id}-trigger`;
+  const usageId = `${id}-usage`;
+  // The visible trigger text is hidden from the accessibility tree, so the add mode
+  // reaches screen readers through the description, followed by the usage.
   const described =
-    [describedBy, hasError ? errorId : helperText != null && helperId]
+    [
+      describedBy,
+      adding && triggerId,
+      usage && usageId,
+      hasError ? errorId : helperText != null && helperId,
+    ]
       .filter(Boolean)
       .join(" ") || undefined;
   const effectiveLabelPosition = hideLabel ? "top" : labelPosition;
@@ -150,7 +231,8 @@ export const FileUpload = React.forwardRef<
     // Uncontrolled resets stay silent as before; a controlled owner must clear its files.
     if (controlled && files.length) onFilesChange?.([]);
   });
-  const validate = (next: File[]) => {
+  /** Validates the picked or dropped files; in append mode they join the listed files. */
+  const validate = (selection: File[]) => {
     const accept = (props.accept || "")
       .split(",")
       .map((token) => token.trim().toLowerCase())
@@ -164,19 +246,39 @@ export const FileUpload = React.forwardRef<
           ? file.type.toLowerCase().startsWith(token.slice(0, -1))
           : file.type.toLowerCase() === token
       );
-    const message = next.some((file) => !matches(file))
-      ? text.unsupportedType
-      : maxSizeBytes != null && next.some((file) => file.size > maxSizeBytes)
-      ? text.tooLarge
-      : "";
     const element = input.current;
+    // Older browsers report a cancelled dialog as an empty pick. There is nothing
+    // to add, so the files, the notice and the validity stay as they were.
+    if (appending && !selection.length) {
+      if (element) setInputFiles(element, files);
+      return;
+    }
+    // Replacing checks the new files alone; append checks them with the listed files.
+    const next = appending ? appendFiles(files, selection) : selection;
+    // Picking only listed files adds nothing, so no change is reported and no
+    // limit can newly be exceeded.
+    const changed = !appending || next.length > files.length;
+    const message = selection.some((file) => !matches(file))
+      ? text.unsupportedType
+      : maxSizeBytes != null &&
+        selection.some((file) => file.size > maxSizeBytes)
+      ? text.tooLarge
+      : changed && maxFiles != null && next.length > maxFiles
+      ? text.tooManyFiles(maxFiles)
+      : changed &&
+        maxTotalSizeBytes != null &&
+        totalSize(next) > maxTotalSizeBytes
+      ? text.totalTooLarge(formatFileSize(maxTotalSizeBytes, locale))
+      : "";
     if (!message) {
       setValidation(null);
       element?.setCustomValidity("");
+      // A dialog pick replaced input.files with only the new files.
       if (element) setInputFiles(element, next);
-      commit(next);
+      if (changed) commit(next);
       return;
     }
+    // Over a limit, the whole pick is rejected like an invalid file; no part of it is added.
     // Dialog selections already replaced input.files; restore the previous files.
     if (
       invalidFileBehavior === "keep" &&
@@ -257,7 +359,9 @@ export const FileUpload = React.forwardRef<
               className="idsFileUpload-trigger idsControl idsButton-root idsButton-outline idsButton-primary"
               data-size="md"
             >
-              <span aria-hidden="true">{triggerLabel}</span>
+              <span id={triggerId} aria-hidden="true">
+                {triggerLabel}
+              </span>
               <input
                 {...props}
                 ref={input}
@@ -278,6 +382,11 @@ export const FileUpload = React.forwardRef<
             <p className="idsFileUpload-dragHint" aria-live="polite">
               {showDragHint ? text.dropHint : null}
             </p>
+            {usage && (
+              <p className="idsFileUpload-usage" id={usageId}>
+                {usage}
+              </p>
+            )}
           </div>
           {files.length > 0 && (
             <>

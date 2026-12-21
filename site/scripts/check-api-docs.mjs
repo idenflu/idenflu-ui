@@ -43,6 +43,8 @@ export const apiDocumentFiles = [
   'toast/api-reference.tsx',
   'tooltip/api-reference.tsx',
   'tree/api-reference.tsx',
+  'tree-select/api-reference.tsx',
+  'filter-bar/api-reference.tsx',
   '../patterns/data-states/api-reference.tsx',
 ].map(file => resolve(siteRoot, 'pages/components', file));
 
@@ -54,6 +56,10 @@ const contracts = {
   SearchSelect: 'ComponentProps<typeof UI.SearchSelect>',
   MultiSelect: 'ComponentProps<typeof UI.MultiSelect>',
   SelectOption: 'UI.SelectOption',
+  TreeSelect: 'ComponentProps<typeof UI.TreeSelect>',
+  TreeSelectNode: 'UI.TreeSelectNode',
+  FilterBar: 'ComponentProps<typeof UI.FilterBar>',
+  FilterBarFilter: 'UI.FilterBarFilter',
   NumberField: 'ComponentProps<typeof UI.NumberField>',
   DatePicker: 'ComponentProps<typeof UI.DatePicker>',
   DateRangePicker: 'ComponentProps<typeof UI.DateRangePicker>',
@@ -85,7 +91,7 @@ const contracts = {
   DrawerTitle: "Pick<ComponentProps<typeof UI.DrawerTitle>, 'as' | 'id'>",
   DropdownMenu: "Pick<ComponentProps<typeof UI.DropdownMenu>, 'trigger' | 'children' | 'label' | 'onSelect' | 'placement' | 'size' | 'open' | 'defaultOpen' | 'onOpenChange' | 'ref'>",
   DropdownMenuItem: "Pick<ComponentProps<typeof UI.DropdownMenuItem>, 'value' | 'children' | 'disabled' | 'color' | 'icon' | 'ref'>",
-  FileUpload: "Pick<ComponentProps<typeof UI.FileUpload>, 'label' | 'triggerLabel' | 'hideLabel' | 'accept' | 'maxSizeBytes' | 'multiple' | 'name' | 'form' | 'required' | 'disabled' | 'helperText' | 'error' | 'files' | 'invalidFileBehavior' | 'onFilesChange' | 'onInvalidFiles' | 'labelPosition' | 'className' | 'classNames' | 'ref'>",
+  FileUpload: "Pick<ComponentProps<typeof UI.FileUpload>, 'label' | 'triggerLabel' | 'hideLabel' | 'accept' | 'maxSizeBytes' | 'maxFiles' | 'maxTotalSizeBytes' | 'multiple' | 'append' | 'name' | 'form' | 'required' | 'disabled' | 'helperText' | 'error' | 'files' | 'invalidFileBehavior' | 'onFilesChange' | 'onInvalidFiles' | 'labelPosition' | 'className' | 'classNames' | 'ref'>",
   SelectableList: "Pick<ComponentProps<typeof UI.SelectableList>, 'aria-label' | 'aria-labelledby' | 'children' | 'maxHeight' | 'fillHeight' | 'ref'>",
   SelectableListItem: "Pick<ComponentProps<typeof UI.SelectableListItem>, 'aria-pressed' | 'onClick' | 'disabled' | 'type'>",
   Popover: "Pick<ComponentProps<typeof UI.Popover>, 'trigger' | 'children' | 'label' | 'open' | 'defaultOpen' | 'onOpenChange' | 'placement' | 'ref'>",

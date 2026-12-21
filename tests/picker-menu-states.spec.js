@@ -285,6 +285,14 @@ async function checkMonthButtons(page, spec, t, context) {
     await page.mouse.move(0, 0);
     const idle = await paint(button);
     const icon = await background(button.locator('[aria-hidden="true"]'));
+    if (spec.name === 'DatePicker') await expect(button).toBeDisabled();
+    if (spec.name === 'DateTimePicker') await expect(button).toBeEnabled();
+    if (await button.isDisabled()) {
+      expect([idle.color, icon], `${label} 비활성 글자와 아이콘`).toEqual([t['text-disabled'], t['text-disabled']]);
+      await button.hover();
+      expect(await paint(button), `${label} 비활성 호버`).toEqual(idle);
+      continue;
+    }
     expect([idle.color, icon], `${label} 글자와 아이콘`).toEqual([t.text, t.text]);
     expect(contrast(icon, idle.background), `${label} 아이콘 대비`).toBeGreaterThanOrEqual(3);
     await button.hover();
@@ -457,6 +465,40 @@ async function checkMenu(page, scope, status) {
 test('#46 selected days and range ends keep their fill and number under the pointer', {tag:['@theme', '@mobile']}, async ({page, isMobile}, testInfo) => {
   await mountPackage(page, testInfo);
   for (const spec of packageCalendars) await checkCalendar(page, spec, {isMobile});
+});
+
+test('Enlarged date and time grids fit a narrow viewport throughout a touch or pointer jump', {tag:['@theme','@mobile']}, async ({page, isMobile}, testInfo) => {
+  await page.setViewportSize({width:320, height:740});
+  await mountPackage(page, testInfo);
+  await page.addStyleTag({content:':root{--font-size-base:18px;--space-unit:6px;--control-base-height:48px}'});
+  const press = target => isMobile ? target.tap() : target.click();
+  for (const spec of calendars) {
+    await press(fieldRoot(page, spec.label).getByRole('button', {name:spec.open, exact:true}));
+    const dialog = page.getByRole('dialog', {name:spec.dialog, exact:true});
+    const fits = async () => {
+      await expect(dialog).toBeVisible();
+      expect(await dialog.evaluate(panel => {
+        const rect = panel.getBoundingClientRect();
+        return rect.left >= 0 && rect.right <= innerWidth &&
+          [panel, ...panel.querySelectorAll('.idsDatePicker-titleButton span, .idsDatePicker-grid, .idsTimePicker-panel')]
+            .every(node => node.scrollWidth <= node.clientWidth + 1);
+      }), spec.name).toBe(true);
+    };
+    await fits();
+    await press(dialog.getByRole('button', {name:/연도 선택/}));
+    await fits();
+    const unrestricted = spec.name === 'DateTimePicker';
+    await press(dialog.getByRole('button', {name:unrestricted ? '2022년' : '2026년', exact:true}));
+    await fits();
+    await press(dialog.getByRole('button', {name:unrestricted ? '2022년 9월' : '2026년 11월', exact:true}));
+    await fits();
+    if (unrestricted) {
+      await press(dialog.locator('.idsDatePicker-day').filter({hasText:/^21$/}));
+      await expect(dialog.locator('.idsDateTimePicker-summary')).toContainText('2022.09.21');
+    }
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+  }
 });
 
 test('#47 calendar month buttons use the package text color with or without color-scheme', {tag:'@theme'}, async ({page}, testInfo) => {

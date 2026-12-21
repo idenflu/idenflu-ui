@@ -3,7 +3,6 @@ import * as React from "react";
 import {
   englishMessages,
   koreanMessages,
-  type LanguageMessages,
   type LocaleMessages,
   type PartialLocaleMessages,
 } from "./messages";
@@ -32,7 +31,10 @@ function intlDates(locale: string) {
   };
   const month = format({ year: "numeric", month: "long" }),
     day = format({ year: "numeric", month: "long", day: "numeric" }),
-    weekday = format({ weekday: "short" });
+    weekday = format({ weekday: "short" }),
+    yearOnly = format({ year: "numeric" }),
+    // Compact names fit the header and the three-column grid. Grid labels keep the full month.
+    monthOnly = format({ month: "short" });
   return {
     formatMonth: (year: number, value: number) =>
       month.format(date(year, value, 1)),
@@ -42,31 +44,41 @@ function intlDates(locale: string) {
     weekdays: Array.from({ length: 7 }, (_, index) =>
       weekday.format(date(2023, 1, 1 + index))
     ),
+    formatYear: (year: number) => yearOnly.format(date(year, 1, 1)),
+    formatMonthName: (value: number) => monthOnly.format(date(2000, value, 1)),
   };
 }
 
+type ResolvedMessages = typeof koreanMessages;
 const groups = Object.keys(koreanMessages) as (keyof LocaleMessages)[];
 
-function builtIn(locale: string): LocaleMessages {
+function builtIn(locale: string): ResolvedMessages {
   const language = locale.toLowerCase().split(/[-_]/)[0];
   if (language === "ko") return koreanMessages;
   // Other languages keep the Korean text until `messages` supplies it.
-  const text: LanguageMessages = language === "en" ? englishMessages : koreanMessages;
+  const text = language === "en" ? englishMessages : koreanMessages;
   return {
     ...text,
     datePicker: { ...text.datePicker, ...intlDates(locale) },
-  } as LocaleMessages;
+  };
 }
 
 const merge = (
-  base: LocaleMessages,
+  base: ResolvedMessages,
   messages?: PartialLocaleMessages
-): LocaleMessages =>
-  messages
-    ? (Object.fromEntries(
-        groups.map((group) => [group, { ...base[group], ...messages[group] }])
-      ) as unknown as LocaleMessages)
-    : base;
+): ResolvedMessages => {
+  if (!messages) return base;
+  // A partial dictionary can contain explicit undefined values. Keep the
+  // inherited translations for those entries, including formatter functions.
+  const result = { ...base };
+  for (const group of groups) {
+    const overrides = messages[group];
+    if (!overrides) continue;
+    const entries = Object.entries(overrides).filter(([, value]) => value !== undefined);
+    Object.assign(result, { [group]: { ...base[group], ...Object.fromEntries(entries) } });
+  }
+  return result;
+};
 
 const LocaleContext = React.createContext({
   locale: "ko",
@@ -102,6 +114,6 @@ export function LocaleProvider({
 }
 
 /** Current locale and resolved messages. */
-export function useLocale(): { locale: string; messages: LocaleMessages } {
+export function useLocale(): { locale: string; messages: ResolvedMessages } {
   return React.useContext(LocaleContext);
 }

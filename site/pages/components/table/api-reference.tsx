@@ -8,7 +8,7 @@ export function APIReference() {
         id="table-api"
         numbered={false}
         title="Table / Pagination API"
-        description={"TableHeader·TableBody·TableFooter는 thead·tbody·tfoot으로 렌더링합니다. 각 섹션에 TableRow를 두고 머리글은 TableHeaderCell, 데이터는 TableCell을 사용합니다. 표 제목은 caption, 열 너비는 colgroup으로 지정합니다. Pagination을 사용할 때 현재 페이지와 표시할 데이터는 호출부에서 관리합니다."}
+        description={"TableHeader·TableBody·TableFooter는 thead·tbody·tfoot으로 렌더링합니다. 각 섹션에 TableRow를 두고 머리글은 TableHeaderCell, 데이터는 TableCell을 사용합니다. 표 제목은 caption, 열 너비는 colgroup으로 지정합니다. Pagination을 사용할 때 현재 페이지와 표시할 데이터는 호출부에서 관리합니다. Pagination은 7페이지까지 모든 번호를, 그보다 많으면 첫·마지막·현재와 이웃 페이지를 7칸으로 표시하고 두 페이지 이상 숨긴 구간만 생략 부호로 줄입니다. 생략 부호를 누르면 페이지 번호를 입력해 바로 이동할 수 있으며 별도 속성 없이 기본으로 제공합니다."}
       >
         <ReferenceTable
           label="Table 속성"
@@ -42,7 +42,7 @@ export function APIReference() {
           rows={[
             ["page", "필수", "현재 페이지 번호이며 1부터 시작합니다."],
             ["pageCount", "필수", "전체 페이지 수입니다."],
-            ["onPageChange", "필수", "페이지 버튼을 누르면 이동할 번호를 전달합니다. 호출부에서 page를 갱신합니다."],
+            ["onPageChange", "필수", "페이지 버튼을 누르거나 바로 이동 입력에서 번호를 확정하면 이동할 번호를 한 번 전달합니다. 호출부에서 page를 갱신합니다. 1부터 pageCount까지의 정수가 아니면 오류를 표시하고 호출하지 않으며, 현재 페이지를 입력하면 호출하지 않습니다."],
             ["previousLabel / nextLabel", "이전 / 다음", "이전·다음 버튼의 접근 가능한 이름을 지정합니다."],
             ["pageLabel", "페이지 번호 + 페이지", "각 페이지 번호 버튼의 접근 가능한 이름을 생성합니다."],
             ["aria-label", "페이지 탐색", "페이지 탐색 영역의 접근 가능한 이름입니다."],
@@ -90,7 +90,10 @@ export function KeyboardReference() {
           ["↑ / ↓ / ← / →", "스크롤바", "40px 이동", "포커스한 스크롤바의 방향으로 40px씩 스크롤합니다. ↑·←는 앞으로, ↓·→는 뒤로 이동합니다. 헤더와 푸터는 고정한 채 본문만 스크롤합니다."],
           ["PageUp / PageDown", "스크롤바", "한 화면 이동", "세로 스크롤바는 고정된 헤더와 푸터를 뺀 본문 높이만큼, 가로 스크롤바는 보이는 너비만큼 이동합니다."],
           ["Home / End", "스크롤바", "처음·끝", "스크롤 위치를 처음이나 끝으로 옮깁니다."],
-          ["Enter / Space", "Pagination 버튼", "페이지 이동", "이전·다음·번호 버튼으로 onPageChange에 새 페이지를 전달합니다. 첫·마지막 페이지에서는 이전·다음 버튼을 비활성화합니다."],
+          ["Enter / Space", "Pagination 버튼", "페이지 이동", "이전·다음·번호 버튼으로 onPageChange에 새 페이지를 전달합니다. 첫·마지막 페이지에서는 이전·다음 버튼을 비활성화하고, 그 버튼으로 도착했다면 포커스를 현재 페이지 번호로 옮깁니다. 그사이 다른 곳으로 이동한 포커스는 옮기지 않습니다."],
+          ["Enter / Space", "생략 부호(…)", "바로 이동 열기", "숨긴 페이지 범위를 이름으로 읽어 주고, 페이지 번호 입력을 열어 포커스를 옮깁니다."],
+          ["Enter", "페이지 번호 입력", "바로 이동", "입력한 페이지로 이동하고 부모가 반영하면 그 페이지 번호로 포커스를 옮깁니다. 빈 값·소수·범위 밖의 번호는 오류를 표시하고 페이지를 바꾸지 않습니다. 감싼 폼은 제출하지 않습니다."],
+          ["Escape", "페이지 번호 입력", "취소", "입력을 닫고 생략 부호로 포커스를 돌려줍니다. 페이지는 바뀌지 않습니다."],
         ]}
       />
     </Section>

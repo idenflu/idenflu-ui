@@ -234,6 +234,141 @@ test('wheel and horizontal swipes over a close button scroll the tablist instead
   }finally{await f.dispose();}
 });
 
+// Issue #97: jsdom has no layout, so each list reports a fixed width and a content width.
+// The all-tabs button is 36px wide, and the list's end margin narrows it by that much.
+const offsetWidth=Object.getOwnPropertyDescriptor(dom.window.HTMLElement.prototype,'offsetWidth');
+function withAllTabsWidth(){
+  Object.defineProperty(dom.window.HTMLElement.prototype,'offsetWidth',{configurable:true,get(){return this.classList.contains('idsTabs-allTabs')?36:offsetWidth.get.call(this);}});
+  return()=>Object.defineProperty(dom.window.HTMLElement.prototype,'offsetWidth',offsetWidth);
+}
+function measure(node,{width=324,content}){
+  const list=node.querySelector('[role=tablist]');let size=content;
+  Object.defineProperties(list,{clientWidth:{configurable:true,get:()=>width-(parseFloat(list.style.marginInlineEnd)||0)},scrollWidth:{configurable:true,get:()=>Math.max(size,list.clientWidth)}});
+  return async value=>{size=value;await act(async()=>window.dispatchEvent(new Event('resize')));};
+}
+const labels=['전체 프로젝트','진행 중 프로젝트','검토 요청','완료된 프로젝트','멤버 관리','워크스페이스 설정','알림 설정','프로젝트 검색','사용자 관리','역할 및 권한','설비 모니터링','시스템 환경 설정','작업 이력 조회','활동 기록'];
+async function overflowing(props={}){
+  const node=document.createElement('div');document.body.append(node);const root=createRoot(node);const changes=[];
+  const render=extra=>act(async()=>root.render(h(Tabs,{label:'가로 스크롤 탭 예제',onValueChange:value=>changes.push(value),items:labels.map((label,index)=>({value:String(index),label,disabled:index===3,content:h('p',null,`${label} 화면입니다.`)})),...props,...extra})));
+  await render();
+  return {node,changes,render,resize:measure(node,{content:1355}),dispose:async()=>{await act(async()=>root.unmount());node.remove();}};
+}
+const allTabsButton=node=>node.querySelector('.idsTabs-allTabs button[aria-label="전체 탭"]');
+const listItems=node=>[...node.querySelectorAll('.idsTabs-allList button')];
+const press=async element=>{assert.ok(element);element.focus();await act(async()=>element.click());};
+
+test('issue #97: the all-tabs button appears only while horizontal tabs overflow and never flickers at the boundary',async()=>{
+  const restore=withAllTabsWidth();const f=await overflowing();
+  try{
+    const list=f.node.querySelector('[role=tablist]');
+    assert.equal(f.node.querySelector('.idsTabs-allTabs'),null,'tabs that have not been measured take no extra room');
+    await f.resize(310);
+    assert.equal(allTabsButton(f.node),null);
+    await f.resize(1355);
+    const trigger=allTabsButton(f.node);
+    assert.ok(trigger,'overflowing tabs offer the full list');
+    assert.equal(trigger.getAttribute('aria-haspopup'),'dialog');
+    assert.equal(trigger.getAttribute('aria-expanded'),'false');
+    assert.equal(list.style.marginInlineEnd,'36px','the list gives the button its own room');
+    assert.equal(list.contains(trigger),false);
+    assert.deepEqual(ownedRoles(list),labels.map(()=>'tab'),'the tablist still owns only tabs');
+    assert.equal(trigger.closest('.idsTabs-allTabs').parentElement,f.node.firstElementChild);
+    for(const content of [1355,326,326,326]){
+      await f.resize(content);
+      assert.equal(f.node.querySelectorAll('.idsTabs-allTabs').length,1,`content ${content} still overflows the full width`);
+    }
+    for(const content of [325,325,320]){
+      await f.resize(content);
+      assert.equal(allTabsButton(f.node),null,`content ${content} fits without the button`);
+      assert.equal(list.style.marginInlineEnd,'');
+    }
+    await f.resize(326);
+    assert.ok(allTabsButton(f.node));
+    await f.render({orientation:'vertical'});
+    await f.resize(1355);
+    assert.equal(f.node.querySelector('.idsTabs-allTabs'),null,'vertical tabs never show the button');
+    assert.equal(list.style.marginInlineEnd,'');
+  }finally{await f.dispose();restore();}
+});
+
+test('issue #97: the all-tabs list marks the current tab, skips disabled tabs and selects with focus',async()=>{
+  const restore=withAllTabsWidth();const f=await overflowing();
+  try{
+    await f.resize(1355);
+    const trigger=allTabsButton(f.node);
+    await press(trigger);
+    assert.equal(trigger.getAttribute('aria-expanded'),'true');
+    const dialog=document.getElementById(trigger.getAttribute('aria-controls'));
+    assert.equal(dialog.getAttribute('role'),'dialog');
+    assert.equal(dialog.getAttribute('aria-label'),'전체 탭');
+    let items=listItems(f.node);
+    assert.deepEqual(items.map(item=>item.textContent),labels);
+    assert.deepEqual(items.filter(item=>item.getAttribute('aria-current')==='true').map(item=>item.textContent),['전체 프로젝트']);
+    assert.ok(items[0].querySelector('.idsIcon-root'),'the current tab carries a check as well as its colour');
+    assert.equal(items[3].disabled,true,'a disabled tab stays listed but cannot be chosen');
+    assert.equal(document.activeElement,items[0],'the list opens on the current tab');
+    await act(async()=>items[0].dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true})));
+    assert.equal(document.activeElement,items[1]);
+    await act(async()=>items[1].dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true})));
+    await act(async()=>items[2].dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true})));
+    assert.equal(document.activeElement,items[4],'arrow keys skip disabled tabs');
+    await key(document.activeElement,'End');assert.equal(document.activeElement,items[13]);
+    await key(document.activeElement,'ArrowDown');assert.equal(document.activeElement,items[0],'the list wraps around');
+    await key(document.activeElement,'Home');assert.equal(document.activeElement,items[0]);
+    await act(async()=>items[3].click());
+    assert.deepEqual(f.changes,[]);
+    await act(async()=>items[13].click());
+    assert.deepEqual(f.changes,['13']);
+    assert.equal(selected(f.node).textContent,'활동 기록');
+    assert.equal(document.activeElement,selected(f.node),'the chosen tab takes focus so the browser scrolls it into view');
+    assert.equal(document.getElementById(selected(f.node).getAttribute('aria-controls')).hidden,false);
+    assert.equal(f.node.querySelector('.idsTabs-allList'),null);
+    assert.equal(trigger.getAttribute('aria-expanded'),'false');
+
+    await press(trigger);
+    items=listItems(f.node);
+    assert.equal(document.activeElement,items[13]);
+    assert.equal(items[13].getAttribute('aria-current'),'true');
+    await key(items[13],'ArrowUp');
+    await key(document.activeElement,'Escape');
+    assert.equal(f.node.querySelector('.idsTabs-allList'),null);
+    assert.equal(document.activeElement,trigger,'Escape returns focus to the button that opened the list');
+    assert.equal(selected(f.node).textContent,'활동 기록','Escape keeps the selection');
+    assert.deepEqual(f.changes,['13']);
+  }finally{await f.dispose();restore();}
+});
+
+test('issue #97: closing tabs, controlled values and a list that stops overflowing keep focus in the tabs',async()=>{
+  const restore=withAllTabsWidth();const f=await fixture();
+  try{
+    const resize=measure(f.node,{content:900});
+    await resize(900);
+    await press(allTabsButton(f.node));
+    assert.deepEqual(listItems(f.node).map(item=>item.textContent),['home','first','disabled','last']);
+    await act(async()=>listItems(f.node)[1].click());
+    assert.equal(selected(f.node).textContent,'first');
+    assert.equal(document.activeElement,selected(f.node));
+    await key(selected(f.node),'Delete');
+    assert.deepEqual(f.events,['first']);
+    assert.equal(selected(f.node).textContent,'home');
+    assert.equal(document.activeElement,selected(f.node),'Delete still closes and moves focus with the list available');
+    await press(allTabsButton(f.node));
+    assert.deepEqual(listItems(f.node).map(item=>item.textContent),['home','disabled','last'],'the list follows closed tabs');
+    await resize(200);
+    assert.equal(f.node.querySelector('.idsTabs-allTabs'),null);
+    assert.equal(document.activeElement,selected(f.node),'focus in a list that goes away returns to the selected tab');
+  }finally{await f.dispose();restore();}
+  const g=await overflowing({value:'0',onValueChange:()=>{}});
+  const restoreAgain=withAllTabsWidth();
+  try{
+    await g.resize(1355);
+    await press(allTabsButton(g.node));
+    await act(async()=>listItems(g.node)[5].click());
+    assert.equal(selected(g.node).textContent,'전체 프로젝트','an owner that keeps its value keeps the selection');
+    assert.equal(document.activeElement,selected(g.node),'focus lands on the tab the owner kept');
+  }finally{await g.dispose();restoreAgain();}
+});
+
 test('tabs without a close handler render no close actions and own only tabs',async()=>{
   const node=document.createElement('div');document.body.append(node);const root=createRoot(node);
   try{

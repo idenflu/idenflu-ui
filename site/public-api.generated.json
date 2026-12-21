@@ -102,6 +102,10 @@
         "type": "SelectClassNames | undefined",
         "optional": true
       },
+      "clearable": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "string | undefined",
         "optional": true
@@ -196,6 +200,10 @@
         "type": "SelectClassNames | undefined",
         "optional": true
       },
+      "clearable": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "string | undefined",
         "optional": true
@@ -222,6 +230,14 @@
       },
       "name": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "onQueryChange": {
+        "type": "((query: string) => void) | undefined",
+        "optional": true
+      },
+      "onRetry": {
+        "type": "((query: string) => void) | undefined",
         "optional": true
       },
       "onValueChange": {
@@ -254,6 +270,18 @@
       },
       "required": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "searchMode": {
+        "type": "\"local\" | \"server\" | undefined",
+        "optional": true
+      },
+      "searchStatus": {
+        "type": "\"error\" | \"loading\" | \"success\" | undefined",
+        "optional": true
+      },
+      "selectedOptions": {
+        "type": "readonly SelectOption[] | undefined",
         "optional": true
       },
       "size": {
@@ -330,6 +358,14 @@
         "type": "string | undefined",
         "optional": true
       },
+      "onQueryChange": {
+        "type": "((query: string) => void) | undefined",
+        "optional": true
+      },
+      "onRetry": {
+        "type": "((query: string) => void) | undefined",
+        "optional": true
+      },
       "onValueChange": {
         "type": "((value: string[]) => void) | undefined",
         "optional": true
@@ -370,6 +406,22 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "searchMode": {
+        "type": "\"local\" | \"server\" | undefined",
+        "optional": true
+      },
+      "searchStatus": {
+        "type": "\"error\" | \"loading\" | \"success\" | undefined",
+        "optional": true
+      },
+      "selectedOptions": {
+        "type": "readonly SelectOption[] | undefined",
+        "optional": true
+      },
+      "showSelectAll": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "size": {
         "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
@@ -399,6 +451,182 @@
       "label": {
         "type": "string",
         "optional": false
+      },
+      "value": {
+        "type": "string",
+        "optional": false
+      }
+    },
+    "TreeSelect": {
+      "aria-describedby": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "aria-invalid": {
+        "type": "\"false\" | \"true\" | boolean | undefined",
+        "optional": true
+      },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "Omit<SelectClassNames, \"option\"> | undefined",
+        "optional": true
+      },
+      "clearable": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "defaultExpanded": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
+      "defaultValue": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "disabled": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "error": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "helperText": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "hideLabel": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "items": {
+        "type": "readonly TreeSelectNode[]",
+        "optional": false
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "name": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "onValueChange": {
+        "type": "((value: string) => void) | undefined",
+        "optional": true
+      },
+      "placeholder": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "readOnly": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLButtonElement> | undefined",
+        "optional": true
+      },
+      "required": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      },
+      "value": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"default\" | \"fill\" | undefined",
+        "optional": true
+      }
+    },
+    "TreeSelectNode": {
+      "children": {
+        "type": "readonly TreeSelectNode[] | undefined",
+        "optional": true
+      },
+      "disabled": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "value": {
+        "type": "string",
+        "optional": false
+      }
+    },
+    "FilterBar": {
+      "actions": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "children": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "clearFiltersLabel": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "filters": {
+        "type": "readonly FilterBarFilter[] | undefined",
+        "optional": true
+      },
+      "filtersLabel": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "onFilterRemove": {
+        "type": "((filter: FilterBarFilter) => void) | undefined",
+        "optional": true
+      },
+      "onFiltersClear": {
+        "type": "(() => void) | undefined",
+        "optional": true
+      },
+      "onSubmit": {
+        "type": "((event: React.FormEvent<HTMLFormElement>) => void) | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLFormElement> | undefined",
+        "optional": true
+      }
+    },
+    "FilterBarFilter": {
+      "id": {
+        "type": "string",
+        "optional": false
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "removable": {
+        "type": "boolean | undefined",
+        "optional": true
       },
       "value": {
         "type": "string",
@@ -566,6 +794,10 @@
       },
       "id": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "isDateDisabled": {
+        "type": "((date: string) => boolean) | undefined",
         "optional": true
       },
       "label": {
@@ -1936,6 +2168,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "append": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "className": {
         "type": "string | undefined",
         "optional": true
@@ -1980,7 +2216,15 @@
         "type": "\"left\" | \"top\" | undefined",
         "optional": true
       },
+      "maxFiles": {
+        "type": "number | undefined",
+        "optional": true
+      },
       "maxSizeBytes": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "maxTotalSizeBytes": {
         "type": "number | undefined",
         "optional": true
       },

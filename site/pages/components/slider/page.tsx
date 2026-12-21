@@ -137,7 +137,7 @@ export function SliderDemos() {
       </Section>
       <Section
         title="슬라이드"
-        description="이전·다음 버튼으로 순서가 있는 콘텐츠를 확인합니다."
+        description="이전·다음 버튼으로 순서가 있는 콘텐츠를 확인합니다. 키보드로 마지막 장에 도착하면 이전 버튼, 첫 장으로 돌아오면 다음 버튼으로 포커스가 옮겨져 바로 이어서 이동할 수 있습니다."
       >
         <Slides
           label="프로젝트 안내"

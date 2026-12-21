@@ -147,3 +147,35 @@ test('DataGrid column rows toggle once from the box, the name or the space after
   await expect(popover).toBeHidden();
   await expect(trigger).toBeFocused();
 });
+
+// #98: restoring the default columns keeps the popover open with focus on the action.
+test('DataGrid restores the default columns from the keyboard and keeps focus in the popover', {tag:'@mobile'}, async ({page}) => {
+  await mount(page);
+  const grid = page.getByRole('group', {name:'프로젝트 목록', exact:true});
+  const trigger = grid.getByRole('button', {name:'표시 열', exact:true});
+  const header = name => grid.locator('thead th').filter({hasText:name});
+  await trigger.click();
+  const popover = grid.getByRole('dialog', {name:'프로젝트 목록 표시 열', exact:true});
+  const checkbox = name => popover.getByRole('checkbox', {name, exact:true});
+  const restore = popover.getByRole('button', {name:'기본 열 복원', exact:true});
+  await checkbox('담당 팀').focus();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Space');
+  await expect(header('담당 팀')).toHaveCount(0);
+  await expect(header('담당자')).toHaveCount(0);
+  await page.keyboard.press('Tab');
+  await expect(restore).toBeFocused();
+  await page.keyboard.press('Enter');
+  for (const name of ['프로젝트', '담당 팀', '담당자']) {
+    await expect(checkbox(name)).toBeChecked();
+    await expect(header(name)).toHaveCount(1);
+  }
+  await expect(restore).toBeFocused();
+  await expect(popover).toBeVisible();
+  await page.keyboard.press('Shift+Tab');
+  await expect(checkbox('담당자')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(popover).toBeHidden();
+  await expect(trigger).toBeFocused();
+});

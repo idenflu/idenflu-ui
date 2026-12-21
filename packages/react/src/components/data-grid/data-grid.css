@@ -317,6 +317,11 @@
       background: var(--surface-hover);
     }
   }
+
+  /* The restore action keeps its content width and sits apart from the column rows. */
+  & > .idsDataGrid-columnReset {
+    margin-block-start: var(--space-02);
+  }
 }
 
 .idsDataGrid-selection {

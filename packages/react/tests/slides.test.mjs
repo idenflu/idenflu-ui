@@ -93,3 +93,52 @@ test('Slides with a height scrolls a new slide back to the top for buttons and c
     assert.equal(region.scrollTop, 40, 'rerendering the same slide keeps the reading position');
   } finally { await f.dispose(); }
 });
+
+// Enter and Space activate a focused button; the click handler sees it as the active element.
+const press = async element => { assert.ok(element); element.focus(); await act(async () => element.click()); };
+
+test('issue #92: the first and last slides hand focus to the opposite button', async () => {
+  const f = fixture();
+  try {
+    await f.render(h(Slides, { slides }));
+    await press(button(f.node, '다음'));
+    assert.equal(position(f.node), '2/3');
+    assert.equal(document.activeElement, button(f.node, '다음'), 'a middle slide keeps focus on the pressed button');
+    await press(button(f.node, '다음'));
+    assert.equal(position(f.node), '3/3');
+    assert.ok(button(f.node, '다음').disabled);
+    assert.equal(document.activeElement, button(f.node, '이전'), 'the last slide moves focus to previous');
+    await press(button(f.node, '이전'));
+    assert.equal(document.activeElement, button(f.node, '이전'));
+    await press(button(f.node, '이전'));
+    assert.equal(position(f.node), '1/3');
+    assert.ok(button(f.node, '이전').disabled);
+    assert.equal(document.activeElement, button(f.node, '다음'), 'the first slide moves focus to next');
+  } finally { await f.dispose(); }
+});
+
+test('issue #92: Slides leaves focus alone after the user moves away or the parent moves the slide', async () => {
+  const f = fixture();
+  const outside = document.createElement('button');
+  document.body.append(outside);
+  const render = index => f.render(h(Slides, { slides, index, onIndexChange: () => {} }));
+  try {
+    await render(1);
+    await press(button(f.node, '다음'));
+    outside.focus();
+    await render(2);
+    assert.ok(button(f.node, '다음').disabled);
+    assert.equal(document.activeElement, outside, 'focus that moved on stays where the user put it');
+
+    await render(1);
+    outside.focus();
+    await render(0);
+    assert.equal(document.activeElement, outside, 'a parent change does not pull focus into the slides');
+
+    await render(1);
+    document.activeElement.blur();
+    await act(async () => button(f.node, '다음').click());
+    await render(2);
+    assert.equal(document.activeElement, document.body, 'a press that never focused the button is not tracked');
+  } finally { outside.remove(); await f.dispose(); }
+});

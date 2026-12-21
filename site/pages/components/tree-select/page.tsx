@@ -1,0 +1,392 @@
+import * as React from "react";
+import {
+  Box,
+  Button,
+  CodeBlock,
+  Grid,
+  TreeSelect,
+  type TreeSelectNode,
+} from "@idenflu/idf-ui-react";
+import { Section } from "../../../components/Section";
+import { TreeSelectAPIReference } from "./api-reference";
+
+// 본사와 지사에 같은 이름의 운영팀이 있다. value로 구분하고 경로로 확인한다.
+const departments: TreeSelectNode[] = [
+  {
+    value: "hq",
+    label: "본사",
+    children: [
+      { value: "hq-ops", label: "운영팀" },
+      { value: "hq-dev", label: "개발팀" },
+      {
+        value: "hq-support",
+        label: "경영지원본부",
+        children: [
+          { value: "hq-hr", label: "인사팀" },
+          { value: "hq-finance", label: "재무팀" },
+        ],
+      },
+    ],
+  },
+  {
+    value: "branch",
+    label: "지사",
+    children: [
+      { value: "branch-ops", label: "운영팀" },
+      { value: "branch-sales", label: "영업팀" },
+      { value: "branch-cs", label: "고객센터(운영 종료)", disabled: true },
+    ],
+  },
+];
+
+// 긴 이름과 다섯 단계 계층. 좁은 필드에서는 상위 경로가 먼저 줄어든다.
+const deepDepartments: TreeSelectNode[] = [
+  {
+    value: "corp",
+    label: "본사",
+    children: [
+      {
+        value: "corp-management",
+        label: "경영지원부문",
+        children: [
+          {
+            value: "corp-dx",
+            label: "디지털전환추진본부",
+            children: [
+              {
+                value: "corp-cx",
+                label: "고객경험플랫폼개발실",
+                children: [
+                  { value: "corp-cx-quality", label: "서비스운영자동화및품질관리팀" },
+                  { value: "corp-cx-data", label: "데이터파이프라인운영팀" },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+];
+
+function pathOf(
+  items: readonly TreeSelectNode[],
+  value: string,
+  parents: readonly string[] = []
+): string | null {
+  for (const node of items) {
+    const path = [...parents, node.label];
+    if (node.value === value) return path.join(" › ");
+    const found = node.children && pathOf(node.children, value, path);
+    if (found) return found;
+  }
+  return null;
+}
+
+function SearchDemo() {
+  const [department, setDepartment] = React.useState("");
+  const [changes, setChanges] = React.useState(0);
+  return (
+    <Section
+      id="tree-select-search"
+      title="같은 이름의 부서를 경로로 구분"
+      description="‘운영팀’을 검색하면 본사와 지사의 운영팀이 상위 경로와 함께 보입니다. 가지를 펼치거나 검색해도 값은 그대로이고, 말단 항목을 고르면 필드에 경로가, 상태에는 고유 값이 표시됩니다."
+    >
+      <Box maxWidth="360px">
+        <TreeSelect
+          label="소속 부서"
+          items={departments}
+          value={department}
+          onValueChange={(value) => {
+            setDepartment(value);
+            setChanges((count) => count + 1);
+          }}
+          helperText="상위 부서를 펼치거나 부서 이름으로 검색하세요."
+        />
+      </Box>
+      <p role="status" className="component-helper">
+        선택한 값: {department || "없음"} · 경로:{" "}
+        {pathOf(departments, department) ?? "없음"} · onValueChange {changes}회
+      </p>
+      <CodeBlock
+        language="tsx"
+        copy
+        aria-label="같은 이름의 부서 선택 예제 코드"
+        code={searchUsage}
+      />
+    </Section>
+  );
+}
+
+function FormDemo() {
+  const [submitted, setSubmitted] = React.useState<string | null>(null);
+  return (
+    <Section
+      id="tree-select-form"
+      title="폼 제출과 필수 검증"
+      description="빈 값으로 제출하면 필수 오류를 표시하고 필드로 포커스를 옮깁니다. 제출값에는 선택한 항목의 고유 값만 들어가며, 초기화하면 처음 값과 펼침 상태로 돌아갑니다."
+    >
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          setSubmitted(String(new FormData(event.currentTarget).get("approver") ?? ""));
+        }}
+        onReset={() => setSubmitted(null)}
+      >
+        <Box display="grid" gap="var(--space-04)" maxWidth="360px">
+          <TreeSelect
+            label="결재 부서"
+            name="approver"
+            items={departments}
+            required
+            clearable
+            defaultExpanded={["hq"]}
+            helperText="결재를 받을 부서를 선택하세요."
+          />
+          <Box display="flex" flexWrap="wrap" gap="var(--space-02)">
+            <Button type="submit">제출</Button>
+            <Button type="reset" variant="outline">
+              초기화
+            </Button>
+          </Box>
+        </Box>
+      </form>
+      <p role="status" className="component-helper">
+        제출한 approver 값: {submitted === null ? "아직 없음" : submitted}
+      </p>
+      <CodeBlock
+        language="tsx"
+        copy
+        aria-label="TreeSelect 폼 제출 예제 코드"
+        code={formUsage}
+      />
+    </Section>
+  );
+}
+
+function LongPathDemo() {
+  return (
+    <Section
+      id="tree-select-long-path"
+      title="긴 경로와 깊은 계층"
+      description="좁은 필드에서는 상위 경로를 말줄임으로 줄이고 선택한 항목 이름을 남깁니다. 열면 선택 항목의 상위 가지가 펼쳐지고, 긴 이름은 팝업 안에서 어절 단위로 줄바꿈합니다."
+    >
+      <Grid columns={{ base: 1, sm: 2 }} rowGap={24} columnGap={32}>
+        <Box maxWidth="220px">
+          <TreeSelect
+            label="좁은 필드"
+            items={deepDepartments}
+            defaultValue="corp-cx-quality"
+          />
+        </Box>
+        <TreeSelect
+          label="넓은 필드"
+          items={deepDepartments}
+          defaultValue="corp-cx-quality"
+        />
+      </Grid>
+      <CodeBlock
+        language="tsx"
+        copy
+        aria-label="긴 경로 TreeSelect 예제 코드"
+        code={longPathUsage}
+      />
+    </Section>
+  );
+}
+
+function StatesDemo() {
+  return (
+    <Section
+      id="tree-select-states"
+      title="읽기 전용·비활성·오류"
+      description="읽기 전용은 경로를 보여 주고 값을 제출하지만 팝업을 열지 않습니다. 비활성 필드는 제출하지 않습니다. 외부 오류는 Select와 같은 방식으로 표시하고 연결합니다."
+    >
+      <Grid columns={{ base: 1, sm: 2 }} rowGap={24} columnGap={32}>
+        <TreeSelect
+          label="읽기 전용"
+          items={departments}
+          defaultValue="branch-ops"
+          readOnly
+        />
+        <TreeSelect
+          label="비활성"
+          items={departments}
+          defaultValue="hq-ops"
+          disabled
+        />
+        <TreeSelect
+          label="외부 오류"
+          items={departments}
+          error="선택한 부서의 결재자가 지정되지 않았습니다."
+          defaultValue="hq-finance"
+        />
+        <TreeSelect
+          label="채운 입력 영역"
+          items={departments}
+          variant="fill"
+          placeholder="부서 선택"
+        />
+      </Grid>
+      <CodeBlock
+        language="tsx"
+        copy
+        aria-label="TreeSelect 상태 예제 코드"
+        code={statesUsage}
+      />
+    </Section>
+  );
+}
+
+export function TreeSelectPage() {
+  return (
+    <>
+      <SearchDemo />
+      <FormDemo />
+      <LongPathDemo />
+      <StatesDemo />
+      <Section
+        id="tree-select-usage-guide"
+        numbered={false}
+        title="사용 기준"
+        description="조직·상품 분류처럼 계층이 있는 항목 하나를 입력 필드에서 고를 때 TreeSelect를 사용합니다."
+      >
+        <ul>
+          <li>
+            이름이 같은 항목은 value로 구분하고, 사용자는 상위 경로로
+            구분합니다. 같은 value를 여러 노드에 쓰지 마세요.
+          </li>
+          <li>
+            계층을 화면에 펼쳐 두고 탐색하는 메뉴나 폴더는 Tree를, 계층이 없는
+            목록의 검색 선택은 SearchSelect를 사용합니다.
+          </li>
+          <li>
+            선택할 수 있는 항목은 하위 항목이 없는 말단 항목입니다. 가지 자체를
+            선택해야 한다면 같은 이름의 말단 항목을 따로 두세요.
+          </li>
+          <li>
+            여러 항목 선택, 하위 항목 일괄 선택과 서버에서 하위 항목을 나눠
+            불러오는 기능은 제공하지 않습니다.
+          </li>
+        </ul>
+      </Section>
+      <TreeSelectAPIReference />
+    </>
+  );
+}
+
+const departmentsSource = `const departments: TreeSelectNode[] = [
+  {
+    value: 'hq', label: '본사', children: [
+      { value: 'hq-ops', label: '운영팀' },
+      { value: 'hq-dev', label: '개발팀' },
+      {
+        value: 'hq-support', label: '경영지원본부', children: [
+          { value: 'hq-hr', label: '인사팀' },
+          { value: 'hq-finance', label: '재무팀' },
+        ],
+      },
+    ],
+  },
+  {
+    value: 'branch', label: '지사', children: [
+      { value: 'branch-ops', label: '운영팀' },
+      { value: 'branch-sales', label: '영업팀' },
+      { value: 'branch-cs', label: '고객센터(운영 종료)', disabled: true },
+    ],
+  },
+];`;
+
+const searchUsage = `import { useState } from 'react';
+import { Box, TreeSelect, type TreeSelectNode } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
+
+${departmentsSource}
+
+export function DepartmentSelect() {
+  const [department, setDepartment] = useState('');
+  return (
+    <Box maxWidth="360px">
+      <TreeSelect
+        label="소속 부서"
+        items={departments}
+        value={department}
+        onValueChange={setDepartment}
+        helperText="상위 부서를 펼치거나 부서 이름으로 검색하세요."
+      />
+      <p role="status">선택한 값: {department || '없음'}</p>
+    </Box>
+  );
+}`;
+
+const formUsage = `import { useState } from 'react';
+import { Box, Button, TreeSelect, type TreeSelectNode } from '@idenflu/idf-ui-react';
+
+${departmentsSource}
+
+export function ApproverForm() {
+  const [submitted, setSubmitted] = useState<string | null>(null);
+  return (
+    <form
+      onSubmit={event => {
+        event.preventDefault();
+        // 선택한 항목의 value 하나만 들어갑니다. 예: 'branch-ops'
+        setSubmitted(String(new FormData(event.currentTarget).get('approver') ?? ''));
+      }}
+      onReset={() => setSubmitted(null)}
+    >
+      <Box display="grid" gap="var(--space-04)" maxWidth="360px">
+        <TreeSelect
+          label="결재 부서"
+          name="approver"
+          items={departments}
+          required
+          clearable
+          defaultExpanded={['hq']}
+          helperText="결재를 받을 부서를 선택하세요."
+        />
+        <Box display="flex" flexWrap="wrap" gap="var(--space-02)">
+          <Button type="submit">제출</Button>
+          <Button type="reset" variant="outline">초기화</Button>
+        </Box>
+      </Box>
+      <p role="status">제출한 approver 값: {submitted ?? '아직 없음'}</p>
+    </form>
+  );
+}`;
+
+const longPathUsage = `import { Box, Grid, TreeSelect, type TreeSelectNode } from '@idenflu/idf-ui-react';
+
+const deepDepartments: TreeSelectNode[] = [{
+  value: 'corp', label: '본사', children: [{
+    value: 'corp-management', label: '경영지원부문', children: [{
+      value: 'corp-dx', label: '디지털전환추진본부', children: [{
+        value: 'corp-cx', label: '고객경험플랫폼개발실', children: [
+          { value: 'corp-cx-quality', label: '서비스운영자동화및품질관리팀' },
+          { value: 'corp-cx-data', label: '데이터파이프라인운영팀' },
+        ],
+      }],
+    }],
+  }],
+}];
+
+export function LongPathExample() {
+  return (
+    <Grid columns={{ base: 1, sm: 2 }} rowGap={24} columnGap={32}>
+      <Box maxWidth="220px">
+        <TreeSelect label="좁은 필드" items={deepDepartments} defaultValue="corp-cx-quality" />
+      </Box>
+      <TreeSelect label="넓은 필드" items={deepDepartments} defaultValue="corp-cx-quality" />
+    </Grid>
+  );
+}`;
+
+const statesUsage = `<TreeSelect label="읽기 전용" items={departments} defaultValue="branch-ops" readOnly />
+<TreeSelect label="비활성" items={departments} defaultValue="hq-ops" disabled />
+<TreeSelect
+  label="외부 오류"
+  items={departments}
+  error="선택한 부서의 결재자가 지정되지 않았습니다."
+  defaultValue="hq-finance"
+/>
+<TreeSelect label="채운 입력 영역" items={departments} variant="fill" placeholder="부서 선택" />`;

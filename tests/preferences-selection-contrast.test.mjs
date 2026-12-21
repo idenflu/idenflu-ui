@@ -92,7 +92,7 @@ test('package styles read the tokens the preference rules set', async () => {
   const [selection, datePicker, segmented, tree] = await Promise.all(['selection/selection.css', 'date-picker/date-picker.css', 'segmented/segmented.css', 'tree/tree.css'].map(packageCss));
   assert.match(selection, /\.idsSelection-indicator :is\(\.idsSelection-checkIcon, \.idsSelection-minusIcon\) \{[^}]*color: var\(--text-on-color\);/);
   assert.match(selection, /background-color: var\(--text-on-color\);/, 'the switch thumb');
-  assert.match(datePicker, /&\[aria-pressed="true"\] \{\s*background: var\(--primary\);\s*color: var\(--text-on-color\);\s*&:hover:not\(:disabled\) \{\s*background: var\(--primary-hover\);/);
+  assert.match(datePicker, /&\[aria-pressed="true"\] \{\s*background: var\(--primary\);\s*color: var\(--text-on-color\);\s*&:hover:not\(:disabled, \[aria-disabled="true"\]\) \{\s*background: var\(--primary-hover\);/);
   assert.match(datePicker, /&\[data-preview-end\] \{\s*background: var\(--surface-selected\);\s*color: var\(--text-accent\);/);
   assert.match(segmented, /&\[aria-pressed="true"\] \{\s*background: var\(--surface-selected\);\s*color: var\(--text-accent\);/);
   assert.match(tree, /&\[aria-current\] \{[^}]*color: var\(--text-accent\);/);

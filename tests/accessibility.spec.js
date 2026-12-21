@@ -41,15 +41,19 @@ const fixture = `
         h(C.TextField, {label:'검색', type:'search', prefix:h(C.Icon, {name:'search'}), prefixDecorative:true, defaultValue:'디자인'}),
         h(C.TextArea, {label:'설명', defaultValue:'상세 설명'}),
         h(C.Select, {label:'팀', options, defaultValue:'design'}),
+        h(C.SearchSelect, {label:'담당자 검색', options:[], searchMode:'server', searchStatus:'error', onRetry:() => {}}),
+        h(C.TreeSelect, {label:'작업 위치', items:tree, defaultValue:'all', clearable:true}),
+        h(C.FilterBar, {label:'상태 검색', filtersLabel:'적용된 조건', filters:[{id:'status', label:'상태', value:'진행 중'}], onFilterRemove:() => {}},
+          h(C.TextField, {label:'작업명', type:'search'})),
         h(C.MultiSelect, {label:'참여 팀', options, defaultValue:['design']}),
         h(C.NumberField, {label:'예산', defaultValue:'1250000', grouping:true, unit:'원', min:'0'}),
-        h(C.DatePicker, {label:'시작일', defaultValue:'2026-12-19'}),
+        h(C.DatePicker, {label:'시작일', defaultValue:'2026-12-19', isDateDisabled:date => date === '2026-12-24'}),
         h(C.TimePicker, {label:'시작 시간', defaultValue:'09:30'}),
         h(C.Checkbox, {label:'이용 약관 동의', defaultChecked:true}),
         h('fieldset', null, h('legend', null, '공개 범위'), h(C.Radio, {name:'scope', label:'팀', defaultChecked:true}), h(C.Radio, {name:'scope', label:'전체'})),
         h(C.Switch, {label:'알림 받기', defaultChecked:true}),
         h(C.Slider, {label:'진행률', defaultValue:40}),
-        h(C.FileUpload, {label:'첨부 파일', helperText:'PDF 파일을 선택하세요.'}),
+        h(C.FileUpload, {label:'첨부 파일', helperText:'PDF 파일을 선택하세요.', multiple:true, maxFiles:3, maxTotalSizeBytes:1000}),
         h(C.FileUpload, {label:'비활성 첨부 파일', disabled:true})),
       section('상태',
         h(C.Alert, {severity:'warning'}, h(C.AlertTitle, null, '확인 필요'), h(C.AlertDescription, null, '입력 내용을 확인해주세요.')),
@@ -114,6 +118,14 @@ test('representative package components have no axe violations outside reviewed 
   await page.getByRole('combobox', {name:/^참여 팀/}).click();
   await expect(page.getByRole('listbox')).toBeVisible();
   await audit('다중 선택 목록 열림');
+  await page.keyboard.press('Escape');
+  await page.getByRole('combobox', {name:/^작업 위치/}).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await audit('계층 선택 열림');
+  await page.keyboard.press('Escape');
+  await page.getByRole('combobox', {name:'담당자 검색'}).click();
+  await expect(page.getByRole('button', {name:'다시 시도'})).toBeVisible();
+  await audit('서버 검색 실패');
   await page.keyboard.press('Escape');
   await page.getByRole('button', {name:'삭제 확인 열기'}).click();
   await expect(page.getByRole('dialog', {name:'프로젝트 삭제'})).toBeVisible();

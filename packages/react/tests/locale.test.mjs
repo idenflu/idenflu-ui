@@ -202,6 +202,23 @@ test('English replaces the built-in text of every localized component', async ()
   for (const text of ['aria-label="Clear Query"', 'aria-label="Clear search"', 'aria-label="Clear input"', 'aria-label="Show Secret"', 'aria-label="Show Password"', '>Required<', 'aria-label="Increase Amount"', 'aria-label="Decrease Value"', '>Select<', ' and 1 more', '>Clear all<', 'Clear all Inline', 'Selected Inline', 'Remove Apple', 'Attachments', 'Choose files', 'aria-label="Pagination"', 'Page 2', 'Close Intro tab', 'aria-label="Close tab"', 'aria-label="Loading"', 'Remove Filter', 'aria-label="Remove"', 'aria-label="Slides"', 'carousel', 'Slide content', '>Previous<', '>Next<', 'Select Order 1', '1–5 of 6', '1 selected', 'Select all on this page', 'Name column width', 'Not sorted', 'Rows per page', 'Orders pagination', 'Enter a search term', 'No data yet.', 'No items yet.', 'Load list', 'Open Start time picker', 'Open Time picker', 'Open date and time picker', 'Open date and time range picker', '>Start<', '>End<']) assert.ok(english.includes(text), text);
 });
 
+test('new action labels inherit defaults and respect nested partial dictionaries', async () => {
+  const { useLocale } = await import('../dist/index.js');
+  function Labels() {
+    const { select, pagination, tabs, fileUpload, dataGrid } = useLocale().messages;
+    return h('div', null, [
+      select.clearSelection('Team'), select.selectResults(1), select.deselectResults(2),
+      pagination.jumpRange(3, 7), pagination.go, tabs.allTabs, fileUpload.addFiles, dataGrid.resetColumns,
+    ].join(' / '));
+  }
+  const labels = locale => renderToString(
+    h(LocaleProvider, { locale, messages: { pagination: { go: 'OK' } } },
+      h(LocaleProvider, { messages: { pagination: { go: undefined }, select: { selectResults: undefined } } },
+        h(Labels))));
+  assert.equal(labels('ko'), '<div>Team 선택 지우기 / 검색 결과 1개 선택 / 검색 결과 2개 해제 / 3~7페이지 바로 이동 / OK / 전체 탭 / 파일 추가 / 기본 열 복원</div>');
+  assert.equal(labels('en'), '<div>Clear selection for Team / Select 1 result / Deselect 2 results / Jump to a page, 3–7 / OK / All tabs / Add files / Restore default columns</div>');
+});
+
 test('English validation messages come from the provider', async () => {
   const f = fixture();
   try {
