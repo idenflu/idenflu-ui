@@ -173,6 +173,7 @@
 }
 
 .idsSelect-inlineControl {
+  box-sizing: border-box;
   position: relative;
   width: 100%;
   cursor: pointer;
