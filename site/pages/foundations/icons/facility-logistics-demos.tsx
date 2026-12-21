@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Badge, Icon, Segmented, type BadgeColor, type IconName } from "@idenflu/idf-ui-react";
+import { Chip, Icon, Segmented, type ChipProps, type IconName } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { CodeContent } from "../../../usage-example";
 import { facilityLogisticsIconGroups, iconDescriptions } from "./icon-catalog";
@@ -14,7 +14,7 @@ const comparisons: readonly { label: string; items: readonly { name: IconName; n
 ];
 
 type EquipmentStatus = "running" | "maintenance" | "fault" | "stopped";
-const equipmentStatuses: Record<EquipmentStatus, { label: string; color: BadgeColor; icon: IconName }> = {
+const equipmentStatuses: Record<EquipmentStatus, { label: string; color: NonNullable<ChipProps["color"]>; icon: IconName }> = {
   running: { label: "가동", color: "success", icon: "activity" },
   maintenance: { label: "예방 정비", color: "warning", icon: "preventive-maintenance" },
   fault: { label: "고장", color: "danger", icon: "fault" },
@@ -27,11 +27,11 @@ const equipment: readonly { id: string; name: string; icon: IconName }[] = [
 ];
 
 const equipmentStatusExample = `import { useState } from 'react';
-import { Badge, Icon, Segmented, type BadgeColor, type IconName } from '@idenflu/idf-ui-react';
+import { Chip, Icon, Segmented, type ChipProps, type IconName } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
 type Status = 'running' | 'maintenance' | 'fault' | 'stopped';
-const statuses: Record<Status, { label: string; color: BadgeColor; icon: IconName }> = {
+const statuses: Record<Status, { label: string; color: NonNullable<ChipProps["color"]>; icon: IconName }> = {
   running: { label: '가동', color: 'success', icon: 'activity' },
   maintenance: { label: '예방 정비', color: 'warning', icon: 'preventive-maintenance' },
   fault: { label: '고장', color: 'danger', icon: 'fault' },
@@ -49,9 +49,9 @@ export function EquipmentStatusExample() {
       {/* 설비 종류는 상태와 관계없이 같은 아이콘을 사용합니다. */}
       <Icon name="agv" size={20} />
       <strong>AGV 2호기</strong>
-      <Badge color={current.color} variant={status === 'stopped' ? 'fill' : 'default'}>
+      <Chip color={current.color} variant={status === 'stopped' ? 'fill' : 'soft'}>
         <Icon name={current.icon} />{current.label}
-      </Badge>
+      </Chip>
     </div>
     <p style={{ display: 'flex', alignItems: 'center', gap: 8, margin: 0 }}>
       <Icon name="inbound" />입고 12건
@@ -126,7 +126,7 @@ export function FacilityLogisticsIconDemos() {
       <Section
         id="icon-facility-status"
         title="설비 종류와 가동 상태"
-        description="설비 아이콘은 종류만 나타냅니다. 가동·정비·고장·정지는 배지의 문구와 색으로 따로 표시하므로 상태를 바꿔도 설비 아이콘은 그대로 유지됩니다."
+        description="설비 아이콘은 종류만 나타냅니다. 가동·정비·고장·정지는 칩의 문구와 색으로 따로 표시하므로 상태를 바꿔도 설비 아이콘은 그대로 유지됩니다."
       >
         <Segmented
           label="예제 설비 상태"
@@ -144,10 +144,10 @@ export function FacilityLogisticsIconDemos() {
                 <Icon name={item.icon} size={20} />
                 <strong>{item.name}</strong>
               </span>
-              <Badge color={current.color} variant={status === "stopped" ? "fill" : "default"}>
+              <Chip color={current.color} variant={status === "stopped" ? "fill" : "soft"}>
                 <Icon name={current.icon} />
                 {current.label}
-              </Badge>
+              </Chip>
             </li>
           ))}
         </ul>

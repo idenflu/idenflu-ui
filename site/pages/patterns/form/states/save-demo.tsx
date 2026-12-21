@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Alert, AlertDescription, AlertTitle, Badge, Button, Grid, List, ListItem, TextArea, TextField } from "@idenflu/idf-ui-react";
+import { Alert, AlertDescription, AlertTitle, Chip, Button, Grid, List, ListItem, TextArea, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../../components/Section";
 import { textValue } from "../shared";
 
@@ -126,7 +126,7 @@ function SaveServerQueue({ requests }: { requests: readonly SaveRequest[] }) {
                   </Button>
                 </span>
               ) : (
-                <Badge color={request.state === "success" ? "success" : "danger"}>{request.state === "success" ? "성공 응답 보냄" : "실패 응답 보냄"}</Badge>
+                <Chip color={request.state === "success" ? "success" : "danger"}>{request.state === "success" ? "성공 응답 보냄" : "실패 응답 보냄"}</Chip>
               )}
             </ListItem>
           ))}

@@ -3,7 +3,6 @@ import { packageVersionLabel } from "./published-version";
 import {
   Avatar,
   Badge,
-  BadgeAnchor,
   Button,
   CommandPalette,
   Dialog,
@@ -1152,15 +1151,9 @@ export function SidebarLayoutSample() {
                     unread.length ? ` ${unread.length}개` : ""
                   }`}
                 >
-                  <BadgeAnchor
-                    badge={
-                      unread.length > 0 ? (
-                        <Badge color="danger" size="sm" dot aria-hidden />
-                      ) : null
-                    }
-                  >
+                  <Badge dot={unread.length > 0}>
                     <Icon name="bell" />
-                  </BadgeAnchor>
+                  </Badge>
                 </IconButton>
               }
             >

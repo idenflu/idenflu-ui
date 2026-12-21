@@ -1,4 +1,3 @@
-import * as React from "react";
 import {
   Grid,
   Badge,
@@ -15,8 +14,7 @@ import {
   TableCell,
 } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
-import { ExampleSource } from "../../../components/ExampleSource";
-import { StatusBadge } from "../../../status-definitions";
+import { LegacyStatusBadge as StatusBadge } from "./legacy-status-badge";
 import { BellIcon } from "@idenflu/idf-ui-react/icons";
 
 const sizes = [
@@ -26,15 +24,12 @@ const sizes = [
 ] as const;
 
 export function BadgeSizeDemos() {
-  const [unread, setUnread] = React.useState(true);
-  const [count, setCount] = React.useState(3);
-
   return (
     <>
       <Section
         id="badge-sizes"
         title="배지 사이즈"
-        description="SM·MD·LG에 같은 상태색과 표현을 적용합니다. 주변 글자와 정보 밀도에 맞춰 크기를 선택하세요."
+        description="이전 방식의 텍스트 Badge 크기입니다. SM·MD·LG에 같은 상태색과 표현을 적용합니다. 새 화면의 상태 문구는 Chip의 size를 사용하세요."
       >
         <Grid
           columns={{ base: 1, sm: 3 }}
@@ -104,7 +99,7 @@ export function BadgeSizeDemos() {
       <Section
         id="badge-size-inheritance"
         title="배지 크기 상속"
-        description="size를 생략한 배지는 상위 data-size를 따릅니다. 밀도가 높은 표에서 작은 배지를 표시하려면 size를 sm으로 지정합니다."
+        description="이전 방식의 텍스트 Badge는 size를 생략하면 상위 data-size를 따릅니다. 읽기 전용 Chip도 같은 방식으로 크기를 상속합니다."
       >
         <div
           className="site-row"
@@ -156,25 +151,16 @@ export function BadgeSizeDemos() {
         <CodeBlock code={inheritanceCode} language="tsx" copy aria-label="배지 크기 상속 코드" />
       </Section>
       <Section
-        id="badge-anchor"
-        title="아이콘에 붙이는 배지"
-        description="BadgeAnchor는 기준 요소에 배지를 겹칩니다. offset의 top, bottom, left, right를 px 단위로 조정합니다."
+        id="badge-anchor-compat"
+        title="BadgeAnchor"
+        description="이전 방식입니다. BadgeAnchor의 badge에 Badge를 전달해 기준 요소에 겹칩니다. 계속 동작하지만 새 화면에는 대상을 감싸는 Badge의 count·dot·offset을 사용하세요."
       >
-        <div className="site-row">
+        <div className="site-row" role="group" aria-label="BadgeAnchor 예제">
           <BadgeAnchor
-            badge={
-              unread ? <Badge color="danger" size="sm" dot aria-hidden /> : null
-            }
+            badge={<Badge color="danger" size="sm" dot aria-hidden />}
             offset={{ top: 2, right: 2 }}
           >
-            <IconButton
-              label={
-                unread
-                  ? "알림, 읽지 않은 알림 있음"
-                  : "알림, 읽지 않은 알림 없음"
-              }
-              onClick={() => setUnread((value) => !value)}
-            >
+            <IconButton label="이전 방식 알림, 읽지 않은 알림 있음">
               <BellIcon />
             </IconButton>
           </BadgeAnchor>
@@ -188,24 +174,17 @@ export function BadgeSizeDemos() {
                 aria-hidden
                 max={99}
               >
-                {count}
+                {124}
               </Badge>
             }
             offset={{ top: -2, right: -2 }}
           >
-            <IconButton
-              label={`배송 알림, ${count}개`}
-              onClick={() => setCount((value) => (value === 3 ? 124 : 3))}
-            >
+            <IconButton label="이전 방식 배송 알림, 124개">
               <Icon name="package" />
             </IconButton>
           </BadgeAnchor>
         </div>
-        <p className="site-caption">
-          각 축에서 한 방향을 지정합니다. 생략한 축은 top 또는 right에서 0px을
-          적용하며, 음수는 바깥쪽으로 이동합니다.
-        </p>
-        <ExampleSource id="doc-components-badge-section-9" code={usage} />
+        <CodeBlock code={anchorCode} language="tsx" copy aria-label="BadgeAnchor 코드" />
       </Section>
     </>
   );
@@ -253,39 +232,30 @@ const inheritanceCode = `import {
   </Table>
 </TableContainer>`;
 
-const usage = `import { useState } from 'react';
-import { Badge, BadgeAnchor, Box, Icon, IconButton } from '@idenflu/idf-ui-react';
-import '@idenflu/idf-ui-react/styles.css';
+const anchorCode = `import { Badge, BadgeAnchor, Icon, IconButton } from "@idenflu/idf-ui-react";
 
-export function BadgeExample() {
-  const [unread, setUnread] = useState(true);
-  const [count, setCount] = useState(3);
-  return <Box display="flex" flexWrap="wrap" gap="var(--space-02)">
-    <BadgeAnchor
-      badge={unread ? <Badge color="danger" size="sm" dot aria-hidden /> : null}
-      offset={{ top: 2, right: 2 }}
-    >
-      <IconButton
-        label={unread ? '알림, 읽지 않은 알림 있음' : '알림, 읽지 않은 알림 없음'}
-        onClick={() => setUnread(value => !value)}
-      >
-        <Icon name="bell" />
-      </IconButton>
-    </BadgeAnchor>
-    <BadgeAnchor
-      badge={
-        <Badge color="primary" size="sm" variant="fill" shape="pill" aria-hidden max={99}>
-          {count}
-        </Badge>
-      }
-      offset={{ top: -2, right: -2 }}
-    >
-      <IconButton
-        label={\`배송 알림, \${count}개\`}
-        onClick={() => setCount(value => (value === 3 ? 124 : 3))}
-      >
-        <Icon name="package" />
-      </IconButton>
-    </BadgeAnchor>
-  </Box>;
-}`;
+// 이전 방식: 호환을 위해 유지합니다.
+<BadgeAnchor
+  badge={<Badge color="danger" size="sm" dot aria-hidden />}
+  offset={{ top: 2, right: 2 }}
+>
+  <IconButton label="알림, 읽지 않은 알림 있음"><Icon name="bell" /></IconButton>
+</BadgeAnchor>
+<BadgeAnchor
+  badge={
+    <Badge color="primary" size="sm" variant="fill" shape="pill" aria-hidden max={99}>
+      {124}
+    </Badge>
+  }
+  offset={{ top: -2, right: -2 }}
+>
+  <IconButton label="배송 알림, 124개"><Icon name="package" /></IconButton>
+</BadgeAnchor>
+
+// 새 방식
+<Badge dot offset={{ top: 2, right: 2 }}>
+  <IconButton label="알림, 읽지 않은 알림 있음"><Icon name="bell" /></IconButton>
+</Badge>
+<Badge count={124} max={99} color="primary" offset={{ top: -2, right: -2 }}>
+  <IconButton label="배송 알림, 124개"><Icon name="package" /></IconButton>
+</Badge>`;

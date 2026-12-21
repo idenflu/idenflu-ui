@@ -1,6 +1,6 @@
 import { PageHeader } from './page-heading';
 import * as React from 'react';
-import { Badge, Button, DatePicker, Dialog, DialogContent, DialogActions, DialogTitle, Grid, Icon, NumberField, Select, Stepper, TextArea, TextField } from '@idenflu/idf-ui-react';
+import { Chip, Button, DatePicker, Dialog, DialogContent, DialogActions, DialogTitle, Grid, Icon, NumberField, Select, Stepper, TextArea, TextField } from '@idenflu/idf-ui-react';
 import {
   conveyorDriveLabels, conveyorDriveOptions, conveyorLocationOptions, conveyorOwnerOptions,
   conveyorStatusLabels, conveyorStatusVariant, conveyorTypeLabels, conveyorTypeOptions,
@@ -130,7 +130,7 @@ export function ConveyorRegistrationPage({active=true,existingCodes,onCreate,onC
       <form ref={form} className="cv-registration-form" noValidate onSubmit={event=>{event.preventDefault();next();}}>
         <div className="cv-registration-main">
           <section className="cv-registration-panel" aria-labelledby={`${id}-step-heading`}>
-            <header className="cv-registration-heading"><div><span>STEP {String(step+1).padStart(2,'0')} / 03</span><h2 id={`${id}-step-heading`} ref={stepHeading} tabIndex={-1}>{steps[step]}</h2><p>{step===0?'설비를 식별할 정보와 설치 위치를 입력하세요.':step===1?'실제 이송 구간을 구성하는 조각 단위로 유닛을 추가하세요.':'설비와 하위 유닛의 정보를 확인하고 등록하세요.'}</p></div>{step===1&&<Badge>{draft.units.length}개 유닛</Badge>}</header>
+            <header className="cv-registration-heading"><div><span>STEP {String(step+1).padStart(2,'0')} / 03</span><h2 id={`${id}-step-heading`} ref={stepHeading} tabIndex={-1}>{steps[step]}</h2><p>{step===0?'설비를 식별할 정보와 설치 위치를 입력하세요.':step===1?'실제 이송 구간을 구성하는 조각 단위로 유닛을 추가하세요.':'설비와 하위 유닛의 정보를 확인하고 등록하세요.'}</p></div>{step===1&&<Chip>{draft.units.length}개 유닛</Chip>}</header>
             {message&&<p role="alert" className="cv-registration-error"><Icon name="x-circle"/>{message}</p>}
             {step===0&&<div className="cv-registration-fields">
               <Grid columns={{base:1,sm:2}} gap={24}>
@@ -160,7 +160,7 @@ export function ConveyorRegistrationPage({active=true,existingCodes,onCreate,onC
             </div>}
             {step===2&&<div className="cv-registration-review">
               <section><div className="cv-registration-review-title"><h3>설비 기본정보</h3><Button variant="ghost" size="sm" onClick={()=>changeStep(0)}>기본정보 수정<Icon name="edit"/></Button></div>
-                <dl className="cv-registration-definition"><div><dt>설비 코드</dt><dd>{draft.code.trim().toUpperCase()}</dd></div><div><dt>설비 이름</dt><dd>{draft.name}</dd></div><div><dt>설치 위치</dt><dd>{draft.location}</dd></div><div><dt>설비 유형</dt><dd>{conveyorTypeLabels[draft.type]}</dd></div><div><dt>담당자</dt><dd>{draft.owner}</dd></div><div><dt>설치일</dt><dd>{draft.installedAt}</dd></div><div><dt>초기 상태</dt><dd><Badge color={conveyorStatusVariant(draft.status)}>{conveyorStatusLabels[draft.status]}</Badge></dd></div></dl>
+                <dl className="cv-registration-definition"><div><dt>설비 코드</dt><dd>{draft.code.trim().toUpperCase()}</dd></div><div><dt>설비 이름</dt><dd>{draft.name}</dd></div><div><dt>설치 위치</dt><dd>{draft.location}</dd></div><div><dt>설비 유형</dt><dd>{conveyorTypeLabels[draft.type]}</dd></div><div><dt>담당자</dt><dd>{draft.owner}</dd></div><div><dt>설치일</dt><dd>{draft.installedAt}</dd></div><div><dt>초기 상태</dt><dd><Chip color={conveyorStatusVariant(draft.status)}>{conveyorStatusLabels[draft.status]}</Chip></dd></div></dl>
                 {draft.description.trim()&&<div className="cv-registration-description"><h4>설비 설명</h4><p>{draft.description}</p></div>}
               </section>
               <section><div className="cv-registration-review-title"><h3>하위 유닛 <span>{draft.units.length}개</span></h3><Button variant="ghost" size="sm" onClick={()=>changeStep(1)}>하위 유닛 수정<Icon name="edit"/></Button></div>

@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { type Size } from '../../shared/types';
 import { type SelectOption } from './Select';
-import { Badge } from '../badge/Badge';
 import { Chip } from '../chip/Chip';
 import { useLocale } from '../locale/LocaleProvider';
 
@@ -101,7 +100,7 @@ export function InlineSelectTags({label, placeholder, options, size, disabled, r
     );
 
     return readOnly ? (
-      <Badge className={className} size={size}>{content}</Badge>
+      <Chip className={className} size={size}>{content}</Chip>
     ) : (
       <Chip
         className={className}

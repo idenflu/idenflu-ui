@@ -80,7 +80,7 @@ test('Chip keeps its size and typography without the optional document reset', a
   const { Chip } = require('../packages/react/dist/index.cjs');
   await setup(page);
   const markup = renderToStaticMarkup(React.createElement(React.Fragment, null,
-    ...['sm', 'md', 'lg'].map(size => React.createElement(Chip, { key: size, size }, size)),
+    ...['sm', 'md', 'lg'].map(size => React.createElement(Chip, { key: size, size, type: 'button' }, size)),
   ));
   const container = page.locator('#components');
   await container.evaluate((element, html) => { element.innerHTML = html; }, markup);
@@ -97,11 +97,12 @@ test('Chip hover shows a border on enabled unpressed actions and a background on
   const colors = ['neutral', 'primary', 'secondary', 'success', 'warning', 'danger'];
   await setup(page);
   const markup = renderToStaticMarkup(React.createElement(React.Fragment, null,
-    ...colors.map(color => React.createElement(Chip, { key: color, color }, color)),
+    // type="button" keeps a handler-less chip a button with the bordered default.
+    ...colors.map(color => React.createElement(Chip, { key: color, color, type: 'button' }, color)),
     React.createElement(Chip, { closable: true, color: 'primary', onClick() {}, closeLabel: '프로젝트 제거' }, '프로젝트'),
     React.createElement(Chip, { closable: true, color: 'primary', 'aria-pressed': true, closeLabel: '선택 프로젝트 제거' }, '선택 프로젝트'),
     React.createElement(Chip, { color: 'primary', 'aria-pressed': true }, '선택'),
-    React.createElement(Chip, { disabled: true, color: 'primary' }, '비활성'),
+    React.createElement(Chip, { disabled: true, color: 'primary', type: 'button' }, '비활성'),
     React.createElement(Chip, { closable: true, disabled: true, color: 'primary', closeLabel: '비활성 제거' }, '비활성 태그'),
   ));
   const container = page.locator('#components');

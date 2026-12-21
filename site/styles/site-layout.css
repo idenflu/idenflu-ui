@@ -799,7 +799,7 @@ caption.sr-only {
 .semantic-color > p {
   margin-top: calc(var(--space-unit) * 1.5);
 }
-.semantic-color > .idsBadge-root {
+.semantic-color > :is(.idsBadge-root, .idsChip-root) {
   margin-top: var(--space-03);
 }
 .size-token-table {

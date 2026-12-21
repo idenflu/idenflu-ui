@@ -70,7 +70,7 @@ export function SelectAPIReference() {return <>
     ['FormData','get(name) / getAll(name)','name 필요','단일은 get, 복수는 getAll로 읽습니다. disabled 필드와 비활성 선택값은 제외됩니다. 단일 선택이 비활성이면 get은 빈 문자열을, 복수 선택은 비활성이 아닌 값만 getAll로 돌려줍니다. 태그 축약은 실제 선택 배열과 제출값을 줄이지 않습니다.'],
     ['비활성 선택값','disabled 판단 순서','searchMode="server"',"성공한 현재 결과의 disabled를 우선합니다. 결과에 없으면 selectedOptions에서 새로 비활성화하거나 비활성 상태를 변경한 값을 반영합니다. 그 외에는 마지막 상태를 유지합니다. 라벨 변경이나 로딩·실패 중에 남은 결과만으로는 상태가 바뀌지 않습니다. 비활성 항목은 value에 남고 onValueChange를 호출하지 않지만 제출과 필수 검증에서는 제외됩니다. 폼 초기화로 복원된 저장값도 마지막 상태를 따릅니다. local은 현재 options의 disabled를 따릅니다."],
     ['태그형 조작','presentation="inline"','—','빈 공간·플레이스홀더·프리픽스 아이콘을 눌러도 옵션 목록을 엽니다. searchable이면 팝업 검색창에, 아니면 트리거에 포커스합니다. 열린 상태에서 빈 공간을 다시 눌러도 검색어와 목록을 유지합니다. 태그의 X 버튼은 비활성 선택값을 포함해 해당 값만 제거하고, 태그 라벨을 눌러도 선택값과 목록은 바뀌지 않습니다. X 버튼과 전체 지우기 버튼은 닫힌 목록을 열지 않습니다.'],
-    ['읽기 전용·비활성 태그','readOnly / disabled','false','readOnly 태그는 Badge로 표시합니다. +N개는 ‘{label} 선택 항목 N개 더 보기’ 버튼이며, 선택값을 바꿀 수 없는 전체 값 목록을 엽니다. Escape로 닫으면 이 버튼으로 포커스가 돌아갑니다. disabled는 개수로 줄이지 않고 모든 선택값을 줄바꿈해 표시하며 빈 공간을 눌러도 반응하지 않습니다.'],
+    ['읽기 전용·비활성 태그','readOnly / disabled','false','readOnly 태그는 포커스를 받지 않는 읽기 전용 Chip으로 표시합니다. +N개는 ‘{label} 선택 항목 N개 더 보기’ 버튼이며, 선택값을 바꿀 수 없는 전체 값 목록을 엽니다. Escape로 닫으면 이 버튼으로 포커스가 돌아갑니다. disabled는 개수로 줄이지 않고 모든 선택값을 줄바꿈해 표시하며 빈 공간을 눌러도 반응하지 않습니다.'],
   ]} /></Section>
   <Section id="select-keyboard" title="키보드" description="검색형은 열리면 검색창에 포커스합니다. 태그·선택 지우기·전체 지우기·더 보기 버튼도 Tab으로 조작합니다."><ReferenceTable label="Select 키보드" rows={[
     ['Enter / Space','트리거','열기·닫기','닫힌 트리거를 실행합니다. 목록이 열린 트리거에서 Enter·Space는 활성 옵션을 선택합니다. 검색창의 Space는 검색 문자를 입력합니다.'],

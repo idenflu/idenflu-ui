@@ -2,7 +2,7 @@ import { PageHeader } from "./page-heading";
 import * as React from "react";
 import {
   Avatar,
-  Badge,
+  Chip,
   Button,
   Card,
   Drawer,
@@ -106,7 +106,7 @@ function ConveyorUnits({ units }: { units: ConveyorUnit[] }) {
           <div>
             <div className="cv-detail-unit-title">
               <h4>{unit.name}</h4>
-              <Badge>{kindLabels[unit.kind]}</Badge>
+              <Chip>{kindLabels[unit.kind]}</Chip>
             </div>
             <p>
               길이 {unit.length.toLocaleString("ko-KR")} mm{" "}
@@ -242,9 +242,9 @@ export function ConveyorCatalogPage({
             >
               <div className="cv-catalog-card-top">
                 <span>{conveyor.code}</span>
-                <Badge color={statusVariant(conveyor.status)}>
+                <Chip color={statusVariant(conveyor.status)}>
                   {statusLabels[conveyor.status]}
-                </Badge>
+                </Chip>
               </div>
               <div className="cv-catalog-art">
                 <span>{typeLabels[conveyor.type]}</span>
@@ -356,9 +356,9 @@ export function ConveyorCatalogPage({
           {selected && (
             <div className="cv-detail-content">
               <div className="cv-detail-status">
-                <Badge color={statusVariant(selected.status)}>
+                <Chip color={statusVariant(selected.status)}>
                   {statusLabels[selected.status]}
-                </Badge>
+                </Chip>
                 <span>{typeLabels[selected.type]}</span>
               </div>
               <div className="cv-detail-art">

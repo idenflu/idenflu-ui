@@ -120,7 +120,7 @@ export function AvatarDemos() {
           <li>Avatar는 클릭 동작이 없는 span입니다. 프로필을 열려면 버튼이나 링크 안에 배치합니다.</li>
           <li>아바타만으로 사람을 나타내면 role="img"와 실제 이름을 지정합니다. 이름을 옆에 함께 표시하면 아바타에 aria-hidden을 지정해 중복으로 읽히지 않게 합니다.</li>
           <li>참여자를 모두 표시하지 않을 때는 남은 인원을 숫자 아바타로 표시하고, 그룹의 aria-label에 전체 인원을 적습니다.</li>
-          <li>새 알림 같은 상태를 아바타에 겹쳐 표시하려면 BadgeAnchor로 감쌉니다.</li>
+          <li>새 알림이나 접속 상태를 아바타에 겹쳐 표시하려면 Badge로 감싸고 dot이나 count를 지정합니다.</li>
         </ul>
       </Section>
       <APIReference />

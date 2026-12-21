@@ -1,7 +1,7 @@
 import * as React from "react";
 import {
   Avatar,
-  Badge,
+  Chip,
   Button,
   Checkbox,
   CodeBlock,
@@ -18,7 +18,7 @@ import {
 import { Section } from "../../../components/Section";
 import { ExampleSource } from "../../../components/ExampleSource";
 import completeExamples from "../../../dist/complete-examples.json";
-import { ProjectStatusBadge } from "../../../status-definitions";
+import { ProjectStatusChip } from "../../../status-definitions";
 import { APIReference, KeyboardReference } from "./api-reference";
 
 const visuallyHidden: React.CSSProperties = {
@@ -323,7 +323,7 @@ function FillHeightTableDemo({ children }: DemoChildren) {
                 <TableCell>{project.name}</TableCell>
                 <TableCell>{project.team}</TableCell>
                 <TableCell>
-                  <ProjectStatusBadge value={project.status} size="sm" />
+                  <ProjectStatusChip value={project.status} size="sm" />
                 </TableCell>
               </TableRow>
             ))}
@@ -400,7 +400,7 @@ function ProjectPagesDemo({ children }: DemoChildren) {
                 {row.owner ?? <span style={mutedStyle}>미지정</span>}
               </TableCell>
               <TableCell>
-                <ProjectStatusBadge
+                <ProjectStatusChip
                   value={row.status}
                   size={density === "sm" ? "sm" : undefined}
                 />
@@ -483,7 +483,7 @@ function ScrollTableDemo({ children }: DemoChildren) {
                 {project.owner ?? <span style={mutedStyle}>미지정</span>}
               </TableCell>
               <TableCell>
-                <ProjectStatusBadge value={project.status} size="sm" />
+                <ProjectStatusChip value={project.status} size="sm" />
               </TableCell>
             </TableRow>
           ))}
@@ -561,7 +561,7 @@ function MemberTableDemo({ children }: DemoChildren) {
                 )}
               </TableCell>
               <TableCell>
-                <Badge color={member.color}>{member.status}</Badge>
+                <Chip color={member.color}>{member.status}</Chip>
               </TableCell>
             </TableRow>
           ))}
@@ -633,9 +633,9 @@ function BillingTableDemo({ children }: DemoChildren) {
                 {formatNumber.format(invoice.amount)}원
               </TableCell>
               <TableCell>
-                <Badge size="sm" color={invoice.color}>
+                <Chip size="sm" color={invoice.color}>
                   {invoice.status}
-                </Badge>
+                </Chip>
               </TableCell>
             </TableRow>
           ))}
@@ -796,7 +796,7 @@ export function TableDemos() {
 
 const projectsUsage = `import { useState } from 'react';
 import {
-  Badge, Pagination, Segmented, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow,
+  Chip, Pagination, Segmented, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow,
 } from '@idenflu/idf-ui-react';
 
 const [page, setPage] = useState(1);
@@ -828,7 +828,7 @@ const visible = projects.slice((page - 1) * pageSize, page * pageSize);
         <TableCell>{row.name}</TableCell>
         <TableCell>{row.team}</TableCell>
         <TableCell>{row.owner ?? '미지정'}</TableCell>
-        <TableCell><Badge>{row.status}</Badge></TableCell>
+        <TableCell><Chip>{row.status}</Chip></TableCell>
       </TableRow>
     ))}
   </TableBody>
@@ -858,7 +858,7 @@ const [page, setPage] = useState(1);
 />`;
 
 const scrollUsage = `import {
-  Badge, Table, TableBody, TableCell, TableFooter, TableHeader, TableHeaderCell, TableRow,
+  Chip, Table, TableBody, TableCell, TableFooter, TableHeader, TableHeaderCell, TableRow,
 } from '@idenflu/idf-ui-react';
 
 <Table maxHeight={280} scrollLabel="전체 프로젝트 목록" size="sm">
@@ -876,7 +876,7 @@ const scrollUsage = `import {
         <TableCell>{project.name}</TableCell>
         <TableCell>{project.team}</TableCell>
         <TableCell>{project.owner ?? '미지정'}</TableCell>
-        <TableCell><Badge size="sm">{project.status}</Badge></TableCell>
+        <TableCell><Chip size="sm">{project.status}</Chip></TableCell>
       </TableRow>
     ))}
   </TableBody>
@@ -890,7 +890,7 @@ const scrollUsage = `import {
 
 const fillHeightUsage = `import { useState } from 'react';
 import {
-  Badge, Box, Button, Table, TableBody, TableCell, TableFooter, TableHeader, TableHeaderCell, TableRow,
+  Chip, Box, Button, Table, TableBody, TableCell, TableFooter, TableHeader, TableHeaderCell, TableRow,
 } from '@idenflu/idf-ui-react';
 
 const [rowCount, setRowCount] = useState(2);
@@ -916,7 +916,7 @@ const rows = projects.slice(0, rowCount);
         <TableRow key={project.name}>
           <TableCell>{project.name}</TableCell>
           <TableCell>{project.team}</TableCell>
-          <TableCell><Badge size="sm">{project.status}</Badge></TableCell>
+          <TableCell><Chip size="sm">{project.status}</Chip></TableCell>
         </TableRow>
       ))}
     </TableBody>
@@ -930,7 +930,7 @@ const rows = projects.slice(0, rowCount);
 </Box>`;
 
 const membersUsage = `import {
-  Avatar, Badge, Box, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow,
+  Avatar, Chip, Box, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow,
 } from '@idenflu/idf-ui-react';
 
 <Table scrollLabel="워크스페이스 멤버 목록">
@@ -959,14 +959,14 @@ const membersUsage = `import {
         </TableCell>
         <TableCell>{member.team ?? '미지정'}</TableCell>
         <TableCell>{member.joined ?? '가입 전'}</TableCell>
-        <TableCell><Badge color={member.color}>{member.status}</Badge></TableCell>
+        <TableCell><Chip color={member.color}>{member.status}</Chip></TableCell>
       </TableRow>
     ))}
   </TableBody>
 </Table>`;
 
 const billingUsage = `import {
-  Badge, Table, TableBody, TableCell, TableFooter, TableHeader, TableHeaderCell, TableRow,
+  Chip, Table, TableBody, TableCell, TableFooter, TableHeader, TableHeaderCell, TableRow,
 } from '@idenflu/idf-ui-react';
 
 const numeric = { textAlign: 'end', whiteSpace: 'nowrap' } as const;
@@ -990,7 +990,7 @@ const total = invoices.reduce((sum, invoice) => sum + invoice.amount, 0);
         <TableCell style={numeric}>{invoice.quantity.toLocaleString('ko-KR')}</TableCell>
         <TableCell style={numeric}>{invoice.amount.toLocaleString('ko-KR')}원</TableCell>
         <TableCell>
-          <Badge size="sm" color={invoice.color}>{invoice.status}</Badge>
+          <Chip size="sm" color={invoice.color}>{invoice.status}</Chip>
         </TableCell>
       </TableRow>
     ))}

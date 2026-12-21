@@ -87,7 +87,7 @@
 | --- | --- | --- |
 | `color` | 표시할 정보의 의미에 맞는 색 | `Button`, `IconButton`, `Badge`, `Chip`, `Avatar`, `Progress`, `CircleProgress`, `SegmentedProgress`, `Spinner`, `DropdownMenuItem` |
 | `severity` | 상태 메시지의 종류. `info`·`success`·`warning`·`danger` | `Alert`, `Toast`, `useToast`의 `show()` 옵션 |
-| `variant` | 색과 별개인 외형. 값은 컴포넌트마다 다릅니다. | `Button`, 필드, `Badge`, `Card`, `Alert`, `Toast`, `Dialog`, `Drawer`, `Divider`, `Spinner`, `Tree` |
+| `variant` | 색과 별개인 외형. 값은 컴포넌트마다 다릅니다. | `Button`, 필드, `Chip`, `Badge`, `Card`, `Alert`, `Toast`, `Dialog`, `Drawer`, `Divider`, `Spinner`, `Tree` |
 | `shape` | 모서리 모양. `square`·`rounded`·`pill`·`circle` 중 컴포넌트가 지원하는 값만 받습니다. | `Avatar`, `Badge`, `Chip`, `Skeleton` |
 | `size` | `sm`·`md`·`lg` 크기이며 기본값은 `md`입니다. `Dialog`·`Drawer`는 픽셀 숫자도 받습니다. | 버튼, 필드, 선택 컨트롤, `Table`, `Pagination`, `Tabs`, `Tree`, `DropdownMenu` 등 |
 | `density` | `DataGrid`의 행 간격 `default`·`compact` | `DataGrid` |
@@ -168,7 +168,7 @@
 | `TextArea` | `textarea` |
 | `Select`·`MultiSelect` / `SearchSelect` | 트리거 `button` / 검색 `input` |
 | `Button`, `IconButton`, `DropdownMenuItem`, `SelectableListItem` | `button` |
-| `Chip` | 본문 `button`. `closable` 칩은 제거 버튼입니다. |
+| `Chip` | 읽기 전용 칩은 `span`, 선택형 칩은 본문 `button`, 삭제형(`closable`·`onClose`) 칩은 제거 버튼입니다. |
 | `Dialog`, `Drawer` | `dialog` |
 | `Tooltip` | 트리거를 감싼 `span` |
 | `Popover`, `DropdownMenu` | 트리거와 팝업을 감싼 `div` |
@@ -178,6 +178,8 @@
 | `Tree` / `Spinner` | 트리 루트 `div` / `status` 역할의 `span` |
 | `CheckboxGroup`, `RadioGroup` | 묶음 `fieldset` |
 | `Alert`, `Badge`, `BadgeAnchor`, `Avatar`, `Icon`, `Skeleton`, `Tabs`, `Segmented`, `Toast`, `CodeBlock`, `CircleProgress`, `SegmentedProgress`, `SelectableList`과 각 하위 요소 | 렌더링한 바깥 요소 |
+
+대상을 감싼 `Badge`의 ref는 대상과 표시를 감싼 `span`을 가리킵니다. 동작 속성이 없는 `Chip`은 `span`이므로 버튼 ref가 필요하면 `type="button"`을 명시합니다. 전환 방법은 [상태 Chip과 알림 Badge](../guides/consumer-guide.md#상태-chip과-알림-badge)에 있습니다.
 
 `LocaleProvider`와 `ToastProvider`는 DOM 요소를 렌더링하지 않으므로 ref를 받지 않습니다. `ref.current?.focus()`로 폼의 첫 오류 항목에 포커스를 옮길 수 있습니다.
 

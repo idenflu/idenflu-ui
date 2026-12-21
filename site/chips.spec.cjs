@@ -18,17 +18,21 @@ test('sort chips switch the single active option with the keyboard', {tag:'@mobi
   await expect(byStatus).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('all six color cards show fixed, toggle and closable chips', {tag:['@theme','@mobile']}, async ({page}) => {
+test('all seven color cards show read-only, fixed, toggle and closable chips', {tag:['@theme','@mobile']}, async ({page}) => {
   await page.goto(url);
   const palette = section(page, '색상');
   const cards = palette.getByRole('group', {name:/ 칩 예제$/});
-  const colors = ['neutral', 'primary', 'secondary', 'success', 'warning', 'danger'];
+  const colors = ['neutral', 'info', 'primary', 'secondary', 'success', 'warning', 'danger'];
   await expect(cards).toHaveCount(colors.length);
   for (const [index, color] of colors.entries()) {
     const card = cards.nth(index);
     await expect(card).toHaveAccessibleName(`${color} 칩 예제`);
     const buttons = card.getByRole('button');
     await expect(buttons).toHaveCount(4);
+    // The read-only chip is a span, so it is not among the buttons.
+    const display = card.locator('span.idsChip-root:not(.idsChip-closable)');
+    await expect(display).toHaveText('표시');
+    await expect(display).toHaveClass(new RegExp(`idsChip-${color}`));
     const normal = buttons.nth(0);
     const pressed = buttons.nth(1);
     const toggle = buttons.nth(2);
@@ -61,6 +65,124 @@ test('all six color cards show fixed, toggle and closable chips', {tag:['@theme'
     await restore.press('Enter');
     await expect(remove).toBeFocused();
   }
+});
+
+const chipFacts = chip => chip.evaluate(element => {
+  const styles = getComputedStyle(element);
+  return {tag:element.tagName, tabIndex:element.tabIndex, role:element.getAttribute('role'), cursor:styles.cursor,
+    background:styles.backgroundColor, color:styles.color, shadow:styles.boxShadow, height:element.getBoundingClientRect().height};
+});
+const transparent = 'rgba(0, 0, 0, 0)';
+
+test('read-only status chips are spans outside the tab order and keep info under a custom brand', {tag:['@theme','@mobile']}, async ({page}) => {
+  await page.goto(url + '?section=chip-status');
+  const group = page.locator('#chip-status').getByRole('group', {name:'상태별 칩', exact:true});
+  const chips = group.locator('.idsChip-root');
+  await expect(chips).toHaveText(['대기', '진행 중', '완료', '주의', '오류']);
+  await expect(group.getByRole('button')).toHaveCount(0);
+  for (const chip of await chips.all()) {
+    const facts = await chipFacts(chip);
+    expect(facts).toMatchObject({tag:'SPAN', tabIndex:-1, role:null});
+    expect(facts.cursor).not.toBe('pointer');
+    await expect(chip).toHaveClass(/idsChip-soft/);
+    // Hover does not suggest a click: nothing changes.
+    await chip.hover();
+    expect(await chipFacts(chip)).toEqual(facts);
+  }
+  await expect(chips.nth(1)).toHaveClass(/idsChip-info/);
+  // Tab from the section heading skips every status chip and lands on the code block controls.
+  await page.locator('#chip-status-title').focus();
+  await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => document.activeElement.closest('.idsChip-root'))).toBeNull();
+
+  // A custom brand moves primary but the progress status stays on the info colour.
+  const theme = (await page.locator('html').getAttribute('data-theme')) === 'dark' ? 'dark' : 'light';
+  const before = await chipFacts(chips.nth(1));
+  await page.evaluate(theme => window.IdenfluPreferences.set({colors:{[theme]:{'--primary':'#7c3aed'}}}), theme);
+  const after = await chipFacts(chips.nth(1));
+  expect(after.color).toBe(before.color);
+  expect(after.background).toBe(before.background);
+  await page.evaluate(() => window.IdenfluPreferences.reset());
+});
+
+test('soft, outline and fill change only the appearance and keep selection and removal distinct', {tag:['@theme','@mobile']}, async ({page}) => {
+  await page.goto(url + '?section=chip-variants');
+  const section = page.locator('#chip-variants');
+  const looks = {};
+  for (const variant of ['soft', 'outline', 'fill']) {
+    const card = section.getByRole('group', {name:`${variant} 외형 칩`, exact:true});
+    const display = card.locator('span.idsChip-root:not(.idsChip-closable)');
+    await expect(display).toHaveText(['완료', '진행 중', '대기']);
+    for (const chip of await display.all()) {
+      await expect(chip).toHaveClass(new RegExp(`idsChip-${variant}`));
+      expect(await chipFacts(chip)).toMatchObject({tag:'SPAN', tabIndex:-1});
+    }
+    looks[variant] = await chipFacts(display.first());
+
+    // Only the toggle and the remove button take focus, in that order.
+    const buttons = card.getByRole('button');
+    await expect(buttons).toHaveCount(2);
+    const toggle = card.getByRole('button', {name:'선택', exact:true});
+    const remove = card.getByRole('button', {name:`${variant} 칩 삭제`, exact:true});
+    await toggle.focus();
+    const unselected = await chipFacts(toggle);
+    await page.keyboard.press('Space');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await toggle.blur();
+    const selected = await chipFacts(toggle);
+    // The selected state is told apart by its fill or its ring in every appearance.
+    expect([selected.background, selected.shadow, selected.color]).not.toEqual([unselected.background, unselected.shadow, unselected.color]);
+    await toggle.focus();
+    await page.keyboard.press('Tab');
+    await expect(remove).toBeFocused();
+    await expect(remove.locator('..')).toHaveClass(new RegExp(`idsChip-${variant}`));
+    await page.keyboard.press('Enter');
+    await expect(remove).toHaveCount(0);
+    const restore = card.getByRole('button', {name:'되돌리기', exact:true});
+    await expect(restore).toBeFocused();
+    // Removing one chip leaves the other cards alone.
+    await expect(section.getByRole('button', {name:/ 칩 삭제$/})).toHaveCount(2);
+    await page.keyboard.press('Enter');
+    await expect(remove).toBeFocused();
+    await toggle.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  }
+  // Same label and colour: soft is tinted without a border, outline transparent with a border, fill solid.
+  expect(looks.soft.background).not.toBe(transparent);
+  expect(looks.outline.background).toBe(transparent);
+  expect(looks.fill.background).not.toBe(transparent);
+  expect(looks.fill.background).not.toBe(looks.soft.background);
+  expect(looks.fill.color).not.toBe(looks.soft.color);
+  expect(looks.outline.shadow).not.toBe(looks.soft.shadow);
+  expect(chipContrast(looks.fill.color, looks.fill.background)).toBeGreaterThanOrEqual(4.5);
+});
+
+test('read-only chips inherit the surrounding size and take explicit sizes in a compact table', {tag:['@theme','@mobile']}, async ({page}) => {
+  await page.goto(url + '?section=chip-size-inheritance');
+  const section = page.locator('#chip-size-inheritance');
+  const scope = section.getByRole('group', {name:'SM 상위 크기와 명시한 칩 크기', exact:true});
+  const scoped = scope.locator('.idsChip-root');
+  const heights = chips => chips.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().height));
+  await expect(scoped).toHaveCount(3);
+  expect(await scoped.first().getAttribute('data-size')).toBeNull();
+  expect(await heights(scoped)).toEqual([20, 24, 28]);
+  await scope.evaluate(element => element.setAttribute('data-size', 'lg'));
+  expect(await heights(scoped)).toEqual([28, 24, 28]);
+  const compact = section.locator('table[data-density="sm"] .idsChip-root');
+  await expect(compact).toHaveCount(3);
+  expect(await heights(compact)).toEqual([20, 24, 28]);
+  await expect(section.getByRole('button', {name:'코드 복사', exact:true})).toHaveCount(1);
+  await expect(section.locator('.idsChip-root').locator('xpath=self::button')).toHaveCount(0);
+});
+
+test('the migration section shows the Badge to Chip mapping and keeps button chips with an explicit type', async ({page}) => {
+  await page.goto(url + '?section=chip-migration');
+  const section = page.locator('#chip-migration');
+  const code = section.getByRole('region', {name:'Badge에서 옮기기 코드', exact:true});
+  await expect(code).toContainText('<Badge color="success"><Icon name="check-circle" />완료</Badge>');
+  await expect(code).toContainText('<Chip color="success"><Icon name="check-circle" />완료</Chip>');
+  await expect(code).toContainText('<Chip type="submit">적용</Chip>');
+  await expect(section.getByRole('table')).toContainText('variant="soft"');
 });
 
 test('disabled chips have a separate section and reject interaction', {tag:['@theme','@mobile']}, async ({page}) => {
@@ -114,7 +236,8 @@ test('chip sizes and longest labels fit mobile at the largest preferences', {tag
   await input.fill('아주긴수신자이름'.repeat(5));
   await input.press('Enter');
   await expect(page.getByRole('button', {name:'아주긴수신자이름'.repeat(5) + ' 제거'})).toBeVisible();
-  const geometry = await page.locator('.route-chips .idsChip-root').evaluateAll(chips => chips.map(el => ({
+  // Tables scroll inside their container, so chips in table cells are measured by the table tests.
+  const geometry = await page.locator('.route-chips .idsChip-root:not(table *)').evaluateAll(chips => chips.map(el => ({
     left:el.getBoundingClientRect().left,right:el.getBoundingClientRect().right,
     contentWidth:el.scrollWidth,width:el.clientWidth,contentHeight:el.scrollHeight,height:el.clientHeight,
   })));

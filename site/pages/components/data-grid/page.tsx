@@ -1,13 +1,13 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import { ExpandableExample } from "../../../components/ExpandableExample";
 import * as React from 'react';
-import { Badge, CodeBlock, DataGrid, Progress, Segmented, Select, type DataGridCellEdit, type DataGridColumn, type DataGridSort } from '@idenflu/idf-ui-react';
+import { Chip, CodeBlock, DataGrid, Progress, Segmented, Select, type DataGridCellEdit, type DataGridColumn, type DataGridSort } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 import { ReferenceTable } from '../field-api-table';
 import { DataGridReference } from './api-reference';
 import { DataGridToolbarDemos } from './toolbar-demos';
 import { DataGridMultiFilterDemo } from './multi-filter-demo';
-import {ProjectStatusBadge} from '../../../status-definitions';
+import {ProjectStatusChip} from '../../../status-definitions';
 import {DataGridStatusDemos} from '../../foundations/icons/status-demos';
 import { DataGridFooterDemo } from './footer-demo';
 import { DataGridSelectionScopeDemo } from './selection-scope-demo';
@@ -45,7 +45,7 @@ const projectColumns:DataGridColumn<Project>[] = [
   {id:'name',header:'프로젝트',accessor:row=>row.name,width:260,minWidth:160,pinned:'start',filter:'text',cell:row=><div className="site-grid-project"><strong>{row.name}</strong><small>{row.id}</small></div>},
   {id:'team',header:'담당 팀',accessor:row=>row.team,width:170,filter:'select',filterOptions:teams.map(value=>({value,label:value}))},
   {id:'owner',header:'담당자',accessor:row=>row.owner,width:130,filter:'text',cell:row=>row.owner ?? <span style={{color:'var(--text-secondary)'}}>미지정</span>},
-  {id:'status',header:'상태',accessor:row=>row.status,width:130,filter:'select',filterOptions:statuses.map(value=>({value,label:value})),cell:row=><ProjectStatusBadge value={row.status} />},
+  {id:'status',header:'상태',accessor:row=>row.status,width:130,filter:'select',filterOptions:statuses.map(value=>({value,label:value})),cell:row=><ProjectStatusChip value={row.status} />},
   {id:'progress',header:'진행률',accessor:row=>row.progress,width:150,align:'end',filter:'number',cell:row=><div className="site-grid-progress"><span>{row.progress}%</span><Progress value={row.progress} max={100} aria-label={`${row.name} 진행률`} /></div>},
   {id:'budget',header:'예산',accessor:row=>row.budget,width:170,align:'end',filter:'number',cell:row=>`${money.format(row.budget)}원`},
   {id:'due',header:'마감일',accessor:row=>row.due,width:150,filter:'text'},
@@ -54,7 +54,7 @@ const responsiveColumns:DataGridColumn<Project>[] = [
   {id:'name',header:'프로젝트',accessor:row=>row.name,flex:2,minWidth:180,pinned:'start'},
   {id:'team',header:'담당 팀',accessor:row=>row.team,flex:1,minWidth:120,maxWidth:260},
   {id:'owner',header:'담당자',accessor:row=>row.owner,width:'25%',minWidth:110,maxWidth:300,cell:row=>row.owner ?? <span style={{color:'var(--text-secondary)'}}>미지정</span>},
-  {id:'status',header:'상태',accessor:row=>row.status,width:120,minWidth:120,maxWidth:120,resizable:false,cell:row=><ProjectStatusBadge value={row.status} />},
+  {id:'status',header:'상태',accessor:row=>row.status,width:120,minWidth:120,maxWidth:120,resizable:false,cell:row=><ProjectStatusChip value={row.status} />},
 ];
 
 const virtualProject = (index:number):Project => ({
@@ -81,7 +81,7 @@ const taskColumns:DataGridColumn<Task>[] = [
   {id:'name',header:'작업 이름',accessor:row=>row.name,width:300,minWidth:200,editable:row=>!row.locked,validate:value=>value.trim().length >= 2 ? undefined : '작업 이름은 2자 이상 입력해주세요.'},
   {id:'owner',header:'담당자',accessor:row=>row.owner,width:160,editable:row=>!row.locked,validate:value=>value.trim() ? undefined : '담당자를 입력해주세요.'},
   {id:'hours',header:'예상 시간',accessor:row=>row.hours,width:190,align:'end',editable:row=>!row.locked,editor:'number',validate:value=>value.trim() && Number.isFinite(Number(value)) && Number(value) >= 0 && Number(value) <= 160 ? undefined : '0~160 사이의 시간을 입력해주세요.',cell:row=>`${row.hours}시간`},
-  {id:'locked',header:'편집 권한',accessor:row=>row.locked ? '읽기 전용' : '편집 가능',width:150,resizable:false,cell:row=><Badge color={row.locked ? 'neutral' : 'primary'}>{row.locked ? '읽기 전용' : '편집 가능'}</Badge>},
+  {id:'locked',header:'편집 권한',accessor:row=>row.locked ? '읽기 전용' : '편집 가능',width:150,resizable:false,cell:row=><Chip color={row.locked ? 'neutral' : 'primary'}>{row.locked ? '읽기 전용' : '편집 가능'}</Chip>},
 ];
 
 export function DataGridDemos() {
@@ -299,7 +299,7 @@ const [selected, setSelected] = useState<string[]>([]);
 }
 
 export const dataGridUsage = `import { useState } from 'react';
-import { Badge, DataGrid, Icon, type DataGridColumn, type DataGridSort } from '@idenflu/idf-ui-react';
+import { Chip, DataGrid, Icon, type DataGridColumn, type DataGridSort } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
 type Project = { id: string; name: string; hours: number; status:'준비 중'|'진행 중'|'완료'|'보류' };
@@ -317,9 +317,9 @@ const columns: DataGridColumn<Project>[] = [
     width: 180, align: 'end', filter: 'number', editable: true, editor: 'number',
     validate: value => value.trim() && Number(value) >= 0 ? undefined : '0 이상 입력해주세요.' },
   { id:'status', header:'상태', accessor:row=>row.status, width:130,
-    cell:row=><Badge color={statusAppearance[row.status].variant}>
+    cell:row=><Chip color={statusAppearance[row.status].variant}>
       <Icon name={statusAppearance[row.status].icon} />{row.status}
-    </Badge> },
+    </Chip> },
 ];
 
 export function ProjectGrid() {

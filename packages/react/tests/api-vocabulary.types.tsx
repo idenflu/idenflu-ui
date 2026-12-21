@@ -39,9 +39,28 @@ import type { PopupAlign } from '../dist/index.js';
 // @ts-expect-error Individual card radii go through style.
 <Card radius={8} />;
 
-// Chip had a single "default" variant, which was removed.
-// @ts-expect-error Chip has no variant.
+// Chip variant is the appearance: soft, outline or fill. The old "default" variant stays removed.
+<Chip variant="soft" color="info">진행 중</Chip>;
+<Chip variant="outline" aria-pressed={false} onClick={() => {}}>필터</Chip>;
+<Chip variant="fill" onClose={() => {}}>디자인</Chip>;
+// @ts-expect-error Chip has no default variant.
 <Chip variant="default">필터</Chip>;
+// @ts-expect-error Chip has no default variant on a button either.
+<Chip variant="default" onClick={() => {}}>필터</Chip>;
+
+// Badge: a count or a boolean dot attaches to the target it wraps.
+<Badge count={3} max={99} offset={{ top: 2, right: 2 }}><IconButton label="알림 3개">i</IconButton></Badge>;
+<Badge dot={Math.random() > 0.5} color="warning"><Avatar>AB</Avatar></Badge>;
+<Badge count={3} dot variant="default" size="sm"><Avatar>AB</Avatar></Badge>;
+<Badge max={99}>{124}</Badge>;
+// @ts-expect-error A count takes no shape: one digit is a circle and more a capsule.
+<Badge count={3} shape="rounded"><Avatar>AB</Avatar></Badge>;
+// @ts-expect-error offset moves a count or dot over a target, not a text badge.
+<Badge offset={{ top: 2 }}>완료</Badge>;
+// @ts-expect-error An offset sets one side of each axis.
+<Badge count={3} offset={{ top: 2, bottom: 2 }}><Avatar>AB</Avatar></Badge>;
+// @ts-expect-error count is a number.
+<Badge count="3"><Avatar>AB</Avatar></Badge>;
 
 // Placement: one vocabulary, each component accepts the placements it supports.
 const placements: Placement[] = ['top', 'bottom-start', 'left-end', 'right'];

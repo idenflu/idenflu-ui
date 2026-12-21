@@ -2,7 +2,7 @@ import { PageHeader } from "./page-heading";
 import * as React from "react";
 import {
   Avatar,
-  Badge,
+  Chip,
   Button,
   Checkbox,
   Dialog,
@@ -320,7 +320,7 @@ export function RoleManagementPage({
                       {notificationCount(connections)}개
                     </small>
                   </span>
-                  <Badge color="neutral">{memberCount(role)}명</Badge>
+                  <Chip color="neutral">{memberCount(role)}명</Chip>
                 </button>
               );
             })}
@@ -346,13 +346,13 @@ export function RoleManagementPage({
                 <div>
                   <div className="layout-role-title">
                     <h2>{selected.name}</h2>
-                    <Badge
+                    <Chip
                       color="warning"
                       style={{ visibility: dirty ? "visible" : "hidden" }}
                       aria-hidden={!dirty}
                     >
                       변경 중
-                    </Badge>
+                    </Chip>
                   </div>
                   <p>{selected.description || "역할 설명이 없습니다."}</p>
                   <span className="layout-role-members">
@@ -398,10 +398,10 @@ export function RoleManagementPage({
                             <h3>사용 권한</h3>
                             <p>이 역할에 허용할 작업을 선택하세요.</p>
                           </div>
-                          <Badge color="neutral">
+                          <Chip color="neutral">
                             {draft.permissions.length} /{" "}
                             {rolePermissions.length}
-                          </Badge>
+                          </Chip>
                         </div>
                         <div className="layout-role-permission-search">
                           <TextField
@@ -554,10 +554,10 @@ export function RoleManagementPage({
                               선택하세요.
                             </p>
                           </div>
-                          <Badge color="neutral">
+                          <Chip color="neutral">
                             {notificationCount(draft)} /{" "}
                             {roleNotifications.length}
-                          </Badge>
+                          </Chip>
                         </div>
                         <div className="layout-role-notifications">
                           <div

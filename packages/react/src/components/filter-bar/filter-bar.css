@@ -92,7 +92,7 @@
   text-align: start;
 }
 
-/* A criterion without a remove button is plain text in the chip outline. */
+/* A criterion without a remove button is a read-only outline chip. */
 .idsFilterBar-staticFilter {
   cursor: auto;
 }

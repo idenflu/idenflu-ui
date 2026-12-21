@@ -1,5 +1,5 @@
 import { ExampleSource } from "../../../components/ExampleSource";
-import { Grid, Badge, Card, CardTitle, CardDescription, CardLabel, CardFooter, CodeBlock, Icon } from "@idenflu/idf-ui-react";
+import { Grid, Chip, Card, CardTitle, CardDescription, CardLabel, CardFooter, CodeBlock, Icon } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { ButtonLink } from "../../../components/ButtonLink";
 import { APIReference } from "./api-reference";
@@ -25,7 +25,7 @@ export function CardDemos() {
               일관된 제품 경험을 위한 공통 기준을 만듭니다.
             </CardDescription>
             <CardFooter>
-              <Badge color="info">진행 중</Badge>
+              <Chip color="info">진행 중</Chip>
               <span>최근 수정 · 오늘</span>
             </CardFooter>
           </Card>
@@ -36,7 +36,7 @@ export function CardDemos() {
               브랜드의 시각 언어와 사용 원칙을 정리합니다.
             </CardDescription>
             <CardFooter>
-              <Badge>검토 중</Badge>
+              <Chip color="info">검토 중</Chip>
               <span>최근 수정 · 어제</span>
             </CardFooter>
           </Card>
@@ -110,7 +110,7 @@ export function CardDemos() {
   );
 }
 
-export const usage = `import { Badge, Card, CardDescription, CardFooter, CardLabel, CardTitle, Grid } from "@idenflu/idf-ui-react";
+export const usage = `import { Chip, Card, CardDescription, CardFooter, CardLabel, CardTitle, Grid } from "@idenflu/idf-ui-react";
 
 <Grid columns={{ base: 1, sm: 2 }} rowGap={24} columnGap={32} alignItems="start">
   <Card>
@@ -118,7 +118,7 @@ export const usage = `import { Badge, Card, CardDescription, CardFooter, CardLab
     <CardTitle>디자인 시스템</CardTitle>
     <CardDescription>일관된 제품 경험을 위한 공통 기준을 만듭니다.</CardDescription>
     <CardFooter>
-      <Badge color="info">진행 중</Badge>
+      <Chip color="info">진행 중</Chip>
       <span>최근 수정 · 오늘</span>
     </CardFooter>
   </Card>
@@ -127,7 +127,7 @@ export const usage = `import { Badge, Card, CardDescription, CardFooter, CardLab
     <CardTitle>브랜드 가이드</CardTitle>
     <CardDescription>브랜드의 시각 언어와 사용 원칙을 정리합니다.</CardDescription>
     <CardFooter>
-      <Badge>검토 중</Badge>
+      <Chip color="info">검토 중</Chip>
       <span>최근 수정 · 어제</span>
     </CardFooter>
   </Card>

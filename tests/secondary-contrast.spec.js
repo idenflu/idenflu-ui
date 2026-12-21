@@ -125,7 +125,7 @@ test('secondary Button, Chip states and closable remove icons keep their foregro
   const theme = await mount(page, testInfo, [
     h(C.Button, {key:'button', color:'secondary'}, '취소'),
     ...chipColors.flatMap(color => [
-      h(C.Chip, {key:`${color}-rest`, color, 'data-case':`chip ${color}`}, '필터'),
+      h(C.Chip, {key:`${color}-rest`, color, type:'button', 'data-case':`chip ${color}`}, '필터'),
       h(C.Chip, {key:`${color}-pressed`, color, 'aria-pressed':true, 'data-case':`chip ${color} pressed`}, '필터'),
       h(C.Chip, {key:`${color}-closable`, color, closable:true, closeLabel:`${color} 필터 제거`}, '필터'),
     ]),

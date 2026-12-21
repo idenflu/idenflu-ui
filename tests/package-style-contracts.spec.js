@@ -2117,8 +2117,10 @@ test('inline Select sizes its chips and badges without changing the control heig
       const name = `${size} ${readOnly ? '읽기 전용' : '편집 가능'}`;
       const control = page.getByRole('combobox', {name:`${name}: 디자인, 개발`}).locator('..');
       await expect(control).toHaveCSS('height', `${controlHeight}px`);
-      const tagClass = readOnly ? '.idsBadge-root' : '.idsChip-root';
+      // #115: read-only values are read-only Chips (span), editable ones closable Chips.
+      const tagClass = readOnly ? '.idsChip-root:not(.idsChip-closable)' : '.idsChip-closable';
       const tag = control.locator(`.idsSelect-tag${tagClass}`);
+      await expect(tag.getByRole('button')).toHaveCount(readOnly ? 0 : 1);
       await expect(tag).toHaveAttribute('data-size', size);
       await expect(tag).toHaveCSS('height', `${tagHeight}px`);
       const metric = control.locator(`.idsSelect-tagMetric${tagClass}`).first();
@@ -2174,7 +2176,7 @@ test('disabled Select variants match TextField appearance', {tag:['@theme','@mob
   }
   const tag = page.getByRole('group', {name:'태그 선택 선택 항목'}).getByText('디자인', {exact:true});
   await expect(tag.filter({visible:true})).toHaveCSS('color', reference.color);
-  // Issue #32: read-only tags stay badges, and the hidden count is a disclosure that lists every value.
+  // #115: read-only tags are read-only Chips outside the tab order, and the hidden count is a disclosure that lists every value.
   const readOnlyColor = await page.evaluate(() => {
     const probe = document.createElement('span');
     probe.style.color = 'var(--text-readonly)';
@@ -2184,7 +2186,7 @@ test('disabled Select variants match TextField appearance', {tag:['@theme','@mob
     return color;
   });
   const readOnlyTags = page.getByRole('group', {name:'읽기 전용 태그 선택 항목'});
-  await expect(readOnlyTags.locator('.idsSelect-tag.idsBadge-root')).toHaveText('디자인');
+  await expect(readOnlyTags.locator('span.idsSelect-tag.idsChip-root.idsChip-soft')).toHaveText('디자인');
   await expect(readOnlyTags.locator('.idsSelect-tag')).toHaveCSS('color', readOnlyColor);
   await expect(readOnlyTags.getByRole('button')).toHaveCount(1);
   const readOnlyMore = readOnlyTags.getByRole('button', {name:'읽기 전용 태그 선택 항목 1개 더 보기', exact:true});
@@ -2195,7 +2197,7 @@ test('disabled Select variants match TextField appearance', {tag:['@theme','@mob
   expect(readOnlyColor).not.toBe(reference.color);
   const moreBox = await readOnlyMore.boundingBox();
   const visibleBadge = await readOnlyTags.locator('.idsSelect-tag').boundingBox();
-  expect(moreBox.height, 'the read-only count keeps the badge height').toBeCloseTo(visibleBadge.height, 0);
+  expect(moreBox.height, 'the read-only count keeps the tag height').toBeCloseTo(visibleBadge.height, 0);
   const measuredBadge = await readOnlyTags.locator('[data-tag-metric]').first().boundingBox();
   expect(visibleBadge.width).toBeCloseTo(measuredBadge.width);
 });

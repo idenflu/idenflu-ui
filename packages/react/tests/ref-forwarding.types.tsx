@@ -4,7 +4,8 @@ import {
   Card, CardTitle, CardDescription, CardLabel, CardFooter, Badge, BadgeAnchor, Avatar, Icon, Skeleton,
   Pagination, Tooltip, Popover, DropdownMenu, DropdownMenuItem, DropdownMenuDivider, CodeBlock, Toast,
   Stepper, CircleProgress, SegmentedProgress, List, ListItem, SelectableList, DataGrid, DataGridCellEditor,
-  Spinner, Tree, Slides, SlideTitle, SlideDescription, DataState, CheckboxGroup, RadioGroup, Checkbox, Radio,
+  Spinner, Tree, Slides, SlideTitle, SlideDescription, DataState, CheckboxGroup, RadioGroup, Checkbox, Radio, Chip,
+  type ChipProps, type ChipDisplayProps,
 } from '../dist/index.js';
 
 const noop = () => {};
@@ -34,6 +35,32 @@ const element = React.createRef<HTMLElement>();
 <Badge ref={span}>3</Badge>;
 <Badge ref={span} dot />;
 <BadgeAnchor ref={span} badge={<Badge dot />}>알림</BadgeAnchor>;
+<Badge ref={span} count={3}><button type="button">알림</button></Badge>;
+<Badge ref={span} dot={false}><button type="button">알림</button></Badge>;
+
+// Chip: a read-only Chip forwards to its span, an acting Chip to a button.
+const chipButton = React.createRef<HTMLButtonElement>();
+<Chip ref={span} color="info">진행 중</Chip>;
+<Chip ref={span} variant="fill" disabled onMouseEnter={event => event.currentTarget.title}>완료</Chip>;
+<Chip ref={chipButton} onClick={event => event.currentTarget.form}>필터</Chip>;
+<Chip ref={chipButton} aria-pressed={false}>필터</Chip>;
+<Chip ref={chipButton} type="button">필터</Chip>;
+<Chip ref={chipButton} type="submit" name="filter" value="design">필터</Chip>;
+<Chip ref={chipButton} closable>디자인</Chip>;
+<Chip ref={chipButton} onClose={event => event.currentTarget.form}>디자인</Chip>;
+// Existing spreads of ChipProps keep the button ref.
+declare const chipProps: ChipProps;
+declare const chipDisplayProps: ChipDisplayProps;
+<Chip ref={chipButton} {...chipProps} />;
+<Chip ref={span} {...chipDisplayProps} />;
+const chipRef: React.ComponentProps<typeof Chip>['ref'] = chipButton;
+// @ts-expect-error A span ref cannot receive the button of an acting Chip.
+<Chip ref={span} onClick={noop}>필터</Chip>;
+// @ts-expect-error A span ref cannot receive the close button.
+<Chip ref={span} onClose={noop}>디자인</Chip>;
+// @ts-expect-error A read-only Chip stays out of the tab order; a focusable Chip sets an action or type.
+<Chip ref={span} tabIndex={0}>진행 중</Chip>;
+
 <Avatar ref={span}>AB</Avatar>;
 <Icon ref={span} name="x" />;
 <Skeleton ref={span} />;

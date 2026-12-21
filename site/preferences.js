@@ -237,7 +237,8 @@
   // A customized Danger also routes its readable --danger-text to the danger Badge and field errors,
   // and gives the filled danger Badge an on-color readable on that Danger. A customized Primary tints
   // the primary Badge with the selected surface its accent text is readable on, and a customized Info
-  // does the same for the info Badge, so each Badge keeps its own role.
+  // does the same for the info Badge, so each Badge keeps its own role. Read-only status Chips
+  // (span.idsChip-soft, .idsChip-fill) get the same surfaces through their public --chip-* hooks.
   function componentRules(theme) {
     const overrides = values.colors?.[theme] || {};
     const derived = new Map(colorValues(theme));
@@ -250,6 +251,8 @@
       ["--button-text", derived.get(foreground)],
     ]];
     const rules = [];
+    // Read-only Chips are spans; selectable and closable chips keep the package states.
+    const displayChip = "span.idsChip-root:not(.idsChip-closable)";
     const primary = overrides["--primary-control"] || overrides["--primary"];
     if (primary) rules.push(rule("primary", primary, "--primary-control", "--text-on-primary"));
     if (overrides["--primary"]) {
@@ -261,12 +264,16 @@
       // The default primary Badge keeps the accent --text-accent already resolves to.
       rules.push([".idsBadge-default.idsBadge-primary", [["--badge-bg", primarySelection(theme, overrides).selected]]]);
       rules.push([".idsBadge-fill.idsBadge-primary", [["--text-on-color", readableColor(onColor, [overrides["--primary"]])]]]);
+      rules.push([`${displayChip}.idsChip-soft.idsChip-primary`, [["--chip-background", primarySelection(theme, overrides).selected], ["--chip-text", "var(--text-accent)"]]]);
+      rules.push([`${displayChip}.idsChip-fill.idsChip-primary`, [["--text-on-color", readableColor(onColor, [overrides["--primary"]])]]]);
     }
     if (overrides["--info"]) {
       const canvas = themeCanvas(theme, overrides);
       const surface = blendColor(canvas, overrides["--info"], 0.12);
       rules.push([".idsBadge-default.idsBadge-info", [["--badge-bg", surface], ["--badge-text", readableColor(overrides["--info"], [canvas, surface])]]]);
       rules.push([".idsBadge-fill.idsBadge-info", [["--text-on-color", readableColor(onColor, [overrides["--info"]])]]]);
+      rules.push([`${displayChip}.idsChip-soft.idsChip-info`, [["--chip-background", surface], ["--chip-text", readableColor(overrides["--info"], [canvas, surface])]]]);
+      rules.push([`${displayChip}.idsChip-fill.idsChip-info`, [["--text-on-color", readableColor(onColor, [overrides["--info"]])]]]);
     }
     if (derived.has("--danger-control")) rules.push(rule("danger", derived.get("--danger-control"), "--danger-control", "--text-on-danger"));
     if (derived.has("--danger-text")) {
@@ -276,6 +283,8 @@
       rules.push([".idsField-error", [["--text-danger", derived.get("--danger-text")]]]);
       // The filled danger Badge keeps the chosen Danger fill and moves the package on-color only as far as it must.
       rules.push([".idsBadge-fill.idsBadge-danger", [["--text-on-color", readableColor(onColor, [overrides["--danger"]])]]]);
+      rules.push([`${displayChip}.idsChip-soft.idsChip-danger`, [["--chip-background", surface], ["--chip-text", derived.get("--danger-text")]]]);
+      rules.push([`${displayChip}.idsChip-fill.idsChip-danger`, [["--text-on-color", readableColor(onColor, [overrides["--danger"]])]]]);
     }
     return rules;
   }

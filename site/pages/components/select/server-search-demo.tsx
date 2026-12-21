@@ -1,6 +1,6 @@
 import * as React from "react";
 import {
-  Badge,
+  Chip,
   Button,
   Checkbox,
   CodeBlock,
@@ -33,7 +33,7 @@ const savedOptions: readonly SelectOption[] = [
   { value: "E1025", label: "정민준" },
   { value: "E1021", label: "김하늘" },
 ];
-const requestBadges: Record<RequestState, { color: "neutral" | "success" | "warning" | "danger"; text: string }> = {
+const requestChips: Record<RequestState, { color: "neutral" | "success" | "warning" | "danger"; text: string }> = {
   pending: { color: "neutral", text: "응답 대기" },
   applied: { color: "success", text: "결과 반영" },
   ignored: { color: "warning", text: "늦은 응답 무시" },
@@ -216,7 +216,7 @@ function MockServerPanel({ server }: { server: ReturnType<typeof useMockServer> 
               <span>
                 요청 {request.id} · {request.field} · ‘{request.query}’
               </span>
-              <Badge color={requestBadges[request.state].color}>{requestBadges[request.state].text}</Badge>
+              <Chip color={requestChips[request.state].color}>{requestChips[request.state].text}</Chip>
             </ListItem>
           ))}
         </List>
@@ -226,7 +226,7 @@ function MockServerPanel({ server }: { server: ReturnType<typeof useMockServer> 
 }
 
 const serverSearchExample = `import { useCallback, useEffect, useRef, useState } from 'react';
-import { Badge, Button, Checkbox, List, ListItem, MultiSelect, SearchSelect, type SelectOption } from '@idenflu/idf-ui-react';
+import { Chip, Button, Checkbox, List, ListItem, MultiSelect, SearchSelect, type SelectOption } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
 type SearchStatus = 'success' | 'loading' | 'error';
@@ -252,7 +252,7 @@ const savedOptions: readonly SelectOption[] = [
 // 퇴사한 저장 담당자를 서버가 선택할 수 없는 항목으로 반환하는 경우입니다.
 const withInactiveOwner = (employee: SelectOption): SelectOption =>
   employee.value === 'E1025' ? { ...employee, description: 'E1025 · 운영팀 · 퇴사', disabled: true } : employee;
-const requestBadges = {
+const requestChips = {
   pending: { color: 'neutral', text: '응답 대기' },
   applied: { color: 'success', text: '결과 반영' },
   ignored: { color: 'warning', text: '늦은 응답 무시' },
@@ -363,7 +363,7 @@ export function ServerSearchExample() {
     {server.requests.length > 0 && <List aria-label="모의 서버 요청 기록">
       {server.requests.map(request => <ListItem key={request.id}>
         <span>요청 {request.id} · {request.field} · ‘{request.query}’</span>
-        <Badge color={requestBadges[request.state].color}>{requestBadges[request.state].text}</Badge>
+        <Chip color={requestChips[request.state].color}>{requestChips[request.state].text}</Chip>
       </ListItem>)}
     </List>}
   </form>;

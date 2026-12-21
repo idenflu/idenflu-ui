@@ -210,7 +210,7 @@
 .layout-recent header p { margin-top:var(--space-02); }
 .layout-recent > button { display:flex; align-items:center; gap:var(--space-03); width:100%; padding:var(--space-04) 0; border:0; border-top:1px solid var(--border-subtle); background:transparent; color:var(--text); text-align:start; }
 .layout-recent > button:hover { color:var(--primary); }
-.layout-recent > button > span:not(.idsBadge-root):not(.idsIcon-root):not(.layout-recent-icon) { display:grid; flex:1; min-width:0; gap:var(--space-01); }
+.layout-recent > button > span:not(.idsBadge-root):not(.idsChip-root):not(.idsIcon-root):not(.layout-recent-icon) { display:grid; flex:1; min-width:0; gap:var(--space-01); }
 .layout-recent > button small { color:var(--text-secondary); }
 .layout-recent > button > .idsIcon-root { flex:none; width:14px; height:14px; }
 .layout-recent-icon { display:grid; place-items:center; width:32px; height:32px; background:var(--surface); }
@@ -250,7 +250,7 @@
 .layout-master-item strong, .layout-master-item small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .layout-master-item strong { font-size:var(--font-size-body); font-weight:var(--font-weight-medium); }
 .layout-master-item small, .layout-master-header > div > span { color:var(--text-secondary); font-size:var(--font-size-caption); }
-.layout-master-item > .idsBadge-root { flex:none; }
+.layout-master-item > :is(.idsBadge-root, .idsChip-root) { flex:none; }
 .layout-role-list-title, .layout-role-title { display:flex; align-items:center; justify-content:space-between; gap:var(--space-03); }
 .layout-role-list-title { gap:var(--space-02); }
 .layout-role-list-title h2 { display:flex; align-items:baseline; flex-wrap:wrap; gap:var(--space-02); min-width:0; }

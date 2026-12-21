@@ -151,6 +151,23 @@ test('copied Table supports selection, all selection and pagination without miss
 
 test('copied Chips include working sort, filter, removal and reset state',async()=>{
   const f=await mount('components/chips');try {
+    // Read-only status chips are spans: no button and no tab stop.
+    const statusGroup=f.container.querySelector('[aria-label="상태별 칩"]');
+    assert.deepEqual([...statusGroup.querySelectorAll('.idsChip-root')].map(node=>node.tagName),['SPAN','SPAN','SPAN','SPAN','SPAN']);
+    assert.equal(statusGroup.querySelectorAll('button,[tabindex]').length,0);
+    assert.ok(statusGroup.querySelector('.idsChip-root.idsChip-info.idsChip-soft'));
+    for(const variant of ['soft','outline','fill']) {
+      const variantCard=f.container.querySelector(`[aria-label="${variant} 외형 칩"]`);
+      assert.equal(variantCard.querySelectorAll(`span.idsChip-${variant}:not(.idsChip-closable)`).length,3);
+      const select=button(variantCard,'선택');
+      await click(select);
+      assert.equal(select.getAttribute('aria-pressed'),'true');
+      const removeVariant=()=>variantCard.querySelector(`[aria-label="${variant} 칩 삭제"]`);
+      await click(removeVariant());
+      assert.equal(removeVariant(),null);
+      await click(button(variantCard,'되돌리기'));
+      assert.equal(removeVariant(),document.activeElement);
+    }
     const sortGroup=f.container.querySelector('[aria-label="정렬 기준"]');
     const latest=button(sortGroup,'최신순');
     const byStatus=button(sortGroup,'상태순');

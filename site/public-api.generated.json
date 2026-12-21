@@ -1893,11 +1893,15 @@
     },
     "Badge": {
       "children": {
-        "type": "React.ReactNode",
+        "type": "React.ReactElement<unknown, React.JSXElementConstructor<any> | string> | React.ReactNode",
         "optional": true
       },
       "color": {
         "type": "BadgeColor | undefined",
+        "optional": true
+      },
+      "count": {
+        "type": "number | undefined",
         "optional": true
       },
       "dot": {
@@ -1906,6 +1910,10 @@
       },
       "max": {
         "type": "number | undefined",
+        "optional": true
+      },
+      "offset": {
+        "type": "BadgeAnchorOffset | undefined",
         "optional": true
       },
       "ref": {
@@ -2009,7 +2017,7 @@
         "optional": true
       },
       "color": {
-        "type": "\"danger\" | \"neutral\" | \"primary\" | \"secondary\" | \"success\" | \"warning\" | undefined",
+        "type": "ChipColor | undefined",
         "optional": true
       },
       "disabled": {
@@ -2020,12 +2028,16 @@
         "type": "React.MouseEventHandler<HTMLButtonElement> | undefined",
         "optional": true
       },
+      "onClickCapture": {
+        "type": "React.MouseEventHandler<HTMLButtonElement> | undefined",
+        "optional": true
+      },
       "onClose": {
         "type": "React.MouseEventHandler<HTMLButtonElement> | undefined",
         "optional": true
       },
       "ref": {
-        "type": "React.Ref<HTMLButtonElement> | undefined",
+        "type": "React.Ref<HTMLButtonElement | HTMLSpanElement> | undefined",
         "optional": true
       },
       "shape": {
@@ -2034,6 +2046,14 @@
       },
       "size": {
         "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      },
+      "type": {
+        "type": "\"button\" | \"reset\" | \"submit\" | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "ChipVariant | undefined",
         "optional": true
       }
     },

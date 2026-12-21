@@ -14,14 +14,14 @@ function SaveButton({ count = 0 }) {
   },
   {
     label: "JSX", value: "jsx", filename: "Inbox.jsx",
-    code: `import { Badge } from "@idenflu/idf-ui-react";
+    code: `import { Chip } from "@idenflu/idf-ui-react";
 
 // 알림이 있을 때만 표시
 function Inbox({ unread = 2 }) {
   if (!unread) return null;
-  return <Badge color="info">
+  return <Chip color="info">
     {unread}개의 새 알림
-  </Badge>;
+  </Chip>;
 }`,
   },
   {

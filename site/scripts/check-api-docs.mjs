@@ -81,13 +81,16 @@ const contracts = {
   Alert: "Pick<ComponentProps<typeof UI.Alert>, 'action' | 'role' | 'severity' | 'variant' | 'icon' | 'ref'>",
   AlertTitle: "Pick<ComponentProps<typeof UI.AlertTitle>, 'as' | 'ref'>",
   Avatar: "Pick<ComponentProps<typeof UI.Avatar>, 'children' | 'role' | 'aria-label' | 'size' | 'shape' | 'color' | 'ref'>",
-  Badge: "Pick<ComponentProps<typeof UI.Badge>, 'children' | 'size' | 'color' | 'variant' | 'shape' | 'dot' | 'max' | 'ref'>",
+  Badge: "Pick<ComponentProps<typeof UI.Badge>, 'children' | 'count' | 'dot' | 'max' | 'offset' | 'size' | 'color' | 'variant' | 'shape' | 'ref'>",
   BadgeAnchor: "Pick<ComponentProps<typeof UI.BadgeAnchor>, 'children' | 'badge' | 'offset' | 'ref'>",
   Box: "Pick<UI.BoxProps<keyof HTMLElementTagNameMap & keyof import('react').JSX.IntrinsicElements>, 'as'>",
   ButtonGroup: "Pick<ComponentProps<typeof UI.ButtonGroup>, 'children' | 'aria-label' | 'aria-labelledby' | 'ref' | 'size'>",
   Card: "Pick<ComponentProps<typeof UI.Card>, 'variant' | 'ref'>",
   CardTitle: "Pick<ComponentProps<typeof UI.CardTitle>, 'as' | 'ref'>",
-  Chip: "Pick<ComponentProps<typeof UI.Chip>, 'children' | 'onClick' | 'aria-pressed' | 'closable' | 'closeLabel' | 'onClose' | 'disabled' | 'ref' | 'size' | 'color' | 'shape'>",
+  // Chip is overloaded: a read-only Chip's ref is the span, a selectable or closable one's a button.
+  // ComponentProps reads only the last (button) signature, so ref is declared for both elements. A union of
+  // two React.Ref aliases prints as its expanded members, so the elements are joined inside one Ref.
+  Chip: "Pick<UI.ChipProps, 'children' | 'onClick' | 'onClickCapture' | 'aria-pressed' | 'type' | 'variant' | 'closable' | 'closeLabel' | 'onClose' | 'disabled' | 'size' | 'color' | 'shape'> & import('react').RefAttributes<HTMLSpanElement | HTMLButtonElement>",
   CodeBlock: "Pick<ComponentProps<typeof UI.CodeBlock>, 'code' | 'language' | 'filename' | 'highlight' | 'format' | 'indentSize' | 'copy' | 'wrap' | 'maxHeight' | 'aria-label' | 'className' | 'ref'>",
   Dialog: "Pick<ComponentProps<typeof UI.Dialog>, 'open' | 'defaultOpen' | 'onOpenChange' | 'modal' | 'closeOnBackdrop' | 'initialFocusRef' | 'aria-labelledby' | 'aria-describedby' | 'size' | 'variant' | 'ref'>",
   DialogTitle: "Pick<ComponentProps<typeof UI.DialogTitle>, 'as' | 'id'>",

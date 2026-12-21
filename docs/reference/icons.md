@@ -53,7 +53,7 @@ Fill 도형은 다음 22종에서 제공하며 공개 타입 `FillIconName`과 �
 | 작업 상태 | `pause-circle`, `minus-circle`, `ban` | 보류, 비활성, 차단을 문구와 함께 강조 |
 
 - 메뉴에서는 현재 위치의 항목에만 Fill을 사용합니다. 알림 메뉴의 선택은 `bell`의 Fill로, 읽지 않은 알림은 `bell-dot`으로 구분합니다.
-- 상태를 강조할 때는 상태 문구를 함께 표시합니다. 대기의 `circle-dashed`와 진행·검토 중의 `circle-dot`은 점선과 점이 구분되도록 Outline을 유지합니다. Alert·Toast·Badge와 기존 메뉴의 기본 아이콘은 Outline 그대로입니다.
+- 상태를 강조할 때는 상태 문구를 함께 표시합니다. 대기의 `circle-dashed`와 진행·검토 중의 `circle-dot`은 점선과 점이 구분되도록 Outline을 유지합니다. Alert·Toast·Chip·Badge와 기존 메뉴의 기본 아이콘은 Outline 그대로입니다.
 - 화살표·편집·정렬 같은 일반 동작과 설비·물류 아이콘은 Fill을 제공하지 않습니다.
 - 토글 버튼의 이름은 상태와 관계없이 같게 두고 `aria-pressed`로 선택 상태를 전달합니다. 아이콘의 형태는 시각적 보조 수단입니다.
 
@@ -82,19 +82,19 @@ Fill 도형의 원본은 `assets/icons/icons-fill.svg`입니다. 심볼 `id`는 
 | 설비 관리 | `emergency-stop` 비상 정지, `preventive-maintenance` 예방 정비, `fault` 고장, `vibration` 진동, `pressure` 압력 |
 
 ```tsx
-import { Badge, Icon } from '@idenflu/idf-ui-react';
+import { Chip, Icon } from '@idenflu/idf-ui-react';
 import { ForkliftIcon } from '@idenflu/idf-ui-react/icons';
 
 <Icon name="conveyor-belt" />
 <ForkliftIcon size={24} label="지게차" />
-<Badge color="danger"><Icon name="fault" />고장</Badge>
+<Chip color="danger"><Icon name="fault" />고장</Chip>
 ```
 
 - 기존 `conveyor`는 컨베이어 설비 전체를 나타냅니다. `conveyor-*`는 이송 방식과 배치를 구분하는 세부 유형이며, 벨트형은 이어진 벨트, 체인형은 끊긴 체인 선, 롤러형은 롤러 열로 구분합니다.
 - `package`는 상자·화물 같은 물품을, `packing`은 열린 상자에 물품을 넣는 포장 작업을 나타냅니다.
 - `inbound`는 상자로 들어오는 화살표, `outbound`는 상자에서 나가는 화살표입니다. 화살표 방향과 상자의 위치가 함께 달라 16px에서도 구분됩니다.
 - `agv`는 바닥 유도선을 따라 주행하는 운반차, `amr`은 주변을 감지해 스스로 경로를 정하는 로봇입니다. `sorter`는 자동 분류 장비, `sorting`은 분류 작업입니다.
-- 설비 아이콘에는 가동 상태를 넣지 않았습니다. 가동·정비·고장·정지는 `Badge`의 문구와 색으로 따로 표시해 같은 설비 아이콘을 모든 상태에서 사용합니다.
+- 설비 아이콘에는 가동 상태를 넣지 않았습니다. 가동·정비·고장·정지는 읽기 전용 `Chip`의 문구와 색으로 따로 표시해 같은 설비 아이콘을 모든 상태에서 사용합니다.
 - 24×24·1.5px·square·miter 규칙을 유지합니다. `fault`의 균열은 공통 마스크 간격을, `conveyor-chain`은 끝 처리 없는 점선을 사용합니다. 16px과 24px, 라이트·다크 테마에서 Foundations 아이콘 페이지의 비교 섹션으로 확인할 수 있습니다.
 
 문서 사이트 아이콘 목록은 ‘설비’와 ‘물류’ 분류를 따로 제공합니다. 컨베이어, `agv`, `amr`, `lift`, `sorter`처럼 두 분야에 쓰이는 아이콘은 두 분류에서 모두 찾을 수 있고, `barcode`, `qr-code`, `scan-line`은 ‘소통·미디어’와 ‘물류’에 함께 표시됩니다. 전체 목록에서는 각 아이콘을 한 번만 표시합니다.

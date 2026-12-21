@@ -95,6 +95,24 @@
 }
 
 /*
+ * A count over a target. One digit is a circle and more digits a capsule; the
+ * number is smaller than a text badge so the target stays visible.
+ *
+ *        height  font  padding
+ *   sm   16px    10px  4px
+ *   md   18px    11px  5px
+ *   lg   20px    12px  6px
+ */
+.idsBadge-count {
+  min-width: calc(18px + 2px * var(--_badge-step));
+  height: calc(18px + 2px * var(--_badge-step));
+  padding: 0 calc(5px + 1px * var(--_badge-step));
+  font-size: calc(11px + 1px * var(--_badge-step));
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/*
  * Size. Each badge resolves a step (sm -1, md 0, lg 1) from its own data-size,
  * else the nearest ancestor's data-size, else md, so the values below are only
  * declared on badges. Read-only Select count buttons sit among badge tags and

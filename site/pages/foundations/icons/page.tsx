@@ -16,7 +16,7 @@ import {
 } from "./icon-catalog";
 
 const iconUsage = `import { useState } from 'react';
-import { Badge, Button, Icon, IconButton, TextField } from '@idenflu/idf-ui-react';
+import { Chip, Button, Icon, IconButton, TextField } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
 export function IconExample() {
@@ -31,11 +31,11 @@ export function IconExample() {
       <Icon name={pinned ? 'pin-off' : 'pin'} />
     </IconButton>
     <Button variant="outline"><Icon name="user-plus" />멤버 초대</Button>
-    <Badge><Icon name="star" />소유자</Badge>
-    <Badge color="success"><Icon name="shield-check" />접근 허용</Badge>
-    <Badge color="danger"><Icon name="shield-off" />접근 거부</Badge>
-    <Badge color="info"><Icon name="circle-dot" />진행 중</Badge>
-    <Badge color="danger" variant="fill"><Icon name="x-circle" />오류</Badge>
+    <Chip><Icon name="star" />소유자</Chip>
+    <Chip color="success"><Icon name="shield-check" />접근 허용</Chip>
+    <Chip color="danger"><Icon name="shield-off" />접근 거부</Chip>
+    <Chip color="info"><Icon name="circle-dot" />진행 중</Chip>
+    <Chip color="danger" variant="fill"><Icon name="x-circle" />오류</Chip>
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
       <Icon name="columns" size={20} />
       <span>표시 열</span>

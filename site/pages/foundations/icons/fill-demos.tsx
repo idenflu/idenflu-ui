@@ -1,12 +1,12 @@
 import * as React from 'react';
-import { Badge, CodeBlock, Icon } from '@idenflu/idf-ui-react';
+import { Chip, CodeBlock, Icon } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 import { fillIconGroups, fillIconNames } from './icon-catalog';
 
 const comparedSizes = [16, 24] as const;
 
 const fillCode = `import { useState } from 'react';
-import { Badge, Icon, IconButton } from '@idenflu/idf-ui-react';
+import { Chip, Icon, IconButton } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
 export function FillIconExample() {
@@ -16,8 +16,8 @@ export function FillIconExample() {
       onClick={() => setBookmarked(value => !value)}>
       <Icon name="bookmark" variant={bookmarked ? 'fill' : 'outline'} />
     </IconButton>
-    <Badge color="success" variant="fill"><Icon name="check-circle" variant="fill" />승인 완료</Badge>
-    <Badge color="danger" variant="fill"><Icon name="ban" variant="fill" />접근 차단</Badge>
+    <Chip color="success" variant="fill"><Icon name="check-circle" variant="fill" />승인 완료</Chip>
+    <Chip color="danger" variant="fill"><Icon name="ban" variant="fill" />접근 차단</Chip>
   </div>;
 }`;
 
@@ -36,10 +36,10 @@ export function FillIconDemos() {
       </section>)}
     </div>
     <div className="site-row" role="group" aria-label="Fill 강조 예시">
-      <Badge color="success" variant="fill"><Icon name="check-circle" variant="fill" />승인 완료</Badge>
-      <Badge color="warning"><Icon name="warning" variant="fill" />확인 필요</Badge>
-      <Badge color="danger" variant="fill"><Icon name="ban" variant="fill" />접근 차단</Badge>
-      <Badge><Icon name="pause-circle" variant="fill" />보류</Badge>
+      <Chip color="success" variant="fill"><Icon name="check-circle" variant="fill" />승인 완료</Chip>
+      <Chip color="warning"><Icon name="warning" variant="fill" />확인 필요</Chip>
+      <Chip color="danger" variant="fill"><Icon name="ban" variant="fill" />접근 차단</Chip>
+      <Chip><Icon name="pause-circle" variant="fill" />보류</Chip>
     </div>
     <ul className="site-caption">
       <li>메뉴에서는 현재 위치의 항목에만 Fill을 사용합니다. 알림 메뉴의 선택은 bell의 Fill로, 읽지 않은 알림은 bell-dot으로 구분합니다.</li>

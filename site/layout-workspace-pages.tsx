@@ -2,7 +2,7 @@ import { PageHeader } from "./page-heading";
 import * as React from "react";
 import {
   Avatar,
-  Badge,
+  Chip,
   Button,
   DataGrid,
   DatePicker,
@@ -524,7 +524,7 @@ export function ProjectsPage({
       filter: "select",
       filterOptions: statuses,
       cell: (row) => (
-        <Badge color={badgeVariant(row.status)}>{row.status}</Badge>
+        <Chip color={badgeVariant(row.status)}>{row.status}</Chip>
       ),
     },
     {
@@ -796,9 +796,9 @@ export function MasterDetailPage({
                       {project.id} · {project.team}
                     </small>
                   </span>
-                  <Badge color={badgeVariant(project.status)}>
+                  <Chip color={badgeVariant(project.status)}>
                     {project.status}
-                  </Badge>
+                  </Chip>
                 </button>
               ))
             ) : (
@@ -827,9 +827,9 @@ export function MasterDetailPage({
               <div className="layout-master-overview">
                 <div className="layout-panel-title">
                   <h3>프로젝트 개요</h3>
-                  <Badge color={badgeVariant(selected.status)}>
+                  <Chip color={badgeVariant(selected.status)}>
                     {selected.status}
-                  </Badge>
+                  </Chip>
                 </div>
                 <p>{selected.description || "프로젝트 설명이 없습니다."}</p>
                 <div className="layout-detail-progress">
@@ -965,7 +965,7 @@ export function HomePage({
               <h2>검토가 필요한 프로젝트</h2>
               <p>작업을 확인하고 다음 단계를 진행해주세요.</p>
             </div>
-            <Badge color="warning">{reviewing.length}개</Badge>
+            <Chip color="warning">{reviewing.length}개</Chip>
           </header>
           {reviewing.length ? (
             reviewing.slice(0, 5).map((project) => (
@@ -980,7 +980,7 @@ export function HomePage({
                     {project.owner} · {project.due}
                   </small>
                 </span>
-                <Badge color="warning">검토 중</Badge>
+                <Chip color="info">검토 중</Chip>
                 <Icon name="arrow-right" />
               </button>
             ))
@@ -1031,7 +1031,7 @@ export function HomePage({
                 {project.team} · {project.owner}
               </small>
             </span>
-            <Badge color={badgeVariant(project.status)}>{project.status}</Badge>
+            <Chip color={badgeVariant(project.status)}>{project.status}</Chip>
             <Icon name="arrow-right" />
           </button>
         ))}
@@ -1089,7 +1089,7 @@ export function ProjectDetailContent({
         <section className="layout-panel layout-project-overview">
           <div className="layout-panel-title">
             <h2>프로젝트 개요</h2>
-            <Badge color={badgeVariant(project.status)}>{project.status}</Badge>
+            <Chip color={badgeVariant(project.status)}>{project.status}</Chip>
           </div>
           <p>{project.description || "프로젝트 설명이 없습니다."}</p>
           <div className="layout-detail-progress">
@@ -1295,7 +1295,7 @@ export function MembersPage({
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge color="success">활성</Badge>
+                  <Chip color="success">활성</Chip>
                 </TableCell>
               </TableRow>
             ))}

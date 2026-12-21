@@ -1,6 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Grid, Badge, Button, CodeBlock, Dialog, DialogContent, DialogActions, DialogTitle, Icon, IconButton, TextField, Toast } from "@idenflu/idf-ui-react";
+import { Grid, Chip, Button, CodeBlock, Dialog, DialogContent, DialogActions, DialogTitle, Icon, IconButton, TextField, Toast } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { ProcessingDialogDemo } from "./processing-demo";
 import { DetailRows } from "../detail-rows";
@@ -394,7 +394,7 @@ export function DialogDemos() {
           <DialogContent>
             <div className="site-stack">
               <div>
-                <Badge color="info">진행 중</Badge>
+                <Chip color="info">진행 중</Chip>
               </div>
               <DetailRows
                 style={{ margin: 0 }}

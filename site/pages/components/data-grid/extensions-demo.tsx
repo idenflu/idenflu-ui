@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Button, CodeBlock, DataGrid, Icon, IconButton, type DataGridColumn } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
-import {ProjectStatusBadge} from '../../../status-definitions';
+import {ProjectStatusChip} from '../../../status-definitions';
 
 type Project = {id:string; name:string; owner:string; status:'진행 중'|'검토 중'|'준비 중'|'완료'};
 const initialRows:Project[] = [
@@ -13,7 +13,7 @@ const columns:DataGridColumn<Project>[] = [
   {id:'name',header:'프로젝트',accessor:row=>row.name,flex:1,minWidth:200,maxWidth:1200},
   {id:'owner',header:'담당자',accessor:row=>row.owner,width:120},
   {id:'status',header:'상태',accessor:row=>row.status,width:120,
-    cell:row=><ProjectStatusBadge value={row.status} />},
+    cell:row=><ProjectStatusChip value={row.status} />},
 ];
 
 // loading은 실제 앱의 조회·저장 상태를 연결합니다.
@@ -72,7 +72,7 @@ export function DataGridExtensionsDemo() {
       <div><dt><code>selectionActions</code> · 선택 작업</dt><dd>행을 선택했을 때만 표시합니다. selectedRowIds와 onSelectedRowIdsChange를 연결하고, 선택 완료 처리는 해당 ID의 상태를 변경한 뒤 선택을 해제합니다. 검색 결과 밖에서 선택한 행도 처리합니다.</dd></div>
       <div><dt><code>toolbarSize</code> · <code>toolbarOrder</code></dt><dd>크기를 생략한 추가 버튼은 상단 도구 크기를 따릅니다. 이 예제는 actions → search → selection 순서를 먼저 지정합니다. actions는 상시 작업 묶음, selection은 선택 작업·선택 내보내기·해제 묶음입니다. 나머지 내장 도구는 기본 순서로 이어집니다.</dd></div>
       <div><dt>상태와 이벤트 연결</dt><dd>조회·등록·일괄 변경과 오류 처리는 앱이 담당합니다. 실제 API 호출 결과를 rows에 반영하고, 조회·저장 중에는 각 추가 버튼에 disabled를 지정하세요. DataGrid의 loading이 사용자 정의 버튼을 자동으로 비활성화하지는 않습니다.</dd></div>
-      <div><dt><code>columns[].cell</code> · 표시 확장</dt><dd>상태 열은 Badge로 렌더링합니다. 검색·정렬·내보내기에 쓰는 원시 값은 accessor가 반환하고, cell은 화면에 보일 UI만 구성합니다.</dd></div>
+      <div><dt><code>columns[].cell</code> · 표시 확장</dt><dd>상태 열은 읽기 전용 Chip으로 렌더링합니다. 검색·정렬·내보내기에 쓰는 원시 값은 accessor가 반환하고, cell은 화면에 보일 UI만 구성합니다.</dd></div>
     </dl>
     <ToolbarExtensionGrid />
     <p className="site-caption">프로젝트를 추가하고 행을 선택해 완료 처리해보세요. 초기화 버튼은 샘플 데이터와 검색·선택을 복원합니다. 실제 서버 요청이나 저장은 수행하지 않습니다.</p>
@@ -84,7 +84,7 @@ export function DataGridExtensionsDemo() {
 }
 
 const extensionExample = `import * as React from 'react';
-import { Badge, Button, DataGrid, Icon, IconButton, type DataGridColumn } from '@idenflu/idf-ui-react';
+import { Chip, Button, DataGrid, Icon, IconButton, type DataGridColumn } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
 type Project = {id:string; name:string; owner:string; status:'진행 중'|'검토 중'|'준비 중'|'완료'};
@@ -103,7 +103,7 @@ const columns:DataGridColumn<Project>[] = [
   {id:'name',header:'프로젝트',accessor:row=>row.name,flex:1,minWidth:200,maxWidth:1200},
   {id:'owner',header:'담당자',accessor:row=>row.owner,width:120},
   {id:'status',header:'상태',accessor:row=>row.status,width:120,
-    cell:row=><Badge color={statusAppearance[row.status].variant}><Icon name={statusAppearance[row.status].icon} />{row.status}</Badge>},
+    cell:row=><Chip color={statusAppearance[row.status].variant}><Icon name={statusAppearance[row.status].icon} />{row.status}</Chip>},
 ];
 
 // loading은 실제 앱의 조회·저장 상태를 연결합니다.
