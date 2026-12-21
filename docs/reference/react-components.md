@@ -55,7 +55,7 @@
 | 탐색과 정보 | `CodeBlock`, `CodeBlockHighlightContext` | [CodeBlock](https://idenflu.github.io/idenflu-ui/#/components/code-block) · [API](https://idenflu.github.io/idenflu-ui/#/components/code-block?section=code-block-api-title) |
 | 레이아웃 | `Splitter` | [Splitter](https://idenflu.github.io/idenflu-ui/#/components/splitter) · [API](https://idenflu.github.io/idenflu-ui/#/components/splitter?section=splitter-api-title) |
 | 레이아웃 | `Box` | [Box](https://idenflu.github.io/idenflu-ui/#/components/box) · [API](https://idenflu.github.io/idenflu-ui/#/components/box?section=box-api-title) |
-| 레이아웃 | `Grid`, `GridItem` | [Grid](https://idenflu.github.io/idenflu-ui/#/components/grid) · [API](https://idenflu.github.io/idenflu-ui/#/components/grid?section=grid-api-title) |
+| 레이아웃 | `Grid` | [Grid](https://idenflu.github.io/idenflu-ui/#/components/grid) · [API](https://idenflu.github.io/idenflu-ui/#/components/grid?section=grid-api-title) |
 | 피드백과 오버레이 | `Badge`, `BadgeAnchor` | [Badge](https://idenflu.github.io/idenflu-ui/#/components/badge) · [API](https://idenflu.github.io/idenflu-ui/#/components/badge?section=badge-api-title) |
 | 피드백과 오버레이 | `Alert`, `AlertTitle`, `AlertDescription` | [Alert](https://idenflu.github.io/idenflu-ui/#/components/alert) · [API](https://idenflu.github.io/idenflu-ui/#/components/alert?section=alert-api-title) |
 | 피드백과 오버레이 | `Progress`, `CircleProgress`, `SegmentedProgress` | [Progress](https://idenflu.github.io/idenflu-ui/#/components/progress) · [API](https://idenflu.github.io/idenflu-ui/#/components/progress?section=progress-api-title) |
@@ -95,9 +95,11 @@
 | `closable` · `closeLabel` · `onClose` | 닫기 버튼 표시 · 닫기 버튼 이름 · 닫기 처리기 | `Chip`, `Tabs`와 탭 항목, `Toast`, `useToast`의 `show()` 옵션 |
 | `open` · `defaultOpen` · `onOpenChange` | 열림 상태. [열림 상태](#열림-상태) | `Dialog`, `Drawer`, `Popover`, `DropdownMenu`, `Tooltip` |
 | `value` · `defaultValue` · `onValueChange` | 입력·선택 값. `Slides`는 `index`·`defaultIndex`·`onIndexChange`, `DataState`는 `query`·`defaultQuery`·`onQueryChange`로 같은 방식을 따릅니다. | 입력·선택 컴포넌트, `Tabs`, `Tree`, `Segmented`, `CheckboxGroup`, `RadioGroup` |
-| `gap` · `rowGap` · `columnGap` | 숫자는 px, 문자열은 CSS 길이 | `Box`, `Grid`, `GridItem` |
+| `gap` · `rowGap` · `columnGap` | 숫자는 px, 문자열은 CSS 길이입니다. Grid는 space-01~space-20 이름도 받습니다. | `Box`, `Grid` |
 
 `Box`와 `Grid`의 숫자 간격은 `--space-unit`과 관계없이 고정됩니다. 여백 배율을 따라야 하는 간격은 `gap="var(--space-06)"`처럼 여백 토큰을 문자열로 지정합니다. `Grid`의 기본 간격은 `var(--space-06)`이며 기본 여백에서 24px입니다.
+
+`<Grid container>`는 기본 12열이며 `<Grid size="full">`은 전체 행을 사용합니다. `columns`와 자식의 `size`는 같은 컨테이너의 콘텐츠 너비를 기준으로 합니다. [분기점 조정](../guides/consumer-guide.md#grid-분기점) · [이전 코드 전환](../migrations/grid.md)
 
 ### 열림 상태
 

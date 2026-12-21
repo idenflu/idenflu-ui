@@ -3126,6 +3126,10 @@
         "type": "ResponsiveValue<GridAlignment> | undefined",
         "optional": true
       },
+      "alignSelf": {
+        "type": "ResponsiveValue<\"auto\" | GridAlignment> | undefined",
+        "optional": true
+      },
       "columnGap": {
         "type": "ResponsiveValue<GridGap> | undefined",
         "optional": true
@@ -3134,8 +3138,8 @@
         "type": "ResponsiveValue<number> | undefined",
         "optional": true
       },
-      "containerColumns": {
-        "type": "GridContainerColumns | undefined",
+      "container": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "gap": {
@@ -3146,6 +3150,10 @@
         "type": "ResponsiveValue<GridJustification> | undefined",
         "optional": true
       },
+      "justifySelf": {
+        "type": "ResponsiveValue<\"auto\" | GridJustification> | undefined",
+        "optional": true
+      },
       "ref": {
         "type": "React.Ref<HTMLDivElement> | undefined",
         "optional": true
@@ -3153,23 +3161,13 @@
       "rowGap": {
         "type": "ResponsiveValue<GridGap> | undefined",
         "optional": true
-      }
-    },
-    "GridItem": {
-      "alignSelf": {
-        "type": "ResponsiveValue<\"auto\" | GridAlignment> | undefined",
-        "optional": true
-      },
-      "colSpan": {
-        "type": "ResponsiveValue<\"full\" | number> | undefined",
-        "optional": true
-      },
-      "justifySelf": {
-        "type": "ResponsiveValue<\"auto\" | GridJustification> | undefined",
-        "optional": true
       },
       "rowSpan": {
         "type": "ResponsiveValue<number> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "ResponsiveValue<\"full\" | number> | undefined",
         "optional": true
       }
     },

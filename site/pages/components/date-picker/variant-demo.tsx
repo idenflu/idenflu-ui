@@ -26,7 +26,8 @@ export function DatePickerVariantDemo() {
       description={'variant="fill"은 날짜 입력과 달력 열기 버튼을 하나의 채운 영역으로 표시합니다. 기간 선택은 시작일·구분자·종료일·버튼을 함께 채웁니다. 마우스를 올리면 테두리를, 입력에 포커스하면 포커스 링을 표시하며 달력은 기본 스타일과 같습니다.'}
     >
       <Grid
-        columns={{ base: 1, sm: 2 }}
+        container
+        columns={{ xs: 1, sm: 2 }}
         rowGap={24}
         columnGap={32}
         alignItems="start"

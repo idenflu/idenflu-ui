@@ -47,7 +47,7 @@ function expectRows(rows, message) {
 // The many example puts its fields in one Grid, the only field child of the bar.
 const manyGridSelector = '.idsFilterBar-fields > .idsGrid-root';
 const manyFieldSelector = manyGridSelector + ' > *';
-// containerColumns={{ base: 1, '26rem': 2, '40rem': 3 }} at a 16px root font size.
+// columns={{ xs: 1, sm: 2, md: 3 }} at a 16px root font size.
 const manyBoundaries = [['320px', 1], ['415px', 1], ['416px', 2], ['639px', 2], ['640px', 3]];
 
 /**
@@ -108,11 +108,11 @@ async function expectManyGrid(form, columns, message) {
   // The Grid takes the whole line of the bar and divides it into equal cells.
   const cells = await grid.evaluate(element => {
     const {left, right, width} = element.getBoundingClientRect();
-    const period = element.querySelector(':scope > .idsGridItem-root');
+    const period = element.querySelector(':scope > .idsGrid-root');
     const picker = period?.querySelector('.idsDatePicker-root')?.getBoundingClientRect();
     return {
       left, right, width, gap: parseFloat(getComputedStyle(element).columnGap),
-      items: element.querySelectorAll(':scope > .idsGridItem-root').length,
+      items: element.querySelectorAll(':scope > .idsGrid-root').length,
       period: period && {left: period.getBoundingClientRect().left, right: period.getBoundingClientRect().right},
       picker: picker && {left: picker.left, right: picker.right},
     };
@@ -122,11 +122,11 @@ async function expectManyGrid(form, columns, message) {
   expect(cells.gap, message + ' Grid gap').toBeGreaterThan(0);
   const cell = (cells.width - (columns - 1) * cells.gap) / columns;
   for (const field of [name, team, status, owner]) near(field.width, cell, message + ' ' + field.label + ' one cell');
-  // colSpan={2} is limited to the columns in use: one cell in a single column, otherwise two.
+  // size={2} is limited to the columns in use: one cell in a single column, otherwise two.
   const span = Math.min(2, columns);
   near(dates.width, span * cell + (span - 1) * cells.gap, message + ' 기간 span ' + span);
-  // The period is the only GridItem and its picker fills the spanned cells.
-  expect(cells.items, message + ' GridItem count').toBe(1);
+  // The period is the only Grid item and its picker fills the spanned cells.
+  expect(cells.items, message + ' Grid item count').toBe(1);
   near(cells.picker.left, cells.period.left, message + ' 기간 picker start');
   near(cells.picker.right, cells.period.right, message + ' 기간 picker end');
 

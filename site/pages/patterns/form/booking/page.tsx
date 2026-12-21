@@ -43,7 +43,7 @@ export function BookingPattern() {
     <ServerResponseChoice value={outcome} onValueChange={setOutcome}>{bookedDates.join(', ')}은 이미 마감되어 선택할 수 없습니다. {bookedDuringSubmit}은 제출 직전에 마감된 경우입니다. 저장 실패를 고르면 폼 전체에 오류가 표시됩니다.</ServerResponseChoice>
     <form {...form.props}>
     <ErrorSummary items={form.summary} onSelect={form.focusField} />
-    <fieldset className="form-example-group"><legend>일정</legend><Grid columns={{base:1,sm:2}} gap={20} columnGap={24} className="form-pattern-grid">
+    <fieldset className="form-example-group"><legend>일정</legend><Grid container columns={{xs:1,sm:2}} gap={20} columnGap={24} className="form-pattern-grid">
       <DatePicker label="날짜" name="date" required isDateDisabled={isBooked} helperText="YYYY-MM-DD 또는 숫자 8자리로 입력해주세요." error={form.errors.date || undefined} onValueChange={form.afterChange} />
       <Select label="시작 시간" name="time" defaultValue="1000" options={[{value:'0900',label:'오전 9:00'},{value:'1000',label:'오전 10:00'},{value:'1400',label:'오후 2:00'},{value:'1600',label:'오후 4:00'}]} onValueChange={form.clearResult} />
       <Select label="미팅 길이" name="duration" defaultValue="60" options={[{value:'30',label:'30분'},{value:'60',label:'1시간'},{value:'90',label:'1시간 30분'}]} onValueChange={form.clearResult} />

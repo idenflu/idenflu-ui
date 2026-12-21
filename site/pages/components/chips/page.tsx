@@ -182,7 +182,8 @@ function ChipVariantExample({ variant, summary }: (typeof chipVariants)[number])
 function ChipVariantDemo() {
   return (
     <Grid
-      columns={{ base: 1, sm: 3 }}
+      container
+      columns={{ xs: 1, md: 3 }}
       gap={24}
       alignItems="start"
       className="site-size-grid site-chip-palette"
@@ -346,7 +347,8 @@ function ChipShapeDemo() {
 function ChipColorDemo() {
   return (
     <Grid
-      columns={{ base: 1, sm: 2, lg: 3 }}
+      container
+      columns={{ xs: 1, sm: 2, lg: 3 }}
       gap={24}
       alignItems="start"
       className="site-size-grid site-chip-palette"

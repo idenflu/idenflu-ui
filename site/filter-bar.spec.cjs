@@ -166,7 +166,7 @@ test('the submitted search keeps the status field one line high and its × apart
     await expect(note).toHaveText('조회 3회 · 결과 6건');
   });
 
-// #118: the fields sit in a Grid with containerColumns, without layout CSS of the example's own.
+// #118: the fields sit in a Grid with container columns, without layout CSS of the example's own.
 test('many fields share one grid whose columns follow the bar width', {tag:['@mobile','@theme']},
   async ({page, isMobile}) => {
     const section = page.locator('#filter-bar-many');
@@ -178,7 +178,7 @@ test('many fields share one grid whose columns follow the bar width', {tag:['@mo
     await page.evaluate(() => document.fonts.ready);
     // The example and its copied code place the fields with Grid props alone.
     await expect(section.locator('style')).toHaveCount(0);
-    await expect(form.locator('.idsGridItem-root')).toHaveCount(1);
+    await expect(form.locator('.idsGrid-root > .idsGrid-root')).toHaveCount(1);
     if (isMobile) await expectManyGrid(form, 1, 'mobile');
     else {
       expect(page.viewportSize().width).toBe(1440);

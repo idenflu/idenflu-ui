@@ -171,7 +171,7 @@ function LongPathDemo() {
       title="긴 경로와 깊은 계층"
       description="좁은 필드에서는 상위 경로를 말줄임으로 줄이고 선택한 항목 이름을 남깁니다. 열면 선택 항목의 상위 가지가 펼쳐지고, 긴 이름은 팝업 안에서 어절 단위로 줄바꿈합니다."
     >
-      <Grid columns={{ base: 1, sm: 2 }} rowGap={24} columnGap={32}>
+      <Grid container columns={{ xs: 1, sm: 2 }} rowGap={24} columnGap={32}>
         <Box maxWidth="220px">
           <TreeSelect
             label="좁은 필드"
@@ -202,7 +202,7 @@ function StatesDemo() {
       title="읽기 전용·비활성·오류"
       description="읽기 전용은 경로를 보여 주고 값을 제출하지만 팝업을 열지 않습니다. 비활성 필드는 제출하지 않습니다. 외부 오류는 Select와 같은 방식으로 표시하고 연결합니다."
     >
-      <Grid columns={{ base: 1, sm: 2 }} rowGap={24} columnGap={32}>
+      <Grid container columns={{ xs: 1, sm: 2 }} rowGap={24} columnGap={32}>
         <TreeSelect
           label="읽기 전용"
           items={departments}
@@ -372,7 +372,7 @@ const deepDepartments: TreeSelectNode[] = [{
 
 export function LongPathExample() {
   return (
-    <Grid columns={{ base: 1, sm: 2 }} rowGap={24} columnGap={32}>
+    <Grid container columns={{ xs: 1, sm: 2 }} rowGap={24} columnGap={32}>
       <Box maxWidth="220px">
         <TreeSelect label="좁은 필드" items={deepDepartments} defaultValue="corp-cx-quality" />
       </Box>

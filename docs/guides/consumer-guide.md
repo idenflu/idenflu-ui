@@ -375,6 +375,31 @@ Canvas를 바꿔 입력 테두리나 호버 테두리와 배경의 대비가 3:1
 
 이전 변수 이름에서 옮기는 방법은 [CSS 변수 전환](../migrations/css-variables.md)을 확인합니다. 문서의 화면 조정 UI와 개인 저장값은 재사용 React 컴포넌트 패키지에 포함되지 않습니다. 실제 데이터 조회·서버 저장·파일 전송·예약 동작은 앱에서 연결합니다.
 
+### Grid 분기점
+
+각 Grid 컨테이너는 안쪽 여백과 테두리를 제외한 콘텐츠 너비로 열 수와 자식의 칸 수를 함께 정합니다. xs는 0으로 고정합니다. 앱 전체에는 `:root`, 일부 영역에는 상위 요소의 클래스에 다음 변수를 지정합니다.
+
+| 공개 변수 | 기본값 | 루트 글꼴 16px 기준 |
+| --- | --- | --- |
+| `--grid-breakpoint-sm` | 26rem | 416px |
+| `--grid-breakpoint-md` | 40rem | 640px |
+| `--grid-breakpoint-lg` | 60rem | 960px |
+| `--grid-breakpoint-xl` | 80rem | 1280px |
+
+```css
+:root {
+  --grid-breakpoint-lg: 64rem;
+}
+
+.compactGrid {
+  --grid-breakpoint-sm: 320px;
+}
+```
+
+양의 px 또는 rem 값을 지정합니다. 지원하지 않는 값은 해당 구간의 기본값으로 대체합니다. 계산한 너비가 sm부터 xl까지 엄격히 증가하지 않으면 네 구간 모두 기본값을 적용합니다. rem을 사용하면 루트 글꼴 크기를 따라 기준이 바뀝니다.
+
+[Customization 예제](https://idenflu.github.io/idenflu-ui/#/customization?section=customization-grid-title)와 [기존 Grid 전환 안내](../migrations/grid.md)를 참고하세요.
+
 ## 캔버스와 차트에서 토큰 읽기
 
 캔버스나 차트 라이브러리처럼 CSS 변수를 바로 읽기 어려운 코드는 `@idenflu/idf-ui-react/tokens.json`에서 `styles.css`와 같은 색상, 간격, 글자, 컨트롤 크기, 그림자, 모션과 레이어 기본값을 읽습니다. 앱의 라이트·다크 테마에 맞춰 캔버스 범례를 그리는 전체 예제는 [문서 사이트의 캔버스와 차트의 토큰](https://idenflu.github.io/idenflu-ui/#/installation?section=installation-tokens-title)에 있습니다.

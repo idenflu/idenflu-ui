@@ -29,6 +29,8 @@ export const ButtonStateDemos = () => {
     >
       {/* Fit columns to the document width so narrow screens stack the variants instead of squeezing their buttons. */}
       <Grid
+        container
+        columns={1}
         display="grid"
         gridTemplateColumns="repeat(auto-fit, minmax(min(100%, 256px), 1fr))"
         gap={16}

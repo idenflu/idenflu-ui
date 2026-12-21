@@ -32,7 +32,8 @@ export function BadgeSizeDemos() {
         description="이전 방식의 텍스트 Badge 크기입니다. SM·MD·LG에 같은 상태색과 표현을 적용합니다. 새 화면의 상태 문구는 Chip의 size를 사용하세요."
       >
         <Grid
-          columns={{ base: 1, sm: 3 }}
+          container
+          columns={{ xs: 1, md: 3 }}
           gap={24}
           alignItems="start"
           className="site-size-grid"

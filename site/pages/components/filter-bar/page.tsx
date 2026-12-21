@@ -144,11 +144,10 @@ export function FilterBarPage() {
           <li>
             필드가 많아 줄마다 시작 위치와 너비를 맞춰야 하면 필드를{" "}
             <a href="#/components/grid?section=grid-container-columns-title">
-              Grid의 containerColumns
+              Grid 컨테이너
             </a>
-            로 묶습니다. Grid에 flex="1 1 100%"를 지정하면 필터바의 한 줄을 모두
-            사용하고, 조회·초기화는 FilterBar의 actions가 필드 아래 줄 끝에
-            배치합니다. 필드가 적으면 Grid 없이 기본 자동 줄바꿈을 사용합니다.
+            로 묶습니다. 필드 영역에 Grid 컨테이너가 하나만 있으면 한 줄을 모두
+            사용합니다. FilterBar는 조회·초기화 버튼을 아래 줄 끝에 배치합니다. 필드가 적으면 Grid 없이 기본 자동 줄바꿈을 사용합니다.
           </li>
           <li>
             표의 열 필터는 DataGrid의 filters로 관리하고, 화면 전체의 검색

@@ -1,88 +1,11 @@
 .idsGrid-root {
-  --grid-columns: var(--grid-columns-base, 1);
-  --grid-row-gap: var(--grid-row-gap-base, var(--space-06));
-  --grid-column-gap: var(--grid-column-gap-base, var(--space-06));
-  --grid-align: var(--grid-align-base, stretch);
-  --grid-justify: var(--grid-justify-base, stretch);
-
-  display: grid;
-  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
-  row-gap: var(--grid-row-gap);
-  column-gap: var(--grid-column-gap);
-  align-items: var(--grid-align);
-  justify-items: var(--grid-justify);
   min-width: 0;
-
-  @media (min-width: 600px) {
-    --grid-columns: var(--grid-columns-sm, 1);
-    --grid-row-gap: var(--grid-row-gap-sm, var(--space-06));
-    --grid-column-gap: var(--grid-column-gap-sm, var(--space-06));
-    --grid-align: var(--grid-align-sm, stretch);
-    --grid-justify: var(--grid-justify-sm, stretch);
-  }
-
-  @media (min-width: 900px) {
-    --grid-columns: var(--grid-columns-md, 1);
-    --grid-row-gap: var(--grid-row-gap-md, var(--space-06));
-    --grid-column-gap: var(--grid-column-gap-md, var(--space-06));
-    --grid-align: var(--grid-align-md, stretch);
-    --grid-justify: var(--grid-justify-md, stretch);
-  }
-
-  @media (min-width: 1200px) {
-    --grid-columns: var(--grid-columns-lg, 1);
-    --grid-row-gap: var(--grid-row-gap-lg, var(--space-06));
-    --grid-column-gap: var(--grid-column-gap-lg, var(--space-06));
-    --grid-align: var(--grid-align-lg, stretch);
-    --grid-justify: var(--grid-justify-lg, stretch);
-  }
-
-  @media (min-width: 1440px) {
-    --grid-columns: var(--grid-columns-xl, 1);
-    --grid-row-gap: var(--grid-row-gap-xl, var(--space-06));
-    --grid-column-gap: var(--grid-column-gap-xl, var(--space-06));
-    --grid-align: var(--grid-align-xl, stretch);
-    --grid-justify: var(--grid-justify-xl, stretch);
-  }
 }
 
-.idsGridItem-root {
-  --grid-item-column: var(--grid-item-column-base, span 1);
-  --grid-item-row: var(--grid-item-row-base, span 1);
-  --grid-item-align: var(--grid-item-align-base, auto);
-  --grid-item-justify: var(--grid-item-justify-base, auto);
-
-  grid-column: var(--grid-item-column);
-  grid-row: var(--grid-item-row);
-  align-self: var(--grid-item-align);
-  justify-self: var(--grid-item-justify);
-  min-width: 0;
-
-  @media (min-width: 600px) {
-    --grid-item-column: var(--grid-item-column-sm, span 1);
-    --grid-item-row: var(--grid-item-row-sm, span 1);
-    --grid-item-align: var(--grid-item-align-sm, auto);
-    --grid-item-justify: var(--grid-item-justify-sm, auto);
-  }
-
-  @media (min-width: 900px) {
-    --grid-item-column: var(--grid-item-column-md, span 1);
-    --grid-item-row: var(--grid-item-row-md, span 1);
-    --grid-item-align: var(--grid-item-align-md, auto);
-    --grid-item-justify: var(--grid-item-justify-md, auto);
-  }
-
-  @media (min-width: 1200px) {
-    --grid-item-column: var(--grid-item-column-lg, span 1);
-    --grid-item-row: var(--grid-item-row-lg, span 1);
-    --grid-item-align: var(--grid-item-align-lg, auto);
-    --grid-item-justify: var(--grid-item-justify-lg, auto);
-  }
-
-  @media (min-width: 1440px) {
-    --grid-item-column: var(--grid-item-column-xl, span 1);
-    --grid-item-row: var(--grid-item-row-xl, span 1);
-    --grid-item-align: var(--grid-item-align-xl, auto);
-    --grid-item-justify: var(--grid-item-justify-xl, auto);
-  }
+.idsGrid-container {
+  /* Read the four inherited overrides together. "auto" uses the shared default. */
+  --_grid-breakpoints: var(--grid-breakpoint-sm, auto),
+    var(--grid-breakpoint-md, auto), var(--grid-breakpoint-lg, auto),
+    var(--grid-breakpoint-xl, auto);
+  display: grid;
 }

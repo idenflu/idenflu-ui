@@ -1,31 +1,36 @@
 import * as React from 'react';
-import { Box, Grid, GridItem, type GridContainerColumns, type GridGap, type GridProps } from '../dist/index.js';
-// @ts-expect-error GridSpacing token numbers were replaced by GridGap.
+import { Box, Grid, type GridGap, type GridProps, type GridBreakpoint } from '../dist/index.js';
+// @ts-expect-error GridItem was removed.
+import { GridItem } from '../dist/index.js';
+// @ts-expect-error GridItemProps was removed.
+import type { GridItemProps } from '../dist/index.js';
+// @ts-expect-error Arbitrary min-width maps are no longer supported.
+import type { GridContainerColumns } from '../dist/index.js';
+// @ts-expect-error Old token numbers were replaced by GridGap.
 import type { GridSpacing } from '../dist/index.js';
 
-// Grid gaps take the same values as Box: pixel numbers or CSS length strings.
 const pixels: GridGap = 24;
-const length: GridGap = 'var(--space-06)';
-const props: GridProps = { gap: { base: 8, md: '2rem' }, rowGap: pixels, columnGap: length };
-<Grid {...props} />;
-<Grid gap={16} rowGap="1.5rem" columnGap={{ sm: 12, xl: 'calc(var(--space-06) + 4px)' }} />;
+const keys: GridBreakpoint[] = ['xs', 'sm', 'md', 'lg', 'xl'];
+const props: GridProps = { container: true, columns: {xs:1, sm:2, md:3}, gap: { xs: 'space-02', md: '2rem' }, rowGap: pixels, columnGap: 'var(--space-06)' };
+<Grid {...props} ref={React.createRef<HTMLDivElement>()}>
+  <Grid size={{xs: 1, sm: 2, md: 'full'}} rowSpan={{md: 2}} />
+  <Grid container size={2} columns={3} alignItems={{lg:'center'}} justifySelf="end" />
+</Grid>;
+<Grid container gap={16} rowGap="1.5rem" columnGap={{ sm: 12, xl: 'calc(var(--space-06) + 4px)' }} />;
 <Box display="grid" gap={16} rowGap="1.5rem" />;
-<GridItem gap={8} />;
-
-const byWidth: GridContainerColumns = { base: 1, '26rem': 2, '640px': 3 };
-<Grid containerColumns={byWidth} columns={{ base: 2, sm: 4 }} ref={React.createRef<HTMLDivElement>()} />;
-<Grid containerColumns={{ base: 1, '25.5rem': 2 }}><GridItem colSpan={2} /></Grid>;
-// @ts-expect-error The initial column count is required.
-<Grid containerColumns={{ '26rem': 2 }} />;
-// @ts-expect-error Viewport breakpoints belong to columns.
-<Grid containerColumns={{ base: 1, sm: 2 }} />;
-// @ts-expect-error Widths use px or rem.
-<Grid containerColumns={{ base: 1, '40em': 2 }} />;
-// @ts-expect-error Column counts are numbers.
-<Grid containerColumns={{ base: 1, '416px': '2' }} />;
-
+// @ts-expect-error base is replaced by xs.
+<Grid container columns={{base:1, sm:2}} />;
+// @ts-expect-error Item sizes use the same breakpoints.
+<Grid size={{base:1}} />;
+// @ts-expect-error No legacy column maps.
+<Grid container containerColumns={{base:1, '26rem':2}} />;
+// @ts-expect-error No viewport switch.
+<Grid container responsiveTo="viewport" />;
+// @ts-expect-error Use size for a column span.
+<Grid colSpan={2} />;
+// @ts-expect-error Only numbers and full are supported.
+<Grid size="auto" />;
 // @ts-expect-error Breakpoint keys stay limited to the named breakpoints.
-<Grid gap={{ tablet: 16 }} />;
+<Grid container gap={{ tablet: 16 }} />;
 // @ts-expect-error A gap is a number or a string.
-<Grid gap={true} />;
-export type { GridSpacing };
+<Grid container gap={true} />;

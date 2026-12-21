@@ -52,6 +52,35 @@ export function ProjectFilter() {
   );
 }`;
 
+const compactGridCss = `.compactGrid {
+  --grid-breakpoint-sm: 20rem;
+}`;
+
+const gridCss = `/* 앱 전체에 적용할 기준입니다. 필요한 값만 지정하세요. */
+:root {
+  --grid-breakpoint-sm: 26rem;
+  --grid-breakpoint-md: 40rem;
+  --grid-breakpoint-lg: 60rem;
+  --grid-breakpoint-xl: 80rem;
+}
+
+/* 좁은 조회 영역에서는 20rem부터 두 열을 사용합니다. */
+${compactGridCss}`;
+
+const gridCode = `import { Grid, TextField } from '@idenflu/idf-ui-react';
+
+export function ProjectFields() {
+  return (
+    <div className="compactGrid">
+      <Grid container columns={{ xs: 1, sm: 2 }} gap="space-03" maxWidth="24rem">
+        <TextField label="프로젝트명" />
+        <TextField label="담당 팀" />
+        <Grid size={{ xs: 1, sm: 2 }}><TextField label="담당자" /></Grid>
+      </Grid>
+    </div>
+  );
+}`;
+
 const componentCss = `/* app.css: className을 지정한 Button 하나만 바뀝니다. */
 .brandButton {
   --button-bg: #6d28d9;
@@ -117,7 +146,7 @@ function Comparison({
   children: (custom: boolean) => React.ReactNode;
 }) {
   return (
-    <Grid columns={{ base: 1, sm: 2 }} gap="var(--space-06)" alignItems="start" data-customization={scope}>
+    <Grid container columns={{ xs: 1, sm: 2 }} gap="var(--space-06)" alignItems="start" data-customization={scope}>
       <section className="site-example" data-scope="default" aria-label={`${customLabel}: 기본 모양`}>
         <h3 className="site-example-title">기본 모양</h3>
         {children(false)}
@@ -156,7 +185,7 @@ function ApiLinks({ items }: { items: readonly { href: string; label: string }[]
 export function CustomizationPage() {
   return (
     <>
-      <style>{[appPreviewCss, areaCss, componentCss, elementCss].join("\n\n")}</style>
+      <style>{[appPreviewCss, areaCss, compactGridCss, componentCss, elementCss].join("\n\n")}</style>
       <Section
         id="customization-order"
         title="앱 CSS 불러오기 순서"
@@ -237,6 +266,34 @@ export function CustomizationPage() {
             { href: "#/foundations/sizes", label: "Sizes" },
           ]}
         />
+      </Section>
+      <Section
+        id="customization-grid"
+        title="Grid 분기점 바꾸기"
+        description="앱 전체의 기준은 :root에, 특정 영역의 기준은 해당 영역의 클래스에 지정합니다. 각 Grid는 자신의 콘텐츠 너비로 열 수를 정합니다. 자식의 size도 같은 기준을 따릅니다."
+      >
+        <Comparison scope="grid" customLabel="sm 20rem">
+          {(custom) => (
+            <div className={custom ? "compactGrid" : undefined}>
+              <Grid container columns={{ xs: 1, sm: 2 }} gap="space-03" maxWidth="24rem">
+                <TextField label="프로젝트명" />
+                <TextField label="담당 팀" />
+                <Grid size={{ xs: 1, sm: 2 }}><TextField label="담당자" /></Grid>
+              </Grid>
+            </div>
+          )}
+        </Comparison>
+        <p className="site-caption">
+          두 예제의 최대 너비는 24rem입니다. 20rem 이상에서 재정의 예제의 첫 두 필드가
+          한 줄에 놓이고 담당자는 아래 두 칸을 채웁니다. 20rem보다 좁으면 둘 다 한 열입니다.
+        </p>
+        <p className="site-caption">
+          xs는 0으로 고정합니다. sm, md, lg, xl에는 양의 px 또는 rem 값을 작은 순서대로
+          지정하세요. 단위가 잘못된 값은 해당 구간의 기본값을 사용하고, 구간이 겹치거나
+          순서가 바뀌면 전체 기본값을 사용합니다.
+        </p>
+        <ScopeCode css={gridCss} code={gridCode} name="Grid 분기점" />
+        <ApiLinks items={[{ href: "#/components/grid?section=grid-api-title", label: "Grid API" }]} />
       </Section>
       <Section
         id="customization-component"

@@ -35,7 +35,8 @@ export function StateDemos() {
         description="기본·호버·눌림·포커스 모양을 나란히 비교합니다. 비활성과 처리 중 상태에서는 실행을 막습니다."
       >
         <Grid
-          columns={{ base: 1, sm: 3 }}
+          container
+          columns={{ xs: 1, md: 3 }}
           gap={24}
           alignItems="start"
           className="site-size-grid"
@@ -84,7 +85,8 @@ export function StateDemos() {
         description="오류는 색상과 문구로 전달합니다. 오류 예시는 이메일을 올바르게 입력하면 정상 상태로 돌아옵니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"

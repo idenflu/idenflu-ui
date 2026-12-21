@@ -68,7 +68,8 @@ export function AvatarDemos() {
         description="참여자를 모아 표시하고, 남은 인원은 숫자로 안내합니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"

@@ -122,3 +122,16 @@ test('six copied FilterBar demos are self-contained', {tag:['@mobile','@theme']}
     }
   }
 });
+
+test('copied Grid example works with equal and twelve-column layouts', {tag:'@theme'}, async ({page}) => {
+  await page.goto('/index.html#/components/grid');
+  const code = await copy(page,'grid-container-columns');
+  await render(page,code);
+  const grids = page.locator('main > .idsGrid-container');
+  await expect(grids).toHaveCount(2);
+  for (const [width,count] of [[320,1],[416,2],[640,3]]) {
+    await page.locator('main').evaluate((el,w)=>el.style.width=w+'px',width);
+    await expect.poll(() => grids.first().evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(count);
+    await expect(grids.last().locator(':scope > div').first()).toHaveCSS('grid-column-start',count===3?'span 6':'span 12');
+  }
+});

@@ -379,7 +379,7 @@ export function SelectServerSearchDemo() {
       title="서버 검색과 다시 시도"
       description={'searchMode="server"는 앱이 전달한 결과를 그대로 표시합니다. 담당자에 ‘E1022’를 입력하면 이도윤이 표시됩니다. ‘다음 응답 실패’를 켜고 검색한 뒤 Enter를 눌러 같은 검색어로 다시 시도할 수 있습니다.'}
     >
-      <Grid columns={{ base: 1, md: 2 }} gap={24} alignItems="start">
+      <Grid container columns={{ xs: 1, md: 2 }} gap={24} alignItems="start">
         <EmployeeFields fetchEmployees={server.fetchEmployees} />
         <MockServerPanel server={server} />
       </Grid>

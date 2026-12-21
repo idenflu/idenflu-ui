@@ -40,6 +40,11 @@
   max-width: 100%;
 }
 
+/* A grid grouping all fields fills one line. Actions follow together. */
+:where(.idsFilterBar-fields > .idsGrid-container:only-child) {
+  flex-basis: 100%;
+}
+
 .idsFilterBar-actions {
   display: flex;
   flex: 0 1 auto;

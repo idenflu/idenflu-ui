@@ -37,7 +37,8 @@ export function DateJumpDemo() {
       description="달력 제목의 연도·월 버튼을 누르면 날짜 칸이 3열 4행의 연도나 월 목록으로 바뀝니다. 연도를 고르면 그 해의 월 목록이, 월을 고르면 그 달의 날짜가 열리고 같은 해의 다른 달은 월 버튼에서 바로 고릅니다. 목록을 탐색하는 동안에는 입력값과 onValueChange가 바뀌지 않으며 날짜를 골라야 확정됩니다."
     >
       <Grid
-        columns={{ base: 1, sm: 2 }}
+        container
+        columns={{ xs: 1, sm: 2 }}
         rowGap={24}
         columnGap={32}
         alignItems="start"

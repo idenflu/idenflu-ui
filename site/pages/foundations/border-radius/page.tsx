@@ -100,7 +100,7 @@ export function BorderRadiusDemos() {
         title="어떤 차이가 보이는가"
         description="같은 화면 안에서도 경계의 역할에 따라 선의 진하기와 색이 다릅니다."
       >
-        <Grid columns={{ base: 1, sm: 2 }} gap="var(--space-06)" alignItems="start">
+        <Grid container columns={{ xs: 1, sm: 2 }} gap="var(--space-06)" alignItems="start">
           <div className="site-example">
             <h3 className="site-example-title">영역 경계와 안쪽 구분</h3>
             <p className="site-caption">카드는 --border, 카드 안의 구분선은 --border-subtle입니다.</p>

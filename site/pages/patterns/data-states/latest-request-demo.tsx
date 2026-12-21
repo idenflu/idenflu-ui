@@ -291,7 +291,7 @@ export function LatestRequestDemo() {
       title="겹친 조회와 늦은 응답"
       description="팀 버튼을 연달아 눌러 조회를 겹친 뒤 모의 서버에서 응답 순서와 결과를 정합니다. 화면에는 마지막으로 요청한 조회만 반영하고, 초기화하거나 화면을 닫은 뒤 도착한 응답은 버립니다."
     >
-      <Grid columns={{ base: 1, md: 2 }} gap={24} alignItems="start">
+      <Grid container columns={{ xs: 1, md: 2 }} gap={24} alignItems="start">
         <div className="site-stack">
           <div>
             <Button size="sm" variant="outline" onClick={() => setOpen((value) => !value)}>

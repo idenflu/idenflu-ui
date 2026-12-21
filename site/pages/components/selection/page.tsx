@@ -80,7 +80,8 @@ function SelectionExamples() {
       >
         <UnpublishedNotice code={controlsUsage} />
         <Grid
-          columns={{ base: 1, sm: 3 }}
+          container
+          columns={{ xs: 1, md: 3 }}
           gap={24}
           alignItems="start"
           className="site-size-grid"
@@ -149,7 +150,8 @@ function SelectionExamples() {
       >
         <UnpublishedNotice code={switchSizesUsage} />
         <Grid
-          columns={{ base: 1, sm: 3 }}
+          container
+          columns={{ xs: 1, md: 3 }}
           gap={24}
           alignItems="start"
           className="site-size-grid"
@@ -205,7 +207,8 @@ function SelectionDescriptionExamples() {
     >
       <UnpublishedNotice code={descriptionUsage} />
       <Grid
-        columns={{ base: 1, sm: 3 }}
+        container
+        columns={{ xs: 1, md: 3 }}
         gap={24}
         alignItems="start"
         className="site-size-grid"
@@ -263,7 +266,8 @@ function SelectionGroupExamples() {
     >
       <UnpublishedNotice code={groupUsage} />
       <Grid
-        columns={{ base: 1, sm: 2 }}
+        container
+        columns={{ xs: 1, sm: 2 }}
         gap={24}
         alignItems="start"
         className="site-size-grid"
@@ -373,7 +377,7 @@ export function SelectionControlsExample() {
       checked ? [...current, value] : current.filter((item) => item !== value),
     );
   return (
-    <Grid columns={{ base: 1, sm: 3 }} gap={24} alignItems="start">
+    <Grid container columns={{ xs: 1, md: 3 }} gap={24} alignItems="start">
       <CheckboxGroup label="체크박스">
         <Checkbox
           label="전체 선택"
@@ -415,7 +419,7 @@ const sizes = ['sm', 'md', 'lg'] as const;
 
 export function SwitchSizesExample() {
   return (
-    <Grid columns={{ base: 1, sm: 3 }} gap={24} alignItems="start">
+    <Grid container columns={{ xs: 1, md: 3 }} gap={24} alignItems="start">
       {sizes.map((size) => (
         <CheckboxGroup key={size} label={\`\${size.toUpperCase()} 스위치 예시\`} size={size}>
           <Switch label="이메일 알림" defaultChecked />
@@ -434,7 +438,7 @@ const descriptionUsage = `import {
 
 export function SelectionDescriptionExample() {
   return (
-    <Grid columns={{ base: 1, sm: 3 }} gap={24} alignItems="start">
+    <Grid container columns={{ xs: 1, md: 3 }} gap={24} alignItems="start">
       <CheckboxGroup label="체크박스">
         <Checkbox
           label="프로젝트 소식 받기"
@@ -473,7 +477,7 @@ export function SelectionGroupExample() {
   const [cycle, setCycle] = useState<string | null>(null);
   const [channels, setChannels] = useState<string[]>([]);
   return (
-    <Grid columns={{ base: 1, sm: 2 }} gap={24} alignItems="start">
+    <Grid container columns={{ xs: 1, sm: 2 }} gap={24} alignItems="start">
       <RadioGroup
         label="점검 주기"
         name="cycle"

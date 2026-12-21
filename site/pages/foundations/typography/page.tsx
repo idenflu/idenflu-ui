@@ -42,7 +42,8 @@ export function TypographyDemos() {
         description="Pretendard가 기본 글꼴입니다. 화면 조정에서 Wanted Sans를 선택해 한글·영문·숫자의 표현을 비교할 수 있습니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -89,7 +90,8 @@ export function TypographyDemos() {
         description="본문은 Regular, 강조는 Medium, 제목은 Semibold를 기본으로 사용합니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -122,7 +124,8 @@ export function TypographyDemos() {
         description="제목, 본문과 보조 설명에 역할에 맞는 크기와 굵기를 적용합니다. 화면 조정 값도 예시에 반영됩니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"

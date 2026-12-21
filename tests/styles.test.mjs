@@ -17,8 +17,9 @@ test('the standalone package cannot rely on document-only tokens', () => {
   assert.throws(() => checkStyleTokens([fallback]), /button.css: --custom-color/);
   assert.doesNotThrow(() => checkStyleTokens([fallback], { allow: [{ reason: 'App hook', names: ['--custom-color'] }] }));
   assert.throws(() => checkStyleTokens([fallback], { allow: [{ names: ['--custom-color'] }] }), /reason/);
-  assert.doesNotThrow(() => checkStyleTokens([{ file: 'grid.css', text: '.grid { gap: var(--grid-row-gap-md, 0); }' }]));
-  assert.throws(() => checkStyleTokens([{ file: 'grid.css', text: '.grid { gap: var(--grid-row-gap-2xl, 0); }' }]), /--grid-row-gap-2xl/);
+  assert.doesNotThrow(() => checkStyleTokens([{ file: 'grid.css', text: '.grid { --_grid-md: var(--grid-breakpoint-md, auto); }' }]));
+  assert.throws(() => checkStyleTokens([{ file: 'grid.css', text: '.grid { --_grid-2xl: var(--grid-breakpoint-2xl, auto); }' }]), /--grid-breakpoint-2xl/);
+  assert.throws(() => checkStyleTokens([{ file: 'grid.css', text: '.grid { gap: var(--grid-row-gap-md, 0); }' }]), /--grid-row-gap-md/);
   assert.throws(() => checkStyleTokens([{ file: 'button.css', text: '/* --missing: blue; */ .button { color: var(--missing); }' }]), /--missing/);
 });
 

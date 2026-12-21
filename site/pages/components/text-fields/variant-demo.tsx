@@ -27,7 +27,8 @@ export function TextFieldVariantDemo() {
       description={'기본 스타일은 테두리로 입력 영역을 구분합니다. 검색이나 필터처럼 경계를 덜 강조할 때는 variant="fill"을 사용하세요. 마우스를 올리면 테두리를, 포커스하면 포커스 링을 표시합니다.'}
     >
       <Grid
-        columns={{ base: 1, sm: 2 }}
+        container
+        columns={{ xs: 1, sm: 2 }}
         rowGap={24}
         columnGap={32}
         alignItems="start"

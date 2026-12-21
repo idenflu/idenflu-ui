@@ -18,7 +18,7 @@
     "title": "Customization",
     "group": "Getting started",
     "description": "공통 스타일에서 개별 요소까지 스타일을 적용할 범위와 우선순위를 정합니다.",
-    "searchTerms": "스타일 오버라이드 재정의 커스터마이징 사용자 정의 브랜드 테마 덮어쓰기 CSS variables className classNames override"
+    "searchTerms": "스타일 오버라이드 재정의 커스터마이징 사용자 정의 브랜드 테마 덮어쓰기 CSS variables className classNames override 분기점 breakpoint"
   },
   {
     "route": "foundations/colors",
@@ -235,7 +235,7 @@
     "title": "Grid",
     "group": "Components",
     "description": "열 수와 간격, 항목 병합으로 반응형 콘텐츠를 배치합니다.",
-    "searchTerms": "그리드 레이아웃 배치 반응형 열 행 간격 정렬 병합 컨테이너 너비 GridItem columns containerColumns gap colSpan rowSpan"
+    "searchTerms": "그리드 레이아웃 배치 반응형 열 행 간격 정렬 병합 컨테이너 너비 container columns size gap rowSpan 여백"
   },
   {
     "route": "components/icon-button",

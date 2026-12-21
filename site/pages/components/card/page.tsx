@@ -12,7 +12,8 @@ export function CardDemos() {
         description='기본 카드는 테두리로, variant="fill"은 배경색으로 영역을 구분합니다. 화면 조정에서 모서리를 바꾸면 두 카드에 함께 적용됩니다.'
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -66,7 +67,8 @@ export function CardDemos() {
         description="아이콘으로 콘텐츠 종류를 보조하고 제목과 설명을 함께 표시합니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -112,7 +114,7 @@ export function CardDemos() {
 
 export const usage = `import { Chip, Card, CardDescription, CardFooter, CardLabel, CardTitle, Grid } from "@idenflu/idf-ui-react";
 
-<Grid columns={{ base: 1, sm: 2 }} rowGap={24} columnGap={32} alignItems="start">
+<Grid container columns={{ xs: 1, sm: 2 }} rowGap={24} columnGap={32} alignItems="start">
   <Card>
     <CardLabel>PROJECT</CardLabel>
     <CardTitle>디자인 시스템</CardTitle>

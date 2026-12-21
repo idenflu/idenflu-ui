@@ -22,7 +22,7 @@ export function SkeletonDemos() {
         <ExampleSource id="doc-components-skeleton-section-4" code={usage} />
       </Section>
       <Section title="모양">
-        <Grid columns={{ base: 1, sm: 3 }} gap={24}>
+        <Grid container columns={{ xs: 1, md: 3 }} gap={24}>
           {(["square", "rounded", "circle"] as const).map((shape) => (
             <div
               className="site-example site-stack"
@@ -41,7 +41,7 @@ export function SkeletonDemos() {
         <CodeBlock code={shapeCode} language="tsx" copy aria-label="스켈레톤 모양 코드" />
       </Section>
       <Section title="애니메이션">
-        <Grid columns={{ base: 1, sm: 3 }} gap={24}>
+        <Grid container columns={{ xs: 1, md: 3 }} gap={24}>
           {(["pulse", "wave", false] as const).map((animation) => (
             <div
               className="site-example site-stack"

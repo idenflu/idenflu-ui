@@ -21,7 +21,8 @@ export function DateDemos() {
         description="직접 입력하거나 달력에서 선택합니다. 숫자 8자리 입력도 날짜 형식으로 정리합니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -58,7 +59,8 @@ export function DateDemos() {
         description="달력에서 시작일과 종료일을 차례로 선택하고, 입력으로 수정할 수도 있습니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -87,7 +89,8 @@ export function DateDemos() {
       <DateRangePresetsDemo />
       <Section title="입력 상태">
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -118,7 +121,8 @@ export function DateDemos() {
       </Section>
       <Section title="사이즈">
         <Grid
-          columns={{ base: 1, sm: 3 }}
+          container
+          columns={{ xs: 1, md: 3 }}
           gap={24}
           alignItems="start"
           className="site-size-grid"
@@ -132,7 +136,8 @@ export function DateDemos() {
           ))}
         </Grid>
         <Grid
-          columns={{ base: 1, sm: 3 }}
+          container
+          columns={{ xs: 1, md: 3 }}
           gap={24}
           alignItems="start"
           className="site-size-grid"

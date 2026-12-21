@@ -124,12 +124,9 @@ export function SamplePage() {
   }
 });
 
-// #118: the Grid option that follows the Grid's own width is found by its prop name and its demo heading.
-test('containerColumns opens the Grid API table, and its demo is found by the heading', () => {
-  const [first] = found('containerColumns');
-  assert.equal(address(first), 'components/grid?section=grid-api');
-  assert.deepEqual([first.field, first.match], ['name', 'containerColumns']);
+test('Grid search finds the width demo and the migration section', () => {
   assert.equal(address(found('Grid 너비에 따른 열 수')[0]), 'components/grid?section=grid-container-columns');
+  assert.ok(found('이전 버전에서 옮기기').some(item => address(item) === 'components/grid?section=grid-migration'));
 });
 
 test('each FilterBar workflow can be found by its heading', () => {

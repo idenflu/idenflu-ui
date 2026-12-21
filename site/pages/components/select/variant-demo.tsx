@@ -73,7 +73,8 @@ export function SelectVariantDemo() {
       description={'variant="fill"은 입력 영역에만 적용합니다. Select와 MultiSelect는 트리거, SearchSelect는 아이콘을 포함한 검색 입력, 태그형 MultiSelect는 태그와 지우기·열기 버튼을 감싼 영역을 채웁니다. 옵션 목록과 팝업 검색창, 키보드 조작은 기본과 같습니다.'}
     >
       <Grid
-        columns={{ base: 1, sm: 2 }}
+        container
+        columns={{ xs: 1, sm: 2 }}
         rowGap={24}
         columnGap={32}
         alignItems="start"
@@ -81,7 +82,7 @@ export function SelectVariantDemo() {
       >
         {variants.map(({ variant, title, suffix }) => (
           // Grid keeps a minmax(0, 1fr) column so inline tags and long values fit the column instead of widening it.
-          <Grid key={variant} gap={16}>
+          <Grid container columns={1} key={variant} gap={16}>
             <h3 className="site-example-title">{title}</h3>
             <Select
               label={`정렬 기준 · ${suffix}`}

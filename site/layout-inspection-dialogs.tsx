@@ -223,7 +223,7 @@ export function InspectionEditor({
             helperText={selectedConveyor?.location}
             popupStrategy="fixed"
           />
-          <Grid columns={{ base: 1, sm: 2 }} gap={20}>
+          <Grid container columns={{ xs: 1, sm: 2 }} gap={20}>
             <Select
               ref={(node) => {
                 fields.current.kind = node;

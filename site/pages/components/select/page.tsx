@@ -86,7 +86,8 @@ export function SelectDemos() {
         description="정해진 목록에서 한 항목을 선택합니다. 운영 팀은 비활성 옵션입니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -115,7 +116,8 @@ export function SelectDemos() {
         description="포커스와 값 제출을 유지하며 선택 변경을 막습니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -177,7 +179,8 @@ export function SelectDemos() {
         description="옵션마다 보조 설명을 덧붙일 수 있습니다. 담당 팀 예제는 checkbox={false}로 체크 아이콘을 표시합니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -220,7 +223,8 @@ export function SelectDemos() {
         description="아이콘은 옵션 이름을 보조하고, 선택한 값과 태그에도 함께 표시됩니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -264,7 +268,8 @@ export function SelectDemos() {
         description="검색 결과가 없으면 안내를 표시하고, 방향키와 Enter로 선택할 수 있습니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -296,7 +301,8 @@ export function SelectDemos() {
         description="clearable은 값이 있을 때 필드 안에 지우기 버튼을 표시합니다. 버튼은 선택값만 ''로 되돌리고 필드로 포커스를 돌려주며 목록은 열지 않습니다. 검토 팀에서 검색어를 지우거나 Escape·Tab으로 닫으면 선택값이 유지되는 것과 비교해 보세요."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -345,7 +351,8 @@ const [reviewer, setReviewer] = useState("design");
         description="10개 팀을 검색하거나 목록에서 선택합니다. 모두 선택해도 입력 영역의 크기를 유지합니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -418,7 +425,8 @@ const [reviewer, setReviewer] = useState("design");
         description="10개 팀을 태그로 선택합니다. 너비를 넘는 태그는 +N개로 축약하며, 눌러 전체 옵션을 확인할 수 있습니다. 입력 크기는 유지됩니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -490,7 +498,8 @@ const [reviewer, setReviewer] = useState("design");
         description="showSelectAll은 검색창 아래에 현재 검색 결과 중 선택 가능한 항목 수와 일괄 동작을 표시합니다. 개발을 선택한 채 ‘영’을 검색해 실행하면 운영·영업이 추가되고, 다시 실행하면 두 항목만 해제됩니다. 모두 지우기는 검색 결과와 관계없이 개발까지 지웁니다. 검색어가 비어 있으면 현재 제공된 모든 선택 가능 옵션이 대상이며 비활성 옵션과 아직 불러오지 않은 데이터는 포함하지 않습니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -549,7 +558,8 @@ const [reviewer, setReviewer] = useState("design");
       <SelectServerSearchDemo />
       <Section title="태그 사이즈">
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           gap={24}
           alignItems="start"
           className="site-field-grid"
@@ -600,7 +610,8 @@ const [reviewer, setReviewer] = useState("design");
         description="선택한 세 팀을 태그 하나와 나머지 개수 또는 개수만으로 표시합니다. 읽기 전용에서는 +N개를 눌러 전체 목록을 확인하고 Escape로 닫을 수 있습니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           gap={24}
           alignItems="start"
           className="site-field-grid"
@@ -654,7 +665,8 @@ const [reviewer, setReviewer] = useState("design");
           onReset={() => setResult("")}
         >
           <Grid
-            columns={{ base: 1, sm: 2 }}
+            container
+            columns={{ xs: 1, sm: 2 }}
             rowGap={24}
             columnGap={32}
             alignItems="start"
@@ -706,7 +718,8 @@ const [reviewer, setReviewer] = useState("design");
       <SelectFieldDemo />
       <Section title="사이즈">
         <Grid
-          columns={{ base: 1, sm: 3 }}
+          container
+          columns={{ xs: 1, md: 3 }}
           gap={24}
           alignItems="start"
           className="site-size-grid"

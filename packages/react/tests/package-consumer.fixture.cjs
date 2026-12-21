@@ -10,15 +10,16 @@ async function main() {
   const { renderToString } = require('react-dom/server');
   const components = format === 'esm' ? await import('@idenflu/idf-ui-react') : require('@idenflu/idf-ui-react');
   const icons = format === 'esm' ? await import('@idenflu/idf-ui-react/icons') : require('@idenflu/idf-ui-react/icons');
-  const { Button, Select, Grid, GridItem, Dialog, DataGrid } = components;
-  assert.ok([Button, Select, Grid, GridItem, Dialog, DataGrid, icons.SearchIcon].every(Boolean));
+  const { Button, Select, Grid, Dialog, DataGrid } = components;
+  assert.ok([Button, Select, Grid, Dialog, DataGrid, icons.SearchIcon].every(Boolean));
+  assert.equal(components.GridItem, undefined, 'only Grid is exported');
   assert.equal(components.NovaSpinner, undefined, 'NovaSpinner was removed in 0.18.0');
   const installedRoot = dirname(require.resolve('@idenflu/idf-ui-react/package.json'));
   const fromInstalled = createRequire(require.resolve('@idenflu/idf-ui-react'));
   assert.equal(fromInstalled('react'), React, 'the package shares the consumer React instance');
   assert.equal(require('react-dom/package.json').version, React.version);
-  const markup = renderToString(React.createElement(Grid, { columns: { base: 1, sm: 2 } },
-    React.createElement(GridItem, { colSpan: 'full' }, React.createElement(Button, null, React.createElement(icons.SearchIcon, { label: '검색' }), '검색')),
+  const markup = renderToString(React.createElement(Grid, { container: true, columns: { xs: 1, sm: 2 } },
+    React.createElement(Grid, { size: 'full' }, React.createElement(Button, null, React.createElement(icons.SearchIcon, { label: '검색' }), '검색')),
     React.createElement(Select, { label: '담당 팀', options: [{ value: 'design', label: '디자인' }], defaultValue: 'design', name: 'team' }),
     React.createElement(Dialog, { open: false, modal: false, onOpenChange() {}, 'aria-label': '설정' }, '설정')));
   assert.match(markup, /class="idsGrid-root/);

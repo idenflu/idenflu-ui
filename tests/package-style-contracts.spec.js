@@ -2726,13 +2726,13 @@ test('standalone calendar disabled days and controls inside Popover retain their
   const bundle=buildSync({
     stdin:{contents:`import * as React from 'react';
       import {createRoot} from 'react-dom/client';
-      import {DatePicker,Popover,TextField,Button,Grid,GridItem,Icon} from '@idenflu/idf-ui-react';
+      import {DatePicker,Popover,TextField,Button,Grid,Icon} from '@idenflu/idf-ui-react';
       const h=React.createElement;
       createRoot(document.getElementById('interactive')).render(h(React.Fragment,null,
         h(DatePicker,{label:'선택 가능 일자',defaultValue:'2026-11-12',min:'2026-11-12',max:'2026-11-20'}),
         h(Popover,{trigger:h('button', {type:'button'}, '검색 설정'),label:'검색 설정',defaultOpen:true},
           h(TextField,{label:'프로젝트 검색',action:h(Button,{iconOnly:true,'aria-label':'검색 실행'},h(Icon,{name:'search'}))})),
-        h(Grid,{columns:2,gap:16},h(GridItem,null,'첫 열'),h(GridItem,null,'둘째 열'))
+        h(Grid,{container:true,columns:2,gap:16},h('div',null,'첫 열'),h('div',null,'둘째 열'))
       ));`,resolveDir:resolve(__dirname,'..'),loader:'js'},
     bundle:true,write:false,platform:'browser',format:'iife',logLevel:'silent',
     // Resolve one React copy even when the repository root also installs React.

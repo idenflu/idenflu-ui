@@ -43,7 +43,7 @@ const gridCode = `import { Grid, TextField } from '@idenflu/idf-ui-react';
 // 간격 단계를 따릅니다. 앱의 --space-unit이 바뀌면 간격도 함께 바뀝니다.
 export function ProjectFields() {
   return (
-    <Grid gap="var(--space-06)" columns={{ base: 1, sm: 2 }}>
+    <Grid container gap="var(--space-06)" columns={{ xs: 1, sm: 2 }}>
       <TextField label="프로젝트명" defaultValue="Idenflu UI" />
       <TextField label="담당자" defaultValue="김하늘" />
     </Grid>
@@ -53,7 +53,7 @@ export function ProjectFields() {
 // 숫자는 px로 고정됩니다. 간격 단계가 바뀌어도 24px을 유지합니다.
 export function FixedProjectFields() {
   return (
-    <Grid gap={24} columns={{ base: 1, sm: 2 }}>
+    <Grid container gap={24} columns={{ xs: 1, sm: 2 }}>
       <TextField label="프로젝트명" defaultValue="Idenflu UI" />
       <TextField label="담당자" defaultValue="김하늘" />
     </Grid>
@@ -132,7 +132,7 @@ export function SpacingDemos() {
         title="어떤 차이가 보이는가"
         description="같은 입력 네 개라도 그룹 안과 그룹 사이의 간격이 다르면 묶음이 먼저 읽힙니다."
       >
-        <Grid columns={{ base: 1, md: 2 }} gap="var(--space-06)" alignItems="start">
+        <Grid container columns={{ xs: 1, md: 2 }} gap="var(--space-06)" alignItems="start">
           <GroupSample grouped />
           <GroupSample grouped={false} />
         </Grid>
@@ -184,13 +184,13 @@ export function SpacingDemos() {
         description="Grid의 gap에 토큰 문자열을 지정하면 간격 단계를 따르고, 숫자를 지정하면 px로 고정됩니다. 화면 조정에서 간격을 125%로 바꾸면 왼쪽은 24px에서 30px로 바뀌고 오른쪽은 24px을 유지합니다."
       >
         <PlatformNote platform="React" />
-        <Grid columns={{ base: 1, md: 2 }} gap="var(--space-06)" alignItems="start">
+        <Grid container columns={{ xs: 1, md: 2 }} gap="var(--space-06)" alignItems="start">
           <section className="site-example" aria-labelledby="spacing-scale-title" data-spacing-example="scale">
             <h3 className="site-example-title" id="spacing-scale-title">
               간격 단계를 따름 · <code>gap="var(--space-06)"</code>
             </h3>
             <div ref={scaleGrid}>
-              <Grid gap="var(--space-06)" columns={{ base: 1, sm: 2 }}>
+              <Grid container gap="var(--space-06)" columns={{ xs: 1, sm: 2 }}>
                 <TextField label="프로젝트명" defaultValue="Idenflu UI" />
                 <TextField label="담당자" defaultValue="김하늘" />
               </Grid>
@@ -204,7 +204,7 @@ export function SpacingDemos() {
               px 고정 · <code>gap={"{24}"}</code>
             </h3>
             <div ref={fixedGrid}>
-              <Grid gap={24} columns={{ base: 1, sm: 2 }}>
+              <Grid container gap={24} columns={{ xs: 1, sm: 2 }}>
                 <TextField label="프로젝트명" defaultValue="Idenflu UI" />
                 <TextField label="담당자" defaultValue="김하늘" />
               </Grid>

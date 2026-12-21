@@ -28,7 +28,8 @@ export function AlertDemos() {
         description="관련된 입력이나 작업 영역 가까이에 안내와 결과를 표시합니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -48,7 +49,8 @@ export function AlertDemos() {
         description="outline을 사용해 알림의 경계를 표시합니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
