@@ -1,5 +1,52 @@
 const { test, expect } = require('@playwright/test');
 
+test('CodeBlock copies only the selected file and keeps the usage example in sync', { tag: ['@mobile', '@theme'] }, async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/index.html#/components/code-block');
+  const preview = page.getByRole('region', { name: '구문 강조 예제', exact: true });
+  const block = page.locator('.idsCodeBlock-root').filter({ has: preview });
+  const usage = page.getByRole('region', { name: '구문 강조 사용 코드' });
+  const label = block.locator('.idsCodeBlock-language');
+  const copy = block.getByRole('button', { name: '코드 복사', exact: true });
+  await expect(label).toHaveText('SaveButton.tsx');
+  await expect(usage).toContainText('filename="SaveButton.tsx"');
+  await expect(copy).toHaveText('복사');
+  await copy.focus();
+  await page.evaluate(() => document.fonts.ready);
+  const height = (await block.boundingBox()).height;
+  await copy.press('Space');
+  await expect(block.getByRole('status')).toHaveText('코드를 복사했습니다.');
+  await expect(copy).toBeFocused();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await preview.textContent());
+  expect((await block.boundingBox()).height).toBe(height);
+  await page.getByRole('combobox', { name: /^예제 언어/ }).click();
+  await page.getByRole('option', { name: 'Python', exact: true }).click();
+  await expect(label).toHaveText('invoice.py');
+  await expect(usage).toContainText('language="Python" filename="invoice.py"');
+  await expect(preview).toContainText('class Invoice');
+});
+
+test('a pending clipboard write cannot report success for the next file', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator.clipboard, 'writeText', {
+      value: () => new Promise(resolve => { window.finishCopy = resolve; }),
+    });
+  });
+  await page.goto('/index.html#/components/code-block');
+  const block = page.locator('.idsCodeBlock-root').filter({
+    has: page.getByRole('region', { name: '구문 강조 예제', exact: true }),
+  });
+  await block.getByRole('button', { name: '코드 복사' }).click();
+  await page.getByRole('combobox', { name: /^예제 언어/ }).click();
+  await page.getByRole('option', { name: 'Python', exact: true }).click();
+  await expect(block.locator('.idsCodeBlock-language')).toHaveText('invoice.py');
+  await page.evaluate(() => {
+    window.finishCopy();
+    return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  await expect(block.getByRole('status')).toBeEmpty();
+});
+
 test('CodeBlock keeps its header visible while the body scrolls and copies the displayed code', { tag: ['@mobile', '@theme'] }, async ({ page, context, isMobile }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/index.html#/components/code-block');

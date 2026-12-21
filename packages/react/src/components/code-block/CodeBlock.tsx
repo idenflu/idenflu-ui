@@ -5,6 +5,7 @@ import { formatCode } from "./format-code";
 import { highlightCode } from "./highlight-code";
 import { cva } from "class-variance-authority";
 import { useLocale } from "../locale/LocaleProvider";
+import { codeBlockCopyText } from "../locale/messages";
 
 export type CodeBlockHighlight = "default" | "subtle" | "vivid" | false;
 export const CodeBlockHighlightContext = React.createContext<CodeBlockHighlight>("default");
@@ -12,6 +13,8 @@ export const CodeBlockHighlightContext = React.createContext<CodeBlockHighlight>
 export interface CodeBlockProps {
   code: string;
   language: string;
+  /** 머리글에 표시할 파일명입니다. 구문 강조와 포맷은 language를 따릅니다. */
+  filename?: string;
   /** Overrides the inherited syntax palette. Set false to render plain text. */
   highlight?: CodeBlockHighlight;
   format?: "none" | "pretty";
@@ -42,6 +45,7 @@ export const CodeBlock = React.forwardRef<
 >(function CodeBlock({
   code,
   language,
+  filename,
   highlight,
   format = "none",
   indentSize = 2,
@@ -57,10 +61,11 @@ export const CodeBlock = React.forwardRef<
   const normalizedLanguage = language.trim().toLowerCase();
   const isJson = format === "pretty" && normalizedLanguage === "json";
   const isXml = format === "pretty" && normalizedLanguage === "xml";
-  const label =
+  const languageLabel =
     normalizedLanguage === "json" || normalizedLanguage === "xml"
       ? normalizedLanguage.toUpperCase()
       : language;
+  const label = filename?.trim() || languageLabel;
   const indent =
     Number.isSafeInteger(indentSize) && indentSize >= 0 ? indentSize : 2;
   const json = React.useMemo(
@@ -73,6 +78,7 @@ export const CodeBlock = React.forwardRef<
     text: string;
   }>();
   const [copyMessage, setCopyMessage] = React.useState("");
+  const copyRequest = React.useRef(0);
   const messages = useLocale().messages.codeBlock;
 
   // Use the same initial XML text on the server and during hydration.
@@ -88,13 +94,20 @@ export const CodeBlock = React.forwardRef<
     [enabled, normalizedLanguage, text]
   );
 
+  // Clipboard writes can finish after the user has switched files.
+  React.useEffect(() => {
+    copyRequest.current++;
+    setCopyMessage("");
+  }, [label, text, copy]);
+
   async function copyCode() {
+    const request = ++copyRequest.current;
     setCopyMessage("");
     try {
       await navigator.clipboard.writeText(text);
-      setCopyMessage(messages.copied);
+      if (request === copyRequest.current) setCopyMessage(messages.copied);
     } catch {
-      setCopyMessage(messages.copyFailed);
+      if (request === copyRequest.current) setCopyMessage(messages.copyFailed);
     }
   }
 
@@ -118,10 +131,11 @@ export const CodeBlock = React.forwardRef<
             variant="ghost"
             color="secondary"
             size="sm"
+            aria-label={messages.copy}
             onClick={copyCode}
           >
             <Icon name="copy" size={16} />
-            {messages.copy}
+            {codeBlockCopyText(messages.copy)}
           </Button>
         )}
       </div>

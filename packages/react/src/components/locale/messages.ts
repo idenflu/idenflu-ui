@@ -204,6 +204,17 @@ export interface CodeBlockMessages {
   region: (label: string) => string;
 }
 
+// Keep these independent of the full dictionaries for apps using one language.
+const koreanCodeCopy = "코드 복사";
+const englishCodeCopy = "Copy code";
+
+// Shorten only built-in labels. Custom translations keep their full text.
+export function codeBlockCopyText(label: string) {
+  if (label === koreanCodeCopy) return "복사";
+  if (label === englishCodeCopy) return "Copy";
+  return label;
+}
+
 export interface SpinnerMessages {
   loading: string;
 }
@@ -504,7 +515,7 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     horizontalScroll: (label) => `${label} 가로 스크롤`,
   },
   codeBlock: {
-    copy: "코드 복사",
+    copy: koreanCodeCopy,
     copied: "코드를 복사했습니다.",
     copyFailed: "코드를 복사하지 못했습니다.",
     region: (label) => `${label} 코드`,
@@ -765,7 +776,7 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     horizontalScroll: (label) => `${label} horizontal scroll`,
   },
   codeBlock: {
-    copy: "Copy code",
+    copy: englishCodeCopy,
     copied: "Copied the code.",
     copyFailed: "Couldn't copy the code.",
     region: (label) => `${label} code`,

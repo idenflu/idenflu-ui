@@ -1928,6 +1928,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "filename": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "format": {
         "type": "\"none\" | \"pretty\" | undefined",
         "optional": true

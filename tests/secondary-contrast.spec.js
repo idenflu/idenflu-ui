@@ -200,6 +200,38 @@ test('Alert, Badge and Avatar text stays readable in each default theme', {tag:'
   expect(log.failures(), `${theme} pairs below their minimum contrast`).toEqual([]);
 });
 
+test('CodeBlock keeps the filename and copy button legible in a compact header', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const names = ['load-scene.ts', '프로젝트-' + 'very-long-filename'.repeat(6) + '.ts'];
+  await mount(page, testInfo, names.map(filename =>
+    h(C.CodeBlock, { key: filename, filename, language: 'ts', code: '// 예시\nconst a = 1;', copy: true })));
+  const contrast = contrastLog();
+  for (const name of names) {
+    const body = page.getByRole('region', {name: name + ' 코드', exact: true});
+    const block = page.locator('.idsCodeBlock-root').filter({has: body});
+    const header = block.locator('.idsCodeBlock-header');
+    const label = header.getByText(name, {exact: true});
+    const copy = header.getByRole('button', {name: '코드 복사'});
+    await expect(copy).toHaveText('복사');
+    await contrast.measure(label, 'filename');
+    await contrast.measure(copy, 'copy');
+    const background = await block.evaluate(el => getComputedStyle(el).backgroundColor);
+    await expect(header).not.toHaveCSS('background-color', background);
+    await expect(header).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(body).toHaveCSS('font-size', '13px');
+    await expect(body).toHaveCSS('line-height', '20px');
+    await expect(body).toHaveCSS('padding', '12px');
+    await expect(body.locator('.idsCodeBlock-comment')).toHaveCSS('font-style', 'italic');
+    const bounds = await header.boundingBox();
+    const title = await label.boundingBox();
+    const button = await copy.boundingBox();
+    if (name === names[0]) expect(bounds.height).toBe(36);
+    expect(title.x + title.width).toBeLessThanOrEqual(button.x);
+    expect(button.x + button.width).toBeLessThanOrEqual(bounds.x + bounds.width);
+    expect(await header.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+  expect(contrast.failures()).toEqual([]);
+});
+
 test('CodeBlock syntax palettes are distinct and readable with public styles alone', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const code = '// 선택한 항목\nconst count = 2;\n<Button color="primary">{count}</Button>';
   const styles = ['default', 'subtle', 'vivid'];
