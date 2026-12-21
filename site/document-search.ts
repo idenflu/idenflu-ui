@@ -52,3 +52,56 @@ export function tokenSearchTarget<T>(tokens:ReadonlyMap<string, T>, query:string
   const name = cssVariableQuery(query);
   return name ? tokens.get(name) : undefined;
 }
+
+/** A document section from the generated search index (site/scripts/search-index.mjs). */
+export type SearchableSection = {
+  route:string; section:string; title:string;
+  /** Item names in the section's reference tables, such as props, events and keys. */
+  names:readonly string[];
+  /** Example headings and labels rendered in the section. */
+  keywords:readonly string[];
+};
+export type SectionMatchField = 'title' | 'name' | 'keyword';
+export type SectionResult<T extends SearchableSection> = {item:T; field:SectionMatchField; match:string};
+
+/** Shorter queries, such as a single Korean syllable, list documents only. */
+export const minimumSectionQuery = 2;
+const fieldRank:Record<SectionMatchField, number> = {title:0, name:1, keyword:2};
+const wordsOf = (text:string) => text.split(/[\s·/(),:]+/).map(normalizeDocumentSearch).filter(Boolean);
+
+/** 0 equal, 1 a whole word, 2 a word or text start, 3 inside the text, or -1. */
+function matchQuality(text:string, needle:string) {
+  const whole = normalizeDocumentSearch(text);
+  if (whole === needle) return 0;
+  const words = wordsOf(text);
+  if (words.includes(needle)) return 1;
+  if (whole.startsWith(needle) || words.some(word => word.startsWith(needle))) return 2;
+  return whole.includes(needle) ? 3 : -1;
+}
+
+/**
+ * Sections whose title, table item names or example keywords contain the query, best
+ * first: how closely the text matches comes before which field matched, and the title
+ * before names before keywords. A word found only inside an example keyword is listed
+ * last, so names such as selectedOptions or a section title such as Outline과 Fill lead.
+ * Ties keep the navigation order of the index.
+ */
+export function searchSections<T extends SearchableSection>(sections:readonly T[], query:string):SectionResult<T>[] {
+  const needle = normalizeDocumentSearch(query.trim());
+  if (needle.length < minimumSectionQuery) return [];
+  const ranked:{result:SectionResult<T>; score:number; index:number}[] = [];
+  sections.forEach((item, index) => {
+    let best:{result:SectionResult<T>; score:number} | undefined;
+    const consider = (field:SectionMatchField, text:string) => {
+      const quality = matchQuality(text, needle);
+      if (quality < 0) return;
+      const score = quality * 3 + fieldRank[field];
+      if (!best || score < best.score) best = {result:{item, field, match:text}, score};
+    };
+    consider('title', item.title);
+    for (const name of item.names) consider('name', name);
+    for (const keyword of item.keywords) consider('keyword', keyword);
+    if (best) ranked.push({...best, index});
+  });
+  return ranked.sort((a, b) => a.score - b.score || a.index - b.index).map(entry => entry.result);
+}

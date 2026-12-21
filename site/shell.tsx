@@ -22,9 +22,12 @@ import {
 import {
   cssVariableQuery,
   documentSearchTarget,
+  minimumSectionQuery,
   normalizeDocumentSearch as normalize,
   searchDocuments,
+  searchSections,
   tokenSearchTarget,
+  type SearchableSection,
 } from "./document-search";
 import tokenNames from "./dist/token-names.json";
 import { tokenKey, tokenSectionId } from "./design-tokens/model";
@@ -40,6 +43,25 @@ export type DocumentRoute = (typeof routes)[number] & { section?: string };
 const menuRoutes = navigation
   .map((path) => routes.find((item) => item.route === path)!)
   .filter((item) => item && !/^patterns\/(layout|page)\//.test(item.route));
+const documentTitles = new Map(menuRoutes.map((item) => [item.route, item.title]));
+// Section results are generated from the page sources at build time. The index is a
+// separate chunk requested on the first search, so pages and examples are never rendered
+// or downloaded to search them. A failed request leaves document results unchanged.
+type SectionIndex = readonly SearchableSection[];
+let sectionIndexRequest: Promise<SectionIndex> | undefined;
+const loadSectionIndex = () =>
+  (sectionIndexRequest ??= import("./dist/search-index.json").then(
+    (module) =>
+      (module.default as SectionIndex).filter((item) =>
+        documentTitles.has(item.route)
+      ),
+    (error) => {
+      sectionIndexRequest = undefined;
+      throw error;
+    }
+  ));
+// Broad words such as 버튼 match many sections; the closest ones are listed.
+const sectionResultLimit = 20;
 // The first group, Getting started, is listed flat above the folded groups.
 const startGroup = menuRoutes[0].group;
 const groups = [
@@ -263,6 +285,10 @@ export function DocumentShell({
   const wide = useMedia("(min-width: 1280px)");
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
+  // undefined until requested or loaded, null when the request failed.
+  const [sectionIndex, setSectionIndex] = React.useState<
+    SectionIndex | null | undefined
+  >();
   const [expanded, setExpanded] = React.useState(() =>
     currentGroups(current.group)
   );
@@ -288,13 +314,34 @@ export function DocumentShell({
   const token = tokenSearchTarget(designTokensByName, query);
   const tokenOpen =
     !!token && current.route === tokenRoute && current.section === token.id;
-  const searchStatus = token
-    ? shown.length
-      ? `토큰 1개 · 문서 ${shown.length}개`
-      : "토큰 1개"
-    : shown.length
-    ? `${shown.length}개 문서`
-    : "검색 결과가 없습니다.";
+  // Props, table items, example headings and labels find the section that shows them.
+  const sectionQuery = needle.length >= minimumSectionQuery;
+  const sectionResults = React.useMemo(
+    () => sectionIndex ? searchSections(sectionIndex, query) : [],
+    [sectionIndex, query]
+  );
+  const shownSections = sectionResults.slice(0, sectionResultLimit);
+  const sectionsPending = sectionQuery && sectionIndex === undefined;
+  const resultParts = [
+    token ? "토큰 1개" : "",
+    shown.length ? `문서 ${shown.length}개` : "",
+    sectionResults.length ? `섹션 ${sectionResults.length}개` : "",
+  ].filter(Boolean);
+  const searchStatus =
+    !token && !sectionResults.length && shown.length
+      ? `${shown.length}개 문서`
+      : resultParts.length
+      ? resultParts.join(" · ")
+      : sectionsPending
+      ? "섹션을 찾는 중입니다."
+      : "검색 결과가 없습니다.";
+  const requestSectionIndex = () => {
+    if (sectionIndex) return;
+    loadSectionIndex().then(setSectionIndex, () => setSectionIndex(null));
+  };
+  React.useEffect(() => {
+    if (sectionQuery) requestSectionIndex();
+  }, [sectionQuery]);
   const updateSearch = (value: string) => {
     setQuery(value);
     if (!normalize(value.trim()))
@@ -397,14 +444,21 @@ export function DocumentShell({
     if (path === current.route && !current.section)
       requestAnimationFrame(focusHeading);
   };
-  // A link click keeps its own navigation; Enter sets the hash. The open detail gets focus again.
-  const openToken = (event?: React.MouseEvent) => {
-    if (!token || (event && !isStandardClick(event))) return;
+  // A link click keeps its own navigation; Enter sets the hash. The open target gets focus again.
+  const openSearchTarget = (
+    route: string,
+    section: string,
+    event?: React.MouseEvent
+  ) => {
+    if (event && !isStandardClick(event)) return;
     closeMenu(false);
-    if (tokenOpen) {
+    if (current.route === route && current.section === section) {
       event?.preventDefault();
-      requestAnimationFrame(() => focusSection(token.id));
-    } else if (!event) location.hash = documentHref(tokenRoute, token.id);
+      requestAnimationFrame(() => focusSection(section));
+    } else if (!event) location.hash = documentHref(route, section);
+  };
+  const openToken = (event?: React.MouseEvent) => {
+    if (token) openSearchTarget(tokenRoute, token.id, event);
   };
 
   React.useLayoutEffect(() => {
@@ -426,6 +480,7 @@ export function DocumentShell({
 
   React.useEffect(() => {
     const keyboard = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
       // A wide example covering the document makes the header inert; keep it closed.
       if (!menuOpen && topbar.current?.closest("[inert]")) return;
       if (
@@ -637,7 +692,9 @@ export function DocumentShell({
             size="sm"
             value={query}
             onChange={(event) => updateSearch(event.target.value)}
+            onFocus={requestSectionIndex}
             onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
               if (event.key === "Escape" && query) {
                 event.preventDefault();
                 event.stopPropagation();
@@ -652,6 +709,19 @@ export function DocumentShell({
                 const target = documentSearchTarget(shown, query)!;
                 location.hash = documentHref(target.route);
                 navigate(target.route);
+              } else if (event.key === "Enter" && sectionQuery) {
+                event.preventDefault();
+                const input = event.currentTarget;
+                const first = shownSections[0]?.item;
+                if (first) openSearchTarget(first.route, first.section);
+                else if (sectionsPending) {
+                  // Enter can beat the first index download. Ignore it if the user moved on.
+                  loadSectionIndex().then(index => {
+                    if (document.activeElement !== input || input.value !== query) return;
+                    const match = searchSections(index, query)[0]?.item;
+                    if (match) openSearchTarget(match.route, match.section);
+                  }, () => setSectionIndex(null));
+                }
               }
             }}
           />
@@ -685,12 +755,12 @@ export function DocumentShell({
               </a>
             </div>
           )}
-          {token && !!shown.length && (
+          {(token || !!shownSections.length) && !!shown.length && (
             <p className="docs-search-group-title docs-search-documents-title">
               문서
             </p>
           )}
-          {!shown.length && !token && (
+          {!shown.length && !token && !shownSections.length && !sectionsPending && (
             <div className="docs-search-empty">
               <p>
                 {cssVariableQuery(query)
@@ -717,6 +787,58 @@ export function DocumentShell({
               onValueChange={navigate}
               onExpandedChange={needle ? undefined : setExpanded}
             />
+          )}
+          {!!shownSections.length && (
+            <div
+              className="docs-search-group docs-search-sections"
+              role="group"
+              aria-labelledby="docs-search-sections-title"
+            >
+              <p className="docs-search-group-title" id="docs-search-sections-title">
+                섹션
+              </p>
+              <ul className="docs-search-section-list">
+                {shownSections.map(({ item, field, match }) => {
+                  const documentTitle = documentTitles.get(item.route)!;
+                  // A matched name or keyword is shown when the title does not contain it.
+                  const term = field === "title" ? "" : match;
+                  return (
+                    <li key={`${item.route}?${item.section}`}>
+                      <a
+                        className="docs-search-section"
+                        href={documentHref(item.route, item.section)}
+                        aria-label={[documentTitle, item.title, term]
+                          .filter(Boolean)
+                          .join(" · ")}
+                        aria-current={
+                          current.route === item.route &&
+                          current.section === item.section
+                            ? "location"
+                            : undefined
+                        }
+                        onClick={(event) =>
+                          openSearchTarget(item.route, item.section, event)
+                        }
+                      >
+                        <span className="docs-search-section-document">
+                          {documentTitle}
+                        </span>
+                        <span className="docs-search-section-title">
+                          {item.title}
+                        </span>
+                        {term && <code>{term}</code>}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+              {sectionResults.length > shownSections.length && (
+                <p className="docs-search-section-more">
+                  가까운 섹션 {shownSections.length}개를 표시합니다. 검색어를
+                  더 입력해 좁혀보세요.
+                </p>
+              )}
+            </div>
           )}
         </nav>
         <div className="sidebar-footer">

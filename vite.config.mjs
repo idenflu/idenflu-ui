@@ -11,6 +11,7 @@ import { createCompleteExamples } from './site/scripts/complete-examples.mjs';
 import { generateTokenUsages } from './site/scripts/token-usages.mjs';
 import { principlesFile, readDesignPrinciples } from './site/scripts/design-principles.mjs';
 import { packageRequire } from './site/scripts/runtime.mjs';
+import { generateSearchIndex } from './site/scripts/search-index.mjs';
 
 const root = process.cwd();
 const pkg = resolve(root, 'packages/react');
@@ -37,6 +38,7 @@ async function updateMetadata() {
     writeChanged('design-principles.json', await readDesignPrinciples()),
     writeChanged('routes.json', routes), writeChanged('navigation.json', routes.map(item => item.route)),
     writeChanged('sprite-icons.json', icons), writeChanged('complete-examples.json', await createCompleteExamples()),
+    writeChanged('search-index.json', await generateSearchIndex()),
   ]);
 }
 
