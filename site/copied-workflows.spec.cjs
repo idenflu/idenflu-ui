@@ -1,0 +1,89 @@
+const { test, expect } = require('@playwright/test');
+const { buildSync } = require('../packages/react/node_modules/esbuild');
+const { resolve } = require('node:path');
+
+const pkg = resolve(__dirname, '../packages/react');
+
+// The app gets the clipboard contents and the installed stylesheet, no site styles.
+async function copy(page, section) {
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true, value: { writeText: async text => { window.copied = text; } },
+    });
+    window.copied = '';
+  });
+  await page.locator('#' + section + ' .idsCodeBlock-copy').click();
+  const code = await page.evaluate(() => window.copied);
+  expect(code).toContain("import '@idenflu/idf-ui-react/styles.css';");
+  expect(code).not.toMatch(/from ['"]\./);
+  return code;
+}
+
+async function render(page, code) {
+  const name = code.match(/export function (\w+)/)[1];
+  const contents = code.replace("import '@idenflu/idf-ui-react/styles.css';", '') +
+    '\nimport { createRoot } from "react-dom/client";\ncreateRoot(document.querySelector("main")).render(<' + name + ' />);';
+  const app = buildSync({
+    stdin: {contents, loader:'tsx', resolveDir:pkg}, jsx:'automatic',
+    bundle:true, write:false, alias:{'@idenflu/idf-ui-react':resolve(pkg,'dist/index.js')},
+  }).outputFiles[0];
+  await page.goto('/tests/fixtures/blank.html');
+  await page.evaluate(() => {
+    document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.body.append(document.createElement('main'));
+  });
+  await page.addStyleTag({url:'/packages/react/dist/styles.css'});
+  await page.addScriptTag({content:app.text});
+  await expect(page.locator('main > :not(style)').first()).toBeVisible();
+  await page.evaluate(()=>document.fonts.ready);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+}
+
+test('copied component demos work with the public styles alone', {tag:['@mobile','@theme']}, async ({page}, info) => {
+  await page.goto('/index.html#/components/command-palette');
+  const quick = await copy(page, 'command-palette-search');
+  const dialog = await copy(page, 'command-palette-dialog');
+  await render(page,quick);
+  await page.locator('main').screenshot({path:info.outputPath('quick.png')});
+  const search = page.getByRole('combobox');
+  await search.fill('prj-002');
+  await search.press('Enter');
+  await expect(page.locator('output')).toContainText('모바일 앱 온보딩');
+  await render(page,dialog);
+  await page.keyboard.press('Control+k');
+  await expect(search).toBeFocused();
+  await search.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+
+  await page.goto('/index.html#/components/splitter');
+  await render(page,await copy(page,'splitter-project'));
+  const handle = page.getByRole('separator');
+  await handle.press('ArrowRight');
+  await expect(handle).toHaveAttribute('aria-valuenow','38');
+  await page.locator('main').screenshot({path:info.outputPath('splitter.png')});
+});
+
+test('six copied FilterBar demos are self-contained', {tag:['@mobile','@theme']}, async ({page}, info) => {
+  await page.goto('/index.html#/components/filter-bar');
+  const examples = {};
+  for (const key of ['period','width','surface','many','failure','summary']) {
+    examples[key] = await copy(page,'filter-bar-' + key);
+  }
+  for (const [key, code] of Object.entries(examples)) {
+    await render(page,code);
+    await expect(page.getByRole('search')).toBeVisible();
+    if (key === 'failure') {
+      await page.getByRole('button',{name:'실패 재현'}).click();
+      await expect(page.getByRole('alert')).toBeVisible();
+    } else if (key === 'summary') {
+      await page.getByRole('button',{name:'조건 설정'}).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+    } else {
+      await page.getByRole('button',{name:'조회',exact:true}).click();
+      if (key === 'period') await expect(page.getByRole('list')).toContainText('2026-07-01 ~ 2026-12-31');
+      if (key === 'many' || key === 'surface') {
+        await page.locator('main').screenshot({path:info.outputPath(key + '.png')});
+      }
+    }
+  }
+});

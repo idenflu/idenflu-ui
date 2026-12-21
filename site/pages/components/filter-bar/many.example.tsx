@@ -26,8 +26,11 @@ export function ManyFieldsExample() {
   }
   return (
     <>
-      <style>{".projectDates { flex-basis: 22rem; }"}</style>
-      <FilterBar label="프로젝트 상세 조회" onSubmit={submit}
+      <style>{`
+        .projectFilters { max-width: 60rem; color: var(--text); background: var(--canvas); }
+        .projectDates { flex-basis: 22rem; }
+      `}</style>
+      <FilterBar className="projectFilters" label="프로젝트 상세 조회" onSubmit={submit}
         filters={filters} filtersLabel="적용된 조건"
         actions={<>
           <Button variant="outline" onClick={() => {

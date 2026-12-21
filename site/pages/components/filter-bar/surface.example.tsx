@@ -10,8 +10,9 @@ export function SurfaceExample() {
         .projectSurface {
           border: 1px solid var(--border);
           background: var(--surface);
+          color: var(--text);
           padding: var(--space-04);
-          --field-border: var(--border-strong);
+          --field-border: var(--text-muted);
         }
       `}</style>
       <FilterBar className="projectSurface" label="테두리가 있는 조회"

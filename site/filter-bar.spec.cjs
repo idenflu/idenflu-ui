@@ -74,11 +74,15 @@ test('field widths, wrapping, actions and surface stay inside the bar',
       });
       expect(layout,id).toBe(true);
     }
-    const buttons = page.locator('#filter-bar-many .idsFilterBar-actions button');
+    const many = page.locator('#filter-bar-many form');
+    const dates = await many.locator('.projectDates').boundingBox();
+    expect(dates.y).toBeGreaterThan((await many.getByText('프로젝트명', {exact:true}).boundingBox()).y);
+    const buttons = many.locator('.idsFilterBar-actions button');
     const [reset, submit] = await buttons.evaluateAll(list=>list.map(e=>e.getBoundingClientRect()));
     expect(reset.top).toBe(submit.top);
-    expect(submit.right).toBeCloseTo((await page.locator('#filter-bar-many form').boundingBox()).x +
-      (await page.locator('#filter-bar-many form').boundingBox()).width, 0);
+    const bounds = await many.boundingBox();
+    expect(submit.right).toBeCloseTo(bounds.x + bounds.width, 0);
+    if (!isMobile) expect(submit.bottom).toBeCloseTo(dates.y + dates.height, 0);
     const surface = page.locator('#filter-bar-surface form');
     await expect(surface).toHaveCSS('border-top-width','1px');
     const colors = await surface.evaluate(e => [

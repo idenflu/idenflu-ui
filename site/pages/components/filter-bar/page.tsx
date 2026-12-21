@@ -27,6 +27,12 @@ const sampleFilters: FilterBarFilter[] = [
   { id: "period", label: "기간", value: "2026-07-01 ~ 2026-12-31" },
 ];
 
+const narrowStyle = `.narrowProjectBar {
+  max-width: 320px;
+  padding: var(--space-03);
+  border: 1px solid var(--border);
+}`;
+
 function NarrowFilterDemo() {
   const [filters, setFilters] = React.useState(sampleFilters);
   const [searches, setSearches] = React.useState(0);
@@ -36,7 +42,7 @@ function NarrowFilterDemo() {
       title="좁은 영역과 긴 조건"
       description="320px 너비에서 필드는 한 줄씩 놓이고, 작업은 필드 아래 줄 끝에 함께 놓입니다. 긴 조건은 칩 안에서 줄바꿈합니다. X 버튼으로 조건을 해제하면 포커스가 옆 조건으로 이동합니다."
     >
-      <style>{".narrowProjectBar { max-width: 320px; padding: var(--space-03); border: 1px solid var(--border); }"}</style>
+      <style>{narrowStyle}</style>
       <FilterBar
         className="narrowProjectBar"
         label="좁은 영역 프로젝트 검색"
@@ -76,20 +82,24 @@ function NarrowFilterDemo() {
   );
 }
 
-const narrowUsage = `<FilterBar
-  label="프로젝트 검색"
-  onSubmit={search}
-  filters={[
-    { id: 'scope', label: '조회 범위', value: '내가 참여한 프로젝트', removable: false },
-    { id: 'keyword', label: '검색어', value: '2026년 하반기 고객 경험 개선과 파트너 포털 통합 검토' },
-    { id: 'status:active', label: '상태', value: '진행 중' },
-  ]}
-  filtersLabel="적용된 조건"
-  onFilterRemove={filter => removeCondition(filter.id)}
-  actions={<Button type="submit">검색</Button>}
->
-  <TextField label="프로젝트명" type="search" value={keyword} onChange={changeKeyword} />
-</FilterBar>`;
+const narrowUsage = `<>
+  <style>{\`${narrowStyle}\`}</style>
+  <FilterBar
+    className="narrowProjectBar"
+    label="좁은 영역 프로젝트 검색"
+    onSubmit={search}
+    filters={[
+      { id: 'scope', label: '조회 범위', value: '내가 참여한 프로젝트', removable: false },
+      { id: 'keyword', label: '검색어', value: '2026년 하반기 고객 경험 개선과 파트너 포털 통합 검토' },
+      { id: 'status:active', label: '상태', value: '진행 중' },
+    ]}
+    filtersLabel="적용된 조건"
+    onFilterRemove={filter => removeCondition(filter.id)}
+    actions={<Button type="submit">검색</Button>}
+  >
+    <TextField label="프로젝트명" type="search" value={keyword} onChange={changeKeyword} />
+  </FilterBar>
+</>`;
 
 export function FilterBarPage() {
   return (
