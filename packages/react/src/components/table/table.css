@@ -1,12 +1,13 @@
 .idsTable-scroll {
-  /* Edge shades stay within the cell inline padding and inside the focus ring. */
+  /* Keep scroll padding stable. Only inset the shades while the focus ring is visible. */
   --_table-scroll-shade: var(--space-04);
   --_table-scroll-ring: 2px;
+  --_table-scroll-inset: 0px;
   --_table-scroll-fade: color-mix(in srgb, var(--canvas) 70%, transparent);
   --_table-scroll-start-inset: 0px;
   --_table-scroll-layer: 2;
   --_table-scroll-height: 0px;
-  --_table-scroll-block-size: max(0px, calc(var(--_table-scroll-height) - 2 * var(--_table-scroll-ring)));
+  --_table-scroll-block-size: max(0px, calc(var(--_table-scroll-height) - 2 * var(--_table-scroll-inset)));
 
   min-width: 0;
   max-width: 100%;
@@ -15,6 +16,7 @@
   scroll-padding-inline: calc(var(--_table-scroll-shade) + var(--_table-scroll-ring));
 
   &:focus-visible {
+    --_table-scroll-inset: var(--_table-scroll-ring);
     /* The transparent outline shows in forced colors, which drop box-shadow. */
     outline: 2px solid transparent;
     outline-offset: -2px;
@@ -33,7 +35,7 @@
       content: "";
       display: block;
       position: sticky;
-      inset-block: var(--_table-scroll-ring);
+      inset-block: var(--_table-scroll-inset);
       z-index: var(--_table-scroll-layer);
       flex: none;
       inline-size: var(--_table-scroll-shade);
@@ -44,12 +46,12 @@
     }
 
     &[data-scroll-start]::before {
-      inset-inline-start: max(var(--_table-scroll-ring), var(--_table-scroll-start-inset));
+      inset-inline-start: max(var(--_table-scroll-inset), var(--_table-scroll-start-inset));
       margin-block-end: calc(-1 * var(--_table-scroll-block-size));
     }
 
     &[data-scroll-end]::after {
-      inset-inline-start: calc(100% - var(--_table-scroll-shade) - var(--_table-scroll-ring));
+      inset-inline-start: calc(100% - var(--_table-scroll-shade) - var(--_table-scroll-inset));
       margin-block-start: calc(-1 * var(--_table-scroll-block-size));
     }
 
