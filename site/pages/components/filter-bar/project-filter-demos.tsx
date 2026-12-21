@@ -41,7 +41,7 @@ export function ProjectFilterDemos() {
       <Section
         id="filter-bar-many"
         title="필드가 많은 조회"
-        description="다섯 필드가 여러 줄로 배치됩니다. 초기화와 조회는 마지막 줄 끝에 모이고 공간이 부족하면 함께 다음 줄로 이동합니다."
+        description="너비에 따라 필드를 1~3열로 배치합니다. 두 열 이상일 때는 기간을 두 칸에 걸쳐 표시합니다. 조회하면 직접 지정한 조건만 표시됩니다."
       >
         <ManyFieldsExample />
         <CodeBlock language="tsx" copy maxHeight={320}

@@ -81,6 +81,20 @@ test('six copied FilterBar demos are self-contained', {tag:['@mobile','@theme']}
     } else {
       await page.getByRole('button',{name:'조회',exact:true}).click();
       if (key === 'period') await expect(page.getByRole('list')).toContainText('2026-07-01 ~ 2026-12-31');
+      if (key === 'many') {
+        await expect(page.locator('output')).toContainText('결과 4건');
+        // Without normalize.css the inline status control keeps the input height inside its field.
+        for (const width of [288, 640, 764]) {
+          await page.getByRole('search').evaluate((form, value) => { form.style.width = value + 'px'; }, width);
+          const [control, parent, input] = await page.locator('.idsSelect-inlineControl').evaluate(element => [
+            element, element.parentElement, element.closest('form').querySelector('.idsField-group'),
+          ].map(node => { const {left, right, height} = node.getBoundingClientRect(); return {left, right, height}; }));
+          expect(control.left, width + 'px').toBeGreaterThanOrEqual(parent.left - 0.5);
+          expect(control.right, width + 'px').toBeLessThanOrEqual(parent.right + 0.5);
+          expect(control.height, width + 'px').toBeCloseTo(input.height, 0);
+        }
+        await page.getByRole('search').evaluate(form => form.style.removeProperty('width'));
+      }
       if (key === 'many' || key === 'surface') {
         await page.locator('main').screenshot({path:info.outputPath(key + '.png')});
       }
