@@ -1,7 +1,7 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import { HiddenLabelDemos } from "../../../convenience-api-demos";
 import * as React from "react";
-import { Grid, GridItem, Button, CodeBlock, Icon, TextArea, TextField } from "@idenflu/idf-ui-react";
+import { Grid, Button, CodeBlock, Icon, TextArea, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
 import { APIReference } from "./api-reference";
@@ -18,7 +18,8 @@ function TextFieldHelpers() {
   const invalidEmail = emailTouched && Boolean(email.trim()) && !emailValid;
   return (
     <Grid
-      columns={{ base: 1, sm: 2 }}
+      container
+      columns={{ xs: 1, sm: 2 }}
       rowGap={24}
       columnGap={32}
       alignItems="start"
@@ -62,7 +63,7 @@ function TextFieldHelpers() {
         error={invalidEmail ? "올바른 이메일 주소를 입력해주세요." : undefined}
         suffix={validEmail && <Icon name="check" className="input-status" />}
       />
-      <GridItem colSpan="full" className="site-field-wide">
+      <Grid size="full" className="site-field-wide">
         <TextField
           label="비밀번호"
           type="password"
@@ -70,8 +71,8 @@ function TextFieldHelpers() {
           prefixDecorative
           prefix={<Icon name="lock" />}
         />
-      </GridItem>
-      <GridItem colSpan="full" className="site-field-wide">
+      </Grid>
+      <Grid size="full" className="site-field-wide">
         <TextArea
           label="설명"
           rows={3}
@@ -86,7 +87,7 @@ function TextFieldHelpers() {
             </span>
           }
         />
-      </GridItem>
+      </Grid>
     </Grid>
   );
 }
@@ -121,7 +122,8 @@ function RequiredTextFields() {
       }}
     >
       <Grid
-        columns={{ base: 1, sm: 2 }}
+        container
+        columns={{ xs: 1, sm: 2 }}
         rowGap={24}
         columnGap={32}
         alignItems="start"
@@ -183,7 +185,8 @@ export function TextFields() {
         description="라벨로 입력 목적을 설명하고, 필요한 형식은 도움말로 안내합니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -289,7 +292,8 @@ const [error, setError] = useState("");
         description="일반 문장은 왼쪽, 코드와 숫자는 내용의 성격에 맞춰 정렬합니다."
       >
         <Grid
-          columns={{ base: 1, sm: 3 }}
+          container
+          columns={{ xs: 1, md: 3 }}
           gap={24}
           alignItems="start"
           className="site-size-grid"
@@ -324,7 +328,8 @@ const [error, setError] = useState("");
         description="고정된 주소나 단위는 입력값과 구분하며 제출할 값에는 포함하지 않습니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -410,7 +415,8 @@ const [description, setDescription] = useState("");
       </Section>
       <Section title="입력 상태">
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -451,7 +457,8 @@ const [description, setDescription] = useState("");
       </Section>
       <Section title="사이즈">
         <Grid
-          columns={{ base: 1, sm: 3 }}
+          container
+          columns={{ xs: 1, md: 3 }}
           gap={24}
           alignItems="start"
           className="site-size-grid"

@@ -40,6 +40,15 @@
   color: var(--text-disabled);
 }
 
+/* A selected value the form will not submit. It stays removable, so only the label changes. */
+.idsSelect-tagContent[data-unavailable] {
+  color: var(--text-muted);
+
+  & .idsSelect-tagLabel {
+    text-decoration: line-through;
+  }
+}
+
 .idsSelect-tagContent {
   display: flex;
   align-items: center;
@@ -115,13 +124,6 @@ button:is(.idsSelect-more, .idsSelect-moreMetric) {
     & .idsSelect-tagContent {
       white-space: normal;
     }
-
-    & .idsSelect-tag.idsBadge-root {
-      height: auto;
-      min-height: var(--_badge-height);
-      white-space: normal;
-      overflow-wrap: anywhere;
-    }
   }
 }
 
@@ -134,7 +136,7 @@ button:is(.idsSelect-more, .idsSelect-moreMetric) {
     color: var(--text-disabled);
   }
 
-  /* 읽기 전용 개수 버튼은 같은 크기의 배지 태그와 높이와 글자 크기를 맞춘다. */
+  /* 읽기 전용 개수 버튼은 같은 크기의 읽기 전용 Chip 태그와 높이를 맞춘다. */
   & button:is(.idsSelect-more, .idsSelect-moreMetric) {
     height: var(--_badge-height);
     padding-inline: var(--_badge-padding-inline);

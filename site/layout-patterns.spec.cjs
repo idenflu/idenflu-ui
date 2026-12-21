@@ -331,11 +331,11 @@ test('quick search opens a matching menu and tab management preserves pinned hom
   await expect(panel(page).getByRole('heading',{name:'전체 프로젝트',level:1,exact:true})).toBeVisible();
   await page.keyboard.press('ControlOrMeta+k');
   const search=page.getByRole('dialog',{name:'빠른 검색',exact:true});
-  await expect(search.getByRole('searchbox')).toBeFocused();
+  await expect(search.getByRole('combobox')).toBeFocused();
   await expect(search.locator(':scope > header')).toHaveCSS('display','flex');
   await expect(search.getByRole('heading',{name:'빠른 검색',level:2})).toBeVisible();
-  await search.getByRole('searchbox').fill('검토');
-  await search.getByRole('button',{name:/검토 요청/}).click();
+  await search.getByRole('combobox').fill('검토');
+  await search.getByRole('option',{name:/검토 요청/}).click();
   await expect(page.getByRole('tab',{name:'검토 요청',exact:true})).toHaveAttribute('aria-selected','true');
   await page.locator('.layout-tabs-toolbar').getByRole('button').click();
   await page.getByRole('menuitem',{name:'작업 탭 모두 닫기',exact:true}).click();

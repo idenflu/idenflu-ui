@@ -1,8 +1,15 @@
+/*
+ * A badge over its target: Badge wrapping the target (idsBadge-anchor) and the
+ * older BadgeAnchor share these rules. The overlay position comes from the
+ * inline offset, and the pointer passes through to the target.
+ */
+.idsBadge-anchor,
 .idsBadgeAnchor-root {
   display: inline-flex;
   position: relative;
 }
 
+.idsBadge-overlay,
 .idsBadgeAnchor-overlay {
   display: flex;
   pointer-events: none;

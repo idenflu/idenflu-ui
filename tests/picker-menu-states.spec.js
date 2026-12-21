@@ -188,6 +188,13 @@ async function checkCalendar(page, spec, {isMobile = false} = {}) {
   expect([focused.outlineStyle, focused.outlineColor], label(start, '포커스 링')).toEqual(['solid', t.focus]);
   expect(focused.shadow, label(start, '링 안쪽 선')).toBe(`${t.canvas} 0px 0px 0px 3px inset`);
   if (end !== start) await expectSelected(end, t.primary, '종료일');
+  // Every day must fill its column, including in the wider date and time panel.
+  const fillsColumn = await dialog.locator('.idsDatePicker-day').evaluateAll(days => days.every(day => {
+    const cell = day.closest('[role="gridcell"]').getBoundingClientRect();
+    const button = day.getBoundingClientRect();
+    return Math.abs(button.left - cell.left) < 0.1 && Math.abs(button.right - cell.right) < 0.1;
+  }));
+  expect(fillsColumn, `${spec.name} 날짜 버튼이 요일 칸을 채움`).toBe(true);
   for (const number of spec.interior ?? []) {
     const result = await paint(day(number));
     expect(result.background, label(number, '기간 채움')).toBe(t['surface-selected']);

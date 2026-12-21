@@ -59,7 +59,8 @@ export function SliderDemos() {
         description="값과 범위를 함께 표시합니다. 방향키로도 값을 조절할 수 있습니다."
       >
         <Grid
-          columns={{ base: 1, sm: 3 }}
+          container
+          columns={{ xs: 1, md: 3 }}
           gap={24}
           alignItems="start"
           className="site-size-grid"
@@ -93,7 +94,8 @@ export function SliderDemos() {
         description="label을 지정하면 다른 입력 필드와 같은 레이블을 슬라이더에 연결합니다. hideLabel은 레이블을 화면에서만 숨깁니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           gap={24}
           alignItems="start"
           className="site-size-grid"
@@ -113,7 +115,8 @@ export function SliderDemos() {
         description="SM·MD·LG의 조작 영역과 손잡이 크기를 비교해보세요."
       >
         <Grid
-          columns={{ base: 1, sm: 3 }}
+          container
+          columns={{ xs: 1, md: 3 }}
           gap={24}
           alignItems="start"
           className="site-size-grid"
@@ -232,7 +235,7 @@ function PercentSlider({ label, initialValue = 50, step = 1, disabled = false }:
 
 export function SliderExample() {
   return (
-    <Grid columns={{ base: 1, sm: 3 }} gap={24} alignItems="start">
+    <Grid container columns={{ xs: 1, md: 3 }} gap={24} alignItems="start">
       <PercentSlider label="진행률" />
       <PercentSlider label="단계별 조절" initialValue={60} step={10} />
       <PercentSlider label="비활성" initialValue={35} disabled />
@@ -249,7 +252,7 @@ const sizesUsage = `import { Grid, Slider } from '@idenflu/idf-ui-react';
 
 export function SliderSizesExample() {
   return (
-    <Grid columns={{ base: 1, sm: 3 }} gap={24} alignItems="start">
+    <Grid container columns={{ xs: 1, md: 3 }} gap={24} alignItems="start">
       <Slider label="SM 슬라이더" size="sm" defaultValue={50} />
       <Slider label="MD 슬라이더" size="md" defaultValue={50} />
       <Slider label="LG 슬라이더" size="lg" defaultValue={50} />

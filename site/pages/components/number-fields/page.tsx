@@ -18,7 +18,8 @@ export function NumberDemos() {
         description="정수와 소수의 허용 자릿수를 구분합니다. 입력 후 포커스를 옮기면 형식을 확인합니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -65,7 +66,8 @@ export function NumberDemos() {
       </Section>
       <Section title="천 단위 구분">
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -100,7 +102,8 @@ export function NumberDemos() {
         description="alignment로 숫자를 정렬하고, prefix와 suffix로 입력값 앞뒤에 아이콘이나 텍스트를 표시합니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -188,7 +191,8 @@ export function NumberDemos() {
       </Section>
       <Section title="증감 단위">
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -224,7 +228,8 @@ export function NumberDemos() {
         description="기본 커서 이동과 첫 포커스에서 값 전체를 선택하는 동작을 비교합니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -253,7 +258,8 @@ export function NumberDemos() {
       </Section>
       <Section title="범위와 상태">
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -299,7 +305,8 @@ export function NumberDemos() {
       </Section>
       <Section title="사이즈">
         <Grid
-          columns={{ base: 1, sm: 3 }}
+          container
+          columns={{ xs: 1, md: 3 }}
           gap={24}
           alignItems="start"
           className="site-size-grid"

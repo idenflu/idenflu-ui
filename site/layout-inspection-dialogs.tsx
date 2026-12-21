@@ -1,7 +1,7 @@
 import * as React from "react";
 import {
   Avatar,
-  Badge,
+  Chip,
   Button,
   DatePicker,
   Dialog,
@@ -223,7 +223,7 @@ export function InspectionEditor({
             helperText={selectedConveyor?.location}
             popupStrategy="fixed"
           />
-          <Grid columns={{ base: 1, sm: 2 }} gap={20}>
+          <Grid container columns={{ xs: 1, sm: 2 }} gap={20}>
             <Select
               ref={(node) => {
                 fields.current.kind = node;
@@ -419,9 +419,9 @@ export function InspectionDetail({
         {inspection && (
           <div className="inspection-detail-content">
             <div className="inspection-detail-status">
-              <Badge color={inspectionStatusVariant(inspection.status)}>
+              <Chip color={inspectionStatusVariant(inspection.status)}>
                 {inspectionStatusLabels[inspection.status]}
-              </Badge>
+              </Chip>
               <span>{inspectionKindLabels[inspection.kind]}</span>
             </div>
             <section className="inspection-detail-time" aria-label="점검 시간">
@@ -494,10 +494,10 @@ export function InspectionDetail({
               <div className="inspection-detail-section-title">
                 <h3>점검 결과</h3>
                 {inspection.status === "completed" && (
-                  <Badge color="success">
+                  <Chip color="success">
                     <Icon name="check" />
                     점검 완료
-                  </Badge>
+                  </Chip>
                 )}
               </div>
               <p

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useLocale } from '../locale/LocaleProvider';
-import { SCROLL_EDGE_TOLERANCE, scrollRemaining } from './table-scroll-edges';
+import { SCROLL_EDGE_TOLERANCE, scrollRemaining, syncTableScrollHeight } from './table-scroll-edges';
 
 const useClientLayoutEffect = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
@@ -57,6 +57,9 @@ export function TableScrollbars({enabled, scrollRef, headerRef, prepareScrollRef
     // that width. Measuring this intermediate table would create a false X
     // scrollbar, reduce the height and repeatedly toggle the Y gutter.
     if (viewportWidth !== undefined && element.clientWidth !== viewportWidth) return;
+    // A shade still sized for a taller viewport would count as vertical overflow until
+    // ResizeObserver runs, and each resulting scrollbar update would shrink the viewport again.
+    syncTableScrollHeight(element);
     if (!element.hasAttribute('data-native-scrollbars')) {
       const style = win.getComputedStyle(element);
       const gutter = Math.max(element.offsetWidth - element.clientWidth - (parseFloat(style.borderLeftWidth)||0) - (parseFloat(style.borderRightWidth)||0), element.offsetHeight - element.clientHeight - (parseFloat(style.borderTopWidth)||0) - (parseFloat(style.borderBottomWidth)||0));

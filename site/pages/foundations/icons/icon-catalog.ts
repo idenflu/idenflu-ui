@@ -1,4 +1,4 @@
-import type { IconName } from "@idenflu/idf-ui-react";
+import type { FillIconName, IconName } from "@idenflu/idf-ui-react";
 
 /**
  * Catalog metadata for the Foundations icon list.
@@ -121,8 +121,85 @@ export interface IconDescription {
   keywords: readonly string[];
 }
 
-/** Korean purpose and search words for equipment and logistics icons. */
+/**
+ * Korean name, synonyms and purposes people type to find an icon.
+ * Entries cover the 22 Fill icons, common actions such as search, and the equipment
+ * and logistics icons. A word shared by several icons lists every one of them, and the
+ * list still shows each icon once.
+ */
 export const iconDescriptions: Partial<Record<IconName, IconDescription>> = {
+  // Fill: selection toggles
+  bookmark: { label: "북마크", keywords: ["북마크", "책갈피", "스크랩", "나중에 보기"] },
+  star: { label: "즐겨찾기", keywords: ["즐겨찾기", "별", "별표", "중요 표시", "평점"] },
+  heart: { label: "좋아요", keywords: ["좋아요", "하트", "관심", "찜"] },
+  pin: { label: "고정", keywords: ["고정", "핀", "상단 고정"] },
+  "pin-off": { label: "고정 해제", keywords: ["고정 해제", "핀 해제"] },
+  // Fill: filter and menus
+  filter: { label: "필터", keywords: ["필터", "거르기", "조건", "필터 적용"] },
+  "filter-clear": { label: "필터 해제", keywords: ["필터 해제", "필터 초기화", "조건 지우기"] },
+  home: { label: "홈", keywords: ["홈", "메인", "첫 화면", "처음으로"] },
+  dashboard: { label: "대시보드", keywords: ["대시보드", "현황판", "요약 화면"] },
+  grid: { label: "격자 보기", keywords: ["격자", "그리드", "바둑판", "카드 보기", "타일"] },
+  folder: { label: "폴더", keywords: ["폴더", "프로젝트", "분류함"] },
+  "folder-open": { label: "열린 폴더", keywords: ["열린 폴더", "폴더 열기"] },
+  clock: { label: "시간", keywords: ["시계", "시간", "시각", "소요 시간"] },
+  calendar: { label: "달력", keywords: ["달력", "캘린더", "날짜", "일정"] },
+  user: { label: "사용자", keywords: ["사용자", "멤버", "계정", "프로필", "사람"] },
+  users: { label: "사용자 목록", keywords: ["사용자 목록", "멤버 목록", "팀", "그룹"] },
+  "shield-check": { label: "보안 확인", keywords: ["보안 확인", "권한 허용", "접근 허용", "인증", "보호됨"] },
+  settings: { label: "설정", keywords: ["설정", "환경 설정", "톱니바퀴", "옵션"] },
+  bell: { label: "알림", keywords: ["알림", "벨", "공지", "종"] },
+  // Fill: results and work states, shown with a message
+  info: { label: "정보·안내", keywords: ["정보", "안내", "참고", "설명"] },
+  "check-circle": { label: "성공·완료", keywords: ["성공", "완료", "확인됨", "승인", "통과"] },
+  warning: { label: "주의·경고", keywords: ["경고", "주의", "위험", "느낌표"] },
+  "x-circle": { label: "오류·실패", keywords: ["오류", "실패", "에러", "거부"] },
+  "pause-circle": { label: "보류", keywords: ["보류", "일시 정지", "중단", "대기"] },
+  "minus-circle": { label: "비활성", keywords: ["비활성", "제외", "사용 안 함", "해당 없음"] },
+  ban: { label: "차단·금지", keywords: ["차단", "금지", "사용 불가", "제한"] },
+  // Common actions
+  search: { label: "검색", keywords: ["검색", "돋보기", "조회", "찾기"] },
+  plus: { label: "추가", keywords: ["추가", "더하기", "새로 만들기", "플러스"] },
+  minus: { label: "빼기", keywords: ["빼기", "감소", "마이너스"] },
+  x: { label: "닫기", keywords: ["닫기", "취소", "엑스", "지우기"] },
+  check: { label: "확인", keywords: ["확인", "체크", "선택됨", "완료 표시"] },
+  edit: { label: "편집", keywords: ["편집", "수정", "연필", "고치기"] },
+  trash: { label: "삭제", keywords: ["삭제", "휴지통", "버리기"] },
+  save: { label: "저장", keywords: ["저장", "저장하기", "디스크"] },
+  copy: { label: "복사", keywords: ["복사", "복제", "사본"] },
+  download: { label: "다운로드", keywords: ["다운로드", "내려받기"] },
+  upload: { label: "업로드", keywords: ["업로드", "올리기", "파일 올리기"] },
+  attachment: { label: "첨부", keywords: ["첨부", "첨부 파일", "클립"] },
+  excel: { label: "엑셀", keywords: ["엑셀", "스프레드시트", "내보내기"] },
+  printer: { label: "인쇄", keywords: ["인쇄", "프린터", "출력"] },
+  menu: { label: "메뉴", keywords: ["메뉴", "햄버거", "전체 메뉴"] },
+  "more-horizontal": { label: "더 보기", keywords: ["더 보기", "기타 작업", "줄임표"] },
+  "more-vertical": { label: "더 보기(세로)", keywords: ["더 보기", "기타 작업", "케밥 메뉴"] },
+  "external-link": { label: "새 창 열기", keywords: ["새 창", "외부 링크", "바로가기"] },
+  link: { label: "링크", keywords: ["링크", "연결", "URL"] },
+  share: { label: "공유", keywords: ["공유", "공유하기"] },
+  send: { label: "보내기", keywords: ["보내기", "전송", "발송"] },
+  mail: { label: "메일", keywords: ["메일", "이메일", "우편"] },
+  lock: { label: "잠금", keywords: ["잠금", "자물쇠", "잠김", "비공개"] },
+  unlock: { label: "잠금 해제", keywords: ["잠금 해제", "열림", "공개"] },
+  visibility: { label: "표시", keywords: ["표시", "보이기", "눈", "비밀번호 보기"] },
+  "visibility-off": { label: "숨기기", keywords: ["숨기기", "숨김", "가리기", "비밀번호 숨기기"] },
+  "help-circle": { label: "도움말", keywords: ["도움말", "물음표", "질문"] },
+  history: { label: "이력", keywords: ["이력", "기록", "변경 이력", "최근"] },
+  undo: { label: "실행 취소", keywords: ["실행 취소", "되돌리기"] },
+  redo: { label: "다시 실행", keywords: ["다시 실행", "재실행"] },
+  login: { label: "로그인", keywords: ["로그인", "접속"] },
+  logout: { label: "로그아웃", keywords: ["로그아웃", "나가기"] },
+  sort: { label: "정렬", keywords: ["정렬", "순서"] },
+  "sort-ascending": { label: "오름차순 정렬", keywords: ["오름차순", "정렬"] },
+  "sort-descending": { label: "내림차순 정렬", keywords: ["내림차순", "정렬"] },
+  tag: { label: "태그", keywords: ["태그", "라벨", "꼬리표"] },
+  location: { label: "위치", keywords: ["위치", "지도", "장소", "주소"] },
+  image: { label: "이미지", keywords: ["이미지", "사진", "그림"] },
+  globe: { label: "언어·지역", keywords: ["언어", "지역", "지구본", "국제"] },
+  sun: { label: "밝은 테마", keywords: ["밝은 테마", "라이트 모드", "태양"] },
+  moon: { label: "어두운 테마", keywords: ["어두운 테마", "다크 모드", "야간"] },
+  // Equipment and logistics
   conveyor: { label: "컨베이어 설비", keywords: ["컨베이어", "이송 설비"] },
   wrench: { label: "점검·정비", keywords: ["정비", "점검", "수리", "공구", "렌치"] },
   factory: { label: "공장·생산 시설", keywords: ["공장", "생산", "제조", "시설"] },
@@ -217,6 +294,30 @@ export const facilityLogisticsIconGroups: readonly FacilityLogisticsIconGroup[] 
     names: ["emergency-stop", "preventive-maintenance", "fault", "vibration", "pressure"],
   },
 ];
+
+export interface FillIconGroup {
+  id: string;
+  label: string;
+  usage: string;
+  names: readonly FillIconName[];
+}
+
+/** The 22 icons with a Fill drawing, grouped by the state that uses Fill. */
+export const fillIconGroups: readonly FillIconGroup[] = [
+  { id: "toggles", label: "선택 토글", usage: "북마크 저장, 즐겨찾기 등록, 좋아요 선택, 항목 고정", names: ["bookmark", "star", "heart", "pin"] },
+  { id: "filter", label: "필터 적용", usage: "필터 조건이 하나 이상 적용된 상태", names: ["filter"] },
+  { id: "project-menu", label: "홈·프로젝트 메뉴", usage: "홈·대시보드나 프로젝트 목록에서 현재 메뉴", names: ["home", "dashboard", "grid", "folder", "clock"] },
+  { id: "admin-menu", label: "일정·관리 메뉴", usage: "점검 일정, 멤버, 권한, 설정, 알림 중 현재 위치", names: ["calendar", "user", "shield-check", "settings", "bell"] },
+  { id: "results", label: "결과·안내", usage: "안내, 성공, 주의, 오류를 문구와 함께 강조", names: ["info", "check-circle", "warning", "x-circle"] },
+  { id: "work-states", label: "작업 상태", usage: "보류, 비활성, 차단을 문구와 함께 강조", names: ["pause-circle", "minus-circle", "ban"] },
+];
+
+export const fillIconNames: readonly FillIconName[] = fillIconGroups.flatMap((group) => group.names);
+
+/** Whether the name has a Fill drawing, so `<Icon variant="fill">` can be used with it. */
+export function supportsFill(name: string): name is FillIconName {
+  return (fillIconNames as readonly string[]).includes(name);
+}
 
 /** Every category an icon belongs to, in the filter order. */
 export function iconCategoriesOf(name: string): string[] {

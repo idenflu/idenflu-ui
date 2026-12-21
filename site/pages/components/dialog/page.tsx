@@ -1,6 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Grid, Badge, Button, CodeBlock, Dialog, DialogContent, DialogActions, DialogTitle, Icon, IconButton, TextField, Toast } from "@idenflu/idf-ui-react";
+import { Grid, Chip, Button, CodeBlock, Dialog, DialogContent, DialogActions, DialogTitle, Icon, IconButton, TextField, Toast } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { ProcessingDialogDemo } from "./processing-demo";
 import { DetailRows } from "../detail-rows";
@@ -333,7 +333,8 @@ export function DialogDemos() {
         description="헤더·본문·하단을 회색 구분선으로 나눕니다. 긴 내용은 본문 안에서만 스크롤되며, 제목과 하단 버튼은 계속 표시됩니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -394,7 +395,7 @@ export function DialogDemos() {
           <DialogContent>
             <div className="site-stack">
               <div>
-                <Badge color="info">진행 중</Badge>
+                <Chip color="info">진행 중</Chip>
               </div>
               <DetailRows
                 style={{ margin: 0 }}

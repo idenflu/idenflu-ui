@@ -127,6 +127,8 @@ export interface SelectMessages {
   retry?: string;
   /** Server search list without results while the search text is empty. */
   searchPrompt?: string;
+  /** Field message for selected values that are disabled, so the form does not submit them. */
+  unavailableSelected?: (labels: readonly string[]) => string;
   selectedGroup: (label: string) => string;
   selectedCount: (label: string, count: number) => string;
   /** Hidden tag counter, such as "+3개". */
@@ -200,6 +202,17 @@ export interface CodeBlockMessages {
   copied: string;
   copyFailed: string;
   region: (label: string) => string;
+}
+
+// Keep these independent of the full dictionaries for apps using one language.
+const koreanCodeCopy = "코드 복사";
+const englishCodeCopy = "Copy code";
+
+// Shorten only built-in labels. Custom translations keep their full text.
+export function codeBlockCopyText(label: string) {
+  if (label === koreanCodeCopy) return "복사";
+  if (label === englishCodeCopy) return "Copy";
+  return label;
 }
 
 export interface SpinnerMessages {
@@ -444,6 +457,7 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     searchFailed: "검색 결과를 불러오지 못했습니다.",
     retry: "다시 시도",
     searchPrompt: "검색어를 입력하세요.",
+    unavailableSelected: (labels) => `제출에서 제외된 항목(${labels.join(", ")})`,
     selectedGroup: (label) => `${label} 선택 항목`,
     selectedCount: (label, count) => `${label} 선택 항목 ${count}개`,
     moreTags: (count) => `+${count}개`,
@@ -501,7 +515,7 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     horizontalScroll: (label) => `${label} 가로 스크롤`,
   },
   codeBlock: {
-    copy: "코드 복사",
+    copy: koreanCodeCopy,
     copied: "코드를 복사했습니다.",
     copyFailed: "코드를 복사하지 못했습니다.",
     region: (label) => `${label} 코드`,
@@ -702,6 +716,7 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     searchFailed: "Couldn't load results.",
     retry: "Try again",
     searchPrompt: "Type to search.",
+    unavailableSelected: (labels) => `Excluded from submission (${labels.join(", ")})`,
     selectedGroup: (label) => `Selected ${label}`,
     selectedCount: (label, count) => `${count} selected in ${label}`,
     moreTags: (count) => `+${count}`,
@@ -761,7 +776,7 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     horizontalScroll: (label) => `${label} horizontal scroll`,
   },
   codeBlock: {
-    copy: "Copy code",
+    copy: englishCodeCopy,
     copied: "Copied the code.",
     copyFailed: "Couldn't copy the code.",
     region: (label) => `${label} code`,

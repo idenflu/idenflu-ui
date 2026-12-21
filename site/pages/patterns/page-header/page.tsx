@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Badge, Button, Icon } from '@idenflu/idf-ui-react';
+import { Chip, Button, Icon } from '@idenflu/idf-ui-react';
 import { PageHeader } from '../../../page-heading';
 import { Section } from '../../../components/Section';
 
@@ -26,13 +26,13 @@ export function PageHeaderDemos() {
       <div className="site-stack">
         <div className="site-example"><PageHeader title="멤버 관리" headingLevel={3} description="워크스페이스에 참여한 멤버와 역할을 확인하세요." /></div>
         <div className="site-example"><PageHeader eyebrow="EQUIPMENT MANAGEMENT" headingLevel={3}
-          title={<>물류 1동 입고 구간 컨베이어와 하위 유닛 관리 <Badge color="success">가동 중</Badge></>}
+          title={<>물류 1동 입고 구간 컨베이어와 하위 유닛 관리 <Chip color="success">가동 중</Chip></>}
           description="여러 유닛으로 구성된 컨베이어의 기본 정보와 점검 상태를 확인하고, 선택한 설비의 관리 작업을 진행합니다."
           actions={<><Button variant="outline"><Icon name="download" />점검 이력 내보내기</Button><Button><Icon name="edit" />기본 정보 수정</Button></>} /></div>
         <div className="site-example"><PageHeader title="워크스페이스 설정" headingLevel={3} /></div>
       </div>
     </Section>
-    <Section id="page-header-composition" title="구성 방법" description="화면 제목 영역은 프로젝트에서 정의하고 패키지의 Button, Icon, Badge와 디자인 토큰을 조합합니다.">
+    <Section id="page-header-composition" title="구성 방법" description="화면 제목 영역은 프로젝트에서 정의하고 패키지의 Button, Icon, Chip과 디자인 토큰을 조합합니다.">
       <p>제목은 필수로 두고 분류, 설명, 화면 작업은 필요한 경우에만 추가합니다. 검색 조건과 데이터 상태는 별도 영역에서 관리합니다.</p>
       <p>예제의 PageHeader와 CSS는 프로젝트에 맞춰 수정하는 구현 예시이며 패키지의 공개 API가 아닙니다.</p>
     </Section>

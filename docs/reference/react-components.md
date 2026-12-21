@@ -40,6 +40,7 @@
 | 선택 | `Checkbox`, `Radio`, `Switch`, `CheckboxGroup`, `RadioGroup` | [Selection controls](https://idenflu.github.io/idenflu-ui/#/components/selection) · [API](https://idenflu.github.io/idenflu-ui/#/components/selection?section=selection-api-title) · [묶음 API](https://idenflu.github.io/idenflu-ui/#/components/selection?section=selection-group-api-title) |
 | 선택 | `Segmented` | [Segmented](https://idenflu.github.io/idenflu-ui/#/components/segmented) · [API](https://idenflu.github.io/idenflu-ui/#/components/segmented?section=segmented-api-title) |
 | 선택 | `Chip` | [Chips](https://idenflu.github.io/idenflu-ui/#/components/chips) · [API](https://idenflu.github.io/idenflu-ui/#/components/chips?section=chips-api-title) |
+| 탐색과 정보 | `CommandPalette` | [CommandPalette](https://idenflu.github.io/idenflu-ui/#/components/command-palette) · [API](https://idenflu.github.io/idenflu-ui/#/components/command-palette?section=command-palette-api-title) |
 | 탐색과 정보 | `Tabs` | [Tabs](https://idenflu.github.io/idenflu-ui/#/components/tabs) · [API](https://idenflu.github.io/idenflu-ui/#/components/tabs?section=tabs-api-title) |
 | 탐색과 정보 | `Tree` | [Tree](https://idenflu.github.io/idenflu-ui/#/components/tree) · [API](https://idenflu.github.io/idenflu-ui/#/components/tree?section=tree-api-title) |
 | 탐색과 정보 | `Accordion`, `AccordionItem` | [Accordion](https://idenflu.github.io/idenflu-ui/#/components/accordion) · [API](https://idenflu.github.io/idenflu-ui/#/components/accordion?section=accordion-api-title) |
@@ -52,8 +53,9 @@
 | 탐색과 정보 | `Icon` | [Icons](https://idenflu.github.io/idenflu-ui/#/foundations/icons) · [아이콘 참조](icons.md) |
 | 탐색과 정보 | `Divider` | [Divider](https://idenflu.github.io/idenflu-ui/#/components/divider) · [API](https://idenflu.github.io/idenflu-ui/#/components/divider?section=divider-api-title) |
 | 탐색과 정보 | `CodeBlock`, `CodeBlockHighlightContext` | [CodeBlock](https://idenflu.github.io/idenflu-ui/#/components/code-block) · [API](https://idenflu.github.io/idenflu-ui/#/components/code-block?section=code-block-api-title) |
+| 레이아웃 | `Splitter` | [Splitter](https://idenflu.github.io/idenflu-ui/#/components/splitter) · [API](https://idenflu.github.io/idenflu-ui/#/components/splitter?section=splitter-api-title) |
 | 레이아웃 | `Box` | [Box](https://idenflu.github.io/idenflu-ui/#/components/box) · [API](https://idenflu.github.io/idenflu-ui/#/components/box?section=box-api-title) |
-| 레이아웃 | `Grid`, `GridItem` | [Grid](https://idenflu.github.io/idenflu-ui/#/components/grid) · [API](https://idenflu.github.io/idenflu-ui/#/components/grid?section=grid-api-title) |
+| 레이아웃 | `Grid` | [Grid](https://idenflu.github.io/idenflu-ui/#/components/grid) · [API](https://idenflu.github.io/idenflu-ui/#/components/grid?section=grid-api-title) |
 | 피드백과 오버레이 | `Badge`, `BadgeAnchor` | [Badge](https://idenflu.github.io/idenflu-ui/#/components/badge) · [API](https://idenflu.github.io/idenflu-ui/#/components/badge?section=badge-api-title) |
 | 피드백과 오버레이 | `Alert`, `AlertTitle`, `AlertDescription` | [Alert](https://idenflu.github.io/idenflu-ui/#/components/alert) · [API](https://idenflu.github.io/idenflu-ui/#/components/alert?section=alert-api-title) |
 | 피드백과 오버레이 | `Progress`, `CircleProgress`, `SegmentedProgress` | [Progress](https://idenflu.github.io/idenflu-ui/#/components/progress) · [API](https://idenflu.github.io/idenflu-ui/#/components/progress?section=progress-api-title) |
@@ -85,7 +87,7 @@
 | --- | --- | --- |
 | `color` | 표시할 정보의 의미에 맞는 색 | `Button`, `IconButton`, `Badge`, `Chip`, `Avatar`, `Progress`, `CircleProgress`, `SegmentedProgress`, `Spinner`, `DropdownMenuItem` |
 | `severity` | 상태 메시지의 종류. `info`·`success`·`warning`·`danger` | `Alert`, `Toast`, `useToast`의 `show()` 옵션 |
-| `variant` | 색과 별개인 외형. 값은 컴포넌트마다 다릅니다. | `Button`, 필드, `Badge`, `Card`, `Alert`, `Toast`, `Dialog`, `Drawer`, `Divider`, `Spinner`, `Tree` |
+| `variant` | 색과 별개인 외형. 값은 컴포넌트마다 다릅니다. | `Button`, 필드, `Chip`, `Badge`, `Card`, `Alert`, `Toast`, `Dialog`, `Drawer`, `Divider`, `Spinner`, `Tree` |
 | `shape` | 모서리 모양. `square`·`rounded`·`pill`·`circle` 중 컴포넌트가 지원하는 값만 받습니다. | `Avatar`, `Badge`, `Chip`, `Skeleton` |
 | `size` | `sm`·`md`·`lg` 크기이며 기본값은 `md`입니다. `Dialog`·`Drawer`는 픽셀 숫자도 받습니다. | 버튼, 필드, 선택 컨트롤, `Table`, `Pagination`, `Tabs`, `Tree`, `DropdownMenu` 등 |
 | `density` | `DataGrid`의 행 간격 `default`·`compact` | `DataGrid` |
@@ -93,9 +95,11 @@
 | `closable` · `closeLabel` · `onClose` | 닫기 버튼 표시 · 닫기 버튼 이름 · 닫기 처리기 | `Chip`, `Tabs`와 탭 항목, `Toast`, `useToast`의 `show()` 옵션 |
 | `open` · `defaultOpen` · `onOpenChange` | 열림 상태. [열림 상태](#열림-상태) | `Dialog`, `Drawer`, `Popover`, `DropdownMenu`, `Tooltip` |
 | `value` · `defaultValue` · `onValueChange` | 입력·선택 값. `Slides`는 `index`·`defaultIndex`·`onIndexChange`, `DataState`는 `query`·`defaultQuery`·`onQueryChange`로 같은 방식을 따릅니다. | 입력·선택 컴포넌트, `Tabs`, `Tree`, `Segmented`, `CheckboxGroup`, `RadioGroup` |
-| `gap` · `rowGap` · `columnGap` | 숫자는 px, 문자열은 CSS 길이 | `Box`, `Grid`, `GridItem` |
+| `gap` · `rowGap` · `columnGap` | 숫자는 px, 문자열은 CSS 길이입니다. Grid는 space-01~space-20 이름도 받습니다. | `Box`, `Grid` |
 
 `Box`와 `Grid`의 숫자 간격은 `--space-unit`과 관계없이 고정됩니다. 여백 배율을 따라야 하는 간격은 `gap="var(--space-06)"`처럼 여백 토큰을 문자열로 지정합니다. `Grid`의 기본 간격은 `var(--space-06)`이며 기본 여백에서 24px입니다.
+
+`<Grid container>`는 기본 12열이며 `<Grid size="full">`은 전체 행을 사용합니다. `columns`와 자식의 `size`는 같은 컨테이너의 콘텐츠 너비를 기준으로 합니다. [분기점 조정](../guides/consumer-guide.md#grid-분기점) · [이전 코드 전환](../migrations/grid.md)
 
 ### 열림 상태
 
@@ -166,7 +170,7 @@
 | `TextArea` | `textarea` |
 | `Select`·`MultiSelect` / `SearchSelect` | 트리거 `button` / 검색 `input` |
 | `Button`, `IconButton`, `DropdownMenuItem`, `SelectableListItem` | `button` |
-| `Chip` | 본문 `button`. `closable` 칩은 제거 버튼입니다. |
+| `Chip` | 읽기 전용 칩은 `span`, 선택형 칩은 본문 `button`, 삭제형(`closable`·`onClose`) 칩은 제거 버튼입니다. |
 | `Dialog`, `Drawer` | `dialog` |
 | `Tooltip` | 트리거를 감싼 `span` |
 | `Popover`, `DropdownMenu` | 트리거와 팝업을 감싼 `div` |
@@ -176,6 +180,8 @@
 | `Tree` / `Spinner` | 트리 루트 `div` / `status` 역할의 `span` |
 | `CheckboxGroup`, `RadioGroup` | 묶음 `fieldset` |
 | `Alert`, `Badge`, `BadgeAnchor`, `Avatar`, `Icon`, `Skeleton`, `Tabs`, `Segmented`, `Toast`, `CodeBlock`, `CircleProgress`, `SegmentedProgress`, `SelectableList`과 각 하위 요소 | 렌더링한 바깥 요소 |
+
+대상을 감싼 `Badge`의 ref는 대상과 표시를 감싼 `span`을 가리킵니다. 동작 속성이 없는 `Chip`은 `span`이므로 버튼 ref가 필요하면 `type="button"`을 명시합니다. 전환 방법은 [상태 Chip과 알림 Badge](../guides/consumer-guide.md#상태-chip과-알림-badge)에 있습니다.
 
 `LocaleProvider`와 `ToastProvider`는 DOM 요소를 렌더링하지 않으므로 ref를 받지 않습니다. `ref.current?.focus()`로 폼의 첫 오류 항목에 포커스를 옮길 수 있습니다.
 

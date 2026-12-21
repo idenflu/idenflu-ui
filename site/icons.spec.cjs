@@ -193,15 +193,15 @@ test('equipment status changes keep the equipment icons and copy a complete exam
   const rows=section.locator('[data-equipment]');
   await expect(rows).toHaveCount(3);
   const kinds=['icon-conveyor-belt','icon-agv','icon-sorter'];
-  for(const [status,icon,badge] of [['고장','icon-fault','idsBadge-danger'],['예방 정비','icon-preventive-maintenance','idsBadge-warning'],['비상 정지','icon-emergency-stop','idsBadge-fill'],['가동','icon-activity','idsBadge-success']]) {
+  for(const [status,icon,badge] of [['고장','icon-fault','idsChip-danger'],['예방 정비','icon-preventive-maintenance','idsChip-warning'],['비상 정지','icon-emergency-stop','idsChip-fill'],['가동','icon-activity','idsChip-success']]) {
     await section.getByRole('button',{name:status,exact:true}).click();
     await expect(section.locator('p[role="status"]')).toHaveText(`3개 설비 · ${status}`);
     for(let index=0;index<3;index++) {
       const row=rows.nth(index);
       await expect(row.locator('.site-row .idsIcon-root')).toHaveClass(new RegExp(kinds[index]));
-      await expect(row.locator('.idsBadge-root')).toHaveText(status);
-      await expect(row.locator('.idsBadge-root')).toHaveClass(new RegExp(badge));
-      await expect(row.locator(`.idsBadge-root .${icon}`)).toHaveCount(1);
+      await expect(row.locator('.idsChip-root')).toHaveText(status);
+      await expect(row.locator('.idsChip-root')).toHaveClass(new RegExp(badge));
+      await expect(row.locator(`.idsChip-root .${icon}`)).toHaveCount(1);
     }
   }
   const code=section.getByRole('region',{name:'설비 상태 아이콘 예시 코드'});

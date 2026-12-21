@@ -65,3 +65,20 @@ test('motion comparison respects reduced motion and retains the final state',{ta
   await expect(dot).toHaveCSS('transition-duration','0s');
   await expect.poll(()=>dot.evaluate(e=>e.offsetLeft)).toBeGreaterThan(before);
 });
+
+test('Customization scopes the Grid breakpoint to the compact example', {tag:['@theme','@mobile']}, async ({page,isMobile}) => {
+  await page.goto('/index.html#/customization?section=customization-grid-title');
+  const section = page.locator('#customization-grid');
+  const preview = which => section.locator('[data-scope="'+which+'"] .idsGrid-container');
+  const columns = which => preview(which).evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  await expect.poll(() => columns('default')).toBe(1);
+  await expect.poll(() => columns('custom')).toBe(isMobile ? 1 : 2);
+  const span = preview('custom').locator(':scope > .idsGrid-root');
+  await expect(span).toHaveCSS('grid-column-start',isMobile?'span 1':'span 2');
+  expect((await span.boundingBox()).width).toBeCloseTo((await preview('custom').boundingBox()).width,0);
+  if (!isMobile) expect((await preview('custom').boundingBox()).width).toBeCloseTo((await preview('default').boundingBox()).width,0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expect(section.locator('pre').first()).toContainText('--grid-breakpoint-sm: 20rem');
+  await section.getByRole('link',{name:'Grid API'}).click();
+  await expect(page.locator('#grid-api-title')).toBeFocused();
+});

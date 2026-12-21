@@ -16,9 +16,9 @@ const sample = renderToStaticMarkup(h(React.Fragment, null,
   h(C.Badge, {color:'success'}, '완료'),
   h(C.Badge, {color:'danger', variant:'fill'}, '오류'),
   h(C.Badge, {color:'warning', dot:true, 'aria-label':'주의'}),
-  h(C.Chip, {color:'primary'}, '디자인'),
+  h(C.Chip, {color:'primary', type:'button'}, '디자인'),
   h(C.Chip, {color:'danger', 'aria-pressed':true}, '선택'),
-  h(C.Chip, {color:'success', disabled:true}, '비활성'),
+  h(C.Chip, {color:'success', disabled:true, type:'button'}, '비활성'),
 ));
 
 function appearance(page, scope) {

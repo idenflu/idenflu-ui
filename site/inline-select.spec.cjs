@@ -10,10 +10,11 @@ test('Select demos compare tag sizes and show editable and read-only summaries',
     has:page.getByRole('heading', {name:'태그 사이즈', exact:true}),
   });
   for (const size of ['SM', 'MD', 'LG']) {
-    for (const [mode, component] of [['편집 가능', '.idsChip-root'], ['읽기 전용', '.idsBadge-root']]) {
-      const tag = sizeSection.getByRole('group', {name:`${size} ${mode} 태그 선택 항목`})
-        .locator(`.idsSelect-tag${component}`);
+    // Editable tags are closable Chips; read-only tags are display Chips: spans without a button.
+    for (const [mode, component, buttons] of [['편집 가능', '.idsSelect-tag.idsChip-closable', 1], ['읽기 전용', 'span.idsSelect-tag.idsChip-root:not(.idsChip-closable)', 0]]) {
+      const tag = sizeSection.getByRole('group', {name:`${size} ${mode} 태그 선택 항목`}).locator(component);
       await expect(tag).toHaveAttribute('data-size', size.toLowerCase());
+      await expect(tag.getByRole('button')).toHaveCount(buttons);
     }
   }
 
@@ -37,7 +38,7 @@ test('Select demos compare tag sizes and show editable and read-only summaries',
   for (const [label, hidden, visible] of [['태그 하나와 개수', 2, 1], ['개수만 표시', 3, 0]]) {
     const field = `${label} · 읽기 전용`;
     const readOnlyTags = summary.getByRole('group', {name:`${field} 선택 항목`, exact:true});
-    await expect(readOnlyTags.locator('.idsSelect-tag.idsBadge-root')).toHaveCount(visible);
+    await expect(readOnlyTags.locator('span.idsSelect-tag.idsChip-root:not(.idsChip-closable)')).toHaveCount(visible);
     await expect(readOnlyTags.getByRole('button')).toHaveCount(1);
     const readOnlyMore = readOnlyTags.getByRole('button', {name:`${field} 선택 항목 ${hidden}개 더 보기`, exact:true});
     await expect(readOnlyMore).toHaveText(`+${hidden}개`);

@@ -1,5 +1,37 @@
 # 변경 이력
 
+## 0.20.0
+
+### 호환성 변경
+
+- 동작 없는 Chip은 span으로 바뀐다. 버튼을 유지하려면 type="button"을 지정한다. 단일 요소를 담은 텍스트 Badge에서는 대상을 감싸는 방식으로 해석되는 dot={false}를 생략한다. (`b296581`)
+- 기존 Grid에 container를 추가하고 기본 1열은 columns={1}로 지정한다. GridItem colSpan은 Grid size로, base는 xs로 옮긴다. 기본은 12열이며 화면 대신 컨테이너 너비를 따른다. #118의 containerColumns는 columns로 통합한다. 전환 예시는 docs/migrations/grid.md에 있다. (`cee380a`)
+
+### 추가
+
+- 선택과 강조에 쓸 Fill 아이콘 22종을 추가한다 (`29a7755`)
+- 파일명을 표시하고 코드와 머리글을 간결하게 다듬는다 (`737bf51`)
+- CommandPalette로 항목을 검색하고 실행한다 (`62d5c5f`)
+- Splitter로 좌우 패널 너비를 조절한다 (`19986e8`)
+- 날짜와 일시 기간 입력의 줄 배치를 선택한다 (`05900a7`)
+- Grid 너비에 따라 열 수를 조절한다 (`4ed6dd2`)
+
+### 수정
+
+- 서버 검색에서 비활성 선택값의 제출을 막는다 (`bbfc267`)
+- 강제 색상에서 아이콘과 선택 표시를 유지한다 (`6aec253`)
+- 가로 스크롤 음영을 표 끝까지 채운다 (`f4a03c2`)
+- 태그형 MultiSelect의 크기를 입력칸에 맞춘다 (`a0de065`)
+- 기간을 연달아 입력할 때 시작일을 유지한다 (`ba29668`)
+- 날짜와 시간 선택기에서 기간 배경을 이어 표시한다 (`c5cc3ac`)
+- Splitter 손잡이를 강조하고 예제의 구분선을 잇는다 (`41785c6`)
+- DataGrid 검색 결과가 줄어도 표를 유지한다 (`241c86f`)
+
+### 기타
+
+- 상단 라벨과 입력칸의 간격을 4px로 줄인다 (`6fb934d`)
+- Table 외곽선을 잇고 열 헤더에 배경을 적용한다 (`017722b`)
+
 ## 0.19.0 — 2026-12-21
 
 게시일 2026-12-21 (KST) · 원본 main [`7ac3bf1`](https://github.com/idenflu/idenflu-ui/commit/7ac3bf161de92d6d4f7cbc6c342903e841d76f51) · 게시 커밋 [`a6d346f`](https://github.com/idenflu/idenflu-ui/commit/a6d346f6572b1e129f94d0dd059339d0baa87b1a) · [실행 기록](https://github.com/idenflu/idenflu-ui/actions/runs/50736776252)

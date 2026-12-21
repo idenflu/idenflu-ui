@@ -66,7 +66,6 @@ export const componentDocuments: Readonly<Record<string, string>> = {
   FileUpload: "components/file-upload",
   FilterBar: "components/filter-bar",
   Grid: "components/grid",
-  GridItem: "components/grid",
   Icon: "foundations/icons",
   IconButton: "components/icon-button",
   List: "components/list",

@@ -8,7 +8,8 @@ import { createCompleteExamples } from './complete-examples.mjs';
 import { readDesignPrinciples } from './design-principles.mjs';
 import { generateTokenUsages } from './token-usages.mjs';
 import { checkCompleteExamples, checkExampleClasses } from './check-complete-examples.mjs';
-import { collectInlineExamples } from './inline-examples.mjs';
+import { collectDemoSources, collectInlineExamples } from './inline-examples.mjs';
+import { generateSearchIndex } from './search-index.mjs';
 const { build } = packageRequire('esbuild');
 const { JSDOM } = packageRequire('jsdom');
 const system = resolve(site, '..');
@@ -47,14 +48,18 @@ export async function buildSite(destination = resolve(system, 'docs-dist'), { ha
   await writeFile(resolve(metadata, 'design-principles.json'), JSON.stringify(await readDesignPrinciples(), null, 2));
   await writeFile(resolve(metadata, 'routes.json'), JSON.stringify(routes, null, 2));
   await writeFile(resolve(metadata, 'navigation.json'), JSON.stringify(routes.map(item => item.route), null, 2));
+  // Section search entries come from the page sources; the shell loads them on the first search.
+  await writeFile(resolve(metadata, 'search-index.json'), JSON.stringify(await generateSearchIndex()));
   const sprite = new JSDOM(await readFile(resolve(packageAssets, 'icons/icons.svg'), 'utf8'), { contentType: 'image/svg+xml' });
   const spriteIcons = [...sprite.window.document.documentElement.children].map(symbol => symbol.getAttribute('id')).sort();
   sprite.window.close();
   await writeFile(resolve(metadata, 'sprite-icons.json'), JSON.stringify(spriteIcons, null, 2));
   const examples=await createCompleteExamples();
   // Inline copy code in pages is checked with the generated examples against the public types.
-  checkCompleteExamples({ ...examples, ...await collectInlineExamples() });
+  const demos=await collectDemoSources();
+  checkCompleteExamples({ ...examples, ...demos, ...await collectInlineExamples() });
   checkExampleClasses(examples);
+  await writeFile(resolve(metadata, 'demo-sources.json'), JSON.stringify(demos, null, 2));
   await writeFile(resolve(metadata, 'complete-examples.json'), JSON.stringify(examples, null, 2));
   const result = await build({
     entryPoints: [resolve(site, 'app.tsx')], outdir: destination, bundle: true, write: false,

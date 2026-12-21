@@ -34,6 +34,7 @@ test('dark mode and token words find the related foundation documents', () => {
 
 test('search terms find the new controls and input options', () => {
   for (const [query, component] of [
+    ['빠른 검색', 'command-palette'], ['패널 너비', 'splitter'],
     ['필터바', 'filter-bar'], ['조직도', 'tree-select'], ['서버 검색', 'select'],
     ['isDateDisabled', 'date-picker'], ['maxTotalSizeBytes', 'file-upload'],
   ]) assert.ok(found(query).includes('components/' + component), query);

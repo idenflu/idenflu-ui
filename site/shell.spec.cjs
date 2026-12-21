@@ -187,6 +187,9 @@ test('TOC and document pagination move focus and use the visible menu order', { 
   await expect(page.getByRole('heading', {level:1})).toBeFocused();
   await expect(page.getByRole('navigation', {name:'현재 위치'})).toContainText('Time picker');
   await page.goto('/index.html#/components/tree');
+  await expect(page.locator('#next-doc')).toHaveAttribute('href','#/components/tree-select');
+  await page.locator('#next-doc').click();
+  await expect(page).toHaveURL(/#\/components\/tree-select$/);
   await expect(page.locator('#next-doc')).toHaveAttribute('href','#/patterns/form/basic');
   await page.goto('/index.html#/patterns/layout');
   await expect(page.locator('#previous-doc')).toHaveAttribute('href','#/patterns/page-header');

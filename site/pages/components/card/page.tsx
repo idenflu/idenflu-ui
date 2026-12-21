@@ -1,5 +1,5 @@
 import { ExampleSource } from "../../../components/ExampleSource";
-import { Grid, Badge, Card, CardTitle, CardDescription, CardLabel, CardFooter, CodeBlock, Icon } from "@idenflu/idf-ui-react";
+import { Grid, Chip, Card, CardTitle, CardDescription, CardLabel, CardFooter, CodeBlock, Icon } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { ButtonLink } from "../../../components/ButtonLink";
 import { APIReference } from "./api-reference";
@@ -12,7 +12,8 @@ export function CardDemos() {
         description='기본 카드는 테두리로, variant="fill"은 배경색으로 영역을 구분합니다. 화면 조정에서 모서리를 바꾸면 두 카드에 함께 적용됩니다.'
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -25,7 +26,7 @@ export function CardDemos() {
               일관된 제품 경험을 위한 공통 기준을 만듭니다.
             </CardDescription>
             <CardFooter>
-              <Badge color="info">진행 중</Badge>
+              <Chip color="info">진행 중</Chip>
               <span>최근 수정 · 오늘</span>
             </CardFooter>
           </Card>
@@ -36,7 +37,7 @@ export function CardDemos() {
               브랜드의 시각 언어와 사용 원칙을 정리합니다.
             </CardDescription>
             <CardFooter>
-              <Badge>검토 중</Badge>
+              <Chip color="info">검토 중</Chip>
               <span>최근 수정 · 어제</span>
             </CardFooter>
           </Card>
@@ -66,7 +67,8 @@ export function CardDemos() {
         description="아이콘으로 콘텐츠 종류를 보조하고 제목과 설명을 함께 표시합니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -110,15 +112,15 @@ export function CardDemos() {
   );
 }
 
-export const usage = `import { Badge, Card, CardDescription, CardFooter, CardLabel, CardTitle, Grid } from "@idenflu/idf-ui-react";
+export const usage = `import { Chip, Card, CardDescription, CardFooter, CardLabel, CardTitle, Grid } from "@idenflu/idf-ui-react";
 
-<Grid columns={{ base: 1, sm: 2 }} rowGap={24} columnGap={32} alignItems="start">
+<Grid container columns={{ xs: 1, sm: 2 }} rowGap={24} columnGap={32} alignItems="start">
   <Card>
     <CardLabel>PROJECT</CardLabel>
     <CardTitle>디자인 시스템</CardTitle>
     <CardDescription>일관된 제품 경험을 위한 공통 기준을 만듭니다.</CardDescription>
     <CardFooter>
-      <Badge color="info">진행 중</Badge>
+      <Chip color="info">진행 중</Chip>
       <span>최근 수정 · 오늘</span>
     </CardFooter>
   </Card>
@@ -127,7 +129,7 @@ export const usage = `import { Badge, Card, CardDescription, CardFooter, CardLab
     <CardTitle>브랜드 가이드</CardTitle>
     <CardDescription>브랜드의 시각 언어와 사용 원칙을 정리합니다.</CardDescription>
     <CardFooter>
-      <Badge>검토 중</Badge>
+      <Chip color="info">검토 중</Chip>
       <span>최근 수정 · 어제</span>
     </CardFooter>
   </Card>

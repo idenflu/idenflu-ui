@@ -53,7 +53,8 @@ export function NumberFieldVariantDemo() {
       description={'variant="fill"은 숫자·단위·증감 버튼을 하나의 채운 영역으로 표시합니다. 최댓값에서 증가 버튼만 비활성화되어도 필드 전체는 흐려지지 않습니다.'}
     >
       <Grid
-        columns={{ base: 1, sm: 2 }}
+        container
+        columns={{ xs: 1, sm: 2 }}
         rowGap={24}
         columnGap={32}
         alignItems="start"

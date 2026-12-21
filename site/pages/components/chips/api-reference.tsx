@@ -7,21 +7,23 @@ export function APIReference() {
       id="chips-api"
       numbered={false}
       title="Chip API"
-      description={"기본 Chip은 클릭 가능한 버튼입니다. 제거형에서는 내용과 제거 버튼을 분리합니다. className은 바깥 요소의 idsChip-root와 변형 클래스 뒤에 추가되며, 기본 버튼 타입은 button입니다. 표시용 칩은 Badge를 사용합니다."}
+      description={"동작 속성이 없는 Chip은 상태·분류를 표시하는 span입니다. onClick, onClickCapture, aria-pressed, type 중 하나를 지정하면 button이 되고, onClose나 closable을 지정하면 내용과 삭제 버튼을 분리합니다. className은 바깥 요소의 idsChip-root와 변형 클래스 뒤에 추가되며, 버튼의 기본 타입은 button입니다."}
     >
       <ReferenceTable
         label="Chip 속성"
         contracts="Chip"
         rows={[
-          ["children", "undefined", "칩의 레이블을 표시합니다."],
-          ["onClick / aria-pressed", "undefined", "기본 칩의 동작을 연결합니다. 선택형 칩의 선택 여부는 호출부에서 aria-pressed로 전달합니다."],
-          ["closable", "false", "레이블 옆에 닫기(제거) 버튼을 표시합니다. 본문은 라벨로 표시하고 X 버튼만 포커스와 클릭을 받으며, onClick·onClickCapture·aria-pressed·type은 일반 칩의 본문 버튼에서만 사용합니다."],
-          ["closeLabel", "aria-label → 레이블 + 제거 → 제거", "닫기 버튼의 접근 가능한 이름을 지정합니다. '홍길동 제거'처럼 항목과 동작을 함께 설명합니다."],
-          ["onClose", "undefined", "닫기 버튼을 누르면 클릭 이벤트와 함께 호출합니다. 호출부에서 항목을 제거합니다."],
-          ["disabled", "false", "기본 버튼이나 제거 버튼을 비활성화합니다."],
-          ["ref", "undefined", "기본 버튼 또는 제거형 칩의 제거 버튼을 가리킵니다."],
-          ["size", "md", "sm·md·lg 크기입니다. 기본 높이는 20·24·28px입니다. 긴 라벨이 줄바꿈되면 높이가 늘어납니다."],
-          ["color", "neutral", "neutral·primary·secondary·success·warning·danger 중 색입니다. 선택된 칩(aria-pressed=true)은 neutral에서 --primary-lightest 배경과 --primary 테두리·글자를, 그 밖의 색에서는 --primary·--secondary-darkest·--success·--warning·--danger 배경과 --text-on-color 글자를 사용합니다."],
+          ["children", "undefined", "칩의 레이블을 표시합니다. 문구와 함께 장식 아이콘을 넣을 수 있습니다."],
+          ["onClick / onClickCapture / aria-pressed", "undefined", "하나라도 지정하면 칩을 button으로 렌더링합니다. 선택형 칩의 선택 여부는 호출부에서 aria-pressed로 전달합니다. type까지 모두 생략하면 포커스를 받지 않는 읽기 전용 span입니다."],
+          ["type", "button(버튼일 때)", "button·submit·reset을 명시하면 onClick이 없어도 button으로 렌더링합니다. form·name·value 같은 버튼 전용 속성도 같습니다. 폼 제출이나 버튼 ref에 의존하던 기존 칩은 type을 지정해 버튼을 유지합니다."],
+          ["variant", "읽기 전용 soft · 선택·삭제형 기존 외형", "soft는 연한 배경에 테두리가 없고, outline은 투명한 배경에 테두리가 있으며, fill은 진한 배경에 반전 글자색을 씁니다. 외형만 바꾸며 요소와 동작은 바꾸지 않습니다. 선택 상태는 세 외형 모두에서 선택하지 않은 칩과 구분됩니다."],
+          ["closable", "false", "레이블 옆에 삭제 버튼을 표시합니다. 생략해도 onClose를 지정하면 삭제형이 되고, closable={false}를 명시하면 onClose가 있어도 삭제 버튼을 표시하지 않습니다. 삭제형은 선택 속성보다 우선합니다. 본문은 라벨로 표시하고 X 버튼만 포커스와 클릭을 받으며, onClick, onClickCapture, aria-pressed, type은 본문 버튼에서만 사용합니다."],
+          ["closeLabel", "aria-label → 레이블 + 제거 → 제거", "삭제 버튼의 접근 가능한 이름을 지정합니다. '홍길동 제거'처럼 항목과 동작을 함께 설명합니다."],
+          ["onClose", "undefined", "삭제 버튼을 누르면 클릭 이벤트와 함께 호출합니다. closable을 생략하고 지정하면 삭제형 칩이 되며, 호출부에서 항목을 제거합니다."],
+          ["disabled", "false", "본문 버튼이나 삭제 버튼을 비활성화합니다. 읽기 전용 칩은 흐리게 표시하고 aria-disabled를 설정합니다."],
+          ["ref", "undefined", "읽기 전용 칩의 span, 선택형 칩의 button 또는 삭제형 칩의 삭제 버튼을 가리킵니다."],
+          ["size", "읽기 전용 상위 크기 · 선택·삭제형 md", "sm·md·lg 크기입니다. 기본 높이는 20·24·28px입니다. 읽기 전용 칩은 생략하면 상위 data-size를 따르고, 상위 크기가 없으면 md를 사용합니다. 긴 라벨이 줄바꿈되면 높이가 늘어납니다."],
+          ["color", "neutral", "neutral, info, primary, secondary, success, warning, danger 중 색입니다. 진행 중·검토 중·안내는 Blue 상태색을 유지하는 info를, 브랜드 강조는 브랜드 단계를 따르는 primary를 사용합니다. 선택된 칩(aria-pressed=true)은 neutral에서 --primary-lightest 배경과 --primary 테두리·글자를, 그 밖의 색에서는 해당 색 배경과 --text-on-color 글자를 사용합니다."],
           ["shape", "rounded", "rounded는 --control-radius를 따르고, pill은 양끝을 둥글게 합니다."],
         ]}
       />
@@ -35,13 +37,13 @@ export function KeyboardReference() {
       id="chips-keyboard"
       numbered={false}
       title="키보드"
-      description="Chip은 네이티브 button의 키 동작을 사용합니다. 제거형 칩은 본문이 아닌 X 버튼만 포커스를 받습니다."
+      description="선택형 Chip은 네이티브 button의 키 동작을 사용합니다. 읽기 전용 칩은 포커스를 받지 않고, 삭제형 칩은 본문이 아닌 X 버튼만 포커스를 받습니다. variant를 바꿔도 포커스 순서는 같습니다."
     >
       <ReferenceTable
         label="Chip 키보드"
         rows={[
-          ["Tab / Shift+Tab", "칩 · X 버튼", "이동", "다음·이전 칩이나 X 버튼으로 이동합니다. 비활성 칩과 비활성 X 버튼은 건너뜁니다."],
-          ["Enter / Space", "기본 칩 · X 버튼", "실행 · 제거", "기본 칩은 onClick을, X 버튼은 onClose를 호출합니다. 선택형 칩의 aria-pressed와 칩을 지운 뒤 이동할 포커스는 호출부에서 지정합니다."],
+          ["Tab / Shift+Tab", "칩 · X 버튼", "이동", "다음·이전 선택형 칩이나 X 버튼으로 이동합니다. 읽기 전용 칩, 비활성 칩과 비활성 X 버튼은 건너뜁니다."],
+          ["Enter / Space", "선택형 칩 · X 버튼", "실행 · 제거", "선택형 칩은 onClick을, X 버튼은 onClose를 호출합니다. 선택형 칩의 aria-pressed와 칩을 지운 뒤 이동할 포커스는 호출부에서 지정합니다."],
         ]}
       />
     </Section>

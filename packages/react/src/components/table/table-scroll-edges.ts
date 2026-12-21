@@ -26,6 +26,17 @@ const END = 'data-scroll-end';
 const HEIGHT = '--_table-scroll-height';
 
 /**
+ * Writes the viewport height that sizes the shades. A shade left at an earlier,
+ * taller height overflows a viewport that has since shrunk and inflates its
+ * scrollHeight, so callers that measure the scroll extent sync this first. The
+ * stored value is compared, not a cached number, so no stale write is skipped.
+ */
+export function syncTableScrollHeight(element: HTMLElement) {
+  const height = `${element.clientHeight}px`;
+  if (element.style.getPropertyValue(HEIGHT) !== height) element.style.setProperty(HEIGHT, height);
+}
+
+/**
  * Marks the edges of a table viewport that still have columns to scroll to.
  * CSS draws the shades from data-scroll-start and data-scroll-end and sizes
  * them from the viewport size written here. Returns the cleanup.
@@ -33,13 +44,9 @@ const HEIGHT = '--_table-scroll-height';
 function trackScrollEdges(element: HTMLElement) {
   const win = element.ownerDocument.defaultView;
   if (!win) return () => {};
-  let height = -1;
   const update = () => {
     // The shades are sized before they appear so they never paint at a stale size.
-    if (element.clientHeight !== height) {
-      height = element.clientHeight;
-      element.style.setProperty(HEIGHT, `${height}px`);
-    }
+    syncTableScrollHeight(element);
     const edges = inlineScrollEdges(element);
     element.toggleAttribute(START, edges.start);
     element.toggleAttribute(END, edges.end);

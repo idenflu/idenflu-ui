@@ -65,6 +65,13 @@ export interface DateTimeRangePickerProps extends BaseProps {
   endLabel?: string;
   /** Ref to the end input; the standard ref points to the start input. */
   endInputRef?: React.Ref<HTMLInputElement>;
+  /**
+   * Arrangement of the start and end inputs. auto keeps them on one row and
+   * stacks them in two rows when the field is narrower than 27em. inline always
+   * keeps one row; below that width each input clips its value and scrolls
+   * inside the input. stacked always uses the two rows. Defaults to "auto".
+   */
+  rangeLayout?: "auto" | "inline" | "stacked";
 }
 
 type WidgetProps = BaseProps & {
@@ -76,7 +83,21 @@ type WidgetProps = BaseProps & {
   endLabel?: string;
   inputRef?: React.Ref<HTMLInputElement>;
   endInputRef?: React.Ref<HTMLInputElement>;
+  rangeLayout?: "auto" | "inline" | "stacked";
 };
+
+const rangeGroupClasses = cva(
+  "idsField-group idsDatePicker-group idsDatePicker-rangeGroup idsDateTimePicker-rangeGroup",
+  {
+    variants: {
+      rangeLayout: {
+        auto: null,
+        inline: "idsDatePicker-rangeInline",
+        stacked: "idsDatePicker-rangeStacked",
+      },
+    },
+  }
+);
 
 const rootClasses = cva("idsField-root idsDateTimePicker-root", {
   variants: {
@@ -114,6 +135,7 @@ function DateTimeWidget({
   inputRef,
   endInputRef,
   variant = "default",
+  rangeLayout = "auto",
 }: WidgetProps) {
   const locale = useLocale().messages;
   const timeText = locale.timePicker;
@@ -558,7 +580,7 @@ function DateTimeWidget({
       >
         {range ? (
           <div
-            className="idsField-group idsDatePicker-group idsDatePicker-rangeGroup idsDateTimePicker-rangeGroup"
+            className={rangeGroupClasses({ rangeLayout })}
             role="group"
             aria-labelledby={`${base}-label`}
           >

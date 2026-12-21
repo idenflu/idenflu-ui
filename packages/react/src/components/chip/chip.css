@@ -3,10 +3,23 @@
  * --chip-text, --chip-pressed-background, --chip-padding-inline and
  * --chip-font-size) are only read, so a value on the chip or on an ancestor
  * area replaces the default.
+ *
+ * Size. Each chip resolves a step (sm -1, md 0, lg 1) from its own data-size,
+ * else the nearest ancestor's data-size, else md. Selectable and closable
+ * chips always carry data-size; a read-only chip without size inherits.
+ *
+ *        min-height  padding  font
+ *   sm   20px        6px      12px
+ *   md   24px        8px      13px
+ *   lg   28px        10px     13px
  */
 .idsChip-root {
-  --_chip-padding-inline: var(--chip-padding-inline, var(--space-02, 8px));
-  --_chip-font-size: var(--chip-font-size, calc(var(--font-size-body, 0.875rem) - 1px));
+  --_chip-step: 0;
+  --_chip-min-height: calc(24px + 4px * var(--_chip-step));
+  --_chip-padding-inline: calc(var(--chip-padding-inline, var(--space-02, 8px)) + 2px * var(--_chip-step));
+  --_chip-font-size: calc(
+    var(--chip-font-size, calc(var(--font-size-body, 0.875rem) - 1px)) + 1px * min(var(--_chip-step), 0)
+  );
 
   display: inline-flex;
   align-items: center;
@@ -15,14 +28,30 @@
   max-width: 100%;
   min-height: var(--_chip-min-height);
   padding-block: 0;
+  padding-inline: var(--_chip-padding-inline);
   border: 0;
   border-radius: var(--control-radius);
   background: var(--_chip-background);
   box-shadow: inset 0 0 0 1px var(--_chip-border);
   color: var(--_chip-text);
-  cursor: pointer;
+  font-size: var(--_chip-font-size);
   line-height: min(1.25em, calc(var(--_chip-min-height) - 2px));
   overflow-wrap: anywhere;
+
+  & .idsIcon {
+    flex: none;
+  }
+
+  /* A read-only chip sizes its icons like the status Badge it replaces. */
+  &:where(span:not(.idsChip-closable)) .idsIcon:is(.idsIcon-root, [data-icon-size="auto"]) {
+    width: calc(14px + 2px * var(--_chip-step));
+    height: calc(14px + 2px * var(--_chip-step));
+  }
+
+  /* Only a chip that acts is a button. A read-only chip shows no pointer or hover. */
+  &:where(button) {
+    cursor: pointer;
+  }
 
   &:focus-visible {
     box-shadow: inset 0 0 0 2px var(--focus);
@@ -133,27 +162,59 @@
   border-radius: 999px;
 }
 
-/* Size */
-
-.idsChip-root[data-size="sm"] {
-  --_chip-min-height: 20px;
-  padding-inline: calc(var(--_chip-padding-inline) - 2px);
-  font-size: calc(var(--_chip-font-size) - 1px);
+/*
+ * Inherited size. Browsers without @scope apply these in source order when
+ * ancestors with different sizes are nested.
+ */
+:where([data-size="sm"]) .idsChip-root:where(:not([data-size])) {
+  --_chip-step: -1;
 }
 
-.idsChip-root[data-size="md"] {
-  --_chip-min-height: 24px;
-  padding-inline: var(--_chip-padding-inline);
-  font-size: var(--_chip-font-size);
+:where([data-size="md"]) .idsChip-root:where(:not([data-size])) {
+  --_chip-step: 0;
 }
 
-.idsChip-root[data-size="lg"] {
-  --_chip-min-height: 28px;
-  padding-inline: calc(var(--_chip-padding-inline) + 2px);
-  font-size: var(--_chip-font-size);
+:where([data-size="lg"]) .idsChip-root:where(:not([data-size])) {
+  --_chip-step: 1;
 }
 
-/* colors */
+/* Scope proximity lets the nearest ancestor win over the rules above. */
+@scope ([data-size="sm"]) {
+  .idsChip-root:where(:not([data-size])) {
+    --_chip-step: -1;
+  }
+}
+
+@scope ([data-size="md"]) {
+  .idsChip-root:where(:not([data-size])) {
+    --_chip-step: 0;
+  }
+}
+
+@scope ([data-size="lg"]) {
+  .idsChip-root:where(:not([data-size])) {
+    --_chip-step: 1;
+  }
+}
+
+/* The chip's own size. */
+.idsChip-root:where([data-size="sm"]) {
+  --_chip-step: -1;
+}
+
+.idsChip-root:where([data-size="md"]) {
+  --_chip-step: 0;
+}
+
+.idsChip-root:where([data-size="lg"]) {
+  --_chip-step: 1;
+}
+
+/*
+ * Color. Each color sets the bordered default that selectable and closable
+ * chips keep without a variant, plus the steps the variants below read:
+ * --_chip-soft (tint), --_chip-line (outline border) and --_chip-fill (solid).
+ */
 
 .idsChip-neutral {
   --_chip-border: var(--chip-border, var(--border));
@@ -164,6 +225,24 @@
     --chip-pressed-background,
     var(--primary-lightest)
   );
+  --_chip-soft: var(--surface-hover);
+  --_chip-line: var(--border);
+  --_chip-fill: var(--surface-inverse);
+}
+
+/*
+ * Info marks ongoing, in-review and informational states and keeps the blue
+ * status steps when an app changes its brand. Primary is explicit brand emphasis.
+ */
+.idsChip-info {
+  --_chip-border: var(--chip-border, var(--info-lighter));
+  --_chip-border-hover: var(--chip-border-hover, var(--info));
+  --_chip-background: var(--chip-background, var(--info-lightest));
+  --_chip-text: var(--chip-text, var(--info));
+  --_chip-pressed-background: var(--chip-pressed-background, var(--info));
+  --_chip-soft: var(--info-lightest);
+  --_chip-line: var(--info-light);
+  --_chip-fill: var(--info);
 }
 
 .idsChip-primary {
@@ -172,6 +251,9 @@
   --_chip-background: var(--chip-background, var(--primary-lightest));
   --_chip-text: var(--chip-text, var(--primary));
   --_chip-pressed-background: var(--chip-pressed-background, var(--primary));
+  --_chip-soft: var(--primary-lightest);
+  --_chip-line: var(--primary-light);
+  --_chip-fill: var(--primary);
 }
 
 .idsChip-secondary {
@@ -183,6 +265,9 @@
     --chip-pressed-background,
     var(--secondary-darkest)
   );
+  --_chip-soft: var(--secondary);
+  --_chip-line: var(--border-strong);
+  --_chip-fill: var(--secondary-darkest);
 }
 
 .idsChip-success {
@@ -191,6 +276,9 @@
   --_chip-background: var(--chip-background, var(--success-lightest));
   --_chip-text: var(--chip-text, var(--success));
   --_chip-pressed-background: var(--chip-pressed-background, var(--success));
+  --_chip-soft: var(--success-lightest);
+  --_chip-line: var(--success-light);
+  --_chip-fill: var(--success);
 }
 
 .idsChip-warning {
@@ -199,6 +287,9 @@
   --_chip-background: var(--chip-background, var(--warning-lightest));
   --_chip-text: var(--chip-text, var(--warning));
   --_chip-pressed-background: var(--chip-pressed-background, var(--warning));
+  --_chip-soft: var(--warning-lightest);
+  --_chip-line: var(--warning-light);
+  --_chip-fill: var(--warning);
 }
 
 .idsChip-danger {
@@ -207,4 +298,79 @@
   --_chip-background: var(--chip-background, var(--danger-lightest));
   --_chip-text: var(--chip-text, var(--danger));
   --_chip-pressed-background: var(--chip-pressed-background, var(--danger));
+  --_chip-soft: var(--danger-lightest);
+  --_chip-line: var(--danger-light);
+  --_chip-fill: var(--danger);
+}
+
+/*
+ * Variant. Only the appearance changes: a variant never makes a chip
+ * selectable or selected. Declared after the colors so it replaces the
+ * bordered default with the same specificity.
+ */
+
+.idsChip-soft {
+  --_chip-background: var(--chip-background, var(--_chip-soft));
+  --_chip-border: var(--chip-border, transparent);
+}
+
+.idsChip-outline {
+  --_chip-background: var(--chip-background, transparent);
+  --_chip-border: var(--chip-border, var(--_chip-line));
+}
+
+.idsChip-fill {
+  --_chip-background: var(--chip-background, var(--_chip-fill));
+  --_chip-border: var(--chip-border, transparent);
+  --_chip-text: var(--chip-text, var(--text-on-color));
+  /* Hover keeps the fill, so the text contrast holds, and draws the edge in the text colour. */
+  --_chip-border-hover: var(--chip-border-hover, var(--_chip-text));
+
+  /* The focus colour can equal the fill, so the remove button rings in the text colour. */
+  & .idsChip-remove:focus-visible {
+    outline-color: currentColor;
+  }
+}
+
+/*
+ * A selected soft or outline chip takes the solid pressed look above. A fill
+ * chip is already solid, so it keeps its fill and adds an inner canvas ring.
+ * A disabled chip is left out, so it keeps the disabled background and text
+ * above whether or not it is selected.
+ */
+.idsChip-root.idsChip-fill[aria-pressed="true"]:where(:not(:disabled, [aria-disabled="true"])) {
+  --_chip-background: var(--chip-pressed-background, var(--_chip-fill));
+  --_chip-border: var(--_chip-background);
+  --_chip-text: var(--chip-text, var(--text-on-color));
+
+  box-shadow: inset 0 0 0 1px var(--_chip-background), inset 0 0 0 3px var(--canvas);
+}
+
+/*
+ * The inset focus ring disappears on a fill of the same colour and would be
+ * mistaken for the selected ring, so a fill chip draws its focus ring outside.
+ */
+.idsChip-root.idsChip-fill:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.idsChip-root.idsChip-fill[aria-pressed="true"]:focus-visible:where(:not(:disabled, [aria-disabled="true"])) {
+  box-shadow: inset 0 0 0 1px var(--_chip-background), inset 0 0 0 3px var(--canvas);
+}
+
+/*
+ * 고대비 모드: 선택한 fill 칩은 위의 Highlight 채움을 유지하고, 포커스 링은
+ * forced-color-adjust: none에서도 시스템 색으로 남깁니다.
+ */
+@media (forced-colors: active) {
+  .idsChip-root.idsChip-fill:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .idsChip-root.idsChip-fill[aria-pressed="true"]:enabled,
+  .idsChip-root.idsChip-fill[aria-pressed="true"]:enabled:focus-visible {
+    box-shadow: none;
+  }
 }

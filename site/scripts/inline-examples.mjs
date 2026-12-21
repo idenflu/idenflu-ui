@@ -18,6 +18,19 @@ async function* sourceFiles(directory) {
   }
 }
 
+// A self-contained demo is also its copy source. Only the consuming app needs
+// the stylesheet import, as the documentation shell already loads it.
+export async function collectDemoSources() {
+  const root=join(siteRoot,'pages','components');
+  const sources={};
+  for await(const file of sourceFiles(root)) {
+    if(!file.endsWith('.example.tsx')) continue;
+    const key=relative(root,file).replaceAll('\\','/').replace(/\.example\.tsx$/,'');
+    sources[key]="import '@idenflu/idf-ui-react/styles.css';\n"+(await readFile(file,'utf8')).trimEnd();
+  }
+  return sources;
+}
+
 // Resolves the string a CodeBlock or ExampleSource receives: literals, templates whose
 // substitutions name constants in the same file, string concatenation and JSON.stringify.
 function evaluator(source,root) {

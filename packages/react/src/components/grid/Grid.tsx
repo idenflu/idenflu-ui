@@ -1,182 +1,111 @@
 import * as React from "react";
-import { extractBoxStyles, type BoxStyleProps } from "../box/box-styles";
 import { cva } from "class-variance-authority";
+import { extractBoxStyles, type BoxStyleProps } from "../box/box-styles";
+import { breakpoints, useGridBreakpoint, type GridBreakpoint } from "./use-grid-breakpoint";
 
-export type GridBreakpoint = "base" | "sm" | "md" | "lg" | "xl";
+export type { GridBreakpoint };
 export type ResponsiveValue<T> = T | Partial<Record<GridBreakpoint, T>>;
-/** Same basis as Box gap: numbers are pixels, strings are any CSS length. */
+/** Numeric pixels, space-01 through space-20, or a CSS length. */
 export type GridGap = number | string;
 export type GridAlignment = "start" | "center" | "end" | "stretch" | "baseline";
 export type GridJustification = Exclude<GridAlignment, "baseline">;
 
-type GridHTMLProps = Omit<
-  React.HTMLAttributes<HTMLDivElement>,
-  keyof BoxStyleProps
->;
+type GridHTMLProps = Omit<React.HTMLAttributes<HTMLDivElement>, keyof BoxStyleProps>;
 
-export interface GridProps
-  extends GridHTMLProps,
-    Omit<
-      BoxStyleProps,
-      "gap" | "rowGap" | "columnGap" | "alignItems" | "justifyItems"
-    > {
-  /** Equal-width columns. Responsive values carry forward to larger breakpoints. */
+export interface GridProps extends GridHTMLProps, Omit<BoxStyleProps,
+  "gap" | "rowGap" | "columnGap" | "alignItems" | "justifyItems" | "alignSelf" | "justifySelf"
+> {
+  /** Create a grid for the children. A nested container can also span parent cells. */
+  container?: boolean;
+  /** Equal columns in this container. Defaults to 12. */
   columns?: ResponsiveValue<number>;
-  /**
-   * Numbers are pixels and strings are CSS lengths, as in Box.
-   * Defaults to var(--space-06), 24px at the default space unit.
-   */
+  /** Span in the parent grid, clamped to its columns. Defaults to 1. */
+  size?: ResponsiveValue<number | "full">;
+  /** Rows spanned in the parent grid. Defaults to 1. */
+  rowSpan?: ResponsiveValue<number>;
+  /** Container spacing. Defaults to space-06. Axis overrides take precedence. */
   gap?: ResponsiveValue<GridGap>;
   rowGap?: ResponsiveValue<GridGap>;
   columnGap?: ResponsiveValue<GridGap>;
   alignItems?: ResponsiveValue<GridAlignment>;
   justifyItems?: ResponsiveValue<GridJustification>;
-}
-
-export interface GridItemProps
-  extends GridHTMLProps,
-    Omit<BoxStyleProps, "alignSelf" | "justifySelf"> {
-  /** Numeric spans fit the available columns; full spans the entire row. */
-  colSpan?: ResponsiveValue<number | "full">;
-  rowSpan?: ResponsiveValue<number>;
   alignSelf?: ResponsiveValue<GridAlignment | "auto">;
   justifySelf?: ResponsiveValue<GridJustification | "auto">;
 }
 
-const breakpoints: readonly GridBreakpoint[] = ["base", "sm", "md", "lg", "xl"];
-type LayoutStyle = React.CSSProperties &
-  Record<`--grid-${string}`, string | number>;
-
-function resolve<T>(value: ResponsiveValue<T> | undefined, fallback: T): T[] {
-  let current = fallback;
-  return breakpoints.map((breakpoint) => {
-    const next =
-      value != null && typeof value === "object"
-        ? (value as Partial<Record<GridBreakpoint, T>>)[breakpoint]
-        : breakpoint === "base"
-        ? (value as T | undefined)
-        : undefined;
-    if (next != null) current = next;
-    return current;
-  });
+function resolve<T>(value: ResponsiveValue<T> | undefined, at: GridBreakpoint, fallback: T): T {
+  if (value == null) return fallback;
+  if (typeof value !== "object") return value;
+  let result = fallback;
+  for (const key of breakpoints) {
+    result = (value as Partial<Record<GridBreakpoint, T>>)[key] ?? result;
+    if (key === at) break;
+  }
+  return result;
 }
 
-const variables = <T,>(
-  name: string,
-  values: T[],
-  format: (value: T) => string | number
-): LayoutStyle => {
-  return Object.fromEntries(
-    breakpoints.map((breakpoint, index) => [
-      `--grid-${name}-${breakpoint}`,
-      format(values[index]),
-    ])
-  ) as LayoutStyle;
-};
-
 const integer = (value: number) =>
-  Number.isFinite(value) && value > 0 ? Math.floor(value) || 1 : 1;
-// Every breakpoint is written so a nested Grid never inherits its parent's gaps.
-const defaultGap = "var(--space-06)";
-const length = (value: GridGap) =>
-  typeof value === "number" ? `${value}px` : value;
+  Number.isFinite(value) && value >= 1 ? Math.floor(value) : 1;
 
-/** Layout only: preserves DOM reading order and adds no interactive grid role. */
+function length(value: GridGap) {
+  if (typeof value === "number") return `${value}px`;
+  return /^space-(?:0[1-9]|1\d|20)$/.test(value) ? `var(--${value})` : value;
+}
+
+const GridContext = React.createContext<{ at: GridBreakpoint; columns: number } | null>(null);
+const gridClasses = cva("idsGrid-root", {
+  variants: { container: { true: "idsGrid-container" } },
+});
+
+/**
+ * CSS Grid with ordinary DOM reading order. Container props use the content
+ * width of this grid, item props use its parent's. The minimum widths for
+ * xs/sm/md/lg/xl are 0/26/40/60/80rem. SSR starts at xs.
+ */
 export const Grid = React.forwardRef<HTMLDivElement, GridProps>(function Grid(
   {
-    columns = 1,
-    gap = defaultGap,
-    rowGap,
-    columnGap,
-    alignItems = "stretch",
-    justifyItems = "stretch",
-    className = "",
-    style,
-    ...props
+    container = false, columns, size, rowSpan,
+    gap, rowGap, columnGap, alignItems, justifyItems, alignSelf, justifySelf,
+    className, style, ...props
   },
   ref
 ) {
-  const gaps = resolve<GridGap>(gap, defaultGap);
-  const rows = resolve<GridGap | undefined>(rowGap, undefined);
-  const columnsGap = resolve<GridGap | undefined>(columnGap, undefined);
+  const root = React.useRef<HTMLDivElement>(null);
+  React.useImperativeHandle(ref, () => root.current!, []);
+  const parent = React.useContext(GridContext);
+  const at = useGridBreakpoint(root, container);
+  const count = integer(resolve(columns, at, 12));
+  const context = React.useMemo(
+    () => container ? { at, columns: count } : null,
+    [container, at, count]
+  );
+
+  const layout: React.CSSProperties = {};
+  if (parent) {
+    const span = resolve<number | "full">(size, parent.at, 1);
+    layout.gridColumn = span === "full" ? "1 / -1" : `span ${Math.min(integer(span), parent.columns)}`;
+    layout.gridRow = `span ${integer(resolve(rowSpan, parent.at, 1))}`;
+    layout.alignSelf = resolve(alignSelf, parent.at, "auto");
+    layout.justifySelf = resolve(justifySelf, parent.at, "auto");
+  }
+  if (container) {
+    const spacing = resolve<GridGap>(gap, at, "space-06");
+    layout.gridTemplateColumns = `repeat(${count}, minmax(0, 1fr))`;
+    layout.rowGap = length(resolve(rowGap, at, spacing));
+    layout.columnGap = length(resolve(columnGap, at, spacing));
+    layout.alignItems = resolve(alignItems, at, "stretch");
+    layout.justifyItems = resolve(justifyItems, at, "stretch");
+  }
+
   const boxStyle = extractBoxStyles(props);
   return (
-    <div
-      {...props}
-      ref={ref}
-      className={cva("idsGrid-root")({ className })}
-      style={{
-        ...variables("columns", resolve(columns, 1), integer),
-        ...variables(
-          "row-gap",
-          rows.map((value, index) => value ?? gaps[index]),
-          length
-        ),
-        ...variables(
-          "column-gap",
-          columnsGap.map((value, index) => value ?? gaps[index]),
-          length
-        ),
-        ...variables("align", resolve(alignItems, "stretch"), (value) => value),
-        ...variables(
-          "justify",
-          resolve(justifyItems, "stretch"),
-          (value) => value
-        ),
-        ...boxStyle,
-        ...style,
-      }}
-    />
-  );
-});
-
-export const GridItem = React.forwardRef<HTMLDivElement, GridItemProps>(
-  function GridItem(
-    {
-      colSpan = 1,
-      rowSpan = 1,
-      alignSelf = "auto",
-      justifySelf = "auto",
-      className = "",
-      style,
-      ...props
-    },
-    ref
-  ) {
-    const boxStyle = extractBoxStyles(props);
-    return (
+    <GridContext.Provider value={context}>
       <div
         {...props}
-        ref={ref}
-        className={cva("idsGridItem-root")({ className })}
-        style={{
-          ...variables<number | "full">(
-            "item-column",
-            resolve(colSpan, 1),
-            (value) =>
-              value === "full"
-                ? "1 / -1"
-                : `span min(${integer(value)}, var(--grid-columns, 1))`
-          ),
-          ...variables(
-            "item-row",
-            resolve(rowSpan, 1),
-            (value) => `span ${integer(value)}`
-          ),
-          ...variables(
-            "item-align",
-            resolve(alignSelf, "auto"),
-            (value) => value
-          ),
-          ...variables(
-            "item-justify",
-            resolve(justifySelf, "auto"),
-            (value) => value
-          ),
-          ...boxStyle,
-          ...style,
-        }}
+        ref={root}
+        className={gridClasses({ container, className })}
+        style={{ ...layout, ...boxStyle, ...style }}
       />
-    );
-  }
-);
+    </GridContext.Provider>
+  );
+});

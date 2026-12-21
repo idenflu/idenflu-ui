@@ -1,4 +1,4 @@
-import { Grid, GridItem, Icon, Switch, TextField } from "@idenflu/idf-ui-react";
+import { Grid, Icon, Switch, TextField } from "@idenflu/idf-ui-react";
 import { fieldLabel, FormActions, FormResult, textValue, usePatternForm } from "./shared";
 
 function emailValid(text:string) { const input = document.createElement('input'); input.type = 'email'; input.value = text; return input.validity.valid; }
@@ -9,13 +9,13 @@ export function ContactForm({profile = false}:{profile?:boolean}) {
     email:!textValue(data,'email') ? '이메일을 입력해주세요.' : emailValid(textValue(data,'email')) ? '' : '올바른 이메일 주소를 입력해주세요.',
   }), profile ? '변경사항을 저장했습니다.' : '기본 정보를 확인했습니다.');
   return <form {...form.props}>
-    <Grid columns={{base:1,sm:2}} gap={20} columnGap={24} className="form-pattern-grid">
+    <Grid container columns={{xs:1,sm:2}} gap={20} columnGap={24} className="form-pattern-grid">
       <TextField label="이름" name="name" required autoComplete="name" maxLength={60} defaultValue={profile ? '김민수' : ''} placeholder="이름을 입력해주세요" prefix={<Icon name="user" />} prefixDecorative error={form.errors.name || undefined} />
       <TextField label="이메일" name="email" required type="email" autoComplete="email" defaultValue={profile ? 'minsu@example.com' : ''} placeholder="name@example.com" prefix={<Icon name="mail" />} prefixDecorative error={form.errors.email || undefined} />
-      {profile ? <GridItem colSpan="full" className="form-pattern-field--wide"><Switch label="제품 소식 받기" name="updates" defaultChecked aria-describedby="profile-updates-help" /><p id="profile-updates-help" className="site-caption">새로운 기능과 소식을 이메일로 받아요.</p></GridItem> : <>
+      {profile ? <Grid size="full" className="form-pattern-field--wide"><Switch label="제품 소식 받기" name="updates" defaultChecked aria-describedby="profile-updates-help" /><p id="profile-updates-help" className="site-caption">새로운 기능과 소식을 이메일로 받아요.</p></Grid> : <>
         <TextField label={fieldLabel('회사명')} name="company" autoComplete="organization" placeholder="회사명을 입력해주세요" />
         <TextField label={fieldLabel('연락처')} name="phone" type="tel" autoComplete="tel-national" prefix="+82" placeholder="10-1234-5678" />
-        <GridItem colSpan="full" className="form-pattern-field--wide"><TextField label={fieldLabel('웹사이트')} name="website" inputMode="url" prefix="https://" placeholder="example.com" /></GridItem>
+        <Grid size="full" className="form-pattern-field--wide"><TextField label={fieldLabel('웹사이트')} name="website" inputMode="url" prefix="https://" placeholder="example.com" /></Grid>
       </>}
     </Grid>
     <FormActions submit={profile ? '변경사항 저장' : '확인'} /><FormResult values={form.values}>{form.result}</FormResult>

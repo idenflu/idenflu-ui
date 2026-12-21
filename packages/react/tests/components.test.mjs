@@ -159,6 +159,7 @@ test('Chip merges caller classes with its appearance and forwards native button 
       className:'project-filter', id:'project-filter', type:'submit',
       'data-project':'idenflu',
     }, '프로젝트'));
+    // An explicit native type keeps a handler-less Chip a button with the bordered default.
     const chip = f.container.querySelector('button');
     assert.equal(ref.current,chip);
     assert.equal(chip.type,'submit');
@@ -170,7 +171,95 @@ test('Chip merges caller classes with its appearance and forwards native button 
   } finally { await f.dispose(); }
 });
 
-test('Chip defaults to a medium button and supports pressed and disabled states', async () => {
+test('Chip without an action is a read-only span outside the tab order', async () => {
+  const f = fixture(), ref = React.createRef();
+  const chip = () => f.container.firstElementChild;
+  try {
+    await f.render(h('div', { 'data-size':'sm' }, h(Chip, {
+      ref, color:'info', className:'status', id:'state', title:'상태', 'data-state':'running',
+      tabIndex:0, contentEditable:true, onMouseEnter() {},
+    }, '진행 중')));
+    const status = f.container.querySelector('.idsChip-root');
+    assert.equal(status.tagName,'SPAN');
+    assert.equal(ref.current,status);
+    assert.equal(f.container.querySelector('button'),null);
+    // Read-only chips default to soft and inherit the surrounding size.
+    assert.equal(status.className,'idsChip-root idsChip-info idsChip-soft status');
+    assert.equal(status.hasAttribute('data-size'),false);
+    assert.deepEqual([status.id,status.title,status.dataset.state],['state','상태','running']);
+    for (const name of ['tabindex','contenteditable','type','aria-pressed','aria-disabled','color','variant']) {
+      assert.equal(status.hasAttribute(name),false,name);
+    }
+    assert.equal(status.tabIndex,-1);
+
+    // variant changes the appearance only; size and disabled are reflected on the span.
+    for (const variant of ['soft','outline','fill']) {
+      await f.render(h(Chip, { variant, size:'lg', disabled:true }, '완료'));
+      assert.equal(chip().tagName,'SPAN',variant);
+      assert.equal(chip().className,`idsChip-root idsChip-neutral idsChip-${variant}`);
+      assert.equal(chip().dataset.size,'lg');
+      assert.equal(chip().getAttribute('aria-disabled'),'true');
+      assert.equal(chip().hasAttribute('disabled'),false);
+    }
+    // An undefined handler keeps the Chip read-only.
+    await f.render(h(Chip, { onClick:undefined, 'aria-pressed':undefined, closable:false }, '표시'));
+    assert.equal(chip().tagName,'SPAN');
+  } finally { await f.dispose(); }
+});
+
+test('Chip becomes a button for an action, a pressed state or a native button attribute', async () => {
+  const f = fixture();
+  const chip = () => f.container.firstElementChild;
+  try {
+    const cases = [
+      [{ onClick() {} }, 'button'], [{ onClickCapture() {} }, 'button'], [{ 'aria-pressed':false }, 'button'],
+      [{ type:'button' }, 'button'], [{ type:'reset' }, 'reset'], [{ type:'submit' }, 'submit'],
+      [{ name:'filter' }, 'button'], [{ value:'design' }, 'button'], [{ form:'search' }, 'button'], [{ formNoValidate:true }, 'button'],
+    ];
+    for (const [props, type] of cases) {
+      const name = Object.keys(props)[0];
+      await f.render(h(Chip, props, '필터'));
+      assert.equal(chip().tagName,'BUTTON',name);
+      assert.equal(chip().type,type,name);
+      // Without a variant a button keeps the bordered default and the md size.
+      assert.equal(chip().className,'idsChip-root idsChip-neutral',name);
+      assert.equal(chip().dataset.size,'md',name);
+    }
+    await f.render(h(Chip, { name:'filter', value:'design', type:'submit' }, '필터'));
+    assert.deepEqual([chip().name,chip().value],['filter','design']);
+    for (const variant of ['soft','outline','fill']) {
+      await f.render(h(Chip, { variant, color:'success', 'aria-pressed':true, onClick() {} }, '필터'));
+      assert.equal(chip().tagName,'BUTTON');
+      assert.equal(chip().className,`idsChip-root idsChip-success idsChip-${variant}`);
+      assert.equal(chip().getAttribute('aria-pressed'),'true');
+      // A variant alone never selects or makes the chip interactive.
+      await f.render(h(Chip, { variant, color:'success' }, '필터'));
+      assert.equal(chip().tagName,'SPAN');
+      assert.equal(chip().hasAttribute('aria-pressed'),false);
+    }
+  } finally { await f.dispose(); }
+});
+
+test('Chip with onClose alone is closable and closable={false} hides the close button', async () => {
+  const f = fixture(), ref = React.createRef(); let removed = 0;
+  try {
+    await f.render(h(Chip, { ref, variant:'outline', onClose:() => removed++ }, '디자인'));
+    const chip = f.container.querySelector('.idsChip-root');
+    assert.equal(chip.className,'idsChip-root idsChip-neutral idsChip-outline idsChip-closable');
+    assert.equal(chip.dataset.size,'md');
+    assert.equal(chip.querySelectorAll('button').length,1);
+    assert.equal(ref.current,chip.querySelector('.idsChip-remove'));
+    assert.equal(ref.current.getAttribute('aria-label'),'디자인 제거');
+    await click(ref.current);
+    assert.equal(removed,1);
+    await f.render(h(Chip, { closable:false, onClose:() => removed++ }, '디자인'));
+    assert.equal(f.container.querySelector('button'),null);
+    assert.equal(f.container.firstElementChild.tagName,'SPAN');
+    assert.equal(f.container.querySelector('.idsChip-closable'),null);
+  } finally { await f.dispose(); }
+});
+
+test('Chip with an action defaults to a medium button and supports pressed and disabled states', async () => {
   const f = fixture(), ref = React.createRef(); let clicks = 0, captured = 0;
   try {
     const render = disabled => f.render(h(Chip, {

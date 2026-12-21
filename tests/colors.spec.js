@@ -71,7 +71,8 @@ test('all base and semantic colors update the palette and rendered components wi
   await expect(page.getByRole('button', { name: '저장하기', exact: true })).toHaveCSS('background-color', rgb('#7041a5'));
   await expect(page.locator('.site-color-link')).toHaveCSS('color', rgb('#6b42a1'));
   await expect(page.locator('.site-color-surface')).toHaveCSS('background-color', rgb('#edf2f7'));
-  await expect(page.locator('.idsBadge-success')).toHaveCSS('color', rgb('#237346'));
+  // #115: the status examples are read-only Chips, which read the Success token directly.
+  await expect(page.locator('span.idsChip-success').first()).toHaveCSS('color', rgb('#237346'));
   const sizes = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
   expect(sizes.scroll).toBeLessThanOrEqual(sizes.width);
 });

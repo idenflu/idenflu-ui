@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Badge } from "@idenflu/idf-ui-react";
+import { Chip } from "@idenflu/idf-ui-react";
 import { usePreferences } from "../../../controls";
 import { documentHref } from "../../../document-routes";
 import { packageVersionLabel } from "../../../published-version";
@@ -118,11 +118,11 @@ export function OverviewPage() {
               <span className="overview-framework-status">
                 {framework.package ? (
                   <>
-                    <Badge color="success">사용 가능</Badge>
+                    <Chip color="success">사용 가능</Chip>
                     <span>{packageVersionLabel}</span>
                   </>
                 ) : (
-                  <Badge>준비 중</Badge>
+                  <Chip>준비 중</Chip>
                 )}
               </span>
               {framework.package && (

@@ -7,6 +7,7 @@
 - 컴포넌트의 문서는 `site/pages/components/<문서 경로>/page.tsx`에 둡니다. `page.tsx`에서 데모를 읽는 순서대로 조합하고 API 표를 뒤에 배치합니다. 여러 데모가 있는 페이지는 `full-width-demo.tsx`, `loading-demo.tsx`처럼 목적이 드러나는 이름으로 나눕니다. 짧은 페이지는 한 파일에 둘 수 있습니다.
 - 새 페이지는 [문서 경로 목록](../../site/routes.json)과 [페이지 연결 목록](../../site/pages/index.ts)에 함께 등록합니다. 컴포넌트 문서는 [React 컴포넌트 참조](../reference/react-components.md#컴포넌트-문서)의 표에도 링크를 추가하며, `npm run check`가 누락과 없는 섹션 링크를 확인합니다. 제목은 공개 컴포넌트 이름과 연결하고, 검색 키워드에는 사용자가 찾을 한국어 기능명과 영어 컴포넌트 이름을 넣습니다.
 - 데모와 API 표에 공용 [Section](../../site/components/Section.tsx)을 사용합니다. 제목에는 확인할 기능을, 설명에는 조작 방법이나 기대 동작을 적습니다. 공유할 섹션에는 `button-full-width` 같은 명시적 `id`를 지정합니다. 문서를 옮길 때 이미 공유된 주소에서 해당 내용으로 이동할 수 있는지 확인합니다.
+- 명시적 `id`가 있는 섹션은 문서 검색의 섹션 결과에 포함됩니다. 빌드할 때 [섹션 검색 색인](../../site/scripts/search-index.mjs)이 페이지 소스에서 섹션 제목, `ReferenceTable` 행의 항목 이름(속성·이벤트·키), 예제 제목(`h3`·`h4`, `ExampleSource`의 `title`)과 `label`·`aria-label`·`title` 속성, 복사 코드 안의 같은 속성을 읽습니다. 검색어로 찾게 할 단어는 이 위치에 보이는 이름으로 적고, 섹션을 지우거나 `id`를 바꾸면 색인에서도 빠집니다. 아이콘 목록 같은 데이터 상수와 긴 설명문은 읽지 않습니다.
 
 ## 실행 예제와 복사 코드
 

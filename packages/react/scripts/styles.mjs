@@ -29,6 +29,8 @@ export const componentStyles = [
   "src/components/accordion/accordion.css",
   "src/components/table/table.css",
   "src/components/pagination/pagination.css",
+  "src/components/command-palette/command-palette.css",
+  "src/components/splitter/splitter.css",
   "src/components/dialog/dialog.css",
   "src/components/drawer/drawer.css",
   "src/components/tooltip/tooltip.css",

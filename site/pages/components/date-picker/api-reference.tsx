@@ -13,6 +13,7 @@ export function DatePickerAPIReference() {return <>
     ['isDateDisabled','undefined','DatePicker 전용입니다. 시간대 없는 YYYY-MM-DD 로컬 날짜를 받아 true를 반환하면 휴무일·마감일처럼 선택할 수 없는 날짜로 처리합니다. 달력에서는 비활성으로 표시해 클릭·터치·Enter·오늘 버튼으로 확정되지 않고, 직접 입력하면 Enter·포커스 이탈 시 unavailableDate 오류를 표시하며 onValueChange로 전달하지 않고 폼 제출을 막습니다. min·max 밖의 날짜로는 호출하지 않으므로 두 조건을 모두 만족하는 날짜만 확정됩니다. 렌더링 중 호출하므로 빠르게 반환하세요. 생략하면 기존 동작과 같고, 제출 시점의 재확인은 앱에서 담당합니다.'],
     ['startLabel / endLabel',"locale의 startLabel / endLabel · '시작일' / '종료일'",'DateRangePicker의 각 입력 이름입니다. 같은 페이지에 기간 선택이 여러 개라면 용도가 드러나는 라벨을 지정하세요. 지정하면 messages와 LocaleProvider보다 우선합니다.'],
     ['messages','LocaleProvider의 datePicker 문구','이 필드에만 적용할 문구와 날짜 표시 함수입니다. 전달한 항목만 바꾸고 나머지는 가장 가까운 LocaleProvider 값을 사용합니다. 날짜 값·입력 형식·FormData는 바꾸지 않습니다.'],
+    ['rangeLayout',"'auto'",'DateRangePicker 전용입니다. 시작일과 종료일 입력의 배치입니다. auto는 한 줄로 두고 필드 폭이 18em(기본 글자 크기 14px에서 252px)보다 좁으면 두 줄로 바꿉니다. inline은 폭과 관계없이 한 줄을 유지하며, 18em보다 좁으면 값이 입력 안에서 잘릴 수 있고 잘린 값은 입력 안을 가로로 스크롤해야 전체를 볼 수 있으므로 필드 폭을 18em 이상으로 확보하세요. 읽기 전용·비활성 필드는 전체 값이 보이도록 auto나 stacked를 권장합니다. stacked는 넓은 폭에서도 auto의 두 줄 배치를 사용합니다. 입력 이름, 포커스 순서, 달력 버튼과 값은 배치와 관계없이 같습니다.'],
     ['endInputRef','undefined','DateRangePicker의 종료 input을 가리킵니다. 표준 ref는 시작 input이며 두 입력의 오류 포커스를 따로 제어할 수 있습니다.'],
     ['name','undefined','단일은 name으로, 범위는 name-start와 name-end 두 항목으로 제출됩니다. 예: name="trip" → trip-start / trip-end.'],
   ]} /></Section>

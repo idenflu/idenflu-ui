@@ -35,7 +35,8 @@ test('Spinner and Skeleton have separate documents and keep legacy loading links
   const search = page.getByRole('searchbox', {name:'문서 검색'});
   const nav = page.locator('#site-nav');
   await search.fill('스피너');
-  await expect(page.locator('#docs-search-status')).toHaveText('1개 문서');
+  // Spinner sections are listed after the document; Enter still opens the document.
+  await expect(page.locator('#docs-search-status')).toHaveText(/^(1개 문서|문서 1개 · 섹션 \d+개)$/);
   await search.press('Enter');
   await expect(page).toHaveURL(/#\/components\/spinner$/);
   await expect(page.getByRole('heading', {level:1})).toBeFocused();

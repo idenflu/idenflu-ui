@@ -2117,8 +2117,10 @@ test('inline Select sizes its chips and badges without changing the control heig
       const name = `${size} ${readOnly ? '읽기 전용' : '편집 가능'}`;
       const control = page.getByRole('combobox', {name:`${name}: 디자인, 개발`}).locator('..');
       await expect(control).toHaveCSS('height', `${controlHeight}px`);
-      const tagClass = readOnly ? '.idsBadge-root' : '.idsChip-root';
+      // #115: read-only values are read-only Chips (span), editable ones closable Chips.
+      const tagClass = readOnly ? '.idsChip-root:not(.idsChip-closable)' : '.idsChip-closable';
       const tag = control.locator(`.idsSelect-tag${tagClass}`);
+      await expect(tag.getByRole('button')).toHaveCount(readOnly ? 0 : 1);
       await expect(tag).toHaveAttribute('data-size', size);
       await expect(tag).toHaveCSS('height', `${tagHeight}px`);
       const metric = control.locator(`.idsSelect-tagMetric${tagClass}`).first();
@@ -2174,7 +2176,7 @@ test('disabled Select variants match TextField appearance', {tag:['@theme','@mob
   }
   const tag = page.getByRole('group', {name:'태그 선택 선택 항목'}).getByText('디자인', {exact:true});
   await expect(tag.filter({visible:true})).toHaveCSS('color', reference.color);
-  // Issue #32: read-only tags stay badges, and the hidden count is a disclosure that lists every value.
+  // #115: read-only tags are read-only Chips outside the tab order, and the hidden count is a disclosure that lists every value.
   const readOnlyColor = await page.evaluate(() => {
     const probe = document.createElement('span');
     probe.style.color = 'var(--text-readonly)';
@@ -2184,7 +2186,7 @@ test('disabled Select variants match TextField appearance', {tag:['@theme','@mob
     return color;
   });
   const readOnlyTags = page.getByRole('group', {name:'읽기 전용 태그 선택 항목'});
-  await expect(readOnlyTags.locator('.idsSelect-tag.idsBadge-root')).toHaveText('디자인');
+  await expect(readOnlyTags.locator('span.idsSelect-tag.idsChip-root.idsChip-soft')).toHaveText('디자인');
   await expect(readOnlyTags.locator('.idsSelect-tag')).toHaveCSS('color', readOnlyColor);
   await expect(readOnlyTags.getByRole('button')).toHaveCount(1);
   const readOnlyMore = readOnlyTags.getByRole('button', {name:'읽기 전용 태그 선택 항목 1개 더 보기', exact:true});
@@ -2195,7 +2197,7 @@ test('disabled Select variants match TextField appearance', {tag:['@theme','@mob
   expect(readOnlyColor).not.toBe(reference.color);
   const moreBox = await readOnlyMore.boundingBox();
   const visibleBadge = await readOnlyTags.locator('.idsSelect-tag').boundingBox();
-  expect(moreBox.height, 'the read-only count keeps the badge height').toBeCloseTo(visibleBadge.height, 0);
+  expect(moreBox.height, 'the read-only count keeps the tag height').toBeCloseTo(visibleBadge.height, 0);
   const measuredBadge = await readOnlyTags.locator('[data-tag-metric]').first().boundingBox();
   expect(visibleBadge.width).toBeCloseTo(measuredBadge.width);
 });
@@ -2724,13 +2726,13 @@ test('standalone calendar disabled days and controls inside Popover retain their
   const bundle=buildSync({
     stdin:{contents:`import * as React from 'react';
       import {createRoot} from 'react-dom/client';
-      import {DatePicker,Popover,TextField,Button,Grid,GridItem,Icon} from '@idenflu/idf-ui-react';
+      import {DatePicker,Popover,TextField,Button,Grid,Icon} from '@idenflu/idf-ui-react';
       const h=React.createElement;
       createRoot(document.getElementById('interactive')).render(h(React.Fragment,null,
         h(DatePicker,{label:'선택 가능 일자',defaultValue:'2026-11-12',min:'2026-11-12',max:'2026-11-20'}),
         h(Popover,{trigger:h('button', {type:'button'}, '검색 설정'),label:'검색 설정',defaultOpen:true},
           h(TextField,{label:'프로젝트 검색',action:h(Button,{iconOnly:true,'aria-label':'검색 실행'},h(Icon,{name:'search'}))})),
-        h(Grid,{columns:2,gap:16},h(GridItem,null,'첫 열'),h(GridItem,null,'둘째 열'))
+        h(Grid,{container:true,columns:2,gap:16},h('div',null,'첫 열'),h('div',null,'둘째 열'))
       ));`,resolveDir:resolve(__dirname,'..'),loader:'js'},
     bundle:true,write:false,platform:'browser',format:'iife',logLevel:'silent',
     // Resolve one React copy even when the repository root also installs React.

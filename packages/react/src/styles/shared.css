@@ -61,7 +61,7 @@
    CSS. Native buttons and inputs do not inherit fonts, so roots that render
    them are listed directly. :where() keeps component and app rules in charge;
    content passed into a component only inherits the root font. Layout
-   primitives (Box, Grid, GridItem) and Icon stay transparent. */
+   primitives (Box, Grid) and Icon stay transparent. */
 :where(
   .idsAccordion-root,
   .idsAlert-root,
@@ -77,6 +77,8 @@
   .idsDataGrid-root,
   .idsDataState-root,
   .idsDatePicker-body,
+  .idsCommandPalette-root,
+  .idsSplitter-root,
   .idsDialog-root,
   .idsDivider-root,
   .idsDrawer-root,

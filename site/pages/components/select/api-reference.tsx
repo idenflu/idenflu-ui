@@ -19,10 +19,10 @@ export function SelectAPIReference() {return <>
       ['options','필수','고유하고 안정적인 value를 가진 옵션 목록입니다. 옵션의 세부 구조는 다음 표를 확인하세요.'],
       ['value / defaultValue',"'' / []",'단일 선택은 문자열, 복수 선택은 배열입니다. value는 부모가 제어하고 defaultValue는 비제어 상태의 초기값입니다. 두 방식을 섞지 마세요.'],
       ['onValueChange','undefined','선택·해제·선택 지우기·전체 지우기·검색 결과 일괄 선택 후의 문자열 또는 전체 문자열 배열을 한 번 전달합니다. 검색어 입력·지우기, 한글 조합 중 Enter, 서버 검색의 대기·실패·다시 시도로는 호출하지 않습니다.'],
-      ['name','undefined','단일 선택은 하나의 값, 복수 선택은 같은 name의 반복 값으로 제출합니다. 선택하지 않은 복수 값은 제출 항목이 없습니다. searchMode="server"에서는 현재 결과에 없는 선택값도 제출합니다.'],
+      ['name','undefined','단일 선택은 하나의 값, 복수 선택은 같은 name의 반복 값으로 제출합니다. 선택하지 않은 복수 값은 제출 항목이 없습니다. searchMode="server"에서는 현재 결과에 없는 선택값도 제출합니다. 비활성 선택값은 화면에 남아도 제출하지 않으며, 판단 기준은 아래 ‘비활성 선택값’ 행을 확인하세요.'],
       ['placeholder',"LocaleProvider의 select.placeholder · '선택하세요'",'선택값이 없을 때 표시합니다. label을 대신하지 않습니다.'],
-      ['disabled / readOnly / required','false','readOnly는 포커스와 값 제출을 유지하면서 선택 변경을 막습니다. disabled 값은 제출되지 않습니다. required는 라벨에 필수 표시를 추가하며 수정 가능한 필드에서 유효한 선택이 있어야 통과합니다.'],
-      ['helperText / error','undefined','필드 아래에 도움말과 외부 오류를 표시하고 실제 조작 컨트롤의 설명으로 연결합니다. error는 React 노드를 받으며 undefined·null·false·빈 문자열은 오류가 없는 것으로 봅니다. 문구 없이 오류 상태만 표시하려면 aria-invalid를 사용하세요. 외부 error는 내부 필수 선택 오류보다 우선하며 같은 오류 문구를 중복 표시하지 않습니다.'],
+      ['disabled / readOnly / required','false','readOnly는 포커스와 값 제출을 유지하면서 선택 변경을 막습니다. disabled 값은 제출되지 않습니다. required는 라벨에 필수 표시를 추가하며 수정 가능한 필드에서 비활성이 아닌 선택이 하나 이상 있어야 통과합니다. 비활성 선택값만 남은 필드는 제출할 때 필수 오류와 비활성 안내를 함께 표시합니다.'],
+      ['helperText / error','undefined','필드 아래에 도움말과 외부 오류를 표시하고 실제 조작 컨트롤의 설명으로 연결합니다. error는 React 노드를 받으며 undefined·null·false·빈 문자열은 오류가 없는 것으로 봅니다. 문구 없이 오류 상태만 표시하려면 aria-invalid를 사용하세요. 문구는 외부 error, 제출 시 필수 오류(비활성 선택값이 있으면 비활성 안내를 덧붙임), 비활성 선택값 안내 순서로 하나만 표시하며 같은 오류 문구를 중복 표시하지 않습니다.'],
       ['ref','undefined','Select·MultiSelect는 실제 트리거 button, SearchSelect는 검색 input을 가리킵니다. 태그형 MultiSelect도 트리거 button입니다. ref.current?.focus()로 첫 오류나 원하는 필드로 이동합니다.'],
       ['size','기본 크기(md)','트리거와 옵션 목록의 높이·여백을 같은 크기 토큰으로 적용합니다.'],
       ['prefixIcon','undefined','값 앞의 장식 아이콘입니다. 입력값이나 제출값에 포함하지 않습니다.'],
@@ -31,7 +31,7 @@ export function SelectAPIReference() {return <>
       ['variant',"'default'",'입력 영역의 스타일입니다. default는 기존 테두리, fill은 채운 배경과 투명한 테두리입니다. Select·MultiSelect는 트리거, SearchSelect는 아이콘을 포함한 검색 입력, 태그형 MultiSelect는 태그와 지우기·열기 버튼을 감싼 영역에 적용합니다. 옵션 목록·팝업 검색창 스타일과 포커스 이동·키보드 조작은 같습니다.'],
       ['className','undefined','라벨·선택 영역·문구를 감싼 바깥 요소(.idsSelect-field)에 추가합니다. 다른 필드와 같은 위치입니다.'],
       ['classNames','undefined','label은 라벨, trigger는 보이는 입력 상자(트리거 버튼, SearchSelect 검색 그룹, 태그형 입력 상자), popup은 옵션 목록 팝업(읽기 전용 태그의 전체 값 팝업 포함), option은 각 옵션, helperText·error는 아래 문구에 클래스를 추가합니다. 기본 클래스는 유지합니다.'],
-      ['aria-describedby / aria-invalid','undefined','aria-describedby의 외부 ID와 컴포넌트의 도움말·오류 ID를 함께 연결합니다. error나 내부 필수 오류가 있으면 aria-invalid가 true입니다. 외부 aria-invalid만 지정할 때는 오류 문구도 별도로 연결하세요.'],
+      ['aria-describedby / aria-invalid','undefined','aria-describedby의 외부 ID와 컴포넌트의 도움말·오류 ID를 함께 연결합니다. error·내부 필수 오류·비활성 선택값 안내가 있으면 aria-invalid가 true입니다. 외부 aria-invalid만 지정할 때는 오류 문구도 별도로 연결하세요.'],
     ]} />
     <ReferenceTable label="Select · SearchSelect 추가 속성" contracts={['Select','SearchSelect']} rows={[
       ['clearable','false',"값이 있을 때 필드 안에 선택 지우기 버튼을 표시합니다. 누르면 onValueChange('')를 한 번 호출하고 트리거나 검색창으로 포커스를 돌려주며 목록은 열지 않습니다. 빈 값·disabled·readOnly에서는 버튼을 숨깁니다. 검색어를 지우거나 Escape·Tab으로 목록을 닫는 동작은 선택값을 유지합니다. required 필드에서 지우면 빈 필드와 같은 필수 검증을 받고, 이미 제출을 시도한 필드는 바로 필수 오류를 표시합니다."],
@@ -41,7 +41,7 @@ export function SelectAPIReference() {return <>
       ['onQueryChange','undefined',"검색어가 바뀔 때마다 새 검색어로 한 번 호출합니다. 한글 조합 중 입력도 전달하며, 검색어 지우기·목록 닫기·폼 초기화로 검색어가 비면 ''를 전달합니다. 선택값은 바꾸지 않으며 onValueChange와 별개입니다. 요청·취소·응답 순서는 앱에서 관리합니다."],
       ['searchStatus',"'success'",'현재 검색어의 결과 상태입니다. loading·error에서는 목록에 상태 문구만 표시하고 이전 결과를 숨겨 클릭·Enter·검색 결과 일괄 선택으로 확정할 수 없게 하며, loading이면 목록에 aria-busy를 지정합니다. 디바운스하더라도 onQueryChange 안에서 바로 loading으로 바꾸세요. success에서 결과가 없을 때만 ‘검색 결과가 없습니다.’를, server에서 검색어가 비어 있으면 ‘검색어를 입력하세요.’를 표시합니다.'],
       ['onRetry','undefined','searchStatus가 error이면 실패 문구 아래에 ‘다시 시도’ 버튼을 표시하고 현재 검색어로 호출합니다. 검색창의 Enter도 같은 동작입니다. 검색어와 검색창 포커스를 유지하며 readOnly·disabled에서는 표시하지 않습니다.'],
-      ['selectedOptions','undefined','searchMode="server"에서 현재 options에 없는 선택값의 label·icon을 찾는 옵션 목록입니다. 저장된 값처럼 아직 검색하지 않은 선택값에 지정하세요. 사용자가 고른 옵션은 결과가 바뀌어도 컴포넌트가 기억합니다. 표시 문구는 현재 options, selectedOptions, 기억한 옵션 순서로 찾고 모두 없으면 value를 표시합니다. 선택 여부는 value가 정합니다.'],
+      ['selectedOptions','undefined','searchMode="server"에서 현재 options에 없는 선택값의 label·icon을 찾는 옵션 목록입니다. 저장된 값처럼 아직 검색하지 않은 선택값에 지정하세요. 사용자가 고른 옵션은 결과가 바뀌어도 컴포넌트가 기억합니다. 표시 문구는 현재 options, selectedOptions, 기억한 옵션 순서로 찾고 모두 없으면 value를 표시합니다. 선택 여부는 value가 정합니다. 제출 가능 여부(disabled)는 표시 문구와 따로 판단합니다. 항목이 disabled: true로 새로 들어오거나 앱이 disabled 값을 바꾸면 최신 정보로 반영하고, label·description·icon만 바꾸거나 늦게 전달하면 표시만 바뀝니다.'],
     ]} />
     <ReferenceTable label="MultiSelect 추가 속성" contracts="MultiSelect" rows={[
       ['searchable','false','MultiSelect 옵션 목록에 검색창을 표시합니다. 단일 검색은 SearchSelect를 사용합니다. 검색은 옵션 label의 대소문자를 구분하지 않는 부분 일치이며, searchMode="server"이면 앱이 전달한 결과를 그대로 표시합니다.'],
@@ -54,7 +54,7 @@ export function SelectAPIReference() {return <>
   </Section>
   <Section id="select-options" title="옵션 · SelectOption" description="표시 문구와 제출값을 분리합니다. 같은 value를 여러 옵션에 사용하지 마세요."><ReferenceTable label="SelectOption" contracts="SelectOption" rows={[
     ['value / label','필수','value는 상태·콜백·폼 제출값이고 label은 화면의 문구입니다. 빈 문자열은 단일 선택의 미선택 값이므로 실제 선택값에는 비어 있지 않은 value를 사용하세요.'],
-    ['disabled','false','선택·키보드 이동에서 제외합니다. 비활성 옵션은 유효한 폼 선택값으로 취급하지 않습니다.'],
+    ['disabled','false','선택·키보드 이동에서 제외합니다. 비활성 옵션은 유효한 폼 선택값으로 취급하지 않습니다. 이미 선택된 값이 비활성이면 선택 표시는 유지하고, 필드 아래에 ‘제출에서 제외된 항목({label})’ 안내를 표시합니다. 태그형은 해당 태그에 취소선을 긋고 X 버튼으로 제거할 수 있게 둡니다. 필드 전체가 disabled이면 안내하지 않습니다.'],
     ['description','undefined','옵션 목록에만 표시하는 보조 설명입니다. 트리거에는 label만 표시합니다.'],
     ['icon','undefined','장식 아이콘입니다. 목록·단일 선택값·태그형에서 표시하며 의미는 label로 전달합니다.'],
   ]} /></Section>
@@ -67,9 +67,10 @@ export function SelectAPIReference() {return <>
     ['비제어 상태','defaultValue','선택 사항','컴포넌트가 상태를 관리합니다. form.reset()은 초기 선택을 복원하고 목록·검색어·내부 필수 오류를 초기화합니다.'],
     ['외부 오류와 초기화','error + 부모 상태','선택 사항','error는 부모가 관리합니다. 선택값을 바꿔도 자동으로 지워지지 않으므로 검증 결과에 맞춰 갱신하세요. form.reset()으로 외부 error를 지우려면 부모의 onReset에서 함께 초기화합니다. error는 표시·접근성 상태이며 서버 검증이나 제출 차단 로직은 앱에서 연결합니다.'],
     ['오류 포커스','ref.current?.focus()','선택 사항','부모 검증에 실패하면 첫 오류 필드의 실제 트리거나 입력에 포커스를 이동할 수 있습니다. SearchSelect는 입력 포커스를 받으면 옵션 목록이 열리는 기존 동작을 유지합니다.'],
-    ['FormData','get(name) / getAll(name)','name 필요','단일은 get, 복수는 getAll로 읽습니다. disabled 필드는 제외됩니다. 태그 축약은 실제 선택 배열과 제출값을 줄이지 않습니다.'],
-    ['태그형 조작','presentation="inline"','—','빈 공간·플레이스홀더·프리픽스 아이콘을 눌러도 옵션 목록을 엽니다. searchable이면 팝업 검색창에, 아니면 트리거에 포커스합니다. 열린 상태에서 빈 공간을 다시 눌러도 검색어와 목록을 유지합니다. 태그의 X 버튼은 해당 값만 제거하고, 태그 라벨을 눌러도 선택값과 목록은 바뀌지 않습니다. X 버튼과 전체 지우기 버튼은 닫힌 목록을 열지 않습니다.'],
-    ['읽기 전용·비활성 태그','readOnly / disabled','false','readOnly 태그는 Badge로 표시합니다. +N개는 ‘{label} 선택 항목 N개 더 보기’ 버튼이며, 선택값을 바꿀 수 없는 전체 값 목록을 엽니다. Escape로 닫으면 이 버튼으로 포커스가 돌아갑니다. disabled는 개수로 줄이지 않고 모든 선택값을 줄바꿈해 표시하며 빈 공간을 눌러도 반응하지 않습니다.'],
+    ['FormData','get(name) / getAll(name)','name 필요','단일은 get, 복수는 getAll로 읽습니다. disabled 필드와 비활성 선택값은 제외됩니다. 단일 선택이 비활성이면 get은 빈 문자열을, 복수 선택은 비활성이 아닌 값만 getAll로 돌려줍니다. 태그 축약은 실제 선택 배열과 제출값을 줄이지 않습니다.'],
+    ['비활성 선택값','disabled 판단 순서','searchMode="server"',"성공한 현재 결과의 disabled를 우선합니다. 결과에 없으면 selectedOptions에서 새로 비활성화하거나 비활성 상태를 변경한 값을 반영합니다. 그 외에는 마지막 상태를 유지합니다. 라벨 변경이나 로딩·실패 중에 남은 결과만으로는 상태가 바뀌지 않습니다. 비활성 항목은 value에 남고 onValueChange를 호출하지 않지만 제출과 필수 검증에서는 제외됩니다. 폼 초기화로 복원된 저장값도 마지막 상태를 따릅니다. local은 현재 options의 disabled를 따릅니다."],
+    ['태그형 조작','presentation="inline"','—','빈 공간·플레이스홀더·프리픽스 아이콘을 눌러도 옵션 목록을 엽니다. searchable이면 팝업 검색창에, 아니면 트리거에 포커스합니다. 열린 상태에서 빈 공간을 다시 눌러도 검색어와 목록을 유지합니다. 태그의 X 버튼은 비활성 선택값을 포함해 해당 값만 제거하고, 태그 라벨을 눌러도 선택값과 목록은 바뀌지 않습니다. X 버튼과 전체 지우기 버튼은 닫힌 목록을 열지 않습니다.'],
+    ['읽기 전용·비활성 태그','readOnly / disabled','false','readOnly 태그는 포커스를 받지 않는 읽기 전용 Chip으로 표시합니다. +N개는 ‘{label} 선택 항목 N개 더 보기’ 버튼이며, 선택값을 바꿀 수 없는 전체 값 목록을 엽니다. Escape로 닫으면 이 버튼으로 포커스가 돌아갑니다. disabled는 개수로 줄이지 않고 모든 선택값을 줄바꿈해 표시하며 빈 공간을 눌러도 반응하지 않습니다.'],
   ]} /></Section>
   <Section id="select-keyboard" title="키보드" description="검색형은 열리면 검색창에 포커스합니다. 태그·선택 지우기·전체 지우기·더 보기 버튼도 Tab으로 조작합니다."><ReferenceTable label="Select 키보드" rows={[
     ['Enter / Space','트리거','열기·닫기','닫힌 트리거를 실행합니다. 목록이 열린 트리거에서 Enter·Space는 활성 옵션을 선택합니다. 검색창의 Space는 검색 문자를 입력합니다.'],

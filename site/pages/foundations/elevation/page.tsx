@@ -111,7 +111,7 @@ export function ElevationDemos() {
             </div>
           ))}
         </div>
-        <Grid columns={{ base: 1, sm: 2 }} gap="var(--space-06)" alignItems="start">
+        <Grid container columns={{ xs: 1, sm: 2 }} gap="var(--space-06)" alignItems="start">
           <div className="site-example">
             <h3 className="site-example-title">실제 카드와 팝업</h3>
             <p className="site-caption">버튼을 누르면 Popover가 팝업 그림자로 카드 위에 열립니다.</p>

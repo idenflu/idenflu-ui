@@ -146,6 +146,121 @@ test('Badge caps a numeric child at max and leaves other content unchanged', asy
   } finally { await f.dispose(); }
 });
 
+test('Badge with count wraps its target, hides the overlay from assistive technology and caps at max', async () => {
+  const f = fixture(), ref = React.createRef();
+  const anchor = () => f.container.firstElementChild;
+  const overlay = () => f.container.querySelector('.idsBadge-overlay');
+  const render = props => f.render(h(Badge, { ref, id: 'alerts', className: 'alerts', ...props }, h('button', { type: 'button' }, '알림')));
+  try {
+    await render({ count: 3 });
+    assert.equal(anchor().tagName, 'SPAN');
+    assert.equal(ref.current, anchor());
+    assert.equal(anchor().className, 'idsBadge-anchor alerts');
+    assert.equal(anchor().id, 'alerts');
+    assert.equal(anchor().firstElementChild.tagName, 'BUTTON');
+    assert.equal(overlay().getAttribute('aria-hidden'), 'true');
+    const position = () => [overlay().style.top, overlay().style.right, overlay().style.bottom, overlay().style.left];
+    // Without an offset a count moves out of the corner so it covers less of the target.
+    assert.deepEqual(position(), ['-6px', '-4px', '', '']);
+    // A count defaults to the danger fill, and shows its size only when one is given.
+    const indicator = () => overlay().firstElementChild;
+    assert.equal(indicator().className, 'idsBadge-root idsBadge-danger idsBadge-fill idsBadge-pill idsBadge-count');
+    assert.equal(indicator().hasAttribute('data-size'), false);
+    assert.equal(indicator().textContent, '3');
+    for (const name of ['count', 'max', 'offset', 'dot']) assert.equal(anchor().hasAttribute(name), false, name);
+
+    // Without max the number is shown as is; max caps only values above it.
+    await render({ count: 124 });
+    assert.equal(indicator().textContent, '124');
+    await render({ count: 99, max: 99 });
+    assert.equal(indicator().textContent, '99');
+    await render({ count: 124, max: 99, color: 'info', variant: 'default', size: 'sm', offset: { bottom: -2, left: 3 } });
+    assert.equal(indicator().textContent, '99+');
+    assert.equal(indicator().className, 'idsBadge-root idsBadge-info idsBadge-default idsBadge-pill idsBadge-count');
+    assert.equal(indicator().dataset.size, 'sm');
+    assert.deepEqual([overlay().style.top, overlay().style.right, overlay().style.bottom, overlay().style.left], ['', '', '-2px', '3px']);
+    // A given offset keeps 0px on the axis it leaves out, also when it is empty.
+    await render({ count: 3, offset: { top: 2 } });
+    assert.deepEqual(position(), ['2px', '0px', '', '']);
+    await render({ count: 3, offset: { left: 1 } });
+    assert.deepEqual(position(), ['0px', '', '', '1px']);
+    await render({ count: 3, offset: {} });
+    assert.deepEqual(position(), ['0px', '0px', '', '']);
+    // dot with a count shows a dot while the count is above 0. A dot stays in the corner.
+    await render({ count: 5, dot: true });
+    assert.equal(indicator().className, 'idsBadge-root idsBadge-danger idsBadge-dot');
+    assert.equal(indicator().textContent, '');
+    assert.deepEqual(position(), ['0px', '0px', '', '']);
+    await render({ dot: true });
+    assert.deepEqual(position(), ['0px', '0px', '', '']);
+    await render({ dot: true, offset: { bottom: 1 } });
+    assert.deepEqual(position(), ['', '0px', '1px', '']);
+  } finally { await f.dispose(); }
+});
+
+test('Badge keeps the same target mounted while its count or dot comes and goes', async () => {
+  const f = fixture(); let mounts = 0;
+  function Target() {
+    React.useEffect(() => { mounts++; }, []);
+    return h('button', { type: 'button' }, '알림');
+  }
+  const overlay = () => f.container.querySelector('.idsBadge-overlay');
+  try {
+    for (const [name, on, off] of [
+      ['dot', { dot: true }, { dot: false }],
+      ['count', { count: 2 }, { count: 0 }],
+      ['offset', { dot: true, offset: { top: 2 } }, { dot: false, offset: { top: 2 } }],
+    ]) {
+      mounts = 0;
+      await f.render(h(Badge, { key: name, ...off }, h(Target)));
+      const button = f.container.querySelector('button');
+      button.focus();
+      assert.equal(f.container.firstElementChild.className, 'idsBadge-anchor', `${name} off wraps the target`);
+      assert.equal(overlay(), null, `${name} off`);
+      assert.equal(f.container.querySelector('.idsBadge-root'), null, `${name} off is not a text badge`);
+      await f.render(h(Badge, { key: name, ...on }, h(Target)));
+      assert.ok(overlay(), `${name} on`);
+      await f.render(h(Badge, { key: name, ...off }, h(Target)));
+      assert.equal(overlay(), null, `${name} off again`);
+      assert.equal(f.container.querySelector('button'), button, `${name} keeps the same element`);
+      assert.equal(document.activeElement, button, `${name} keeps focus`);
+      assert.equal(mounts, 1, `${name} never remounts the target`);
+    }
+  } finally { await f.dispose(); }
+});
+
+test('Badge keeps text and standalone dot calls unchanged next to the target mode', async () => {
+  const f = fixture();
+  const root = () => f.container.firstElementChild;
+  try {
+    // Text, mixed content and an omitted dot stay text badges.
+    for (const children of ['완료', 3, [h(Icon, { key: 'icon', name: 'bell' }), '알림']]) {
+      await f.render(h(Badge, { color: 'success' }, children));
+      assert.equal(root().className, 'idsBadge-root idsBadge-success idsBadge-default');
+      assert.equal(f.container.querySelector('.idsBadge-overlay'), null);
+    }
+    await f.render(h(Badge, { dot: false }, '완료'));
+    assert.equal(root().className, 'idsBadge-root idsBadge-neutral idsBadge-default');
+    await f.render(h(Badge, null, h(Icon, { name: 'bell' })));
+    assert.equal(root().className, 'idsBadge-root idsBadge-neutral idsBadge-default');
+    // A dot without a target stands alone in the neutral default.
+    await f.render(h(Badge, { dot: true }));
+    assert.equal(root().className, 'idsBadge-root idsBadge-neutral idsBadge-dot');
+    // A dot over a target defaults to danger and adds no text.
+    await f.render(h(Badge, { dot: true }, h('span', { className: 'avatar' }, 'AB')));
+    assert.equal(root().className, 'idsBadge-anchor');
+    assert.equal(root().firstElementChild.className, 'avatar');
+    assert.equal(root().querySelector('.idsBadge-overlay').firstElementChild.className, 'idsBadge-root idsBadge-danger idsBadge-dot');
+    assert.equal(root().textContent, 'AB');
+    // A count without a target renders only the number, and nothing at 0.
+    await f.render(h(Badge, { count: 7 }));
+    assert.equal(root().className, 'idsBadge-root idsBadge-danger idsBadge-fill idsBadge-pill idsBadge-count');
+    assert.equal(root().textContent, '7');
+    await f.render(h(Badge, { count: 0 }));
+    assert.equal(root(), null);
+  } finally { await f.dispose(); }
+});
+
 test('BadgeAnchor defaults each axis and updates opposing offsets when its badge changes', async () => {
   const f = fixture();
   try {

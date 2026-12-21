@@ -5,7 +5,44 @@ import { JSDOM } from 'jsdom';
 import { act, createElement } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
-import { CodeBlock } from '../dist/index.js';
+import { CodeBlock, LocaleProvider } from '../dist/index.js';
+
+test('filename labels the header and region independently of highlighting and formatting', () => {
+  const code = '{"name":"김민수"}';
+  for (const [filename, label, ariaLabel] of [
+    [undefined, 'JSON'],
+    ['   ', 'JSON'],
+    ['  config.txt  ', 'config.txt'],
+    ['<img>.json', '<img>.json', '설정 예시'],
+  ]) {
+    const dom = new JSDOM(renderToString(createElement(CodeBlock, {
+      language: 'json', code, format: 'pretty', filename, 'aria-label': ariaLabel,
+    })));
+    const { document } = dom.window;
+    assert.equal(document.querySelector('.idsCodeBlock-language').textContent, label);
+    assert.equal(document.querySelector('[role="region"]').getAttribute('aria-label'), ariaLabel ?? label + ' 코드');
+    assert.equal(document.querySelector('img'), null);
+    assert.equal(document.querySelector('code').textContent, '{\n  "name": "김민수"\n}');
+    assert.equal(document.querySelector('.idsCodeBlock-property').textContent, '"name"');
+    dom.window.close();
+  }
+});
+
+test('built-in copy buttons show short text and retain their localized accessible names', () => {
+  for (const [locale, copy, text, name] of [
+    ['ko', undefined, '복사', '코드 복사'],
+    ['en', undefined, 'Copy', 'Copy code'],
+    ['en', 'Copy snippet', 'Copy snippet', 'Copy snippet'],
+  ]) {
+    const dom = new JSDOM(renderToString(createElement(LocaleProvider,
+      { locale, messages: { codeBlock: { copy } } },
+      createElement(CodeBlock, { language: 'ts', code: 'const a = 1;', copy: true }))));
+    const button = dom.window.document.querySelector('button');
+    assert.equal(button.textContent, text);
+    assert.equal(button.getAttribute('aria-label'), name);
+    dom.window.close();
+  }
+});
 
 test('JSON formatting preserves tokens and supports 0, 2, and 4 space indents', () => {
   const code = String.raw`{"id":9007199254740993,"id":1e+20,"text":"\"{[","empty":[{},[]]}`;

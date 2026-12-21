@@ -1,0 +1,68 @@
+.idsSplitter-root {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.idsSplitter-panel {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.idsSplitter-handle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-06);
+  min-height: var(--space-09);
+  color: var(--primary);
+  touch-action: none;
+  user-select: none;
+  cursor: col-resize;
+
+  &::before,
+  &::after {
+    content: "";
+    flex: 1;
+    border-inline-start: 1px solid var(--border);
+  }
+
+  &:hover,
+  &:active,
+  &:focus-visible {
+    &::before,
+    &::after {
+      border-color: currentColor;
+    }
+
+    & > .idsSplitter-grip {
+      background: var(--surface-selected-hover);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  @media (forced-colors: active) {
+    &:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}
+
+/* 손잡이의 시각적 너비와 별개로 구분선 전체에서 드래그할 수 있다. */
+.idsSplitter-grip {
+  display: grid;
+  place-items: center;
+  box-sizing: content-box;
+  height: var(--space-09);
+  border: 1px solid currentColor;
+  background: var(--surface-selected);
+  pointer-events: none;
+}

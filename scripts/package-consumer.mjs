@@ -204,15 +204,15 @@ import '@idenflu/idf-ui-react/styles.css';
 
 async function verifyConsumerTypes(consumer, run) {
   const source = `import * as React from 'react';
-import { Select, Grid, GridItem, Dialog, type SelectProps, type GridProps } from '@idenflu/idf-ui-react';
+import { Select, Grid, Dialog, type SelectProps, type GridProps } from '@idenflu/idf-ui-react';
 import { SearchIcon, type SvgIconProps } from '@idenflu/idf-ui-react/icons';
 ${styleImports}
 const options: SelectProps['options'] = [{value: 'design', label: '디자인'}];
 const select: React.ComponentProps<typeof Select> = { label: '담당 팀', options, ref: React.createRef<HTMLButtonElement>() };
-const grid: GridProps = { columns: {base: 1, sm: 2, lg: 3}, gap: 16, rowGap: {md: 'var(--space-06)'} };
+const grid: GridProps = { container: true, columns: {xs: 1, sm: 2, lg: 3}, gap: "space-04", rowGap: {md: 'var(--space-06)'} };
 const icon: SvgIconProps = {size: 20, label: '검색'};
 React.createElement(Select, select);
-React.createElement(Grid, grid, React.createElement(GridItem, {colSpan: 'full'}));
+React.createElement(Grid, grid, React.createElement(Grid, {size: 'full'}));
 React.createElement(SearchIcon, icon);
 React.createElement(Dialog, {open: false, modal: false, onOpenChange: () => {}});
 // @ts-expect-error Select forwards its button, not an input element.

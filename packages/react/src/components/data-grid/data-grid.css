@@ -35,6 +35,8 @@
       height: var(--data-grid-header-height);
       padding-block: 0;
       background: var(--surface);
+      /* The grid keeps its header tone; Table headers use --text. */
+      color: var(--text-secondary);
       border-top: 0;
       border-bottom: 1px solid var(--border);
 
@@ -370,6 +372,17 @@
 
 .idsDataGrid-viewport {
   flex: 1 1 auto;
+  /*
+   * Table positions its viewport for the frame layer. The grid has no such layer, and as a
+   * positioned box it would contain the visually hidden cell text and take its scroll size.
+   */
+  position: static;
+
+  /* The grid root already draws the border, so the Table frame and its ring layer stay off. */
+  &::before,
+  &::after {
+    content: none;
+  }
 
   & > .idsDataGrid-scroll {
     min-height: 0;
@@ -384,6 +397,8 @@
   max-width: 100%;
   overflow: auto;
   border-block: 1px solid var(--border);
+  /* No Table frame inside the grid border: no outline, and shades and the selected row bar start at the edge. */
+  --_table-frame-width: 0px;
   /* Keep the shade off pinned cells, and the keyboard target beyond the shade. */
   --_table-scroll-start-inset: var(--_data-grid-pinned-width, 0px);
   --_table-scroll-layer: 5;

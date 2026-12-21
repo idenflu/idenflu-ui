@@ -167,12 +167,13 @@ export const FilterBar = React.forwardRef<HTMLFormElement, FilterBarProps>(
       if (!onFilterRemove || filter.removable === false) {
         return (
           <li key={filter.id}>
-            <span
-              className="idsChip-root idsChip-neutral idsFilterBar-filter idsFilterBar-staticFilter"
-              data-size="md"
+            <Chip
+              className="idsFilterBar-filter idsFilterBar-staticFilter"
+              variant="outline"
+              size="md"
             >
               {content}
-            </span>
+            </Chip>
           </li>
         );
       }

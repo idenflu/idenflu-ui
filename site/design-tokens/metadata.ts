@@ -124,10 +124,10 @@ const actions: Record<string, { label: string; terms: string; components: readon
   secondary: { label: "보조 색상", terms: "보조 색 secondary neutral", components: ["Button"] },
 };
 const statuses: Record<string, { label: string; terms: string; components: readonly string[] }> = {
-  info: { label: "안내", terms: "info information 안내 정보", components: ["Alert", "Badge"] },
-  success: { label: "성공", terms: "success done complete 성공 완료", components: ["Alert", "Badge", "Toast"] },
-  warning: { label: "주의", terms: "warning caution 주의 경고", components: ["Alert", "Badge"] },
-  danger: { label: "위험", terms: "danger error destructive 위험 오류 삭제", components: ["Alert", "Badge", "Button"] },
+  info: { label: "안내", terms: "info information 안내 정보", components: ["Alert", "Chip", "Badge"] },
+  success: { label: "성공", terms: "success done complete 성공 완료", components: ["Alert", "Chip", "Badge", "Toast"] },
+  warning: { label: "주의", terms: "warning caution 주의 경고", components: ["Alert", "Chip", "Badge"] },
+  danger: { label: "위험", terms: "danger error destructive 위험 오류 삭제", components: ["Alert", "Chip", "Badge", "Button"] },
 };
 const steps: Record<string, [label: string, description: string, terms: string]> = {
   "": ["", "채움, 아이콘과 링크의 기본 색입니다.", "base fill 기본 채움"],

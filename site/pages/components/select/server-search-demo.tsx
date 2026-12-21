@@ -1,6 +1,7 @@
 import * as React from "react";
 import {
-  Badge,
+  Chip,
+  Button,
   Checkbox,
   CodeBlock,
   Grid,
@@ -32,12 +33,16 @@ const savedOptions: readonly SelectOption[] = [
   { value: "E1025", label: "정민준" },
   { value: "E1021", label: "김하늘" },
 ];
-const requestBadges: Record<RequestState, { color: "neutral" | "success" | "warning" | "danger"; text: string }> = {
+const requestChips: Record<RequestState, { color: "neutral" | "success" | "warning" | "danger"; text: string }> = {
   pending: { color: "neutral", text: "응답 대기" },
   applied: { color: "success", text: "결과 반영" },
   ignored: { color: "warning", text: "늦은 응답 무시" },
   failed: { color: "danger", text: "실패 응답" },
 };
+
+// The saved owner as the server returns them after leaving the company.
+const withInactiveOwner = (employee: SelectOption): SelectOption =>
+  employee.value === "E1025" ? { ...employee, description: "E1025 · 운영팀 · 퇴사", disabled: true } : employee;
 
 const arrayText = (values: readonly string[]) =>
   `[${values.map((value) => JSON.stringify(value)).join(", ")}]`;
@@ -50,11 +55,18 @@ const arrayText = (values: readonly string[]) =>
 function useMockServer() {
   const [requests, setRequests] = React.useState<readonly ServerRequest[]>([]);
   const [failNext, setFailNext] = React.useState(false);
+  const [ownerInactive, setOwnerInactive] = React.useState(false);
   const failing = React.useRef(false);
+  const inactive = React.useRef(false);
   const nextId = React.useRef(1);
   const changeFailNext = (next: boolean) => {
     failing.current = next;
     setFailNext(next);
+  };
+  // Applies from the next response, like a change saved on the server while the screen stays open.
+  const changeOwnerInactive = (next: boolean) => {
+    inactive.current = next;
+    setOwnerInactive(next);
   };
   const fetchEmployees = React.useCallback(
     (field: string, query: string, signal: AbortSignal) =>
@@ -74,7 +86,11 @@ function useMockServer() {
             if (fail) reject(new Error(`${query} 검색에 실패했습니다.`));
             else {
               const needle = query.toLocaleLowerCase();
-              resolve(employees.filter((employee) => `${employee.label} ${employee.description}`.toLocaleLowerCase().includes(needle)));
+              resolve(
+                employees
+                  .map((employee) => (inactive.current ? withInactiveOwner(employee) : employee))
+                  .filter((employee) => `${employee.label} ${employee.description}`.toLocaleLowerCase().includes(needle))
+              );
             }
           },
           query.length <= 1 ? 1200 : 400
@@ -82,7 +98,7 @@ function useMockServer() {
       }),
     []
   );
-  return { requests, failNext, changeFailNext, fetchEmployees };
+  return { requests, failNext, changeFailNext, ownerInactive, changeOwnerInactive, fetchEmployees };
 }
 
 /** The app side: requests results for each search text and applies only the latest response. */
@@ -125,10 +141,19 @@ function EmployeeFields({ fetchEmployees }: { fetchEmployees: ReturnType<typeof 
   const members = useEmployeeSearch((query, signal) => fetchEmployees("참여자", query, signal));
   const [ownerValue, setOwnerValue] = React.useState("E1025");
   const [memberValues, setMemberValues] = React.useState<string[]>(["E1021"]);
+  const [submitted, setSubmitted] = React.useState<string | null>(null);
   return (
-    <div className="site-stack">
+    <form
+      className="site-stack"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        setSubmitted(`담당자 ${JSON.stringify(data.get("owner"))} · 참여자 ${arrayText(data.getAll("members") as string[])}`);
+      }}
+    >
       <SearchSelect
         label="담당자 · 서버 검색"
+        name="owner"
         searchMode="server"
         {...owner}
         selectedOptions={savedOptions}
@@ -139,6 +164,7 @@ function EmployeeFields({ fetchEmployees }: { fetchEmployees: ReturnType<typeof 
       />
       <MultiSelect
         label="참여자 · 서버 검색"
+        name="members"
         searchable
         searchMode="server"
         {...members}
@@ -152,7 +178,15 @@ function EmployeeFields({ fetchEmployees }: { fetchEmployees: ReturnType<typeof 
       <p className="component-helper">
         value: 담당자 {JSON.stringify(ownerValue)} · 참여자 {arrayText(memberValues)}
       </p>
-    </div>
+      <div>
+        <Button type="submit" variant="outline" color="secondary">
+          제출값 확인
+        </Button>
+      </div>
+      <p className="component-helper" role="status">
+        {submitted == null ? "제출값 확인을 누르면 FormData를 표시합니다." : `마지막 제출값 · ${submitted}`}
+      </p>
+    </form>
   );
 }
 
@@ -167,6 +201,12 @@ function MockServerPanel({ server }: { server: ReturnType<typeof useMockServer> 
         checked={server.failNext}
         onChange={(event) => server.changeFailNext(event.target.checked)}
       />
+      <Checkbox
+        label="정민준 퇴사 처리"
+        description="켜고 ‘운영’을 검색한 뒤 목록을 닫고 제출값을 확인하세요. 끄고 ‘운영’을 다시 검색하면 복구됩니다."
+        checked={server.ownerInactive}
+        onChange={(event) => server.changeOwnerInactive(event.target.checked)}
+      />
       {server.requests.length === 0 ? (
         <p className="component-helper">아직 받은 요청이 없습니다.</p>
       ) : (
@@ -176,7 +216,7 @@ function MockServerPanel({ server }: { server: ReturnType<typeof useMockServer> 
               <span>
                 요청 {request.id} · {request.field} · ‘{request.query}’
               </span>
-              <Badge color={requestBadges[request.state].color}>{requestBadges[request.state].text}</Badge>
+              <Chip color={requestChips[request.state].color}>{requestChips[request.state].text}</Chip>
             </ListItem>
           ))}
         </List>
@@ -186,7 +226,7 @@ function MockServerPanel({ server }: { server: ReturnType<typeof useMockServer> 
 }
 
 const serverSearchExample = `import { useCallback, useEffect, useRef, useState } from 'react';
-import { Badge, Checkbox, List, ListItem, MultiSelect, SearchSelect, type SelectOption } from '@idenflu/idf-ui-react';
+import { Chip, Button, Checkbox, List, ListItem, MultiSelect, SearchSelect, type SelectOption } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
 type SearchStatus = 'success' | 'loading' | 'error';
@@ -209,7 +249,10 @@ const savedOptions: readonly SelectOption[] = [
   { value: 'E1025', label: '정민준' },
   { value: 'E1021', label: '김하늘' },
 ];
-const requestBadges = {
+// 퇴사한 저장 담당자를 서버가 선택할 수 없는 항목으로 반환하는 경우입니다.
+const withInactiveOwner = (employee: SelectOption): SelectOption =>
+  employee.value === 'E1025' ? { ...employee, description: 'E1025 · 운영팀 · 퇴사', disabled: true } : employee;
+const requestChips = {
   pending: { color: 'neutral', text: '응답 대기' },
   applied: { color: 'success', text: '결과 반영' },
   ignored: { color: 'warning', text: '늦은 응답 무시' },
@@ -221,11 +264,18 @@ const requestBadges = {
 function useMockServer() {
   const [requests, setRequests] = useState<readonly ServerRequest[]>([]);
   const [failNext, setFailNext] = useState(false);
+  const [ownerInactive, setOwnerInactive] = useState(false);
   const failing = useRef(false);
+  const inactive = useRef(false);
   const nextId = useRef(1);
   const changeFailNext = (next: boolean) => {
     failing.current = next;
     setFailNext(next);
+  };
+  // 화면을 연 채로 서버에 저장된 변경처럼 다음 응답부터 반영합니다.
+  const changeOwnerInactive = (next: boolean) => {
+    inactive.current = next;
+    setOwnerInactive(next);
   };
   const fetchEmployees = useCallback((field: string, query: string, signal: AbortSignal) =>
     new Promise<SelectOption[]>((resolve, reject) => {
@@ -241,11 +291,13 @@ function useMockServer() {
         const state: RequestState = signal.aborted ? 'ignored' : fail ? 'failed' : 'applied';
         setRequests(list => list.map(request => request.id === id ? { ...request, state } : request));
         if (fail) reject(new Error(query + ' 검색에 실패했습니다.'));
-        else resolve(employees.filter(employee =>
-          (employee.label + ' ' + employee.description).toLocaleLowerCase().includes(query.toLocaleLowerCase())));
+        else resolve(employees
+          .map(employee => inactive.current ? withInactiveOwner(employee) : employee)
+          .filter(employee =>
+            (employee.label + ' ' + employee.description).toLocaleLowerCase().includes(query.toLocaleLowerCase())));
       }, query.length <= 1 ? 1200 : 400);
     }), []);
-  return { requests, failNext, changeFailNext, fetchEmployees };
+  return { requests, failNext, changeFailNext, ownerInactive, changeOwnerInactive, fetchEmployees };
 }
 
 // 검색어마다 결과를 요청하고 마지막 요청의 응답만 반영합니다.
@@ -289,22 +341,32 @@ export function ServerSearchExample() {
   const members = useEmployeeSearch((query, signal) => server.fetchEmployees('참여자', query, signal));
   const [ownerValue, setOwnerValue] = useState('E1025');
   const [memberValues, setMemberValues] = useState<string[]>(['E1021']);
+  const [submitted, setSubmitted] = useState<string | null>(null);
 
-  return <div style={{ display: 'grid', gap: 16, maxWidth: 560 }}>
-    <SearchSelect label="담당자" searchMode="server" {...owner} selectedOptions={savedOptions}
+  return <form style={{ display: 'grid', gap: 16, maxWidth: 560 }} onSubmit={event => {
+    event.preventDefault();
+    // 선택할 수 없는 항목은 value에 남아 있어도 FormData에서 빠집니다.
+    const data = new FormData(event.currentTarget);
+    setSubmitted('담당자 ' + JSON.stringify(data.get('owner')) + ' · 참여자 ' + JSON.stringify(data.getAll('members')));
+  }}>
+    <SearchSelect label="담당자" name="owner" searchMode="server" {...owner} selectedOptions={savedOptions}
       value={ownerValue} onValueChange={setOwnerValue} placeholder="이름·사번·팀 검색" clearable />
-    <MultiSelect label="참여자" searchable searchMode="server" {...members} selectedOptions={savedOptions}
+    <MultiSelect label="참여자" name="members" searchable searchMode="server" {...members} selectedOptions={savedOptions}
       value={memberValues} onValueChange={setMemberValues} presentation="inline" showSelectAll clearable />
     <p style={{ margin: 0 }}>value: 담당자 {JSON.stringify(ownerValue)} · 참여자 {JSON.stringify(memberValues)}</p>
+    <div><Button type="submit" variant="outline" color="secondary">제출값 확인</Button></div>
+    <p style={{ margin: 0 }} role="status">{submitted == null ? '제출값 확인을 누르면 FormData를 표시합니다.' : '마지막 제출값 · ' + submitted}</p>
     <Checkbox label="다음 응답 실패" description="켜면 화면이 기다리는 다음 응답 하나가 실패하고 다시 꺼집니다."
       checked={server.failNext} onChange={event => server.changeFailNext(event.target.checked)} />
+    <Checkbox label="정민준 퇴사 처리" description="켜고 ‘운영’을 검색한 뒤 목록을 닫고 제출값을 확인하세요. 끄고 ‘운영’을 다시 검색하면 복구됩니다."
+      checked={server.ownerInactive} onChange={event => server.changeOwnerInactive(event.target.checked)} />
     {server.requests.length > 0 && <List aria-label="모의 서버 요청 기록">
       {server.requests.map(request => <ListItem key={request.id}>
         <span>요청 {request.id} · {request.field} · ‘{request.query}’</span>
-        <Badge color={requestBadges[request.state].color}>{requestBadges[request.state].text}</Badge>
+        <Chip color={requestChips[request.state].color}>{requestChips[request.state].text}</Chip>
       </ListItem>)}
     </List>}
-  </div>;
+  </form>;
 }`;
 
 /** Server results for the search text, out-of-order responses, failure and retry. */
@@ -315,21 +377,24 @@ export function SelectServerSearchDemo() {
       id="select-server-search"
       numbered={false}
       title="서버 검색과 다시 시도"
-      description={'searchMode="server"는 options를 거르지 않고 앱이 받아 온 결과를 그대로 표시합니다. 담당자에 사번 ‘E1022’를 입력하면 이름에 사번이 없어도 이도윤이 표시됩니다. ‘개발’을 입력하면 1.2초 걸리는 ‘개’ 응답이 0.4초 걸리는 ‘개발’ 응답보다 늦게 도착하지만 ‘개발’ 결과가 남습니다. ‘다음 응답 실패’를 켜고 검색하면 실패 안내와 다시 시도가 표시되고, 다시 시도나 Enter는 같은 검색어로 다시 요청합니다. 선택한 뒤 다른 검색어로 결과가 바뀌어도 선택한 이름·태그와 value는 유지됩니다.'}
+      description={'searchMode="server"는 앱이 전달한 결과를 그대로 표시합니다. 담당자에 ‘E1022’를 입력하면 이도윤이 표시됩니다. ‘다음 응답 실패’를 켜고 검색한 뒤 Enter를 눌러 같은 검색어로 다시 시도할 수 있습니다.'}
     >
-      <Grid columns={{ base: 1, md: 2 }} gap={24} alignItems="start">
+      <Grid container columns={{ xs: 1, md: 2 }} gap={24} alignItems="start">
         <EmployeeFields fetchEmployees={server.fetchEmployees} />
         <MockServerPanel server={server} />
       </Grid>
       <ul className="site-stack">
         <li>
-          onQueryChange는 한글 조합 중 입력을 포함해 검색어가 바뀔 때마다 호출합니다. 앱은 새 요청 전에 이전 요청을 AbortController로 취소하고, 응답을 반영하기 전에 그 요청이 취소되었는지 확인합니다. 요청 수를 줄이려고 디바운스하더라도 searchStatus는 검색어가 바뀐 즉시 loading으로 바꿔 이전 결과를 고를 수 없게 하세요.
+          ‘개발’을 입력하면 ‘개’ 응답이 늦게 도착해도 ‘개발’ 결과만 남습니다. onQueryChange는 한글 조합 중 입력을 포함해 검색어가 바뀔 때마다 호출합니다. 앱은 새 요청 전에 이전 요청을 AbortController로 취소하고, 응답을 반영하기 전에 그 요청이 취소되었는지 확인합니다. 요청 수를 줄이려고 디바운스하더라도 searchStatus는 검색어가 바뀐 즉시 loading으로 바꿔 이전 결과를 고를 수 없게 하세요.
         </li>
         <li>
           검색 중과 실패에는 목록에 상태만 표시하므로 이전 결과를 클릭·Enter·검색 결과 일괄 선택으로 확정할 수 없습니다. 성공했지만 결과가 없을 때만 ‘검색 결과가 없습니다.’를, 검색어가 비어 있으면 ‘검색어를 입력하세요.’를 표시합니다.
         </li>
         <li>
-          사용자가 고른 옵션은 결과가 바뀌어도 라벨·태그·제출값을 유지합니다. 저장된 값처럼 아직 검색하지 않은 선택값은 selectedOptions로 라벨을 전달하세요. 검색어 변경·실패·다시 시도만으로는 onValueChange를 호출하지 않습니다.
+          선택한 항목이 다른 검색 결과에 없어도 라벨·태그·제출값을 유지합니다. 저장된 값처럼 아직 검색하지 않은 선택값은 selectedOptions로 라벨을 전달하세요. 검색어 변경·실패·다시 시도만으로는 onValueChange를 호출하지 않습니다.
+        </li>
+        <li>
+          서버에서 비활성으로 확인된 항목은 value에 남고 필드 아래에 제외 안내가 표시됩니다. 해당 항목은 FormData와 필수 검증에서 빠집니다. 다른 항목을 선택하거나 서버에서 다시 활성화하면 안내가 사라집니다.
         </li>
       </ul>
       <CodeBlock code={serverSearchExample} language="tsx" copy aria-label="서버 검색 예시 코드" />

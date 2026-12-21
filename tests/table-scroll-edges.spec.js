@@ -35,6 +35,8 @@ async function mount(page,theme){
 }
 const edges = async view => view.evaluate(el=>['start','end'].map(side=>el.hasAttribute('data-scroll-'+side)));
 const shift = (view, offset)=>view.evaluate((el,x)=>el.scrollLeft=x,offset);
+// Table viewports draw a 1px frame over their edge (#117) and the shades start inside it. DataGrid has its own border: 0.
+const frameWidth = view=>view.evaluate(el=>parseFloat(getComputedStyle(el).getPropertyValue('--_table-frame-width'))||0);
 const shade = (view,pseudo)=>view.evaluate((el,pseudo)=>{
   const style=getComputedStyle(el,pseudo);
   return {left:parseFloat(style.insetInlineStart),paint:style.backgroundImage,content:style.content,
@@ -54,14 +56,32 @@ test('table and grid shades follow actual overflow, direction, resize and forced
       expect(end.events).toBe('none');
       expect(end.duration).toBe('0s');
       const width=await view.evaluate(el=>el.clientWidth);
-      expect(end.left+end.width).toBeCloseTo(width-2,0);
+      const frame=await frameWidth(view);
+      expect(frame).toBe(await view.evaluate(el=>el.matches('.idsDataGrid-scroll')) ? 0 : 1);
+      expect(end.left+end.width).toBeCloseTo(width-frame,0);
       await shift(view,direction*100);
       await expect.poll(()=>edges(view)).toEqual([true,true]);
       const start=await shade(view,'::before');
       expect(start.paint).toContain('linear-gradient');
       const sticky=await view.locator('tbody .idsDataGrid-pinned').first().evaluateAll(cells=>
         cells[0] && getComputedStyle(cells[0]).position==='sticky' ? cells[0].getBoundingClientRect().width : 0);
-      expect(start.left).toBeCloseTo(sticky||2,0);
+      expect(start.left).toBeCloseTo(Math.max(sticky,frame),0);
+      // Reserve the 2px ring only while keyboard focus is visible. The scroll
+      // position, content size and padding for keyboard targets must stay stable.
+      const metrics=()=>view.evaluate(el=>[el.scrollLeft,el.scrollWidth,el.scrollHeight,
+        getComputedStyle(el).scrollPaddingInlineStart,getComputedStyle(el).scrollPaddingInlineEnd]);
+      const before=await metrics();
+      await view.focus();
+      expect(await view.evaluate(el=>el.matches(':focus-visible'))).toBe(true);
+      const focusedEnd=await shade(view,'::after');
+      expect(focusedEnd.left+focusedEnd.width).toBeCloseTo(width-2,0);
+      expect((await shade(view,'::before')).left).toBeCloseTo(sticky||2,0);
+      expect(await metrics()).toEqual(before);
+      await view.blur();
+      const blurredEnd=await shade(view,'::after');
+      expect(blurredEnd.left+blurredEnd.width).toBeCloseTo(width-frame,0);
+      expect((await shade(view,'::before')).left).toBeCloseTo(Math.max(sticky,frame),0);
+      expect(await metrics()).toEqual(before);
       const max=await view.evaluate(el=>el.scrollWidth-el.clientWidth);
       await shift(view,direction*(max-1));
       await expect.poll(()=>edges(view)).toEqual([true,false]);

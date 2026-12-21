@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Alert, AlertDescription, AlertTitle, Badge, Button, Grid, List, ListItem, TextArea, TextField } from "@idenflu/idf-ui-react";
+import { Alert, AlertDescription, AlertTitle, Chip, Button, Grid, List, ListItem, TextArea, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../../components/Section";
 import { textValue } from "../shared";
 
@@ -126,7 +126,7 @@ function SaveServerQueue({ requests }: { requests: readonly SaveRequest[] }) {
                   </Button>
                 </span>
               ) : (
-                <Badge color={request.state === "success" ? "success" : "danger"}>{request.state === "success" ? "성공 응답 보냄" : "실패 응답 보냄"}</Badge>
+                <Chip color={request.state === "success" ? "success" : "danger"}>{request.state === "success" ? "성공 응답 보냄" : "실패 응답 보냄"}</Chip>
               )}
             </ListItem>
           ))}
@@ -147,7 +147,7 @@ export function SavePendingDemo() {
       title="저장 중 상태와 중복 제출"
       description="공지 저장을 두 번 누르거나 Enter를 연달아 눌러도 저장 요청은 한 번만 보냅니다. 저장하는 동안 입력은 읽기 전용이 되고, 모의 서버의 응답으로 실패 뒤 재시도와 늦은 응답을 확인합니다."
     >
-      <Grid columns={{ base: 1, md: 2 }} gap={24} alignItems="start">
+      <Grid container columns={{ xs: 1, md: 2 }} gap={24} alignItems="start">
         <div className="site-stack">
           <div>
             <Button size="sm" variant="outline" onClick={() => setOpen((value) => !value)}>

@@ -73,6 +73,16 @@ export const undeclaredTokens = [
   },
   {
     kind: "public",
+    reason: "Grid container widths are configurable on the app root or any subtree.",
+    names: [
+      "--grid-breakpoint-sm",
+      "--grid-breakpoint-md",
+      "--grid-breakpoint-lg",
+      "--grid-breakpoint-xl",
+    ],
+  },
+  {
+    kind: "public",
     reason: "Select icon size that apps set on a field or an area.",
     names: ["--icon-size"],
   },
@@ -100,12 +110,6 @@ export const undeclaredTokens = [
     kind: "runtime",
     reason: "DataGrid writes the measured width of its sticky start columns.",
     names: ["--_data-grid-pinned-width"],
-  },
-  {
-    kind: "runtime",
-    reason: "Grid and GridItem write each breakpoint value as an inline style.",
-    pattern:
-      /^--grid-(?:columns|row-gap|column-gap|align|justify|item-(?:column|row|align|justify))-(?:base|sm|md|lg|xl)$/,
   },
   {
     kind: "compatibility",

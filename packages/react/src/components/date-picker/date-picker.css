@@ -83,9 +83,22 @@
   }
 }
 
+/*
+ * rangeLayout. auto (no class) stacks the inputs below the widths in the
+ * container queries, stacked always uses that layout and inline never does.
+ * An inline group narrower than those widths keeps one row, so each input
+ * clips and scrolls its own value.
+ */
+.idsDatePicker-rangeStacked {
+  grid-template: var(--_range-stacked);
+  --_range-separator: none;
+  --_range-divider: inset 0 1px var(--border-subtle);
+  --_range-edge: 1px solid var(--border-subtle);
+}
+
 /* Two dates need less room than two full date and time strings. */
 @container picker-range (width < 18em) {
-  .idsDatePicker-rangeGroup {
+  .idsDatePicker-rangeGroup:not(.idsDatePicker-rangeInline) {
     grid-template: var(--_range-stacked);
     --_range-separator: none;
     --_range-divider: inset 0 1px var(--border-subtle);
@@ -94,7 +107,7 @@
 }
 
 @container picker-range (width < 27em) {
-  .idsDateTimePicker-rangeGroup {
+  .idsDateTimePicker-rangeGroup:not(.idsDatePicker-rangeInline) {
     grid-template: var(--_range-stacked);
     --_range-separator: none;
     --_range-divider: inset 0 1px var(--border-subtle);
@@ -231,7 +244,8 @@
 }
 
 .idsDatePicker-day {
-  width: min(100%, var(--control-height));
+  /* 일시 선택기처럼 열이 넓은 달력에서도 기간 배경이 이어지도록 칸을 채운다. */
+  width: 100%;
   padding: 0;
   height: var(--control-height);
   border: 0;

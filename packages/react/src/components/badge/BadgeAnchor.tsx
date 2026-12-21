@@ -1,13 +1,9 @@
 import * as React from "react";
 import { type BadgeProps } from "./Badge";
 
-export type BadgeAnchorOffset = (
-  | { top?: number; bottom?: never }
-  | { top?: never; bottom: number }
-) & (
-  | { right?: number; left?: never }
-  | { right?: never; left: number }
-);
+import { overlayPosition, type BadgeAnchorOffset } from "./offset";
+
+export type { BadgeAnchorOffset };
 
 export interface BadgeAnchorProps {
   children: React.ReactNode;
@@ -16,24 +12,20 @@ export interface BadgeAnchorProps {
   offset?: BadgeAnchorOffset;
 }
 
+/**
+ * Places a Badge element over its children. Kept for existing code: new code
+ * wraps the target in Badge itself (`<Badge count={3}>…</Badge>`,
+ * `<Badge dot={hasUnread}>…</Badge>`), which takes the same offset.
+ */
 export const BadgeAnchor = React.forwardRef<
   HTMLSpanElement,
   BadgeAnchorProps
 >(function BadgeAnchor({ children, badge, offset }, ref) {
-  const { top, right, bottom, left } = offset ?? {};
   return (
     <span ref={ref} className="idsBadgeAnchor-root">
       {children}
       {badge && (
-        <span
-          className="idsBadgeAnchor-overlay"
-          style={{
-            top: bottom === undefined ? (top ?? 0) : undefined,
-            bottom,
-            right: left === undefined ? (right ?? 0) : undefined,
-            left,
-          }}
-        >
+        <span className="idsBadgeAnchor-overlay" style={overlayPosition(offset)}>
           {badge}
         </span>
       )}

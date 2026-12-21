@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Badge, Icon, type BadgeProps } from "@idenflu/idf-ui-react";
+import { Chip, type ChipProps } from "@idenflu/idf-ui-react";
 import {
   CircleDashedIcon,
   CircleDotIcon,
@@ -87,22 +87,28 @@ export const statusDefinitions = {
 } as const;
 export type DemoStatus = keyof typeof statusDefinitions;
 
-type StatusBadgeProps = Omit<Extract<BadgeProps, { dot?: false }>, "color"> & {
+type StatusChipProps = {
   status: DemoStatus;
+  /** Appearance only. Omitted, the read-only chip uses soft. */
+  variant?: ChipProps["variant"];
+  /** Inherits the surrounding data-size when omitted. */
+  size?: ChipProps["size"];
+  className?: string;
+  children?: React.ReactNode;
 };
 
-export function StatusBadge({
+/** Read-only status: a span that takes no focus and announces only its label. */
+export function StatusChip({
   status,
-  variant = "default",
   children,
   ...props
-}: StatusBadgeProps) {
+}: StatusChipProps) {
   const definition = statusDefinitions[status];
   return (
-    <Badge {...props} color={definition.color} variant={variant}>
+    <Chip {...props} color={definition.color}>
       {definition.icon}
       {children ?? definition.label}
-    </Badge>
+    </Chip>
   );
 }
 
@@ -114,20 +120,20 @@ export const projectStatusDefinitions = {
   보류: "paused",
   지연: "warning",
 } as const;
-export function ProjectStatusBadge({
+export function ProjectStatusChip({
   value,
   size,
 }: {
   value: string;
-  size?: BadgeProps["size"];
+  size?: ChipProps["size"];
 }) {
   const status =
     projectStatusDefinitions[value as keyof typeof projectStatusDefinitions];
   return status ? (
-    <StatusBadge status={status} size={size}>
+    <StatusChip status={status} size={size}>
       {value}
-    </StatusBadge>
+    </StatusChip>
   ) : (
-    <Badge size={size}>{value}</Badge>
+    <Chip size={size}>{value}</Chip>
   );
 }

@@ -18,7 +18,7 @@
     "title": "Customization",
     "group": "Getting started",
     "description": "공통 스타일에서 개별 요소까지 스타일을 적용할 범위와 우선순위를 정합니다.",
-    "searchTerms": "스타일 오버라이드 재정의 커스터마이징 사용자 정의 브랜드 테마 덮어쓰기 CSS variables className classNames override"
+    "searchTerms": "스타일 오버라이드 재정의 커스터마이징 사용자 정의 브랜드 테마 덮어쓰기 CSS variables className classNames override 분기점 breakpoint"
   },
   {
     "route": "foundations/colors",
@@ -108,8 +108,8 @@
     "route": "components/badge",
     "title": "Badge",
     "group": "Components",
-    "description": "상태, 카테고리, 알림 개수와 새 알림 유무를 짧게 표시합니다.",
-    "searchTerms": "상태 카테고리 배지 알림 개수 점 badge badgeanchor"
+    "description": "아이콘이나 아바타 위에 알림 개수와 새 알림 유무를 겹쳐 표시합니다.",
+    "searchTerms": "배지 알림 개수 점 카운트 상태 카테고리 badge badgeanchor count dot"
   },
   {
     "route": "components/box",
@@ -150,8 +150,8 @@
     "route": "components/chips",
     "title": "Chips",
     "group": "Components",
-    "description": "분류와 상태를 표시하거나 필터를 선택합니다.",
-    "searchTerms": "칩 태그 필터 표시 라운드 둥근 색상 세컨드리 chip tag secondary"
+    "description": "상태와 분류를 표시하거나 필터를 선택하고 선택값을 삭제합니다.",
+    "searchTerms": "칩 태그 필터 표시 상태 분류 읽기 전용 외형 라운드 둥근 색상 세컨드리 chip tag secondary soft outline fill status"
   },
   {
     "route": "components/code-block",
@@ -159,6 +159,13 @@
     "group": "Components",
     "description": "언어에 맞춰 구문을 강조하고, JSON과 XML의 들여쓰기를 정리하거나 표시된 코드를 복사합니다.",
     "searchTerms": "코드 블록 본문 포맷팅 들여쓰기 구문 강조 하이라이트 code block json xml pretty print syntax highlighting"
+  },
+  {
+    "route": "components/command-palette",
+    "title": "CommandPalette",
+    "group": "Components",
+    "description": "프로젝트와 작업을 한곳에서 검색하고 키보드로 선택해 실행합니다.",
+    "searchTerms": "명령 팔레트 커맨드 팔레트 빠른 검색 통합 검색 작업 실행 단축키 command palette CommandPalette CommandPaletteItem"
   },
   {
     "route": "components/data-grid",
@@ -228,7 +235,7 @@
     "title": "Grid",
     "group": "Components",
     "description": "열 수와 간격, 항목 병합으로 반응형 콘텐츠를 배치합니다.",
-    "searchTerms": "그리드 레이아웃 배치 반응형 열 행 간격 정렬 병합 GridItem columns gap colSpan rowSpan"
+    "searchTerms": "그리드 레이아웃 배치 반응형 열 행 간격 정렬 병합 컨테이너 너비 container columns size gap rowSpan 여백"
   },
   {
     "route": "components/icon-button",
@@ -306,6 +313,13 @@
     "group": "Components",
     "description": "완료 시점을 알 수 없는 작업이 진행 중임을 표시합니다.",
     "searchTerms": "로딩 스피너 spinner"
+  },
+  {
+    "route": "components/splitter",
+    "title": "Splitter",
+    "group": "Components",
+    "description": "가운데 손잡이를 끌거나 키보드로 좌우 패널의 너비를 조절합니다.",
+    "searchTerms": "스플리터 패널 너비 조절 분할 창 분할선 드래그 리사이즈 Splitter resize separator"
   },
   {
     "route": "components/stepper",

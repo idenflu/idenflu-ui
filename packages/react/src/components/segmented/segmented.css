@@ -93,6 +93,32 @@
     }
   }
 
+  /*
+   * Forced colors drop the selected fill and its accent edge, which would leave the selected
+   * item looking like the others once focus leaves. It takes the system selection colors like a
+   * pressed Button, also while hovered or pressed, and its focus ring sits outside the fill. A
+   * focused item that is not selected keeps the inset Highlight ring on the canvas.
+   */
+  @media (forced-colors: active) {
+    &[aria-pressed="true"]:not(:disabled),
+    &[aria-pressed="true"]:not(:disabled):is(:hover, :active) {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+      box-shadow: none;
+    }
+
+    &[aria-pressed="true"]:focus-visible {
+      outline-offset: 1px;
+    }
+
+    /* A disabled selected item replaces the dropped currentColor edge with a GrayText outline. */
+    &[aria-pressed="true"]:disabled {
+      outline: 1px solid GrayText;
+      outline-offset: -1px;
+    }
+  }
+
   & .idsIcon-root {
     width: var(--segmented-icon-size);
     height: var(--segmented-icon-size);

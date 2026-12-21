@@ -4,6 +4,7 @@ import { DatePickerAPIReference } from "./api-reference";
 import { TemporalFieldFormExample } from "../../../temporal-field-form-example";
 import { DateBindingExample } from "./binding-example";
 import { DatePickerVariantDemo } from "./variant-demo";
+import { DateRangeLayoutDemo } from "./range-layout-demo";
 import { DatePickerLocaleDemo } from "./locale-demo";
 import { DateJumpDemo } from "./jump-demo";
 import { DateRangePresetsDemo } from "./range-presets-demo";
@@ -20,7 +21,8 @@ export function DateDemos() {
         description="직접 입력하거나 달력에서 선택합니다. 숫자 8자리 입력도 날짜 형식으로 정리합니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -57,7 +59,8 @@ export function DateDemos() {
         description="달력에서 시작일과 종료일을 차례로 선택하고, 입력으로 수정할 수도 있습니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -86,7 +89,8 @@ export function DateDemos() {
       <DateRangePresetsDemo />
       <Section title="입력 상태">
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -117,7 +121,8 @@ export function DateDemos() {
       </Section>
       <Section title="사이즈">
         <Grid
-          columns={{ base: 1, sm: 3 }}
+          container
+          columns={{ xs: 1, md: 3 }}
           gap={24}
           alignItems="start"
           className="site-size-grid"
@@ -131,7 +136,8 @@ export function DateDemos() {
           ))}
         </Grid>
         <Grid
-          columns={{ base: 1, sm: 3 }}
+          container
+          columns={{ xs: 1, md: 3 }}
           gap={24}
           alignItems="start"
           className="site-size-grid"
@@ -157,6 +163,8 @@ export function DateDemos() {
         />
       </Section>
       <DatePickerVariantDemo />
+      {/* Unnumbered so the generated addresses of the following sections stay the same. */}
+      <DateRangeLayoutDemo />
       <Section
         id="date-binding"
         title="값 바인딩과 폼 제출"
@@ -175,6 +183,7 @@ export function DateDemos() {
         <ul className="site-stack">
           <li>DatePicker는 마감일·생년월일처럼 날짜 하나를 입력할 때 사용합니다.</li>
           <li>DateRangePicker는 조회 기간·휴가 기간처럼 시작일과 종료일을 함께 입력할 때 사용합니다. 폼에는 시작·종료 값을 각각 제출합니다.</li>
+          <li>DateRangePicker는 필드 폭이 18em보다 좁으면 두 줄로 바뀝니다. 조회 행처럼 높이가 일정해야 하면 rangeLayout="inline"과 18em 이상의 폭을, 항상 두 줄이어야 하면 rangeLayout="stacked"를 지정합니다.</li>
           <li>회의·예약처럼 같은 날짜 안에서도 시각이 의미를 가지면 DateTimePicker나 DateTimeRangePicker를 사용합니다.</li>
           <li>알림 시간·운영 시작 시간처럼 날짜와 관계없이 반복되는 시각에는 TimePicker를 사용합니다.</li>
         </ul>

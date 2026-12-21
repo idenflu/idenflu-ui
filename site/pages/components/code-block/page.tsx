@@ -68,6 +68,7 @@ export function CodeBlockDemos() {
     <Section id="code-block-usage-guide" numbered={false} title="사용 기준"
       description="사용자가 읽거나 복사할 코드와 구조화된 데이터를 표시할 때 CodeBlock을 사용합니다.">
       <ul>
+        <li><code>filename</code>에 파일명을 지정하면 머리글에 표시합니다. 파일명을 생략하면 언어 이름이 표시됩니다.</li>
         <li>문장 안의 짧은 이름이나 값은 <code>code</code> 요소로 표시합니다.</li>
         <li>사용자가 수정할 값은 TextArea로 입력받습니다. CodeBlock은 읽기 전용입니다.</li>
         <li>사용자가 붙여 넣어 쓸 코드에만 <code>copy</code>를 지정합니다.</li>

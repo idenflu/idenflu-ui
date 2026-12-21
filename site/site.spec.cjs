@@ -361,7 +361,21 @@ test('table rows highlight only in interactive tables and selection marks the ch
   await page.goto('/index.html#/components/table');
   const transparent = 'rgba(0, 0, 0, 0)';
   const projects = page.getByRole('region', { name: '프로젝트 목록', exact: true });
-  await expect(projects.locator('thead th').first()).toHaveCSS('background-color', transparent);
+  // #117: column headers use the --surface background and --text color of the current theme.
+  const headerTokens = await projects.evaluate(region => {
+    const probe = document.createElement('span');
+    region.append(probe);
+    const resolved = ['surface', 'text'].map(name => {
+      probe.style.color = `var(--${name})`;
+      return getComputedStyle(probe).color;
+    });
+    probe.remove();
+    return resolved;
+  });
+  expect(headerTokens).not.toContain(transparent);
+  const columnHeader = projects.locator('thead th').first();
+  await expect(columnHeader).toHaveCSS('background-color', headerTokens[0]);
+  await expect(columnHeader).toHaveCSS('color', headerTokens[1]);
   const files = page.getByRole('region', { name: '공유 파일 목록', exact: true });
   const section = page.locator('.idenflu-ui-section').filter({ has: files });
   const rows = files.locator('tbody tr');

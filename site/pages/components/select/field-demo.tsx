@@ -91,7 +91,7 @@ export function SelectFieldDemo() {
       setTeam(''); setApprovalTeam(''); setSelectedTeams([]); setErrors({}); setResult('');
       teamRef.current?.focus();
     }}>
-      <Grid columns={{base:1,sm:3}} gap={24} alignItems="start" className="site-field-grid">
+      <Grid container columns={{xs:1,md:3}} gap={24} alignItems="start" className="site-field-grid">
         <Select ref={teamRef} label="검증 담당 팀" name="team" required options={teams} value={team} onValueChange={value => { setTeam(value); clearError('team'); }} helperText="프로젝트를 담당할 팀입니다." error={errors.team} aria-describedby={noteId} />
         <SearchSelect ref={approvalRef} label="검증 승인 팀" name="approvalTeam" required options={teams} value={approvalTeam} onValueChange={value => { setApprovalTeam(value); clearError('approvalTeam'); }} helperText="팀 이름으로 검색할 수 있습니다." error={errors.approvalTeam} aria-describedby={noteId} />
         <MultiSelect ref={teamsRef} label="검증 참여 팀" name="teams" required options={teams} value={selectedTeams} onValueChange={value => { setSelectedTeams(value); clearError('teams'); }} presentation="inline" clearable helperText="참여할 팀을 하나 이상 선택하세요." error={errors.teams} aria-describedby={noteId} />

@@ -8,7 +8,7 @@ const candidates = [
   ['1차', 'MasterDetail', 'MasterDetailPage / RoleManagementPage', '목록·상세 슬롯, 남은 높이 채움과 각 영역 스크롤', '항목 데이터·선택·미저장 변경 정책은 호출 화면에서 관리'],
   ['2차', 'WorkspaceShell', 'SidebarLayoutSample / SidebarNavigation', '사이드바·탑바·콘텐츠 슬롯과 모바일 탐색 전환', '메뉴 정의·인증·브라우저 라우팅과 분리'],
   ['2차', 'WorkspaceTabs', 'WorkspaceTabsToolbar / Tabs 조합', '열린 탭 탐색·스크롤·닫기·목록 메뉴', '탭 저장·URL·닫기 전 확인은 호출 앱과 연결'],
-  ['2차', 'CommandPalette', '빠른 검색 Dialog', '검색 입력·그룹별 결과·선택·빈 결과 표시', '메뉴·프로젝트 검색 데이터와 이동 동작은 외부에서 제공'],
+  ['공개', 'CommandPalette', '빠른 검색 Dialog', '검색 입력·그룹별 결과·선택·빈 결과 표시', '메뉴·프로젝트 검색 데이터와 이동 동작은 외부에서 제공'],
   ['2차', 'NotificationList', '업무 알림 Popover', '아이콘·제목·본문·시간·읽음 표시의 행 구성', '알림 조회·읽음 저장·시간 계산과 이동은 외부에서 제공'],
   ['3차', 'SaveBar / FormActions', '역할 상세 하단 / 폼 패턴', '변경 요약·취소·저장·처리 중 상태의 배치', '검증·저장·실패·미저장 변경 상태는 호출 화면에서 관리'],
 ] as const;
@@ -16,10 +16,11 @@ const candidates = [
 const links: Partial<Record<(typeof candidates)[number][1], string>> = {
   PageHeader: '#/patterns/page-header',
   FilterBar: '#/components/filter-bar',
+  CommandPalette: '#/components/command-palette',
 };
 
 export function LayoutReuseCandidates() {
-  return <Section id="layout-reuse-candidates" title="재사용 후보" description="PageHeader는 프로젝트에서 정의하는 제목 영역 패턴이고, FilterBar는 패키지 컴포넌트로 제공합니다. 나머지는 현재 업무 샘플에서 추출을 검토할 후보입니다.">
+  return <Section id="layout-reuse-candidates" title="재사용 후보" description="PageHeader는 프로젝트에서 정의하는 제목 영역 패턴이고, FilterBar와 CommandPalette는 패키지 컴포넌트로 제공합니다. 나머지는 현재 업무 샘플에서 추출을 검토할 후보입니다.">
     <TableContainer label="업무 화면 재사용 후보">
       <Table size="sm">
         <TableHeader><TableRow><TableHeaderCell scope="col" style={{whiteSpace:'nowrap'}}>우선</TableHeaderCell><TableHeaderCell scope="col">후보</TableHeaderCell><TableHeaderCell scope="col">현재 구현</TableHeaderCell><TableHeaderCell scope="col">추출 범위</TableHeaderCell><TableHeaderCell scope="col">적용·분리 기준</TableHeaderCell></TableRow></TableHeader>

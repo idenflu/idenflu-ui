@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { CodeBlock, DataGrid, Select, type DataGridColumn, type DataGridFilters } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
-import {ProjectStatusBadge} from '../../../status-definitions';
+import {ProjectStatusChip} from '../../../status-definitions';
 
 type Task = {id:string; name:string; team:string; status:string; hours:number};
 const rows:Task[] = [
@@ -18,7 +18,7 @@ const columns:DataGridColumn<Task>[] = [
     filterOptions:['프로덕트 디자인','개발','기획'].map(value=>({value,label:value}))},
   {id:'status',header:'상태',accessor:row=>row.status,width:160,filter:'multi-select',
     filterOptions:['진행 중','검토 중','준비 중','완료'].map(value=>({value,label:value})),
-    cell:row=><ProjectStatusBadge value={row.status} />},
+    cell:row=><ProjectStatusChip value={row.status} />},
   {id:'hours',header:'예상 시간',accessor:row=>row.hours,width:160,filter:'number',align:'end'},
 ];
 

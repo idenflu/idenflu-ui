@@ -6,6 +6,7 @@ import { IconExpansionDemos } from "./expansion-demos";
 import { StatusIconDemos } from "./status-demos";
 import { AccessIconDemos } from "./access-demos";
 import { FacilityLogisticsIconDemos } from "./facility-logistics-demos";
+import { FillIconDemos } from "./fill-demos";
 
 export function IconDemos() {
   const [message, setMessage] = React.useState("");
@@ -17,7 +18,8 @@ export function IconDemos() {
         description="아이콘은 텍스트의 의미를 보조하고, 아이콘만 있는 버튼에는 접근 가능한 이름을 제공합니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -79,13 +81,13 @@ export function IconDemos() {
           </div>
           <div className="site-example">
             <h3 className="site-example-title">선택 상태</h3>
-            {/* A toggle keeps its label; aria-pressed and the filled style show the state. */}
+            {/* A toggle keeps its label; aria-pressed, the filled button and the Fill icon show the state. */}
             <Button
               variant={bookmarked ? "default" : "outline"}
               aria-pressed={bookmarked}
               onClick={() => setBookmarked((value) => !value)}
             >
-              <Icon name="bookmark" />
+              <Icon name="bookmark" variant={bookmarked ? "fill" : "outline"} />
               북마크
             </Button>
           </div>
@@ -107,6 +109,7 @@ export function IconDemos() {
           </span>
         </div>
       </Section>
+      <FillIconDemos />
       <FacilityLogisticsIconDemos />
       <IconExpansionDemos />
       <StatusIconDemos />

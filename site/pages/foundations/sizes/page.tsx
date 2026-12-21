@@ -176,7 +176,8 @@ export function SizeDemos() {
         description="버튼·입력·선택 컨트롤의 크기를 함께 맞춰 비교해보세요. 설명의 높이와 패딩은 현재 화면 조정 값입니다."
       >
         <Grid
-          columns={{ base: 1, sm: 3 }}
+          container
+          columns={{ xs: 1, md: 3 }}
           gap={24}
           alignItems="start"
           className="site-size-grid"

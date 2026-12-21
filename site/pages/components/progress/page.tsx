@@ -131,7 +131,8 @@ export function ProgressDemos() {
         description="같은 크기의 예시에서 상태를 비교합니다. 색상과 함께 현재 상황을 문구로 설명합니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -179,7 +180,8 @@ export function ProgressDemos() {
         description={'color를 생략하면 Info 상태색으로 채워 앱이 브랜드 색을 바꿔도 진행 표시의 색이 유지됩니다. 브랜드를 강조할 진행 표시에만 color="primary"를 지정합니다.'}
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"
@@ -253,7 +255,8 @@ export function ProgressDemos() {
         description="단계 수를 보여줄 때는 분할형, 작은 영역에 비율을 보여줄 때는 원형을 사용합니다."
       >
         <Grid
-          columns={{ base: 1, sm: 2 }}
+          container
+          columns={{ xs: 1, sm: 2 }}
           rowGap={24}
           columnGap={32}
           alignItems="start"

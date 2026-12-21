@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Badge, Button, CodeBlock, Grid, List, ListItem } from "@idenflu/idf-ui-react";
+import { Chip, Button, CodeBlock, Grid, List, ListItem } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 
 type Team = "디자인" | "개발" | "운영";
@@ -145,7 +145,7 @@ function MockServerQueue({ requests }: { requests: readonly ServerRequest[] }) {
                   </Button>
                 </span>
               ) : (
-                <Badge color={request.state === "success" ? "success" : "danger"}>{request.state === "success" ? "성공 응답 보냄" : "실패 응답 보냄"}</Badge>
+                <Chip color={request.state === "success" ? "success" : "danger"}>{request.state === "success" ? "성공 응답 보냄" : "실패 응답 보냄"}</Chip>
               )}
             </ListItem>
           ))}
@@ -156,7 +156,7 @@ function MockServerQueue({ requests }: { requests: readonly ServerRequest[] }) {
 }
 
 const latestRequestExample = `import { useCallback, useEffect, useRef, useState } from 'react';
-import { Badge, Button, List, ListItem } from '@idenflu/idf-ui-react';
+import { Chip, Button, List, ListItem } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
 type Team = '디자인' | '개발' | '운영';
@@ -272,9 +272,9 @@ export function LatestRequestExample() {
               <Button size="sm" variant="outline" color="danger" aria-label={\`요청 \${request.id} 실패 응답\`}
                 onClick={() => answer(request, false)}>실패 응답</Button>
             </span>
-          : <Badge color={request.state === 'success' ? 'success' : 'danger'}>
+          : <Chip color={request.state === 'success' ? 'success' : 'danger'}>
               {request.state === 'success' ? '성공 응답 보냄' : '실패 응답 보냄'}
-            </Badge>}
+            </Chip>}
       </ListItem>)}
     </List>}
   </div>;
@@ -291,7 +291,7 @@ export function LatestRequestDemo() {
       title="겹친 조회와 늦은 응답"
       description="팀 버튼을 연달아 눌러 조회를 겹친 뒤 모의 서버에서 응답 순서와 결과를 정합니다. 화면에는 마지막으로 요청한 조회만 반영하고, 초기화하거나 화면을 닫은 뒤 도착한 응답은 버립니다."
     >
-      <Grid columns={{ base: 1, md: 2 }} gap={24} alignItems="start">
+      <Grid container columns={{ xs: 1, md: 2 }} gap={24} alignItems="start">
         <div className="site-stack">
           <div>
             <Button size="sm" variant="outline" onClick={() => setOpen((value) => !value)}>
