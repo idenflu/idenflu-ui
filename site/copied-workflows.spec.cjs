@@ -2,6 +2,8 @@ const { test, expect } = require('@playwright/test');
 const { buildSync } = require('../packages/react/node_modules/esbuild');
 const { resolve } = require('node:path');
 
+const { expectManyBoundaries, expectManySearchAndReset, expectDefaultRootFontSize, resizeBar } = require('./tests/filter-bar-layout.cjs');
+
 const pkg = resolve(__dirname, '../packages/react');
 
 // The app gets the clipboard contents and the installed stylesheet, no site styles.
@@ -83,6 +85,12 @@ test('six copied FilterBar demos are self-contained', {tag:['@mobile','@theme']}
       if (key === 'period') await expect(page.getByRole('list')).toContainText('2026-07-01 ~ 2026-12-31');
       if (key === 'many') {
         await expect(page.locator('output')).toContainText('결과 4건');
+        expect(code).not.toMatch(/<style\b|@container|grid-template-columns/);
+        await expectDefaultRootFontSize(page);
+        const form = page.getByRole('search');
+        await expectManyBoundaries(form, 'copied example');
+        await resizeBar(form, '320px');
+        await expectManySearchAndReset(page, form, page.locator('output'), 1, 'copied example');
         // Without normalize.css the inline status control keeps the input height inside its field.
         for (const width of [288, 640, 764]) {
           await page.getByRole('search').evaluate((form, value) => { form.style.width = value + 'px'; }, width);

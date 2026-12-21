@@ -1,6 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from 'react';
-import { Alert, Chip, Button, Card, CardTitle, CardDescription, CodeBlock, Grid, GridItem, Icon, Progress, Select, TextArea, TextField } from '@idenflu/idf-ui-react';
+import { Alert, Box, Chip, Button, Card, CardTitle, CardDescription, CodeBlock, Grid, GridItem, Icon, Progress, Select, TextArea, TextField } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 import { APIReference } from './api-reference';
 
@@ -21,6 +21,36 @@ function ResponsiveCards() {
     </Grid>
     <p className="site-caption"><code>{'columns={{ base:1, sm:2, lg:3 }}'}</code> · <code>{'gap={16}'}</code>: 16px 간격</p>
     <CodeBlock code={responsiveCode} language="tsx" copy aria-label="반응형 카드 배치 코드" />
+  </Section>;
+}
+
+// Each option only caps the Grid's width; the columns shown still follow its measured width.
+const containerWidths = [
+  {value:'320px', label:'최대 320px'},
+  {value:'416px', label:'최대 416px'},
+  {value:'640px', label:'최대 640px'},
+  {value:'100%', label:'제한 없음'},
+];
+const containerCells = ['프로젝트명', '담당 팀', '상태', '담당자'];
+
+function ContainerCell({children}: {children: React.ReactNode}) {
+  return <Box padding="var(--space-03)" border="1px solid var(--border-subtle)" backgroundColor="var(--surface)">{children}</Box>;
+}
+
+function ContainerColumnsGrid() {
+  const [width, setWidth] = React.useState('100%');
+  const cells = <>
+    {containerCells.map(label => <ContainerCell key={label}>{label}</ContainerCell>)}
+    <GridItem colSpan={2}><ContainerCell>기간 · colSpan 2</ContainerCell></GridItem>
+  </>;
+  return <Section id="grid-container-columns" title="Grid 너비에 따른 열 수" description="containerColumns는 화면이 아닌 Grid 자신의 너비로 열 수를 정합니다. 두 Grid의 최대 너비를 함께 바꿔 비교하세요. 위 Grid는 자신의 너비가 26rem 미만이면 1열, 40rem 미만이면 2열, 그 이상이면 3열이고, columns를 쓴 아래 Grid는 화면 너비만 따릅니다.">
+    <Box maxWidth={280}><Select label="Grid 최대 너비" value={width} onValueChange={setWidth} options={containerWidths} /></Box>
+    <h3 className="site-example-title">containerColumns · Grid 너비 기준</h3>
+    <Grid id="grid-container-own" containerColumns={{base:1, '26rem':2, '40rem':3}} gap="var(--space-03)" maxWidth={width}>{cells}</Grid>
+    <h3 className="site-example-title">columns · 화면 너비 기준</h3>
+    <Grid id="grid-container-viewport" columns={{base:1, sm:2, md:3}} gap="var(--space-03)" maxWidth={width}>{cells}</Grid>
+    <p className="site-caption">최대 너비는 상한일 뿐이므로 문서 영역이 더 좁으면 Grid도 그만큼 좁아지고 열 수가 줄어듭니다. rem은 문서 루트 글꼴 크기를 따르며 16px일 때 26rem은 416px, 40rem은 640px입니다. <code>{'colSpan={2}'}</code>인 기간은 1열에서 한 칸, 2·3열에서 두 칸을 차지합니다.</p>
+    <CodeBlock code={containerCode} language="tsx" copy aria-label="Grid 너비에 따른 열 수 코드" />
   </Section>;
 }
 
@@ -87,7 +117,7 @@ function DashboardGrid() {
 }
 
 export function GridDemos() {
-  return <><ResponsiveCards /><FormGrid /><SpacingGrid /><DashboardGrid />
+  return <><ResponsiveCards /><ContainerColumnsGrid /><FormGrid /><SpacingGrid /><DashboardGrid />
     <Section id="grid-reference" title="사용 기준" description="Grid는 콘텐츠 배치, GridItem은 개별 항목의 병합과 정렬을 담당합니다. div의 일반 HTML 속성·className·style·ref를 전달하며 별도 ARIA 역할을 부여하지 않습니다.">
       <p className="site-caption">문서 순서와 키보드 탐색 순서를 같은 흐름으로 유지하세요. 시각적 배치를 위해 항목의 순서를 바꾸지 않습니다. Grid는 role="grid"나 방향키 이동을 추가하지 않습니다. 내용이 길면 줄바꿈·말줄임 또는 해당 영역의 스크롤 정책을 함께 지정하세요. 검색·정렬·선택 등 표 기능이 필요한 경우 DataGrid를 사용합니다.</p>
     </Section>
@@ -155,6 +185,33 @@ const responsiveCode = `import { Chip, Card, CardDescription, CardTitle, Grid, P
     <Progress value={100} max={100} aria-label="서비스 운영 진행률" />
   </Card>
 </Grid>`;
+
+const containerCode = `import { Grid, GridItem } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
+
+export function GridWidthExample() {
+  return <>
+    {/* Grid 자신의 너비 기준: 화면이 넓어도 Grid가 26rem보다 좁으면 1열입니다. */}
+    <h3>containerColumns · Grid 너비 기준</h3>
+    <Grid containerColumns={{ base: 1, '26rem': 2, '40rem': 3 }} gap="var(--space-03)">
+      <div>프로젝트명</div>
+      <div>담당 팀</div>
+      <div>상태</div>
+      <div>담당자</div>
+      <GridItem colSpan={2}>기간</GridItem>
+    </Grid>
+
+    {/* 화면 너비 기준: sm 600px, md 900px부터 열 수가 바뀝니다. */}
+    <h3>columns · 화면 너비 기준</h3>
+    <Grid columns={{ base: 1, sm: 2, md: 3 }} gap="var(--space-03)">
+      <div>프로젝트명</div>
+      <div>담당 팀</div>
+      <div>상태</div>
+      <div>담당자</div>
+      <GridItem colSpan={2}>기간</GridItem>
+    </Grid>
+  </>;
+}`;
 
 const spacingCode = `import { Grid } from "@idenflu/idf-ui-react";
 

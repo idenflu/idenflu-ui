@@ -235,7 +235,7 @@
     "title": "Grid",
     "group": "Components",
     "description": "열 수와 간격, 항목 병합으로 반응형 콘텐츠를 배치합니다.",
-    "searchTerms": "그리드 레이아웃 배치 반응형 열 행 간격 정렬 병합 GridItem columns gap colSpan rowSpan"
+    "searchTerms": "그리드 레이아웃 배치 반응형 열 행 간격 정렬 병합 컨테이너 너비 GridItem columns containerColumns gap colSpan rowSpan"
   },
   {
     "route": "components/icon-button",

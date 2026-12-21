@@ -41,7 +41,7 @@ export function ProjectFilterDemos() {
       <Section
         id="filter-bar-many"
         title="필드가 많은 조회"
-        description="너비에 따라 필드를 1~3열로 배치합니다. 두 열 이상일 때는 기간을 두 칸에 걸쳐 표시합니다. 조회하면 직접 지정한 조건만 표시됩니다."
+        description="필드를 Grid에 담고 containerColumns로 열 수를 정합니다. Grid 너비가 26rem 미만이면 1열, 40rem 미만이면 2열, 그 이상이면 3열입니다. 기간은 GridItem의 colSpan으로 2·3열에서 두 칸을 차지합니다. 레이아웃 CSS는 따로 작성하지 않습니다. 조회하면 직접 지정한 조건만 표시됩니다."
       >
         <ManyFieldsExample />
         <CodeBlock language="tsx" copy maxHeight={320}

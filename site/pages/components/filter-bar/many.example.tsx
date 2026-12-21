@@ -1,6 +1,6 @@
 import * as React from "react";
 import {
-  Button, DateRangePicker, FilterBar, MultiSelect, Select, TextField,
+  Box, Button, DateRangePicker, FilterBar, Grid, GridItem, MultiSelect, Select, TextField,
   type DateRangeValue, type FilterBarFilter,
 } from "@idenflu/idf-ui-react";
 
@@ -44,48 +44,38 @@ export function ManyFieldsExample() {
   const rows = applied ? search(applied) : [];
   return (
     <>
-      {/* The bar's own width picks 1, 2 or 3 columns, so the fields line up on every row. */}
-      <style>{`
-        .projectFilters { container-type: inline-size; color: var(--text); background: var(--canvas); }
-        .projectFields {
-          display: grid;
-          flex: 1 1 100%;
-          grid-template-columns: minmax(0, 1fr);
-          gap: var(--space-03);
-        }
-        @container (min-width: 26rem) {
-          .projectFields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-          .projectDates { grid-column: span 2; }
-        }
-        @container (min-width: 40rem) {
-          .projectFields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        }
-      `}</style>
-      <FilterBar className="projectFilters" label="프로젝트 상세 조회"
-        onSubmit={() => setApplied({ ...fields, name: fields.name.trim(), owner: fields.owner.trim() })}
-        filters={applied ? summary(applied) : []} filtersLabel="적용된 조건"
-        actions={<>
-          <Button variant="outline" onClick={() => {
-            setFields(initial);
-            setApplied(null);
-          }}>초기화</Button>
-          <Button type="submit">조회</Button>
-        </>}
-      >
-        <div className="projectFields">
-          <TextField label="프로젝트명" type="search" value={fields.name}
-            onChange={(e) => setFields({ ...fields, name: e.target.value })} />
-          <Select label="담당 팀" options={options(["전체", "디자인", "개발"])}
-            value={fields.team} onValueChange={(team) => setFields({ ...fields, team })} />
-          <MultiSelect label="상태" options={options(["준비 중", "진행 중", "완료"])}
-            placeholder="전체 상태" presentation="inline" clearable={fields.states.length > 0}
-            value={fields.states} onValueChange={(states) => setFields({ ...fields, states })} />
-          <TextField label="담당자" value={fields.owner}
-            onChange={(e) => setFields({ ...fields, owner: e.target.value })} />
-          <DateRangePicker label="기간" className="projectDates" value={fields.dates}
-            onValueChange={(dates) => setFields({ ...fields, dates })} />
-        </div>
-      </FilterBar>
+      {/* Box only gives the bar the theme's text and canvas colors; it adds no layout. */}
+      <Box color="var(--text)" backgroundColor="var(--canvas)">
+        <FilterBar label="프로젝트 상세 조회"
+          onSubmit={() => setApplied({ ...fields, name: fields.name.trim(), owner: fields.owner.trim() })}
+          filters={applied ? summary(applied) : []} filtersLabel="적용된 조건"
+          actions={<>
+            <Button variant="outline" onClick={() => {
+              setFields(initial);
+              setApplied(null);
+            }}>초기화</Button>
+            <Button type="submit">조회</Button>
+          </>}
+        >
+          {/* The Grid's own width picks 1, 2 or 3 columns. flex gives it a whole line of the bar. */}
+          <Grid containerColumns={{ base: 1, "26rem": 2, "40rem": 3 }} gap="var(--space-03)" flex="1 1 100%">
+            <TextField label="프로젝트명" type="search" value={fields.name}
+              onChange={(e) => setFields({ ...fields, name: e.target.value })} />
+            <Select label="담당 팀" options={options(["전체", "디자인", "개발"])}
+              value={fields.team} onValueChange={(team) => setFields({ ...fields, team })} />
+            <MultiSelect label="상태" options={options(["준비 중", "진행 중", "완료"])}
+              placeholder="전체 상태" presentation="inline" clearable={fields.states.length > 0}
+              value={fields.states} onValueChange={(states) => setFields({ ...fields, states })} />
+            <TextField label="담당자" value={fields.owner}
+              onChange={(e) => setFields({ ...fields, owner: e.target.value })} />
+            {/* The period takes two cells in two or three columns and one cell in a single column. */}
+            <GridItem colSpan={2}>
+              <DateRangePicker label="기간" value={fields.dates}
+                onValueChange={(dates) => setFields({ ...fields, dates })} />
+            </GridItem>
+          </Grid>
+        </FilterBar>
+      </Box>
       <output>
         {applied && `결과 ${rows.length}건` + (rows.length ? " · " + rows.map((row) => row.name).join(", ") : "")}
       </output>

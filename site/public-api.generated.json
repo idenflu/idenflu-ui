@@ -3134,6 +3134,10 @@
         "type": "ResponsiveValue<number> | undefined",
         "optional": true
       },
+      "containerColumns": {
+        "type": "GridContainerColumns | undefined",
+        "optional": true
+      },
       "gap": {
         "type": "ResponsiveValue<GridGap> | undefined",
         "optional": true

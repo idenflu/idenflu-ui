@@ -5,47 +5,11 @@ test.beforeEach(async ({page}) => {
   await expect(page.locator('#filter-bar-period')).toBeVisible();
 });
 
-const near = (actual, expected, message) =>
-  expect(Math.abs(actual - expected), `${message}: ${actual} vs ${expected}`).toBeLessThanOrEqual(1);
-
-// The bar, its real field roots with their controls and the action buttons, in page coordinates.
-function measure(form, fieldSelector) {
-  return form.evaluate((bar, selector) => {
-    const box = node => {
-      const {left, right, top, bottom, width, height} = node.getBoundingClientRect();
-      return {left, right, top, bottom, width, height};
-    };
-    return {
-      bar: box(bar),
-      fields: Array.from(bar.querySelectorAll(selector), field => ({
-        ...box(field),
-        label: field.querySelector('.idsField-label').textContent,
-        // A TextField without prefix or suffix renders only its input, without a group.
-        control: box(field.querySelector('.idsField-group, .idsSelect-trigger, .idsSelect-inlineControl') ??
-          field.querySelector('.idsField-input')),
-      })),
-      buttons: Array.from(bar.querySelectorAll('.idsFilterBar-actions > button'), box),
-    };
-  }, fieldSelector);
-}
-
-// Reset and the submit button stay side by side at the end of the bar.
-function expectButtonsAtEnd({bar, buttons: [reset, submit]}, message) {
-  near(submit.top, reset.top, message + ' buttons on one row');
-  expect(submit.left, message).toBeGreaterThan(reset.right);
-  near(submit.right, bar.right, message + ' buttons at the end');
-}
-
-// Fields of a row start together and their inputs share a line.
-function expectRows(rows, message) {
-  rows.forEach((row, index) => {
-    for (const field of row) {
-      near(field.top, row[0].top, `${message} ${field.label} row`);
-      near(field.control.bottom, row[0].control.bottom, `${message} ${field.label} input line`);
-    }
-    if (index) expect(row[0].top, message).toBeGreaterThan(Math.max(...rows[index - 1].map(field => field.bottom)));
-  });
-}
+// The same layout checks run against the copied examples in copied-workflows.spec.cjs.
+const {
+  near, measure, expectButtonsAtEnd, expectRows, expectManyGrid, expectDefaultRootFontSize,
+  resizeBar, expectManyBoundaries, expectManySearchAndReset, manyGridSelector,
+} = require('./tests/filter-bar-layout.cjs');
 
 // The status field keeps the height of its neighbours with or without a selection.
 // actions: 'beside' ends the last input line, 'below' sits under every input.
@@ -66,38 +30,6 @@ async function expectSubmitLayout(form, message, {oneRow, actions}) {
   } else {
     expect(buttons[0].top, message + ' actions below').toBeGreaterThan(Math.max(...fields.map(field => field.control.bottom)));
   }
-}
-
-// The many grid fills the bar: 3 columns from 40rem, 2 from 26rem, otherwise 1.
-async function expectManyGrid(form, columns, message) {
-  const layout = await measure(form, '.projectFields > *');
-  const {bar, fields} = layout;
-  const [name, team, status, owner, dates] = fields;
-  expect(fields.map(field => field.label), message).toEqual(['프로젝트명', '담당 팀', '상태', '담당자', '기간']);
-  near(name.left, bar.left, message + ' grid start');
-  if (columns === 3) {
-    expectRows([[name, team, status], [owner, dates]], message);
-    near(owner.left, name.left, message + ' 담당자 start');
-    near(dates.left, team.left, message + ' 기간 start');
-    near(status.right, bar.right, message + ' 상태 end');
-    near(dates.right, bar.right, message + ' 기간 end');
-    for (const field of [team, status, owner]) near(field.width, name.width, message + ' ' + field.label + ' width');
-  } else if (columns === 2) {
-    expectRows([[name, team], [status, owner], [dates]], message);
-    near(status.left, name.left, message + ' 상태 start');
-    near(owner.left, team.left, message + ' 담당자 start');
-    near(dates.left, bar.left, message + ' 기간 start');
-    for (const field of [team, owner, dates]) near(field.right, bar.right, message + ' ' + field.label + ' end');
-    for (const field of [team, status, owner]) near(field.width, name.width, message + ' ' + field.label + ' width');
-  } else {
-    expectRows(fields.map(field => [field]), message);
-    for (const field of fields) {
-      near(field.left, bar.left, message + ' ' + field.label + ' start');
-      near(field.right, bar.right, message + ' ' + field.label + ' end');
-    }
-  }
-  expectButtonsAtEnd(layout, message);
-  expect(layout.buttons[0].top, message + ' actions below').toBeGreaterThan(Math.max(...fields.map(field => field.bottom)));
 }
 
 test('period chips reflect partial dates and move focus to the neighbour or the first field',
@@ -161,13 +93,16 @@ test('field widths, wrapping, actions and surface stay inside the bar',
     expect((await keyword.boundingBox()).y).toBeLessThan((await state.boundingBox()).y);
     for (const id of ['width','many','surface','period']) {
       const form = page.locator('#filter-bar-' + id + ' form');
-      const layout = await form.evaluate(bar => {
+      // The many example's fields sit in one Grid, so its cells are compared instead of the Grid's box.
+      const layout = await form.evaluate((bar, grid) => {
         const root = bar.getBoundingClientRect();
-        const fields = Array.from(bar.querySelectorAll('.idsFilterBar-fields > :not(style), .idsFilterBar-actions'), e=>e.getBoundingClientRect());
-        return fields.every((a,i) => a.left >= root.left-1 && a.right <= root.right+1 &&
-          fields.slice(i+1).every(b => b.left >= a.right-1 || b.top >= a.bottom-1));
-      });
-      expect(layout,id).toBe(true);
+        const fields = Array.from(bar.querySelectorAll(
+          `.idsFilterBar-fields > :not(style):not(.idsGrid-root), ${grid} > *, .idsFilterBar-actions`), e=>e.getBoundingClientRect());
+        return {count: fields.length, inside: fields.every((a,i) => a.left >= root.left-1 && a.right <= root.right+1 &&
+          fields.slice(i+1).every(b => b.left >= a.right-1 || b.top >= a.bottom-1))};
+      }, manyGridSelector);
+      expect(layout.inside,id).toBe(true);
+      expect(layout.count,id).toBe({width:3, many:6, surface:2, period:3}[id]);
     }
     const surface = page.locator('#filter-bar-surface form');
     await expect(surface).toHaveCSS('border-top-width','1px');
@@ -231,34 +166,67 @@ test('the submitted search keeps the status field one line high and its × apart
     await expect(note).toHaveText('조회 3회 · 결과 6건');
   });
 
+// #118: the fields sit in a Grid with containerColumns, without layout CSS of the example's own.
 test('many fields share one grid whose columns follow the bar width', {tag:['@mobile','@theme']},
   async ({page, isMobile}) => {
+    const section = page.locator('#filter-bar-many');
     const form = page.getByRole('search', {name:'프로젝트 상세 조회', exact:true});
     const status = form.getByRole('combobox', {name:/^상태:/});
+    const clear = form.getByRole('button', {name:'상태 모두 지우기', exact:true});
+    const owner = form.getByRole('textbox', {name:'담당자', exact:true});
+    const output = section.locator('output');
     await page.evaluate(() => document.fonts.ready);
+    // The example and its copied code place the fields with Grid props alone.
+    await expect(section.locator('style')).toHaveCount(0);
+    await expect(form.locator('.idsGridItem-root')).toHaveCount(1);
     if (isMobile) await expectManyGrid(form, 1, 'mobile');
     else {
+      expect(page.viewportSize().width).toBe(1440);
+      await expectDefaultRootFontSize(page);
       await expectManyGrid(form, 3, '1440px');
+      // The columns change without replacing the fields: the same input keeps its text and focus.
+      await owner.fill('김민수');
+      const input = await owner.elementHandle();
+      const grid = await form.locator(manyGridSelector).elementHandle();
+      await expectManyBoundaries(form, '1440px');
+      await expect(owner).toBeFocused();
+      await expect(owner).toHaveValue('김민수');
+      expect(await owner.evaluate((element, before) => element === before, input)).toBe(true);
+      expect(await form.locator(manyGridSelector).evaluate((element, before) => element === before, grid)).toBe(true);
+      await owner.fill('');
+      await expectManyGrid(form, 3, '1440px restored');
       await page.setViewportSize({width:1280, height:1000});
       await expectManyGrid(form, 3, '1280px');
+      await page.setViewportSize({width:1440, height:1000});
     }
     // Status tags and the × stay inside the one-line field.
+    await expect(clear).toHaveCount(0);
     await status.click();
     for (const name of ['준비 중', '진행 중', '완료']) await page.getByRole('option', {name, exact:true}).click();
     await status.press('Escape');
-    await expect(form.getByRole('button', {name:'상태 모두 지우기', exact:true})).toBeVisible();
+    await expect(clear).toBeVisible();
     if (isMobile) {
       await expectManyGrid(form, 1, 'mobile with statuses');
+      await expectManySearchAndReset(page, form, output, 1, 'mobile');
       return;
     }
-    // The container query reads the bar's own width, on both sides of each breakpoint.
+    await expectManyGrid(form, 3, '1440px with statuses');
+    await expectManyBoundaries(form, '1440px with statuses');
+    // The bar keeps the same columns in a narrower window, as its own width decides them.
+    await page.setViewportSize({width:1280, height:1000});
     for (const [width, columns] of [['25.5rem', 1], ['26rem', 2], ['33rem', 2], ['39.5rem', 2], ['40rem', 3]]) {
-      await form.evaluate((bar, value) => { bar.style.width = value; }, width);
-      await expectManyGrid(form, columns, 'bar ' + width);
+      await resizeBar(form, width);
+      await expectManyGrid(form, columns, '1280px bar ' + width);
+    }
+    await page.setViewportSize({width:1440, height:1000});
+    // 조회 adds the applied conditions under the buttons and 초기화 restores the first layout, at every column count.
+    for (const [width, columns] of [['320px', 1], ['416px', 2], ['640px', 3]]) {
+      await resizeBar(form, width);
+      await expectManySearchAndReset(page, form, output, columns, `bar ${width}`);
     }
   });
 
-test('many fields summarize only entered conditions and answer a default query', {tag:'@mobile'},
+test('many fields summarize only entered conditions and answer a default query', {tag:['@mobile','@theme']},
   async ({page}) => {
     const section = page.locator('#filter-bar-many');
     const form = section.getByRole('search', {name:'프로젝트 상세 조회', exact:true});

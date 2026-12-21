@@ -102,6 +102,22 @@ test('nested grids and axis overrides stay independent; numbers are pixels and s
   await expect(page.locator('#nested')).toHaveCSS('row-gap','48px');
 });
 
+test('the Grid width demo compares content and viewport columns', {tag:['@theme','@mobile']}, async ({page, isMobile}) => {
+  await page.goto('/index.html#/components/grid?section=grid-container-columns-title');
+  const section = page.locator('#grid-container-columns');
+  const own = section.locator('#grid-container-own');
+  const viewport = section.locator('#grid-container-viewport');
+  const select = section.getByRole('combobox', {name:/^Grid 최대 너비:/});
+  for (const [width, count] of [[320,1],[416,2],[640,3],[320,1]]) {
+    await select.click();
+    await page.getByRole('option', {name:`최대 ${width}px`, exact:true}).click();
+    await expect(own).toHaveCSS('max-width', width + 'px');
+    await expect.poll(() => columnCount(own)).toBe(isMobile ? 1 : count);
+    expect(await columnCount(viewport)).toBe(isMobile ? 1 : 3);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
+
 test('Grid demos preserve form behavior, respond to controls and avoid horizontal overflow', {tag:'@mobile'}, async ({page}) => {
   await page.goto('/index.html#/components/grid');
   const section = page.locator('#grid-spans');
