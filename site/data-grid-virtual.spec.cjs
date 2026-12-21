@@ -177,9 +177,31 @@ test.describe('vertical scrollbar dragging',()=>{
     await page.mouse.move(horizontal.x,horizontal.y);await page.mouse.down();
     await page.mouse.move(horizontal.x+80,horizontal.y,{steps:3});await page.mouse.up();
     await expect.poll(()=>scroller.evaluate(element=>element.scrollLeft)).toBeGreaterThan(0);
+    // Scrolled columns show the start shade, sized for the tall viewport. Shrinking to one result
+    // must resize it at once: a stale shade overflows the viewport and restarts the scrollbars forever.
+    await expect(scroller).toHaveAttribute('data-scroll-start','');
+    const pageErrors=[];
+    page.on('pageerror',error=>pageErrors.push(error.message));
     await grid.getByRole('searchbox',{name:'대용량 데이터 검색',exact:true}).fill(nameFor(42));
     await expect(records(grid)).toHaveCount(1);
     await expect(scrollbar).toHaveCount(0);
+    const shadeFit=()=>scroller.evaluate(element=>{
+      const shades=['::before','::after'].map(pseudo=>getComputedStyle(element,pseudo))
+        .filter(style=>style.content!=='none').map(style=>parseFloat(style.height));
+      return {
+        overflow:Math.max(0,element.scrollHeight-element.clientHeight),
+        // 0 when no shade is taller than the viewport, including when neither shade is shown.
+        tallest:Math.max(0,...shades.map(height=>height-element.clientHeight)),
+        stored:parseFloat(element.style.getPropertyValue('--_table-scroll-height'))-element.clientHeight,
+      };
+    });
+    await expect.poll(shadeFit).toEqual({overflow:0,tallest:0,stored:0});
+    // Stays settled: no further scrollbar updates shrink the viewport.
+    const settled=await scroller.evaluate(element=>element.clientHeight);
+    await page.waitForTimeout(300);
+    expect(await scroller.evaluate(element=>element.clientHeight)).toBe(settled);
+    expect(await shadeFit()).toEqual({overflow:0,tallest:0,stored:0});
+    expect(pageErrors).toEqual([]);
     await expect(grid.locator('.data-grid-scrollbar-thumb')).toHaveCount(0);
     await grid.getByRole('button',{name:'검색 초기화',exact:true}).click();
     await expect(scrollbar).toBeVisible();
