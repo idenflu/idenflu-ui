@@ -19,6 +19,34 @@ async function expectRatio(page, value) {
   expect(actual).toBeCloseTo(value, 1);
 }
 
+test('the toolbar rule spans both panels and the grip sits on the divider',
+  {tag:['@mobile','@theme']}, async ({page}) => {
+    const handle = separator(page);
+    const panels = page.locator('#splitter-project .projectPanels');
+    const header = await panels.evaluate(root => {
+      const toolbar = root.previousElementSibling;
+      const line = toolbar.getBoundingClientRect();
+      const body = root.getBoundingClientRect();
+      return {
+        border: getComputedStyle(toolbar).borderBottomWidth,
+        aligned: line.left === body.left && line.right === body.right && line.bottom === body.top,
+      };
+    });
+    expect(header).toEqual({border:'1px', aligned:true});
+    const nav = panels.getByRole('group', {name:'내용 선택'});
+    await expect(nav).toHaveCSS('border-top-width','0px');
+    await expect(nav.getByRole('button').first()).toHaveCSS('border-bottom-width','0px');
+    const grip = handle.locator('.idsSplitter-grip');
+    await expect(grip).toHaveCSS('border-top-width','1px');
+    const target = await handle.boundingBox();
+    const box = await grip.boundingBox();
+    expect(target.width).toBe(24);
+    expect(box.width).toBe(16);
+    expect(box.height).toBe(38);
+    expect(box.x + box.width / 2).toBeCloseTo(target.x + target.width / 2, 1);
+    expect(box.y + box.height / 2).toBeCloseTo(target.y + target.height / 2, 1);
+  });
+
 test('keyboard resize and reset preserve the active page and unsaved edits',
   {tag:['@mobile','@theme']}, async ({page}) => {
     const handle = separator(page);
@@ -54,8 +82,9 @@ test('keyboard resize and reset preserve the active page and unsaved edits',
 test('mouse capture follows the pointer outside the grip and releases on pointerup', async ({page})=>{
   const handle = separator(page);
   await handle.scrollIntoViewIfNeeded();
-  const {x,y,width,height} = await handle.boundingBox();
-  await page.mouse.move(x+width/2,y+height/2);
+  const {x,y,height} = await handle.boundingBox();
+  // The transparent edge outside the visible grip still starts a drag.
+  await page.mouse.move(x+1,y+height/2);
   await page.mouse.down();
   await page.mouse.move(x+400,y+height);
   await expectRatio(page,57);

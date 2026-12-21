@@ -124,7 +124,9 @@ export const Splitter = React.forwardRef<HTMLDivElement, SplitterProps>(
           onPointerCancel={finish}
           onLostPointerCapture={finish}
         >
-          <Icon name="drag-handle" size={16} />
+          <span className="idsSplitter-grip" aria-hidden="true">
+            <Icon name="drag-handle" size={14} />
+          </span>
         </div>
         <div className="idsSplitter-panel">{end}</div>
       </div>

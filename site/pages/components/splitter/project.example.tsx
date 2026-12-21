@@ -23,19 +23,33 @@ export function ProjectPanels() {
     }}>
       <style>{`
         .projectPanels { container-type: inline-size; }
-        .projectPanels button {
+        .projectPanels .projectPanelNav {
+          border-top: 0;
+          padding-block-start: var(--space-04);
+        }
+        .projectPanelNav button {
           justify-content: flex-start;
           gap: var(--space-02);
+          min-height: var(--space-10);
+          padding-block: var(--space-02);
+          border-bottom: 0;
           color: var(--text);
         }
+        .projectPanelNav button[aria-current="true"] {
+          color: var(--text-accent);
+          font-weight: var(--font-weight-medium);
+        }
+        @media (forced-colors: active) {
+          .projectPanelNav button[aria-current="true"] { text-decoration: underline; }
+        }
         @container (max-width: 360px) {
-          .projectPanels button { justify-content: center; padding-inline: var(--space-01); }
-          .projectPanels button .idsIcon-root { display: none; }
+          .projectPanelNav button { justify-content: center; padding-inline: var(--space-01); }
+          .projectPanelNav .projectPanelIcon { display: none; }
         }
       `}</style>
       <div style={{
         display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between",
-        padding: "var(--space-02)", background: "var(--surface)",
+        padding: "var(--space-02)", borderBottom: "1px solid var(--border)",
       }}>
         <span style={{ display: "flex", alignItems: "center", gap: "var(--space-02)" }}>
           <Icon name="panel-left" /> {width}% / {100 - width}%
@@ -49,11 +63,11 @@ export function ProjectPanels() {
         value={width} defaultValue={initial} min={28} max={57} step={2}
         onValueChange={setWidth}
         start={
-          <SelectableList aria-label="내용 선택">
+          <SelectableList className="projectPanelNav" aria-label="내용 선택">
             {pages.map(({ name, icon }, index) => (
               <SelectableListItem key={name} aria-current={page === index}
                 onClick={() => setPage(index)}>
-                <Icon name={icon} />{name}
+                <Icon className="projectPanelIcon" name={icon} />{name}
               </SelectableListItem>
             ))}
           </SelectableList>
