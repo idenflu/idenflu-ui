@@ -66,14 +66,15 @@ test('semantic states, focus, errors and surfaces retain their reviewed appearan
   expect(errors).toEqual([]);
   await expect(page.locator('#status-cues')).toHaveScreenshot('status-cues.png');
   const controls = page.locator('#control-states');
-  await expect(controls).toHaveScreenshot('control-states.png');
+  // Soft, so one run reports control-states and every focus image that a shared spacing change moves.
+  await expect.soft(controls).toHaveScreenshot('control-states.png');
 
   // Keyboard focus, one control at a time.
   for (const [name, target] of [['focus-button', controls.getByRole('button', {name:'저장', exact:true})], ['focus-field', controls.getByRole('textbox', {name:'설비명'})], ['focus-error-field', controls.getByRole('textbox', {name:'점검 주기'})]]) {
     await target.focus();
     await expect(target).toBeFocused();
     expect(await target.evaluate(element => element.matches(':focus-visible'))).toBe(true);
-    await expect(controls).toHaveScreenshot(`${name}.png`);
+    await expect.soft(controls).toHaveScreenshot(`${name}.png`);
   }
   await page.evaluate(() => document.activeElement.blur());
 

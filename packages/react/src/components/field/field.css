@@ -1,6 +1,6 @@
 .idsField-label {
   display: block;
-  margin-bottom: var(--space-02);
+  margin-bottom: var(--space-01);
   font-size: var(--font-size-caption);
   line-height: var(--line-height-control);
   font-weight: var(--font-weight-medium);
