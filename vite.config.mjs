@@ -7,6 +7,7 @@ import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { componentStyles, documentStyleFiles } from './packages/react/scripts/styles.mjs';
 import { componentStyleFiles, documentStyles } from './site/scripts/styles.mjs';
+import { collectDemoSources } from './site/scripts/inline-examples.mjs';
 import { createCompleteExamples } from './site/scripts/complete-examples.mjs';
 import { generateTokenUsages } from './site/scripts/token-usages.mjs';
 import { principlesFile, readDesignPrinciples } from './site/scripts/design-principles.mjs';
@@ -38,6 +39,7 @@ async function updateMetadata() {
     writeChanged('design-principles.json', await readDesignPrinciples()),
     writeChanged('routes.json', routes), writeChanged('navigation.json', routes.map(item => item.route)),
     writeChanged('sprite-icons.json', icons), writeChanged('complete-examples.json', await createCompleteExamples()),
+    writeChanged('demo-sources.json', await collectDemoSources()),
     writeChanged('search-index.json', await generateSearchIndex()),
   ]);
 }

@@ -1,0 +1,70 @@
+import { CodeBlock } from "@idenflu/idf-ui-react";
+import { Section } from "../../../components/Section";
+import sources from "../../../dist/demo-sources.json";
+import { PeriodExample } from "./period.example";
+import { WidthExample } from "./width.example";
+import { SurfaceExample } from "./surface.example";
+import { ManyFieldsExample } from "./many.example";
+import { FailureExample } from "./failure.example";
+import { SummaryExample } from "./summary.example";
+
+export function ProjectFilterDemos() {
+  return (
+    <>
+      <Section
+        id="filter-bar-period"
+        title="기간 조건"
+        description="조회하면 시작일과 종료일이 한 칩에 표시됩니다. 종료일을 비우고 조회하면 ‘2026-07-01부터’로 표시됩니다. 기간 칩을 해제하면 편집 중인 날짜도 모두 지웁니다."
+      >
+        <PeriodExample />
+        <CodeBlock language="tsx" copy maxHeight={320}
+          aria-label="기간 조건 코드" code={sources["filter-bar/period"]} />
+      </Section>
+      <Section
+        id="filter-bar-width"
+        title="필드 너비 조정"
+        description="검색어는 22rem, 상태는 10rem에서 시작해 남은 너비를 3 대 1로 나눕니다. 320px로 보기를 눌러 두 필드가 줄바꿈되는 모습을 비교하세요."
+      >
+        <WidthExample />
+        <CodeBlock language="tsx" copy maxHeight={320}
+          aria-label="필드 너비 조정 코드" code={sources["filter-bar/width"]} />
+      </Section>
+      <Section
+        id="filter-bar-surface"
+        title="테두리와 배경으로 외곽 지정"
+        description="FilterBar의 className에 테두리, 배경과 안쪽 여백을 지정합니다. 테마를 전환해 입력 경계를 확인하세요."
+      >
+        <SurfaceExample />
+        <CodeBlock language="tsx" copy maxHeight={320}
+          aria-label="테두리와 배경으로 외곽 지정 코드" code={sources["filter-bar/surface"]} />
+      </Section>
+      <Section
+        id="filter-bar-many"
+        title="필드가 많은 조회"
+        description="다섯 필드가 여러 줄로 배치됩니다. 초기화와 조회는 마지막 줄 끝에 모이고 공간이 부족하면 함께 다음 줄로 이동합니다."
+      >
+        <ManyFieldsExample />
+        <CodeBlock language="tsx" copy maxHeight={320}
+          aria-label="필드가 많은 조회 코드" code={sources["filter-bar/many"]} />
+      </Section>
+      <Section
+        id="filter-bar-failure"
+        title="조회 실패와 다시 시도"
+        description="실패 재현을 누르면 검색어를 바꿔도 마지막으로 성공한 조건과 결과가 유지됩니다. 다시 시도는 실패 시점의 검색어로 조회합니다."
+      >
+        <FailureExample />
+        <CodeBlock language="tsx" copy maxHeight={320}
+          aria-label="조회 실패와 다시 시도 코드" code={sources["filter-bar/failure"]} />
+      </Section>
+      <Section
+        id="filter-bar-summary"
+        title="적용 조건 요약만 표시"
+        description="조건 설정에서 상태를 바꾸고 적용하세요. Drawer를 다시 열지 않고도 칩에서 조건을 하나씩 해제할 수 있습니다."
+      >
+        <SummaryExample />
+        <CodeBlock language="tsx" copy maxHeight={320}
+          aria-label="적용 조건 요약만 표시 코드" code={sources["filter-bar/summary"]} />
+      </Section>
+    </>
+  );
+}

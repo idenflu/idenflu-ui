@@ -8,7 +8,7 @@ import { createCompleteExamples } from './complete-examples.mjs';
 import { readDesignPrinciples } from './design-principles.mjs';
 import { generateTokenUsages } from './token-usages.mjs';
 import { checkCompleteExamples, checkExampleClasses } from './check-complete-examples.mjs';
-import { collectInlineExamples } from './inline-examples.mjs';
+import { collectDemoSources, collectInlineExamples } from './inline-examples.mjs';
 import { generateSearchIndex } from './search-index.mjs';
 const { build } = packageRequire('esbuild');
 const { JSDOM } = packageRequire('jsdom');
@@ -56,8 +56,10 @@ export async function buildSite(destination = resolve(system, 'docs-dist'), { ha
   await writeFile(resolve(metadata, 'sprite-icons.json'), JSON.stringify(spriteIcons, null, 2));
   const examples=await createCompleteExamples();
   // Inline copy code in pages is checked with the generated examples against the public types.
-  checkCompleteExamples({ ...examples, ...await collectInlineExamples() });
+  const demos=await collectDemoSources();
+  checkCompleteExamples({ ...examples, ...demos, ...await collectInlineExamples() });
   checkExampleClasses(examples);
+  await writeFile(resolve(metadata, 'demo-sources.json'), JSON.stringify(demos, null, 2));
   await writeFile(resolve(metadata, 'complete-examples.json'), JSON.stringify(examples, null, 2));
   const result = await build({
     entryPoints: [resolve(site, 'app.tsx')], outdir: destination, bundle: true, write: false,

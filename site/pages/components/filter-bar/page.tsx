@@ -9,6 +9,7 @@ import {
 } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference, KeyboardReference } from "./api-reference";
+import { ProjectFilterDemos } from "./project-filter-demos";
 import { LiveFilterDemo } from "./live-demo";
 import { teamOptions } from "./sample-data";
 import { SubmitFilterDemo } from "./submit-demo";
@@ -35,38 +36,32 @@ function NarrowFilterDemo() {
       title="좁은 영역과 긴 조건"
       description="320px 너비에서 필드는 한 줄씩 놓이고, 작업은 필드 아래 줄 끝에 함께 놓입니다. 긴 조건은 칩 안에서 줄바꿈합니다. X 버튼으로 조건을 해제하면 포커스가 옆 조건으로 이동합니다."
     >
-      <div
-        style={{
-          maxWidth: 320,
-          padding: "var(--space-03)",
-          border: "1px solid var(--border)",
-        }}
+      <style>{".narrowProjectBar { max-width: 320px; padding: var(--space-03); border: 1px solid var(--border); }"}</style>
+      <FilterBar
+        className="narrowProjectBar"
+        label="좁은 영역 프로젝트 검색"
+        onSubmit={() => setSearches((count) => count + 1)}
+        filters={filters}
+        filtersLabel="적용된 조건"
+        onFilterRemove={(filter) =>
+          setFilters((current) => current.filter((item) => item.id !== filter.id))
+        }
+        actions={
+          <>
+            <Button variant="outline" onClick={() => setFilters(sampleFilters)}>
+              예시 조건 복원
+            </Button>
+            <Button type="submit">검색</Button>
+          </>
+        }
       >
-        <FilterBar
-          label="좁은 영역 프로젝트 검색"
-          onSubmit={() => setSearches((count) => count + 1)}
-          filters={filters}
-          filtersLabel="적용된 조건"
-          onFilterRemove={(filter) =>
-            setFilters((current) => current.filter((item) => item.id !== filter.id))
-          }
-          actions={
-            <>
-              <Button variant="outline" onClick={() => setFilters(sampleFilters)}>
-                예시 조건 복원
-              </Button>
-              <Button type="submit">검색</Button>
-            </>
-          }
-        >
-          <TextField
-            label="프로젝트명"
-            type="search"
-            defaultValue="2026년 하반기 고객 경험 개선과 파트너 포털 통합 검토"
-          />
-          <Select label="담당 팀" defaultValue="platform" options={teamOptions} />
-        </FilterBar>
-      </div>
+        <TextField
+          label="프로젝트명"
+          type="search"
+          defaultValue="2026년 하반기 고객 경험 개선과 파트너 포털 통합 검토"
+        />
+        <Select label="담당 팀" defaultValue="platform" options={teamOptions} />
+      </FilterBar>
       <p className="component-helper" role="status">
         검색 {searches}회 · 적용된 조건 {filters.length}개. 조회 범위는
         removable이 false여서 해제할 수 없습니다.
@@ -102,6 +97,7 @@ export function FilterBarPage() {
       <SubmitFilterDemo />
       <LiveFilterDemo />
       <NarrowFilterDemo />
+      <ProjectFilterDemos />
       <Section
         id="filter-bar-usage-guide"
         numbered={false}
@@ -121,14 +117,19 @@ export function FilterBarPage() {
           </li>
           <li>
             조건 해제 뒤 다시 조회할지, 필드 값도 함께 지울지는 화면이
-            정합니다. 위 예제는 해제한 조건을 뺀 적용 조건으로 다시 조회하고,
+            정합니다. 첫 예제는 해제한 조건을 뺀 적용 조건으로 다시 조회하고,
             필드가 해제한 값을 그대로 보이고 있을 때만 필드도 비웁니다.
           </li>
           <li>
-            초기화의 기본값과 조회 여부도 화면이 정합니다. 위 예제는 기본
+            초기화의 기본값과 조회 여부도 화면이 정합니다. 첫 예제는 기본
             조건으로 한 번만 조회하고 이미 기본 조건이면 조회하지 않습니다.{" "}
             <a href="#/patterns/layout">업무 화면 예제</a>의 프로젝트 목록은
             결과를 비우고 다음 검색을 기다립니다.
+          </li>
+          <li>
+            Drawer 등에서 조건을 편집하면 필드 없이 filters로 결과에 적용된
+            조건만 표시할 수 있습니다. 마지막 칩을 해제해도 편집을 이어갈 수
+            있도록 actions에 조건 설정 버튼을 둡니다.
           </li>
           <li>
             표의 열 필터는 DataGrid의 filters로 관리하고, 화면 전체의 검색

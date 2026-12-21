@@ -123,3 +123,16 @@ export function SamplePage() {
     await rm(root, {recursive:true, force:true});
   }
 });
+
+test('each FilterBar workflow can be found by its heading', () => {
+  for (const [section, title] of [
+    ['period', '기간 조건'],
+    ['width', '필드 너비 조정'],
+    ['surface', '테두리와 배경으로 외곽 지정'],
+    ['many', '필드가 많은 조회'],
+    ['failure', '조회 실패와 다시 시도'],
+    ['summary', '적용 조건 요약만 표시'],
+  ]) {
+    assert.equal(address(found(title)[0]), 'components/filter-bar?section=filter-bar-' + section);
+  }
+});
