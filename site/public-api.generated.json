@@ -565,6 +565,78 @@
         "optional": false
       }
     },
+    "CommandPalette": {
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "defaultQuery": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "emptyText": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "filter": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "items": {
+        "type": "readonly CommandPaletteItem[]",
+        "optional": false
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "onQueryChange": {
+        "type": "((query: string) => void) | undefined",
+        "optional": true
+      },
+      "onSelect": {
+        "type": "(item: CommandPaletteItem) => void",
+        "optional": false
+      },
+      "placeholder": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "query": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLInputElement> | undefined",
+        "optional": true
+      }
+    },
+    "CommandPaletteItem": {
+      "description": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "group": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "icon": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "id": {
+        "type": "string",
+        "optional": false
+      },
+      "keywords": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      }
+    },
     "FilterBar": {
       "actions": {
         "type": "React.ReactNode",

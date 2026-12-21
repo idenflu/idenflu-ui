@@ -5,6 +5,7 @@ import {
   Badge,
   BadgeAnchor,
   Button,
+  CommandPalette,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -639,9 +640,6 @@ export function SidebarLayoutSample() {
     document.addEventListener("keydown", shortcut);
     return () => document.removeEventListener("keydown", shortcut);
   }, []);
-  React.useEffect(() => {
-    if (searchOpen) searchInput.current?.focus();
-  }, [searchOpen]);
   // Runs after the confirmation dialog has closed and returned focus, which may have been to a removed tab.
   React.useEffect(() => {
     if (closeRequest || !focusTabAfterClose.current) return;
@@ -1469,6 +1467,7 @@ export function SidebarLayoutSample() {
       </Dialog>
       <Dialog
         open={searchOpen}
+        initialFocusRef={searchInput}
         onOpenChange={setSearchOpen}
         variant="divided"
         className="layout-command-dialog"
@@ -1493,62 +1492,37 @@ export function SidebarLayoutSample() {
           </Button>
         </header>
         <DialogContent>
-          <TextField
-            hideLabel
-            ref={searchInput}
-            label="메뉴 및 프로젝트 검색"
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            prefix={<Icon name="search" />}
-            prefixDecorative
-            placeholder="어떤 화면을 찾으세요?"
-          />
-          <div className="layout-command-results">
-            {menuResults.length > 0 && (
-              <section>
-                <h3>메뉴</h3>
-                {menuResults.map((page) => (
-                  <button
-                    type="button"
-                    key={page}
-                    onClick={() => openPage(page)}
-                  >
-                    <Icon name={pageInfo[page].icon} />
-                    <span>
-                      {pageInfo[page].title}
-                      <small>{pageInfo[page].group}</small>
-                    </span>
-                    <Icon name="arrow-right" />
-                  </button>
-                ))}
-              </section>
-            )}
-            {projectResults.length > 0 && (
-              <section>
-                <h3>프로젝트</h3>
-                {projectResults.map((project) => (
-                  <button
-                    type="button"
-                    key={project.id}
-                    onClick={() => openProject(project.id)}
-                  >
-                    <Icon name="folder" />
-                    <span>
-                      {project.name}
-                      <small>{project.id}</small>
-                    </span>
-                    <Icon name="arrow-right" />
-                  </button>
-                ))}
-              </section>
-            )}
-            {!menuResults.length && !projectResults.length && (
-              <p className="layout-empty" role="status">
-                검색 결과가 없습니다.
-              </p>
-            )}
-          </div>
+          {searchOpen && (
+            <CommandPalette
+              ref={searchInput}
+              label="메뉴 및 프로젝트 검색"
+              placeholder="어떤 화면을 찾으세요?"
+              query={search}
+              onQueryChange={setSearch}
+              filter={false}
+              items={[
+                ...menuResults.map((page) => ({
+                  id: "menu:" + page,
+                  group: "메뉴",
+                  icon: <Icon name={pageInfo[page].icon} />,
+                  label: pageInfo[page].title,
+                  description: pageInfo[page].group,
+                })),
+                ...projectResults.map((project) => ({
+                  id: "project:" + project.id,
+                  group: "프로젝트",
+                  icon: <Icon name="folder" />,
+                  label: project.name,
+                  description: project.id,
+                })),
+              ]}
+              onSelect={({ id }) => {
+                const menu = menuResults.find((page) => "menu:" + page === id);
+                if (menu) openPage(menu);
+                else openProject(id.slice("project:".length));
+              }}
+            />
+          )}
         </DialogContent>
       </Dialog>
       <Dialog

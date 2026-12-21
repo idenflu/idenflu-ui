@@ -7,7 +7,7 @@
 문서 수와 메뉴 순서는 [routes.json](../../site/routes.json)을 기준으로 합니다. 아래 문장은 이 목록에서 생성하며 `npm run docs:tokens`로 갱신하고 `npm run check`가 일치 여부를 확인합니다.
 
 <!-- generated:document-count:start -->
-Getting started 3개, Foundations 10개, Components 40개, Patterns 12개(Form 8개 포함)로 총 65개 문서입니다.
+Getting started 3개, Foundations 10개, Components 41개, Patterns 12개(Form 8개 포함)로 총 66개 문서입니다.
 <!-- generated:document-count:end -->
 
 Getting started의 Overview에서는 [디자인 철학과 여섯 가지 원칙](../reference/design-principles.md)을 업무 화면 예시로 설명합니다. 기본값을 정한 이유 옆에는 현재 브라우저에 적용한 색상과 크기를 표시합니다. 설치 방법은 Installation에서, Layout·Page header·데이터 상태·빈 상태와 Form 예시는 Patterns에서 확인합니다.

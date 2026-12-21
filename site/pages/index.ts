@@ -29,6 +29,7 @@ import { ProgressDemos } from "./components/progress/page";
 import { SpinnerDemos } from "./components/spinner/page";
 import { SkeletonDemos } from "./components/skeleton/page";
 import { FileDemos } from "./components/file-upload/page";
+import { CommandPalettePage } from "./components/command-palette/page";
 import { FilterBarPage } from "./components/filter-bar/page";
 import { BadgeDemos } from "./components/badge/page";
 import { AlertDemos } from "./components/alert/page";
@@ -96,6 +97,7 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "components/spinner": { Page: SpinnerDemos },
   "components/skeleton": { Page: SkeletonDemos },
   "components/file-upload": { Page: FileDemos },
+  "components/command-palette": { Page: CommandPalettePage },
   "components/filter-bar": { Page: FilterBarPage },
   "components/badge": { Page: BadgeDemos },
   "components/alert": { Page: AlertDemos },

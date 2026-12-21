@@ -161,6 +161,13 @@
     "searchTerms": "코드 블록 본문 포맷팅 들여쓰기 구문 강조 하이라이트 code block json xml pretty print syntax highlighting"
   },
   {
+    "route": "components/command-palette",
+    "title": "CommandPalette",
+    "group": "Components",
+    "description": "프로젝트와 작업을 한곳에서 검색하고 키보드로 선택해 실행합니다.",
+    "searchTerms": "명령 팔레트 커맨드 팔레트 빠른 검색 통합 검색 작업 실행 단축키 command palette CommandPalette CommandPaletteItem"
+  },
+  {
     "route": "components/data-grid",
     "title": "Data grid",
     "group": "Components",

@@ -19,6 +19,7 @@ export * from "./components/list/List";
 export * from "./components/pagination/Pagination";
 export * from "./components/stepper/Stepper";
 export * from "./components/icon/Icon";
+export * from "./components/command-palette/CommandPalette";
 export * from "./components/dialog/Dialog";
 export * from "./components/drawer/Drawer";
 export * from "./components/tooltip/Tooltip";

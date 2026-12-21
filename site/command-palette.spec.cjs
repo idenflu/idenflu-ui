@@ -1,0 +1,74 @@
+const { test, expect } = require('@playwright/test');
+const route = '/index.html#/components/command-palette';
+
+test('command search filters, navigates across groups and executes once', {tag:['@mobile','@theme']}, async ({page}) => {
+  await page.goto(route);
+  const demo = page.locator('#command-palette-search');
+  const input = demo.getByRole('combobox');
+  const selected = demo.getByRole('option', {selected:true});
+  await input.fill('prj-002');
+  await expect(demo.getByRole('group')).toHaveCount(1);
+  await expect(selected).toContainText('모바일 앱 온보딩');
+  await input.dispatchEvent('keydown', {key:'Enter', isComposing:true});
+  await expect(demo.locator('output')).toContainText('디자인 시스템 v2');
+  await input.press('Enter');
+  await expect(demo.locator('output')).toContainText('모바일 앱 온보딩');
+  await input.press('ArrowDown');
+  await input.press('ArrowDown');
+  await expect(selected).toContainText('멤버 배정하기');
+  await expect(input).toBeFocused();
+  await expect(input).toHaveAttribute('aria-activedescendant', await selected.getAttribute('id'));
+  await selected.click();
+  await expect(demo.locator('output')).toContainText('김민수');
+  await input.fill('불일치검색어');
+  await expect(demo.getByRole('option')).toHaveCount(0);
+  await expect(input).not.toHaveAttribute('aria-activedescendant', /.+/);
+  await expect(demo.getByText('검색 결과가 없습니다.', {exact:true})).toBeVisible();
+  await input.press('Enter');
+  await expect(input).toHaveValue('불일치검색어');
+  await demo.locator('.idsField-action:visible').click();
+  await expect(input).toHaveValue('');
+  await input.press('ArrowUp');
+  await input.press('Enter');
+  await expect(demo.getByRole('option',{name:'기본 테마로 전환'})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+});
+
+test('command dialog restores focus and resets the query on reopen', {tag:['@mobile','@theme']}, async ({page}) => {
+  await page.goto(route + '?section=command-palette-dialog');
+  const trigger = page.getByRole('button',{name:'빠른 검색',exact:true});
+  const dialog = page.getByRole('dialog',{name:'빠른 검색'});
+  const input = dialog.getByRole('combobox');
+  await trigger.click();
+  await expect(input).toBeFocused();
+  await input.fill('모바일');
+  await input.press('Escape');
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press('Control+k');
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue('');
+  await expect(dialog.getByRole('option',{selected:true})).toContainText('디자인 시스템 v2');
+  await input.press('ArrowDown');
+  await input.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('#command-palette-dialog output')).toContainText('모바일 앱 온보딩');
+  await page.keyboard.press('Meta+k');
+  await expect(input).toBeFocused();
+  await expect(dialog.getByRole('option',{selected:true})).toContainText('디자인 시스템 v2');
+});
+
+test('workspace quick search scrolls to the active result and opens the matching project',async ({page})=>{
+  await page.goto('/index.html?layout=sidebar');
+  await page.getByRole('button',{name:'빠른 검색',exact:true}).click();
+  const dialog = page.getByRole('dialog',{name:'빠른 검색'});
+  const input = dialog.getByRole('combobox');
+  await input.press('ArrowUp');
+  await expect(dialog.getByRole('option',{selected:true})).toBeInViewport();
+  await input.fill('PRJ-001');
+  const option = dialog.getByRole('option',{selected:true});
+  await expect(option).toContainText('PRJ-001');
+  await input.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/#\/projects\/PRJ-001$/);
+  await expect(page.getByRole('tab',{name:'디자인 시스템 v2',selected:true})).toBeVisible();
+});

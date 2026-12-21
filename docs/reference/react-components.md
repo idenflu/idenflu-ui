@@ -40,6 +40,7 @@
 | 선택 | `Checkbox`, `Radio`, `Switch`, `CheckboxGroup`, `RadioGroup` | [Selection controls](https://idenflu.github.io/idenflu-ui/#/components/selection) · [API](https://idenflu.github.io/idenflu-ui/#/components/selection?section=selection-api-title) · [묶음 API](https://idenflu.github.io/idenflu-ui/#/components/selection?section=selection-group-api-title) |
 | 선택 | `Segmented` | [Segmented](https://idenflu.github.io/idenflu-ui/#/components/segmented) · [API](https://idenflu.github.io/idenflu-ui/#/components/segmented?section=segmented-api-title) |
 | 선택 | `Chip` | [Chips](https://idenflu.github.io/idenflu-ui/#/components/chips) · [API](https://idenflu.github.io/idenflu-ui/#/components/chips?section=chips-api-title) |
+| 탐색과 정보 | `CommandPalette` | [CommandPalette](https://idenflu.github.io/idenflu-ui/#/components/command-palette) · [API](https://idenflu.github.io/idenflu-ui/#/components/command-palette?section=command-palette-api-title) |
 | 탐색과 정보 | `Tabs` | [Tabs](https://idenflu.github.io/idenflu-ui/#/components/tabs) · [API](https://idenflu.github.io/idenflu-ui/#/components/tabs?section=tabs-api-title) |
 | 탐색과 정보 | `Tree` | [Tree](https://idenflu.github.io/idenflu-ui/#/components/tree) · [API](https://idenflu.github.io/idenflu-ui/#/components/tree?section=tree-api-title) |
 | 탐색과 정보 | `Accordion`, `AccordionItem` | [Accordion](https://idenflu.github.io/idenflu-ui/#/components/accordion) · [API](https://idenflu.github.io/idenflu-ui/#/components/accordion?section=accordion-api-title) |

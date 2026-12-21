@@ -1,0 +1,58 @@
+.idsCommandPalette-root {
+  min-width: 0;
+  color: var(--text);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  overflow-wrap: anywhere;
+}
+
+.idsCommandPalette-list {
+  max-height: min(21rem, 48vh);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.idsCommandPalette-group,
+.idsCommandPalette-empty {
+  padding: var(--space-03) var(--space-03) var(--space-01);
+  color: var(--text-secondary);
+}
+
+.idsCommandPalette-group {
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+}
+
+.idsCommandPalette-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-02);
+  padding: var(--space-02) var(--space-03);
+  cursor: pointer;
+
+  & > [aria-hidden] {
+    display: flex;
+    flex: none;
+  }
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &[aria-selected="true"] {
+    background: var(--surface-selected);
+    box-shadow: inset 3px 0 var(--primary);
+
+    @media (forced-colors: active) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}
+
+.idsCommandPalette-description {
+  margin-inline-start: auto;
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  text-align: end;
+}
