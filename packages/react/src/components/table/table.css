@@ -2,7 +2,13 @@
   /* Keep scroll padding stable. Only inset the shades while the focus ring is visible. */
   --_table-scroll-shade: var(--space-04);
   --_table-scroll-ring: 2px;
-  --_table-scroll-inset: 0px;
+  /*
+   * The frame is drawn over the viewport edge and takes no layout space, so
+   * column widths and row heights stay the same. Shades and the selected row
+   * bar start inside it. DataGrid has its own border and sets this to 0px.
+   */
+  --_table-frame-width: 1px;
+  --_table-scroll-inset: var(--_table-frame-width);
   --_table-scroll-fade: color-mix(in srgb, var(--canvas) 70%, transparent);
   --_table-scroll-start-inset: 0px;
   --_table-scroll-layer: 2;
@@ -14,11 +20,29 @@
   overflow-x: auto;
   /* Keyboard focus and scrollIntoView stop clear of both shades. */
   scroll-padding-inline: calc(var(--_table-scroll-shade) + var(--_table-scroll-ring));
+  /*
+   * The outline follows the scrollport, not the table, so the side lines stay
+   * in view while columns scroll and paint over the header and row backgrounds.
+   */
+  outline: var(--_table-frame-width) solid var(--border);
+  outline-offset: calc(-1 * var(--_table-frame-width));
+
+  /*
+   * A capped table draws its frame on .idsTable-viewport, around the scrollbars.
+   * A container that holds such a table leaves the frame to it.
+   */
+  &[data-scroll-vertically],
+  &:has(> .idsTable-viewport) {
+    outline: 0;
+  }
 
   &:focus-visible {
     --_table-scroll-inset: var(--_table-scroll-ring);
-    /* The transparent outline shows in forced colors, which drop box-shadow. */
-    outline: 2px solid transparent;
+    /*
+     * The outline paints over the header and row backgrounds, which cover the
+     * inset shadow, and stays visible in forced colors.
+     */
+    outline: 2px solid var(--focus);
     outline-offset: -2px;
     box-shadow: inset 0 0 0 2px var(--focus);
   }
@@ -105,11 +129,42 @@
 }
 
 .idsTable-viewport {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: minmax(0, 1fr) auto;
   min-width: 0;
   min-height: 0;
+
+  /*
+   * One frame around the rows and both scrollbars. It is positioned over the
+   * grid so it adds no size, and sits above the pinned header and the shades.
+   */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    box-sizing: border-box;
+    border: 1px solid var(--border);
+    pointer-events: none;
+  }
+
+  /*
+   * The pinned header and the frame would cover the ring of the scroll area.
+   * :where keeps the specificity low so DataGrid can turn both layers off.
+   */
+  &:where(:has(> .idsTable-scroll:focus-visible))::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    /* An absolutely positioned grid child reads an auto end line as the container edge, so name both ends. */
+    grid-area: 1 / 1 / 2 / 2;
+    z-index: 4;
+    box-sizing: border-box;
+    border: 2px solid var(--focus);
+    pointer-events: none;
+  }
 
   &[data-fill-height] {
     flex: 1;
@@ -165,6 +220,8 @@
 .idsTable-scrollbarHeader {
   position: relative;
   align-self: start;
+  /* Continues the column header background above the scrollbar. */
+  background: var(--surface);
 }
 
 .idsTable-scrollbarFooter {
@@ -208,7 +265,8 @@
     > :where(.idsTable-row)
     > :where(.idsTable-headerCell) {
     border-block: 1px solid var(--border);
-    color: var(--text-secondary);
+    background: var(--surface);
+    color: var(--text);
   }
 
   &:where(.idsTable-sm)
@@ -256,7 +314,8 @@
     background: var(--surface-selected);
 
     & > :where(.idsTable-cell):first-child {
-      box-shadow: inset 2px 0 var(--primary);
+      /* Starts inside the frame so the whole bar stays visible. */
+      box-shadow: inset calc(2px + var(--_table-frame-width, 0px)) 0 var(--primary);
     }
 
     @media (forced-colors: active) {
