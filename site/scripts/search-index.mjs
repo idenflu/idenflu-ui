@@ -247,9 +247,31 @@ function createIndexer(root) {
     await walk(node);
   };
 
+  // A static list can supply each Section's id and title through a map callback.
+  const mappedSections=async (call,module,env)=>{
+    if(!ts.isPropertyAccessExpression(call.expression) || call.expression.name.text!=='map') return;
+    const [callback]=call.arguments;
+    if(!callback || !ts.isArrowFunction(callback) || !callback.parameters[0] ||
+       !ts.isObjectBindingPattern(callback.parameters[0].name)) return;
+    const body=ts.skipParentheses(callback.body);
+    if(!isJsxTagged(body) || !await isSectionTag(module,openingOf(body).tagName)) return;
+    const items=await evaluate(call.expression.expression,module,env);
+    if(Array.isArray(items) && items.every(item=>item && typeof item==='object')) return {callback,body,items};
+  };
+
   /** Sections a document renders, in the order its components appear. */
   const collectSections=async (module,node,env,entries,visited)=>{
     const walk=async node=>{
+      if(ts.isCallExpression(node)) {
+        const sections=await mappedSections(node,module,env);
+        if(sections) {
+          for(const item of sections.items) {
+            const bindings=await propsEnvironment(sections.callback,module,new Map(Object.entries(item)));
+            await collectSections(module,sections.body,new Map([...env,...bindings]),entries,visited);
+          }
+          return;
+        }
+      }
       if(isJsxTagged(node)) {
         const opening=openingOf(node);
         const attributes=await attributesOf(opening,module,env);

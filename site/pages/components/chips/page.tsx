@@ -556,7 +556,7 @@ const chipSections = [
   },
   {
     key: "size",
-    id: undefined,
+    id: "chip-sizes",
     title: "사이즈",
     description: "SM, MD, LG의 기본 높이는 각각 20px, 24px, 28px입니다.",
     Demo: ChipSizeDemo,
@@ -626,75 +626,18 @@ export function ChipsPage() {
       <ul className="site-stack">
         <li>표시만 하는 상태나 분류는 동작 속성 없이 사용합니다. span으로 렌더링되어 포커스를 받지 않고 클릭을 암시하지 않습니다.</li>
         <li>onClick, onClickCapture, aria-pressed, type 중 하나를 지정하면 버튼이 되고, onClose나 closable을 지정하면 삭제 버튼만 포커스를 받습니다. variant는 외형만 바꾸며 동작을 정하지 않습니다.</li>
-        <li>동작 속성 없이 버튼 ref나 폼 제출에 쓰던 기존 칩은 type에 button, submit, reset 중 하나를 명시해 버튼을 유지합니다.</li>
+        <li>버튼 ref가 필요하면 <code>type="button"</code>을, 폼을 제출할 때는 <code>type="submit"</code>을 지정합니다.</li>
         <li>상태는 색상만으로 구분하지 않고 문구를 함께 표시합니다. 같은 상태에는 같은 색상과 아이콘을 사용합니다.</li>
-        <li>아이콘이나 아바타 위에 겹치는 알림 개수와 점은 Badge를 사용합니다.</li>
+        <li>아이콘이나 아바타 위에 겹치는 알림 개수와 점은 <a href="#/components/badge?section=badge-anchor-title">Badge</a>로 표시합니다.</li>
         <li>선택 상태는 aria-pressed로 전달하고, 관련 칩을 role="group"과 aria-label로 묶습니다.</li>
         <li>폼으로 제출할 하나의 값을 고를 때는 Segmented나 Radio를 사용합니다.</li>
         <li>삭제 가능한 칩은 X 버튼만 포커스를 받습니다. closeLabel에 항목과 동작을 함께 적고, 제거한 뒤 이어서 입력할 곳으로 포커스를 옮깁니다.</li>
       </ul>
     </Section>
-    <Section
-      id="chip-migration"
-      title="Badge에서 옮기기"
-      description="상태·분류 문구를 표시하던 텍스트 Badge는 읽기 전용 Chip으로 옮깁니다. 기존 Badge 호출은 계속 동작하며, 새 화면에는 Chip을 사용합니다."
-    >
-      <TableContainer label="Badge에서 Chip으로 옮기는 기준">
-        <Table>
-          <caption className="sr-only">텍스트 Badge 속성과 대응하는 Chip 속성</caption>
-          <TableHeader>
-            <TableRow>
-              <TableHeaderCell scope="col">이전 Badge</TableHeaderCell>
-              <TableHeaderCell scope="col">Chip</TableHeaderCell>
-              <TableHeaderCell scope="col">비고</TableHeaderCell>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <TableRow>
-              <TableCell><code>variant="default"</code> 또는 생략</TableCell>
-              <TableCell><code>variant="soft"</code> 또는 생략</TableCell>
-              <TableCell>연한 배경, 테두리 없음</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell><code>variant="fill"</code></TableCell>
-              <TableCell><code>variant="fill"</code></TableCell>
-              <TableCell>진한 배경, 반전 글자색</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell><code>color</code>·<code>shape</code>·<code>size</code></TableCell>
-              <TableCell>같은 값</TableCell>
-              <TableCell>size를 생략하면 상위 data-size를 따릅니다.</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell>숫자 children과 <code>max</code>, <code>dot</code></TableCell>
-              <TableCell>옮기지 않음</TableCell>
-              <TableCell>대상에 붙는 개수와 점은 Badge의 count·dot을 사용합니다.</TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
-      </TableContainer>
-      <CodeBlock code={migrationCode} language="tsx" copy aria-label="Badge에서 옮기기 코드" />
-    </Section>
     <APIReference />
     <KeyboardReference />
   </>;
 }
-
-const migrationCode = `import { Chip, Icon } from "@idenflu/idf-ui-react";
-
-// 이전
-<Badge color="success"><Icon name="check-circle" />완료</Badge>
-<Badge color="danger" variant="fill">점검 필요</Badge>
-<Badge color="primary" shape="pill" size="sm">NEW</Badge>
-
-// 이후
-<Chip color="success"><Icon name="check-circle" />완료</Chip>
-<Chip color="danger" variant="fill">점검 필요</Chip>
-<Chip color="primary" shape="pill" size="sm">NEW</Chip>
-
-// 동작 속성 없이 버튼으로 쓰던 기존 Chip은 type을 명시해 버튼을 유지합니다.
-<Chip type="submit">적용</Chip>
-<Chip type="button" ref={buttonRef}>열기</Chip>`;
 
 const chipCode: Record<(typeof chipSections)[number]["key"], string> = {
   status: `import { Chip, Icon } from "@idenflu/idf-ui-react";

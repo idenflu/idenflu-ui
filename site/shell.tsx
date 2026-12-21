@@ -155,6 +155,20 @@ const buttonSectionAliases: Partial<
     section: "button-size-title",
   },
 };
+// Old component bookmarks now lead to the migration guide or the matching read-only Chip.
+const movedSections: Record<string, { route: string; section: string }> = {
+  "components/badge/badge-compat": { route: "migration", section: "badge-compat" },
+  "components/badge/badge-anchor-compat": { route: "migration", section: "badge-compat" },
+  "components/chips/chip-migration": { route: "migration", section: "chip-migration" },
+  "components/grid/grid-migration": { route: "migration", section: "grid-migration" },
+  "components/badge/workflow-status-badges": { route: "components/chips", section: "workflow-status-chips" },
+  "components/chips/doc-components-chips-section-8": { route: "components/chips", section: "chip-sizes" },
+  "components/badge/badge-sizes": { route: "components/chips", section: "chip-sizes" },
+  "components/badge/badge-size-inheritance": { route: "components/chips", section: "chip-size-inheritance" },
+  "components/badge/doc-components-badge-section-6": { route: "components/chips", section: "chip-status" },
+  "components/badge/doc-components-badge-section-7": { route: "components/chips", section: "chip-variants" },
+  "components/badge/doc-components-badge-section-12": { route: "components/chips", section: "chip-category" },
+};
 // Spinner numbered its sections after two NOVA sections until NovaSpinner was removed in 0.18.0.
 const spinnerSectionAliases: Partial<Record<string, string>> = {
   "doc-components-spinner-section-1": "spinner-variants-title",
@@ -177,6 +191,11 @@ const notFoundRoute = (requested: string): DocumentRoute => ({
 function resolveRoute() {
   const { path, section } = parseDocumentHash(location.hash);
   const canonicalPath = aliases[path] || path;
+  const moved = section && movedSections[`${canonicalPath}/${section.replace(/-title$/, "")}`];
+  if (moved) {
+    const page = routes.find((item) => item.route === moved.route);
+    if (page) return { ...page, section: `${moved.section}-title` };
+  }
   const buttonSection =
     canonicalPath === "components/buttons" && section
       ? buttonSectionAliases[section]

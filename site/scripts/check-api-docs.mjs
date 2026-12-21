@@ -81,8 +81,7 @@ const contracts = {
   Alert: "Pick<ComponentProps<typeof UI.Alert>, 'action' | 'role' | 'severity' | 'variant' | 'icon' | 'ref'>",
   AlertTitle: "Pick<ComponentProps<typeof UI.AlertTitle>, 'as' | 'ref'>",
   Avatar: "Pick<ComponentProps<typeof UI.Avatar>, 'children' | 'role' | 'aria-label' | 'size' | 'shape' | 'color' | 'ref'>",
-  Badge: "Pick<ComponentProps<typeof UI.Badge>, 'children' | 'count' | 'dot' | 'max' | 'offset' | 'size' | 'color' | 'variant' | 'shape' | 'ref'>",
-  BadgeAnchor: "Pick<ComponentProps<typeof UI.BadgeAnchor>, 'children' | 'badge' | 'offset' | 'ref'>",
+  Badge: "Pick<ComponentProps<typeof UI.Badge>, 'children' | 'count' | 'dot' | 'max' | 'offset' | 'size' | 'color' | 'variant' | 'ref'>",
   Box: "Pick<UI.BoxProps<keyof HTMLElementTagNameMap & keyof import('react').JSX.IntrinsicElements>, 'as'>",
   ButtonGroup: "Pick<ComponentProps<typeof UI.ButtonGroup>, 'children' | 'aria-label' | 'aria-labelledby' | 'ref' | 'size'>",
   Card: "Pick<ComponentProps<typeof UI.Card>, 'variant' | 'ref'>",
@@ -273,7 +272,9 @@ export function normalizeDocText(text) {
 // Props a component declares in the package, as opposed to the native HTML and React
 // attributes it inherits. A Pick contract must list each of them; a prop that is deliberately
 // left out of the reference tables needs an entry here with the reason.
-export const contractExclusions = {};
+export const contractExclusions = {
+  Badge: { shape: '텍스트 Badge 전용 속성으로, 알림 대상에 붙이는 count와 dot에서는 사용할 수 없습니다. Migration에서 전환 방법을 안내합니다.' },
+};
 
 /** Own props of every Pick contract's base type that the contract does not list. */
 export function collectMissingOwnProperties({entryPath = resolve(packageRoot, 'dist/index.d.ts'), definitions = contracts, exclusions = contractExclusions} = {}) {

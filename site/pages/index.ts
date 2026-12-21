@@ -3,6 +3,7 @@ import { MotionDemos } from "./foundations/motion/page";
 import { ElevationDemos } from "./foundations/elevation/page";
 import { BorderRadiusDemos } from "./foundations/border-radius/page";
 import { SpacingDemos } from "./foundations/spacing/page";
+import { MigrationPage } from "./getting-started/migration/page";
 import { CustomizationPage } from "./getting-started/customization/page";
 import { OverviewPage } from "./getting-started/overview/page";
 import { InstallationPage } from "./getting-started/installation/page";
@@ -70,6 +71,7 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "overview": { Page: OverviewPage },
   "installation": { Page: InstallationPage },
   "customization": { Page: CustomizationPage },
+  "migration": { Page: MigrationPage },
   "foundations/colors": { Page: ColorDemos, usage: colorDemosUsage },
   "foundations/typography": { Page: TypographyDemos, usage: typographyDemosUsage },
   "foundations/spacing": { Page: SpacingDemos },

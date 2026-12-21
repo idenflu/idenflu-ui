@@ -175,16 +175,6 @@ test('read-only chips inherit the surrounding size and take explicit sizes in a 
   await expect(section.locator('.idsChip-root').locator('xpath=self::button')).toHaveCount(0);
 });
 
-test('the migration section shows the Badge to Chip mapping and keeps button chips with an explicit type', async ({page}) => {
-  await page.goto(url + '?section=chip-migration');
-  const section = page.locator('#chip-migration');
-  const code = section.getByRole('region', {name:'Badge에서 옮기기 코드', exact:true});
-  await expect(code).toContainText('<Badge color="success"><Icon name="check-circle" />완료</Badge>');
-  await expect(code).toContainText('<Chip color="success"><Icon name="check-circle" />완료</Chip>');
-  await expect(code).toContainText('<Chip type="submit">적용</Chip>');
-  await expect(section.getByRole('table')).toContainText('variant="soft"');
-});
-
 test('disabled chips have a separate section and reject interaction', {tag:['@theme','@mobile']}, async ({page}) => {
   await page.goto(url);
   const examples = section(page, '비활성화');

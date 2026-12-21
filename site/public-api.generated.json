@@ -1920,34 +1920,12 @@
         "type": "React.Ref<HTMLSpanElement> | undefined",
         "optional": true
       },
-      "shape": {
-        "type": "\"pill\" | \"rounded\" | undefined",
-        "optional": true
-      },
       "size": {
         "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
       },
       "variant": {
         "type": "BadgeVariant | undefined",
-        "optional": true
-      }
-    },
-    "BadgeAnchor": {
-      "badge": {
-        "type": "null | React.ReactElement<BadgeProps, React.JSXElementConstructor<any> | string> | undefined",
-        "optional": true
-      },
-      "children": {
-        "type": "React.ReactNode",
-        "optional": false
-      },
-      "offset": {
-        "type": "BadgeAnchorOffset | undefined",
-        "optional": true
-      },
-      "ref": {
-        "type": "React.Ref<HTMLSpanElement> | undefined",
         "optional": true
       }
     },

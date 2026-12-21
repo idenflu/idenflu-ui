@@ -6,8 +6,8 @@ test('a first Enter waits for section results and does not navigate during IME c
   await expect(search).toBeVisible();
   let release;
   const ready=new Promise(resolve=>{release=resolve;});
-  // Only delay scripts requested after the initial document, including the section index.
-  await page.route('**/*.js',async route=>{await ready;await route.continue();});
+  // Vite imports the index as JSON, while a production build loads a JS chunk.
+  await page.route(/\/(?:[^/]+\.js|search-index\.json)(?:\?.*)?$/,async route=>{await ready;await route.continue();});
   try {
     await search.fill('selectedOptions');
     await search.press('Enter');

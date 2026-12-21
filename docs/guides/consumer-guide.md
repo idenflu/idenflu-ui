@@ -146,25 +146,17 @@ Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜
 
 진행 중·검토 중·안내 같은 상태와 진행 표시는 Info 상태 색을, 브랜드 강조는 Primary를 사용합니다. 브랜드 단계를 바꾸면 `color="primary"`를 지정한 Chip·Badge와 진행 표시만 바뀌고, Info와 진행 표시의 기본 색은 Blue 단계를 유지합니다. 기본 브랜드는 Blue이므로 기본 테마의 화면 색은 그대로입니다.
 
-| 대상 | 이전 | 변경 후 |
-| --- | --- | --- |
-| `Badge` 진행 상태 | 별도 색이 없어 `color="primary"` 사용 | `color="info"`. 기본형은 `--info-lightest` 배경과 `--info` 글자, `fill`·`dot`은 `--info` 채움 |
-| `Chip` 진행 상태 | `info` 색 없음 | `color="info"`. 읽기 전용 `soft`는 `--info-lightest` 배경과 `--info` 글자, `fill`은 `--info` 채움. 새 상태 문구는 [Chip으로 표시](#상태-chip과-알림-badge) |
-| `Badge color="primary"` | 진행 상태와 브랜드 강조에 함께 사용 | 브랜드 강조 전용. 기본형은 `--primary-lightest` 배경과 `--text-accent` 글자, `fill`·`dot`은 `--primary` 채움으로 모두 브랜드 단계를 따름 |
-| `Progress`·`CircleProgress`·`SegmentedProgress` 기본 색 | `--primary` | `--info`. `color="primary"`를 지정하면 `--primary` |
-| `SegmentedProgress` `color` | 없음 | `info`(기본)·`primary` |
-| 진행 표시의 남은 구간 | `--control-border`(라이트 Neutral 300 `#B7B7B7`, 다크 Neutral 600 `#6B6B6B`) | 진행 표시 전용 라이트 Neutral 200 `#CFCFCF`, 다크 Neutral 700 `#4F4F4F` |
+| 대상 | 적용 기준 |
+| --- | --- |
+| 진행 상태 문구 | `<Chip color="info">`를 사용합니다. 기본 배경은 `--info-lightest`, 글자는 `--info`입니다. |
+| 브랜드 강조 | `color="primary"`를 지정하면 Chip과 알림 Badge에 브랜드 색이 적용됩니다. |
+| `Progress`·`CircleProgress`·`SegmentedProgress` | 기본 색은 `info`이며, 브랜드 색이 필요할 때 `primary`를 지정합니다. |
+| 진행 표시의 남은 구간 | 라이트 Neutral 200(`#CFCFCF`), 다크 Neutral 700(`#4F4F4F`) |
 
 분할형에는 남은 칸의 수가 보이도록 각 빈 칸 안쪽에 1px 경계선을 추가했습니다. 남은 구간은 채운 구간과 3:1 이상 구분되도록 바꿨습니다. 기본 Info 채움과의 대비는 라이트 2.82:1에서 3.63:1, 다크 2.27:1에서 3.50:1로 올라갑니다. 채운 구간은 화면 배경과 라이트 5.66:1, 다크 7.19:1을 유지합니다. 버튼·슬라이더의 `--control-border`는 바뀌지 않습니다. 고대비 모드에서는 채운 구간을 시스템 `Highlight`로 칠하고, 남은 구간은 `Canvas` 배경에 `CanvasText` 테두리를 그립니다. 원형은 남은 구간을 `CanvasText` 선으로 표시합니다.
 
-진행 상태를 브랜드와 분리하려면 상태 Chip이나 배지를 `color="info"`로 바꿉니다. 진행 표시는 `color`를 생략하면 Info를 사용합니다. 브랜드 색으로 유지할 진행 표시에는 `color="primary"`를 지정합니다.
-
 ```tsx
-// 이전: 진행 상태가 브랜드 색을 따랐습니다.
-<Badge color="primary"><Icon name="circle-dot" />진행 중</Badge>
-<Progress value={60} max={100} aria-label="파일 업로드" />
-
-// 변경 후: 진행 상태는 Info로 고정합니다. 새 화면의 상태 문구는 Chip을 사용합니다.
+// 진행 상태와 진행률
 <Chip color="info"><Icon name="circle-dot" />진행 중</Chip>
 <Progress value={60} max={100} aria-label="파일 업로드" />
 
@@ -178,28 +170,10 @@ Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜
 
 ### 상태 Chip과 알림 Badge
 
-독립적인 상태·분류 문구는 `Chip`으로, 아이콘·버튼·아바타 위에 붙는 알림 개수와 점은 `Badge`로 표시합니다. 기존 텍스트 `Badge`, 독립 `dot`, `BadgeAnchor` 호출은 그대로 동작합니다. 새 화면부터 아래 방식으로 작성하고, 기존 화면은 수정할 때 옮깁니다. 이전 방식의 제거 일정은 정하지 않았으며, 제거할 때는 호환성 변경으로 알립니다.
-
-| 용도 | 이전 | 이후 |
-| --- | --- | --- |
-| 상태·분류 문구 | `<Badge color="success">완료</Badge>` | `<Chip color="success">완료</Chip>` |
-| 강조한 상태 | `Badge variant="fill"` | `Chip variant="fill"` |
-| 연한 상태 | `Badge variant="default"` 또는 생략 | `Chip variant="soft"` 또는 생략 |
-| 대상 위의 개수 | `BadgeAnchor`의 `badge`에 숫자 `Badge` | `<Badge count={n} max={99}>대상</Badge>` |
-| 대상 위의 점 | `BadgeAnchor`의 `badge`에 `dot` `Badge` | `<Badge dot={hasUnread}>대상</Badge>` |
-| 위치 조정 | `BadgeAnchor offset` | `Badge offset`. 같은 `BadgeAnchorOffset` 값 |
+진행 상태나 분류는 [Chip](https://idenflu.github.io/idenflu-ui/#/components/chips)으로 표시합니다. 아이콘·버튼·아바타에 알림을 붙일 때는 [Badge](https://idenflu.github.io/idenflu-ui/#/components/badge)로 대상을 감쌉니다.
 
 ```tsx
-// 이전
-<Badge color="info"><Icon name="circle-dot" />진행 중</Badge>
-<BadgeAnchor
-  badge={unread > 0 ? <Badge color="danger" variant="fill" shape="pill" aria-hidden max={99}>{unread}</Badge> : null}
->
-  <IconButton label={`읽지 않은 알림 ${unread}개`}><Icon name="bell" /></IconButton>
-</BadgeAnchor>
-
-// 이후
-<Chip color="info"><Icon name="circle-dot" />진행 중</Chip>
+<Chip color="success"><Icon name="check-circle" />완료</Chip>
 <Badge count={unread} max={99}>
   <IconButton label={`읽지 않은 알림 ${unread}개`}><Icon name="bell" /></IconButton>
 </Badge>
@@ -208,30 +182,11 @@ Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜
 </Badge>
 ```
 
-**Chip의 요소와 동작**
+- 표시만 하는 Chip은 `span`이고 Tab 순서에서 빠집니다. 버튼으로 사용하려면 `onClick`, `aria-pressed` 또는 `type`을 지정합니다. 삭제형은 삭제 버튼만 포커스를 받습니다.
+- Badge의 표시는 스크린 리더가 읽지 않습니다. 알림 정보를 대상의 접근 가능한 이름에 포함하세요. 알림이 없어지면 감싼 요소는 유지하고 `count`나 `dot`과 대상의 이름을 함께 바꿉니다.
+- `count`가 0 이하면 표시만 사라집니다. `max`를 넘으면 최대값 뒤에 +가 붙습니다. 개수와 `dot`을 함께 지정하면 개수가 양수일 때만 점이 보입니다.
 
-- `onClick`·`onClickCapture`·`aria-pressed`가 없는 Chip은 `span`입니다. 버튼으로 읽히지 않고 Tab 순서에 들어가지 않으며, `size`를 생략하면 텍스트 Badge처럼 상위 `data-size`를 따릅니다. 타입은 `ChipDisplayProps`, ref는 `HTMLSpanElement`입니다.
-- 동작 속성 없이 Chip을 버튼으로 쓰던 코드는 이제 `span`이 됩니다. 버튼 ref나 폼 제출에 의존했다면 `type="button"`·`"submit"`·`"reset"`을 명시해 버튼을 유지합니다. `form`·`name`·`value` 같은 버튼 전용 속성을 지정해도 버튼입니다.
-- `onClose`를 지정하면 `closable`을 생략해도 삭제형이 되어 삭제 버튼만 포커스를 받고, ref는 이전처럼 삭제 버튼을 가리킵니다. 삭제형은 선택 속성보다 우선하며, `closable={false}`를 명시하면 `onClose`가 있어도 삭제 버튼을 표시하지 않습니다.
-- `variant`는 `soft`·`outline`·`fill` 외형만 바꿉니다. 생략하면 읽기 전용 Chip은 `soft`, 선택·삭제형은 기존의 테두리 외형을 유지하므로 기존 필터 칩의 모습은 바뀌지 않습니다. `outline`만 지정한 Chip은 읽기 전용이고, `fill`만 지정해도 선택 상태가 되지 않습니다.
-- `color`에 `info`를 추가했습니다. 진행 중·검토 중·안내는 `info`를 사용합니다.
-
-```tsx
-// 동작 없이 버튼이던 Chip은 type을 명시합니다.
-<Chip type="submit">적용</Chip>
-<Chip type="button" ref={buttonRef}>열기</Chip>
-```
-
-**Badge의 대상과 접근성**
-
-- `count`·`offset`이나 `dot`과 함께 넘긴 `children`은 문구가 아니라 배지를 붙일 대상입니다. 이 속성들이 없는 `<Badge>문구</Badge>`는 이전과 같은 텍스트 배지입니다.
-- 표시는 `aria-hidden`이며 포인터를 받지 않습니다. 알림의 의미는 `label="읽지 않은 알림 3개"`처럼 대상의 접근 가능한 이름에 한 번만 적습니다.
-- 알림 유무가 바뀌는 대상은 Badge로 계속 감싸고 `dot={hasUnread}`처럼 boolean을 그대로 전달합니다. 대상이 React 요소 하나이면 `dot={false}`에서도 감싼 요소가 유지되어 버튼이 다시 마운트되지 않고 포커스를 잃지 않습니다. `hasUnread ? <Badge dot>…</Badge> : 대상`처럼 조건부로 감싸지 않습니다. 점이 사라질 때 대상의 `aria-label`이나 `label`도 함께 바꿔 이름과 표시를 맞춥니다.
-- 명시적 `dot={false}`와 요소 하나인 `children`은 대상을 감싸는 Badge로 처리합니다. `<Badge><strong>NEW</strong></Badge>`처럼 요소 하나를 담은 이전 텍스트 Badge를 유지하려면 `dot` 속성을 생략합니다.
-- `count`가 0 이하면 표시만 숨기고 대상은 그대로 둡니다. `max`를 지정하면 그보다 큰 값을 `max+`로 표시합니다. `count`와 `dot`을 함께 지정하면 개수가 0보다 클 때만 숫자 대신 점을 표시합니다.
-- 기본 위치는 대상의 오른쪽 위, 기본 색은 채운 `danger`입니다. `offset`을 생략한 숫자는 대상을 덜 가리도록 `top: -6px`, `right: -4px`에, 점은 모서리(0px)에 놓입니다. `offset`을 지정하면 생략한 축은 0px입니다. `BadgeAnchor`에서 옮기면서 이전 위치를 유지하려면 `offset={{ top: 0, right: 0 }}`처럼 값을 명시합니다. 개수 배지는 `variant="default"`로 연하게 바꿀 수 있습니다. 대상과 표시를 감싼 요소의 클래스는 `idsBadge-anchor`, 표시는 `idsBadge-overlay`입니다.
-
-실행 예제와 속성 표는 [Chips](https://idenflu.github.io/idenflu-ui/#/components/chips?section=chip-migration)와 [Badge](https://idenflu.github.io/idenflu-ui/#/components/badge?section=badge-compat) 문서에 있습니다.
+기존 화면을 업데이트할 때는 [알림 배지 전환](https://idenflu.github.io/idenflu-ui/#/migration?section=badge-compat-title)과 [상태 문구 전환](https://idenflu.github.io/idenflu-ui/#/migration?section=chip-migration-title)을 참고하세요.
 
 ### 레이어·모션·그림자 변수
 

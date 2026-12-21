@@ -122,13 +122,8 @@ function DashboardGrid() {
 
 export function GridDemos() {
   return <><ResponsiveCards /><ContainerColumnsGrid /><FormGrid /><SpacingGrid /><DashboardGrid />
-    <Section id="grid-reference" title="사용 기준" description="Grid에 container를 지정하면 영역이 되고 생략하면 한 항목이 됩니다. div의 일반 HTML 속성·className·style·ref를 전달하며 별도 ARIA 역할을 부여하지 않습니다.">
+    <Section id="grid-reference" title="사용 기준" description="Grid에 container를 지정하면 기본 12열의 영역이 됩니다. 한 열만 쓰려면 columns에 1을 지정합니다. container를 생략하면 한 항목이 됩니다. div의 일반 HTML 속성·className·style·ref를 전달하며 별도 ARIA 역할을 부여하지 않습니다.">
       <p className="site-caption">문서 순서와 키보드 탐색 순서를 같은 흐름으로 유지하세요. 시각적 배치를 위해 항목의 순서를 바꾸지 않습니다. Grid는 role="grid"나 방향키 이동을 추가하지 않습니다. 내용이 길면 줄바꿈·말줄임 또는 해당 영역의 스크롤 정책을 함께 지정하세요. 검색·정렬·선택 등 표 기능이 필요한 경우 DataGrid를 사용합니다.</p>
-    </Section>
-    <Section id="grid-migration" title="이전 버전에서 옮기기" description="컨테이너에는 container를 추가하세요. 기본 열 수가 1에서 12로 바뀌므로 한 열을 유지하려면 columns에 1을 지정합니다.">
-      <p>GridItem 대신 Grid를 사용하고 colSpan을 size로 바꿉니다. 기존 전체 행은 <code>size="full"</code>로 지정합니다. 반응형 키 base는 xs로 바꾸고 영역 너비에 맞춰 분기점을 확인합니다.</p>
-      <p>이전 <code>{'<Grid columns={{ base: 1, sm: 2 }}><GridItem colSpan="full">요약</GridItem></Grid>'}</code></p>
-      <CodeBlock code={'<Grid container columns={{ xs: 1, sm: 2 }}>\n  <Grid size="full">요약</Grid>\n</Grid>'} language="tsx" copy aria-label="전체 행 전환 코드" />
     </Section>
     <APIReference />
   </>;

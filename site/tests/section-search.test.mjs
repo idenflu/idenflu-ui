@@ -124,9 +124,16 @@ export function SamplePage() {
   }
 });
 
-test('Grid search finds the width demo and the migration section', () => {
+test('current examples and migration instructions have separate search results', () => {
   assert.equal(address(found('Grid 너비에 따른 열 수')[0]), 'components/grid?section=grid-container-columns');
-  assert.ok(found('이전 버전에서 옮기기').some(item => address(item) === 'components/grid?section=grid-migration'));
+  for (const [term, section] of [['GridItem', 'grid-migration'], ['BadgeAnchor', 'badge-compat'], ['상태 문구를 Badge에서 Chip으로 옮기기', 'chip-migration']]) {
+    assert.equal(address(found(term)[0]), 'migration?section=' + section);
+    assert.ok(found(term).every(result => result.item.route === 'migration'));
+  }
+  assert.deepEqual(searchDocuments(menu, 'BadgeAnchor').map(item => item.route), ['migration']);
+  for (const [title, id] of [['상태 칩', 'chip-status'], ['업무 상태 칩', 'workflow-status-chips'], ['분류와 아이콘 칩', 'chip-category']]) {
+    assert.equal(address(found(title)[0]), 'components/chips?section=' + id);
+  }
 });
 
 test('each FilterBar workflow can be found by its heading', () => {

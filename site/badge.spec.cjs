@@ -1,37 +1,5 @@
 const {test,expect}=require('@playwright/test');
 
-test('solid badges stay readable, distinct and unclipped across themes and mobile',{tag:['@theme','@mobile']},async({page})=>{
-  await page.goto('/index.html#/components/badge');
-  const soft=page.getByRole('group',{name:'상태별 배지',exact:true}).locator('.idsBadge-root');
-  const solid=page.getByRole('group',{name:'반전 상태별 배지',exact:true}).locator('.idsBadge-root');
-  await expect(solid).toHaveText(['대기','진행 중','완료','주의','오류']);
-  const palettes=await solid.evaluateAll(elements=>elements.map(element=>{
-    const style=getComputedStyle(element),bounds=element.getBoundingClientRect();
-    const luminance=color=>color.match(/[\d.]+/g).slice(0,3).map(value=>{
-      const channel=Number(value)/255;
-      return channel<=.04045?channel/12.92:((channel+.055)/1.055)**2.4;
-    }).reduce((sum,value,index)=>sum+value*[.2126,.7152,.0722][index],0);
-    const a=luminance(style.color),b=luminance(style.backgroundColor);
-    return {background:style.backgroundColor,text:style.color,height:bounds.height,contrast:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),visible:bounds.left>=0&&bounds.right<=innerWidth};
-  }));
-  expect(new Set(palettes.map(item=>item.background)).size).toBe(5);
-  expect(new Set(palettes.map(item=>item.text)).size).toBe(1);
-  if(await page.locator('html').getAttribute('data-theme')!=='dark'){
-    expect(palettes.every(item=>item.text==='rgb(255, 255, 255)')).toBe(true);
-  }
-  for(let index=0;index<palettes.length;index++){
-    const palette=palettes[index];
-    expect(palette.contrast).toBeGreaterThanOrEqual(4.5);
-    expect(palette.visible).toBe(true);
-    expect(palette.background).not.toBe(await soft.nth(index).evaluate(element=>getComputedStyle(element).backgroundColor));
-    expect(palette.height).toBe((await soft.nth(index).boundingBox()).height);
-  }
-  const icons=page.getByRole('group',{name:'아이콘 반전 배지',exact:true}).locator('.idsBadge-root');
-  for(const badge of await icons.all()){
-    expect(await badge.locator('.idsIcon').evaluate(element=>getComputedStyle(element).color)).toBe(await badge.evaluate(element=>getComputedStyle(element).color));
-  }
-});
-
 // Late layout above a section can still scroll it, so related boxes are measured in one frame.
 const boxesOf = (anchor, selectors) => anchor.evaluate((root, list) => [root, ...list.map(selector => root.querySelector(selector))]
   .map(element => { const { x, y, width, height } = element.getBoundingClientRect(); return { x, y, width, height }; }), selectors);
@@ -191,17 +159,17 @@ test('Badge offset moves the overlay while the target keeps pointer and keyboard
   await expect(inner).toBeFocused();
 });
 
-test('text Badge and BadgeAnchor examples keep working in the compatibility sections', { tag: ['@theme'] }, async ({ page }) => {
-  await page.goto('/index.html#/components/badge?section=badge-compat');
-  await expect(page.locator('#badge-compat').getByRole('region', { name: '이전 사용법과 호환 코드', exact: true })).toContainText('<Badge dot={hasUnread}>');
-  const legacy = page.locator('#badge-anchor-compat').getByRole('group', { name: 'BadgeAnchor 예제', exact: true });
-  const anchors = legacy.locator('.idsBadgeAnchor-root');
-  await expect(anchors).toHaveCount(2);
-  await expect(anchors.nth(0).locator('.idsBadge-dot')).toHaveAttribute('aria-hidden', 'true');
-  await expect(anchors.nth(1).locator('.idsBadge-pill')).toHaveText('99+');
-  await expect(page.getByRole('group', { name: '상태별 배지', exact: true }).locator('.idsBadge-root')).toHaveText(['대기', '진행 중', '완료', '주의', '오류']);
-  // The standalone text badges stay spans without the overlay wrapper.
-  await expect(page.getByRole('group', { name: '상태별 배지', exact: true }).locator('.idsBadge-anchor')).toHaveCount(0);
+test('Badge documents only notifications and points status labels to Chips', { tag: ['@theme', '@mobile'] }, async ({ page }) => {
+  await page.goto('/index.html#/components/badge');
+  const body = page.locator('.route-view[data-route="components/badge"]');
+  await expect(body.locator('h2')).toHaveText(['아이콘에 붙이는 배지', '점, 숫자, 최대값', '위치 조정', '사용 기준', 'Badge API']);
+  await expect(body.locator('.idsBadge-root:not(.idsBadge-overlay *)')).toHaveCount(0);
+  await expect(body.getByRole('rowheader', {name:'shape', exact:true})).toHaveCount(0);
+  await expect(body).not.toContainText('<BadgeAnchor');
+  await body.getByRole('link', {name:'읽기 전용 Chip', exact:true}).click();
+  await expect(page.locator('#chip-status-title')).toBeFocused();
+  await page.locator('#chips-usage').getByRole('link', {name:'Badge', exact:true}).click();
+  await expect(page.locator('#badge-anchor-title')).toBeFocused();
 });
 
 test('Badge and Alert have separate navigation, demos and React examples', { tag: ['@theme', '@mobile'] }, async ({ page, isMobile }) => {

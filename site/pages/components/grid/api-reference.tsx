@@ -39,7 +39,7 @@ export function APIReference() {
             ["--grid-breakpoint-lg", "CSS 길이", "60rem", "lg 구간의 시작 너비입니다."],
             ["--grid-breakpoint-xl", "CSS 길이", "80rem", "xl 구간의 시작 너비입니다. 네 값은 작은 순서대로 지정합니다."],
             [".idsGrid-root / .idsGrid-container", "CSS 선택자", "컴포넌트 루트", "모든 Grid에는 루트 클래스가 붙고 컨테이너에만 idsGrid-container가 추가됩니다."],
-            ["padding / width / backgroundColor / pt / mt 등", "Box 스타일 속성", "undefined", "Box와 같은 기준으로 인라인 스타일을 적용합니다. GridItem의 gap·rowGap·columnGap은 반응형이 아닌 Box 스타일 속성입니다."],
+            ["padding / width / backgroundColor / pt / mt 등", "Box 스타일 속성", "undefined", "Box와 같은 기준으로 인라인 스타일을 적용합니다."],
             ["style", "지원 속성", "undefined", "기본 배치와 Box 스타일 속성보다 우선하므로 필요한 CSS Grid 설정을 직접 확장할 수 있습니다."],
           ]}
         />
