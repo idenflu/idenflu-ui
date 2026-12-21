@@ -231,7 +231,8 @@
 }
 
 .idsDatePicker-day {
-  width: min(100%, var(--control-height));
+  /* 일시 선택기처럼 열이 넓은 달력에서도 기간 배경이 이어지도록 칸을 채운다. */
+  width: 100%;
   padding: 0;
   height: var(--control-height);
   border: 0;
