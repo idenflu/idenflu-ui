@@ -1,0 +1,23 @@
+import { Section } from "../../../components/Section";
+import { ReferenceTable } from "../field-api-table";
+
+export function APIReference() {
+  return (
+    <Section id="splitter-api" numbered={false} title="Splitter API"
+      description="두 패널의 너비를 사용자가 바꿀 때 사용합니다. 고정 구분선은 Divider를 사용합니다. 비율은 손잡이를 제외한 두 패널의 너비 합을 기준으로 계산합니다.">
+      <ReferenceTable label="Splitter 속성" contracts="Splitter" rows={[
+        ["label", "필수", "손잡이의 접근 가능한 이름입니다. 조절할 영역을 알 수 있는 이름을 지정합니다."],
+        ["start", "필수", "너비 조절의 기준이 되는 첫 패널입니다. 왼쪽에서 오른쪽으로 읽는 화면에서는 왼쪽에 놓입니다."],
+        ["end", "필수", "남은 너비를 차지하는 두 번째 패널입니다."],
+        ["value", "undefined", "첫 패널의 너비 비율(%)입니다. 지정하면 앱이 onValueChange로 받은 값을 반영합니다."],
+        ["defaultValue", "50", "비제어형의 초기 비율입니다. 제어형과 비제어형 모두 Enter와 더블클릭으로 이 값에 복귀합니다."],
+        ["min", "10", "첫 패널의 최소 비율입니다. 0 이상으로 지정합니다."],
+        ["max", "90", "첫 패널의 최대 비율입니다. min 이상 100 이하로 지정합니다."],
+        ["step", "1", "방향키 한 번에 바뀌는 퍼센트포인트입니다. 드래그는 1%p 단위로 조절합니다."],
+        ["onValueChange", "undefined", "조작으로 바뀐 첫 패널의 비율을 범위 안에서 전달합니다."],
+        ["className", "undefined", "패널 두 개와 손잡이를 감싼 요소에 붙입니다. 높이가 제한되면 각 패널 안에서 스크롤합니다."],
+        ["ref", "undefined", "키보드 포커스를 받는 구분선 요소입니다."],
+      ]} />
+    </Section>
+  );
+}

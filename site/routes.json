@@ -315,6 +315,13 @@
     "searchTerms": "로딩 스피너 spinner"
   },
   {
+    "route": "components/splitter",
+    "title": "Splitter",
+    "group": "Components",
+    "description": "가운데 손잡이를 끌거나 키보드로 좌우 패널의 너비를 조절합니다.",
+    "searchTerms": "스플리터 패널 너비 조절 분할 창 분할선 드래그 리사이즈 Splitter resize separator"
+  },
+  {
     "route": "components/stepper",
     "title": "Stepper",
     "group": "Components",

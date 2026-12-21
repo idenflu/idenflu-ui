@@ -637,6 +637,52 @@
         "optional": false
       }
     },
+    "Splitter": {
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "defaultValue": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "end": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "max": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "min": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "onValueChange": {
+        "type": "((value: number) => void) | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
+      "start": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "step": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "value": {
+        "type": "number | undefined",
+        "optional": true
+      }
+    },
     "FilterBar": {
       "actions": {
         "type": "React.ReactNode",

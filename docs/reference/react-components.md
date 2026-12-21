@@ -53,6 +53,7 @@
 | 탐색과 정보 | `Icon` | [Icons](https://idenflu.github.io/idenflu-ui/#/foundations/icons) · [아이콘 참조](icons.md) |
 | 탐색과 정보 | `Divider` | [Divider](https://idenflu.github.io/idenflu-ui/#/components/divider) · [API](https://idenflu.github.io/idenflu-ui/#/components/divider?section=divider-api-title) |
 | 탐색과 정보 | `CodeBlock`, `CodeBlockHighlightContext` | [CodeBlock](https://idenflu.github.io/idenflu-ui/#/components/code-block) · [API](https://idenflu.github.io/idenflu-ui/#/components/code-block?section=code-block-api-title) |
+| 레이아웃 | `Splitter` | [Splitter](https://idenflu.github.io/idenflu-ui/#/components/splitter) · [API](https://idenflu.github.io/idenflu-ui/#/components/splitter?section=splitter-api-title) |
 | 레이아웃 | `Box` | [Box](https://idenflu.github.io/idenflu-ui/#/components/box) · [API](https://idenflu.github.io/idenflu-ui/#/components/box?section=box-api-title) |
 | 레이아웃 | `Grid`, `GridItem` | [Grid](https://idenflu.github.io/idenflu-ui/#/components/grid) · [API](https://idenflu.github.io/idenflu-ui/#/components/grid?section=grid-api-title) |
 | 피드백과 오버레이 | `Badge`, `BadgeAnchor` | [Badge](https://idenflu.github.io/idenflu-ui/#/components/badge) · [API](https://idenflu.github.io/idenflu-ui/#/components/badge?section=badge-api-title) |
