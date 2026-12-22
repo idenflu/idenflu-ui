@@ -61,11 +61,12 @@ test('closing a changed registration tab with × or Delete asks once and keeping
   const confirmation=dialog(page,'컨베이어 등록 탭을 닫을까요?');
   const keep=confirmation.getByRole('button',{name:'계속 작성',exact:true});
 
-  // Pointer: Tabs selects the neighbouring tab before it reports the close, and keeping the draft undoes that.
+  // Pointer: the registration stays selected while the user decides, and keeping the draft changes nothing.
   await page.getByRole('button',{name:'컨베이어 등록 탭 닫기',exact:true}).click();
   await expect(confirmation).toBeVisible();
   await expect(openDialogs(page)).toHaveCount(1);
   await expect(keep).toBeFocused();
+  expect(await workspaceState(page)).toEqual(before);
   await keep.click();
   await expect(openDialogs(page)).toHaveCount(0);
   await expect.poll(()=>workspaceState(page)).toEqual(before);
@@ -91,11 +92,18 @@ test('discarding closes only the registration tab and focuses the remaining tab,
   await page.goto(registrationURL);
   await equipmentName(page).fill('저장하지 않을 초안');
   const before=await tabs(page).allTextContents();
+  await page.evaluate(()=>{
+    window.replacedHashes=[];
+    const replace=history.replaceState;
+    history.replaceState=function(state,title,url){window.replacedHashes.push(new URL(url,location.href).hash);return replace.call(this,state,title,url);};
+  });
+  const replaced=()=>page.evaluate(()=>window.replacedHashes);
   const registration=tab(page,'컨베이어 등록');
   await registration.focus();
   await page.keyboard.press('Delete');
   const confirmation=dialog(page,'컨베이어 등록 탭을 닫을까요?');
   await expect(confirmation).toBeVisible();
+  expect(await replaced()).toEqual([]);
   await page.keyboard.press('Tab');
   const discard=confirmation.getByRole('button',{name:'저장하지 않고 닫기',exact:true});
   await expect(discard).toBeFocused();
@@ -106,6 +114,8 @@ test('discarding closes only the registration tab and focuses the remaining tab,
   await expect(selectedTab(page)).toHaveText('전체 프로젝트');
   await expect(selectedTab(page)).toBeFocused();
   await expect(page).toHaveURL(/#\/projects$/);
+  // The address goes straight to the neighbour without passing through the dashboard.
+  expect(await replaced()).toEqual(['#/projects']);
 
   // The discarded draft is gone, and a form without changes closes at once.
   await openFromMenu(page,isMobile,'컨베이어');
@@ -116,6 +126,7 @@ test('discarding closes only the registration tab and focuses the remaining tab,
   await expect(openDialogs(page)).toHaveCount(0);
   await expect(selectedTab(page)).toHaveText('컨베이어');
   await expect(page).toHaveURL(/#\/equipment\/conveyors$/);
+  expect(await replaced()).not.toContain('#/dashboard');
 });
 
 test('closing other or all work tabs asks before discarding a registration in the background',{tag:'@mobile'},async({page})=>{

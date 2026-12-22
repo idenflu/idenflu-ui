@@ -380,3 +380,138 @@ test('tabs without a close handler render no close actions and own only tabs',as
     }
   }finally{await act(async()=>root.unmount());node.remove();}
 });
+
+// onClose is a request: selection and focus move only once the owner removes the tab.
+async function requests({controlled=true,strict=true,start='c',list=['a','b','off','c','d']}={}){
+  const node=document.createElement('div');document.body.append(node);const root=createRoot(node);
+  const outside=document.createElement('input');document.body.append(outside);
+  const log=[];const api={};
+  function Owner(){
+    const [items,setItems]=React.useState(list);const [value,setValue]=React.useState(start);
+    Object.assign(api,{setItems,setValue});
+    return h(Tabs,{label:'문서',...(controlled?{value}:{defaultValue:start}),onValueChange:next=>{log.push(`select ${next}`);setValue(next);},onClose:key=>{log.push(`close ${key}`);api.onClose?.(key);},items:items.map(key=>({value:key,label:key,closable:true,disabled:key==='off',content:h('input',{'aria-label':`${key} 입력`})}))});
+  }
+  await act(async()=>root.render(strict?h(React.StrictMode,null,h(Owner)):h(Owner)));
+  const tab=label=>[...node.querySelectorAll('[role=tab]')].find(item=>item.textContent===label);
+  const remove=key=>api.setItems(values=>values.filter(item=>item!==key));
+  return {node,log,api,outside,tab,remove,
+    later:work=>act(async()=>work()),
+    close:async(key_,how)=>how==='Delete'?key(tab(key_),'Delete'):click(node.querySelector(`[aria-label="${key_} 탭 닫기"]`)),
+    dispose:async()=>{await act(async()=>root.unmount());node.remove();outside.remove();}};
+}
+
+for(const controlled of [true,false])for(const how of ['click','Delete']){
+  const name=`${controlled?'controlled':'uncontrolled'} ${how}`;
+  test(`a declined close changes nothing and a later removal selects the neighbour once: ${name}`,async()=>{
+    const f=await requests({controlled});try{
+      const input=f.node.querySelector('[aria-label="c 입력"]');input.value='작성 중';
+      f.tab('c').focus();
+      await f.close('c',how);
+      assert.deepEqual(f.log,['close c']);
+      assert.equal(selected(f.node).textContent,'c');
+      assert.equal(document.activeElement,f.tab('c'));
+      assert.equal(input.closest('[role=tabpanel]').hidden,false);
+      assert.equal(f.node.querySelector('[aria-label="c 입력"]').value,'작성 중');
+      await f.close('c',how);
+      await f.later(()=>f.remove('c'));
+      assert.deepEqual(f.log,['close c','close c','select b'],'the disabled neighbour is skipped');
+      assert.equal(selected(f.node).textContent,'b');
+      assert.equal(document.activeElement,f.tab('b'));
+    }finally{await f.dispose();}
+  });
+  test(`an immediate removal selects and focuses the neighbour once: ${name}`,async()=>{
+    for(const [start,next] of [['a','b'],['c','b'],['d','c']]){
+      const f=await requests({controlled,start});try{
+        f.api.onClose=f.remove;f.tab(start).focus();
+        await f.close(start,how);
+        assert.deepEqual(f.log,[`close ${start}`,`select ${next}`]);
+        assert.equal(document.activeElement,f.tab(next));
+      }finally{await f.dispose();}
+    }
+  });
+}
+
+test('closing an inactive tab never reports a selection, and the last tab leaves nothing to select',async()=>{
+  const f=await requests();try{
+    f.api.onClose=f.remove;await f.close('b');
+    assert.deepEqual(f.log,['close b']);assert.equal(document.activeElement,f.tab('c'));
+  }finally{await f.dispose();}
+  const only=await requests({list:['c']});try{
+    only.api.onClose=only.remove;await only.close('c');
+    assert.deepEqual(only.log,['close c']);assert.equal(only.node.querySelectorAll('[role=tab]').length,0);
+  }finally{await only.dispose();}
+});
+
+test('a tab the user or the owner chooses while a close waits is kept',async()=>{
+  const f=await requests();try{
+    await f.close('c');await click(f.tab('d'));f.outside.focus();
+    await f.later(()=>f.remove('c'));
+    assert.deepEqual(f.log,['close c','select d']);
+    assert.equal(selected(f.node).textContent,'d');assert.equal(document.activeElement,f.outside);
+  }finally{await f.dispose();}
+  const owner=await requests();try{
+    owner.api.onClose=key=>{owner.remove(key);owner.api.setValue('d');};
+    await owner.close('c');
+    assert.deepEqual(owner.log,['close c']);assert.equal(selected(owner.node).textContent,'d');
+  }finally{await owner.dispose();}
+});
+
+test('a declined request does not affect later removals once the user has moved on',async()=>{
+  // The user already sits in an outside field when the close button is pressed, and stays there.
+  for(const before of [true,false]){
+    const f=await requests();try{
+      if(before)f.outside.focus();
+      await f.close('b');
+      f.outside.focus();
+      await f.later(()=>f.remove('b'));
+      assert.deepEqual(f.log,['close b']);assert.equal(document.activeElement,f.outside);
+    }finally{await f.dispose();}
+  }
+  const f=await requests();try{
+    await f.close('c');await click(f.tab('d'));await click(f.tab('c'));f.outside.focus();
+    await f.later(()=>f.remove('c'));
+    assert.deepEqual(f.log,['close c','select d','select c'],'choosing another tab ends the request');
+    assert.equal(document.activeElement,f.outside);
+  }finally{await f.dispose();}
+});
+
+test('several waiting closes each select a remaining neighbour, using the tabs left at that time',async()=>{
+  const f=await requests();try{
+    await f.close('c');await f.close('b');
+    await f.later(()=>f.remove('c'));
+    assert.equal(selected(f.node).textContent,'b');
+    await f.later(()=>f.remove('b'));
+    assert.deepEqual(f.log,['close c','close b','select b','select a']);
+    assert.equal(document.activeElement,f.tab('a'));
+  }finally{await f.dispose();}
+});
+
+test('a closed tab hands over to its neighbour without passing through another tab or panel',async()=>{
+  for(const controlled of [true,false])for(const immediate of [true,false]){
+    const f=await requests({controlled});try{
+      const touched=[];
+      const note=records=>{for(const {target} of records)touched.push(target.getAttribute('role')==='tab'?target.textContent:target.querySelector('input').getAttribute('aria-label').split(' ')[0]);};
+      const watch=new dom.window.MutationObserver(note);
+      watch.observe(f.node,{subtree:true,attributeFilter:['aria-selected','hidden']});
+      if(immediate)f.api.onClose=f.remove;
+      await f.close('c');
+      if(!immediate)await f.later(()=>f.remove('c'));
+      note(watch.takeRecords());watch.disconnect();
+      assert.deepEqual(touched,['b','b'],'only the neighbour tab and its panel change, once each');
+      assert.deepEqual(f.log,['close c','select b']);
+      assert.equal(f.node.querySelector('[aria-label="b 입력"]').closest('[role=tabpanel]').hidden,false);
+    }finally{await f.dispose();}
+  }
+});
+
+test('the neighbour stays selected while a controlled owner has not applied it',async()=>{
+  const node=document.createElement('div');document.body.append(node);const root=createRoot(node);const log=[];
+  const render=(value,list)=>act(async()=>root.render(h(Tabs,{label:'문서',value,onValueChange:next=>log.push(next),onClose(){},items:list.map(key=>({value:key,label:key,closable:true,content:key}))})));
+  try{
+    await render('c',['a','b','c']);await key(selected(node),'Delete');
+    await render('c',['a','b']);await render('c',['a','b']);
+    assert.equal(selected(node).textContent,'b');assert.deepEqual(log,['b']);
+    await render('b',['a','b']);assert.equal(selected(node).textContent,'b');
+    await render('a',['a','b']);assert.equal(selected(node).textContent,'a');assert.deepEqual(log,['b']);
+  }finally{await act(async()=>root.unmount());node.remove();}
+});

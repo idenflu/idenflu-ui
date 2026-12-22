@@ -10,7 +10,7 @@ import type { Size } from '../../shared/types';
 
 export interface TabOption { value: string; label: React.ReactNode; content: React.ReactNode; disabled?: boolean; closable?: boolean; closeLabel?: string }
 
-export interface TabsProps { items: readonly TabOption[]; label: string; value?: string; defaultValue?: string; onValueChange?: (value: string) => void; /** Called with the value of a closable tab the user closes. The caller removes it from items. */ onClose?: (value: string) => void; orientation?: 'horizontal' | 'vertical'; /** Tab height: sm, md or lg. Defaults to md. */ size?: Size; className?: string }
+export interface TabsProps { items: readonly TabOption[]; label: string; value?: string; defaultValue?: string; onValueChange?: (value: string) => void; /** Called with the value of a closable tab the user asks to close. The caller removes it from items now, later or not at all; selection and focus move only once it is removed. */ onClose?: (value: string) => void; orientation?: 'horizontal' | 'vertical'; /** Tab height: sm, md or lg. Defaults to md. */ size?: Size; className?: string }
 
 const tabsClasses = cva('idsTabs-root', {
   variants: {
@@ -29,11 +29,22 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
   const list = React.useRef<HTMLDivElement>(null);
   const closeLayer = React.useRef<HTMLDivElement>(null);
   const closeRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
-  const pendingClose = React.useRef<string | null>(null);
+  // Values whose close was requested and is still up to the owner.
+  const closeRequests = React.useRef(new Set<string>());
   const pendingKeyboardFocus = React.useRef<string | null>(null);
   // Content updates alone should not undo a user's manual tab-list scroll.
   const itemStructure = JSON.stringify(items.map(item => [item.value, Boolean(item.disabled)]));
-  const selected = items.some(item => item.value === current && !item.disabled) ? current : first;
+  // The last commit. Rendering only reads it; the effect after closeTab updates it.
+  const committed = React.useRef<{ items: readonly TabOption[]; selected?: string; replaced?: string }>({ items });
+  const before = committed.current;
+  const usable = (value?: string) => items.some(item => item.value === value && !item.disabled);
+  // A requested tab leaving items hands over to its neighbour in this same render, unless a usable tab was chosen meanwhile.
+  const closed = usable(current) ? undefined : [before.selected, current].find(value => value !== undefined && closeRequests.current.has(value) && !items.some(item => item.value === value));
+  const closedIndex = before.items.findIndex(item => item.value === closed);
+  const neighbour = closed === undefined ? undefined : [...before.items.slice(0, closedIndex).reverse(), ...before.items.slice(closedIndex + 1)].find(item => usable(item.value))?.value;
+  // The neighbour stays selected until the owner applies it.
+  const waiting = before.replaced === current && usable(before.selected) ? before.selected : undefined;
+  const selected = usable(current) ? current : neighbour ?? waiting ?? first;
   const allTabs = React.useRef<HTMLDivElement>(null);
   const allList = React.useRef<HTMLDivElement>(null);
   const [overflow, setOverflow] = React.useState(false);
@@ -103,18 +114,26 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
   const closeTab = (index: number) => {
     const item = items[index];
     if (!item.closable || item.disabled || !onClose) return;
-    pendingClose.current = item.value;
-    if (item.value === selected) {
-      const next = [...items.slice(0,index)].reverse().find(item => !item.disabled) ?? items.slice(index+1).find(item => !item.disabled);
-      if (next) setCurrent(next.value);
-    }
+    closeRequests.current.add(item.value);
     onClose(item.value);
   };
+  // Passive, so a confirmation closed in the same commit has already released focus.
   React.useEffect(() => {
-    if (pendingClose.current && !items.some(item => item.value === pendingClose.current)) {
-      refs.current[items.findIndex(item => item.value === selected)]?.focus();
-      pendingClose.current = null;
-    }
+    const requests = closeRequests.current;
+    const removed = [...requests].filter(value => !items.some(item => item.value === value));
+    removed.forEach(value => requests.delete(value));
+    // Moving to another tab ends the wait, so a cancelled request cannot affect a later, unrelated removal.
+    if (usable(current) && selected !== before.selected) requests.clear();
+    committed.current = { items, selected, replaced: selected !== current && (neighbour ?? waiting) !== undefined ? current : undefined };
+    if (neighbour !== undefined) setCurrent(neighbour);
+    const container = list.current;
+    if (!removed.length || !container) return;
+    const active = container.ownerDocument.activeElement;
+    const lost = !active || active === container.ownerDocument.body || !!active.closest('dialog:not([open])') || active.checkVisibility?.() === false;
+    // Focus follows the selection only when the removal lost it or it is on the tab list, never from another control.
+    if (lost || container.contains(active)) refs.current[items.findIndex(item => item.value === selected)]?.focus();
+  });
+  React.useEffect(() => {
     const container = list.current;
     if (!container) return;
     const reveal = () => {

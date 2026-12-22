@@ -512,18 +512,22 @@ export function SidebarLayoutSample() {
   const discardsDraft = (closing: readonly WorkspaceTab[]) =>
     closing.some((tab) => tab.page === "conveyor-registration") &&
     !!registrationForm.current?.hasUnsavedChanges();
+  // Removes a tab and selects its neighbour in one update, so the URL, title and stored tabs never pass through another screen.
+  const removeTab = (key: string) => {
+    const index = tabs.findIndex((tab) => tab.key === key);
+    if (index < 0) return;
+    setTabs((values) => values.filter((tab) => tab.key !== key));
+    const next = tabs[index - 1] ?? tabs[index + 1];
+    if (key === active && next) activate(next.key);
+  };
   const closeTab = (key: string) => {
     const tab = tabs.find((item) => item.key === key);
     if (!tab || tab.page === "home") return;
     if (discardsDraft([tab])) {
-      // Tabs has already selected the neighbouring tab by the time it reports the close,
-      // so keep the screen and menu the user is still working in until they decide.
-      setActive(active);
-      setExpanded(expanded);
       setCloseRequest({ scope: "tab", key });
       return;
     }
-    setTabs((values) => values.filter((item) => item.key !== key));
+    removeTab(key);
   };
   const applyWorkTabClose = (scope: "others" | "all") => {
     if (scope === "all") {
@@ -545,17 +549,13 @@ export function SidebarLayoutSample() {
     const request = closeRequest;
     setCloseRequest(null);
     if (!request) return;
-    focusTabAfterClose.current = true;
-    if (request.scope !== "tab") {
-      applyWorkTabClose(request.scope);
+    if (request.scope === "tab") {
+      // Tabs moves focus to the selected tab once this one is gone.
+      removeTab(request.key);
       return;
     }
-    const index = tabs.findIndex((tab) => tab.key === request.key);
-    if (index < 0) return;
-    setTabs(tabs.filter((tab) => tab.key !== request.key));
-    // Selects the same neighbour Tabs picks for a closed selected tab: the previous one, else the next.
-    const next = tabs[index - 1] ?? tabs[index + 1];
-    if (request.key === active && next) activate(next.key);
+    focusTabAfterClose.current = true;
+    applyWorkTabClose(request.scope);
   };
   const updateProject = (id: string, patch: Partial<Project>) => {
     setProjects((values) =>
@@ -639,7 +639,7 @@ export function SidebarLayoutSample() {
     document.addEventListener("keydown", shortcut);
     return () => document.removeEventListener("keydown", shortcut);
   }, []);
-  // Runs after the confirmation dialog has closed and returned focus, which may have been to a removed tab.
+  // Closing several tabs from the tab menu moves focus here, after the confirmation dialog has closed and returned it.
   React.useEffect(() => {
     if (closeRequest || !focusTabAfterClose.current) return;
     focusTabAfterClose.current = false;
