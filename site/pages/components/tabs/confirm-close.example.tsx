@@ -18,8 +18,12 @@ export function ConfirmCloseTabsExample() {
   const closingLabel = documents.find((item) => item.value === closing)?.label ?? "메모";
   const keepButton = React.useRef<HTMLButtonElement>(null);
 
-  // 선택한 탭을 제거하면 Tabs가 인접한 탭을 골라 onValueChange로 알려 줍니다.
+  // onClose는 요청만 전달하므로, 선택한 탭을 실제로 제거할 때 앞 탭이나 뒤 탭을 함께 선택합니다.
   function removeTab(value: string) {
+    if (value === selected) {
+      const index = opened.indexOf(value);
+      setSelected(opened[index - 1] ?? opened[index + 1] ?? "guide");
+    }
     setOpened((values) => values.filter((item) => item !== value));
     setDrafts((values) => ({ ...values, [value]: "" }));
   }

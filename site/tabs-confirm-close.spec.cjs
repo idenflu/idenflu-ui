@@ -85,3 +85,22 @@ test('the confirm-close example names the unselected memo and keeps the current 
   await expect(tab('회의 메모')).toBeFocused();
   await expect(meeting).toHaveValue('회의 초안');
 });
+
+test('reopening a closed memo keeps the neighbour that was selected when it closed',{tag:'@mobile'},async({page})=>{
+  await page.goto('/index.html#/components/tabs');
+  const demo=page.locator('#tabs-confirm-close');
+  const tab=name=>demo.getByRole('tab',{name,exact:true});
+  await tab('배포 메모').click();
+  await demo.getByRole('textbox',{name:'배포 내용',exact:true}).fill('배포 초안');
+  await tab('배포 메모').focus();
+  await page.keyboard.press('Delete');
+  await page.getByRole('dialog',{name:'배포 메모를 닫을까요?',exact:true}).getByRole('button',{name:'저장하지 않고 닫기',exact:true}).click();
+  await expect(tab('배포 메모')).toHaveCount(0);
+  await expect(tab('회의 메모')).toHaveAttribute('aria-selected','true');
+  await expect(tab('회의 메모')).toBeFocused();
+
+  await demo.getByRole('button',{name:'닫은 메모 다시 열기',exact:true}).click();
+  await expect(demo.getByRole('tab')).toHaveCount(3);
+  await expect(tab('배포 메모')).toHaveAttribute('aria-selected','false');
+  await expect(tab('회의 메모')).toHaveAttribute('aria-selected','true');
+});
