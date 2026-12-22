@@ -51,21 +51,24 @@ function button(node,text) {return [...node.querySelectorAll('button')].find(ite
 async function submit(node) {await React.act(async()=>node.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));}
 
 test('every class a complete example renders is styled by styles.css or the example styles',()=>{
-  assert.equal(checkExampleClasses(examples),15);
+  assert.equal(checkExampleClasses(examples),23);
   const names=exampleClassNames(examples['patterns/form/basic']);
   for(const name of ['idenflu-ui-section','idenflu-ui-section-title','form-pattern-required','form-pattern-optional']) assert.ok(names.has(name),name);
   assert.throws(()=>checkExampleClasses({'components/demo':'export const Demo=()=><div className={`site-only ${"x"}`} />;'}),/components\/demo: site-only/);
 });
 
 test('all complete examples typecheck against public package declarations and have no private imports',()=>{
-  assert.equal(checkCompleteExamples(examples),15);
-  for(const code of Object.values(examples)) {
+  assert.equal(checkCompleteExamples(examples),23);
+  for(const [route,code] of Object.entries(examples)) {
     assert.doesNotMatch(code,/from\s+['"]\./);
     assert.deepEqual(
       [...code.matchAll(/^import '@idenflu\/idf-ui-react\/([^']+\.css)';$/gm)].map(match => match[1]),
       ['styles.css'],
     );
-    assert.match(code,/const exampleStyles/);
+    if (completeExampleEntries[route][1] === null) {
+      assert.doesNotMatch(code,/const exampleStyles/);
+      assert.equal(typeof components.get(route), 'function', route);
+    } else assert.match(code,/const exampleStyles/);
   }
   assert.throws(()=>checkCompleteExamples({'broken':'export function Broken() { return <MissingComponent />; }'}),/MissingComponent/);
 });
@@ -124,7 +127,8 @@ test('every copied example mounts using only the package and its included local 
   for(const route of components.keys()) {
     const f=await mount(route);
     try {
-      assert.ok(f.container.querySelector('.idenflu-ui-copy-example style'),route);
+      if (completeExampleEntries[route][1] !== null)
+        assert.ok(f.container.querySelector('.idenflu-ui-copy-example style'),route);
       const content=route==='components/box' ? 'section[aria-label="프로젝트 정보"]' : 'input,button,table';
       assert.ok(f.container.querySelector(content),route);
     }finally{await f.dispose();}

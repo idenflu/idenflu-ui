@@ -71,6 +71,23 @@ const groups = [
       .map((item) => item.group.split(" / ")[0])
   ),
 ];
+// Keep the sidebar and previous/next links in the same order, even during a search.
+const menuGroups = groups.map(group => {
+  const overview = menuRoutes.find(item => item.group === group && item.route === "patterns/overview");
+  const subgroups = [...new Set(menuRoutes
+    .filter(item => item.group.startsWith(`${group} / `))
+    .map(item => item.group))];
+  const documents = menuRoutes.filter(item => item.group === group && item !== overview);
+  return {group, overview, subgroups, documents};
+});
+const paginationRoutes = [
+  ...menuRoutes.filter(item => item.group === startGroup),
+  ...menuGroups.flatMap(({overview, subgroups, documents}) => [
+    ...(overview ? [overview] : []),
+    ...subgroups.flatMap(subgroup => menuRoutes.filter(item => item.group === subgroup)),
+    ...documents,
+  ]),
+];
 const currentGroups = (group: string) => {
   const [parent] = group.split(" / ");
   return parent === group ? [group] : [parent, group];
@@ -90,7 +107,7 @@ const aliases: Record<string, string> = {
   foundations: "foundations/colors",
   states: "foundations/states",
   components: "components/buttons",
-  patterns: "patterns/form/basic",
+  patterns: "patterns/overview",
   "components/empty-state": "patterns/empty-state",
   "patterns/profile": "patterns/form/profile",
   "components/feedback": "components/badge",
@@ -190,7 +207,8 @@ const notFoundRoute = (requested: string): DocumentRoute => ({
 });
 function resolveRoute() {
   const { path, section } = parseDocumentHash(location.hash);
-  const canonicalPath = aliases[path] || path;
+  // Old links to individual sections of the basic form used the short alias.
+  const canonicalPath = path === "patterns" && section ? "patterns/form/basic" : aliases[path] || path;
   const moved = section && movedSections[`${canonicalPath}/${section.replace(/-title$/, "")}`];
   if (moved) {
     const page = routes.find((item) => item.route === moved.route);
@@ -600,26 +618,6 @@ export function DocumentShell({
     return () => cancelAnimationFrame(frame);
   }, [current.route, current.section]);
 
-  const groupItems = (group: string) =>
-    menuRoutes.filter(
-      (item) => item.group === group || item.group.startsWith(`${group} / `)
-    );
-  const subgroups = (group: string) => [
-    ...new Set(
-      groupItems(group)
-        .filter((item) => item.group !== group)
-        .map((item) => item.group)
-    ),
-  ];
-  const paginationRoutes = [
-    ...menuRoutes.filter((item) => item.group === startGroup),
-    ...groups.flatMap((group) => [
-      ...subgroups(group).flatMap((subgroup) =>
-        menuRoutes.filter((item) => item.group === subgroup)
-      ),
-      ...menuRoutes.filter((item) => item.group === group),
-    ]),
-  ];
   const index = paginationRoutes.findIndex(
     (item) => item.route === current.route
   );
@@ -635,8 +633,8 @@ export function DocumentShell({
       .filter((item) => item.group === group)
       .map(documentNode);
   const navigationItems = documentsIn(startGroup);
-  for (const group of groups) {
-    const children = subgroups(group).flatMap((subgroup) => {
+  for (const {group, overview, subgroups, documents} of menuGroups) {
+    const children = subgroups.flatMap((subgroup) => {
       const documents = documentsIn(subgroup);
       return documents.length
         ? [
@@ -648,7 +646,11 @@ export function DocumentShell({
           ]
         : [];
     });
-    const items = [...children, ...documentsIn(group)];
+    const items = [
+      ...(overview && shown.includes(overview) ? [documentNode(overview)] : []),
+      ...children,
+      ...documents.filter(item => shown.includes(item)).map(documentNode),
+    ];
     if (items.length)
       navigationItems.push({ value: group, label: group, children: items });
   }
@@ -944,7 +946,7 @@ export function DocumentShell({
             />
           )}
           <div
-            className={`route-view route-${current.route.split("/").pop()}`}
+            className={`route-view route-${current.route === "patterns/overview" ? "patterns-overview" : current.route.split("/").pop()}`}
             ref={body}
             data-route={current.route}
           >

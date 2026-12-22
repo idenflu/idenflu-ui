@@ -7,6 +7,14 @@ const ts=packageRequire('typescript');
 export const completeExampleEntries = {
   'components/box':['page','ProjectInfoBox','BoxExample'],
   'patterns/page-header':['page','PageHeaderExample','PageHeaderUsageExample'],
+  'patterns/project-list':['example',null,'ProjectListDemo'],
+  'patterns/project-detail':['example',null,'ProjectDetailDemo'],
+  'patterns/master-detail':['example',null,'MasterDetailDemo'],
+  'patterns/bulk-actions':['example',null,'BulkActionsDemo'],
+  'patterns/save-form':['example',null,'SaveFormDemo'],
+  'patterns/dashboard':['example',null,'DashboardDemo'],
+  'patterns/files':['example',null,'FilesDemo'],
+  'patterns/permissions':['example',null,'PermissionsDemo'],
   'components/table':['page','TableDemos','TableExample'],
   'components/chips':['page','ChipDemos','ChipsExample'],
   'patterns/form/basic':['page','BasicFormPattern','BasicFormExample'],
@@ -125,6 +133,13 @@ export async function createCompleteExamples() {
   const printer=ts.createPrinter({newLine:ts.NewLineKind.LineFeed});
   const result={};
   for(const [route,[filename,target,exportName]] of Object.entries(completeExampleEntries)) {
+    // Standalone workflow modules already export their demo. Preserve the author's
+    // formatting and comments without bundling the unrelated form/section styles.
+    if (target === null) {
+      const source = await readFile(resolve(siteRoot, 'pages', route, `${filename}.tsx`), 'utf8');
+      result[route] = "import '@idenflu/idf-ui-react/styles.css';\n" + source.trimEnd();
+      continue;
+    }
     const nodes=[],seen=new Set(),imports=new Map(),names=new Map();
     async function collect(file,name) {
       const key=`${file}:${name}`;

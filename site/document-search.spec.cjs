@@ -57,7 +57,7 @@ test('Korean group names and synonyms list matching links in the desktop and mob
   const search=page.getByRole('searchbox',{name:'문서 검색',exact:true});
   const status=page.locator('#docs-search-status');
   const links=page.locator('#site-nav a.idsTree-item');
-  for(const [query,count] of [['폼',8],['패턴',12],['토큰',5]]){
+  for(const [query,count] of [['폼',8],['패턴',21],['토큰',5]]){
     await search.fill(query);
     // Two-syllable words such as 토큰 can also list sections after the documents.
     await expect(status).toHaveText(new RegExp(`^(${count}개 문서|문서 ${count}개 · 섹션 \\d+개)$`));

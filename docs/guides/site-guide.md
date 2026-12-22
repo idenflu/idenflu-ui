@@ -7,10 +7,12 @@
 문서 수와 메뉴 순서는 [routes.json](../../site/routes.json)을 기준으로 합니다. 아래 문장은 이 목록에서 생성하며 `npm run docs:tokens`로 갱신하고 `npm run check`가 일치 여부를 확인합니다.
 
 <!-- generated:document-count:start -->
-Getting started 4개, Foundations 10개, Components 42개, Patterns 12개(Form 8개 포함)로 총 68개 문서입니다.
+Getting started 4개, Foundations 10개, Components 42개, Patterns 21개(업무 화면 8개, Form 8개 포함)로 총 77개 문서입니다.
 <!-- generated:document-count:end -->
 
-Getting started의 Overview에서는 [디자인 철학과 여섯 가지 원칙](../reference/design-principles.md)을 업무 화면 예시로 설명합니다. 기본값을 정한 이유 옆에는 현재 브라우저에 적용한 색상과 크기를 표시합니다. 설치 방법은 Installation에서, 기존 Badge·Chip·Grid의 전환 방법은 [Migration](https://idenflu.github.io/idenflu-ui/#/migration)에서 확인합니다. Layout·Page header·데이터 상태·빈 상태와 Form 예시는 Patterns에 있습니다.
+Getting started의 Overview에서는 [디자인 철학과 여섯 가지 원칙](../reference/design-principles.md)을 업무 화면 예시로 설명합니다. 기본값을 정한 이유 옆에는 현재 브라우저에 적용한 색상과 크기를 표시합니다. 설치 방법은 Installation에서, 기존 Badge·Chip·Grid의 전환 방법은 [Migration](https://idenflu.github.io/idenflu-ui/#/migration)에서 확인합니다.
+
+[Patterns Overview](https://idenflu.github.io/idenflu-ui/#/patterns/overview)에서 업무에 맞는 예제를 고릅니다. [조회와 목록](https://idenflu.github.io/idenflu-ui/#/patterns/project-list)에서 조건을 적용하고, [상세 조회와 수정](https://idenflu.github.io/idenflu-ui/#/patterns/project-detail)에서 목록으로 돌아오는 흐름을 확인할 수 있습니다. 여러 건을 함께 바꿀 때는 [일괄 처리](https://idenflu.github.io/idenflu-ui/#/patterns/bulk-actions)의 실패 항목 재시도를 참고하세요. 각 업무 화면 아래의 **React 사용 예시**에서 예제 데이터와 상태 처리가 포함된 전체 코드를 복사할 수 있습니다.
 
 Layout 개요에서는 사이드바 워크스페이스 샘플을 별도 화면으로 열 수 있습니다. 샘플에는 트리·카테고리 메뉴, 동적 탭, 프로젝트·멤버·역할 관리와 설정 화면이 있습니다. 독립 Page 예시는 제공하지 않습니다. 폼 검증·초기화·파일 선택·로딩·재시도와 워크스페이스의 데이터는 로컬 예시이며 실제 데이터 조회·서버 저장·파일 전송·예약은 앱에서 연결합니다.
 

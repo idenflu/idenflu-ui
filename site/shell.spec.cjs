@@ -191,6 +191,10 @@ test('TOC and document pagination move focus and use the visible menu order', { 
   await expect(page.locator('#next-doc')).toHaveAttribute('href','#/components/tree-select');
   await page.locator('#next-doc').click();
   await expect(page).toHaveURL(/#\/components\/tree-select$/);
+  await expect(page.locator('#next-doc')).toHaveAttribute('href','#/patterns/overview');
+  await page.locator('#next-doc').click();
+  await expect(page.locator('#next-doc')).toHaveAttribute('href','#/patterns/project-list');
+  await page.goto('/index.html#/patterns/permissions');
   await expect(page.locator('#next-doc')).toHaveAttribute('href','#/patterns/form/basic');
   await page.goto('/index.html#/patterns/layout');
   await expect(page.locator('#previous-doc')).toHaveAttribute('href','#/patterns/page-header');
@@ -230,6 +234,10 @@ test('legacy route aliases resolve to a canonical document and history remains u
   await expect(page).toHaveURL(/#\/overview$/);
   await expect(page.getByRole('heading', {level:1})).toContainText('Form follows');
   await page.evaluate(() => { location.hash = '#/patterns'; });
+  await expect(page).toHaveURL(/#\/patterns\/overview$/);
+  await page.evaluate(() => { location.hash = '#/patterns?section=doc-patterns-form-basic-section-1'; });
+  await expect(page).toHaveURL(/#\/patterns\/form\/basic\?section=doc-patterns-form-basic-section-1$/);
+  await page.goto('/index.html#/patterns/form/basic');
   await expect(page).toHaveURL(/#\/patterns\/form\/basic$/);
 });
 

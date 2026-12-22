@@ -56,6 +56,15 @@ import { StepperDemos } from "./components/stepper/page";
 import { CardDemos } from "./components/card/page";
 import { PageHeaderDemos } from "./patterns/page-header/page";
 import { LayoutPattern } from "./patterns/layout/page";
+import { PatternsOverview } from "./patterns/overview/page";
+import { ProjectListPattern } from "./patterns/project-list/page";
+import { ProjectDetailPattern } from "./patterns/project-detail/page";
+import { MasterDetailPattern } from "./patterns/master-detail/page";
+import { BulkActionsPattern } from "./patterns/bulk-actions/page";
+import { SaveFormPattern } from "./patterns/save-form/page";
+import { DashboardPattern } from "./patterns/dashboard/page";
+import { FilesPattern } from "./patterns/files/page";
+import { PermissionsPattern } from "./patterns/permissions/page";
 import { BasicFormPattern } from "./patterns/form/basic/page";
 import { PreferencesPattern } from "./patterns/form/preferences/page";
 import { PasswordPattern } from "./patterns/form/password/page";
@@ -124,6 +133,15 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "components/avatar": { Page: AvatarDemos },
   "components/stepper": { Page: StepperDemos },
   "components/card": { Page: CardDemos },
+  "patterns/overview": { Page: PatternsOverview },
+  "patterns/project-list": { Page: ProjectListPattern },
+  "patterns/project-detail": { Page: ProjectDetailPattern },
+  "patterns/master-detail": { Page: MasterDetailPattern },
+  "patterns/bulk-actions": { Page: BulkActionsPattern },
+  "patterns/save-form": { Page: SaveFormPattern },
+  "patterns/dashboard": { Page: DashboardPattern },
+  "patterns/files": { Page: FilesPattern },
+  "patterns/permissions": { Page: PermissionsPattern },
   "patterns/page-header": { Page: PageHeaderDemos },
   "patterns/layout": { Page: LayoutPattern },
   "patterns/form/basic": { Page: BasicFormPattern },
