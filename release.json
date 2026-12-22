@@ -1,10 +1,13 @@
 {
-  "status": "ready",
+  "status": "published",
   "version": "0.21.0",
   "bump": "minor",
   "previous": "0.20.0",
   "base": "cee380a7aa2c223a06536808fea541a98a094755",
   "source": "4bea73a7f0da1eedd8a78e784554329f922fba07",
   "run": "51003078892",
-  "integrity": "sha512-IVJZS6AY/7fqhUM8h7RHKF/7l2fONIIQMmN73EtuzT+8lVoZu7zx91HvbhnSDUPiWGtB/yBki2BJN9/elwcYyA=="
+  "integrity": "sha512-IVJZS6AY/7fqhUM8h7RHKF/7l2fONIIQMmN73EtuzT+8lVoZu7zx91HvbhnSDUPiWGtB/yBki2BJN9/elwcYyA==",
+  "commit": "f3b410e72c5deb4d82d759b47a6ab101b0d08c5f",
+  "publishedAt": "2026-12-22T07:44:52Z",
+  "completedRun": "51003078892"
 }
