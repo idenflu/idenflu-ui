@@ -4,8 +4,8 @@
 
   min-width: 0;
   max-width: 100%;
-  border: 1px solid var(--surface-hover);
-  background: var(--surface);
+  border: 1px solid var(--border);
+  background: var(--canvas);
   color: var(--text);
 
   & > .idsCodeBlock-header {
@@ -15,7 +15,7 @@
     gap: var(--space-02);
     min-height: var(--control-base-height);
     padding-inline: var(--space-03) var(--space-01);
-    background: var(--surface-hover);
+    background: var(--surface);
 
     & > .idsCodeBlock-language {
       display: flex;
@@ -36,14 +36,15 @@
     & > .idsCodeBlock-copy {
       flex-shrink: 0;
       font-size: var(--_code-size);
-      --_button-tint-hover: var(--button-tint-hover, var(--surface-pressed));
-      --_button-tint-pressed: var(--button-tint-pressed, var(--border));
+      --_button-tint-hover: var(--button-tint-hover, var(--surface-hover));
+      --_button-tint-pressed: var(--button-tint-pressed, var(--surface-pressed));
     }
   }
 
   & > .idsCodeBlock-body {
     box-sizing: border-box;
     margin: 0;
+    border-top: 1px solid var(--border);
     overflow: auto;
     padding: var(--space-03);
     font: var(--_code-size) / max(1.4em, var(--line-height-control)) var(--_code-font);
@@ -68,10 +69,10 @@
 
 .idsCodeBlock-default {
   --code-keyword: var(--color-blue-500);
-  --code-function: var(--text);
-  --code-property: #046676;
+  --code-function: #6a3fc8;
+  --code-property: #0a7386;
   --code-string: var(--color-green-600);
-  --code-number: #9b4c10;
+  --code-number: #ad4e08;
   --code-comment: var(--text-muted);
   --code-punctuation: var(--text-muted);
 }
@@ -98,6 +99,7 @@
 
 :where([data-theme="dark"]) .idsCodeBlock-default {
   --code-keyword: var(--color-blue-300);
+  --code-function: #c3a6ff;
   --code-property: #73d4e3;
   --code-string: #8ddda2;
   --code-number: #ffb675;
