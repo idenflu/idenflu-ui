@@ -6,21 +6,17 @@ test.beforeEach(async ({page}) => {
 });
 
 const separator = page => page.getByRole('separator', {name:'프로젝트 탐색 너비'});
-async function expectGripColors(handle, active) {
+async function expectGripColor(handle, active) {
   const grip = handle.locator('.idsSplitter-grip');
-  const colors = await grip.evaluate((element, active) => {
+  const color = await grip.evaluate((element, active) => {
     const probe = document.createElement('span');
-    probe.style.color = active ? 'var(--primary)' : 'var(--text-muted)';
-    probe.style.borderColor = active ? 'var(--primary)' : 'var(--border-strong)';
-    probe.style.backgroundColor = active ? 'var(--surface-selected)' : 'var(--surface)';
+    probe.style.color = active ? 'var(--primary)' : 'var(--text-secondary)';
     element.append(probe);
-    const {color, borderTopColor, backgroundColor} = getComputedStyle(probe);
+    const value = getComputedStyle(probe).color;
     probe.remove();
-    return {color, borderTopColor, backgroundColor};
+    return value;
   }, active);
-  await expect(grip).toHaveCSS('color', colors.color);
-  await expect(grip).toHaveCSS('border-top-color', colors.borderTopColor);
-  await expect(grip).toHaveCSS('background-color', colors.backgroundColor);
+  await expect(grip).toHaveCSS('background-color', color);
 }
 
 async function expectRatio(page, value) {
@@ -36,7 +32,7 @@ async function expectRatio(page, value) {
   expect(actual).toBeCloseTo(value, 1);
 }
 
-test('the toolbar rule spans both panels and the grip sits on the divider',
+test('the toolbar spans both panels and the bar is centered in the full drag area',
   {tag:['@mobile','@theme']}, async ({page}) => {
     const handle = separator(page);
     const panels = page.locator('#splitter-project .projectPanels');
@@ -54,25 +50,24 @@ test('the toolbar rule spans both panels and the grip sits on the divider',
     await expect(nav).toHaveCSS('border-top-width','0px');
     await expect(nav.getByRole('button').first()).toHaveCSS('border-bottom-width','0px');
     const grip = handle.locator('.idsSplitter-grip');
-    await expect(grip).toHaveCSS('border-top-width','1px');
+    await expect(grip).toBeEmpty();
+    await expect(grip).toHaveCSS('border-top-width','0px');
     const target = await handle.boundingBox();
     const box = await grip.boundingBox();
-    const icon = await grip.locator('.idsIcon-root').boundingBox();
     expect(target.width).toBe(24);
-    expect(box.width).toBe(12);
-    expect(box.height).toBe(38);
-    expect(icon.x + icon.width / 2).toBeCloseTo(box.x + box.width / 2, 1);
+    expect(box.width).toBe(4);
+    expect(box.height).toBe(32);
     expect(box.x + box.width / 2).toBeCloseTo(target.x + target.width / 2, 1);
     expect(box.y + box.height / 2).toBeCloseTo(target.y + target.height / 2, 1);
   });
 
 test('the grip highlights on hover and returns to neutral on pointer exit', {tag:['@theme']}, async ({page}) => {
   const handle = separator(page);
-  await expectGripColors(handle, false);
+  await expectGripColor(handle, false);
   await handle.hover();
-  await expectGripColors(handle, true);
+  await expectGripColor(handle, true);
   await page.mouse.move(0, 0);
-  await expectGripColors(handle, false);
+  await expectGripColor(handle, false);
 });
 
 test('keyboard resize and reset preserve the active page and unsaved edits',
@@ -88,7 +83,7 @@ test('keyboard resize and reset preserve the active page and unsaved edits',
     await page.keyboard.press('Shift+Tab');
     await expect(handle).toBeFocused();
     await expect(handle).toHaveCSS('outline-style','solid');
-    await expectGripColors(handle, true);
+    await expectGripColor(handle, true);
     for (const [key,value] of [['ArrowRight',38],['Home',28],['ArrowLeft',28],['End',57],['ArrowRight',57],['Enter',36]]) {
       await handle.press(key);
       await expectRatio(page,value);
