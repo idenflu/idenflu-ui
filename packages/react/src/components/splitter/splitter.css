@@ -19,7 +19,7 @@
   justify-content: center;
   width: var(--space-06);
   min-height: var(--space-09);
-  color: var(--primary);
+  color: var(--text-muted);
   touch-action: none;
   user-select: none;
   cursor: col-resize;
@@ -34,13 +34,16 @@
   &:hover,
   &:active,
   &:focus-visible {
+    color: var(--primary);
+
     &::before,
-    &::after {
+    &::after,
+    & > .idsSplitter-grip {
       border-color: currentColor;
     }
 
     & > .idsSplitter-grip {
-      background: var(--surface-selected-hover);
+      background: var(--surface-selected);
     }
   }
 
@@ -59,10 +62,11 @@
 /* 손잡이의 시각적 너비와 별개로 구분선 전체에서 드래그할 수 있다. */
 .idsSplitter-grip {
   display: grid;
-  place-items: center;
+  place-content: center;
   box-sizing: content-box;
+  width: 10px;
   height: var(--space-09);
-  border: 1px solid currentColor;
-  background: var(--surface-selected);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
   pointer-events: none;
 }
