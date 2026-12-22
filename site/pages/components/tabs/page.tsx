@@ -7,6 +7,15 @@ import { APIReference, KeyboardReference } from "./api-reference";
 
 export function TabsDemos() {
   const [opened, setOpened] = React.useState(["home", "projects", "draft"]);
+  const [selectedWork, setSelectedWork] = React.useState("projects");
+
+  const closeWork = (value: string) => {
+    const index = opened.indexOf(value);
+    if (value === selectedWork) {
+      setSelectedWork(opened[index - 1] ?? opened[index + 1] ?? "home");
+    }
+    setOpened((items) => items.filter((item) => item !== value));
+  };
   return (
     <>
       <Section
@@ -284,14 +293,13 @@ export function TabsDemos() {
       </Section>
       <Section
         title="닫을 수 있는 탭"
-        description="items의 closable과 onClose를 함께 지정합니다. 닫기 버튼 또는 Delete 키로 닫으면 인접한 탭으로 이동합니다. 탭 전환 중 입력값은 유지됩니다."
+        description="닫기 버튼이나 Delete 키로 onClose에 닫기를 요청합니다. 이 예제는 탭을 제거할 때 선택된 탭이 닫히면 이웃 탭을 선택합니다. 탭 전환 중 입력값은 유지됩니다."
       >
         <Tabs
           label="열린 작업"
-          defaultValue="projects"
-          onClose={(value) =>
-            setOpened((items) => items.filter((item) => item !== value))
-          }
+          value={selectedWork}
+          onValueChange={setSelectedWork}
+          onClose={closeWork}
           items={opened.map((value) => ({
             value,
             label:
@@ -315,14 +323,17 @@ export function TabsDemos() {
         <Button
           variant="outline"
           size="sm"
-          onClick={() => setOpened(["home", "projects", "draft"])}
+          onClick={() => {
+            setOpened(["home", "projects", "draft"]);
+            setSelectedWork("projects");
+          }}
         >
           예시 탭 다시 열기
         </Button>
         <p className="site-caption">
           React 라벨에는 closeLabel로 닫기 버튼의 이름을 지정하세요.
-          value·onValueChange로 활성 탭을 제어하고, onClose에서 items를
-          갱신합니다.
+          닫기 요청은 선택을 바꾸지 않습니다. 확인이 필요하면 onClose에서
+          확인 창을 열고, 사용자가 확인한 다음 items와 value를 갱신하세요.
         </p>
         <CodeBlock
           language="tsx"
@@ -536,14 +547,23 @@ const labels: Record<string, string> = {
 
 export function ClosableTabsExample() {
   const [opened, setOpened] = useState(['home', 'projects', 'draft']);
+  const [selectedWork, setSelectedWork] = useState('projects');
+
+  const closeWork = (value: string) => {
+    const index = opened.indexOf(value);
+    if (value === selectedWork) {
+      setSelectedWork(opened[index - 1] ?? opened[index + 1] ?? 'home');
+    }
+    setOpened((items) => items.filter((item) => item !== value));
+  };
+
   return (
     <>
       <Tabs
         label="열린 작업"
-        defaultValue="projects"
-        onClose={(value) =>
-          setOpened((items) => items.filter((item) => item !== value))
-        }
+        value={selectedWork}
+        onValueChange={setSelectedWork}
+        onClose={closeWork}
         items={opened.map((value) => ({
           value,
           label: labels[value],
@@ -554,7 +574,10 @@ export function ClosableTabsExample() {
         }))}
       />
       <Button variant="outline" size="sm"
-              onClick={() => setOpened(['home', 'projects', 'draft'])}>
+              onClick={() => {
+                setOpened(['home', 'projects', 'draft']);
+                setSelectedWork('projects');
+              }}>
         예시 탭 다시 열기
       </Button>
     </>

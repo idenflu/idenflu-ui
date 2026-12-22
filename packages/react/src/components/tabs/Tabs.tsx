@@ -10,7 +10,19 @@ import type { Size } from '../../shared/types';
 
 export interface TabOption { value: string; label: React.ReactNode; content: React.ReactNode; disabled?: boolean; closable?: boolean; closeLabel?: string }
 
-export interface TabsProps { items: readonly TabOption[]; label: string; value?: string; defaultValue?: string; onValueChange?: (value: string) => void; /** Called with the value of a closable tab the user closes. The caller removes it from items. */ onClose?: (value: string) => void; orientation?: 'horizontal' | 'vertical'; /** Tab height: sm, md or lg. Defaults to md. */ size?: Size; className?: string }
+export interface TabsProps {
+  items: readonly TabOption[];
+  label: string;
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  /** Requests removal of a closable tab. Update items to close it and value to change a controlled selection. */
+  onClose?: (value: string) => void;
+  orientation?: 'horizontal' | 'vertical';
+  /** Tab height: sm, md or lg. Defaults to md. */
+  size?: Size;
+  className?: string;
+}
 
 const tabsClasses = cva('idsTabs-root', {
   variants: {
@@ -100,14 +112,10 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
     if (pendingKeyboardFocus.current === selected) refs.current[items.findIndex(item => item.value === selected)]?.focus();
     pendingKeyboardFocus.current = null;
   }, [items, selected]);
-  const closeTab = (index: number) => {
+  const requestClose = (index: number) => {
     const item = items[index];
     if (!item.closable || item.disabled || !onClose) return;
     pendingClose.current = item.value;
-    if (item.value === selected) {
-      const next = [...items.slice(0,index)].reverse().find(item => !item.disabled) ?? items.slice(index+1).find(item => !item.disabled);
-      if (next) setCurrent(next.value);
-    }
     onClose(item.value);
   };
   React.useEffect(() => {
@@ -141,7 +149,7 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
     return () => { observer?.disconnect(); win?.removeEventListener('resize', update); };
   }, [itemStructure, selected, orientation]);
   const onKeyDown = (event: React.KeyboardEvent, index: number) => {
-    if (event.key === 'Delete' && items[index].closable && onClose) { event.preventDefault(); closeTab(index); return; }
+    if (event.key === 'Delete' && items[index].closable && onClose) { event.preventDefault(); requestClose(index); return; }
     const nextKey = orientation === 'horizontal' ? 'ArrowRight' : 'ArrowDown';
     const previousKey = orientation === 'horizontal' ? 'ArrowLeft' : 'ArrowUp';
     if (![nextKey, previousKey, 'Home', 'End'].includes(event.key)) return;
@@ -252,7 +260,7 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
   </div>{closableItems.length > 0 && <div ref={closeLayer} className="idsTabs-closeLayer" role="group" aria-label={text.closeGroup(label)}>
     <span id={closeHint} hidden>{text.closeHint}</span>
     {closableItems.map(({ item, index }) => <span key={item.value} className="idsTabs-closeSlot" data-tab-index={index}>
-      <button ref={node => { closeRefs.current[index] = node; }} type="button" className="idsTabs-close" tabIndex={-1} disabled={item.disabled} aria-label={closeName(item)} data-selected={item.value === selected ? '' : undefined} onMouseDown={event => event.preventDefault()} onClick={() => closeTab(index)}><Icon name="x" /></button>
+      <button ref={node => { closeRefs.current[index] = node; }} type="button" className="idsTabs-close" tabIndex={-1} disabled={item.disabled} aria-label={closeName(item)} data-selected={item.value === selected ? '' : undefined} onMouseDown={event => event.preventDefault()} onClick={() => requestClose(index)}><Icon name="x" /></button>
     </span>)}
   </div>}{showAll && <div ref={allTabs} className="idsTabs-allTabs" onFocus={() => { allTabsFocus.current = true; }} onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) allTabsFocus.current = false; }}>
     <Popover label={text.allTabs} placement="bottom-end" open={allOpen} onOpenChange={setAllOpen} trigger={<Button variant="ghost" color="secondary" iconOnly size={size} aria-label={text.allTabs}><Icon name="list" /></Button>}>
