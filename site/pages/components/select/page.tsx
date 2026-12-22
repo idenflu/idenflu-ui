@@ -1,6 +1,8 @@
 import { HiddenLabelDemos } from "../../../convenience-api-demos";
 import { SelectAPIReference } from "./api-reference";
 import { SelectBindingExample } from "./binding-example";
+import { CustomOptionsExample } from "./custom-options.example";
+import { CustomValuesExample } from "./custom-values.example";
 import { SelectFieldDemo } from "./field-demo";
 import { SelectServerSearchDemo } from "./server-search-demo";
 import { SelectVariantDemo } from "./variant-demo";
@@ -10,6 +12,7 @@ import { Grid, Button, CodeBlock, Icon, MultiSelect, SearchSelect, Select } from
 import { Section } from "../../../components/Section";
 import { ExampleSource } from "../../../components/ExampleSource";
 import completeExamples from "../../../dist/complete-examples.json";
+import sources from "../../../dist/demo-sources.json";
 import { sizes } from "../control-sizes";
 
 const options = [
@@ -179,7 +182,7 @@ export function SelectDemos() {
       </Section>
       <Section
         title="보조 설명이 있는 옵션"
-        description="옵션마다 보조 설명을 덧붙일 수 있습니다. 담당 팀 예제는 checkbox={false}로 체크 아이콘을 표시합니다."
+        description="옵션마다 보조 설명을 덧붙일 수 있습니다. 담당 팀 예제는 checkbox를 켜서 모든 옵션에 체크박스를 표시합니다. 팀 검색은 선택한 옵션에만 체크 아이콘을 표시합니다."
       >
         <Grid
           container
@@ -194,7 +197,7 @@ export function SelectDemos() {
             options={describedOptions}
             defaultValue="product"
             prefixIcon={<Icon name="user" />}
-            checkbox={false}
+            checkbox
           />
           <SearchSelect
             label="팀 검색 · 설명"
@@ -213,7 +216,7 @@ export function SelectDemos() {
   options={describedOptions}
   defaultValue="product"
   prefixIcon={<Icon name="user" />}
-  checkbox={false}
+  checkbox
 />
 <SearchSelect label="팀 검색 · 설명" options={describedOptions} placeholder="팀 검색" />`}
           language="tsx"
@@ -265,6 +268,27 @@ export function SelectDemos() {
           copy
           aria-label="아이콘 옵션 코드"
         />
+      </Section>
+      <Section
+        id="select-custom-option"
+        numbered={false}
+        title="커스텀 아이템과 선택값"
+        description="목록은 renderOption으로, 선택한 값은 renderValue로 그립니다. 담당자 이름을 검색하면 아바타와 이메일이 보이고, 선택하면 이름과 팀만 남습니다. 프로젝트는 상태 칩과 함께 표시합니다."
+      >
+        <CustomOptionsExample />
+        <CodeBlock code={sources["select/custom-options"]} language="tsx" copy maxHeight={480} aria-label="담당자와 프로젝트 커스텀 아이템 코드" />
+        <p className="site-caption">
+          상품 가격은 목록에만 표시하고 선택한 상품은 아이콘과 이름을 담은 태그로 보여 줍니다. 국가는 목록에서 이름을 확인하고 선택 후에는 국기와 전화번호 코드만 표시합니다.
+        </p>
+        <CustomValuesExample />
+        <CodeBlock code={sources["select/custom-values"]} language="tsx" copy maxHeight={480} aria-label="상품 태그와 국가 번호 커스텀 선택값 코드" />
+        <ul className="site-stack">
+          <li>옵션에 팀, 상태색 같은 데이터를 함께 넣으면 두 함수에서 해당 속성의 타입을 추론합니다. 검색과 선택값 안내에는 label, 폼 제출에는 value를 사용합니다.</li>
+          <li>스크린 리더가 항목 이름과 보조 정보를 함께 읽도록 목록에 label을 포함하고 장식용 아이콘은 aria-hidden으로 숨기세요.</li>
+          <li>단일 선택은 선택한 항목에만 체크 아이콘이 보입니다. 모든 항목에 체크박스를 보이려면 <code>checkbox</code>를 지정하세요. 복수 선택은 체크박스가 기본이며 <code>{"checkbox={false}"}</code>로 체크 아이콘을 사용할 수 있습니다.</li>
+          <li>버튼이나 링크를 넣지 마세요. 선택 표시, 키보드 이동, 비활성 처리와 태그 삭제는 컴포넌트가 담당합니다.</li>
+          <li>목록은 여러 줄로, 선택값은 한 줄로 구성하세요. 한쪽 함수만 지정하거나 항목별로 null을 반환하면 나머지는 기본 모양을 유지합니다.</li>
+        </ul>
       </Section>
       <Section
         title="검색 선택"

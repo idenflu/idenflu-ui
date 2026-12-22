@@ -37,3 +37,17 @@ const serverProps: SearchSelectProps = { label: '담당자', options, searchMode
 <SearchSelect label="담당자" options={options} searchStatus="empty" />;
 // @ts-expect-error The search text is reported, never controlled as a selection value.
 <MultiSelect label="참여자" options={options} searchable onQueryChange={(query: string[]) => query} />;
+
+// Extra option fields are inferred in both renderers, including saved server selections.
+const projects = [{value:'home', label:'홈', amount: 1500}];
+<Select label="프로젝트" options={projects}
+  renderOption={(item, {selected, active, disabled}) =>
+    <span data-active={active} aria-disabled={disabled}>{selected && '✓'} {item.amount.toFixed()}</span>}
+  renderValue={item => item.amount.toLocaleString()} />;
+<MultiSelect label="여러 프로젝트" options={projects} renderValue={item => item.amount.toFixed()} />;
+<SearchSelect label="검색" options={projects} searchMode="server" selectedOptions={projects}
+  renderOption={item => item.amount} renderValue={item => item.amount.toFixed()} />;
+// @ts-expect-error These options contain no price.
+<Select label="가격" options={projects} renderValue={item => item.price} />;
+// @ts-expect-error An option renderer must return React content.
+<MultiSelect label="항목" options={projects} renderOption={item => item} />;

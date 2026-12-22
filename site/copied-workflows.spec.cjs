@@ -7,14 +7,15 @@ const { expectManyBoundaries, expectManySearchAndReset, expectDefaultRootFontSiz
 const pkg = resolve(__dirname, '../packages/react');
 
 // The app gets the clipboard contents and the installed stylesheet, no site styles.
-async function copy(page, section) {
+async function copy(page, section, index) {
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true, value: { writeText: async text => { window.copied = text; } },
     });
     window.copied = '';
   });
-  await page.locator('#' + section + ' .idsCodeBlock-copy').click();
+  const buttons = page.locator('#' + section + ' .idsCodeBlock-copy');
+  await (index === undefined ? buttons : buttons.nth(index)).click();
   const code = await page.evaluate(() => window.copied);
   expect(code).toContain("import '@idenflu/idf-ui-react/styles.css';");
   expect(code).not.toMatch(/from ['"]\./);
@@ -112,6 +113,75 @@ test('copied component demos work with the public styles alone', {tag:['@mobile'
   await handle.press('ArrowRight');
   await expect(handle).toHaveAttribute('aria-valuenow','38');
   await page.locator('main').screenshot({path:info.outputPath('splitter.png')});
+});
+
+test('custom Select rows and values work on the page and with the public stylesheet alone', {tag:['@mobile','@theme']}, async ({page}, info) => {
+  const section = 'select-custom-option';
+  await page.goto('/index.html#/components/select?section=' + section + '-title');
+  await expect(page.locator('#' + section + '-title')).toBeFocused();
+  const example = page.locator('#' + section);
+  await expect(example.locator('.idsSelect-searchValue')).toHaveText('김서연 · 기획');
+  const people = await copy(page, section, 0);
+  const products = await copy(page, section, 1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+
+  await render(page, people);
+  const search = page.getByRole('combobox', {name:'담당자 검색'});
+  const shown = page.locator('.idsSelect-searchValue');
+  await expect(search).toHaveValue('김서연');
+  await expect(shown).toHaveText('김서연 · 기획');
+  await search.click();
+  await expect(shown).toBeHidden();
+  await search.fill('도윤');
+  const row = page.getByRole('option', {name:/이도윤\s*doyun@example\.com/});
+  await expect(row).toContainText('doyun@example.com');
+  await expect(page.getByRole('option')).toHaveCount(1);
+  await search.press('Enter');
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('이도윤');
+  await expect(shown).toHaveText('이도윤 · 개발');
+  await search.press('ArrowDown');
+  await search.press('Escape');
+  await expect(shown).toBeVisible();
+  await page.locator('.idsSelect-valueClear').click();
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('');
+  await expect(shown).toBeHidden();
+
+  const project = page.getByRole('combobox', {name:/^참여 프로젝트:/});
+  await project.click();
+  const closed = page.getByRole('option',{name:'문서 이관'});
+  await expect(closed).toBeDisabled();
+  await expect(closed).toContainText('종료');
+  await project.press('End');
+  const review = page.getByRole('option',{name:'결제 개선'});
+  await expect(review).toHaveAccessibleName(/결제 개선\s*검토 중/);
+  await expect(review).toHaveAttribute('data-active','');
+  await review.click();
+  await expect(project.locator('.idsChip-root')).toHaveText('결제 개선');
+  await expect(project).toHaveAccessibleName('참여 프로젝트: 결제 개선');
+
+  await render(page, products);
+  const tags = page.locator('.idsSelect-tags > .idsSelect-tag');
+  await expect(tags.first()).toContainText('모니터');
+  await tags.first().getByRole('button').click();
+  const order = page.getByRole('combobox', {name:/^주문 상품:/});
+  await expect(order).toBeFocused();
+  await expect(order).toHaveAccessibleName('주문 상품: 카메라');
+  await order.click();
+  const printer = page.getByRole('option', {name:'프린터'});
+  await expect(printer).toHaveAccessibleName(/프린터\s*175,000원/);
+  await expect(printer).toContainText('175,000원');
+  await printer.click();
+  await expect(printer).toHaveAttribute('aria-selected','true');
+  await order.press('Escape');
+  await expect(order).toHaveAccessibleName('주문 상품: 카메라, 프린터');
+  const country = page.getByRole('combobox', {name:/^국가 번호:/});
+  await country.click();
+  await page.getByRole('option', {name:'일본'}).click();
+  await expect(country).toHaveText('🇯🇵 +81');
+  await expect(country).toHaveAccessibleName('국가 번호: 일본');
+  await page.locator('main').screenshot({path:info.outputPath('select-values.png')});
 });
 
 test('six copied FilterBar demos are self-contained', {tag:['@mobile','@theme']}, async ({page}, info) => {

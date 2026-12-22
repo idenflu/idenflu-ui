@@ -45,6 +45,34 @@ HTML 소비자용 `IdenfluMono` 런타임과 바닐라 어댑터는 제거했습
 
 외부 `error`는 부모가 관리합니다. 입력값을 수정하거나 폼을 초기화할 때 부모의 오류 상태도 함께 갱신하세요. 선택 컴포넌트는 외부 오류 메시지를 우선 표시하고, 외부 오류가 없으면 기존 `required` 검증 안내를 사용합니다. 제출 가능 여부는 앱의 검증 로직과 네이티브 `required` 조건이 결정합니다. 컴포넌트 화면의 **Select → 도움말과 오류 연결**에서 검증·초기화·포커스 이동 예제를 확인할 수 있습니다.
 
+### 선택 목록과 선택값 꾸미기
+
+`Select`와 `SearchSelect`는 선택한 항목에만 체크 아이콘을 표시합니다. 기존처럼 모든 항목에 체크박스를 표시하려면 `checkbox`를 지정하세요. `MultiSelect`는 체크박스가 기본이며 `checkbox={false}`로 체크 아이콘을 사용할 수 있습니다.
+
+`Select`, `SearchSelect`, `MultiSelect`에서 `renderOption(option, state)`으로 목록의 내용을, `renderValue(option)`으로 선택한 항목 하나의 표시를 정합니다. `options`에 추가한 속성도 그대로 전달됩니다. 항목별로 기본 표시를 쓰려면 `null`을 반환하세요.
+
+```tsx
+import { Chip, Select } from '@idenflu/idf-ui-react';
+
+const projects = [
+  { value: 'portal', label: '고객 포털', description: '진행 중', color: 'success' },
+  { value: 'checkout', label: '결제 개선', description: '검토 중', color: 'info' },
+] as const;
+
+export function ProjectField() {
+  return (
+    <Select label="프로젝트" name="project" options={projects}
+      renderOption={(item) => <>{item.label}<Chip color={item.color}>{item.description}</Chip></>}
+      renderValue={(item) => <Chip color={item.color}>{item.label}</Chip>}
+    />
+  );
+}
+```
+
+목록에서 `state.selected`는 선택 여부, `state.active`는 현재 탐색 위치, `state.disabled`는 옵션의 비활성 여부입니다. 검색과 선택값 안내는 `label`, 제출값은 `value`를 따릅니다. 목록에서 스크린 리더가 항목의 내용을 읽을 수 있도록 `label`과 필요한 설명을 포함하세요. 버튼·링크처럼 포커스를 받는 요소는 넣지 마세요.
+
+검색 중에는 실제 입력창이 표시됩니다. 서버 검색에서 아직 조회하지 않은 선택값에 추가 데이터가 필요하면 `selectedOptions`를 함께 전달합니다. 태그형은 너비 측정에도 같은 내용을 쓰므로 고정된 HTML id는 피하세요.
+
 ## 테마와 스타일 조정
 
 앱 CSS는 패키지 스타일 다음에 불러옵니다. 패키지 규칙과 우선순위가 같으면 뒤에 불러온 앱 규칙이 적용되므로 `!important`나 `.ids*` 내부 클래스 선택자가 필요하지 않습니다.

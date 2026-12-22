@@ -322,6 +322,46 @@
   }
 }
 
+/* Keep the native combobox in the same cell for focus, selection and form
+ * integration. Opening the list removes the preview and exposes the query. */
+.idsSelect-searchControl:has(> .idsSelect-searchValue) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+
+  & > .idsSelect-searchInput,
+  & > .idsSelect-searchValue {
+    grid-area: 1 / 2;
+  }
+
+  & > .idsSelect-searchInput {
+    opacity: 0;
+  }
+
+  & > .idsSelect-valueClear {
+    grid-area: 1 / 3;
+  }
+
+  & > .idsSelect-prefixIcon {
+    grid-area: 1 / 1;
+  }
+
+  & > .idsSelect-prefixIcon ~ .idsSelect-searchValue {
+    padding-inline-start: var(--space-02);
+  }
+}
+
+.idsSelect-searchValue {
+  align-self: center;
+  overflow: hidden;
+  padding-inline: var(--_select-padding);
+  color: var(--field-text, var(--text));
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-control);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 .idsSelect-chevron,
 .idsSelect-clearIcon {
   pointer-events: none;
@@ -579,6 +619,13 @@
 .idsSelect-valueContent {
   overflow: hidden;
   white-space: nowrap;
+}
+
+.idsSelect-customOption {
+  flex: 1;
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-control);
 }
 
 .idsSelect-optionCopy,

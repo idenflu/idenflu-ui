@@ -13,6 +13,7 @@ interface InlineSelectTagsProps {
   label: string;
   placeholder: string;
   options: readonly SelectOption[];
+  customValues?: readonly React.ReactNode[];
   size?: Size;
   disabled?: boolean;
   readOnly?: boolean;
@@ -28,7 +29,7 @@ interface InlineSelectTagsProps {
   onFocusControl: () => void;
 }
 
-export function InlineSelectTags({label, placeholder, options, size, disabled, readOnly, maxVisibleTags, open, listId, valuesOpen = false, valuesId, onValuesOpenChange, onRemove, onOpen, onFocusControl}: InlineSelectTagsProps) {
+export function InlineSelectTags({label, placeholder, options, customValues, size, disabled, readOnly, maxVisibleTags, open, listId, valuesOpen = false, valuesId, onValuesOpenChange, onRemove, onOpen, onFocusControl}: InlineSelectTagsProps) {
   const text = useLocale().messages.select;
   const host = React.useRef<HTMLDivElement>(null);
   const measure = React.useRef<HTMLDivElement>(null);
@@ -87,15 +88,17 @@ export function InlineSelectTags({label, placeholder, options, size, disabled, r
     win.addEventListener('resize', update);
     void element.ownerDocument.fonts?.ready.then(update);
     return () => { active = false; observer?.disconnect(); win.removeEventListener('resize', update); };
-  }, [options, limit, disabled, text]);
+  }, [options, customValues, limit, disabled, text]);
 
-  const renderTag = (option: SelectOption, index?: number) => {
+  const renderTag = (option: SelectOption, position: number, measuring = false) => {
+    const index = measuring ? undefined : position;
+    const custom = customValues?.[position];
     const className = index === undefined ? "idsSelect-tagMetric" : "idsSelect-tag";
     // An unavailable value stays removable so the user can fix a selection the form will not submit.
     const content = (
       <span className="idsSelect-tagContent" data-unavailable={option.disabled && !disabled ? "" : undefined}>
-        {option.icon && <span className="idsSelect-optionIcon" aria-hidden="true">{option.icon}</span>}
-        <span className="idsSelect-tagLabel">{option.label}</span>
+        {custom == null && option.icon && <span className="idsSelect-optionIcon" aria-hidden="true">{option.icon}</span>}
+        <span className="idsSelect-tagLabel">{custom ?? option.label}</span>
       </span>
     );
 
@@ -165,9 +168,9 @@ export function InlineSelectTags({label, placeholder, options, size, disabled, r
       )}
       {hiddenCount > 0 && renderMore(hiddenCount)}
       <div ref={measure} className="idsSelect-metrics" aria-hidden="true">
-        {options.map(option => (
+        {options.map((option, index) => (
           <span key={option.value} className="idsSelect-tagMeasure" data-tag-metric>
-            {renderTag(option)}
+            {renderTag(option, index, true)}
           </span>
         ))}
         {renderMore(options.length, true)}

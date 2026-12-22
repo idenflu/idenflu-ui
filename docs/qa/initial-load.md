@@ -88,6 +88,14 @@ npm --prefix packages/react run build
 UPDATE_BUNDLE_SIZE=1 node --test packages/react/tests/tree-shaking.test.mjs
 ```
 
+### Select 옵션과 선택값 렌더링
+
+macOS의 Node.js 26.9.0에서 `613928b`와 같은 조건으로 비교했습니다.
+`renderOption`과 `renderValue`를 추가하면서 폼 표본의 gzip JavaScript가
+18,116 B에서 18,406 B로 290 B 늘었습니다. 검색 입력과 선택값을 같은 자리에
+표시하는 스타일 등을 포함해 전체 gzip CSS는 33,107 B에서 33,190 B로 83 B 늘었습니다.
+폼과 스타일 표본의 기준만 갱신했고 허용 증가량은 각각 500 B와 1,000 B로 유지했습니다.
+
 ## Pretendard 서브셋
 
 ### 글리프 범위

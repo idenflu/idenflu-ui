@@ -162,6 +162,14 @@
         "type": "React.Ref<HTMLButtonElement> | undefined",
         "optional": true
       },
+      "renderOption": {
+        "type": "((option: SelectOption, state: SelectOptionState) => React.ReactNode) | undefined",
+        "optional": true
+      },
+      "renderValue": {
+        "type": "((option: SelectOption) => React.ReactNode) | undefined",
+        "optional": true
+      },
       "required": {
         "type": "boolean | undefined",
         "optional": true
@@ -266,6 +274,14 @@
       },
       "ref": {
         "type": "React.Ref<HTMLInputElement> | undefined",
+        "optional": true
+      },
+      "renderOption": {
+        "type": "((option: SelectOption, state: SelectOptionState) => React.ReactNode) | undefined",
+        "optional": true
+      },
+      "renderValue": {
+        "type": "((option: SelectOption) => React.ReactNode) | undefined",
         "optional": true
       },
       "required": {
@@ -396,6 +412,14 @@
       },
       "ref": {
         "type": "React.Ref<HTMLButtonElement> | undefined",
+        "optional": true
+      },
+      "renderOption": {
+        "type": "((option: SelectOption, state: SelectOptionState) => React.ReactNode) | undefined",
+        "optional": true
+      },
+      "renderValue": {
+        "type": "((option: SelectOption) => React.ReactNode) | undefined",
         "optional": true
       },
       "required": {

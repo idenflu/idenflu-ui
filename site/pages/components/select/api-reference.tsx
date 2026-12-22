@@ -17,6 +17,8 @@ export function SelectAPIReference() {return <>
     <ReferenceTable label="Select 공통 속성" contracts={['Select','SearchSelect','MultiSelect']} rows={[
       ['label / hideLabel','필수 / false','label은 숨겨도 접근 가능한 이름으로 유지합니다. hideLabel은 화면의 라벨과 라벨 여백을 제거합니다.'],
       ['options','필수','고유하고 안정적인 value를 가진 옵션 목록입니다. 옵션의 세부 구조는 다음 표를 확인하세요.'],
+      ['renderOption','undefined','목록의 아이콘, 이름과 설명을 바꿉니다. 첫 인자는 옵션, 두 번째 인자는 선택 여부(selected), 현재 탐색 위치(active), 비활성 여부(disabled)입니다. 체크 표시와 조작은 그대로입니다. 반환한 내용이 항목의 접근 가능한 이름이 되므로 label과 필요한 설명을 포함하세요.'],
+      ['renderValue','undefined','선택된 옵션 하나마다 표시할 내용을 반환합니다. SearchSelect는 목록을 닫았을 때, MultiSelect는 각 선택값이나 태그에 적용합니다. 빈 값은 placeholder를, 서버에서 아직 받지 못한 값은 원래 value를 표시합니다. 두 함수 모두 null 또는 undefined를 반환하면 기본 표시를 사용합니다.'],
       ['value / defaultValue',"'' / []",'단일 선택은 문자열, 복수 선택은 배열입니다. value는 부모가 제어하고 defaultValue는 비제어 상태의 초기값입니다. 두 방식을 섞지 마세요.'],
       ['onValueChange','undefined','선택·해제·선택 지우기·전체 지우기·검색 결과 일괄 선택 후의 문자열 또는 전체 문자열 배열을 한 번 전달합니다. 검색어 입력·지우기, 한글 조합 중 Enter, 서버 검색의 대기·실패·다시 시도로는 호출하지 않습니다.'],
       ['name','undefined','단일 선택은 하나의 값, 복수 선택은 같은 name의 반복 값으로 제출합니다. 선택하지 않은 복수 값은 제출 항목이 없습니다. searchMode="server"에서는 현재 결과에 없는 선택값도 제출합니다. 비활성 선택값은 화면에 남아도 제출하지 않으며, 판단 기준은 아래 ‘비활성 선택값’ 행을 확인하세요.'],
@@ -26,7 +28,7 @@ export function SelectAPIReference() {return <>
       ['ref','undefined','Select·MultiSelect는 실제 트리거 button, SearchSelect는 검색 input을 가리킵니다. 태그형 MultiSelect도 트리거 button입니다. ref.current?.focus()로 첫 오류나 원하는 필드로 이동합니다.'],
       ['size','기본 크기(md)','트리거와 옵션 목록의 높이·여백을 같은 크기 토큰으로 적용합니다.'],
       ['prefixIcon','undefined','값 앞의 장식 아이콘입니다. 입력값이나 제출값에 포함하지 않습니다.'],
-      ['checkbox','true','옵션 텍스트 앞에 Checkbox를 표시합니다. false로 지정하면 선택된 옵션에 체크 아이콘을 표시합니다.'],
+      ['checkbox','Select·SearchSelect는 false, MultiSelect는 true','true이면 모든 옵션 앞에 체크박스를 표시합니다. false이면 선택한 옵션 앞에만 체크 아이콘을 표시합니다.'],
       ['popupStrategy','최상위 레이어','기본 및 fixed는 화면 경계를 기준으로 팝업을 배치합니다. absolute를 지정하면 필드 기준으로 배치합니다. Popover API를 사용할 수 없으면 화면 기준 고정 배치를 사용합니다. 옵션 목록은 트리거보다 좁아지지 않고 최대 320px까지 넓어집니다. 화면 가로 경계를 넘으면 popupStrategy와 관계없이 화면 안으로 보정하고, 폭이 부족하면 어절 단위로 줄바꿈합니다.'],
       ['variant',"'default'",'입력 영역의 스타일입니다. default는 기존 테두리, fill은 채운 배경과 투명한 테두리입니다. Select·MultiSelect는 트리거, SearchSelect는 아이콘을 포함한 검색 입력, 태그형 MultiSelect는 태그와 지우기·열기 버튼을 감싼 영역에 적용합니다. 옵션 목록·팝업 검색창 스타일과 포커스 이동·키보드 조작은 같습니다.'],
       ['className','undefined','라벨·선택 영역·문구를 감싼 바깥 요소(.idsSelect-field)에 추가합니다. 다른 필드와 같은 위치입니다.'],
@@ -55,8 +57,8 @@ export function SelectAPIReference() {return <>
   <Section id="select-options" title="옵션 · SelectOption" description="표시 문구와 제출값을 분리합니다. 같은 value를 여러 옵션에 사용하지 마세요."><ReferenceTable label="SelectOption" contracts="SelectOption" rows={[
     ['value / label','필수','value는 상태·콜백·폼 제출값이고 label은 화면의 문구입니다. 빈 문자열은 단일 선택의 미선택 값이므로 실제 선택값에는 비어 있지 않은 value를 사용하세요.'],
     ['disabled','false','선택·키보드 이동에서 제외합니다. 비활성 옵션은 유효한 폼 선택값으로 취급하지 않습니다. 이미 선택된 값이 비활성이면 선택 표시는 유지하고, 필드 아래에 ‘제출에서 제외된 항목({label})’ 안내를 표시합니다. 태그형은 해당 태그에 취소선을 긋고 X 버튼으로 제거할 수 있게 둡니다. 필드 전체가 disabled이면 안내하지 않습니다.'],
-    ['description','undefined','옵션 목록에만 표시하는 보조 설명입니다. 트리거에는 label만 표시합니다.'],
-    ['icon','undefined','장식 아이콘입니다. 목록·단일 선택값·태그형에서 표시하며 의미는 label로 전달합니다.'],
+    ['description','undefined','기본 목록에 표시하는 보조 설명입니다. renderOption으로 내용을 바꾸면 필요한 설명을 직접 넣습니다.'],
+    ['icon','undefined','기본 목록·단일 선택값·태그형에 표시하는 장식 아이콘입니다. 렌더링 함수를 지정한 곳에서는 필요한 아이콘을 직접 넣습니다.'],
   ]} /></Section>
   <MultiSelectTagReference />
   <Section id="select-events" title="이벤트와 폼 연결" description="선택을 즉시 확정합니다. 별도 확인 버튼이나 onOpenChange 속성은 없습니다."><ReferenceTable label="Select 이벤트와 제출" rows={[

@@ -17,16 +17,15 @@
     },
     "form": {
       "allowance": 500,
-      "gzip": 17867,
+      "gzip": 18406,
       "deferredGzip": 0,
       "modules": {
         "@idenflu/idf-ui-react/dist/chunk-*.js": 16398,
-        "@idenflu/idf-ui-react/dist/index.js": 51375,
+        "@idenflu/idf-ui-react/dist/index.js": 52848,
         "class-variance-authority": 642,
         "clsx": 362
       },
       "classes": [
-        "idsBadge",
         "idsButton",
         "idsChip",
         "idsControl",
@@ -105,7 +104,7 @@
     },
     "styles": {
       "allowance": 1000,
-      "gzip": 32078,
+      "gzip": 33190,
       "deferredGzip": 0,
       "fonts": {
         "count": 1,

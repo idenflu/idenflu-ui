@@ -194,14 +194,14 @@ test('Select, SearchSelect and MultiSelect keep the selected value apart from th
   expect(t['surface-selected-hover']).not.toEqual(t['surface-hover']);
   expect(t['surface-selected-hover']).not.toEqual(t['surface-selected']);
 
-  // Every variant shows the default checkbox indicator before the option text.
+  // Single selection marks the chosen row, multiple selection shows a checkbox per row.
   // SearchSelect opens as soon as its input takes focus; the trigger variants open with ArrowDown.
   const cases = [
     {label:'담당 팀', control:page.getByRole('combobox', {name:/^담당 팀:/})},
     {label:'선택된 팀 검색', control:page.getByRole('combobox', {name:'선택된 팀 검색', exact:true}), opensOnFocus:true},
-    {label:'검색 없는 복수 선택', control:page.getByRole('combobox', {name:/^검색 없는 복수 선택:/})},
+    {label:'검색 없는 복수 선택', control:page.getByRole('combobox', {name:/^검색 없는 복수 선택:/}), multiple:true},
   ];
-  for (const {label, control, opensOnFocus} of cases) {
+  for (const {label, control, opensOnFocus, multiple} of cases) {
     const name = `${theme} ${label}`;
     const listbox = page.getByRole('listbox', {name:label, exact:true});
     const [design, development, archive] = [0, 1, 2].map(index => listbox.locator('.idsSelect-option').nth(index));
@@ -213,6 +213,13 @@ test('Select, SearchSelect and MultiSelect keep the selected value apart from th
     };
     const expectMarked = async (row, marked) => {
       const box = row.locator('input[type="checkbox"]');
+      if (!multiple) {
+        await expect(box).toHaveCount(0);
+        const icon = row.locator('.idsSelect-optionCheck');
+        await expect(icon).toBeVisible({visible:marked});
+        if (marked) expect(contrast(await paint(icon, 'text')), `${name}: option check icon`).toBeGreaterThanOrEqual(3);
+        return;
+      }
       await (marked ? expect(box).toBeChecked() : expect(box).not.toBeChecked());
       if (marked) expect(contrast(await paint(box, 'mark')), `${name}: option checkbox mark`).toBeGreaterThanOrEqual(3);
     };
