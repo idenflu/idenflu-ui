@@ -4,6 +4,7 @@ import { SelectBindingExample } from "./binding-example";
 import { SelectFieldDemo } from "./field-demo";
 import { SelectServerSearchDemo } from "./server-search-demo";
 import { SelectVariantDemo } from "./variant-demo";
+import { MultiSelectPlaygroundDemos, SelectPlaygroundDemos } from "./playground-demo";
 import * as React from "react";
 import { Grid, Button, CodeBlock, Icon, MultiSelect, SearchSelect, Select } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
@@ -111,6 +112,8 @@ export function SelectDemos() {
           aria-label="기본 선택 코드"
         />
       </Section>
+      <SelectPlaygroundDemos />
+      <MultiSelectPlaygroundDemos />
       <Section
         title="읽기 전용"
         description="포커스와 값 제출을 유지하며 선택 변경을 막습니다."

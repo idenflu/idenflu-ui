@@ -16,6 +16,7 @@ import {
   GroupAPIReference,
   KeyboardReference,
 } from "./api-reference";
+import { SelectionPlaygroundDemos } from "./playground-demo";
 
 export function SelectionDemos() {
   return (
@@ -144,6 +145,7 @@ function SelectionExamples() {
           code={controlsUsage}
         />
       </Section>
+      <SelectionPlaygroundDemos />
       <Section
         title="스위치 사이즈"
         description="기본 크기는 md입니다. 트랙은 작고 가볍게, 클릭 영역은 같은 사이즈의 입력 컨트롤 높이로 유지합니다. 묶음의 size는 안의 Switch에 전달됩니다. 라벨을 누르거나 Tab·Space로 조작해보세요."

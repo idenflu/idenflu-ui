@@ -92,7 +92,8 @@ test('Divider is discoverable in Korean and its examples fit the viewport', {tag
   await page.keyboard.press('/');
   const search = page.getByRole('searchbox', {name:'문서 검색'});
   await search.fill('구분선');
-  await expect(page.locator('#docs-search-status')).toHaveText('1개 문서');
+  await expect(page.locator('#docs-search-status')).toHaveText('문서 1개 · 섹션 5개');
+  await expect(page.locator('#site-nav .docs-search-section-title')).toContainText(['기본 구분선', '텍스트 구분선', '세로 구분선']);
   await search.press('Enter');
   await expect(page).toHaveURL(/#\/components\/divider$/);
   await expect(page.getByRole('heading', {level:1, name:'Divider', exact:true})).toBeVisible();

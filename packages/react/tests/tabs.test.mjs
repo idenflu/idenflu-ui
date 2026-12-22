@@ -18,15 +18,48 @@ const click=async node=>{assert.ok(node);await act(async()=>node.click());};
 const key=async(node,value)=>{await act(async()=>node.dispatchEvent(new KeyboardEvent('keydown',{key:value,bubbles:true})));};
 const selected=node=>node.querySelector('[role=tab][aria-selected=true]');
 
-test('closing the active tab selects and focuses the previous enabled tab, keeping home pinned',async()=>{
+test('removing the active tab focuses the first enabled tab when its value is no longer present',async()=>{
   const f=await fixture();try{
     assert.equal(f.node.querySelector('[aria-label="home 탭 닫기"]'),null);
     await click(f.node.querySelector('[aria-label="last 탭 닫기"]'));
-    assert.deepEqual(f.events,['last']);assert.equal(selected(f.node).textContent,'first');assert.equal(document.activeElement,selected(f.node));
-    await key(selected(f.node),'Delete');assert.equal(selected(f.node).textContent,'home');assert.equal(document.activeElement,selected(f.node));
-    await key(selected(f.node),'Delete');assert.deepEqual(f.events,['last','first']);
+    assert.deepEqual(f.events,['last']);assert.equal(selected(f.node).textContent,'home');assert.equal(document.activeElement,selected(f.node));
+    await key(selected(f.node),'Delete');assert.deepEqual(f.events,['last']);
     const panel=document.getElementById(selected(f.node).getAttribute('aria-controls'));assert.equal(panel.hidden,false);assert.equal(panel.getAttribute('aria-labelledby'),selected(f.node).id);
   }finally{await f.dispose();}
+});
+
+test('the close button and Delete request removal without changing the selection', async () => {
+  const node = document.createElement('div');
+  document.body.append(node);
+  const root = createRoot(node);
+  const requests = [];
+  const selections = [];
+  const render = (value, items) => act(async () => root.render(h(Tabs, {
+    label: '문서',
+    value,
+    items: items.map(key => ({value:key, label:key, content:key, closable:key !== 'home'})),
+    onClose: key => requests.push(key),
+    onValueChange: key => selections.push(key),
+  })));
+
+  try {
+    await render('last', ['home', 'first', 'last']);
+    await click(node.querySelector('[aria-label="last 탭 닫기"]'));
+    assert.equal(selected(node).textContent, 'last');
+    await key(selected(node), 'Delete');
+    assert.deepEqual(requests, ['last', 'last']);
+    assert.deepEqual(selections, []);
+    assert.equal(selected(node).textContent, 'last');
+    assert.equal(node.querySelectorAll('[role=tab]').length, 3);
+
+    await render('first', ['home', 'first']);
+    assert.equal(selected(node).textContent, 'first');
+    assert.equal(document.activeElement, selected(node));
+    assert.deepEqual(selections, []);
+  } finally {
+    await act(async () => root.unmount());
+    node.remove();
+  }
 });
 
 test('closing an inactive tab preserves the active screen and disabled tabs cannot close',async()=>{
@@ -72,11 +105,11 @@ test('vertical tabs use up and down, skip disabled tabs and preserve panel input
     await key(selected(f.node),'Home');assert.equal(selected(f.node).textContent,'home');
     await key(selected(f.node),'End');assert.equal(selected(f.node).textContent,'last');
     await key(selected(f.node),'ArrowLeft');await key(selected(f.node),'ArrowRight');assert.equal(selected(f.node).textContent,'last');
-    await key(selected(f.node),'Delete');assert.equal(selected(f.node).textContent,'first');assert.equal(document.activeElement,selected(f.node));
+    await key(selected(f.node),'Delete');assert.equal(selected(f.node).textContent,'home');assert.equal(document.activeElement,selected(f.node));
   }finally{await f.dispose();}
 });
 
-test('closing the first enabled tab selects its next neighbour',async()=>{
+test('removing the first enabled tab focuses the remaining tab',async()=>{
   const node=document.createElement('div');document.body.append(node);const root=createRoot(node);
   function Example(){const [items,setItems]=React.useState(['a','b']);return h(Tabs,{label:'문서',onClose:value=>setItems(values=>values.filter(key=>key!==value)),items:items.map(value=>({value,label:value,closable:true,content:value}))});}
   try{await act(async()=>root.render(h(Example)));await click(node.querySelector('[aria-label="a 탭 닫기"]'));assert.equal(selected(node).textContent,'b');assert.equal(document.activeElement,selected(node));await key(selected(node),'Delete');assert.equal(node.querySelectorAll('[role=tab]').length,0);}finally{await act(async()=>root.unmount());node.remove();}
@@ -157,9 +190,11 @@ test('the named close button closes by pointer without taking focus and follows 
     assert.equal(firstClose.hasAttribute('data-tab-hover'),false);
     await click(close);
     assert.deepEqual(f.events,['last']);
-    assert.equal(selected(f.node).textContent,'first');
+    assert.equal(selected(f.node).textContent,'home');
     assert.equal(document.activeElement,selected(f.node));
     assert.equal(f.node.querySelector('[aria-label="last 탭 닫기"]'),null,'the close button leaves with its tab');
+    assert.equal(firstClose.hasAttribute('data-selected'),false);
+    await click(first);
     assert.equal(firstClose.hasAttribute('data-selected'),true);
     await click(firstClose);
     assert.deepEqual(f.events,['last','first']);
@@ -379,4 +414,75 @@ test('tabs without a close handler render no close actions and own only tabs',as
       assert.equal(node.querySelector('.idsTabs-closeLayer, .idsTabs-close, [role=group], [aria-describedby]'),null);
     }
   }finally{await act(async()=>root.unmount());node.remove();}
+});
+
+// onClose is a request: nothing changes until the owner removes the tab, and the owner also chooses the next value.
+async function requests({controlled=true}={}){
+  const node=document.createElement('div'),outside=document.createElement('input');document.body.append(node,outside);const root=createRoot(node);
+  const log=[],touched=[],api={};
+  function Owner(){
+    const [items,setItems]=React.useState(['off','a','b','c','d']);const [value,setValue]=React.useState('c');
+    api.remove=(key,next)=>{setItems(values=>values.filter(item=>item!==key));if(next)setValue(next);};
+    return h(Tabs,{label:'문서',...(controlled?{value}:{defaultValue:'c'}),onValueChange:next=>{log.push(`select ${next}`);setValue(next);},onClose:key=>{log.push(`close ${key}`);api.onClose?.(key);},items:items.map(key=>({value:key,label:key,closable:true,disabled:key==='off',content:h('input',{'aria-label':`${key} 입력`})}))});
+  }
+  await act(async()=>root.render(h(React.StrictMode,null,h(Owner))));
+  // Records every tab whose aria-selected changes and every panel that is shown or hidden.
+  const note=records=>{for(const {target} of records)touched.push(target.getAttribute('role')==='tab'?target.textContent:target.querySelector('input').getAttribute('aria-label').split(' ')[0]);};
+  const watch=new dom.window.MutationObserver(note);watch.observe(node,{subtree:true,attributeFilter:['aria-selected','hidden']});
+  const tab=label=>[...node.querySelectorAll('[role=tab]')].find(item=>item.textContent===label);
+  return {node,outside,log,api,tab,
+    // Names rather than elements, because a failed comparison of jsdom elements takes minutes to print.
+    selected:()=>selected(node)?.textContent,
+    focused:()=>document.activeElement===outside?'outside':document.activeElement.textContent,
+    input:label=>node.querySelector(`[aria-label="${label} 입력"]`),
+    touched:()=>{note(watch.takeRecords());return touched;},
+    remove:(...args)=>act(async()=>api.remove(...args)),
+    close:(label,how)=>how==='Delete'?key(tab(label),'Delete'):click(node.querySelector(`[aria-label="${label} 탭 닫기"]`)),
+    dispose:async()=>{watch.disconnect();await act(async()=>root.unmount());node.remove();outside.remove();}};
+}
+
+for(const controlled of [true,false])for(const how of ['click','Delete']){
+  test(`a close request keeps the tab until removal, then shows only the tab the owner chose or the first enabled one: ${controlled?'controlled':'uncontrolled'} ${how}`,async()=>{
+    // Without a new value, the first enabled tab is shown past the disabled one in front.
+    for(const next of controlled?['d',undefined]:[undefined])for(const immediate of [true,false]){
+      const f=await requests({controlled});try{
+        const shown=next??'a',kept=f.input(shown),draft=f.input('c');
+        kept.value='남길 내용';draft.value='작성 중';f.tab('c').focus();
+        if(immediate)f.api.onClose=key=>f.api.remove(key,next);
+        await f.close('c',how);
+        if(!immediate){
+          assert.deepEqual(f.touched(),[],'a declined or waiting request changes no tab or panel');
+          assert.equal(f.selected(),'c');assert.equal(f.focused(),'c');
+          assert.ok(f.input('c')===draft);assert.equal(draft.value,'작성 중');
+          await f.remove('c',next);
+        }
+        assert.deepEqual(f.log,['close c'],'removal does not report a selection');
+        assert.deepEqual(f.touched(),[shown,shown],'only the shown tab and its panel change, once each');
+        assert.equal(f.selected(),shown);assert.equal(f.focused(),shown);
+        assert.ok(f.input(shown)===kept);assert.equal(kept.value,'남길 내용');
+      }finally{await f.dispose();}
+    }
+  });
+}
+
+test('a tab the user chooses while a close waits stays selected after the removal',async()=>{
+  for(const controlled of [true,false]){
+    const f=await requests({controlled});try{
+      await f.close('c');await click(f.tab('d'));await f.remove('c');
+      assert.deepEqual(f.log,['close c','select d']);assert.equal(f.selected(),'d');
+    }finally{await f.dispose();}
+  }
+});
+
+test('a tab removed after a declined or waiting request leaves focus in an outside field',async()=>{
+  // The field may already have focus when the close button is pressed, or receive it afterwards.
+  for(const label of ['b','c'])for(const focusedBefore of [true,false]){
+    const f=await requests();try{
+      if(focusedBefore)f.outside.focus();
+      await f.close(label);
+      f.outside.focus();
+      await f.remove(label);
+      assert.equal(f.focused(),'outside',`closing ${label}`);
+    }finally{await f.dispose();}
+  }
 });

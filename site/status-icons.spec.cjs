@@ -3,7 +3,7 @@ const React=require('../packages/react/node_modules/react');
 const {renderToStaticMarkup}=require('../packages/react/node_modules/react-dom/server');
 const icons=require('../packages/react/dist/icons/index.cjs');
 const base='/index.html#/';
-// Status chips and badges render the public SVG icon components, which carry no name class. Compare their shapes with
+// Status chips render the public SVG icon components, which carry no name class. Compare their shapes with
 // the same components rendered from @idenflu/idf-ui-react/icons, e.g. circle-dashed -> CircleDashedIcon.
 const shape=name=>{
   const component=icons[name.split('-').map(part=>part[0].toUpperCase()+part.slice(1)).join('')+'Icon'];
@@ -12,7 +12,7 @@ const shape=name=>{
 const shapes=locator=>locator.locator('svg.idsIcon').evaluateAll(nodes=>nodes.map(node=>node.innerHTML));
 const workflow=[['대기','circle-dashed'],['진행 중','circle-dot'],['완료','check-circle'],['주의','warning'],['오류','x-circle']];
 
-test('status semantics stay consistent across chip, badge, toast and data grid examples',{tag:['@mobile','@theme']},async({page})=>{
+test('status semantics stay consistent across chip, toast and data grid examples',{tag:['@mobile','@theme']},async({page})=>{
   // Status labels are read-only Chips: spans outside the tab order that carry the same status icons.
   await page.goto(base+'components/chips');
   const chips=page.getByRole('group',{name:'상태별 칩',exact:true}).locator('.idsChip-root');
@@ -30,20 +30,6 @@ test('status semantics stay consistent across chip, badge, toast and data grid e
   for(const [icon,count] of [['pause-circle',1],['minus-circle',1],['ban',2]]) expect(workShapes.filter(item=>item===shape(icon))).toHaveLength(count);
   for (const icon of await work.locator('svg.idsIcon').all()) await expect(icon).toBeVisible();
   await expect(work.locator('.idsChip-fill')).toHaveText('차단');
-  // The text Badge examples stay on the Badge page for existing code.
-  await page.goto(base+'components/badge');
-  for(const [group,solid] of [['상태별 배지',false],['반전 상태별 배지',true]]) {
-    const badges=page.getByRole('group',{name:group,exact:true}).locator('.idsBadge-root');
-    await expect(badges).toHaveText(workflow.map(([label])=>label));
-    for(let i=0;i<workflow.length;i++) {
-      const icon=badges.nth(i).locator('svg.idsIcon');
-      await expect(icon).toBeVisible();
-      await expect(icon).toHaveAttribute('aria-hidden','true');
-      expect(await shapes(badges.nth(i))).toEqual([shape(workflow[i][1])]);
-    }
-  }
-  const legacyShapes=await shapes(page.getByRole('group',{name:'업무 상태별 배지',exact:true}));
-  for(const [icon,count] of [['pause-circle',1],['minus-circle',1],['ban',2]]) expect(legacyShapes.filter(item=>item===shape(icon))).toHaveLength(count);
   expect(new Set(workflow.map(([,icon])=>shape(icon))).size).toBe(workflow.length);
   await page.goto(base+'components/toast');
   await page.getByRole('button',{name:'오류 알림 표시',exact:true}).click();

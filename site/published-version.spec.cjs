@@ -59,6 +59,7 @@ test('0.17.1 marks tokens.json and the selection groups unpublished and keeps pu
   await open(page, 'components/selection');
   for (const [title, missing] of [
     ['선택 컨트롤', 'CheckboxGroup, RadioGroup'],
+    ['Radio 조합 편집기', 'RadioGroup'],
     ['스위치 사이즈', 'CheckboxGroup'],
     ['description 예시', 'CheckboxGroup, RadioGroup'],
     ['묶음 제목과 오류', 'CheckboxGroup, RadioGroup'],
@@ -70,6 +71,8 @@ test('0.17.1 marks tokens.json and the selection groups unpublished and keeps pu
   }
   // Checkbox and Switch were published before 0.17.1, so their example stays plain.
   await expect(notice(page, '선택 예시')).toHaveCount(0);
+  await expect(notice(page, 'Checkbox 조합 편집기')).toHaveCount(0);
+  await expect(notice(page, 'Switch 조합 편집기')).toHaveCount(0);
   await expectVersion(page, 'v0.17.1');
 });
 

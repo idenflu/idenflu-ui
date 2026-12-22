@@ -41,6 +41,55 @@ async function render(page, code) {
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
 }
 
+test('each workflow can be copied into an app with only the public stylesheet', {tag:['@mobile','@theme']}, async ({page,context}) => {
+  await context.grantPermissions(['clipboard-read','clipboard-write']);
+  const workflows = require('./routes.json').filter(item => item.group === 'Patterns / 업무 화면');
+  expect(workflows).toHaveLength(8);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  for (const {route} of workflows) {
+    await test.step(route, async () => {
+      await page.goto('/index.html#/' + route);
+      const region = page.getByRole('region', {name:'React 사용 예시 코드', exact:true});
+      const block = page.locator('.idsCodeBlock-root').filter({has:region});
+      await block.getByRole('button',{name:'코드 복사',exact:true}).click();
+      await expect(block.getByText('코드를 복사했습니다.',{exact:true})).toBeVisible();
+      const code = await page.evaluate(() => navigator.clipboard.readText());
+      expect(code).toBe(await region.textContent());
+      expect(code).not.toMatch(/from ['"]\./);
+      await render(page, code);
+      await expect(page.locator('main').locator('input, button, table').first()).toBeAttached();
+      if (route === 'patterns/save-form') {
+        await page.getByRole('textbox', {name:/프로젝트명/}).fill('패턴 검토');
+        await page.getByRole('textbox', {name:/프로젝트 주소/}).fill('review');
+        const close = page.getByRole('button', {name:'닫기', exact:true});
+        const list = page.getByRole('button', {name:'프로젝트 목록', exact:true});
+        await page.getByRole('button', {name:'저장', exact:true}).click();
+        // An outstanding save must not produce a stale discard prompt after it succeeds.
+        await expect(close).toBeDisabled();
+        await expect(list).toBeDisabled();
+        await expect(close).toBeEnabled();
+        await close.click();
+        await expect(page.getByText('저장된 프로젝트: 패턴 검토 (review)')).toBeVisible();
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+      } else if (route === 'patterns/dashboard') {
+        await expect(page.getByRole('status').filter({hasText:/^2026년/})).toHaveText('2026년 11월 지표를 표시합니다.');
+        await expect(page.locator('tfoot td')).toHaveText(['198', '180', '14']);
+      } else if (route === 'patterns/files') {
+        await page.getByRole('button', {name:'예제 파일 추가', exact:true}).click();
+        await expect(page.getByText(/^\d+개 파일을 제외했습니다$/)).toBeVisible();
+        await page.getByRole('button', {name:'전송 시작', exact:true}).click();
+        await expect(page.getByRole('list', {name:'저장된 파일'})).toContainText('현장 사진.txt', {timeout:10000});
+      } else if (route === 'patterns/permissions') {
+        await page.getByRole('group', {name:'로그인한 역할'}).getByRole('button', {name:'외부 협력사', exact:true}).click();
+        await page.getByRole('button', {name:'공유받은 링크 열기', exact:true}).click();
+        await expect(page.getByText('이 화면을 볼 권한이 없습니다', {exact:true})).toBeVisible();
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+});
+
 test('copied component demos work with the public styles alone', {tag:['@mobile','@theme']}, async ({page}, info) => {
   await page.goto('/index.html#/components/command-palette');
   const quick = await copy(page, 'command-palette-search');

@@ -4,12 +4,14 @@ import { ButtonStateDemos } from "./states-demo";
 import { ButtonSizeDemos } from "./size-demo";
 import { ButtonIconsDemos } from "./icons-demo";
 import { ButtonAPIReference } from "./api-reference";
+import { ButtonPlaygroundDemos } from "./playground-demo";
 
 // Former section links are redirected in shell.tsx (buttonSectionAliases).
 export function ButtonDemos() {
   return (
     <>
       <ButtonBasicDemos />
+      <ButtonPlaygroundDemos />
       <ButtonColorDemos />
       <ButtonStateDemos />
       <ButtonSizeDemos />

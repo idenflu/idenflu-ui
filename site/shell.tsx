@@ -17,6 +17,7 @@ import {
   documentHref,
   parseDocumentHash,
   uniqueSectionId,
+  type DocumentAddress,
   type DocumentSection,
 } from "./document-routes";
 import {
@@ -39,7 +40,7 @@ const designTokensByName = new Map(tokenNames.map(name => [name, {
   name, id: tokenSectionId(webReactImplementation.id, tokenKey(name)),
 }]));
 
-export type DocumentRoute = (typeof routes)[number] & { section?: string };
+export type DocumentRoute = (typeof routes)[number] & Omit<DocumentAddress, "path">;
 const menuRoutes = navigation
   .map((path) => routes.find((item) => item.route === path)!)
   .filter((item) => item && !/^patterns\/(layout|page)\//.test(item.route));
@@ -71,6 +72,23 @@ const groups = [
       .map((item) => item.group.split(" / ")[0])
   ),
 ];
+// Keep the sidebar and previous/next links in the same order, even during a search.
+const menuGroups = groups.map(group => {
+  const overview = menuRoutes.find(item => item.group === group && item.route === "patterns/overview");
+  const subgroups = [...new Set(menuRoutes
+    .filter(item => item.group.startsWith(`${group} / `))
+    .map(item => item.group))];
+  const documents = menuRoutes.filter(item => item.group === group && item !== overview);
+  return {group, overview, subgroups, documents};
+});
+const paginationRoutes = [
+  ...menuRoutes.filter(item => item.group === startGroup),
+  ...menuGroups.flatMap(({overview, subgroups, documents}) => [
+    ...(overview ? [overview] : []),
+    ...subgroups.flatMap(subgroup => menuRoutes.filter(item => item.group === subgroup)),
+    ...documents,
+  ]),
+];
 const currentGroups = (group: string) => {
   const [parent] = group.split(" / ");
   return parent === group ? [group] : [parent, group];
@@ -90,7 +108,7 @@ const aliases: Record<string, string> = {
   foundations: "foundations/colors",
   states: "foundations/states",
   components: "components/buttons",
-  patterns: "patterns/form/basic",
+  patterns: "patterns/overview",
   "components/empty-state": "patterns/empty-state",
   "patterns/profile": "patterns/form/profile",
   "components/feedback": "components/badge",
@@ -155,6 +173,20 @@ const buttonSectionAliases: Partial<
     section: "button-size-title",
   },
 };
+// Old component bookmarks now lead to the migration guide or the matching read-only Chip.
+const movedSections: Record<string, { route: string; section: string }> = {
+  "components/badge/badge-compat": { route: "migration", section: "badge-compat" },
+  "components/badge/badge-anchor-compat": { route: "migration", section: "badge-compat" },
+  "components/chips/chip-migration": { route: "migration", section: "chip-migration" },
+  "components/grid/grid-migration": { route: "migration", section: "grid-migration" },
+  "components/badge/workflow-status-badges": { route: "components/chips", section: "workflow-status-chips" },
+  "components/chips/doc-components-chips-section-8": { route: "components/chips", section: "chip-sizes" },
+  "components/badge/badge-sizes": { route: "components/chips", section: "chip-sizes" },
+  "components/badge/badge-size-inheritance": { route: "components/chips", section: "chip-size-inheritance" },
+  "components/badge/doc-components-badge-section-6": { route: "components/chips", section: "chip-status" },
+  "components/badge/doc-components-badge-section-7": { route: "components/chips", section: "chip-variants" },
+  "components/badge/doc-components-badge-section-12": { route: "components/chips", section: "chip-category" },
+};
 // Spinner numbered its sections after two NOVA sections until NovaSpinner was removed in 0.18.0.
 const spinnerSectionAliases: Partial<Record<string, string>> = {
   "doc-components-spinner-section-1": "spinner-variants-title",
@@ -175,8 +207,14 @@ const notFoundRoute = (requested: string): DocumentRoute => ({
   searchTerms: "",
 });
 function resolveRoute() {
-  const { path, section } = parseDocumentHash(location.hash);
-  const canonicalPath = aliases[path] || path;
+  const { path, section, playgroundProps } = parseDocumentHash(location.hash);
+  // Old links to individual sections of the basic form used the short alias.
+  const canonicalPath = path === "patterns" && section ? "patterns/form/basic" : aliases[path] || path;
+  const moved = section && movedSections[`${canonicalPath}/${section.replace(/-title$/, "")}`];
+  if (moved) {
+    const page = routes.find((item) => item.route === moved.route);
+    if (page) return { ...page, section: `${moved.section}-title` };
+  }
   const buttonSection =
     canonicalPath === "components/buttons" && section
       ? buttonSectionAliases[section]
@@ -220,7 +258,7 @@ function resolveRoute() {
     destinationSection =
       spinnerSectionAliases[destinationSection] ?? destinationSection;
   return route
-    ? { ...route, section: destinationSection }
+    ? { ...route, section: destinationSection, playgroundProps }
     : notFoundRoute(location.hash.replace(/^#\/?/, ""));
 }
 /**
@@ -237,7 +275,7 @@ const pageRestoresFocus = (route: string) =>
   );
 const syncHash = (current: DocumentRoute) => {
   if (current.route === notFoundRouteId) return;
-  const canonical = documentHref(current.route, current.section);
+  const canonical = documentHref(current.route, current.section, current.playgroundProps);
   if (location.hash !== canonical)
     history.replaceState(history.state, "", canonical);
 };
@@ -581,26 +619,6 @@ export function DocumentShell({
     return () => cancelAnimationFrame(frame);
   }, [current.route, current.section]);
 
-  const groupItems = (group: string) =>
-    menuRoutes.filter(
-      (item) => item.group === group || item.group.startsWith(`${group} / `)
-    );
-  const subgroups = (group: string) => [
-    ...new Set(
-      groupItems(group)
-        .filter((item) => item.group !== group)
-        .map((item) => item.group)
-    ),
-  ];
-  const paginationRoutes = [
-    ...menuRoutes.filter((item) => item.group === startGroup),
-    ...groups.flatMap((group) => [
-      ...subgroups(group).flatMap((subgroup) =>
-        menuRoutes.filter((item) => item.group === subgroup)
-      ),
-      ...menuRoutes.filter((item) => item.group === group),
-    ]),
-  ];
   const index = paginationRoutes.findIndex(
     (item) => item.route === current.route
   );
@@ -616,8 +634,8 @@ export function DocumentShell({
       .filter((item) => item.group === group)
       .map(documentNode);
   const navigationItems = documentsIn(startGroup);
-  for (const group of groups) {
-    const children = subgroups(group).flatMap((subgroup) => {
+  for (const {group, overview, subgroups, documents} of menuGroups) {
+    const children = subgroups.flatMap((subgroup) => {
       const documents = documentsIn(subgroup);
       return documents.length
         ? [
@@ -629,7 +647,11 @@ export function DocumentShell({
           ]
         : [];
     });
-    const items = [...children, ...documentsIn(group)];
+    const items = [
+      ...(overview && shown.includes(overview) ? [documentNode(overview)] : []),
+      ...children,
+      ...documents.filter(item => shown.includes(item)).map(documentNode),
+    ];
     if (items.length)
       navigationItems.push({ value: group, label: group, children: items });
   }
@@ -925,7 +947,7 @@ export function DocumentShell({
             />
           )}
           <div
-            className={`route-view route-${current.route.split("/").pop()}`}
+            className={`route-view route-${current.route === "patterns/overview" ? "patterns-overview" : current.route.split("/").pop()}`}
             ref={body}
             data-route={current.route}
           >

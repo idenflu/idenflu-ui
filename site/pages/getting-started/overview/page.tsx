@@ -92,10 +92,10 @@ export function OverviewPage() {
             <h3>컴포넌트</h3>
             <p>버튼부터 테이블까지, 직접 사용해보는 기본 요소.</p>
           </a>
-          <a href="#/patterns/form/basic">
+          <a href="#/patterns/overview">
             <span>03 / Patterns</span>
             <h3>패턴</h3>
-            <p>입력 폼과 데이터 상태를 조합한 화면 예시.</p>
+            <p>조회와 수정, 일괄 처리, 등록과 저장 등 업무별 화면 예제.</p>
           </a>
         </div>
       </section>

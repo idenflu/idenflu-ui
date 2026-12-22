@@ -1,4 +1,5 @@
 import { CodeBlock } from "@idenflu/idf-ui-react";
+import { PreviewWidth } from "../../../components/PreviewWidth";
 import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
 import { PeriodExample } from "./period.example";
@@ -41,9 +42,12 @@ export function ProjectFilterDemos() {
       <Section
         id="filter-bar-many"
         title="필드가 많은 조회"
-        description="Grid에 container를 지정하고 columns로 열 수를 정합니다. Grid 너비가 26rem 미만이면 1열, 40rem 미만이면 2열, 그 이상이면 3열입니다. 기간을 감싼 Grid의 size를 2로 지정하면 2·3열에서 두 칸을 차지합니다. 레이아웃 CSS는 따로 작성하지 않습니다. 조회하면 직접 지정한 조건만 표시됩니다."
+        description="Grid에 container를 지정하고 columns로 열 수를 정합니다. Grid 너비가 26rem 미만이면 1열, 40rem 미만이면 2열, 그 이상이면 3열입니다. 기간을 감싼 Grid의 size를 2로 지정하면 2·3열에서 두 칸을 차지합니다. 레이아웃 CSS는 따로 작성하지 않습니다. 조회하면 직접 지정한 조건만 표시됩니다. 조절 막대로 영역 너비를 바꾸면 FilterBar 안쪽 여백을 뺀 Grid의 실제 너비와 적용 구간을 확인할 수 있습니다."
       >
-        <ManyFieldsExample />
+        {/* Documentation-only frame; the copied code is many.example.tsx alone. */}
+        <PreviewWidth label="필드가 많은 조회 예제 너비">
+          <ManyFieldsExample />
+        </PreviewWidth>
         <CodeBlock language="tsx" copy maxHeight={320}
           aria-label="필드가 많은 조회 코드" code={sources["filter-bar/many"]} />
       </Section>

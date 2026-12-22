@@ -83,12 +83,27 @@ test('columns and child sizes share exact inclusive minimums and carry each prop
     for (const [width,n] of [[0,1],[415.75,1],[416,2],[639.75,2],[640,3],[959.75,3],[960,4],[1279.75,4],[1280,5],[320,1]]) {
       await resize(grid,width);
       assert.equal(columns(grid),n);
+      assert.equal(grid.dataset.idsGridBreakpoint,['xs','sm','md','lg','xl'][n-1]);
+      assert.equal(item.hasAttribute('data-ids-grid-breakpoint'),false);
       assert.equal(item.style.gridColumn,'span '+n);
       assert.equal(item.style.gridRow,'span '+(n>=4?3:n>=2?2:1));
       assert.equal(item.style.alignSelf,n>=3?'end':'auto');
       assert.equal(grid.style.alignItems,n>=3?'center':'stretch');
       assert.equal(grid.style.rowGap,n>=2?'var(--space-03)':'var(--space-02)');
       assert.equal(grid.style.columnGap,['var(--space-02)','var(--space-02)','16px','20px','2rem'][n-1]);
+    }
+  } finally { await f.dispose(); }
+});
+
+test('the measured breakpoint updates even when the column count stays the same', async () => {
+  const f = fixture();
+  try {
+    await f.render(h(Grid, {container:true,columns:3}));
+    const grid = f.container.firstElementChild;
+    for (const [width, expected] of [[639,'sm'],[640,'md'],[960,'lg'],[1280,'xl']]) {
+      await resize(grid,width);
+      assert.equal(columns(grid),3);
+      assert.equal(grid.dataset.idsGridBreakpoint,expected);
     }
   } finally { await f.dispose(); }
 });

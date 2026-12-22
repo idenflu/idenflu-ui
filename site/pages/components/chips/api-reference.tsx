@@ -15,8 +15,8 @@ export function APIReference() {
         rows={[
           ["children", "undefined", "칩의 레이블을 표시합니다. 문구와 함께 장식 아이콘을 넣을 수 있습니다."],
           ["onClick / onClickCapture / aria-pressed", "undefined", "하나라도 지정하면 칩을 button으로 렌더링합니다. 선택형 칩의 선택 여부는 호출부에서 aria-pressed로 전달합니다. type까지 모두 생략하면 포커스를 받지 않는 읽기 전용 span입니다."],
-          ["type", "button(버튼일 때)", "button·submit·reset을 명시하면 onClick이 없어도 button으로 렌더링합니다. form·name·value 같은 버튼 전용 속성도 같습니다. 폼 제출이나 버튼 ref에 의존하던 기존 칩은 type을 지정해 버튼을 유지합니다."],
-          ["variant", "읽기 전용 soft · 선택·삭제형 기존 외형", "soft는 연한 배경에 테두리가 없고, outline은 투명한 배경에 테두리가 있으며, fill은 진한 배경에 반전 글자색을 씁니다. 외형만 바꾸며 요소와 동작은 바꾸지 않습니다. 선택 상태는 세 외형 모두에서 선택하지 않은 칩과 구분됩니다."],
+          ["type", "button(버튼일 때)", "button·submit·reset을 명시하면 onClick이 없어도 button으로 렌더링합니다. form·name·value 같은 버튼 전용 속성도 같습니다."],
+          ["variant", "읽기 전용 soft · 선택·삭제형 기본 테두리", "soft는 연한 배경에 테두리가 없고, outline은 투명한 배경에 테두리가 있으며, fill은 진한 배경에 반전 글자색을 씁니다. 외형만 바꾸며 요소와 동작은 바꾸지 않습니다. 선택 상태는 세 외형 모두에서 선택하지 않은 칩과 구분됩니다."],
           ["closable", "false", "레이블 옆에 삭제 버튼을 표시합니다. 생략해도 onClose를 지정하면 삭제형이 되고, closable={false}를 명시하면 onClose가 있어도 삭제 버튼을 표시하지 않습니다. 삭제형은 선택 속성보다 우선합니다. 본문은 라벨로 표시하고 X 버튼만 포커스와 클릭을 받으며, onClick, onClickCapture, aria-pressed, type은 본문 버튼에서만 사용합니다."],
           ["closeLabel", "aria-label → 레이블 + 제거 → 제거", "삭제 버튼의 접근 가능한 이름을 지정합니다. '홍길동 제거'처럼 항목과 동작을 함께 설명합니다."],
           ["onClose", "undefined", "삭제 버튼을 누르면 클릭 이벤트와 함께 호출합니다. closable을 생략하고 지정하면 삭제형 칩이 되며, 호출부에서 항목을 제거합니다."],

@@ -1,15 +1,27 @@
-export type DocumentAddress = {path:string; section?:string};
+export type DocumentAddress = {path:string; section?:string; playgroundProps?:string};
+
+// Keep the editor's encoded settings through route normalization and lazy page loading.
+// Only the targeted editor can validate option names and values against its controls.
+const isPlayground = (section?:string) => !!section && /-playground(?:-title)?$/.test(section);
 
 /** The hash owns the document route; its query keeps a shareable section target. */
 export function parseDocumentHash(hash:string):DocumentAddress {
   const [path, query = ''] = hash.replace(/^#\/?/, '').split('?', 2);
-  const section = new URLSearchParams(query).get('section') || undefined;
-  return {path:path.replace(/\/+$/, '') || 'overview', ...(section ? {section} : {})};
+  const params = new URLSearchParams(query);
+  const section = params.get('section') || undefined;
+  const playgroundProps = isPlayground(section) && params.get('props');
+  return {
+    path:path.replace(/\/+$/, '') || 'overview',
+    ...(section ? {section} : {}),
+    ...(playgroundProps ? {playgroundProps} : {}),
+  };
 }
 
-export function documentHref(path:string, section?:string) {
-  const query = section ? `?${new URLSearchParams({section})}` : '';
-  return `#/${path}${query}`;
+export function documentHref(path:string, section?:string, playgroundProps?:string) {
+  if (!section) return `#/${path}`;
+  const params = new URLSearchParams({section});
+  if (isPlayground(section) && playgroundProps) params.set('props',playgroundProps);
+  return `#/${path}?${params}`;
 }
 
 /**

@@ -7,16 +7,30 @@
 문서 수와 메뉴 순서는 [routes.json](../../site/routes.json)을 기준으로 합니다. 아래 문장은 이 목록에서 생성하며 `npm run docs:tokens`로 갱신하고 `npm run check`가 일치 여부를 확인합니다.
 
 <!-- generated:document-count:start -->
-Getting started 3개, Foundations 10개, Components 42개, Patterns 12개(Form 8개 포함)로 총 67개 문서입니다.
+Getting started 4개, Foundations 10개, Components 42개, Patterns 21개(업무 화면 8개, Form 8개 포함)로 총 77개 문서입니다.
 <!-- generated:document-count:end -->
 
-Getting started의 Overview에서는 [디자인 철학과 여섯 가지 원칙](../reference/design-principles.md)을 업무 화면 예시로 설명합니다. 기본값을 정한 이유 옆에는 현재 브라우저에 적용한 색상과 크기를 표시합니다. 설치 방법은 Installation에서, Layout·Page header·데이터 상태·빈 상태와 Form 예시는 Patterns에서 확인합니다.
+Getting started의 Overview에서는 [디자인 철학과 여섯 가지 원칙](../reference/design-principles.md)을 업무 화면 예시로 설명합니다. 기본값을 정한 이유 옆에는 현재 브라우저에 적용한 색상과 크기를 표시합니다. 설치 방법은 Installation에서, 기존 Badge·Chip·Grid의 전환 방법은 [Migration](https://idenflu.github.io/idenflu-ui/#/migration)에서 확인합니다.
+
+[Patterns Overview](https://idenflu.github.io/idenflu-ui/#/patterns/overview)에서 업무에 맞는 예제를 고릅니다. [조회와 목록](https://idenflu.github.io/idenflu-ui/#/patterns/project-list)에서 조건을 적용하고, [상세 조회와 수정](https://idenflu.github.io/idenflu-ui/#/patterns/project-detail)에서 목록으로 돌아오는 흐름을 확인할 수 있습니다. 여러 건을 함께 바꿀 때는 [일괄 처리](https://idenflu.github.io/idenflu-ui/#/patterns/bulk-actions)의 실패 항목 재시도를 참고하세요. 각 업무 화면 아래의 **React 사용 예시**에서 예제 데이터와 상태 처리가 포함된 전체 코드를 복사할 수 있습니다.
 
 Layout 개요에서는 사이드바 워크스페이스 샘플을 별도 화면으로 열 수 있습니다. 샘플에는 트리·카테고리 메뉴, 동적 탭, 프로젝트·멤버·역할 관리와 설정 화면이 있습니다. 독립 Page 예시는 제공하지 않습니다. 폼 검증·초기화·파일 선택·로딩·재시도와 워크스페이스의 데이터는 로컬 예시이며 실제 데이터 조회·서버 저장·파일 전송·예약은 앱에서 연결합니다.
 
 ## 검색과 테마
 
-문서 검색은 한글·영문 동의어를 지원합니다. `/`로 검색하고 Escape로 초기화하며 Enter로 첫 결과로 이동합니다. 테마 버튼은 라이트·다크 모드를 바꾸고 이 브라우저에 저장합니다.
+문서 검색은 한글·영문 동의어를 지원합니다. `/`로 검색창을 열고 Escape로 초기화합니다. 문서 제목과 목차의 예제·사용 기준을 함께 검색합니다. 예를 들어 **셀 편집**을 입력하면 Data grid의 **셀 편집과 값 바인딩**으로 바로 이동할 수 있습니다. 결과에서 원하는 섹션을 선택하면 제목으로 포커스가 이동하고, 주소를 복사해 같은 위치를 공유할 수 있습니다.
+
+테마 버튼은 라이트·다크 모드를 바꾸고 이 브라우저에 저장합니다.
+
+## 예제 속성 바꾸기
+
+[Button](https://idenflu.github.io/idenflu-ui/#/components/buttons?section=button-playground), [Chip](https://idenflu.github.io/idenflu-ui/#/components/chips?section=chip-playground), [TextField](https://idenflu.github.io/idenflu-ui/#/components/text-fields?section=text-field-playground), [DataGrid](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-playground) 등 18개 컴포넌트에서 기본 예제 다음에 **조합 편집기**가 있습니다. 속성을 바꾸면 해당 항목 옆에 기본값이 표시되고 미리보기와 React 코드가 함께 바뀝니다.
+
+- **코드 복사**로 선택한 속성과 동작에 필요한 TSX 코드를 가져옵니다.
+- **링크 복사**로 같은 속성 조합을 여는 주소를 공유합니다. 직접 입력한 내용과 클릭 횟수, 미리보기 너비는 링크에 포함되지 않습니다.
+- **기본값으로 되돌리기**는 해당 예제의 속성과 실행 상태를 초기화합니다. 조절한 너비는 **원래 너비로**를 눌러 따로 복원합니다.
+
+[기간 입력 편집기](https://idenflu.github.io/idenflu-ui/#/components/date-picker?section=date-range-picker-playground)에서 날짜를 입력하고 오른쪽 막대를 끌어 보세요. 입력한 날짜를 유지하면서 `rangeLayout`에 따라 한 줄과 두 줄 배치가 어떻게 달라지는지 확인할 수 있습니다.
 
 ## 이 페이지 목차
 
@@ -25,6 +39,12 @@ Layout 개요에서는 사이드바 워크스페이스 샘플을 별도 화면�
 목차 링크를 선택하면 주소에 해당 섹션이 표시됩니다. 이 주소를 공유하면 같은 섹션으로 바로 이동합니다. 스크롤만 할 때는 주소와 방문 기록이 유지됩니다. 이동한 제목은 화면 조정으로 높아진 상단 헤더 아래에 표시됩니다.
 
 문서를 연 뒤 처음 Tab을 누르면 왼쪽 위에 **본문 바로가기**가 나타나며 Enter로 본문에 이동합니다.
+
+## 예제 너비와 분기점 확인하기
+
+[Grid의 열 배치](https://idenflu.github.io/idenflu-ui/#/components/grid?section=grid-container-columns)와 [FilterBar의 필드가 많은 조회](https://idenflu.github.io/idenflu-ui/#/components/filter-bar?section=filter-bar-many)에서 오른쪽 막대를 끌면 영역 너비가 바뀝니다. 막대에 포커스를 두고 방향키를 누르면 1px씩, Shift와 함께 누르면 10px씩 조절합니다. **원래 너비로**를 누르면 입력값을 유지한 채 가용 너비로 돌아갑니다.
+
+**Grid 콘텐츠**는 첫 Grid의 안쪽 여백과 테두리를 뺀 실제 너비입니다. 최대 너비를 640px로 골라도 가용 공간이 360px이면 360px를 기준으로 배치합니다. **적용 중** 표시는 루트 글꼴 크기와 [분기점 설정](https://idenflu.github.io/idenflu-ui/#/customization?section=customization-grid)을 반영합니다.
 
 ## 넓게 보기
 

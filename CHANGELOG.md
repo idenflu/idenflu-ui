@@ -1,5 +1,19 @@
 # 변경 이력
 
+## 0.21.0
+
+### 호환성 변경
+
+- Tabs에서 선택한 탭을 닫고 이웃 탭으로 이동하려면 호출부에서 items와 value를 함께 갱신한다. 탭을 제거할 때는 onValueChange를 호출하지 않는다. (`4bea73a`)
+
+### 추가
+
+- Grid 컨테이너에 현재 적용한 분기점을 표시한다 (`7d38fec`)
+
+### 수정
+
+- 선택한 탭이 실제로 닫힐 때만 선택을 옮긴다 (`be9b0a4`)
+
 ## 0.20.0 — 2026-12-22
 
 게시일 2026-12-22 (KST) · 원본 main [`cee380a`](https://github.com/idenflu/idenflu-ui/commit/cee380a7aa2c223a06536808fea541a98a094755) · 게시 커밋 [`33a3a53`](https://github.com/idenflu/idenflu-ui/commit/33a3a531aba62ec1b66e00d649646ec7eb267a86) · [실행 기록](https://github.com/idenflu/idenflu-ui/actions/runs/50852079410)

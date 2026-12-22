@@ -56,7 +56,7 @@
 | 레이아웃 | `Splitter` | [Splitter](https://idenflu.github.io/idenflu-ui/#/components/splitter) · [API](https://idenflu.github.io/idenflu-ui/#/components/splitter?section=splitter-api-title) |
 | 레이아웃 | `Box` | [Box](https://idenflu.github.io/idenflu-ui/#/components/box) · [API](https://idenflu.github.io/idenflu-ui/#/components/box?section=box-api-title) |
 | 레이아웃 | `Grid` | [Grid](https://idenflu.github.io/idenflu-ui/#/components/grid) · [API](https://idenflu.github.io/idenflu-ui/#/components/grid?section=grid-api-title) |
-| 피드백과 오버레이 | `Badge`, `BadgeAnchor` | [Badge](https://idenflu.github.io/idenflu-ui/#/components/badge) · [API](https://idenflu.github.io/idenflu-ui/#/components/badge?section=badge-api-title) |
+| 피드백과 오버레이 | `Badge` | [Badge](https://idenflu.github.io/idenflu-ui/#/components/badge) · [API](https://idenflu.github.io/idenflu-ui/#/components/badge?section=badge-api-title) |
 | 피드백과 오버레이 | `Alert`, `AlertTitle`, `AlertDescription` | [Alert](https://idenflu.github.io/idenflu-ui/#/components/alert) · [API](https://idenflu.github.io/idenflu-ui/#/components/alert?section=alert-api-title) |
 | 피드백과 오버레이 | `Progress`, `CircleProgress`, `SegmentedProgress` | [Progress](https://idenflu.github.io/idenflu-ui/#/components/progress) · [API](https://idenflu.github.io/idenflu-ui/#/components/progress?section=progress-api-title) |
 | 피드백과 오버레이 | `Spinner` | [Spinner](https://idenflu.github.io/idenflu-ui/#/components/spinner) · [API](https://idenflu.github.io/idenflu-ui/#/components/spinner?section=spinner-api-title) |
@@ -181,7 +181,7 @@
 | `CheckboxGroup`, `RadioGroup` | 묶음 `fieldset` |
 | `Alert`, `Badge`, `BadgeAnchor`, `Avatar`, `Icon`, `Skeleton`, `Tabs`, `Segmented`, `Toast`, `CodeBlock`, `CircleProgress`, `SegmentedProgress`, `SelectableList`과 각 하위 요소 | 렌더링한 바깥 요소 |
 
-대상을 감싼 `Badge`의 ref는 대상과 표시를 감싼 `span`을 가리킵니다. 동작 속성이 없는 `Chip`은 `span`이므로 버튼 ref가 필요하면 `type="button"`을 명시합니다. 전환 방법은 [상태 Chip과 알림 Badge](../guides/consumer-guide.md#상태-chip과-알림-badge)에 있습니다.
+대상을 감싼 `Badge`의 ref는 대상과 표시를 감싼 `span`을 가리킵니다. 동작 속성이 없는 `Chip`은 `span`이므로 버튼 ref가 필요하면 `type="button"`을 명시합니다. 기존 텍스트 배지와 `BadgeAnchor` 사용자는 [Badge·Chip 전환 안내](https://idenflu.github.io/idenflu-ui/#/migration?section=badge-compat-title)를 참고하세요.
 
 `LocaleProvider`와 `ToastProvider`는 DOM 요소를 렌더링하지 않으므로 ref를 받지 않습니다. `ref.current?.focus()`로 폼의 첫 오류 항목에 포커스를 옮길 수 있습니다.
 
@@ -247,7 +247,7 @@
 - Green·Amber는 OKLCH 채도를 최대 0.135·0.13으로 Blue·Red(0.18~0.19)보다 낮춰, 완료와 주의를 초록과 주황으로 구분하면서 주요 동작보다 눈에 띄지 않게 합니다. 라이트의 상태 글자 `--success`·`--warning`은 흰 배경에서 5.39:1·6.59:1, 같은 상태의 `-lightest` 배경에서 4.71:1·5.64:1입니다.
 - 다크의 기본 Alert는 넓은 영역의 색을 줄이도록 `-lightest`를 `--canvas`와 70:30으로 섞은 배경을 씁니다. Badge와 선택 메뉴는 `-lightest`를 그대로 쓰고, 라이트 Alert와 배경이 없는 외곽선형 Alert는 바뀌지 않습니다.
 - 다크 테마의 `-light`·`-lighter`·`-lightest`도 라이트와 같이 기본색에서 캔버스 쪽으로 한 단계씩 가까워집니다. 다크 `--primary-hover`·`--primary-pressed`는 채움색을 밝게 섞어 캔버스에서 멀어지며, 루트의 `--primary`를 바꾸면 함께 바뀝니다.
-- 원시 팔레트의 `--color-brand-100`~`--color-brand-900`은 같은 번호의 Blue 단계를 가리키는 브랜드 별칭입니다. `--primary` 계열, `--focus`, `--surface-selected`·`--surface-selected-hover`가 이 단계를 읽고 Info 계열은 Blue 단계를 그대로 읽습니다. 진행 상태를 나타내는 Badge `info`와 진행 표시의 기본 색은 Info를, `color="primary"`는 브랜드 단계를 따릅니다. 브랜드 색을 바꾸는 방법은 [브랜드 색](../guides/consumer-guide.md#브랜드-색)에, 역할 구분은 [진행 상태와 브랜드 강조](../guides/consumer-guide.md#진행-상태와-브랜드-강조)에 있습니다.
+- 원시 팔레트의 `--color-brand-100`~`--color-brand-900`은 같은 번호의 Blue 단계를 가리키는 브랜드 별칭입니다. `--primary` 계열, `--focus`, `--surface-selected`·`--surface-selected-hover`가 이 단계를 읽고 Info 계열은 Blue 단계를 그대로 읽습니다. 진행 상태를 나타내는 Chip `info`와 진행 표시의 기본 색은 Info를, `color="primary"`는 브랜드 단계를 따릅니다. 브랜드 색을 바꾸는 방법은 [브랜드 색](../guides/consumer-guide.md#브랜드-색)에, 역할 구분은 [진행 상태와 브랜드 강조](../guides/consumer-guide.md#진행-상태와-브랜드-강조)에 있습니다.
 - 0.18.0에서 중복이거나 한 테마에만 있던 토큰을 제거했습니다. 앱 CSS는 아래처럼 바꿉니다.
 
 | 제거한 토큰 | 대체 토큰 |

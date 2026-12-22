@@ -16,6 +16,18 @@ test('document links round-trip the route and encoded section without losing eit
   }
 });
 
+test('only playground links preserve their settings while canonicalizing a section URL', () => {
+  const path = 'components/text-fields';
+  const playgroundProps = 'size=lg&label=A+B%20?';
+  for (const section of ['text-field-playground', 'text-area-playground-title']) {
+    const href = documentHref(path, section, playgroundProps);
+    assert.deepEqual(parseDocumentHash(href), {path, section, playgroundProps});
+    assert.equal(href, `#/${path}?section=${section}&props=${encodeURIComponent(playgroundProps)}`);
+  }
+  assert.deepEqual(parseDocumentHash(`#/${path}?section=usage&props=ignored`), {path, section:'usage'});
+  assert.equal(documentHref(path, 'usage', playgroundProps), `#/${path}?section=usage`);
+});
+
 test('empty routes, trailing slashes and unknown addresses retain usable route data', () => {
   assert.deepEqual(parseDocumentHash(''), {path:'overview'});
   assert.deepEqual(parseDocumentHash('#/'), {path:'overview'});

@@ -1,0 +1,324 @@
+import * as React from "react";
+import {
+  Box,
+  Button,
+  Chip,
+  DataGrid,
+  DateRangePicker,
+  FilterBar,
+  Grid,
+  Icon,
+  Select,
+  TextField,
+  type ChipColor,
+  type DataGridColumn,
+  type DataGridSort,
+  type DateRangeValue,
+  type FilterBarFilter,
+} from "@idenflu/idf-ui-react";
+
+type Project = { id: string; name: string; team: string; owner: string; status: string; due: string };
+type Criteria = { keyword: string; team: string; period: DateRangeValue };
+type Outcome = "success" | "slow" | "error" | "empty";
+type QueryResult = { rows: Project[]; total: number };
+type RequestLog = { id: number; criteria: string; state: "pending" | "applied" | "ignored" | "failed" };
+
+const projectRows: Project[] = [
+  { id: "PRJ-001", name: "디자인 시스템 v2", team: "프로덕트 디자인", owner: "김민수", status: "진행 중", due: "2026-11-12" },
+  { id: "PRJ-002", name: "모바일 앱 온보딩", team: "프로덕트 디자인", owner: "이서연", status: "검토 중", due: "2026-11-16" },
+  { id: "PRJ-003", name: "파트너 포털", team: "플랫폼 개발", owner: "박지훈", status: "진행 중", due: "2026-11-20" },
+  { id: "PRJ-004", name: "브랜드 가이드 개편", team: "브랜드 디자인", owner: "정수빈", status: "준비 중", due: "2026-11-24" },
+  { id: "PRJ-005", name: "고객 피드백 분석", team: "프로덕트 디자인", owner: "이서연", status: "완료", due: "2026-11-05" },
+  { id: "PRJ-006", name: "파일 공유 개선", team: "플랫폼 개발", owner: "박지훈", status: "진행 중", due: "2026-11-25" },
+  { id: "PRJ-007", name: "접근성 점검", team: "프로덕트 디자인", owner: "김민수", status: "검토 중", due: "2026-11-18" },
+  { id: "PRJ-008", name: "연간 캠페인 준비", team: "브랜드 디자인", owner: "정수빈", status: "준비 중", due: "2026-12-02" },
+  { id: "PRJ-009", name: "결제 흐름 개선", team: "플랫폼 개발", owner: "박지훈", status: "검토 중", due: "2026-12-04" },
+  { id: "PRJ-010", name: "알림 센터 정비", team: "플랫폼 개발", owner: "최유진", status: "준비 중", due: "2026-12-08" },
+  { id: "PRJ-011", name: "운영 대시보드", team: "플랫폼 개발", owner: "최유진", status: "진행 중", due: "2026-12-10" },
+  { id: "PRJ-012", name: "검색 경험 개선", team: "프로덕트 디자인", owner: "김민수", status: "준비 중", due: "2026-12-15" },
+  { id: "PRJ-013", name: "API 콘솔", team: "플랫폼 개발", owner: "박지훈", status: "완료", due: "2026-10-30" },
+  { id: "PRJ-014", name: "브랜드 자산 정리", team: "브랜드 디자인", owner: "정수빈", status: "진행 중", due: "2026-12-18" },
+];
+
+const teamOptions = [
+  { value: "all", label: "전체 팀" },
+  ...["프로덕트 디자인", "플랫폼 개발", "브랜드 디자인"].map((team) => ({ value: team, label: team })),
+];
+const outcomeOptions = [
+  { value: "success", label: "정상" },
+  { value: "slow", label: "느린 응답" },
+  { value: "error", label: "실패" },
+  { value: "empty", label: "등록된 프로젝트 없음" },
+];
+const requestStateText = {
+  pending: "응답 대기",
+  applied: "결과에 반영",
+  ignored: "늦게 도착해 무시",
+  failed: "실패",
+};
+const defaultCriteria: Criteria = { keyword: "", team: "all", period: [null, null] };
+
+function periodText([start, end]: DateRangeValue) {
+  if (start && end) return `${start} ~ ${end}`;
+  if (start) return `${start}부터`;
+  return end ? `${end}까지` : "";
+}
+
+/** Only conditions that narrow the result are summarized. */
+function filtersOf({ keyword, team, period }: Criteria): FilterBarFilter[] {
+  return [
+    { id: "keyword", label: "검색어", value: keyword.trim() },
+    { id: "team", label: "담당 팀", value: team === "all" ? "" : team },
+    { id: "period", label: "마감일", value: periodText(period) },
+  ].filter((filter) => filter.value);
+}
+
+function describe(criteria: Criteria) {
+  const filters = filtersOf(criteria);
+  return filters.length ? filters.map((filter) => `${filter.label} ${filter.value}`).join(" · ") : "전체";
+}
+
+const sameCriteria = (a: Criteria, b: Criteria) =>
+  a.keyword.trim() === b.keyword.trim() && a.team === b.team &&
+  a.period[0] === b.period[0] && a.period[1] === b.period[1];
+
+function without(criteria: Criteria, id: string): Criteria {
+  return {
+    keyword: id === "keyword" ? defaultCriteria.keyword : criteria.keyword,
+    team: id === "team" ? defaultCriteria.team : criteria.team,
+    period: id === "period" ? defaultCriteria.period : criteria.period,
+  };
+}
+
+function searchProjects({ keyword, team, period: [start, end] }: Criteria) {
+  const needle = keyword.trim().toLocaleLowerCase();
+  return projectRows.filter(
+    (project) =>
+      (!needle || `${project.name} ${project.id} ${project.owner}`.toLocaleLowerCase().includes(needle)) &&
+      (team === "all" || project.team === team) &&
+      (!start || project.due >= start) &&
+      (!end || project.due <= end)
+  );
+}
+
+// Example server. Replace it with the API call; the screen only needs rows and the total count.
+function fetchProjects(criteria: Criteria, outcome: Outcome) {
+  return new Promise<QueryResult>((resolve, reject) => {
+    window.setTimeout(() => {
+      if (outcome === "error") reject(new Error("일시적인 오류"));
+      else if (outcome === "empty") resolve({ rows: [], total: 0 });
+      else resolve({ rows: searchProjects(criteria), total: projectRows.length });
+    }, outcome === "slow" ? 1500 : 400);
+  });
+}
+
+const statusColor = (status: string): ChipColor =>
+  status === "완료" ? "success" : status === "준비 중" ? "neutral" : "info";
+
+const columns: DataGridColumn<Project>[] = [
+  {
+    id: "name", header: "프로젝트", accessor: (row) => row.name, minWidth: 200, flex: 2,
+    cell: (row) => (
+      <Box as="span" display="grid">
+        <span>{row.name}</span>
+        <small style={{ color: "var(--text-secondary)" }}>{row.id}</small>
+      </Box>
+    ),
+  },
+  { id: "team", header: "담당 팀", accessor: (row) => row.team, minWidth: 140, flex: 1 },
+  { id: "owner", header: "담당자", accessor: (row) => row.owner, width: 100, sortable: false },
+  {
+    id: "status", header: "상태", accessor: (row) => row.status, width: 110,
+    cell: (row) => <Chip color={statusColor(row.status)}>{row.status}</Chip>,
+  },
+  { id: "due", header: "마감일", accessor: (row) => row.due, width: 120 },
+];
+
+const captionStyle: React.CSSProperties = {
+  margin: 0, color: "var(--text-secondary)",
+  fontSize: "var(--font-size-caption)", lineHeight: "var(--line-height-caption)",
+};
+const termStyle: React.CSSProperties = { color: "var(--text-secondary)" };
+const detailStyle: React.CSSProperties = { margin: 0, minWidth: 0, overflowWrap: "anywhere" };
+
+export function ProjectListDemo() {
+  // draft is what the fields show; applied is the condition of the request on screen.
+  const [draft, setDraft] = React.useState<Criteria>(defaultCriteria);
+  const [applied, setApplied] = React.useState<Criteria>(defaultCriteria);
+  // The first screen starts with results sent along with the page, so no request runs on mount.
+  const [result, setResult] = React.useState<QueryResult>(() => ({
+    rows: searchProjects(defaultCriteria), total: projectRows.length,
+  }));
+  const [status, setStatus] = React.useState<"loading" | "error" | "success">("success");
+  const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(5);
+  const [sort, setSort] = React.useState<DataGridSort | null>(null);
+  const [outcome, setOutcome] = React.useState<Outcome>("success");
+  const [requests, setRequests] = React.useState<RequestLog[]>([]);
+  const latest = React.useRef(0);
+  const restoreFocus = React.useRef(false);
+  const keywordInput = React.useRef<HTMLInputElement>(null);
+  const grid = React.useRef<HTMLDivElement>(null);
+
+  // The retry and reload buttons disappear while loading. Return focus to the list
+  // afterwards, unless the user has already moved somewhere else.
+  React.useEffect(() => {
+    if (status === "loading" || !restoreFocus.current) return;
+    restoreFocus.current = false;
+    const active = document.activeElement;
+    if (!active || active === document.body) grid.current?.focus();
+  }, [status]);
+
+  const track = (id: number, state: RequestLog["state"]) =>
+    setRequests((list) => list.map((item) => (item.id === id ? { ...item, state } : item)));
+
+  // Every query opens the first page and keeps the sort. Only the latest request may
+  // change the screen; a response that arrives after a newer request is ignored.
+  const query = (criteria: Criteria) => {
+    const id = ++latest.current;
+    const next = outcome;
+    setOutcome("success");
+    setApplied(criteria);
+    setPage(1);
+    setStatus("loading");
+    setRequests((list) => [{ id, criteria: describe(criteria), state: "pending" as const }, ...list].slice(0, 4));
+    fetchProjects(criteria, next).then(
+      (data) => {
+        if (id !== latest.current) return track(id, "ignored");
+        setResult(data);
+        setStatus("success");
+        track(id, "applied");
+      },
+      () => {
+        if (id !== latest.current) return track(id, "ignored");
+        setStatus("error");
+        track(id, "failed");
+      }
+    );
+  };
+  const search = () => query({ ...draft, keyword: draft.keyword.trim() });
+  const requery = () => {
+    restoreFocus.current = true;
+    query(applied);
+  };
+  const reset = () => {
+    setDraft(defaultCriteria);
+    query(defaultCriteria);
+    keywordInput.current?.focus();
+  };
+  // Removing a summary chip queries the other applied conditions and clears the same field.
+  const removeFilter = (filter: FilterBarFilter) => {
+    setDraft((current) => without(current, filter.id));
+    query(without(applied, filter.id));
+  };
+
+  const edited = !sameCriteria(draft, applied);
+  const sortColumn = columns.find((column) => column.id === sort?.columnId);
+  // No registered project and no match need different next steps, so they replace the
+  // table with their own message and action instead of the generic empty row.
+  const empty = status === "success" && !result.rows.length;
+  const emptyTitle = result.total === 0 ? "등록된 프로젝트가 없습니다." : "조건에 맞는 프로젝트가 없습니다.";
+
+  return (
+    <Box display="grid" gap="var(--space-05)" minWidth={0} color="var(--text)">
+      <Box display="flex" flexWrap="wrap" alignItems="flex-end" gap="var(--space-03)"
+        padding="var(--space-03)" border="1px dashed var(--border)">
+        <Box width="min(100%, 16rem)">
+          <Select label="다음 응답" options={outcomeOptions} value={outcome}
+            onValueChange={(value) => setOutcome(value as Outcome)} />
+        </Box>
+        <p style={{ ...captionStyle, flex: "1 1 14rem" }}>
+          선택한 응답은 다음 조회 한 번에만 적용됩니다.
+        </p>
+      </Box>
+
+      <FilterBar
+        label="프로젝트 조회"
+        onSubmit={search}
+        filters={filtersOf(applied)}
+        filtersLabel="적용한 조건"
+        onFilterRemove={removeFilter}
+        actions={<>
+          <Button variant="outline" onClick={reset}><Icon name="rotate" />초기화</Button>
+          <Button type="submit"><Icon name="search" />조회</Button>
+        </>}
+      >
+        {/* One column on narrow screens, two in a medium bar and one line when it is wide. */}
+        <Grid container columns={{ xs: 1, md: 2, lg: 4 }} gap="space-03">
+          <TextField ref={keywordInput} label="검색어" type="search" autoComplete="off"
+            placeholder="프로젝트명, ID, 담당자" value={draft.keyword}
+            onChange={(event) => setDraft({ ...draft, keyword: event.target.value })} />
+          <Select label="담당 팀" options={teamOptions} value={draft.team}
+            onValueChange={(team) => setDraft({ ...draft, team })} />
+          <Grid size={2}>
+            <DateRangePicker label="마감일" startLabel="마감일 시작" endLabel="마감일 끝"
+              value={draft.period} onValueChange={(period) => setDraft({ ...draft, period })} />
+          </Grid>
+        </Grid>
+      </FilterBar>
+
+      <div role="group" aria-label="목록 상태">
+        <Box as="dl" display="grid" gridTemplateColumns="max-content minmax(0, 1fr)"
+          gap="var(--space-01) var(--space-04)" margin={0}>
+          <dt style={termStyle}>입력 중인 조건</dt>
+          <dd style={detailStyle}>{describe(draft)}{edited ? " · 아직 적용하지 않음" : ""}</dd>
+          <dt style={termStyle}>적용한 조건</dt>
+          <dd style={detailStyle}>{describe(applied)}</dd>
+          <dt style={termStyle}>정렬</dt>
+          <dd style={detailStyle}>
+            {sort && sortColumn ? `${sortColumn.header} ${sort.direction === "asc" ? "오름차순" : "내림차순"}` : "기본 순서"}
+          </dd>
+          <dt style={termStyle}>페이지</dt>
+          <dd style={detailStyle}>{page}페이지</dd>
+        </Box>
+        <p role="status" style={captionStyle}>{empty ? emptyTitle : ""}</p>
+      </div>
+
+      {empty ? (
+        <Box ref={grid} tabIndex={-1} role="group" aria-label="프로젝트 목록" display="grid" justifyItems="center"
+          gap="var(--space-03)" padding="var(--space-08) var(--space-04)" border="1px solid var(--border)"
+          style={{ textAlign: "center" }}>
+          <strong>{emptyTitle}</strong>
+          {result.total === 0 ? <>
+            <p style={{ margin: 0 }}>프로젝트를 등록하면 이 목록에 표시됩니다.</p>
+            <Button variant="outline" onClick={requery}>다시 조회</Button>
+          </> : <>
+            <p style={{ margin: 0 }}>검색어나 마감일을 바꾸거나 조건을 초기화하세요.</p>
+            <Button variant="outline" onClick={reset}>조건 초기화</Button>
+          </>}
+        </Box>
+      ) : <DataGrid
+        ref={grid}
+        label="프로젝트 목록"
+        rows={result.rows}
+        columns={columns}
+        getRowId={(row) => row.id}
+        searchable={false}
+        showDensityToggle={false}
+        showColumnVisibility={false}
+        sort={sort}
+        onSortChange={setSort}
+        page={page}
+        onPageChange={setPage}
+        pageSize={pageSize}
+        onPageSizeChange={setPageSize}
+        pageSizeOptions={[5, 10]}
+        loading={status === "loading"}
+        error={status === "error" ? "프로젝트를 조회하지 못했습니다. 같은 조건으로 다시 시도하세요." : undefined}
+        onRetry={requery}
+      />}
+
+      <Box display="grid" gap="var(--space-02)">
+        <p style={captionStyle}>요청 기록 (최근 4건)</p>
+        <Box as="ul" aria-label="요청 기록" display="grid" gap="var(--space-01)" margin={0} padding={0}
+          style={{ listStyle: "none" }}>
+          {requests.length ? requests.map((request) => (
+            <li key={request.id} style={{ overflowWrap: "anywhere" }}>
+              요청 {request.id} · {request.criteria} — {requestStateText[request.state]}
+            </li>
+          )) : <li>아직 보낸 요청이 없습니다.</li>}
+        </Box>
+      </Box>
+    </Box>
+  );
+}

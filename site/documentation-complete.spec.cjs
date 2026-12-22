@@ -67,7 +67,8 @@ test('field API sections are linked in the contents and Number fields can be fou
   if(isMobile) await page.getByRole('button',{name:'메뉴',exact:true}).click();
   const search=page.getByRole('searchbox',{name:'문서 검색',exact:true});
   await search.fill('천 단위');
-  await expect(page.locator('#docs-search-status')).toHaveText('1개 문서');
+  await expect(page.locator('#docs-search-status')).toHaveText('문서 1개 · 섹션 1개');
+  await expect(page.locator('#site-nav .docs-search-section-title')).toHaveText('천 단위 구분');
   await search.press('Enter');
   await expect(page).toHaveURL(/components\/number-fields$/);
 });

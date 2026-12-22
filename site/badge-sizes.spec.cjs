@@ -8,14 +8,13 @@ const { renderToStaticMarkup } = requireReact('react-dom/server');
 const { Badge, Icon, Table } = requireReact('./dist/index.cjs');
 const { CheckCircleIcon } = requireReact('./dist/icons/index.cjs');
 
-const route = '/index.html#/components/badge';
 const sizes = ['sm', 'md', 'lg'];
 const expected = {
   sm: { height: 20, font: 12, line: 16, padding: 6, gap: 4, icon: 12 },
   md: { height: 24, font: 13, line: 18, padding: 8, gap: 6, icon: 14 },
   lg: { height: 28, font: 14, line: 20, padding: 10, gap: 8, icon: 16 },
 };
-const sample = (page, size) => page.locator('#badge-sizes').getByRole('group', { name: `${size.toUpperCase()} 배지`, exact: true }).locator('.idsBadge-root');
+const sample = (page, size) => page.locator('[data-fixture-size="' + size + '"] .idsBadge-root');
 
 async function metrics(badges) {
   return badges.evaluateAll(elements => elements.map(element => {
@@ -48,7 +47,7 @@ async function expectSize(badges, size) {
 }
 
 test('Badge sizes share geometry across text, icon and solid examples without changing status colors', { tag: ['@mobile', '@theme'] }, async ({ page }) => {
-  await page.goto(route);
+  await mountStandalone(page);
   const palettes = [];
   for (const size of sizes) {
     const badges = sample(page, size);
@@ -64,11 +63,11 @@ test('Badge sizes share geometry across text, icon and solid examples without ch
 });
 
 test('Badge inherits size from a parent and uses explicit sizes in a compact table', { tag: ['@mobile', '@theme'] }, async ({ page }) => {
-  await page.goto(route);
-  const section = page.locator('#badge-size-inheritance');
-  const scope = section.getByRole('group', { name: 'SM 상위 크기와 명시한 배지 크기', exact: true });
+  await mountStandalone(page);
+  const section = page.locator('#badge-fixture');
+  const scope = section.locator('[data-fixture-scope]');
   const scopedBadges = scope.locator('.idsBadge-root');
-  const compactBadges = section.locator('table[data-density="sm"] .idsBadge-root');
+  const compactBadges = section.locator('table[data-density="sm"] .idsBadge-root[data-size]');
   await expect(scopedBadges).toHaveCount(3);
   await expect(compactBadges).toHaveCount(3);
   expect(await scopedBadges.first().getAttribute('data-size')).toBeNull();
@@ -97,7 +96,11 @@ function standaloneMarkup() {
   const h = React.createElement;
   const badge = (size, icon = true, variant = 'default') => h(Badge, { size, color: 'success', variant },
     icon ? h(Icon, { name: 'check-circle' }) : null, h('span', { 'data-badge-label': '' }, '완료'));
+  const palette = variant => h('div', { 'data-palette': variant, style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
+    ...['neutral', 'info', 'success', 'warning', 'danger'].map((color, index) =>
+      h(Badge, { key: color, color, variant }, h(Icon, { name: 'check-circle' }), ['대기', '진행 중', '완료', '주의', '오류'][index])));
   return renderToStaticMarkup(h('main', { id: 'badge-fixture', style: { display: 'grid', gap: 12, padding: 8 } },
+    palette('default'), palette('fill'),
     ...sizes.map(size => h('div', { key: size, 'data-fixture-size': size, style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
       badge(size, false), badge(size), badge(size, true, 'fill'))),
     h('div', { 'data-fixture-default': '' }, badge(undefined)),
@@ -111,7 +114,9 @@ function standaloneMarkup() {
   ));
 }
 
-async function mountStandalone(page, theme) {
+async function mountStandalone(page) {
+  await page.goto('/tests/fixtures/blank.html');
+  const theme = await page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   await page.setContent(`<!doctype html><html lang="ko"${theme ? ` data-theme="${theme}"` : ''}><head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     ${packageStyleLinks}
@@ -119,18 +124,8 @@ async function mountStandalone(page, theme) {
     </head><body>${standaloneMarkup()}</body></html>`);
 }
 
-test('published Badge styles match the docs site and expand safely with larger public font settings', { tag: ['@mobile', '@theme'] }, async ({ page }) => {
-  await page.goto(route);
-  await expect(sample(page, sizes[0]).first()).toBeVisible();
-  const theme = await page.locator('html').getAttribute('data-theme');
-  const site = {};
-  for (const size of sizes) site[size] = await metrics(sample(page, size));
-  await mountStandalone(page, theme);
-  for (const size of sizes) {
-    const badges = page.locator(`[data-fixture-size="${size}"] .idsBadge-root`);
-    await expectSize(badges, size);
-    expect(await metrics(badges)).toEqual(site[size]);
-  }
+test('published text Badge styles expand safely with larger public font settings', { tag: ['@mobile', '@theme'] }, async ({ page }) => {
+  await mountStandalone(page);
   await expectSize(page.locator('[data-fixture-default] .idsBadge-root'), 'md');
   await expectSize(page.locator('[data-fixture-compact-default] .idsBadge-root'), 'md');
   const explicitIcon = page.locator('[data-fixture-explicit-icon] svg');
@@ -160,4 +155,35 @@ test('published Badge styles match the docs site and expand safely with larger p
     expect(labelsInside).toBe(true);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
+});
+
+test('solid badges stay readable, distinct and unclipped across themes and mobile',{tag:['@theme','@mobile']},async({page})=>{
+  await mountStandalone(page);
+  const soft=page.locator('[data-palette="default"] .idsBadge-root');
+  const solid=page.locator('[data-palette="fill"] .idsBadge-root');
+  await expect(solid).toHaveText(['대기','진행 중','완료','주의','오류']);
+  const palettes=await solid.evaluateAll(elements=>elements.map(element=>{
+    const style=getComputedStyle(element),bounds=element.getBoundingClientRect();
+    const luminance=color=>color.match(/[\d.]+/g).slice(0,3).map(value=>{
+      const channel=Number(value)/255;
+      return channel<=.04045?channel/12.92:((channel+.055)/1.055)**2.4;
+    }).reduce((sum,value,index)=>sum+value*[.2126,.7152,.0722][index],0);
+    const a=luminance(style.color),b=luminance(style.backgroundColor);
+    return {background:style.backgroundColor,text:style.color,height:bounds.height,contrast:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),visible:bounds.left>=0&&bounds.right<=innerWidth};
+  }));
+  expect(new Set(palettes.map(item=>item.background)).size).toBe(5);
+  expect(new Set(palettes.map(item=>item.text)).size).toBe(1);
+  if(await page.locator('html').getAttribute('data-theme')!=='dark'){
+    expect(palettes.every(item=>item.text==='rgb(255, 255, 255)')).toBe(true);
+  }
+  for(let index=0;index<palettes.length;index++){
+    const palette=palettes[index];
+    expect(palette.contrast).toBeGreaterThanOrEqual(4.5);
+    expect(palette.visible).toBe(true);
+    expect(palette.background).not.toBe(await soft.nth(index).evaluate(element=>getComputedStyle(element).backgroundColor));
+    expect(palette.height).toBe((await soft.nth(index).boundingBox()).height);
+  }
+  for(const badge of await solid.all()){
+    expect(await badge.locator('.idsIcon').evaluate(element=>getComputedStyle(element).color)).toBe(await badge.evaluate(element=>getComputedStyle(element).color));
+  }
 });

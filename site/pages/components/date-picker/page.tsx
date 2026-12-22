@@ -9,6 +9,7 @@ import { DatePickerLocaleDemo } from "./locale-demo";
 import { DateJumpDemo } from "./jump-demo";
 import { DateRangePresetsDemo } from "./range-presets-demo";
 import { DateUnavailableDemo } from "./unavailable-dates-demo";
+import { DatePickerPlaygroundDemos, DateRangePickerPlaygroundDemos } from "./playground-demo";
 import { CodeBlock, Grid, DatePicker, DateRangePicker } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
@@ -54,6 +55,7 @@ export function DateDemos() {
           aria-label="날짜 선택 코드"
         />
       </Section>
+      <DatePickerPlaygroundDemos />
       <Section
         title="기간 선택"
         description="달력에서 시작일과 종료일을 차례로 선택하고, 입력으로 수정할 수도 있습니다."
@@ -83,6 +85,7 @@ export function DateDemos() {
           aria-label="기간 선택 코드"
         />
       </Section>
+      <DateRangePickerPlaygroundDemos />
       {/* Unnumbered so the generated addresses of the following sections stay the same. */}
       <DateJumpDemo />
       <DateUnavailableDemo />
