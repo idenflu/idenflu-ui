@@ -1,10 +1,12 @@
 .idsCodeBlock-root {
   --_code-size: calc(var(--font-size-body) - 1px);
+  --_code-inner-radius: max(0px, var(--control-radius) - 1px);
   --_code-font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   min-width: 0;
   max-width: 100%;
   border: 1px solid var(--border);
+  border-radius: var(--control-radius);
   background: var(--canvas);
   color: var(--text);
 
@@ -15,6 +17,7 @@
     gap: var(--space-02);
     min-height: var(--control-base-height);
     padding-inline: var(--space-03) var(--space-01);
+    border-radius: var(--_code-inner-radius) var(--_code-inner-radius) 0 0;
     background: var(--surface);
 
     & > .idsCodeBlock-language {
@@ -45,6 +48,7 @@
     box-sizing: border-box;
     margin: 0;
     border-top: 1px solid var(--border);
+    border-radius: 0 0 var(--_code-inner-radius) var(--_code-inner-radius);
     overflow: auto;
     padding: var(--space-03);
     font: var(--_code-size) / max(1.4em, var(--line-height-control)) var(--_code-font);

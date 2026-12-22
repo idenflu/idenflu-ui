@@ -619,6 +619,10 @@ test('DropdownMenu styles and navigates items with only the public stylesheet', 
   const disabled = menu.getByRole('menuitem', {name:'공유'});
   const danger = menu.getByRole('menuitem', {name:'삭제'});
   await expect(edit).toBeFocused();
+  await menu.evaluate(el => el.style.setProperty('--control-radius', '12px'));
+  await expect(edit).toHaveCSS('border-radius', '11px 11px 0px 0px');
+  await expect(disabled).toHaveCSS('border-radius', '0px');
+  await expect(danger).toHaveCSS('border-radius', '0px 0px 11px 11px');
   await expect(edit).toHaveCSS('min-height', '36px');
   await expect(edit).toHaveCSS('padding-block', '8px');
   await expect(edit).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
@@ -902,6 +906,53 @@ test('public component families own their typography and geometry without docume
   expect(broken).toEqual([]);
   await expect(page.locator('#host')).toHaveCSS('font-family','Georgia, serif');
   await expect(page.locator('#host')).toHaveCSS('font-size','18px');
+});
+
+test('surfaces and handles follow changes to the shared corner radius', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const extra = renderToStaticMarkup(h(React.Fragment,null,
+    h(C.Splitter,{label:'목록 너비',start:'목록',end:'상세'}),
+    h(C.CodeBlock,{language:'js',code:'const value = 1;'}),
+  ));
+  await mount(page,testInfo,renderCases().markup + extra,addPublicStyles);
+  const surfaces = [
+    '.idsSplitter-grip', '.idsFileUpload-dropzone', '.idsTooltip-content',
+    '.idsAlert-root', '.idsToast-root', '.idsSlides-root', '.idsCodeBlock-root',
+    '.idsStepper-counter', '.idsSegmentedProgress-segment',
+  ];
+  for (const radius of [0, 6, 12, 0]) {
+    await page.evaluate(value => document.documentElement.style.setProperty('--control-radius', value+'px'), radius);
+    for (const selector of surfaces) {
+      await expect(page.locator(selector).first()).toHaveCSS('border-radius', radius+'px');
+    }
+    const inner = Math.max(0, radius - 1) + 'px';
+    await expect(page.locator('.idsCodeBlock-header')).toHaveCSS('border-top-left-radius', inner);
+    await expect(page.locator('.idsCodeBlock-body')).toHaveCSS('border-bottom-right-radius', inner);
+    await expect(page.locator('.idsSplitter-handle')).toHaveCSS('width', '24px');
+  }
+});
+
+test('field actions round only the corners along the outer edge', {tag:['@theme','@mobile']}, async ({page,isMobile},testInfo) => {
+  const extra = renderToStaticMarkup(h(React.Fragment,null,
+    h(C.TextField,{label:'검색',defaultValue:'작업',clearable:true}),
+    h(C.SearchSelect,{label:'팀',options:[{value:'one',label:'개발'}],defaultValue:'one',clearable:true}),
+  ));
+  await mount(page,testInfo,renderCases().markup + extra,addPublicStyles);
+  await page.locator('main').evaluate(el => el.style.setProperty('--control-radius', '12px'));
+  const actions = page.locator('.idsField-group > .idsField-action:last-child, .idsSelect-inlineTrigger');
+  const steps = page.locator('.idsNumberField-step');
+  for (const dir of ['ltr','rtl']) {
+    await page.locator('main').evaluate((el,dir) => el.dir = dir, dir);
+    const end = dir === 'ltr' ? 'right' : 'left';
+    const start = dir === 'ltr' ? 'left' : 'right';
+    for (const action of await actions.all()) {
+      await expect(action).toHaveCSS('border-top-'+end+'-radius', '11px');
+      await expect(action).toHaveCSS('border-bottom-'+end+'-radius', '11px');
+      await expect(action).toHaveCSS('border-top-'+start+'-radius', '0px');
+    }
+    await expect(steps.first()).toHaveCSS('border-top-'+end+'-radius', '11px');
+    await expect(steps.first()).toHaveCSS('border-bottom-'+end+'-radius', isMobile ? '11px' : '0px');
+    await expect(steps.last()).toHaveCSS('border-bottom-'+end+'-radius', isMobile ? '0px' : '11px');
+  }
 });
 
 test('Pagination styles page controls with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {

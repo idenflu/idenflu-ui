@@ -61,6 +61,7 @@
   width: 32px;
   height: 32px;
   border: 1px solid var(--border);
+  border-radius: var(--control-radius);
   font-size: var(--font-size-caption);
   font-weight: var(--font-weight-medium);
 }

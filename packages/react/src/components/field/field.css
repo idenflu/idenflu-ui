@@ -83,6 +83,11 @@
     border-color: var(--border-danger);
   }
 
+  & > .idsField-action:last-child {
+    border-start-end-radius: max(0px, var(--control-radius) - 1px);
+    border-end-end-radius: max(0px, var(--control-radius) - 1px);
+  }
+
   &:has(> .idsField-input:disabled) {
     background: var(--surface-disabled);
     border-color: var(--border-disabled);

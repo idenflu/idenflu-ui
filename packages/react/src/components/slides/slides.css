@@ -4,6 +4,7 @@
   gap: var(--space-08);
   padding: var(--space-06);
   border: 1px solid var(--border);
+  border-radius: var(--control-radius);
 
   &[data-has-height] {
     > .idsSlides-index,

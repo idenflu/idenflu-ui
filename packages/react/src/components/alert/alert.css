@@ -3,6 +3,7 @@
   align-items: flex-start;
   gap: var(--space-02);
   padding: calc(var(--space-03)) var(--space-04);
+  border-radius: var(--control-radius);
   background: var(
     --alert-bg,
     color-mix(in srgb, var(--alert-border) 10%, var(--canvas))

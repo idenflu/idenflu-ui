@@ -23,7 +23,7 @@
   width: max-content;
   max-width: min(260px, calc(100vw - 48px));
   border: 0;
-  border-radius: 2px;
+  border-radius: var(--control-radius);
   padding-block: var(--space-01);
   padding-inline: calc(var(--space-unit) * 2.5);
   /* The surface keeps one dark value in both themes, so its text does too. */

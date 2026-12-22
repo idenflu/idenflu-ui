@@ -201,6 +201,11 @@
     margin-inline-start: var(--_select-padding);
   }
 
+  & > .idsSelect-inlineTrigger {
+    border-start-end-radius: max(0px, var(--control-radius) - 1px);
+    border-end-end-radius: max(0px, var(--control-radius) - 1px);
+  }
+
   & > .idsSelect-inlineTrigger:focus-visible {
     box-shadow: none;
   }

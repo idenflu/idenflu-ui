@@ -115,6 +115,7 @@
 
   & > .idsSegmentedProgress-segment {
     height: 8px;
+    border-radius: var(--control-radius);
     background-color: var(--track-color);
 
     /* Keep unfilled steps countable against both canvas and card surfaces. */

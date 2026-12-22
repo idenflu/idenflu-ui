@@ -11,6 +11,7 @@
   column-gap: var(--space-06);
   padding: var(--space-08) var(--space-05);
   border: 1px dashed var(--border);
+  border-radius: var(--control-radius);
   background: var(--surface);
   color: var(--text);
   font-size: var(--font-size-body);
