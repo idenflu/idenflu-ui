@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
 import {requirePackage} from '../scripts/runtime.mjs';
-import {generateSearchIndex} from '../scripts/search-index.mjs';
+import {commonExampleTitle,generateDocumentContents,generateSearchIndex,searchExclusions} from '../scripts/search-index.mjs';
 const ts=requirePackage('typescript');
 
 // #109: the document search also finds sections by props, table items, example headings and labels.
@@ -15,6 +15,8 @@ const routes = JSON.parse(await readFile(new URL('../routes.json', import.meta.u
 const menu = routes.filter(item => !/^patterns\/(layout|page)\//.test(item.route));
 // Read from the page sources, the same way the site build writes dist/search-index.json.
 const index = await generateSearchIndex();
+// #129: the headings the contents list, with the ids the shell gives them.
+const documents = await generateDocumentContents();
 const found = query => searchSections(index, query);
 const address = result => `${result.item.route}?section=${result.item.section}`;
 
@@ -44,9 +46,11 @@ test('Fill finds the Icons Outline and Fill comparison before props that contain
 
 test('북마크 reaches examples that label a bookmark, not icon lists that mention it in data', () => {
   const sections = found('북마크').map(address);
+  // The bookmark copy code has its own contents heading, so its labels lead to it as well.
   assert.deepEqual(sections, [
     'foundations/icons?section=icon-fill-variants',
     'components/icon-button?section=icon-button-states',
+    'components/icon-button?section=icon-button-bookmark-example',
   ]);
   for (const entry of index.filter(item => item.route === 'foundations/icons')) {
     if (entry.section !== 'icon-fill-variants') assert.ok(!entry.keywords.includes('북마크'), entry.section);
@@ -74,7 +78,7 @@ test('short queries, unknown words and partial CSS variables list no sections', 
 });
 
 test('keywords are visible names: no table headers, partial labels or long prose', () => {
-  assert.ok(index.length > 200, 'sections with explicit ids are indexed');
+  assert.ok(index.length > 400, 'numbered and explicit sections are indexed');
   const ids = new Set();
   for (const entry of index) {
     const key = `${entry.route}?${entry.section}`;
@@ -87,12 +91,21 @@ test('keywords are visible names: no table headers, partial labels or long prose
     for (const word of entry.keywords) assert.ok(word.length <= 48, `${key}: ${word}`);
     for (const word of [...entry.names, ...entry.keywords]) {
       assert.ok(word && !word.includes('\u0000'), `${key}: ${word}`);
-      assert.ok(!['항목', '타입', '기본값', '설명'].includes(word), `${key}: table header ${word}`);
+      assert.ok(!['항목', '타입', '기본값'].includes(word), `${key}: table header ${word}`);
       assert.ok(!/(^[·/]|[·/]$)/.test(word.trim()), `${key}: partial label ${word}`);
     }
+    // 설명 is a column header of reference tables, but also the label of real description fields.
+    if (entry.names.length) assert.ok(!entry.keywords.includes('설명'), `${key}: table header 설명`);
+    assert.ok(!entry.names.includes('설명'), `${key}: table header 설명`);
   }
   const select = index.find(entry => entry.section === 'select-props');
   assert.ok(select.names.includes('searchMode') && select.names.includes('onRetry'));
+  // The Drawer form labels its field 설명; the usage table below it keeps its headers out.
+  const drawerForm = index.find(entry => entry.route === 'components/drawer' && entry.title === '설정 편집');
+  assert.ok(drawerForm.keywords.includes('설명'), 'a field label is a visible name');
+  for (const entry of index.filter(item => item.route === 'components/drawer' && item !== drawerForm)) {
+    assert.ok(!entry.keywords.includes('기본값') && !entry.keywords.includes('설명'), entry.section);
+  }
 });
 
 test('a section removed from the source leaves no search entry', async () => {
@@ -146,5 +159,131 @@ test('each FilterBar workflow can be found by its heading', () => {
     ['summary', '적용 조건 요약만 표시'],
   ]) {
     assert.equal(address(found(title)[0]), 'components/filter-bar?section=filter-bar-' + section);
+  }
+});
+
+// #129: examples without an explicit id are found at the address the contents link to.
+test('DataGrid examples are found by their contents title and numbered address', () => {
+  const contents = documents.find(item => item.route === 'components/data-grid').contents;
+  for (const title of ['셀 편집과 값 바인딩', '가상 스크롤', '반응형 열 너비']) {
+    const heading = contents.find(item => item.title === title);
+    assert.match(heading.id, /^doc-components-data-grid-section-\d+$/, title);
+    assert.equal(heading.section, heading.id, title);
+    const [first] = found(title);
+    assert.equal(address(first), `components/data-grid?section=${heading.id}`, title);
+    assert.deepEqual([first.field, first.match], ['title', title]);
+  }
+  // A partial title reaches the example before the events table that mentions it in a heading.
+  const edits = found('셀 편집');
+  assert.equal(edits[0].item.title, '셀 편집과 값 바인딩');
+  assert.ok(edits.some(result => result.item.section === 'data-grid-events'), 'the events table is still listed');
+});
+
+test('every heading in the contents is searched once, unless an exclusion names why', () => {
+  const entries = new Map(index.map(entry => [`${entry.route}?${entry.section}`, entry]));
+  let searched = 0;
+  for (const {route, contents} of documents) {
+    const ids = new Set();
+    for (const item of contents) {
+      if (item.id) {
+        assert.ok(!ids.has(item.id), `${route}#${item.id} is a unique contents target`);
+        ids.add(item.id);
+      }
+      const key = `${route}?${item.section}`;
+      if (item.exclusion) {
+        assert.ok(searchExclusions.includes(item.exclusion), `${key}: ${item.exclusion}`);
+        if (item.exclusion === 'common-example') {
+          assert.equal(item.title, commonExampleTitle, key);
+          assert.ok(!entries.has(key), `${key} is not searched`);
+        }
+        continue;
+      }
+      searched += 1;
+      assert.equal(entries.get(key)?.title, item.title, `${key} links to the heading it names`);
+      // A Section keeps its shared address; the contents link to its heading.
+      assert.ok(item.id === item.section || item.id === `${item.section}-title`, key);
+    }
+  }
+  assert.equal(searched, index.length, 'no entry outside the contents');
+  assert.ok(!index.some(entry => entry.title === commonExampleTitle), 'the shared code heading is not searched');
+});
+
+test('an example heading with its own title is its own result and keeps its code labels', () => {
+  assert.equal(address(found('접근 가능한 북마크와 도구 버튼')[0]), 'components/icon-button?section=icon-button-bookmark-example');
+  const states = index.find(entry => entry.section === 'icon-button-states');
+  assert.ok(!states.keywords.includes('접근 가능한 북마크와 도구 버튼'), 'the example title belongs to its own entry');
+  assert.ok(!states.keywords.includes('React 사용 예시 코드'), 'so does the label of its code');
+  const example = index.find(entry => entry.section === 'icon-button-bookmark-example');
+  assert.ok(example.keywords.includes('북마크 초기화'), 'labels in the copy code');
+});
+
+test('numbered addresses follow the contents when sections are added or removed', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'search-contents-'));
+  try {
+    await mkdir(join(root, 'components'), {recursive:true});
+    await mkdir(join(root, 'pages/sample'), {recursive:true});
+    await writeFile(join(root, 'routes.json'), JSON.stringify([{route:'overview'}, {route:'components/sample'}]));
+    await writeFile(join(root, 'components/Section.tsx'), 'export const Section = (props: any) => <section {...props} />;\n');
+    await writeFile(join(root, 'components/ExampleSource.tsx'), `import { CodeBlock } from "@idenflu/idf-ui-react";
+export function ExampleSource({ id, code, title = "React 사용 예시" }: { id: string; code: string; title?: string }) {
+  return <div><h3 id={id} data-document-section>{title}</h3><CodeBlock code={code} /></div>;
+}
+`);
+    await writeFile(join(root, 'pages/index.ts'), 'import { SamplePage } from "./sample/page";\nexport const documentPages = { "components/sample": { Page: SamplePage } };\n');
+    const page = first => `import { Section } from "../../components/Section";
+import { ExampleSource } from "../../components/ExampleSource";
+const items = [{ key: "a", id: undefined, title: "목록 예제" }, { key: "b", id: "sample-fixed", title: "고정 예제" }];
+export function SamplePage() {
+  return <>
+    ${first}
+    <Section id="sample-guide" numbered={false} title="사용 기준"><p>번호를 세지 않습니다.</p></Section>
+    {items.map(({ key, id, title }) => <Section key={key} id={id} title={title}><p>{title}</p></Section>)}
+    <Section title="복사 예제">
+      <ExampleSource id="doc-components-sample-section-4" code={'<button aria-label="공통 복사" />'} />
+      <ExampleSource id="sample-code" title="북마크 도구" code={'<button aria-label="북마크 저장" />'} />
+    </Section>
+    <h2>직접 쓴 제목</h2>
+    <dialog><h2>대화상자 제목</h2></dialog>
+    <Section title={\`항목 \${window.length}개\`}><p>개수는 실행 중에 정합니다.</p></Section>
+  </>;
+}`;
+    await writeFile(join(root, 'pages/sample/page.tsx'), page('<Section title="첫 예제"><button aria-label="저장" /></Section>'));
+    const contents = async () => (await generateDocumentContents(root))[0].contents.map(({id, section, title, exclusion}) => [id, section, title, exclusion]);
+    assert.deepEqual(await contents(), [
+      ['doc-components-sample-section-1', 'doc-components-sample-section-1', '첫 예제', null],
+      ['sample-guide-title', 'sample-guide', '사용 기준', null],
+      ['doc-components-sample-section-2', 'doc-components-sample-section-2', '목록 예제', null],
+      ['sample-fixed-title', 'sample-fixed', '고정 예제', null],
+      // An example kept at the numbered address takes it; the heading gets a suffix.
+      ['doc-components-sample-section-4-2', 'doc-components-sample-section-4-2', '복사 예제', null],
+      ['doc-components-sample-section-4', 'doc-components-sample-section-4', commonExampleTitle, 'common-example'],
+      ['sample-code', 'sample-code', '북마크 도구', null],
+      ['doc-components-sample-section-5', 'doc-components-sample-section-5', '직접 쓴 제목', null],
+      // The dialog heading is not counted; a runtime count ends the searched title.
+      ['doc-components-sample-section-6', 'doc-components-sample-section-6', '항목', null],
+    ]);
+    const entries = await generateSearchIndex(root);
+    assert.deepEqual(entries.find(entry => entry.section === 'sample-code').keywords, ['북마크 저장']);
+    assert.deepEqual(entries.find(entry => entry.section === 'doc-components-sample-section-4-2').keywords, [commonExampleTitle, '공통 복사']);
+    assert.ok(!entries.some(entry => entry.title === '대화상자 제목'));
+
+    // Removing the first section renumbers the following headings the same way the shell does.
+    await writeFile(join(root, 'pages/sample/page.tsx'), page(''));
+    assert.deepEqual((await contents()).map(([id]) => id), [
+      'sample-guide-title',
+      'doc-components-sample-section-1',
+      'sample-fixed-title',
+      'doc-components-sample-section-3',
+      'doc-components-sample-section-4',
+      'sample-code',
+      'doc-components-sample-section-4-2',
+      'doc-components-sample-section-5',
+    ]);
+    assert.deepEqual((await generateSearchIndex(root)).map(entry => entry.section), [
+      'sample-guide', 'doc-components-sample-section-1', 'sample-fixed', 'doc-components-sample-section-3',
+      'sample-code', 'doc-components-sample-section-4-2', 'doc-components-sample-section-5',
+    ]);
+  } finally {
+    await rm(root, {recursive:true, force:true});
   }
 });

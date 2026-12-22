@@ -9,11 +9,18 @@ const ts=packageRequire('typescript');
  * Section search index for the document search.
  *
  * Each document in pages/index.ts is followed from its page component through the site
- * components it renders. Every <Section> with a resolvable id becomes an entry with
- * its title, the item names of the reference tables inside it (props, events, keys)
- * and short example words such as example titles, labels and icon names. Nothing is
- * rendered: the source is read once at build time, so the browser only downloads the
- * index when the reader searches, and a section removed from the source leaves no link.
+ * components it renders. The headings the contents list (see DocumentShell) are read in
+ * document order: every <Section>, other h2 elements and example headings marked with
+ * data-document-section. Each becomes an entry at the address the contents link to, with
+ * its title, the item names of the reference tables inside it (props, events, keys) and
+ * short example words such as example titles, labels and icon names. Nothing is rendered:
+ * the source is read once at build time, so the browser only downloads the index when the
+ * reader searches, and a section removed from the source leaves no link.
+ *
+ * A heading without an explicit id gets the number the contents give it at runtime:
+ * doc-<route>-section-<n> counts every h2 that is not marked data-unnumbered, and an id
+ * already taken on the page, such as an example kept at a former numbered address, adds
+ * a -2, -3 suffix (uniqueSectionId in document-routes.ts).
  */
 
 const unresolved=Symbol('unresolved');
@@ -24,6 +31,14 @@ const headingTags=new Set(['h3','h4']);
 const headerTags=new Set(['TableHeader','thead']);
 const maxKeyword=48;
 const maxDepth=3;
+/**
+ * The title ExampleSource gives a document's shared copy code when it has none of its own.
+ * Many documents repeat it, so the heading stays in the contents but is not searched; its
+ * labels remain keywords of the section that shows it.
+ */
+export const commonExampleTitle='React 사용 예시';
+// The contents leave out headings inside a dialog. Drawer and CommandPalette render one too.
+const dialogComponents=new Set(['Dialog','Drawer','CommandPalette']);
 
 function moduleFile(from,specifier) {
   if(!specifier.startsWith('.')) return null;
@@ -89,6 +104,10 @@ function createIndexer(root) {
   const evaluate=async (node,module,env,seen=new Set())=>{
     if(!node) return unresolved;
     if(ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
+    // Flags such as numbered={false} decide whether a heading is counted.
+    if(node.kind===ts.SyntaxKind.TrueKeyword) return true;
+    if(node.kind===ts.SyntaxKind.FalseKeyword) return false;
+    if(node.kind===ts.SyntaxKind.NullKeyword) return null;
     if(ts.isNumericLiteral(node)) return Number(node.text);
     if(ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isNonNullExpression(node)) return evaluate(node.expression,module,env,seen);
     if(ts.isJsxExpression(node)) return evaluate(node.expression,module,env,seen);
@@ -130,6 +149,8 @@ function createIndexer(root) {
     }
     if(ts.isIdentifier(node)) {
       if(env.has(node.text)) return env.get(node.text);
+      // A list item such as {key:'filter', id:undefined} renders a Section without an id.
+      if(node.text==='undefined') return undefined;
       const found=await lookup(module,node.text);
       if(!found || !ts.isVariableDeclaration(found.node)) return unresolved;
       if(!(found.node.parent.flags & ts.NodeFlags.Const)) return unresolved;
@@ -187,14 +208,74 @@ function createIndexer(root) {
     }
     return value.replace(/\s+/g,' ').trim();
   };
+  /** Heading text as textContent reads it; a value only known at runtime becomes a gap. */
+  const headingText=async (node,module,env)=>{
+    let value='';
+    for(const child of jsxChildren(node)) {
+      if(ts.isJsxText(child)) value+=child.text;
+      else if(ts.isJsxExpression(child)) {
+        if(!child.expression) continue;
+        const part=await evaluate(child.expression,module,env);
+        value+=typeof part==='string' || typeof part==='number' ? String(part) : part===undefined || part===null || typeof part==='boolean' ? '' : gap;
+      } else if(isJsxTagged(child)) value+=await headingText(child,module,env);
+    }
+    return value.replace(/\s+/g,' ').trim();
+  };
+  const isComponent=found=>!!found && (ts.isFunctionDeclaration(found.node) || ts.isVariableDeclaration(found.node));
+  const visibleTitle=title=>{
+    const raw=(title ?? gap).replace(/\s+/g,' ').trim();
+    // An unresolved count, such as `Outline과 Fill ${names.length}종`, ends the visible title.
+    return raw.split(gap)[0].trim() || raw.replaceAll(gap,' ').replace(/\s+/g,' ').trim();
+  };
+  /**
+   * An example heading the contents list: an element with data-document-section and an id,
+   * such as the h3 of ExampleSource. Returns null for other elements.
+   */
+  const anchorOf=async (element,module,env)=>{
+    if(!isJsxTagged(element)) return null;
+    const opening=openingOf(element);
+    if(!ts.isIdentifier(opening.tagName) || !/^[a-z]/.test(opening.tagName.text)) return null;
+    const attributes=await attributesOf(opening,module,env);
+    const marker=attributes.get('data-document-section');
+    if(!attributes.has('data-document-section') || marker===undefined || marker===null || marker===false || !attributes.has('id')) return null;
+    const id=attributes.get('id');
+    if(id===undefined || id===null || id==='') return null;
+    const explicit=typeof id==='string' && !id.includes(gap) ? id : null;
+    return {explicit,unknown:!explicit,title:await headingText(element,module,env)};
+  };
+  // An example heading with its own title is searched by itself; ExampleSource's shared title is not.
+  const searchable=anchor=>!!anchor?.explicit && visibleTitle(anchor.title)!=='' && visibleTitle(anchor.title)!==commonExampleTitle;
+  /** The searchable example heading a group element, such as ExampleSource's wrapper, shows directly. */
+  const groupAnchor=async (element,module,env)=>{
+    for(const child of jsxChildren(element)) {
+      const anchor=await anchorOf(child,module,env);
+      if(searchable(anchor)) return anchor;
+    }
+    return null;
+  };
+  /** The searchable example heading a site component renders, such as an ExampleSource with a title. */
+  const instanceAnchor=async (found,env)=>{
+    let result=null;
+    const find=async node=>{
+      if(result) return;
+      if(isJsxTagged(node)) {
+        const anchor=await anchorOf(node,found.module,env);
+        if(anchor) { if(searchable(anchor)) result=anchor; return; }
+      }
+      for(const child of node.getChildren(found.module.source)) await find(child);
+    };
+    await find(bodyOf(found.node));
+    return result;
+  };
 
   /**
    * Terms of one section, limited to what the reader sees as names: the item column of
    * its reference tables, example headings and the label attributes of rendered elements,
    * including those in the section's copy code. Data constants such as icon catalogs are
    * not followed, so a word shared by many lists does not tie unrelated sections to it.
+   * An example heading searched by itself keeps its code and labels in its own entry.
    */
-  const collectTerms=async (node,module,env,terms,depth,visited)=>{
+  const collectTerms=async (node,module,env,terms,depth,visited,own=null)=>{
     // A label built from a value only known at runtime is skipped instead of cut short.
     const add=(set,value)=>{
       const word=typeof value==='string' && !value.includes(gap) ? value.replace(/\s+/g,' ').trim() : '';
@@ -210,7 +291,12 @@ function createIndexer(root) {
       if(await isSectionTag(module,opening.tagName)) return;
       // Column headers repeat on every table; they do not describe the section.
       if(headerTags.has(tag)) return;
+      if(node!==own && /^[a-z]/.test(tag) && await groupAnchor(node,module,env)) return;
       const attributes=await attributesOf(opening,module,env);
+      if(/^[A-Z]/.test(tag) && !attributes.has('rows')) {
+        const found=await lookup(module,tag);
+        if(isComponent(found) && await instanceAnchor(found,await propsEnvironment(found.node,found.module,attributes))) return;
+      }
       for(const [name,value] of attributes) {
         if(labelAttributes.has(name)) add(terms.labels,value);
         if(name==='rows' && Array.isArray(value)) {
@@ -259,61 +345,89 @@ function createIndexer(root) {
     if(Array.isArray(items) && items.every(item=>item && typeof item==='object')) return {callback,body,items};
   };
 
-  /** Sections a document renders, in the order its components appear. */
-  const collectSections=async (module,node,env,entries,visited)=>{
-    const walk=async node=>{
+  const newTerms=()=>({names:new Set(),headings:new Set(),labels:new Set()});
+  // An id written in the source, one only known at runtime, or none.
+  const idState=(attributes,name='id')=>{
+    const value=attributes.get(name);
+    if(value===undefined || value===null || value==='') return {explicit:null,unknown:false};
+    return typeof value==='string' && !value.includes(gap) ? {explicit:value,unknown:false} : {explicit:null,unknown:true};
+  };
+
+  /**
+   * Headings a document renders, in the order the contents read them: Sections, other h2
+   * elements and example headings. state.ids collects the ids written on the page, which a
+   * numbered heading cannot take. Headings inside a dialog are marked and left out later.
+   */
+  const collectSections=async (module,node,env,state,visited,dialog=false)=>{
+    const {entries,ids}=state;
+    const walk=async (node,inDialog)=>{
       if(ts.isCallExpression(node)) {
         const sections=await mappedSections(node,module,env);
         if(sections) {
           for(const item of sections.items) {
             const bindings=await propsEnvironment(sections.callback,module,new Map(Object.entries(item)));
-            await collectSections(module,sections.body,new Map([...env,...bindings]),entries,visited);
+            await collectSections(module,sections.body,new Map([...env,...bindings]),state,visited,inDialog);
           }
           return;
         }
       }
       if(isJsxTagged(node)) {
         const opening=openingOf(node);
+        const tag=ts.isIdentifier(opening.tagName) ? opening.tagName.text : '';
         const attributes=await attributesOf(opening,module,env);
+        const written=idState(attributes);
+        if(written.explicit) ids.add(written.explicit);
+        const childDialog=inDialog || tag==='dialog' || dialogComponents.has(tag);
         if(await isSectionTag(module,opening.tagName)) {
-          const id=text(attributes.get('id'));
-          const title=text(attributes.get('title'));
-          if(id && !id.includes(gap) && title) {
-            const terms={names:new Set(),headings:new Set(),labels:new Set()};
-            for(const child of jsxChildren(node)) await collectTerms(child,module,env,terms,0,new Set());
-            entries.push({id,title,terms});
+          if(written.explicit) ids.add(`${written.explicit}-title`);
+          // Section marks its h2 data-unnumbered only when it also has an id.
+          const numbered=!((written.explicit || written.unknown) && attributes.has('numbered') && attributes.get('numbered')===false);
+          const terms=newTerms();
+          for(const child of jsxChildren(node)) await collectTerms(child,module,env,terms,0,new Set());
+          entries.push({kind:'section',...written,title:text(attributes.get('title')),numbered,dialog:inDialog,terms});
+        } else if(/^[a-z]/.test(tag) || attributes.get('as')==='h2') {
+          const anchor=tag==='h2' || attributes.get('as')==='h2' ? null : await anchorOf(node,module,env);
+          if(tag==='h2' || attributes.get('as')==='h2') {
+            const marked=attributes.has('data-unnumbered') && attributes.get('data-unnumbered')!==undefined && attributes.get('data-unnumbered')!==null;
+            entries.push({kind:'heading',...written,title:await headingText(node,module,env),numbered:!marked,dialog:inDialog,terms:newTerms()});
+          } else if(anchor) {
+            // The group around the heading, such as ExampleSource's code, describes it.
+            const group=searchable(anchor) && node.parent && ts.isJsxElement(node.parent) ? node.parent : node;
+            const terms=newTerms();
+            if(searchable(anchor)) await collectTerms(group,module,env,terms,0,new Set(),group);
+            entries.push({kind:'anchor',explicit:anchor.explicit,unknown:anchor.unknown,title:anchor.title,numbered:false,dialog:inDialog,terms});
           }
-        } else if(ts.isIdentifier(opening.tagName) && /^[A-Z]/.test(opening.tagName.text)) {
-          const found=await lookup(module,opening.tagName.text);
-          if(found && (ts.isFunctionDeclaration(found.node) || ts.isVariableDeclaration(found.node))) {
+        } else if(/^[A-Z]/.test(tag)) {
+          const found=await lookup(module,tag);
+          if(isComponent(found)) {
             const childEnv=await propsEnvironment(found.node,found.module,attributes);
             const key=`${found.module.file}#${found.name}#${environmentKey(childEnv)}`;
             if(!visited.has(key)) {
               visited.add(key);
-              await collectSections(found.module,bodyOf(found.node),childEnv,entries,visited);
+              await collectSections(found.module,bodyOf(found.node),childEnv,state,visited,childDialog);
             }
           }
         }
-        for(const attribute of opening.attributes.properties) await walk(attribute);
-        for(const child of jsxChildren(node)) await walk(child);
+        for(const attribute of opening.attributes.properties) await walk(attribute,childDialog);
+        for(const child of jsxChildren(node)) await walk(child,childDialog);
         return;
       }
       if(ts.isIdentifier(node) && isReference(node) && !env.has(node.text)) {
         const found=await lookup(module,node.text);
-        if(found && (ts.isFunctionDeclaration(found.node) || ts.isVariableDeclaration(found.node))) {
+        if(isComponent(found)) {
           const key=`${found.module.file}#${found.name}#[]`;
           if(!visited.has(key)) {
             visited.add(key);
-            await collectSections(found.module,bodyOf(found.node),new Map(),entries,visited);
+            await collectSections(found.module,bodyOf(found.node),new Map(),state,visited,inDialog);
           }
         }
       }
-      for(const child of node.getChildren(module.source)) await walk(child);
+      for(const child of node.getChildren(module.source)) await walk(child,inDialog);
     };
-    if(node) await walk(node);
+    if(node) await walk(node,dialog);
   };
 
-  return {load,lookup,collectSections};
+  return {load,lookup,collectSections,visibleTitle};
 }
 
 /** Route → page component pairs registered in pages/index.ts. */
@@ -332,32 +446,84 @@ async function documentPageComponents(indexer,root) {
 }
 
 /**
- * Search entries for every document section with a stable id, in navigation order:
- * {route, section, title, names, keywords}. names are reference table item names such as
- * props and events; keywords are example titles, labels and icon names in the section.
+ * Why a heading in the contents has no search entry. Every other heading is searched.
+ * - common-example: ExampleSource's shared title 'React 사용 예시', repeated on many pages.
+ * - unresolved-id / unresolved-title: the id or the whole title is only known at runtime.
+ * - duplicate: an earlier heading of the document already links to the same address.
  */
-export async function generateSearchIndex(root=siteRoot) {
+export const searchExclusions=Object.freeze(['common-example','unresolved-id','unresolved-title','duplicate']);
+
+async function readDocuments(root) {
   const routes=JSON.parse(await readFile(resolve(root,'routes.json'),'utf8'));
   const indexer=createIndexer(root);
   const {module,pages}=await documentPageComponents(indexer,root);
   const order=new Map(routes.map((item,index)=>[item.route,index]));
-  const sections=[];
+  const documents=[];
   for(const {route,component} of pages.filter(page=>order.has(page.route)).sort((a,b)=>order.get(a.route)-order.get(b.route))) {
     const found=await indexer.lookup(module,component);
     if(!found) throw new Error(`${route} 문서의 페이지 컴포넌트 ${component}를 찾을 수 없습니다.`);
-    const entries=[];
-    await indexer.collectSections(found.module,found.node,new Map(),entries,new Set([`${found.module.file}#${found.name}#[]`]));
-    const ids=new Set();
-    for(const {id,title,terms} of entries) {
-      if(ids.has(id)) continue;
-      ids.add(id);
-      // An unresolved count, such as `Outline과 Fill ${names.length}종`, ends the visible title.
-      const visible=title.split(gap)[0].replace(/\s+/g,' ').trim() || title.replaceAll(gap,' ').replace(/\s+/g,' ').trim();
+    const state={entries:[],ids:new Set()};
+    await indexer.collectSections(found.module,found.node,new Map(),state,new Set([`${found.module.file}#${found.name}#[]`]));
+    // Number the h2 headings the way DocumentShell does, after every written id is known.
+    const taken=new Set(state.ids), addresses=new Set();
+    const contents=[];
+    let number=0;
+    for(const entry of state.entries) {
+      if(entry.dialog) continue;
+      let id=entry.kind==='section' ? entry.explicit && `${entry.explicit}-title` : entry.explicit;
+      if(entry.kind!=='anchor' && entry.numbered) {
+        number+=1;
+        if(!id && !entry.unknown) {
+          const candidate=`doc-${route.replace(/\//g,'-')}-section-${number}`;
+          id=candidate;
+          for(let suffix=2; taken.has(id); suffix+=1) id=`${candidate}-${suffix}`;
+          taken.add(id);
+        }
+      }
+      // A Section keeps the address it has been shared with; the contents add -title.
+      const section=entry.kind==='section' && entry.explicit ? entry.explicit : id;
+      const text=(entry.title ?? gap).replace(/\s+/g,' ').trim();
+      const title=indexer.visibleTitle(entry.title);
+      const exclusion=!id ? 'unresolved-id'
+        : !title ? 'unresolved-title'
+        : title===commonExampleTitle ? 'common-example'
+        : addresses.has(section) ? 'duplicate' : null;
+      if(!exclusion) addresses.add(section);
+      contents.push({id:id || null,section:section || null,title,text,exclusion,terms:entry.terms});
+    }
+    documents.push({route,contents});
+  }
+  return documents;
+}
+
+/**
+ * The contents of every document as the shell builds them, in navigation order:
+ * {route, contents:[{id, section, title, text, exclusion}]}. id is the contents link target
+ * and section the search address (a Section's own id, otherwise the heading id). text is the
+ * heading text with \u0000 for parts only known at runtime; exclusion names why a heading
+ * has no search entry (see searchExclusions) and is null for searched headings.
+ */
+export async function generateDocumentContents(root=siteRoot) {
+  return (await readDocuments(root)).map(({route,contents})=>({
+    route,contents:contents.map(({terms,...item})=>item),
+  }));
+}
+
+/**
+ * Search entries for every searchable heading in the contents, in navigation order:
+ * {route, section, title, names, keywords}. names are reference table item names such as
+ * props and events; keywords are example titles, labels and icon names in the section.
+ */
+export async function generateSearchIndex(root=siteRoot) {
+  const sections=[];
+  for(const {route,contents} of await readDocuments(root)) {
+    for(const {section,title,exclusion,terms} of contents) {
+      if(exclusion) continue;
       const names=[...terms.names];
       // Headings come before labels; a word already in the title or names is not repeated.
-      const known=new Set([visible,...names].map(item=>item.toLocaleLowerCase()));
+      const known=new Set([title,...names].map(item=>item.toLocaleLowerCase()));
       const keywords=[...new Set([...terms.headings,...terms.labels])].filter(item=>!known.has(item.toLocaleLowerCase()));
-      sections.push({route,section:id,title:visible,names,keywords});
+      sections.push({route,section,title,names,keywords});
     }
   }
   return sections;

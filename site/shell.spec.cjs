@@ -77,7 +77,8 @@ test('document search supports Korean aliases, Enter, Escape and the slash short
   const search = page.getByRole('searchbox', {name:'문서 검색'});
   await expect(search).toBeFocused();
   await search.fill('프리픽스');
-  await expect(page.locator('#docs-search-status')).toHaveText('1개 문서');
+  await expect(page.locator('#docs-search-status')).toHaveText('문서 1개 · 섹션 1개');
+  await expect(page.locator('#site-nav a.docs-search-section')).toContainText('프리픽스와 서픽스');
   await expect(page.getByRole('treeitem', {name:'Text fields', exact:true})).toBeVisible();
   await search.press('Enter');
   await expect(page).toHaveURL(/#\/components\/text-fields$/);

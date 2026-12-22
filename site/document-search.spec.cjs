@@ -1,5 +1,35 @@
 const {test,expect}=require('@playwright/test');
 
+test('numbered DataGrid examples open at the heading and retain a shareable address', {tag:'@mobile'}, async ({page,isMobile}) => {
+  await page.goto('/index.html#/overview');
+  const open = async (query, section, title, click = false) => {
+    if (isMobile) await page.getByRole('button',{name:'메뉴',exact:true}).click();
+    const search = page.getByRole('searchbox',{name:'문서 검색',exact:true});
+    await search.fill(query);
+    const address = '#/components/data-grid?section=doc-components-data-grid-section-' + section;
+    const result = page.locator(`#site-nav a.docs-search-section[href="${address}"]`);
+    await expect(result).toContainText(title);
+    if (click) await result.click();
+    else await search.press('Enter');
+    await expect(page).toHaveURL(url => url.hash === address);
+    const heading = page.locator('#doc-components-data-grid-section-' + section);
+    await expect(heading).toBeFocused();
+    await expect(heading).toBeInViewport();
+    if (isMobile) await expect(page.locator('#sidebar')).toHaveAttribute('aria-hidden','true');
+    return heading;
+  };
+  await open('셀 편집', 6, '셀 편집과 값 바인딩', true);
+  const virtual = await open('가상 스크롤', 7, '가상 스크롤');
+  await open('반응형 열 너비', 9, '반응형 열 너비', true);
+  await page.goBack();
+  await expect(virtual).toBeFocused();
+  await expect(virtual).toBeInViewport();
+  await page.reload();
+  await expect(virtual).toBeFocused();
+  await expect(virtual).toBeInViewport();
+  await open('셀 편집과 값 바인딩', 6, '셀 편집과 값 바인딩');
+});
+
 test('a first Enter waits for section results and does not navigate during IME composition',async({page})=>{
   await page.goto('/index.html#/overview');
   const search=page.getByRole('searchbox',{name:'문서 검색',exact:true});
@@ -96,7 +126,8 @@ test('props, section titles and example labels open the matching section from th
   // An example label reaches the bookmark examples, not icon lists.
   await openMenu();
   await search.fill('북마크');
-  await expect(sections).toHaveCount(2);
+  await expect(sections).toHaveCount(3);
+  await expect(sections.nth(2)).toHaveAttribute('href', '#/components/icon-button?section=icon-button-bookmark-example');
   await expect(sections.nth(1)).toHaveAccessibleName('IconButton · 툴팁과 선택 상태 · 북마크');
   await sections.nth(1).click();
   await expectOpened(/#\/components\/icon-button\?section=icon-button-states$/,'툴팁과 선택 상태');
