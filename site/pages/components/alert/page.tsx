@@ -3,6 +3,7 @@ import * as React from "react";
 import { Grid, Alert, AlertDescription, AlertTitle, Button, CodeBlock, Icon } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
+import { AlertPlaygroundDemos } from "./playground-demo";
 
 export function AlertDemos() {
   const [result, setResult] = React.useState<"success" | "danger" | null>(null);
@@ -44,6 +45,7 @@ export function AlertDemos() {
         </Grid>
         <CodeBlock code={inlineCode} language="tsx" copy aria-label="인라인 알림 코드" />
       </Section>
+      <AlertPlaygroundDemos />
       <Section
         title="테두리가 있는 알림"
         description="outline을 사용해 알림의 경계를 표시합니다."

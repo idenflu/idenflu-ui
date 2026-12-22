@@ -5,6 +5,7 @@ import { Section } from "../../../components/Section";
 import { ProcessingDialogDemo } from "./processing-demo";
 import { DetailRows } from "../detail-rows";
 import { APIReference, KeyboardReference } from "./api-reference";
+import { DialogPlaygroundDemos } from "./playground-demo";
 
 const dialogWidths = [
   { value: undefined, label: "콘텐츠에 맞춤" },
@@ -326,6 +327,7 @@ export function DialogDemos() {
         )}
         <ExampleSource id="doc-components-dialog-section-5" code={usage} />
       </Section>
+      <DialogPlaygroundDemos />
       <DialogWidthDemo />
       <ProcessingDialogDemo />
       <Section

@@ -499,16 +499,16 @@ function ChipIconDemo() {
   );
 }
 
-// The docs page and the complete example render the same sections in this order.
-const chipSections = [
-  {
-    key: "status",
-    id: "chip-status",
-    title: "상태 칩",
-    description:
-      "작업 상태를 색상과 짧은 문구로 함께 전달합니다. 표시만 하는 칩은 포커스를 받지 않습니다.",
-    Demo: ChipStatusDemo,
-  },
+// The basic example is separate, so the docs page can place the editor right after it.
+const chipBasicSection = {
+  key: "status",
+  id: "chip-status",
+  title: "상태 칩",
+  description:
+    "작업 상태를 색상과 짧은 문구로 함께 전달합니다. 표시만 하는 칩은 포커스를 받지 않습니다.",
+  Demo: ChipStatusDemo,
+} as const;
+const chipDetailSections = [
   {
     key: "variant",
     id: "chip-variants",
@@ -601,6 +601,8 @@ const chipSections = [
     Demo: ChipWorkflowDemo,
   },
 ] as const;
+// The docs page and the complete example render the same sections in this order.
+const chipSections = [chipBasicSection, ...chipDetailSections] as const;
 
 export function ChipDemos() {
   return (
@@ -616,8 +618,12 @@ export function ChipDemos() {
 
 export function ChipsPage() {
   return <>
+    <Section id={chipBasicSection.id} title={chipBasicSection.title} description={chipBasicSection.description}>
+      <ChipStatusDemo />
+      <CodeBlock code={chipCode.status} language="tsx" copy aria-label={`${chipBasicSection.title} 코드`} />
+    </Section>
     <ChipPlaygroundDemos />
-    {chipSections.map(({ key, id, title, description, Demo }) => (
+    {chipDetailSections.map(({ key, id, title, description, Demo }) => (
       <Section key={key} id={id} title={title} description={description}>
         <Demo />
         <CodeBlock code={chipCode[key]} language="tsx" copy aria-label={`${title} 코드`} />

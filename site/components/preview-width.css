@@ -42,6 +42,11 @@
   gap: var(--space-02) var(--space-03);
   min-width: 0;
 }
+/* Without a Grid the bar holds only the width and the button that restores it. */
+.preview-width-actions:only-child {
+  flex: 1 1 auto;
+  justify-content: space-between;
+}
 .preview-width-size {
   color: var(--text-secondary);
   font-size: var(--font-size-caption);

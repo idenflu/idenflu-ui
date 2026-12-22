@@ -17,6 +17,7 @@ import {
   documentHref,
   parseDocumentHash,
   uniqueSectionId,
+  type DocumentAddress,
   type DocumentSection,
 } from "./document-routes";
 import {
@@ -39,7 +40,7 @@ const designTokensByName = new Map(tokenNames.map(name => [name, {
   name, id: tokenSectionId(webReactImplementation.id, tokenKey(name)),
 }]));
 
-export type DocumentRoute = (typeof routes)[number] & { section?: string };
+export type DocumentRoute = (typeof routes)[number] & Omit<DocumentAddress, "path">;
 const menuRoutes = navigation
   .map((path) => routes.find((item) => item.route === path)!)
   .filter((item) => item && !/^patterns\/(layout|page)\//.test(item.route));
@@ -206,7 +207,7 @@ const notFoundRoute = (requested: string): DocumentRoute => ({
   searchTerms: "",
 });
 function resolveRoute() {
-  const { path, section } = parseDocumentHash(location.hash);
+  const { path, section, playgroundProps } = parseDocumentHash(location.hash);
   // Old links to individual sections of the basic form used the short alias.
   const canonicalPath = path === "patterns" && section ? "patterns/form/basic" : aliases[path] || path;
   const moved = section && movedSections[`${canonicalPath}/${section.replace(/-title$/, "")}`];
@@ -257,7 +258,7 @@ function resolveRoute() {
     destinationSection =
       spinnerSectionAliases[destinationSection] ?? destinationSection;
   return route
-    ? { ...route, section: destinationSection }
+    ? { ...route, section: destinationSection, playgroundProps }
     : notFoundRoute(location.hash.replace(/^#\/?/, ""));
 }
 /**
@@ -274,7 +275,7 @@ const pageRestoresFocus = (route: string) =>
   );
 const syncHash = (current: DocumentRoute) => {
   if (current.route === notFoundRouteId) return;
-  const canonical = documentHref(current.route, current.section);
+  const canonical = documentHref(current.route, current.section, current.playgroundProps);
   if (location.hash !== canonical)
     history.replaceState(history.state, "", canonical);
 };

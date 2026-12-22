@@ -181,7 +181,7 @@ export function ChipPlaygroundDemos() {
       id="chip-playground"
       numbered={false}
       title="조합 편집기"
-      description="동작, variant, color, size, shape와 비활성 상태를 바꾸면 미리보기와 아래 코드가 함께 바뀝니다. 선택과 삭제를 고르면 복사한 코드에 상태 처리가 들어갑니다."
+      description="동작, variant, color, size, shape와 비활성 상태를 바꾸면 미리보기와 아래 코드가 함께 바뀝니다. 선택과 삭제를 고르면 복사한 코드에 상태 처리가 들어갑니다. 링크 복사는 현재 조합을 여는 주소를 복사합니다."
     >
       <PropsPlayground
         label="Chip"

@@ -6,6 +6,7 @@ import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
 import { APIReference } from "./api-reference";
 import { TextFieldVariantDemo } from "./variant-demo";
+import { TextAreaPlaygroundDemos, TextFieldPlaygroundDemos } from "./playground-demo";
 
 function TextFieldHelpers() {
   const [search, setSearch] = React.useState("");
@@ -215,6 +216,8 @@ export function TextFields() {
           aria-label="기본 입력 코드"
         />
       </Section>
+      <TextFieldPlaygroundDemos />
+      <TextAreaPlaygroundDemos />
       <Section
         title="필수와 선택"
         description="필수·선택 여부를 라벨에 표시합니다. 이름을 비운 채 확인하면 오류를 안내하고, 회사명은 생략할 수 있습니다."

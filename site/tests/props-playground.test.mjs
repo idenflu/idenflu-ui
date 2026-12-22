@@ -8,7 +8,7 @@ import {packageRequire,packageRoot,publicAliases,siteRoot} from '../scripts/runt
 import {checkCompleteExamples,checkExampleClasses} from '../scripts/check-complete-examples.mjs';
 import {collectInlineExamples,isCopiedModule} from '../scripts/inline-examples.mjs';
 
-// #131: the Button and Chip props editors copy a standalone module for the values shown.
+// Render each editor's preview alongside the standalone module it offers to copy.
 const {build}=packageRequire('esbuild');
 const {JSDOM}=packageRequire('jsdom');
 const dom=new JSDOM('<!doctype html><html><body></body></html>',{url:'http://localhost/',pretendToBeVisual:true});
@@ -36,26 +36,49 @@ async function load(options) {
 }
 // The copied code runs as an app would, without the stylesheet the shell already loads.
 const copied=code=>load({stdin:{contents:code.replace(/^import '@idenflu\/idf-ui-react\/[^']+\.css';$/gm,''),loader:'tsx',resolveDir:temporary}});
-const buttons=await load({entryPoints:[join(siteRoot,'pages/components/buttons/playground-demo.tsx')]});
-const chips=await load({entryPoints:[join(siteRoot,'pages/components/chips/playground-demo.tsx')]});
-
-const playgrounds={
-  Button:{defaults:buttons.buttonPlaygroundDefaults,controls:buttons.buttonPlaygroundControls,code:buttons.buttonPlaygroundCode,Preview:buttons.ButtonPlaygroundExample,entry:'ButtonExample',combinations:[
-    {},
+const {writePlaygroundSettings,readPlaygroundSettings}=await load({entryPoints:[join(siteRoot,'components/PropsPlayground.tsx')]});
+const pages={
+  buttons:['Button'], chips:['Chip'], 'text-fields':['TextField','TextArea'],
+  select:['Select','MultiSelect'], badge:['Badge'], alert:['Alert'], 'icon-button':['IconButton'],
+  selection:['Checkbox','Radio','Switch'], 'date-picker':['DatePicker','DateRangePicker'],
+  dialog:['Dialog'], drawer:['Drawer'], table:['Table'], 'data-grid':['DataGrid'],
+};
+const combinations={
+  Button:[
     {variant:'outline',color:'danger',size:'sm',disabled:true},
     {variant:'ghost',color:'secondary',size:'lg',loading:true},
     {variant:'outline',size:'sm',disabled:true,loading:true},
-  ]},
-  Chip:{defaults:chips.chipPlaygroundDefaults,controls:chips.chipPlaygroundControls,code:chips.chipPlaygroundCode,Preview:chips.ChipPlaygroundExample,entry:'ChipExample',combinations:[
-    {},
+  ],
+  Chip:[
     {variant:'fill',color:'success',size:'sm',shape:'pill'},
     {mode:'display',disabled:true,color:'warning'},
     {mode:'toggle'},
     {mode:'toggle',variant:'outline',color:'info',size:'lg'},
     {mode:'remove'},
     {mode:'remove',variant:'soft',color:'danger',shape:'pill',disabled:true},
-  ]},
+  ],
+  Badge:[{count:'124',max:'99'},{count:'0',dot:true},{count:'3',dot:true}],
+  Alert:[{icon:'custom'},{icon:'none'}],
+  Checkbox:[{selection:'indeterminate'}],
+  DateRangePicker:[{rangeLayout:'stacked',variant:'fill'}],
+  DataGrid:[{sortable:false},{pagination:false}],
 };
+const playgrounds={};
+for(const [page,names] of Object.entries(pages)) {
+  const demo=await load({entryPoints:[join(siteRoot,'pages/components',page,'playground-demo.tsx')]});
+  for(const name of names) {
+    const prefix=name[0].toLowerCase()+name.slice(1)+'Playground';
+    const defaults=demo[prefix+'Defaults'], controls=demo[prefix+'Controls'];
+    // Exercise a non-default value of every control together, including opt-out flags.
+    const changed=Object.fromEntries(controls.map(({name:key,options})=>[
+      key,options ? options.find(option=>option.value!==defaults[key]).value : !defaults[key],
+    ]));
+    playgrounds[name]={
+      defaults,controls,code:demo[prefix+'Code'],Preview:demo[name+'PlaygroundExample'],entry:name+'Example',
+      combinations:[{},...(combinations[name]??[]),changed],
+    };
+  }
+}
 const cases=Object.entries(playgrounds).flatMap(([name,playground])=>playground.combinations.map((change,index)=>{
   const values={...playground.defaults,...change};
   return {name,playground,values,key:`${name.toLowerCase()}-playground-${index}`,code:playground.code(values)};
@@ -68,18 +91,35 @@ async function mount(element) {
   return {container,async dispose(){await React.act(async()=>root.unmount());container.remove();}};
 }
 const click=async node=>{assert.ok(node);await React.act(async()=>node.click());};
-const markup=container=>container.innerHTML.replace(/«r[\w]+»|:r[\w]+:/g,'id');
+// React allocates different useId values for each root. Preserve each ID's references.
+function markup(container) {
+  const ids=new Map();
+  return container.innerHTML.replace(/«r\w+»|:r\w+:|_r_[\da-z]+_/g,id=>{
+    if(!ids.has(id)) ids.set(id,`id-${ids.size}`);
+    return ids.get(id);
+  });
+}
 
-test('each control uses a public prop or the Chip behavior and starts at the public default',()=>{
+test('each control has a valid default and the original Button and Chip options stay available',()=>{
   assert.deepEqual(playgrounds.Button.controls.map(control=>control.name),['variant','color','size','disabled','loading']);
   assert.deepEqual(playgrounds.Button.defaults,{variant:'default',color:'primary',size:'md',disabled:false,loading:false});
   assert.deepEqual(playgrounds.Chip.controls.map(control=>control.name),['mode','variant','color','size','shape','disabled']);
   assert.deepEqual(playgrounds.Chip.defaults,{mode:'display',variant:'auto',color:'neutral',size:'md',shape:'rounded',disabled:false});
   for(const {controls,defaults} of Object.values(playgrounds)) for(const control of controls) {
     if(control.options) assert.ok(control.options.some(option=>option.value===defaults[control.name]),control.name);
-    else assert.equal(defaults[control.name],false,control.name);
+    else assert.equal(typeof defaults[control.name],'boolean',control.name);
   }
   assert.deepEqual(playgrounds.Chip.controls.find(control=>control.name==='color').options.map(option=>option.value),['neutral','info','primary','secondary','success','warning','danger']);
+});
+
+test('every playground restores only the choices it offers, including explicit false',()=>{
+  for(const {key,values,playground:{defaults,controls}} of cases) {
+    const settings=writePlaygroundSettings({...values,typedText:'private'},controls);
+    assert.deepEqual([...new URLSearchParams(settings).keys()],controls.map(control=>control.name),key);
+    assert.deepEqual(readPlaygroundSettings(settings,controls,defaults),values,key);
+    const invalid=new URLSearchParams(controls.map(({name})=>[name,'unsupported']));
+    assert.deepEqual(readPlaygroundSettings(invalid.toString(),controls,defaults),defaults,key);
+  }
 });
 
 test('copied playground code is a standalone module that typechecks against the public declarations',async()=>{
@@ -91,8 +131,17 @@ test('copied playground code is a standalone module that typechecks against the 
     assert.doesNotMatch(code,/PropsPlayground|site-|\.\.\//,`${key} has no documentation module or class`);
   }
   const examples=Object.fromEntries(cases.map(({key,code})=>[key,code]));
-  assert.equal(checkCompleteExamples(examples),cases.length);
-  assert.equal(checkExampleClasses(examples),cases.length);
+  // Also typecheck every option individually, including branches with conditional imports.
+  for(const [name,{defaults,controls,code}] of Object.entries(playgrounds)) {
+    for(const {name:key,options} of controls) {
+      const values=options ? options.map(option=>option.value) : [!defaults[key]];
+      for(const value of values) if(value!==defaults[key]) {
+        examples[`${name}-${key}-${value}`]=code({...defaults,[key]:value});
+      }
+    }
+  }
+  assert.equal(checkCompleteExamples(examples),Object.keys(examples).length);
+  assert.equal(checkExampleClasses(examples),Object.keys(examples).length);
   // The generator is not read as an inline copied module of the page.
   const inline=await collectInlineExamples();
   assert.deepEqual(Object.keys(inline).filter(file=>/playground-demo\.tsx/.test(file)),[]);

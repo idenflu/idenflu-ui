@@ -24,7 +24,13 @@ Layout 개요에서는 사이드바 워크스페이스 샘플을 별도 화면�
 
 ## 예제 속성 바꾸기
 
-[Buttons](https://idenflu.github.io/idenflu-ui/#/components/buttons?section=button-playground)와 [Chips](https://idenflu.github.io/idenflu-ui/#/components/chips?section=chip-playground)의 **조합 편집기**에서 속성을 바꾸면 미리보기와 React 코드가 함께 바뀝니다. **코드 복사**로 현재 조합과 동작에 필요한 코드를 가져옵니다. **기본값으로 되돌리기**는 이 예제의 속성과 실행 상태를 초기화합니다.
+[Button](https://idenflu.github.io/idenflu-ui/#/components/buttons?section=button-playground), [Chip](https://idenflu.github.io/idenflu-ui/#/components/chips?section=chip-playground), [TextField](https://idenflu.github.io/idenflu-ui/#/components/text-fields?section=text-field-playground), [DataGrid](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-playground) 등 18개 컴포넌트에서 기본 예제 다음에 **조합 편집기**가 있습니다. 속성을 바꾸면 해당 항목 옆에 기본값이 표시되고 미리보기와 React 코드가 함께 바뀝니다.
+
+- **코드 복사**로 선택한 속성과 동작에 필요한 TSX 코드를 가져옵니다.
+- **링크 복사**로 같은 속성 조합을 여는 주소를 공유합니다. 직접 입력한 내용과 클릭 횟수, 미리보기 너비는 링크에 포함되지 않습니다.
+- **기본값으로 되돌리기**는 해당 예제의 속성과 실행 상태를 초기화합니다. 조절한 너비는 **원래 너비로**를 눌러 따로 복원합니다.
+
+[기간 입력 편집기](https://idenflu.github.io/idenflu-ui/#/components/date-picker?section=date-range-picker-playground)에서 날짜를 입력하고 오른쪽 막대를 끌어 보세요. 입력한 날짜를 유지하면서 `rangeLayout`에 따라 한 줄과 두 줄 배치가 어떻게 달라지는지 확인할 수 있습니다.
 
 ## 이 페이지 목차
 

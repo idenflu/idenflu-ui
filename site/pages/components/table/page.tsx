@@ -20,6 +20,7 @@ import { ExampleSource } from "../../../components/ExampleSource";
 import completeExamples from "../../../dist/complete-examples.json";
 import { ProjectStatusChip } from "../../../status-definitions";
 import { APIReference, KeyboardReference } from "./api-reference";
+import { TablePlaygroundDemos } from "./playground-demo";
 
 const visuallyHidden: React.CSSProperties = {
   position: "absolute",
@@ -1074,6 +1075,7 @@ export function TablePage() {
     <ProjectPagesDemo>
       <SectionCode label="테이블과 페이지 예제 코드" code={projectsUsage} />
     </ProjectPagesDemo>
+    <TablePlaygroundDemos />
     <ScrollTableDemo>
       <SectionCode label="스크롤 테이블 예제 코드" code={scrollUsage} />
     </ScrollTableDemo>

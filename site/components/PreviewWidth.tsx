@@ -4,7 +4,6 @@ import { Button, Chip } from "@idenflu/idf-ui-react";
 // Range names only. Their widths are not repeated here: each Grid container reports the range it
 // applies in data-ids-grid-breakpoint, after its root font size and CSS overrides.
 const ranges = ["xs", "sm", "md", "lg", "xl"] as const;
-const minimumWidth = 160;
 
 type Reading = { width: number; breakpoint: string; columns: number; rem: number };
 
@@ -22,16 +21,23 @@ const sameReading = (a: Reading | null, b: Reading | null) =>
   a === b || (!!a && !!b && a.width === b.width && a.breakpoint === b.breakpoint && a.columns === b.columns && a.rem === b.rem);
 
 /**
- * Documentation-only frame that resizes an example by pointer or keyboard and reports what the
- * first Grid container inside it measured. The example's own code stays unchanged, so copied
- * code never includes this tool. Resizing only changes the frame's width: fields keep their
+ * Documentation-only frame that resizes an example by pointer or keyboard and shows the width it
+ * gives the example. When the example has a Grid container, it also reports what the first one
+ * measured; without one it names no range. The example's own code stays unchanged, so copied code
+ * never includes this tool. Resizing only changes the frame's width: fields keep their
  * values and the focused element keeps focus.
  */
-export function PreviewWidth({ label, limit, children }: {
+export function PreviewWidth({ label, limit, minWidth = 160, region, className, areaClassName, children }: {
   /** Names the resize handle, such as "Grid 예제 너비". */
   label: string;
   /** The max width the example applies to its Grid, such as "640px" or "100%". */
   limit?: string;
+  /** Stop dragging before fixed-width controls in the example would overflow. */
+  minWidth?: number;
+  /** Names the example's area as a region. The width tools stay outside it. */
+  region?: string;
+  className?: string;
+  areaClassName?: string;
   children: React.ReactNode;
 }) {
   const stage = React.useRef<HTMLDivElement>(null);
@@ -46,14 +52,15 @@ export function PreviewWidth({ label, limit, children }: {
   const [areaWidth, setAreaWidth] = React.useState(0);
   const [reading, setReading] = React.useState<Reading | null>(null);
 
-  React.useEffect(() => {
+  // Before paint, so the first frame already shows the measured width.
+  React.useLayoutEffect(() => {
     const frame = stage.current, box = area.current, bar = handle.current, rem = unit.current;
     const view = frame?.ownerDocument.defaultView;
     if (!frame || !box || !bar || !rem || !view?.ResizeObserver) return;
     let observed: HTMLElement | null = null;
     const sizes = new view.ResizeObserver(() => update());
     const update = () => {
-      setAvailable(Math.max(minimumWidth, Math.floor(contentWidth(frame) - bar.offsetWidth)));
+      setAvailable(Math.max(0, Math.round(contentWidth(frame) - bar.offsetWidth)));
       setAreaWidth(box.getBoundingClientRect().width);
       const grid = box.querySelector<HTMLElement>("[data-ids-grid-breakpoint]");
       if (grid !== observed) {
@@ -80,6 +87,7 @@ export function PreviewWidth({ label, limit, children }: {
     return () => { sizes.disconnect(); changes.disconnect(); };
   }, []);
 
+  const minimumWidth = Math.min(minWidth, available);
   const resize = (next: number) => setWidth(Math.round(Math.min(available, Math.max(minimumWidth, next))));
   // The width on screen: a requested width larger than the space is shown narrower.
   const shown = Math.round(areaWidth);
@@ -101,37 +109,41 @@ export function PreviewWidth({ label, limit, children }: {
 
   const limitPx = limit?.endsWith("px") ? parseFloat(limit) : null;
   const narrower = reading != null && limitPx != null && reading.width + 0.5 < limitPx;
-  const status = reading
-    ? `Grid 콘텐츠 ${px(reading.width)} · ${reading.breakpoint} 구간 · ${reading.columns}열`
-    : "Grid를 찾는 중입니다.";
+  const valueText = [
+    `영역 ${px(shown)}`,
+    ...(reading ? [`Grid 콘텐츠 ${px(reading.width)}`, `${reading.breakpoint} 구간`, `${reading.columns}열`] : []),
+  ].join(" · ");
 
   return (
-    <div className="preview-width" data-preview-width={reading ? reading.width : undefined} data-preview-breakpoint={reading?.breakpoint}>
+    <div className={["preview-width", className].filter(Boolean).join(" ")} data-preview-width={reading ? reading.width : undefined} data-preview-breakpoint={reading?.breakpoint}>
       <div className="preview-width-bar">
-        <div className="preview-width-reading">
-          <p className="preview-width-summary">
-            <span>Grid 콘텐츠 <strong>{reading ? px(reading.width) : "-"}</strong></span>
-            <span>{reading ? `${reading.columns}열` : ""}</span>
-            <span>루트 글꼴 {reading ? px(reading.rem) : "-"}</span>
-            {limit && <span>최대 너비 {limitPx == null ? "제한 없음" : px(limitPx)}{narrower ? " · 가용 공간이 더 좁아 실제 너비로 배치" : ""}</span>}
-          </p>
-          <ol className="preview-width-ranges" aria-label="Grid 구간">
-            {ranges.map((range) => (
-              <li key={range} aria-current={reading?.breakpoint === range ? "true" : undefined}>
-                <Chip size="sm" color={reading?.breakpoint === range ? "primary" : "neutral"} variant={reading?.breakpoint === range ? "fill" : "outline"}>
-                  {range}{reading?.breakpoint === range ? " · 적용 중" : ""}
-                </Chip>
-              </li>
-            ))}
-          </ol>
-        </div>
+        {reading && (
+          <div className="preview-width-reading">
+            <p className="preview-width-summary">
+              <span>Grid 콘텐츠 <strong>{px(reading.width)}</strong></span>
+              <span>{reading.columns}열</span>
+              <span>루트 글꼴 {px(reading.rem)}</span>
+              {limit && <span>최대 너비 {limitPx == null ? "제한 없음" : px(limitPx)}{narrower ? " · 가용 공간이 더 좁아 실제 너비로 배치" : ""}</span>}
+            </p>
+            <ol className="preview-width-ranges" aria-label="Grid 구간">
+              {ranges.map((range) => (
+                <li key={range} aria-current={reading.breakpoint === range ? "true" : undefined}>
+                  <Chip size="sm" color={reading.breakpoint === range ? "primary" : "neutral"} variant={reading.breakpoint === range ? "fill" : "outline"}>
+                    {range}{reading.breakpoint === range ? " · 적용 중" : ""}
+                  </Chip>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
         <div className="preview-width-actions">
           <span className="preview-width-size">영역 {px(shown)}{width == null ? " · 원래 너비" : ""}</span>
           <Button size="sm" variant="outline" onClick={() => setWidth(null)}>원래 너비로</Button>
         </div>
       </div>
       <div ref={stage} className="preview-width-stage">
-        <div ref={area} id={areaId} className="preview-width-area" data-resized={width == null ? undefined : ""}
+        <div ref={area} id={areaId} role={region ? "region" : undefined} aria-label={region}
+          className={["preview-width-area", areaClassName].filter(Boolean).join(" ")} data-resized={width == null ? undefined : ""}
           style={width == null ? undefined : { width: `${width}px` }}>
           {children}
         </div>
@@ -145,7 +157,7 @@ export function PreviewWidth({ label, limit, children }: {
           aria-valuemin={minimumWidth}
           aria-valuemax={available}
           aria-valuenow={shown}
-          aria-valuetext={`영역 ${px(shown)} · ${status}`}
+          aria-valuetext={valueText}
           className="preview-width-handle"
           onKeyDown={onKeyDown}
           onPointerDown={(event) => {

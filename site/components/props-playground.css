@@ -13,16 +13,37 @@
   color: var(--text);
 }
 
+.site-playground-canvas {
+  grid-template-rows: auto 1fr;
+  gap: 0;
+
+  & .preview-width-bar {
+    border: 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  /* The padding is outside the area, so the component gets the width shown. */
+  & .preview-width-stage {
+    padding: var(--space-06) var(--space-02) var(--space-06) var(--space-06);
+  }
+}
+
 /* The component keeps its own size; the area only centers it. */
 .site-playground-preview {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  align-content: center;
   justify-content: center;
   gap: var(--space-03);
-  min-width: 0;
   min-height: 160px;
-  padding: var(--space-06);
+  overflow-wrap: anywhere;
+
+  /* Native dialogs get their width and viewport gutters from Dialog and Drawer. */
+  & > :not(dialog) {
+    min-width: 0;
+    max-width: 100%;
+  }
 }
 
 .site-playground-controls {
@@ -37,8 +58,51 @@
 
 .site-playground-choice {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-02);
-  justify-items: start;
+  min-width: 0;
+}
+
+/* Name and change mark share a line and wrap when the names are long. */
+.site-playground-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-01) var(--space-03);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The words carry the meaning; the color only repeats it. */
+.site-playground-changed {
+  min-width: 0;
+  color: var(--text-accent);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-caption);
+}
+
+/* Long option names wrap to another line instead of leaving the panel. */
+.site-playground-choice .idsSegmented-root {
+  display: flex;
+  flex-wrap: wrap;
+  height: auto;
+  min-height: var(--control-height);
+  row-gap: 2px;
+}
+
+.site-playground-choice .idsSegmented-item {
+  flex: 1 1 auto;
+  max-width: 100%;
+  height: auto;
+  min-height: calc(var(--control-height) - 6px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.site-playground-select {
+  width: 100%;
   min-width: 0;
 }
 
@@ -65,6 +129,10 @@
 @media (max-width: 720px) {
   .site-playground-workspace {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .site-playground-canvas .preview-width-stage {
+    padding: var(--space-04) 0 var(--space-04) var(--space-03);
   }
 
   .site-playground-controls {

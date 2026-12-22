@@ -3,6 +3,7 @@ import * as React from 'react';
 import { Table, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, Alert, Button, CodeBlock, DatePicker, Dialog, DialogTitle, DialogContent, DialogActions, Drawer, DrawerTitle, DrawerContent, DrawerActions, Icon, Select, Switch, TextArea, TextField, type DrawerSide, type DrawerSize } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
 import { APIReference, KeyboardReference } from "./api-reference";
+import { DrawerPlaygroundDemos } from "./playground-demo";
 
 const sides = [{value:'right', label:'오른쪽'}, {value:'left', label:'왼쪽'}, {value:'top', label:'위쪽'}, {value:'bottom', label:'아래쪽'}] as const;
 const sizes = [{value:'sm', label:'SM · 320px'}, {value:'md', label:'MD · 480px'}, {value:'lg', label:'LG · 640px'}, {value:560, label:'사용자 지정 · 560px'}, {value:'full', label:'전체 화면'}] as const;
@@ -86,7 +87,7 @@ function LongContentDrawer() {
 }
 
 export function DrawerDemos() {
-  return <><SettingsDrawer /><PlacementDrawer /><LongContentDrawer />
+  return <><SettingsDrawer /><DrawerPlaygroundDemos /><PlacementDrawer /><LongContentDrawer />
     <Section title="사용 기준" description="열기·닫기는 open과 onOpenChange로 제어합니다. 제목과 설명을 접근성 속성으로 연결하고, 본문 폼과 하단 제출 버튼은 form 속성으로 연결합니다.">
       <ul>
         <li>목록이나 화면의 맥락을 유지하면서 상세 정보를 보거나 여러 항목을 편집할 때 Drawer를 사용합니다.</li>

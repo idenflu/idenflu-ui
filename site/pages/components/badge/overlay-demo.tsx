@@ -9,6 +9,7 @@ import {
 import { BellIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { ExampleSource } from "../../../components/ExampleSource";
+import { BadgePlaygroundDemos } from "./playground-demo";
 
 export function BadgeOverlayDemos() {
   const [unread, setUnread] = React.useState(true);
@@ -51,6 +52,7 @@ export function BadgeOverlayDemos() {
         </p>
         <ExampleSource id="doc-components-badge-section-9" code={usage} />
       </Section>
+      <BadgePlaygroundDemos />
       <Section
         id="badge-count"
         title="점, 숫자, 최대값"
