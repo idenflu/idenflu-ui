@@ -3,7 +3,9 @@ import * as React from "react";
 import { Button, CodeBlock, Icon, Tabs, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { DetailRows } from "../detail-rows";
+import sources from "../../../dist/demo-sources.json";
 import { APIReference, KeyboardReference } from "./api-reference";
+import { ConfirmCloseTabsExample } from "./confirm-close.example";
 
 export function TabsDemos() {
   const [opened, setOpened] = React.useState(["home", "projects", "draft"]);
@@ -329,6 +331,26 @@ export function TabsDemos() {
           copy
           aria-label="닫을 수 있는 탭 예제 코드"
           code={closableUsage}
+        />
+      </Section>
+      <Section
+        id="tabs-confirm-close"
+        numbered={false}
+        title="닫기 전에 저장하지 않은 내용 확인"
+        description="메모를 입력하고 × 버튼을 누르거나, 탭에 포커스를 두고 Delete 키를 눌러 닫아 보세요. 계속 작성이나 Escape는 입력과 선택한 탭을 유지합니다. 저장하지 않고 닫기로 선택한 탭을 닫으면 인접한 탭으로 이동하고, 선택하지 않은 탭을 닫으면 현재 선택을 유지합니다. 내용이 없는 탭은 바로 닫습니다."
+      >
+        <ConfirmCloseTabsExample />
+        <p className="site-caption">
+          onClose는 닫기 요청입니다. 확인창을 여는 동안 items를 그대로 두고,
+          사용자가 확정하면 탭을 제거하세요. 인접 탭 선택은 onValueChange로
+          전달되므로 직접 계산하지 않아도 됩니다.
+        </p>
+        <CodeBlock
+          language="tsx"
+          copy
+          maxHeight={320}
+          aria-label="탭 닫기 확인 예제 코드"
+          code={sources["tabs/confirm-close"]}
         />
       </Section>
       <Section
