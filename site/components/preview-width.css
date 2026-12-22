@@ -1,0 +1,101 @@
+/* Documentation-only width frame for responsive examples. See PreviewWidth.tsx. */
+.preview-width {
+  display: grid;
+  gap: var(--space-03);
+  min-width: 0;
+}
+.preview-width-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-03) var(--space-04);
+  min-width: 0;
+  padding: var(--space-03);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+}
+.preview-width-reading {
+  display: grid;
+  gap: var(--space-02);
+  min-width: 0;
+}
+.preview-width-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-01) var(--space-04);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.preview-width-ranges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-01);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.preview-width-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-02) var(--space-03);
+  min-width: 0;
+}
+.preview-width-size {
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+/* The frame adds no padding or border, so the example gets exactly the width shown. */
+.preview-width-stage {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+/* Children keep the spacing they had as direct items of the section content. */
+.preview-width-area {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: var(--space-04);
+  min-width: 0;
+}
+.preview-width-area[data-resized] {
+  flex: 0 1 auto;
+}
+.preview-width-handle {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  /* Width and border only: the frame subtracts the handle's box from the space it offers. */
+  width: max(24px, var(--space-06));
+  border-inline-start: 1px dashed var(--border-strong);
+  cursor: col-resize;
+  touch-action: none;
+
+  &::before {
+    content: "";
+    width: 4px;
+    height: var(--space-08);
+    border-radius: 2px;
+    background: var(--text-secondary);
+  }
+  &:hover::before {
+    background: var(--primary);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+.preview-width-unit {
+  position: absolute;
+  width: 1rem;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}

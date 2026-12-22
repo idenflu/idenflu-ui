@@ -34,6 +34,12 @@ Layout 개요에서는 사이드바 워크스페이스 샘플을 별도 화면�
 
 문서를 연 뒤 처음 Tab을 누르면 왼쪽 위에 **본문 바로가기**가 나타나며 Enter로 본문에 이동합니다.
 
+## 예제 너비와 분기점 확인하기
+
+[Grid의 열 배치](https://idenflu.github.io/idenflu-ui/#/components/grid?section=grid-container-columns)와 [FilterBar의 필드가 많은 조회](https://idenflu.github.io/idenflu-ui/#/components/filter-bar?section=filter-bar-many)에서 오른쪽 막대를 끌면 영역 너비가 바뀝니다. 막대에 포커스를 두고 방향키를 누르면 1px씩, Shift와 함께 누르면 10px씩 조절합니다. **원래 너비로**를 누르면 입력값을 유지한 채 가용 너비로 돌아갑니다.
+
+**Grid 콘텐츠**는 첫 Grid의 안쪽 여백과 테두리를 뺀 실제 너비입니다. 최대 너비를 640px로 골라도 가용 공간이 360px이면 360px를 기준으로 배치합니다. **적용 중** 표시는 루트 글꼴 크기와 [분기점 설정](https://idenflu.github.io/idenflu-ui/#/customization?section=customization-grid)을 반영합니다.
+
 ## 넓게 보기
 
 Data grid 문서의 넓은 예제는 **넓게 보기**로 목차를 그대로 둔 채 예제만 화면 너비로 펼칠 수 있습니다. 닫기 또는 Esc를 누르면 검색어·정렬·선택과 가로 스크롤 위치를 유지한 채 원래 위치로 돌아옵니다. 사이드바가 없는 900px 이하에서는 예제가 이미 본문 너비를 채우므로 버튼을 표시하지 않습니다.

@@ -13,6 +13,7 @@ export const documentStyles = [
   '../components/code-example.css',
   '../components/expandable-example.css',
   '../components/props-playground.css',
+  '../components/preview-width.css',
 ];
 
 export const componentStyleFiles = ['styles.css'];

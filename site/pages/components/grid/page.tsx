@@ -1,6 +1,7 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from 'react';
 import { Alert, Box, Chip, Button, Card, CardTitle, CardDescription, CodeBlock, Grid, Icon, Progress, Select, TextArea, TextField } from '@idenflu/idf-ui-react';
+import { PreviewWidth } from '../../../components/PreviewWidth';
 import { Section } from '../../../components/Section';
 import { APIReference } from './api-reference';
 
@@ -39,21 +40,24 @@ function ContainerCell({children}: {children: React.ReactNode}) {
 
 function ContainerColumnsGrid() {
   const [width, setWidth] = React.useState('100%');
-  return <Section id="grid-container-columns" title="Grid 너비에 따른 열 수" description="최대 너비를 바꿔 균등 배치와 비율 배치를 비교하세요. 두 예제 모두 테두리와 안쪽 여백을 뺀 Grid의 콘텐츠 너비를 사용합니다. 루트 글꼴이 16px일 때 26rem은 416px, 40rem은 640px입니다.">
+  return <Section id="grid-container-columns" title="Grid 너비에 따른 열 수" description="최대 너비를 바꿔 균등 배치와 비율 배치를 비교하세요. 두 예제 모두 테두리와 안쪽 여백을 뺀 Grid의 콘텐츠 너비를 사용합니다. 루트 글꼴이 16px일 때 26rem은 416px, 40rem은 640px입니다. 예제 오른쪽의 조절 막대를 끌거나 방향키로 영역 너비를 바꾸면 실제 콘텐츠 너비와 적용 구간이 표시됩니다.">
     <Box maxWidth={280}><Select label="Grid 최대 너비" value={width} onValueChange={setWidth} options={containerWidths} /></Box>
-    <h3 className="site-example-title">균등 배치 · 1열, 2열, 3열</h3>
-    <Grid container id="grid-container-own" columns={{xs:1, sm:2, md:3}} gap="space-03" maxWidth={width}>
-      {containerCells.map(label => <ContainerCell key={label}>{label}</ContainerCell>)}
-      <Grid size={2}><ContainerCell>기간</ContainerCell></Grid>
-    </Grid>
-    <p className="site-caption">일반 자식은 한 칸씩 채웁니다. 기간은 <code>{'size={2}'}</code>로 두 칸을 차지하고 1열에서는 한 칸으로 줄어듭니다.</p>
-    <h3 className="site-example-title">기본 12열 · 6칸, 3칸, 3칸</h3>
-    <Grid container id="grid-ratio" gap="space-03" maxWidth={width}>
-      <Grid size={{xs:12, md:6}}><ContainerCell>프로젝트명</ContainerCell></Grid>
-      <Grid size={{xs:12, md:3}}><ContainerCell>담당 팀</ContainerCell></Grid>
-      <Grid size={{xs:12, md:3}}><ContainerCell>상태</ContainerCell></Grid>
-    </Grid>
-    <p className="site-caption">기본 12열에서는 40rem부터 세 항목이 한 줄에 놓입니다. 그보다 좁으면 각 항목이 한 줄씩 차지합니다. 문서 영역이 최대 너비보다 좁으면 실제 영역의 너비를 따릅니다.</p>
+    {/* Documentation-only: the frame and its readout are not part of the copied code. */}
+    <PreviewWidth label="Grid 예제 너비" limit={width}>
+      <h3 className="site-example-title">균등 배치 · 1열, 2열, 3열</h3>
+      <Grid container id="grid-container-own" columns={{xs:1, sm:2, md:3}} gap="space-03" maxWidth={width}>
+        {containerCells.map(label => <ContainerCell key={label}>{label}</ContainerCell>)}
+        <Grid size={2}><ContainerCell>기간</ContainerCell></Grid>
+      </Grid>
+      <p className="site-caption">일반 자식은 한 칸씩 채웁니다. 기간은 <code>{'size={2}'}</code>로 두 칸을 차지하고 1열에서는 한 칸으로 줄어듭니다.</p>
+      <h3 className="site-example-title">기본 12열 · 6칸, 3칸, 3칸</h3>
+      <Grid container id="grid-ratio" gap="space-03" maxWidth={width}>
+        <Grid size={{xs:12, md:6}}><ContainerCell>프로젝트명</ContainerCell></Grid>
+        <Grid size={{xs:12, md:3}}><ContainerCell>담당 팀</ContainerCell></Grid>
+        <Grid size={{xs:12, md:3}}><ContainerCell>상태</ContainerCell></Grid>
+      </Grid>
+      <p className="site-caption">기본 12열에서는 40rem부터 세 항목이 한 줄에 놓입니다. 그보다 좁으면 각 항목이 한 줄씩 차지합니다. 문서 영역이 최대 너비보다 좁으면 실제 영역의 너비를 따릅니다.</p>
+    </PreviewWidth>
     <CodeBlock code={containerCode} language="tsx" copy aria-label="Grid 너비에 따른 열 수 코드" />
   </Section>;
 }
