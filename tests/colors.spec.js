@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { packageStyleLinks } = require('./package-styles.cjs');
+const { C, h, renderToStaticMarkup } = require('./fixtures/package-style-cases.cjs');
 
 const storageKey = 'idenflu-ui-preferences-v1';
 const palette = [
@@ -284,19 +285,16 @@ test('low text contrast is announced and clears when the edited foreground is re
 
 
 test('danger text consumers and inverse spinners retain contrast after a bright primary edit', async ({ page }) => {
+  const spinners = ['ring','dual','dots','bars'].map(variant =>
+    renderToStaticMarkup(h(C.Spinner, {variant, size:'sm', color:'inverse', 'data-kind':variant}))).join('');
   for (const theme of ['라이트', '다크']) {
     await selectTheme(page, theme);
     await changeHex(page, 'Control Primary', '#ffeb3b');
     await changeHex(page, 'Danger', '#f2a3a7');
-    const samples = await page.evaluate(async (packageStyleLinks) => {
+    const samples = await page.evaluate(async ({packageStyleLinks, spinners}) => {
       const frame = document.createElement('iframe');
       const loaded = new Promise(resolve => frame.addEventListener('load', resolve, {once:true}));
       const theme = document.documentElement.dataset.theme;
-      const marks = '<span class="idsSpinner-mark"></span>'.repeat(3);
-      const spinners = `
-        <span data-kind="ring" class="idsSpinner-root idsSpinner-sm idsSpinner-inverse idsSpinner-ring"></span>
-        <span data-kind="dots" class="idsSpinner-root idsSpinner-sm idsSpinner-inverse idsSpinner-dots">${marks}</span>
-        <span data-kind="bars" class="idsSpinner-root idsSpinner-sm idsSpinner-inverse idsSpinner-bars">${marks}</span>`;
       frame.srcdoc = `<html data-theme="${theme}"><head>${packageStyleLinks}<style>${window.IdenfluPreferences.cssText()} * { animation:none !important; transition:none !important; }</style></head><body>
         <div id="canvas" style="background:var(--canvas)"><span id="badge" class="idsBadge-root idsBadge-danger idsBadge-default">오류</span><span id="fill" class="idsBadge-root idsBadge-danger idsBadge-fill">오류</span><p id="field" class="idsField-helper idsField-error">필수 항목</p></div>
         <div id="inverse" style="background:var(--surface-inverse)">${spinners}</div>
@@ -315,13 +313,14 @@ test('danger text consumers and inverse spinners retain contrast after a bright 
         const stage = doc.getElementById(container), background = style(stage).backgroundColor;
         for (const spinner of stage.querySelectorAll('[data-kind]')) {
           const kind = spinner.dataset.kind;
-          const foreground = kind === 'ring' ? style(spinner).borderTopColor : style(spinner.firstElementChild).backgroundColor;
+          const arc = spinner.querySelector('.idsSpinner-arc');
+          const foreground = arc ? style(arc).stroke : style(spinner.firstElementChild).backgroundColor;
           result.push({name:`${container} ${kind}`,kind:'spinner',foreground,background});
         }
       }
       frame.remove();
       return result;
-    }, packageStyleLinks);
+    }, {packageStyleLinks, spinners});
     expect(samples.find(sample => sample.name === 'button ring').background).toBe(rgb('#ffeb3b'));
     // The chosen status color stays exact while its text consumers use the corrected --danger-text.
     expect(await tokenValue(page, '--danger')).toBe('#f2a3a7');

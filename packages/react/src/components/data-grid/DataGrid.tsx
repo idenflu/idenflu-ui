@@ -7,7 +7,7 @@ import { IconButton } from '../icon-button/IconButton';
 import { Checkbox } from '../selection';
 import { Icon } from '../icon/Icon';
 import { Pagination } from '../pagination/Pagination';
-import { Spinner } from '../spinner/Spinner';
+import { DecorativeRing } from '../spinner/SpinnerRing';
 import { Table, TableContainer, TableHeader, TableRow, TableHeaderCell, TableCell } from '../table/Table';
 import { TextField } from '../text-field/TextField';
 import { Popover } from '../popover/Popover';
@@ -645,7 +645,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
         }} onBlurCapture={event => {
           if (!event.relatedTarget || !event.currentTarget.contains(event.relatedTarget as Node)) setFocusedRowId(null);
         }} emptyContent={blocked || !count ? <TableRow key="state" aria-rowindex={virtualEnabled ? headerRows + 1 : undefined}><TableCell className="idsDataGrid-stateCell" colSpan={Math.max(1, visibleColumns.length + (selectable ? 1 : 0))}>
-          <div className="idsDataGrid-state" style={{width:viewportWidth ?? '100%'}}>{loading ? <><Spinner aria-hidden="true" /><p>{text.loading}</p></> : hasError ? <><p>{error}</p>{onRetry && <Button variant="outline" onClick={onRetry}>{text.retry}</Button>}</> : rows.length && (needle || activeFilters) ? <><Icon name="search" /><strong>{text.noResults}</strong><p>{text.noResultsHint}</p><Button variant="outline" onClick={event => { focusAfterReset(event.currentTarget); setQuery(''); setFilters({}); resetPageFor('', sorting, {}); }}>{text.resetConditions}</Button></> : <><Icon name="grid" /><p>{emptyMessage}</p></>}</div>
+          <div className="idsDataGrid-state" style={{width:viewportWidth ?? '100%'}}>{loading ? <><DecorativeRing /><p>{text.loading}</p></> : hasError ? <><p>{error}</p>{onRetry && <Button variant="outline" onClick={onRetry}>{text.retry}</Button>}</> : rows.length && (needle || activeFilters) ? <><Icon name="search" /><strong>{text.noResults}</strong><p>{text.noResultsHint}</p><Button variant="outline" onClick={event => { focusAfterReset(event.currentTarget); setQuery(''); setFilters({}); resetPageFor('', sorting, {}); }}>{text.resetConditions}</Button></> : <><Icon name="grid" /><p>{emptyMessage}</p></>}</div>
         </TableCell></TableRow> : undefined} />
       </Table>
     </TableContainer>

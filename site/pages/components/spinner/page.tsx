@@ -2,6 +2,7 @@ import { ExampleSource } from "../../../components/ExampleSource";
 import { Grid, Button, CodeBlock, Spinner } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
+import { SpinnerPlaygroundDemos } from "./playground-demo";
 
 export function SpinnerDemos() {
   return (
@@ -17,15 +18,15 @@ export function SpinnerDemos() {
               {
                 kind: "ring",
                 title: "기본 링",
-                description: "일반적인 로딩 상태",
+                description: "길이가 변하는 회전 호",
               },
               {
                 kind: "dual",
                 title: "듀얼 링",
-                description: "간결한 회전 표시",
+                description: "서로를 따라가는 두 호",
               },
-              { kind: "dots", title: "도트", description: "짧은 대기 상태" },
-              { kind: "bars", title: "막대", description: "인라인 로딩 상태" },
+              { kind: "dots", title: "도트", description: "차례로 커지는 세 점" },
+              { kind: "bars", title: "막대", description: "물결처럼 움직이는 막대" },
             ] as const
           ).map((item) => (
             <div
@@ -42,10 +43,11 @@ export function SpinnerDemos() {
         </div>
         <CodeBlock code={variantCode} language="tsx" copy aria-label="스피너 모양 코드" />
       </Section>
-      <Section id="spinner-sizes" title="사이즈" description="주변 요소의 크기에 맞춰 선택합니다.">
+      <SpinnerPlaygroundDemos />
+      <Section id="spinner-sizes" title="사이즈" description="버튼 안에는 sm, 넓은 영역에는 lg나 xl을 사용합니다. 도트와 막대의 너비는 높이보다 8px 더 깁니다.">
         <Grid
           container
-          columns={{ xs: 1, md: 3 }}
+          columns={{ xs: 1, sm: 2, md: 4 }}
           gap={24}
           alignItems="start"
           className="site-size-grid"
@@ -55,6 +57,7 @@ export function SpinnerDemos() {
               { size: "sm", label: "SM", dimension: "16px" },
               { size: "md", label: "MD", dimension: "24px" },
               { size: "lg", label: "LG", dimension: "32px" },
+              { size: "xl", label: "XL", dimension: "48px" },
             ] as const
           ).map((item) => (
             <div key={item.size} className="site-example">
@@ -88,6 +91,13 @@ export function SpinnerDemos() {
               동기화 중
             </div>
           </div>
+          <div className="site-example site-stack">
+            <h3 className="site-example-title">Inherit</h3>
+            <div className="site-row site-caption" role="status">
+              <Spinner size="sm" color="inherit" variant="dual" aria-hidden="true" />
+              주문 조회 중
+            </div>
+          </div>
           <div className="site-example site-stack site-inverse">
             <h3 className="site-example-title">Inverse</h3>
             <div className="site-row" role="status">
@@ -97,12 +107,8 @@ export function SpinnerDemos() {
           </div>
         </div>
         <div className="spinner-button-examples">
-          <Button variant="outline" disabled>
-            <Spinner size="sm" color="neutral" aria-hidden="true" /> 불러오는 중
-          </Button>
-          <Button disabled>
-            <Spinner size="sm" color="neutral" variant="bars" aria-hidden="true" /> 저장 중
-          </Button>
+          <Button variant="outline" loading>조회</Button>
+          <Button loading>저장</Button>
         </div>
         <ExampleSource id="doc-components-spinner-section-6" code={usage} />
       </Section>
@@ -113,6 +119,8 @@ export function SpinnerDemos() {
       >
         <ul className="site-stack">
           <li>진행률을 알 수 있는 작업은 Progress, 불러올 콘텐츠의 배치를 미리 보여 줄 수 있으면 Skeleton을 사용합니다.</li>
+          <li>짧은 조회에서 깜빡임을 줄이려면 delay를 200ms 정도로 지정합니다. 대기 중에도 스피너의 자리는 유지됩니다.</li>
+          <li>기기의 동작 줄이기 설정을 켜면 모양이 멈춥니다. 어떤 작업이 진행 중인지 문구를 함께 표시합니다.</li>
           <li>버튼을 눌러 시작한 작업에는 Button의 loading을 사용할 수 있습니다. 처리 중에는 버튼을 비활성화하고 스피너를 표시하며, 끝나면 버튼에 포커스를 돌려줍니다.</li>
           <li>Spinner는 status 역할입니다. 옆에 작업 문구를 함께 표시하면 Spinner에 aria-hidden을 지정하고 문구를 감싼 요소에 role="status"를 둡니다.</li>
         </ul>
@@ -133,7 +141,8 @@ const sizeCode = `import { Spinner } from "@idenflu/idf-ui-react";
 
 <Spinner size="sm" label="SM 로딩 중" />
 <Spinner size="md" label="MD 로딩 중" />
-<Spinner size="lg" label="LG 로딩 중" />`;
+<Spinner size="lg" label="LG 로딩 중" />
+<Spinner size="xl" label="XL 로딩 중" />`;
 
 export const usage = `import { Box, Button, Spinner } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
@@ -148,6 +157,10 @@ export function SpinnerExample() {
       <Spinner size="sm" color="neutral" variant="ring" aria-hidden="true" />
       동기화 중
     </Box>
+    <Box display="flex" alignItems="center" gap="var(--space-02)" color="var(--text-secondary)" role="status">
+      <Spinner size="sm" color="inherit" variant="dual" aria-hidden="true" />
+      주문 조회 중
+    </Box>
     <Box
       display="flex"
       alignItems="center"
@@ -161,12 +174,8 @@ export function SpinnerExample() {
       불러오는 중
     </Box>
     <Box display="flex" flexWrap="wrap" gap="var(--space-02)">
-      <Button variant="outline" disabled>
-        <Spinner size="sm" color="neutral" aria-hidden="true" /> 불러오는 중
-      </Button>
-      <Button disabled>
-        <Spinner size="sm" color="neutral" variant="bars" aria-hidden="true" /> 저장 중
-      </Button>
+      <Button variant="outline" loading>조회</Button>
+      <Button loading>저장</Button>
     </Box>
   </Box>;
 }`;

@@ -197,7 +197,7 @@ test('Button tokens set the default, hover, pressed and outline colors without r
       const style = element => getComputedStyle(element);
       return {
         background:style(node).backgroundColor, label:style(node).color,
-        ring:style(node.querySelector('.idsSpinner-ring')).borderTopColor,
+        ring:style(node.querySelector('.idsSpinner-ring .idsSpinner-arc')).stroke,
         bars:style(node.querySelector('.idsSpinner-bars > .idsSpinner-mark')).backgroundColor,
         badge:style(node.querySelector('.idsBadge-root')).color,
       };

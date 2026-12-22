@@ -255,7 +255,3 @@
 .idsButton-loadingLabel {
   opacity: 0;
 }
-
-.idsButton-spinner {
-  --spinner-duration: 1200ms;
-}

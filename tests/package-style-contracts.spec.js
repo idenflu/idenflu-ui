@@ -93,18 +93,16 @@ test('split styles preserve type defaults, theme tokens and forced-color overrid
   await expect(button).toHaveCSS('outline-color', system.highlight);
 
   const spinners = await page.locator('.idsSpinner-root').evaluateAll(elements => elements.map(element => {
-    const style = getComputedStyle(element);
     return {
       variant:[...element.classList].find(name => /^idsSpinner-(ring|dual|dots|bars)$/.test(name)),
-      borders:[style.borderTopColor, style.borderRightColor, style.borderBottomColor, style.borderLeftColor],
+      strokes:[...element.querySelectorAll('circle')].map(circle => getComputedStyle(circle).stroke),
       marks:[...element.querySelectorAll('.idsSpinner-mark')].map(mark => getComputedStyle(mark).backgroundColor),
     };
   }));
-  const transparent = 'rgba(0, 0, 0, 0)';
   expect(spinners).toEqual([
-    {variant:'idsSpinner-ring', borders:[system.text, system.gray, system.gray, system.gray], marks:[]},
-    {variant:'idsSpinner-dual', borders:[system.text, transparent, system.text, transparent], marks:[]},
-    ...['dots', 'bars'].map(variant => ({variant:`idsSpinner-${variant}`, borders:expect.any(Array), marks:Array(3).fill(system.text)})),
+    {variant:'idsSpinner-ring', strokes:[system.gray, system.text], marks:[]},
+    {variant:'idsSpinner-dual', strokes:[system.text, system.text], marks:[]},
+    ...['dots', 'bars'].map(variant => ({variant:`idsSpinner-${variant}`, strokes:[], marks:Array(3).fill(system.text)})),
   ]);
 });
 
@@ -2332,17 +2330,16 @@ test('disabled Select variants match TextField appearance', {tag:['@theme','@mob
   expect(visibleBadge.width).toBeCloseTo(measuredBadge.width);
 });
 
-test('all Spinner kinds respect small, medium and large sizes', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+test('all Spinner shapes fit their size from sm through xl', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const kinds=['ring','dual','dots','bars'];
-  const markup=renderToStaticMarkup(h(React.Fragment,null,...kinds.flatMap(kind=>['sm','md','lg'].map(size=>
+  const markup=renderToStaticMarkup(h(React.Fragment,null,...kinds.flatMap(kind=>['sm','md','lg','xl'].map(size=>
     h('div',{'data-kind':kind,'data-spinner-size':size,key:`${kind}-${size}`},h(C.Spinner,{variant:kind,size}))
   ))));
   await mount(page,testInfo,markup);
   for(const kind of kinds) {
     const sizes=await page.locator(`[data-kind="${kind}"] > span`).evaluateAll(elements=>elements.map(element=>({width:element.getBoundingClientRect().width,height:element.getBoundingClientRect().height,overflow:element.scrollWidth>element.clientWidth})));
-    expect(sizes[0].width,kind).toBeLessThan(sizes[1].width);
-    expect(sizes[1].width,kind).toBeLessThan(sizes[2].width);
-    expect(sizes.every(size=>!size.overflow),kind).toBe(true);
+    const extra = ['dots','bars'].includes(kind) ? 8 : 0;
+    expect(sizes,kind).toEqual([16,24,32,48].map(height=>({height,width:height+extra,overflow:false})));
   }
 });
 
@@ -2355,20 +2352,52 @@ test('spinner durations and staggered animations follow speed in milliseconds', 
   ))));
   await mount(page,testInfo,markup);
   for (const kind of kinds) {
-    for (const [index,duration] of [[0,'1.2s'],[1,'0.9s'],[2,'1.2s']]) {
+    for (const [index,duration] of [[0,'1s'],[1,'0.9s'],[2,'1s']]) {
       const root=page.locator(`[data-kind="${kind}"][data-speed="${index}"] > span`);
-      const animated=['dots','bars'].includes(kind) ? root.locator('span') : root;
+      const animated=root.locator('.idsSpinner-wheel, .idsSpinner-mark');
       for (const element of await animated.all()) await expect(element).toHaveCSS('animation-duration',duration);
       await expect(root).not.toHaveAttribute('speed',/./);
     }
   }
-  await expect(page.locator('[data-kind="dots"][data-speed="1"] span span:nth-child(2)')).toHaveCSS('animation-delay','0.1125s');
+  // Negative offsets start the wave immediately, with all three marks at different phases.
+  for (const kind of ['dots','bars']) {
+    const marks = page.locator(`[data-kind="${kind}"][data-speed="1"] .idsSpinner-mark`);
+    expect(await marks.evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).animationDelay))).toEqual(['-0.45s','-0.315s','-0.18s']);
+  }
   await page.emulateMedia({reducedMotion:'reduce'});
   for (const kind of kinds) {
     const root=page.locator(`[data-kind="${kind}"][data-speed="1"] > span`);
-    const animated=['dots','bars'].includes(kind) ? root.locator('span') : root;
+    const animated=root.locator('.idsSpinner-wheel, .idsSpinner-arc, .idsSpinner-mark');
     for (const element of await animated.all()) await expect(element).toHaveCSS('animation-name','none');
   }
+});
+
+test('Spinner delay reserves space and inherit follows the surrounding text', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const markup=renderToStaticMarkup(h('div',{style:{color:'#284b70'}},
+    h(C.Spinner,{color:'inherit',delay:2000,thickness:3,track:false}),
+    h(C.Spinner,{variant:'dots',color:'inherit'}),
+    h(C.Spinner,{variant:'dual',track:true,style:{'--spinner-track':'#b6b6b6'}}),
+  ));
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await mount(page,testInfo,markup,addPublicStyles);
+  const root=page.locator('.idsSpinner-ring');
+  const before=await root.evaluate(node=>{
+    const animation=node.getAnimations()[0];
+    animation.pause();
+    animation.currentTime=1999;
+    return {visibility:getComputedStyle(node).visibility, width:node.offsetWidth,height:node.offsetHeight};
+  });
+  expect(before).toEqual({visibility:'hidden',width:24,height:24});
+  await expect(page.getByRole('status')).toHaveCount(2);
+  await root.evaluate(node=>node.getAnimations()[0].finish());
+  await expect(root).toBeVisible();
+  await expect(page.getByRole('status')).toHaveCount(3);
+  await expect(root).toHaveCSS('width','24px');
+  await expect(root.locator('.idsSpinner-track')).toHaveCount(0);
+  await expect(root.locator('.idsSpinner-arc')).toHaveCSS('stroke','rgb(40, 75, 112)');
+  await expect(root.locator('.idsSpinner-arc')).toHaveCSS('stroke-width','3px');
+  await expect(page.locator('.idsSpinner-mark').first()).toHaveCSS('background-color','rgb(40, 75, 112)');
+  await expect(page.locator('.idsSpinner-dual .idsSpinner-track')).toHaveCSS('stroke','rgb(182, 182, 182)');
 });
 
 test('Skeleton shapes and motion work with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
@@ -2460,15 +2489,27 @@ test('Skeleton props configure shape, dimensions and animation', {tag:['@theme',
   await expect.poll(waveAnimation).toBe('none');
 });
 
-test('ring and dual spinners rotate with continuous easing', async ({page},testInfo) => {
+test('ring and dual spinners rotate continuously as the arc length varies', async ({page},testInfo) => {
   const markup=renderToStaticMarkup(h(React.Fragment,null,...['ring','dual'].map(kind=>
-    h('div',{'data-kind':kind,key:kind},h(C.Spinner,{kind,speed:900}))
+    h('div',{'data-kind':kind,key:kind},h(C.Spinner,{variant:kind,speed:900}))
   )));
   await mount(page,testInfo,markup);
   for (const kind of ['ring','dual']) {
     const root=page.locator(`[data-kind="${kind}"] > span`);
-    await expect(root).toHaveCSS('animation-timing-function','cubic-bezier(0.25, 0.1, 0.75, 0.9)');
-    await expect(root).toHaveCSS('animation-duration','0.9s');
+    await expect(root.locator('.idsSpinner-wheel')).toHaveCSS('animation-timing-function','linear');
+    await expect(root.locator('.idsSpinner-wheel')).toHaveCSS('animation-duration','0.9s');
+    const arc = root.locator('.idsSpinner-arc').last();
+    await expect(arc).toHaveCSS('animation-duration','0.9s');
+    const lengths = await arc.evaluate(node => {
+      const motion = node.getAnimations()[0];
+      motion.pause();
+      return [0,450,900].map(time => {
+        motion.currentTime = time;
+        return getComputedStyle(node).strokeDasharray;
+      });
+    });
+    expect(lengths[0]).not.toBe(lengths[1]);
+    expect(lengths[0]).toBe(lengths[2]);
   }
 });
 

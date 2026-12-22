@@ -1,211 +1,190 @@
-/* Color */
-
-.idsSpinner-primary {
-  --spinner-color: var(--border-accent);
-  --spinner-track: var(--border-subtle);
-}
-
-.idsSpinner-neutral {
-  --spinner-color: var(--border-dark);
-  --spinner-track: var(--border-subtle);
-}
-.idsSpinner-inverse {
-  --spinner-color: var(--text-on-color, var(--border-subtle));
-  --spinner-track: color-mix(in srgb, var(--spinner-color) 30%, transparent);
-}
-
-/* Forced colors would paint every border alike and the marks like the canvas. */
 .idsSpinner-root {
-  @media (forced-colors: active) {
-    --spinner-color: CanvasText;
-    --spinner-track: GrayText;
-    forced-color-adjust: none;
-  }
-}
-
-/* Variant */
-
-.idsSpinner-ring {
-  display: inline-block;
-  flex: 0 0 auto;
-  border: 2px solid var(--spinner-track);
-  border-top-color: var(--spinner-color);
-  border-radius: 50%;
-  animation: spinner-turn var(--spinner-duration, 1200ms)
-    cubic-bezier(0.25, 0.1, 0.75, 0.9) infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
-.idsSpinner-dual {
-  display: inline-block;
-  flex: 0 0 auto;
-  border: 2px solid transparent;
-  border-top-color: var(--spinner-color);
-  border-bottom-color: var(--spinner-color);
-  border-radius: 50%;
-  animation: spinner-turn var(--spinner-duration, 1200ms)
-    cubic-bezier(0.25, 0.1, 0.75, 0.9) infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
-.idsSpinner-dots {
+  --_spinner-duration: var(--spinner-duration, 1000ms);
+  --_spinner-track: var(--spinner-track, var(--border-subtle));
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
+  width: var(--_spinner-size);
+  height: var(--_spinner-size);
 
-  & > .idsSpinner-mark {
-    border-radius: 50%;
-    background: var(--spinner-color);
-    animation: spinner-dot var(--spinner-duration, 1200ms) ease-in-out infinite;
+  /* Only hide during the wait. Disabling animations still leaves a visible status. */
+  &[data-delayed] {
+    animation: spinner-reveal 0s backwards;
+  }
+}
 
-    @media (prefers-reduced-motion: reduce) {
-      animation: none;
+.idsSpinner-primary {
+  --_spinner-color: var(--spinner-color, var(--border-accent));
+}
+
+.idsSpinner-neutral {
+  --_spinner-color: var(--spinner-color, var(--border-dark));
+}
+
+.idsSpinner-inverse {
+  --_spinner-color: var(--spinner-color, var(--text-on-color, var(--border-subtle)));
+  --_spinner-track: var(--spinner-track, color-mix(in srgb, var(--_spinner-color) 30%, transparent));
+}
+
+.idsSpinner-inherit {
+  --_spinner-color: var(--spinner-color, currentColor);
+  --_spinner-track: var(--spinner-track, color-mix(in srgb, var(--_spinner-color) 25%, transparent));
+}
+
+@media (forced-colors: active) {
+  .idsSpinner-root {
+    --_spinner-color: CanvasText;
+    --_spinner-track: GrayText;
+    forced-color-adjust: none;
+  }
+}
+
+/* Circle lengths are percentages of the normalized path, regardless of size. */
+
+.idsSpinner-wheel {
+  transform-origin: center;
+  transform: rotate(-90deg);
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: spinner-turn var(--_spinner-duration) linear infinite;
+  }
+}
+
+.idsSpinner-track {
+  stroke: var(--_spinner-track);
+}
+
+.idsSpinner-arc {
+  stroke: var(--_spinner-color);
+  stroke-dasharray: 32 68;
+}
+
+.idsSpinner-ring {
+  @media (prefers-reduced-motion: no-preference) {
+    & .idsSpinner-arc {
+      animation: spinner-sweep var(--_spinner-duration) ease-in-out infinite;
     }
+  }
+}
+
+.idsSpinner-dual {
+  & .idsSpinner-arc + .idsSpinner-arc {
+    stroke-dasharray: 15 85;
+    stroke-dashoffset: -54;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: spinner-trail var(--_spinner-duration) ease-in-out infinite;
+    }
+  }
+}
+
+.idsSpinner-dots,
+.idsSpinner-bars {
+  width: calc(var(--_spinner-size) + 8px);
+  gap: var(--_spinner-gap);
+}
+
+.idsSpinner-mark {
+  background: var(--_spinner-color);
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation-duration: var(--_spinner-duration);
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-delay: calc(var(--_spinner-duration) * -0.5);
 
     &:nth-child(2) {
-      animation-delay: calc(var(--spinner-duration, 1200ms) * 0.125);
+      animation-delay: calc(var(--_spinner-duration) * -0.35);
     }
 
     &:nth-child(3) {
-      animation-delay: calc(var(--spinner-duration, 1200ms) * 0.25);
+      animation-delay: calc(var(--_spinner-duration) * -0.2);
+    }
+  }
+}
+
+.idsSpinner-dots {
+  & > .idsSpinner-mark {
+    border-radius: 50%;
+    width: var(--_spinner-dot);
+    height: var(--_spinner-dot);
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation-name: spinner-dot;
     }
   }
 }
 
 .idsSpinner-bars {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-
   & > .idsSpinner-mark {
-    background: var(--spinner-color);
-    animation: spinner-bar var(--spinner-duration, 1200ms) ease-in-out infinite;
+    border-radius: var(--_spinner-bar);
+    width: var(--_spinner-bar);
+    height: var(--_spinner-height);
 
-    @media (prefers-reduced-motion: reduce) {
-      animation: none;
-    }
-
-    &:nth-child(2) {
-      animation-delay: calc(var(--spinner-duration, 1200ms) * 0.125);
-    }
-
-    &:nth-child(3) {
-      animation-delay: calc(var(--spinner-duration, 1200ms) * 0.25);
+    @media (prefers-reduced-motion: no-preference) {
+      animation-name: spinner-bar;
     }
   }
 }
-
-/* Size */
 
 .idsSpinner-sm {
-  width: 16px;
-  height: 16px;
-
-  &.idsSpinner-dots {
-    width: 24px;
-    height: 16px;
-    gap: 3px;
-
-    & > .idsSpinner-mark {
-      width: 4px;
-      height: 4px;
-    }
-  }
-  &.idsSpinner-bars {
-    width: 24px;
-    height: 16px;
-    gap: 3px;
-
-    & > .idsSpinner-mark {
-      width: 2px;
-      height: 12px;
-    }
-  }
+  --_spinner-size: 16px;
+  --_spinner-gap: 3px;
+  --_spinner-dot: 4px;
+  --_spinner-bar: 2px;
+  --_spinner-height: 12px;
 }
+
 .idsSpinner-md {
-  width: 24px;
-  height: 24px;
-
-  &.idsSpinner-dots {
-    width: 32px;
-    height: 24px;
-    gap: 4px;
-
-    & > .idsSpinner-mark {
-      width: 5px;
-      height: 5px;
-    }
-  }
-  &.idsSpinner-bars {
-    width: 32px;
-    height: 24px;
-    gap: 4px;
-
-    & > .idsSpinner-mark {
-      width: 3px;
-      height: 16px;
-    }
-  }
+  --_spinner-size: 24px;
+  --_spinner-gap: 4px;
+  --_spinner-dot: 5px;
+  --_spinner-bar: 3px;
+  --_spinner-height: 16px;
 }
+
 .idsSpinner-lg {
-  width: 32px;
-  height: 32px;
-
-  &.idsSpinner-dots {
-    width: 40px;
-    height: 32px;
-    gap: 6px;
-
-    & > .idsSpinner-mark {
-      width: 6px;
-      height: 6px;
-    }
-  }
-
-  &.idsSpinner-bars {
-    width: 40px;
-    height: 32px;
-    gap: 6px;
-
-    & > .idsSpinner-mark {
-      width: 4px;
-      height: 22px;
-    }
-  }
+  --_spinner-size: 32px;
+  --_spinner-gap: 6px;
+  --_spinner-dot: 6px;
+  --_spinner-bar: 4px;
+  --_spinner-height: 22px;
 }
 
-/* Animation */
+.idsSpinner-xl {
+  --_spinner-size: 48px;
+  --_spinner-gap: 8px;
+  --_spinner-dot: 9px;
+  --_spinner-bar: 6px;
+  --_spinner-height: 32px;
+}
+
+@keyframes spinner-reveal {
+  from { visibility: hidden; }
+  to { visibility: visible; }
+}
 
 @keyframes spinner-turn {
-  to {
-    transform: rotate(360deg);
-  }
+  from { transform: rotate(-90deg); }
+  to { transform: rotate(270deg); }
 }
+
+@keyframes spinner-sweep {
+  0%, 100% { stroke-dasharray: 18 82; stroke-dashoffset: 0; }
+  50% { stroke-dasharray: 68 32; stroke-dashoffset: 25; }
+}
+
+@keyframes spinner-trail {
+  50% { stroke-dasharray: 24 76; stroke-dashoffset: -62; }
+}
+
 @keyframes spinner-dot {
-  0%,
-  100% {
-    opacity: 0.3;
-  }
-  50% {
-    opacity: 1;
-  }
+  0%, 100% { transform: scale(0.65); opacity: 0.35; }
+  50% { transform: scale(1); opacity: 1; }
 }
+
 @keyframes spinner-bar {
-  0%,
-  100% {
-    transform: scaleY(0.4);
-    opacity: 0.45;
-  }
-  50% {
-    transform: scaleY(1);
-    opacity: 1;
-  }
+  0%, 100% { transform: scaleY(0.35); opacity: 0.45; }
+  50% { transform: scaleY(1); opacity: 1; }
 }

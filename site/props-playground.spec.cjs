@@ -41,6 +41,36 @@ function controls(page, playground) {
   };
 }
 
+test('Spinner editor keeps the displayed shape and generated props in sync', {tag: ['@mobile', '@theme']}, async ({page, context}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/index.html#/components/spinner?section=spinner-playground-title');
+  const playground = editor(page, 'Spinner');
+  const preview = playground.getByRole('region', {name:'Spinner 미리보기',exact:true});
+  const code = playground.getByRole('region', {name:'Spinner 조합 코드',exact:true});
+  const {choose, copy, reset} = controls(page, playground);
+  await expect(code).toContainText('<Spinner label="주문 조회 중" />');
+  await choose('variant','dual');
+  await choose('color','글자색');
+  await choose('size','xl');
+  await choose('thickness (px)','3');
+  await choose('track','on');
+  await choose('speed (ms)','700');
+  await choose('delay (ms)','200');
+  await expect(preview.getByRole('status',{name:'주문 조회 중'})).toHaveCSS('height','48px');
+  await expect(preview.locator('.idsSpinner-track')).toBeVisible();
+  await expect(preview.locator('.idsSpinner-arc')).toHaveCount(2);
+  await expect(preview.locator('.idsSpinner-arc').first()).toHaveCSS('stroke-width','3px');
+  await expect(code).toContainText('variant="dual" size="xl" color="inherit" speed={700} delay={200} thickness={3} track');
+  await copy(code);
+  await choose('variant','dots');
+  await expect(preview.locator('.idsSpinner-mark')).toHaveCount(3);
+  await expect(code).not.toContainText('thickness');
+  await expect(code).not.toContainText('track');
+  await reset();
+  await expect(code).toContainText('<Spinner label="주문 조회 중" />');
+  expect(await noOverflow(page)).toBe(true);
+});
+
 test('Button editor applies several props by keyboard and copies the code it shows', {tag: ['@mobile', '@theme']}, async ({page, context}) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/index.html#/components/buttons?section=button-playground-title');

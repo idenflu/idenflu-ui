@@ -3093,7 +3093,11 @@
     },
     "Spinner": {
       "color": {
-        "type": "\"inverse\" | \"neutral\" | \"primary\" | undefined",
+        "type": "\"inherit\" | \"inverse\" | \"neutral\" | \"primary\" | undefined",
+        "optional": true
+      },
+      "delay": {
+        "type": "number | undefined",
         "optional": true
       },
       "label": {
@@ -3105,11 +3109,19 @@
         "optional": true
       },
       "size": {
-        "type": "\"lg\" | \"md\" | \"sm\" | undefined",
+        "type": "\"lg\" | \"md\" | \"sm\" | \"xl\" | undefined",
         "optional": true
       },
       "speed": {
         "type": "number | undefined",
+        "optional": true
+      },
+      "thickness": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "track": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "variant": {

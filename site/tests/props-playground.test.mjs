@@ -42,9 +42,14 @@ const pages={
   select:['Select','MultiSelect'], badge:['Badge'], alert:['Alert'], 'icon-button':['IconButton'],
   selection:['Checkbox','Radio','Switch'], 'date-picker':['DatePicker','DateRangePicker'],
   dialog:['Dialog'], drawer:['Drawer'], table:['Table'], 'data-grid':['DataGrid'],
-  typography:['Heading','Text','Caption'],
+  typography:['Heading','Text','Caption'], spinner:['Spinner'],
 };
 const combinations={
+  Spinner:[
+    {variant:'dual',size:'xl',color:'inherit',track:'on',speed:'1500',delay:'200',thickness:'4'},
+    {color:'inverse',track:'off'},
+    {variant:'bars',thickness:'3',track:'on'},
+  ],
   Button:[
     {variant:'outline',color:'danger',size:'sm',disabled:true},
     {variant:'ghost',color:'secondary',size:'lg',loading:true},

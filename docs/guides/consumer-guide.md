@@ -271,6 +271,14 @@ Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜
 }
 ```
 
+### Spinner 변수
+
+| 변수 | 기본값 | 적용 대상 |
+| --- | --- | --- |
+| `--spinner-color` | primary는 `--border-accent`, neutral은 `--border-dark`, inverse는 `--text-on-color`, inherit은 `currentColor` | 링의 호, 도트와 막대 |
+| `--spinner-track` | `--border-subtle`. inverse와 inherit은 표시 색의 불투명도를 각각 30%, 25%로 낮춥니다. | ring과 dual의 배경 원 |
+| `--spinner-duration` | `1000ms` | 한 주기 시간. 양수인 `speed`를 지정하면 해당 값이 우선합니다. |
+
 ### Button 변수
 
 | 변수 | 기본값 | 적용 상태 |
