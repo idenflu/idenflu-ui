@@ -18,6 +18,7 @@ import { ExampleSource } from "../../../components/ExampleSource";
 import completeExamples from "../../../dist/complete-examples.json";
 import { StatusChip } from "../../../status-definitions";
 import { APIReference, KeyboardReference } from "./api-reference";
+import { ChipPlaygroundDemos } from "./playground-demo";
 
 const sizes = ["sm", "md", "lg"] as const;
 
@@ -615,6 +616,7 @@ export function ChipDemos() {
 
 export function ChipsPage() {
   return <>
+    <ChipPlaygroundDemos />
     {chipSections.map(({ key, id, title, description, Demo }) => (
       <Section key={key} id={id} title={title} description={description}>
         <Demo />

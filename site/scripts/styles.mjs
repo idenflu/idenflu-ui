@@ -12,6 +12,7 @@ export const documentStyles = [
   '../components/section.css',
   '../components/code-example.css',
   '../components/expandable-example.css',
+  '../components/props-playground.css',
 ];
 
 export const componentStyleFiles = ['styles.css'];

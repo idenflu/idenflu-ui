@@ -1,0 +1,74 @@
+/* Props editor of the documentation (PropsPlayground). It is not part of copied code. */
+.site-playground {
+  display: grid;
+  gap: var(--space-04);
+  min-width: 0;
+}
+
+.site-playground-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 18rem);
+  border: 1px solid var(--border);
+  background: var(--canvas);
+  color: var(--text);
+}
+
+/* The component keeps its own size; the area only centers it. */
+.site-playground-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-03);
+  min-width: 0;
+  min-height: 160px;
+  padding: var(--space-06);
+}
+
+.site-playground-controls {
+  display: grid;
+  align-content: start;
+  gap: var(--space-04);
+  min-width: 0;
+  padding: var(--space-04);
+  border-inline-start: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.site-playground-choice {
+  display: grid;
+  gap: var(--space-02);
+  justify-items: start;
+  min-width: 0;
+}
+
+.site-playground-name {
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+/* Prop names read in the code font, as they are written in the code below. */
+.site-playground-code-name {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.site-playground-reset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-02) var(--space-03);
+  padding-top: var(--space-02);
+  border-top: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 720px) {
+  .site-playground-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .site-playground-controls {
+    border-inline-start: 0;
+    border-top: 1px solid var(--border);
+  }
+}

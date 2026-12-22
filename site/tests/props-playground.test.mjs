@@ -1,0 +1,171 @@
+import {test,after} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,rm,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {pathToFileURL} from 'node:url';
+import {packageRequire,packageRoot,publicAliases,siteRoot} from '../scripts/runtime.mjs';
+import {checkCompleteExamples,checkExampleClasses} from '../scripts/check-complete-examples.mjs';
+import {collectInlineExamples,isCopiedModule} from '../scripts/inline-examples.mjs';
+
+// #131: the Button and Chip props editors copy a standalone module for the values shown.
+const {build}=packageRequire('esbuild');
+const {JSDOM}=packageRequire('jsdom');
+const dom=new JSDOM('<!doctype html><html><body></body></html>',{url:'http://localhost/',pretendToBeVisual:true});
+for(const name of ['window','document','navigator','HTMLElement','HTMLButtonElement','Node','Event','MouseEvent','KeyboardEvent','FocusEvent']) Object.defineProperty(globalThis,name,{configurable:true,value:dom.window[name]});
+globalThis.requestAnimationFrame=dom.window.requestAnimationFrame.bind(dom.window);
+globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+const React=packageRequire('react');
+const {createRoot}=packageRequire('react-dom/client');
+const temporary=await mkdtemp(join(tmpdir(),'idf-ui-site-props-playground-'));
+after(async()=>{await rm(temporary,{recursive:true,force:true});dom.window.close();});
+
+let modules=0;
+async function load(options) {
+  const result=await build({
+    ...options,bundle:true,write:false,jsx:'automatic',format:'esm',platform:'node',target:'es2020',
+    alias:publicAliases,nodePaths:[join(packageRoot,'node_modules')],
+    plugins:[{name:'shared-react-runtime',setup(build){
+      // One React instance renders both the documentation preview and the copied code.
+      build.onResolve({filter:/^(?:react|react-dom)(?:\/|$)/},({path})=>({path:pathToFileURL(packageRequire.resolve(path)).href,external:true}));
+    }}],
+  });
+  const filename=join(temporary,`module-${modules++}.mjs`);
+  await writeFile(filename,result.outputFiles[0].text);
+  return import(pathToFileURL(filename).href);
+}
+// The copied code runs as an app would, without the stylesheet the shell already loads.
+const copied=code=>load({stdin:{contents:code.replace(/^import '@idenflu\/idf-ui-react\/[^']+\.css';$/gm,''),loader:'tsx',resolveDir:temporary}});
+const buttons=await load({entryPoints:[join(siteRoot,'pages/components/buttons/playground-demo.tsx')]});
+const chips=await load({entryPoints:[join(siteRoot,'pages/components/chips/playground-demo.tsx')]});
+
+const playgrounds={
+  Button:{defaults:buttons.buttonPlaygroundDefaults,controls:buttons.buttonPlaygroundControls,code:buttons.buttonPlaygroundCode,Preview:buttons.ButtonPlaygroundExample,entry:'ButtonExample',combinations:[
+    {},
+    {variant:'outline',color:'danger',size:'sm',disabled:true},
+    {variant:'ghost',color:'secondary',size:'lg',loading:true},
+    {variant:'outline',size:'sm',disabled:true,loading:true},
+  ]},
+  Chip:{defaults:chips.chipPlaygroundDefaults,controls:chips.chipPlaygroundControls,code:chips.chipPlaygroundCode,Preview:chips.ChipPlaygroundExample,entry:'ChipExample',combinations:[
+    {},
+    {variant:'fill',color:'success',size:'sm',shape:'pill'},
+    {mode:'display',disabled:true,color:'warning'},
+    {mode:'toggle'},
+    {mode:'toggle',variant:'outline',color:'info',size:'lg'},
+    {mode:'remove'},
+    {mode:'remove',variant:'soft',color:'danger',shape:'pill',disabled:true},
+  ]},
+};
+const cases=Object.entries(playgrounds).flatMap(([name,playground])=>playground.combinations.map((change,index)=>{
+  const values={...playground.defaults,...change};
+  return {name,playground,values,key:`${name.toLowerCase()}-playground-${index}`,code:playground.code(values)};
+}));
+
+async function mount(element) {
+  const container=document.createElement('div');document.body.append(container);
+  const root=createRoot(container);
+  await React.act(async()=>root.render(element));
+  return {container,async dispose(){await React.act(async()=>root.unmount());container.remove();}};
+}
+const click=async node=>{assert.ok(node);await React.act(async()=>node.click());};
+const markup=container=>container.innerHTML.replace(/«r[\w]+»|:r[\w]+:/g,'id');
+
+test('each control uses a public prop or the Chip behavior and starts at the public default',()=>{
+  assert.deepEqual(playgrounds.Button.controls.map(control=>control.name),['variant','color','size','disabled','loading']);
+  assert.deepEqual(playgrounds.Button.defaults,{variant:'default',color:'primary',size:'md',disabled:false,loading:false});
+  assert.deepEqual(playgrounds.Chip.controls.map(control=>control.name),['mode','variant','color','size','shape','disabled']);
+  assert.deepEqual(playgrounds.Chip.defaults,{mode:'display',variant:'auto',color:'neutral',size:'md',shape:'rounded',disabled:false});
+  for(const {controls,defaults} of Object.values(playgrounds)) for(const control of controls) {
+    if(control.options) assert.ok(control.options.some(option=>option.value===defaults[control.name]),control.name);
+    else assert.equal(defaults[control.name],false,control.name);
+  }
+  assert.deepEqual(playgrounds.Chip.controls.find(control=>control.name==='color').options.map(option=>option.value),['neutral','info','primary','secondary','success','warning','danger']);
+});
+
+test('copied playground code is a standalone module that typechecks against the public declarations',async()=>{
+  for(const {key,code} of cases) {
+    assert.ok(isCopiedModule(code),key);
+    const sources=[...code.matchAll(/^import .+ from '([^']+)';$/gm)].map(match=>match[1]);
+    assert.deepEqual(sources.filter(source=>!['react','@idenflu/idf-ui-react'].includes(source)),[],key);
+    assert.match(code,/^import '@idenflu\/idf-ui-react\/styles\.css';$/m,key);
+    assert.doesNotMatch(code,/PropsPlayground|site-|\.\.\//,`${key} has no documentation module or class`);
+  }
+  const examples=Object.fromEntries(cases.map(({key,code})=>[key,code]));
+  assert.equal(checkCompleteExamples(examples),cases.length);
+  assert.equal(checkExampleClasses(examples),cases.length);
+  // The generator is not read as an inline copied module of the page.
+  const inline=await collectInlineExamples();
+  assert.deepEqual(Object.keys(inline).filter(file=>/playground-demo\.tsx/.test(file)),[]);
+});
+
+test('defaults are left out of the code and every changed prop is written once in order',()=>{
+  assert.match(playgrounds.Button.code(playgrounds.Button.defaults),/^ {6}<Button onClick=/m);
+  assert.match(cases.find(item=>item.key==='button-playground-1').code,/<Button variant="outline" color="danger" size="sm" disabled onClick=/);
+  assert.match(cases.find(item=>item.key==='button-playground-2').code,/<Button variant="ghost" color="secondary" size="lg" loading onClick=/);
+  // Changing a prop and choosing its default again writes the same code as before.
+  const button=playgrounds.Button;
+  assert.equal(button.code({...button.defaults,variant:'outline',color:'danger'}),button.code({...button.defaults,color:'danger',variant:'outline'}));
+  assert.equal(button.code({...button.defaults,size:'lg'}).replace('size="lg" ',''),button.code(button.defaults));
+  const chip=playgrounds.Chip;
+  assert.match(chip.code(chip.defaults),/return <Chip>디자인<\/Chip>;/);
+  assert.doesNotMatch(chip.code(chip.defaults),/from 'react'/,'a read-only Chip needs no state');
+  assert.match(chip.code({...chip.defaults,variant:'fill',color:'success',size:'sm',shape:'pill'}),/<Chip variant="fill" color="success" size="sm" shape="pill">디자인<\/Chip>/);
+  assert.match(chip.code({...chip.defaults,mode:'toggle'}),/import \{ useState \} from 'react';[\s\S]+aria-pressed=\{pressed\} onClick=/);
+  const remove=chip.code({...chip.defaults,mode:'remove',disabled:true});
+  assert.match(remove,/import \{ useRef, useState \} from 'react';\nimport \{ Button, Chip \} from '@idenflu\/idf-ui-react';/);
+  assert.match(remove,/<Chip disabled closeLabel="디자인 칩 삭제" onClose=\{toggle\} ref=\{focusAfterToggle\}>/);
+});
+
+test('the copied code renders the same markup as the preview for representative combinations',async()=>{
+  for(const {key,code,values,playground} of cases) {
+    const Example=(await copied(code))[playground.entry];
+    const preview=await mount(React.createElement(playground.Preview,{values}));
+    const app=await mount(React.createElement(Example));
+    try {
+      assert.equal(markup(app.container),markup(preview.container),key);
+    } finally {
+      await preview.dispose();
+      await app.dispose();
+    }
+  }
+});
+
+test('the copied code keeps the preview behavior: clicks, toggling and focus after removal',async()=>{
+  for(const [name,values,check] of [
+    ['Button',{...playgrounds.Button.defaults,variant:'outline'},async container=>{
+      const status=container.querySelector('[role="status"]');
+      assert.equal(status.textContent,'아직 누르지 않았습니다.');
+      await click(container.querySelector('button'));
+      await click(container.querySelector('button'));
+      assert.equal(status.textContent,'2번 눌렀습니다.');
+    }],
+    ['Button',{...playgrounds.Button.defaults,disabled:true},async container=>{
+      const button=container.querySelector('button');
+      assert.equal(button.disabled,true);
+      await click(button);
+      assert.equal(container.querySelector('[role="status"]').textContent,'아직 누르지 않았습니다.');
+    }],
+    ['Chip',{...playgrounds.Chip.defaults,mode:'toggle',color:'success'},async container=>{
+      const chip=container.querySelector('button');
+      assert.equal(chip.getAttribute('aria-pressed'),'false');
+      await click(chip);
+      assert.equal(chip.getAttribute('aria-pressed'),'true');
+      await click(chip);
+      assert.equal(chip.getAttribute('aria-pressed'),'false');
+    }],
+    ['Chip',{...playgrounds.Chip.defaults,mode:'remove',shape:'pill'},async container=>{
+      await click(container.querySelector('button[aria-label="디자인 칩 삭제"]'));
+      const restore=[...container.querySelectorAll('button')].find(button=>button.textContent==='다시 표시');
+      assert.equal(document.activeElement,restore,'focus moves to the restore button');
+      await click(restore);
+      assert.equal(document.activeElement,container.querySelector('button[aria-label="디자인 칩 삭제"]'),'and back to the remove button');
+    }],
+  ]) {
+    const playground=playgrounds[name];
+    const Example=(await copied(playground.code(values)))[playground.entry];
+    for(const element of [React.createElement(playground.Preview,{values}),React.createElement(Example)]) {
+      const view=await mount(element);
+      try { await check(view.container); } finally { await view.dispose(); }
+    }
+  }
+});
