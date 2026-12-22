@@ -3,6 +3,7 @@ import {
   Alert,
   Box,
   Button,
+  Caption,
   Checkbox,
   Chip,
   DataGrid,
@@ -10,6 +11,7 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  Heading,
   Select,
   Table,
   TableBody,
@@ -79,10 +81,6 @@ function updateStatuses(ids: string[], failFirst: boolean) {
   });
 }
 
-const captionStyle: React.CSSProperties = {
-  margin: 0, color: "var(--text-secondary)",
-  fontSize: "var(--font-size-caption)", lineHeight: "var(--line-height-caption)",
-};
 const listStyle: React.CSSProperties = { margin: 0, paddingInlineStart: "var(--space-05)" };
 
 export function BulkActionsDemo() {
@@ -153,10 +151,10 @@ export function BulkActionsDemo() {
         padding="var(--space-03)" border="1px dashed var(--border)">
         <Checkbox label="다음 처리에서 첫 대상 1건 실패" checked={failNext} disabled={processing}
           onChange={(event) => setFailNext(event.target.checked)} />
-        <p style={{ ...captionStyle, flex: "1 1 14rem" }}>예제 제어입니다. 상태 변경을 열기 전에 선택하세요.</p>
+        <Caption as="p" style={{ flex: "1 1 14rem" }}>예제 제어입니다. 상태 변경을 열기 전에 선택하세요.</Caption>
       </Box>
 
-      <p role="status" style={captionStyle}>{message}</p>
+      <Caption as="p" role="status">{message}</Caption>
 
       <DataGrid
         ref={grid}
@@ -184,14 +182,14 @@ export function BulkActionsDemo() {
       {result && (
         <Box as="section" aria-labelledby={resultTitleId} display="grid" gap="var(--space-03)"
           padding="var(--space-04)" border="1px solid var(--border)" minWidth={0}>
-          <h3 ref={resultHeading} id={resultTitleId} tabIndex={-1} style={{ margin: 0, fontSize: "var(--font-size-title)" }}>
+          <Heading as="h3" size="sm" ref={resultHeading} id={resultTitleId} tabIndex={-1}>
             처리 결과
-          </h3>
+          </Heading>
           <Alert severity={result.failed.length ? "warning" : "success"}>
             ‘{result.status}’ 변경: 성공 {result.succeeded.length}건 · 실패 {result.failed.length}건.
             남은 선택 {selectedIds.length}건.
           </Alert>
-          <p style={captionStyle}>요청 {result.request}에 보낸 항목: {result.requestedIds.join(", ")}</p>
+          <Caption as="p">요청 {result.request}에 보낸 항목: {result.requestedIds.join(", ")}</Caption>
           {result.failed.length > 0 && (
             <TableContainer label="실패한 항목">
               <Table size="sm">

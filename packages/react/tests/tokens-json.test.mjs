@@ -122,6 +122,25 @@ test('aliases and calculations keep their CSS and the tokens an app override wou
   });
 });
 
+test('page title roles add 10px to the base size and line height', () => {
+  const { typography } = createTokenJson(inputs);
+  for (const [name, base, value] of [
+    ['--font-size-page-title', '--font-size-base', 24],
+    ['--line-height-page-title', '--line-height-base', 32],
+  ]) {
+    assert.equal(typography[name].type, 'dimension');
+    for (const theme of ['light', 'dark']) {
+      assert.deepEqual(typography[name][theme], { value, css: `calc(var(${base}) + 10px)`, references: [base] });
+    }
+  }
+  const larger = withCss('src/styles/fonts.css', css => css
+    .replace('--font-size-base: 0.875rem;', '--font-size-base: 1rem;')
+    .replace('--line-height-base: 1.375rem;', '--line-height-base: 26px;'));
+  const adjusted = createTokenJson(larger).typography;
+  assert.equal(adjusted['--font-size-page-title'].light.value, 26);
+  assert.equal(adjusted['--line-height-page-title'].light.value, 36);
+});
+
 test('changing only a source reports the changed token names until regeneration', () => {
   const unit = withCss('src/styles/space.css', css => css.replace('--space-unit: 0.25rem;', '--space-unit: 5px;'));
   assert.throws(() => checkTokenJson(unit, committed), error => {

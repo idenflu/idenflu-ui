@@ -63,6 +63,9 @@ test('Korean group names and synonyms list matching links in the desktop and mob
     await expect(status).toHaveText(new RegExp(`^(${count}개 문서|문서 ${count}개 · 섹션 \\d+개)$`));
     await expect(links).toHaveCount(count);
   }
+  await search.fill('타이포그래피');
+  await expect(links).toHaveText(['Typography', 'Typography components']);
+  await expect(links.last()).toHaveAttribute('href', '#/components/typography');
   await search.fill('글꼴');
   await expect(status).toHaveText('1개 문서');
   await expect(links).toHaveText(['Typography']);

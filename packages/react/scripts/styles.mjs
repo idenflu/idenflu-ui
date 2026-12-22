@@ -11,6 +11,7 @@ export const componentStyles = [
   "src/styles/colors.css",
   "src/styles/fonts.css",
   "src/styles/shared.css",
+  "src/components/typography/typography.css",
   "src/components/icon/icon.css",
   "src/icons/svg-icon.css",
   "src/components/button/button.css",

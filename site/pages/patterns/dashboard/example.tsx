@@ -1,6 +1,6 @@
 import * as React from "react";
 import {
-  Alert, AlertDescription, AlertTitle, Box, Button, Card, CardLabel, Grid, Select, Skeleton,
+  Alert, AlertDescription, AlertTitle, Box, Button, Caption, Card, CardLabel, Grid, Heading, Select, Skeleton,
   Table, TableBody, TableCell, TableContainer, TableFooter, TableHeader, TableHeaderCell, TableRow,
 } from "@idenflu/idf-ui-react";
 
@@ -114,7 +114,7 @@ function WeeklyChart({ rows, summaryId }: { rows: readonly WeekRow[]; summaryId:
               <div style={{ width: "min(16px, 40%)", height: bar(row.received), boxSizing: "border-box", border: row.received ? "2px solid var(--text-muted)" : 0, borderBottom: 0, borderRadius: "4px 4px 0 0" }} />
               <div style={{ width: "min(16px, 40%)", height: bar(row.completed), background: "var(--info)", borderRadius: "4px 4px 0 0" }} />
             </div>
-            <span style={{ textAlign: "center", color: "var(--text-secondary)", fontSize: "var(--font-size-caption)" }}>{row.week}</span>
+            <Caption align="center">{row.week}</Caption>
           </div>
         ))}
       </div>
@@ -230,7 +230,7 @@ export function DashboardDemo() {
             )}
 
             <Box as="section" aria-labelledby={`${summaryId}-chart`} display="grid" gap="var(--space-03)" minWidth={0}>
-              <h3 id={`${summaryId}-chart`} style={{ margin: 0 }}>주별 접수와 처리 완료</h3>
+              <Heading as="h3" size="sm" id={`${summaryId}-chart`}>주별 접수와 처리 완료</Heading>
               <WeeklyChart rows={metrics.current} summaryId={summaryId} />
             </Box>
 

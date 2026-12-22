@@ -145,7 +145,8 @@ const typeRoles: Record<string, [label: string, description: string]> = {
   caption: ["캡션", "도움말과 캡션처럼 작은 글자에 씁니다. 기준 글자 크기에서 계산합니다."],
   body: ["본문", "본문 글자에 씁니다. 기준 값을 그대로 따릅니다."],
   title: ["제목", "카드와 구역 제목에 씁니다. 기준 값에서 계산합니다."],
-  heading: ["머리글", "페이지 머리글에 씁니다. 기준 값에서 계산합니다."],
+  heading: ["섹션 제목", "섹션과 대화상자 제목에 씁니다. 기준값에서 계산합니다."],
+  "page-title": ["페이지 제목", "Heading의 lg 크기에 씁니다. 기준값에서 계산합니다."],
   control: ["컨트롤", "버튼과 입력 안의 글자에 씁니다. 기준 행간에서 계산합니다."],
 };
 
@@ -225,7 +226,7 @@ export function describeToken(key: string): TokenDescription | null {
       size ? `고정된 숫자 단계의 글자 크기 ${match[2]}입니다. 머리글과 표시용 글자에 씁니다.` : `같은 이름의 글자 크기와 짝을 이루는 행간 비율입니다.`,
       `${match[2]} scale 단계`]);
   }
-  if ((match = key.match(/^(font-size|line-height)-(caption|body|title|heading|control)$/)) && typeRoles[match[2]]) {
+  if ((match = key.match(/^(font-size|line-height)-(caption|body|title|heading|page-title|control)$/)) && typeRoles[match[2]]) {
     const [role, text] = typeRoles[match[2]];
     const size = match[1] === "font-size";
     return description(key, "typography", match[1], [`${role} ${size ? "글자 크기" : "행간"}`, text, `${match[2]} ${role}`]);

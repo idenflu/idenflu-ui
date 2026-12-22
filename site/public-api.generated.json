@@ -3800,6 +3800,116 @@
         "type": "string",
         "optional": false
       }
+    },
+    "Heading": {
+      "align": {
+        "type": "(\"center\" | \"end\" | \"start\") | undefined",
+        "optional": true
+      },
+      "as": {
+        "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | undefined",
+        "optional": true
+      },
+      "children": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "color": {
+        "type": "\"accent\" | \"danger\" | \"default\" | \"secondary\" | undefined",
+        "optional": true
+      },
+      "lineClamp": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLHeadingElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      },
+      "tabularNums": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "truncate": {
+        "type": "boolean | undefined",
+        "optional": true
+      }
+    },
+    "Text": {
+      "align": {
+        "type": "(\"center\" | \"end\" | \"start\") | undefined",
+        "optional": true
+      },
+      "as": {
+        "type": "\"em\" | \"p\" | \"span\" | \"strong\" | undefined",
+        "optional": true
+      },
+      "children": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "color": {
+        "type": "\"accent\" | \"danger\" | \"default\" | \"secondary\" | undefined",
+        "optional": true
+      },
+      "lineClamp": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLElement> | undefined",
+        "optional": true
+      },
+      "tabularNums": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "truncate": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "weight": {
+        "type": "\"bold\" | \"medium\" | \"regular\" | \"semibold\" | undefined",
+        "optional": true
+      }
+    },
+    "Caption": {
+      "align": {
+        "type": "(\"center\" | \"end\" | \"start\") | undefined",
+        "optional": true
+      },
+      "as": {
+        "type": "\"p\" | \"small\" | \"span\" | undefined",
+        "optional": true
+      },
+      "children": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "color": {
+        "type": "\"accent\" | \"danger\" | \"default\" | \"secondary\" | undefined",
+        "optional": true
+      },
+      "lineClamp": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLElement> | undefined",
+        "optional": true
+      },
+      "tabularNums": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "truncate": {
+        "type": "boolean | undefined",
+        "optional": true
+      }
     }
   }
 }

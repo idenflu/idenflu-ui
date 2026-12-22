@@ -673,7 +673,7 @@
     height: 24px;
   }
 
-  & strong {
+  & strong:where(:not(.idsText-root)) {
     color: var(--text);
     font-weight: var(--font-weight-medium);
   }

@@ -24,6 +24,7 @@
 
 | 범주 | 컴포넌트 | 문서 |
 | --- | --- | --- |
+| 글자 | `Heading`, `Text`, `Caption` | [Typography components](https://idenflu.github.io/idenflu-ui/#/components/typography) · [API](https://idenflu.github.io/idenflu-ui/#/components/typography?section=typography-api-title) |
 | 버튼 | `Button` | [Buttons](https://idenflu.github.io/idenflu-ui/#/components/buttons) · [API](https://idenflu.github.io/idenflu-ui/#/components/buttons?section=button-api-title) |
 | 버튼 | `IconButton` | [IconButton](https://idenflu.github.io/idenflu-ui/#/components/icon-button) · [API](https://idenflu.github.io/idenflu-ui/#/components/icon-button?section=icon-button-api-title) |
 | 버튼 | `ButtonGroup` | [Button Group](https://idenflu.github.io/idenflu-ui/#/components/button-group) · [API](https://idenflu.github.io/idenflu-ui/#/components/button-group?section=button-group-api-title) |

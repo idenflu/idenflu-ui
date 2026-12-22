@@ -392,6 +392,13 @@
     "searchTerms": "트리 선택 계층형 검색 부서 조직도 카테고리 경로 펼치기 TreeSelect TreeSelectNode"
   },
   {
+    "route": "components/typography",
+    "title": "Typography components",
+    "group": "Components",
+    "description": "Heading, Text, Caption으로 제목과 본문, 보조 설명을 표시합니다.",
+    "searchTerms": "타이포그래피 헤딩 텍스트 캡션 문단 말줄임 여러 줄 숫자 정렬 truncate lineClamp tabularNums"
+  },
+  {
     "route": "patterns/overview",
     "title": "Patterns Overview",
     "group": "Patterns",

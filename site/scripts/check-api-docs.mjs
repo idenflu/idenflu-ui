@@ -46,6 +46,7 @@ export const apiDocumentFiles = [
   'tooltip/api-reference.tsx',
   'tree/api-reference.tsx',
   'tree-select/api-reference.tsx',
+  'typography/api-reference.tsx',
   'filter-bar/api-reference.tsx',
   '../patterns/data-states/api-reference.tsx',
 ].map(file => resolve(siteRoot, 'pages/components', file));
@@ -134,6 +135,9 @@ const contracts = {
   Tooltip: "Pick<ComponentProps<typeof UI.Tooltip>, 'content' | 'children' | 'enterDelay' | 'leaveDelay' | 'placement' | 'open' | 'defaultOpen' | 'onOpenChange' | 'ref'>",
   Tree: "Pick<ComponentProps<typeof UI.Tree>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'expanded' | 'defaultExpanded' | 'onExpandedChange' | 'variant' | 'name' | 'showSelectedBackground' | 'size' | 'className' | 'ref'>",
   TreeNode: "Pick<UI.TreeNode, 'value' | 'label' | 'children' | 'href' | 'disabled'>",
+  Heading: "Pick<ComponentProps<typeof UI.Heading>, 'as' | 'size' | 'color' | 'align' | 'truncate' | 'lineClamp' | 'tabularNums' | 'children' | 'ref'>",
+  Text: "Pick<ComponentProps<typeof UI.Text>, 'as' | 'weight' | 'color' | 'align' | 'truncate' | 'lineClamp' | 'tabularNums' | 'children' | 'ref'>",
+  Caption: "Pick<ComponentProps<typeof UI.Caption>, 'as' | 'color' | 'align' | 'truncate' | 'lineClamp' | 'tabularNums' | 'children' | 'ref'>",
 };
 
 // Pilot: these contracts read each package-declared prop's description and default from

@@ -243,6 +243,7 @@ export function SamplePage() {
       <ExampleSource id="sample-code" title="북마크 도구" code={'<button aria-label="북마크 저장" />'} />
     </Section>
     <h2>직접 쓴 제목</h2>
+    <div data-document-example=""><h2>예제 속 제목</h2></div>
     <dialog><h2>대화상자 제목</h2></dialog>
     <Section title={\`항목 \${window.length}개\`}><p>개수는 실행 중에 정합니다.</p></Section>
   </>;

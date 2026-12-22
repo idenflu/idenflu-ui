@@ -121,6 +121,37 @@ import './overrides.css'; // 앱 CSS는 항상 마지막
 
 포커스 링은 `:focus-visible`일 때 표시합니다. Button은 채움색과 링이 같아도 구분되도록 링 안쪽에 `--canvas` 색 선을 그립니다. 강제 색상 모드에서는 Button·TextField·Select 계열 모두 `--focus` 대신 시스템 `Highlight` 색의 2px 외곽선을 표시합니다.
 
+### 제목과 본문
+
+문서의 제목 단계는 `Heading`의 `as`로, 화면에 보이는 크기는 `size`로 지정합니다. 카드와 대화상자에는 기존 `CardTitle`, `DialogTitle`, `DrawerTitle`을 사용합니다. 특히 `DialogTitle`과 `DrawerTitle`은 제목을 해당 창의 접근 가능한 이름으로 연결합니다.
+
+```tsx
+import { useId } from 'react';
+import { Caption, Heading, Text } from '@idenflu/idf-ui-react';
+
+export function OrderSummary() {
+  const headingId = useId();
+  return (
+    <section className="order-summary" aria-labelledby={headingId}>
+      <Heading id={headingId} as="h2" size="lg">결제 내역</Heading>
+      <Text as="p" weight="semibold" tabularNums>12,500원</Text>
+      <Caption as="p">부가세 포함</Caption>
+    </section>
+  );
+}
+```
+
+`Heading`의 `sm`, `md`, `lg`는 각각 `title`, `heading`, `page-title` 역할을 사용합니다. `Text`는 `body`, `Caption`은 `caption`을 사용합니다. 기본 설정에서 `--font-size-page-title`과 `--line-height-page-title`은 각각 24px과 32px입니다. 두 값은 기준 글자 크기와 행간에 각각 10px을 더해 계산합니다.
+
+앱 전체의 기준값은 `:root`에서 조정합니다. 특정 영역만 바꾸려면 해당 영역에 역할별 변수 쌍을 지정합니다. 같은 역할을 공유하는 컴포넌트도 함께 바뀝니다.
+
+```css
+.order-summary {
+  --font-size-page-title: 1.375rem;
+  --line-height-page-title: 1.875rem;
+}
+```
+
 ### 브랜드 색
 
 Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜드 단계 `--color-brand-100`~`--color-brand-900`에서 계산합니다. 기본값은 같은 번호의 Blue 단계입니다. `:root`에서 이 단계를 바꾸면 라이트·다크의 `--primary` 계열, `--focus`, `--surface-selected`가 함께 바뀌고, 다크 영역에도 적용됩니다. Info 상태 색은 Blue 단계를 유지합니다.

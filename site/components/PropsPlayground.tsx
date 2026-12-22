@@ -161,7 +161,7 @@ export function PropsPlayground<V extends PlaygroundValues>({
   const changed = controls.filter((control) => isChanged(control.name)).length;
 
   return (
-    <div ref={root} className="site-playground" role="group" aria-label={`${label} 조합 편집기`}>
+    <div ref={root} className="site-playground" data-document-example="" role="group" aria-label={`${label} 조합 편집기`}>
       <div className="site-playground-workspace">
         {/* The width belongs to the frame: resizing keeps the values, and resetting them keeps the width. */}
         <PreviewWidth

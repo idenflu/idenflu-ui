@@ -38,56 +38,6 @@
   color: var(--text-secondary);
 }
 
-:is(.idsSlides-title, .idsSlides-description) {
-  &[data-text-size="caption"] {
-    font-size: var(--font-size-caption);
-    line-height: var(--line-height-caption);
-  }
-
-  &[data-text-size="body"] {
-    font-size: var(--font-size-body);
-    line-height: var(--line-height-body);
-  }
-
-  &[data-text-size="title"] {
-    font-size: var(--font-size-title);
-    line-height: var(--line-height-title);
-  }
-
-  &[data-text-size="heading"] {
-    font-size: var(--font-size-heading);
-    line-height: var(--line-height-heading);
-  }
-
-  &[data-text-weight="regular"] {
-    font-weight: var(--font-weight-regular);
-  }
-
-  &[data-text-weight="medium"] {
-    font-weight: var(--font-weight-medium);
-  }
-
-  &[data-text-weight="semibold"] {
-    font-weight: var(--font-weight-semibold);
-  }
-
-  &[data-text-weight="bold"] {
-    font-weight: var(--font-weight-bold);
-  }
-
-  &[data-text-align="start"] {
-    text-align: start;
-  }
-
-  &[data-text-align="center"] {
-    text-align: center;
-  }
-
-  &[data-text-align="end"] {
-    text-align: end;
-  }
-}
-
 .idsSlides-actions {
   display: flex;
   gap: var(--space-02);
