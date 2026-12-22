@@ -105,7 +105,7 @@ const contracts = {
   Progress: "Pick<ComponentProps<typeof UI.Progress>, 'value' | 'max' | 'aria-label' | 'aria-labelledby' | 'color' | 'thickness'>",
   CircleProgress: "Pick<ComponentProps<typeof UI.CircleProgress>, 'value' | 'max' | 'label' | 'color' | 'ref'>",
   SegmentedProgress: "Pick<ComponentProps<typeof UI.SegmentedProgress>, 'value' | 'total' | 'label' | 'ref' | 'color'>",
-  Segmented: "Pick<ComponentProps<typeof UI.Segmented>, 'options' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'name' | 'disabled' | 'size' | 'className' | 'ref'>",
+  Segmented: "Pick<ComponentProps<typeof UI.Segmented>, 'options' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'name' | 'disabled' | 'size' | 'motion' | 'motionDuration' | 'className' | 'ref'>",
   SegmentedOption: "Pick<UI.SegmentedOption, 'value' | 'label' | 'disabled'>",
   Checkbox: "Pick<ComponentProps<typeof UI.Checkbox>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref' | 'indeterminate' | 'size' | 'hideLabel' | 'className' | 'classNames'>",
   Radio: "Pick<ComponentProps<typeof UI.Radio>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref' | 'size' | 'hideLabel' | 'className' | 'classNames'>",

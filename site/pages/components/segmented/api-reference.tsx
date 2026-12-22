@@ -22,6 +22,8 @@ export function APIReference() {
           ["disabled", "false", "그룹의 모든 옵션을 비활성화하고 폼 제출에서 제외합니다."],
           ["ref", "undefined", "버튼 그룹 div를 가리킵니다."],
           ["size", "상위 컨트롤 크기", "sm·md·lg 높이입니다. 지정하지 않으면 상위 컨트롤 크기를 따릅니다."],
+          ["motion", "true", "선택 표시를 좌우로 이동합니다. false이거나 기기에서 동작 줄이기를 켜면 즉시 전환합니다."],
+          ["motionDuration", "--motion-fast (120ms)", "선택 전환 시간(ms)입니다. 0이면 즉시 전환하고 음수나 유한하지 않은 값은 기본 시간을 사용합니다."],
           ["className", "undefined", "그룹 루트에 추가할 클래스입니다."],
         ]}
       />

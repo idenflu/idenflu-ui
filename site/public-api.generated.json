@@ -2550,6 +2550,14 @@
         "type": "string",
         "optional": false
       },
+      "motion": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "motionDuration": {
+        "type": "number | undefined",
+        "optional": true
+      },
       "name": {
         "type": "string | undefined",
         "optional": true

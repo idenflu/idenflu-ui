@@ -246,6 +246,85 @@ test('Segmented uses shared control sizes and semantic states with the public st
   await expect(selected).not.toHaveCSS('box-shadow','none');
 });
 
+test('Segmented slides only the selection and honors motion settings', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  await mount(page, testInfo, '<div id="app"></div>', addPublicStyles);
+  const bundle = buildSync({
+    stdin: {
+      resolveDir: resolve(__dirname, '../packages/react'),
+      contents: `
+        import {createElement as h} from 'react';
+        import {flushSync} from 'react-dom';
+        import {createRoot} from 'react-dom/client';
+        import {Segmented} from './dist/index.js';
+        const root = createRoot(document.getElementById('app'));
+        const options = ['목록', '격자', '캘린더'].map(value => ({value, label:value}));
+        window.showView = (value, props) => flushSync(() => root.render(
+          h(Segmented, {options, value, name:'view', label:'보기', ...props})
+        ));
+        window.showView('목록');
+      `,
+    },
+    bundle: true, write: false,
+  });
+  await page.addScriptTag({content:bundle.outputFiles[0].text});
+  await settleFonts(page);
+  const group = page.getByRole('group', {name:'보기'});
+  const indicator = group.locator('.idsSegmented-indicator');
+  await expect(indicator).toBeHidden();
+
+  // Freeze at the midpoint so that this also checks interruption without wall-clock delays.
+  const slide = await group.evaluate(root => {
+    const buttons = [...root.querySelectorAll('button')];
+    const positions = () => buttons.map(button => button.getBoundingClientRect().x);
+    const before = positions();
+    window.showView('격자');
+    const bar = root.querySelector('.idsSegmented-indicator');
+    const movement = bar.getAnimations().find(a => a.transitionProperty === 'transform');
+    const {duration, easing} = movement.effect.getTiming();
+    movement.pause();
+    movement.currentTime = duration / 2;
+    const mid = bar.getBoundingClientRect().x;
+    const selected = root.querySelector('[aria-pressed=true]').textContent;
+    const fills = buttons.map(button => getComputedStyle(button).backgroundColor);
+    const movingFill = getComputedStyle(bar).backgroundColor;
+    const submitted = root.querySelector('input').value;
+    window.showView('캘린더', {motionDuration:240});
+    const restart = bar.getBoundingClientRect().x;
+    const next = bar.getAnimations().find(a => a.transitionProperty === 'transform');
+    return {before, after:positions(), duration, easing, mid, selected, submitted, restart, fills, movingFill,
+      nextDuration:next.effect.getTiming().duration};
+  });
+  expect(slide.after).toEqual(slide.before);
+  expect(slide.duration).toBe(120);
+  expect(slide.easing).toBe('ease-in-out');
+  expect(Math.abs(slide.mid - (slide.before[0] + slide.before[1]) / 2)).toBeLessThan(1);
+  expect(new Set(slide.fills)).toEqual(new Set(['rgba(0, 0, 0, 0)']));
+  expect(slide.movingFill).not.toBe(slide.fills[0]);
+  expect(slide.selected).toBe('격자');
+  expect(slide.submitted).toBe('격자');
+  expect(slide.restart).toBeCloseTo(slide.mid, 0);
+  expect(slide.nextDuration).toBe(240);
+  await expect(indicator).toBeHidden();
+  const calendar = group.getByRole('button', {name:'캘린더'});
+  await expect(calendar).not.toHaveCSS('box-shadow','none');
+  await expect(calendar).toHaveCSS('background-color',slide.movingFill);
+
+  const change = (value, props) => group.evaluate((root, {value, props}) => {
+    window.showView(value, props);
+    return root.getAnimations({subtree:true}).map(a => a.transitionProperty);
+  }, {value, props});
+  expect(await change('격자', {motion:false, motionDuration:240})).toEqual([]);
+  expect(await change('목록', {motionDuration:0})).toEqual([]);
+  for (const motionDuration of [-1, NaN, Infinity]) {
+    await change('목록', {motionDuration});
+    await expect(indicator).toHaveCSS('transition-duration','0.12s, 0.12s');
+  }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  expect(await change('캘린더', {motionDuration:240})).toEqual([]);
+  await expect(indicator).toBeHidden();
+  await expect(group.getByRole('button', {name:'캘린더'})).toHaveAttribute('aria-pressed','true');
+});
+
 test('Tree styles its branches and item states with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const markup = renderToStaticMarkup(h(C.Tree, {
     label: '프로젝트 탐색',

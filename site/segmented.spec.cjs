@@ -27,6 +27,27 @@ test('Segmented has its own document with working selection', {tag:'@mobile'}, a
   await expect(options.getByRole('region', {name:'선택형 버튼 예제 코드', exact:true})).toContainText('<Segmented');
 });
 
+test('Segmented compares synchronized transitions and copies the example', {tag:['@mobile','@theme']}, async ({page, context}) => {
+  await context.grantPermissions(['clipboard-read','clipboard-write']);
+  await page.goto('/index.html#/components/segmented?section=segmented-motion-title');
+  const section = page.locator('#segmented-motion');
+  await expect(section.getByRole('heading', {name:'선택 전환'})).toBeFocused();
+  await expect(section.getByRole('button', {name:'격자', pressed:true})).toHaveCount(3);
+  const calendar = section.getByRole('group', {name:'240ms 전환'}).getByRole('button', {name:'캘린더'});
+  await calendar.press('Enter');
+  await expect(calendar).toBeFocused();
+  await expect(section.getByRole('button', {name:'캘린더', pressed:true})).toHaveCount(3);
+  await expect(section.getByRole('group', {name:'즉시 전환'}).locator('.idsSegmented-indicator')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  const code = section.getByRole('region', {name:'선택 전환 예제 코드'});
+  await expect(code).toContainText('motionDuration={240}');
+  await expect(code).toContainText('motion={false}');
+  await section.getByRole('button', {name:'코드 복사'}).click();
+  await expect(section.getByRole('status')).toHaveText('코드를 복사했습니다.');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await code.textContent());
+});
+
 test('Segmented disables the whole group or single options and submits the selected value', {tag:'@mobile'}, async ({page}) => {
   // The site no longer shows disabled examples, so check the documented disabled and name props with the public component.
   const fixture = await build({
