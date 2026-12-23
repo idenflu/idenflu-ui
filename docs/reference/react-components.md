@@ -224,7 +224,7 @@
 
 | 컴포넌트 | 전달하는 요소 |
 | --- | --- |
-| `TextField`, `TextArea`, `NumberField`, `DatePicker`, `TimePicker`, `DateTimePicker`, `FileUpload`, `Checkbox`, `Radio`, `Switch`, `Slider`, `CommandPalette` | 실제 입력 |
+| `TextField`, `TextArea`, `NumberField`, `DatePicker`, `TimePicker`, `DateTimePicker`, `FileUpload`, `Checkbox`, `Radio`, `Switch`, `Slider`, `CommandPalette`, `DataGridCellEditor` | 실제 입력 |
 | `DateRangePicker`, `DateTimeRangePicker` | 시작 입력. `id`는 두 입력에 `-start`와 `-end`를 붙여 전달합니다. |
 | `Select`, `SearchSelect`, `MultiSelect`, `TreeSelect` | 목록을 여는 버튼이나 검색 입력 |
 | `CheckboxGroup`, `RadioGroup` | `fieldset` |

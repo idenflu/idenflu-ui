@@ -4,6 +4,7 @@ import { IconButton } from '../icon-button/IconButton';
 import { DataGridEditorNoticeContext } from './data-grid-editor-notice';
 import { dataGridExportValue, isDataGridColumnExported, saveDataGridFile, type DataGridExportColumn, type DataGridFileMessages } from './data-grid-file';
 import { useLocale } from '../locale/LocaleProvider';
+import { dataAttributes } from '../../shared/forwarded-props';
 
 /** CSV에 저장할 열입니다. DataGridColumn을 그대로 전달할 수 있습니다. */
 export interface DataGridCsvColumn<T> extends DataGridExportColumn<T> {}
@@ -56,6 +57,11 @@ export async function downloadDataGridCsv<T>({ fileName = 'data-grid.csv', messa
 }
 
 export interface DataGridCellEditorProps {
+  /**
+   * 입력 요소의 id입니다.
+   * @defaultValue undefined
+   */
+  id?: string;
   /** 처음 표시할 값입니다. 이후에는 입력한 값을 편집기가 관리합니다. */
   value: string;
   /** 입력의 접근 가능한 이름입니다. 저장과 취소 버튼의 이름에도 사용합니다. */
@@ -83,7 +89,7 @@ export interface DataGridCellEditorProps {
 export const DataGridCellEditor = React.forwardRef<
   HTMLInputElement,
   DataGridCellEditorProps
->(function DataGridCellEditor({ value, label, type = 'text', validate, onCommit, onCancel }, ref) {
+>(function DataGridCellEditor({ id: inputId, value, label, type = 'text', validate, onCommit, onCancel, ...rest }, ref) {
   const text = useLocale().messages.dataGrid;
   const [draft, setDraft] = React.useState(value);
   const [error, setError] = React.useState('');
@@ -106,7 +112,7 @@ export const DataGridCellEditor = React.forwardRef<
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onCancel(); }
     else if (event.key === 'Enter' && event.target === input.current) { event.preventDefault(); event.stopPropagation(); commit(); }
   }}>
-    <input ref={input} className="idsField-input" aria-label={label} type={type} step={type === 'number' ? 'any' : undefined}
+    <input {...dataAttributes(rest)} ref={input} id={inputId} className="idsField-input" aria-label={label} type={type} step={type === 'number' ? 'any' : undefined}
       value={draft} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : notice ? noticeId : undefined}
       onChange={event => { setDraft(event.target.value); setError(''); }} />
     <div className="idsDataGrid-editorControls">
