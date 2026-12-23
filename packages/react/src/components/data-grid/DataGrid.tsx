@@ -172,6 +172,8 @@ const gridClasses = cva('idsDataGrid-root', {
 });
 const collator = new Intl.Collator('ko', { numeric: true, sensitivity: 'base' });
 const positiveInteger = (value: number, fallback: number) => Number.isFinite(value) && value >= 1 ? Math.floor(value) : fallback;
+/** Missing, empty and incalculable values have no order, so they always sort last. */
+const isBlank = (value: string | number | null | undefined) => value == null || value === '' || Number.isNaN(value);
 const searchableText = (value: string) => value.trim().toLocaleLowerCase();
 const hasFilter = (value: DataGridFilters[string]) => typeof value === 'string' ? !!value.trim() : Array.isArray(value) ? value.length > 0 : !!value && !!(value.min?.trim() || value.max?.trim());
 /** Mirrors the row filter: only criteria that narrow the result are summarized. */
@@ -289,9 +291,10 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     return matching.map((row, index) => ({row, index})).sort((a, b) => {
       for (const {column, direction} of sortColumns) {
         const left = column.accessor(a.row), right = column.accessor(b.row);
-        if (left == null && right == null) continue;
-        if (left == null) return 1;
-        if (right == null) return -1;
+        const leftBlank = isBlank(left), rightBlank = isBlank(right);
+        if (leftBlank && rightBlank) continue;
+        if (leftBlank) return 1;
+        if (rightBlank) return -1;
         const comparison = typeof left === 'number' && typeof right === 'number' ? left - right : collator.compare(String(left), String(right));
         if (comparison) return direction === 'asc' ? comparison : -comparison;
       }
