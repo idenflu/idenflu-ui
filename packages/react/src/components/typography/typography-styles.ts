@@ -2,20 +2,33 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import type { Alignment } from "../../shared/types";
 
-/** Options shared by Heading, Text and Caption. */
+/** Heading, Text, Caption이 함께 사용하는 속성입니다. */
 export interface TypographyProps {
-  /** 글자색 역할입니다. 현재 테마의 --text 계열 색을 사용합니다. */
+  /**
+   * 글자색 역할입니다. 현재 테마의 --text 계열 색을 사용합니다.
+   * @defaultValue Heading과 Text는 'default', Caption은 'secondary'
+   */
   color?: "default" | "secondary" | "accent" | "danger";
   /**
-   * 텍스트 정렬입니다. 생략하면 상위 정렬을 상속합니다. 블록 요소에 적용되므로
-   * span처럼 문장 안에 놓이는 요소에서는 상위 블록에서 정렬합니다.
+   * 텍스트 정렬입니다. 생략하면 상위 정렬을 상속합니다. 블록 요소에 적용되므로 span처럼 문장
+   * 안에 놓이는 요소에서는 상위 블록에서 정렬합니다.
+   * @defaultValue undefined
    */
   align?: Alignment;
-  /** 한 줄로 표시하고 넘치는 내용을 말줄임표로 줄입니다. */
+  /**
+   * 한 줄로 표시하고 넘치는 내용을 말줄임표로 줄입니다.
+   * @defaultValue false
+   */
   truncate?: boolean;
-  /** 표시할 최대 줄 수입니다. 양의 정수이면 truncate보다 우선하고, 그 밖의 값은 무시합니다. */
+  /**
+   * 표시할 최대 줄 수입니다. 양의 정수이면 truncate보다 우선하고, 그 밖의 값은 무시합니다.
+   * @defaultValue undefined
+   */
   lineClamp?: number;
-  /** 숫자 폭을 같게 맞춥니다. 금액이나 갱신되는 수치를 비교할 때 사용합니다. */
+  /**
+   * 숫자 폭을 같게 맞춥니다. 금액이나 갱신되는 수치를 비교할 때 사용합니다.
+   * @defaultValue false
+   */
   tabularNums?: boolean;
 }
 

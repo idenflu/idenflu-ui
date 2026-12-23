@@ -16,6 +16,7 @@ export const Accordion = React.forwardRef<HTMLDivElement, AccordionProps>(
 
 export interface AccordionItemProps
   extends Omit<React.DetailsHTMLAttributes<HTMLDetailsElement>, "title"> {
+  /** 항목을 여닫는 제목입니다. 닫혀 있을 때도 표시합니다. */
   title: React.ReactNode;
 }
 

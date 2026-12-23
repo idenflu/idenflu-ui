@@ -12,23 +12,64 @@ export type CodeBlockHighlight = "default" | "subtle" | "vivid" | false;
 export const CodeBlockHighlightContext = React.createContext<CodeBlockHighlight>("default");
 
 export interface CodeBlockProps extends FocusWithinProps {
+  /** 표시할 코드입니다. 복사하면 포맷을 적용한 화면의 텍스트를 그대로 복사합니다. */
   code: string;
+  /**
+   * 구문 강조와 포맷에 사용할 언어입니다. 대소문자는 구분하지 않으며, 지원하지 않는 언어는
+   * 강조 없이 표시합니다.
+   */
   language: string;
-  /** 머리글에 표시할 파일명입니다. 구문 강조와 포맷은 language를 따릅니다. */
+  /**
+   * 머리글에 언어 대신 표시할 파일명입니다. 구문 강조와 포맷은 language를 따릅니다.
+   * @defaultValue undefined
+   */
   filename?: string;
-  /** Overrides the inherited syntax palette. Set false to render plain text. */
+  /**
+   * 구문 강조 색상입니다. subtle은 차분한 색, vivid는 선명한 색이며 false이면 강조하지
+   * 않습니다.
+   * @defaultValue CodeBlockHighlightContext의 값, 없으면 'default'
+   */
   highlight?: CodeBlockHighlight;
+  /**
+   * pretty이면 유효한 JSON과 XML에 줄바꿈과 들여쓰기를 적용합니다. 다른 언어는 그대로
+   * 표시합니다.
+   * @defaultValue 'none'
+   */
   format?: "none" | "pretty";
+  /**
+   * pretty 포맷의 들여쓰기 칸 수입니다. 0 이상의 정수가 아니면 2를 사용합니다.
+   * @defaultValue 2
+   */
   indentSize?: number;
+  /**
+   * 긴 줄을 영역 너비에 맞춰 줄바꿈합니다. 복사한 코드에는 줄바꿈을 추가하지 않습니다.
+   * @defaultValue false
+   */
   wrap?: boolean;
+  /**
+   * 코드를 복사하는 버튼을 표시하고 결과를 보조 기술에 알립니다.
+   * @defaultValue false
+   */
   copy?: boolean;
+  /**
+   * 코드 영역의 최대 높이입니다. 숫자는 px이며 넘치면 안에서 스크롤합니다.
+   * @defaultValue undefined
+   */
   maxHeight?: number | string;
   /**
    * 코드 블록 바깥 요소의 id입니다.
    * @defaultValue undefined
    */
   id?: string;
+  /**
+   * 바깥 요소에 추가할 클래스입니다.
+   * @defaultValue undefined
+   */
   className?: string;
+  /**
+   * 키보드로 스크롤하는 코드 영역의 접근 가능한 이름입니다.
+   * @defaultValue 파일명이나 언어 이름에 '코드'를 붙인 문구
+   */
   "aria-label"?: string;
 }
 

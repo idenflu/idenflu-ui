@@ -8,9 +8,26 @@ export type AlertVariant = "default" | "outline";
 
 export interface AlertProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "color"> {
+  /**
+   * 상태 색과 기본 아이콘을 정합니다. 색과 아이콘은 보조 기술에 전달되지 않으므로 메시지에도
+   * 상태를 적습니다.
+   * @defaultValue 'info'
+   */
   severity?: AlertSeverity;
+  /**
+   * default는 연한 상태 배경, outline은 투명한 배경에 상태 색 테두리로 표시합니다.
+   * @defaultValue 'default'
+   */
   variant?: AlertVariant;
+  /**
+   * 기본 상태 아이콘 대신 표시할 장식 아이콘입니다. null이면 아이콘과 간격을 없앱니다.
+   * @defaultValue severity에 맞는 상태 아이콘
+   */
   icon?: React.ReactNode;
+  /**
+   * 본문 아래에 놓을 버튼이나 링크입니다.
+   * @defaultValue undefined
+   */
   action?: React.ReactNode;
 }
 
@@ -68,6 +85,10 @@ const alertTitleClasses = cva("idsAlert-title");
 const alertDescriptionClasses = cva("idsAlert-description");
 
 export interface AlertTitleProps extends React.HTMLAttributes<HTMLElement> {
+  /**
+   * 제목 태그입니다. 문서의 제목 구조에 포함하려면 h1부터 h6까지 지정합니다.
+   * @defaultValue 'strong'
+   */
   as?: "strong" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 }
 

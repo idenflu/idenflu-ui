@@ -8,31 +8,86 @@ import { useLocale } from "../locale/LocaleProvider";
 import { TextField } from "../text-field/TextField";
 
 export interface CommandPaletteItem {
-  /** Stable and unique across all groups. */
+  /**
+   * 모든 그룹에서 고유한 식별자입니다. 검색 결과가 바뀌어도 같은 항목에는 같은 값을
+   * 사용합니다.
+   */
   id: string;
+  /** 화면에 표시하고 검색하는 항목 이름입니다. */
   label: string;
+  /**
+   * 그룹 제목입니다. 같은 값의 항목을 모아 표시하며 검색에도 사용합니다. 생략하면 제목 없이
+   * 표시합니다.
+   * @defaultValue undefined
+   */
   group?: string;
+  /**
+   * 이름 뒤에 표시하는 보조 문구입니다. 검색에도 사용합니다.
+   * @defaultValue undefined
+   */
   description?: string;
+  /**
+   * 이름 앞의 장식 아이콘입니다. 버튼이나 링크는 넣지 않습니다.
+   * @defaultValue undefined
+   */
   icon?: React.ReactNode;
+  /**
+   * 화면에 표시하지 않고 검색에만 사용하는 단어입니다.
+   * @defaultValue undefined
+   */
   keywords?: readonly string[];
 }
 
 export interface CommandPaletteProps extends FocusWithinProps {
+  /** 검색 입력과 결과 목록의 접근 가능한 이름입니다. */
   label: string;
+  /** 실행할 수 있는 항목입니다. 그룹은 처음 나온 순서대로 표시합니다. */
   items: readonly CommandPaletteItem[];
+  /**
+   * 항목을 클릭하거나 Enter로 실행하면 호출합니다. 창 닫기와 검색어 초기화는 앱에서
+   * 처리합니다.
+   */
   onSelect: (item: CommandPaletteItem) => void;
+  /**
+   * 검색어가 없을 때 입력에 표시할 문구입니다.
+   * @defaultValue label
+   */
   placeholder?: string;
+  /**
+   * 앱이 관리하는 검색어입니다. onQueryChange와 함께 사용합니다.
+   * @defaultValue undefined
+   */
   query?: string;
+  /**
+   * query를 생략했을 때의 처음 검색어입니다.
+   * @defaultValue ''
+   */
   defaultQuery?: string;
+  /**
+   * 입력하거나 지우기 버튼을 누르면 바뀐 검색어를 전달합니다.
+   * @defaultValue undefined
+   */
   onQueryChange?: (query: string) => void;
-  /** Set to false if the caller has already filtered the items. */
+  /**
+   * 공백과 대소문자를 무시하고 부분 일치로 찾습니다. 앱이 이미 검색한 결과를 전달할 때는
+   * false로 지정합니다.
+   * @defaultValue true
+   */
   filter?: boolean;
+  /**
+   * 결과가 없을 때 표시하고 보조 기술에도 알리는 문구입니다.
+   * @defaultValue LocaleProvider의 select.noResults 문구
+   */
   emptyText?: string;
   /**
    * 검색 입력의 id입니다. data-* 속성도 검색 입력에 전달합니다.
-   * @defaultValue undefined
+   * @defaultValue 자동 생성 ID
    */
   id?: string;
+  /**
+   * 입력과 목록을 감싼 바깥 요소에 추가할 클래스입니다.
+   * @defaultValue undefined
+   */
   className?: string;
 }
 
@@ -52,7 +107,7 @@ function groupResults(items: readonly CommandPaletteItem[], needle: string) {
   return groups;
 }
 
-/** Inline command search. The caller owns dialog state, shortcuts and actions. */
+/** 명령을 찾아 실행하는 검색 목록입니다. 창, 단축키와 실행할 동작은 앱에서 관리합니다. */
 export const CommandPalette = React.forwardRef<HTMLInputElement, CommandPaletteProps>(
   function CommandPalette({
     label, items, onSelect, placeholder, query, defaultQuery = "", onQueryChange,

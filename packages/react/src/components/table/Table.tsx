@@ -14,17 +14,36 @@ const tableClasses = cva("idsTable-root", {
 
 const TableContainerContext = React.createContext(false);
 
-/** interactive shows row hover for rows that respond to the pointer. Mark selected rows with data-selected="true". */
+/** 선택한 행은 TableRow에 data-selected="true"를 지정해 표시합니다. */
 export interface TableProps
   extends React.TableHTMLAttributes<HTMLTableElement> {
-  /** Cell padding: sm, md or lg. Defaults to md. */
+  /**
+   * 셀의 위아래 여백으로 행 높이를 정합니다. 글자 크기와 좌우 여백은 같습니다.
+   * @defaultValue 'md'
+   */
   size?: Size;
+  /**
+   * 행에 포인터 커서와 hover 배경을 표시합니다. 행 전체를 눌러 동작할 때 사용하며, 클릭 처리는
+   * 앱에서 연결합니다.
+   * @defaultValue false
+   */
   interactive?: boolean;
-  /** Fills the remaining height of a bounded column flex layout. */
+  /**
+   * 높이가 정해진 세로 flex 레이아웃에서 남은 높이를 채우고 표 안에서 스크롤합니다.
+   * @defaultValue false
+   */
   fillHeight?: boolean;
-  /** Caps the table viewport height, including the pinned header and footer. Numbers are pixels. */
+  /**
+   * 머리글과 바닥글을 포함한 표 영역의 최대 높이입니다. 숫자는 px이며 넘치면 본문만
+   * 스크롤합니다.
+   * @defaultValue undefined
+   */
   maxHeight?: number | string;
-  /** Accessible name of the built-in scroll region. */
+  /**
+   * Table이 만드는 스크롤 영역의 접근 가능한 이름입니다. TableContainer로 감싼 가로 스크롤에는
+   * TableContainer의 label을 사용합니다.
+   * @defaultValue undefined
+   */
   scrollLabel?: string;
 }
 
@@ -175,6 +194,7 @@ export const TableCell = React.forwardRef<
 
 export interface TableContainerProps
   extends React.HTMLAttributes<HTMLDivElement> {
+  /** 표를 감싸는 스크롤 영역의 접근 가능한 이름입니다. */
   label: string;
 }
 

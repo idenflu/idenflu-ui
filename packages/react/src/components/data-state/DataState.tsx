@@ -8,18 +8,40 @@ import { dataAttributes, focusWithin, type FocusWithinProps } from '../../shared
 
 export type DataStatus = 'loading' | 'error' | 'empty' | 'no-results' | 'success';
 export interface DataStateOptions<T> {
+  /**
+   * 목록을 조회하는 함수입니다. 새 요청을 시작하거나 화면에서 제거되면 전달한 signal로 이전
+   * 요청을 취소합니다.
+   */
   load: (signal: AbortSignal) => Promise<readonly T[]>;
+  /**
+   * 항목이 검색어와 맞는지 판단합니다. 앞뒤 공백을 제거한 검색어를 전달하며, 검색어가 비어
+   * 있으면 호출하지 않습니다.
+   */
   matches: (item: T, query: string) => boolean;
+  /**
+   * 첫 조회 전에 표시할 목록입니다.
+   * @defaultValue []
+   */
   initialItems?: readonly T[];
-  /** Search text. Pass it with onQueryChange to keep the search in app state, such as the URL. */
+  /**
+   * 앱이 관리하는 검색어입니다. URL처럼 앱 상태에 검색어를 저장할 때 onQueryChange와 함께
+   * 사용합니다.
+   * @defaultValue undefined
+   */
   query?: string;
-  /** Search text used first when `query` is not controlled. */
+  /**
+   * query를 생략했을 때의 처음 검색어입니다.
+   * @defaultValue ''
+   */
   defaultQuery?: string;
-  /** Called with the requested search text when the field changes or the search is cleared. */
+  /**
+   * 검색 필드를 수정하거나 검색을 초기화하면 새 검색어를 전달합니다.
+   * @defaultValue undefined
+   */
   onQueryChange?: (query: string) => void;
 }
 
-/** Coordinates requests, retry and filtering without retaining obsolete results. */
+/** 조회, 재시도와 검색 상태를 관리합니다. 이전 요청의 늦은 응답은 반영하지 않습니다. */
 export function useDataState<T>({ load, matches, initialItems = [], query: queryProp, defaultQuery = '', onQueryChange }: DataStateOptions<T>) {
   const [items, setItems] = React.useState<readonly T[]>(initialItems);
   const [internalQuery, setInternalQuery] = React.useState(defaultQuery);
@@ -54,8 +76,14 @@ export function useDataState<T>({ load, matches, initialItems = [], query: query
 }
 
 export interface DataStateProps<T> extends DataStateOptions<T>, FocusWithinProps {
+  /** 결과 목록의 항목 하나를 표시합니다. */
   renderItem: (item: T, index: number) => React.ReactNode;
+  /** 항목의 React key를 반환합니다. */
   getKey: (item: T, index: number) => React.Key;
+  /**
+   * 검색 필드의 라벨입니다.
+   * @defaultValue LocaleProvider의 dataState.search 문구
+   */
   searchLabel?: string;
   /**
    * 바깥 section의 id입니다.

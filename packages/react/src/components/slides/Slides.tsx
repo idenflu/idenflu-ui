@@ -7,32 +7,71 @@ import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 
 export interface SlidesProps extends FocusWithinProps {
+  /** 순서대로 보여 줄 내용입니다. 빈 배열이면 아무것도 표시하지 않습니다. */
   slides: React.ReactNode[];
+  /**
+   * 슬라이드 영역의 접근 가능한 이름입니다.
+   * @defaultValue LocaleProvider의 slides.label 문구
+   */
   label?: string;
-  /** Zero-based index of the visible slide. Pass it with onIndexChange to control Slides. */
+  /**
+   * 앱이 관리하는 현재 슬라이드의 순서이며 0부터 시작합니다. onIndexChange와 함께 사용합니다.
+   * @defaultValue undefined
+   */
   index?: number;
-  /** Zero-based index shown first when `index` is not controlled. */
+  /**
+   * index를 생략했을 때 처음 표시할 슬라이드의 순서입니다.
+   * @defaultValue 0
+   */
   defaultIndex?: number;
-  /** Called with the requested zero-based index when the previous or next button is used. */
+  /**
+   * 이전·다음 버튼을 누르면 이동할 슬라이드의 순서를 전달합니다.
+   * @defaultValue undefined
+   */
   onIndexChange?: (index: number) => void;
   /**
    * 슬라이드 바깥 요소의 id입니다.
    * @defaultValue undefined
    */
   id?: string;
+  /**
+   * 바깥 section에 추가할 클래스입니다.
+   * @defaultValue undefined
+   */
   className?: string;
+  /**
+   * 전체 높이입니다. 지정하면 넘친 내용을 본문 안에서 스크롤하고, 본문이 키보드 포커스를
+   * 받습니다.
+   * @defaultValue undefined
+   */
   height?: React.CSSProperties["height"];
 }
 
 interface SlideTextProps {
+  /**
+   * 글자 크기입니다.
+   * @defaultValue SlideTitle은 'heading', SlideDescription은 'body'
+   */
   size?: "caption" | "body" | "title" | "heading";
+  /**
+   * 글자 굵기입니다.
+   * @defaultValue SlideTitle은 'semibold', SlideDescription은 'regular'
+   */
   weight?: "regular" | "medium" | "semibold" | "bold";
+  /**
+   * 글자 정렬입니다. 생략하면 상위 정렬을 상속합니다.
+   * @defaultValue undefined
+   */
   align?: Alignment;
 }
 
 export interface SlideTitleProps
   extends React.HTMLAttributes<HTMLHeadingElement>,
     SlideTextProps {
+  /**
+   * 문서 구조에 맞는 제목 태그입니다. 글자 크기는 size로 정합니다.
+   * @defaultValue 'h3'
+   */
   as?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 }
 

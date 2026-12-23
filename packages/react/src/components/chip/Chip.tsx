@@ -5,8 +5,8 @@ import { XIcon } from "../../icons";
 import { useLocale } from "../locale/LocaleProvider";
 
 /**
- * info marks ongoing, in-review and informational states and keeps the blue
- * status steps. primary follows the brand steps for explicit brand emphasis.
+ * 진행 중, 검토 중과 안내에는 브랜드를 바꿔도 파란 상태색을 유지하는 info를, 브랜드
+ * 강조에는 브랜드 색을 따르는 primary를 사용합니다.
  */
 export type ChipColor =
   | "neutral"
@@ -17,40 +17,58 @@ export type ChipColor =
   | "warning"
   | "danger";
 
-/** soft is a tinted background, outline a bordered transparent one, fill a solid one. */
+/** soft는 연한 배경, outline은 테두리와 투명한 배경, fill은 진한 배경입니다. */
 export type ChipVariant = "soft" | "outline" | "fill";
 
 /**
- * Props of a Chip that renders a button: one that selects (onClick,
- * onClickCapture or aria-pressed), removes (closable or onClose) or sets a
- * native button attribute such as type, form, name or value. Pass
- * type="button" to keep a button without a handler. Without any of them the
- * Chip is a read-only span and takes ChipDisplayProps.
+ * 버튼으로 표시하는 Chip의 속성입니다. 선택(onClick, onClickCapture, aria-pressed), 삭제
+ * (closable, onClose)나 type, form, name, value 같은 버튼 속성을 하나라도 지정하면
+ * 버튼이 되고, 모두 생략하면 ChipDisplayProps를 받는 읽기 전용 span이 됩니다. 처리 함수
+ * 없이 버튼으로 유지하려면 type="button"을 지정합니다.
  */
 export interface ChipProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  /** A read-only Chip inherits the surrounding size when omitted. Others default to md. */
+  /**
+   * 칩의 크기입니다. 기본 높이는 sm 20px, md 24px, lg 28px입니다.
+   * @defaultValue 읽기 전용은 상위 크기, 그 밖에는 'md'
+   */
   size?: Size;
+  /**
+   * 상태나 분류를 나타내는 색입니다. info는 브랜드를 바꿔도 파란 상태색을 유지하고, primary는
+   * 브랜드 색을 따릅니다.
+   * @defaultValue 'neutral'
+   */
   color?: ChipColor;
   /**
-   * Changes the appearance only. A read-only Chip defaults to soft; a
-   * selectable or closable Chip keeps its bordered default when omitted.
+   * soft는 연한 배경, outline은 테두리, fill은 진한 배경입니다. 모양만 바꾸며 동작은 바꾸지
+   * 않습니다.
+   * @defaultValue 읽기 전용은 'soft', 선택·삭제형은 기본 테두리
    */
   variant?: ChipVariant;
-  /** rounded follows --control-radius; pill rounds both ends. Defaults to rounded. */
+  /**
+   * rounded는 --control-radius를 따르고, pill은 양끝을 둥글게 합니다.
+   * @defaultValue 'rounded'
+   */
   shape?: "rounded" | "pill";
   /**
-   * Shows a close button after the label. The chip body is then not a button.
-   * Defaults to true when onClose is set.
+   * 라벨 뒤에 삭제 버튼을 표시합니다. 이때 칩 본문은 버튼이 아니며 삭제 버튼만 포커스를
+   * 받습니다.
+   * @defaultValue onClose를 지정하면 true, 그 밖에는 false
    */
   closable?: boolean;
-  /** Accessible name of the close button. */
+  /**
+   * 삭제 버튼의 접근 가능한 이름입니다. '홍길동 제거'처럼 항목과 동작을 함께 적습니다.
+   * @defaultValue aria-label, 없으면 라벨 문자열과 제거 문구
+   */
   closeLabel?: string;
-  /** Called when the close button is clicked. The caller removes the chip. */
+  /**
+   * 삭제 버튼을 누르면 호출합니다. 칩은 앱이 목록에서 제거합니다.
+   * @defaultValue undefined
+   */
   onClose?: React.MouseEventHandler<HTMLButtonElement>;
 }
 
-/** Props of a read-only Chip, which renders a span outside the tab order. */
+/** 읽기 전용 Chip의 속성입니다. 포커스를 받지 않는 span으로 표시합니다. */
 export interface ChipDisplayProps
   extends Omit<
       React.HTMLAttributes<HTMLSpanElement>,
@@ -62,7 +80,10 @@ export interface ChipDisplayProps
       | "contentEditable"
     >,
     Pick<ChipProps, "size" | "color" | "variant" | "shape"> {
-  /** Dims the Chip and sets aria-disabled. */
+  /**
+   * 칩을 흐리게 표시하고 aria-disabled를 설정합니다.
+   * @defaultValue false
+   */
   disabled?: boolean;
   onClick?: never;
   onClickCapture?: never;

@@ -9,24 +9,77 @@ import { useValue } from '../../shared/use-value';
 import { useLocale } from '../locale/LocaleProvider';
 import type { Size } from '../../shared/types';
 
-export interface TabOption { value: string; label: React.ReactNode; content: React.ReactNode; disabled?: boolean; closable?: boolean; closeLabel?: string }
+export interface TabOption {
+  /** 탭을 구분하는 고유한 값입니다. */
+  value: string;
+  /** 탭에 표시할 이름입니다. */
+  label: React.ReactNode;
+  /** 탭을 선택했을 때 표시할 패널 내용입니다. 선택하지 않은 탭의 내용도 숨긴 채 유지합니다. */
+  content: React.ReactNode;
+  /**
+   * 선택과 닫기를 막습니다.
+   * @defaultValue false
+   */
+  disabled?: boolean;
+  /**
+   * 닫기 버튼을 표시하고 Delete 키로 닫게 합니다. Tabs에 onClose를 지정해야 동작합니다.
+   * @defaultValue false
+   */
+  closable?: boolean;
+  /**
+   * 닫기 버튼의 접근 가능한 이름입니다. label이 문자열이 아니면 지정합니다.
+   * @defaultValue label이 문자열이면 '라벨 탭 닫기', 아니면 '탭 닫기' 문구
+   */
+  closeLabel?: string;
+}
 
 export interface TabsProps extends FocusWithinProps {
+  /** 탭과 패널 목록입니다. */
   items: readonly TabOption[];
+  /** 탭 목록의 접근 가능한 이름입니다. */
   label: string;
+  /**
+   * 앱이 관리하는 선택된 탭의 값입니다. 목록에 없거나 비활성인 값이면 첫 번째 활성 탭을
+   * 표시합니다.
+   * @defaultValue undefined
+   */
   value?: string;
+  /**
+   * value를 생략했을 때 처음 선택할 탭의 값입니다.
+   * @defaultValue 첫 번째 활성 탭의 값
+   */
   defaultValue?: string;
+  /**
+   * 사용자가 다른 탭을 선택하면 새 탭의 값을 전달합니다. 탭을 닫거나 items에서 제거할 때는
+   * 호출하지 않습니다.
+   * @defaultValue undefined
+   */
   onValueChange?: (value: string) => void;
-  /** Requests removal of a closable tab. Update items to close it and value to change a controlled selection. */
+  /**
+   * 닫기 버튼이나 Delete 키를 누르면 대상 탭의 값을 전달합니다. 닫으려면 앱이 items에서 탭을
+   * 제거합니다.
+   * @defaultValue undefined
+   */
   onClose?: (value: string) => void;
+  /**
+   * 탭 목록의 방향입니다. 가로는 왼쪽·오른쪽, 세로는 위·아래 방향키로 이동합니다.
+   * @defaultValue 'horizontal'
+   */
   orientation?: 'horizontal' | 'vertical';
-  /** Tab height: sm, md or lg. Defaults to md. */
+  /**
+   * 탭의 높이를 sm·md·lg로 정합니다.
+   * @defaultValue 'md'
+   */
   size?: Size;
   /**
    * 탭 목록과 패널을 감싼 바깥 요소의 id입니다.
    * @defaultValue undefined
    */
   id?: string;
+  /**
+   * 탭 목록과 패널을 감싼 바깥 요소에 추가할 클래스입니다.
+   * @defaultValue undefined
+   */
   className?: string;
 }
 

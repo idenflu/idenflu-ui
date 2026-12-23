@@ -5,7 +5,10 @@ import { typographyAttributes, type TypographyProps } from "./typography-styles"
 export interface CaptionProps
   extends Omit<React.HTMLAttributes<HTMLElement>, "color">,
     TypographyProps {
-  /** 렌더링할 요소입니다. 문단은 p, 저작권·법적 고지 같은 부가 설명은 small을 사용합니다. */
+  /**
+   * 렌더링할 요소입니다. 문단은 p, 저작권·법적 고지 같은 부가 설명은 small을 사용합니다.
+   * @defaultValue 'span'
+   */
   as?: "span" | "p" | "small";
 }
 

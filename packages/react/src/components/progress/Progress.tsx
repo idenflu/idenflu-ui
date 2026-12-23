@@ -8,7 +8,16 @@ import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
  */
 export interface ProgressProps
   extends Omit<React.ProgressHTMLAttributes<HTMLProgressElement>, "color"> {
+  /**
+   * 막대 두께입니다.
+   * @defaultValue 'normal'
+   */
   thickness?: "thin" | "normal" | "thick";
+  /**
+   * 막대 색입니다. info는 브랜드를 바꿔도 파란 상태색을 유지하고, primary는 브랜드 색을
+   * 따릅니다.
+   * @defaultValue 'info'
+   */
   color?: "info" | "primary" | "success" | "warning" | "danger";
 }
 
@@ -69,9 +78,19 @@ export const Progress = React.forwardRef<HTMLProgressElement, ProgressProps>(
 
 export interface CircleProgressProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "color"> {
+  /** 현재 값입니다. 0부터 max까지로 제한하며 가운데에 백분율로 표시합니다. */
   value: number;
+  /**
+   * 완료를 뜻하는 값입니다. 0보다 큰 수가 아니면 100을 사용합니다.
+   * @defaultValue 100
+   */
   max?: number;
+  /** 무엇의 진행률인지 알리는 접근 가능한 이름입니다. 화면에는 표시하지 않습니다. */
   label: string;
+  /**
+   * 진행 표시의 색입니다. primary는 브랜드 색을 따르고, success는 완료 상태에 사용합니다.
+   * @defaultValue 'info'
+   */
   color?: "info" | "primary" | "success";
 }
 
@@ -143,9 +162,16 @@ export const CircleProgress = React.forwardRef<
 
 export interface SegmentedProgressProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "color"> {
+  /** 완료한 단계 수입니다. 0부터 total까지의 정수로 맞춥니다. */
   value: number;
+  /** 전체 단계 수입니다. 1 이상의 정수를 사용합니다. */
   total: number;
+  /** 무엇의 진행 단계인지 알리는 접근 가능한 이름입니다. 화면에는 표시하지 않습니다. */
   label: string;
+  /**
+   * 완료한 단계의 색입니다. primary는 브랜드 색을 따릅니다.
+   * @defaultValue 'info'
+   */
   color?: "info" | "primary";
 }
 

@@ -2,7 +2,10 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 
 export type CardProps = React.HTMLAttributes<HTMLElement> & {
-  /** 기본 카드는 테두리로, fill은 배경색으로 영역을 구분합니다. */
+  /**
+   * 기본 카드는 테두리로, fill은 배경색으로 영역을 구분합니다.
+   * @defaultValue 'default'
+   */
   variant?: "default" | "fill";
 };
 
@@ -23,6 +26,10 @@ export const Card = React.forwardRef<HTMLElement, CardProps>(function Card({ cla
 });
 
 export type CardTitleProps = React.HTMLAttributes<HTMLHeadingElement> & {
+  /**
+   * 카드가 놓인 문서의 제목 구조에 맞는 태그입니다. 글자 크기는 바뀌지 않습니다.
+   * @defaultValue 'h3'
+   */
   as?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 };
 
