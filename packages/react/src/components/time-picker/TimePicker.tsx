@@ -243,7 +243,8 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
             : null
         );
     }, [open, candidates]);
-    React.useEffect(() => {
+    // Syncing before paint keeps the previous value from showing after an edit is confirmed.
+    useClientLayoutEffect(() => {
       if (
         controlled &&
         (!previous.current.controlled || value !== previous.current.value)

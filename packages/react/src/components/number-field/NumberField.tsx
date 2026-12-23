@@ -279,7 +279,8 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       dragged: boolean;
     } | null>(null);
     const previousFormat = React.useRef({ value, places, grouping });
-    React.useEffect(() => {
+    // Syncing before paint keeps the previous value from showing after an edit is confirmed.
+    useClientLayoutEffect(() => {
       const previous = previousFormat.current;
       if (value !== undefined && value !== previous.value) {
         setDraft(formatNumberDraft(value ?? "", places, grouping));

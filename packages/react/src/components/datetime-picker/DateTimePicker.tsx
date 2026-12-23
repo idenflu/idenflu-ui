@@ -8,6 +8,7 @@ import { hasFieldError } from "../../shared/field-error";
 import { dataAttributes, focusWithin } from "../../shared/forwarded-props";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { PopupLayer } from "../../shared/PopupLayer";
+import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useFieldError } from "../../shared/use-field-error";
 import { useFormReset } from "../../shared/use-form-reset";
 import { useOutsidePress } from "../../shared/use-outside-press";
@@ -326,7 +327,8 @@ function DateTimeWidget({
   };
   useEscapeLayer(open, pickerRef, () => close(true));
 
-  React.useEffect(() => {
+  // Syncing before paint keeps the previous value from showing after an edit is confirmed.
+  useClientLayoutEffect(() => {
     if (
       controlled &&
       (!previousControlled.current ||
