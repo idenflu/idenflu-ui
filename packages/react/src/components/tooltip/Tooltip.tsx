@@ -161,6 +161,10 @@ export const Tooltip = React.forwardRef<
     cancelTimer();
     setOpen(false);
   });
+  // Focus from a mouse press, or returned by a dialog or menu closed with the
+  // mouse, is not visible and must not show the tooltip or keep it open.
+  const hasVisibleFocus = () =>
+    Boolean(wrap.current?.querySelector(":focus-visible"));
   const existing = children.props["aria-describedby"];
   return (
     <span
@@ -173,11 +177,13 @@ export const Tooltip = React.forwardRef<
       }}
       onMouseLeave={() => {
         hovered.current = false;
-        if (!wrap.current?.contains(document.activeElement))
-          schedule(false, leaveDelay);
+        if (!hasVisibleFocus()) schedule(false, leaveDelay);
       }}
       onFocus={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget))
+        if (
+          !event.currentTarget.contains(event.relatedTarget) &&
+          hasVisibleFocus()
+        )
           schedule(true, 0);
       }}
       onBlur={(event) => {

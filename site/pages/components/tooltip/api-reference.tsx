@@ -7,7 +7,7 @@ export function APIReference() {
       id="tooltip-api"
       numbered={false}
       title="Tooltip API"
-      description={"트리거에 포커스하거나 포인터를 올리면 보조 설명을 표시합니다. 설명은 트리거의 접근 가능한 이름을 보완합니다. Escape는 열린 툴팁을 먼저 닫고, 다음 Escape부터 툴팁을 감싼 Dialog나 팝업을 닫습니다. 클릭이나 Escape로 숨긴 뒤 트리거에 포커스가 남아 있어도 다시 호버하면 enterDelay 후 표시합니다."}
+      description={"트리거에 키보드로 포커스하거나 포인터를 올리면 보조 설명을 표시합니다. 설명은 트리거의 접근 가능한 이름을 보완합니다. Escape는 열린 툴팁을 먼저 닫고, 다음 Escape부터 툴팁을 감싼 Dialog나 팝업을 닫습니다. 클릭이나 Escape로 숨긴 뒤 트리거에 포커스가 남아 있어도 다시 호버하면 enterDelay 후 표시합니다."}
     >
       <ReferenceTable
         label="Tooltip 속성"
@@ -33,7 +33,7 @@ export function KeyboardReference() {
       id="tooltip-keyboard"
       numbered={false}
       title="키보드"
-      description="툴팁은 포커스를 받지 않습니다. 트리거에 키보드 포커스가 들어오면 enterDelay와 관계없이 바로 표시합니다."
+      description="툴팁은 포커스를 받지 않습니다. 트리거에 키보드 포커스가 들어오면 enterDelay와 관계없이 바로 표시합니다. Escape로 창을 닫아 포커스가 돌아온 경우도 같습니다. 마우스로 누르거나 창을 닫아 돌아온 포커스에는 표시하지 않습니다."
     >
       <ReferenceTable
         label="Tooltip 키보드"
