@@ -286,12 +286,12 @@ test('labels stay inside the charts and apart from each other at every width', {
     await expect.poll(() => chart.evaluate(node => {
       const plotWidth = node.querySelector('.idsChart-plot').clientWidth;
       const labels = node.querySelector('.idsLineChart-ends').clientWidth, em = node.querySelector('.idsChart-ruler').clientWidth;
-      return node.dataset.labels === (plotWidth - labels - 2 * em >= 300 ? 'direct' : 'top');
+      return node.dataset.legend === (plotWidth - labels - 2 * em >= 300 ? 'direct' : 'top');
     }), {message:String(width)}).toBe(true);
     await expect.poll(() => labelProblems(page), {message:String(width)}).toEqual([]);
     await expectNoPageOverflow(page);
-    if (width === 1440) await expect(chart).toHaveAttribute('data-labels', 'direct');
-    if (width <= 360) await expect(chart).toHaveAttribute('data-labels', 'top');
+    if (width === 1440) await expect(chart).toHaveAttribute('data-legend', 'direct');
+    if (width <= 360) await expect(chart).toHaveAttribute('data-legend', 'top');
   }
 });
 
@@ -498,6 +498,23 @@ test('playground options change the chart and the copied code together', async (
   await slider.press('ArrowRight');
   await expect(slider.locator('.idsChart-band')).toHaveCount(1);
   await expect(tooltip(section)).toHaveCount(0);
+});
+
+test('the legend options of a playground move the names and change the code', async ({page}) => {
+  await openCharts(page);
+  const section = page.locator('#line-chart-playground'), root = section.locator('.idsLineChart-root');
+  const align = section.getByRole('group', {name:'legendAlign', exact:true});
+  await choose(page, section, /^legend/, 'bottom');
+  await expect(root).toHaveAttribute('data-legend', 'bottom');
+  await align.getByText('center', {exact:true}).click();
+  await expect(section.locator('pre')).toContainText('legend="bottom"');
+  await expect(section.locator('pre')).toContainText('legendAlign="center"');
+  await expect(root.locator('.idsLineChart-end')).toHaveCount(0);
+  await expect(root.locator('.idsChart-key')).toHaveCount(4);
+  await choose(page, section, /^legend/, 'none');
+  await expect(root.locator('.idsChart-legend')).toHaveCount(0);
+  await expect(align).toHaveCount(0);
+  await expect(section.locator('pre')).not.toContainText('legendAlign');
 });
 
 test('equal latest values, long names and an open count of one stay readable', {tag:['@mobile','@theme']}, async ({page}) => {

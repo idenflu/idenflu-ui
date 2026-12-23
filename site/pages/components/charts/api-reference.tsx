@@ -19,7 +19,7 @@ const sharedProps: readonly APIPropertyRow[] = [
   ["value", "undefined", "고른 항목의 categoryKey 값입니다. null이면 고른 항목이 없습니다. 표 전환이나 필터에 연결할 때 지정합니다."],
   ["defaultValue", "null", "앱이 관리하지 않을 때 처음 고를 항목입니다. 고른 항목이 data에서 빠지면 선택을 해제합니다."],
   ["onValueChange", "undefined", "클릭·터치·방향키로 항목을 고르거나 해제하면 호출합니다. 포인터를 올려 미리 볼 때는 호출하지 않습니다."],
-  ["classNames", "undefined", "legend는 차트 위의 이름, plot은 포커스를 받는 그림 영역, tooltip은 떠 있는 값에 클래스를 추가합니다."],
+  ["classNames", "undefined", "legend는 계열 이름, plot은 포커스를 받는 그림 영역, tooltip은 떠 있는 값에 클래스를 추가합니다."],
   ["ref", "undefined", "차트의 바깥 div를 가리킵니다."],
 ];
 
@@ -43,7 +43,8 @@ export function APIReference() {
           ["bordered", "false", "막대에 1px 테두리를 그리고 비교 계열을 연회색으로 채웁니다."],
           ["maxBarSize", "자동", "막대의 최대 폭(px)입니다. 자동일 때 묶은 막대는 28px, 긴 숫자나 누적 막대는 40px까지 넓힙니다. 가로 막대는 계열이 하나면 20px, 여럿이면 14px입니다."],
           ["valueLabels", "auto", "막대의 숫자입니다. auto는 숫자끼리 닿으면 생략하고 none은 항상 숨깁니다."],
-          ["legend", "auto", "none이면 계열 이름을 숨깁니다."],
+          ["legend", "auto", "계열 이름의 위치입니다. auto와 top은 차트 위, bottom은 아래, right는 오른쪽 세로 목록이며 none은 숨깁니다. right는 그림 영역이 300px보다 좁아지면 아래로 옮깁니다. 목표선 이름과 집계 중 안내도 함께 옮깁니다."],
+          ["legendAlign", "start", "범례의 정렬입니다. 위와 아래에서는 왼쪽·가운데·오른쪽, right에서는 위·가운데·아래를 뜻합니다."],
           ["incompleteKeys", "undefined", "집계가 끝나지 않은 항목의 categoryKey 값입니다. 빗금과 ‘집계 중’으로 구분합니다."],
           ["height", "150, 가로 막대는 항목 수에 따라 자동", "그림 영역의 높이(px)입니다. 축 이름은 포함하지 않습니다."],
           ...sharedProps,
@@ -70,7 +71,8 @@ export function APIReference() {
           ["area", "false", "계열이 하나일 때 0부터 채웁니다. 축이 0을 포함하지 않으면 채우지 않습니다."],
           ["emphasizedKey", "undefined", "굵게 그리고 모든 마커를 표시할 계열의 key입니다. 색은 바꾸지 않습니다."],
           ["markers", "auto", "auto는 선의 양 끝과 교차 지점, all은 모든 지점에 표시합니다. none은 고른 항목에만 표시하며, 강제 색상에서는 모두 표시합니다."],
-          ["legend", "auto", "auto는 자리가 있으면 이름과 마지막 값을 선 끝에, 없으면 차트 위에 표시합니다. top은 항상 위에 두고 none은 숨깁니다."],
+          ["legend", "auto", "auto는 자리가 있으면 이름과 마지막 값을 선 끝에, 없으면 차트 위에 표시합니다. top·bottom·right는 선 끝 대신 그 위치에 표시하고 none은 숨깁니다. right는 그림 영역이 300px보다 좁아지면 아래로 옮깁니다."],
+          ["legendAlign", "start", "범례의 정렬입니다. 위와 아래에서는 왼쪽·가운데·오른쪽, right에서는 위·가운데·아래를 뜻합니다."],
           ["summary", "마지막 항목의 이름", "이름을 선 끝에 표시할 때 차트 위에 둘 문구입니다. 항목을 골라도 바뀌지 않습니다."],
           ["height", "150", "그림 영역의 높이(px)입니다. 축 이름은 포함하지 않습니다."],
           ...sharedProps,
@@ -110,9 +112,11 @@ export function APIReference() {
           ["colors", "undefined", "항목에 순서대로 쓸 색 목록입니다. 형식과 적용 순서는 LineChart와 같습니다. 옆의 목록에 놓은 ChartMarker에는 전달되지 않으므로 같은 색을 color로 지정하세요."],
           ["size", "10", "막대의 높이(px)입니다."],
           ["markers", "auto", "auto는 비중이 6% 이상인 구간 아래에 기호를 표시합니다. none은 숨깁니다."],
+          ["legend", "none", "구간 이름을 top·bottom·right 중 한 곳에 기호와 함께 표시합니다. 이름만 적으므로 값과 비중은 옆의 목록이나 표에 적으세요. right는 막대가 300px보다 좁아지면 아래로 옮깁니다."],
+          ["legendAlign", "start", "범례의 정렬입니다. 위와 아래에서는 왼쪽·가운데·오른쪽, right에서는 위·가운데·아래를 뜻합니다."],
           ["tooltip", "item", "item은 포인터를 올리거나 누른 구간의 이름, 값과 비중을 막대 위에 띄웁니다. none은 띄우지 않습니다."],
           ["formatValue", "로케일 숫자", "툴팁과 스크린 리더에 쓸 값입니다. 단위를 포함합니다."],
-          ["classNames", "undefined", "plot은 막대와 기호가 있는 영역, tooltip은 떠 있는 값에 클래스를 추가합니다."],
+          ["classNames", "undefined", "legend는 구간 이름, plot은 막대와 기호가 있는 영역, tooltip은 떠 있는 값에 클래스를 추가합니다."],
           ["ref", "undefined", "바깥 div를 가리킵니다."],
         ]}
       />

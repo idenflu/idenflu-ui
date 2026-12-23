@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import {
-  BarChart, Box, ChartMarker, LineChart, ProportionBar, Sparkline,
+  BarChart, Box, Caption, ChartMarker, LineChart, ProportionBar, Sparkline,
   type BarChartSeries, type LineChartSeries, type ProportionBarItem,
 } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
@@ -28,6 +28,17 @@ const colorOptions = {
 type ColorOption = keyof typeof colorOptions;
 const colorsControl = { name: "colors" as const, options: [{ value: "default", label: "기본" }, { value: "list", label: "색 2개" }, { value: "theme", label: "테마별 색" }] };
 
+type LegendAlign = "start" | "center" | "end";
+type LegendPlace = "auto" | "top" | "bottom" | "right" | "none";
+const legendControls = (places: readonly LegendPlace[]) => [
+  { name: "legend" as const, options: places.map((value) => ({ value })) },
+  {
+    name: "legendAlign" as const,
+    options: [{ value: "start" }, { value: "center" }, { value: "end" }],
+    belongsTo: { name: "legend" as const, values: places.filter((place) => place !== "none") },
+  },
+];
+
 /* BarChart */
 
 const weeks = [
@@ -46,7 +57,8 @@ type BarChartValues = {
   maxBarSize: string;
   radius: string;
   valueLabels: "auto" | "none";
-  legend: "auto" | "none";
+  legend: LegendPlace;
+  legendAlign: LegendAlign;
   tooltip: "axis" | "none";
   grid: boolean;
   height: string;
@@ -65,6 +77,7 @@ export const barChartPlaygroundDefaults: BarChartValues = {
   radius: "0",
   valueLabels: "auto",
   legend: "auto",
+  legendAlign: "start",
   tooltip: "axis",
   grid: true,
   height: "auto",
@@ -82,7 +95,7 @@ export const barChartPlaygroundControls: readonly PlaygroundControl<BarChartValu
   { name: "maxBarSize", label: "maxBarSize (px)", options: [{ value: "auto" }, { value: "12" }, { value: "24" }, { value: "56" }] },
   { name: "radius", label: "--chart-bar-radius", options: [{ value: "0" }, { value: "2px" }, { value: "4px" }] },
   { name: "valueLabels", options: [{ value: "auto" }, { value: "none" }] },
-  { name: "legend", options: [{ value: "auto" }, { value: "none" }] },
+  ...legendControls(["auto", "top", "bottom", "right", "none"]),
   { name: "tooltip", options: [{ value: "axis" }, { value: "none" }] },
   { name: "grid" },
   { name: "height", label: "height (px)", options: [{ value: "auto" }, { value: "100" }, { value: "240" }] },
@@ -108,6 +121,7 @@ function barChartProps(values: BarChartValues) {
     maxBarSize: number("maxBarSize"),
     valueLabels: changed(values.valueLabels, "auto"),
     legend: changed(values.legend, "auto"),
+    legendAlign: changed(values.legendAlign, "start"),
     tooltip: changed(values.tooltip, "axis"),
     grid: values.grid ? undefined : false,
     height: number("height"),
@@ -195,7 +209,8 @@ type LineChartValues = {
   area: boolean;
   emphasizedKey: "none" | Channel;
   markers: "auto" | "all" | "none";
-  legend: "auto" | "top" | "none";
+  legend: LegendPlace;
+  legendAlign: LegendAlign;
   tooltip: "axis" | "none";
   colors: ColorOption;
   color: "default" | "custom";
@@ -214,6 +229,7 @@ export const lineChartPlaygroundDefaults: LineChartValues = {
   emphasizedKey: "none",
   markers: "auto",
   legend: "auto",
+  legendAlign: "start",
   tooltip: "axis",
   colors: "default",
   color: "default",
@@ -235,7 +251,7 @@ export const lineChartPlaygroundControls: readonly PlaygroundControl<LineChartVa
     belongsTo: { name: "count", values: ["4"] },
   },
   { name: "markers", options: [{ value: "auto" }, { value: "all" }, { value: "none" }] },
-  { name: "legend", options: [{ value: "auto" }, { value: "top" }, { value: "none" }] },
+  ...legendControls(["auto", "top", "bottom", "right", "none"]),
   { name: "tooltip", options: [{ value: "axis" }, { value: "none" }] },
   colorsControl,
   { name: "color", label: "홈페이지의 color", options: [{ value: "default", label: "기본" }, { value: "custom", label: slate }] },
@@ -263,6 +279,7 @@ function lineChartProps(values: LineChartValues) {
     emphasizedKey: values.emphasizedKey === "none" ? undefined : values.emphasizedKey,
     markers: changed(values.markers, "auto"),
     legend: changed(values.legend, "auto"),
+    legendAlign: changed(values.legendAlign, "start"),
     tooltip: changed(values.tooltip, "axis"),
     grid: values.grid ? undefined : false,
     height: values.height === "150" ? undefined : Number(values.height),
@@ -383,7 +400,7 @@ export function sparklinePlaygroundCode(values: SparklineValues) {
 
 /* ProportionBar */
 
-type ProportionBarValues = { size: string; markers: "auto" | "none"; tooltip: "item" | "none"; colors: "default" | "list"; color: "default" | "custom"; radius: string };
+type ProportionBarValues = { size: string; markers: "auto" | "none"; legend: Exclude<LegendPlace, "auto">; legendAlign: LegendAlign; tooltip: "item" | "none"; colors: "default" | "list"; color: "default" | "custom"; radius: string };
 const shares: readonly ProportionBarItem[] = [
   { id: "web", label: "홈페이지", value: 91, marker: "circle" },
   { id: "phone", label: "전화", value: 52, marker: "square" },
@@ -391,10 +408,11 @@ const shares: readonly ProportionBarItem[] = [
   { id: "visit", label: "방문", value: 18, marker: "triangle" },
 ];
 
-export const proportionBarPlaygroundDefaults: ProportionBarValues = { size: "10", markers: "auto", tooltip: "item", colors: "default", color: "default", radius: "0" };
+export const proportionBarPlaygroundDefaults: ProportionBarValues = { size: "10", markers: "auto", legend: "none", legendAlign: "start", tooltip: "item", colors: "default", color: "default", radius: "0" };
 export const proportionBarPlaygroundControls: readonly PlaygroundControl<ProportionBarValues>[] = [
   { name: "size", label: "size (px)", options: [{ value: "6" }, { value: "10" }, { value: "20" }] },
   { name: "markers", options: [{ value: "auto" }, { value: "none" }] },
+  ...legendControls(["none", "top", "bottom", "right"]),
   { name: "tooltip", options: [{ value: "item" }, { value: "none" }] },
   { name: "colors", options: [{ value: "default", label: "기본" }, { value: "list", label: "색 2개" }] },
   { name: "color", label: "홈페이지의 color", options: [{ value: "default", label: "기본" }, { value: "custom", label: slate }] },
@@ -406,6 +424,8 @@ const proportionItems = (values: ProportionBarValues) =>
 const proportionBarProps = (values: ProportionBarValues) => ({
   size: values.size === "10" ? undefined : Number(values.size),
   markers: changed(values.markers, "auto"),
+  legend: changed(values.legend, "none"),
+  legendAlign: changed(values.legendAlign, "start"),
   tooltip: changed(values.tooltip, "item"),
 });
 const proportionStyle = (values: ProportionBarValues) => styleOf("--chart-bar-radius", changed(values.radius, "0"));
@@ -422,26 +442,28 @@ export function ProportionBarPlaygroundExample({ values }: { values: ProportionB
         {...proportionBarProps(values)}
         style={proportionStyle(values) as CSSProperties}
       />
-      <Box as="ul" display="flex" flexWrap="wrap" gap="var(--space-02) var(--space-04)" margin={0} padding={0} style={{ listStyle: "none" }}>
-        {items.map((item, index) => (
-          <li key={item.id}>
-            <ChartMarker marker={item.marker ?? "circle"} color={item.color ?? colors?.[index]} /> {item.label} {item.value}건
-          </li>
-        ))}
-      </Box>
+      {values.legend === "none" ? (
+        <Box as="ul" display="flex" flexWrap="wrap" gap="var(--space-02) var(--space-04)" margin={0} padding={0} style={{ listStyle: "none" }}>
+          {items.map((item, index) => (
+            <li key={item.id}>
+              <ChartMarker marker={item.marker ?? "circle"} color={item.color ?? colors?.[index]} /> {item.label} {item.value}건
+            </li>
+          ))}
+        </Box>
+      ) : <Caption>{items.map((item) => `${item.label} ${item.value}건`).join(" · ")}</Caption>}
     </Box>
   );
 }
 
 export function proportionBarPlaygroundCode(values: ProportionBarValues) {
-  const style = proportionStyle(values), colors = colorOptions[values.colors];
+  const style = proportionStyle(values), colors = colorOptions[values.colors], listed = values.legend === "none";
   return [
     ...reactImport(style),
-    "import { Box, ChartMarker, ProportionBar, type ProportionBarItem } from '@idenflu/idf-ui-react';",
+    `import { Box, ${listed ? "ChartMarker" : "Caption"}, ProportionBar, type ProportionBarItem } from '@idenflu/idf-ui-react';`,
     styles,
     "",
     `const channels: readonly ProportionBarItem[] = ${literal(proportionItems(values))};`,
-    ...(colors ? ["// 차트 밖의 기호에도 같은 색을 넘깁니다.", `const colors = ${literal(colors)};`] : []),
+    ...(colors ? [...(listed ? ["// 차트 밖의 기호에도 같은 색을 넘깁니다."] : []), `const colors = ${literal(colors)};`] : []),
     "",
     "export function ProportionBarExample() {",
     "  return (",
@@ -454,13 +476,18 @@ export function proportionBarPlaygroundCode(values: ProportionBarValues) {
     ...attributeLines(proportionBarProps(values), "        "),
     ...styleLines(style, "        "),
     "      />",
-    "      <Box as=\"ul\" display=\"flex\" flexWrap=\"wrap\" gap=\"var(--space-02) var(--space-04)\" margin={0} padding={0} style={{ listStyle: \"none\" }}>",
-    `        {channels.map((item${colors ? ", index" : ""}) => (`,
-    "          <li key={item.id}>",
-    `            <ChartMarker marker={item.marker ?? "circle"} color={item.color${colors ? " ?? colors[index]" : ""}} /> {item.label} {item.value}건`,
-    "          </li>",
-    "        ))}",
-    "      </Box>",
+    ...(listed ? [
+      "      <Box as=\"ul\" display=\"flex\" flexWrap=\"wrap\" gap=\"var(--space-02) var(--space-04)\" margin={0} padding={0} style={{ listStyle: \"none\" }}>",
+      `        {channels.map((item${colors ? ", index" : ""}) => (`,
+      "          <li key={item.id}>",
+      `            <ChartMarker marker={item.marker ?? "circle"} color={item.color${colors ? " ?? colors[index]" : ""}} /> {item.label} {item.value}건`,
+      "          </li>",
+      "        ))}",
+      "      </Box>",
+    ] : [
+      "      {/* 범례에는 이름만 있으므로 수치를 글로 적습니다. */}",
+      "      <Caption>{channels.map((item) => `${item.label} ${item.value}건`).join(' · ')}</Caption>",
+    ]),
     "    </Box>",
     "  );",
     "}",
@@ -474,7 +501,7 @@ export function ChartPlaygroundDemos() {
         id="bar-chart-playground"
         numbered={false}
         title="BarChart 조합 편집기"
-        description="방향, 누적, 테두리와 막대 폭을 바꿔 봅니다. stacked를 켜면 접수 대신 미처리를 쌓아 합계가 접수 건수와 같아집니다."
+        description="방향, 누적, 범례 위치와 막대 폭을 바꿔 봅니다. stacked를 켜면 접수 대신 미처리를 쌓아 합계가 접수 건수와 같아집니다."
       >
         <PropsPlayground label="BarChart" minPreviewWidth={280} controls={barChartPlaygroundControls} defaults={barChartPlaygroundDefaults} code={barChartPlaygroundCode}>
           {(values) => <BarChartPlaygroundExample values={values} />}
@@ -484,7 +511,7 @@ export function ChartPlaygroundDemos() {
         id="line-chart-playground"
         numbered={false}
         title="LineChart 조합 편집기"
-        description="축 범위, 강조할 계열, 마커와 선 패턴을 바꿔 봅니다. 면 채움은 계열이 하나이고 축이 0을 포함할 때만 표시합니다."
+        description="축 범위, 이름의 위치, 마커와 선 패턴을 바꿔 봅니다. 면 채움은 계열이 하나이고 축이 0을 포함할 때만 표시합니다."
       >
         <PropsPlayground label="LineChart" minPreviewWidth={280} controls={lineChartPlaygroundControls} defaults={lineChartPlaygroundDefaults} code={lineChartPlaygroundCode}>
           {(values) => <LineChartPlaygroundExample values={values} />}
@@ -504,7 +531,7 @@ export function ChartPlaygroundDemos() {
         id="proportion-bar-playground"
         numbered={false}
         title="ProportionBar 조합 편집기"
-        description="막대 높이와 구간색을 바꿔 봅니다. 구간을 가리키면 이름, 건수와 비중이 보입니다. 키보드로는 구간을 고를 수 없으므로 같은 값을 막대 밖의 목록이나 표에도 적고, ChartMarker로 같은 기호를 표시합니다."
+        description="막대 높이, 구간색과 범례를 바꿔 봅니다. 구간을 가리키면 이름, 건수와 비중이 보입니다. 키보드로는 구간을 고를 수 없으므로 같은 값을 막대 밖의 목록이나 표에도 적고, ChartMarker로 같은 기호를 표시합니다."
       >
         <PropsPlayground label="ProportionBar" controls={proportionBarPlaygroundControls} defaults={proportionBarPlaygroundDefaults} code={proportionBarPlaygroundCode}>
           {(values) => <ProportionBarPlaygroundExample values={values} />}

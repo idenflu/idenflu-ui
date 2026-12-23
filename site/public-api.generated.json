@@ -2431,7 +2431,11 @@
         "optional": false
       },
       "legend": {
-        "type": "\"auto\" | \"none\" | undefined",
+        "type": "\"auto\" | \"bottom\" | \"none\" | \"right\" | \"top\" | undefined",
+        "optional": true
+      },
+      "legendAlign": {
+        "type": "ChartLegendAlign | undefined",
         "optional": true
       },
       "maxBarSize": {
@@ -2559,7 +2563,11 @@
         "optional": false
       },
       "legend": {
-        "type": "\"auto\" | \"none\" | \"top\" | undefined",
+        "type": "\"auto\" | \"bottom\" | \"none\" | \"right\" | \"top\" | undefined",
+        "optional": true
+      },
+      "legendAlign": {
+        "type": "ChartLegendAlign | undefined",
         "optional": true
       },
       "markers": {
@@ -2653,7 +2661,7 @@
     },
     "ProportionBar": {
       "classNames": {
-        "type": "Pick<ChartClassNames, \"plot\" | \"tooltip\"> | undefined",
+        "type": "ChartClassNames | undefined",
         "optional": true
       },
       "colors": {
@@ -2671,6 +2679,14 @@
       "label": {
         "type": "string",
         "optional": false
+      },
+      "legend": {
+        "type": "\"bottom\" | \"none\" | \"right\" | \"top\" | undefined",
+        "optional": true
+      },
+      "legendAlign": {
+        "type": "ChartLegendAlign | undefined",
+        "optional": true
       },
       "markers": {
         "type": "\"auto\" | \"none\" | undefined",
