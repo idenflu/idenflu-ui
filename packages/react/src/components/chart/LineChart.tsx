@@ -1,11 +1,11 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import {
-  axisLabels, dataScale, exactScale, freePlace, markedPoints, niceScale, runs, slotCount, spreadLabels, textWidth,
+  axisLabels, dataScale, exactScale, freePlace, legendPlace, markedPoints, minPlot, niceScale, runs, slotCount, spreadLabels, textWidth,
   type ChartValue, type Rect,
 } from "./chart-math";
 import {
-  ChartGuides, ChartPlot, markerPath, markerShapes, rootStyle, seriesColor, useChartData, useSlots, useWidth,
+  ChartGuides, ChartLegend, ChartPlot, markerPath, markerShapes, rootStyle, seriesColor, useChartData, useSlots, useWidth,
 } from "./chart-parts";
 import { ChartMarker } from "./ChartMarker";
 import type { ChartBaseProps, ChartMarkerShape } from "./chart-types";
@@ -32,16 +32,11 @@ export interface LineChartProps<T> extends ChartBaseProps<T> {
   emphasizedKey?: Extract<keyof T, string>;
   /** auto marks both ends and crossings. none keeps only the chosen item. */
   markers?: "auto" | "all" | "none";
-  /** auto writes names and last values at the line ends where they fit, and above the plot otherwise. */
-  legend?: "auto" | "top" | "none";
   /** Shown above a chart with line-end names. Defaults to the last category name. */
   summary?: React.ReactNode;
 }
 
 const lineChart = cva("idsChart-root idsLineChart-root");
-
-/** Below this width the line-end names leave too little room for the lines. */
-const minDirectPlot = 300;
 
 const linePath = (values: readonly ChartValue[], x: (index: number) => number, y: (value: number) => number) =>
   runs(values).map((run) => run.map((index, i) => `${i ? "L" : "M"}${x(index)} ${y(values[index] ?? 0)}`).join("")).join("");
@@ -49,7 +44,7 @@ const linePath = (values: readonly ChartValue[], x: (index: number) => number, y
 /** Compares how up to four quantities change across the categories. The ref points to the chart root. */
 export const LineChart = React.forwardRef(function LineChart<T>(props: LineChartProps<T>, ref: React.ForwardedRef<HTMLDivElement>) {
   const {
-    label, data, categoryKey, series, domain = "zero", area = false, emphasizedKey, markers = "auto", legend = "auto", summary,
+    label, data, categoryKey, series, domain = "zero", area = false, emphasizedKey, markers = "auto", legend = "auto", legendAlign, summary,
     grid = true, referenceLine, height: plotHeight = 150, className, classNames, tooltip: _tooltip,
     // Read by useChartData. Listed here so they stay off the root element.
     formatCategory, formatCategoryTick, formatCategoryDetail, formatValue, formatTick: _formatTick, value, defaultValue, onValueChange,
@@ -63,6 +58,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
   const [plotRef, width, plotNode] = useWidth();
   const [rulerRef, measured] = useWidth();
   const [endsRef, endsWidth] = useWidth();
+  const [rootRef, rootWidth] = useWidth();
   const id = React.useId();
   const em = measured || 12;
   const root = { ...rest, ref, className: lineChart({ className }), style: rootStyle(colors, style) };
@@ -82,7 +78,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
     : niceScale(Math.min(0, ...drawn), Math.max(0, ...drawn), whole);
 
   const labelGap = 1.7 * em;
-  const direct = legend === "auto" && endsWidth > 0 && width - endsWidth - 2 * em >= minDirectPlot
+  const direct = legend === "auto" && endsWidth > 0 && width - endsWidth - 2 * em >= minPlot
     && (series.length - 1) * labelGap <= plotHeight - 4
     && values.every((item) => item[last] !== null);
   const top = 1.2 * em, base = top + plotHeight;
@@ -128,12 +124,15 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
     if (!referencePlace && legend === "none") referencePlace = { x: left + 4, y: Math.max(0, referenceAt - 1.5 * em), ...size };
   }
   const referenceId = `${id}-reference`;
+  const place = legendPlace(legend, rootWidth, [
+    title(last), ...series.map((item, column) => `${item.label} ${formatFull(values[column][last])}`), ...(reference ? [reference.label] : []),
+  ], em);
   const mark = (item: LineChartSeries) => <ChartMarker marker={markerShapes[slotOf(item.key)]} color={item.color} />;
 
   return (
-    <div {...root} data-labels={legend === "none" ? undefined : direct ? "direct" : "top"}>
+    <div {...root} data-legend={legend === "none" ? undefined : direct ? "direct" : place}>
       {legend !== "none" && (
-        <div className={classNames?.legend ? `idsChart-legend ${classNames.legend}` : "idsChart-legend"}>
+        <ChartLegend align={legendAlign} className={classNames?.legend}>
           <p className="idsLineChart-summary">{direct ? summary ?? title(last) : title(last)}</p>
           {/* Without room at the line ends, the names carry the last values here. */}
           {!direct && series.map((item, column) => (
@@ -147,9 +146,9 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
               {reference.label}
             </span>
           )}
-        </div>
+        </ChartLegend>
       )}
-      <span className="idsChart-measure" aria-hidden="true">
+      <span ref={rootRef} className="idsChart-measure" aria-hidden="true">
         <span ref={rulerRef} className="idsChart-ruler" />
         <span ref={endsRef} className="idsLineChart-ends">
           {series.map((item, column) => <React.Fragment key={item.key}><span>{item.label}</span><b>{formatFull(values[column][last])}</b></React.Fragment>)}

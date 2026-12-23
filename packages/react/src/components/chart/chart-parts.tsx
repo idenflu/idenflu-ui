@@ -4,7 +4,7 @@ import { useValue } from "../../shared/use-value";
 import { useLocale } from "../locale/LocaleProvider";
 import { assignSlots, slotCount, type ChartScale, type ChartValue, type Rect } from "./chart-math";
 import { ChartTooltip, type ChartPointer, type ChartTooltipRow } from "./ChartTooltip";
-import type { ChartBaseProps, ChartColors, ChartMarkerShape } from "./chart-types";
+import type { ChartBaseProps, ChartColors, ChartLegendAlign, ChartMarkerShape } from "./chart-types";
 
 /** Layout width of an element, also after it is replaced. 0 until it is known. */
 export function useWidth() {
@@ -153,6 +153,15 @@ export function usePointerReading(selection: Selection, itemAt: (event: React.Po
       onPointerCancel: leave,
     },
   };
+}
+
+/** Names of the series. The style sheet places it around the plot by data-legend on the root. */
+export function ChartLegend({ align = "start", className, children }: { align?: ChartLegendAlign; className?: string; children: React.ReactNode }) {
+  return (
+    <div className={className ? `idsChart-legend ${className}` : "idsChart-legend"} data-align={align === "start" ? undefined : align}>
+      {children}
+    </div>
+  );
 }
 
 /** The rows, names and values of a chart, read once for the plot, the tooltip and screen readers. */

@@ -113,6 +113,20 @@ export function textWidth(text: string, em: number) {
   return width * em;
 }
 
+/** Below this width a plot leaves its lines and bars too little room, so names beside it move above or below. */
+export const minPlot = 300;
+
+/**
+ * Where a legend is drawn in a chart of a known width. A list on the right goes below the plot when
+ * it would leave less than minPlot. The estimate depends on nothing the place changes, so it settles.
+ */
+export function legendPlace(legend: string, width: number, names: readonly string[], em: number): "top" | "bottom" | "right" {
+  if (legend !== "right") return legend === "bottom" ? "bottom" : "top";
+  // The mark with its space, and the gap between the plot and the list.
+  const list = Math.max(...names.map((name) => textWidth(name, em))) + 16 + 16;
+  return width > 0 && width - list < minPlot ? "bottom" : "right";
+}
+
 const ellipsis = "…";
 
 /** Up to two lines inside max. Breaks between words first and shortens what is still too long. */

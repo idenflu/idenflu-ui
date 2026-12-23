@@ -4,7 +4,7 @@ import type * as React from "react";
 export type ChartMarkerShape = "circle" | "square" | "diamond" | "triangle";
 
 export interface ChartClassNames {
-  /** Names and colors above the plot. */
+  /** Names and colors around the plot. */
   legend?: string;
   /** The focusable plot. */
   plot?: string;
@@ -14,6 +14,8 @@ export interface ChartClassNames {
 
 /** CSS colors in the order charts assign them. One list serves both themes. */
 export type ChartColors = readonly string[] | { light: readonly string[]; dark: readonly string[] };
+
+export type ChartLegendAlign = "start" | "center" | "end";
 
 export interface ChartReferenceLine {
   value: number;
@@ -47,6 +49,13 @@ export interface ChartBaseProps<T>
   /** Guide lines. The zero line and axis values stay. */
   grid?: boolean;
   referenceLine?: ChartReferenceLine;
+  /**
+   * Where the names are. auto is above the plot, or at the line ends of a LineChart where they fit.
+   * right becomes a list, and moves below while the plot would be narrower than 300px.
+   */
+  legend?: "auto" | "top" | "bottom" | "right" | "none";
+  /** Along the plot: from its left edge, or from its top for a list on the right. */
+  legendAlign?: ChartLegendAlign;
   /** axis shows the values of every series at the pointer or the chosen item. none keeps the highlight only. */
   tooltip?: "axis" | "none";
   /** Category value of the chosen item, or null. */

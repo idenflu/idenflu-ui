@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
-import { axisLabels, freePlace, niceScale, slotCount, textWidth, wrapLabel, type ChartValue, type Rect } from "./chart-math";
-import { ChartGuides, ChartPlot, rootStyle, seriesColor, useChartData, useSlots, useWidth } from "./chart-parts";
+import { axisLabels, freePlace, legendPlace, niceScale, slotCount, textWidth, wrapLabel, type ChartValue, type Rect } from "./chart-math";
+import { ChartGuides, ChartLegend, ChartPlot, rootStyle, seriesColor, useChartData, useSlots, useWidth } from "./chart-parts";
 import type { ChartBaseProps } from "./chart-types";
 
 export interface BarChartSeries<Key extends string = string> {
@@ -26,7 +26,6 @@ export interface BarChartProps<T> extends ChartBaseProps<T> {
   maxBarSize?: number;
   /** auto leaves out numbers that would touch. */
   valueLabels?: "auto" | "none";
-  legend?: "auto" | "none";
   /** Category values that are still being counted. */
   incompleteKeys?: readonly string[];
 }
@@ -70,7 +69,7 @@ function barsOf(values: readonly ChartValue[], stacked: boolean): Bar[] {
 export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartProps<T>, ref: React.ForwardedRef<HTMLDivElement>) {
   const {
     label, data, categoryKey, series, orientation = "vertical", stacked = false, bordered = false, maxBarSize,
-    valueLabels = "auto", legend = "auto", grid = true, referenceLine, incompleteKeys, height, className, classNames,
+    valueLabels = "auto", legend = "auto", legendAlign, grid = true, referenceLine, incompleteKeys, height, className, classNames,
     tooltip: _tooltip,
     // Read by useChartData. Listed here so they stay off the root element.
     formatCategory, formatCategoryTick, formatCategoryDetail, formatValue, formatTick: _formatTick, value, defaultValue, onValueChange,
@@ -85,6 +84,7 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
   const { text, ids, names, ticks, details, values, formatTick, formatFull, selection } = chart;
   const [plotRef, width, plotNode] = useWidth();
   const [rulerRef, measured] = useWidth();
+  const [rootRef, rootWidth] = useWidth();
   const id = React.useId();
   // Server markup has no measured text, so it reserves the height of a 12px caption.
   const em = measured || 12;
@@ -217,6 +217,9 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
   });
   const thin = width > 0 && bar < 4;
   const showHint = anyIncomplete && !noteOnAxis;
+  const place = legendPlace(legend, rootWidth, [
+    ...series.map((item) => item.label), ...(reference ? [reference.label] : []), ...(anyIncomplete ? [text.incompleteHint] : []),
+  ], em);
   const referenceId = `${id}-reference`;
   const mark = (column: number) => (
     <svg className="idsChart-svg idsChart-mark" width="10" height="10" aria-hidden="true">
@@ -235,24 +238,24 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
   };
 
   return (
-    <div {...root}>
-      {(legend === "auto" || showHint) && (
-        <div className={classNames?.legend ? `idsChart-legend ${classNames.legend}` : "idsChart-legend"}>
-          {legend === "auto" && series.map((item, column) => (
+    <div {...root} data-legend={legend === "none" ? undefined : place}>
+      {(legend !== "none" || showHint) && (
+        <ChartLegend align={legendAlign} className={classNames?.legend}>
+          {legend !== "none" && series.map((item, column) => (
             <span className="idsChart-key" key={item.key}>
               {mark(column)}{item.label}
             </span>
           ))}
-          {legend === "auto" && reference && !referencePlace && width > 0 && (
+          {legend !== "none" && reference && !referencePlace && width > 0 && (
             <span className="idsChart-key">
               <svg className="idsChart-svg idsChart-mark" width="12" height="10" aria-hidden="true"><line className="idsChart-reference" x1={0} x2={12} y1={5} y2={5} /></svg>
               {reference.label}
             </span>
           )}
           {showHint && <span className="idsChart-key">{text.incompleteHint}</span>}
-        </div>
+        </ChartLegend>
       )}
-      <span className="idsChart-measure" aria-hidden="true"><span ref={rulerRef} className="idsChart-ruler" /></span>
+      <span ref={rootRef} className="idsChart-measure" aria-hidden="true"><span ref={rulerRef} className="idsChart-ruler" /></span>
       {reference && <span id={referenceId} hidden>{text.reference(reference.label, formatFull(reference.value))}</span>}
       <ChartPlot
         ref={plotRef}

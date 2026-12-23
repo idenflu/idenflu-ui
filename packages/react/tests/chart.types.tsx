@@ -20,6 +20,13 @@ const items: ProportionBarItem[] = [{ id: 'a', label: '메일', value: 1, marker
 <ProportionBar ref={div} label="비중" items={items} tooltip="item" classNames={{ tooltip: 'c' }} />;
 // @ts-expect-error A proportion has no axis to read along.
 <ProportionBar label="비중" items={items} tooltip="axis" />;
+<BarChart {...props} legend="bottom" legendAlign="center" />;
+<LineChart label="주별 접수" data={weeks} categoryKey="id" series={lines} legend="right" legendAlign="end" />;
+<ProportionBar label="비중" items={items} legend="top" classNames={{ legend: 'a', plot: 'b' }} />;
+// @ts-expect-error The left side belongs to the value axis.
+<BarChart {...props} legend="left" />;
+// @ts-expect-error A proportion shows names only where the app puts them.
+<ProportionBar label="비중" items={items} legend="auto" />;
 const colors: ChartColors = { light: ['#1062d3'], dark: ['#7fabee'] };
 <ProportionBar label="비중" items={items} colors={colors} />;
 <LineChart label="주별 접수" data={weeks} categoryKey="id" series={lines} colors={['teal', 'var(--phone)']} />;

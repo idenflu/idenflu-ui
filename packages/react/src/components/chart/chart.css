@@ -69,6 +69,7 @@
 .idsChart-root {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-02);
   min-width: 0;
   color: var(--text);
@@ -104,6 +105,40 @@
   color: var(--text-secondary);
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
+
+  &[data-align="center"] {
+    justify-content: center;
+  }
+
+  &[data-align="end"] {
+    justify-content: flex-end;
+  }
+}
+
+.idsChart-root[data-legend="bottom"] > .idsChart-legend {
+  order: 1;
+}
+
+/* A list beside the plot. Alignment then runs down the same height. */
+.idsChart-root[data-legend="right"] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-04);
+
+  & > .idsChart-legend {
+    grid-area: 1 / 2;
+    flex-flow: column nowrap;
+    align-items: stretch;
+  }
+
+  & > :is(.idsChart-plot, .idsProportionBar-plot) {
+    grid-area: 1 / 1;
+    align-self: start;
+  }
+
+  & .idsLineChart-latest {
+    margin-inline-start: auto;
+    padding-inline-start: var(--space-02);
+  }
 }
 
 .idsChart-key {
@@ -188,10 +223,14 @@
   vertical-align: -0.1em;
 }
 
-/* Font-relative sizes are measured here, so labels follow the document type settings. */
+/*
+ * Font-relative sizes are measured here, so labels follow the document type settings.
+ * It spans the columns, so its width is the same wherever the legend is.
+ */
 .idsChart-measure {
   position: absolute;
-  width: 0;
+  grid-column: 1 / -1;
+  inset-inline: 0;
   height: 0;
   overflow: hidden;
   visibility: hidden;

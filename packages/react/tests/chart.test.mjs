@@ -477,7 +477,7 @@ test('colors of a chart become variables for both themes and leave out what is n
 test('LineChart names the ends when there is room and moves the names above otherwise', async () => {
   const view = await fixture(line());
   const root = view.container.firstElementChild;
-  assert.equal(root.dataset.labels, 'direct');
+  assert.equal(root.dataset.legend, 'direct');
   assert.deepEqual(view.text('.idsLineChart-endValue'), ['58건', '52건']);
   assert.equal(view.text('.idsLineChart-summary')[0], '11월 4주');
   await view.key('ArrowLeft');
@@ -489,13 +489,54 @@ test('LineChart names the ends when there is room and moves the names above othe
   plotWidth = 300;
   const narrow = await fixture(line({ referenceLine: { value: 50, label: '목표' } }));
   plotWidth = 640;
-  assert.equal(narrow.container.firstElementChild.dataset.labels, 'top');
+  assert.equal(narrow.container.firstElementChild.dataset.legend, 'top');
   assert.equal(narrow.all('.idsLineChart-end').length, 0);
   const latest = ['접수58건', '처리 완료52건'];
   assert.deepEqual([narrow.text('.idsLineChart-summary')[0], ...narrow.text('.idsChart-key')], ['11월 4주', ...latest]);
   await narrow.key('Home');
   assert.deepEqual(narrow.text('.idsChart-key'), latest, 'the last values stay while another item is read');
   await narrow.dispose();
+});
+
+// #200: the layout itself is measured in tests/chart.spec.js.
+test('a legend goes where the app puts it and names every series once', async () => {
+  const items = [{ id: 'mail', label: '메일', value: 60 }, { id: 'phone', label: '전화', value: 38 }, { id: 'fax', label: '팩스', value: 2, color: 'teal' }];
+  const share = props => h(ProportionBar, { label: '비중', items, ...props });
+  const view = await fixture(bar());
+  const root = () => view.container.firstElementChild, legend = () => view.container.querySelector('.idsChart-legend');
+  for (const [chart, initial] of [[bar, 'top'], [line, 'direct'], [share, undefined]]) {
+    await view.render(chart());
+    assert.equal(root().dataset.legend, initial);
+    for (const place of ['top', 'bottom', 'right']) {
+      await view.render(chart({ legend: place, legendAlign: 'end', classNames: { legend: 'own' } }));
+      assert.equal(root().dataset.legend, place);
+      assert.equal(legend().dataset.align, 'end');
+      assert.ok(legend().classList.contains('own'));
+      assert.equal(view.all('.idsChart-key').length, chart === share ? 3 : 2);
+      assert.equal(view.all('.idsLineChart-end').length, 0, 'no name is written twice');
+      assert.equal(root().hasAttribute('legendalign'), false);
+    }
+    await view.render(chart({ legend: 'none' }));
+    assert.deepEqual([root().dataset.legend, legend()], [undefined, null]);
+  }
+  // The names of a bar carry the marks of its parts, also of one too small for a mark below.
+  await view.render(share({ legend: 'bottom' }));
+  assert.deepEqual(view.text('.idsChart-key'), ['메일', '전화', '팩스']);
+  assert.deepEqual(view.all('.idsChart-key svg').map(node => [node.dataset.slot, node.style.getPropertyValue('--_chart-color')]), [['1', ''], ['2', ''], ['3', 'teal']]);
+  assert.equal(view.container.querySelectorAll('[tabindex]').length, 0);
+  // Room for a list beside the plot depends on the whole chart, which the place does not change.
+  plotWidth = 340;
+  for (const chart of [bar, line, share]) {
+    await view.render(null);
+    await view.render(chart({ legend: 'right' }));
+    assert.equal(root().dataset.legend, 'bottom');
+  }
+  plotWidth = 640;
+  await view.dispose();
+  assert.equal(math.legendPlace('right', 0, ['이름'], 12), 'right', 'an unknown width keeps the wish of the app');
+  assert.equal(math.legendPlace('right', 400, ['가'.repeat(5)], 12), 'right');
+  assert.equal(math.legendPlace('right', 400, ['가', '가'.repeat(6)], 12), 'bottom');
+  assert.deepEqual(['auto', 'top', 'bottom', 'none'].map(legend => math.legendPlace(legend, 200, ['가'], 12)), ['top', 'top', 'bottom', 'top']);
 });
 
 test('domain sets the value axis, widens for values outside it and only zero allows a fill', async () => {

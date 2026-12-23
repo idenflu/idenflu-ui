@@ -25,6 +25,7 @@ const bundle = buildSync({
       };
       const channels = ['web', 'phone', 'mail', 'visit'].map((key, index) => ({key, label:['홈페이지', '전화', '이메일', '방문'][index]}));
       const trend = [15,19,17,23,18,21,24,28].map((web, index) => ({id:'c' + index, name:(10 + Math.floor(index / 4)) + '월 ' + (index % 4 + 1) + '주', web, phone:[11,13,12,13,12,13,12,15][index], mail:[7,8,7,9,8,12,7,10][index], visit:[3,4,4,4,4,5,4,5][index], gold:9, navy:9, last:9}));
+      const pairs = [{key:'received', label:'접수', tone:'muted'}, {key:'completed', label:'처리 완료'}];
       const own = ['#c2377f', '#607890'], painted = channels.map(item => item.key === 'phone' ? {...item, color:'#9065d0'} : item);
       const charts = {
         default:() => h(BarChart, {label:'기본', data:weeks, ...named, formatCategoryDetail:row => row.dates, series:[{key:'received', label:'접수', tone:'muted'}, {key:'completed', label:'처리 완료'}]}),
@@ -47,6 +48,14 @@ const bundle = buildSync({
         themed:() => h('div', null, [undefined, 'dark', 'dark'].map((theme, index) => h('div', {key:index, 'data-theme':theme},
           h(LineChart, {label:'테마 ' + index, area:true, colors:index === 2 ? {light:['#c2377f'], dark:[]} : {light:['#c2377f'], dark:['#e58ac6']}, data:trend, ...named, series:[channels[0]]})))),
         shape:() => h(LineChart, {label:'모양', colors:['#101010', '#202020', '#303030'], legend:'top', data:trend, ...named, series:[{...channels[0], marker:'diamond'}, channels[1]]}),
+        legends:() => h('div', {style:{display:'grid', gap:24}}, ['top', 'bottom', 'right'].flatMap(legend => ['start', 'center', 'end'].flatMap(legendAlign => {
+          const place = {legend, legendAlign}, long = channels.map(item => ({...item, label:item.label + ' 담당 부서 이름'}));
+          return [
+            h(BarChart, {label:'범례 막대', data:weeks, ...named, ...place, incompleteKeys:['w3'], referenceLine:{value:57, label:'목표 57건'}, series:pairs}),
+            h(LineChart, {label:'범례 선', data:trend, ...named, ...place, series:legendAlign === 'center' ? long : channels}),
+            h(ProportionBar, {label:'범례 비중', ...place, items:channels.map(({key, label}, index) => ({id:key, label, value:index + 1}))}),
+          ];
+        })).map((chart, index) => h('div', {key:index}, chart))),
         spark:() => h(Sparkline, {label:'접수 추이', data:[36, 44, 40, 49, 42, 51, 47, 58], area:true, height:40}),
         marker:() => h('p', null, h(ChartMarker, {marker:'diamond'}), '이메일'),
       };
@@ -309,6 +318,55 @@ test('labels never touch for any input from 320 to 1240 pixels', {tag:'@theme'},
     expect(loose).toBe(0);
   }
   await expect(page.locator('.idsChart-empty')).toHaveCount(2);
+});
+
+// #200: every place and alignment of the three charts, with a target line and names of two lengths.
+test('a legend stays in its place, apart from the plot and inside the chart', {tag:'@theme'}, async ({page}, testInfo) => {
+  await mount(page, testInfo);
+  const read = () => page.locator('#legends > div > div > *').evaluateAll(charts => charts.map((root, index) => {
+    const box = node => { const {left, right, top, bottom} = node.getBoundingClientRect(); return {left, right, top, bottom}; };
+    const legend = root.querySelector('.idsChart-legend'), items = [...legend.children].map(box);
+    return {
+      kind:['bar', 'line', 'share'][index % 3], wanted:['top', 'bottom', 'right'][Math.floor(index / 9)], align:['start', 'center', 'end'][Math.floor(index / 3) % 3],
+      place:root.dataset.legend, root:box(root), legend:box(legend), items, plot:box(root.querySelector('.idsChart-plot, .idsProportionBar-plot')),
+      names:[...root.querySelectorAll('.idsChart-key, .idsLineChart-end')].map(node => node.textContent),
+      marks:root.querySelectorAll('.idsChart-key svg').length,
+    };
+  }));
+  for (const width of [1440, 760, 360, 320]) {
+    await page.setViewportSize({width, height:900});
+    // Below 300px of plot a list on the right moves under it.
+    await expect.poll(async () => (await read()).every(({wanted, place}) => place === (wanted === 'right' && width < 400 ? 'bottom' : wanted)), {message:String(width)}).toBe(true);
+    const charts = await read();
+    expect(charts).toHaveLength(27);
+    for (const {kind, align, place, root, legend, items, plot, names, marks} of charts) {
+      const message = [kind, place, align, width].join(' ');
+      if (place === 'top') expect(legend.bottom, message).toBeLessThanOrEqual(plot.top);
+      if (place === 'bottom') expect(legend.top, message).toBeGreaterThanOrEqual(plot.bottom);
+      if (place === 'right') {
+        expect(legend.left, message).toBeGreaterThanOrEqual(plot.right);
+        expect(plot.right - plot.left, message).toBeGreaterThanOrEqual(300);
+      }
+      items.forEach((item, index) => {
+        for (const other of items.slice(index + 1)) expect(inside(item, other), message).toBe(false);
+        expect(item.left >= root.left - 0.5 && item.right <= root.right + 0.5 && item.top >= root.top - 0.5 && item.bottom <= root.bottom + 0.5, message).toBe(true);
+      });
+      // Rows of a horizontal legend, or the one column of a list.
+      const [low, high] = place === 'right' ? ['top', 'bottom'] : ['left', 'right'];
+      const row = place === 'right' ? items : items.filter(item => Math.abs((item.top + item.bottom) - (items[0].top + items[0].bottom)) < 4);
+      const before = Math.min(...row.map(item => item[low])) - legend[low], after = legend[high] - Math.max(...row.map(item => item[high]));
+      if (align === 'start') expect(before, message).toBeLessThan(1);
+      if (align === 'center') expect(Math.abs(before - after), message).toBeLessThan(1.5);
+      if (align === 'end') expect(after, message).toBeLessThan(1);
+      expect(new Set(names).size, message).toBe(names.length);
+      expect(marks, message).toBeGreaterThanOrEqual(kind === 'bar' ? 2 : 4);
+    }
+    // Moving a legend from the top to the bottom keeps the height of the chart.
+    const heights = place => charts.filter(chart => chart.wanted === place).map(({root}) => Math.round(root.bottom - root.top));
+    expect(heights('top')).toEqual(heights('bottom'));
+    const [scroll, inner] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+    expect(scroll).toBeLessThanOrEqual(inner);
+  }
 });
 
 test('forced colors keep bars, lines, segments and trends visible', async ({page}, testInfo) => {
