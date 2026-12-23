@@ -18,7 +18,7 @@ export function APIReference() {
           ["label", "undefined", "메뉴의 접근 가능한 이름을 지정합니다. 생략하면 트리거의 이름을 메뉴 이름으로 연결합니다."],
           ["onSelect", "필수", "활성 항목을 실행하면 항목의 value를 전달하고 메뉴를 닫습니다."],
           ["ref", "undefined", "트리거와 메뉴를 감싼 루트 div를 가리킵니다."],
-          ["placement", "bottom-start", "트리거 아래에서 메뉴를 시작점(bottom-start)·가운데(bottom)·끝점(bottom-end)에 맞춥니다. 아래 공간이 부족하면 위로 엽니다."],
+          ["placement", "bottom-start", "트리거 아래에서 메뉴를 시작점(bottom-start)·가운데(bottom)·끝점(bottom-end)에 맞춥니다. 아래 공간이 부족하면 위로 열고, 위아래 모두 부족하면 더 넓은 쪽에 맞춰 안에서 스크롤합니다."],
           ["size", "md", "메뉴 항목 높이를 sm·md·lg로 정합니다. 기본 최소 높이는 32·36·40px, 상하 패딩은 4·8·12px이며 트리거 크기는 트리거에서 지정합니다."],
           ["open", "undefined", "열림 상태를 외부에서 제어합니다. 생략하면 메뉴가 상태를 직접 관리합니다."],
           ["defaultOpen", "false", "open을 생략했을 때의 처음 열림 상태입니다."],

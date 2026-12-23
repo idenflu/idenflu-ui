@@ -8,6 +8,9 @@ import type { Placement } from './types';
  */
 export type PopupPlacement = Extract<Placement, 'bottom-start' | 'bottom' | 'bottom-end'>;
 
+/** Distance between the trigger and the popup. */
+const popupGap = 6;
+
 type PositionPopup = (anchor: HTMLElement, element: HTMLElement, view: Window, topLayer: boolean) => void;
 
 export function useAnchoredPopup(
@@ -81,30 +84,64 @@ export function clampPopupPosition(value: number, start: number, end: number, si
   return Math.max(start, Math.min(value, end - size));
 }
 
+const focusable = 'a[href],button,input,select,textarea,[tabindex]';
+
+/**
+ * Places the popup below or above the trigger. One that fits on neither side takes
+ * the larger side's height and scrolls inside. Returns true while such a popup has no
+ * control of its own, so the caller can give it a Tab stop to scroll it by keyboard.
+ */
 export function usePopupPosition(open: boolean, placement: PopupPlacement, trigger: React.RefObject<HTMLElement | null>, popup: React.RefObject<HTMLElement | null>) {
   const align = placement === 'bottom' ? 'center' : placement === 'bottom-end' ? 'end' : 'start';
+  const [needsTabStop, setNeedsTabStop] = React.useState(false);
   const position = React.useCallback<PositionPopup>((anchor, element, view, topLayer) => {
-    if (!topLayer) {
+    const viewport = popupViewport(element, view);
+    const anchorBounds = anchor.getBoundingClientRect();
+    const below = viewport.bottom - anchorBounds.bottom - popupGap;
+    const above = anchorBounds.top - popupGap - viewport.top;
+    let opensAbove = false;
+    if (topLayer) {
+      // A limited popup reports its content height. The spare pixel keeps rounding from toggling the limit.
+      const wasLimited = element.hasAttribute('data-scrollable');
+      const height = wasLimited
+        ? element.scrollHeight + element.offsetHeight - element.clientHeight + 1
+        : element.getBoundingClientRect().height;
+      const limited = height > below && height > above;
+      opensAbove = limited ? above > below : height > below;
+      const space = Math.min(opensAbove ? above : below, viewport.bottom - viewport.top);
+      element.toggleAttribute('data-scrollable', limited);
+      element.style.maxHeight = limited ? `${Math.max(0, space)}px` : '';
+      // Browsers bring back the scroll position of the previous opening.
+      if (limited && !wasLimited) element.scrollTop = 0;
+      setNeedsTabStop(limited && !element.querySelector(focusable));
+    } else {
       // Measuring left:0 includes offset-parent borders, scrolling and transforms.
       element.style.left = '0px';
       element.style.right = 'auto';
     }
-    const bounds = element.getBoundingClientRect(), anchorBounds = anchor.getBoundingClientRect();
+    const bounds = element.getBoundingClientRect();
     const rtl = view.getComputedStyle(anchor).direction === 'rtl';
     const preferredLeft = align === 'center'
       ? anchorBounds.left + (anchorBounds.width - bounds.width) / 2
       : (align === 'start') !== rtl ? anchorBounds.left : anchorBounds.right - bounds.width;
-    const viewport = popupViewport(element, view);
     const left = clampPopupPosition(preferredLeft, viewport.left, viewport.right, bounds.width);
     if (topLayer) {
-      const below = anchorBounds.bottom + 6;
-      const above = anchorBounds.top - 6 - bounds.height;
       element.style.left = `${left}px`;
-      element.style.top = `${below + bounds.height > viewport.bottom && above >= viewport.top ? above : below}px`;
+      element.style.top = `${opensAbove ? anchorBounds.top - popupGap - bounds.height : anchorBounds.bottom + popupGap}px`;
     } else {
       const scale = element.offsetWidth ? bounds.width / element.offsetWidth : 1;
       element.style.left = `${(left - bounds.left) / (scale || 1)}px`;
     }
   }, [align]);
   useAnchoredPopup(open, trigger, popup, position);
+  useClientLayoutEffect(() => {
+    const element = popup.current;
+    if (!open || !element) return;
+    // The next opening measures the whole popup again.
+    return () => {
+      element.removeAttribute('data-scrollable');
+      element.style.maxHeight = '';
+    };
+  }, [open, popup]);
+  return open && needsTabStop;
 }

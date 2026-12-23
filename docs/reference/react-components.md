@@ -133,7 +133,7 @@
 | 컴포넌트 | 지원 값 | 기본값 | 공간이 부족할 때 |
 | --- | --- | --- | --- |
 | `Tooltip`·`IconButton`(`tooltipPlacement`) | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | 반대쪽이 더 넓으면 반대쪽에 표시 |
-| `Popover`, `DropdownMenu` | `'bottom-start' \| 'bottom' \| 'bottom-end'` | `'bottom-start'` | 아래 공간이 부족하고 위에 공간이 있으면 위로 표시 |
+| `Popover`, `DropdownMenu` | `'bottom-start' \| 'bottom' \| 'bottom-end'` | `'bottom-start'` | 아래 공간이 부족하고 위에 공간이 있으면 위로 표시. 위아래 모두 부족하면 더 넓은 쪽에 열고 안에서 스크롤 |
 
 `Popover`와 `DropdownMenu`는 패널을 트리거 아래의 시작점·가운데·끝점에 맞추고, 화면의 가로 경계를 벗어나면 위치를 자동 보정합니다.
 

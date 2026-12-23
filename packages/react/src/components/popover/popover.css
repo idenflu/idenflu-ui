@@ -24,5 +24,11 @@
     inset: auto;
     margin: 0;
     overflow: visible;
+
+    /* Set with a max-height while neither side of the trigger has room for all of it. */
+    &[data-scrollable] {
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
   }
 }

@@ -51,7 +51,7 @@ export const Popover = React.forwardRef<
       button.current?.focus();
     previouslyOpen.current = open;
   }, [open]);
-  usePopupPosition(open, placement, button, content);
+  const needsTabStop = usePopupPosition(open, placement, button, content);
   const close = () => setOpen(false);
   const markInsidePointer = useOutsidePress(open, wrap, "pointerdown", close);
   // Focus that leaves both the trigger and the content closes the popover, as in
@@ -108,7 +108,7 @@ export const Popover = React.forwardRef<
         id={id}
         data-placement={placement}
         role="dialog"
-        tabIndex={open ? -1 : undefined}
+        tabIndex={open ? (needsTabStop ? 0 : -1) : undefined}
         aria-label={label}
         aria-labelledby={label ? undefined : triggerId}
         hidden={!open}

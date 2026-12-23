@@ -20,7 +20,7 @@ export function APIReference() {
           ["defaultOpen", "false", "open을 생략했을 때의 처음 열림 상태입니다."],
           ["onOpenChange", "undefined", "트리거, Escape, 바깥 클릭, 포커스 이탈로 열기·닫기가 요청되면 다음 상태를 전달합니다."],
           ["ref", "undefined", "트리거와 내용을 감싼 루트 div를 가리킵니다."],
-          ["placement", "bottom-start", "트리거 아래에서 팝업을 시작점(bottom-start)·가운데(bottom)·끝점(bottom-end)에 맞춥니다. 아래 공간이 부족하면 위로 엽니다."],
+          ["placement", "bottom-start", "트리거 아래에서 팝업을 시작점(bottom-start)·가운데(bottom)·끝점(bottom-end)에 맞춥니다. 아래 공간이 부족하면 위로 열고, 위아래 모두 부족하면 더 넓은 쪽에 맞춰 안에서 스크롤합니다."],
         ]}
       />
     </Section>
