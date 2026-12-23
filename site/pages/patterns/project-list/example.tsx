@@ -219,7 +219,7 @@ export function ProjectListDemo() {
   return (
     <Box display="grid" gap="var(--space-05)" minWidth={0} color="var(--text)">
       <Box display="flex" flexWrap="wrap" alignItems="flex-end" gap="var(--space-03)"
-        padding="var(--space-03)" border="1px dashed var(--border)">
+        padding="var(--space-03)" border="1px dashed var(--border)" borderRadius="var(--control-radius)">
         <Box width="min(100%, 16rem)">
           <Select label="다음 응답" options={outcomeOptions} value={outcome}
             onValueChange={(value) => setOutcome(value as Outcome)} />
@@ -274,6 +274,7 @@ export function ProjectListDemo() {
       {empty ? (
         <Box ref={grid} tabIndex={-1} role="group" aria-label="프로젝트 목록" display="grid" justifyItems="center"
           gap="var(--space-03)" padding="var(--space-08) var(--space-04)" border="1px solid var(--border)"
+          borderRadius="var(--control-radius)"
           style={{ textAlign: "center" }}>
           <strong>{emptyTitle}</strong>
           {result.total === 0 ? <>

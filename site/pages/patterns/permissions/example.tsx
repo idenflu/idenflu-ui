@@ -255,7 +255,8 @@ function PermissionsApp({ role, server }: { role: RoleId; server: Server }) {
   ];
 
   return (
-    <Box display="grid" gap="var(--space-04)" padding="var(--space-05)" border="1px solid var(--border)" minWidth={0}>
+    <Box display="grid" gap="var(--space-04)" padding="var(--space-05)"
+      border="1px solid var(--border)" borderRadius="var(--control-radius)" minWidth={0}>
       <Box display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap="var(--space-03)">
         {/* Menus the role can never open are hidden rather than shown disabled. */}
         <Box as="nav" aria-label="예제 메뉴" display="flex" flexWrap="wrap" gap="var(--space-02)">

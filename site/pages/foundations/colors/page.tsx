@@ -58,7 +58,7 @@ import { Alert, AlertDescription, AlertTitle, Chip, Button, TextField } from '@i
 import '@idenflu/idf-ui-react/styles.css';
 
 // Fields on the gray --surface keep 3:1 with the documented override.
-const grayArea = { background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--border)', '--field-border': 'var(--color-neutral-500)' } as CSSProperties;
+const grayArea = { background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 'var(--control-radius)', '--field-border': 'var(--color-neutral-500)' } as CSSProperties;
 
 export function ColorExample() {
   return <>

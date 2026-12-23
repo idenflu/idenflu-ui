@@ -5,7 +5,7 @@ import { APIReference } from "./api-reference";
 import { SearchAnnouncementDemo, searchCode } from "./search-demo";
 import { EmptyTableDemo, tableCode } from "./table-demo";
 
-const frame = { border: "1px solid var(--border)", display: "grid" };
+const frame = { border: "1px solid var(--border)", borderRadius: "var(--control-radius)", display: "grid" };
 
 export function EmptyStatePage() {
   const [message, setMessage] = React.useState("");

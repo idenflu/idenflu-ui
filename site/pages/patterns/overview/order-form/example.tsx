@@ -105,7 +105,7 @@ export function OrderFormDemo() {
         </Grid>
 
         <Box as="section" aria-labelledby={totalTitle} display="grid" gap="var(--space-04)" minWidth={0}
-          padding="var(--space-05)" border="1px solid var(--border)">
+          padding="var(--space-05)" border="1px solid var(--border)" borderRadius="var(--control-radius)">
           <Heading as="h3" size="sm" id={totalTitle} style={{ margin: 0 }}>합계</Heading>
           <Box as="dl" display="grid" gridTemplateColumns="auto minmax(0, 1fr)" gap="var(--space-02) var(--space-04)" margin={0}>
             <dt>공급가액</dt>

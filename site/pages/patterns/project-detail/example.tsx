@@ -193,7 +193,7 @@ export function ProjectDetailDemo() {
   return (
     <Box display="grid" gap="var(--space-04)" minWidth={0} color="var(--text)">
       <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--space-03)"
-        padding="var(--space-03)" border="1px dashed var(--border)">
+        padding="var(--space-03)" border="1px dashed var(--border)" borderRadius="var(--control-radius)">
         <Checkbox label="다음 저장 1회 실패" checked={failNextSave}
           onChange={(event) => setFailNextSave(event.target.checked)} />
         <Caption as="p" style={{ flex: "1 1 14rem" }}>저장 실패와 재시도를 확인하려면 상세를 열기 전에 선택하세요.</Caption>

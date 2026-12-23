@@ -31,6 +31,7 @@ const narrowStyle = `.narrowProjectBar {
   max-width: 320px;
   padding: var(--space-03);
   border: 1px solid var(--border);
+  border-radius: var(--control-radius);
 }`;
 
 function NarrowFilterDemo() {

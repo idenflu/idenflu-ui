@@ -1058,6 +1058,7 @@
   max-width: 640px;
   padding: var(--space-06);
   border: 1px solid var(--border);
+  border-radius: var(--control-radius);
   background: var(--field-background);
 }
 .site-not-found > p {
@@ -1119,6 +1120,7 @@
   gap: var(--space-01);
   padding: var(--space-03) var(--space-04);
   border: 1px solid var(--border);
+  border-radius: var(--control-radius);
   color: var(--text);
   text-decoration: none;
 }

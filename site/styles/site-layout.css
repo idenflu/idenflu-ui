@@ -1141,6 +1141,7 @@ caption.sr-only {
   margin-top: var(--space-06);
   padding: var(--space-06);
   border: 1px solid var(--border);
+  border-radius: var(--control-radius);
 }
 .spinner-demo-grid {
   display: grid;
@@ -1152,6 +1153,7 @@ caption.sr-only {
   min-width: 0;
   padding: var(--space-05);
   border: 1px solid var(--border);
+  border-radius: var(--control-radius);
 }
 .spinner-demo-visual {
   display: flex;
@@ -1208,6 +1210,7 @@ caption.sr-only {
   min-width: 0;
   padding: var(--space-05);
   border: 1px solid var(--border);
+  border-radius: var(--control-radius);
 }
 .spinner-usage-label {
   color: var(--text-secondary);

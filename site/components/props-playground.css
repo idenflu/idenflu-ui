@@ -6,9 +6,13 @@
 }
 
 .site-playground-workspace {
+  /* Colored parts that touch the frame follow its inner edge. */
+  --_playground-inner-radius: max(0px, var(--control-radius) - 1px);
+
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 18rem);
   border: 1px solid var(--border);
+  border-radius: var(--control-radius);
   background: var(--canvas);
   color: var(--text);
 }
@@ -20,6 +24,8 @@
   & .preview-width-bar {
     border: 0;
     border-bottom: 1px solid var(--border-subtle);
+    border-radius: 0;
+    border-start-start-radius: var(--_playground-inner-radius);
   }
 
   /* The padding is outside the area, so the component gets the width shown. */
@@ -53,6 +59,8 @@
   min-width: 0;
   padding: var(--space-04);
   border-inline-start: 1px solid var(--border);
+  border-start-end-radius: var(--_playground-inner-radius);
+  border-end-end-radius: var(--_playground-inner-radius);
   background: var(--surface);
 }
 
@@ -113,6 +121,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .site-playground-canvas .preview-width-bar {
+    border-start-end-radius: var(--_playground-inner-radius);
+  }
+
   .site-playground-canvas .preview-width-stage {
     padding: var(--space-04) 0 var(--space-04) var(--space-03);
   }
@@ -120,5 +132,7 @@
   .site-playground-controls {
     border-inline-start: 0;
     border-top: 1px solid var(--border);
+    border-start-end-radius: 0;
+    border-end-start-radius: var(--_playground-inner-radius);
   }
 }

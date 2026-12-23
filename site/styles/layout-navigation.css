@@ -86,7 +86,7 @@
 
 /* Layout documentation: comparison and the four samples */
 .layout-variant-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-06); }
-.layout-variant { display:flex; flex-direction:column; align-items:flex-start; gap:var(--space-03); min-width:0; padding:var(--space-05); border:1px solid var(--border); background:var(--field-background); }
+.layout-variant { display:flex; flex-direction:column; align-items:flex-start; gap:var(--space-03); min-width:0; padding:var(--space-05); border:1px solid var(--border); border-radius:var(--control-radius); background:var(--field-background); }
 .layout-variant > h3 { display:flex; gap:var(--space-02); font-size:var(--font-size-title); line-height:var(--line-height-title); font-weight:var(--font-weight-semibold); }
 .layout-variant > h3 > span { color:var(--text-accent); font-variant-numeric:tabular-nums; }
 .layout-variant > p { color:var(--text-secondary); }

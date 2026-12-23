@@ -212,6 +212,7 @@
 .site-progress-playground {
   min-width: 0;
   border: 1px solid var(--border-subtle);
+  border-radius: var(--control-radius);
 }
 .site-progress-preview {
   padding: var(--space-06);
@@ -224,6 +225,8 @@
   padding: var(--space-03) var(--space-06);
   border-top: 1px solid var(--border-subtle);
   background: var(--surface);
+  border-end-start-radius: max(0px, var(--control-radius) - 1px);
+  border-end-end-radius: max(0px, var(--control-radius) - 1px);
 }
 .site-progress-controls label,
 .site-progress-controls output {
@@ -413,6 +416,7 @@
   gap: var(--space-04);
   padding: var(--space-05);
   border: 1px solid var(--border-subtle);
+  border-radius: var(--control-radius);
 }
 .site-field-grid > .site-example,
 .site-size-grid > .site-example,
@@ -524,6 +528,7 @@
   min-width: 0;
   padding: var(--space-04);
   border: 1px solid var(--border-subtle);
+  border-radius: var(--control-radius);
 }
 .site-compare-heading {
   font-size: var(--font-size-body);
@@ -683,6 +688,7 @@
   max-width: 360px;
   padding: var(--space-03);
   border: 1px solid var(--border-subtle);
+  border-radius: var(--control-radius);
 }
 .site-app .site-tree-sample .idsTree-root {
   max-width: none;
@@ -756,6 +762,7 @@
   padding: var(--space-04);
   background: var(--surface);
   border: 1px solid var(--border-subtle);
+  border-radius: var(--control-radius);
 }
 .site-processing-state {
   display: grid;
@@ -874,6 +881,7 @@
   min-width: 0;
   padding: var(--space-03);
   border: 1px solid var(--border-subtle);
+  border-radius: var(--control-radius);
 }
 .site-icon-expansion-list code {
   max-width: 100%;
@@ -964,6 +972,7 @@
   display: block;
   height: 64px;
   border: 1px solid var(--border);
+  border-radius: var(--control-radius);
 }
 .site-color-surface {
   /* Fields on the gray surface take the documented app override to keep 3:1. */
@@ -971,6 +980,7 @@
 
   padding: var(--space-04);
   border: 1px solid var(--border);
+  border-radius: var(--control-radius);
   background: var(--surface);
   color: var(--text);
 }
@@ -1025,6 +1035,7 @@
   min-height: 100px;
   padding: var(--space-02);
   border: 1px solid var(--border-subtle);
+  border-radius: var(--control-radius);
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -1051,6 +1062,7 @@
 .site-icon-detail,
 .site-icon-empty {
   border: 1px solid var(--border);
+  border-radius: var(--control-radius);
   background: var(--surface);
 }
 .site-icon-detail {
@@ -1451,6 +1463,7 @@
   min-height: 300px;
   padding: var(--space-04);
   border: 1px solid var(--border-subtle);
+  border-radius: var(--control-radius);
 }
 .site-convenience-icon-sizes {
   display: flex;
@@ -1598,7 +1611,7 @@
 .foundation-focus-sample { outline:2px solid var(--focus); outline-offset:2px; padding:var(--space-02) var(--space-03); }
 .foundation-radius-sample { display:grid; grid-template-columns:auto auto minmax(0,1fr); align-items:center; gap:var(--space-02); }
 .foundation-surface-stage { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,176px),1fr)); gap:var(--space-06); padding:var(--space-06); background:var(--surface); }
-.foundation-surface { display:grid; align-content:start; gap:var(--space-02); padding:var(--space-04); background:var(--surface-raised); overflow-wrap:anywhere; }
+.foundation-surface { display:grid; align-content:start; gap:var(--space-02); padding:var(--space-04); border-radius:var(--control-radius); background:var(--surface-raised); overflow-wrap:anywhere; }
 .foundation-surface:first-child { border:1px solid var(--border); }
 .foundation-motion-row { display:grid; gap:var(--space-02); }
 .foundation-motion-track { display:block; position:relative; height:var(--space-05); background:var(--surface); }

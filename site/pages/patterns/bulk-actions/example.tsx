@@ -148,7 +148,7 @@ export function BulkActionsDemo() {
   return (
     <Box display="grid" gap="var(--space-04)" minWidth={0} color="var(--text)">
       <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--space-03)"
-        padding="var(--space-03)" border="1px dashed var(--border)">
+        padding="var(--space-03)" border="1px dashed var(--border)" borderRadius="var(--control-radius)">
         <Checkbox label="다음 처리에서 첫 대상 1건 실패" checked={failNext} disabled={processing}
           onChange={(event) => setFailNext(event.target.checked)} />
         <Caption as="p" style={{ flex: "1 1 14rem" }}>예제 제어입니다. 상태 변경을 열기 전에 선택하세요.</Caption>
@@ -181,7 +181,7 @@ export function BulkActionsDemo() {
 
       {result && (
         <Box as="section" aria-labelledby={resultTitleId} display="grid" gap="var(--space-03)"
-          padding="var(--space-04)" border="1px solid var(--border)" minWidth={0}>
+          padding="var(--space-04)" border="1px solid var(--border)" borderRadius="var(--control-radius)" minWidth={0}>
           <Heading as="h3" size="sm" ref={resultHeading} id={resultTitleId} tabIndex={-1}>
             처리 결과
           </Heading>

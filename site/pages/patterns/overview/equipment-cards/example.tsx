@@ -85,7 +85,7 @@ export function EquipmentCardsDemo() {
         </Grid>
       ) : (
         <Box display="grid" justifyItems="center" gap="var(--space-03)" padding="var(--space-08) var(--space-04)"
-          border="1px solid var(--border)" style={{ textAlign: "center" }}>
+          border="1px solid var(--border)" borderRadius="var(--control-radius)" style={{ textAlign: "center" }}>
           <p style={{ margin: 0 }}>조건에 맞는 설비가 없습니다.</p>
           <Button variant="outline" onClick={reset}>조건 초기화</Button>
         </Box>

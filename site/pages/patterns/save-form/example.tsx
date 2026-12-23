@@ -169,7 +169,8 @@ export function SaveFormDemo() {
         <p style={{ margin: 0, color: "var(--text-secondary)" }}>서버가 받은 저장 요청 {requests}건</p>
       </Box>
 
-      <Box display="grid" gap="var(--space-05)" padding="var(--space-05)" border="1px solid var(--border)" minWidth={0}>
+      <Box display="grid" gap="var(--space-05)" padding="var(--space-05)"
+        border="1px solid var(--border)" borderRadius="var(--control-radius)" minWidth={0}>
         <Box as="nav" aria-label="예제 화면" display="flex" flexWrap="wrap" gap="var(--space-02)">
           <Button size="sm" disabled={saving} variant={screen === "list" ? "default" : "ghost"} aria-current={screen === "list" ? "page" : undefined}
             onClick={() => (screen === "form" ? leave() : undefined)}>

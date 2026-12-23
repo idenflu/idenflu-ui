@@ -9,6 +9,7 @@ export function SurfaceExample() {
       <style>{`
         .projectSurface {
           border: 1px solid var(--border);
+          border-radius: var(--control-radius);
           background: var(--surface);
           color: var(--text);
           padding: var(--space-04);

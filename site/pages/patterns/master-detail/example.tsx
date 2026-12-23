@@ -234,7 +234,7 @@ export function MasterDetailDemo() {
   return (
     <Box display="grid" gap="var(--space-04)" minWidth={0} color="var(--text)">
       <Box display="flex" flexWrap="wrap" alignItems="flex-end" gap="var(--space-03)"
-        padding="var(--space-03)" border="1px dashed var(--border)">
+        padding="var(--space-03)" border="1px dashed var(--border)" borderRadius="var(--control-radius)">
         <Box width="min(100%, 14rem)">
           <Select label="다음 상세 응답" options={outcomeOptions} value={outcome}
             onValueChange={(value) => setOutcome(value as Outcome)} />
@@ -246,7 +246,7 @@ export function MasterDetailDemo() {
 
       <Segmented label="배치" options={layoutOptions} value={layout} onValueChange={setLayout} />
 
-      <Box ref={area} border="1px solid var(--border)" minWidth={0}>
+      <Box ref={area} border="1px solid var(--border)" borderRadius="var(--control-radius)" minWidth={0}>
         {layout === "split" ? (
           // ArrowLeft and ArrowRight on the handle change the ratio, Home and End jump to
           // the limits and Enter restores the initial width.

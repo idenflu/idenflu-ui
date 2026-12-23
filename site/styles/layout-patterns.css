@@ -1,5 +1,5 @@
 /* Layout documentation and the standalone sidebar sample. */
-.layout-pattern-card { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); border:1px solid var(--border); background:var(--field-background); }
+.layout-pattern-card { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); overflow:hidden; border:1px solid var(--border); border-radius:var(--control-radius); background:var(--field-background); }
 .layout-pattern-card-body { display:grid; align-content:center; gap:var(--space-04); padding:var(--space-06); min-width:0; }
 .layout-pattern-index { color:var(--text-secondary); font-size:var(--font-size-caption); letter-spacing:1.5px; }
 .layout-pattern-card h3 { font-size:var(--font-size-heading); line-height:var(--line-height-heading); }
