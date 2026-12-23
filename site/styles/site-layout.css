@@ -1133,34 +1133,6 @@ caption.sr-only {
 .additional-feedback {
   margin-top: var(--space-04);
 }
-.empty-example {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: calc(var(--space-unit) * 14) var(--space-06);
-  margin-top: var(--space-05);
-  border: 1px solid var(--border-subtle);
-  text-align: center;
-}
-.empty-example--compact {
-  padding-block: var(--space-10);
-}
-.empty-icon.idsIcon-root {
-  color: var(--text-secondary);
-}
-.empty-example h3 {
-  margin-top: var(--space-05);
-  font-size: calc(var(--font-size-base) + 2px);
-  line-height: calc(var(--line-height-base) + 2px);
-  font-weight: var(--font-weight-semibold);
-}
-.empty-example p {
-  margin-top: var(--space-02);
-  color: var(--text-secondary);
-}
-.empty-example .idsButton-root {
-  margin-top: var(--space-05);
-}
 .skeleton-card {
   display: grid;
   grid-template-columns: 44px 1fr;

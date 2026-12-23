@@ -42,10 +42,7 @@
 .cv-catalog-card-footer > span { display:flex; align-items:center; gap:var(--space-02); min-width:0; font-size:var(--font-size-caption); color:var(--text-secondary); overflow-wrap:anywhere; }
 .cv-catalog-card-footer .avatar { flex:none; }
 .cv-catalog-card-footer > .button { flex:none; }
-.cv-catalog-empty { display:flex; flex-direction:column; align-items:center; gap:var(--space-03); padding:var(--space-12) var(--space-05); border:1px solid var(--border); text-align:center; }
-.cv-catalog-empty > .idsIcon-root { color:var(--text-muted); width:24px; height:24px; }
-.cv-catalog-empty h2 { font-size:var(--font-size-title); }
-.cv-catalog-empty p { margin-bottom:var(--space-02); color:var(--text-secondary); }
+.cv-catalog-empty { border:1px solid var(--border); }
 .cv-detail-drawer > header { display:flex; align-items:flex-start; justify-content:space-between; gap:var(--space-04); }
 .cv-detail-drawer > header > div { min-width:0; }
 .cv-detail-drawer .idsDrawer-title { margin:var(--space-01) 0 0; font-size:var(--font-size-title); line-height:var(--line-height-title); overflow-wrap:anywhere; }

@@ -110,7 +110,6 @@ const aliases: Record<string, string> = {
   states: "foundations/states",
   components: "components/buttons",
   patterns: "patterns/overview",
-  "components/empty-state": "patterns/empty-state",
   "patterns/profile": "patterns/form/profile",
   "components/feedback": "components/badge",
   "components/overlays": "components/dialog",

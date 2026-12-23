@@ -23,6 +23,7 @@ import { NumberDemos } from "./components/number-fields/page";
 import { DateDemos } from "./components/date-picker/page";
 import { DateTimePage } from "./components/datetime-picker/page";
 import { TimePickerDemos } from "./components/time-picker/page";
+import { EmptyStatePage } from "./components/empty-state/page";
 import { TreeDemos } from "./components/tree/page";
 import { TreeSelectPage } from "./components/tree-select/page";
 import { TypographyPage } from "./components/typography/page";
@@ -132,6 +133,7 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "components/slider": { Page: SliderDemos },
   "components/tooltip": { Page: TooltipDemos },
   "components/dropdown-menu": { Page: MenuDemos },
+  "components/empty-state": { Page: EmptyStatePage },
   "components/popover": { Page: PopoverDemos },
   "components/drawer": { Page: DrawerDemos },
   "components/avatar": { Page: AvatarDemos },

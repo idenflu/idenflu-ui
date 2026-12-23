@@ -72,10 +72,7 @@
 .inspection-agenda-item > strong { font-size:var(--font-size-body); font-weight:var(--font-weight-medium); overflow-wrap:anywhere; }
 .inspection-agenda-item > span:not(.inspection-agenda-item-top),.inspection-agenda-item > small { color:var(--text-secondary); font-size:var(--font-size-caption); line-height:var(--line-height-caption); overflow-wrap:anywhere; }
 .inspection-agenda > .button { width:100%; justify-content:center; }
-.inspection-agenda-empty { padding:var(--space-06) 0; text-align:center; }
-.inspection-agenda-empty > .idsIcon-root { color:var(--text-muted); }
-.inspection-agenda-empty h3 { margin:var(--space-03) 0 var(--space-02); font-size:var(--font-size-body); font-weight:var(--font-weight-medium); }
-.inspection-agenda-empty p,.inspection-day-empty { color:var(--text-secondary); font-size:var(--font-size-caption); line-height:var(--line-height-caption); }
+.inspection-day-empty { color:var(--text-secondary); font-size:var(--font-size-caption); line-height:var(--line-height-caption); }
 .inspection-week-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); min-height:420px; }
 .inspection-week-day { min-width:0; padding:var(--space-02); border-inline-end:1px solid var(--border-subtle); }
 .inspection-week-day:last-child { border-inline-end:0; }

@@ -1054,16 +1054,13 @@
 }
 .site-icon-detail,
 .site-icon-empty {
-  padding: var(--space-04);
   border: 1px solid var(--border);
   background: var(--surface);
 }
 .site-icon-detail {
+  padding: var(--space-04);
   display: grid;
   gap: var(--space-03);
-}
-.site-icon-empty {
-  text-align: center;
 }
 .site-icon-pairs {
   display: grid;
@@ -1173,12 +1170,6 @@
 }
 .react-pattern-state.data-state-panel p {
   margin: 0;
-}
-.react-pattern-empty.empty-example {
-  margin-top: 0;
-}
-.react-pattern-empty .button {
-  width: auto;
 }
 @media (min-width: 901px) {
   .site-app {

@@ -70,6 +70,7 @@
 | 피드백과 오버레이 | `DropdownMenu`, `DropdownMenuItem`, `DropdownMenuDivider` | [Dropdown menu](https://idenflu.github.io/idenflu-ui/#/components/dropdown-menu) · [API](https://idenflu.github.io/idenflu-ui/#/components/dropdown-menu?section=dropdown-menu-api-title) |
 | 피드백과 오버레이 | `Slides`, `SlideTitle`, `SlideDescription` | [Slider & slide](https://idenflu.github.io/idenflu-ui/#/components/slider) · [API](https://idenflu.github.io/idenflu-ui/#/components/slider?section=slider-api-title) |
 | 데이터 상태 | `DataState`, `useDataState` | [데이터 상태](https://idenflu.github.io/idenflu-ui/#/patterns/data-states) · [API](https://idenflu.github.io/idenflu-ui/#/patterns/data-states?section=data-state-api-title) |
+| 데이터 상태 | `EmptyState` | [EmptyState](https://idenflu.github.io/idenflu-ui/#/components/empty-state) · [API](https://idenflu.github.io/idenflu-ui/#/components/empty-state?section=empty-state-api-title) |
 | 설정 | `LocaleProvider` | [Date picker](https://idenflu.github.io/idenflu-ui/#/components/date-picker) · [API](https://idenflu.github.io/idenflu-ui/#/components/date-picker?section=date-locale-api-title) |
 
 ### 개발 중인 컴포넌트
@@ -265,7 +266,7 @@
 | `Tree` / `Spinner`와 형상별 스피너 | 트리 루트 `div` / `status` 역할의 `span` |
 | `CheckboxGroup`, `RadioGroup` | 묶음 `fieldset` |
 | `BarChart`, `LineChart`, `ProportionBar` / `Sparkline` / `ChartMarker` | 차트를 감싼 `div` / `span` / `svg` |
-| `Alert`, `Badge`, `BadgeAnchor`, `Avatar`, `Icon`, `Skeleton`, `Tabs`, `Segmented`, `Toast`, `CodeBlock`, `CircleProgress`, `SegmentedProgress`, `SelectableList`과 각 하위 요소 | 렌더링한 바깥 요소 |
+| `Alert`, `Badge`, `BadgeAnchor`, `Avatar`, `Icon`, `Skeleton`, `Tabs`, `Segmented`, `Toast`, `CodeBlock`, `EmptyState`, `CircleProgress`, `SegmentedProgress`, `SelectableList`과 각 하위 요소 | 렌더링한 바깥 요소 |
 
 대상을 감싼 `Badge`의 ref는 대상과 표시를 감싼 `span`을 가리킵니다. 동작 속성이 없는 `Chip`은 `span`이므로 버튼 ref가 필요하면 `type="button"`을 명시합니다. 기존 텍스트 배지와 `BadgeAnchor` 사용자는 [Badge·Chip 전환 안내](https://idenflu.github.io/idenflu-ui/#/migration?section=badge-compat-title)를 참고하세요.
 

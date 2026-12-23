@@ -1,6 +1,6 @@
 import { RelatedLinks } from "../foundation-parts";
 import * as React from "react";
-import { Button, Dialog, Icon, Segmented, TextField, type IconName } from "@idenflu/idf-ui-react";
+import { Button, Dialog, EmptyState, Icon, Segmented, TextField, type IconName } from "@idenflu/idf-ui-react";
 import * as generatedIcons from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { CodeContent } from "../../../usage-example";
@@ -205,20 +205,25 @@ function FoundationIcons() {
           ))}
         </ul>
       ) : (
-        <div className="site-icon-empty">
-          <strong>검색 결과가 없습니다.</strong>
-          <p>다른 이름이나 분류로 검색해 보세요.</p>
-          <Button
-            variant="outline"
-            onClick={() => {
-              setQuery("");
-              setCategory("전체");
-              setForm("outline");
-            }}
-          >
-            검색 초기화
-          </Button>
-        </div>
+        <EmptyState
+          className="site-icon-empty"
+          size="sm"
+          titleAs="p"
+          title="검색 결과가 없습니다."
+          description="다른 이름이나 분류로 검색해 보세요."
+          actions={
+            <Button
+              variant="outline"
+              onClick={() => {
+                setQuery("");
+                setCategory("전체");
+                setForm("outline");
+              }}
+            >
+              검색 초기화
+            </Button>
+          }
+        />
       )}
     </div>
   );

@@ -1,6 +1,6 @@
 import { PageHeader } from './page-heading';
 import * as React from 'react';
-import { Chip, Button, Icon, IconButton, Segmented, Select } from '@idenflu/idf-ui-react';
+import { Chip, Button, EmptyState, Icon, IconButton, Segmented, Select } from '@idenflu/idf-ui-react';
 import { type Conveyor } from './layout-conveyor-data';
 import {
   addDays, createInspectionDraft, inspectionEndTime, inspectionStatusLabels,
@@ -157,7 +157,7 @@ export function InspectionCalendarPage({active=true,conveyors,inspections,reques
               <span className="inspection-agenda-item-top"><time>{item.startTime} – {inspectionEndTime(item)}</time><Chip color={inspectionStatusVariant(item.status)}>{inspectionStatusLabels[item.status]}</Chip></span>
               <strong>{item.title}</strong><span>{conveyor?.name}</span><small>{conveyor?.code}<span aria-hidden="true"> · </span>{item.owner}</small>
             </button>;
-          }):<div className="inspection-agenda-empty"><Icon name="calendar" size={24}/><h3>{hasFilters?'조건에 맞는 점검이 없습니다':'예정된 점검이 없습니다'}</h3><p>{hasFilters?'설비나 상태 필터를 변경해보세요.':'이 날짜에 새 점검을 등록해보세요.'}</p></div>}</div>
+          }):<EmptyState className="inspection-agenda-empty" size="sm" icon={<Icon name="calendar"/>} title={hasFilters?'조건에 맞는 점검이 없습니다':'예정된 점검이 없습니다'} description={hasFilters?'설비나 상태 필터를 변경해 보세요.':'이 날짜에 새 점검을 등록해 보세요.'}/>}</div>
           <Button variant="outline" onClick={event=>openCreate(selectedDate,event.currentTarget)} disabled={!conveyors.length}><Icon name="plus"/>이 날짜에 등록</Button>
         </aside>
       </div>

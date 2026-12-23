@@ -16,6 +16,7 @@ export * from "./components/spinner/Spinner";
 export * from "./components/skeleton/Skeleton";
 export * from "./components/avatar/Avatar";
 export * from "./components/card/Card";
+export * from "./components/empty-state/EmptyState";
 export * from "./components/table/Table";
 export * from "./components/accordion/Accordion";
 export * from "./components/list/List";

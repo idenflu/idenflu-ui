@@ -2,6 +2,7 @@ import * as React from "react";
 import {
   Button,
   CodeBlock,
+  EmptyState,
   Select,
   Table,
   TableBody,
@@ -715,12 +716,18 @@ export function DesignTokensDemos() {
             ))}
           </ul>
         ) : (
-          <div className="design-tokens-empty">
-            <p>다른 이름이나 단어로 찾거나 분류와 역할을 전체로 바꿔 보세요.</p>
-            <Button type="button" variant="outline" color="secondary" size="sm" onClick={resetFilters}>
-              검색 조건 초기화
-            </Button>
-          </div>
+          <EmptyState
+            className="design-tokens-empty"
+            size="sm"
+            titleAs="p"
+            title="조건에 맞는 토큰이 없습니다"
+            description="다른 이름이나 단어로 찾거나 분류와 역할을 전체로 바꿔 보세요."
+            actions={
+              <Button type="button" variant="outline" color="secondary" size="sm" onClick={resetFilters}>
+                검색 조건 초기화
+              </Button>
+            }
+          />
         )}
       </Section>
       <Section

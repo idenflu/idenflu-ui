@@ -9,6 +9,7 @@ import {
   DrawerContent,
   DrawerActions,
   DrawerTitle,
+  EmptyState,
   Grid,
   Icon,
   IconButton,
@@ -302,30 +303,32 @@ export function ConveyorCatalogPage({
           ))}
         </Grid>
       ) : (
-        <div className="cv-catalog-empty">
-          <Icon name="search" />
-          <h2>
-            {hasFilters ? "검색 결과가 없습니다" : "등록된 컨베이어가 없습니다"}
-          </h2>
-          <p>
-            {hasFilters
+        <EmptyState
+          className="cv-catalog-empty"
+          titleAs="h2"
+          icon={<Icon name={hasFilters ? "search" : "conveyor"} />}
+          title={hasFilters ? "검색 결과가 없습니다" : "등록된 컨베이어가 없습니다"}
+          description={
+            hasFilters
               ? "다른 검색어나 가동 상태로 다시 찾아보세요."
-              : "컨베이어를 등록하고 하위 유닛을 구성해보세요."}
-          </p>
-          <Button
-            variant="outline"
-            onClick={
-              hasFilters
-                ? () => {
-                    setQuery("");
-                    setStatus("all");
-                  }
-                : onCreate
-            }
-          >
-            {hasFilters ? "검색 초기화" : "새 컨베이어"}
-          </Button>
-        </div>
+              : "컨베이어를 등록하고 하위 유닛을 구성해 보세요."
+          }
+          actions={
+            <Button
+              variant="outline"
+              onClick={
+                hasFilters
+                  ? () => {
+                      setQuery("");
+                      setStatus("all");
+                    }
+                  : onCreate
+              }
+            >
+              {hasFilters ? "검색 초기화" : "새 컨베이어"}
+            </Button>
+          }
+        />
       )}
       <Drawer
         open={selected !== null}

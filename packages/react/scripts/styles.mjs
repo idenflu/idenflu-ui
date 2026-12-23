@@ -47,6 +47,7 @@ export const componentStyles = [
   "src/components/slider/slider.css",
   "src/components/slides/slides.css",
   "src/components/card/card.css",
+  "src/components/empty-state/empty-state.css",
   "src/components/skeleton/skeleton.css",
   "src/components/spinner/spinner.css",
   "src/components/file-upload/file-upload.css",
