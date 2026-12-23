@@ -1,9 +1,9 @@
 import { Section } from "../../../components/Section";
 import { publicAPINote } from "../../../public-api";
-import { ReferenceTable, fieldProps } from "../field-api-table";
+import { ReferenceTable, fieldProps, focusProps } from "../field-api-table";
 
 export function NumberFieldAPIReference() {return <>
-  <Section id="number-props" title="속성 · NumberField" description="정밀도 보존을 위해 숫자 값을 number가 아닌 문자열 또는 null로 다룹니다."><p className="site-caption">{publicAPINote}</p><ReferenceTable label="NumberField 공통 속성" contracts="NumberField" rows={fieldProps} /><ReferenceTable label="NumberField 숫자 속성" contracts="NumberField" rows={[
+  <Section id="number-props" title="속성 · NumberField" description="정밀도 보존을 위해 숫자 값을 number가 아닌 문자열 또는 null로 다룹니다."><p className="site-caption">{publicAPINote}</p><ReferenceTable label="NumberField 공통 속성" contracts="NumberField" rows={[...fieldProps, ...focusProps]} /><ReferenceTable label="NumberField 숫자 속성" contracts="NumberField" rows={[
     ['value / defaultValue','null','쉼표·단위가 없는 10진 문자열 또는 빈 값 null입니다. value는 제어 상태, defaultValue는 비제어 초기값입니다. value가 undefined일 때만 defaultValue를 사용하며 제어형의 null은 빈 값입니다.'],
     ['onValueChange','undefined','Enter·포커스 이탈·증감에서 검증을 통과한 10진 문자열 또는 null을 전달합니다. 확정된 값과 숫자가 같으면 호출하지 않습니다. 표시값의 천 단위 쉼표는 포함하지 않습니다.'],
     ['decimals','0','허용 소수 자릿수입니다. 정수값은 0~6으로 제한하며 비정수는 0으로 처리합니다. 초과 자릿수는 반올림하지 않고 오류로 표시합니다. decimals나 grouping을 바꾸면 현재 입력을 새 형식으로 다시 표시하며, 자릿수를 줄여도 기존 값을 반올림하지 않고 그대로 검증합니다.'],

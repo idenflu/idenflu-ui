@@ -5,6 +5,7 @@ import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { type BaseField } from "../../shared/field-types";
 import { hasFieldError } from "../../shared/field-error";
+import { dataAttributes, focusWithin } from "../../shared/forwarded-props";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { PopupLayer } from "../../shared/PopupLayer";
 import { useFieldError } from "../../shared/use-field-error";
@@ -138,6 +139,9 @@ function DateTimeWidget({
   endInputRef,
   variant = "default",
   rangeLayout = "auto",
+  onFocus,
+  onBlur,
+  ...props
 }: WidgetProps) {
   const locale = useLocale().messages;
   const timeText = locale.timePicker;
@@ -465,6 +469,7 @@ function DateTimeWidget({
   }`;
   const input = (endpoint: Endpoint) => (
     <input
+      {...(endpoint ? undefined : dataAttributes(props))}
       ref={endpoint ? endRef : startRef}
       id={range ? `${base}-${endpoint ? "end" : "start"}` : base}
       className={`idsField-input${
@@ -525,6 +530,8 @@ function DateTimeWidget({
       ref={triggerRef}
       className="idsField-action"
       type="button"
+      // Safari focuses a clicked button only when it has a tabindex.
+      tabIndex={0}
       disabled={disabled || readOnly}
       aria-label={range ? text.openRange : text.open}
       aria-haspopup="dialog"
@@ -545,6 +552,7 @@ function DateTimeWidget({
 
   return (
     <div
+      {...focusWithin({ onFocus, onBlur })}
       className={rootClasses({ hideLabel, variant, className })}
       data-size={size}
     >

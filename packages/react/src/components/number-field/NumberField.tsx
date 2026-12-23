@@ -4,6 +4,7 @@ import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { type BaseField } from "../../shared/field-types";
 import { hasFieldError } from "../../shared/field-error";
+import { dataAttributes, focusWithin } from "../../shared/forwarded-props";
 import { type Alignment } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useControlFormReset } from "../../shared/use-control-form-reset";
@@ -161,6 +162,9 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       suffix,
       selectOnFocus = false,
       variant = "default",
+      onFocus,
+      onBlur,
+      ...props
     },
     ref
   ) {
@@ -349,6 +353,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
         .join(" ") || undefined;
     return (
       <div
+        {...focusWithin({ onFocus, onBlur })}
         className={rootClasses({
           labelPosition: effectiveLabelPosition,
           hideLabel,
@@ -381,6 +386,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
               </span>
             )}
             <input
+              {...dataAttributes(props)}
               ref={inputRef}
               id={inputId}
               name={name}

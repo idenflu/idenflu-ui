@@ -5,6 +5,7 @@ import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { type BaseField } from "../../shared/field-types";
 import { hasFieldError } from "../../shared/field-error";
+import { dataAttributes, focusWithin } from "../../shared/forwarded-props";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useFieldError } from "../../shared/use-field-error";
@@ -78,6 +79,9 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       "aria-describedby": describedBy,
       "aria-invalid": ariaInvalid,
       variant = "default",
+      onFocus,
+      onBlur,
+      ...props
     },
     ref
   ) {
@@ -323,6 +327,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
 
     return (
       <div
+        {...focusWithin({ onFocus, onBlur })}
         className={rootClasses({ hideLabel, variant, className })}
         data-size={size}
       >
@@ -350,6 +355,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
         >
           <div className="idsField-group idsDatePicker-group">
             <input
+              {...dataAttributes(props)}
               ref={input}
               id={base}
               className={`idsField-input${

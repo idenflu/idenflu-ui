@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@idenflu/idf-ui-react';
 import {Section} from '../../../components/Section';
 import {publicAPIType, publicAPINote, type APIContracts, type APIPropertyRow} from '../../../public-api';
-import {fieldClassProps} from '../field-api-table';
+import {fieldClassProps, focusProps} from '../field-api-table';
 
 function ReferenceTable({label, contracts, rows}: {label:string; contracts:APIContracts; rows:readonly APIPropertyRow[]}) {
   return <TableContainer label={label} className="site-time-reference-table"><Table>
@@ -19,7 +19,7 @@ export function DateTimeAPIReference() {
       ['label','필수','입력 이름입니다. 문자열이나 React 노드를 전달하며 입력과 범위 그룹의 접근 가능한 이름으로 사용합니다. 선택 패널의 이름은 LocaleProvider 문구를 따릅니다.'],
       ['value / defaultValue','null / [null, null]','단일 값 또는 시작·종료 배열입니다. showSeconds를 켜면 초가 00이어도 초를 포함합니다. value는 부모가 제어하고 defaultValue는 최초 비제어 값입니다. 외부에서 null 또는 [null, null]을 전달하면 입력값도 비웁니다. 종료 일시가 시작보다 빠르면 순서를 바꾸지 않고 오류로 안내합니다.'],
       ['onValueChange','undefined','직접 입력의 Enter·포커스 이탈 또는 팝업 확인에서 검증을 통과한 값만 전달합니다. 범위는 두 값을 함께 전달합니다. 팝업에서 선택 중인 값과 취소한 값은 전달하지 않습니다. 연도·월 탐색도 값을 바꾸지 않습니다. 취소·Escape·바깥 클릭은 패널에서 선택 중인 변경을 버리고 확정값을 유지합니다.'],
-      ['id / name','자동 ID / undefined','단일 입력의 폼 제출 키는 name입니다. 범위는 name-start와 name-end로 제출합니다. 입력 중인 문자열과 구분되는 확정 값을 제출합니다.'],
+      ['id / name','자동 ID / undefined','단일 입력의 폼 제출 키는 name입니다. 범위는 name-start와 name-end로 제출합니다. id와 data-*는 실제 입력에 전달하며, 범위는 두 입력의 id에 -start와 -end를 붙이고 data-*는 시작 입력에 전달합니다. 입력 중인 문자열과 구분되는 확정 값을 제출합니다.'],
       ['min / max','제한 없음','YYYY-MM-DDTHH:mm[:ss] 형식의 포함 경계입니다. 형식이 잘못되거나 min이 max보다 크면 RangeError가 발생합니다. 달력은 분·초 단위까지 고려해 선택할 수 있는 일시가 없는 날짜·연도·월과 그런 기간으로만 이동하는 이전·다음 버튼을 비활성화합니다.'],
       ['minuteStep','1','1·5·10·15·20·30·60처럼 60을 나누어떨어지게 하는 양의 정수를 사용합니다. 직접 입력과 팝업 모두 같은 단위로 검증합니다.'],
       ['showSeconds','false','초 선택을 켜면 일시를 YYYY-MM-DDTHH:mm:ss 형식으로 표시·제출합니다. 분 단위 값의 초는 00으로 보완합니다. 직접 입력은 숫자 12자리를, 초 선택 시 14자리도 지원합니다.'],
@@ -30,6 +30,7 @@ export function DateTimeAPIReference() {
       ['helperText / error','undefined','보조 설명과 외부 오류 메시지입니다. error는 React 노드이며 내부 오류보다 우선하고 실제 입력의 설명으로 연결합니다. 외부 error는 문구와 aria-invalid에만 반영하므로 폼 제출을 막지 않습니다. 브라우저의 폼 검증에는 필드의 형식·범위·필수 조건만 사용합니다.'],
       ['ref','undefined','실제 input을 가리킵니다. 범위의 표준 ref는 시작 input입니다. ref.current?.focus()로 오류 포커스를 이동합니다.'],
       ['aria-describedby / aria-invalid','undefined','외부 설명 ID와 도움말·오류 ID를 함께 연결하며 범위는 양쪽 입력에 적용합니다. 내부 오류가 있으면 aria-invalid=true가 우선하며 그 외에는 전달한 값을 유지합니다.'],
+      ...focusProps,
       ...fieldClassProps,
     ]} />
     <ReferenceTable label="Datetime range picker 추가 속성" contracts="DateTimeRangePicker" rows={[

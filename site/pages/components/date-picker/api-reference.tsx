@@ -1,10 +1,11 @@
 import { Section } from "../../../components/Section";
 import { publicAPINote } from "../../../public-api";
-import { ReferenceTable, fieldProps } from "../field-api-table";
+import { ReferenceTable, fieldProps, focusProps } from "../field-api-table";
 
 export function DatePickerAPIReference() {return <>
   <Section id="date-props" title="속성 · DatePicker / DateRangePicker" description="시간대 없는 날짜 문자열을 사용합니다. Date 객체나 타임스탬프를 직접 전달하지 않습니다."><p className="site-caption">{publicAPINote}</p><ReferenceTable label="Date picker 공통 속성" contracts={['DatePicker','DateRangePicker']} rows={[
     ...fieldProps,
+    ...focusProps,
     ['variant',"'default'",'입력 영역의 스타일입니다. default는 기존 테두리, fill은 채운 배경과 투명한 테두리입니다. DatePicker는 입력과 달력 열기 버튼을, DateRangePicker는 시작일·구분자·종료일·버튼을 하나의 영역으로 채웁니다. 마우스를 올리면 테두리만 강조하고 입력에 포커스하면 포커스 링을 표시합니다. 달력 스타일과 키보드 조작은 같습니다.'],
   ]} /><ReferenceTable label="Date picker 날짜 속성" contracts={['DatePicker','DateRangePicker']} rows={[
     ['value / defaultValue','null / [null, null]','단일 DateValue는 YYYY-MM-DD 문자열 또는 null입니다. 범위 DateRangeValue는 readonly [DateValue, DateValue]입니다. value는 부모 제어, defaultValue는 비제어 초기값입니다. value가 undefined일 때만 defaultValue를 사용하며 제어형의 null은 빈 값입니다.'],

@@ -40,7 +40,7 @@ export const labelPositionProps:readonly APIPropertyRow[]=[
 
 export const fieldProps:readonly APIPropertyRow[]=[
   ['label','필수','입력 이름입니다. 문자열이나 React 노드를 전달합니다.'],
-  ['id / name','자동 ID / undefined','id는 입력·라벨 연결에 사용합니다. name을 지정해야 FormData에 포함됩니다. 범위 필드의 제출 이름은 아래 설명을 확인하세요.'],
+  ['id / name','자동 ID / undefined','id는 입력·라벨 연결에 사용합니다. data-* 속성도 같은 입력에 전달합니다. 범위 필드는 두 입력의 id에 -start와 -end를 붙이고 data-*는 시작 입력에 전달합니다. name을 지정해야 FormData에 포함됩니다. 범위 필드의 제출 이름은 아래 설명을 확인하세요.'],
   ['required / readOnly / disabled','false','required는 필수값을 검증하고 라벨에 필수 표시를 추가합니다. 읽기 전용 값은 제출되며 비활성 값은 FormData에서 제외됩니다.'],
   ['size','기본 크기(md)','높이·여백·아이콘 크기를 같은 토큰으로 관리합니다.'],
   ['helperText / error','undefined','도움말과 외부 오류입니다. 둘 다 React 노드를 받으며 내부 형식·범위 오류도 표시하고 외부 error가 우선합니다. undefined·null·false·빈 문자열은 오류가 없는 것으로 봅니다. 외부 error는 문구와 aria-invalid에만 반영하므로 폼 제출을 막지 않습니다. 브라우저의 폼 검증에는 필드의 형식·범위·필수 조건만 사용합니다.'],

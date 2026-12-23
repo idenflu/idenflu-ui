@@ -5,7 +5,7 @@ import { Section } from '../../../components/Section';
 import {publicAPIType, publicAPINote, type APIContracts} from '../../../public-api';
 import {TemporalFieldFormExample} from '../../../temporal-field-form-example';
 import { TimePickerVariantDemo } from './variant-demo';
-import { ReferenceTable as KeyboardTable, fieldClassProps } from '../field-api-table';
+import { ReferenceTable as KeyboardTable, fieldClassProps, focusProps } from '../field-api-table';
 
 const props = [
   ['label', '필수', '입력 필드의 라벨입니다. 문자열이면 팝업과 선택 버튼의 접근 가능한 이름에도 사용합니다.'],
@@ -15,7 +15,7 @@ const props = [
   ['showSeconds', 'false', '초 선택을 켜면 HH:mm:ss 형식으로 표시하고 제출합니다. HH:mm 입력은 초를 00으로 보완합니다.'],
   ['secondStep', '1', '초 선택과 직접 입력의 단위입니다. 60을 나누어떨어지게 하는 양의 정수를 지정합니다.'],
   ['minuteStep', '1', '분 선택과 직접 입력의 단위입니다. 1·5·10·15·20·30·60처럼 60을 나누어떨어지게 하는 양의 정수를 지정합니다.'],
-  ['id / name', '자동 ID / undefined', '입력 ID와 폼 제출 키입니다. 폼에는 확정된 시간 값을 제출하며 빈 값은 빈 문자열입니다.'],
+  ['id / name', '자동 ID / undefined', '입력 ID와 폼 제출 키입니다. data-* 속성도 같은 입력에 전달합니다. 폼에는 확정된 시간 값을 제출하며 빈 값은 빈 문자열입니다.'],
   ['required', 'false', '빈 값의 확정을 막고 폼 검증에서 입력을 요구합니다. 라벨에 필수 표시를 추가합니다.'],
   ['disabled / readOnly', 'false', '입력과 팝업 조작을 막습니다. disabled 값은 폼 제출에서도 제외합니다.'],
   ['size', 'md', '기존 텍스트필드와 같은 높이·간격 기준을 적용합니다.'],
@@ -23,6 +23,7 @@ const props = [
   ['helperText / error', 'undefined', '보조 설명 또는 부모 폼의 오류 메시지입니다. React 노드를 받으며 입력의 설명으로 연결합니다. 외부 error는 문구와 aria-invalid에만 반영하므로 폼 제출을 막지 않습니다. 브라우저의 폼 검증에는 필드의 형식·범위·필수 조건만 사용합니다.'],
   ['ref', 'undefined', '실제 input을 가리킵니다. ref.current?.focus()로 오류가 있는 입력이나 원하는 필드로 이동할 수 있습니다.'],
   ['aria-describedby / aria-invalid', 'undefined', '외부 설명 ID와 도움말·오류 ID를 함께 연결합니다. 내부 오류가 있으면 aria-invalid=true가 우선하며 오류가 없을 때는 외부 값을 유지합니다.'],
+  ...focusProps,
   ...fieldClassProps,
 ] as const;
 

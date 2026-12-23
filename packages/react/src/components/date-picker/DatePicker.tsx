@@ -13,6 +13,7 @@ import {
 } from "../../shared/use-picker-popup";
 import { type BaseField } from "../../shared/field-types";
 import { hasFieldError } from "../../shared/field-error";
+import { dataAttributes, focusWithin } from "../../shared/forwarded-props";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { useLocale, type DatePickerMessages } from "../locale/LocaleProvider";
 import { Calendar } from "./Calendar";
@@ -153,6 +154,9 @@ function DateWidget({
   variant = "default",
   rangeLayout = "auto",
   messages,
+  onFocus,
+  onBlur,
+  ...props
 }: DateWidgetProps) {
   const locale = useLocale().messages.datePicker;
   // An explicit undefined keeps the provider entry, as LocaleProvider does.
@@ -353,6 +357,7 @@ function DateWidget({
   }`;
   const input = (index: 0 | 1) => (
     <input
+      {...(index ? undefined : dataAttributes(props))}
       ref={index ? endRef : startRef}
       id={range ? `${base}-${index ? "end" : "start"}` : base}
       className={`idsField-input${
@@ -397,6 +402,8 @@ function DateWidget({
       ref={triggerRef}
       className="idsField-action"
       type="button"
+      // Safari focuses a clicked button only when it has a tabindex.
+      tabIndex={0}
       disabled={disabled || readOnly}
       aria-label={text.openCalendar}
       aria-haspopup="dialog"
@@ -415,6 +422,7 @@ function DateWidget({
   );
   return (
     <div
+      {...focusWithin({ onFocus, onBlur })}
       className={rootClasses({ hideLabel, variant, className })}
       data-size={size}
     >
@@ -477,6 +485,7 @@ function DateWidget({
             ref={popupRef}
             id={`${base}-calendar`}
             role="dialog"
+            tabIndex={-1}
             popover="manual"
             aria-label={range ? text.rangeCalendar : text.calendar}
             style={pickerPopupStyle(position)}
