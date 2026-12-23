@@ -3,6 +3,7 @@ import { ButtonColorDemos } from "./color-demo";
 import { ButtonStateDemos } from "./states-demo";
 import { ButtonSizeDemos } from "./size-demo";
 import { ButtonIconsDemos } from "./icons-demo";
+import { ButtonLinkDemos } from "./link-demo";
 import { ButtonAPIReference } from "./api-reference";
 import { ButtonPlaygroundDemos } from "./playground-demo";
 
@@ -16,6 +17,7 @@ export function ButtonDemos() {
       <ButtonStateDemos />
       <ButtonSizeDemos />
       <ButtonIconsDemos />
+      <ButtonLinkDemos />
       <ButtonAPIReference />
     </>
   );

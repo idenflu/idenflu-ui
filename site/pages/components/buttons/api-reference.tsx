@@ -44,6 +44,17 @@ const buttonProps: readonly (APIPropertyRow | SourceDocumentedRow)[] = [
   ],
 ];
 
+const buttonLinkProps: readonly APIPropertyRow[] = [
+  ["children", "undefined", "링크에 표시할 텍스트나 아이콘입니다. 이동할 곳이 드러나는 이름을 사용합니다."],
+  ["href", "undefined", "이동할 주소입니다. render를 쓸 때는 라우터 링크에 주소를 지정합니다."],
+  ["render", "undefined", "앱의 라우터가 제공하는 링크 요소입니다. 이 요소는 전달받은 className, 이벤트와 ref를 실제 a 요소에 연결해야 합니다. React Router와 Next.js의 Link를 그대로 사용할 수 있습니다."],
+  ["variant / color / size / fullWidth / iconOnly", "Button과 같음", "모양과 크기는 Button과 같은 값으로 지정합니다. ButtonGroup 안에서도 버튼과 같은 모양으로 표시합니다."],
+  ["target", "undefined", "_blank를 지정하면 새 탭에서 엽니다. 화면의 이름이나 aria-label로 새 탭에서 열린다는 것을 알립니다."],
+  ["aria-label", "undefined", "아이콘만 표시할 때 링크의 접근 가능한 이름을 지정합니다."],
+  ["onClick", "undefined", "링크를 누를 때 호출합니다. event.preventDefault()를 호출하면 이동하지 않습니다."],
+  ["ref", "undefined", "실제 HTMLAnchorElement를 가리킵니다."],
+];
+
 // Public tokens are read with color-specific fallbacks; the package never declares them.
 const buttonTokens: readonly Row[] = [
   [
@@ -92,7 +103,7 @@ const buttonTokens: readonly Row[] = [
     "적용 위치",
     "상속 범위",
     "—",
-    "className으로 버튼 하나에, 상위 요소에 지정하면 그 영역의 Button·IconButton에 적용합니다. ButtonGroup 안의 버튼은 그룹 배경을 사용하며 --button-text만 따릅니다.",
+    "className으로 버튼 하나에, 상위 요소에 지정하면 그 영역의 Button·ButtonLink·IconButton에 적용합니다. 앱의 a:hover·a:visited 색은 ButtonLink에 적용되지 않으므로 글자색은 --button-text로 바꿉니다. ButtonGroup 안의 버튼은 그룹 배경을 사용하며 --button-text만 따릅니다.",
   ],
 ];
 
@@ -101,13 +112,18 @@ export const ButtonAPIReference = () => {
     <Section
       id="button-api"
       title="Button API"
-      description="Button은 네이티브 button을 렌더링하며 HTML 버튼 속성과 ref를 전달합니다."
+      description="Button은 네이티브 button을, ButtonLink는 a를 렌더링하며 각 요소의 HTML 속성과 ref를 전달합니다."
     >
       <p className="site-caption">{sourceDocumentedAPINote}</p>
       <ReferenceTable
         label="Button 속성"
         contracts="Button"
         rows={buttonProps}
+      />
+      <ReferenceTable
+        label="ButtonLink 속성"
+        contracts="ButtonLink"
+        rows={buttonLinkProps}
       />
       <ReferenceTable label="Button 스타일 토큰" rows={buttonTokens} />
     </Section>

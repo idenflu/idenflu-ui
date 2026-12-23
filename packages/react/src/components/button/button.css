@@ -256,3 +256,27 @@
 .idsButton-loadingLabel {
   opacity: 0;
 }
+
+/*
+ * ButtonLink is an anchor. Two classes keep the label color of the button over
+ * an app's own a:hover and a:visited rules; --button-text still changes it.
+ */
+.idsButton-root.idsButton-link {
+  box-sizing: border-box;
+  color: var(--_button-text);
+  text-align: center;
+  text-decoration: none;
+
+  /* One color for visited and unvisited links, shared with the edge. */
+  @media (forced-colors: active) {
+    outline-color: LinkText;
+
+    &:any-link {
+      color: LinkText;
+    }
+  }
+}
+
+.idsButton-link.idsButton-default {
+  color: var(--_button-label);
+}

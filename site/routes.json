@@ -144,7 +144,7 @@
     "title": "Buttons",
     "group": "Components",
     "description": "행동의 중요도에 따라 표현을 구분합니다.",
-    "searchTerms": "버튼 저장 취소 액션 button"
+    "searchTerms": "버튼 저장 취소 액션 링크 이동 button ButtonLink"
   },
   {
     "route": "components/card",
@@ -230,7 +230,7 @@
     "title": "Dropdown menu",
     "group": "Components",
     "description": "관련된 동작을 하나의 메뉴에 모아 보여줍니다.",
-    "searchTerms": "메뉴 액션 드롭다운 menu DropdownMenuItem DropdownMenuDivider"
+    "searchTerms": "메뉴 액션 드롭다운 menu 링크 DropdownMenuItem DropdownMenuLink DropdownMenuDivider"
   },
   {
     "route": "components/empty-state",

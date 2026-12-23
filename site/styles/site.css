@@ -1,10 +1,6 @@
 .site-menu-button {
   display: none;
 }
-/* Links that use the Button appearance keep anchor navigation without the default underline. */
-.site-button-link {
-  text-decoration: none;
-}
 .site-app .docs-topbar {
   --control-height: 32px;
   --control-px: 8px;

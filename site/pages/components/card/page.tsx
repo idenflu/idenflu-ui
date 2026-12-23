@@ -1,7 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
-import { Grid, Chip, Card, CardTitle, CardDescription, CardLabel, CardFooter, CodeBlock, Icon } from "@idenflu/idf-ui-react";
+import { ButtonLink, Grid, Chip, Card, CardTitle, CardDescription, CardLabel, CardFooter, CodeBlock, Icon } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
-import { ButtonLink } from "../../../components/ButtonLink";
 import { APIReference } from "./api-reference";
 
 export function CardDemos() {
@@ -135,16 +134,16 @@ export const usage = `import { Chip, Card, CardDescription, CardFooter, CardLabe
   </Card>
 </Grid>`;
 
-const actionCode = `import { Card, CardDescription, CardFooter, CardLabel, CardTitle, Icon } from "@idenflu/idf-ui-react";
+const actionCode = `import { ButtonLink, Card, CardDescription, CardFooter, CardLabel, CardTitle, Icon } from "@idenflu/idf-ui-react";
 
 <Card>
   <CardLabel>RESOURCE</CardLabel>
   <CardTitle>컴포넌트 살펴보기</CardTitle>
   <CardDescription>자주 쓰는 UI 요소와 사용 예시를 확인합니다.</CardDescription>
   <CardFooter>
-    <a href="/components/buttons">
+    <ButtonLink variant="outline" href="/components/buttons">
       컴포넌트 보기 <Icon name="arrow-right" />
-    </a>
+    </ButtonLink>
   </CardFooter>
 </Card>`;
 

@@ -72,7 +72,7 @@ export function Example() {
 
 ## 컴포넌트
 
-- 버튼: `Button`, `IconButton`
+- 버튼: `Button`, `ButtonLink`, `IconButton`
 - 입력: `TextField`, `TextArea`, `NumberField`, `DatePicker`, `DateRangePicker`, `TimePicker`, `DateTimePicker`, `DateTimeRangePicker`, `Slider`, `FileUpload`
 - 선택: `Select`, `SearchSelect`, `MultiSelect`, `Checkbox`, `Radio`, `Switch`, `Segmented`, `Chip`
 - 타이포그래피: `Heading`, `Text`, `Caption`

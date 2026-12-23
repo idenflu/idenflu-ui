@@ -25,7 +25,7 @@
 | 범주 | 컴포넌트 | 문서 |
 | --- | --- | --- |
 | 글자 | `Heading`, `Text`, `Caption` | [Typography components](https://idenflu.github.io/idenflu-ui/#/components/typography) · [API](https://idenflu.github.io/idenflu-ui/#/components/typography?section=typography-api-title) |
-| 버튼 | `Button` | [Buttons](https://idenflu.github.io/idenflu-ui/#/components/buttons) · [API](https://idenflu.github.io/idenflu-ui/#/components/buttons?section=button-api-title) |
+| 버튼 | `Button`, `ButtonLink` | [Buttons](https://idenflu.github.io/idenflu-ui/#/components/buttons) · [API](https://idenflu.github.io/idenflu-ui/#/components/buttons?section=button-api-title) |
 | 버튼 | `IconButton` | [IconButton](https://idenflu.github.io/idenflu-ui/#/components/icon-button) · [API](https://idenflu.github.io/idenflu-ui/#/components/icon-button?section=icon-button-api-title) |
 | 버튼 | `ButtonGroup` | [Button Group](https://idenflu.github.io/idenflu-ui/#/components/button-group) · [API](https://idenflu.github.io/idenflu-ui/#/components/button-group?section=button-group-api-title) |
 | 입력 | `TextField`, `TextArea` | [Text fields](https://idenflu.github.io/idenflu-ui/#/components/text-fields) · [API](https://idenflu.github.io/idenflu-ui/#/components/text-fields?section=text-fields-api-title) |
@@ -67,7 +67,7 @@
 | 피드백과 오버레이 | `Toast`, `ToastProvider`, `useToast` | [Toast](https://idenflu.github.io/idenflu-ui/#/components/toast) · [API](https://idenflu.github.io/idenflu-ui/#/components/toast?section=toast-api-title) |
 | 피드백과 오버레이 | `Tooltip` | [Tooltip](https://idenflu.github.io/idenflu-ui/#/components/tooltip) · [API](https://idenflu.github.io/idenflu-ui/#/components/tooltip?section=tooltip-api-title) |
 | 피드백과 오버레이 | `Popover` | [Popover](https://idenflu.github.io/idenflu-ui/#/components/popover) · [API](https://idenflu.github.io/idenflu-ui/#/components/popover?section=popover-api-title) |
-| 피드백과 오버레이 | `DropdownMenu`, `DropdownMenuItem`, `DropdownMenuDivider` | [Dropdown menu](https://idenflu.github.io/idenflu-ui/#/components/dropdown-menu) · [API](https://idenflu.github.io/idenflu-ui/#/components/dropdown-menu?section=dropdown-menu-api-title) |
+| 피드백과 오버레이 | `DropdownMenu`, `DropdownMenuItem`, `DropdownMenuLink`, `DropdownMenuDivider` | [Dropdown menu](https://idenflu.github.io/idenflu-ui/#/components/dropdown-menu) · [API](https://idenflu.github.io/idenflu-ui/#/components/dropdown-menu?section=dropdown-menu-api-title) |
 | 피드백과 오버레이 | `Slides`, `SlideTitle`, `SlideDescription` | [Slider & slide](https://idenflu.github.io/idenflu-ui/#/components/slider) · [API](https://idenflu.github.io/idenflu-ui/#/components/slider?section=slider-api-title) |
 | 데이터 상태 | `DataState`, `useDataState` | [데이터 상태](https://idenflu.github.io/idenflu-ui/#/patterns/data-states) · [API](https://idenflu.github.io/idenflu-ui/#/patterns/data-states?section=data-state-api-title) |
 | 데이터 상태 | `EmptyState` | [EmptyState](https://idenflu.github.io/idenflu-ui/#/components/empty-state) · [API](https://idenflu.github.io/idenflu-ui/#/components/empty-state?section=empty-state-api-title) |
@@ -97,9 +97,9 @@
 
 | 속성 | 뜻 | 사용하는 컴포넌트 |
 | --- | --- | --- |
-| `color` | 표시할 정보의 의미에 맞는 색 | `Button`, `IconButton`, `Badge`, `Chip`, `Avatar`, `Progress`, `CircleProgress`, `SegmentedProgress`, `Spinner`와 형상별 스피너, `DropdownMenuItem` |
+| `color` | 표시할 정보의 의미에 맞는 색 | `Button`, `ButtonLink`, `IconButton`, `Badge`, `Chip`, `Avatar`, `Progress`, `CircleProgress`, `SegmentedProgress`, `Spinner`와 형상별 스피너, `DropdownMenuItem` |
 | `severity` | 상태 메시지의 종류. `info`·`success`·`warning`·`danger` | `Alert`, `Toast`, `useToast`의 `show()` 옵션 |
-| `variant` | 색과 별개인 외형. 값은 컴포넌트마다 다릅니다. | `Button`, 필드, `Chip`, `Badge`, `Card`, `Alert`, `Toast`, `Dialog`, `Drawer`, `Divider`, `Spinner`, `Tree` |
+| `variant` | 색과 별개인 외형. 값은 컴포넌트마다 다릅니다. | `Button`, `ButtonLink`, 필드, `Chip`, `Badge`, `Card`, `Alert`, `Toast`, `Dialog`, `Drawer`, `Divider`, `Spinner`, `Tree` |
 | `shape` | 모서리 모양. `square`·`rounded`·`pill`·`circle` 중 컴포넌트가 지원하는 값만 받습니다. | `Avatar`, `Badge`, `Chip`, `Skeleton` |
 | `size` | `sm`·`md`·`lg` 크기이며 기본값은 `md`입니다. `Dialog`·`Drawer`는 픽셀 숫자도 받습니다. | 버튼, 필드, 선택 컨트롤, `Table`, `Pagination`, `Tabs`, `Tree`, `DropdownMenu` 등 |
 | `density` | `DataGrid`의 행 간격 `default`·`compact` | `DataGrid` |
@@ -221,6 +221,17 @@
 <Select label="팀" options={options} className="team-field" classNames={{ trigger: 'team-trigger' }} />
 ```
 
+### 링크
+
+다른 화면으로 이동하는 버튼은 `ButtonLink`, 메뉴 항목은 `DropdownMenuLink`를 사용합니다. 모양은 `Button`과 `DropdownMenuItem`과 같고 실제 `a` 요소이므로 새 탭에서 열기, 가운데 클릭, 주소 복사가 브라우저의 링크처럼 동작합니다. 라우터의 링크 요소는 `render`에 넘기고 주소는 그 요소에 지정합니다.
+
+```tsx
+<ButtonLink href="/projects/new">새 프로젝트</ButtonLink>
+<ButtonLink render={<Link to="/projects/new" />}>새 프로젝트</ButtonLink>
+```
+
+`render`에 넘긴 요소는 `className`, 이벤트와 `ref`를 실제 `a`에 전달해야 합니다. 링크에는 `disabled`와 `loading`이 없으므로 이동할 수 없을 때는 `Button`이나 `DropdownMenuItem`의 `disabled`를 사용합니다.
+
 ### 속성 전달
 
 모든 컴포넌트는 `id`와 `data-*`를 [`ref`](#ref)가 가리키는 요소에 전달합니다. 테스트 선택자나 앱의 측정 코드에서 같은 요소를 찾을 수 있습니다.
@@ -258,6 +269,7 @@
 | `TextArea` | `textarea` |
 | `Select`·`MultiSelect` / `SearchSelect` | 트리거 `button` / 검색 `input` |
 | `Button`, `IconButton`, `DropdownMenuItem`, `SelectableListItem` | `button` |
+| `ButtonLink`, `DropdownMenuLink` | `a` |
 | `Chip` | 읽기 전용 칩은 `span`, 선택형 칩은 본문 `button`, 삭제형(`closable`·`onClose`) 칩은 제거 버튼입니다. |
 | `Dialog`, `Drawer` | `dialog` |
 | `Tooltip` | 트리거를 감싼 `span` |

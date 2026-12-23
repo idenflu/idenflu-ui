@@ -2,6 +2,7 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { type PopupPlacement, usePopupPosition } from "../../shared/popup-position";
 import { useEscapeLayer } from "../../shared/escape-layer";
+import { useLinkElement } from "../../shared/use-link-element";
 import { useOutsidePress } from "../../shared/use-outside-press";
 import { useTriggerRef } from "../../shared/use-trigger-ref";
 import { useValue } from "../../shared/use-value";
@@ -13,7 +14,8 @@ type TriggerProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
 export type DropdownMenuProps = {
   trigger: React.ReactElement<TriggerProps>;
   children: React.ReactNode;
-  onSelect: (value: string) => void;
+  /** Called with the value of a chosen DropdownMenuItem. Links navigate on their own. */
+  onSelect?: (value: string) => void;
   label?: string;
   /** Opens below the trigger at its start, center or end edge and flips above when needed. */
   placement?: PopupPlacement;
@@ -33,10 +35,32 @@ export type DropdownMenuItemProps = {
   icon?: React.ReactNode;
   color?: "default" | "danger";
 };
+export interface DropdownMenuLinkProps
+  extends Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "color"> {
+  /**
+   * 링크 이름 앞에 표시하는 장식 아이콘입니다. 의미는 children으로 전달합니다.
+   * @defaultValue undefined
+   */
+  icon?: React.ReactNode;
+  /**
+   * 앱의 라우터가 제공하는 링크 요소입니다. 주소는 이 요소에 지정합니다. 이
+   * 요소는 전달받은 className, 이벤트와 ref를 실제 a 요소에 연결해야 합니다.
+   * 생략하면 href로 a 요소를 만듭니다.
+   * @defaultValue undefined
+   * @example
+   * ```tsx
+   * import { Link } from 'react-router';
+   *
+   * <DropdownMenuLink render={<Link to="history" />}>변경 이력</DropdownMenuLink>
+   * ```
+   */
+  render?: React.ReactElement;
+}
 
 const MenuContext = React.createContext<{
   size: Size;
   select: (value: string) => void;
+  close: () => void;
 } | null>(null);
 const menuItemClasses = cva("idsDropdownMenu-item idsControl", {
   variants: {
@@ -77,6 +101,65 @@ export const DropdownMenuItem = React.forwardRef<
       )}
       {children}
     </button>
+  );
+});
+
+/**
+ * An item that goes to another page. The browser or the router follows it, so
+ * it opens in a new tab and copies its address like any link.
+ */
+export const DropdownMenuLink = React.forwardRef<
+  HTMLAnchorElement,
+  DropdownMenuLinkProps
+>(function DropdownMenuLink(
+  { icon, render, className, children, onClick, onKeyDown, onKeyUp, ...props },
+  ref
+) {
+  const menu = React.useContext(MenuContext);
+  const spacePressed = React.useRef(false);
+  const label =
+    children === undefined
+      ? (render?.props as React.PropsWithChildren | undefined)?.children
+      : children;
+  return useLinkElement(
+    render,
+    {
+      ...props,
+      role: "menuitem",
+      tabIndex: -1,
+      className: `${menuItemClasses()} idsDropdownMenu-link${
+        className ? ` ${className}` : ""
+      }`,
+      "data-size": menu?.size ?? "md",
+      onClick: (event) => {
+        onClick?.(event);
+        menu?.close();
+      },
+      // Space chooses a menu item, but the browser only follows links with Enter.
+      onKeyDown: (event) => {
+        onKeyDown?.(event);
+        if (event.key !== " " || event.defaultPrevented) return;
+        event.preventDefault();
+        spacePressed.current = true;
+      },
+      onKeyUp: (event) => {
+        onKeyUp?.(event);
+        const pressed = spacePressed.current;
+        spacePressed.current = false;
+        if (event.key === " " && pressed) event.currentTarget.click();
+      },
+      children: icon ? (
+        <>
+          <span className="idsDropdownMenu-icon" aria-hidden="true">
+            {icon}
+          </span>
+          {label}
+        </>
+      ) : (
+        label
+      ),
+    },
+    ref
   );
 });
 
@@ -138,7 +221,7 @@ export const DropdownMenu = React.forwardRef<
   }>({ text: "" });
   React.useEffect(() => () => clearTimeout(typeahead.current.timer), []);
   const enabledItems = () => [
-    ...(menu.current?.querySelectorAll<HTMLButtonElement>(
+    ...(menu.current?.querySelectorAll<HTMLElement>(
       '[role="menuitem"]:not(:disabled)'
     ) || []),
   ];
@@ -147,7 +230,7 @@ export const DropdownMenu = React.forwardRef<
     if (all.length) all[(index + all.length) % all.length].focus();
   };
   /** Moves to the next enabled item whose label starts with the typed text. */
-  const typeTo = (key: string, all: HTMLButtonElement[], index: number) => {
+  const typeTo = (key: string, all: HTMLElement[], index: number) => {
     const search = typeahead.current;
     clearTimeout(search.timer);
     search.text += key.toLocaleLowerCase();
@@ -229,9 +312,7 @@ export const DropdownMenu = React.forwardRef<
         hidden={!open}
         onKeyDown={(event) => {
           const all = enabledItems();
-          const index = all.indexOf(
-            document.activeElement as HTMLButtonElement
-          );
+          const index = all.indexOf(document.activeElement as HTMLElement);
           if (
             event.key.length === 1 &&
             event.key !== " " &&
@@ -260,7 +341,11 @@ export const DropdownMenu = React.forwardRef<
             size,
             select: (value) => {
               setOpen(false);
-              onSelect(value);
+              onSelect?.(value);
+              button.current?.focus();
+            },
+            close: () => {
+              setOpen(false);
               button.current?.focus();
             },
           }}

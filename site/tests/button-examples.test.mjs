@@ -43,8 +43,11 @@ async function buttonSnippets() {
 const snippets=await buttonSnippets();
 const fragments=Object.entries(snippets).filter(([,code])=>!isCopiedModule(code));
 // A JSX fragment is checked as the body of a component with the public Button imports in scope.
-const checkedModule=code=>`import { Box, Button, IconButton } from '@idenflu/idf-ui-react';
-import { CopyIcon, DownloadIcon, PlusIcon, SaveIcon, SettingsIcon, TrashIcon } from '@idenflu/idf-ui-react/icons';
+const checkedModule=code=>`import { Box, Button, ButtonLink, IconButton } from '@idenflu/idf-ui-react';
+import { CopyIcon, DownloadIcon, ExternalLinkIcon, PlusIcon, SaveIcon, SettingsIcon, TrashIcon } from '@idenflu/idf-ui-react/icons';
+
+// Stands in for the router link that an app imports.
+const Link = (props: { to?: string; href?: string }) => <a href={props.to ?? props.href} />;
 
 export function Snippet() {
   return <>
@@ -53,7 +56,7 @@ ${code.replace(/^import .+;\n+/gm,'')}
 }`;
 
 test('Buttons copy snippets parse and typecheck against the public declarations',()=>{
-  assert.equal(fragments.length,7,Object.keys(snippets).join(', '));
+  assert.equal(fragments.length,9,Object.keys(snippets).join(', '));
   for(const [source,code] of fragments) for(const [,from] of code.matchAll(/^import .+ from ["']([^"']+)["'];$/gm)) assert.equal(from,'@idenflu/idf-ui-react',source);
   assert.equal(checkCompleteExamples(Object.fromEntries(fragments.map(([source,code])=>[source.replace(/\W+/g,'-'),checkedModule(code)]))),fragments.length);
   // A broken opening tag, like the former `<Button loading={loading}` copy, fails the check.

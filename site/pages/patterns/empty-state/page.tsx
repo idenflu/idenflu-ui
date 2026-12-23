@@ -1,7 +1,6 @@
 import * as React from "react";
-import { Button, Card, EmptyState, Icon, List, ListItem, TextField } from "@idenflu/idf-ui-react";
+import { Button, ButtonLink, Card, EmptyState, Icon, List, ListItem, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
-import { ButtonLink } from "../../../components/ButtonLink";
 import { projects } from "../projects";
 
 export function EmptyStatePattern() {

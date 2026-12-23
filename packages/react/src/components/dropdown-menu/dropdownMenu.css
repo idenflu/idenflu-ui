@@ -96,6 +96,17 @@
   }
 }
 
+/* DropdownMenuLink is an anchor. Two classes win over an app's a:hover and a:visited rules. */
+.idsDropdownMenu-item.idsDropdownMenu-link {
+  box-sizing: border-box;
+  color: var(--dropdown-menu-item-color, var(--text));
+  text-decoration: none;
+
+  @media (forced-colors: active) {
+    color: LinkText;
+  }
+}
+
 .idsDropdownMenu-divider {
   margin-block: var(--space-01);
 }

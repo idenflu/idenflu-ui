@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { ButtonLink } from './components/ButtonLink';
+import { ButtonLink } from '@idenflu/idf-ui-react';
 import { workspaceLayouts } from './layout-variants';
 
 // Rendered inside the document shell when the hash names no document; the shell heading carries the title.
