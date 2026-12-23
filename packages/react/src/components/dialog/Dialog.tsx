@@ -5,7 +5,11 @@ import { lockDialogScroll } from "../../shared/dialog-scroll-lock";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { useValue } from "../../shared/use-value";
 import { Size } from "../../shared/types";
-import { tabSequence } from "./dialog-focus";
+import {
+  rememberOpener,
+  restoreOpenerFocus,
+  tabSequence,
+} from "./dialog-focus";
 
 type OpenProps = {
   /** Shows the dialog while true. Leave it out to let the dialog keep its own state. */
@@ -106,6 +110,7 @@ export const Dialog = React.forwardRef<
         : undefined;
       try {
         if (!dialog.open) {
+          rememberOpener(dialog);
           if (activeModal) dialog.showModal();
           else dialog.show();
         }
@@ -123,8 +128,19 @@ export const Dialog = React.forwardRef<
       backdropPointerDown.current = false;
       openedAsModal.current = null;
       if (dialog.open) dialog.close();
+      restoreOpenerFocus(dialog);
     }
   }, [open, activeModal, initialFocusRef, nativeCloses]);
+  useClientLayoutEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    // A dialog removed while open never runs close(). Wait until React has
+    // removed it and the app's effects ran; Strict Mode keeps it in place.
+    return () =>
+      queueMicrotask(() => {
+        if (!dialog.isConnected) restoreOpenerFocus(dialog);
+      });
+  }, []);
   const isTopLayer = useEscapeLayer(open, ref, () => setOpen(false));
   const isBackdrop = (
     event:

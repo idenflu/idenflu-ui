@@ -141,6 +141,8 @@
 
 중첩된 `Dialog`·`Drawer`·`Popover`·`DropdownMenu`·`Select`·날짜 팝업에서는 Escape가 가장 위의 팝업부터 한 단계씩 닫고 해당 트리거로 포커스를 돌려줍니다. 표시 중인 `Tooltip`도 같은 순서를 따라 먼저 닫히며, 그 뒤의 Escape가 툴팁을 감싼 창을 닫습니다. 내부 입력이 Escape의 기본 동작을 취소하면 팝업과 툴팁은 유지됩니다.
 
+`Dialog`와 `Drawer`는 `{target && <Dialog open>…</Dialog>}`처럼 조건부로 렌더링해도 닫을 때 열기 전 요소로 포커스를 돌려줍니다. `Popover`나 `DropdownMenu`에서 열었다면 그 팝업을 연 버튼으로 돌아갑니다. 원래 요소가 사라졌거나 앱이 포커스를 다른 곳으로 옮겼다면 그대로 둡니다.
+
 ### 필수 표시
 
 `required`가 필수 여부를 정하고, `requiredMark`는 라벨 옆에 보이는 내용만 정합니다. `TextField`, `TextArea`, `NumberField`, `Select`, `SearchSelect`, `MultiSelect`, `TreeSelect`, 날짜·시간 선택기, `FileUpload`, `CheckboxGroup`, `RadioGroup`에 같은 순서로 적용합니다.
