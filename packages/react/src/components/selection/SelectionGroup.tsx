@@ -15,16 +15,15 @@ import {
 } from "./selection-group-context";
 
 /**
- * Classes added to the inner elements of CheckboxGroup and RadioGroup after the
- * package classes. className targets the fieldset that holds the title, items
- * and messages, like every field.
+ * CheckboxGroup과 RadioGroup의 내부 요소에 기본 클래스 뒤로 추가하는 클래스입니다.
+ * className은 다른 필드처럼 제목, 항목, 문구를 감싼 fieldset에 적용합니다.
  */
 export interface SelectionGroupClassNames {
-  /** The legend that shows label. */
+  /** label을 표시하는 legend입니다. */
   label?: string;
-  /** helperText message below the items. */
+  /** 항목 아래의 도움말입니다. */
   helperText?: string;
-  /** error message below the items. */
+  /** 항목 아래의 오류 문구입니다. */
   error?: string;
 }
 

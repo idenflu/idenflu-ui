@@ -6,15 +6,15 @@ import type { Size } from "../../shared/types";
 import { SelectionGroupContext } from "./selection-group-context";
 
 /**
- * Classes added to the inner elements of Checkbox, Radio and Switch after the
- * package classes. className targets the outer element, like every field.
+ * Checkbox, Radio, Switch의 내부 요소에 기본 클래스 뒤로 추가하는 클래스입니다.
+ * className은 다른 필드처럼 바깥 요소에 적용합니다.
  */
 export interface SelectionClassNames {
-  /** The label element that holds the control and the label text. */
+  /** 컨트롤과 라벨 글자를 감싼 label 요소입니다. */
   label?: string;
-  /** The native input. */
+  /** 실제 input입니다. */
   input?: string;
-  /** description text below the label. */
+  /** 라벨 아래의 설명입니다. */
   description?: string;
 }
 
@@ -23,14 +23,34 @@ export interface SelectionFieldProps
     React.ComponentPropsWithoutRef<"input">,
     "children" | "role" | "size" | "type"
   > {
+  /** 항목의 이름입니다. 누르면 입력을 조작합니다. */
   label: React.ReactNode;
-  /** Keep the label text accessible while hiding it visually. */
+  /**
+   * 화면에서 라벨 글자를 숨기고 접근 가능한 이름은 유지합니다. 표의 행 선택처럼
+   * 주변 문맥으로 목적을 알 수 있을 때 사용합니다.
+   * @defaultValue false
+   */
   hideLabel?: boolean;
+  /**
+   * 라벨 아래에 표시하고 입력의 설명으로 연결합니다.
+   * @defaultValue undefined
+   */
   description?: React.ReactNode;
+  /**
+   * 컨트롤의 크기와 클릭 영역 높이입니다. 묶음 안에서는 묶음의 size보다 우선합니다.
+   * @defaultValue 상위 컨트롤 크기, 없으면 'md'
+   */
   size?: Size;
-  /** Added to the outer element that holds the control, label and description. Use classNames.input for the input. */
+  /**
+   * 컨트롤, 라벨, 설명을 감싼 바깥 요소에 클래스를 추가합니다. 입력에는
+   * classNames.input을 사용합니다.
+   * @defaultValue undefined
+   */
   className?: string;
-  /** Classes for inner elements. Supported keys: label, input, description. */
+  /**
+   * 내부 요소에 클래스를 추가합니다. label, input, description 키를 사용합니다.
+   * @defaultValue undefined
+   */
   classNames?: SelectionClassNames;
 }
 
