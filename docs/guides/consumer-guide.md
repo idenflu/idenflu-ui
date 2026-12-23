@@ -458,7 +458,8 @@ Button·필드와 같이 패키지는 아래 변수를 선언하지 않고 기�
 | `Checkbox`, `Radio`, `Switch` | `label` · `input` · `description` | 컨트롤과 글자를 감싼 `label` · 실제 `input` · 설명 |
 | `CheckboxGroup`, `RadioGroup` | `label` · `helperText` · `error` | 묶음 제목인 `legend` · 항목 아래의 도움말 · 오류 문구. `className`은 `fieldset`에 붙습니다. |
 | `Slider` | `label` · `input` | 라벨 · 실제 range `input`. `label`이 없으면 `className`도 `input`에 붙습니다. |
-| `BarChart`, `LineChart` | `legend` · `plot` | 차트 위의 이름과 고른 값 · 포커스를 받는 그림 영역 |
+| `BarChart`, `LineChart` | `legend` · `plot` · `tooltip` | 차트 위의 이름 · 포커스를 받는 그림 영역 · 가리키거나 고른 항목의 값 |
+| `ProportionBar` | `plot` · `tooltip` | 막대와 기호가 있는 영역 · 가리키거나 누른 구간의 값 |
 
 ```tsx
 <TextField

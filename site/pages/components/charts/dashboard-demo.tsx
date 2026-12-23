@@ -208,7 +208,7 @@ export function ChartDashboardDemo() {
             <SharePanel report={report} emphasized={emphasized} />
           </div>
           <p id={hintId} className="chart-note">
-            차트를 누르거나 포커스한 뒤 방향키로 주를 고릅니다. 같은 주를 다시 누르거나 Esc를 누르면 해제됩니다. 작은 추이선은 지표마다 눈금이 달라 높이를 서로 비교할 수 없습니다. 처리율은 0%부터 그리지 않으므로 선의 방향만 읽습니다.
+            차트를 누르거나 포커스한 뒤 방향키로 주를 고르면 그 주의 값이 옆에 표시됩니다. 같은 주를 다시 누르거나 Esc를 누르면 해제됩니다. 작은 추이선은 지표마다 눈금이 달라 높이를 서로 비교할 수 없습니다. 처리율은 0%부터 그리지 않으므로 선의 방향만 읽습니다.
           </p>
         </>
       ) : (

@@ -37,6 +37,8 @@ const labelProblems = (page, scope = '.route-view') => page.locator(`${scope} .i
   });
   return found;
 }));
+/** Values beside the item being read. */
+const tooltip = scope => scope.locator('.idsChart-tooltip');
 const seriesStyle = scope => scope.locator('.idsLineChart-line').evaluateAll(paths => Object.fromEntries(paths.map(path => {
   const style = getComputedStyle(path);
   return [path.parentElement.dataset.series, {stroke:style.stroke, dash:style.strokeDasharray, width:style.strokeWidth}];
@@ -175,25 +177,71 @@ test('arrow keys read weeks, and the kept week and focus survive the table view'
   }
 });
 
-test('hover shows a week for a moment and a click keeps it', async ({page}) => {
+test('hover shows a week beside the cursor, a click keeps it and the legend never changes', async ({page}) => {
   const dashboard = await openCharts(page);
-  const slider = plot(dashboard, bars), legend = panel(dashboard, bars).locator('.idsChart-legend');
+  const section = panel(dashboard, bars), slider = plot(dashboard, bars);
+  const legend = section.locator('.idsChart-legend'), values = tooltip(section);
   await slider.scrollIntoViewIfNeeded();
-  const third = slider.locator('.idsChart-value').filter({hasText:/^47$/});
-  const box = await third.boundingBox();
-  await page.mouse.move(box.x + box.width / 2, box.y + 60);
-  await expect(legend).toContainText('접수47건');
-  await expect(legend).toContainText('처리 완료46건');
-  await expect(legend).toContainText('11월 3주 · 11/15–11/21');
+  await expect(legend).toHaveText('접수처리 완료');
+  const still = async () => JSON.stringify([await legend.boundingBox(), await legend.textContent(), await slider.boundingBox()]);
+  const before = await still();
+  const third = await slider.locator('.idsChart-value').filter({hasText:/^47$/}).boundingBox();
+  const week = [third.x + third.width / 2, third.y + 60];
+  await page.mouse.move(...week);
+  await expect(values).toHaveText('11월 3주11/15–11/21접수47건처리 완료46건');
+  const box = await values.boundingBox();
+  expect(Math.min(Math.abs(box.x - week[0]), Math.abs(box.x + box.width - week[0]))).toBeLessThan(120);
   await page.mouse.move(2, 2);
-  await expect(legend).not.toContainText('47건');
-  await page.mouse.click(box.x + box.width / 2, box.y + 60);
+  await expect(values).toHaveCount(0);
+  await page.mouse.click(...week);
   await page.mouse.move(2, 2);
-  await expect(legend).toContainText('47건');
+  await expect(values).toContainText('접수47건');
+  // Another week is shown while the pointer is on it, and then the kept one again.
+  const first = await slider.locator('.idsChart-value').filter({hasText:/^42$/}).boundingBox();
+  await page.mouse.move(first.x + first.width / 2, first.y + 60);
+  await expect(values).toContainText('접수42건');
+  await page.mouse.move(2, 2);
+  await expect(values).toContainText('접수47건');
+  expect(await still()).toBe(before);
   // Clicking the kept week again releases it.
-  await page.mouse.click(box.x + box.width / 2, box.y + 60);
+  await page.mouse.click(...week);
   await page.mouse.move(2, 2);
-  await expect(legend).not.toContainText('47건');
+  await expect(values).toHaveCount(0);
+  await expect(slider).toHaveAttribute('aria-valuetext', /^마지막 항목/);
+  // Escape closes values that only follow the pointer.
+  await page.mouse.move(...week);
+  await expect(values).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(values).toHaveCount(0);
+});
+
+test('a week chosen before the chart was drawn opens no values until the chart is used', {tag:'@mobile'}, async ({page}) => {
+  const dashboard = await openCharts(page);
+  const section = panel(dashboard, bars), slider = plot(dashboard, bars), toggle = section.getByRole('button');
+  await slider.press('Home');
+  await expect(tooltip(section)).toContainText('11월 1주');
+  await toggle.click();
+  await expect(tooltip(section)).toHaveCount(0);
+  await toggle.click();
+  await expect(slider).toHaveAttribute('aria-valuetext', /^11월 1주/);
+  await expect(slider.locator('.idsChart-band')).toHaveCount(1);
+  await expect(tooltip(section)).toHaveCount(0);
+  await slider.press('ArrowRight');
+  await expect(tooltip(section)).toContainText('11월 2주');
+});
+
+test('a segment without a marker shows its name, value and share', {tag:'@mobile'}, async ({page, isMobile}) => {
+  const dashboard = await openCharts(page);
+  const share = panel(dashboard, '채널별 접수 비중'), bar = share.locator('.idsProportionBar-plot');
+  await bar.scrollIntoViewIfNeeded();
+  const visit = await share.locator('[data-item="visit"] rect').boundingBox();
+  const at = [visit.x + visit.width / 2, visit.y + visit.height / 2];
+  if (isMobile) await page.touchscreen.tap(...at);
+  else await page.mouse.move(...at);
+  await expect(tooltip(share)).toHaveText(/^방문18건 · 9\.1%$/);
+  const box = await tooltip(share).boundingBox();
+  expect(box.y + box.height).toBeLessThanOrEqual(visit.y);
+  await expectNoPageOverflow(page);
 });
 
 test('a tap keeps the week, a second tap releases it and a sideways drag reads weeks', {tag:['@mobile','@mobile-only']}, async ({page}) => {
@@ -427,6 +475,14 @@ test('playground options change the chart and the copied code together', async (
   await section.getByRole('checkbox', {name:'stacked', exact:true}).or(section.getByRole('switch', {name:'stacked', exact:true})).check();
   await expect(section.locator('pre')).toContainText('key: "open"');
   await expect(section.getByRole('slider', {name:/확인할 항목/})).toHaveAttribute('aria-valuetext', /처리 완료 52건, 미처리 6건$/);
+  const slider = section.getByRole('slider', {name:/확인할 항목/});
+  await slider.press('Home');
+  await expect(tooltip(section)).toHaveText(/11월 1주처리 완료38건미처리4건$/);
+  await section.getByRole('group', {name:'tooltip', exact:true}).getByText('none', {exact:true}).click();
+  await expect(section.locator('pre')).toContainText('tooltip="none"');
+  await slider.press('ArrowRight');
+  await expect(slider.locator('.idsChart-band')).toHaveCount(1);
+  await expect(tooltip(section)).toHaveCount(0);
 });
 
 test('equal latest values, long names and an open count of one stay readable', {tag:['@mobile','@theme']}, async ({page}) => {
@@ -444,10 +500,11 @@ test('equal latest values, long names and an open count of one stay readable', {
     const tops = (await ends.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top))).sort((a, b) => a - b);
     for (let i = 1; i < tops.length; i++) expect(tops[i] - tops[i - 1]).toBeGreaterThan(19);
   } else {
-    await expect(labels.locator('.idsChart-key .idsChart-legendValue')).toHaveText(['14건', '14건', '14건', '14건']);
+    await expect(labels.locator('.idsChart-key .idsLineChart-latest')).toHaveText(['14건', '14건', '14건', '14건']);
   }
   await limits.getByText('긴 채널명', {exact:true}).click();
-  await expect(labels.locator('.idsChart-key').filter({hasText:'공식 홈페이지 문의 양식'})).toHaveCount(1);
+  // A name is written once, at its line end or above the chart.
+  await expect(labels.locator('.idsChart-key, .idsLineChart-end').filter({hasText:'공식 홈페이지 문의 양식'})).toHaveCount(1);
   await expect.poll(() => labelProblems(page)).toEqual([]);
 
   const stacked = plot(limits, '처리 완료와 미처리');

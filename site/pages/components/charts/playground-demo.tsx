@@ -37,6 +37,7 @@ type BarChartValues = {
   radius: string;
   valueLabels: "auto" | "none";
   legend: "auto" | "none";
+  tooltip: "axis" | "none";
   grid: boolean;
   height: string;
   dates: boolean;
@@ -53,6 +54,7 @@ export const barChartPlaygroundDefaults: BarChartValues = {
   radius: "0",
   valueLabels: "auto",
   legend: "auto",
+  tooltip: "axis",
   grid: true,
   height: "auto",
   dates: false,
@@ -69,6 +71,7 @@ export const barChartPlaygroundControls: readonly PlaygroundControl<BarChartValu
   { name: "radius", label: "--chart-bar-radius", options: [{ value: "0" }, { value: "2px" }, { value: "4px" }] },
   { name: "valueLabels", options: [{ value: "auto" }, { value: "none" }] },
   { name: "legend", options: [{ value: "auto" }, { value: "none" }] },
+  { name: "tooltip", options: [{ value: "axis" }, { value: "none" }] },
   { name: "grid" },
   { name: "height", label: "height (px)", options: [{ value: "auto" }, { value: "100" }, { value: "240" }] },
   { name: "dates", label: "주 아래에 날짜 표시" },
@@ -92,6 +95,7 @@ function barChartProps(values: BarChartValues) {
     maxBarSize: number("maxBarSize"),
     valueLabels: changed(values.valueLabels, "auto"),
     legend: changed(values.legend, "auto"),
+    tooltip: changed(values.tooltip, "axis"),
     grid: values.grid ? undefined : false,
     height: number("height"),
     referenceLine: values.referenceLine ? { value: 50, label: "목표 50건" } : undefined,
@@ -179,6 +183,7 @@ type LineChartValues = {
   emphasizedKey: "none" | Channel;
   markers: "auto" | "all" | "none";
   legend: "auto" | "top" | "none";
+  tooltip: "axis" | "none";
   color: "default" | "custom";
   marker: "auto" | "circle" | "square" | "diamond" | "triangle";
   dash: "auto" | "solid" | "dashed" | "dotted" | "dash-dot";
@@ -195,6 +200,7 @@ export const lineChartPlaygroundDefaults: LineChartValues = {
   emphasizedKey: "none",
   markers: "auto",
   legend: "auto",
+  tooltip: "axis",
   color: "default",
   marker: "auto",
   dash: "auto",
@@ -215,6 +221,7 @@ export const lineChartPlaygroundControls: readonly PlaygroundControl<LineChartVa
   },
   { name: "markers", options: [{ value: "auto" }, { value: "all" }, { value: "none" }] },
   { name: "legend", options: [{ value: "auto" }, { value: "top" }, { value: "none" }] },
+  { name: "tooltip", options: [{ value: "axis" }, { value: "none" }] },
   { name: "color", label: "홈페이지의 color", options: [{ value: "default", label: "기본" }, { value: "custom", label: slate }] },
   { name: "marker", label: "홈페이지의 marker", options: [{ value: "auto" }, { value: "circle" }, { value: "square" }, { value: "diamond" }, { value: "triangle" }] },
   { name: "dash", label: "홈페이지의 dash", options: [{ value: "auto" }, { value: "solid" }, { value: "dashed" }, { value: "dotted" }, { value: "dash-dot" }] },
@@ -239,6 +246,7 @@ function lineChartProps(values: LineChartValues) {
     emphasizedKey: values.emphasizedKey === "none" ? undefined : values.emphasizedKey,
     markers: changed(values.markers, "auto"),
     legend: changed(values.legend, "auto"),
+    tooltip: changed(values.tooltip, "axis"),
     grid: values.grid ? undefined : false,
     height: values.height === "150" ? undefined : Number(values.height),
     referenceLine: values.referenceLine ? { value: 25, label: "목표 25건" } : undefined,
@@ -358,7 +366,7 @@ export function sparklinePlaygroundCode(values: SparklineValues) {
 
 /* ProportionBar */
 
-type ProportionBarValues = { size: string; markers: "auto" | "none"; color: "default" | "custom"; radius: string };
+type ProportionBarValues = { size: string; markers: "auto" | "none"; tooltip: "item" | "none"; color: "default" | "custom"; radius: string };
 const shares: readonly ProportionBarItem[] = [
   { id: "web", label: "홈페이지", value: 91, marker: "circle" },
   { id: "phone", label: "전화", value: 52, marker: "square" },
@@ -366,10 +374,11 @@ const shares: readonly ProportionBarItem[] = [
   { id: "visit", label: "방문", value: 18, marker: "triangle" },
 ];
 
-export const proportionBarPlaygroundDefaults: ProportionBarValues = { size: "10", markers: "auto", color: "default", radius: "0" };
+export const proportionBarPlaygroundDefaults: ProportionBarValues = { size: "10", markers: "auto", tooltip: "item", color: "default", radius: "0" };
 export const proportionBarPlaygroundControls: readonly PlaygroundControl<ProportionBarValues>[] = [
   { name: "size", label: "size (px)", options: [{ value: "6" }, { value: "10" }, { value: "20" }] },
   { name: "markers", options: [{ value: "auto" }, { value: "none" }] },
+  { name: "tooltip", options: [{ value: "item" }, { value: "none" }] },
   { name: "color", label: "홈페이지의 color", options: [{ value: "default", label: "기본" }, { value: "custom", label: slate }] },
   { name: "radius", label: "--chart-bar-radius", options: [{ value: "0" }, { value: "2px" }, { value: "4px" }] },
 ];
@@ -379,6 +388,7 @@ const proportionItems = (values: ProportionBarValues) =>
 const proportionBarProps = (values: ProportionBarValues) => ({
   size: values.size === "10" ? undefined : Number(values.size),
   markers: changed(values.markers, "auto"),
+  tooltip: changed(values.tooltip, "item"),
 });
 const proportionStyle = (values: ProportionBarValues) => styleOf("--chart-bar-radius", changed(values.radius, "0"));
 
@@ -473,7 +483,7 @@ export function ChartPlaygroundDemos() {
         id="proportion-bar-playground"
         numbered={false}
         title="ProportionBar 조합 편집기"
-        description="막대 높이와 구간색을 바꿔 봅니다. 이름과 건수는 막대 밖의 목록이나 표에 적고, ChartMarker로 같은 기호를 표시합니다."
+        description="막대 높이와 구간색을 바꿔 봅니다. 구간을 가리키면 이름, 건수와 비중이 보입니다. 키보드로는 구간을 고를 수 없으므로 같은 값을 막대 밖의 목록이나 표에도 적고, ChartMarker로 같은 기호를 표시합니다."
       >
         <PropsPlayground label="ProportionBar" controls={proportionBarPlaygroundControls} defaults={proportionBarPlaygroundDefaults} code={proportionBarPlaygroundCode}>
           {(values) => <ProportionBarPlaygroundExample values={values} />}

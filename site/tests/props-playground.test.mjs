@@ -75,15 +75,15 @@ const combinations={
   BarChart:[
     {orientation:'horizontal',bordered:true,referenceLine:true,height:'240'},
     {stacked:true,color:'custom',radius:'4px',incomplete:true},
-    {dates:true,grid:false,legend:'none',valueLabels:'none',maxBarSize:'56'},
+    {dates:true,grid:false,legend:'none',tooltip:'none',valueLabels:'none',maxBarSize:'56'},
   ],
   LineChart:[
     {count:'1',area:true,domain:'pair',referenceLine:true},
     {emphasizedKey:'mail',markers:'all',legend:'top',lineWidth:'3px'},
-    {count:'2',color:'custom',marker:'triangle',dash:'dotted',markers:'none'},
+    {count:'2',color:'custom',marker:'triangle',dash:'dotted',markers:'none',tooltip:'none'},
   ],
   Sparkline:[{area:true,height:'40'},{color:'neutral',endMarker:false}],
-  ProportionBar:[{color:'custom',radius:'4px'}],
+  ProportionBar:[{color:'custom',radius:'4px',tooltip:'none'}],
 };
 // Options of one shape are offered only together with it.
 const offered=({belongsTo},values)=>!belongsTo || belongsTo.values.includes(values[belongsTo.name]);
@@ -194,7 +194,7 @@ test('defaults are left out of the code and every changed prop is written once i
 test('chart code writes only changed options and the data they read',()=>{
   const {BarChart,LineChart,ProportionBar}=playgrounds;
   const bar=change=>BarChart.code({...BarChart.defaults,...change}), line=change=>LineChart.code({...LineChart.defaults,...change});
-  assert.doesNotMatch(bar({}),/bordered|stacked|orientation|maxBarSize|style=|open:|dates:|CSSProperties/);
+  assert.doesNotMatch(bar({}),/bordered|stacked|orientation|maxBarSize|tooltip|style=|open:|dates:|CSSProperties/);
   assert.match(bar({bordered:true}),/^ {8}bordered$/m);
   assert.match(bar({stacked:true}),/received: 42, completed: 38, open: 4 \}/);
   assert.match(bar({stacked:true}),/key: "completed", label: "처리 완료" \},\n {10}\{ key: "open", label: "미처리", tone: "muted" \}/);

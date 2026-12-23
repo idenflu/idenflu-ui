@@ -2458,6 +2458,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "tooltip": {
+        "type": "\"axis\" | \"none\" | undefined",
+        "optional": true
+      },
       "value": {
         "type": "null | string | undefined",
         "optional": true
@@ -2574,6 +2578,10 @@
         "type": "React.ReactNode",
         "optional": true
       },
+      "tooltip": {
+        "type": "\"axis\" | \"none\" | undefined",
+        "optional": true
+      },
       "value": {
         "type": "null | string | undefined",
         "optional": true
@@ -2636,6 +2644,10 @@
       }
     },
     "ProportionBar": {
+      "classNames": {
+        "type": "Pick<ChartClassNames, \"plot\" | \"tooltip\"> | undefined",
+        "optional": true
+      },
       "formatValue": {
         "type": "((value: number) => string) | undefined",
         "optional": true
@@ -2658,6 +2670,10 @@
       },
       "size": {
         "type": "number | undefined",
+        "optional": true
+      },
+      "tooltip": {
+        "type": "\"item\" | \"none\" | undefined",
         "optional": true
       }
     },
