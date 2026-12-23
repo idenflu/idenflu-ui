@@ -105,6 +105,7 @@ const displayProps: readonly PropertyRow[] = [
   ['pagination','!virtualized','일반 표는 기본 true, 가상화는 기본 false입니다. 가상화와 함께 true를 지정하면 현재 페이지 안에서 가상화합니다.'],
   ['footer','undefined','기본 하단 전체(페이지 이동 포함)를 교체합니다. null·false 또는 이를 반환하는 콜백은 하단을 숨깁니다. 생략하면 기존 하단을 유지하며 조회·선택 상태의 스크린 리더 안내는 항상 제공합니다.'],
   ['className','undefined','최상위 .idsDataGrid-root에 추가할 클래스입니다. 스타일 범위를 이 클래스 아래로 제한할 수 있습니다.'],
+  ['id','undefined','ref가 가리키는 최상위 .idsDataGrid-root의 ID입니다. data-testid 같은 data-* 속성도 이 요소에 전달하며, data-density처럼 그리드가 관리하는 속성은 바꿀 수 없습니다.'],
 ];
 
 const exportProps: readonly PropertyRow[] = [
@@ -148,6 +149,8 @@ const events: readonly EventRow[] = [
   ["onHiddenColumnIdsChange", '표시 열 메뉴에서 열을 숨기거나 표시할 때, ‘기본 열 복원’으로 구성이 바뀔 때 숨긴 열 ID 전체를 전달합니다.', 'hiddenColumnIds를 갱신하거나 받은 목록을 저장합니다. 지금 없는 열의 ID도 목록에 남아 있습니다.'],
   ["onColumnWidthsChange", '너비 끌기를 마칠 때, 방향키·Home·End로 한 번 조절할 때, Enter·더블클릭으로 원래 너비를 복구할 때 한 번씩 호출합니다. 끄는 동안과 너비가 그대로일 때는 호출하지 않습니다.', 'columnWidths를 갱신하거나 받은 객체를 저장합니다. 앞쪽 flex·% 열의 현재 너비도 포함하므로 그대로 다시 전달하면 같은 배치가 됩니다.'],
   ["onCellEdit", '편집 입력에서 Enter 또는 저장 버튼을 누르고 숫자 검사·validate를 통과했을 때 호출합니다.', 'rowId와 columnId로 rows를 갱신합니다. value는 항상 문자열이므로 숫자 필드는 부모에서 Number(value)로 변환합니다. 서버 저장도 이곳에서 연결합니다. 취소하거나 앱이 편집 중인 행을 rows에서 지우면 호출하지 않습니다.'],
+  ["onFocus", '포커스가 밖에서 그리드 안으로 들어올 때 한 번 호출합니다. 안에서 이동하거나 셀 편집을 열고 닫을 때는 호출하지 않습니다.', '그리드에 들어왔을 때 필요한 안내나 데이터를 준비합니다.'],
+  ["onBlur", '포커스가 툴바·표·하단과 팝업을 모두 벗어날 때 한 번 호출합니다.', '사용자가 그리드를 방문했는지 기록합니다. 셀 저장에는 onCellEdit을 사용하세요.'],
   ["onRetry", 'error 안내의 다시 시도 버튼을 클릭할 때 호출합니다.', '부모의 데이터 조회 함수를 연결해 loading·error·rows를 갱신합니다. 생략하면 버튼을 표시하지 않습니다.'],
 ];
 

@@ -23,6 +23,7 @@ import { useLocale } from '../locale/LocaleProvider';
 import type { DataGridMessages } from '../locale/messages';
 import { createDataGridResizes, getDataGridColumnWidthBounds as widthBounds, getDataGridResizeOverrides, getDataGridSavedWidths, isFluidDataGridColumn, resizeDataGridColumn, resolveDataGridColumnWidths, type DataGridColumnResizes } from './data-grid-sizing';
 import { resolveDataGridToolbarOrder, type DataGridToolbarItem } from './data-grid-toolbar';
+import { dataAttributes, focusWithin, type FocusWithinProps } from '../../shared/forwarded-props';
 import { useFocusAfterReset } from '../../shared/use-focus-after-reset';
 export type { DataGridVirtualizationOptions } from './data-grid-virtual';
 export type { DataGridToolbarItem } from './data-grid-toolbar';
@@ -80,7 +81,9 @@ export interface DataGridFooterContext<T> {
   loading: boolean;
   hasError: boolean;
 }
-export interface DataGridProps<T> {
+export interface DataGridProps<T> extends FocusWithinProps {
+  /** 바깥 요소의 ID입니다. data-* 속성도 같은 요소에 전달합니다. */
+  id?: string;
   label: string;
   rows: readonly T[];
   columns: readonly DataGridColumn<T>[];
@@ -209,7 +212,7 @@ function appliedFilterText<T>(column: DataGridColumn<T>, value: DataGridFilters[
 /** A client-side data table. Selection is keyed by stable row IDs across pages. ref is the root group. */
 // forwardRef drops type parameters, so the cast keeps DataGrid generic over its row type.
 export const DataGrid = React.forwardRef(function DataGrid<T>({
-  label, rows, columns, getRowId, getRowLabel,
+  id: rootId, label, rows, columns, getRowId, getRowLabel,
   selectable = false, selectOnRowClick = true, isRowSelectable, selectedRowIds, defaultSelectedRowIds = [], onSelectedRowIdsChange, showSelectAllResults = false, selectionActions, toolbarActions,
   toolbarSize = 'sm', toolbarOrder,
   searchable = true, searchLabel: searchLabelProp, query: controlledQuery, defaultQuery = '', onQueryChange,
@@ -222,7 +225,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   hiddenColumnIds, defaultHiddenColumnIds = [], onHiddenColumnIdsChange, columnWidths, defaultColumnWidths, onColumnWidthsChange,
   loading = false, error, onRetry, emptyMessage: emptyMessageProp, maxHeight, fillHeight = false, scrollResetKey, className,
   exportable = false, exportFileName = 'data-grid.csv', exportFormats = ['csv'], onCellEdit,
-  virtualized = false, pagination, footer,
+  virtualized = false, pagination, footer, onFocus, onBlur, ...rest
 }: DataGridProps<T>, ref: React.ForwardedRef<HTMLDivElement>) {
   const text = useLocale().messages.dataGrid;
   const searchLabel = searchLabelProp ?? text.search;
@@ -262,6 +265,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   const [focusedRowId, setFocusedRowId] = React.useState<string | null>(null);
   const root = React.useRef<HTMLDivElement>(null), scroll = React.useRef<HTMLDivElement>(null);
   React.useImperativeHandle(ref, () => root.current!, []);
+  const focusEvents = focusWithin({ onFocus, onBlur });
   // A reset hides the button that was pressed. Continue where the next criterion is
   // entered: the search field, else the first column filter, else the table itself.
   const focusAfterReset = useFocusAfterReset(() => root.current?.querySelector<HTMLElement>('.idsDataGrid-search input')
@@ -646,7 +650,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     actions: toolbarActions != null && <div className="idsDataGrid-toolbarActions">{toolbarActions}</div>,
   };
 
-  return <div ref={root} className={gridClasses({ density, fillHeight, className })} tabIndex={-1} role="group" aria-label={label} data-density={density} data-virtualized={virtualEnabled || undefined} data-fill-height={fillHeight || undefined} data-pinning={pinningReleased ? 'released' : undefined}>
+  return <div {...dataAttributes(rest)} {...focusEvents} ref={root} id={rootId} className={gridClasses({ density, fillHeight, className })} tabIndex={-1} role="group" aria-label={label} data-density={density} data-virtualized={virtualEnabled || undefined} data-fill-height={fillHeight || undefined} data-pinning={pinningReleased ? 'released' : undefined}>
     <p className="idsDataGrid-visuallyHidden" id={`${id}-sort-help`}>{text.sortHelp}</p>
     <p className="idsDataGrid-visuallyHidden" id={`${id}-resize-help`}>{text.resizeHelp}</p>
     <div className="idsDataGrid-toolbar">
