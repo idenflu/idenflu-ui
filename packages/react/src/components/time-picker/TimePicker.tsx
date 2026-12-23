@@ -30,17 +30,61 @@ import {
 
 type Candidate = { prefix: string; first: number; last: number };
 
+/** 24시간 형식의 HH:mm 시각이며 showSeconds를 켜면 HH:mm:ss입니다. 빈 값은 null입니다. */
 export type TimeValue = string | null;
 export interface TimePickerProps extends BaseField {
+  /**
+   * 부모가 관리하는 시각이며 빈 값은 null입니다. onValueChange에서 부모 상태를
+   * 갱신하세요.
+   * @defaultValue undefined
+   */
   value?: TimeValue;
+  /**
+   * 값을 필드가 관리할 때의 초깃값입니다. value가 undefined일 때만 사용하며 폼을
+   * 초기화하면 이 값으로 돌아갑니다.
+   * @defaultValue null
+   */
   defaultValue?: TimeValue;
+  /**
+   * 직접 입력하거나 패널에서 확인을 눌러 확정한 시각을 받습니다. 패널에서 고르는
+   * 중이거나 잘못된 시각이거나 확정된 값과 같으면 호출하지 않습니다.
+   * @defaultValue undefined
+   */
   onValueChange?: (value: TimeValue) => void;
+  /**
+   * 고를 수 있는 가장 이른 시각입니다. HH:mm 형식이며 showSeconds를 켜면
+   * HH:mm:ss도 사용합니다. 형식이 잘못되었거나 max보다 늦으면 RangeError가
+   * 발생하므로 자정을 넘는 범위는 지정할 수 없습니다.
+   * @defaultValue undefined
+   */
   min?: string;
+  /**
+   * 고를 수 있는 가장 늦은 시각입니다. 형식은 min과 같습니다.
+   * @defaultValue undefined
+   */
   max?: string;
+  /**
+   * 고르거나 입력할 수 있는 분의 단위입니다. 15나 30처럼 60을 나누어떨어지게 하는
+   * 양의 정수를 지정합니다.
+   * @defaultValue 1
+   */
   minuteStep?: number;
+  /**
+   * 초까지 고르고 입력합니다. 값과 폼 제출값의 형식이 HH:mm:ss로 바뀝니다.
+   * @defaultValue false
+   */
   showSeconds?: boolean;
+  /**
+   * 고르거나 입력할 수 있는 초의 단위입니다. 60을 나누어떨어지게 하는 양의 정수를
+   * 지정하며 showSeconds를 켰을 때 사용합니다.
+   * @defaultValue 1
+   */
   secondStep?: number;
-  /** Field style. fill gives the input and clock button a filled background with a transparent border until hover or focus. The time panel keeps its style. Defaults to "default". */
+  /**
+   * 입력 영역의 스타일입니다. fill은 입력과 시간 버튼을 채운 배경 하나로 표시하고
+   * 테두리는 마우스를 올리거나 포커스할 때 드러냅니다. 선택 패널의 스타일은 같습니다.
+   * @defaultValue 'default'
+   */
   variant?: "default" | "fill";
 }
 

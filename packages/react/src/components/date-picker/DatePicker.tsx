@@ -19,55 +19,132 @@ import { useLocale, type DatePickerMessages } from "../locale/LocaleProvider";
 import { Calendar } from "./Calendar";
 import { dateKey, parseDate } from "./date-utils";
 
+/** 시간대가 없는 YYYY-MM-DD 날짜입니다. 빈 값은 null입니다. */
 export type DateValue = string | null;
 
+/** 시작일과 종료일입니다. 종료일을 아직 고르지 않았으면 [시작일, null]입니다. */
 export type DateRangeValue = readonly [DateValue, DateValue];
 
 export interface DatePickerProps extends BaseField {
+  /**
+   * 부모가 관리하는 날짜이며 빈 값은 null입니다. onValueChange에서 부모 상태를
+   * 갱신하세요.
+   * @defaultValue undefined
+   */
   value?: DateValue;
+  /**
+   * 값을 필드가 관리할 때의 초깃값입니다. value가 undefined일 때만 사용하며 폼을
+   * 초기화하면 이 값으로 돌아갑니다.
+   * @defaultValue null
+   */
   defaultValue?: DateValue;
+  /**
+   * 직접 입력하거나 달력에서 골라 확정한 날짜를 받습니다. 잘못된 날짜이거나 확정된
+   * 값과 같으면 호출하지 않습니다.
+   * @defaultValue undefined
+   */
   onValueChange?: (value: DateValue) => void;
+  /**
+   * 고를 수 있는 가장 이른 날짜이며 YYYY-MM-DD 형식입니다. 형식이 잘못되었거나
+   * max보다 늦으면 RangeError가 발생합니다.
+   * @defaultValue undefined
+   */
   min?: string;
+  /**
+   * 고를 수 있는 가장 늦은 날짜이며 YYYY-MM-DD 형식입니다. 직접 입력한 범위 밖의
+   * 날짜는 오류로 표시합니다.
+   * @defaultValue undefined
+   */
   max?: string;
   /**
-   * Returns true for a local YYYY-MM-DD date that cannot be chosen, such as a
-   * holiday or a fully booked day. The calendar marks it aria-disabled but keeps
-   * it focusable, so the keyboard can leave a month without an available day;
-   * clicks, Enter and Today do not choose it. A typed date shows the
-   * unavailableDate error, is not passed to onValueChange and fails form
-   * validation. Only dates within min and max are checked. Called while
-   * rendering, so keep it fast. Defaults to undefined.
+   * 휴무일이나 마감된 날처럼 고를 수 없는 날짜에 true를 반환합니다. min과 max 안의
+   * YYYY-MM-DD 날짜만 받습니다. 달력에서는 포커스할 수 있지만 선택할 수 없고, 직접
+   * 입력하면 오류로 표시하며 폼 제출을 막습니다. 렌더링 중에 호출하므로 빠르게
+   * 반환하세요.
+   * @defaultValue undefined
    */
   isDateDisabled?: (date: string) => boolean;
-  /** Field style. fill gives the input and calendar button a filled background with a transparent border until hover or focus. The calendar keeps its style. Defaults to "default". */
+  /**
+   * 입력 영역의 스타일입니다. fill은 입력과 달력 버튼을 채운 배경 하나로 표시하고
+   * 테두리는 마우스를 올리거나 포커스할 때 드러냅니다. 달력의 스타일은 같습니다.
+   * @defaultValue 'default'
+   */
   variant?: "default" | "fill";
-  /** Labels and date formats for this field. Missing entries come from LocaleProvider, then Korean. */
+  /**
+   * 이 필드에만 적용할 문구와 날짜 표시 형식입니다. 전달하지 않은 항목은
+   * LocaleProvider의 값을 사용합니다.
+   * @defaultValue LocaleProvider의 datePicker 문구
+   */
   messages?: Partial<DatePickerMessages>;
 }
 
 export interface DateRangePickerProps extends BaseField {
-  value?: DateRangeValue;
-  defaultValue?: DateRangeValue;
-  onValueChange?: (value: DateRangeValue) => void;
-  min?: string;
-  max?: string;
-  startLabel?: string;
-  endLabel?: string;
-  /** Ref to the end input; the standard ref points to the start input. */ endInputRef?: React.Ref<HTMLInputElement>;
   /**
-   * Field style. fill gives the start and end inputs, separator and calendar
-   * button one filled background with a transparent border until hover or
-   * focus. The calendar keeps its style. Defaults to "default".
+   * 부모가 관리하는 기간이며 빈 값은 [null, null]입니다. onValueChange에서 부모
+   * 상태를 갱신하세요.
+   * @defaultValue undefined
+   */
+  value?: DateRangeValue;
+  /**
+   * 값을 필드가 관리할 때의 초깃값입니다. value가 undefined일 때만 사용하며 폼을
+   * 초기화하면 이 값으로 돌아갑니다.
+   * @defaultValue [null, null]
+   */
+  defaultValue?: DateRangeValue;
+  /**
+   * 직접 입력하거나 달력에서 골라 확정한 기간을 받습니다. 달력에서 첫 날짜를 고르면
+   * [시작일, null]로 먼저 호출합니다. 잘못된 기간이거나 확정된 값과 같으면 호출하지
+   * 않습니다.
+   * @defaultValue undefined
+   */
+  onValueChange?: (value: DateRangeValue) => void;
+  /**
+   * 고를 수 있는 가장 이른 날짜이며 YYYY-MM-DD 형식입니다. 형식이 잘못되었거나
+   * max보다 늦으면 RangeError가 발생합니다.
+   * @defaultValue undefined
+   */
+  min?: string;
+  /**
+   * 고를 수 있는 가장 늦은 날짜이며 YYYY-MM-DD 형식입니다. 직접 입력한 범위 밖의
+   * 날짜는 오류로 표시합니다.
+   * @defaultValue undefined
+   */
+  max?: string;
+  /**
+   * 시작일 입력의 이름입니다. 한 화면에 기간 필드가 여러 개라면 용도가 드러나게
+   * 지정하세요. messages보다 우선합니다.
+   * @defaultValue LocaleProvider의 datePicker.startLabel ('시작일')
+   */
+  startLabel?: string;
+  /**
+   * 종료일 입력의 이름입니다. messages보다 우선합니다.
+   * @defaultValue LocaleProvider의 datePicker.endLabel ('종료일')
+   */
+  endLabel?: string;
+  /**
+   * 종료일 입력을 가리키는 ref입니다. 시작일 입력에는 표준 ref를 사용합니다.
+   * @defaultValue undefined
+   */
+  endInputRef?: React.Ref<HTMLInputElement>;
+  /**
+   * 입력 영역의 스타일입니다. fill은 두 입력, 구분자, 달력 버튼을 채운 배경 하나로
+   * 표시하고 테두리는 마우스를 올리거나 포커스할 때 드러냅니다. 달력의 스타일은
+   * 같습니다.
+   * @defaultValue 'default'
    */
   variant?: "default" | "fill";
   /**
-   * Arrangement of the start and end inputs. auto keeps them on one row and
-   * stacks them in two rows when the field is narrower than 18em. inline always
-   * keeps one row; below that width each input clips its value and scrolls
-   * inside the input. stacked always uses the two rows. Defaults to "auto".
+   * 두 입력의 배치입니다. auto는 한 줄로 두고 필드 폭이 18em보다 좁으면 두 줄로
+   * 바꿉니다. inline은 항상 한 줄이라 좁은 폭에서 값이 잘릴 수 있고, stacked는 항상
+   * 두 줄입니다.
+   * @defaultValue 'auto'
    */
   rangeLayout?: "auto" | "inline" | "stacked";
-  /** Labels and date formats for this field. startLabel and endLabel win over messages. Missing entries come from LocaleProvider, then Korean. */
+  /**
+   * 이 필드에만 적용할 문구와 날짜 표시 형식입니다. 전달하지 않은 항목은
+   * LocaleProvider의 값을 사용하며, 입력 이름은 startLabel과 endLabel이 우선합니다.
+   * @defaultValue LocaleProvider의 datePicker 문구
+   */
   messages?: Partial<DatePickerMessages>;
 }
 

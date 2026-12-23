@@ -95,21 +95,89 @@ function ariaNumber(value: bigint, decimals: number): number {
 }
 
 export interface NumberFieldProps extends BaseField {
+  /**
+   * 부모가 관리하는 값입니다. 정밀도를 잃지 않도록 쉼표와 단위가 없는 10진 문자열을
+   * 사용하며 빈 값은 null입니다. onValueChange에서 부모 상태를 갱신하세요.
+   * @defaultValue undefined
+   */
   value?: string | null;
+  /**
+   * 값을 필드가 관리할 때의 초깃값입니다. value가 undefined일 때만 사용하며 폼을
+   * 초기화하면 이 값으로 돌아갑니다.
+   * @defaultValue null
+   */
   defaultValue?: string | null;
+  /**
+   * Enter, 포커스 이탈, 증감으로 확정한 10진 문자열이나 null을 받습니다. 천 단위
+   * 쉼표는 포함하지 않습니다. 형식이나 범위가 잘못되었거나 확정된 값과 숫자가 같으면
+   * 호출하지 않습니다.
+   * @defaultValue undefined
+   */
   onValueChange?: (value: string | null) => void;
+  /**
+   * 허용하는 최솟값입니다. 쉼표 없는 10진 문자열로 decimals 안에서 지정합니다.
+   * 잘못된 값이거나 max보다 크면 RangeError가 발생합니다.
+   * @defaultValue undefined
+   */
   min?: string;
+  /**
+   * 허용하는 최댓값입니다. 쉼표 없는 10진 문자열로 decimals 안에서 지정합니다.
+   * 직접 입력한 초과값은 고치지 않고 오류로 표시합니다.
+   * @defaultValue undefined
+   */
   max?: string;
+  /**
+   * 증감 버튼과 방향키로 바꾸는 단위입니다. PageUp과 PageDown은 10배씩 바꿉니다.
+   * decimals 안에서 표현할 수 있는 양수가 아니면 RangeError가 발생합니다. 직접 입력한
+   * 값이 이 단위에 맞는지는 검사하지 않습니다.
+   * @defaultValue '1'
+   */
   step?: string;
+  /**
+   * 허용하는 소수 자릿수이며 0부터 6까지 사용합니다. 자릿수를 넘긴 값은 반올림하지
+   * 않고 오류로 표시합니다.
+   * @defaultValue 0
+   */
   decimals?: number;
+  /**
+   * 입력창의 값을 천 단위 쉼표로 표시합니다. FormData에는 쉼표가 있는 문자열이
+   * 들어가므로 계산과 요청에는 onValueChange의 값을 사용하세요.
+   * @defaultValue false
+   */
   grouping?: boolean;
+  /**
+   * 증감 버튼 앞에 표시하는 단위입니다. 입력의 설명으로 연결하며 폼 제출값에는
+   * 포함하지 않습니다.
+   * @defaultValue undefined
+   */
   unit?: string;
-  labelPosition?: "top" | "left";
+  /**
+   * 입력값의 정렬입니다. end는 자릿수를 비교하기 쉽게 끝에 맞춥니다.
+   * @defaultValue 'end'
+   */
   alignment?: Alignment;
+  /**
+   * 입력값 앞에 표시하는 장식입니다. 보조 기술은 읽지 않으므로 필요한 정보는
+   * label이나 helperText에도 적으세요.
+   * @defaultValue undefined
+   */
   prefix?: React.ReactNode;
+  /**
+   * 입력값 뒤, unit 앞에 표시하는 내용입니다. 입력의 설명으로 연결하며 폼 제출값에는
+   * 포함하지 않습니다.
+   * @defaultValue undefined
+   */
   suffix?: React.ReactNode;
+  /**
+   * 포커스를 처음 받을 때 전체 값을 선택합니다.
+   * @defaultValue false
+   */
   selectOnFocus?: boolean;
-  /** Field style. fill uses a filled background with a transparent border until hover or focus. Defaults to "default". */
+  /**
+   * 입력 영역의 스타일입니다. fill은 숫자, 단위, 증감 버튼을 채운 배경 하나로
+   * 표시하고 테두리는 마우스를 올리거나 포커스할 때 드러냅니다.
+   * @defaultValue 'default'
+   */
   variant?: "default" | "fill";
 }
 
