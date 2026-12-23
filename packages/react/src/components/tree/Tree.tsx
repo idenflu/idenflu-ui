@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { KeyboardArrowDownIcon } from "../../icons";
+import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared/forwarded-props";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useFormReset } from "../../shared/use-form-reset";
 import { useValue } from "../../shared/use-value";
@@ -14,7 +15,7 @@ export interface TreeNode {
   children?: readonly TreeNode[];
 }
 
-export interface TreeProps {
+export interface TreeProps extends FocusWithinProps {
   items: readonly TreeNode[];
   label: string;
   variant?: "tree" | "category";
@@ -30,6 +31,11 @@ export interface TreeProps {
    * @defaultValue false
    */
   expandToCurrent?: boolean;
+  /**
+   * 트리 바깥 요소의 id입니다.
+   * @defaultValue undefined
+   */
+  id?: string;
   name?: string;
   /** Fills the current leaf row. The start line and text colour stay when false. */
   showSelectedBackground?: boolean;
@@ -100,10 +106,14 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
   defaultExpanded = [],
   onExpandedChange,
   expandToCurrent = false,
+  id: idProp,
   name,
   showSelectedBackground = true,
   size = "md",
   className,
+  onFocus,
+  onBlur,
+  ...rest
 }, ref) {
   const [current, setCurrent, reset] = useValue<string | null>(
     value,
@@ -380,13 +390,16 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
 
   return (
     <div
+      {...dataAttributes(rest)}
       ref={root}
+      id={idProp}
       className={treeClasses({ variant, showSelectedBackground, className })}
       role="tree"
       aria-label={label}
       data-variant={variant}
       data-size={size}
       onKeyDown={onKeyDown}
+      {...focusWithin({ onFocus, onBlur })}
     >
       {name && <input type="hidden" name={name} value={current ?? ""} />}
       {nodes(items, 1, true)}

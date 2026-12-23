@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
+import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared/forwarded-props";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useValue } from "../../shared/use-value";
 import { Icon } from "../icon/Icon";
@@ -16,7 +17,7 @@ export interface CommandPaletteItem {
   keywords?: readonly string[];
 }
 
-export interface CommandPaletteProps {
+export interface CommandPaletteProps extends FocusWithinProps {
   label: string;
   items: readonly CommandPaletteItem[];
   onSelect: (item: CommandPaletteItem) => void;
@@ -27,6 +28,11 @@ export interface CommandPaletteProps {
   /** Set to false if the caller has already filtered the items. */
   filter?: boolean;
   emptyText?: string;
+  /**
+   * 검색 입력의 id입니다. data-* 속성도 검색 입력에 전달합니다.
+   * @defaultValue undefined
+   */
+  id?: string;
   className?: string;
 }
 
@@ -50,7 +56,7 @@ function groupResults(items: readonly CommandPaletteItem[], needle: string) {
 export const CommandPalette = React.forwardRef<HTMLInputElement, CommandPaletteProps>(
   function CommandPalette({
     label, items, onSelect, placeholder, query, defaultQuery = "", onQueryChange,
-    filter = true, emptyText, className,
+    filter = true, emptyText, id, className, onFocus, onBlur, ...rest
   }, ref) {
     const { messages } = useLocale();
     const [text, setText] = useValue(query, defaultQuery, onQueryChange);
@@ -59,6 +65,7 @@ export const CommandPalette = React.forwardRef<HTMLInputElement, CommandPaletteP
     const list = React.useRef<HTMLDivElement>(null);
     const selected = React.useRef<HTMLDivElement>(null);
     const listId = React.useId();
+    const visit = focusWithin({ onFocus, onBlur });
     React.useImperativeHandle(ref, () => input.current!, []);
 
     const groups = groupResults(items, filter ? normalize(text) : "");
@@ -96,9 +103,11 @@ export const CommandPalette = React.forwardRef<HTMLInputElement, CommandPaletteP
     }
 
     return (
-      <div className={palette({ className })}>
+      <div className={palette({ className })} {...visit}>
         <TextField
+          {...dataAttributes(rest)}
           ref={input}
+          id={id}
           label={label}
           hideLabel
           prefix={<Icon name="search" />}

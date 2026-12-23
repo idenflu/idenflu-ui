@@ -1,5 +1,5 @@
 import { Section } from "../../../components/Section";
-import { ReferenceTable } from "../field-api-table";
+import { focusProps, ReferenceTable } from "../field-api-table";
 
 export function APIReference() {
   return (
@@ -23,6 +23,8 @@ export function APIReference() {
           ["size", "md", "탭 버튼의 높이를 sm·md·lg로 정합니다."],
           ["ref", "undefined", "탭 목록과 패널을 감싼 루트 div를 가리킵니다."],
           ["className", "undefined", "루트에 추가할 클래스입니다."],
+          ["id", "undefined", "루트 div의 id입니다. data-*도 루트에 전달합니다. 탭과 패널의 id는 따로 만듭니다."],
+          ...focusProps,
         ]}
       />
       <ReferenceTable

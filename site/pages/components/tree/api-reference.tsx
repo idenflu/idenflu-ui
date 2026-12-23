@@ -1,5 +1,5 @@
 import { Section } from "../../../components/Section";
-import { ReferenceTable } from "../field-api-table";
+import { focusProps, ReferenceTable } from "../field-api-table";
 
 export function APIReference() {
   return (
@@ -26,7 +26,9 @@ export function APIReference() {
             ["showSelectedBackground", "true", "현재 잎 노드의 행 전체에 선택 배경을 표시합니다. false는 배경만 끄고 왼쪽 선, 글자색, aria-current와 포커스 표시를 유지합니다. 펼친 그룹에는 선택 배경이 생기지 않습니다."],
             ["size", "md", "항목의 높이를 sm·md·lg로 정합니다."],
             ["className", "undefined", "루트에 추가할 클래스입니다."],
+            ["id", "undefined", "트리 루트 div의 id입니다. data-*도 루트에 전달합니다."],
             ["ref", "undefined", "트리 루트 div를 가리킵니다."],
+            ...focusProps,
           ]}
         />
         <ReferenceTable

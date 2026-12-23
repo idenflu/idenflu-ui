@@ -1,5 +1,5 @@
 import { Section } from "../../../components/Section";
-import { ReferenceTable } from "../field-api-table";
+import { focusProps, ReferenceTable } from "../field-api-table";
 
 export function APIReference() {
   return (
@@ -25,6 +25,8 @@ export function APIReference() {
           ["aria-label", "머리글 + 코드", "코드 영역에 접근 가능한 이름을 지정합니다. 생략하면 파일명 또는 언어 이름에 ‘코드’를 붙입니다."],
           ["ref", "undefined", "코드 블록의 루트 div를 가리킵니다."],
           ["className", "undefined", "코드 블록 바깥 요소에 추가할 클래스입니다."],
+          ["id", "undefined", "코드 블록 바깥 요소의 id입니다. data-*도 같은 요소에 전달합니다."],
+          ...focusProps,
         ]}
       />
     </Section>

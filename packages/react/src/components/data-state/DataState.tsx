@@ -4,6 +4,7 @@ import { List, ListItem } from '../list/List';
 import { TextField } from '../text-field/TextField';
 import { useLocale } from '../locale/LocaleProvider';
 import type { DataStateMessages } from '../locale/messages';
+import { dataAttributes, focusWithin, type FocusWithinProps } from '../../shared/forwarded-props';
 
 export type DataStatus = 'loading' | 'error' | 'empty' | 'no-results' | 'success';
 export interface DataStateOptions<T> {
@@ -52,10 +53,15 @@ export function useDataState<T>({ load, matches, initialItems = [], query: query
   return { status, items, visibleItems: visible, query, setQuery, error, reload };
 }
 
-export interface DataStateProps<T> extends DataStateOptions<T> {
+export interface DataStateProps<T> extends DataStateOptions<T>, FocusWithinProps {
   renderItem: (item: T, index: number) => React.ReactNode;
   getKey: (item: T, index: number) => React.Key;
   searchLabel?: string;
+  /**
+   * 바깥 section의 id입니다.
+   * @defaultValue undefined
+   */
+  id?: string;
 }
 const statusMessage = (text: DataStateMessages, status: Exclude<DataStatus, 'success'>) => ({
   loading: text.loading,
@@ -72,9 +78,10 @@ const actionLabel = (text: DataStateMessages, status: DataStatus) => ({
 })[status];
 
 // forwardRef drops type parameters, so the cast keeps DataState generic over its items.
-export const DataState = React.forwardRef(function DataState<T>({ load, matches, initialItems, query, defaultQuery, onQueryChange, renderItem, getKey, searchLabel }: DataStateProps<T>, ref: React.ForwardedRef<HTMLElement>) {
+export const DataState = React.forwardRef(function DataState<T>({ load, matches, initialItems, query, defaultQuery, onQueryChange, renderItem, getKey, searchLabel, id, onFocus, onBlur, ...rest }: DataStateProps<T>, ref: React.ForwardedRef<HTMLElement>) {
   const text = useLocale().messages.dataState;
   const state = useDataState({ load, matches, initialItems, query, defaultQuery, onQueryChange });
+  const visit = focusWithin({ onFocus, onBlur });
   const search = React.useRef<HTMLInputElement>(null);
   const action = React.useRef<HTMLButtonElement>(null);
   const restoreFocus = React.useRef(false);
@@ -96,7 +103,7 @@ export const DataState = React.forwardRef(function DataState<T>({ load, matches,
     restoreFocus.current = action.current === action.current?.ownerDocument.activeElement;
     void state.reload();
   };
-  return <section ref={ref} className="idsDataState-root" data-state={status} aria-busy={status === 'loading'}>
+  return <section {...dataAttributes(rest)} ref={ref} id={id} className="idsDataState-root" data-state={status} aria-busy={status === 'loading'} {...visit}>
     <TextField ref={search} type="search" label={searchLabel ?? text.search} value={state.query} onChange={event => state.setQuery(event.target.value)} />
     <p role="status" className="idsDataState-status">{status === 'success' ? text.showing(state.visibleItems.length) : statusMessage(text, status)}</p>
     <Button ref={action} className="idsDataState-action" variant={status === 'no-results' ? 'ghost' : 'outline'} loading={status === 'loading'} onClick={runAction}>{actionLabel(text, status)}</Button>

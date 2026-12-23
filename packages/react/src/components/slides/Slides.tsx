@@ -3,9 +3,10 @@ import { cva } from "class-variance-authority";
 import type { Alignment } from "../../shared/types";
 import { Button } from "../button/Button";
 import { useLocale } from "../locale/LocaleProvider";
+import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared/forwarded-props";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 
-export interface SlidesProps {
+export interface SlidesProps extends FocusWithinProps {
   slides: React.ReactNode[];
   label?: string;
   /** Zero-based index of the visible slide. Pass it with onIndexChange to control Slides. */
@@ -14,6 +15,11 @@ export interface SlidesProps {
   defaultIndex?: number;
   /** Called with the requested zero-based index when the previous or next button is used. */
   onIndexChange?: (index: number) => void;
+  /**
+   * 슬라이드 바깥 요소의 id입니다.
+   * @defaultValue undefined
+   */
+  id?: string;
   className?: string;
   height?: React.CSSProperties["height"];
 }
@@ -47,14 +53,19 @@ export const Slides = React.forwardRef<
   index: indexProp,
   defaultIndex = 0,
   onIndexChange,
+  id,
   className,
   height,
+  onFocus,
+  onBlur,
+  ...rest
 }, ref) {
   const text = useLocale().messages.slides;
   const label = labelProp ?? text.label;
   const [internalIndex, setInternalIndex] = React.useState(defaultIndex);
   const index = indexProp === undefined ? internalIndex : indexProp;
   const contentRef = React.useRef<HTMLDivElement>(null);
+  const visit = focusWithin({ onFocus, onBlur });
   const safe = Number.isFinite(index)
     ? Math.max(0, Math.min(Math.trunc(index), slides.length - 1))
     : 0;
@@ -101,12 +112,15 @@ export const Slides = React.forwardRef<
 
   return (
     <section
+      {...dataAttributes(rest)}
       ref={ref}
+      id={id}
       className={slidesClasses({ className })}
       aria-label={label}
       aria-roledescription={text.roleDescription}
       data-has-height={hasHeight || undefined}
       style={hasHeight ? { height } : undefined}
+      {...visit}
     >
       <div className="idsSlides-index" aria-live="polite">
         {safe + 1} / {slides.length}

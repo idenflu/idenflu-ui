@@ -1,8 +1,9 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
+import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared/forwarded-props";
 import { useValue } from "../../shared/use-value";
 
-export interface SplitterProps {
+export interface SplitterProps extends FocusWithinProps {
   /** Accessible name for the movable separator. */
   label: string;
   start: React.ReactNode;
@@ -16,6 +17,11 @@ export interface SplitterProps {
   /** Percentage points per arrow key press. */
   step?: number;
   onValueChange?: (value: number) => void;
+  /**
+   * 크기 조절 손잡이의 id입니다. data-* 속성도 손잡이에 전달합니다.
+   * @defaultValue undefined
+   */
+  id?: string;
   className?: string;
 }
 
@@ -34,7 +40,7 @@ interface Drag {
 export const Splitter = React.forwardRef<HTMLDivElement, SplitterProps>(
   function Splitter({
     label, start, end, value, defaultValue = 50, min = 10, max = 90,
-    step = 1, onValueChange, className,
+    step = 1, onValueChange, id, className, onFocus, onBlur, ...rest
   }, ref) {
     const startId = React.useId();
     const drag = React.useRef<Drag | null>(null);
@@ -105,10 +111,13 @@ export const Splitter = React.forwardRef<HTMLDivElement, SplitterProps>(
       <div
         className={splitter({ className })}
         style={{ gridTemplateColumns: `minmax(0, ${current}fr) auto minmax(0, ${100 - current}fr)` }}
+        {...focusWithin({ onFocus, onBlur })}
       >
         <div className="idsSplitter-panel" id={startId}>{start}</div>
         <div
+          {...dataAttributes(rest)}
           ref={ref}
+          id={id}
           role="separator"
           tabIndex={0}
           className="idsSplitter-handle"

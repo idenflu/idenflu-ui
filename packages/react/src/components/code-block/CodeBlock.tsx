@@ -4,13 +4,14 @@ import { Icon } from "../icon/Icon";
 import { formatCode } from "./format-code";
 import { highlightCode } from "./highlight-code";
 import { cva } from "class-variance-authority";
+import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared/forwarded-props";
 import { useLocale } from "../locale/LocaleProvider";
 import { codeBlockCopyText } from "../locale/messages";
 
 export type CodeBlockHighlight = "default" | "subtle" | "vivid" | false;
 export const CodeBlockHighlightContext = React.createContext<CodeBlockHighlight>("default");
 
-export interface CodeBlockProps {
+export interface CodeBlockProps extends FocusWithinProps {
   code: string;
   language: string;
   /** 머리글에 표시할 파일명입니다. 구문 강조와 포맷은 language를 따릅니다. */
@@ -22,6 +23,11 @@ export interface CodeBlockProps {
   wrap?: boolean;
   copy?: boolean;
   maxHeight?: number | string;
+  /**
+   * 코드 블록 바깥 요소의 id입니다.
+   * @defaultValue undefined
+   */
+  id?: string;
   className?: string;
   "aria-label"?: string;
 }
@@ -52,8 +58,12 @@ export const CodeBlock = React.forwardRef<
   wrap = false,
   copy = false,
   maxHeight,
+  id,
   className,
   "aria-label": ariaLabel,
+  onFocus,
+  onBlur,
+  ...rest
 }, ref) {
   const inheritedHighlight = React.useContext(CodeBlockHighlightContext);
   const palette = highlight ?? inheritedHighlight;
@@ -113,12 +123,15 @@ export const CodeBlock = React.forwardRef<
 
   return (
     <div
+      {...dataAttributes(rest)}
       ref={ref}
+      id={id}
       className={codeBlockClasses({
         highlight: palette || undefined,
         wrap,
         className,
       })}
+      {...focusWithin({ onFocus, onBlur })}
     >
       <div className="idsCodeBlock-header">
         <div className="idsCodeBlock-language">

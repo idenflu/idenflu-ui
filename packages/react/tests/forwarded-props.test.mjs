@@ -45,7 +45,7 @@ const cases = [
   ['Tree', { label: '트리', items: options }, null, { focus: true }],
   ['DataGrid', { label: '표', rows: [{ id: '1', a: '가' }], columns: [{ id: 'a', header: '이름', accessor: row => row.a }], getRowId: row => row.id }, null, { focus: true }],
   ['DataGridCellEditor', { value: '가', label: '이름', onCommit() {}, onCancel() {} }],
-  ['CodeBlock', { code: 'a', copy: true }, null, { focus: true }],
+  ['CodeBlock', { code: 'a', language: 'ts', copy: true }, null, { focus: true }],
   ['Slides', { label: '슬라이드', slides: ['가', '나'] }, null, { focus: true }],
   ['DataState', { load: async () => [], matches: () => true, renderItem: () => null, getKey: () => 'a' }, null, { focus: true }],
   ['CommandPalette', { label: '명령', items: [{ id: 'a', label: '가' }], onSelect() {} }, null, { focus: true }],

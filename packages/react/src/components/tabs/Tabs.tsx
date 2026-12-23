@@ -3,6 +3,7 @@ import { cva } from 'class-variance-authority';
 import { Button } from '../button/Button';
 import { Icon } from '../icon/Icon';
 import { Popover } from '../popover/Popover';
+import { dataAttributes, focusWithin, type FocusWithinProps } from '../../shared/forwarded-props';
 import { useClientLayoutEffect } from '../../shared/use-client-layout-effect';
 import { useValue } from '../../shared/use-value';
 import { useLocale } from '../locale/LocaleProvider';
@@ -10,7 +11,7 @@ import type { Size } from '../../shared/types';
 
 export interface TabOption { value: string; label: React.ReactNode; content: React.ReactNode; disabled?: boolean; closable?: boolean; closeLabel?: string }
 
-export interface TabsProps {
+export interface TabsProps extends FocusWithinProps {
   items: readonly TabOption[];
   label: string;
   value?: string;
@@ -21,6 +22,11 @@ export interface TabsProps {
   orientation?: 'horizontal' | 'vertical';
   /** Tab height: sm, md or lg. Defaults to md. */
   size?: Size;
+  /**
+   * 탭 목록과 패널을 감싼 바깥 요소의 id입니다.
+   * @defaultValue undefined
+   */
+  id?: string;
   className?: string;
 }
 
@@ -33,10 +39,11 @@ const tabsClasses = cva('idsTabs-root', {
   },
 });
 
-export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({items, label, value, defaultValue, onValueChange, onClose, orientation = 'horizontal', size = 'md', className}, ref) {
+export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({items, label, value, defaultValue, onValueChange, onClose, orientation = 'horizontal', size = 'md', id: idProp, className, onFocus, onBlur, ...rest}, ref) {
   const first = items.find(item => !item.disabled)?.value ?? '';
   const [current, setCurrent] = useValue(value, defaultValue ?? first, onValueChange);
   const id = React.useId();
+  const visit = focusWithin({ onFocus, onBlur });
   const refs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const list = React.useRef<HTMLDivElement>(null);
   const closeLayer = React.useRef<HTMLDivElement>(null);
@@ -255,7 +262,7 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
   useClientLayoutEffect(() => { placeCloses.current(); });
   const hoverClose = (index: number, hovered: boolean) => closeRefs.current[index]?.toggleAttribute('data-tab-hover', hovered);
   // A tablist may own only tabs, so each named close button is a sibling of the tablist placed over its tab's end.
-  return <div ref={ref} className={tabsClasses({ orientation, className })} data-orientation={orientation}><div ref={list} className="idsTabs-list" role="tablist" aria-label={label} aria-orientation={orientation}>
+  return <div {...dataAttributes(rest)} ref={ref} id={idProp} className={tabsClasses({ orientation, className })} data-orientation={orientation} {...visit}><div ref={list} className="idsTabs-list" role="tablist" aria-label={label} aria-orientation={orientation}>
     {items.map((item, index) => {
       const closable = item.closable && !!onClose;
       const tab = <button ref={node => { refs.current[index] = node; }} type="button" role="tab" className="idsControl idsTabs-tab" data-size={size} id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`} aria-selected={item.value === selected} aria-keyshortcuts={closable ? 'Delete' : undefined} aria-describedby={closable && !item.disabled ? closeHint : undefined} tabIndex={item.value === selected ? 0 : -1} disabled={item.disabled} onClick={() => setCurrent(item.value)} onKeyDown={event => onKeyDown(event, index)} onPointerEnter={closable ? () => hoverClose(index, true) : undefined} onPointerLeave={closable ? () => hoverClose(index, false) : undefined}>{item.label}</button>;

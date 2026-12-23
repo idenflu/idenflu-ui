@@ -22,6 +22,8 @@ export function APIReference() {
           ["renderItem", "필수", "결과 목록의 각 항목 내용을 렌더링합니다."],
           ["getKey", "필수", "결과 목록 항목의 React key를 반환합니다."],
           ["searchLabel", "검색", "검색 필드의 라벨입니다. 생략하면 LocaleProvider의 dataState.search 문구를 씁니다."],
+          ["id", "undefined", "루트 section의 id입니다. data-*도 루트에 전달하며 data-state는 바꿀 수 없습니다."],
+          ["onFocus / onBlur", "undefined", "포커스가 검색 필드·버튼·목록에 들어오거나 모두 벗어날 때 한 번 호출합니다. 조회하는 동안 버튼이 비활성화되어 포커스를 잃으면 onBlur를, 조회가 끝나 버튼으로 돌아오면 onFocus를 호출합니다."],
         ]}
       />
     </Section>
