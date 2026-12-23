@@ -1,4 +1,13 @@
-import { Box, Button, ButtonGroup, CodeBlock, Icon } from "@idenflu/idf-ui-react";
+import {
+  Box,
+  Button,
+  ButtonGroup,
+  CodeBlock,
+  DropdownMenu,
+  DropdownMenuItem,
+  Icon,
+  IconButton,
+} from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference, KeyboardReference } from "./api-reference";
 
@@ -138,6 +147,58 @@ export const ButtonGroupDemos = () => {
   <Button><Icon name="copy" />복사</Button>
   <Button color="secondary" loading>내보내기</Button>
   <Button color="secondary" iconOnly aria-label="복원"><Icon name="undo" /></Button>
+</ButtonGroup>`}
+          language="tsx"
+          copy
+          maxHeight={480}
+        />
+      </Section>
+      <Section
+        id="button-group-tooltip-menu"
+        numbered={false}
+        title="툴팁과 메뉴"
+        description="툴팁이 있는 IconButton과 DropdownMenu의 트리거도 같은 높이와 구분선으로 묶습니다. 열린 메뉴의 항목에는 그룹 스타일을 적용하지 않습니다."
+      >
+        <ButtonGroup aria-label="문서 도구">
+          <IconButton
+            label="복사"
+            tooltip="복사"
+            onClick={() => console.log("복사를 선택했습니다.")}
+          >
+            <Icon name="copy" />
+          </IconButton>
+          <IconButton
+            label="내려받기"
+            tooltip="내려받기"
+            onClick={() => console.log("내려받기를 선택했습니다.")}
+          >
+            <Icon name="download" />
+          </IconButton>
+          <DropdownMenu
+            label="다른 작업"
+            trigger={<Button color="secondary">더보기</Button>}
+            onSelect={(value) => console.log(value)}
+          >
+            <DropdownMenuItem value="rename">이름 바꾸기</DropdownMenuItem>
+            <DropdownMenuItem value="delete" color="danger">
+              삭제
+            </DropdownMenuItem>
+          </DropdownMenu>
+        </ButtonGroup>
+        <CodeBlock aria-label="툴팁과 메뉴 코드"
+          code={`import { Button, ButtonGroup, DropdownMenu, DropdownMenuItem, Icon, IconButton } from '@idenflu/idf-ui-react';
+
+<ButtonGroup aria-label="문서 도구">
+  <IconButton label="복사" tooltip="복사"><Icon name="copy" /></IconButton>
+  <IconButton label="내려받기" tooltip="내려받기"><Icon name="download" /></IconButton>
+  <DropdownMenu
+    label="다른 작업"
+    trigger={<Button color="secondary">더보기</Button>}
+    onSelect={value => console.log(value)}
+  >
+    <DropdownMenuItem value="rename">이름 바꾸기</DropdownMenuItem>
+    <DropdownMenuItem value="delete" color="danger">삭제</DropdownMenuItem>
+  </DropdownMenu>
 </ButtonGroup>`}
           language="tsx"
           copy

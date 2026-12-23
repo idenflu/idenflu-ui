@@ -54,7 +54,15 @@
     width: auto;
     min-width: fit-content;
   }
+}
 
+/*
+ * Tooltip, DropdownMenu and Popover wrap their trigger, and that trigger may have a tooltip
+ * of its own. This list reaches the trigger but not the buttons in the popup beside it.
+ */
+.idsButtonGroup-root,
+.idsButtonGroup-root > *,
+.idsButtonGroup-root > * > :where(.idsTooltip-root) {
   & > .idsButton-root {
     min-height: calc(var(--control-height) - 1px);
     padding: 0 var(--control-padding-inline);
@@ -90,49 +98,91 @@
       color: var(--text-disabled);
     }
   }
+
+  /*
+   * Dark Primary and Danger labels read on their own tints but fall near 4.3:1
+   * on the gray pressed background, so in a group they move one step further
+   * from it. --button-text-pressed and --button-text still win.
+   */
+  :where([data-theme="dark"]) & > .idsButton-primary {
+    --_button-text-pressed: var(
+      --button-text-pressed,
+      var(--button-text, var(--primary-pressed))
+    );
+  }
+
+  :where([data-theme="dark"]) & > .idsButton-danger {
+    --_button-text-pressed: var(
+      --button-text-pressed,
+      var(--button-text, var(--danger-dark))
+    );
+  }
 }
 
-/*
- * Dark Primary and Danger labels read on their own tints but fall near 4.3:1
- * on the gray pressed background, so in a group they move one step further
- * from it. --button-text-pressed and --button-text still win.
- */
-:where([data-theme="dark"]) .idsButtonGroup-root > .idsButton-primary {
-  --_button-text-pressed: var(
-    --button-text-pressed,
-    var(--button-text, var(--primary-pressed))
-  );
-}
+/* A wrapper draws the divider, and its trigger fills the rest of the cell. */
+.idsButtonGroup-root > * {
+  & > .idsButton-root,
+  & > :where(.idsTooltip-root),
+  & > :where(.idsTooltip-root) > .idsButton-root {
+    flex: 1 1 auto;
+    border-radius: inherit;
+  }
 
-:where([data-theme="dark"]) .idsButtonGroup-root > .idsButton-danger {
-  --_button-text-pressed: var(
-    --button-text-pressed,
-    var(--button-text, var(--danger-dark))
-  );
+  & > .idsButton-root,
+  & > :where(.idsTooltip-root) > .idsButton-root {
+    min-height: calc(var(--control-height) - 2px);
+  }
 }
 
 .idsButtonGroup-root:is(
     .idsButtonGroup-sm,
     .idsButtonGroup-md,
     .idsButtonGroup-lg
-  )
-  > .idsButton-root[data-size] {
-  --control-height: inherit;
-  --control-padding-inline: inherit;
+  ) {
+  &,
+  & > *,
+  & > * > :where(.idsTooltip-root) {
+    & > .idsButton-root[data-size] {
+      --control-height: inherit;
+      --control-padding-inline: inherit;
+    }
+  }
 }
 
-.idsButtonGroup-sm > .idsButton-root .idsIcon-root,
-.idsButtonGroup-root:not([data-size])
-  > .idsButton-root[data-size="sm"]
-  .idsIcon-root {
-  width: 14px;
-  height: 14px;
+.idsButtonGroup-sm {
+  &,
+  & > *,
+  & > * > :where(.idsTooltip-root) {
+    & > .idsButton-root .idsIcon-root {
+      width: 14px;
+      height: 14px;
+    }
+  }
 }
 
-.idsButtonGroup-lg > .idsButton-root .idsIcon-root,
-.idsButtonGroup-root:not([data-size])
-  > .idsButton-root[data-size="lg"]
-  .idsIcon-root {
-  width: 18px;
-  height: 18px;
+.idsButtonGroup-lg {
+  &,
+  & > *,
+  & > * > :where(.idsTooltip-root) {
+    & > .idsButton-root .idsIcon-root {
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
+
+.idsButtonGroup-root:not([data-size]) {
+  &,
+  & > *,
+  & > * > :where(.idsTooltip-root) {
+    & > .idsButton-root[data-size="sm"] .idsIcon-root {
+      width: 14px;
+      height: 14px;
+    }
+
+    & > .idsButton-root[data-size="lg"] .idsIcon-root {
+      width: 18px;
+      height: 18px;
+    }
+  }
 }
