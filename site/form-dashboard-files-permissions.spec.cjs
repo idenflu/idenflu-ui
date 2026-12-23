@@ -119,13 +119,14 @@ test('dashboard cards, chart and table follow one period and separate zero, no d
   else await expect(chart.locator('.idsChart-detail')).toHaveText(ranges);
   await chart.press('Home');
   await expect(chart).toHaveAttribute('aria-valuetext', '1주, 11/1–11/7, 접수 42건, 처리 완료 38건');
-  await expect(example.locator('.idsChart-legend')).toContainText(ranges[0]);
+  await expect(example.locator('.idsChart-tooltip')).toHaveText('1주11/1–11/7접수42건처리 완료38건');
 
   // The week chosen in November is not chosen in another period.
   await choose('2026년 10월');
   await expect(status).toHaveText('2026년 10월 지표를 표시합니다.');
   await expect(chart).toHaveAttribute('aria-valuetext', /^마지막 항목 4주, 10\/22–10\/28/);
   await expect(chart.locator('.idsChart-band')).toHaveCount(0);
+  await expect(example.locator('.idsChart-tooltip')).toHaveCount(0);
 
   // A counted period with no requests shows 0 and no rate.
   await choose('2026년 9월');
