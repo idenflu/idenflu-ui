@@ -122,7 +122,9 @@ test('controlled grouped NumberField keeps editing drafts and formats parent upd
     await f.render(field('1234.50'));
     assert.equal(input.value, '12,34'); assert.equal(input.selectionStart, 2);
     await blur(input);
-    assert.equal(input.value, '12,34'); assert.equal(input.getAttribute('aria-invalid'), 'true');
+    assert.equal(changes.at(-1), '1234'); assert.equal(input.value, '1,234.50'); assert.equal(input.getAttribute('aria-invalid'), null);
+    await edit(input, '1,,234'); await blur(input);
+    assert.equal(input.value, '1,,234'); assert.equal(input.getAttribute('aria-invalid'), 'true');
     await f.render(field('7654321.00'));
     assert.equal(input.value, '7,654,321.00'); assert.equal(input.getAttribute('aria-invalid'), null);
     await edit(input, '1000.05'); await blur(input);
@@ -136,11 +138,11 @@ test('controlled grouped NumberField keeps editing drafts and formats parent upd
 test('grouped NumberField preserves an invalid default when the form is reset', async () => {
   const f = fixture();
   try {
-    await f.render(h('form', null, h(NumberField, {label:'금액', defaultValue:'12,34.00', decimals:2, grouping:true})));
+    await f.render(h('form', null, h(NumberField, {label:'금액', defaultValue:'1,,234.00', decimals:2, grouping:true})));
     const form = f.container.querySelector('form'), input = form.querySelector('input');
-    assert.equal(input.value, '12,34.00');
+    assert.equal(input.value, '1,,234.00');
     await edit(input, '1234.00'); await blur(input); assert.equal(input.value, '1,234.00');
-    await act(async () => form.reset()); assert.equal(input.value, '12,34.00'); assert.equal(input.checkValidity(), false);
+    await act(async () => form.reset()); assert.equal(input.value, '1,,234.00'); assert.equal(input.checkValidity(), false);
   } finally { await f.dispose(); }
 });
 
@@ -316,8 +318,8 @@ test('format changes preserve uncommitted numbers and validate precision without
     assert.equal(input.value,'1,234.');
     await edit(input,'12,34');
     await f.render(field(false,3));
-    assert.equal(input.value,'12,34');
-    assert.equal(input.checkValidity(),false);
+    assert.equal(input.value,'1234');
+    assert.equal(input.checkValidity(),true);
     assert.deepEqual(changes,[]);
   } finally { await f.dispose(); }
 });

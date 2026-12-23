@@ -64,7 +64,10 @@ export function NumberDemos() {
           aria-label="입력 형식 코드"
         />
       </Section>
-      <Section title="천 단위 구분">
+      <Section
+        title="천 단위 구분"
+        description="입력한 금액을 고치면 쉼표 자리가 어긋나도 포커스를 옮길 때 세 자리마다 다시 정리합니다. 끝에 0을 더하거나 숫자를 지워 확인하세요."
+      >
         <Grid
           container
           columns={{ xs: 1, sm: 2 }}

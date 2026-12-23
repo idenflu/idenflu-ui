@@ -26,10 +26,14 @@ function parseNumber(
 ): Parsed {
   let raw = text.trim();
   if (!raw) return { empty: true };
-  if (grouping && raw.includes(",")) {
-    if (!/^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?$/.test(raw))
-      return { error: messages.thousandsSeparator };
-    raw = raw.replace(/,/g, "");
+  if (raw.includes(",")) {
+    // An edited digit leaves the commas of a grouped integer in the wrong places.
+    // Without grouping, only an exactly separated number is known to be one amount.
+    const separated = grouping
+      ? /^[+-]?,?\d+(?:,\d+)*,?(?:\.\d*)?$/
+      : /^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?$/;
+    if (separated.test(raw)) raw = raw.replace(/,/g, "");
+    else if (grouping) return { error: messages.thousandsSeparator };
   }
   const match = raw.match(/^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))$/);
   if (!match) return { error: messages.notNumber };
@@ -163,6 +167,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     const maxParsed = parseNumber(max ?? "", places, false);
     const stepParsed = parseNumber(step, places, false);
     if (
+      [min, max, step].some((limit) => limit?.includes(",")) ||
       minParsed.error ||
       maxParsed.error ||
       stepParsed.error ||
