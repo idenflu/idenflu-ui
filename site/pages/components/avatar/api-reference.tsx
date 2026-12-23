@@ -18,7 +18,7 @@ export function APIReference() {
           ["ref", "undefined", "아바타 span을 가리킵니다."],
           ["size", "md", "sm·md·lg 크기입니다."],
           ["shape", "circle", "circle은 원형, square는 각진 모서리입니다."],
-          ["color", "primary", "primary는 강조 배경, neutral은 중립 배경입니다."],
+          ["color", "primary", "primary는 브랜드 색 배경, neutral은 중립 배경입니다."],
         ]}
       />
     </Section>
