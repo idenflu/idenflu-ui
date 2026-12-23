@@ -55,7 +55,7 @@ export function ToolbarExtensionGrid({loading=false}:{loading?:boolean}) {
       toolbarActions={<>
         <IconButton label="확장 예제 데이터 초기화" variant="outline" disabled={loading}
           onClick={reset}><Icon name="rotate" /></IconButton>
-        <Button ref={addButton} disabled={loading} onClick={add}><Icon name="plus" />프로젝트 추가</Button>
+        <Button ref={addButton} variant="soft" disabled={loading} onClick={add}><Icon name="plus" />프로젝트 추가</Button>
       </>}
       selectionActions={<Button variant="outline" disabled={loading} onClick={completeSelected}>
         <Icon name="check" />선택 완료 처리
@@ -145,7 +145,7 @@ export function ToolbarExtensionGrid({loading=false}:{loading?:boolean}) {
       toolbarActions={<>
         <IconButton label="확장 예제 데이터 초기화" variant="outline" disabled={loading}
           onClick={reset}><Icon name="rotate" /></IconButton>
-        <Button ref={addButton} disabled={loading} onClick={add}><Icon name="plus" />프로젝트 추가</Button>
+        <Button ref={addButton} variant="soft" disabled={loading} onClick={add}><Icon name="plus" />프로젝트 추가</Button>
       </>}
       selectionActions={<Button variant="outline" disabled={loading} onClick={completeSelected}>
         <Icon name="check" />선택 완료 처리

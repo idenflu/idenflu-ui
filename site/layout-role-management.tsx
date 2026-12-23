@@ -281,7 +281,7 @@ export function RoleManagementPage({
                 역할 목록{" "}
                 <span className="layout-role-list-count">{roles.length}개</span>
               </h2>
-              <Button ref={addButton} size="sm" onClick={() => openEditor()}>
+              <Button ref={addButton} variant="soft" size="sm" onClick={() => openEditor()}>
                 <Icon name="plus" />
                 역할 추가
               </Button>

@@ -155,7 +155,7 @@ export function ConveyorRegistrationPage({active=true,existingCodes,onCreate,onC
                   <Select ref={node=>{unitRefs.current[`${unit.id}:drive`]=node;}} label="구동 방식" name={`${unit.id}-drive`} value={unit.drive} options={conveyorDriveOptions} onValueChange={value=>changeUnit(unit.id,'drive',value as ConveyorUnit['drive'])} error={unitErrors[unit.id]?.drive} popupStrategy="fixed"/>
                 </Grid>
               </section>)}
-              <Button variant="outline" className="cv-registration-add" onClick={addUnit}><Icon name="plus"/>유닛 추가</Button>
+              <Button variant="soft" className="cv-registration-add" onClick={addUnit}><Icon name="plus"/>유닛 추가</Button>
               <p className="component-helper">유닛은 한 개 이상 필요합니다. 길이와 폭은 mm 단위로 입력하세요.</p>
             </div>}
             {step===2&&<div className="cv-registration-review">
