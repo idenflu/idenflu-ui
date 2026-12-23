@@ -70,6 +70,14 @@ function formatNumber(
   return `${value < 0n ? "-" : ""}${integer}${fraction ? `.${fraction}` : ""}`;
 }
 
+/** The string onValueChange passes for a value, so "1000.10" and "1000.1" compare equal. */
+function publishedNumber(text: string | null) {
+  if (!text?.trim()) return null;
+  const places = text.split(".")[1]?.trim().length ?? 0;
+  const { value } = parseNumber(text, places, true);
+  return value == null ? text : formatNumber(value, places);
+}
+
 function formatNumberDraft(text: string, decimals: number, grouping: boolean) {
   if (!grouping) return text;
   const parsed = parseNumber(text, decimals, true);
@@ -186,6 +194,8 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     const error = hasFieldError(externalError) ? externalError : internalError;
     const showError = hasFieldError(error);
     const invalid = showError || ariaInvalid === true || ariaInvalid === "true";
+    // The value last received or published. The draft may differ until it is confirmed.
+    const committed = React.useRef(value === undefined ? defaultValue : value);
     const composing = React.useRef(false);
     const inputRef = React.useRef<HTMLInputElement>(null);
     React.useImperativeHandle(ref, () => inputRef.current!);
@@ -219,10 +229,13 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
         setError("");
       }
       previousFormat.current = { value, places, grouping };
+      if (value !== undefined) committed.current = value;
     }, [value, places, grouping]);
     useControlFormReset(inputRef, () => {
-      if (value === undefined)
+      if (value === undefined) {
         setDraft(formatNumberDraft(defaultValue ?? "", places, grouping));
+        committed.current = defaultValue;
+      }
       setError("");
     });
     const parsed = parseNumber(draft, places, grouping, text);
@@ -248,6 +261,13 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
           ""
       );
     }, [draft, places, grouping, min, max, required, externalValidity, text]);
+    // A controlled value that rejects an edit stays different, so the edit is published again.
+    const publish = (next: string | null) => {
+      const current = value === undefined ? committed.current : value;
+      if (next === publishedNumber(current)) return;
+      committed.current = next;
+      onValueChange?.(next);
+    };
     const commit = () => {
       if (composing.current || disabled || readOnly) return;
       const result = parseNumber(draft, places, grouping, text);
@@ -263,7 +283,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
           ? ""
           : formatNumber(result.value, places, grouping, result.digits)
       );
-      onValueChange?.(next);
+      publish(next);
     };
     const adjust = (direction: number, multiplier = 1) => {
       if (disabled || readOnly || composing.current) return;
@@ -285,7 +305,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
           : formatNumber(next, places, grouping, result.digits)
       );
       setError("");
-      onValueChange?.(formatNumber(next, places));
+      publish(formatNumber(next, places));
     };
     // A focused step button that reaches a bound disables itself, which would drop
     // keyboard focus to the body. The input takes focus back so arrow keys keep

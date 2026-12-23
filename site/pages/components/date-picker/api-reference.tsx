@@ -8,7 +8,7 @@ export function DatePickerAPIReference() {return <>
     ['variant',"'default'",'입력 영역의 스타일입니다. default는 기존 테두리, fill은 채운 배경과 투명한 테두리입니다. DatePicker는 입력과 달력 열기 버튼을, DateRangePicker는 시작일·구분자·종료일·버튼을 하나의 영역으로 채웁니다. 마우스를 올리면 테두리만 강조하고 입력에 포커스하면 포커스 링을 표시합니다. 달력 스타일과 키보드 조작은 같습니다.'],
   ]} /><ReferenceTable label="Date picker 날짜 속성" contracts={['DatePicker','DateRangePicker']} rows={[
     ['value / defaultValue','null / [null, null]','단일 DateValue는 YYYY-MM-DD 문자열 또는 null입니다. 범위 DateRangeValue는 readonly [DateValue, DateValue]입니다. value는 부모 제어, defaultValue는 비제어 초기값입니다. value가 undefined일 때만 defaultValue를 사용하며 제어형의 null은 빈 값입니다.'],
-    ['onValueChange','undefined','직접 입력 또는 달력 선택에서 확정된 날짜나 범위를 전달합니다. 범위의 첫 날짜 선택은 [시작일, null]을 전달합니다.'],
+    ['onValueChange','undefined','직접 입력 또는 달력 선택에서 확정된 날짜나 범위를 전달합니다. 이미 확정된 값과 같으면 호출하지 않습니다. 범위의 첫 날짜 선택은 [시작일, null]을 전달합니다.'],
     ['min / max','제한 없음','YYYY-MM-DD 형식의 포함 경계입니다. 잘못된 날짜·형식 또는 min > max는 RangeError를 발생시킵니다.'],
     ['isDateDisabled','undefined','DatePicker 전용입니다. 시간대 없는 YYYY-MM-DD 로컬 날짜를 받아 true를 반환하면 휴무일·마감일처럼 선택할 수 없는 날짜로 처리합니다. 달력에서는 비활성으로 표시해 클릭·터치·Enter·오늘 버튼으로 확정되지 않고, 직접 입력하면 Enter·포커스 이탈 시 unavailableDate 오류를 표시하며 onValueChange로 전달하지 않고 폼 제출을 막습니다. min·max 밖의 날짜로는 호출하지 않으므로 두 조건을 모두 만족하는 날짜만 확정됩니다. 렌더링 중 호출하므로 빠르게 반환하세요. 생략하면 기존 동작과 같고, 제출 시점의 재확인은 앱에서 담당합니다.'],
     ['startLabel / endLabel',"locale의 startLabel / endLabel · '시작일' / '종료일'",'DateRangePicker의 각 입력 이름입니다. 같은 페이지에 기간 선택이 여러 개라면 용도가 드러나는 라벨을 지정하세요. 지정하면 messages와 LocaleProvider보다 우선합니다.'],
@@ -34,7 +34,7 @@ export function DatePickerAPIReference() {return <>
     ['3. 현재 언어의 문구','messages.field.required',"'필수' · 'Required'",'requiredMark를 지정한 곳이 없을 때 표시합니다. 위의 문구 우선순위로 정한 번역을 사용합니다.'],
   ]} /></Section>
   <Section id="date-events" title="이벤트와 날짜 처리" description="직접 입력과 달력 선택 모두 같은 날짜·범위 검증을 사용합니다."><ReferenceTable label="Date picker 이벤트" rows={[
-    ['onValueChange','(value: DateValue) => void 또는 (value: DateRangeValue) => void','undefined','직접 입력은 Enter·포커스 이탈 시 정규화해 확정합니다. 유효하지 않은 날짜·범위는 오류를 표시하고 확정하지 않습니다.'],
+    ['onValueChange','(value: DateValue) => void 또는 (value: DateRangeValue) => void','undefined','직접 입력은 Enter·포커스 이탈 시 정규화해 확정합니다. 유효하지 않은 날짜·범위는 오류를 표시하고 확정하지 않습니다. 고치지 않고 지나가거나 같은 날짜를 다시 고르면 호출하지 않습니다. 부모가 변경을 반영하지 않은 제어 필드에서 같은 값을 다시 입력하면 다시 호출합니다.'],
     ['기간의 중간 상태','[시작일, null]','첫 날짜 선택','달력에서 첫 날짜를 선택해도 콜백이 발생합니다. 종료일을 고르면 완성된 범위를 전달하며 먼저 고른 날짜보다 이르면 순서를 정리합니다. required 범위는 두 날짜가 있어야 제출할 수 있습니다.'],
     ['달력 선택·지우기','즉시 반영','—','단일 날짜와 완성된 범위는 선택 즉시 반영합니다. 별도 확인·취소 단계가 없으며, Escape·바깥 클릭은 이미 반영한 선택을 되돌리지 않습니다. 지우기는 null 또는 [null, null]을 전달합니다.'],
     ['연도·월 탐색','값 변경 없음','—','제목의 연도·월 버튼, 연도·월 목록, 이전·다음 버튼은 표시할 달만 바꾸며 입력값을 바꾸거나 onValueChange를 호출하지 않습니다. 기간 선택 중에는 시작일과 종료일 선택 단계를 유지합니다. 연도·월만 값으로 반환하지 않으며 날짜를 골라야 확정됩니다.'],

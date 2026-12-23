@@ -69,6 +69,13 @@ export interface DateRangePickerProps extends BaseField {
   messages?: Partial<DatePickerMessages>;
 }
 
+/** The date onValueChange passes for a value. An unreadable value stays as it is. */
+const publishedDate = (value: DateValue) => {
+  if (!value?.trim()) return null;
+  const date = parseDate(value);
+  return date ? dateKey(date) : value;
+};
+
 const rootClasses = cva("idsField-root idsDatePicker-root", {
   variants: {
     hideLabel: { true: "idsField-labelHidden", false: null },
@@ -200,6 +207,8 @@ function DateWidget({
   React.useImperativeHandle(inputRef, () => startRef.current!);
   React.useImperativeHandle(endInputRef, () => endRef.current!);
   const previous = React.useRef<DateRangeValue | undefined>(values);
+  // The value last received or published. The draft may differ until it is confirmed.
+  const committed = React.useRef(startingValues);
   React.useEffect(() => {
     setCursor((previousCursor) => clampCursor(previousCursor));
   }, [min, max]);
@@ -215,13 +224,17 @@ function DateWidget({
       setError("");
     }
     previous.current = values;
+    if (values) committed.current = values;
   }, [values?.[0], values?.[1]]);
   React.useEffect(() => {
     if (disabled || readOnly) setOpen(false);
   }, [disabled, readOnly]);
   // A parent value stays in place; otherwise reset restores the latest default.
   useFormReset(startRef, () => {
-    if (!values) setDraft([initial[0] ?? "", initial[1] ?? ""]);
+    if (!values) {
+      setDraft([initial[0] ?? "", initial[1] ?? ""]);
+      committed.current = initial;
+    }
     setError("");
     setOpen(false);
   });
@@ -267,7 +280,12 @@ function DateWidget({
         ? [values[0] ?? "", values[1] ?? ""]
         : [next[0] ?? "", next[1] ?? ""]
     );
-    onValuesChange?.(next);
+    // A controlled value that rejects an edit stays different, so the edit is published again.
+    const current = values ?? committed.current;
+    if (next.some((date, index) => date !== publishedDate(current[index]))) {
+      committed.current = next;
+      onValuesChange?.(next);
+    }
     return true;
   };
   const close = (restore = false) => {
