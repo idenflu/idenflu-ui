@@ -67,6 +67,12 @@ const placements: Placement[] = ['top', 'bottom-start', 'left-end', 'right'];
 const trigger = <Button>열기</Button>;
 <Tooltip content="설명" placement="left"><Button>정보</Button></Tooltip>;
 <IconButton label="설정" tooltip="설정" tooltipPlacement="bottom">i</IconButton>;
+<IconButton label="설정" tooltip variant="soft" color="danger">i</IconButton>;
+<IconButton label="설정" tooltip={Math.random() > 0.5}>i</IconButton>;
+<IconButton label="설정" tooltip={null}>i</IconButton>;
+// @ts-expect-error The tooltip shorthand shows the label, which stays required.
+<IconButton tooltip>i</IconButton>;
+<Button variant="soft" color="primary">새 프로젝트</Button>;
 <Popover trigger={trigger} placement="bottom-end">내용</Popover>;
 <DropdownMenu trigger={trigger} placement="bottom" onSelect={() => {}}>항목</DropdownMenu>;
 // @ts-expect-error Placement sides are top, bottom, left and right.

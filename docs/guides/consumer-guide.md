@@ -333,16 +333,26 @@ Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜
 
 ### Button 변수
 
+주요 동작 옆에서 옅은 배경으로 버튼 영역을 드러내려면 `variant="soft"`를 지정합니다.
+아이콘만 표시할 때는 `<IconButton label="삭제" tooltip>`처럼 쓰면 이름을 툴팁으로도 표시합니다.
+기존에 `tooltip`에 불리언을 넘기던 앱은 이제 값이 참일 때 이름이 표시됩니다.
+툴팁을 숨기려면 생략하거나 `false`를 지정합니다.
+
+`ButtonLink`에는 `href` 또는 라우터 링크 요소를 받는 `render` 중 하나가 필요합니다.
+주소가 준비된 뒤에 링크를 렌더링하고, 화면 이동 없이 작업을 실행할 때는 `Button`을 사용합니다.
+
 | 변수 | 기본값 | 적용 상태 |
 | --- | --- | --- |
 | `--button-bg` | `color`별 채움색: `--primary` · `--secondary` · `--danger` | `variant="default"`의 기본 배경 |
 | `--button-bg-hover` · `--button-bg-pressed` | `color`별 호버·눌림 채움색 | default의 호버·눌림 배경. 다크 테마 primary는 채움색을 밝게 섞은 값을 사용합니다. |
-| `--button-text` | default는 `--text-on-color`(secondary는 `--text`), outline·ghost는 `color`의 글자색 | 모든 variant의 레이블. 채움 버튼 안의 inverse `Spinner`도 레이블 색을 따릅니다. |
+| `--button-text` | default는 `--text-on-color`(secondary는 `--text`), soft는 글자 대비를 높인 계열색, outline·ghost는 `color`의 글자색 | 모든 variant의 레이블. 채움 버튼 안의 inverse `Spinner`도 레이블 색을 따릅니다. |
 | `--button-text-pressed` | `--button-text`, 없으면 `color`의 눌림 글자색 | 눌린 레이블 |
 | `--button-border` | primary `--border-accent`, secondary 입력창 기본 테두리와 같은 색(라이트 `#939393`, 다크 `#797979`), danger `--border-danger` | outline 테두리 |
-| `--button-tint-hover` · `--button-tint-pressed` | `color`별 옅은 배경 | outline의 호버·눌림 배경. ghost는 72% 농도로 표시합니다. |
+| `--button-tint-hover` · `--button-tint-pressed` | `color`별 옅은 배경 | soft와 outline의 호버·눌림 배경. soft는 호버 배경에 `--surface-raised`를 섞어 기본 배경을 만듭니다. ghost는 72% 농도로 표시합니다. |
 
-`--button-bg`만 바꾸면 호버·눌림은 `color`의 기본값을 유지하므로 세 값을 함께 지정합니다. 상위 영역에 지정하면 영역 안의 모든 `color`와 `IconButton`에 적용되므로, 특정 버튼만 바꿀 때는 `className`에 지정합니다. 비활성 버튼은 변수와 관계없이 모든 variant의 레이블을 `--text-disabled`로 표시합니다. 배경은 default만 `--surface-disabled`이고 outline·ghost는 투명하며, 테두리는 outline만 `--border-disabled`로 표시합니다. `ButtonGroup` 안의 버튼은 그룹 배경을 사용하며 `--button-text`만 따릅니다.
+`--button-bg`만 바꾸면 호버·눌림은 `color`의 기본값을 유지하므로 세 값을 함께 지정합니다. 상위 영역에 지정하면 영역 안의 모든 `color`와 `IconButton`에 적용되므로, 특정 버튼만 바꿀 때는 `className`에 지정합니다.
+
+비활성 상태에서는 모든 외형의 글자색이 `--text-disabled`입니다. 배경은 default가 `--surface-disabled`, soft가 이보다 옅은 색이며 outline·ghost는 투명합니다. outline의 테두리는 `--border-disabled`입니다. `ButtonGroup` 안에서는 그룹이 배경과 경계를 함께 정하고 개별 버튼의 글자색을 유지합니다.
 
 `<Button color="secondary" variant="outline">`의 기본 테두리는 같은 배경에 놓인 입력창과 같습니다. 라이트의 흰 화면은 Neutral 450(`#939393`), 채움 카드와 DataGrid 필터 행은 Neutral 500(`#888888`), 다크는 Neutral 550(`#797979`)입니다. 이전 기본값은 `--control-border`(라이트 `#B7B7B7`, 다크 `#6B6B6B`)였습니다. `--button-border`와 `--field-border`는 서로 영향을 주지 않으므로, 한쪽만 바꾸면 다른 쪽은 기본값을 유지합니다. 이전 테두리가 필요하거나 `--control-border`로 버튼 테두리를 바꾸던 앱은 해당 버튼에 다음과 같이 지정합니다.
 

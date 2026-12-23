@@ -13,7 +13,7 @@ export function APIReference() {
         label="Tooltip 속성"
         contracts="Tooltip"
         rows={[
-          ["content", "필수", "트리거를 설명할 내용을 지정합니다."],
+          ["content", "필수", "트리거를 설명할 내용을 지정합니다. 트리거의 접근 가능한 설명으로 연결하며, 트리거의 aria-label과 같은 문자열이면 이름과 중복되지 않도록 연결하지 않습니다."],
           ["children", "필수", "aria-describedby를 전달할 수 있는 트리거 요소 하나입니다. 키보드로 접근할 수 있는 요소를 사용합니다."],
           ["enterDelay / leaveDelay", "0", "포인터 진입 시 열기와 포인터 또는 포커스 이탈 시 닫기를 지연하는 밀리초입니다. 포커스로 열 때는 즉시 표시합니다. Escape나 클릭으로 닫을 때는 즉시 숨깁니다."],
           ["id", "undefined", "트리거를 감싼 span의 id입니다. data-* 속성도 같은 요소에 전달합니다. 트리거의 id는 트리거에 직접 지정합니다."],

@@ -6,7 +6,7 @@ import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useLinkElement } from "../../shared/use-link-element";
 import { DecorativeRing } from "../spinner/SpinnerRing";
 
-export type ButtonVariant = "default" | "outline" | "ghost";
+export type ButtonVariant = "default" | "soft" | "outline" | "ghost";
 export type ButtonColor = "primary" | "secondary" | "danger";
 export type ButtonSize = Size;
 
@@ -15,9 +15,10 @@ export type ButtonSize = Size;
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   /**
-   * 강조 강도를 정합니다. default는 채운 버튼, outline은 테두리 버튼, ghost는
-   * 테두리 없는 버튼입니다. outline과 ghost는 호버와 눌림에서 color 계열의
-   * 옅은 배경을 표시하며 ghost가 더 은은합니다.
+   * 강조 강도를 정합니다. default는 채운 버튼, soft는 옅은 배경 버튼, outline은
+   * 테두리 버튼, ghost는 테두리 없는 버튼입니다. soft는 호버와 눌림에서 배경이
+   * 단계적으로 진해집니다. outline과 ghost는 호버와 눌림에서만 color 계열의 옅은
+   * 배경을 표시하며 ghost가 더 은은합니다.
    * @defaultValue 'default'
    */
   variant?: ButtonVariant;
@@ -48,13 +49,14 @@ export interface ButtonProps
   fullWidth?: boolean;
   /**
    * 아이콘을 정사각형 버튼에 표시합니다. aria-label 또는 aria-labelledby로
-   * 동작의 이름을 지정합니다.
+   * 동작의 이름을 지정합니다. 새로 작성할 때는 이름이 필수인 IconButton을 먼저
+   * 사용합니다.
    * @defaultValue false
    */
   iconOnly?: boolean;
   /**
-   * 스피너를 표시하고 버튼을 비활성화하며 aria-busy를 true로 설정합니다. 기존
-   * 레이블은 너비를 유지합니다.
+   * 스피너를 가운데 표시하고 버튼을 비활성화하며 aria-busy를 true로 설정합니다.
+   * 아이콘과 문구 사이의 간격을 포함한 원래 크기를 유지합니다.
    * @defaultValue false
    */
   loading?: boolean;
@@ -71,6 +73,7 @@ const buttonClasses = cva("idsControl idsButton-root", {
   variants: {
     variant: {
       default: "idsButton-default",
+      soft: "idsButton-soft",
       outline: "idsButton-outline",
       ghost: "idsButton-ghost",
     },
@@ -191,7 +194,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   }
 );
 
-export interface ButtonLinkProps
+interface ButtonLinkBaseProps
   extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   /**
    * 강조 강도를 정합니다. 값은 Button과 같습니다.
@@ -223,7 +226,8 @@ export interface ButtonLinkProps
   /**
    * 앱의 라우터가 제공하는 링크 요소입니다. 주소는 이 요소에 지정하고, 내용은
    * ButtonLink의 children으로 넣습니다. 이 요소는 전달받은 className, 이벤트와
-   * ref를 실제 a 요소에 연결해야 합니다. 생략하면 href로 a 요소를 만듭니다.
+   * ref를 실제 a 요소에 연결해야 합니다. 생략하면 href로 a 요소를 만들므로 둘 중
+   * 하나는 반드시 지정합니다.
    * @defaultValue undefined
    * @example
    * ```tsx
@@ -234,6 +238,10 @@ export interface ButtonLinkProps
    */
   render?: React.ReactElement;
 }
+
+/** An anchor without a destination is neither a link nor focusable, so one is required. */
+export type ButtonLinkProps = ButtonLinkBaseProps &
+  ({ href: string } | { render: React.ReactElement });
 
 /**
  * A link that looks like a Button. It navigates like any anchor, so it has no

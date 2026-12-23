@@ -31,7 +31,7 @@ export const buttonPlaygroundDefaults: ButtonPlaygroundValues = {
 };
 
 export const buttonPlaygroundControls: readonly PlaygroundControl<ButtonPlaygroundValues>[] = [
-  { name: "variant", options: [{ value: "default" }, { value: "outline" }, { value: "ghost" }] },
+  { name: "variant", options: [{ value: "default" }, { value: "soft" }, { value: "outline" }, { value: "ghost" }] },
   { name: "color", options: [{ value: "primary" }, { value: "secondary" }, { value: "danger" }] },
   { name: "size", options: [{ value: "sm" }, { value: "md" }, { value: "lg" }] },
   { name: "disabled" },

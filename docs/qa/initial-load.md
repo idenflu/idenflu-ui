@@ -88,6 +88,14 @@ npm --prefix packages/react run build
 UPDATE_BUNDLE_SIZE=1 node --test packages/react/tests/tree-shaking.test.mjs
 ```
 
+### 표의 세로선과 soft 버튼
+
+Table과 DataGrid의 열 구분선·좌우 외곽선, 버튼의 soft 외형과 로딩 중 크기 유지를
+추가했습니다. Node.js 24.11.1에서 같은 표본으로 측정한 CSS gzip 크기는
+36,667 B에서 37,245 B로 578 B 늘었습니다. 앞서 누적된 433 B를 포함해 CSS
+기준을 36,234 B에서 37,245 B로 갱신했습니다. 허용 증가량은 1,000 B로 유지하고
+JS와 글꼴 기준도 유지했습니다.
+
 ### Select 옵션과 선택값 렌더링
 
 macOS의 Node.js 26.9.0에서 `613928b`와 같은 조건으로 비교했습니다.

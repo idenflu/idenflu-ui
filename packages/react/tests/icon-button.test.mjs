@@ -142,17 +142,73 @@ test('IconButton merges custom tooltip descriptions, updates its label and can o
   } finally { await f.dispose(); }
 });
 
+test('IconButton shows its label with the tooltip shorthand without repeating it as a description', async () => {
+  const f = fixture();
+  try {
+    const render = props => h('div', null,
+      h('p', { id: 'action-help' }, '사용자 설명'),
+      h(IconButton, { label: '삭제', tooltipPlacement: 'left', ...props }, icon()));
+    const state = () => {
+      const button = f.container.querySelector('button');
+      return [button.getAttribute('aria-label'), f.container.querySelector('[role=tooltip]')?.textContent, button.getAttribute('aria-describedby')];
+    };
+    await f.render(render({ tooltip: true }));
+    assert.deepEqual(state(), ['삭제', '삭제', null]);
+    assert.equal(f.container.querySelector('.idsTooltip-root').dataset.placement, 'left');
+    await f.render(render({ tooltip: true, label: '선택 삭제' }));
+    assert.deepEqual(state(), ['선택 삭제', '선택 삭제', null]);
+    // Writing the same text out is no different, and other descriptions stay.
+    await f.render(render({ tooltip: '삭제', 'aria-describedby': 'action-help' }));
+    assert.deepEqual(state(), ['삭제', '삭제', 'action-help']);
+    await f.render(render({ tooltip: '선택한 파일 삭제' }));
+    assert.deepEqual(tooltipText(f.container, f.container.querySelector('button')), ['선택한 파일 삭제']);
+    for (const tooltip of [undefined, false, null]) {
+      await f.render(render({ tooltip }));
+      assert.deepEqual(state(), ['삭제', undefined, null]);
+      assert.equal(f.container.querySelector('.idsTooltip-root'), null);
+    }
+  } finally { await f.dispose(); }
+});
+
+test('the tooltip shorthand opens on hover after its delay, on focus at once, and closes on Escape', async context => {
+  const f = fixture();
+  try {
+    await f.render(h(IconButton, { label: '삭제', tooltip: true, tooltipEnterDelay: 500, tooltipLeaveDelay: 300 }, icon()));
+    context.mock.timers.enable({ apis: ['setTimeout'] });
+    const button = f.container.querySelector('button'), wrapper = f.container.querySelector('.idsTooltip-root');
+    const isOpen = () => wrapper.classList.contains('idsTooltip-open');
+    const pointer = type => act(async () => button.dispatchEvent(new MouseEvent(type, { bubbles: true, relatedTarget: document.body })));
+    const wait = ms => act(async () => context.mock.timers.tick(ms));
+    await pointer('mouseover');
+    await wait(499);
+    assert.equal(isOpen(), false);
+    await wait(1);
+    assert.equal(isOpen(), true);
+    await pointer('mouseout');
+    await wait(299);
+    assert.equal(isOpen(), true);
+    await wait(1);
+    assert.equal(isOpen(), false);
+    await act(async () => button.focus());
+    assert.equal(isOpen(), true);
+    await act(async () => button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
+    assert.equal(isOpen(), false);
+    assert.equal(document.activeElement, button);
+  } finally { context.mock.timers.reset(); await f.dispose(); }
+});
+
 test('IconButton default names and custom or omitted tooltips are present in server markup', () => {
   const markup = renderToString(h('div', null,
     h(IconButton, { label: '설정' }, icon()),
     h(IconButton, { label: '다운로드', tooltip: h('strong', null, '파일 받기') }, icon()),
     h(IconButton, { label: '닫기', tooltip: false }, icon()),
+    h(IconButton, { label: '삭제', tooltip: true }, icon()),
   ));
   const container = document.createElement('div');
   container.innerHTML = markup;
   const buttons = [...container.querySelectorAll('button')];
-  assert.deepEqual(buttons.map(button => button.getAttribute('aria-label')), ['설정', '다운로드', '닫기']);
-  assert.deepEqual(buttons.map(button => button.type), ['button', 'button', 'button']);
-  assert.deepEqual([...container.querySelectorAll('[role=tooltip]')].map(element => element.textContent), ['파일 받기']);
+  assert.deepEqual(buttons.map(button => button.getAttribute('aria-label')), ['설정', '다운로드', '닫기', '삭제']);
+  assert.deepEqual(buttons.map(button => button.type), ['button', 'button', 'button', 'button']);
+  assert.deepEqual([...container.querySelectorAll('[role=tooltip]')].map(element => element.textContent), ['파일 받기', '삭제']);
   for (const button of buttons) assert.ok(button.querySelector('[data-icon]').closest('[aria-hidden="true"]'));
 });

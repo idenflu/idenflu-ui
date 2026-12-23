@@ -29,11 +29,12 @@ export interface IconButtonProps
    */
   color?: ButtonProps["color"];
   /**
-   * 툴팁에 표시할 내용입니다. 생략하거나 false를 지정하면 툴팁을 표시하지
-   * 않습니다.
+   * 툴팁에 표시할 내용입니다. 값 없이 tooltip만 쓰거나 true를 지정하면 label을
+   * 표시합니다. label과 다른 내용은 버튼의 접근 가능한 설명으로도 연결합니다.
+   * 생략하거나 false, null을 지정하면 툴팁을 표시하지 않습니다.
    * @defaultValue undefined
    */
-  tooltip?: React.ReactNode | false;
+  tooltip?: React.ReactNode;
   /**
    * 툴팁을 표시할 버튼의 방향입니다. 공간이 부족하면 반대쪽에 표시합니다.
    * @defaultValue 'top'
@@ -86,10 +87,10 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
         </span>
       </Button>
     );
-    if (typeof tooltip === "boolean" || tooltip == null) return button;
+    if (tooltip === false || tooltip == null) return button;
     return (
       <Tooltip
-        content={tooltip}
+        content={tooltip === true ? label : tooltip}
         placement={tooltipPlacement}
         enterDelay={tooltipEnterDelay}
         leaveDelay={tooltipLeaveDelay}

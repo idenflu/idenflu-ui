@@ -221,9 +221,19 @@
 <Select label="팀" options={options} className="team-field" classNames={{ trigger: 'team-trigger' }} />
 ```
 
+### 아이콘 버튼
+
+아이콘만 있는 동작에는 `IconButton`을 사용합니다. `label`에 동작 이름을 적고 `tooltip`을 붙이면 같은 이름이 툴팁에 표시됩니다. 다른 안내가 필요하면 `tooltip="새 창에서 열기"`처럼 문구를 지정합니다.
+
+```tsx
+<IconButton label="새 프로젝트" tooltip variant="soft" color="primary">
+  <Icon name="plus" />
+</IconButton>
+```
+
 ### 링크
 
-다른 화면으로 이동하는 버튼은 `ButtonLink`, 메뉴 항목은 `DropdownMenuLink`를 사용합니다. 모양은 `Button`과 `DropdownMenuItem`과 같고 실제 `a` 요소이므로 새 탭에서 열기, 가운데 클릭, 주소 복사가 브라우저의 링크처럼 동작합니다. 라우터의 링크 요소는 `render`에 넘기고 주소는 그 요소에 지정합니다.
+다른 화면으로 이동하는 버튼은 `ButtonLink`, 메뉴 항목은 `DropdownMenuLink`를 사용합니다. 모양은 `Button`과 `DropdownMenuItem`과 같고 실제 `a` 요소이므로 새 탭에서 열기, 가운데 클릭, 주소 복사가 브라우저의 링크처럼 동작합니다. `ButtonLink`에는 `href` 또는 `render`가 필수입니다. 라우터의 링크 요소는 `render`에 넘기고 주소는 그 요소에 지정합니다.
 
 ```tsx
 <ButtonLink href="/projects/new">새 프로젝트</ButtonLink>

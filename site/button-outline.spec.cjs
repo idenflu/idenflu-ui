@@ -65,15 +65,15 @@ test('variant and color combinations stay readable side by side at 390px',{tag:'
   await page.goto('/index.html#/components/buttons?section=button-appearance-title');
   const table=page.getByRole('table',{name:'Button variant와 color 조합',exact:true});
   await expect(table.getByRole('columnheader')).toHaveText(['variant','primary','secondary','danger']);
-  await expect(table.getByRole('rowheader')).toHaveText(['default','outline','ghost']);
-  for(const variant of ['default','outline','ghost']) {
+  await expect(table.getByRole('rowheader')).toHaveText(['default','soft','outline','ghost']);
+  for(const variant of ['default','soft','outline','ghost']) {
     await expect(table.locator(`tr[data-button-variant="${variant}"]`).getByRole('button')).toHaveText(['저장','취소','삭제']);
   }
   const boxes=await table.getByRole('button').evaluateAll(buttons=>buttons.map(button=>{
     const box=button.getBoundingClientRect();
     return {left:box.left,right:box.right,top:box.top,bottom:box.bottom,clipped:button.scrollWidth>button.clientWidth};
   }));
-  expect(boxes).toHaveLength(9);
+  expect(boxes).toHaveLength(12);
   for(const [index,box] of boxes.entries()) {
     expect(box.clipped,`button ${index}`).toBe(false);
     expect(box.left).toBeGreaterThanOrEqual(0);

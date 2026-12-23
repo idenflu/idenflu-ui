@@ -444,9 +444,13 @@
 :where([data-theme="dark"]) .idsButton-danger:where(.idsButton-default).site-state-preview-pressed {
   --text-on-color: var(--color-white);
 }
+.idsButton-soft.site-state-preview-hover,
 .idsButton-outline.site-state-preview-hover {
+  --_button-hover-ink: 65%;
   background: var(--_button-tint-hover);
 }
+.idsButton-soft.site-state-preview-pressed,
+.idsButton-soft.site-state-preview-pressed:hover,
 .idsButton-outline.site-state-preview-pressed,
 .idsButton-outline.site-state-preview-pressed:hover {
   background: var(--_button-tint-pressed);

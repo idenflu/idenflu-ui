@@ -25,7 +25,10 @@ const tooltipClasses = cva("idsTooltip-root", {
 });
 
 export interface TooltipProps {
-  /** 트리거를 설명하는 내용입니다. 트리거의 접근 가능한 설명으로 연결합니다. */
+  /**
+   * 트리거를 설명하는 내용입니다. 트리거의 접근 가능한 설명으로 연결합니다.
+   * 트리거의 aria-label과 같은 문자열이면 이름과 중복되므로 연결하지 않습니다.
+   */
   content: React.ReactNode;
   /**
    * 툴팁을 표시할 트리거의 방향입니다. 그쪽 공간이 부족하고 반대쪽이 더 넓으면
@@ -64,7 +67,10 @@ export interface TooltipProps {
    * 툴팁을 표시할 요소 하나입니다. 키보드로 접근할 수 있고 aria-describedby를
    * 받을 수 있어야 합니다.
    */
-  children: React.ReactElement<{ "aria-describedby"?: string }>;
+  children: React.ReactElement<{
+    "aria-describedby"?: string;
+    "aria-label"?: string;
+  }>;
   /**
    * 트리거를 감싼 바깥 요소의 id입니다. data-* 속성도 같은 요소에 전달합니다.
    * @defaultValue undefined
@@ -72,7 +78,10 @@ export interface TooltipProps {
   id?: string;
 }
 
-/** Tooltip content is exposed as the trigger's accessible description. ref is the wrapper span. */
+/**
+ * Tooltip content is exposed as the trigger's accessible description, unless it
+ * only repeats the trigger's aria-label. ref is the wrapper span.
+ */
 export const Tooltip = React.forwardRef<
   HTMLSpanElement,
   TooltipProps
@@ -202,6 +211,8 @@ export const Tooltip = React.forwardRef<
   const hasVisibleFocus = () =>
     Boolean(wrap.current?.querySelector(":focus-visible"));
   const existing = children.props["aria-describedby"];
+  const repeatsName =
+    typeof content === "string" && content === children.props["aria-label"];
   return (
     <span
       {...dataAttributes(props)}
@@ -237,7 +248,9 @@ export const Tooltip = React.forwardRef<
       }}
     >
       {React.cloneElement(children, {
-        "aria-describedby": [existing, contentId].filter(Boolean).join(" "),
+        "aria-describedby": repeatsName
+          ? existing
+          : [existing, contentId].filter(Boolean).join(" "),
       })}
       <span ref={bubble} id={contentId} role="tooltip" className="idsTooltip-content">
         {content}

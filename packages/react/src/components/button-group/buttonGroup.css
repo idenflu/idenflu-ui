@@ -69,6 +69,11 @@
     background: var(--surface-raised);
     color: var(--_button-text);
 
+    /* The group border and dividers replace the edge of an outline button. */
+    &:where(.idsButton-outline) {
+      box-shadow: none;
+    }
+
     @media (hover: hover) and (pointer: fine) {
       &:hover:not(:disabled) {
         background: var(--control-bg-hover);

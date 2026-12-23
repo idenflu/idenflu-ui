@@ -30,7 +30,7 @@ const fixture = `
     return h('main', null,
       h('h1', null, '패키지 접근성 표본'),
       section('동작',
-        h(C.Button, null, '저장'), h(C.Button, {variant:'outline'}, '취소'), h(C.Button, {variant:'ghost', color:'danger'}, '삭제'),
+        h(C.Button, null, '저장'), h(C.Button, {variant:'outline'}, '취소'), h(C.Button, {variant:'soft'}, '새 프로젝트'), h(C.Button, {variant:'ghost', color:'danger'}, '삭제'),
         h(C.Button, {disabled:true}, '비활성'), h(C.Button, {loading:true}, '저장 중'),
         h(C.IconButton, {label:'추가'}, h(C.Icon, {name:'plus'})),
         h(C.ButtonGroup, {'aria-label':'파일 작업'}, h(C.Button, {variant:'outline'}, '열기'), h(C.Button, {variant:'outline'}, '내보내기')),

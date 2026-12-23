@@ -26,7 +26,7 @@ const look = (locator, names = styles) => locator.evaluate((element, list) => {
 
 test('a link button has the size, color, hover, press and focus of a button', async ({ page }) => {
   await mountPackage(page, `
-    const kinds = ['default', 'outline', 'ghost'].flatMap(variant => ['primary', 'secondary', 'danger'].map(color => ({ variant, color })));
+    const kinds = ['default', 'soft', 'outline', 'ghost'].flatMap(variant => ['primary', 'secondary', 'danger'].map(color => ({ variant, color })));
     export default function () {
       return <>
         {kinds.map(kind => <p key={kind.variant + kind.color}><ui.Button {...kind}>저장</ui.Button> <ui.ButtonLink {...kind} href="#a">저장</ui.ButtonLink></p>)}
@@ -39,7 +39,7 @@ test('a link button has the size, color, hover, press and focus of a button', as
   await page.evaluate(() => document.fonts.ready);
   const buttons = page.locator('button'), links = page.locator('a');
   const count = await buttons.count();
-  expect(count).toBe(13);
+  expect(count).toBe(16);
   for (let index = 0; index < count; index++) {
     for (const state of ['rest', 'hover', 'press', 'focus']) {
       const results = [];

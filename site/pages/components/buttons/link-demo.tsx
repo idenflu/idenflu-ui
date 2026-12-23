@@ -64,6 +64,25 @@ export const ButtonLinkDemos = () => {
           copy
         />
       </Box>
+      <Box display="grid" gap={16} minWidth={0}>
+        <h3 className="site-example-title">이동할 곳 지정</h3>
+        <p className="site-caption">
+          href와 render 중 하나는 반드시 지정합니다. 둘 다 없으면 링크 역할과
+          키보드 포커스가 없는 요소가 되므로 타입 검사에서 오류로 알립니다.
+          기존 코드에서 오류가 나면 주소가 준비됐을 때만 링크를 표시하거나,
+          이동하지 않는 동작을 Button으로 바꿉니다.
+        </p>
+        <CodeBlock
+          aria-label="이동할 곳 지정 코드"
+          code={`{/* 주소가 준비됐을 때만 링크를 표시합니다. */}
+{projectUrl && <ButtonLink href={projectUrl}>프로젝트 보기</ButtonLink>}
+
+{/* 이동하지 않고 작업을 실행하면 Button을 사용합니다. */}
+<Button onClick={openProject}>프로젝트 열기</Button>`}
+          language="jsx"
+          copy
+        />
+      </Box>
       <ul>
         <li>저장, 삭제, 창 열기처럼 현재 화면에서 실행하는 동작에는 Button을 사용합니다.</li>
         <li>링크에는 disabled와 loading이 없습니다. 아직 이동할 수 없다면 Button의 disabled를 사용하고 이유를 가까이에 적습니다.</li>

@@ -6,6 +6,7 @@ import {
   Segmented,
   Select,
   TextField,
+  type ButtonVariant,
 } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 
@@ -59,7 +60,7 @@ const specs: Record<ComponentKey, ComponentSpec> = {
     name: "Button",
     defaultLabel: "저장",
     axes: ["size", "variant", "color", "theme"],
-    variants: ["default", "outline", "ghost"],
+    variants: ["default", "soft", "outline", "ghost"],
     states: ["rest", "hover", "pressed", "focus", "disabled", "loading"],
   },
   "button-group": {
@@ -229,7 +230,7 @@ function ComparedComponent({
   return (
     <Button
       size={conditions.size}
-      variant={conditions.variant as "default" | "outline" | "ghost"}
+      variant={conditions.variant as ButtonVariant}
       color={conditions.color}
       className={preview}
       disabled={state === "disabled"}

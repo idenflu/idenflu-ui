@@ -78,8 +78,14 @@
  * show a tint of the same color: --_button-tint-hover, then a stronger
  * --_button-tint-pressed. The pressed label moves to --_button-text-pressed
  * when the stronger tint would drop it below 4.5:1.
+ *
+ * soft keeps a tint at rest. Its steps derive from the same role as the label
+ * instead of the fixed -lightest and -lighter steps, so an app that changes
+ * only --primary or --danger keeps both in one hue. Labels move toward --text
+ * to stay at 4.5:1 on every step.
  */
 .idsButton-primary {
+  --_button-accent: var(--primary);
   --_button-text: var(--button-text, var(--primary));
   --_button-text-pressed: var(
     --button-text-pressed,
@@ -106,6 +112,7 @@
 }
 
 .idsButton-danger {
+  --_button-accent: var(--danger);
   --_button-text: var(--button-text, var(--danger));
   --_button-text-pressed: var(
     --button-text-pressed,
@@ -188,13 +195,89 @@
   }
 }
 
+/*
+ * Soft rests on a paler step of its hover tint. The tint is opaque, so the
+ * label keeps its contrast on cards, selected rows and filled toasts.
+ * In light mode the label starts closer to the accent, then moves toward
+ * --text as the fill deepens. The dark theme keeps one label until pressed.
+ */
+.idsButton-soft {
+  --_button-text: var(
+    --button-text,
+    color-mix(
+      in srgb,
+      var(--_button-accent) var(--_button-ink, var(--_button-hover-ink, 72%)),
+      var(--text)
+    )
+  );
+  --_button-text-pressed: var(
+    --button-text-pressed,
+    var(
+      --button-text,
+      color-mix(in srgb, var(--_button-accent) var(--_button-ink-pressed, 50%), var(--text))
+    )
+  );
+  --_button-tint-hover: var(
+    --button-tint-hover,
+    color-mix(in srgb, var(--_button-accent) 16%, var(--surface-raised))
+  );
+  --_button-tint-pressed: var(
+    --button-tint-pressed,
+    color-mix(in srgb, var(--_button-accent) 24%, var(--surface-raised))
+  );
+
+  :where([data-theme="dark"]) & {
+    /* Keep the accent saturated on dark surfaces. */
+    --_button-tint-hover: var(
+      --button-tint-hover,
+      color-mix(in srgb, var(--_button-accent) 42%, black)
+    );
+    --_button-tint-pressed: var(
+      --button-tint-pressed,
+      color-mix(in srgb, var(--_button-accent) 47%, black)
+    );
+    --_button-level: 80%;
+    --_button-ink: 60%;
+    --_button-ink-pressed: 35%;
+  }
+
+  &.idsButton-secondary {
+    --_button-accent: var(--text-secondary);
+    --_button-tint-hover: var(--button-tint-hover, var(--secondary-hover));
+    --_button-tint-pressed: var(--button-tint-pressed, var(--secondary-pressed));
+  }
+
+  background: color-mix(
+    in srgb,
+    var(--_button-tint-hover) var(--_button-level, 62.5%),
+    var(--surface-raised)
+  );
+  color: var(--_button-text);
+
+  &:disabled {
+    background: color-mix(
+      in srgb,
+      var(--surface-disabled),
+      var(--surface-raised)
+    );
+  }
+}
+
 .idsButton-outline {
   background: transparent;
   box-shadow: inset 0 0 0 1px var(--_button-border);
   color: var(--_button-text);
 
+  &:disabled {
+    box-shadow: inset 0 0 0 1px var(--border-disabled);
+  }
+}
+
+.idsButton-soft,
+.idsButton-outline {
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled) {
+      --_button-hover-ink: 65%;
       background: var(--_button-tint-hover);
     }
   }
@@ -202,10 +285,6 @@
   &:active:not(:disabled) {
     background: var(--_button-tint-pressed);
     color: var(--_button-text-pressed);
-  }
-
-  &:disabled {
-    box-shadow: inset 0 0 0 1px var(--border-disabled);
   }
 }
 
@@ -243,18 +322,30 @@
   padding: 0;
 }
 
+/*
+ * Loading wraps the content in one hidden label. The label lays it out like
+ * the button did, including the gap, so the size stays the same. The spinner
+ * is out of flow, so it never widens a label shorter than itself.
+ */
 .idsButton-loading {
-  display: inline-grid;
-  place-items: center;
-}
-
-.idsButton-loadingLabel,
-.idsButton-spinner {
-  grid-area: 1 / 1;
+  position: relative;
 }
 
 .idsButton-loadingLabel {
+  align-items: inherit;
+  display: flex;
+  flex: 1 1 auto;
+  flex-flow: inherit;
+  gap: inherit;
+  justify-content: inherit;
   opacity: 0;
+}
+
+.idsButton-spinner {
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  translate: -50% -50%;
 }
 
 /*

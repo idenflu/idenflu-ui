@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Box, Button, Checkbox, CodeBlock } from "@idenflu/idf-ui-react";
+import { SaveIcon } from "@idenflu/idf-ui-react/icons";
 
 /** Matches saveButtonCode below so the copied module behaves like this demo. */
 export const ButtonLoadingDemos = () => {
@@ -22,12 +23,14 @@ export const ButtonLoadingDemos = () => {
     <Box display="grid" gap={16} minWidth={0}>
       <h3 className="site-example-title">처리 중 중복 실행 막기</h3>
       <p className="site-caption">
-        키보드로 실행하고 다른 곳으로 이동하지 않으면 성공·실패 뒤에도 버튼에
+        처리 중에도 아이콘과 문구의 간격을 포함한 너비를 유지해 옆의 내용이
+        움직이지 않습니다. 키보드로 실행하고 다른 곳으로 이동하지 않으면 성공·실패 뒤에도 버튼에
         포커스가 남습니다.
       </p>
       <Box display="grid" gap={12} minWidth={0}>
         <Box display="flex" flexWrap="wrap" alignItems="center" gap={12}>
           <Button loading={loading} onClick={save}>
+            <SaveIcon />
             저장하기
           </Button>
           <p role="status" aria-label="저장 상태">
@@ -53,6 +56,7 @@ export const ButtonLoadingDemos = () => {
 
 const saveButtonCode = `import { useState } from 'react';
 import { Box, Button, Checkbox } from '@idenflu/idf-ui-react';
+import { SaveIcon } from '@idenflu/idf-ui-react/icons';
 import '@idenflu/idf-ui-react/styles.css';
 
 export function SaveButtonExample() {
@@ -77,6 +81,7 @@ export function SaveButtonExample() {
     <Box display="grid" gap={12}>
       <Box display="flex" flexWrap="wrap" alignItems="center" gap={12}>
         <Button loading={loading} onClick={save}>
+          <SaveIcon />
           저장하기
         </Button>
         <p role="status" aria-label="저장 상태">

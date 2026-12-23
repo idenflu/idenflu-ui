@@ -103,3 +103,20 @@ test('an inner control that handles Escape keeps the Tooltip open', async () => 
     assert.equal(isOpen(wrapper), true);
   } finally { await f.dispose(); }
 });
+
+test('a Tooltip describes its trigger only when it adds to the name', async () => {
+  const f = fixture();
+  try {
+    const render = (content, props) => h(Tooltip, { content }, h('button', { type: 'button', 'aria-label': '삭제', ...props }));
+    const described = () => f.node.querySelector('button').getAttribute('aria-describedby');
+    const id = () => f.node.querySelector('[role=tooltip]').id;
+    await f.render(render('삭제'));
+    assert.equal(described(), null);
+    await f.render(render('삭제', { 'aria-describedby': 'help' }));
+    assert.equal(described(), 'help');
+    await f.render(render('선택한 파일 삭제', { 'aria-describedby': 'help' }));
+    assert.equal(described(), `help ${id()}`);
+    await f.render(render(h('b', null, '삭제')));
+    assert.equal(described(), id());
+  } finally { await f.dispose(); }
+});

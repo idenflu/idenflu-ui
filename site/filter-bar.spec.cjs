@@ -167,6 +167,34 @@ test('the submitted search keeps the status field one line high and its × apart
   });
 
 // #118: the fields sit in a Grid with container columns, without layout CSS of the example's own.
+// #205: the search button holds an icon and text, and used to lose the gap between them while loading.
+test('the search button keeps its width while loading, so the reset button stays in place',
+  {tag:['@mobile','@theme']}, async ({page}) => {
+    const form = page.locator('#filter-bar-submit').getByRole('search', {name:'프로젝트 검색', exact:true});
+    const search = form.getByRole('button', {name:'검색', exact:true});
+    const reset = form.getByRole('button', {name:'초기화', exact:true});
+    await page.evaluate(() => document.fonts.ready);
+    await search.scrollIntoViewIfNeeded();
+    // Offsets inside the form, so scrolling the page does not count as movement.
+    const boxes = () => form.evaluate(element => {
+      const origin = element.getBoundingClientRect();
+      return [...element.querySelectorAll('button.idsButton-root')].filter(button => /^(검색|초기화)$/.test(button.textContent.trim())).map(button => {
+        const {left, top, width, height} = button.getBoundingClientRect();
+        return [left - origin.left, top - origin.top, width, height].map(value => Math.round(value * 10) / 10);
+      });
+    });
+    const before = await boxes();
+    expect(before).toHaveLength(2);
+    await search.press('Enter');
+    await expect(search).toHaveAttribute('aria-busy', 'true');
+    await expect(search.locator('.idsButton-spinner')).toBeVisible();
+    expect(await boxes()).toEqual(before);
+    await expect(search).toBeEnabled();
+    await expect(search).toBeFocused();
+    expect(await boxes()).toEqual(before);
+    await expect(reset).toBeEnabled();
+  });
+
 test('many fields share one grid whose columns follow the bar width', {tag:['@mobile','@theme']},
   async ({page, isMobile}) => {
     const section = page.locator('#filter-bar-many');

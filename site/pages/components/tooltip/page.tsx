@@ -79,7 +79,7 @@ export function TooltipDemos() {
         description="포인터를 올리거나 포커스한 요소를 짧게 보충 설명할 때 Tooltip을 사용합니다. 설명은 트리거의 접근 가능한 설명으로 연결됩니다."
       >
         <ul>
-          <li>아이콘만 있는 버튼에는 IconButton의 label로 이름을 지정하고, tooltip으로 같은 안내를 함께 표시합니다.</li>
+          <li>아이콘만 있는 버튼에는 IconButton의 label로 이름을 지정하고, 값 없이 tooltip을 추가해 같은 이름을 표시합니다.</li>
           <li>버튼, 링크, 입력처럼 조작할 내용이 필요하면 Popover를 사용합니다. Tooltip 내용에는 키보드로 이동할 수 없습니다.</li>
           <li>필수 설명과 오류 안내는 툴팁에만 두지 않고 필드의 helperText나 error로 화면에 표시합니다.</li>
         </ul>

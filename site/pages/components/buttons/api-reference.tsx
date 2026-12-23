@@ -46,8 +46,8 @@ const buttonProps: readonly (APIPropertyRow | SourceDocumentedRow)[] = [
 
 const buttonLinkProps: readonly APIPropertyRow[] = [
   ["children", "undefined", "링크에 표시할 텍스트나 아이콘입니다. 이동할 곳이 드러나는 이름을 사용합니다."],
-  ["href", "undefined", "이동할 주소입니다. render를 쓸 때는 라우터 링크에 주소를 지정합니다."],
-  ["render", "undefined", "앱의 라우터가 제공하는 링크 요소입니다. 이 요소는 전달받은 className, 이벤트와 ref를 실제 a 요소에 연결해야 합니다. React Router와 Next.js의 Link를 그대로 사용할 수 있습니다."],
+  ["href", "undefined", "이동할 주소입니다. href와 render 중 하나는 반드시 지정합니다. render를 쓸 때는 라우터 링크에 주소를 지정합니다."],
+  ["render", "undefined", "앱의 라우터가 제공하는 링크 요소입니다. href를 생략하면 필수입니다. 이 요소는 전달받은 className, 이벤트와 ref를 실제 a 요소에 연결해야 합니다. React Router와 Next.js의 Link를 그대로 사용할 수 있습니다."],
   ["variant / color / size / fullWidth / iconOnly", "Button과 같음", "모양과 크기는 Button과 같은 값으로 지정합니다. ButtonGroup 안에서도 버튼과 같은 모양으로 표시합니다."],
   ["target", "undefined", "_blank를 지정하면 새 탭에서 엽니다. 화면의 이름이나 aria-label로 새 탭에서 열린다는 것을 알립니다."],
   ["aria-label", "undefined", "아이콘만 표시할 때 링크의 접근 가능한 이름을 지정합니다."],
@@ -61,13 +61,13 @@ const buttonTokens: readonly Row[] = [
     "--button-bg / --button-bg-hover / --button-bg-pressed",
     "CSS 변수",
     "color별 채움색",
-    "default의 기본·호버·눌림 배경입니다. primary는 --primary·--primary-hover·--primary-pressed를 기본값으로 사용하며 다크 테마의 두 상태 토큰은 채움색을 밝게 섞은 값입니다. 세 상태를 함께 지정하세요. 비활성 default는 --surface-disabled 배경을, outline·ghost는 투명한 배경을 유지합니다.",
+    "default의 기본·호버·눌림 배경입니다. primary는 --primary·--primary-hover·--primary-pressed를 기본값으로 사용하며 다크 테마의 두 상태 토큰은 채움색을 밝게 섞은 값입니다. 세 상태를 함께 지정하세요. 비활성 default는 --surface-disabled 배경을, soft는 이보다 옅은 배경을, outline·ghost는 투명한 배경을 유지합니다.",
   ],
   [
     "--button-text",
     "CSS 변수",
     "--text-on-color · color별 글자색",
-    "모든 variant의 레이블 색입니다. default는 --text-on-color(secondary는 --text), outline·ghost는 color의 글자색이 기본값입니다. 채움 버튼 안의 inverse Spinner도 이 색을 따릅니다. 비활성은 모든 variant에서 --text-disabled를 유지합니다.",
+    "모든 variant의 레이블 색입니다. default는 --text-on-color(secondary는 --text), outline·ghost는 color의 글자색, soft는 color를 --text 쪽으로 섞은 색이 기본값입니다. 채움 버튼 안의 inverse Spinner도 이 색을 따릅니다. 비활성은 모든 variant에서 --text-disabled를 유지합니다.",
   ],
   [
     "--button-text-pressed",
@@ -85,7 +85,7 @@ const buttonTokens: readonly Row[] = [
     "--button-tint-hover / --button-tint-pressed",
     "CSS 변수",
     "color별 옅은 배경",
-    "outline의 호버·눌림 배경입니다. ghost는 같은 값을 72% 농도로 표시합니다.",
+    "outline과 soft의 호버·눌림 배경입니다. ghost는 같은 값을 72% 농도로 표시하고, soft는 호버 배경을 --surface-raised와 섞어 기본 배경으로 사용합니다. 생략하면 soft는 --primary·--danger에서 계산하고 secondary에는 --secondary-hover·--secondary-pressed를 사용합니다.",
   ],
   [
     "--control-radius / --focus",
