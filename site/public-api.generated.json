@@ -126,12 +126,28 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "label": {
         "type": "string",
         "optional": false
       },
+      "labelPosition": {
+        "type": "\"left\" | \"top\" | undefined",
+        "optional": true
+      },
       "name": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "onBlur": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onFocus": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
       "onValueChange": {
@@ -236,12 +252,28 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "label": {
         "type": "string",
         "optional": false
       },
+      "labelPosition": {
+        "type": "\"left\" | \"top\" | undefined",
+        "optional": true
+      },
       "name": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "onBlur": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onFocus": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
       "onQueryChange": {
@@ -366,9 +398,17 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "label": {
         "type": "string",
         "optional": false
+      },
+      "labelPosition": {
+        "type": "\"left\" | \"top\" | undefined",
+        "optional": true
       },
       "maxVisibleLabels": {
         "type": "number | undefined",
@@ -380,6 +420,14 @@
       },
       "name": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "onBlur": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onFocus": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
       "onQueryChange": {
@@ -538,6 +586,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "items": {
         "type": "readonly TreeSelectNode[]",
         "optional": false
@@ -546,8 +598,20 @@
         "type": "string",
         "optional": false
       },
+      "labelPosition": {
+        "type": "\"left\" | \"top\" | undefined",
+        "optional": true
+      },
       "name": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "onBlur": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onFocus": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
       "onValueChange": {
@@ -622,6 +686,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "items": {
         "type": "readonly CommandPaletteItem[]",
         "optional": false
@@ -629,6 +697,14 @@
       "label": {
         "type": "string",
         "optional": false
+      },
+      "onBlur": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onFocus": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
       },
       "onQueryChange": {
         "type": "((query: string) => void) | undefined",
@@ -690,6 +766,10 @@
         "type": "React.ReactNode",
         "optional": false
       },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "label": {
         "type": "string",
         "optional": false
@@ -700,6 +780,14 @@
       },
       "min": {
         "type": "number | undefined",
+        "optional": true
+      },
+      "onBlur": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onFocus": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
       "onValueChange": {
@@ -756,12 +844,20 @@
         "type": "string",
         "optional": false
       },
+      "onBlur": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
       "onFilterRemove": {
         "type": "((filter: FilterBarFilter) => void) | undefined",
         "optional": true
       },
       "onFiltersClear": {
         "type": "(() => void) | undefined",
+        "optional": true
+      },
+      "onFocus": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
       "onSubmit": {
@@ -862,6 +958,14 @@
       },
       "name": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "onBlur": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onFocus": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
       "onValueChange": {
@@ -966,6 +1070,10 @@
         "type": "React.ReactNode",
         "optional": false
       },
+      "labelPosition": {
+        "type": "\"left\" | \"top\" | undefined",
+        "optional": true
+      },
       "max": {
         "type": "string | undefined",
         "optional": true
@@ -980,6 +1088,14 @@
       },
       "name": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "onBlur": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onFocus": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
       "onValueChange": {
@@ -1068,6 +1184,10 @@
         "type": "React.ReactNode",
         "optional": false
       },
+      "labelPosition": {
+        "type": "\"left\" | \"top\" | undefined",
+        "optional": true
+      },
       "max": {
         "type": "string | undefined",
         "optional": true
@@ -1082,6 +1202,14 @@
       },
       "name": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "onBlur": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onFocus": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
       "onValueChange": {
@@ -1188,6 +1316,10 @@
         "type": "React.ReactNode",
         "optional": false
       },
+      "labelPosition": {
+        "type": "\"left\" | \"top\" | undefined",
+        "optional": true
+      },
       "max": {
         "type": "string | undefined",
         "optional": true
@@ -1202,6 +1334,14 @@
       },
       "name": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "onBlur": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onFocus": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
       "onValueChange": {
@@ -1290,6 +1430,10 @@
         "type": "React.ReactNode",
         "optional": false
       },
+      "labelPosition": {
+        "type": "\"left\" | \"top\" | undefined",
+        "optional": true
+      },
       "max": {
         "type": "string | undefined",
         "optional": true
@@ -1304,6 +1448,14 @@
       },
       "name": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "onBlur": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onFocus": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
       "onValueChange": {
@@ -1400,6 +1552,10 @@
         "type": "React.ReactNode",
         "optional": false
       },
+      "labelPosition": {
+        "type": "\"left\" | \"top\" | undefined",
+        "optional": true
+      },
       "max": {
         "type": "string | undefined",
         "optional": true
@@ -1414,6 +1570,14 @@
       },
       "name": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "onBlur": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onFocus": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
       "onValueChange": {
@@ -1473,6 +1637,14 @@
       "columns": {
         "type": "readonly DataGridColumn<T>[]",
         "optional": false
+      },
+      "columnWidths": {
+        "type": "Readonly<Record<string, number>> | undefined",
+        "optional": true
+      },
+      "defaultColumnWidths": {
+        "type": "Readonly<Record<string, number>> | undefined",
+        "optional": true
       },
       "defaultDensity": {
         "type": "\"compact\" | \"default\" | undefined",
@@ -1554,6 +1726,14 @@
         "type": "((row: T) => string) | undefined",
         "optional": true
       },
+      "hiddenColumnIds": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "isRowSelectable": {
         "type": "((row: T) => boolean) | undefined",
         "optional": true
@@ -1570,8 +1750,16 @@
         "type": "number | string | undefined",
         "optional": true
       },
+      "onBlur": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
       "onCellEdit": {
         "type": "((change: DataGridCellEdit<T>) => void) | undefined",
+        "optional": true
+      },
+      "onColumnWidthsChange": {
+        "type": "((widths: Record<string, number>) => void) | undefined",
         "optional": true
       },
       "onDensityChange": {
@@ -1580,6 +1768,14 @@
       },
       "onFiltersChange": {
         "type": "((filters: DataGridFilters) => void) | undefined",
+        "optional": true
+      },
+      "onFocus": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onHiddenColumnIdsChange": {
+        "type": "((ids: string[]) => void) | undefined",
         "optional": true
       },
       "onPageChange": {
@@ -1724,6 +1920,14 @@
         "type": "\"number\" | \"text\" | undefined",
         "optional": true
       },
+      "exportable": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "exportAccessor": {
+        "type": "((row: T) => null | number | string | undefined) | undefined",
+        "optional": true
+      },
       "filter": {
         "type": "\"multi-select\" | \"number\" | \"select\" | \"text\" | undefined",
         "optional": true
@@ -1846,6 +2050,10 @@
         "type": "(item: T, index: number) => React.Key",
         "optional": false
       },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "initialItems": {
         "type": "readonly T[] | undefined",
         "optional": true
@@ -1857,6 +2065,14 @@
       "matches": {
         "type": "(item: T, query: string) => boolean",
         "optional": false
+      },
+      "onBlur": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onFocus": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
       },
       "onQueryChange": {
         "type": "((query: string) => void) | undefined",
@@ -2000,6 +2216,56 @@
     "Box": {
       "as": {
         "type": "\"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"object\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | undefined",
+        "optional": true
+      }
+    },
+    "ButtonLink": {
+      "aria-label": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "children": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "color": {
+        "type": "ButtonColor | undefined",
+        "optional": true
+      },
+      "fullWidth": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "href": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "iconOnly": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "onClick": {
+        "type": "React.MouseEventHandler<HTMLAnchorElement> | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLAnchorElement> | undefined",
+        "optional": true
+      },
+      "render": {
+        "type": "React.ReactElement<unknown, React.JSXElementConstructor<any> | string> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      },
+      "target": {
+        "type": "React.HTMLAttributeAnchorTarget | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "ButtonVariant | undefined",
         "optional": true
       }
     },
@@ -2460,6 +2726,10 @@
         "type": "CodeBlockHighlight | undefined",
         "optional": true
       },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "indentSize": {
         "type": "number | undefined",
         "optional": true
@@ -2470,6 +2740,14 @@
       },
       "maxHeight": {
         "type": "number | string | undefined",
+        "optional": true
+      },
+      "onBlur": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onFocus": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
       "ref": {
@@ -2628,6 +2906,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "label": {
         "type": "string | undefined",
         "optional": true
@@ -2637,8 +2919,8 @@
         "optional": true
       },
       "onSelect": {
-        "type": "(value: string) => void",
-        "optional": false
+        "type": "((value: string) => void) | undefined",
+        "optional": true
       },
       "open": {
         "type": "boolean | undefined",
@@ -2678,6 +2960,10 @@
         "type": "React.ReactNode",
         "optional": true
       },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "ref": {
         "type": "React.Ref<HTMLButtonElement> | undefined",
         "optional": true
@@ -2685,6 +2971,36 @@
       "value": {
         "type": "string",
         "optional": false
+      }
+    },
+    "DropdownMenuLink": {
+      "children": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "href": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "icon": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "onClick": {
+        "type": "React.MouseEventHandler<HTMLAnchorElement> | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLAnchorElement> | undefined",
+        "optional": true
+      },
+      "render": {
+        "type": "React.ReactElement<unknown, React.JSXElementConstructor<any> | string> | undefined",
+        "optional": true
+      },
+      "target": {
+        "type": "React.HTMLAttributeAnchorTarget | undefined",
+        "optional": true
       }
     },
     "FileUpload": {
@@ -2838,6 +3154,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "label": {
         "type": "string | undefined",
         "optional": true
@@ -2946,6 +3266,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "label": {
         "type": "string",
         "optional": false
@@ -2960,6 +3284,14 @@
       },
       "name": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "onBlur": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onFocus": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
       "onValueChange": {
@@ -3216,12 +3548,28 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "label": {
         "type": "React.ReactNode",
         "optional": false
       },
+      "labelPosition": {
+        "type": "\"left\" | \"top\" | undefined",
+        "optional": true
+      },
       "name": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "onBlur": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onFocus": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
       "onValueChange": {
@@ -3294,12 +3642,28 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "label": {
         "type": "React.ReactNode",
         "optional": false
       },
+      "labelPosition": {
+        "type": "\"left\" | \"top\" | undefined",
+        "optional": true
+      },
       "name": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "onBlur": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onFocus": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
       "onValueChange": {
@@ -3410,12 +3774,24 @@
         "type": "Property.Height<number | string> | undefined",
         "optional": true
       },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "index": {
         "type": "number | undefined",
         "optional": true
       },
       "label": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "onBlur": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onFocus": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
       "onIndexChange": {
@@ -3822,6 +4198,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "items": {
         "type": "readonly TabOption[]",
         "optional": false
@@ -3830,8 +4210,16 @@
         "type": "string",
         "optional": false
       },
+      "onBlur": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
       "onClose": {
         "type": "((value: string) => void) | undefined",
+        "optional": true
+      },
+      "onFocus": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
       "onValueChange": {
@@ -3958,7 +4346,7 @@
         "type": "\"left\" | \"top\" | undefined",
         "optional": true,
         "source": "package",
-        "description": "라벨을 입력 위(top) 또는 왼쪽(left)에 둡니다. hideLabel을 지정하면 위쪽 배치를 사용해 라벨 열을 없앱니다.",
+        "description": "라벨을 입력 위(top) 또는 왼쪽(left)에 둡니다. 화면 너비가 600px 이하이거나 hideLabel을 지정하면 위쪽 배치를 사용합니다. 왼쪽 라벨의 너비는 --field-label-width로 맞춥니다.",
         "defaultValue": "'top'"
       },
       "name": {
@@ -4109,6 +4497,13 @@
         "optional": false,
         "source": "package",
         "description": "입력의 레이블입니다. 문자열이나 React 노드를 전달합니다."
+      },
+      "labelPosition": {
+        "type": "\"left\" | \"top\" | undefined",
+        "optional": true,
+        "source": "package",
+        "description": "라벨을 입력 위(top) 또는 왼쪽(left)에 둡니다. 화면 너비가 600px 이하이거나 hideLabel을 지정하면 위쪽 배치를 사용합니다. 왼쪽 라벨의 너비는 --field-label-width로 맞춥니다.",
+        "defaultValue": "'top'"
       },
       "maxLength": {
         "type": "number | undefined",
@@ -4294,6 +4689,10 @@
         "type": "number | undefined",
         "optional": true
       },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "leaveDelay": {
         "type": "number | undefined",
         "optional": true
@@ -4315,6 +4714,40 @@
         "optional": true
       }
     },
+    "EmptyState": {
+      "actions": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "description": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "icon": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      },
+      "title": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "titleAs": {
+        "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"p\" | undefined",
+        "optional": true
+      }
+    },
     "Tree": {
       "className": {
         "type": "string | undefined",
@@ -4332,6 +4765,14 @@
         "type": "readonly string[] | undefined",
         "optional": true
       },
+      "expandToCurrent": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "items": {
         "type": "readonly TreeNode[]",
         "optional": false
@@ -4344,8 +4785,16 @@
         "type": "string | undefined",
         "optional": true
       },
+      "onBlur": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
       "onExpandedChange": {
         "type": "((values: string[]) => void) | undefined",
+        "optional": true
+      },
+      "onFocus": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
       "onValueChange": {
