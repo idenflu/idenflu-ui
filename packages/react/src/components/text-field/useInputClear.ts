@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ChangeEvent, InputHTMLAttributes, RefObject } from "react";
+import { onFormReset } from "../../shared/form-reset";
 
 type ClearableInputProps = Pick<
   InputHTMLAttributes<HTMLInputElement>,
@@ -33,17 +34,7 @@ export const useInputClear = (
 
     const owningForm = inputRef.current?.form;
     if (!owningForm) return;
-    let active = true;
-    const onReset = (event: Event) => {
-      queueMicrotask(() => {
-        if (active && !event.defaultPrevented) syncValue();
-      });
-    };
-    owningForm.addEventListener("reset", onReset);
-    return () => {
-      active = false;
-      owningForm.removeEventListener("reset", onReset);
-    };
+    return onFormReset(owningForm, syncValue);
   }, [inputRef, enabled, defaultValue, form]);
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
