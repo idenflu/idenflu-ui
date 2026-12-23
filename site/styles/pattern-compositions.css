@@ -1,0 +1,343 @@
+/* Layout comparison on Patterns Overview. See pages/patterns/overview/composition-section.tsx. */
+.composition-card {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  /* Closing the full screen view brings the card back below the sticky header. */
+  scroll-margin-top: var(--docs-anchor-offset);
+  scroll-margin-bottom: var(--space-06);
+}
+.composition-card-body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--space-03);
+  min-width: 0;
+  padding: var(--space-05);
+  overflow-wrap: anywhere;
+}
+.composition-card-layout {
+  margin: var(--space-01) 0 0;
+  color: var(--text-secondary);
+}
+.composition-card-action {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-02);
+  margin: 0;
+
+  & .idsIcon-root {
+    flex: none;
+    height: var(--line-height-body);
+    color: var(--primary);
+  }
+}
+.composition-card-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-02);
+}
+
+/* The schematic: named regions with a few shapes that hint at their contents. */
+.composition-diagram {
+  display: grid;
+  gap: var(--space-02);
+  height: 208px;
+  padding: var(--space-04);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.composition-block {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-01);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-01) var(--space-02) var(--space-02);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+
+  /* The open Drawer lies over the end of the list. */
+  &[data-area="drawer"] {
+    position: relative;
+    margin-inline-start: calc(-1 * var(--space-06));
+    box-shadow: var(--shadow-dialog);
+  }
+
+  &[data-kind="actions"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: var(--space-01);
+  }
+}
+.composition-block-label {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.composition-shapes {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+
+  & > i {
+    display: block;
+    height: 6px;
+    background: var(--surface-pressed);
+  }
+
+  [data-kind="rows"] > & > i:first-child {
+    background: var(--border);
+  }
+
+  [data-kind="picked"] > & > i {
+    height: 10px;
+
+    &:nth-child(2) {
+      background: var(--surface-selected);
+      box-shadow: inset 2px 0 var(--primary);
+    }
+  }
+
+  [data-kind="detail"] > & {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+
+    & > i:first-child {
+      grid-column: 1 / -1;
+      width: 60%;
+      height: 10px;
+      background: var(--border);
+    }
+
+    & > i:last-child {
+      grid-column: 1 / -1;
+      height: 32px;
+    }
+  }
+
+  [data-kind="tree"] > & > i {
+    margin-inline-start: var(--space-03);
+
+    &:is(:first-child, :nth-child(4)) {
+      margin-inline-start: 0;
+    }
+
+    &:nth-child(3) {
+      height: 10px;
+      background: var(--surface-selected);
+      box-shadow: inset 2px 0 var(--primary);
+    }
+  }
+
+  [data-kind="tabs"] > & {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    & > i {
+      height: 10px;
+    }
+
+    & > i:nth-child(2) {
+      background: var(--surface-selected);
+      box-shadow: inset 0 -2px var(--primary);
+    }
+
+    /* Result rows under the tabs. */
+    &::after {
+      content: "";
+      grid-column: 1 / -1;
+      height: 42px;
+      background: repeating-linear-gradient(var(--surface-pressed) 0 6px, transparent 6px 12px);
+    }
+  }
+
+  :is([data-kind="fields"], [data-kind="actions"]) > & {
+    display: flex;
+  }
+
+  :is([data-kind="fields"], [data-kind="form"]) > & > i {
+    height: 14px;
+    border: 1px solid var(--border);
+    background: transparent;
+  }
+
+  [data-kind="fields"] > & > i {
+    flex: 1;
+  }
+
+  [data-kind="form"] > & {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-area="drawer"] > & {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-kind="actions"] > & > i {
+    width: 32px;
+    height: 14px;
+    border: 1px solid var(--border);
+    background: transparent;
+  }
+
+  /* The primary button: search, or save. */
+  :is([data-area="filter"], [data-kind="actions"]) > & > i:last-child {
+    flex: 0 0 32px;
+    border-color: transparent;
+    background: var(--primary);
+  }
+
+  [data-kind="cards"] > & {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    align-content: stretch;
+
+    & > i {
+      height: auto;
+      border: 1px solid var(--border);
+      border-block-start: 3px solid var(--success);
+      background: transparent;
+    }
+
+    & > i:nth-child(3) {
+      border-block-start-color: var(--warning);
+    }
+
+    & > i:nth-child(5) {
+      border-block-start-color: var(--danger);
+    }
+  }
+
+  [data-kind="metrics"] > & {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    & > i {
+      height: 14px;
+    }
+  }
+
+  [data-kind="chart"] > & {
+    display: flex;
+    align-items: flex-end;
+
+    & > i {
+      flex: 1;
+      height: 45%;
+      background: var(--info);
+    }
+
+    & > i:nth-child(3n) {
+      height: 90%;
+    }
+
+    & > i:nth-child(3n + 2) {
+      height: 65%;
+    }
+  }
+
+  [data-kind="total"] > & > i:last-child {
+    height: 14px;
+    background: var(--primary);
+  }
+}
+
+/* The full screen view fills .site-expandable-panel; see expandable-example.css. */
+.composition-viewer {
+  /* A grid row would hold the sticky header in place, so the panel is a column. */
+  display: flex;
+  flex-direction: column;
+  /* Keep a focused control clear of the pinned header. */
+  scroll-padding-block-start: calc(var(--control-base-height) + var(--space-08));
+
+  & > * {
+    flex: none;
+    min-width: 0;
+  }
+
+  & > header h2,
+  & .composition-source > :is(h3, p) {
+    margin: 0;
+  }
+}
+.site-expandable[data-expanded] > .composition-viewer {
+  padding-block-start: 0;
+}
+.composition-viewer-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: calc(var(--z-sticky) + 1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-03);
+  min-width: 0;
+  padding-block: var(--space-03);
+  border-bottom: 1px solid var(--border);
+  background: var(--canvas);
+
+  & > h2 {
+    min-width: 0;
+    font-size: var(--font-size-heading);
+    line-height: var(--line-height-heading);
+    font-weight: var(--font-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+}
+.composition-viewer-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-02);
+}
+.composition-viewer-count {
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  white-space: nowrap;
+}
+.composition-viewer-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-02);
+  margin: 0;
+}
+.composition-screen {
+  min-width: 0;
+  padding-block-start: var(--space-03);
+}
+.composition-source {
+  display: grid;
+  gap: var(--space-04);
+  min-width: 0;
+  max-width: 1100px;
+  padding-block-start: var(--space-03);
+}
+.composition-components {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-02) var(--space-04);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.composition-note {
+  color: var(--text-secondary);
+}
+/* 320px leaves room for the title beside the three buttons. */
+@media (max-width: 600px) {
+  .composition-viewer-header > h2 {
+    font-size: var(--font-size-title);
+    line-height: var(--line-height-title);
+  }
+  .composition-viewer-count {
+    display: none;
+  }
+}

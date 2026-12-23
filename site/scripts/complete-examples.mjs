@@ -15,6 +15,13 @@ export const completeExampleEntries = {
   'patterns/dashboard':['example',null,'DashboardDemo'],
   'patterns/files':['example',null,'FilesDemo'],
   'patterns/permissions':['example',null,'PermissionsDemo'],
+  // Screens written for the layout comparison on Patterns Overview.
+  'patterns/overview/order-items':['example',null,'OrderItemsDemo'],
+  'patterns/overview/org-users':['example',null,'OrgUsersDemo'],
+  'patterns/overview/request-tabs':['example',null,'RequestTabsDemo'],
+  'patterns/overview/partner-form':['example',null,'PartnerFormDemo'],
+  'patterns/overview/order-form':['example',null,'OrderFormDemo'],
+  'patterns/overview/equipment-cards':['example',null,'EquipmentCardsDemo'],
   'components/table':['page','TableDemos','TableExample'],
   'components/chips':['page','ChipDemos','ChipsExample'],
   'patterns/form/basic':['page','BasicFormPattern','BasicFormExample'],

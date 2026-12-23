@@ -1,10 +1,6 @@
 const { test, expect } = require('@playwright/test');
-const { buildSync } = require('../packages/react/node_modules/esbuild');
-const { resolve } = require('node:path');
-
+const { render } = require('./tests/copied-app.cjs');
 const { expectManyBoundaries, expectManySearchAndReset, expectDefaultRootFontSize, resizeBar } = require('./tests/filter-bar-layout.cjs');
-
-const pkg = resolve(__dirname, '../packages/react');
 
 // The app gets the clipboard contents and the installed stylesheet, no site styles.
 async function copy(page, section, index) {
@@ -20,26 +16,6 @@ async function copy(page, section, index) {
   expect(code).toContain("import '@idenflu/idf-ui-react/styles.css';");
   expect(code).not.toMatch(/from ['"]\./);
   return code;
-}
-
-async function render(page, code) {
-  const name = code.match(/export function (\w+)/)[1];
-  const contents = code.replace("import '@idenflu/idf-ui-react/styles.css';", '') +
-    '\nimport { createRoot } from "react-dom/client";\ncreateRoot(document.querySelector("main")).render(<' + name + ' />);';
-  const app = buildSync({
-    stdin: {contents, loader:'tsx', resolveDir:pkg}, jsx:'automatic',
-    bundle:true, write:false, alias:{'@idenflu/idf-ui-react':resolve(pkg,'dist/index.js')},
-  }).outputFiles[0];
-  await page.goto('/tests/fixtures/blank.html');
-  await page.evaluate(() => {
-    document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    document.body.append(document.createElement('main'));
-  });
-  await page.addStyleTag({url:'/packages/react/dist/styles.css'});
-  await page.addScriptTag({content:app.text});
-  await expect(page.locator('main > :not(style)').first()).toBeVisible();
-  await page.evaluate(()=>document.fonts.ready);
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
 }
 
 test('each workflow can be copied into an app with only the public stylesheet', {tag:['@mobile','@theme']}, async ({page,context}) => {

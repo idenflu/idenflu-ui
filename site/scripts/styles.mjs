@@ -14,6 +14,7 @@ export const documentStyles = [
   '../components/expandable-example.css',
   '../components/preview-width.css',
   '../components/props-playground.css',
+  'pattern-compositions.css',
 ];
 
 export const componentStyleFiles = ['styles.css'];

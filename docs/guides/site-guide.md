@@ -14,6 +14,8 @@ Getting started의 Overview에서는 [디자인 철학과 여섯 가지 원칙](
 
 [Patterns Overview](https://idenflu.github.io/idenflu-ui/#/patterns/overview)에서 업무에 맞는 예제를 고릅니다. [조회와 목록](https://idenflu.github.io/idenflu-ui/#/patterns/project-list)에서 조건을 적용하고, [상세 조회와 수정](https://idenflu.github.io/idenflu-ui/#/patterns/project-detail)에서 목록으로 돌아오는 흐름을 확인할 수 있습니다. 여러 건을 함께 바꿀 때는 [일괄 처리](https://idenflu.github.io/idenflu-ui/#/patterns/bulk-actions)의 실패 항목 재시도를 참고하세요. 각 업무 화면 아래의 **React 사용 예시**에서 예제 데이터와 상태 처리가 포함된 전체 코드를 복사할 수 있습니다.
 
+화면을 처음 구성할 때는 Patterns Overview의 [배치 비교](https://idenflu.github.io/idenflu-ui/#/patterns/overview?section=patterns-overview-compositions)에서 조회·상세·입력·대시보드 등 10가지 구성도를 비교합니다. **전체 화면으로 열기**로 카드에 적힌 동작을 확인하고, **컴포넌트와 코드** 탭에서 사용한 컴포넌트와 전체 React 코드를 가져옵니다. 이전·다음 버튼으로 다른 배치를 이어서 볼 수 있고, 닫으면 마지막에 본 카드로 돌아옵니다.
+
 Layout 개요에서는 사이드바 워크스페이스 샘플을 별도 화면으로 열 수 있습니다. 샘플에는 트리·카테고리 메뉴, 동적 탭, 프로젝트·멤버·역할 관리와 설정 화면이 있습니다. 독립 Page 예시는 제공하지 않습니다. 폼 검증·초기화·파일 선택·로딩·재시도와 워크스페이스의 데이터는 로컬 예시이며 실제 데이터 조회·서버 저장·파일 전송·예약은 앱에서 연결합니다.
 
 ## 검색과 테마
@@ -48,7 +50,7 @@ Layout 개요에서는 사이드바 워크스페이스 샘플을 별도 화면�
 
 ## 넓게 보기
 
-Data grid 문서의 넓은 예제는 **넓게 보기**로 목차를 그대로 둔 채 예제만 화면 너비로 펼칠 수 있습니다. 닫기 또는 Esc를 누르면 검색어·정렬·선택과 가로 스크롤 위치를 유지한 채 원래 위치로 돌아옵니다. 사이드바가 없는 900px 이하에서는 예제가 이미 본문 너비를 채우므로 버튼을 표시하지 않습니다.
+Data grid 문서의 넓은 예제는 **넓게 보기**로 목차를 그대로 둔 채 예제만 화면 너비로 펼칠 수 있습니다. 닫기 또는 Esc를 누르면 검색어·정렬·선택과 가로 스크롤 위치를 유지한 채 원래 위치로 돌아옵니다. Patterns Overview의 배치 비교도 같은 방식으로 문서를 덮어 전체 화면을 엽니다. 배치 비교의 버튼은 좁은 화면에서도 표시됩니다. Data grid 문서에서는 사이드바가 없는 900px 이하에서 예제가 이미 본문 너비를 채우므로 버튼을 표시하지 않습니다.
 
 ## 화면 조정
 
