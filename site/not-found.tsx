@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { ButtonLink } from './components/ButtonLink';
+import { workspaceLayouts } from './layout-variants';
 
 // Rendered inside the document shell when the hash names no document; the shell heading carries the title.
 export function DocumentNotFound() {
@@ -18,8 +19,6 @@ export function DocumentNotFound() {
   </section>;
 }
 
-const layouts = [{value:'sidebar', title:'사이드바형 업무 화면', description:'트리 메뉴와 작업 탭이 있는 관리자 화면 샘플'}];
-
 // Rendered on its own when the layout query names no sample; no document shell applies here.
 export function LayoutNotFound({layout}: {layout:string}) {
   React.useEffect(() => { document.title = '레이아웃을 찾을 수 없습니다 — Idenflu UI'; }, []);
@@ -30,7 +29,7 @@ export function LayoutNotFound({layout}: {layout:string}) {
       <p>요청한 값</p><code>?layout={layout}</code>
       <p className="site-not-found-lead"><code>layout</code> 값으로 열 수 있는 샘플 화면은 다음과 같습니다.</p>
       <ul className="site-not-found-options">
-        {layouts.map(item => <li key={item.value}><a href={`?layout=${item.value}`}><strong>{item.value}</strong><span>{item.title} · {item.description}</span></a></li>)}
+        {workspaceLayouts.map(item => <li key={item.value}><a href={`?layout=${item.value}`}><strong>{item.value}</strong><span>{item.title} · {item.description}</span></a></li>)}
       </ul>
       <div className="site-not-found-links">
         <ButtonLink variant="outline" href="./index.html#/overview">문서로 이동</ButtonLink>

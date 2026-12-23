@@ -4,6 +4,7 @@ import { CodeBlockHighlightContext } from "@idenflu/idf-ui-react";
 import { usePreferences } from "./controls";
 import { DocumentShell, notFoundRouteId, useDocumentRoute } from "./shell";
 import { DocumentNotFound, LayoutNotFound } from "./not-found";
+import { isWorkspaceLayout } from "./layout-variants";
 import { OverviewPage } from "./pages/getting-started/overview/page";
 
 // Keep the existing shell mounted until the new page can handle heading focus,
@@ -64,9 +65,9 @@ const layout = new URLSearchParams(location.search).get("layout");
 function render(view: React.ReactNode) {
   root.render(<SiteCodeStyle>{view}</SiteCodeStyle>);
 }
-if (layout === "sidebar") {
+if (isWorkspaceLayout(layout)) {
   render(<Loading failed={false} />);
-  import("./layout-samples").then(({ SidebarLayoutSample }) => render(<SidebarLayoutSample />))
+  import("./layout-samples").then(({ WorkspaceLayoutSample }) => render(<WorkspaceLayoutSample layout={layout} />))
     .catch(() => render(<Loading failed />));
 } else {
   render(layout === null ? <DocumentationApp /> : <LayoutNotFound layout={layout} />);

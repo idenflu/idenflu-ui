@@ -15,7 +15,8 @@ const bundled = await build({
   bundle:true, write:false, format:'esm', platform:'node', target:'es2020', plugins:[stubUI], logLevel:'silent',
 });
 const routes = await import(`data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].text).toString('base64')}`);
-const {initialProjects, parseWorkspaceHash, resolveWorkspaceRoute, restoreWorkspaceTabs, storeWorkspaceTabs, workspaceTabHash} = routes;
+const {initialProjects, parseWorkspaceHash, resolveWorkspaceRoute, restoreWorkspaceTabs, storeWorkspaceTabs, workspaceTabHash,
+  readWorkTabsVisible, storeWorkTabsVisible, screensWithoutTabs, withRouteOrigin, workspaceRouteState} = routes;
 
 const storage = new Map();
 globalThis.sessionStorage = {getItem:key => storage.get(key) ?? null, setItem:(key, value) => storage.set(key, String(value))};
@@ -69,4 +70,33 @@ test('missing storage and malformed entries restore the default tabs', () => {
   assert.deepEqual(restoreWorkspaceTabs('', initialProjects), {tabs:[home, projects], active:'projects'});
   storage.set('nova-workspace-tabs', JSON.stringify({tabs:[{key:'project:x', page:'project-detail'}, projects], active:'project:x'}));
   assert.deepEqual(restoreWorkspaceTabs('', initialProjects), {tabs:[home, projects], active:'projects'});
+});
+
+test('each layout stores its own screens and work tabs start hidden except in the sidebar sample', () => {
+  storeWorkspaceTabs([home, projects, validTab], validTab.key);
+  assert.ok(storage.has('nova-workspace-tabs'), 'the sidebar sample keeps its stored key');
+  assert.deepEqual(keys(restoreWorkspaceTabs('', initialProjects, 'top-menu')), ['home', 'projects']);
+  assert.equal(readWorkTabsVisible('sidebar'), true);
+  assert.equal(readWorkTabsVisible('top-menu'), false);
+  storeWorkTabsVisible('top-menu', true);
+  assert.equal(readWorkTabsVisible('top-menu'), true);
+  assert.equal(readWorkTabsVisible('icon-rail'), false);
+});
+
+test('without tabs, menu pages stay open while details and not-found screens leave with the reader', () => {
+  const missing = {key:'missing:nope', page:'not-found', path:'nope'};
+  const reviews = {key:'reviews', page:'reviews'};
+  const open = [home, projects, reviews, validTab, missing];
+  assert.deepEqual(screensWithoutTabs(open, 'reviews'), [home, projects, reviews]);
+  assert.deepEqual(screensWithoutTabs(open, validTab.key), [home, projects, reviews, validTab]);
+});
+
+test('history state carries the list a detail was opened from and ignores anything else', () => {
+  const route = parseWorkspaceHash(`#/projects/${validProject}`);
+  const state = workspaceRouteState({...validTab, origin:'reviews'});
+  assert.equal(workspaceRouteState(validTab), null);
+  assert.equal(withRouteOrigin(route, state).tab.origin, 'reviews');
+  for (const other of [null, undefined, 'reviews', {origin:'home'}, {origin:'toString'}, {origin:3}])
+    assert.deepEqual(withRouteOrigin(route, other), route);
+  assert.deepEqual(withRouteOrigin(parseWorkspaceHash('#/projects'), state), parseWorkspaceHash('#/projects'));
 });

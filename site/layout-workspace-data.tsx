@@ -7,7 +7,8 @@ export type ProjectDraft = Pick<Project,'name'|'team'|'description'|'due'>;
 export type Member = {id:string; name:string; email:string; team:string; roles:string[]};
 export type WorkspaceSettings = {name:string; description:string; timezone:string; sideMenuStyle:'tree'|'category'; projectNotifications:boolean; weeklySummary:boolean; mentionNotifications:boolean};
 export type WorkspacePage = 'home'|'projects'|'active-projects'|'reviews'|'completed'|'master-detail'|'members'|'role-management'|'conveyors'|'conveyor-registration'|'inspections'|'settings'|'notifications'|'vertical-settings';
-export type WorkspaceTab = {key:string; page:WorkspacePage|'project-detail'|'not-found'; projectId?:string; path?:string};
+/** `origin` names the project list a detail was opened from, so the way back and the current menu follow that list. */
+export type WorkspaceTab = {key:string; page:WorkspacePage|'project-detail'|'not-found'; projectId?:string; path?:string; origin?:WorkspacePage};
 type WorkspaceMenuGroup='work'|'project-menu'|'equipment-menu'|'team-menu'|'settings-menu';
 type WorkspaceMenuGroupInfo={title:string;parent?:WorkspaceMenuGroup};
 const workspaceGroups:Record<WorkspaceMenuGroup,WorkspaceMenuGroupInfo>={
@@ -33,6 +34,24 @@ export const pageInfo:Record<WorkspacePage,{title:string; group:string; parent:W
   notifications:{title:'알림 설정',group:'환경 설정',parent:'settings-menu',icon:'bell',description:'필요한 업무 알림을 선택하세요. 변경 즉시 적용됩니다.'},
   'vertical-settings':{title:'버티컬 탭 설정',group:'환경 설정',parent:'settings-menu',icon:'settings',description:'설정 항목을 세로 탭으로 나누어 관리하세요.'},
 };
+// The sidebar tree and the other Layout samples show the same pages in the same order.
+const menuPages:Record<Exclude<WorkspaceMenuGroup,'work'>,WorkspacePage[]>={
+  'project-menu':['projects','active-projects','reviews','completed','master-detail'],
+  'equipment-menu':['conveyors','inspections'],
+  'team-menu':['members','role-management'],
+  'settings-menu':['settings','notifications','vertical-settings'],
+};
+export const isProjectListPage=(page:unknown):page is WorkspacePage=>(menuPages['project-menu'] as unknown[]).includes(page);
+export type WorkspaceMenuCategory={id:string;title:string;shortTitle:string;icon:IconName;pages:WorkspacePage[]};
+/** Top-level categories of the Layout samples whose menu is not a tree. */
+export const workspaceMenu:WorkspaceMenuCategory[]=[
+  {id:'home',title:pageInfo.home.title,shortTitle:'홈',icon:'home',pages:['home']},
+  {id:'project-menu',title:'프로젝트',shortTitle:'프로젝트',icon:'folder',pages:menuPages['project-menu']},
+  {id:'equipment-menu',title:workspaceGroups['equipment-menu'].title,shortTitle:'설비',icon:'conveyor',pages:menuPages['equipment-menu']},
+  {id:'team-menu',title:workspaceGroups['team-menu'].title,shortTitle:'조직',icon:'user',pages:menuPages['team-menu']},
+  {id:'settings-menu',title:workspaceGroups['settings-menu'].title,shortTitle:'설정',icon:'settings',pages:menuPages['settings-menu']},
+];
+export const workspaceMenuCategory=(page:WorkspacePage|null)=>workspaceMenu.find(category=>page!==null&&category.pages.includes(page));
 export function workspacePagePath(page:WorkspacePage):string[]{
   const path=[pageInfo[page].title];
   let parent:WorkspaceMenuGroup|undefined=pageInfo[page].parent;
@@ -89,11 +108,11 @@ export function workspaceTree(style:WorkspaceSettings['sideMenuStyle']=initialSe
   return [
     group('work',[
       leaf('home',true),
-      group('project-menu',[leaf('projects'),leaf('active-projects'),leaf('reviews'),leaf('completed'),leaf('master-detail')],category?'folder':undefined),
+      group('project-menu',menuPages['project-menu'].map(page=>leaf(page)),category?'folder':undefined),
     ],rootIcon),
-    group('equipment-menu',[leaf('conveyors',true),leaf('inspections',true)],rootIcon),
-    group('team-menu',[leaf('members',true),leaf('role-management',true)],rootIcon),
-    group('settings-menu',[leaf('settings',true),leaf('notifications',true),leaf('vertical-settings',true)],rootIcon),
+    group('equipment-menu',menuPages['equipment-menu'].map(page=>leaf(page,true)),rootIcon),
+    group('team-menu',menuPages['team-menu'].map(page=>leaf(page,true)),rootIcon),
+    group('settings-menu',menuPages['settings-menu'].map(page=>leaf(page,true)),rootIcon),
   ];
 }
 

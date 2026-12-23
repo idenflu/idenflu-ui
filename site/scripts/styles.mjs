@@ -5,6 +5,7 @@ export const documentStyles = [
   'form-examples.css',
   'preferences.css',
   'layout-patterns.css',
+  'layout-navigation.css',
   'layout-conveyor-catalog.css',
   'layout-conveyor-registration.css',
   'layout-inspection-calendar.css',

@@ -15,6 +15,7 @@ import {
   Icon,
   IconButton,
   Popover,
+  Switch,
   Tabs,
   TextField,
   Tree,
@@ -46,6 +47,7 @@ import {
   initialMembers,
   initialProjects,
   initialSettings,
+  isProjectListPage,
   pageInfo,
   workspacePagePath,
   workspaceTree,
@@ -74,14 +76,31 @@ import {
 import {
   defaultWorkspaceTabKey,
   parseWorkspaceHash,
+  readWorkTabsVisible,
   resolveWorkspaceRoute,
   restoreWorkspaceTabs,
+  screensWithoutTabs,
   storeWorkspaceTabs,
+  storeWorkTabsVisible,
+  withRouteOrigin,
+  workspaceRouteState,
   workspaceTabHash,
 } from "./layout-workspace-routes";
+import {
+  CategoryNavigation,
+  CategorySideNavigation,
+  FullMenuNavigation,
+  RailNavigation,
+  TopMenuNavigation,
+} from "./layout-navigation";
+import type { WorkspaceLayout } from "./layout-variants";
 
 const withTab = (tabs: WorkspaceTab[], tab: WorkspaceTab) =>
-  tabs.some((item) => item.key === tab.key) ? tabs : [...tabs, tab];
+  !tabs.some((item) => item.key === tab.key)
+    ? [...tabs, tab]
+    : tab.origin
+    ? tabs.map((item) => (item.key === tab.key ? tab : item))
+    : tabs;
 // A close that would discard the registration draft waits here until the user confirms it.
 type WorkTabCloseRequest =
   | { scope: "tab"; key: string }
@@ -91,21 +110,32 @@ const discardTitles: Record<WorkTabCloseRequest["scope"], string> = {
   others: "다른 작업 탭을 닫을까요?",
   all: "작업 탭을 모두 닫을까요?",
 };
+// Where the reader chooses a screen in each layout, including the button that opens the Drawer.
+const menuControls =
+  ".layout-tree-navigation, .layout-mobile-menu, .layout-top-menu, .layout-side-menu, .layout-rail, .layout-full-menu";
 // The parent menu group to expand for a tab, if it belongs to one.
 const tabMenuPage = (tab: WorkspaceTab | undefined): WorkspacePage | null =>
   !tab || tab.page === "not-found"
     ? null
     : tab.page === "project-detail"
-    ? "projects"
+    ? tab.origin ?? "projects"
     : tab.page === "conveyor-registration"
     ? "conveyors"
     : tab.page;
 // Sample data restarts with each load, so restored tabs are checked against it.
-const initialWorkspaceState = () =>
-  restoreWorkspaceTabs(
+const initialWorkspaceState = (layout: WorkspaceLayout) => {
+  const workTabs = readWorkTabsVisible(layout);
+  const { tabs, active } = restoreWorkspaceTabs(
     typeof location === "undefined" ? "" : location.hash,
-    initialProjects
+    initialProjects,
+    layout
   );
+  return {
+    workTabs,
+    active,
+    tabs: workTabs ? tabs : screensWithoutTabs(tabs, active),
+  };
+};
 
 function notificationAge(timestamp: number, now: number) {
   const minutes = Math.max(0, Math.floor((now - timestamp) / 60_000));
@@ -114,6 +144,17 @@ function notificationAge(timestamp: number, now: number) {
   const hours = Math.floor(minutes / 60);
   return hours < 24 ? `${hours}시간 전` : `${Math.floor(hours / 24)}일 전`;
 }
+
+const WorkspaceBrand = () => (
+  <>
+    <img
+      className="layout-brand-mark"
+      src="./assets/nova-workspace.svg"
+      alt=""
+    />
+    <strong>NOVA Workspace</strong>
+  </>
+);
 
 function SidebarNavigation({
   items,
@@ -126,6 +167,7 @@ function SidebarNavigation({
   sideMenuStyle,
   mobile,
   onClose,
+  tools,
 }: {
   items: TreeNode[];
   query: string;
@@ -137,16 +179,12 @@ function SidebarNavigation({
   sideMenuStyle: WorkspaceSettings["sideMenuStyle"];
   mobile?: boolean;
   onClose?: () => void;
+  tools?: React.ReactNode;
 }) {
   return (
     <div className="layout-sidebar-inner">
       <div className="layout-sidebar-brand">
-        <img
-          className="layout-brand-mark"
-          src="./assets/nova-workspace.svg"
-          alt=""
-        />
-        <strong>NOVA Workspace</strong>
+        <WorkspaceBrand />
         {mobile && (
           <Button
             variant="ghost"
@@ -182,6 +220,7 @@ function SidebarNavigation({
         />
         {!items.length && <p className="layout-empty">검색 결과가 없습니다.</p>}
       </nav>
+      {tools}
       <footer className="layout-sidebar-footer">
         <span>버전</span>
         <span>{packageVersionLabel}</span>
@@ -321,7 +360,12 @@ function WorkspaceTabsToolbar({
   );
 }
 
-export function SidebarLayoutSample() {
+export const SidebarLayoutSample = () => (
+  <WorkspaceLayoutSample layout="sidebar" />
+);
+
+/** One workspace in five menu layouts: the pages, data and dialogs are shared, only navigation differs. */
+export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
   const [projects, setProjects] = React.useState(initialProjects),
     [members, setMembers] = React.useState(initialMembers),
     [settings, setSettings] = React.useState(initialSettings);
@@ -339,7 +383,9 @@ export function SidebarLayoutSample() {
   const [closeRequest, setCloseRequest] =
     React.useState<WorkTabCloseRequest | null>(null);
   const keepDraftButton = React.useRef<HTMLButtonElement>(null);
-  const focusTabAfterClose = React.useRef(false);
+  const focusTabAfterClose = React.useRef<false | "from-menu" | "always">(
+    false
+  );
   const [inspections, setInspections] = React.useState(() =>
     createInitialInspections(initialConveyors)
   );
@@ -368,7 +414,10 @@ export function SidebarLayoutSample() {
         ? "워크스페이스 관리자"
         : role.name,
   }));
-  const [initialWorkspace] = React.useState(initialWorkspaceState);
+  const [initialWorkspace] = React.useState(() =>
+    initialWorkspaceState(layout)
+  );
+  const [workTabs, setWorkTabs] = React.useState(initialWorkspace.workTabs);
   const [tabs, setTabs] = React.useState<WorkspaceTab[]>(initialWorkspace.tabs);
   const [active, setActive] = React.useState(initialWorkspace.active),
     [expanded, setExpanded] = React.useState(defaultExpanded),
@@ -409,6 +458,7 @@ export function SidebarLayoutSample() {
   const deleteCancel = React.useRef<HTMLButtonElement>(null);
   const deleteConfirmed = React.useRef(false);
   const workspaceRef = React.useRef<HTMLElement>(null);
+  const screenFocus = React.useRef(new Map<string, HTMLElement>());
   const roleSequence = React.useRef(0);
   const activeTab = tabs.find((tab) => tab.key === active) ?? tabs[0];
   const currentMember =
@@ -441,29 +491,48 @@ export function SidebarLayoutSample() {
         Array.from(new Set([...values, "work", pageInfo[page].parent]))
       );
   };
+  // Without tabs a project opens in place, so its detail remembers the list to return to.
+  const listOrigin = (tab: WorkspaceTab) =>
+    layout !== "sidebar" && isProjectListPage(tab.page) ? tab.page : undefined;
+  const keepScreens = (values: WorkspaceTab[], key: string) =>
+    workTabs ? values : screensWithoutTabs(values, key);
   const activate = (key: string) => {
     setActive(key);
     expandFor(tabs.find((item) => item.key === key));
   };
   // Opening a new screen adds a history entry; switching between open tabs only rewrites the current one.
+  // Without tabs every move adds an entry, so Back returns to the previous screen.
   const openTab = (tab: WorkspaceTab) => {
-    if (!tabs.some((item) => item.key === tab.key)) {
+    if (
+      workTabs
+        ? !tabs.some((item) => item.key === tab.key)
+        : tab.key !== activeTab.key
+    ) {
       const hash = workspaceTabHash(tab);
       if (location.hash !== hash)
         history.pushState(
-          null,
+          workspaceRouteState(tab),
           "",
           `${location.pathname}${location.search}${hash}`
         );
     }
-    setTabs((values) => withTab(values, tab));
+    setTabs((values) => keepScreens(withTab(values, tab), tab.key));
     setActive(tab.key);
     expandFor(tab);
     setMobileOpen(false);
     setSearchOpen(false);
     setMenuQuery("");
   };
-  const openPage = (page: WorkspacePage) => openTab({ key: page, page });
+  const openPage = (page: WorkspacePage) => {
+    openTab({ key: page, page });
+    if (!workTabs) setNotice(`${pageInfo[page].title} 화면을 열었습니다.`);
+  };
+  // Turning tabs on lists the menu pages visited so far; turning them off keeps those pages and their input.
+  const changeWorkTabs = (visible: boolean) => {
+    setWorkTabs(visible);
+    storeWorkTabsVisible(layout, visible);
+    if (!visible) setTabs((values) => screensWithoutTabs(values, active));
+  };
   const saveInspection = (draft: InspectionDraft, id?: string): Inspection => {
     const item: Inspection = {
       ...draft,
@@ -505,8 +574,13 @@ export function SidebarLayoutSample() {
     setActive("conveyors");
     setNotice(`${draft.name} 컨베이어를 등록했습니다.`);
   };
-  const openProject = (id: string) =>
-    openTab({ key: `project:${id}`, page: "project-detail", projectId: id });
+  const openProject = (id: string, origin?: WorkspacePage) =>
+    openTab({
+      key: `project:${id}`,
+      page: "project-detail",
+      projectId: id,
+      ...(origin ? { origin } : {}),
+    });
   // Closing a registration with unsaved input asks first. The draft lives only in this sample's state,
   // so a reload still starts the form empty.
   const discardsDraft = (closing: readonly WorkspaceTab[]) =>
@@ -516,6 +590,7 @@ export function SidebarLayoutSample() {
   const removeTab = (key: string) => {
     const index = tabs.findIndex((tab) => tab.key === key);
     if (index < 0) return;
+    if (key === active) focusTabAfterClose.current = "from-menu";
     setTabs((values) => values.filter((tab) => tab.key !== key));
     const next = tabs[index - 1] ?? tabs[index + 1];
     if (key === active && next) activate(next.key);
@@ -550,11 +625,10 @@ export function SidebarLayoutSample() {
     setCloseRequest(null);
     if (!request) return;
     if (request.scope === "tab") {
-      // Tabs moves focus to the selected tab once this one is gone.
       removeTab(request.key);
       return;
     }
-    focusTabAfterClose.current = true;
+    focusTabAfterClose.current = "always";
     applyWorkTabClose(request.scope);
   };
   const updateProject = (id: string, patch: Partial<Project>) => {
@@ -600,30 +674,54 @@ export function SidebarLayoutSample() {
     )
       return;
     history.replaceState(
-      null,
+      workspaceRouteState(activeTab),
       "",
       `${location.pathname}${location.search}${hash}`
     );
   }, [activeTab]);
   React.useEffect(() => {
-    storeWorkspaceTabs(tabs, active);
-  }, [tabs, active]);
+    storeWorkspaceTabs(tabs, active, layout);
+  }, [tabs, active, layout]);
   React.useEffect(() => {
     const restore = () => {
       const next = resolveWorkspaceRoute(
-        parseWorkspaceHash(location.hash),
+        withRouteOrigin(parseWorkspaceHash(location.hash), history.state),
         tabs,
         projects
       );
       // History moves away without closing anything, so a pending close is dropped with the draft kept.
       setCloseRequest(null);
-      setTabs(next.tabs);
+      setTabs(keepScreens(next.tabs, next.active));
       setActive(next.active);
       expandFor(next.tabs.find((tab) => tab.key === next.active));
     };
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
-  }, [tabs, projects]);
+  }, [tabs, projects, workTabs]);
+  // Without tabs, opening a detail or going back hides the control that had focus. The screen takes the focus
+  // back to the control last used on it, such as the project's row, or to the screen itself.
+  const shownScreen = React.useRef(active);
+  React.useEffect(() => {
+    if (shownScreen.current === active) return;
+    shownScreen.current = active;
+    if (workTabs) return;
+    const focused = document.activeElement;
+    if (
+      focused &&
+      focused !== document.body &&
+      !focused.closest("[hidden], dialog:not([open])")
+    )
+      return;
+    const control = screenFocus.current.get(active);
+    // The hidden screen kept its scroll position, so focusing must not move it.
+    if (control?.isConnected) control.focus({ preventScroll: true });
+    if (!control || document.activeElement !== control)
+      workspaceRef.current
+        ?.querySelector<HTMLElement>(
+          ".layout-workspace-tabs > .idsTabs-panel:not([hidden])"
+        )
+        ?.focus({ preventScroll: true });
+  }, [active, workTabs]);
   React.useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
       if (
@@ -639,16 +737,21 @@ export function SidebarLayoutSample() {
     document.addEventListener("keydown", shortcut);
     return () => document.removeEventListener("keydown", shortcut);
   }, []);
-  // Closing several tabs from the tab menu moves focus here, after the confirmation dialog has closed and returned it.
+  // Runs once the closed tabs are gone and any confirmation dialog has closed and returned focus.
+  // Tabs keeps focus on controls outside it. A menu that opened the closed screen has done its job, so focus moves
+  // on to the selected tab; a field or any other control keeps it.
   React.useEffect(() => {
-    if (closeRequest || !focusTabAfterClose.current) return;
+    const move = focusTabAfterClose.current;
+    if (closeRequest || !move) return;
     focusTabAfterClose.current = false;
+    if (move === "from-menu" && !document.activeElement?.closest(menuControls))
+      return;
     workspaceRef.current
       ?.querySelector<HTMLElement>(
         '.layout-workspace-tabs > .idsTabs-list [role="tab"][aria-selected="true"]'
       )
       ?.focus();
-  }, [closeRequest]);
+  }, [closeRequest, tabs]);
   React.useEffect(() => {
     if (deleteProjectIds) deleteCancel.current?.focus();
     else if (deleteConfirmed.current) {
@@ -695,7 +798,7 @@ export function SidebarLayoutSample() {
       ...values,
     ]);
     setCreateOpen(false);
-    openProject(id);
+    openProject(id, listOrigin(activeTab));
     setNotice(`“${draft.name}” 프로젝트를 만들었습니다.`);
   };
   const saveProfile = (profile: Pick<Member, "name" | "email">) => {
@@ -865,7 +968,9 @@ export function SidebarLayoutSample() {
           project={project}
           members={members}
           onUpdate={updateProject}
-          onPage={openPage}
+          onPage={(page) =>
+            openPage(page === "projects" ? tab.origin ?? page : page)
+          }
         />
       ) : (
         <NotFoundPage
@@ -890,7 +995,7 @@ export function SidebarLayoutSample() {
           projects={projects}
           members={members}
           onUpdate={updateProject}
-          onOpen={openProject}
+          onOpen={(id) => openProject(id, listOrigin(tab))}
         />
       );
     if (tab.page === "members")
@@ -1016,7 +1121,11 @@ export function SidebarLayoutSample() {
       <ProjectsPage
         page={tab.page}
         projects={projects}
-        onOpen={setDetailProjectId}
+        onOpen={
+          workTabs
+            ? setDetailProjectId
+            : (id) => openProject(id, listOrigin(tab))
+        }
         onCreate={() => setCreateOpen(true)}
         onDelete={setDeleteProjectIds}
       />
@@ -1075,8 +1184,22 @@ export function SidebarLayoutSample() {
     closeLabel: `${tabTitle(tab)} 탭 닫기`,
     content: <div className="layout-page-content">{renderPage(tab)}</div>,
   }));
+  const navigation = { selected: selectedPage, onPage: openPage };
+  const workTabsSwitch = layout !== "sidebar" && (
+    <div className="layout-work-tabs-switch">
+      <Switch
+        label="작업 탭"
+        checked={workTabs}
+        onChange={(event) => changeWorkTabs(event.target.checked)}
+      />
+    </div>
+  );
   return (
-    <div className="layout-sample-app">
+    <div
+      className="layout-sample-app"
+      data-layout={layout}
+      data-work-tabs={workTabs ? "on" : "off"}
+    >
       <a
         className="layout-sample-skip"
         href="#workspace-content"
@@ -1091,10 +1214,28 @@ export function SidebarLayoutSample() {
       >
         콘텐츠로 바로가기
       </a>
-      <aside className="layout-workspace-sidebar" aria-label="사이드바">
-        <SidebarNavigation {...sidebarProps} />
-      </aside>
+      {layout === "sidebar" && (
+        <aside className="layout-workspace-sidebar" aria-label="사이드바">
+          <SidebarNavigation {...sidebarProps} />
+        </aside>
+      )}
+      {layout === "icon-rail" && (
+        <div className="layout-rail-column">
+          <div className="layout-topbar-brand">
+            <WorkspaceBrand />
+          </div>
+          <RailNavigation {...navigation} />
+        </div>
+      )}
       <header className="layout-workspace-topbar" aria-label="탑바">
+        {layout !== "sidebar" && layout !== "icon-rail" && (
+          <div className="layout-topbar-brand">
+            <WorkspaceBrand />
+          </div>
+        )}
+        {layout === "top-menu" && <TopMenuNavigation {...navigation} />}
+        {layout === "top-side" && <CategoryNavigation {...navigation} />}
+        {layout === "full-menu" && <FullMenuNavigation {...navigation} />}
         <div className="layout-topbar-location">
           <Button
             variant="ghost"
@@ -1119,6 +1260,7 @@ export function SidebarLayoutSample() {
           </nav>
         </div>
         <div className="layout-topbar-tools">
+          {workTabsSwitch}
           <Button
             variant="outline"
             className="layout-quick-search"
@@ -1309,23 +1451,31 @@ export function SidebarLayoutSample() {
           </div>
         </div>
       </header>
+      {layout === "top-side" && <CategorySideNavigation {...navigation} />}
       <main
         ref={workspaceRef}
         className="layout-workspace-content"
         id="workspace-content"
         aria-label="콘텐츠 영역"
+        onFocusCapture={(event) => {
+          const target = event.target as HTMLElement;
+          if (target.closest(".layout-workspace-tabs > .idsTabs-panel"))
+            screenFocus.current.set(active, target);
+        }}
       >
-        <WorkspaceTabsToolbar
-          workspaceRef={workspaceRef}
-          items={tabMenuItems}
-          onSelect={(value) => {
-            if (value.startsWith("tab:")) {
-              activate(value.slice(4));
-              return;
-            }
-            closeWorkTabs(value === "all" ? "all" : "others");
-          }}
-        />
+        {workTabs && (
+          <WorkspaceTabsToolbar
+            workspaceRef={workspaceRef}
+            items={tabMenuItems}
+            onSelect={(value) => {
+              if (value.startsWith("tab:")) {
+                activate(value.slice(4));
+                return;
+              }
+              closeWorkTabs(value === "all" ? "all" : "others");
+            }}
+          />
+        )}
         <Tabs
           className="layout-workspace-tabs"
           label="열린 업무 화면"
@@ -1350,6 +1500,7 @@ export function SidebarLayoutSample() {
         <SidebarNavigation
           {...sidebarProps}
           mobile
+          tools={workTabsSwitch}
           onClose={() => setMobileOpen(false)}
         />
       </Drawer>
@@ -1390,9 +1541,11 @@ export function SidebarLayoutSample() {
               </li>
             )}
           </ul>
-          <p className="component-helper">
-            열려 있는 해당 프로젝트의 상세 탭도 함께 닫힙니다.
-          </p>
+          {workTabs && (
+            <p className="component-helper">
+              열려 있는 해당 프로젝트의 상세 탭도 함께 닫힙니다.
+            </p>
+          )}
         </DialogContent>
         <DialogActions>
           <Button
@@ -1565,7 +1718,7 @@ export function SidebarLayoutSample() {
             onClick={() => {
               if (detailProject) {
                 setDetailProjectId(null);
-                openProject(detailProject.id);
+                openProject(detailProject.id, listOrigin(activeTab));
               }
             }}
           >
