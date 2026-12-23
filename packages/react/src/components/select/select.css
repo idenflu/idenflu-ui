@@ -558,6 +558,8 @@
   min-height: var(--_select-height);
   padding: var(--space-02) var(--_select-padding);
   color: var(--text);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
   cursor: pointer;
 
   &[aria-selected="true"] {
@@ -648,8 +650,6 @@
 .idsSelect-customOption {
   flex: 1;
   overflow-wrap: anywhere;
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-control);
 }
 
 .idsSelect-optionCopy,
@@ -667,9 +667,10 @@
   overflow-wrap: anywhere;
 }
 
-.idsSelect-optionLabel {
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-control);
+/* 본문 행간을 쓰면서 한 줄 옵션의 높이는 컨트롤 높이로 유지한다. */
+.idsSelect-optionLabel,
+.idsSelect-customOption {
+  margin-block: -1px;
 }
 
 .idsSelect-optionDescription {

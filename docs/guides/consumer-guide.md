@@ -171,12 +171,52 @@ export function OrderSummary() {
 
 `Heading`의 `sm`, `md`, `lg`는 각각 `title`, `heading`, `page-title` 역할을 사용합니다. `Text`는 `body`, `Caption`은 `caption`을 사용합니다. 기본 설정에서 `--font-size-page-title`과 `--line-height-page-title`은 각각 24px과 32px입니다. 두 값은 기준 글자 크기와 행간에 각각 10px을 더해 계산합니다.
 
-앱 전체의 기준값은 `:root`에서 조정합니다. 특정 영역만 바꾸려면 해당 영역에 역할별 변수 쌍을 지정합니다. 같은 역할을 공유하는 컴포넌트도 함께 바뀝니다.
+앱 전체의 기준값은 `:root`에서 조정합니다. 특정 영역만 바꾸려면 해당 영역에 역할별 변수 쌍을 지정합니다. 같은 역할을 공유하는 컴포넌트도 함께 바뀝니다. [본문 크기를 쓰는 요소](#본문-크기를-쓰는-요소)를 확인하세요.
 
 ```css
 .order-summary {
   --font-size-page-title: 1.375rem;
   --line-height-page-title: 1.875rem;
+}
+```
+
+### 본문 크기를 쓰는 요소
+
+다음 요소는 앱의 글자 크기를 물려받지 않고 `Table`, `Alert`, `Text`와 같은 `--font-size-body`(14px)와 `--line-height-body`(22px)를 사용합니다. 본문을 16px로 표시하는 앱에서도 같은 크기로 보이므로 목록이나 메뉴를 앱 본문에 맞추려면 변수를 바꿉니다.
+
+| 컴포넌트 | 본문 크기를 쓰는 부분 |
+| --- | --- |
+| `List`, `SelectableList` | 항목 |
+| `Accordion` | 제목과 내용 |
+| `Card` | `CardDescription` |
+| `Stepper` | 단계 이름 |
+| `DataState` | 조회한 항목 |
+| `DropdownMenu` | 메뉴 항목 |
+| `Select`, `SearchSelect`, `MultiSelect` | 옵션 이름과 `renderOption`으로 그린 내용 |
+
+```css
+/* 앱 전체: 캡션과 제목도 같은 비율로 바뀝니다. */
+:root {
+  --font-size-base: 1rem;
+  --line-height-base: 1.5rem;
+}
+
+/* 한 영역의 목록과 메뉴만 바꿉니다. */
+.wide-list {
+  --font-size-body: 1rem;
+  --line-height-body: 1.5rem;
+}
+```
+
+`List`, `SelectableList`, `Accordion`은 `className`에 `font-size`와 `line-height`를 지정해도 됩니다. 항목이 그 값을 물려받습니다.
+
+`DialogContent`, `DrawerContent`, `Popover`의 내용은 앱의 글자 크기를 그대로 물려받습니다. 앱이 문단, 폼, 표를 자유롭게 넣는 영역이라 패키지가 크기를 정하면 같은 문단이 페이지와 창 안에서 다르게 보이기 때문입니다. 창 안의 글자도 패키지 본문에 맞추려면 `<Text as="p">`를 쓰거나 내용에 아래 규칙을 지정합니다.
+
+```css
+/* <DialogContent className="dialog-body"> */
+.dialog-body {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
 }
 ```
 
