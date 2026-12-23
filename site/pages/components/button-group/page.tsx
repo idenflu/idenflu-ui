@@ -16,33 +16,30 @@ export const ButtonGroupDemos = () => {
           ButtonGroup과 테마를 선택하면 두 테마의 눌림 상태를 함께 볼 수 있습니다.
           화면 조정에서 색상별 대비를 확인하세요.
         </p>
-        {/* At large text sizes a group wider than the column scrolls here; the page and the labels keep their width. */}
-        <Box overflowX="auto">
-          <ButtonGroup aria-label="파일 작업">
-            <Button onClick={() => console.log("복사를 선택했습니다.")}>
-              <Icon name="copy" />
-              복사
-            </Button>
-            <Button
-              color="secondary"
-              onClick={() => console.log("내보내기를 선택했습니다.")}
-            >
-              <Icon name="download" />
-              내보내기
-            </Button>
-            <Button
-              color="danger"
-              onClick={() => console.log("삭제를 선택했습니다.")}
-            >
-              <Icon name="trash" />
-              삭제
-            </Button>
-            <Button color="danger" disabled>
-              <Icon name="undo" />
-              복원
-            </Button>
-          </ButtonGroup>
-        </Box>
+        <ButtonGroup aria-label="파일 작업">
+          <Button onClick={() => console.log("복사를 선택했습니다.")}>
+            <Icon name="copy" />
+            복사
+          </Button>
+          <Button
+            color="secondary"
+            onClick={() => console.log("내보내기를 선택했습니다.")}
+          >
+            <Icon name="download" />
+            내보내기
+          </Button>
+          <Button
+            color="danger"
+            onClick={() => console.log("삭제를 선택했습니다.")}
+          >
+            <Icon name="trash" />
+            삭제
+          </Button>
+          <Button color="danger" disabled>
+            <Icon name="undo" />
+            복원
+          </Button>
+        </ButtonGroup>
         <CodeBlock aria-label="색상과 상태 코드"
           code={`import { Button, ButtonGroup, Icon } from '@idenflu/idf-ui-react';
 
@@ -160,6 +157,10 @@ export const ButtonGroupDemos = () => {
           </li>
           <li>
             동작이 많거나 자주 쓰지 않는 동작은 DropdownMenu로 옮깁니다.
+          </li>
+          <li>
+            한 줄에 들어가지 않으면 버튼 단위로 다음 줄에 배치하고, 버튼 하나가
+            그룹보다 길 때만 단어 사이에서 줄을 바꿉니다.
           </li>
           <li>
             그룹의 용도는 aria-label이나 aria-labelledby로 지정합니다. 아이콘만

@@ -1,29 +1,65 @@
+/*
+ * Buttons that do not fit continue on the next row. Each child draws its start and top
+ * edge one pixel outside its box, on the gap between buttons or on the group border at
+ * the start of a row, so every row is divided without knowing where it breaks.
+ */
 .idsButtonGroup-root {
   border: 1px solid var(--border);
   border-radius: var(--control-radius);
   display: inline-flex;
+  flex-wrap: wrap;
+  gap: 1px;
   justify-self: start;
 
-  & > .idsButton-root {
-    min-height: calc(var(--control-height) - 2px);
-    padding: 0 var(--control-padding-inline);
-    border-radius: 0;
-    background: var(--surface-raised);
-    color: var(--_button-text);
+  /* Rounded corners also cut the first and last buttons of the rows between them. */
+  @supports selector(:popover-open) {
+    overflow: clip;
+  }
 
-    &:not(:last-child) {
-      border-inline-end: 1px solid var(--border);
-    }
+  /* Takes the free space of the last row, so one row keeps its button widths. */
+  &::after {
+    content: "";
+    flex: 1000000 0 0;
+    background: var(--surface-raised);
+    border-block-start: 1px solid var(--border);
+    margin-block-start: -1px;
+    margin-inline-start: -1px;
+  }
+
+  & > * {
+    flex: 1 1 auto;
+    border: 0 solid var(--border);
+    border-block-start-width: 1px;
+    border-inline-start-width: 1px;
+    border-radius: 0;
+    margin-block-start: -1px;
+    margin-inline-start: -1px;
 
     &:first-child {
+      border-inline-start-width: 0;
       border-start-start-radius: max(0px, var(--control-radius) - 1px);
       border-end-start-radius: max(0px, var(--control-radius) - 1px);
+      margin-inline-start: 0;
     }
 
     &:last-child {
       border-start-end-radius: max(0px, var(--control-radius) - 1px);
       border-end-end-radius: max(0px, var(--control-radius) - 1px);
     }
+  }
+
+  /* Shares the free space of its row instead of taking a row of its own. */
+  & > .idsButton-fullWidth {
+    flex: 1000000000000 0 0;
+    width: auto;
+    min-width: fit-content;
+  }
+
+  & > .idsButton-root {
+    min-height: calc(var(--control-height) - 1px);
+    padding: 0 var(--control-padding-inline);
+    background: var(--surface-raised);
+    color: var(--_button-text);
 
     @media (hover: hover) and (pointer: fine) {
       &:hover:not(:disabled) {

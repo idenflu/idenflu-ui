@@ -47,6 +47,7 @@
   border-bottom: 1px solid var(--border-subtle);
   background: transparent;
   font: inherit;
+  text-align: start;
 
   &:hover:not(:disabled) {
     background: var(--surface-hover);
@@ -67,6 +68,16 @@
   &:disabled {
     color: var(--text-disabled);
   }
+}
+
+/*
+ * A chip starts from half of the row or its own text, whichever is shorter, and grows
+ * into free space up to one line. So a short chip never gives up width to a long text,
+ * and a long chip wraps beside the text instead of pushing past the row.
+ */
+:where(.idsList-item, .idsSelectableList-item) > .idsChip-root {
+  flex: 1 0 50%;
+  max-width: max-content;
 }
 
 .idsList-scrollable {
