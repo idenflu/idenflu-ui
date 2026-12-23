@@ -15,6 +15,7 @@ import { Tooltip } from '../tooltip/Tooltip';
 import { MultiSelect, Select } from '../select/Select';
 import { DataGridCellEditor, downloadDataGridCsv } from './DataGridTools';
 import { downloadDataGridXlsx } from './data-grid-xlsx-download';
+import { DataGridEditorNoticeContext } from './data-grid-editor-notice';
 import { dataGridFileName, type DataGridExportFormat } from './data-grid-file';
 import { DataGridBody, type DataGridVirtualizationOptions } from './data-grid-virtual';
 import { TableScrollbars } from '../table/TableScrollbars';
@@ -247,6 +248,10 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   const prepareScroll = React.useRef<((offset:number) => void) | null>(null);
   const [viewportWidth, setViewportWidth] = React.useState<number>();
   const restoreEditor = React.useRef<string | null>(null);
+  const editorInput = React.useRef<HTMLInputElement>(null), editorStart = React.useRef('');
+  // The last move that an unsaved draft refused. Each refusal returns focus to the editor and
+  // its count remounts multi-select filters, whose lists stay open after a choice.
+  const [refusal, setRefusal] = React.useState<{editing: typeof editing; typing: boolean; count: number} | null>(null);
   const drag = React.useRef<{
     id:string; startX:number; startWidth:number; direction:number;
     resizes:DataGridColumnResizes; leadingWidths:Array<readonly [string, number]>;
@@ -408,6 +413,23 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     if (clampRequest.current !== key) { clampRequest.current = key; if (!alreadyRequested) setPage(nextPage); }
   }, [requestedPage, page, criteria, paginated, blocked, setPage]);
 
+  React.useEffect(() => { editorStart.current = editorInput.current?.value ?? ''; }, [editing]);
+  /**
+   * Leaving an edited cell would discard its draft, so the move is refused and the editor
+   * asks to save or cancel first. App changes to rows or controlled props are not refused.
+   */
+  const keepsDraft = (typing = false) => {
+    const input = editorInput.current;
+    if (!editing || !input || (input.value === editorStart.current && !input.validity.badInput)) return false;
+    setRefusal(previous => ({editing, typing, count: (previous?.count ?? 0) + 1}));
+    return true;
+  };
+  React.useEffect(() => {
+    const input = editorInput.current;
+    // The next keys of a search or filter must not end up in the draft, so typing moves
+    // to the editor group instead of its input.
+    if (refusal) (refusal.typing ? input?.closest<HTMLElement>('.idsDataGrid-editor') : input)?.focus();
+  }, [refusal]);
   React.useEffect(() => {
     if (editing || !restoreEditor.current) return;
     const key = restoreEditor.current;
@@ -434,6 +456,10 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     eventResetCriteria.current = JSON.stringify([searchable ? searchableText(nextQuery) : '', nextSort, filtersEnabled ? nextFilters : {}, nextSize]);
     setPage(1);
   };
+  const changeHidden = (next: readonly string[]) => {
+    if (editing && next.includes(editing.columnId) && keepsDraft()) return;
+    setHidden(next);
+  };
   const changeQuery = (next: string) => { setQuery(next); resetPageFor(next); };
   const enabledExportFormats=exportable?[...new Set(exportFormats.filter(format=>format==='csv'||format==='xlsx'))]:[];
   const exportFile = async (format:DataGridExportFormat, exportRows: readonly T[], fileName: string) => {
@@ -448,8 +474,9 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
       setExporting(false);
     }
   };
-  const changeFilter = (columnId: string, next: DataGridFilters[string]) => { const nextFilters = {...filters, [columnId]:next}; setFilters(nextFilters); resetPageFor(query, sorting, nextFilters); };
+  const changeFilter = (columnId: string, next: DataGridFilters[string], typing = false) => { if (keepsDraft(typing)) return; const nextFilters = {...filters, [columnId]:next}; setFilters(nextFilters); resetPageFor(query, sorting, nextFilters); };
   const removeHiddenFilter = (columnId: string, button: HTMLElement) => {
+    if (keepsDraft()) return;
     const nextFilters = {...filters};
     delete nextFilters[columnId];
     // Keep keyboard users in the summary, or return them to the column menu that hid the column.
@@ -474,6 +501,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     setEditing(null);
   };
   const changeSort = (columnId: string, multiple: boolean) => {
+    if (keepsDraft()) return;
     const current = sorting.find(item => item.columnId === columnId);
     const nextDirection = !current ? 'asc' : current.direction === 'asc' ? 'desc' : null;
     const next:DataGridSort[] = multiple
@@ -511,7 +539,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
             {visibleColumns.map(column => {
               const editValue = editing?.rowId === rowId && editing.columnId === column.id;
               const editable = !!onCellEdit && (typeof column.editable === 'function' ? column.editable(row) : !!column.editable);
-              return <TableCell key={column.id} className={column.pinned === 'start' ? 'idsDataGrid-pinned' : undefined} style={cellStyle(column)}>{editValue ? <DataGridCellEditor value={String(column.accessor(row) ?? '')} label={column.header} type={column.editor} validate={column.validate ? value => column.validate!(value, row) : undefined} onCommit={value => finishEditing(row, column, value)} onCancel={() => finishEditing(row, column)} /> : <div className="idsDataGrid-cellContent"><span>{column.cell ? column.cell(row) : column.accessor(row) ?? <span className="idsDataGrid-emptyValue">—</span>}</span>{editable && <IconButton type="button" className="idsDataGrid-editButton" data-grid-edit={JSON.stringify([rowId,column.id])} label={text.editCell(String(getRowLabel ? getRowLabel(row) : rowId), column.header)} onClick={() => setEditing({rowId,columnId:column.id})}><Icon name="edit" /></IconButton>}</div>}</TableCell>;
+              return <TableCell key={column.id} className={column.pinned === 'start' ? 'idsDataGrid-pinned' : undefined} style={cellStyle(column)}>{editValue ? <DataGridEditorNoticeContext.Provider value={refusal?.editing === editing ? text.unsavedEdit ?? '' : ''}><DataGridCellEditor ref={editorInput} value={String(column.accessor(row) ?? '')} label={column.header} type={column.editor} validate={column.validate ? value => column.validate!(value, row) : undefined} onCommit={value => finishEditing(row, column, value)} onCancel={() => finishEditing(row, column)} /></DataGridEditorNoticeContext.Provider> : <div className="idsDataGrid-cellContent"><span>{column.cell ? column.cell(row) : column.accessor(row) ?? <span className="idsDataGrid-emptyValue">—</span>}</span>{editable && <IconButton type="button" className="idsDataGrid-editButton" data-grid-edit={JSON.stringify([rowId,column.id])} label={text.editCell(String(getRowLabel ? getRowLabel(row) : rowId), column.header)} onClick={() => { if (!keepsDraft()) setEditing({rowId,columnId:column.id}); }}><Icon name="edit" /></IconButton>}</div>}</TableCell>;
             })}
           </TableRow>;
 
@@ -536,7 +564,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   // Secondary tools stay neutral so the title and data read first. A pressed toggle fills
   // with primary, which keeps its state at 3:1 or more against the toolbar in both themes.
   const toolbarItems: Record<DataGridToolbarItem, React.ReactNode> = {
-    search: searchable && <TextField hideLabel size={toolbarSize} className="idsDataGrid-search" label={searchLabel} type="search" clearable={false} placeholder={text.searchPlaceholder} value={query} onChange={event => changeQuery(event.target.value)} prefix={<Icon name="search" />} prefixDecorative action={query ? <button className="idsField-action" type="button" aria-label={text.clearSearch} onClick={event => { focusAfterReset(event.currentTarget); changeQuery(''); }}><Icon name="x" /></button> : undefined} />,
+    search: searchable && <TextField hideLabel size={toolbarSize} className="idsDataGrid-search" label={searchLabel} type="search" clearable={false} placeholder={text.searchPlaceholder} value={query} onChange={event => { if (!keepsDraft(true)) changeQuery(event.target.value); }} prefix={<Icon name="search" />} prefixDecorative action={query ? <button className="idsField-action" type="button" aria-label={text.clearSearch} onClick={event => { if (keepsDraft()) return; focusAfterReset(event.currentTarget); changeQuery(''); }}><Icon name="x" /></button> : undefined} />,
     selection: selectable && (selectedSet.size > 0 ? <div className="idsDataGrid-selection">
       <div className="idsDataGrid-selectionActions">
         {selectionActions}
@@ -548,6 +576,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     </div>),
     columnFilters: showColumnFilterToggle && anyFilters && <Tooltip content={filtersEnabled ? text.hideColumnFilters : text.showColumnFilters}>
       <Button color={filtersEnabled ? 'primary' : 'secondary'} variant={filtersEnabled ? 'default' : 'outline'} iconOnly aria-label={text.columnFilters} aria-pressed={filtersEnabled} aria-controls={filterRowVisible ? `${id}-filters` : undefined} disabled={blocked} onClick={() => {
+        if (keepsDraft()) return;
         setColumnFiltersEnabled(!filtersEnabled);
         if (filtersEnabled) { setFilters({}); resetPageFor(query, sorting, {}); }
       }}><Icon name="filter" /></Button>
@@ -560,15 +589,15 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     columns: showColumnVisibility && columns.length > 1 && <Popover placement="bottom-end" trigger={<IconButton variant="outline" color="secondary" data-grid-columns="" label={text.visibleColumns} tooltip={text.visibleColumns}><Icon name="columns" /></IconButton>} label={text.visibleColumnsGroup(label)}>
       <ControlSizeContext.Provider value="md"><div className="idsControl idsDataGrid-columnOptions" data-size="md"><strong>{text.visibleColumnsTitle}</strong><p>{text.visibleColumnsHint}</p>{columns.map(column => {
         const checked = visibleColumns.some(item => item.id === column.id);
-        return <Checkbox key={column.id} label={column.header} checked={checked} disabled={checked && visibleColumns.length === 1} onChange={() => setHidden(checked ? [...hidden, column.id] : hidden.filter(value => value !== column.id))} />;
+        return <Checkbox key={column.id} label={column.header} checked={checked} disabled={checked && visibleColumns.length === 1} onChange={() => changeHidden(checked ? [...hidden, column.id] : hidden.filter(value => value !== column.id))} />;
       })}
       {/* Only the column visibility changes: criteria, selection, page and resized widths stay.
           The button stays enabled so keyboard focus remains on it inside the popover. */}
-      <Button className="idsDataGrid-columnReset" variant="outline" color="secondary" onClick={() => setHidden(initialHidden)}>{text.resetColumns}</Button>
+      <Button className="idsDataGrid-columnReset" variant="outline" color="secondary" onClick={() => changeHidden(initialHidden)}>{text.resetColumns}</Button>
       </div></ControlSizeContext.Provider>
     </Popover>,
     export: <>{enabledExportFormats.map(format=><Tooltip key={format} content={text.exportAllTooltip(format==='xlsx'?'Excel':'CSV')}><Button color="secondary" variant="outline" iconOnly aria-label={text.exportAll(format==='xlsx'?'Excel':'CSV')} disabled={blocked || !count || exporting} aria-busy={exporting || undefined} onClick={() => exportFile(format,filtered,dataGridFileName(exportFileName,format))}><Icon name={format==='xlsx'?'excel':'download'} /></Button></Tooltip>)}</>,
-    resetFilters: activeFilters && <Button variant="ghost" onClick={event => { focusAfterReset(event.currentTarget); setFilters({}); resetPageFor(query, sorting, {}); }}>{text.resetFilters}</Button>,
+    resetFilters: activeFilters && <Button variant="ghost" onClick={event => { if (keepsDraft()) return; focusAfterReset(event.currentTarget); setFilters({}); resetPageFor(query, sorting, {}); }}>{text.resetFilters}</Button>,
     actions: toolbarActions != null && <div className="idsDataGrid-toolbarActions">{toolbarActions}</div>,
   };
 
@@ -635,7 +664,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
         </TableRow>{filterRowVisible && <TableRow id={`${id}-filters`} className="idsControl idsDataGrid-filterRow" data-size={toolbarSize} aria-rowindex={virtualEnabled ? 2 : undefined}>{selectable && <TableCell className="idsDataGrid-selectCell" />}{visibleColumns.map(column => {
           const filter = filters[column.id];
           const numericFilter = typeof filter === 'object' && filter !== null && !Array.isArray(filter) ? filter : undefined;
-          return <TableCell key={column.id} className={column.pinned === 'start' ? 'idsDataGrid-pinned' : undefined} style={cellStyle(column)}>{column.filter === 'text' ? <input className="idsField-input" aria-label={text.filter(column.header)} placeholder={text.filterContains} value={typeof filter === 'string' ? filter : ''} onChange={event => changeFilter(column.id, event.target.value)} /> : column.filter === 'select' ? <Select hideLabel size={toolbarSize} label={text.filter(column.header)} placeholder={text.filterAll} popupStrategy="fixed" value={typeof filter === 'string' && filter ? `option:${filter}` : 'all'} onValueChange={value => changeFilter(column.id, value === 'all' ? '' : value.slice(7))} options={[{value:'all',label:text.filterAll}, ...(column.filterOptions || []).map(option => ({...option,value:`option:${option.value}`}))]} /> : column.filter === 'multi-select' ? <MultiSelect hideLabel size={toolbarSize} searchable maxVisibleLabels={1} label={text.filter(column.header)} placeholder={text.filterAll} popupStrategy="fixed" value={Array.isArray(filter) ? filter.map(value => `option:${value}`) : []} onValueChange={values => changeFilter(column.id, values.map(value => value.slice(7)))} options={(column.filterOptions || []).map(option => ({...option,value:`option:${option.value}`}))} /> : column.filter === 'number' ? <div className="idsDataGrid-numberFilter"><input className="idsField-input" type="number" step="any" aria-label={text.filterMin(column.header)} placeholder={text.minPlaceholder} value={numericFilter?.min ?? ''} onChange={event => changeFilter(column.id, {...numericFilter, min:event.target.value})} /><span aria-hidden="true">–</span><input className="idsField-input" type="number" step="any" aria-label={text.filterMax(column.header)} placeholder={text.maxPlaceholder} value={numericFilter?.max ?? ''} onChange={event => changeFilter(column.id, {...numericFilter, max:event.target.value})} /></div> : null}</TableCell>;
+          return <TableCell key={column.id} className={column.pinned === 'start' ? 'idsDataGrid-pinned' : undefined} style={cellStyle(column)}>{column.filter === 'text' ? <input className="idsField-input" aria-label={text.filter(column.header)} placeholder={text.filterContains} value={typeof filter === 'string' ? filter : ''} onChange={event => changeFilter(column.id, event.target.value, true)} /> : column.filter === 'select' ? <Select hideLabel size={toolbarSize} label={text.filter(column.header)} placeholder={text.filterAll} popupStrategy="fixed" value={typeof filter === 'string' && filter ? `option:${filter}` : 'all'} onValueChange={value => changeFilter(column.id, value === 'all' ? '' : value.slice(7))} options={[{value:'all',label:text.filterAll}, ...(column.filterOptions || []).map(option => ({...option,value:`option:${option.value}`}))]} /> : column.filter === 'multi-select' ? <MultiSelect key={refusal?.count} hideLabel size={toolbarSize} searchable maxVisibleLabels={1} label={text.filter(column.header)} placeholder={text.filterAll} popupStrategy="fixed" value={Array.isArray(filter) ? filter.map(value => `option:${value}`) : []} onValueChange={values => changeFilter(column.id, values.map(value => value.slice(7)))} options={(column.filterOptions || []).map(option => ({...option,value:`option:${option.value}`}))} /> : column.filter === 'number' ? <div className="idsDataGrid-numberFilter"><input className="idsField-input" type="number" step="any" aria-label={text.filterMin(column.header)} placeholder={text.minPlaceholder} value={numericFilter?.min ?? ''} onChange={event => changeFilter(column.id, {...numericFilter, min:event.target.value}, true)} /><span aria-hidden="true">–</span><input className="idsField-input" type="number" step="any" aria-label={text.filterMax(column.header)} placeholder={text.maxPlaceholder} value={numericFilter?.max ?? ''} onChange={event => changeFilter(column.id, {...numericFilter, max:event.target.value}, true)} /></div> : null}</TableCell>;
         })}</TableRow>}</TableHeader>
         <DataGridBody enabled={virtualEnabled && !blocked && count > 0}
           rows={shownRows} getRowId={getRowId} scrollRef={scroll} headerRef={header} prepareScrollRef={prepareScroll}
@@ -658,8 +687,8 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     {footer !== undefined && footerStatus}
     {showFooter && <div className={`idsDataGrid-footer${footer === undefined ? '' : ' idsDataGrid-customFooter'}`}>
       {footer === undefined ? <>{footerStatus}
-      {paginated && <div className="idsDataGrid-pageTools"><div className="idsDataGrid-pageSize"><Select size="md" label={text.rowsPerPage} value={String(size)} disabled={blocked} popupStrategy="fixed" onValueChange={value => { setPageSize(Number(value)); resetPageFor(query, sorting, filters, Number(value)); }} options={sizes.map(value => ({value:String(value),label:text.pageSize(value)}))} /></div>
-        {!blocked && <Pagination page={page} pageCount={pageCount} onPageChange={setPage} aria-label={text.pagination(label)} />}
+      {paginated && <div className="idsDataGrid-pageTools"><div className="idsDataGrid-pageSize"><Select size="md" label={text.rowsPerPage} value={String(size)} disabled={blocked} popupStrategy="fixed" onValueChange={value => { if (keepsDraft()) return; setPageSize(Number(value)); resetPageFor(query, sorting, filters, Number(value)); }} options={sizes.map(value => ({value:String(value),label:text.pageSize(value)}))} /></div>
+        {!blocked && <Pagination page={page} pageCount={pageCount} onPageChange={next => { if (!keepsDraft()) setPage(next); }} aria-label={text.pagination(label)} />}
       </div>}</> : footerContent}
     </div>}
   </div>;

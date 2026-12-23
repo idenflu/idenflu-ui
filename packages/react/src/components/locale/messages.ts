@@ -303,6 +303,8 @@ export interface DataGridMessages {
   save: (label: string) => string;
   cancel: (label: string) => string;
   invalidNumber: string;
+  /** Shown in the cell editor when an unsaved draft keeps the grid from moving on. */
+  unsavedEdit?: string;
   sheetName: string;
   fileType: (format: string) => string;
   fileNamePrompt: (format: string) => string;
@@ -628,6 +630,7 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     save: (label) => `${label} 저장`,
     cancel: (label) => `${label} 취소`,
     invalidNumber: "올바른 숫자를 입력해주세요.",
+    unsavedEdit: "바꾼 값을 저장하거나 취소한 뒤 계속해주세요.",
     sheetName: "데이터",
     fileType: (format) => `${format} 파일`,
     fileNamePrompt: (format) =>
@@ -900,6 +903,7 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     save: (label) => `Save ${label}`,
     cancel: (label) => `Cancel editing ${label}`,
     invalidNumber: "Enter a valid number.",
+    unsavedEdit: "Save or cancel your change before you continue.",
     sheetName: "Data",
     fileType: (format) => `${format} file`,
     fileNamePrompt: (format) =>

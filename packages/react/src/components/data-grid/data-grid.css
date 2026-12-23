@@ -626,6 +626,14 @@
     box-sizing: border-box;
     min-width: 0;
   }
+
+  /* Takes focus from a search or filter whose text must not continue in the draft. The move
+     follows typing or a composition, which :focus-visible does not always match. */
+  &:focus {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: var(--control-radius);
+  }
 }
 
 :where([data-theme="dark"]) .idsDataGrid-editor {
@@ -645,12 +653,17 @@
   }
 }
 
-.idsDataGrid-editorError {
+.idsDataGrid-editorError,
+.idsDataGrid-editorNotice {
   flex-basis: 100%;
   margin: 0;
-  color: var(--text-danger);
+  color: var(--text);
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
+}
+
+.idsDataGrid-editorError {
+  color: var(--text-danger);
 }
 
 .idsDataGrid-state {

@@ -184,6 +184,8 @@ const [sortModel, setSortModel] = useState<DataGridSort[]>([{ columnId: "name", 
         searchable={false} showColumnVisibility={false} defaultPageSize={5} pageSizeOptions={[5,10]} />
       <p role="status" className="component-helper">{notice}</p>
       <p className="site-caption">Enter 또는 저장 버튼으로 확정하고 Escape 또는 취소 버튼으로 되돌립니다. 검증 오류는 셀 안에 표시합니다. 마지막 행은 읽기 전용입니다.</p>
+      <p className="site-caption">값을 바꾼 채 다른 셀을 편집하거나 검색·필터·정렬·페이지를 바꾸면 이동하지 않고 편집 중인 셀로 포커스를 돌려 저장하거나 취소하도록 안내합니다. 검색어나 필터를 입력하던 중이면 입력하던 글자가 셀에 섞이지 않도록 편집기 전체에 포커스를 둡니다. 값을 바꾸지 않았다면 바로 이동합니다.</p>
+      <p className="site-caption">앱이 바꾸는 상태는 막지 않습니다. 편집 중인 행을 rows에서 지우거나 loading·error, 제어 중인 검색·필터·정렬·페이지를 바꿔 그 행이 보이지 않으면 편집을 끝내고 입력한 값을 버립니다. 이때 onCellEdit은 호출하지 않으며, 편집기에 있던 포커스는 표로 옮깁니다. 행이 남아 있으면 다른 값이 갱신돼도 입력한 값을 유지합니다.</p>
       <ExampleSource id="doc-components-data-grid-section-19" code={dataGridUsage} />
     </Section>
     <Section title="가상 스크롤" description="최대 50,000행 중 화면 근처의 행만 렌더링합니다. 데이터 수와 밀도를 바꾸고, 세로 스크롤바 드래그·검색·열 조절·선택·편집을 함께 확인하세요.">
@@ -290,7 +292,7 @@ const [selected, setSelected] = useState<string[]>([]);
         ['Home / End','열 경계','최소·최대 너비','열의 최소 또는 최대 너비로 바꿉니다.'],
         ['Enter','열 경계','너비 복구','직접 조절한 너비를 지우고 열의 원래 너비 설정으로 돌아갑니다.'],
         ['Enter / Space','표시 열 팝업의 기본 열 복원','열 구성 복원','defaultHiddenColumnIds의 처음 열 구성으로 되돌립니다. 팝업은 열린 채로 포커스가 버튼에 남아 열 선택을 이어갈 수 있으며 Escape로 닫으면 표시 열 버튼으로 돌아갑니다.'],
-        ['Enter / Space · Escape','셀 편집','편집·저장·취소','편집 버튼은 편집기를 열고 입력값 전체를 선택합니다. 입력에서 Enter는 검증 후 저장, Escape는 취소이며 끝나면 같은 셀의 편집 버튼으로 포커스를 돌립니다.'],
+        ['Enter / Space · Escape','셀 편집','편집·저장·취소','편집 버튼은 편집기를 열고 입력값 전체를 선택합니다. 입력에서 Enter는 검증 후 저장, Escape는 취소이며 끝나면 같은 셀의 편집 버튼으로 포커스를 돌립니다. 값을 바꾼 채 다른 곳으로 이동하려 하면 편집기로 포커스를 돌려 먼저 저장하거나 취소하도록 안내합니다.'],
       ]} />
     </Section>
     <DataGridSelectionScopeDemo />

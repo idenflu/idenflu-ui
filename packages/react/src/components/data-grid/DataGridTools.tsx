@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Icon } from '../icon/Icon';
 import { IconButton } from '../icon-button/IconButton';
+import { DataGridEditorNoticeContext } from './data-grid-editor-notice';
 import { saveDataGridFile, type DataGridFileMessages } from './data-grid-file';
 import { useLocale } from '../locale/LocaleProvider';
 
@@ -59,8 +60,10 @@ export const DataGridCellEditor = React.forwardRef<
   const [error, setError] = React.useState('');
   const input = React.useRef<HTMLInputElement>(null);
   React.useImperativeHandle(ref, () => input.current!, []);
+  const notice = React.useContext(DataGridEditorNoticeContext);
   const id = React.useId();
   const errorId = `data-grid-editor-${id}-error`;
+  const noticeId = `data-grid-editor-${id}-notice`;
   React.useEffect(() => { input.current?.focus(); input.current?.select(); }, []);
   const commit = () => {
     const numberIssue = type === 'number' && (input.current?.validity.badInput || (draft.trim() !== '' && !Number.isFinite(Number(draft))));
@@ -69,18 +72,19 @@ export const DataGridCellEditor = React.forwardRef<
     setError('');
     onCommit(draft);
   };
-  return <div className="idsControl idsDataGrid-editor" data-size="md" role="group" aria-label={text.editor(label)} onKeyDown={event => {
+  return <div className="idsControl idsDataGrid-editor" data-size="md" role="group" tabIndex={-1} aria-label={text.editor(label)} onKeyDown={event => {
     if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onCancel(); }
     else if (event.key === 'Enter' && event.target === input.current) { event.preventDefault(); event.stopPropagation(); commit(); }
   }}>
     <input ref={input} className="idsField-input" aria-label={label} type={type} step={type === 'number' ? 'any' : undefined}
-      value={draft} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined}
+      value={draft} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : notice ? noticeId : undefined}
       onChange={event => { setDraft(event.target.value); setError(''); }} />
     <div className="idsDataGrid-editorControls">
       <IconButton type="button" size="md" label={text.save(label)} onClick={commit}><Icon name="check" /></IconButton>
       <IconButton type="button" size="md" label={text.cancel(label)} onClick={onCancel}><Icon name="x" /></IconButton>
     </div>
-    {error && <p className="idsDataGrid-editorError" id={errorId} role="alert">{error}</p>}
+    {error ? <p className="idsDataGrid-editorError" id={errorId} role="alert">{error}</p>
+      : notice && <p className="idsDataGrid-editorNotice" id={noticeId} role="alert">{notice}</p>}
   </div>;
 });
