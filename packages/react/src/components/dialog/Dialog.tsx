@@ -55,6 +55,23 @@ const revealDialogFocus = (
   else if (field.bottom > bottom) content.scrollTop += field.bottom - bottom;
 };
 
+/**
+ * Browsers center only modal dialogs. Marks a non-modal one for centering unless
+ * the app positions it, for example with bottom alone, which a centering inset
+ * would override. Call while it is closed: computed insets then still read auto.
+ */
+const markDefaultPosition = (dialog: HTMLDialogElement, modal: boolean) => {
+  dialog.removeAttribute("data-centered");
+  const style = dialog.ownerDocument.defaultView?.getComputedStyle(dialog);
+  if (
+    !modal &&
+    style?.position === "fixed" &&
+    style.top === "auto" &&
+    style.bottom === "auto"
+  )
+    dialog.setAttribute("data-centered", "");
+};
+
 /** DialogTitle reports its ID so the dialog can name itself after the title. */
 const DialogTitleContext = React.createContext<React.Dispatch<
   React.SetStateAction<string | undefined>
@@ -111,6 +128,7 @@ export const Dialog = React.forwardRef<
       try {
         if (!dialog.open) {
           rememberOpener(dialog);
+          markDefaultPosition(dialog, activeModal);
           if (activeModal) dialog.showModal();
           else dialog.show();
         }

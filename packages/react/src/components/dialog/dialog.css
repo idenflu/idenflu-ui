@@ -102,6 +102,15 @@
   }
 }
 
+/*
+ * A non-modal dialog the app does not position opens where a modal one does.
+ * Without specificity, any app class for its margin or insets wins.
+ */
+:where(.idsDialog-root[data-centered]) {
+  inset-block: 0;
+  margin: auto;
+}
+
 /* A numeric size stays on its dialog, not on dialogs opened inside it. */
 :where(.idsDialog-root[style*="--dialog-size"]) > * {
   --dialog-size: initial;
