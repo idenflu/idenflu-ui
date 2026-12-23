@@ -1,16 +1,16 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
-import { axisLabels, freePlace, niceScale, textWidth, wrapLabel, type ChartValue, type Rect } from "./chart-math";
-import { ChartGuides, ChartPlot, LegendValue, seriesColor, useChartData, useWidth } from "./chart-parts";
+import { axisLabels, freePlace, niceScale, slotCount, textWidth, wrapLabel, type ChartValue, type Rect } from "./chart-math";
+import { ChartGuides, ChartPlot, LegendValue, seriesColor, useChartData, useSlots, useWidth } from "./chart-parts";
 import type { ChartBaseProps } from "./chart-types";
 
 export interface BarChartSeries<Key extends string = string> {
   /** Property of each row that holds the value. null means no data, unlike 0. */
   key: Key;
   label: string;
-  /** muted is the quantity the emphasized series is compared with. */
+  /** muted is the quantity the emphasized series is compared with. The others get up to four colors in order. */
   tone?: "emphasis" | "muted";
-  /** Any CSS color instead of the tone color. */
+  /** Any CSS color instead of the default one. */
   color?: string;
 }
 
@@ -75,7 +75,12 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
     formatCategory, formatCategoryTick, formatCategoryDetail, formatValue, formatTick: _formatTick, value, defaultValue, onValueChange,
     "aria-describedby": describedBy, ...rest
   } = props;
-  const chart = useChartData("BarChart", props, series.map((item) => item.key));
+  const emphasized = series.filter((item) => item.tone !== "muted");
+  const slotOf = useSlots(emphasized, slotCount);
+  const chart = useChartData("BarChart", props, series.map((item) => item.key), [
+    emphasized.some((item) => slotOf(item.key) === slotCount && !item.color)
+      && `강조 계열이 ${emphasized.length}개입니다. 기본 색은 ${slotCount}개까지 구분하고 나머지는 비교 계열의 색으로 표시하므로 계열을 묶거나 차트를 나누세요.`,
+  ]);
   const { text, ids, names, ticks, details, values, formatTick, formatFull, title, selection } = chart;
   const [plotRef, width] = useWidth();
   const [rulerRef, measured] = useWidth();
@@ -202,8 +207,13 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
     ...(incomplete(index) ? [text.incomplete] : []),
     ...series.map((item, column) => `${item.label} ${formatFull(values[column][index])}`),
   ].join(", ");
-  const tone = (item: BarChartSeries) => item.tone ?? "emphasis";
-  const hatch = (column: number) => `${id.replace(/[^\w-]/g, "")}-hatch-${column}`;
+  const name = id.replace(/[^\w-]/g, "");
+  const hatch = (column: number) => `${name}-hatch-${column}`;
+  // A series past the last color looks like a muted one, so no color stands for two series.
+  const looks = series.map((item): BarLook => {
+    const slot = item.tone === "muted" ? slotCount : slotOf(item.key);
+    return slot === slotCount ? { tone: "muted" } : { tone: "emphasis", slot: slot + 1, pattern: slot ? `${name}-pattern-${slot + 1}` : undefined };
+  });
   const thin = width > 0 && bar < 4;
   const showHint = anyIncomplete && !noteOnAxis;
   const referenceId = `${id}-reference`;
@@ -215,7 +225,7 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
           {legend === "auto" && series.map((item, column) => (
             <span className="idsChart-key" key={item.key}>
               <svg className="idsChart-svg idsChart-mark" width="10" height="10" aria-hidden="true">
-                <BarShape tone={tone(item)} color={item.color} x={0} y={0} width={10} height={10} thin={thin} />
+                <BarShape {...looks[column]} color={item.color} x={0} y={0} width={10} height={10} thin={thin} />
               </svg>
               {item.label}
               <LegendValue sizes={values[column].map(formatFull)}>{active === null ? undefined : formatFull(values[column][active])}</LegendValue>
@@ -244,16 +254,20 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
         height={total}
         {...{ label, chart, describe, width }}
       >
-        {anyIncomplete && (
-          <defs>
-            {series.map((item, column) => (
-              <pattern key={item.key} id={hatch(column)} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                <rect className="idsBarChart-hatchGround" width="6" height="6" />
-                <rect className="idsBarChart-hatchLine" data-tone={tone(item)} style={seriesColor(item.color)} width="2.6" height="6" />
-              </pattern>
-            ))}
-          </defs>
-        )}
+        <defs>
+          {anyIncomplete && series.map((item, column) => (
+            <pattern key={item.key} id={hatch(column)} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect className="idsBarChart-hatchGround" width="6" height="6" />
+              <rect className="idsBarChart-hatchLine" data-tone={looks[column].tone} data-slot={looks[column].slot} style={seriesColor(item.color)} width="2.6" height="6" />
+            </pattern>
+          ))}
+          {looks.map(({ slot = 1, pattern }) => pattern && (
+            <pattern key={pattern} id={pattern} width="5" height="5" patternUnits="userSpaceOnUse">
+              <rect className="idsBarChart-patternGround" width="5" height="5" />
+              <path className="idsBarChart-patternMark" d={slotPatterns[slot]} />
+            </pattern>
+          ))}
+        </defs>
         {active !== null && (across
           ? <rect className="idsChart-band" x={1} width={Math.max(0, width - 2)} y={center(active) - step / 2 + 1} height={Math.max(0, step - 2)} />
           : <rect className="idsChart-band" x={center(active) - step / 2 + 1} width={Math.max(0, step - 2)} y={1} height={Math.max(0, base - 1)} />)}
@@ -270,7 +284,7 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
           return (
             <BarShape
               key={`${ids[index]}-${item.key}`}
-              tone={tone(item)}
+              {...looks[entry.series]}
               color={item.color}
               series={item.key}
               fill={incomplete(index) ? `url(#${hatch(entry.series)})` : undefined}
@@ -286,8 +300,11 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
           return (
             <text
               key={`${ids[index]}-${column}`}
-              className={inside ? "idsBarChart-inside" : none ? "idsChart-axis" : "idsChart-value"}
-              data-tone={tone(series[column])}
+              // Between the lines of a hatched bar a number needs the halo of the outer numbers.
+              className={none ? "idsChart-axis" : inside && !incomplete(index) ? "idsBarChart-inside" : "idsChart-value"}
+              data-tone={looks[column].tone}
+              data-slot={looks[column].slot}
+              style={inside ? seriesColor(series[column].color) : undefined}
               x={x}
               y={y}
               dx={across && !inside ? (down ? "-0.4em" : "0.4em") : undefined}
@@ -322,8 +339,22 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
   // forwardRef drops type parameters, so the cast keeps BarChart generic over its row type.
 }) as unknown as <T>(props: BarChartProps<T> & React.RefAttributes<HTMLDivElement>) => React.ReactElement | null;
 
-function BarShape({ tone, color, series, fill, end, thin, ...box }: Rect & {
+interface BarLook {
   tone: "emphasis" | "muted";
+  /** 1 to 4, the color of the same slot in a LineChart. */
+  slot?: number;
+  /** Id of the pattern that stands in for the color where every series shares one. */
+  pattern?: string;
+}
+
+/** Bands, checks and stripes in a 5px tile. They stay apart in a 10px legend mark and in thin bars. */
+const slotPatterns: Record<number, string> = {
+  2: "M0 0h5v2.5h-5Z",
+  3: "M0 0h2.5v2.5h-2.5ZM2.5 2.5h2.5v2.5h-2.5Z",
+  4: "M0 0h2v5h-2Z",
+};
+
+function BarShape({ tone, slot, pattern, color, series, fill, end, thin, ...box }: Rect & BarLook & {
   color?: string;
   series?: string;
   fill?: string;
@@ -348,12 +379,14 @@ function BarShape({ tone, color, series, fill, end, thin, ...box }: Rect & {
       {...box}
       className="idsBarChart-bar"
       data-tone={tone}
+      data-slot={slot}
       data-series={series}
       data-incomplete={fill ? "" : undefined}
       data-thin={thin || undefined}
       style={seriesColor(color)}
     >
       <rect className="idsBarChart-fill" data-end={end} style={fill ? { fill } : undefined} {...shape(0, width, height)} />
+      {pattern && !fill && <rect className="idsBarChart-pattern" data-end={end} fill={`url(#${pattern})`} {...shape(0, width, height)} />}
       <rect className="idsBarChart-outline" data-end={end} {...shape(inset, Math.max(0, width - 2 * inset), Math.max(0, height - 2 * inset))} />
       {end && <line className="idsBarChart-outline" {...edge} />}
     </svg>

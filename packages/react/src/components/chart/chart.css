@@ -191,12 +191,29 @@
     font-weight: var(--font-weight-semibold);
   }
 
+  /*
+   * White while it keeps 4.5:1 on the bar and black on anything lighter, so a number is
+   * readable on every color, also one from the app. y is the luminance of the bar.
+   */
   & .idsBarChart-inside {
-    fill: var(--text-on-color);
-    font-weight: var(--font-weight-semibold);
+    --_white: clamp(0, (0.1833 - y) * 100000, 1);
 
-    &[data-tone="muted"] {
-      fill: var(--_chart-on-muted);
+    fill: color(from var(--_bar-fill) xyz-d65 calc(0.9505 * var(--_white)) var(--_white) calc(1.0891 * var(--_white)));
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* Browsers without relative colors get the numbers that suit the default colors. */
+  @supports not (color: color(from red xyz-d65 x y z)) {
+    & .idsBarChart-inside {
+      fill: var(--color-ink);
+
+      &[data-slot="1"] {
+        fill: var(--text-on-color);
+      }
+
+      &[data-tone="muted"] {
+        fill: var(--_chart-on-muted);
+      }
     }
   }
 
@@ -251,8 +268,14 @@
 
 /* BarChart. The nested frame clips the far end of the shape, so only the value end is rounded. */
 .idsBarChart-bar,
-.idsBarChart-hatchLine {
+.idsBarChart-hatchLine,
+.idsBarChart-inside {
   --_bar-fill: var(--_chart-color, var(--chart-bar-emphasis, var(--primary)));
+
+  /* From the second series on, the color of the same slot in a LineChart. */
+  &:where([data-slot]:not([data-slot="1"])) {
+    --_bar-fill: var(--_chart-series);
+  }
 
   &[data-tone="muted"] {
     --_bar-fill: var(--_chart-color, var(--chart-bar-muted, var(--_chart-muted)));
@@ -274,6 +297,11 @@
   stroke: var(--_bar-fill);
 }
 
+/* Shown in forced colors, where every series shares one color. */
+.idsBarChart-pattern {
+  display: none;
+}
+
 .idsBarChart-bar > [data-end] {
   rx: var(--chart-bar-radius, 0);
 }
@@ -290,7 +318,7 @@
   }
 
   /* Bars thinner than an outline keep the solid muted fill. */
-  & .idsBarChart-bar[data-tone="muted"]:not([data-thin]) {
+  & :is(.idsBarChart-bar, .idsBarChart-inside)[data-tone="muted"]:not([data-thin]) {
     --_bar-fill: var(--_chart-color, var(--chart-bar-muted, var(--secondary)));
   }
 }
@@ -384,7 +412,7 @@
   rx: var(--chart-bar-radius, 0);
 }
 
-/* Every series becomes CanvasText. Markers, line patterns, outlines and numbers tell them apart. */
+/* Every series becomes CanvasText. Markers, patterns, outlines and numbers tell them apart. */
 @media (forced-colors: active) {
   .idsChart-svg {
     forced-color-adjust: none;
@@ -399,14 +427,11 @@
       stroke: none;
     }
 
-    & .idsBarChart-inside,
-    & .idsBarChart-inside[data-tone="muted"] {
-      fill: Canvas;
-      stroke: none;
-    }
-
-    & .idsBarChart-inside[data-tone="muted"] {
+    /* A halo keeps a number readable on a solid bar, a pattern and an outlined one. */
+    & .idsBarChart-inside[data-tone] {
       fill: CanvasText;
+      stroke-width: 3px;
+      paint-order: stroke;
     }
   }
 
@@ -446,8 +471,17 @@
     display: inline;
   }
 
-  .idsBarChart-hatchGround {
+  .idsBarChart-hatchGround,
+  .idsBarChart-patternGround {
     fill: Canvas;
+  }
+
+  .idsBarChart-pattern {
+    display: inline;
+  }
+
+  .idsBarChart-patternMark {
+    fill: CanvasText;
   }
 
   .idsBarChart-root :is(.idsBarChart-bar, .idsBarChart-hatchLine) {

@@ -137,6 +137,40 @@ test('a series keeps its slot when others are filtered out or moved', () => {
   assert.equal(math.assignSlots(first, [{ key: 'c' }, { key: 'b' }]), first);
   assert.equal(math.assignSlots(first, [{ key: 'c' }, { key: 'd' }]).d, 3);
   assert.deepEqual(math.assignSlots({}, [{ key: 'a' }, { key: 'b', fixed: 0 }]), { a: 1, b: 0 }, 'a given marker is not shared');
+  const five = ['a', 'b', 'c', 'd', 'e'].map(key => ({ key }));
+  assert.equal(math.assignSlots({}, five).e, 0);
+  assert.equal(math.assignSlots({}, five, 4).e, 4, 'no color stands for two series');
+});
+
+// #197: several emphasized series. Colors themselves are measured in tests/chart.spec.js.
+test('emphasized bars take the slots of a LineChart in order and keep them, muted ones take none', async () => {
+  const data = weeks.map(row => ({ ...row, web: 5, phone: 4, mail: 3, visit: 2, other: 1 }));
+  const series = ['web', 'phone', 'mail', 'visit'].map(key => ({ key, label: key }));
+  const chart = (Chart, list, props) => h(Chart, { ...base, data, series: list, ...props });
+  const slots = view => Object.fromEntries(view.all('[data-series]').map(node => [node.dataset.series, node.dataset.slot]));
+  const view = await fixture(chart(BarChart, series));
+  const lines = await fixture(chart(LineChart, series));
+  assert.deepEqual(slots(view), { web: '1', phone: '2', mail: '3', visit: '4' });
+  assert.deepEqual(slots(view), slots(lines));
+  await lines.dispose();
+  // The mark of the legend and the bars share one look.
+  assert.deepEqual(view.all('.idsChart-key .idsBarChart-bar').map(node => node.dataset.slot), ['1', '2', '3', '4']);
+  await view.render(chart(BarChart, [series[3], series[1]], { stacked: true }));
+  assert.deepEqual(slots(view), { visit: '4', phone: '2' }, 'hidden and moved series change no color');
+  assert.deepEqual(view.all('.idsBarChart-inside').map(node => node.dataset.slot), ['4', '4', '4', '4'], 'a number knows the bar under it');
+  await view.dispose();
+
+  const compared = await fixture(chart(BarChart, [{ key: 'received', label: '접수', tone: 'muted' }, series[0], series[1]]));
+  assert.deepEqual(slots(compared), { received: undefined, web: '1', phone: '2' });
+  assert.equal(compared.all('.idsBarChart-pattern').length, 5, 'only the second color needs a stand-in: four bars and the legend');
+  await compared.dispose();
+
+  let crowded;
+  const messages = await reports(async () => { crowded = await fixture(chart(BarChart, [...series, { key: 'other', label: '기타' }])); });
+  assert.match(messages.join(), /^BarChart .*강조 계열이 5개/);
+  assert.equal(slots(crowded).other, undefined);
+  assert.equal(crowded.container.querySelector('[data-series="other"]').dataset.tone, 'muted');
+  await crowded.dispose();
 });
 
 test('BarChart draws from a common zero without an outline and writes every number', async () => {

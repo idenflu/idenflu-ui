@@ -24,12 +24,14 @@ const bundle = buildSync({
         empty:[],
       };
       const channels = ['web', 'phone', 'mail', 'visit'].map((key, index) => ({key, label:['홈페이지', '전화', '이메일', '방문'][index]}));
-      const trend = [15,19,17,23,18,21,24,28].map((web, index) => ({id:'c' + index, name:(10 + Math.floor(index / 4)) + '월 ' + (index % 4 + 1) + '주', web, phone:[11,13,12,13,12,13,12,15][index], mail:[7,8,7,9,8,12,7,10][index], visit:[3,4,4,4,4,5,4,5][index]}));
+      const trend = [15,19,17,23,18,21,24,28].map((web, index) => ({id:'c' + index, name:(10 + Math.floor(index / 4)) + '월 ' + (index % 4 + 1) + '주', web, phone:[11,13,12,13,12,13,12,15][index], mail:[7,8,7,9,8,12,7,10][index], visit:[3,4,4,4,4,5,4,5][index], gold:9, navy:9, last:9}));
       const charts = {
         default:() => h(BarChart, {label:'기본', data:weeks, ...named, formatCategoryDetail:row => row.dates, series:[{key:'received', label:'접수', tone:'muted'}, {key:'completed', label:'처리 완료'}]}),
         stacked:() => h(BarChart, {label:'누적', stacked:true, data:weeks.map(row => ({...row, returned:20})), ...named, series:[{key:'completed', label:'처리 완료'}, {key:'received', label:'접수', tone:'muted'}, {key:'returned', label:'반려'}]}),
         horizontal:() => h(BarChart, {label:'가로', orientation:'horizontal', data:weeks, ...named, series:[{key:'completed', label:'처리 완료'}]}),
         channels:() => h(LineChart, {label:'채널', data:trend, ...named, series:channels}),
+        'bar-channels':() => h(BarChart, {label:'채널 막대', data:trend, ...named, series:channels}),
+        'stacked-channels':() => h(BarChart, {label:'채널 누적', height:640, stacked:true, data:trend, ...named, series:[...channels, {key:'gold', label:'금색', color:'#ffd166'}, {key:'navy', label:'남색', color:'#12305e'}, {key:'last', label:'끝', tone:'muted'}]}),
         rate:() => h(LineChart, {label:'처리율', data:[974, 975].map((rate, index) => ({id:'r' + index, name:index + 1 + '주', rate:rate / 10})), categoryKey:'id', formatCategory:row => row.name, formatValue:value => value + '%', domain:'auto', referenceLine:{value:90, label:'목표 90%'}, series:[{key:'rate', label:'처리율'}]}),
         share:() => h(ProportionBar, {label:'비중', items:[['홈페이지', 91], ['전화', 52], ['이메일', 37], ['방문', 18]].map(([label, value]) => ({id:label, label, value}))}),
         spark:() => h(Sparkline, {label:'접수 추이', data:[36, 44, 40, 49, 42, 51, 47, 58], area:true, height:40}),
@@ -86,6 +88,23 @@ const luminance = color => {
   });
   return r * 0.2126 + g * 0.7152 + b * 0.0722;
 };
+/** Each number inside a stack with the fill of the bar under its middle, both as sRGB. */
+const numbersOnBars = (page, id) => page.locator(`#${id} .idsBarChart-inside`).evaluateAll(numbers => {
+  const context = Object.assign(document.createElement('canvas'), {width:1, height:1}).getContext('2d');
+  const srgb = color => {
+    context.fillStyle = color;
+    context.fillRect(0, 0, 1, 1);
+    return `rgb(${[...context.getImageData(0, 0, 1, 1).data].slice(0, 3).join(', ')})`;
+  };
+  return numbers.map(number => {
+    const box = number.getBoundingClientRect(), x = box.left + box.width / 2, y = box.top + box.height / 2;
+    const bar = [...number.ownerSVGElement.querySelectorAll('.idsBarChart-bar[data-series]')].find(node => {
+      const area = node.querySelector('.idsBarChart-fill').getBoundingClientRect();
+      return area.left < x && x < area.right && area.top < y && y < area.bottom;
+    });
+    return {text:number.textContent, number:srgb(getComputedStyle(number).fill), bar:srgb(getComputedStyle(bar.querySelector('.idsBarChart-fill')).fill)};
+  });
+});
 const contrast = (a, b) => {
   const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y);
   return (high + 0.05) / (low + 0.05);
@@ -113,12 +132,17 @@ test('charts need only styles.css, keep 3:1 against a card and leave the host pa
   expect(new Set(colors.bars).size).toBe(2);
   for (const color of [...colors.bars, ...colors.lines]) expect(contrast(color, colors.card), color).toBeGreaterThanOrEqual(3);
   await expect(page.locator('#default .idsBarChart-outline:visible')).toHaveCount(0);
-  // Numbers inside a stacked bar sit on the fill itself, so they need the contrast of text.
-  // The last part writes its number above the bar.
-  for (const [tone, bar] of [[':not([data-tone="muted"])', colors.bars[1]], ['[data-tone="muted"]', colors.bars[0]]]) {
-    const number = page.locator(`#stacked .idsBarChart-inside${tone}`).first();
-    expect(contrast(await number.evaluate(node => getComputedStyle(node).fill), bar), tone).toBeGreaterThanOrEqual(4.5);
+  // Numbers inside a stacked bar sit on the fill itself, so they need the contrast of text, also on
+  // a color given by the app. The last part writes its number above the bar.
+  for (const [id, count] of [['stacked', 2], ['stacked-channels', 6]]) {
+    const pairs = await numbersOnBars(page, id);
+    expect(new Set(pairs.map(({bar}) => bar)).size, id).toBe(count);
+    for (const {number, bar, text} of pairs) expect(contrast(number, bar), `${id}: ${text} on ${bar}`).toBeGreaterThanOrEqual(4.5);
   }
+  // Without a tone or a color, bars and legend marks repeat the colors of the lines in the same order.
+  const channel = selector => page.locator(`#bar-channels ${selector} .idsBarChart-fill`).evaluateAll(nodes => nodes.slice(0, 4).map(node => getComputedStyle(node).fill));
+  expect(await channel('.idsBarChart-bar[data-series]')).toEqual(colors.lines);
+  expect(await channel('.idsChart-key')).toEqual(colors.lines);
 
   // The visible size of the number text follows the package, not the 18px host page.
   await expect(page.locator('#default .idsChart-value').first()).toHaveCSS('font-size', '12px');
@@ -159,6 +183,18 @@ test('forced colors keep bars, lines, segments and trends visible', async ({page
     ['#share .idsProportionBar-segment', 'fill'], ['#spark .idsSparkline-line', 'stroke'], ['#marker .idsChart-marker', 'fill'],
   ]) expect(await paint(selector, property), selector).not.toBe(canvas);
   await expect(page.locator('#default .idsBarChart-bar[data-series] .idsBarChart-outline:visible')).toHaveCount(8);
+  // Four series of one color differ by a pattern, which the legend repeats.
+  await expect(page.locator('#default .idsBarChart-pattern')).toHaveCount(0);
+  for (const scope of ['.idsBarChart-bar[data-series]', '.idsChart-key .idsBarChart-bar']) {
+    const looks = await page.locator(`#bar-channels ${scope}`).evaluateAll(nodes => nodes.slice(0, 4).map(node => {
+      const pattern = node.querySelector('.idsBarChart-pattern');
+      if (!pattern) return 'solid';
+      const {width, height} = pattern.getBoundingClientRect(), tile = document.querySelector(getComputedStyle(pattern).fill.match(/#[\w-]+/)[0]);
+      return width && height ? tile.querySelector('path').getAttribute('d') : 'hidden';
+    }));
+    expect(new Set(looks).size, scope).toBe(4);
+    expect(looks, scope).not.toContain('hidden');
+  }
   // 52 pairs of bars are too thin for outlines on a phone, so the two series differ by fill.
   await page.setViewportSize({width:360, height:900});
   await expect(page.locator('#bar-year .idsBarChart-outline:visible')).toHaveCount(0);

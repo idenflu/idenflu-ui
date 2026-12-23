@@ -45,10 +45,10 @@ export const seriesColor = (color?: string) =>
   (color === undefined ? undefined : { "--_chart-color": color }) as React.CSSProperties | undefined;
 
 /** Keeps the slot of every series for as long as the chart is mounted. */
-export function useSlots(items: readonly { key: string; marker?: ChartMarkerShape }[]) {
+export function useSlots(items: readonly { key: string; marker?: ChartMarkerShape }[], rest?: number) {
   const wanted = items.map(({ key, marker }) => ({ key, fixed: marker && markerShapes.indexOf(marker) }));
-  const [known, setKnown] = React.useState(() => assignSlots({}, wanted));
-  const slots = assignSlots(known, wanted);
+  const [known, setKnown] = React.useState(() => assignSlots({}, wanted, rest));
+  const slots = assignSlots(known, wanted, rest);
   if (slots !== known) setKnown(slots);
   return (key: string) => slots[key];
 }

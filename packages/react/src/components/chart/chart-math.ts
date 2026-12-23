@@ -189,10 +189,12 @@ export const slotCount = 4;
 /**
  * The color, marker and line pattern slot of each series by key. A known key keeps its slot
  * when other series are removed or reordered. `fixed` slots come from an explicit marker.
+ * Series past the last slot share `rest`, or start over from the first slot without it.
  */
 export function assignSlots(
   known: Readonly<Record<string, number>>,
   items: readonly { key: string; fixed?: number }[],
+  rest?: number,
 ): Readonly<Record<string, number>> {
   const next: Record<string, number> = { ...known };
   const fixed = new Set(items.flatMap((item) => item.fixed ?? []));
@@ -209,7 +211,7 @@ export function assignSlots(
     const remembered = Object.entries(next).map(([key, slot]) => (key === item.key ? undefined : slot));
     const slot = slots.find((index) => !fixed.has(index) && !remembered.includes(index))
       ?? slots.find((index) => !fixed.has(index) && !listed.includes(index))
-      ?? position % slotCount;
+      ?? rest ?? position % slotCount;
     if (slot !== current) { next[item.key] = slot; changed = true; }
   });
   return changed ? next : known;
