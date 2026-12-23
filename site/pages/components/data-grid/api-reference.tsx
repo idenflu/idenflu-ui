@@ -82,8 +82,8 @@ const stateProps: readonly PropertyRow[] = [
 
 const displayProps: readonly PropertyRow[] = [
   ['scrollResetKey','undefined','값을 변경하면 가로·세로 스크롤을 처음으로 돌립니다. 최초 렌더와 동일 값의 재렌더에서는 이동하지 않으며 밀도·열 너비·필터 등 상태를 유지합니다. 외부 검색 조건을 초기화할 때 함께 바꿀 수 있습니다.'],
-  ['page','undefined','부모가 제어하는 1부터 시작하는 페이지입니다. 표시 범위를 벗어나면 유효 범위로 표시하고 onPageChange로 보정을 요청합니다.'],
-  ['defaultPage','1','비제어 페이지의 최초 값입니다. 유효하지 않은 값은 1로 처리합니다.'],
+  ['page','undefined','부모가 제어하는 1부터 시작하는 페이지입니다. 표시 범위를 벗어나면 유효 범위로 표시하고 onPageChange로 보정을 요청합니다. loading·error 동안에는 행이 없어도 페이지를 유지하고, 데이터가 도착하면 한 번 확인합니다. 주소에 저장한 페이지로 열 때는 첫 렌더부터 loading을 지정하세요.'],
+  ['defaultPage','1','비제어 페이지의 최초 값입니다. 유효하지 않은 값은 1로 처리합니다. loading·error 동안에도 page와 같은 기준으로 유지합니다.'],
   ['pageSize','undefined','부모가 제어하는 페이지당 행 수입니다. 1 이상의 유한한 수를 내림하며 유효하지 않으면 10을 사용합니다.'],
   ['defaultPageSize','10','비제어 페이지 크기의 최초 값입니다.'],
   ['pageSizeOptions','[5, 10, 20, 50]','페이지 크기 선택지입니다. 양의 정수만 남기고 현재 크기를 포함한 뒤 중복 제거·오름차순으로 표시합니다.'],
@@ -137,7 +137,7 @@ const events: readonly EventRow[] = [
   ["onSortModelChange", '헤더 클릭·Shift+클릭으로 정렬 조건을 바꿀 때 다음 전체 배열을 전달합니다.', 'sortModel 상태를 배열 전체로 교체합니다. 배열 순서가 정렬 우선순위입니다.'],
   ["onSortChange", '헤더 조작으로 첫 번째 정렬 조건이 바뀔 때만 호출합니다. 보조 조건만 바뀌면 호출하지 않습니다.', 'sort를 사용하는 경우 다음 첫 정렬을 반영합니다. 다중 정렬에는 onSortModelChange를 사용합니다.'],
   ["onSelectedRowIdsChange", '행·체크박스·전체 선택·검색 결과 전체 선택·선택 해제 조작으로 선택을 바꿀 때 유효한 전체 ID 목록을 전달합니다.', 'selectedRowIds를 갱신합니다. rows 또는 isRowSelectable 변경만으로 선택 정리 콜백이 자동 발생하지는 않습니다.'],
-  ["onPageChange", '페이지 탐색, 검색·필터·정렬·페이지 크기 변경에 따른 1페이지 요청, 범위를 벗어난 페이지 보정 때 호출합니다.', 'page를 제어한다면 요청한 페이지로 갱신합니다. pagination=false에서는 페이지 이동 UI와 조건 변경의 페이지 초기화가 없습니다.'],
+  ["onPageChange", '페이지 탐색, 검색·필터·정렬·페이지 크기 변경에 따른 1페이지 요청, 범위를 벗어난 페이지 보정 때 호출합니다. loading·error 동안에는 보정을 미루고 데이터가 도착한 뒤 필요할 때만 한 번 호출합니다.', 'page를 제어한다면 요청한 페이지로 갱신합니다. pagination=false에서는 페이지 이동 UI와 조건 변경의 페이지 초기화가 없습니다.'],
   ["onPageSizeChange", '페이지당 행 수 선택을 바꾸면 숫자로 전달합니다.', 'pageSize를 갱신합니다. 페이지 초기화 요청인 onPageChange(1)가 호출되면 함께 반영하세요.'],
   ["onDensityChange", '내장 밀도 토글을 누르면 다음 밀도를 전달합니다.', 'density 상태를 갱신합니다. density 없이 콜백만 전달하면 내부 상태 변경을 알림으로 받을 수 있습니다.'],
   ["onCellEdit", '편집 입력에서 Enter 또는 저장 버튼을 누르고 숫자 검사·validate를 통과했을 때 호출합니다.', 'rowId와 columnId로 rows를 갱신합니다. value는 항상 문자열이므로 숫자 필드는 부모에서 Number(value)로 변환합니다. 서버 저장도 이곳에서 연결합니다.'],

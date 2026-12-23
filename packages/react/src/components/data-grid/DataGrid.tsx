@@ -298,6 +298,8 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
       return a.index - b.index;
     }).map(item => item.row);
   }, [rows, columns, needle, appliedFilters, sorting]);
+  const hasError = error !== undefined && error !== null && error !== false;
+  const blocked = loading || hasError;
   const pageCount = paginated ? Math.max(1, Math.ceil(filtered.length / size)) : 1;
   const page = !paginated || (criteriaChanged && controlledPage === undefined) ? 1 : Math.min(pageCount, positiveInteger(requestedPage, 1));
   const shownRows = React.useMemo(() => paginated ? filtered.slice((page - 1) * size, page * size) : filtered, [paginated, filtered, page, size]);
@@ -312,8 +314,6 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   const selectableIds = React.useMemo(() => shownRows.filter(row => !isRowSelectable || isRowSelectable(row)).map(getRowId), [shownRows, isRowSelectable, getRowId]);
   const selectedOnPage = React.useMemo(() => selectableIds.filter(value => selectedSet.has(value)).length, [selectableIds, selectedSet]);
   const allOnPage = selectableIds.length > 0 && selectedOnPage === selectableIds.length;
-  const hasError = error !== undefined && error !== null && error !== false;
-  const blocked = loading || hasError;
   // Every selectable matching row, including rows on other pages or outside a virtual window.
   const resultSelectableIds = React.useMemo(() => selectable && showSelectAllResults && paginated && !blocked
     ? filtered.filter(row => !isRowSelectable || isRowSelectable(row)).map(getRowId) : [], [selectable, showSelectAllResults, paginated, blocked, filtered, isRowSelectable, getRowId]);
@@ -395,14 +395,15 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   React.useEffect(() => {
     const changed = previousCriteria.current !== criteria;
     previousCriteria.current = criteria;
-    if (!paginated) { eventResetCriteria.current = null; return; }
-    const nextPage = changed ? 1 : page;
     const alreadyRequested = changed && eventResetCriteria.current === criteria;
     eventResetCriteria.current = null;
+    // Rows are missing while loading or after an error. Check the page once they arrive.
+    if (!paginated || (blocked && !changed)) return;
+    const nextPage = changed ? 1 : page;
     if (requestedPage === nextPage) { clampRequest.current = ''; return; }
     const key = `${criteria}:${requestedPage}:${nextPage}`;
     if (clampRequest.current !== key) { clampRequest.current = key; if (!alreadyRequested) setPage(nextPage); }
-  }, [requestedPage, page, criteria, paginated, setPage]);
+  }, [requestedPage, page, criteria, paginated, blocked, setPage]);
 
   React.useEffect(() => {
     if (editing || !restoreEditor.current) return;
