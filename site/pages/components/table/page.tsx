@@ -20,6 +20,7 @@ import { ExampleSource } from "../../../components/ExampleSource";
 import completeExamples from "../../../dist/complete-examples.json";
 import { ProjectStatusChip } from "../../../status-definitions";
 import { APIReference, KeyboardReference } from "./api-reference";
+import { TableLinesDemo } from "./lines-demo";
 import { TablePlaygroundDemos } from "./playground-demo";
 
 const visuallyHidden: React.CSSProperties = {
@@ -1076,6 +1077,7 @@ export function TablePage() {
       <SectionCode label="테이블과 페이지 예제 코드" code={projectsUsage} />
     </ProjectPagesDemo>
     <TablePlaygroundDemos />
+    <TableLinesDemo />
     <ScrollTableDemo>
       <SectionCode label="스크롤 테이블 예제 코드" code={scrollUsage} />
     </ScrollTableDemo>
@@ -1113,6 +1115,11 @@ export function TablePage() {
         <li>
           행 전체가 동작할 때만 interactive를 지정합니다. 선택한 행은
           data-selected로 표시하고 체크박스를 함께 둡니다.
+        </li>
+        <li>
+          숫자를 열끼리 대조하거나 셀 단위로 정산하면 showColumnDividers를
+          지정하고, 카드 밖에 단독으로 두는 표의 양옆을 닫으려면
+          showSideBorders를 지정합니다.
         </li>
         <li>
           머리글 셀에는 scope를 지정하고, 스크롤 영역에는 scrollLabel로

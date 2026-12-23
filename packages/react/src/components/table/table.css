@@ -3,17 +3,19 @@
   --_table-scroll-shade: var(--space-04);
   --_table-scroll-ring: 2px;
   /*
-   * The frame is drawn over the viewport edge and takes no layout space, so
-   * column widths and row heights stay the same. Shades and the selected row
-   * bar start inside it. DataGrid has its own border and sets this to 0px.
+   * Width of the side lines, 0px until showSideBorders is set. They are drawn
+   * over the viewport edge and take no layout space, so column widths and row
+   * heights stay the same. Shades and the selected row bar start inside them.
    */
-  --_table-frame-width: 1px;
+  --_table-frame-width: 0px;
   --_table-scroll-inset: var(--_table-frame-width);
+  /* The shades never cover the lines above the first row and below the last one. */
+  --_table-scroll-block-inset: 1px;
   --_table-scroll-fade: color-mix(in srgb, var(--canvas) 70%, transparent);
   --_table-scroll-start-inset: 0px;
   --_table-scroll-layer: 2;
   --_table-scroll-height: 0px;
-  --_table-scroll-block-size: max(0px, calc(var(--_table-scroll-height) - 2 * var(--_table-scroll-inset)));
+  --_table-scroll-block-size: max(0px, calc(var(--_table-scroll-height) - 2 * var(--_table-scroll-block-inset)));
 
   min-width: 0;
   max-width: 100%;
@@ -29,16 +31,28 @@
   outline-offset: calc(-1 * var(--_table-frame-width));
 
   /*
-   * A capped table draws its frame on .idsTable-viewport, around the scrollbars.
-   * A container that holds such a table leaves the frame to it.
+   * The table asks for the side lines and its nearest scroll area draws them. A
+   * TableContainer also finds a table inside a plain wrapper, but not one that
+   * scrolls by itself: that table draws its own lines.
    */
-  &[data-scroll-vertically],
-  &:has(> .idsTable-viewport) {
+  &:where(
+      :has(
+        > .idsTable-sideBorders,
+        > :not(.idsTable-scroll, .idsTable-viewport, .idsTable-root)
+          .idsTable-sideBorders:not([data-scroll-vertically] > *)
+      )
+    ) {
+    --_table-frame-width: 1px;
+  }
+
+  /* A capped table draws its frame on .idsTable-viewport, around the scrollbars. */
+  &[data-scroll-vertically] {
     outline: 0;
   }
 
   &:focus-visible {
     --_table-scroll-inset: var(--_table-scroll-ring);
+    --_table-scroll-block-inset: var(--_table-scroll-ring);
     /*
      * The outline paints over the header and row backgrounds, which cover the
      * inset shadow, and stays visible in forced colors.
@@ -60,7 +74,7 @@
       content: "";
       display: block;
       position: sticky;
-      inset-block: var(--_table-scroll-inset);
+      inset-block: var(--_table-scroll-block-inset);
       z-index: var(--_table-scroll-layer);
       flex: none;
       inline-size: var(--_table-scroll-shade);
@@ -130,6 +144,8 @@
 }
 
 .idsTable-viewport {
+  --_table-frame-width: 0px;
+
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -143,9 +159,14 @@
     overflow: clip;
   }
 
+  &:where(:has(> .idsTable-scroll > .idsTable-sideBorders)) {
+    --_table-frame-width: 1px;
+  }
+
   /*
-   * One frame around the rows and both scrollbars. It is positioned over the
-   * grid so it adds no size, and sits above the pinned header and the shades.
+   * One frame around the rows and both scrollbars. The top and bottom lines
+   * always show, the side lines only with showSideBorders. It is positioned over
+   * the grid so it adds no size, and sits above the pinned header and the shades.
    */
   &::after {
     content: "";
@@ -153,7 +174,8 @@
     inset: 0;
     z-index: 3;
     box-sizing: border-box;
-    border: 1px solid var(--border);
+    border: solid var(--border);
+    border-width: 1px var(--_table-frame-width);
     border-radius: inherit;
     pointer-events: none;
   }
@@ -259,6 +281,9 @@
   font-variant-numeric: tabular-nums;
 
   & :where(.idsTable-cell) {
+    /* Reset on every cell, so a table inside a cell does not inherit the line. */
+    --_table-column-divider: 0 0 transparent;
+
     padding-block: var(--space-02);
     padding-inline: var(--space-04);
     border-bottom: 1px solid var(--border-subtle);
@@ -301,11 +326,59 @@
     font-weight: inherit;
   }
 
+  /* Without a header the first row draws the top edge of the table. */
+  &
+    > :where(.idsTable-body:not(thead ~ *, tbody ~ *))
+    > :where(.idsTable-row:first-child)
+    > :where(.idsTable-cell) {
+    border-top: 1px solid var(--border);
+  }
+
   &
     > :where(.idsTable-body)
     > :where(.idsTable-row):last-child
     > :where(.idsTable-cell) {
     border-bottom-color: var(--border);
+  }
+
+  /*
+   * Lines between neighboring body columns. They are painted inside the end edge
+   * of a cell, over any row or cell background, and take no layout space. A cell
+   * that spans rows draws the line before it over its full height, because the
+   * later rows it covers have no cell there to follow.
+   */
+  &.idsTable-columnDividers
+    > :where(.idsTable-body)
+    > :where(.idsTable-row)
+    > :where(.idsTable-cell) {
+    &:where(:not(:last-child, :has(+ [rowspan]))) {
+      --_table-column-divider: inset -1px 0 var(--border-subtle);
+
+      box-shadow: var(--_table-column-divider);
+
+      &:where(:dir(rtl)) {
+        --_table-column-divider: inset 1px 0 var(--border-subtle);
+      }
+
+      /* Forced colors drop box-shadow, so a border takes over. */
+      @media (forced-colors: active) {
+        border-inline-end: 1px solid var(--border-subtle);
+      }
+    }
+
+    &:where([rowspan]:not(:first-child)) {
+      --_table-row-span-divider: inset 1px 0 var(--border-subtle);
+
+      box-shadow: var(--_table-row-span-divider), var(--_table-column-divider);
+
+      &:where(:dir(rtl)) {
+        --_table-row-span-divider: inset -1px 0 var(--border-subtle);
+      }
+
+      @media (forced-colors: active) {
+        border-inline-start: 1px solid var(--border-subtle);
+      }
+    }
   }
 
   &.idsTable-interactive > :where(.idsTable-body) > :where(.idsTable-row) {
@@ -324,8 +397,10 @@
     background: var(--surface-selected);
 
     & > :where(.idsTable-cell):first-child {
-      /* Starts inside the frame so the whole bar stays visible. */
-      box-shadow: inset calc(2px + var(--_table-frame-width, 0px)) 0 var(--primary);
+      /* Starts inside the side line so the whole bar stays visible. */
+      box-shadow:
+        inset calc(2px + var(--_table-frame-width, 0px)) 0 var(--primary),
+        var(--_table-column-divider);
     }
 
     @media (forced-colors: active) {

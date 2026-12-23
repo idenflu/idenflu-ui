@@ -7,12 +7,19 @@
   min-width: 0;
   min-height: 0;
   max-width: 100%;
-  border: 1px solid var(--border);
+  /* The side borders keep their 1px while hidden, so showSideBorders never changes column widths. */
+  border: 1px solid transparent;
+  border-block-color: var(--border);
   border-radius: var(--control-radius);
   background: var(--surface-raised);
   color: var(--text);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
+
+  /* Forced colors would show the transparent sides; a system color hides them. */
+  @media (forced-colors: active) {
+    border-inline-color: Canvas;
+  }
 
   & > :is(.idsDataGrid-toolbar, .idsDataGrid-footer) {
     flex: none;
@@ -110,6 +117,20 @@
 
   & .idsDataGrid-pinned {
     border-inline-end: 1px solid var(--border-subtle);
+
+    /* Keeps its width, but the last column has no neighbor to separate from. */
+    &:last-child {
+      border-inline-end-color: transparent;
+
+      @media (forced-colors: active) {
+        border-inline-end-color: Canvas;
+      }
+    }
+  }
+
+  /* The border above already separates a pinned column, so the Table divider would double it. */
+  & .idsDataGrid-table tbody .idsDataGrid-pinned {
+    --_table-column-divider: 0 0 transparent;
   }
 
   & .idsDataGrid-selectColumn {
@@ -148,6 +169,10 @@
       z-index: 10;
     }
   }
+}
+
+.idsDataGrid-sideBorders {
+  border-inline-color: var(--border);
 }
 
 .idsDataGrid-default {
@@ -378,7 +403,7 @@
    */
   position: static;
 
-  /* The grid root already draws the border, so the Table frame and its ring layer stay off. */
+  /* The grid root draws the outer borders, so the Table frame and its ring layer stay off. */
   &::before,
   &::after {
     content: none;
@@ -397,8 +422,8 @@
   max-width: 100%;
   overflow: auto;
   border-block: 1px solid var(--border);
-  /* No Table frame inside the grid border: no outline, and shades and the selected row bar start at the edge. */
-  --_table-frame-width: 0px;
+  /* The border-block above lies outside the scrollport, so the shades fill its whole height. */
+  --_table-scroll-block-inset: 0px;
   /* Keep the shade off pinned cells, and the keyboard target beyond the shade. */
   --_table-scroll-start-inset: var(--_data-grid-pinned-width, 0px);
   --_table-scroll-layer: 5;

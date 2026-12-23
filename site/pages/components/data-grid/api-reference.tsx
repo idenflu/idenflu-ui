@@ -90,6 +90,8 @@ const displayProps: readonly PropertyRow[] = [
   ['density','undefined','부모가 제어하는 행 밀도입니다. 변경 콜백이 없으면 이 값을 유지하며 내장 밀도 토글도 숨깁니다.'],
   ['defaultDensity',"'default'",'비제어 밀도의 최초 값입니다. density가 있으면 사용하지 않습니다.'],
   ['showDensityToggle','true','밀도 전환 아이콘의 표시 여부입니다. true여도 density만 제어하고 onDensityChange가 없으면 표시하지 않습니다.'],
+  ['showColumnDividers','false','본문에서 서로 이웃한 열 사이에 세로 구분선을 표시합니다. 첫 열과 마지막 열의 바깥에는 표시하지 않습니다. 고정 열의 경계와 헤더의 열 너비 조절선은 이 값과 관계없이 표시합니다.'],
+  ['showSideBorders','false','툴바부터 하단까지 그리드의 왼쪽과 오른쪽 가장자리에 외곽선을 표시합니다. 가로로 스크롤해도 양 끝에 남고, 값을 바꿔도 열 너비는 같습니다. 위아래 경계와 행 구분선은 이 값과 관계없이 표시합니다.'],
   ['showColumnFilterToggle','false','true이고 filter가 설정된 열이 있으면 툴바에 컬럼 필터 토글을 표시합니다. 토글은 초기에는 꺼져 있으며, 켜면 필터 행과 현재 필터 값을 적용합니다. 끄면 필터 행을 숨기고 조건을 적용하지 않으며 onFiltersChange({})로 초기화를 요청합니다. 비제어 필터는 비워지고, 제어 필터는 부모가 유지한 값이 있다면 다시 켤 때 적용됩니다. false이면 토글 없이 기존처럼 필터 행과 필터 조건을 항상 적용합니다.'],
   ['showColumnVisibility','true','열이 둘 이상이면 표시 열 메뉴를 제공합니다. 마지막으로 보이는 열은 숨길 수 없고, 메뉴의 ‘기본 열 복원’으로 처음 열 구성에 돌아갑니다.'],
   ['hiddenColumnIds','undefined','부모가 제어하는 숨긴 열 ID입니다. 지금 없는 열 ID는 무시하고, 모든 열을 숨기도록 지정해도 첫 열 하나는 표시합니다. onHiddenColumnIdsChange에서 갱신하지 않으면 이전 열 구성을 유지합니다.'],
@@ -418,6 +420,7 @@ const filters: DataGridFilters = {
       <DetailTable title="스타일을 지정하는 지원 API" rows={[
         ['className', '최상위 .idsDataGrid-root에 클래스를 추가합니다. DataGridProps는 일반 div 속성을 상속하지 않으므로 style 대신 이 클래스에 CSS를 작성합니다.'],
         ['density / defaultDensity', '기본·compact의 행 간격을 선택합니다. 현재 밀도는 최상위 .idsDataGrid-root와 내부 .idsDataGrid-table의 data-density 속성에 표시됩니다. default는 Table의 md, compact는 sm 행 간격을 사용합니다.'],
+        ['showColumnDividers / showSideBorders', '본문의 열 구분선과 그리드의 좌우 외곽선을 각각 표시합니다. 이전처럼 양옆을 닫으려면 showSideBorders만 지정합니다.'],
         ['maxHeight', '표 뷰포트의 최대 높이입니다. 툴바와 푸터는 이 높이에 포함되지 않습니다.'],
         ['fillHeight', '높이가 정해진 세로 flex 컨테이너의 남은 높이를 채웁니다.'],
         ['columns: width / flex / minWidth / maxWidth', '열 너비는 이 속성으로 계산합니다. 헤더·셀에 CSS width를 별도로 지정하기보다 열 정의를 변경하세요.'],
@@ -427,7 +430,7 @@ const filters: DataGridFilters = {
         <DetailTable title="데이터그리드 CSS 토큰" rows={[
           ['--data-grid-header-height', '헤더 높이와 필터 행의 sticky 시작 위치입니다. 기본 48px, compact 40px이며 실제 헤더 높이를 바꿀 때 이 값도 함께 맞춥니다.'],
           ['--surface-raised / --surface', '그리드·본문·고정 셀의 배경 / 헤더·필터 행의 배경입니다.'],
-          ['--border / --border-subtle / --control-radius', '바깥 테두리·행과 헤더 경계 / 고정 열과 선택 도구 구분선 / 모서리 반경입니다.'],
+          ['--border / --border-subtle / --control-radius', '위아래 경계·좌우 외곽선·헤더 경계 / 행과 열 구분선·고정 열과 선택 도구 구분선 / 모서리 반경입니다.'],
           ['--text / --text-secondary / --text-muted', '기본 글자 / 보조 안내와 편집 아이콘 / 숫자 필터 구분선 등의 색입니다.'],
           ['--surface-selected / --surface-selected-hover / --surface-hover', '선택 행 / 선택 행의 hover / 선택하지 않은 행의 hover와 키보드 포커스 배경입니다. 고정 셀과 선택 셀까지 같은 배경을 적용합니다.'],
           ['--primary / --focus / --text-danger', '활성 정렬·너비 핸들 / 키보드 포커스 / 편집 검증 오류의 색입니다.'],
@@ -442,6 +445,7 @@ const filters: DataGridFilters = {
           ['.idsDataGrid-viewport / .idsDataGrid-scroll / .idsDataGrid-table', '최대 높이 적용 영역, 실제 스크롤 영역, 내부 표입니다.'],
           ['.idsDataGrid-table tbody tr[data-selected="true"] > td', '선택 행의 일반·고정 셀 배경에 함께 적용하는 선택자입니다.'],
           ['.idsDataGrid-default / .idsDataGrid-compact / .idsDataGrid-fillHeight / [data-virtualized]', '밀도, 부모 높이 채우기, 가상화 상태입니다. 기존 data-density 및 data-fill-height도 유지합니다.'],
+          ['.idsDataGrid-sideBorders', 'showSideBorders를 켠 최상위 요소입니다. 끄면 좌우 테두리는 투명하며 1px 폭은 남습니다.'],
           ['.idsDataGrid-pinned / .idsDataGrid-selectCell / .idsDataGrid-filterRow', '시작 고정 셀, 선택 체크박스 셀, 필터 행입니다. 고정 위치는 그리드가 계산합니다.'],
           ['.idsDataGrid-root[data-pinning="released"]', '표 안에 다른 열을 표시할 공간이 없어 고정을 잠시 해제한 상태입니다. 600px 이하 화면의 해제는 미디어 쿼리로 처리하므로 이 속성을 표시하지 않습니다.'],
           ['.idsDataGrid-tools[data-size] / .idsDataGrid-filterRow[data-size]', 'toolbarSize를 적용하는 상단 도구와 컬럼 필터의 크기 범위입니다. 본문 데이터 행과 푸터는 이 범위에 포함하지 않습니다.'],

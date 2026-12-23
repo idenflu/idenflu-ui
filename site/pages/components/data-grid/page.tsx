@@ -14,6 +14,7 @@ import { DataGridSelectionScopeDemo } from './selection-scope-demo';
 import { DataGridColumnResetDemo } from './column-reset-demo';
 import { DataGridColumnSettingsDemo } from './column-settings-demo';
 import { DataGridExportValuesDemo } from './export-values-demo';
+import { DataGridLinesDemo } from './lines-demo';
 import { DataGridPlaygroundDemos } from './playground-demo';
 
 type Project = {
@@ -153,6 +154,7 @@ const [sortModel, setSortModel] = useState<DataGridSort[]>([{ columnId: "name", 
 />`} />
     </Section>
     <DataGridPlaygroundDemos />
+    <DataGridLinesDemo />
     <DataGridStatusDemos />
     <Section id="data-grid-height-demo" title="고정 높이와 flex 배치" description="그리드 높이가 행보다 클 때의 본문과 스크롤을 확인합니다.">
       <div className="site-row"><Segmented label="높이 예시 행 수" size="sm" value={heightRowCount} onValueChange={setHeightRowCount} options={[{value:'3',label:'3개'},{value:'20',label:'20개'}]} /></div>

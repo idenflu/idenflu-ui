@@ -401,6 +401,18 @@ export interface DataGridProps<T> extends FocusWithinProps {
    */
   showDensityToggle?: boolean;
   /**
+   * 본문에서 서로 이웃한 열 사이에 세로 구분선을 표시합니다. 고정 열의 경계와 열 너비 조절선은
+   * 이 값과 관계없이 표시합니다.
+   * @defaultValue false
+   */
+  showColumnDividers?: boolean;
+  /**
+   * 툴바부터 하단까지 그리드의 왼쪽과 오른쪽 가장자리에 외곽선을 표시합니다. 값을 바꿔도 열
+   * 너비는 같습니다.
+   * @defaultValue false
+   */
+  showSideBorders?: boolean;
+  /**
    * 열 필터를 켜고 끄는 버튼을 표시합니다. 처음에는 꺼져 있고, 끄면 필터를 모두 지웁니다.
    * false이면 필터 행을 항상 표시합니다.
    * @defaultValue false
@@ -544,6 +556,7 @@ const gridClasses = cva('idsDataGrid-root', {
   variants: {
     density: { default: 'idsDataGrid-default', compact: 'idsDataGrid-compact' },
     fillHeight: { true: 'idsDataGrid-fillHeight' },
+    showSideBorders: { true: 'idsDataGrid-sideBorders' },
   },
 });
 const collator = new Intl.Collator('ko', { numeric: true, sensitivity: 'base' });
@@ -578,7 +591,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   sortModel: controlledSortModel, defaultSortModel, onSortModelChange,
   page: controlledPage, defaultPage = 1, onPageChange,
   pageSize: controlledPageSize, defaultPageSize = 10, onPageSizeChange, pageSizeOptions = [5, 10, 20, 50],
-  density: controlledDensity, defaultDensity = 'default', onDensityChange, showDensityToggle = true, showColumnFilterToggle = false, showColumnVisibility = true,
+  density: controlledDensity, defaultDensity = 'default', onDensityChange, showDensityToggle = true, showColumnDividers = false, showSideBorders = false, showColumnFilterToggle = false, showColumnVisibility = true,
   hiddenColumnIds, defaultHiddenColumnIds = [], onHiddenColumnIdsChange, columnWidths, defaultColumnWidths, onColumnWidthsChange,
   loading = false, error, onRetry, emptyMessage: emptyMessageProp, maxHeight, fillHeight = false, scrollResetKey, className,
   exportable = false, exportFileName = 'data-grid.csv', exportFormats = ['csv'], onCellEdit,
@@ -1007,7 +1020,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     actions: toolbarActions != null && <div className="idsDataGrid-toolbarActions">{toolbarActions}</div>,
   };
 
-  return <div {...dataAttributes(rest)} {...focusEvents} ref={root} id={rootId} className={gridClasses({ density, fillHeight, className })} tabIndex={-1} role="group" aria-label={label} data-density={density} data-virtualized={virtualEnabled || undefined} data-fill-height={fillHeight || undefined} data-pinning={pinningReleased ? 'released' : undefined}>
+  return <div {...dataAttributes(rest)} {...focusEvents} ref={root} id={rootId} className={gridClasses({ density, fillHeight, showSideBorders, className })} tabIndex={-1} role="group" aria-label={label} data-density={density} data-virtualized={virtualEnabled || undefined} data-fill-height={fillHeight || undefined} data-pinning={pinningReleased ? 'released' : undefined}>
     <p className="idsDataGrid-visuallyHidden" id={`${id}-sort-help`}>{text.sortHelp}</p>
     <p className="idsDataGrid-visuallyHidden" id={`${id}-resize-help`}>{text.resizeHelp}</p>
     <div className="idsDataGrid-toolbar">
@@ -1030,7 +1043,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
 
     <div className="idsTable-viewport idsDataGrid-viewport" style={viewportMaxHeight === undefined ? undefined : {maxHeight:viewportMaxHeight}}>
     <TableContainer id={`${id}-scroll`} ref={scroll} className="idsDataGrid-scroll" label={text.table(label)} aria-busy={loading} style={{...(virtualEnabled ? {overflowAnchor:'none'} : {}), ...(pinnedWidth ? {'--_data-grid-pinned-width':`${pinnedWidth}px`} : {})} as React.CSSProperties}>
-      <Table size={density === 'compact' ? 'sm' : 'md'} interactive aria-rowcount={virtualEnabled ? headerRows + (blocked || !count ? 1 : filtered.length) : undefined} aria-colcount={virtualEnabled ? columnCount : undefined} className="idsDataGrid-table" style={{width:visibleColumns.reduce((sum, column) => sum + columnWidth(column), selectable ? 52 : 0)}}>
+      <Table size={density === 'compact' ? 'sm' : 'md'} interactive showColumnDividers={showColumnDividers} aria-rowcount={virtualEnabled ? headerRows + (blocked || !count ? 1 : filtered.length) : undefined} aria-colcount={virtualEnabled ? columnCount : undefined} className="idsDataGrid-table" style={{width:visibleColumns.reduce((sum, column) => sum + columnWidth(column), selectable ? 52 : 0)}}>
         <caption className="idsDataGrid-visuallyHidden">{label}</caption>
         <colgroup>{selectable && <col className="idsDataGrid-selectColumn" />}{visibleColumns.map(column => <col key={column.id} style={{width:columnWidth(column)}} />)}</colgroup>
         <TableHeader ref={header}><TableRow aria-rowindex={virtualEnabled ? 1 : undefined}>

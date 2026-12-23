@@ -1858,6 +1858,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "showColumnDividers": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "showColumnFilterToggle": {
         "type": "boolean | undefined",
         "optional": true
@@ -1871,6 +1875,10 @@
         "optional": true
       },
       "showSelectAllResults": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "showSideBorders": {
         "type": "boolean | undefined",
         "optional": true
       },
@@ -4184,6 +4192,14 @@
       },
       "scrollLabel": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "showColumnDividers": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "showSideBorders": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "size": {

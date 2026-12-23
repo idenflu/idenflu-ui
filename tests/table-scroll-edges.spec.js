@@ -7,8 +7,8 @@ const fixture = buildSync({
     import {createElement as h} from 'react';
     import {createRoot} from 'react-dom/client';
     import {Table,TableContainer,TableBody,TableRow,TableCell,DataGrid} from './dist/index.js';
-    function table(maxHeight) {
-      return h(Table,{maxHeight,style:{width:720}},h(TableBody,null,
+    function table(maxHeight, showSideBorders) {
+      return h(Table,{maxHeight,showSideBorders,style:{width:720}},h(TableBody,null,
         Array.from({length:5},(_,i)=>h(TableRow,{key:i},[1,2,3,4].map(n=>
           h(TableCell,{key:n},h('button',null,'항목 '+n)))))));
     }
@@ -16,7 +16,7 @@ const fixture = buildSync({
       id:'column-'+i,header,width:180,minWidth:100,accessor:row=>header,pinned:i===0?'start':undefined,
     }));
     createRoot(document.querySelector('main')).render(h('div',null,
-      table(),table(110),h(TableContainer,{label:'컨테이너'},table()),
+      table(),table(110,true),h(TableContainer,{label:'컨테이너'},table(undefined,true)),
       h(DataGrid,{label:'목록',rows:[{id:'a'}],columns,getRowId:r=>r.id,searchable:false,pagination:false,resizable:true})));
   `},bundle:true,write:false,
 }).outputFiles[0].text;
@@ -35,7 +35,7 @@ async function mount(page,theme){
 }
 const edges = async view => view.evaluate(el=>['start','end'].map(side=>el.hasAttribute('data-scroll-'+side)));
 const shift = (view, offset)=>view.evaluate((el,x)=>el.scrollLeft=x,offset);
-// Table viewports draw a 1px frame over their edge (#117) and the shades start inside it. DataGrid has its own border: 0.
+// With showSideBorders, Table draws 1px side lines over the viewport edge and the shades start inside them (#117, #201).
 const frameWidth = view=>view.evaluate(el=>parseFloat(getComputedStyle(el).getPropertyValue('--_table-frame-width'))||0);
 const shade = (view,pseudo)=>view.evaluate((el,pseudo)=>{
   const style=getComputedStyle(el,pseudo);
@@ -57,7 +57,7 @@ test('table and grid shades follow actual overflow, direction, resize and forced
       expect(end.duration).toBe('0s');
       const width=await view.evaluate(el=>el.clientWidth);
       const frame=await frameWidth(view);
-      expect(frame).toBe(await view.evaluate(el=>el.matches('.idsDataGrid-scroll')) ? 0 : 1);
+      expect(frame).toBe(await view.evaluate(el=>el.querySelector('.idsTable-sideBorders')) ? 1 : 0);
       expect(end.left+end.width).toBeCloseTo(width-frame,0);
       await shift(view,direction*100);
       await expect.poll(()=>edges(view)).toEqual([true,true]);

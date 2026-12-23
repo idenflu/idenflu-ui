@@ -136,7 +136,7 @@ const contracts = {
   BarsSpinner: "Pick<ComponentProps<typeof UI.BarsSpinner>, 'label' | 'size' | 'color' | 'speed' | 'delay' | 'count' | 'barWidth' | 'gap' | 'radius' | 'ref'>",
   Stepper: "Pick<ComponentProps<typeof UI.Stepper>, 'steps' | 'currentStep' | 'ref'>",
   Grid: "Pick<ComponentProps<typeof UI.Grid>, 'container' | 'columns' | 'size' | 'rowSpan' | 'gap' | 'rowGap' | 'columnGap' | 'alignItems' | 'justifyItems' | 'alignSelf' | 'justifySelf' | 'ref'>",
-  Table: "Pick<ComponentProps<typeof UI.Table>, 'scrollLabel' | 'ref' | 'size' | 'interactive' | 'maxHeight' | 'fillHeight'>",
+  Table: "Pick<ComponentProps<typeof UI.Table>, 'scrollLabel' | 'ref' | 'size' | 'interactive' | 'showColumnDividers' | 'showSideBorders' | 'maxHeight' | 'fillHeight'>",
   TableContainer: "Pick<ComponentProps<typeof UI.TableContainer>, 'label'>",
   TableHeaderCell: "Pick<ComponentProps<typeof UI.TableHeaderCell>, 'scope'>",
   Pagination: "Pick<ComponentProps<typeof UI.Pagination>, 'page' | 'pageCount' | 'onPageChange' | 'previousLabel' | 'nextLabel' | 'pageLabel' | 'aria-label' | 'size' | 'ref'>",

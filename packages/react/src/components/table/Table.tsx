@@ -9,6 +9,8 @@ const tableClasses = cva("idsTable-root", {
   variants: {
     size: { sm: "idsTable-sm", md: "idsTable-md", lg: "idsTable-lg" },
     interactive: { true: "idsTable-interactive" },
+    showColumnDividers: { true: "idsTable-columnDividers" },
+    showSideBorders: { true: "idsTable-sideBorders" },
   },
 });
 
@@ -28,6 +30,18 @@ export interface TableProps
    * @defaultValue false
    */
   interactive?: boolean;
+  /**
+   * 본문에서 서로 이웃한 열 사이에 세로 구분선을 표시합니다. 헤더와 푸터, 첫 열과 마지막 열의
+   * 바깥에는 표시하지 않습니다.
+   * @defaultValue false
+   */
+  showColumnDividers?: boolean;
+  /**
+   * 표의 왼쪽과 오른쪽 가장자리에 외곽선을 표시합니다. 가로로 스크롤해도 양 끝에 남으며
+   * TableContainer로 감싼 표에도 Table에 지정합니다.
+   * @defaultValue false
+   */
+  showSideBorders?: boolean;
   /**
    * 높이가 정해진 세로 flex 레이아웃에서 남은 높이를 채우고 표 안에서 스크롤합니다.
    * @defaultValue false
@@ -52,6 +66,8 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(
     {
       size = "md",
       interactive = false,
+      showColumnDividers = false,
+      showSideBorders = false,
       fillHeight = false,
       maxHeight,
       scrollLabel,
@@ -75,7 +91,13 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(
         ref={ref}
         data-density={size}
         data-interactive={interactive || undefined}
-        className={tableClasses({ size, interactive, className })}
+        className={tableClasses({
+          size,
+          interactive,
+          showColumnDividers,
+          showSideBorders,
+          className,
+        })}
       />
     );
     const contents = hasContainer ? (

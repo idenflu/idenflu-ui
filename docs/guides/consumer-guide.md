@@ -321,6 +321,16 @@ Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜
 | `--spinner-track` | `--border-subtle`. inverse와 inherit은 표시 색의 불투명도를 각각 30%, 25%로 낮춥니다. | ring과 dual의 배경 원 |
 | `--spinner-duration` | `1000ms` | 한 주기 시간. 양수인 `speed`를 지정하면 해당 값이 우선합니다. |
 
+### Table과 DataGrid의 세로선
+
+기본값에서 표의 위아래 경계와 행 구분선은 유지되고 좌우 외곽선은 사라집니다.
+이전처럼 양옆을 닫으려면 `Table` 또는 `DataGrid`에 `showSideBorders`를 지정합니다.
+`TableContainer`로 감쌀 때도 속성은 `Table`에 지정합니다.
+
+본문에서 이웃한 열 사이에만 선을 넣으려면 `showColumnDividers`를 사용합니다.
+두 속성의 기본값은 모두 `false`이며 각각 켜거나 함께 켤 수 있습니다.
+고정 열 경계와 열 너비 조절선은 이 설정과 관계없이 표시됩니다.
+
 ### Button 변수
 
 | 변수 | 기본값 | 적용 상태 |
