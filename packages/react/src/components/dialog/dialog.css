@@ -76,6 +76,10 @@
     & :where(.idsDialog-title + p) {
       margin-block: var(--space-01) 0;
       margin-inline: 0;
+    }
+
+    /* Text and Caption set their own color. */
+    & :where(.idsDialog-title + p:not(.idsText-root, .idsCaption-root)) {
       color: var(--text-secondary);
     }
   }
@@ -116,8 +120,6 @@
 .idsDialog-title {
   padding-block: var(--space-04);
   padding-inline: var(--space-04);
-  font-size: var(--font-size-heading);
-  line-height: var(--line-height-heading);
   font-weight: var(--font-weight-medium);
   overflow-wrap: anywhere;
 }

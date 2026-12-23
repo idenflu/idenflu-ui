@@ -28,7 +28,7 @@ function measure(popup) {
         const label=option.querySelector('.idsSelect-optionLabel');
         return {
           lines:Math.round(box(label).height/parseFloat(getComputedStyle(label).lineHeight)),
-          checkInset:Math.round(box(option.querySelector('.idsSelect-optionCheckbox')).left-box(option).left),
+          checkInset:Math.round(box(option.querySelector('.idsSelect-optionCheck')).left-box(option).left),
         };
       }),
     };
@@ -43,7 +43,7 @@ test('a narrow Select widens its list so each option reads on one line without r
   for(const option of result.options) expect(option.lines).toBe(1);
 });
 
-test('a wide Select keeps the list at the trigger width with checkboxes aligned at the start',async({page})=>{
+test('a wide Select keeps the list at the trigger width with check icons aligned at the start',async({page})=>{
   const {popup}=await openSelect(page,'width:480px');
   const result=await measure(popup);
   expect(result.popup.width).toBeCloseTo(result.trigger,0);

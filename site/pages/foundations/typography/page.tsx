@@ -1,39 +1,30 @@
+import * as React from "react";
 import { TypographyWhen, TypographyFoundationSections } from "./foundation-sections";
-import { Grid, TextField } from "@idenflu/idf-ui-react";
+import { Box, Caption, Grid, Heading, Text, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { usePreferences } from "../../../controls";
+import { tokenNumber } from "../foundation-parts";
+import { typeRoles } from "./type-roles";
+
+type RoleName = (typeof typeRoles)[number]["name"];
+
+// The samples are the package components, so the scale shows what an app renders.
+const samples: Record<RoleName, { weight: string; sample: React.ReactNode }> = {
+  "Page title": { weight: "Semibold", sample: <Heading as="h3" size="lg">Form follows function.</Heading> },
+  Heading: { weight: "Semibold", sample: <Heading as="h3">명확한 구조, 일관된 경험.</Heading> },
+  Title: { weight: "Semibold", sample: <Heading as="h3" size="sm">디자인 시스템 개편</Heading> },
+  Body: {
+    weight: "Regular",
+    sample: <Text as="p">필요한 정보가 자연스럽게 읽히도록 간결한 문장과 여유 있는 행간을 사용합니다.</Text>,
+  },
+  Caption: { weight: "Regular", sample: <Caption as="p">보조 설명과 상태 정보를 전달하는 작은 텍스트입니다.</Caption> },
+};
 
 export function TypographyDemos() {
   const { fontFamily } = usePreferences();
   const typeface =
     window.IdenfluPreferences.fonts.find((font) => font.value === fontFamily)
       ?.label ?? "Pretendard";
-  const scale = [
-    {
-      name: "Heading",
-      metrics: "32 / 40 · Semibold",
-      className: "sample-heading",
-      text: "Form follows function.",
-    },
-    {
-      name: "Section",
-      metrics: "24 / 32 · Semibold",
-      className: "sample-section",
-      text: "명확한 구조, 일관된 경험.",
-    },
-    {
-      name: "Body",
-      metrics: "14 / 22 · Regular",
-      className: "",
-      text: "필요한 정보가 자연스럽게 읽히도록 간결한 문장과 여유 있는 행간을 사용합니다.",
-    },
-    {
-      name: "Caption",
-      metrics: "12 / 18 · Regular",
-      className: "sample-caption",
-      text: "보조 설명과 상태 정보를 전달하는 작은 텍스트입니다.",
-    },
-  ];
   return (
     <>
       <TypographyWhen />
@@ -69,25 +60,22 @@ export function TypographyDemos() {
       </Section>
       <Section
         title="Type scale"
-        description="수치는 기본 설정 기준입니다. 화면 조정에서 글자 크기와 행간을 바꾸면 아래 예시에도 반영됩니다."
+        description="글자 크기 / 행간(px) · 굵기 순서이며 수치는 기본 설정 기준입니다. 화면 조정에서 글자 크기와 행간을 바꾸면 아래 예시에도 반영됩니다."
       >
         <div className="site-stack">
-          {scale.map((item) => (
-            <div
-              className="site-example site-stack"
-              key={item.name}
-            >
+          {typeRoles.map(({ name, size, line }) => (
+            <div className="site-example site-stack" key={name} data-type-sample={name}>
               <span className="site-caption">
-                {item.name} · {item.metrics}
+                {name} · {tokenNumber(size)} / {tokenNumber(line)} · {samples[name].weight}
               </span>
-              <p className={item.className || undefined}>{item.text}</p>
+              {samples[name].sample}
             </div>
           ))}
         </div>
       </Section>
       <Section
         title="굵기"
-        description="본문은 Regular, 강조는 Medium, 제목은 Semibold를 기본으로 사용합니다."
+        description="본문은 Regular, 라벨은 Medium, 제목과 strong 강조는 Semibold를 기본으로 사용합니다."
       >
         <Grid
           container
@@ -99,10 +87,10 @@ export function TypographyDemos() {
         >
           {(
             [
-              { name: "Regular", weight: 400 },
-              { name: "Medium", weight: 500 },
-              { name: "Semibold", weight: 600 },
-              { name: "Bold", weight: 700 },
+              { name: "Regular", value: 400, weight: "regular" },
+              { name: "Medium", value: 500, weight: "medium" },
+              { name: "Semibold", value: 600, weight: "semibold" },
+              { name: "Bold", value: 700, weight: "bold" },
             ] as const
           ).map((item) => (
             <div
@@ -110,11 +98,11 @@ export function TypographyDemos() {
               className="site-example site-stack"
             >
               <span className="site-caption">
-                {item.name} · {item.weight}
+                {item.name} · {item.value}
               </span>
-              <p style={{ fontWeight: item.weight }}>
+              <Text as="p" weight={item.weight}>
                 디자인 시스템 · Design system
-              </p>
+              </Text>
             </div>
           ))}
         </Grid>
@@ -134,13 +122,13 @@ export function TypographyDemos() {
           <div className="site-example">
             <h3 className="site-example-title">페이지 제목과 설명</h3>
             <p className="site-caption">
-              제목은 Heading, 설명은 Body, 부가 정보는 Caption을 사용합니다.
+              제목은 Page title, 설명은 Body, 부가 정보는 Caption을 사용합니다.
             </p>
-            <div className="site-type-example">
-              <h4>프로젝트 설정</h4>
-              <p>팀과 함께 작업할 프로젝트 정보를 관리합니다.</p>
-              <p className="site-type-meta">마지막 수정 · 2026.11.02</p>
-            </div>
+            <Box display="grid" gap="var(--space-02)">
+              <Heading as="h4" size="lg">프로젝트 설정</Heading>
+              <Text as="p">팀과 함께 작업할 프로젝트 정보를 관리합니다.</Text>
+              <Caption as="p">마지막 수정 · 2026.11.02</Caption>
+            </Box>
           </div>
           <div className="site-example">
             <h3 className="site-example-title">
@@ -163,20 +151,18 @@ export function TypographyDemos() {
   );
 }
 
-export const usage = `import { TextField } from '@idenflu/idf-ui-react';
+export const usage = `import { Box, Caption, Heading, Text, TextField } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
+// size는 글자 크기만 정합니다. 제목 단계는 페이지 구조에 맞춰 as로 지정합니다.
 export function TypographyExample() {
-  return <>
-    <h2 style={{ fontSize: 'var(--font-size-heading)',
-                 lineHeight: 'var(--line-height-heading)',
-                 fontWeight: 'var(--font-weight-semibold)' }}>프로젝트 설정</h2>
-    <p style={{ fontSize: 'var(--font-size-body)',
-                lineHeight: 'var(--line-height-body)' }}>팀과 함께 작업할 프로젝트 정보를 관리합니다.</p>
-    <p style={{ fontSize: 'var(--font-size-caption)',
-                lineHeight: 'var(--line-height-caption)',
-                color: 'var(--text-secondary)' }}>마지막 수정 · 2026.11.02</p>
-    <TextField label="프로젝트 이름"
-               helperText="팀원이 알아보기 쉬운 이름을 입력해주세요." />
-  </>;
+  return (
+    <Box display="grid" gap="var(--space-02)">
+      <Heading as="h1" size="lg">프로젝트 설정</Heading>
+      <Text as="p">팀과 함께 작업할 프로젝트 정보를 관리합니다.</Text>
+      <Caption as="p">마지막 수정 · 2026.11.02</Caption>
+      <TextField label="프로젝트 이름" defaultValue="디자인 시스템"
+        helperText="팀원이 알아보기 쉬운 이름을 입력해주세요." />
+    </Box>
+  );
 }`;

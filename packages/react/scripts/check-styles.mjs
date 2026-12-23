@@ -15,6 +15,11 @@ const assetRoot = packageRoot;
 export const undeclaredTokens = [
   {
     kind: "public",
+    reason: "Spinner indicator, track and duration overrides can come from an ancestor.",
+    names: ["--spinner-color", "--spinner-track", "--spinner-duration"],
+  },
+  {
+    kind: "public",
     reason: "Button override hooks. Declaring them would hide app values.",
     names: [
       "--button-bg",

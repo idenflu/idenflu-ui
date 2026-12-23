@@ -19,15 +19,11 @@
 
 .idsCard-label {
   color: var(--text-secondary);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
   letter-spacing: 0.6px;
 }
 
 .idsCard-title {
   margin: 0;
-  font-size: var(--font-size-title);
-  line-height: var(--line-height-title);
   font-weight: var(--font-weight-semibold);
 }
 

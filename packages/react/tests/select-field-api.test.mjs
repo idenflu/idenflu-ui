@@ -110,23 +110,25 @@ test('Select treats an empty error as no error and keeps external invalid state 
   } finally { await f.dispose(); }
 });
 
-test('option checkboxes are inert decorations inside each option', async()=>{
+test('option indicators follow the selection mode unless overridden and checkboxes stay inert', async()=>{
   const f=fixture();
   try {
     for (const {name,Component,props} of variants) {
-      await f.render(h(Component,{label:'팀',options,...props}));
-      const popup=f.node.querySelector('[role="listbox"]');
-      const checkboxes=[...popup.querySelectorAll('[role="option"] input')];
-      // The option is the only control: the drawn checkbox cannot take focus or join its content.
-      assert.equal(checkboxes.length,options.length,name);
-      for (const input of checkboxes) {
-        assert.equal(input.hasAttribute('inert'),true,name);
-        assert.equal(input.getAttribute('aria-hidden'),'true',name);
-        assert.equal(input.getAttribute('form'),'',name);
+      for (const checkbox of [undefined,true,false]) {
+        await f.render(h(Component,{label:'팀',options,...props,checkbox}));
+        const popup=f.node.querySelector('[role="listbox"]');
+        const checkboxes=popup.querySelectorAll('[role="option"] input');
+        const showCheckbox=checkbox ?? (Component===MultiSelect);
+        assert.equal(checkboxes.length,showCheckbox?options.length:0,name);
+        assert.equal(popup.querySelectorAll('.idsSelect-optionCheck').length,showCheckbox?0:options.length,name);
+        // Decorative checkboxes stay out of the tab order, accessible name and form.
+        for (const input of checkboxes) {
+          assert.equal(input.hasAttribute('inert'),true,name);
+          assert.equal(input.getAttribute('aria-hidden'),'true',name);
+          assert.equal(input.getAttribute('form'),'',name);
+        }
       }
     }
-    await f.render(h(Select,{label:'팀',options,checkbox:false}));
-    assert.equal(f.node.querySelector('[role="listbox"] input'),null);
   } finally { await f.dispose(); }
 });
 
@@ -219,3 +221,103 @@ for (const {name,Component,props,empty} of variants) {
     } finally { await f.dispose(); }
   });
 }
+
+test('custom rows keep name, selection, navigation, submission and reset independent of rendered text', async()=>{
+  const f=fixture(), changes=[];
+  const items=[
+    {value:'a',label:'Alpha',description:'기획',code:'A1'},
+    {value:'b',label:'Beta',disabled:true,code:'B2'},
+    {value:'c',label:'Gamma',code:'C3'},
+  ];
+  try {
+    await f.render(h('form',null,h(Select,{
+      name:'id',label:'프로젝트',options:items,defaultValue:'a',onValueChange:v=>changes.push(v),
+      renderOption:(item,{active,selected,disabled})=>h('span',null,[item.label,item.code,active,selected,disabled].join('/')),
+      renderValue:item=>h('strong',null,item.code),
+    })));
+    const [first,second,third]=f.node.querySelectorAll('[role="option"]');
+    const control=f.node.querySelector('[role="combobox"]');
+    const form=f.node.querySelector('form');
+    const key=key=>act(async()=>control.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true})));
+    await click(control);
+    assert.equal(first.hasAttribute('aria-label'),false,'let the visible content name the option');
+    assert.equal(first.textContent,'Alpha/A1/true/true/false');
+    assert.equal(second.textContent,'Beta/B2/false/false/true');
+    await click(second);
+    assert.deepEqual(changes,[]);
+    await key('ArrowDown');
+    assert.equal(control.getAttribute('aria-activedescendant'),third.id);
+    assert.equal(third.textContent,'Gamma/C3/true/false/false');
+    await key('Enter');
+    assert.deepEqual(changes,['c']);
+    assert.equal(control.textContent,'C3');
+    assert.equal(control.getAttribute('aria-label'),'프로젝트: Gamma');
+    assert.equal(new dom.window.FormData(form).get('id'),'c');
+    assert.equal(form.querySelector('option:checked').textContent,'Gamma');
+    await act(async()=>form.reset());
+    assert.equal(control.textContent,'A1');
+    assert.equal(new dom.window.FormData(form).get('id'),'a');
+    assert.deepEqual(changes,['c']);
+  } finally { await f.dispose(); }
+});
+
+test('custom values keep the summary, inline measurements, removal and read-only list in sync', async()=>{
+  const f=fixture(), changes=[];
+  const render=extra=>f.render(h(MultiSelect,{
+    label:'팀',options,value:['design','development'],onValueChange:v=>changes.push(v),
+    renderValue:item=>h('strong',null,item.value.toUpperCase()),...extra,
+  }));
+  try {
+    await render({maxVisibleLabels:1});
+    const control=f.node.querySelector('[role="combobox"]');
+    assert.equal(f.node.querySelector('.idsSelect-summaryLabels').textContent,'DESIGN');
+    assert.match(f.node.querySelector('.idsSelect-summaryCount').textContent,/1/);
+    assert.equal(control.getAttribute('aria-label'),'팀: 디자인, 개발');
+    await render({presentation:'inline',maxVisibleTags:1});
+    assert.equal(f.node.querySelector('.idsSelect-tagLabel').textContent,'DESIGN');
+    assert.deepEqual([...f.node.querySelectorAll('[data-tag-metric] strong')].map(n=>n.textContent),['DESIGN','DEVELOPMENT']);
+    const remove=f.node.querySelector('.idsSelect-tag button');
+    assert.match(remove.getAttribute('aria-label'),/디자인/);
+    await click(remove);
+    assert.deepEqual(changes,[['development']]);
+    await render({presentation:'inline',readOnly:true,maxVisibleTags:0});
+    await click(f.node.querySelector('.idsSelect-more'));
+    assert.deepEqual([...f.node.querySelectorAll('.idsSelect-valueLabel')].map(n=>n.textContent),['DESIGN','DEVELOPMENT']);
+  } finally { await f.dispose(); }
+});
+
+test('server renderers only receive actual records and keep the last known custom value',async()=>{
+  const f=fixture();
+  const render=(results,saved=[])=>f.render(h(SearchSelect,{
+    label:'검색',searchMode:'server',options:results,selectedOptions:saved,value:'a',
+    renderValue:item=>item.team.toUpperCase(),
+  }));
+  try {
+    await render([]);
+    const field=f.node.querySelector('input[role="combobox"]');
+    assert.equal(field.value,'a');
+    assert.equal(f.node.querySelector('.idsSelect-searchValue'),null);
+    await render([]);
+    await render([],[{value:'a',label:'이름',team:'saved'}]);
+    assert.equal(f.node.querySelector('.idsSelect-searchValue').textContent,'SAVED');
+    await render([{value:'a',label:'새 이름',team:'current'}]);
+    await render([]);
+    assert.equal(field.value,'새 이름');
+    assert.equal(f.node.querySelector('.idsSelect-searchValue').textContent,'CURRENT');
+  } finally { await f.dispose(); }
+});
+
+test('null render results use the original icon, label and description, and an empty value keeps the placeholder',async()=>{
+  const f=fixture();
+  const item={value:'a',label:'기본값',icon:h('i',null,'★'),description:'설명'};
+  const render=value=>f.render(h(Select,{label:'필드',options:[item],placeholder:'선택',value,
+    renderOption:()=>null,renderValue:()=>undefined}));
+  try {
+    await render('');
+    const field=f.node.querySelector('[role="combobox"]');
+    assert.equal(field.textContent,'선택');
+    await render('a');
+    assert.equal(field.textContent,'★기본값');
+    assert.equal(f.node.querySelector('[role="option"]').textContent,'★기본값설명');
+  } finally { await f.dispose(); }
+});

@@ -41,6 +41,89 @@ function controls(page, playground) {
   };
 }
 
+test('Spinner editor keeps the displayed shape and generated props in sync', {tag: ['@mobile', '@theme']}, async ({page, context}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/index.html#/components/spinner?section=spinner-playground-title');
+  const playground = editor(page, 'Spinner');
+  const preview = playground.getByRole('region', {name:'Spinner 미리보기',exact:true});
+  const code = playground.getByRole('region', {name:'Spinner 조합 코드',exact:true});
+  const {choose, copy, reset} = controls(page, playground);
+  const option = name => playground.getByRole('group', {name, exact:true});
+  await expect(code).toContainText('<RingSpinner label="주문 조회 중" />');
+  await expect(option('arcLength (%)')).toBeVisible();
+  await expect(option('count')).toHaveCount(0);
+  await choose('모양','듀얼 링');
+  await expect(option('arcLength (%)')).toHaveCount(0);
+  await choose('color','글자색');
+  await choose('size','xl');
+  await choose('thickness (px)','3');
+  await choose('track','on');
+  await choose('speed (ms)','700');
+  await choose('delay (ms)','200');
+  await expect(preview.getByRole('status',{name:'주문 조회 중'})).toHaveCSS('height','48px');
+  await expect(preview.locator('.idsSpinner-track')).toBeVisible();
+  await expect(preview.locator('.idsSpinner-arc')).toHaveCount(2);
+  await expect(preview.locator('.idsSpinner-arc').first()).toHaveCSS('stroke-width','3px');
+  await expect(code).toContainText('<DualRingSpinner size="xl" color="inherit" speed={700} delay={200} thickness={3} track');
+  await copy(code);
+  await choose('모양','도트');
+  await expect(preview.locator('.idsSpinner-mark')).toHaveCount(3);
+  await expect(option('thickness (px)')).toHaveCount(0);
+  await expect(option('track')).toHaveCount(0);
+  await expect(code).toContainText('<DotsSpinner size="xl" color="inherit" speed={700} delay={200} label="주문 조회 중" />');
+  await choose('count','8');
+  await choose('dotSize (px)','8');
+  await choose('gap (px)','8');
+  await choose('animation','bounce');
+  await expect(preview.locator('.idsSpinner-mark')).toHaveCount(8);
+  await expect(code).toContainText('count={8} dotSize={8} gap={8} animation="bounce"');
+  await expect(preview.getByRole('status')).toHaveCSS('width','120px');
+  await expect(preview.getByRole('status')).toHaveCSS('height','48px');
+  expect(await noOverflow(page)).toBe(true);
+  // Options of the previous shape are gone from the controls, the code and the shared link.
+  await choose('모양','막대');
+  await expect(option('animation')).toHaveCount(0);
+  await expect(preview.locator('.idsSpinner-mark')).toHaveCount(3);
+  await expect(code).toContainText('<BarsSpinner size="xl" color="inherit" speed={700} delay={200} label="주문 조회 중" />');
+  await copy(code);
+  const share = playground.getByRole('button', {name:'링크 복사', exact:true});
+  await share.press('Enter');
+  await expect(playground.getByText('링크를 복사했습니다.', {exact:true})).toBeVisible();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  const settings = new URLSearchParams(new URLSearchParams(new URL(link).hash.split('?')[1]).get('props'));
+  expect(Object.fromEntries(settings)).toEqual({
+    variant:'bars', size:'xl', color:'inherit', speed:'700', delay:'200', count:'3', barWidth:'auto', gap:'auto', radius:'auto',
+  });
+  await reset();
+  await expect(code).toContainText('<RingSpinner label="주문 조회 중" />');
+  expect(await noOverflow(page)).toBe(true);
+});
+
+test('Spinner documents each shape and changes a dynamic variant in place', {tag: ['@mobile', '@theme']}, async ({page}) => {
+  await page.goto('/index.html#/components/spinner?section=spinner-shape-options-title');
+  await expect(page.getByRole('heading', {name:'모양별 속성', exact:true, level:2})).toBeFocused();
+  const options = page.locator('#spinner-shape-options');
+  await expect(options.getByRole('status', {name:'응답 대기 중', exact:true}).locator('.idsSpinner-mark')).toHaveCount(5);
+  await expect(options.getByRole('status', {name:'보고서 저장 중', exact:true}).locator('.idsSpinner-mark').first()).toHaveCSS('border-top-left-radius', '0px');
+  // The copy button of the code below has a status of its own, so name the four spinners.
+  for (const name of ['목록 조회 중', '파일 동기화 중', '응답 대기 중', '보고서 저장 중']) {
+    await expect(options.getByRole('status', {name, exact:true})).toHaveCSS('height', '32px');
+  }
+
+  const dynamic = page.locator('#spinner-variant');
+  const spinner = dynamic.getByRole('status', {name:'설정한 모양으로 로딩 중', exact:true});
+  const element = await spinner.elementHandle();
+  for (const [label, variant] of [['도트', 'dots'], ['막대', 'bars'], ['듀얼 링', 'dual'], ['링', 'ring']]) {
+    await dynamic.getByRole('button', {name:label, exact:true}).press('Enter');
+    await expect(spinner).toHaveClass(new RegExp(`\\bidsSpinner-${variant}\\b`));
+    expect(await spinner.evaluate((node, before) => node === before, element)).toBe(true);
+  }
+  for (const name of ['RingSpinner', 'DualRingSpinner', 'DotsSpinner', 'BarsSpinner', 'Spinner']) {
+    await expect(page.locator('#spinner-api').getByRole('table', {name:new RegExp(`^${name} 속성`)})).toBeVisible();
+  }
+  expect(await noOverflow(page)).toBe(true);
+});
+
 test('Button editor applies several props by keyboard and copies the code it shows', {tag: ['@mobile', '@theme']}, async ({page, context}) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/index.html#/components/buttons?section=button-playground-title');

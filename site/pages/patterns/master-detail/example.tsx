@@ -3,7 +3,9 @@ import {
   Alert,
   Box,
   Button,
+  Caption,
   Chip,
+  Heading,
   Progress,
   Segmented,
   Select,
@@ -69,11 +71,6 @@ function fetchDetail(id: string, outcome: Outcome) {
     }, outcome === "slow" ? 1500 : 400);
   });
 }
-
-const captionStyle: React.CSSProperties = {
-  margin: 0, color: "var(--text-secondary)",
-  fontSize: "var(--font-size-caption)", lineHeight: "var(--line-height-caption)",
-};
 
 export function MasterDetailDemo() {
   const [query, setQuery] = React.useState("");
@@ -190,15 +187,15 @@ export function MasterDetailDemo() {
   const detailPanel = (
     <Box as="section" aria-label="프로젝트 상세" display="grid" gap="var(--space-04)" minWidth={0}
       padding="var(--space-04)" style={{ alignContent: "start" }} aria-busy={current?.status === "loading"}>
-      <p role="status" style={captionStyle}>{statusText}</p>
+      <Caption as="p" role="status">{statusText}</Caption>
       {!selected ? (
         <p style={{ margin: 0 }}>목록에서 프로젝트를 선택하면 상세 정보가 여기에 표시됩니다.</p>
       ) : <>
         <header>
           <small style={{ color: "var(--text-secondary)" }}>{selected.id} · {selected.team}</small>
-          <h3 ref={detailTitle} id={titleId} tabIndex={-1} style={{ margin: 0, fontSize: "var(--font-size-title)" }}>
+          <Heading as="h3" size="sm" ref={detailTitle} id={titleId} tabIndex={-1}>
             {selected.name}
-          </h3>
+          </Heading>
         </header>
         {current?.status === "loading" && <Spinner label="상세 정보 조회 중" />}
         {current?.status === "error" && (
@@ -238,9 +235,9 @@ export function MasterDetailDemo() {
           <Select label="다음 상세 응답" options={outcomeOptions} value={outcome}
             onValueChange={(value) => setOutcome(value as Outcome)} />
         </Box>
-        <p style={{ ...captionStyle, flex: "1 1 14rem" }}>
+        <Caption as="p" style={{ flex: "1 1 14rem" }}>
           예제 제어입니다. 선택한 응답은 다음 상세 조회 한 번에만 씁니다.
-        </p>
+        </Caption>
       </Box>
 
       <Segmented label="배치" options={layoutOptions} value={layout} onValueChange={setLayout} />
@@ -263,7 +260,7 @@ export function MasterDetailDemo() {
       </Box>
 
       <Box display="grid" gap="var(--space-02)">
-        <p style={captionStyle}>상세 요청 기록 (최근 4건)</p>
+        <Caption as="p">상세 요청 기록 (최근 4건)</Caption>
         <Box as="ul" aria-label="상세 요청 기록" display="grid" gap="var(--space-01)" margin={0} padding={0}
           style={{ listStyle: "none" }}>
           {requests.length ? requests.map((request) => (
@@ -272,9 +269,9 @@ export function MasterDetailDemo() {
         </Box>
       </Box>
 
-      <p style={captionStyle}>
+      <Caption as="p">
         영역이 600px보다 좁으면 목록 아래에 상세가 표시됩니다. 두 배치 모두 목록 다음에 상세가 놓여 읽는 순서와 Tab 순서가 같습니다.
-      </p>
+      </Caption>
     </Box>
   );
 }

@@ -12,7 +12,7 @@ import {collectInlineExamples} from '../scripts/inline-examples.mjs';
 const {build}=requirePackage('esbuild');
 const {JSDOM}=requirePackage('jsdom');
 const dom=new JSDOM('<!doctype html><html><body></body></html>',{url:'http://localhost/',pretendToBeVisual:true});
-for(const name of ['window','document','navigator','HTMLElement','HTMLInputElement','HTMLSelectElement','Node','Event','MouseEvent','KeyboardEvent','CustomEvent','FormData','File']) Object.defineProperty(globalThis,name,{configurable:true,value:dom.window[name]});
+for(const name of ['window','document','navigator','HTMLElement','HTMLInputElement','HTMLSelectElement','Node','Event','MouseEvent','KeyboardEvent','CustomEvent','MutationObserver','FormData','File']) Object.defineProperty(globalThis,name,{configurable:true,value:dom.window[name]});
 globalThis.requestAnimationFrame=dom.window.requestAnimationFrame.bind(dom.window);
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const React=requirePackage('react');
@@ -51,14 +51,14 @@ function button(node,text) {return [...node.querySelectorAll('button')].find(ite
 async function submit(node) {await React.act(async()=>node.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));}
 
 test('every class a complete example renders is styled by styles.css or the example styles',()=>{
-  assert.equal(checkExampleClasses(examples),23);
+  assert.equal(checkExampleClasses(examples),29);
   const names=exampleClassNames(examples['patterns/form/basic']);
   for(const name of ['idenflu-ui-section','idenflu-ui-section-title','form-pattern-required','form-pattern-optional']) assert.ok(names.has(name),name);
   assert.throws(()=>checkExampleClasses({'components/demo':'export const Demo=()=><div className={`site-only ${"x"}`} />;'}),/components\/demo: site-only/);
 });
 
 test('all complete examples typecheck against public package declarations and have no private imports',()=>{
-  assert.equal(checkCompleteExamples(examples),23);
+  assert.equal(checkCompleteExamples(examples),29);
   for(const [route,code] of Object.entries(examples)) {
     assert.doesNotMatch(code,/from\s+['"]\./);
     assert.deepEqual(

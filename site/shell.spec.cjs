@@ -191,6 +191,10 @@ test('TOC and document pagination move focus and use the visible menu order', { 
   await expect(page.locator('#next-doc')).toHaveAttribute('href','#/components/tree-select');
   await page.locator('#next-doc').click();
   await expect(page).toHaveURL(/#\/components\/tree-select$/);
+  await expect(page.locator('#next-doc')).toHaveAttribute('href','#/components/typography');
+  await page.locator('#next-doc').click();
+  await expect(page).toHaveURL(/#\/components\/typography$/);
+  await expect(page.locator('#previous-doc')).toHaveAttribute('href','#/components/tree-select');
   await expect(page.locator('#next-doc')).toHaveAttribute('href','#/patterns/overview');
   await page.locator('#next-doc').click();
   await expect(page.locator('#next-doc')).toHaveAttribute('href','#/patterns/project-list');

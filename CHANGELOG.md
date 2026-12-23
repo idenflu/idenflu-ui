@@ -1,5 +1,28 @@
 # 변경 이력
 
+## 0.22.0
+
+### 호환성 변경
+
+- Select와 SearchSelect에서 기존 체크박스를 유지하려면 checkbox={true}를 지정한다. (`8186e92`)
+
+### 추가
+
+- Segmented에 선택 표시 이동과 전환 시간 옵션을 추가한다 (`74dc78d`)
+- Heading, Text, Caption을 추가한다 (`99c664a`)
+- Spinner 모션을 개선하고 표시 지연과 링 두께를 지원한다 (`96e4457`)
+- Spinner 4종에 형상별 컴포넌트와 속성을 제공한다 (`78b2773`)
+
+### 수정
+
+- 화면 조정의 모서리 값을 외곽과 내부 버튼에 반영한다 (`613928b`)
+
+### 기타
+
+- 손잡이 폭을 줄이고 조작할 때만 강조한다 (`2aa76e7`)
+- CodeBlock 배경을 밝히고 함수 이름을 강조한다 (`0a5cafd`)
+- 패널 크기 조절 손잡이를 막대형으로 바꾼다 (`fcbe796`)
+
 ## 0.21.0 — 2026-12-22
 
 게시일 2026-12-22 (KST) · 원본 main [`4bea73a`](https://github.com/idenflu/idenflu-ui/commit/4bea73a7f0da1eedd8a78e784554329f922fba07) · 게시 커밋 [`f3b410e`](https://github.com/idenflu/idenflu-ui/commit/f3b410e72c5deb4d82d759b47a6ab101b0d08c5f) · [실행 기록](https://github.com/idenflu/idenflu-ui/actions/runs/51003078892)

@@ -70,6 +70,7 @@
   .idsBadgeAnchor-root,
   .idsButton-root,
   .idsButtonGroup-root,
+  .idsCaption-root,
   .idsCard-root,
   .idsChip-root,
   .idsCircleProgress-root,
@@ -86,6 +87,7 @@
   .idsField-root,
   .idsField-group,
   .idsField-input,
+  .idsHeading-root,
   .idsIconButton-root,
   .idsList-root,
   .idsPagination-root,
@@ -105,6 +107,7 @@
   .idsTable-root,
   .idsTable-scroll,
   .idsTabs-root,
+  .idsText-root,
   .idsToast-root,
   .idsTooltip-root,
   .idsTree-root

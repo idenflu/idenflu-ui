@@ -1,4 +1,5 @@
-import { pageInfo, type WorkspacePage, type WorkspaceTab } from './layout-workspace-data';
+import { isProjectListPage, pageInfo, type WorkspacePage, type WorkspaceTab } from './layout-workspace-data';
+import type { WorkspaceLayout } from './layout-variants';
 
 // The hash names only the active screen; the open tab set is per-browser-tab state kept in sessionStorage.
 const pageSlugs:Record<WorkspacePage,string>={
@@ -17,7 +18,9 @@ const pageSlugs:Record<WorkspacePage,string>={
   notifications:'settings/notifications',
   'vertical-settings':'settings/tabs',
 };
-const storageKey='nova-workspace-tabs';
+// Each layout keeps its own screens; the sidebar sample keeps the key it has always used.
+const storageKey=(layout:WorkspaceLayout)=>layout==='sidebar'?'nova-workspace-tabs':`nova-workspace-tabs:${layout}`;
+const visibilityKey=(layout:WorkspaceLayout)=>`${storageKey(layout)}:visible`;
 
 export const defaultWorkspaceTabs:WorkspaceTab[]=[{key:'home',page:'home'},{key:'projects',page:'projects'}];
 export const defaultWorkspaceTabKey='projects';
@@ -51,14 +54,14 @@ const isWorkspaceTab=(value:unknown):value is WorkspaceTab=>{
   if(!value||typeof value!=='object')return false;
   const tab=value as Partial<WorkspaceTab>;
   if(typeof tab.key!=='string')return false;
-  if(tab.page==='project-detail')return typeof tab.projectId==='string';
+  if(tab.page==='project-detail')return typeof tab.projectId==='string'&&(tab.origin===undefined||isProjectListPage(tab.origin));
   if(tab.page==='not-found')return typeof tab.path==='string';
   return typeof tab.page==='string'&&tab.page in pageInfo;
 };
 
-export function readStoredWorkspaceTabs():{tabs:WorkspaceTab[];active:string}|null{
+export function readStoredWorkspaceTabs(layout:WorkspaceLayout='sidebar'):{tabs:WorkspaceTab[];active:string}|null{
   try{
-    const raw=sessionStorage.getItem(storageKey);
+    const raw=sessionStorage.getItem(storageKey(layout));
     if(!raw)return null;
     const parsed=JSON.parse(raw) as {tabs?:unknown;active?:unknown};
     if(!Array.isArray(parsed.tabs)||typeof parsed.active!=='string')return null;
@@ -90,13 +93,41 @@ export function withoutMissingProjectTabs(tabs:readonly WorkspaceTab[],projects:
 }
 
 /** Restores the stored tabs for freshly loaded projects; the hash, when present, picks the active screen. */
-export function restoreWorkspaceTabs(hash:string,projects:readonly ProjectRef[]):{tabs:WorkspaceTab[];active:string}{
-  const stored=readStoredWorkspaceTabs()??{tabs:defaultWorkspaceTabs,active:defaultWorkspaceTabKey};
+export function restoreWorkspaceTabs(hash:string,projects:readonly ProjectRef[],layout:WorkspaceLayout='sidebar'):{tabs:WorkspaceTab[];active:string}{
+  const stored=readStoredWorkspaceTabs(layout)??{tabs:defaultWorkspaceTabs,active:defaultWorkspaceTabKey};
   const tabs=withoutMissingProjectTabs(stored.tabs,projects);
   if(hash)return resolveWorkspaceRoute(parseWorkspaceHash(hash),tabs,projects);
   return {tabs:withTab(tabs,projectsTab),active:tabs.some(tab=>tab.key===stored.active)?stored.active:defaultWorkspaceTabKey};
 }
 
-export function storeWorkspaceTabs(tabs:readonly WorkspaceTab[],active:string){
-  try{sessionStorage.setItem(storageKey,JSON.stringify({tabs,active}));}catch{/* Private mode or blocked storage keeps the in-memory tabs only. */}
+export function storeWorkspaceTabs(tabs:readonly WorkspaceTab[],active:string,layout:WorkspaceLayout='sidebar'){
+  try{sessionStorage.setItem(storageKey(layout),JSON.stringify({tabs,active}));}catch{/* Private mode or blocked storage keeps the in-memory tabs only. */}
+}
+
+/** The sidebar sample always shows work tabs; the other layouts start without them until the reader turns them on. */
+export function readWorkTabsVisible(layout:WorkspaceLayout):boolean{
+  if(layout==='sidebar')return true;
+  try{return sessionStorage.getItem(visibilityKey(layout))==='true';}catch{return false;}
+}
+
+export function storeWorkTabsVisible(layout:WorkspaceLayout,visible:boolean){
+  try{sessionStorage.setItem(visibilityKey(layout),String(visible));}catch{/* The choice then lasts until the next load. */}
+}
+
+/**
+ * The screens to keep while work tabs are hidden. Menu pages stay mounted so their search conditions and
+ * unsaved input survive a visit elsewhere; a detail or not-found screen holds nothing to restore.
+ */
+export function screensWithoutTabs(tabs:readonly WorkspaceTab[],active:string):WorkspaceTab[]{
+  return tabs.filter(tab=>tab.key===active||(tab.page!=='project-detail'&&tab.page!=='not-found'));
+}
+
+/** History state for a screen. The address names only the project, so the list it was opened from travels here. */
+export const workspaceRouteState=(tab:WorkspaceTab)=>tab.origin?{origin:tab.origin}:null;
+
+export function withRouteOrigin(route:WorkspaceRoute,state:unknown):WorkspaceRoute{
+  const origin=state&&typeof state==='object'?(state as {origin?:unknown}).origin:undefined;
+  return route.kind==='tab'&&route.tab.page==='project-detail'&&isProjectListPage(origin)
+    ?{kind:'tab',tab:{...route.tab,origin}}
+    :route;
 }

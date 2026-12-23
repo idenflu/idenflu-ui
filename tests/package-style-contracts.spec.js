@@ -93,18 +93,16 @@ test('split styles preserve type defaults, theme tokens and forced-color overrid
   await expect(button).toHaveCSS('outline-color', system.highlight);
 
   const spinners = await page.locator('.idsSpinner-root').evaluateAll(elements => elements.map(element => {
-    const style = getComputedStyle(element);
     return {
       variant:[...element.classList].find(name => /^idsSpinner-(ring|dual|dots|bars)$/.test(name)),
-      borders:[style.borderTopColor, style.borderRightColor, style.borderBottomColor, style.borderLeftColor],
+      strokes:[...element.querySelectorAll('circle')].map(circle => getComputedStyle(circle).stroke),
       marks:[...element.querySelectorAll('.idsSpinner-mark')].map(mark => getComputedStyle(mark).backgroundColor),
     };
   }));
-  const transparent = 'rgba(0, 0, 0, 0)';
   expect(spinners).toEqual([
-    {variant:'idsSpinner-ring', borders:[system.text, system.gray, system.gray, system.gray], marks:[]},
-    {variant:'idsSpinner-dual', borders:[system.text, transparent, system.text, transparent], marks:[]},
-    ...['dots', 'bars'].map(variant => ({variant:`idsSpinner-${variant}`, borders:expect.any(Array), marks:Array(3).fill(system.text)})),
+    {variant:'idsSpinner-ring', strokes:[system.gray, system.text], marks:[]},
+    {variant:'idsSpinner-dual', strokes:[system.text, system.text], marks:[]},
+    ...['dots', 'bars'].map(variant => ({variant:`idsSpinner-${variant}`, strokes:[], marks:Array(3).fill(system.text)})),
   ]);
 });
 
@@ -244,6 +242,85 @@ test('Segmented uses shared control sizes and semantic states with the public st
   const selected = small.getByRole('button',{name:'목록'});
   await expect(selected).toBeFocused();
   await expect(selected).not.toHaveCSS('box-shadow','none');
+});
+
+test('Segmented slides only the selection and honors motion settings', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  await mount(page, testInfo, '<div id="app"></div>', addPublicStyles);
+  const bundle = buildSync({
+    stdin: {
+      resolveDir: resolve(__dirname, '../packages/react'),
+      contents: `
+        import {createElement as h} from 'react';
+        import {flushSync} from 'react-dom';
+        import {createRoot} from 'react-dom/client';
+        import {Segmented} from './dist/index.js';
+        const root = createRoot(document.getElementById('app'));
+        const options = ['목록', '격자', '캘린더'].map(value => ({value, label:value}));
+        window.showView = (value, props) => flushSync(() => root.render(
+          h(Segmented, {options, value, name:'view', label:'보기', ...props})
+        ));
+        window.showView('목록');
+      `,
+    },
+    bundle: true, write: false,
+  });
+  await page.addScriptTag({content:bundle.outputFiles[0].text});
+  await settleFonts(page);
+  const group = page.getByRole('group', {name:'보기'});
+  const indicator = group.locator('.idsSegmented-indicator');
+  await expect(indicator).toBeHidden();
+
+  // Freeze at the midpoint so that this also checks interruption without wall-clock delays.
+  const slide = await group.evaluate(root => {
+    const buttons = [...root.querySelectorAll('button')];
+    const positions = () => buttons.map(button => button.getBoundingClientRect().x);
+    const before = positions();
+    window.showView('격자');
+    const bar = root.querySelector('.idsSegmented-indicator');
+    const movement = bar.getAnimations().find(a => a.transitionProperty === 'transform');
+    const {duration, easing} = movement.effect.getTiming();
+    movement.pause();
+    movement.currentTime = duration / 2;
+    const mid = bar.getBoundingClientRect().x;
+    const selected = root.querySelector('[aria-pressed=true]').textContent;
+    const fills = buttons.map(button => getComputedStyle(button).backgroundColor);
+    const movingFill = getComputedStyle(bar).backgroundColor;
+    const submitted = root.querySelector('input').value;
+    window.showView('캘린더', {motionDuration:240});
+    const restart = bar.getBoundingClientRect().x;
+    const next = bar.getAnimations().find(a => a.transitionProperty === 'transform');
+    return {before, after:positions(), duration, easing, mid, selected, submitted, restart, fills, movingFill,
+      nextDuration:next.effect.getTiming().duration};
+  });
+  expect(slide.after).toEqual(slide.before);
+  expect(slide.duration).toBe(120);
+  expect(slide.easing).toBe('ease-in-out');
+  expect(Math.abs(slide.mid - (slide.before[0] + slide.before[1]) / 2)).toBeLessThan(1);
+  expect(new Set(slide.fills)).toEqual(new Set(['rgba(0, 0, 0, 0)']));
+  expect(slide.movingFill).not.toBe(slide.fills[0]);
+  expect(slide.selected).toBe('격자');
+  expect(slide.submitted).toBe('격자');
+  expect(slide.restart).toBeCloseTo(slide.mid, 0);
+  expect(slide.nextDuration).toBe(240);
+  await expect(indicator).toBeHidden();
+  const calendar = group.getByRole('button', {name:'캘린더'});
+  await expect(calendar).not.toHaveCSS('box-shadow','none');
+  await expect(calendar).toHaveCSS('background-color',slide.movingFill);
+
+  const change = (value, props) => group.evaluate((root, {value, props}) => {
+    window.showView(value, props);
+    return root.getAnimations({subtree:true}).map(a => a.transitionProperty);
+  }, {value, props});
+  expect(await change('격자', {motion:false, motionDuration:240})).toEqual([]);
+  expect(await change('목록', {motionDuration:0})).toEqual([]);
+  for (const motionDuration of [-1, NaN, Infinity]) {
+    await change('목록', {motionDuration});
+    await expect(indicator).toHaveCSS('transition-duration','0.12s, 0.12s');
+  }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  expect(await change('캘린더', {motionDuration:240})).toEqual([]);
+  await expect(indicator).toBeHidden();
+  await expect(group.getByRole('button', {name:'캘린더'})).toHaveAttribute('aria-pressed','true');
 });
 
 test('Tree styles its branches and item states with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
@@ -540,6 +617,10 @@ test('DropdownMenu styles and navigates items with only the public stylesheet', 
   const disabled = menu.getByRole('menuitem', {name:'공유'});
   const danger = menu.getByRole('menuitem', {name:'삭제'});
   await expect(edit).toBeFocused();
+  await menu.evaluate(el => el.style.setProperty('--control-radius', '12px'));
+  await expect(edit).toHaveCSS('border-radius', '11px 11px 0px 0px');
+  await expect(disabled).toHaveCSS('border-radius', '0px');
+  await expect(danger).toHaveCSS('border-radius', '0px 0px 11px 11px');
   await expect(edit).toHaveCSS('min-height', '36px');
   await expect(edit).toHaveCSS('padding-block', '8px');
   await expect(edit).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
@@ -823,6 +904,53 @@ test('public component families own their typography and geometry without docume
   expect(broken).toEqual([]);
   await expect(page.locator('#host')).toHaveCSS('font-family','Georgia, serif');
   await expect(page.locator('#host')).toHaveCSS('font-size','18px');
+});
+
+test('surfaces and handles follow changes to the shared corner radius', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const extra = renderToStaticMarkup(h(React.Fragment,null,
+    h(C.Splitter,{label:'목록 너비',start:'목록',end:'상세'}),
+    h(C.CodeBlock,{language:'js',code:'const value = 1;'}),
+  ));
+  await mount(page,testInfo,renderCases().markup + extra,addPublicStyles);
+  const surfaces = [
+    '.idsSplitter-grip', '.idsFileUpload-dropzone', '.idsTooltip-content',
+    '.idsAlert-root', '.idsToast-root', '.idsSlides-root', '.idsCodeBlock-root',
+    '.idsStepper-counter', '.idsSegmentedProgress-segment',
+  ];
+  for (const radius of [0, 6, 12, 0]) {
+    await page.evaluate(value => document.documentElement.style.setProperty('--control-radius', value+'px'), radius);
+    for (const selector of surfaces) {
+      await expect(page.locator(selector).first()).toHaveCSS('border-radius', radius+'px');
+    }
+    const inner = Math.max(0, radius - 1) + 'px';
+    await expect(page.locator('.idsCodeBlock-header')).toHaveCSS('border-top-left-radius', inner);
+    await expect(page.locator('.idsCodeBlock-body')).toHaveCSS('border-bottom-right-radius', inner);
+    await expect(page.locator('.idsSplitter-handle')).toHaveCSS('width', '24px');
+  }
+});
+
+test('field actions round only the corners along the outer edge', {tag:['@theme','@mobile']}, async ({page,isMobile},testInfo) => {
+  const extra = renderToStaticMarkup(h(React.Fragment,null,
+    h(C.TextField,{label:'검색',defaultValue:'작업',clearable:true}),
+    h(C.SearchSelect,{label:'팀',options:[{value:'one',label:'개발'}],defaultValue:'one',clearable:true}),
+  ));
+  await mount(page,testInfo,renderCases().markup + extra,addPublicStyles);
+  await page.locator('main').evaluate(el => el.style.setProperty('--control-radius', '12px'));
+  const actions = page.locator('.idsField-group > .idsField-action:last-child, .idsSelect-inlineTrigger');
+  const steps = page.locator('.idsNumberField-step');
+  for (const dir of ['ltr','rtl']) {
+    await page.locator('main').evaluate((el,dir) => el.dir = dir, dir);
+    const end = dir === 'ltr' ? 'right' : 'left';
+    const start = dir === 'ltr' ? 'left' : 'right';
+    for (const action of await actions.all()) {
+      await expect(action).toHaveCSS('border-top-'+end+'-radius', '11px');
+      await expect(action).toHaveCSS('border-bottom-'+end+'-radius', '11px');
+      await expect(action).toHaveCSS('border-top-'+start+'-radius', '0px');
+    }
+    await expect(steps.first()).toHaveCSS('border-top-'+end+'-radius', '11px');
+    await expect(steps.first()).toHaveCSS('border-bottom-'+end+'-radius', isMobile ? '11px' : '0px');
+    await expect(steps.last()).toHaveCSS('border-bottom-'+end+'-radius', isMobile ? '0px' : '11px');
+  }
 });
 
 test('Pagination styles page controls with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
@@ -2202,17 +2330,16 @@ test('disabled Select variants match TextField appearance', {tag:['@theme','@mob
   expect(visibleBadge.width).toBeCloseTo(measuredBadge.width);
 });
 
-test('all Spinner kinds respect small, medium and large sizes', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+test('all Spinner shapes fit their size from sm through xl', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const kinds=['ring','dual','dots','bars'];
-  const markup=renderToStaticMarkup(h(React.Fragment,null,...kinds.flatMap(kind=>['sm','md','lg'].map(size=>
+  const markup=renderToStaticMarkup(h(React.Fragment,null,...kinds.flatMap(kind=>['sm','md','lg','xl'].map(size=>
     h('div',{'data-kind':kind,'data-spinner-size':size,key:`${kind}-${size}`},h(C.Spinner,{variant:kind,size}))
   ))));
   await mount(page,testInfo,markup);
   for(const kind of kinds) {
     const sizes=await page.locator(`[data-kind="${kind}"] > span`).evaluateAll(elements=>elements.map(element=>({width:element.getBoundingClientRect().width,height:element.getBoundingClientRect().height,overflow:element.scrollWidth>element.clientWidth})));
-    expect(sizes[0].width,kind).toBeLessThan(sizes[1].width);
-    expect(sizes[1].width,kind).toBeLessThan(sizes[2].width);
-    expect(sizes.every(size=>!size.overflow),kind).toBe(true);
+    const extra = ['dots','bars'].includes(kind) ? 8 : 0;
+    expect(sizes,kind).toEqual([16,24,32,48].map(height=>({height,width:height+extra,overflow:false})));
   }
 });
 
@@ -2225,20 +2352,52 @@ test('spinner durations and staggered animations follow speed in milliseconds', 
   ))));
   await mount(page,testInfo,markup);
   for (const kind of kinds) {
-    for (const [index,duration] of [[0,'1.2s'],[1,'0.9s'],[2,'1.2s']]) {
+    for (const [index,duration] of [[0,'1s'],[1,'0.9s'],[2,'1s']]) {
       const root=page.locator(`[data-kind="${kind}"][data-speed="${index}"] > span`);
-      const animated=['dots','bars'].includes(kind) ? root.locator('span') : root;
+      const animated=root.locator('.idsSpinner-wheel, .idsSpinner-mark');
       for (const element of await animated.all()) await expect(element).toHaveCSS('animation-duration',duration);
       await expect(root).not.toHaveAttribute('speed',/./);
     }
   }
-  await expect(page.locator('[data-kind="dots"][data-speed="1"] span span:nth-child(2)')).toHaveCSS('animation-delay','0.1125s');
+  // Negative offsets start the wave immediately, with all three marks at different phases.
+  for (const kind of ['dots','bars']) {
+    const marks = page.locator(`[data-kind="${kind}"][data-speed="1"] .idsSpinner-mark`);
+    expect(await marks.evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).animationDelay))).toEqual(['-0.45s','-0.315s','-0.18s']);
+  }
   await page.emulateMedia({reducedMotion:'reduce'});
   for (const kind of kinds) {
     const root=page.locator(`[data-kind="${kind}"][data-speed="1"] > span`);
-    const animated=['dots','bars'].includes(kind) ? root.locator('span') : root;
+    const animated=root.locator('.idsSpinner-wheel, .idsSpinner-arc, .idsSpinner-mark');
     for (const element of await animated.all()) await expect(element).toHaveCSS('animation-name','none');
   }
+});
+
+test('Spinner delay reserves space and inherit follows the surrounding text', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const markup=renderToStaticMarkup(h('div',{style:{color:'#284b70'}},
+    h(C.Spinner,{color:'inherit',delay:2000,thickness:3,track:false}),
+    h(C.Spinner,{variant:'dots',color:'inherit'}),
+    h(C.Spinner,{variant:'dual',track:true,style:{'--spinner-track':'#b6b6b6'}}),
+  ));
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await mount(page,testInfo,markup,addPublicStyles);
+  const root=page.locator('.idsSpinner-ring');
+  const before=await root.evaluate(node=>{
+    const animation=node.getAnimations()[0];
+    animation.pause();
+    animation.currentTime=1999;
+    return {visibility:getComputedStyle(node).visibility, width:node.offsetWidth,height:node.offsetHeight};
+  });
+  expect(before).toEqual({visibility:'hidden',width:24,height:24});
+  await expect(page.getByRole('status')).toHaveCount(2);
+  await root.evaluate(node=>node.getAnimations()[0].finish());
+  await expect(root).toBeVisible();
+  await expect(page.getByRole('status')).toHaveCount(3);
+  await expect(root).toHaveCSS('width','24px');
+  await expect(root.locator('.idsSpinner-track')).toHaveCount(0);
+  await expect(root.locator('.idsSpinner-arc')).toHaveCSS('stroke','rgb(40, 75, 112)');
+  await expect(root.locator('.idsSpinner-arc')).toHaveCSS('stroke-width','3px');
+  await expect(page.locator('.idsSpinner-mark').first()).toHaveCSS('background-color','rgb(40, 75, 112)');
+  await expect(page.locator('.idsSpinner-dual .idsSpinner-track')).toHaveCSS('stroke','rgb(182, 182, 182)');
 });
 
 test('Skeleton shapes and motion work with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
@@ -2330,15 +2489,27 @@ test('Skeleton props configure shape, dimensions and animation', {tag:['@theme',
   await expect.poll(waveAnimation).toBe('none');
 });
 
-test('ring and dual spinners rotate with continuous easing', async ({page},testInfo) => {
+test('ring and dual spinners rotate continuously as the arc length varies', async ({page},testInfo) => {
   const markup=renderToStaticMarkup(h(React.Fragment,null,...['ring','dual'].map(kind=>
-    h('div',{'data-kind':kind,key:kind},h(C.Spinner,{kind,speed:900}))
+    h('div',{'data-kind':kind,key:kind},h(C.Spinner,{variant:kind,speed:900}))
   )));
   await mount(page,testInfo,markup);
   for (const kind of ['ring','dual']) {
     const root=page.locator(`[data-kind="${kind}"] > span`);
-    await expect(root).toHaveCSS('animation-timing-function','cubic-bezier(0.25, 0.1, 0.75, 0.9)');
-    await expect(root).toHaveCSS('animation-duration','0.9s');
+    await expect(root.locator('.idsSpinner-wheel')).toHaveCSS('animation-timing-function','linear');
+    await expect(root.locator('.idsSpinner-wheel')).toHaveCSS('animation-duration','0.9s');
+    const arc = root.locator('.idsSpinner-arc').last();
+    await expect(arc).toHaveCSS('animation-duration','0.9s');
+    const lengths = await arc.evaluate(node => {
+      const motion = node.getAnimations()[0];
+      motion.pause();
+      return [0,450,900].map(time => {
+        motion.currentTime = time;
+        return getComputedStyle(node).strokeDasharray;
+      });
+    });
+    expect(lengths[0]).not.toBe(lengths[1]);
+    expect(lengths[0]).toBe(lengths[2]);
   }
 });
 

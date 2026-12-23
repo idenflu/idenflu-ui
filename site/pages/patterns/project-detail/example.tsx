@@ -3,6 +3,7 @@ import {
   Alert,
   Box,
   Button,
+  Caption,
   Checkbox,
   Chip,
   DataGrid,
@@ -10,6 +11,7 @@ import {
   DrawerActions,
   DrawerContent,
   DrawerTitle,
+  Heading,
   Icon,
   Select,
   TextArea,
@@ -58,10 +60,6 @@ function saveProject(fail: boolean) {
 const linkStyle: React.CSSProperties = {
   padding: 0, border: 0, background: "transparent", color: "var(--text-accent)", font: "inherit",
   textAlign: "start", textDecoration: "underline", textUnderlineOffset: 2, cursor: "pointer",
-};
-const captionStyle: React.CSSProperties = {
-  margin: 0, color: "var(--text-secondary)",
-  fontSize: "var(--font-size-caption)", lineHeight: "var(--line-height-caption)",
 };
 
 export function ProjectDetailDemo() {
@@ -198,12 +196,12 @@ export function ProjectDetailDemo() {
         padding="var(--space-03)" border="1px dashed var(--border)">
         <Checkbox label="다음 저장 1회 실패" checked={failNextSave}
           onChange={(event) => setFailNextSave(event.target.checked)} />
-        <p style={{ ...captionStyle, flex: "1 1 14rem" }}>저장 실패와 재시도를 확인하려면 상세를 열기 전에 선택하세요.</p>
+        <Caption as="p" style={{ flex: "1 1 14rem" }}>저장 실패와 재시도를 확인하려면 상세를 열기 전에 선택하세요.</Caption>
       </Box>
 
       <Box display="grid" gap="var(--space-01)">
-        <h3 ref={heading} tabIndex={-1} style={{ margin: 0, fontSize: "var(--font-size-title)" }}>프로젝트 목록</h3>
-        <p role="status" style={captionStyle}>{message}</p>
+        <Heading as="h3" size="sm" ref={heading} tabIndex={-1}>프로젝트 목록</Heading>
+        <Caption as="p" role="status">{message}</Caption>
       </Box>
 
       <DataGrid

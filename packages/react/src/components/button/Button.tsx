@@ -3,7 +3,7 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { type Size } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
-import { Spinner } from "../spinner/Spinner";
+import { DecorativeRing } from "../spinner/SpinnerRing";
 
 export type ButtonVariant = "default" | "outline" | "ghost";
 export type ButtonColor = "primary" | "secondary" | "danger";
@@ -180,12 +180,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {loading ? (
           <>
             <span className="idsButton-loadingLabel">{children}</span>
-            <Spinner
-              size="sm"
-              color="neutral"
-              aria-hidden="true"
-              className="idsButton-spinner"
-            />
+            <DecorativeRing size="sm" color="neutral" className="idsButton-spinner" />
           </>
         ) : (
           children

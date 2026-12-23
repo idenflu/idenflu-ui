@@ -20,8 +20,15 @@ test('design principles and philosophy searches lead to Overview', () => {
 });
 
 test('Korean font words and their English name find Typography first', () => {
-  for (const query of ['폰트', '글꼴', '타이포그래피', 'typography', 'Typography']) {
+  for (const query of ['폰트', '글꼴']) {
     assert.deepEqual(found(query), ['foundations/typography'], query);
+  }
+  for (const query of ['타이포그래피', 'typography', 'Typography']) {
+    assert.deepEqual(found(query), ['foundations/typography', 'components/typography'], query);
+    assert.equal(documentSearchTarget(searchDocuments(menu, query), query).route, 'foundations/typography');
+  }
+  for (const query of ['Heading', 'Caption', 'lineClamp', 'tabularNums']) {
+    assert.ok(found(query).includes('components/typography'), query);
   }
 });
 

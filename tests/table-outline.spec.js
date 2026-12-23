@@ -90,6 +90,23 @@ const geometry=frame=>frame.evaluate(el=>{
     header:middle(el.querySelector('thead tr')),row:middle(rows[2]),selected:middle(rows[1])};
 });
 
+test('only the outer table frame follows the control radius @theme @mobile',async({page},info)=>{
+  await mount(page,info.project.use.colorScheme);
+  await page.locator('main').evaluate(el=>el.style.setProperty('--control-radius','12px'));
+  for(const id of ['plain','container']){
+    await expect(page.locator(`#${id} .idsTable-scroll`)).toHaveCSS('border-radius','12px');
+  }
+  for(const id of ['capped','nested']){
+    const frame=page.locator(`#${id} .idsTable-viewport`);
+    await expect(frame).toHaveCSS('border-radius','12px');
+    await expect(frame.locator('> .idsTable-scroll')).toHaveCSS('border-radius','0px');
+    expect(await frame.evaluate(el=>getComputedStyle(el,'::after').borderRadius)).toBe('12px');
+  }
+  await expect(page.locator('#grid .idsDataGrid-root')).toHaveCSS('border-radius','12px');
+  await expect(page.locator('#grid .idsDataGrid-viewport')).toHaveCSS('border-radius','0px');
+  await expect(page.locator('#grid .idsDataGrid-scroll')).toHaveCSS('border-radius','0px');
+});
+
 test('the frame takes no layout space and appears once per table @theme @mobile',async({page},info)=>{
   await mount(page,info.project.use.colorScheme);
   const color=await tokens(page,['border','border-subtle','surface','text','text-secondary']);

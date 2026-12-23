@@ -1,7 +1,6 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { useValue } from "../../shared/use-value";
-import { Icon } from "../icon/Icon";
 
 export interface SplitterProps {
   /** Accessible name for the movable separator. */
@@ -124,9 +123,7 @@ export const Splitter = React.forwardRef<HTMLDivElement, SplitterProps>(
           onPointerCancel={finish}
           onLostPointerCapture={finish}
         >
-          <span className="idsSplitter-grip" aria-hidden="true">
-            <Icon name="drag-handle" size={14} />
-          </span>
+          <span className="idsSplitter-grip" aria-hidden="true" />
         </div>
         <div className="idsSplitter-panel">{end}</div>
       </div>

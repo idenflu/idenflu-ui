@@ -578,7 +578,7 @@ export function DocumentShell({
     const headings = [
       ...(body.current?.querySelectorAll("h2, [data-document-section][id]") ||
         []),
-    ].filter((heading) => !heading.closest("dialog"));
+    ].filter((heading) => !heading.closest("dialog, [data-document-example]"));
     let sectionIndex = 0;
     setToc(
       headings.map((heading) => {

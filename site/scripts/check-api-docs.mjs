@@ -46,6 +46,7 @@ export const apiDocumentFiles = [
   'tooltip/api-reference.tsx',
   'tree/api-reference.tsx',
   'tree-select/api-reference.tsx',
+  'typography/api-reference.tsx',
   'filter-bar/api-reference.tsx',
   '../patterns/data-states/api-reference.tsx',
 ].map(file => resolve(siteRoot, 'pages/components', file));
@@ -105,7 +106,7 @@ const contracts = {
   Progress: "Pick<ComponentProps<typeof UI.Progress>, 'value' | 'max' | 'aria-label' | 'aria-labelledby' | 'color' | 'thickness'>",
   CircleProgress: "Pick<ComponentProps<typeof UI.CircleProgress>, 'value' | 'max' | 'label' | 'color' | 'ref'>",
   SegmentedProgress: "Pick<ComponentProps<typeof UI.SegmentedProgress>, 'value' | 'total' | 'label' | 'ref' | 'color'>",
-  Segmented: "Pick<ComponentProps<typeof UI.Segmented>, 'options' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'name' | 'disabled' | 'size' | 'className' | 'ref'>",
+  Segmented: "Pick<ComponentProps<typeof UI.Segmented>, 'options' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'name' | 'disabled' | 'size' | 'motion' | 'motionDuration' | 'className' | 'ref'>",
   SegmentedOption: "Pick<UI.SegmentedOption, 'value' | 'label' | 'disabled'>",
   Checkbox: "Pick<ComponentProps<typeof UI.Checkbox>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref' | 'indeterminate' | 'size' | 'hideLabel' | 'className' | 'classNames'>",
   Radio: "Pick<ComponentProps<typeof UI.Radio>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref' | 'size' | 'hideLabel' | 'className' | 'classNames'>",
@@ -116,7 +117,11 @@ const contracts = {
   Slides: "Pick<ComponentProps<typeof UI.Slides>, 'slides' | 'index' | 'defaultIndex' | 'onIndexChange' | 'label' | 'height' | 'className' | 'ref'>",
   SlideTitle: "Pick<ComponentProps<typeof UI.SlideTitle>, 'as' | 'size' | 'weight' | 'align' | 'ref'>",
   Skeleton: "Pick<ComponentProps<typeof UI.Skeleton>, 'shape' | 'width' | 'height' | 'animation' | 'ref'>",
-  Spinner: "Pick<ComponentProps<typeof UI.Spinner>, 'label' | 'variant' | 'size' | 'color' | 'speed' | 'ref'>",
+  Spinner: "Pick<ComponentProps<typeof UI.Spinner>, 'label' | 'variant' | 'size' | 'color' | 'speed' | 'delay' | 'thickness' | 'track' | 'ref'>",
+  RingSpinner: "Pick<ComponentProps<typeof UI.RingSpinner>, 'label' | 'size' | 'color' | 'speed' | 'delay' | 'thickness' | 'track' | 'arcLength' | 'ref'>",
+  DualRingSpinner: "Pick<ComponentProps<typeof UI.DualRingSpinner>, 'label' | 'size' | 'color' | 'speed' | 'delay' | 'thickness' | 'track' | 'gap' | 'ref'>",
+  DotsSpinner: "Pick<ComponentProps<typeof UI.DotsSpinner>, 'label' | 'size' | 'color' | 'speed' | 'delay' | 'count' | 'dotSize' | 'gap' | 'animation' | 'ref'>",
+  BarsSpinner: "Pick<ComponentProps<typeof UI.BarsSpinner>, 'label' | 'size' | 'color' | 'speed' | 'delay' | 'count' | 'barWidth' | 'gap' | 'radius' | 'ref'>",
   Stepper: "Pick<ComponentProps<typeof UI.Stepper>, 'steps' | 'currentStep' | 'ref'>",
   Grid: "Pick<ComponentProps<typeof UI.Grid>, 'container' | 'columns' | 'size' | 'rowSpan' | 'gap' | 'rowGap' | 'columnGap' | 'alignItems' | 'justifyItems' | 'alignSelf' | 'justifySelf' | 'ref'>",
   Table: "Pick<ComponentProps<typeof UI.Table>, 'scrollLabel' | 'ref' | 'size' | 'interactive' | 'maxHeight' | 'fillHeight'>",
@@ -134,6 +139,9 @@ const contracts = {
   Tooltip: "Pick<ComponentProps<typeof UI.Tooltip>, 'content' | 'children' | 'enterDelay' | 'leaveDelay' | 'placement' | 'open' | 'defaultOpen' | 'onOpenChange' | 'ref'>",
   Tree: "Pick<ComponentProps<typeof UI.Tree>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'expanded' | 'defaultExpanded' | 'onExpandedChange' | 'variant' | 'name' | 'showSelectedBackground' | 'size' | 'className' | 'ref'>",
   TreeNode: "Pick<UI.TreeNode, 'value' | 'label' | 'children' | 'href' | 'disabled'>",
+  Heading: "Pick<ComponentProps<typeof UI.Heading>, 'as' | 'size' | 'color' | 'align' | 'truncate' | 'lineClamp' | 'tabularNums' | 'children' | 'ref'>",
+  Text: "Pick<ComponentProps<typeof UI.Text>, 'as' | 'weight' | 'color' | 'align' | 'truncate' | 'lineClamp' | 'tabularNums' | 'children' | 'ref'>",
+  Caption: "Pick<ComponentProps<typeof UI.Caption>, 'as' | 'color' | 'align' | 'truncate' | 'lineClamp' | 'tabularNums' | 'children' | 'ref'>",
 };
 
 // Pilot: these contracts read each package-declared prop's description and default from

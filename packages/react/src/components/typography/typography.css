@@ -1,0 +1,148 @@
+/*
+ * Heading, Text and Caption, and the size roles they share with title, label and
+ * slide slots. A slot joins the selector list of its role instead of copying the
+ * values, and keeps its own weight, color, spacing and markup in its component CSS.
+ * This sheet comes before the components, so a container can still place its content.
+ */
+
+/*
+ * Host pages often style h1-h6, p and small directly. The class keeps the package
+ * font and margin there; shared.css only sets defaults at zero specificity.
+ */
+.idsHeading-root,
+.idsText-root,
+.idsCaption-root {
+  margin: 0;
+  font-family: var(--font-family-body);
+}
+
+/* Size roles */
+
+.idsHeading-lg {
+  font-size: var(--font-size-page-title);
+  line-height: var(--line-height-page-title);
+}
+
+.idsHeading-md,
+.idsDialog-title,
+:is(.idsSlides-title, .idsSlides-description)[data-text-size="heading"] {
+  font-size: var(--font-size-heading);
+  line-height: var(--line-height-heading);
+}
+
+.idsHeading-sm,
+.idsCard-title,
+:is(.idsSlides-title, .idsSlides-description)[data-text-size="title"] {
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-title);
+}
+
+.idsText-root,
+:is(.idsSlides-title, .idsSlides-description)[data-text-size="body"] {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+.idsCaption-root,
+.idsCard-label,
+:is(.idsSlides-title, .idsSlides-description)[data-text-size="caption"] {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+/* Weight */
+
+.idsText-regular,
+.idsCaption-root,
+:is(.idsSlides-title, .idsSlides-description)[data-text-weight="regular"] {
+  font-weight: var(--font-weight-regular);
+}
+
+.idsText-medium,
+:is(.idsSlides-title, .idsSlides-description)[data-text-weight="medium"] {
+  font-weight: var(--font-weight-medium);
+}
+
+.idsHeading-root,
+.idsText-semibold,
+:is(.idsSlides-title, .idsSlides-description)[data-text-weight="semibold"] {
+  font-weight: var(--font-weight-semibold);
+}
+
+.idsText-bold,
+:is(.idsSlides-title, .idsSlides-description)[data-text-weight="bold"] {
+  font-weight: var(--font-weight-bold);
+}
+
+/* Color */
+
+.idsTypography-default {
+  color: var(--text);
+}
+
+.idsTypography-secondary {
+  color: var(--text-secondary);
+}
+
+.idsTypography-accent {
+  color: var(--text-accent);
+}
+
+.idsTypography-danger {
+  color: var(--text-danger);
+}
+
+/* Alignment */
+
+.idsTypography-start,
+:is(.idsSlides-title, .idsSlides-description)[data-text-align="start"] {
+  text-align: start;
+}
+
+.idsTypography-center,
+:is(.idsSlides-title, .idsSlides-description)[data-text-align="center"] {
+  text-align: center;
+}
+
+.idsTypography-end,
+:is(.idsSlides-title, .idsSlides-description)[data-text-align="end"] {
+  text-align: end;
+}
+
+.idsTypography-tabularNums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Overflow */
+
+/*
+ * An inline element cannot clip its text. It becomes an inline box that is at most
+ * as wide as its container; bottom alignment keeps the clipped box from adding
+ * space below the line, because its baseline is its lower edge.
+ */
+.idsTypography-inlineBox {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: bottom;
+}
+
+.idsTypography-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The component writes -webkit-line-clamp as an inline style. */
+.idsTypography-lineClamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  /* A long word wraps to the next line instead of being cut without an ellipsis. */
+  overflow-wrap: break-word;
+  /* Table cells and other nowrap areas would otherwise keep one line. */
+  white-space: normal;
+
+  &:where(.idsTypography-inlineBox) {
+    display: -webkit-inline-box;
+  }
+}

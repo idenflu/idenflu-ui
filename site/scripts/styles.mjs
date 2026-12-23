@@ -5,6 +5,7 @@ export const documentStyles = [
   'form-examples.css',
   'preferences.css',
   'layout-patterns.css',
+  'layout-navigation.css',
   'layout-conveyor-catalog.css',
   'layout-conveyor-registration.css',
   'layout-inspection-calendar.css',
@@ -14,6 +15,7 @@ export const documentStyles = [
   '../components/expandable-example.css',
   '../components/preview-width.css',
   '../components/props-playground.css',
+  'pattern-compositions.css',
 ];
 
 export const componentStyleFiles = ['styles.css'];

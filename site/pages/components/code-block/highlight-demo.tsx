@@ -30,7 +30,7 @@ export function HighlightDemo() {
       </div>
       <CodeBlock language={example.label} filename={example.filename} highlight={highlight} code={example.code} copy wrap aria-label="구문 강조 예제" />
       <p className="site-caption">
-        Default는 키워드를 파란색, 문자열을 초록색, 주석을 회색 기울임꼴로 표시합니다.
+        Default는 키워드를 파란색, 함수와 태그 이름을 보라색, 문자열을 초록색, 주석을 회색 기울임꼴로 표시합니다.
         Subtle은 채도를 낮추고, Vivid는 키워드와 함수 이름을 굵고 선명하게 표시합니다.
         끄기를 선택하거나 지원하지 않는 언어를 지정하면 단색으로 표시합니다.
       </p>

@@ -1,8 +1,9 @@
-import * as React from "react";
 import { Box, CodeBlock, Icon, Segmented } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
+import sources from "../../../dist/demo-sources.json";
 import { sizes } from "../control-sizes";
 import { APIReference, KeyboardReference } from "./api-reference";
+import { SegmentedMotionExample } from "./motion.example";
 
 const viewLabels: Record<string, string> = {
   list: "목록",
@@ -20,7 +21,6 @@ const viewOptions = (["list", "grid", "calendar"] as const).map((value) => ({
 }));
 
 export function SegmentedDemos() {
-  const [feedback, setFeedback] = React.useState("");
   return (
     <>
       <Section
@@ -104,6 +104,20 @@ export function SegmentedDemos() {
           language="tsx"
           copy
           aria-label="선택형 버튼 사이즈 예제 코드"
+          maxHeight={480}
+        />
+      </Section>
+      <Section
+        id="segmented-motion"
+        title="선택 전환"
+        description="항목을 선택하면 세 줄이 함께 바뀝니다. 선택값은 바로 바뀌고 배경과 테두리만 이동합니다. 기기에서 동작 줄이기를 켜면 모두 즉시 전환됩니다."
+      >
+        <SegmentedMotionExample />
+        <CodeBlock
+          code={sources["segmented/motion"]}
+          language="tsx"
+          copy
+          aria-label="선택 전환 예제 코드"
           maxHeight={480}
         />
       </Section>

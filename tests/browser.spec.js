@@ -44,8 +44,8 @@ test('system high contrast and reduced motion retain focus and state', async ({ 
   expect(await page.locator(':focus').evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe('none');
   await page.evaluate(() => { location.hash = '#/components/spinner'; });
   const spinner = page.getByRole('status', {name:'기본 링 로딩 중', exact:true});
-  const motion = await spinner.evaluate((element) => getComputedStyle(element).animationName);
-  expect(motion).toBe('none');
+  await expect(spinner).toBeVisible();
+  expect(await spinner.evaluate(element => element.getAnimations({subtree:true}).length)).toBe(0);
 });
 
 test('hover tooltip accepts pointer movement and Escape without trigger focus', async ({ page }, testInfo) => {

@@ -36,6 +36,8 @@
 }
 
 .idsNumberField-step {
+  --_step-radius: max(0px, var(--control-radius) - 1px);
+
   display: flex;
   align-items: center;
   justify-content: center;
@@ -46,8 +48,13 @@
   color: var(--text-secondary);
   cursor: pointer;
 
+  &:first-child {
+    border-start-end-radius: var(--_step-radius);
+  }
+
   & + & {
     border-top: 1px solid var(--border);
+    border-end-end-radius: var(--_step-radius);
   }
 
   &:hover:not(:disabled) {
@@ -88,10 +95,12 @@
 
     & + & {
       border-top: 0;
+      border-end-end-radius: 0;
     }
 
     &:first-child {
       border-inline-start: 1px solid var(--border);
+      border-end-end-radius: var(--_step-radius);
     }
   }
 }

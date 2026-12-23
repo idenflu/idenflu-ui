@@ -17,6 +17,7 @@
 
   min-width: 0;
   max-width: 100%;
+  border-radius: var(--control-radius);
   overflow-x: auto;
   /* Keyboard focus and scrollIntoView stop clear of both shades. */
   scroll-padding-inline: calc(var(--_table-scroll-shade) + var(--_table-scroll-ring));
@@ -136,6 +137,12 @@
   min-width: 0;
   min-height: 0;
 
+  /* 높이를 제한한 표는 스크롤바까지 감싼 외곽만 둥글게 한다. DataGrid는 자체 테두리를 쓴다. */
+  &:has(> .idsTable-scroll[data-scroll-vertically]) {
+    border-radius: var(--control-radius);
+    overflow: clip;
+  }
+
   /*
    * One frame around the rows and both scrollbars. It is positioned over the
    * grid so it adds no size, and sits above the pinned header and the shades.
@@ -147,6 +154,7 @@
     z-index: 3;
     box-sizing: border-box;
     border: 1px solid var(--border);
+    border-radius: inherit;
     pointer-events: none;
   }
 
@@ -163,6 +171,7 @@
     z-index: 4;
     box-sizing: border-box;
     border: 2px solid var(--focus);
+    border-radius: inherit;
     pointer-events: none;
   }
 
@@ -172,6 +181,7 @@
 
   & > .idsTable-scroll {
     grid-area: 1 / 1;
+    border-radius: 0;
   }
 
   &:has(> :where(.idsTable-scrollbarVertical))

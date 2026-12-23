@@ -26,6 +26,8 @@
 }
 
 .idsDropdownMenu-item {
+  --_menu-item-radius: max(0px, var(--control-radius) - 1px);
+
   display: flex;
   align-items: center;
   gap: var(--space-02);
@@ -39,6 +41,16 @@
   font: inherit;
   text-align: start;
   overflow-wrap: anywhere;
+
+  &:first-child {
+    border-top-left-radius: var(--_menu-item-radius);
+    border-top-right-radius: var(--_menu-item-radius);
+  }
+
+  &:last-child {
+    border-bottom-left-radius: var(--_menu-item-radius);
+    border-bottom-right-radius: var(--_menu-item-radius);
+  }
 
   &[data-size="sm"] {
     padding-block: var(--space-01);

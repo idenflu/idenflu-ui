@@ -2,6 +2,7 @@ import * as React from "react";
 import {
   Box,
   Button,
+  Caption,
   Chip,
   DataGrid,
   DateRangePicker,
@@ -134,10 +135,6 @@ const columns: DataGridColumn<Project>[] = [
   { id: "due", header: "마감일", accessor: (row) => row.due, width: 120 },
 ];
 
-const captionStyle: React.CSSProperties = {
-  margin: 0, color: "var(--text-secondary)",
-  fontSize: "var(--font-size-caption)", lineHeight: "var(--line-height-caption)",
-};
 const termStyle: React.CSSProperties = { color: "var(--text-secondary)" };
 const detailStyle: React.CSSProperties = { margin: 0, minWidth: 0, overflowWrap: "anywhere" };
 
@@ -227,9 +224,9 @@ export function ProjectListDemo() {
           <Select label="다음 응답" options={outcomeOptions} value={outcome}
             onValueChange={(value) => setOutcome(value as Outcome)} />
         </Box>
-        <p style={{ ...captionStyle, flex: "1 1 14rem" }}>
+        <Caption as="p" style={{ flex: "1 1 14rem" }}>
           선택한 응답은 다음 조회 한 번에만 적용됩니다.
-        </p>
+        </Caption>
       </Box>
 
       <FilterBar
@@ -271,7 +268,7 @@ export function ProjectListDemo() {
           <dt style={termStyle}>페이지</dt>
           <dd style={detailStyle}>{page}페이지</dd>
         </Box>
-        <p role="status" style={captionStyle}>{empty ? emptyTitle : ""}</p>
+        <Caption as="p" role="status">{empty ? emptyTitle : ""}</Caption>
       </div>
 
       {empty ? (
@@ -309,7 +306,7 @@ export function ProjectListDemo() {
       />}
 
       <Box display="grid" gap="var(--space-02)">
-        <p style={captionStyle}>요청 기록 (최근 4건)</p>
+        <Caption as="p">요청 기록 (최근 4건)</Caption>
         <Box as="ul" aria-label="요청 기록" display="grid" gap="var(--space-01)" margin={0} padding={0}
           style={{ listStyle: "none" }}>
           {requests.length ? requests.map((request) => (

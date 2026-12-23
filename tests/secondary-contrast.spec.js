@@ -214,7 +214,15 @@ test('CodeBlock keeps the filename and copy button legible in a compact header',
     await expect(copy).toHaveText('복사');
     await contrast.measure(label, 'filename');
     await contrast.measure(copy, 'copy');
+    // The code area shares the page canvas, so the frame has to outline it.
     const background = await block.evaluate(el => getComputedStyle(el).backgroundColor);
+    await expect(page.locator('#cases')).toHaveCSS('background-color', background);
+    await expect(block).not.toHaveCSS('border-top-color', background);
+    await copy.hover();
+    await contrast.measure(copy, 'copy hovered');
+    await page.mouse.down();
+    await contrast.measure(copy, 'copy pressed');
+    await page.mouse.up();
     await expect(header).not.toHaveCSS('background-color', background);
     await expect(header).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(body).toHaveCSS('font-size', '13px');
@@ -247,6 +255,11 @@ test('CodeBlock syntax palettes are distinct and readable with public styles alo
       await expect(token).toBeAttached();
       await contrast.measure(token, style + ' ' + role);
       if (role === 'keyword') keywords.add(await token.evaluate(node => getComputedStyle(node).color));
+    }
+    if (style === 'default') {
+      // Function and tag names stand out from plain code by color alone.
+      const plain = await sample.locator('code').evaluate(node => getComputedStyle(node).color);
+      await expect(sample.locator('.idsCodeBlock-function').first()).not.toHaveCSS('color', plain);
     }
     if (style === 'vivid') {
       const weight = role => sample.locator('.idsCodeBlock-' + role).first()

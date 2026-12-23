@@ -345,22 +345,6 @@
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
 }
-.sample-heading {
-  font-size: calc(var(--font-size-base) + 18px);
-  line-height: calc(var(--line-height-base) + 18px);
-  font-weight: 600;
-  letter-spacing: -1px;
-}
-.sample-section {
-  font-size: var(--font-size-heading);
-  line-height: var(--line-height-heading);
-  font-weight: 600;
-  letter-spacing: -0.5px;
-}
-.sample-caption {
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
-}
 .route-overview {
   container-type: inline-size;
   word-break: keep-all;

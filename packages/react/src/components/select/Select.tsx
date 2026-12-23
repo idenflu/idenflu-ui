@@ -36,6 +36,13 @@ export interface SelectOption {
   icon?: React.ReactNode;
 }
 
+/** The list owns focus and selection. Render only the non-interactive content of a row. */
+export interface SelectOptionState {
+  selected: boolean;
+  active: boolean;
+  disabled: boolean;
+}
+
 /**
  * Classes added to Select's inner elements after the package classes.
  * className targets the outer field, like every field. Select has no native
@@ -56,8 +63,12 @@ export interface SelectClassNames {
   error?: string;
 }
 
-interface SelectShared {
-  options: readonly SelectOption[];
+interface SelectShared<Option extends SelectOption = SelectOption> {
+  options: readonly Option[];
+  /** Replaces an option's content. Include its label in the non-interactive content for screen readers. */
+  renderOption?: (option: Option, state: SelectOptionState) => React.ReactNode;
+  /** Displays each selected option in the field or tag. SearchSelect keeps the actual input for editing. */
+  renderValue?: (option: Option) => React.ReactNode;
   label: string;
   /** Keep the label accessible while hiding it visually. */
   hideLabel?: boolean;
@@ -75,7 +86,7 @@ interface SelectShared {
   error?: React.ReactNode;
   /** Decorative icon shown before the value or placeholder. */
   prefixIcon?: React.ReactNode;
-  /** Show a checkbox before each option. Set to false to show a check icon for selected options. Defaults to true. */
+  /** Show checkboxes instead of a check icon on selected options. Defaults to true only in MultiSelect. */
   checkbox?: boolean;
   /** The list opens in the top layer by default. Use absolute to position it within the field. */
   popupStrategy?: "absolute" | "fixed";
@@ -85,7 +96,7 @@ interface SelectShared {
   "aria-invalid"?: boolean | "true" | "false";
 }
 
-export interface SelectProps extends SelectShared {
+export interface SelectProps<Option extends SelectOption = SelectOption> extends SelectShared<Option> {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -98,7 +109,7 @@ export interface SelectProps extends SelectShared {
  * cancellation and response order; the field reports the search text, shows the
  * results it receives with their status and offers a retry.
  */
-interface SelectSearch {
+interface SelectSearch<Option extends SelectOption = SelectOption> {
   /** local filters options by label. server shows options as given, for results the app fetched for the search text. Defaults to "local". */
   searchMode?: "local" | "server";
   /** Called with the search text whenever it changes, including '' when closing the list or resetting the form clears it. Never changes the selection. */
@@ -108,12 +119,14 @@ interface SelectSearch {
   /** With searchStatus "error", show a retry action in the list. Called with the current search text, which stays in the field. */
   onRetry?: (query: string) => void;
   /** Saved labels and icons for server selections outside the results. A changed disabled flag updates availability, but a label alone cannot re-enable a selection. */
-  selectedOptions?: readonly SelectOption[];
+  selectedOptions?: readonly Option[];
 }
 
-export interface SearchSelectProps extends SelectProps, SelectSearch {}
+export interface SearchSelectProps<Option extends SelectOption = SelectOption>
+  extends SelectProps<Option>, SelectSearch<Option> {}
 
-export interface MultiSelectProps extends SelectShared, SelectSearch {
+export interface MultiSelectProps<Option extends SelectOption = SelectOption>
+  extends SelectShared<Option>, SelectSearch<Option> {
   value?: readonly string[];
   defaultValue?: readonly string[];
   onValueChange?: (value: string[]) => void;
@@ -149,6 +162,8 @@ interface SelectCoreProps extends SelectShared, SelectSearch {
 
 const SelectCore = ({
   options,
+  renderOption,
+  renderValue,
   label,
   hideLabel = false,
   name,
@@ -162,12 +177,12 @@ const SelectCore = ({
   helperText,
   error,
   prefixIcon,
-  checkbox = true,
   popupStrategy,
   selected,
   onSelect,
   onReset,
   multiple,
+  checkbox = multiple ?? false,
   searchable,
   presentation = "default",
   clearable = false,
@@ -245,6 +260,9 @@ const SelectCore = ({
   // A bulk selection may contain every option. Look up each value once per row.
   const selectedSet = new Set(selected);
   const selectedOptions: SelectOption[] = [];
+  // A server value without a record has no app-specific fields. Never pass
+  // this temporary label to a typed renderer or cache it as a real option.
+  let unresolved: Set<string> | undefined;
   const savedByValue = new Map<string, SelectOption>();
   if (server) {
     // Index once per result set, even when every row is selected.
@@ -257,7 +275,12 @@ const SelectCore = ({
       const saved = savedByValue.get(value);
       const memory = remembered.current.get(value);
       // Labels: the current results take precedence over the saved and remembered options.
-      const shown = current.get(value) ?? saved ?? memory ?? { value, label: value };
+      const shown = current.get(value) ?? saved ?? memory;
+      if (!shown) {
+        (unresolved ??= new Set()).add(value);
+        selectedOptions.push({ value, label: value });
+        continue;
+      }
       // A saved option that newly arrives disabled, or whose flag the app flips, is new
       // information. One that arrives with only a label keeps what is already known.
       const savedChange =
@@ -287,6 +310,7 @@ const SelectCore = ({
       if (!savedByValue.has(value)) seen.delete(value);
     // Keep labels provided with saved values even if the parent later drops that list.
     for (const option of selectedOptions) {
+      if (unresolved?.has(option.value)) continue;
       memory.set(option.value, option);
       if (savedByValue.get(option.value)?.disabled) seen.add(option.value);
       else seen.delete(option.value);
@@ -303,19 +327,39 @@ const SelectCore = ({
     maxVisibleLabels > 0
       ? maxVisibleLabels
       : Infinity;
-  const displayValue =
-    multiple && selectedLabels.length > labelLimit ? (
+  const searchInput = searchable && !multiple;
+  const inline = multiple && presentation === "inline";
+  const summarized = multiple && !inline && selectedOptions.length > labelLimit;
+  const shownOptions = summarized
+    ? selectedOptions.slice(0, labelLimit)
+    : selectedOptions;
+  // Reuse the same content for visible tags, their width measurements and the read-only list.
+  const customValues =
+    renderValue && !(searchInput && open)
+      ? shownOptions.map((option) =>
+          unresolved?.has(option.value) ? null : renderValue(option)
+        )
+      : undefined;
+  const renderDisplayValue = () => {
+    if (!selectedOptions.length) return placeholder;
+    const labels = customValues
+      ? shownOptions.map((option, index) => (
+          <React.Fragment key={option.value}>
+            {index > 0 && ", "}
+            {customValues[index] ?? option.label}
+          </React.Fragment>
+        ))
+      : (summarized ? selectedLabels.slice(0, labelLimit) : selectedLabels).join(", ");
+    if (!summarized) return labels || placeholder;
+    return (
       <span className="idsSelect-valueSummary">
-        <span className="idsSelect-summaryLabels">
-          {selectedLabels.slice(0, labelLimit).join(", ")}
-        </span>
+        <span className="idsSelect-summaryLabels">{labels}</span>
         <span className="idsSelect-summaryCount">
           {text.moreSelected(selectedLabels.length - labelLimit)}
         </span>
       </span>
-    ) : (
-      selectedLabels.join(", ")
     );
+  };
   const validSelected = selectedOptions
     .filter((option) => option.value !== "" && !option.disabled)
     .map((option) => option.value);
@@ -406,7 +450,7 @@ const SelectCore = ({
     const owner = field.ownerDocument,
       focused = owner.activeElement;
     if (focused && focused !== owner.body && !field.contains(focused)) return;
-    if (searchable && !multiple) {
+    if (searchInput) {
       quietFocus.current = true;
       search.current?.focus();
       quietFocus.current = false;
@@ -495,7 +539,7 @@ const SelectCore = ({
     setOpen(false);
     changeQuery("");
     if (!restoreFocus) return;
-    if (searchable && !multiple) focusSearchQuietly();
+    if (searchInput) focusSearchQuietly();
     else trigger.current?.focus();
   };
   const focusInlineControl = () => {
@@ -509,9 +553,7 @@ const SelectCore = ({
   };
   useEscapeLayer(open, root, () => closeMenu(true));
   // Read-only inline tags list every selected value from the count without changing them.
-  const valuesAvailable = Boolean(
-    multiple && presentation === "inline" && readOnly && !disabled
-  );
+  const valuesAvailable = Boolean(inline && readOnly && !disabled);
   const showValues = valuesOpen && valuesAvailable;
   const valuesId = `${id}-values`;
   const closeValues = (restoreFocus = false) => {
@@ -631,11 +673,11 @@ const SelectCore = ({
   const prefix =
     prefixIcon != null ? (
       <span
-        className={searchable && !multiple ? "idsField-prefix idsSelect-prefixIcon" : "idsSelect-prefixIcon"}
+        className={searchInput ? "idsField-prefix idsSelect-prefixIcon" : "idsSelect-prefixIcon"}
         aria-hidden="true"
         onClick={() => {
           if (disabled) return;
-          if (searchable && !multiple) search.current?.focus();
+          if (searchInput) search.current?.focus();
         }}
       >
         {prefixIcon}
@@ -683,7 +725,7 @@ const SelectCore = ({
   const popup = (
     <PopupLayer
       open={open}
-      anchorRef={(searchable && !multiple) || presentation === "inline" ? control : trigger}
+      anchorRef={searchInput || inline ? control : trigger}
       popupRef={popupElement}
       scrollAreaRef={popupOptions}
       matchAnchorWidth
@@ -765,12 +807,18 @@ const SelectCore = ({
       >
         {visible.map((option, index) => {
           const isSelected = selectedSet.has(option.value);
+          const isActive = activeValue === option.value;
+          const content = renderOption?.(option, {
+            selected: isSelected,
+            active: isActive,
+            disabled: Boolean(option.disabled),
+          });
           return (
             <li
               key={option.value}
               id={`${id}-option-${index}`}
               className={`idsSelect-option${optionClass}`}
-              data-active={activeValue === option.value ? "" : undefined}
+              data-active={isActive ? "" : undefined}
               role="option"
               aria-selected={isSelected}
               aria-disabled={option.disabled || undefined}
@@ -798,21 +846,27 @@ const SelectCore = ({
               ) : (
                 <CheckIcon className="idsSelect-optionCheck" />
               )}
-              <span className="idsSelect-optionContent">
-                {option.icon && (
-                  <span className="idsSelect-optionIcon" aria-hidden="true">
-                    {option.icon}
-                  </span>
-                )}
-                <span className="idsSelect-optionCopy">
-                  <span className="idsSelect-optionLabel">{option.label}</span>
-                  {option.description && (
-                    <span className="idsSelect-optionDescription">
-                      {option.description}
+              {content != null ? (
+                <span className="idsSelect-optionContent idsSelect-customOption">
+                  {content}
+                </span>
+              ) : (
+                <span className="idsSelect-optionContent">
+                  {option.icon && (
+                    <span className="idsSelect-optionIcon" aria-hidden="true">
+                      {option.icon}
                     </span>
                   )}
+                  <span className="idsSelect-optionCopy">
+                    <span className="idsSelect-optionLabel">{option.label}</span>
+                    {option.description && (
+                      <span className="idsSelect-optionDescription">
+                        {option.description}
+                      </span>
+                    )}
+                  </span>
                 </span>
-              </span>
+              )}
             </li>
           );
         })}
@@ -858,7 +912,7 @@ const SelectCore = ({
       <div
         ref={root}
         className={selectClasses({
-          search: searchable && !multiple,
+          search: searchInput,
           open,
           variant,
         })}
@@ -872,7 +926,7 @@ const SelectCore = ({
           required={required && !readOnly}
           disabled={disabled}
           value={multiple ? validSelected : validSelected[0] ?? ""}
-          controlRef={searchable && !multiple ? search : trigger}
+          controlRef={searchInput ? search : trigger}
           onInvalid={() => setAttempted(true)}
         >
           {!multiple && <option value="">{placeholder}</option>}
@@ -889,7 +943,7 @@ const SelectCore = ({
               </option>
             ))}
         </NativeSelect>
-        {searchable && !multiple ? (
+        {searchInput ? (
           <div
             className={`idsField-group idsSelect-searchControl${triggerClass}`}
             ref={control}
@@ -934,9 +988,14 @@ const SelectCore = ({
               }}
               onKeyDown={onKeyDown}
             />
+            {customValues?.[0] != null && (
+              <span className="idsSelect-searchValue" aria-hidden="true" {...inertProps}>
+                {customValues[0]}
+              </span>
+            )}
             {valueClear}
           </div>
-        ) : multiple && presentation === "inline" ? (
+        ) : inline ? (
           <div
             className={`idsSelect-inlineControl${triggerClass}`}
             ref={control}
@@ -965,6 +1024,7 @@ const SelectCore = ({
               label={label}
               placeholder={placeholder}
               options={selectedOptions}
+              customValues={customValues}
               size={size}
               disabled={disabled}
               readOnly={readOnly}
@@ -1046,13 +1106,13 @@ const SelectCore = ({
           >
             <span data-select-label className="idsSelect-valueContent">
               {prefix}
-              {!multiple && selectedOptions[0]?.icon && (
+              {!multiple && customValues?.[0] == null && selectedOptions[0]?.icon && (
                 <span className="idsSelect-optionIcon" aria-hidden="true">
                   {selectedOptions[0].icon}
                 </span>
               )}
               <span className="idsSelect-valueText">
-                {displayValue || placeholder}
+                {renderDisplayValue()}
               </span>
             </span>
             <KeyboardArrowDownIcon className="idsSelect-chevron" />
@@ -1080,24 +1140,24 @@ const SelectCore = ({
               aria-label={text.selectedCount(label, selectedOptions.length)}
               tabIndex={0}
             >
-              {selectedOptions.map((option) => (
+              {selectedOptions.map((option, index) => (
                 <li
                   key={option.value}
                   className="idsSelect-value"
                   data-unavailable={option.disabled ? "" : undefined}
                 >
-                  {option.icon && (
+                  {customValues?.[index] == null && option.icon && (
                     <span className="idsSelect-optionIcon" aria-hidden="true">
                       {option.icon}
                     </span>
                   )}
-                  <span className="idsSelect-valueLabel">{option.label}</span>
+                  <span className="idsSelect-valueLabel">{customValues?.[index] ?? option.label}</span>
                 </li>
               ))}
             </ul>
           </PopupLayer>
         )}
-        {multiple && presentation !== "inline" && clearable && (
+        {multiple && !inline && clearable && (
           <Button
             variant="ghost"
             color="secondary"
@@ -1135,6 +1195,7 @@ const SelectCore = ({
   );
 };
 
+// Restore the option type erased by forwardRef so both renderers infer application fields.
 export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
   function Select({ value, defaultValue = "", onValueChange, ...props }, ref) {
     const [selected, setSelected, reset] = useValue(
@@ -1153,7 +1214,9 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
       />
     );
   }
-);
+) as <Option extends SelectOption = SelectOption>(
+  props: SelectProps<Option> & React.RefAttributes<HTMLButtonElement>
+) => React.ReactElement | null;
 
 export const SearchSelect = React.forwardRef<HTMLInputElement, SearchSelectProps>(
   function SearchSelect(
@@ -1177,7 +1240,9 @@ export const SearchSelect = React.forwardRef<HTMLInputElement, SearchSelectProps
       />
     );
   }
-);
+) as <Option extends SelectOption = SelectOption>(
+  props: SearchSelectProps<Option> & React.RefAttributes<HTMLInputElement>
+) => React.ReactElement | null;
 
 export const MultiSelect = React.forwardRef<
   HTMLButtonElement,
@@ -1209,4 +1274,6 @@ export const MultiSelect = React.forwardRef<
       onReset={reset}
     />
   );
-});
+}) as <Option extends SelectOption = SelectOption>(
+  props: MultiSelectProps<Option> & React.RefAttributes<HTMLButtonElement>
+) => React.ReactElement | null;

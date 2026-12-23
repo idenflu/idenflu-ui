@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Button, CodeBlock, Grid, Select, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
+import { TypographyCustomization } from "./typography-demo";
 
 const entry = `// main.tsx: 패키지 스타일을 먼저, 앱 CSS를 마지막에 불러옵니다.
 import '@idenflu/idf-ui-react/styles.css';
@@ -267,6 +268,7 @@ export function CustomizationPage() {
           ]}
         />
       </Section>
+      <TypographyCustomization />
       <Section
         id="customization-grid"
         title="Grid 분기점 바꾸기"

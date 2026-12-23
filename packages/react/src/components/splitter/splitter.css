@@ -13,35 +13,19 @@
 }
 
 .idsSplitter-handle {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   width: var(--space-06);
   min-height: var(--space-09);
-  color: var(--primary);
+  color: var(--text-secondary);
   touch-action: none;
   user-select: none;
   cursor: col-resize;
 
-  &::before,
-  &::after {
-    content: "";
-    flex: 1;
-    border-inline-start: 1px solid var(--border);
-  }
-
   &:hover,
   &:active,
   &:focus-visible {
-    &::before,
-    &::after {
-      border-color: currentColor;
-    }
-
-    & > .idsSplitter-grip {
-      background: var(--surface-selected-hover);
-    }
+    color: var(--primary);
   }
 
   &:focus-visible {
@@ -56,13 +40,16 @@
   }
 }
 
-/* 손잡이의 시각적 너비와 별개로 구분선 전체에서 드래그할 수 있다. */
+/* 막대 양옆의 여백과 패널 높이 전체에서 드래그할 수 있다. */
 .idsSplitter-grip {
-  display: grid;
-  place-items: center;
-  box-sizing: content-box;
-  height: var(--space-09);
-  border: 1px solid currentColor;
-  background: var(--surface-selected);
+  width: var(--space-01);
+  height: var(--space-08);
+  border-radius: var(--control-radius);
+  background: currentColor;
   pointer-events: none;
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
 }

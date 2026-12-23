@@ -223,14 +223,15 @@
     outline-offset: -2px;
   }
 
-  & h4 {
+  /* Typography components keep their own margin, size and color. */
+  & h4:where(:not(.idsHeading-root)) {
     margin: 0 0 calc(var(--space-unit) * 1.5);
     font-size: var(--font-size-body);
     line-height: var(--line-height-body);
     font-weight: var(--font-weight-semibold);
   }
 
-  & > p {
+  & > p:where(:not(.idsText-root, .idsCaption-root)) {
     color: var(--text-secondary);
   }
 }

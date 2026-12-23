@@ -1,10 +1,32 @@
 const {test,expect}=require('@playwright/test');
+const {auditAxe}=require('../tests/axe.cjs');
 const url='/index.html#/components/select';
 function section(page,title) { return page.locator('.idenflu-ui-section').filter({has:page.getByRole('heading',{name:title,exact:true})}); }
 async function size(control) {return control.evaluate(node=>({width:node.getBoundingClientRect().width,height:node.getBoundingClientRect().height}));}
 async function noOverflow(control) {
   await expect.poll(()=>control.evaluate(node=>node.scrollWidth<=node.clientWidth+1)).toBe(true);
 }
+
+test('custom options expose visible names and fit the popup while open', {tag:['@mobile','@theme']}, async({page})=>{
+  await page.goto(url+'?section=select-custom-option-title');
+  const fields=page.locator('#select-custom-option .idsSelect-field');
+  await expect(fields).toHaveCount(4);
+  await page.evaluate(()=>document.fonts.ready);
+  // The route-wide audit runs with these popups closed.
+  for(const field of await fields.all()) {
+    const combo=field.getByRole('combobox');
+    await combo.click();
+    const list=field.getByRole('listbox');
+    await expect(list).toBeVisible();
+    await noOverflow(list);
+    await page.evaluate(()=>Promise.allSettled(document.getAnimations()
+      .filter(animation=>animation instanceof CSSTransition).map(animation=>animation.finished)));
+    const result=await auditAxe(page,{include:'#select-custom-option'});
+    expect(result.unexpected).toEqual([]);
+    expect(result.incomplete).toEqual([]);
+    await combo.press('Escape');
+  }
+});
 
 test('Select options use distinct selected, active, hovered and pressed backgrounds', {tag:['@mobile','@theme']}, async({page, isMobile})=>{
   await page.goto(url);
@@ -82,33 +104,33 @@ test('selection indicators precede the option text in both modes', {tag:['@mobil
   const selected=list.getByRole('option',{name:'디자인',exact:true});
   const unselected=list.getByRole('option',{name:'개발',exact:true});
   const disabled=list.getByRole('option',{name:'운영',exact:true});
-  await expect(selected.locator('input[type="checkbox"]')).toBeChecked();
-  await expect(unselected.locator('input[type="checkbox"]')).not.toBeChecked();
-  await expect(disabled.locator('input[type="checkbox"]')).toBeDisabled();
-  await expect(list.getByRole('checkbox')).toHaveCount(0);
-  const mark=await selected.locator('.idsSelection-indicator').boundingBox();
+  await expect(selected.locator('.idsSelect-optionCheck')).toBeVisible();
+  await expect(unselected.locator('.idsSelect-optionCheck')).toBeHidden();
+  await expect(disabled.locator('.idsSelect-optionCheck')).toBeHidden();
+  await expect(list.locator('input[type="checkbox"]')).toHaveCount(0);
+  const mark=await selected.locator('.idsSelect-optionCheck').boundingBox();
   const label=await selected.locator('.idsSelect-optionLabel').boundingBox();
   expect(mark.x+mark.width).toBeLessThan(label.x);
+  expect(label.x).toBe((await unselected.locator('.idsSelect-optionLabel').boundingBox()).x);
   await noOverflow(list);
   await trigger.press('End');
   await trigger.press('Enter');
   await expect(trigger).toHaveAccessibleName('담당 팀: 마케팅');
   await expect(trigger).toBeFocused();
 
-  const iconTrigger=page.getByRole('combobox',{name:/^담당 팀 · 설명:/});
-  await iconTrigger.click();
-  const iconList=page.getByRole('listbox',{name:'담당 팀 · 설명',exact:true});
-  const checked=iconList.getByRole('option',{selected:true});
-  const unchecked=iconList.getByRole('option',{name:/^브랜드 디자인/});
-  await expect(checked.locator('.idsSelect-optionCheck')).toBeVisible();
-  await expect(unchecked.locator('.idsSelect-optionCheck')).toBeHidden();
-  await expect(iconList.locator('input[type="checkbox"]')).toHaveCount(0);
-  const icon=await checked.locator('.idsSelect-optionCheck').boundingBox();
-  const iconLabel=await checked.locator('.idsSelect-optionLabel').boundingBox();
-  const otherLabel=await unchecked.locator('.idsSelect-optionLabel').boundingBox();
-  expect(icon.x+icon.width).toBeLessThan(iconLabel.x);
-  expect(iconLabel.x).toBe(otherLabel.x);
-  await noOverflow(iconList);
+  await page.getByRole('combobox',{name:/^담당 팀 · 설명:/}).click();
+  const boxList=page.getByRole('listbox',{name:'담당 팀 · 설명',exact:true});
+  const checked=boxList.getByRole('option',{selected:true});
+  const unchecked=boxList.getByRole('option',{name:/^브랜드 디자인/});
+  const unavailable=boxList.getByRole('option',{name:/^운영/});
+  await expect(checked.locator('input[type="checkbox"]')).toBeChecked();
+  await expect(unchecked.locator('input[type="checkbox"]')).not.toBeChecked();
+  await expect(unavailable.locator('input[type="checkbox"]')).toBeDisabled();
+  await expect(boxList.getByRole('checkbox')).toHaveCount(0);
+  const box=await checked.locator('.idsSelection-indicator').boundingBox();
+  const boxLabel=await checked.locator('.idsSelect-optionLabel').boundingBox();
+  expect(box.x+box.width).toBeLessThan(boxLabel.x);
+  await noOverflow(boxList);
 });
 
 test('ten selected items keep plain and inline field dimensions and all options remain editable',{tag:['@mobile','@theme']},async({page})=>{

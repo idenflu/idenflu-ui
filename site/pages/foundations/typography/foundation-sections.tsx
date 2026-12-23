@@ -19,15 +19,9 @@ import {
   readLengths,
   useRootSnapshot,
 } from "../foundation-parts";
+import { typeRoles } from "./type-roles";
 
 // These sections are unnumbered so the numbered section links of Typography keep their targets.
-
-const roles = [
-  { name: "Caption", size: "--font-size-caption", line: "--line-height-caption", use: "보조 설명·상태 정보" },
-  { name: "Body", size: "--font-size-body", line: "--line-height-body", use: "본문·표·입력값" },
-  { name: "Title", size: "--font-size-title", line: "--line-height-title", use: "카드·대화상자 제목" },
-  { name: "Heading", size: "--font-size-heading", line: "--line-height-heading", use: "페이지 안 섹션 제목" },
-] as const;
 
 const projects = [
   { name: "디자인 시스템 개편", owner: "김하늘", progress: 72, budget: 12500000, due: "2026.12.31" },
@@ -76,6 +70,8 @@ export function ProjectBudgetTable() {
 }`;
 
 const related = [
+  { href: "#/components/typography", title: "Typography components", text: "Heading·Text·Caption의 속성" },
+  { href: "#/customization?section=customization-typography-title", title: "Customization", text: "역할별 크기와 행간 바꾸기" },
   { href: "#/components/table", title: "Table", text: "표의 정렬과 선택" },
   { href: "#/components/number-fields", title: "Number fields", text: "천 단위 구분 입력" },
   { href: "#/foundations/spacing", title: "Spacing", text: "줄과 묶음 사이의 간격" },
@@ -91,7 +87,7 @@ export function TypographyWhen() {
       description="글자 크기와 행간은 역할 토큰으로 고릅니다. 화면 조정에서 기준 글자 크기를 바꾸면 모든 역할이 함께 바뀝니다."
     >
       <ul className="site-install-notes">
-        <li>본문·표·입력값은 Body, 보조 설명과 상태 정보는 Caption, 카드 제목은 Title, 섹션 제목은 Heading을 사용합니다.</li>
+        <li>페이지 제목은 Page title, 섹션과 대화상자 제목은 Heading, 카드 제목은 Title을 사용합니다. 본문·표·입력값은 Body, 보조 설명과 상태 정보는 Caption입니다.</li>
         <li>한글과 숫자가 섞인 표에서는 숫자 열을 오른쪽 정렬하고 고정폭 숫자(tabular-nums)로 자릿수를 맞춥니다.</li>
         <li>강조는 크기보다 굵기로 표현합니다. 본문은 Regular, 라벨은 Medium, 제목은 Semibold입니다.</li>
       </ul>
@@ -100,7 +96,7 @@ export function TypographyWhen() {
 }
 
 export function TypographyFoundationSections() {
-  const current = useRootSnapshot(() => readLengths(roles.flatMap((role) => [role.size, role.line])));
+  const current = useRootSnapshot(() => readLengths(typeRoles.flatMap((role) => [role.size, role.line])));
   const px = (value: number | undefined) => (value === undefined ? "—" : `${value}px`);
   return (
     <>
@@ -151,11 +147,12 @@ export function TypographyFoundationSections() {
                 <TableHeaderCell scope="col">행간</TableHeaderCell>
                 <TableHeaderCell scope="col">기본값</TableHeaderCell>
                 <TableHeaderCell scope="col">현재 값</TableHeaderCell>
+                <TableHeaderCell scope="col">컴포넌트</TableHeaderCell>
                 <TableHeaderCell scope="col">용도</TableHeaderCell>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {roles.map((role) => (
+              {typeRoles.map((role) => (
                 <TableRow key={role.name} data-type-role={role.name}>
                   <TableCell>{role.name}</TableCell>
                   <TableCell>
@@ -170,6 +167,9 @@ export function TypographyFoundationSections() {
                   <TableCell data-cell="current">
                     {px(current[role.size])} / {px(current[role.line])}
                   </TableCell>
+                  <TableCell>
+                    <code>{role.component}</code>
+                  </TableCell>
                   <TableCell>{role.use}</TableCell>
                 </TableRow>
               ))}
@@ -182,7 +182,7 @@ export function TypographyFoundationSections() {
         id="typography-react"
         title="React에서 어떻게 적용하는가"
         numbered={false}
-        description="패키지 컴포넌트는 역할 토큰을 이미 사용합니다. 표의 숫자 열처럼 앱이 정하는 정렬은 style이나 className으로 지정합니다."
+        description="앱의 제목과 글은 Heading·Text·Caption으로, 표의 숫자 열처럼 앱이 정하는 정렬은 style이나 className으로 지정합니다. 다른 패키지 컴포넌트는 역할 토큰을 이미 사용합니다."
       >
         <PlatformNote platform="React" />
         <CodeBlock code={tableCode} language="tsx" copy maxHeight={480} aria-label="한글과 숫자 표 React 코드" />

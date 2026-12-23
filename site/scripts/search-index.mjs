@@ -377,6 +377,9 @@ function createIndexer(root) {
         const attributes=await attributesOf(opening,module,env);
         const written=idState(attributes);
         if(written.explicit) ids.add(written.explicit);
+        // A demo can render an h2 or let the reader choose its rank. Like the
+        // shell, ignore those headings while keeping the outer Section searchable.
+        if(attributes.has('data-document-example')) return;
         const childDialog=inDialog || tag==='dialog' || dialogComponents.has(tag);
         if(await isSectionTag(module,opening.tagName)) {
           if(written.explicit) ids.add(`${written.explicit}-title`);

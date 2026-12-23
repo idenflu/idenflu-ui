@@ -22,13 +22,49 @@ async function render(element) {
 }
 
 test('Spinner colors map to their classes instead of an HTML color attribute', async () => {
-  for (const [color, expected] of [[undefined, 'primary'], ['primary', 'primary'], ['neutral', 'neutral'], ['inverse', 'inverse']]) {
+  for (const [color, expected] of [[undefined, 'primary'], ['primary', 'primary'], ['neutral', 'neutral'], ['inverse', 'inverse'], ['inherit', 'inherit']]) {
     const wrapper = await render(h(Spinner, { color, label: `${expected} 로딩` }));
     try {
       const spinner = wrapper.container.querySelector('[role="status"]');
-      assert.deepEqual([...spinner.classList].filter(name => /^idsSpinner-(primary|neutral|inverse)$/.test(name)), [`idsSpinner-${expected}`], String(color));
+      assert.deepEqual([...spinner.classList].filter(name => /^idsSpinner-(primary|neutral|inverse|inherit)$/.test(name)), [`idsSpinner-${expected}`], String(color));
       assert.equal(spinner.hasAttribute('color'), false, String(color));
       assert.equal(spinner.getAttribute('aria-label'), `${expected} 로딩`);
+    } finally { await wrapper.dispose(); }
+  }
+});
+
+test('Spinner keeps the stroke inside the viewBox and applies track only to circular variants', async () => {
+  const cases = [
+    [{size:'sm'}, 16, 2, 1, 1],
+    [{variant:'dual'}, 24, 2.5, 2, 0],
+    [{size:'lg',track:false}, 32, 3, 1, 0],
+    [{size:'xl'}, 48, 4, 1, 1],
+    [{variant:'dual',track:true,thickness:3}, 24, 3, 2, 1],
+    [{size:'sm',thickness:80}, 16, 4, 1, 1],
+    [{thickness:Infinity,delay:NaN,speed:Infinity}, 24, 2.5, 1, 1],
+    [{thickness:-1,delay:-1,speed:-1}, 24, 2.5, 1, 1],
+    [{variant:'dots',track:true,thickness:2}, 24, 0, 0, 0],
+    [{variant:'bars',track:true,thickness:3}, 24, 0, 0, 0],
+  ];
+  for (const [props, diameter, width, arcs, tracks] of cases) {
+    const wrapper = await render(h(Spinner, props));
+    try {
+      const root = wrapper.container.firstElementChild;
+      assert.equal(root.matches('[track],[thickness],[delay],[data-delayed],[speed]'), false);
+      assert.equal(root.style.getPropertyValue('--spinner-duration'), '');
+      assert.equal(root.querySelectorAll('.idsSpinner-track').length, tracks);
+      assert.equal(root.querySelectorAll('.idsSpinner-arc').length, arcs);
+      const svg = root.querySelector('svg');
+      if (!arcs) {
+        assert.equal(svg, null);
+        continue;
+      }
+      assert.equal(svg.getAttribute('aria-hidden'), 'true');
+      assert.equal(svg.getAttribute('viewBox'), `0 0 ${diameter} ${diameter}`);
+      assert.equal(svg.getAttribute('stroke-width'), String(width));
+      for (const circle of svg.querySelectorAll('circle')) {
+        assert.equal(Number(circle.getAttribute('r')) * 2 + width, diameter);
+      }
     } finally { await wrapper.dispose(); }
   }
 });

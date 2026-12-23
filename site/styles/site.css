@@ -708,22 +708,6 @@
   line-height: 1.15;
   letter-spacing: -4px;
 }
-.site-type-example h4 {
-  margin: 0;
-  font-size: var(--font-size-heading);
-  line-height: var(--line-height-heading);
-  font-weight: var(--font-weight-semibold);
-}
-.site-type-example > p {
-  margin-top: var(--space-02);
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-body);
-}
-.site-type-example > .site-type-meta {
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
-}
 .site-section .detail-list > div {
   display: grid;
   grid-template-columns: 112px minmax(0, 1fr);

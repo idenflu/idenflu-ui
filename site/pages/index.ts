@@ -25,6 +25,7 @@ import { DateTimePage } from "./components/datetime-picker/page";
 import { TimePickerDemos } from "./components/time-picker/page";
 import { TreeDemos } from "./components/tree/page";
 import { TreeSelectPage } from "./components/tree-select/page";
+import { TypographyPage } from "./components/typography/page";
 import { TabsDemos } from "./components/tabs/page";
 import { ProgressDemos } from "./components/progress/page";
 import { SpinnerDemos } from "./components/spinner/page";
@@ -104,6 +105,7 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "components/time-picker": { Page: TimePickerDemos },
   "components/tree": { Page: TreeDemos },
   "components/tree-select": { Page: TreeSelectPage },
+  "components/typography": { Page: TypographyPage },
   "components/tabs": { Page: TabsDemos },
   "components/progress": { Page: ProgressDemos },
   "components/spinner": { Page: SpinnerDemos },

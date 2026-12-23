@@ -17,6 +17,11 @@ export type PlaygroundControl<V extends PlaygroundValues> = {
    * Select. Omit them for a boolean value, which uses a Switch.
    */
   options?: readonly PlaygroundOption[];
+  /**
+   * Shows the control only while another control has one of these values, such as the
+   * options of one shape. Changing that control returns this one to its default.
+   */
+  belongsTo?: { name: keyof V & string; values: readonly string[] };
 };
 
 type AttributeValue = string | number | boolean | undefined;
@@ -36,17 +41,34 @@ export function jsxAttributes(props: Readonly<Record<string, AttributeValue>>) {
     .join("");
 }
 
+function isShown<V extends PlaygroundValues>({ belongsTo }: PlaygroundControl<V>, values: V) {
+  return !belongsTo || belongsTo.values.includes(String(values[belongsTo.name]));
+}
+
+/** The values after one control changes. Options that belonged to its old value are dropped. */
+export function changePlaygroundValue<V extends PlaygroundValues>(
+  values: V, name: keyof V & string, value: string | boolean, controls: readonly PlaygroundControl<V>[], defaults: V,
+): V {
+  if (values[name] === value) return values;
+  const next: Record<string, string | boolean> = { ...values, [name]: value };
+  for (const control of controls) if (control.belongsTo?.name === name) next[control.name] = defaults[control.name];
+  return next as V;
+}
+
 /**
- * The settings of a shared link: every control's value, defaults included, so a link opens the
+ * The settings of a shared link: the value of every shown control, defaults included, so a link opens the
  * same combination even over an edited page. Nothing else on the page is written.
  */
 export function writePlaygroundSettings<V extends PlaygroundValues>(values: V, controls: readonly PlaygroundControl<V>[]) {
   const settings = new URLSearchParams();
-  for (const { name } of controls) settings.set(name, String(values[name]));
+  for (const control of controls) if (isShown(control, values)) settings.set(control.name, String(values[control.name]));
   return settings.toString();
 }
 
-/** Values of a shared link. Unknown names are ignored; a missing or unsupported value is the default. */
+/**
+ * Values of a shared link. Unknown names are ignored; a missing or unsupported value, or one
+ * whose control is not shown for this combination, is the default.
+ */
 export function readPlaygroundSettings<V extends PlaygroundValues>(text: string, controls: readonly PlaygroundControl<V>[], defaults: V): V {
   const settings = new URLSearchParams(text);
   const values: Record<string, string | boolean> = { ...defaults };
@@ -57,6 +79,7 @@ export function readPlaygroundSettings<V extends PlaygroundValues>(text: string,
       if (options.some((option) => option.value === value)) values[name] = value;
     } else if (value === "true" || value === "false") values[name] = value === "true";
   }
+  for (const control of controls) if (!isShown(control, values as V)) values[control.name] = defaults[control.name];
   return values as V;
 }
 
@@ -152,16 +175,17 @@ export function PropsPlayground<V extends PlaygroundValues>({
   };
 
   const update = (name: keyof V & string, value: string | boolean) =>
-    setValues((current) => ({ ...current, [name]: value }));
+    setValues((current) => changePlaygroundValue(current, name, value, controls, defaults));
   const reset = () => {
     setValues(defaults);
     setGeneration((value) => value + 1);
   };
   const isChanged = (name: keyof V & string) => values[name] !== defaults[name];
-  const changed = controls.filter((control) => isChanged(control.name)).length;
+  const shown = controls.filter((control) => isShown(control, values));
+  const changed = shown.filter((control) => isChanged(control.name)).length;
 
   return (
-    <div ref={root} className="site-playground" role="group" aria-label={`${label} 조합 편집기`}>
+    <div ref={root} className="site-playground" data-document-example="" role="group" aria-label={`${label} 조합 편집기`}>
       <div className="site-playground-workspace">
         {/* The width belongs to the frame: resizing keeps the values, and resetting them keeps the width. */}
         <PreviewWidth
@@ -174,7 +198,7 @@ export function PropsPlayground<V extends PlaygroundValues>({
           <React.Fragment key={generation}>{children(values)}</React.Fragment>
         </PreviewWidth>
         <div className="site-playground-controls" role="group" aria-label={`${label} 속성`}>
-          {controls.map((control) => {
+          {shown.map((control) => {
             const name = control.label ?? control.name;
             // A prop name is shown as code; a descriptive label, such as 동작, as text.
             const nameClass = control.label ? undefined : "site-playground-code-name";

@@ -45,6 +45,34 @@ HTML 소비자용 `IdenfluMono` 런타임과 바닐라 어댑터는 제거했습
 
 외부 `error`는 부모가 관리합니다. 입력값을 수정하거나 폼을 초기화할 때 부모의 오류 상태도 함께 갱신하세요. 선택 컴포넌트는 외부 오류 메시지를 우선 표시하고, 외부 오류가 없으면 기존 `required` 검증 안내를 사용합니다. 제출 가능 여부는 앱의 검증 로직과 네이티브 `required` 조건이 결정합니다. 컴포넌트 화면의 **Select → 도움말과 오류 연결**에서 검증·초기화·포커스 이동 예제를 확인할 수 있습니다.
 
+### 선택 목록과 선택값 꾸미기
+
+`Select`와 `SearchSelect`는 선택한 항목에만 체크 아이콘을 표시합니다. 기존처럼 모든 항목에 체크박스를 표시하려면 `checkbox`를 지정하세요. `MultiSelect`는 체크박스가 기본이며 `checkbox={false}`로 체크 아이콘을 사용할 수 있습니다.
+
+`Select`, `SearchSelect`, `MultiSelect`에서 `renderOption(option, state)`으로 목록의 내용을, `renderValue(option)`으로 선택한 항목 하나의 표시를 정합니다. `options`에 추가한 속성도 그대로 전달됩니다. 항목별로 기본 표시를 쓰려면 `null`을 반환하세요.
+
+```tsx
+import { Chip, Select } from '@idenflu/idf-ui-react';
+
+const projects = [
+  { value: 'portal', label: '고객 포털', description: '진행 중', color: 'success' },
+  { value: 'checkout', label: '결제 개선', description: '검토 중', color: 'info' },
+] as const;
+
+export function ProjectField() {
+  return (
+    <Select label="프로젝트" name="project" options={projects}
+      renderOption={(item) => <>{item.label}<Chip color={item.color}>{item.description}</Chip></>}
+      renderValue={(item) => <Chip color={item.color}>{item.label}</Chip>}
+    />
+  );
+}
+```
+
+목록에서 `state.selected`는 선택 여부, `state.active`는 현재 탐색 위치, `state.disabled`는 옵션의 비활성 여부입니다. 검색과 선택값 안내는 `label`, 제출값은 `value`를 따릅니다. 목록에서 스크린 리더가 항목의 내용을 읽을 수 있도록 `label`과 필요한 설명을 포함하세요. 버튼·링크처럼 포커스를 받는 요소는 넣지 마세요.
+
+검색 중에는 실제 입력창이 표시됩니다. 서버 검색에서 아직 조회하지 않은 선택값에 추가 데이터가 필요하면 `selectedOptions`를 함께 전달합니다. 태그형은 너비 측정에도 같은 내용을 쓰므로 고정된 HTML id는 피하세요.
+
 ## 테마와 스타일 조정
 
 앱 CSS는 패키지 스타일 다음에 불러옵니다. 패키지 규칙과 우선순위가 같으면 뒤에 불러온 앱 규칙이 적용되므로 `!important`나 `.ids*` 내부 클래스 선택자가 필요하지 않습니다.
@@ -112,7 +140,7 @@ import './overrides.css'; // 앱 CSS는 항상 마지막
 
 | 변수 | 기본값 | 적용 대상 |
 | --- | --- | --- |
-| `--control-radius` | `0` | Card, Button·IconButton·ButtonGroup, TextField·TextArea·NumberField, Select 계열과 팝업, 날짜·시간 선택, Pagination의 모서리 |
+| `--control-radius` | `0` | Card, Button·IconButton·ButtonGroup, TextField·TextArea·NumberField, Select 계열과 팝업, 날짜·시간 선택, Pagination, FileUpload 드롭 영역, Splitter 손잡이, Table 외곽, Tooltip, Alert·Toast, CodeBlock·Slides, Stepper 번호와 SegmentedProgress 각 구간의 모서리 |
 | `--focus` | 라이트 `#1062D3`, 다크 `#7FABEE` | 버튼·입력·선택 컨트롤과 Tree·Table·List의 키보드 포커스 링. 오류 상태의 입력은 `--border-danger` 링을 유지합니다. |
 | `--control-base-height` | `36px` | `md` 높이. `sm`은 4px 낮고 `lg`는 4px 높습니다. 컴포넌트 루트나 상위 영역에 지정합니다. |
 | `--font-size-base` · `--line-height-base` · `--space-unit` · `--font-family-body` | `0.875rem`(14px) · `1.375rem`(22px) · `0.25rem` · Pretendard Variable | 글자 크기·행간·간격 단위·글꼴. 본문·캡션·컨트롤·제목의 글자 크기와 행간이 앞의 두 값에서 계산되므로 `:root`에 길이 단위로 지정합니다. 일부 영역만 바꿀 때는 `--font-size-body`·`--line-height-body` 같은 역할 변수를 그 영역에 지정합니다. |
@@ -120,6 +148,37 @@ import './overrides.css'; // 앱 CSS는 항상 마지막
 `Card`의 `shape` 속성과 `.idsCard-rounded` 클래스는 제거했습니다. 기존 코드에서 `shape`를 지우면 기본 카드와 `<Card variant="fill">` 모두 `--control-radius`를 따릅니다. 특정 카드의 모서리를 고정하려면 기존 `rounded`에는 `style={{ borderRadius: 8 }}`, `square`에는 `style={{ borderRadius: 0 }}`을 사용합니다.
 
 포커스 링은 `:focus-visible`일 때 표시합니다. Button은 채움색과 링이 같아도 구분되도록 링 안쪽에 `--canvas` 색 선을 그립니다. 강제 색상 모드에서는 Button·TextField·Select 계열 모두 `--focus` 대신 시스템 `Highlight` 색의 2px 외곽선을 표시합니다.
+
+### 제목과 본문
+
+문서의 제목 단계는 `Heading`의 `as`로, 화면에 보이는 크기는 `size`로 지정합니다. 카드와 대화상자에는 기존 `CardTitle`, `DialogTitle`, `DrawerTitle`을 사용합니다. 특히 `DialogTitle`과 `DrawerTitle`은 제목을 해당 창의 접근 가능한 이름으로 연결합니다.
+
+```tsx
+import { useId } from 'react';
+import { Caption, Heading, Text } from '@idenflu/idf-ui-react';
+
+export function OrderSummary() {
+  const headingId = useId();
+  return (
+    <section className="order-summary" aria-labelledby={headingId}>
+      <Heading id={headingId} as="h2" size="lg">결제 내역</Heading>
+      <Text as="p" weight="semibold" tabularNums>12,500원</Text>
+      <Caption as="p">부가세 포함</Caption>
+    </section>
+  );
+}
+```
+
+`Heading`의 `sm`, `md`, `lg`는 각각 `title`, `heading`, `page-title` 역할을 사용합니다. `Text`는 `body`, `Caption`은 `caption`을 사용합니다. 기본 설정에서 `--font-size-page-title`과 `--line-height-page-title`은 각각 24px과 32px입니다. 두 값은 기준 글자 크기와 행간에 각각 10px을 더해 계산합니다.
+
+앱 전체의 기준값은 `:root`에서 조정합니다. 특정 영역만 바꾸려면 해당 영역에 역할별 변수 쌍을 지정합니다. 같은 역할을 공유하는 컴포넌트도 함께 바뀝니다.
+
+```css
+.order-summary {
+  --font-size-page-title: 1.375rem;
+  --line-height-page-title: 1.875rem;
+}
+```
 
 ### 브랜드 색
 
@@ -211,6 +270,14 @@ Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜
   z-index: var(--z-sticky);
 }
 ```
+
+### Spinner 변수
+
+| 변수 | 기본값 | 적용 대상 |
+| --- | --- | --- |
+| `--spinner-color` | primary는 `--border-accent`, neutral은 `--border-dark`, inverse는 `--text-on-color`, inherit은 `currentColor` | 링의 호, 도트와 막대 |
+| `--spinner-track` | `--border-subtle`. inverse와 inherit은 표시 색의 불투명도를 각각 30%, 25%로 낮춥니다. | ring과 dual의 배경 원 |
+| `--spinner-duration` | `1000ms` | 한 주기 시간. 양수인 `speed`를 지정하면 해당 값이 우선합니다. |
 
 ### Button 변수
 

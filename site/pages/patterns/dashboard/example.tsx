@@ -1,6 +1,6 @@
 import * as React from "react";
 import {
-  Alert, AlertDescription, AlertTitle, Box, Button, Card, CardLabel, Grid, Select, Skeleton,
+  Alert, AlertDescription, AlertTitle, Box, Button, Caption, Card, CardLabel, Grid, Heading, Select, Skeleton,
   Table, TableBody, TableCell, TableContainer, TableFooter, TableHeader, TableHeaderCell, TableRow,
 } from "@idenflu/idf-ui-react";
 
@@ -8,6 +8,8 @@ type WeekRow = { week: string; range: string; received: number; completed: numbe
 type Period = { value: string; label: string; previous: string };
 type Metrics = { current: readonly WeekRow[]; previous: readonly WeekRow[] };
 type Totals = { received: number; completed: number; overdue: number };
+/** fail makes the example API reject this request. */
+type MetricsRequest = { period: string; fail: boolean };
 type Load =
   | { status: "loading" }
   | { status: "error" }
@@ -114,7 +116,7 @@ function WeeklyChart({ rows, summaryId }: { rows: readonly WeekRow[]; summaryId:
               <div style={{ width: "min(16px, 40%)", height: bar(row.received), boxSizing: "border-box", border: row.received ? "2px solid var(--text-muted)" : 0, borderBottom: 0, borderRadius: "4px 4px 0 0" }} />
               <div style={{ width: "min(16px, 40%)", height: bar(row.completed), background: "var(--info)", borderRadius: "4px 4px 0 0" }} />
             </div>
-            <span style={{ textAlign: "center", color: "var(--text-secondary)", fontSize: "var(--font-size-caption)" }}>{row.week}</span>
+            <Caption align="center">{row.week}</Caption>
           </div>
         ))}
       </div>
@@ -128,32 +130,32 @@ function chartSummary(rows: readonly WeekRow[]) {
   const first = rows[0], last = rows[rows.length - 1];
   const trend = last.received > first.received ? "늘었습니다" : last.received < first.received ? "줄었습니다" : "같습니다";
   if (!busiest.received) return "모든 주의 접수와 처리 완료가 0건입니다.";
-  return `접수는 ${first.week} ${count(first.received)}에서 ${last.week} ${count(last.received)}로 ${trend}. 가장 많이 접수된 주는 ${busiest.week}(${count(busiest.received)})입니다.`;
+  return `접수는 ${first.week} ${count(first.received)}에서 ${last.week} ${count(last.received)}으로 ${trend}. 가장 많이 접수된 주는 ${busiest.week}(${count(busiest.received)})입니다.`;
 }
 
 export function DashboardDemo() {
-  const [period, setPeriod] = React.useState(periods[0].value);
-  const [load, setLoad] = React.useState<Load>({ status: "loading" });
-  const [attempt, setAttempt] = React.useState(0);
-  const failNext = React.useRef(false);
+  // Every selection and retry is a new request object, so a result can name the request it answers.
+  const [request, setRequest] = React.useState<MetricsRequest>({ period: periods[0].value, fail: false });
+  const [settled, setSettled] = React.useState<{ request: MetricsRequest; load: Load } | null>(null);
   const results = React.useRef<HTMLDivElement>(null);
   const retryButton = React.useRef<HTMLButtonElement>(null);
   const restoreFocus = React.useRef(false);
   const summaryId = React.useId();
-  const current = periods.find((item) => item.value === period) ?? periods[0];
+  const current = periods.find((item) => item.value === request.period) ?? periods[0];
+  // A result of an earlier request counts as loading from the first render of a new one,
+  // so the numbers of one period never appear under the name of another.
+  const load: Load = settled?.request === request ? settled.load : { status: "loading" };
 
-  // A new period or a retry starts a request and cancels the one still waiting.
+  // A new request cancels the one still waiting.
   React.useEffect(() => {
-    const request = new AbortController();
-    const fail = failNext.current;
-    failNext.current = false;
-    setLoad({ status: "loading" });
-    loadMetrics(current, fail, request.signal).then(
-      (metrics) => setLoad({ status: "success", metrics }),
-      () => { if (!request.signal.aborted) setLoad({ status: "error" }); },
+    const controller = new AbortController();
+    const settle = (load: Load) => { if (!controller.signal.aborted) setSettled({ request, load }); };
+    loadMetrics(current, request.fail, controller.signal).then(
+      (metrics) => settle({ status: "success", metrics }),
+      () => settle({ status: "error" }),
     );
-    return () => request.abort();
-  }, [current, attempt]);
+    return () => controller.abort();
+  }, [current, request]);
   // The retry button disappears while loading. Move focus on only if it was left on the page body.
   React.useEffect(() => {
     if (load.status === "loading" || !restoreFocus.current) return;
@@ -165,11 +167,7 @@ export function DashboardDemo() {
 
   const retry = () => {
     restoreFocus.current = true;
-    setAttempt((value) => value + 1);
-  };
-  const reproduceFailure = () => {
-    failNext.current = true;
-    setAttempt((value) => value + 1);
+    setRequest({ period: request.period, fail: false });
   };
 
   const metrics = load.status === "success" ? load.metrics : null;
@@ -185,9 +183,10 @@ export function DashboardDemo() {
     <Box display="grid" gap="var(--space-05)" minWidth={0}>
       <Box display="flex" flexWrap="wrap" alignItems="end" gap="var(--space-03)">
         <Box flex="1 1 12rem" minWidth={0} maxWidth="20rem">
-          <Select label="조회 기간" options={periodOptions} value={period} onValueChange={setPeriod} />
+          <Select label="조회 기간" options={periodOptions} value={request.period}
+            onValueChange={(period) => { if (period !== request.period) setRequest({ period, fail: false }); }} />
         </Box>
-        <Button variant="outline" onClick={reproduceFailure}>조회 실패 재현</Button>
+        <Button variant="outline" onClick={() => setRequest({ period: request.period, fail: true })}>조회 실패 재현</Button>
       </Box>
       <p style={{ margin: 0, color: "var(--text-secondary)" }}>
         매월 1일부터 28일까지 4주간 집계합니다. {periodLabel(current.previous)} 같은 기간과 비교하며 처리율은 %로 표시합니다.
@@ -230,7 +229,7 @@ export function DashboardDemo() {
             )}
 
             <Box as="section" aria-labelledby={`${summaryId}-chart`} display="grid" gap="var(--space-03)" minWidth={0}>
-              <h3 id={`${summaryId}-chart`} style={{ margin: 0 }}>주별 접수와 처리 완료</h3>
+              <Heading as="h3" size="sm" id={`${summaryId}-chart`}>주별 접수와 처리 완료</Heading>
               <WeeklyChart rows={metrics.current} summaryId={summaryId} />
             </Box>
 

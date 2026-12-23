@@ -2,6 +2,7 @@ import { Card, CardDescription, CardTitle, Grid } from "@idenflu/idf-ui-react";
 import routes from "../../../dist/routes.json";
 import { Section } from "../../../components/Section";
 import { documentHref } from "../../../document-routes";
+import { CompositionSection } from "./composition-section";
 
 // Titles and descriptions come from the document routes, so a renamed page stays in sync here.
 const routeInfo = new Map(routes.map((item) => [item.route, item]));
@@ -85,6 +86,7 @@ function PatternCard({ route, when }: { route: string; when: string }) {
 export function PatternsOverview() {
   return (
     <>
+      <CompositionSection />
       {patternGroups.map(({ id, title, description, items }) => (
         <Section key={id} id={id} title={title} description={description}>
           {/* A page that is not published yet is left out rather than linked. */}
