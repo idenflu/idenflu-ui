@@ -15,7 +15,7 @@ export function APIReference() {
         rows={[
           ["open", "undefined", "열림 상태를 외부에서 제어합니다. 생략하면 Dialog가 상태를 직접 관리합니다."],
           ["defaultOpen", "false", "open을 생략했을 때의 처음 열림 상태입니다."],
-          ["onOpenChange", "undefined", "Escape, 배경 클릭, method=\"dialog\" 폼 제출로 닫기가 요청되면 false를 전달합니다. open을 지정했다면 호출부에서 갱신합니다."],
+          ["onOpenChange", "undefined", "Escape, 배경 클릭, method=\"dialog\" 폼 제출로 닫기가 요청되면 false를 전달합니다. open을 지정했다면 호출부에서 갱신합니다. open을 true로 유지하면 창과 입력값, 포커스가 그대로 남습니다."],
           ["modal", "true", "모달로 열어 배경 조작과 스크롤을 막고 포커스를 대화상자 안에 유지합니다. 모드는 열 때 정해지며 열린 동안 바꾼 값은 다시 열 때 적용합니다. false는 배경 조작·스크롤·Tab 이동을 허용하고 aria-modal=\"false\"를 제공하며, Escape로 닫을 때는 안쪽 팝업을 먼저 닫습니다."],
           ["closeOnBackdrop", "false", "모달 배경을 눌렀을 때 닫기를 요청합니다."],
           ["initialFocusRef", "undefined", "열릴 때 포커스를 받을 내부 요소를 지정합니다. 생략하면 브라우저의 기본 포커스를 사용합니다."],

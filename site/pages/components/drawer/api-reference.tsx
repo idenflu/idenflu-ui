@@ -15,7 +15,7 @@ export function APIReference() {
         rows={[
           ["open", "undefined", "열림 상태를 외부에서 제어합니다. 생략하면 Drawer가 상태를 직접 관리합니다."],
           ["defaultOpen", "false", "open을 생략했을 때의 처음 열림 상태입니다."],
-          ["onOpenChange", "undefined", "Escape 또는 배경 클릭 등으로 닫기가 요청되면 false를 전달합니다. open을 지정했다면 호출부에서 갱신합니다."],
+          ["onOpenChange", "undefined", "Escape, 배경 클릭, method=\"dialog\" 폼 제출로 닫기가 요청되면 false를 전달합니다. open을 지정했다면 호출부에서 갱신합니다. open을 true로 유지하면 패널과 입력값, 포커스가 그대로 남습니다."],
           ["modal", "true", "모달로 열어 배경 조작을 제한하고 포커스를 패널 안에 유지합니다."],
           ["closeOnBackdrop", "true", "모달 배경을 눌렀을 때 닫기를 요청합니다. false여도 Escape를 사용할 수 있습니다. 편집·확인 흐름에서는 false로 두고 닫기 버튼을 제공하며, 미저장 변경이나 처리 상태는 onOpenChange에서 확인합니다."],
           ["initialFocusRef", "undefined", "열릴 때 포커스를 받을 패널 내부 요소를 지정합니다."],

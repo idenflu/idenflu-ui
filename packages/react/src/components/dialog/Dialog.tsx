@@ -75,6 +75,7 @@ export const Dialog = React.forwardRef<
   onClick,
   onFocus,
   onKeyDown,
+  onSubmit,
   onPointerDownCapture,
   onPointerCancelCapture,
   ...props
@@ -88,6 +89,10 @@ export const Dialog = React.forwardRef<
   const activeModal = openedAsModal.current ?? modal;
   const backdropPointerDown = React.useRef(false);
   const [titleId, setTitleId] = React.useState<string>();
+  const [nativeCloses, countNativeClose] = React.useReducer(
+    (count: number) => count + 1,
+    0
+  );
   // An explicit name from the caller wins over the DialogTitle link.
   const labelledBy =
     props["aria-labelledby"] ??
@@ -119,7 +124,7 @@ export const Dialog = React.forwardRef<
       openedAsModal.current = null;
       if (dialog.open) dialog.close();
     }
-  }, [open, activeModal, initialFocusRef]);
+  }, [open, activeModal, initialFocusRef, nativeCloses]);
   const isTopLayer = useEscapeLayer(open, ref, () => setOpen(false));
   const isBackdrop = (
     event:
@@ -195,6 +200,24 @@ export const Dialog = React.forwardRef<
         )
           setOpen(false);
       }}
+      onSubmit={(event) => {
+        onSubmit?.(event);
+        const form = event.target as HTMLFormElement;
+        const submitter = (event.nativeEvent as SubmitEvent).submitter;
+        const method =
+          submitter?.getAttribute("formmethod") ?? form.getAttribute("method");
+        if (
+          event.defaultPrevented ||
+          method?.toLowerCase() !== "dialog" ||
+          form.closest("dialog") !== event.currentTarget
+        )
+          return;
+        // The browser would close the dialog even if the app keeps it open.
+        event.preventDefault();
+        const value = submitter?.getAttribute("value");
+        if (value != null) event.currentTarget.returnValue = value;
+        setOpen(false);
+      }}
       onCancel={(event) => {
         if (event.target !== event.currentTarget) return;
         event.preventDefault();
@@ -205,8 +228,11 @@ export const Dialog = React.forwardRef<
           event.target === event.currentTarget &&
           open &&
           !event.currentTarget.open
-        )
+        ) {
           setOpen(false);
+          // Closed by script or the browser. Shows the dialog again if the app keeps it open.
+          countNativeClose();
+        }
       }}
     >
       <DialogTitleContext.Provider value={setTitleId}>
