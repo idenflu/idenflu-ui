@@ -5,7 +5,7 @@ import { Section } from '../../../components/Section';
 import {publicAPIType, publicAPINote, type APIContracts} from '../../../public-api';
 import {TemporalFieldFormExample} from '../../../temporal-field-form-example';
 import { TimePickerVariantDemo } from './variant-demo';
-import { ReferenceTable as KeyboardTable, fieldClassProps, focusProps } from '../field-api-table';
+import { ReferenceTable as KeyboardTable, fieldClassProps, focusProps, labelPositionProps } from '../field-api-table';
 
 const props = [
   ['label', '필수', '입력 필드의 라벨입니다. 문자열이면 팝업과 선택 버튼의 접근 가능한 이름에도 사용합니다.'],
@@ -24,6 +24,7 @@ const props = [
   ['ref', 'undefined', '실제 input을 가리킵니다. ref.current?.focus()로 오류가 있는 입력이나 원하는 필드로 이동할 수 있습니다.'],
   ['aria-describedby / aria-invalid', 'undefined', '외부 설명 ID와 도움말·오류 ID를 함께 연결합니다. 내부 오류가 있으면 aria-invalid=true가 우선하며 오류가 없을 때는 외부 값을 유지합니다.'],
   ...focusProps,
+  ...labelPositionProps,
   ...fieldClassProps,
 ] as const;
 

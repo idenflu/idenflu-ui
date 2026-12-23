@@ -181,6 +181,7 @@
 | `required` | `boolean` | `false` | 필수 여부를 정하고 라벨 옆에 필수 표시를 추가합니다. `label`에는 필드 이름만 전달합니다. |
 | `requiredMark` | `ReactNode` | 공통 설정, 없으면 `field.required` 문구 | 필수 표시의 내용만 바꿉니다. 적용 순서는 [필수 표시](#필수-표시)를 확인합니다. |
 | `hideLabel` | `boolean` | `false` | 라벨을 화면에서 숨기고 접근 가능한 이름으로 유지합니다. 숨긴 라벨에는 필수 표시를 그리지 않고, `labelPosition="left"`의 라벨 열도 없앱니다. |
+| `labelPosition` | `'top' \| 'left'` | `'top'` | 라벨을 입력 위나 왼쪽에 둡니다. 왼쪽 라벨의 너비는 폼을 감싼 요소의 `--field-label-width`로 맞춥니다. 화면 너비가 600px 이하이거나 `hideLabel`을 지정하면 위쪽 배치를 사용합니다. |
 | `error` | `ReactNode` | — | 필드 아래의 오류 문구입니다. 컨트롤을 `aria-invalid`로 표시하고 설명으로 연결합니다. `null`·`undefined`·`false`·빈 문자열은 오류가 없는 것으로 봅니다. 문구만 표시하며 폼 제출은 막지 않습니다. |
 | `className` | `string` | — | 라벨·컨트롤·도움말·오류를 감싼 바깥 요소에 추가합니다. 모든 필드가 같은 요소에 적용합니다. |
 | `classNames` | `FieldClassNames` · `SelectClassNames` | — | 내부 요소에 기본 클래스 뒤로 클래스를 추가합니다. 지원하지 않는 키는 TypeScript에서 오류입니다. |

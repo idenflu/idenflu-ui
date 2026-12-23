@@ -5,6 +5,7 @@ import { TemporalFieldFormExample } from "../../../temporal-field-form-example";
 import { DateBindingExample } from "./binding-example";
 import { DatePickerVariantDemo } from "./variant-demo";
 import { DateRangeLayoutDemo } from "./range-layout-demo";
+import { DateLabelPositionDemo } from "./label-position-demo";
 import { DatePickerLocaleDemo } from "./locale-demo";
 import { DateJumpDemo } from "./jump-demo";
 import { DateRangePresetsDemo } from "./range-presets-demo";
@@ -168,6 +169,7 @@ export function DateDemos() {
       <DatePickerVariantDemo />
       {/* Unnumbered so the generated addresses of the following sections stay the same. */}
       <DateRangeLayoutDemo />
+      <DateLabelPositionDemo />
       <Section
         id="date-binding"
         title="값 바인딩과 폼 제출"

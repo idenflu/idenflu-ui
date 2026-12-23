@@ -103,6 +103,7 @@ const rangeGroupClasses = cva(
 
 const rootClasses = cva("idsField-root idsDateTimePicker-root", {
   variants: {
+    labelPosition: { top: null, left: "idsField-horizontal idsControl" },
     hideLabel: { true: "idsField-labelHidden", false: null },
     variant: { default: null, fill: "idsField-fill" },
   },
@@ -111,6 +112,7 @@ const rootClasses = cva("idsField-root idsDateTimePicker-root", {
 function DateTimeWidget({
   label,
   hideLabel = false,
+  labelPosition = "top",
   id,
   name,
   size,
@@ -464,6 +466,7 @@ function DateTimeWidget({
     ]
       .filter(Boolean)
       .join(" ") || undefined;
+  const horizontal = labelPosition === "left" && !hideLabel;
   const labelClass = `idsField-label${
     classNames?.label ? ` ${classNames.label}` : ""
   }`;
@@ -553,8 +556,13 @@ function DateTimeWidget({
   return (
     <div
       {...focusWithin({ onFocus, onBlur })}
-      className={rootClasses({ hideLabel, variant, className })}
-      data-size={size}
+      className={rootClasses({
+        labelPosition: horizontal ? "left" : "top",
+        hideLabel,
+        variant,
+        className,
+      })}
+      data-size={size ?? (horizontal ? "md" : undefined)}
     >
       {range ? (
         <span className={labelClass} id={`${base}-label`}>

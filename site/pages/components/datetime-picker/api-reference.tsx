@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@idenflu/idf-ui-react';
 import {Section} from '../../../components/Section';
 import {publicAPIType, publicAPINote, type APIContracts, type APIPropertyRow} from '../../../public-api';
-import {fieldClassProps, focusProps} from '../field-api-table';
+import {fieldClassProps, focusProps, labelPositionProps} from '../field-api-table';
 
 function ReferenceTable({label, contracts, rows}: {label:string; contracts:APIContracts; rows:readonly APIPropertyRow[]}) {
   return <TableContainer label={label} className="site-time-reference-table"><Table>
@@ -31,6 +31,7 @@ export function DateTimeAPIReference() {
       ['ref','undefined','실제 input을 가리킵니다. 범위의 표준 ref는 시작 input입니다. ref.current?.focus()로 오류 포커스를 이동합니다.'],
       ['aria-describedby / aria-invalid','undefined','외부 설명 ID와 도움말·오류 ID를 함께 연결하며 범위는 양쪽 입력에 적용합니다. 내부 오류가 있으면 aria-invalid=true가 우선하며 그 외에는 전달한 값을 유지합니다.'],
       ...focusProps,
+      ...labelPositionProps,
       ...fieldClassProps,
     ]} />
     <ReferenceTable label="Datetime range picker 추가 속성" contracts="DateTimeRangePicker" rows={[

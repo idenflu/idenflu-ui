@@ -46,6 +46,7 @@ export interface TimePickerProps extends BaseField {
 
 const rootClasses = cva("idsField-root idsTimePicker-root", {
   variants: {
+    labelPosition: { top: null, left: "idsField-horizontal idsControl" },
     hideLabel: { true: "idsField-labelHidden", false: null },
     variant: { default: null, fill: "idsField-fill" },
   },
@@ -57,6 +58,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
     {
       label,
       hideLabel = false,
+      labelPosition = "top",
       id,
       name,
       value,
@@ -325,11 +327,18 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
         .filter(Boolean)
         .join(" ") || undefined;
 
+    const horizontal = labelPosition === "left" && !hideLabel;
+
     return (
       <div
         {...focusWithin({ onFocus, onBlur })}
-        className={rootClasses({ hideLabel, variant, className })}
-        data-size={size}
+        className={rootClasses({
+          labelPosition: horizontal ? "left" : "top",
+          hideLabel,
+          variant,
+          className,
+        })}
+        data-size={size ?? (horizontal ? "md" : undefined)}
       >
         <label
           className={`idsField-label${

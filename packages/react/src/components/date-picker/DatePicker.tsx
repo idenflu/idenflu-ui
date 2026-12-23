@@ -80,6 +80,7 @@ const publishedDate = (value: DateValue) => {
 
 const rootClasses = cva("idsField-root idsDatePicker-root", {
   variants: {
+    labelPosition: { top: null, left: "idsField-horizontal idsControl" },
     hideLabel: { true: "idsField-labelHidden", false: null },
     variant: { default: null, fill: "idsField-fill" },
   },
@@ -127,6 +128,7 @@ type DateProblem =
 function DateWidget({
   label,
   hideLabel = false,
+  labelPosition = "top",
   id,
   name,
   disabled,
@@ -352,6 +354,7 @@ function DateWidget({
     ]
       .filter(Boolean)
       .join(" ") || undefined;
+  const horizontal = labelPosition === "left" && !hideLabel;
   const labelClass = `idsField-label${
     classNames?.label ? ` ${classNames.label}` : ""
   }`;
@@ -423,8 +426,13 @@ function DateWidget({
   return (
     <div
       {...focusWithin({ onFocus, onBlur })}
-      className={rootClasses({ hideLabel, variant, className })}
-      data-size={size}
+      className={rootClasses({
+        labelPosition: horizontal ? "left" : "top",
+        hideLabel,
+        variant,
+        className,
+      })}
+      data-size={size ?? (horizontal ? "md" : undefined)}
     >
       {range ? (
         <span className={labelClass} id={`${base}-label`}>
