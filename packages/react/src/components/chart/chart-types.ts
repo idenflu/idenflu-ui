@@ -17,6 +17,9 @@ export type ChartColors = readonly string[] | { light: readonly string[]; dark: 
 
 export type ChartLegendAlign = "start" | "center" | "end";
 
+/** How a line gets from one observed value to the next. The values themselves stay the same. */
+export type ChartCurve = "linear" | "smooth" | "step";
+
 export interface ChartReferenceLine {
   value: number;
   /** Visible name, such as "목표 90%". */

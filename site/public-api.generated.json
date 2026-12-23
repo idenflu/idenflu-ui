@@ -2514,6 +2514,10 @@
         "type": "ChartColors | undefined",
         "optional": true
       },
+      "curve": {
+        "type": "ChartCurve | undefined",
+        "optional": true
+      },
       "data": {
         "type": "readonly T[]",
         "optional": false
@@ -2632,6 +2636,10 @@
       },
       "color": {
         "type": "\"neutral\" | \"primary\" | undefined",
+        "optional": true
+      },
+      "curve": {
+        "type": "ChartCurve | undefined",
         "optional": true
       },
       "data": {

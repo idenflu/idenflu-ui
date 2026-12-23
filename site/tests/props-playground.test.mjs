@@ -78,11 +78,11 @@ const combinations={
     {dates:true,grid:false,legend:'none',tooltip:'none',valueLabels:'none',maxBarSize:'56'},
   ],
   LineChart:[
-    {count:'1',area:true,domain:'pair',referenceLine:true},
-    {emphasizedKey:'mail',markers:'all',legend:'top',lineWidth:'3px',colors:'theme'},
+    {count:'1',area:true,domain:'pair',referenceLine:true,curve:'step'},
+    {emphasizedKey:'mail',markers:'all',legend:'top',lineWidth:'3px',colors:'theme',curve:'smooth'},
     {count:'2',color:'custom',marker:'triangle',dash:'dotted',markers:'none',tooltip:'none',legend:'bottom',legendAlign:'end'},
   ],
-  Sparkline:[{area:true,height:'40'},{color:'neutral',endMarker:false}],
+  Sparkline:[{area:true,height:'40',curve:'step'},{color:'neutral',endMarker:false,curve:'smooth'}],
   ProportionBar:[{color:'custom',radius:'4px',tooltip:'none'},{colors:'list'},{legend:'bottom',colors:'list'}],
 };
 // Options of one shape are offered only together with it.
@@ -192,7 +192,7 @@ test('defaults are left out of the code and every changed prop is written once i
 });
 
 test('chart code writes only changed options and the data they read',()=>{
-  const {BarChart,LineChart,ProportionBar}=playgrounds;
+  const {BarChart,LineChart,ProportionBar,Sparkline}=playgrounds;
   const bar=change=>BarChart.code({...BarChart.defaults,...change}), line=change=>LineChart.code({...LineChart.defaults,...change});
   assert.doesNotMatch(bar({}),/bordered|stacked|orientation|maxBarSize|tooltip|colors|legend|style=|open:|dates:|CSSProperties/);
   assert.match(bar({bordered:true}),/^ {8}bordered$/m);
@@ -201,6 +201,10 @@ test('chart code writes only changed options and the data they read',()=>{
   assert.match(bar({referenceLine:true}),/referenceLine=\{\{ value: 50, label: "목표 50건" \}\}/);
   assert.match(bar({incomplete:true}),/incompleteKeys=\{\["11-4"\]\}/);
   assert.match(bar({radius:'4px'}),/style=\{\{ "--chart-bar-radius": "4px" \} as CSSProperties\}/);
+  for(const {code,defaults} of [LineChart,Sparkline]) {
+    assert.doesNotMatch(code(defaults),/curve/);
+    for(const curve of ['smooth','step']) assert.match(code({...defaults,curve}),new RegExp(`^ {8}curve="${curve}"$`,'m'));
+  }
   assert.match(line({domain:'pair'}),/domain=\{\[0, 50\]\}/);
   assert.doesNotMatch(line({count:'1'}),/phone|mail|visit/,'only the shown series are copied');
   assert.match(line({dash:'dotted',marker:'square'}),/key: "web", label: "홈페이지", marker: "square", dash: "dotted"/);

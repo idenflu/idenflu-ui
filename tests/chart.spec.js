@@ -57,6 +57,8 @@ const bundle = buildSync({
           ];
         })).map((chart, index) => h('div', {key:index}, chart))),
         spark:() => h(Sparkline, {label:'접수 추이', data:[36, 44, 40, 49, 42, 51, 47, 58], area:true, height:40}),
+        curves:() => h('div', null, ['linear', 'smooth', 'step'].map(curve => h('div', {key:curve},
+          h(LineChart, {label:'연결 ' + curve, curve, area:true, markers:'all', data:list(8, index => [6, 48, 12, 30, null, 0, 22, 41][index]), ...named, referenceLine:{value:30, label:'목표 30건'}, series:[{key:'a', label:'접수'}]})))),
         marker:() => h('p', null, h(ChartMarker, {marker:'diamond'}), '이메일'),
       };
       for (const [name, rows] of Object.entries(data)) {
@@ -318,6 +320,35 @@ test('labels never touch for any input from 320 to 1240 pixels', {tag:'@theme'},
     expect(loose).toBe(0);
   }
   await expect(page.locator('.idsChart-empty')).toHaveCount(2);
+});
+
+// #203: jumps, a gap, a zero and a target line that crosses every kind of line.
+test('markers sit on every kind of line and the name of a target stays off it', async ({page}, testInfo) => {
+  await mount(page, testInfo);
+  for (const width of [1240, 760, 360]) {
+    await page.setViewportSize({width, height:900});
+    const plots = page.locator('#curves .idsChart-plot');
+    await expect(plots).toHaveCount(3);
+    await expect.poll(() => plots.evaluateAll(nodes => nodes.every(node => Math.abs(node.firstElementChild.viewBox.baseVal.width - node.clientWidth) <= 1))).toBe(true);
+    const charts = await plots.evaluateAll(nodes => nodes.map(node => {
+      const line = node.querySelector('.idsLineChart-line'), length = line.getTotalLength(), count = Math.ceil(length * 2);
+      const points = Array.from({length:count + 1}, (_, index) => line.getPointAtLength(length * index / count));
+      const markers = [...node.querySelectorAll('g[data-series] .idsChart-marker')].map(mark => {
+        const box = mark.getBBox(), x = box.x + box.width / 2, y = box.y + box.height / 2;
+        return Math.min(...points.map(point => Math.hypot(point.x - x, point.y - y)));
+      });
+      const name = node.querySelector('.idsChart-referenceLabel')?.getBBox();
+      return {
+        markers, areas:node.querySelectorAll('.idsChart-area').length,
+        covered:name ? points.filter(({x, y}) => x > name.x && x < name.x + name.width && y > name.y && y < name.y + name.height).length : 0,
+      };
+    }));
+    for (const {markers, areas, covered} of charts) {
+      expect(markers, String(width)).toHaveLength(7);
+      expect(Math.max(...markers), String(width)).toBeLessThan(1);
+      expect([areas, covered], String(width)).toEqual([2, 0]);
+    }
+  }
 });
 
 // #200: every place and alignment of the three charts, with a target line and names of two lengths.

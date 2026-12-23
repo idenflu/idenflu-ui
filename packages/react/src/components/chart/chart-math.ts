@@ -1,3 +1,5 @@
+import type { ChartCurve } from "./chart-types";
+
 /** Geometry shared by the charts. Nothing here reads the DOM, so unit tests can import it. */
 export type ChartValue = number | null;
 
@@ -73,6 +75,77 @@ export function runs(values: readonly ChartValue[]): number[][] {
     else result.push([index]);
   });
   return result;
+}
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+/** The drawn points of each run, so a line, its fill and its labels all start from the same places. */
+export const runPoints = (values: readonly ChartValue[], x: (index: number) => number, y: (value: number) => number): Point[][] =>
+  runs(values).map((run) => run.map((index) => ({ x: x(index), y: y(values[index] ?? 0) })));
+
+/**
+ * Heights of the two control points between each point and the next one, a third of the way in from both.
+ * The rise at a point is at most twice the smaller rise beside it, and zero at a peak or on a level part.
+ * That keeps every part between its two values. The points of a run are evenly spaced.
+ */
+function smoothControls(points: readonly Point[]): [number, number][] {
+  const rises = points.slice(1).map((point, index) => point.y - points[index].y);
+  const inner = (before: number, after: number) => (before * after > 0
+    ? Math.sign(before) * Math.min(2 * Math.abs(before), 2 * Math.abs(after), Math.abs(before + after) / 2) : 0);
+  const slopes = points.map((_, index) => (index && index < rises.length ? inner(rises[index - 1], rises[index]) : 0));
+  if (rises.length === 1) slopes.fill(rises[0]);
+  else if (rises.length) {
+    slopes[0] = (3 * rises[0] - slopes[1]) / 2;
+    slopes[rises.length] = (3 * rises[rises.length - 1] - slopes[rises.length - 1]) / 2;
+  }
+  return rises.map((_, index) => [points[index].y + slopes[index] / 3, points[index + 1].y - slopes[index + 1] / 3]);
+}
+
+/** Path data through the points of one run, without the command that leads to its first point. */
+function trace(points: readonly Point[], curve: ChartCurve): string {
+  const controls = curve === "smooth" ? smoothControls(points) : [];
+  return points.map(({ x, y }, index) => {
+    if (!index) return `${x} ${y}`;
+    const from = points[index - 1];
+    if (curve === "step") return `L${x} ${from.y}L${x} ${y}`;
+    if (curve !== "smooth") return `L${x} ${y}`;
+    const third = (x - from.x) / 3, [start, end] = controls[index - 1];
+    return `C${from.x + third} ${start} ${x - third} ${end} ${x} ${y}`;
+  }).join("");
+}
+
+/** One path for a whole line. Every run starts anew, so a missing value leaves a gap. */
+export const linePath = (parts: readonly (readonly Point[])[], curve: ChartCurve) =>
+  parts.map((points) => `M${trace(points, curve)}`).join("");
+
+/** The area between one run and the zero line. Its edge is the line itself. */
+export const areaPath = (points: readonly Point[], zero: number, curve: ChartCurve) =>
+  `M${points[0].x} ${zero}L${trace(points, curve)}L${points[points.length - 1].x} ${zero}Z`;
+
+/** Boxes that follow one run closely enough to keep a label off its line. */
+export function lineRects(points: readonly Point[], curve: ChartCurve): Rect[] {
+  const controls = curve === "smooth" ? smoothControls(points) : [];
+  return points.flatMap((from, index): Rect[] => {
+    const to = points[index + 1];
+    if (!to) return [{ x: from.x - 5, y: from.y - 5, width: 10, height: 10 }];
+    const width = to.x - from.x, high = Math.min(from.y, to.y), rise = Math.abs(to.y - from.y);
+    if (curve === "step") return [{ x: from.x, y: from.y - 4, width, height: 8 }, { x: to.x - 4, y: high - 4, width: 8, height: rise + 8 }];
+    const slices = Math.max(1, Math.ceil(width / 12));
+    const at = (slice: number) => {
+      const part = slice / slices, rest = 1 - part;
+      if (curve !== "smooth") return from.y + (to.y - from.y) * part;
+      const [start, end] = controls[index];
+      return rest ** 3 * from.y + 3 * rest ** 2 * part * start + 3 * rest * part ** 2 * end + part ** 3 * to.y;
+    };
+    // The line only rises or only falls between two points, so the ends of a slice hold all of it.
+    return Array.from({ length: slices }, (_, slice) => ({
+      x: from.x + (width * slice) / slices, y: Math.min(at(slice), at(slice + 1)) - 4,
+      width: width / slices, height: Math.abs(at(slice + 1) - at(slice)) + 8,
+    }));
+  });
 }
 
 /** Points that keep a marker on every line: both ends of each run and the points around a crossing. */

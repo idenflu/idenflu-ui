@@ -517,6 +517,41 @@ test('the legend options of a playground move the names and change the code', as
   await expect(section.locator('pre')).not.toContainText('legendAlign');
 });
 
+// #203: the shapes themselves are checked in packages/react/tests/chart.test.mjs.
+test('curve changes the line, its fill and the copied code but no value or marker', {tag:'@mobile'}, async ({page}) => {
+  await openCharts(page);
+  for (const [id, path] of [['line-chart', '.idsLineChart-line'], ['sparkline', '.idsSparkline-line']]) {
+    const section = page.locator(`#${id}-playground`), choice = section.getByRole('group', {name:'curve', exact:true});
+    const line = section.locator(path).first(), marks = section.locator('.idsLineChart-root g[data-series] .idsChart-marker, .idsSparkline-dot');
+    const places = () => marks.evaluateAll(nodes => nodes.map(node => node.getAttribute('d') ?? [node.getAttribute('cx'), node.getAttribute('cy')].join(' ')));
+    await expect(line).toBeVisible();
+    const straight = await line.getAttribute('d'), before = await places();
+    await expect(section.locator('pre')).not.toContainText('curve=');
+    for (const curve of ['smooth', 'step']) {
+      await choice.getByText(curve, {exact:true}).click();
+      await expect(section.locator('pre')).toContainText(`curve="${curve}"`);
+      await expect(line).not.toHaveAttribute('d', straight);
+      expect(await places()).toEqual(before);
+    }
+    await choice.getByText('linear', {exact:true}).click();
+    await expect(line).toHaveAttribute('d', straight);
+    await expect(section.locator('pre')).not.toContainText('curve=');
+  }
+  const examples = page.locator('#charts-curve [data-chart-curve]');
+  await expect(examples).toHaveCount(3);
+  const source = page.locator('#charts-curve pre');
+  await expect(source).toContainText('curve={curve}');
+  await expect(source).toContainText('다음 기록까지 값이 유지될 때');
+  for (const example of await examples.all()) {
+    await expect(example.locator('.idsChart-area')).toHaveCount(2);
+    await expect(example.locator('g[data-series] .idsChart-marker')).toHaveCount(7);
+    const slider = example.getByRole('slider');
+    await slider.press('Home');
+    await expect(slider).toHaveAttribute('aria-valuetext', '11월 1일, 재고 24개');
+    await slider.press('Escape');
+  }
+});
+
 test('equal latest values, long names and an open count of one stay readable', {tag:['@mobile','@theme']}, async ({page}) => {
   const dashboard = await openCharts(page);
   const channelStyles = await seriesStyle(panel(dashboard, lines));

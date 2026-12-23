@@ -592,6 +592,144 @@ test('Sparkline has a name, no tab stop and fills only from zero', async () => {
   await view.dispose();
 });
 
+// #203: how a line gets from one value to the next.
+/** Parts of path data as [command, ...numbers]. */
+const commands = d => [...d.matchAll(/([MLCZ])([^MLCZ]*)/g)].map(([, name, rest]) => [name, ...rest.trim().split(/[ ,]+/).filter(Boolean).map(Number)]);
+/** Points along path data, many per part, with the index of the part they belong to. */
+function walk(d, steps = 40) {
+  const found = [];
+  let at = null;
+  commands(d).forEach(([name, ...n], part) => {
+    if (name === 'Z') return;
+    const to = n.slice(-2);
+    for (let step = name === 'M' ? steps : 0; step <= steps; step++) {
+      const t = step / steps, r = 1 - t;
+      const mix = axis => (name === 'M' ? to[axis] : name === 'L' ? r * at[axis] + t * to[axis]
+        : r ** 3 * at[axis] + 3 * r * r * t * n[axis] + 3 * r * t * t * n[2 + axis] + t ** 3 * to[axis]);
+      found.push({ x: mix(0), y: mix(1), part });
+    }
+    at = to;
+  });
+  return found;
+}
+const curves = ['linear', 'smooth', 'step'];
+const evenly = values => values.map((y, index) => ({ x: 10 + index * 37, y }));
+// Jumps, level parts, turns, tiny changes and values below zero.
+const shapes = [
+  [0, 1000, 1001, 1001, -400, -399, 3, 3, 3, 90], [5, 5, 5], [1, 2, 900], [900, 2, 1], [0, 0.001, 1000], [-3, 4, -3, 4],
+  [7, 7, 8, 8, -8, -8], [12, 7], [4],
+  ...Array.from({ length: 60 }, (_, seed) => Array.from({ length: 9 }, (_, index) => Math.round(Math.sin(seed * 12.9898 + index * 78.233) * 1000) / (seed % 3 ? 1 : 100))),
+];
+
+test('smooth lines pass through every value and stay between the two values they connect', () => {
+  for (const values of shapes) {
+    const points = evenly(values), found = walk(math.linePath([points], 'smooth'));
+    points.slice(1).forEach((to, index) => {
+      const from = points[index], part = found.filter(point => point.part === index + 1), room = 1e-9 * (1 + Math.abs(from.y) + Math.abs(to.y));
+      assert.ok(Math.abs(part[0].y - from.y) <= room && Math.abs(part.at(-1).y - to.y) <= room, `${values}: ends of ${index}`);
+      part.forEach((point, step) => {
+        assert.ok(point.y >= Math.min(from.y, to.y) - room && point.y <= Math.max(from.y, to.y) + room, `${values}: ${point.y} leaves ${from.y}–${to.y}`);
+        if (step) assert.ok((point.y - part[step - 1].y) * Math.sign(to.y - from.y) >= -room && point.x > part[step - 1].x, `${values}: turns back in ${index}`);
+      });
+    });
+  }
+  // The direction of a line does not change at a value, so it has no corner there.
+  const parts = commands(math.linePath([evenly([0, 10, 30, 80])], 'smooth'));
+  for (const index of [1, 2]) {
+    const [, , , x2, y2, x, y] = parts[index], [, x1, y1] = parts[index + 1];
+    assert.ok(Math.abs((y - y2) / (x - x2) - (y1 - y) / (x1 - x)) < 1e-9);
+  }
+  const straight = walk(math.linePath([evenly([12, 7])], 'smooth'));
+  assert.ok(straight.every(({ x, y }) => Math.abs(y - (12 - (5 * (x - 10)) / 37)) < 1e-9), 'two values have nothing to bend');
+});
+
+test('step lines keep a value until the next one, and linear lines stay as they were', () => {
+  const points = [{ x: 0, y: 5 }, { x: 10, y: 5 }, { x: 20, y: 9 }];
+  assert.equal(math.linePath([points], 'step'), 'M0 5L10 5L10 5L20 5L20 9');
+  assert.equal(math.linePath([points, [{ x: 40, y: 1 }]], 'linear'), 'M0 5L10 5L20 9M40 1');
+  assert.equal(math.areaPath(points, 30, 'linear'), 'M0 30L0 5L10 5L20 9L20 30Z');
+});
+
+test('the boxes that keep a label off a line hold all of it', () => {
+  for (const curve of curves) for (const values of shapes) {
+    const points = evenly(values.map(value => value / 5)), rects = math.lineRects(points, curve);
+    for (const { x, y } of walk(math.linePath([points], curve))) {
+      assert.ok(rects.some(rect => x >= rect.x - 1e-6 && x <= rect.x + rect.width + 1e-6 && y >= rect.y && y <= rect.y + rect.height), `${curve} ${values}: ${x} ${y}`);
+    }
+  }
+});
+
+test('a curve changes the line and its fill only, never the values, markers or keys', async () => {
+  const data = [6, -4, null, 0, null, 8, 3, null, 5, 5, 20].map((n, index) => ({ id: `d${index}`, n }));
+  const chart = props => h(LineChart, { label: '재고', data, categoryKey: 'id', series: [{ key: 'n', label: '수량' }], area: true, markers: 'all', ...props });
+  const read = view => ({
+    line: view.container.querySelector('.idsLineChart-line').getAttribute('d'),
+    areas: view.all('.idsChart-area').map(node => node.getAttribute('d')),
+    markers: view.all('g[data-series] .idsChart-marker').map(node => node.getAttribute('d')),
+    ends: view.text('.idsLineChart-endValue'),
+  });
+  const view = await fixture(chart());
+  const initial = read(view), drawn = {};
+  assert.deepEqual([initial.areas.length, initial.markers.length], [4, 8], 'four runs, and zero is one of the values');
+  for (const curve of curves) {
+    await view.render(chart({ curve }));
+    const now = drawn[curve] = read(view);
+    assert.equal(view.container.firstElementChild.hasAttribute('curve'), false);
+    assert.deepEqual([now.markers, now.ends], [initial.markers, initial.ends]);
+    // Each run of the line is the edge of its own fill.
+    const runs = now.line.split('M').slice(1), zero = commands(now.areas[0])[0][2];
+    assert.equal(runs.length, 4);
+    now.areas.forEach((area, index) => {
+      const parts = commands(`M${runs[index]}`);
+      assert.equal(area, `M${parts[0][1]} ${zero}L${runs[index]}L${parts.at(-1).at(-2)} ${zero}Z`);
+    });
+    assert.ok(!/NaN|Infinity/.test(now.line + now.areas.join()));
+    await view.key('Home');
+    assert.deepEqual(view.tooltip(), ['d0', '수량 6']);
+    await view.key('ArrowRight');
+    assert.match(view.plot().getAttribute('aria-valuetext'), /^d1, 수량 -4$/);
+    await view.key('ArrowRight');
+    assert.deepEqual(view.tooltip(), ['d2', '수량 없음']);
+    await view.key('Escape');
+  }
+  assert.deepEqual(drawn.linear, initial, 'linear is the default');
+  assert.ok(drawn.smooth.line.includes('C') && drawn.step.line !== initial.line);
+  await view.render(chart({ curve: 'smooth', domain: [1, 30], data: data.filter(row => row.n > 0) }));
+  assert.equal(view.all('.idsChart-area').length, 0, 'a fill still needs zero on the axis');
+  await view.dispose();
+
+  const both = await fixture(line({ curve: 'step' }));
+  assert.ok(both.all('.idsLineChart-line').every(node => commands(node.getAttribute('d')).length === 7), 'every series has the same curve');
+  await both.dispose();
+});
+
+test('Sparkline takes the same curves and keeps its dots, gaps and name', async () => {
+  const data = [12, 12, null, 0, null, 7, -3, 10];
+  const chart = props => h(Sparkline, { label: '최근 재고', data, area: true, height: 40, ...props });
+  const read = view => ({
+    line: view.container.querySelector('.idsSparkline-line').getAttribute('d'), areas: view.all('.idsChart-area').map(node => node.getAttribute('d')),
+    dots: view.all('.idsSparkline-dot').map(node => ['cx', 'cy', 'r'].map(name => Number(node.getAttribute(name)))),
+    name: view.container.querySelector('[role="img"]').getAttribute('aria-label'),
+  });
+  const view = await fixture(chart());
+  const initial = read(view);
+  assert.deepEqual(initial.dots.map(([, , r]) => r), [1.5, 3], 'zero between two gaps, and the last value');
+  for (const curve of curves) {
+    await view.render(chart({ curve }));
+    const now = read(view), runs = now.line.split('M').slice(1);
+    assert.equal(view.container.firstElementChild.hasAttribute('curve'), false);
+    assert.deepEqual([now.dots, now.name, runs.length, now.areas.length], [initial.dots, initial.name, 3, 3]);
+    now.areas.forEach((area, index) => assert.ok(area.includes(`L${runs[index]}L`), `${curve}: the fill follows the line`));
+    assert.deepEqual(commands(now.line).at(-1).slice(-2), now.dots.at(-1).slice(0, 2), 'the last dot is on the last value');
+    assert.ok(walk(now.line).every(({ y }) => y >= 4 - 1e-9 && y <= 36 + 1e-9), 'nothing is cut');
+    if (curve === 'linear') assert.deepEqual(now, initial);
+    else assert.notEqual(now.line, initial.line);
+  }
+  await view.render(chart({ curve: 'smooth', data: [5] }));
+  assert.equal(view.all('.idsSparkline-dot').length, 1);
+  await view.dispose();
+});
+
 test('ProportionBar keeps real shares and explains totals it cannot divide', async () => {
   const items = [{ id: 'mail', label: '메일', value: 60 }, { id: 'phone', label: '전화', value: 38 }, { id: 'visit', label: '방문', value: 2 }];
   const view = await fixture(h(ProportionBar, { label: '채널별 비중', items, formatValue: value => `${value}건` }));

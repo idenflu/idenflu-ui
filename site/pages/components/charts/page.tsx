@@ -1,5 +1,6 @@
-import { Alert, AlertDescription, AlertTitle } from "@idenflu/idf-ui-react";
+import { Alert, AlertDescription, AlertTitle, CodeBlock } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
+import sources from "../../../dist/demo-sources.json";
 import { documentHref } from "../../../document-routes";
 import { APIReference } from "./api-reference";
 import { ChartColorsDemo } from "./colors-demo";
@@ -9,6 +10,7 @@ import { ChartDecisionTable } from "./decisions";
 import { ChartLimitsDemo } from "./limits-demo";
 import { ChartPlaygroundDemos } from "./playground-demo";
 import { ChartSeriesDemo } from "./series-demo";
+import { StockCurves } from "./stock-curves.example";
 import { ChartStyleDemo } from "./style-demo";
 
 export function ChartsPage() {
@@ -51,6 +53,22 @@ export function ChartsPage() {
         description="처리율은 83%와 98% 사이에서 움직입니다. domain을 auto로 지정해 축을 80%부터 그리고 목표 90%를 함께 표시합니다."
       >
         <ChartDomainDemo />
+      </Section>
+      <Section
+        id="charts-curve"
+        numbered={false}
+        title="직선·곡선·계단형으로 잇기"
+        description="같은 재고를 curve만 바꿔 비교합니다. 수량을 세지 않은 11월 5일에는 선과 면이 모두 끊기고, 11월 6일의 0개는 값으로 그립니다. Sparkline에도 같은 값을 씁니다."
+      >
+        <StockCurves />
+        <CodeBlock
+          code={sources["charts/stock-curves"]}
+          language="tsx"
+          copy
+          maxHeight={480}
+          filename="StockCurves.tsx"
+          aria-label="재고 연결 방식 비교 코드"
+        />
       </Section>
       <Section
         id="charts-limits"
@@ -104,6 +122,7 @@ export function ChartsPage() {
           <li>선 끝 라벨을 놓고도 그림 영역이 300px 이상이면 이름과 최신값을 선 끝에 적습니다. 그보다 좁으면 이름과 최신값을 차트 위로 옮깁니다. legend로 위치를 지정하면 폭과 관계없이 그곳에만 적습니다.</li>
           <li>숫자나 축 이름이 겹치면 줄여서 표시하고, 고른 항목의 값은 항목 옆의 툴팁에 모두 적습니다. 툴팁은 고른 막대와 점을 가리지 않습니다.</li>
           <li>작은 구간도 실제 비율로 그립니다. 폭을 늘리는 대신 건수와 비중을 옆이나 표에 적습니다.</li>
+          <li>curve를 바꿔도 선은 모든 관측점을 지나고 이웃한 두 값의 범위를 벗어나지 않습니다. 점 사이의 곡선은 관측값이 아니므로 값은 마커와 툴팁에서 읽습니다.</li>
           <li>0은 값으로 그리고 null은 ‘없음’으로 구분합니다.</li>
         </ul>
         <p>로딩과 조회 실패를 포함한 화면 흐름은 <a href={documentHref("patterns/dashboard")}>대시보드 패턴</a>에서 확인합니다.</p>

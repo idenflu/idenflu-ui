@@ -1,14 +1,14 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import {
-  axisLabels, dataScale, exactScale, freePlace, legendPlace, markedPoints, minPlot, niceScale, runs, slotCount, spreadLabels, textWidth,
-  type ChartValue, type Rect,
+  areaPath, axisLabels, dataScale, exactScale, freePlace, legendPlace, linePath, lineRects, markedPoints, minPlot, niceScale, runPoints, runs,
+  slotCount, spreadLabels, textWidth, type Rect,
 } from "./chart-math";
 import {
   ChartGuides, ChartLegend, ChartPlot, markerPath, markerShapes, rootStyle, seriesColor, useChartData, useSlots, useWidth,
 } from "./chart-parts";
 import { ChartMarker } from "./ChartMarker";
-import type { ChartBaseProps, ChartMarkerShape } from "./chart-types";
+import type { ChartBaseProps, ChartCurve, ChartMarkerShape } from "./chart-types";
 
 export interface LineChartSeries<Key extends string = string> {
   /** Property of each row that holds the value. null breaks the line, 0 does not. */
@@ -26,6 +26,11 @@ export interface LineChartProps<T> extends ChartBaseProps<T> {
   series: readonly LineChartSeries<Extract<keyof T, string>>[];
   /** Value axis. auto narrows it to the data and a pair sets both ends. Values outside a pair widen it. */
   domain?: "zero" | "auto" | readonly [min: number, max: number];
+  /**
+   * How every line gets from one value to the next. smooth passes through each value without leaving the range
+   * of its neighbors, and step keeps a value until the next category. Values read by users stay the same.
+   */
+  curve?: ChartCurve;
   /** Fills a single series down to zero. Ignored while the axis starts elsewhere. */
   area?: boolean;
   /** Key of the series drawn heavier with every marker. Colors stay the same. */
@@ -38,13 +43,10 @@ export interface LineChartProps<T> extends ChartBaseProps<T> {
 
 const lineChart = cva("idsChart-root idsLineChart-root");
 
-const linePath = (values: readonly ChartValue[], x: (index: number) => number, y: (value: number) => number) =>
-  runs(values).map((run) => run.map((index, i) => `${i ? "L" : "M"}${x(index)} ${y(values[index] ?? 0)}`).join("")).join("");
-
 /** Compares how up to four quantities change across the categories. The ref points to the chart root. */
 export const LineChart = React.forwardRef(function LineChart<T>(props: LineChartProps<T>, ref: React.ForwardedRef<HTMLDivElement>) {
   const {
-    label, data, categoryKey, series, domain = "zero", area = false, emphasizedKey, markers = "auto", legend = "auto", legendAlign, summary,
+    label, data, categoryKey, series, domain = "zero", curve = "linear", area = false, emphasizedKey, markers = "auto", legend = "auto", legendAlign, summary,
     grid = true, referenceLine, height: plotHeight = 150, className, classNames, tooltip: _tooltip,
     // Read by useChartData. Listed here so they stay off the root element.
     formatCategory, formatCategoryTick, formatCategoryDetail, formatValue, formatTick: _formatTick, value, defaultValue, onValueChange,
@@ -88,6 +90,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
   // A single category sits in the middle instead of on the axis.
   const x = (index: number) => (last ? left + index * step : (left + right) / 2);
   const y = (number: number) => base - ((number - scale.min) / (scale.max - scale.min)) * plotHeight;
+  const drawnRuns = values.map((item) => runPoints(item, x, y));
   const ends = values.map((item) => y(item[last] ?? 0));
   const places = spreadLabels(ends, labelGap, base - 4);
   const marked = markedPoints(values);
@@ -107,16 +110,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
   let referencePlace: Rect | null = null;
   if (reference && width > 0) {
     const size = { width: textWidth(reference.label, em), height: 1.3 * em };
-    // Slices follow a sloped line closely enough to keep the label off it.
-    const taken = values.flatMap((item) => runs(item).flatMap((run) => run.flatMap((index, position): Rect[] => {
-      const from = { x: x(index), y: y(item[index] ?? 0) }, next = run[position + 1];
-      if (next === undefined) return [{ x: from.x - 5, y: from.y - 5, width: 10, height: 10 }];
-      const to = { x: x(next), y: y(item[next] ?? 0) }, slices = Math.max(1, Math.ceil(step / 12));
-      return Array.from({ length: slices }, (_, slice) => {
-        const at = (part: number) => from.y + ((to.y - from.y) * part) / slices;
-        return { x: from.x + (step * slice) / slices, y: Math.min(at(slice), at(slice + 1)) - 4, width: step / slices, height: Math.abs(at(slice + 1) - at(slice)) + 8 };
-      });
-    })));
+    const taken = drawnRuns.flatMap((item) => item.flatMap((points) => lineRects(points, curve)));
     const starts = Array.from({ length: 13 }, (_, part) => left + 4 + ((right - left - 8 - size.width) * part) / 12);
     referencePlace = freePlace([-1.5 * em, 0.2 * em].flatMap((shift) =>
       starts.map((start) => ({ x: start, y: referenceAt + shift, ...size })))
@@ -169,13 +163,13 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
         {...{ label, chart, describe, width }}
       >
         <ChartGuides from={left} to={right} position={y} format={formatTick} {...{ scale, grid }} />
-        {filled && runs(values[0]).map((run) => (
+        {filled && drawnRuns[0].map((points, part) => (
           <path
-            key={run[0]}
+            key={part}
             className="idsChart-area"
             data-slot={slotOf(series[0].key) + 1}
             style={seriesColor(series[0].color)}
-            d={`M${x(run[0])} ${y(0)}${run.map((index) => `L${x(index)} ${y(values[0][index] ?? 0)}`).join("")}L${x(run[run.length - 1])} ${y(0)}Z`}
+            d={areaPath(points, y(0), curve)}
           />
         ))}
         {reference && <line className="idsChart-reference" x1={left} x2={right} y1={referenceAt} y2={referenceAt} />}
@@ -197,7 +191,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
               data-emphasis={emphasizedKey ? (strong ? "strong" : "quiet") : undefined}
               style={seriesColor(item.color)}
             >
-              <path className="idsLineChart-line" d={linePath(values[column], x, y)} />
+              <path className="idsLineChart-line" d={linePath(drawnRuns[column], curve)} />
               {values[column].map((number, index) => number !== null && (
                 <path
                   key={index}

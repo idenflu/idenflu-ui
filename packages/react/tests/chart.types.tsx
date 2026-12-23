@@ -1,7 +1,7 @@
 import * as React from 'react';
 import {
   BarChart, LineChart, ProportionBar, Sparkline, ChartMarker,
-  type BarChartProps, type BarChartSeries, type ChartColors, type ChartMarkerShape, type LineChartSeries, type ProportionBarItem,
+  type BarChartProps, type BarChartSeries, type ChartColors, type ChartCurve, type ChartMarkerShape, type LineChartSeries, type ProportionBarItem,
 } from '../dist/index.js';
 
 interface Week { id: string; from: string; received: number; done: number | null }
@@ -34,6 +34,15 @@ const colors: ChartColors = { light: ['#1062d3'], dark: ['#7fabee'] };
 <BarChart label="주별 접수" data={weeks} categoryKey="id" series={bars} colors={{ light: ['teal'] }} />;
 // @ts-expect-error A Sparkline has one line.
 <Sparkline label="추이" data={[1]} colors={['teal']} />;
+const curve: ChartCurve = 'step';
+<LineChart label="주별 접수" data={weeks} categoryKey="id" series={lines} curve={curve} />;
+<Sparkline label="추이" data={[1, null, 2]} curve="smooth" />;
+// @ts-expect-error A curve is one of three names.
+<Sparkline label="추이" data={[1]} curve="natural" />;
+// @ts-expect-error A curve belongs to the whole chart, not to one series.
+<LineChart label="주별 접수" data={weeks} categoryKey="id" series={[{ key: 'received', label: '접수', curve: 'step' }]} />;
+// @ts-expect-error Bars have no line.
+<BarChart {...props} curve="step" />;
 const marker: ChartMarkerShape = 'diamond';
 <ChartMarker ref={React.createRef<SVGSVGElement>()} marker={marker} />;
 

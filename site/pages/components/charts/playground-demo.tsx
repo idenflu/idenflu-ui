@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import {
   BarChart, Box, Caption, ChartMarker, LineChart, ProportionBar, Sparkline,
-  type BarChartSeries, type LineChartSeries, type ProportionBarItem,
+  type BarChartSeries, type ChartCurve, type LineChartSeries, type ProportionBarItem,
 } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { PropsPlayground, type PlaygroundControl } from "../../../components/PropsPlayground";
@@ -38,6 +38,8 @@ const legendControls = (places: readonly LegendPlace[]) => [
     belongsTo: { name: "legend" as const, values: places.filter((place) => place !== "none") },
   },
 ];
+
+const curveControl = { name: "curve" as const, options: [{ value: "linear" }, { value: "smooth" }, { value: "step" }] };
 
 /* BarChart */
 
@@ -206,6 +208,7 @@ const lines: readonly LineChartSeries<Channel>[] = [
 type LineChartValues = {
   count: "4" | "2" | "1";
   domain: "zero" | "auto" | "pair";
+  curve: ChartCurve;
   area: boolean;
   emphasizedKey: "none" | Channel;
   markers: "auto" | "all" | "none";
@@ -225,6 +228,7 @@ type LineChartValues = {
 export const lineChartPlaygroundDefaults: LineChartValues = {
   count: "4",
   domain: "zero",
+  curve: "linear",
   area: false,
   emphasizedKey: "none",
   markers: "auto",
@@ -244,6 +248,7 @@ export const lineChartPlaygroundDefaults: LineChartValues = {
 export const lineChartPlaygroundControls: readonly PlaygroundControl<LineChartValues>[] = [
   { name: "count", label: "계열 수", options: [{ value: "4" }, { value: "2" }, { value: "1" }] },
   { name: "domain", options: [{ value: "zero" }, { value: "auto" }, { value: "pair", label: "[0, 50]" }] },
+  curveControl,
   { name: "area", belongsTo: { name: "count", values: ["1"] } },
   {
     name: "emphasizedKey",
@@ -275,6 +280,7 @@ function lineChartProps(values: LineChartValues) {
     colors: colorOptions[values.colors],
     series,
     domain: domains[values.domain],
+    curve: changed(values.curve, "linear"),
     area: values.area || undefined,
     emphasizedKey: values.emphasizedKey === "none" ? undefined : values.emphasizedKey,
     markers: changed(values.markers, "auto"),
@@ -339,11 +345,12 @@ export function lineChartPlaygroundCode(values: LineChartValues) {
 
 /* Sparkline */
 
-type SparklineValues = { area: boolean; color: "primary" | "neutral"; height: string; endMarker: boolean; lineWidth: string };
+type SparklineValues = { curve: ChartCurve; area: boolean; color: "primary" | "neutral"; height: string; endMarker: boolean; lineWidth: string };
 const received = [36, 44, 40, 49, 42, 51, 47, 58];
 
-export const sparklinePlaygroundDefaults: SparklineValues = { area: false, color: "primary", height: "24", endMarker: true, lineWidth: "2px" };
+export const sparklinePlaygroundDefaults: SparklineValues = { curve: "linear", area: false, color: "primary", height: "24", endMarker: true, lineWidth: "2px" };
 export const sparklinePlaygroundControls: readonly PlaygroundControl<SparklineValues>[] = [
+  curveControl,
   { name: "area" },
   { name: "color", options: [{ value: "primary" }, { value: "neutral" }] },
   { name: "height", label: "height (px)", options: [{ value: "24" }, { value: "40" }, { value: "64" }] },
@@ -352,6 +359,7 @@ export const sparklinePlaygroundControls: readonly PlaygroundControl<SparklineVa
 ];
 
 const sparklineProps = (values: SparklineValues) => ({
+  curve: changed(values.curve, "linear"),
   area: values.area || undefined,
   color: changed(values.color, "primary"),
   height: values.height === "24" ? undefined : Number(values.height),
@@ -511,7 +519,7 @@ export function ChartPlaygroundDemos() {
         id="line-chart-playground"
         numbered={false}
         title="LineChart 조합 편집기"
-        description="축 범위, 이름의 위치, 마커와 선 패턴을 바꿔 봅니다. 면 채움은 계열이 하나이고 축이 0을 포함할 때만 표시합니다."
+        description="축 범위, 선을 잇는 방식(curve), 이름의 위치, 마커와 선 패턴을 바꿔 봅니다. 면 채움은 계열이 하나이고 축이 0을 포함할 때만 표시합니다."
       >
         <PropsPlayground label="LineChart" minPreviewWidth={280} controls={lineChartPlaygroundControls} defaults={lineChartPlaygroundDefaults} code={lineChartPlaygroundCode}>
           {(values) => <LineChartPlaygroundExample values={values} />}
@@ -521,7 +529,7 @@ export function ChartPlaygroundDemos() {
         id="sparkline-playground"
         numbered={false}
         title="Sparkline 조합 편집기"
-        description="area를 켜면 0부터 채워 높이가 실제 비율을 따르고, 끄면 값의 범위에 맞춘 선만 그립니다. 선만 있을 때는 증감의 방향만 읽습니다."
+        description="area를 켜면 0부터 채워 높이가 실제 비율을 따르고, 끄면 값의 범위에 맞춘 선만 그립니다. 선만 있을 때는 증감의 방향만 읽습니다. curve로 직선, 곡선과 계단형을 비교합니다."
       >
         <PropsPlayground label="Sparkline" controls={sparklinePlaygroundControls} defaults={sparklinePlaygroundDefaults} code={sparklinePlaygroundCode}>
           {(values) => <SparklinePlaygroundExample values={values} />}
