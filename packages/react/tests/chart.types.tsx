@@ -1,7 +1,7 @@
 import * as React from 'react';
 import {
   BarChart, LineChart, ProportionBar, Sparkline, ChartMarker,
-  type BarChartProps, type BarChartSeries, type ChartMarkerShape, type LineChartSeries, type ProportionBarItem,
+  type BarChartProps, type BarChartSeries, type ChartColors, type ChartMarkerShape, type LineChartSeries, type ProportionBarItem,
 } from '../dist/index.js';
 
 interface Week { id: string; from: string; received: number; done: number | null }
@@ -20,6 +20,13 @@ const items: ProportionBarItem[] = [{ id: 'a', label: '메일', value: 1, marker
 <ProportionBar ref={div} label="비중" items={items} tooltip="item" classNames={{ tooltip: 'c' }} />;
 // @ts-expect-error A proportion has no axis to read along.
 <ProportionBar label="비중" items={items} tooltip="axis" />;
+const colors: ChartColors = { light: ['#1062d3'], dark: ['#7fabee'] };
+<ProportionBar label="비중" items={items} colors={colors} />;
+<LineChart label="주별 접수" data={weeks} categoryKey="id" series={lines} colors={['teal', 'var(--phone)']} />;
+// @ts-expect-error Colors by theme need both themes.
+<BarChart label="주별 접수" data={weeks} categoryKey="id" series={bars} colors={{ light: ['teal'] }} />;
+// @ts-expect-error A Sparkline has one line.
+<Sparkline label="추이" data={[1]} colors={['teal']} />;
 const marker: ChartMarkerShape = 'diamond';
 <ChartMarker ref={React.createRef<SVGSVGElement>()} marker={marker} />;
 

@@ -452,6 +452,28 @@ test('a series color reaches the bars, the legend and the lines as one variable'
   await view.dispose();
 });
 
+// #198: the order against variables and themes is measured in tests/chart.spec.js.
+test('colors of a chart become variables for both themes and leave out what is not given', async () => {
+  const given = node => Object.fromEntries([...node.style].filter(name => name.startsWith('--_chart-')).map(name => [name.slice(9), node.style.getPropertyValue(name)]));
+  const share = props => h(ProportionBar, { label: '비중', items: [{ id: 'a', label: '가', value: 1 }], ...props });
+  const view = await fixture(bar({ colors: ['teal', 'plum'], style: { opacity: '0.5' } }));
+  for (const chart of [bar, line, share]) {
+    await view.render(chart({ colors: ['teal', 'plum'], style: { opacity: '0.5' } }));
+    assert.deepEqual(given(view.container.firstChild), { 'light-1': 'teal', 'light-2': 'plum', 'dark-1': 'teal', 'dark-2': 'plum' });
+    assert.equal(view.container.firstChild.style.opacity, '0.5');
+    assert.equal(view.container.firstChild.hasAttribute('colors'), false);
+    await view.render(chart({ colors: { light: ['teal'], dark: ['', 'plum', 'gold', 'navy', 'red'] } }));
+    assert.deepEqual(given(view.container.firstChild), { 'light-1': 'teal', 'dark-2': 'plum', 'dark-3': 'gold', 'dark-4': 'navy' });
+    for (const props of [{ colors: [] }, {}]) {
+      await view.render(chart(props));
+      assert.deepEqual(given(view.container.firstChild), {});
+    }
+  }
+  await view.dispose();
+  // The style sheet picks the theme, so the server sends both lists.
+  assert.match(renderToString(line({ colors: { light: ['teal'], dark: ['plum'] } })), /style="--_chart-light-1:teal;--_chart-dark-1:plum"/);
+});
+
 test('LineChart names the ends when there is room and moves the names above otherwise', async () => {
   const view = await fixture(line());
   const root = view.container.firstElementChild;

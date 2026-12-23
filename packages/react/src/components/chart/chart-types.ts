@@ -12,6 +12,9 @@ export interface ChartClassNames {
   tooltip?: string;
 }
 
+/** CSS colors in the order charts assign them. One list serves both themes. */
+export type ChartColors = readonly string[] | { light: readonly string[]; dark: readonly string[] };
+
 export interface ChartReferenceLine {
   value: number;
   /** Visible name, such as "목표 90%". */
@@ -27,6 +30,8 @@ export interface ChartBaseProps<T>
   data: readonly T[];
   /** Property that identifies a category. Its value must be unique and is the chosen `value`. */
   categoryKey: Extract<keyof T, string>;
+  /** Up to four colors for the series without a color of their own. The rest keep the default colors. */
+  colors?: ChartColors;
   /** Full category name for the tooltip, screen readers and shortened axes. Defaults to the category value. */
   formatCategory?: (row: T, index: number) => string;
   /** Short name on the axis, such as "3주". Defaults to the full name. */

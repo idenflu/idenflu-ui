@@ -2,10 +2,10 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { useLocale } from "../locale/LocaleProvider";
 import { partAt, shares } from "./chart-math";
-import { markerPath, markerShapes, seriesColor, useDataProblem, usePointerReading, useSelection, useSlots, useWidth } from "./chart-parts";
+import { markerPath, markerShapes, rootStyle, seriesColor, useDataProblem, usePointerReading, useSelection, useSlots, useWidth } from "./chart-parts";
 import { ChartMarker } from "./ChartMarker";
 import { ChartTooltip } from "./ChartTooltip";
-import type { ChartClassNames, ChartMarkerShape } from "./chart-types";
+import type { ChartClassNames, ChartColors, ChartMarkerShape } from "./chart-types";
 
 export interface ProportionBarItem {
   id: string;
@@ -21,6 +21,8 @@ export interface ProportionBarProps extends Omit<React.HTMLAttributes<HTMLDivEle
   /** Accessible name, such as "11월 채널별 접수 비중". */
   label: string;
   items: readonly ProportionBarItem[];
+  /** Up to four colors for the items without a color of their own. The rest keep the default colors. */
+  colors?: ChartColors;
   /** Bar height in pixels. */
   size?: number;
   /** auto marks segments of 6% or more. Show the same ChartMarker beside each name. */
@@ -39,7 +41,7 @@ const cursorReach = 10, fingerReach = 24;
 
 /** Parts of one total at their real share. Names, values and percentages belong to a list or table beside it. */
 export const ProportionBar = React.forwardRef<HTMLDivElement, ProportionBarProps>(function ProportionBar(
-  { label, items, size = 10, markers = "auto", tooltip = "item", formatValue, className, classNames, ...props }, ref,
+  { label, items, colors, size = 10, markers = "auto", tooltip = "item", formatValue, className, classNames, style, ...props }, ref,
 ) {
   const { locale, messages: { chart: text } } = useLocale();
   const [plotRef, width, plotNode] = useWidth();
@@ -57,7 +59,7 @@ export const ProportionBar = React.forwardRef<HTMLDivElement, ProportionBarProps
     const { left } = event.currentTarget.getBoundingClientRect();
     return partAt(Math.min(width - 1, Math.max(0, event.clientX - left)), edges, event.pointerType === "touch" ? fingerReach : cursorReach);
   });
-  const root = { ...props, ref, className: proportionBar({ className }) };
+  const root = { ...props, ref, className: proportionBar({ className }), style: rootStyle(colors, style) };
   const problem = !items.length ? text.noData : wrong.length ? text.invalidShare : parts[0] === null ? text.zeroTotal : null;
   if (problem) return <div {...root}><p className="idsChart-note" style={{ minHeight: height }}>{problem}</p></div>;
 

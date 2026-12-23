@@ -113,6 +113,11 @@ export const undeclaredTokens = [
     names: ["--_chart-color"],
   },
   {
+    kind: "runtime",
+    reason: "Charts write the colors given by the app for each theme.",
+    pattern: /^--_chart-(light|dark)-[1-4]$/,
+  },
+  {
     kind: "public",
     reason: "Select icon size that apps set on a field or an area.",
     names: ["--icon-size"],

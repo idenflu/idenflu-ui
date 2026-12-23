@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { axisLabels, freePlace, niceScale, slotCount, textWidth, wrapLabel, type ChartValue, type Rect } from "./chart-math";
-import { ChartGuides, ChartPlot, seriesColor, useChartData, useSlots, useWidth } from "./chart-parts";
+import { ChartGuides, ChartPlot, rootStyle, seriesColor, useChartData, useSlots, useWidth } from "./chart-parts";
 import type { ChartBaseProps } from "./chart-types";
 
 export interface BarChartSeries<Key extends string = string> {
@@ -74,7 +74,7 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
     tooltip: _tooltip,
     // Read by useChartData. Listed here so they stay off the root element.
     formatCategory, formatCategoryTick, formatCategoryDetail, formatValue, formatTick: _formatTick, value, defaultValue, onValueChange,
-    "aria-describedby": describedBy, ...rest
+    "aria-describedby": describedBy, colors, style, ...rest
   } = props;
   const emphasized = series.filter((item) => item.tone !== "muted");
   const slotOf = useSlots(emphasized, slotCount);
@@ -89,7 +89,7 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
   // Server markup has no measured text, so it reserves the height of a 12px caption.
   const em = measured || 12;
   const count = data.length, across = orientation === "horizontal";
-  const root = { ...rest, ref, className: barChart({ bordered, className }) };
+  const root = { ...rest, ref, className: barChart({ bordered, className }), style: rootStyle(colors, style) };
   if (!count || !series.length) {
     return <div {...root}><p className="idsChart-empty" style={{ minHeight: height ?? 150 }}>{text.noData}</p></div>;
   }

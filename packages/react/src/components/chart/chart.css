@@ -23,27 +23,46 @@
   --_chart-fill: color-mix(in srgb, var(--primary) 20%, transparent);
 }
 
+/* The `colors` of a chart, which it writes on its root for both themes. */
+:where(.idsChart-root, .idsProportionBar-root) {
+  --_chart-given-1: var(--_chart-light-1);
+  --_chart-given-2: var(--_chart-light-2);
+  --_chart-given-3: var(--_chart-light-3);
+  --_chart-given-4: var(--_chart-light-4);
+}
+
+:where([data-theme="dark"]) :where(.idsChart-root, .idsProportionBar-root) {
+  --_chart-given-1: var(--_chart-dark-1);
+  --_chart-given-2: var(--_chart-dark-2);
+  --_chart-given-3: var(--_chart-dark-3);
+  --_chart-given-4: var(--_chart-dark-4);
+}
+
 /*
- * An inline --_chart-color from the app comes first. The public --chart-* variables are
- * read where the color is drawn, so an ancestor or className can set them.
+ * A color of the app comes first: of the series, then of the chart. The public --chart-*
+ * variables are read where the color is drawn, so an ancestor or className can set them.
  */
 :where(.idsChart-svg, .idsChart-svg *)[data-slot="1"] {
-  --_chart-series: var(--_chart-color, var(--chart-series-1, var(--primary)));
+  --_chart-own: var(--_chart-color, var(--_chart-given-1));
+  --_chart-series: var(--_chart-own, var(--chart-series-1, var(--primary)));
   --_chart-dash: none;
 }
 
 :where(.idsChart-svg, .idsChart-svg *)[data-slot="2"] {
-  --_chart-series: var(--_chart-color, var(--chart-series-2, var(--_chart-green)));
+  --_chart-own: var(--_chart-color, var(--_chart-given-2));
+  --_chart-series: var(--_chart-own, var(--chart-series-2, var(--_chart-green)));
   --_chart-dash: 8 3;
 }
 
 :where(.idsChart-svg, .idsChart-svg *)[data-slot="3"] {
-  --_chart-series: var(--_chart-color, var(--chart-series-3, var(--_chart-orange)));
+  --_chart-own: var(--_chart-color, var(--_chart-given-3));
+  --_chart-series: var(--_chart-own, var(--chart-series-3, var(--_chart-orange)));
   --_chart-dash: 3 3;
 }
 
 :where(.idsChart-svg, .idsChart-svg *)[data-slot="4"] {
-  --_chart-series: var(--_chart-color, var(--chart-series-4, var(--_chart-violet)));
+  --_chart-own: var(--_chart-color, var(--_chart-given-4));
+  --_chart-series: var(--_chart-own, var(--chart-series-4, var(--_chart-violet)));
   --_chart-dash: 9 3 2 3;
 }
 
@@ -279,8 +298,11 @@
   fill: var(--chart-selection, var(--surface-selected));
 }
 
+/* A line in a color of the app is filled with a tint of it. */
 .idsChart-area {
-  fill: var(--chart-area, var(--_chart-fill));
+  --_chart-tint: color-mix(in srgb, var(--_chart-own) 16%, transparent);
+
+  fill: var(--chart-area, var(--_chart-tint, var(--_chart-fill)));
 }
 
 /* Thinner than a series, without markers or a pattern, so it never reads as one. */
@@ -310,7 +332,7 @@
 .idsBarChart-bar,
 .idsBarChart-hatchLine,
 .idsBarChart-inside {
-  --_bar-fill: var(--_chart-color, var(--chart-bar-emphasis, var(--primary)));
+  --_bar-fill: var(--_chart-own, var(--chart-bar-emphasis, var(--primary)));
 
   /* From the second series on, the color of the same slot in a LineChart. */
   &:where([data-slot]:not([data-slot="1"])) {

@@ -5,7 +5,7 @@ import {
   type ChartValue, type Rect,
 } from "./chart-math";
 import {
-  ChartGuides, ChartPlot, markerPath, markerShapes, seriesColor, useChartData, useSlots, useWidth,
+  ChartGuides, ChartPlot, markerPath, markerShapes, rootStyle, seriesColor, useChartData, useSlots, useWidth,
 } from "./chart-parts";
 import { ChartMarker } from "./ChartMarker";
 import type { ChartBaseProps, ChartMarkerShape } from "./chart-types";
@@ -53,7 +53,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
     grid = true, referenceLine, height: plotHeight = 150, className, classNames, tooltip: _tooltip,
     // Read by useChartData. Listed here so they stay off the root element.
     formatCategory, formatCategoryTick, formatCategoryDetail, formatValue, formatTick: _formatTick, value, defaultValue, onValueChange,
-    "aria-describedby": describedBy, ...rest
+    "aria-describedby": describedBy, colors, style, ...rest
   } = props;
   const chart = useChartData("LineChart", props, series.map((item) => item.key), [
     series.length > slotCount && `계열이 ${series.length}개입니다. 색과 마커는 ${slotCount}개까지 구분되므로 나머지를 묶거나 차트를 나누세요.`,
@@ -65,7 +65,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
   const [endsRef, endsWidth] = useWidth();
   const id = React.useId();
   const em = measured || 12;
-  const root = { ...rest, ref, className: lineChart({ className }) };
+  const root = { ...rest, ref, className: lineChart({ className }), style: rootStyle(colors, style) };
   if (!data.length || !series.length) {
     return <div {...root}><p className="idsChart-empty" style={{ minHeight: plotHeight }}>{text.noData}</p></div>;
   }
@@ -174,6 +174,8 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
           <path
             key={run[0]}
             className="idsChart-area"
+            data-slot={slotOf(series[0].key) + 1}
+            style={seriesColor(series[0].color)}
             d={`M${x(run[0])} ${y(0)}${run.map((index) => `L${x(index)} ${y(values[0][index] ?? 0)}`).join("")}L${x(run[run.length - 1])} ${y(0)}Z`}
           />
         ))}

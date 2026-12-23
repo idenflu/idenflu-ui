@@ -25,6 +25,7 @@ const bundle = buildSync({
       };
       const channels = ['web', 'phone', 'mail', 'visit'].map((key, index) => ({key, label:['홈페이지', '전화', '이메일', '방문'][index]}));
       const trend = [15,19,17,23,18,21,24,28].map((web, index) => ({id:'c' + index, name:(10 + Math.floor(index / 4)) + '월 ' + (index % 4 + 1) + '주', web, phone:[11,13,12,13,12,13,12,15][index], mail:[7,8,7,9,8,12,7,10][index], visit:[3,4,4,4,4,5,4,5][index], gold:9, navy:9, last:9}));
+      const own = ['#c2377f', '#607890'], painted = channels.map(item => item.key === 'phone' ? {...item, color:'#9065d0'} : item);
       const charts = {
         default:() => h(BarChart, {label:'기본', data:weeks, ...named, formatCategoryDetail:row => row.dates, series:[{key:'received', label:'접수', tone:'muted'}, {key:'completed', label:'처리 완료'}]}),
         stacked:() => h(BarChart, {label:'누적', stacked:true, data:weeks.map(row => ({...row, returned:20})), ...named, series:[{key:'completed', label:'처리 완료'}, {key:'received', label:'접수', tone:'muted'}, {key:'returned', label:'반려'}]}),
@@ -39,6 +40,13 @@ const bundle = buildSync({
           const [open, setOpen] = useState(false);
           return h('div', null, h('button', {onClick:() => setOpen(true)}, '차트 열기'), h(Dialog, {open, onOpenChange:setOpen, 'aria-label':'차트 대화상자'}, h(charts.default)));
         },
+        given:() => h('div', {style:{'--chart-series-2':'#101010', '--chart-series-3':'#0d8a80', '--chart-bar-emphasis':'#101010'}},
+          h(BarChart, {label:'지정 막대', colors:own, data:trend, ...named, series:[{key:'gold', label:'비교', tone:'muted'}, ...painted]}),
+          h(LineChart, {label:'지정 선', colors:own, legend:'top', data:trend, ...named, series:painted}),
+          h(ProportionBar, {label:'지정 비중', colors:own, items:painted.map(({key, ...item}) => ({...item, id:key, value:25}))})),
+        themed:() => h('div', null, [undefined, 'dark', 'dark'].map((theme, index) => h('div', {key:index, 'data-theme':theme},
+          h(LineChart, {label:'테마 ' + index, area:true, colors:index === 2 ? {light:['#c2377f'], dark:[]} : {light:['#c2377f'], dark:['#e58ac6']}, data:trend, ...named, series:[channels[0]]})))),
+        shape:() => h(LineChart, {label:'모양', colors:['#101010', '#202020', '#303030'], legend:'top', data:trend, ...named, series:[{...channels[0], marker:'diamond'}, channels[1]]}),
         spark:() => h(Sparkline, {label:'접수 추이', data:[36, 44, 40, 49, 42, 51, 47, 58], area:true, height:40}),
         marker:() => h('p', null, h(ChartMarker, {marker:'diamond'}), '이메일'),
       };
@@ -155,6 +163,44 @@ test('charts need only styles.css, keep 3:1 against a card and leave the host pa
   const [first, second] = await page.locator('#rate .idsLineChart-line').evaluate(node => node.getAttribute('d').match(/ ([\d.]+)/g).map(Number));
   expect(first - second).toBeGreaterThan(0.5);
   await expect(page.locator('#rate .idsChart-axis').filter({hasText:/^0$/})).toHaveCount(0);
+});
+
+// #198: a chart with its own list of colors inside an area that sets the variables.
+test('a series color comes before the colors of the chart, then the area and the default', {tag:'@theme'}, async ({page}, testInfo) => {
+  await mount(page, testInfo);
+  const dark = testInfo.project.use.colorScheme === 'dark';
+  const paint = (selector, property = 'fill') => page.locator(selector).evaluateAll((nodes, name) => nodes.map(node => getComputedStyle(node)[name]), property);
+  const expected = ['rgb(194, 55, 127)', 'rgb(144, 101, 208)', 'rgb(13, 138, 128)', dark ? 'rgb(174, 94, 207)' : 'rgb(166, 122, 214)'];
+  const [bars, lines, share] = [1, 2, 3].map(index => `#given > div > :nth-child(${index})`);
+  // The muted series keeps its color and takes no place in the list.
+  const muted = dark ? 'rgb(102, 119, 145)' : 'rgb(132, 149, 173)';
+  expect((await paint(`${bars} .idsBarChart-bar[data-series] .idsBarChart-fill`)).slice(0, 5)).toEqual([muted, ...expected]);
+  expect(await paint(`${bars} .idsChart-key .idsBarChart-fill`)).toEqual([muted, ...expected]);
+  expect(await paint(`${lines} .idsLineChart-line`, 'stroke')).toEqual(expected);
+  expect(await paint(`${lines} g[data-series] > .idsChart-marker:nth-child(2)`)).toEqual(expected);
+  expect(await paint(`${lines} .idsChart-key .idsChart-marker`)).toEqual(expected);
+  expect(await paint(`${share} .idsProportionBar-segment`)).toEqual(expected);
+  await page.locator(`${lines} .idsChart-plot`).hover();
+  expect(await paint(`${lines} .idsChart-tooltip .idsChart-marker`)).toEqual(expected);
+  // A given marker takes the color of its place in the list.
+  expect(await paint('#shape .idsLineChart-line', 'stroke')).toEqual(['rgb(48, 48, 48)', 'rgb(16, 16, 16)']);
+
+  // Only the style sheet knows the theme: nothing renders again when it changes.
+  const plum = 'rgb(194, 55, 127)', pink = 'rgb(229, 138, 198)';
+  const themed = () => paint('#themed .idsLineChart-line', 'stroke');
+  const tints = async () => (await paint('#themed .idsChart-area')).map(color => color.match(/[\d.]+/g).map(Number)[0]);
+  const root = page.locator('html');
+  await root.evaluate(node => { node.dataset.theme = 'light'; });
+  const light = await themed();
+  expect(light.slice(0, 2)).toEqual([plum, pink]);
+  // An area in one theme keeps its colors, and an empty list falls back to the brand color.
+  expect(light[2]).not.toBe(plum);
+  const [below, ...rest] = await tints();
+  await root.evaluate(node => { node.dataset.theme = 'dark'; });
+  const after = await themed();
+  expect(after).toEqual([pink, pink, light[2]]);
+  expect(await tints()).toEqual([rest[0], ...rest]);
+  expect(below).not.toBe(rest[0]);
 });
 
 const inside = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
@@ -298,6 +344,12 @@ test('forced colors keep bars, lines, segments and trends visible', async ({page
     expect(new Set(looks).size, scope).toBe(4);
     expect(looks, scope).not.toContain('hidden');
   }
+  // Colors of the app give way too.
+  for (const [index, mark, property] of [[1, '.idsBarChart-bar[data-tone="emphasis"] .idsBarChart-fill', 'fill'], [2, '.idsLineChart-line', 'stroke'], [3, '.idsProportionBar-segment', 'fill']]) {
+    const colors = await page.locator(`#given > div > :nth-child(${index}) ${mark}`).evaluateAll((nodes, name) => nodes.map(node => getComputedStyle(node)[name]), property);
+    expect([...new Set(colors)]).toEqual([text]);
+  }
+  expect(await paint('#themed .idsChart-area', 'fill')).toBe(canvas);
   // 52 pairs of bars are too thin for outlines on a phone, so the two series differ by fill.
   await page.setViewportSize({width:360, height:900});
   await expect(page.locator('#bar-year .idsBarChart-outline:visible')).toHaveCount(0);

@@ -2,9 +2,9 @@ import * as React from "react";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useValue } from "../../shared/use-value";
 import { useLocale } from "../locale/LocaleProvider";
-import { assignSlots, type ChartScale, type ChartValue, type Rect } from "./chart-math";
+import { assignSlots, slotCount, type ChartScale, type ChartValue, type Rect } from "./chart-math";
 import { ChartTooltip, type ChartPointer, type ChartTooltipRow } from "./ChartTooltip";
-import type { ChartBaseProps, ChartMarkerShape } from "./chart-types";
+import type { ChartBaseProps, ChartColors, ChartMarkerShape } from "./chart-types";
 
 /** Layout width of an element, also after it is replaced. 0 until it is known. */
 export function useWidth() {
@@ -44,6 +44,21 @@ export function markerPath(slot: number, x: number, y: number, r: number) {
 /** A series color given by the app. CSS falls back to the color of the slot. */
 export const seriesColor = (color?: string) =>
   (color === undefined ? undefined : { "--_chart-color": color }) as React.CSSProperties | undefined;
+
+/**
+ * Style of a chart root with `colors` as variables. The style sheet picks the list of the theme around
+ * the chart, so server markup starts in the right colors and a theme change needs no render.
+ */
+export function rootStyle(colors?: ChartColors, style?: React.CSSProperties) {
+  if (!colors) return style;
+  const { light, dark } = "light" in colors ? colors : { light: colors, dark: colors };
+  const variables: Record<string, string> = {};
+  for (let slot = 0; slot < slotCount; slot++) {
+    if (light[slot]) variables[`--_chart-light-${slot + 1}`] = light[slot];
+    if (dark[slot]) variables[`--_chart-dark-${slot + 1}`] = dark[slot];
+  }
+  return { ...variables, ...style } as React.CSSProperties;
+}
 
 /** Keeps the slot of every series for as long as the chart is mounted. */
 export function useSlots(items: readonly { key: string; marker?: ChartMarkerShape }[], rest?: number) {
