@@ -2,6 +2,7 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { type PopupPlacement, usePopupPosition } from "../../shared/popup-position";
 import { useEscapeLayer } from "../../shared/escape-layer";
+import { dataAttributes } from "../../shared/forwarded-props";
 import { useLinkElement } from "../../shared/use-link-element";
 import { useOutsidePress } from "../../shared/use-outside-press";
 import { useTriggerRef } from "../../shared/use-trigger-ref";
@@ -27,6 +28,11 @@ export type DropdownMenuProps = {
   defaultOpen?: boolean;
   /** Called when the trigger, a selection, Escape, an outside press or leaving focus opens or closes the menu. */
   onOpenChange?: (open: boolean) => void;
+  /**
+   * 트리거를 감싼 바깥 요소의 id입니다. data-* 속성도 같은 요소에 전달합니다.
+   * @defaultValue undefined
+   */
+  id?: string;
 };
 export type DropdownMenuItemProps = {
   value: string;
@@ -34,6 +40,11 @@ export type DropdownMenuItemProps = {
   disabled?: boolean;
   icon?: React.ReactNode;
   color?: "default" | "danger";
+  /**
+   * 메뉴 항목 button의 id입니다. data-* 속성도 같은 요소에 전달합니다.
+   * @defaultValue undefined
+   */
+  id?: string;
 };
 export interface DropdownMenuLinkProps
   extends Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "color"> {
@@ -81,10 +92,14 @@ export const DropdownMenuItem = React.forwardRef<
   disabled,
   icon,
   color = "default",
+  id,
+  ...props
 }, ref) {
   const menu = React.useContext(MenuContext);
   return (
     <button
+      {...dataAttributes(props)}
+      id={id}
       ref={ref}
       type="button"
       role="menuitem"
@@ -178,8 +193,14 @@ const itemText = (item: HTMLElement) =>
     .toLocaleLowerCase();
 
 export const DropdownMenuDivider = React.forwardRef<HTMLDivElement>(
-  function DropdownMenuDivider(_props, ref) {
-    return <Divider ref={ref} className="idsDropdownMenu-divider" />;
+  function DropdownMenuDivider(props, ref) {
+    return (
+      <Divider
+        {...dataAttributes(props)}
+        ref={ref}
+        className="idsDropdownMenu-divider"
+      />
+    );
   }
 );
 
@@ -196,6 +217,8 @@ export const DropdownMenu = React.forwardRef<
   open: controlledOpen,
   defaultOpen = false,
   onOpenChange,
+  id,
+  ...props
 }, ref) {
   const [open, updateOpen] = useValue(controlledOpen, defaultOpen, onOpenChange);
   // Blur and other close paths also run while closed; report only real changes.
@@ -212,8 +235,8 @@ export const DropdownMenu = React.forwardRef<
     setOpen(false);
     button.current?.focus();
   });
-  const id = React.useId();
-  const triggerId = trigger.props.id ?? `${id}-trigger`;
+  const menuId = React.useId();
+  const triggerId = trigger.props.id ?? `${menuId}-trigger`;
   const keyboardClick = React.useRef(false);
   const typeahead = React.useRef<{
     text: string;
@@ -262,7 +285,7 @@ export const DropdownMenu = React.forwardRef<
     id: label ? trigger.props.id : triggerId,
     "aria-haspopup": "menu",
     "aria-expanded": open,
-    "aria-controls": id,
+    "aria-controls": menuId,
     onClick: (event) => {
       trigger.props.onClick?.(event);
       // Enter and Space activate the button with a click whose detail is 0.
@@ -293,6 +316,8 @@ export const DropdownMenu = React.forwardRef<
   });
   return (
     <div
+      {...dataAttributes(props)}
+      id={id}
       className="idsDropdownMenu-root"
       ref={wrap}
       onBlur={(event) => {
@@ -303,7 +328,7 @@ export const DropdownMenu = React.forwardRef<
       {triggerElement}
       <div
         ref={menu}
-        id={id}
+        id={menuId}
         role="menu"
         aria-label={label}
         aria-labelledby={label ? undefined : triggerId}

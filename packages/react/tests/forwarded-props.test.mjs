@@ -53,6 +53,9 @@ const cases = [
   ['Popover', { trigger: button, label: '팝오버' }, '내용', {}],
   ['DropdownMenu', { trigger: button, label: '메뉴' }, h(ui.DropdownMenuItem, { value: 'a' }, '가'), {}],
   ['Tooltip', { content: '설명' }, button, {}],
+  ['DropdownMenuItem', { value: 'a' }, '가', {}],
+  ['DropdownMenuLink', { href: '#a' }, '가', {}],
+  ['ButtonLink', { href: '#a' }, '가', {}],
 ];
 
 for (const [name, props, children, { id = '', focus = false } = {}] of cases) {

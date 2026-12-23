@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
+import { dataAttributes } from "../../shared/forwarded-props";
 import { type PopupPlacement, usePopupPosition } from "../../shared/popup-position";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { useOutsidePress } from "../../shared/use-outside-press";
@@ -17,6 +18,11 @@ export type PopoverProps = {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /**
+   * 트리거를 감싼 바깥 요소의 id입니다. data-* 속성도 같은 요소에 전달합니다.
+   * @defaultValue undefined
+   */
+  id?: string;
 };
 
 export const Popover = React.forwardRef<
@@ -30,13 +36,15 @@ export const Popover = React.forwardRef<
   open: controlledOpen,
   defaultOpen = false,
   onOpenChange,
+  id,
+  ...props
 }, ref) {
   const [open, setOpen] = useValue(controlledOpen, defaultOpen, onOpenChange);
   const wrap = React.useRef<HTMLDivElement>(null);
   React.useImperativeHandle(ref, () => wrap.current!, []);
   const button = React.useRef<HTMLButtonElement>(null);
   const content = React.useRef<HTMLDivElement>(null);
-  const id = React.useId();
+  const contentId = React.useId();
   useEscapeLayer(open, wrap, () => {
     setOpen(false);
     button.current?.focus();
@@ -74,13 +82,13 @@ export const Popover = React.forwardRef<
     return () => owner.removeEventListener("focusin", handle);
   }, [open]);
   const setTriggerRef = useTriggerRef(trigger, button);
-  const triggerId = trigger.props.id ?? `${id}-trigger`;
+  const triggerId = trigger.props.id ?? `${contentId}-trigger`;
   const triggerElement = React.cloneElement(trigger, {
     ref: setTriggerRef,
     id: label ? trigger.props.id : triggerId,
     "aria-haspopup": "dialog",
     "aria-expanded": open,
-    "aria-controls": id,
+    "aria-controls": contentId,
     onClick: (event) => {
       trigger.props.onClick?.(event);
       if (!event.defaultPrevented) setOpen(!open);
@@ -88,6 +96,8 @@ export const Popover = React.forwardRef<
   });
   return (
     <div
+      {...dataAttributes(props)}
+      id={id}
       className="idsPopover-root"
       ref={wrap}
       onPointerDownCapture={markInsidePointer}
@@ -105,7 +115,7 @@ export const Popover = React.forwardRef<
       <div
         className="idsPopover-content"
         ref={content}
-        id={id}
+        id={contentId}
         data-placement={placement}
         role="dialog"
         tabIndex={open ? (needsTabStop ? 0 : -1) : undefined}

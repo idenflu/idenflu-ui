@@ -6,6 +6,7 @@ import {
   useAnchoredPopup,
 } from "../../shared/popup-position";
 import { useEscapeLayer } from "../../shared/escape-layer";
+import { dataAttributes } from "../../shared/forwarded-props";
 import { useValue } from "../../shared/use-value";
 import type { Placement } from "../../shared/types";
 
@@ -36,6 +37,11 @@ export interface TooltipProps {
   /** Called when hover, focus, a click or Escape shows or hides the tooltip. */
   onOpenChange?: (open: boolean) => void;
   children: React.ReactElement<{ "aria-describedby"?: string }>;
+  /**
+   * 트리거를 감싼 바깥 요소의 id입니다. data-* 속성도 같은 요소에 전달합니다.
+   * @defaultValue undefined
+   */
+  id?: string;
 }
 
 /** Tooltip content is exposed as the trigger's accessible description. ref is the wrapper span. */
@@ -51,8 +57,10 @@ export const Tooltip = React.forwardRef<
   open: controlledOpen,
   defaultOpen = false,
   onOpenChange,
+  id,
+  ...props
 }, ref) {
-  const id = React.useId();
+  const contentId = React.useId();
   const [open, updateOpen] = useValue(controlledOpen, defaultOpen, onOpenChange);
   // Delayed changes read the latest state and handler, and only real changes are reported.
   const latest = React.useRef({ open, updateOpen });
@@ -168,6 +176,8 @@ export const Tooltip = React.forwardRef<
   const existing = children.props["aria-describedby"];
   return (
     <span
+      {...dataAttributes(props)}
+      id={id}
       ref={wrap}
       data-placement={placement}
       className={tooltipClasses({ open })}
@@ -199,9 +209,9 @@ export const Tooltip = React.forwardRef<
       }}
     >
       {React.cloneElement(children, {
-        "aria-describedby": [existing, id].filter(Boolean).join(" "),
+        "aria-describedby": [existing, contentId].filter(Boolean).join(" "),
       })}
-      <span ref={bubble} id={id} role="tooltip" className="idsTooltip-content">
+      <span ref={bubble} id={contentId} role="tooltip" className="idsTooltip-content">
         {content}
       </span>
     </span>
