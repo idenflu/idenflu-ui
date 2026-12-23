@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { KeyboardArrowDownIcon } from "../../icons";
+import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useFormReset } from "../../shared/use-form-reset";
 import { useValue } from "../../shared/use-value";
 import type { Size } from "../../shared/types";
@@ -23,6 +24,12 @@ export interface TreeProps {
   expanded?: readonly string[];
   defaultExpanded?: readonly string[];
   onExpandedChange?: (values: string[]) => void;
+  /**
+   * 처음 표시할 때와 현재 항목이 바뀔 때 그 항목의 상위 그룹을 펼칩니다. 사용자가 접은 그룹은 현재 항목이 다시
+   * 바뀔 때까지 접어 둡니다. `expanded`를 직접 제어하면 `onExpandedChange`로 펼칠 목록만 전달합니다.
+   * @defaultValue false
+   */
+  expandToCurrent?: boolean;
   name?: string;
   /** Fills the current leaf row. The start line and text colour stay when false. */
   showSelectedBackground?: boolean;
@@ -56,6 +63,27 @@ interface VisibleItem {
 const typeaheadTimeout = 500;
 const hasChildren = (node: TreeNode) => !!node.children?.length;
 
+/** Branches that must be open to show `value`, or null while the items do not contain it. */
+function branchesTo(
+  items: readonly TreeNode[],
+  value: string | null,
+  headings: boolean
+): string[] | null {
+  for (const node of items) {
+    if (node.value === value) return [];
+    const path = node.children && branchesTo(node.children, value, false);
+    // A category heading always shows its items.
+    if (path) return headings ? path : [node.value, ...path];
+  }
+  return null;
+}
+
+/** Adds the missing values, or returns the same list when there are none. */
+function withValues(list: readonly string[], values: readonly string[] | null) {
+  const missing = values?.filter((value) => !list.includes(value));
+  return missing?.length ? [...list, ...missing] : list;
+}
+
 /**
  * Navigation tree following the WAI-ARIA treeview pattern. Branches are treeitems that
  * own their group, leaves are links (with href) or selectable items. One item is in the
@@ -71,6 +99,7 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
   expanded,
   defaultExpanded = [],
   onExpandedChange,
+  expandToCurrent = false,
   name,
   showSelectedBackground = true,
   size = "md",
@@ -83,11 +112,23 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
       if (next !== null) onValueChange?.(next);
     }
   );
+  const currentPath = (value: string | null) =>
+    expandToCurrent ? branchesTo(items, value, variant === "category") : null;
+  const initialExpanded = React.useRef(defaultExpanded);
   const [opened, setOpened, resetOpened] = useValue<readonly string[]>(
     expanded,
-    defaultExpanded,
+    withValues(defaultExpanded, currentPath(current)),
     (next) => onExpandedChange?.([...next])
   );
+  // The current item whose groups were opened, so a group the user closes stays closed.
+  const revealed = React.useRef<string | null>(null);
+  useClientLayoutEffect(() => {
+    if (expandToCurrent && revealed.current === current) return;
+    const path = currentPath(current);
+    revealed.current = path && current;
+    const next = withValues(opened, path);
+    if (next !== opened) setOpened(next);
+  }, [expandToCurrent, current, items, variant]);
   const [active, setActive] = React.useState<string | null>(null);
   const root = React.useRef<HTMLDivElement>(null);
   React.useImperativeHandle(ref, () => root.current!, []);
@@ -95,8 +136,8 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
   const typeahead = React.useRef({ text: "", time: 0 });
   const id = React.useId();
   useFormReset(root, () => {
-    reset();
-    resetOpened();
+    const next = reset();
+    resetOpened(withValues(initialExpanded.current, currentPath(next)));
   });
 
   const visible: VisibleItem[] = [];

@@ -3,6 +3,7 @@ import * as React from "react";
 import { CodeBlock, Icon, Tree } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
+import { TreeExpandToCurrentDemo } from "./expand-to-current-demo";
 import { TreeSelectedBackgroundDemo } from "./selected-background-demo";
 
 const treeLabels: Record<string, string> = {
@@ -155,6 +156,7 @@ export function TreeDemos() {
           code={iconUsage}
         />
       </Section>
+      <TreeExpandToCurrentDemo />
       <TreeSelectedBackgroundDemo />
       <Section
         id="tree-usage-guide"
@@ -173,6 +175,10 @@ export function TreeDemos() {
           <li>
             그룹 제목을 접지 않고 고정할 때는 variant="category"를
             지정합니다.
+          </li>
+          <li>
+            사이드 메뉴처럼 현재 위치를 알려야 하면 expandToCurrent를 지정해
+            접힌 그룹 안의 현재 항목도 보이게 합니다.
           </li>
           <li>
             항목에 href를 지정하면 링크로 이동합니다. 사용할 수 없는 항목은

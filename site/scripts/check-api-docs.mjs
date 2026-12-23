@@ -146,7 +146,7 @@ const contracts = {
   ToastController: 'UI.ToastController',
   ToastOptions: 'UI.ToastOptions',
   Tooltip: "Pick<ComponentProps<typeof UI.Tooltip>, 'content' | 'children' | 'enterDelay' | 'leaveDelay' | 'placement' | 'open' | 'defaultOpen' | 'onOpenChange' | 'ref'>",
-  Tree: "Pick<ComponentProps<typeof UI.Tree>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'expanded' | 'defaultExpanded' | 'onExpandedChange' | 'variant' | 'name' | 'showSelectedBackground' | 'size' | 'className' | 'ref'>",
+  Tree: "Pick<ComponentProps<typeof UI.Tree>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'expanded' | 'defaultExpanded' | 'onExpandedChange' | 'expandToCurrent' | 'variant' | 'name' | 'showSelectedBackground' | 'size' | 'className' | 'ref'>",
   TreeNode: "Pick<UI.TreeNode, 'value' | 'label' | 'children' | 'href' | 'disabled'>",
   Heading: "Pick<ComponentProps<typeof UI.Heading>, 'as' | 'size' | 'color' | 'align' | 'truncate' | 'lineClamp' | 'tabularNums' | 'children' | 'ref'>",
   Text: "Pick<ComponentProps<typeof UI.Text>, 'as' | 'weight' | 'color' | 'align' | 'truncate' | 'lineClamp' | 'tabularNums' | 'children' | 'ref'>",
