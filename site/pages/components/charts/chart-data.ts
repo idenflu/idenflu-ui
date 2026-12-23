@@ -1,9 +1,5 @@
-import { shares, type ChartValue } from "./chart-math";
-
-/** id stays the same in every chart and table, so a chosen week survives a change of view. */
-export type ChartWeek = { id: string; label: string; tick: string };
-/** slot fixes the color, marker and line pattern of a series. It never follows the display order. */
-export type ChartSeries = { key: string; label: string; slot: 1 | 2 | 3 | 4; values: readonly ChartValue[] };
+/** null means the week was never counted, which differs from 0. */
+type Counted = number | null;
 
 // The same months and totals as the dashboard pattern, split by channel.
 const months = [
@@ -16,11 +12,12 @@ const months = [
 /** July is listed only as the month before August. */
 export const monthOptions = months.slice(0, -1).map(({ value, label }) => ({ value, label }));
 
+/** marker fixes the color, shape and line pattern of a channel wherever it appears. */
 export const channels = [
-  { key: "web", label: "홈페이지", slot: 1 },
-  { key: "phone", label: "전화", slot: 2 },
-  { key: "mail", label: "이메일", slot: 3 },
-  { key: "visit", label: "방문", slot: 4 },
+  { key: "web", label: "홈페이지", marker: "circle" },
+  { key: "phone", label: "전화", marker: "square" },
+  { key: "mail", label: "이메일", marker: "diamond" },
+  { key: "visit", label: "방문", marker: "triangle" },
 ] as const;
 
 type Weekly = readonly [number, number, number, number];
@@ -46,13 +43,29 @@ const percent = (part: number, whole: number) => (whole ? Math.round((part / who
 function monthRows(value: string) {
   const record = records[value];
   const received = weekIndexes.map((week) => (record ? sum(channels.map(({ key }) => record.channels[key][week])) : null));
+  const { short } = months.find((month) => month.value === value)!;
+  const day = `${parseInt(short, 10)}/`;
   return weekIndexes.map((week) => ({
+    id: `${value}-${week + 1}`,
+    label: `${short} ${week + 1}주`,
+    // The first week names its month, so eight short names are not read as one month.
+    tick: week ? `${week + 1}주` : `${short} 1주`,
+    // The first 28 days of a month are counted as four weeks, as in the dashboard pattern.
+    range: `${day}${week * 7 + 1}–${day}${week * 7 + 7}`,
     received: received[week],
     completed: record ? record.completed[week] : null,
+    // Received already contains the completed requests, so a stack adds only what is left.
+    open: record ? (received[week] ?? 0) - record.completed[week] : null,
     overdue: record ? record.overdue[week] : null,
     rate: record ? percent(record.completed[week], received[week] ?? 0) : null,
+    web: record ? record.channels.web[week] : null,
+    phone: record ? record.channels.phone[week] : null,
+    mail: record ? record.channels.mail[week] : null,
+    visit: record ? record.channels.visit[week] : null,
   }));
 }
+/** One row per week with every figure. id is the same in every chart and table, so a chosen week survives a change of view. */
+export type WeekRow = ReturnType<typeof monthRows>[number];
 
 function totalsOf(value: string) {
   const record = records[value];
@@ -69,34 +82,23 @@ export function monthReport(value: string) {
   const record = records[value];
   const totals = totalsOf(value);
   if (!record || !totals || !previous) return null;
-  const weeksOf = (item: typeof month): ChartWeek[] =>
-    weekIndexes.map((week) => ({ id: `${item.value}-${week + 1}`, label: `${item.short} ${week + 1}주`, tick: `${week + 1}주` }));
-  const recent = [...monthRows(previous.value), ...monthRows(value)];
-  const totalsByChannel = channels.map(({ key }) => sum(record.channels[key]));
-  const share = shares(totalsByChannel);
+  const rows = monthRows(value), recent = [...monthRows(previous.value), ...rows];
   return {
     month,
     previous,
     totals,
     previousTotals: totalsOf(previous.value),
     /** The four weeks of the month, and the eight weeks ending with it. */
-    weeks: weeksOf(month),
-    recentWeeks: [...weeksOf(previous), ...weeksOf(month)],
-    rows: monthRows(value),
-    trends: {
-      received: recent.map((row) => row.received),
-      completed: recent.map((row) => row.completed),
-      rate: recent.map((row) => row.rate),
-      overdue: recent.map((row) => row.overdue),
-    },
-    channels: channels.map((channel, index) => {
-      const before = records[previous.value]?.channels[channel.key];
+    rows,
+    recent,
+    channels: channels.map((channel) => {
+      const total = sum(record.channels[channel.key]), before = records[previous.value]?.channels[channel.key];
       return {
         ...channel,
-        total: totalsByChannel[index],
+        total,
         previousTotal: before ? sum(before) : null,
-        share: share[index],
-        values: [...(before ?? weekIndexes.map(() => null)), ...record.channels[channel.key]] as ChartValue[],
+        /** A total of zero has no share, which differs from 0%. */
+        share: totals.received ? total / totals.received : null,
       };
     }),
   };
@@ -104,10 +106,10 @@ export function monthReport(value: string) {
 export type MonthReport = NonNullable<ReturnType<typeof monthReport>>;
 
 export const count = (value: number) => `${value.toLocaleString("ko-KR")}건`;
-export const countOrNone = (value: ChartValue) => (value === null ? "없음" : count(value));
+export const countOrNone = (value: Counted) => (value === null ? "없음" : count(value));
 
 /** The direction is written out. better is set only for figures with a preferred direction. */
-export function compare(current: ChartValue, previous: ChartValue, unit: "건" | "%p", better?: "higher" | "lower") {
+export function compare(current: Counted, previous: Counted, unit: "건" | "%p", better?: "higher" | "lower") {
   if (current === null || previous === null) return { text: "비교할 값 없음" };
   const difference = Math.round((current - previous) * 10) / 10;
   if (!difference) return { text: "변화 없음" };

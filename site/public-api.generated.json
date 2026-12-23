@@ -2103,6 +2103,334 @@
         "optional": true
       }
     },
+    "BarChart<T>": {
+      "bordered": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "categoryKey": {
+        "type": "Extract<keyof T, string>",
+        "optional": false
+      },
+      "classNames": {
+        "type": "ChartClassNames | undefined",
+        "optional": true
+      },
+      "data": {
+        "type": "readonly T[]",
+        "optional": false
+      },
+      "defaultValue": {
+        "type": "null | string | undefined",
+        "optional": true
+      },
+      "formatCategory": {
+        "type": "((row: T, index: number) => string) | undefined",
+        "optional": true
+      },
+      "formatCategoryDetail": {
+        "type": "((row: T, index: number) => string) | undefined",
+        "optional": true
+      },
+      "formatCategoryTick": {
+        "type": "((row: T, index: number) => string) | undefined",
+        "optional": true
+      },
+      "formatTick": {
+        "type": "((value: number) => string) | undefined",
+        "optional": true
+      },
+      "formatValue": {
+        "type": "((value: number) => string) | undefined",
+        "optional": true
+      },
+      "grid": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "height": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "incompleteKeys": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "legend": {
+        "type": "\"auto\" | \"none\" | undefined",
+        "optional": true
+      },
+      "maxBarSize": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "onValueChange": {
+        "type": "((value: null | string) => void) | undefined",
+        "optional": true
+      },
+      "orientation": {
+        "type": "\"horizontal\" | \"vertical\" | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
+      "referenceLine": {
+        "type": "ChartReferenceLine | undefined",
+        "optional": true
+      },
+      "series": {
+        "type": "readonly BarChartSeries<Extract<keyof T, string>>[]",
+        "optional": false
+      },
+      "stacked": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "value": {
+        "type": "null | string | undefined",
+        "optional": true
+      },
+      "valueLabels": {
+        "type": "\"auto\" | \"none\" | undefined",
+        "optional": true
+      }
+    },
+    "BarChartSeries": {
+      "color": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "key": {
+        "type": "string",
+        "optional": false
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "tone": {
+        "type": "\"emphasis\" | \"muted\" | undefined",
+        "optional": true
+      }
+    },
+    "LineChart<T>": {
+      "area": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "categoryKey": {
+        "type": "Extract<keyof T, string>",
+        "optional": false
+      },
+      "classNames": {
+        "type": "ChartClassNames | undefined",
+        "optional": true
+      },
+      "data": {
+        "type": "readonly T[]",
+        "optional": false
+      },
+      "defaultValue": {
+        "type": "null | string | undefined",
+        "optional": true
+      },
+      "domain": {
+        "type": "\"auto\" | \"zero\" | readonly [ min: number, max: number ] | undefined",
+        "optional": true
+      },
+      "emphasizedKey": {
+        "type": "Extract<keyof T, string> | undefined",
+        "optional": true
+      },
+      "formatCategory": {
+        "type": "((row: T, index: number) => string) | undefined",
+        "optional": true
+      },
+      "formatCategoryDetail": {
+        "type": "((row: T, index: number) => string) | undefined",
+        "optional": true
+      },
+      "formatCategoryTick": {
+        "type": "((row: T, index: number) => string) | undefined",
+        "optional": true
+      },
+      "formatTick": {
+        "type": "((value: number) => string) | undefined",
+        "optional": true
+      },
+      "formatValue": {
+        "type": "((value: number) => string) | undefined",
+        "optional": true
+      },
+      "grid": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "height": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "legend": {
+        "type": "\"auto\" | \"none\" | \"top\" | undefined",
+        "optional": true
+      },
+      "markers": {
+        "type": "\"all\" | \"auto\" | \"none\" | undefined",
+        "optional": true
+      },
+      "onValueChange": {
+        "type": "((value: null | string) => void) | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
+      "referenceLine": {
+        "type": "ChartReferenceLine | undefined",
+        "optional": true
+      },
+      "series": {
+        "type": "readonly LineChartSeries<Extract<keyof T, string>>[]",
+        "optional": false
+      },
+      "summary": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "value": {
+        "type": "null | string | undefined",
+        "optional": true
+      }
+    },
+    "LineChartSeries": {
+      "color": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "dash": {
+        "type": "\"dash-dot\" | \"dashed\" | \"dotted\" | \"solid\" | undefined",
+        "optional": true
+      },
+      "key": {
+        "type": "string",
+        "optional": false
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "marker": {
+        "type": "ChartMarkerShape | undefined",
+        "optional": true
+      }
+    },
+    "Sparkline": {
+      "area": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "color": {
+        "type": "\"neutral\" | \"primary\" | undefined",
+        "optional": true
+      },
+      "data": {
+        "type": "readonly (null | number)[]",
+        "optional": false
+      },
+      "endMarker": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "formatValue": {
+        "type": "((value: number) => string) | undefined",
+        "optional": true
+      },
+      "height": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "ref": {
+        "type": "React.Ref<HTMLSpanElement> | undefined",
+        "optional": true
+      }
+    },
+    "ProportionBar": {
+      "formatValue": {
+        "type": "((value: number) => string) | undefined",
+        "optional": true
+      },
+      "items": {
+        "type": "readonly ProportionBarItem[]",
+        "optional": false
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "markers": {
+        "type": "\"auto\" | \"none\" | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "number | undefined",
+        "optional": true
+      }
+    },
+    "ProportionBarItem": {
+      "color": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "id": {
+        "type": "string",
+        "optional": false
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "marker": {
+        "type": "ChartMarkerShape | undefined",
+        "optional": true
+      },
+      "value": {
+        "type": "number",
+        "optional": false
+      }
+    },
+    "ChartMarker": {
+      "color": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "marker": {
+        "type": "ChartMarkerShape",
+        "optional": false
+      },
+      "ref": {
+        "type": "React.Ref<SVGSVGElement> | undefined",
+        "optional": true
+      }
+    },
     "CodeBlock": {
       "aria-label": {
         "type": "string | undefined",

@@ -1,0 +1,482 @@
+import type { CSSProperties } from "react";
+import {
+  BarChart, Box, ChartMarker, LineChart, ProportionBar, Sparkline,
+  type BarChartSeries, type LineChartSeries, type ProportionBarItem,
+} from "@idenflu/idf-ui-react";
+import { Section } from "../../../components/Section";
+import { PropsPlayground, type PlaygroundControl } from "../../../components/PropsPlayground";
+import { attributeLines, literal } from "./playground-code";
+
+const count = (value: number) => `${value}건`;
+const styles = "import '@idenflu/idf-ui-react/styles.css';";
+/** A public variable on one chart. An area sets the same variable on its own element. */
+const styleOf = (name: string, value: string | undefined) => (value === undefined ? undefined : { [name]: value });
+const styleLines = (style: Record<string, string> | undefined, indent: string) =>
+  style ? [`${indent}style={${literal(style)} as CSSProperties}`] : [];
+const reactImport = (style: object | undefined) => (style ? ["import type { CSSProperties } from 'react';"] : []);
+const changed = <Value,>(value: Value, initial: Value) => (value === initial ? undefined : value);
+const teal = "#0d8a80";
+
+/* BarChart */
+
+const weeks = [
+  { id: "11-1", name: "11월 1주", dates: "11/1–11/7", received: 42, completed: 38 },
+  { id: "11-2", name: "11월 2주", dates: "11/8–11/14", received: 51, completed: 44 },
+  { id: "11-3", name: "11월 3주", dates: "11/15–11/21", received: 47, completed: 46 },
+  { id: "11-4", name: "11월 4주", dates: "11/22–11/28", received: 58, completed: 52 },
+];
+
+type BarChartValues = {
+  orientation: "vertical" | "horizontal";
+  stacked: boolean;
+  bordered: boolean;
+  color: "default" | "custom";
+  maxBarSize: string;
+  radius: string;
+  valueLabels: "auto" | "none";
+  legend: "auto" | "none";
+  grid: boolean;
+  height: string;
+  dates: boolean;
+  referenceLine: boolean;
+  incomplete: boolean;
+};
+
+export const barChartPlaygroundDefaults: BarChartValues = {
+  orientation: "vertical",
+  stacked: false,
+  bordered: false,
+  color: "default",
+  maxBarSize: "auto",
+  radius: "0",
+  valueLabels: "auto",
+  legend: "auto",
+  grid: true,
+  height: "auto",
+  dates: false,
+  referenceLine: false,
+  incomplete: false,
+};
+
+export const barChartPlaygroundControls: readonly PlaygroundControl<BarChartValues>[] = [
+  { name: "orientation", options: [{ value: "vertical" }, { value: "horizontal" }] },
+  { name: "stacked" },
+  { name: "bordered" },
+  { name: "color", label: "처리 완료의 color", options: [{ value: "default", label: "기본" }, { value: "custom", label: teal }] },
+  { name: "maxBarSize", label: "maxBarSize (px)", options: [{ value: "auto" }, { value: "12" }, { value: "24" }, { value: "56" }] },
+  { name: "radius", label: "--chart-bar-radius", options: [{ value: "0" }, { value: "2px" }, { value: "4px" }] },
+  { name: "valueLabels", options: [{ value: "auto" }, { value: "none" }] },
+  { name: "legend", options: [{ value: "auto" }, { value: "none" }] },
+  { name: "grid" },
+  { name: "height", label: "height (px)", options: [{ value: "auto" }, { value: "100" }, { value: "240" }] },
+  { name: "dates", label: "주 아래에 날짜 표시" },
+  { name: "referenceLine" },
+  { name: "incomplete", label: "4주를 집계 중으로 표시" },
+];
+
+function barChartProps(values: BarChartValues) {
+  const number = (name: "maxBarSize" | "height") => (values[name] === "auto" ? undefined : Number(values[name]));
+  // Received already contains the completed requests, so a stack shows what is left instead.
+  const series: BarChartSeries<"received" | "completed" | "open">[] = [
+    { key: "completed", label: "처리 완료", color: values.color === "custom" ? teal : undefined },
+  ];
+  if (values.stacked) series.push({ key: "open", label: "미처리", tone: "muted" });
+  else series.unshift({ key: "received", label: "접수", tone: "muted" });
+  return {
+    orientation: changed(values.orientation, "vertical"),
+    stacked: values.stacked || undefined,
+    bordered: values.bordered || undefined,
+    series,
+    maxBarSize: number("maxBarSize"),
+    valueLabels: changed(values.valueLabels, "auto"),
+    legend: changed(values.legend, "auto"),
+    grid: values.grid ? undefined : false,
+    height: number("height"),
+    referenceLine: values.referenceLine ? { value: 50, label: "목표 50건" } : undefined,
+    incompleteKeys: values.incomplete ? ["11-4"] : undefined,
+  };
+}
+const barStyle = (values: BarChartValues) => styleOf("--chart-bar-radius", changed(values.radius, "0"));
+/** The rows a combination needs: the unfinished count only for a stack, dates only when shown. */
+const barRows = (values: BarChartValues) => weeks.map(({ id, name, dates, received, completed }) => ({
+  id, name, dates: values.dates ? dates : "", received, completed, open: received - completed,
+}));
+
+export function BarChartPlaygroundExample({ values }: { values: BarChartValues }) {
+  return (
+    <Box width="100%">
+      <BarChart
+        label="주별 접수와 처리 완료"
+        data={barRows(values)}
+        categoryKey="id"
+        formatCategory={(row) => row.name}
+        formatCategoryDetail={values.dates ? (row) => row.dates : undefined}
+        formatValue={count}
+        {...barChartProps(values)}
+        style={barStyle(values) as CSSProperties}
+      />
+    </Box>
+  );
+}
+
+export function barChartPlaygroundCode(values: BarChartValues) {
+  const style = barStyle(values);
+  const rows = barRows(values).map(({ dates, open, ...row }) => ({
+    ...row, ...(values.dates && { dates }), ...(values.stacked && { open }),
+  }));
+  return [
+    ...reactImport(style),
+    "import { BarChart, Box } from '@idenflu/idf-ui-react';",
+    styles,
+    "",
+    `const weeks = ${literal(rows)};`,
+    "",
+    "export function BarChartExample() {",
+    "  return (",
+    '    <Box width="100%">',
+    "      <BarChart",
+    '        label="주별 접수와 처리 완료"',
+    "        data={weeks}",
+    '        categoryKey="id"',
+    "        formatCategory={(row) => row.name}",
+    ...(values.dates ? ["        formatCategoryDetail={(row) => row.dates}"] : []),
+    "        formatValue={(value) => `${value}건`}",
+    ...attributeLines(barChartProps(values), "        "),
+    ...styleLines(style, "        "),
+    "      />",
+    "    </Box>",
+    "  );",
+    "}",
+  ].join("\n");
+}
+
+/* LineChart */
+
+const channelWeeks = [
+  { id: "10-1", name: "10월 1주", tick: "10월 1주", web: 15, phone: 11, mail: 7, visit: 3 },
+  { id: "10-2", name: "10월 2주", tick: "2주", web: 19, phone: 13, mail: 8, visit: 4 },
+  { id: "10-3", name: "10월 3주", tick: "3주", web: 17, phone: 12, mail: 7, visit: 4 },
+  { id: "10-4", name: "10월 4주", tick: "4주", web: 23, phone: 13, mail: 9, visit: 4 },
+  { id: "11-1", name: "11월 1주", tick: "11월 1주", web: 18, phone: 12, mail: 8, visit: 4 },
+  { id: "11-2", name: "11월 2주", tick: "2주", web: 23, phone: 14, mail: 10, visit: 4 },
+  { id: "11-3", name: "11월 3주", tick: "3주", web: 22, phone: 12, mail: 9, visit: 4 },
+  { id: "11-4", name: "11월 4주", tick: "4주", web: 28, phone: 14, mail: 10, visit: 6 },
+];
+type Channel = "web" | "phone" | "mail" | "visit";
+const lines: readonly LineChartSeries<Channel>[] = [
+  { key: "web", label: "홈페이지" },
+  { key: "phone", label: "전화" },
+  { key: "mail", label: "이메일" },
+  { key: "visit", label: "방문" },
+];
+
+type LineChartValues = {
+  count: "4" | "2" | "1";
+  domain: "zero" | "auto" | "pair";
+  area: boolean;
+  emphasizedKey: "none" | Channel;
+  markers: "auto" | "all" | "none";
+  legend: "auto" | "top" | "none";
+  color: "default" | "custom";
+  marker: "auto" | "circle" | "square" | "diamond" | "triangle";
+  dash: "auto" | "solid" | "dashed" | "dotted" | "dash-dot";
+  lineWidth: string;
+  grid: boolean;
+  height: string;
+  referenceLine: boolean;
+};
+
+export const lineChartPlaygroundDefaults: LineChartValues = {
+  count: "4",
+  domain: "zero",
+  area: false,
+  emphasizedKey: "none",
+  markers: "auto",
+  legend: "auto",
+  color: "default",
+  marker: "auto",
+  dash: "auto",
+  lineWidth: "2px",
+  grid: true,
+  height: "150",
+  referenceLine: false,
+};
+
+export const lineChartPlaygroundControls: readonly PlaygroundControl<LineChartValues>[] = [
+  { name: "count", label: "계열 수", options: [{ value: "4" }, { value: "2" }, { value: "1" }] },
+  { name: "domain", options: [{ value: "zero" }, { value: "auto" }, { value: "pair", label: "[0, 50]" }] },
+  { name: "area", belongsTo: { name: "count", values: ["1"] } },
+  {
+    name: "emphasizedKey",
+    options: [{ value: "none", label: "없음" }, ...lines.map(({ key, label }) => ({ value: key, label }))],
+    belongsTo: { name: "count", values: ["4"] },
+  },
+  { name: "markers", options: [{ value: "auto" }, { value: "all" }, { value: "none" }] },
+  { name: "legend", options: [{ value: "auto" }, { value: "top" }, { value: "none" }] },
+  { name: "color", label: "홈페이지의 color", options: [{ value: "default", label: "기본" }, { value: "custom", label: teal }] },
+  { name: "marker", label: "홈페이지의 marker", options: [{ value: "auto" }, { value: "circle" }, { value: "square" }, { value: "diamond" }, { value: "triangle" }] },
+  { name: "dash", label: "홈페이지의 dash", options: [{ value: "auto" }, { value: "solid" }, { value: "dashed" }, { value: "dotted" }, { value: "dash-dot" }] },
+  { name: "lineWidth", label: "--chart-line-width", options: [{ value: "1px" }, { value: "2px" }, { value: "3px" }] },
+  { name: "grid" },
+  { name: "height", label: "height (px)", options: [{ value: "100" }, { value: "150" }, { value: "240" }] },
+  { name: "referenceLine" },
+];
+
+function lineChartProps(values: LineChartValues) {
+  const domains = { zero: undefined, auto: "auto", pair: [0, 50] } as const;
+  const series = lines.slice(0, Number(values.count)).map((item): LineChartSeries<Channel> => (item.key !== "web" ? item : {
+    ...item,
+    color: values.color === "custom" ? teal : undefined,
+    marker: values.marker === "auto" ? undefined : values.marker,
+    dash: values.dash === "auto" ? undefined : values.dash,
+  }));
+  return {
+    series,
+    domain: domains[values.domain],
+    area: values.area || undefined,
+    emphasizedKey: values.emphasizedKey === "none" ? undefined : values.emphasizedKey,
+    markers: changed(values.markers, "auto"),
+    legend: changed(values.legend, "auto"),
+    grid: values.grid ? undefined : false,
+    height: values.height === "150" ? undefined : Number(values.height),
+    referenceLine: values.referenceLine ? { value: 25, label: "목표 25건" } : undefined,
+  };
+}
+const lineStyle = (values: LineChartValues) => styleOf("--chart-line-width", changed(values.lineWidth, "2px"));
+
+export function LineChartPlaygroundExample({ values }: { values: LineChartValues }) {
+  return (
+    <Box width="100%">
+      <LineChart
+        label="채널별 접수 추이"
+        data={channelWeeks}
+        categoryKey="id"
+        formatCategory={(row) => row.name}
+        formatCategoryTick={(row) => row.tick}
+        formatValue={count}
+        {...lineChartProps(values)}
+        style={lineStyle(values) as CSSProperties}
+      />
+    </Box>
+  );
+}
+
+export function lineChartPlaygroundCode(values: LineChartValues) {
+  const style = lineStyle(values);
+  const shown = lines.slice(0, Number(values.count)).map((item) => item.key);
+  const rows = channelWeeks.map(({ id, name, tick, ...row }) => ({
+    id, name, tick, ...Object.fromEntries(shown.map((key) => [key, row[key]])),
+  }));
+  return [
+    ...reactImport(style),
+    "import { Box, LineChart } from '@idenflu/idf-ui-react';",
+    styles,
+    "",
+    `const weeks = ${literal(rows)};`,
+    "",
+    "export function LineChartExample() {",
+    "  return (",
+    '    <Box width="100%">',
+    "      <LineChart",
+    '        label="채널별 접수 추이"',
+    "        data={weeks}",
+    '        categoryKey="id"',
+    "        formatCategory={(row) => row.name}",
+    "        formatCategoryTick={(row) => row.tick}",
+    "        formatValue={(value) => `${value}건`}",
+    ...attributeLines(lineChartProps(values), "        "),
+    ...styleLines(style, "        "),
+    "      />",
+    "    </Box>",
+    "  );",
+    "}",
+  ].join("\n");
+}
+
+/* Sparkline */
+
+type SparklineValues = { area: boolean; color: "primary" | "neutral"; height: string; endMarker: boolean; lineWidth: string };
+const received = [36, 44, 40, 49, 42, 51, 47, 58];
+
+export const sparklinePlaygroundDefaults: SparklineValues = { area: false, color: "primary", height: "24", endMarker: true, lineWidth: "2px" };
+export const sparklinePlaygroundControls: readonly PlaygroundControl<SparklineValues>[] = [
+  { name: "area" },
+  { name: "color", options: [{ value: "primary" }, { value: "neutral" }] },
+  { name: "height", label: "height (px)", options: [{ value: "24" }, { value: "40" }, { value: "64" }] },
+  { name: "endMarker" },
+  { name: "lineWidth", label: "--chart-line-width", options: [{ value: "1px" }, { value: "2px" }, { value: "3px" }] },
+];
+
+const sparklineProps = (values: SparklineValues) => ({
+  area: values.area || undefined,
+  color: changed(values.color, "primary"),
+  height: values.height === "24" ? undefined : Number(values.height),
+  endMarker: values.endMarker ? undefined : false,
+});
+const sparklineStyle = (values: SparklineValues) => styleOf("--chart-line-width", changed(values.lineWidth, "2px"));
+
+export function SparklinePlaygroundExample({ values }: { values: SparklineValues }) {
+  return (
+    <Box width="100%" maxWidth={240}>
+      <Sparkline
+        label="최근 8주 접수"
+        data={received}
+        formatValue={count}
+        {...sparklineProps(values)}
+        style={sparklineStyle(values) as CSSProperties}
+      />
+    </Box>
+  );
+}
+
+export function sparklinePlaygroundCode(values: SparklineValues) {
+  const style = sparklineStyle(values);
+  return [
+    ...reactImport(style),
+    "import { Box, Sparkline } from '@idenflu/idf-ui-react';",
+    styles,
+    "",
+    `const received = ${literal(received)};`,
+    "",
+    "export function SparklineExample() {",
+    "  return (",
+    '    <Box width="100%" maxWidth={240}>',
+    "      <Sparkline",
+    '        label="최근 8주 접수"',
+    "        data={received}",
+    "        formatValue={(value) => `${value}건`}",
+    ...attributeLines(sparklineProps(values), "        "),
+    ...styleLines(style, "        "),
+    "      />",
+    "    </Box>",
+    "  );",
+    "}",
+  ].join("\n");
+}
+
+/* ProportionBar */
+
+type ProportionBarValues = { size: string; markers: "auto" | "none"; color: "default" | "custom"; radius: string };
+const shares: readonly ProportionBarItem[] = [
+  { id: "web", label: "홈페이지", value: 91, marker: "circle" },
+  { id: "phone", label: "전화", value: 52, marker: "square" },
+  { id: "mail", label: "이메일", value: 37, marker: "diamond" },
+  { id: "visit", label: "방문", value: 18, marker: "triangle" },
+];
+
+export const proportionBarPlaygroundDefaults: ProportionBarValues = { size: "10", markers: "auto", color: "default", radius: "0" };
+export const proportionBarPlaygroundControls: readonly PlaygroundControl<ProportionBarValues>[] = [
+  { name: "size", label: "size (px)", options: [{ value: "6" }, { value: "10" }, { value: "20" }] },
+  { name: "markers", options: [{ value: "auto" }, { value: "none" }] },
+  { name: "color", label: "홈페이지의 color", options: [{ value: "default", label: "기본" }, { value: "custom", label: teal }] },
+  { name: "radius", label: "--chart-bar-radius", options: [{ value: "0" }, { value: "2px" }, { value: "4px" }] },
+];
+
+const proportionItems = (values: ProportionBarValues) =>
+  shares.map((item) => (item.id === "web" && values.color === "custom" ? { ...item, color: teal } : item));
+const proportionBarProps = (values: ProportionBarValues) => ({
+  size: values.size === "10" ? undefined : Number(values.size),
+  markers: changed(values.markers, "auto"),
+});
+const proportionStyle = (values: ProportionBarValues) => styleOf("--chart-bar-radius", changed(values.radius, "0"));
+
+export function ProportionBarPlaygroundExample({ values }: { values: ProportionBarValues }) {
+  const items = proportionItems(values);
+  return (
+    <Box display="grid" gap="var(--space-03)" width="100%">
+      <ProportionBar
+        label="11월 채널별 접수 비중"
+        items={items}
+        formatValue={count}
+        {...proportionBarProps(values)}
+        style={proportionStyle(values) as CSSProperties}
+      />
+      <Box as="ul" display="flex" flexWrap="wrap" gap="var(--space-02) var(--space-04)" margin={0} padding={0} style={{ listStyle: "none" }}>
+        {items.map((item) => (
+          <li key={item.id}>
+            <ChartMarker marker={item.marker ?? "circle"} color={item.color} /> {item.label} {item.value}건
+          </li>
+        ))}
+      </Box>
+    </Box>
+  );
+}
+
+export function proportionBarPlaygroundCode(values: ProportionBarValues) {
+  const style = proportionStyle(values);
+  return [
+    ...reactImport(style),
+    "import { Box, ChartMarker, ProportionBar, type ProportionBarItem } from '@idenflu/idf-ui-react';",
+    styles,
+    "",
+    `const channels: readonly ProportionBarItem[] = ${literal(proportionItems(values))};`,
+    "",
+    "export function ProportionBarExample() {",
+    "  return (",
+    '    <Box display="grid" gap="var(--space-03)" width="100%">',
+    "      <ProportionBar",
+    '        label="11월 채널별 접수 비중"',
+    "        items={channels}",
+    "        formatValue={(value) => `${value}건`}",
+    ...attributeLines(proportionBarProps(values), "        "),
+    ...styleLines(style, "        "),
+    "      />",
+    "      <Box as=\"ul\" display=\"flex\" flexWrap=\"wrap\" gap=\"var(--space-02) var(--space-04)\" margin={0} padding={0} style={{ listStyle: \"none\" }}>",
+    "        {channels.map((item) => (",
+    "          <li key={item.id}>",
+    "            <ChartMarker marker={item.marker ?? \"circle\"} color={item.color} /> {item.label} {item.value}건",
+    "          </li>",
+    "        ))}",
+    "      </Box>",
+    "    </Box>",
+    "  );",
+    "}",
+  ].join("\n");
+}
+
+export function ChartPlaygroundDemos() {
+  return (
+    <>
+      <Section
+        id="bar-chart-playground"
+        numbered={false}
+        title="BarChart 조합 편집기"
+        description="방향, 누적, 테두리와 막대 폭을 바꿔 봅니다. stacked를 켜면 접수 대신 미처리를 쌓아 합계가 접수 건수와 같아집니다."
+      >
+        <PropsPlayground label="BarChart" minPreviewWidth={280} controls={barChartPlaygroundControls} defaults={barChartPlaygroundDefaults} code={barChartPlaygroundCode}>
+          {(values) => <BarChartPlaygroundExample values={values} />}
+        </PropsPlayground>
+      </Section>
+      <Section
+        id="line-chart-playground"
+        numbered={false}
+        title="LineChart 조합 편집기"
+        description="축 범위, 강조할 계열, 마커와 선 패턴을 바꿔 봅니다. 면 채움은 계열이 하나이고 축이 0을 포함할 때만 표시합니다."
+      >
+        <PropsPlayground label="LineChart" minPreviewWidth={280} controls={lineChartPlaygroundControls} defaults={lineChartPlaygroundDefaults} code={lineChartPlaygroundCode}>
+          {(values) => <LineChartPlaygroundExample values={values} />}
+        </PropsPlayground>
+      </Section>
+      <Section
+        id="sparkline-playground"
+        numbered={false}
+        title="Sparkline 조합 편집기"
+        description="area를 켜면 0부터 채워 높이가 실제 비율을 따르고, 끄면 값의 범위에 맞춘 선만 그립니다. 선만 있을 때는 증감의 방향만 읽습니다."
+      >
+        <PropsPlayground label="Sparkline" controls={sparklinePlaygroundControls} defaults={sparklinePlaygroundDefaults} code={sparklinePlaygroundCode}>
+          {(values) => <SparklinePlaygroundExample values={values} />}
+        </PropsPlayground>
+      </Section>
+      <Section
+        id="proportion-bar-playground"
+        numbered={false}
+        title="ProportionBar 조합 편집기"
+        description="막대 높이와 구간색을 바꿔 봅니다. 이름과 건수는 막대 밖의 목록이나 표에 적고, ChartMarker로 같은 기호를 표시합니다."
+      >
+        <PropsPlayground label="ProportionBar" controls={proportionBarPlaygroundControls} defaults={proportionBarPlaygroundDefaults} code={proportionBarPlaygroundCode}>
+          {(values) => <ProportionBarPlaygroundExample values={values} />}
+        </PropsPlayground>
+      </Section>
+    </>
+  );
+}

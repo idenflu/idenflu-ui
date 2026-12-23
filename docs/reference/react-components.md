@@ -72,9 +72,13 @@
 | 데이터 상태 | `DataState`, `useDataState` | [데이터 상태](https://idenflu.github.io/idenflu-ui/#/patterns/data-states) · [API](https://idenflu.github.io/idenflu-ui/#/patterns/data-states?section=data-state-api-title) |
 | 설정 | `LocaleProvider` | [Date picker](https://idenflu.github.io/idenflu-ui/#/components/date-picker) · [API](https://idenflu.github.io/idenflu-ui/#/components/date-picker?section=date-locale-api-title) |
 
-### 개발 중인 시안
+### 개발 중인 컴포넌트
 
-[Charts](https://idenflu.github.io/idenflu-ui/#/components/charts)에서 차트의 색상, 범례와 데이터 표를 비교할 수 있습니다. 현재는 문서에서만 동작하며 React 패키지에는 포함되지 않습니다. [선정 기준과 후속 작업](charts.md)을 참고하세요.
+아래 컴포넌트는 패키지에서 가져와 쓸 수 있지만 속성 이름과 기본 스타일이 바뀔 수 있습니다. 업데이트할 때 변경 이력을 확인하세요.
+
+| 분류 | React 컴포넌트 | 문서 |
+| --- | --- | --- |
+| 데이터 시각화 | `BarChart`, `LineChart`, `Sparkline`, `ProportionBar`, `ChartMarker` | [Charts](https://idenflu.github.io/idenflu-ui/#/components/charts) · [API](https://idenflu.github.io/idenflu-ui/#/components/charts?section=charts-api-title) · [설계 결정](charts.md) |
 
 ## 공통 API 규칙
 
@@ -216,6 +220,7 @@
 | `Slides`, `DataState` | 영역을 감싼 `section`. `SlideTitle`·`SlideDescription`은 제목·문단 요소입니다. |
 | `Tree` / `Spinner`와 형상별 스피너 | 트리 루트 `div` / `status` 역할의 `span` |
 | `CheckboxGroup`, `RadioGroup` | 묶음 `fieldset` |
+| `BarChart`, `LineChart`, `ProportionBar` / `Sparkline` / `ChartMarker` | 차트를 감싼 `div` / `span` / `svg` |
 | `Alert`, `Badge`, `BadgeAnchor`, `Avatar`, `Icon`, `Skeleton`, `Tabs`, `Segmented`, `Toast`, `CodeBlock`, `CircleProgress`, `SegmentedProgress`, `SelectableList`과 각 하위 요소 | 렌더링한 바깥 요소 |
 
 대상을 감싼 `Badge`의 ref는 대상과 표시를 감싼 `span`을 가리킵니다. 동작 속성이 없는 `Chip`은 `span`이므로 버튼 ref가 필요하면 `type="button"`을 명시합니다. 기존 텍스트 배지와 `BadgeAnchor` 사용자는 [Badge·Chip 전환 안내](https://idenflu.github.io/idenflu-ui/#/migration?section=badge-compat-title)를 참고하세요.

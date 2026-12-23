@@ -1,52 +1,62 @@
 const { test, expect } = require('@playwright/test');
 const { auditAxe } = require('../tests/axe.cjs');
 
-// #146, #147: the charts on this page are a documentation preview, not package components.
+// #146, #147 and #189 to #196: the dashboard, the playgrounds and the cases of the charts document.
+// The package charts on their own are checked in tests/chart.spec.js.
 const bars = '주별 접수와 처리 완료';
 const lines = '채널별 접수 추이';
-const plot = (scope, title) => scope.getByRole('slider', {name:`${title}, 확인할 주`, exact:true});
+const plot = (scope, title) => scope.getByRole('slider', {name:`${title}, 확인할 항목`, exact:true});
 const panel = (scope, title) => scope.getByRole('region', {name:title, exact:true});
 
 async function openCharts(page) {
   await page.goto('/index.html#/components/charts');
   const dashboard = page.locator('#charts-dashboard');
   // The plots are drawn after their width is known.
-  await expect(plot(dashboard, bars).locator('.chart-column').first()).toBeVisible();
+  await expect(plot(dashboard, bars).locator('.idsBarChart-bar').first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   return dashboard;
 }
-async function choose(page, dashboard, name, option) {
-  await dashboard.getByRole('combobox', {name}).click();
+async function choose(page, scope, name, option) {
+  await scope.getByRole('combobox', {name}).click();
   await page.getByRole('option', {name:option, exact:true}).click();
 }
 async function expectNoPageOverflow(page) {
   const [scroll, width] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
   expect(scroll).toBeLessThanOrEqual(width);
 }
-/** Chart text that leaves its SVG or covers another label. */
-const labelProblems = page => page.locator('.chart-plot > svg').evaluateAll(charts => charts.flatMap(svg => {
+/** Chart text that leaves its SVG or covers another label, in every chart of the page or the given area. */
+const labelProblems = (page, scope = '.route-view') => page.locator(`${scope} .idsChart-plot > svg`).evaluateAll(charts => charts.flatMap(svg => {
   const frame = svg.getBoundingClientRect(), found = [];
+  const chart = svg.parentElement.getAttribute('aria-label');
   const labels = [...svg.querySelectorAll('text')].map(node => [node.textContent, node.getBoundingClientRect()]);
   labels.forEach(([name, a], index) => {
-    if (a.left < frame.left - 1 || a.right > frame.right + 1 || a.top < frame.top - 1 || a.bottom > frame.bottom + 1) found.push(`${name} outside`);
+    if (a.left < frame.left - 1 || a.right > frame.right + 1 || a.top < frame.top - 1 || a.bottom > frame.bottom + 1) found.push(`${chart}: ${name} outside`);
     for (const [other, b] of labels.slice(index + 1)) {
-      if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3) found.push(`${name} / ${other}`);
+      if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3) found.push(`${chart}: ${name} / ${other}`);
     }
   });
   return found;
 }));
-const seriesStyle = scope => scope.locator('.chart-line').evaluateAll(paths => Object.fromEntries(paths.map(path => {
+const seriesStyle = scope => scope.locator('.idsLineChart-line').evaluateAll(paths => Object.fromEntries(paths.map(path => {
   const style = getComputedStyle(path);
   return [path.parentElement.dataset.series, {stroke:style.stroke, dash:style.strokeDasharray, width:style.strokeWidth}];
 })));
+// The legend shows a sample of each bar without data-series.
+const drawnBars = scope => scope.locator('.idsBarChart-bar[data-series]');
+/** Drawn heights. A bounding box would add the clipped part past the zero line. */
+const barHeights = scope => drawnBars(scope).evaluateAll(nodes => nodes.map(node => node.height.baseVal.value));
+const fills = scope => drawnBars(scope).locator('.idsBarChart-fill').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).fill));
 
-test('charts are marked as an unreleased preview without package code to copy', {tag:['@mobile','@theme']}, async ({page}) => {
+test('charts stay marked as in development and document code and props', {tag:['@mobile','@theme']}, async ({page, isMobile}) => {
   await openCharts(page);
-  await expect(page.getByText('개발 중인 차트 미리보기', {exact:true})).toBeVisible();
-  await expect(page.getByText(/아직 React 패키지에 포함되지 않습니다/)).toBeVisible();
-  await expect(page.locator('.route-view pre')).toHaveCount(0);
-  await expect(page.locator('.route-view').getByRole('button', {name:/복사/})).toHaveCount(0);
+  await expect(page.getByText('개발 중인 차트', {exact:true})).toBeVisible();
+  await expect(page.getByText(/개발 중에는 속성 이름과 기본 스타일이 바뀔 수 있으니/)).toBeVisible();
+  if (!isMobile) await expect(page.locator('.docs-preview-label').filter({hasText:'Charts'})).toContainText('개발 중');
   await expect(page.locator('#charts-decisions tbody tr')).toHaveCount(12);
+  for (const name of ['bar-chart', 'line-chart', 'sparkline', 'proportion-bar']) {
+    await expect(page.locator(`#${name}-playground pre`)).toContainText("from '@idenflu/idf-ui-react'");
+  }
+  await expect(page.locator('#charts-api table')).not.toHaveCount(0);
   await expectNoPageOverflow(page);
   const {unexpected, incomplete} = await auditAxe(page, {include:'.route-view'});
   expect({unexpected, incomplete}).toEqual({unexpected:[], incomplete:[]});
@@ -72,18 +82,18 @@ test('the month drives the figures, charts and tables, and separates zero from n
   await expect(metric('received')).toContainText('169건');
   await expect(metric('rate')).toContainText('비교할 값 없음');
 
-  // November's first week fell out of the range. Returning should show the latest week.
+  // November's first week fell out of the range. Returning should start with nothing chosen.
   await choose(page, dashboard, /^조회 월/, '2026년 11월');
   await weekly.getByRole('button', {name:`${bars} 차트로 보기`}).click();
-  await expect(plot(dashboard, bars)).toHaveAttribute('aria-valuetext', /^최신 11월 4주/);
+  await expect(plot(dashboard, bars)).toHaveAttribute('aria-valuetext', /^마지막 항목 11월 4주/);
 
   await choose(page, dashboard, /^조회 월/, '2026년 9월');
   await expect(metric('received')).toContainText('0건');
   await expect(metric('rate')).toContainText('계산 안 함');
-  await expect(dashboard.getByText('접수가 0건이라 비중을 계산하지 않습니다.')).toBeVisible();
+  await expect(dashboard.getByText('합계가 0이라 비중을 표시할 수 없습니다.')).toBeVisible();
   // August is missing, so each line starts in September instead of running along zero.
   const slider = plot(dashboard, lines);
-  await expect(slider.locator('.chart-line').first()).toHaveAttribute('d', /^M[^M]+$/);
+  await expect(slider.locator('.idsLineChart-line').first()).toHaveAttribute('d', /^M[^M]+$/);
   await slider.focus();
   await page.keyboard.press('Home');
   await expect(slider).toHaveAttribute('aria-valuetext', '8월 1주, 홈페이지 없음, 전화 없음, 이메일 없음, 방문 없음');
@@ -96,15 +106,48 @@ test('the month drives the figures, charts and tables, and separates zero from n
   await expectNoPageOverflow(page);
 });
 
+test('card trends start counts at zero, draw the rate without a fill and stay in equal cards', {tag:['@mobile','@theme']}, async ({page}) => {
+  const dashboard = await openCharts(page);
+  const trend = key => dashboard.locator(`[data-metric="${key}"] .chart-metric-trend`);
+  /** Heights of the filled points above the zero line of the area. */
+  const heights = await trend('received').locator('.idsChart-area').evaluate(path => {
+    const points = path.getAttribute('d').match(/[ML]([\d.]+) ([\d.]+)/g).map(part => Number(part.split(' ')[1]));
+    return points.slice(1, -1).map(y => points[0] - y);
+  });
+  expect(heights).toHaveLength(8);
+  expect(heights[0] / heights[7]).toBeCloseTo(36 / 58, 2);
+  await expect(trend('completed').locator('.idsChart-area')).toHaveCount(1);
+  await expect(trend('rate').locator('.idsChart-area')).toHaveCount(0);
+  await expect(trend('rate').locator('.idsSparkline-dot')).toHaveCount(1);
+
+  for (const month of ['2026년 11월', '2026년 10월', '2026년 9월']) {
+    await choose(page, dashboard, /^조회 월/, month);
+    const cards = await dashboard.locator('[data-metric]').evaluateAll(nodes => nodes.map(card => {
+      const frame = card.getBoundingClientRect(), chart = card.querySelector('.chart-metric-trend').getBoundingClientRect();
+      const marks = [...card.querySelectorAll('.idsSparkline-line, .idsSparkline-dot, .idsChart-area')].map(node => node.getBoundingClientRect());
+      return {
+        row:Math.round(frame.top), height:Math.round(frame.height), bottom:Math.round(frame.bottom - chart.bottom),
+        inside:[chart, ...marks].every(box => box.left >= frame.left - 0.5 && box.right <= frame.right + 0.5 && box.top >= frame.top && box.bottom <= frame.bottom),
+      };
+    }));
+    expect(cards.every(card => card.inside), month).toBe(true);
+    for (const row of new Set(cards.map(card => card.row))) {
+      const same = cards.filter(card => card.row === row);
+      expect(new Set(same.map(card => card.height)).size, month).toBe(1);
+      expect(new Set(same.map(card => card.bottom)).size, month).toBe(1);
+    }
+  }
+});
+
 test('arrow keys read weeks, and the kept week and focus survive the table view', {tag:['@mobile','@theme']}, async ({page}) => {
   const dashboard = await openCharts(page);
   for (const [title, weeks, home, next] of [
-    [bars, 4, '11월 1주, 접수 42건, 처리 완료 38건', '11월 2주, 접수 51건, 처리 완료 44건'],
+    [bars, 4, '11월 1주, 11/1–11/7, 접수 42건, 처리 완료 38건', '11월 2주, 11/8–11/14, 접수 51건, 처리 완료 44건'],
     [lines, 8, '10월 1주, 홈페이지 15건, 전화 11건, 이메일 7건, 방문 3건', '10월 2주, 홈페이지 19건, 전화 13건, 이메일 8건, 방문 4건'],
   ]) {
     const section = panel(dashboard, title), slider = plot(dashboard, title);
     await slider.focus();
-    await expect(slider).toHaveAttribute('aria-valuetext', /^최신 11월 4주/);
+    await expect(slider).toHaveAttribute('aria-valuetext', /^마지막 항목 11월 4주/);
     const height = (await section.boundingBox()).height;
     await page.keyboard.press('Home');
     await expect(slider).toHaveAttribute('aria-valuetext', home);
@@ -128,31 +171,32 @@ test('arrow keys read weeks, and the kept week and focus survive the table view'
 
     await slider.focus();
     await page.keyboard.press('Escape');
-    await expect(slider).toHaveAttribute('aria-valuetext', /^최신 11월 4주/);
+    await expect(slider).toHaveAttribute('aria-valuetext', /^마지막 항목 11월 4주/);
   }
 });
 
 test('hover shows a week for a moment and a click keeps it', async ({page}) => {
   const dashboard = await openCharts(page);
-  const slider = plot(dashboard, bars), reading = panel(dashboard, bars).locator('.chart-reading');
+  const slider = plot(dashboard, bars), legend = panel(dashboard, bars).locator('.idsChart-legend');
   await slider.scrollIntoViewIfNeeded();
-  const third = slider.locator('.chart-value').filter({hasText:/^47$/});
+  const third = slider.locator('.idsChart-value').filter({hasText:/^47$/});
   const box = await third.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + 60);
-  await expect(reading).toContainText('접수47건');
-  await expect(reading).toContainText('처리 완료46건');
+  await expect(legend).toContainText('접수47건');
+  await expect(legend).toContainText('처리 완료46건');
+  await expect(legend).toContainText('11월 3주 · 11/15–11/21');
   await page.mouse.move(2, 2);
-  await expect(reading).not.toContainText('47건');
+  await expect(legend).not.toContainText('47건');
   await page.mouse.click(box.x + box.width / 2, box.y + 60);
   await page.mouse.move(2, 2);
-  await expect(reading).toContainText('47건');
+  await expect(legend).toContainText('47건');
   // Clicking the kept week again releases it.
   await page.mouse.click(box.x + box.width / 2, box.y + 60);
   await page.mouse.move(2, 2);
-  await expect(reading).not.toContainText('47건');
+  await expect(legend).not.toContainText('47건');
 });
 
-test('a tap keeps the week and a second tap releases it', {tag:['@mobile','@mobile-only']}, async ({page}) => {
+test('a tap keeps the week, a second tap releases it and a sideways drag reads weeks', {tag:['@mobile','@mobile-only']}, async ({page}) => {
   const dashboard = await openCharts(page);
   const slider = plot(dashboard, lines);
   await slider.scrollIntoViewIfNeeded();
@@ -163,40 +207,138 @@ test('a tap keeps the week and a second tap releases it', {tag:['@mobile','@mobi
   const kept = await slider.getAttribute('aria-valuenow');
   expect(Number(kept)).toBeGreaterThan(2);
   await slider.tap({position});
-  await expect(slider).toHaveAttribute('aria-valuetext', /^최신/);
+  await expect(slider).toHaveAttribute('aria-valuetext', /^마지막 항목/);
   await slider.tap({position:{x:2, y:box.height / 2}});
   await expect(slider).toHaveAttribute('aria-valuenow', '1');
+
+  // Real touch input: the browser decides between the drag and the scroll from touch-action.
+  const client = await page.context().newCDPSession(page);
+  const touch = (type, x, y) => client.send('Input.dispatchTouchEvent', {type, touchPoints:type === 'touchEnd' ? [] : [{x, y}]});
+  const drag = async (from, to) => {
+    await touch('touchStart', ...from);
+    for (let step = 1; step <= 8; step++) await touch('touchMove', from[0] + (to[0] - from[0]) * step / 8, from[1] + (to[1] - from[1]) * step / 8);
+    await touch('touchEnd');
+  };
+  const scroll = () => page.evaluate(() => scrollY);
+  const before = await scroll(), middle = box.y + box.height / 2;
+  await drag([box.x + 40, middle], [box.x + box.width - 6, middle]);
+  await expect(slider).toHaveAttribute('aria-valuenow', '8');
+  await expect(slider).toHaveAttribute('aria-valuetext', /^11월 4주/);
+  expect(await scroll()).toBe(before);
+  await drag([box.x + 60, middle], [box.x + 60, middle - 120]);
+  await expect.poll(scroll).toBeGreaterThan(before + 40);
 });
 
 test('labels stay inside the charts and apart from each other at every width', {tag:'@theme'}, async ({page}) => {
   const dashboard = await openCharts(page);
-  const figure = panel(dashboard, lines).locator('.chart-figure');
+  const chart = panel(dashboard, lines).locator('.idsLineChart-root');
   for (const width of [1440, 1240, 1000, 768, 520, 430, 360, 320]) {
     await page.setViewportSize({width, height:900});
     // Below 300px of plot the names move from the line ends to the top.
-    await expect.poll(() => figure.evaluate(node => {
-      const plotWidth = node.querySelector('.chart-plot').clientWidth;
-      const labels = node.querySelector('.chart-label-size').clientWidth, em = node.querySelector('.chart-ruler').clientWidth;
-      return node.dataset.labels === (plotWidth - labels - 2 * em >= 300 ? 'direct' : 'legend');
+    await expect.poll(() => chart.evaluate(node => {
+      const plotWidth = node.querySelector('.idsChart-plot').clientWidth;
+      const labels = node.querySelector('.idsLineChart-ends').clientWidth, em = node.querySelector('.idsChart-ruler').clientWidth;
+      return node.dataset.labels === (plotWidth - labels - 2 * em >= 300 ? 'direct' : 'top');
     }), {message:String(width)}).toBe(true);
     await expect.poll(() => labelProblems(page), {message:String(width)}).toEqual([]);
     await expectNoPageOverflow(page);
-    if (width === 1440) await expect(figure).toHaveAttribute('data-labels', 'direct');
-    if (width <= 360) await expect(figure).toHaveAttribute('data-labels', 'legend');
+    if (width === 1440) await expect(chart).toHaveAttribute('data-labels', 'direct');
+    if (width <= 360) await expect(chart).toHaveAttribute('data-labels', 'top');
   }
 });
 
-test('47 and 46 are both written, and 18 of 198 keeps 9.09% of the bar', {tag:'@mobile'}, async ({page}) => {
+test('every kind of input data is drawn, named and free of overlaps', async ({page}) => {
+  await openCharts(page);
+  const errors = [];
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  const section = page.locator('#charts-data');
+  const slider = kind => section.locator('.idsChart-plot').nth(kind === 'bar' ? 0 : 1);
+  const last = /^마지막 항목/;
+  const cases = [
+    ['집계 중인 주', async () => {
+      await expect(slider('bar')).toHaveAttribute('aria-valuetext', /집계 중, 접수 21건$/);
+      await expect(section.locator('.idsBarChart-bar[data-incomplete]')).toHaveCount(1);
+    }],
+    ['음수', async () => {
+      await slider('bar').press('End');
+      await slider('bar').press('ArrowLeft');
+      await expect(slider('bar')).toHaveAttribute('aria-valuetext', /접수 -1건$/);
+      // The bar hangs from the zero line and its number sits below it.
+      const [bar, zero, number] = await slider('bar').evaluate(node => {
+        const box = selector => node.querySelector(selector).getBoundingClientRect();
+        const value = [...node.querySelectorAll('.idsChart-value')].find(text => text.textContent === '-4').getBoundingClientRect();
+        const {y, height} = node.querySelectorAll('.idsBarChart-bar')[4], top = box('svg').top + y.baseVal.value;
+        return [{top, bottom:top + height.baseVal.value}, ...[box('.idsChart-baseline'), value].map(({top, bottom}) => ({top, bottom}))];
+      });
+      expect(bar.top).toBeGreaterThanOrEqual(zero.top - 1);
+      expect(number.top).toBeGreaterThan(bar.bottom - 2);
+    }],
+    ['집계 없음', async () => {
+      await expect(slider('bar').locator('text').filter({hasText:/^없음$/})).toHaveCount(2);
+      await expect(slider('bar').locator('.idsChart-value').filter({hasText:/^0$/})).toHaveCount(1);
+      await expect(slider('line').locator('.idsLineChart-line')).toHaveAttribute('d', /^M[^M]+M[^M]+$/);
+    }],
+    ['소수', async () => { await expect(slider('line')).toHaveAttribute('aria-valuetext', /접수 0.53시간$/); }],
+    ['네 자리 이상', async () => { await expect(slider('bar')).toHaveAttribute('aria-valuetext', /접수 4,410건$/); }],
+    ['52주', async () => {
+      await expect(slider('bar').locator('.idsBarChart-bar')).toHaveCount(52);
+      await expect(slider('bar').locator('.idsChart-value')).toHaveCount(0);
+    }],
+    ['숫자가 아닌 값', async () => {
+      await slider('bar').press('Home');
+      await slider('bar').press('ArrowRight');
+      await slider('bar').press('ArrowRight');
+      await expect(slider('bar')).toHaveAttribute('aria-valuetext', /접수 없음$/);
+      expect(errors.some(text => text.includes('NaN') && text.includes('Infinity'))).toBe(true);
+    }],
+    ['빈 배열', async () => {
+      await expect(section.locator('.idsChart-plot')).toHaveCount(0);
+      await expect(section.locator('.idsChart-empty')).toHaveCount(2);
+    }],
+  ];
+  for (const [name, check] of cases) {
+    await page.setViewportSize({width:1240, height:900});
+    await choose(page, section, /^입력 데이터/, name);
+    await check();
+    if (name !== '숫자가 아닌 값' && name !== '빈 배열') await expect(slider('line')).toHaveAttribute('aria-valuetext', last);
+    for (const width of [1240, 760, 360, 320]) {
+      await page.setViewportSize({width, height:900});
+      await expect.poll(() => labelProblems(page, '#charts-data'), {message:`${name} ${width}`}).toEqual([]);
+      await expectNoPageOverflow(page);
+    }
+  }
+});
+
+test('a narrow axis keeps 97.4 and 97.5 apart and names the target line', {tag:['@mobile','@theme']}, async ({page}) => {
+  await openCharts(page);
+  const section = page.locator('#charts-domain'), slider = section.locator('.idsChart-plot');
+  await expect(slider.locator('.idsChart-axis').filter({hasText:/^80%$/})).toHaveCount(1);
+  await expect(slider.locator('.idsChart-axis').filter({hasText:/^0%$/})).toHaveCount(0);
+  await expect(slider.locator('.idsChart-area')).toHaveCount(0);
+  await expect(section.locator('.idsChart-reference')).not.toHaveCount(0);
+  await expect(section).toContainText('목표 90%');
+  const described = await slider.evaluate(node => node.getAttribute('aria-describedby').split(' ').map(id => document.getElementById(id).textContent).join(' '));
+  expect(described).toContain('목표 90%');
+});
+
+test('47 and 46 are both written without outlines, and 18 of 198 keeps 9.09% of the bar', {tag:'@mobile'}, async ({page}) => {
   const dashboard = await openCharts(page);
-  await expect(plot(dashboard, bars).locator('.chart-value')).toHaveText(['42', '38', '51', '44', '47', '46', '58', '52']);
-  const heights = await plot(dashboard, bars).locator('.chart-column').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().height));
+  const slider = plot(dashboard, bars);
+  await expect(slider.locator('.idsChart-value')).toHaveText(['42', '38', '51', '44', '47', '46', '58', '52']);
+  const heights = await barHeights(slider);
   expect(heights[4]).toBeGreaterThan(heights[5] + 1);
-  const share = panel(dashboard, '채널별 접수 비중');
-  const widths = await share.locator('.chart-share').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().width));
-  const total = widths.reduce((sum, width) => sum + width, 0);
-  expect(widths[3] / total * 100).toBeCloseTo(9.09, 1);
-  await expect(share.locator('tr[data-channel="visit"]')).toContainText('18건');
-  await expect(share.locator('tr[data-channel="visit"]')).toContainText('9%');
+  await expect(slider.locator('.idsBarChart-outline:visible')).toHaveCount(0);
+  for (const width of [1240, 360, 320]) {
+    await page.setViewportSize({width, height:900});
+    const share = panel(dashboard, '채널별 접수 비중');
+    await expect.poll(() => share.locator('.idsProportionBar-root').evaluate(root => {
+      const frame = root.querySelector('svg').getBoundingClientRect(), visit = root.querySelector('[data-item="visit"] rect').getBoundingClientRect();
+      // The 2px divider belongs to the segment, so the share runs from the end of the one before it.
+      return Math.round((visit.width + 2) / frame.width * 10000) / 100;
+    }), {message:String(width)}).toBeCloseTo(9.09, 1);
+    await expect(share.locator('tr[data-channel="visit"]')).toContainText('18건');
+    await expect(share.locator('tr[data-channel="visit"]')).toContainText('9%');
+  }
 });
 
 test('narrow tables keep every number and heading on one line without scrolling', {tag:'@theme'}, async ({page}) => {
@@ -221,7 +363,7 @@ test('narrow tables keep every number and heading on one line without scrolling'
     await expect.poll(() => problems(share), {message:String(width)}).toEqual({wrapped:[], overflow:0});
     // The trend is a hint beside the numbers, so it stays narrower than the name and values.
     const [trend, name] = await share.locator('tr[data-channel="web"]').evaluate(row =>
-      [row.querySelector('.chart-sparkline'), row.querySelector('th')].map(node => node.getBoundingClientRect().width));
+      [row.querySelector('.chart-row-trend'), row.querySelector('th')].map(node => node.getBoundingClientRect().width));
     expect(trend).toBeGreaterThan(40);
     expect(trend).toBeLessThan(name);
     for (const title of [bars, lines]) {
@@ -237,7 +379,7 @@ test('narrow tables keep every number and heading on one line without scrolling'
   await expect.poll(async () => (await problems(share)).wrapped).toEqual([]);
 });
 
-test('emphasis and palette keep the marker and pattern of every channel', {tag:'@theme'}, async ({page}) => {
+test('emphasis keeps the color, marker and pattern of every channel', {tag:'@theme'}, async ({page}) => {
   const dashboard = await openCharts(page);
   const chart = panel(dashboard, lines);
   const before = await seriesStyle(chart);
@@ -251,18 +393,40 @@ test('emphasis and palette keep the marker and pattern of every channel', {tag:'
     expect(emphasized[key].dash, key).toBe(before[key].dash);
     expect(parseFloat(emphasized[key].width), key).toBe(key === 'mail' ? 3 : 1.5);
   }
-  await expect(chart.locator('[data-series="mail"] .chart-marker:visible')).toHaveCount(8);
+  await expect(chart.locator('[data-series="mail"] .idsChart-marker:visible')).toHaveCount(8);
   await expect(dashboard.locator('tr[data-channel="mail"]')).toHaveAttribute('aria-current', 'true');
+});
 
-  await dashboard.getByRole('button', {name:'4색 후보', exact:true}).click();
-  const candidate = await seriesStyle(chart);
-  expect(candidate.web.stroke).toBe(before.web.stroke);
-  expect(candidate.phone.stroke).not.toBe(before.phone.stroke);
-  const reversed = await seriesStyle(panel(page.locator('#charts-limits'), '선 끝 라벨 배치'));
-  for (const key of Object.keys(before)) {
-    expect(candidate[key].dash, key).toBe(before[key].dash);
-    expect(reversed[key].stroke, key).toBe(candidate[key].stroke);
-  }
+test('variables of an area reach only its charts, and a series color comes first', {tag:'@theme'}, async ({page}) => {
+  const dashboard = await openCharts(page);
+  const card = kind => page.locator(`#charts-style [data-chart-style="${kind}"]`);
+  const teal = 'rgb(13, 138, 128)';
+  const initial = await fills(plot(dashboard, bars));
+  expect((await fills(card('default'))).slice(0, 2)).toEqual(initial.slice(0, 2));
+  const [muted, area] = await fills(card('area'));
+  expect(muted).toBe(initial[0]);
+  expect(area).toBe(teal);
+  expect((await fills(card('series')))[1]).toBe('rgb(144, 101, 208)');
+  // The radius applies to the value end only, and the grid of the area is hidden.
+  const shape = kind => card(kind).evaluate(node => ({
+    radius:getComputedStyle(node.querySelector('.idsBarChart-bar > [data-end]')).rx,
+    grid:getComputedStyle(node.querySelector('.idsChart-guide')).stroke,
+  }));
+  expect((await shape('area')).radius).toBe('4px');
+  expect((await shape('default')).radius).toMatch(/^0(px)?$/);
+  expect((await shape('area')).grid).toBe('rgba(0, 0, 0, 0)');
+  expect((await shape('default')).grid).not.toBe('rgba(0, 0, 0, 0)');
+});
+
+test('playground options change the chart and the copied code together', async ({page}) => {
+  await openCharts(page);
+  const section = page.locator('#bar-chart-playground');
+  await section.getByRole('checkbox', {name:'bordered', exact:true}).or(section.getByRole('switch', {name:'bordered', exact:true})).check();
+  await expect(drawnBars(section).locator('.idsBarChart-outline:visible')).toHaveCount(8);
+  await expect(section.locator('pre')).toContainText('bordered');
+  await section.getByRole('checkbox', {name:'stacked', exact:true}).or(section.getByRole('switch', {name:'stacked', exact:true})).check();
+  await expect(section.locator('pre')).toContainText('key: "open"');
+  await expect(section.getByRole('slider', {name:/확인할 항목/})).toHaveAttribute('aria-valuetext', /처리 완료 52건, 미처리 6건$/);
 });
 
 test('equal latest values, long names and an open count of one stay readable', {tag:['@mobile','@theme']}, async ({page}) => {
@@ -274,16 +438,16 @@ test('equal latest values, long names and an open count of one stay readable', {
   // The tied series are listed in reverse, and still look like the same channels.
   const reversed = await seriesStyle(labels);
   for (const key of Object.keys(channelStyles)) expect(reversed[key], key).toEqual(channelStyles[key]);
-  const ends = labels.locator('.chart-end-value');
+  const ends = labels.locator('.idsLineChart-endValue');
   if (await ends.count()) {
     await expect(ends).toHaveText(['14건', '14건', '14건', '14건']);
     const tops = (await ends.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top))).sort((a, b) => a - b);
     for (let i = 1; i < tops.length; i++) expect(tops[i] - tops[i - 1]).toBeGreaterThan(19);
   } else {
-    await expect(labels.locator('.chart-keys b')).toHaveText(['14건', '14건', '14건', '14건']);
+    await expect(labels.locator('.idsChart-key .idsChart-legendValue')).toHaveText(['14건', '14건', '14건', '14건']);
   }
-  await limits.getByRole('button', {name:'긴 채널명', exact:true}).click();
-  await expect(labels.locator('.chart-key').filter({hasText:'공식 홈페이지 문의 양식'})).toHaveCount(1);
+  await limits.getByText('긴 채널명', {exact:true}).click();
+  await expect(labels.locator('.idsChart-key').filter({hasText:'공식 홈페이지 문의 양식'})).toHaveCount(1);
   await expect.poll(() => labelProblems(page)).toEqual([]);
 
   const stacked = plot(limits, '처리 완료와 미처리');
@@ -293,7 +457,7 @@ test('equal latest values, long names and an open count of one stay readable', {
   await page.keyboard.press('ArrowRight');
   await expect(stacked).toHaveAttribute('aria-valuetext', '11월 3주, 처리 완료 46건, 미처리 1건');
   // One open request keeps its real height beside 46 completed ones.
-  const [done, open] = await stacked.locator('.chart-column').evaluateAll(nodes => nodes.slice(4, 6).map(node => node.getBBox().height));
+  const [done, open] = (await barHeights(stacked)).slice(4, 6);
   expect(open).toBeLessThan(done / 20);
   expect(open).toBeGreaterThan(0);
   await expectNoPageOverflow(page);
@@ -307,16 +471,31 @@ test('forced colors tell the series apart by marker, pattern and outline', {tag:
   expect(new Set(styles.map(style => style.stroke)).size).toBe(1);
   expect(new Set(styles.map(style => style.dash)).size).toBe(4);
   // Every observed week has a marker once color is gone.
-  await expect(chart.locator('.chart-plot .chart-marker:visible')).toHaveCount(32);
-  const columns = await plot(dashboard, bars).locator('.chart-column').evaluateAll(nodes => nodes.slice(0, 2).map(node => getComputedStyle(node).fill));
+  await expect(chart.locator('.idsChart-plot .idsChart-marker:visible')).toHaveCount(32);
+  const columns = await fills(plot(dashboard, bars));
   expect(columns[0]).not.toBe(columns[1]);
-  const share = dashboard.locator('.chart-share > i').first();
-  const [fill, canvas] = await share.evaluate(node => [getComputedStyle(node).backgroundColor, getComputedStyle(document.body).backgroundColor]);
+  await expect(plot(dashboard, bars).locator('.idsBarChart-outline:visible')).toHaveCount(8);
+  const segment = dashboard.locator('.idsProportionBar-segment').first();
+  const [fill, canvas] = await segment.evaluate(node => [getComputedStyle(node).fill, getComputedStyle(document.body).backgroundColor]);
   expect(fill).not.toBe(canvas);
-  await expect(dashboard.locator('.chart-share .chart-mark')).toHaveCount(4);
+  await expect(dashboard.locator('.idsProportionBar-root .idsChart-marker')).toHaveCount(4);
   if (isMobile) await page.setViewportSize({width:360, height:740});
   const limits = page.locator('#charts-limits');
-  await limits.getByRole('button', {name:'긴 채널명', exact:true}).click();
+  await limits.getByText('긴 채널명', {exact:true}).click();
   await expect.poll(() => labelProblems(page)).toEqual([]);
   await expectNoPageOverflow(page);
+});
+
+test('nothing in a chart depends on a background, which paper leaves out', async ({page}) => {
+  await openCharts(page);
+  await page.emulateMedia({media:'print'});
+  const painted = await page.locator('.route-view :is(.idsChart-root, .idsSparkline-root, .idsProportionBar-root)').evaluateAll(charts => charts.flatMap(chart =>
+    [chart, ...chart.querySelectorAll('*')].filter(node => {
+      const style = getComputedStyle(node);
+      return style.backgroundColor !== 'rgba(0, 0, 0, 0)' || style.backgroundImage !== 'none';
+    }).map(node => node.className.baseVal ?? node.className)));
+  expect(painted).toEqual([]);
+  // The view box scales a chart that was drawn for a wide screen into the page instead of cutting it.
+  const missing = await page.locator('.route-view .idsChart-svg:not(.idsChart-mark)').evaluateAll(nodes => nodes.filter(node => !node.hasAttribute('viewBox')).length);
+  expect(missing).toBe(0);
 });

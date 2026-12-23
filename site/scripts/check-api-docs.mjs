@@ -20,6 +20,7 @@ export const apiDocumentFiles = [
   'box/api-reference.tsx',
   'button-group/api-reference.tsx',
   'card/api-reference.tsx',
+  'charts/api-reference.tsx',
   'chips/api-reference.tsx',
   'code-block/api-reference.tsx',
   'command-palette/api-reference.tsx',
@@ -91,6 +92,14 @@ const contracts = {
   // ComponentProps reads only the last (button) signature, so ref is declared for both elements. A union of
   // two React.Ref aliases prints as its expanded members, so the elements are joined inside one Ref.
   Chip: "Pick<UI.ChipProps, 'children' | 'onClick' | 'onClickCapture' | 'aria-pressed' | 'type' | 'variant' | 'closable' | 'closeLabel' | 'onClose' | 'disabled' | 'size' | 'color' | 'shape'> & import('react').RefAttributes<HTMLSpanElement | HTMLButtonElement>",
+  'BarChart<T>': "Pick<UI.BarChartProps<T>, 'label' | 'data' | 'categoryKey' | 'series' | 'orientation' | 'stacked' | 'bordered' | 'maxBarSize' | 'valueLabels' | 'legend' | 'incompleteKeys' | 'formatCategory' | 'formatCategoryTick' | 'formatCategoryDetail' | 'formatValue' | 'formatTick' | 'height' | 'grid' | 'referenceLine' | 'value' | 'defaultValue' | 'onValueChange' | 'classNames'> & import('react').RefAttributes<HTMLDivElement>",
+  BarChartSeries: 'UI.BarChartSeries',
+  'LineChart<T>': "Pick<UI.LineChartProps<T>, 'label' | 'data' | 'categoryKey' | 'series' | 'domain' | 'area' | 'emphasizedKey' | 'markers' | 'legend' | 'summary' | 'formatCategory' | 'formatCategoryTick' | 'formatCategoryDetail' | 'formatValue' | 'formatTick' | 'height' | 'grid' | 'referenceLine' | 'value' | 'defaultValue' | 'onValueChange' | 'classNames'> & import('react').RefAttributes<HTMLDivElement>",
+  LineChartSeries: 'UI.LineChartSeries',
+  Sparkline: "Pick<ComponentProps<typeof UI.Sparkline>, 'label' | 'data' | 'area' | 'color' | 'height' | 'endMarker' | 'formatValue' | 'ref'>",
+  ProportionBar: "Pick<ComponentProps<typeof UI.ProportionBar>, 'label' | 'items' | 'size' | 'markers' | 'formatValue' | 'ref'>",
+  ProportionBarItem: 'UI.ProportionBarItem',
+  ChartMarker: "Pick<ComponentProps<typeof UI.ChartMarker>, 'marker' | 'color' | 'ref'>",
   CodeBlock: "Pick<ComponentProps<typeof UI.CodeBlock>, 'code' | 'language' | 'filename' | 'highlight' | 'format' | 'indentSize' | 'copy' | 'wrap' | 'maxHeight' | 'aria-label' | 'className' | 'ref'>",
   Dialog: "Pick<ComponentProps<typeof UI.Dialog>, 'open' | 'defaultOpen' | 'onOpenChange' | 'modal' | 'closeOnBackdrop' | 'initialFocusRef' | 'aria-labelledby' | 'aria-describedby' | 'size' | 'variant' | 'ref'>",
   DialogTitle: "Pick<ComponentProps<typeof UI.DialogTitle>, 'as' | 'id'>",
@@ -234,10 +243,11 @@ ${names.map((name, index) => `type Contract${index}${name.includes('<T>') ? '<T>
   }
   const internalNames = new RegExp(`(?<![\\w.$-])(?:${[...privateNames].map(name => name.replace(/[$]/g, '\\$&')).join('|') || '(?!)'})(?![\\w$])`, 'g');
   const leaks = [];
-  // Read the comment from the declaration the user's IDE shows. A prop is the package's
-  // when any declaration lives outside node_modules; otherwise React declared it.
+  // A prop is the package's when any declaration lives outside node_modules; otherwise React declared it.
+  const isOwn = symbol => Boolean(symbol.declarations?.some(declaration => !declaration.getSourceFile().fileName.includes('/node_modules/')));
+  // Read the comment from the declaration the user's IDE shows.
   function documentation(contract, symbol) {
-    if (!symbol.declarations?.some(declaration => !declaration.getSourceFile().fileName.includes('/node_modules/'))) return {source: 'inherited'};
+    if (!isOwn(symbol)) return {source: 'inherited'};
     const text = parts => ts.displayPartsToString(parts ?? []).trim();
     const tags = symbol.getJsDocTags(checker);
     const description = normalizeDocText(text(symbol.getDocumentationComment(checker)));
@@ -259,7 +269,8 @@ ${names.map((name, index) => `type Contract${index}${name.includes('<T>') ? '<T>
     source: '@idenflu/idf-ui-react public declarations',
     contracts: Object.fromEntries(aliases.map((alias, index) => [names[index], Object.fromEntries(
       checker.getPropertiesOfType(checker.getTypeAtLocation(alias))
-        .filter(symbol => symbol.name !== 'key')
+        // React's key is not a prop, but a chart series has a key of its own.
+        .filter(symbol => symbol.name !== 'key' || isOwn(symbol))
         .sort((left, right) => left.name.localeCompare(right.name, 'en'))
         .map(symbol => [symbol.name, {
           type: render(checker.getTypeOfSymbolAtLocation(symbol, alias)),

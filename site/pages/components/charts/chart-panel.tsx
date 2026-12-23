@@ -2,7 +2,7 @@ import * as React from "react";
 import {
   Button, Icon, Table, TableBody, TableCell, TableContainer, TableHeader, TableHeaderCell, TableRow,
 } from "@idenflu/idf-ui-react";
-import type { ChartWeek } from "./chart-data";
+import type { WeekRow } from "./chart-data";
 
 /** Title, period and the view switch. The button stays mounted, so it keeps focus when the view changes. */
 export function ChartPanel({ title, meta, icon, action, chart, table }: {
@@ -32,12 +32,22 @@ export function ChartPanel({ title, meta, icon, action, chart, table }: {
   );
 }
 
-/** The values behind a chart. The week kept in the chart stays marked here. */
-export function WeekTable({ label, weeks, columns, chosenIndex }: {
+/**
+ * The chosen week belongs to the app, so it survives the table view.
+ * A week that left the period is not chosen again when it comes back.
+ */
+export function useChosenWeek(weeks: readonly WeekRow[]) {
+  const [chosen, setChosen] = React.useState<string | null>(null);
+  if (chosen !== null && !weeks.some((week) => week.id === chosen)) setChosen(null);
+  return [chosen, setChosen] as const;
+}
+
+/** The values behind a chart. The week chosen in the chart stays marked here. */
+export function WeekTable({ label, weeks, columns, chosen }: {
   label: string;
-  weeks: readonly ChartWeek[];
-  columns: readonly { label: string; cells: readonly string[] }[];
-  chosenIndex: number | null;
+  weeks: readonly WeekRow[];
+  columns: readonly { label: string; cell: (week: WeekRow) => string }[];
+  chosen: string | null;
 }) {
   return (
     <TableContainer label={`${label} 표`}>
@@ -50,10 +60,10 @@ export function WeekTable({ label, weeks, columns, chosenIndex }: {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {weeks.map((week, index) => (
-            <TableRow key={week.id} data-selected={index === chosenIndex || undefined} aria-current={index === chosenIndex || undefined}>
+          {weeks.map((week) => (
+            <TableRow key={week.id} data-selected={week.id === chosen || undefined} aria-current={week.id === chosen || undefined}>
               <TableHeaderCell scope="row">{week.label}</TableHeaderCell>
-              {columns.map((column) => <TableCell key={column.label}>{column.cells[index]}</TableCell>)}
+              {columns.map((column) => <TableCell key={column.label}>{column.cell(week)}</TableCell>)}
             </TableRow>
           ))}
         </TableBody>

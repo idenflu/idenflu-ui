@@ -1,16 +1,16 @@
 import * as React from "react";
 import {
-  Alert, AlertDescription, AlertTitle, Segmented, Select,
+  Alert, AlertDescription, AlertTitle, BarChart, ChartMarker, LineChart, ProportionBar, Select, Sparkline,
   Table, TableBody, TableCell, TableContainer, TableHeader, TableHeaderCell, TableRow,
 } from "@idenflu/idf-ui-react";
-import { channels, compare, count, countOrNone, monthOptions, monthReport, type MonthReport } from "./chart-data";
-import { ColumnChart, LineChart, ProportionBar, SeriesMark, Sparkline, useWeekSelection } from "./chart-parts";
-import { ChartPanel, WeekTable } from "./chart-panel";
+import { channels, compare, count, countOrNone, monthOptions, monthReport, type MonthReport, type WeekRow } from "./chart-data";
+import { ChartPanel, WeekTable, useChosenWeek } from "./chart-panel";
 
+type ChannelKey = (typeof channels)[number]["key"];
 const percentOrNone = (value: number | null) => (value === null ? "계산 안 함" : `${value}%`);
 
 function Metrics({ report }: { report: MonthReport }) {
-  const { totals, previousTotals: before, trends } = report;
+  const { totals, previousTotals: before } = report;
   const items = [
     { key: "received", label: "접수", value: count(totals.received), change: compare(totals.received, before?.received ?? null, "건") },
     { key: "completed", label: "처리 완료", value: count(totals.completed), change: compare(totals.completed, before?.completed ?? null, "건") },
@@ -26,43 +26,59 @@ function Metrics({ report }: { report: MonthReport }) {
           <span className="chart-metric-change">
             전월 대비 {item.change.text}{item.change.judged && <> · <b data-judged={item.change.judged}>{item.change.judged}</b></>}
           </span>
-          <Sparkline area label={`${item.label} 최근 8주 추이`} values={trends[item.key]} />
+          {/* Counts fill from zero, so the height keeps their ratio. A rate stays close to 100%, so only its line is drawn. */}
+          <Sparkline
+            className="chart-metric-trend"
+            label={`${item.label} 최근 8주 추이`}
+            data={report.recent.map((week) => week[item.key])}
+            area={item.key !== "rate"}
+            height={40}
+            formatValue={item.key === "rate" ? percentOrNone : count}
+          />
         </li>
       ))}
     </ul>
   );
 }
 
+const weekLabels = {
+  categoryKey: "id" as const,
+  formatCategory: (week: WeekRow) => week.label,
+  formatValue: count,
+};
+
 function WeeklyPanel({ report, hintId }: { report: MonthReport; hintId: string }) {
   const title = "주별 접수와 처리 완료";
-  const selection = useWeekSelection(report.weeks);
-  const received = report.rows.map((row) => row.received), completed = report.rows.map((row) => row.completed);
+  const [chosen, setChosen] = useChosenWeek(report.rows);
   return (
     <ChartPanel
       title={title}
       meta={`${report.month.label} · 건`}
       icon="chart-bar"
       chart={
-        <ColumnChart
+        <BarChart
+          {...weekLabels}
           label={title}
-          weeks={report.weeks}
+          data={report.rows}
+          formatCategoryDetail={(week) => week.range}
           series={[
-            { key: "received", label: "접수", look: "outline", values: received },
-            { key: "completed", label: "처리 완료", look: "solid", values: completed },
+            { key: "received", label: "접수", tone: "muted" },
+            { key: "completed", label: "처리 완료" },
           ]}
-          selection={selection}
-          describedBy={hintId}
+          value={chosen}
+          onValueChange={setChosen}
+          aria-describedby={hintId}
         />
       }
       table={
         <WeekTable
           label={title}
-          weeks={report.weeks}
-          chosenIndex={selection.chosenIndex}
+          weeks={report.rows}
+          chosen={chosen}
           columns={[
-            { label: "접수", cells: received.map(countOrNone) },
-            { label: "처리 완료", cells: completed.map(countOrNone) },
-            { label: "처리율", cells: report.rows.map((row) => percentOrNone(row.rate)) },
+            { label: "접수", cell: (week) => countOrNone(week.received) },
+            { label: "처리 완료", cell: (week) => countOrNone(week.completed) },
+            { label: "처리율", cell: (week) => percentOrNone(week.rate) },
           ]}
         />
       }
@@ -70,10 +86,10 @@ function WeeklyPanel({ report, hintId }: { report: MonthReport; hintId: string }
   );
 }
 
-function ChannelPanel({ report, emphasized, hintId }: { report: MonthReport; emphasized?: string; hintId: string }) {
+function ChannelPanel({ report, emphasized, hintId }: { report: MonthReport; emphasized?: ChannelKey; hintId: string }) {
   const title = "채널별 접수 추이";
-  const selection = useWeekSelection(report.recentWeeks);
-  const [previous, latest] = report.trends.received.slice(-2);
+  const [chosen, setChosen] = useChosenWeek(report.recent);
+  const [previous, latest] = report.recent.slice(-2);
   return (
     <ChartPanel
       title={title}
@@ -81,28 +97,31 @@ function ChannelPanel({ report, emphasized, hintId }: { report: MonthReport; emp
       icon="chart-line"
       chart={
         <LineChart
+          {...weekLabels}
           label={title}
-          weeks={report.recentWeeks}
+          data={report.recent}
+          formatCategoryTick={(week) => week.tick}
           series={report.channels}
-          emphasized={emphasized}
-          summary={`${report.recentWeeks[report.recentWeeks.length - 1].label} 합계 ${countOrNone(latest)} · 전주 대비 ${compare(latest, previous, "건").text}`}
-          selection={selection}
-          describedBy={hintId}
+          emphasizedKey={emphasized}
+          summary={`${latest.label} 합계 ${countOrNone(latest.received)} · 전주 대비 ${compare(latest.received, previous.received, "건").text}`}
+          value={chosen}
+          onValueChange={setChosen}
+          aria-describedby={hintId}
         />
       }
       table={
         <WeekTable
           label={title}
-          weeks={report.recentWeeks}
-          chosenIndex={selection.chosenIndex}
-          columns={report.channels.map((channel) => ({ label: channel.label, cells: channel.values.map(countOrNone) }))}
+          weeks={report.recent}
+          chosen={chosen}
+          columns={channels.map(({ key, label }) => ({ label, cell: (week: WeekRow) => countOrNone(week[key]) }))}
         />
       }
     />
   );
 }
 
-function SharePanel({ report, emphasized }: { report: MonthReport; emphasized?: string }) {
+function SharePanel({ report, emphasized }: { report: MonthReport; emphasized?: ChannelKey }) {
   const title = "채널별 접수 비중";
   return (
     <section className="chart-panel chart-panel-wide" aria-label={title}>
@@ -113,7 +132,11 @@ function SharePanel({ report, emphasized }: { report: MonthReport; emphasized?: 
         </div>
         <p className="chart-total">전체 <b>{count(report.totals.received)}</b></p>
       </header>
-      <ProportionBar label={`${report.month.label} ${title}`} items={report.channels} />
+      <ProportionBar
+        label={`${report.month.label} ${title}`}
+        items={report.channels.map(({ key, label, marker, total }) => ({ id: key, label, marker, value: total }))}
+        formatValue={count}
+      />
       <TableContainer label={`${title} 표`}>
         <Table size="sm" className="chart-table">
           <caption className="sr-only">{report.month.label} {title}</caption>
@@ -129,12 +152,20 @@ function SharePanel({ report, emphasized }: { report: MonthReport; emphasized?: 
           <TableBody>
             {report.channels.map((channel) => (
               <TableRow key={channel.key} data-channel={channel.key} data-selected={channel.key === emphasized || undefined} aria-current={channel.key === emphasized || undefined}>
-                <TableHeaderCell scope="row"><span className="chart-key"><SeriesMark slot={channel.slot} />{channel.label}</span></TableHeaderCell>
+                <TableHeaderCell scope="row"><span className="chart-key"><ChartMarker marker={channel.marker} />{channel.label}</span></TableHeaderCell>
                 <TableCell className="chart-wide-only">{countOrNone(channel.previousTotal)}</TableCell>
                 <TableCell><b>{count(channel.total)}</b></TableCell>
                 <TableCell>{channel.share === null ? "계산 안 함" : `${Math.round(channel.share * 100)}%`}</TableCell>
-                {/* No fill here: the name and the numbers of the row come first. */}
-                <TableCell><Sparkline label={`${channel.label} 최근 8주 접수`} values={channel.values} /></TableCell>
+                {/* A neutral line without a fill: the name and the numbers of the row come first. */}
+                <TableCell>
+                  <Sparkline
+                    className="chart-row-trend"
+                    label={`${channel.label} 최근 8주 접수`}
+                    data={report.recent.map((week) => week[channel.key])}
+                    color="neutral"
+                    formatValue={count}
+                  />
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -145,20 +176,16 @@ function SharePanel({ report, emphasized }: { report: MonthReport; emphasized?: 
 }
 
 const everyChannel = "all";
-export type ChartPalette = "candidate" | "tokens";
 
-export function ChartDashboardDemo({ palette, onPaletteChange }: {
-  palette: ChartPalette;
-  onPaletteChange: (palette: ChartPalette) => void;
-}) {
+export function ChartDashboardDemo() {
   const [month, setMonth] = React.useState(monthOptions[0].value);
   const [focus, setFocus] = React.useState<string>(everyChannel);
   const hintId = React.useId();
   const report = monthReport(month);
   const label = monthOptions.find((option) => option.value === month)?.label;
-  const emphasized = focus === everyChannel ? undefined : focus;
+  const emphasized = channels.find((channel) => channel.key === focus)?.key;
   return (
-    <div className="chart-preview" data-chart-palette={palette}>
+    <div className="chart-preview">
       <div className="chart-controls">
         <Select className="chart-select" label="조회 월" options={monthOptions} value={month} onValueChange={setMonth} />
         <Select
@@ -168,15 +195,6 @@ export function ChartDashboardDemo({ palette, onPaletteChange }: {
           value={focus}
           onValueChange={setFocus}
         />
-        <div className="chart-control">
-          <span aria-hidden="true">채널 색상</span>
-          <Segmented
-            label="채널 색상"
-            value={palette}
-            onValueChange={(value) => onPaletteChange(value === "candidate" ? "candidate" : "tokens")}
-            options={[{ value: "tokens", label: "기존 토큰" }, { value: "candidate", label: "4색 후보" }]}
-          />
-        </div>
       </div>
       <p role="status" className="chart-note">{report ? `${label} 접수 및 처리 현황 · 예시 데이터` : `${label}에는 집계된 데이터가 없습니다.`}</p>
       {report ? (
@@ -190,7 +208,7 @@ export function ChartDashboardDemo({ palette, onPaletteChange }: {
             <SharePanel report={report} emphasized={emphasized} />
           </div>
           <p id={hintId} className="chart-note">
-            차트를 누르거나 포커스한 뒤 방향키로 주를 고릅니다. 같은 주를 다시 누르거나 Esc를 누르면 해제됩니다. 작은 추이선은 지표마다 눈금이 달라 높이를 서로 비교할 수 없습니다.
+            차트를 누르거나 포커스한 뒤 방향키로 주를 고릅니다. 같은 주를 다시 누르거나 Esc를 누르면 해제됩니다. 작은 추이선은 지표마다 눈금이 달라 높이를 서로 비교할 수 없습니다. 처리율은 0%부터 그리지 않으므로 선의 방향만 읽습니다.
           </p>
         </>
       ) : (
