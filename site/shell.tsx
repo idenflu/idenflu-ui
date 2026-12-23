@@ -1,6 +1,7 @@
 import * as React from "react";
 import {
   Button,
+  Chip,
   Icon,
   IconButton,
   TextField,
@@ -626,7 +627,12 @@ export function DocumentShell({
     next = index >= 0 ? paginationRoutes[index + 1] : null;
   const documentNode = (item: DocumentRoute): TreeNode => ({
     value: item.route,
-    label: item.title,
+    label: item.preview ? (
+      <span className="docs-preview-label">
+        {item.title}
+        <Chip size="sm" variant="outline" color="info">개발 중</Chip>
+      </span>
+    ) : item.title,
     href: documentHref(item.route),
   });
   const documentsIn = (group: string) =>

@@ -33,6 +33,11 @@
 .docs-navigation-tree .idsTree-children {
   border-inline-start-color: var(--border-subtle);
 }
+.docs-preview-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-02);
+}
 .site-app .overview-links {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }

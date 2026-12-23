@@ -1,4 +1,4 @@
-export type SearchableDocument = {route:string; title:string; group:string; description:string; searchTerms:string};
+export type SearchableDocument = {route:string; title:string; group:string; description:string; searchTerms:string; aliases?:readonly string[]};
 
 /**
  * Korean names and common words for each navigation group. They apply to every
@@ -24,7 +24,7 @@ function groupText(group:string) {
 }
 
 const documentText = (item:SearchableDocument) =>
-  normalizeDocumentSearch(`${item.title} ${item.description} ${item.searchTerms} ${item.route} ${groupText(item.group)}`);
+  normalizeDocumentSearch(`${item.title} ${item.description} ${item.searchTerms} ${item.route} ${groupText(item.group)} ${item.aliases?.join(' ') ?? ''}`);
 
 /** Documents whose title, description, synonyms, route or group names contain the query. */
 export function searchDocuments<T extends SearchableDocument>(documents:readonly T[], query:string):T[] {
@@ -35,7 +35,9 @@ export function searchDocuments<T extends SearchableDocument>(documents:readonly
 /** Enter opens an exact title match before earlier partial matches, such as Time picker over Datetime picker. */
 export function documentSearchTarget<T extends SearchableDocument>(shown:readonly T[], query:string):T | undefined {
   const needle = normalizeDocumentSearch(query.trim());
-  return shown.find(item => normalizeDocumentSearch(item.title) === needle) ?? shown[0];
+  return shown.find(item => normalizeDocumentSearch(item.title) === needle)
+    ?? shown.find(item => item.aliases?.some(alias => normalizeDocumentSearch(alias) === needle))
+    ?? shown[0];
 }
 
 /** The CSS custom property a query names, such as --primary-pressed, or null for keywords. */

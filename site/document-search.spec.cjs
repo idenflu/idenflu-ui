@@ -1,5 +1,24 @@
 const {test,expect}=require('@playwright/test');
 
+test('Charts is marked as in development in the menu and filtered results', {tag:['@mobile','@theme']}, async ({page,isMobile}) => {
+  await page.goto('/index.html#/components/card');
+  const openMenu = async () => {
+    if (isMobile) await page.getByRole('button',{name:'메뉴',exact:true}).click();
+  };
+  await openMenu();
+  const entry = page.getByRole('treeitem',{name:'Charts 개발 중',exact:true});
+  await expect(entry).toHaveAttribute('href','#/components/charts');
+  await expect(entry.getByText('개발 중')).toBeVisible();
+  const search = page.getByRole('searchbox',{name:'문서 검색'});
+  await search.fill('차트');
+  await expect(entry).toBeVisible();
+  await search.press('Enter');
+  await expect(page).toHaveURL(/#\/components\/charts$/);
+  await expect(page.getByRole('heading',{name:'Charts',level:1})).toBeFocused();
+  await openMenu();
+  await expect(entry).toHaveAttribute('aria-current','page');
+});
+
 test('numbered DataGrid examples open at the heading and retain a shareable address', {tag:'@mobile'}, async ({page,isMobile}) => {
   await page.goto('/index.html#/overview');
   const open = async (query, section, title, click = false) => {

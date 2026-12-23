@@ -7,7 +7,7 @@
 문서 수와 메뉴 순서는 [routes.json](../../site/routes.json)을 기준으로 합니다. 아래 문장은 이 목록에서 생성하며 `npm run docs:tokens`로 갱신하고 `npm run check`가 일치 여부를 확인합니다.
 
 <!-- generated:document-count:start -->
-Getting started 4개, Foundations 10개, Components 43개, Patterns 21개(업무 화면 8개, Form 8개 포함)로 총 78개 문서입니다.
+Getting started 4개, Foundations 10개, Components 44개, Patterns 21개(업무 화면 8개, Form 8개 포함)로 총 79개 문서입니다.
 <!-- generated:document-count:end -->
 
 Getting started의 Overview에서는 [디자인 철학과 여섯 가지 원칙](../reference/design-principles.md)을 업무 화면 예시로 설명합니다. 기본값을 정한 이유 옆에는 현재 브라우저에 적용한 색상과 크기를 표시합니다. 설치 방법은 Installation에서, 기존 Badge·Chip·Grid의 전환 방법은 [Migration](https://idenflu.github.io/idenflu-ui/#/migration)에서 확인합니다.

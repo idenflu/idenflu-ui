@@ -72,6 +72,10 @@
 | 데이터 상태 | `DataState`, `useDataState` | [데이터 상태](https://idenflu.github.io/idenflu-ui/#/patterns/data-states) · [API](https://idenflu.github.io/idenflu-ui/#/patterns/data-states?section=data-state-api-title) |
 | 설정 | `LocaleProvider` | [Date picker](https://idenflu.github.io/idenflu-ui/#/components/date-picker) · [API](https://idenflu.github.io/idenflu-ui/#/components/date-picker?section=date-locale-api-title) |
 
+### 개발 중인 시안
+
+[Charts](https://idenflu.github.io/idenflu-ui/#/components/charts)에서 차트의 색상, 범례와 데이터 표를 비교할 수 있습니다. 현재는 문서에서만 동작하며 React 패키지에는 포함되지 않습니다. [선정 기준과 후속 작업](charts.md)을 참고하세요.
+
 ## 공통 API 규칙
 
 여러 컴포넌트가 같은 이름의 속성을 같은 뜻으로 사용합니다. 컴포넌트별 지원 값과 기본값은 위 문서의 API 표를 확인합니다.

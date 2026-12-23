@@ -19,6 +19,14 @@ test('design principles and philosophy searches lead to Overview', () => {
   }
 });
 
+test('the Charts preview takes precedence over passing mentions of charts', () => {
+  for (const word of ['차트', 'chart', 'Charts', '개발 중', 'ProportionBar']) {
+    const results = searchDocuments(menu, word);
+    assert.equal(documentSearchTarget(results, word)?.route, 'components/charts', word);
+  }
+  assert.ok(found('차트').includes('installation'));
+});
+
 test('Korean font words and their English name find Typography first', () => {
   for (const query of ['폰트', '글꼴']) {
     assert.deepEqual(found(query), ['foundations/typography'], query);

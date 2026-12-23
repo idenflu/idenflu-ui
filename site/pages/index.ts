@@ -40,6 +40,7 @@ import { AccordionDemos } from "./components/accordion/page";
 import { DialogDemos } from "./components/dialog/page";
 import { ToastDemos } from "./components/toast/page";
 import { TablePage } from "./components/table/page";
+import { ChartsPage } from "./components/charts/page";
 import { DataGridDemos } from "./components/data-grid/page";
 import { ChipsPage } from "./components/chips/page";
 import { ListDemos } from "./components/list/page";
@@ -120,6 +121,7 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "components/dialog": { Page: DialogDemos },
   "components/toast": { Page: ToastDemos },
   "components/table": { Page: TablePage, inlineUsage: true },
+  "components/charts": { Page: ChartsPage },
   "components/data-grid": { Page: DataGridDemos },
   "components/chips": { Page: ChipsPage, inlineUsage: true },
   "components/list": { Page: ListDemos },
