@@ -1,19 +1,24 @@
 /*
- * Colors that no shared role covers. The muted bar keeps 3:1 on a card without an outline,
- * and Violet separates the third series from the brand blue in both themes, also for red
- * and green color blindness. Measurements: docs/reference/charts.md.
+ * Colors that no shared role covers. The muted bar keeps 3:1 on a card without an outline
+ * and 4.5:1 under the numbers of a stacked bar. The series colors follow the brand color and
+ * stay apart in both themes, also for red and green color blindness.
+ * Measurements: docs/reference/charts.md.
  */
 :where(.idsChart-root, .idsSparkline-root, .idsProportionBar-root, .idsChartMarker-root) {
-  --_chart-muted: var(--color-neutral-450);
+  --_chart-muted: #8495ad;
   --_chart-on-muted: var(--color-ink);
-  --_chart-violet: #5b2d95;
+  --_chart-green: #109d7b;
+  --_chart-orange: #d8621a;
+  --_chart-violet: #a67ad6;
   --_chart-fill: var(--primary-lightest);
 }
 
 :where([data-theme="dark"]) :where(.idsChart-root, .idsSparkline-root, .idsProportionBar-root, .idsChartMarker-root) {
-  --_chart-muted: var(--color-neutral-550);
+  --_chart-muted: #667791;
   --_chart-on-muted: var(--color-white);
-  --_chart-violet: #9065d0;
+  --_chart-green: #12b382;
+  --_chart-orange: #e07a2c;
+  --_chart-violet: #ae5ecf;
   /* The dark --primary-lightest is darker than a card, so a filled area would read as a hole. */
   --_chart-fill: color-mix(in srgb, var(--primary) 20%, transparent);
 }
@@ -28,17 +33,17 @@
 }
 
 :where(.idsChart-svg, .idsChart-svg *)[data-slot="2"] {
-  --_chart-series: var(--_chart-color, var(--chart-series-2, var(--text)));
+  --_chart-series: var(--_chart-color, var(--chart-series-2, var(--_chart-green)));
   --_chart-dash: 8 3;
 }
 
 :where(.idsChart-svg, .idsChart-svg *)[data-slot="3"] {
-  --_chart-series: var(--_chart-color, var(--chart-series-3, var(--_chart-violet)));
+  --_chart-series: var(--_chart-color, var(--chart-series-3, var(--_chart-orange)));
   --_chart-dash: 3 3;
 }
 
 :where(.idsChart-svg, .idsChart-svg *)[data-slot="4"] {
-  --_chart-series: var(--_chart-color, var(--chart-series-4, var(--color-neutral-500)));
+  --_chart-series: var(--_chart-color, var(--chart-series-4, var(--_chart-violet)));
   --_chart-dash: 9 3 2 3;
 }
 

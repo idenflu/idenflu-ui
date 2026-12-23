@@ -27,6 +27,7 @@ const bundle = buildSync({
       const trend = [15,19,17,23,18,21,24,28].map((web, index) => ({id:'c' + index, name:(10 + Math.floor(index / 4)) + '월 ' + (index % 4 + 1) + '주', web, phone:[11,13,12,13,12,13,12,15][index], mail:[7,8,7,9,8,12,7,10][index], visit:[3,4,4,4,4,5,4,5][index]}));
       const charts = {
         default:() => h(BarChart, {label:'기본', data:weeks, ...named, formatCategoryDetail:row => row.dates, series:[{key:'received', label:'접수', tone:'muted'}, {key:'completed', label:'처리 완료'}]}),
+        stacked:() => h(BarChart, {label:'누적', stacked:true, data:weeks.map(row => ({...row, returned:20})), ...named, series:[{key:'completed', label:'처리 완료'}, {key:'received', label:'접수', tone:'muted'}, {key:'returned', label:'반려'}]}),
         horizontal:() => h(BarChart, {label:'가로', orientation:'horizontal', data:weeks, ...named, series:[{key:'completed', label:'처리 완료'}]}),
         channels:() => h(LineChart, {label:'채널', data:trend, ...named, series:channels}),
         rate:() => h(LineChart, {label:'처리율', data:[974, 975].map((rate, index) => ({id:'r' + index, name:index + 1 + '주', rate:rate / 10})), categoryKey:'id', formatCategory:row => row.name, formatValue:value => value + '%', domain:'auto', referenceLine:{value:90, label:'목표 90%'}, series:[{key:'rate', label:'처리율'}]}),
@@ -112,6 +113,12 @@ test('charts need only styles.css, keep 3:1 against a card and leave the host pa
   expect(new Set(colors.bars).size).toBe(2);
   for (const color of [...colors.bars, ...colors.lines]) expect(contrast(color, colors.card), color).toBeGreaterThanOrEqual(3);
   await expect(page.locator('#default .idsBarChart-outline:visible')).toHaveCount(0);
+  // Numbers inside a stacked bar sit on the fill itself, so they need the contrast of text.
+  // The last part writes its number above the bar.
+  for (const [tone, bar] of [[':not([data-tone="muted"])', colors.bars[1]], ['[data-tone="muted"]', colors.bars[0]]]) {
+    const number = page.locator(`#stacked .idsBarChart-inside${tone}`).first();
+    expect(contrast(await number.evaluate(node => getComputedStyle(node).fill), bar), tone).toBeGreaterThanOrEqual(4.5);
+  }
 
   // The visible size of the number text follows the package, not the 18px host page.
   await expect(page.locator('#default .idsChart-value').first()).toHaveCSS('font-size', '12px');
