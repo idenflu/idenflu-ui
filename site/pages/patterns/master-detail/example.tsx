@@ -85,11 +85,15 @@ export function MasterDetailDemo() {
     { value: "split", label: "좌우 분할", disabled: narrow },
     { value: "stacked", label: "상하 배치" },
   ];
-  // Measure the available space, including when this example sits in a narrow panel.
-  React.useEffect(() => {
-    if (!area.current || typeof ResizeObserver === "undefined") return;
+  // Pick the layout before the first paint so the selected segment never
+  // animates from stacked to split on a wide screen.
+  React.useLayoutEffect(() => {
+    const panel = area.current;
+    if (!panel) return;
+    setNarrow(panel.clientWidth < 600);
+    if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(([entry]) => setNarrow(entry.contentRect.width < 600));
-    observer.observe(area.current);
+    observer.observe(panel);
     return () => observer.disconnect();
   }, []);
   const [ratio, setRatio] = React.useState(40);
