@@ -8,38 +8,92 @@ import { clearActions } from "./clear-actions";
 import { Toast, type ToastProps } from "./Toast";
 
 export interface ToastOptions {
-  /** Showing an id that is already open or queued updates that toast in place. */
+  /**
+   * 알림을 갱신하거나 닫을 때 쓰는 값입니다. 표시 중이거나 대기 중인 id를 다시
+   * 쓰면 그 알림을 교체합니다.
+   * @defaultValue 자동 생성
+   */
   id?: string;
+  /** 알림 메시지입니다. */
   message: React.ReactNode;
+  /**
+   * 알림의 종류입니다. danger는 alert, 나머지는 status 역할로 알립니다.
+   * @defaultValue 'info'
+   */
   severity?: ToastProps["severity"];
+  /**
+   * default는 왼쪽 표시선, fill은 배경 전체에 상태 색을 씁니다.
+   * @defaultValue 'default'
+   */
   variant?: ToastProps["variant"];
+  /**
+   * 상태 아이콘 대신 표시할 아이콘입니다. null이면 아이콘을 숨깁니다.
+   * @defaultValue 상태 아이콘
+   */
   icon?: React.ReactNode;
+  /**
+   * 실행 취소나 다시 시도처럼 알림에서 바로 실행할 동작입니다. 동작에 포커스가
+   * 있는 동안에는 자동으로 닫히지 않습니다.
+   * @defaultValue undefined
+   */
   action?: React.ReactNode;
-  /** Milliseconds before closing. null keeps the toast until it is dismissed. Defaults to the provider duration. */
+  /**
+   * 자동으로 닫히기까지의 밀리초입니다. null이면 닫을 때까지 유지하며, 조치가
+   * 필요한 오류에 사용합니다.
+   * @defaultValue ToastProvider의 duration
+   */
   duration?: number | null;
-  /** Shows the close button. Defaults to true. */
+  /**
+   * 닫기 버튼을 표시합니다. false이면 자동으로 닫히거나 동작으로 닫히게 합니다.
+   * @defaultValue true
+   */
   closable?: boolean;
-  /** Called once when the toast closes, whether by the user, the timer or dismiss(). */
+  /**
+   * 사용자, 시간 만료, dismiss 중 어떤 방법으로든 닫힐 때 한 번 호출합니다.
+   * @defaultValue undefined
+   */
   onClose?: () => void;
 }
 
 export interface ToastController {
-  /** Shows a toast, or replaces the one with the same id, and returns its id. */
+  /** 알림을 표시하고 id를 반환합니다. 같은 id의 알림이 있으면 교체합니다. */
   show: (options: ToastOptions) => string;
-  /** Changes an open or queued toast and restarts its timer. Unknown ids are ignored. */
+  /**
+   * 표시 중이거나 대기 중인 알림의 일부 옵션을 바꾸고 자동 닫힘 시간을 처음부터
+   * 다시 셉니다. 없는 id는 무시합니다.
+   */
   update: (id: string, options: Partial<Omit<ToastOptions, "id">>) => void;
-  /** Closes one toast, or every toast when the id is omitted. Repeated calls are ignored. */
+  /** id의 알림을 닫습니다. id를 생략하면 대기 중인 알림까지 모두 닫습니다. */
   dismiss: (id?: string) => void;
 }
 
 export interface ToastProviderProps {
+  /**
+   * useToast를 호출할 앱 영역입니다.
+   * @defaultValue undefined
+   */
   children?: React.ReactNode;
-  /** Toasts shown at once. Later toasts wait in order. Defaults to 3. */
+  /**
+   * 동시에 표시할 알림 수입니다. 넘치는 알림은 순서대로 기다렸다가 표시합니다.
+   * @defaultValue 3
+   */
   max?: number;
-  /** Default milliseconds before a toast closes. null disables auto close. Defaults to 5000. */
+  /**
+   * 자동으로 닫히기까지의 밀리초입니다. null이면 자동으로 닫지 않습니다. 알림에
+   * 마우스를 올리거나 포커스한 동안에는 남은 시간이 멈춥니다.
+   * @defaultValue 5000
+   */
   duration?: number | null;
-  /** Accessible name of the region. Defaults to the LocaleProvider text, "알림". */
+  /**
+   * 알림 영역의 접근 가능한 이름입니다.
+   * @defaultValue LocaleProvider의 toast.region, 기본 문구는 '알림'
+   */
   label?: string;
+  /**
+   * 알림 영역에 추가할 클래스입니다. 지정한 위치는 모달 위에 표시할 때도
+   * 유지합니다.
+   * @defaultValue undefined
+   */
   className?: string;
 }
 

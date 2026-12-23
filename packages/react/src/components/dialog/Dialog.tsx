@@ -13,19 +13,52 @@ import {
 } from "./dialog-focus";
 
 type OpenProps = {
-  /** Shows the dialog while true. Leave it out to let the dialog keep its own state. */
+  /**
+   * 열림 상태를 앱에서 제어합니다. 생략하면 창이 상태를 직접 관리합니다.
+   * @defaultValue undefined
+   */
   open?: boolean;
-  /** Initial state when open is left out. Defaults to false. */
+  /**
+   * open을 생략했을 때의 처음 열림 상태입니다.
+   * @defaultValue false
+   */
   defaultOpen?: boolean;
-  /** Called with false on Escape, a backdrop click or a form method="dialog" submission. */
+  /**
+   * Escape, 배경 클릭, method="dialog" 폼 제출로 닫기를 요청하면 false를
+   * 전달합니다. open을 true로 유지하면 창과 입력값, 포커스가 그대로 남습니다.
+   * @defaultValue undefined
+   */
   onOpenChange?: (open: boolean) => void;
 };
 
 export type DialogProps = OpenProps & {
+  /**
+   * 모달로 열어 배경 조작과 스크롤을 막고 포커스를 창 안에 유지합니다. 열린 동안
+   * 바꾼 값은 다시 열 때 적용합니다.
+   * @defaultValue true
+   */
   modal?: boolean;
+  /**
+   * 모달 배경을 누르면 닫기를 요청합니다. false여도 Escape로 닫을 수 있습니다.
+   * @defaultValue false
+   */
   closeOnBackdrop?: boolean;
+  /**
+   * divided는 머리글 아래와 동작 영역 위에 구분선을 표시합니다.
+   * @defaultValue 'default'
+   */
   variant?: "default" | "divided";
+  /**
+   * 창의 너비입니다. sm은 360px, md는 640px, lg는 800px이고 숫자는 픽셀입니다.
+   * 생략하면 내용의 너비를 따릅니다.
+   * @defaultValue undefined
+   */
   size?: Size | number;
+  /**
+   * 열릴 때 포커스를 받을 창 안의 요소입니다. 삭제 확인에서는 취소 버튼을
+   * 지정합니다. 생략하면 브라우저의 기본 포커스를 사용합니다.
+   * @defaultValue undefined
+   */
   initialFocusRef?: React.RefObject<HTMLElement | null>;
 } & Omit<React.DialogHTMLAttributes<HTMLDialogElement>, "open" | "onClose">;
 
@@ -297,6 +330,10 @@ export const Dialog = React.forwardRef<
 
 export interface DialogTitleProps
   extends React.HTMLAttributes<HTMLHeadingElement> {
+  /**
+   * 제목의 HTML 계층입니다. 글자 크기는 바뀌지 않습니다.
+   * @defaultValue 'h2'
+   */
   as?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 }
 

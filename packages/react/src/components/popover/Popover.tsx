@@ -10,13 +10,39 @@ import { useValue } from "../../shared/use-value";
 type TriggerProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
   React.RefAttributes<HTMLButtonElement>;
 export type PopoverProps = {
+  /**
+   * 팝오버를 여는 버튼 요소입니다. 커스텀 컴포넌트는 전달받은 속성과 ref를 실제
+   * button에 연결해야 합니다.
+   */
   trigger: React.ReactElement<TriggerProps>;
+  /** 팝오버 안에 표시할 내용입니다. */
   children: React.ReactNode;
+  /**
+   * 팝오버의 접근 가능한 이름입니다. 생략하면 트리거의 이름을 연결합니다.
+   * @defaultValue undefined
+   */
   label?: string;
-  /** Opens below the trigger at its start, center or end edge and flips above when needed. */
+  /**
+   * 트리거 아래에서 맞출 위치입니다. 아래 공간이 부족하면 위로 열고, 위아래 모두
+   * 부족하면 더 넓은 쪽에 맞춰 안에서 스크롤합니다.
+   * @defaultValue 'bottom-start'
+   */
   placement?: PopupPlacement;
+  /**
+   * 열림 상태를 앱에서 제어합니다. 생략하면 팝오버가 상태를 직접 관리합니다.
+   * @defaultValue undefined
+   */
   open?: boolean;
+  /**
+   * open을 생략했을 때의 처음 열림 상태입니다.
+   * @defaultValue false
+   */
   defaultOpen?: boolean;
+  /**
+   * 트리거, Escape, 바깥 클릭, 포커스 이탈로 열기·닫기를 요청하면 다음 상태를
+   * 전달합니다.
+   * @defaultValue undefined
+   */
   onOpenChange?: (open: boolean) => void;
   /**
    * 트리거를 감싼 바깥 요소의 id입니다. data-* 속성도 같은 요소에 전달합니다.

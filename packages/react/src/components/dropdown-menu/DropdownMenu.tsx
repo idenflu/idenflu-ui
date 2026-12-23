@@ -13,20 +13,50 @@ import { Divider } from "../divider/Divider";
 type TriggerProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
   React.RefAttributes<HTMLButtonElement>;
 export type DropdownMenuProps = {
+  /**
+   * 메뉴를 여는 버튼 요소입니다. 커스텀 컴포넌트는 전달받은 속성과 ref를 실제
+   * button에 연결해야 합니다.
+   */
   trigger: React.ReactElement<TriggerProps>;
+  /** DropdownMenuItem, DropdownMenuLink, DropdownMenuDivider를 배치합니다. */
   children: React.ReactNode;
-  /** Called with the value of a chosen DropdownMenuItem. Links navigate on their own. */
+  /**
+   * DropdownMenuItem을 실행하면 항목의 value를 전달하고 메뉴를 닫습니다.
+   * DropdownMenuLink를 누를 때는 호출하지 않습니다.
+   * @defaultValue undefined
+   */
   onSelect?: (value: string) => void;
+  /**
+   * 메뉴의 접근 가능한 이름입니다. 생략하면 트리거의 이름을 연결합니다.
+   * @defaultValue undefined
+   */
   label?: string;
-  /** Opens below the trigger at its start, center or end edge and flips above when needed. */
+  /**
+   * 트리거 아래에서 맞출 위치입니다. 아래 공간이 부족하면 위로 열고, 위아래 모두
+   * 부족하면 더 넓은 쪽에 맞춰 안에서 스크롤합니다.
+   * @defaultValue 'bottom-start'
+   */
   placement?: PopupPlacement;
-  /** Height of every menu item: sm, md or lg. Defaults to md. */
+  /**
+   * 메뉴 항목의 높이입니다. 트리거의 크기는 트리거에 직접 지정합니다.
+   * @defaultValue 'md'
+   */
   size?: Size;
-  /** Shows the menu while true. Leave it out to let the menu keep its own state. */
+  /**
+   * 열림 상태를 앱에서 제어합니다. 생략하면 메뉴가 상태를 직접 관리합니다.
+   * @defaultValue undefined
+   */
   open?: boolean;
-  /** Initial state when open is left out. Defaults to false. */
+  /**
+   * open을 생략했을 때의 처음 열림 상태입니다.
+   * @defaultValue false
+   */
   defaultOpen?: boolean;
-  /** Called when the trigger, a selection, Escape, an outside press or leaving focus opens or closes the menu. */
+  /**
+   * 트리거, 항목 실행, Escape, 바깥 클릭, 포커스 이탈로 열기·닫기를 요청하면 다음
+   * 상태를 전달합니다.
+   * @defaultValue undefined
+   */
   onOpenChange?: (open: boolean) => void;
   /**
    * 트리거를 감싼 바깥 요소의 id입니다. data-* 속성도 같은 요소에 전달합니다.
@@ -35,10 +65,25 @@ export type DropdownMenuProps = {
   id?: string;
 };
 export type DropdownMenuItemProps = {
+  /** 항목을 실행할 때 DropdownMenu의 onSelect에 전달할 값입니다. */
   value: string;
+  /** 메뉴 항목의 이름입니다. */
   children: React.ReactNode;
+  /**
+   * 항목을 실행할 수 없게 하고 키보드 이동에서 제외합니다.
+   * @defaultValue false
+   */
   disabled?: boolean;
+  /**
+   * 이름 앞에 표시하는 장식 아이콘입니다. 의미는 children으로 전달합니다.
+   * @defaultValue undefined
+   */
   icon?: React.ReactNode;
+  /**
+   * danger는 삭제처럼 되돌리기 어려운 동작의 글자와 아이콘을 위험 색으로
+   * 표시합니다.
+   * @defaultValue 'default'
+   */
   color?: "default" | "danger";
   /**
    * 메뉴 항목 button의 id입니다. data-* 속성도 같은 요소에 전달합니다.

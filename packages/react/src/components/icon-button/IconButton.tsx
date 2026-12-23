@@ -6,17 +6,49 @@ import { cva } from "class-variance-authority";
 export interface IconButtonProps
   extends Omit<
     ButtonProps,
-    "iconOnly" | "fullWidth" | "aria-label" | "aria-labelledby" | "children"
+    | "iconOnly"
+    | "fullWidth"
+    | "aria-label"
+    | "aria-labelledby"
+    | "children"
+    | "variant"
+    | "color"
   > {
-  /** Accessible name for the button. */
+  /** 버튼의 접근 가능한 이름입니다. 동작이 드러나는 짧은 이름을 지정합니다. */
   label: string;
+  /** 버튼 안에 표시할 아이콘입니다. 장식으로 처리하고 의미는 label로 전달합니다. */
   children: React.ReactNode;
-  /** Optional tooltip content. Pass false to omit it. */
+  /**
+   * 강조 강도를 정합니다. 값은 Button과 같습니다.
+   * @defaultValue 'ghost'
+   */
+  variant?: ButtonProps["variant"];
+  /**
+   * 색상 계열을 정합니다. 값은 Button과 같습니다.
+   * @defaultValue 'secondary'
+   */
+  color?: ButtonProps["color"];
+  /**
+   * 툴팁에 표시할 내용입니다. 생략하거나 false를 지정하면 툴팁을 표시하지
+   * 않습니다.
+   * @defaultValue undefined
+   */
   tooltip?: React.ReactNode | false;
+  /**
+   * 툴팁을 표시할 버튼의 방향입니다. 공간이 부족하면 반대쪽에 표시합니다.
+   * @defaultValue 'top'
+   */
   tooltipPlacement?: TooltipProps["placement"];
-  /** Delay in milliseconds before showing the tooltip on pointer enter. */
+  /**
+   * 포인터를 올린 뒤 툴팁을 표시하기까지의 밀리초입니다. 키보드로 포커스하면 바로
+   * 표시합니다.
+   * @defaultValue 0
+   */
   tooltipEnterDelay?: number;
-  /** Delay in milliseconds before hiding the tooltip on pointer leave. */
+  /**
+   * 포인터가 떠난 뒤 툴팁을 숨기기까지의 밀리초입니다.
+   * @defaultValue 0
+   */
   tooltipLeaveDelay?: number;
 }
 
