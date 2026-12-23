@@ -1263,6 +1263,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
           {workTabsSwitch}
           <Button
             variant="outline"
+            color="secondary"
             className="layout-quick-search"
             onClick={() => {
               setSearch("");

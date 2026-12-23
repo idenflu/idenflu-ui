@@ -67,7 +67,8 @@
 .layout-topbar-tools :is(.idsPopover-root,.idsDropdownMenu-root) > button:not(:focus-visible), .layout-topbar-tools .idsPopover-root > .idsTooltip-root > button:not(:focus-visible) { box-shadow:none; }
 .layout-topbar-tools :is(.idsPopover-root,.idsDropdownMenu-root) > button[aria-expanded="true"], .layout-topbar-tools .idsPopover-root > .idsTooltip-root > button[aria-expanded="true"] { background:var(--surface-hover); }
 .layout-quick-search { gap:var(--space-02); color:var(--text-secondary); font-size:max(10px,calc(var(--font-size-base) - 2px)); }
-.layout-quick-search kbd { font-family:inherit; font-size:max(10px,calc(var(--font-size-base) - 4px)); border:1px solid var(--border); padding:0 4px; margin-left:var(--space-03); }
+/* A quiet hint, not a second button: the fill stays apart from the button's hover without a line. */
+.layout-quick-search kbd { flex:none; margin-inline-start:var(--space-02); padding:0 var(--space-01); border-radius:var(--control-radius); background:var(--surface); font-family:inherit; font-size:max(10px,calc(var(--font-size-base) - 4px)); font-weight:var(--font-weight-regular); line-height:calc(var(--font-size-base) + 2px); white-space:nowrap; }
 .layout-account-menu .idsDropdownMenu-root > button { padding:4px 8px; gap:var(--space-01); }
 .layout-account-name { max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .layout-account-menu .idsDropdownMenu-root > button > .idsIcon-root { width:12px; height:12px; }
