@@ -98,7 +98,7 @@ const displayProps: readonly PropertyRow[] = [
   ['toolbarActions','undefined','호출 측에서 직접 구현한 상시 작업의 UI입니다. 기본 위치는 내장 도구 뒤이며 toolbarOrder의 actions로 묶음을 이동합니다. loading·error에서도 자동으로 비활성화하지 않으므로 각 버튼의 disabled를 직접 지정하세요.'],
   ['maxHeight','undefined','툴바·푸터를 제외한 표 뷰포트의 최대 높이입니다. 숫자는 px이며 문자열은 CSS 길이입니다. 가상화에서 fillHeight가 꺼져 있고 maxHeight를 생략하면 480px을 사용합니다. 유효하지 않은 숫자나 none 등의 해제 값에도 480px을 적용합니다. 가상화에서 문자열은 실제로 높이를 제한하는 값이어야 렌더링 행이 줄어듭니다. 본문이 넘치면 그리드 안에서 스크롤하며 헤더와 필터 행은 위에 고정합니다.'],
   ['fillHeight','false','높이가 정해진 세로 flex 컨테이너의 남은 높이를 채웁니다. maxHeight를 함께 지정하면 표 뷰포트에 상한을 적용합니다.'],
-  ['virtualized','false','true 또는 옵션 객체로 세로 행 가상화를 켭니다. 화면 근처 행을 렌더링하고 실제 행 높이를 측정합니다.'],
+  ['virtualized','false','true 또는 옵션 객체로 세로 행 가상화를 켭니다. 화면 근처 행을 렌더링하고 실제 행 높이를 측정합니다. rows에서 행을 지우거나 더해도 보던 위치를 유지하고, 남은 행이 부족하면 마지막 행이 보이는 위치로 맞춥니다.'],
   ['pagination','!virtualized','일반 표는 기본 true, 가상화는 기본 false입니다. 가상화와 함께 true를 지정하면 현재 페이지 안에서 가상화합니다.'],
   ['footer','undefined','기본 하단 전체(페이지 이동 포함)를 교체합니다. null·false 또는 이를 반환하는 콜백은 하단을 숨깁니다. 생략하면 기존 하단을 유지하며 조회·선택 상태의 스크린 리더 안내는 항상 제공합니다.'],
   ['className','undefined','최상위 .idsDataGrid-root에 추가할 클래스입니다. 스타일 범위를 이 클래스 아래로 제한할 수 있습니다.'],
