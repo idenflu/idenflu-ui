@@ -9,6 +9,7 @@ import type { Size } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useFormReset } from "../../shared/use-form-reset";
 import { useOutsidePress } from "../../shared/use-outside-press";
+import { useSearchText } from "../../shared/use-search-text";
 import { useValue } from "../../shared/use-value";
 import { KeyboardArrowDownIcon, XIcon } from "../../icons";
 import { useLocale } from "../locale/LocaleProvider";
@@ -244,6 +245,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
       React.useState<readonly string[]>(defaultExpanded);
     const [open, setOpen] = React.useState(false);
     const [query, setQuery] = React.useState("");
+    const searchText = useSearchText(query);
     // Branches the user opens or closes during one search. A new search starts from its matches.
     const [searchExpansion, setSearchExpansion] = React.useState<{
       needle: string;
@@ -267,7 +269,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
     const validValue =
       current && !current.node.disabled ? current.node.value : "";
 
-    const needle = query.trim().toLocaleLowerCase();
+    const needle = searchText.text.trim().toLocaleLowerCase();
     const result = React.useMemo(
       () => (open && needle ? searchTree(items, needle) : null),
       [open, items, needle]
@@ -327,12 +329,14 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
           .map((node) => node.value) ?? [];
       if (reveal.length) setExpanded([...expanded, ...reveal]);
       setQuery("");
+      searchText.release();
       setSearchExpansion(null);
       setOpen(true);
     };
     const closePopup = (restoreFocus = false) => {
       setOpen(false);
       setQuery("");
+      searchText.release();
       setSearchExpansion(null);
       focusInPopup.current = false;
       spaceTarget.current = null;
@@ -401,10 +405,14 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
       trigger.current?.focus();
     }, [clearRequest]);
 
-    const changeQuery = (next: string) => {
-      setQuery(next);
+    const showResults = () => {
       setSearchExpansion(null);
       if (scrollArea.current) scrollArea.current.scrollTop = 0;
+    };
+    const changeQuery = (next: string) => {
+      setQuery(next);
+      searchText.release();
+      showResults();
     };
     const choose = (next: string) => {
       const target = index.get(next);
@@ -600,7 +608,15 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
                 aria-label={text.search(label)}
                 aria-controls={treeId}
                 value={query}
-                onChange={(event) => changeQuery(event.target.value)}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  // Results kept during a composition keep their branches and scroll position.
+                  if (searchText.read(event) !== searchText.text) showResults();
+                }}
+                onCompositionEnd={(event) => {
+                  if (event.currentTarget.value !== searchText.text)
+                    changeQuery(event.currentTarget.value);
+                }}
                 onKeyDown={(event) => {
                   // Keys pressed while an input method composes text, including Safari's
                   // Enter that ends the composition (keyCode 229), belong to the input method.

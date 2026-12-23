@@ -7,6 +7,7 @@ import { type Size } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useValue } from "../../shared/use-value";
 import { useFormReset } from "../../shared/use-form-reset";
+import { useSearchText } from "../../shared/use-search-text";
 import { useOutsidePress } from "../../shared/use-outside-press";
 import { InlineSelectTags } from "./InlineSelectTags";
 import { useEscapeLayer } from "../../shared/escape-layer";
@@ -228,6 +229,7 @@ const SelectCore = ({
   const [open, setOpen] = React.useState(false);
   const [valuesOpen, setValuesOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
+  const searchText = useSearchText(query);
   const [active, setActive] = React.useState<string | null>(null);
   const [attempted, setAttempted] = React.useState(false);
   // Counts clear-button activations so the commit that applies one can restore focus.
@@ -238,6 +240,7 @@ const SelectCore = ({
   const reportedQuery = React.useRef("");
   const changeQuery = (next: string) => {
     setQuery(next);
+    searchText.release();
     if (reportedQuery.current === next) return;
     reportedQuery.current = next;
     onQueryChange?.(next);
@@ -396,7 +399,7 @@ const SelectCore = ({
       .filter(Boolean)
       .join(" ") || undefined;
   // Server results already match the search text, such as an employee number missing from the label.
-  const filter = searchable && !server && query.toLocaleLowerCase();
+  const filter = searchable && !server && searchText.text.toLocaleLowerCase();
   // The first enabled option whose label matches typed text. Server results are not known yet.
   const localMatch = (next: string) =>
     server
@@ -406,6 +409,18 @@ const SelectCore = ({
             !option.disabled &&
             option.label.toLocaleLowerCase().includes(next.toLocaleLowerCase())
         )?.value ?? null;
+  const typeQuery = (event: React.ChangeEvent<HTMLInputElement>) => {
+    changeQuery(event.target.value);
+    // Results kept during a composition keep their active option too.
+    const next = searchText.read(event);
+    if (server || next !== searchText.text) setActive(localMatch(next));
+  };
+  const endComposition = (event: React.CompositionEvent<HTMLInputElement>) => {
+    const { value } = event.currentTarget;
+    if (!open || value === searchText.text) return;
+    searchText.release();
+    setActive(localMatch(value));
+  };
   const visible = resultsPending
     ? []
     : filter
@@ -756,11 +771,8 @@ const SelectCore = ({
                 : undefined
             }
             value={query}
-            onChange={(event) => {
-              const next = event.target.value;
-              changeQuery(next);
-              setActive(localMatch(next));
-            }}
+            onChange={typeQuery}
+            onCompositionEnd={endComposition}
             onKeyDown={onKeyDown}
           />
           {query && (
@@ -986,11 +998,10 @@ const SelectCore = ({
                 if (!open) openMenu();
               }}
               onChange={(event) => {
-                const next = event.target.value;
-                changeQuery(next);
+                typeQuery(event);
                 setOpen(true);
-                setActive(localMatch(next));
               }}
+              onCompositionEnd={endComposition}
               onKeyDown={onKeyDown}
             />
             {customValues?.[0] != null && (
