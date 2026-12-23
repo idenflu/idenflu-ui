@@ -88,6 +88,8 @@
 
 입력과 선택 컴포넌트는 React의 `value`/`onValueChange` 또는 `defaultValue`를 사용합니다. `value`가 `undefined`일 때만 비제어 방식으로 `defaultValue`를 사용하며, 제어형의 `null`은 빈 값입니다. `TextField` 등 네이티브 입력 래퍼는 일반적인 `onChange`를 사용합니다. 날짜와 숫자의 `onValueChange`는 값을 확정하거나 증감할 때 호출하며 숫자는 정밀도를 유지하는 문자열을 전달합니다. 날짜는 `YYYY-MM-DD`, 시간은 `HH:mm`, 일시는 `YYYY-MM-DDTHH:mm` 형식이며 시간대를 변환하지 않습니다.
 
+`DataGrid`는 상태마다 같은 방식을 사용합니다. `query`, `filters`, `sortModel`, `selectedRowIds`, `page`, `pageSize`, `density`, `hiddenColumnIds`, `columnWidths`는 앱이 제어합니다. `defaultQuery`처럼 앞에 `default`를 붙인 속성은 처음 값만 정하고, 변경은 `onQueryChange`처럼 `on…Change`로 받습니다. 숨긴 열과 열 너비를 저장하는 방법은 [열 설정 저장과 복원](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-column-settings-title)을 참고하세요.
+
 컴포넌트의 값 변경은 React 콜백으로 받고 폼 유효성 검사는 앱에서 관리합니다. 이전 HTML 런타임과 DOM 이벤트 API는 제거했으며, 전환 방법은 [프로젝트 적용 가이드](../guides/consumer-guide.md#이전-html-구현에서-전환하기)를 참고하세요.
 
 ### 속성 이름

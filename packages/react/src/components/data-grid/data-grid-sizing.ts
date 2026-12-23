@@ -19,6 +19,22 @@ type LeadingWidths = readonly (readonly [string, number])[];
 
 export type DataGridColumnResizes = ReadonlyMap<string, {width:number; leadingWidths:LeadingWidths}>;
 
+export type DataGridColumnWidths = Readonly<Record<string, number>>;
+
+/** Saved widths carry no leading locks: every column they fix is listed. */
+export function createDataGridResizes(widths: DataGridColumnWidths = {}): DataGridColumnResizes {
+  return new Map(Object.entries(widths).filter(([, width]) => Number.isFinite(width)).map(([id, width]) => [id, {width, leadingWidths:[]}]));
+}
+
+/** Includes the locked leading columns, so the same widths return when these are restored. */
+export function getDataGridSavedWidths(resizes: DataGridColumnResizes): Record<string, number> {
+  return Object.fromEntries([...resizes].flatMap(([id, {width, leadingWidths}]) => [...leadingWidths, [id, width] as const]));
+}
+
+/** Whether the viewport decides the width, so resizing a later column would move this one. */
+export const isFluidDataGridColumn = (column: SizedColumn) => (column.flex !== undefined && column.flex > 0)
+  || (typeof column.width === 'string' && column.width.trim().endsWith('%'));
+
 export function resizeDataGridColumn(
   resizes: DataGridColumnResizes, column: SizedColumn, startWidth: number,
   value: number, leadingWidths: LeadingWidths,

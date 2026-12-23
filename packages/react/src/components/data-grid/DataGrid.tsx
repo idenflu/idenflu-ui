@@ -21,7 +21,7 @@ import { DataGridBody, type DataGridVirtualizationOptions } from './data-grid-vi
 import { TableScrollbars } from '../table/TableScrollbars';
 import { useLocale } from '../locale/LocaleProvider';
 import type { DataGridMessages } from '../locale/messages';
-import { getDataGridColumnWidthBounds as widthBounds, getDataGridResizeOverrides, resizeDataGridColumn, resolveDataGridColumnWidths, type DataGridColumnResizes } from './data-grid-sizing';
+import { createDataGridResizes, getDataGridColumnWidthBounds as widthBounds, getDataGridResizeOverrides, getDataGridSavedWidths, isFluidDataGridColumn, resizeDataGridColumn, resolveDataGridColumnWidths, type DataGridColumnResizes } from './data-grid-sizing';
 import { resolveDataGridToolbarOrder, type DataGridToolbarItem } from './data-grid-toolbar';
 import { useFocusAfterReset } from '../../shared/use-focus-after-reset';
 export type { DataGridVirtualizationOptions } from './data-grid-virtual';
@@ -130,7 +130,18 @@ export interface DataGridProps<T> {
   /** Show an initially off control for column filters. Turning off clears them. */
   showColumnFilterToggle?: boolean;
   showColumnVisibility?: boolean;
+  /** 숨긴 열 ID. 지정하면 앱이 표시할 열을 정합니다. 없는 열 ID는 무시합니다. */
+  hiddenColumnIds?: readonly string[];
+  /** 처음 숨길 열 ID. ‘기본 열 복원’도 첫 렌더링의 이 값으로 되돌립니다. @defaultValue [] */
   defaultHiddenColumnIds?: readonly string[];
+  /** 숨긴 열이 바뀔 때 전체 ID 목록으로 호출합니다. */
+  onHiddenColumnIdsChange?: (ids: string[]) => void;
+  /** 열 ID별 너비(px). 지정하면 앱이 너비를 정하며, 열의 minWidth와 maxWidth 안에서 적용합니다. */
+  columnWidths?: Readonly<Record<string, number>>;
+  /** 저장한 열 너비로 시작할 때 사용하는 초기값(px)입니다. */
+  defaultColumnWidths?: Readonly<Record<string, number>>;
+  /** 너비 조절을 마치거나 기본 너비로 되돌릴 때 한 번 호출합니다. 끄는 동안에는 호출하지 않습니다. */
+  onColumnWidthsChange?: (widths: Record<string, number>) => void;
   loading?: boolean;
   error?: React.ReactNode;
   onRetry?: () => void;
@@ -200,7 +211,8 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   sortModel: controlledSortModel, defaultSortModel, onSortModelChange,
   page: controlledPage, defaultPage = 1, onPageChange,
   pageSize: controlledPageSize, defaultPageSize = 10, onPageSizeChange, pageSizeOptions = [5, 10, 20, 50],
-  density: controlledDensity, defaultDensity = 'default', onDensityChange, showDensityToggle = true, showColumnFilterToggle = false, showColumnVisibility = true, defaultHiddenColumnIds = [],
+  density: controlledDensity, defaultDensity = 'default', onDensityChange, showDensityToggle = true, showColumnFilterToggle = false, showColumnVisibility = true,
+  hiddenColumnIds, defaultHiddenColumnIds = [], onHiddenColumnIdsChange, columnWidths, defaultColumnWidths, onColumnWidthsChange,
   loading = false, error, onRetry, emptyMessage: emptyMessageProp, maxHeight, fillHeight = false, scrollResetKey, className,
   exportable = false, exportFileName = 'data-grid.csv', exportFormats = ['csv'], onCellEdit,
   virtualized = false, pagination, footer,
@@ -231,8 +243,12 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   const [selected, setSelected] = useGridValue<readonly string[]>(selectedRowIds, defaultSelectedRowIds, values => onSelectedRowIdsChange?.([...values]));
   // Restoring the default columns returns to the hidden IDs given on the first render.
   const [initialHidden] = React.useState<readonly string[]>(() => [...defaultHiddenColumnIds]);
-  const [hidden, setHidden] = React.useState(initialHidden);
-  const [resizes, setResizes] = React.useState<DataGridColumnResizes>(() => new Map());
+  const [hidden, setHidden] = useGridValue(hiddenColumnIds, initialHidden, ids => onHiddenColumnIdsChange?.([...ids]));
+  const [internalResizes, setInternalResizes] = React.useState(() => createDataGridResizes(defaultColumnWidths));
+  const committedResizes = React.useMemo(() => columnWidths ? createDataGridResizes(columnWidths) : internalResizes, [columnWidths, internalResizes]);
+  // Widths while a separator is dragged. The app only hears about the result.
+  const [draggedResizes, setDraggedResizes] = React.useState<DataGridColumnResizes | null>(null);
+  const resizes = draggedResizes ?? committedResizes;
   const [editing, setEditing] = React.useState<{rowId:string; columnId:string} | null>(null);
   const [exporting, setExporting] = React.useState(false);
   const [exportError, setExportError] = React.useState('');
@@ -254,7 +270,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   const [refusal, setRefusal] = React.useState<{editing: typeof editing; typing: boolean; count: number} | null>(null);
   const drag = React.useRef<{
     id:string; startX:number; startWidth:number; direction:number;
-    resizes:DataGridColumnResizes; leadingWidths:Array<readonly [string, number]>;
+    resizes:DataGridColumnResizes; next:DataGridColumnResizes; leadingWidths:Array<readonly [string, number]>;
   } | null>(null);
   const virtualEnabled = virtualized !== false;
   const virtualMaxHeight = typeof maxHeight === 'number'
@@ -358,17 +374,37 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   const scrollingMinWidth = visibleColumns.reduce((largest, column) => column.pinned === 'start' ? largest : Math.max(largest, widthBounds(column).min), 0);
   const pinningReleased = pinnedWidth > 0 && viewportWidth !== undefined && viewportWidth - pinnedWidth < scrollingMinWidth;
   const cellStyle = (column: DataGridColumn<T>): React.CSSProperties => ({textAlign:column.align || 'start', ...(column.pinned === 'start' ? {insetInlineStart:pinnedOffsets.get(column.id)} : {})});
-  const widthsBefore = (columnIndex: number) => visibleColumns.slice(0, columnIndex)
+  const widthsBefore = (columnIndex: number) => visibleColumns.slice(0, columnIndex).filter(isFluidDataGridColumn)
     .map(column => [column.id, columnWidth(column)] as const);
+  const commitResizes = (next: DataGridColumnResizes) => {
+    if (next === committedResizes) return;
+    if (!columnWidths && !defaultColumnWidths && !onColumnWidthsChange) { setInternalResizes(next); return; }
+    // Saved widths must describe the whole layout, so the screen uses exactly what is reported.
+    const widths = getDataGridSavedWidths(next);
+    if (!columnWidths) setInternalResizes(createDataGridResizes(widths));
+    onColumnWidthsChange?.(widths);
+  };
   const resetWidth = (column: DataGridColumn<T>) => {
     drag.current = null;
-    setResizes(previous => {
-      if (!previous.has(column.id)) return previous;
-      const next = new Map(previous);
-      next.delete(column.id);
-      return next;
-    });
+    setDraggedResizes(null);
+    if (!committedResizes.has(column.id)) return;
+    const next = new Map(committedResizes);
+    next.delete(column.id);
+    commitResizes(next);
   };
+  const endDrag = () => {
+    const end = drag.current;
+    if (!end) return;
+    drag.current = null;
+    setDraggedResizes(null);
+    if (end.next !== end.resizes) commitResizes(end.next);
+  };
+  // A separator that disappears with its column cannot report the end of its drag.
+  React.useEffect(() => {
+    if (!draggedResizes || visibleColumns.some(column => column.id === drag.current?.id)) return;
+    drag.current = null;
+    setDraggedResizes(null);
+  }, [draggedResizes, visibleColumns]);
 
   const measureViewport = React.useCallback(() => {
     const width = scroll.current?.clientWidth;
@@ -457,6 +493,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     setPage(1);
   };
   const changeHidden = (next: readonly string[]) => {
+    if (next.length === hidden.length && next.every(value => hidden.includes(value))) return;
     if (editing && next.includes(editing.columnId) && keepsDraft()) return;
     setHidden(next);
   };
@@ -644,13 +681,13 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
                 const startWidth = columnWidth(column);
                 const bounds = widthBounds(column);
                 const width = event.key === 'Home' ? bounds.min : event.key === 'End' ? bounds.max : startWidth + (event.key === 'ArrowLeft' ? -step : step);
-                setResizes(previous => resizeDataGridColumn(previous, column, startWidth, width, widthsBefore(columnIndex)));
+                commitResizes(resizeDataGridColumn(committedResizes, column, startWidth, width, widthsBefore(columnIndex)));
               }
             }} onPointerDown={event => {
               if (event.button !== 0) return;
               event.preventDefault(); event.currentTarget.focus(); event.currentTarget.setPointerCapture?.(event.pointerId);
               drag.current = {
-                id:column.id, startX:event.clientX, startWidth:columnWidth(column), resizes,
+                id:column.id, startX:event.clientX, startWidth:columnWidth(column), resizes:committedResizes, next:committedResizes,
                 leadingWidths:widthsBefore(columnIndex),
                 direction:event.currentTarget.ownerDocument.defaultView?.getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1,
               };
@@ -658,8 +695,9 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
               const start = drag.current;
               if (start?.id !== column.id) return;
               const width = start.startWidth + (event.clientX - start.startX) * start.direction;
-              setResizes(resizeDataGridColumn(start.resizes, column, start.startWidth, width, start.leadingWidths));
-            }} onPointerUp={event => { drag.current = null; if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); }} onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }} />}
+              start.next = resizeDataGridColumn(start.resizes, column, start.startWidth, width, start.leadingWidths);
+              setDraggedResizes(start.next);
+            }} onPointerUp={event => { endDrag(); if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); }} onPointerCancel={endDrag} onLostPointerCapture={endDrag} />}
           </TableHeaderCell>; })}
         </TableRow>{filterRowVisible && <TableRow id={`${id}-filters`} className="idsControl idsDataGrid-filterRow" data-size={toolbarSize} aria-rowindex={virtualEnabled ? 2 : undefined}>{selectable && <TableCell className="idsDataGrid-selectCell" />}{visibleColumns.map(column => {
           const filter = filters[column.id];

@@ -416,6 +416,10 @@ caption.sr-only {
 .detail-list dt {
   color: var(--text-secondary);
 }
+/* 긴 속성 이름도 좁은 화면 안에서 줄을 바꾼다. */
+.detail-list dd {
+  overflow-wrap: anywhere;
+}
 .field-stack > div > .component-helper {
   margin-top: calc(var(--space-unit) * 1.5);
 }

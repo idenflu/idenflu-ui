@@ -92,7 +92,10 @@ const displayProps: readonly PropertyRow[] = [
   ['showDensityToggle','true','밀도 전환 아이콘의 표시 여부입니다. true여도 density만 제어하고 onDensityChange가 없으면 표시하지 않습니다.'],
   ['showColumnFilterToggle','false','true이고 filter가 설정된 열이 있으면 툴바에 컬럼 필터 토글을 표시합니다. 토글은 초기에는 꺼져 있으며, 켜면 필터 행과 현재 필터 값을 적용합니다. 끄면 필터 행을 숨기고 조건을 적용하지 않으며 onFiltersChange({})로 초기화를 요청합니다. 비제어 필터는 비워지고, 제어 필터는 부모가 유지한 값이 있다면 다시 켤 때 적용됩니다. false이면 토글 없이 기존처럼 필터 행과 필터 조건을 항상 적용합니다.'],
   ['showColumnVisibility','true','열이 둘 이상이면 표시 열 메뉴를 제공합니다. 마지막으로 보이는 열은 숨길 수 없고, 메뉴의 ‘기본 열 복원’으로 처음 열 구성에 돌아갑니다.'],
-  ['defaultHiddenColumnIds','[]','최초에 숨길 열 ID입니다. 모든 열을 숨기도록 설정해도 첫 열 하나는 표시합니다. 이후 표시 상태는 내부에서 관리하며 ‘기본 열 복원’은 첫 렌더의 이 값을 현재 열 목록에 다시 적용합니다. 나중에 값을 바꿔도 복원 기준은 바뀌지 않습니다.'],
+  ['hiddenColumnIds','undefined','부모가 제어하는 숨긴 열 ID입니다. 지금 없는 열 ID는 무시하고, 모든 열을 숨기도록 지정해도 첫 열 하나는 표시합니다. onHiddenColumnIdsChange에서 갱신하지 않으면 이전 열 구성을 유지합니다.'],
+  ['defaultHiddenColumnIds','[]','최초에 숨길 열 ID입니다. 모든 열을 숨기도록 설정해도 첫 열 하나는 표시합니다. ‘기본 열 복원’은 첫 렌더의 이 값을 현재 열 목록에 다시 적용합니다. 나중에 값을 바꿔도 복원 기준은 바뀌지 않으며, hiddenColumnIds를 함께 지정하면 복원 기준으로만 사용합니다.'],
+  ['columnWidths','undefined','부모가 제어하는 열 ID별 px 너비입니다. 지정한 열은 width·flex 대신 이 값을 사용하며 minWidth·maxWidth 범위로 맞춥니다. 목록에 없는 열은 원래 설정을 따르고, 지금 없는 열 ID와 유한한 수가 아닌 값은 무시합니다.'],
+  ['defaultColumnWidths','undefined','비제어 열 너비의 최초 값입니다. 저장한 너비로 시작할 때 사용하며 이후 변경은 그리드가 관리합니다. columnWidths가 있으면 사용하지 않습니다.'],
   ['toolbarSize',"'sm'",'상단 검색·내장 도구·추가 도구와 컬럼 필터(text·number·select·multi-select)의 공통 크기입니다. 기본 토큰에서 sm은 32px이며 화면 조정의 컨트롤 높이에 따라 변합니다. 자식의 명시적인 size가 우선하고 본문 행 밀도·푸터와 열 선택 팝업의 크기는 바꾸지 않습니다.'],
   ['toolbarOrder','기본 순서','지정한 도구를 먼저 배치하고 누락한 도구는 기본 순서로 뒤에 붙입니다. 중복·알 수 없는 키는 무시합니다. 표시 조건은 각 도구의 속성을 따르며 DOM과 Tab 순서도 함께 바뀝니다.'],
   ['toolbarActions','undefined','호출 측에서 직접 구현한 상시 작업의 UI입니다. 기본 위치는 내장 도구 뒤이며 toolbarOrder의 actions로 묶음을 이동합니다. loading·error에서도 자동으로 비활성화하지 않으므로 각 버튼의 disabled를 직접 지정하세요.'],
@@ -140,6 +143,8 @@ const events: readonly EventRow[] = [
   ["onPageChange", '페이지 탐색, 검색·필터·정렬·페이지 크기 변경에 따른 1페이지 요청, 범위를 벗어난 페이지 보정 때 호출합니다. loading·error 동안에는 보정을 미루고 데이터가 도착한 뒤 필요할 때만 한 번 호출합니다.', 'page를 제어한다면 요청한 페이지로 갱신합니다. pagination=false에서는 페이지 이동 UI와 조건 변경의 페이지 초기화가 없습니다.'],
   ["onPageSizeChange", '페이지당 행 수 선택을 바꾸면 숫자로 전달합니다.', 'pageSize를 갱신합니다. 페이지 초기화 요청인 onPageChange(1)가 호출되면 함께 반영하세요.'],
   ["onDensityChange", '내장 밀도 토글을 누르면 다음 밀도를 전달합니다.', 'density 상태를 갱신합니다. density 없이 콜백만 전달하면 내부 상태 변경을 알림으로 받을 수 있습니다.'],
+  ["onHiddenColumnIdsChange", '표시 열 메뉴에서 열을 숨기거나 표시할 때, ‘기본 열 복원’으로 구성이 바뀔 때 숨긴 열 ID 전체를 전달합니다.', 'hiddenColumnIds를 갱신하거나 받은 목록을 저장합니다. 지금 없는 열의 ID도 목록에 남아 있습니다.'],
+  ["onColumnWidthsChange", '너비 끌기를 마칠 때, 방향키·Home·End로 한 번 조절할 때, Enter·더블클릭으로 원래 너비를 복구할 때 한 번씩 호출합니다. 끄는 동안과 너비가 그대로일 때는 호출하지 않습니다.', 'columnWidths를 갱신하거나 받은 객체를 저장합니다. 앞쪽 flex·% 열의 현재 너비도 포함하므로 그대로 다시 전달하면 같은 배치가 됩니다.'],
   ["onCellEdit", '편집 입력에서 Enter 또는 저장 버튼을 누르고 숫자 검사·validate를 통과했을 때 호출합니다.', 'rowId와 columnId로 rows를 갱신합니다. value는 항상 문자열이므로 숫자 필드는 부모에서 Number(value)로 변환합니다. 서버 저장도 이곳에서 연결합니다. 취소하거나 앱이 편집 중인 행을 rows에서 지우면 호출하지 않습니다.'],
   ["onRetry", 'error 안내의 다시 시도 버튼을 클릭할 때 호출합니다.', '부모의 데이터 조회 함수를 연결해 loading·error·rows를 갱신합니다. 생략하면 버튼을 표시하지 않습니다.'],
 ];
@@ -342,7 +347,7 @@ export function DataGridReference() {
         ['density / defaultDensity',"undefined / 'default'",'현재 밀도를 제어하거나 최초 밀도를 지정합니다. density만 전달하면 읽기 전용이며 내장 토글을 숨깁니다.'],
         ['onDensityChange','undefined','내장 토글이 전달한 다음 밀도를 부모 상태에 반영합니다.'],
         ['showColumnVisibility','true','표시 열 메뉴를 숨기려면 false로 지정합니다. 메뉴의 ‘기본 열 복원’도 함께 숨겨집니다.'],
-        ['defaultHiddenColumnIds','[]','최초에 숨길 열 ID이자 ‘기본 열 복원’의 기준입니다. 이후 열 표시 상태는 그리드가 관리합니다.'],
+        ['defaultHiddenColumnIds','[]','최초에 숨길 열 ID이자 ‘기본 열 복원’의 기준입니다. 사용자가 바꾼 구성을 저장하려면 hiddenColumnIds와 onHiddenColumnIdsChange를 연결합니다.'],
         ['searchable / searchLabel',"true / LocaleProvider의 dataGrid.search",'검색 입력의 표시 여부와 접근 가능한 이름을 지정합니다. searchable=false이면 전체 검색도 적용하지 않습니다.'],
         ['exportable / exportFormats',"false / ['csv']","전체·선택 내보내기를 켜고 csv·xlsx 형식을 지정합니다. exportFormats={['csv', 'xlsx']}이면 두 형식의 버튼을 표시합니다."],
         ['exportFileName',"'data-grid.csv'",'형식에 맞는 제안 파일명을 지정합니다. 선택 행 파일명에는 -selected.csv 또는 -selected.xlsx를 붙입니다.'],
@@ -362,7 +367,7 @@ export function DataGridReference() {
       ]} />
       <p className="site-grid-reference-notes">DataGridToolbarItem은 위 8개 문자열의 유니언 타입이며 패키지에서 내보냅니다. 예제에서 컬럼 필터를 켜고 값을 입력하면 필터 초기화가 나타나고, 행을 선택하면 선택 행 CSV·선택 행 Excel·선택 해제가 나타납니다.</p>
       <p className="site-grid-reference-notes">toolbarSize는 상단 도구와 컬럼 필터의 공통 크기를 조정하며 본문 행 밀도와 푸터 크기에 영향을 주지 않습니다. 표시 열 팝업 안의 도구는 md를 유지합니다. toolbarOrder는 selection과 actions 묶음 전체를 이동하며, 추가 버튼 각각의 순서는 JSX 순서로 지정합니다.</p>
-      <p className="site-grid-reference-notes">추가한 버튼은 loading·error에서도 자동으로 비활성화되지 않습니다. 각 버튼의 disabled와 오류 처리를 직접 연결하세요. 내장 내보내기 완료 전용 콜백과 열 표시 변경 콜백은 제공하지 않습니다. CSV·Excel 저장을 직접 처리하려면 아래 독립 API를 사용하세요.</p>
+      <p className="site-grid-reference-notes">추가한 버튼은 loading·error에서도 자동으로 비활성화되지 않습니다. 각 버튼의 disabled와 오류 처리를 직접 연결하세요. 내장 내보내기 완료 전용 콜백은 제공하지 않습니다. CSV·Excel 저장을 직접 처리하려면 아래 독립 API를 사용하세요.</p>
       <p className="site-grid-reference-notes">상단 도구 확장 섹션에서 toolbarActions·selectionActions의 동작 예제와 상태 연결 코드를 확인하세요. 업무 동작은 호출 측에서 직접 구현합니다.</p>
     </Section>
 
@@ -395,12 +400,12 @@ const filters: DataGridFilters = {
       <CodeExample title="복수 선택 필터와 상태 연결">{multiFilterExample}</CodeExample>
       <p className="site-grid-reference-notes">복수 필터는 팝업 검색을 제공하며 선택값을 첫 항목과 나머지 개수로 요약합니다. 검색은 선택값을 바꾸지 않고, 마지막 항목을 해제하면 빈 배열을 전달해 전체 조회로 돌아갑니다. 필터 초기화·조건 초기화·컬럼 필터 끄기도 배열 조건을 함께 비웁니다.</p>
       <CodeExample title="px·%·flex를 함께 사용하는 열 너비">{sizingExample}</CodeExample>
-      <p className="site-grid-reference-notes">최소 너비 합이 뷰포트보다 크면 가로로 스크롤합니다. 최대 너비 합이 작으면 빈 공간이 남을 수 있습니다. 너비를 조절하면 그 열의 앞쪽 열이 현재 너비를 유지하고 뒤쪽의 가변 열은 남은 공간을 나눕니다. 핸들을 더블클릭하거나 Enter를 눌러 조절값을 지우면 함께 고정한 열도 원래 설정을 따릅니다.</p>
+      <p className="site-grid-reference-notes">최소 너비 합이 뷰포트보다 크면 가로로 스크롤합니다. 최대 너비 합이 작으면 빈 공간이 남을 수 있습니다. 너비를 조절하면 그 열의 앞쪽 열이 현재 너비를 유지하고 뒤쪽의 가변 열은 남은 공간을 나눕니다. 핸들을 더블클릭하거나 Enter를 눌러 조절값을 지우면 함께 고정한 열도 원래 설정을 따릅니다. columnWidths, defaultColumnWidths, onColumnWidthsChange 중 하나라도 지정하면 앞쪽 flex·% 열의 너비도 저장할 값에 포함하므로, 이 열들은 각각 복구해야 원래 설정으로 돌아갑니다.</p>
     </Section>
 
     <Section id="data-grid-events" title="이벤트와 부모 상태 연결" className="site-grid-reference" description="콜백은 모두 선택 속성이며 기본값은 undefined입니다. 상태를 제어하면 콜백에서 다음 값을 부모 상태에 반영하세요.">
       <EventTable contracts="DataGrid<T>" rows={events} />
-      <p className="site-grid-reference-notes">query·filters·선택·page·pageSize를 제어하면 콜백에서 부모 상태를 갱신해야 사용자 변경을 반영합니다. 밀도는 density만 넘겨도 읽기 전용 표시가 가능하며 토글을 숨깁니다. 정렬의 제어 우선순위는 sortModel → sort → 내부 상태입니다.</p>
+      <p className="site-grid-reference-notes">query·filters·선택·page·pageSize·숨긴 열·열 너비를 제어하면 콜백에서 부모 상태를 갱신해야 사용자 변경을 반영합니다. 밀도는 density만 넘겨도 읽기 전용 표시가 가능하며 토글을 숨깁니다. 정렬의 제어 우선순위는 sortModel → sort → 내부 상태입니다.</p>
       <CodeExample title="제어 상태와 숫자 셀 편집">{controlledExample}</CodeExample>
     </Section>
 
@@ -449,7 +454,7 @@ const filters: DataGridFilters = {
         <div><dt>페이지와 가상화</dt><dd>일반 모드는 기본 10행씩 페이지를 나눕니다. virtualized를 켜면 기본적으로 페이지 없이 결과 전체를 스크롤합니다. pagination=true를 함께 주면 먼저 페이지를 나눈 뒤 그 페이지를 가상화합니다. 가상화는 렌더링 행 수를 줄이며 검색·필터·정렬은 전달한 전체 rows에서 계속 실행합니다. 두 모드 모두 검색·필터·정렬 조건, 페이지 크기나 페이지가 바뀌면 세로 스크롤을 처음으로 돌리고 가로 스크롤 위치는 유지합니다.</dd></div>
         <div><dt>선택 범위</dt><dd>헤더 체크박스는 페이지 이동이 켜져 있으면 현재 페이지의 선택 가능한 행, 꺼져 있으면 검색 결과 전체에 적용합니다. showSelectAllResults를 켜면 페이지를 모두 선택한 뒤 검색 결과 전체를 별도 버튼으로 선택합니다. 대상은 DataGrid에 전달한 rows이며 서버에서 조회하지 않은 데이터는 포함하지 않습니다. 선택은 안정적인 ID로 페이지와 검색 조건 사이에서 유지하고, 조건을 바꿔도 자동으로 추가·제거하지 않습니다. 링크·버튼·입력 조작과 텍스트 드래그는 행 클릭 선택을 바꾸지 않습니다. 사용자 요소에는 data-grid-ignore-row-click을 넣어 행 클릭 선택에서 제외할 수 있습니다.</dd></div>
         <div><dt>편집</dt><dd>onCellEdit와 열의 editable이 함께 있어야 편집할 수 있습니다. Enter·저장으로 확정하고 Escape·취소로 닫습니다. blur만으로는 저장하거나 취소하지 않으며, 값을 바꾼 채 다른 셀을 편집하거나 검색·필터·정렬·페이지를 바꾸면 이동하지 않고 먼저 저장하거나 취소하도록 안내합니다. 편집을 마치면 해당 셀의 편집 버튼으로 포커스를 돌려줍니다. 그리드는 rows를 수정하지 않으므로 부모가 저장 결과를 반영해야 합니다. 내장 서버 저장·비동기 트랜잭션·재시도 큐는 제공하지 않습니다. 편집 중인 행이 현재 결과에서 사라지거나 열이 숨겨지거나 로딩·오류 상태가 되면 편집을 닫습니다.</dd></div>
-        <div><dt>너비 조절</dt><dd>핸들 드래그 또는 ←·→로 10px씩, Shift와 함께 누르면 1px씩 조절합니다. Home·End는 최소·최대 너비로 이동합니다. 조절한 너비는 내부 px 값으로 유지하며 Enter·더블클릭으로 원래 width·flex를 복구합니다. 열 표시가 바뀌거나 뷰포트가 변하면 고정되지 않은 비율·flex 열은 다시 계산합니다. 숨겨진 탭에서는 마지막으로 측정한 크기를 유지하고, 다시 표시하면 화면을 그리기 전에 열 너비와 스크롤바를 갱신합니다.</dd></div>
+        <div><dt>너비 조절</dt><dd>핸들 드래그 또는 ←·→로 10px씩, Shift와 함께 누르면 1px씩 조절합니다. Home·End는 최소·최대 너비로 이동합니다. 조절한 너비는 px 값으로 유지하고 onColumnWidthsChange로 전달하며 Enter·더블클릭으로 원래 width·flex를 복구합니다. 열 표시가 바뀌거나 뷰포트가 변하면 고정되지 않은 비율·flex 열은 다시 계산합니다. 숨겨진 탭에서는 마지막으로 측정한 크기를 유지하고, 다시 표시하면 화면을 그리기 전에 열 너비와 스크롤바를 갱신합니다.</dd></div>
         <div><dt>스크롤</dt><dd>본문이 넘치면 헤더 아래 본문 영역에 브라우저 기본 모양의 세로 스크롤바를 표시합니다. 스크롤바에 포커스하면 방향키·PageUp·PageDown·Home·End로 이동합니다. 가상화에서는 스크롤바를 드래그할 때 목적지 행을 먼저 렌더링한 뒤 이동하고, 스크롤하는 동안 행 hover 강조를 멈춥니다.</dd></div>
         <div><dt>접근성</dt><dd>네이티브 table로 렌더링하며 정렬 버튼·필터·체크박스·편집 컨트롤을 Tab으로 탐색합니다. 방향키 셀 이동을 제공하지 않으므로 role="grid"를 지정하지 않습니다. 첫 정렬 조건은 aria-sort로, 다중 정렬의 방향과 우선순위는 정렬 버튼의 설명으로 전달합니다. 헤더 체크박스는 일부만 선택하면 indeterminate로 표시합니다.</dd></div>
         <div><dt>가상화와 보조기기</dt><dd>가상화는 TanStack Virtual을 사용합니다. 헤더를 포함한 행 순서와 전체 행 수를 aria-rowindex·aria-rowcount로 전달하고, 떨어진 행 사이의 빈 공간 행은 접근성 트리에서 제외합니다. 행 수 정보가 화면 밖의 행을 바로 탐색할 수 있다는 뜻은 아니므로 보조기기 동작은 사용 환경에서 확인하세요. 보조기기로 모든 행을 차례로 읽어야 하면 virtualized={'{false}'}와 페이지 이동을 사용하세요.</dd></div>
