@@ -7,6 +7,8 @@ description: 디자인 시스템의 GitHub 이슈를 검토하고 유형·우선
 
 저장소 루트에서 `node scripts/design-system.mjs`를 실행한다. `paths.issueGuide`에서 제목·분류·상태 기준을 읽고, 작성할 때는 `paths.issueTemplates`에서 해당 양식을 확인한다.
 
+이슈 검색·조회·등록·수정·종료에는 GitHub CLI(`gh`)를 기본으로 사용한다. 일반 작업은 `gh issue`로 처리하고, 조직 이슈 필드나 상태 등 추가 정보가 필요하면 `gh api`를 사용한다. 사용자가 다른 도구를 지정했거나 `gh`를 사용할 수 없으면 해당 작업을 지원하는 다른 GitHub 도구를 사용한다.
+
 ## 대상과 범위
 
 - 사용자가 지정한 저장소와 이슈 번호를 확인한다. 저장소를 생략하면 현재 프로젝트의 Git 원격을 기준으로 한다. 참고 사례로 받은 다른 저장소의 이슈는 변경 대상에서 제외한다.
@@ -22,12 +24,13 @@ description: 디자인 시스템의 GitHub 이슈를 검토하고 유형·우선
 ## 등록과 속성 확인
 
 1. 양식에 맞게 배경·작업·완료 기준을 작성한다. 실제 Labels와 Type을 정하고, 사용자 영향으로 Priority를, 조사부터 검증까지의 작업량으로 Effort를 각각 산정한다. 제목에 우선순위 접두어를 넣지 않는다.
-2. GitHub 이슈에 네 속성을 지정한다. 도구에 없는 속성은 같은 이슈에서 GitHub API로 보완한다. 본문에 적은 값이나 프로젝트 보드의 동명 필드로 대신하지 않는다.
-3. API를 사용할 때는 `GET /orgs/{org}/issue-types`, `GET /orgs/{org}/issue-fields`와 저장소 라벨을 조회한다. 이슈 생성 요청에서 `issue_field_values[].field_id`에는 조회한 조직 필드 ID를, `issue_field_values[].value`에는 선택지 이름을 쓴다. 기존 이슈의 일부 필드만 보완할 때는 `POST /repos/{owner}/{repo}/issues/{number}/issue-field-values`에 해당 항목만 보낸다. 빈 배열은 보내지 않는다.
-4. 등록 직후 원격 이슈를 다시 읽어 `labels[].name`, `type.name`, `issue_field_values[].issue_field_name`에 대응하는 `single_select_option.name`과 `status.name`을 대조한다. 신규 기본 상태는 `Backlog`다. 도구 응답에 필드가 생략되면 상세 API로 재확인한다. 권한 등으로 누락되면 해당 링크·항목·목표값·이유를 보고한다.
+2. `gh api`로 `orgs/{org}/issue-types`, `orgs/{org}/issue-fields`, `repos/{owner}/{repo}/labels`를 조회해 유형·필드 ID·선택지·라벨을 확인한다.
+3. `gh api --method POST repos/{owner}/{repo}/issues --input -`로 새 이슈를 등록하면서 Labels·Type·Priority·Effort를 한 번에 지정한다. `issue_field_values[].field_id`에는 조직 필드 ID를, `issue_field_values[].value`에는 선택지 이름을 쓴다. 본문에 적은 값이나 프로젝트 보드의 동명 필드로 대신하지 않는다.
+4. 등록 직후 `gh api repos/{owner}/{repo}/issues/{number}`로 이슈를 다시 읽어 `labels[].name`, `type.name`, `issue_field_values[].issue_field_name`에 대응하는 `single_select_option.name`과 `status.name`을 대조한다. 신규 기본 상태는 `Backlog`다. 누락된 속성은 같은 이슈에서 보완하고 다시 확인한다. 권한 등으로 누락되면 해당 링크·항목·목표값·이유를 보고한다.
 
 ## 갱신과 종료
 
+- 기존 이슈의 일부 필드만 보완할 때는 `POST /repos/{owner}/{repo}/issues/{number}/issue-field-values`에 해당 항목만 보낸다. 빈 배열은 보내지 않는다.
 - 수정 직전에 최신 내용을 확인하고 변경하는 속성만 보낸다. 기존 합의·진척·관계·담당자·일정을 보존한다. 일괄 정리는 대상별로 확인하며, 이전 우선순위 접두어는 실제 Priority 저장을 확인한 뒤 제거한다.
 - 분리한 작업은 새 번호를 확인한 뒤 원본에 남은 범위와 연결한다. 본문 참조와 GitHub 하위 이슈 관계를 구분한다.
 - 검토에 넘길 때는 확인한 완료 기준과 작업 결과·검증·확인 범위를 남긴다. 구현 완료와 종료를 구분하고 상태 변경은 요청 범위에 맞춘다. 중복 종료 시에는 대표 이슈를 연결한다.
