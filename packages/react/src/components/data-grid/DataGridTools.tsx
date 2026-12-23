@@ -2,13 +2,10 @@ import * as React from 'react';
 import { Icon } from '../icon/Icon';
 import { IconButton } from '../icon-button/IconButton';
 import { DataGridEditorNoticeContext } from './data-grid-editor-notice';
-import { saveDataGridFile, type DataGridFileMessages } from './data-grid-file';
+import { dataGridExportValue, isDataGridColumnExported, saveDataGridFile, type DataGridExportColumn, type DataGridFileMessages } from './data-grid-file';
 import { useLocale } from '../locale/LocaleProvider';
 
-export interface DataGridCsvColumn<T> {
-  header: string;
-  accessor: (row: T) => string | number | null | undefined;
-}
+export interface DataGridCsvColumn<T> extends DataGridExportColumn<T> {}
 
 export interface DataGridCsvOptions<T> {
   rows: readonly T[];
@@ -24,9 +21,10 @@ function csvCell(value: string | number | null | undefined) {
 }
 
 /** Creates UTF-8 BOM CSV. The caller supplies the intended rows and columns. */
-export function createDataGridCsv<T>({ rows, columns }: DataGridCsvOptions<T>) {
+export function createDataGridCsv<T>({ rows, columns: allColumns }: DataGridCsvOptions<T>) {
+  const columns = allColumns.filter(isDataGridColumnExported);
   const lines = [columns.map(column => csvCell(column.header)).join(',')];
-  for (const row of rows) lines.push(columns.map(column => csvCell(column.accessor(row))).join(','));
+  for (const row of rows) lines.push(columns.map(column => csvCell(dataGridExportValue(column, row))).join(','));
   return `\uFEFF${lines.join('\r\n')}\r\n`;
 }
 

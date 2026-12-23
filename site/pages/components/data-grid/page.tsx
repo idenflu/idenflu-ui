@@ -13,6 +13,7 @@ import { DataGridFooterDemo } from './footer-demo';
 import { DataGridSelectionScopeDemo } from './selection-scope-demo';
 import { DataGridColumnResetDemo } from './column-reset-demo';
 import { DataGridColumnSettingsDemo } from './column-settings-demo';
+import { DataGridExportValuesDemo } from './export-values-demo';
 import { DataGridPlaygroundDemos } from './playground-demo';
 
 type Project = {
@@ -300,6 +301,7 @@ const [selected, setSelected] = useState<string[]>([]);
     <DataGridToolbarDemos />
     <DataGridColumnResetDemo />
     <DataGridColumnSettingsDemo />
+    <DataGridExportValuesDemo />
     <DataGridReference />
   </>;
 }

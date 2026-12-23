@@ -16,7 +16,7 @@ import { MultiSelect, Select } from '../select/Select';
 import { DataGridCellEditor, downloadDataGridCsv } from './DataGridTools';
 import { downloadDataGridXlsx } from './data-grid-xlsx-download';
 import { DataGridEditorNoticeContext } from './data-grid-editor-notice';
-import { dataGridFileName, type DataGridExportFormat } from './data-grid-file';
+import { dataGridFileName, isDataGridColumnExported, type DataGridExportFormat } from './data-grid-file';
 import { DataGridBody, type DataGridVirtualizationOptions } from './data-grid-virtual';
 import { TableScrollbars } from '../table/TableScrollbars';
 import { useLocale } from '../locale/LocaleProvider';
@@ -36,6 +36,13 @@ export interface DataGridColumn<T> {
   accessor: (row: T) => string | number | null | undefined;
   /** Additional searchable text alongside the accessor value. */
   searchAccessor?: (row: T) => string | null | undefined;
+  /**
+   * CSV와 Excel에만 저장할 값입니다. 코드값을 이름으로 내보낼 때 사용하며, 화면·정렬·필터·편집은 바뀌지 않습니다.
+   * 생략하면 accessor 값을 저장합니다.
+   */
+  exportAccessor?: (row: T) => string | number | null | undefined;
+  /** false이면 CSV와 Excel에서 제외합니다. 동작 버튼만 있는 열에 사용합니다. @defaultValue true */
+  exportable?: boolean;
   cell?: (row: T) => React.ReactNode;
   sortable?: boolean;
   align?: 'start' | 'center' | 'end';
@@ -499,6 +506,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   };
   const changeQuery = (next: string) => { setQuery(next); resetPageFor(next); };
   const enabledExportFormats=exportable?[...new Set(exportFormats.filter(format=>format==='csv'||format==='xlsx'))]:[];
+  const nothingToExport = !visibleColumns.some(isDataGridColumnExported);
   const exportFile = async (format:DataGridExportFormat, exportRows: readonly T[], fileName: string) => {
     setExportError('');
     setExporting(true);
@@ -605,7 +613,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     selection: selectable && (selectedSet.size > 0 ? <div className="idsDataGrid-selection">
       <div className="idsDataGrid-selectionActions">
         {selectionActions}
-        {enabledExportFormats.map(format=><Tooltip key={format} content={text.exportSelectedTooltip(format==='xlsx'?'Excel':'CSV')}><Button variant="ghost" iconOnly aria-label={text.exportSelected(format==='xlsx'?'Excel':'CSV')} disabled={blocked || exporting} aria-busy={exporting || undefined} onClick={() => exportFile(format,rows.filter(row => selectedSet.has(getRowId(row))),dataGridFileName(exportFileName,format).replace(/\.(csv|xlsx)$/i,`-selected.${format}`))}><Icon name={format==='xlsx'?'excel':'download'} /></Button></Tooltip>)}
+        {enabledExportFormats.map(format=><Tooltip key={format} content={text.exportSelectedTooltip(format==='xlsx'?'Excel':'CSV')}><Button variant="ghost" iconOnly aria-label={text.exportSelected(format==='xlsx'?'Excel':'CSV')} disabled={blocked || exporting || nothingToExport} aria-busy={exporting || undefined} onClick={() => exportFile(format,rows.filter(row => selectedSet.has(getRowId(row))),dataGridFileName(exportFileName,format).replace(/\.(csv|xlsx)$/i,`-selected.${format}`))}><Icon name={format==='xlsx'?'excel':'download'} /></Button></Tooltip>)}
         <Tooltip content={text.clearSelection}><Button variant="ghost" iconOnly aria-label={text.clearSelection} onClick={clearSelection}><Icon name="x" /></Button></Tooltip>
       </div>
     </div> : <div className="idsDataGrid-selectionSpace" aria-hidden="true">
@@ -633,7 +641,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
       <Button className="idsDataGrid-columnReset" variant="outline" color="secondary" onClick={() => changeHidden(initialHidden)}>{text.resetColumns}</Button>
       </div></ControlSizeContext.Provider>
     </Popover>,
-    export: <>{enabledExportFormats.map(format=><Tooltip key={format} content={text.exportAllTooltip(format==='xlsx'?'Excel':'CSV')}><Button color="secondary" variant="outline" iconOnly aria-label={text.exportAll(format==='xlsx'?'Excel':'CSV')} disabled={blocked || !count || exporting} aria-busy={exporting || undefined} onClick={() => exportFile(format,filtered,dataGridFileName(exportFileName,format))}><Icon name={format==='xlsx'?'excel':'download'} /></Button></Tooltip>)}</>,
+    export: <>{enabledExportFormats.map(format=><Tooltip key={format} content={text.exportAllTooltip(format==='xlsx'?'Excel':'CSV')}><Button color="secondary" variant="outline" iconOnly aria-label={text.exportAll(format==='xlsx'?'Excel':'CSV')} disabled={blocked || !count || exporting || nothingToExport} aria-busy={exporting || undefined} onClick={() => exportFile(format,filtered,dataGridFileName(exportFileName,format))}><Icon name={format==='xlsx'?'excel':'download'} /></Button></Tooltip>)}</>,
     resetFilters: activeFilters && <Button variant="ghost" onClick={event => { if (keepsDraft()) return; focusAfterReset(event.currentTarget); setFilters({}); resetPageFor(query, sorting, {}); }}>{text.resetFilters}</Button>,
     actions: toolbarActions != null && <div className="idsDataGrid-toolbarActions">{toolbarActions}</div>,
   };

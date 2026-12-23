@@ -1,7 +1,6 @@
-export interface DataGridXlsxColumn<T> {
-  header: string;
-  accessor: (row: T) => string | number | null | undefined;
-}
+import { dataGridExportValue, isDataGridColumnExported, type DataGridExportColumn } from './data-grid-file';
+
+export interface DataGridXlsxColumn<T> extends DataGridExportColumn<T> {}
 
 export interface DataGridXlsxOptions<T> {
   rows: readonly T[];
@@ -122,7 +121,8 @@ function zipStore(files: readonly [string, string][]): Uint8Array {
 }
 
 /** Creates an actual .xlsx workbook, without browser globals or formula inference. */
-export function createDataGridXlsx<T>({rows, columns, sheetName = '데이터'}: DataGridXlsxOptions<T>): Uint8Array {
+export function createDataGridXlsx<T>({rows, columns: allColumns, sheetName = '데이터'}: DataGridXlsxOptions<T>): Uint8Array {
+  const columns = allColumns.filter(isDataGridColumnExported);
   if (!sheetName.trim() || sheetName.length > 31 || /[\\/*?:\[\]\u0000-\u001f\ufffe\uffff]/.test(sheetName) || /^'|'$/.test(sheetName) || hasUnpairedSurrogate(sheetName)) {
     throw new RangeError('Excel 시트명은 1~31자이며 \\ / * ? : [ ] 또는 제어 문자를 포함하거나 작은따옴표로 시작·끝날 수 없습니다.');
   }
@@ -132,7 +132,7 @@ export function createDataGridXlsx<T>({rows, columns, sheetName = '데이터'}: 
   const rowXml = [`<row r="1">${columns.map((column, index) => cellXml(`${names[index]}1`, column.header, true)).join('')}</row>`];
   for (let index = 0; index < rows.length; index++) {
     const rowNumber = index + 2;
-    rowXml.push(`<row r="${rowNumber}">${columns.map((column, columnIndex) => cellXml(`${names[columnIndex]}${rowNumber}`, column.accessor(rows[index]))).join('')}</row>`);
+    rowXml.push(`<row r="${rowNumber}">${columns.map((column, columnIndex) => cellXml(`${names[columnIndex]}${rowNumber}`, dataGridExportValue(column, rows[index]))).join('')}</row>`);
   }
   const dimension = columns.length ? `A1:${names[names.length - 1]}${rows.length + 1}` : 'A1';
   const worksheet = `${xmlDeclaration}<worksheet xmlns="${spreadsheetNamespace}"><dimension ref="${dimension}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>${columns.length ? `<cols><col min="1" max="${columns.length}" width="18" customWidth="1"/></cols>` : ''}<sheetData>${rowXml.join('')}</sheetData></worksheet>`;

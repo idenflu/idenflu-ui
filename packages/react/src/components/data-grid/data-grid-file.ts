@@ -1,5 +1,23 @@
 export type DataGridExportFormat = 'csv' | 'xlsx';
 
+/** 파일에 저장할 열입니다. CSV와 Excel에 같은 규칙을 적용합니다. */
+export interface DataGridExportColumn<T> {
+  /** 파일 첫 행에 저장할 제목입니다. */
+  header: string;
+  /** 저장할 원시 값입니다. */
+  accessor: (row: T) => string | number | null | undefined;
+  /**
+   * 파일에만 저장할 값입니다. 코드값을 이름으로 바꿀 때 사용하며, 생략하면 accessor 값을 저장합니다.
+   * null과 undefined는 빈 셀로 저장합니다.
+   */
+  exportAccessor?: (row: T) => string | number | null | undefined;
+  /** false이면 파일에서 제외합니다. 동작 버튼만 있는 열에 사용합니다. @defaultValue true */
+  exportable?: boolean;
+}
+
+export const isDataGridColumnExported = (column: {exportable?: boolean}) => column.exportable !== false;
+export const dataGridExportValue = <T>(column: DataGridExportColumn<T>, row: T) => column.exportAccessor ? column.exportAccessor(row) : column.accessor(row);
+
 export function dataGridFileName(fileName:string, format:DataGridExportFormat) {
   const clean=fileName.trim().replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_') || `data-grid.${format}`;
   return `${clean.replace(/\.(csv|xlsx)$/i,'')}.${format}`;
