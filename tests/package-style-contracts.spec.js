@@ -1105,7 +1105,7 @@ test('Progress colors and segments render with the public stylesheet', {tag:['@t
     probe.remove();
     return color;
   }, name);
-  // #33: the track is a progress-only neutral step, so --control-border keeps its button and slider meaning.
+  // #33: the track is a progress-only neutral step, so --control-border keeps its slider meaning.
   const trackColor = await token(testInfo.project.use.colorScheme === 'dark' ? 'color-neutral-700' : 'color-neutral-200');
   expect(trackColor).not.toBe(await token('control-border'));
   for (const [, , name, height] of bars) {

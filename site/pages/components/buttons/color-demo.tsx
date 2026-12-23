@@ -35,7 +35,7 @@ export const ButtonColorDemos = () => {
     <Section
       id="button-appearance"
       title="외형과 색상"
-      description="color는 색상 계열을, variant는 강조 강도를 정합니다. 같은 열은 문구가 같아 외형만 비교할 수 있습니다. 버튼에 마우스를 올리거나 누르면 호버와 눌림도 같은 색상 계열로 표시합니다."
+      description="color는 색상 계열을, variant는 강조 강도를 정합니다. 같은 열은 문구가 같아 외형만 비교할 수 있습니다. 버튼에 마우스를 올리거나 누르면 호버와 눌림도 같은 색상 계열로 표시합니다. secondary outline의 테두리는 같은 배경에 놓인 입력창과 같은 색입니다."
     >
       {/* Narrow screens scroll the comparison instead of squeezing its buttons. */}
       <Box overflowX="auto" maxWidth="100%">

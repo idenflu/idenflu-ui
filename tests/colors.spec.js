@@ -341,7 +341,7 @@ test('neutral themes keep readable text, field boundaries at 3:1 and blue focus 
       const probe=document.createElement('span'); document.body.append(probe);
       const resolve=name=>{probe.style.color=`var(${name})`; return getComputedStyle(probe).color;};
       // Package fields draw their boundary from the private field defaults unless --field-border(-hover) is set,
-      // and their focus ring from --focus. Buttons and Slider keep --control-border, and Progress draws its own track.
+      // and their focus ring from --focus. Slider keeps --control-border, and Progress draws its own track.
       const tokens=Object.fromEntries(['--canvas','--surface','--surface-raised','--surface-hover','--surface-pressed','--text','--text-secondary','--text-muted','--text-disabled','--border','--border-strong','--border-hover','--border-subtle','--control-border','--control-border-hover','--_field-border','--_field-border-on-surface','--_field-border-hover','--color-neutral-500','--surface-disabled','--focus'].map(name=>[name,resolve(name)]));
       const input=document.querySelector('.site-color-surface .idsField-input');
       const area=input.closest('.site-color-surface');

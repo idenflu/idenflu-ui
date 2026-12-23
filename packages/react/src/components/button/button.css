@@ -101,7 +101,8 @@
   --_button-bg-pressed: var(--button-bg-pressed, var(--secondary-pressed));
   --_button-tint-hover: var(--button-tint-hover, var(--control-bg-hover));
   --_button-tint-pressed: var(--button-tint-pressed, var(--control-bg-pressed));
-  --_button-border: var(--button-border, var(--control-border));
+  /* Shares the field boundary, so an outline button matches an input on the same background. */
+  --_button-border: var(--button-border, var(--_field-border));
 }
 
 .idsButton-danger {

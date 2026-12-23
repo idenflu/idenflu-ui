@@ -33,7 +33,7 @@ import {
 const colorRoles = [
   { name: "--border", use: "카드·패널처럼 영역을 나누는 구조 경계" },
   { name: "--border-subtle", use: "영역 안의 약한 구분선" },
-  { name: "--control-border", use: "버튼 외곽선·진행률 트랙 등 컨트롤 경계" },
+  { name: "--control-border", use: "슬라이더 트랙·달력의 오늘 표시 등 컨트롤 경계" },
   { name: "--border-danger", use: "오류 상태 입력의 경계와 포커스 링" },
   { name: "--focus", use: "키보드 포커스 링" },
 ] as const;
@@ -192,7 +192,7 @@ export function BorderRadiusDemos() {
                   {stepLabel(fieldBorderSteps.dark.base)} {formatDefault(fieldBorderSteps.dark.base, "dark")}
                 </TableCell>
                 <TableCell data-cell="current">{current.field}</TableCell>
-                <TableCell>입력 경계. 지정하지 않으면 바깥 배경에 맞춘 패키지 기본값을 사용합니다.</TableCell>
+                <TableCell>입력 경계. 지정하지 않으면 바깥 배경에 맞춘 패키지 기본값을 사용합니다. secondary 외곽선 버튼도 같은 기본값을 쓰며 --button-border로 따로 바꿉니다.</TableCell>
               </TableRow>
               <TableRow data-border-token="--control-radius">
                 <TableCell>

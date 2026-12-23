@@ -82,3 +82,14 @@ test('variant and color combinations stay readable side by side at 390px',{tag:'
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);
 });
+
+test('the reset button on the state comparison page matches the fields beside it',{tag:['@theme','@mobile']},async({page},testInfo)=>{
+  await page.goto('/index.html#/foundations/states?section=states-compare');
+  const controls=page.locator('#states-compare .site-compare-controls');
+  // #149: light Neutral 450 and dark Neutral 550, the default field boundary.
+  const boundary=testInfo.project.use.colorScheme==='dark'?'rgb(121, 121, 121)':'rgb(147, 147, 147)';
+  const reset=controls.getByRole('button',{name:'비교 초기화',exact:true});
+  await expect(reset).toHaveCSS('box-shadow',`${boundary} 0px 0px 0px 1px inset`);
+  await expect(controls.getByRole('combobox').first()).toHaveCSS('border-top-color',boundary);
+  await expect(controls.getByRole('textbox',{name:'레이블',exact:true})).toHaveCSS('border-top-color',boundary);
+});

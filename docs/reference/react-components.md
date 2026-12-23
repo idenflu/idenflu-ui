@@ -215,13 +215,13 @@
 | `--border` | `#CFCFCF` | `#4F4F4F` | 카드·패널의 구조 경계 |
 | `--border-subtle` | `#DCDCDC` | `#353535` | 약한 경계 |
 | `--border-disabled` | `#E8E8E8` | `#353535` | 비활성 컨트롤 경계 |
-| `--control-border` | `#B7B7B7` | `#6B6B6B` | 버튼 외곽선·진행률 트랙 등 컨트롤 경계 |
+| `--control-border` | `#B7B7B7` | `#6B6B6B` | 슬라이더 트랙·달력의 오늘 표시 등 컨트롤 경계 |
 | `--control-border-hover` | `#939393` | `#939393` | 컨트롤 경계 호버 |
 | `--primary` | `#1062D3` | `#7FABEE` | 링크·선택·주요 버튼 배경 |
 | `--focus` | `#1062D3` | `#7FABEE` | 키보드 포커스 |
 <!-- generated:style-colors:end -->
 
-`--border`는 카드·패널의 구조 경계, `--border-subtle`은 약한 경계입니다. 버튼 외곽선과 진행률·슬라이더 트랙은 더 선명한 `--control-border`를 사용하며 구조선과 독립적으로 조정합니다. 입력창 테두리는 필드 바깥 배경과 3:1 이상 대비되도록 따로 정합니다. 라이트의 흰 화면·기본 카드·팝업은 Neutral 450(`#939393`), 채움 카드나 DataGrid 필터 행처럼 `--surface` 위에 놓인 필드는 Neutral 500(`#888888`), 다크는 Neutral 550(`#797979`)이고 호버는 라이트 Neutral 600, 다크 Neutral 400입니다. 앱은 `--field-border`·`--field-border-hover`로 바꾸며 포커스·오류 표시는 유지합니다([필드 변수](../guides/consumer-guide.md#필드-변수)). 주요 버튼은 `--primary`로 채웁니다. 반전 영역은 `--surface-inverse` 배경에 `--text-on-color` 글자를 함께 사용합니다. 라이트에서는 캔버스와 기본 카드가 흰색을 공유하고, 다크에서는 배경 명도 차이로 영역을 구분합니다. 다크 `--surface`는 캔버스와 카드의 중간(`#232323`)이어서 카드 안의 회색 영역이 라이트처럼 구분됩니다(캔버스와 1.07:1, 카드와 1.08:1).
+`--border`는 카드·패널의 구조 경계, `--border-subtle`은 약한 경계입니다. 슬라이더 트랙과 달력의 오늘 표시는 더 선명한 `--control-border`를 사용하며 구조선과 독립적으로 조정합니다. 입력창과 secondary 외곽선 버튼의 테두리는 바깥 배경과 3:1 이상 대비되도록 따로 정합니다. 라이트의 흰 화면·기본 카드·팝업은 Neutral 450(`#939393`), 채움 카드나 DataGrid 필터 행처럼 `--surface` 위에 놓인 필드는 Neutral 500(`#888888`), 다크는 Neutral 550(`#797979`)이고 호버는 라이트 Neutral 600, 다크 Neutral 400입니다. secondary 외곽선 버튼은 호버해도 기본 테두리를 유지합니다. 앱은 입력창을 `--field-border`·`--field-border-hover`로, 버튼을 `--button-border`로 각각 바꾸며 포커스·오류 표시는 유지합니다([필드 변수](../guides/consumer-guide.md#필드-변수), [Button 변수](../guides/consumer-guide.md#button-변수)). 주요 버튼은 `--primary`로 채웁니다. 반전 영역은 `--surface-inverse` 배경에 `--text-on-color` 글자를 함께 사용합니다. 라이트에서는 캔버스와 기본 카드가 흰색을 공유하고, 다크에서는 배경 명도 차이로 영역을 구분합니다. 다크 `--surface`는 캔버스와 카드의 중간(`#232323`)이어서 카드 안의 회색 영역이 라이트처럼 구분됩니다(캔버스와 1.07:1, 카드와 1.08:1).
 
 키보드 포커스는 `--focus`로 표시합니다. `styles.css`는 라이트에서 Blue 500(`#1062D3`)을, 다크에서는 어두운 입력 배경과 3:1 이상 대비되도록 Blue 300(`#7FABEE`)을 사용합니다. 채움색이 포커스 링과 같을 수 있는 `Button`, 선택된 `Chip`, 달력의 선택일은 링 안쪽에 `--canvas` 색의 1px 선을 두어 링과 채움을 구분합니다. 오류 상태의 입력은 포커스 중에도 `--border-danger`로 표시합니다.
 

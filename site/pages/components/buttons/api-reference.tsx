@@ -67,8 +67,8 @@ const buttonTokens: readonly Row[] = [
   [
     "--button-border",
     "CSS 변수",
-    "--border-accent / --control-border / --border-danger",
-    "outline의 테두리입니다. 비활성은 --border-disabled를 유지합니다.",
+    "--border-accent / 입력창 기본 테두리 색 / --border-danger",
+    "outline의 테두리입니다. secondary는 같은 배경에 놓인 입력창의 기본 테두리와 같은 색이며, 이전 색이 필요하면 var(--control-border)를 지정하세요. 비활성은 --border-disabled를 유지합니다.",
   ],
   [
     "--button-tint-hover / --button-tint-pressed",

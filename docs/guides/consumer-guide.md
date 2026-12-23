@@ -212,7 +212,7 @@ Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜
 | `Progress`·`CircleProgress`·`SegmentedProgress` | 기본 색은 `info`이며, 브랜드 색이 필요할 때 `primary`를 지정합니다. |
 | 진행 표시의 남은 구간 | 라이트 Neutral 200(`#CFCFCF`), 다크 Neutral 700(`#4F4F4F`) |
 
-분할형에는 남은 칸의 수가 보이도록 각 빈 칸 안쪽에 1px 경계선을 추가했습니다. 남은 구간은 채운 구간과 3:1 이상 구분되도록 바꿨습니다. 기본 Info 채움과의 대비는 라이트 2.82:1에서 3.63:1, 다크 2.27:1에서 3.50:1로 올라갑니다. 채운 구간은 화면 배경과 라이트 5.66:1, 다크 7.19:1을 유지합니다. 버튼·슬라이더의 `--control-border`는 바뀌지 않습니다. 고대비 모드에서는 채운 구간을 시스템 `Highlight`로 칠하고, 남은 구간은 `Canvas` 배경에 `CanvasText` 테두리를 그립니다. 원형은 남은 구간을 `CanvasText` 선으로 표시합니다.
+분할형에는 남은 칸의 수가 보이도록 각 빈 칸 안쪽에 1px 경계선을 추가했습니다. 남은 구간은 채운 구간과 3:1 이상 구분되도록 바꿨습니다. 기본 Info 채움과의 대비는 라이트 2.82:1에서 3.63:1, 다크 2.27:1에서 3.50:1로 올라갑니다. 채운 구간은 화면 배경과 라이트 5.66:1, 다크 7.19:1을 유지합니다. 슬라이더의 `--control-border`는 바뀌지 않습니다. 고대비 모드에서는 채운 구간을 시스템 `Highlight`로 칠하고, 남은 구간은 `Canvas` 배경에 `CanvasText` 테두리를 그립니다. 원형은 남은 구간을 `CanvasText` 선으로 표시합니다.
 
 ```tsx
 // 진행 상태와 진행률
@@ -287,10 +287,19 @@ Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜
 | `--button-bg-hover` · `--button-bg-pressed` | `color`별 호버·눌림 채움색 | default의 호버·눌림 배경. 다크 테마 primary는 채움색을 밝게 섞은 값을 사용합니다. |
 | `--button-text` | default는 `--text-on-color`(secondary는 `--text`), outline·ghost는 `color`의 글자색 | 모든 variant의 레이블. 채움 버튼 안의 inverse `Spinner`도 레이블 색을 따릅니다. |
 | `--button-text-pressed` | `--button-text`, 없으면 `color`의 눌림 글자색 | 눌린 레이블 |
-| `--button-border` | `--border-accent` · `--control-border` · `--border-danger` | outline 테두리 |
+| `--button-border` | primary `--border-accent`, secondary 입력창 기본 테두리와 같은 색(라이트 `#939393`, 다크 `#797979`), danger `--border-danger` | outline 테두리 |
 | `--button-tint-hover` · `--button-tint-pressed` | `color`별 옅은 배경 | outline의 호버·눌림 배경. ghost는 72% 농도로 표시합니다. |
 
 `--button-bg`만 바꾸면 호버·눌림은 `color`의 기본값을 유지하므로 세 값을 함께 지정합니다. 상위 영역에 지정하면 영역 안의 모든 `color`와 `IconButton`에 적용되므로, 특정 버튼만 바꿀 때는 `className`에 지정합니다. 비활성 버튼은 변수와 관계없이 모든 variant의 레이블을 `--text-disabled`로 표시합니다. 배경은 default만 `--surface-disabled`이고 outline·ghost는 투명하며, 테두리는 outline만 `--border-disabled`로 표시합니다. `ButtonGroup` 안의 버튼은 그룹 배경을 사용하며 `--button-text`만 따릅니다.
+
+`<Button color="secondary" variant="outline">`의 기본 테두리는 같은 배경에 놓인 입력창과 같습니다. 라이트의 흰 화면은 Neutral 450(`#939393`), 채움 카드와 DataGrid 필터 행은 Neutral 500(`#888888`), 다크는 Neutral 550(`#797979`)입니다. 이전 기본값은 `--control-border`(라이트 `#B7B7B7`, 다크 `#6B6B6B`)였습니다. `--button-border`와 `--field-border`는 서로 영향을 주지 않으므로, 한쪽만 바꾸면 다른 쪽은 기본값을 유지합니다. 이전 테두리가 필요하거나 `--control-border`로 버튼 테두리를 바꾸던 앱은 해당 버튼에 다음과 같이 지정합니다.
+
+```css
+/* <Button color="secondary" variant="outline" className="quietButton"> */
+.quietButton {
+  --button-border: var(--control-border);
+}
+```
 
 ### 필드 변수
 
@@ -305,7 +314,7 @@ TextField·TextArea·NumberField, Select·SearchSelect·MultiSelect, 날짜·시
 | `--field-text` | `--text` | 입력값과 Select 선택값의 글자색 |
 | `--field-label-width` | `120px` | `labelPosition="left"`의 라벨 열 너비 |
 
-필드 테두리의 기본값은 버튼·슬라이더가 쓰는 `--control-border`, 진행 표시의 남은 구간 색과 별개입니다. 라이트의 채움 카드와 DataGrid 필터 행은 회색 배경에 맞춰 필드 테두리 색을 자동으로 조정합니다. 앱이 직접 만든 `--surface` 영역에 필드를 두면 그 영역에 `--field-border: var(--color-neutral-500)`을 지정합니다. 라이트 `#F5F5F5`에서 3.25:1, 다크 화면·카드에서 4.1:1 이상입니다. 이전 버전에서 `--control-border`로 입력 테두리를 바꿨다면 같은 값을 `--field-border`로 옮깁니다.
+필드 테두리의 기본값은 secondary 외곽선 버튼과 같고, 슬라이더가 쓰는 `--control-border`, 진행 표시의 남은 구간 색과 별개입니다. 라이트의 채움 카드와 DataGrid 필터 행은 회색 배경에 맞춰 필드 테두리 색을 자동으로 조정합니다. 앱이 직접 만든 `--surface` 영역에 필드를 두면 그 영역에 `--field-border: var(--color-neutral-500)`을 지정합니다. 같은 영역의 secondary 외곽선 버튼도 맞추려면 `--button-border`에 같은 값을 지정합니다. 라이트 `#F5F5F5`에서 3.25:1, 다크 화면·카드에서 4.1:1 이상입니다. 이전 버전에서 `--control-border`로 입력 테두리를 바꿨다면 같은 값을 `--field-border`로 옮깁니다.
 
 포커스하면 테두리 대신 `--focus` 링을 표시합니다. 오류는 `--border-danger`, 비활성은 `--surface-disabled`·`--border-disabled`·`--text-disabled`, 읽기 전용 값은 `--text-readonly`를 유지해 상태를 구분합니다. 앞뒤 내용이나 지우기·비밀번호 버튼이 있는 TextField는 입력을 감싼 그룹이 테두리와 배경을 그립니다. 필드 변수는 `className`이나 상위 영역에 지정합니다. 모든 필드의 `className`은 라벨·입력·문구를 감싼 바깥 요소에 붙습니다.
 
