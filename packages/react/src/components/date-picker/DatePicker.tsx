@@ -376,7 +376,14 @@ function DateWidget({
         setDraft(next);
         setError("");
       }}
-      onBlur={() => publish(draft, false, setErrorAfterPress)}
+      onBlur={(event) => {
+        // The other end of the range is still being edited, so only a valid pair counts.
+        const editing =
+          range && event.relatedTarget === (index ? startRef : endRef).current;
+        publish(draft, false, (problem) => {
+          if (!problem || !editing) setErrorAfterPress(problem);
+        });
+      }}
       onKeyDown={(event) => {
         if (event.key === "Enter" && !event.nativeEvent.isComposing) {
           event.preventDefault();
