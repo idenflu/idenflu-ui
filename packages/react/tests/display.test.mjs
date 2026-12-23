@@ -25,15 +25,23 @@ function fixture() {
   };
 }
 
-test('Avatar renders a span with md, square and primary defaults', async () => {
+test('Avatar renders a span with md, circle and primary defaults', async () => {
   const f = fixture();
   try {
     await f.render(h(Avatar, null, '김'));
     const avatar = f.container.firstElementChild;
     assert.equal(avatar.tagName, 'SPAN');
-    assert.equal(avatar.className, 'idsAvatar-root idsAvatar-md idsAvatar-square idsAvatar-primary');
+    const defaults = 'idsAvatar-root idsAvatar-md idsAvatar-circle idsAvatar-primary';
+    assert.equal(avatar.className, defaults);
     assert.equal(avatar.textContent, '김');
     assert.equal(avatar.hasAttribute('role'), false);
+    // An app that passes a missing value through gets the same look as an explicit circle.
+    for (const shape of [undefined, 'circle']) {
+      await f.render(h(Avatar, { shape }, '김'));
+      assert.equal(f.container.firstElementChild.className, defaults, String(shape));
+    }
+    await f.render(h(Avatar, { shape: 'square' }, '김'));
+    assert.equal(f.container.firstElementChild.className, 'idsAvatar-root idsAvatar-md idsAvatar-square idsAvatar-primary');
   } finally { await f.dispose(); }
 });
 
@@ -63,7 +71,7 @@ test('Avatar forwards the image role, accessible name and native props to the sp
     const avatar = f.container.querySelector('#owner');
     assert.equal(avatar.getAttribute('role'), 'img');
     assert.equal(avatar.getAttribute('aria-label'), '김민수');
-    assert.equal(avatar.className, 'idsAvatar-root idsAvatar-md idsAvatar-square idsAvatar-primary owner-avatar');
+    assert.equal(avatar.className, 'idsAvatar-root idsAvatar-md idsAvatar-circle idsAvatar-primary owner-avatar');
     assert.equal(avatar.title, '담당자');
     assert.equal(avatar.style.marginInlineEnd, '4px');
     assert.equal(avatar.dataset.user, '42');

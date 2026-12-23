@@ -83,8 +83,8 @@ test('inline copy examples in docs site pages typecheck against public package d
   assert.match(codeBlock[1],/code=\{"\{\\"targets\\"/);
   // An unknown prop such as the former Avatar variant fails the check.
   const avatar=entries.find(([source])=>source.startsWith('pages/components/avatar/'))[1];
-  assert.match(avatar,/<Avatar size="md" shape="circle"/);
-  assert.throws(()=>checkCompleteExamples({'avatar-variant':avatar.replace('shape="circle"','variant="circle"')}),/variant/);
+  assert.match(avatar,/<Avatar size="md" role="img"/);
+  assert.throws(()=>checkCompleteExamples({'avatar-variant':avatar.replace('size="md"','variant="circle"')}),/variant/);
 });
 
 test('inline example collection fails on substitutions it cannot resolve',async()=>{
@@ -96,7 +96,7 @@ test('inline example collection fails on substitutions it cannot resolve',async(
   }finally{await rm(folder,{recursive:true,force:true});}
 });
 
-test('copied Avatar example renders the circle shape',async()=>{
+test('copied Avatar example renders the default circle shape',async()=>{
   const [source,code]=Object.entries(inlineExamples).find(([key])=>key.startsWith('pages/components/avatar/'));
   const f=await mount(source,(await compile(source,code)).AvatarExample);try {
     const avatar=f.container.querySelector('[role="img"][aria-label="김민수"]');

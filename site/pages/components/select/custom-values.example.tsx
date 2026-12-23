@@ -22,7 +22,7 @@ export function CustomValuesExample() {
         presentation="inline"
         renderOption={(product, { selected }) => (
           <>
-            <Avatar size="sm" color="neutral" aria-hidden="true"><Icon name={product.iconName} /></Avatar>
+            <Avatar size="sm" shape="square" color="neutral" aria-hidden="true"><Icon name={product.iconName} /></Avatar>
             <Box as="span" flex="1">{product.label}</Box>
             <Text tabularNums weight={selected ? "semibold" : "regular"}>{product.description}</Text>
           </>

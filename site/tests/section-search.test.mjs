@@ -139,7 +139,7 @@ export function SamplePage() {
 
 test('current examples and migration instructions have separate search results', () => {
   assert.equal(address(found('Grid 너비에 따른 열 수')[0]), 'components/grid?section=grid-container-columns');
-  for (const [term, section] of [['GridItem', 'grid-migration'], ['BadgeAnchor', 'badge-compat'], ['상태 문구를 Badge에서 Chip으로 옮기기', 'chip-migration']]) {
+  for (const [term, section] of [['GridItem', 'grid-migration'], ['BadgeAnchor', 'badge-compat'], ['상태 문구를 Badge에서 Chip으로 옮기기', 'chip-migration'], ['Avatar의 사각형 모양 유지하기', 'avatar-shape-migration']]) {
     assert.equal(address(found(term)[0]), 'migration?section=' + section);
     assert.ok(found(term).every(result => result.item.route === 'migration'));
   }

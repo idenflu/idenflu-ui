@@ -38,6 +38,17 @@ export function ProjectSummary() {
   );
 }`;
 
+const avatarShape = `import { Avatar, Icon } from "@idenflu/idf-ui-react";
+import '@idenflu/idf-ui-react/styles.css';
+
+export function ProductAvatar() {
+  return (
+    <Avatar shape="square" color="neutral" role="img" aria-label="모니터">
+      <Icon name="monitor" />
+    </Avatar>
+  );
+}`;
+
 export function MigrationPage() {
   return (
     <>
@@ -98,6 +109,24 @@ export function MigrationPage() {
           <li>공통 래퍼의 <code>GridItemProps</code>는 <code>GridProps</code>로 바꾸고, import 목록에서 <code>GridItem</code>을 제거합니다.</li>
         </ul>
         <a href="#/components/grid?section=grid-container-columns-title">Grid 너비별 배치 예제 보기</a>
+      </Section>
+      <Section
+        id="avatar-shape-migration"
+        title="Avatar의 사각형 모양 유지하기"
+        description='shape의 기본값이 square에서 circle로 바뀝니다. shape를 생략하거나 undefined를 전달한 Avatar는 업데이트 후 원형으로 표시됩니다. 사각형을 유지하려면 shape="square"를 지정하세요.'
+      >
+        <h3 className="site-example-title">기존 코드</h3>
+        <CodeBlock language="tsx" aria-label="기존 Avatar 코드" code={`<Avatar>
+  <Icon name="monitor" />
+</Avatar>`} />
+        <h3 className="site-example-title">전환한 코드</h3>
+        <CodeBlock language="tsx" copy aria-label="Avatar 사각형 유지 코드" code={avatarShape} />
+        <ul className="site-stack">
+          <li>이전 버전도 <code>shape="square"</code>를 지원하므로 패키지를 업데이트하기 전에 먼저 지정할 수 있습니다.</li>
+          <li>이미 <code>shape</code>를 지정한 Avatar는 바뀌지 않습니다. 사용자 프로필처럼 원형으로 둘 Avatar에서는 <code>shape="circle"</code>을 생략해도 됩니다.</li>
+          <li>공통 래퍼가 <code>shape</code>를 그대로 전달한다면 래퍼의 기본값을 정하세요. <code>size</code>와 <code>color</code>의 기본값은 md와 primary를 유지합니다.</li>
+        </ul>
+        <a href="#/components/avatar?section=avatar-square-title">사각형 Avatar 예제 보기</a>
       </Section>
     </>
   );

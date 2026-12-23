@@ -4,7 +4,7 @@ import { cva } from "class-variance-authority";
 
 export interface AvatarProps extends React.HTMLAttributes<HTMLSpanElement> {
   size?: Size;
-  /** Corner shape. Defaults to square. */
+  /** Corner shape. Defaults to circle. */
   shape?: "square" | "circle";
   color?: "primary" | "neutral";
 }
@@ -32,7 +32,7 @@ export const Avatar = React.forwardRef<
   AvatarProps
 >(function Avatar({
   size = "md",
-  shape = "square",
+  shape = "circle",
   color = "primary",
   className,
   ...props

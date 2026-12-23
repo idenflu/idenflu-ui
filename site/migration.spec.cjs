@@ -29,6 +29,7 @@ test('Migration offers copy only for the current examples and links to live demo
     ['badge-compat', '<BadgeAnchor', '<Badge count={unread} max={99}>', 'badge-anchor'],
     ['chip-migration', '<Badge color=', '<Chip color="success">', 'chip-status'],
     ['grid-migration', '<GridItem', '<Grid size="full">', 'grid-container-columns'],
+    ['avatar-shape-migration', '<Avatar>', '<Avatar shape="square"', 'avatar-square'],
   ]) {
     await page.goto(base + 'migration?section=' + id + '-title');
     const section = page.locator('#' + id);
