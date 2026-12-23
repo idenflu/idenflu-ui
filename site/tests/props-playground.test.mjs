@@ -204,7 +204,7 @@ test('chart code writes only changed options and the data they read',()=>{
   assert.match(line({domain:'pair'}),/domain=\{\[0, 50\]\}/);
   assert.doesNotMatch(line({count:'1'}),/phone|mail|visit/,'only the shown series are copied');
   assert.match(line({dash:'dotted',marker:'square'}),/key: "web", label: "홈페이지", marker: "square", dash: "dotted"/);
-  assert.match(ProportionBar.code({...ProportionBar.defaults,color:'custom'}),/value: 91, marker: "circle", color: "#0d8a80"/);
+  assert.match(ProportionBar.code({...ProportionBar.defaults,color:'custom'}),/value: 91, marker: "circle", color: "#607890"/);
   // Options for one count of series are offered only with it.
   assert.deepEqual(LineChart.controls.filter(control=>control.belongsTo).map(({name,belongsTo})=>[name,belongsTo.values]),[['area',['1']],['emphasizedKey',['4']]]);
 });

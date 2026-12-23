@@ -16,6 +16,8 @@ const styleLines = (style: Record<string, string> | undefined, indent: string) =
 const reactImport = (style: object | undefined) => (style ? ["import type { CSSProperties } from 'react';"] : []);
 const changed = <Value,>(value: Value, initial: Value) => (value === initial ? undefined : value);
 const teal = "#0d8a80";
+/** Teal is close to the green of the second series, so charts with four series show this one. */
+const slate = "#607890";
 
 /* BarChart */
 
@@ -213,7 +215,7 @@ export const lineChartPlaygroundControls: readonly PlaygroundControl<LineChartVa
   },
   { name: "markers", options: [{ value: "auto" }, { value: "all" }, { value: "none" }] },
   { name: "legend", options: [{ value: "auto" }, { value: "top" }, { value: "none" }] },
-  { name: "color", label: "홈페이지의 color", options: [{ value: "default", label: "기본" }, { value: "custom", label: teal }] },
+  { name: "color", label: "홈페이지의 color", options: [{ value: "default", label: "기본" }, { value: "custom", label: slate }] },
   { name: "marker", label: "홈페이지의 marker", options: [{ value: "auto" }, { value: "circle" }, { value: "square" }, { value: "diamond" }, { value: "triangle" }] },
   { name: "dash", label: "홈페이지의 dash", options: [{ value: "auto" }, { value: "solid" }, { value: "dashed" }, { value: "dotted" }, { value: "dash-dot" }] },
   { name: "lineWidth", label: "--chart-line-width", options: [{ value: "1px" }, { value: "2px" }, { value: "3px" }] },
@@ -226,7 +228,7 @@ function lineChartProps(values: LineChartValues) {
   const domains = { zero: undefined, auto: "auto", pair: [0, 50] } as const;
   const series = lines.slice(0, Number(values.count)).map((item): LineChartSeries<Channel> => (item.key !== "web" ? item : {
     ...item,
-    color: values.color === "custom" ? teal : undefined,
+    color: values.color === "custom" ? slate : undefined,
     marker: values.marker === "auto" ? undefined : values.marker,
     dash: values.dash === "auto" ? undefined : values.dash,
   }));
@@ -368,12 +370,12 @@ export const proportionBarPlaygroundDefaults: ProportionBarValues = { size: "10"
 export const proportionBarPlaygroundControls: readonly PlaygroundControl<ProportionBarValues>[] = [
   { name: "size", label: "size (px)", options: [{ value: "6" }, { value: "10" }, { value: "20" }] },
   { name: "markers", options: [{ value: "auto" }, { value: "none" }] },
-  { name: "color", label: "홈페이지의 color", options: [{ value: "default", label: "기본" }, { value: "custom", label: teal }] },
+  { name: "color", label: "홈페이지의 color", options: [{ value: "default", label: "기본" }, { value: "custom", label: slate }] },
   { name: "radius", label: "--chart-bar-radius", options: [{ value: "0" }, { value: "2px" }, { value: "4px" }] },
 ];
 
 const proportionItems = (values: ProportionBarValues) =>
-  shares.map((item) => (item.id === "web" && values.color === "custom" ? { ...item, color: teal } : item));
+  shares.map((item) => (item.id === "web" && values.color === "custom" ? { ...item, color: slate } : item));
 const proportionBarProps = (values: ProportionBarValues) => ({
   size: values.size === "10" ? undefined : Number(values.size),
   markers: changed(values.markers, "auto"),
