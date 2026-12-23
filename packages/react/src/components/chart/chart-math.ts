@@ -1,0 +1,216 @@
+/** Geometry shared by the charts. Nothing here reads the DOM, so unit tests can import it. */
+export type ChartValue = number | null;
+
+export interface ChartScale {
+  min: number;
+  max: number;
+  ticks: number[];
+}
+
+/** Removes floating point noise such as 0.30000000000000004, and turns -0 into 0. */
+const clean = (value: number) => Number(value.toPrecision(12)) + 0;
+
+/** The smallest step of 1, 2 or 5 × 10ⁿ that needs at most four intervals. Counts never use a step below 1. */
+function tickStep(low: number, high: number, integer: boolean) {
+  const power = 10 ** Math.floor(Math.log10((high - low) / 4));
+  const step = [1, 2, 5, 10, 20].map((unit) => unit * power)
+    .find((unit) => stepsTo(high, unit) - stepsFrom(low, unit) <= 4) ?? 20 * power;
+  return integer ? Math.max(1, step) : step;
+}
+
+/** Whole steps at or below low, and at or above high, ignoring floating point noise. */
+const stepsFrom = (low: number, step: number) => Math.floor(low / step + 1e-9);
+const stepsTo = (high: number, step: number) => Math.ceil(high / step - 1e-9);
+
+/** Round ticks that cover low and high. A range of nothing keeps only the baseline. */
+export function niceScale(low: number, high: number, integer: boolean): ChartScale {
+  if (!(high > low)) return { min: 0, max: 1, ticks: [0] };
+  const step = tickStep(low, high, integer);
+  const first = stepsFrom(low, step), last = stepsTo(high, step);
+  const ticks = Array.from({ length: last - first + 1 }, (_, index) => clean((first + index) * step));
+  return { min: ticks[0], max: ticks[ticks.length - 1], ticks };
+}
+
+/** Keeps the ends the app asked for and adds the round ticks between them. */
+export function exactScale(low: number, high: number, integer: boolean): ChartScale {
+  const step = tickStep(low, high, integer);
+  const ticks = [low];
+  for (let index = Math.ceil(low / step); index * step < high; index++) {
+    const tick = clean(index * step);
+    if (tick - low >= step / 2 && high - tick >= step / 2) ticks.push(tick);
+  }
+  return { min: low, max: high, ticks: [...ticks, high] };
+}
+
+/** The range of the data for an axis that may start above zero. Equal values get room on both sides. */
+export function dataScale(values: readonly number[]): ChartScale {
+  const low = Math.min(...values), high = Math.max(...values), integer = values.every(Number.isInteger);
+  if (high > low) return niceScale(low, high, integer);
+  const room = integer ? 1 : Math.abs(low) * 0.1 || 1;
+  return niceScale(low >= 0 ? Math.max(0, low - room) : low - room, high + room, integer);
+}
+
+/** Moves line-end labels apart without changing their order. The lines keep their real positions. */
+export function spreadLabels(targets: readonly number[], gap: number, bottom: number): number[] {
+  const order = targets.map((_, index) => index).sort((a, b) => targets[a] - targets[b] || a - b);
+  const places = [...targets];
+  for (let i = 1; i < order.length; i++) places[order[i]] = Math.max(places[order[i]], places[order[i - 1]] + gap);
+  let limit = bottom;
+  for (let i = order.length - 1; i >= 0; i--) {
+    places[order[i]] = Math.min(places[order[i]], limit);
+    limit = places[order[i]] - gap;
+  }
+  return places;
+}
+
+/** Consecutive indexes with data. null ends a run, 0 stays an observed value. */
+export function runs(values: readonly ChartValue[]): number[][] {
+  const result: number[][] = [];
+  values.forEach((value, index) => {
+    if (value === null) return;
+    const last = result[result.length - 1];
+    if (last && last[last.length - 1] === index - 1) last.push(index);
+    else result.push([index]);
+  });
+  return result;
+}
+
+/** Points that keep a marker on every line: both ends of each run and the points around a crossing. */
+export function markedPoints(series: readonly (readonly ChartValue[])[]): Set<number>[] {
+  const marked = series.map((values) => new Set(runs(values).flatMap((run) => [run[0], run[run.length - 1]])));
+  for (let a = 0; a < series.length; a++) {
+    for (let b = a + 1; b < series.length; b++) {
+      // The last point where the two lines were apart, and which one was higher.
+      let before: { index: number; sign: number } | null = null;
+      series[a].forEach((value, index) => {
+        const other = series[b][index];
+        if (value === null || other === null) { before = null; return; }
+        const sign = Math.sign(value - other);
+        if (!sign) return;
+        if (before && before.sign !== sign) {
+          for (let point = before.index; point <= index; point++) { marked[a].add(point); marked[b].add(point); }
+        }
+        before = { index, sign };
+      });
+    }
+  }
+  return marked;
+}
+
+/** Share of the total per value. A total of zero has no share, which differs from 0%. */
+export function shares(values: readonly number[]): ChartValue[] {
+  const total = values.reduce((sum, value) => sum + value, 0);
+  return values.map((value) => (total > 0 ? value / total : null));
+}
+
+/**
+ * A slightly generous width of a label. Labels are dropped or wrapped by this estimate,
+ * so it must not be smaller than the drawn text.
+ */
+export function textWidth(text: string, em: number) {
+  let width = 0;
+  for (const char of text) width += char >= "\u1100" ? 0.98 : /[A-Z%&@]/.test(char) ? 0.8 : 0.62;
+  return width * em;
+}
+
+const ellipsis = "…";
+
+/** Up to two lines inside max. Breaks between words first and shortens what is still too long. */
+export function wrapLabel(text: string, max: number, em: number): string[] {
+  if (textWidth(text, em) <= max) return [text];
+  const cut = (value: string) => {
+    if (textWidth(value, em) <= max) return value;
+    let kept = "";
+    for (const char of value) {
+      if (textWidth(kept + char + ellipsis, em) > max) break;
+      kept += char;
+    }
+    return kept.trimEnd() + ellipsis;
+  };
+  const words = text.split(" ");
+  let first = "";
+  while (words.length && textWidth(first ? `${first} ${words[0]}` : words[0], em) <= max) {
+    first = first ? `${first} ${words.shift()}` : words.shift()!;
+  }
+  return first ? [first, cut(words.join(" "))] : [cut(text)];
+}
+
+export interface AxisLabel {
+  index: number;
+  text: string;
+  x: number;
+}
+
+/**
+ * Names under a horizontal category axis. Short names are used while all of them fit;
+ * otherwise every nth full name is kept, so a lone "3주" never loses its month.
+ */
+export function axisLabels({ short, full, center, width, em }: {
+  short: readonly string[];
+  full: readonly string[];
+  center: (index: number) => number;
+  width: number;
+  em: number;
+}): AxisLabel[] {
+  const place = (text: string, index: number): AxisLabel => {
+    // The first and last names stay inside the chart even when they are wider than their slot.
+    const half = Math.min(width, textWidth(text, em)) / 2;
+    return { index, text, x: Math.min(width - half, Math.max(half, center(index))) };
+  };
+  const fit = (labels: readonly AxisLabel[]) => labels.every((label, index) => !index ||
+    label.x - labels[index - 1].x >= (textWidth(label.text, em) + textWidth(labels[index - 1].text, em)) / 2 + em * 0.4);
+  const all = short.map(place);
+  if (fit(all)) return all;
+  for (let every = 2; every < full.length; every++) {
+    const some = full.map(place).filter((_, index) => index % every === 0);
+    if (!fit(some)) continue;
+    const last = place(full[full.length - 1], full.length - 1);
+    return some[some.length - 1].index !== last.index && fit([...some, last]) ? [...some, last] : some;
+  }
+  return [place(full[0], 0)];
+}
+
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** The first place that touches nothing already drawn, or null when every place is taken. */
+export function freePlace(places: readonly Rect[], taken: readonly Rect[]): Rect | null {
+  return places.find((place) => taken.every((other) =>
+    place.x + place.width <= other.x || other.x + other.width <= place.x ||
+    place.y + place.height <= other.y || other.y + other.height <= place.y)) ?? null;
+}
+
+export const slotCount = 4;
+
+/**
+ * The color, marker and line pattern slot of each series by key. A known key keeps its slot
+ * when other series are removed or reordered. `fixed` slots come from an explicit marker.
+ */
+export function assignSlots(
+  known: Readonly<Record<string, number>>,
+  items: readonly { key: string; fixed?: number }[],
+): Readonly<Record<string, number>> {
+  const next: Record<string, number> = { ...known };
+  const fixed = new Set(items.flatMap((item) => item.fixed ?? []));
+  let changed = false;
+  const slots = Array.from({ length: slotCount }, (_, index) => index);
+  items.forEach((item, position) => {
+    if (item.fixed !== undefined) {
+      if (next[item.key] !== item.fixed) { next[item.key] = item.fixed; changed = true; }
+      return;
+    }
+    const current = next[item.key];
+    if (current !== undefined && !fixed.has(current)) return;
+    const listed = items.map((other) => (other.key === item.key ? undefined : next[other.key]));
+    const remembered = Object.entries(next).map(([key, slot]) => (key === item.key ? undefined : slot));
+    const slot = slots.find((index) => !fixed.has(index) && !remembered.includes(index))
+      ?? slots.find((index) => !fixed.has(index) && !listed.includes(index))
+      ?? position % slotCount;
+    if (slot !== current) { next[item.key] = slot; changed = true; }
+  });
+  return changed ? next : known;
+}

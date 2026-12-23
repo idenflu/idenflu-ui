@@ -322,6 +322,26 @@ export interface DataStateMessages {
   refresh: string;
 }
 
+/** BarChart, LineChart, Sparkline and ProportionBar text. */
+export interface ChartMessages {
+  /** Accessible name of the plot from the chart label. */
+  plot: (label: string) => string;
+  /** Read for the item in focus before one is chosen. */
+  firstItem: (item: string) => string;
+  lastItem: (item: string) => string;
+  /** A category without data, unlike 0. */
+  noValue: string;
+  noData: string;
+  noTrend: string;
+  incomplete: string;
+  /** Legend entry of the hatching when the axis has no room for `incomplete`. */
+  incompleteHint: string;
+  /** Description of the reference line. */
+  reference: (label: string, value: string) => string;
+  zeroTotal: string;
+  invalidShare: string;
+}
+
 export interface LocaleMessages {
   datePicker: DatePickerMessages;
   timePicker: TimePickerMessages;
@@ -340,6 +360,7 @@ export interface LocaleMessages {
   slides: SlidesMessages;
   dataGrid: DataGridMessages;
   dataState: DataStateMessages;
+  chart: ChartMessages;
 }
 
 /** Any subset of messages. Missing entries keep the inherited or built-in value. */
@@ -625,6 +646,19 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     clearSearch: "검색 초기화",
     refresh: "새로고침",
   },
+  chart: {
+    plot: (label) => `${label}, 확인할 항목`,
+    firstItem: (item) => `첫 항목 ${item}`,
+    lastItem: (item) => `마지막 항목 ${item}`,
+    noValue: "없음",
+    noData: "표시할 데이터가 없습니다.",
+    noTrend: "추이 없음",
+    incomplete: "집계 중",
+    incompleteHint: "빗금은 집계 중",
+    reference: (label, value) => `기준선 ${label}, 값 ${value}`,
+    zeroTotal: "합계가 0이라 비중을 표시할 수 없습니다.",
+    invalidShare: "비중을 계산할 수 없는 값이 있습니다.",
+  },
 };
 
 export const englishMessages: BuiltInMessages<LanguageMessages> = {
@@ -883,5 +917,18 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     load: "Load list",
     clearSearch: "Clear search",
     refresh: "Refresh",
+  },
+  chart: {
+    plot: (label) => `${label}, item to read`,
+    firstItem: (item) => `First item ${item}`,
+    lastItem: (item) => `Last item ${item}`,
+    noValue: "No data",
+    noData: "No data to show.",
+    noTrend: "No trend",
+    incomplete: "In progress",
+    incompleteHint: "Hatched bars are in progress",
+    reference: (label, value) => `Reference line ${label}, value ${value}`,
+    zeroTotal: "The total is 0, so there are no shares to show.",
+    invalidShare: "Some values cannot be shown as shares.",
   },
 };

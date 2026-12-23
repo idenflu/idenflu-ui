@@ -1,0 +1,361 @@
+import * as React from "react";
+import { cva } from "class-variance-authority";
+import { axisLabels, freePlace, niceScale, textWidth, wrapLabel, type ChartValue, type Rect } from "./chart-math";
+import { ChartGuides, ChartPlot, LegendValue, seriesColor, useChartData, useWidth } from "./chart-parts";
+import type { ChartBaseProps } from "./chart-types";
+
+export interface BarChartSeries<Key extends string = string> {
+  /** Property of each row that holds the value. null means no data, unlike 0. */
+  key: Key;
+  label: string;
+  /** muted is the quantity the emphasized series is compared with. */
+  tone?: "emphasis" | "muted";
+  /** Any CSS color instead of the tone color. */
+  color?: string;
+}
+
+export interface BarChartProps<T> extends ChartBaseProps<T> {
+  series: readonly BarChartSeries<Extract<keyof T, string>>[];
+  /** Direction the bars grow. horizontal suits long names and rankings. */
+  orientation?: "vertical" | "horizontal";
+  /** Stacks parts that add up to one total. */
+  stacked?: boolean;
+  /** Draws a 1px outline and lightens the muted fill. */
+  bordered?: boolean;
+  /** Widest bar in pixels. */
+  maxBarSize?: number;
+  /** auto leaves out numbers that would touch. */
+  valueLabels?: "auto" | "none";
+  legend?: "auto" | "none";
+  /** Category values that are still being counted. */
+  incompleteKeys?: readonly string[];
+}
+
+const barChart = cva("idsChart-root idsBarChart-root", {
+  variants: { bordered: { true: "idsBarChart-bordered", false: null } },
+});
+
+/** Length added past the baseline, where the bar's own frame cuts it off with its corners. */
+const beyond = 200;
+
+interface Bar {
+  series: number;
+  /** Values the bar spans, from the baseline side to its end. */
+  from: number;
+  to: number;
+  /** Space left before the next part of a stack. */
+  gap: boolean;
+  /** Only the end of a stack takes the corner radius. */
+  outer: boolean;
+}
+
+/** Bars of one category from the baseline out. A stack keeps gains and losses on their own side. */
+function barsOf(values: readonly ChartValue[], stacked: boolean): Bar[] {
+  if (!stacked) return values.flatMap((value, series) => (value ? [{ series, from: 0, to: value, gap: false, outer: true }] : []));
+  const ends = { up: 0, down: 0 };
+  const bars = values.flatMap((value, series): Bar[] => {
+    if (!value) return [];
+    const side = value > 0 ? "up" : "down", from = ends[side];
+    ends[side] += value;
+    return [{ series, from, to: ends[side], gap: true, outer: false }];
+  });
+  for (const end of [ends.up, ends.down]) {
+    const last = bars.find((bar) => bar.to === end);
+    if (last) { last.gap = false; last.outer = true; }
+  }
+  return bars;
+}
+
+/** Compares quantities per category from a common zero. The ref points to the chart root. */
+export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartProps<T>, ref: React.ForwardedRef<HTMLDivElement>) {
+  const {
+    label, data, categoryKey, series, orientation = "vertical", stacked = false, bordered = false, maxBarSize,
+    valueLabels = "auto", legend = "auto", grid = true, referenceLine, incompleteKeys, height, className, classNames,
+    // Read by useChartData. Listed here so they stay off the root element.
+    formatCategory, formatCategoryTick, formatCategoryDetail, formatValue, formatTick: _formatTick, value, defaultValue, onValueChange,
+    "aria-describedby": describedBy, ...rest
+  } = props;
+  const chart = useChartData("BarChart", props, series.map((item) => item.key));
+  const { text, ids, names, ticks, details, values, formatTick, formatFull, title, selection } = chart;
+  const [plotRef, width] = useWidth();
+  const [rulerRef, measured] = useWidth();
+  const id = React.useId();
+  // Server markup has no measured text, so it reserves the height of a 12px caption.
+  const em = measured || 12;
+  const count = data.length, across = orientation === "horizontal";
+  const root = { ...rest, ref, className: barChart({ bordered, className }) };
+  if (!count || !series.length) {
+    return <div {...root}><p className="idsChart-empty" style={{ minHeight: height ?? 150 }}>{text.noData}</p></div>;
+  }
+
+  const rows = data.map((_, index) => series.map((_, item) => values[item][index]));
+  const bars = rows.map((row) => barsOf(row, stacked));
+  const reference = referenceLine && Number.isFinite(referenceLine.value) ? referenceLine : null;
+  const drawn = [0, ...bars.flat().map((bar) => bar.to), ...(reference ? [reference.value] : [])];
+  const observed = values.flat().filter((item): item is number => item !== null);
+  const scale = niceScale(Math.min(...drawn), Math.max(...drawn), [...observed, ...drawn].every(Number.isInteger));
+  const negative = scale.min < 0;
+  const incomplete = (index: number) => !!incompleteKeys?.includes(ids[index]);
+  const anyIncomplete = ids.some((_, index) => incomplete(index));
+
+  const lanes = stacked ? 1 : series.length;
+  const numbers = values.map((list) => list.map((item) => (item === null ? text.noValue : formatTick(item))));
+  const longest = Math.max(...numbers.flat().map((item) => textWidth(item, em)));
+  const showNumbers = valueLabels === "auto";
+
+  // Space around the plot, then the band of each category and the bars inside it.
+  const nameWidth = across ? Math.min(width * 0.4, Math.max(...ticks.map((tick) => textWidth(tick, em)))) : 0;
+  const numberSpace = across && showNumbers ? longest + 0.8 * em : 0;
+  const left = across
+    ? nameWidth + 0.8 * em + (negative ? numberSpace : 0)
+    : (Math.max(...scale.ticks.map((tick) => textWidth(formatTick(tick), em))) + 0.9 * em);
+  const right = width - (across ? Math.max(numberSpace, 1.6 * em) : 4);
+  const top = across && !reference ? 0.4 * em : 1.7 * em;
+  const thickness = maxBarSize ?? (lanes === 1 ? 20 : 14);
+  const rowSize = lanes * thickness + (lanes - 1) * 2 + 14;
+  const plotHeight = height ?? (across ? count * rowSize : 150);
+  const base = top + plotHeight;
+  const step = across ? plotHeight / count : Math.max(0, right - left) / count;
+  const outerGap = Math.min(across ? 14 : 12, step * 0.35);
+  const innerGap = lanes === 1 ? 0 : across ? 2 : step >= 24 ? 4 : step >= 10 ? 1 : 0.5;
+  const limit = maxBarSize ?? (across ? thickness : stacked ? 40 : Math.min(40, Math.max(28, longest)));
+  const room = stacked && !across ? step * 0.45 : (step - outerGap - (lanes - 1) * innerGap) / lanes;
+  const bar = Math.max(1, Math.min(limit, room));
+  const fits = showNumbers && (across ? bar + innerGap >= 1.15 * em : longest <= Math.max(bar + 3, bar + innerGap - 1));
+
+  const position = (number: number) => {
+    const part = (number - scale.min) / (scale.max - scale.min);
+    return across ? left + part * (right - left) : base - part * plotHeight;
+  };
+  const center = (index: number) => (across ? top : left) + (index + 0.5) * step;
+  const lane = (index: number, item: number) =>
+    center(index) + (stacked ? -bar / 2 : (item - lanes / 2) * (bar + innerGap) + innerGap / 2);
+  const frame = (index: number, { series: item, from, to, gap }: Bar): Rect => {
+    const start = Math.min(position(from), position(to)), full = Math.abs(position(to) - position(from));
+    // The gap comes out of the part nearer the baseline, so a small part on top keeps its real size.
+    const cut = gap && full > 2 ? 1 : 0, size = Math.max(0.5, full - cut);
+    return across
+      ? { x: start + (to < from ? cut : 0), y: lane(index, item), width: size, height: bar }
+      : { x: lane(index, item), y: start + (to > from ? cut : 0), width: bar, height: size };
+  };
+
+  // Axis names. The state of an unfinished item joins its name when every name still fits.
+  const note = (name: string, index: number) => (incomplete(index) ? `${name} · ${text.incomplete}` : name);
+  const axis = { full: names, center, width, em };
+  const noted = across ? null : axisLabels({ ...axis, short: ticks.map(note) });
+  const noteOnAxis = !!noted && noted.length === count && noted.every((item) => item.text === note(ticks[item.index], item.index));
+  const labels = across ? null : noteOnAxis ? noted! : axisLabels({ ...axis, short: ticks });
+  const detailLabels = details && labels?.length === count ? axisLabels({ ...axis, short: details, full: details }) : null;
+  const showDetails = !!detailLabels && detailLabels.length === count;
+  const nameEvery = across ? Math.max(1, Math.ceil((1.5 * em) / step)) : 1;
+  const nameLine = negative && !across ? 2.5 : 1.6;
+  const total = base + (nameLine + 0.4 + (showDetails ? 1.35 : 0)) * em;
+  const shownTicks = across && scale.ticks.some((tick, index) => index > 0 &&
+    position(tick) - position(scale.ticks[index - 1]) < (textWidth(formatTick(tick), em) + textWidth(formatTick(scale.ticks[index - 1]), em)) / 2 + 0.5 * em);
+
+  // Numbers sit at the end of each bar. A stack writes its inner parts inside and the last one at the end.
+  const written = rows.flatMap((row, index) => {
+    if (!fits) return [];
+    return row.flatMap((item, column) => {
+      const own = bars[index].find((entry) => entry.series === column);
+      const inside = stacked && column < series.length - 1;
+      if (inside) {
+        if (!own) return [];
+        const box = frame(index, own);
+        const roomy = across ? box.width >= textWidth(numbers[column][index], em) + 8 : box.height > 1.6 * em && longest <= bar + 3;
+        return roomy ? [{ index, column, inside, down: false, x: box.x + box.width / 2, y: box.y + box.height / 2 }] : [];
+      }
+      if (row.every((other) => other === null)) {
+        return column === series.length - 1 ? [{ index, column, inside: false, down: false, x: across ? position(0) : center(index), y: across ? center(index) : position(0) }] : [];
+      }
+      const down = (item ?? 0) < 0;
+      const end = stacked
+        ? (own ? own.to : Math.max(0, ...bars[index].map((entry) => entry.to)))
+        : item ?? 0;
+      const middle = lane(index, column) + bar / 2;
+      return [{ index, column, inside: false, down, x: across ? position(end) : middle, y: across ? middle : position(end) }];
+    });
+  });
+
+  const referenceAt = reference ? Math.round(position(reference.value)) + 0.5 : 0;
+  const referenceWidth = reference ? textWidth(reference.label, em) : 0;
+  let referencePlace: Rect | null = null;
+  if (reference && width > 0) {
+    const size = { width: referenceWidth, height: 1.3 * em };
+    if (across) {
+      referencePlace = { x: Math.min(width - referenceWidth, Math.max(0, referenceAt - referenceWidth / 2)), y: 0, ...size };
+    } else {
+      const taken = [
+        ...bars.flatMap((list, index) => list.map((entry) => frame(index, entry))),
+        ...written.map((item) => ({ x: item.x - longest / 2, y: item.y + (item.down ? 0 : -1.5 * em), width: longest, height: 1.5 * em })),
+      ];
+      const starts = [left + 4, right - referenceWidth, ...ids.map((_, index) => center(index) - step / 2 - referenceWidth / 2)]
+        .filter((x) => x >= left && x + referenceWidth <= right);
+      referencePlace = freePlace([-1.5 * em, 0.2 * em].flatMap((shift) =>
+        starts.map((x) => ({ x, y: referenceAt + shift, ...size }))).filter((place) => place.y >= 0), taken);
+      if (!referencePlace && legend === "none") referencePlace = { x: left + 4, y: Math.max(0, referenceAt - 1.5 * em), ...size };
+    }
+  }
+
+  const active = selection.index;
+  const describe = (index: number) => [
+    ...(incomplete(index) ? [text.incomplete] : []),
+    ...series.map((item, column) => `${item.label} ${formatFull(values[column][index])}`),
+  ].join(", ");
+  const tone = (item: BarChartSeries) => item.tone ?? "emphasis";
+  const hatch = (column: number) => `${id.replace(/[^\w-]/g, "")}-hatch-${column}`;
+  const thin = width > 0 && bar < 4;
+  const showHint = anyIncomplete && !noteOnAxis;
+  const referenceId = `${id}-reference`;
+
+  return (
+    <div {...root}>
+      {(legend === "auto" || showHint) && (
+        <div className={classNames?.legend ? `idsChart-legend ${classNames.legend}` : "idsChart-legend"}>
+          {legend === "auto" && series.map((item, column) => (
+            <span className="idsChart-key" key={item.key}>
+              <svg className="idsChart-svg idsChart-mark" width="10" height="10" aria-hidden="true">
+                <BarShape tone={tone(item)} color={item.color} x={0} y={0} width={10} height={10} thin={thin} />
+              </svg>
+              {item.label}
+              <LegendValue sizes={values[column].map(formatFull)}>{active === null ? undefined : formatFull(values[column][active])}</LegendValue>
+            </span>
+          ))}
+          {legend === "auto" && reference && !referencePlace && width > 0 && (
+            <span className="idsChart-key">
+              <svg className="idsChart-svg idsChart-mark" width="12" height="10" aria-hidden="true"><line className="idsChart-reference" x1={0} x2={12} y1={5} y2={5} /></svg>
+              {reference.label}
+            </span>
+          )}
+          {showHint && <span className="idsChart-key">{text.incompleteHint}</span>}
+          {legend === "auto" && (
+            <span className="idsChart-item"><LegendValue sizes={ids.map((_, index) => title(index))}>{active === null ? undefined : title(active)}</LegendValue></span>
+          )}
+        </div>
+      )}
+      <span className="idsChart-measure" aria-hidden="true"><span ref={rulerRef} className="idsChart-ruler" /></span>
+      {reference && <span id={referenceId} hidden>{text.reference(reference.label, formatFull(reference.value))}</span>}
+      <ChartPlot
+        ref={plotRef}
+        className={classNames?.plot}
+        describedBy={[describedBy, reference && referenceId].filter(Boolean).join(" ") || undefined}
+        itemAt={(at) => Math.floor((at - (across ? top : left)) / (step || 1))}
+        vertical={across}
+        height={total}
+        {...{ label, chart, describe, width }}
+      >
+        {anyIncomplete && (
+          <defs>
+            {series.map((item, column) => (
+              <pattern key={item.key} id={hatch(column)} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect className="idsBarChart-hatchGround" width="6" height="6" />
+                <rect className="idsBarChart-hatchLine" data-tone={tone(item)} style={seriesColor(item.color)} width="2.6" height="6" />
+              </pattern>
+            ))}
+          </defs>
+        )}
+        {active !== null && (across
+          ? <rect className="idsChart-band" x={1} width={Math.max(0, width - 2)} y={center(active) - step / 2 + 1} height={Math.max(0, step - 2)} />
+          : <rect className="idsChart-band" x={center(active) - step / 2 + 1} width={Math.max(0, step - 2)} y={1} height={Math.max(0, base - 1)} />)}
+        <ChartGuides
+          across={!across}
+          from={across ? top : left}
+          to={across ? base : right}
+          format={formatTick}
+          hidden={shownTicks ? (index) => index > 0 && index < scale.ticks.length - 1 && scale.ticks[index] !== 0 : undefined}
+          {...{ scale, grid, position }}
+        />
+        {bars.map((list, index) => list.map((entry) => {
+          const item = series[entry.series];
+          return (
+            <BarShape
+              key={`${ids[index]}-${item.key}`}
+              tone={tone(item)}
+              color={item.color}
+              series={item.key}
+              fill={incomplete(index) ? `url(#${hatch(entry.series)})` : undefined}
+              end={!entry.outer ? undefined : across ? (entry.to < 0 ? "left" : "right") : entry.to < 0 ? "bottom" : "top"}
+              thin={thin}
+              {...frame(index, entry)}
+            />
+          );
+        }))}
+        {reference && <line className="idsChart-reference" {...(across ? { x1: referenceAt, x2: referenceAt, y1: top - 2, y2: base } : { x1: left, x2: right, y1: referenceAt, y2: referenceAt })} />}
+        {written.map(({ index, column, inside, down, x, y }) => {
+          const none = values[column][index] === null;
+          return (
+            <text
+              key={`${ids[index]}-${column}`}
+              className={inside ? "idsBarChart-inside" : none ? "idsChart-axis" : "idsChart-value"}
+              data-tone={tone(series[column])}
+              x={x}
+              y={y}
+              dx={across && !inside ? (down ? "-0.4em" : "0.4em") : undefined}
+              dy={inside || across ? "0.35em" : down ? "1.15em" : "-0.5em"}
+              textAnchor={inside || !across ? "middle" : down ? "end" : "start"}
+            >
+              {numbers[column][index]}
+            </text>
+          );
+        })}
+        {reference && referencePlace && (
+          <text className="idsChart-referenceLabel" x={referencePlace.x} y={referencePlace.y + 1.05 * em}>{reference.label}</text>
+        )}
+        {labels?.map(({ index, text: name, x }) => (
+          <text key={index} className="idsChart-axis" data-active={index === active || undefined} x={x} y={base} dy={`${nameLine}em`} textAnchor="middle">{name}</text>
+        ))}
+        {showDetails && detailLabels!.map(({ index, text: name, x }) => (
+          <text key={index} className="idsChart-detail" x={x} y={base} dy={`${nameLine + 1.35}em`} textAnchor="middle">{name}</text>
+        ))}
+        {across && ticks.map((tick, index) => {
+          if (index % nameEvery) return null;
+          const lines = step >= 2.6 * em ? wrapLabel(tick, nameWidth, em) : wrapLabel(tick, nameWidth, em).slice(0, 1);
+          return (
+            <text key={ids[index]} className="idsChart-axis" data-active={index === active || undefined} x={nameWidth} y={center(index)} textAnchor="end">
+              {lines.map((line, row) => <tspan key={row} x={nameWidth} dy={row ? "1.2em" : `${0.35 - (lines.length - 1) * 0.6}em`}>{line}</tspan>)}
+            </text>
+          );
+        })}
+      </ChartPlot>
+    </div>
+  );
+  // forwardRef drops type parameters, so the cast keeps BarChart generic over its row type.
+}) as unknown as <T>(props: BarChartProps<T> & React.RefAttributes<HTMLDivElement>) => React.ReactElement | null;
+
+function BarShape({ tone, color, series, fill, end, thin, ...box }: Rect & {
+  tone: "emphasis" | "muted";
+  color?: string;
+  series?: string;
+  fill?: string;
+  /** Side of the value. The bar keeps going past the opposite side, so only the value side is rounded. */
+  end?: "top" | "bottom" | "left" | "right";
+  /** Too thin for an outline. */
+  thin?: boolean;
+}) {
+  const { width, height } = box;
+  const inset = 0.5;
+  const past = (on: "top" | "bottom" | "left" | "right") => (end === on ? beyond : 0);
+  // The frame is a nested svg, which clips. It keeps the corner radius in CSS, so a theme can change it.
+  const shape = (pad: number, w: number, h: number) => ({
+    x: pad - past("right"), y: pad - past("bottom"), width: w + past("left") + past("right"), height: h + past("top") + past("bottom"),
+  });
+  const edge = end === "top" ? { x1: 0, x2: width, y1: height - inset, y2: height - inset }
+    : end === "bottom" ? { x1: 0, x2: width, y1: inset, y2: inset }
+    : end === "left" ? { x1: width - inset, x2: width - inset, y1: 0, y2: height }
+    : { x1: inset, x2: inset, y1: 0, y2: height };
+  return (
+    <svg
+      {...box}
+      className="idsBarChart-bar"
+      data-tone={tone}
+      data-series={series}
+      data-incomplete={fill ? "" : undefined}
+      data-thin={thin || undefined}
+      style={seriesColor(color)}
+    >
+      <rect className="idsBarChart-fill" data-end={end} style={fill ? { fill } : undefined} {...shape(0, width, height)} />
+      <rect className="idsBarChart-outline" data-end={end} {...shape(inset, Math.max(0, width - 2 * inset), Math.max(0, height - 2 * inset))} />
+      {end && <line className="idsBarChart-outline" {...edge} />}
+    </svg>
+  );
+}

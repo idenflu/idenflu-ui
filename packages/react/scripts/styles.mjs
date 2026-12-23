@@ -62,4 +62,5 @@ export const componentStyles = [
   "src/components/divider/divider.css",
   "src/components/code-block/code-block.css",
   "src/components/grid/grid.css",
+  "src/components/chart/chart.css",
 ];

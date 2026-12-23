@@ -353,9 +353,46 @@ Button·필드와 같이 패키지는 아래 변수를 선언하지 않고 기�
 }
 ```
 
+### 차트 색상과 모양
+
+`BarChart`, `LineChart`, `Sparkline`, `ProportionBar`는 개발 중이며 기본값이 바뀔 수 있습니다. 패키지는 아래 변수를 선언하지 않고 기본값과 함께 읽기만 합니다. 차트의 `className`이나 `style`에 지정하면 그 차트에, 상위 영역에 지정하면 영역 안의 모든 차트에 적용됩니다. 계열에 직접 지정한 `color`, 가장 가까운 영역의 변수, 기본값 순으로 적용합니다.
+
+| 변수 | 기본값 | 적용 대상 |
+| --- | --- | --- |
+| `--chart-bar-emphasis` | `--primary` | `BarChart`에서 강조하는 계열의 막대 |
+| `--chart-bar-muted` | 라이트 `#939393`, 다크 `#797979`. `bordered`이면 `--secondary` | `BarChart`에서 비교하는 계열(`tone="muted"`)의 막대 |
+| `--chart-bar-border` | `--text-muted` | `BarChart`에 `bordered`를 지정했을 때의 1px 테두리 |
+| `--chart-bar-radius` | `0` | 막대의 값 쪽 모서리와 `ProportionBar` 구간의 모서리 |
+| `--chart-series-1` | `--primary` | `LineChart`·`ProportionBar`의 첫째 계열과 `Sparkline` |
+| `--chart-series-2` | `--text` | 둘째 계열 |
+| `--chart-series-3` | 라이트 `#5B2D95`, 다크 `#9065D0` | 셋째 계열 |
+| `--chart-series-4` | `--color-neutral-500` | 넷째 계열 |
+| `--chart-line-width` | `2px` | `LineChart`·`Sparkline`의 선. 강조한 계열은 1px 굵게, 나머지는 75% 굵기로 그립니다. |
+| `--chart-area` | 라이트 `--primary-lightest`, 다크 `--primary` 20% | `LineChart`·`Sparkline`의 `area` 채움 |
+| `--chart-grid` | `--border-subtle` | 보조 눈금. `transparent`로 숨길 수 있습니다. |
+| `--chart-baseline` | `--border-strong` | 0 기준선 |
+| `--chart-reference` | `--text-secondary` | `referenceLine`의 선과 이름 |
+| `--chart-selection` | `--surface-selected` | `BarChart`에서 고른 항목의 배경 |
+| `--chart-surface` | `--surface-raised` | 숫자와 마커의 가장자리, 집계 중인 막대의 빗금 사이. 차트를 카드가 아닌 배경에 놓을 때 그 배경색을 지정합니다. |
+
+막대와 선은 놓이는 배경과 3:1 이상으로 대비되는 색을 라이트와 다크에 각각 지정합니다. 강제 색상에서는 변수와 관계없이 시스템 색으로 표시합니다. `--primary`를 보라 계열로 바꾼 앱은 첫째와 셋째 계열이 비슷해지므로 `--chart-series-3`도 함께 바꿉니다.
+
+```css
+/* 운영 현황 영역 안의 모든 차트에 적용합니다. */
+.operations {
+  --chart-bar-emphasis: #0d8a80;
+  --chart-bar-radius: 4px;
+}
+
+/* 카드가 아닌 화면 배경에 놓은 차트 */
+.pageChart {
+  --chart-surface: var(--canvas);
+}
+```
+
 ### `classNames`
 
-`classNames`는 기본 클래스 뒤에 앱 클래스를 추가합니다. 바깥 요소는 모든 필드에서 `className`으로 지정하므로 `root` 키는 없습니다. 모든 필드가 같은 키 이름을 사용하며, 지원하지 않는 키는 TypeScript에서 오류로 표시합니다. 외형과 동작은 `variant`, `color`, `size` 같은 속성으로 지정합니다.
+`classNames`는 기본 클래스 뒤에 앱 클래스를 추가합니다. 바깥 요소는 `className`으로 지정하므로 `root` 키는 없습니다. 모든 필드가 같은 키 이름을 사용하며, 지원하지 않는 키는 TypeScript에서 오류로 표시합니다. 외형과 동작은 `variant`, `color`, `size` 같은 속성으로 지정합니다.
 
 | 컴포넌트 | 키 | 적용 요소 |
 | --- | --- | --- |
@@ -370,6 +407,7 @@ Button·필드와 같이 패키지는 아래 변수를 선언하지 않고 기�
 | `Checkbox`, `Radio`, `Switch` | `label` · `input` · `description` | 컨트롤과 글자를 감싼 `label` · 실제 `input` · 설명 |
 | `CheckboxGroup`, `RadioGroup` | `label` · `helperText` · `error` | 묶음 제목인 `legend` · 항목 아래의 도움말 · 오류 문구. `className`은 `fieldset`에 붙습니다. |
 | `Slider` | `label` · `input` | 라벨 · 실제 range `input`. `label`이 없으면 `className`도 `input`에 붙습니다. |
+| `BarChart`, `LineChart` | `legend` · `plot` | 차트 위의 이름과 고른 값 · 포커스를 받는 그림 영역 |
 
 ```tsx
 <TextField

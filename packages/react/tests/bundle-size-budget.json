@@ -2,11 +2,11 @@
   "samples": {
     "button": {
       "allowance": 300,
-      "gzip": 6061,
+      "gzip": 6528,
       "deferredGzip": 0,
       "modules": {
-        "@idenflu/idf-ui-react/dist/index.js": 21644,
-        "class-variance-authority": 642,
+        "@idenflu/idf-ui-react/dist/index.js": 23777,
+        "class-variance-authority": 644,
         "clsx": 362
       },
       "classes": [
@@ -17,11 +17,11 @@
     },
     "form": {
       "allowance": 500,
-      "gzip": 18406,
+      "gzip": 18844,
       "deferredGzip": 0,
       "modules": {
         "@idenflu/idf-ui-react/dist/chunk-*.js": 16398,
-        "@idenflu/idf-ui-react/dist/index.js": 52848,
+        "@idenflu/idf-ui-react/dist/index.js": 54693,
         "class-variance-authority": 642,
         "clsx": 362
       },
@@ -38,18 +38,17 @@
     },
     "data-grid": {
       "allowance": 1000,
-      "gzip": 48216,
+      "gzip": 49289,
       "deferredGzip": 0,
       "modules": {
         "@idenflu/idf-ui-react/dist/chunk-*.js": 16398,
-        "@idenflu/idf-ui-react/dist/index.js": 110931,
+        "@idenflu/idf-ui-react/dist/index.js": 114294,
         "@tanstack/react-virtual": 1900,
-        "@tanstack/virtual-core": 32811,
+        "@tanstack/virtual-core": 32804,
         "class-variance-authority": 642,
         "clsx": 362
       },
       "classes": [
-        "idsBadge",
         "idsButton",
         "idsChip",
         "idsControl",
@@ -68,11 +67,11 @@
     },
     "code-block": {
       "allowance": 1000,
-      "gzip": 54961,
+      "gzip": 55623,
       "deferredGzip": 0,
       "modules": {
-        "@idenflu/idf-ui-react/dist/highlight-code.js": 142312,
-        "@idenflu/idf-ui-react/dist/index.js": 24619,
+        "@idenflu/idf-ui-react/dist/highlight-code.js": 142305,
+        "@idenflu/idf-ui-react/dist/index.js": 27207,
         "class-variance-authority": 642,
         "clsx": 362
       },
@@ -86,11 +85,11 @@
     },
     "code-block-route": {
       "allowance": 1000,
-      "gzip": 55094,
+      "gzip": 55766,
       "deferredGzip": 128,
       "modules": {
-        "@idenflu/idf-ui-react/dist/highlight-code.js": 142312,
-        "@idenflu/idf-ui-react/dist/index.js": 24619,
+        "@idenflu/idf-ui-react/dist/highlight-code.js": 142305,
+        "@idenflu/idf-ui-react/dist/index.js": 27207,
         "class-variance-authority": 642,
         "clsx": 362
       },
@@ -104,7 +103,7 @@
     },
     "styles": {
       "allowance": 1000,
-      "gzip": 33190,
+      "gzip": 35197,
       "deferredGzip": 0,
       "fonts": {
         "count": 1,

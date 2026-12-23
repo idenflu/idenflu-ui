@@ -38,6 +38,9 @@ const publicTokens = [
   '--badge-bg', '--badge-text', '--badge-fill-bg',
   '--chip-background', '--chip-border', '--chip-border-hover', '--chip-text', '--chip-pressed-background',
   '--chip-padding-inline', '--chip-font-size', '--dialog-shadow',
+  '--chart-surface', '--chart-grid', '--chart-baseline', '--chart-selection', '--chart-reference', '--chart-area', '--chart-line-width',
+  '--chart-series-1', '--chart-series-2', '--chart-series-3', '--chart-series-4',
+  '--chart-bar-emphasis', '--chart-bar-muted', '--chart-bar-border', '--chart-bar-radius',
 ];
 const removed = ['--radius-control', '--focus-on-light', '--field-background', '--border-control', '--border-control-hover',
   '--disabled-text', '--control-px', '--field-group-background', '--field-group-radius', '--field-group-focus'];
