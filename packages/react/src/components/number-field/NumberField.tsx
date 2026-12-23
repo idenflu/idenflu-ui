@@ -7,6 +7,7 @@ import { hasFieldError } from "../../shared/field-error";
 import { type Alignment } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useControlFormReset } from "../../shared/use-control-form-reset";
+import { useFieldError } from "../../shared/use-field-error";
 import { KeyboardArrowDownIcon, KeyboardArrowUpIcon } from "../../icons";
 import { useLocale } from "../locale/LocaleProvider";
 import { koreanMessages, type NumberFieldMessages } from "../locale/messages";
@@ -190,14 +191,15 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     const [draft, setDraft] = React.useState(() =>
       formatNumberDraft(initial, places, grouping)
     );
-    const [internalError, setError] = React.useState("");
+    const inputRef = React.useRef<HTMLInputElement>(null);
+    const [internalError, setError, setErrorAfterPress] =
+      useFieldError(inputRef);
     const error = hasFieldError(externalError) ? externalError : internalError;
     const showError = hasFieldError(error);
     const invalid = showError || ariaInvalid === true || ariaInvalid === "true";
     // The value last received or published. The draft may differ until it is confirmed.
     const committed = React.useRef(value === undefined ? defaultValue : value);
     const composing = React.useRef(false);
-    const inputRef = React.useRef<HTMLInputElement>(null);
     React.useImperativeHandle(ref, () => inputRef.current!);
     const focusPointer = React.useRef<{
       x: number;
@@ -265,11 +267,11 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       committed.current = next;
       onValueChange?.(next);
     };
-    const commit = () => {
+    const commit = (showError = setError) => {
       if (composing.current || disabled || readOnly) return;
       const result = parseNumber(draft, places, grouping, text);
       const message = validate(result) || "";
-      setError(message);
+      showError(message);
       if (message) return;
       const next =
         result.value == null ? null : formatNumber(result.value, places);
@@ -421,11 +423,11 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
               }
               onChange={(event) => {
                 setDraft(event.target.value);
-                if (internalError) setError("");
+                setError("");
               }}
               onBlur={() => {
                 focusPointer.current = null;
-                commit();
+                commit(setErrorAfterPress);
               }}
               onFocus={(event) => {
                 if (selectOnFocus && !disabled) event.currentTarget.select();

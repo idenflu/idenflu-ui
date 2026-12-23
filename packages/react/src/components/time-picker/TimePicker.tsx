@@ -7,6 +7,7 @@ import { type BaseField } from "../../shared/field-types";
 import { hasFieldError } from "../../shared/field-error";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
+import { useFieldError } from "../../shared/use-field-error";
 import { useFormReset } from "../../shared/use-form-reset";
 import { useValue } from "../../shared/use-value";
 import { useOutsidePress } from "../../shared/use-outside-press";
@@ -115,7 +116,9 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
     const [draft, setDraft] = React.useState(() =>
       display(controlled ? value : defaultValue)
     );
-    const [internalError, setError] = React.useState("");
+    const input = React.useRef<HTMLInputElement>(null),
+      trigger = React.useRef<HTMLButtonElement>(null);
+    const [internalError, setError, setErrorAfterPress] = useFieldError(input);
     const error = hasFieldError(externalError) ? externalError : internalError;
     const showError = hasFieldError(error);
     const invalid = showError || ariaInvalid === true || ariaInvalid === "true";
@@ -123,8 +126,6 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
     const [panel, setPanel] = React.useState<TimeValue>(null);
     const root = React.useRef<HTMLDivElement>(null),
       popup = React.useRef<HTMLDivElement>(null);
-    const input = React.useRef<HTMLInputElement>(null),
-      trigger = React.useRef<HTMLButtonElement>(null);
     React.useImperativeHandle(ref, () => input.current!);
     const composing = React.useRef(false);
     const previous = React.useRef({ value, controlled });
@@ -224,16 +225,16 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       setOpen(false);
     });
 
-    const publish = (text: string) => {
+    const publish = (text: string, showIssue = setError) => {
       if (disabled || readOnly || composing.current) return false;
       const issue = validate(text);
       if (issue) {
-        setError(issue);
+        showIssue(issue);
         return false;
       }
       const next = normalized(text);
       setDraft(controlled ? display(value) : next ?? "");
-      setError("");
+      showIssue("");
       if (next !== current) commit(next);
       return true;
     };
@@ -370,7 +371,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
               }}
               onBlur={(event) => {
                 if (!open && event.relatedTarget !== trigger.current)
-                  publish(draft);
+                  publish(draft, setErrorAfterPress);
               }}
               onCompositionStart={() => {
                 composing.current = true;
@@ -409,7 +410,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
                   !open &&
                   !root.current?.contains(event.relatedTarget as Node | null)
                 )
-                  publish(draft);
+                  publish(draft, setErrorAfterPress);
               }}
               onClick={() => (open ? close(true) : openPanel())}
             >

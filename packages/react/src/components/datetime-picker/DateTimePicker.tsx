@@ -7,6 +7,7 @@ import { type BaseField } from "../../shared/field-types";
 import { hasFieldError } from "../../shared/field-error";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { PopupLayer } from "../../shared/PopupLayer";
+import { useFieldError } from "../../shared/use-field-error";
 import { useFormReset } from "../../shared/use-form-reset";
 import { useOutsidePress } from "../../shared/use-outside-press";
 import { useValue } from "../../shared/use-value";
@@ -198,7 +199,9 @@ function DateTimeWidget({
   const [panel, setPanel] = React.useState<Pair>(() =>
     toSelection(toDraft(values ?? initial))
   );
-  const [internalError, setError] = React.useState("");
+  const startRef = React.useRef<HTMLInputElement>(null),
+    endRef = React.useRef<HTMLInputElement>(null);
+  const [internalError, setError, setErrorAfterPress] = useFieldError(startRef);
   const [selectionError, setSelectionError] = React.useState("");
   const error = hasFieldError(externalError) ? externalError : internalError;
   const showError = hasFieldError(error);
@@ -229,8 +232,6 @@ function DateTimeWidget({
   const pickerRef = React.useRef<HTMLDivElement>(null),
     popupRef = React.useRef<HTMLDivElement>(null),
     triggerRef = React.useRef<HTMLButtonElement>(null);
-  const startRef = React.useRef<HTMLInputElement>(null),
-    endRef = React.useRef<HTMLInputElement>(null);
   React.useImperativeHandle(inputRef, () => startRef.current!);
   React.useImperativeHandle(endInputRef, () => endRef.current!);
   const composing = React.useRef(false);
@@ -295,11 +296,11 @@ function DateTimeWidget({
     setPreview(null);
   });
 
-  const publish = (pair: Pair) => {
+  const publish = (pair: Pair, showIssue = setError) => {
     if (disabled || readOnly || composing.current) return false;
     const message = validate(pair);
     if (message) {
-      setError(message);
+      showIssue(message);
       return false;
     }
     const next: DateTimeRangeValue = [
@@ -307,7 +308,7 @@ function DateTimeWidget({
       range ? parse(pair[1])?.key ?? null : null,
     ];
     setDraft(toDraft(values ?? next));
-    setError("");
+    showIssue("");
     if (next[0] !== submitted[0] || next[1] !== submitted[1]) commit(next);
     return true;
   };
@@ -483,7 +484,7 @@ function DateTimeWidget({
         const next: Pair = [...draft];
         next[endpoint] = event.target.value;
         setDraft(next);
-        if (internalError) setError("");
+        setError("");
       }}
       onFocus={() => {
         if (open) close();
@@ -498,7 +499,7 @@ function DateTimeWidget({
             (target === startRef.current || target === endRef.current)
           )
         )
-          publish(draft);
+          publish(draft, setErrorAfterPress);
       }}
       onCompositionStart={() => {
         composing.current = true;

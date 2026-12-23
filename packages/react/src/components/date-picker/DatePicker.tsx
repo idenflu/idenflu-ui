@@ -4,6 +4,7 @@ import { Icon } from "../icon/Icon";
 import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
+import { useFieldError } from "../../shared/use-field-error";
 import { useFormReset } from "../../shared/use-form-reset";
 import { useOutsidePress } from "../../shared/use-outside-press";
 import {
@@ -188,7 +189,10 @@ function DateWidget({
     startingValues[0] ?? "",
     startingValues[1] ?? "",
   ]);
-  const [internalError, setError] = React.useState<DateProblem>("");
+  const startRef = React.useRef<HTMLInputElement>(null),
+    endRef = React.useRef<HTMLInputElement>(null);
+  const [internalError, setError, setErrorAfterPress] =
+    useFieldError<DateProblem>(startRef);
   const error = hasFieldError(externalError)
     ? externalError
     : internalError && text[internalError];
@@ -202,8 +206,6 @@ function DateWidget({
   const pickerRef = React.useRef<HTMLDivElement>(null),
     popupRef = React.useRef<HTMLDivElement>(null),
     triggerRef = React.useRef<HTMLButtonElement>(null);
-  const startRef = React.useRef<HTMLInputElement>(null),
-    endRef = React.useRef<HTMLInputElement>(null);
   React.useImperativeHandle(inputRef, () => startRef.current!);
   React.useImperativeHandle(endInputRef, () => endRef.current!);
   const previous = React.useRef<DateRangeValue | undefined>(values);
@@ -266,14 +268,18 @@ function DateWidget({
     parseDate(pair[0]) ? dateKey(parseDate(pair[0])!) : null,
     range && parseDate(pair[1]) ? dateKey(parseDate(pair[1])!) : null,
   ];
-  const publish = (pair: [string, string], allowIncomplete = false) => {
+  const publish = (
+    pair: [string, string],
+    allowIncomplete = false,
+    showProblem = setError
+  ) => {
     const problem = validPair(pair);
     if (problem && !(allowIncomplete && problem === "required")) {
-      setError(problem);
+      showProblem(problem);
       return false;
     }
     const next = normalized(pair);
-    setError("");
+    showProblem("");
     setDraft(
       values
         ? [values[0] ?? "", values[1] ?? ""]
@@ -368,9 +374,9 @@ function DateWidget({
         const next: [string, string] = [...draft];
         next[index] = event.target.value;
         setDraft(next);
-        if (internalError) setError("");
+        setError("");
       }}
-      onBlur={() => publish(draft)}
+      onBlur={() => publish(draft, false, setErrorAfterPress)}
       onKeyDown={(event) => {
         if (event.key === "Enter" && !event.nativeEvent.isComposing) {
           event.preventDefault();

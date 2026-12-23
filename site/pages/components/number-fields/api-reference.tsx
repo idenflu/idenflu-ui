@@ -20,6 +20,7 @@ export function NumberFieldAPIReference() {return <>
   ]} /></Section>
   <Section id="number-events" title="이벤트와 값 확정" description="키를 입력할 때의 임시 문자열과 검증을 통과한 확정값을 구분합니다."><ReferenceTable label="NumberField 이벤트" rows={[
     ['onValueChange','(value: string | null) => void','undefined','포커스 이탈·Enter·증감 동작에서 유효한 값을 확정해 전달합니다. 빈 값은 null이며 형식·범위 오류가 있으면 확정하지 않습니다. 고치지 않고 지나가거나 1000.10과 1000.1처럼 숫자가 같으면 호출하지 않습니다. 부모가 변경을 반영하지 않은 제어 필드에서 같은 값을 다시 입력하면 다시 호출합니다. 입력할 때마다 호출하는 onChange 속성은 제공하지 않습니다.'],
+    ['오류 표시 시점','포커스 이탈 시','—','Tab으로 이동하면 바로 표시합니다. 마우스나 터치로 다른 곳을 누르면 값은 바로 확정하고 오류는 손을 뗀 뒤 표시해, 누르고 있는 버튼이 밀려나지 않게 합니다. 외부 error는 기다리지 않습니다.'],
     ['제어 / 비제어','value 또는 defaultValue','선택 사항','value 사용 시 부모 상태를 갱신하세요. 비제어 form.reset()은 초기 표시값을 복원합니다. 제어 초기화는 부모 값과 필요할 경우 예제의 revision key로 임시 입력까지 복원합니다.'],
     ['FormData와 요청 값','표시 문자열 / 확정 문자열','name 필요','grouping일 때 FormData는 12,500.5 같은 문자열입니다. 정확한 금액 요청에는 onValueChange로 보관한 12500.5 문자열을 사용하세요. 큰 정수·금액을 무조건 Number로 변환하지 마세요.'],
     ['증감과 범위','step 단위·경계 포함','—','증감 결과는 min·max 안으로 제한합니다. 직접 입력한 범위 초과값은 자동 보정하지 않고 오류로 표시합니다.'],
