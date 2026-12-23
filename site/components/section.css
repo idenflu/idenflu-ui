@@ -2,9 +2,17 @@
   padding-block: var(--space-10);
   border-top: 1px solid var(--border);
 
+  /* One step above the direct subheadings below: 20/28, then 18/26 on narrow screens. */
   & .idenflu-ui-section-title {
-    font-size: var(--font-size-title);
+    font-size: calc(var(--font-size-base) + 6px);
+    line-height: calc(var(--line-height-base) + 6px);
     font-weight: var(--font-weight-semibold);
+    letter-spacing: -0.35px;
+
+    @media (max-width: 600px) {
+      font-size: var(--font-size-heading);
+      line-height: calc(var(--line-height-base) + 4px);
+    }
   }
 
   & .idenflu-ui-section-description {
@@ -19,4 +27,32 @@
   display: grid;
   gap: var(--space-04);
   margin-top: var(--space-06);
+
+  /* Headings written straight into a section. Example titles bring their own class. */
+  & > h3:not([class]) {
+    font-size: var(--font-size-title);
+    line-height: var(--line-height-title);
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+/*
+ * Links in the documents' own prose: a paragraph or list directly in a section, or a link placed on its own.
+ * Examples sit in their own wrappers and components carry ids* classes, so neither matches. The document
+ * text that lives elsewhere is named: the compared component list, the notes beside a composition's code
+ * and the reuse table. --text-accent is --primary until a custom Primary needs a readable step.
+ */
+.idenflu-ui-section-content > :is(p, ul, ol, dl):not([class*="ids"], .site-install-next) a:not([class]),
+.idenflu-ui-section-content > a:not([class]),
+.site-compare-docs a:not([class]),
+.composition-source > :is(p, ul) a:not([class]),
+#layout-reuse-candidates .idsTable-cell > a:not([class]) {
+  color: var(--text-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
 }

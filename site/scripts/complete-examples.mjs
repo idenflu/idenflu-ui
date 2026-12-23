@@ -44,7 +44,10 @@ export const exampleStyles = `
 .idenflu-ui-copy-example { font-family:var(--font-family-body); font-size:var(--font-size-body); line-height:var(--line-height-body); color:var(--text); }
 
 .idenflu-ui-section { padding-block:var(--space-10); border-top:1px solid var(--border); }
-.idenflu-ui-section-title { margin:0; font-size:var(--font-size-title); line-height:var(--line-height-title); font-weight:var(--font-weight-semibold); }
+.idenflu-ui-section-title { margin:0; font-size:calc(var(--font-size-base) + 6px); line-height:calc(var(--line-height-base) + 6px); font-weight:var(--font-weight-semibold); letter-spacing:-0.35px; }
+@media (max-width:600px) {
+.idenflu-ui-section-title { font-size:var(--font-size-heading); line-height:calc(var(--line-height-base) + 4px); }
+}
 .idenflu-ui-section-description { margin:var(--space-02) 0 0; max-width:680px; color:var(--text-secondary); }
 .idenflu-ui-section-content { display:grid; gap:var(--space-04); margin-top:var(--space-06); min-width:0; }
 

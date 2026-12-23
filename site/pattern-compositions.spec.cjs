@@ -120,6 +120,153 @@ for (const composition of compositions) {
   });
 }
 
+test('the order total sits beside its basis with room, and above a full width button without', {tag:['@mobile','@theme']}, async ({page}, info) => {
+  const composition = compositions.find(item => item.id === 'composition-order-form');
+  await page.setViewportSize({width:900, height:900});
+  await page.goto(overview);
+  await openButton(page, composition).click();
+  const screen = viewer(page, composition.title).getByRole('tabpanel', {name:'화면', exact:true});
+  const summary = screen.getByRole('region', {name:'합계', exact:true});
+  const basis = summary.locator('dl').first();
+  const amount = summary.getByLabel('총 주문 금액', {exact:true});
+  const submit = summary.getByRole('button', {name:'주문 등록', exact:true});
+  const right = box => box.x + box.width, bottom = box => box.y + box.height;
+  const color = locator => locator.evaluate(node => getComputedStyle(node).color);
+  const boxes = async () => ({
+    all:await summary.boundingBox(), basis:await basis.boundingBox(),
+    amount:await amount.boundingBox(), submit:await submit.boundingBox(),
+  });
+  await expect(amount).toHaveCSS('font-size', '21px');
+  expect(await color(basis)).not.toBe(await color(amount));
+
+  // The largest quantity gives the longest amount this form can show.
+  const quantity = screen.getByRole('spinbutton', {name:'벨트 컨베이어 1.2m 수량', exact:true});
+  await quantity.fill('999');
+  await quantity.press('Enter');
+  await expect(amount).toHaveText('1,374,362,000원');
+
+  await expect(async () => {
+    const {all, basis, amount, submit} = await boxes();
+    expect(amount.x).toBeGreaterThan(right(basis));
+    expect(amount.y).toBeLessThan(bottom(basis));
+    expect(submit.y).toBeGreaterThanOrEqual(bottom(amount));
+    expect(submit.width).toBeLessThan(all.width / 2);
+    for (const box of [amount, submit]) expect(Math.abs(right(box) - right(all))).toBeLessThanOrEqual(1);
+  }).toPass({timeout:5000});
+  await summary.screenshot({path:info.outputPath('order-total-900.png')});
+
+  // The side column of a wide screen is as narrow as a phone.
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({width, height:900});
+    await expect(async () => {
+      const {all, basis, amount, submit} = await boxes();
+      expect(amount.y).toBeGreaterThanOrEqual(bottom(basis));
+      expect(submit.y).toBeGreaterThanOrEqual(bottom(amount));
+      expect(amount.x).toBeGreaterThanOrEqual(all.x - 1);
+      expect(Math.abs(right(amount) - right(all))).toBeLessThanOrEqual(1);
+      expect(Math.abs(submit.width - all.width)).toBeLessThanOrEqual(1);
+    }).toPass({timeout:5000});
+    await expectNoPageOverflow(page);
+    await summary.screenshot({path:info.outputPath(`order-total-${width}.png`)});
+  }
+  await submit.press('Enter');
+  await expect(summary.getByRole('status').filter({hasText:'주문을 등록했습니다'})).toContainText('1,374,362,000원');
+});
+
+test('the largest order amounts stay whole on one line with larger text', {tag:'@mobile'}, async ({page}, info) => {
+  const composition = compositions.find(item => item.id === 'composition-order-form');
+  await page.goto(overview);
+  await openButton(page, composition, '코드 보기').click();
+  const code = await viewer(page, composition.title).getByRole('region', {name:`${composition.title} React 코드`, exact:true}).textContent();
+  await render(page, code);
+  await page.addStyleTag({content:'body { margin:0; } main { padding:20px; }'});
+  await page.evaluate(() => {
+    for (const [name, value] of [['--font-size-base', '18px'], ['--line-height-base', '28px'], ['--control-base-height', '44px']]) {
+      document.documentElement.style.setProperty(name, value);
+    }
+  });
+  const summary = page.getByRole('region', {name:'합계', exact:true});
+  const lines = page.getByRole('region', {name:'주문 품목', exact:true});
+  for (const name of ['벨트 컨베이어 1.2m', '광전 센서', '제어 케이블 3m']) {
+    const quantity = page.getByRole('spinbutton', {name:`${name} 수량`, exact:true});
+    await quantity.fill('999');
+    await quantity.press('Enter');
+  }
+  await expect(summary.locator('dd')).toHaveText(['1,306,192,500원', '130,619,250원', '1,436,811,750원']);
+
+  // 1000px leaves 960px for the form, where the summary column starts and is narrowest.
+  for (const [width, beside] of [[1000, true], [1040, true], [900, false], [390, false], [320, false]]) {
+    await page.setViewportSize({width, height:1000});
+    await expect(async () => {
+      const table = await lines.boundingBox(), total = await summary.boundingBox();
+      if (beside) expect(total.x).toBeGreaterThanOrEqual(table.x + table.width);
+      else expect(total.y).toBeGreaterThanOrEqual(table.y + table.height);
+      const rows = await summary.evaluate(node => {
+        const area = node.getBoundingClientRect();
+        return [...node.querySelectorAll('dd')].map(amount => {
+          // The text itself: its box can fit while the digits run out of it.
+          const range = document.createRange();
+          range.selectNodeContents(amount.querySelector('output') ?? amount);
+          const text = range.getBoundingClientRect(), value = amount.getBoundingClientRect();
+          const label = amount.previousElementSibling.getBoundingClientRect();
+          const list = amount.closest('dl').getBoundingClientRect();
+          return {
+            name:amount.textContent, lines:range.getClientRects().length,
+            // Room left on both sides, and the distance from the end every amount is aligned to.
+            start:text.left - area.left, end:area.right - text.right, offset:Math.abs(list.right - text.right),
+            clear:value.left >= label.right || value.top >= label.bottom - 1,
+          };
+        });
+      });
+      expect(rows).toHaveLength(3);
+      for (const row of rows) {
+        expect(row.lines, `${width} ${row.name}`).toBe(1);
+        expect(row.start, `${width} ${row.name}`).toBeGreaterThanOrEqual(-1);
+        expect(row.end, `${width} ${row.name}`).toBeGreaterThanOrEqual(-1);
+        expect(row.offset, `${width} ${row.name}`).toBeLessThanOrEqual(1);
+        expect(row.clear, `${width} ${row.name}`).toBe(true);
+      }
+    }).toPass({timeout:5000});
+    await expectNoPageOverflow(page);
+    await summary.screenshot({path:info.outputPath(`order-amounts-${width}.png`)});
+  }
+});
+
+test('the partner form separates its groups without a line above the first one', {tag:['@mobile','@theme']}, async ({page}, info) => {
+  const composition = compositions.find(item => item.id === 'composition-basic-form');
+  await page.goto(overview);
+  await openButton(page, composition).click();
+  const form = viewer(page, composition.title).getByRole('form', {name:'거래처 정보', exact:true});
+  await expect(form.getByRole('heading', {level:3})).toHaveText(['기본 정보', '담당자', '알림']);
+  for (const heading of await form.getByRole('heading', {level:3}).all()) await expect(heading).toHaveCSS('font-size', '18px');
+  await expect(form.getByText('주문서와 세금계산서에 표시됩니다.', {exact:true})).toHaveCSS('font-size', '13px');
+
+  // The lines between groups are lighter than the one above the buttons.
+  const colors = await form.evaluate(node => {
+    const probe = node.ownerDocument.createElement('i');
+    node.append(probe);
+    const token = name => { probe.style.color = `var(${name})`; return getComputedStyle(probe).color; };
+    const result = {
+      lines:[...node.querySelectorAll('section')].map(section => {
+        const {borderTopWidth, borderTopColor} = getComputedStyle(section);
+        return borderTopWidth === '0px' ? null : borderTopColor;
+      }),
+      actions:getComputedStyle(node.querySelector('button[type="submit"]').parentElement.parentElement).borderTopColor,
+      subtle:token('--border-subtle'), border:token('--border'),
+    };
+    probe.remove();
+    return result;
+  });
+  expect(colors.lines).toEqual([null, colors.subtle, colors.subtle]);
+  expect(colors.actions).toBe(colors.border);
+
+  // Cancel shares the text color; only save uses the primary one.
+  const cancel = form.getByRole('button', {name:'취소', exact:true});
+  await expect(cancel).toHaveCSS('color', await form.getByRole('heading', {level:3}).first().evaluate(node => getComputedStyle(node).color));
+  await expectNoPageOverflow(page);
+  await form.screenshot({path:info.outputPath('partner-form.png')});
+});
+
 test('the full screen keeps its state beside the code and moves between layouts without losing the reader', {tag:['@mobile','@theme']}, async ({page}) => {
   await page.goto(overview);
   const cards = compositions[8], dashboard = compositions[9], query = compositions[0];

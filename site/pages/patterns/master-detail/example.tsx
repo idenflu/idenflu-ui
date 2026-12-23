@@ -79,7 +79,9 @@ export function MasterDetailDemo() {
   const [detail, setDetail] = React.useState<DetailState | null>(null);
   const area = React.useRef<HTMLDivElement>(null);
   const [preferredLayout, setLayout] = React.useState("split");
-  const [narrow, setNarrow] = React.useState(true);
+  // null until the area is measured; the server and the first render use the stacked layout.
+  const [measuredNarrow, setNarrow] = React.useState<boolean | null>(null);
+  const narrow = measuredNarrow ?? true;
   const layout = narrow ? "stacked" : preferredLayout;
   const layoutOptions = [
     { value: "split", label: "좌우 분할", disabled: narrow },
@@ -244,7 +246,9 @@ export function MasterDetailDemo() {
         </Caption>
       </Box>
 
-      <Segmented label="배치" options={layoutOptions} value={layout} onValueChange={setLayout} />
+      {/* The first measurement mounts new buttons before paint, so they do not fade from the disabled
+          colors of the unmeasured render. The key then stays, so later changes keep focus and motion. */}
+      <Segmented key={measuredNarrow === null ? "unmeasured" : "measured"} label="배치" options={layoutOptions} value={layout} onValueChange={setLayout} />
 
       <Box ref={area} border="1px solid var(--border)" borderRadius="var(--control-radius)" minWidth={0}>
         {layout === "split" ? (

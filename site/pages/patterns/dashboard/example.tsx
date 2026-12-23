@@ -1,6 +1,6 @@
 import * as React from "react";
 import {
-  Alert, AlertDescription, AlertTitle, BarChart, Box, Button, Card, CardLabel, Grid, Heading, Select, Skeleton,
+  Alert, AlertDescription, AlertTitle, BarChart, Box, Button, Caption, Grid, Heading, Select, Skeleton,
   Table, TableBody, TableCell, TableContainer, TableFooter, TableHeader, TableHeaderCell, TableRow,
 } from "@idenflu/idf-ui-react";
 
@@ -44,10 +44,16 @@ const records: Record<string, readonly WeekRow[]> = {
   ],
 };
 const periodOptions = periods.map(({ value, label }) => ({ value, label }));
-const periodLabel = (value: string) => periods.find((period) => period.value === value)?.label ?? value;
+/** Names the counted days once for all metrics. No comparison is promised without earlier records. */
+function periodNote(period: Period, comparable: boolean) {
+  const [year, month] = period.value.split("-");
+  const [previousYear, previousMonth] = period.previous.split("-");
+  const before = `${previousYear === year ? "" : `${previousYear}년 `}${Number(previousMonth)}월`;
+  return `${year}년 ${Number(month)}월 1일–28일 · ${comparable ? `${before} 같은 기간 대비` : `${before} 집계가 없어 비교하지 않음`}`;
+}
 const count = (value: number) => `${value.toLocaleString("ko-KR")}건`;
 
-/** Stands in for the API. The same response feeds the cards, the chart and the table. */
+/** Stands in for the API. The same response feeds the metrics, the chart and the table. */
 function loadMetrics(period: Period, fail: boolean, signal: AbortSignal) {
   return new Promise<Metrics>((resolve, reject) => {
     const timer = setTimeout(() => {
@@ -65,6 +71,9 @@ function sum(rows: readonly WeekRow[]): Totals {
     overdue: total.overdue + row.overdue,
   }), { received: 0, completed: 0, overdue: 0 });
 }
+// Overdue requests call for action from this share of the received ones. Set it to your own standard.
+const overdueLimit = 0.05;
+const overdueNeedsAction = ({ received, overdue }: Totals) => overdue > 0 && overdue >= received * overdueLimit;
 // No requests means no rate: 0 of 0 is not 0%.
 const rate = (totals: Totals) => (totals.received ? Math.round((totals.completed / totals.received) * 1000) / 10 : null);
 
@@ -81,18 +90,53 @@ function change(current: number | null, previous: number | null, unit: "건" | "
   return `${amount} ${diff > 0 ? "증가" : "감소"}${judged}`;
 }
 
-function MetricCard({ label, value, comparison }: { label: string; value: string; comparison: string }) {
+// One, two or four metrics per line by the width of the dashboard, not of the window.
+const metricColumns = { xs: 1, sm: 2, md: 4 };
+const metricBreakpoints = { "--grid-breakpoint-sm": "15rem", "--grid-breakpoint-md": "42rem" } as React.CSSProperties;
+
+/**
+ * Metrics in one band. Every item draws a line before itself, and the band clips the line
+ * and the padding of the first item in each row, whatever the number of columns is.
+ */
+function MetricBand({ children }: { children: React.ReactNode }) {
   return (
-    <Card>
-      <Box display="grid" gap="var(--space-02)" minWidth={0}>
-        <CardLabel>{label}</CardLabel>
-        {/* Long values and labels wrap instead of being cut off in a narrow column. */}
-        <strong style={{ fontSize: "calc(var(--font-size-base) + 10px)", lineHeight: 1.3, overflowWrap: "anywhere" }}>{value}</strong>
-        <span style={{ color: "var(--text-secondary)", overflowWrap: "anywhere" }}>{comparison}</span>
-      </Box>
-    </Card>
+    <Box minWidth={0} overflow="hidden" paddingBlock="var(--space-04)"
+      style={{ borderBlock: "1px solid var(--border)" }}>
+      <Grid container role="list" aria-label="핵심 지표" columns={metricColumns} rowGap="space-05" columnGap={0}
+        style={{ ...metricBreakpoints, marginInlineStart: "calc(-1px - var(--space-04))" }}>
+        {children}
+      </Grid>
+    </Box>
   );
 }
+
+/** warning is written next to the label, so the state does not depend on color. */
+function Metric({ label, value, comparison, warning }: { label: string; value: string; comparison: string; warning?: string }) {
+  return (
+    <Box role="listitem" display="grid" gap="var(--space-01)" minWidth={0} paddingInline="var(--space-04)"
+      style={{ alignContent: "start", borderInlineStart: "1px solid var(--border-subtle)", overflowWrap: "anywhere" }}>
+      <span style={{ color: "var(--text-secondary)", fontWeight: "var(--font-weight-medium)" }}>
+        {label}{warning && <span style={{ color: "var(--text-danger)" }}> · {warning}</span>}
+      </span>
+      {/* Long values and labels wrap instead of being cut off in a narrow column. */}
+      <strong style={{
+        color: warning ? "var(--text-danger)" : undefined, fontSize: "var(--font-size-page-title)",
+        lineHeight: "var(--line-height-page-title)", fontWeight: "var(--font-weight-semibold)", fontVariantNumeric: "tabular-nums",
+      }}>{value}</strong>
+      <Caption>{comparison}</Caption>
+    </Box>
+  );
+}
+
+const totalStyle: React.CSSProperties = {
+  // Collapsed borders keep the wider line, so the total stays apart from the last week.
+  borderTop: "2px solid var(--border-strong)", fontWeight: "var(--font-weight-semibold)",
+};
+const totalNumberStyle: React.CSSProperties = { ...totalStyle, textAlign: "end" };
+// Read by screen readers only.
+const spokenStyle: React.CSSProperties = {
+  position: "absolute", width: 1, height: 1, margin: 0, overflow: "hidden", clipPath: "inset(50%)", whiteSpace: "nowrap",
+};
 
 /** The reading of the chart in words. The table below carries every number. */
 function chartSummary(rows: readonly WeekRow[]) {
@@ -150,23 +194,21 @@ export function DashboardDemo() {
     : `${current.label} 지표를 표시합니다.`;
 
   return (
-    <Box display="grid" gap="var(--space-05)" minWidth={0}>
+    <Box display="grid" gap="var(--space-04)" minWidth={0}>
       <Box display="flex" flexWrap="wrap" alignItems="end" gap="var(--space-03)">
         <Box flex="1 1 12rem" minWidth={0} maxWidth="20rem">
           <Select label="조회 기간" options={periodOptions} value={request.period}
             onValueChange={(period) => { if (period !== request.period) setRequest({ period, fail: false }); }} />
         </Box>
-        <Button variant="outline" onClick={() => setRequest({ period: request.period, fail: true })}>조회 실패 재현</Button>
+        <Button variant="ghost" color="secondary" onClick={() => setRequest({ period: request.period, fail: true })}>조회 실패 재현</Button>
       </Box>
-      <p style={{ margin: 0, color: "var(--text-secondary)" }}>
-        매월 1일부터 28일까지 4주간 집계합니다. {periodLabel(current.previous)} 같은 기간과 비교하며 처리율은 %로 표시합니다.
-      </p>
-      <p role="status" style={{ margin: 0 }}>{statusText}</p>
+      {/* Visible while loading. Afterwards the result itself, or its alert, names the period. */}
+      <p role="status" style={load.status === "loading" ? { margin: 0, color: "var(--text-secondary)" } : spokenStyle}>{statusText}</p>
 
       <div aria-busy={load.status === "loading"} style={{ display: "grid", gap: "var(--space-05)", minWidth: 0 }}>
         {load.status === "loading" && (
-          <Grid container columns={{ xs: 1, sm: 2, lg: 4 }} gap="space-04">
-            {[0, 1, 2, 3].map((key) => <Skeleton key={key} shape="rounded" height={112} />)}
+          <Grid container columns={metricColumns} gap="space-04" style={metricBreakpoints}>
+            {[0, 1, 2, 3].map((key) => <Skeleton key={key} shape="rounded" height={96} />)}
           </Grid>
         )}
 
@@ -186,14 +228,18 @@ export function DashboardDemo() {
 
         {metrics && totals && (
           <div ref={results} role="region" tabIndex={-1} aria-label={`${current.label} 지표`} style={{ display: "grid", gap: "var(--space-05)", minWidth: 0, outlineOffset: 4 }}>
-            {/* Cards reflow by the dashboard width: one, two or four per row. */}
-            <Grid container columns={{ xs: 1, sm: 2, lg: 4 }} gap="space-04">
-              <MetricCard label="접수" value={count(totals.received)} comparison={`${periodLabel(current.previous)} 대비 ${change(totals.received, previous?.received ?? null, "건")}`} />
-              <MetricCard label="처리 완료" value={count(totals.completed)} comparison={`${periodLabel(current.previous)} 대비 ${change(totals.completed, previous?.completed ?? null, "건")}`} />
-              <MetricCard label="처리율" value={rate(totals) == null ? "계산 안 함" : `${rate(totals)}%`}
-                comparison={rate(totals) == null ? "접수 0건이라 처리율이 없습니다" : `${periodLabel(current.previous)} 대비 ${change(rate(totals), previous ? rate(previous) : null, "%p", "higher")}`} />
-              <MetricCard label="기한 초과" value={count(totals.overdue)} comparison={`${periodLabel(current.previous)} 대비 ${change(totals.overdue, previous?.overdue ?? null, "건", "lower")}`} />
-            </Grid>
+            <Box display="grid" gap="var(--space-03)" minWidth={0}>
+              {/* Part of the result, so it never describes figures that are loading or failed. */}
+              <Caption as="p">{periodNote(current, previous != null)}</Caption>
+              <MetricBand>
+                <Metric label="접수" value={count(totals.received)} comparison={change(totals.received, previous?.received ?? null, "건")} />
+                <Metric label="처리 완료" value={count(totals.completed)} comparison={change(totals.completed, previous?.completed ?? null, "건")} />
+                <Metric label="처리율" value={rate(totals) == null ? "계산 안 함" : `${rate(totals)}%`}
+                  comparison={rate(totals) == null ? "접수 0건이라 처리율이 없습니다" : change(rate(totals), previous ? rate(previous) : null, "%p", "higher")} />
+                <Metric label="기한 초과" value={count(totals.overdue)} warning={overdueNeedsAction(totals) ? "조치 필요" : undefined}
+                  comparison={change(totals.overdue, previous?.overdue ?? null, "건", "lower")} />
+              </MetricBand>
+            </Box>
             {totals.received === 0 && (
               <p style={{ margin: 0 }}>{current.label}은 집계했지만 접수된 요청이 없어 모든 값이 0건입니다.</p>
             )}
@@ -242,10 +288,10 @@ export function DashboardDemo() {
                 </TableBody>
                 <TableFooter>
                   <TableRow>
-                    <TableHeaderCell scope="row">합계</TableHeaderCell>
-                    <TableCell style={{ textAlign: "end" }}>{totals.received}</TableCell>
-                    <TableCell style={{ textAlign: "end" }}>{totals.completed}</TableCell>
-                    <TableCell style={{ textAlign: "end" }}>{totals.overdue}</TableCell>
+                    <TableHeaderCell scope="row" style={totalStyle}>합계</TableHeaderCell>
+                    <TableCell style={totalNumberStyle}>{totals.received}</TableCell>
+                    <TableCell style={totalNumberStyle}>{totals.completed}</TableCell>
+                    <TableCell style={totalNumberStyle}>{totals.overdue}</TableCell>
                   </TableRow>
                 </TableFooter>
               </Table>

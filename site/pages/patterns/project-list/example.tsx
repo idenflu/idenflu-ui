@@ -7,7 +7,6 @@ import {
   DataGrid,
   DateRangePicker,
   FilterBar,
-  Grid,
   Icon,
   Select,
   TextField,
@@ -121,8 +120,8 @@ const columns: DataGridColumn<Project>[] = [
     id: "name", header: "프로젝트", accessor: (row) => row.name, minWidth: 200, flex: 2,
     cell: (row) => (
       <Box as="span" display="grid">
-        <span>{row.name}</span>
-        <small style={{ color: "var(--text-secondary)" }}>{row.id}</small>
+        <span style={{ fontWeight: "var(--font-weight-medium)" }}>{row.name}</span>
+        <Caption as="small">{row.id}</Caption>
       </Box>
     ),
   },
@@ -137,8 +136,25 @@ const columns: DataGridColumn<Project>[] = [
 
 const termStyle: React.CSSProperties = { color: "var(--text-secondary)" };
 const detailStyle: React.CSSProperties = { margin: 0, minWidth: 0, overflowWrap: "anywhere" };
+const disclosureStyle: React.CSSProperties = {
+  width: "fit-content", maxWidth: "100%", paddingBlock: "var(--space-01)", color: "var(--text-secondary)",
+  fontSize: "var(--font-size-caption)", lineHeight: "var(--line-height-caption)",
+  fontWeight: "var(--font-weight-medium)", cursor: "pointer",
+};
+// Read by screen readers only. The same words are already on the screen.
+const spokenStyle: React.CSSProperties = {
+  position: "absolute", width: 1, height: 1, margin: 0, overflow: "hidden", clipPath: "inset(50%)", whiteSpace: "nowrap",
+};
 
-export function ProjectListDemo() {
+/**
+ * Fields share one line with the actions when there is room and wrap otherwise. The basis
+ * follows the font size. Below 30rem it exceeds the bar, so every field takes a full line.
+ */
+const fieldFlex = (grow: number, characters: number) =>
+  `${grow} 1 max(var(--font-size-body) * ${characters}, (30rem - 100%) * 999)`;
+
+/** guide is an optional note folded together with the example settings. */
+export function ProjectListDemo({ guide }: { guide?: React.ReactNode }) {
   // draft is what the fields show; applied is the condition of the request on screen.
   const [draft, setDraft] = React.useState<Criteria>(defaultCriteria);
   const [applied, setApplied] = React.useState<Criteria>(defaultCriteria);
@@ -215,75 +231,104 @@ export function ProjectListDemo() {
   // table with their own message and action instead of the generic empty row.
   const empty = status === "success" && !result.rows.length;
   const emptyTitle = result.total === 0 ? "등록된 프로젝트가 없습니다." : "조건에 맞는 프로젝트가 없습니다.";
+  const sortText = sort && sortColumn
+    ? `${sortColumn.header} ${sort.direction === "asc" ? "오름차순" : "내림차순"}` : "기본 순서";
+  // The line beside the list title names the request on screen, never the text being typed.
+  // Sort and page describe rows, so they are left out while there are none to describe.
+  // The grid title keeps counting the previous rows until new ones arrive, so the line says so.
+  const summaryItems = status === "loading" ? ["조회 중", describe(applied), "항목 수는 이전 조회 기준"]
+    : status === "error" ? ["조회 실패", describe(applied), "항목 수는 이전 조회 기준"]
+    : empty ? [describe(applied)]
+    : [describe(applied), sortText, `${page}페이지`];
+  const summary = (
+    <Box role="group" aria-label="결과 요약" minWidth={0}>
+      <Caption style={{ overflowWrap: "anywhere" }}>{summaryItems.join(" · ")}</Caption>
+    </Box>
+  );
 
   return (
-    <Box display="grid" gap="var(--space-05)" minWidth={0} color="var(--text)">
-      <Box display="flex" flexWrap="wrap" alignItems="flex-end" gap="var(--space-03)"
-        padding="var(--space-03)" border="1px dashed var(--border)" borderRadius="var(--control-radius)">
-        <Box width="min(100%, 16rem)">
-          <Select label="다음 응답" options={outcomeOptions} value={outcome}
-            onValueChange={(value) => setOutcome(value as Outcome)} />
+    <Box display="grid" gridTemplateColumns="minmax(0, 1fr)" gap="var(--space-04)" minWidth={0} color="var(--text)">
+      <details>
+        <summary style={disclosureStyle}>{guide ? "예제 설명·설정 및 조회 상태" : "예제 설정 및 조회 상태"}</summary>
+        <Box display="grid" gap="var(--space-04)" paddingBlock="var(--space-02)">
+          {guide && <p style={{ margin: 0, color: "var(--text-secondary)" }}>{guide}</p>}
+          <Box display="flex" flexWrap="wrap" alignItems="flex-end" gap="var(--space-03)">
+            <Box width="min(100%, 16rem)">
+              <Select label="다음 응답" options={outcomeOptions} value={outcome}
+                onValueChange={(value) => setOutcome(value as Outcome)} />
+            </Box>
+            <Caption as="p" style={{ flex: "1 1 14rem" }}>
+              선택한 응답은 다음 조회 한 번에만 적용됩니다.
+            </Caption>
+          </Box>
+          <div role="group" aria-label="목록 상태">
+            <Box as="dl" display="grid" gridTemplateColumns="max-content minmax(0, 1fr)"
+              gap="var(--space-01) var(--space-04)" margin={0}>
+              <dt style={termStyle}>입력 중인 조건</dt>
+              <dd style={detailStyle}>{describe(draft)}{edited ? " · 아직 적용하지 않음" : ""}</dd>
+              <dt style={termStyle}>적용한 조건</dt>
+              <dd style={detailStyle}>{describe(applied)}</dd>
+              <dt style={termStyle}>정렬</dt>
+              <dd style={detailStyle}>{sortText}</dd>
+              <dt style={termStyle}>페이지</dt>
+              <dd style={detailStyle}>{page}페이지</dd>
+            </Box>
+          </div>
         </Box>
-        <Caption as="p" style={{ flex: "1 1 14rem" }}>
-          선택한 응답은 다음 조회 한 번에만 적용됩니다.
-        </Caption>
-      </Box>
+      </details>
 
-      <FilterBar
-        label="프로젝트 조회"
-        onSubmit={search}
-        filters={filtersOf(applied)}
-        filtersLabel="적용한 조건"
-        onFilterRemove={removeFilter}
-        actions={<>
-          <Button variant="outline" onClick={reset}><Icon name="rotate" />초기화</Button>
-          <Button type="submit"><Icon name="search" />조회</Button>
-        </>}
-      >
-        {/* One column on narrow screens, two in a medium bar and one line when it is wide. */}
-        <Grid container columns={{ xs: 1, md: 2, lg: 4 }} gap="space-03">
-          <TextField ref={keywordInput} label="검색어" type="search" autoComplete="off"
-            placeholder="프로젝트명, ID, 담당자" value={draft.keyword}
-            onChange={(event) => setDraft({ ...draft, keyword: event.target.value })} />
-          <Select label="담당 팀" options={teamOptions} value={draft.team}
-            onValueChange={(team) => setDraft({ ...draft, team })} />
-          <Grid size={2}>
+      <div>
+        <FilterBar
+          label="프로젝트 조회"
+          onSubmit={search}
+          filters={filtersOf(applied)}
+          filtersLabel="적용한 조건"
+          onFilterRemove={removeFilter}
+          actions={<>
+            <Button variant="outline" color="secondary" onClick={reset}><Icon name="rotate" />초기화</Button>
+            <Button type="submit"><Icon name="search" />조회</Button>
+          </>}
+        >
+          <Box flex={fieldFlex(2, 11)}>
+            <TextField ref={keywordInput} label="검색어" type="search" autoComplete="off"
+              placeholder="프로젝트명, ID, 담당자" value={draft.keyword}
+              onChange={(event) => setDraft({ ...draft, keyword: event.target.value })} />
+          </Box>
+          <Box flex={fieldFlex(1, 10)}>
+            <Select label="담당 팀" options={teamOptions} value={draft.team}
+              onValueChange={(team) => setDraft({ ...draft, team })} />
+          </Box>
+          <Box flex={fieldFlex(2, 20)}>
             <DateRangePicker label="마감일" startLabel="마감일 시작" endLabel="마감일 끝"
               value={draft.period} onValueChange={(period) => setDraft({ ...draft, period })} />
-          </Grid>
-        </Grid>
-      </FilterBar>
-
-      <div role="group" aria-label="목록 상태">
-        <Box as="dl" display="grid" gridTemplateColumns="max-content minmax(0, 1fr)"
-          gap="var(--space-01) var(--space-04)" margin={0}>
-          <dt style={termStyle}>입력 중인 조건</dt>
-          <dd style={detailStyle}>{describe(draft)}{edited ? " · 아직 적용하지 않음" : ""}</dd>
-          <dt style={termStyle}>적용한 조건</dt>
-          <dd style={detailStyle}>{describe(applied)}</dd>
-          <dt style={termStyle}>정렬</dt>
-          <dd style={detailStyle}>
-            {sort && sortColumn ? `${sortColumn.header} ${sort.direction === "asc" ? "오름차순" : "내림차순"}` : "기본 순서"}
-          </dd>
-          <dt style={termStyle}>페이지</dt>
-          <dd style={detailStyle}>{page}페이지</dd>
-        </Box>
-        <Caption as="p" role="status">{empty ? emptyTitle : ""}</Caption>
+          </Box>
+        </FilterBar>
+        {/* Always mounted and outside the folded area, so the change is announced and stays visible. */}
+        <Caption as="p" role="status" style={{ marginTop: edited ? "var(--space-02)" : 0 }}>
+          {edited ? "입력한 조건을 아직 적용하지 않았습니다. 조회를 누르면 결과에 반영합니다." : ""}
+        </Caption>
+        <p role="status" style={spokenStyle}>{empty ? emptyTitle : ""}</p>
       </div>
 
       {empty ? (
-        <Box ref={grid} tabIndex={-1} role="group" aria-label="프로젝트 목록" display="grid" justifyItems="center"
-          gap="var(--space-03)" padding="var(--space-08) var(--space-04)" border="1px solid var(--border)"
-          borderRadius="var(--control-radius)"
-          style={{ textAlign: "center" }}>
-          <strong>{emptyTitle}</strong>
-          {result.total === 0 ? <>
-            <p style={{ margin: 0 }}>프로젝트를 등록하면 이 목록에 표시됩니다.</p>
-            <Button variant="outline" onClick={requery}>다시 조회</Button>
-          </> : <>
-            <p style={{ margin: 0 }}>검색어나 마감일을 바꾸거나 조건을 초기화하세요.</p>
-            <Button variant="outline" onClick={reset}>조건 초기화</Button>
-          </>}
+        <Box ref={grid} tabIndex={-1} role="group" aria-label="프로젝트 목록" minWidth={0}
+          border="1px solid var(--border)" borderRadius="var(--control-radius)">
+          <Box display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between"
+            gap="var(--space-02) var(--space-04)" padding="var(--space-04)">
+            <strong style={{ fontWeight: "var(--font-weight-semibold)" }}>프로젝트 목록</strong>
+            {summary}
+          </Box>
+          <Box display="grid" justifyItems="center" gap="var(--space-03)"
+            padding="var(--space-06) var(--space-04) var(--space-08)" style={{ textAlign: "center" }}>
+            <strong>{emptyTitle}</strong>
+            {result.total === 0 ? <>
+              <p style={{ margin: 0 }}>프로젝트를 등록하면 이 목록에 표시됩니다.</p>
+              <Button variant="outline" onClick={requery}>다시 조회</Button>
+            </> : <>
+              <p style={{ margin: 0 }}>검색어나 마감일을 바꾸거나 조건을 초기화하세요.</p>
+              <Button variant="outline" onClick={reset}>조건 초기화</Button>
+            </>}
+          </Box>
         </Box>
       ) : <DataGrid
         ref={grid}
@@ -294,6 +339,7 @@ export function ProjectListDemo() {
         searchable={false}
         showDensityToggle={false}
         showColumnVisibility={false}
+        toolbarActions={summary}
         sort={sort}
         onSortChange={setSort}
         page={page}

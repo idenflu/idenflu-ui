@@ -114,9 +114,19 @@ const behaviors={
     assert.equal(rows(),5);
     await type(field(root,'검색어'),'결제');
     assert.equal(rows(),5,'editing alone keeps the result');
+    // The settings are folded, but the unapplied input is announced outside them.
+    const details=root.querySelector('details');
+    const summary=()=>named(root,'[role="group"]','결과 요약').textContent;
+    const notice=()=>[...root.querySelectorAll('[role="status"]')].find(item=>item.textContent.includes('아직 적용하지 않았습니다'));
+    assert.equal(details.open,false);
+    assert.ok(notice() && !details.contains(notice()));
+    assert.equal(summary(),'전체 · 기본 순서 · 1페이지');
     await click(root,'조회');
+    assert.equal(notice(),undefined);
+    assert.equal(summary(),'조회 중 · 검색어 결제 · 항목 수는 이전 조회 기준');
     await wait(500);
     assert.equal(rows(),1);
+    assert.equal(summary(),'검색어 결제 · 기본 순서 · 1페이지');
     assert.match(root.querySelector('tbody').textContent,/결제 흐름 개선/);
   },
   async masterDetail(root) {
@@ -169,6 +179,11 @@ const behaviors={
   },
   async basicForm(root) {
     const name=()=>field(root,'거래처명');
+    // Lines separate the three groups; there is none above the first one.
+    assert.deepEqual([...root.querySelectorAll('form > section')].map(section=>/border-top:[^;]*--border-subtle/.test(section.getAttribute('style'))),[false,true,true]);
+    // Save is the only button in the primary color.
+    assert.ok(named(root,'button','취소').matches('.idsButton-outline.idsButton-secondary'));
+    assert.ok(named(root,'button','저장').matches('.idsButton-default.idsButton-primary'));
     await type(name(),'새 거래처');
     assert.match(status(root),/저장하지 않은 변경/);
     await click(root,'취소');
@@ -188,12 +203,17 @@ const behaviors={
   },
   async orderForm(root) {
     const total=()=>root.querySelector('output').textContent;
+    // The basis and the total are read in this order, before the button.
+    const summary=()=>[...root.querySelectorAll('dl')].map(list=>[...list.querySelectorAll('dt, dd')].map(item=>item.textContent));
+    assert.deepEqual(summary(),[['공급가액','3,170,000원','부가세 (10%)','317,000원'],['총 주문 금액','3,487,000원']]);
+    assert.ok(root.querySelector('output').compareDocumentPosition(named(root,'button','주문 등록')) & 4);
     const quantity=()=>field(root,'광전 센서 수량');
     assert.equal(total(),'3,487,000원');
     // The field reports a quantity when focus leaves it, by Enter or by its step buttons.
     const enter=async value=>{ await act(()=>quantity().focus()); await type(quantity(),value); await act(()=>quantity().blur()); };
     await enter('20');
     assert.equal(total(),'4,015,000원');
+    assert.deepEqual(summary()[0],['공급가액','3,650,000원','부가세 (10%)','365,000원']);
     await act(()=>quantity().closest('.idsField-group').querySelector('button').click());
     assert.equal(total(),'4,067,800원');
     // A quantity out of range is not ordered with the previous one.
@@ -221,7 +241,7 @@ const behaviors={
   },
   async dashboard(root) {
     const read=()=>({
-      cards:root.querySelector('.idsCard-root')?.textContent,
+      metrics:root.querySelector('[role="list"][aria-label="핵심 지표"]')?.textContent,
       chart:[...root.querySelectorAll('p')].map(item=>item.textContent).find(text=>text.startsWith('접수는')),
       table:root.querySelector('tfoot')?.textContent,
     });
@@ -239,14 +259,14 @@ const behaviors={
     observer.disconnect();
     assert.deepEqual(renamed.map(record=>record.target.getAttribute('aria-label')),[]);
     assert.equal(region.isConnected,false);
-    assert.deepEqual(read(),{cards:undefined,chart:undefined,table:undefined});
+    assert.deepEqual(read(),{metrics:undefined,chart:undefined,table:undefined});
     await wait(700);
     const after=read();
-    for(const area of ['cards','chart','table']) {
+    for(const area of ['metrics','chart','table']) {
       assert.ok(after[area],area);
       assert.notEqual(after[area],before[area],area);
     }
-    assert.match(after.cards,/169건/);
+    assert.match(after.metrics,/169건/);
     assert.match(after.table,/169/);
     assert.equal(after.chart,'접수는 1주 36건에서 4주 49건으로 늘었습니다. 가장 많이 접수된 주는 4주(49건)입니다.');
     // Choosing the period already shown does not ask again.
@@ -254,6 +274,15 @@ const behaviors={
     assert.deepEqual(read(),after);
   },
 };
+
+test('the project list document renders without matchMedia, on a server and in Node',async()=>{
+  assert.equal(typeof globalThis.matchMedia,'undefined');
+  const {ProjectListPattern}=await load({entryPoints:[join(siteRoot,'pages/patterns/project-list/page.tsx')]});
+  const {renderToString}=packageRequire('react-dom/server');
+  assert.match(renderToString(React.createElement(ProjectListPattern)),/idenflu-ui-section-description">담당 팀에서[\s\S]*예제 설정 및 조회 상태/);
+  const view=await mount(ProjectListPattern);
+  try { assert.equal(view.container.querySelectorAll('tbody tr[data-grid-row-id]').length,5); } finally { await view.dispose(); }
+});
 
 test('every composition has a behavior check',()=>assert.deepEqual(Object.keys(behaviors),compositionKeys));
 for(const [name,run] of Object.entries(behaviors)) test(`copied code of ${compositions[name].title} keeps its behavior`,async()=>{

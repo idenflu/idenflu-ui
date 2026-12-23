@@ -19,7 +19,19 @@ const initialLines: Line[] = [
 
 const won = (value: number) => `${value.toLocaleString("ko-KR")}원`;
 const lineAmount = (line: Line) => line.price * Number(line.quantity);
-const numberStyle: React.CSSProperties = { textAlign: "end", whiteSpace: "nowrap" };
+const numberStyle: React.CSSProperties = { textAlign: "end", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" };
+// 21px at the default size; it follows the font size setting like the other text.
+const totalStyle: React.CSSProperties = { fontSize: "calc(var(--font-size-base) + 7px)", lineHeight: "var(--line-height-heading)" };
+
+/** One amount of the summary. It stays on one line and moves below its label when both do not fit. */
+function SummaryAmount({ label, style, children }: { label: string; style?: React.CSSProperties; children: React.ReactNode }) {
+  return (
+    <Box display="flex" flexWrap="wrap" alignItems="baseline" columnGap="var(--space-04)" minWidth={0}>
+      <dt>{label}</dt>
+      <dd style={{ ...numberStyle, margin: 0, marginInlineStart: "auto", ...style }}>{children}</dd>
+    </Box>
+  );
+}
 
 export function OrderFormDemo() {
   const [partner, setPartner] = React.useState("hanbit");
@@ -88,7 +100,7 @@ export function OrderFormDemo() {
                     <TableHeaderCell scope="row">
                       <Box as="span" display="grid">
                         <span>{line.name}</span>
-                        <small style={{ color: "var(--text-secondary)", fontWeight: "normal" }}>{line.code}</small>
+                        <Caption as="small">{line.code}</Caption>
                       </Box>
                     </TableHeaderCell>
                     <TableCell>
@@ -104,21 +116,34 @@ export function OrderFormDemo() {
           </Box>
         </Grid>
 
-        <Box as="section" aria-labelledby={totalTitle} display="grid" gap="var(--space-04)" minWidth={0}
-          padding="var(--space-05)" border="1px solid var(--border)" borderRadius="var(--control-radius)">
+        <Box as="section" aria-labelledby={totalTitle} display="grid" gap="var(--space-03)" minWidth={0}
+          paddingBlock="var(--space-04) 0" style={{ borderTop: "1px solid var(--border-strong)" }}>
           <Heading as="h3" size="sm" id={totalTitle} style={{ margin: 0 }}>합계</Heading>
-          <Box as="dl" display="grid" gridTemplateColumns="auto minmax(0, 1fr)" gap="var(--space-02) var(--space-04)" margin={0}>
-            <dt>공급가액</dt>
-            <dd style={{ margin: 0, textAlign: "end" }}>{won(supply)}</dd>
-            <dt>부가세 (10%)</dt>
-            <dd style={{ margin: 0, textAlign: "end" }}>{won(tax)}</dd>
-            <dt style={{ fontWeight: "var(--font-weight-semibold)" }}>총 주문 금액</dt>
-            <dd style={{ margin: 0, textAlign: "end", fontWeight: "var(--font-weight-semibold)" }}>
-              <output aria-label="총 주문 금액">{won(supply + tax)}</output>
-            </dd>
-          </Box>
-          <Button type="submit" fullWidth>주문 등록</Button>
-          <Caption as="p" role="status" style={{ margin: 0 }}>{message}</Caption>
+          {/* This Grid follows the width of the summary itself: 8 + 1 + 8 columns with room, one column without. */}
+          <Grid container columns={{ xs: 1, md: 17 }} rowGap="space-04" columnGap={0}>
+            <Grid size={{ xs: 1, md: 8 }} rowSpan={{ xs: 1, md: 2 }}>
+              <Box as="dl" display="grid" gap="var(--space-02)" margin={0} color="var(--text-secondary)">
+                <SummaryAmount label="공급가액">{won(supply)}</SummaryAmount>
+                <SummaryAmount label="부가세 (10%)">{won(tax)}</SummaryAmount>
+              </Box>
+            </Grid>
+            {/* Stretched across one column it is a horizontal line; centered in its own column, a vertical one. */}
+            <Grid aria-hidden="true" rowSpan={{ xs: 1, md: 2 }} justifySelf={{ xs: "stretch", md: "center" }}
+              style={{ borderTop: "1px solid var(--border-subtle)", borderInlineStart: "1px solid var(--border-subtle)" }} />
+            <Grid size={{ xs: 1, md: 8 }}>
+              <Box as="dl" margin={0} style={{ fontWeight: "var(--font-weight-semibold)" }}>
+                <SummaryAmount label="총 주문 금액" style={totalStyle}>
+                  <output aria-label="총 주문 금액">{won(supply + tax)}</output>
+                </SummaryAmount>
+              </Box>
+            </Grid>
+            <Grid size={{ xs: 1, md: 8 }} justifySelf={{ xs: "stretch", md: "end" }} minWidth={130}>
+              <Button type="submit" fullWidth>주문 등록</Button>
+            </Grid>
+            <Grid size="full" justifySelf={{ xs: "start", md: "end" }}>
+              <Caption as="p" role="status">{message}</Caption>
+            </Grid>
+          </Grid>
         </Box>
       </Grid>
     </Box>

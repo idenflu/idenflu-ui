@@ -1,7 +1,8 @@
 const {test,expect}=require('@playwright/test');
 
 // #80: the four project lists put searching first. Search keeps the Primary fill, new project uses the
-// Primary outline, and the DataGrid toggles keep their #20 look (neutral outline off, Primary fill on).
+// Primary soft tint, reset a neutral outline, and the DataGrid toggles keep their #20 look (neutral
+// outline off, Primary fill on).
 const sample='/index.html?layout=sidebar';
 const lists=['전체 프로젝트','진행 중 프로젝트','검토 요청','완료된 프로젝트'];
 const panel=page=>page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
@@ -10,6 +11,20 @@ const look=locator=>locator.evaluate(element=>{
   return {background:style.backgroundColor,color:style.color,shadow:style.boxShadow};
 });
 const settle=locator=>locator.evaluate(element=>Promise.all(element.getAnimations().map(animation=>animation.finished)));
+// Computed colors are rgb() or, for color-mix() values, color(srgb ...).
+const channels=value=>{
+  const srgb=value.match(/^color\(srgb ([\d.e+-]+) ([\d.e+-]+) ([\d.e+-]+)\)$/);
+  if(srgb)return srgb.slice(1,4).map(Number);
+  const rgb=value.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
+  if(!rgb)throw new Error(`Expected an opaque color: ${value}`);
+  return rgb.slice(1,4).map(channel=>Number(channel)/255);
+};
+const luminance=value=>channels(value).map(channel=>channel<=0.04045?channel/12.92:((channel+0.055)/1.055)**2.4)
+  .reduce((sum,channel,index)=>sum+channel*[0.2126,0.7152,0.0722][index],0);
+const contrast=(a,b)=>{
+  const [light,dark]=[luminance(a),luminance(b)].sort((x,y)=>y-x);
+  return (light+0.05)/(dark+0.05);
+};
 // A violet brand scale stands in for an app's own accent color.
 const customAccent=':root { --color-brand-100: #f3edff; --color-brand-200: #e4d7fe; --color-brand-300: #b79cf2; --color-brand-500: #6d28d9; --color-brand-600: #5b21b6; --color-brand-700: #4c1d95; --color-brand-800: #3b1676; --color-brand-900: #261050; }';
 
@@ -18,7 +33,7 @@ async function navigate(page,label){
   await expect(panel(page).getByRole('heading',{level:1,name:label,exact:true})).toBeVisible();
 }
 
-test('the four project lists fill search, outline new project and keep Enter search and the create dialog',async({page})=>{
+test('the four project lists fill search, soften new project and keep Enter search and the create dialog',async({page})=>{
   await page.goto(sample);
   for(const title of lists){
     if(title!=='전체 프로젝트')await navigate(page,title);
@@ -29,7 +44,10 @@ test('the four project lists fill search, outline new project and keep Enter sea
     await expect(submit).toHaveClass(/\bidsButton-default\b/);
     await expect(submit).toHaveClass(/\bidsButton-primary\b/);
     await expect(submit.locator('.icon-search')).toHaveCount(1);
-    await expect(create).toHaveClass(/\bidsButton-outline\b/);
+    const reset=search.getByRole('button',{name:'초기화',exact:true});
+    await expect(reset).toHaveClass(/\bidsButton-outline\b/);
+    await expect(reset).toHaveClass(/\bidsButton-secondary\b/);
+    await expect(create).toHaveClass(/\bidsButton-soft\b/);
     await expect(create).toHaveClass(/\bidsButton-primary\b/);
     await expect(create).toHaveText('새 프로젝트');
     await expect(create.locator('.icon-plus')).toHaveCount(1);
@@ -67,7 +85,9 @@ test('new project states stay apart from the active grid toggles in light, dark 
   await page.goto(sample);
   const grid=panel(page).getByRole('group',{name:'전체 프로젝트 목록',exact:true});
   const create=grid.locator('.idsDataGrid-toolbar').getByRole('button',{name:'새 프로젝트',exact:true});
-  const submit=panel(page).getByRole('search',{name:'프로젝트 필터 검색',exact:true}).getByRole('button',{name:'검색',exact:true});
+  const search=panel(page).getByRole('search',{name:'프로젝트 필터 검색',exact:true});
+  const submit=search.getByRole('button',{name:'검색',exact:true});
+  const reset=search.getByRole('button',{name:'초기화',exact:true});
   const filterToggle=grid.getByRole('button',{name:'컬럼 필터',exact:true});
   const densityToggle=grid.getByRole('button',{name:'촘촘한 행 간격',exact:true});
   const idleTool=grid.getByRole('button',{name:'CSV 내보내기',exact:true});
@@ -91,16 +111,19 @@ test('new project states stay apart from the active grid toggles in light, dark 
         const probe=document.createElement('span');
         document.body.append(probe);
         const resolve=token=>{probe.style.color=`var(${token})`;return getComputedStyle(probe).color;};
-        const values={primary:resolve('--primary'),border:resolve('--border-accent')};
+        const values={text:resolve('--text')};
         probe.remove();
         return values;
       });
       const label=`${accent} ${theme}`;
 
       const rest=await look(create);
-      expect(rest.background,label).toBe('rgba(0, 0, 0, 0)');
-      expect(rest.color,label).toBe(tokens.primary);
-      expect(rest.shadow,label).toBe(`${tokens.border} 0px 0px 0px 1px inset`);
+      expect(rest.shadow,label).toBe('none');
+      expect(contrast(rest.color,rest.background),label).toBeGreaterThanOrEqual(4.5);
+      const neutral=await look(reset);
+      expect(neutral.background,label).toBe('rgba(0, 0, 0, 0)');
+      expect(neutral.color,label).toBe(tokens.text);
+      expect(neutral.shadow,label).not.toBe('none');
       // Search and the pressed toggles share the Primary fill; idle tools keep a neutral outline.
       const fill=await look(submit);
       expect(fill.background,label).not.toBe(rest.background);
@@ -109,14 +132,14 @@ test('new project states stay apart from the active grid toggles in light, dark 
         await expect(toggle).toHaveClass(/\bidsButton-primary\b/);
         expect((await look(toggle)).background,label).toBe(fill.background);
       }
-      expect((await look(idleTool)).shadow,label).not.toBe(rest.shadow);
+      expect((await look(idleTool)).shadow,label).not.toBe('none');
 
-      // Hover adds a tint of the outline's own color and keeps its label and border.
+      // Hover deepens the tint without reaching the fill of search.
       await create.hover();
       await expect.poll(async()=>(await look(create)).background).not.toBe(rest.background);
       await settle(create);
       const hovered=await look(create);
-      expect([hovered.color,hovered.shadow],label).toEqual([rest.color,rest.shadow]);
+      expect(contrast(hovered.color,hovered.background),label).toBeGreaterThanOrEqual(4.5);
       expect(hovered.background,label).not.toBe(fill.background);
 
       // Pressing deepens the tint. Releasing elsewhere keeps the create dialog closed.
@@ -130,21 +153,105 @@ test('new project states stay apart from the active grid toggles in light, dark 
       await expect(page.locator('dialog[open]')).toHaveCount(0);
       await create.evaluate(element=>element.blur());
 
-      // Keyboard focus adds a ring around the outline.
+      // Keyboard focus adds a ring.
       await page.keyboard.press('Shift');
       await create.focus();
       await expect.poll(()=>create.evaluate(element=>element.matches(':focus-visible'))).toBe(true);
       const focused=await look(create);
-      expect(focused.shadow,label).not.toBe(rest.shadow);
       expect(focused.shadow,label).not.toBe('none');
       await create.evaluate(element=>element.blur());
 
       results[label]={rest,fill:fill.background};
     }
   }
-  // The custom accent recolors the outline and the fill in both themes.
+  // The custom accent recolors the tint and the fill in both themes.
   for(const theme of ['light','dark']){
-    expect(results[`custom ${theme}`].rest.shadow).not.toBe(results[`default ${theme}`].rest.shadow);
+    expect(results[`custom ${theme}`].rest.background).not.toBe(results[`default ${theme}`].rest.background);
     expect(results[`custom ${theme}`].fill).not.toBe(results[`default ${theme}`].fill);
+  }
+});
+
+test('project names lead their id and progress, and the filter edge stays subtle',async({page})=>{
+  await page.goto(sample);
+  const grid=panel(page).getByRole('group',{name:'전체 프로젝트 목록',exact:true});
+  const row=grid.locator('tr[data-grid-row-id="PRJ-001"]');
+  const filters=panel(page).locator('.layout-filter-panel');
+  for(const width of [1440,390]){
+    await page.setViewportSize({width,height:900});
+    await expect(row.locator('.layout-project-link-title')).toHaveCSS('font-weight','500');
+    await expect(row.locator('.layout-project-link small')).toHaveCSS('font-weight','400');
+    await expect(row.locator('.layout-project-link small')).toHaveCSS('font-size','12px');
+    await expect(row.locator('.layout-progress-cell > span').last()).toHaveCSS('font-size','12px');
+  }
+  for(const theme of ['light','dark']){
+    await page.evaluate(value=>window.IdenfluTheme.set(value),theme);
+    const subtle=await page.evaluate(()=>{
+      const probe=document.createElement('span');
+      probe.style.color='var(--border-subtle)';
+      document.body.append(probe);
+      const color=getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    });
+    await expect(filters,theme).toHaveCSS('border-top-color',subtle);
+  }
+});
+
+test('narrow project toolbars keep the tools on one line and hold the table still on selection',async({page})=>{
+  const names=['새 프로젝트','컬럼 필터','촘촘한 행 간격','CSV 내보내기','Excel 내보내기'];
+  const hintText='행을 선택하면 수정하거나 삭제할 수 있습니다.';
+  for(const width of [390,412]){
+    await page.setViewportSize({width,height:844});
+    await page.goto(sample);
+    const grid=panel(page).getByRole('group',{name:'전체 프로젝트 목록',exact:true});
+    const tools=names.map(name=>grid.locator('.idsDataGrid-toolbar').getByRole('button',{name,exact:true}));
+    const first=grid.locator('tbody tr[data-grid-row-id]').first();
+    const hint=grid.getByText(hintText,{exact:true});
+    await expect(first).toBeVisible();
+    await expect(hint).toBeVisible();
+    const place=async()=>({
+      tools:await Promise.all(tools.map(async tool=>{
+        const box=await tool.boundingBox();
+        return box.y+box.height/2;
+      })),
+      row:(await first.boundingBox()).y,
+    });
+    const before=await place();
+    const line=await hint.boundingBox();
+    expect(Math.max(...before.tools)-Math.min(...before.tools),`${width}px tools share a line`).toBeLessThanOrEqual(1);
+
+    await first.getByRole('checkbox').check();
+    const selection=grid.locator('.idsDataGrid-selection');
+    await expect(selection.getByRole('button',{name:'선택 삭제',exact:true})).toBeVisible();
+    await expect(hint).toHaveCount(0);
+    // The selection actions take the hint's place, so nothing else moves.
+    const box=await selection.boundingBox();
+    expect([Math.round(box.y-line.y),Math.round(box.height-line.height)],`${width}px selection line`).toEqual([0,0]);
+    const after=await place();
+    expect(Math.abs(after.row-before.row),`${width}px first row stays in place`).toBeLessThanOrEqual(1);
+    after.tools.forEach((middle,index)=>expect(Math.abs(middle-before.tools[index]),`${width}px ${names[index]}`).toBeLessThanOrEqual(1));
+    // They also come first in the keyboard order, before the tools below them.
+    const clear=selection.getByRole('button',{name:'선택 해제',exact:true});
+    await clear.focus();
+    await page.keyboard.press('Tab');
+    await expect(tools[0]).toBeFocused();
+    await clear.press('Enter');
+    await expect(hint).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+
+    // Without rows there is nothing to select, so the hint and its line go away.
+    await panel(page).getByRole('search',{name:'프로젝트 필터 검색',exact:true}).getByRole('button',{name:'초기화',exact:true}).click();
+    await expect(hint).toHaveCount(0);
+  }
+  // Wider toolbars already fit the tools on one line and add no line for the hint.
+  for(const width of [430,600,1440]){
+    await page.setViewportSize({width,height:844});
+    await page.goto(sample);
+    const grid=panel(page).getByRole('group',{name:'전체 프로젝트 목록',exact:true});
+    await expect(grid.locator('tbody tr[data-grid-row-id]').first()).toBeVisible();
+    await expect(grid.getByText(hintText,{exact:true})).toBeHidden();
+    const create=await grid.getByRole('button',{name:'새 프로젝트',exact:true}).boundingBox();
+    const bar=await grid.locator('.idsDataGrid-tools').boundingBox();
+    expect(bar.height-create.height,`${width}px one line`).toBeLessThanOrEqual(1);
   }
 });

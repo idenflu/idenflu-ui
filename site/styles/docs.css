@@ -192,10 +192,10 @@
 }
 .doc-heading h1 {
   margin: 0;
-  font-size: calc(var(--font-size-base) + 30px);
-  line-height: calc(var(--line-height-base) + 30px);
-  font-weight: 600;
-  letter-spacing: -1.7px;
+  font-size: calc(var(--font-size-base) + 22px);
+  line-height: calc(var(--line-height-base) + 22px);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -1px;
 }
 .doc-description {
   max-width: 680px;
@@ -738,10 +738,6 @@
   .topbar-caption {
     display: none;
   }
-  .doc-heading h1 {
-    font-size: calc(var(--font-size-base) + 24px);
-    line-height: calc(var(--line-height-base) + 24px);
-  }
 }
 @media (max-width: 600px) {
   .docs-topbar {
@@ -754,9 +750,8 @@
     margin-bottom: var(--space-08);
   }
   .doc-heading h1 {
-    font-size: calc(var(--font-size-base) + 18px);
-    line-height: calc(var(--line-height-base) + 18px);
-    letter-spacing: -1px;
+    font-size: calc(var(--font-size-base) + 14px);
+    line-height: calc(var(--line-height-base) + 14px);
     overflow-wrap: anywhere;
   }
   .doc-description {
