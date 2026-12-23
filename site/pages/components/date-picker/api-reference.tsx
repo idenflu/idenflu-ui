@@ -56,7 +56,7 @@ export function DatePickerAPIReference() {return <>
     ['← / → · ↑ / ↓ · Home / End','연도·월 목록','항목 이동','한 칸 또는 한 줄씩 이동하고 Home·End는 줄의 처음·끝으로 이동합니다. 목록 끝을 넘으면 이전·다음 해나 12년으로 넘어가며 선택할 수 없는 연도·월로는 이동하지 않습니다.'],
     ['PageUp / PageDown','연도·월 목록','해·12년 이동','월 목록은 1년, 연도 목록은 12년씩 이동합니다. 이전·다음 버튼과 같습니다.'],
     ['Enter / Space','연도·월 항목','선택','연도를 고르면 그 해의 월 목록을, 월을 고르면 그 달의 날짜를 엽니다.'],
-    ['Escape / Tab','달력','닫기·기본 탐색','연도·월 목록에서는 Escape가 탐색을 취소하고 날짜 화면과 처음 누른 연도·월 버튼으로 돌아갑니다. 날짜 화면에서는 달력을 닫고 달력 열기 버튼으로 포커스를 복원합니다. Tab은 이전 버튼, 연도·월 버튼, 다음 버튼, 격자, 하단 버튼 순서를 따릅니다.'],
+    ['Escape / Tab','달력','닫기·기본 탐색','연도·월 목록에서는 Escape가 탐색을 취소하고 날짜 화면과 처음 누른 연도·월 버튼으로 돌아갑니다. 날짜 화면에서는 달력을 닫고 달력 열기 버튼으로 포커스를 복원합니다. Tab은 이전 버튼, 연도·월 버튼, 다음 버튼, 격자, 하단 버튼 순서를 따릅니다. Tab이나 Shift+Tab으로 필드를 벗어나면 달력을 닫고 이동한 요소의 포커스를 유지합니다.'],
   ]} /></Section>
   <Section id="date-styles" title="스타일" description="단일 선택과 범위 선택은 동일한 테마·크기 토큰을 공유합니다."><ReferenceTable label="Date picker 스타일" rows={[
     ['size / className / classNames','지원 속성','md / undefined / undefined','크기는 size로, 배치와 스타일 조정은 바깥 요소의 className으로 지정합니다. 라벨·입력·문구는 classNames의 label·input·helperText·error로 지정합니다.'],

@@ -433,6 +433,15 @@ function DateWidget({
         className="idsControl idsField-body idsDatePicker-body"
         data-size={size ?? "md"}
         ref={pickerRef}
+        onBlur={(event) => {
+          // Without a next element the window lost focus or the press hit the panel itself.
+          if (
+            open &&
+            event.relatedTarget &&
+            !event.currentTarget.contains(event.relatedTarget as Node)
+          )
+            close();
+        }}
       >
         {range ? (
           <div
