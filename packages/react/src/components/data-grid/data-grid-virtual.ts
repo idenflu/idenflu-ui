@@ -154,11 +154,11 @@ export function useDataGridVirtualization<T>({enabled, rows, getRowId, scrollRef
   React.useEffect(() => {
     const previous = previousWindow.current;
     previousWindow.current = {enabled, resetKey};
-    if ((!enabled && !previous.enabled) || (previous.enabled === enabled && previous.resetKey === resetKey)) return;
+    if (previous.enabled === enabled && previous.resetKey === resetKey) return;
     const element = scrollRef.current;
     if (!element) return;
-    // Only the vertical axis is reset; pinned columns and horizontal position
-    // remain stable when filters or pages change.
+    // Ordinary tables start another page or result at its first row as well. Only the
+    // vertical axis is reset; pinned columns and horizontal position remain stable.
     element.scrollTop = 0;
     if (enabled) virtualizer.scrollToOffset(0, {behavior:'auto'});
   }, [enabled, resetKey, scrollRef, virtualizer]);

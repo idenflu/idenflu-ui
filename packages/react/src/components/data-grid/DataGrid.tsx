@@ -638,7 +638,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
           rows={shownRows} getRowId={getRowId} scrollRef={scroll} headerRef={header} prepareScrollRef={prepareScroll}
           keepRowIds={keepRowIds} options={typeof virtualized === 'object' ? virtualized : undefined}
           density={density} headerRows={headerRows} maxHeight={virtualMaxHeight}
-          resetKey={JSON.stringify([criteria, paginated ? page : 'all', blocked, headerRows, scrollResetKey])}
+          resetKey={JSON.stringify([criteria, paginated ? page : 'all', virtualEnabled && [blocked, headerRows], scrollResetKey])}
           measureKey={JSON.stringify([density, resolvedWidths, visibleColumns.map(column => column.id), headerRows])}
           columnCount={columnCount} renderRow={renderRow} onFocusCapture={event => {
           const row = (event.target as HTMLElement).closest<HTMLTableRowElement>('tr[data-grid-row-id]');
