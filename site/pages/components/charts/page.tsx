@@ -7,6 +7,7 @@ import { ChartDataDemo, ChartDomainDemo } from "./data-demo";
 import { ChartDecisionTable } from "./decisions";
 import { ChartLimitsDemo } from "./limits-demo";
 import { ChartPlaygroundDemos } from "./playground-demo";
+import { ChartSeriesDemo } from "./series-demo";
 import { ChartStyleDemo } from "./style-demo";
 
 export function ChartsPage() {
@@ -26,6 +27,14 @@ export function ChartsPage() {
         <ChartDashboardDemo />
       </Section>
       <ChartPlaygroundDemos />
+      <Section
+        id="charts-series"
+        numbered={false}
+        title="여러 계열을 막대로 비교"
+        description="tone과 color를 지정하지 않으면 계열을 파랑, 초록, 주황, 보라 순서로 구분합니다. LineChart, ProportionBar와 순서가 같습니다."
+      >
+        <ChartSeriesDemo />
+      </Section>
       <Section
         id="charts-data"
         numbered={false}
@@ -77,7 +86,8 @@ export function ChartsPage() {
       >
         <ul>
           <li>막대와 채운 면은 항상 0에서 시작합니다. 범위를 좁힌 LineChart는 축에 시작값을 적고 면을 채우지 않습니다.</li>
-          <li>막대는 테두리 없이 색의 진하기로 구분합니다. 강제 색상에서는 bordered와 관계없이 테두리와 채움으로 구분합니다.</li>
+          <li>막대는 테두리 없이 색으로 구분하고, 묶은 막대는 범례와 같은 순서로 놓습니다. 강제 색상에서는 bordered와 관계없이 테두리와 무늬로 구분합니다.</li>
+          <li>누적 막대 안의 숫자는 막대 색의 밝기에 따라 흰색이나 검은색으로 표시합니다. color로 지정한 색 위에서도 4.5:1 이상을 유지합니다.</li>
           <li>LineChart와 ProportionBar의 계열은 색, 마커와 선 패턴을 함께 씁니다. 표시 순서나 강조할 계열을 바꿔도 같은 조합을 유지합니다.</li>
           <li>선 끝 라벨을 놓고도 그림 영역이 300px 이상이면 이름과 최신값을 선 끝에 적습니다. 그보다 좁으면 차트 위로 옮기고 고른 항목의 값을 표시합니다.</li>
           <li>숫자나 축 이름이 겹치면 줄여서 표시하고, 고른 항목의 값은 차트 위에 항상 적습니다.</li>

@@ -410,12 +410,12 @@ Button·필드와 같이 패키지는 아래 변수를 선언하지 않고 기�
 
 | 변수 | 기본값 | 적용 대상 |
 | --- | --- | --- |
-| `--chart-bar-emphasis` | `--primary` | `BarChart`에서 강조하는 계열의 막대 |
+| `--chart-bar-emphasis` | `--primary` | `BarChart`에서 강조하는 첫째 계열의 막대 |
 | `--chart-bar-muted` | 라이트 `#8495AD`, 다크 `#667791`. `bordered`이면 `--secondary` | `BarChart`에서 비교하는 계열(`tone="muted"`)의 막대 |
 | `--chart-bar-border` | `--text-muted` | `BarChart`에 `bordered`를 지정했을 때의 1px 테두리 |
 | `--chart-bar-radius` | `0` | 막대의 값 쪽 모서리와 `ProportionBar` 구간의 모서리 |
 | `--chart-series-1` | `--primary` | `LineChart`·`ProportionBar`의 첫째 계열과 `Sparkline` |
-| `--chart-series-2` | 초록. 라이트 `#109D7B`, 다크 `#12B382` | 둘째 계열 |
+| `--chart-series-2` | 초록. 라이트 `#109D7B`, 다크 `#12B382` | 둘째 계열. `BarChart`에서는 강조하는 둘째 계열이며 셋째와 넷째도 같습니다. |
 | `--chart-series-3` | 주황. 라이트 `#D8621A`, 다크 `#E07A2C` | 셋째 계열 |
 | `--chart-series-4` | 보라. 라이트 `#A67AD6`, 다크 `#AE5ECF` | 넷째 계열 |
 | `--chart-line-width` | `2px` | `LineChart`·`Sparkline`의 선. 강조한 계열은 1px 굵게, 나머지는 75% 굵기로 그립니다. |

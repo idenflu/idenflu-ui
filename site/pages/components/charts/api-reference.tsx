@@ -35,7 +35,7 @@ export function APIReference() {
         contracts="BarChart<T>"
         rows={[
           ...dataProps,
-          ["series", "필수", "표시할 계열입니다. 아래 BarChartSeries를 확인하세요."],
+          ["series", "필수", "표시할 계열입니다. 색은 네 개까지 구분합니다. 아래 BarChartSeries를 확인하세요."],
           ["orientation", "vertical", "horizontal이면 긴 항목명과 순위를 가로 막대로 비교합니다."],
           ["stacked", "false", "합하면 전체가 되는 계열을 쌓습니다. 구간 사이는 1px 띄웁니다."],
           ["bordered", "false", "막대에 1px 테두리를 그리고 비교 계열을 연회색으로 채웁니다."],
@@ -53,8 +53,8 @@ export function APIReference() {
         rows={[
           ["key", "필수", "값을 읽을 data의 속성 이름입니다. null은 ‘없음’으로 표시하고 0과 구분합니다."],
           ["label", "필수", "범례와 스크린 리더에 쓸 이름입니다."],
-          ["tone", "emphasis", "muted는 강조 계열과 비교할 기준 수량입니다."],
-          ["color", "tone의 색", "막대의 색입니다. 카드 배경과 3:1 이상 차이 나는 색을 지정하세요."],
+          ["tone", "emphasis", "muted는 강조 계열과 비교할 기준 수량이며 푸른 회색으로 표시합니다."],
+          ["color", "tone과 순서에 따른 색", "막대의 색입니다. 카드 배경과 3:1 이상 차이 나는 색을 지정하세요. 지정하지 않으면 muted는 푸른 회색, 나머지는 순서대로 강조색, 초록, 주황, 보라입니다. 다섯째부터는 푸른 회색으로 표시하고 콘솔에 알립니다. 계열을 빼거나 순서를 바꿔도 남은 계열의 색은 유지됩니다."],
         ]}
       />
       <ReferenceTable
