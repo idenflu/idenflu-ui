@@ -12,20 +12,43 @@
   overflow-wrap: anywhere;
 }
 
+/*
+ * The line runs the full panel height in two parts around the grip, so it never
+ * crosses the dots. The whole 24px handle takes the pointer, not only the marks.
+ */
 .idsSplitter-handle {
+  --_splitter-line: var(--border);
+  --_splitter-dot: var(--text-secondary);
+  --_splitter-grip-bg: transparent;
+
   display: grid;
-  place-items: center;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  justify-items: center;
   width: var(--space-06);
   min-height: var(--space-09);
-  color: var(--text-secondary);
   touch-action: none;
   user-select: none;
   cursor: col-resize;
 
-  &:hover,
-  &:active,
-  &:focus-visible {
-    color: var(--primary);
+  &::before,
+  &::after {
+    content: "";
+    width: 1px;
+    background: var(--_splitter-line);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      --_splitter-dot: var(--primary);
+      --_splitter-grip-bg: var(--primary-lightest);
+    }
+  }
+
+  /* Touch browsers drop :active once the finger moves, so the drag sets an attribute. */
+  &[data-dragging] {
+    --_splitter-line: var(--primary);
+    --_splitter-dot: var(--primary);
+    --_splitter-grip-bg: var(--primary-lighter);
   }
 
   &:focus-visible {
@@ -33,23 +56,52 @@
     outline-offset: -2px;
   }
 
+  /* Forced colors would drop the fills that draw the line and the dots. */
   @media (forced-colors: active) {
+    --_splitter-line: CanvasText;
+    --_splitter-dot: CanvasText;
+    --_splitter-grip-bg: Canvas;
+
+    forced-color-adjust: none;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        --_splitter-dot: Highlight;
+        --_splitter-grip-bg: Canvas;
+      }
+    }
+
+    &[data-dragging] {
+      --_splitter-line: Highlight;
+      --_splitter-dot: HighlightText;
+      --_splitter-grip-bg: Highlight;
+    }
+
     &:focus-visible {
       outline-color: Highlight;
     }
   }
 }
 
-/* 막대 양옆의 여백과 패널 높이 전체에서 드래그할 수 있다. */
 .idsSplitter-grip {
-  width: var(--space-01);
-  height: var(--space-08);
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 24px;
   border-radius: var(--control-radius);
-  background: currentColor;
+  background: var(--_splitter-grip-bg);
   pointer-events: none;
 
-  @media (forced-colors: active) {
-    forced-color-adjust: none;
-    background: CanvasText;
+  /* 가로 2열, 세로 3행의 도트. 6px 칸마다 지름 3px 도트를 하나씩 그린다. */
+  &::before {
+    content: "";
+    width: 12px;
+    height: 18px;
+    background: radial-gradient(
+        circle,
+        var(--_splitter-dot) 1.25px,
+        transparent 1.75px
+      )
+      0 0 / 6px 6px;
   }
 }

@@ -55,6 +55,39 @@ test('the separator controls its own start panel and preserves children and focu
   assert.equal(other.now(),50);
 });
 
+test('only the pointer that started a drag marks and moves the handle', async t=>{
+  const f = fixture(t);
+  await f.render();
+  const handle = f.ref.current;
+  // jsdom has no layout or pointer capture.
+  handle.setPointerCapture = () => {};
+  for (const panel of [handle.previousElementSibling, handle.nextElementSibling]) panel.getBoundingClientRect = () => ({width:100});
+  const pointer = (type, pointerId, clientX=0, button=0) => act(async () => {
+    const event = new MouseEvent(type,{bubbles:true,cancelable:true,clientX,button});
+    Object.defineProperty(event,'pointerId',{value:pointerId});
+    handle.dispatchEvent(event);
+  });
+  const dragging = () => handle.hasAttribute('data-dragging');
+  assert.equal(dragging(),false);
+  await pointer('pointerdown',1,0,2);
+  assert.equal(dragging(),false,'a secondary button does not drag');
+  for (const finish of ['pointerup','pointercancel','lostpointercapture']) {
+    await pointer('pointerdown',1);
+    assert.equal(dragging(),true,finish);
+    await pointer(finish,2);
+    assert.equal(dragging(),true,'another pointer does not end the drag');
+    await pointer(finish,1);
+    assert.equal(dragging(),false,finish);
+  }
+  assert.deepEqual(f.changes,[]);
+  await pointer('pointerdown',1,100);
+  await pointer('pointermove',2,150);
+  await pointer('pointermove',1,120);
+  assert.deepEqual(f.changes,[60]);
+  await pointer('pointerup',1,120);
+  assert.equal(f.now(),60);
+});
+
 test('controlled values, fractional steps and reset targets stay within current limits', async t=>{
   const f = fixture(t);
   const props = {min:28,max:57,defaultValue:36,value:56.9,step:0.2};

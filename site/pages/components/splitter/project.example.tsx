@@ -11,7 +11,7 @@ const pages = [
 
 const initial = 36;
 
-export function ProjectPanels() {
+export function ProjectPanels({ navBackground = false }: { navBackground?: boolean }) {
   const [width, setWidth] = React.useState(initial);
   const [page, setPage] = React.useState(0);
   return (
@@ -39,6 +39,12 @@ export function ProjectPanels() {
           color: var(--text-accent);
           font-weight: var(--font-weight-medium);
         }
+        ${navBackground ? `
+        /* 왼쪽 패널부터 24px 손잡이 가운데의 세로선까지 배경을 채웁니다. */
+        .projectPanels {
+          background: linear-gradient(to right,
+            var(--surface) calc((100% - 24px) * ${width / 100} + 12px), transparent 0);
+        }` : ""}
         @media (forced-colors: active) {
           .projectPanelNav button[aria-current="true"] { text-decoration: underline; }
         }

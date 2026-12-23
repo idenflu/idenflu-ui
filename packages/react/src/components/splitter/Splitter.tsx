@@ -38,6 +38,7 @@ export const Splitter = React.forwardRef<HTMLDivElement, SplitterProps>(
   }, ref) {
     const startId = React.useId();
     const drag = React.useRef<Drag | null>(null);
+    const [dragging, setDragging] = React.useState(false);
     const low = Number.isFinite(min) ? clamp(min, 0, 100) : 10;
     const high = clamp(Number.isFinite(max) ? max : 90, low, 100);
     const initial = clamp(Number.isFinite(defaultValue) ? defaultValue : 50, low, high);
@@ -85,6 +86,7 @@ export const Splitter = React.forwardRef<HTMLDivElement, SplitterProps>(
         id: event.pointerId, x: event.clientX, value: current,
         scale: direction(handle) * 100 / width,
       };
+      setDragging(true);
     }
 
     function move(event: React.PointerEvent<HTMLDivElement>) {
@@ -94,7 +96,9 @@ export const Splitter = React.forwardRef<HTMLDivElement, SplitterProps>(
     }
 
     function finish(event: React.PointerEvent<HTMLDivElement>) {
-      if (drag.current?.id === event.pointerId) drag.current = null;
+      if (drag.current?.id !== event.pointerId) return;
+      drag.current = null;
+      setDragging(false);
     }
 
     return (
@@ -108,6 +112,7 @@ export const Splitter = React.forwardRef<HTMLDivElement, SplitterProps>(
           role="separator"
           tabIndex={0}
           className="idsSplitter-handle"
+          data-dragging={dragging || undefined}
           aria-label={label}
           aria-orientation="vertical"
           aria-controls={startId}
