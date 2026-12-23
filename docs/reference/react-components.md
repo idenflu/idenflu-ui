@@ -201,6 +201,33 @@
 <Select label="팀" options={options} className="team-field" classNames={{ trigger: 'team-trigger' }} />
 ```
 
+### 속성 전달
+
+모든 컴포넌트는 `id`와 `data-*`를 [`ref`](#ref)가 가리키는 요소에 전달합니다. 테스트 선택자나 앱의 측정 코드에서 같은 요소를 찾을 수 있습니다.
+
+| 컴포넌트 | 전달하는 요소 |
+| --- | --- |
+| `TextField`, `TextArea`, `NumberField`, `DatePicker`, `TimePicker`, `DateTimePicker`, `FileUpload`, `Checkbox`, `Radio`, `Switch`, `Slider`, `CommandPalette` | 실제 입력 |
+| `DateRangePicker`, `DateTimeRangePicker` | 시작 입력. `id`는 두 입력에 `-start`와 `-end`를 붙여 전달합니다. |
+| `Select`, `SearchSelect`, `MultiSelect`, `TreeSelect` | 목록을 여는 버튼이나 검색 입력 |
+| `CheckboxGroup`, `RadioGroup` | `fieldset` |
+| `Popover`, `DropdownMenu`, `Tooltip` | 트리거를 감싼 바깥 요소 |
+| 그 밖의 컴포넌트 | 바깥 요소 |
+
+컴포넌트가 직접 관리하는 `data-size` 같은 속성은 바꿀 수 없습니다.
+
+`onFocus`와 `onBlur`는 필드 전체를 기준으로 한 번씩 호출합니다. 숫자 증감 버튼, 달력, 선택 목록처럼 같은 필드에 속한 요소 사이를 이동할 때는 호출하지 않습니다. 폼 라이브러리에서는 `onBlur`로 방문한 필드를 기록합니다. `CheckboxGroup`, `Tabs`, `DataGrid`처럼 여러 요소를 묶은 컴포넌트에도 같은 기준을 적용합니다. 네이티브 입력 속성을 그대로 받는 `TextField`, `TextArea`, `Checkbox`, `Radio`, `Switch`, `Slider`, `FileUpload`의 이벤트는 실제 입력에서 발생합니다.
+
+```tsx
+<Select
+  id="status"
+  data-testid="status-filter"
+  label="상태"
+  options={options}
+  onBlur={() => setTouched(true)}
+/>
+```
+
 ### ref
 
 공개 컴포넌트는 `React.forwardRef`로 ref를 전달하므로 React 18과 19에서 같은 방식으로 사용합니다. 입력 컴포넌트의 ref는 포커스를 받는 실제 입력을, 그 밖의 컴포넌트는 렌더링한 바깥 요소를 가리킵니다.

@@ -29,6 +29,15 @@ export const fieldClassProps:readonly APIPropertyRow[]=[
   ['classNames','undefined','내부 요소에 기본 클래스 뒤로 클래스를 추가합니다. label은 라벨, input은 실제 입력(범위 선택은 두 입력 모두), helperText·error는 아래 문구입니다. 모든 필드가 같은 키를 사용합니다.'],
 ];
 
+/** 필드 전체의 포커스 이벤트입니다. 안쪽 버튼과 팝업 사이의 이동은 알리지 않습니다. */
+export const focusProps:readonly APIPropertyRow[]=[
+  ['onFocus / onBlur','undefined','포커스가 컴포넌트에 들어오거나 버튼과 팝업까지 모두 벗어날 때 한 번 호출합니다. 안에서 이동할 때는 호출하지 않습니다. 폼 라이브러리에서 방문한 필드를 기록할 때 onBlur를 사용하세요.'],
+];
+
+export const labelPositionProps:readonly APIPropertyRow[]=[
+  ['labelPosition',"'top'",'라벨을 입력 위(top) 또는 왼쪽(left)에 둡니다. 화면 너비가 600px 이하이거나 hideLabel을 지정하면 위쪽 배치를 사용합니다. 왼쪽 라벨의 너비는 --field-label-width로 맞춥니다.'],
+];
+
 export const fieldProps:readonly APIPropertyRow[]=[
   ['label','필수','입력 이름입니다. 문자열이나 React 노드를 전달합니다.'],
   ['id / name','자동 ID / undefined','id는 입력·라벨 연결에 사용합니다. name을 지정해야 FormData에 포함됩니다. 범위 필드의 제출 이름은 아래 설명을 확인하세요.'],
