@@ -46,6 +46,8 @@ export interface TreeSelectProps {
   disabled?: boolean;
   readOnly?: boolean;
   required?: boolean;
+  /** Content of the mark beside a required label. Overrides LocaleProvider requiredMark; false or null hides it. Visual only: required still decides validation. Defaults to the LocaleProvider mark, then the field.required text. */
+  requiredMark?: React.ReactNode;
   placeholder?: string;
   /** Show a button in the field that resets the selection to ''. Hidden while empty, disabled or read-only. Defaults to false. */
   clearable?: boolean;
@@ -205,6 +207,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
       disabled,
       readOnly,
       required,
+      requiredMark,
       placeholder: placeholderProp,
       clearable = false,
       helperText,
@@ -457,7 +460,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
           htmlFor={`${id}-trigger`}
         >
           {label}
-          {required && !hideLabel && <RequiredMark />}
+          {required && !hideLabel && <RequiredMark mark={requiredMark} />}
         </label>
         <div
           ref={root}

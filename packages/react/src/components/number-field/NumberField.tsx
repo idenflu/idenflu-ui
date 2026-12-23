@@ -125,6 +125,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       disabled,
       readOnly,
       required,
+      requiredMark,
       size: sizeProp,
       helperText,
       error: externalError,
@@ -340,7 +341,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
           }`}
         >
           {label}
-          {required && !hideLabel && <RequiredMark />}
+          {required && !hideLabel && <RequiredMark mark={requiredMark} />}
         </label>
         <div className="idsField-body">
           <div className="idsControl idsField-group" data-size={size}>

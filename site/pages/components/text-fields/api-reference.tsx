@@ -25,6 +25,7 @@ export function APIReference() {
             ["value / defaultValue", "undefined", "제어 상태의 현재값 또는 비제어 상태의 초기값입니다."],
             ["onChange", "undefined", "입력 이벤트를 전달합니다. event.currentTarget.value로 현재값을 읽습니다."],
             ["required / readOnly / disabled", "false", "필수값 검증, 읽기 전용, 비활성 상태를 지정합니다. 비활성 입력은 폼 제출에서 제외합니다."],
+            ["requiredMark"],
             ["helperText"],
             ["error"],
             ["variant"],

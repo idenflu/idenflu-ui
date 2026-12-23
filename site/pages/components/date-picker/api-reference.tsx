@@ -20,6 +20,7 @@ export function DatePickerAPIReference() {return <>
   <Section id="date-locale-api" title="언어 설정 · LocaleProvider" description="LocaleProvider 아래에 있는 컴포넌트는 기본 문구와 날짜 표시를 공유합니다. 날짜·시간·일시 선택, 알림, 입력 필드(TextField, NumberField, FileUpload, Select 계열), Pagination, Tabs, Slides, Table, DataGrid, DataState, CodeBlock, Spinner, Chip의 내장 문구가 대상입니다. 생략하면 기존 한국어 문구와 표시를 그대로 사용합니다."><ReferenceTable label="LocaleProvider 속성" contracts="LocaleProvider" rows={[
     ['locale',"상위 LocaleProvider 또는 'ko'",'BCP 47 언어 태그입니다. ko와 en은 문구와 날짜 표시를 모두 제공합니다. 그 밖의 언어는 월·요일·날짜 이름을 Intl로 표시하고 문구는 messages로 전달하지 않으면 한국어를 유지합니다. 서버와 브라우저에서 같은 결과가 나오도록 UTC 기준으로 표시합니다.'],
     ['messages','undefined','바꿀 문구만 그룹별로 전달합니다. 그룹은 datePicker, timePicker, dateTimePicker, toast, field, select, numberField, fileUpload, pagination, tabs, table, codeBlock, spinner, chip, slides, dataGrid, dataState입니다. 이름이 들어가는 문구는 clearLabel(label)처럼 함수로 전달합니다. 빠진 항목은 같은 locale의 기본 문구 또는 상위 LocaleProvider 값을 사용합니다. formatMonth(year, month)·formatDay(year, month, day)의 month는 1-12입니다. weekdays는 일요일부터 7개이며 주 시작 요일은 일요일로 고정입니다. 달력 제목의 연도·월 버튼과 연도·월 목록은 formatYear(year)·formatMonthName(month)로 표시하고, 버튼 이름은 chooseYear(label)·chooseMonth(label), 목록의 이전·다음 버튼 이름은 previousYear·nextYear·previousYears·nextYears입니다. 월 목록 항목의 이름과 날짜 격자의 제목은 formatMonth를 사용하며, 제목 버튼은 formatMonth 결과가 연도로 시작하면 연도·월, 아니면 월·연도 순서로 놓습니다. DatePicker isDateDisabled로 막힌 날짜를 입력했을 때의 오류는 datePicker.unavailableDate, FileUpload 한도 안내와 사용량은 fileUpload의 tooManyFiles(max)·totalTooLarge(max)·countUsage(count, max)·sizeUsage(size, max)·formatSize(bytes)입니다. 이 항목을 전달하지 않은 기존 messages는 기본 문구를 사용합니다.'],
+    ['requiredMark',"상위 LocaleProvider의 값, 없으면 field.required 문구",'영역 안의 모든 필수 필드와 선택 묶음의 라벨 옆에 표시할 내용입니다. 문자열이나 장식 아이콘을 전달하며, false·null은 표시와 여백을 없앱니다. 생략하거나 undefined를 전달하면 locale이나 messages를 새로 지정한 중첩 LocaleProvider도 상위 값을 이어받습니다. 화면 표시만 바꾸므로 messages의 field.required는 의미가 분명한 번역으로 유지하세요. CheckboxGroup은 이 번역을 필수 안내로 읽습니다.'],
     ['children','undefined','언어 설정을 적용할 영역입니다. 같은 페이지에서 영역마다 다른 언어를 사용할 수 있습니다.'],
   ]} /><ReferenceTable label="문구 우선순위" rows={[
     ['1. 개별 속성','startLabel · endLabel · closeLabel · label · error','—','컴포넌트에 직접 지정한 이름과 오류 문구가 가장 우선합니다. ToastProvider의 label은 알림 영역 이름입니다.'],
@@ -27,6 +28,10 @@ export function DatePickerAPIReference() {return <>
     ['3. 가까운 LocaleProvider','messages','undefined','가장 가까운 LocaleProvider의 messages입니다. locale 없이 중첩하면 상위 언어와 문구를 이어받고 전달한 항목만 덮어씁니다.'],
     ['4. 상위 LocaleProvider','locale · messages','—','중첩한 LocaleProvider에 locale을 지정하면 상위 messages를 이어받지 않고 그 언어의 기본 문구부터 다시 시작합니다.'],
     ['5. 기본 문구',"'ko' · 'en'",'ko','locale의 기본 문구입니다. 지원하지 않는 언어의 문구와 LocaleProvider가 없을 때는 한국어를 사용합니다.'],
+  ]} /><ReferenceTable label="필수 표시 우선순위" rows={[
+    ['1. 개별 필드','requiredMark','undefined','필드나 선택 묶음 하나에만 적용합니다. false·null도 지정한 값이므로 공통 설정이 있어도 표시를 숨깁니다.'],
+    ['2. 가까운 LocaleProvider','requiredMark','undefined','requiredMark를 지정한 가장 가까운 LocaleProvider의 값입니다.'],
+    ['3. 현재 언어의 문구','messages.field.required',"'필수' · 'Required'",'requiredMark를 지정한 곳이 없을 때 표시합니다. 위의 문구 우선순위로 정한 번역을 사용합니다.'],
   ]} /></Section>
   <Section id="date-events" title="이벤트와 날짜 처리" description="직접 입력과 달력 선택 모두 같은 날짜·범위 검증을 사용합니다."><ReferenceTable label="Date picker 이벤트" rows={[
     ['onValueChange','(value: DateValue) => void 또는 (value: DateRangeValue) => void','undefined','직접 입력은 Enter·포커스 이탈 시 정규화해 확정합니다. 유효하지 않은 날짜·범위는 오류를 표시하고 확정하지 않습니다.'],

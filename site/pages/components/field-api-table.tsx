@@ -23,6 +23,7 @@ export function ReferenceTable(props:ReferenceTableProps) {
 
 /** Every field puts className on the same outer element and shares the classNames keys. */
 export const fieldClassProps:readonly APIPropertyRow[]=[
+  ['requiredMark','LocaleProvider의 requiredMark, 없으면 field.required 문구','required인 필드의 라벨 옆에 표시할 내용입니다. 개별 필드, 가장 가까운 LocaleProvider의 requiredMark, 현재 언어의 field.required 순서로 적용합니다. false·null·빈 문자열은 표시와 여백을 없애고, 0은 그대로 표시하며, undefined는 다음 설정을 따릅니다. 장식으로만 읽히므로 필수 검증과 접근 가능한 이름은 바뀌지 않습니다.'],
   ['hideLabel','false','화면에서 라벨을 숨기고 접근 가능한 이름은 유지합니다. 숨긴 라벨에는 필수 표시를 그리지 않고, 왼쪽 라벨 배치는 위쪽 배치로 바꿔 라벨 열을 없앱니다.'],
   ['className','undefined','라벨·입력·문구를 감싼 바깥 요소(.idsField-root)에 클래스를 추가합니다. 모든 필드가 같은 요소에 적용합니다. 너비나 필드 토큰(--field-*)은 이 클래스에 지정하세요.'],
   ['classNames','undefined','내부 요소에 기본 클래스 뒤로 클래스를 추가합니다. label은 라벨, input은 실제 입력(범위 선택은 두 입력 모두), helperText·error는 아래 문구입니다. 모든 필드가 같은 키를 사용합니다.'],

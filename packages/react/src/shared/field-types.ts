@@ -26,6 +26,8 @@ export type BaseField = {
   disabled?: boolean;
   readOnly?: boolean;
   required?: boolean;
+  /** Content of the mark beside a required label. Overrides LocaleProvider requiredMark; false or null hides it. Visual only: required still decides validation. Defaults to the LocaleProvider mark, then the field.required text. */
+  requiredMark?: React.ReactNode;
   size?: Size;
   helperText?: React.ReactNode;
   /** Message below the field. Any React node; native validation reads its text. */

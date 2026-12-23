@@ -69,6 +69,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       disabled,
       readOnly,
       required,
+      requiredMark,
       helperText,
       error: externalError,
       className,
@@ -333,7 +334,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
           htmlFor={base}
         >
           {label}
-          {required && !hideLabel && <RequiredMark />}
+          {required && !hideLabel && <RequiredMark mark={requiredMark} />}
         </label>
         <div
           className="idsControl idsField-body idsDatePicker-body"

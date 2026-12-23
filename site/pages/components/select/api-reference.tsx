@@ -24,6 +24,7 @@ export function SelectAPIReference() {return <>
       ['name','undefined','단일 선택은 하나의 값, 복수 선택은 같은 name의 반복 값으로 제출합니다. 선택하지 않은 복수 값은 제출 항목이 없습니다. searchMode="server"에서는 현재 결과에 없는 선택값도 제출합니다. 비활성 선택값은 화면에 남아도 제출하지 않으며, 판단 기준은 아래 ‘비활성 선택값’ 행을 확인하세요.'],
       ['placeholder',"LocaleProvider의 select.placeholder · '선택하세요'",'선택값이 없을 때 표시합니다. label을 대신하지 않습니다.'],
       ['disabled / readOnly / required','false','readOnly는 포커스와 값 제출을 유지하면서 선택 변경을 막습니다. disabled 값은 제출되지 않습니다. required는 라벨에 필수 표시를 추가하며 수정 가능한 필드에서 비활성이 아닌 선택이 하나 이상 있어야 통과합니다. 비활성 선택값만 남은 필드는 제출할 때 필수 오류와 비활성 안내를 함께 표시합니다.'],
+      ['requiredMark','LocaleProvider의 requiredMark, 없으면 field.required 문구','required일 때 라벨 옆에 표시할 내용입니다. LocaleProvider의 requiredMark보다 우선합니다. false·null은 표시와 여백을 없애고 undefined는 공통 설정을 따릅니다. 필수 검증과 접근 가능한 이름은 바뀌지 않습니다.'],
       ['helperText / error','undefined','필드 아래에 도움말과 외부 오류를 표시하고 실제 조작 컨트롤의 설명으로 연결합니다. error는 React 노드를 받으며 undefined·null·false·빈 문자열은 오류가 없는 것으로 봅니다. 문구 없이 오류 상태만 표시하려면 aria-invalid를 사용하세요. 문구는 외부 error, 제출 시 필수 오류(비활성 선택값이 있으면 비활성 안내를 덧붙임), 비활성 선택값 안내 순서로 하나만 표시하며 같은 오류 문구를 중복 표시하지 않습니다.'],
       ['ref','undefined','Select·MultiSelect는 실제 트리거 button, SearchSelect는 검색 input을 가리킵니다. 태그형 MultiSelect도 트리거 button입니다. ref.current?.focus()로 첫 오류나 원하는 필드로 이동합니다.'],
       ['size','기본 크기(md)','트리거와 옵션 목록의 높이·여백을 같은 크기 토큰으로 적용합니다.'],

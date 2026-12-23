@@ -115,6 +115,7 @@ function DateTimeWidget({
   disabled,
   readOnly,
   required,
+  requiredMark,
   helperText,
   error: externalError,
   className,
@@ -551,12 +552,12 @@ function DateTimeWidget({
       {range ? (
         <span className={labelClass} id={`${base}-label`}>
           {label}
-          {required && !hideLabel && <RequiredMark />}
+          {required && !hideLabel && <RequiredMark mark={requiredMark} />}
         </span>
       ) : (
         <label className={labelClass} htmlFor={base}>
           {label}
-          {required && !hideLabel && <RequiredMark />}
+          {required && !hideLabel && <RequiredMark mark={requiredMark} />}
         </label>
       )}
       <div

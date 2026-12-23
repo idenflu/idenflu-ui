@@ -1,5 +1,6 @@
 import * as React from "react";
 
+import { RequiredMarkContext } from "../../shared/required-mark-context";
 import {
   englishMessages,
   koreanMessages,
@@ -17,6 +18,14 @@ export interface LocaleProviderProps {
    */
   locale?: string;
   messages?: PartialLocaleMessages;
+  /**
+   * Mark shown beside the label of every required field and group below, such as
+   * "*" or a decorative icon. A field's own requiredMark wins. false or null
+   * hides the mark; undefined keeps the outer provider's mark, then the
+   * field.required text. Visual only: keep field.required a readable
+   * translation, because CheckboxGroup describes itself with it.
+   */
+  requiredMark?: React.ReactNode;
   children?: React.ReactNode;
 }
 
@@ -89,14 +98,17 @@ const LocaleContext = React.createContext({
  * Sets the language of built-in labels and date display for its descendants.
  * A nested provider without `locale` keeps the outer language and messages and
  * overrides only what it passes; a nested `locale` starts from that language.
+ * `requiredMark` is inherited in both cases.
  * Component props such as Toast `closeLabel` or DatePicker `messages` win.
  */
 export function LocaleProvider({
   locale,
   messages,
+  requiredMark,
   children,
 }: LocaleProviderProps) {
   const parent = React.useContext(LocaleContext);
+  const outerMark = React.useContext(RequiredMarkContext);
   const language = locale ?? parent.locale;
   const value = React.useMemo(
     () => ({
@@ -109,7 +121,13 @@ export function LocaleProvider({
     [parent, language, locale === undefined, messages]
   );
   return (
-    <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>
+    <LocaleContext.Provider value={value}>
+      <RequiredMarkContext.Provider
+        value={requiredMark === undefined ? outerMark : requiredMark}
+      >
+        {children}
+      </RequiredMarkContext.Provider>
+    </LocaleContext.Provider>
   );
 }
 

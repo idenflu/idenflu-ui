@@ -24,6 +24,7 @@ export function TreeSelectAPIReference() {
             ["name", "undefined", "선택한 말단 항목의 value 하나만 제출합니다. 화면에 보이는 라벨이나 경로는 제출하지 않습니다."],
             ["placeholder", "LocaleProvider의 select.placeholder · '선택하세요'", "선택값이 없을 때 표시합니다. label을 대신하지 않습니다."],
             ["disabled / readOnly / required", "false", "readOnly는 포커스와 값 제출을 유지하면서 팝업을 열지 않습니다. disabled 값은 제출되지 않습니다. required는 라벨에 필수 표시를 추가하며 수정 가능한 필드에서 선택 가능한 말단 항목을 골라야 통과합니다."],
+            ["requiredMark", "LocaleProvider의 requiredMark, 없으면 field.required 문구", "required일 때 라벨 옆에 표시할 내용입니다. LocaleProvider의 requiredMark보다 우선합니다. false·null은 표시와 여백을 없애고 undefined는 공통 설정을 따릅니다. 필수 검증과 접근 가능한 이름은 바뀌지 않습니다."],
             ["clearable", "false", "값이 있을 때 필드 안에 선택 지우기 버튼을 표시합니다. 누르면 onValueChange('')를 한 번 호출하고 트리거로 포커스를 돌려주며 팝업은 열지 않습니다. 빈 값·disabled·readOnly에서는 버튼을 숨깁니다."],
             ["helperText / error", "undefined", "필드 아래에 도움말과 외부 오류를 표시하고 트리거의 설명으로 연결합니다. undefined·null·false·빈 문자열은 오류가 없는 것으로 봅니다. 외부 error는 내부 필수 오류보다 우선합니다."],
             ["size", "기본 크기(md)", "트리거와 팝업 안 트리 항목의 높이·여백을 같은 크기 토큰으로 적용합니다."],

@@ -91,7 +91,10 @@ export interface ToastMessages {
 
 /** Shared field text: the required mark, clear buttons and the password toggle. */
 export interface FieldMessages {
-  /** Text next to a required label. */
+  /**
+   * Readable text for required. Shown next to a required label unless
+   * requiredMark replaces it, and always kept in CheckboxGroup's description.
+   */
   required: string;
   /** Clear button of a search field without a text label. */
   clearSearch: string;

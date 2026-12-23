@@ -82,6 +82,8 @@ interface SelectShared<Option extends SelectOption = SelectOption> {
   classNames?: SelectClassNames;
   size?: Size;
   required?: boolean;
+  /** Content of the mark beside a required label. Overrides LocaleProvider requiredMark; false or null hides it. Visual only: required still decides validation. Defaults to the LocaleProvider mark, then the field.required text. */
+  requiredMark?: React.ReactNode;
   helperText?: React.ReactNode;
   error?: React.ReactNode;
   /** Decorative icon shown before the value or placeholder. */
@@ -174,6 +176,7 @@ const SelectCore = ({
   classNames,
   size: sizeProp,
   required,
+  requiredMark,
   helperText,
   error,
   prefixIcon,
@@ -907,7 +910,7 @@ const SelectCore = ({
         htmlFor={`${id}-trigger`}
       >
         {label}
-        {required && !hideLabel && <RequiredMark />}
+        {required && !hideLabel && <RequiredMark mark={requiredMark} />}
       </label>
       <div
         ref={root}

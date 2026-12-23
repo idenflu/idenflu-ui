@@ -2,6 +2,7 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { ControlSizeContext, useControlSize } from "../../shared/control-size";
 import { hasFieldError } from "../../shared/field-error";
+import { RequiredMark } from "../../shared/RequiredMark";
 import { useFormReset } from "../../shared/use-form-reset";
 import { useValue } from "../../shared/use-value";
 import type { Size } from "../../shared/types";
@@ -48,6 +49,13 @@ interface SelectionGroupSharedProps {
    * @defaultValue false
    */
   required?: boolean;
+  /**
+   * 필수 묶음의 제목 옆에 표시할 내용입니다. LocaleProvider의 requiredMark보다
+   * 우선하며, false나 null은 표시와 여백을 없앱니다. 화면 표시만 바꾸며
+   * CheckboxGroup의 필수 안내에는 field.required 문구를 유지합니다.
+   * @defaultValue LocaleProvider의 requiredMark, 없으면 field.required 문구
+   */
+  requiredMark?: React.ReactNode;
   /**
    * fieldset을 비활성화해 모든 항목의 조작과 제출을 막습니다.
    * @defaultValue false
@@ -211,6 +219,7 @@ function SelectionGroupRoot({
   children,
   hideLabel = false,
   required = false,
+  requiredMark,
   disabled,
   helperText,
   error,
@@ -233,11 +242,13 @@ function SelectionGroupRoot({
   const errorId = `${id}-error`;
   const showError = hasFieldError(error);
   // A radiogroup states required with aria-required. A checkbox group's role
-  // does not take it, so the visible mark joins the group's description.
+  // does not take it, so a hidden field.required text joins the group's
+  // description. It stays the same when requiredMark changes or hides the mark.
+  const describesRequired = kind === "checkbox" && required;
   const described =
     [
       describedBy,
-      kind === "checkbox" && required && requiredId,
+      describesRequired && requiredId,
       helperText && helperId,
       showError && errorId,
     ]
@@ -264,13 +275,13 @@ function SelectionGroupRoot({
             }`}
           >
             {label}
-            {required && (
-              <span id={requiredId} className="idsField-required" aria-hidden="true">
-                {" "}
-                {text.required}
-              </span>
-            )}
+            {required && !hideLabel && <RequiredMark mark={requiredMark} />}
           </legend>
+          {describesRequired && (
+            <span id={requiredId} hidden>
+              {text.required}
+            </span>
+          )}
           <div className="idsControl idsSelectionGroup-items" data-size={size}>
             {children}
           </div>

@@ -18,6 +18,8 @@ export interface FileUploadProps
   triggerLabel?: React.ReactNode;
   /** Keep the label accessible while hiding it visually. */
   hideLabel?: boolean;
+  /** Content of the mark beside a required label. Overrides LocaleProvider requiredMark; false or null hides it. Visual only: required still decides validation. Defaults to the LocaleProvider mark, then the field.required text. */
+  requiredMark?: React.ReactNode;
   labelPosition?: "top" | "left";
   helperText?: React.ReactNode;
   error?: React.ReactNode;
@@ -145,6 +147,7 @@ export const FileUpload = React.forwardRef<
   invalidFileBehavior = "clear",
   disabled,
   required,
+  requiredMark,
   id: providedId,
   className,
   classNames,
@@ -329,7 +332,7 @@ export const FileUpload = React.forwardRef<
         htmlFor={id}
       >
         {label}
-        {required && !hideLabel && <RequiredMark />}
+        {required && !hideLabel && <RequiredMark mark={requiredMark} />}
       </label>
       <div className="idsField-body">
         <div

@@ -174,6 +174,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "requiredMark": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
       "size": {
         "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
@@ -286,6 +290,10 @@
       },
       "required": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "requiredMark": {
+        "type": "React.ReactNode",
         "optional": true
       },
       "searchMode": {
@@ -426,6 +434,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "requiredMark": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
       "searchable": {
         "type": "boolean | undefined",
         "optional": true
@@ -556,6 +568,10 @@
       },
       "required": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "requiredMark": {
+        "type": "React.ReactNode",
         "optional": true
       },
       "size": {
@@ -868,6 +884,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "requiredMark": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
       "selectOnFocus": {
         "type": "boolean | undefined",
         "optional": true
@@ -978,6 +998,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "requiredMark": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
       "size": {
         "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
@@ -1080,6 +1104,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "requiredMark": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
       "size": {
         "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
@@ -1108,6 +1136,10 @@
       },
       "messages": {
         "type": "PartialLocaleMessages | undefined",
+        "optional": true
+      },
+      "requiredMark": {
+        "type": "React.ReactNode",
         "optional": true
       }
     },
@@ -1186,6 +1218,10 @@
       },
       "required": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "requiredMark": {
+        "type": "React.ReactNode",
         "optional": true
       },
       "secondStep": {
@@ -1284,6 +1320,10 @@
       },
       "required": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "requiredMark": {
+        "type": "React.ReactNode",
         "optional": true
       },
       "secondStep": {
@@ -1394,6 +1434,10 @@
       },
       "required": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "requiredMark": {
+        "type": "React.ReactNode",
         "optional": true
       },
       "secondStep": {
@@ -2404,6 +2448,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "requiredMark": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
       "triggerLabel": {
         "type": "React.ReactNode",
         "optional": true
@@ -2864,6 +2912,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "requiredMark": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
       "size": {
         "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true
@@ -2936,6 +2988,10 @@
       },
       "required": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "requiredMark": {
+        "type": "React.ReactNode",
         "optional": true
       },
       "size": {
@@ -3619,6 +3675,13 @@
         "optional": true,
         "source": "inherited"
       },
+      "requiredMark": {
+        "type": "React.ReactNode",
+        "optional": true,
+        "source": "package",
+        "description": "필수 입력의 라벨 옆에 표시할 내용입니다. LocaleProvider의 requiredMark보다 우선하며, false나 null은 표시와 여백을 없앱니다. 화면 표시만 바꾸고 필수 여부는 required로 정합니다.",
+        "defaultValue": "LocaleProvider의 requiredMark, 없으면 field.required 문구"
+      },
       "size": {
         "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
         "optional": true,
@@ -3748,6 +3811,13 @@
         "type": "boolean | undefined",
         "optional": true,
         "source": "inherited"
+      },
+      "requiredMark": {
+        "type": "React.ReactNode",
+        "optional": true,
+        "source": "package",
+        "description": "필수 입력의 라벨 옆에 표시할 내용입니다. LocaleProvider의 requiredMark보다 우선하며, false나 null은 표시와 여백을 없앱니다. 화면 표시만 바꾸고 필수 여부는 required로 정합니다.",
+        "defaultValue": "LocaleProvider의 requiredMark, 없으면 field.required 문구"
       },
       "rows": {
         "type": "number | undefined",

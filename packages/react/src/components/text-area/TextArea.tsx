@@ -18,6 +18,13 @@ export interface TextAreaProps
    */
   hideLabel?: boolean;
   /**
+   * 필수 입력의 라벨 옆에 표시할 내용입니다. LocaleProvider의 requiredMark보다
+   * 우선하며, false나 null은 표시와 여백을 없앱니다. 화면 표시만 바꾸고 필수
+   * 여부는 required로 정합니다.
+   * @defaultValue LocaleProvider의 requiredMark, 없으면 field.required 문구
+   */
+  requiredMark?: React.ReactNode;
+  /**
    * 입력 아래에 도움말을 표시하고 입력의 설명으로 연결합니다.
    * @defaultValue undefined
    */
@@ -73,6 +80,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
       id,
       label,
       hideLabel = false,
+      requiredMark,
       helperText,
       error,
       alignment,
@@ -104,7 +112,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
           htmlFor={inputId}
         >
           {label}
-          {props.required && !hideLabel && <RequiredMark />}
+          {props.required && !hideLabel && <RequiredMark mark={requiredMark} />}
         </label>
         <textarea
           {...props}

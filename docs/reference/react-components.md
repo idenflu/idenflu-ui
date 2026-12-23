@@ -130,6 +130,37 @@
 
 중첩된 `Dialog`·`Drawer`·`Popover`·`DropdownMenu`·`Select`·날짜 팝업에서는 Escape가 가장 위의 팝업부터 한 단계씩 닫고 해당 트리거로 포커스를 돌려줍니다. 표시 중인 `Tooltip`도 같은 순서를 따라 먼저 닫히며, 그 뒤의 Escape가 툴팁을 감싼 창을 닫습니다. 내부 입력이 Escape의 기본 동작을 취소하면 팝업과 툴팁은 유지됩니다.
 
+### 필수 표시
+
+`required`가 필수 여부를 정하고, `requiredMark`는 라벨 옆에 보이는 내용만 정합니다. `TextField`, `TextArea`, `NumberField`, `Select`, `SearchSelect`, `MultiSelect`, `TreeSelect`, 날짜·시간 선택기, `FileUpload`, `CheckboxGroup`, `RadioGroup`에 같은 순서로 적용합니다.
+
+1. 필드나 묶음의 `requiredMark`
+2. `requiredMark`를 지정한 가장 가까운 `LocaleProvider`
+3. 현재 언어의 `messages.field.required`(기본값 `필수`·`Required`)
+
+```tsx
+<LocaleProvider requiredMark="*">
+  <TextField label="이름" required />
+  <TextField label="이메일" required requiredMark="(필수)" />
+  <DatePicker label="방문 날짜" required requiredMark={<Icon name="asterisk-square" size={12} />} />
+  <TextField label="주소" required requiredMark={false} />
+</LocaleProvider>
+```
+
+- `undefined`는 다음 순서의 설정을 따릅니다. 중첩한 `LocaleProvider`에서 `requiredMark`를 생략하면 `locale`이나 `messages`를 바꿔도 상위 표시를 이어받습니다.
+- `false`·`null`·빈 문자열은 표시와 여백을 없앱니다. 공통 설정이 있어도 해당 필드에서는 숨깁니다. 숫자 `0`은 그대로 표시합니다.
+- 선택 필드와 `hideLabel`을 지정한 필드에는 표시가 나타나지 않습니다.
+- 표시는 보조 기술에서 숨기므로 접근 가능한 이름에 들어가지 않습니다. 버튼이나 링크를 넣지 않습니다. `CheckboxGroup`은 표시와 관계없이 `field.required` 문구를 묶음의 설명으로 연결합니다.
+
+별표를 쓰려고 번역 문구를 바꿨다면 `requiredMark`로 옮기고 `field.required`에는 의미가 분명한 번역을 둡니다. 그대로 두면 `CheckboxGroup`의 설명도 `*`로 읽힙니다.
+
+```tsx
+// 이전
+<LocaleProvider messages={{ field: { required: "*" } }}>
+// 변경
+<LocaleProvider requiredMark="*">
+```
+
 ### 필드 공통 속성
 
 라벨이 있는 입력 컴포넌트는 같은 이름의 속성을 같은 요소에 적용합니다. 대상은 `TextField`, `TextArea`, `NumberField`, `Select`, `SearchSelect`, `MultiSelect`, `DatePicker`, `DateRangePicker`, `TimePicker`, `DateTimePicker`, `DateTimeRangePicker`, `FileUpload`입니다.
@@ -137,7 +168,8 @@
 | 속성 | 타입 | 기본값 | 설명 |
 | --- | --- | --- | --- |
 | `label` | `ReactNode` | 필수 | 입력 이름입니다. `hideLabel`로 숨겨도 접근 가능한 이름으로 연결합니다. |
-| `required` | `boolean` | `false` | 라벨 옆에 `필수`를 표시합니다. `label`에는 필드 이름만 전달합니다. |
+| `required` | `boolean` | `false` | 필수 여부를 정하고 라벨 옆에 필수 표시를 추가합니다. `label`에는 필드 이름만 전달합니다. |
+| `requiredMark` | `ReactNode` | 공통 설정, 없으면 `field.required` 문구 | 필수 표시의 내용만 바꿉니다. 적용 순서는 [필수 표시](#필수-표시)를 확인합니다. |
 | `hideLabel` | `boolean` | `false` | 라벨을 화면에서 숨기고 접근 가능한 이름으로 유지합니다. 숨긴 라벨에는 필수 표시를 그리지 않고, `labelPosition="left"`의 라벨 열도 없앱니다. |
 | `error` | `ReactNode` | — | 필드 아래의 오류 문구입니다. 컨트롤을 `aria-invalid`로 표시하고 설명으로 연결합니다. `null`·`undefined`·`false`·빈 문자열은 오류가 없는 것으로 봅니다. 네이티브 폼 검증을 사용하는 숫자·날짜·시간 입력은 `setCustomValidity`에 오류의 글자를 전달하고, 글자가 없는 노드는 `입력값을 확인해주세요.`로 대신합니다. |
 | `className` | `string` | — | 라벨·컨트롤·도움말·오류를 감싼 바깥 요소에 추가합니다. 모든 필드가 같은 요소에 적용합니다. |
