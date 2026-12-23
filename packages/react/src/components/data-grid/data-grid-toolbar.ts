@@ -1,3 +1,4 @@
+/** toolbarOrder로 순서를 정하는 툴바 도구입니다. */
 export type DataGridToolbarItem = 'search' | 'selection' | 'columnFilters' | 'density' | 'columns' | 'export' | 'resetFilters' | 'actions';
 
 const defaultToolbarOrder: readonly DataGridToolbarItem[] = ['search', 'selection', 'columnFilters', 'density', 'columns', 'export', 'resetFilters', 'actions'];

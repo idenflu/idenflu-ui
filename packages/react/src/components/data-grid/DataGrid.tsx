@@ -32,147 +32,501 @@ export type { DataGridExportFormat } from './data-grid-file';
 const useClientLayoutEffect = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
 export interface DataGridColumn<T> {
+  /** 열의 고유 ID입니다. 정렬, 필터, 숨김, 너비와 편집을 이 값으로 연결합니다. */
   id: string;
+  /** 열 제목입니다. 필터와 편집 컨트롤의 이름, 내보낸 파일의 제목으로도 사용합니다. */
   header: string;
+  /**
+   * 검색, 필터, 정렬과 편집에 사용하는 원시 값입니다. 숫자로 정렬하려면 number를
+   * 반환합니다. null, undefined, 빈 문자열, NaN은 방향과 관계없이 마지막에 정렬합니다.
+   */
   accessor: (row: T) => string | number | null | undefined;
-  /** Additional searchable text alongside the accessor value. */
+  /**
+   * accessor 값과 함께 전체 검색에 사용할 문자열입니다. 정렬, 열 필터, 내보내기에는
+   * 사용하지 않습니다.
+   * @defaultValue undefined
+   */
   searchAccessor?: (row: T) => string | null | undefined;
   /**
-   * CSV와 Excel에만 저장할 값입니다. 코드값을 이름으로 내보낼 때 사용하며, 화면·정렬·필터·편집은 바뀌지 않습니다.
-   * 생략하면 accessor 값을 저장합니다.
+   * CSV와 Excel에만 저장할 값입니다. 코드값을 이름으로 내보낼 때 사용하며 화면, 정렬,
+   * 필터와 편집은 바꾸지 않습니다. 생략하면 accessor 값을, null과 undefined를 반환하면 빈 셀을
+   * 저장합니다.
+   * @defaultValue undefined
    */
   exportAccessor?: (row: T) => string | number | null | undefined;
-  /** false이면 CSV와 Excel에서 제외합니다. 동작 버튼만 있는 열에 사용합니다. @defaultValue true */
+  /**
+   * false이면 CSV와 Excel에서 제외합니다. 동작 버튼만 있는 열에 사용합니다.
+   * @defaultValue true
+   */
   exportable?: boolean;
+  /**
+   * 셀에 표시할 내용입니다. 화면만 바꾸며 정렬, 필터, 내보내기에는 영향을 주지 않습니다.
+   * 생략하면 accessor 값을 표시하고 null과 undefined는 대시로 표시합니다.
+   * @defaultValue undefined
+   */
   cell?: (row: T) => React.ReactNode;
+  /**
+   * false이면 정렬 버튼을 표시하지 않고 이 열을 가리키는 정렬 조건도 적용하지 않습니다.
+   * @defaultValue true
+   */
   sortable?: boolean;
+  /**
+   * 제목과 셀의 텍스트 정렬입니다. 금액과 수량에는 end를 사용합니다.
+   * @defaultValue 'start'
+   */
   align?: 'start' | 'center' | 'end';
+  /**
+   * 열 너비입니다. 숫자와 px, 표 너비를 기준으로 하는 %를 지원하며 auto나 calc() 같은
+   * 다른 값은 160px로 처리합니다. minWidth와 maxWidth 안에서 적용합니다.
+   * @defaultValue 160px
+   */
   width?: number | string;
-  /** Positive weight for distributing remaining viewport width; overrides width. */
+  /**
+   * 다른 열을 배치하고 남은 너비를 나누는 비율입니다. 양수이면 width보다 우선합니다.
+   * @defaultValue undefined
+   */
   flex?: number;
+  /**
+   * 열의 최소 너비(px)입니다. 열이 모두 들어가지 않으면 표를 가로로 스크롤합니다.
+   * @defaultValue 96
+   */
   minWidth?: number;
+  /**
+   * 열의 최대 너비(px)입니다. minWidth보다 작으면 minWidth를 사용합니다.
+   * @defaultValue 600
+   */
   maxWidth?: number;
+  /**
+   * false이면 사용자가 너비를 조절하는 핸들을 숨깁니다.
+   * @defaultValue true
+   */
   resizable?: boolean;
+  /**
+   * 열을 앞으로 옮기고 가로로 스크롤해도 고정합니다. 다른 열을 표시할 공간이 없거나
+   * 화면 너비가 600px 이하이면 고정을 해제합니다.
+   * @defaultValue undefined
+   */
   pinned?: 'start';
+  /**
+   * 열 필터의 종류입니다. text는 부분 일치, number는 최소와 최대 범위, select는 하나와
+   * 일치, multi-select는 여러 값 중 하나와 일치하는 행을 표시합니다.
+   * @defaultValue undefined
+   */
   filter?: 'text' | 'number' | 'select' | 'multi-select';
+  /**
+   * select와 multi-select의 선택지입니다. value는 accessor 값을 문자열로 바꿔 비교합니다.
+   * @defaultValue []
+   */
   filterOptions?: readonly {value:string; label:string}[];
+  /**
+   * 셀에 편집 버튼을 표시합니다. 행마다 정하려면 함수를 전달합니다. DataGrid의 onCellEdit도
+   * 지정해야 편집할 수 있습니다.
+   * @defaultValue false
+   */
   editable?: boolean | ((row: T) => boolean);
+  /**
+   * 편집 입력의 종류입니다. number여도 onCellEdit에는 문자열을 전달합니다.
+   * @defaultValue 'text'
+   */
   editor?: 'text' | 'number';
+  /**
+   * 저장하기 전에 값을 검사합니다. 문자열을 반환하면 저장하지 않고 셀에 오류로 표시합니다.
+   * @defaultValue undefined
+   */
   validate?: (value: string, row: T) => string | undefined;
 }
-export interface DataGridSort { columnId: string; direction: 'asc' | 'desc' }
+/** 열 하나의 정렬 조건입니다. */
+export interface DataGridSort {
+  /** 정렬할 열의 ID입니다. */
+  columnId: string;
+  /** asc는 오름차순, desc는 내림차순입니다. */
+  direction: 'asc' | 'desc';
+}
+/** 정렬 조건 목록입니다. 배열 순서가 우선순위입니다. */
 export type DataGridSortModel = readonly DataGridSort[];
+/**
+ * 열 ID별 필터 값입니다. text와 select는 문자열, multi-select는 문자열 배열, number는 min과
+ * max를 사용합니다. 빈 값은 조건을 적용하지 않습니다.
+ */
 export type DataGridFilters = Record<string, string | string[] | {min?: string; max?: string}>;
-export interface DataGridCellEdit<T> { row: T; rowId: string; columnId: string; value: string }
+/** 저장한 셀 편집 내용입니다. */
+export interface DataGridCellEdit<T> {
+  /** 편집하기 전의 행입니다. */
+  row: T;
+  /** getRowId가 반환한 행 ID입니다. */
+  rowId: string;
+  /** 편집한 열의 ID입니다. */
+  columnId: string;
+  /** 입력한 값입니다. 숫자 편집기에서도 문자열입니다. */
+  value: string;
+}
+/** footer 함수에 전달하는 현재 조회와 선택 상태입니다. */
 export interface DataGridFooterContext<T> {
+  /** rows의 전체 건수입니다. 검색과 필터를 적용하지 않습니다. */
   totalCount: number;
+  /** 검색과 필터를 적용한 건수입니다. 불러오는 중이거나 오류이면 0입니다. */
   filteredCount: number;
+  /** 유효한 선택 건수입니다. 검색 결과 밖의 선택도 포함합니다. */
   selectedCount: number;
-  /** Sorted matching rows across all pages; empty while loading or errored. */
+  /** 검색, 필터, 정렬을 적용한 모든 페이지의 행입니다. 불러오는 중이거나 오류이면 비어 있습니다. */
   filteredRows: readonly T[];
-  /** All rows on the current page, including those outside a virtual window. */
+  /** 현재 페이지의 모든 행입니다. 가상 스크롤로 아직 표시하지 않은 행도 포함합니다. */
   pageRows: readonly T[];
-  /** Valid selected rows from the original data, including filtered-out rows. */
+  /** 선택한 행을 rows의 순서로 전달합니다. 검색 결과 밖의 행도 포함합니다. */
   selectedRows: readonly T[];
+  /** 1부터 시작하는 현재 페이지입니다. 페이지 이동을 끄면 1입니다. */
   page: number;
+  /** 전체 페이지 수입니다. 페이지 이동을 끄면 1입니다. */
   pageCount: number;
+  /** 페이지당 행 수입니다. 페이지 이동을 꺼도 설정한 값을 유지합니다. */
   pageSize: number;
+  /** 페이지 이동을 사용하는지 나타냅니다. */
   pagination: boolean;
+  /** 불러오는 중인지 나타냅니다. 합계 대신 안내를 표시할 때 사용합니다. */
   loading: boolean;
+  /** 오류 안내를 지정했는지 나타냅니다. */
   hasError: boolean;
 }
 export interface DataGridProps<T> extends FocusWithinProps {
-  /** 바깥 요소의 ID입니다. data-* 속성도 같은 요소에 전달합니다. */
+  /**
+   * 바깥 요소의 ID입니다. data-* 속성도 같은 요소에 전달합니다.
+   * @defaultValue undefined
+   */
   id?: string;
+  /** 툴바에 표시할 제목입니다. 그리드, 표와 페이지 이동의 접근 가능한 이름으로도 사용합니다. */
   label: string;
+  /**
+   * 전체 데이터입니다. 검색, 필터, 정렬, 페이지 이동은 이 배열에서 처리하며 원본은 바꾸지
+   * 않습니다.
+   */
   rows: readonly T[];
+  /** 열의 값, 표시, 정렬, 필터, 너비와 편집 방법입니다. */
   columns: readonly DataGridColumn<T>[];
+  /**
+   * 행의 고유 ID를 반환합니다. 선택, 편집, 스크롤 위치를 이 값으로 유지하므로 배열 순서
+   * 대신 데이터의 ID를 사용합니다.
+   */
   getRowId: (row: T) => string;
+  /**
+   * 행 선택과 셀 편집 버튼을 스크린 리더에 읽어 줄 이름입니다. 생략하면 getRowId가 반환한
+   * 값을 사용합니다.
+   * @defaultValue undefined
+   */
   getRowLabel?: (row: T) => string;
+  /**
+   * 행을 선택하는 체크박스와 선택 도구를 표시합니다.
+   * @defaultValue false
+   */
   selectable?: boolean;
-  /** Clicking non-interactive row content toggles selection. Defaults to true. */
+  /**
+   * 행의 빈 영역이나 텍스트를 클릭해도 선택합니다. 버튼, 링크, 입력은 제외합니다. false이면
+   * 체크박스로만 선택합니다.
+   * @defaultValue true
+   */
   selectOnRowClick?: boolean;
+  /**
+   * false를 반환한 행은 선택할 수 없고 전체 선택과 선택 건수에서도 제외합니다.
+   * @defaultValue undefined
+   */
   isRowSelectable?: (row: T) => boolean;
+  /**
+   * 앱에서 제어하는 선택한 행 ID입니다. rows에 없거나 선택할 수 없는 ID는 무시합니다.
+   * @defaultValue undefined
+   */
   selectedRowIds?: readonly string[];
+  /**
+   * 처음 선택할 행 ID입니다. selectedRowIds가 있으면 사용하지 않습니다.
+   * @defaultValue []
+   */
   defaultSelectedRowIds?: readonly string[];
+  /**
+   * 사용자가 선택을 바꿀 때 유효한 선택 ID 전체를 전달합니다.
+   * @defaultValue undefined
+   */
   onSelectedRowIdsChange?: (ids: string[]) => void;
   /**
-   * With pagination, a fully selected page offers to select every selectable row
-   * in the current search and filter result. Defaults to false; the header checkbox
-   * keeps selecting the current page only.
+   * 현재 페이지를 모두 선택하면 검색과 필터 결과 전체를 선택하는 버튼을 표시합니다. 페이지
+   * 이동을 사용할 때만 적용합니다.
+   * @defaultValue false
    */
   showSelectAllResults?: boolean;
-  /** Additional actions shown in the top toolbar while rows are selected. */
+  /**
+   * 행을 선택했을 때 툴바에 추가할 버튼입니다. 선택한 ID는 selectedRowIds로 연결합니다.
+   * @defaultValue undefined
+   */
   selectionActions?: React.ReactNode;
-  /** Additional top-toolbar actions shown regardless of row selection. */
+  /**
+   * 툴바에 항상 표시할 버튼입니다. 불러오는 중이거나 오류일 때 직접 비활성화해야 합니다.
+   * @defaultValue undefined
+   */
   toolbarActions?: React.ReactNode;
-  /** Shared size for toolbar controls and column filters. Defaults to sm; body and footer sizes are unchanged. */
+  /**
+   * 툴바와 열 필터의 크기입니다. 본문 행과 하단의 크기는 바꾸지 않습니다.
+   * @defaultValue 'sm'
+   */
   toolbarSize?: 'sm' | 'md' | 'lg';
-  /** Render these toolbar groups first, then append unspecified groups in default order. */
+  /**
+   * 툴바 도구의 순서입니다. 지정하지 않은 도구는 기본 순서대로 뒤에 붙으며 Tab 순서도 함께
+   * 바뀝니다. 기본 순서는 search, selection, columnFilters, density, columns, export,
+   * resetFilters, actions입니다.
+   * @defaultValue 기본 순서
+   */
   toolbarOrder?: readonly DataGridToolbarItem[];
+  /**
+   * 전체 검색 입력을 표시합니다. false이면 query도 적용하지 않습니다.
+   * @defaultValue true
+   */
   searchable?: boolean;
+  /**
+   * 검색 입력의 접근 가능한 이름입니다.
+   * @defaultValue LocaleProvider의 dataGrid.search · '검색'
+   */
   searchLabel?: string;
+  /**
+   * 앱에서 제어하는 검색어입니다. 모든 열의 값에서 대소문자를 구분하지 않고 찾습니다.
+   * @defaultValue undefined
+   */
   query?: string;
+  /**
+   * 처음 검색어입니다. query가 있으면 사용하지 않습니다.
+   * @defaultValue ''
+   */
   defaultQuery?: string;
+  /**
+   * 검색어를 입력하거나 지울 때 호출합니다.
+   * @defaultValue undefined
+   */
   onQueryChange?: (query: string) => void;
+  /**
+   * 앱에서 제어하는 열 필터 값입니다. 열에 filter를 지정해야 적용합니다.
+   * @defaultValue undefined
+   */
   filters?: DataGridFilters;
+  /**
+   * 처음 열 필터 값입니다. filters가 있으면 사용하지 않습니다.
+   * @defaultValue {}
+   */
   defaultFilters?: DataGridFilters;
+  /**
+   * 열 필터를 바꾸거나 초기화할 때 필터 값 전체를 전달합니다.
+   * @defaultValue undefined
+   */
   onFiltersChange?: (filters: DataGridFilters) => void;
+  /**
+   * 앱에서 제어하는 정렬 조건 하나입니다. null은 정렬하지 않은 상태입니다. 여러 열로 정렬하려면
+   * sortModel을 사용하며, sortModel이 있으면 이 값은 사용하지 않습니다.
+   * @defaultValue undefined
+   */
   sort?: DataGridSort | null;
+  /**
+   * 처음 정렬 조건입니다. defaultSortModel이 있으면 사용하지 않습니다.
+   * @defaultValue null
+   */
   defaultSort?: DataGridSort | null;
+  /**
+   * 첫 번째 정렬 조건이 바뀔 때 호출합니다. 여러 열의 정렬은 onSortModelChange로 받습니다.
+   * @defaultValue undefined
+   */
   onSortChange?: (sort: DataGridSort | null) => void;
-  /** Ordered multi-column sorting. Takes precedence over the legacy sort prop. */
+  /**
+   * 앱에서 제어하는 정렬 조건 목록입니다. 앞의 조건부터 적용하며 sort보다 우선합니다.
+   * @defaultValue undefined
+   */
   sortModel?: DataGridSortModel;
+  /**
+   * 처음 정렬 조건 목록입니다. 생략하면 defaultSort를 사용합니다.
+   * @defaultValue undefined
+   */
   defaultSortModel?: DataGridSortModel;
+  /**
+   * 사용자가 정렬을 바꿀 때 정렬 조건 전체를 전달합니다.
+   * @defaultValue undefined
+   */
   onSortModelChange?: (sortModel: DataGridSort[]) => void;
+  /**
+   * 앱에서 제어하는 1부터 시작하는 페이지입니다. 범위를 벗어나면 onPageChange로 보정할
+   * 페이지를 알립니다. 불러오는 중이거나 오류일 때는 보정하지 않습니다.
+   * @defaultValue undefined
+   */
   page?: number;
+  /**
+   * 처음 페이지입니다. page가 있으면 사용하지 않습니다.
+   * @defaultValue 1
+   */
   defaultPage?: number;
+  /**
+   * 페이지를 이동하거나, 조회 조건이 바뀌어 첫 페이지로 돌아가거나, 범위를 벗어난 페이지를
+   * 보정할 때 호출합니다.
+   * @defaultValue undefined
+   */
   onPageChange?: (page: number) => void;
+  /**
+   * 앱에서 제어하는 페이지당 행 수입니다.
+   * @defaultValue undefined
+   */
   pageSize?: number;
+  /**
+   * 처음 페이지당 행 수입니다. pageSize가 있으면 사용하지 않습니다.
+   * @defaultValue 10
+   */
   defaultPageSize?: number;
+  /**
+   * 사용자가 페이지당 행 수를 바꿀 때 호출합니다.
+   * @defaultValue undefined
+   */
   onPageSizeChange?: (pageSize: number) => void;
+  /**
+   * 페이지당 행 수의 선택지입니다. 현재 행 수는 목록에 없어도 함께 표시합니다.
+   * @defaultValue [5, 10, 20, 50]
+   */
   pageSizeOptions?: readonly number[];
+  /**
+   * 앱에서 제어하는 행 간격입니다. onDensityChange가 없으면 간격을 바꾸는 버튼을 숨깁니다.
+   * @defaultValue undefined
+   */
   density?: 'default' | 'compact';
+  /**
+   * 처음 행 간격입니다. density가 있으면 사용하지 않습니다.
+   * @defaultValue 'default'
+   */
   defaultDensity?: 'default' | 'compact';
+  /**
+   * 사용자가 행 간격을 바꿀 때 호출합니다.
+   * @defaultValue undefined
+   */
   onDensityChange?: (density: 'default' | 'compact') => void;
-  /** A controlled density without onDensityChange remains read-only. */
+  /**
+   * 행 간격을 바꾸는 버튼을 표시합니다.
+   * @defaultValue true
+   */
   showDensityToggle?: boolean;
-  /** Show an initially off control for column filters. Turning off clears them. */
+  /**
+   * 열 필터를 켜고 끄는 버튼을 표시합니다. 처음에는 꺼져 있고, 끄면 필터를 모두 지웁니다.
+   * false이면 필터 행을 항상 표시합니다.
+   * @defaultValue false
+   */
   showColumnFilterToggle?: boolean;
+  /**
+   * 열이 둘 이상일 때 표시할 열을 고르는 메뉴를 제공합니다.
+   * @defaultValue true
+   */
   showColumnVisibility?: boolean;
-  /** 숨긴 열 ID. 지정하면 앱이 표시할 열을 정합니다. 없는 열 ID는 무시합니다. */
+  /**
+   * 앱에서 제어하는 숨긴 열 ID입니다. 지금 없는 열 ID는 무시하며, 모든 열을 숨기도록 지정해도
+   * 첫 열은 표시합니다.
+   * @defaultValue undefined
+   */
   hiddenColumnIds?: readonly string[];
-  /** 처음 숨길 열 ID. ‘기본 열 복원’도 첫 렌더링의 이 값으로 되돌립니다. @defaultValue [] */
+  /**
+   * 처음 숨길 열 ID입니다. ‘기본 열 복원’도 첫 렌더링의 이 값으로 되돌립니다. hiddenColumnIds가
+   * 있으면 복원 기준으로만 사용합니다.
+   * @defaultValue []
+   */
   defaultHiddenColumnIds?: readonly string[];
-  /** 숨긴 열이 바뀔 때 전체 ID 목록으로 호출합니다. */
+  /**
+   * 사용자가 열을 숨기거나 표시할 때 숨긴 열 ID 전체를 전달합니다.
+   * @defaultValue undefined
+   */
   onHiddenColumnIdsChange?: (ids: string[]) => void;
-  /** 열 ID별 너비(px). 지정하면 앱이 너비를 정하며, 열의 minWidth와 maxWidth 안에서 적용합니다. */
+  /**
+   * 앱에서 제어하는 열 ID별 너비(px)입니다. 열의 width와 flex보다 우선하며 minWidth와 maxWidth
+   * 안에서 적용합니다. 지금 없는 열 ID는 무시합니다.
+   * @defaultValue undefined
+   */
   columnWidths?: Readonly<Record<string, number>>;
-  /** 저장한 열 너비로 시작할 때 사용하는 초기값(px)입니다. */
+  /**
+   * 저장한 너비로 시작할 때 사용하는 처음 열 너비(px)입니다. columnWidths가 있으면 사용하지
+   * 않습니다.
+   * @defaultValue undefined
+   */
   defaultColumnWidths?: Readonly<Record<string, number>>;
-  /** 너비 조절을 마치거나 기본 너비로 되돌릴 때 한 번 호출합니다. 끄는 동안에는 호출하지 않습니다. */
+  /**
+   * 사용자가 너비 조절을 마치거나 원래 너비로 되돌릴 때 한 번 호출합니다. 끄는 동안에는
+   * 호출하지 않습니다. 같은 배치로 복원할 수 있도록 앞쪽 flex, % 열의 너비도 전달합니다.
+   * @defaultValue undefined
+   */
   onColumnWidthsChange?: (widths: Record<string, number>) => void;
+  /**
+   * 데이터 행 대신 불러오는 중이라는 안내를 표시합니다. 현재 페이지는 유지합니다.
+   * @defaultValue false
+   */
   loading?: boolean;
+  /**
+   * 데이터 행 대신 표시할 오류 안내입니다. null과 false는 오류가 없는 상태이고, loading이 true이면
+   * 불러오는 중 안내를 먼저 표시합니다.
+   * @defaultValue undefined
+   */
   error?: React.ReactNode;
+  /**
+   * 오류 안내에 다시 시도 버튼을 표시하고, 버튼을 누르면 호출합니다.
+   * @defaultValue undefined
+   */
   onRetry?: () => void;
+  /**
+   * rows가 비었을 때의 안내입니다. 검색이나 필터 결과가 없을 때는 별도의 안내를 표시합니다.
+   * @defaultValue LocaleProvider의 dataGrid.empty · '등록된 데이터가 없습니다.'
+   */
   emptyMessage?: React.ReactNode;
-  /** Caps the table viewport, excluding the toolbar and footer. Numbers are pixels. */
+  /**
+   * 툴바와 하단을 제외한 표의 최대 높이입니다. 숫자는 px이며, 넘치는 행은 제목을 고정한 채
+   * 표 안에서 스크롤합니다. 가상 스크롤에서 fillHeight 없이 생략하면 480px을 사용합니다.
+   * @defaultValue undefined
+   */
   maxHeight?: number | string;
-  /** Fills the remaining height of a bounded column flex layout. */
+  /**
+   * 높이가 정해진 세로 flex 컨테이너의 남은 높이를 채웁니다.
+   * @defaultValue false
+   */
   fillHeight?: boolean;
-  /** Changing this value resets both scroll axes without changing grid state. */
+  /**
+   * 값이 바뀌면 가로와 세로 스크롤을 처음으로 돌립니다. 그리드 밖의 조건으로 rows를 다시
+   * 조회할 때 사용합니다. 그리드 안에서 바꾼 조건과 페이지에는 필요하지 않습니다.
+   * @defaultValue undefined
+   */
   scrollResetKey?: string | number;
+  /**
+   * 바깥 요소에 추가할 클래스입니다.
+   * @defaultValue undefined
+   */
   className?: string;
+  /**
+   * 검색 결과 전체와 선택한 행을 파일로 내보내는 버튼을 표시합니다. 보이는 열만 저장합니다.
+   * @defaultValue false
+   */
   exportable?: boolean;
+  /**
+   * 저장할 때 제안할 파일 이름입니다. 확장자는 형식에 맞게 바꾸고, 선택한 행은 이름 뒤에
+   * -selected를 붙입니다.
+   * @defaultValue 'data-grid.csv'
+   */
   exportFileName?: string;
-  /** Available file formats. CSV remains the default for existing callers. */
+  /**
+   * 제공할 파일 형식입니다. exportable이 true일 때 형식마다 버튼을 표시합니다.
+   * @defaultValue ['csv']
+   */
   exportFormats?: readonly DataGridExportFormat[];
+  /**
+   * 셀 편집을 저장할 때 호출합니다. 그리드는 rows를 바꾸지 않으므로 앱에서 값을 반영합니다.
+   * 지정하지 않으면 셀을 편집할 수 없습니다.
+   * @defaultValue undefined
+   */
   onCellEdit?: (change: DataGridCellEdit<T>) => void;
-  /** Render a measured window of rows instead of the complete result. */
+  /**
+   * 화면 근처의 행만 렌더링합니다. 행이 많을 때 사용하며, 검색과 정렬은 rows 전체에 적용합니다.
+   * @defaultValue false
+   */
   virtualized?: boolean | DataGridVirtualizationOptions;
-  /** Defaults to false with virtualization and true for ordinary tables. */
+  /**
+   * 결과를 페이지로 나눕니다. false이면 결과 전체를 한 번에 표시합니다. 생략하면 일반 표에서는
+   * 나누고 가상 스크롤에서는 나누지 않습니다.
+   * @defaultValue !virtualized
+   */
   pagination?: boolean;
-  /** Replace the complete footer. Undefined keeps the default; null/false hides it. */
+  /**
+   * 건수와 페이지 이동을 포함한 하단 전체를 바꿉니다. null이나 false는 하단을 숨깁니다. 합계를
+   * 표시하려면 현재 상태를 받는 함수를 전달합니다.
+   * @defaultValue undefined
+   */
   footer?: React.ReactNode | ((context: DataGridFooterContext<T>) => React.ReactNode);
 }
 
@@ -209,7 +563,10 @@ function appliedFilterText<T>(column: DataGridColumn<T>, value: DataGridFilters[
   return min && max ? `${min}–${max}` : min ? text.atLeast(min) : text.atMost(max ?? '');
 }
 
-/** A client-side data table. Selection is keyed by stable row IDs across pages. ref is the root group. */
+/**
+ * 전달한 rows를 브라우저에서 검색, 필터, 정렬하고 페이지로 나누는 데이터 표입니다. 선택은 행 ID로
+ * 유지하므로 페이지나 조건을 바꿔도 남습니다. ref는 바깥 요소를 가리킵니다.
+ */
 // forwardRef drops type parameters, so the cast keeps DataGrid generic over its row type.
 export const DataGrid = React.forwardRef(function DataGrid<T>({
   id: rootId, label, rows, columns, getRowId, getRowLabel,

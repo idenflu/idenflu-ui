@@ -1,3 +1,4 @@
+/** 내보낼 파일 형식입니다. xlsx는 Excel 파일입니다. */
 export type DataGridExportFormat = 'csv' | 'xlsx';
 
 /** 파일에 저장할 열입니다. CSV와 Excel에 같은 규칙을 적용합니다. */
@@ -7,11 +8,15 @@ export interface DataGridExportColumn<T> {
   /** 저장할 원시 값입니다. */
   accessor: (row: T) => string | number | null | undefined;
   /**
-   * 파일에만 저장할 값입니다. 코드값을 이름으로 바꿀 때 사용하며, 생략하면 accessor 값을 저장합니다.
-   * null과 undefined는 빈 셀로 저장합니다.
+   * 파일에만 저장할 값입니다. 코드값을 이름으로 바꿀 때 사용합니다. 생략하면 accessor 값을,
+   * null과 undefined를 반환하면 빈 셀을 저장합니다.
+   * @defaultValue undefined
    */
   exportAccessor?: (row: T) => string | number | null | undefined;
-  /** false이면 파일에서 제외합니다. 동작 버튼만 있는 열에 사용합니다. @defaultValue true */
+  /**
+   * false이면 파일에서 제외합니다. 동작 버튼만 있는 열에 사용합니다.
+   * @defaultValue true
+   */
   exportable?: boolean;
 }
 
@@ -23,9 +28,11 @@ export function dataGridFileName(fileName:string, format:DataGridExportFormat) {
   return `${clean.replace(/\.(csv|xlsx)$/i,'')}.${format}`;
 }
 
-/** Text of the save dialog and the fallback file name prompt. Formats are "CSV" or "Excel". */
+/** 저장 대화상자와 파일 이름 입력창의 문구입니다. format에는 CSV나 Excel을 전달합니다. */
 export interface DataGridFileMessages {
+  /** 저장 대화상자의 파일 형식 이름입니다. */
   fileType: (format: string) => string;
+  /** 저장 대화상자를 지원하지 않는 브라우저에서 파일 이름을 묻는 문구입니다. */
   fileNamePrompt: (format: string) => string;
 }
 

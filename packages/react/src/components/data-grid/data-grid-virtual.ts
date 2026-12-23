@@ -5,9 +5,16 @@ import { TableBody } from '../table/Table';
 import type { PrepareTableScrollRef } from '../table/TableScrollbars';
 
 export interface DataGridVirtualizationOptions {
-  /** Initial estimate only. Mounted rows are measured at their actual height. */
+  /**
+   * 아직 렌더링하지 않은 행의 예상 높이(px)입니다. 16~1000 안에서 적용하며, 렌더링한 행은 실제
+   * 높이를 사용합니다. 실제 높이에 가까울수록 스크롤 위치를 적게 보정합니다.
+   * @defaultValue 56, compact에서는 40
+   */
   estimateRowHeight?: number;
-  /** Extra rows before and after the viewport. Defaults to 8. */
+  /**
+   * 보이는 영역의 앞뒤로 미리 렌더링할 행 수입니다. 0~100 안에서 적용합니다.
+   * @defaultValue 8
+   */
   overscan?: number;
 }
 
