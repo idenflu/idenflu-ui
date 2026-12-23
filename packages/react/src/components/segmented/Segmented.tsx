@@ -8,24 +8,56 @@ import { useFormReset } from "../../shared/use-form-reset";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 
 export interface SegmentedOption {
+  /** 선택과 폼 제출에 사용할 고유한 값입니다. */
   value: string;
+  /** 버튼에 표시할 내용입니다. */
   label: React.ReactNode;
+  /**
+   * 이 항목만 선택할 수 없게 합니다.
+   * @defaultValue false
+   */
   disabled?: boolean;
 }
 
 export interface SegmentedProps extends FocusWithinProps {
+  /** 선택할 항목입니다. 같은 너비로 한 줄에 놓을 수 없으면 줄을 바꿉니다. */
   options: readonly SegmentedOption[];
+  /** 묶음의 접근 가능한 이름입니다. 화면에는 표시하지 않습니다. */
   label: string;
+  /**
+   * 외부 상태로 관리하는 선택값입니다. onValueChange로 받은 값을 반영합니다.
+   * @defaultValue undefined
+   */
   value?: string;
+  /**
+   * value를 지정하지 않을 때의 초기 선택값입니다. 폼을 초기화하면 이 값으로 돌아갑니다.
+   * @defaultValue 첫 번째 활성 항목의 값, 없으면 빈 문자열
+   */
   defaultValue?: string;
+  /**
+   * 다른 항목을 선택하면 그 항목의 value를 전달합니다.
+   * @defaultValue undefined
+   */
   onValueChange?: (value: string) => void;
   /**
    * 항목을 감싼 묶음 요소의 id입니다.
    * @defaultValue undefined
    */
   id?: string;
+  /**
+   * FormData에 넣을 이름입니다. 생략하면 폼에 제출하지 않습니다.
+   * @defaultValue undefined
+   */
   name?: string;
+  /**
+   * 모든 항목을 선택할 수 없게 하고 FormData에서 제외합니다.
+   * @defaultValue false
+   */
   disabled?: boolean;
+  /**
+   * 높이와 글자 크기입니다. 생략하면 상위 컨트롤의 크기를 따릅니다.
+   * @defaultValue 상위 컨트롤 크기, 없으면 'md'
+   */
   size?: Size;
   /**
    * 선택 표시를 새 항목으로 이동합니다. 동작 줄이기 설정에서는 즉시 전환합니다.
@@ -37,6 +69,10 @@ export interface SegmentedProps extends FocusWithinProps {
    * @defaultValue --motion-fast (120ms)
    */
   motionDuration?: number;
+  /**
+   * 묶음 요소에 클래스를 추가합니다.
+   * @defaultValue undefined
+   */
   className?: string;
 }
 

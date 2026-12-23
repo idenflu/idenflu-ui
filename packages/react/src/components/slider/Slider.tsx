@@ -10,17 +10,45 @@ export interface SliderProps
     React.InputHTMLAttributes<HTMLInputElement>,
     "type" | "value" | "defaultValue" | "onChange" | "size"
   > {
-  /** Field label linked to the range input. Without it, name the input with aria-label or aria-labelledby. */
+  /**
+   * 입력과 연결할 라벨입니다. 생략하면 aria-label이나 aria-labelledby로 이름을 지정합니다.
+   * @defaultValue undefined
+   */
   label?: React.ReactNode;
-  /** Keep the label accessible while hiding it visually. */
+  /**
+   * 화면에서 라벨을 숨기고 접근 가능한 이름은 유지합니다.
+   * @defaultValue false
+   */
   hideLabel?: boolean;
-  /** Outermost element: the field wrapper with a label, otherwise the input itself. */
+  /**
+   * 가장 바깥 요소에 클래스를 추가합니다. label이 있으면 필드를 감싼 요소, 없으면 입력입니다.
+   * @defaultValue undefined
+   */
   className?: string;
-  /** Classes for the label and the range input, added after the defaults. */
+  /**
+   * 내부 요소에 클래스를 추가합니다. label, input 키를 사용합니다.
+   * @defaultValue undefined
+   */
   classNames?: SliderClassNames;
+  /**
+   * 트랙과 손잡이의 크기입니다.
+   * @defaultValue 'md'
+   */
   size?: Size;
+  /**
+   * 외부 상태로 관리하는 값입니다. onValueChange로 받은 값을 반영합니다.
+   * @defaultValue undefined
+   */
   value?: number;
+  /**
+   * value를 지정하지 않을 때의 초기값입니다. 폼을 초기화하면 이 값으로 돌아갑니다.
+   * @defaultValue 0
+   */
   defaultValue?: number;
+  /**
+   * 사용자가 값을 바꾸면 숫자로 전달합니다.
+   * @defaultValue undefined
+   */
   onValueChange?: (value: number) => void;
 }
 
