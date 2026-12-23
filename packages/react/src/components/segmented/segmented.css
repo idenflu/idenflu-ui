@@ -1,5 +1,7 @@
 .idsSegmented-root {
   --_segmented-duration: var(--motion-fast);
+  /* Width of the equal columns, set while the options wrap. */
+  --_segmented-full: 0px;
   position: relative;
   display: inline-grid;
   grid-auto-flow: column;
@@ -19,10 +21,46 @@
   &[aria-disabled="true"] {
     background: var(--surface-disabled);
   }
+
+  /*
+   * Set when the widest option times their number does not fit. The columns are calculated from
+   * the labels. The empty first row keeps the width the equal columns ask for, so the group
+   * takes the same space either way and returns to one row once that width is available.
+   */
+  &[data-wrap] {
+    grid-auto-flow: row;
+    row-gap: 2px;
+    height: auto;
+    min-height: var(--control-height);
+    padding-block-start: 0;
+
+    &::before {
+      content: "";
+      grid-column: 1 / -1;
+      width: var(--_segmented-full);
+      max-width: 100%;
+    }
+
+    & > .idsSegmented-item {
+      min-width: 0;
+      height: auto;
+      min-height: calc(var(--control-height) - 6px);
+      white-space: normal;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  /* Only while the script reads the width each label needs. */
+  &[data-measure] > .idsSegmented-item {
+    width: max-content;
+    min-width: 0;
+  }
 }
 
 .idsSegmented-indicator {
   position: absolute;
+  top: 0;
   left: 0;
   pointer-events: none;
   border-radius: max(0px, calc(var(--control-radius) - 3px));
@@ -42,7 +80,8 @@
   justify-content: center;
   gap: var(--space-02);
   box-sizing: border-box;
-  min-width: 0;
+  /* Wider than its column only when the label does not fit, which starts the wrapped layout. */
+  min-width: max-content;
   height: calc(var(--control-height) - 6px);
   margin: 0;
   padding: 0 var(--control-padding-inline);

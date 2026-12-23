@@ -83,24 +83,6 @@
   line-height: var(--line-height-caption);
 }
 
-/* Long option names wrap to another line instead of leaving the panel. */
-.site-playground-choice .idsSegmented-root {
-  display: flex;
-  flex-wrap: wrap;
-  height: auto;
-  min-height: var(--control-height);
-  row-gap: 2px;
-}
-
-.site-playground-choice .idsSegmented-item {
-  flex: 1 1 auto;
-  max-width: 100%;
-  height: auto;
-  min-height: calc(var(--control-height) - 6px);
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
 .site-playground-select {
   width: 100%;
   min-width: 0;

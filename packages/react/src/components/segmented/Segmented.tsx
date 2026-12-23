@@ -22,7 +22,7 @@ export interface SegmentedProps {
   disabled?: boolean;
   size?: Size;
   /**
-   * 선택 표시를 옆으로 이동합니다. 동작 줄이기 설정에서는 즉시 전환합니다.
+   * 선택 표시를 새 항목으로 이동합니다. 동작 줄이기 설정에서는 즉시 전환합니다.
    * @defaultValue true
    */
   motion?: boolean;
@@ -46,8 +46,7 @@ const segmentedClasses = cva("idsControl idsSegmented-root", {
 
 function placeIndicator(indicator: HTMLSpanElement, item: HTMLButtonElement) {
   const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = item;
-  indicator.style.transform = `translateX(${offsetLeft}px)`;
-  indicator.style.top = `${offsetTop}px`;
+  indicator.style.transform = `translate(${offsetLeft}px, ${offsetTop}px)`;
   indicator.style.width = `${offsetWidth}px`;
   indicator.style.height = `${offsetHeight}px`;
 }
@@ -64,11 +63,10 @@ function useSelectionMotion(current: string, enabled: boolean) {
     const bar = indicator.current;
     if (!bar) return;
 
-    // Only slide between existing options on the same line.
+    // Only slide between existing options.
     if (
       !enabled || !from || !to || from === to || to.disabled ||
-      !bar.getAnimations || from.parentElement !== bar.parentElement ||
-      from.offsetTop !== to.offsetTop
+      !bar.getAnimations || from.parentElement !== bar.parentElement
     ) {
       bar.hidden = true;
       return;
@@ -95,6 +93,63 @@ function useSelectionMotion(current: string, enabled: boolean) {
     };
   }, [current, enabled]);
   return { selected, indicator };
+}
+
+/** Widest option in each column when the options fill rows of `count` columns. */
+const columnWidths = (widths: readonly number[], count: number) =>
+  Array.from({ length: count }, (_, column) =>
+    Math.max(...widths.filter((_, index) => index % count === column))
+  );
+const total = (values: readonly number[]) =>
+  values.reduce((sum, value) => sum + value, 0);
+
+/**
+ * Equal columns need the widest option times the number of options. With less room
+ * the options keep their own widths and continue on new rows instead of overlapping.
+ */
+function arrangeOptions(root: HTMLElement) {
+  const view = root.ownerDocument.defaultView;
+  const items = [...root.querySelectorAll<HTMLElement>(".idsSegmented-item")];
+  if (!view || !items.length) return;
+  const widthOf = (element: Element) =>
+    parseFloat(view.getComputedStyle(element).width);
+  const style = view.getComputedStyle(root);
+  // Leave a layout the app has replaced alone.
+  if (!style.display.endsWith("grid")) return;
+  const gap = parseFloat(style.columnGap) || 0;
+  const available =
+    parseFloat(style.width) -
+    total(
+      [style.paddingLeft, style.paddingRight, style.borderLeftWidth, style.borderRightWidth]
+        .map((value) => parseFloat(value) || 0)
+    );
+  // Nothing to measure while the group is not rendered.
+  if (!(available > 0)) return;
+  const equal = (available - gap * (items.length - 1)) / items.length;
+  const wrapped = root.hasAttribute("data-wrap");
+  if (!wrapped && items.every((item) => widthOf(item) <= equal + 0.5)) return;
+
+  root.setAttribute("data-measure", "");
+  const widths = items.map(widthOf);
+  root.removeAttribute("data-measure");
+  const full = Math.max(...widths) * items.length + gap * (items.length - 1);
+  if (full <= available + 0.5) {
+    root.removeAttribute("data-wrap");
+    root.style.removeProperty("grid-template-columns");
+    root.style.removeProperty("--_segmented-full");
+    return;
+  }
+  // The spare half pixel keeps a rounded column from breaking its label.
+  const spare = (count: number) =>
+    available - 0.5 - gap * (count - 1) - total(columnWidths(widths, count));
+  let count = items.length;
+  while (count > 1 && spare(count) < 0) count--;
+  const extra = Math.max(0, spare(count)) / count;
+  root.style.gridTemplateColumns = columnWidths(widths, count)
+    .map((width) => `minmax(0, ${width + extra}fr)`)
+    .join(" ");
+  root.style.setProperty("--_segmented-full", `${full}px`);
+  root.setAttribute("data-wrap", "");
 }
 
 export const Segmented = React.forwardRef<
@@ -126,6 +181,35 @@ export const Segmented = React.forwardRef<
       : undefined;
   useFormReset(root, reset);
   React.useImperativeHandle(ref, () => root.current!, []);
+  useClientLayoutEffect(() => {
+    const group = root.current;
+    const view = group?.ownerDocument.defaultView;
+    if (!group || !view) return;
+    arrangeOptions(group);
+    const Observer = (view as Window & { ResizeObserver?: typeof ResizeObserver }).ResizeObserver;
+    if (!Observer) return;
+    let frame = 0;
+    const update = () => {
+      // Resizing inside the observer callback would report an undelivered notification.
+      view.cancelAnimationFrame(frame);
+      frame = view.requestAnimationFrame(() => {
+        arrangeOptions(group);
+        const bar = indicator.current;
+        if (bar && !bar.hidden && selected.current) placeIndicator(bar, selected.current);
+      });
+    };
+    const observer = new Observer(update);
+    // An option grows with its label even when the group's own width is fixed.
+    for (const element of [group, ...group.querySelectorAll(".idsSegmented-item")])
+      observer.observe(element);
+    const fonts = group.ownerDocument.fonts;
+    fonts?.addEventListener("loadingdone", update);
+    return () => {
+      view.cancelAnimationFrame(frame);
+      observer.disconnect();
+      fonts?.removeEventListener("loadingdone", update);
+    };
+  }, [options, size]);
 
   return (
     <div

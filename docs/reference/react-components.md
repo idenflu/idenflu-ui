@@ -210,7 +210,7 @@
 | `CheckboxGroup`, `RadioGroup` | `label` · `helperText` · `error`. `label`은 묶음 제목인 `legend`입니다. |
 | `Slider` | `label` · `input` |
 
-`Checkbox`·`Radio`·`Switch`도 `className`을 바깥 요소에 적용하고 `hideLabel`을 지원합니다. 필수 여부와 오류는 `CheckboxGroup`·`RadioGroup`의 `required`·`error`로 묶음 단위로 표시하므로 개별 `error`는 없습니다. 두 묶음은 `className`을 `fieldset`에 적용하고 `hideLabel`로 제목을 숨깁니다. `Slider`는 `label`을 지정하면 라벨과 입력을 감싼 필드 요소를 만들고 `className`을 그 바깥 요소에 적용합니다. `label`이 없으면 `input` 자체가 바깥 요소이므로 `className`도 `input`에 붙고, 이름은 `aria-label`이나 `aria-labelledby`로 붙입니다. 라벨 유무와 관계없이 입력에는 `classNames.input`, 라벨에는 `classNames.label`을 사용합니다. `Segmented`는 라벨과 문구가 없는 단일 컨트롤이므로 `className`을 그룹 루트에 적용하며 `classNames`·`hideLabel`은 없습니다.
+`Checkbox`·`Radio`·`Switch`도 `className`을 바깥 요소에 적용하고 `hideLabel`을 지원합니다. 필수 여부와 오류는 `CheckboxGroup`·`RadioGroup`의 `required`·`error`로 묶음 단위로 표시하므로 개별 `error`는 없습니다. 두 묶음은 `className`을 `fieldset`에 적용하고 `hideLabel`로 제목을 숨깁니다. `Slider`는 `label`을 지정하면 라벨과 입력을 감싼 필드 요소를 만들고 `className`을 그 바깥 요소에 적용합니다. `label`이 없으면 `input` 자체가 바깥 요소이므로 `className`도 `input`에 붙고, 이름은 `aria-label`이나 `aria-labelledby`로 붙입니다. 라벨 유무와 관계없이 입력에는 `classNames.input`, 라벨에는 `classNames.label`을 사용합니다. `Segmented`는 라벨과 문구가 없는 단일 컨트롤이므로 `className`을 그룹 루트에 적용하며 `classNames`·`hideLabel`은 없습니다. 항목을 같은 너비로 한 줄에 놓을 수 없으면 줄바꿈하므로, 좁은 영역에서는 높이가 늘어날 수 있습니다.
 
 ```tsx
 <TextField label="이름" className="profile-name" classNames={{ input: 'profile-name-input' }} />
