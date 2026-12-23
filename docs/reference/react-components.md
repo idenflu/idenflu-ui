@@ -181,9 +181,21 @@
 | `required` | `boolean` | `false` | 필수 여부를 정하고 라벨 옆에 필수 표시를 추가합니다. `label`에는 필드 이름만 전달합니다. |
 | `requiredMark` | `ReactNode` | 공통 설정, 없으면 `field.required` 문구 | 필수 표시의 내용만 바꿉니다. 적용 순서는 [필수 표시](#필수-표시)를 확인합니다. |
 | `hideLabel` | `boolean` | `false` | 라벨을 화면에서 숨기고 접근 가능한 이름으로 유지합니다. 숨긴 라벨에는 필수 표시를 그리지 않고, `labelPosition="left"`의 라벨 열도 없앱니다. |
-| `error` | `ReactNode` | — | 필드 아래의 오류 문구입니다. 컨트롤을 `aria-invalid`로 표시하고 설명으로 연결합니다. `null`·`undefined`·`false`·빈 문자열은 오류가 없는 것으로 봅니다. 네이티브 폼 검증을 사용하는 숫자·날짜·시간 입력은 `setCustomValidity`에 오류의 글자를 전달하고, 글자가 없는 노드는 `입력값을 확인해주세요.`로 대신합니다. |
+| `error` | `ReactNode` | — | 필드 아래의 오류 문구입니다. 컨트롤을 `aria-invalid`로 표시하고 설명으로 연결합니다. `null`·`undefined`·`false`·빈 문자열은 오류가 없는 것으로 봅니다. 문구만 표시하며 폼 제출은 막지 않습니다. |
 | `className` | `string` | — | 라벨·컨트롤·도움말·오류를 감싼 바깥 요소에 추가합니다. 모든 필드가 같은 요소에 적용합니다. |
 | `classNames` | `FieldClassNames` · `SelectClassNames` | — | 내부 요소에 기본 클래스 뒤로 클래스를 추가합니다. 지원하지 않는 키는 TypeScript에서 오류입니다. |
+
+숫자·날짜·시간 입력은 형식·범위·필수 조건을 브라우저의 폼 검증(`setCustomValidity`)에 연결합니다. 앱이 넘긴 `error`는 연결하지 않으므로 서버 오류를 표시한 상태에서도 다시 제출할 수 있습니다. 이전에는 `noValidate`가 없는 폼에서 외부 `error`가 제출을 막았습니다. 앱의 오류로 제출을 막으려면 `onSubmit`에서 확인합니다.
+
+```tsx
+<form onSubmit={event => {
+  event.preventDefault();
+  if (quantityError) return;
+  save();
+}}>
+  <NumberField label="수량" name="quantity" error={quantityError} />
+</form>
+```
 
 `hideLabel`은 제목이나 플레이스홀더로 입력 목적이 드러나는 검색·필터 툴바나 표의 행 선택에 사용합니다. `classNames`의 키는 그 요소를 그리는 속성 이름(`label`, `helperText`, `error`, `description`)이나 요소의 역할(`input`, `trigger`, `popup`, `option`)을 따릅니다.
 

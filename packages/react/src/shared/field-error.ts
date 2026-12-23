@@ -1,29 +1,9 @@
-import * as React from "react";
-
-/** An error renders a message unless it is null, undefined, a boolean or "". */
-export const hasFieldError = (error: React.ReactNode) =>
-  error != null && typeof error !== "boolean" && error !== "";
-
-const textOf = (node: React.ReactNode): string => {
-  if (node == null || typeof node === "boolean") return "";
-  if (
-    typeof node === "string" ||
-    typeof node === "number" ||
-    typeof node === "bigint"
-  )
-    return String(node);
-  if (Array.isArray(node)) return node.map(textOf).join("");
-  if (React.isValidElement<{ children?: React.ReactNode }>(node))
-    return textOf(node.props.children);
-  return "";
-};
+import type * as React from "react";
 
 /**
- * Text for setCustomValidity, which only accepts strings. A text error is used
- * as is, an element contributes the text of its children, and an error without
- * readable text falls back to a generic message so the form still blocks it.
+ * An error renders a message unless it is null, undefined, a boolean or "". It is
+ * not native validity: a field reports only its own format, limits and required
+ * state, so an error returned by a server never blocks submitting again.
  */
-export const fieldValidityMessage = (error: React.ReactNode) =>
-  hasFieldError(error)
-    ? textOf(error).replace(/\s+/g, " ").trim() || "입력값을 확인해주세요."
-    : "";
+export const hasFieldError = (error: React.ReactNode) =>
+  error != null && typeof error !== "boolean" && error !== "";

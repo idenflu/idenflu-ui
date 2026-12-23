@@ -11,7 +11,7 @@ import {
   usePickerPopup,
 } from "../../shared/use-picker-popup";
 import { type BaseField } from "../../shared/field-types";
-import { fieldValidityMessage, hasFieldError } from "../../shared/field-error";
+import { hasFieldError } from "../../shared/field-error";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { useLocale, type DatePickerMessages } from "../locale/LocaleProvider";
 import { Calendar } from "./Calendar";
@@ -257,8 +257,7 @@ function DateWidget({
     return "";
   };
   const draftProblem = validPair(draft);
-  const validity =
-    fieldValidityMessage(externalError) || (draftProblem && text[draftProblem]);
+  const validity = draftProblem && text[draftProblem];
   React.useEffect(() => {
     startRef.current?.setCustomValidity(validity);
     if (range) endRef.current?.setCustomValidity(validity);

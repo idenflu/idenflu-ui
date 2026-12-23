@@ -49,8 +49,8 @@ for (const {name,Component,initial,edited,props={},range=false} of variants) {
       for (const control of controls) {
         assert.ok(control instanceof HTMLInputElement);
         assert.equal(control.getAttribute('aria-invalid'),'true','field errors override external false');
-        assert.equal(control.validationMessage,'서버 오류','the ref reaches native custom validity');
-        assert.equal(control.validity.valid,false);
+        assert.equal(control.validationMessage,'','an external error is not native validity');
+        assert.equal(control.validity.valid,true);
         const ids=control.getAttribute('aria-describedby').split(' ');
         assert.deepEqual(ids.map(id=>document.getElementById(id)?.textContent),['조직 공통 안내','필드 안내',...props.unit?[props.unit]:[],'서버 오류']);
         await act(async()=>control.focus());

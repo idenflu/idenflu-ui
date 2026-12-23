@@ -3,7 +3,7 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { type BaseField } from "../../shared/field-types";
-import { fieldValidityMessage, hasFieldError } from "../../shared/field-error";
+import { hasFieldError } from "../../shared/field-error";
 import { type Alignment } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useControlFormReset } from "../../shared/use-control-form-reset";
@@ -253,14 +253,11 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       required && number.empty
         ? text.required
         : number.error || boundsError(number);
-    const externalValidity = fieldValidityMessage(externalError);
     React.useEffect(() => {
       inputRef.current?.setCustomValidity(
-        externalValidity ||
-          validate(parseNumber(draft, places, grouping, text)) ||
-          ""
+        validate(parseNumber(draft, places, grouping, text)) || ""
       );
-    }, [draft, places, grouping, min, max, required, externalValidity, text]);
+    }, [draft, places, grouping, min, max, required, text]);
     // A controlled value that rejects an edit stays different, so the edit is published again.
     const publish = (next: string | null) => {
       const current = value === undefined ? committed.current : value;

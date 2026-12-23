@@ -293,7 +293,7 @@ test('disabled and readonly datetime controls cannot open and external errors re
     }
     await f.render(h(DateTimePicker, { label: '예약 일시', defaultValue: '2026-11-12T14:30', helperText: '분 단위로 입력하세요.', error: '이미 예약된 시간입니다.' }));
     const input = inputs(f.container)[0];
-    assert.equal(input.validationMessage, '이미 예약된 시간입니다.');
+    assert.equal(input.validationMessage, '');
     assert.equal(input.getAttribute('aria-invalid'), 'true');
     const descriptions = input.getAttribute('aria-describedby').split(/\s+/).map(id => document.getElementById(id)?.textContent).join(' ');
     assert.match(descriptions, /분 단위/);

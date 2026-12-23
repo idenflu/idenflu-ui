@@ -4,7 +4,7 @@ import { Icon } from "../icon/Icon";
 import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { type BaseField } from "../../shared/field-types";
-import { fieldValidityMessage, hasFieldError } from "../../shared/field-error";
+import { hasFieldError } from "../../shared/field-error";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { PopupLayer } from "../../shared/PopupLayer";
 import { useFormReset } from "../../shared/use-form-reset";
@@ -203,7 +203,6 @@ function DateTimeWidget({
   const error = hasFieldError(externalError) ? externalError : internalError;
   const showError = hasFieldError(error);
   const invalid = showError || ariaInvalid === true || ariaInvalid === "true";
-  const externalValidity = fieldValidityMessage(externalError);
   const [open, setOpen] = React.useState(false);
   const [active, setActive] = React.useState<Endpoint>(0);
   const [preview, setPreview] = React.useState<string | null>(null);
@@ -272,7 +271,7 @@ function DateTimeWidget({
     if (disabled || readOnly) close();
   }, [disabled, readOnly]);
   React.useEffect(() => {
-    const message = externalValidity || validate(draft);
+    const message = validate(draft);
     startRef.current?.setCustomValidity(message);
     endRef.current?.setCustomValidity(message);
   }, [
@@ -286,7 +285,6 @@ function DateTimeWidget({
     locale,
     min,
     max,
-    externalValidity,
   ]);
   // Reset restores the latest default unless the parent controls the value.
   useFormReset(startRef, () => {

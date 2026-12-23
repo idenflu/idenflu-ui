@@ -18,13 +18,13 @@ async function edit(input, value) { await act(async () => { Object.getOwnPropert
 async function blur(input) { await act(async () => input.dispatchEvent(new dom.window.FocusEvent('focusout', { bubbles: true }))); }
 after(() => dom.window.close());
 
-test('date and number fields expose and clear parent form errors in validation and descriptions', async () => {
+test('date and number fields expose and clear parent form errors in descriptions, not native validation', async () => {
   const f = fixture();
   try {
     for (const [Component, value] of [[NumberField,'8'],[DatePicker,'2026-11-02']]) {
       await f.render(h(Component,{label:'입력',defaultValue:value,error:'입력값을 다시 확인해주세요.'}));
       const input = f.container.querySelector('input');
-      assert.equal(input.validationMessage,'입력값을 다시 확인해주세요.');
+      assert.equal(input.validationMessage,'');
       assert.equal(input.getAttribute('aria-invalid'),'true');
       assert.equal(document.getElementById(input.getAttribute('aria-describedby')).textContent,'입력값을 다시 확인해주세요.');
       await f.render(h(Component,{label:'입력',defaultValue:value}));
