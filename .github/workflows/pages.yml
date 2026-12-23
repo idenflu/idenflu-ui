@@ -127,3 +127,36 @@ jobs:
       - name: Deploy built site
         id: deployment
         uses: actions/deploy-pages@v5
+
+  notify:
+    needs: [source, build, deploy]
+    # Ignore PRs, superseded commits and runs waiting for quality checks.
+    if: >-
+      github.repository == 'idenflu/idenflu-ui' && github.ref == 'refs/heads/main'
+      && !cancelled() && (needs.deploy.result == 'success'
+      || needs.source.result == 'failure' || needs.build.result == 'failure'
+      || needs.deploy.result == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.source.outputs.sha || github.sha }}
+          fetch-depth: 5
+          sparse-checkout: scripts
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Notify Google Chat
+        run: node scripts/notify-google-chat.mjs pages
+        env:
+          GOOGLE_CHAT_WEBHOOK_URL: ${{ secrets.GOOGLE_CHAT_WEBHOOK_URL }}
+          DEPLOY_SHA: ${{ needs.source.outputs.sha }}
+          SOURCE_RESULT: ${{ needs.source.result }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}

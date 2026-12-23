@@ -19,6 +19,8 @@ permissions: {}
 jobs:
   publish:
     if: github.ref == 'refs/heads/main' && github.repository == 'idenflu/idenflu-ui'
+    outputs:
+      summary: ${{ steps.release.outputs.summary }}
     permissions:
       actions: read
       contents: write
@@ -46,8 +48,35 @@ jobs:
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           permission-contents: write
       - name: Verify, publish and record the release
+        id: release
         run: node scripts/release.mjs
         env:
           RELEASE_BUMP: ${{ inputs.bump }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_PUSH_TOKEN: ${{ steps.release-app.outputs.token }}
+
+  notify:
+    needs: publish
+    if: >-
+      github.repository == 'idenflu/idenflu-ui' && github.ref == 'refs/heads/main'
+      && !cancelled() && (needs.publish.result == 'success' || needs.publish.result == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Notify Google Chat
+        run: node scripts/notify-google-chat.mjs react
+        env:
+          GOOGLE_CHAT_WEBHOOK_URL: ${{ secrets.GOOGLE_CHAT_WEBHOOK_URL }}
+          PUBLISH_RESULT: ${{ needs.publish.result }}
+          RELEASE_SUMMARY: ${{ needs.publish.outputs.summary }}
