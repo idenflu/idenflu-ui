@@ -293,7 +293,7 @@ Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜
 
 쌓임 순서는 `--z-*`, 전환 시간과 곡선은 `--motion-*`, 떠 있는 표면의 그림자는 `--shadow-*`로 조정합니다. 기본값과 적용 대상은 [레이어·모션·그림자](../reference/react-components.md#레이어모션그림자)에 있습니다. 그림자는 테마마다 값이 다르므로 다크 값은 `[data-theme="dark"]`에 따로 지정합니다.
 
-모달 Dialog·Drawer와 Popover·DropdownMenu·Select·Tooltip·날짜·시간 팝업은 브라우저가 지원하면 최상위 레이어에 표시되어 앱의 z-index와 관계없이 위에 놓입니다. z-index 변수는 Toast, 모달이 아닌 Dialog·Drawer와 Popover API를 지원하지 않는 브라우저의 팝업 순서에 적용됩니다. 앱의 고정 헤더에는 `--z-sticky`를 사용하면 패키지 팝업과 Toast 아래에 놓입니다.
+모달 Dialog·Drawer와 Popover·DropdownMenu·Select·Tooltip·날짜·시간 팝업은 브라우저가 지원하면 최상위 레이어에 표시되어 앱의 z-index와 관계없이 위에 놓입니다. `ToastProvider`의 알림도 이 패키지의 모달이 열려 있는 동안 그 위에 표시됩니다. z-index 변수는 Toast, 모달이 아닌 Dialog·Drawer와 Popover API를 지원하지 않는 브라우저의 팝업 순서에 적용됩니다. 앱의 고정 헤더에는 `--z-sticky`를 사용하면 패키지 팝업과 Toast 아래에 놓입니다.
 
 ```css
 /* overrides.css */

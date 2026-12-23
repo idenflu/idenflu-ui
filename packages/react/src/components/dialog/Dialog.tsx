@@ -3,6 +3,7 @@ import { cva } from "class-variance-authority";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { lockDialogScroll } from "../../shared/dialog-scroll-lock";
 import { useEscapeLayer } from "../../shared/escape-layer";
+import { enterModal } from "../../shared/modal-stack";
 import { useValue } from "../../shared/use-value";
 import { Size } from "../../shared/types";
 import {
@@ -36,6 +37,25 @@ const dialogClasses = cva("idsDialog-root", {
     },
   },
 });
+
+/** Tab and Shift+Tab cycle inside the modal instead of reaching the browser UI. */
+const wrapTab = (
+  dialog: HTMLDialogElement,
+  event: React.KeyboardEvent<HTMLElement>
+) => {
+  const from = event.target as Element;
+  if (event.defaultPrevented || event.key !== "Tab" || !dialog.contains(from))
+    return;
+  const targets = tabSequence(dialog, from, event.shiftKey);
+  if (!targets) return;
+  event.preventDefault();
+  const doc = dialog.ownerDocument;
+  for (const target of targets) {
+    target.focus();
+    if (doc.activeElement === target) return;
+  }
+  dialog.focus();
+};
 
 const revealDialogFocus = (
   dialog: HTMLDialogElement,
@@ -107,8 +127,13 @@ export const Dialog = React.forwardRef<
   const ref = React.useRef<HTMLDialogElement>(null);
   React.useImperativeHandle(forwardedRef, () => ref.current!, []);
   const openedAsModal = React.useRef<boolean | null>(null);
+  const modalExit = React.useRef<(() => void) | undefined>(undefined);
   const activeModal = openedAsModal.current ?? modal;
   const backdropPointerDown = React.useRef(false);
+  const exitModal = () => {
+    modalExit.current?.();
+    modalExit.current = undefined;
+  };
   const [titleId, setTitleId] = React.useState<string>();
   const [nativeCloses, countNativeClose] = React.useReducer(
     (count: number) => count + 1,
@@ -127,12 +152,18 @@ export const Dialog = React.forwardRef<
         : undefined;
       try {
         if (!dialog.open) {
+          exitModal();
           rememberOpener(dialog);
           markDefaultPosition(dialog, activeModal);
           if (activeModal) dialog.showModal();
           else dialog.show();
         }
         openedAsModal.current = activeModal;
+        if (activeModal && !modalExit.current)
+          modalExit.current = enterModal({
+            element: dialog,
+            wrapTab: (event) => wrapTab(dialog, event),
+          });
         const target = initialFocusRef?.current;
         if (target && dialog.contains(target))
           target.focus({ preventScroll: true });
@@ -145,6 +176,7 @@ export const Dialog = React.forwardRef<
     } else if (!open) {
       backdropPointerDown.current = false;
       openedAsModal.current = null;
+      exitModal();
       if (dialog.open) dialog.close();
       restoreOpenerFocus(dialog);
     }
@@ -152,12 +184,16 @@ export const Dialog = React.forwardRef<
   useClientLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    // A dialog removed while open never runs close(). Wait until React has
-    // removed it and the app's effects ran; Strict Mode keeps it in place.
-    return () =>
+    return () => {
+      const { activeElement } = dialog.ownerDocument;
+      const last = dialog.contains(activeElement) ? activeElement : null;
+      exitModal();
+      // A dialog removed while open never runs close(). Wait until React has
+      // removed it and the app's effects ran; Strict Mode keeps it in place.
       queueMicrotask(() => {
-        if (!dialog.isConnected) restoreOpenerFocus(dialog);
+        if (!dialog.isConnected) restoreOpenerFocus(dialog, last);
       });
+    };
   }, []);
   const isTopLayer = useEscapeLayer(open, ref, () => setOpen(false));
   const isBackdrop = (
@@ -202,24 +238,7 @@ export const Dialog = React.forwardRef<
       }}
       onKeyDown={(event) => {
         onKeyDown?.(event);
-        const dialog = event.currentTarget,
-          from = event.target as Element;
-        if (
-          event.defaultPrevented ||
-          event.key !== "Tab" ||
-          !activeModal ||
-          !dialog.contains(from)
-        )
-          return;
-        const targets = tabSequence(dialog, from, event.shiftKey);
-        if (!targets) return;
-        event.preventDefault();
-        const doc = dialog.ownerDocument;
-        for (const target of targets) {
-          target.focus();
-          if (doc.activeElement === target) return;
-        }
-        dialog.focus();
+        if (activeModal) wrapTab(event.currentTarget, event);
       }}
       onClick={(event) => {
         const beganOnBackdrop = backdropPointerDown.current;

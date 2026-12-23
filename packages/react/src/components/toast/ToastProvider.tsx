@@ -1,6 +1,10 @@
 import * as React from "react";
+import { createPortal } from "react-dom";
+import { useEscapeLayer } from "../../shared/escape-layer";
+import { subscribeModals, topModal } from "../../shared/modal-stack";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useLocale } from "../locale/LocaleProvider";
+import { clearActions } from "./clear-actions";
 import { Toast, type ToastProps } from "./Toast";
 
 export interface ToastOptions {
@@ -60,16 +64,21 @@ function createStore() {
   };
 }
 
+/** Screen readers have picked up a toast shown this long, in milliseconds. */
+const announceTime = 250;
+
 /** Counts down while shown and pauses while the region is hovered or focused. */
 function ManagedToast({
   record,
   duration,
   paused,
+  announced,
   onDismiss,
 }: {
   record: ToastRecord;
   duration: number | null;
   paused: boolean;
+  announced: boolean;
   onDismiss: (id: string) => void;
 }) {
   const { id, options, version } = record;
@@ -97,6 +106,9 @@ function ManagedToast({
       variant={options.variant}
       icon={options.icon}
       action={options.action}
+      // Moving a live region reads it again. An update makes the toast live again.
+      role={announced ? "status" : undefined}
+      aria-live={announced ? "off" : undefined}
       onClose={options.closable === false ? undefined : () => onDismiss(id)}
     >
       {options.message}
@@ -108,6 +120,10 @@ function ManagedToast({
  * Optional manager for several toasts. Toasts stack in a corner region in the
  * order they were shown and never take focus. The region is not a live region:
  * each toast keeps its own status or alert role so it is announced once.
+ *
+ * Content outside an open modal is inert, so the region moves into the last
+ * opened Dialog or Drawer of this package and back when it closes. Its toasts
+ * stay mounted: React renders them through a portal into the same element.
  */
 export function ToastProvider({
   children,
@@ -118,12 +134,24 @@ export function ToastProvider({
 }: ToastProviderProps) {
   const [store] = React.useState(createStore);
   const records = React.useSyncExternalStore(store.subscribe, store.get, store.get);
-  const region = React.useRef<HTMLDivElement>(null);
+  const home = React.useRef<HTMLDivElement>(null);
+  const region = React.useRef<HTMLDivElement | null>(null);
+  const [container, setContainer] = React.useState<HTMLDivElement | null>(null);
+  const setRegion = React.useCallback((node: HTMLDivElement | null) => {
+    if (!node) return;
+    region.current = node;
+    setContainer(node);
+  }, []);
+  // When each toast on screen was shown, and the versions that must not be read again.
+  const shown = React.useRef(new Map<string, { version: number; since: number }>());
+  const [announced, setAnnounced] = React.useState(new Map<string, number>());
+  const [shownIn, setShownIn] = React.useState<HTMLElement | null>(null);
   const returnFocus = React.useRef<HTMLElement | null>(null);
   const refocus = React.useRef(false);
   const [hovered, setHovered] = React.useState(false);
   const [focused, setFocused] = React.useState(false);
   const { toast: text } = useLocale().messages;
+  const visible = records.slice(0, Math.max(1, max));
 
   const controller = React.useMemo<ToastController>(() => {
     const change = (next: readonly ToastRecord[]) => {
@@ -170,10 +198,58 @@ export function ToastProvider({
     };
   }, [store]);
 
+  /** Keeps a region with toasts in the top modal, and an empty one at home. */
+  const place = React.useCallback((leaving = false) => {
+    const node = region.current;
+    const base = home.current;
+    if (!node || !base) return;
+    const doc = node.ownerDocument;
+    const modal =
+      node.childElementCount && !leaving ? topModal(doc)?.element : undefined;
+    setShownIn(modal ?? null);
+    // A provider rendered inside that modal already shows its toasts there.
+    const target = modal && !modal.contains(base) ? modal : base;
+    if (node.parentNode === target) return;
+    node.removeAttribute("popover");
+    target.append(node);
+    if (target !== base && typeof node.showPopover === "function") {
+      // The top layer keeps the region clear of the panel's clipping and transforms.
+      node.setAttribute("popover", "manual");
+      node.showPopover();
+    }
+    const now = Date.now();
+    const versions = new Map<string, number>();
+    shown.current.forEach((toast, id) => {
+      if (now - toast.since >= announceTime) versions.set(id, toast.version);
+      else toast.since = now;
+    });
+    setAnnounced(versions);
+    setFocused(node.contains(doc.activeElement));
+  }, []);
+  useClientLayoutEffect(() => {
+    const node = region.current;
+    if (!node) return;
+    const unsubscribe = subscribeModals(node.ownerDocument, place);
+    place();
+    return () => {
+      unsubscribe();
+      // React removes the region with its home.
+      place(true);
+    };
+  }, [place]);
+
   useClientLayoutEffect(() => {
     const node = region.current;
     if (!node) return;
     const doc = node.ownerDocument;
+    place();
+    const now = Date.now();
+    shown.current = new Map(
+      visible.map(({ id, version }) => {
+        const before = shown.current.get(id);
+        return [id, before?.version === version ? before : { version, since: now }];
+      })
+    );
     if (refocus.current) {
       refocus.current = false;
       const active = doc.activeElement;
@@ -186,39 +262,70 @@ export function ToastProvider({
     // Nor does removing the hovered one fire pointerleave. An empty region has
     // no pointer events, so the next toast must not start paused.
     if (!node.childElementCount) setHovered(false);
-  }, [records]);
+  }, [records, max, container]);
 
-  const visible = records.slice(0, Math.max(1, max));
+  useClientLayoutEffect(() => {
+    if (shownIn && region.current) return clearActions(region.current, shownIn);
+  }, [shownIn]);
+
+  // WebKit fires no pointerleave for a hovered region that moved.
+  React.useEffect(() => {
+    const doc = region.current?.ownerDocument;
+    if (!hovered || !doc) return;
+    const leave = (event: PointerEvent) => {
+      if (!region.current?.contains(event.target as Node)) setHovered(false);
+    };
+    doc.addEventListener("pointerover", leave);
+    return () => doc.removeEventListener("pointerover", leave);
+  }, [hovered]);
+
+  // With focus in a toast, Escape goes back to the modal instead of closing it.
+  useEscapeLayer(Boolean(shownIn) && focused, region, () => {
+    returnFocus.current?.focus({ preventScroll: true });
+    const active = region.current?.ownerDocument.activeElement;
+    if (region.current?.contains(active ?? null)) (active as HTMLElement).blur();
+  });
   const paused = hovered || focused;
   return (
     <ToastContext.Provider value={controller}>
       {children}
-      <div
-        ref={region}
-        className={className ? `idsToastRegion-root ${className}` : "idsToastRegion-root"}
-        role={visible.length ? "region" : undefined}
-        aria-label={visible.length ? label ?? text.region : undefined}
-        onPointerEnter={() => setHovered(true)}
-        onPointerLeave={() => setHovered(false)}
-        onFocus={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node | null))
-            returnFocus.current = event.relatedTarget as HTMLElement | null;
-          setFocused(true);
-        }}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node | null))
-            setFocused(false);
-        }}
-      >
-        {visible.map((record) => (
-          <ManagedToast
-            key={record.id}
-            record={record}
-            duration={duration}
-            paused={paused}
-            onDismiss={controller.dismiss}
-          />
-        ))}
+      <div ref={home} className="idsToastRegion-home">
+        <div
+          ref={setRegion}
+          className={className ? `idsToastRegion-root ${className}` : "idsToastRegion-root"}
+          role={visible.length ? "region" : undefined}
+          aria-label={visible.length ? label ?? text.region : undefined}
+          onPointerEnter={() => setHovered(true)}
+          onPointerLeave={() => setHovered(false)}
+          onFocus={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+              returnFocus.current = event.relatedTarget as HTMLElement | null;
+            setFocused(true);
+          }}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+              setFocused(false);
+          }}
+          onKeyDown={(event) => {
+            if (shownIn)
+              topModal(event.currentTarget.ownerDocument)?.wrapTab(event);
+          }}
+        >
+          {container &&
+            createPortal(
+              visible.map((record) => (
+                <ManagedToast
+                  key={record.id}
+                  record={record}
+                  duration={duration}
+                  paused={paused}
+                  announced={announced.get(record.id) === record.version}
+                  onDismiss={controller.dismiss}
+                />
+              )),
+              container
+            )}
+        </div>
       </div>
     </ToastContext.Provider>
   );

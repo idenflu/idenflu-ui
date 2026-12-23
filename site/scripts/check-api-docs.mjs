@@ -217,6 +217,12 @@ ${names.map((name, index) => `type Contract${index}${name.includes('<T>') ? '<T>
   const moduleImport = probe.statements.find(node => ts.isImportDeclaration(node) && node.moduleSpecifier.text === '@idenflu/idf-ui-react');
   const moduleSymbol = checker.getSymbolAtLocation(moduleImport.moduleSpecifier);
   const exportedNames = new Set(checker.getExportsOfModule(moduleSymbol).map(symbol => symbol.name));
+  // Sources that import react-dom load its augmentation of the react module, and the
+  // checker then prints ReactNode instead of React.ReactNode. Keep one spelling.
+  const reactImport = probe.statements.find(node => ts.isImportDeclaration(node) && node.moduleSpecifier.text === 'react');
+  const reactNames = checker.getExportsOfModule(checker.getSymbolAtLocation(reactImport.moduleSpecifier))
+    .map(symbol => symbol.name).filter(name => /^\w+$/.test(name) && !exportedNames.has(name));
+  const bareReactNames = new RegExp(`(?<![\\w.$'"-])(?:${reactNames.join('|')})(?![\\w$?:'"-])`, 'g');
   const format = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope;
   const privateAliases = new Map();
   const privateNames = new Set();
@@ -226,11 +232,11 @@ ${names.map((name, index) => `type Contract${index}${name.includes('<T>') ? '<T>
       if ((ts.isInterfaceDeclaration(declaration) || ts.isTypeAliasDeclaration(declaration)) && !exportedNames.has(declaration.name.text)) privateNames.add(declaration.name.text);
       if (!ts.isTypeAliasDeclaration(declaration) || exportedNames.has(declaration.name.text)) continue;
       const type = checker.getTypeFromTypeNode(declaration.type);
-      privateAliases.set(declaration.name.text, checker.typeToString(type, probe, format | ts.TypeFormatFlags.InTypeAlias));
+      privateAliases.set(declaration.name.text, checker.typeToString(type, probe, format | ts.TypeFormatFlags.InTypeAlias).replace(bareReactNames, 'React.$&'));
     }
   }
   function render(type) {
-    let text = checker.typeToString(type, probe, format).replace(/\bUI\./g, '');
+    let text = checker.typeToString(type, probe, format).replace(/\bUI\./g, '').replace(bareReactNames, 'React.$&');
     // Bundlers rename private aliases (for example Size$1). Expand these so that
     // documentation exposes usable types rather than internal declaration names.
     for (let pass = 0; pass < privateAliases.size; pass++) {

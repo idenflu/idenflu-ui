@@ -135,14 +135,24 @@ export function rememberOpener(dialog: HTMLElement) {
  * Call after the dialog closed or left the document. Browsers return focus only
  * on close() and only to an opener that is still rendered. Focus that already
  * moved elsewhere stays there, and so does the body if every opener is gone.
+ * `last` had focus in the dialog; a toast that moves out of it can keep that focus.
  */
-export function restoreOpenerFocus(dialog: HTMLElement) {
+export function restoreOpenerFocus(
+  dialog: HTMLElement,
+  last?: Element | null
+) {
   const found = openers.get(dialog);
   openers.delete(dialog);
   const doc = dialog.ownerDocument;
   for (const element of found ?? []) {
     const active = doc.activeElement;
-    if (active && active !== doc.body && !dialog.contains(active)) return;
+    if (
+      active &&
+      active !== doc.body &&
+      active !== last &&
+      !dialog.contains(active)
+    )
+      return;
     element.focus({ preventScroll: true });
   }
 }
