@@ -3129,6 +3129,166 @@
         "optional": true
       }
     },
+    "RingSpinner": {
+      "arcLength": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "color": {
+        "type": "\"inherit\" | \"inverse\" | \"neutral\" | \"primary\" | undefined",
+        "optional": true
+      },
+      "delay": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLSpanElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "\"lg\" | \"md\" | \"sm\" | \"xl\" | undefined",
+        "optional": true
+      },
+      "speed": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "thickness": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "track": {
+        "type": "boolean | undefined",
+        "optional": true
+      }
+    },
+    "DualRingSpinner": {
+      "color": {
+        "type": "\"inherit\" | \"inverse\" | \"neutral\" | \"primary\" | undefined",
+        "optional": true
+      },
+      "delay": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "gap": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLSpanElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "\"lg\" | \"md\" | \"sm\" | \"xl\" | undefined",
+        "optional": true
+      },
+      "speed": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "thickness": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "track": {
+        "type": "boolean | undefined",
+        "optional": true
+      }
+    },
+    "DotsSpinner": {
+      "animation": {
+        "type": "\"bounce\" | \"pulse\" | undefined",
+        "optional": true
+      },
+      "color": {
+        "type": "\"inherit\" | \"inverse\" | \"neutral\" | \"primary\" | undefined",
+        "optional": true
+      },
+      "count": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "delay": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "dotSize": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "gap": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLSpanElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "\"lg\" | \"md\" | \"sm\" | \"xl\" | undefined",
+        "optional": true
+      },
+      "speed": {
+        "type": "number | undefined",
+        "optional": true
+      }
+    },
+    "BarsSpinner": {
+      "barWidth": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "color": {
+        "type": "\"inherit\" | \"inverse\" | \"neutral\" | \"primary\" | undefined",
+        "optional": true
+      },
+      "count": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "delay": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "gap": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "radius": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLSpanElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "\"lg\" | \"md\" | \"sm\" | \"xl\" | undefined",
+        "optional": true
+      },
+      "speed": {
+        "type": "number | undefined",
+        "optional": true
+      }
+    },
     "Stepper": {
       "currentStep": {
         "type": "number",

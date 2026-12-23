@@ -1,44 +1,28 @@
 import * as React from "react";
-import { cva } from "class-variance-authority";
-import type { SpinnerProps } from "./Spinner";
+import { spinnerClasses, spinnerSizes, type SpinnerCommonProps, type SpinnerSize } from "./SpinnerRoot";
 
-export const ringSizes = {
-  sm: [16, 2],
-  md: [24, 2.5],
-  lg: [32, 3],
-  xl: [48, 4],
-} as const;
+const strokeWidths = { sm: 2, md: 2.5, lg: 3, xl: 4 } as const;
 
-export const spinnerClasses = cva("idsSpinner-root", {
-  variants: {
-    size: {
-      sm: "idsSpinner-sm",
-      md: "idsSpinner-md",
-      lg: "idsSpinner-lg",
-      xl: "idsSpinner-xl",
-    },
-    color: {
-      primary: "idsSpinner-primary",
-      neutral: "idsSpinner-neutral",
-      inverse: "idsSpinner-inverse",
-      inherit: "idsSpinner-inherit",
-    },
-    variant: {
-      ring: "idsSpinner-ring",
-      dual: "idsSpinner-dual",
-      dots: "idsSpinner-dots",
-      bars: "idsSpinner-bars",
-    },
-  },
-});
+export interface CircleOptions {
+  size?: SpinnerSize;
+  thickness?: number;
+  track?: boolean;
+}
+
+/** The size's stroke width, or a custom one of up to a quarter of the diameter. */
+export function strokeOf(size: SpinnerSize, thickness = 0) {
+  return Number.isFinite(thickness) && thickness > 0
+    ? Math.min(thickness, spinnerSizes[size] / 4)
+    : strokeWidths[size];
+}
 
 export function SpinnerRing({
   size,
+  strokeWidth = strokeWidths[size],
+  track,
   dual,
-  track = true,
-  thickness: strokeWidth = ringSizes[size][1],
-}: Pick<SpinnerProps, "track" | "thickness"> & { size: keyof typeof ringSizes; dual?: boolean }) {
-  const [diameter] = ringSizes[size];
+}: { size: SpinnerSize; strokeWidth?: number; track?: boolean; dual?: boolean }) {
+  const diameter = spinnerSizes[size];
   const circle = { cx: diameter / 2, cy: diameter / 2, r: (diameter - strokeWidth) / 2 };
   return (
     <svg
@@ -65,10 +49,10 @@ export function DecorativeRing({
   size = "md",
   color = "primary",
   className,
-}: Pick<SpinnerProps, "size" | "color" | "className">) {
+}: Pick<SpinnerCommonProps, "size" | "color" | "className">) {
   return (
-    <span aria-hidden="true" className={spinnerClasses({ size, color, variant: "ring", className })}>
-      <SpinnerRing size={size} />
+    <span aria-hidden="true" className={spinnerClasses({ size, color, className: ["idsSpinner-ring", className] })}>
+      <SpinnerRing size={size} track />
     </span>
   );
 }

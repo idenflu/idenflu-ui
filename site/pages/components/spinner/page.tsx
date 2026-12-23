@@ -1,8 +1,9 @@
 import { ExampleSource } from "../../../components/ExampleSource";
-import { Grid, Button, CodeBlock, Spinner } from "@idenflu/idf-ui-react";
+import { Grid, BarsSpinner, Button, CodeBlock, DotsSpinner, DualRingSpinner, RingSpinner } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 import { SpinnerPlaygroundDemos } from "./playground-demo";
+import { SpinnerVariantDemo } from "./variant-demo";
 
 export function SpinnerDemos() {
   return (
@@ -10,31 +11,31 @@ export function SpinnerDemos() {
       <Section
         id="spinner-variants"
         title="스피너"
-        description="완료까지 걸리는 시간을 알 수 없는 작업에 사용합니다."
+        description="완료까지 걸리는 시간을 알 수 없는 작업에 사용합니다. 모양마다 컴포넌트가 있어 그 모양에서 쓸 수 있는 속성만 지정합니다."
       >
         <div className="site-sample-grid">
           {(
             [
               {
-                kind: "ring",
+                Shape: RingSpinner,
                 title: "기본 링",
                 description: "길이가 변하는 회전 호",
               },
               {
-                kind: "dual",
+                Shape: DualRingSpinner,
                 title: "듀얼 링",
                 description: "서로를 따라가는 두 호",
               },
-              { kind: "dots", title: "도트", description: "차례로 커지는 세 점" },
-              { kind: "bars", title: "막대", description: "물결처럼 움직이는 막대" },
+              { Shape: DotsSpinner, title: "도트", description: "차례로 커지는 세 점" },
+              { Shape: BarsSpinner, title: "막대", description: "물결처럼 움직이는 막대" },
             ] as const
           ).map((item) => (
             <div
               className="site-example site-stack"
-              key={item.kind}
+              key={item.title}
             >
               <div className="site-row">
-                <Spinner variant={item.kind} label={`${item.title} 로딩 중`} />
+                <item.Shape label={`${item.title} 로딩 중`} />
               </div>
               <h3 className="site-example-title">{item.title}</h3>
               <p className="site-caption">{item.description}</p>
@@ -44,7 +45,46 @@ export function SpinnerDemos() {
         <CodeBlock code={variantCode} language="tsx" copy aria-label="스피너 모양 코드" />
       </Section>
       <SpinnerPlaygroundDemos />
-      <Section id="spinner-sizes" title="사이즈" description="버튼 안에는 sm, 넓은 영역에는 lg나 xl을 사용합니다. 도트와 막대의 너비는 높이보다 8px 더 깁니다.">
+      <Section
+        id="spinner-shape-options"
+        numbered={false}
+        title="모양별 속성"
+        description="선 두께, 호의 길이, 개수와 간격을 조절합니다. 도트와 막대는 개수나 간격을 늘리면 내용에 맞춰 넓어지고 높이는 그대로입니다."
+      >
+        <div className="site-sample-grid">
+          <div className="site-example site-stack">
+            <div className="site-row">
+              <RingSpinner size="lg" thickness={2} arcLength={40} label="목록 조회 중" />
+            </div>
+            <h3 className="site-example-title">RingSpinner</h3>
+            <p className="site-caption">얇은 선과 짧은 호</p>
+          </div>
+          <div className="site-example site-stack">
+            <div className="site-row">
+              <DualRingSpinner size="lg" thickness={4} gap={8} track label="파일 동기화 중" />
+            </div>
+            <h3 className="site-example-title">DualRingSpinner</h3>
+            <p className="site-caption">가까운 두 호와 배경 원</p>
+          </div>
+          <div className="site-example site-stack">
+            <div className="site-row">
+              <DotsSpinner size="lg" count={5} gap={6} animation="bounce" label="응답 대기 중" />
+            </div>
+            <h3 className="site-example-title">DotsSpinner</h3>
+            <p className="site-caption">차례로 튀어 오르는 다섯 점</p>
+          </div>
+          <div className="site-example site-stack">
+            <div className="site-row">
+              <BarsSpinner size="lg" count={5} barWidth={3} radius={0} label="보고서 저장 중" />
+            </div>
+            <h3 className="site-example-title">BarsSpinner</h3>
+            <p className="site-caption">얇고 각진 다섯 막대</p>
+          </div>
+        </div>
+        <CodeBlock code={shapeOptionsCode} language="tsx" copy aria-label="스피너 모양별 속성 코드" />
+      </Section>
+      <SpinnerVariantDemo />
+      <Section id="spinner-sizes" title="사이즈" description="버튼 안에는 sm, 넓은 영역에는 lg나 xl을 사용합니다. 도트와 막대의 기본 너비는 높이보다 8px 더 깁니다.">
         <Grid
           container
           columns={{ xs: 1, sm: 2, md: 4 }}
@@ -62,7 +102,7 @@ export function SpinnerDemos() {
           ).map((item) => (
             <div key={item.size} className="site-example">
               <div className="site-row">
-                <Spinner size={item.size} label={`${item.label} 로딩 중`} />
+                <RingSpinner size={item.size} label={`${item.label} 로딩 중`} />
                 <strong>{item.label}</strong>
                 <span className="site-caption">{item.dimension}</span>
               </div>
@@ -80,28 +120,28 @@ export function SpinnerDemos() {
           <div className="site-example site-stack">
             <h3 className="site-example-title">Primary</h3>
             <div className="site-row" role="status">
-              <Spinner size="sm" color="primary" aria-hidden="true" />
+              <RingSpinner size="sm" color="primary" aria-hidden="true" />
               불러오는 중
             </div>
           </div>
           <div className="site-example site-stack">
             <h3 className="site-example-title">Neutral</h3>
             <div className="site-row" role="status">
-              <Spinner size="sm" color="neutral" variant="ring" aria-hidden="true" />
+              <RingSpinner size="sm" color="neutral" aria-hidden="true" />
               동기화 중
             </div>
           </div>
           <div className="site-example site-stack">
             <h3 className="site-example-title">Inherit</h3>
             <div className="site-row site-caption" role="status">
-              <Spinner size="sm" color="inherit" variant="dual" aria-hidden="true" />
+              <DualRingSpinner size="sm" color="inherit" aria-hidden="true" />
               주문 조회 중
             </div>
           </div>
           <div className="site-example site-stack site-inverse">
             <h3 className="site-example-title">Inverse</h3>
             <div className="site-row" role="status">
-              <Spinner size="sm" color="inverse" variant="bars" aria-hidden="true" />
+              <BarsSpinner size="sm" color="inverse" aria-hidden="true" />
               불러오는 중
             </div>
           </div>
@@ -130,35 +170,42 @@ export function SpinnerDemos() {
   );
 }
 
-const variantCode = `import { Spinner } from "@idenflu/idf-ui-react";
+const variantCode = `import { BarsSpinner, DotsSpinner, DualRingSpinner, RingSpinner } from "@idenflu/idf-ui-react";
 
-<Spinner variant="ring" label="기본 링 로딩 중" />
-<Spinner variant="dual" label="듀얼 링 로딩 중" />
-<Spinner variant="dots" label="도트 로딩 중" />
-<Spinner variant="bars" label="막대 로딩 중" />`;
+<RingSpinner label="기본 링 로딩 중" />
+<DualRingSpinner label="듀얼 링 로딩 중" />
+<DotsSpinner label="도트 로딩 중" />
+<BarsSpinner label="막대 로딩 중" />`;
 
-const sizeCode = `import { Spinner } from "@idenflu/idf-ui-react";
+const shapeOptionsCode = `import { BarsSpinner, DotsSpinner, DualRingSpinner, RingSpinner } from "@idenflu/idf-ui-react";
 
-<Spinner size="sm" label="SM 로딩 중" />
-<Spinner size="md" label="MD 로딩 중" />
-<Spinner size="lg" label="LG 로딩 중" />
-<Spinner size="xl" label="XL 로딩 중" />`;
+<RingSpinner size="lg" thickness={2} arcLength={40} label="목록 조회 중" />
+<DualRingSpinner size="lg" thickness={4} gap={8} track label="파일 동기화 중" />
+<DotsSpinner size="lg" count={5} gap={6} animation="bounce" label="응답 대기 중" />
+<BarsSpinner size="lg" count={5} barWidth={3} radius={0} label="보고서 저장 중" />`;
 
-export const usage = `import { Box, Button, Spinner } from '@idenflu/idf-ui-react';
+const sizeCode = `import { RingSpinner } from "@idenflu/idf-ui-react";
+
+<RingSpinner size="sm" label="SM 로딩 중" />
+<RingSpinner size="md" label="MD 로딩 중" />
+<RingSpinner size="lg" label="LG 로딩 중" />
+<RingSpinner size="xl" label="XL 로딩 중" />`;
+
+export const usage = `import { BarsSpinner, Box, Button, DualRingSpinner, RingSpinner } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
 export function SpinnerExample() {
   return <Box display="grid" gap="var(--space-04)">
     <Box display="flex" alignItems="center" gap="var(--space-02)" role="status">
-      <Spinner size="sm" color="primary" aria-hidden="true" />
+      <RingSpinner size="sm" color="primary" aria-hidden="true" />
       불러오는 중
     </Box>
     <Box display="flex" alignItems="center" gap="var(--space-02)" role="status">
-      <Spinner size="sm" color="neutral" variant="ring" aria-hidden="true" />
+      <RingSpinner size="sm" color="neutral" aria-hidden="true" />
       동기화 중
     </Box>
     <Box display="flex" alignItems="center" gap="var(--space-02)" color="var(--text-secondary)" role="status">
-      <Spinner size="sm" color="inherit" variant="dual" aria-hidden="true" />
+      <DualRingSpinner size="sm" color="inherit" aria-hidden="true" />
       주문 조회 중
     </Box>
     <Box
@@ -170,7 +217,7 @@ export function SpinnerExample() {
       color="var(--text-on-color)"
       role="status"
     >
-      <Spinner size="sm" color="inverse" variant="bars" aria-hidden="true" />
+      <BarsSpinner size="sm" color="inverse" aria-hidden="true" />
       불러오는 중
     </Box>
     <Box display="flex" flexWrap="wrap" gap="var(--space-02)">

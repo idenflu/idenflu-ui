@@ -57,10 +57,15 @@
 
 .idsSpinner-arc {
   stroke: var(--_spinner-color);
-  stroke-dasharray: 32 68;
+  stroke-dasharray: var(--_spinner-arc, 32 68);
 }
 
 .idsSpinner-ring {
+  --_spinner-arc: 32 68;
+  --_spinner-arc-short: 18 82;
+  --_spinner-arc-long: 68 32;
+  --_spinner-arc-shift: 25;
+
   @media (prefers-reduced-motion: no-preference) {
     & .idsSpinner-arc {
       animation: spinner-sweep var(--_spinner-duration) ease-in-out infinite;
@@ -69,9 +74,12 @@
 }
 
 .idsSpinner-dual {
+  --_spinner-trail: -54;
+  --_spinner-trail-far: -62;
+
   & .idsSpinner-arc + .idsSpinner-arc {
     stroke-dasharray: 15 85;
-    stroke-dashoffset: -54;
+    stroke-dashoffset: var(--_spinner-trail);
 
     @media (prefers-reduced-motion: no-preference) {
       animation: spinner-trail var(--_spinner-duration) ease-in-out infinite;
@@ -81,7 +89,13 @@
 
 .idsSpinner-dots,
 .idsSpinner-bars {
-  width: calc(var(--_spinner-size) + 8px);
+  --_spinner-count: 3;
+
+  /* The default marks fit in the size plus 8px; more or larger marks widen the row. */
+  width: max(
+    var(--_spinner-size) + 8px,
+    var(--_spinner-count) * var(--_spinner-mark) + (var(--_spinner-count) - 1) * var(--_spinner-gap)
+  );
   gap: var(--_spinner-gap);
 }
 
@@ -101,10 +115,33 @@
     &:nth-child(3) {
       animation-delay: calc(var(--_spinner-duration) * -0.2);
     }
+
+    &:nth-child(4) {
+      animation-delay: calc(var(--_spinner-duration) * -0.05);
+    }
+
+    /* Later marks start one cycle earlier, so none of them waits before moving. */
+    &:nth-child(5) {
+      animation-delay: calc(var(--_spinner-duration) * -0.9);
+    }
+
+    &:nth-child(6) {
+      animation-delay: calc(var(--_spinner-duration) * -0.75);
+    }
+
+    &:nth-child(7) {
+      animation-delay: calc(var(--_spinner-duration) * -0.6);
+    }
+
+    &:nth-child(8) {
+      animation-delay: calc(var(--_spinner-duration) * -0.45);
+    }
   }
 }
 
 .idsSpinner-dots {
+  --_spinner-mark: var(--_spinner-dot);
+
   & > .idsSpinner-mark {
     border-radius: 50%;
     width: var(--_spinner-dot);
@@ -116,9 +153,20 @@
   }
 }
 
-.idsSpinner-bars {
+.idsSpinner-bounce {
   & > .idsSpinner-mark {
-    border-radius: var(--_spinner-bar);
+    @media (prefers-reduced-motion: no-preference) {
+      animation-name: spinner-bounce;
+    }
+  }
+}
+
+.idsSpinner-bars {
+  --_spinner-mark: var(--_spinner-bar);
+  --_spinner-radius: var(--_spinner-bar);
+
+  & > .idsSpinner-mark {
+    border-radius: var(--_spinner-radius);
     width: var(--_spinner-bar);
     height: var(--_spinner-height);
 
@@ -171,17 +219,23 @@
 }
 
 @keyframes spinner-sweep {
-  0%, 100% { stroke-dasharray: 18 82; stroke-dashoffset: 0; }
-  50% { stroke-dasharray: 68 32; stroke-dashoffset: 25; }
+  0%, 100% { stroke-dasharray: var(--_spinner-arc-short); stroke-dashoffset: 0; }
+  50% { stroke-dasharray: var(--_spinner-arc-long); stroke-dashoffset: var(--_spinner-arc-shift); }
 }
 
 @keyframes spinner-trail {
-  50% { stroke-dasharray: 24 76; stroke-dashoffset: -62; }
+  50% { stroke-dasharray: 24 76; stroke-dashoffset: var(--_spinner-trail-far); }
 }
 
 @keyframes spinner-dot {
   0%, 100% { transform: scale(0.65); opacity: 0.35; }
   50% { transform: scale(1); opacity: 1; }
+}
+
+/* Percentages of the dot. The largest dot, a third of the height, stays inside it. */
+@keyframes spinner-bounce {
+  0%, 100% { transform: translateY(60%); }
+  50% { transform: translateY(-60%); }
 }
 
 @keyframes spinner-bar {

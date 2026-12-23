@@ -60,7 +60,7 @@
 | 피드백과 오버레이 | `Badge` | [Badge](https://idenflu.github.io/idenflu-ui/#/components/badge) · [API](https://idenflu.github.io/idenflu-ui/#/components/badge?section=badge-api-title) |
 | 피드백과 오버레이 | `Alert`, `AlertTitle`, `AlertDescription` | [Alert](https://idenflu.github.io/idenflu-ui/#/components/alert) · [API](https://idenflu.github.io/idenflu-ui/#/components/alert?section=alert-api-title) |
 | 피드백과 오버레이 | `Progress`, `CircleProgress`, `SegmentedProgress` | [Progress](https://idenflu.github.io/idenflu-ui/#/components/progress) · [API](https://idenflu.github.io/idenflu-ui/#/components/progress?section=progress-api-title) |
-| 피드백과 오버레이 | `Spinner` | [Spinner](https://idenflu.github.io/idenflu-ui/#/components/spinner) · [API](https://idenflu.github.io/idenflu-ui/#/components/spinner?section=spinner-api-title) |
+| 피드백과 오버레이 | `Spinner`, `RingSpinner`, `DualRingSpinner`, `DotsSpinner`, `BarsSpinner` | [Spinner](https://idenflu.github.io/idenflu-ui/#/components/spinner) · [API](https://idenflu.github.io/idenflu-ui/#/components/spinner?section=spinner-api-title) |
 | 피드백과 오버레이 | `Skeleton` | [Skeleton](https://idenflu.github.io/idenflu-ui/#/components/skeleton) · [API](https://idenflu.github.io/idenflu-ui/#/components/skeleton?section=skeleton-api-title) |
 | 피드백과 오버레이 | `Dialog`와 하위 요소 | [Dialog](https://idenflu.github.io/idenflu-ui/#/components/dialog) · [API](https://idenflu.github.io/idenflu-ui/#/components/dialog?section=dialog-api-title) |
 | 피드백과 오버레이 | `Drawer`와 하위 요소 | [Drawer](https://idenflu.github.io/idenflu-ui/#/components/drawer) · [API](https://idenflu.github.io/idenflu-ui/#/components/drawer?section=drawer-api-title) |
@@ -86,7 +86,7 @@
 
 | 속성 | 뜻 | 사용하는 컴포넌트 |
 | --- | --- | --- |
-| `color` | 표시할 정보의 의미에 맞는 색 | `Button`, `IconButton`, `Badge`, `Chip`, `Avatar`, `Progress`, `CircleProgress`, `SegmentedProgress`, `Spinner`, `DropdownMenuItem` |
+| `color` | 표시할 정보의 의미에 맞는 색 | `Button`, `IconButton`, `Badge`, `Chip`, `Avatar`, `Progress`, `CircleProgress`, `SegmentedProgress`, `Spinner`와 형상별 스피너, `DropdownMenuItem` |
 | `severity` | 상태 메시지의 종류. `info`·`success`·`warning`·`danger` | `Alert`, `Toast`, `useToast`의 `show()` 옵션 |
 | `variant` | 색과 별개인 외형. 값은 컴포넌트마다 다릅니다. | `Button`, 필드, `Chip`, `Badge`, `Card`, `Alert`, `Toast`, `Dialog`, `Drawer`, `Divider`, `Spinner`, `Tree` |
 | `shape` | 모서리 모양. `square`·`rounded`·`pill`·`circle` 중 컴포넌트가 지원하는 값만 받습니다. | `Avatar`, `Badge`, `Chip`, `Skeleton` |
@@ -178,7 +178,7 @@
 | `DataGrid` / `DataGridCellEditor` | 그리드 루트 `div` / 편집 `input` |
 | `Pagination` · `Stepper` · `List` · `ListItem` · `Card` | `nav` · `ol` · `ul` · `li` · `article` |
 | `Slides`, `DataState` | 영역을 감싼 `section`. `SlideTitle`·`SlideDescription`은 제목·문단 요소입니다. |
-| `Tree` / `Spinner` | 트리 루트 `div` / `status` 역할의 `span` |
+| `Tree` / `Spinner`와 형상별 스피너 | 트리 루트 `div` / `status` 역할의 `span` |
 | `CheckboxGroup`, `RadioGroup` | 묶음 `fieldset` |
 | `Alert`, `Badge`, `BadgeAnchor`, `Avatar`, `Icon`, `Skeleton`, `Tabs`, `Segmented`, `Toast`, `CodeBlock`, `CircleProgress`, `SegmentedProgress`, `SelectableList`과 각 하위 요소 | 렌더링한 바깥 요소 |
 

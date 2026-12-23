@@ -36,7 +36,7 @@ async function load(options) {
 }
 // The copied code runs as an app would, without the stylesheet the shell already loads.
 const copied=code=>load({stdin:{contents:code.replace(/^import '@idenflu\/idf-ui-react\/[^']+\.css';$/gm,''),loader:'tsx',resolveDir:temporary}});
-const {writePlaygroundSettings,readPlaygroundSettings}=await load({entryPoints:[join(siteRoot,'components/PropsPlayground.tsx')]});
+const {writePlaygroundSettings,readPlaygroundSettings,changePlaygroundValue}=await load({entryPoints:[join(siteRoot,'components/PropsPlayground.tsx')]});
 const pages={
   buttons:['Button'], chips:['Chip'], 'text-fields':['TextField','TextArea'],
   select:['Select','MultiSelect'], badge:['Badge'], alert:['Alert'], 'icon-button':['IconButton'],
@@ -48,7 +48,10 @@ const combinations={
   Spinner:[
     {variant:'dual',size:'xl',color:'inherit',track:'on',speed:'1500',delay:'200',thickness:'4'},
     {color:'inverse',track:'off'},
-    {variant:'bars',thickness:'3',track:'on'},
+    {variant:'ring',thickness:'2',track:'off',arcLength:'50'},
+    {variant:'dual',size:'sm',thickness:'3',gap:'8'},
+    {variant:'dots',size:'xl',count:'8',dotSize:'8',gap:'8',animation:'bounce'},
+    {variant:'bars',size:'xl',count:'8',barWidth:'8',gap:'8',radius:'0'},
   ],
   Button:[
     {variant:'outline',color:'danger',size:'sm',disabled:true},
@@ -69,6 +72,8 @@ const combinations={
   DateRangePicker:[{rangeLayout:'stacked',variant:'fill'}],
   DataGrid:[{sortable:false},{pagination:false}],
 };
+// Options of one shape are offered only together with it.
+const offered=({belongsTo},values)=>!belongsTo || belongsTo.values.includes(values[belongsTo.name]);
 const playgrounds={};
 for(const [page,names] of Object.entries(pages)) {
   const demo=await load({entryPoints:[join(siteRoot,'pages/components',page,'playground-demo.tsx')]});
@@ -76,9 +81,11 @@ for(const [page,names] of Object.entries(pages)) {
     const prefix=name[0].toLowerCase()+name.slice(1)+'Playground';
     const defaults=demo[prefix+'Defaults'], controls=demo[prefix+'Controls'];
     // Exercise a non-default value of every control together, including opt-out flags.
-    const changed=Object.fromEntries(controls.map(({name:key,options})=>[
-      key,options ? options.find(option=>option.value!==defaults[key]).value : !defaults[key],
-    ]));
+    const changed={};
+    for(const control of controls) if(offered(control,{...defaults,...changed})) {
+      const {name:key,options}=control;
+      changed[key]=options ? options.find(option=>option.value!==defaults[key]).value : !defaults[key];
+    }
     playgrounds[name]={
       defaults,controls,code:demo[prefix+'Code'],Preview:demo[name+'PlaygroundExample'],entry:name+'Example',
       combinations:[{},...(combinations[name]??[]),changed],
@@ -121,7 +128,7 @@ test('each control has a valid default and the original Button and Chip options 
 test('every playground restores only the choices it offers, including explicit false',()=>{
   for(const {key,values,playground:{defaults,controls}} of cases) {
     const settings=writePlaygroundSettings({...values,typedText:'private'},controls);
-    assert.deepEqual([...new URLSearchParams(settings).keys()],controls.map(control=>control.name),key);
+    assert.deepEqual([...new URLSearchParams(settings).keys()],controls.filter(control=>offered(control,values)).map(control=>control.name),key);
     assert.deepEqual(readPlaygroundSettings(settings,controls,defaults),values,key);
     const invalid=new URLSearchParams(controls.map(({name})=>[name,'unsupported']));
     assert.deepEqual(readPlaygroundSettings(invalid.toString(),controls,defaults),defaults,key);
@@ -139,10 +146,10 @@ test('copied playground code is a standalone module that typechecks against the 
   const examples=Object.fromEntries(cases.map(({key,code})=>[key,code]));
   // Also typecheck every option individually, including branches with conditional imports.
   for(const [name,{defaults,controls,code}] of Object.entries(playgrounds)) {
-    for(const {name:key,options} of controls) {
+    for(const {name:key,options,belongsTo} of controls) {
       const values=options ? options.map(option=>option.value) : [!defaults[key]];
-      for(const value of values) if(value!==defaults[key]) {
-        examples[`${name}-${key}-${value}`]=code({...defaults,[key]:value});
+      for(const owner of belongsTo?.values ?? ['']) for(const value of values) if(value!==defaults[key]) {
+        examples[`${name}-${owner}${key}-${value}`]=code({...defaults,...(owner && {[belongsTo.name]:owner}),[key]:value});
       }
     }
   }
@@ -169,6 +176,41 @@ test('defaults are left out of the code and every changed prop is written once i
   const remove=chip.code({...chip.defaults,mode:'remove',disabled:true});
   assert.match(remove,/import \{ useRef, useState \} from 'react';\nimport \{ Button, Chip \} from '@idenflu\/idf-ui-react';/);
   assert.match(remove,/<Chip disabled closeLabel="디자인 칩 삭제" onClose=\{toggle\} ref=\{focusAfterToggle\}>/);
+});
+
+test('changing the Spinner shape leaves no option of the previous shape in the values, code or link',()=>{
+  const {controls,defaults,code}=playgrounds.Spinner;
+  const change=(values,name,value)=>changePlaygroundValue(values,name,value,controls,defaults);
+  const own={
+    ring:{thickness:'4',track:'off',arcLength:'50'},
+    dual:{thickness:'4',track:'on',gap:'8'},
+    dots:{count:'8',dotSize:'8',gap:'8',animation:'bounce'},
+    bars:{count:'8',barWidth:'8',gap:'8',radius:'0'},
+  };
+  const component={ring:'RingSpinner',dual:'DualRingSpinner',dots:'DotsSpinner',bars:'BarsSpinner'};
+  const common=['variant','size','color','speed','delay'];
+  for(const [from,options] of Object.entries(own)) {
+    assert.deepEqual(controls.filter(control=>offered(control,{variant:from})).map(control=>control.name).sort(),[...common,...Object.keys(options)].sort(),`${from} offers only its own options`);
+    let values=change(change(defaults,'size','xl'),'variant',from);
+    for(const [name,value] of Object.entries(options)) values=change(values,name,value);
+    for(const [name] of Object.entries(options)) assert.match(code(values),new RegExp(`<${component[from]} size="xl"[^>]* ${name}\\b`),`${from} ${name}`);
+    assert.equal(change(values,'variant',from),values,'choosing the same shape again keeps its options');
+    for(const to of Object.keys(own)) if(to!==from) {
+      const next=change(values,'variant',to);
+      assert.deepEqual(next,{...defaults,size:'xl',variant:to},`${from} to ${to}`);
+      assert.match(code(next),new RegExp(`<${component[to]} size="xl" label="주문 조회 중" />`));
+      assert.match(code(next),new RegExp(`import \\{ (?:Box, )?${component[to]}(?:, Box)? \\}`),'only the chosen shape is imported');
+      const settings=new URLSearchParams(writePlaygroundSettings(next,controls));
+      for(const name of Object.keys(options)) if(!(name in own[to])) assert.equal(settings.has(name),false,`${from} to ${to}: ${name}`);
+      assert.deepEqual(readPlaygroundSettings(settings.toString(),controls,defaults),next);
+      // Returning to the shape starts from its defaults again.
+      assert.deepEqual(change(next,'variant',from),{...defaults,size:'xl',variant:from});
+    }
+  }
+  // Links shared before the split wrote every option, whatever the shape.
+  const legacy='variant=dots&size=lg&color=neutral&speed=700&delay=200&thickness=4&track=on';
+  assert.deepEqual(readPlaygroundSettings(legacy,controls,defaults),{...defaults,variant:'dots',size:'lg',color:'neutral',speed:'700',delay:'200'});
+  assert.deepEqual(readPlaygroundSettings(legacy.replace('dots','dual'),controls,defaults),{...defaults,variant:'dual',size:'lg',color:'neutral',speed:'700',delay:'200',thickness:'4',track:'on'});
 });
 
 test('the copied code renders the same markup as the preview for representative combinations',async()=>{
