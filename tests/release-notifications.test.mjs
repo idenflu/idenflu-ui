@@ -11,8 +11,33 @@ const env = {
 const pages = { ...env, SOURCE_RESULT: 'success', BUILD_RESULT: 'success', DEPLOY_RESULT: 'success', DEPLOY_SHA: sha };
 const release = { version: '0.22.0', previous: '0.21.0', source: sha, changes: ['필드 <label> & 설명'] };
 const react = { ...env, PUBLISH_RESULT: 'success', RELEASE_SUMMARY: JSON.stringify(release) };
-const links = payload => payload.cardsV2[0].card.sections.at(-1).widgets[0].buttonList.buttons
+const links = payload => payload.cardsV2[0].card.sections.at(-1).widgets.at(-1).buttonList.buttons
   .map(item => item.onClick.openLink.url);
+
+test('Pages shows one compact, numbered row per commit below the status section', () => {
+  const commits = [...'abcde'].map((letter, i) => [letter.repeat(40), '작성자', `변경 ${i + 1}`]);
+  const payload = message('pages', pages, () => commits);
+  const { header, sections, sectionDividerStyle } = payload.cardsV2[0].card;
+  assert.equal(header.title, '✅ Idenflu UI · GitHub Pages 배포');
+  assert.equal(header.subtitle, 'idenflu/idenflu-ui · main · 실행 #21');
+  assert.equal(payload.fallbackText, '✅ Idenflu UI · GitHub Pages 배포 · 성공 · aaaaaaa');
+  assert.equal(sectionDividerStyle, 'SOLID_DIVIDER');
+  assert.equal(sections.length, 2);
+  const [status, history] = sections;
+  assert.equal(status.widgets.length, 1);
+  assert.equal(status.widgets[0].decoratedText.topLabel, '배포 상태');
+  assert.match(status.widgets[0].decoratedText.text, /#188038.*성공/);
+  assert.equal(history.header, '배포 기준 최근 커밋 · 5개');
+  assert.equal(history.widgets.length, 6);
+  for (const [i, [id, author, subject]] of commits.entries()) {
+    assert.deepEqual(history.widgets[i].decoratedText, {
+      text: `커밋 ${i + 1} · <a href="https://github.com/idenflu/idenflu-ui/commit/${id}">${id.slice(0, 7)}</a> · ${author}`,
+      bottomLabel: subject,
+      wrapText: true,
+    });
+  }
+  assert.ok(history.widgets.at(-1).buttonList);
+});
 
 test('Pages uses the selected commit, escapes text and links the deployed site, history and run', () => {
   const card = message('pages', { ...pages, GITHUB_SHA: 'b'.repeat(40) }, source => {
@@ -32,12 +57,26 @@ test('Pages reports the failed stage even when the deploy job was skipped', () =
   const skipped = { ...env, SOURCE_RESULT: 'success', BUILD_RESULT: 'skipped', DEPLOY_RESULT: 'skipped' };
   assert.equal(message('pages', skipped), undefined);
   for (const [name, label] of [['SOURCE_RESULT', '배포 대상 확인'], ['BUILD_RESULT', '문서 빌드'], ['DEPLOY_RESULT', 'Pages 배포']]) {
-    assert.ok(message('pages', { ...skipped, [name]: 'failure' }).fallbackText.includes(label + ' 실패'));
+    const payload = message('pages', { ...skipped, [name]: 'failure' });
+    assert.ok(payload.fallbackText.includes(label + ' 실패'));
+    const { header, sections } = payload.cardsV2[0].card;
+    assert.equal(header.title, '❌ Idenflu UI · GitHub Pages 배포');
+    assert.match(sections[0].widgets[0].decoratedText.text, /#d93025.*실패/);
+    assert.equal(sections[1].header, undefined);
+    assert.ok(sections[1].widgets[0].buttonList);
   }
 });
 
 test('React links the actual package and release and escapes the release notes', () => {
   const card = message('react', react);
+  const { header, sections } = card.cardsV2[0].card;
+  assert.equal(header.title, '✅ Idenflu UI · React 패키지 게시');
+  const status = sections[0].widgets[0].decoratedText;
+  assert.equal(status.topLabel, '게시 상태');
+  assert.match(status.text, /#188038.*성공.*원본 main.*aaaaaaa/);
+  assert.equal(status.bottomLabel, '@idenflu/idf-ui-react · 0.21.0 → 0.22.0');
+  assert.equal(sections[1].header, '주요 변경');
+  assert.equal(sections[1].widgets[0].decoratedText.text, '• 필드 &lt;label&gt; &amp; 설명');
   assert.match(card.fallbackText, /성공.*0\.21\.0 → 0\.22\.0/);
   assert.match(JSON.stringify(card), /필드 &lt;label&gt; &amp; 설명/);
   assert.deepEqual(links(card), [
@@ -53,6 +92,8 @@ test('React distinguishes an early failure, an uncertain result and incomplete r
   for (const [stage, label] of [['requested', '게시 결과 미확인'], ['confirmed', '게시 완료 · 후속 기록 실패']]) {
     const card = message('react', { ...failed, RELEASE_SUMMARY: JSON.stringify({ ...release, stage }) });
     assert.ok(card.fallbackText.includes(label));
+    assert.equal(card.cardsV2[0].card.header.title, '⚠️ Idenflu UI · React 패키지 게시');
+    assert.match(card.cardsV2[0].card.sections[0].widgets[0].decoratedText.text, /#b06000/);
     assert.ok(!links(card).some(url => url.includes('/releases/')));
   }
 });

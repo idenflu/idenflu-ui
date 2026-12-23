@@ -8,7 +8,10 @@ const repo = 'https://github.com/idenflu/idenflu-ui';
 const site = 'https://idenflu.github.io/idenflu-ui/';
 const isSha = value => /^[a-f0-9]{40}$/.test(value);
 const button = (text, url) => ({ text, onClick: { openLink: { url } } });
-const paragraph = text => ({ textParagraph: { text } });
+const success = { icon: '✅', color: '#188038', label: '성공' };
+const failure = label => ({ icon: '❌', color: '#d93025', label });
+const warning = label => ({ icon: '⚠️', color: '#b06000', label });
+const commitLink = sha => `<a href="${repo}/commit/${sha}">${sha.slice(0, 7)}</a>`;
 
 function escape(value, limit = 120) {
   const chars = Array.from(value);
@@ -34,59 +37,66 @@ function pages(env, log) {
   ].find(([, result]) => result === 'failure');
   if (!failed && env.DEPLOY_RESULT !== 'success') return;
   const sha = env.DEPLOY_SHA;
-  const widgets = [];
   const links = [button('문서 열기', site)];
-  if (isSha(sha)) {
-    const commits = log(sha);
-    if (commits.length) {
-      widgets.push(paragraph('<b>배포 대상 기준 최근 커밋</b>'));
-      for (const [id, author, subject] of commits) {
-        widgets.push(paragraph(`<a href="${repo}/commit/${id}">${id.slice(0, 7)}</a> · ${escape(author, 60)}<br>${escape(subject)}`));
-      }
-    }
-    links.push(button('커밋 이력', `${repo}/commits/${sha}`));
-  }
+  const commits = isSha(sha) ? log(sha) : [];
+  if (isSha(sha)) links.push(button('커밋 이력', `${repo}/commits/${sha}`));
   return {
-    title: 'GitHub Pages 배포', status: failed ? '❌ 실패' : '✅ 성공',
-    detail: failed ? `${failed[0]} 실패` : `문서 사이트 배포 완료${isSha(sha) ? ' · ' + sha.slice(0, 7) : ''}`,
-    widgets, links,
+    title: 'GitHub Pages 배포', status: failed ? failure(`${failed[0]} 실패`) : success,
+    detail: isSha(sha) ? sha.slice(0, 7) : undefined,
+    header: commits.length ? `배포 기준 최근 커밋 · ${commits.length}개` : undefined,
+    widgets: commits.map(([id, author, subject], index) => ({
+      decoratedText: {
+        text: `커밋 ${index + 1} · ${commitLink(id)} · ${escape(author, 60)}`,
+        bottomLabel: escape(subject),
+        wrapText: true,
+      },
+    })),
+    links,
   };
 }
 
 function react(env) {
   if (!['success', 'failure'].includes(env.PUBLISH_RESULT)) return;
-  const success = env.PUBLISH_RESULT === 'success';
+  const published = env.PUBLISH_RESULT === 'success';
   const { version, previous, source, stage, changes = [] } = JSON.parse(env.RELEASE_SUMMARY || '{}');
-  const widgets = [];
   const links = [button('패키지 열기', packageUrl)];
-  let status = success ? '✅ 성공' : '❌ 실패';
-  if (!success && stage === 'confirmed') status = '⚠️ 게시 완료 · 후속 기록 실패';
-  if (!success && stage === 'requested') status = '⚠️ 게시 결과 미확인';
+  let status = published ? success : failure('실패');
+  if (!published && stage === 'confirmed') status = warning('게시 완료 · 후속 기록 실패');
+  if (!published && stage === 'requested') status = warning('게시 결과 미확인');
   const detail = version ? `${packageName} · ${previous} → ${version}` : packageName;
-  if (success && version) links.push(button('전체 변경 이력', `${repo}/releases/tag/${tagName(version)}`));
-  if (isSha(source)) widgets.push(paragraph(`원본 main · <a href="${repo}/commit/${source}">${source.slice(0, 7)}</a>`));
-  if (changes.length) {
-    widgets.push(paragraph('<b>주요 변경</b><br>' + changes.map(line => '• ' + escape(line)).join('<br>')));
-  }
-  return { title: 'React 패키지 게시', status, detail, widgets, links };
+  if (published && version) links.push(button('전체 변경 이력', `${repo}/releases/tag/${tagName(version)}`));
+  return {
+    title: 'React 패키지 게시', status, detail, source,
+    header: changes.length ? '주요 변경' : undefined,
+    widgets: changes.map(line => ({ decoratedText: { text: '• ' + escape(line), wrapText: true } })),
+    links,
+  };
 }
 
 export function message(kind, env, log = history) {
   const card = kind === 'pages' ? pages(env, log) : kind === 'react' ? react(env) : null;
   if (!card) return;
-  const { title, status, detail, widgets, links } = card;
-  const heading = `${title} · ${status}`;
+  const { title, status, detail, source, header, widgets, links } = card;
+  const heading = `${status.icon} Idenflu UI · ${title}`;
   const subtitle = `idenflu/idenflu-ui · main · 실행 #${env.GITHUB_RUN_NUMBER}`;
+  const result = {
+    topLabel: kind === 'pages' ? '배포 상태' : '게시 상태',
+    text: `<font color="${status.color}"><b>${status.label}</b></font>`,
+    wrapText: true,
+  };
+  if (isSha(source)) result.text += ` · 원본 main ${commitLink(source)}`;
+  if (detail && (kind === 'react' || !widgets.length)) result.bottomLabel = escape(detail);
   links.push(button('실행 로그', `${repo}/actions/runs/${env.GITHUB_RUN_ID}`));
   return {
-    fallbackText: `Idenflu UI · ${heading} · ${detail}`,
+    fallbackText: [heading, status.label, detail].filter(Boolean).join(' · '),
     cardsV2: [{
       cardId: `${kind}-${env.GITHUB_RUN_ID}`,
       card: {
         header: { title: heading, subtitle },
+        sectionDividerStyle: 'SOLID_DIVIDER',
         sections: [
-          { widgets: [paragraph(`<b>${escape(detail)}</b>`), ...widgets] },
-          { widgets: [{ buttonList: { buttons: links } }] },
+          { widgets: [{ decoratedText: result }] },
+          { header, widgets: [...widgets, { buttonList: { buttons: links } }] },
         ],
       },
     }],
