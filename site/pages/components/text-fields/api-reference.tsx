@@ -32,6 +32,7 @@ export function APIReference() {
             ["ref", "undefined", "실제 input 또는 textarea를 가리킵니다."],
             ["alignment"],
             ["hideLabel"],
+            ["labelPosition"],
             ["className"],
             ["classNames"],
           ]}
@@ -47,7 +48,6 @@ export function APIReference() {
             ["suffix"],
             ["prefixDecorative"],
             ["suffixDecorative"],
-            ["labelPosition"],
             ["size"],
           ]}
         />

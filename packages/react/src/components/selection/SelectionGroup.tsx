@@ -6,6 +6,7 @@ import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared
 import { RequiredMark } from "../../shared/RequiredMark";
 import { useFormReset } from "../../shared/use-form-reset";
 import { useValue } from "../../shared/use-value";
+import type { LabelPositionProps } from "../../shared/field-types";
 import type { Size } from "../../shared/types";
 import { useLocale } from "../locale/LocaleProvider";
 import {
@@ -27,7 +28,7 @@ export interface SelectionGroupClassNames {
   error?: string;
 }
 
-interface SelectionGroupSharedProps extends FocusWithinProps {
+interface SelectionGroupSharedProps extends FocusWithinProps, LabelPositionProps {
   /** 묶음 제목입니다. legend로 표시하며 묶음의 접근 가능한 이름이 됩니다. */
   label: React.ReactNode;
   /**
@@ -153,6 +154,7 @@ const groupClasses = cva("idsSelectionGroup-root", {
   variants: {
     orientation: { vertical: null, horizontal: "idsSelectionGroup-horizontal" },
     hideLabel: { true: "idsSelectionGroup-labelHidden", false: null },
+    labelLeft: { true: "idsField-horizontal idsControl", false: null },
   },
 });
 
@@ -224,6 +226,7 @@ function SelectionGroupRoot({
   label,
   children,
   hideLabel = false,
+  labelPosition = "top",
   id: idProp,
   required = false,
   requiredMark,
@@ -252,6 +255,7 @@ function SelectionGroupRoot({
   const helperId = `${id}-help`;
   const errorId = `${id}-error`;
   const showError = hasFieldError(error);
+  const labelLeft = labelPosition === "left" && !hideLabel;
   // A radiogroup states required with aria-required. A checkbox group's role
   // does not take it, so a hidden field.required text joins the group's
   // description. It stays the same when requiredMark changes or hides the mark.
@@ -273,7 +277,8 @@ function SelectionGroupRoot({
           {...dataAttributes(rest)}
           ref={root}
           id={idProp}
-          className={groupClasses({ orientation, hideLabel, className })}
+          className={groupClasses({ orientation, hideLabel, labelLeft, className })}
+          data-size={labelLeft ? size : undefined}
           role={kind === "radio" ? "radiogroup" : undefined}
           aria-labelledby={labelId}
           aria-describedby={described}

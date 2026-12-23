@@ -4,6 +4,7 @@ import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { hasFieldError } from "../../shared/field-error";
 import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared/forwarded-props";
+import type { LabelPositionProps } from "../../shared/field-types";
 import { type Size } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useValue } from "../../shared/use-value";
@@ -65,7 +66,8 @@ export interface SelectClassNames {
   error?: string;
 }
 
-interface SelectShared<Option extends SelectOption = SelectOption> extends FocusWithinProps {
+interface SelectShared<Option extends SelectOption = SelectOption>
+  extends FocusWithinProps, LabelPositionProps {
   options: readonly Option[];
   /** Replaces an option's content. Include its label in the non-interactive content for screen readers. */
   renderOption?: (option: Option, state: SelectOptionState) => React.ReactNode;
@@ -175,6 +177,7 @@ const SelectCore = ({
   renderValue,
   label,
   hideLabel = false,
+  labelPosition = "top",
   id: idProp,
   name,
   disabled,
@@ -222,6 +225,7 @@ const SelectCore = ({
   const triggerId = idProp ?? `${id}-trigger`;
   const forwarded = dataAttributes(rest);
   const visit = focusWithin({ onFocus, onBlur });
+  const labelLeft = labelPosition === "left" && !hideLabel;
   const root = React.useRef<HTMLDivElement>(null);
   const trigger = React.useRef<HTMLButtonElement>(null);
   const search = React.useRef<HTMLInputElement>(null);
@@ -932,8 +936,9 @@ const SelectCore = ({
   return (
     <div
       className={`idsSelect-field${hideLabel ? " idsField-labelHidden" : ""}${
-        className ? ` ${className}` : ""
-      }`}
+        labelLeft ? " idsField-horizontal idsControl" : ""
+      }${className ? ` ${className}` : ""}`}
+      data-size={labelLeft ? size ?? "md" : undefined}
     >
       <label
         className={`idsField-label${

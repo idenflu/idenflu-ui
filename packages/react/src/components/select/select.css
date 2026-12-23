@@ -105,6 +105,24 @@
   }
 }
 
+/*
+ * 왼쪽 라벨은 모든 행에 걸친다. 라벨이 여러 줄이면 남는 높이를 마지막 행이 받아
+ * 도움말과 오류가 입력 바로 아래에 남는다.
+ */
+.idsSelect-field.idsField-horizontal {
+  @media (width > 600px) {
+    grid-template-rows: auto auto auto 1fr;
+
+    & > * {
+      grid-column: 2;
+    }
+
+    & > .idsField-label {
+      grid-area: 1 / 1 / -1;
+    }
+  }
+}
+
 .idsSelect-native {
   position: absolute;
   width: 1px;

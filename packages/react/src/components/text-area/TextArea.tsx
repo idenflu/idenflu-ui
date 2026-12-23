@@ -1,14 +1,14 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
-import { type FieldClassNames } from "../../shared/field-types";
+import { type FieldClassNames, type LabelPositionProps } from "../../shared/field-types";
 import { hasFieldError } from "../../shared/field-error";
 import { type Alignment } from "../../shared/types";
 
 // These props share one docs table with TextField, so their comments match the
 // TextField comments. npm run check:api reports a mismatch by prop name.
 export interface TextAreaProps
-  extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+  extends React.TextareaHTMLAttributes<HTMLTextAreaElement>, LabelPositionProps {
   /** 입력의 레이블입니다. 문자열이나 React 노드를 전달합니다. */
   label: React.ReactNode;
   /**
@@ -70,6 +70,7 @@ const rootClasses = cva("idsField-root idsTextArea-root", {
       end: "idsField-alignEnd",
     },
     hideLabel: { true: "idsField-labelHidden", false: null },
+    labelPosition: { top: null, left: "idsField-horizontal idsControl" },
     variant: { default: null, fill: "idsField-fill" },
   },
 });
@@ -80,6 +81,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
       id,
       label,
       hideLabel = false,
+      labelPosition = "top",
       requiredMark,
       helperText,
       error,
@@ -98,13 +100,24 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
     const helperId = `${inputId}-help`;
     const errorId = `${inputId}-error`;
     const showError = hasFieldError(error);
+    const effectiveLabelPosition = hideLabel ? "top" : labelPosition;
     const described =
       [describedBy, helperText != null && helperId, showError && errorId]
         .filter(Boolean)
         .join(" ") || undefined;
 
     return (
-      <div className={rootClasses({ alignment, hideLabel, variant, className })}>
+      <div
+        className={rootClasses({
+          labelPosition: effectiveLabelPosition,
+          alignment,
+          hideLabel,
+          variant,
+          className,
+        })}
+        // The label lines up with the labels of the default-size fields around it.
+        data-size={effectiveLabelPosition === "left" ? "md" : undefined}
+      >
         <label
           className={`idsField-label${
             classNames?.label ? ` ${classNames.label}` : ""

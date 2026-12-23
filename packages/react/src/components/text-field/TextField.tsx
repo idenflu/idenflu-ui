@@ -3,7 +3,7 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { type Size, type Alignment } from "../../shared/types";
-import { type FieldClassNames } from "../../shared/field-types";
+import { type FieldClassNames, type LabelPositionProps } from "../../shared/field-types";
 import { hasFieldError } from "../../shared/field-error";
 import { Icon } from "../icon/Icon";
 import { useInputClear } from "./useInputClear";
@@ -16,7 +16,8 @@ export type TextFieldClassNames = FieldClassNames;
 // Props shared with TextArea in one table keep the same comment in both files.
 // See docs/development/component-documentation.md before editing them.
 export interface TextFieldProps
-  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "prefix"> {
+  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "prefix">,
+    LabelPositionProps {
   /** 입력의 레이블입니다. 문자열이나 React 노드를 전달합니다. */
   label: React.ReactNode;
   /**
@@ -85,12 +86,6 @@ export interface TextFieldProps
    * @defaultValue false
    */
   suffixDecorative?: boolean;
-  /**
-   * 라벨을 입력 위(top) 또는 왼쪽(left)에 둡니다. hideLabel을 지정하면 위쪽
-   * 배치를 사용해 라벨 열을 없앱니다.
-   * @defaultValue 'top'
-   */
-  labelPosition?: "top" | "left";
   /**
    * 입력값의 가로 정렬입니다. start, center, end 중에서 지정합니다.
    * @defaultValue 'start'

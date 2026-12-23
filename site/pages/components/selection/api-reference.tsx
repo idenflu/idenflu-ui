@@ -1,6 +1,6 @@
 import { Section } from "../../../components/Section";
 import { UnpublishedNotice } from "../../../published-version-notice";
-import { focusProps, ReferenceTable } from "../field-api-table";
+import { focusProps, labelPositionProps, ReferenceTable } from "../field-api-table";
 
 export function APIReference() {
   return (
@@ -66,6 +66,7 @@ export function GroupAPIReference() {
           ["orientation", "vertical", "vertical은 항목을 세로로 쌓습니다. horizontal은 한 줄에 놓고 줄이 모자라면 다음 줄로 넘기며, 한 줄보다 긴 라벨은 항목 안에서 줄바꿈합니다."],
           ["size", "상위 컨트롤 크기", "항목의 sm·md·lg 크기와 클릭 영역 높이입니다. 항목의 size가 우선합니다."],
           ["hideLabel", "false", "제목을 화면에서 숨기고 묶음의 접근 가능한 이름으로 유지합니다. 숨긴 제목에는 필수 표시를 그리지 않습니다."],
+          ...labelPositionProps,
           ["className", "undefined", "제목·항목·문구를 감싼 fieldset(.idsSelectionGroup-root)에 클래스를 추가합니다."],
           ["classNames", "undefined", "label은 제목, helperText는 도움말, error는 오류 문구에 기본 클래스 뒤로 클래스를 추가합니다."],
           ["ref", "undefined", "fieldset 요소를 가리킵니다."],

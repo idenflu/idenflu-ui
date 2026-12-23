@@ -6,6 +6,7 @@ import { hasFieldError } from "../../shared/field-error";
 import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared/forwarded-props";
 import { PopupLayer } from "../../shared/PopupLayer";
 import { RequiredMark } from "../../shared/RequiredMark";
+import type { LabelPositionProps } from "../../shared/field-types";
 import type { Size } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useFormReset } from "../../shared/use-form-reset";
@@ -32,7 +33,7 @@ export interface TreeSelectNode {
   children?: readonly TreeSelectNode[];
 }
 
-export interface TreeSelectProps extends FocusWithinProps {
+export interface TreeSelectProps extends FocusWithinProps, LabelPositionProps {
   items: readonly TreeSelectNode[];
   label: string;
   /** Keep the label accessible while hiding it visually. */
@@ -206,6 +207,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
       items,
       label,
       hideLabel = false,
+      labelPosition = "top",
       value,
       defaultValue = "",
       onValueChange,
@@ -239,6 +241,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
     const id = idProp ?? generatedId;
     const triggerId = idProp ?? `${id}-trigger`;
     const visit = focusWithin({ onFocus, onBlur });
+    const labelLeft = labelPosition === "left" && !hideLabel;
     const popupId = `${id}-popup`;
     const treeId = `${id}-tree`;
     const root = React.useRef<HTMLDivElement>(null);
@@ -471,8 +474,9 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
     return (
       <div
         className={`idsSelect-field${hideLabel ? " idsField-labelHidden" : ""}${
-          className ? ` ${className}` : ""
-        }`}
+          labelLeft ? " idsField-horizontal idsControl" : ""
+        }${className ? ` ${className}` : ""}`}
+        data-size={labelLeft ? size ?? "md" : undefined}
       >
         <label
           className={`idsField-label${

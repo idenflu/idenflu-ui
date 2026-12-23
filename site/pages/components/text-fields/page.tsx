@@ -3,8 +3,10 @@ import { HiddenLabelDemos } from "../../../convenience-api-demos";
 import * as React from "react";
 import { Grid, Button, CodeBlock, Icon, TextArea, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
+import sources from "../../../dist/demo-sources.json";
 import { sizes } from "../control-sizes";
 import { APIReference } from "./api-reference";
+import { LeftLabelsExample } from "./left-labels.example";
 import { TextFieldVariantDemo } from "./variant-demo";
 import { TextAreaPlaygroundDemos, TextFieldPlaygroundDemos } from "./playground-demo";
 
@@ -288,6 +290,23 @@ const [error, setError] = useState("");
           language="tsx"
           copy
           aria-label="좌측 라벨 입력 코드"
+        />
+      </Section>
+      <Section
+        id="text-field-left-labels"
+        numbered={false}
+        title="좌측 라벨 폼"
+        description="모든 필드에 labelPosition=&quot;left&quot;를 지정하면 라벨과 입력의 시작점이 같습니다. 라벨 열의 기본 너비는 120px이며, 폼에 --field-label-width를 지정하면 모든 필드에 적용됩니다. 화면 너비가 600px 이하이면 라벨이 입력 위로 올라갑니다."
+      >
+        <div className="site-horizontal-fields">
+          <LeftLabelsExample />
+        </div>
+        <CodeBlock
+          code={sources["text-fields/left-labels"]}
+          language="tsx"
+          copy
+          maxHeight={480}
+          aria-label="좌측 라벨 폼 코드"
         />
       </Section>
       <Section
