@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { axisLabels, freePlace, niceScale, slotCount, textWidth, wrapLabel, type ChartValue, type Rect } from "./chart-math";
-import { ChartGuides, ChartPlot, LegendValue, seriesColor, useChartData, useSlots, useWidth } from "./chart-parts";
+import { ChartGuides, ChartPlot, seriesColor, useChartData, useSlots, useWidth } from "./chart-parts";
 import type { ChartBaseProps } from "./chart-types";
 
 export interface BarChartSeries<Key extends string = string> {
@@ -71,6 +71,7 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
   const {
     label, data, categoryKey, series, orientation = "vertical", stacked = false, bordered = false, maxBarSize,
     valueLabels = "auto", legend = "auto", grid = true, referenceLine, incompleteKeys, height, className, classNames,
+    tooltip: _tooltip,
     // Read by useChartData. Listed here so they stay off the root element.
     formatCategory, formatCategoryTick, formatCategoryDetail, formatValue, formatTick: _formatTick, value, defaultValue, onValueChange,
     "aria-describedby": describedBy, ...rest
@@ -81,8 +82,8 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
     emphasized.some((item) => slotOf(item.key) === slotCount && !item.color)
       && `강조 계열이 ${emphasized.length}개입니다. 기본 색은 ${slotCount}개까지 구분하고 나머지는 비교 계열의 색으로 표시하므로 계열을 묶거나 차트를 나누세요.`,
   ]);
-  const { text, ids, names, ticks, details, values, formatTick, formatFull, title, selection } = chart;
-  const [plotRef, width] = useWidth();
+  const { text, ids, names, ticks, details, values, formatTick, formatFull, selection } = chart;
+  const [plotRef, width, plotNode] = useWidth();
   const [rulerRef, measured] = useWidth();
   const id = React.useId();
   // Server markup has no measured text, so it reserves the height of a 12px caption.
@@ -217,6 +218,21 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
   const thin = width > 0 && bar < 4;
   const showHint = anyIncomplete && !noteOnAxis;
   const referenceId = `${id}-reference`;
+  const mark = (column: number) => (
+    <svg className="idsChart-svg idsChart-mark" width="10" height="10" aria-hidden="true">
+      <BarShape {...looks[column]} color={series[column].color} x={0} y={0} width={10} height={10} thin={thin} />
+    </svg>
+  );
+  /** The bars of a category with their numbers, along the category axis. */
+  const marks = (index: number): Rect => {
+    const start = lane(index, 0), size = lane(index, lanes - 1) + bar - start;
+    if (!across) {
+      const spill = fits ? Math.max(0, longest - bar) / 2 : 0;
+      return { x: start - spill, y: top, width: size + 2 * spill, height: plotHeight };
+    }
+    const ends = [position(0), ...bars[index].map((entry) => position(entry.to))], from = Math.min(...ends);
+    return { x: from, y: start, width: Math.max(...ends) - from, height: size };
+  };
 
   return (
     <div {...root}>
@@ -224,11 +240,7 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
         <div className={classNames?.legend ? `idsChart-legend ${classNames.legend}` : "idsChart-legend"}>
           {legend === "auto" && series.map((item, column) => (
             <span className="idsChart-key" key={item.key}>
-              <svg className="idsChart-svg idsChart-mark" width="10" height="10" aria-hidden="true">
-                <BarShape {...looks[column]} color={item.color} x={0} y={0} width={10} height={10} thin={thin} />
-              </svg>
-              {item.label}
-              <LegendValue sizes={values[column].map(formatFull)}>{active === null ? undefined : formatFull(values[column][active])}</LegendValue>
+              {mark(column)}{item.label}
             </span>
           ))}
           {legend === "auto" && reference && !referencePlace && width > 0 && (
@@ -238,9 +250,6 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
             </span>
           )}
           {showHint && <span className="idsChart-key">{text.incompleteHint}</span>}
-          {legend === "auto" && (
-            <span className="idsChart-item"><LegendValue sizes={ids.map((_, index) => title(index))}>{active === null ? undefined : title(active)}</LegendValue></span>
-          )}
         </div>
       )}
       <span className="idsChart-measure" aria-hidden="true"><span ref={rulerRef} className="idsChart-ruler" /></span>
@@ -252,7 +261,11 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
         itemAt={(at) => Math.floor((at - (across ? top : left)) / (step || 1))}
         vertical={across}
         height={total}
-        {...{ label, chart, describe, width }}
+        node={plotNode}
+        rows={(index) => series.map((item, column) => ({ key: item.key, mark: mark(column), label: item.label, value: formatFull(values[column][index]) }))}
+        note={(index) => (incomplete(index) ? text.incomplete : undefined)}
+        tooltipClassName={classNames?.tooltip}
+        {...{ label, chart, describe, marks, width }}
       >
         <defs>
           {anyIncomplete && series.map((item, column) => (

@@ -77,7 +77,6 @@
   text-align: center;
 }
 
-/* Names and the values of the chosen item. Reserved widths keep the row from wrapping anew. */
 .idsChart-legend {
   display: flex;
   flex-wrap: wrap;
@@ -100,26 +99,67 @@
   }
 }
 
-.idsChart-item {
-  margin-inline-start: auto;
-}
+/* In the top layer, so nothing around the chart cuts it off. The card surface keeps every series at 3:1. */
+.idsChart-tooltip {
+  box-sizing: border-box;
+  position: absolute;
+  z-index: var(--z-tooltip);
+  display: grid;
+  gap: var(--space-01);
+  width: max-content;
+  max-width: min(280px, calc(100vw - 24px));
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  padding: var(--space-02) var(--space-03);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-popup);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  text-align: start;
+  /* Never between the cursor and the chart. */
+  pointer-events: none;
 
-.idsChart-legendValue {
-  color: var(--text);
-  font-weight: var(--font-weight-semibold);
-  font-variant-numeric: tabular-nums;
-
-  &::after {
-    content: attr(data-size);
-    display: block;
-    height: 0;
-    overflow: hidden;
-    visibility: hidden;
+  &:popover-open {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    overflow: visible;
   }
 
-  /* An empty value still takes its line, so the row keeps its height. */
-  &:empty::before {
-    content: "\200b";
+  /* A kept one would cover the chart on paper, where the legend and the numbers remain. */
+  @media print {
+    display: none;
+  }
+}
+
+.idsChart-tooltipTitle,
+.idsChart-tooltipNote {
+  margin: 0;
+}
+
+.idsChart-tooltipTitle {
+  color: var(--text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.idsChart-tooltipRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-01);
+
+  & > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  & > b {
+    flex: none;
+    margin-inline-start: auto;
+    padding-inline-start: var(--space-03);
+    color: var(--text);
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -323,25 +363,14 @@
   }
 }
 
-.idsLineChart-legend {
-  display: grid;
-
-  & > * {
-    grid-area: 1 / 1;
-    min-width: 0;
-  }
-
-  & > .idsChart-legend[aria-hidden="true"] {
-    visibility: hidden;
-  }
+.idsLineChart-summary {
+  margin: 0;
 }
 
-.idsLineChart-summary {
-  align-self: center;
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
+.idsLineChart-latest {
+  color: var(--text);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
 }
 
 .idsLineChart-ends {
@@ -405,6 +434,29 @@
 
 .idsProportionBar-root {
   min-width: 0;
+}
+
+.idsProportionBar-plot[data-tooltip] {
+  position: relative;
+  cursor: crosshair;
+  touch-action: pan-y;
+  user-select: none;
+
+  /* A thin bar answers to more than its height. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline: 0;
+    height: max(100%, 24px);
+    translate: 0 -50%;
+  }
+
+  @media (pointer: coarse) {
+    &::before {
+      height: max(100%, 44px);
+    }
+  }
 }
 
 .idsProportionBar-segment {

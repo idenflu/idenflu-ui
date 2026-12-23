@@ -1,9 +1,11 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { useLocale } from "../locale/LocaleProvider";
-import { shares } from "./chart-math";
-import { markerPath, seriesColor, useDataProblem, useSlots, useWidth } from "./chart-parts";
-import type { ChartMarkerShape } from "./chart-types";
+import { partAt, shares } from "./chart-math";
+import { markerPath, markerShapes, seriesColor, useDataProblem, usePointerReading, useSelection, useSlots, useWidth } from "./chart-parts";
+import { ChartMarker } from "./ChartMarker";
+import { ChartTooltip } from "./ChartTooltip";
+import type { ChartClassNames, ChartMarkerShape } from "./chart-types";
 
 export interface ProportionBarItem {
   id: string;
@@ -23,18 +25,24 @@ export interface ProportionBarProps extends Omit<React.HTMLAttributes<HTMLDivEle
   size?: number;
   /** auto marks segments of 6% or more. Show the same ChartMarker beside each name. */
   markers?: "auto" | "none";
-  /** Value with its unit for screen readers. */
+  /** item shows the name, value and share of the segment under the pointer. A press keeps it. */
+  tooltip?: "item" | "none";
+  /** Value with its unit, for the tooltip and screen readers. */
   formatValue?: (value: number) => string;
+  classNames?: Pick<ChartClassNames, "plot" | "tooltip">;
 }
 
 const proportionBar = cva("idsProportionBar-root");
 
+/** Widths a narrow segment answers to, for a cursor and for a finger. */
+const cursorReach = 10, fingerReach = 24;
+
 /** Parts of one total at their real share. Names, values and percentages belong to a list or table beside it. */
 export const ProportionBar = React.forwardRef<HTMLDivElement, ProportionBarProps>(function ProportionBar(
-  { label, items, size = 10, markers = "auto", formatValue, className, ...props }, ref,
+  { label, items, size = 10, markers = "auto", tooltip = "item", formatValue, className, classNames, ...props }, ref,
 ) {
   const { locale, messages: { chart: text } } = useLocale();
-  const [plotRef, width] = useWidth();
+  const [plotRef, width, plotNode] = useWidth();
   const slotOf = useSlots(items.map(({ id, marker }) => ({ key: id, marker })));
   const wrong = items.filter((item) => !Number.isFinite(item.value) || item.value < 0);
   useDataProblem("ProportionBar", label, [
@@ -42,20 +50,32 @@ export const ProportionBar = React.forwardRef<HTMLDivElement, ProportionBarProps
   ]);
   const height = markers === "auto" ? size + 16 : size;
   const parts = shares(items.map((item) => item.value));
+  let end = 0;
+  const edges = parts.map((share) => ({ start: end, end: (end += (share ?? 0) * width) }));
+  const selection = useSelection(items.map((item) => item.id), tooltip !== "none");
+  const { pointer, handlers } = usePointerReading(selection, (event) => {
+    const { left } = event.currentTarget.getBoundingClientRect();
+    return partAt(Math.min(width - 1, Math.max(0, event.clientX - left)), edges, event.pointerType === "touch" ? fingerReach : cursorReach);
+  });
   const root = { ...props, ref, className: proportionBar({ className }) };
   const problem = !items.length ? text.noData : wrong.length ? text.invalidShare : parts[0] === null ? text.zeroTotal : null;
   if (problem) return <div {...root}><p className="idsChart-note" style={{ minHeight: height }}>{problem}</p></div>;
 
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
   const describe = (value: number) => formatValue?.(value) ?? value.toLocaleString(locale);
-  let end = 0;
+  const percentOf = (index: number) => percent.format(parts[index] ?? 0);
+  const open = selection.openIndex;
   return (
-    <div {...root} role="img" aria-label={`${label}: ${items.map((item, index) => `${item.label} ${describe(item.value)} ${percent.format(parts[index] ?? 0)}`).join(", ")}`}>
-      <div ref={plotRef} className="idsProportionBar-plot">
+    <div {...root} role="img" aria-label={`${label}: ${items.map((item, index) => `${item.label} ${describe(item.value)} ${percentOf(index)}`).join(", ")}`}>
+      <div
+        ref={plotRef}
+        className={classNames?.plot ? `idsProportionBar-plot ${classNames.plot}` : "idsProportionBar-plot"}
+        data-tooltip={tooltip === "none" ? undefined : tooltip}
+        {...(tooltip === "none" ? undefined : handlers)}
+      >
         <svg className="idsChart-svg" viewBox={width > 0 ? `0 0 ${width} ${height}` : undefined} style={{ height: width > 0 ? "auto" : height }} aria-hidden="true">
           {width > 0 && items.map((item, index) => {
-            const share = parts[index] ?? 0, start = end, slot = slotOf(item.id);
-            end += share * width;
+            const share = parts[index] ?? 0, { start, end } = edges[index], slot = slotOf(item.id);
             if (!share) return null;
             // The divider comes out of the segment, so every end stays at its exact share.
             const gap = start > 0 && end - start > 3 ? 2 : 0;
@@ -70,6 +90,22 @@ export const ProportionBar = React.forwardRef<HTMLDivElement, ProportionBarProps
           })}
         </svg>
       </div>
+      {open !== null && plotNode && width > 0 && (
+        <ChartTooltip
+          anchor={plotNode}
+          marks={{ x: edges[open].start, y: 0, width: edges[open].end - edges[open].start, height: size }}
+          side="above"
+          onDismiss={selection.dismiss}
+          className={classNames?.tooltip}
+          rows={[{
+            key: items[open].id,
+            mark: <ChartMarker marker={markerShapes[slotOf(items[open].id)]} color={items[open].color} />,
+            label: items[open].label,
+            value: `${describe(items[open].value)} · ${percentOf(open)}`,
+          }]}
+          {...{ pointer, width }}
+        />
+      )}
     </div>
   );
 });

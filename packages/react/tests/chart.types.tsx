@@ -11,13 +11,15 @@ const bars: BarChartSeries<'received' | 'done'>[] = [{ key: 'received', label: '
 const lines: LineChartSeries<'received'>[] = [{ key: 'received', label: '접수', marker: 'square', dash: 'dotted' }];
 
 <BarChart ref={div} id="weekly" label="주별 접수" data={weeks} categoryKey="id" series={bars} formatCategoryDetail={row => row.from}
-  onValueChange={(value: string | null) => value} classNames={{ legend: 'a', plot: 'b' }} />;
+  onValueChange={(value: string | null) => value} classNames={{ legend: 'a', plot: 'b', tooltip: 'c' }} tooltip="none" />;
 <LineChart ref={div} label="주별 접수" data={weeks} categoryKey="id" series={lines} emphasizedKey="received" domain={[0, 100]} />;
 const props: BarChartProps<Week> = { label: '주별 접수', data: weeks, categoryKey: 'id', series: bars };
 <BarChart {...props} orientation="horizontal" />;
 <Sparkline ref={React.createRef<HTMLSpanElement>()} label="추이" data={[1, null, 2]} color="neutral" />;
 const items: ProportionBarItem[] = [{ id: 'a', label: '메일', value: 1, marker: 'triangle' }];
-<ProportionBar ref={div} label="비중" items={items} />;
+<ProportionBar ref={div} label="비중" items={items} tooltip="item" classNames={{ tooltip: 'c' }} />;
+// @ts-expect-error A proportion has no axis to read along.
+<ProportionBar label="비중" items={items} tooltip="axis" />;
 const marker: ChartMarkerShape = 'diamond';
 <ChartMarker ref={React.createRef<SVGSVGElement>()} marker={marker} />;
 

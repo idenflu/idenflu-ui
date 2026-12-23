@@ -5,7 +5,7 @@ import {
   type ChartValue, type Rect,
 } from "./chart-math";
 import {
-  ChartGuides, ChartPlot, LegendValue, markerPath, markerShapes, seriesColor, useChartData, useSlots, useWidth,
+  ChartGuides, ChartPlot, markerPath, markerShapes, seriesColor, useChartData, useSlots, useWidth,
 } from "./chart-parts";
 import { ChartMarker } from "./ChartMarker";
 import type { ChartBaseProps, ChartMarkerShape } from "./chart-types";
@@ -34,7 +34,7 @@ export interface LineChartProps<T> extends ChartBaseProps<T> {
   markers?: "auto" | "all" | "none";
   /** auto writes names and last values at the line ends where they fit, and above the plot otherwise. */
   legend?: "auto" | "top" | "none";
-  /** Shown above a chart with line-end names until an item is chosen. Defaults to the last category name. */
+  /** Shown above a chart with line-end names. Defaults to the last category name. */
   summary?: React.ReactNode;
 }
 
@@ -50,7 +50,7 @@ const linePath = (values: readonly ChartValue[], x: (index: number) => number, y
 export const LineChart = React.forwardRef(function LineChart<T>(props: LineChartProps<T>, ref: React.ForwardedRef<HTMLDivElement>) {
   const {
     label, data, categoryKey, series, domain = "zero", area = false, emphasizedKey, markers = "auto", legend = "auto", summary,
-    grid = true, referenceLine, height: plotHeight = 150, className, classNames,
+    grid = true, referenceLine, height: plotHeight = 150, className, classNames, tooltip: _tooltip,
     // Read by useChartData. Listed here so they stay off the root element.
     formatCategory, formatCategoryTick, formatCategoryDetail, formatValue, formatTick: _formatTick, value, defaultValue, onValueChange,
     "aria-describedby": describedBy, ...rest
@@ -60,7 +60,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
   ]);
   const { text, ids, names, ticks, details, values, formatTick, formatFull, title, selection } = chart;
   const slotOf = useSlots(series);
-  const [plotRef, width] = useWidth();
+  const [plotRef, width, plotNode] = useWidth();
   const [rulerRef, measured] = useWidth();
   const [endsRef, endsWidth] = useWidth();
   const id = React.useId();
@@ -128,28 +128,25 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
     if (!referencePlace && legend === "none") referencePlace = { x: left + 4, y: Math.max(0, referenceAt - 1.5 * em), ...size };
   }
   const referenceId = `${id}-reference`;
+  const mark = (item: LineChartSeries) => <ChartMarker marker={markerShapes[slotOf(item.key)]} color={item.color} />;
 
   return (
     <div {...root} data-labels={legend === "none" ? undefined : direct ? "direct" : "top"}>
       {legend !== "none" && (
-        <div className={classNames?.legend ? `idsLineChart-legend ${classNames.legend}` : "idsLineChart-legend"}>
-          {/* Keeps the height of the values while the summary is shown, so the plot does not move. */}
-          <div className="idsChart-legend" aria-hidden={direct && active === null ? true : undefined}>
-            <span className="idsLineChart-item"><LegendValue sizes={ids.map((_, index) => title(index))}>{title(active ?? last)}</LegendValue></span>
-            {series.map((item, column) => (
-              <span className="idsChart-key" key={item.key} data-emphasized={item.key === emphasizedKey || undefined}>
-                <ChartMarker marker={markerShapes[slotOf(item.key)]} color={item.color} />{item.label}
-                <LegendValue sizes={values[column].map(formatFull)}>{formatFull(values[column][active ?? last])}</LegendValue>
-              </span>
-            ))}
-            {reference && !referencePlace && width > 0 && (
-              <span className="idsChart-key">
-                <svg className="idsChart-svg idsChart-mark" width="12" height="12" aria-hidden="true"><line className="idsChart-reference" x1={0} x2={12} y1={6} y2={6} /></svg>
-                {reference.label}
-              </span>
-            )}
-          </div>
-          {direct && active === null && <p className="idsLineChart-summary">{summary ?? title(last)}</p>}
+        <div className={classNames?.legend ? `idsChart-legend ${classNames.legend}` : "idsChart-legend"}>
+          <p className="idsLineChart-summary">{direct ? summary ?? title(last) : title(last)}</p>
+          {/* Without room at the line ends, the names carry the last values here. */}
+          {!direct && series.map((item, column) => (
+            <span className="idsChart-key" key={item.key} data-emphasized={item.key === emphasizedKey || undefined}>
+              {mark(item)}{item.label}<b className="idsLineChart-latest">{formatFull(values[column][last])}</b>
+            </span>
+          ))}
+          {reference && !referencePlace && width > 0 && (
+            <span className="idsChart-key">
+              <svg className="idsChart-svg idsChart-mark" width="12" height="12" aria-hidden="true"><line className="idsChart-reference" x1={0} x2={12} y1={6} y2={6} /></svg>
+              {reference.label}
+            </span>
+          )}
         </div>
       )}
       <span className="idsChart-measure" aria-hidden="true">
@@ -165,6 +162,11 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
         describedBy={[describedBy, reference && referenceId].filter(Boolean).join(" ") || undefined}
         itemAt={(at) => Math.round((at - left) / (step || 1))}
         height={total}
+        node={plotNode}
+        // The points of an item with their markers.
+        marks={(index) => ({ x: x(index) - 6, y: top, width: 12, height: plotHeight })}
+        rows={(index) => series.map((item, column) => ({ key: item.key, mark: mark(item), label: item.label, value: formatFull(values[column][index]) }))}
+        tooltipClassName={classNames?.tooltip}
         {...{ label, chart, describe, width }}
       >
         <ChartGuides from={left} to={right} position={y} format={formatTick} {...{ scale, grid }} />

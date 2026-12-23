@@ -44,15 +44,27 @@ async function fixture(element) {
     all: selector => [...container.querySelectorAll(selector)],
     plot: () => container.querySelector('[role="slider"]'),
     text: selector => [...container.querySelectorAll(selector)].map(node => node.textContent),
+    /** Lines of the open tooltip, or null. */
+    tooltip() {
+      const open = container.querySelector('.idsChart-tooltip');
+      return open && [...open.children].map(line => [...line.children].filter(node => node.textContent).map(node => node.textContent).join(' ') || line.textContent);
+    },
     async key(key) {
       const event = new dom.window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
       await act(async () => container.querySelector('[role="slider"]').dispatchEvent(event));
       return event;
     },
-    async pointer(type, at) {
+    async pointer(type, at, pointerType = 'mouse') {
       const names = { enter: 'pointerover', leave: 'pointerout' };
       const event = new dom.window.MouseEvent(names[type] ?? `pointer${type}`, { bubbles: true, clientX: at?.[0] ?? 0, clientY: at?.[1] ?? 0 });
-      await act(async () => container.querySelector('[role="slider"]').dispatchEvent(event));
+      Object.defineProperty(event, 'pointerType', { value: pointerType });
+      await act(async () => container.querySelector('[role="slider"], .idsProportionBar-plot').dispatchEvent(event));
+    },
+    /** Escape while the focus is somewhere else on the page. Returns whether a layer took it. */
+    async escape() {
+      const event = new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+      await act(async () => document.body.dispatchEvent(event));
+      return event.defaultPrevented;
     },
     async dispose() { await act(async () => root.unmount()); container.remove(); },
   };
@@ -246,9 +258,12 @@ test('arrow keys, Home, End and Escape move the chosen item in one tab stop', as
   assert.equal(plot.getAttribute('aria-valuetext'), '마지막 항목 11월 4주, 11.22~11.28, 접수 58건, 처리 완료 52건');
   await view.key('ArrowLeft');
   assert.equal(plot.getAttribute('aria-valuetext'), '11월 3주, 11.15~11.21, 접수 47건, 처리 완료 46건');
-  assert.deepEqual(view.text('.idsChart-legendValue'), ['47건', '46건', '11월 3주 · 11.15~11.21']);
+  assert.deepEqual(view.tooltip(), ['11월 3주', '11.15~11.21', '접수 47건', '처리 완료 46건']);
+  assert.equal(view.container.querySelector('.idsChart-tooltip').getAttribute('aria-hidden'), 'true', 'the slider already reads these values');
+  assert.deepEqual(view.text('.idsChart-key'), ['접수', '처리 완료'], 'the legend only names the series');
   await view.key('Home'); await view.key('ArrowLeft'); await view.key('End');
   assert.equal((await view.key('Escape')).defaultPrevented, true);
+  assert.equal(view.tooltip(), null);
   assert.equal((await view.key('Escape')).defaultPrevented, false, 'a dialog around the chart can close');
   assert.deepEqual(changes, ['w3', 'w1', 'w4', null]);
   await view.dispose();
@@ -271,16 +286,115 @@ test('a pointer previews an item, a press keeps it and pressing it again release
   const view = await fixture(bar({ onValueChange: value => changes.push(value) }));
   const at = [630, 60];
   await view.pointer('move', at);
-  assert.equal(view.text('.idsChart-legendValue')[2], '11월 4주');
+  assert.deepEqual(view.tooltip(), ['11월 4주', '접수 58건', '처리 완료 52건']);
   assert.deepEqual(changes, [], 'hovering chooses nothing');
   await view.pointer('leave');
-  assert.equal(view.text('.idsChart-legendValue')[2], '');
+  assert.equal(view.tooltip(), null);
   await view.pointer('down', at); await view.pointer('up', at);
   await view.pointer('leave');
-  assert.equal(view.text('.idsChart-legendValue')[2], '11월 4주');
+  assert.equal(view.tooltip()[0], '11월 4주');
+  await view.pointer('move', [100, 60]);
+  assert.equal(view.tooltip()[0], '11월 1주', 'another item shows for a moment');
+  await view.pointer('leave');
+  assert.equal(view.tooltip()[0], '11월 4주');
   await view.pointer('down', at); await view.pointer('up', at);
   assert.deepEqual(changes, ['w4', null]);
+  await view.pointer('move', [at[0] + 1, at[1]]);
+  assert.equal(view.tooltip(), null, 'it stays closed while the pointer is still on the released item');
+  await view.pointer('move', [100, 60]); await view.pointer('move', at);
+  assert.equal(view.tooltip()[0], '11월 4주');
   await view.dispose();
+});
+
+test('Escape closes a tooltip that only follows the pointer and leaves the choice of the app alone', async () => {
+  const changes = [];
+  const view = await fixture(bar({ defaultValue: 'w2', onValueChange: value => changes.push(value) }));
+  assert.equal(view.tooltip(), null, 'an item chosen by the app only has its highlight');
+  assert.equal(view.all('.idsChart-band').length, 1);
+  assert.equal(await view.escape(), false);
+  await view.pointer('move', [630, 60]);
+  assert.equal(view.tooltip()[0], '11월 4주');
+  assert.equal(await view.escape(), true);
+  assert.equal(view.tooltip(), null);
+  assert.equal(await view.escape(), false, 'the next layer gets the second one');
+  await view.pointer('leave');
+  assert.match(view.plot().getAttribute('aria-valuetext'), /^11월 2주/);
+  assert.deepEqual(changes, []);
+
+  // Pressing the item of the app opens its tooltip first and releases it after that.
+  const second = [220, 60];
+  await view.pointer('down', second, 'touch'); await view.pointer('up', second, 'touch'); await view.pointer('leave', second, 'touch');
+  assert.equal(view.tooltip()[0], '11월 2주');
+  assert.deepEqual(changes, []);
+  await view.pointer('down', second, 'touch'); await view.pointer('up', second, 'touch'); await view.pointer('leave', second, 'touch');
+  assert.equal(view.tooltip(), null);
+  assert.deepEqual(changes, [null]);
+  await view.dispose();
+
+  // A kept tooltip closes with its item, also when the app moves the choice.
+  const app = value => bar({ value, onValueChange: next => changes.push(next) });
+  const controlled = await fixture(app(null));
+  await controlled.key('End');
+  await controlled.render(app('w4'));
+  assert.equal(controlled.tooltip()[0], '11월 4주');
+  await controlled.render(app('w1'));
+  assert.equal(controlled.tooltip(), null);
+  await controlled.render(app('w4'));
+  assert.equal(controlled.tooltip(), null);
+  await controlled.dispose();
+});
+
+test('tooltip="none" keeps the highlight, the choice and the numbers of the chart', async () => {
+  const changes = [];
+  const props = { tooltip: 'none', onValueChange: value => changes.push(value) };
+  const view = await fixture(bar({ ...props, legend: 'none' }));
+  await view.pointer('move', [630, 60]);
+  assert.equal(view.all('.idsChart-band').length, 1);
+  assert.equal(await view.escape(), false, 'there is nothing to close');
+  for (let press = 0; press < 2; press++) { await view.pointer('down', [630, 60]); await view.pointer('up', [630, 60]); }
+  assert.equal(view.tooltip(), null);
+  assert.deepEqual(changes, ['w4', null]);
+  await view.render(line(props));
+  await view.key('Home');
+  assert.equal(view.tooltip(), null);
+  assert.deepEqual(view.text('.idsLineChart-endValue'), ['58건', '52건']);
+  assert.equal(view.text('.idsChart-legend')[0], '11월 4주');
+  await view.dispose();
+});
+
+test('a tooltip names missing and unfinished values, also without a legend', async () => {
+  const data = [weeks[0], { ...weeks[1], done: null }];
+  const view = await fixture(bar({ data, legend: 'none', incompleteKeys: ['w2'], formatCategoryDetail: row => row.range, classNames: { tooltip: 'own' } }));
+  await view.key('End');
+  assert.deepEqual(view.tooltip(), ['11월 2주', '11.8~11.14 · 집계 중', '접수 51건', '처리 완료 없음']);
+  assert.equal(view.container.querySelector('.idsChart-tooltip').className, 'idsChart-tooltip own');
+  await view.dispose();
+});
+
+test('a tooltip leaves its item free, changes sides and stays in the window', () => {
+  const view = { left: 12, top: 12, right: 1012, bottom: 712 }, size = { width: 150, height: 90 };
+  const chart = { x: 40, y: 300, width: 900, height: 180 };
+  const column = x => ({ x, y: 320, width: 60, height: 150 }), row = { x: 120, y: 340, width: 300, height: 30 };
+  const place = props => math.tooltipPlace({ side: 'beside', item: column(400), chart, size, view, ...props });
+  const overlaps = (a, b) => a.x < b.x + b.width && b.x < a.x + size.width && a.y < b.y + b.height && b.y < a.y + size.height;
+  assert.deepEqual(place({ pointer: { x: 470, y: 400 } }), { x: 486, y: 355 }, 'right of the cursor');
+  assert.deepEqual(place({ pointer: { x: 410, y: 400 } }), { x: 468, y: 355 }, 'past the bars under the cursor');
+  assert.deepEqual(place({}), { x: 468, y: 345 }, 'beside a kept item');
+  assert.equal(place({ item: column(860), pointer: { x: 890, y: 400 } }).x, 860 - 8 - 150, 'left when the right side is full');
+  assert.deepEqual(place({ pointer: { x: 410, y: 400 }, touch: true }), { x: 355, y: 202 }, 'above the chart for a finger');
+  const narrow = { left: 12, top: 12, right: 308, bottom: 712 };
+  assert.deepEqual(place({ view: narrow, item: column(130), pointer: { x: 150, y: 400 } }), { x: 85, y: 202 }, 'above when neither side fits');
+  assert.equal(place({ view: narrow, chart: { ...chart, y: 40 }, item: column(130) }).y, 228, 'below when nothing fits above');
+  assert.deepEqual(place({ side: 'below', item: row, pointer: { x: 200, y: 350 } }), { x: 216, y: 378 });
+  assert.equal(place({ side: 'below', item: { ...row, y: 640 }, pointer: { x: 200, y: 650 } }).y, 542, 'above the last row');
+  assert.equal(place({ side: 'below', item: row, pointer: { x: 200, y: 350 }, touch: true }).y, 226);
+  assert.deepEqual(place({ side: 'above', item: { x: 120, y: 340, width: 300, height: 10 }, pointer: { x: 200, y: 345 } }), { x: 125, y: 242 });
+  for (let x = 0; x <= 1000; x += 7) for (const side of ['beside', 'below', 'above']) for (const touch of [false, true]) {
+    const item = side === 'beside' ? column(Math.min(880, Math.max(40, x - 30))) : row;
+    const at = place({ side, item, pointer: { x, y: 355 }, touch });
+    assert.ok(!overlaps(at, item), `${side} ${x} ${touch}`);
+    assert.ok(at.x >= view.left && at.x + size.width <= view.right && at.y >= view.top && at.y + size.height <= view.bottom);
+  }
 });
 
 test('value controls the chosen item, and an item that left the data is released', async () => {
@@ -345,15 +459,20 @@ test('LineChart names the ends when there is room and moves the names above othe
   assert.deepEqual(view.text('.idsLineChart-endValue'), ['58건', '52건']);
   assert.equal(view.text('.idsLineChart-summary')[0], '11월 4주');
   await view.key('ArrowLeft');
-  assert.equal(view.all('.idsLineChart-summary').length, 0);
-  assert.deepEqual(view.text('.idsChart-legendValue'), ['11월 3주', '47건', '46건']);
+  assert.deepEqual(view.tooltip(), ['11월 3주', '접수 47건', '처리 완료 46건']);
+  assert.deepEqual(view.text('.idsChart-legend'), ['11월 4주'], 'reading an item changes nothing above the plot');
+  await view.render(line({ summary: '합계 110건' }));
+  assert.deepEqual(view.text('.idsChart-legend'), ['합계 110건']);
   await view.dispose();
   plotWidth = 300;
   const narrow = await fixture(line({ referenceLine: { value: 50, label: '목표' } }));
   plotWidth = 640;
   assert.equal(narrow.container.firstElementChild.dataset.labels, 'top');
   assert.equal(narrow.all('.idsLineChart-end').length, 0);
-  assert.deepEqual(narrow.text('.idsChart-legendValue'), ['11월 4주', '58건', '52건']);
+  const latest = ['접수58건', '처리 완료52건'];
+  assert.deepEqual([narrow.text('.idsLineChart-summary')[0], ...narrow.text('.idsChart-key')], ['11월 4주', ...latest]);
+  await narrow.key('Home');
+  assert.deepEqual(narrow.text('.idsChart-key'), latest, 'the last values stay while another item is read');
   await narrow.dispose();
 });
 
@@ -427,6 +546,32 @@ test('ProportionBar keeps real shares and explains totals it cannot divide', asy
   assert.equal(view.container.textContent, '비중을 계산할 수 없는 값이 있습니다.');
   assert.match(messages[0], /메일 -4/);
   await view.dispose();
+});
+
+test('a press or a hover on ProportionBar shows one part, also a tiny one', async () => {
+  const items = [{ id: 'mail', label: '메일', value: 197 }, { id: 'phone', label: '전화', value: 1 }, { id: 'visit', label: '방문', value: 2 }, { id: 'none', label: '없음', value: 0 }];
+  const chart = props => h(ProportionBar, { label: '비중', items, formatValue: value => `${value}건`, ...props });
+  const view = await fixture(chart());
+  assert.equal(view.all('[tabindex]').length, 0);
+  await view.pointer('move', [100, 5]);
+  assert.deepEqual(view.tooltip(), ['메일 197건 · 98.5%']);
+  // 전화 is 3px wide and starts at 630.4.
+  await view.pointer('move', [629, 5]);
+  assert.deepEqual(view.tooltip(), ['전화 1건 · 0.5%']);
+  await view.pointer('down', [622, 5], 'touch');
+  assert.deepEqual(view.tooltip(), ['전화 1건 · 0.5%'], 'a finger needs more room than a cursor');
+  await view.pointer('up', [622, 5], 'touch'); await view.pointer('leave', [622, 5], 'touch');
+  assert.deepEqual(view.tooltip(), ['전화 1건 · 0.5%'], 'a tap keeps it');
+  assert.equal(await view.escape(), true);
+  assert.equal(view.tooltip(), null);
+  await view.render(chart({ tooltip: 'none', classNames: { plot: 'own' } }));
+  await view.pointer('move', [100, 5]);
+  assert.equal(view.tooltip(), null);
+  assert.equal(view.container.querySelector('.idsProportionBar-plot').className, 'idsProportionBar-plot own');
+  await view.dispose();
+
+  const parts = [{ start: 0, end: 50 }, { start: 50, end: 52 }, { start: 52, end: 52 }, { start: 52, end: 55 }, { start: 55, end: 100 }];
+  assert.deepEqual([0, 45, 47, 51, 52.4, 57, 60, 99].map(at => math.partAt(at, parts, 10)), [0, 0, 1, 1, 3, 3, 4, 4]);
 });
 
 test('ChartMarker is decorative and accepts a color', async () => {

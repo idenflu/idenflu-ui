@@ -2,7 +2,8 @@ import * as React from "react";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useValue } from "../../shared/use-value";
 import { useLocale } from "../locale/LocaleProvider";
-import { assignSlots, type ChartScale, type ChartValue } from "./chart-math";
+import { assignSlots, type ChartScale, type ChartValue, type Rect } from "./chart-math";
+import { ChartTooltip, type ChartPointer, type ChartTooltipRow } from "./ChartTooltip";
 import type { ChartBaseProps, ChartMarkerShape } from "./chart-types";
 
 /** Layout width of an element, also after it is replaced. 0 until it is known. */
@@ -19,7 +20,7 @@ export function useWidth() {
     observer.observe(node);
     return () => observer.disconnect();
   }, [node]);
-  return [setNode, width] as const;
+  return [setNode, width, node] as const;
 }
 
 /** Reports wrong data once per distinct message. The chart still renders the values it can use. */
@@ -53,10 +54,96 @@ export function useSlots(items: readonly { key: string; marker?: ChartMarkerShap
   return (key: string) => slots[key];
 }
 
-/** The rows, names and values of a chart, read once for the plot, the legend and screen readers. */
+/**
+ * The item under the pointer and the chosen one. A tooltip stays open for an item that was pressed or
+ * reached with a key here. One the app chose opens none, so nothing covers a chart before it is used.
+ */
+export function useSelection(ids: readonly string[], tooltip: boolean, value?: string | null, defaultValue: string | null = null, onValueChange?: (value: string | null) => void) {
+  const [chosen, choose, resetChosen] = useValue<string | null>(value, defaultValue, onValueChange);
+  const [hovered, setHovered] = React.useState<string | null>(null);
+  const [kept, setKept] = React.useState<string | null>(null);
+  /** Closed while the pointer is still on it. It opens again after the pointer was somewhere else. */
+  const [closed, setClosed] = React.useState<string | null>(null);
+  const [previous, setPrevious] = React.useState(chosen);
+  if (chosen !== previous) {
+    setPrevious(chosen);
+    if (kept !== chosen) setKept(null);
+  }
+  const indexOf = (id: string | null) => {
+    const index = id === null ? -1 : ids.indexOf(id);
+    return index < 0 ? null : index;
+  };
+  const chosenIndex = indexOf(chosen), hoveredIndex = indexOf(hovered);
+  // An item that left the data is not chosen again when it comes back.
+  if (ids.length > 0) {
+    if (value === undefined && chosen !== null && chosenIndex === null) resetChosen(null);
+    if (hovered !== null && hoveredIndex === null) setHovered(null);
+  }
+  const keeps = kept !== null && kept === chosen;
+  const openIndex = !tooltip ? null : hoveredIndex === null ? (keeps ? chosenIndex : null) : hovered === closed ? null : hoveredIndex;
+  /** toggles releases the item again when it is the kept one. */
+  const select = (index: number | null, toggles = false) => {
+    const next = index === null || (toggles && index === chosenIndex && (keeps || !tooltip)) ? null : ids[index];
+    setClosed(next === null ? hovered : null);
+    setHovered(null);
+    setKept(next);
+    if (next !== (chosenIndex === null ? null : chosen)) choose(next);
+  };
+  return {
+    index: hoveredIndex ?? chosenIndex,
+    chosenIndex,
+    /** The item whose tooltip is open. */
+    openIndex,
+    hover: (index: number | null) => {
+      const id = index === null ? null : ids[index];
+      setHovered(id);
+      if (id !== closed) setClosed(null);
+    },
+    choose: select,
+    /** Escape. A tooltip that only follows the pointer closes without releasing what the app chose. */
+    dismiss: () => (openIndex !== null && !keeps ? setClosed(hovered) : select(null)),
+  };
+}
+type Selection = ReturnType<typeof useSelection>;
+
+/** Pointer events that read items: hovering shows one for a moment, a press or a sideways drag keeps it. */
+export function usePointerReading(selection: Selection, itemAt: (event: React.PointerEvent<HTMLElement>) => number | null) {
+  const [pointer, setPointer] = React.useState<ChartPointer>({ touch: false });
+  const pressed = React.useRef<number | null>(null);
+  const read = (event: React.PointerEvent<HTMLElement>) => {
+    const item = itemAt(event);
+    setPointer({ at: { x: event.clientX, y: event.clientY }, touch: event.pointerType === "touch" });
+    selection.hover(item);
+    return item;
+  };
+  const leave = () => {
+    setPointer(({ touch }) => ({ touch }));
+    selection.hover(null);
+  };
+  return {
+    pointer,
+    /** Moves the tooltip from the pointer to its item. */
+    leavePointer: () => setPointer({ touch: false }),
+    handlers: {
+      onPointerDown: (event: React.PointerEvent<HTMLElement>) => { pressed.current = read(event); },
+      onPointerMove: (event: React.PointerEvent<HTMLElement>) => { read(event); },
+      onPointerUp: (event: React.PointerEvent<HTMLElement>) => {
+        if (event.button) return;
+        const item = itemAt(event);
+        // Pressing the kept item again releases it, which is the touch counterpart of Escape.
+        // A drag that ends on that item keeps it.
+        selection.choose(item, item === pressed.current);
+      },
+      onPointerLeave: leave,
+      onPointerCancel: leave,
+    },
+  };
+}
+
+/** The rows, names and values of a chart, read once for the plot, the tooltip and screen readers. */
 export function useChartData<T>(
   component: string,
-  { label, data, categoryKey, formatCategory, formatCategoryTick, formatCategoryDetail, formatValue, formatTick, value, defaultValue = null, onValueChange }: ChartBaseProps<T>,
+  { label, data, categoryKey, formatCategory, formatCategoryTick, formatCategoryDetail, formatValue, formatTick, tooltip, value, defaultValue, onValueChange }: ChartBaseProps<T>,
   keys: readonly string[],
   problems: readonly (string | false)[] = [],
 ) {
@@ -78,19 +165,7 @@ export function useChartData<T>(
     new Set(ids).size < ids.length && `${categoryKey} 값이 겹쳐 고른 항목을 구분할 수 없습니다.`,
   ]);
 
-  const [chosen, choose, resetChosen] = useValue<string | null>(value, defaultValue, onValueChange);
-  const [hovered, setHovered] = React.useState<string | null>(null);
-  const indexOf = (id: string | null) => {
-    const index = id === null ? -1 : ids.indexOf(id);
-    return index < 0 ? null : index;
-  };
-  const chosenIndex = indexOf(chosen), hoveredIndex = indexOf(hovered);
-  // An item that left the data is not chosen again when it comes back.
-  if (ids.length > 0) {
-    if (value === undefined && chosen !== null && chosenIndex === null) resetChosen(null);
-    if (hovered !== null && hoveredIndex === null) setHovered(null);
-  }
-
+  const selection = useSelection(ids, tooltip !== "none", value, defaultValue, onValueChange);
   const full = formatValue ?? plain;
   const details = formatCategoryDetail ? data.map((row, index) => formatCategoryDetail(row, index)) : null;
   return {
@@ -104,16 +179,7 @@ export function useChartData<T>(
     formatFull: (number: ChartValue) => (number === null ? text.noValue : full(number)),
     /** Category name as it is read, with its detail. */
     title: (index: number) => (details?.[index] ? `${names[index]} · ${details[index]}` : names[index]),
-    selection: {
-      index: hoveredIndex ?? chosenIndex,
-      chosenIndex,
-      hover: (index: number | null) => setHovered(index === null ? null : ids[index]),
-      choose: (index: number | null) => {
-        const next = index === null ? null : ids[index];
-        setHovered(null);
-        if (next !== (chosenIndex === null ? null : chosen)) choose(next);
-      },
-    },
+    selection,
   };
 }
 export type ChartData = ReturnType<typeof useChartData>;
@@ -129,6 +195,15 @@ interface ChartPlotProps {
   describe: (index: number) => string;
   /** The item at a position inside the plot, along the category axis. */
   itemAt: (position: number) => number;
+  /** Area of the bars or points of an item, which its tooltip leaves free. */
+  marks: (index: number) => Rect;
+  /** Values of an item for the tooltip. */
+  rows: (index: number) => readonly ChartTooltipRow[];
+  /** State of an item, such as "집계 중". */
+  note?: (index: number) => string | undefined;
+  tooltipClassName?: string;
+  /** The element behind `ref`, known once it is mounted. */
+  node: HTMLElement | null;
   width: number;
   height: number;
   children: React.ReactNode;
@@ -136,22 +211,24 @@ interface ChartPlotProps {
 
 /** One tab stop per chart. A slider role announces the item and its values as arrow keys move it. */
 export const ChartPlot = React.forwardRef<HTMLDivElement, ChartPlotProps>(function ChartPlot(
-  { label, describedBy, className, chart: { names, details, text, selection }, vertical = false, describe, itemAt, width, height, children }, ref,
+  {
+    label, describedBy, className, chart: { names, details, text, selection }, vertical = false, describe, itemAt,
+    marks, rows, note, tooltipClassName, node, width, height, children,
+  }, ref,
 ) {
   const last = names.length - 1;
   const current = selection.index ?? (vertical ? 0 : last);
-  const pressed = React.useRef<number | null>(null);
-  const at = (event: React.PointerEvent<HTMLDivElement>) => {
+  const { pointer, leavePointer, handlers } = usePointerReading(selection, (event) => {
     const box = event.currentTarget.getBoundingClientRect();
     return Math.min(last, Math.max(0, itemAt(vertical ? event.clientY - box.top : event.clientX - box.left)));
-  };
+  });
   const move = (event: React.KeyboardEvent) => {
     if (event.key === "Escape") {
-      // Let a surrounding dialog close when there is nothing to release here.
-      if (selection.index === null) return;
+      // Let a surrounding dialog close when there is nothing to close or release here.
+      if (selection.openIndex === null && selection.chosenIndex === null) return;
       event.preventDefault();
       event.stopPropagation();
-      selection.choose(null);
+      selection.dismiss();
       return;
     }
     // Down is the next row of a list, and a larger value of a chart that runs across.
@@ -162,46 +239,52 @@ export const ChartPlot = React.forwardRef<HTMLDivElement, ChartPlotProps>(functi
     const next = targets[event.key];
     if (next === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
+    leavePointer();
     selection.choose(Math.min(last, Math.max(0, next)));
   };
   const name = details?.[current] ? `${names[current]}, ${details[current]}` : names[current];
-  const idle = selection.index === null;
+  const idle = selection.index === null, open = selection.openIndex;
   return (
-    <div
-      ref={ref}
-      className={className ? `idsChart-plot ${className}` : "idsChart-plot"}
-      role="slider"
-      tabIndex={0}
-      aria-label={text.plot(label)}
-      aria-describedby={describedBy}
-      aria-orientation={vertical ? "vertical" : "horizontal"}
-      aria-valuemin={1}
-      aria-valuemax={names.length}
-      aria-valuenow={current + 1}
-      aria-valuetext={`${idle ? (vertical ? text.firstItem(name) : text.lastItem(name)) : name}, ${describe(current)}`}
-      onKeyDown={move}
-      onPointerDown={(event) => { pressed.current = at(event); selection.hover(pressed.current); }}
-      onPointerMove={(event) => selection.hover(at(event))}
-      onPointerUp={(event) => {
-        if (event.button) return;
-        const item = at(event);
-        // Pressing the kept item again releases it, which is the touch counterpart of Escape.
-        // A drag that ends on that item keeps it.
-        selection.choose(item === selection.chosenIndex && item === pressed.current ? null : item);
-      }}
-      onPointerLeave={() => selection.hover(null)}
-      onPointerCancel={() => selection.hover(null)}
-    >
-      {/* The view box lets paper and other narrower media scale the whole chart instead of cutting it. */}
-      <svg
-        className="idsChart-svg"
-        viewBox={width > 0 ? `0 0 ${width} ${height}` : undefined}
-        style={{ height: width > 0 ? "auto" : height }}
-        aria-hidden="true"
+    <>
+      <div
+        ref={ref}
+        className={className ? `idsChart-plot ${className}` : "idsChart-plot"}
+        role="slider"
+        tabIndex={0}
+        aria-label={text.plot(label)}
+        aria-describedby={describedBy}
+        aria-orientation={vertical ? "vertical" : "horizontal"}
+        aria-valuemin={1}
+        aria-valuemax={names.length}
+        aria-valuenow={current + 1}
+        aria-valuetext={`${idle ? (vertical ? text.firstItem(name) : text.lastItem(name)) : name}, ${describe(current)}`}
+        onKeyDown={move}
+        {...handlers}
       >
-        {width > 0 && children}
-      </svg>
-    </div>
+        {/* The view box lets paper and other narrower media scale the whole chart instead of cutting it. */}
+        <svg
+          className="idsChart-svg"
+          viewBox={width > 0 ? `0 0 ${width} ${height}` : undefined}
+          style={{ height: width > 0 ? "auto" : height }}
+          aria-hidden="true"
+        >
+          {width > 0 && children}
+        </svg>
+      </div>
+      {open !== null && node && width > 0 && (
+        <ChartTooltip
+          anchor={node}
+          marks={marks(open)}
+          side={vertical ? "below" : "beside"}
+          onDismiss={selection.dismiss}
+          className={tooltipClassName}
+          title={names[open]}
+          note={[details?.[open], note?.(open)].filter(Boolean).join(" · ")}
+          rows={rows(open)}
+          {...{ pointer, width }}
+        />
+      )}
+    </>
   );
 });
 
@@ -235,10 +318,4 @@ export function ChartGuides({ scale, grid, position, from, to, across = true, fo
       })}
     </>
   );
-}
-
-/** Room for the widest text ever shown here, so choosing an item never moves the plot. */
-export function LegendValue({ children, sizes }: { children?: string; sizes: readonly string[] }) {
-  const longest = sizes.reduce((found, size) => (size.length > found.length ? size : found), "");
-  return <b className="idsChart-legendValue" data-size={longest}>{children}</b>;
 }

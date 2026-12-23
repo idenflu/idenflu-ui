@@ -4,10 +4,12 @@ import type * as React from "react";
 export type ChartMarkerShape = "circle" | "square" | "diamond" | "triangle";
 
 export interface ChartClassNames {
-  /** Names, colors and the values of the chosen item above the plot. */
+  /** Names and colors above the plot. */
   legend?: string;
   /** The focusable plot. */
   plot?: string;
+  /** Values of the item being read. */
+  tooltip?: string;
 }
 
 export interface ChartReferenceLine {
@@ -25,13 +27,13 @@ export interface ChartBaseProps<T>
   data: readonly T[];
   /** Property that identifies a category. Its value must be unique and is the chosen `value`. */
   categoryKey: Extract<keyof T, string>;
-  /** Full category name for the value area, screen readers and shortened axes. Defaults to the category value. */
+  /** Full category name for the tooltip, screen readers and shortened axes. Defaults to the category value. */
   formatCategory?: (row: T, index: number) => string;
   /** Short name on the axis, such as "3주". Defaults to the full name. */
   formatCategoryTick?: (row: T, index: number) => string;
-  /** Second line under the axis name, such as a date range. It always appears with the chosen item. */
+  /** Second line under the axis name, such as a date range. The tooltip always shows it. */
   formatCategoryDetail?: (row: T, index: number) => string;
-  /** Value with its unit, for the value area and screen readers. */
+  /** Value with its unit, for the tooltip and screen readers. */
   formatValue?: (value: number) => string;
   /** Short value on the axis and marks. */
   formatTick?: (value: number) => string;
@@ -40,6 +42,8 @@ export interface ChartBaseProps<T>
   /** Guide lines. The zero line and axis values stay. */
   grid?: boolean;
   referenceLine?: ChartReferenceLine;
+  /** axis shows the values of every series at the pointer or the chosen item. none keeps the highlight only. */
+  tooltip?: "axis" | "none";
   /** Category value of the chosen item, or null. */
   value?: string | null;
   defaultValue?: string | null;

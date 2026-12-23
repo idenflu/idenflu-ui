@@ -184,6 +184,65 @@ export function freePlace(places: readonly Rect[], taken: readonly Rect[]): Rect
     place.y + place.height <= other.y || other.y + other.height <= place.y)) ?? null;
 }
 
+export type ChartTooltipSide = "beside" | "below" | "above";
+
+/** Space between a tooltip and the item it leaves free, and between it and a cursor. */
+const itemGap = 8, cursorGap = 16;
+/** A finger covers more than its contact point. */
+const fingerGap = 24;
+
+/**
+ * Where a tooltip goes without covering the item it describes: beside a column, below a row and
+ * above a part of a bar. It follows the cursor and changes sides when there is no room left.
+ * Touch and a chart too narrow for either side get it above. Everything is in viewport pixels.
+ */
+export function tooltipPlace({ side, item, chart, size, view, pointer, touch = false }: {
+  side: ChartTooltipSide;
+  item: Rect;
+  chart: Rect;
+  size: { width: number; height: number };
+  /** The visible area without its margins. */
+  view: { left: number; top: number; right: number; bottom: number };
+  pointer?: { x: number; y: number };
+  touch?: boolean;
+}): { x: number; y: number } {
+  const end = item.x + item.width, middle = item.x + (item.width - size.width) / 2;
+  const stack = (first: "above" | "below", box: Rect, gap: number) => {
+    const above = box.y - gap - size.height, below = box.y + box.height + itemGap;
+    const fitsAbove = above >= view.top, fitsBelow = below + size.height <= view.bottom;
+    return (first === "above" ? fitsAbove || !fitsBelow : !fitsBelow && fitsAbove) ? above : below;
+  };
+  const after = pointer ? pointer.x + cursorGap : end + itemGap;
+  const before = (pointer ? pointer.x - cursorGap : item.x - itemGap) - size.width;
+  let x = middle, y: number;
+  if (side === "beside") {
+    const free = (left: number) => left >= end + itemGap || left + size.width <= item.x - itemGap;
+    const right = free(after) ? after : end + itemGap, left = free(before) ? before : item.x - itemGap - size.width;
+    const fits = touch ? null : right + size.width <= view.right ? right : left >= view.left ? left : null;
+    x = fits ?? middle;
+    y = fits === null ? stack("above", chart, itemGap) : (pointer ? pointer.y : chart.y + chart.height / 2) - size.height / 2;
+  } else {
+    y = touch ? stack("above", item, fingerGap) : stack(side, item, itemGap);
+    if (side === "below" && !touch) x = pointer ? (after + size.width <= view.right ? after : before) : item.x + cursorGap;
+    else if (pointer && !touch) x = pointer.x - size.width / 2;
+  }
+  const inside = (value: number, low: number, high: number) => Math.max(low, Math.min(value, high));
+  return { x: inside(x, view.left, view.right - size.width), y: inside(y, view.top, view.bottom - size.height) };
+}
+
+/** The part of a bar at a position. A part narrower than `reach` is also found that far around its middle. */
+export function partAt(position: number, parts: readonly { start: number; end: number }[], reach: number): number | null {
+  let found: number | null = null, nearest = reach / 2;
+  parts.forEach(({ start, end }, index) => {
+    if (end <= start || end - start >= reach) return;
+    const distance = Math.abs(position - (start + end) / 2);
+    if (distance < nearest) { found = index; nearest = distance; }
+  });
+  if (found !== null) return found;
+  const inside = parts.findIndex(({ start, end }) => start <= position && position < end);
+  return inside < 0 ? null : inside;
+}
+
 export const slotCount = 4;
 
 /**
