@@ -165,6 +165,8 @@ export const Chip = React.forwardRef<
           {children}
         </span>
         <button
+          // Safari focuses a clicked button only when it has a tabindex.
+          tabIndex={0}
           {...props}
           ref={ref as React.Ref<HTMLButtonElement>}
           type="button"

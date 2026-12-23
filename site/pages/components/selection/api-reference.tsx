@@ -1,6 +1,6 @@
 import { Section } from "../../../components/Section";
 import { UnpublishedNotice } from "../../../published-version-notice";
-import { ReferenceTable } from "../field-api-table";
+import { focusProps, ReferenceTable } from "../field-api-table";
 
 export function APIReference() {
   return (
@@ -53,6 +53,8 @@ export function GroupAPIReference() {
         rows={[
           ["label", "필수", "묶음 제목입니다. legend로 표시하고 aria-labelledby로 묶음의 접근 가능한 이름이 됩니다."],
           ["children", "필수", "묶을 Checkbox·Switch 또는 Radio입니다. 묶음이 선택을 정할 때 value가 없거나 앞 항목과 같은 value를 쓰는 항목은 다른 항목과 함께 선택되지 않도록 묶음 선택에서 제외합니다. 제외한 항목은 각자의 checked·defaultChecked·onChange로 동작하고 선택값에 들어가지 않으며, 묶음이 원인을 콘솔 오류로 한 번 알립니다. 설명 문구는 helperText나 항목의 description을 사용합니다."],
+          ["id", "자동 생성", "fieldset의 id입니다. 제목·도움말·오류의 id도 이 값으로 만듭니다. data-*도 fieldset에 전달합니다."],
+          ...focusProps,
           ["name", "undefined", "name을 지정하지 않은 항목에 전달할 제출 이름입니다. 항목의 name이 우선합니다. RadioGroup에서 생략하면 방향키 이동을 위해 생성한 이름을 공유하므로, 폼으로 제출할 때는 지정합니다."],
           ["required", "false", "제목 옆에 필수 표시를 추가합니다. RadioGroup은 aria-required와 Radio의 네이티브 required를 적용하고, CheckboxGroup은 현재 언어의 field.required 문구를 묶음 설명으로 연결합니다. 체크박스 묶음의 최소 선택 검증은 앱에서 error로 표시합니다."],
           ["requiredMark", "LocaleProvider의 requiredMark, 없으면 field.required 문구", "required일 때 제목 옆에 표시할 내용입니다. LocaleProvider의 requiredMark보다 우선합니다. false·null은 표시와 여백을 없애고 undefined는 공통 설정을 따릅니다. 표시를 바꾸거나 숨겨도 CheckboxGroup의 설명에는 field.required 문구가 남습니다."],

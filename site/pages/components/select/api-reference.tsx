@@ -1,7 +1,7 @@
 import { Section } from "../../../components/Section";
 import { MultiSelectTagReference } from "../../../convenience-api-reference";
 import { publicAPINote } from "../../../public-api";
-import { type Row, ReferenceTable } from "../field-api-table";
+import { type Row, focusProps, ReferenceTable } from "../field-api-table";
 
 const sharedStyles:readonly Row[]=[
   ['size / className / classNames','지원 속성','md / undefined / undefined','크기는 size로 지정합니다. className은 라벨·선택 영역·문구를 감싼 바깥 요소에, classNames는 키별 내부 요소에 기본 클래스와 함께 추가합니다.'],
@@ -21,6 +21,8 @@ export function SelectAPIReference() {return <>
       ['renderValue','undefined','선택된 옵션 하나마다 표시할 내용을 반환합니다. SearchSelect는 목록을 닫았을 때, MultiSelect는 각 선택값이나 태그에 적용합니다. 빈 값은 placeholder를, 서버에서 아직 받지 못한 값은 원래 value를 표시합니다. 두 함수 모두 null 또는 undefined를 반환하면 기본 표시를 사용합니다.'],
       ['value / defaultValue',"'' / []",'단일 선택은 문자열, 복수 선택은 배열입니다. value는 부모가 제어하고 defaultValue는 비제어 상태의 초기값입니다. 두 방식을 섞지 마세요.'],
       ['onValueChange','undefined','선택·해제·선택 지우기·전체 지우기·검색 결과 일괄 선택 후의 문자열 또는 전체 문자열 배열을 한 번 전달합니다. 검색어 입력·지우기, 한글 조합 중 Enter, 서버 검색의 대기·실패·다시 시도로는 호출하지 않습니다.'],
+      ['id','자동 생성','트리거 버튼이나 SearchSelect 검색 입력의 id입니다. 라벨·도움말·오류·옵션 목록의 id도 이 값으로 만듭니다. data-*도 같은 요소에 전달합니다.'],
+      ...focusProps,
       ['name','undefined','단일 선택은 하나의 값, 복수 선택은 같은 name의 반복 값으로 제출합니다. 선택하지 않은 복수 값은 제출 항목이 없습니다. searchMode="server"에서는 현재 결과에 없는 선택값도 제출합니다. 비활성 선택값은 화면에 남아도 제출하지 않으며, 판단 기준은 아래 ‘비활성 선택값’ 행을 확인하세요.'],
       ['placeholder',"LocaleProvider의 select.placeholder · '선택하세요'",'선택값이 없을 때 표시합니다. label을 대신하지 않습니다.'],
       ['disabled / readOnly / required','false','readOnly는 포커스와 값 제출을 유지하면서 선택 변경을 막습니다. disabled 값은 제출되지 않습니다. required는 라벨에 필수 표시를 추가하며 수정 가능한 필드에서 비활성이 아닌 선택이 하나 이상 있어야 통과합니다. 비활성 선택값만 남은 필드는 제출할 때 필수 오류와 비활성 안내를 함께 표시합니다.'],

@@ -1,6 +1,6 @@
 import { Section } from "../../../components/Section";
 import { publicAPINote } from "../../../public-api";
-import { ReferenceTable } from "../field-api-table";
+import { focusProps, ReferenceTable } from "../field-api-table";
 
 export function TreeSelectAPIReference() {
   return (
@@ -21,6 +21,8 @@ export function TreeSelectAPIReference() {
             ["value / defaultValue", "undefined / ''", "선택한 말단 항목의 value입니다. 빈 문자열은 선택 없음이며, 가지나 목록에 없는 값은 선택으로 표시하지 않습니다. value는 부모가 제어하고 defaultValue는 비제어 상태의 초기값입니다. 두 방식을 섞지 마세요."],
             ["onValueChange", "undefined", "말단 항목을 고르면 그 value를, 선택 지우기는 ''를 한 번 전달합니다. 이미 선택한 항목을 다시 고르거나 가지를 펼치고 접기, 검색어 입력·지우기, Escape로 닫기, 한글 조합 중 Enter로는 호출하지 않습니다."],
             ["defaultExpanded", "[]", "처음 열 때 펼쳐 둘 가지의 value 목록입니다. 목록을 열 때마다 현재 선택 항목의 상위 가지도 함께 펼칩니다. 탐색 중 펼친 상태는 닫았다 열어도 유지하고 form.reset()으로 처음 값을 복원합니다."],
+            ["id", "자동 생성", "트리거 버튼의 id입니다. 라벨·도움말·오류·팝업의 id도 이 값으로 만듭니다. data-*도 트리거 버튼에 전달합니다."],
+            ...focusProps,
             ["name", "undefined", "선택한 말단 항목의 value 하나만 제출합니다. 화면에 보이는 라벨이나 경로는 제출하지 않습니다."],
             ["placeholder", "LocaleProvider의 select.placeholder · '선택하세요'", "선택값이 없을 때 표시합니다. label을 대신하지 않습니다."],
             ["disabled / readOnly / required", "false", "readOnly는 포커스와 값 제출을 유지하면서 팝업을 열지 않습니다. disabled 값은 제출되지 않습니다. required는 라벨에 필수 표시를 추가하며 수정 가능한 필드에서 선택 가능한 말단 항목을 골라야 통과합니다."],

@@ -2,6 +2,7 @@ import * as React from "react";
 import { Button } from "../button/Button";
 import { Chip } from "../chip/Chip";
 import { useLocale } from "../locale/LocaleProvider";
+import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared/forwarded-props";
 import { useFocusAfterReset } from "../../shared/use-focus-after-reset";
 
 /** 결과에 적용된 조건 하나입니다. */
@@ -20,7 +21,7 @@ export interface FilterBarFilter {
   removable?: boolean;
 }
 
-export interface FilterBarProps {
+export interface FilterBarProps extends FocusWithinProps {
   /** 검색 영역(role="search")의 접근 가능한 이름입니다. */
   label: string;
   /** 검색 조건을 입력하는 필드입니다. 작업과 같은 줄에 배치하고 공간이 모자라면 다음 줄로 넘깁니다. */
@@ -124,6 +125,9 @@ export const FilterBar = React.forwardRef<HTMLFormElement, FilterBarProps>(
       clearFiltersLabel,
       id,
       className,
+      onFocus,
+      onBlur,
+      ...rest
     },
     ref
   ) {
@@ -131,6 +135,7 @@ export const FilterBar = React.forwardRef<HTMLFormElement, FilterBarProps>(
     const generatedId = React.useId();
     const baseId = id ?? generatedId;
     const filtersLabelId = `${baseId}-filters`;
+    const visit = focusWithin({ onFocus, onBlur });
     const root = React.useRef<HTMLFormElement | null>(null);
     const summary = React.useRef<HTMLDivElement | null>(null);
     const removedIndex = React.useRef(0);
@@ -199,6 +204,7 @@ export const FilterBar = React.forwardRef<HTMLFormElement, FilterBarProps>(
 
     return (
       <form
+        {...dataAttributes(rest)}
         ref={root}
         id={id}
         role="search"
@@ -210,6 +216,7 @@ export const FilterBar = React.forwardRef<HTMLFormElement, FilterBarProps>(
           event.preventDefault();
           onSubmit?.(event);
         }}
+        {...visit}
       >
         {isRendered(children) && (
           <div className="idsFilterBar-fields">{children}</div>

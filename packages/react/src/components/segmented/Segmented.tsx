@@ -1,6 +1,7 @@
 import { useControlSize } from "../../shared/control-size";
 import * as React from "react";
 import { cva } from "class-variance-authority";
+import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared/forwarded-props";
 import { type Size } from "../../shared/types";
 import { useValue } from "../../shared/use-value";
 import { useFormReset } from "../../shared/use-form-reset";
@@ -12,12 +13,17 @@ export interface SegmentedOption {
   disabled?: boolean;
 }
 
-export interface SegmentedProps {
+export interface SegmentedProps extends FocusWithinProps {
   options: readonly SegmentedOption[];
   label: string;
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
+  /**
+   * 항목을 감싼 묶음 요소의 id입니다.
+   * @defaultValue undefined
+   */
+  id?: string;
   name?: string;
   disabled?: boolean;
   size?: Size;
@@ -161,12 +167,16 @@ export const Segmented = React.forwardRef<
   value,
   defaultValue,
   onValueChange,
+  id,
   name,
   disabled,
   size: sizeProp,
   motion = true,
   motionDuration,
   className,
+  onFocus,
+  onBlur,
+  ...rest
 }, ref) {
   const size = useControlSize(sizeProp);
   const initial =
@@ -213,13 +223,16 @@ export const Segmented = React.forwardRef<
 
   return (
     <div
+      {...dataAttributes(rest)}
       ref={root}
+      id={id}
       className={segmentedClasses({ size, className })}
       style={style}
       role="group"
       aria-label={label}
       aria-disabled={disabled || undefined}
       data-size={size}
+      {...focusWithin({ onFocus, onBlur })}
     >
       {name && (
         <input type="hidden" name={name} value={current} disabled={disabled} />

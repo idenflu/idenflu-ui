@@ -1,5 +1,5 @@
 import { Section } from "../../../components/Section";
-import { ReferenceTable } from "../field-api-table";
+import { focusProps, ReferenceTable } from "../field-api-table";
 
 export function APIReference() {
   return (
@@ -18,6 +18,8 @@ export function APIReference() {
           ["value", "undefined", "외부 상태로 선택을 제어할 때 현재 선택값입니다."],
           ["defaultValue", "첫 번째 활성 옵션 값 또는 빈 문자열", "내부 상태를 사용할 때 초기 선택값입니다."],
           ["onValueChange", "undefined", "새 옵션을 선택하면 해당 value를 전달합니다."],
+          ["id", "undefined", "버튼 그룹 div의 id입니다. data-*도 같은 요소에 전달합니다."],
+          ...focusProps,
           ["name", "undefined", "폼에 제출할 숨은 입력의 이름입니다."],
           ["disabled", "false", "그룹의 모든 옵션을 비활성화하고 폼 제출에서 제외합니다."],
           ["ref", "undefined", "버튼 그룹 div를 가리킵니다."],

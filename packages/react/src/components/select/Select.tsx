@@ -3,6 +3,7 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { hasFieldError } from "../../shared/field-error";
+import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared/forwarded-props";
 import { type Size } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useValue } from "../../shared/use-value";
@@ -64,7 +65,7 @@ export interface SelectClassNames {
   error?: string;
 }
 
-interface SelectShared<Option extends SelectOption = SelectOption> {
+interface SelectShared<Option extends SelectOption = SelectOption> extends FocusWithinProps {
   options: readonly Option[];
   /** Replaces an option's content. Include its label in the non-interactive content for screen readers. */
   renderOption?: (option: Option, state: SelectOptionState) => React.ReactNode;
@@ -73,6 +74,11 @@ interface SelectShared<Option extends SelectOption = SelectOption> {
   label: string;
   /** Keep the label accessible while hiding it visually. */
   hideLabel?: boolean;
+  /**
+   * 트리거 버튼이나 SearchSelect 검색 입력의 id이며 라벨과 설명을 연결하는 기준입니다.
+   * @defaultValue 자동 생성
+   */
+  id?: string;
   name?: string;
   disabled?: boolean;
   readOnly?: boolean;
@@ -169,6 +175,7 @@ const SelectCore = ({
   renderValue,
   label,
   hideLabel = false,
+  id: idProp,
   name,
   disabled,
   readOnly,
@@ -203,12 +210,18 @@ const SelectCore = ({
   selectedOptions: knownOptions,
   buttonRef,
   inputRef,
-  ...aria
+  onFocus,
+  onBlur,
+  ...rest
 }: SelectCoreProps) => {
   const size = useInheritedControlSize(sizeProp);
   const text = useLocale().messages.select;
   const placeholder = placeholderProp ?? text.placeholder;
-  const id = React.useId();
+  const generatedId = React.useId();
+  const id = idProp ?? generatedId;
+  const triggerId = idProp ?? `${id}-trigger`;
+  const forwarded = dataAttributes(rest);
+  const visit = focusWithin({ onFocus, onBlur });
   const root = React.useRef<HTMLDivElement>(null);
   const trigger = React.useRef<HTMLButtonElement>(null);
   const search = React.useRef<HTMLInputElement>(null);
@@ -388,11 +401,11 @@ const SelectCore = ({
     : unavailableMessage;
   const invalid =
     message != null ||
-    aria["aria-invalid"] === true ||
-    aria["aria-invalid"] === "true";
+    rest["aria-invalid"] === true ||
+    rest["aria-invalid"] === "true";
   const describedBy =
     [
-      aria["aria-describedby"],
+      rest["aria-describedby"],
       helperText != null && `${id}-help`,
       message != null && `${id}-error`,
     ]
@@ -720,6 +733,7 @@ const SelectCore = ({
     clearable && !multiple ? (
       <button
         type="button"
+        tabIndex={0}
         className="idsField-action idsSelect-valueClear"
         aria-label={text.clearSelection(label)}
         hidden={!canClear}
@@ -753,6 +767,11 @@ const SelectCore = ({
       strategy={popupStrategy}
       className={`idsSelect-popup${popupClass}`}
       data-popup-strategy={popupStrategy === "fixed" ? "fixed" : undefined}
+      onMouseDown={(event) => {
+        // A pointer press keeps focus where it is, so the search keeps its text and the
+        // field does not lose focus to a message or the space around the options.
+        if (!(event.target as Element).closest("input")) event.preventDefault();
+      }}
     >
       {multiple && searchable && (
         <div className="idsField-group idsSelect-popupSearch">
@@ -778,6 +797,7 @@ const SelectCore = ({
           {query && (
             <button
               type="button"
+              tabIndex={0}
               className="idsField-action"
               aria-label={text.clearSearch}
               onClick={() => {
@@ -800,10 +820,9 @@ const SelectCore = ({
       {bulkAvailable && (
         <button
           type="button"
+          tabIndex={0}
           className="idsSelect-bulkAction"
           disabled={!bulkValues.length}
-          // A pointer press keeps focus in the search so the next query can follow.
-          onMouseDown={(event) => event.preventDefault()}
           onClick={applyBulk}
           onKeyDown={(event) => closeOnTabOut(event, !retryAvailable)}
         >
@@ -840,7 +859,6 @@ const SelectCore = ({
               role="option"
               aria-selected={isSelected}
               aria-disabled={option.disabled || undefined}
-              onMouseDown={(event) => event.preventDefault()}
               onMouseMove={() => {
                 if (!option.disabled) setActive(option.value);
               }}
@@ -901,9 +919,8 @@ const SelectCore = ({
       {retryAvailable && (
         <button
           type="button"
+          tabIndex={0}
           className="idsSelect-retry"
-          // A pointer press keeps focus in the search, which keeps its text for the retry.
-          onMouseDown={(event) => event.preventDefault()}
           onClick={retry}
           onKeyDown={(event) => closeOnTabOut(event, true)}
         >
@@ -922,7 +939,7 @@ const SelectCore = ({
         className={`idsField-label${
           classNames?.label ? ` ${classNames.label}` : ""
         }`}
-        htmlFor={`${id}-trigger`}
+        htmlFor={triggerId}
       >
         {label}
         {required && !hideLabel && <RequiredMark mark={requiredMark} />}
@@ -937,6 +954,7 @@ const SelectCore = ({
         data-size={size}
         data-multiselect={multiple ? "" : undefined}
         data-readonly={readOnly ? "" : undefined}
+        {...visit}
       >
         <NativeSelect
           name={name}
@@ -968,7 +986,8 @@ const SelectCore = ({
           >
             {prefix}
             <input
-              id={`${id}-trigger`}
+              {...forwarded}
+              id={triggerId}
               ref={search}
               className="idsField-input idsSelect-searchInput"
               role="combobox"
@@ -984,7 +1003,7 @@ const SelectCore = ({
               aria-required={(required && !readOnly) || undefined}
               aria-readonly={readOnly || undefined}
               aria-describedby={describedBy}
-              aria-invalid={invalid || aria["aria-invalid"]}
+              aria-invalid={invalid || rest["aria-invalid"]}
               disabled={disabled}
               readOnly={readOnly}
               placeholder={placeholder}
@@ -1061,6 +1080,7 @@ const SelectCore = ({
             {clearable && (
               <button
                 type="button"
+                tabIndex={0}
                 className="idsField-action idsSelect-inlineClear"
                 aria-label={text.clearAllLabel(label)}
                 disabled={!canClear}
@@ -1070,9 +1090,11 @@ const SelectCore = ({
               </button>
             )}
             <button
-              id={`${id}-trigger`}
+              {...forwarded}
+              id={triggerId}
               ref={trigger}
               type="button"
+              tabIndex={0}
               className="idsField-action idsSelect-inlineTrigger"
               role="combobox"
               aria-label={`${label}: ${
@@ -1089,7 +1111,7 @@ const SelectCore = ({
               aria-required={(required && !readOnly) || undefined}
               aria-readonly={readOnly || undefined}
               aria-describedby={describedBy}
-              aria-invalid={invalid || aria["aria-invalid"]}
+              aria-invalid={invalid || rest["aria-invalid"]}
               disabled={disabled}
               onClick={() => (open ? closeMenu() : openMenu())}
               onKeyDown={onKeyDown}
@@ -1099,9 +1121,12 @@ const SelectCore = ({
           </div>
         ) : (
           <button
-            id={`${id}-trigger`}
+            {...forwarded}
+            id={triggerId}
             ref={trigger}
             type="button"
+            // Safari focuses a clicked button, here or in the list, only when it has a tabindex.
+            tabIndex={0}
             className={`idsSelect-trigger${triggerClass}`}
             role="combobox"
             aria-label={`${label}: ${selectedLabels.join(", ") || placeholder}`}
@@ -1116,7 +1141,7 @@ const SelectCore = ({
             aria-required={(required && !readOnly) || undefined}
             aria-readonly={readOnly || undefined}
             aria-describedby={describedBy}
-            aria-invalid={invalid || aria["aria-invalid"]}
+            aria-invalid={invalid || rest["aria-invalid"]}
             disabled={disabled}
             onClick={() => (open ? closeMenu() : openMenu())}
             onKeyDown={onKeyDown}
@@ -1183,6 +1208,7 @@ const SelectCore = ({
             color="secondary"
             size={size}
             className="idsSelect-clear"
+            tabIndex={0}
             disabled={!canClear}
             onClick={clearSelection}
           >

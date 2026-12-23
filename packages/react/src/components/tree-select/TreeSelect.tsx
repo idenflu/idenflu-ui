@@ -3,6 +3,7 @@ import { cva } from "class-variance-authority";
 import { useInheritedControlSize } from "../../shared/control-size";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { hasFieldError } from "../../shared/field-error";
+import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared/forwarded-props";
 import { PopupLayer } from "../../shared/PopupLayer";
 import { RequiredMark } from "../../shared/RequiredMark";
 import type { Size } from "../../shared/types";
@@ -31,7 +32,7 @@ export interface TreeSelectNode {
   children?: readonly TreeSelectNode[];
 }
 
-export interface TreeSelectProps {
+export interface TreeSelectProps extends FocusWithinProps {
   items: readonly TreeSelectNode[];
   label: string;
   /** Keep the label accessible while hiding it visually. */
@@ -43,6 +44,11 @@ export interface TreeSelectProps {
   onValueChange?: (value: string) => void;
   /** Branches open when the list first opens. Opening the list also reveals the selected leaf. */
   defaultExpanded?: readonly string[];
+  /**
+   * 트리거 버튼의 id이며 라벨과 설명을 연결하는 기준입니다.
+   * @defaultValue 자동 생성
+   */
+  id?: string;
   name?: string;
   disabled?: boolean;
   readOnly?: boolean;
@@ -204,6 +210,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
       defaultValue = "",
       onValueChange,
       defaultExpanded = [],
+      id: idProp,
       name,
       disabled,
       readOnly,
@@ -219,13 +226,19 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
       classNames,
       "aria-describedby": ariaDescribedBy,
       "aria-invalid": ariaInvalid,
+      onFocus,
+      onBlur,
+      ...rest
     },
     ref
   ) {
     const size = useInheritedControlSize(sizeProp);
     const text = useLocale().messages.select;
     const placeholder = placeholderProp ?? text.placeholder;
-    const id = React.useId();
+    const generatedId = React.useId();
+    const id = idProp ?? generatedId;
+    const triggerId = idProp ?? `${id}-trigger`;
+    const visit = focusWithin({ onFocus, onBlur });
     const popupId = `${id}-popup`;
     const treeId = `${id}-tree`;
     const root = React.useRef<HTMLDivElement>(null);
@@ -465,7 +478,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
           className={`idsField-label${
             classNames?.label ? ` ${classNames.label}` : ""
           }`}
-          htmlFor={`${id}-trigger`}
+          htmlFor={triggerId}
         >
           {label}
           {required && !hideLabel && <RequiredMark mark={requiredMark} />}
@@ -475,7 +488,9 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
           className={rootClasses({ open, variant })}
           data-size={size}
           data-readonly={readOnly ? "" : undefined}
+          onFocus={visit.onFocus}
           onBlur={(event) => {
+            visit.onBlur?.(event);
             // Tab past the tree or any other move out of the field closes the popup.
             if (
               open &&
@@ -504,9 +519,12 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
             )}
           </NativeSelect>
           <button
-            id={`${id}-trigger`}
+            {...dataAttributes(rest)}
+            id={triggerId}
             ref={trigger}
             type="button"
+            // Safari focuses a clicked button, here or in the list, only when it has a tabindex.
+            tabIndex={0}
             className={`idsSelect-trigger${triggerClass}`}
             role="combobox"
             aria-label={`${label}: ${pathText || placeholder}`}
@@ -560,6 +578,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
           {clearable && (
             <button
               type="button"
+              tabIndex={0}
               className="idsField-action idsSelect-valueClear"
               aria-label={text.clearSelection(label)}
               hidden={!canClear}
@@ -584,7 +603,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
             }}
             onMouseDown={(event) => {
               const target = event.target as Element;
-              if (target.closest("input, button")) return;
+              if (target.closest("input")) return;
               // Within the tree the pressed item takes focus as in Tree, so closing the
               // branch around the focused item cannot drop focus to the document.
               const focused = event.currentTarget.ownerDocument.activeElement;
@@ -634,6 +653,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
               {query && (
                 <button
                   type="button"
+                  tabIndex={0}
                   className="idsField-action"
                   aria-label={text.clearSearch}
                   onClick={() => {

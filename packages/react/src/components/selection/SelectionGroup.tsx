@@ -2,6 +2,7 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { ControlSizeContext, useControlSize } from "../../shared/control-size";
 import { hasFieldError } from "../../shared/field-error";
+import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared/forwarded-props";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { useFormReset } from "../../shared/use-form-reset";
 import { useValue } from "../../shared/use-value";
@@ -26,7 +27,7 @@ export interface SelectionGroupClassNames {
   error?: string;
 }
 
-interface SelectionGroupSharedProps {
+interface SelectionGroupSharedProps extends FocusWithinProps {
   /** 묶음 제목입니다. legend로 표시하며 묶음의 접근 가능한 이름이 됩니다. */
   label: React.ReactNode;
   /**
@@ -39,6 +40,11 @@ interface SelectionGroupSharedProps {
    * @defaultValue false
    */
   hideLabel?: boolean;
+  /**
+   * fieldset의 id이며 제목과 설명을 연결하는 기준입니다.
+   * @defaultValue 자동 생성
+   */
+  id?: string;
   /**
    * name을 지정하지 않은 항목에 전달할 제출 이름입니다.
    * @defaultValue undefined
@@ -218,6 +224,7 @@ function SelectionGroupRoot({
   label,
   children,
   hideLabel = false,
+  id: idProp,
   required = false,
   requiredMark,
   disabled,
@@ -229,13 +236,17 @@ function SelectionGroupRoot({
   classNames,
   "aria-describedby": describedBy,
   "aria-invalid": ariaInvalid,
+  onFocus,
+  onBlur,
+  ...rest
 }: SelectionGroupRootProps) {
   const root = React.useRef<HTMLFieldSetElement>(null);
   React.useImperativeHandle(forwardedRef, () => root.current!, []);
   useFormReset(root, onReset);
   const size = useControlSize(sizeProp);
   const text = useLocale().messages.field;
-  const id = React.useId();
+  const generatedId = React.useId();
+  const id = idProp ?? generatedId;
   const labelId = `${id}-label`;
   const requiredId = `${id}-required`;
   const helperId = `${id}-help`;
@@ -259,7 +270,9 @@ function SelectionGroupRoot({
     <SelectionGroupContext.Provider value={group}>
       <ControlSizeContext.Provider value={size}>
         <fieldset
+          {...dataAttributes(rest)}
           ref={root}
+          id={idProp}
           className={groupClasses({ orientation, hideLabel, className })}
           role={kind === "radio" ? "radiogroup" : undefined}
           aria-labelledby={labelId}
@@ -267,6 +280,18 @@ function SelectionGroupRoot({
           aria-required={kind === "radio" && required ? true : undefined}
           aria-invalid={showError ? true : ariaInvalid}
           disabled={disabled}
+          onMouseDown={(event) => {
+            // Pressing an item's label drops focus until the click moves it to the item,
+            // which would report leaving a group that keeps the user inside.
+            const target = event.target as Element;
+            if (
+              target.closest("label") &&
+              !target.closest("a, button, input") &&
+              event.currentTarget.contains(event.currentTarget.ownerDocument.activeElement)
+            )
+              event.preventDefault();
+          }}
+          {...focusWithin({ onFocus, onBlur })}
         >
           <legend
             id={labelId}

@@ -130,6 +130,7 @@ export function InlineSelectTags({label, placeholder, options, customValues, siz
       <button
         className={className}
         type="button"
+        tabIndex={0}
         data-size={size}
         disabled={measuring}
         data-more-metric={metric}
@@ -144,6 +145,7 @@ export function InlineSelectTags({label, placeholder, options, customValues, siz
       <button
         className={className}
         type="button"
+        tabIndex={0}
         disabled={measuring || disabled}
         data-more-metric={metric}
         aria-label={name}
