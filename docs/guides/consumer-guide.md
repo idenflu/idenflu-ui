@@ -140,7 +140,7 @@ import './overrides.css'; // 앱 CSS는 항상 마지막
 
 | 변수 | 기본값 | 적용 대상 |
 | --- | --- | --- |
-| `--control-radius` | `0` | Card, Button·IconButton·ButtonGroup, TextField·TextArea·NumberField, Select 계열과 팝업, 날짜·시간 선택, Pagination, FileUpload 드롭 영역, Splitter 손잡이, Table 외곽, Tooltip, Alert·Toast, CodeBlock·Slides, Stepper 번호와 SegmentedProgress 각 구간의 모서리 |
+| `--control-radius` | `0` | Card, Button·IconButton·ButtonGroup, TextField·TextArea·NumberField, Select 계열과 팝업, 날짜·시간 선택, Pagination, FileUpload 드롭 영역, Splitter 손잡이, Table 외곽, Tooltip과 차트 툴팁, Alert·Toast, CodeBlock·Slides, Stepper 번호와 SegmentedProgress 각 구간의 모서리. 차트의 막대는 [`--chart-bar-radius`](#차트-색상과-모양)로 따로 바꿉니다. |
 | `--focus` | 라이트 `#1062D3`, 다크 `#7FABEE` | 버튼·입력·선택 컨트롤과 Tree·Table·List의 키보드 포커스 링. 오류 상태의 입력은 `--border-danger` 링을 유지합니다. |
 | `--control-base-height` | `36px` | `md` 높이. `sm`은 4px 낮고 `lg`는 4px 높습니다. 컴포넌트 루트나 상위 영역에 지정합니다. |
 | `--font-size-base` · `--line-height-base` · `--space-unit` · `--font-family-body` | `0.875rem`(14px) · `1.375rem`(22px) · `0.25rem` · Pretendard Variable | 글자 크기·행간·간격 단위·글꼴. 본문·캡션·컨트롤·제목의 글자 크기와 행간이 앞의 두 값에서 계산되므로 `:root`에 길이 단위로 지정합니다. 일부 영역만 바꿀 때는 `--font-size-body`·`--line-height-body` 같은 역할 변수를 그 영역에 지정합니다. |
@@ -413,7 +413,7 @@ Button·필드와 같이 패키지는 아래 변수를 선언하지 않고 기�
 | `--chart-bar-emphasis` | `--primary` | `BarChart`에서 강조하는 첫째 계열의 막대 |
 | `--chart-bar-muted` | 라이트 `#8495AD`, 다크 `#667791`. `bordered`이면 `--secondary` | `BarChart`에서 비교하는 계열(`tone="muted"`)의 막대 |
 | `--chart-bar-border` | `--text-muted` | `BarChart`에 `bordered`를 지정했을 때의 1px 테두리 |
-| `--chart-bar-radius` | `0` | 막대의 값 쪽 모서리와 `ProportionBar` 구간의 모서리 |
+| `--chart-bar-radius` | `0` | 막대의 값 쪽 모서리와 `ProportionBar` 구간의 모서리. `--control-radius`를 바꿔도 그대로입니다. |
 | `--chart-series-1` | `--primary` | `LineChart`·`ProportionBar`의 첫째 계열과 `Sparkline` |
 | `--chart-series-2` | 초록. 라이트 `#109D7B`, 다크 `#12B382` | 둘째 계열. `BarChart`에서는 강조하는 둘째 계열이며 셋째와 넷째도 같습니다. |
 | `--chart-series-3` | 주황. 라이트 `#D8621A`, 다크 `#E07A2C` | 셋째 계열 |
@@ -440,6 +440,17 @@ Button·필드와 같이 패키지는 아래 변수를 선언하지 않고 기�
   --chart-surface: var(--canvas);
 }
 ```
+
+차트 툴팁의 모서리는 `--control-radius`를 따르지만 막대는 따르지 않습니다. 카드나 버튼에 맞춘 8–12px을 막대에 쓰면 얇은 막대의 끝이 반원이 되어 값의 위치를 읽기 어렵습니다. 막대를 둥글게 하려면 `--chart-bar-radius`에 2–4px을 지정합니다. 앱의 공통 모서리가 4px 이하이면 두 값을 연결해 함께 바꿀 수 있습니다.
+
+```css
+:root {
+  --control-radius: 4px;
+  --chart-bar-radius: var(--control-radius);
+}
+```
+
+`:root`에서 연결한 값은 일부 영역에서만 바꾼 `--control-radius`를 따라가지 않습니다. 그 영역에는 `--chart-bar-radius`도 함께 지정합니다.
 
 서버에서 받은 색이나 사용자가 고른 색은 `BarChart`, `LineChart`, `ProportionBar`의 `colors`에 목록으로 넘깁니다. 배열 하나는 두 테마에 같이 쓰고, `{ light, dark }`는 테마마다 나눠 씁니다. 목록이 짧거나 비어 있으면 나머지 계열은 변수나 기본값을 쓰고, 다섯째 색부터는 쓰지 않습니다. `BarChart`의 비교 계열(`tone="muted"`)은 목록에서 자리를 차지하지 않습니다.
 

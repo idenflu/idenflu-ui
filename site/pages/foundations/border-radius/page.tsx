@@ -93,6 +93,7 @@ export function BorderRadiusDemos() {
           <li>입력 경계는 바깥 배경과 3:1 이상 대비되도록 영역 경계보다 선명하게 표시합니다.</li>
           <li>오류는 <code>--border-danger</code>, 키보드 포커스는 <code>--focus</code> 링으로 표시하며 오류 입력은 포커스 중에도 위험색을 유지합니다.</li>
           <li><code>--control-radius</code>로 카드와 버튼·입력·선택 컨트롤의 모서리를 함께 바꿉니다. 기본값은 {formatDefault("--control-radius")}입니다.</li>
+          <li>차트의 막대는 이 값을 따르지 않습니다. 길이를 읽기 쉽도록 <a href="#/components/charts?section=charts-style-title"><code>--chart-bar-radius</code></a>로 따로 바꾸며 기본값은 0입니다.</li>
         </ul>
       </Section>
       <Section
@@ -201,7 +202,7 @@ export function BorderRadiusDemos() {
                 <TableCell>{formatDefault("--control-radius", "light")}</TableCell>
                 <TableCell>{formatDefault("--control-radius", "dark")}</TableCell>
                 <TableCell data-cell="current">{current.radius}px</TableCell>
-                <TableCell>카드·버튼·입력·선택 컨트롤과 팝업의 모서리</TableCell>
+                <TableCell>카드·버튼·입력·선택 컨트롤과 팝업, 차트 툴팁의 모서리. 차트의 막대는 제외합니다.</TableCell>
               </TableRow>
             </TableBody>
           </Table>

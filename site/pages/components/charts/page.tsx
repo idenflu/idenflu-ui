@@ -78,6 +78,9 @@ export function ChartsPage() {
         <p>
           전체 변수와 기본값은 <a href="https://github.com/idenflu/idenflu-ui/blob/main/docs/guides/consumer-guide.md#차트-색상과-모양">소비자 가이드</a>에서 확인합니다. 색을 바꾸면 카드 배경과의 대비가 3:1 이상인지 라이트와 다크에서 확인하세요.
         </p>
+        <p>
+          막대의 모서리는 공통 값인 <code>--control-radius</code>를 따르지 않습니다. <code>--chart-bar-radius</code>에 2–4px을 지정하고, 앱의 공통 모서리가 4px 이하이면 <code>var(--control-radius)</code>로 연결합니다. 툴팁은 공통 값을 따릅니다.
+        </p>
       </Section>
       <Section
         id="charts-decisions"
