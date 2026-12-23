@@ -86,7 +86,7 @@ test('save form marks changes, keeps the draft after a failed save and asks befo
 });
 
 // #126
-test('dashboard cards, chart and table follow one period and separate zero, no data and failure', {tag:['@mobile','@theme']}, async ({page}) => {
+test('dashboard cards, chart and table follow one period and separate zero, no data and failure', {tag:['@mobile','@theme']}, async ({page, isMobile}) => {
   const example = await openExample(page, 'patterns/dashboard');
   // The period status; a Select popup can hold its own status for search results.
   const status = example.getByRole('status').filter({hasText:/^2026년/});
@@ -110,6 +110,23 @@ test('dashboard cards, chart and table follow one period and separate zero, no d
   await expect(totals).toHaveText(['198', '180', '14']);
   await expect(example.getByRole('region', {name:'2026년 11월 주별 처리 현황'})).toBeVisible();
 
+  // #193: the package chart writes both counts, and the dates of a week can always be read.
+  const chart = example.getByRole('slider', {name:/확인할 항목$/});
+  await expect(chart.locator('.idsChart-value')).toHaveText(['42', '38', '51', '44', '47', '46', '58', '52']);
+  await expect(chart).toHaveAttribute('aria-describedby', /.+/);
+  const ranges = ['11/1–11/7', '11/8–11/14', '11/15–11/21', '11/22–11/28'];
+  if (isMobile) await expect(chart.locator('.idsChart-detail')).toHaveCount(0);
+  else await expect(chart.locator('.idsChart-detail')).toHaveText(ranges);
+  await chart.press('Home');
+  await expect(chart).toHaveAttribute('aria-valuetext', '1주, 11/1–11/7, 접수 42건, 처리 완료 38건');
+  await expect(example.locator('.idsChart-legend')).toContainText(ranges[0]);
+
+  // The week chosen in November is not chosen in another period.
+  await choose('2026년 10월');
+  await expect(status).toHaveText('2026년 10월 지표를 표시합니다.');
+  await expect(chart).toHaveAttribute('aria-valuetext', /^마지막 항목 4주, 10\/22–10\/28/);
+  await expect(chart.locator('.idsChart-band')).toHaveCount(0);
+
   // A counted period with no requests shows 0 and no rate.
   await choose('2026년 9월');
   await expect(status).toHaveText('2026년 9월 지표를 표시합니다.');
@@ -117,6 +134,7 @@ test('dashboard cards, chart and table follow one period and separate zero, no d
   await expect(cards.nth(2)).toContainText('계산 안 함');
   await expect(example).toContainText('모든 값이 0건입니다');
   await expect(totals).toHaveText(['0', '0', '0']);
+  await expect(chart.locator('.idsChart-value')).toHaveText(Array(8).fill('0'));
 
   // A period without records is not shown as zeros.
   await choose('2026년 8월');
@@ -124,6 +142,7 @@ test('dashboard cards, chart and table follow one period and separate zero, no d
   await expect(example.getByText('집계된 데이터가 없습니다', {exact:true})).toBeVisible();
   await expect(cards).toHaveCount(0);
   await expect(example.locator('table')).toHaveCount(0);
+  await expect(chart).toHaveCount(0);
 
   // A failure clears the figures and retrying asks for the same period again.
   await choose('2026년 10월');

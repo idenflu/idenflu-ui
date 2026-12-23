@@ -1,6 +1,6 @@
 import * as React from "react";
 import {
-  Alert, AlertDescription, AlertTitle, Box, Button, Caption, Card, CardLabel, Grid, Heading, Select, Skeleton,
+  Alert, AlertDescription, AlertTitle, BarChart, Box, Button, Card, CardLabel, Grid, Heading, Select, Skeleton,
   Table, TableBody, TableCell, TableContainer, TableFooter, TableHeader, TableHeaderCell, TableRow,
 } from "@idenflu/idf-ui-react";
 
@@ -94,37 +94,7 @@ function MetricCard({ label, value, comparison }: { label: string; value: string
   );
 }
 
-/** Weekly columns. The summary and the table below carry the same numbers in text. */
-function WeeklyChart({ rows, summaryId }: { rows: readonly WeekRow[]; summaryId: string }) {
-  const max = Math.max(1, ...rows.map((row) => Math.max(row.received, row.completed)));
-  const bar = (value: number) => `${(value / max) * 100}%`;
-  return (
-    <Box display="grid" gap="var(--space-03)" minWidth={0}>
-      <Box as="ul" display="flex" flexWrap="wrap" gap="var(--space-02) var(--space-04)" margin={0} padding={0} style={{ listStyle: "none" }}>
-        {/* Received is an outline and completed a solid fill, so the series differ without color. */}
-        <Box as="li" display="flex" alignItems="center" gap="var(--space-02)">
-          <span aria-hidden="true" style={{ width: 12, height: 12, boxSizing: "border-box", border: "2px solid var(--text-muted)", borderRadius: 2 }} />접수
-        </Box>
-        <Box as="li" display="flex" alignItems="center" gap="var(--space-02)">
-          <span aria-hidden="true" style={{ width: 12, height: 12, background: "var(--info)", borderRadius: 2 }} />처리 완료
-        </Box>
-      </Box>
-      <div aria-hidden="true" style={{ display: "grid", gridTemplateColumns: `repeat(${rows.length}, minmax(0, 1fr))`, gap: "var(--space-03)" }}>
-        {rows.map((row) => (
-          <div key={row.week} title={`${row.week}: 접수 ${count(row.received)}, 처리 완료 ${count(row.completed)}`} style={{ display: "grid", gap: "var(--space-02)", minWidth: 0 }}>
-            <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 2, height: 140, borderBottom: "1px solid var(--border)" }}>
-              <div style={{ width: "min(16px, 40%)", height: bar(row.received), boxSizing: "border-box", border: row.received ? "2px solid var(--text-muted)" : 0, borderBottom: 0, borderRadius: "4px 4px 0 0" }} />
-              <div style={{ width: "min(16px, 40%)", height: bar(row.completed), background: "var(--info)", borderRadius: "4px 4px 0 0" }} />
-            </div>
-            <Caption align="center">{row.week}</Caption>
-          </div>
-        ))}
-      </div>
-      <p id={summaryId} style={{ margin: 0 }}>{chartSummary(rows)}</p>
-    </Box>
-  );
-}
-
+/** The reading of the chart in words. The table below carries every number. */
 function chartSummary(rows: readonly WeekRow[]) {
   const busiest = rows.reduce((top, row) => (row.received > top.received ? row : top), rows[0]);
   const first = rows[0], last = rows[rows.length - 1];
@@ -230,7 +200,23 @@ export function DashboardDemo() {
 
             <Box as="section" aria-labelledby={`${summaryId}-chart`} display="grid" gap="var(--space-03)" minWidth={0}>
               <Heading as="h3" size="sm" id={`${summaryId}-chart`}>주별 접수와 처리 완료</Heading>
-              <WeeklyChart rows={metrics.current} summaryId={summaryId} />
+              {/* Date ranges are unique across periods, so a chosen week never carries over. */}
+              <BarChart
+                label="주별 접수와 처리 완료"
+                aria-describedby={summaryId}
+                data={metrics.current}
+                categoryKey="range"
+                formatCategory={(row) => row.week}
+                formatCategoryDetail={(row) => row.range}
+                formatValue={count}
+                series={[
+                  { key: "received", label: "접수", tone: "muted" },
+                  { key: "completed", label: "처리 완료" },
+                ]}
+                // Numbers get an edge in the color behind the chart: here the page, not a card.
+                style={{ "--chart-surface": "var(--canvas)" } as React.CSSProperties}
+              />
+              <p id={summaryId} style={{ margin: 0 }}>{chartSummary(metrics.current)}</p>
             </Box>
 
             <TableContainer label={`${current.label} 주별 처리 현황`} aria-describedby={summaryId}>
