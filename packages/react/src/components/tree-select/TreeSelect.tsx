@@ -542,7 +542,9 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
                   </span>
                 </span>
               ) : (
-                <span className="idsSelect-valueText">{placeholder}</span>
+                <span className="idsSelect-valueText" data-placeholder="">
+                  {placeholder}
+                </span>
               )}
             </span>
             <KeyboardArrowDownIcon className="idsSelect-chevron" />

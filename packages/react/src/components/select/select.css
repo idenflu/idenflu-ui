@@ -87,7 +87,8 @@
       visibility: hidden;
     }
 
-    & .idsSelect-searchInput::placeholder {
+    & .idsSelect-searchInput::placeholder,
+    & .idsSelect-valueText[data-placeholder] {
       color: var(--text-disabled);
     }
 
@@ -170,6 +171,11 @@
       outline-offset: -2px;
     }
   }
+}
+
+/* 값이 없을 때는 다른 입력의 placeholder와 같은 색으로 선택한 값과 구분한다. */
+.idsSelect-trigger:enabled .idsSelect-valueText[data-placeholder] {
+  color: var(--text-muted);
 }
 
 .idsSelect-inlineControl {

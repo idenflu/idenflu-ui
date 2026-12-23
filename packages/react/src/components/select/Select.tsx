@@ -343,8 +343,9 @@ const SelectCore = ({
           unresolved?.has(option.value) ? null : renderValue(option)
         )
       : undefined;
+  // Null while nothing is selected, so the field shows its placeholder in the muted color.
   const renderDisplayValue = () => {
-    if (!selectedOptions.length) return placeholder;
+    if (!selectedOptions.length) return null;
     const labels = customValues
       ? shownOptions.map((option, index) => (
           <React.Fragment key={option.value}>
@@ -353,7 +354,7 @@ const SelectCore = ({
           </React.Fragment>
         ))
       : (summarized ? selectedLabels.slice(0, labelLimit) : selectedLabels).join(", ");
-    if (!summarized) return labels || placeholder;
+    if (!summarized) return labels || null;
     return (
       <span className="idsSelect-valueSummary">
         <span className="idsSelect-summaryLabels">{labels}</span>
@@ -363,6 +364,7 @@ const SelectCore = ({
       </span>
     );
   };
+  const displayValue = renderDisplayValue();
   const validSelected = selectedOptions
     .filter((option) => option.value !== "" && !option.disabled)
     .map((option) => option.value);
@@ -1114,8 +1116,11 @@ const SelectCore = ({
                   {selectedOptions[0].icon}
                 </span>
               )}
-              <span className="idsSelect-valueText">
-                {renderDisplayValue()}
+              <span
+                className="idsSelect-valueText"
+                data-placeholder={displayValue == null ? "" : undefined}
+              >
+                {displayValue ?? placeholder}
               </span>
             </span>
             <KeyboardArrowDownIcon className="idsSelect-chevron" />
