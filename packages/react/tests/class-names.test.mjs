@@ -111,6 +111,8 @@ for (const { name, Component, props, trigger } of selects) {
       assertClasses(error, ['idsField-helper', 'idsField-error', 'custom-error'], 'error');
       const popup = f.node.querySelector('.idsSelect-popup:not(.idsSelect-valuesPopup)');
       assertClasses(popup, ['idsSelect-popup', 'custom-popup'], 'popup');
+      // Options exist only while the list is open.
+      await act(async () => ref.current.click());
       const items = [...f.node.querySelectorAll('[role="option"]')];
       assert.equal(items.length, options.length);
       for (const item of items) assertClasses(item, ['idsSelect-option', 'custom-option'], 'option');
@@ -190,13 +192,13 @@ for (const [name, Component] of [['Checkbox', Checkbox], ['Radio', Radio], ['Swi
 test('server markup applies the same classes before hydration', () => {
   const markup = renderToStaticMarkup(h(React.Fragment, null,
     h(TextField, { label: '이름', className: 'app-field', classNames: { input: 'custom-input' } }),
-    h(Select, { label: '팀', options, className: 'app-select', classNames: { trigger: 'custom-trigger', option: 'custom-option' } }),
+    h(Select, { label: '팀', options, className: 'app-select', classNames: { trigger: 'custom-trigger', popup: 'custom-popup' } }),
   ));
   assert.match(markup, /class="idsField-root app-field"/);
   assert.match(markup, /class="idsField-input custom-input"/);
   assert.match(markup, /class="idsSelect-field app-select"/);
   assert.match(markup, /class="idsSelect-trigger custom-trigger"/);
-  assert.match(markup, /class="idsSelect-option custom-option"/);
+  assert.match(markup, /class="idsSelect-popup custom-popup"/);
 });
 
 test('classNames accepts only the documented keys for each component', () => {

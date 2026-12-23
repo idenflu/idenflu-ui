@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { React, C, h, renderToStaticMarkup } = require('./fixtures/package-style-cases.cjs');
+const { mountPackage } = require('./fixtures/mount-package.cjs');
 
 // #44: an app restyles the package with public CSS variables loaded after styles.css.
 // Only the public stylesheet and the app CSS below are loaded. The app CSS uses no
@@ -266,10 +267,9 @@ test('classNames.trigger limits Select tokens to that box and keeps error, disab
     expect(await paint(select), `${theme} trigger rest`).toMatchObject({radius:'13px', background:rgb.pinkBg, border:rgb.pink});
     await keyboardFocus(page, select);
     expect(ringColor((await paint(select)).shadow), `${theme} trigger focus`).toBe(rgb.pink);
-    // Select without size keeps the md padding on the trigger, search input and options.
+    // Select without size keeps the md padding on the trigger, search input and, below, options.
     const padding = locator => locator.evaluate(node => getComputedStyle(node).padding);
     expect(await padding(select), `${theme} trigger padding`).toBe('0px 12px');
-    expect(await padding(select.locator('xpath=ancestor::div[contains(@class,"idsSelect-root")]').locator('.idsSelect-option').first()), `${theme} option padding`).toBe('8px 12px');
     // The popup and label sit outside the trigger and keep the global values.
     const field = select.locator('xpath=ancestor::div[contains(@class,"idsSelect-field")]');
     expect(await paint(field.locator('.idsSelect-popup')), `${theme} popup`).toMatchObject({radius:'4px', background:tokens['surface-raised']});
@@ -297,6 +297,16 @@ test('classNames.trigger limits Select tokens to that box and keeps error, disab
     await keyboardFocus(page, scope(page, 'individual').getByRole('combobox', {name:'담당 검색', exact:true}));
     expect(ringColor((await paint(search)).afterShadow), `${theme} search focus`).toBe(rgb.pink);
     await page.keyboard.press('Escape');
+  }
+
+  // Options exist only while the list is open, which needs a running component.
+  await mountPackage(page, `export default () =>
+    <ui.Select label="담당" options={[{value:'design', label:'디자인'}]} classNames={{trigger:'customTrigger'}} />`);
+  await addAppCSS(page);
+  await page.getByRole('combobox').click();
+  for (const theme of ['light', 'dark']) {
+    await setTheme(page, theme);
+    await expect(page.locator('.idsSelect-option'), `${theme} option padding`).toHaveCSS('padding', '8px 12px');
   }
 });
 

@@ -822,7 +822,8 @@ const SelectCore = ({
         aria-multiselectable={multiple || undefined}
         aria-busy={status === "loading" || undefined}
       >
-        {visible.map((option, index) => {
+        {/* A closed list keeps only its element, so aria-controls resolves without any options. */}
+        {open && visible.map((option, index) => {
           const isSelected = selectedSet.has(option.value);
           const isActive = activeValue === option.value;
           const content = renderOption?.(option, {
@@ -947,8 +948,8 @@ const SelectCore = ({
           onInvalid={() => setAttempted(true)}
         >
           {!multiple && <option value="">{placeholder}</option>}
-          {/* Server results come and go, so the form keeps the selection itself. */}
-          {(server ? selectedOptions : options)
+          {/* The form needs only the selection, not every option it was chosen from. */}
+          {selectedOptions
             .filter((option) => option.value !== "")
             .map((option) => (
               <option

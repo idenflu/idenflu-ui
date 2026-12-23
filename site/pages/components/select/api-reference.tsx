@@ -16,7 +16,7 @@ export function SelectAPIReference() {return <>
     <p className="site-caption">{publicAPINote}</p>
     <ReferenceTable label="Select 공통 속성" contracts={['Select','SearchSelect','MultiSelect']} rows={[
       ['label / hideLabel','필수 / false','label은 숨겨도 접근 가능한 이름으로 유지합니다. hideLabel은 화면의 라벨과 라벨 여백을 제거합니다.'],
-      ['options','필수','고유하고 안정적인 value를 가진 옵션 목록입니다. 옵션의 세부 구조는 다음 표를 확인하세요.'],
+      ['options','필수','고유하고 안정적인 value를 가진 옵션 목록입니다. 목록을 열었을 때만 옵션을 렌더링하므로 테스트에서는 목록을 연 뒤 옵션을 찾습니다. 옵션의 세부 구조는 다음 표를 확인하세요.'],
       ['renderOption','undefined','목록의 아이콘, 이름과 설명을 바꿉니다. 첫 인자는 옵션, 두 번째 인자는 선택 여부(selected), 현재 탐색 위치(active), 비활성 여부(disabled)입니다. 체크 표시와 조작은 그대로입니다. 반환한 내용이 항목의 접근 가능한 이름이 되므로 label과 필요한 설명을 포함하세요.'],
       ['renderValue','undefined','선택된 옵션 하나마다 표시할 내용을 반환합니다. SearchSelect는 목록을 닫았을 때, MultiSelect는 각 선택값이나 태그에 적용합니다. 빈 값은 placeholder를, 서버에서 아직 받지 못한 값은 원래 value를 표시합니다. 두 함수 모두 null 또는 undefined를 반환하면 기본 표시를 사용합니다.'],
       ['value / defaultValue',"'' / []",'단일 선택은 문자열, 복수 선택은 배열입니다. value는 부모가 제어하고 defaultValue는 비제어 상태의 초기값입니다. 두 방식을 섞지 마세요.'],

@@ -6,14 +6,15 @@ const labels=['전체','SI 구축','솔루션 납품'];
 async function openSelect(page,wrapperStyle) {
   await page.goto(url);
   const trigger=page.locator('.idsSelect-root:not([data-multiselect]):not(.idsSelect-search) > .idsSelect-trigger').first();
-  await trigger.evaluate((node,[labels,style])=>{
-    const root=node.closest('.idsSelect-root');
-    root.parentElement.setAttribute('style',style);
-    root.querySelectorAll('.idsSelect-optionLabel').forEach((label,index)=>{ label.textContent=labels[index%labels.length]; });
-  },[labels,wrapperStyle]);
+  await trigger.evaluate((node,style)=>node.closest('.idsSelect-root').parentElement.setAttribute('style',style),wrapperStyle);
   await trigger.click();
   const popup=trigger.locator('..').locator('.idsSelect-popup');
   await expect(popup).toBeVisible();
+  // Options exist only while the list is open. The popup follows its new width in the next frames.
+  await popup.evaluate(async(node,labels)=>{
+    node.querySelectorAll('.idsSelect-optionLabel').forEach((label,index)=>{ label.textContent=labels[index%labels.length]; });
+    for(let frame=0;frame<2;frame++) await new Promise(resolve=>requestAnimationFrame(resolve));
+  },labels);
   return {trigger,popup};
 }
 
@@ -60,5 +61,6 @@ test('a widened list near the viewport edge stays visible and keyboard selectabl
   await trigger.press('ArrowDown');
   await trigger.press('Enter');
   await expect(popup).toBeHidden();
+  await trigger.click();
   await expect(popup.locator('.idsSelect-option').nth(1)).toHaveAttribute('aria-selected','true');
 });

@@ -40,8 +40,11 @@ test('Select keeps round people and square product icons', {tag:['@theme']}, asy
   await page.goto('/index.html#/components/select');
   const people = page.locator('.idsSelect-option .idsAvatar-root').filter({hasText:/^\S$/});
   const products = page.locator('.idsSelect-option .idsAvatar-root:has(.idsIcon-root)');
+  // Options exist only while each list is open.
+  await page.getByRole('combobox', {name:'담당자 검색', exact:true}).click();
   await expect(people.first()).toBeAttached();
-  await expect(products).toHaveCount(3);
   for (const avatar of await people.all()) await expect(avatar).toHaveCSS('border-top-left-radius', '50%');
+  await page.getByRole('combobox', {name:/^주문 상품:/}).click();
+  await expect(products).toHaveCount(3);
   for (const avatar of await products.all()) await expect(avatar).toHaveCSS('border-top-left-radius', '0px');
 });
