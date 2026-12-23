@@ -37,6 +37,7 @@ export function APIReference() {
         rows={[
           ...dataProps,
           ["series", "필수", "표시할 계열입니다. 색은 네 개까지 구분합니다. 아래 BarChartSeries를 확인하세요."],
+          ["colors", "undefined", "강조 계열에 순서대로 쓸 색 목록입니다. 배열 하나는 라이트와 다크에 같이 쓰고, { light, dark }는 테마마다 나눠 씁니다. 계열의 color → colors → CSS 변수 → 기본 색 순으로 적용합니다. 넷째 색까지 쓰며, muted 계열은 자리를 차지하지 않습니다. 카드 배경과 3:1 이상 차이 나는 색을 지정하세요."],
           ["orientation", "vertical", "horizontal이면 긴 항목명과 순위를 가로 막대로 비교합니다."],
           ["stacked", "false", "합하면 전체가 되는 계열을 쌓습니다. 구간 사이는 1px 띄웁니다."],
           ["bordered", "false", "막대에 1px 테두리를 그리고 비교 계열을 연회색으로 채웁니다."],
@@ -64,6 +65,7 @@ export function APIReference() {
         rows={[
           ...dataProps,
           ["series", "필수", "표시할 계열입니다. 색과 마커는 네 개까지 구분합니다. 아래 LineChartSeries를 확인하세요."],
+          ["colors", "undefined", "계열에 순서대로 쓸 색 목록입니다. 배열 하나는 라이트와 다크에 같이 쓰고, { light, dark }는 테마마다 나눠 씁니다. 계열의 color → colors → CSS 변수 → 기본 색 순으로 적용합니다. 넷째 색까지 쓰며, marker를 지정한 계열은 그 모양의 자리에 있는 색을 씁니다(diamond는 셋째). 카드 배경과 3:1 이상 차이 나는 색을 지정하세요."],
           ["domain", "zero", "값 축의 범위입니다. auto는 값에 맞춰 좁히고 [80, 100]처럼 직접 지정할 수 있습니다. 직접 지정한 범위를 벗어난 값이 있으면 그 값까지 넓힙니다."],
           ["area", "false", "계열이 하나일 때 0부터 채웁니다. 축이 0을 포함하지 않으면 채우지 않습니다."],
           ["emphasizedKey", "undefined", "굵게 그리고 모든 마커를 표시할 계열의 key입니다. 색은 바꾸지 않습니다."],
@@ -105,6 +107,7 @@ export function APIReference() {
         rows={[
           ["label", "필수", "막대의 접근 가능한 이름입니다. 스크린 리더는 이름 뒤에 항목별 값과 비중을 읽습니다."],
           ["items", "필수", "합하면 전체가 되는 항목입니다. 합계가 0이거나 음수·NaN이 있으면 막대 대신 이유를 표시합니다."],
+          ["colors", "undefined", "항목에 순서대로 쓸 색 목록입니다. 형식과 적용 순서는 LineChart와 같습니다. 옆의 목록에 놓은 ChartMarker에는 전달되지 않으므로 같은 색을 color로 지정하세요."],
           ["size", "10", "막대의 높이(px)입니다."],
           ["markers", "auto", "auto는 비중이 6% 이상인 구간 아래에 기호를 표시합니다. none은 숨깁니다."],
           ["tooltip", "item", "item은 포인터를 올리거나 누른 구간의 이름, 값과 비중을 막대 위에 띄웁니다. none은 띄우지 않습니다."],
@@ -129,7 +132,7 @@ export function APIReference() {
         contracts="ChartMarker"
         rows={[
           ["marker", "필수", "목록이나 표에서 계열 이름 옆에 놓을 기호입니다. 장식으로만 표시하므로 이름을 글로 적으세요."],
-          ["color", "마커에 맞는 계열색", "기호의 색입니다. 계열에 color를 지정했다면 같은 값을 전달합니다."],
+          ["color", "마커에 맞는 계열색", "기호의 색입니다. 계열의 color나 차트의 colors를 지정했다면 같은 색을 전달합니다."],
           ["ref", "undefined", "svg를 가리킵니다."],
         ]}
       />

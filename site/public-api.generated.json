@@ -2382,6 +2382,10 @@
         "type": "ChartClassNames | undefined",
         "optional": true
       },
+      "colors": {
+        "type": "ChartColors | undefined",
+        "optional": true
+      },
       "data": {
         "type": "readonly T[]",
         "optional": false
@@ -2500,6 +2504,10 @@
       },
       "classNames": {
         "type": "ChartClassNames | undefined",
+        "optional": true
+      },
+      "colors": {
+        "type": "ChartColors | undefined",
         "optional": true
       },
       "data": {
@@ -2646,6 +2654,10 @@
     "ProportionBar": {
       "classNames": {
         "type": "Pick<ChartClassNames, \"plot\" | \"tooltip\"> | undefined",
+        "optional": true
+      },
+      "colors": {
+        "type": "ChartColors | undefined",
         "optional": true
       },
       "formatValue": {

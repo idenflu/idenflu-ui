@@ -466,6 +466,21 @@ test('variables of an area reach only its charts, and a series color comes first
   expect((await shape('default')).grid).not.toBe('rgba(0, 0, 0, 0)');
 });
 
+test('colors of a chart follow the theme and match the markers beside it', {tag:'@theme'}, async ({page}) => {
+  await openCharts(page);
+  const card = kind => page.locator(`#charts-colors [data-chart-colors="${kind}"]`);
+  const strokes = async () => Object.values(await seriesStyle(card('theme'))).map(style => style.stroke);
+  const theme = value => page.locator('html').evaluate((node, name) => { node.dataset.theme = name; }, value);
+  await theme('light');
+  expect(await strokes()).toEqual(['rgb(3, 153, 140)', 'rgb(134, 45, 88)', 'rgb(207, 116, 30)', 'rgb(157, 117, 237)']);
+  await theme('dark');
+  expect(await strokes()).toEqual(['rgb(60, 196, 201)', 'rgb(215, 63, 107)', 'rgb(231, 171, 72)', 'rgb(125, 139, 240)']);
+  const paint = selector => card('list').locator(selector).evaluateAll(nodes => nodes.map(node => getComputedStyle(node).fill));
+  const segments = await paint('.idsProportionBar-segment');
+  expect(segments.slice(0, 2)).toEqual(['rgb(30, 148, 121)', 'rgb(242, 87, 156)']);
+  expect(await paint('li .idsChart-marker')).toEqual(segments);
+});
+
 test('playground options change the chart and the copied code together', async ({page}) => {
   await openCharts(page);
   const section = page.locator('#bar-chart-playground');

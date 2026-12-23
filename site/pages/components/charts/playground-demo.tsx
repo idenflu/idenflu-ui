@@ -18,6 +18,15 @@ const changed = <Value,>(value: Value, initial: Value) => (value === initial ? u
 const teal = "#0d8a80";
 /** Teal is close to the green of the second series, so charts with four series show this one. */
 const slate = "#607890";
+/** Two colors leave the third and fourth series to the defaults. */
+const colorList = ["#1e9479", "#f2579c"];
+const colorOptions = {
+  default: undefined,
+  list: colorList,
+  theme: { light: ["#03998c", "#862d58", "#cf741e", "#9d75ed"], dark: ["#3cc4c9", "#d73f6b", "#e7ab48", "#7d8bf0"] },
+} as const;
+type ColorOption = keyof typeof colorOptions;
+const colorsControl = { name: "colors" as const, options: [{ value: "default", label: "기본" }, { value: "list", label: "색 2개" }, { value: "theme", label: "테마별 색" }] };
 
 /* BarChart */
 
@@ -32,6 +41,7 @@ type BarChartValues = {
   orientation: "vertical" | "horizontal";
   stacked: boolean;
   bordered: boolean;
+  colors: ColorOption;
   color: "default" | "custom";
   maxBarSize: string;
   radius: string;
@@ -49,6 +59,7 @@ export const barChartPlaygroundDefaults: BarChartValues = {
   orientation: "vertical",
   stacked: false,
   bordered: false,
+  colors: "default",
   color: "default",
   maxBarSize: "auto",
   radius: "0",
@@ -66,6 +77,7 @@ export const barChartPlaygroundControls: readonly PlaygroundControl<BarChartValu
   { name: "orientation", options: [{ value: "vertical" }, { value: "horizontal" }] },
   { name: "stacked" },
   { name: "bordered" },
+  colorsControl,
   { name: "color", label: "처리 완료의 color", options: [{ value: "default", label: "기본" }, { value: "custom", label: teal }] },
   { name: "maxBarSize", label: "maxBarSize (px)", options: [{ value: "auto" }, { value: "12" }, { value: "24" }, { value: "56" }] },
   { name: "radius", label: "--chart-bar-radius", options: [{ value: "0" }, { value: "2px" }, { value: "4px" }] },
@@ -91,6 +103,7 @@ function barChartProps(values: BarChartValues) {
     orientation: changed(values.orientation, "vertical"),
     stacked: values.stacked || undefined,
     bordered: values.bordered || undefined,
+    colors: colorOptions[values.colors],
     series,
     maxBarSize: number("maxBarSize"),
     valueLabels: changed(values.valueLabels, "auto"),
@@ -184,6 +197,7 @@ type LineChartValues = {
   markers: "auto" | "all" | "none";
   legend: "auto" | "top" | "none";
   tooltip: "axis" | "none";
+  colors: ColorOption;
   color: "default" | "custom";
   marker: "auto" | "circle" | "square" | "diamond" | "triangle";
   dash: "auto" | "solid" | "dashed" | "dotted" | "dash-dot";
@@ -201,6 +215,7 @@ export const lineChartPlaygroundDefaults: LineChartValues = {
   markers: "auto",
   legend: "auto",
   tooltip: "axis",
+  colors: "default",
   color: "default",
   marker: "auto",
   dash: "auto",
@@ -222,6 +237,7 @@ export const lineChartPlaygroundControls: readonly PlaygroundControl<LineChartVa
   { name: "markers", options: [{ value: "auto" }, { value: "all" }, { value: "none" }] },
   { name: "legend", options: [{ value: "auto" }, { value: "top" }, { value: "none" }] },
   { name: "tooltip", options: [{ value: "axis" }, { value: "none" }] },
+  colorsControl,
   { name: "color", label: "홈페이지의 color", options: [{ value: "default", label: "기본" }, { value: "custom", label: slate }] },
   { name: "marker", label: "홈페이지의 marker", options: [{ value: "auto" }, { value: "circle" }, { value: "square" }, { value: "diamond" }, { value: "triangle" }] },
   { name: "dash", label: "홈페이지의 dash", options: [{ value: "auto" }, { value: "solid" }, { value: "dashed" }, { value: "dotted" }, { value: "dash-dot" }] },
@@ -240,6 +256,7 @@ function lineChartProps(values: LineChartValues) {
     dash: values.dash === "auto" ? undefined : values.dash,
   }));
   return {
+    colors: colorOptions[values.colors],
     series,
     domain: domains[values.domain],
     area: values.area || undefined,
@@ -366,7 +383,7 @@ export function sparklinePlaygroundCode(values: SparklineValues) {
 
 /* ProportionBar */
 
-type ProportionBarValues = { size: string; markers: "auto" | "none"; tooltip: "item" | "none"; color: "default" | "custom"; radius: string };
+type ProportionBarValues = { size: string; markers: "auto" | "none"; tooltip: "item" | "none"; colors: "default" | "list"; color: "default" | "custom"; radius: string };
 const shares: readonly ProportionBarItem[] = [
   { id: "web", label: "홈페이지", value: 91, marker: "circle" },
   { id: "phone", label: "전화", value: 52, marker: "square" },
@@ -374,11 +391,12 @@ const shares: readonly ProportionBarItem[] = [
   { id: "visit", label: "방문", value: 18, marker: "triangle" },
 ];
 
-export const proportionBarPlaygroundDefaults: ProportionBarValues = { size: "10", markers: "auto", tooltip: "item", color: "default", radius: "0" };
+export const proportionBarPlaygroundDefaults: ProportionBarValues = { size: "10", markers: "auto", tooltip: "item", colors: "default", color: "default", radius: "0" };
 export const proportionBarPlaygroundControls: readonly PlaygroundControl<ProportionBarValues>[] = [
   { name: "size", label: "size (px)", options: [{ value: "6" }, { value: "10" }, { value: "20" }] },
   { name: "markers", options: [{ value: "auto" }, { value: "none" }] },
   { name: "tooltip", options: [{ value: "item" }, { value: "none" }] },
+  { name: "colors", options: [{ value: "default", label: "기본" }, { value: "list", label: "색 2개" }] },
   { name: "color", label: "홈페이지의 color", options: [{ value: "default", label: "기본" }, { value: "custom", label: slate }] },
   { name: "radius", label: "--chart-bar-radius", options: [{ value: "0" }, { value: "2px" }, { value: "4px" }] },
 ];
@@ -393,20 +411,21 @@ const proportionBarProps = (values: ProportionBarValues) => ({
 const proportionStyle = (values: ProportionBarValues) => styleOf("--chart-bar-radius", changed(values.radius, "0"));
 
 export function ProportionBarPlaygroundExample({ values }: { values: ProportionBarValues }) {
-  const items = proportionItems(values);
+  const items = proportionItems(values), colors = colorOptions[values.colors];
   return (
     <Box display="grid" gap="var(--space-03)" width="100%">
       <ProportionBar
         label="11월 채널별 접수 비중"
         items={items}
         formatValue={count}
+        colors={colors}
         {...proportionBarProps(values)}
         style={proportionStyle(values) as CSSProperties}
       />
       <Box as="ul" display="flex" flexWrap="wrap" gap="var(--space-02) var(--space-04)" margin={0} padding={0} style={{ listStyle: "none" }}>
-        {items.map((item) => (
+        {items.map((item, index) => (
           <li key={item.id}>
-            <ChartMarker marker={item.marker ?? "circle"} color={item.color} /> {item.label} {item.value}건
+            <ChartMarker marker={item.marker ?? "circle"} color={item.color ?? colors?.[index]} /> {item.label} {item.value}건
           </li>
         ))}
       </Box>
@@ -415,13 +434,14 @@ export function ProportionBarPlaygroundExample({ values }: { values: ProportionB
 }
 
 export function proportionBarPlaygroundCode(values: ProportionBarValues) {
-  const style = proportionStyle(values);
+  const style = proportionStyle(values), colors = colorOptions[values.colors];
   return [
     ...reactImport(style),
     "import { Box, ChartMarker, ProportionBar, type ProportionBarItem } from '@idenflu/idf-ui-react';",
     styles,
     "",
     `const channels: readonly ProportionBarItem[] = ${literal(proportionItems(values))};`,
+    ...(colors ? ["// 차트 밖의 기호에도 같은 색을 넘깁니다.", `const colors = ${literal(colors)};`] : []),
     "",
     "export function ProportionBarExample() {",
     "  return (",
@@ -430,13 +450,14 @@ export function proportionBarPlaygroundCode(values: ProportionBarValues) {
     '        label="11월 채널별 접수 비중"',
     "        items={channels}",
     "        formatValue={(value) => `${value}건`}",
+    ...(colors ? ["        colors={colors}"] : []),
     ...attributeLines(proportionBarProps(values), "        "),
     ...styleLines(style, "        "),
     "      />",
     "      <Box as=\"ul\" display=\"flex\" flexWrap=\"wrap\" gap=\"var(--space-02) var(--space-04)\" margin={0} padding={0} style={{ listStyle: \"none\" }}>",
-    "        {channels.map((item) => (",
+    `        {channels.map((item${colors ? ", index" : ""}) => (`,
     "          <li key={item.id}>",
-    "            <ChartMarker marker={item.marker ?? \"circle\"} color={item.color} /> {item.label} {item.value}건",
+    `            <ChartMarker marker={item.marker ?? "circle"} color={item.color${colors ? " ?? colors[index]" : ""}} /> {item.label} {item.value}건`,
     "          </li>",
     "        ))}",
     "      </Box>",

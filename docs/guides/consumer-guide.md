@@ -406,7 +406,7 @@ Button·필드와 같이 패키지는 아래 변수를 선언하지 않고 기�
 
 ### 차트 색상과 모양
 
-`BarChart`, `LineChart`, `Sparkline`, `ProportionBar`는 개발 중이며 기본값이 바뀔 수 있습니다. 패키지는 아래 변수를 선언하지 않고 기본값과 함께 읽기만 합니다. 차트의 `className`이나 `style`에 지정하면 그 차트에, 상위 영역에 지정하면 영역 안의 모든 차트에 적용됩니다. 계열에 직접 지정한 `color`, 가장 가까운 영역의 변수, 기본값 순으로 적용합니다.
+`BarChart`, `LineChart`, `Sparkline`, `ProportionBar`는 개발 중이며 기본값이 바뀔 수 있습니다. 패키지는 아래 변수를 선언하지 않고 기본값과 함께 읽기만 합니다. 차트의 `className`이나 `style`에 지정하면 그 차트에, 상위 영역에 지정하면 영역 안의 모든 차트에 적용됩니다. 계열에 직접 지정한 `color`, 차트의 `colors`, 가장 가까운 영역의 변수, 기본값 순으로 적용합니다.
 
 | 변수 | 기본값 | 적용 대상 |
 | --- | --- | --- |
@@ -439,6 +439,30 @@ Button·필드와 같이 패키지는 아래 변수를 선언하지 않고 기�
 .pageChart {
   --chart-surface: var(--canvas);
 }
+```
+
+서버에서 받은 색이나 사용자가 고른 색은 `BarChart`, `LineChart`, `ProportionBar`의 `colors`에 목록으로 넘깁니다. 배열 하나는 두 테마에 같이 쓰고, `{ light, dark }`는 테마마다 나눠 씁니다. 목록이 짧거나 비어 있으면 나머지 계열은 변수나 기본값을 쓰고, 다섯째 색부터는 쓰지 않습니다. `BarChart`의 비교 계열(`tone="muted"`)은 목록에서 자리를 차지하지 않습니다.
+
+```tsx
+<LineChart
+  colors={{ light: ["#03998c", "#862d58"], dark: ["#3cc4c9", "#d73f6b"] }}
+  series={channels}
+  {...rest}
+/>
+```
+
+차트 밖의 표나 목록에 놓은 `ChartMarker`에는 `colors`가 전달되지 않습니다. 배열 하나를 쓴다면 같은 색을 `color`로 넘깁니다. 테마마다 색이 다르면 앱에서 CSS 변수를 만들어 양쪽에 같은 `var()`를 넘깁니다.
+
+```css
+.channels { --channel-web: #03998c; }
+[data-theme="dark"] .channels { --channel-web: #3cc4c9; }
+```
+
+```tsx
+<div className="channels">
+  <LineChart colors={["var(--channel-web)"]} series={channels} {...rest} />
+  <ChartMarker marker="circle" color="var(--channel-web)" /> 홈페이지
+</div>
 ```
 
 ### `classNames`

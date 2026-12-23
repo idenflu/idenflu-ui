@@ -2,6 +2,7 @@ import { Alert, AlertDescription, AlertTitle } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { documentHref } from "../../../document-routes";
 import { APIReference } from "./api-reference";
+import { ChartColorsDemo } from "./colors-demo";
 import { ChartDashboardDemo } from "./dashboard-demo";
 import { ChartDataDemo, ChartDomainDemo } from "./data-demo";
 import { ChartDecisionTable } from "./decisions";
@@ -60,10 +61,18 @@ export function ChartsPage() {
         <ChartLimitsDemo />
       </Section>
       <Section
+        id="charts-colors"
+        numbered={false}
+        title="차트에 색 목록 넘기기"
+        description="서버에서 받은 색이나 사용자가 고른 색을 colors로 한 번에 넘깁니다. 문서의 테마를 바꾸면 왼쪽 차트의 색이 함께 바뀝니다."
+      >
+        <ChartColorsDemo />
+      </Section>
+      <Section
         id="charts-style"
         numbered={false}
         title="앱에서 색과 모양 바꾸기"
-        description="공개 CSS 변수를 상위 영역이나 차트의 className·style에 지정합니다. 계열의 color, 가까운 영역의 변수, 패키지 기본값 순으로 적용됩니다."
+        description="공개 CSS 변수를 상위 영역이나 차트의 className·style에 지정합니다. 계열의 color, 차트의 colors, 가까운 영역의 변수, 패키지 기본값 순으로 적용됩니다."
       >
         <ChartStyleDemo />
         <p>
