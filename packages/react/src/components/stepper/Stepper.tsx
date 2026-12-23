@@ -1,6 +1,7 @@
 import { cva } from "class-variance-authority";
 import * as React from "react";
 import { CheckIcon } from "../../icons";
+import { useLocale } from "../locale/LocaleProvider";
 
 export interface StepperProps extends React.OlHTMLAttributes<HTMLOListElement> {
   steps: readonly React.ReactNode[];
@@ -17,6 +18,7 @@ export const Stepper = React.forwardRef<
   className,
   ...props
 }, ref) {
+  const { completed } = useLocale().messages.stepper;
   return (
     <ol {...props} ref={ref} className={cva("idsStepper-root")({ className })}>
       {steps.map((step, index) => (
@@ -30,6 +32,9 @@ export const Stepper = React.forwardRef<
             {index < currentStep ? <CheckIcon size={20} /> : index + 1}
           </span>
           <span className="idsStepper-label">{step}</span>
+          {index < currentStep && (
+            <span className="idsStepper-status">{completed}</span>
+          )}
         </li>
       ))}
     </ol>

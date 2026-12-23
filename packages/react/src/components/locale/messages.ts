@@ -235,6 +235,11 @@ export interface SlidesMessages {
   next: string;
 }
 
+export interface StepperMessages {
+  /** Read after the name of a completed step. The check mark is visual only. */
+  completed: string;
+}
+
 /** File formats are "CSV" or "Excel". */
 export interface DataGridMessages {
   search: string;
@@ -363,6 +368,7 @@ export interface LocaleMessages {
   dataGrid: DataGridMessages;
   dataState: DataStateMessages;
   chart: ChartMessages;
+  stepper?: StepperMessages;
 }
 
 /** Any subset of messages. Missing entries keep the inherited or built-in value. */
@@ -383,8 +389,10 @@ export type LanguageMessages = {
     : LocaleMessages[Group];
 };
 
-// Older app dictionaries may omit new labels. Both built-in languages must supply them.
-type BuiltInMessages<T> = { [Group in keyof T]: Required<T[Group]> };
+// Older app dictionaries may omit new labels and groups. Both built-in languages must supply them.
+type BuiltInMessages<T> = {
+  [Group in keyof T]-?: Required<NonNullable<T[Group]>>;
+};
 
 export const koreanMessages: BuiltInMessages<LocaleMessages> = {
   datePicker: {
@@ -662,6 +670,7 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     zeroTotal: "합계가 0이라 비중을 표시할 수 없습니다.",
     invalidShare: "비중을 계산할 수 없는 값이 있습니다.",
   },
+  stepper: { completed: "완료" },
 };
 
 export const englishMessages: BuiltInMessages<LanguageMessages> = {
@@ -935,4 +944,5 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     zeroTotal: "The total is 0, so there are no shares to show.",
     invalidShare: "Some values cannot be shown as shares.",
   },
+  stepper: { completed: "Completed" },
 };
