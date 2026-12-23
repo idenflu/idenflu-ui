@@ -27,10 +27,10 @@ const token = (page, name) => page.evaluate(name => {
 }, name);
 async function looks(page) {
   const colors = {};
-  for (const name of ['--border', '--text-secondary', '--primary', '--primary-lightest', '--primary-lighter']) colors[name] = await token(page, name);
+  for (const name of ['--border', '--_field-border', '--primary', '--primary-lightest', '--primary-lighter']) colors[name] = await token(page, name);
   const line = color => [color, color];
   return {
-    rest:{line:line(colors['--border']), dot:colors['--text-secondary'], fill:transparent},
+    rest:{line:line(colors['--border']), dot:colors['--_field-border'], fill:transparent},
     hover:{line:line(colors['--border']), dot:colors['--primary'], fill:colors['--primary-lightest']},
     drag:{line:line(colors['--primary']), dot:colors['--primary'], fill:colors['--primary-lighter']},
   };
@@ -55,7 +55,7 @@ async function expectRatio(page, value) {
   expect(actual).toBeCloseTo(value, 1);
 }
 
-test('a full-height line and six centered dots mark the boundary under an unbroken toolbar line',
+test('a full-height line and eight centered dots mark the boundary under an unbroken toolbar line',
   {tag:['@mobile','@theme']}, async ({page}) => {
     const handle = separator(page);
     const panels = page.locator('#splitter-project .projectPanels');
@@ -79,7 +79,7 @@ test('a full-height line and six centered dots mark the boundary under an unbrok
     const target = await handle.boundingBox();
     const box = await grip.boundingBox();
     expect(target.width).toBe(24);
-    expect([box.width, box.height]).toEqual([16, 24]);
+    expect([box.width, box.height]).toEqual([12, 32]);
     expect(box.x + box.width / 2).toBeCloseTo(target.x + target.width / 2, 1);
     expect(box.y + box.height / 2).toBeCloseTo(target.y + target.height / 2, 1);
     // Two 1px parts fill the height the grip leaves, so the line never crosses the dots.
@@ -91,8 +91,8 @@ test('a full-height line and six centered dots mark the boundary under an unbrok
     expect(marks.parts[0].height).toBeGreaterThan(0);
     expect(marks.parts[0].height).toBeCloseTo(marks.parts[1].height, 1);
     expect(marks.parts[0].height + marks.parts[1].height + box.height).toBeCloseTo(target.height, 1);
-    // One dot per 6px tile: 2 columns and 3 rows.
-    expect(marks.dots).toEqual({width:12, height:18, backgroundSize:'6px 6px'});
+    // The narrow grip has two columns and four rows inside the same 24px drag target.
+    expect(marks.dots).toEqual({width:8, height:28, backgroundSize:'4px 7px'});
     expect(await paint(handle)).toEqual((await looks(page)).rest);
   });
 

@@ -18,7 +18,7 @@
  */
 .idsSplitter-handle {
   --_splitter-line: var(--border);
-  --_splitter-dot: var(--text-secondary);
+  --_splitter-dot: var(--_field-border);
   --_splitter-grip-bg: transparent;
 
   display: grid;
@@ -86,22 +86,22 @@
 .idsSplitter-grip {
   display: grid;
   place-items: center;
-  width: 16px;
-  height: 24px;
+  width: 12px;
+  height: 32px;
   border-radius: var(--control-radius);
   background: var(--_splitter-grip-bg);
   pointer-events: none;
 
-  /* 가로 2열, 세로 3행의 도트. 6px 칸마다 지름 3px 도트를 하나씩 그린다. */
+  /* 4 × 7px 칸에 지름 2px인 점을 하나씩 그려 2열 4행으로 배치한다. */
   &::before {
     content: "";
-    width: 12px;
-    height: 18px;
+    width: 8px;
+    height: 28px;
     background: radial-gradient(
         circle,
-        var(--_splitter-dot) 1.25px,
-        transparent 1.75px
+        var(--_splitter-dot) 0.8px,
+        transparent 1.2px
       )
-      0 0 / 6px 6px;
+      0 0 / 4px 7px;
   }
 }
