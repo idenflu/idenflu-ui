@@ -672,6 +672,11 @@
   color: var(--primary);
 }
 
+.idsSelect-optionNew {
+  flex: none;
+  color: var(--text-secondary);
+}
+
 .idsSelect-optionContent,
 .idsSelect-valueContent {
   display: flex;

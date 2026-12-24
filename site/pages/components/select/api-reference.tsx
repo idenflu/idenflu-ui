@@ -50,6 +50,7 @@ export function SelectAPIReference() {return <>
       ['searchStatus',"'success'",'현재 검색어의 결과 상태입니다. loading·error에서는 목록에 상태 문구만 표시하고 이전 결과를 숨겨 클릭·Enter·검색 결과 일괄 선택으로 확정할 수 없게 하며, loading이면 목록에 aria-busy를 지정합니다. 디바운스하더라도 onQueryChange 안에서 바로 loading으로 바꾸세요. success에서 결과가 없을 때만 ‘검색 결과가 없습니다.’를, server에서 검색어가 비어 있으면 ‘검색어를 입력하세요.’를 표시합니다.'],
       ['onRetry','undefined','searchStatus가 error이면 실패 문구 아래에 ‘다시 시도’ 버튼을 표시하고 현재 검색어로 호출합니다. 검색창의 Enter도 같은 동작입니다. 검색어와 검색창 포커스를 유지하며 readOnly·disabled에서는 표시하지 않습니다.'],
       ['selectedOptions','undefined','searchMode="server"에서 현재 options에 없는 선택값의 label·icon을 찾는 옵션 목록입니다. 저장된 값처럼 아직 검색하지 않은 선택값에 지정하세요. 사용자가 고른 옵션은 결과가 바뀌어도 컴포넌트가 기억합니다. 표시 문구는 현재 options, selectedOptions, 기억한 옵션 순서로 찾고 모두 없으면 value를 표시합니다. 선택 여부는 value가 정합니다. 제출 가능 여부(disabled)는 표시 문구와 따로 판단합니다. 항목이 disabled: true로 새로 들어오거나 앱이 disabled 값을 바꾸면 최신 정보로 반영하고, label·description·icon만 바꾸거나 늦게 전달하면 표시만 바뀝니다.'],
+      ['allowCustomValue','false',"목록에 없는 문구도 값으로 받습니다. MultiSelect는 searchable과 함께 지정합니다. 이름이 같은 항목이 없으면 목록 끝에 ‘직접 입력’ 항목을 표시하고, 고르면 앞뒤 공백을 뺀 문구를 value로 전달합니다. SearchSelect는 고르지 않고 Tab·바깥 클릭·펼침 화살표로 닫아도 입력한 문구를 값으로 남기고, Escape는 이전 값으로 되돌립니다. 이름이나 value가 같은 항목이 있으면 그 항목을 선택하며 비활성 항목이면 이전 값을 유지합니다. MultiSelect는 항목을 고를 때만 추가하고 검색어를 비웁니다. options에 없는 value도 그대로 표시·제출하고 목록 끝에 선택한 항목으로 표시합니다. renderOption·renderValue에는 전달하지 않습니다. 서버 검색의 대기·실패 중에는 항목을 숨기지만 SearchSelect를 벗어나면 입력한 문구를 남깁니다."],
     ]} />
     <ReferenceTable label="MultiSelect 추가 속성" contracts="MultiSelect" rows={[
       ['searchable','false','MultiSelect 옵션 목록에 검색창을 표시합니다. 단일 검색은 SearchSelect를 사용합니다. 검색은 옵션 label의 대소문자와 띄어쓰기를 구분하지 않는 부분 일치이며, searchMode="server"이면 앱이 전달한 결과를 그대로 표시합니다.'],
@@ -69,6 +70,7 @@ export function SelectAPIReference() {return <>
   <MultiSelectTagReference />
   <Section id="select-events" title="이벤트와 폼 연결" description="선택을 즉시 확정합니다. 별도 확인 버튼이나 onOpenChange 속성은 없습니다."><ReferenceTable label="Select 이벤트와 제출" rows={[
     ['onValueChange','(value: string) => void 또는 (value: string[]) => void','undefined',"옵션 선택·해제, 선택 지우기, 전체 지우기, 검색 결과 일괄 선택에서 실행마다 한 번 호출합니다. 단일은 선택 후 닫히고 복수는 목록을 유지합니다. 단일 선택을 지우면 ''를, 복수 선택을 모두 지우면 빈 배열을 전달합니다. 검색어 입력만으로 선택 콜백을 호출하지 않습니다."],
+    ['직접 입력','allowCustomValue','false','Enter나 클릭으로 ‘직접 입력’ 항목을 고르거나 SearchSelect에 문구를 남긴 채 벗어나면 onValueChange를 한 번 호출합니다. 값이 이전과 같으면 벗어날 때 호출하지 않습니다. 직접 입력한 값도 required를 통과하고 name으로 제출하며, form.reset()은 처음 값으로 되돌립니다.'],
     ['서버 검색 흐름','onQueryChange → searchStatus → options','searchMode="server"',"검색어가 바뀌면 앱은 이전 요청을 취소하고 searchStatus를 loading으로 바꾼 뒤 새 요청을 보냅니다. 마지막 요청의 응답만 options와 success로, 실패는 error로 반영합니다. 결과가 바뀌어도 선택한 값의 라벨·태그·제출값은 유지되고, 목록을 닫으면 ''가 전달되므로 앱은 대기 중인 요청을 취소하거나 기본 결과를 준비합니다."],
     ['두 지우기 동작','검색어 지우기 / clearable','—',"검색어 지우기는 검색창의 글자만 비우고 선택값을 유지합니다. SearchSelect에서 검색어를 비운 뒤 Escape·Tab으로 닫으면 기존 선택이 다시 표시됩니다. 선택 지우기 버튼(clearable)은 검색어와 관계없이 선택값만 ''로 되돌립니다. MultiSelect의 모두 지우기는 모든 선택값을, 검색 결과 해제는 현재 결과에 해당하는 값만 지웁니다."],
     ['제어 상태','value + onValueChange','선택 사항','부모 상태를 갱신해야 화면과 선택값이 함께 바뀝니다. 초기화는 부모의 onReset에서도 value를 복원하세요.'],
@@ -88,7 +90,7 @@ export function SelectAPIReference() {return <>
     ['한글 조합 중 Enter·방향키','검색창','입력기 우선','조합 중인 키는 입력기가 처리하므로 옵션을 확정하거나 활성 항목을 옮기지 않으며 검색어와 목록을 유지합니다. 다시 시도도 실행하지 않습니다. 조합을 마친 뒤 따로 누른 Enter·방향키부터 목록을 조작합니다.'],
     ['한글 조합 중 낱글자','검색창','이전 결과 유지','ㄱ처럼 아직 음절이 되지 않은 글자를 조합하는 동안에는 직전 결과와 활성 항목을 유지하고, 기처럼 음절이 되면 바로 결과를 좁힙니다. 낱글자인 채 조합을 마치면 적힌 그대로 검색합니다. 초성 검색은 지원하지 않습니다. 서버 검색의 onQueryChange에는 조합 중인 글자도 그때그때 전달합니다.'],
     ['Enter · 검색 실패','검색창','다시 시도','searchStatus가 error이고 onRetry가 있으면 같은 검색어로 다시 요청합니다. 검색 중에는 Enter로 확정할 옵션이 없고 폼도 제출하지 않습니다. 새 결과가 도착하면 첫 번째 선택 가능 결과가 활성 옵션이 됩니다.'],
-    ['Escape / Tab','옵션 목록','취소·이동','Escape는 목록을 닫고 트리거(SearchSelect는 검색창)로 포커스를 복원하며 목록을 다시 열지 않습니다. Tab은 목록을 닫고 다음 컨트롤로 이동합니다. showSelectAll이면 팝업 검색창의 Tab이 검색어 지우기·검색 결과 일괄 버튼으로, 검색 실패 중이면 다시 시도 버튼까지 이동하고, 마지막 버튼에서 Tab을 누르면 목록을 닫습니다. Shift+Tab은 검색창으로 돌아갑니다.'],
+    ['Escape / Tab','옵션 목록','취소·이동','Escape는 목록을 닫고 트리거(SearchSelect는 검색창)로 포커스를 복원하며 목록을 다시 열지 않습니다. Tab은 목록을 닫고 다음 컨트롤로 이동합니다. allowCustomValue를 지정한 SearchSelect에서 Tab은 입력한 문구를 값으로 남깁니다. showSelectAll이면 팝업 검색창의 Tab이 검색어 지우기·검색 결과 일괄 버튼으로, 검색 실패 중이면 다시 시도 버튼까지 이동하고, 마지막 버튼에서 Tab을 누르면 목록을 닫습니다. Shift+Tab은 검색창으로 돌아갑니다.'],
     ['Enter / Space · 버튼','지우기·일괄·다시 시도 버튼','실행','선택 지우기·모두 지우기를 실행한 버튼이 사라지거나 비활성화되면 트리거(SearchSelect는 검색창)로 포커스를 옮기며 목록은 열지 않습니다. 다른 요소로 이미 이동했거나 부모가 값을 바꾼 경우에는 포커스를 옮기지 않습니다. 검색 결과 일괄 버튼은 실행 뒤에도 포커스와 목록을 유지합니다. 다시 시도 버튼은 실행하면 검색어를 유지한 채 검색창으로 포커스를 돌려줍니다.'],
     ['도움말·오류 안내','실제 트리거·검색 입력','설명 연결','helperText·error와 aria-describedby로 전달한 설명을 함께 연결합니다. 오류는 색상과 문구로 표시하며, 부모의 검증 동작에서 필요할 때 ref로 포커스를 이동하세요.'],
   ]} /></Section>

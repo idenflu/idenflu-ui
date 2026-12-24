@@ -221,6 +221,10 @@
       }
     },
     "SearchSelect": {
+      "allowCustomValue": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "aria-describedby": {
         "type": "string | undefined",
         "optional": true
@@ -375,6 +379,10 @@
       }
     },
     "MultiSelect": {
+      "allowCustomValue": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "aria-describedby": {
         "type": "string | undefined",
         "optional": true

@@ -57,3 +57,9 @@ const projects = [{value:'home', label:'홈', amount: 1500}];
 <SearchSelect label="거래처" options={options} emptyOptionLabel="지정 안 함" />;
 // @ts-expect-error MultiSelect clears its list instead of selecting an empty value.
 <MultiSelect label="팀" options={options} emptyOptionLabel="지정 안 함" />;
+
+// Custom values come from typed text, so they need a search input.
+<SearchSelect label="단위" options={options} allowCustomValue />;
+<MultiSelect label="태그" options={options} searchable allowCustomValue />;
+// @ts-expect-error Select has no text to use as a value.
+<Select label="단위" options={options} allowCustomValue />;

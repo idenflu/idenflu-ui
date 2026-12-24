@@ -3,6 +3,7 @@ import { SelectAPIReference } from "./api-reference";
 import { SelectBindingExample } from "./binding-example";
 import { CustomOptionsExample } from "./custom-options.example";
 import { CustomValuesExample } from "./custom-values.example";
+import { CustomValueExample } from "./custom-value.example";
 import { EmptyOptionExample } from "./empty-option.example";
 import { ListNoteExample } from "./list-note.example";
 import { SelectFieldDemo } from "./field-demo";
@@ -127,6 +128,7 @@ export function SelectDemos() {
           <li>Select는 값 하나를 고르며 선택지가 많아 화면에 모두 펼치기 어려울 때 사용합니다.</li>
           <li>SearchSelect는 선택지가 많아 이름을 입력해 찾는 편이 빠를 때 사용합니다. 선택값은 Select와 같은 문자열입니다. 입력이나 화살표를 누르거나, 글자를 입력하거나, 위·아래 방향키를 누르면 목록이 열리고 Tab으로 지나갈 때는 열리지 않습니다.</li>
           <li>담당자·거래처처럼 모든 선택지를 미리 받기 어렵거나 사번처럼 라벨에 없는 값으로 찾아야 하면 SearchSelect나 searchable MultiSelect에 searchMode="server"를 지정하고 검색어마다 서버 결과를 전달합니다.</li>
+          <li>단위·분류처럼 자주 쓰는 값을 추천하면서 다른 문구도 받아야 하면 SearchSelect나 searchable MultiSelect에 allowCustomValue를 지정합니다. 추천할 값이 없으면 <a className="foundation-token-link" href="#/components/text-fields">TextField</a>를 사용합니다.</li>
           <li>MultiSelect는 여러 값을 고를 때 사용하며 선택값은 문자열 배열입니다. presentation="inline"은 선택한 값을 태그로 표시합니다.</li>
           <li>보기 방식·기간 필터처럼 선택지가 적고 모두 한눈에 비교해야 하면 <a className="foundation-token-link" href="#/components/segmented">Segmented</a>를 사용합니다.</li>
           <li>조직·상품 분류처럼 선택지에 상위와 하위가 있으면 경로를 펼쳐 고르는 <a className="foundation-token-link" href="#/components/tree-select">TreeSelect</a>를 사용합니다.</li>
@@ -417,6 +419,21 @@ const [reviewer, setReviewer] = useState("design");
         <ul className="site-stack">
           <li>목록을 스크롤해도 안내는 아래에 남습니다. 목록을 열지 않아도 알아야 하는 형식이나 조건은 helperText에 적으세요.</li>
           <li>서버 검색의 대기와 실패 중에는 안내를 숨기고 상태 문구만 표시합니다. 결과에 따라 안내가 필요 없으면 앱에서 false나 undefined를 전달합니다.</li>
+        </ul>
+      </Section>
+      <Section
+        id="select-custom-value"
+        numbered={false}
+        title="목록에 없는 값 입력"
+        description="자주 쓰는 값을 추천하면서 다른 문구도 받아야 하면 allowCustomValue를 지정합니다. 단위에 ‘팔레트’를 입력하고 Enter를 누르거나 다음 칸으로 이동해 보세요."
+      >
+        <CustomValueExample />
+        <CodeBlock code={sources["select/custom-value"]} language="tsx" copy maxHeight={480} aria-label="목록에 없는 값 입력 코드" />
+        <ul className="site-stack">
+          <li>입력한 문구와 이름이 같은 항목이 없으면 목록 끝에 ‘직접 입력’ 항목이 나타납니다. 대소문자와 띄어쓰기만 다르면 같은 이름으로 보고 기존 항목을 사용합니다.</li>
+          <li>SearchSelect에서 고르지 않고 Tab을 누르거나 바깥을 누르면 화면에 보이는 문구가 값으로 남습니다. Escape를 누르면 입력하기 전 값으로 돌아갑니다. Enter는 강조된 항목을 고릅니다.</li>
+          <li>MultiSelect는 항목을 고를 때만 추가하고 검색창을 비워 이어서 입력할 수 있게 합니다. 고르지 않고 닫으면 입력한 문구를 버립니다.</li>
+          <li>입력한 문구는 value이자 표시 문구입니다. 형식이나 길이 제한은 앱에서 확인해 error로 알려 주세요. 담당자처럼 등록된 값만 받아야 하면 사용하지 마세요.</li>
         </ul>
       </Section>
       <Section

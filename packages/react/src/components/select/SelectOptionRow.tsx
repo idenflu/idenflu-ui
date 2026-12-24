@@ -1,7 +1,7 @@
 import * as React from "react";
 import { inertProps } from "../../shared/inert";
 import { Checkbox } from "../selection";
-import { CheckIcon } from "../../icons";
+import { CheckIcon, PlusIcon } from "../../icons";
 import type { SelectOption, SelectOptionState } from "./Select";
 
 interface SelectOptionRowProps {
@@ -10,6 +10,8 @@ interface SelectOptionRowProps {
   selected: boolean;
   active: boolean;
   checkbox: boolean;
+  /** Adds the typed text as a value instead of choosing a listed one. */
+  isNew: boolean;
   className: string;
   renderOption?: (option: SelectOption, state: SelectOptionState) => React.ReactNode;
   /** Stable handlers, so moving through a long list renders only the rows that change. */
@@ -24,6 +26,7 @@ export const SelectOptionRow = React.memo(function SelectOptionRow({
   selected,
   active,
   checkbox,
+  isNew,
   className,
   renderOption,
   onActivate,
@@ -47,7 +50,9 @@ export const SelectOptionRow = React.memo(function SelectOptionRow({
       }}
       onClick={() => onSelect(option.value)}
     >
-      {checkbox ? (
+      {isNew ? (
+        <PlusIcon className="idsSelect-optionNew" />
+      ) : checkbox ? (
         // Detach the visual checkbox from the enclosing form so a native reset leaves it in sync with aria-selected.
         // inert keeps the native input, which forced colors draw, out of focus and the option's content.
         <Checkbox
