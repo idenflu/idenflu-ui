@@ -9,8 +9,8 @@
 .idsTextArea-input {
   height: auto;
   min-height: 104px;
-  padding-block: var(--space-03);
-  padding-inline: var(--space-03);
+  /* Text starts where it does in a TextField of the same size. */
+  padding: var(--control-padding-inline);
   resize: vertical;
 }
 

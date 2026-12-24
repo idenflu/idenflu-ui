@@ -12,7 +12,7 @@ const source = `
     MultiSelect: props => <ui.MultiSelect {...props} options={options} />,
     'inline MultiSelect': props => <ui.MultiSelect {...props} options={options} presentation="inline" defaultValue={['a']} />,
     TreeSelect: props => <ui.TreeSelect {...props} items={[{value: 'hq', label: '본부', children: options}]} />,
-    TextArea: ({size, ...props}) => <ui.TextArea {...props} rows={1} />,
+    TextArea: props => <ui.TextArea {...props} rows={1} />,
     CheckboxGroup: props => <ui.CheckboxGroup {...props}><ui.Checkbox label="메일" value="mail" /></ui.CheckboxGroup>,
     RadioGroup: props => <ui.RadioGroup {...props} orientation="horizontal"><ui.Radio label="매일" value="day" /><ui.Radio label="매주" value="week" /></ui.RadioGroup>,
   };
@@ -54,7 +54,7 @@ for (const dir of ['ltr', 'rtl']) {
     const result = await measure(page);
     for (const name of names) {
       const at = state => result[`${name}:${state}`], field = state => result[`TextField:${state}`];
-      for (const state of ['plain', 'messages', 'long', ...(name === 'TextArea' ? [] : ['sm', 'lg'])]) {
+      for (const state of ['plain', 'messages', 'long', 'sm', 'lg']) {
         expect.soft([at(state).label.start, at(state).label.width, at(state).text.top], `${name} ${state} label`)
           .toEqual([0, 120, field(state).text.top]);
         expect.soft([at(state).control.start, at(state).control.width, at(state).control.top], `${name} ${state} control`).toEqual([136, 424, 0]);

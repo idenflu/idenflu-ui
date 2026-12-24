@@ -98,6 +98,7 @@ export function TextFieldPlaygroundDemos() {
 
 export type TextAreaPlaygroundValues = {
   variant: FieldVariant;
+  size: Size;
   rows: "2" | "5" | "8";
   required: boolean;
   readOnly: boolean;
@@ -107,6 +108,7 @@ export type TextAreaPlaygroundValues = {
 // The public defaults of TextArea. rows is the native default.
 export const textAreaPlaygroundDefaults: TextAreaPlaygroundValues = {
   variant: "default",
+  size: "md",
   rows: "2",
   required: false,
   readOnly: false,
@@ -115,6 +117,7 @@ export const textAreaPlaygroundDefaults: TextAreaPlaygroundValues = {
 
 export const textAreaPlaygroundControls: readonly PlaygroundControl<TextAreaPlaygroundValues>[] = [
   { name: "variant", options: [{ value: "default" }, { value: "fill" }] },
+  { name: "size", options: sizes.map((value) => ({ value })) },
   { name: "rows", options: [{ value: "2" }, { value: "5" }, { value: "8" }] },
   { name: "required" },
   { name: "readOnly" },
@@ -124,6 +127,7 @@ export const textAreaPlaygroundControls: readonly PlaygroundControl<TextAreaPlay
 export function textAreaPlaygroundProps(values: TextAreaPlaygroundValues) {
   return {
     variant: values.variant === textAreaPlaygroundDefaults.variant ? undefined : values.variant,
+    size: values.size === textAreaPlaygroundDefaults.size ? undefined : values.size,
     rows: values.rows === textAreaPlaygroundDefaults.rows ? undefined : Number(values.rows),
     required: values.required || undefined,
     readOnly: values.readOnly || undefined,
@@ -164,7 +168,7 @@ export function TextAreaPlaygroundDemos() {
       id="text-area-playground"
       numbered={false}
       title="TextArea 조합 편집기"
-      description="외형, 행 수와 필수·읽기 전용·오류 상태를 바꿉니다. 입력한 값은 속성을 바꿔도 유지됩니다."
+      description="외형, 크기, 행 수와 필수·읽기 전용·오류 상태를 바꿉니다. 입력한 값은 속성을 바꿔도 유지됩니다."
     >
       <PropsPlayground
         label="TextArea"

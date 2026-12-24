@@ -3,7 +3,8 @@ import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { type FieldClassNames, type LabelPositionProps } from "../../shared/field-types";
 import { hasFieldError } from "../../shared/field-error";
-import { type Alignment } from "../../shared/types";
+import { useControlSize } from "../../shared/control-size";
+import { type Alignment, type Size } from "../../shared/types";
 
 // These props share one docs table with TextField, so their comments match the
 // TextField comments. npm run check:api reports a mismatch by prop name.
@@ -42,6 +43,14 @@ export interface TextAreaProps
    */
   alignment?: Alignment;
   /**
+   * 입력의 여백과 왼쪽 라벨의 높이를 sm, md, lg 중에서 정합니다. 같은 크기의
+   * TextField와 글자 시작 위치가 맞으며, 높이는 rows로 정합니다. 값을 생략하면
+   * 크기를 정하는 상위 컨트롤의 크기를 따르고, 상위 크기가 없으면 md를
+   * 사용합니다.
+   * @defaultValue 상위 컨트롤 크기, 없으면 'md'
+   */
+  size?: Size;
+  /**
    * default는 테두리로, fill은 채운 배경으로 입력 영역을 구분합니다. fill에
    * 마우스를 올리면 테두리만 강조하고 포커스하면 포커스 링을 표시합니다.
    * @defaultValue 'default'
@@ -62,7 +71,7 @@ export interface TextAreaProps
   classNames?: FieldClassNames;
 }
 
-const rootClasses = cva("idsField-root idsTextArea-root", {
+const rootClasses = cva("idsControl idsField-root idsTextArea-root", {
   variants: {
     alignment: {
       start: "idsField-alignStart",
@@ -70,7 +79,7 @@ const rootClasses = cva("idsField-root idsTextArea-root", {
       end: "idsField-alignEnd",
     },
     hideLabel: { true: "idsField-labelHidden", false: null },
-    labelPosition: { top: null, left: "idsField-horizontal idsControl" },
+    labelPosition: { top: null, left: "idsField-horizontal" },
     variant: { default: null, fill: "idsField-fill" },
   },
 });
@@ -86,6 +95,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
       helperText,
       error,
       alignment,
+      size: sizeProp,
       variant = "default",
       className,
       classNames,
@@ -95,6 +105,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
     },
     ref
   ) {
+    const size = useControlSize(sizeProp);
     const generated = React.useId();
     const inputId = id || `textarea-${generated}`;
     const helperId = `${inputId}-help`;
@@ -115,8 +126,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
           variant,
           className,
         })}
-        // The label lines up with the labels of the default-size fields around it.
-        data-size={effectiveLabelPosition === "left" ? "md" : undefined}
+        data-size={size}
       >
         <label
           className={`idsField-label${

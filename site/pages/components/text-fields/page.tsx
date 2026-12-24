@@ -1,7 +1,7 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import { HiddenLabelDemos } from "../../../convenience-api-demos";
 import * as React from "react";
-import { Grid, Button, CodeBlock, Icon, TextArea, TextField } from "@idenflu/idf-ui-react";
+import { Box, Grid, Button, CodeBlock, Icon, TextArea, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
 import { sizes } from "../control-sizes";
@@ -477,7 +477,10 @@ const [description, setDescription] = useState("");
           aria-label="입력 상태 코드"
         />
       </Section>
-      <Section title="사이즈">
+      <Section
+        title="사이즈"
+        description="같은 크기의 TextField와 TextArea는 글자가 시작하는 위치가 같습니다. TextArea의 높이는 rows로 정합니다."
+      >
         <Grid
           container
           columns={{ xs: 1, md: 3 }}
@@ -486,17 +489,26 @@ const [description, setDescription] = useState("");
           className="site-size-grid"
         >
           {sizes.map((size) => (
-            <TextField
-              key={size}
-              size={size}
-              label={`${size.toUpperCase()} 텍스트 입력`}
-              defaultValue="Idenflu UI"
-            />
+            <Box key={size} display="grid" gap="var(--space-04)">
+              <TextField
+                size={size}
+                label={`${size.toUpperCase()} 텍스트 입력`}
+                defaultValue="Idenflu UI"
+              />
+              <TextArea
+                size={size}
+                label={`${size.toUpperCase()} 여러 줄 입력`}
+                defaultValue="디자인 시스템"
+              />
+            </Box>
           ))}
         </Grid>
         <CodeBlock
           code={`{(["sm", "md", "lg"] as const).map((size) => (
-  <TextField key={size} size={size} label={\`\${size.toUpperCase()} 텍스트 입력\`} defaultValue="Idenflu UI" />
+  <Box key={size} display="grid" gap="var(--space-04)">
+    <TextField size={size} label={\`\${size.toUpperCase()} 텍스트 입력\`} defaultValue="Idenflu UI" />
+    <TextArea size={size} label={\`\${size.toUpperCase()} 여러 줄 입력\`} defaultValue="디자인 시스템" />
+  </Box>
 ))}`}
           language="tsx"
           copy

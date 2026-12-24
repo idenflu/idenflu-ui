@@ -136,7 +136,7 @@ test('inline read-only tags reuse the popup class for the full value list', asyn
 const fieldClassNames = { label: 'custom-label', input: 'custom-input', helperText: 'custom-helper', error: 'custom-error' };
 const pickerError = ['idsField-helper', 'idsField-error', 'idsDatePicker-error'];
 const fields = [
-  { name: 'TextArea', Component: TextArea, root: ['idsField-root', 'idsTextArea-root'], input: ['idsField-input', 'idsTextArea-input'] },
+  { name: 'TextArea', Component: TextArea, root: ['idsControl', 'idsField-root', 'idsTextArea-root'], input: ['idsField-input', 'idsTextArea-input'] },
   { name: 'NumberField', Component: NumberField, root: ['idsField-root', 'idsField-alignEnd'], input: ['idsField-input'] },
   { name: 'DatePicker', Component: DatePicker, root: ['idsField-root', 'idsDatePicker-root'], input: ['idsField-input'], errorBase: pickerError },
   { name: 'DateRangePicker', Component: DateRangePicker, root: ['idsField-root', 'idsDatePicker-root'], input: ['idsField-input'], inputs: 2, errorBase: pickerError },
