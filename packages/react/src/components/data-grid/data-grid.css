@@ -733,7 +733,6 @@
   gap: var(--space-03);
   min-height: 220px;
   height: 100%;
-  max-width: 100%;
   padding: var(--space-08);
   color: var(--text-secondary);
 
@@ -776,6 +775,11 @@
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
   font-variant-numeric: tabular-nums;
+}
+
+/* Hidden from sight only, and in place, so the footer keeps its height once rows arrive. */
+.idsDataGrid-statusAnnounced {
+  clip-path: inset(50%);
 }
 
 .idsDataGrid-customFooter {

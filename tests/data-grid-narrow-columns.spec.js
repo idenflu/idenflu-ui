@@ -79,3 +79,31 @@ test('columns wider than the DataGrid leave no extra space to scroll to', async 
   expect(columns).toEqual([52, 500, 500, 500]);
   for (const row of measured) expect(row).toMatchObject({ width: 0, rest: 0 });
 });
+
+// #217: the notice was centered on the columns and repeated in the footer.
+test('the empty notice shows once, in the middle of the visible area', async ({ page }) => {
+  await mount(page);
+  const center = () => page.locator('.idsDataGrid-state').evaluate(state => {
+    const box = state.getBoundingClientRect(), area = state.closest('.idsTable-scroll').getBoundingClientRect();
+    return Math.round(box.x + box.width / 2 - area.x - area.width / 2);
+  });
+  const height = () => page.locator('.idsDataGrid-footer').evaluate(footer => footer.offsetHeight);
+  const footer = await height();
+  const status = page.getByRole('status');
+  for (const [props, text] of [[{ count: 0 }, '등록된 데이터가 없습니다.'], [{ count: 0, emptyMessage: '새 프로젝트를 등록하세요.' }, '새 프로젝트를 등록하세요.'], [{ loading: true }, null], [{ query: '없는 값' }, '검색 결과가 없습니다.'], [{ error: '연결을 확인하세요.' }, null]]) {
+    for (const wide of [false, true]) {
+      await setProps(page, { ...props, wide });
+      const name = JSON.stringify({ ...props, wide });
+      if (wide) await page.locator('.idsDataGrid-scroll').evaluate(area => { area.scrollLeft = 300; });
+      expect(Math.abs(await center()), name).toBeLessThanOrEqual(1);
+      expect(await height(), name).toBe(footer);
+      if (text) {
+        await expect(status, name).toContainText(text);
+        await expect(status, name).toHaveCSS('clip-path', 'inset(50%)');
+        await expect(page.locator('.idsDataGrid-state').getByText(text), name).toBeVisible();
+      }
+    }
+  }
+  await setProps(page, {});
+  await expect(status).toHaveCSS('clip-path', 'none');
+});

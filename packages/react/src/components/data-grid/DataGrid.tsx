@@ -964,8 +964,10 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
 
   };
   const columnCount = Math.max(1, visibleColumns.length + (selectable ? 1 : 0));
-  const status = loading ? text.loading : hasError ? text.loadFailed : !rows.length ? emptyMessage : !count ? text.noResults : paginated ? text.pageRange((page - 1) * size + 1, Math.min(page * size, count), count) : text.itemCount(count);
-  const footerStatus = <p className={footer === undefined ? 'idsDataGrid-status' : 'idsDataGrid-visuallyHidden'} id={`${id}-status`} role="status" aria-live="polite" aria-atomic="true">{status}{selectable && selectedSet.size > 0 ? ` · ${text.selectedCount(selectedSet.size)}` : ''}</p>;
+  const status = loading ? text.loading : hasError ? text.loadFailed : !rows.length ? (typeof emptyMessage === 'object' ? text.empty : emptyMessage) : !count ? text.noResults : paginated ? text.pageRange((page - 1) * size + 1, Math.min(page * size, count), count) : text.itemCount(count);
+  // The table body shows the same sentence then, so the footer keeps its space and only announces it.
+  const statusInBody = loading || (!hasError && !count);
+  const footerStatus = <p className={footer === undefined ? `idsDataGrid-status${statusInBody ? ' idsDataGrid-statusAnnounced' : ''}` : 'idsDataGrid-visuallyHidden'} id={`${id}-status`} role="status" aria-live="polite" aria-atomic="true">{status}{selectable && selectedSet.size > 0 ? ` · ${text.selectedCount(selectedSet.size)}` : ''}</p>;
   const footerContent = typeof footer === 'function' ? footer({
     totalCount: rows.length, filteredCount: count, selectedCount: selectable ? selectedSet.size : 0,
     filteredRows: blocked ? [] : filtered, pageRows: blocked ? [] : shownRows, selectedRows: footerSelectedRows,
