@@ -577,6 +577,19 @@ test('the fifth part of a bar is as quiet as the fifth slice, also without a leg
   expect((await fills('#five .idsPieChart-slice'))[4]).toBe(muted);
 });
 
+test('a list on the right drops the dot between two numbers, which a legend above or below keeps', async ({page}, testInfo) => {
+  await mount(page, testInfo);
+  const chart = index => page.locator('#five .idsPieChart-root').nth(index);
+  const dots = index => chart(index).locator('.idsPieChart-number + .idsPieChart-number').evaluateAll(nodes => [...new Set(nodes.map(node => getComputedStyle(node, '::before').content))]);
+  await expect(chart(0)).toHaveAttribute('data-legend', 'top');
+  expect(await dots(0)).toEqual(['"· "']);
+  await expect(chart(1)).toHaveAttribute('data-legend', 'right');
+  expect(await dots(1)).toEqual(['none']);
+  await page.setViewportSize({width:360, height:900});
+  await expect(chart(1)).toHaveAttribute('data-legend', 'bottom');
+  expect(await dots(1)).toEqual(['"· "']);
+});
+
 test('forced colors keep bars, lines, segments and trends visible', async ({page}, testInfo) => {
   await page.emulateMedia({forcedColors:'active'});
   await mount(page, testInfo);

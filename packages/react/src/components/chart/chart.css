@@ -526,6 +526,23 @@
   rx: var(--ids-chart-bar-radius, 0);
 }
 
+/* Before the list on the right, which takes the dot away at the same strength. */
+.idsPieChart-number {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  /* The number to read, like the latest value of a line. */
+  &:where(:last-child) {
+    color: var(--ids-text);
+    font-weight: var(--ids-font-weight-semibold);
+  }
+
+  /* In one line both numbers read as in the tooltip. */
+  :where(&) + &::before {
+    content: "· ";
+  }
+}
+
 /* PieChart. The frame is as wide as the chart may be, so the legend stays beside or around it. */
 .idsPieChart-root {
   justify-content: center;
@@ -580,22 +597,6 @@
   /* The columns do not fill the root here, so it measures the root itself. */
   :where(&) > .idsChart-measure {
     grid-column: auto;
-  }
-}
-
-.idsPieChart-number {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-
-  /* The number to read, like the latest value of a line. */
-  &:where(:last-child) {
-    color: var(--ids-text);
-    font-weight: var(--ids-font-weight-semibold);
-  }
-
-  /* In one line both numbers read as in the tooltip. */
-  :where(&) + &::before {
-    content: "· ";
   }
 }
 
