@@ -973,6 +973,10 @@
         "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
+      "onValidityChange": {
+        "type": "((valid: boolean, message: string) => void) | undefined",
+        "optional": true
+      },
       "onValueChange": {
         "type": "((value: null | string) => void) | undefined",
         "optional": true
@@ -1103,6 +1107,10 @@
         "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
+      "onValidityChange": {
+        "type": "((valid: boolean, message: string) => void) | undefined",
+        "optional": true
+      },
       "onValueChange": {
         "type": "((value: DateValue) => void) | undefined",
         "optional": true
@@ -1215,6 +1223,10 @@
       },
       "onFocus": {
         "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onValidityChange": {
+        "type": "((valid: boolean, message: string) => void) | undefined",
         "optional": true
       },
       "onValueChange": {
@@ -1349,6 +1361,10 @@
         "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
+      "onValidityChange": {
+        "type": "((valid: boolean, message: string) => void) | undefined",
+        "optional": true
+      },
       "onValueChange": {
         "type": "((value: TimeValue) => void) | undefined",
         "optional": true
@@ -1461,6 +1477,10 @@
       },
       "onFocus": {
         "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onValidityChange": {
+        "type": "((valid: boolean, message: string) => void) | undefined",
         "optional": true
       },
       "onValueChange": {
@@ -1583,6 +1603,10 @@
       },
       "onFocus": {
         "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onValidityChange": {
+        "type": "((valid: boolean, message: string) => void) | undefined",
         "optional": true
       },
       "onValueChange": {

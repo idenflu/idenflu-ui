@@ -60,7 +60,7 @@ test('datetime input normalizes compact, ISO and spaced text and submits canonic
   } finally { await f.dispose(); }
 });
 
-test('invalid calendar dates and times remain editable and never replace the committed form value', async () => {
+test('invalid calendar dates and times remain editable, are never published and submit the typed value', async () => {
   const f = fixture(), changes = [];
   try {
     await f.render(h('form', null, h(DateTimePicker, { label: '예약 일시', name: 'booking', defaultValue: '2026-11-12T14:30', onValueChange: value => changes.push(value) })));
@@ -71,7 +71,8 @@ test('invalid calendar dates and times remain editable and never replace the com
       assert.equal(input.value, raw);
       assert.equal(input.getAttribute('aria-invalid'), 'true');
       assert.equal(await validity(input), false);
-      assert.equal(values(form).get('booking'), '2026-11-12T14:30');
+      // An impossible date or time has no canonical form, so the text itself is submitted.
+      assert.equal(values(form).get('booking'), raw);
       assert.equal(changes.length, 0);
     }
     await edit(input, '2026-11-12 15:00');
@@ -131,7 +132,7 @@ test('same-day range validation rejects reversed times without sorting and recov
     assert.equal(end.value, '2026-11-12 08:30');
     assert.equal(changes.length, 0);
     assert.equal(values(form).get('booking-start'), '2026-11-12T09:00');
-    assert.equal(values(form).get('booking-end'), '2026-11-12T17:30');
+    assert.equal(values(form).get('booking-end'), '2026-11-12T08:30');
     await edit(end, '2026-11-12 10:30');
     await blur(end);
     assert.equal(await validity(form), true);
@@ -340,7 +341,7 @@ test('seconds are selectable, submitted, normalized and constrained at second pr
     assert.equal(values(form).get('booking'), '2026-11-12T14:31:00');
     await edit(input, '2026-11-12 14:31:06'); await key(input, 'Enter');
     assert.equal(await validity(input), false);
-    assert.equal(values(form).get('booking'), '2026-11-12T14:31:00');
+    assert.equal(values(form).get('booking'), '2026-11-12T14:31:06');
   } finally { await f.dispose(); }
 });
 

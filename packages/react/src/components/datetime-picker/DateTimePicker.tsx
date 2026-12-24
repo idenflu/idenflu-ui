@@ -10,6 +10,7 @@ import { useEscapeLayer } from "../../shared/escape-layer";
 import { PopupLayer } from "../../shared/PopupLayer";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useFieldError } from "../../shared/use-field-error";
+import { useFieldValidity } from "../../shared/use-field-validity";
 import { useFormReset } from "../../shared/use-form-reset";
 import { useOutsidePress } from "../../shared/use-outside-press";
 import { useValue } from "../../shared/use-value";
@@ -193,6 +194,7 @@ function DateTimeWidget({
   requiredMark,
   helperText,
   error: externalError,
+  onValidityChange,
   className,
   classNames,
   "aria-describedby": describedBy,
@@ -272,7 +274,11 @@ function DateTimeWidget({
     initial,
     onValuesChange
   );
-  const submitted = canonical(committed);
+  const confirmed = canonical(committed);
+  // Unreadable text is submitted as typed, like the other fields. Submitting the last
+  // confirmed value instead would hide the mistake from a form without validation.
+  const submitted = (endpoint: Endpoint) =>
+    parse(draft[endpoint])?.key ?? draft[endpoint].trim();
   const [panel, setPanel] = React.useState<Pair>(() =>
     toSelection(toDraft(values ?? initial))
   );
@@ -349,22 +355,12 @@ function DateTimeWidget({
   React.useEffect(() => {
     if (disabled || readOnly) close();
   }, [disabled, readOnly]);
-  React.useEffect(() => {
-    const message = validate(draft);
-    startRef.current?.setCustomValidity(message);
-    endRef.current?.setCustomValidity(message);
-  }, [
-    draft[0],
-    draft[1],
-    required,
-    range,
-    minuteStep,
-    showSeconds,
-    secondStep,
-    locale,
-    min,
-    max,
-  ]);
+  useFieldValidity(
+    [startRef, endRef],
+    validate(draft),
+    !!(disabled || readOnly),
+    onValidityChange
+  );
   // Reset restores the latest default unless the parent controls the value.
   useFormReset(startRef, () => {
     setDraft(toDraft(resetCommitted(initial)));
@@ -387,7 +383,7 @@ function DateTimeWidget({
     ];
     setDraft(toDraft(values ?? next));
     showIssue("");
-    if (next[0] !== submitted[0] || next[1] !== submitted[1]) commit(next);
+    if (next[0] !== confirmed[0] || next[1] !== confirmed[1]) commit(next);
     return true;
   };
   const openPanel = (endpoint: Endpoint = 0) => {
@@ -698,7 +694,7 @@ function DateTimeWidget({
           <input
             type="hidden"
             name={range ? `${name}-start` : name}
-            value={submitted[0] ?? ""}
+            value={submitted(0)}
             disabled={disabled}
           />
         )}
@@ -706,7 +702,7 @@ function DateTimeWidget({
           <input
             type="hidden"
             name={`${name}-end`}
-            value={submitted[1] ?? ""}
+            value={submitted(1)}
             disabled={disabled}
           />
         )}

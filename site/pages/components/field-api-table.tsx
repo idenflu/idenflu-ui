@@ -44,6 +44,7 @@ export const fieldProps:readonly APIPropertyRow[]=[
   ['required / readOnly / disabled','false','required는 필수값을 검증하고 라벨에 필수 표시를 추가합니다. 읽기 전용 값은 제출되며 비활성 값은 FormData에서 제외됩니다.'],
   ['size','기본 크기(md)','높이·여백·아이콘 크기를 같은 토큰으로 관리합니다.'],
   ['helperText / error','undefined','도움말과 외부 오류입니다. 둘 다 React 노드를 받으며 내부 형식·범위 오류도 표시하고 외부 error가 우선합니다. undefined·null·false·빈 문자열은 오류가 없는 것으로 봅니다. 외부 error는 문구와 aria-invalid에만 반영하므로 폼 제출을 막지 않습니다. 브라우저의 폼 검증에는 필드의 형식·범위·필수 조건만 사용합니다.'],
+  ['onValidityChange','undefined','입력한 글자를 값으로 확정할 수 있는지가 바뀌면 (valid, message)로 호출합니다. 잘못 입력한 동안에는 onValueChange가 호출되지 않아 앱에 이전 값이 남아 있으므로, valid가 false이면 저장을 막으세요. message는 이유를 설명하는 문구이고 유효하면 빈 문자열입니다. 처음부터 잘못된 값이나 비어 있는 필수 입력은 화면에 표시한 직후 호출합니다. 외부 error는 포함하지 않으며 비활성과 읽기 전용은 유효한 상태로 봅니다.'],
   ['ref','undefined','실제 input을 가리킵니다. 범위 선택의 표준 ref는 시작 입력입니다. ref.current?.focus()로 첫 오류나 원하는 필드로 이동합니다.'],
   ['aria-describedby / aria-invalid','undefined','외부 설명 ID와 내부 도움말·오류 ID를 함께 연결합니다. 외부 aria-invalid 또는 내부 오류가 있으면 오류 상태로 전달합니다. 오류 문구는 error나 별도 설명으로 제공하세요.'],
   ...fieldClassProps,

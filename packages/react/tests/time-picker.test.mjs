@@ -50,7 +50,7 @@ test('TimePicker normalizes typed times, submits canonical minutes and publishes
   }finally{await f.dispose();}
 });
 
-test('invalid times remain editable and never replace the committed form value',async()=>{
+test('invalid times remain editable, are never published and submit the typed text',async()=>{
   const f=fixture(),changes=[];
   try{
     await f.render(h('form',null,h(TimePicker,{label:'시간',name:'time',defaultValue:'09:30',onValueChange:value=>changes.push(value)})));
@@ -58,7 +58,7 @@ test('invalid times remain editable and never replace the committed form value',
     for(const raw of ['24:00','14:60','12:3','오전 9시','-1:00']){
       await edit(field,raw);await blur(field);
       assert.equal(field.value,raw);assert.equal(field.getAttribute('aria-invalid'),'true');
-      assert.equal(await validity(field),false);assert.equal(submitted(f.node),'09:30');
+      assert.equal(await validity(field),false);assert.equal(submitted(f.node),raw);
     }
     assert.deepEqual(changes,[]);
     await edit(field,'10:15');await key(field,'Enter');
@@ -274,7 +274,7 @@ test('seconds normalize, validate, submit, and reset with inclusive bounds',asyn
   try{
     await f.render(h('form',null,h(TimePicker,{label:'시간',name:'time',showSeconds:true,secondStep:5,min:'09:00:10',max:'10:00:20',defaultValue:'09:30',onValueChange:value=>changes.push(value)})));
     assert.equal(input(f.node).value,'09:30:00');assert.equal(submitted(f.node),'09:30:00');
-    for(const raw of ['09:00:09','10:00:25','09:15:03','09:15:60']){await edit(input(f.node),raw);await key(input(f.node),'Enter');assert.equal(await validity(input(f.node)),false);assert.equal(submitted(f.node),'09:30:00');}
+    for(const raw of ['09:00:09','10:00:25','09:15:03','09:15:60']){await edit(input(f.node),raw);await key(input(f.node),'Enter');assert.equal(await validity(input(f.node)),false);assert.equal(submitted(f.node),raw);}
     for(const [raw,expected] of [['090010','09:00:10'],['10:00:20','10:00:20'],['0945','09:45:00']]){await edit(input(f.node),raw);await key(input(f.node),'Enter');assert.equal(submitted(f.node),expected);}
     await act(async()=>f.node.querySelector('form').reset());assert.equal(submitted(f.node),'09:30:00');
     assert.deepEqual(changes,['09:00:10','10:00:20','09:45:00']);

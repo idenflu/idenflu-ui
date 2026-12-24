@@ -89,9 +89,19 @@
 
 입력과 선택 컴포넌트는 React의 `value`/`onValueChange` 또는 `defaultValue`를 사용합니다. `value`가 `undefined`일 때만 비제어 방식으로 `defaultValue`를 사용하며, 제어형의 `null`은 빈 값입니다. `TextField` 등 네이티브 입력 래퍼는 일반적인 `onChange`를 사용합니다. 날짜와 숫자의 `onValueChange`는 값을 확정하거나 증감할 때 호출하며 숫자는 정밀도를 유지하는 문자열을 전달합니다. 확정한 값이 이전과 같으면 호출하지 않습니다. 숫자는 `1000.10`과 `1000.1`을 같은 값으로 봅니다. 날짜는 `YYYY-MM-DD`, 시간은 `HH:mm`, 일시는 `YYYY-MM-DDTHH:mm` 형식이며 시간대를 변환하지 않습니다.
 
+숫자·날짜·시간·일시 필드에 잘못된 값을 입력하면 `onValueChange`를 호출하지 않으므로 앱의 상태에는 화면과 다른 이전 값이 남습니다. 저장 버튼이 상태를 그대로 보내는 화면에서는 `onValidityChange`로 입력을 확정할 수 있는지 받아 저장을 막으세요. 입력하는 동안 바로 호출하며 두 번째 인자는 이유를 설명하는 문구입니다. 브라우저 검증을 끈 `noValidate` 폼은 잘못된 입력을 이전 값으로 바꾸지 않고 입력한 글자 그대로 제출합니다.
+
+```tsx
+const [amount, setAmount] = React.useState<string | null>("1000");
+const [amountValid, setAmountValid] = React.useState(true);
+
+<NumberField label="금액" value={amount} onValueChange={setAmount} onValidityChange={setAmountValid} />
+<Button disabled={!amountValid} onClick={() => save({ amount })}>저장</Button>
+```
+
 `DataGrid`는 상태마다 같은 방식을 사용합니다. `query`, `filters`, `sortModel`, `selectedRowIds`, `page`, `pageSize`, `density`, `hiddenColumnIds`, `columnWidths`는 앱이 제어합니다. `defaultQuery`처럼 앞에 `default`를 붙인 속성은 처음 값만 정하고, 변경은 `onQueryChange`처럼 `on…Change`로 받습니다. 숨긴 열과 열 너비를 저장하는 방법은 [열 설정 저장과 복원](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-column-settings-title)을 참고하세요.
 
-컴포넌트의 값 변경은 React 콜백으로 받고 폼 유효성 검사는 앱에서 관리합니다. 이전 HTML 런타임과 DOM 이벤트 API는 제거했으며, 전환 방법은 [프로젝트 적용 가이드](../guides/consumer-guide.md#이전-html-구현에서-전환하기)를 참고하세요.
+컴포넌트의 값 변경은 React 콜백으로 받고 여러 필드를 함께 보는 폼 검증은 앱에서 관리합니다. 이전 HTML 런타임과 DOM 이벤트 API는 제거했으며, 전환 방법은 [프로젝트 적용 가이드](../guides/consumer-guide.md#이전-html-구현에서-전환하기)를 참고하세요.
 
 ### 속성 이름
 
@@ -108,6 +118,7 @@
 | `open` · `defaultOpen` · `onOpenChange` | 열림 상태. [열림 상태](#열림-상태) | `Dialog`, `Drawer`, `Popover`, `DropdownMenu`, `Tooltip` |
 | `motion` | 여닫기나 선택 전환에 모션을 적용할지 여부. 기본값은 `true`이며, `false`이거나 동작 줄이기를 켜면 바로 바뀝니다. | `Dialog`, `Drawer`, `Segmented` |
 | `value` · `defaultValue` · `onValueChange` | 입력·선택 값. `Slides`는 `index`·`defaultIndex`·`onIndexChange`, `DataState`는 `query`·`defaultQuery`·`onQueryChange`로 같은 방식을 따릅니다. | 입력·선택 컴포넌트, `Tabs`, `Tree`, `Segmented`, `CheckboxGroup`, `RadioGroup` |
+| `onValidityChange` | 입력한 글자를 값으로 확정할 수 있는지 알리는 처리기. [값과 이벤트](#값과-이벤트) | `NumberField`, 날짜·시간·일시 필드 |
 | `gap` · `rowGap` · `columnGap` | 숫자는 px, 문자열은 CSS 길이입니다. Grid는 space-01~space-20 이름도 받습니다. | `Box`, `Grid` |
 
 `Box`와 `Grid`의 숫자 간격은 `--space-unit`과 관계없이 고정됩니다. 여백 배율을 따라야 하는 간격은 `gap="var(--space-06)"`처럼 여백 토큰을 문자열로 지정합니다. `Grid`의 기본 간격은 `var(--space-06)`이며 기본 여백에서 24px입니다.

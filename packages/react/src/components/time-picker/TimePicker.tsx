@@ -9,6 +9,7 @@ import { dataAttributes, focusWithin } from "../../shared/forwarded-props";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useFieldError } from "../../shared/use-field-error";
+import { useFieldValidity } from "../../shared/use-field-validity";
 import { useFormReset } from "../../shared/use-form-reset";
 import { useValue } from "../../shared/use-value";
 import { useOutsidePress } from "../../shared/use-outside-press";
@@ -120,6 +121,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       requiredMark,
       helperText,
       error: externalError,
+      onValidityChange,
       className,
       classNames,
       "aria-describedby": describedBy,
@@ -258,18 +260,12 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
     React.useEffect(() => {
       if (disabled || readOnly) setOpen(false);
     }, [disabled, readOnly]);
-    React.useEffect(() => {
-      input.current?.setCustomValidity(validate(draft));
-    }, [
-      draft,
-      required,
-      min,
-      max,
-      minuteStep,
-      showSeconds,
-      secondStep,
-      messages,
-    ]);
+    useFieldValidity(
+      [input],
+      validate(draft),
+      !!(disabled || readOnly),
+      onValidityChange
+    );
     useFormReset(input, () => {
       setDraft(display(resetCommitted()));
       setError("");
@@ -477,11 +473,12 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
               <Icon name="clock" />
             </button>
           </div>
+          {/* Unreadable text is submitted as typed, like the other fields, not as the last confirmed time. */}
           {name && (
             <input
               type="hidden"
               name={name}
-              value={current ?? ""}
+              value={display(draft.trim())}
               disabled={disabled}
             />
           )}

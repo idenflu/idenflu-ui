@@ -86,6 +86,15 @@ export type BaseField = FocusWithinProps & LabelPositionProps & {
    */
   error?: React.ReactNode;
   /**
+   * 입력한 글자를 값으로 확정할 수 있는지가 바뀌면 호출합니다. valid가 false인 동안에는
+   * onValueChange를 호출하지 않아 앱에 이전 값이 남아 있으므로 저장을 막는 데 사용하세요.
+   * message는 이유를 설명하는 문구이며 유효하면 빈 문자열입니다. 처음부터 잘못된 값이거나
+   * 비어 있는 필수 입력은 화면에 표시한 직후 호출합니다. 외부 error는 포함하지 않으며,
+   * 비활성과 읽기 전용은 유효한 상태로 봅니다.
+   * @defaultValue undefined
+   */
+  onValidityChange?: (valid: boolean, message: string) => void;
+  /**
    * 라벨, 입력, 문구를 감싼 바깥 요소에 클래스를 추가합니다.
    * @defaultValue undefined
    */

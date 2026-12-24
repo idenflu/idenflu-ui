@@ -15,12 +15,13 @@ const props = [
   ['showSeconds', 'false', '초 선택을 켜면 HH:mm:ss 형식으로 표시하고 제출합니다. HH:mm 입력은 초를 00으로 보완합니다.'],
   ['secondStep', '1', '초 선택과 직접 입력의 단위입니다. 60을 나누어떨어지게 하는 양의 정수를 지정합니다.'],
   ['minuteStep', '1', '분 선택과 직접 입력의 단위입니다. 1·5·10·15·20·30·60처럼 60을 나누어떨어지게 하는 양의 정수를 지정합니다.'],
-  ['id / name', '자동 ID / undefined', '입력 ID와 폼 제출 키입니다. data-* 속성도 같은 입력에 전달합니다. 폼에는 확정된 시간 값을 제출하며 빈 값은 빈 문자열입니다.'],
+  ['id / name', '자동 ID / undefined', '입력 ID와 폼 제출 키입니다. data-* 속성도 같은 입력에 전달합니다. 폼에는 정리한 시간 값을 제출하며 빈 값은 빈 문자열입니다. 읽을 수 없는 입력은 이전 값으로 바꾸지 않고 입력한 글자를 그대로 제출하므로, noValidate 폼에서는 제출값을 확인하세요.'],
   ['required', 'false', '빈 값의 확정을 막고 폼 검증에서 입력을 요구합니다. 라벨에 필수 표시를 추가합니다.'],
   ['disabled / readOnly', 'false', '입력과 팝업 조작을 막습니다. disabled 값은 폼 제출에서도 제외합니다.'],
   ['size', 'md', '기존 텍스트필드와 같은 높이·간격 기준을 적용합니다.'],
   ['variant', "'default'", '입력 영역의 스타일입니다. default는 기존 테두리, fill은 입력과 시간 선택 버튼을 채운 배경과 투명한 테두리로 표시합니다. 마우스를 올리면 테두리만 강조하고 입력에 포커스하면 포커스 링을 표시합니다. 시간 선택 패널의 스타일과 키보드 조작은 같습니다.'],
   ['helperText / error', 'undefined', '보조 설명 또는 부모 폼의 오류 메시지입니다. React 노드를 받으며 입력의 설명으로 연결합니다. 외부 error는 문구와 aria-invalid에만 반영하므로 폼 제출을 막지 않습니다. 브라우저의 폼 검증에는 필드의 형식·범위·필수 조건만 사용합니다.'],
+  ['onValidityChange', 'undefined', '입력한 글자를 값으로 확정할 수 있는지가 바뀌면 (valid, message)로 호출합니다. 잘못 입력한 동안에는 onValueChange가 호출되지 않아 앱에 이전 값이 남아 있으므로, valid가 false이면 저장을 막으세요. message는 이유를 설명하는 문구이고 유효하면 빈 문자열입니다. 처음부터 잘못된 값이나 비어 있는 필수 입력은 화면에 표시한 직후 호출합니다. 외부 error는 포함하지 않으며 비활성과 읽기 전용은 유효한 상태로 봅니다.'],
   ['ref', 'undefined', '실제 input을 가리킵니다. ref.current?.focus()로 오류가 있는 입력이나 원하는 필드로 이동할 수 있습니다.'],
   ['aria-describedby / aria-invalid', 'undefined', '외부 설명 ID와 도움말·오류 ID를 함께 연결합니다. 내부 오류가 있으면 aria-invalid=true가 우선하며 오류가 없을 때는 외부 값을 유지합니다.'],
   ...focusProps,
@@ -134,6 +135,7 @@ export function TimePickerDemos() {
     <Section title="이벤트" description="제어형 value를 사용하면 onValueChange에서 부모 상태를 갱신하세요.">
       <ReferenceTable label="TimePicker 이벤트" rows={[
         ['onValueChange','(value: TimeValue) => void','직접 입력의 Enter·포커스 이동 또는 패널 확인에서 검증을 통과한 변경값을 전달합니다. 필수 입력이 아닐 때 비우면 null을 전달합니다.'],
+        ['onValidityChange','(valid: boolean, message: string) => void','입력한 글자를 시각으로 확정할 수 있는지가 바뀌면 전달합니다. 입력하는 동안 바로 호출하므로 저장 버튼을 누르기 전에 막을 수 있습니다.'],
         ['확인 / 취소','패널 동작','확인 전에는 값과 폼 제출값이 바뀌지 않습니다. 취소·Escape·바깥 클릭은 선택 중인 변경을 버립니다.'],
       ]} />
     </Section>

@@ -9,6 +9,7 @@ import { type Alignment } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useControlFormReset } from "../../shared/use-control-form-reset";
 import { useFieldError } from "../../shared/use-field-error";
+import { useFieldValidity } from "../../shared/use-field-validity";
 import { KeyboardArrowDownIcon, KeyboardArrowUpIcon } from "../../icons";
 import { useLocale } from "../locale/LocaleProvider";
 import { koreanMessages, type NumberFieldMessages } from "../locale/messages";
@@ -211,6 +212,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       size: sizeProp,
       helperText,
       error: externalError,
+      onValidityChange,
       className,
       classNames,
       "aria-describedby": describedBy,
@@ -328,11 +330,12 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       required && number.empty
         ? text.required
         : number.error || boundsError(number);
-    React.useEffect(() => {
-      inputRef.current?.setCustomValidity(
-        validate(parseNumber(draft, places, grouping, text)) || ""
-      );
-    }, [draft, places, grouping, min, max, required, text]);
+    useFieldValidity(
+      [inputRef],
+      validate(parsed) || "",
+      !!(disabled || readOnly),
+      onValidityChange
+    );
     // A controlled value that rejects an edit stays different, so the edit is published again.
     const publish = (next: string | null) => {
       const current = value === undefined ? committed.current : value;

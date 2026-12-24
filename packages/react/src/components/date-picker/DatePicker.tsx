@@ -5,6 +5,7 @@ import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useFieldError } from "../../shared/use-field-error";
+import { useFieldValidity } from "../../shared/use-field-validity";
 import { useFormReset } from "../../shared/use-form-reset";
 import { useOutsidePress } from "../../shared/use-outside-press";
 import {
@@ -215,6 +216,7 @@ function DateWidget({
   size,
   helperText,
   error: externalError,
+  onValidityChange,
   className,
   classNames,
   "aria-describedby": describedBy,
@@ -342,11 +344,12 @@ function DateWidget({
     return "";
   };
   const draftProblem = validPair(draft);
-  const validity = draftProblem && text[draftProblem];
-  React.useEffect(() => {
-    startRef.current?.setCustomValidity(validity);
-    if (range) endRef.current?.setCustomValidity(validity);
-  }, [validity, range]);
+  useFieldValidity(
+    [startRef, endRef],
+    draftProblem && text[draftProblem],
+    !!(disabled || readOnly),
+    onValidityChange
+  );
   const normalized = (pair: [string, string]): DateRangeValue => [
     parseDate(pair[0]) ? dateKey(parseDate(pair[0])!) : null,
     range && parseDate(pair[1]) ? dateKey(parseDate(pair[1])!) : null,
