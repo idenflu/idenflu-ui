@@ -6,6 +6,7 @@ import { documentStyles } from './styles.mjs';
 import { checkTokenDocumentation, readColorSources } from './sync-token-docs.mjs';
 import { checkSiteGuide } from './sync-site-guide.mjs';
 import { checkRepositorySiteLinks } from './check-site-links.mjs';
+import { checkRepositoryDocumentIndex } from './check-docs-index.mjs';
 import { checkPackageStyles, checkStyleAssets, checkStyleTokens } from '../packages/react/scripts/check-styles.mjs';
 import { syncTokenJson } from '../packages/react/scripts/generate-tokens.mjs';
 
@@ -50,6 +51,7 @@ for (const item of routes) {
   if (/^patterns\/(layout|page)\//.test(item.route)) throw new Error(`Excluded pattern: ${item.route}`);
 }
 checkSiteGuide(routes, await readFile(resolve(root, 'docs/guides/site-guide.md'), 'utf8'));
+await checkRepositoryDocumentIndex(root);
 const siteLinkCount = await checkRepositorySiteLinks(root);
 let scripts = 0;
 for (const directory of [site, resolve(site, 'scripts'), resolve(site, 'tests'), resolve(root, 'tests'), resolve(root, 'scripts')]) {
