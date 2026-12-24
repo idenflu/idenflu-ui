@@ -518,7 +518,8 @@ export interface DataGridProps<T> extends FocusWithinProps {
    */
   className?: string;
   /**
-   * 검색 결과 전체와 선택한 행을 파일로 내보내는 버튼을 표시합니다. 보이는 열만 저장합니다.
+   * 검색 결과 전체와 선택한 행을 파일로 내보내는 버튼을 표시합니다. 저장할 열은
+   * exportColumns로 정합니다.
    * @defaultValue false
    */
   exportable?: boolean;
@@ -533,6 +534,12 @@ export interface DataGridProps<T> extends FocusWithinProps {
    * @defaultValue ['csv']
    */
   exportFormats?: readonly DataGridExportFormat[];
+  /**
+   * 파일에 저장할 열입니다. visible은 보이는 열만, all은 숨긴 열까지 저장합니다. 열 순서는
+   * 화면과 같고, 열의 exportable이 false이면 두 값 모두 제외합니다.
+   * @defaultValue 'visible'
+   */
+  exportColumns?: 'visible' | 'all';
   /**
    * 셀 편집을 저장할 때 호출합니다. 그리드는 rows를 바꾸지 않으므로 앱에서 값을 반영합니다.
    * 지정하지 않으면 셀을 편집할 수 없습니다.
@@ -576,6 +583,8 @@ const gridClasses = cva('idsDataGrid-root', {
   },
 });
 const collator = new Intl.Collator('ko', { numeric: true, sensitivity: 'base' });
+/** Pinned columns come first; the others keep the order they were given in. */
+const pinnedFirst = <T,>(columns: DataGridColumn<T>[]) => columns.sort((a, b) => Number(b.pinned === 'start') - Number(a.pinned === 'start'));
 const positiveInteger = (value: number, fallback: number) => Number.isFinite(value) && value >= 1 ? Math.floor(value) : fallback;
 /** Missing, empty and incalculable values have no order, so they always sort last. */
 const isBlank = (value: string | number | null | undefined) => value == null || value === '' || Number.isNaN(value);
@@ -625,7 +634,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   density: controlledDensity, defaultDensity = 'default', onDensityChange, showDensityToggle = true, showColumnDividers = false, showSideBorders = false, showColumnFilterToggle = false, showColumnVisibility = true,
   hiddenColumnIds, defaultHiddenColumnIds = [], onHiddenColumnIdsChange, columnWidths, defaultColumnWidths, onColumnWidthsChange,
   loading = false, error, onRetry, emptyMessage: emptyMessageProp, maxHeight, fillHeight = false, scrollResetKey, className,
-  exportable = false, exportFileName = 'data-grid.csv', exportFormats = ['csv'], onCellEdit,
+  exportable = false, exportFileName = 'data-grid.csv', exportFormats = ['csv'], exportColumns = 'visible', onCellEdit,
   virtualized = false, pagination, footer, onFocus, onBlur, ...rest
 }: DataGridProps<T>, ref: React.ForwardedRef<HTMLDivElement>) {
   const text = useLocale().messages.dataGrid;
@@ -756,7 +765,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     const visible = columns.filter(column => !hidden.includes(column.id));
     // Keep a usable table when defaults hide every column or the column set changes.
     if (!visible.length && columns.length) visible.push(columns[0]);
-    return visible.sort((a, b) => Number(b.pinned === 'start') - Number(a.pinned === 'start'));
+    return pinnedFirst(visible);
   }, [columns, hidden]);
   const validIds = React.useMemo(() => new Set(rows.filter(row => !isRowSelectable || isRowSelectable(row)).map(getRowId)), [rows, isRowSelectable, getRowId]);
   const selectedSet = React.useMemo(() => new Set(selected.filter(value => validIds.has(value))), [selected, validIds]);
@@ -924,12 +933,13 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   };
   const changeQuery = (next: string) => { setQuery(next); resetPageFor(next); };
   const enabledExportFormats=exportable?[...new Set(exportFormats.filter(format=>format==='csv'||format==='xlsx'))]:[];
-  const nothingToExport = !visibleColumns.some(isDataGridColumnExported);
+  const fileColumns = exportColumns === 'all' ? pinnedFirst([...columns]) : visibleColumns;
+  const nothingToExport = !fileColumns.some(isDataGridColumnExported);
   const exportFile = async (format:DataGridExportFormat, exportRows: readonly T[], fileName: string) => {
     setExportError('');
     setExporting(true);
     try {
-      const options={rows: exportRows, columns: visibleColumns, fileName, messages: text};
+      const options={rows: exportRows, columns: fileColumns, fileName, messages: text};
       await (format==='xlsx'?downloadDataGridXlsx({...options, sheetName: text.sheetName}):downloadDataGridCsv(options));
     } catch {
       setExportError(text.exportFailed(format==='xlsx'?'Excel':'CSV'));

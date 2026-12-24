@@ -1747,6 +1747,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "exportColumns": {
+        "type": "\"all\" | \"visible\" | undefined",
+        "optional": true
+      },
       "exportFileName": {
         "type": "string | undefined",
         "optional": true

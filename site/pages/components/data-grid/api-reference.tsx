@@ -111,7 +111,8 @@ const displayProps: readonly PropertyRow[] = [
 ];
 
 const exportProps: readonly PropertyRow[] = [
-  ['exportable','false','exportFormats에 지정한 형식의 전체 내보내기 버튼을 표시합니다. 선택이 있으면 같은 형식의 선택 행 내보내기도 표시합니다. 현재 페이지나 렌더링된 가상 행만 내보내는 기능이 아닙니다. 보이는 열이 모두 파일에서 제외되면 버튼을 비활성화합니다.'],
+  ['exportable','false','exportFormats에 지정한 형식의 전체 내보내기 버튼을 표시합니다. 선택이 있으면 같은 형식의 선택 행 내보내기도 표시합니다. 현재 페이지나 렌더링된 가상 행만 내보내는 기능이 아닙니다. 저장할 열이 모두 파일에서 제외되면 버튼을 비활성화합니다.'],
+  ['exportColumns',"'visible'",'visible은 보이는 열만, all은 표시 열 메뉴나 hiddenColumnIds로 숨긴 열까지 저장합니다. 전체와 선택한 행, CSV와 Excel에 같은 규칙을 적용하고 열 순서는 화면과 같습니다. 열의 exportable이 false이면 두 값 모두 제외합니다.'],
   ['exportFormats',"['csv']",'csv와 xlsx 중 제공할 형식을 지정합니다. 두 형식을 지정하면 CSV와 Excel 버튼을 함께 표시하며, Excel 버튼에는 microsoft-excel 아이콘을 사용합니다. exportable이 true여야 표시됩니다.'],
   ['exportFileName',"'data-grid.csv'",'저장 시 제안할 파일명입니다. CSV·XLSX에 맞게 확장자를 바꾸며 선택 행은 -selected.csv 또는 -selected.xlsx를 붙입니다. 최종 파일명과 저장 위치는 저장 대화상자 또는 브라우저 설정을 따릅니다.'],
 ];
@@ -341,9 +342,9 @@ export function DataGridReference() {
       <DetailTable title="내장 도구의 역할" rows={[
         ['컬럼 필터 토글', 'showColumnFilterToggle=true이고 필터 가능한 열이 있으면 표시합니다. 초기에는 꺼져 있으며 켜면 열별 필터 행을 표시하고 조건을 적용합니다. 끄면 필터 행을 숨기고 조건을 적용하지 않으며 onFiltersChange({})로 초기화를 요청합니다.'],
         ['밀도 전환', '기본 행 간격과 compact를 전환합니다. 로딩·오류 상태에서는 비활성화합니다.'],
-        ['표시 열', '열이 둘 이상일 때 표시 열 메뉴를 제공합니다. 최소 한 개의 열은 유지하며, 숨긴 열과 exportable이 false인 열은 CSV·XLSX에서 제외합니다. ‘기본 열 복원’은 defaultHiddenColumnIds의 처음 구성으로 열 표시만 되돌리고 검색·필터·정렬·선택·페이지와 조절한 열 너비는 유지합니다. 복원으로 숨긴 열의 필터는 숨긴 열 필터에 표시합니다.'],
+        ['표시 열', '열이 둘 이상일 때 표시 열 메뉴를 제공합니다. 최소 한 개의 열은 유지하며, 숨긴 열은 exportColumns가 all일 때만 CSV·XLSX에 저장하고 exportable이 false인 열은 항상 제외합니다. ‘기본 열 복원’은 defaultHiddenColumnIds의 처음 구성으로 열 표시만 되돌리고 검색·필터·정렬·선택·페이지와 조절한 열 너비는 유지합니다. 복원으로 숨긴 열의 필터는 숨긴 열 필터에 표시합니다.'],
         ['검색', '전체 rows에서 accessor 값을 검색합니다. 검색어를 제어하려면 query와 onQueryChange를 함께 연결합니다.'],
-        ['CSV·Excel 내보내기', 'exportFormats에 지정한 형식별 버튼을 표시합니다. 검색·필터·정렬 결과 전체를 현재 보이는 열 순서로 저장하며 페이지나 가상화로 화면에 보이는 행 수와 무관합니다. 로딩·오류·결과 없음·저장 중에는 비활성화합니다.'],
+        ['CSV·Excel 내보내기', 'exportFormats에 지정한 형식별 버튼을 표시합니다. 검색·필터·정렬 결과 전체를 화면의 열 순서로 저장하며 페이지나 가상화로 화면에 보이는 행 수와 무관합니다. 로딩·오류·결과 없음·저장 중에는 비활성화합니다.'],
         ['선택 도구', 'selectable이며 선택 가능한 행을 선택하면 selection 묶음을 표시합니다. 선택 해제와 exportable일 때의 형식별 선택 행 내보내기가 포함됩니다. CSV·Excel 모두 검색 결과 밖의 선택도 포함합니다. selectionActions로 직접 구현한 선택 작업을 추가할 수 있습니다. 600px 이하 화면에서는 선택 전에도 내장 선택 도구의 공간을 확보해 툴바 높이를 유지하며, selectionActions는 내용에 따라 줄바꿈합니다.'],
         ['필터 초기화', '적용 중인 열별 필터 값이 있을 때 resetFilters 위치에 표시합니다. 클릭하면 필터를 비우고 onFiltersChange({})를 호출합니다.'],
       ]} />
@@ -468,7 +469,7 @@ const filters: DataGridFilters = {
         <div><dt>스크롤</dt><dd>본문이 넘치면 헤더 아래 본문 영역에 브라우저 기본 모양의 세로 스크롤바를 표시합니다. 스크롤바에 포커스하면 방향키·PageUp·PageDown·Home·End로 이동합니다. 가상화에서는 스크롤바를 드래그할 때 목적지 행을 먼저 렌더링한 뒤 이동하고, 스크롤하는 동안 행 hover 강조를 멈춥니다.</dd></div>
         <div><dt>접근성</dt><dd>네이티브 table로 렌더링하며 정렬 버튼·필터·체크박스·편집 컨트롤을 Tab으로 탐색합니다. 방향키 셀 이동을 제공하지 않으므로 role="grid"를 지정하지 않습니다. 첫 정렬 조건은 aria-sort로, 다중 정렬의 방향과 우선순위는 정렬 버튼의 설명으로 전달합니다. 헤더 체크박스는 일부만 선택하면 indeterminate로 표시합니다.</dd></div>
         <div><dt>가상화와 보조기기</dt><dd>가상화는 TanStack Virtual을 사용합니다. 헤더를 포함한 행 순서와 전체 행 수를 aria-rowindex·aria-rowcount로 전달하고, 떨어진 행 사이의 빈 공간 행은 접근성 트리에서 제외합니다. 행 수 정보가 화면 밖의 행을 바로 탐색할 수 있다는 뜻은 아니므로 보조기기 동작은 사용 환경에서 확인하세요. 보조기기로 모든 행을 차례로 읽어야 하면 virtualized={'{false}'}와 페이지 이동을 사용하세요.</dd></div>
-        <div><dt>파일 내보내기 범위</dt><dd>CSV·XLSX의 전체 내보내기는 검색·필터·정렬 결과 전체를 현재 보이는 열 순서로 저장합니다. 선택 행 내보내기는 현재 rows에서 선택된 행을 원래 입력 순서로 저장하므로 검색 결과 밖의 선택도 포함합니다. 두 형식 모두 header와 exportAccessor 값을 저장하고, exportAccessor가 없으면 accessor 값을 저장합니다. cell의 JSX는 저장하지 않으며 exportable이 false인 열은 제외합니다.</dd></div>
+        <div><dt>파일 내보내기 범위</dt><dd>CSV·XLSX의 전체 내보내기는 검색·필터·정렬 결과 전체를 화면의 열 순서로 저장합니다. 보이는 열만 저장하며, exportColumns를 all로 지정하면 숨긴 열까지 저장합니다. 선택 행 내보내기는 현재 rows에서 선택된 행을 원래 입력 순서로 저장하므로 검색 결과 밖의 선택도 포함합니다. 두 형식 모두 header와 exportAccessor 값을 저장하고, exportAccessor가 없으면 accessor 값을 저장합니다. cell의 JSX는 저장하지 않으며 exportable이 false인 열은 제외합니다.</dd></div>
         <div><dt>CSV와 Excel</dt><dd>CSV는 BOM을 포함한 텍스트이며 수식처럼 시작하는 문자열에 작은따옴표를 붙입니다. XLSX는 워크시트 한 개를 가진 실제 Excel 파일이며 number는 숫자 셀, string은 텍스트 셀, null·undefined는 빈 셀로 저장합니다. 수식처럼 시작하는 문자열도 텍스트로 보존하며 수식·차트·셀 JSX를 실행하거나 내보내지 않습니다. 기본 시트명은 데이터입니다.</dd></div>
         <div><dt>Excel 지원 범위</dt><dd>첫 행은 제목으로 강조하고 스크롤 중 고정합니다. 시트명은 1~31자이며 Excel에서 금지하는 문자를 포함할 수 없습니다. 헤더를 포함해 최대 1,048,576행·16,384열, 셀 텍스트는 32,767자까지 지원하며 초과하면 오류를 반환합니다. NaN·Infinity는 텍스트로 저장합니다.</dd></div>
         <div><dt>저장 위치 선택</dt><dd>showSaveFilePicker를 지원하면 파일명과 저장 위치를 선택하는 기본 저장 대화상자를 엽니다. 미지원 환경은 파일명 입력 prompt를 표시한 뒤 브라우저 다운로드 설정에 따라 저장합니다. 취소는 오류 없이 종료합니다. 저장 위치를 지정하는 prop은 없으며, 실패하면 그리드 툴바에 오류를 표시합니다.</dd></div>

@@ -15,6 +15,7 @@ import { DataGridSelectionScopeDemo } from './selection-scope-demo';
 import { DataGridColumnResetDemo } from './column-reset-demo';
 import { DataGridColumnSettingsDemo } from './column-settings-demo';
 import { DataGridExportValuesDemo } from './export-values-demo';
+import { DataGridExportColumnsDemo } from './export-columns-demo';
 import { DataGridSortOrderDemo } from './sort-order-demo';
 import { DataGridLinesDemo } from './lines-demo';
 import { DataGridPlaygroundDemos } from './playground-demo';
@@ -313,6 +314,7 @@ const [selected, setSelected] = useState<string[]>([]);
     <DataGridColumnResetDemo />
     <DataGridColumnSettingsDemo />
     <DataGridExportValuesDemo />
+    <DataGridExportColumnsDemo />
     <DataGridReference />
   </>;
 }
