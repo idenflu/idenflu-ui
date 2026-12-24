@@ -77,7 +77,7 @@
         "type": "ButtonVariant | undefined",
         "optional": true,
         "source": "package",
-        "description": "강조 강도를 정합니다. default는 채운 버튼, soft는 옅은 배경 버튼, outline은 테두리 버튼, ghost는 테두리 없는 버튼입니다. soft는 호버와 눌림에서 배경이 단계적으로 진해집니다. outline과 ghost는 호버와 눌림에서만 color 계열의 옅은 배경을 표시하며 ghost가 더 은은합니다.",
+        "description": "강조 강도를 정합니다. default는 채운 버튼, soft는 옅은 배경 버튼, outline은 테두리 버튼, ghost는 테두리 없는 버튼입니다. soft는 호버와 눌림에서 배경이 단계적으로 진해지며 secondary에서는 default와 모양이 같습니다. outline과 ghost는 호버와 눌림에서만 color 계열의 옅은 배경을 표시하며 ghost가 더 은은합니다.",
         "defaultValue": "'default'"
       }
     },

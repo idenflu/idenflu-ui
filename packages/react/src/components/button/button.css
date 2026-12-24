@@ -202,6 +202,11 @@
  * --text as the fill deepens. The dark theme keeps one label until pressed.
  */
 .idsButton-soft {
+  --_button-tint-rest: color-mix(
+    in srgb,
+    var(--_button-tint-hover) var(--_button-level, 62.5%),
+    var(--surface-raised)
+  );
   --_button-text: var(
     --button-text,
     color-mix(
@@ -241,17 +246,25 @@
     --_button-ink-pressed: 35%;
   }
 
+  /*
+   * The secondary fill is already pale, so soft matches it instead of adding a
+   * fainter step that would vanish on gray areas or read as disabled. Without
+   * --button-tint-hover the app tint is invalid and the rest color falls back.
+   */
   &.idsButton-secondary {
-    --_button-accent: var(--text-secondary);
+    --_button-text: var(--button-text, var(--text));
+    --_button-text-pressed: var(--button-text-pressed, var(--_button-text));
+    --_button-tint-app: color-mix(
+      in srgb,
+      var(--button-tint-hover) var(--_button-level, 62.5%),
+      var(--surface-raised)
+    );
+    --_button-tint-rest: var(--_button-tint-app, var(--secondary));
     --_button-tint-hover: var(--button-tint-hover, var(--secondary-hover));
     --_button-tint-pressed: var(--button-tint-pressed, var(--secondary-pressed));
   }
 
-  background: color-mix(
-    in srgb,
-    var(--_button-tint-hover) var(--_button-level, 62.5%),
-    var(--surface-raised)
-  );
+  background: var(--_button-tint-rest);
   color: var(--_button-text);
 
   &:disabled {

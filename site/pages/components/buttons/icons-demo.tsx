@@ -24,6 +24,7 @@ export const ButtonIconsDemos = () => {
           </Button>
           <Button
             variant="outline"
+            color="secondary"
             onClick={() => console.log("다운로드를 선택했습니다.")}
           >
             <DownloadIcon />
@@ -42,7 +43,7 @@ export const ButtonIconsDemos = () => {
   <PlusIcon />
   새로 만들기
 </Button>
-<Button variant="outline">
+<Button variant="outline" color="secondary">
   <DownloadIcon />
   다운로드
 </Button>

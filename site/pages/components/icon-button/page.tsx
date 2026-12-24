@@ -27,7 +27,7 @@ export function IconButtonDemos() {
       <CodeBlock code={sizeCode} language="tsx" copy aria-label="아이콘 전용 버튼 예제 코드" />
     </Section>
     <IconButtonPlaygroundDemos />
-    <Section id="icon-button-appearance" numbered={false} title="외형" description="variant와 color는 Button과 같은 값을 사용합니다. 기본값은 배경이 없는 ghost와 secondary입니다. 옆의 버튼보다 눈에 띄어야 하지만 화면의 주요 동작은 아니라면 옅은 배경의 soft를 사용합니다.">
+    <Section id="icon-button-appearance" numbered={false} title="외형" description="variant와 color는 Button과 같은 값을 사용합니다. 기본값은 배경이 없는 ghost와 secondary입니다. 옆의 버튼보다 눈에 띄어야 하지만 화면의 주요 동작은 아니라면 옅은 배경의 soft를 사용합니다. secondary의 soft는 default와 모양이 같습니다. 선택된 행처럼 --surface-selected를 칠한 영역에서는 outline을 사용합니다.">
       {appearances.map(({ color, label, icon }) => <div key={color} className="site-row" data-icon-button-color={color}>
         {(['default', 'soft', 'outline', 'ghost'] as const).map(variant => <IconButton key={variant} variant={variant} color={color} label={`${label} ${variant}`} tooltip={variant}><Icon name={icon} /></IconButton>)}
       </div>)}

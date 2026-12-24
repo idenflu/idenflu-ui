@@ -67,7 +67,7 @@ const buttonTokens: readonly Row[] = [
     "--button-text",
     "CSS 변수",
     "--text-on-color · color별 글자색",
-    "모든 variant의 레이블 색입니다. default는 --text-on-color(secondary는 --text), outline·ghost는 color의 글자색, soft는 color를 --text 쪽으로 섞은 색이 기본값입니다. 채움 버튼 안의 inverse Spinner도 이 색을 따릅니다. 비활성은 모든 variant에서 --text-disabled를 유지합니다.",
+    "모든 variant의 레이블 색입니다. default는 --text-on-color(secondary는 --text), outline·ghost는 color의 글자색, soft는 color를 --text 쪽으로 섞은 색(secondary는 --text)이 기본값입니다. 채움 버튼 안의 inverse Spinner도 이 색을 따릅니다. 비활성은 모든 variant에서 --text-disabled를 유지합니다.",
   ],
   [
     "--button-text-pressed",
@@ -85,7 +85,7 @@ const buttonTokens: readonly Row[] = [
     "--button-tint-hover / --button-tint-pressed",
     "CSS 변수",
     "color별 옅은 배경",
-    "outline과 soft의 호버·눌림 배경입니다. ghost는 같은 값을 72% 농도로 표시하고, soft는 호버 배경을 --surface-raised와 섞어 기본 배경으로 사용합니다. 생략하면 soft는 --primary·--danger에서 계산하고 secondary에는 --secondary-hover·--secondary-pressed를 사용합니다.",
+    "outline과 soft의 호버·눌림 배경입니다. ghost는 같은 값을 72% 농도로 표시하고, soft는 호버 배경을 --surface-raised와 섞어 기본 배경으로 사용합니다. 생략하면 soft는 --primary·--danger에서 계산하고, secondary에는 default와 같은 --secondary·--secondary-hover·--secondary-pressed를 사용합니다.",
   ],
   [
     "--control-radius / --focus",

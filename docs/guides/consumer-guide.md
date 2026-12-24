@@ -334,6 +334,8 @@ Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜
 ### Button 변수
 
 주요 동작 옆에서 옅은 배경으로 버튼 영역을 드러내려면 `variant="soft"`를 지정합니다.
+Secondary는 기본형의 배경이 이미 옅어 soft도 기본형과 모양이 같습니다.
+선택된 행처럼 `--surface-selected`를 칠한 영역에서는 soft의 배경이 묻히므로 `variant="outline"`을 사용합니다.
 아이콘만 표시할 때는 `<IconButton label="삭제" tooltip>`처럼 쓰면 이름을 툴팁으로도 표시합니다.
 기존에 `tooltip`에 불리언을 넘기던 앱은 이제 값이 참일 때 이름이 표시됩니다.
 툴팁을 숨기려면 생략하거나 `false`를 지정합니다.
@@ -345,10 +347,10 @@ Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜
 | --- | --- | --- |
 | `--button-bg` | `color`별 채움색: `--primary` · `--secondary` · `--danger` | `variant="default"`의 기본 배경 |
 | `--button-bg-hover` · `--button-bg-pressed` | `color`별 호버·눌림 채움색 | default의 호버·눌림 배경. 다크 테마 primary는 채움색을 밝게 섞은 값을 사용합니다. |
-| `--button-text` | default는 `--text-on-color`(secondary는 `--text`), soft는 글자 대비를 높인 계열색, outline·ghost는 `color`의 글자색 | 모든 variant의 레이블. 채움 버튼 안의 inverse `Spinner`도 레이블 색을 따릅니다. |
+| `--button-text` | default는 `--text-on-color`(secondary는 `--text`), soft는 글자 대비를 높인 계열색(secondary는 `--text`), outline·ghost는 `color`의 글자색 | 모든 variant의 레이블. 채움 버튼 안의 inverse `Spinner`도 레이블 색을 따릅니다. |
 | `--button-text-pressed` | `--button-text`, 없으면 `color`의 눌림 글자색 | 눌린 레이블 |
 | `--button-border` | primary `--border-accent`, secondary 입력창 기본 테두리와 같은 색(라이트 `#939393`, 다크 `#797979`), danger `--border-danger` | outline 테두리 |
-| `--button-tint-hover` · `--button-tint-pressed` | `color`별 옅은 배경 | soft와 outline의 호버·눌림 배경. soft는 호버 배경에 `--surface-raised`를 섞어 기본 배경을 만듭니다. ghost는 72% 농도로 표시합니다. |
+| `--button-tint-hover` · `--button-tint-pressed` | `color`별 옅은 배경 | soft와 outline의 호버·눌림 배경. soft는 호버 배경에 `--surface-raised`를 섞어 기본 배경을 만들며, secondary는 `--button-tint-hover`를 지정하지 않으면 `--secondary`를 씁니다. ghost는 72% 농도로 표시합니다. |
 
 `--button-bg`만 바꾸면 호버·눌림은 `color`의 기본값을 유지하므로 세 값을 함께 지정합니다. 상위 영역에 지정하면 영역 안의 모든 `color`와 `IconButton`에 적용되므로, 특정 버튼만 바꿀 때는 `className`에 지정합니다.
 

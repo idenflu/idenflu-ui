@@ -98,6 +98,46 @@ test('soft rests on a tint, deepens on hover and press, and keeps labels at 4.5:
   }
 });
 
+test('secondary soft matches the secondary fill in every state and still follows the button variables', async ({ page }) => {
+  const elements = {
+    Button: (props, name) => `<ui.Button ${props}>${name}</ui.Button>`,
+    ButtonLink: (props, name) => `<ui.ButtonLink href="#target" ${props}>${name}</ui.ButtonLink>`,
+    IconButton: (props, name) => `<ui.IconButton label="${name}" ${props}><ui.Icon name="plus" /></ui.IconButton>`,
+  };
+  const markup = Object.entries(elements).flatMap(([type, render]) => [
+    render('color="secondary" variant="default"', `${type} 기본형`),
+    render('color="secondary" variant="soft"', `${type} soft`),
+    render('color="secondary" variant="soft" className="custom"', `${type} 재정의`),
+  ]).join('');
+  expect(await mountPackage(page, `export default function () { return <>${markup}</>; }`, { css: `${still}
+    .custom { --button-text: #3b0764; --button-text-pressed: #111827; --button-tint-hover: #ede9fe; --button-tint-pressed: #ddd6fe; }` })).toEqual([]);
+  const states = async target => {
+    await page.mouse.move(0, 0);
+    const looks = [await paint(target)];
+    await target.hover();
+    looks.push(await paint(target));
+    await page.mouse.down();
+    looks.push(await paint(target));
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+    return looks;
+  };
+  for (const theme of themes) {
+    await setTheme(page, theme);
+    for (const type of Object.keys(elements)) {
+      const target = name => page.getByRole(type === 'ButtonLink' ? 'link' : 'button', { name: `${type} ${name}`, exact: true });
+      expect(await states(target('soft')), `${theme} ${type}`).toEqual(await states(target('기본형')));
+      const [rest, hover, pressed] = await states(target('재정의'));
+      expect([rest.color, hover.color, pressed.color], `${theme} ${type} labels`).toEqual(['rgb(59, 7, 100)', 'rgb(59, 7, 100)', 'rgb(17, 24, 39)']);
+      expect([hover.background, pressed.background], `${theme} ${type} tints`).toEqual(['rgb(237, 233, 254)', 'rgb(221, 214, 254)']);
+      // An app tint also reaches the rest color, mixed toward the raised surface.
+      const [red, green, blue] = channels(rest.background);
+      expect(blue, `${theme} ${type} rest`).toBeGreaterThan(red);
+      expect(red).toBeGreaterThan(green);
+    }
+  }
+});
+
 test('soft shares the corners, public variables, focus ring and disabled behavior of other buttons', async ({ page }) => {
   await mountPackage(page, source, { css: `${still}
     .custom { --button-text: #3b0764; --button-tint-hover: #ede9fe; --button-tint-pressed: #ddd6fe; }` });
