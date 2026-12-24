@@ -19,7 +19,7 @@ import { DataGridCellEditor, downloadDataGridCsv } from './DataGridTools';
 import { downloadDataGridXlsx } from './data-grid-xlsx-download';
 import { DataGridEditorNoticeContext } from './data-grid-editor-notice';
 import { dataGridFileName, isDataGridColumnExported, type DataGridExportFormat } from './data-grid-file';
-import { DataGridBody, type DataGridVirtualizationOptions } from './data-grid-virtual';
+import { DataGridBody, defaultVirtualHeight, virtualRowEstimate, type DataGridVirtualizationOptions } from './data-grid-virtual';
 import { TableScrollbars } from '../table/TableScrollbars';
 import { useLocale } from '../locale/LocaleProvider';
 import type { DataGridMessages } from '../locale/messages';
@@ -490,7 +490,8 @@ export interface DataGridProps<T> extends FocusWithinProps {
    */
   maxHeight?: number | string;
   /**
-   * 높이가 정해진 세로 flex 컨테이너의 남은 높이를 채웁니다.
+   * 높이가 정해진 세로 flex 컨테이너의 남은 높이를 채웁니다. 가상 스크롤에서는 일반
+   * 블록 부모의 높이도 넘지 않으며, 그 높이가 정해지지 않으면 표를 480px로 제한합니다.
    * @defaultValue false
    */
   fillHeight?: boolean;
@@ -673,9 +674,10 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   } | null>(null);
   const virtualEnabled = virtualized !== false;
   const virtualMaxHeight = typeof maxHeight === 'number'
-    ? Number.isFinite(maxHeight) && maxHeight > 0 ? maxHeight : 480
-    : typeof maxHeight === 'string' && maxHeight.trim() && !/^(none|initial|inherit|unset|revert|revert-layer)$/i.test(maxHeight.trim()) ? maxHeight : 480;
+    ? Number.isFinite(maxHeight) && maxHeight > 0 ? maxHeight : defaultVirtualHeight
+    : typeof maxHeight === 'string' && maxHeight.trim() && !/^(none|initial|inherit|unset|revert|revert-layer)$/i.test(maxHeight.trim()) ? maxHeight : defaultVirtualHeight;
   const viewportMaxHeight = virtualEnabled && (!fillHeight || maxHeight !== undefined) ? virtualMaxHeight : maxHeight;
+  const virtualOptions = typeof virtualized === 'object' ? virtualized : undefined;
   const paginated = pagination ?? !virtualEnabled;
   const size = positiveInteger(requestedPageSize, 10);
   const needle = searchable ? searchableText(query) : '';
@@ -730,6 +732,11 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   const pageCount = paginated ? Math.max(1, Math.ceil(filtered.length / size)) : 1;
   const page = !paginated || (criteriaChanged && controlledPage === undefined) ? 1 : Math.min(pageCount, positiveInteger(requestedPage, 1));
   const shownRows = React.useMemo(() => paginated ? filtered.slice((page - 1) * size, page * size) : filtered, [paginated, filtered, page, size]);
+  // A virtual grid that fills its parent starts from the default height instead of its rows.
+  // It still grows and shrinks to a parent with a height, but without one the rows would
+  // stretch the viewport until every row is on screen and rendered.
+  const viewportBasis = virtualEnabled && fillHeight && maxHeight === undefined
+    && shownRows.length * virtualRowEstimate(virtualOptions, density) > defaultVirtualHeight ? defaultVirtualHeight : undefined;
   const visibleColumns = React.useMemo(() => {
     const visible = columns.filter(column => !hidden.includes(column.id));
     // Keep a usable table when defaults hide every column or the column set changes.
@@ -1067,7 +1074,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
       {exportError && <p className="idsDataGrid-exportError" role="alert">{exportError}</p>}
     </div>
 
-    <div className="idsTable-viewport idsDataGrid-viewport" style={viewportMaxHeight === undefined ? undefined : {maxHeight:viewportMaxHeight}}>
+    <div className="idsTable-viewport idsDataGrid-viewport" style={{maxHeight:viewportMaxHeight, flexBasis:viewportBasis}}>
     <TableContainer id={`${id}-scroll`} ref={scroll} className="idsDataGrid-scroll" label={text.table(label)} aria-busy={loading} style={{...(virtualEnabled ? {overflowAnchor:'none'} : {}), ...(pinnedWidth ? {'--_data-grid-pinned-width':`${pinnedWidth}px`} : {})} as React.CSSProperties}>
       <Table size={density === 'compact' ? 'sm' : 'md'} interactive showColumnDividers={showColumnDividers} aria-rowcount={virtualEnabled ? headerRows + (blocked || !count ? 1 : filtered.length) : undefined} aria-colcount={virtualEnabled ? columnCount : undefined} className="idsDataGrid-table" style={{width:visibleColumns.reduce((sum, column) => sum + columnWidth(column), selectable ? 52 : 0)}}>
         <caption className="idsDataGrid-visuallyHidden">{label}</caption>
@@ -1114,7 +1121,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
         })}</TableRow>}</TableHeader>
         <DataGridBody enabled={virtualEnabled && !blocked && count > 0}
           rows={shownRows} getRowId={getRowId} scrollRef={scroll} headerRef={header} prepareScrollRef={prepareScroll}
-          keepRowIds={keepRowIds} options={typeof virtualized === 'object' ? virtualized : undefined}
+          keepRowIds={keepRowIds} options={virtualOptions}
           density={density} headerRows={headerRows} maxHeight={virtualMaxHeight}
           resetKey={JSON.stringify([criteria, paginated ? page : 'all', virtualEnabled && [blocked, headerRows], scrollResetKey])}
           measureKey={JSON.stringify([density, resolvedWidths, visibleColumns.map(column => column.id), headerRows])}

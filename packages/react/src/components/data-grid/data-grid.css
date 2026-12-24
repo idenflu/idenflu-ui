@@ -216,6 +216,11 @@
 
 .idsDataGrid-fillHeight {
   flex: 1 1 0;
+
+  /* A block parent cannot shrink the grid. Keep the rows scrolling inside its height. */
+  &[data-virtualized] {
+    max-height: 100%;
+  }
 }
 
 .idsDataGrid-toolbar {

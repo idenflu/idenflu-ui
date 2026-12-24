@@ -34,15 +34,22 @@ interface Options<T> {
   prepareScrollRef: PrepareTableScrollRef;
 }
 
+/** Viewport height of a virtual grid that no maxHeight or parent limits. */
+export const defaultVirtualHeight = 480;
+
+/** Height assumed for a row that has not been rendered yet. */
+export function virtualRowEstimate(options: DataGridVirtualizationOptions | undefined, density: 'default' | 'compact') {
+  const requested = options?.estimateRowHeight;
+  return requested !== undefined && Number.isFinite(requested) && requested > 0
+    ? Math.min(1000, Math.max(16, requested)) : density === 'compact' ? 40 : 56;
+}
+
 export function useDataGridVirtualization<T>({enabled, rows, getRowId, scrollRef, headerRef, keepRowIds, options, density, headerRows, maxHeight, resetKey, measureKey, prepareScrollRef}: Options<T>) {
-  const defaultEstimate = density === 'compact' ? 40 : 56;
-  const requestedEstimate = options?.estimateRowHeight;
-  const estimate = requestedEstimate !== undefined && Number.isFinite(requestedEstimate) && requestedEstimate > 0
-    ? Math.min(1000, Math.max(16, requestedEstimate)) : defaultEstimate;
+  const estimate = virtualRowEstimate(options, density);
   const requestedOverscan = options?.overscan;
   const overscan = requestedOverscan !== undefined && Number.isFinite(requestedOverscan) && requestedOverscan >= 0
     ? Math.min(100, Math.floor(requestedOverscan)) : 8;
-  const initialHeight = typeof maxHeight === 'number' && Number.isFinite(maxHeight) && maxHeight > 0 ? maxHeight : 480;
+  const initialHeight = typeof maxHeight === 'number' && Number.isFinite(maxHeight) && maxHeight > 0 ? maxHeight : defaultVirtualHeight;
   const initialRect = React.useMemo(() => ({width:0, height:initialHeight}), [initialHeight]);
   const [headerHeight, setHeaderHeight] = React.useState((density === 'compact' ? 40 : 48) + (headerRows > 1 ? 56 : 0));
   const rowIds = React.useMemo(() => rows.map(getRowId), [rows, getRowId]);
