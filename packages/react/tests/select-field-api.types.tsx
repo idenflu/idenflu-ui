@@ -51,3 +51,9 @@ const projects = [{value:'home', label:'홈', amount: 1500}];
 <Select label="가격" options={projects} renderValue={item => item.price} />;
 // @ts-expect-error An option renderer must return React content.
 <MultiSelect label="항목" options={projects} renderOption={item => item} />;
+
+// The empty value as an item belongs to single selection. Nothing selected is an empty list in MultiSelect.
+<Select label="청구 회차" options={options} emptyOptionLabel="지정 안 함" />;
+<SearchSelect label="거래처" options={options} emptyOptionLabel="지정 안 함" />;
+// @ts-expect-error MultiSelect clears its list instead of selecting an empty value.
+<MultiSelect label="팀" options={options} emptyOptionLabel="지정 안 함" />;

@@ -239,6 +239,14 @@ export interface SelectProps<Option extends SelectOption = SelectOption> extends
    * @defaultValue false
    */
   clearable?: boolean;
+  /**
+   * 목록 맨 앞에 표시하는 빈 값 항목의 문구입니다. "지정 안 함"처럼 고르지 않은 상태도
+   * 하나의 선택일 때 사용합니다. 이 항목을 고르면 onValueChange에 빈 문자열을
+   * 전달하고, 값이 비어 있는 필드에는 placeholder 대신 이 문구를 표시합니다. 폼에는 빈
+   * 문자열로 제출하며 required 필드에서는 선택이 없는 것으로 봅니다.
+   * @defaultValue undefined
+   */
+  emptyOptionLabel?: string;
 }
 
 /**
@@ -347,6 +355,7 @@ interface SelectCoreProps extends SelectShared, SelectSearch {
   searchable?: boolean;
   presentation?: "default" | "inline";
   clearable?: boolean;
+  emptyOptionLabel?: string;
   maxVisibleLabels?: number;
   maxVisibleTags?: number | "responsive";
   showSelectAll?: boolean;
@@ -386,6 +395,7 @@ const SelectCore = ({
   searchable,
   presentation = "default",
   clearable = false,
+  emptyOptionLabel,
   maxVisibleLabels,
   maxVisibleTags = "responsive",
   showSelectAll = false,
@@ -405,6 +415,14 @@ const SelectCore = ({
 }: SelectCoreProps) => {
   const size = useInheritedControlSize(sizeProp);
   const text = useLocale().messages.select;
+  // The empty value as an item of its own. It has no application fields, so it is never
+  // passed to the renderers, and it replaces an option an app gave the empty value.
+  const emptyOption = React.useMemo<SelectOption | null>(
+    () =>
+      emptyOptionLabel && !multiple ? { value: "", label: emptyOptionLabel } : null,
+    [emptyOptionLabel, multiple]
+  );
+  const emptyShown = emptyOption && !selected.length ? emptyOption.label : null;
   const placeholder = placeholderProp ?? text.placeholder;
   const generatedId = React.useId();
   const id = idProp ?? generatedId;
@@ -569,7 +587,7 @@ const SelectCore = ({
       </span>
     );
   };
-  const displayValue = renderDisplayValue();
+  const displayValue = renderDisplayValue() ?? emptyShown;
   const validSelected = selectedOptions
     .filter((option) => option.value !== "" && !option.disabled)
     .map((option) => option.value);
@@ -602,15 +620,28 @@ const SelectCore = ({
       .join(" ") || undefined;
   // Server results already match the search text, such as an employee number missing from the label.
   const filter = searchable && !server && searchKey(searchText.text);
+  const listed = React.useMemo(
+    () =>
+      emptyOption
+        ? [emptyOption, ...options.filter((option) => option.value !== "")]
+        : options,
+    [emptyOption, options]
+  );
+  const isSelected = (option: SelectOption) =>
+    option === emptyOption ? !selected.length : selectedSet.has(option.value);
+  // The empty item is a starting position only for an empty field, so Enter pressed right after
+  // opening the list never removes a selection.
+  const firstOf = (items: readonly SelectOption[]) =>
+    items.find((option) => option !== emptyOption || !selected.length)?.value ?? null;
   // The first enabled option whose label matches typed text. Server results are not known yet.
-  const localMatch = (next: string) =>
-    server
-      ? null
-      : options.find(
-          (option) =>
-            !option.disabled &&
-            searchKey(option.label).includes(searchKey(next))
-        )?.value ?? null;
+  const localMatch = (next: string) => {
+    if (server) return null;
+    const key = searchKey(next);
+    const matches = listed.filter(
+      (option) => !option.disabled && searchKey(option.label).includes(key)
+    );
+    return key ? matches[0]?.value ?? null : firstOf(matches);
+  };
   const typeQuery = (event: React.ChangeEvent<HTMLInputElement>) => {
     changeQuery(event.target.value);
     // Results kept during a composition keep their active option too.
@@ -626,13 +657,16 @@ const SelectCore = ({
   const visible = resultsPending
     ? []
     : filter
-    ? options.filter((option) => searchKey(option.label).includes(filter))
-    : options;
+    ? listed.filter((option) => searchKey(option.label).includes(filter))
+    : server && query.trim()
+    ? // The empty item is not a result of the search.
+      listed.filter((option) => option !== emptyOption)
+    : listed;
   const enabled = visible.filter((option) => !option.disabled);
   // New server results arrive without a keyboard position; start from the first enabled result.
   const activeValue =
     server && !enabled.some((option) => option.value === active)
-      ? enabled[0]?.value ?? null
+      ? firstOf(enabled)
       : active;
   // The bulk action covers enabled options matching the search among those provided, never unloaded data.
   const bulkAvailable = Boolean(
@@ -681,7 +715,7 @@ const SelectCore = ({
     const input = search.current;
     if (searchInput && !open && input && input.ownerDocument.activeElement === input)
       input.select();
-  }, [searchInput, open, shownLabel]);
+  }, [searchInput, open, shownLabel, emptyShown]);
   useFormReset(root, () => {
     onReset();
     setOpen(false);
@@ -750,9 +784,7 @@ const SelectCore = ({
     if (disabled || readOnly) return;
     setOpen(true);
     setActive(
-      enabled.find((option) => selectedSet.has(option.value))?.value ??
-        enabled[0]?.value ??
-        null
+      enabled.find(isSelected)?.value ?? firstOf(enabled)
     );
   };
   const closeMenu = (restoreFocus = false) => {
@@ -819,9 +851,9 @@ const SelectCore = ({
     );
   };
   const selectOption = (value: string) => {
-    const option = options.find((item) => item.value === value);
+    const option = listed.find((item) => item.value === value);
     if (readOnly || resultsPending || !option || option.disabled) return;
-    remember([option]);
+    if (option !== emptyOption) remember([option]);
     onSelect(value);
     if (!multiple) closeMenu(true);
   };
@@ -894,7 +926,8 @@ const SelectCore = ({
         (event.key === " " && !(event.target instanceof HTMLInputElement)))
     ) {
       event.preventDefault();
-      if (activeValue) selectOption(activeValue);
+      // Without emptyOptionLabel an option with the empty value is only a placeholder.
+      if (activeValue || (emptyOption && activeValue === "")) selectOption(activeValue);
     } else if (!searchable && typeahead.accepts(event)) {
       // Without a search, typing the start of a label opens the list on that option.
       event.preventDefault();
@@ -902,7 +935,7 @@ const SelectCore = ({
         event,
         enabled.map((option) => option.label),
         enabled.findIndex((option) =>
-          open ? option.value === activeValue : selectedSet.has(option.value)
+          open ? option.value === activeValue : isSelected(option)
         )
       );
       if (!open) openMenu();
@@ -957,7 +990,7 @@ const SelectCore = ({
       ? text.searching
       : status === "error"
       ? text.searchFailed
-      : visible.length
+      : visible.some((option) => option !== emptyOption) || (visible.length && !server)
       ? null
       : server && !query.trim()
       ? text.searchPrompt
@@ -1054,11 +1087,11 @@ const SelectCore = ({
               key={option.value}
               id={`${id}-option-${index}`}
               option={option}
-              selected={selectedSet.has(option.value)}
+              selected={isSelected(option)}
               active={activeValue === option.value}
               checkbox={checkbox}
               className={`idsSelect-option${optionClass}`}
-              renderOption={renderOption}
+              renderOption={option === emptyOption ? undefined : renderOption}
               onActivate={setActive}
               onSelect={selectRow}
             />
@@ -1165,8 +1198,10 @@ const SelectCore = ({
               disabled={disabled}
               readOnly={readOnly}
               // An empty search keeps the current selection readable while the list is open.
-              placeholder={(open && shownLabel) || placeholder}
-              value={open ? query : shownLabel ?? ""}
+              placeholder={
+                (open && shownLabel) || (placeholderProp ?? emptyShown ?? placeholder)
+              }
+              value={open ? query : shownLabel ?? emptyShown ?? ""}
               onFocus={(event) => {
                 // Focus alone only reads the field. A press, typing or an arrow key opens the list.
                 if (!open && !readOnly) event.currentTarget.select();
@@ -1294,7 +1329,9 @@ const SelectCore = ({
             tabIndex={0}
             className={`idsSelect-trigger${triggerClass}`}
             role="combobox"
-            aria-label={`${label}: ${selectedLabels.join(", ") || placeholder}`}
+            aria-label={`${label}: ${
+              selectedLabels.join(", ") || (emptyShown ?? placeholder)
+            }`}
             aria-haspopup="listbox"
             aria-expanded={open}
             aria-controls={listId}

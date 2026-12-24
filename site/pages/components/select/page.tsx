@@ -3,6 +3,7 @@ import { SelectAPIReference } from "./api-reference";
 import { SelectBindingExample } from "./binding-example";
 import { CustomOptionsExample } from "./custom-options.example";
 import { CustomValuesExample } from "./custom-values.example";
+import { EmptyOptionExample } from "./empty-option.example";
 import { SelectFieldDemo } from "./field-demo";
 import { SelectServerSearchDemo } from "./server-search-demo";
 import { SelectVariantDemo } from "./variant-demo";
@@ -389,6 +390,20 @@ const [reviewer, setReviewer] = useState("design");
           copy
           aria-label="선택 지우기 코드"
         />
+      </Section>
+      <Section
+        id="select-empty-option"
+        numbered={false}
+        title="지정 안 함 항목"
+        description="고르지 않은 상태도 하나의 선택이면 emptyOptionLabel로 목록 맨 앞에 빈 값 항목을 둡니다. 앱에서 'none' 같은 대신할 값을 만들고 다시 바꿀 필요가 없습니다."
+      >
+        <EmptyOptionExample />
+        <CodeBlock code={sources["select/empty-option"]} language="tsx" copy maxHeight={480} aria-label="지정 안 함 항목 코드" />
+        <ul className="site-stack">
+          <li>이 항목을 고르면 <code>onValueChange("")</code>를 호출하고 폼에는 빈 문자열을 제출합니다. 값이 비어 있으면 필드에 placeholder 대신 이 문구를 표시하고 목록에도 선택한 항목으로 표시합니다.</li>
+          <li>SearchSelect의 placeholder는 목록을 연 빈 검색창에 표시합니다. 검색어를 입력하면 문구가 일치할 때만 이 항목이 남고, 서버 검색에서는 검색어가 없을 때만 표시합니다.</li>
+          <li>아직 고르지 않은 값과 ‘지정 안 함’을 구분해 저장해야 하면 비어 있지 않은 value를 가진 일반 옵션을 추가하세요. required 필드에서는 이 항목도 선택이 없는 것으로 보아 제출을 막습니다.</li>
+        </ul>
       </Section>
       <Section
         title="복수 선택"

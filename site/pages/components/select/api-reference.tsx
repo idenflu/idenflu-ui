@@ -41,6 +41,7 @@ export function SelectAPIReference() {return <>
     ]} />
     <ReferenceTable label="Select · SearchSelect 추가 속성" contracts={['Select','SearchSelect']} rows={[
       ['clearable','false',"값이 있을 때 필드 안에 선택 지우기 버튼을 표시합니다. 누르면 onValueChange('')를 한 번 호출하고 트리거나 검색창으로 포커스를 돌려주며 목록은 열지 않습니다. 빈 값·disabled·readOnly에서는 버튼을 숨깁니다. 검색어를 지우거나 Escape·Tab으로 목록을 닫는 동작은 선택값을 유지합니다. required 필드에서 지우면 빈 필드와 같은 필수 검증을 받고, 이미 제출을 시도한 필드는 바로 필수 오류를 표시합니다."],
+      ['emptyOptionLabel','undefined',"목록 맨 앞에 빈 값을 고르는 항목을 이 문구로 추가합니다. 고르면 onValueChange('')를 호출하고 목록을 닫습니다. 값이 비어 있으면 필드에 placeholder 대신 이 문구를 표시합니다. SearchSelect의 placeholder는 목록을 연 빈 검색창에 표시합니다. 방향키·Home·문자 입력으로 이동할 수 있고 renderOption·renderValue에는 전달하지 않습니다. 선택값이 있을 때 목록을 열거나 검색어를 지워도 이 항목부터 시작하지 않습니다. 서버 검색에서는 검색어가 없고 searchStatus가 success일 때만 표시합니다. 폼에는 빈 문자열로 제출하고 required에서는 선택이 없는 것으로 봅니다."],
     ]} />
     <ReferenceTable label="SearchSelect · MultiSelect 서버 검색 속성" contracts={['SearchSelect','MultiSelect']} rows={[
       ['searchMode',"'local'",'local은 options를 label의 대소문자와 띄어쓰기를 구분하지 않는 부분 일치로 거릅니다. server는 options를 거르지 않고 그대로 표시하므로 onQueryChange로 받은 검색어에 맞춰 앱이 요청한 결과를 전달합니다. 사번처럼 label에 없는 값으로 찾은 결과도 표시합니다. MultiSelect는 searchable과 함께 지정합니다.'],
@@ -59,7 +60,7 @@ export function SelectAPIReference() {return <>
     ]} />
   </Section>
   <Section id="select-options" title="옵션 · SelectOption" description="표시 문구와 제출값을 분리합니다. 같은 value를 여러 옵션에 사용하지 마세요."><ReferenceTable label="SelectOption" contracts="SelectOption" rows={[
-    ['value / label','필수','value는 상태·콜백·폼 제출값이고 label은 화면의 문구입니다. 빈 문자열은 단일 선택의 미선택 값이므로 실제 선택값에는 비어 있지 않은 value를 사용하세요.'],
+    ['value / label','필수','value는 상태·콜백·폼 제출값이고 label은 화면의 문구입니다. 빈 문자열은 단일 선택의 미선택 값이므로 실제 선택값에는 비어 있지 않은 value를 사용하세요. ‘지정 안 함’처럼 빈 값을 고르는 항목은 emptyOptionLabel로 추가합니다.'],
     ['disabled','false','선택·키보드 이동에서 제외합니다. 비활성 옵션은 유효한 폼 선택값으로 취급하지 않습니다. 이미 선택된 값이 비활성이면 선택 표시는 유지하고, 필드 아래에 ‘제출에서 제외된 항목({label})’ 안내를 표시합니다. 태그형은 해당 태그에 취소선을 긋고 X 버튼으로 제거할 수 있게 둡니다. 필드 전체가 disabled이면 안내하지 않습니다.'],
     ['description','undefined','기본 목록에 표시하는 보조 설명입니다. renderOption으로 내용을 바꾸면 필요한 설명을 직접 넣습니다.'],
     ['icon','undefined','기본 목록·단일 선택값·태그형에 표시하는 장식 아이콘입니다. 렌더링 함수를 지정한 곳에서는 필요한 아이콘을 직접 넣습니다.'],

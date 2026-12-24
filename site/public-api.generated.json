@@ -119,6 +119,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "emptyOptionLabel": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "error": {
         "type": "React.ReactNode",
         "optional": true
@@ -243,6 +247,10 @@
       },
       "disabled": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "emptyOptionLabel": {
+        "type": "string | undefined",
         "optional": true
       },
       "error": {
