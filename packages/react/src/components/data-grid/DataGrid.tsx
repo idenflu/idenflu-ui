@@ -201,7 +201,7 @@ export interface DataGridProps<T> extends FocusWithinProps {
   label: string;
   /**
    * 전체 데이터입니다. 검색, 필터, 정렬, 페이지 이동은 이 배열에서 처리하며 원본은 바꾸지
-   * 않습니다.
+   * 않습니다. 서버에서 받은 한 페이지만 넘기면 그 행만 전체 결과로 보고 1페이지로 표시합니다.
    */
   rows: readonly T[];
   /** 열의 값, 표시, 정렬, 필터, 너비와 편집 방법입니다. */
@@ -348,8 +348,8 @@ export interface DataGridProps<T> extends FocusWithinProps {
    */
   onSortModelChange?: (sortModel: DataGridSort[]) => void;
   /**
-   * 앱에서 제어하는 1부터 시작하는 페이지입니다. 범위를 벗어나면 onPageChange로 보정할
-   * 페이지를 알립니다. 불러오는 중이거나 오류일 때는 보정하지 않습니다.
+   * 앱에서 제어하는 1부터 시작하는 페이지입니다. rows 전체를 pageSize로 나눈 위치이며 서버
+   * 페이지 번호가 아닙니다. 범위를 벗어나면 onPageChange로 보정할 페이지를 알립니다. 불러오는 중이거나 오류일 때는 보정하지 않습니다.
    * @defaultValue undefined
    */
   page?: number;
