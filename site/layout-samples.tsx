@@ -254,7 +254,7 @@ function WorkspaceTabsToolbar({
             tooltipPlacement="bottom"
             className="layout-tabs-trigger"
           >
-            <Icon name="list" />
+            <Icon name="menu" />
             <span className="layout-tabs-trigger-label">열린 탭</span>
           </IconButton>
         }
