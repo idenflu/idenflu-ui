@@ -374,12 +374,6 @@
   }
 }
 
-.idsSelect-searchInput {
-  .idsSelect-prefixIcon + & {
-    padding-inline-start: var(--space-02);
-  }
-}
-
 /* Keep the native combobox in the same cell for focus, selection and form
  * integration. Opening the list removes the preview and exposes the query. */
 .idsSelect-searchControl:has(> .idsSelect-searchValue) {
