@@ -43,7 +43,7 @@ export function markerPath(slot: number, x: number, y: number, r: number) {
   return `M${x - r} ${y - r / 2}h${2 * r}v${r}h${-2 * r}Z`;
 }
 
-/** The marker of a slot beside a name of a chart, also of the rest, which ChartMarker has no shape for. */
+/** The marker beside an item name, including the dash for the remaining items. */
 export const slotMark = (slot: number, color?: string) => (
   <svg className="idsChart-svg idsChart-mark" width="12" height="12" aria-hidden="true" data-slot={slot + 1} style={seriesColor(color)}>
     <path className="idsChart-marker" d={markerPath(slot, 6, 6, 4.5)} />

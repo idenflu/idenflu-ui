@@ -1,27 +1,33 @@
 /*
- * Colors that no shared role covers. The muted bar keeps 3:1 on a card without an outline
- * and 4.5:1 under the numbers of a stacked bar. The series colors follow the brand color and
- * stay apart in both themes, also for red and green color blindness.
+ * Colors of the charts alone, so they stay the same when an app changes its brand color.
+ * The muted bar keeps 3:1 on a card without an outline and 4.5:1 under the numbers of a stacked bar.
  * Measurements: docs/reference/charts.md.
  */
 :where(.idsChart-root, .idsSparkline-root, .idsProportionBar-root, .idsChartMarker-root) {
-  --_ids-chart-muted: #8495ad;
+  --_ids-chart-muted: #868e9d;
   --_ids-chart-on-muted: var(--ids-color-ink);
-  --_ids-chart-green: #0b9f69;
-  --_ids-chart-orange: #eb5e09;
-  --_ids-chart-violet: #b067fa;
-  --_ids-chart-fill: var(--ids-primary-lightest);
+  --_ids-chart-blue: #438af5;
+  --_ids-chart-green: #008466;
+  --_ids-chart-orange: #e46920;
+  --_ids-chart-violet: #9551bd;
+  /* Under the numbers on green and violet, which are darker than the other colors here. */
+  --_ids-chart-on-deep: var(--ids-color-white);
+  --_ids-chart-fill-share: 13%;
+  /* Some colors are nearly as light as each other here, so a gap keeps slices apart without color. */
+  --_ids-pie-gap: 2px;
 }
 
 @scope ([data-theme="dark"]) to ([data-theme="light"]) {
   :where(.idsChart-root, .idsSparkline-root, .idsProportionBar-root, .idsChartMarker-root):where(:scope, :scope *) {
     --_ids-chart-muted: #667791;
     --_ids-chart-on-muted: var(--ids-color-white);
+    --_ids-chart-blue: #7fabee;
     --_ids-chart-green: #10c37b;
     --_ids-chart-orange: #f4750b;
     --_ids-chart-violet: #b95ef2;
-    /* The dark --ids-primary-lightest is darker than a card, so a filled area would read as a hole. */
-    --_ids-chart-fill: color-mix(in srgb, var(--ids-primary) 20%, transparent);
+    --_ids-chart-on-deep: var(--ids-color-ink);
+    --_ids-chart-fill-share: 19%;
+    --_ids-pie-gap: 0px;
   }
 }
 
@@ -48,7 +54,7 @@
  */
 :where(.idsChart-svg, .idsChart-svg *)[data-slot="1"] {
   --_ids-chart-own: var(--_ids-chart-color, var(--_ids-chart-given-1));
-  --_ids-chart-series: var(--_ids-chart-own, var(--ids-chart-series-1, var(--ids-primary)));
+  --_ids-chart-series: var(--_ids-chart-own, var(--ids-chart-series-1, var(--_ids-chart-blue)));
   --_ids-chart-dash: none;
 }
 
@@ -71,7 +77,8 @@
 }
 
 /* The rest of a PieChart and a ProportionBar, which has idsChart-root only with a legend. */
-:where(.idsPieChart-root, .idsProportionBar-root) [data-slot="5"] {
+:where(.idsPieChart-root, .idsProportionBar-root) [data-slot="5"],
+:where(.idsChartMarker-root)[data-slot="5"] {
   --_ids-chart-series: var(--_ids-chart-color, var(--ids-chart-bar-muted, var(--_ids-chart-muted)));
 }
 
@@ -300,8 +307,8 @@
     :where(&) :is(.idsBarChart-inside, .idsPieChart-label) {
       fill: var(--ids-color-ink);
 
-      &:where([data-slot="1"]) {
-        fill: var(--ids-text-on-color);
+      &:where([data-slot="2"], [data-slot="4"]) {
+        fill: var(--_ids-chart-on-deep);
       }
 
       &:where([data-tone="muted"], .idsPieChart-label[data-slot="5"]) {
@@ -338,9 +345,10 @@
   fill: var(--ids-chart-selection, var(--ids-surface-selected));
 }
 
-/* A line in a color of the app is filled with a tint of it. */
+/* Keep the area in the color of its line, even when the line is not the first series. */
 .idsChart-area {
   --_ids-chart-tint: color-mix(in srgb, var(--_ids-chart-own) 16%, transparent);
+  --_ids-chart-fill: color-mix(in srgb, var(--_ids-chart-series) var(--_ids-chart-fill-share), transparent);
 
   fill: var(--ids-chart-area, var(--_ids-chart-tint, var(--_ids-chart-fill)));
 }
@@ -372,7 +380,7 @@
 .idsBarChart-bar,
 .idsBarChart-hatchLine,
 .idsBarChart-inside {
-  --_ids-bar-fill: var(--_ids-chart-own, var(--ids-chart-bar-emphasis, var(--ids-primary)));
+  --_ids-bar-fill: var(--_ids-chart-own, var(--ids-chart-bar-emphasis, var(--ids-chart-series-1, var(--_ids-chart-blue))));
 
   /* From the second series on, the color of the same slot in a LineChart. */
   &:where([data-slot]:not([data-slot="1"])) {
@@ -469,14 +477,12 @@
 }
 
 .idsSparkline-root {
-  --_ids-sparkline-color: var(--ids-chart-series-1, var(--ids-primary));
-
   display: block;
   min-width: 0;
 }
 
 .idsSparkline-neutral {
-  --_ids-sparkline-color: var(--ids-text-muted);
+  --_ids-chart-series: var(--ids-text-muted);
 }
 
 .idsSparkline-plot {
@@ -485,13 +491,13 @@
 
 .idsSparkline-line {
   fill: none;
-  stroke: var(--_ids-sparkline-color);
+  stroke: var(--_ids-chart-series);
   stroke-width: var(--ids-chart-line-width, 2px);
   stroke-linejoin: round;
 }
 
 .idsSparkline-dot {
-  fill: var(--_ids-sparkline-color);
+  fill: var(--_ids-chart-series);
 }
 
 .idsProportionBar-root {
@@ -661,6 +667,12 @@
   width: 0;
 }
 
+/* As wide as the gap between slices in the theme around the chart, where the app gives none. */
+.idsPieChart-gap {
+  display: block;
+  width: var(--_ids-pie-gap);
+}
+
 /* As round as the hole, so a short text has its whole width and nothing covers the ring. */
 .idsPieChart-center {
   position: absolute;
@@ -755,6 +767,11 @@
 
   .idsPieChart-forced {
     width: 1px;
+  }
+
+  /* The lines between the slices are enough. */
+  .idsPieChart-gap {
+    width: 0;
   }
 
   .idsBarChart-hatchGround,

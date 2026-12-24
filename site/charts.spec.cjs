@@ -49,6 +49,36 @@ const drawnBars = scope => scope.locator('.idsBarChart-bar[data-series]');
 const barHeights = scope => drawnBars(scope).evaluateAll(nodes => nodes.map(node => node.height.baseVal.value));
 const fills = scope => drawnBars(scope).locator('.idsBarChart-fill').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).fill));
 
+test('channel charts, table markers and sparklines share their palette and counts', {tag:['@mobile','@theme']}, async ({page, isMobile}) => {
+  const dashboard = await openCharts(page);
+  const share = page.locator('#charts-share');
+  const pies = share.locator('.idsPieChart-root');
+  const numbers = ['91건','44%','52건','25.1%','37건','17.9%','18건','8.7%','9건','4.3%'];
+  for (const chart of [pies.nth(0), pies.nth(1)]) {
+    await expect(chart.locator('.idsPieChart-number')).toHaveText(numbers);
+    await expect(chart.locator('.idsPieChart-label')).toHaveCount(0);
+  }
+  await expect(pies.nth(1).locator('.idsPieChart-center')).toContainText('207건');
+  const outside = pies.nth(2);
+  const labels = outside.locator('.idsPieChart-outside');
+  if (isMobile) {
+    await expect(labels).toHaveText(['44%', '25%', '18%', '9%', '4%']);
+    await expect(outside.locator('.idsPieChart-name')).toHaveText(['홈페이지', '전화', '이메일', '방문', '기타']);
+  } else {
+    await expect(labels).toHaveText(['홈페이지 44%', '전화 25%', '이메일 18%', '방문 9%', '기타 4%']);
+  }
+  const colors = (nodes, property = 'fill') => nodes.evaluateAll((list, key) => list.map(node => getComputedStyle(node)[key]), property);
+  const slices = pies.first().locator('.idsPieChart-slice');
+  await expect(slices).toHaveCount(5);
+  const palette = await colors(slices);
+  expect(new Set(palette).size).toBe(5);
+  expect(await colors(share.locator('.idsProportionBar-segment'))).toEqual(palette);
+  expect(await colors(share.locator('table .idsChart-marker'))).toEqual(palette);
+  expect(await colors(dashboard.locator('.chart-row-trend .idsSparkline-line'), 'stroke')).toEqual(palette.slice(0, 4));
+  await expect(page.locator('#charts-series .idsBarChart-root')).toHaveCount(4);
+  await expectNoPageOverflow(page);
+});
+
 test('charts stay marked as in development and document code and props', {tag:['@mobile','@theme']}, async ({page, isMobile}) => {
   await openCharts(page);
   await expect(page.getByText('개발 중인 차트', {exact:true})).toBeVisible();

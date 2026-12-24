@@ -2866,7 +2866,7 @@
         "optional": true
       },
       "color": {
-        "type": "\"neutral\" | \"primary\" | undefined",
+        "type": "\"neutral\" | \"primary\" | \"series-1\" | \"series-2\" | \"series-3\" | \"series-4\" | undefined",
         "optional": true
       },
       "curve": {
@@ -3088,7 +3088,7 @@
         "optional": true
       },
       "marker": {
-        "type": "ChartMarkerShape",
+        "type": "\"dash\" | ChartMarkerShape",
         "optional": false
       },
       "ref": {

@@ -8,6 +8,7 @@ import { channels, compare, count, countOrNone, monthOptions, monthReport, type 
 import { ChartPanel, WeekTable, useChosenWeek } from "./chart-panel";
 
 type ChannelKey = (typeof channels)[number]["key"];
+const channelColors = { web: "series-1", phone: "series-2", mail: "series-3", visit: "series-4" } as const;
 const percentOrNone = (value: number | null) => (value === null ? "계산 안 함" : `${value}%`);
 
 function Metrics({ report }: { report: MonthReport }) {
@@ -157,13 +158,13 @@ function SharePanel({ report, emphasized }: { report: MonthReport; emphasized?: 
                 <TableCell className="chart-wide-only">{countOrNone(channel.previousTotal)}</TableCell>
                 <TableCell><b>{count(channel.total)}</b></TableCell>
                 <TableCell>{channel.share === null ? "계산 안 함" : `${Math.round(channel.share * 100)}%`}</TableCell>
-                {/* A neutral line without a fill: the name and the numbers of the row come first. */}
+                {/* Keep the color of the channel even when rows are reordered. */}
                 <TableCell>
                   <Sparkline
                     className="chart-row-trend"
                     label={`${channel.label} 최근 8주 접수`}
                     data={report.recent.map((week) => week[channel.key])}
-                    color="neutral"
+                    color={channelColors[channel.key]}
                     formatValue={count}
                   />
                 </TableCell>

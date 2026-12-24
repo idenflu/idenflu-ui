@@ -390,7 +390,13 @@ TextField·TextArea·NumberField, Select 계열, 날짜·시간 선택이 함께
 
 차트는 개발 중이며 기본값이 바뀔 수 있습니다. `--ids-chart-*` 변수의 기본값과 막대 모서리를 `--ids-control-radius`에 연결하는 방법은 [앱에서 색과 모양 바꾸기](https://idenflu.github.io/idenflu-ui/#/components/charts?section=charts-style-title)에, 서버나 사용자가 정한 색을 `colors`로 넘기는 예제는 [Charts 문서](https://idenflu.github.io/idenflu-ui/#/components/charts)에 있습니다. 선을 잇는 방식처럼 기본 모양을 정한 이유는 [차트 설계 결정](../reference/charts.md)을 확인합니다.
 
-차트 밖의 표나 목록에 놓은 `ChartMarker`에는 `colors`가 전달되지 않습니다. 배열 하나를 쓴다면 같은 색을 `color`로 넘깁니다. 테마마다 색이 다르면 앱에서 CSS 변수를 만들어 양쪽에 같은 `var()`를 넘깁니다.
+차트는 자체 팔레트를 사용합니다. 버튼처럼 앱의 강조색을 따르던 첫째 계열을 유지하려면 차트를 감싼 영역에 `--ids-chart-series-1: var(--ids-primary)`를 지정합니다. 이 값은 첫째 강조 막대에도 적용됩니다. 막대만 따로 바꾸려면 `--ids-chart-bar-emphasis`를 지정합니다. 이전처럼 면을 직접 지정하려면 `--ids-chart-area`를 사용합니다.
+
+`PieChart`는 값과 비중을 범례에 함께 표시하고, 라이트에서는 조각을 2px 벌립니다. 이전처럼 비중만 표시하고 조각을 붙이려면 `legendValues="share" sliceGap={0}`을 지정합니다. 도넛의 기본 두께는 반지름의 45%에서 30%로 바뀌었습니다. 조각 안에 긴 라벨을 쓰려면 `thickness`를 픽셀로 지정하거나 `valueLabelPlacement="outside"`로 옮깁니다. 실제 지름은 부모 너비와 라벨 배치에 따라 달라지므로 일괄 변환하지 않습니다.
+
+표의 추이선은 `Sparkline`의 `color="series-2"`처럼 같은 계열 번호로 맞춥니다. 파이와 비율 막대의 다섯째 항목은 표에서도 `<ChartMarker marker="dash" />`로 표시합니다.
+
+차트 밖의 `Sparkline`과 `ChartMarker`에는 차트 하나에 지정한 `colors`가 전달되지 않습니다. 여러 차트와 표에 공통으로 적용하려면 같은 영역에 `--ids-chart-series-1`부터 `--ids-chart-series-4`를 지정합니다. 개별 마커에는 `color`로 같은 CSS 변수를 넘길 수도 있습니다.
 
 ```css
 .channels { --channel-web: #03998c; }

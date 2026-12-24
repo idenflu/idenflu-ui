@@ -16,6 +16,9 @@ const lines: LineChartSeries<'received'>[] = [{ key: 'received', label: '접수'
 const props: BarChartProps<Week> = { label: '주별 접수', data: weeks, categoryKey: 'id', series: bars };
 <BarChart {...props} orientation="horizontal" />;
 <Sparkline ref={React.createRef<HTMLSpanElement>()} label="추이" data={[1, null, 2]} color="neutral" />;
+<Sparkline label="두 번째 계열" data={[1, 2]} color="series-2" area />;
+// @ts-expect-error The chart palette has four series.
+<Sparkline label="다섯 번째 계열" data={[1, 2]} color="series-5" />;
 const items: ProportionBarItem[] = [{ id: 'a', label: '메일', value: 1, marker: 'triangle' }];
 <ProportionBar ref={div} label="비중" items={items} tooltip="item" classNames={{ tooltip: 'c' }} />;
 // @ts-expect-error A proportion has no axis to read along.
@@ -64,6 +67,7 @@ const messages: ChartMessages = {
 <LocaleProvider messages={{ chart: messages }}><BarChart {...props} stacked /></LocaleProvider>;
 const marker: ChartMarkerShape = 'diamond';
 <ChartMarker ref={React.createRef<SVGSVGElement>()} marker={marker} />;
+<ChartMarker marker="dash" />;
 
 // @ts-expect-error The rows have no such field.
 <BarChart label="주별 접수" data={weeks} categoryKey="week" series={bars} />;

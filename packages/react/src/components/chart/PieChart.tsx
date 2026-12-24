@@ -24,9 +24,12 @@ export interface PieChartProps
    * slice to grow. Labels outside take more width on both sides. A narrower parent makes the chart smaller.
    */
   size?: number;
-  /** Width of a donut ring in pixels. Defaults to 45% of the radius. */
+  /** Width of a donut ring in pixels. Defaults to 30% of the radius. */
   thickness?: number;
-  /** Space between slices in pixels. They touch by default. A slice too thin for the space is drawn whole. */
+  /**
+   * Space between slices in pixels. Defaults to 2 in the light theme and 0, where they touch, in the dark one.
+   * A slice too thin for the space is drawn whole.
+   */
   sliceGap?: number;
   /** Shown in the hole of a donut, such as the total. */
   center?: React.ReactNode;
@@ -43,7 +46,7 @@ export interface PieChartProps
   markers?: "auto" | "none";
   /** Names with their markers. right moves below when the chart would get narrower than 180px, or than a smaller `size`. */
   legend?: "top" | "bottom" | "right" | "none";
-  /** Numbers beside the names, also of the slices without room for one. */
+  /** Numbers beside the names, also of the slices without room for one. Defaults to both. */
   legendValues?: "share" | "value" | "both" | "none";
   /** Along the chart: from its left edge, or from its top for a list on the right. */
   legendAlign?: ChartLegendAlign;
@@ -78,9 +81,9 @@ const lineOut = 10, lineOutMarker = 20, lineAside = 6, lineEnd = 4;
 /** Shares of one total as slices. Use ProportionBar beside a table and BarChart to compare close values. */
 export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function PieChart(
   {
-    label, items, variant = "pie", colors, size = 240, thickness, sliceGap = 0, center, valueLabels = "auto",
+    label, items, variant = "pie", colors, size = 240, thickness, sliceGap, center, valueLabels = "auto",
     formatSliceLabel, valueLabelPlacement = "inside", markers = "none",
-    legend = "right", legendValues = "share", legendAlign = "center", tooltip = "item", formatValue, formatShare,
+    legend = "right", legendValues = "both", legendAlign = "center", tooltip = "item", formatValue, formatShare,
     value, defaultValue, onValueChange, className, classNames, style, "aria-describedby": describedBy, ...props
   }, ref,
 ) {
@@ -90,6 +93,8 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
   const [rootRef, rootWidth] = useWidth();
   const [labelsRef, labelsWidth] = useWidth();
   const [forcedRef, forced] = useWidth();
+  // The style sheet knows the theme around the chart, also when it changes, so its gap is measured like a text.
+  const [gapRef, themeGap] = useWidth();
   // A color never stands for two items. The ones after the fourth are drawn as the rest.
   const slotOf = useSlots(items.map(({ id, marker }) => ({ key: id, marker })), slotCount);
   const wrong = items.filter((item) => !Number.isFinite(item.value) || item.value < 0);
@@ -146,7 +151,7 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
   const middle = { x: drawn / 2, y: box / 2 };
   // One more pixel for the outline of a grown slice.
   const outer = Math.max(0, box / 2 - (outside ? around : quiet ? grow + 1 : markerRoom));
-  const inner = variant === "donut" ? Math.max(0, outer - Math.max(1, thickness ?? outer * 0.45)) : 0;
+  const inner = variant === "donut" ? Math.max(0, outer - Math.max(1, thickness ?? outer * 0.3)) : 0;
   let end = 0;
   const slices = parts.map((share): Slice => ({ inner, outer, start: end, end: (end += (share ?? 0) * 2 * Math.PI) }));
   /** Where a number may be written: the middle of a ring, and ever nearer the edge of a pie, where it is wider. */
@@ -160,7 +165,7 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
       return { x: at.x - width / 2, y: at.y - height / 2, width, height };
     });
   };
-  const gap = Math.max(0, sliceGap);
+  const gap = Math.max(0, sliceGap ?? themeGap);
   /** Every number with the first place on its slice that holds it, clear of a gap wider than usual. */
   const place = (write: (index: number) => string) => slices.map((slice, index) => {
     const text = write(index), clear = Math.max(0, gap / 2 - 1);
@@ -209,6 +214,7 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
       )}
       <span ref={rootRef} className="idsChart-measure" aria-hidden="true">
         <span ref={rulerRef} className="idsChart-ruler" />
+        {sliceGap === undefined && <span ref={gapRef} className="idsPieChart-gap" />}
         {wanted && (
           <>
             <span ref={forcedRef} className="idsPieChart-forced" />

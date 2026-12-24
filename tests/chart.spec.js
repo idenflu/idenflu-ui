@@ -79,6 +79,12 @@ const bundle = buildSync({
           ];
         })).map((chart, index) => h('div', {key:index}, chart))),
         spark:() => h(Sparkline, {label:'접수 추이', data:[36, 44, 40, 49, 42, 51, 47, 58], area:true, height:40}),
+        palette:() => h('div', {style:{'--ids-primary':'#c2377f'}},
+          ...channels.map(({key, label}, i) => h(Sparkline, {key, label, data:trend.map(row => row[key]), color:'series-' + (i + 1), area:true})),
+          ...[undefined, 0, 2].map((sliceGap, i) => h(PieChart, {
+            key:i, label:'간격 ' + i, variant:'donut', size:210, sliceGap, center:'100건',
+            items:[{id:'a', label:'가', value:60}, {id:'b', label:'나', value:40}],
+          }))),
         curves:() => h('div', null, ['linear', 'smooth', 'step'].map(curve => h('div', {key:curve},
           h(LineChart, {label:'연결 ' + curve, curve, area:true, markers:'all', data:list(8, index => [6, 48, 12, 30, null, 0, 22, 41][index]), ...named, referenceLine:{value:30, label:'목표 30건'}, series:[{key:'a', label:'접수'}]})))),
         marker:() => h('p', null, h(ChartMarker, {marker:'diamond'}), '이메일'),
@@ -225,15 +231,55 @@ test('charts need only styles.css, keep 3:1 against a card and leave the host pa
   await expect(page.locator('#rate .idsChart-axis').filter({hasText:/^0$/})).toHaveCount(0);
 });
 
+test('the nearest theme sets the palette and donut gap unless the app overrides them', async ({page}, testInfo) => {
+  await mount(page, testInfo);
+  const palette = page.locator('#palette');
+  const read = () => palette.evaluate(root => {
+    const plots = [...root.querySelectorAll('.idsPieChart-root')];
+    const fills = selector => [...root.querySelectorAll(selector)].map(node => getComputedStyle(node).fill);
+    const slices = plots.map(plot => plot.querySelector('.idsPieChart-slice'));
+    return {
+      colors:fills('.idsSparkline-dot'),
+      strokes:[...root.querySelectorAll('.idsSparkline-line')].map(node => getComputedStyle(node).stroke),
+      first:getComputedStyle(slices[0]).fill,
+      holes:plots.map(plot => plot.querySelector('.idsPieChart-center').getBoundingClientRect().width),
+      gap:slices.map(slice => getComputedStyle(slice).strokeWidth),
+      paths:slices.map(slice => slice.getAttribute('d')),
+    };
+  });
+  const light = ['rgb(67, 138, 245)', 'rgb(0, 132, 102)', 'rgb(228, 105, 32)', 'rgb(149, 81, 189)'];
+  const dark = ['rgb(127, 171, 238)', 'rgb(16, 195, 123)', 'rgb(244, 117, 11)', 'rgb(185, 94, 242)'];
+  const check = async (colors, spaced) => {
+    await expect.poll(read).toMatchObject({
+      colors, strokes:colors, first:colors[0], gap:[spaced ? '0px' : '1px', '1px', '0px'],
+      // A 210px frame reserves 5px on each side. The hole is 70% of the resulting 200px circle.
+      holes:[140, 140, 140],
+    });
+    const {paths:[automatic, joined, apart]} = await read();
+    expect(joined).not.toBe(apart);
+    expect(automatic).toBe(spaced ? apart : joined);
+  };
+  await check(light, true);
+  await palette.evaluate(node => { node.dataset.theme = 'dark'; });
+  await check(dark, false);
+  const inner = palette.locator(':scope > div');
+  await inner.evaluate(node => { node.dataset.theme = 'light'; });
+  await check(light, true);
+  await inner.evaluate(node => { node.style.setProperty('--ids-chart-series-1', '#112233'); });
+  await check(['rgb(17, 34, 51)', ...light.slice(1)], true);
+  await inner.evaluate(node => { node.style.removeProperty('--ids-chart-series-1'); delete node.dataset.theme; });
+  await check(dark, false);
+});
+
 // #198: a chart with its own list of colors inside an area that sets the variables.
 test('a series color comes before the colors of the chart, then the area and the default', {tag:'@theme'}, async ({page}, testInfo) => {
   await mount(page, testInfo);
   const dark = testInfo.project.use.colorScheme === 'dark';
   const paint = (selector, property = 'fill') => page.locator(selector).evaluateAll((nodes, name) => nodes.map(node => getComputedStyle(node)[name]), property);
-  const expected = ['rgb(194, 55, 127)', 'rgb(144, 101, 208)', 'rgb(13, 138, 128)', dark ? 'rgb(185, 94, 242)' : 'rgb(176, 103, 250)'];
+  const expected = ['rgb(194, 55, 127)', 'rgb(144, 101, 208)', 'rgb(13, 138, 128)', dark ? 'rgb(185, 94, 242)' : 'rgb(149, 81, 189)'];
   const [bars, lines, share] = [1, 2, 3].map(index => `#given > div > :nth-child(${index})`);
   // The muted series keeps its color and takes no place in the list.
-  const muted = dark ? 'rgb(102, 119, 145)' : 'rgb(132, 149, 173)';
+  const muted = dark ? 'rgb(102, 119, 145)' : 'rgb(134, 142, 157)';
   expect((await paint(`${bars} .idsBarChart-bar[data-series] .idsBarChart-fill`)).slice(0, 5)).toEqual([muted, ...expected]);
   expect(await paint(`${bars} .idsChart-key .idsBarChart-fill`)).toEqual([muted, ...expected]);
   expect(await paint(`${lines} .idsLineChart-line`, 'stroke')).toEqual(expected);
@@ -253,7 +299,7 @@ test('a series color comes before the colors of the chart, then the area and the
   await root.evaluate(node => { node.dataset.theme = 'light'; });
   const light = await themed();
   expect(light.slice(0, 2)).toEqual([plum, pink]);
-  // An area in one theme keeps its colors, and an empty list falls back to the brand color.
+  // An area in one theme keeps its colors, and an empty list falls back to the chart palette.
   expect(light[2]).not.toBe(plum);
   const [below, ...rest] = await tints();
   await root.evaluate(node => { node.dataset.theme = 'dark'; });
@@ -541,7 +587,7 @@ test('a pie keeps its numbers inside the slices and in line, its legend in reach
       expect(chart.slices.filter(slice => slice.number).length, name).toBeGreaterThanOrEqual(4);
       for (const slice of chart.slices) {
         expect(slice.holds, name).toBe(true);
-        expect(slice.sealed, name).toBe(true);
+        expect(slice.sealed, name).toBe(testInfo.project.use.colorScheme === 'dark');
         expect(contrast(slice.fill, surface), `${name} ${slice.fill}`).toBeGreaterThanOrEqual(3);
         if (slice.number) expect(contrast(slice.number, slice.fill), `${name} ${slice.fill}`).toBeGreaterThanOrEqual(4.5);
       }
@@ -723,7 +769,7 @@ test('choosing a slice moves no label outside, and the text of an app stays on i
   // Only the labels change. An empty text leaves its label out, and a long one that does not fit too.
   const written = page.locator('#written .idsPieChart-root');
   await expect(written.locator('.idsPieChart-label')).toHaveText(['홈페이지 51%']);
-  await expect(written.locator('.idsPieChart-number')).toHaveText(['50.6%', '28.9%', '20.6%']);
+  await expect(written.locator('.idsPieChart-number')).toHaveText(['91', '50.6%', '52', '28.9%', '37', '20.6%']);
   await expect(written.locator('.idsPieChart-leader')).toHaveCount(0);
   const [slice, number] = await written.locator('g[data-item="web"]').evaluate(item => {
     const context = Object.assign(document.createElement('canvas'), {width:1, height:1}).getContext('2d');
@@ -757,7 +803,7 @@ test('pointing around a pie follows the slices and moves nothing', async ({page}
 
 test('the fifth part of a bar is as quiet as the fifth slice, also without a legend', {tag:'@theme'}, async ({page}, testInfo) => {
   await mount(page, testInfo);
-  const muted = testInfo.project.use.colorScheme === 'dark' ? 'rgb(102, 119, 145)' : 'rgb(132, 149, 173)';
+  const muted = testInfo.project.use.colorScheme === 'dark' ? 'rgb(102, 119, 145)' : 'rgb(134, 142, 157)';
   const fills = selector => page.locator(selector).evaluateAll(nodes => nodes.map(node => getComputedStyle(node).fill));
   for (const chart of [1, 2].map(index => `#five > div > :nth-child(${index})`)) {
     const segments = await fills(`${chart} .idsProportionBar-segment`);

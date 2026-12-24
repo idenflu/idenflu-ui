@@ -10,7 +10,7 @@ import { ChartDataDemo, ChartDomainDemo } from "./data-demo";
 import { ChartDecisionTable } from "./decisions";
 import { ChartLimitsDemo } from "./limits-demo";
 import { ChartPlaygroundDemos } from "./playground-demo";
-import { ChartSeriesDemo } from "./series-demo";
+import { ChannelBars } from "./channel-bars.example";
 import { ShareCharts } from "./share-charts.example";
 import { StockCurves } from "./stock-curves.example";
 import { ChartStyleDemo } from "./style-demo";
@@ -36,9 +36,10 @@ export function ChartsPage() {
         id="charts-series"
         numbered={false}
         title="여러 계열을 막대로 비교"
-        description="tone과 color를 지정하지 않으면 계열을 파랑, 초록, 주황, 보라 순서로 구분합니다. LineChart, ProportionBar, PieChart와 순서가 같습니다."
+        description="묶은 막대, 누적 막대, 전월과 비교하는 가로 막대, 목표선을 둔 막대입니다. tone과 color를 지정하지 않으면 계열을 파랑, 초록, 주황, 보라 순서로 구분하며 LineChart, ProportionBar, PieChart와 순서가 같습니다."
       >
-        <ChartSeriesDemo />
+        <ChannelBars />
+        <CodeBlock code={sources["charts/channel-bars"]} language="tsx" format="none" copy filename="ChannelBars.tsx" />
       </Section>
       <Section
         id="charts-data"
@@ -76,7 +77,7 @@ export function ChartsPage() {
         id="charts-share"
         numbered={false}
         title="파이와 도넛으로 구성비 보기"
-        description="한 시점의 구성비를 조각으로 나눕니다. 조각을 가리키거나 방향키로 옮기면 이름, 건수와 비중이 보입니다. 도넛은 가운데에 합계를 적고, 범례 대신 조각 옆에 이름과 비중을 적었습니다."
+        description="한 시점의 구성비를 조각으로 나눕니다. 조각을 가리키거나 방향키로 옮기면 이름, 건수와 비중이 보입니다. 도넛 가운데에는 전체 건수를 넣었습니다. 마지막 예제는 조각 옆에 이름과 비중을 적고, 자리가 좁으면 이름을 아래 범례로 옮깁니다."
       >
         <ShareCharts />
         <CodeBlock
@@ -88,12 +89,12 @@ export function ChartsPage() {
           aria-label="파이와 도넛 코드"
         />
         <ul>
-          <li>범례에는 비중을 적고 legendValues로 건수나 둘 다 적습니다. 조각 안의 숫자는 valueLabels로 고르며, 조각에 들어가지 않으면 적지 않습니다.</li>
+          <li>범례에는 기본으로 건수와 비중을 함께 적습니다. legendValues로 비중을 빼거나 범례를 숨기면 valueLabels가 auto일 때 조각 안에 비중을 적습니다. 범례와 함께 조각에도 숫자를 적으려면 valueLabels를 share나 value로 지정하세요. 자리가 부족한 숫자는 생략합니다.</li>
           <li>범례를 둘 자리가 없는 작은 카드에는 formatSliceLabel로 이름과 비중을 함께 적고 valueLabelPlacement를 outside로 지정하세요. 생략된 라벨의 값은 툴팁에서 확인하므로 모든 수치가 보여야 하면 범례나 표를 함께 둡니다.</li>
-          <li>조각은 빈틈없이 맞닿습니다. 흑백으로 인쇄하는 화면에서는 밝기가 비슷한 조각의 경계가 보이도록 sliceGap을 2로 지정하세요.</li>
+          <li>조각 사이는 라이트에서 2px 띄우고 다크에서는 맞닿습니다. sliceGap을 지정하면 두 테마에 같은 값을 씁니다.</li>
           <li>항목은 다섯 개까지 두고 작은 항목은 ‘기타’로 묶습니다. 여섯 개부터는 같은 회색이 반복되어 콘솔에 알립니다.</li>
           <li>비중이 비슷한 항목의 순위를 비교할 때는 BarChart를 사용합니다. 조각의 각도보다 막대의 길이가 차이를 읽기 쉽습니다.</li>
-          <li>수치 표와 나란히 두거나 자리가 좁으면 ProportionBar를 사용합니다. 두 차트의 items는 형식이 같습니다.</li>
+          <li>수치 표와 함께 보거나 자리가 좁으면 ProportionBar를 사용합니다. PieChart와 같은 items를 쓸 수 있습니다. 표의 다섯째 항목은 ChartMarker의 marker를 dash로 지정하면 막대와 같은 회색으로 표시합니다.</li>
         </ul>
       </Section>
       <Section
@@ -121,7 +122,7 @@ export function ChartsPage() {
         <ChartStyleDemo />
         <ChartStyleTable />
         <p>
-          색을 바꾸면 카드 배경과의 대비가 3:1 이상인지 라이트와 다크에서 확인하세요. 둘째부터 넷째 계열과 비교 막대는 <code>--ids-primary</code>나 중립색을 바꿔도 그대로입니다. <code>--ids-primary</code>를 초록, 주황이나 보라로 바꾼 앱은 비슷한 색의 계열 변수도 함께 바꿉니다. 강제 색상에서는 변수와 관계없이 시스템 색으로 표시합니다.
+          색을 바꾸면 카드 배경과의 대비가 3:1 이상인지 라이트와 다크에서 확인하세요. 차트 색은 <code>--ids-primary</code>나 중립색을 바꿔도 그대로입니다. 첫째 계열을 브랜드 색에 맞추려면 <code>--ids-chart-series-1</code>을 지정합니다. 강조 막대도 <code>--ids-chart-bar-emphasis</code>를 따로 지정하지 않으면 이 값을 따릅니다. 강제 색상에서는 변수와 관계없이 시스템 색으로 표시합니다.
         </p>
         <p>
           막대의 모서리는 공통 값인 <code>--ids-control-radius</code>를 따르지 않습니다. <code>--ids-chart-bar-radius</code>에 2–4px을 지정하고, 앱의 공통 모서리가 4px 이하이면 <code>var(--ids-control-radius)</code>로 연결합니다. <code>:root</code>에서 연결한 값은 일부 영역에서만 바꾼 <code>--ids-control-radius</code>를 따라가지 않으므로 그 영역에는 두 변수를 함께 지정합니다. 툴팁은 공통 값을 따릅니다.

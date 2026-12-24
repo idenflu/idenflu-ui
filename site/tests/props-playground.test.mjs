@@ -196,6 +196,11 @@ test('defaults are left out of the code and every changed prop is written once i
 
 test('chart code writes only changed options and the data they read',()=>{
   const {BarChart,LineChart,ProportionBar,Sparkline}=playgrounds;
+  const pie=change=>playgrounds.PieChart.code({...playgrounds.PieChart.defaults,...change});
+  assert.doesNotMatch(pie({}),/sliceGap|legendValues|thickness/);
+  assert.match(pie({sliceGap:'0'}),/sliceGap=\{0\}/);
+  assert.match(pie({legendValues:'share'}),/legendValues="share"/);
+  assert.match(Sparkline.code({...Sparkline.defaults,color:'series-3'}),/color="series-3"/);
   const bar=change=>BarChart.code({...BarChart.defaults,...change}), line=change=>LineChart.code({...LineChart.defaults,...change});
   assert.doesNotMatch(bar({}),/bordered|stacked|orientation|maxBarSize|tooltip|colors|legend|style=|open:|dates:|CSSProperties/);
   assert.match(bar({bordered:true}),/^ {8}bordered$/m);

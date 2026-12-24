@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import {
   BarChart, Box, Caption, ChartMarker, LineChart, PieChart, ProportionBar, Sparkline, Text,
-  type BarChartSeries, type ChartCurve, type LineChartSeries, type ProportionBarItem,
+  type BarChartSeries, type ChartCurve, type LineChartSeries, type ProportionBarItem, type SparklineProps,
 } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { PropsPlayground, type PlaygroundControl } from "../../../components/PropsPlayground";
@@ -345,14 +345,14 @@ export function lineChartPlaygroundCode(values: LineChartValues) {
 
 /* Sparkline */
 
-type SparklineValues = { curve: ChartCurve; area: boolean; color: "primary" | "neutral"; height: string; endMarker: boolean; lineWidth: string };
+type SparklineValues = { curve: ChartCurve; area: boolean; color: NonNullable<SparklineProps["color"]>; height: string; endMarker: boolean; lineWidth: string };
 const received = [36, 44, 40, 49, 42, 51, 47, 58];
 
 export const sparklinePlaygroundDefaults: SparklineValues = { curve: "linear", area: false, color: "primary", height: "24", endMarker: true, lineWidth: "2px" };
 export const sparklinePlaygroundControls: readonly PlaygroundControl<SparklineValues>[] = [
   curveControl,
   { name: "area" },
-  { name: "color", options: [{ value: "primary" }, { value: "neutral" }] },
+  { name: "color", options: [{ value: "primary" }, { value: "neutral" }, { value: "series-1" }, { value: "series-2" }, { value: "series-3" }, { value: "series-4" }] },
   { name: "height", label: "height (px)", options: [{ value: "24" }, { value: "40" }, { value: "64" }] },
   { name: "endMarker" },
   { name: "lineWidth", label: "--ids-chart-line-width", options: [{ value: "1px" }, { value: "2px" }, { value: "3px" }] },
@@ -513,16 +513,16 @@ const donutOnly = { name: "variant" as const, values: ["donut"] };
 const labeled = { name: "valueLabels" as const, values: ["auto", "share", "value"] };
 
 export const pieChartPlaygroundDefaults: PieChartValues = {
-  variant: "pie", center: true, thickness: "auto", size: "240", sliceGap: "0",
-  valueLabels: "auto", formatSliceLabel: false, valueLabelPlacement: "inside", legendValues: "share", formatShare: false, markers: "none",
+  variant: "pie", center: true, thickness: "auto", size: "240", sliceGap: "auto",
+  valueLabels: "auto", formatSliceLabel: false, valueLabelPlacement: "inside", legendValues: "both", formatShare: false, markers: "none",
   legend: "right", legendAlign: "center", tooltip: "item", colors: "default", color: "default",
 };
 export const pieChartPlaygroundControls: readonly PlaygroundControl<PieChartValues>[] = [
   { name: "variant", options: [{ value: "pie" }, { value: "donut" }] },
-  { name: "center", label: "center (합계)", belongsTo: donutOnly },
-  { name: "thickness", label: "thickness (px)", options: [{ value: "auto", label: "기본" }, { value: "16" }, { value: "64" }], belongsTo: donutOnly },
+  { name: "center", label: "center (전체 건수)", belongsTo: donutOnly },
+  { name: "thickness", label: "thickness (px)", options: [{ value: "auto", label: "기본 (30%)" }, { value: "16" }, { value: "64" }], belongsTo: donutOnly },
   { name: "size", label: "size (px)", options: [{ value: "160" }, { value: "240" }, { value: "320" }] },
-  { name: "sliceGap", label: "sliceGap (px)", options: [{ value: "0" }, { value: "2" }, { value: "6" }] },
+  { name: "sliceGap", label: "sliceGap (px)", options: [{ value: "auto", label: "테마별 기본" }, { value: "0" }, { value: "2" }, { value: "6" }] },
   { name: "valueLabels", options: [{ value: "auto" }, { value: "share" }, { value: "value" }, { value: "none" }] },
   { name: "formatSliceLabel", label: "formatSliceLabel (이름과 비중)", belongsTo: labeled },
   { name: "valueLabelPlacement", options: [{ value: "inside" }, { value: "outside" }], belongsTo: labeled },
@@ -542,10 +542,10 @@ const pieChartProps = (values: PieChartValues) => ({
   variant: changed(values.variant, "pie"),
   thickness: values.variant === "donut" && values.thickness !== "auto" ? Number(values.thickness) : undefined,
   size: values.size === "240" ? undefined : Number(values.size),
-  sliceGap: values.sliceGap === "0" ? undefined : Number(values.sliceGap),
+  sliceGap: values.sliceGap === "auto" ? undefined : Number(values.sliceGap),
   valueLabels: changed(values.valueLabels, "auto"),
   valueLabelPlacement: changed(values.valueLabelPlacement, "inside"),
-  legendValues: changed(values.legendValues, "share"),
+  legendValues: changed(values.legendValues, "both"),
   markers: changed(values.markers, "none"),
   legend: changed(values.legend, "right"),
   legendAlign: changed(values.legendAlign, "center"),
@@ -563,7 +563,12 @@ export function PieChartPlaygroundExample({ values }: { values: PieChartValues }
         formatShare={values.formatShare ? (share) => `${Math.round(share * 100)}%` : undefined}
         formatSliceLabel={values.formatSliceLabel ? (item, share) => `${item.label} ${Math.round(share * 100)}%` : undefined}
         {...pieChartProps(values)}
-        center={pieHasCenter(values) ? <Text weight="semibold" style={{ fontSize: "var(--ids-font-size-page-title)", lineHeight: "var(--ids-line-height-page-title)" }}>198건</Text> : undefined}
+        center={pieHasCenter(values) ? (
+          <>
+            <Caption>전체</Caption>
+            <Text weight="semibold" style={{ fontSize: "var(--ids-font-size-page-title)", lineHeight: "var(--ids-line-height-page-title)" }}>198건</Text>
+          </>
+        ) : undefined}
       />
     </Box>
   );
@@ -572,7 +577,7 @@ export function PieChartPlaygroundExample({ values }: { values: PieChartValues }
 export function pieChartPlaygroundCode(values: PieChartValues) {
   const center = pieHasCenter(values);
   return [
-    `import { Box, PieChart, ${center ? "Text, " : ""}type PieChartItem } from '@idenflu/idf-ui-react';`,
+    `import { Box, ${center ? "Caption, " : ""}PieChart, ${center ? "Text, " : ""}type PieChartItem } from '@idenflu/idf-ui-react';`,
     styles,
     "",
     `const channels: readonly PieChartItem[] = ${literal(pieItems(values))};`,
@@ -587,7 +592,14 @@ export function pieChartPlaygroundCode(values: PieChartValues) {
     ...(values.formatShare ? ["        formatShare={(share) => `${Math.round(share * 100)}%`}"] : []),
     ...(values.formatSliceLabel ? ["        formatSliceLabel={(item, share) => `${item.label} ${Math.round(share * 100)}%`}"] : []),
     ...attributeLines(pieChartProps(values), "        "),
-    ...(center ? ['        center={<Text weight="semibold" style={{ fontSize: "var(--ids-font-size-page-title)", lineHeight: "var(--ids-line-height-page-title)" }}>198건</Text>}'] : []),
+    ...(center ? [
+      "        center={",
+      "          <>",
+      "            <Caption>전체</Caption>",
+      '            <Text weight="semibold" style={{ fontSize: "var(--ids-font-size-page-title)", lineHeight: "var(--ids-line-height-page-title)" }}>198건</Text>',
+      "          </>",
+      "        }",
+    ] : []),
     "      />",
     "    </Box>",
     "  );",
@@ -642,7 +654,7 @@ export function ChartPlaygroundDemos() {
         id="pie-chart-playground"
         numbered={false}
         title="PieChart 조합 편집기"
-        description="파이와 도넛, 조각 사이의 간격, 조각과 범례에 적을 숫자를 바꿔 봅니다. valueLabels가 auto면 범례에 비중이 없을 때만 조각에 적습니다. formatSliceLabel을 켜거나 valueLabelPlacement를 outside로 바꾸면 범례와 관계없이 적습니다."
+        description="파이와 도넛, 조각 사이의 간격, 조각과 범례에 적을 숫자를 바꿔 봅니다. valueLabels가 auto면 범례에 비중이 없을 때만 조각에 적으므로, 기본 범례(both)에서는 조각에 숫자가 없습니다. formatSliceLabel을 켜거나 valueLabelPlacement를 outside로 바꾸면 범례와 관계없이 적습니다."
       >
         <PropsPlayground label="PieChart" minPreviewWidth={280} controls={pieChartPlaygroundControls} defaults={pieChartPlaygroundDefaults} code={pieChartPlaygroundCode}>
           {(values) => <PieChartPlaygroundExample values={values} />}

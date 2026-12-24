@@ -15,6 +15,7 @@ Object.defineProperty(dom.window.HTMLElement.prototype, 'clientWidth', { configu
   if (this.classList.contains('idsChart-ruler')) return 12;
   if (this.classList.contains('idsLineChart-ends')) return 80;
   if (this.classList.contains('idsPieChart-widest')) return 70;
+  if (this.classList.contains('idsPieChart-gap')) return forcedColors ? 0 : 2;
   if (this.classList.contains('idsPieChart-forced')) return forcedColors ? 1 : 0;
   return plotWidth;
 } });
@@ -991,12 +992,15 @@ test('PieChart draws real shares, keeps colors and explains totals it cannot div
   await view.dispose();
 });
 
-test('PieChart writes every share in the legend and repeats none on the slices', async () => {
+test('PieChart lists values and shares by default and repeats neither on the slices', async () => {
   const view = await fixture(pie());
   const written = () => [view.text('.idsPieChart-number'), view.text('.idsPieChart-label')];
+  const both = ['60건', '60%', '38건', '38%', '2건', '2%'];
+  assert.deepEqual(written(), [both, []]);
+  await view.render(pie({ legendValues: 'share' }));
   assert.deepEqual(written(), [['60%', '38%', '2%'], []]);
   await view.render(pie({ legendValues: 'both' }));
-  assert.deepEqual(written(), [['60건', '60%', '38건', '38%', '2건', '2%'], []]);
+  assert.deepEqual(written(), [both, []]);
   await view.render(pie({ legendValues: 'value' }));
   assert.deepEqual(written(), [['60건', '38건', '2건'], ['60%', '38%', '2%']], 'a share that the legend does not have');
   await view.render(pie({ legendValues: 'none' }));
@@ -1004,13 +1008,13 @@ test('PieChart writes every share in the legend and repeats none on the slices',
   await view.render(pie({ legend: 'none' }));
   assert.deepEqual(written(), [[], ['60%', '38%', '2%']], 'a hidden legend has no share either');
   await view.render(pie({ valueLabels: 'value' }));
-  assert.deepEqual(written(), [['60%', '38%', '2%'], ['60건', '38건', '2건']]);
+  assert.deepEqual(written(), [both, ['60건', '38건', '2건']]);
   await view.render(pie({ valueLabels: 'share' }));
-  assert.deepEqual(written(), [['60%', '38%', '2%'], ['60%', '38%', '2%']], 'both when the app asks for it');
+  assert.deepEqual(written(), [both, ['60%', '38%', '2%']], 'both when the app asks for it');
   await view.render(pie({ valueLabels: 'none', legendValues: 'none' }));
   assert.deepEqual(written(), [[], []]);
   await view.render(pie({ variant: 'donut', thickness: 8, valueLabels: 'share' }));
-  assert.deepEqual(written(), [['60%', '38%', '2%'], []], 'a ring without room has no numbers');
+  assert.deepEqual(written(), [both, []], 'a ring without room has no numbers');
   await view.dispose();
 });
 
@@ -1019,11 +1023,12 @@ test('shares lose their decimals together before a slice loses its number', asyn
   const wide = plotWidth;
   try {
     plotWidth = 200;
-    const view = await fixture(pie({ items, variant: 'donut', valueLabels: 'share' }));
+    const ring = { items, variant: 'donut', thickness: 43, legendValues: 'share', valueLabels: 'share' };
+    const view = await fixture(pie(ring));
     assert.deepEqual(view.text('.idsPieChart-label'), ['44%', '25%', '18%', '9%']);
     assert.deepEqual(view.text('.idsPieChart-number'), ['44%', '25.1%', '17.9%', '8.7%', '4.3%'], 'the legend has room');
     const own = share => `${(share * 100).toFixed(1)}%`;
-    await view.render(pie({ items, variant: 'donut', valueLabels: 'share', formatShare: own }));
+    await view.render(pie({ ...ring, formatShare: own }));
     assert.ok(view.text('.idsPieChart-label').every(text => /^\d+\.\d%$/.test(text)), 'the format of the app stays');
     assert.deepEqual(view.text('.idsPieChart-number'), ['44.0%', '25.1%', '17.9%', '8.7%', '4.3%']);
     await view.key('ArrowRight');
@@ -1037,8 +1042,8 @@ test('shares lose their decimals together before a slice loses its number', asyn
   await roomy.dispose();
 });
 
-test('slices touch and have no marker outside unless the app asks for either', async () => {
-  const view = await fixture(pie());
+test('a zero gap joins the slices and a positive gap separates them independently of markers', async () => {
+  const view = await fixture(pie({ sliceGap: 0 }));
   const slices = () => view.all('.idsPieChart-slice').map(node => [node.getAttribute('stroke-width'), node.getAttribute('d')]);
   const markers = () => view.all('.idsChart-plot .idsChart-marker').map(node => 'quiet' in node.dataset);
   const touching = slices();
@@ -1051,7 +1056,7 @@ test('slices touch and have no marker outside unless the app asks for either', a
   });
   await view.render(pie({ sliceGap: -6 }));
   assert.deepEqual(slices(), touching, 'slices do not overlap');
-  await view.render(pie({ markers: 'auto' }));
+  await view.render(pie({ markers: 'auto', sliceGap: 0 }));
   assert.deepEqual(markers(), [false, false]);
   assert.notEqual(slices()[0][1], touching[0][1], 'the chart makes room for them');
   await view.dispose();
@@ -1104,7 +1109,7 @@ test('PieChart writes the text of the app on its slices and nowhere else', async
   const view = await fixture(pie({ formatSliceLabel: (item, share) => { seen.push([item.id, share]); return `${item.label} ${Math.round(share * 100)}%`; } }));
   assert.deepEqual(labels(view), ['메일 60%', '전화 38%'], 'also beside a legend with the shares, and only where there is room');
   assert.deepEqual(seen.slice(0, 3), [['mail', 0.6], ['phone', 0.38], ['visit', 0.02]]);
-  assert.deepEqual(view.text('.idsPieChart-number'), ['60%', '38%', '2%']);
+  assert.deepEqual(view.text('.idsPieChart-number'), ['60건', '60%', '38건', '38%', '2건', '2%']);
   await view.key('ArrowRight');
   assert.deepEqual(view.tooltip(), ['전화 38건 · 38%']);
   assert.equal(view.plot().getAttribute('aria-valuetext'), '전화, 38건 · 38%');
@@ -1126,7 +1131,7 @@ test('PieChart writes the text of the app on its slices and nowhere else', async
   const items = [91, 52, 37, 18, 9].map((value, index) => ({ id: `i${index}`, label: `항목 ${index}`, value })), wide = plotWidth;
   try {
     plotWidth = 200;
-    const ring = await fixture(pie({ items, variant: 'donut', formatSliceLabel: (_, share) => `${(share * 100).toFixed(1)}%` }));
+    const ring = await fixture(pie({ items, variant: 'donut', thickness: 43, formatSliceLabel: (_, share) => `${(share * 100).toFixed(1)}%` }));
     assert.ok(labels(ring).length && labels(ring).every(text => /^\d+\.\d%$/.test(text)), String(labels(ring)));
     await ring.dispose();
   } finally { plotWidth = wide; }
@@ -1202,8 +1207,8 @@ test('labels outside a pie get a line each, stay in place and move inside a narr
   } finally { plotWidth = wide; }
 });
 
-test('a chart without a format or a place for its labels is drawn as before', async () => {
-  const view = await fixture(pie({ legend: 'none' })), root = view.container.firstElementChild;
+test('a chart with touching slices and no custom labels keeps the original paths', async () => {
+  const view = await fixture(pie({ legend: 'none', sliceGap: 0 })), root = view.container.firstElementChild;
   const round = text => text.replace(/-?\d+\.\d+/g, number => Number(number).toFixed(2));
   assert.equal(root.getAttribute('style'), '--_ids-pie-size: 240px;');
   assert.equal(view.container.querySelector('.idsChart-measure').children.length, 1);
@@ -1215,7 +1220,7 @@ test('a chart without a format or a place for its labels is drawn as before', as
   assert.deepEqual(view.all('.idsPieChart-label').map(node => [node.textContent, ...['x', 'y'].map(name => Number(node.getAttribute(name)).toFixed(2))]),
     [['60%', '511.73', '382.30'], ['38%', '124.73', '269.86'], ['2%', '307.34', '118.80']]);
   const same = view.container.innerHTML;
-  await view.render(pie({ legend: 'none', valueLabelPlacement: 'inside', formatSliceLabel: undefined }));
+  await view.render(pie({ legend: 'none', sliceGap: 0, valueLabelPlacement: 'inside', formatSliceLabel: undefined }));
   assert.equal(view.container.innerHTML, same);
   await view.dispose();
 });
@@ -1323,6 +1328,13 @@ test('ChartMarker is decorative and accepts a color', async () => {
   assert.equal(mark.getAttribute('aria-hidden'), 'true');
   assert.deepEqual([mark.dataset.slot, mark.style.getPropertyValue('--_ids-chart-color')], ['3', 'teal']);
   assert.ok(mark.classList.contains('own'));
+  const items = Array.from({ length: 5 }, (_, index) => ({ id: String(index), label: String(index), value: 1 }));
+  await view.render(h('div', null,
+    h(ChartMarker, { marker: 'dash' }), h(PieChart, { label: '구성비', items })));
+  const dash = view.container.querySelector('.idsChartMarker-root');
+  assert.equal(dash.dataset.slot, '5');
+  const fifth = view.container.querySelector('.idsPieChart-root .idsChart-mark[data-slot="5"] path');
+  assert.equal(dash.querySelector('path').getAttribute('d'), fifth.getAttribute('d'));
   await view.dispose();
 });
 
