@@ -200,7 +200,7 @@ test('project names lead their id and progress, and the filter edge stays subtle
 test('narrow project toolbars keep the tools on one line and hold the table still on selection',async({page})=>{
   const names=['새 프로젝트','컬럼 필터','촘촘한 행 간격','CSV 내보내기','Excel 내보내기'];
   const hintText='행을 선택하면 수정하거나 삭제할 수 있습니다.';
-  for(const width of [390,412]){
+  for(const width of [390,430,464]){
     await page.setViewportSize({width,height:844});
     await page.goto(sample);
     const grid=panel(page).getByRole('group',{name:'전체 프로젝트 목록',exact:true});
@@ -244,7 +244,7 @@ test('narrow project toolbars keep the tools on one line and hold the table stil
     await expect(hint).toHaveCount(0);
   }
   // Wider toolbars already fit the tools on one line and add no line for the hint.
-  for(const width of [430,600,1440]){
+  for(const width of [465,600,1440]){
     await page.setViewportSize({width,height:844});
     await page.goto(sample);
     const grid=panel(page).getByRole('group',{name:'전체 프로젝트 목록',exact:true});

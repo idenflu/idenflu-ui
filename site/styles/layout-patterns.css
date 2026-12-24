@@ -453,7 +453,7 @@
  * so the tools share a line and checking a row does not move the table under the finger.
  */
 .layout-selection-hint { display:none; }
-@media (max-width:426px) {
+@media (max-width:464px) {
   .layout-page-content > .idsDataGrid-root .idsDataGrid-selectionSpace { display:none; }
   .layout-page-content > .idsDataGrid-root .idsDataGrid-toolbarActions { display:contents; }
   .layout-selection-hint { display:flex; align-items:center; order:-1; flex:0 0 100%; min-height:var(--control-height); margin:0; color:var(--text-secondary); font-size:var(--font-size-caption); line-height:var(--line-height-caption); }

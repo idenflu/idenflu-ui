@@ -270,6 +270,7 @@ export interface DataGridMessages {
   selectAllResults: (count: number) => string;
   clearResultSelection: string;
   clearSelection: string;
+  selectedRows?: string;
   exportSelected: (format: string) => string;
   exportSelectedTooltip: (format: string) => string;
   exportAll: (format: string) => string;
@@ -593,6 +594,7 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     selectAllResults: (count) => `검색 결과 전체 ${count}건 선택`,
     clearResultSelection: "검색 결과 선택 해제",
     clearSelection: "선택 해제",
+    selectedRows: "선택한 행",
     exportSelected: (format) =>
       format === "Excel" ? "선택한 행 Excel 내보내기" : "선택한 행 내보내기",
     exportSelectedTooltip: (format) =>
@@ -869,6 +871,7 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     selectAllResults: (count) => `Select all ${count} results`,
     clearResultSelection: "Clear result selection",
     clearSelection: "Clear selection",
+    selectedRows: "Selected rows",
     exportSelected: (format) => `Export selected rows as ${format}`,
     exportSelectedTooltip: (format) =>
       `Export selected rows as ${format === "Excel" ? "Excel (.xlsx)" : format}`,

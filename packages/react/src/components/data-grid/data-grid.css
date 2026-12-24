@@ -409,6 +409,24 @@
   }
 }
 
+/* Tells the actions on selected rows apart from the same icons for every row. */
+.idsDataGrid-selectionLabel {
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-caption);
+  white-space: nowrap;
+
+  @media (max-width: 600px) {
+    /* Two lines within the control height leave room for the other tools on one row. */
+    width: min-content;
+    line-height: calc(var(--control-height) / 2);
+    text-align: end;
+    white-space: normal;
+    word-break: keep-all;
+  }
+}
+
 .idsDataGrid-selectionSpace {
   display: none;
 
@@ -416,9 +434,11 @@
     /* Reserve only built-in controls; custom actions mount when selected. */
     display: flex;
     flex: none;
+    align-items: center;
     gap: var(--space-01);
+    visibility: hidden;
 
-    & > span {
+    & > span:not(.idsDataGrid-selectionLabel) {
       flex: none;
       width: var(--control-height);
       height: var(--control-height);

@@ -107,3 +107,38 @@ test('the empty notice shows once, in the middle of the visible area', async ({ 
   await setProps(page, {});
   await expect(status).toHaveCSS('clip-path', 'none');
 });
+
+// #223: the same icons exported the selected rows and every row.
+test('exports of the selected rows are named in the toolbar', { tag: ['@mobile'] }, async ({ page }) => {
+  await mount(page, { exportable: true, exportFormats: ['csv', 'xlsx'] });
+  await page.evaluate(() => { document.getElementById('root').style.width = 'auto'; });
+  const actions = page.locator('.idsDataGrid-selectionActions'), label = actions.getByText('선택한 행', { exact: true });
+  await expect(label).toBeVisible();
+  expect(await actions.evaluate(node => [...node.children].map(child => child.textContent.trim() || child.querySelector('button').getAttribute('aria-label')).slice(0, 1))).toEqual(['선택한 행']);
+  const boxes = await page.locator('.idsDataGrid-tools :is(button, .idsDataGrid-selectionLabel)').evaluateAll(all => all.filter(node => node.offsetWidth).map(node => { const { left, right, top, bottom } = node.getBoundingClientRect(); return { left, right, top, bottom }; }));
+  const width = await page.evaluate(() => document.documentElement.clientWidth);
+  for (const [index, a] of boxes.entries()) {
+    expect(a.left).toBeGreaterThanOrEqual(0);
+    expect(a.right).toBeLessThanOrEqual(width);
+    for (const b of boxes.slice(index + 1)) expect(a.right <= b.left + 0.5 || b.right <= a.left + 0.5 || a.bottom <= b.top + 0.5 || b.bottom <= a.top + 0.5).toBe(true);
+  }
+  // The label leaves room for the default tools on one row, down to a 360px phone. The column filter toggle needs 390px.
+  if (width < 600) {
+    const viewport = page.viewportSize();
+    await setProps(page, { exportable: true, exportFormats: ['csv', 'xlsx'], showColumnFilterToggle: false });
+    await page.setViewportSize({ width: 360, height: 740 });
+    const middles = await page.locator('.idsDataGrid-tools button').evaluateAll(all => all.filter(node => node.offsetWidth).map(node => { const { top, height } = node.getBoundingClientRect(); return Math.round(top + height / 2); }));
+    expect(new Set(middles).size, String(middles)).toBe(1);
+    await page.setViewportSize(viewport);
+  }
+  // Selecting does not move the table on a phone.
+  const top = () => page.locator('.idsDataGrid-scroll').evaluate(node => node.getBoundingClientRect().top);
+  const before = await top();
+  await actions.getByRole('button', { name: '선택 해제' }).click();
+  await expect(label).toHaveCount(0);
+  expect(await top()).toBe(before);
+  await setProps(page, {});
+  await page.getByRole('checkbox', { name: 'p2 선택' }).or(page.locator('tbody input[type=checkbox]').nth(2)).first().check();
+  await expect(actions).toBeVisible();
+  await expect(label).toHaveCount(0);
+});
