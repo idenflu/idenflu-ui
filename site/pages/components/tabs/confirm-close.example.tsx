@@ -14,7 +14,9 @@ export function ConfirmCloseTabsExample() {
   const [opened, setOpened] = React.useState(allValues);
   const [selected, setSelected] = React.useState("meeting");
   const [drafts, setDrafts] = React.useState<Record<string, string>>({});
+  // 닫은 뒤에도 탭 이름을 남겨, 창이 사라지는 동안 제목이 바뀌지 않게 합니다.
   const [closing, setClosing] = React.useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = React.useState(false);
   const closingLabel = documents.find((item) => item.value === closing)?.label ?? "메모";
   const keepButton = React.useRef<HTMLButtonElement>(null);
 
@@ -29,13 +31,15 @@ export function ConfirmCloseTabsExample() {
   }
 
   function requestClose(value: string) {
-    if (drafts[value]?.trim()) setClosing(value);
-    else removeTab(value);
+    if (drafts[value]?.trim()) {
+      setClosing(value);
+      setConfirmOpen(true);
+    } else removeTab(value);
   }
 
   function discardAndClose() {
     if (closing) removeTab(closing);
-    setClosing(null);
+    setConfirmOpen(false);
   }
 
   return (
@@ -70,14 +74,14 @@ export function ConfirmCloseTabsExample() {
           닫은 메모 다시 열기
         </Button>
       </Box>
-      <Dialog size="sm" open={closing !== null} initialFocusRef={keepButton}
-        onOpenChange={(open) => { if (!open) setClosing(null); }}>
+      <Dialog size="sm" open={confirmOpen} initialFocusRef={keepButton}
+        onOpenChange={setConfirmOpen}>
         <DialogTitle>{closingLabel}를 닫을까요?</DialogTitle>
         <DialogContent>
           <p>저장하지 않은 내용은 사라집니다.</p>
         </DialogContent>
         <DialogActions>
-          <Button ref={keepButton} variant="outline" onClick={() => setClosing(null)}>
+          <Button ref={keepButton} variant="outline" onClick={() => setConfirmOpen(false)}>
             계속 작성
           </Button>
           <Button color="danger" onClick={discardAndClose}>저장하지 않고 닫기</Button>

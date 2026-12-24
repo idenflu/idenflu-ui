@@ -1,5 +1,12 @@
 .idsDrawer-root {
   --drawer-size: 480px;
+  /*
+   * The panel slides in from its edge and back toward it. It enters opaque, because a
+   * translucent panel shows the dimmed page through it.
+   */
+  --_dialog-enter-distance: 36px;
+  --_dialog-exit-distance: 36px;
+  --_dialog-enter-opacity: 1;
 
   box-sizing: border-box;
   max-width: 100vw;
@@ -11,13 +18,6 @@
 
   @media (max-width: 600px) {
     padding: var(--space-06);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    &[open] {
-      animation: drawer-enter var(--motion-normal)
-        var(--motion-easing-out);
-    }
   }
 }
 
@@ -40,12 +40,14 @@
 }
 
 .idsDrawer-right {
-  --drawer-enter-offset: 36px 0;
+  --_dialog-from-x: 1;
+  --_dialog-from-y: 0;
   inset: 0 0 0 auto;
 }
 
 .idsDrawer-left {
-  --drawer-enter-offset: -36px 0;
+  --_dialog-from-x: -1;
+  --_dialog-from-y: 0;
   inset: 0 auto 0 0;
 }
 
@@ -56,18 +58,13 @@
 }
 
 .idsDrawer-top {
-  --drawer-enter-offset: 0 -36px;
+  --_dialog-from-x: 0;
+  --_dialog-from-y: -1;
   inset: 0 0 auto;
 }
 
 .idsDrawer-bottom {
-  --drawer-enter-offset: 0 36px;
+  --_dialog-from-x: 0;
+  --_dialog-from-y: 1;
   inset: auto 0 0;
-}
-
-/* Keep the panel opaque: a translucent panel shows the dimmed page through it. */
-@keyframes drawer-enter {
-  from {
-    translate: var(--drawer-enter-offset);
-  }
 }

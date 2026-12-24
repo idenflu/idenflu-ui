@@ -3,6 +3,7 @@ import * as React from "react";
 import { Button, Dialog, EmptyState, Icon, Segmented, TextField, type IconName } from "@idenflu/idf-ui-react";
 import * as generatedIcons from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
+import { useLeavingValue } from "../../../leaving-value";
 import { CodeContent } from "../../../usage-example";
 import spriteIcons from "../../../dist/sprite-icons.json";
 import { IconDemos } from "./demos";
@@ -81,7 +82,7 @@ function FoundationIcons() {
   // Fill shows only the names with a Fill drawing, so no card falls back to the outline.
   const listed = form === "fill" ? componentIcons.filter((item) => supportsFill(item.name)) : componentIcons;
   const visible = filterIcons(listed, category, query);
-  const chosen = componentIcons.find((item) => item.name === selected);
+  const chosen = useLeavingValue(componentIcons.find((item) => item.name === selected));
   const chosenDescription = chosen && iconDescriptions[chosen.name as IconName];
   return (
     <div className="site-icon-browser">
@@ -139,7 +140,7 @@ function FoundationIcons() {
         사용 코드를 확인할 수 있습니다.
       </p>
       <Dialog
-        open={!!chosen}
+        open={selected !== null}
         onOpenChange={(open) => {
           if (!open) setSelected(null);
         }}

@@ -38,14 +38,6 @@
     background: var(--overlay-backdrop);
   }
 
-  /* Drawer shares this timing so the backdrop and panel finish together. */
-  @media (prefers-reduced-motion: no-preference) {
-    &::backdrop {
-      animation: dialog-backdrop-enter var(--motion-normal)
-        var(--motion-easing-out);
-    }
-  }
-
   & > :where(header) {
     display: flex;
     align-items: flex-start;
@@ -86,6 +78,13 @@
 
   &[open]:where(:has(> .idsDialog-content)) {
     display: flex;
+  }
+
+  /*
+   * A closed dialog is still on screen while it fades out, so its layout does not depend
+   * on [open]. The repeated class keeps the specificity these rules had with [open].
+   */
+  &.idsDialog-root:where(:has(> .idsDialog-content)) {
     flex-direction: column;
     overflow: hidden;
 
@@ -109,6 +108,72 @@
 :where(.idsDialog-root[data-centered]) {
   inset-block: 0;
   margin: auto;
+}
+
+/*
+ * Set unless motion is false. The panel and the backdrop appear and disappear together.
+ * Both directions are transitions, so a dialog closed while it opens, or opened again
+ * while it closes, continues from what is on screen. Drawer sets its own distances.
+ */
+.idsDialog-motion {
+  --_dialog-enter-duration: var(--motion-normal);
+  --_dialog-exit-duration: var(--motion-fast);
+  --_dialog-enter-distance: 8px;
+  --_dialog-exit-distance: 0px;
+  /* The side the panel comes from: 1, 0 or -1 on each axis. */
+  --_dialog-from-x: 0;
+  --_dialog-from-y: 1;
+  --_dialog-enter-opacity: 0;
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[open] {
+      transition: opacity var(--motion-fast) var(--motion-easing-out),
+        translate var(--_dialog-enter-duration) var(--motion-easing-out);
+
+      &::backdrop {
+        transition: opacity var(--_dialog-enter-duration)
+          var(--motion-easing-out);
+      }
+    }
+
+    @starting-style {
+      &[open] {
+        opacity: var(--_dialog-enter-opacity);
+        translate: calc(var(--_dialog-from-x) * var(--_dialog-enter-distance))
+          calc(var(--_dialog-from-y) * var(--_dialog-enter-distance));
+
+        &::backdrop {
+          opacity: 0;
+        }
+      }
+    }
+
+    /*
+     * Without overlay the closed dialog would drop out of the top layer before it has
+     * faded out, so those browsers close it at once. While display changes to none the
+     * browser treats the dialog as inert, so it takes no clicks and no Tab focus.
+     */
+    @supports (overlay: auto) {
+      &:not([open]) {
+        opacity: 0;
+        translate: calc(var(--_dialog-from-x) * var(--_dialog-exit-distance))
+          calc(var(--_dialog-from-y) * var(--_dialog-exit-distance));
+        transition: opacity var(--_dialog-exit-duration)
+            var(--motion-easing-out),
+          translate var(--_dialog-exit-duration) var(--motion-easing-out),
+          display var(--_dialog-exit-duration) allow-discrete,
+          overlay var(--_dialog-exit-duration) allow-discrete;
+
+        &::backdrop {
+          opacity: 0;
+          transition: opacity var(--_dialog-exit-duration)
+              var(--motion-easing-out),
+            display var(--_dialog-exit-duration) allow-discrete,
+            overlay var(--_dialog-exit-duration) allow-discrete;
+        }
+      }
+    }
+  }
 }
 
 /* A numeric size stays on its dialog, not on dialogs opened inside it. */
@@ -151,11 +216,5 @@
 
   & > :is(.idsButton-root:not(.idsButton-icon)) {
     min-width: min(84px, 100%);
-  }
-}
-
-@keyframes dialog-backdrop-enter {
-  from {
-    opacity: 0;
   }
 }

@@ -21,6 +21,7 @@ export function APIReference() {
           ["initialFocusRef", "undefined", "열릴 때 포커스를 받을 내부 요소를 지정합니다. 생략하면 브라우저의 기본 포커스를 사용합니다."],
           ["aria-labelledby / aria-describedby", "DialogTitle ID / undefined", "제목과 보조 설명 요소의 ID를 직접 연결합니다. aria-labelledby나 aria-label을 지정하면 DialogTitle 자동 연결보다 우선합니다."],
           ["size", "undefined", "sm(360px)·md(640px)·lg(800px) 또는 픽셀 숫자로 너비를 정합니다. 지정하지 않으면 내용 너비를 따릅니다."],
+          ["motion", "true", "창과 배경을 여닫을 때 모션을 적용합니다. false이거나 기기에서 동작 줄이기를 켜면 바로 여닫습니다. 닫는 모션은 Chrome·Edge에서만 보이며, 열린 창을 렌더링에서 제거하면 보이지 않습니다."],
           ["variant", "default", "divided는 머리글 아래와 동작 영역 위에 구분선을 둡니다."],
           ["ref", "undefined", "실제 dialog 요소를 가리킵니다. 열고 닫기는 open 또는 defaultOpen으로 정합니다."],
         ]}

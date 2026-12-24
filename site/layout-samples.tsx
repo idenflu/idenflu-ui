@@ -94,6 +94,7 @@ import {
   TopMenuNavigation,
 } from "./layout-navigation";
 import type { WorkspaceLayout } from "./layout-variants";
+import { useLeavingValue } from "./leaving-value";
 
 const withTab = (tabs: WorkspaceTab[], tab: WorkspaceTab) =>
   !tabs.some((item) => item.key === tab.key)
@@ -469,6 +470,14 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
   const deleteProjects = projects.filter((project) =>
     deleteProjectIds?.includes(project.id)
   );
+  const shownDetailProject = useLeavingValue(detailProject);
+  const shownDeleteProjects =
+    useLeavingValue(deleteProjectIds && deleteProjects) ?? [];
+  const shownCloseRequest = useLeavingValue(closeRequest);
+  const searchShown = useLeavingValue(searchOpen);
+  const createShown = useLeavingValue(createOpen);
+  const inviteShown = useLeavingValue(inviteOpen);
+  const accountShown = useLeavingValue(accountOpen);
   const selectedPage = tabMenuPage(activeTab);
   const selected = selectedPage ?? "";
   const tabTitle = (tab: WorkspaceTab) =>
@@ -1527,18 +1536,18 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
         </header>
         <DialogContent>
           <p id="workspace-delete-description">
-            선택한 {deleteProjects.length}개 프로젝트를 삭제할까요?
+            선택한 {shownDeleteProjects.length}개 프로젝트를 삭제할까요?
           </p>
           <ul className="layout-delete-project-list">
-            {deleteProjects.slice(0, 3).map((project) => (
+            {shownDeleteProjects.slice(0, 3).map((project) => (
               <li key={project.id}>
                 <strong>{project.name}</strong>
                 <span>{project.id}</span>
               </li>
             ))}
-            {deleteProjects.length > 3 && (
+            {shownDeleteProjects.length > 3 && (
               <li className="layout-delete-project-summary">
-                외 {deleteProjects.length - 3}개 프로젝트
+                외 {shownDeleteProjects.length - 3}개 프로젝트
               </li>
             )}
           </ul>
@@ -1579,7 +1588,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
       >
         <header>
           <DialogTitle id="workspace-discard-title">
-            {discardTitles[closeRequest?.scope ?? "tab"]}
+            {discardTitles[shownCloseRequest?.scope ?? "tab"]}
           </DialogTitle>
           <Button
             size="sm"
@@ -1639,7 +1648,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
           </Button>
         </header>
         <DialogContent>
-          {searchOpen && (
+          {searchShown && (
             <CommandPalette
               ref={searchInput}
               label="메뉴 및 프로젝트 검색"
@@ -1687,9 +1696,9 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
             <DialogTitle id="workspace-project-detail-title">
               프로젝트 상세
             </DialogTitle>
-            {detailProject && (
+            {shownDetailProject && (
               <p>
-                {detailProject.name} · {detailProject.id}
+                {shownDetailProject.name} · {shownDetailProject.id}
               </p>
             )}
           </div>
@@ -1703,9 +1712,9 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
           </Button>
         </header>
         <DialogContent>
-          {detailProject && (
+          {shownDetailProject && (
             <ProjectDetailContent
-              project={detailProject}
+              project={shownDetailProject}
               members={members}
               onUpdate={updateProject}
             />
@@ -1748,7 +1757,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
           </Button>
         </header>
         <DialogContent>
-          {createOpen && (
+          {createShown && (
             <ProjectForm id={createFormId} onCreate={createProject} />
           )}
         </DialogContent>
@@ -1780,7 +1789,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
           </Button>
         </header>
         <DialogContent>
-          {inviteOpen && (
+          {inviteShown && (
             <InviteMemberForm
               id={inviteFormId}
               onInvite={inviteMember}
@@ -1829,7 +1838,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
           </Button>
         </header>
         <DialogContent>
-          {accountOpen && (
+          {accountShown && (
             <>
               <div className="layout-profile">
                 <Avatar size="lg" shape="circle" color="neutral">

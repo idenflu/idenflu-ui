@@ -78,7 +78,9 @@ export function FilesDemo() {
   const [items, setItems] = React.useState<readonly Attachment[]>(initialFiles);
   const [excluded, setExcluded] = React.useState<readonly Excluded[]>([]);
   const [notice, setNotice] = React.useState("");
+  // The file is kept after closing, so its name stays while the dialog fades out.
   const [deleting, setDeleting] = React.useState<Attachment | null>(null);
+  const [confirmOpen, setConfirmOpen] = React.useState(false);
   const nextId = React.useRef(1);
   const container = React.useRef<HTMLDivElement>(null);
   const picker = React.useRef<HTMLInputElement>(null);
@@ -142,7 +144,7 @@ export function FilesDemo() {
     if (!deleting) return;
     removeRow(deleting, saved);
     setNotice(`${deleting.file.name} 파일을 삭제했습니다.`);
-    setDeleting(null);
+    setConfirmOpen(false);
   };
 
   const row = (item: Attachment, list: readonly Attachment[]) => (
@@ -158,7 +160,7 @@ export function FilesDemo() {
         <Box display="flex" flexWrap="wrap" gap="var(--space-02)">
           {item.status === "saved" && <>
             <Button size="sm" variant="outline" aria-label={`${item.file.name} 다운로드`} onClick={() => download(item)}>다운로드</Button>
-            <Button size="sm" variant="outline" color="danger" aria-label={`${item.file.name} 삭제`} onClick={() => setDeleting(item)}>삭제</Button>
+            <Button size="sm" variant="outline" color="danger" aria-label={`${item.file.name} 삭제`} onClick={() => { setDeleting(item); setConfirmOpen(true); }}>삭제</Button>
           </>}
           {item.status === "uploading" && (
             <Button size="sm" variant="outline" aria-label={`${item.file.name} 전송 취소`} onClick={() => cancel(item)}>취소</Button>
@@ -219,13 +221,13 @@ export function FilesDemo() {
         ) : <p style={{ margin: 0, color: "var(--text-secondary)" }}>저장된 파일이 없습니다.</p>}
       </Box>
 
-      <Dialog open={deleting != null} onOpenChange={(open) => { if (!open) setDeleting(null); }} aria-labelledby={deleteTitleId}>
+      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen} aria-labelledby={deleteTitleId}>
         <DialogTitle id={deleteTitleId}>파일을 삭제할까요?</DialogTitle>
         <DialogContent>
           <p style={{ margin: 0, overflowWrap: "anywhere" }}>‘{deleting?.file.name}’ 파일을 첨부에서 삭제합니다. 삭제한 파일은 되돌릴 수 없습니다.</p>
         </DialogContent>
         <DialogActions>
-          <Button variant="outline" onClick={() => setDeleting(null)}>취소</Button>
+          <Button variant="outline" onClick={() => setConfirmOpen(false)}>취소</Button>
           <Button color="danger" onClick={confirmDelete}>삭제</Button>
         </DialogActions>
       </Dialog>

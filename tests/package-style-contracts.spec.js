@@ -1863,8 +1863,8 @@ test('default Drawer fills the remaining height and scrolls only its content', {
   expect(scroll.drawer).toBe(0);
 });
 
-// A backdrop that appears at full strength flashes the page, and a translucent panel over it dims the panel area until the entrance ends.
-test('Dialog and Drawer fade the backdrop in under an opaque panel with only the public stylesheet', async ({page},testInfo) => {
+// A backdrop that appears at full strength flashes the page, and a translucent Drawer over it dims the panel area until the entrance ends.
+test('Dialog and Drawer appear with their backdrop, and Drawer stays opaque, with only the public stylesheet', async ({page},testInfo) => {
   const markup=renderToStaticMarkup(h(React.Fragment,null,
     h(C.Dialog,{open:false,onOpenChange(){},'aria-label':'다이얼로그'},h(C.DialogContent,null,'본문')),
     h(C.Drawer,{open:false,onOpenChange(){},'aria-label':'드로어'},h(C.DrawerContent,null,'본문')),
@@ -1873,16 +1873,18 @@ test('Dialog and Drawer fade the backdrop in under an opaque panel with only the
   const entrance=name=>page.getByRole('dialog',{name,exact:true,includeHidden:true}).evaluate(element=>{
     element.showModal();
     const backdrop=()=>getComputedStyle(element,'::backdrop');
-    const animations=element.ownerDocument.getAnimations().filter(animation=>animation.effect?.target===element);
-    animations.forEach(animation=>{ animation.pause(); animation.currentTime=0; });
+    const running=()=>element.ownerDocument.getAnimations().filter(animation=>animation.effect?.target===element);
+    const transitions=running();
+    transitions.forEach(transition=>{ transition.pause(); transition.currentTime=0; });
     const result={
-      names:animations.map(animation=>`${animation.effect.pseudoElement ?? ''}${animation.animationName}`).sort(),
+      timing:Object.fromEntries(transitions.map(transition=>[`${transition.effect.pseudoElement ?? ''}${transition.transitionProperty}`,[transition.effect.getTiming().duration,transition.effect.getTiming().easing]])),
       start:{backdrop:backdrop().opacity, panel:getComputedStyle(element).opacity},
-      timing:{backdrop:[backdrop().animationDuration,backdrop().animationTimingFunction], panel:[getComputedStyle(element).animationDuration,getComputedStyle(element).animationTimingFunction]},
     };
-    animations.forEach(animation=>animation.finish());
-    result.end={backdrop:backdrop().opacity, color:backdrop().backgroundColor};
+    transitions.forEach(transition=>transition.finish());
+    result.end={backdrop:backdrop().opacity, panel:getComputedStyle(element).opacity, translate:getComputedStyle(element).translate, color:backdrop().backgroundColor};
     element.close();
+    running().forEach(transition=>transition.finish());
+    result.closed=getComputedStyle(element).display;
     return result;
   });
   const overlay=await page.evaluate(()=>{
@@ -1893,24 +1895,28 @@ test('Dialog and Drawer fade the backdrop in under an opaque panel with only the
     probe.remove();
     return color;
   });
+  const end={backdrop:'1', panel:'1', translate:'none', color:overlay};
 
   await page.emulateMedia({reducedMotion:'no-preference'});
   for (const name of ['다이얼로그','드로어']) {
     // Each showModal creates a new backdrop, so the second opening must fade in again.
     for (const round of [1,2]) {
       const result=await entrance(name);
-      expect(result.names,`${name} ${round}`).toEqual(name === '드로어' ? ['::backdropdialog-backdrop-enter','drawer-enter'] : ['::backdropdialog-backdrop-enter']);
-      expect(result.start,`${name} ${round}`).toEqual({backdrop:'0', panel:'1'});
-      expect(result.end,`${name} ${round}`).toEqual({backdrop:'1', color:overlay});
-      if (name === '드로어') expect(result.timing.backdrop,`${name} ${round}`).toEqual(result.timing.panel);
+      // The panel and the backdrop come to rest together.
+      expect(result.timing,`${name} ${round}`).toEqual({translate:[240,'ease-out'], '::backdropopacity':[240,'ease-out'], ...(name === '다이얼로그' ? {opacity:[120,'ease-out']} : {})});
+      expect(result.start,`${name} ${round}`).toEqual({backdrop:'0', panel:name === '드로어' ? '1' : '0'});
+      expect(result.end,`${name} ${round}`).toEqual(end);
+      expect(result.closed,`${name} ${round}`).toBe('none');
     }
   }
 
   await page.emulateMedia({reducedMotion:'reduce'});
   for (const name of ['다이얼로그','드로어']) {
     const result=await entrance(name);
-    expect(result.names,name).toEqual([]);
+    expect(result.timing,name).toEqual({});
     expect(result.start,name).toEqual({backdrop:'1', panel:'1'});
+    expect(result.end,name).toEqual(end);
+    expect(result.closed,name).toBe('none');
   }
 });
 

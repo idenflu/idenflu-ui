@@ -28,7 +28,8 @@ export function DeleteProjectsExample() {
   const cancelButton = React.useRef<HTMLButtonElement>(null);
   const resultText = React.useRef<HTMLParagraphElement>(null);
   const descriptionId = React.useId();
-  const targets = projects.filter((project) => selected.includes(project.id));
+  // 창을 열 때의 선택입니다. 삭제한 뒤 선택을 비워도 창이 사라질 때까지 내용이 그대로 보입니다.
+  const [targets, setTargets] = React.useState<typeof projects>([]);
 
   // 삭제가 끝나면 삭제 버튼을 누를 수 없으므로, 목록 앞의 결과 문구로 포커스를 옮깁니다.
   React.useEffect(() => {
@@ -75,8 +76,9 @@ export function DeleteProjectsExample() {
         <Button
           variant="outline"
           color="danger"
-          disabled={targets.length === 0}
+          disabled={selected.length === 0}
           onClick={() => {
+            setTargets(projects.filter((project) => selected.includes(project.id)));
             setFailed(false);
             setOpen(true);
           }}

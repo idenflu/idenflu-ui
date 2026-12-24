@@ -129,6 +129,8 @@ test('representative package components have no axe violations outside reviewed 
   await page.keyboard.press('Escape');
   await page.getByRole('button', {name:'삭제 확인 열기'}).click();
   await expect(page.getByRole('dialog', {name:'프로젝트 삭제'})).toBeVisible();
+  // Contrast is measured after the dialog has faded in.
+  await page.getByRole('dialog').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)));
   await audit('대화상자 열림');
   await page.keyboard.press('Escape');
 

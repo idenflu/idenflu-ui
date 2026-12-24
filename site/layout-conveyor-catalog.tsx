@@ -26,6 +26,7 @@ import {
   type ConveyorType,
   type ConveyorUnit,
 } from "./layout-conveyor-data";
+import { useLeavingValue } from "./leaving-value";
 const totalLength = (conveyor: Conveyor) =>
   conveyor.units.reduce((sum, unit) => sum + unit.length, 0);
 const meters = (length: number) =>
@@ -131,6 +132,7 @@ export function ConveyorCatalogPage({
   const [query, setQuery] = React.useState("");
   const [status, setStatus] = React.useState("all");
   const selected = conveyors.find((item) => item.id === selectedId) ?? null;
+  const shown = useLeavingValue(selected);
   const searchInput = React.useRef<HTMLInputElement>(null);
   const closeButton = React.useRef<HTMLButtonElement>(null);
   const detailButtons = React.useRef(new Map<string, HTMLButtonElement>());
@@ -311,8 +313,8 @@ export function ConveyorCatalogPage({
       >
         <header>
           <div>
-            <span className="cv-detail-code">{selected?.code}</span>
-            <DrawerTitle>{selected?.name ?? "컨베이어 상세"}</DrawerTitle>
+            <span className="cv-detail-code">{shown?.code}</span>
+            <DrawerTitle>{shown?.name ?? "컨베이어 상세"}</DrawerTitle>
           </div>
           <IconButton
             ref={closeButton}
@@ -325,61 +327,61 @@ export function ConveyorCatalogPage({
           </IconButton>
         </header>
         <DrawerContent>
-          {selected && (
+          {shown && (
             <div className="cv-detail-content">
               <div className="cv-detail-status">
-                <Chip color={statusVariant(selected.status)}>
-                  {statusLabels[selected.status]}
+                <Chip color={statusVariant(shown.status)}>
+                  {statusLabels[shown.status]}
                 </Chip>
-                <span>{typeLabels[selected.type]}</span>
+                <span>{typeLabels[shown.type]}</span>
               </div>
               <div className="cv-detail-art">
-                <ConveyorDrawing type={selected.type} />
+                <ConveyorDrawing type={shown.type} />
               </div>
               <section>
                 <h3>기본 정보</h3>
                 <dl className="cv-detail-properties">
                   <div>
                     <dt>설비 코드</dt>
-                    <dd>{selected.code}</dd>
+                    <dd>{shown.code}</dd>
                   </div>
                   <div>
                     <dt>설치 위치</dt>
-                    <dd>{selected.location}</dd>
+                    <dd>{shown.location}</dd>
                   </div>
                   <div>
                     <dt>관리 담당</dt>
-                    <dd>{selected.owner}</dd>
+                    <dd>{shown.owner}</dd>
                   </div>
                   <div>
                     <dt>설치일</dt>
-                    <dd>{displayDate(selected.installedAt)}</dd>
+                    <dd>{displayDate(shown.installedAt)}</dd>
                   </div>
                   <div>
                     <dt>전체 길이</dt>
-                    <dd>{meters(totalLength(selected))} m</dd>
+                    <dd>{meters(totalLength(shown))} m</dd>
                   </div>
                   <div>
                     <dt>구성 유닛</dt>
-                    <dd>{selected.units.length}개</dd>
+                    <dd>{shown.units.length}개</dd>
                   </div>
                 </dl>
-                {selected.description && (
+                {shown.description && (
                   <p className="cv-detail-description">
-                    {selected.description}
+                    {shown.description}
                   </p>
                 )}
               </section>
               <section>
                 <div className="cv-detail-section-title">
                   <h3>하위 유닛</h3>
-                  <span>{selected.units.length}개</span>
+                  <span>{shown.units.length}개</span>
                 </div>
                 <p className="cv-detail-help">
                   컨베이어를 구성하는 순서대로 표시합니다.
                 </p>
                 <div className="cv-detail-flow" aria-hidden="true">
-                  {selected.units.map((unit, index) => (
+                  {shown.units.map((unit, index) => (
                     <React.Fragment key={unit.id}>
                       {index > 0 && <Icon name="arrow-right" />}
                       <span>
@@ -389,7 +391,7 @@ export function ConveyorCatalogPage({
                     </React.Fragment>
                   ))}
                 </div>
-                <ConveyorUnits units={selected.units} />
+                <ConveyorUnits units={shown.units} />
               </section>
               <section>
                 <div className="cv-detail-section-title">
@@ -398,7 +400,7 @@ export function ConveyorCatalogPage({
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => onInspections(selected.id)}
+                      onClick={() => onInspections(shown.id)}
                     >
                       점검 일정 보기
                       <Icon name="arrow-right" />
@@ -408,11 +410,11 @@ export function ConveyorCatalogPage({
                 <dl className="cv-detail-properties">
                   <div>
                     <dt>최근 점검</dt>
-                    <dd>{displayDate(selected.lastInspectedAt)}</dd>
+                    <dd>{displayDate(shown.lastInspectedAt)}</dd>
                   </div>
                   <div>
                     <dt>다음 점검</dt>
-                    <dd>{displayDate(selected.nextInspectionAt)}</dd>
+                    <dd>{displayDate(shown.nextInspectionAt)}</dd>
                   </div>
                 </dl>
               </section>

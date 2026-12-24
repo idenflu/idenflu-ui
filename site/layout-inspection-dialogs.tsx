@@ -32,6 +32,7 @@ import {
   type InspectionDraft,
   type InspectionErrors,
 } from "./layout-inspection-data";
+import { useLeavingValue } from "./leaving-value";
 
 const fieldOrder: (keyof InspectionDraft)[] = [
   "title",
@@ -387,8 +388,9 @@ export function InspectionDetail({
   onEdit: () => void;
   onViewConveyor: (id: string) => void;
 }) {
+  const shown = useLeavingValue(inspection);
   const closeButton = React.useRef<HTMLButtonElement>(null);
-  const conveyor = conveyors.find((item) => item.id === inspection?.conveyorId);
+  const conveyor = conveyors.find((item) => item.id === shown?.conveyorId);
   return (
     <Drawer
       open={inspection !== null}
@@ -404,7 +406,7 @@ export function InspectionDetail({
       <header>
         <div>
           <span className="inspection-detail-eyebrow">INSPECTION SCHEDULE</span>
-          <DrawerTitle>{inspection?.title ?? "점검 일정 상세"}</DrawerTitle>
+          <DrawerTitle>{shown?.title ?? "점검 일정 상세"}</DrawerTitle>
         </div>
         <IconButton
           ref={closeButton}
@@ -416,21 +418,21 @@ export function InspectionDetail({
         </IconButton>
       </header>
       <DrawerContent>
-        {inspection && (
+        {shown && (
           <div className="inspection-detail-content">
             <div className="inspection-detail-status">
-              <Chip color={inspectionStatusVariant(inspection.status)}>
-                {inspectionStatusLabels[inspection.status]}
+              <Chip color={inspectionStatusVariant(shown.status)}>
+                {inspectionStatusLabels[shown.status]}
               </Chip>
-              <span>{inspectionKindLabels[inspection.kind]}</span>
+              <span>{inspectionKindLabels[shown.kind]}</span>
             </div>
             <section className="inspection-detail-time" aria-label="점검 시간">
               <Icon name="calendar" />
               <div>
-                <strong>{dateText(inspection.date)}</strong>
+                <strong>{dateText(shown.date)}</strong>
                 <p>
-                  {inspection.startTime} – {inspectionEndTime(inspection)}{" "}
-                  <span>· {inspection.durationMinutes}분</span>
+                  {shown.startTime} – {inspectionEndTime(shown)}{" "}
+                  <span>· {shown.durationMinutes}분</span>
                 </p>
               </div>
             </section>
@@ -465,9 +467,9 @@ export function InspectionDetail({
                       <dt>점검 담당</dt>
                       <dd>
                         <Avatar size="sm" color="neutral" shape="circle">
-                          {inspection.owner.slice(0, 1)}
+                          {shown.owner.slice(0, 1)}
                         </Avatar>
-                        {inspection.owner}
+                        {shown.owner}
                       </dd>
                     </div>
                   </dl>
@@ -482,18 +484,18 @@ export function InspectionDetail({
               <h3>점검 메모</h3>
               <p
                 className={
-                  inspection.notes
+                  shown.notes
                     ? "inspection-detail-notes"
                     : "inspection-detail-empty"
                 }
               >
-                {inspection.notes || "등록된 점검 메모가 없습니다."}
+                {shown.notes || "등록된 점검 메모가 없습니다."}
               </p>
             </section>
             <section>
               <div className="inspection-detail-section-title">
                 <h3>점검 결과</h3>
-                {inspection.status === "completed" && (
+                {shown.status === "completed" && (
                   <Chip color="success">
                     <Icon name="check" />
                     점검 완료
@@ -502,13 +504,13 @@ export function InspectionDetail({
               </div>
               <p
                 className={
-                  inspection.result
+                  shown.result
                     ? "inspection-detail-notes"
                     : "inspection-detail-empty"
                 }
               >
-                {inspection.result ||
-                  (inspection.status === "cancelled"
+                {shown.result ||
+                  (shown.status === "cancelled"
                     ? "취소된 점검 일정입니다."
                     : "점검을 완료한 뒤 일정 수정에서 결과를 기록해주세요.")}
               </p>

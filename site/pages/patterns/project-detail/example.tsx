@@ -67,7 +67,9 @@ export function ProjectDetailDemo() {
   const [projects, setProjects] = React.useState(projectRows);
   const [statusFilter, setStatusFilter] = React.useState("all");
   const [page, setPage] = React.useState(1);
+  // The project is kept after closing, so the panel shows it while it leaves the screen.
   const [openId, setOpenId] = React.useState<string | null>(null);
+  const [detailOpen, setDetailOpen] = React.useState(false);
   const [mode, setMode] = React.useState<"read" | "edit">("read");
   const [draft, setDraft] = React.useState<ProjectDraft>({ owner: "", status: "", note: "" });
   const [ownerError, setOwnerError] = React.useState("");
@@ -115,15 +117,16 @@ export function ProjectDetailDemo() {
 
   const open = (id: string) => {
     setOpenId(id);
+    setDetailOpen(true);
     setMode("read");
     setSaveFailed(false);
     setMessage("");
   };
   const close = (savedName?: string) => {
-    if (!openId) return;
+    if (!openId || !detailOpen) return;
     const index = openers().findIndex((button) => button.dataset.projectId === openId);
     setListReturn({ id: openId, index: Math.max(0, index), savedName });
-    setOpenId(null);
+    setDetailOpen(false);
   };
   const startEdit = () => {
     if (!opened) return;
@@ -226,7 +229,7 @@ export function ProjectDetailDemo() {
 
       <Drawer
         variant="divided"
-        open={opened !== undefined}
+        open={detailOpen}
         // Saving cannot be interrupted. Escape and the backdrop close only when idle.
         onOpenChange={(next) => { if (!next && !saving) close(); }}
         initialFocusRef={editButton}

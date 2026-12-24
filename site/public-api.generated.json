@@ -2844,6 +2844,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "motion": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "onOpenChange": {
         "type": "((open: boolean) => void) | undefined",
         "optional": true
@@ -2919,6 +2923,10 @@
         "optional": true
       },
       "modal": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "motion": {
         "type": "boolean | undefined",
         "optional": true
       },

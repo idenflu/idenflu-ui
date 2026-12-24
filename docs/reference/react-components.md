@@ -106,6 +106,7 @@
 | `placement` | 떠 있는 요소의 위치. [팝업 위치](#팝업-위치) | `Tooltip`, `Popover`, `DropdownMenu`, `IconButton`의 `tooltipPlacement` |
 | `closable` · `closeLabel` · `onClose` | 닫기 버튼 표시 · 닫기 버튼 이름 · 닫기 처리기 | `Chip`, `Tabs`와 탭 항목, `Toast`, `useToast`의 `show()` 옵션 |
 | `open` · `defaultOpen` · `onOpenChange` | 열림 상태. [열림 상태](#열림-상태) | `Dialog`, `Drawer`, `Popover`, `DropdownMenu`, `Tooltip` |
+| `motion` | 여닫기나 선택 전환에 모션을 적용할지 여부. 기본값은 `true`이며, `false`이거나 동작 줄이기를 켜면 바로 바뀝니다. | `Dialog`, `Drawer`, `Segmented` |
 | `value` · `defaultValue` · `onValueChange` | 입력·선택 값. `Slides`는 `index`·`defaultIndex`·`onIndexChange`, `DataState`는 `query`·`defaultQuery`·`onQueryChange`로 같은 방식을 따릅니다. | 입력·선택 컴포넌트, `Tabs`, `Tree`, `Segmented`, `CheckboxGroup`, `RadioGroup` |
 | `gap` · `rowGap` · `columnGap` | 숫자는 px, 문자열은 CSS 길이입니다. Grid는 space-01~space-20 이름도 받습니다. | `Box`, `Grid` |
 
@@ -385,11 +386,11 @@
 | `--z-dialog` | `1100` | `1100` | 모달이 아닌 Dialog·Drawer |
 | `--z-toast` | `1200` | `1200` | Toast |
 | `--z-tooltip` | `1300` | `1300` | Tooltip |
-| `--motion-fast` | `120ms` | `120ms` | 호버·포커스·선택 상태 전환 |
-| `--motion-normal` | `240ms` | `240ms` | Dialog·Drawer 등장, 진행률 변화 |
+| `--motion-fast` | `120ms` | `120ms` | 호버·포커스·선택 상태 전환, Dialog·Drawer 닫기 |
+| `--motion-normal` | `240ms` | `240ms` | Dialog·Drawer 열기, 진행률 변화 |
 | `--motion-slow` | `320ms` | `320ms` | 넓은 영역의 이동 |
 | `--motion-easing` | `ease-in-out` | `ease-in-out` | 상태 전환 곡선 |
-| `--motion-easing-out` | `ease-out` | `ease-out` | 등장·값 변화 곡선 |
+| `--motion-easing-out` | `ease-out` | `ease-out` | 열기·닫기·값 변화 곡선 |
 | `--shadow-popup` | `0 4px 16px rgb(0 0 0 / 10%)` | `0 4px 16px rgb(0 0 0 / 32%)` | Popover·DropdownMenu·날짜 팝업 |
 | `--shadow-toast` | `0 4px 16px rgb(0 0 0 / 16%)` | `0 4px 16px rgb(0 0 0 / 40%)` | Toast |
 | `--shadow-dialog` | `0 16px 48px rgb(20 20 20 / 12%)` | `0 16px 48px rgb(0 0 0 / 40%)` | Dialog·Drawer |

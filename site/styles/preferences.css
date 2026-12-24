@@ -64,7 +64,8 @@
   line-height: 22px;
   box-shadow: var(--shadow-popup);
 }
-#site-settings-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+#site-settings-dialog { grid-template-rows: auto minmax(0, 1fr) auto; }
+#site-settings-dialog[open] { display: grid; }
 .site-preferences-header { display: flex; align-items: start; justify-content: space-between; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--border-subtle); }
 .site-preferences-header h2 { margin: 0; padding: 0; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.3px; }
 .site-preferences-header p { margin-top: 2px; color: var(--text-secondary); font-size: 12px; line-height: 18px; }

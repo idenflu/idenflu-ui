@@ -313,6 +313,35 @@ Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜
 }
 ```
 
+### Dialog·Drawer 모션
+
+Dialog와 Drawer는 창과 모달 배경에 여닫는 모션을 함께 적용합니다. 열 때는 `--motion-normal`, 닫을 때는 `--motion-fast`를 사용합니다. 모션 없이 바로 여닫으려면 `motion={false}`를 지정합니다. 사용자가 동작 줄이기를 켰다면 지정하지 않아도 바로 여닫습니다.
+
+```tsx
+<Dialog motion={false} open={open} onOpenChange={setOpen}>…</Dialog>
+```
+
+닫는 모션은 화면에만 나타납니다. `onOpenChange` 호출, 포커스 복귀, 스크롤 잠금 해제는 모션을 기다리지 않습니다. 닫히는 동안에는 창을 누르거나 Tab으로 들어갈 수 없습니다. 다음 경우에는 닫는 모션 없이 바로 사라집니다.
+
+- Safari나 Firefox처럼 닫힌 창을 최상위 레이어에 잠시 유지하는 기능을 지원하지 않는 브라우저
+- `{open && <Dialog open>…</Dialog>}`처럼 닫을 때 컴포넌트를 렌더링에서 제거하는 경우
+
+창이 사라질 때까지 내용도 그대로 두세요. `open={item !== null}`처럼 표시할 값으로 열림 상태를 정하면, 닫는 순간 내용이 비어 창이 줄어 보입니다. 열림 상태를 따로 관리하고 표시할 값은 다음에 열 때 바꿉니다.
+
+```tsx
+const [target, setTarget] = useState<Project | null>(null);
+const [open, setOpen] = useState(false);
+const askDelete = (project: Project) => { setTarget(project); setOpen(true); };
+
+<Dialog open={open} onOpenChange={setOpen}>
+  <DialogTitle>‘{target?.name}’ 프로젝트를 삭제할까요?</DialogTitle>
+</Dialog>
+```
+
+앱에서 `[open]` 선택자로 창의 배치를 바꿨다면 `display`만 남기고 나머지 규칙은 `[open]` 밖으로 옮깁니다. `[open]`은 닫기 시작할 때 제거되므로 그 안의 규칙은 창이 사라지기 전에 풀립니다.
+
+테스트도 모션이 끝난 뒤 확인하게 합니다. 닫은 뒤에는 약 120ms 동안 창이 보이고, 연 직후에는 창의 위치와 글자 명암비가 최종값과 다를 수 있습니다.
+
 ### Spinner 변수
 
 | 변수 | 기본값 | 적용 대상 |

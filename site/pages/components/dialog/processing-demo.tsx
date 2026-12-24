@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Button, CodeBlock, Dialog, DialogActions, DialogContent, DialogTitle, Icon, Progress, Spinner } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
+import { useLeavingValue } from '../../../leaving-value';
 
 type Operation = 'sync' | 'batch' | 'blocking';
 const total = 120;
@@ -12,8 +13,9 @@ export function ProcessingDialogDemo() {
   const action = React.useRef<HTMLButtonElement>(null);
   const id = React.useId();
   const complete = processed === total;
-  const blocking = operation === 'blocking';
-  const title = operation === 'batch' ? '프로젝트 일괄 처리' : blocking ? '변경사항 적용' : '데이터 동기화';
+  const shown = useLeavingValue(operation);
+  const blocking = shown === 'blocking';
+  const title = shown === 'batch' ? '프로젝트 일괄 처리' : blocking ? '변경사항 적용' : '데이터 동기화';
 
   React.useEffect(() => {
     if (!operation || complete) return;
@@ -62,16 +64,16 @@ export function ProcessingDialogDemo() {
       aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`}>
       <DialogTitle id={`${id}-title`}>{title}</DialogTitle>
       <DialogContent>
-        <p id={`${id}-description`}>{operation === 'batch' ? '120개 프로젝트의 상태를 순서대로 갱신합니다.' : blocking ? '워크스페이스의 변경사항을 반영합니다.' : '워크스페이스 데이터를 최신 상태로 맞춥니다.'}</p>
+        <p id={`${id}-description`}>{shown === 'batch' ? '120개 프로젝트의 상태를 순서대로 갱신합니다.' : blocking ? '워크스페이스의 변경사항을 반영합니다.' : '워크스페이스 데이터를 최신 상태로 맞춥니다.'}</p>
         <div className="site-processing-state">
           <div className={`site-processing-visual${complete ? ' is-complete' : ''}`} aria-hidden="true">
             {complete ? <Icon name="check" /> : <Spinner size="lg" />}
           </div>
           <div className="site-processing-message" role="status" aria-atomic="true">
-            <strong>{complete ? '처리를 완료했습니다' : operation === 'batch' ? '프로젝트를 처리하고 있습니다' : blocking ? '변경사항을 적용하고 있습니다' : '데이터를 동기화하고 있습니다'}</strong>
+            <strong>{complete ? '처리를 완료했습니다' : shown === 'batch' ? '프로젝트를 처리하고 있습니다' : blocking ? '변경사항을 적용하고 있습니다' : '데이터를 동기화하고 있습니다'}</strong>
             <p>{blocking ? '완료되면 자동으로 닫힙니다.' : complete ? '결과를 확인하고 창을 닫아주세요.' : '잠시만 기다려주세요.'}</p>
           </div>
-          {operation === 'batch' && <div className="site-processing-progress">
+          {shown === 'batch' && <div className="site-processing-progress">
             <div aria-hidden="true"><span>{processed} / {total}개 처리</span><strong>{Math.round(processed / total * 100)}%</strong></div>
             <Progress value={processed} max={total} color={complete ? 'success' : 'info'} aria-label="프로젝트 처리 진행률" aria-valuetext={`${total}개 중 ${processed}개 처리`} />
           </div>}

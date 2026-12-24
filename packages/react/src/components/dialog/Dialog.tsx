@@ -49,6 +49,12 @@ export type DialogProps = OpenProps & {
    */
   variant?: "default" | "divided";
   /**
+   * 창과 모달 배경을 여닫을 때 모션을 적용합니다. 동작 줄이기 설정에서는 즉시
+   * 여닫습니다.
+   * @defaultValue true
+   */
+  motion?: boolean;
+  /**
    * 창의 너비입니다. sm은 360px, md는 640px, lg는 800px이고 숫자는 픽셀입니다.
    * 생략하면 내용의 너비를 따릅니다.
    * @defaultValue undefined
@@ -67,6 +73,10 @@ const dialogClasses = cva("idsDialog-root", {
     variant: {
       default: null,
       divided: "idsDialog-divided",
+    },
+    motion: {
+      true: "idsDialog-motion",
+      false: null,
     },
   },
 });
@@ -109,20 +119,18 @@ const revealDialogFocus = (
 };
 
 /**
- * Browsers center only modal dialogs. Marks a non-modal one for centering unless
- * the app positions it, for example with bottom alone, which a centering inset
- * would override. Call while it is closed: computed insets then still read auto.
+ * Whether the app leaves the vertical position of the dialog alone. Setting bottom
+ * alone counts as positioning it. Call while the dialog has no box: computed insets
+ * then still read auto.
  */
-const markDefaultPosition = (dialog: HTMLDialogElement, modal: boolean) => {
+const hasDefaultPosition = (dialog: HTMLDialogElement) => {
   dialog.removeAttribute("data-centered");
   const style = dialog.ownerDocument.defaultView?.getComputedStyle(dialog);
-  if (
-    !modal &&
+  return (
     style?.position === "fixed" &&
     style.top === "auto" &&
     style.bottom === "auto"
-  )
-    dialog.setAttribute("data-centered", "");
+  );
 };
 
 /** DialogTitle reports its ID so the dialog can name itself after the title. */
@@ -143,6 +151,7 @@ export const Dialog = React.forwardRef<
   modal = true,
   closeOnBackdrop = false,
   variant = "default",
+  motion = true,
   size,
   style,
   initialFocusRef,
@@ -162,6 +171,7 @@ export const Dialog = React.forwardRef<
   const openedAsModal = React.useRef<boolean | null>(null);
   const modalExit = React.useRef<(() => void) | undefined>(undefined);
   const activeModal = openedAsModal.current ?? modal;
+  const defaultPosition = React.useRef(false);
   const backdropPointerDown = React.useRef(false);
   const exitModal = () => {
     modalExit.current?.();
@@ -187,7 +197,14 @@ export const Dialog = React.forwardRef<
         if (!dialog.open) {
           exitModal();
           rememberOpener(dialog);
-          markDefaultPosition(dialog, activeModal);
+          // A dialog opened again while it fades out still has a box, so the last reading applies.
+          if (!dialog.getClientRects().length)
+            defaultPosition.current = hasDefaultPosition(dialog);
+          // Browsers center only modal dialogs.
+          dialog.toggleAttribute(
+            "data-centered",
+            !activeModal && defaultPosition.current
+          );
           if (activeModal) dialog.showModal();
           else dialog.show();
         }
@@ -249,7 +266,7 @@ export const Dialog = React.forwardRef<
       aria-modal={props["aria-modal"] ?? (activeModal ? undefined : false)}
       aria-labelledby={labelledBy}
       ref={ref}
-      className={dialogClasses({ variant, className })}
+      className={dialogClasses({ variant, motion, className })}
       data-size={size}
       style={customSize ? { ...customSize, ...style } : style}
       onFocus={(event) => {
