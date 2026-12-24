@@ -2,7 +2,7 @@ import { cva } from "class-variance-authority";
 import * as React from "react";
 import { Button } from "../button/Button";
 import { useLocale } from "../locale/LocaleProvider";
-import { Icon } from "../icon/Icon";
+import { MoreHorizontalIcon } from "../../icons";
 import { Popover } from "../popover/Popover";
 import { TextField } from "../text-field/TextField";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
@@ -216,12 +216,12 @@ export const Pagination = React.forwardRef<
             type="button"
             aria-label={text.jumpRange(from, to)}
           >
-            <Icon name="more-horizontal" />
+            <MoreHorizontalIcon />
           </button>
         }
       >
         {open && (
-          <div ref={jumpForm} className="idsPagination-jump">
+          <div ref={jumpForm}>
             <div className="idsPagination-jumpRow">
               <TextField
                 ref={jumpInput}

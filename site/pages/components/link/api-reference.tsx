@@ -36,9 +36,9 @@ export function APIReference() {
         <ReferenceTable
           label="Link 스타일"
           rows={[
-            ["--link-color", "CSS 변수", "--text-accent", "color가 accent인 링크의 글자와 밑줄, 아이콘 색입니다. 방문한 링크도 같은 색입니다. 색이 있는 배경에 놓을 때 대비에 맞춰 바꾸거나 color에 inherit을 지정합니다."],
-            ["--link-color-hover", "CSS 변수", "--link-color를 지정하면 그 값, 아니면 --primary-hover", "color가 accent인 링크의 호버 색입니다. 호버에서는 밑줄도 1px에서 2px로 굵어집니다."],
-            ["--focus", "공통 CSS 변수", "테마별 Blue", "키보드 포커스 링 색입니다. 링크가 여러 줄이면 줄 전체를 감쌉니다."],
+            ["--ids-link-color", "CSS 변수", "--ids-text-accent", "color가 accent인 링크의 글자와 밑줄, 아이콘 색입니다. 방문한 링크도 같은 색입니다. 색이 있는 배경에 놓을 때 대비에 맞춰 바꾸거나 color에 inherit을 지정합니다."],
+            ["--ids-link-color-hover", "CSS 변수", "--ids-link-color를 지정하면 그 값, 아니면 --ids-primary-hover", "color가 accent인 링크의 호버 색입니다. 호버에서는 밑줄도 1px에서 2px로 굵어집니다."],
+            ["--ids-focus", "공통 CSS 변수", "테마별 Blue", "키보드 포커스 링 색입니다. 링크가 여러 줄이면 줄 전체를 감쌉니다."],
           ]}
         />
       </Section>

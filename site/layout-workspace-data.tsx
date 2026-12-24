@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { Icon, type IconName, type TreeNode } from '@idenflu/idf-ui-react';
+import { type TreeNode } from '@idenflu/idf-ui-react';
+import { HomeIcon, GridIcon, ClockIcon, CheckCircleIcon, FolderIcon, UserIcon, ShieldCheckIcon, ConveyorIcon, PlusIcon, CalendarIcon, SettingsIcon, BellIcon } from '@idenflu/idf-ui-react/icons';
 import { initialWorkspaceRoles } from './layout-role-data';
 
 export type Project = {id:string; name:string; team:string; owner:string; status:string; progress:number; due:string; description:string};
@@ -18,21 +19,21 @@ const workspaceGroups:Record<WorkspaceMenuGroup,WorkspaceMenuGroupInfo>={
   'team-menu':{title:'조직 관리'},
   'settings-menu':{title:'환경 설정'},
 };
-export const pageInfo:Record<WorkspacePage,{title:string; group:string; parent:WorkspaceMenuGroup; icon:IconName; description:string}> = {
-  home:{title:'대시보드',group:'업무 공간',parent:'work',icon:'home',description:'팀의 주요 업무와 최근 활동을 한눈에 확인하세요.'},
-  projects:{title:'전체 프로젝트',group:'프로젝트 관리',parent:'project-menu',icon:'grid',description:'팀의 프로젝트를 검색하고 진행 상황을 관리하세요.'},
-  'active-projects':{title:'진행 중 프로젝트',group:'프로젝트 관리',parent:'project-menu',icon:'clock',description:'현재 작업 중인 프로젝트와 마감 일정을 확인하세요.'},
-  reviews:{title:'검토 요청',group:'프로젝트 관리',parent:'project-menu',icon:'check-circle',description:'검토가 필요한 프로젝트를 확인하고 다음 단계를 진행하세요.'},
-  completed:{title:'완료된 프로젝트',group:'프로젝트 관리',parent:'project-menu',icon:'folder',description:'작업을 마친 프로젝트와 결과를 확인하세요.'},
-  'master-detail':{title:'마스터-디테일',group:'프로젝트 관리',parent:'project-menu',icon:'grid',description:'프로젝트 목록과 선택한 항목의 상세 정보를 함께 확인하세요.'},
-  members:{title:'멤버 관리',group:'조직 관리',parent:'team-menu',icon:'user',description:'함께 일하는 팀원을 찾고 역할을 관리하세요.'},
-  'role-management':{title:'역할 관리',group:'조직 관리',parent:'team-menu',icon:'shield-check',description:'역할별 사용 권한과 수신할 알림을 설정하세요.'},
-  conveyors:{title:'컨베이어',group:'설비 관리',parent:'equipment-menu',icon:'conveyor',description:'설비 상태와 하위 유닛 구성을 카드로 확인하고 관리하세요.'},
-  'conveyor-registration':{title:'컨베이어 등록',group:'설비 관리',parent:'equipment-menu',icon:'plus',description:'기본 정보와 하위 유닛을 입력하고 검토한 뒤 설비를 등록하세요.'},
-  inspections:{title:'점검 일정',group:'설비 관리',parent:'equipment-menu',icon:'calendar',description:'월·주 캘린더에서 설비 점검을 예약하고 결과를 확인하세요.'},
-  settings:{title:'워크스페이스 설정',group:'환경 설정',parent:'settings-menu',icon:'settings',description:'워크스페이스의 기본 정보와 표시 기준을 설정하세요.'},
-  notifications:{title:'알림 설정',group:'환경 설정',parent:'settings-menu',icon:'bell',description:'필요한 업무 알림을 선택하세요. 변경 즉시 적용됩니다.'},
-  'vertical-settings':{title:'버티컬 탭 설정',group:'환경 설정',parent:'settings-menu',icon:'settings',description:'설정 항목을 세로 탭으로 나누어 관리하세요.'},
+export const pageInfo:Record<WorkspacePage,{title:string; group:string; parent:WorkspaceMenuGroup; icon:React.ComponentType; description:string}> = {
+  home:{title:'대시보드',group:'업무 공간',parent:'work',icon:HomeIcon,description:'팀의 주요 업무와 최근 활동을 한눈에 확인하세요.'},
+  projects:{title:'전체 프로젝트',group:'프로젝트 관리',parent:'project-menu',icon:GridIcon,description:'팀의 프로젝트를 검색하고 진행 상황을 관리하세요.'},
+  'active-projects':{title:'진행 중 프로젝트',group:'프로젝트 관리',parent:'project-menu',icon:ClockIcon,description:'현재 작업 중인 프로젝트와 마감 일정을 확인하세요.'},
+  reviews:{title:'검토 요청',group:'프로젝트 관리',parent:'project-menu',icon:CheckCircleIcon,description:'검토가 필요한 프로젝트를 확인하고 다음 단계를 진행하세요.'},
+  completed:{title:'완료된 프로젝트',group:'프로젝트 관리',parent:'project-menu',icon:FolderIcon,description:'작업을 마친 프로젝트와 결과를 확인하세요.'},
+  'master-detail':{title:'마스터-디테일',group:'프로젝트 관리',parent:'project-menu',icon:GridIcon,description:'프로젝트 목록과 선택한 항목의 상세 정보를 함께 확인하세요.'},
+  members:{title:'멤버 관리',group:'조직 관리',parent:'team-menu',icon:UserIcon,description:'함께 일하는 팀원을 찾고 역할을 관리하세요.'},
+  'role-management':{title:'역할 관리',group:'조직 관리',parent:'team-menu',icon:ShieldCheckIcon,description:'역할별 사용 권한과 수신할 알림을 설정하세요.'},
+  conveyors:{title:'컨베이어',group:'설비 관리',parent:'equipment-menu',icon:ConveyorIcon,description:'설비 상태와 하위 유닛 구성을 카드로 확인하고 관리하세요.'},
+  'conveyor-registration':{title:'컨베이어 등록',group:'설비 관리',parent:'equipment-menu',icon:PlusIcon,description:'기본 정보와 하위 유닛을 입력하고 검토한 뒤 설비를 등록하세요.'},
+  inspections:{title:'점검 일정',group:'설비 관리',parent:'equipment-menu',icon:CalendarIcon,description:'월·주 캘린더에서 설비 점검을 예약하고 결과를 확인하세요.'},
+  settings:{title:'워크스페이스 설정',group:'환경 설정',parent:'settings-menu',icon:SettingsIcon,description:'워크스페이스의 기본 정보와 표시 기준을 설정하세요.'},
+  notifications:{title:'알림 설정',group:'환경 설정',parent:'settings-menu',icon:BellIcon,description:'필요한 업무 알림을 선택하세요. 변경 즉시 적용됩니다.'},
+  'vertical-settings':{title:'버티컬 탭 설정',group:'환경 설정',parent:'settings-menu',icon:SettingsIcon,description:'설정 항목을 세로 탭으로 나누어 관리하세요.'},
 };
 // The sidebar tree and the other Layout samples show the same pages in the same order.
 const menuPages:Record<Exclude<WorkspaceMenuGroup,'work'>,WorkspacePage[]>={
@@ -42,14 +43,14 @@ const menuPages:Record<Exclude<WorkspaceMenuGroup,'work'>,WorkspacePage[]>={
   'settings-menu':['settings','notifications','vertical-settings'],
 };
 export const isProjectListPage=(page:unknown):page is WorkspacePage=>(menuPages['project-menu'] as unknown[]).includes(page);
-export type WorkspaceMenuCategory={id:string;title:string;shortTitle:string;icon:IconName;pages:WorkspacePage[]};
+export type WorkspaceMenuCategory={id:string;title:string;shortTitle:string;icon:React.ComponentType;pages:WorkspacePage[]};
 /** Top-level categories of the Layout samples whose menu is not a tree. */
 export const workspaceMenu:WorkspaceMenuCategory[]=[
-  {id:'home',title:pageInfo.home.title,shortTitle:'홈',icon:'home',pages:['home']},
-  {id:'project-menu',title:'프로젝트',shortTitle:'프로젝트',icon:'folder',pages:menuPages['project-menu']},
-  {id:'equipment-menu',title:workspaceGroups['equipment-menu'].title,shortTitle:'설비',icon:'conveyor',pages:menuPages['equipment-menu']},
-  {id:'team-menu',title:workspaceGroups['team-menu'].title,shortTitle:'조직',icon:'user',pages:menuPages['team-menu']},
-  {id:'settings-menu',title:workspaceGroups['settings-menu'].title,shortTitle:'설정',icon:'settings',pages:menuPages['settings-menu']},
+  {id:'home',title:pageInfo.home.title,shortTitle:'홈',icon:HomeIcon,pages:['home']},
+  {id:'project-menu',title:'프로젝트',shortTitle:'프로젝트',icon:FolderIcon,pages:menuPages['project-menu']},
+  {id:'equipment-menu',title:workspaceGroups['equipment-menu'].title,shortTitle:'설비',icon:ConveyorIcon,pages:menuPages['equipment-menu']},
+  {id:'team-menu',title:workspaceGroups['team-menu'].title,shortTitle:'조직',icon:UserIcon,pages:menuPages['team-menu']},
+  {id:'settings-menu',title:workspaceGroups['settings-menu'].title,shortTitle:'설정',icon:SettingsIcon,pages:menuPages['settings-menu']},
 ];
 export const workspaceMenuCategory=(page:WorkspacePage|null)=>workspaceMenu.find(category=>page!==null&&category.pages.includes(page));
 export function workspacePagePath(page:WorkspacePage):string[]{
@@ -101,14 +102,14 @@ export const badgeVariant=(status:string)=>status==='완료'?'success' as const:
 
 export function workspaceTree(style:WorkspaceSettings['sideMenuStyle']=initialSettings.sideMenuStyle):TreeNode[]{
   const category=style==='category';
-  const label=(title:string,icon?:IconName)=><span className="layout-tree-label">{icon&&<Icon name={icon}/>}<span>{title}</span></span>;
+  const label=(title:string,Glyph?:React.ComponentType)=><span className="layout-tree-label">{Glyph&&<Glyph/>}<span>{title}</span></span>;
   const leaf=(value:WorkspacePage,firstLevel=false):TreeNode=>({value,label:label(pageInfo[value].title,category&&firstLevel?pageInfo[value].icon:undefined)});
-  const group=(value:WorkspaceMenuGroup,children:TreeNode[],icon?:IconName):TreeNode=>({value,label:label(workspaceGroups[value].title,icon),children});
-  const rootIcon=category?undefined:'folder';
+  const group=(value:WorkspaceMenuGroup,children:TreeNode[],icon?:React.ComponentType):TreeNode=>({value,label:label(workspaceGroups[value].title,icon),children});
+  const rootIcon=category?undefined:FolderIcon;
   return [
     group('work',[
       leaf('home',true),
-      group('project-menu',menuPages['project-menu'].map(page=>leaf(page)),category?'folder':undefined),
+      group('project-menu',menuPages['project-menu'].map(page=>leaf(page)),category?FolderIcon:undefined),
     ],rootIcon),
     group('equipment-menu',menuPages['equipment-menu'].map(page=>leaf(page,true)),rootIcon),
     group('team-menu',menuPages['team-menu'].map(page=>leaf(page,true)),rootIcon),

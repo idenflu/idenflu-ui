@@ -51,7 +51,7 @@ export function textFieldPlaygroundProps(values: TextFieldPlaygroundValues) {
 export function TextFieldPlaygroundExample({ values }: { values: TextFieldPlaygroundValues }) {
   const [value, setValue] = React.useState("민트");
   return (
-    <Box display="grid" gap="var(--space-02)" width="100%" maxWidth="20rem">
+    <Box display="grid" gap="var(--ids-space-02)" width="100%" maxWidth="20rem">
       <TextField label="닉네임" {...textFieldPlaygroundProps(values)} value={value} onChange={(event) => setValue(event.target.value)} />
     </Box>
   );
@@ -67,7 +67,7 @@ export function textFieldPlaygroundCode(values: TextFieldPlaygroundValues) {
     "export function TextFieldExample() {",
     "  const [value, setValue] = useState('민트');",
     "  return (",
-    '    <Box display="grid" gap="var(--space-02)" width="100%" maxWidth="20rem">',
+    '    <Box display="grid" gap="var(--ids-space-02)" width="100%" maxWidth="20rem">',
     `      <TextField label="닉네임"${jsxAttributes(textFieldPlaygroundProps(values))} value={value} onChange={(event) => setValue(event.target.value)} />`,
     "    </Box>",
     "  );",
@@ -142,7 +142,7 @@ export function textAreaPlaygroundProps(values: TextAreaPlaygroundValues) {
 export function TextAreaPlaygroundExample({ values }: { values: TextAreaPlaygroundValues }) {
   const [value, setValue] = React.useState("반갑습니다.");
   return (
-    <Box display="grid" gap="var(--space-02)" width="100%" maxWidth="20rem">
+    <Box display="grid" gap="var(--ids-space-02)" width="100%" maxWidth="20rem">
       <TextArea label="자기소개" {...textAreaPlaygroundProps(values)} value={value} onChange={(event) => setValue(event.target.value)} />
     </Box>
   );
@@ -157,7 +157,7 @@ export function textAreaPlaygroundCode(values: TextAreaPlaygroundValues) {
     "export function TextAreaExample() {",
     "  const [value, setValue] = useState('반갑습니다.');",
     "  return (",
-    '    <Box display="grid" gap="var(--space-02)" width="100%" maxWidth="20rem">',
+    '    <Box display="grid" gap="var(--ids-space-02)" width="100%" maxWidth="20rem">',
     `      <TextArea label="자기소개"${jsxAttributes(textAreaPlaygroundProps(values))} value={value} onChange={(event) => setValue(event.target.value)} />`,
     "    </Box>",
     "  );",

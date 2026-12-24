@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { useLinkElement } from "../../shared/use-link-element";
-import { Icon } from "../icon/Icon";
+import { ExternalLinkIcon } from "../../icons";
 import { useLocale } from "../locale/LocaleProvider";
 
 const linkClasses = cva("idsLink-root", {
@@ -92,7 +92,7 @@ export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
               )}
               {external && (
                 <span className="idsLink-external" aria-hidden="true">
-                  <Icon name="external-link" className="idsLink-externalIcon" />
+                  <ExternalLinkIcon className="idsLink-externalIcon" />
                 </span>
               )}
             </>

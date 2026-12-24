@@ -2,38 +2,40 @@
  * Track steps keep 3:1 against every fill the progress types support in each theme:
  * the default Info fill, the brand Primary at its default steps, and the success,
  * warning and danger fills. Light fills sit on Neutral 200 and dark fills on
- * Neutral 700. The track is private to progress, so --control-border keeps its
+ * Neutral 700. The track is private to progress, so --ids-control-border keeps its
  * meaning for buttons and sliders.
  */
 :is(.idsProgress-root, .idsCircleProgress-root, .idsSegmentedProgress-root) {
-  --_progress-track: var(--color-neutral-200);
+  --_ids-progress-track: var(--ids-color-neutral-200);
 }
 
-:where([data-theme="dark"]) :is(.idsProgress-root, .idsCircleProgress-root, .idsSegmentedProgress-root) {
-  --_progress-track: var(--color-neutral-700);
+@scope ([data-theme="dark"]) to ([data-theme="light"]) {
+  :is(.idsProgress-root, .idsCircleProgress-root, .idsSegmentedProgress-root):where(:scope, :scope *) {
+    --_ids-progress-track: var(--ids-color-neutral-700);
+  }
 }
 
 .idsProgress-root {
   /* Info by default, so uploads and steps keep their color when an app changes its brand. */
-  --progress-fill: var(--info);
-  --track-color: var(--_progress-track);
+  --_ids-progress-fill: var(--ids-info);
+  --_ids-progress-track-color: var(--_ids-progress-track);
 
   display: block;
   width: 100%;
   height: 8px;
   border: 0;
-  border-radius: var(--control-radius);
+  border-radius: var(--ids-control-radius);
 
   &::-webkit-progress-bar {
-    background-color: var(--track-color);
+    background-color: var(--_ids-progress-track-color);
   }
 
   &::-webkit-progress-value {
-    background-color: var(--progress-fill);
+    background-color: var(--_ids-progress-fill);
   }
 
   &::-moz-progress-bar {
-    background-color: var(--progress-fill);
+    background-color: var(--_ids-progress-fill);
   }
 }
 
@@ -46,11 +48,11 @@
 }
 
 @media (forced-colors: none) {
-  .idsProgress-root[data-determinate] {
-    background: linear-gradient(var(--progress-fill), var(--progress-fill)) left /
-      var(--progress-position, 0%) 100% no-repeat var(--track-color);
+  .idsProgress-root:where([data-determinate="true"]) {
+    background: linear-gradient(var(--_ids-progress-fill), var(--_ids-progress-fill)) left /
+      var(--_ids-progress-position, 0%) 100% no-repeat var(--_ids-progress-track-color);
 
-    &:dir(rtl) {
+    &:where(:dir(rtl)) {
       background-position: right;
     }
 
@@ -71,14 +73,14 @@
  * no width: it is the known fill, so a value grows from the start of the track.
  */
 .idsProgress-root:indeterminate {
-  background: linear-gradient(var(--progress-fill), var(--progress-fill)) left / 0% 100%
+  background: linear-gradient(var(--_ids-progress-fill), var(--_ids-progress-fill)) left / 0% 100%
       no-repeat,
     repeating-linear-gradient(
         135deg,
-        var(--progress-fill) 0 6px,
+        var(--_ids-progress-fill) 0 6px,
         transparent 6px 12px
       ),
-    var(--track-color);
+    var(--_ids-progress-track-color);
 
   &::-webkit-progress-bar,
   &::-webkit-progress-value {
@@ -95,19 +97,19 @@
    * looks like 0%.
    */
   @media (prefers-reduced-motion: no-preference) {
-    background-image: linear-gradient(var(--progress-fill), var(--progress-fill)),
-      linear-gradient(90deg, var(--progress-fill) 32%, transparent 32%);
+    background-image: linear-gradient(var(--_ids-progress-fill), var(--_ids-progress-fill)),
+      linear-gradient(90deg, var(--_ids-progress-fill) 32%, transparent 32%);
     background-size: 0% 100%, 125% 100%;
     background-repeat: no-repeat, repeat-x;
-    animation: progress-travel 1600ms linear infinite;
+    animation: ids-motion-progress-travel 1600ms linear infinite;
 
-    &:dir(rtl) {
+    &:where(:dir(rtl)) {
       animation-direction: reverse;
     }
   }
 }
 
-@keyframes progress-travel {
+@keyframes ids-motion-progress-travel {
   from {
     background-position: left, 0% 0;
   }
@@ -118,8 +120,8 @@
 }
 
 .idsCircleProgress-root {
-  --progress-fill: var(--info);
-  --track-color: var(--_progress-track);
+  --_ids-progress-fill: var(--ids-info);
+  --_ids-progress-track-color: var(--_ids-progress-track);
 
   position: relative;
   display: grid;
@@ -128,7 +130,7 @@
   width: 72px;
   height: 72px;
 
-  & > .idsCircleProgress-ring {
+  :where(&) > .idsCircleProgress-ring {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -136,50 +138,50 @@
     transform: rotate(-90deg);
   }
 
-  & .idsCircleProgress-track,
-  & .idsCircleProgress-value {
+  :where(&) .idsCircleProgress-track,
+  :where(&) .idsCircleProgress-value {
     fill: none;
     stroke-width: 2;
   }
 
-  & .idsCircleProgress-track {
-    stroke: var(--track-color);
+  :where(&) .idsCircleProgress-track {
+    stroke: var(--_ids-progress-track-color);
   }
 
-  & .idsCircleProgress-value {
-    stroke: var(--progress-fill);
+  :where(&) .idsCircleProgress-value {
+    stroke: var(--_ids-progress-fill);
   }
 
-  & > .idsCircleProgress-label {
+  :where(&) > .idsCircleProgress-label {
     position: relative;
-    font-size: var(--font-size-body);
-    font-weight: var(--font-weight-semibold);
+    font-size: var(--ids-font-size-body);
+    font-weight: var(--ids-font-weight-semibold);
     font-variant-numeric: tabular-nums;
   }
 }
 
 .idsSegmentedProgress-root {
-  --progress-fill: var(--info);
-  --track-color: var(--_progress-track);
+  --_ids-progress-fill: var(--ids-info);
+  --_ids-progress-track-color: var(--_ids-progress-track);
 
   display: grid;
-  gap: var(--space-01);
+  gap: var(--ids-space-01);
 
-  & > .idsSegmentedProgress-segment {
+  :where(&) > .idsSegmentedProgress-segment {
     height: 8px;
-    border-radius: var(--control-radius);
-    background-color: var(--track-color);
+    border-radius: var(--ids-control-radius);
+    background-color: var(--_ids-progress-track-color);
 
     /* Keep unfilled steps countable against both canvas and card surfaces. */
     @media (forced-colors: none) {
-      &:not([data-complete]) {
-        outline: 1px solid var(--color-neutral-500);
+      &:where(:not([data-complete="true"])) {
+        outline: 1px solid var(--ids-color-neutral-500);
         outline-offset: -1px;
       }
     }
 
-    &[data-complete] {
-      background-color: var(--progress-fill);
+    &:where([data-complete="true"]) {
+      background-color: var(--_ids-progress-fill);
     }
   }
 }
@@ -189,20 +191,20 @@
 .idsProgress-primary,
 .idsCircleProgress-primary,
 .idsSegmentedProgress-primary {
-  --progress-fill: var(--primary);
+  --_ids-progress-fill: var(--ids-primary);
 }
 
 .idsProgress-success,
 .idsCircleProgress-success {
-  --progress-fill: var(--success);
+  --_ids-progress-fill: var(--ids-success);
 }
 
 .idsProgress-warning {
-  --progress-fill: var(--warning);
+  --_ids-progress-fill: var(--ids-warning);
 }
 
 .idsProgress-danger {
-  --progress-fill: var(--danger);
+  --_ids-progress-fill: var(--ids-danger);
 }
 
 /*
@@ -212,8 +214,8 @@
  */
 @media (forced-colors: active) {
   :is(.idsProgress-root, .idsCircleProgress-root, .idsSegmentedProgress-root) {
-    --progress-fill: Highlight;
-    --track-color: Canvas;
+    --_ids-progress-fill: Highlight;
+    --_ids-progress-track-color: Canvas;
 
     forced-color-adjust: none;
     color: CanvasText;
@@ -221,33 +223,33 @@
 
   .idsProgress-root {
     border: 1px solid CanvasText;
-    background-color: var(--track-color);
+    background-color: var(--_ids-progress-track-color);
   }
 
-  .idsCircleProgress-root .idsCircleProgress-track {
+  :where(.idsCircleProgress-root) .idsCircleProgress-track {
     stroke: CanvasText;
     stroke-width: 1;
   }
 
-  .idsSegmentedProgress-root > .idsSegmentedProgress-segment {
+  :where(.idsSegmentedProgress-root) > .idsSegmentedProgress-segment {
     box-sizing: border-box;
     border: 1px solid CanvasText;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .idsProgress-root[data-determinate] {
-    transition: background-size var(--motion-normal)
-      var(--motion-easing-out);
+  .idsProgress-root:where([data-determinate="true"]) {
+    transition: background-size var(--ids-motion-normal)
+      var(--ids-motion-easing-out);
   }
 
-  .idsCircleProgress-root .idsCircleProgress-value {
-    transition: stroke-dashoffset var(--motion-normal)
-      var(--motion-easing-out);
+  :where(.idsCircleProgress-root) .idsCircleProgress-value {
+    transition: stroke-dashoffset var(--ids-motion-normal)
+      var(--ids-motion-easing-out);
   }
 
-  .idsSegmentedProgress-root > .idsSegmentedProgress-segment {
-    transition: background-color var(--motion-normal)
-      var(--motion-easing-out);
+  :where(.idsSegmentedProgress-root) > .idsSegmentedProgress-segment {
+    transition: background-color var(--ids-motion-normal)
+      var(--ids-motion-easing-out);
   }
 }

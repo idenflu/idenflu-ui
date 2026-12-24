@@ -102,10 +102,10 @@ PR을 열기 전에 확인하려면 GitHub Actions에서 **Design system quality
 - 소요 시간은 의존성 설치 7~8초, 패키지 빌드 7초, 시각 검사 약 20초(실행 전체
   21~22초)입니다. amd64 에뮬레이션 기준이며 CI에서는 이미지 내려받기 시간이
   더해집니다.
-- 빌드한 `styles.css`의 `--color-blue-500`만 `#7a3df0`으로 바꾸면 라이트의
+- 빌드한 `styles.css`의 `--ids-color-blue-500`만 `#7a3df0`으로 바꾸면 라이트의
   `components.png`(3,463픽셀)와 `status-cues.png`(3,037픽셀)가 실패했습니다.
   차이 이미지에서 안내 아이콘, primary Badge, 기본·아웃라인 버튼, 체크박스와
-  선택 행 표시만 표시되었습니다. 다크의 Primary는 `--color-brand-300`을 써서
+  선택 행 표시만 표시되었습니다. 다크의 Primary는 `--ids-color-brand-300`을 써서
   영향이 없습니다.
 - macOS에서는 2회 연속 통과를 확인했습니다.
 - GitHub Actions(`ubuntu-latest`)의 첫 실행([run 50453077412](https://github.com/idenflu/idenflu-ui/actions/runs/50453077412), `dca01fc`)에서 `visual` 작업이 통과했습니다. 작업 전체 1분 13초, 시각 검사 9.9초입니다.

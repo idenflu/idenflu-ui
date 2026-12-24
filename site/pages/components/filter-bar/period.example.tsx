@@ -20,6 +20,7 @@ export function PeriodExample() {
     <>
       <style>{".projectPeriod { flex-basis: 22rem; }"}</style>
       <FilterBar
+        classNames={{ fields: "project-filter-fields", actions: "project-filter-actions" }}
         label="기간별 프로젝트 조회"
         filtersLabel="적용된 조건"
         filters={filters}

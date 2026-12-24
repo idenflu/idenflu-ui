@@ -30,7 +30,7 @@ async function mountPackage(page, source, { css = '', width = '', strict = false
   page.on('pageerror', error => errors.push(String(error)));
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>패키지 예제</title><style>
-    body { margin: 0; padding: 16px; background: var(--canvas); color: var(--text); }
+    body { margin: 0; padding: 16px; background: var(--ids-canvas); color: var(--ids-text); }
     ${width && `#root { width: ${width}; }`} ${css}
   </style></head><body><div id="root"></div></body></html>`);
   await page.addStyleTag({ url: '/packages/react/dist/styles.css' });

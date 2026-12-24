@@ -43,7 +43,7 @@ const bundle = buildSync({
           const [open, setOpen] = useState(false);
           return h('div', null, h('button', {onClick:() => setOpen(true)}, '차트 열기'), h(Dialog, {open, onOpenChange:setOpen, 'aria-label':'차트 대화상자'}, h(charts.default)));
         },
-        given:() => h('div', {style:{'--chart-series-2':'#101010', '--chart-series-3':'#0d8a80', '--chart-bar-emphasis':'#101010'}},
+        given:() => h('div', {style:{'--ids-chart-series-2':'#101010', '--ids-chart-series-3':'#0d8a80', '--ids-chart-bar-emphasis':'#101010'}},
           h(BarChart, {label:'지정 막대', colors:own, data:trend, ...named, series:[{key:'gold', label:'비교', tone:'muted'}, ...painted]}),
           h(LineChart, {label:'지정 선', colors:own, legend:'top', data:trend, ...named, series:painted}),
           h(ProportionBar, {label:'지정 비중', colors:own, items:painted.map(({key, ...item}) => ({...item, id:key, value:25}))})),
@@ -82,7 +82,7 @@ async function mount(page, testInfo) {
   await page.setContent(`<!doctype html><html lang="ko"><head><meta name="viewport" content="width=device-width"><style>
     body { margin:0; padding:16px; font:18px/1.6 Georgia,serif; color:#353535; background:#fff4e5; }
     main { display:grid; grid-template-columns:minmax(0, 1fr); gap:24px; }
-    section { min-width:0; padding:16px; background:var(--surface-raised); }
+    section { min-width:0; padding:16px; background:var(--ids-surface-raised); }
   </style></head><body><p id="host">기존 앱 본문</p><svg id="host-svg" width="20" height="20"><text y="14">가</text><rect width="4" height="4"></rect></svg><main id="chart-fixture"></main></body></html>`);
   const host = () => page.evaluate(() => ['#host', '#host-svg', '#host-svg text', '#host-svg rect'].map(selector => {
     const style = getComputedStyle(document.querySelector(selector));
@@ -406,7 +406,12 @@ test('a pie keeps its numbers inside the slices and in line, its legend in reach
   await mount(page, testInfo);
   for (const width of [1240, 390, 320]) {
     await page.setViewportSize({width, height:900});
-    const charts = await page.locator('#pies .idsPieChart-root').evaluateAll(roots => roots.map(root => {
+    const pies = page.locator('#pies .idsPieChart-root');
+    // Wait for ResizeObserver to move each legend before measuring the plot.
+    // Two numbers beside each name leave the chart too little room sooner than one.
+    const places = [0, 1, 2, 3].map(index => width === 1240 || (width === 390 && index < 2) ? 'right' : 'bottom');
+    await expect.poll(() => pies.evaluateAll(roots => roots.map(root => root.dataset.legend))).toEqual(places);
+    const charts = await pies.evaluateAll(roots => roots.map(root => {
       const box = node => { const {left, right, top, bottom, width, height} = node.getBoundingClientRect(); return {left, right, top, bottom, width, height}; };
       const context = Object.assign(document.createElement('canvas'), {width:1, height:1}).getContext('2d');
       const fill = node => {
@@ -431,15 +436,13 @@ test('a pie keeps its numbers inside the slices and in line, its legend in reach
         }),
       };
     }));
-    const surface = await page.locator('#pies').evaluate(node => { const probe = document.createElement('i'); probe.style.color = 'var(--surface-raised)'; node.append(probe); const {color} = getComputedStyle(probe); probe.remove(); return color; });
+    const surface = await page.locator('#pies').evaluate(node => { const probe = document.createElement('i'); probe.style.color = 'var(--ids-surface-raised)'; node.append(probe); const {color} = getComputedStyle(probe); probe.remove(); return color; });
     expect(charts).toHaveLength(4);
     for (const [index, chart] of charts.entries()) {
       const name = `${width} ${index}`;
       expect(chart.overflow, name).toBeLessThanOrEqual(0);
       expect(chart.plot.width, name).toBeLessThanOrEqual(240);
       expect(Math.abs(chart.plot.width - chart.plot.height), name).toBeLessThan(1);
-      // Two numbers beside each name leave the chart too little room sooner than one.
-      expect(chart.place, name).toBe(width === 1240 || (width === 390 && index < 2) ? 'right' : 'bottom');
       if (chart.place === 'right') {
         expect(chart.legend.left, name).toBeGreaterThanOrEqual(chart.plot.right);
         expect(chart.plot.width, name).toBeGreaterThanOrEqual(180);

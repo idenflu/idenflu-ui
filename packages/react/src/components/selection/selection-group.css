@@ -1,25 +1,19 @@
 /*
  * CheckboxGroup and RadioGroup. The legend, help and error reuse the field label and
- * message classes so a group reads like the fields around it. :where() keeps app rules
- * in charge of the font, like the component roots in shared.css.
+ * message classes so a group reads like the fields around it.
  */
-:where(.idsSelectionGroup-root) {
-  box-sizing: border-box;
-  font-family: var(--font-family-body);
-}
-
 .idsSelectionGroup-root {
   min-inline-size: 0;
   margin: 0;
   padding: 0;
   border: 0;
-  color: var(--text);
+  color: var(--ids-text);
 }
 
 .idsSelectionGroup-label {
   max-inline-size: 100%;
-  padding: 0;
-  color: var(--text);
+  padding-inline: 0;
+  color: var(--ids-text);
 }
 
 /* Each label already has the click height of a field, so rows need no extra gap. */
@@ -33,23 +27,11 @@
  * Items sit on one line and move to the next one when the line runs out. An item wider
  * than the line keeps the full width and wraps its label inside it.
  */
-.idsSelectionGroup-horizontal > .idsSelectionGroup-items {
+:where(.idsSelectionGroup-horizontal) > .idsSelectionGroup-items {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  column-gap: var(--space-06);
-}
-
-.idsSelectionGroup-labelHidden > .idsSelectionGroup-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-  margin: -1px;
+  column-gap: var(--ids-space-06);
 }
 
 /*
@@ -57,19 +39,19 @@
  * in a grid. Floating it into the label column works in every engine and leaves the legend
  * as the group's name. The other rows start at the same column as the fields around them.
  */
-.idsSelectionGroup-root.idsField-horizontal {
+.idsSelectionGroup-root:where(.idsField-horizontal) {
   @media (width > 600px) {
     display: block;
 
     & > * {
       margin-inline-start: calc(
-        var(--field-label-width, 120px) + var(--space-04)
+        var(--ids-field-label-width, 120px) + var(--ids-space-04)
       );
     }
 
-    & > .idsSelectionGroup-label {
+    :where(&) > .idsSelectionGroup-label {
       float: inline-start;
-      width: var(--field-label-width, 120px);
+      width: var(--ids-field-label-width, 120px);
       margin: 0;
     }
   }
@@ -80,7 +62,7 @@
  * like an invalid field, and keeps it on hover. Checked and disabled items keep their
  * own colors, and the message below names the problem.
  */
-.idsSelectionGroup-root[aria-invalid="true"] .idsSelection {
-  --_selection-border: var(--border-danger);
-  --_selection-border-hover: var(--border-danger);
+:where(.idsSelectionGroup-root)[aria-invalid="true"] .idsSelection-root {
+  --_ids-selection-border: var(--ids-border-danger);
+  --_ids-selection-border-hover: var(--ids-border-danger);
 }

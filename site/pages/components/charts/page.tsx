@@ -120,10 +120,10 @@ export function ChartsPage() {
         <ChartStyleDemo />
         <ChartStyleTable />
         <p>
-          색을 바꾸면 카드 배경과의 대비가 3:1 이상인지 라이트와 다크에서 확인하세요. 둘째부터 넷째 계열과 비교 막대는 <code>--primary</code>나 중립색을 바꿔도 그대로입니다. <code>--primary</code>를 초록, 주황이나 보라로 바꾼 앱은 비슷한 색의 계열 변수도 함께 바꿉니다. 강제 색상에서는 변수와 관계없이 시스템 색으로 표시합니다.
+          색을 바꾸면 카드 배경과의 대비가 3:1 이상인지 라이트와 다크에서 확인하세요. 둘째부터 넷째 계열과 비교 막대는 <code>--ids-primary</code>나 중립색을 바꿔도 그대로입니다. <code>--ids-primary</code>를 초록, 주황이나 보라로 바꾼 앱은 비슷한 색의 계열 변수도 함께 바꿉니다. 강제 색상에서는 변수와 관계없이 시스템 색으로 표시합니다.
         </p>
         <p>
-          막대의 모서리는 공통 값인 <code>--control-radius</code>를 따르지 않습니다. <code>--chart-bar-radius</code>에 2–4px을 지정하고, 앱의 공통 모서리가 4px 이하이면 <code>var(--control-radius)</code>로 연결합니다. <code>:root</code>에서 연결한 값은 일부 영역에서만 바꾼 <code>--control-radius</code>를 따라가지 않으므로 그 영역에는 두 변수를 함께 지정합니다. 툴팁은 공통 값을 따릅니다.
+          막대의 모서리는 공통 값인 <code>--ids-control-radius</code>를 따르지 않습니다. <code>--ids-chart-bar-radius</code>에 2–4px을 지정하고, 앱의 공통 모서리가 4px 이하이면 <code>var(--ids-control-radius)</code>로 연결합니다. <code>:root</code>에서 연결한 값은 일부 영역에서만 바꾼 <code>--ids-control-radius</code>를 따라가지 않으므로 그 영역에는 두 변수를 함께 지정합니다. 툴팁은 공통 값을 따릅니다.
         </p>
       </Section>
       <Section

@@ -13,13 +13,13 @@ import {
   DrawerActions,
   DrawerTitle,
   Grid,
-  Icon,
   IconButton,
   Select,
   TextArea,
   TextField,
   TimePicker,
 } from "@idenflu/idf-ui-react";
+import { XIcon, XCircleIcon, ClockIcon, SaveIcon, CalendarIcon, ArrowRightIcon, LocationIcon, CheckIcon, EditIcon } from "@idenflu/idf-ui-react/icons";
 import { conveyorOwnerOptions, type Conveyor } from "./layout-conveyor-data";
 import {
   inspectionDurationOptions,
@@ -150,7 +150,7 @@ export function InspectionEditor({
     >
       <header>
         <div>
-          <DialogTitle id={`${id}-title`}>{title}</DialogTitle>
+          <DialogTitle className="inspection-title" id={`${id}-title`}>{title}</DialogTitle>
           <p id={`${id}-description`}>
             점검할 설비와 시간을 정하고 담당자를 지정하세요.
           </p>
@@ -160,10 +160,10 @@ export function InspectionEditor({
           tooltip={false}
           onClick={onClose}
         >
-          <Icon name="x" />
+          <XIcon />
         </IconButton>
       </header>
-      <DialogContent>
+      <DialogContent className="inspection-content">
         <form
           ref={form}
           id={`${id}-form`}
@@ -173,7 +173,7 @@ export function InspectionEditor({
         >
           {message && (
             <p className="inspection-editor-error" role="alert">
-              <Icon name="x-circle" />
+              <XCircleIcon />
               {message}
             </p>
           )}
@@ -324,7 +324,7 @@ export function InspectionEditor({
             />
           </Grid>
           <p className="inspection-editor-help">
-            <Icon name="clock" />
+            <ClockIcon />
             같은 설비의 점검 시간은 겹치지 않게 등록해주세요.
           </p>
           <TextArea
@@ -362,12 +362,12 @@ export function InspectionEditor({
           />
         </form>
       </DialogContent>
-      <DialogActions>
+      <DialogActions className="inspection-actions">
         <Button variant="outline" onClick={onClose} disabled={saving}>
           취소
         </Button>
         <Button type="submit" form={`${id}-form`} disabled={saving}>
-          <Icon name="save" />
+          <SaveIcon />
           {editingId ? "변경사항 저장" : "일정 등록"}
         </Button>
       </DialogActions>
@@ -406,7 +406,7 @@ export function InspectionDetail({
       <header>
         <div>
           <span className="inspection-detail-eyebrow">INSPECTION SCHEDULE</span>
-          <DrawerTitle>{shown?.title ?? "점검 일정 상세"}</DrawerTitle>
+          <DrawerTitle className="inspection-title">{shown?.title ?? "점검 일정 상세"}</DrawerTitle>
         </div>
         <IconButton
           ref={closeButton}
@@ -414,10 +414,10 @@ export function InspectionDetail({
           tooltip={false}
           onClick={onClose}
         >
-          <Icon name="x" />
+          <XIcon />
         </IconButton>
       </header>
-      <DrawerContent>
+      <DrawerContent className="inspection-content">
         {shown && (
           <div className="inspection-detail-content">
             <div className="inspection-detail-status">
@@ -427,7 +427,7 @@ export function InspectionDetail({
               <span>{inspectionKindLabels[shown.kind]}</span>
             </div>
             <section className="inspection-detail-time" aria-label="점검 시간">
-              <Icon name="calendar" />
+              <CalendarIcon />
               <div>
                 <strong>{dateText(shown.date)}</strong>
                 <p>
@@ -446,7 +446,7 @@ export function InspectionDetail({
                     onClick={() => onViewConveyor(conveyor.id)}
                   >
                     설비 상세 보기
-                    <Icon name="arrow-right" />
+                    <ArrowRightIcon />
                   </Button>
                 )}
               </div>
@@ -455,7 +455,7 @@ export function InspectionDetail({
                   <span>{conveyor.code}</span>
                   <h4>{conveyor.name}</h4>
                   <p>
-                    <Icon name="location" />
+                    <LocationIcon />
                     {conveyor.location}
                   </p>
                   <dl>
@@ -497,7 +497,7 @@ export function InspectionDetail({
                 <h3>점검 결과</h3>
                 {shown.status === "completed" && (
                   <Chip color="success">
-                    <Icon name="check" />
+                    <CheckIcon />
                     점검 완료
                   </Chip>
                 )}
@@ -518,12 +518,12 @@ export function InspectionDetail({
           </div>
         )}
       </DrawerContent>
-      <DrawerActions>
+      <DrawerActions className="inspection-actions">
         <Button variant="outline" onClick={onClose}>
           닫기
         </Button>
         <Button onClick={onEdit}>
-          <Icon name="edit" />
+          <EditIcon />
           일정 수정
         </Button>
       </DrawerActions>

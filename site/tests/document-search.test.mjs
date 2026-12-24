@@ -11,6 +11,11 @@ const {searchDocuments, documentSearchTarget, documentGroupSearchTerms} = await 
 const routes = JSON.parse(await readFile(new URL('../routes.json', import.meta.url), 'utf8'));
 const menu = routes.filter(item => !/^patterns\/(layout|page)\//.test(item.route));
 const found = query => searchDocuments(menu, query).map(item => item.route);
+
+test('a namespaced token also finds documents about that role', () => {
+  assert.ok(found('--ids-border').includes('foundations/border-radius'));
+  assert.deepEqual(found('--ids-border'), found('border'));
+});
 const formPatterns = menu.filter(item => item.route.startsWith('patterns/form/') || item.route === 'patterns/save-form').map(item => item.route);
 
 test('design principles and philosophy searches lead to Overview', () => {

@@ -8,10 +8,10 @@ const source = `
     return <div style={{display: 'grid', gap: 16, width: 300}}>
       <ui.Progress aria-label="시작 전" value={0} max={100} />
       <ui.Progress aria-label="완료" value={100} max={100} />
-      <ui.Progress aria-label="브랜드 완료" value={100} max={100} style={{'--progress-fill': 'rgb(200, 0, 200)'}} />
+      <ui.Progress aria-label="브랜드 완료" value={100} max={100} style={{'--_ids-progress-fill': 'rgb(200, 0, 200)'}} />
       <ui.Progress aria-label="처리 중" value={value} max={100} />
       <ui.Progress aria-label="얇은 처리 중" thickness="thin" />
-      <ui.Progress aria-label="브랜드 처리 중" style={{'--progress-fill': 'rgb(200, 0, 200)'}} />
+      <ui.Progress aria-label="브랜드 처리 중" style={{'--_ids-progress-fill': 'rgb(200, 0, 200)'}} />
       <ui.Button onClick={() => setValue(60)}>크기 확인</ui.Button>
       <ui.Button onClick={() => setValue(undefined)}>다시 확인</ui.Button>
     </div>;

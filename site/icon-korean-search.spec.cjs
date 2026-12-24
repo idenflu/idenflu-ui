@@ -1,4 +1,5 @@
 const {test,expect}=require('@playwright/test');
+const { expectIcon, shape, shapes } = require('./tests/icon-shapes.cjs');
 
 // #108: the icon list finds icons by Korean names, synonyms and purposes.
 const url='/index.html#/foundations/icons';
@@ -47,7 +48,7 @@ test('Korean search narrows the Fill list within a category and clearing it rest
 
   await search.fill('알림');
   await expect(catalogNames(page)).toHaveText(['bell']);
-  await expect(page.locator('.site-icons .idsIcon-fill')).toHaveCount(1);
+  await expectIcon(page.locator('.site-icons'), 'bell', true);
   await expect(status).toContainText('Fill 지원 22개 중 1개');
   // warning has a Fill drawing but belongs to another category.
   await search.fill('경고');
@@ -63,7 +64,7 @@ test('Korean search narrows the Fill list within a category and clearing it rest
   await filters.getByRole('button',{name:'소통·미디어',exact:true}).click();
   await search.fill('');
   await expect(catalogNames(page)).toHaveText(filtered);
-  await expect(page.locator('.site-icons .idsIcon-fill')).toHaveCount(filtered.length);
+  expect(await shapes(page.locator('.site-icons'))).toEqual(filtered.map(name=>shape(name,true)));
   await expect(form.getByRole('button',{name:'Fill',exact:true})).toHaveAttribute('aria-pressed','true');
   await expect(filters.getByRole('button',{name:'소통·미디어',exact:true})).toHaveAttribute('aria-pressed','true');
   await expect(status).toContainText(`Fill 지원 22개 중 ${filtered.length}개`);

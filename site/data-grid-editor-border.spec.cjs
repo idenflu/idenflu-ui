@@ -34,7 +34,7 @@ test('task editors keep a 3:1 boundary when Tab moves to save or cancel and when
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     const hover = await grid.evaluate(element => {
       const probe = document.createElement('span');
-      probe.style.color = 'var(--surface-hover)';
+      probe.style.color = 'var(--ids-surface-hover)';
       element.append(probe);
       const value = getComputedStyle(probe).color;
       probe.remove();

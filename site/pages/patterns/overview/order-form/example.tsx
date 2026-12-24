@@ -21,12 +21,12 @@ const won = (value: number) => `${value.toLocaleString("ko-KR")}원`;
 const lineAmount = (line: Line) => line.price * Number(line.quantity);
 const numberStyle: React.CSSProperties = { textAlign: "end", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" };
 // 21px at the default size; it follows the font size setting like the other text.
-const totalStyle: React.CSSProperties = { fontSize: "calc(var(--font-size-base) + 7px)", lineHeight: "var(--line-height-heading)" };
+const totalStyle: React.CSSProperties = { fontSize: "calc(var(--ids-font-size-base) + 7px)", lineHeight: "var(--ids-line-height-heading)" };
 
 /** One amount of the summary. It stays on one line and moves below its label when both do not fit. */
 function SummaryAmount({ label, style, children }: { label: string; style?: React.CSSProperties; children: React.ReactNode }) {
   return (
-    <Box display="flex" flexWrap="wrap" alignItems="baseline" columnGap="var(--space-04)" minWidth={0}>
+    <Box display="flex" flexWrap="wrap" alignItems="baseline" columnGap="var(--ids-space-04)" minWidth={0}>
       <dt>{label}</dt>
       <dd style={{ ...numberStyle, margin: 0, marginInlineStart: "auto", ...style }}>{children}</dd>
     </Box>
@@ -69,10 +69,10 @@ export function OrderFormDemo() {
   };
 
   return (
-    <Box as="form" aria-label="주문 등록" noValidate onSubmit={submit} minWidth={0} color="var(--text)">
+    <Box as="form" aria-label="주문 등록" noValidate onSubmit={submit} minWidth={0} color="var(--ids-text)">
       <Grid container columns={{ xs: 1, lg: 4 }} gap="space-06" alignItems="start">
-        <Grid size={{ xs: 1, lg: 3 }} display="grid" minWidth={0} style={{ gap: "var(--space-06)" }}>
-          <Box as="section" aria-labelledby={infoTitle} display="grid" gap="var(--space-03)" minWidth={0}>
+        <Grid size={{ xs: 1, lg: 3 }} display="grid" minWidth={0} style={{ gap: "var(--ids-space-06)" }}>
+          <Box as="section" aria-labelledby={infoTitle} display="grid" gap="var(--ids-space-03)" minWidth={0}>
             <Heading as="h3" size="sm" id={infoTitle} style={{ margin: 0 }}>주문 기본 정보</Heading>
             <Grid container columns={{ xs: 1, sm: 2, md: 3 }} gap="space-04">
               <Select label="거래처" options={partnerOptions} value={partner} onValueChange={(value) => { setPartner(value); setMessage(""); }} />
@@ -82,7 +82,7 @@ export function OrderFormDemo() {
             </Grid>
           </Box>
 
-          <Box as="section" aria-labelledby={linesTitle} display="grid" gap="var(--space-03)" minWidth={0}>
+          <Box as="section" aria-labelledby={linesTitle} display="grid" gap="var(--ids-space-03)" minWidth={0}>
             <Heading as="h3" size="sm" id={linesTitle} style={{ margin: 0 }}>주문 품목</Heading>
             {/* Name and quantity come first, so a narrow screen shows both before it scrolls. */}
             <Table scrollLabel="주문 품목 표" style={{ minWidth: 540 }}>
@@ -116,22 +116,22 @@ export function OrderFormDemo() {
           </Box>
         </Grid>
 
-        <Box as="section" aria-labelledby={totalTitle} display="grid" gap="var(--space-03)" minWidth={0}
-          paddingBlock="var(--space-04) 0" style={{ borderTop: "1px solid var(--border-strong)" }}>
+        <Box as="section" aria-labelledby={totalTitle} display="grid" gap="var(--ids-space-03)" minWidth={0}
+          paddingBlock="var(--ids-space-04) 0" style={{ borderTop: "1px solid var(--ids-border-strong)" }}>
           <Heading as="h3" size="sm" id={totalTitle} style={{ margin: 0 }}>합계</Heading>
           {/* This Grid follows the width of the summary itself: 8 + 1 + 8 columns with room, one column without. */}
           <Grid container columns={{ xs: 1, md: 17 }} rowGap="space-04" columnGap={0}>
             <Grid size={{ xs: 1, md: 8 }} rowSpan={{ xs: 1, md: 2 }}>
-              <Box as="dl" display="grid" gap="var(--space-02)" margin={0} color="var(--text-secondary)">
+              <Box as="dl" display="grid" gap="var(--ids-space-02)" margin={0} color="var(--ids-text-secondary)">
                 <SummaryAmount label="공급가액">{won(supply)}</SummaryAmount>
                 <SummaryAmount label="부가세 (10%)">{won(tax)}</SummaryAmount>
               </Box>
             </Grid>
             {/* Stretched across one column it is a horizontal line; centered in its own column, a vertical one. */}
             <Grid aria-hidden="true" rowSpan={{ xs: 1, md: 2 }} justifySelf={{ xs: "stretch", md: "center" }}
-              style={{ borderTop: "1px solid var(--border-subtle)", borderInlineStart: "1px solid var(--border-subtle)" }} />
+              style={{ borderTop: "1px solid var(--ids-border-subtle)", borderInlineStart: "1px solid var(--ids-border-subtle)" }} />
             <Grid size={{ xs: 1, md: 8 }}>
-              <Box as="dl" margin={0} style={{ fontWeight: "var(--font-weight-semibold)" }}>
+              <Box as="dl" margin={0} style={{ fontWeight: "var(--ids-font-weight-semibold)" }}>
                 <SummaryAmount label="총 주문 금액" style={totalStyle}>
                   <output aria-label="총 주문 금액">{won(supply + tax)}</output>
                 </SummaryAmount>

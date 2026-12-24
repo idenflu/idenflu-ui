@@ -38,7 +38,7 @@ test('shape uses one vocabulary and each component has its documented default', 
   const root = () => f.container.firstElementChild;
   // [component, props, shape, class added by that shape, default shape]
   const cases = [
-    [Avatar, {}, 'square', 'idsAvatar-square', 'circle'],
+    [Avatar, {}, 'square', null, 'circle'],
     [Avatar, {}, 'circle', 'idsAvatar-circle', 'circle'],
     [Badge, {}, 'rounded', null, 'rounded'],
     [Badge, {}, 'pill', 'idsBadge-pill', 'rounded'],
@@ -96,7 +96,7 @@ test('size takes sm, md or lg on Table, DropdownMenu, Tabs, Tree and Pagination 
       const expected = size ?? 'md';
       await f.render(h(Table, { size }, h('tbody')));
       const table = f.container.querySelector('table');
-      assert.equal(table.className, `idsTable-root idsTable-${expected}`);
+      assert.equal(table.className, expected === 'md' ? 'idsTable-root' : `idsTable-root idsTable-${expected}`);
       // Cell badges keep their own size, so the table does not set data-size.
       assert.equal(table.dataset.density, expected);
       assert.equal(table.hasAttribute('data-size'), false);
@@ -196,7 +196,7 @@ test('overlays take open, defaultOpen and onOpenChange and report only real chan
 
     const tooltip = props => h(Tooltip, { content: '도움말', onOpenChange: record('tooltip'), ...props }, h('button', { type: 'button' }, '정보'));
     const wrapper = () => f.container.querySelector('.idsTooltip-root');
-    const shown = () => wrapper().classList.contains('idsTooltip-open');
+    const shown = () => wrapper().matches('[data-open="true"]');
     await f.render(tooltip({ key: 'default-open', defaultOpen: true }));
     assert.equal(shown(), true);
     await escape(wrapper());

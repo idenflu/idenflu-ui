@@ -2,7 +2,7 @@ const {test,expect}=require('@playwright/test');
 
 // Issue #61: on small screens the screen settings button joins the topbar instead of floating over fields.
 const sample='/index.html?layout=sidebar';
-const panel=page=>page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
+const panel=page=>page.locator('.layout-workspace-panel:not([hidden])');
 const trigger=page=>page.getByRole('button',{name:'화면 조정',exact:true});
 const settings=page=>page.getByRole('dialog',{name:'화면 조정',exact:true});
 const largest={fontSize:18,lineHeight:32,spacing:150,controlHeight:48};
@@ -27,7 +27,7 @@ async function openRoles(page,size,preferences){
 function placement(page){
   return trigger(page).evaluate(button=>{
     const box=button.getBoundingClientRect(),bar=document.querySelector('.layout-workspace-topbar').getBoundingClientRect();
-    const tab=document.querySelector('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
+    const tab=document.querySelector('.layout-workspace-panel:not([hidden])');
     const area=tab.getBoundingClientRect();
     const x=box.left+box.width/2,y=box.top+box.height/2;
     const covered=[...tab.querySelectorAll('button,input,select,textarea,a[href],[role="combobox"],[tabindex]:not([tabindex="-1"])')].filter(control=>{

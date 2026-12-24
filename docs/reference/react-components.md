@@ -53,7 +53,7 @@
 | 탐색과 정보 | `Stepper` | [Stepper](https://idenflu.github.io/idenflu-ui/#/components/stepper) · [API](https://idenflu.github.io/idenflu-ui/#/components/stepper?section=stepper-api-title) |
 | 탐색과 정보 | `Card`와 하위 요소 | [Card](https://idenflu.github.io/idenflu-ui/#/components/card) · [API](https://idenflu.github.io/idenflu-ui/#/components/card?section=card-api-title) |
 | 탐색과 정보 | `Avatar` | [Avatar](https://idenflu.github.io/idenflu-ui/#/components/avatar) · [API](https://idenflu.github.io/idenflu-ui/#/components/avatar?section=avatar-api-title) |
-| 탐색과 정보 | `Icon` | [Icons](https://idenflu.github.io/idenflu-ui/#/foundations/icons) · [아이콘 참조](icons.md) |
+| 탐색과 정보 | SVG 아이콘 | [Icons](https://idenflu.github.io/idenflu-ui/#/foundations/icons) · [아이콘 참조](icons.md) |
 | 탐색과 정보 | `Divider` | [Divider](https://idenflu.github.io/idenflu-ui/#/components/divider) · [API](https://idenflu.github.io/idenflu-ui/#/components/divider?section=divider-api-title) |
 | 탐색과 정보 | `CodeBlock`, `CodeBlockHighlightContext` | [CodeBlock](https://idenflu.github.io/idenflu-ui/#/components/code-block) · [API](https://idenflu.github.io/idenflu-ui/#/components/code-block?section=code-block-api-title) |
 | 레이아웃 | `Splitter` | [Splitter](https://idenflu.github.io/idenflu-ui/#/components/splitter) · [API](https://idenflu.github.io/idenflu-ui/#/components/splitter?section=splitter-api-title) |
@@ -125,7 +125,7 @@ const [amountValid, setAmountValid] = React.useState(true);
 | `onValidityChange` | 입력한 글자를 값으로 확정할 수 있는지 알리는 처리기. [값과 이벤트](#값과-이벤트) | `NumberField`, 날짜·시간·일시 필드 |
 | `gap` · `rowGap` · `columnGap` | 숫자는 px, 문자열은 CSS 길이입니다. Grid는 space-01~space-20 이름도 받습니다. | `Box`, `Grid` |
 
-`Box`와 `Grid`의 숫자 간격은 `--space-unit`과 관계없이 고정됩니다. 여백 배율을 따라야 하는 간격은 `gap="var(--space-06)"`처럼 여백 토큰을 문자열로 지정합니다. `Grid`의 기본 간격은 `var(--space-06)`이며 기본 여백에서 24px입니다.
+`Box`와 `Grid`의 숫자 간격은 `--ids-space-unit`과 관계없이 고정됩니다. 여백 배율을 따라야 하는 간격은 `gap="var(--ids-space-06)"`처럼 여백 토큰을 문자열로 지정합니다. `Grid`의 기본 간격은 `var(--ids-space-06)`이며 기본 여백에서 24px입니다.
 
 `<Grid container>`는 기본 12열이며 `<Grid size="full">`은 전체 행을 사용합니다. `columns`와 자식의 `size`는 같은 컨테이너의 콘텐츠 너비를 기준으로 합니다. [분기점 조정](https://idenflu.github.io/idenflu-ui/#/customization?section=customization-grid-title) · [이전 코드 전환](../migrations/grid.md)
 
@@ -188,10 +188,12 @@ const [amountValid, setAmountValid] = React.useState(true);
 3. 현재 언어의 `messages.field.required`(기본값 `필수`·`Required`)
 
 ```tsx
+import { AsteriskSquareIcon } from '@idenflu/idf-ui-react/icons';
+
 <LocaleProvider requiredMark="*">
   <TextField label="이름" required />
   <TextField label="이메일" required requiredMark="(필수)" />
-  <DatePicker label="방문 날짜" required requiredMark={<Icon name="asterisk-square" size={12} />} />
+  <DatePicker label="방문 날짜" required requiredMark={<AsteriskSquareIcon size={12} />} />
   <TextField label="주소" required requiredMark={false} />
 </LocaleProvider>
 ```
@@ -220,7 +222,7 @@ const [amountValid, setAmountValid] = React.useState(true);
 | `required` | `boolean` | `false` | 필수 여부를 정하고 라벨 옆에 필수 표시를 추가합니다. `label`에는 필드 이름만 전달합니다. |
 | `requiredMark` | `ReactNode` | 공통 설정, 없으면 `field.required` 문구 | 필수 표시의 내용만 바꿉니다. 적용 순서는 [필수 표시](#필수-표시)를 확인합니다. |
 | `hideLabel` | `boolean` | `false` | 라벨을 화면에서 숨기고 접근 가능한 이름으로 유지합니다. 숨긴 라벨에는 필수 표시를 그리지 않고, `labelPosition="left"`의 라벨 열도 없앱니다. |
-| `labelPosition` | `'top' \| 'left'` | `'top'` | 라벨을 입력 위나 왼쪽에 둡니다. 왼쪽 라벨의 너비는 폼을 감싼 요소의 `--field-label-width`(기본 `120px`)로 맞춥니다. 화면 너비가 600px 이하이거나 `hideLabel`을 지정하면 위쪽 배치를 사용합니다. |
+| `labelPosition` | `'top' \| 'left'` | `'top'` | 라벨을 입력 위나 왼쪽에 둡니다. 왼쪽 라벨의 너비는 폼을 감싼 요소의 `--ids-field-label-width`(기본 `120px`)로 맞춥니다. 화면 너비가 600px 이하이거나 `hideLabel`을 지정하면 위쪽 배치를 사용합니다. |
 | `error` | `ReactNode` | — | 필드 아래의 오류 문구입니다. 컨트롤을 `aria-invalid`로 표시하고 설명으로 연결합니다. `null`·`undefined`·`false`·빈 문자열은 오류가 없는 것으로 봅니다. 문구만 표시하며 폼 제출은 막지 않습니다. |
 | `className` | `string` | — | 라벨·컨트롤·도움말·오류를 감싼 바깥 요소에 추가합니다. 모든 필드가 같은 요소에 적용합니다. |
 | `classNames` | `FieldClassNames` · `SelectClassNames` | — | 내부 요소에 기본 클래스 뒤로 클래스를 추가합니다. 지원하지 않는 키는 TypeScript에서 오류입니다. |
@@ -262,10 +264,14 @@ const [amountValid, setAmountValid] = React.useState(true);
 아이콘만 있는 동작에는 `IconButton`을 사용합니다. `label`에 동작 이름을 적고 `tooltip`을 붙이면 같은 이름이 툴팁에 표시됩니다. 다른 안내가 필요하면 `tooltip="새 창에서 열기"`처럼 문구를 지정합니다.
 
 ```tsx
+import { PlusIcon } from '@idenflu/idf-ui-react/icons';
+
 <IconButton label="새 프로젝트" tooltip variant="soft" color="primary">
-  <Icon name="plus" />
+  <PlusIcon />
 </IconButton>
 ```
+
+아이콘 이름 목록과 타입은 `@idenflu/idf-ui-react/icons/names`에서, 실행 중 이름을 선택하는 `Icon`은 `@idenflu/idf-ui-react/icons/dynamic`에서 가져옵니다. 의미를 전달하는 아이콘에는 `label`을 지정하고 장식용은 생략합니다. 아이콘 버튼은 버튼의 `label`로 동작 이름을 지정합니다.
 
 ### 링크
 
@@ -319,6 +325,7 @@ const [amountValid, setAmountValid] = React.useState(true);
 | `TextArea` | `textarea` |
 | `Select`·`MultiSelect` / `SearchSelect` | 트리거 `button` / 검색 `input` |
 | `Button`, `IconButton`, `DropdownMenuItem`, `SelectableListItem` | `button` |
+| 개별 SVG 아이콘, 동적 `Icon` | `svg` (`SVGSVGElement`) |
 | `Link`, `ButtonLink`, `DropdownMenuLink` | `a` |
 | `Chip` | 읽기 전용 칩은 `span`, 선택형 칩은 본문 `button`, 삭제형(`closable`·`onClose`) 칩은 제거 버튼입니다. |
 | `Dialog`, `Drawer` | `dialog` |
@@ -330,7 +337,7 @@ const [amountValid, setAmountValid] = React.useState(true);
 | `Tree` / `Spinner`와 형상별 스피너 | 트리 루트 `div` / `status` 역할의 `span` |
 | `CheckboxGroup`, `RadioGroup` | 묶음 `fieldset` |
 | `BarChart`, `LineChart`, `ProportionBar`, `PieChart` / `Sparkline` / `ChartMarker` | 차트를 감싼 `div` / `span` / `svg` |
-| `Alert`, `Badge`, `BadgeAnchor`, `Avatar`, `Icon`, `Skeleton`, `Tabs`, `Segmented`, `Toast`, `CodeBlock`, `EmptyState`, `DescriptionList`, `CircleProgress`, `SegmentedProgress`, `SelectableList`과 각 하위 요소 | 렌더링한 바깥 요소 |
+| `Alert`, `Badge`, `BadgeAnchor`, `Avatar`, `Skeleton`, `Tabs`, `Segmented`, `Toast`, `CodeBlock`, `EmptyState`, `DescriptionList`, `CircleProgress`, `SegmentedProgress`, `SelectableList`과 각 하위 요소 | 렌더링한 바깥 요소 |
 
 대상을 감싼 `Badge`의 ref는 대상과 표시를 감싼 `span`을 가리킵니다. 동작 속성이 없는 `Chip`은 `span`이므로 버튼 ref가 필요하면 `type="button"`을 명시합니다. 기존 텍스트 배지와 `BadgeAnchor` 사용자는 [Badge 알림 예제](https://idenflu.github.io/idenflu-ui/#/components/badge?section=badge-anchor-title)와 [Chip 상태 예제](https://idenflu.github.io/idenflu-ui/#/components/chips?section=chip-status-title)를 참고하세요.
 
@@ -347,69 +354,69 @@ const [amountValid, setAmountValid] = React.useState(true);
 <!-- generated:style-colors:start -->
 | 토큰 | Light | Dark | 용도 |
 | --- | --- | --- | --- |
-| `--canvas` | `#FFFFFF` | `#1D1D1D` | 페이지 배경 |
-| `--surface-raised` | `#FFFFFF` | `#292929` | 카드·패널·입력 배경 |
-| `--surface` | `#F5F5F5` | `#232323` | 보조 영역 |
-| `--surface-hover` | `#E8E8E8` | `#353535` | 중립 영역 호버 |
-| `--surface-pressed` | `#DCDCDC` | `#424242` | 중립 영역 눌림 |
-| `--surface-selected` | `#E5EFFF` | `#041F49` | 선택 항목 배경 |
-| `--surface-readonly` | `#F5F5F5` | `#232323` | 읽기 전용 필드 배경 |
-| `--surface-disabled` | `#E8E8E8` | `#353535` | 비활성 컨트롤 배경 |
-| `--surface-inverse` | `#4F4F4F` | `#B7B7B7` | 반전 영역 배경 |
-| `--text` | `#1C1C1C` | `#E8E8E8` | 본문·제목 |
-| `--text-secondary` | `#5D5D5D` | `#9F9F9F` | 보조 문구 |
-| `--text-muted` | `#6B6B6B` | `#939393` | 부가 문구 |
-| `--text-readonly` | `#1C1C1C` | `#E8E8E8` | 읽기 전용 값 |
-| `--text-disabled` | `#888888` | `#888888` | 비활성 문구 |
-| `--text-danger` | `#C1332F` | `#E69389` | 오류·위험 문구 |
-| `--text-on-color` | `#FFFFFF` | `#1D1D1D` | 채움색·반전 영역 위의 문구 |
-| `--border` | `#CFCFCF` | `#4F4F4F` | 카드·패널의 구조 경계 |
-| `--border-subtle` | `#DCDCDC` | `#353535` | 약한 경계 |
-| `--border-disabled` | `#E8E8E8` | `#353535` | 비활성 컨트롤 경계 |
-| `--control-border` | `#B7B7B7` | `#6B6B6B` | 슬라이더 트랙·달력의 오늘 표시 등 컨트롤 경계 |
-| `--control-border-hover` | `#939393` | `#939393` | 컨트롤 경계 호버 |
-| `--primary` | `#1062D3` | `#7FABEE` | 링크·선택·주요 버튼 배경 |
-| `--focus` | `#1062D3` | `#7FABEE` | 키보드 포커스 |
+| `--ids-canvas` | `#FFFFFF` | `#1D1D1D` | 페이지 배경 |
+| `--ids-surface-raised` | `#FFFFFF` | `#292929` | 카드·패널·입력 배경 |
+| `--ids-surface` | `#F5F5F5` | `#232323` | 보조 영역 |
+| `--ids-surface-hover` | `#E8E8E8` | `#353535` | 중립 영역 호버 |
+| `--ids-surface-pressed` | `#DCDCDC` | `#424242` | 중립 영역 눌림 |
+| `--ids-surface-selected` | `#E5EFFF` | `#041F49` | 선택 항목 배경 |
+| `--ids-surface-readonly` | `#F5F5F5` | `#232323` | 읽기 전용 필드 배경 |
+| `--ids-surface-disabled` | `#E8E8E8` | `#353535` | 비활성 컨트롤 배경 |
+| `--ids-surface-inverse` | `#4F4F4F` | `#B7B7B7` | 반전 영역 배경 |
+| `--ids-text` | `#1C1C1C` | `#E8E8E8` | 본문·제목 |
+| `--ids-text-secondary` | `#5D5D5D` | `#9F9F9F` | 보조 문구 |
+| `--ids-text-muted` | `#6B6B6B` | `#939393` | 부가 문구 |
+| `--ids-text-readonly` | `#1C1C1C` | `#E8E8E8` | 읽기 전용 값 |
+| `--ids-text-disabled` | `#888888` | `#888888` | 비활성 문구 |
+| `--ids-text-danger` | `#C1332F` | `#E69389` | 오류·위험 문구 |
+| `--ids-text-on-color` | `#FFFFFF` | `#1D1D1D` | 채움색·반전 영역 위의 문구 |
+| `--ids-border` | `#CFCFCF` | `#4F4F4F` | 카드·패널의 구조 경계 |
+| `--ids-border-subtle` | `#DCDCDC` | `#353535` | 약한 경계 |
+| `--ids-border-disabled` | `#E8E8E8` | `#353535` | 비활성 컨트롤 경계 |
+| `--ids-control-border` | `#B7B7B7` | `#6B6B6B` | 슬라이더 트랙·달력의 오늘 표시 등 컨트롤 경계 |
+| `--ids-control-border-hover` | `#939393` | `#939393` | 컨트롤 경계 호버 |
+| `--ids-primary` | `#1062D3` | `#7FABEE` | 링크·선택·주요 버튼 배경 |
+| `--ids-focus` | `#1062D3` | `#7FABEE` | 키보드 포커스 |
 <!-- generated:style-colors:end -->
 
-`--border`는 카드·패널의 구조 경계, `--border-subtle`은 약한 경계입니다. 슬라이더 트랙과 달력의 오늘 표시는 더 선명한 `--control-border`를 사용하며 구조선과 독립적으로 조정합니다. 입력창과 secondary 외곽선 버튼의 테두리는 바깥 배경과 3:1 이상 대비되도록 테마와 배경에 따라 따로 정합니다. secondary 외곽선 버튼은 호버해도 기본 테두리를 유지합니다. 앱은 입력창을 `--field-border`·`--field-border-hover`로, 버튼을 `--button-border`로 각각 바꾸며 포커스·오류 표시는 유지합니다(기본값은 [Text fields의 스타일](https://idenflu.github.io/idenflu-ui/#/components/text-fields?section=text-fields-styles-title), [Button의 스타일](https://idenflu.github.io/idenflu-ui/#/components/buttons?section=button-styles-title)). 주요 버튼은 `--primary`로 채웁니다. 반전 영역은 `--surface-inverse` 배경에 `--text-on-color` 글자를 함께 사용합니다. 라이트에서는 캔버스와 기본 카드가 흰색을 공유하고, 다크에서는 배경 명도 차이로 영역을 구분합니다. 다크 `--surface`는 캔버스와 카드의 중간(`#232323`)이어서 카드 안의 회색 영역이 라이트처럼 구분됩니다(캔버스와 1.07:1, 카드와 1.08:1).
+`--ids-border`는 카드·패널의 구조 경계, `--ids-border-subtle`은 약한 경계입니다. 슬라이더 트랙과 달력의 오늘 표시는 더 선명한 `--ids-control-border`를 사용하며 구조선과 독립적으로 조정합니다. 입력창과 secondary 외곽선 버튼의 테두리는 바깥 배경과 3:1 이상 대비되도록 테마와 배경에 따라 따로 정합니다. secondary 외곽선 버튼은 호버해도 기본 테두리를 유지합니다. 앱은 입력창을 `--ids-field-border`·`--ids-field-border-hover`로, 버튼을 `--ids-button-border`로 각각 바꾸며 포커스·오류 표시는 유지합니다(기본값은 [Text fields의 스타일](https://idenflu.github.io/idenflu-ui/#/components/text-fields?section=text-fields-styles-title), [Button의 스타일](https://idenflu.github.io/idenflu-ui/#/components/buttons?section=button-styles-title)). 주요 버튼은 `--ids-primary`로 채웁니다. 반전 영역은 `--ids-surface-inverse` 배경에 `--ids-text-on-color` 글자를 함께 사용합니다. 라이트에서는 캔버스와 기본 카드가 흰색을 공유하고, 다크에서는 배경 명도 차이로 영역을 구분합니다. 다크 `--ids-surface`는 캔버스와 카드의 중간(`#232323`)이어서 카드 안의 회색 영역이 라이트처럼 구분됩니다(캔버스와 1.07:1, 카드와 1.08:1).
 
-키보드 포커스는 `--focus`로 표시합니다. `styles.css`는 라이트에서 Blue 500(`#1062D3`)을, 다크에서는 어두운 입력 배경과 3:1 이상 대비되도록 Blue 300(`#7FABEE`)을 사용합니다. 채움색이 포커스 링과 같을 수 있는 `Button`, 선택된 `Chip`, 달력의 선택일은 링 안쪽에 `--canvas` 색의 1px 선을 두어 링과 채움을 구분합니다. 오류 상태의 입력은 포커스 중에도 `--border-danger`로 표시합니다.
+키보드 포커스는 `--ids-focus`로 표시합니다. `styles.css`는 라이트에서 Blue 500(`#1062D3`)을, 다크에서는 어두운 입력 배경과 3:1 이상 대비되도록 Blue 300(`#7FABEE`)을 사용합니다. 채움색이 포커스 링과 같을 수 있는 `Button`, 선택된 `Chip`, 달력의 선택일은 링 안쪽에 `--ids-canvas` 색의 1px 선을 두어 링과 채움을 구분합니다. 오류 상태의 입력은 포커스 중에도 `--ids-border-danger`로 표시합니다.
 
 ### 공개 색 토큰
 
-앱이 읽거나 재정의할 수 있는 의미 색 토큰 전체입니다. 컴포넌트는 이 토큰과 원시 팔레트(`--color-*`)만 읽습니다. 이름과 분류는 `colors.css`에서 확인해 생성하므로 토큰을 추가·제거하면 `npm run docs:tokens`로 갱신해야 `npm run check`를 통과합니다.
+앱이 읽거나 재정의할 수 있는 의미 색 토큰 전체입니다. 컴포넌트는 이 토큰과 원시 팔레트(`--ids-color-*`)만 읽습니다. 이름과 분류는 `colors.css`에서 확인해 생성하므로 토큰을 추가·제거하면 `npm run docs:tokens`로 갱신해야 `npm run check`를 통과합니다.
 
 <!-- generated:color-roles:start -->
 | 분류 | 토큰 |
 | --- | --- |
-| 배경·표면 | `--canvas` · `--surface` · `--surface-raised` · `--surface-hover` · `--surface-pressed` · `--surface-selected` · `--surface-selected-hover` · `--surface-readonly` · `--surface-disabled` · `--surface-inverse` · `--overlay-backdrop` |
-| 글자 | `--text` · `--text-secondary` · `--text-muted` · `--text-readonly` · `--text-disabled` · `--text-accent` · `--text-danger` · `--text-on-color` |
-| 경계 | `--border` · `--border-strong` · `--border-hover` · `--border-subtle` · `--border-accent` · `--border-danger` · `--border-disabled` · `--border-dark` |
-| 컨트롤 | `--control-border` · `--control-border-hover` · `--control-bg-hover` · `--control-bg-pressed` |
-| 포커스 | `--focus` · `--focus-on-danger` |
-| 주요 동작 | `--primary` · `--primary-hover` · `--primary-pressed` · `--primary-light` · `--primary-lighter` · `--primary-lightest` |
-| 보조 동작 | `--secondary` · `--secondary-hover` · `--secondary-pressed` · `--secondary-darkest` |
-| 정보 | `--info` · `--info-light` · `--info-lighter` · `--info-lightest` · `--info-dark` |
-| 성공 | `--success` · `--success-light` · `--success-lighter` · `--success-lightest` · `--success-dark` |
-| 경고 | `--warning` · `--warning-light` · `--warning-lighter` · `--warning-lightest` · `--warning-dark` |
-| 위험 | `--danger` · `--danger-light` · `--danger-lighter` · `--danger-lightest` · `--danger-dark` · `--danger-hover` · `--danger-pressed` |
+| 배경·표면 | `--ids-canvas` · `--ids-surface` · `--ids-surface-raised` · `--ids-surface-hover` · `--ids-surface-pressed` · `--ids-surface-selected` · `--ids-surface-selected-hover` · `--ids-surface-readonly` · `--ids-surface-disabled` · `--ids-surface-inverse` · `--ids-overlay-backdrop` |
+| 글자 | `--ids-text` · `--ids-text-secondary` · `--ids-text-muted` · `--ids-text-readonly` · `--ids-text-disabled` · `--ids-text-accent` · `--ids-text-danger` · `--ids-text-on-color` |
+| 경계 | `--ids-border` · `--ids-border-strong` · `--ids-border-hover` · `--ids-border-subtle` · `--ids-border-accent` · `--ids-border-danger` · `--ids-border-disabled` · `--ids-border-dark` |
+| 컨트롤 | `--ids-control-border` · `--ids-control-border-hover` · `--ids-control-bg-hover` · `--ids-control-bg-pressed` |
+| 포커스 | `--ids-focus` · `--ids-focus-on-danger` |
+| 주요 동작 | `--ids-primary` · `--ids-primary-hover` · `--ids-primary-pressed` · `--ids-primary-light` · `--ids-primary-lighter` · `--ids-primary-lightest` |
+| 보조 동작 | `--ids-secondary` · `--ids-secondary-hover` · `--ids-secondary-pressed` · `--ids-secondary-darkest` |
+| 정보 | `--ids-info` · `--ids-info-light` · `--ids-info-lighter` · `--ids-info-lightest` · `--ids-info-dark` |
+| 성공 | `--ids-success` · `--ids-success-light` · `--ids-success-lighter` · `--ids-success-lightest` · `--ids-success-dark` |
+| 경고 | `--ids-warning` · `--ids-warning-light` · `--ids-warning-lighter` · `--ids-warning-lightest` · `--ids-warning-dark` |
+| 위험 | `--ids-danger` · `--ids-danger-light` · `--ids-danger-lighter` · `--ids-danger-lightest` · `--ids-danger-dark` · `--ids-danger-hover` · `--ids-danger-pressed` |
 <!-- generated:color-roles:end -->
 
-- Green·Amber는 OKLCH 채도를 최대 0.135·0.13으로 Blue·Red(0.18~0.19)보다 낮춰, 완료와 주의를 초록과 주황으로 구분하면서 주요 동작보다 눈에 띄지 않게 합니다. 라이트의 상태 글자 `--success`·`--warning`은 흰 배경에서 5.39:1·6.59:1, 같은 상태의 `-lightest` 배경에서 4.71:1·5.64:1입니다.
-- 다크의 기본 Alert는 넓은 영역의 색을 줄이도록 `-lightest`를 `--canvas`와 70:30으로 섞은 배경을 씁니다. Badge와 선택 메뉴는 `-lightest`를 그대로 쓰고, 라이트 Alert와 배경이 없는 외곽선형 Alert는 바뀌지 않습니다.
-- 다크 테마의 `-light`·`-lighter`·`-lightest`도 라이트와 같이 기본색에서 캔버스 쪽으로 한 단계씩 가까워집니다. 다크 `--primary-hover`·`--primary-pressed`는 채움색을 밝게 섞어 캔버스에서 멀어지며, 루트의 `--primary`를 바꾸면 함께 바뀝니다.
-- 원시 팔레트의 `--color-brand-100`~`--color-brand-900`은 같은 번호의 Blue 단계를 가리키는 브랜드 별칭입니다. `--primary` 계열, `--focus`, `--surface-selected`·`--surface-selected-hover`가 이 단계를 읽고 Info 계열은 Blue 단계를 그대로 읽습니다. 진행 상태를 나타내는 Chip `info`와 진행 표시의 기본 색은 Info를, `color="primary"`는 브랜드 단계를 따릅니다. 브랜드 색을 바꾸는 방법은 [브랜드 색](../guides/consumer-guide.md#브랜드-색)에, 역할 구분은 [진행 상태와 브랜드 강조](../guides/consumer-guide.md#진행-상태와-브랜드-강조)에 있습니다.
+- Green·Amber는 OKLCH 채도를 최대 0.135·0.13으로 Blue·Red(0.18~0.19)보다 낮춰, 완료와 주의를 초록과 주황으로 구분하면서 주요 동작보다 눈에 띄지 않게 합니다. 라이트의 상태 글자 `--ids-success`·`--ids-warning`은 흰 배경에서 5.39:1·6.59:1, 같은 상태의 `-lightest` 배경에서 4.71:1·5.64:1입니다.
+- 다크의 기본 Alert는 넓은 영역의 색을 줄이도록 `-lightest`를 `--ids-canvas`와 70:30으로 섞은 배경을 씁니다. Badge와 선택 메뉴는 `-lightest`를 그대로 쓰고, 라이트 Alert와 배경이 없는 외곽선형 Alert는 바뀌지 않습니다.
+- 다크 테마의 `-light`·`-lighter`·`-lightest`도 라이트와 같이 기본색에서 캔버스 쪽으로 한 단계씩 가까워집니다. 다크 `--ids-primary-hover`·`--ids-primary-pressed`는 채움색을 밝게 섞어 캔버스에서 멀어지며, 루트의 `--ids-primary`를 바꾸면 함께 바뀝니다.
+- 원시 팔레트의 `--ids-color-brand-100`~`--ids-color-brand-900`은 같은 번호의 Blue 단계를 가리키는 브랜드 별칭입니다. `--ids-primary` 계열, `--ids-focus`, `--ids-surface-selected`·`--ids-surface-selected-hover`가 이 단계를 읽고 Info 계열은 Blue 단계를 그대로 읽습니다. 진행 상태를 나타내는 Chip `info`와 진행 표시의 기본 색은 Info를, `color="primary"`는 브랜드 단계를 따릅니다. 브랜드 색을 바꾸는 방법은 [브랜드 색](../guides/consumer-guide.md#브랜드-색)에, 역할 구분은 [진행 상태와 브랜드 강조](../guides/consumer-guide.md#진행-상태와-브랜드-강조)에 있습니다.
 - 0.18.0에서 중복이거나 한 테마에만 있던 토큰을 제거했습니다. 앱 CSS는 아래처럼 바꿉니다.
 
 | 제거한 토큰 | 대체 토큰 |
 | --- | --- |
-| `--disabled` | `--surface-disabled` |
-| `--divider` | `--border-subtle` |
-| `--selected-surface` | `--surface-selected` |
-| `--canvas-inverse` · `--inverse-canvas` | `--surface-inverse` |
-| `--text-inverse` | `--text-on-color` |
-| `--surface-subtle` | `--surface` |
+| `--disabled` | `--ids-surface-disabled` |
+| `--divider` | `--ids-border-subtle` |
+| `--selected-surface` | `--ids-surface-selected` |
+| `--canvas-inverse` · `--inverse-canvas` | `--ids-surface-inverse` |
+| `--text-inverse` | `--ids-text-on-color` |
+| `--surface-subtle` | `--ids-surface` |
 | `--border-inverse` · `--secondary-light` | 없음. 컴포넌트가 읽지 않던 값이므로 필요하면 앱 CSS에 정의합니다. |
 
 ## 레이어·모션·그림자
@@ -419,22 +426,22 @@ const [amountValid, setAmountValid] = React.useState(true);
 <!-- generated:style-scales:start -->
 | 토큰 | Light | Dark | 용도 |
 | --- | --- | --- | --- |
-| `--z-focus` | `1` | `1` | 겹친 이웃 위의 포커스 표시 |
-| `--z-sticky` | `100` | `100` | 앱의 고정 헤더·툴바 |
-| `--z-dropdown` | `1000` | `1000` | Select·DropdownMenu·날짜 팝업 |
-| `--z-popover` | `1000` | `1000` | Popover |
-| `--z-dialog` | `1100` | `1100` | 모달이 아닌 Dialog·Drawer |
-| `--z-toast` | `1200` | `1200` | Toast |
-| `--z-tooltip` | `1300` | `1300` | Tooltip |
-| `--motion-fast` | `120ms` | `120ms` | 호버·포커스·선택 상태 전환, Dialog·Drawer 닫기 |
-| `--motion-normal` | `240ms` | `240ms` | Dialog·Drawer 열기, 진행률 변화 |
-| `--motion-slow` | `320ms` | `320ms` | 넓은 영역의 이동 |
-| `--motion-easing` | `ease-in-out` | `ease-in-out` | 상태 전환 곡선 |
-| `--motion-easing-out` | `ease-out` | `ease-out` | 열기·닫기·값 변화 곡선 |
-| `--shadow-popup` | `0 4px 16px rgb(0 0 0 / 10%)` | `0 4px 16px rgb(0 0 0 / 32%)` | Select·Popover·DropdownMenu·날짜 팝업 |
-| `--shadow-toast` | `0 4px 16px rgb(0 0 0 / 16%)` | `0 4px 16px rgb(0 0 0 / 40%)` | Toast |
-| `--shadow-dialog` | `0 16px 48px rgb(20 20 20 / 12%)` | `0 16px 48px rgb(0 0 0 / 40%)` | Dialog·Drawer |
+| `--ids-z-focus` | `1` | `1` | 겹친 이웃 위의 포커스 표시 |
+| `--ids-z-sticky` | `100` | `100` | 앱의 고정 헤더·툴바 |
+| `--ids-z-dropdown` | `1000` | `1000` | Select·DropdownMenu·날짜 팝업 |
+| `--ids-z-popover` | `1000` | `1000` | Popover |
+| `--ids-z-dialog` | `1100` | `1100` | 모달이 아닌 Dialog·Drawer |
+| `--ids-z-toast` | `1200` | `1200` | Toast |
+| `--ids-z-tooltip` | `1300` | `1300` | Tooltip |
+| `--ids-motion-fast` | `120ms` | `120ms` | 호버·포커스·선택 상태 전환, Dialog·Drawer 닫기 |
+| `--ids-motion-normal` | `240ms` | `240ms` | Dialog·Drawer 열기, 진행률 변화 |
+| `--ids-motion-slow` | `320ms` | `320ms` | 넓은 영역의 이동 |
+| `--ids-motion-easing` | `ease-in-out` | `ease-in-out` | 상태 전환 곡선 |
+| `--ids-motion-easing-out` | `ease-out` | `ease-out` | 열기·닫기·값 변화 곡선 |
+| `--ids-shadow-popup` | `0 4px 16px rgb(0 0 0 / 10%)` | `0 4px 16px rgb(0 0 0 / 32%)` | Select·Popover·DropdownMenu·날짜 팝업 |
+| `--ids-shadow-toast` | `0 4px 16px rgb(0 0 0 / 16%)` | `0 4px 16px rgb(0 0 0 / 40%)` | Toast |
+| `--ids-shadow-dialog` | `0 16px 48px rgb(20 20 20 / 12%)` | `0 16px 48px rgb(0 0 0 / 40%)` | Dialog·Drawer |
 <!-- generated:style-scales:end -->
 
-모달 `Dialog`·`Drawer`와 `Popover`·`DropdownMenu`·`Select`·`Tooltip`·날짜·시간 팝업은 브라우저가 지원하면 최상위 레이어(top layer)에 표시되어 앱의 z-index와 관계없이 위에 놓입니다. `ToastProvider`의 알림은 이 패키지의 모달이 열려 있는 동안 가장 위의 모달 안으로 옮겨져 패널 위에 표시됩니다. 앱이 직접 연 `<dialog>`나 다른 라이브러리의 모달에서는 옮기지 않으므로 그 안에 `ToastProvider`를 둡니다. z-index 단계는 `Toast`, 모달이 아닌 `Dialog`·`Drawer`와 Popover API를 지원하지 않는 브라우저의 팝업 순서를 정합니다. 앱의 고정 헤더·툴바에 `--z-sticky`를 사용하면 패키지 팝업과 `Toast` 아래에 놓입니다. 다크 테마의 그림자는 어두운 배경에서도 떠 있는 표면을 구분하도록 더 짙습니다. 움직임 줄이기 설정에서는 `Dialog`·`Drawer` 등장과 진행률 변화 애니메이션을 표시하지 않습니다.
+모달 `Dialog`·`Drawer`와 `Popover`·`DropdownMenu`·`Select`·`Tooltip`·날짜·시간 팝업은 브라우저가 지원하면 최상위 레이어(top layer)에 표시되어 앱의 z-index와 관계없이 위에 놓입니다. `ToastProvider`의 알림은 이 패키지의 모달이 열려 있는 동안 가장 위의 모달 안으로 옮겨져 패널 위에 표시됩니다. 앱이 직접 연 `<dialog>`나 다른 라이브러리의 모달에서는 옮기지 않으므로 그 안에 `ToastProvider`를 둡니다. z-index 단계는 `Toast`, 모달이 아닌 `Dialog`·`Drawer`와 Popover API를 지원하지 않는 브라우저의 팝업 순서를 정합니다. 앱의 고정 헤더·툴바에 `--ids-z-sticky`를 사용하면 패키지 팝업과 `Toast` 아래에 놓입니다. 다크 테마의 그림자는 어두운 배경에서도 떠 있는 표면을 구분하도록 더 짙습니다. 움직임 줄이기 설정에서는 `Dialog`·`Drawer` 등장과 진행률 변화 애니메이션을 표시하지 않습니다.
 

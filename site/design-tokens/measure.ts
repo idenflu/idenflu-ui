@@ -6,15 +6,14 @@
  *
  * Only types are imported, so other documents and Node tests can reuse the helpers.
  */
-import type { TokenCatalogEntry, TokenType } from "./model";
+import type { ThemeName, TokenCatalogEntry, TokenType } from "./model";
 
 export type MeasureRequest = {
-  /** Entry ID, or the entry ID and variant index for selector-scoped values. */
+  /** Entry ID, or the entry ID and size for the values of each control size. */
   id: string;
-  name: string;
   type: TokenType | null;
-  /** The component selector a scoped value is measured on. */
-  variant?: { selector: string; component: string | null; state: Record<string, string> };
+  /** The CSS value to compute in each theme: var() of a token, or the expression of a size. */
+  css: Record<ThemeName, string>;
 };
 
 export type Measurement = {
@@ -24,16 +23,19 @@ export type Measurement = {
   reason?: string;
 };
 
-export const variantMeasureId = (entryId: string, index: number) => `${entryId}:${index}`;
+export const variantMeasureId = (entryId: string, size: string) => `${entryId}:${size}`;
 
-/** Requests for every supported entry and each selector variant of scoped values. */
+/**
+ * Requests for every supported entry and each control size. A size has no public variable, so
+ * its tokens.json expression is computed, which follows the same tokens as the control.
+ */
 export function measureRequests(entries: readonly TokenCatalogEntry[]): MeasureRequest[] {
-  return entries.filter(entry => entry.support === "supported").flatMap(entry => entry.scoped
-    ? entry.scoped.variants.map((variant, index) => ({
-      id: variantMeasureId(entry.id, index), name: entry.name, type: entry.type,
-      variant: { selector: variant.selector, component: variant.component, state: variant.state },
+  return entries.filter(entry => entry.support === "supported").flatMap(entry => entry.sized
+    ? entry.sized.variants.map(variant => ({
+      id: variantMeasureId(entry.id, variant.size), type: entry.type,
+      css: { light: variant.light.css, dark: variant.dark.css },
     }))
-    : [{ id: entry.id, name: entry.name, type: entry.type }]);
+    : [{ id: entry.id, type: entry.type, css: { light: `var(${entry.name})`, dark: `var(${entry.name})` } }]);
 }
 
 const round = (value: number) => Number(value.toFixed(6));
@@ -68,17 +70,21 @@ const pixels = (computed: string) => {
   return match ? Number(match[1]) : null;
 };
 
-/** The property a type is read through, and the value that reads the token. */
-export function probeDeclaration(name: string, type: TokenType | null): [property: string, value: string] | null {
+/** Holds the value on its probe, so the substituted text can be checked before it is used. */
+const probeVariable = "--design-token-value";
+
+/** The property a type is read through, and the value that reads the probe variable. */
+export function probeDeclaration(type: TokenType | null): [property: string, value: string] | null {
+  const value = `var(${probeVariable})`;
   switch (type) {
-    case "color": return ["color", `var(${name})`];
-    case "dimension": return ["margin-left", `var(${name})`];
+    case "color": return ["color", value];
+    case "dimension": return ["margin-left", value];
     // Unitless numbers scale a length; 1000 keeps six decimals of a line-height ratio.
-    case "number": return ["margin-left", `calc(var(${name}) * 1000px)`];
-    case "fontFamily": return ["font-family", `var(${name})`];
-    case "duration": return ["transition-duration", `var(${name})`];
-    case "easing": return ["transition-timing-function", `var(${name})`];
-    case "shadow": return ["box-shadow", `var(${name})`];
+    case "number": return ["margin-left", `calc(${value} * 1000px)`];
+    case "fontFamily": return ["font-family", value];
+    case "duration": return ["transition-duration", value];
+    case "easing": return ["transition-timing-function", value];
+    case "shadow": return ["box-shadow", value];
     default: return null;
   }
 }
@@ -131,10 +137,7 @@ export function sameAsDefault(type: TokenType | null, defaultValue: unknown, tex
 }
 
 /** Where a value was read, shown next to the current value. */
-export function measureLocation(request: MeasureRequest, dark: boolean) {
-  if (request.variant) return `${request.variant.selector} 요소`;
-  return dark ? '문서 루트 :root[data-theme="dark"]' : "문서 루트 :root";
-}
+const measureLocation = (theme: ThemeName) => theme === "dark" ? '문서 루트 :root[data-theme="dark"]' : "문서 루트 :root";
 
 /**
  * Measure the requests on hidden probes under the document body. All probes are styled
@@ -142,16 +145,16 @@ export function measureLocation(request: MeasureRequest, dark: boolean) {
  */
 export function measureTokens(doc: Document, requests: readonly MeasureRequest[]) {
   const view = doc.defaultView!;
-  const dark = doc.documentElement.dataset.theme === "dark";
+  const theme: ThemeName = doc.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  const location = measureLocation(theme);
   const container = doc.createElement("div");
   container.hidden = true;
   container.setAttribute("aria-hidden", "true");
   container.setAttribute("data-design-token-probes", "");
   const probes = requests.map(request => {
     const probe = doc.createElement("span");
-    if (request.variant?.component) probe.className = request.variant.component;
-    for (const [key, value] of Object.entries(request.variant?.state ?? {})) probe.setAttribute(`data-${key}`, value);
-    const declaration = probeDeclaration(request.name, request.type);
+    probe.style.setProperty(probeVariable, request.css[theme]);
+    const declaration = probeDeclaration(request.type);
     if (declaration) probe.style.setProperty(declaration[0], declaration[1]);
     container.append(probe);
     return { request, probe, declaration };
@@ -159,9 +162,8 @@ export function measureTokens(doc: Document, requests: readonly MeasureRequest[]
   doc.body.append(container);
   const results = new Map<string, Measurement>();
   for (const { request, probe, declaration } of probes) {
-    const location = measureLocation(request, dark);
     const style = view.getComputedStyle(probe);
-    const substituted = style.getPropertyValue(request.name).trim();
+    const substituted = style.getPropertyValue(probeVariable).trim();
     if (!substituted) {
       results.set(request.id, { text: null, location, reason: "이 위치에 선언되지 않은 변수입니다." });
       continue;

@@ -1,3 +1,4 @@
+import { setDataFlag } from "../../shared/data-flag";
 import { cva } from "class-variance-authority";
 import * as React from "react";
 import { CheckIcon } from "../../icons";
@@ -16,7 +17,7 @@ export interface StepperProps extends React.OlHTMLAttributes<HTMLOListElement> {
 
 /** Stacks the steps while the words of their labels need more room than one row has. */
 function arrangeSteps(root: HTMLElement) {
-  root.setAttribute("data-measure", "");
+  root.setAttribute("data-measure", "true");
   // An area sized by its content offers more than the stacked width, so both are read as one row.
   const available = root.getBoundingClientRect().width;
   const needed = [...root.children].reduce(
@@ -25,7 +26,7 @@ function arrangeSteps(root: HTMLElement) {
   );
   root.removeAttribute("data-measure");
   // Nothing to measure while the list is not rendered.
-  if (available) root.toggleAttribute("data-stacked", needed > available + 0.5);
+  if (available) setDataFlag(root, "data-stacked", needed > available + 0.5);
 }
 
 /** 순서가 있는 작업의 현재 단계와 완료한 단계를 보여 줍니다. */
@@ -70,7 +71,7 @@ export const Stepper = React.forwardRef<
           key={index}
           aria-current={index === currentStep ? "step" : undefined}
           className="idsStepper-item"
-          data-complete={index < currentStep ? "" : undefined}
+          data-complete={index < currentStep ? true : undefined}
         >
           <span className="idsStepper-counter" aria-hidden="true">
             {index < currentStep ? <CheckIcon size={20} /> : index + 1}

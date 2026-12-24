@@ -2,7 +2,7 @@ import { Box, Link, Text } from "@idenflu/idf-ui-react";
 
 export function ExternalLinkExample() {
   return (
-    <Box display="grid" gap="var(--space-02)" minWidth={0}>
+    <Box display="grid" gap="var(--ids-space-02)" minWidth={0}>
       <Text as="p">
         <Link href="#/foundations/icons" target="_blank">아이콘 목록</Link>을 보면서 작성합니다.
       </Text>

@@ -5,7 +5,7 @@ import { Button } from '../button/Button';
 import { Chip } from '../chip/Chip';
 import { IconButton } from '../icon-button/IconButton';
 import { Checkbox } from '../selection';
-import { Icon } from '../icon/Icon';
+import { ArrowDownIcon, ArrowUpIcon, ColumnsIcon, DownloadIcon, EditIcon, ExcelIcon, FilterIcon, GridIcon, RowsComfortableIcon, RowsCompactIcon, SearchIcon, XIcon } from '../../icons';
 import { Pagination } from '../pagination/Pagination';
 import { DecorativeRing } from '../spinner/SpinnerRing';
 import { Table, TableContainer, TableHeader, TableRow, TableHeaderCell, TableCell } from '../table/Table';
@@ -25,11 +25,13 @@ import { TableScrollbars } from '../table/TableScrollbars';
 import { useLocale } from '../locale/LocaleProvider';
 import type { DataGridMessages } from '../locale/messages';
 import { createDataGridResizes, getDataGridColumnWidthBounds as widthBounds, getDataGridResizeOverrides, getDataGridSavedWidths, isFluidDataGridColumn, resizeDataGridColumn, resolveDataGridColumnWidths, type DataGridColumnResizes } from './data-grid-sizing';
+import type { DataGridSlots } from './data-grid-slots';
 import { resolveDataGridToolbarOrder, type DataGridToolbarItem } from './data-grid-toolbar';
 import { dataAttributes, focusWithin, type FocusWithinProps } from '../../shared/forwarded-props';
 import { searchKey } from '../../shared/search-key';
 import { useFocusAfterReset } from '../../shared/use-focus-after-reset';
 export type { DataGridVirtualizationOptions } from './data-grid-virtual';
+export type { DataGridSlots, DataGridToolbarProps, DataGridEmptyStateProps, DataGridPaginationProps } from './data-grid-slots';
 export type { DataGridToolbarItem } from './data-grid-toolbar';
 export type { DataGridExportFormat } from './data-grid-file';
 
@@ -214,6 +216,33 @@ export interface DataGridFooterContext<T> {
   /** 오류 안내를 지정했는지 나타냅니다. */
   hasError: boolean;
 }
+export interface DataGridClassNames {
+  /** 제목과 도구를 포함한 상단 영역입니다. */
+  toolbar?: string;
+  /** 툴바의 도구 묶음입니다. */
+  tools?: string;
+  /** 검색 입력을 감싼 필드입니다. */
+  search?: string;
+  /** 선택한 행의 작업 영역입니다. 선택이 없으면 같은 자리를 차지하는 빈 영역에 적용합니다. */
+  selection?: string;
+  /** toolbarActions로 전달한 작업을 감싼 영역입니다. */
+  toolbarActions?: string;
+  /** 스크롤 영역과 스크롤바를 함께 감싸는 영역입니다. 남은 높이를 배분할 때 사용합니다. */
+  viewport?: string;
+  /** 표 또는 카드 목록을 스크롤하는 영역입니다. */
+  scroll?: string;
+  /** 카드 모드가 아닐 때의 표입니다. */
+  table?: string;
+  /** 행 선택 열과 고정 열을 포함한 각 열의 머리글 셀입니다. */
+  headerCell?: string;
+  /** 각 데이터 행 또는 카드입니다. */
+  row?: string;
+  /** 행 선택 열과 고정 열을 포함한 본문의 각 데이터 셀입니다. */
+  cell?: string;
+  /** 직접 지정한 내용도 포함하는 하단 영역입니다. */
+  footer?: string;
+}
+
 export interface DataGridProps<T> extends FocusWithinProps {
   /**
    * 바깥 요소의 ID입니다. data-* 속성도 같은 요소에 전달합니다.
@@ -539,6 +568,11 @@ export interface DataGridProps<T> extends FocusWithinProps {
    */
   className?: string;
   /**
+   * 툴바, 표, 데이터 행과 하단 영역에 클래스를 추가합니다.
+   * @defaultValue undefined
+   */
+  classNames?: DataGridClassNames;
+  /**
    * 검색 결과 전체와 선택한 행을 파일로 내보내는 버튼을 표시합니다. 저장할 열은
    * exportColumns로 정합니다.
    * @defaultValue false
@@ -578,6 +612,12 @@ export interface DataGridProps<T> extends FocusWithinProps {
    * @defaultValue !virtualized
    */
   pagination?: boolean;
+  /**
+   * 툴바, 빈 화면과 페이지 이동을 각각 컴포넌트로 교체합니다. 생략은 기본 표시, null은 숨김입니다.
+   * footer를 지정하면 slots.pagination은 사용하지 않습니다.
+   * @defaultValue undefined
+   */
+  slots?: DataGridSlots;
   /**
    * 건수와 페이지 이동을 포함한 하단 전체를 바꿉니다. null이나 false는 하단을 숨깁니다. 합계를
    * 표시하려면 현재 상태를 받는 함수를 전달합니다.
@@ -662,12 +702,13 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   pageSize: controlledPageSize, defaultPageSize = 10, onPageSizeChange, pageSizeOptions = [5, 10, 20, 50],
   density: controlledDensity, defaultDensity = 'default', onDensityChange, showDensityToggle = true, showColumnDividers = false, showSideBorders = false, showColumnFilterToggle = false, showColumnVisibility = true,
   hiddenColumnIds, defaultHiddenColumnIds = [], onHiddenColumnIdsChange, columnWidths, defaultColumnWidths, onColumnWidthsChange,
-  loading = false, error, onRetry, emptyMessage: emptyMessageProp, maxHeight, fillHeight = false, cardBreakpoint, scrollResetKey, className,
+  loading = false, error, onRetry, emptyMessage: emptyMessageProp, maxHeight, fillHeight = false, cardBreakpoint, scrollResetKey, className, classNames,
   exportable = false, exportFileName = 'data-grid.csv', exportFormats = ['csv'], exportColumns = 'visible', onCellEdit,
-  virtualized = false, pagination, footer, onFocus, onBlur, ...rest
+  virtualized = false, pagination, slots: overrides, footer, onFocus, onBlur, ...rest
 }: DataGridProps<T>, ref: React.ForwardedRef<HTMLDivElement>) {
   const text = useLocale().messages.dataGrid;
   const searchLabel = searchLabelProp ?? text.search;
+  const { toolbar: Toolbar, emptyState: EmptyState, pagination: PageNavigation } = overrides ?? {};
   const emptyMessage = emptyMessageProp ?? text.empty;
   const id = React.useId();
   const [density, setDensity] = useGridValue(controlledDensity, defaultDensity, onDensityChange);
@@ -992,7 +1033,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     const nextFilters = {...filters};
     delete nextFilters[columnId];
     // Keep keyboard users in the summary, or return them to the column menu that hid the column.
-    const chips = [...(button.closest('.idsDataGrid-hiddenFilters')?.querySelectorAll<HTMLButtonElement>('.idsChip-remove') || [])];
+    const chips = [...(button.closest('.idsDataGrid-hiddenFilters')?.querySelectorAll<HTMLButtonElement>('[data-ids-remove-filter]') || [])];
     const index = chips.indexOf(button as HTMLButtonElement);
     const target = chips[index + 1] || chips[index - 1]
       || root.current?.querySelector<HTMLElement>(`.idsDataGrid-tools [${cards ? 'data-grid-filters' : 'data-grid-columns'}]`) || root.current;
@@ -1076,7 +1117,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   };
   const renderCheckbox = (row: T) => {
     const rowId = getRowId(row);
-    return <Checkbox label={<span className="idsDataGrid-visuallyHidden">{text.selectRow(String(getRowLabel ? getRowLabel(row) : rowId))}</span>} checked={selectedSet.has(rowId)} disabled={!!isRowSelectable && !isRowSelectable(row)} onChange={event => toggleRow(rowId, (event.nativeEvent as MouseEvent).shiftKey)} />;
+    return <Checkbox data-ids-mark-only="true" label={<span className="idsDataGrid-visuallyHidden">{text.selectRow(String(getRowLabel ? getRowLabel(row) : rowId))}</span>} checked={selectedSet.has(rowId)} disabled={!!isRowSelectable && !isRowSelectable(row)} onChange={event => toggleRow(rowId, (event.nativeEvent as MouseEvent).shiftKey)} />;
   };
   /** The value of a column with its edit button, or the editor in its place. */
   const renderValue = (row: T, column: DataGridColumn<T>) => {
@@ -1084,19 +1125,19 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     if (editing?.rowId === rowId && editing.columnId === column.id) return <DataGridEditorNoticeContext.Provider value={refusal?.editing === editing ? text.unsavedEdit ?? '' : ''}><DataGridCellEditor ref={editorInput} value={String(column.accessor(row) ?? '')} label={column.header} type={column.editor} validate={column.validate ? value => column.validate!(value, row) : undefined} onCommit={value => finishEditing(row, column, value)} onCancel={() => finishEditing(row, column)} /></DataGridEditorNoticeContext.Provider>;
     const editable = !!onCellEdit && (typeof column.editable === 'function' ? column.editable(row) : !!column.editable);
     const content = column.cell ? column.cell(row) : column.accessor(row) ?? <span className="idsDataGrid-emptyValue">—</span>;
-    const editButton = editable && <IconButton type="button" className="idsDataGrid-editButton" data-grid-edit={JSON.stringify([rowId,column.id])} label={text.editCell(String(getRowLabel ? getRowLabel(row) : rowId), column.header)} onClick={() => { if (!keepsDraft()) setEditing({rowId,columnId:column.id,cards}); }}><Icon name="edit" /></IconButton>;
+    const editButton = editable && <IconButton type="button" className="idsDataGrid-editButton" data-grid-edit={JSON.stringify([rowId,column.id])} label={text.editCell(String(getRowLabel ? getRowLabel(row) : rowId), column.header)} onClick={() => { if (!keepsDraft()) setEditing({rowId,columnId:column.id,cards}); }}><EditIcon /></IconButton>;
     // A card has room for the whole value.
     return column.truncate && !cards ? <DataGridTruncatedCell action={editButton}>{content}</DataGridTruncatedCell> : <div className="idsDataGrid-cellContent"><span>{content}</span>{editButton}</div>;
   };
   const position = (rowIndex: number) => (paginated ? (page - 1) * size : 0) + rowIndex + 1;
   const renderRow = (row: T, rowIndex: number, measure?: (element: HTMLElement | null) => void) =>
-    <TableRow key={getRowId(row)} ref={measure} {...rowProps(row, rowIndex)} aria-rowindex={virtualEnabled ? position(rowIndex) + headerRows : undefined}>
-      {selectable && <TableCell className="idsDataGrid-selectCell">{renderCheckbox(row)}</TableCell>}
-      {visibleColumns.map(column => <TableCell key={column.id} className={column.pinned === 'start' ? 'idsDataGrid-pinned' : undefined} style={cellStyle(column)}>{renderValue(row, column)}</TableCell>)}
+    <TableRow key={getRowId(row)} ref={measure} {...rowProps(row, rowIndex)} className={classNames?.row} aria-rowindex={virtualEnabled ? position(rowIndex) + headerRows : undefined}>
+      {selectable && <TableCell className={`idsDataGrid-selectCell${classNames?.cell ? ` ${classNames.cell}` : ''}`}>{renderCheckbox(row)}</TableCell>}
+      {visibleColumns.map(column => <TableCell key={column.id} data-pinned={column.pinned} className={column.pinned === 'start' ? `idsDataGrid-pinned${classNames?.cell ? ` ${classNames.cell}` : ''}` : classNames?.cell} style={cellStyle(column)}>{renderValue(row, column)}</TableCell>)}
     </TableRow>;
   const slots = cards ? cardSlots(visibleColumns) : undefined;
   const renderCard = (row: T, rowIndex: number, measure?: (element: HTMLElement | null) => void) => slots &&
-    <li key={getRowId(row)} ref={measure} {...rowProps(row, rowIndex)} className="idsDataGrid-card" aria-setsize={virtualEnabled ? filtered.length : undefined} aria-posinset={virtualEnabled ? position(rowIndex) : undefined}>
+    <li key={getRowId(row)} ref={measure} {...rowProps(row, rowIndex)} className={`idsDataGrid-card${classNames?.row ? ` ${classNames.row}` : ''}`} aria-setsize={virtualEnabled ? filtered.length : undefined} aria-posinset={virtualEnabled ? position(rowIndex) : undefined}>
       {selectable && <div className="idsDataGrid-cardSelect">{renderCheckbox(row)}</div>}
       <div className="idsDataGrid-cardBody">
         {(slots.title.length > 0 || slots.aside.length > 0) && <div className="idsDataGrid-cardHead">
@@ -1110,7 +1151,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   const renderFilter = (column: DataGridColumn<T>) => {
     const filter = filters[column.id];
     const range = typeof filter === 'object' && filter !== null && !Array.isArray(filter) ? filter : undefined;
-    return column.filter === 'text' ? <input className="idsField-input" aria-label={text.filter(column.header)} placeholder={text.filterContains} value={typeof filter === 'string' ? filter : ''} onChange={event => changeFilter(column.id, event.target.value, true)} /> : column.filter === 'select' ? <Select hideLabel size={toolbarSize} label={text.filter(column.header)} placeholder={text.filterAll} popupStrategy="fixed" value={typeof filter === 'string' && filter ? `option:${filter}` : 'all'} onValueChange={value => changeFilter(column.id, value === 'all' ? '' : value.slice(7))} options={[{value:'all',label:text.filterAll}, ...(column.filterOptions || []).map(option => ({...option,value:`option:${option.value}`}))]} /> : column.filter === 'multi-select' ? <MultiSelect key={refusal?.count} hideLabel size={toolbarSize} searchable maxVisibleLabels={1} label={text.filter(column.header)} placeholder={text.filterAll} popupStrategy="fixed" value={Array.isArray(filter) ? filter.map(value => `option:${value}`) : []} onValueChange={values => changeFilter(column.id, values.map(value => value.slice(7)))} options={(column.filterOptions || []).map(option => ({...option,value:`option:${option.value}`}))} /> : column.filter === 'number' ? <div className="idsDataGrid-numberFilter"><input className="idsField-input" type="number" step="any" aria-label={text.filterMin(column.header)} placeholder={text.minPlaceholder} value={range?.min ?? ''} onChange={event => changeFilter(column.id, {...range, min:event.target.value}, true)} /><span aria-hidden="true">–</span><input className="idsField-input" type="number" step="any" aria-label={text.filterMax(column.header)} placeholder={text.maxPlaceholder} value={range?.max ?? ''} onChange={event => changeFilter(column.id, {...range, max:event.target.value}, true)} /></div> : column.filter === 'date' ? <DateRangePicker key={refusal?.count} hideLabel size={toolbarSize} label={text.filter(column.header)} startLabel={text.filterFrom(column.header)} endLabel={text.filterTo(column.header)} value={[range?.min || null, range?.max || null]} onValueChange={([min, max]) => changeFilter(column.id, {...(min && {min}), ...(max && {max})})} /> : null;
+    return column.filter === 'text' ? <input className="idsField-input" aria-label={text.filter(column.header)} placeholder={text.filterContains} value={typeof filter === 'string' ? filter : ''} onChange={event => changeFilter(column.id, event.target.value, true)} /> : column.filter === 'select' ? <Select classNames={{trigger:"idsDataGrid-filterTrigger"}} hideLabel size={toolbarSize} label={text.filter(column.header)} placeholder={text.filterAll} popupStrategy="fixed" value={typeof filter === 'string' && filter ? `option:${filter}` : 'all'} onValueChange={value => changeFilter(column.id, value === 'all' ? '' : value.slice(7))} options={[{value:'all',label:text.filterAll}, ...(column.filterOptions || []).map(option => ({...option,value:`option:${option.value}`}))]} /> : column.filter === 'multi-select' ? <MultiSelect key={refusal?.count} classNames={{trigger:"idsDataGrid-filterTrigger"}} hideLabel size={toolbarSize} searchable maxVisibleLabels={1} label={text.filter(column.header)} placeholder={text.filterAll} popupStrategy="fixed" value={Array.isArray(filter) ? filter.map(value => `option:${value}`) : []} onValueChange={values => changeFilter(column.id, values.map(value => value.slice(7)))} options={(column.filterOptions || []).map(option => ({...option,value:`option:${option.value}`}))} /> : column.filter === 'number' ? <div className="idsDataGrid-numberFilter"><input className="idsField-input" type="number" step="any" aria-label={text.filterMin(column.header)} placeholder={text.minPlaceholder} value={range?.min ?? ''} onChange={event => changeFilter(column.id, {...range, min:event.target.value}, true)} /><span aria-hidden="true">–</span><input className="idsField-input" type="number" step="any" aria-label={text.filterMax(column.header)} placeholder={text.maxPlaceholder} value={range?.max ?? ''} onChange={event => changeFilter(column.id, {...range, max:event.target.value}, true)} /></div> : column.filter === 'date' ? <DateRangePicker key={refusal?.count} hideLabel size={toolbarSize} label={text.filter(column.header)} startLabel={text.filterFrom(column.header)} endLabel={text.filterTo(column.header)} value={[range?.min || null, range?.max || null]} onValueChange={([min, max]) => changeFilter(column.id, {...(min && {min}), ...(max && {max})})} /> : null;
   };
   const columnCount = Math.max(1, visibleColumns.length + (selectable ? 1 : 0));
   const status = loading ? text.loading : hasError ? text.loadFailed : !rows.length ? (typeof emptyMessage === 'object' ? text.empty : emptyMessage) : !count ? text.noResults : paginated ? text.pageRange((page - 1) * size + 1, Math.min(page * size, count), count) : text.itemCount(count);
@@ -1122,7 +1163,29 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     filteredRows: blocked ? [] : filtered, pageRows: blocked ? [] : shownRows, selectedRows: footerSelectedRows,
     page, pageCount, pageSize: size, pagination: paginated, loading, hasError,
   }) : footer;
-  const stateContent = <div className="idsDataGrid-state" style={{width:viewportWidth ?? '100%'}}>{loading ? <><DecorativeRing /><p>{text.loading}</p></> : hasError ? <><p>{error}</p>{onRetry && <Button variant="outline" onClick={onRetry}>{text.retry}</Button>}</> : rows.length && (needle || activeFilters) ? <><Icon name="search" /><strong>{text.noResults}</strong><p>{text.noResultsHint}</p><Button variant="outline" onClick={event => { focusAfterReset(event.currentTarget); setQuery(''); setFilters({}); resetPageFor('', sorting, {}); }}>{text.resetConditions}</Button></> : <><Icon name="grid" /><p>{emptyMessage}</p></>}</div>;
+  const resetConditions: React.MouseEventHandler<HTMLElement> = event => {
+    if (keepsDraft()) return;
+    focusAfterReset(event.currentTarget);
+    setQuery('');
+    setFilters({});
+    resetPageFor('', sorting, {});
+  };
+  const renderState = () => {
+    if (loading) return <><DecorativeRing /><p>{text.loading}</p></>;
+    if (hasError) return <><p>{error}</p>{onRetry && <Button variant="outline" onClick={onRetry}>{text.retry}</Button>}</>;
+    if (rows.length && (needle || activeFilters)) {
+      if (EmptyState) return <EmptyState reason="noResults" message={text.noResults} onReset={resetConditions} />;
+      return <><SearchIcon /><strong className="idsDataGrid-noResults">{text.noResults}</strong><p>{text.noResultsHint}</p><Button variant="outline" onClick={resetConditions}>{text.resetConditions}</Button></>;
+    }
+    return EmptyState ? <EmptyState reason="empty" message={emptyMessage} /> : <><GridIcon /><p>{emptyMessage}</p></>;
+  };
+  const stateContent = !blocked && EmptyState === null ? null : (
+    <div className="idsDataGrid-state" style={{width:viewportWidth ?? '100%'}}>{renderState()}</div>
+  );
+  const changePage = (next: number) => {
+    if (!paginated || blocked || !Number.isInteger(next) || next < 1 || next > pageCount || next === page || keepsDraft()) return;
+    setPage(next);
+  };
   const showFooter = footer === undefined || (footerContent != null && typeof footerContent !== 'boolean');
 
   const clearSelection = () => {
@@ -1145,74 +1208,83 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     if (!event.relatedTarget || !event.currentTarget.contains(event.relatedTarget as Node)) setFocusedRowId(null);
   },
   };
-  const selectAll = selectable && <Checkbox label={cards ? paginated ? text.selectPage : text.selectResults : <span className="idsDataGrid-visuallyHidden">{paginated ? text.selectPage : text.selectResults}</span>} checked={allOnPage} indeterminate={selectedOnPage > 0 && !allOnPage} disabled={blocked || !selectableIds.length} onChange={togglePage} />;
+  const selectAll = selectable && <Checkbox data-ids-mark-only={!cards || undefined} label={cards ? paginated ? text.selectPage : text.selectResults : <span className="idsDataGrid-visuallyHidden">{paginated ? text.selectPage : text.selectResults}</span>} checked={allOnPage} indeterminate={selectedOnPage > 0 && !allOnPage} disabled={blocked || !selectableIds.length} onChange={togglePage} />;
   // A hidden column that sorts the rows stays in the list, so its order can be seen and changed.
   const sortOptions = cards ? columns.filter(column => column.sortable !== false && (visibleColumns.includes(column) || column.id === sort?.columnId)) : [];
 
   // Secondary tools stay neutral so the title and data read first. A pressed toggle fills
   // with primary, which keeps its state at 3:1 or more against the toolbar in both themes.
+  const canExport = enabledExportFormats.length > 0 && !blocked && count > 0 && !exporting && !nothingToExport;
+  const canExportSelected = enabledExportFormats.length > 0 && selectable && selectedSet.size > 0 && !blocked && !exporting && !nothingToExport;
   const toolbarItems: Record<DataGridToolbarItem, React.ReactNode> = {
-    search: searchable && <TextField hideLabel size={toolbarSize} className="idsDataGrid-search" label={searchLabel} type="search" clearable={false} placeholder={text.searchPlaceholder} value={query} onChange={event => { if (!keepsDraft(true)) changeQuery(event.target.value); }} prefix={<Icon name="search" />} prefixDecorative action={query ? <button className="idsField-action" type="button" aria-label={text.clearSearch} onClick={event => { if (keepsDraft()) return; focusAfterReset(event.currentTarget); changeQuery(''); }}><Icon name="x" /></button> : undefined} />,
-    selection: selectable && (selectedSet.size > 0 ? <div className="idsDataGrid-selection">
+    search: searchable && <TextField hideLabel size={toolbarSize} className={`idsDataGrid-search${classNames?.search ? ` ${classNames.search}` : ''}`} label={searchLabel} type="search" clearable={false} placeholder={text.searchPlaceholder} value={query} onChange={event => { if (!keepsDraft(true)) changeQuery(event.target.value); }} prefix={<SearchIcon />} prefixDecorative action={query ? <button className="idsField-action" type="button" aria-label={text.clearSearch} onClick={event => { if (keepsDraft()) return; focusAfterReset(event.currentTarget); changeQuery(''); }}><XIcon /></button> : undefined} />,
+    selection: selectable && (selectedSet.size > 0 ? <div className={`idsDataGrid-selection${classNames?.selection ? ` ${classNames.selection}` : ''}`}>
       <div className="idsDataGrid-selectionActions">
         {selectionActions}
         {enabledExportFormats.length > 0 && <span className="idsDataGrid-selectionLabel">{text.selectedRows}</span>}
-        {enabledExportFormats.map(format=><Tooltip key={format} content={text.exportSelectedTooltip(format==='xlsx'?'Excel':'CSV')}><Button variant="ghost" iconOnly aria-label={text.exportSelected(format==='xlsx'?'Excel':'CSV')} disabled={blocked || exporting || nothingToExport} aria-busy={exporting || undefined} onClick={() => exportFile(format,rows.filter(row => selectedSet.has(getRowId(row))),dataGridFileName(exportFileName,format).replace(/\.(csv|xlsx)$/i,`-selected.${format}`))}><Icon name={format==='xlsx'?'excel':'download'} /></Button></Tooltip>)}
-        <Tooltip content={text.clearSelection}><Button variant="ghost" iconOnly aria-label={text.clearSelection} onClick={clearSelection}><Icon name="x" /></Button></Tooltip>
+        {enabledExportFormats.map(format=><Tooltip key={format} content={text.exportSelectedTooltip(format==='xlsx'?'Excel':'CSV')}><Button variant="ghost" iconOnly aria-label={text.exportSelected(format==='xlsx'?'Excel':'CSV')} disabled={!canExportSelected} aria-busy={exporting || undefined} onClick={() => exportFile(format,rows.filter(row => selectedSet.has(getRowId(row))),dataGridFileName(exportFileName,format).replace(/\.(csv|xlsx)$/i,`-selected.${format}`))}>{format==='xlsx' ? <ExcelIcon /> : <DownloadIcon />}</Button></Tooltip>)}
+        <Tooltip content={text.clearSelection}><Button variant="ghost" iconOnly aria-label={text.clearSelection} onClick={clearSelection}><XIcon /></Button></Tooltip>
       </div>
-    </div> : <div className="idsDataGrid-selectionSpace" aria-hidden="true">
+    </div> : <div className={`idsDataGrid-selectionSpace${classNames?.selection ? ` ${classNames.selection}` : ''}`} aria-hidden="true">
       {enabledExportFormats.length > 0 && <span className="idsDataGrid-selectionLabel">{text.selectedRows}</span>}
       {Array.from({length:enabledExportFormats.length + 1}, (_, index) => <span key={index} />)}
     </div>),
     columnFilters: cards && anyFilters && !showColumnFilterToggle ? <Tooltip content={text.columnFilters}>
-      <Button color="secondary" variant="outline" iconOnly data-grid-filters="" aria-label={text.columnFilters} aria-expanded={cardFiltersOpen} aria-controls={filterRowVisible ? `${id}-filters` : undefined} disabled={blocked} onClick={() => setCardFiltersOpen(!cardFiltersOpen)}><Icon name="filter" /></Button>
+      <Button color="secondary" variant="outline" iconOnly data-grid-filters="true" aria-label={text.columnFilters} aria-expanded={cardFiltersOpen} aria-controls={filterRowVisible ? `${id}-filters` : undefined} disabled={blocked} onClick={() => setCardFiltersOpen(!cardFiltersOpen)}><FilterIcon /></Button>
     </Tooltip> : showColumnFilterToggle && anyFilters && <Tooltip content={filtersEnabled ? text.hideColumnFilters : text.showColumnFilters}>
-      <Button color={filtersEnabled ? 'primary' : 'secondary'} variant={filtersEnabled ? 'default' : 'outline'} iconOnly className="idsButton-filledToggle" data-grid-filters="" aria-label={text.columnFilters} aria-pressed={filtersEnabled} aria-controls={filterRowVisible ? `${id}-filters` : undefined} disabled={blocked} onClick={() => {
+      <Button color={filtersEnabled ? 'primary' : 'secondary'} variant={filtersEnabled ? 'default' : 'outline'} iconOnly data-ids-filled-toggle="true" data-grid-filters="true" aria-label={text.columnFilters} aria-pressed={filtersEnabled} aria-controls={filterRowVisible ? `${id}-filters` : undefined} disabled={blocked} onClick={() => {
         if (keepsDraft()) return;
         setColumnFiltersEnabled(!filtersEnabled);
         if (filtersEnabled) { setFilters({}); resetPageFor(query, sorting, {}); }
-      }}><Icon name="filter" /></Button>
+      }}><FilterIcon /></Button>
     </Tooltip>,
     density: showDensityToggle && (controlledDensity === undefined || !!onDensityChange) && <Tooltip content={density === 'compact' ? text.useDefaultRows : text.useCompactRows}>
-      <Button color={density === 'compact' ? 'primary' : 'secondary'} variant={density === 'compact' ? 'default' : 'outline'} iconOnly className="idsButton-filledToggle" aria-label={text.compactRows} aria-pressed={density === 'compact'} disabled={blocked} onClick={() => setDensity(density === 'compact' ? 'default' : 'compact')}>
-        <Icon name={density === 'compact' ? 'rows-compact' : 'rows-comfortable'} />
+      <Button color={density === 'compact' ? 'primary' : 'secondary'} variant={density === 'compact' ? 'default' : 'outline'} iconOnly data-ids-filled-toggle="true" aria-label={text.compactRows} aria-pressed={density === 'compact'} disabled={blocked} onClick={() => setDensity(density === 'compact' ? 'default' : 'compact')}>
+        {density === 'compact' ? <RowsCompactIcon /> : <RowsComfortableIcon />}
       </Button>
     </Tooltip>,
-    columns: showColumnVisibility && columns.length > 1 && <Popover placement="bottom-end" trigger={<IconButton variant="outline" color="secondary" data-grid-columns="" label={text.visibleColumns} tooltip={text.visibleColumns}><Icon name="columns" /></IconButton>} label={text.visibleColumnsGroup(label)}>
+    columns: showColumnVisibility && columns.length > 1 && <Popover data-ids-columns-menu="true" classNames={{popup: "idsDataGrid-columnsPopup"}} placement="bottom-end" trigger={<IconButton variant="outline" color="secondary" data-grid-columns="true" label={text.visibleColumns} tooltip={text.visibleColumns}><ColumnsIcon /></IconButton>} label={text.visibleColumnsGroup(label)}>
       <ControlSizeContext.Provider value="md"><div className="idsControl idsDataGrid-columnOptions" data-size="md"><strong>{text.visibleColumnsTitle}</strong><p>{text.visibleColumnsHint}</p>{columns.map(column => {
         const checked = visibleColumns.some(item => item.id === column.id);
-        return <Checkbox key={column.id} label={column.header} checked={checked} disabled={checked && visibleColumns.length === 1} onChange={() => changeHidden(checked ? [...hidden, column.id] : hidden.filter(value => value !== column.id))} />;
+        return <Checkbox key={column.id} className="idsDataGrid-columnChoice" classNames={{label:"idsDataGrid-columnLabel"}} label={column.header} checked={checked} disabled={checked && visibleColumns.length === 1} onChange={() => changeHidden(checked ? [...hidden, column.id] : hidden.filter(value => value !== column.id))} />;
       })}
       {/* Only the column visibility changes: criteria, selection, page and resized widths stay.
           The button stays enabled so keyboard focus remains on it inside the popover. */}
       <Button className="idsDataGrid-columnReset" variant="outline" color="secondary" onClick={() => changeHidden(initialHidden)}>{text.resetColumns}</Button>
       </div></ControlSizeContext.Provider>
     </Popover>,
-    export: <>{enabledExportFormats.map(format=><Tooltip key={format} content={text.exportAllTooltip(format==='xlsx'?'Excel':'CSV')}><Button color="secondary" variant="outline" iconOnly aria-label={text.exportAll(format==='xlsx'?'Excel':'CSV')} disabled={blocked || !count || exporting || nothingToExport} aria-busy={exporting || undefined} onClick={() => exportFile(format,filtered,dataGridFileName(exportFileName,format))}><Icon name={format==='xlsx'?'excel':'download'} /></Button></Tooltip>)}</>,
+    export: <>{enabledExportFormats.map(format=><Tooltip key={format} content={text.exportAllTooltip(format==='xlsx'?'Excel':'CSV')}><Button color="secondary" variant="outline" iconOnly aria-label={text.exportAll(format==='xlsx'?'Excel':'CSV')} disabled={!canExport} aria-busy={exporting || undefined} onClick={() => exportFile(format,filtered,dataGridFileName(exportFileName,format))}>{format==='xlsx' ? <ExcelIcon /> : <DownloadIcon />}</Button></Tooltip>)}</>,
     resetFilters: activeFilters && <Button variant="ghost" onClick={event => { if (keepsDraft()) return; focusAfterReset(event.currentTarget); setFilters({}); resetPageFor(query, sorting, {}); }}>{text.resetFilters}</Button>,
-    actions: toolbarActions != null && <div className="idsDataGrid-toolbarActions">{toolbarActions}</div>,
+    actions: toolbarActions != null && <div className={`idsDataGrid-toolbarActions${classNames?.toolbarActions ? ` ${classNames.toolbarActions}` : ''}`}>{toolbarActions}</div>,
   };
+
+  const heading = <div className="idsDataGrid-heading"><strong>{label}</strong><span className={selectable && selectedSet.size > 0 ? 'idsDataGrid-selectionCount' : undefined}>{selectable && selectedSet.size > 0 ? text.selectedCount(selectedSet.size) : text.itemCount(rows.length)}</span></div>;
+  const order = resolveDataGridToolbarOrder(toolbarOrder);
+  const showToolbar = Toolbar !== null || hiddenFilters.length > 0 || resultScopeVisible || exportError;
 
   return <div {...dataAttributes(rest)} {...focusEvents} ref={root} id={rootId} className={gridClasses({ density, fillHeight, showSideBorders, className })} tabIndex={-1} role="group" aria-label={label} data-density={density} data-virtualized={virtualEnabled || undefined} data-fill-height={fillHeight || undefined} data-layout={cards ? 'cards' : undefined} data-pinning={!cards && pinningReleased ? 'released' : undefined}>
     <p className="idsDataGrid-visuallyHidden" id={`${id}-sort-help`}>{text.sortHelp}</p>
     <p className="idsDataGrid-visuallyHidden" id={`${id}-resize-help`}>{text.resizeHelp}</p>
-    <div className="idsDataGrid-toolbar">
-      <div className="idsDataGrid-heading"><strong>{label}</strong><span className={selectable && selectedSet.size > 0 ? 'idsDataGrid-selectionCount' : undefined}>{selectable && selectedSet.size > 0 ? text.selectedCount(selectedSet.size) : text.itemCount(rows.length)}</span></div>
-      <div className="idsControl idsDataGrid-tools" data-size={toolbarSize}>
+    {showToolbar && <div className={`idsDataGrid-toolbar${classNames?.toolbar ? ` ${classNames.toolbar}` : ''}`}>
+      {Toolbar === undefined && heading}
+      {Toolbar !== null && <div className={`idsControl idsDataGrid-tools${classNames?.tools ? ` ${classNames.tools}` : ''}`} data-size={toolbarSize}>
         <ControlSizeContext.Provider value={toolbarSize}>
-          {resolveDataGridToolbarOrder(toolbarOrder).map(item => <React.Fragment key={item}>{toolbarItems[item]}</React.Fragment>)}
+          {Toolbar ? (
+            <Toolbar heading={heading} tools={toolbarItems} order={order} selectedCount={selectable ? selectedSet.size : 0}
+              loading={loading} hasError={hasError} canExport={canExport} canExportSelected={canExportSelected} />
+          ) : order.map(item => <React.Fragment key={item}>{toolbarItems[item]}</React.Fragment>)}
         </ControlSizeContext.Provider>
-      </div>
+      </div>}
       {hiddenFilters.length > 0 && <div className="idsDataGrid-hiddenFilters" role="group" aria-labelledby={`${id}-hidden-filters`}>
         <span id={`${id}-hidden-filters`}>{cards ? text.appliedFilters : text.hiddenFilters}</span>
-        {hiddenFilters.map(({column, text: value}) => <Chip key={column.id} size={toolbarSize} closable disabled={blocked} closeLabel={text.removeFilter(column.header, value)} onClose={event => removeHiddenFilter(column.id, event.currentTarget)}>{`${column.header} · ${value}`}</Chip>)}
+        {hiddenFilters.map(({column, text: value}) => <Chip key={column.id} data-ids-remove-filter="true" className="idsDataGrid-filterChip" size={toolbarSize} closable disabled={blocked} closeLabel={text.removeFilter(column.header, value)} onClose={event => removeHiddenFilter(column.id, event.currentTarget)}>{`${column.header} · ${value}`}</Chip>)}
       </div>}
       {resultScopeVisible && <div className="idsDataGrid-selectionScope" role="group" aria-label={text.selectionScope}>
         <p aria-live="polite">{allResultsSelected ? text.allResultsSelected(resultSelectableIds.length) : selectedInResults > selectedOnPage ? text.someResultsSelected(resultSelectableIds.length, selectedInResults) : text.pageSelected(selectedOnPage)}</p>
         <Button variant="ghost" size={toolbarSize} onClick={toggleResults}>{allResultsSelected ? text.clearResultSelection : text.selectAllResults(resultSelectableIds.length)}</Button>
       </div>}
       {exportError && <p className="idsDataGrid-exportError" role="alert">{exportError}</p>}
-    </div>
+    </div>}
 
     {cards && filterRowVisible && <div className="idsControl idsDataGrid-cardFilters" id={`${id}-filters`} data-size={toolbarSize} role="group" aria-label={text.columnFilters}>
       {visibleColumns.filter(column => column.filter).map(column => <div key={column.id}><span aria-hidden="true">{column.header}</span>{renderFilter(column)}</div>)}
@@ -1220,22 +1292,22 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     {cards && (selectable || sortOptions.length > 0) && <div className="idsControl idsDataGrid-cardBar" data-size={toolbarSize}>
       {selectAll}
       {sortOptions.length > 0 && <div className="idsDataGrid-cardSort">
-        <Select hideLabel size={toolbarSize} label={text.sortBy} popupStrategy="fixed" disabled={blocked} value={sort ? `column:${sort.columnId}` : 'none'} onValueChange={value => applySort(value === 'none' ? [] : [{columnId:value.slice(7), direction:'asc'}])} options={[{value:'none',label:text.unsorted}, ...sortOptions.map(column => ({value:`column:${column.id}`,label:column.header}))]} />
-        {sort && <IconButton size={toolbarSize} variant="outline" color="secondary" label={text.sortDirection(sort.direction === 'desc')} tooltip={text.sortDirection(sort.direction === 'desc')} disabled={blocked} onClick={() => applySort(sorting.map((item, index) => index ? item : {...item, direction:item.direction === 'asc' ? 'desc' : 'asc'}))}><Icon name={sort.direction === 'asc' ? 'arrow-up' : 'arrow-down'} /></IconButton>}
+        <Select className="idsDataGrid-sortField" hideLabel size={toolbarSize} label={text.sortBy} popupStrategy="fixed" disabled={blocked} value={sort ? `column:${sort.columnId}` : 'none'} onValueChange={value => applySort(value === 'none' ? [] : [{columnId:value.slice(7), direction:'asc'}])} options={[{value:'none',label:text.unsorted}, ...sortOptions.map(column => ({value:`column:${column.id}`,label:column.header}))]} />
+        {sort && <IconButton size={toolbarSize} variant="outline" color="secondary" label={text.sortDirection(sort.direction === 'desc')} tooltip={text.sortDirection(sort.direction === 'desc')} disabled={blocked} onClick={() => applySort(sorting.map((item, index) => index ? item : {...item, direction:item.direction === 'asc' ? 'desc' : 'asc'}))}>{sort.direction === 'asc' ? <ArrowUpIcon /> : <ArrowDownIcon />}</IconButton>}
       </div>}
     </div>}
-    <div className="idsTable-viewport idsDataGrid-viewport" style={{maxHeight:viewportMaxHeight, flexBasis:viewportBasis}}>
-    <TableContainer id={`${id}-scroll`} ref={scroll} className="idsDataGrid-scroll" label={cards ? label : text.table(label)} tabIndex={cards && viewportMaxHeight === undefined && !fillHeight ? -1 : 0} aria-busy={loading} style={{...(virtualEnabled ? {overflowAnchor:'none'} : {}), ...(pinnedWidth && !cards ? {'--_data-grid-pinned-width':`${pinnedWidth}px`} : {})} as React.CSSProperties}>
-      {cards ? blocked || !count ? stateContent : <DataGridBody {...bodyProps} cards label={label} renderRow={renderCard} /> : <Table size={density === 'compact' ? 'sm' : 'md'} interactive showColumnDividers={showColumnDividers} aria-rowcount={virtualEnabled ? headerRows + (blocked || !count ? 1 : filtered.length) : undefined} aria-colcount={virtualEnabled ? columnCount : undefined} className="idsDataGrid-table" style={{width:visibleColumns.reduce((sum, column) => sum + columnWidth(column), selectable ? 52 : 0)}}>
+    <div className={`idsDataGrid-viewport${classNames?.viewport ? ` ${classNames.viewport}` : ''}`} style={{maxHeight:viewportMaxHeight, flexBasis:viewportBasis}}>
+    <TableContainer data-ids-outer-frame="true" id={`${id}-scroll`} ref={scroll} className={`idsDataGrid-scroll${classNames?.scroll ? ` ${classNames.scroll}` : ''}`} label={cards ? label : text.table(label)} tabIndex={cards && viewportMaxHeight === undefined && !fillHeight ? -1 : 0} aria-busy={loading} style={{...(virtualEnabled ? {overflowAnchor:'none'} : {}), ...(pinnedWidth && !cards ? {'--_ids-data-grid-pinned-width':`${pinnedWidth}px`} : {})} as React.CSSProperties}>
+      {cards ? blocked || !count ? stateContent : <DataGridBody {...bodyProps} cards label={label} renderRow={renderCard} /> : <Table size={density === 'compact' ? 'sm' : 'md'} interactive showColumnDividers={showColumnDividers} aria-rowcount={virtualEnabled ? headerRows + (blocked || !count ? 1 : filtered.length) : undefined} aria-colcount={virtualEnabled ? columnCount : undefined} className={`idsDataGrid-table${classNames?.table ? ` ${classNames.table}` : ''}`} style={{width:visibleColumns.reduce((sum, column) => sum + columnWidth(column), selectable ? 52 : 0)}}>
         <caption className="idsDataGrid-visuallyHidden">{label}</caption>
         <colgroup>{selectable && <col className="idsDataGrid-selectColumn" />}{visibleColumns.map(column => <col key={column.id} style={{width:columnWidth(column)}} />)}</colgroup>
         <TableHeader ref={header}><TableRow aria-rowindex={virtualEnabled ? 1 : undefined}>
-          {selectable && <TableHeaderCell scope="col" className="idsDataGrid-selectCell">{selectAll}</TableHeaderCell>}
+          {selectable && <TableHeaderCell scope="col" className={`idsDataGrid-selectCell${classNames?.headerCell ? ` ${classNames.headerCell}` : ''}`}>{selectAll}</TableHeaderCell>}
           {visibleColumns.map((column, columnIndex) => {
             const sortIndex = sorting.findIndex(item => item.columnId === column.id);
             const currentSort = sorting[sortIndex];
-            return <TableHeaderCell key={column.id} scope="col" className={column.pinned === 'start' ? 'idsDataGrid-pinned' : undefined} style={cellStyle(column)} aria-sort={column.sortable === false || sortIndex > 0 ? undefined : currentSort ? currentSort.direction === 'asc' ? 'ascending' : 'descending' : 'none'}>
-            {column.sortable === false ? column.header : <><button className="idsDataGrid-sort" type="button" disabled={blocked} aria-describedby={`${id}-sort-help ${id}-sort-${columnIndex}`} onClick={event => changeSort(column.id, event.shiftKey)}><span>{column.header}</span>{currentSort && <span className="idsDataGrid-sortIcon" aria-hidden="true"><Icon name={currentSort.direction === 'asc' ? 'arrow-up' : 'arrow-down'} />{sorting.length > 1 && <span className="idsDataGrid-sortPriority">{sortIndex + 1}</span>}</span>}</button><span className="idsDataGrid-visuallyHidden" id={`${id}-sort-${columnIndex}`}>{currentSort ? text.sortState(sortIndex + 1, currentSort.direction === 'asc') : text.unsorted}</span></>}
+            return <TableHeaderCell key={column.id} scope="col" data-pinned={column.pinned} className={column.pinned === 'start' ? `idsDataGrid-pinned${classNames?.headerCell ? ` ${classNames.headerCell}` : ''}` : classNames?.headerCell} style={cellStyle(column)} aria-sort={column.sortable === false || sortIndex > 0 ? undefined : currentSort ? currentSort.direction === 'asc' ? 'ascending' : 'descending' : 'none'}>
+            {column.sortable === false ? column.header : <><button className="idsDataGrid-sort" type="button" disabled={blocked} aria-describedby={`${id}-sort-help ${id}-sort-${columnIndex}`} onClick={event => changeSort(column.id, event.shiftKey)}><span>{column.header}</span>{currentSort && <span className="idsDataGrid-sortIcon" aria-hidden="true">{currentSort.direction === 'asc' ? <ArrowUpIcon /> : <ArrowDownIcon />}{sorting.length > 1 && <span className="idsDataGrid-sortPriority">{sortIndex + 1}</span>}</span>}</button><span className="idsDataGrid-visuallyHidden" id={`${id}-sort-${columnIndex}`}>{currentSort ? text.sortState(sortIndex + 1, currentSort.direction === 'asc') : text.unsorted}</span></>}
             {column.resizable !== false && <span className="idsDataGrid-resize" role="separator" aria-label={text.columnWidth(column.header)} aria-orientation="vertical" aria-valuenow={columnWidth(column)} aria-valuemin={widthBounds(column).min} aria-valuemax={widthBounds(column).max} aria-describedby={`${id}-resize-help`} title={text.resizeHint} tabIndex={0} onDoubleClick={() => resetWidth(column)} onKeyDown={event => {
               if (event.key === 'Enter') {
                 event.preventDefault(); event.stopPropagation(); resetWidth(column); return;
@@ -1271,10 +1343,13 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     <TableScrollbars key={cards ? 'cards' : 'table'} enabled={!blocked && count > 0} headerRef={header} scrollRef={scroll} prepareScrollRef={prepareScroll} viewportWidth={viewportWidth} controls={`${id}-scroll`} label={label} />
     </div>
     {footer !== undefined && footerStatus}
-    {showFooter && <div className={`idsDataGrid-footer${footer === undefined ? '' : ' idsDataGrid-customFooter'}`}>
+    {showFooter && <div className={`idsDataGrid-footer${footer === undefined ? '' : ' idsDataGrid-customFooter'}${classNames?.footer ? ` ${classNames.footer}` : ''}`}>
       {footer === undefined ? <>{footerStatus}
-      {paginated && <div className="idsDataGrid-pageTools"><div className="idsDataGrid-pageSize"><Select size="md" label={text.rowsPerPage} value={String(size)} disabled={blocked} popupStrategy="fixed" onValueChange={value => { if (keepsDraft()) return; setPageSize(Number(value)); resetPageFor(query, sorting, filters, Number(value)); }} options={sizes.map(value => ({value:String(value),label:text.pageSize(value)}))} /></div>
-        {!blocked && <Pagination page={page} pageCount={pageCount} onPageChange={next => { if (!keepsDraft()) setPage(next); }} aria-label={text.pagination(label)} />}
+      {paginated && <div className="idsDataGrid-pageTools"><div className="idsDataGrid-pageSize"><Select className="idsDataGrid-pageField" classNames={{trigger:"idsDataGrid-pageTrigger",popup:"idsDataGrid-pagePopup"}} size="md" label={text.rowsPerPage} value={String(size)} disabled={blocked} popupStrategy="fixed" onValueChange={value => { if (keepsDraft()) return; setPageSize(Number(value)); resetPageFor(query, sorting, filters, Number(value)); }} options={sizes.map(value => ({value:String(value),label:text.pageSize(value)}))} /></div>
+        {!blocked && PageNavigation !== null && (PageNavigation ? (
+          <PageNavigation label={text.pagination(label)} page={page} pageCount={pageCount}
+            canPrevious={page > 1} canNext={page < pageCount} onPageChange={changePage} />
+        ) : <Pagination data-ids-condense="true" page={page} pageCount={pageCount} onPageChange={changePage} aria-label={text.pagination(label)} />)}
       </div>}</> : footerContent}
     </div>}
   </div>;

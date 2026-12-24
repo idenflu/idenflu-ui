@@ -3,57 +3,41 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { evaluateToken, readStyleInputs, rootFontSize, rootSelectorNames, rootTokens, themes } from './css-tokens.mjs';
+import { evaluateToken, readStyleInputs, rootFontSize, rootSelectorNames, rootTokens, themes, topLevelRules } from './css-tokens.mjs';
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const tokenJsonPath = 'src/tokens.json';
 const displayPath = `packages/react/${tokenJsonPath}`;
 // Adding categories or fields keeps the version; renaming, removing or reshaping a field raises it.
-export const schemaVersion = 1;
+export const schemaVersion = 2;
 
 /**
  * Root token categories, each taken from one styles.css input. A token joins the first
- * category that includes it, so the --control-* colors that alias color tokens stay in
- * color and control keeps the size inputs. Private --_ values are never published.
+ * category that includes it, so the --ids-control-* colors that alias color tokens stay in
+ * color and control keeps the size inputs. Private --_ids-* values are never published.
  */
 const categories = [
-  { name: 'color', path: 'src/styles/colors.css', expect: () => 'color', include: name => !name.startsWith('--shadow-') },
+  { name: 'color', path: 'src/styles/colors.css', expect: () => 'color', include: name => !name.startsWith('--ids-shadow-') },
   { name: 'space', path: 'src/styles/space.css', expect: () => 'math', include: () => true },
-  { name: 'typography', path: 'src/styles/fonts.css', expect: name => name.startsWith('--font-family-') ? 'fontFamily' : 'math', include: () => true },
-  { name: 'control', path: 'src/styles/shared.css', expect: () => 'length', include: name => name.startsWith('--control-') },
-  { name: 'elevation', path: 'src/styles/colors.css', expect: () => 'shadow', include: name => name.startsWith('--shadow-') },
-  { name: 'motion', path: 'src/styles/shared.css', expect: name => name.startsWith('--motion-easing') ? 'easing' : 'duration', include: name => name.startsWith('--motion-') },
-  { name: 'layer', path: 'src/styles/shared.css', expect: () => 'number', include: name => name.startsWith('--z-') },
+  { name: 'typography', path: 'src/styles/fonts.css', expect: name => name.startsWith('--ids-font-family-') ? 'fontFamily' : 'math', include: () => true },
+  { name: 'control', path: 'src/styles/shared.css', expect: () => 'length', include: name => name.startsWith('--ids-control-') },
+  { name: 'elevation', path: 'src/styles/colors.css', expect: () => 'shadow', include: name => name.startsWith('--ids-shadow-') },
+  { name: 'motion', path: 'src/styles/shared.css', expect: name => name.startsWith('--ids-motion-easing') ? 'easing' : 'duration', include: name => name.startsWith('--ids-motion-') },
+  { name: 'layer', path: 'src/styles/shared.css', expect: () => 'number', include: name => name.startsWith('--ids-z-') },
 ];
-// Values that a component selector computes, such as the control height of each size.
-const scopedCategory = 'scoped';
-
-const isPrivate = name => name.startsWith('--_');
+export const categoryNames = categories.map(category => category.name);
 
 /**
- * Top-level rules of the shared style inputs that declare public custom properties on a
- * component selector instead of the root, such as .idsControl[data-size="sm"].
- * Returns one entry per selector with its declarations in source order.
+ * Control sizes are published by name under control.sizes. shared.css computes them in private
+ * variables on the control, so the JSON names neither the variables nor their selector.
  */
-export function scopedRules(css) {
-  const source = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  const rules = [];
-  for (const match of source.matchAll(/^([^{}\n@]+?)\s*\{([^{}]*)\}/gm)) {
-    const declarations = new Map([...match[2].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map(item => [item[1], item[2].trim()]));
-    for (const selector of match[1].split(',').map(item => item.trim())) {
-      if (rootSelectorNames.has(selector) || !declarations.size) continue;
-      rules.push({ selector, declarations });
-    }
-  }
-  return rules;
-}
+export const controlSizes = ['sm', 'md', 'lg'];
+const controlSizeFields = { height: '--_ids-control-height', paddingInline: '--_ids-control-padding-inline' };
+const controlSizeSelector = /^\.idsControl:where\(\[data-size="([\w-]+)"\]\)$/;
+/** Every control.sizes path a document must have, such as control.sizes.sm.height. */
+export const controlSizePaths = controlSizes.flatMap(size => Object.keys(controlSizeFields).map(field => `control.sizes.${size}.${field}`));
 
-/** The component class and the data-* state that select a scoped rule. */
-function describeSelector(selector) {
-  const component = selector.match(/\.(ids[A-Z][\w-]*)/)?.[1] ?? null;
-  const state = Object.fromEntries([...selector.matchAll(/\[data-([\w-]+)="([^"]*)"\]/g)].map(match => [match[1], match[2]]));
-  return { component, state };
-}
+const isPrivate = name => name.startsWith('--_');
 
 /** Both themes of one evaluation, with a single type that every theme must agree on. */
 function themedToken(name, evaluate) {
@@ -83,10 +67,13 @@ export function createTokenJson(inputs) {
   for (const name of tokens.dark.keys()) {
     if (!tokens.light.has(name)) throw new Error(`라이트 테마에 없는 토큰입니다: ${name}`);
   }
+  for (const name of tokens.light.keys()) {
+    if (!tokens.dark.has(name)) throw new Error(`다크 테마에 없는 토큰입니다: ${name}`);
+  }
   const document = {
     schemaVersion,
     source: '@idenflu/idf-ui-react/styles.css',
-    themes: { light: ':root', dark: '[data-theme="dark"]' },
+    themes: { light: ':root, [data-theme="light"]', dark: '[data-theme="dark"]' },
     units: { dimension: 'px', duration: 'ms', rootFontSize },
   };
   const placed = new Set();
@@ -94,8 +81,8 @@ export function createTokenJson(inputs) {
     if (!inputs.some(input => input.path === category.path)) throw new Error(`토큰 원본이 styles.css 입력에 없습니다: ${category.path}`);
     const names = [...tokens.light.keys()].filter(name =>
       owner.get(name) === category.path && !placed.has(name) && !isPrivate(name) && category.include(name));
-    // Color roles declared with other shared values, such as --control-border, alias a color token.
-    // Private --_ values, such as the field boundary defaults, are not part of the document.
+    // Color roles declared with other shared values, such as --ids-control-border, alias a color token.
+    // Private --_ids-* values, such as the field boundary defaults, are not part of the document.
     if (category.name === 'color') {
       for (const name of tokens.light.keys()) {
         if (owner.get(name) === category.path || isPrivate(name)) continue;
@@ -114,68 +101,134 @@ export function createTokenJson(inputs) {
   const unplaced = [...tokens.light.keys()].filter(name => !isPrivate(name) && !placed.has(name));
   if (unplaced.length) throw new Error(`분류하지 않은 공개 토큰입니다: ${unplaced.join(', ')}`);
 
-  // Selector-scoped values resolve against the root tokens and the rule's own declarations.
-  const scoped = {};
-  for (const { css } of inputs) {
-    for (const { selector, declarations } of scopedRules(css)) {
-      for (const name of declarations.keys()) {
-        if (isPrivate(name)) continue;
-        const { type, themed } = themedToken(name, theme =>
-          evaluateToken(new Map([...tokens[theme], ...declarations]), name, 'math'));
-        const token = scoped[name] ??= { type, variants: [] };
-        if (token.type !== type) throw new Error(`선택자마다 값의 종류가 다릅니다: ${name} (${token.type}, ${type})`);
-        token.variants.push({ selector, ...describeSelector(selector), ...themed });
-      }
-    }
-  }
-  if (Object.keys(scoped).length) document[scopedCategory] = scoped;
+  document.control.sizes = createControlSizes(inputs, tokens);
+  const problems = tokenJsonProblems(document);
+  if (problems.length) throw new Error(`tokens.json 형식이 맞지 않습니다: ${problems.join(' / ')}`);
   return document;
 }
 
-export const categoryNames = [...categories.map(category => category.name), scopedCategory];
+/** Height and inline padding of each control size, evaluated with the root tokens they read. */
+function createControlSizes(inputs, tokens) {
+  const rules = new Map();
+  for (const { path, css } of inputs) {
+    for (const { selectors, declarations } of topLevelRules(css)) {
+      for (const selector of selectors) {
+        // A public value outside the root would be missing from the document without a word.
+        const stray = rootSelectorNames.has(selector) ? undefined : [...declarations.keys()].find(name => !isPrivate(name));
+        if (stray) throw new Error(`공개 토큰은 루트와 테마 영역에만 선언합니다: ${path}의 ${selector} → ${stray}`);
+        const size = selector.match(controlSizeSelector)?.[1];
+        if (!size) continue;
+        if (!controlSizes.includes(size)) throw new Error(`tokens.json에 없는 컨트롤 크기입니다: ${selector}`);
+        rules.set(size, new Map([...(rules.get(size) ?? []), ...declarations]));
+      }
+    }
+  }
+  return Object.fromEntries(controlSizes.map(size => {
+    const declarations = rules.get(size) ?? new Map();
+    // A missing declaration leaves its path out, which tokenJsonProblems reports.
+    const fields = Object.entries(controlSizeFields).filter(([, variable]) => declarations.has(variable));
+    return [size, Object.fromEntries(fields.map(([field, variable]) => {
+      const { type, themed } = themedToken(`control.sizes.${size}.${field}`, theme =>
+        evaluateToken(new Map([...tokens[theme], ...declarations]), variable, 'length'));
+      return [field, { type, ...themed }];
+    }))];
+  }));
+}
+
+const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+const isToken = value => isObject(value) && 'type' in value && themes.every(theme => theme in value);
+
+/** Every token by the name a reader looks it up with: a CSS variable, or a path such as control.sizes.sm.height. */
+export function tokenEntries(document) {
+  const entries = new Map();
+  for (const category of categoryNames) {
+    for (const [name, token] of Object.entries(document[category] ?? {})) {
+      if (category !== 'control' || name !== 'sizes') { entries.set(name, token); continue; }
+      for (const [size, fields] of Object.entries(token ?? {})) {
+        for (const [field, value] of Object.entries(fields ?? {})) entries.set(`control.sizes.${size}.${field}`, value);
+      }
+    }
+  }
+  return entries;
+}
+
+/**
+ * What breaks the published format: a control size path that is missing, unknown or not a px
+ * length, a private name anywhere, or a reference that is not a token of the document.
+ */
+export function tokenJsonProblems(document) {
+  const problems = [];
+  if (document.schemaVersion !== schemaVersion) problems.push(`schemaVersion: ${schemaVersion}이어야 합니다`);
+  if ('scoped' in document) problems.push('scoped 대신 control.sizes를 사용합니다');
+  const entries = tokenEntries(document);
+  const expressions = Object.fromEntries(themes.map(theme => [theme,
+    new Map([...entries].map(([name, token]) => [name, token?.[theme]?.css])),
+  ]));
+  for (const path of controlSizePaths) if (!entries.has(path)) problems.push(`${path}: 값이 없습니다`);
+  for (const [name, token] of entries) {
+    const sized = name.startsWith('control.');
+    if (sized ? !controlSizePaths.includes(name) : !name.startsWith('--ids-')) problems.push(`${name}: 공개하지 않는 이름입니다`);
+    if (!isToken(token)) { problems.push(`${name}: type, ${themes.join(', ')}가 필요합니다`); continue; }
+    if (sized && token.type !== 'dimension') problems.push(`${name}: type은 dimension이어야 합니다`);
+    for (const key of ['selector', 'component', 'state']) {
+      if (key in token) problems.push(`${name}.${key}: 공개하지 않는 필드입니다`);
+    }
+    for (const theme of themes) {
+      const { value, css, references } = token[theme] ?? {};
+      if (sized && !Number.isFinite(value)) problems.push(`${name}.${theme}: value는 px 숫자여야 합니다`);
+      if (typeof css !== 'string' || !Array.isArray(references)) { problems.push(`${name}.${theme}: css와 references가 필요합니다`); continue; }
+      const internal = css.match(/--_[\w-]+/)?.[0];
+      if (internal) { problems.push(`${name}.${theme}: 내부 변수를 읽습니다 (${internal})`); continue; }
+      for (const reference of references) {
+        if (typeof reference !== 'string' || !reference.startsWith('--ids-') || !entries.has(reference)) problems.push(`${name}.${theme}: 공개 토큰이 아닌 참조입니다 (${reference})`);
+      }
+      // A fallback may keep a deleted input computable but cannot preserve its public contract.
+      for (const [, variable] of css.matchAll(/var\(\s*(--[\w-]+)/g)) {
+        if (!entries.has(variable)) problems.push(`${name}.${theme}: 정의하지 않은 토큰입니다 (${variable})`);
+      }
+      try {
+        const computed = evaluateToken(expressions[theme], name, sized ? 'length' : token.type);
+        if (computed.references.length !== references.length || computed.references.some((item, i) => item !== references[i])) {
+          problems.push(`${name}.${theme}: CSS 식과 references가 다릅니다`);
+        }
+        if (sized && (computed.type !== 'dimension' || computed.value !== value)) problems.push(`${name}.${theme}: CSS 식과 px 값이 다릅니다`);
+      } catch (error) {
+        problems.push(`${name}.${theme}: ${error.message}`);
+      }
+    }
+  }
+  return problems;
+}
 
 // One line per theme keeps the file short and shows a changed value as a one-line diff.
 const inline = value => Array.isArray(value) ? `[${value.map(inline).join(', ')}]`
-  : value && typeof value === 'object' ? `{ ${Object.entries(value).map(([key, item]) => `${JSON.stringify(key)}: ${inline(item)}`).join(', ')} }`
+  : isObject(value) ? `{ ${Object.entries(value).map(([key, item]) => `${JSON.stringify(key)}: ${inline(item)}`).join(', ')} }`
   : JSON.stringify(value);
 
-// Scoped variants list one field per line, like the root tokens.
-const variantLines = variants => `[\n${variants.map(variant => [
-  '        {',
-  Object.entries(variant).map(([field, item]) => `          ${JSON.stringify(field)}: ${inline(item)}`).join(',\n'),
-  '        }',
-].join('\n')).join(',\n')}\n      ]`;
-
-export function formatTokenJson(document) {
-  const members = Object.entries(document).map(([key, value]) => {
-    if (!categoryNames.includes(key)) return `  ${JSON.stringify(key)}: ${JSON.stringify(value, null, 2).replaceAll('\n', '\n  ')}`;
-    const tokens = Object.entries(value).map(([name, token]) => [
-      `    ${JSON.stringify(name)}: {`,
-      Object.entries(token).map(([field, item]) => `      ${JSON.stringify(field)}: ${field === 'variants' ? variantLines(item) : inline(item)}`).join(',\n'),
-      '    }',
-    ].join('\n'));
-    return `  ${JSON.stringify(key)}: {\n${tokens.join(',\n')}\n  }`;
-  });
-  return `{\n${members.join(',\n')}\n}\n`;
+function block(value, indent = '') {
+  if (!isObject(value)) return inline(value);
+  const child = `${indent}  `;
+  const format = isToken(value) ? inline : item => block(item, child);
+  return `{\n${Object.entries(value).map(([key, item]) => `${child}${JSON.stringify(key)}: ${format(item)}`).join(',\n')}\n${indent}}`;
 }
+
+export const formatTokenJson = document => `${block(document)}\n`;
 
 export const renderTokenJson = inputs => formatTokenJson(createTokenJson(inputs));
 
-/** Token names that differ between two token documents, grouped as added, removed and changed. */
+/** Token names, size paths and metadata fields that differ between two documents, as added, removed and changed. */
 export function diffTokenJson(previous, next) {
   const changes = { added: [], removed: [], changed: [] };
-  for (const key of new Set([...Object.keys(previous), ...Object.keys(next)])) {
-    if (categoryNames.includes(key)) continue;
-    if (JSON.stringify(previous[key]) !== JSON.stringify(next[key])) changes.changed.push(key);
-  }
-  for (const category of categoryNames) {
-    const before = previous[category] ?? {}, after = next[category] ?? {};
-    for (const name of new Set([...Object.keys(before), ...Object.keys(after)])) {
-      if (!(name in before)) changes.added.push(name);
-      else if (!(name in after)) changes.removed.push(name);
-      else if (JSON.stringify(before[name]) !== JSON.stringify(after[name])) changes.changed.push(name);
+  const compare = (before, after) => {
+    for (const name of new Set([...before.keys(), ...after.keys()])) {
+      if (!before.has(name)) changes.added.push(name);
+      else if (!after.has(name)) changes.removed.push(name);
+      else if (JSON.stringify(before.get(name)) !== JSON.stringify(after.get(name))) changes.changed.push(name);
     }
-  }
+  };
+  const metadata = document => new Map(Object.entries(document).filter(([key]) => !categoryNames.includes(key)));
+  compare(metadata(previous), metadata(next));
+  compare(tokenEntries(previous), tokenEntries(next));
   return changes;
 }
 

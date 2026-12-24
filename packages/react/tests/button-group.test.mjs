@@ -1,3 +1,4 @@
+import { Icon } from '../dist/icons/dynamic.js';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
@@ -10,7 +11,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
 const { renderToString } = await import('react-dom/server');
-const { ButtonGroup, Button, Icon } = await import('../dist/index.js');
+const { ButtonGroup, Button } = await import('../dist/index.js');
 const { act, createElement: h } = React;
 after(() => dom.window.close());
 
@@ -39,17 +40,18 @@ test('ButtonGroup renders a group without a size by default so it can inherit th
   } finally { await f.dispose(); }
 });
 
-test('ButtonGroup maps each size to its class and data-size', async () => {
+test('ButtonGroup size applies to its buttons and resets when removed', async () => {
   const f = fixture();
   try {
     for (const size of ['sm', 'md', 'lg']) {
       await f.render(h(ButtonGroup, { size, 'aria-label': `${size} 파일 작업` }, h(Button, { size: 'lg' }, '열기')));
       const group = f.container.firstElementChild;
-      assert.equal(group.className, `idsControl idsButtonGroup-root idsButtonGroup-${size}`);
+      assert.equal(group.querySelector('button').dataset.size, size);
       assert.equal(group.getAttribute('data-size'), size);
       assert.equal(group.hasAttribute('size'), false);
     }
-    await f.render(h(ButtonGroup, { size: undefined }, h(Button, null, '열기')));
+    await f.render(h(ButtonGroup, { size: undefined }, h(Button, { size: 'sm' }, '열기')));
+    assert.equal(f.container.querySelector('button').dataset.size, 'sm');
     assert.equal(f.container.firstElementChild.hasAttribute('data-size'), false);
   } finally { await f.dispose(); }
 });
@@ -94,7 +96,7 @@ test('ButtonGroup server markup exposes the group role and size', () => {
   const markup = new JSDOM(renderToString(h(ButtonGroup, { size: 'lg', 'aria-label': '보기' }, h(Button, null, '목록'), h(Button, null, '카드'))));
   try {
     const group = markup.window.document.querySelector('[role=group]');
-    assert.equal(group.className, 'idsControl idsButtonGroup-root idsButtonGroup-lg');
+    assert.deepEqual([...group.querySelectorAll('button')].map(button => button.dataset.size), ['lg', 'lg']);
     assert.equal(group.getAttribute('data-size'), 'lg');
     assert.equal(group.getAttribute('aria-label'), '보기');
     assert.equal(group.querySelectorAll('button').length, 2);

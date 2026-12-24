@@ -116,7 +116,7 @@ test('page scrolling keeps a limited menu attached to its trigger', async ({ pag
   const trigger = page.getByRole('button', { name: '담당자 변경' });
   await trigger.click();
   const list = page.getByRole('menu', { name: '담당자' });
-  await expect(list).toHaveAttribute('data-scrollable', '');
+  await expect(list).toHaveAttribute('data-scrollable', 'true');
   await page.evaluate(() => window.scrollTo(0, 150));
   await expect.poll(async () => (await box(list)).top).toBeCloseTo((await box(trigger)).bottom + 6, 1);
   expect((await box(list)).bottom).toBeLessThanOrEqual(388);

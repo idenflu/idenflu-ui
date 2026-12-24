@@ -1,6 +1,6 @@
 import { useInheritedControlSize } from "../../shared/control-size";
 import * as React from "react";
-import { cva } from "class-variance-authority";
+import { selectClasses, selectSlots } from "./select-styles";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { hasFieldError } from "../../shared/field-error";
 import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared/forwarded-props";
@@ -23,14 +23,6 @@ import { KeyboardArrowDownIcon, XIcon } from "../../icons";
 import { useLocale } from "../locale/LocaleProvider";
 import { NativeSelect } from "./NativeSelect";
 import { SelectOptionRow } from "./SelectOptionRow";
-
-const selectClasses = cva("idsControl idsSelect-root", {
-  variants: {
-    search: { true: "idsSelect-search" },
-    open: { true: "idsSelect-open" },
-    variant: { default: null, fill: "idsSelect-fill" },
-  },
-});
 
 /** 선택 목록의 옵션 하나입니다. */
 export interface SelectOption {
@@ -1077,12 +1069,12 @@ const SelectCore = ({
       <button
         type="button"
         tabIndex={0}
-        className="idsField-action idsSelect-valueClear"
+        className={`idsField-action ${selectSlots.valueClear}`}
         aria-label={text.clearSelection(label)}
         hidden={!canClear}
         onClick={clearSelection}
       >
-        <XIcon className="idsSelect-clearIcon" />
+        <XIcon className={selectSlots.clearIcon} />
       </button>
     ) : null;
   const triggerClass = classNames?.trigger ? ` ${classNames.trigger}` : "";
@@ -1112,7 +1104,8 @@ const SelectCore = ({
         closeMenu();
       }}
       strategy={popupStrategy}
-      className={`idsSelect-popup${popupClass}`}
+      data-size={size ?? "md"}
+      className={`idsControl ${selectSlots.popup}${popupClass}`}
       data-popup-strategy={popupStrategy === "fixed" ? "fixed" : undefined}
       onMouseDown={(event) => {
         // A pointer press keeps focus where it is, so the search keeps its text and the
@@ -1121,10 +1114,10 @@ const SelectCore = ({
       }}
     >
       {popupSearch && (
-        <div className="idsField-group idsSelect-popupSearch">
+        <div className={`idsField-group ${selectSlots.popupSearch}`}>
           <input
             ref={search}
-            className="idsField-input idsSelect-popupInput"
+            className={`idsField-input ${selectSlots.popupInput}`}
             type="search"
             role="combobox"
             aria-label={text.search(label)}
@@ -1160,7 +1153,7 @@ const SelectCore = ({
                 )
               }
             >
-              <XIcon className="idsSelect-clearIcon" />
+              <XIcon className={selectSlots.clearIcon} />
             </button>
           )}
         </div>
@@ -1209,7 +1202,7 @@ const SelectCore = ({
       </ul>
       {listStatus != null && (
         <p
-          className="idsSelect-empty"
+          className={selectSlots.empty}
           role="status"
           data-status={status === "success" ? undefined : status}
         >
@@ -1236,7 +1229,7 @@ const SelectCore = ({
   );
   return (
     <div
-      className={`idsSelect-field${hideLabel ? " idsField-labelHidden" : ""}${
+      className={`${selectSlots.field}${hideLabel ? " idsField-labelHidden" : ""}${
         labelLeft ? " idsField-horizontal idsControl" : ""
       }${className ? ` ${className}` : ""}`}
       data-size={labelLeft ? size ?? "md" : undefined}
@@ -1252,14 +1245,14 @@ const SelectCore = ({
       </label>
       <div
         ref={root}
+        data-open={open || undefined}
         className={selectClasses({
           search: searchInput,
-          open,
           variant,
         })}
         data-size={size}
-        data-multiselect={multiple ? "" : undefined}
-        data-readonly={readOnly ? "" : undefined}
+        data-multiselect={multiple ? true : undefined}
+        data-readonly={readOnly ? true : undefined}
         {...visit}
       >
         <NativeSelect
@@ -1351,7 +1344,7 @@ const SelectCore = ({
                     }
               }
             >
-              <KeyboardArrowDownIcon className="idsSelect-chevron" />
+              <KeyboardArrowDownIcon className={selectSlots.chevron} />
             </span>
           </div>
         ) : inline ? (
@@ -1409,7 +1402,7 @@ const SelectCore = ({
                 disabled={!canClear}
                 onClick={clearSelection}
               >
-                <XIcon className="idsSelect-clearIcon" />
+                <XIcon className={selectSlots.clearIcon} />
               </button>
             )}
             <button
@@ -1439,7 +1432,7 @@ const SelectCore = ({
               onClick={() => (open ? closeMenu() : openMenu())}
               onKeyDown={onKeyDown}
             >
-              <KeyboardArrowDownIcon className="idsSelect-chevron" />
+              <KeyboardArrowDownIcon className={selectSlots.chevron} />
             </button>
           </div>
         ) : (
@@ -1450,7 +1443,7 @@ const SelectCore = ({
             type="button"
             // Safari focuses a clicked button, here or in the list, only when it has a tabindex.
             tabIndex={0}
-            className={`idsSelect-trigger${triggerClass}`}
+            className={`${selectSlots.trigger}${triggerClass}`}
             role="combobox"
             aria-label={`${label}: ${
               selectedLabels.join(", ") || (emptyShown ?? placeholder)
@@ -1471,7 +1464,7 @@ const SelectCore = ({
             onClick={() => (open ? closeMenu() : openMenu())}
             onKeyDown={onKeyDown}
           >
-            <span data-select-label className="idsSelect-valueContent">
+            <span data-select-label className={selectSlots.valueContent}>
               {prefix}
               {!multiple && customValues?.[0] == null && selectedOptions[0]?.icon && (
                 <span className="idsSelect-optionIcon" aria-hidden="true">
@@ -1479,13 +1472,13 @@ const SelectCore = ({
                 </span>
               )}
               <span
-                className="idsSelect-valueText"
-                data-placeholder={displayValue == null ? "" : undefined}
+                className={selectSlots.valueText}
+                data-placeholder={displayValue == null ? true : undefined}
               >
                 {displayValue ?? placeholder}
               </span>
             </span>
-            <KeyboardArrowDownIcon className="idsSelect-chevron" />
+            <KeyboardArrowDownIcon className={selectSlots.chevron} />
           </button>
         )}
         {!searchable && valueClear}
@@ -1499,7 +1492,8 @@ const SelectCore = ({
             matchAnchorWidth
             onAnchorHidden={closeValues}
             strategy={popupStrategy}
-            className={`idsSelect-popup idsSelect-valuesPopup${popupClass}`}
+            data-size={size ?? "md"}
+            className={`idsControl ${selectSlots.popup} idsSelect-valuesPopup${popupClass}`}
             id={valuesId}
             data-popup-strategy={popupStrategy === "fixed" ? "fixed" : undefined}
           >
@@ -1514,7 +1508,7 @@ const SelectCore = ({
                 <li
                   key={option.value}
                   className="idsSelect-value"
-                  data-unavailable={option.disabled ? "" : undefined}
+                  data-unavailable={option.disabled ? true : undefined}
                 >
                   {customValues?.[index] == null && option.icon && (
                     <span className="idsSelect-optionIcon" aria-hidden="true">

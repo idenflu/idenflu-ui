@@ -5,6 +5,7 @@ const { mountPackage } = require('./fixtures/mount-package.cjs');
 // keep its own edge. Buttons outside the group and inside popups keep theirs.
 const orders = [['default', 'outline', 'ghost', 'soft'], ['outline', 'soft', 'default', 'ghost'], ['ghost', 'default', 'soft', 'outline']];
 const source = `
+  import { CopyIcon } from './dist/icons/index.js';
   const orders = ${JSON.stringify(orders)};
   export default function () {
     return <div style={{ display: 'grid', gap: 16, justifyItems: 'start', paddingBottom: 160 }}>
@@ -12,7 +13,7 @@ const source = `
         {variants.map(variant => <ui.Button key={variant} variant={variant}>{variant}</ui.Button>)}
         <ui.Button variant="outline" color="danger" disabled>비활성</ui.Button>
         <ui.Button variant="outline" loading>처리 중</ui.Button>
-        <ui.IconButton variant="outline" label="복사" tooltip><ui.Icon name="copy" /></ui.IconButton>
+        <ui.IconButton variant="outline" label="복사" tooltip><CopyIcon /></ui.IconButton>
         <ui.ButtonLink variant="outline" href="#next">이동</ui.ButtonLink>
         <ui.Popover label="필터" trigger={<ui.Button variant="outline">필터</ui.Button>}><ui.Button variant="outline">적용</ui.Button></ui.Popover>
       </ui.ButtonGroup>)}
@@ -36,7 +37,7 @@ const token = (page, name) => page.evaluate(name => {
 test('mixed variants in a group share one border in every state', { tag: ['@theme'] }, async ({ page }, testInfo) => {
   expect(await mountPackage(page, source, { css: '* { transition: none !important; }' })).toEqual([]);
   await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, testInfo.project.use.colorScheme ?? 'light');
-  const [accent, disabledBorder, focus] = await Promise.all(['--border-accent', '--border-disabled', '--focus'].map(name => token(page, name)));
+  const [accent, disabledBorder, focus] = await Promise.all(['--ids-border-accent', '--ids-border-disabled', '--ids-focus'].map(name => token(page, name)));
   for (const [index, variants] of orders.entries()) {
     const group = page.getByRole('group', { name: `순서 ${index}`, exact: true });
     const items = [...variants.map(name => group.getByRole('button', { name, exact: true })),

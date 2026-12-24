@@ -1,6 +1,7 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Button, CodeBlock, DescriptionList, DescriptionListItem, Icon, Tabs, TextField } from "@idenflu/idf-ui-react";
+import { Button, CodeBlock, DescriptionList, DescriptionListItem, Tabs, TextField } from "@idenflu/idf-ui-react";
+import { SettingsIcon, MailIcon, ShieldCheckIcon, UsersIcon, ListIcon, GridIcon, CalendarIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
 import { APIReference, KeyboardReference } from "./api-reference";
@@ -24,6 +25,7 @@ export function TabsDemos() {
         description="같은 맥락의 정보를 나눠 보고, 선택한 탭의 내용만 표시합니다."
       >
         <Tabs
+          className="site-tabs"
           label="설정 분류"
           items={[
             {
@@ -35,7 +37,7 @@ export function TabsDemos() {
                     워크스페이스 정보
                   </h3>
                   <p>함께 작업하는 공간의 기본 정보입니다.</p>
-                  <DescriptionList labelPosition="left" style={{ marginTop: "var(--space-02)" }}>
+                  <DescriptionList labelPosition="left" style={{ marginTop: "var(--ids-space-02)" }}>
                     <DescriptionListItem label="이름">idenflu</DescriptionListItem>
                     <DescriptionListItem label="역할">편집자</DescriptionListItem>
                   </DescriptionList>
@@ -49,7 +51,7 @@ export function TabsDemos() {
                 <>
                   <h3 className="site-example-title">알림 설정</h3>
                   <p>중요한 소식만 필요한 곳에서 받아보세요.</p>
-                  <DescriptionList labelPosition="left" style={{ marginTop: "var(--space-02)" }}>
+                  <DescriptionList labelPosition="left" style={{ marginTop: "var(--ids-space-02)" }}>
                     <DescriptionListItem label="이메일 알림">수신 중</DescriptionListItem>
                     <DescriptionListItem label="활동 요약">매주 월요일</DescriptionListItem>
                   </DescriptionList>
@@ -63,7 +65,7 @@ export function TabsDemos() {
                 <>
                   <h3 className="site-example-title">계정 보안</h3>
                   <p>계정의 로그인 방식을 확인할 수 있습니다.</p>
-                  <DescriptionList labelPosition="left" style={{ marginTop: "var(--space-02)" }}>
+                  <DescriptionList labelPosition="left" style={{ marginTop: "var(--ids-space-02)" }}>
                     <DescriptionListItem label="로그인 방식">이메일</DescriptionListItem>
                     <DescriptionListItem label="2단계 인증">사용 중</DescriptionListItem>
                   </DescriptionList>
@@ -98,14 +100,14 @@ export function TabsDemos() {
           </li>
           <li>
             다른 탭을 선택하면 선택 표시선이 새 탭으로 이동합니다. 전환
-            시간은 --motion-fast를 따르고, 동작 줄이기 설정에서는 바로
+            시간은 --ids-motion-fast를 따르고, 동작 줄이기 설정에서는 바로
             바뀝니다.
           </li>
           <li>
             가로 탭이 넘치면 이동 버튼과 전체 탭 버튼을 기본으로 제공합니다.
-            앱에서 같은 기능을 이미 만들었다면 이동 버튼은 .idsTabs-scroll,
-            전체 탭 버튼은 .idsTabs-allTabs를 display: none으로 숨겨 두 번
-            보이지 않게 합니다. 숨긴 버튼의 여백도 함께 사라집니다.
+            앱에서 같은 기능을 이미 만들었다면 showScrollButtons와
+            showAllTabsButton을 각각 false로 지정합니다. 숨긴 버튼의 여백도
+            함께 사라지고, 방향키와 밀어서 이동하는 동작은 유지됩니다.
           </li>
         </ul>
       </Section>
@@ -115,6 +117,7 @@ export function TabsDemos() {
       >
         <Tabs
           className="site-tabs-overflow"
+          classNames={{ scrollButton: "example-tab-step" }}
           label="가로 스크롤 탭 예제"
           items={[
             "전체 프로젝트",
@@ -149,6 +152,7 @@ export function TabsDemos() {
         description="탭 목록을 왼쪽에, 선택한 내용을 오른쪽에 배치합니다. 위·아래 방향키로 이동하며 Home·End 키를 지원합니다. 비활성 탭은 건너뛰고 입력값은 탭을 전환해도 유지합니다."
       >
         <Tabs
+          className="site-tabs"
           label="워크스페이스 세로 설정"
           orientation="vertical"
           items={[
@@ -156,7 +160,7 @@ export function TabsDemos() {
               value: "general",
               label: (
                 <span className="site-icon-label">
-                  <Icon name="settings" />
+                  <SettingsIcon />
                   기본 정보
                 </span>
               ),
@@ -174,7 +178,7 @@ export function TabsDemos() {
               value: "notifications",
               label: (
                 <span className="site-icon-label">
-                  <Icon name="mail" />
+                  <MailIcon />
                   알림
                 </span>
               ),
@@ -194,7 +198,7 @@ export function TabsDemos() {
               value: "security",
               label: (
                 <span className="site-icon-label">
-                  <Icon name="shield-check" />
+                  <ShieldCheckIcon />
                   보안
                 </span>
               ),
@@ -205,7 +209,7 @@ export function TabsDemos() {
               value: "members",
               label: (
                 <span className="site-icon-label">
-                  <Icon name="users" />
+                  <UsersIcon />
                   멤버
                 </span>
               ),
@@ -231,6 +235,7 @@ export function TabsDemos() {
         description="사용할 수 없는 탭은 선택과 방향키 탐색에서 제외합니다. Home·End 키로 처음과 마지막 탭으로 이동할 수 있습니다."
       >
         <Tabs
+          className="site-tabs"
           label="프로젝트 분류"
           items={[
             {
@@ -280,13 +285,14 @@ export function TabsDemos() {
         description="아이콘은 탭 이름을 보조하며 텍스트 라벨과 함께 사용합니다."
       >
         <Tabs
+          className="site-tabs"
           label="보기 탭"
           items={[
             {
               value: "list",
               label: (
                 <span className="site-icon-label">
-                  <Icon name="list" />
+                  <ListIcon />
                   목록
                 </span>
               ),
@@ -296,7 +302,7 @@ export function TabsDemos() {
               value: "grid",
               label: (
                 <span className="site-icon-label">
-                  <Icon name="grid" />
+                  <GridIcon />
                   격자
                 </span>
               ),
@@ -306,7 +312,7 @@ export function TabsDemos() {
               value: "calendar",
               label: (
                 <span className="site-icon-label">
-                  <Icon name="calendar" />
+                  <CalendarIcon />
                   일정
                 </span>
               ),
@@ -326,6 +332,7 @@ export function TabsDemos() {
         description="닫기 버튼이나 Delete 키로 onClose에 닫기를 요청합니다. 이 예제는 탭을 제거할 때 선택된 탭이 닫히면 이웃 탭을 선택합니다. 탭 전환 중 입력값은 유지됩니다."
       >
         <Tabs
+          className="site-tabs"
           label="열린 작업"
           value={selectedWork}
           onValueChange={setSelectedWork}
@@ -444,22 +451,26 @@ const items: TabOption[] = labels.map((label, index) => ({
 }));
 
 export function ScrollableTabsExample() {
-  // 탭이 넘칠 때만 목록 끝에 '전체 탭' 버튼이 나타납니다. 별도 속성은 없습니다.
+  // 탭이 넘칠 때만 이동 버튼과 '전체 탭' 버튼이 나타납니다.
+  // 필요 없는 버튼은 showScrollButtons={false}, showAllTabsButton={false}로 숨깁니다.
   return (
     <Box width="100%" minWidth={0}>
-      <Tabs label="가로 스크롤 탭 예제" items={items} />
+      <Tabs label="가로 스크롤 탭 예제" items={items}
+            classNames={{ scrollButton: "example-tab-step" }} />
     </Box>
   );
 }`;
 
 const verticalUsage = `import {
-  Box, Icon, Tabs, TextField, type IconName, type TabOption,
+  Box, Tabs, TextField, type TabOption,
 } from '@idenflu/idf-ui-react';
+import { SettingsIcon, MailIcon, ShieldCheckIcon, UsersIcon } from '@idenflu/idf-ui-react/icons';
+import type { ReactNode } from 'react';
 
-function IconLabel({ icon, children }: { icon: IconName; children: string }) {
+function IconLabel({ icon, children }: { icon: ReactNode; children: string }) {
   return (
-    <Box as="span" display="inline-flex" alignItems="center" gap="var(--space-02)">
-      <Icon name={icon} size={16} />
+    <Box as="span" display="inline-flex" alignItems="center" gap="var(--ids-space-02)">
+      {icon}
       {children}
     </Box>
   );
@@ -468,12 +479,12 @@ function IconLabel({ icon, children }: { icon: IconName; children: string }) {
 const items: TabOption[] = [
   {
     value: 'general',
-    label: <IconLabel icon="settings">기본 정보</IconLabel>,
+    label: <IconLabel icon={<SettingsIcon size={16} />}>기본 정보</IconLabel>,
     content: <TextField label="워크스페이스 이름" defaultValue="idenflu" />,
   },
   {
     value: 'notifications',
-    label: <IconLabel icon="mail">알림</IconLabel>,
+    label: <IconLabel icon={<MailIcon size={16} />}>알림</IconLabel>,
     content: (
       <TextField label="알림 받을 이메일" type="email"
                  defaultValue="team@idenflu.com" />
@@ -481,13 +492,13 @@ const items: TabOption[] = [
   },
   {
     value: 'security',
-    label: <IconLabel icon="shield-check">보안</IconLabel>,
+    label: <IconLabel icon={<ShieldCheckIcon size={16} />}>보안</IconLabel>,
     disabled: true,
     content: <p>보안 설정은 관리자만 변경할 수 있습니다.</p>,
   },
   {
     value: 'members',
-    label: <IconLabel icon="users">멤버</IconLabel>,
+    label: <IconLabel icon={<UsersIcon size={16} />}>멤버</IconLabel>,
     content: <p>총 12명의 멤버가 함께 작업하고 있습니다.</p>,
   },
 ];
@@ -524,12 +535,14 @@ export function DisabledTabsExample() {
   return <Tabs label="프로젝트 분류" items={items} />;
 }`;
 
-const iconUsage = `import { Box, Icon, Tabs, type IconName, type TabOption } from '@idenflu/idf-ui-react';
+const iconUsage = `import { Box, Tabs, type TabOption } from '@idenflu/idf-ui-react';
+import { ListIcon, GridIcon, CalendarIcon } from '@idenflu/idf-ui-react/icons';
+import type { ReactNode } from 'react';
 
-function IconLabel({ icon, children }: { icon: IconName; children: string }) {
+function IconLabel({ icon, children }: { icon: ReactNode; children: string }) {
   return (
-    <Box as="span" display="inline-flex" alignItems="center" gap="var(--space-02)">
-      <Icon name={icon} size={16} />
+    <Box as="span" display="inline-flex" alignItems="center" gap="var(--ids-space-02)">
+      {icon}
       {children}
     </Box>
   );
@@ -538,17 +551,17 @@ function IconLabel({ icon, children }: { icon: IconName; children: string }) {
 const items: TabOption[] = [
   {
     value: 'list',
-    label: <IconLabel icon="list">목록</IconLabel>,
+    label: <IconLabel icon={<ListIcon size={16} />}>목록</IconLabel>,
     content: <p>목록으로 프로젝트를 확인합니다.</p>,
   },
   {
     value: 'grid',
-    label: <IconLabel icon="grid">격자</IconLabel>,
+    label: <IconLabel icon={<GridIcon size={16} />}>격자</IconLabel>,
     content: <p>격자로 프로젝트를 확인합니다.</p>,
   },
   {
     value: 'calendar',
-    label: <IconLabel icon="calendar">일정</IconLabel>,
+    label: <IconLabel icon={<CalendarIcon size={16} />}>일정</IconLabel>,
     content: <p>일정별로 프로젝트를 확인합니다.</p>,
   },
 ];

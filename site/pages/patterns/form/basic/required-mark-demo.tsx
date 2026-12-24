@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Box, Button, Checkbox, CheckboxGroup, DatePicker, Icon, LocaleProvider, TextField } from "@idenflu/idf-ui-react";
+import { Box, Button, Checkbox, CheckboxGroup, DatePicker, LocaleProvider, TextField } from "@idenflu/idf-ui-react";
+import { AsteriskSquareIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../../components/Section";
 
 export function RequiredMarkDemo() {
@@ -26,7 +27,7 @@ export function RequiredMarkDemo() {
         >
           <TextField label="요청 제목" name="title" required />
           <TextField label="작업 위치" name="place" required requiredMark="(필수)" />
-          <DatePicker label="방문 날짜" name="visitDate" required requiredMark={<Icon name="asterisk-square" size={12} />} />
+          <DatePicker classNames={{ error: "form-pattern-error" }} label="방문 날짜" name="visitDate" required requiredMark={<AsteriskSquareIcon size={12} />} />
           <TextField label="담당 부서" name="department" required requiredMark={false} helperText="표시를 숨긴 필수 항목입니다." />
           <CheckboxGroup label="안내 방법" name="methods" required value={methods} onValueChange={setMethods} error={methodError}>
             <Checkbox label="문자 메시지" value="sms" />

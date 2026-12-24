@@ -1,3 +1,4 @@
+import { ClassNamesTable, StateTable } from "../style-target-tables";
 import { Section } from "../../../components/Section";
 import { focusProps, labelPositionProps, ReferenceTable } from "../field-api-table";
 
@@ -22,8 +23,8 @@ export function APIReference() {
           ["ref", "undefined", "실제 input을 가리킵니다."],
           ["size", "상위 컨트롤 크기", "sm·md·lg 크기입니다. 지정하지 않으면 상위 컨트롤 크기를 따릅니다."],
           ["hideLabel", "false", "레이블 글자를 화면에서 숨기고 입력의 접근 가능한 이름으로 유지합니다. 표의 행 선택처럼 주변 문맥이 레이블을 대신할 때 사용합니다."],
-          ["className", "undefined", "컨트롤·레이블·설명을 감싼 바깥 요소(.idsSelection)에 클래스를 추가합니다. 필드와 같은 기준입니다."],
-          ["classNames", "undefined", "label은 컨트롤과 레이블 글자를 감싼 label 요소, input은 실제 input, description은 설명에 기본 클래스 뒤로 클래스를 추가합니다."],
+          ["className", "undefined", "컨트롤·레이블·설명을 감싼 바깥 요소에 클래스를 추가합니다. 필드와 같은 기준입니다."],
+          ["classNames", "undefined", "label은 컨트롤과 레이블 글자를 감싼 label 요소, control은 체크 상자·라디오·스위치 모양을 담은 영역, input은 실제 input, description은 설명에 기본 클래스 뒤로 클래스를 추가합니다."],
         ]}
       />
       <ReferenceTable
@@ -33,6 +34,16 @@ export function APIReference() {
           ["indeterminate", "false", "일부 하위 항목만 선택된 혼합 상태를 표시합니다. checked와 별도로 관리합니다."],
         ]}
       />
+      <ClassNamesTable label="Checkbox / Radio / Switch classNames" rows={[
+        ["label", "입력과 라벨 글자를 감싼 label입니다.", "1개"],
+        ["control", "입력과 선택 표시를 감싼 영역입니다.", "1개"],
+        ["input", "실제 입력 요소입니다.", "1개"],
+        ["description", "항목 설명입니다.", "표시할 때 1개"],
+      ]} />
+      <StateTable label="Checkbox / Radio / Switch 상태 속성" rows={[
+        ["input", ":checked", "선택한 항목", "선택하지 않으면 일치하지 않습니다."],
+        ["input", ":disabled", "항목 또는 묶음이 비활성일 때", "활성 항목은 일치하지 않습니다."],
+      ]} />
     </Section>
   );
 }
@@ -65,7 +76,7 @@ export function GroupAPIReference() {
           ["size", "상위 컨트롤 크기", "항목의 sm·md·lg 크기와 클릭 영역 높이입니다. 클릭 영역은 같은 크기의 입력 필드와 높이가 같습니다. 항목의 size가 우선합니다."],
           ["hideLabel", "false", "제목을 화면에서 숨기고 묶음의 접근 가능한 이름으로 유지합니다. 숨긴 제목에는 필수 표시를 그리지 않습니다."],
           ...labelPositionProps,
-          ["className", "undefined", "제목·항목·문구를 감싼 fieldset(.idsSelectionGroup-root)에 클래스를 추가합니다."],
+          ["className", "undefined", "제목·항목·문구를 감싼 fieldset에 클래스를 추가합니다."],
           ["classNames", "undefined", "label은 제목, helperText는 도움말, error는 오류 문구에 기본 클래스 뒤로 클래스를 추가합니다."],
           ["ref", "undefined", "fieldset 요소를 가리킵니다."],
         ]}

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { CodeBlock, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
+import { ClassNamesTable, StateTable } from '../style-target-tables';
 import {publicAPIType, publicAPINote, type APIContracts, type APIPropertyRow} from '../../../public-api';
 
 type PropertyRow = APIPropertyRow;
@@ -106,9 +107,11 @@ const displayProps: readonly PropertyRow[] = [
   ['fillHeight','false','높이가 정해진 세로 flex 컨테이너의 남은 높이를 채웁니다. 가상화에서는 일반 블록 부모의 높이도 넘지 않으며, 그 높이가 정해지지 않으면 표 뷰포트를 480px로 제한해 화면 근처의 행만 렌더링합니다. maxHeight를 함께 지정하면 표 뷰포트에 상한을 적용합니다.'],
   ['virtualized','false','true 또는 옵션 객체로 세로 행 가상화를 켭니다. 화면 근처 행을 렌더링하고 실제 행 높이를 측정합니다. rows에서 행을 지우거나 더해도 보던 위치를 유지하고, 남은 행이 부족하면 마지막 행이 보이는 위치로 맞춥니다.'],
   ['pagination','!virtualized','일반 표는 기본 true, 가상화는 기본 false입니다. 가상화와 함께 true를 지정하면 현재 페이지 안에서 가상화합니다.'],
+  ['slots','undefined','툴바, 빈 화면, 페이지 이동을 각각 컴포넌트로 교체합니다. 생략하면 기본 UI를 사용하고 null을 지정하면 해당 영역만 숨깁니다.'],
   ['footer','undefined','기본 하단 전체(페이지 이동 포함)를 교체합니다. null·false 또는 이를 반환하는 콜백은 하단을 숨깁니다. 생략하면 기존 하단을 유지하며 조회·선택 상태의 스크린 리더 안내는 항상 제공합니다.'],
-  ['className','undefined','최상위 .idsDataGrid-root에 추가할 클래스입니다. 스타일 범위를 이 클래스 아래로 제한할 수 있습니다.'],
-  ['id','undefined','ref가 가리키는 최상위 .idsDataGrid-root의 ID입니다. data-testid 같은 data-* 속성도 이 요소에 전달하며, data-density처럼 그리드가 관리하는 속성은 바꿀 수 없습니다.'],
+  ['className','undefined','그리드 바깥 요소에 추가할 클래스입니다. 테두리·모서리와 CSS 변수를 이 클래스에 지정합니다.'],
+  ['classNames','undefined','툴바, 검색, 표, 행과 셀, 하단 영역에 클래스를 추가합니다. 키마다 붙는 요소는 아래 ‘스타일과 표시 사용자화’에서 확인하세요.'],
+  ['id','undefined','ref가 가리키는 그리드 바깥 요소의 ID입니다. data-testid 같은 data-* 속성도 이 요소에 전달하며, data-density처럼 그리드가 관리하는 속성은 바꿀 수 없습니다.'],
 ];
 
 const exportProps: readonly PropertyRow[] = [
@@ -232,23 +235,20 @@ const columns: DataGridColumn<Item>[] = [
 // 선택 열을 제외한 폭에서 25% 열과 120px 열을 먼저 계산합니다.
 // 남은 폭은 name과 id가 2:1로 나누며 각 min/max를 지킵니다.`;
 
-const stylingExample = `// JSX: className은 그리드 최상위 요소에 추가됩니다.
+const stylingExample = `// JSX: className은 그리드 바깥 요소에, classNames는 안쪽 영역에 붙습니다.
 <DataGrid label="작업 목록" rows={rows} columns={columns}
-  getRowId={row => row.id} className="team-grid"
+  getRowId={row => row.id} selectable className="team-grid"
+  classNames={{ search: 'team-grid-search', row: 'team-grid-row', cell: 'team-grid-cell' }}
   defaultDensity="compact" maxHeight={420} />
 
 /* 기본 styles.css 다음에 불러올 CSS */
-.idsDataGrid-root.team-grid {
-  border-radius: 0;
+.team-grid { border-radius: 0; }
+.team-grid-search { width: 280px; }
+/* 선택 열과 고정 열의 셀에도 함께 적용됩니다. */
+.team-grid-row[data-selected="true"] > .team-grid-cell {
+  background: var(--ids-success-lightest);
 }
-.idsDataGrid-root.team-grid[data-density="compact"] {
-  --data-grid-header-height: 44px;
-}
-.idsDataGrid-root.team-grid .idsDataGrid-search { width: 280px; }
-.idsDataGrid-root.team-grid .idsDataGrid-table tbody tr[data-selected="true"] > td {
-  background: var(--success-lightest);
-}
-/* 필터 행의 sticky 위치도 --data-grid-header-height를 따라갑니다. */`;
+.team-grid-cell[data-pinned="start"] { font-weight: 600; }`;
 
 const csvExample = `import {
   createDataGridCsv, downloadDataGridCsv,
@@ -341,6 +341,34 @@ export function DataGridReference() {
       <PropertyTable title="CSV·Excel 내보내기" contracts="DataGrid<T>" rows={exportProps} />
     </Section>
 
+    <Section id="data-grid-slots-api" numbered={false} title="영역별 컴포넌트 교체" className="site-grid-reference" description="도구를 추가하거나 순서만 바꿀 때는 toolbarActions와 toolbarOrder를 사용합니다. 배치나 조작 방식을 바꿀 때는 slots의 원하는 키에 컴포넌트를 전달합니다.">
+      <PropertyTable title="DataGridSlots" contracts="DataGridSlots" rows={[
+        ['toolbar','undefined','제목과 도구를 교체합니다. null은 둘을 모두 숨깁니다. 적용한 숨은 필터, 전체 검색 결과 선택과 내보내기 오류는 그리드가 계속 표시합니다.'],
+        ['emptyState','undefined','미등록·검색 결과 없음 안내를 교체합니다. null은 본문 안내만 숨깁니다. 조회 중·실패·재시도는 그리드가 표시합니다.'],
+        ['pagination','undefined','건수와 페이지 크기는 유지하고 이동만 교체합니다. null은 이동만 숨깁니다. footer 지정, pagination=false, 조회 중 또는 실패 시에는 사용하지 않습니다. 가상 스크롤에서는 pagination을 켜야 합니다.'],
+      ]} />
+      <PropertyTable title="DataGridToolbarProps" contracts="DataGridToolbarProps" rows={[
+        ['heading','기본 제목','제목과 전체 또는 선택 건수입니다.'],
+        ['tools','현재 도구','DataGridToolbarItem 키로 기본 도구를 꺼냅니다. search는 검색, selection은 selectionActions와 선택 내보내기·해제, actions는 toolbarActions를 포함합니다.'],
+        ['order','현재 순서','toolbarOrder를 반영한 키 배열입니다. 교체한 툴바에서는 렌더링한 순서가 Tab 순서입니다.'],
+        ['selectedCount','현재 선택','검색 결과에 없는 행까지 포함합니다.'],
+        ['loading / hasError','조회 상태','직접 만든 작업의 비활성 여부를 정할 때 사용합니다.'],
+        ['canExport / canExportSelected','저장 가능 여부','현재 결과 또는 선택 행을 내보낼 수 있는지 각각 알려 줍니다.'],
+      ]} />
+      <PropertyTable title="DataGridEmptyStateProps" contracts="DataGridEmptyStateProps" rows={[
+        ['reason','현재 상태','empty는 등록된 행이 없는 상태, noResults는 검색·필터 결과가 없는 상태입니다.'],
+        ['message','기본 안내','empty는 emptyMessage, noResults는 언어별 검색 결과 없음 문구를 전달합니다.'],
+        ['onReset','noResults일 때만','버튼의 onClick에 연결합니다. 검색·필터·페이지를 초기화하고 버튼이 사라지면 검색창, 열 필터, 표 순으로 포커스를 복귀합니다.'],
+      ]} />
+      <PropertyTable title="DataGridPaginationProps" contracts="DataGridPaginationProps" rows={[
+        ['label','지역화된 이름','페이지 이동 nav의 aria-label에 연결합니다.'],
+        ['page / pageCount','현재 페이지 상태','현재 페이지와 전체 페이지 수입니다. 첫 페이지는 1입니다.'],
+        ['canPrevious / canNext','이동 가능 여부','이전·다음 버튼의 disabled를 정합니다.'],
+        ['onPageChange','이동 함수','목표 페이지 번호를 넘깁니다. 범위 밖이나 현재 페이지는 무시하며 미저장 편집이 있으면 이동을 막습니다.'],
+      ]} />
+      <p className="site-grid-reference-notes">컴포넌트는 렌더 함수 밖에 선언해 입력 포커스를 유지하세요. 기본 도구는 한 번씩 그대로 배치하면 이름·이벤트·ref·상태와 classNames.search, selection, toolbarActions가 유지됩니다. 툴바 바깥과 도구 묶음에는 toolbar와 tools, 하단에는 footer가 그대로 적용됩니다.</p>
+      <p className="site-grid-reference-notes">결과 건수와 빈 상태는 그리드가 한 번만 알립니다. 교체한 UI에 별도 라이브 영역을 추가하지 마세요. 직접 만든 버튼의 이름·키보드 조작·비활성 표시는 앱이 지정합니다. 제어 모드에서는 변경 콜백의 값을 앱 상태에 반영하세요.</p>
+    </Section>
     <Section id="data-grid-toolbar" title="상단 도구 모음" className="site-grid-reference" description="toolbarSize로 상단 도구와 컬럼 필터의 공통 크기를, toolbarOrder로 도구의 배치와 Tab 순서를 설정합니다. 내장 도구는 표시 속성으로 설정하고, 업무 버튼은 toolbarActions 또는 selectionActions로 추가합니다. 아이콘 버튼으로 표시하는 내장 도구는 접근 가능한 이름과 툴팁을 제공합니다. 제목과 데이터가 먼저 보이도록 내장 도구는 중립색 외곽선으로 표시하고, 켜진 컬럼 필터와 밀도 토글만 Primary로 채워 눌린 상태를 구분합니다.">
       <DetailTable title="내장 도구의 역할" rows={[
         ['컬럼 필터 토글', 'showColumnFilterToggle=true이고 필터 가능한 열이 있으면 표시합니다. 초기에는 꺼져 있으며 켜면 열별 필터 행을 표시하고 조건을 적용합니다. 끄면 필터 행을 숨기고 조건을 적용하지 않으며 onFiltersChange({})로 초기화를 요청합니다.'],
@@ -421,10 +449,11 @@ const filters: DataGridFilters = {
       <CodeExample title="제어 상태와 숫자 셀 편집">{controlledExample}</CodeExample>
     </Section>
 
-    <Section id="data-grid-styles" title="스타일과 표시 사용자화" className="site-grid-reference" description="레이아웃은 지원 속성으로 지정하고, 세부 표현은 className으로 범위를 정한 CSS와 디자인 토큰을 사용합니다.">
+    <Section id="data-grid-styles" title="스타일과 표시 사용자화" className="site-grid-reference" description="레이아웃은 지원 속성으로 지정하고, 세부 표현은 className과 classNames에 앱의 클래스를 전달해 바꿉니다.">
       <DetailTable title="스타일을 지정하는 지원 API" rows={[
-        ['className', '최상위 .idsDataGrid-root에 클래스를 추가합니다. DataGridProps는 일반 div 속성을 상속하지 않으므로 style 대신 이 클래스에 CSS를 작성합니다.'],
-        ['density / defaultDensity', '기본·compact의 행 간격을 선택합니다. 현재 밀도는 최상위 .idsDataGrid-root와 내부 .idsDataGrid-table의 data-density 속성에 표시됩니다. default는 Table의 md, compact는 sm 행 간격을 사용합니다.'],
+        ['className', '그리드 바깥 요소에 클래스를 추가합니다. DataGridProps는 일반 div 속성을 상속하지 않으므로 style 대신 이 클래스에 CSS를 작성합니다.'],
+        ['classNames', '안쪽 영역에 클래스를 추가합니다. 키와 붙는 요소는 아래 표에서 확인하세요.'],
+        ['density / defaultDensity', '기본·compact의 행 간격을 선택합니다. 현재 밀도는 그리드 바깥 요소의 data-density에 표시됩니다. default는 Table의 md, compact는 sm 행 간격을 사용합니다.'],
         ['showColumnDividers / showSideBorders', '본문의 열 구분선과 그리드의 좌우 외곽선을 각각 표시합니다. 이전처럼 양옆을 닫으려면 showSideBorders만 지정합니다.'],
         ['maxHeight', '표 뷰포트의 최대 높이입니다. 툴바와 푸터는 이 높이에 포함되지 않습니다.'],
         ['fillHeight', '높이가 정해진 세로 flex 컨테이너의 남은 높이를 채웁니다.'],
@@ -433,35 +462,46 @@ const filters: DataGridFilters = {
       ]} />
       <div className="site-grid-reference-group"><h3>사용하는 CSS 토큰</h3>
         <DetailTable title="데이터그리드 CSS 토큰" rows={[
-          ['--data-grid-header-height', '헤더 높이와 필터 행의 sticky 시작 위치입니다. 기본 48px, compact 40px이며 실제 헤더 높이를 바꿀 때 이 값도 함께 맞춥니다.'],
-          ['--surface-raised / --surface', '그리드·본문·고정 셀의 배경 / 헤더·필터 행의 배경입니다.'],
-          ['--border / --border-subtle / --control-radius', '위아래 경계·좌우 외곽선·헤더 경계 / 행과 열 구분선·고정 열과 선택 도구 구분선 / 모서리 반경입니다.'],
-          ['--text / --text-secondary / --text-muted', '기본 글자 / 보조 안내와 편집 아이콘 / 숫자 필터 구분선 등의 색입니다.'],
-          ['--surface-selected / --surface-selected-hover / --surface-hover', '선택 행 / 선택 행의 hover / 선택하지 않은 행의 hover와 키보드 포커스 배경입니다. 고정 셀과 선택 셀까지 같은 배경을 적용합니다.'],
-          ['--primary / --focus / --text-danger', '활성 정렬·너비 핸들 / 키보드 포커스 / 편집 검증 오류의 색입니다.'],
-          ['--font-size-body / --line-height-body / --font-size-caption', '기본 글자 크기·줄 높이와 보조 안내·편집 오류의 글자 크기입니다. 기본 설정에서 본문은 14px입니다.'],
-          ['--space-01 ~ --space-04 / --space-08','도구 간격, 툴바·푸터·필터·선택 셀의 여백, 빈 상태 안내의 여백에 사용합니다.'],
-          ['--icon-size / --control-height', '밀도 아이콘 크기 / 편집 저장·취소 버튼의 높이입니다.'],
+          ['--ids-surface-raised / --ids-surface', '그리드·본문·고정 셀의 배경 / 헤더·필터 행의 배경입니다.'],
+          ['--ids-border / --ids-border-subtle / --ids-control-radius', '위아래 경계·좌우 외곽선·헤더 경계 / 행과 열 구분선·고정 열과 선택 도구 구분선 / 모서리 반경입니다.'],
+          ['--ids-text / --ids-text-secondary / --ids-text-muted', '기본 글자 / 보조 안내와 편집 아이콘 / 숫자 필터 구분선 등의 색입니다.'],
+          ['--ids-surface-selected / --ids-surface-selected-hover / --ids-surface-hover', '선택 행 / 선택 행의 hover / 선택하지 않은 행의 hover와 키보드 포커스 배경입니다. 고정 셀과 선택 셀까지 같은 배경을 적용합니다.'],
+          ['--ids-primary / --ids-focus / --ids-text-danger', '활성 정렬·너비 핸들 / 키보드 포커스 / 편집 검증 오류의 색입니다.'],
+          ['--ids-font-size-body / --ids-line-height-body / --ids-font-size-caption', '기본 글자 크기·줄 높이와 보조 안내·편집 오류의 글자 크기입니다. 기본 설정에서 본문은 14px입니다.'],
+          ['--ids-space-01 ~ --ids-space-04 / --ids-space-08','도구 간격, 툴바·푸터·필터·선택 셀의 여백, 빈 상태 안내의 여백에 사용합니다.'],
+          ['--ids-icon-size / --ids-control-base-height', '밀도 아이콘 크기 / 편집 저장·취소 버튼의 높이입니다.'],
         ]} />
       </div>
-      <div className="site-grid-reference-group"><h3>선택자와 상태 속성</h3>
-        <DetailTable title="데이터그리드 CSS 선택자" rows={[
-          ['.idsDataGrid-toolbar / .idsDataGrid-tools / .idsDataGrid-search', '상단 영역, 도구 묶음, 검색 입력의 컨테이너입니다.'],
-          ['.idsDataGrid-viewport / .idsDataGrid-scroll / .idsDataGrid-table', '최대 높이 적용 영역, 실제 스크롤 영역, 내부 표입니다.'],
-          ['.idsDataGrid-table tbody tr[data-selected="true"] > td', '선택 행의 일반·고정 셀 배경에 함께 적용하는 선택자입니다.'],
-          ['.idsDataGrid-default / .idsDataGrid-compact / .idsDataGrid-fillHeight / [data-virtualized]', '밀도, 부모 높이 채우기, 가상화 상태입니다. 기존 data-density 및 data-fill-height도 유지합니다.'],
-          ['.idsDataGrid-sideBorders', 'showSideBorders를 켠 최상위 요소입니다. 끄면 좌우 테두리는 투명하며 1px 폭은 남습니다.'],
-          ['.idsDataGrid-pinned / .idsDataGrid-selectCell / .idsDataGrid-filterRow', '시작 고정 셀, 선택 체크박스 셀, 필터 행입니다. 고정 위치는 그리드가 계산합니다.'],
-          ['.idsDataGrid-root[data-pinning="released"]', '표 안에 다른 열을 표시할 공간이 없어 고정을 잠시 해제한 상태입니다. 600px 이하 화면의 해제는 미디어 쿼리로 처리하므로 이 속성을 표시하지 않습니다.'],
-          ['.idsDataGrid-tools[data-size] / .idsDataGrid-filterRow[data-size]', 'toolbarSize를 적용하는 상단 도구와 컬럼 필터의 크기 범위입니다. 본문 데이터 행과 푸터는 이 범위에 포함하지 않습니다.'],
-          ['.idsDataGrid-root[data-layout="cards"] / .idsDataGrid-card', '행을 카드로 표시한 상태와 카드 하나입니다. 선택한 카드에는 data-selected를 표시합니다.'],
-          ['.idsDataGrid-cardBar / .idsDataGrid-cardFilters', '카드 위의 전체 선택·정렬 영역, 필터 버튼으로 여는 열 필터 영역입니다.'],
-          ['.idsDataGrid-truncatedValue / .idsDataGrid-fullValue', 'truncate를 켠 열에서 한 줄로 표시하는 값, 포인터나 포커스로 여는 전체 내용입니다.'],
-          ['.idsDataGrid-cellContent / .idsDataGrid-editor / .idsDataGrid-editorError', '읽기 상태의 셀 내용, 편집 입력·버튼 묶음, 편집 오류입니다.'],
-          ['.idsDataGrid-selectionActions / .idsDataGrid-state / .idsDataGrid-footer', '선택 액션 묶음, 로딩·오류·빈 상태 안내, 상태·페이지 영역입니다.'],
+      <div className="site-grid-reference-group"><h3>영역별 클래스와 상태 속성</h3>
+        <ClassNamesTable label="DataGrid classNames" rows={[
+          ['toolbar', '제목과 도구를 담은 상단 영역입니다. 툴바를 숨겨도 숨긴 필터나 내보내기 오류 등 안내가 있으면 표시합니다.', '상단을 표시할 때 1개'],
+          ['tools', '기본 툴바 도구 또는 교체한 툴바를 감싼 영역입니다.', '툴바를 숨기지 않을 때 1개'],
+          ['search', '검색 필드의 바깥 요소입니다. 검색창 너비를 여기에 지정합니다.', 'searchable이고 검색 도구를 배치하면 1개'],
+          ['selection', '선택한 행의 작업 영역입니다. 선택하기 전에 같은 자리를 비워 두는 요소에도 붙습니다.', 'selectable이고 선택 도구를 배치하면 1개'],
+          ['toolbarActions', 'toolbarActions로 전달한 내용을 감싼 영역입니다.', '내용을 전달하고 작업 도구를 배치하면 1개'],
+          ['viewport', '스크롤 영역과 스크롤바를 함께 감쌉니다. 표에 남은 높이를 배분할 때 사용합니다.', '1개'],
+          ['scroll', '표나 카드 목록이 스크롤되는 영역입니다.', '1개'],
+          ['table', 'table 요소입니다.', '표로 표시할 때 1개'],
+          ['headerCell', '열 제목 셀입니다. 선택 열과 고정 열을 포함하고 필터 행은 제외합니다.', '보이는 열마다 1개'],
+          ['row', '데이터 행입니다. 카드로 표시하면 카드에 붙습니다. 필터 행과 빈 상태 안내에는 붙지 않습니다.', '렌더링한 행마다 1개'],
+          ['cell', '데이터 행의 셀입니다. 선택 열과 고정 열을 포함하며 카드에는 붙지 않습니다.', '행의 열마다 1개'],
+          ['footer', '하단 영역입니다. footer로 바꾼 내용도 이 영역 안에 표시합니다.', '하단을 표시할 때 1개'],
+        ]} />
+        <StateTable label="DataGrid 상태 속성" rows={[
+          ['className', 'data-density="default" 또는 "compact"', '항상 현재 밀도를 표시합니다.', '생략하지 않습니다.'],
+          ['className', 'data-layout="cards"', '그리드 너비가 cardBreakpoint보다 좁아 카드로 표시할 때', '속성이 없습니다.'],
+          ['className', 'data-pinning="released"', '다른 열을 표시할 공간이 없어 열 고정을 잠시 해제했을 때', '속성이 없습니다. 600px 이하 화면에서 고정을 해제할 때도 표시하지 않습니다.'],
+          ['className', 'data-fill-height="true"', 'fillHeight를 켰을 때', '속성이 없습니다.'],
+          ['className', 'data-virtualized="true"', 'virtualized를 켰을 때', '속성이 없습니다.'],
+          ['row', 'data-selected="true"', '행을 선택했을 때. 일반 셀과 고정 셀은 이 행의 상태를 따릅니다.', '속성이 없습니다.'],
+          ['row', 'data-row-selectable="true"', '행을 눌러 선택할 수 있을 때', '속성이 없습니다.'],
+          ['headerCell', 'aria-sort="ascending", "descending" 또는 "none"', '정렬할 수 있는 열에 표시합니다. 여러 열로 정렬하면 첫 번째 기준에만 방향을 표시합니다.', '정렬할 수 없는 열과 두 번째 이후의 정렬 기준에는 속성이 없습니다.'],
+          ['headerCell, cell', 'data-pinned="start"', '열의 pinned가 start일 때', '속성이 없습니다. 선택 열에도 표시하지 않습니다.'],
+          ['selection', 'aria-hidden="true"', '선택한 행이 없어 자리만 비워 둘 때', '속성이 없습니다.'],
+          ['scroll', 'aria-busy="true"', 'loading일 때', 'false입니다.'],
         ]} />
       </div>
-      <CodeExample title="className으로 한 그리드에만 적용하기">{stylingExample}</CodeExample>
+      <CodeExample title="한 그리드의 검색창과 선택한 행 바꾸기">{stylingExample}</CodeExample>
     </Section>
 
     <Section id="data-grid-behavior" title="동작 기준과 파일 내보내기 API" className="site-grid-reference" description="데이터 처리 범위, 선택·편집·가상화의 차이와 CSV·Excel 저장 방식을 확인하세요.">

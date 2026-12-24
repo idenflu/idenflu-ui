@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { ButtonLink, Card, CardTitle, CardDescription, Grid, Icon, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@idenflu/idf-ui-react';
+import { ButtonLink, Card, CardTitle, CardDescription, Grid, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@idenflu/idf-ui-react';
+import { GridIcon, ListIcon, CalendarIcon, CheckIcon } from '@idenflu/idf-ui-react/icons';
 import { Section } from '../../../components/Section';
 import { LayoutReuseCandidates } from './reuse-candidates';
 import { LayoutComparison, LayoutVariants } from './layout-variants';
@@ -19,9 +20,9 @@ export function LayoutPattern() {
     <LayoutVariants />
     <Section id="layout-equipment-examples" title="설비 관리 예시" description="카드로 설비를 탐색하고, 단계별로 등록하고, 캘린더에서 점검 일정을 관리합니다. 아래 링크로 실제 업무 화면을 열어보세요.">
       <Grid container columns={{xs:1,md:2,xl:3}} gap={24}>
-        <Card className="layout-pattern-example"><Icon name="grid"/><CardTitle>카드형 설비 목록</CardTitle><CardDescription>컨베이어의 상태·위치·유닛 수를 비교하고 검색·상태 필터로 대상을 찾습니다. 상세 Drawer에서 기본 정보와 하위 유닛을 확인합니다.</CardDescription><ButtonLink variant="outline" href="?layout=sidebar#/equipment/conveyors" target="_blank" rel="noopener noreferrer" aria-label="카드형 목록 열기, 컨베이어 설비 샘플 (새 탭)">카드형 목록 열기 <span aria-hidden="true">↗</span></ButtonLink></Card>
-        <Card className="layout-pattern-example"><Icon name="list"/><CardTitle>단계형 설비 등록</CardTitle><CardDescription>기본 정보 → 하위 유닛 → 최종 검토의 순서로 등록합니다. 이전 단계의 값을 유지하며 유닛을 추가·삭제하고 등록 결과를 목록에서 확인합니다.</CardDescription><ButtonLink variant="outline" href="?layout=sidebar#/equipment/conveyors/new" target="_blank" rel="noopener noreferrer" aria-label="단계형 등록 열기, 컨베이어 설비 샘플 (새 탭)">단계형 등록 열기 <span aria-hidden="true">↗</span></ButtonLink></Card>
-        <Card className="layout-pattern-example"><Icon name="calendar"/><CardTitle>점검 일정 캘린더</CardTitle><CardDescription>월·주별 일정과 선택한 날짜의 점검을 확인합니다. 설비·상태 필터, 일정 등록·변경, 완료 결과 기록과 설비 상세 연결을 사용해보세요.</CardDescription><ButtonLink variant="outline" href="?layout=sidebar#/equipment/inspections" target="_blank" rel="noopener noreferrer" aria-label="점검 캘린더 열기, 점검 일정 샘플 (새 탭)">점검 캘린더 열기 <span aria-hidden="true">↗</span></ButtonLink></Card>
+        <Card className="layout-pattern-example"><GridIcon /><CardTitle>카드형 설비 목록</CardTitle><CardDescription>컨베이어의 상태·위치·유닛 수를 비교하고 검색·상태 필터로 대상을 찾습니다. 상세 Drawer에서 기본 정보와 하위 유닛을 확인합니다.</CardDescription><ButtonLink variant="outline" href="?layout=sidebar#/equipment/conveyors" target="_blank" rel="noopener noreferrer" aria-label="카드형 목록 열기, 컨베이어 설비 샘플 (새 탭)">카드형 목록 열기 <span aria-hidden="true">↗</span></ButtonLink></Card>
+        <Card className="layout-pattern-example"><ListIcon /><CardTitle>단계형 설비 등록</CardTitle><CardDescription>기본 정보 → 하위 유닛 → 최종 검토의 순서로 등록합니다. 이전 단계의 값을 유지하며 유닛을 추가·삭제하고 등록 결과를 목록에서 확인합니다.</CardDescription><ButtonLink variant="outline" href="?layout=sidebar#/equipment/conveyors/new" target="_blank" rel="noopener noreferrer" aria-label="단계형 등록 열기, 컨베이어 설비 샘플 (새 탭)">단계형 등록 열기 <span aria-hidden="true">↗</span></ButtonLink></Card>
+        <Card className="layout-pattern-example"><CalendarIcon /><CardTitle>점검 일정 캘린더</CardTitle><CardDescription>월·주별 일정과 선택한 날짜의 점검을 확인합니다. 설비·상태 필터, 일정 등록·변경, 완료 결과 기록과 설비 상세 연결을 사용해보세요.</CardDescription><ButtonLink variant="outline" href="?layout=sidebar#/equipment/inspections" target="_blank" rel="noopener noreferrer" aria-label="점검 캘린더 열기, 점검 일정 샘플 (새 탭)">점검 캘린더 열기 <span aria-hidden="true">↗</span></ButtonLink></Card>
       </Grid>
     </Section>
     <Section title="샘플에서 확인할 동작" description="기존 컴포넌트를 조합한 프로젝트·설비 관리 화면에서 레이아웃을 살펴보세요.">
@@ -29,7 +30,7 @@ export function LayoutPattern() {
         ['트리 탐색과 동적 탭','하위 메뉴를 선택하면 탭이 열립니다. 이미 열린 화면은 해당 탭으로 이동하며 메뉴의 선택 표시도 함께 바뀝니다.'],
         ['여러 업무 이어가기','목록의 검색 조건과 설정 입력값은 탭을 전환해도 유지됩니다. 프로젝트 상세에서 바꾼 상태는 목록에도 반영됩니다.'],
         ['실제 업무 흐름','프로젝트 생성·수정·선택 삭제·멤버 초대·빠른 검색·알림을 사용해보세요. 공통 Tree, Tabs, DataGrid, Dialog 등을 조합했습니다.'],
-      ].map(([title,description])=><div key={title}><Icon name="check" /><h3>{title}</h3><p>{description}</p></div>)}</div>
+      ].map(([title,description])=><div key={title}><CheckIcon /><h3>{title}</h3><p>{description}</p></div>)}</div>
     </Section>
     <Section title="반응형 구성" description="탐색과 주요 작업을 화면 크기에 맞춰 유지합니다.">
       <TableContainer label="레이아웃 반응형 구성"><Table><TableHeader><TableRow><TableHeaderCell scope="col">화면</TableHeaderCell><TableHeaderCell scope="col">구성</TableHeaderCell></TableRow></TableHeader><TableBody><TableRow><TableHeaderCell scope="row">넓은 화면</TableHeaderCell><TableCell>사이드바와 탑바를 고정하고 활성 콘텐츠 영역 안에서 스크롤합니다.</TableCell></TableRow><TableRow><TableHeaderCell scope="row">데이터그리드 화면</TableHeaderCell><TableCell>제목과 필터 아래 남은 높이를 그리드가 채웁니다. 검색 도구와 페이지 영역은 유지하고 행 목록만 그리드 내부에서 세로 스크롤합니다.</TableCell></TableRow><TableRow><TableHeaderCell scope="row">900px 이하</TableHeaderCell><TableCell>메뉴 버튼으로 Drawer를 엽니다. 메뉴를 고르면 닫히고 해당 콘텐츠 탭이 활성화됩니다.</TableCell></TableRow><TableRow><TableHeaderCell scope="row">900px 이하의 나머지 4종</TableHeaderCell><TableCell>상단·레일·전체 메뉴를 숨기고 사이드바형과 같은 Drawer로 이동합니다. 현재 위치는 화면 제목과 Drawer의 선택 표시로 확인합니다.</TableCell></TableRow><TableRow><TableHeaderCell scope="row">작은 화면의 탭과 표</TableHeaderCell><TableCell>각 영역 안에서 가로 스크롤하며, 활성 탭은 보이는 위치로 이동합니다.</TableCell></TableRow></TableBody></Table></TableContainer>

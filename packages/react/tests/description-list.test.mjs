@@ -53,6 +53,6 @@ test('the text read for an empty value follows the locale', () => {
 });
 
 test('columns below one or not a number fall back to one column', () => {
-  const columns = value => render(h(DescriptionList, { columns:value })).style.getPropertyValue('--_description-list-columns');
+  const columns = value => render(h(DescriptionList, { columns:value })).style.getPropertyValue('--_ids-description-list-columns');
   assert.deepEqual([undefined, 3, 2.9, 0, -1, NaN].map(columns), ['1', '3', '2', '1', '1', '1']);
 });

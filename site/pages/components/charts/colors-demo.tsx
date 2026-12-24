@@ -72,10 +72,10 @@ const series = channels.map(({ key, label }) => ({ key, label }));
 export function ChartColorsDemo() {
   const theme = "테마마다 다른 네 가지 색", shared = "두 색만 지정하고 목록의 기호와 맞춤";
   return (
-    <Box display="grid" gap="var(--space-04)" minWidth={0}>
+    <Box display="grid" gap="var(--ids-space-04)" minWidth={0}>
       <Grid container columns={{ xs: 1, md: 2 }} gap="space-04">
         <Card data-chart-colors="theme">
-          <Box display="grid" gap="var(--space-03)" minWidth={0}>
+          <Box display="grid" gap="var(--ids-space-03)" minWidth={0}>
             <Caption>{theme}</Caption>
             <LineChart
               label={theme}
@@ -89,7 +89,7 @@ export function ChartColorsDemo() {
           </Box>
         </Card>
         <Card data-chart-colors="list">
-          <Box display="grid" gap="var(--space-03)" minWidth={0}>
+          <Box display="grid" gap="var(--ids-space-03)" minWidth={0}>
             <Caption>{shared}</Caption>
             <ProportionBar
               label={shared}
@@ -97,7 +97,7 @@ export function ChartColorsDemo() {
               formatValue={count}
               colors={two}
             />
-            <Box as="ul" display="grid" gap="var(--space-02)" margin={0} padding={0} style={{ listStyle: "none" }}>
+            <Box as="ul" display="grid" gap="var(--ids-space-02)" margin={0} padding={0} style={{ listStyle: "none" }}>
               {report.channels.map((channel, index) => (
                 <li key={channel.key}>
                   <ChartMarker marker={channel.marker} color={two[index]} /> {channel.label} {count(channel.total)}

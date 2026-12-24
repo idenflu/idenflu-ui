@@ -16,6 +16,24 @@ import {
   Checkbox,
   Radio,
   Switch,
+  CommandPalette,
+  DataGrid,
+  DropdownMenu,
+  DropdownMenuItem,
+  FilterBar,
+  Popover,
+  Segmented,
+  Tabs,
+  Tree,
+  type CommandPaletteClassNames,
+  type DataGridClassNames,
+  type DropdownMenuClassNames,
+  type FilterBarClassNames,
+  type PickerClassNames,
+  type PopoverClassNames,
+  type SegmentedClassNames,
+  type TabsClassNames,
+  type TreeClassNames,
   type FieldClassNames,
   type TextFieldClassNames,
   type SelectClassNames,
@@ -55,11 +73,48 @@ const fieldClasses: FieldClassNames = { label: 'label', input: 'input', helperTe
 // Shared key sets can be declared once and reused.
 const textFieldClasses: TextFieldClassNames = fieldClasses;
 const selectClasses: SelectClassNames = { trigger: 'trigger' };
-const selectionClasses: SelectionClassNames = { label: 'label' };
+const selectionClasses: SelectionClassNames = { label: 'label', control: 'control' };
 <TextField label="이름" classNames={textFieldClasses} />;
 <Select label="팀" options={options} classNames={selectClasses} />;
 <Checkbox label="동의" classNames={selectionClasses} />;
 
+const picker: PickerClassNames = { ...fieldClasses, popup: 'calendar' };
+<DatePicker label="날짜" classNames={picker} />;
+<DateRangePicker label="기간" classNames={{ popup: 'calendar' }} />;
+<DateTimePicker label="일시" classNames={{ popup: 'calendar' }} />;
+<DateTimeRangePicker label="일시 범위" classNames={{ popup: 'calendar' }} />;
+<TimePicker label="시간" classNames={{ popup: 'time' }} />;
+const grid: DataGridClassNames = {
+  toolbar: 'toolbar', tools: 'tools', search: 'search', selection: 'selection',
+  toolbarActions: 'actions', viewport: 'viewport', scroll: 'scroll', table: 'table', headerCell: 'header',
+  row: 'row', cell: 'cell', footer: 'footer',
+};
+<DataGrid label="업무" rows={['a']} getRowId={row => row} columns={[]} classNames={grid} />;
+const tabs: TabsClassNames = { list: 'list', tab: 'tab', panel: 'panel', closeButton: 'close', scrollButton: 'scroll' };
+<Tabs label="업무" items={[]} classNames={tabs} showScrollButtons={false} showAllTabsButton />;
+const tree: TreeClassNames = {
+  branch: 'branch', summary: 'summary', label: 'label', children: 'children', item: 'item',
+  categoryGroup: 'category', categoryLabel: 'title',
+};
+<Tree label="메뉴" items={[]} classNames={tree} />;
+const segmented: SegmentedClassNames = { item: 'item' };
+<Segmented label="팀" options={options} classNames={segmented} />;
+const bar: FilterBarClassNames = { fields: 'fields', actions: 'actions' };
+<FilterBar label="검색" classNames={bar} />;
+const palette: CommandPaletteClassNames = { option: 'option', description: 'description' };
+<CommandPalette label="명령" items={[]} onSelect={() => {}} classNames={palette} />;
+const popover: PopoverClassNames = { popup: 'popup' };
+<Popover trigger={<button>더 보기</button>} classNames={popover}>내용</Popover>;
+const menu: DropdownMenuClassNames = { popup: 'popup' };
+<DropdownMenu trigger={<button>메뉴</button>} classNames={menu}>
+  <DropdownMenuItem className="action" value="edit">편집</DropdownMenuItem>
+</DropdownMenu>;
+// @ts-expect-error DataGrid takes the outer class through className.
+const gridRoot: DataGridClassNames = { root: 'x' };
+// @ts-expect-error Tabs does not expose the moving indicator.
+<Tabs label="탭" items={[]} classNames={{ indicator: 'x' }} />;
+// @ts-expect-error Segmented uses aria-pressed on the item for selection.
+<Segmented label="팀" options={options} classNames={{ selected: 'x' }} />;
 // @ts-expect-error className is on the outer field; containerClassName is gone.
 <TextField label="이름" containerClassName="app-field" />;
 // @ts-expect-error TextArea has no containerClassName either.
@@ -82,8 +137,8 @@ const selectionClasses: SelectionClassNames = { label: 'label' };
 <SearchSelect label="팀 검색" options={options} classNames={{ group: 'x' }} />;
 // @ts-expect-error MultiSelect shares the Select keys; tags are not a supported slot.
 <MultiSelect label="참여 팀" options={options} classNames={{ tag: 'x' }} />;
-// @ts-expect-error DatePicker shares the field keys; the calendar is not a slot.
-<DatePicker label="날짜" classNames={{ popup: 'x' }} />;
+// @ts-expect-error DatePicker only exposes the popup around the calendar.
+<DatePicker label="날짜" classNames={{ calendar: 'x' }} />;
 // @ts-expect-error Checkbox has a description, not helperText.
 <Checkbox label="동의" classNames={{ helperText: 'x' }} />;
 // @ts-expect-error classNames values are class strings.

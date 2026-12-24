@@ -1,11 +1,11 @@
 /*
- * Public hooks (--chip-background, --chip-border, --chip-border-hover,
- * --chip-text, --chip-pressed-background, --chip-padding-inline and
- * --chip-font-size) are only read, so a value on the chip or on an ancestor
+ * Public hooks (--ids-chip-background, --ids-chip-border, --ids-chip-border-hover,
+ * --ids-chip-text, --ids-chip-pressed-background, --ids-chip-padding-inline and
+ * --ids-chip-font-size) are only read, so a value on the chip or on an ancestor
  * area replaces the default.
  *
  * Size. Each chip resolves a step (sm -1, md 0, lg 1) from its own data-size,
- * else the nearest ancestor's data-size, else md. Selectable and closable
+ * else the closest control's step, else md. Selectable and closable
  * chips always carry data-size; a read-only chip without size inherits.
  *
  *        min-height  padding  font
@@ -14,37 +14,33 @@
  *   lg   28px        10px     13px
  */
 .idsChip-root {
-  --_chip-step: 0;
-  --_chip-min-height: calc(24px + 4px * var(--_chip-step));
-  --_chip-padding-inline: calc(var(--chip-padding-inline, var(--space-02, 8px)) + 2px * var(--_chip-step));
-  --_chip-font-size: calc(
-    var(--chip-font-size, calc(var(--font-size-body, 0.875rem) - 1px)) + 1px * min(var(--_chip-step), 0)
+  --_ids-chip-step: var(--_ids-control-step, 0);
+  --_ids-chip-min-height: calc(24px + 4px * var(--_ids-chip-step));
+  --_ids-chip-padding-inline: calc(var(--ids-chip-padding-inline, var(--ids-space-02, 8px)) + 2px * var(--_ids-chip-step));
+  --_ids-chip-font-size: calc(
+    var(--ids-chip-font-size, calc(var(--ids-font-size-body, 0.875rem) - 1px)) + 1px * min(var(--_ids-chip-step), 0)
   );
 
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-02, 8px);
+  gap: var(--ids-space-02, 8px);
   max-width: 100%;
-  min-height: var(--_chip-min-height);
+  min-height: var(--_ids-chip-min-height);
   padding-block: 0;
-  padding-inline: var(--_chip-padding-inline);
+  padding-inline: var(--_ids-chip-padding-inline);
   border: 0;
-  border-radius: var(--control-radius);
-  background: var(--_chip-background);
-  box-shadow: inset 0 0 0 1px var(--_chip-border);
-  color: var(--_chip-text);
-  font-size: var(--_chip-font-size);
-  line-height: min(1.25em, calc(var(--_chip-min-height) - 2px));
-
-  & .idsIcon {
-    flex: none;
-  }
+  border-radius: var(--ids-control-radius);
+  background: var(--_ids-chip-background);
+  box-shadow: inset 0 0 0 1px var(--_ids-chip-border);
+  color: var(--_ids-chip-text);
+  font-size: var(--_ids-chip-font-size);
+  line-height: min(1.25em, calc(var(--_ids-chip-min-height) - 2px));
 
   /* A read-only chip sizes its icons like the status Badge it replaces. */
-  &:where(span:not(.idsChip-closable)) .idsIcon:is(.idsIcon-root, [data-icon-size="auto"]) {
-    width: calc(14px + 2px * var(--_chip-step));
-    height: calc(14px + 2px * var(--_chip-step));
+  &:where(span:not(.idsChip-closable)) :where(.idsIcon-root[data-icon-size="auto"]) {
+    width: calc(14px + 2px * var(--_ids-chip-step));
+    height: calc(14px + 2px * var(--_ids-chip-step));
   }
 
   /* Only a chip that acts is a button. A read-only chip shows no pointer or hover. */
@@ -53,41 +49,38 @@
   }
 
   &:focus-visible {
-    box-shadow: inset 0 0 0 2px var(--focus);
+    box-shadow: inset 0 0 0 var(--_ids-focus-width) var(--ids-focus);
     outline: none;
 
     /* 고대비 모드 */
     @media (forced-colors: active) {
-      outline: 2px solid Highlight;
+      outline: var(--_ids-focus-width) solid Highlight;
       outline-offset: 2px;
     }
   }
 
-  &:where(button):hover:enabled:not([aria-pressed="true"]) {
-    --_chip-border: var(--_chip-border-hover);
-  }
-
   &[aria-pressed="true"] {
-    --_chip-border: var(--_chip-pressed-background);
-    --_chip-background: var(--_chip-pressed-background);
-    --_chip-text: var(--text-on-color);
+    background: var(--_ids-chip-background);
+    color: var(--_ids-chip-text);
+    --_ids-chip-border: var(--_ids-chip-pressed-background);
+    --_ids-chip-background: var(--_ids-chip-pressed-background);
+    --_ids-chip-text: var(--_ids-chip-on-fill, var(--ids-text-on-color));
 
-    &:is(.idsChip-neutral) {
-      --_chip-border: var(--primary);
-      --_chip-text: var(--primary);
+    &:where(.idsChip-neutral) {
+      --_ids-chip-text: var(--ids-primary);
     }
 
     /*
      * 채움이 포커스 색과 같아도 캔버스 선으로 링과 채움을 구분합니다.
      * 아래 고대비 규칙이 같은 우선순위로 뒤에 있어 box-shadow: none을 유지합니다.
      */
-    &:focus-visible {
-      box-shadow: inset 0 0 0 2px var(--focus), inset 0 0 0 3px var(--canvas);
+    &:where(:focus-visible) {
+      box-shadow: inset 0 0 0 var(--_ids-focus-width) var(--ids-focus), inset 0 0 0 calc(var(--_ids-focus-width) + 1px) var(--ids-canvas);
     }
 
     /* 고대비 모드: 시스템 색이 배경을 덮어도 선택 상태를 구분합니다. */
     @media (forced-colors: active) {
-      &:enabled {
+      &:where(:enabled) {
         forced-color-adjust: none;
         background: Highlight;
         box-shadow: none;
@@ -98,10 +91,14 @@
 
   &:disabled,
   &[aria-disabled="true"] {
-    --_chip-background: var(--surface-disabled);
-    --_chip-border: var(--border-disabled);
-    color: var(--text-disabled);
-    cursor: not-allowed;
+    --_ids-chip-background: var(--ids-surface-disabled);
+    --_ids-chip-border: var(--ids-border-disabled);
+    color: var(--ids-text-disabled);
+    cursor: var(--_ids-disabled-cursor);
+  }
+
+  &[aria-pressed="true"]:where(.idsChip-neutral) {
+    --_ids-chip-border: var(--ids-primary);
   }
 }
 
@@ -113,8 +110,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  block-size: max(16px, calc(var(--_chip-min-height) - 4px));
-  inline-size: max(16px, calc(var(--_chip-min-height) - 4px));
+  block-size: max(16px, calc(var(--_ids-chip-min-height) - 4px));
+  inline-size: max(16px, calc(var(--_ids-chip-min-height) - 4px));
   padding: 0;
   border: 0;
   border-radius: 999px;
@@ -125,15 +122,15 @@
   cursor: pointer;
 
   &:focus-visible {
-    outline: 1px solid var(--focus);
+    outline: calc(var(--_ids-focus-width) / 2) solid var(--ids-focus);
     outline-offset: -2px;
   }
 
   &:disabled {
-    cursor: not-allowed;
+    cursor: var(--_ids-disabled-cursor);
   }
 
-  &:hover:enabled {
+  &:where(:hover:enabled) {
     background-color: color-mix(in srgb, currentColor 18%, transparent);
   }
 
@@ -147,8 +144,8 @@
     &::before {
       content: "";
       position: absolute;
-      inset-block: calc((100% - var(--_chip-min-height)) / 2);
-      inset-inline: calc((100% - max(24px, var(--_chip-min-height))) / 2);
+      inset-block: calc((100% - var(--_ids-chip-min-height)) / 2);
+      inset-inline: calc((100% - max(24px, var(--_ids-chip-min-height))) / 2);
     }
   }
 }
@@ -161,72 +158,37 @@
   border-radius: 999px;
 }
 
-/*
- * Inherited size. Browsers without @scope apply these in source order when
- * ancestors with different sizes are nested.
- */
-:where([data-size="sm"]) .idsChip-root:where(:not([data-size])) {
-  --_chip-step: -1;
-}
-
-:where([data-size="md"]) .idsChip-root:where(:not([data-size])) {
-  --_chip-step: 0;
-}
-
-:where([data-size="lg"]) .idsChip-root:where(:not([data-size])) {
-  --_chip-step: 1;
-}
-
-/* Scope proximity lets the nearest ancestor win over the rules above. */
-@scope ([data-size="sm"]) {
-  .idsChip-root:where(:not([data-size])) {
-    --_chip-step: -1;
-  }
-}
-
-@scope ([data-size="md"]) {
-  .idsChip-root:where(:not([data-size])) {
-    --_chip-step: 0;
-  }
-}
-
-@scope ([data-size="lg"]) {
-  .idsChip-root:where(:not([data-size])) {
-    --_chip-step: 1;
-  }
-}
-
 /* The chip's own size. */
 .idsChip-root:where([data-size="sm"]) {
-  --_chip-step: -1;
+  --_ids-chip-step: -1;
 }
 
 .idsChip-root:where([data-size="md"]) {
-  --_chip-step: 0;
+  --_ids-chip-step: 0;
 }
 
 .idsChip-root:where([data-size="lg"]) {
-  --_chip-step: 1;
+  --_ids-chip-step: 1;
 }
 
 /*
  * Color. Each color sets the bordered default that selectable and closable
  * chips keep without a variant, plus the steps the variants below read:
- * --_chip-soft (tint), --_chip-line (outline border) and --_chip-fill (solid).
+ * --_ids-chip-soft (tint), --_ids-chip-line (outline border) and --_ids-chip-fill (solid).
  */
 
 .idsChip-neutral {
-  --_chip-border: var(--chip-border, var(--border));
-  --_chip-border-hover: var(--chip-border-hover, var(--border-hover));
-  --_chip-background: var(--chip-background, transparent);
-  --_chip-text: var(--chip-text, var(--text));
-  --_chip-pressed-background: var(
-    --chip-pressed-background,
-    var(--primary-lightest)
+  --_ids-chip-border: var(--ids-chip-border, var(--ids-border));
+  --_ids-chip-border-hover: var(--ids-chip-border-hover, var(--ids-border-hover));
+  --_ids-chip-background: var(--ids-chip-background, transparent);
+  --_ids-chip-text: var(--ids-chip-text, var(--ids-text));
+  --_ids-chip-pressed-background: var(
+    --ids-chip-pressed-background,
+    var(--ids-primary-lightest)
   );
-  --_chip-soft: var(--surface-hover);
-  --_chip-line: var(--border);
-  --_chip-fill: var(--surface-inverse);
+  --_ids-chip-soft: var(--ids-surface-hover);
+  --_ids-chip-line: var(--ids-border);
+  --_ids-chip-fill: var(--ids-surface-inverse);
 }
 
 /*
@@ -234,72 +196,77 @@
  * status steps when an app changes its brand. Primary is explicit brand emphasis.
  */
 .idsChip-info {
-  --_chip-border: var(--chip-border, var(--info-lighter));
-  --_chip-border-hover: var(--chip-border-hover, var(--info));
-  --_chip-background: var(--chip-background, var(--info-lightest));
-  --_chip-text: var(--chip-text, var(--info));
-  --_chip-pressed-background: var(--chip-pressed-background, var(--info));
-  --_chip-soft: var(--info-lightest);
-  --_chip-line: var(--info-light);
-  --_chip-fill: var(--info);
+  --_ids-chip-on-fill: var(--ids-info-fill-text, var(--ids-text-on-color));
+  --_ids-chip-border: var(--ids-chip-border, var(--ids-info-lighter));
+  --_ids-chip-border-hover: var(--ids-chip-border-hover, var(--ids-info));
+  --_ids-chip-background: var(--ids-chip-background, var(--ids-info-tint, var(--ids-info-lightest)));
+  --_ids-chip-text: var(--ids-chip-text, var(--ids-info-tint-text, var(--ids-info)));
+  --_ids-chip-pressed-background: var(--ids-chip-pressed-background, var(--ids-info));
+  --_ids-chip-soft: var(--ids-info-tint, var(--ids-info-lightest));
+  --_ids-chip-line: var(--ids-info-light);
+  --_ids-chip-fill: var(--ids-info);
 }
 
 .idsChip-primary {
-  --_chip-border: var(--chip-border, var(--primary-lighter));
-  --_chip-border-hover: var(--chip-border-hover, var(--primary));
-  --_chip-background: var(--chip-background, var(--primary-lightest));
-  --_chip-text: var(--chip-text, var(--primary));
-  --_chip-pressed-background: var(--chip-pressed-background, var(--primary));
-  --_chip-soft: var(--primary-lightest);
-  --_chip-line: var(--primary-light);
-  --_chip-fill: var(--primary);
+  --_ids-chip-on-fill: var(--ids-primary-fill-text, var(--ids-text-on-color));
+  --_ids-chip-border: var(--ids-chip-border, var(--ids-primary-lighter));
+  --_ids-chip-border-hover: var(--ids-chip-border-hover, var(--ids-primary));
+  --_ids-chip-background: var(--ids-chip-background, var(--ids-primary-tint, var(--ids-primary-lightest)));
+  --_ids-chip-text: var(--ids-chip-text, var(--ids-primary-tint-text, var(--ids-primary)));
+  --_ids-chip-pressed-background: var(--ids-chip-pressed-background, var(--ids-primary));
+  --_ids-chip-soft: var(--ids-primary-tint, var(--ids-primary-lightest));
+  --_ids-chip-line: var(--ids-primary-light);
+  --_ids-chip-fill: var(--ids-primary);
 }
 
 .idsChip-secondary {
-  --_chip-border: var(--chip-border, var(--border-strong));
-  --_chip-border-hover: var(--chip-border-hover, var(--secondary-darkest));
-  --_chip-background: var(--chip-background, var(--secondary));
-  --_chip-text: var(--chip-text, var(--text));
-  --_chip-pressed-background: var(
-    --chip-pressed-background,
-    var(--secondary-darkest)
+  --_ids-chip-border: var(--ids-chip-border, var(--ids-border-strong));
+  --_ids-chip-border-hover: var(--ids-chip-border-hover, var(--ids-secondary-darkest));
+  --_ids-chip-background: var(--ids-chip-background, var(--ids-secondary));
+  --_ids-chip-text: var(--ids-chip-text, var(--ids-text));
+  --_ids-chip-pressed-background: var(
+    --ids-chip-pressed-background,
+    var(--ids-secondary-darkest)
   );
-  --_chip-soft: var(--secondary);
-  --_chip-line: var(--border-strong);
-  --_chip-fill: var(--secondary-darkest);
+  --_ids-chip-soft: var(--ids-secondary);
+  --_ids-chip-line: var(--ids-border-strong);
+  --_ids-chip-fill: var(--ids-secondary-darkest);
 }
 
 .idsChip-success {
-  --_chip-border: var(--chip-border, var(--success-lighter));
-  --_chip-border-hover: var(--chip-border-hover, var(--success));
-  --_chip-background: var(--chip-background, var(--success-lightest));
-  --_chip-text: var(--chip-text, var(--success));
-  --_chip-pressed-background: var(--chip-pressed-background, var(--success));
-  --_chip-soft: var(--success-lightest);
-  --_chip-line: var(--success-light);
-  --_chip-fill: var(--success);
+  --_ids-chip-on-fill: var(--ids-success-fill-text, var(--ids-text-on-color));
+  --_ids-chip-border: var(--ids-chip-border, var(--ids-success-lighter));
+  --_ids-chip-border-hover: var(--ids-chip-border-hover, var(--ids-success));
+  --_ids-chip-background: var(--ids-chip-background, var(--ids-success-lightest));
+  --_ids-chip-text: var(--ids-chip-text, var(--ids-success));
+  --_ids-chip-pressed-background: var(--ids-chip-pressed-background, var(--ids-success));
+  --_ids-chip-soft: var(--ids-success-lightest);
+  --_ids-chip-line: var(--ids-success-light);
+  --_ids-chip-fill: var(--ids-success);
 }
 
 .idsChip-warning {
-  --_chip-border: var(--chip-border, var(--warning-lighter));
-  --_chip-border-hover: var(--chip-border-hover, var(--warning));
-  --_chip-background: var(--chip-background, var(--warning-lightest));
-  --_chip-text: var(--chip-text, var(--warning));
-  --_chip-pressed-background: var(--chip-pressed-background, var(--warning));
-  --_chip-soft: var(--warning-lightest);
-  --_chip-line: var(--warning-light);
-  --_chip-fill: var(--warning);
+  --_ids-chip-on-fill: var(--ids-warning-fill-text, var(--ids-text-on-color));
+  --_ids-chip-border: var(--ids-chip-border, var(--ids-warning-lighter));
+  --_ids-chip-border-hover: var(--ids-chip-border-hover, var(--ids-warning));
+  --_ids-chip-background: var(--ids-chip-background, var(--ids-warning-lightest));
+  --_ids-chip-text: var(--ids-chip-text, var(--ids-warning));
+  --_ids-chip-pressed-background: var(--ids-chip-pressed-background, var(--ids-warning));
+  --_ids-chip-soft: var(--ids-warning-lightest);
+  --_ids-chip-line: var(--ids-warning-light);
+  --_ids-chip-fill: var(--ids-warning);
 }
 
 .idsChip-danger {
-  --_chip-border: var(--chip-border, var(--danger-lighter));
-  --_chip-border-hover: var(--chip-border-hover, var(--danger));
-  --_chip-background: var(--chip-background, var(--danger-lightest));
-  --_chip-text: var(--chip-text, var(--danger));
-  --_chip-pressed-background: var(--chip-pressed-background, var(--danger));
-  --_chip-soft: var(--danger-lightest);
-  --_chip-line: var(--danger-light);
-  --_chip-fill: var(--danger);
+  --_ids-chip-on-fill: var(--ids-danger-fill-text, var(--ids-text-on-color));
+  --_ids-chip-border: var(--ids-chip-border, var(--ids-danger-lighter));
+  --_ids-chip-border-hover: var(--ids-chip-border-hover, var(--ids-danger));
+  --_ids-chip-background: var(--ids-chip-background, var(--ids-danger-tint, var(--ids-danger-lightest)));
+  --_ids-chip-text: var(--ids-chip-text, var(--ids-danger-tint-text, var(--ids-danger)));
+  --_ids-chip-pressed-background: var(--ids-chip-pressed-background, var(--ids-danger));
+  --_ids-chip-soft: var(--ids-danger-tint, var(--ids-danger-lightest));
+  --_ids-chip-line: var(--ids-danger-light);
+  --_ids-chip-fill: var(--ids-danger);
 }
 
 /*
@@ -309,26 +276,36 @@
  */
 
 .idsChip-soft {
-  --_chip-background: var(--chip-background, var(--_chip-soft));
-  --_chip-border: var(--chip-border, transparent);
+  --_ids-chip-background: var(--ids-chip-background, var(--_ids-chip-soft));
+  --_ids-chip-border: var(--ids-chip-border, transparent);
 }
 
 .idsChip-outline {
-  --_chip-background: var(--chip-background, transparent);
-  --_chip-border: var(--chip-border, var(--_chip-line));
+  --_ids-chip-background: var(--ids-chip-background, transparent);
+  --_ids-chip-border: var(--ids-chip-border, var(--_ids-chip-line));
 }
 
 .idsChip-fill {
-  --_chip-background: var(--chip-background, var(--_chip-fill));
-  --_chip-border: var(--chip-border, transparent);
-  --_chip-text: var(--chip-text, var(--text-on-color));
+  --_ids-chip-background: var(--ids-chip-background, var(--_ids-chip-fill));
+  --_ids-chip-border: var(--ids-chip-border, transparent);
+  --_ids-chip-text: var(--ids-chip-text, var(--_ids-chip-on-fill, var(--ids-text-on-color)));
   /* Hover keeps the fill, so the text contrast holds, and draws the edge in the text colour. */
-  --_chip-border-hover: var(--chip-border-hover, var(--_chip-text));
+  --_ids-chip-border-hover: var(--ids-chip-border-hover, var(--_ids-chip-text));
 
   /* The focus colour can equal the fill, so the remove button rings in the text colour. */
-  & .idsChip-remove:focus-visible {
+  :where(&) .idsChip-remove:focus-visible {
     outline-color: currentColor;
   }
+}
+
+/*
+ * The inset focus ring disappears on a fill of the same colour and would be
+ * mistaken for the selected ring, so a fill chip draws its focus ring outside.
+ */
+.idsChip-fill:focus-visible {
+  outline: var(--_ids-focus-width) solid var(--ids-focus);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 /*
@@ -337,26 +314,12 @@
  * A disabled chip is left out, so it keeps the disabled background and text
  * above whether or not it is selected.
  */
-.idsChip-root.idsChip-fill[aria-pressed="true"]:where(:not(:disabled, [aria-disabled="true"])) {
-  --_chip-background: var(--chip-pressed-background, var(--_chip-fill));
-  --_chip-border: var(--_chip-background);
-  --_chip-text: var(--chip-text, var(--text-on-color));
+.idsChip-fill[aria-pressed="true"]:where(:not(:disabled, [aria-disabled="true"])) {
+  --_ids-chip-background: var(--ids-chip-pressed-background, var(--_ids-chip-fill));
+  --_ids-chip-border: var(--_ids-chip-background);
+  --_ids-chip-text: var(--ids-chip-text, var(--_ids-chip-on-fill, var(--ids-text-on-color)));
 
-  box-shadow: inset 0 0 0 1px var(--_chip-background), inset 0 0 0 3px var(--canvas);
-}
-
-/*
- * The inset focus ring disappears on a fill of the same colour and would be
- * mistaken for the selected ring, so a fill chip draws its focus ring outside.
- */
-.idsChip-root.idsChip-fill:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-  box-shadow: none;
-}
-
-.idsChip-root.idsChip-fill[aria-pressed="true"]:focus-visible:where(:not(:disabled, [aria-disabled="true"])) {
-  box-shadow: inset 0 0 0 1px var(--_chip-background), inset 0 0 0 3px var(--canvas);
+  box-shadow: inset 0 0 0 1px var(--_ids-chip-background), inset 0 0 0 3px var(--ids-canvas);
 }
 
 /*
@@ -364,12 +327,34 @@
  * forced-color-adjust: none에서도 시스템 색으로 남깁니다.
  */
 @media (forced-colors: active) {
-  .idsChip-root.idsChip-fill:focus-visible {
+  .idsChip-fill:focus-visible {
     outline-color: Highlight;
   }
 
-  .idsChip-root.idsChip-fill[aria-pressed="true"]:enabled,
-  .idsChip-root.idsChip-fill[aria-pressed="true"]:enabled:focus-visible {
+  .idsChip-fill[aria-pressed="true"]:where(:enabled) {
     box-shadow: none;
   }
+}
+
+/*
+ * A chip starts from half of the row or its own text, whichever is shorter, and grows
+ * into free space up to one line. So a short chip never gives up width to a long text,
+ * and a long chip wraps beside the text instead of pushing past the row.
+ */
+:where([data-ids-list-row="true"]) > .idsChip-root {
+  flex: 1 0 50%;
+  max-width: max-content;
+}
+
+/* Inline controls truncate the value while keeping the remove target intact. */
+:where([data-ids-inline-tags="true"]) .idsChip-label {
+  min-width: 0;
+}
+
+:where([data-ids-inline-tags="true"]) .idsChip-remove {
+  flex: none;
+}
+
+.idsChip-root:where(button:hover:enabled:not([aria-pressed="true"])) {
+  --_ids-chip-border: var(--_ids-chip-border-hover);
 }

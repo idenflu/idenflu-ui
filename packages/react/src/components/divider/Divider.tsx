@@ -35,7 +35,7 @@ export interface DividerProps
 const dividerClasses = cva("idsDivider-root", {
   variants: {
     orientation: {
-      horizontal: "idsDivider-horizontal",
+      horizontal: null,
       vertical: "idsDivider-vertical",
     },
     variant: {
@@ -44,7 +44,7 @@ const dividerClasses = cva("idsDivider-root", {
     },
     align: {
       start: "idsDivider-start",
-      center: "idsDivider-center",
+      center: null,
       end: "idsDivider-end",
     },
     hasLabel: {

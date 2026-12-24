@@ -8,8 +8,8 @@ test('Patterns shows its groups open and omits Layout and Page samples', {tag:'@
   await expect(patterns).toHaveAttribute('aria-expanded','true');
   const formItem = nav.getByRole('treeitem',{name:'입력·저장',exact:true});
   await expect(formItem).toHaveAttribute('aria-expanded','true');
-  const form = nav.locator('.idsTree-summary').filter({hasText:/^입력·저장$/}).locator('..');
-  await expect(form.locator('a.idsTree-item')).toHaveCount(10);
+  const form = nav.locator('.docs-tree-summary').filter({hasText:/^입력·저장$/}).locator('..');
+  await expect(form.locator('a.docs-tree-item')).toHaveCount(10);
   await expect(nav.locator('a[href*="patterns/layout/"]')).toHaveCount(0);
   await expect(nav.locator('a[href*="patterns/page/"]')).toHaveCount(0);
   await form.getByRole('treeitem',{name:'비밀번호 변경',exact:true}).click();
@@ -81,7 +81,7 @@ test('inquiry form validates content and resets its count and attachment', async
   await page.getByRole('button',{name:'초기화',exact:true}).click();
   await expect(message).toHaveValue('');
   await expect(page.getByText('0 / 500자',{exact:true})).toBeVisible();
-  await expect(page.locator('.idsFileUpload-result')).toHaveCount(0);
+  await expect(page.getByText('guide.txt',{exact:true})).toHaveCount(0);
 });
 
 test('project form validates slug and exact budget and resets selected teams and progress', async ({page}) => {
@@ -229,9 +229,9 @@ test('composed data states keep keyboard focus after search reset, retry and loa
 test('DataState component example matches public field and button styles and keeps one action through each state', {tag:'@theme'}, async ({page}) => {
   await page.goto('/index.html#/patterns/data-states');
   const section = page.locator('#data-state-component');
-  const root = section.locator('.idsDataState-root');
+  const root = section.locator('section[data-state]');
   const status = root.locator('p[role="status"]');
-  const action = root.locator('.idsDataState-action');
+  const action = root.locator(':scope > button');
   const search = section.getByRole('searchbox',{name:'팀원 검색',exact:true});
   const outcome = name => section.getByRole('group',{name:'다음 조회 결과',exact:true}).getByRole('button',{name,exact:true});
   const styles = (locator, properties) => locator.evaluate((element, names) => {
@@ -246,7 +246,7 @@ test('DataState component example matches public field and button styles and kee
   await expect(root).toHaveAttribute('data-state','success');
   await expect(status).toHaveText('3개 항목을 표시합니다.');
   await expect(root.getByRole('listitem')).toHaveCount(3);
-  await expect(root.locator('.idsTextField-input, .button, [class*="button--"], .button-inline')).toHaveCount(0);
+  await expect(root.locator('.button, [class*="button--"], .button-inline')).toHaveCount(0);
   await expect(root.locator(`label[for="${await search.getAttribute('id')}"]`)).toHaveText('팀원 검색');
   // The embedded search field and action use the same computed styles as standalone public components on the page.
   const standaloneSearch = page.getByRole('searchbox',{name:'프로젝트 검색',exact:true});
@@ -296,7 +296,7 @@ test('DataState component example matches public field and button styles and kee
 test('DataState search follows a controlled query from the page state', async ({page}) => {
   await page.goto('/index.html#/patterns/data-states');
   const section = page.locator('#data-state-query');
-  const root = section.locator('.idsDataState-root');
+  const root = section.locator('section[data-state]');
   const search = section.getByRole('searchbox',{name:'팀원 검색',exact:true});
   const status = root.locator('p[role="status"]');
   const team = name => section.getByRole('group',{name:'팀 바로 찾기',exact:true}).getByRole('button',{name,exact:true});

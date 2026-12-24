@@ -30,6 +30,23 @@ export interface TreeNode {
   children?: readonly TreeNode[];
 }
 
+export interface TreeClassNames {
+  /** 펼침 버튼과 하위 목록을 묶는 가지입니다. */
+  branch?: string;
+  /** 가지를 펼치고 접는 항목입니다. */
+  summary?: string;
+  /** 펼침 항목의 이름입니다. */
+  label?: string;
+  /** 가지의 하위 목록입니다. */
+  children?: string;
+  /** 하위 목록이 없는 항목이나 링크입니다. */
+  item?: string;
+  /** category 모드의 분류별 묶음입니다. */
+  categoryGroup?: string;
+  /** category 모드의 분류 이름입니다. */
+  categoryLabel?: string;
+}
+
 export interface TreeProps extends FocusWithinProps {
   /** 트리에 표시할 항목입니다. */
   items: readonly TreeNode[];
@@ -102,6 +119,11 @@ export interface TreeProps extends FocusWithinProps {
    * @defaultValue undefined
    */
   className?: string;
+  /**
+   * 가지, 하위 목록, 항목과 분류에 클래스를 추가합니다.
+   * @defaultValue undefined
+   */
+  classNames?: TreeClassNames;
 }
 
 const treeClasses = cva("idsTree-root idsControl", {
@@ -170,6 +192,7 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
   showSelectedBackground = true,
   size = "md",
   className,
+  classNames,
   onFocus,
   onBlur,
   ...rest
@@ -349,11 +372,11 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
           return (
             <div
               key={item.value}
-              className="idsTree-categoryGroup"
+              className={`idsTree-categoryGroup${classNames?.categoryGroup ? ` ${classNames.categoryGroup}` : ""}`}
               role="group"
               aria-labelledby={labelId}
             >
-              <div id={labelId} className="idsTree-categoryLabel" aria-hidden="true">
+              <div id={labelId} className={`idsTree-categoryLabel${classNames?.categoryLabel ? ` ${classNames.categoryLabel}` : ""}`} aria-hidden="true">
                 {item.label}
               </div>
               {nodes(item.children!, level)}
@@ -363,10 +386,10 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
 
         const isOpen = opened.includes(item.value);
         return (
-          <div key={item.value} className="idsTree-branch">
+          <div key={item.value} className={`idsTree-branch${classNames?.branch ? ` ${classNames.branch}` : ""}`}>
             <div
               {...itemProps(item, level)}
-              className="idsTree-summary"
+              className={`idsTree-summary${classNames?.summary ? ` ${classNames.summary}` : ""}`}
               aria-expanded={isOpen}
               aria-owns={`${key}-group`}
               aria-labelledby={`${key}-label`}
@@ -374,14 +397,14 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
                 if (!item.disabled) setOpen(item.value, !isOpen);
               }}
             >
-              <span id={`${key}-label`} className="idsTree-label">
+              <span id={`${key}-label`} className={`idsTree-label${classNames?.label ? ` ${classNames.label}` : ""}`}>
                 {item.label}
               </span>
               <KeyboardArrowDownIcon className="idsTree-indicator" />
             </div>
             <div
               id={`${key}-group`}
-              className="idsTree-children"
+              className={`idsTree-children${classNames?.children ? ` ${classNames.children}` : ""}`}
               role="group"
               hidden={!isOpen}
             >
@@ -396,7 +419,7 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
           <a
             key={item.value}
             {...itemProps(item, level)}
-            className="idsTree-item"
+            className={`idsTree-item${classNames?.item ? ` ${classNames.item}` : ""}`}
             href={item.disabled ? undefined : item.href}
             aria-current={current === item.value ? "page" : undefined}
             onClick={(event) => {
@@ -418,7 +441,7 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
         <div
           key={item.value}
           {...itemProps(item, level)}
-          className="idsTree-item"
+          className={`idsTree-item${classNames?.item ? ` ${classNames.item}` : ""}`}
           aria-current={current === item.value ? "true" : undefined}
           onClick={() => {
             if (!item.disabled) setCurrent(item.value);

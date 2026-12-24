@@ -19,7 +19,7 @@ const checkbox=(node,name)=>[...node.querySelectorAll('label')].find(element=>el
 const names=node=>[...node.querySelectorAll('tbody tr[data-grid-row-id]')].map(row=>row.dataset.gridRowId);
 const summary=node=>node.querySelector('.idsDataGrid-hiddenFilters');
 const chips=node=>[...(summary(node)?.querySelectorAll('.idsChip-root')||[])].map(chip=>chip.querySelector('.idsChip-label').textContent);
-const removers=node=>[...(summary(node)?.querySelectorAll('.idsChip-remove')||[])];
+const removers=node=>[...(summary(node)?.querySelectorAll('button[data-ids-remove-filter]')||[])];
 const rows=[
   {id:'a',name:'Alpha',team:'design',status:'active',hours:10},
   {id:'b',name:'Beta',team:'dev',status:'active',hours:20},
@@ -66,6 +66,7 @@ test('each summary removes only its criterion, publishes the controlled model an
   try{
     await f.render({...hideCriteria,onFiltersChange:value=>changes.push(value)});
     const [team,status]=removers(f.node);
+    for (const item of removers(f.node)) item.className='renamed';
     status.focus();
     await click(status);
     assert.deepEqual(changes.at(-1),{name:'al',team:'design',hours:{min:'10',max:'30'}});

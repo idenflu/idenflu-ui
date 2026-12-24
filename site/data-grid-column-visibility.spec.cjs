@@ -44,7 +44,7 @@ test('column rows toggle once from the label text or the row margin and the popo
   if (!isMobile) {
     const tint = await popover.evaluate(element => {
       const probe = document.createElement('span');
-      probe.style.color = 'var(--surface-hover)';
+      probe.style.color = 'var(--ids-surface-hover)';
       element.append(probe);
       const value = getComputedStyle(probe).color;
       probe.remove();
@@ -76,8 +76,8 @@ test('column rows toggle once from the label text or the row margin and the popo
   await popover.getByText('표시할 열', {exact:true}).click();
   await popover.getByText('최소 한 개의 열을 표시합니다.', {exact:true}).click();
   const gap = await row('진행률').evaluate(label => {
-    const current = label.closest('.idsSelection').getBoundingClientRect();
-    const next = label.closest('.idsSelection').nextElementSibling.getBoundingClientRect();
+    const current = label.closest('.idsSelection-root').getBoundingClientRect();
+    const next = label.closest('.idsSelection-root').nextElementSibling.getBoundingClientRect();
     return {x:current.left + current.width / 2, y:(current.bottom + next.top) / 2, size:next.top - current.bottom};
   });
   expect(gap.size).toBeGreaterThan(0);

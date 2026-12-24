@@ -6,50 +6,54 @@
  */
 :where(:root) {
   /* A focused control above the neighbours it overlaps. */
-  --z-focus: 1;
+  --ids-z-focus: 1;
   /* App headers and toolbars stay below package popups. */
-  --z-sticky: 100;
-  --z-dropdown: 1000;
-  --z-popover: 1000;
-  --z-dialog: 1100;
-  --z-toast: 1200;
-  --z-tooltip: 1300;
+  --ids-z-sticky: 100;
+  --ids-z-dropdown: 1000;
+  --ids-z-popover: 1000;
+  --ids-z-dialog: 1100;
+  --ids-z-toast: 1200;
+  --ids-z-tooltip: 1300;
 
-  --motion-fast: 120ms;
-  --motion-normal: 240ms;
-  --motion-slow: 320ms;
+  --ids-motion-fast: 120ms;
+  --ids-motion-normal: 240ms;
+  --ids-motion-slow: 320ms;
   /* State changes such as hover, focus and selection. */
-  --motion-easing: ease-in-out;
+  --ids-motion-easing: ease-in-out;
   /* Panels that appear and values that settle. */
-  --motion-easing-out: ease-out;
+  --ids-motion-easing-out: ease-out;
 }
 
-:root {
-  --control-radius: 0;
-  --control-base-height: 36px;
+:where(:root) {
+  /* Resolve --ids-focus and --ids-text-disabled at the target so scoped
+     theme colors and app overrides remain live. */
+  --_ids-focus-width: 2px;
+  --_ids-disabled-cursor: not-allowed;
+  --ids-control-radius: 0;
+  --ids-control-base-height: 36px;
 }
 
-/* Control colors follow the theme roles, so a dark area resolves them again. */
-:root, :where([data-theme="dark"]) {
-  --control-bg-hover: var(--surface-hover);
-  --control-bg-pressed: var(--surface-pressed);
-  --control-border: var(--border-strong);
-  --control-border-hover: var(--border-hover);
+/* Control colors follow the theme roles, so every theme boundary resolves them again. */
+:where(:root), :where([data-theme="light"]), :where([data-theme="dark"]) {
+  --ids-control-bg-hover: var(--ids-surface-hover);
+  --ids-control-bg-pressed: var(--ids-surface-pressed);
+  --ids-control-border: var(--ids-border-strong);
+  --ids-control-border-hover: var(--ids-border-hover);
 }
 
 /*
  * Field boundaries keep 3:1 against the background around them. Light fields on the
- * white canvas and raised surfaces use Neutral 450, and gray --surface areas such as the
+ * white canvas and raised surfaces use Neutral 450, and gray --ids-surface areas such as the
  * DataGrid filter row switch to the on-surface step. Dark canvases, cards and popups
  * share Neutral 550. Hover moves one step further from the background. Secondary outline
- * buttons read the default boundary too and keep it on hover. Slider keeps --control-border,
- * and Progress draws its own track; apps still set --field-border(-hover) and --button-border
+ * buttons read the default boundary too and keep it on hover. Slider keeps --ids-control-border,
+ * and Progress draws its own track; apps still set --ids-field-border(-hover) and --ids-button-border
  * to override each one.
  */
-:where(:root) {
-  --_field-border: var(--color-neutral-450);
-  --_field-border-on-surface: var(--color-neutral-500);
-  --_field-border-hover: var(--color-neutral-600);
+:where(:root), :where([data-theme="light"]) {
+  --_ids-field-border: var(--ids-color-neutral-450);
+  --_ids-field-border-on-surface: var(--ids-color-neutral-500);
+  --_ids-field-border-hover: var(--ids-color-neutral-600);
 }
 
 /*
@@ -57,41 +61,43 @@
  * values, their units and the Select triggers beside them share this floor on touch screens.
  */
 :where(:root) {
-  --_field-min-font-size: 0px;
+  --_ids-field-min-font-size: 0px;
 
   @media (pointer: coarse) {
-    --_field-min-font-size: 16px;
+    --_ids-field-min-font-size: 16px;
   }
 }
 
 :where([data-theme="dark"]) {
-  --_field-border: var(--color-neutral-550);
-  --_field-border-on-surface: var(--color-neutral-550);
-  --_field-border-hover: var(--color-neutral-400);
+  --_ids-field-border: var(--ids-color-neutral-550);
+  --_ids-field-border-on-surface: var(--ids-color-neutral-550);
+  --_ids-field-border-hover: var(--ids-color-neutral-400);
 }
 
 /* Public component roots own the package font and box model without document
-   CSS. Native buttons and inputs do not inherit fonts, so roots that render
-   them are listed directly. :where() keeps component and app rules in charge;
-   content passed into a component only inherits the root font. Layout
+   CSS. Classes on native buttons and inputs outrank element font resets.
+   Other roots stay inside :where() so app and component rules win. Content
+   passed into a component inherits the root font. Layout
    primitives (Box, Grid) and Icon stay transparent. */
+.idsButton-root,
+.idsChip-root,
+.idsField-input,
+.idsSlider-root,
 :where(
   .idsAccordion-root,
   .idsAlert-root,
   .idsAvatar-root,
   .idsBadge-root,
   .idsBadgeAnchor-root,
-  .idsButton-root,
   .idsButtonGroup-root,
   .idsCaption-root,
   .idsCard-root,
   .idsChart-root,
-  .idsChip-root,
   .idsCircleProgress-root,
   .idsCodeBlock-root,
   .idsDataGrid-root,
   .idsDataState-root,
-  .idsDatePicker-body,
+  .idsField-pickerBody,
   .idsCommandPalette-root,
   .idsSplitter-root,
   .idsDescriptionList-root,
@@ -101,8 +107,8 @@
   .idsDropdownMenu-root,
   .idsEmptyState-root,
   .idsField-root,
+  .idsFilterBar-root,
   .idsField-group,
-  .idsField-input,
   .idsHeading-root,
   .idsIconButton-root,
   .idsList-root,
@@ -115,9 +121,9 @@
   .idsSelect-field,
   .idsSelect-root,
   .idsSelectableList-root,
-  .idsSelection,
+  .idsSelection-root,
+  .idsSelectionGroup-root,
   .idsSkeleton-root,
-  .idsSlider-root,
   .idsSlides-root,
   .idsSparkline-root,
   .idsSpinner-root,
@@ -127,24 +133,66 @@
   .idsTabs-root,
   .idsText-root,
   .idsToast-root,
+  .idsToastRegion-root,
   .idsTooltip-root,
   .idsTree-root
 ) {
   box-sizing: border-box;
-  font-family: var(--font-family-body);
+  font-family: var(--ids-font-family-body);
 }
 
-.idsControl[data-size="sm"] {
-  --control-height: calc(var(--control-base-height, 36px) - 4px);
-  --control-padding-inline: var(--space-02, 8px);
+.idsControl:where([data-size="sm"]) {
+  --_ids-control-step: -1;
+  --_ids-control-height: calc(var(--ids-control-base-height, 36px) - 4px);
+  --_ids-control-padding-inline: var(--ids-space-02, 8px);
 }
 
-.idsControl[data-size="md"] {
-  --control-height: var(--control-base-height, 36px);
-  --control-padding-inline: var(--space-03, 12px);
+.idsControl:where([data-size="md"]) {
+  --_ids-control-step: 0;
+  --_ids-control-height: var(--ids-control-base-height, 36px);
+  --_ids-control-padding-inline: var(--ids-space-03, 12px);
 }
 
-.idsControl[data-size="lg"] {
-  --control-height: calc(var(--control-base-height, 36px) + 4px);
-  --control-padding-inline: var(--space-04, 16px);
+.idsControl:where([data-size="lg"]) {
+  --_ids-control-step: 1;
+  --_ids-control-height: calc(var(--ids-control-base-height, 36px) + 4px);
+  --_ids-control-padding-inline: var(--ids-space-04, 16px);
+}
+
+
+/* Keep hidden names and form controls available to assistive technology.
+   Status text that must reserve its layout space is clipped in place instead. */
+.idsDataGrid-visuallyHidden,
+.idsDescriptionList-emptyName,
+.idsField-pickerRangeLabel,
+.idsDatePicker-heading,
+.idsSelect-native,
+.idsTreeSelect-context,
+.idsLink-note,
+.idsStepper-status,
+:where(.idsField-labelHidden) > .idsField-label,
+:where(.idsSelectionGroup-labelHidden) > .idsSelectionGroup-label,
+:where(.idsSelection-labelHidden) .idsSelection-labelText {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Anchored popovers are measured by the same positioning helper. */
+:is(.idsPopover-content, .idsDropdownMenu-popup, .idsChart-tooltip, .idsTooltip-content):popover-open {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  overflow: visible;
+}
+
+:is(.idsPopover-content, .idsDropdownMenu-popup):popover-open:where([data-scrollable="true"]) {
+  overflow: auto;
+  overscroll-behavior: contain;
 }

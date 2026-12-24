@@ -60,7 +60,7 @@ const columns: DataGridColumn<Project>[] = [
     cell: (row) => (
       <Box as="span" display="grid">
         <span>{row.name}</span>
-        <small style={{ color: "var(--text-secondary)" }}>{row.id}</small>
+        <small style={{ color: "var(--ids-text-secondary)" }}>{row.id}</small>
       </Box>
     ),
   },
@@ -81,7 +81,7 @@ function updateStatuses(ids: string[], failFirst: boolean) {
   });
 }
 
-const listStyle: React.CSSProperties = { margin: 0, paddingInlineStart: "var(--space-05)" };
+const listStyle: React.CSSProperties = { margin: 0, paddingInlineStart: "var(--ids-space-05)" };
 
 export function BulkActionsDemo() {
   const [projects, setProjects] = React.useState(projectRows);
@@ -146,9 +146,9 @@ export function BulkActionsDemo() {
   };
 
   return (
-    <Box display="grid" gap="var(--space-04)" minWidth={0} color="var(--text)">
-      <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--space-03)"
-        padding="var(--space-03)" border="1px dashed var(--border)" borderRadius="var(--control-radius)">
+    <Box display="grid" gap="var(--ids-space-04)" minWidth={0} color="var(--ids-text)">
+      <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--ids-space-03)"
+        padding="var(--ids-space-03)" border="1px dashed var(--ids-border)" borderRadius="var(--ids-control-radius)">
         <Checkbox label="다음 처리에서 첫 대상 1건 실패" checked={failNext} disabled={processing}
           onChange={(event) => setFailNext(event.target.checked)} />
         <Caption as="p" style={{ flex: "1 1 14rem" }}>예제 제어입니다. 상태 변경을 열기 전에 선택하세요.</Caption>
@@ -180,8 +180,8 @@ export function BulkActionsDemo() {
       />
 
       {result && (
-        <Box as="section" aria-labelledby={resultTitleId} display="grid" gap="var(--space-03)"
-          padding="var(--space-04)" border="1px solid var(--border)" borderRadius="var(--control-radius)" minWidth={0}>
+        <Box as="section" aria-labelledby={resultTitleId} display="grid" gap="var(--ids-space-03)"
+          padding="var(--ids-space-04)" border="1px solid var(--ids-border)" borderRadius="var(--ids-control-radius)" minWidth={0}>
           <Heading as="h3" size="sm" ref={resultHeading} id={resultTitleId} tabIndex={-1}>
             처리 결과
           </Heading>
@@ -210,7 +210,7 @@ export function BulkActionsDemo() {
               </Table>
             </TableContainer>
           )}
-          <Box display="flex" flexWrap="wrap" gap="var(--space-02)">
+          <Box display="flex" flexWrap="wrap" gap="var(--ids-space-02)">
             {result.failed.length > 0 && (
               <Button loading={processing} onClick={() => void run(result.failed.map((item) => item.id), result.status, true)}>
                 실패한 {result.failed.length}건 다시 처리
@@ -229,7 +229,7 @@ export function BulkActionsDemo() {
       >
         <DialogTitle>상태 일괄 변경</DialogTitle>
         <DialogContent>
-          <Box display="grid" gap="var(--space-04)">
+          <Box display="grid" gap="var(--ids-space-04)">
             <Select label="변경할 상태" options={statusOptions} value={targetStatus} disabled={processing}
               popupStrategy="fixed" onValueChange={setTargetStatus} />
             <p style={{ margin: 0 }}>

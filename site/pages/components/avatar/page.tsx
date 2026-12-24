@@ -1,5 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
-import { Icon, Grid, Avatar, CodeBlock } from "@idenflu/idf-ui-react";
+import { Grid, Avatar, CodeBlock } from "@idenflu/idf-ui-react";
+import { UserIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
 import { APIReference } from "./api-reference";
@@ -38,7 +39,7 @@ function AvatarExamples({ shape }: { shape?: "square" | "circle" }) {
           role="img"
           aria-label="사용자"
         >
-          <Icon name="user" />
+          <UserIcon />
         </Avatar>
         <span>기본 아이콘</span>
       </div>
@@ -132,41 +133,43 @@ export function AvatarDemos() {
   );
 }
 
-const squareCode = `import { Avatar, Icon } from "@idenflu/idf-ui-react";
+const squareCode = `import { Avatar } from "@idenflu/idf-ui-react";
+import { UserIcon } from "@idenflu/idf-ui-react/icons";
 
 <Avatar size="sm" shape="square" role="img" aria-label="김민수">김</Avatar>
 <Avatar size="md" shape="square" role="img" aria-label="이서연">이</Avatar>
 <Avatar size="lg" shape="square" role="img" aria-label="박지훈">박</Avatar>
 <Avatar size="lg" shape="square" color="neutral" role="img" aria-label="사용자">
-  <Icon name="user" />
+  <UserIcon />
 </Avatar>`;
 
 const groupCode = `import { Avatar, Box } from "@idenflu/idf-ui-react";
 
-<Box role="group" aria-label="참여자 4명" display="flex" gap="var(--space-01)">
+<Box role="group" aria-label="참여자 4명" display="flex" gap="var(--ids-space-01)">
   <Avatar role="img" aria-label="김민수">김</Avatar>
   <Avatar color="neutral" role="img" aria-label="이서연">이</Avatar>
   <Avatar role="img" aria-label="박지훈">박</Avatar>
   <Avatar color="neutral" role="img" aria-label="외 1명">+1</Avatar>
 </Box>
 
-<Box role="group" aria-label="참여자 4명" display="flex" gap="var(--space-01)">
+<Box role="group" aria-label="참여자 4명" display="flex" gap="var(--ids-space-01)">
   <Avatar shape="square" role="img" aria-label="김민수">김</Avatar>
   <Avatar shape="square" color="neutral" role="img" aria-label="이서연">이</Avatar>
   <Avatar shape="square" role="img" aria-label="박지훈">박</Avatar>
   <Avatar shape="square" color="neutral" role="img" aria-label="외 1명">+1</Avatar>
 </Box>`;
 
-export const usage = `import { Avatar, Box, Icon } from '@idenflu/idf-ui-react';
+export const usage = `import { Avatar, Box } from '@idenflu/idf-ui-react';
+import { UserIcon } from '@idenflu/idf-ui-react/icons';
 import '@idenflu/idf-ui-react/styles.css';
 
 export function AvatarExample() {
-  return <Box display="flex" flexWrap="wrap" alignItems="end" gap="var(--space-04)">
+  return <Box display="flex" flexWrap="wrap" alignItems="end" gap="var(--ids-space-04)">
     <Avatar size="sm" role="img" aria-label="김민수">김</Avatar>
     <Avatar size="md" role="img" aria-label="이서연">이</Avatar>
     <Avatar size="lg" role="img" aria-label="박지훈">박</Avatar>
     <Avatar size="lg" color="neutral" role="img" aria-label="사용자">
-      <Icon name="user" />
+      <UserIcon />
     </Avatar>
   </Box>;
 }`;

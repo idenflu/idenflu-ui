@@ -2,8 +2,8 @@ import { Box, Heading, Text } from "@idenflu/idf-ui-react";
 
 export function TextAlignExample() {
   return (
-    <Box display="grid" gap="var(--space-04)" maxWidth="24rem" padding="var(--space-04)"
-      border="1px solid var(--border)" borderRadius="var(--control-radius)">
+    <Box display="grid" gap="var(--ids-space-04)" maxWidth="24rem" padding="var(--ids-space-04)"
+      border="1px solid var(--ids-border)" borderRadius="var(--ids-control-radius)">
       <Text as="p" align="start">시작 정렬</Text>
       <Text as="p" align="center">가운데 정렬</Text>
       <Text as="p" align="end">끝 정렬</Text>

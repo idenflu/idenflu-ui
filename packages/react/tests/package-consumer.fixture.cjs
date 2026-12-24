@@ -28,7 +28,12 @@ async function main() {
   assert.match(markup, /value="design"/);
   assert.match(markup, /aria-modal="false"/);
   let assetCount = 0;
-  let inlinedIconCss = false;
+  assert.match(markup, /<svg [^>]*aria-label="검색"/);
+  const dynamic = format === 'esm' ? await import('@idenflu/idf-ui-react/icons/dynamic') : require('@idenflu/idf-ui-react/icons/dynamic');
+  const names = format === 'esm' ? await import('@idenflu/idf-ui-react/icons/names') : require('@idenflu/idf-ui-react/icons/names');
+  assert.equal(components.Icon, undefined);
+  assert.ok(names.iconNames.includes('search'));
+  assert.equal(renderToString(React.createElement(dynamic.Icon, { name: 'search' })), renderToString(React.createElement(icons.SearchIcon)));
   const styleEntries = ['styles.css', 'normalize.css'];
   const componentCss = readFileSync(require.resolve('@idenflu/idf-ui-react/styles.css'), 'utf8');
   assert.ok(!componentCss.includes('/* src/styles/normalize.css */'), 'normalize.css stays out of styles.css');
@@ -40,7 +45,7 @@ async function main() {
     const filename = require.resolve(`@idenflu/idf-ui-react/${entry}`);
     const css = readFileSync(filename, 'utf8');
     assert.ok(css.length > 0, `${entry} is published`);
-    if (css.includes('data:image/svg+xml')) inlinedIconCss = true;
+    assert.doesNotMatch(css, /\.icon-[a-z]|--icon\s*:/);
     for (const match of css.matchAll(/url\(\s*["']?([^"')\s]+)["']?\s*\)/g)) {
       const url = match[1];
       if (/^(?:data:|https?:|#)/.test(url)) continue;
@@ -52,12 +57,11 @@ async function main() {
     }
   }
   assert.ok(assetCount > 0, 'checks the actual CSS font assets');
-  assert.ok(inlinedIconCss, 'published CSS icons stay inlined as data URIs');
   assert.ok(readFileSync(require.resolve('@idenflu/idf-ui-react/assets/icons/icons.svg')).length > 0, 'wildcard asset export resolves');
   const pkg = require('@idenflu/idf-ui-react/package.json');
   assert.deepEqual(pkg.sideEffects, ['**/*.css'], 'CSS stays visible to consumer tree shaking');
   // tokens.json is data for code outside CSS; scripts/package-consumer.mjs checks how apps read it.
-  assert.deepEqual(Object.keys(pkg.exports).sort(), ['.', './icons', ...styleEntries.map(name => `./${name}`), './tokens.json', './assets/*', './package.json'].sort());
+  assert.deepEqual(Object.keys(pkg.exports).sort(), ['.', './icons', './icons/names', './icons/dynamic', './theme', ...styleEntries.map(name => `./${name}`), './tokens.json', './assets/*', './package.json'].sort());
   console.log(`${React.version} ${format}: 공개 import, SSR, CSS 자산 ${assetCount}개 통과`);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

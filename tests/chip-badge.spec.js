@@ -14,7 +14,8 @@ const bundle = buildSync({
     contents: `
       import {createElement as h, useState} from 'react';
       import {createRoot} from 'react-dom/client';
-      import {Chip, Badge, IconButton, Icon, MultiSelect, FilterBar} from './dist/index.js';
+      import {Chip, Badge, IconButton, MultiSelect, FilterBar} from './dist/index.js';
+      import {BellIcon} from './dist/icons/index.js';
       const variants = ${JSON.stringify(variants)};
       const colors = ${JSON.stringify(colors)};
       const options = [{value:'one', label:'디자인'}, {value:'two', label:'개발'}];
@@ -49,9 +50,9 @@ const bundle = buildSync({
             h(FilterBar, {label:'검색', filters, filtersLabel:'적용된 조건', onFilterRemove:filter => setFilters(list => list.filter(item => item.id !== filter.id))})),
           h('section', {id:'badge'},
             h(Badge, {dot:unread, className:'unreadBadge'},
-              h(IconButton, {label:unread ? '알림, 읽지 않은 알림 있음' : '알림', onClick:() => setUnread(value => !value)}, h(Icon, {name:'bell'}))),
+              h(IconButton, {label:unread ? '알림, 읽지 않은 알림 있음' : '알림', onClick:() => setUnread(value => !value)}, h(BellIcon))),
             h(Badge, {count, max:99, offset, className:'countBadge'},
-              h(IconButton, {label:'배송 알림 ' + count + '건', onClick:() => setCount(value => value === 3 ? 124 : value === 124 ? 0 : 3)}, h(Icon, {name:'bell'}))),
+              h(IconButton, {label:'배송 알림 ' + count + '건', onClick:() => setCount(value => value === 3 ? 124 : value === 124 ? 0 : 3)}, h(BellIcon))),
             h('button', {type:'button', onClick:() => setOffset({bottom:-4, left:-6})}, '위치 변경')),
           h('section', {id:'disabled'},
             variants.flatMap(variant => [
@@ -73,7 +74,7 @@ async function mount(page, testInfo) {
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <style>
       *, *::before, *::after { transition:none !important; }
-      body { background:var(--canvas); }
+      body { background:var(--ids-canvas); }
       section { display:flex; flex-wrap:wrap; gap:8px; margin:16px; }
       /* Fields keep a real width: an inline Select collapses its tags into a count when it cannot fit them. */
       #fields { display:block; width:min(560px, calc(100vw - 32px)); }
@@ -129,20 +130,20 @@ test('read-only Chips are not buttons, stay out of the tab order and keep info a
 
   // soft: tint without a border. outline: transparent with a border. fill: solid with on-color text.
   const [soft, outline, fill] = await Promise.all(variants.map(variant => appearance(page.locator(`[data-case="status ${variant}"]`))));
-  expect(soft.background).toBe(await token(page, '--info-lightest'));
+  expect(soft.background).toBe(await token(page, '--ids-info-lightest'));
   expect(soft.shadow).toContain(transparent);
-  expect(soft.text).toBe(await token(page, '--info'));
+  expect(soft.text).toBe(await token(page, '--ids-info'));
   expect(outline.background).toBe(transparent);
-  expect(outline.shadow).toContain(await token(page, '--info-light'));
-  expect(outline.text).toBe(await token(page, '--info'));
-  expect(fill.background).toBe(await token(page, '--info'));
+  expect(outline.shadow).toContain(await token(page, '--ids-info-light'));
+  expect(outline.text).toBe(await token(page, '--ids-info'));
+  expect(fill.background).toBe(await token(page, '--ids-info'));
   expect(fill.shadow).toContain(transparent);
-  expect(fill.text).toBe(await token(page, '--text-on-color'));
+  expect(fill.text).toBe(await token(page, '--ids-text-on-color'));
   // A read-only Chip defaults to soft.
   await expect(page.locator('[data-case="done"]')).toHaveClass(/\bidsChip-soft\b/);
 
   // Every colour stays readable in each appearance on the page canvas.
-  const canvas = await token(page, '--canvas');
+  const canvas = await token(page, '--ids-canvas');
   const low = [];
   for (const color of colors) {
     for (const variant of variants) {
@@ -156,9 +157,9 @@ test('read-only Chips are not buttons, stay out of the tab order and keep info a
   // A brand change moves the primary Chip and leaves the info status where it was.
   const before = {info:await appearance(page.locator('[data-case="status soft"]')), brand:await appearance(page.locator('[data-case="brand"]'))};
   await page.addStyleTag({content:`:root {
-    --color-brand-100: #f3edff; --color-brand-200: #d9c8fb; --color-brand-300: #b79cf2;
-    --color-brand-400: #9370e4; --color-brand-500: #6d28d9; --color-brand-600: #5b21b6;
-    --color-brand-700: #4c1d95; --color-brand-800: #3b1773; --color-brand-900: #261050;
+    --ids-color-brand-100: #f3edff; --ids-color-brand-200: #d9c8fb; --ids-color-brand-300: #b79cf2;
+    --ids-color-brand-400: #9370e4; --ids-color-brand-500: #6d28d9; --ids-color-brand-600: #5b21b6;
+    --ids-color-brand-700: #4c1d95; --ids-color-brand-800: #3b1773; --ids-color-brand-900: #261050;
   }`});
   expect(await appearance(page.locator('[data-case="status soft"]'))).toEqual(before.info);
   expect(await appearance(page.locator('[data-case="brand"]'))).not.toEqual(before.brand);
@@ -199,7 +200,7 @@ test('selection and keyboard focus stay distinguishable in every Chip appearance
 
   // A disabled Chip keeps the disabled background and text when it is selected, in every
   // appearance: the selected fill must not show through under the disabled text.
-  const disabledColors = {background:await token(page, '--surface-disabled'), text:await token(page, '--text-disabled')};
+  const disabledColors = {background:await token(page, '--ids-surface-disabled'), text:await token(page, '--ids-text-disabled')};
   for (const variant of variants) {
     const rest = await appearance(page.locator(`[data-case="disabled ${variant}"]`));
     expect({background:rest.background, text:rest.text}, `${theme} ${variant} disabled`).toEqual(disabledColors);
@@ -211,7 +212,7 @@ test('selection and keyboard focus stay distinguishable in every Chip appearance
     }
   }
   // An enabled selected fill Chip keeps its fill.
-  expect(states.fill.pressed.background).toBe(await token(page, '--primary'));
+  expect(states.fill.pressed.background).toBe(await token(page, '--ids-primary'));
 
   // Hovering a fill Chip keeps its fill and text, so the contrast holds, and only draws the edge.
   const fill = chip('fill');
@@ -269,8 +270,8 @@ test('one Badge shows a dot, 3 and 99+ over its target without taking its clicks
   // 3: a circle in the danger fill, announced only by the target's name. Without an offset it sits
   // 6px above and 4px right of the top right corner so more of the icon stays visible.
   await expect(indicator).toHaveText('3');
-  await expect(indicator).toHaveCSS('background-color', await token(page, '--danger'));
-  await expect(indicator).toHaveCSS('color', await token(page, '--text-on-color'));
+  await expect(indicator).toHaveCSS('background-color', await token(page, '--ids-danger'));
+  await expect(indicator).toHaveCSS('color', await token(page, '--ids-text-on-color'));
   await expect(overlay).toHaveAttribute('aria-hidden', 'true');
   await expect(overlay).toHaveCSS('pointer-events', 'none');
   await expect(target('배송 알림 3건')).toHaveCount(1);
@@ -314,7 +315,7 @@ test('one Badge shows a dot, 3 and 99+ over its target without taking its clicks
   const unreadBadge = area.locator('.unreadBadge');
   const dot = unreadBadge.locator('.idsBadge-overlay .idsBadge-dot');
   await expect(dot).toHaveCount(1);
-  await expect(dot).toHaveCSS('background-color', await token(page, '--danger'));
+  await expect(dot).toHaveCSS('background-color', await token(page, '--ids-danger'));
   // A dot stays in the top right corner of its target.
   const dotBox = await dot.boundingBox();
   const dotAnchor = await unreadBadge.boundingBox();

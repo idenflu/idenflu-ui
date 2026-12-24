@@ -12,7 +12,7 @@
   } catch { /* Use the system until the user selects a theme for this page. */ }
 
   function updateMeta() {
-    const canvas = getComputedStyle(root).getPropertyValue("--canvas").trim();
+    const canvas = getComputedStyle(root).getPropertyValue("--ids-canvas").trim();
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", canvas || (root.dataset.theme === "dark" ? "#1d1d1d" : "#ffffff"));
   }
 

@@ -32,7 +32,7 @@ export function DividerDemos() {
       <div className="site-stack">
         <div className="site-example"><div className="site-divider-inline"><span>디자인 팀</span><Divider orientation="vertical" aria-label="담당 팀과 문서 수 구분" /><span>문서 3개</span></div></div>
         <div className="site-example">
-          <div className="site-divider-inline" style={{ minHeight: 'var(--space-20)' }}>
+          <div className="site-divider-inline" style={{ minHeight: 'var(--ids-space-20)' }}>
             <span>파일 업로드</span>
             <Divider orientation="vertical" label="또는" />
             <span>링크로 가져오기</span>
@@ -56,7 +56,7 @@ export const usage = `import { Box, Divider } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
 
 export function DividerExample() {
-  return <Box display="grid" gap="var(--space-04)">
+  return <Box display="grid" gap="var(--ids-space-04)">
     <div>
       <h3>프로젝트 정보</h3>
       <p>프로젝트 이름과 설명을 관리합니다.</p>
@@ -77,13 +77,13 @@ const labelCode = `import { Divider } from "@idenflu/idf-ui-react";
 
 const verticalCode = `import { Box, Divider } from "@idenflu/idf-ui-react";
 
-<Box display="flex" alignItems="center" gap="var(--space-04)">
+<Box display="flex" alignItems="center" gap="var(--ids-space-04)">
   <span>디자인 팀</span>
   <Divider orientation="vertical" aria-label="담당 팀과 문서 수 구분" />
   <span>문서 3개</span>
 </Box>
 
-<Box display="flex" alignItems="center" gap="var(--space-04)" minHeight="var(--space-20)">
+<Box display="flex" alignItems="center" gap="var(--ids-space-04)" minHeight="var(--ids-space-20)">
   <span>파일 업로드</span>
   <Divider orientation="vertical" label="또는" />
   <span>링크로 가져오기</span>

@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 const sample = '/index.html?layout=sidebar';
-const panel = page => page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
+const panel = page => page.locator('.layout-workspace-panel:not([hidden])');
 const { themes, transparent, surface, background, openInTheme, rest } = require('./tests/computed-colors.cjs');
 
 async function openMasterDetail(page) {
@@ -57,7 +57,7 @@ test('editing the detail updates the shared project list', async ({ page, isMobi
   await detail.getByRole('option', { name: '완료', exact: true }).click();
   await expect(detail.getByRole('combobox', { name: '프로젝트 상태: 완료', exact: true })).toBeVisible();
   await menu.getByRole('treeitem', { name: '전체 프로젝트', exact: true }).click();
-  await expect(panel(page).locator('.idsDataGrid-table tbody tr').filter({ hasText: '디자인 시스템 v2' })).toContainText('완료');
+  await expect(panel(page).locator('.layout-project-table tbody tr').filter({ hasText: '디자인 시스템 v2' })).toContainText('완료');
 });
 
 test('detail fields adapt to their panel width without truncating current values', async ({ page, isMobile }) => {
@@ -69,7 +69,7 @@ test('detail fields adapt to their panel width without truncating current values
   const team = detail.getByRole('combobox', { name: '담당 팀: 프로덕트 디자인', exact: true });
   const due = detail.getByRole('textbox', { name: '목표 마감일', exact: true });
   const fits = async () => {
-    expect(await team.locator('.idsSelect-valueText').evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    expect(await team.getByText('프로덕트 디자인', { exact: true }).evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
     await expect(due).toHaveValue('2026-11-12');
     expect(await due.evaluate(element => {
       const style = getComputedStyle(element);
@@ -95,7 +95,7 @@ test('detail fields adapt to their panel width without truncating current values
 test('the current menu and selected project keep the selected surface apart from neighbor hover in both themes', async ({ page, isMobile }) => {
   test.skip(isMobile);
   const menu = page.locator('.layout-tree-navigation:visible');
-  const current = menu.locator('.idsTree-item[aria-current="true"]');
+  const current = menu.locator('.layout-tree-item[aria-current="true"]');
   const list = panel(page).getByRole('group', { name: '프로젝트 목록', exact: true });
   const first = list.getByRole('button', { name: '디자인 시스템 v2 PRJ-001', exact: true });
   const second = list.getByRole('button', { name: '모바일 앱 온보딩 PRJ-002', exact: true });
@@ -104,7 +104,7 @@ test('the current menu and selected project keep the selected surface apart from
     await expect(current).toContainText('마스터-디테일');
     await first.click();
     await expect(first).toHaveAttribute('aria-pressed', 'true');
-    const selected = await surface(list, '--surface-selected');
+    const selected = await surface(list, '--ids-surface-selected');
     expect(selected, colorScheme).not.toBe(transparent);
     await rest(page);
     expect(await background(current), colorScheme).toBe(selected);
@@ -118,7 +118,7 @@ test('the current menu and selected project keep the selected surface apart from
       expect(await background(kept), colorScheme).toBe(selected);
     }
     // #58: the current Tree item darkens to the selected hover under the pointer and returns afterwards.
-    const selectedHover = await surface(list, '--surface-selected-hover');
+    const selectedHover = await surface(list, '--ids-surface-selected-hover');
     expect(selectedHover, colorScheme).not.toBe(selected);
     await current.hover();
     expect(await background(current), colorScheme).toBe(selectedHover);

@@ -1,10 +1,11 @@
 const { test, expect } = require('@playwright/test');
 const { C, h, renderToStaticMarkup } = require('./fixtures/package-style-cases.cjs');
+const { AsteriskSquareIcon } = require('../packages/react/dist/icons/index.cjs');
 const { auditAxe } = require('./axe.cjs');
 
 // #148: requiredMark changes only what is drawn beside the label. Accessible names and
 // descriptions come from the browser here, and only the public styles.css is loaded.
-const icon = h(C.Icon, {name:'asterisk-square', size:12});
+const icon = h(AsteriskSquareIcon, {size:12});
 const markup = renderToStaticMarkup(h(C.LocaleProvider, {requiredMark:'*'},
   h('form', {id:'form'},
     h('div', {'data-case':'shared'}, h(C.TextField, {label:'이름', required:true})),
@@ -20,7 +21,7 @@ const markup = renderToStaticMarkup(h(C.LocaleProvider, {requiredMark:'*'},
 test('requiredMark changes the visible mark and keeps names, descriptions and validation', {tag:['@theme', '@mobile']}, async ({ page }, testInfo) => {
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head><title>필수 표시</title><style>
-    body { margin:0; padding:16px; background:var(--canvas); color:var(--text); }
+    body { margin:0; padding:16px; background:var(--ids-canvas); color:var(--ids-text); }
     form { display:grid; gap:24px; max-width:288px; }
   </style></head><body><main><h1>필수 표시</h1>${markup}</main></body></html>`);
   await page.addStyleTag({url:'/packages/react/dist/styles.css'});
@@ -30,7 +31,7 @@ test('requiredMark changes the visible mark and keeps names, descriptions and va
   const mark = name => page.locator(`[data-case="${name}"] .idsField-required`);
   await expect(mark('shared')).toHaveText('*');
   await expect(mark('text')).toHaveText('(필수)');
-  await expect(mark('icon').locator('.idsIcon-root')).toBeVisible();
+  await expect(mark('icon').locator('svg.idsIcon-root')).toBeVisible();
   await expect(mark('hidden')).toHaveCount(0);
   await expect(mark('optional')).toHaveCount(0);
 

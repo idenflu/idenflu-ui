@@ -2,11 +2,11 @@ import * as React from "react";
 import {
   Button,
   Chip,
-  Icon,
   IconButton,
   Tree,
   type TreeNode,
 } from "@idenflu/idf-ui-react";
+import { XIcon } from "@idenflu/idf-ui-react/icons";
 import { SiteSettings, ThemeControl, usePreferences } from "./controls";
 import { DocumentContents } from "./components/DocumentContents";
 import { DocumentSearch } from "./components/DocumentSearch";
@@ -588,7 +588,7 @@ export function DocumentShell({
             label="메뉴 닫기"
             onClick={() => closeMenu()}
           >
-            <Icon name="x" />
+            <XIcon />
           </IconButton>
           <p>Design system</p>
           <p className="sidebar-implementation">
@@ -602,6 +602,7 @@ export function DocumentShell({
           aria-label="문서 탐색"
         >
           <Tree
+            classNames={{ children: "docs-tree-children", branch: "docs-tree-branch", summary: "docs-tree-summary", item: "docs-tree-item" }}
             label="문서 목록"
             items={navigationItems}
             value={current.route}

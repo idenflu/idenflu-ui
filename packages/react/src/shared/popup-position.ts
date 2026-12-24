@@ -1,3 +1,4 @@
+import { setDataFlag } from './data-flag';
 import * as React from 'react';
 import { useClientLayoutEffect } from './use-client-layout-effect';
 import type { Placement } from './types';
@@ -109,7 +110,7 @@ export function usePopupPosition(open: boolean, placement: PopupPlacement, trigg
       const limited = height > below && height > above;
       opensAbove = limited ? above > below : height > below;
       const space = Math.min(opensAbove ? above : below, viewport.bottom - viewport.top);
-      element.toggleAttribute('data-scrollable', limited);
+      setDataFlag(element, 'data-scrollable', limited);
       element.style.maxHeight = limited ? `${Math.max(0, space)}px` : '';
       // Browsers bring back the scroll position of the previous opening.
       if (limited && !wasLimited) element.scrollTop = 0;

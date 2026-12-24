@@ -143,7 +143,7 @@ export function ErrorSummary({ items, onSelect }: { items: readonly SummaryItem[
   return (
     <Alert severity="danger" role="region" aria-labelledby={titleId}>
       <AlertTitle id={titleId}>{items.length}개 항목을 확인해주세요</AlertTitle>
-      <ul style={{ margin: 'var(--space-01) 0 0', paddingInlineStart: 'var(--space-05)' }}>
+      <ul style={{ margin: 'var(--ids-space-01) 0 0', paddingInlineStart: 'var(--ids-space-05)' }}>
         {items.map(item => (
           <li key={item.name}>
             <a href={`#${item.id}`} onClick={event => { event.preventDefault(); onSelect(item.name); }}>{item.label}</a> · {item.message}

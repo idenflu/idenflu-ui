@@ -8,7 +8,7 @@ const layouts=[
   {value:'full-menu',title:'전체 메뉴형',width:1440},
 ];
 const sample=(layout,hash='')=>`/index.html?layout=${layout}${hash}`;
-const panel=page=>page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
+const panel=page=>page.locator('.layout-workspace-panel:not([hidden])');
 const heading=(page,name)=>panel(page).getByRole('heading',{level:1,name,exact:true});
 const content=page=>page.locator('.layout-workspace-content');
 const tabs=page=>page.getByRole('tablist',{name:'열린 업무 화면',exact:true});
@@ -33,7 +33,7 @@ async function openProjectPage(page,layout,name,isMobile){
 async function expectCurrentPage(page,layout,name,isMobile){
   if(isMobile){
     await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();
-    await expect(drawer(page).locator('.idsTree-item[aria-current="true"]')).toHaveText(name);
+    await expect(drawer(page).locator('.layout-tree-item[aria-current="true"]')).toHaveText(name);
     await page.keyboard.press('Escape');
     await expect(drawer(page)).toBeHidden();
     return;
@@ -45,7 +45,7 @@ async function expectCurrentPage(page,layout,name,isMobile){
 async function searchMobile(page){
   await panel(page).getByRole('searchbox',{name:'프로젝트명 / ID',exact:true}).fill('모바일');
   await panel(page).getByRole('button',{name:'검색',exact:true}).click();
-  await expect(panel(page).locator('.idsFilterBar-root')).toContainText('모바일',{timeout:10000});
+  await expect(panel(page).locator('.layout-filter-panel')).toContainText('모바일',{timeout:10000});
   await expect(panel(page).getByRole('button',{name:'검색',exact:true})).toBeEnabled();
 }
 
@@ -73,7 +73,7 @@ for(const {value,width} of layouts){
     const rows=panel(page).locator('.layout-project-link');
     const count=await rows.count();
     expect(count).toBeGreaterThan(0);
-    const grid=panel(page).locator('.idsDataGrid-scroll');
+    const grid=panel(page).locator('.layout-project-scroll');
     const row=rows.nth(Math.min(count-1,2));
     const name=await row.locator('.layout-project-link-title').innerText();
     await row.scrollIntoViewIfNeeded();
@@ -185,7 +185,7 @@ for(const {value,width} of layouts){
       await open.focus();
       await page.keyboard.press('Enter');
       await expect(drawer(page)).toBeVisible();
-      await expect(drawer(page).locator('.idsTree-item[aria-current="true"]')).toHaveText('전체 프로젝트');
+      await expect(drawer(page).locator('.layout-tree-item[aria-current="true"]')).toHaveText('전체 프로젝트');
       await page.keyboard.press('Escape');
       await expect(drawer(page)).toBeHidden();
       await expect(open).toBeFocused();
@@ -203,7 +203,7 @@ for(const {value,width} of layouts){
     await expect(page).toHaveURL(/#\/members$/);
     await expect(tabs(page)).toHaveCount(0);
     await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();
-    await expect(drawer(page).locator('.idsTree-item[aria-current="true"]')).toHaveText('멤버 관리');
+    await expect(drawer(page).locator('.layout-tree-item[aria-current="true"]')).toHaveText('멤버 관리');
   });
 }
 
@@ -214,7 +214,7 @@ test('issue #225: navigation keeps its 40px height and follows a taller control 
     await expect(item).toBeVisible();
     const height=()=>item.evaluate(element=>Math.round(element.getBoundingClientRect().height));
     expect(await height()).toBe(40);
-    await page.evaluate(()=>document.documentElement.style.setProperty('--control-base-height','48px'));
+    await page.evaluate(()=>document.documentElement.style.setProperty('--ids-control-base-height','48px'));
     expect(await height()).toBe(48);
   }
 });

@@ -11,9 +11,9 @@ async function recordEntry(page,title,control){
     document.addEventListener('click',()=>{
       let attempts=0;
       const sample=()=>{
-        const panel=document.querySelector('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
-        const grid=panel?.querySelector('.idsDataGrid-root');
-        const scroll=grid?.querySelector('.idsDataGrid-scroll');
+        const panel=document.querySelector('.layout-workspace-panel:not([hidden])');
+        const grid=panel?.querySelector('.layout-project-grid');
+        const scroll=grid?.querySelector('.layout-project-scroll');
         if(scroll&&panel.querySelector('h1')?.textContent===title){
           window.__gridEntryFrames.push({
             width:scroll.clientWidth,height:scroll.clientHeight,
@@ -41,7 +41,7 @@ for(const nativeGutter of [true,false])test.describe(nativeGutter?'native scroll
     await page.setViewportSize({width:1498,height});
     await page.goto('/index.html?layout=sidebar');
     // Match overlay scrollbars, whose native viewport does not reserve space.
-    if(!nativeGutter)await page.addStyleTag({content:'.idsDataGrid-scroll { scrollbar-width:none; } .idsDataGrid-scroll::-webkit-scrollbar { display:none; }'});
+    if(!nativeGutter)await page.addStyleTag({content:'.layout-project-scroll { scrollbar-width:none; } .layout-project-scroll::-webkit-scrollbar { display:none; }'});
     for(const title of ['검토 요청','완료된 프로젝트']){
       await recordEntry(page,title,page.locator('.layout-tree-navigation:visible').getByRole('treeitem',{name:title,exact:true}));
     }

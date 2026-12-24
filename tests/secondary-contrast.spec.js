@@ -10,12 +10,12 @@ async function mount(page, testInfo, content) {
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head><style>
     *, *::before, *::after { transition:none !important; animation:none !important; }
-    #cases { display:grid; justify-items:start; gap:12px; padding:16px; background:var(--canvas); color:var(--text); }
+    #cases { display:grid; justify-items:start; gap:12px; padding:16px; background:var(--ids-canvas); color:var(--ids-text); }
   </style></head><body><main id="cases">${renderToStaticMarkup(h(React.Fragment, null, ...content))}</main></body></html>`);
   await addPublicStyles(page);
   const theme = testInfo.project.use.colorScheme;
   await page.locator('html').evaluate((element, value) => { element.dataset.theme = value; }, theme);
-  const canvas = await page.locator('html').evaluate(root => getComputedStyle(root).getPropertyValue('--canvas').trim().toLowerCase());
+  const canvas = await page.locator('html').evaluate(root => getComputedStyle(root).getPropertyValue('--ids-canvas').trim().toLowerCase());
   expect(canvas, 'the public stylesheet supplies the theme canvas').toBe(theme === 'dark' ? '#1d1d1d' : '#ffffff');
   return theme;
 }
@@ -59,7 +59,7 @@ function contrastLog() {
 
 test('field errors remain readable on the theme canvas and raised surfaces', {tag:'@theme'}, async ({page}, testInfo) => {
   await mount(page, testInfo, ['canvas', 'surface-raised'].map(surface =>
-    h('div', {key:surface, style:{background:`var(--${surface})`}},
+    h('div', {key:surface, style:{background:`var(--ids-${surface})`}},
       h(C.TextField, {label:surface, error:`${surface} 오류`}))));
   for (const surface of ['canvas', 'surface-raised']) {
     const error = page.getByText(`${surface} 오류`, {exact:true});
@@ -192,7 +192,8 @@ test('Alert, Badge and Avatar text stays readable in each default theme', {tag:'
   }
   for (const color of ['primary', 'neutral']) {
     const avatar = page.locator(`[data-case="avatar ${color}"]`);
-    await expect(avatar).toHaveClass(new RegExp(`\\bidsAvatar-${color}\\b`));
+    if (color === 'neutral') await expect(avatar).toHaveClass(/\bidsAvatar-neutral\b/);
+    else await expect(avatar).not.toHaveClass(/\bidsAvatar-neutral\b/);
     await log.measure(avatar, `${color} Avatar initial`);
   }
 

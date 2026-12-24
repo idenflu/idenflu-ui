@@ -1,42 +1,46 @@
 .idsTable-scroll {
   /* Keep scroll padding stable. Only inset the shades while the focus ring is visible. */
-  --_table-scroll-shade: var(--space-04);
-  --_table-scroll-ring: 2px;
+  --_ids-table-scroll-shade: var(--ids-space-04);
   /*
    * Width of the side lines, 0px until showSideBorders is set. They are drawn
    * over the viewport edge and take no layout space, so column widths and row
    * heights stay the same. Shades and the selected row bar start inside them.
    */
-  --_table-frame-width: 0px;
-  --_table-scroll-inset: var(--_table-frame-width);
+  --_ids-table-frame-width: 0px;
+  --_ids-table-scroll-inset: var(--_ids-table-frame-width);
   /* The shades never cover the lines above the first row and below the last one. */
-  --_table-scroll-block-inset: 1px;
+  --_ids-table-scroll-block-inset: 1px;
   /*
-   * Black in both themes, at the density of --shadow-popup, so columns read as
+   * Black in both themes, at the density of --ids-shadow-popup, so columns read as
    * passing under the edge instead of being washed out by the canvas color.
    */
-  --_table-scroll-fade: rgb(0 0 0 / 10%);
-  --_table-scroll-start-inset: 0px;
-  --_table-scroll-layer: 2;
-  --_table-scroll-height: 0px;
-  --_table-scroll-block-size: max(0px, calc(var(--_table-scroll-height) - 2 * var(--_table-scroll-block-inset)));
+  --_ids-table-scroll-fade: rgb(0 0 0 / 10%);
+  --_ids-table-scroll-start-inset: 0px;
+  --_ids-table-scroll-layer: 2;
+  --_ids-table-scroll-height: 0px;
+  --_ids-table-scroll-block-size: max(0px, calc(var(--_ids-table-scroll-height) - 2 * var(--_ids-table-scroll-block-inset)));
 
   min-width: 0;
   max-width: 100%;
-  border-radius: var(--control-radius);
+  border-radius: var(--ids-control-radius);
   overflow-x: auto;
   /* Keyboard focus and scrollIntoView stop clear of both shades. */
-  scroll-padding-inline: calc(var(--_table-scroll-shade) + var(--_table-scroll-ring));
+  scroll-padding-inline: calc(var(--_ids-table-scroll-shade) + var(--_ids-focus-width));
+  /* A host frame reserves the border outside the scrollport. The pinned
+     width belongs to the host, but Table owns shade and focus geometry. */
+  &:where([data-ids-outer-frame="true"]) {
+    --_ids-table-scroll-block-inset: 0px;
+    --_ids-table-scroll-start-inset: var(--_ids-pinned-inset, 0px);
+    --_ids-table-scroll-layer: 5;
+    scroll-padding-inline-start: calc(var(--_ids-table-scroll-start-inset) + var(--_ids-table-scroll-shade) + var(--_ids-focus-width));
+  }
+
   /*
    * The outline follows the scrollport, not the table, so the side lines stay
    * in view while columns scroll and paint over the header and row backgrounds.
    */
-  outline: var(--_table-frame-width) solid var(--border);
-  outline-offset: calc(-1 * var(--_table-frame-width));
-
-  &:where([data-theme="dark"], [data-theme="dark"] *) {
-    --_table-scroll-fade: rgb(0 0 0 / 32%);
-  }
+  outline: var(--_ids-table-frame-width) solid var(--ids-border);
+  outline-offset: calc(-1 * var(--_ids-table-frame-width));
 
   /*
    * The table asks for the side lines and its nearest scroll area draws them. A
@@ -47,27 +51,27 @@
       :has(
         > .idsTable-sideBorders,
         > :not(.idsTable-scroll, .idsTable-viewport, .idsTable-root)
-          .idsTable-sideBorders:not([data-scroll-vertically] > *)
+          .idsTable-sideBorders:not([data-scroll-vertically="true"] > *)
       )
     ) {
-    --_table-frame-width: 1px;
+    --_ids-table-frame-width: 1px;
   }
 
   /* A capped table draws its frame on .idsTable-viewport, around the scrollbars. */
-  &[data-scroll-vertically] {
+  &:where([data-scroll-vertically="true"]) {
     outline: 0;
   }
 
   &:focus-visible {
-    --_table-scroll-inset: var(--_table-scroll-ring);
-    --_table-scroll-block-inset: var(--_table-scroll-ring);
+    --_ids-table-scroll-inset: var(--_ids-focus-width);
+    --_ids-table-scroll-block-inset: var(--_ids-focus-width);
     /*
      * The outline paints over the header and row backgrounds, which cover the
      * inset shadow, and stays visible in forced colors.
      */
-    outline: 2px solid var(--focus);
-    outline-offset: -2px;
-    box-shadow: inset 0 0 0 2px var(--focus);
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: calc(-1 * var(--_ids-focus-width));
+    box-shadow: inset 0 0 0 var(--_ids-focus-width) var(--ids-focus);
   }
 
   /*
@@ -77,37 +81,38 @@
    * their size, so the table keeps its position and scroll size.
    */
   @media (forced-colors: none) {
-    &[data-scroll-start]::before,
-    &[data-scroll-end]::after {
+    &:where([data-scroll-start="true"])::before,
+    &:where([data-scroll-end="true"])::after {
       content: "";
       display: block;
       position: sticky;
-      inset-block: var(--_table-scroll-block-inset);
-      z-index: var(--_table-scroll-layer);
+      inset-block: var(--_ids-table-scroll-block-inset);
+      z-index: var(--_ids-table-scroll-layer);
       flex: none;
-      inline-size: var(--_table-scroll-shade);
-      block-size: var(--_table-scroll-block-size);
-      margin-inline-end: calc(-1 * var(--_table-scroll-shade));
+      inline-size: var(--_ids-table-scroll-shade);
+      block-size: var(--_ids-table-scroll-block-size);
+      margin-inline-end: calc(-1 * var(--_ids-table-scroll-shade));
       pointer-events: none;
-      background: linear-gradient(to right, var(--_table-scroll-fade), transparent);
+      background: linear-gradient(to right, var(--_ids-table-scroll-fade), transparent);
     }
 
-    &[data-scroll-start]::before {
-      inset-inline-start: max(var(--_table-scroll-inset), var(--_table-scroll-start-inset));
-      margin-block-end: calc(-1 * var(--_table-scroll-block-size));
+    &:where([data-scroll-start="true"])::before {
+      inset-inline-start: max(var(--_ids-table-scroll-inset), var(--_ids-table-scroll-start-inset));
+      margin-block-end: calc(-1 * var(--_ids-table-scroll-block-size));
     }
 
-    &[data-scroll-end]::after {
-      inset-inline-start: calc(100% - var(--_table-scroll-shade) - var(--_table-scroll-inset));
-      margin-block-start: calc(-1 * var(--_table-scroll-block-size));
+    &:where([data-scroll-end="true"])::after {
+      inset-inline-start: calc(100% - var(--_ids-table-scroll-shade) - var(--_ids-table-scroll-inset));
+      margin-block-start: calc(-1 * var(--_ids-table-scroll-block-size));
     }
 
-    &:dir(ltr)::after, &:dir(rtl)::before {
+    &:where(:dir(ltr))::after,
+    &:where(:dir(rtl))::before {
       transform: scaleX(-1);
     }
   }
 
-  &[data-native-scrollbars] {
+  &:where([data-native-scrollbars="true"]) {
     scrollbar-width: none;
 
     &::-webkit-scrollbar {
@@ -115,18 +120,15 @@
     }
   }
 
-  &[data-scroll-vertically] {
+  &:where([data-scroll-vertically="true"]) {
     min-height: 0;
     overflow: auto;
 
-    & > .idsTable-root {
-      border-collapse: separate;
-      border-spacing: 0;
-
+    :where(&) > .idsTable-root {
       & > :where(thead, tfoot) {
         position: sticky;
         z-index: 1;
-        background: var(--canvas);
+        background: var(--ids-canvas);
       }
 
       & > :where(thead) {
@@ -139,7 +141,7 @@
     }
   }
 
-  &[data-fill-height] > .idsTable-root {
+  :where(&[data-fill-height="true"]) > .idsTable-root {
     min-height: 100%;
 
     /* Let the last body absorb spare height without stretching its content rows. */
@@ -152,7 +154,7 @@
 }
 
 .idsTable-viewport {
-  --_table-frame-width: 0px;
+  --_ids-table-frame-width: 0px;
 
   position: relative;
   display: grid;
@@ -162,13 +164,13 @@
   min-height: 0;
 
   /* 높이를 제한한 표는 스크롤바까지 감싼 외곽만 둥글게 한다. DataGrid는 자체 테두리를 쓴다. */
-  &:has(> .idsTable-scroll[data-scroll-vertically]) {
-    border-radius: var(--control-radius);
+  &:where(:has(> .idsTable-scroll[data-scroll-vertically="true"])) {
+    border-radius: var(--ids-control-radius);
     overflow: clip;
   }
 
   &:where(:has(> .idsTable-scroll > .idsTable-sideBorders)) {
-    --_table-frame-width: 1px;
+    --_ids-table-frame-width: 1px;
   }
 
   /*
@@ -182,8 +184,8 @@
     inset: 0;
     z-index: 3;
     box-sizing: border-box;
-    border: solid var(--border);
-    border-width: 1px var(--_table-frame-width);
+    border: solid var(--ids-border);
+    border-width: 1px var(--_ids-table-frame-width);
     border-radius: inherit;
     pointer-events: none;
   }
@@ -200,28 +202,18 @@
     grid-area: 1 / 1 / 2 / 2;
     z-index: 4;
     box-sizing: border-box;
-    border: 2px solid var(--focus);
+    border: var(--_ids-focus-width) solid var(--ids-focus);
     border-radius: inherit;
     pointer-events: none;
   }
 
-  &[data-fill-height] {
+  &:where([data-fill-height="true"]) {
     flex: 1;
   }
 
-  & > .idsTable-scroll {
+  :where(&) > .idsTable-scroll {
     grid-area: 1 / 1;
     border-radius: 0;
-  }
-
-  &:has(> :where(.idsTable-scrollbarVertical))
-    > .idsTable-scroll[data-scroll-vertically]
-    > .idsTable-root
-    > :where(.idsTable-body:not(:has(~ .idsTable-body)))
-    > :where(.idsTable-row):last-child
-    > :where(.idsTable-cell) {
-    /* Preserve row height so this rule cannot change whether the table overflows. */
-    border-bottom-color: transparent;
   }
 }
 
@@ -243,9 +235,9 @@
 .idsTable-scrollbarHorizontal {
   &:focus-visible {
     /* The transparent outline shows in forced colors, which drop box-shadow. */
-    outline: 2px solid transparent;
-    outline-offset: -2px;
-    box-shadow: inset 0 0 0 2px var(--focus);
+    outline: var(--_ids-focus-width) solid transparent;
+    outline-offset: calc(-1 * var(--_ids-focus-width));
+    box-shadow: inset 0 0 0 var(--_ids-focus-width) var(--ids-focus);
   }
 }
 
@@ -253,15 +245,15 @@
 .idsTable-scrollbarFooter {
   box-sizing: border-box;
   grid-area: 1 / 2;
-  background: var(--canvas);
-  border-block: 1px solid var(--border);
+  background: var(--ids-canvas);
+  border-block: 1px solid var(--ids-border);
 }
 
 .idsTable-scrollbarHeader {
   position: relative;
   align-self: start;
   /* Continues the column header background above the scrollbar. */
-  background: var(--surface);
+  background: var(--ids-surface);
 }
 
 .idsTable-scrollbarFooter {
@@ -272,7 +264,7 @@
   position: absolute;
   inset-inline: 0;
   height: 1px;
-  background: var(--border);
+  background: var(--ids-border);
 }
 
 .idsTable-scrollbarCorner {
@@ -284,52 +276,57 @@
   min-width: 420px;
   border-collapse: collapse;
   text-align: left;
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-body);
+  font-size: var(--ids-font-size-body);
+  line-height: var(--ids-line-height-body);
   font-variant-numeric: tabular-nums;
+
+  :where(.idsTable-scroll[data-scroll-vertically="true"]) > & {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
 
   & :where(.idsTable-cell) {
     /* Reset on every cell, so a table inside a cell does not inherit the line. */
-    --_table-column-divider: 0 0 transparent;
+    --_ids-table-column-divider: 0 0 transparent;
 
-    padding-block: var(--space-02);
-    padding-inline: var(--space-04);
-    border-bottom: 1px solid var(--border-subtle);
+    padding-block: var(--ids-space-02);
+    padding-inline: var(--ids-space-04);
+    border-bottom: 1px solid var(--ids-border-subtle);
     vertical-align: middle;
   }
 
   & :where(.idsTable-headerCell) {
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--ids-font-weight-medium);
   }
 
   &
     > :where(.idsTable-header)
     > :where(.idsTable-row)
     > :where(.idsTable-headerCell) {
-    border-block: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
+    border-block: 1px solid var(--ids-border);
+    background: var(--ids-surface);
+    color: var(--ids-text);
   }
 
   &:where(.idsTable-sm)
     > :where(thead, tbody, tfoot)
     > :where(tr)
     > :where(.idsTable-cell) {
-    padding-block: var(--space-01);
+    padding-block: var(--ids-space-01);
   }
 
   &:where(.idsTable-lg)
     > :where(thead, tbody, tfoot)
     > :where(tr)
     > :where(.idsTable-cell) {
-    padding-block: var(--space-03);
+    padding-block: var(--ids-space-03);
   }
 
   &
     > :where(.idsTable-footer)
     > :where(.idsTable-row)
     > :where(.idsTable-cell) {
-    border-block: 1px solid var(--border);
+    border-block: 1px solid var(--ids-border);
     font-weight: inherit;
   }
 
@@ -338,14 +335,11 @@
     > :where(.idsTable-body:not(thead ~ *, tbody ~ *))
     > :where(.idsTable-row:first-child)
     > :where(.idsTable-cell) {
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--ids-border);
   }
 
-  &
-    > :where(.idsTable-body)
-    > :where(.idsTable-row):last-child
-    > :where(.idsTable-cell) {
-    border-bottom-color: var(--border);
+  & > :where(.idsTable-body) > :where(.idsTable-row:last-child) > :where(.idsTable-cell) {
+    border-bottom-color: var(--ids-border);
   }
 
   /*
@@ -354,69 +348,80 @@
    * that spans rows draws the line before it over its full height, because the
    * later rows it covers have no cell there to follow.
    */
-  &.idsTable-columnDividers
-    > :where(.idsTable-body)
-    > :where(.idsTable-row)
-    > :where(.idsTable-cell) {
-    &:where(:not(:last-child, :has(+ [rowspan]))) {
-      --_table-column-divider: inset -1px 0 var(--border-subtle);
+  &:where(.idsTable-columnDividers) > :where(.idsTable-body) > :where(.idsTable-row) > :where(.idsTable-cell) {
+    &:where(:not(:last-child, :has(+ [rowspan]), [data-pinned="start"])) {
+      --_ids-table-column-divider: inset -1px 0 var(--ids-border-subtle);
 
-      box-shadow: var(--_table-column-divider);
+      box-shadow: var(--_ids-table-column-divider);
 
       &:where(:dir(rtl)) {
-        --_table-column-divider: inset 1px 0 var(--border-subtle);
+        --_ids-table-column-divider: inset 1px 0 var(--ids-border-subtle);
       }
 
       /* Forced colors drop box-shadow, so a border takes over. */
       @media (forced-colors: active) {
-        border-inline-end: 1px solid var(--border-subtle);
+        border-inline-end: 1px solid var(--ids-border-subtle);
       }
     }
 
     &:where([rowspan]:not(:first-child)) {
-      --_table-row-span-divider: inset 1px 0 var(--border-subtle);
+      --_ids-table-row-span-divider: inset 1px 0 var(--ids-border-subtle);
 
-      box-shadow: var(--_table-row-span-divider), var(--_table-column-divider);
+      box-shadow: var(--_ids-table-row-span-divider), var(--_ids-table-column-divider);
 
       &:where(:dir(rtl)) {
-        --_table-row-span-divider: inset -1px 0 var(--border-subtle);
+        --_ids-table-row-span-divider: inset -1px 0 var(--ids-border-subtle);
       }
 
       @media (forced-colors: active) {
-        border-inline-start: 1px solid var(--border-subtle);
+        border-inline-start: 1px solid var(--ids-border-subtle);
       }
-    }
-  }
-
-  &.idsTable-interactive > :where(.idsTable-body) > :where(.idsTable-row) {
-    cursor: pointer;
-
-    &:where(:not([data-selected="true"])):where(:hover, :has(:focus-visible)) {
-      background: var(--surface-hover);
-    }
-
-    &[data-selected="true"]:where(:hover) {
-      background: var(--surface-selected-hover);
     }
   }
 
   & > :where(.idsTable-body) > :where(.idsTable-row)[data-selected="true"] {
-    background: var(--surface-selected);
+    background: var(--ids-surface-selected);
 
-    & > :where(.idsTable-cell):first-child {
+    & > :where(.idsTable-cell:first-child) {
       /* Starts inside the side line so the whole bar stays visible. */
       box-shadow:
-        inset calc(2px + var(--_table-frame-width, 0px)) 0 var(--primary),
-        var(--_table-column-divider);
+        inset calc(2px + var(--_ids-table-frame-width, 0px)) 0 var(--ids-primary),
+        var(--_ids-table-column-divider);
     }
 
     @media (forced-colors: active) {
-      outline: 2px solid Highlight;
+      outline: var(--_ids-focus-width) solid Highlight;
       outline-offset: -2px;
     }
   }
 
-  & .idsSelection-label {
-    min-block-size: var(--line-height-body);
+  &:where([data-interactive="true"]) > :where(.idsTable-body) > :where(.idsTable-row) {
+    cursor: pointer;
+
+    &:where(:not([data-selected="true"])):where(:hover, :has(:focus-visible)) {
+      background: var(--ids-surface-hover);
+    }
+
+    &[data-selected="true"]:where(:hover) {
+      background: var(--ids-surface-selected-hover);
+    }
   }
+
+  --_ids-row-label-height: var(--ids-line-height-body);
+}
+
+@scope ([data-theme="dark"]) to ([data-theme="light"]) {
+  .idsTable-scroll:where(:scope, :scope *) {
+    --_ids-table-scroll-fade: rgb(0 0 0 / 32%);
+  }
+}
+
+.idsTable-viewport:where(:has(> .idsTable-scrollbarVertical))
+  > :where(.idsTable-scroll[data-scroll-vertically="true"])
+  > :where(.idsTable-root)
+  > :where(.idsTable-body:not(:has(~ .idsTable-body)))
+  > :where(.idsTable-row:last-child)
+  > :where(.idsTable-cell) {
+  /* Preserve row height so this rule cannot change whether the table overflows. */
+  border-bottom-color: transparent;
 }

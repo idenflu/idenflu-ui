@@ -77,7 +77,7 @@ export function DatePickerPlaygroundExample({ values }: { values: DatePickerPlay
   // The date stays while the props change.
   const [value, setValue] = React.useState<DateValue>("2026-11-02");
   return (
-    <Box display="grid" gap="var(--space-02)" width="100%" maxWidth="360px" minWidth={0}>
+    <Box display="grid" gap="var(--ids-space-02)" width="100%" maxWidth="360px" minWidth={0}>
       <DatePicker
         label="방문 예정일"
         helperText="YYYY-MM-DD 또는 숫자 8자리로 입력해주세요."
@@ -95,7 +95,7 @@ export function DateRangePickerPlaygroundExample({ values }: { values: DateRange
   const [value, setValue] = React.useState<DateRangeValue>(["2026-11-02", "2026-11-06"]);
   return (
     // No max width: the field takes the width of its area, which decides the auto arrangement.
-    <Box display="grid" gap="var(--space-02)" width="100%" minWidth={0}>
+    <Box display="grid" gap="var(--ids-space-02)" width="100%" minWidth={0}>
       <DateRangePicker
         label="휴가 기간"
         {...dateRangePickerPlaygroundProps(values)}
@@ -121,7 +121,7 @@ export function datePickerPlaygroundCode(values: DatePickerPlaygroundValues) {
     "export function DatePickerExample() {",
     "  const [value, setValue] = useState<DateValue>('2026-11-02');",
     "  return (",
-    '    <Box display="grid" gap="var(--space-02)" width="100%" maxWidth="360px" minWidth={0}>',
+    '    <Box display="grid" gap="var(--ids-space-02)" width="100%" maxWidth="360px" minWidth={0}>',
     "      <DatePicker",
     '        label="방문 예정일"',
     `        helperText="YYYY-MM-DD 또는 숫자 8자리로 입력해주세요."${jsxAttributes(datePickerPlaygroundProps(values))}`,
@@ -141,7 +141,7 @@ export function dateRangePickerPlaygroundCode(values: DateRangePickerPlaygroundV
     "export function DateRangePickerExample() {",
     "  const [value, setValue] = useState<DateRangeValue>(['2026-11-02', '2026-11-06']);",
     "  return (",
-    '    <Box display="grid" gap="var(--space-02)" width="100%" minWidth={0}>',
+    '    <Box display="grid" gap="var(--ids-space-02)" width="100%" minWidth={0}>',
     "      <DateRangePicker",
     `        label="휴가 기간"${jsxAttributes(dateRangePickerPlaygroundProps(values))}`,
     "        value={value}",

@@ -5,7 +5,8 @@ import { TemporalFieldFormExample } from "../../../temporal-field-form-example";
 import { NumberBindingExample } from "./binding-example";
 import { NumberFieldVariantDemo } from "./variant-demo";
 import * as React from "react";
-import { CodeBlock, Grid, Icon, NumberField, Switch } from "@idenflu/idf-ui-react";
+import { CodeBlock, Grid, NumberField, Switch } from "@idenflu/idf-ui-react";
+import { UserIcon, CalendarIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
 
@@ -129,7 +130,7 @@ export function NumberDemos() {
           <NumberField
             label="참여 인원"
             alignment="start"
-            prefix={<Icon name="user" />}
+            prefix={<UserIcon />}
             defaultValue="8"
             min="0"
             max="100"
@@ -139,7 +140,7 @@ export function NumberDemos() {
           <NumberField
             label="작업 기간"
             alignment="center"
-            prefix={<Icon name="calendar" />}
+            prefix={<CalendarIcon />}
             defaultValue="3"
             min="0"
             step="0.5"
@@ -152,7 +153,7 @@ export function NumberDemos() {
           code={`<NumberField
   label="참여 인원"
   alignment="start"
-  prefix={<Icon name="user" />}
+  prefix={<UserIcon />}
   defaultValue="8"
   min="0"
   max="100"
@@ -161,7 +162,7 @@ export function NumberDemos() {
 <NumberField
   label="작업 기간"
   alignment="center"
-  prefix={<Icon name="calendar" />}
+  prefix={<CalendarIcon />}
   defaultValue="3"
   min="0"
   step="0.5"

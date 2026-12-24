@@ -103,6 +103,23 @@ const cases = [
 ];
 
 for (const [name, Component, propsList] of cases) {
+  test(`${name} applies the app popup class only to its open dialog`, async () => {
+    const f = fixture();
+    try {
+      await f.render(h(Component, { label: name, classNames: { popup: 'app-dialog' } }));
+      const trigger = f.container.querySelector('button[aria-haspopup=dialog]');
+      assert.equal(f.container.querySelector('.app-dialog'), null);
+      await click(trigger);
+      const dialogs = f.container.querySelectorAll('.app-dialog');
+      assert.equal(dialogs.length, 1);
+      assert.equal(dialogs[0].getAttribute('role'), 'dialog');
+      assert.equal(trigger.getAttribute('aria-expanded'), 'true');
+      await key(document.activeElement, 'Escape');
+      assert.equal(f.container.querySelector('.app-dialog'), null);
+      assert.equal(document.activeElement, trigger);
+    } finally { await f.dispose(); }
+  });
+
   test(`${name} renders the same markup when variant is omitted or default, and fill only adds its root class`, () => {
     for (const props of propsList) {
       const omitted = renderToStaticMarkup(h(Component, props));
@@ -134,7 +151,7 @@ test('fill puts each picker input, range separator and popup button in the one f
     assert.equal(root.querySelector(':scope > .idsField-body > .idsField-group'), groups[0], 'the filled group sits directly in the field body');
     const parts = [...groups[0].children]
       .filter(node => !node.matches('label'))
-      .map(node => node.matches('.idsField-input') ? 'input' : node.matches('.idsDatePicker-rangeSeparator') ? 'separator' : node.matches('.idsField-action') ? 'button' : node.tagName);
+      .map(node => node.matches('.idsField-input') ? 'input' : node.matches('.idsField-pickerRangeSeparator') ? 'separator' : node.matches('.idsField-action') ? 'button' : node.tagName);
     assert.deepEqual(parts, range ? ['input', 'separator', 'input', 'button'] : ['input', 'button']);
     assert.equal(root.querySelectorAll('.idsField-fill').length, 0, 'no inner element carries a fill class');
   }
@@ -147,11 +164,11 @@ test('fill DatePicker keeps calendar opening, keyboard movement, selection, Esca
   const f = fixture(), changes = [];
   try {
     await f.render(h('form', null, h(DatePicker, { label: '등록일', name: 'date', variant: 'fill', defaultValue: '2026-11-12', onValueChange: value => changes.push(value) })));
-    const root = f.container.querySelector('.idsDatePicker-root'), trigger = root.querySelector('.idsField-action');
+    const root = f.container.querySelector('.idsField-root'), trigger = root.querySelector('.idsField-action');
     assert.ok(root.classList.contains('idsField-fill'));
     await click(trigger);
     assert.equal(trigger.getAttribute('aria-expanded'), 'true');
-    const popup = root.querySelector('.idsDatePicker-popup');
+    const popup = root.querySelector('.idsField-pickerPopup');
     assert.ok(popup);
     assert.equal(popup.closest('.idsField-group'), null, 'the calendar is outside the filled group');
     assert.equal(document.activeElement.getAttribute('aria-label'), '2026년 11월 12일');
@@ -159,14 +176,14 @@ test('fill DatePicker keeps calendar opening, keyboard movement, selection, Esca
     assert.equal(document.activeElement.getAttribute('aria-label'), '2026년 11월 13일');
     await click(document.activeElement);
     assert.deepEqual(changes, ['2026-11-13']);
-    assert.equal(root.querySelector('.idsDatePicker-popup'), null);
+    assert.equal(root.querySelector('.idsField-pickerPopup'), null);
     assert.equal(document.activeElement, trigger, 'focus returns to the calendar button');
     assert.deepEqual(formValues(f.container.querySelector('form')), { date: '2026-11-13' });
 
     await click(trigger);
     await key(document.activeElement, 'Escape');
     assert.equal(trigger.getAttribute('aria-expanded'), 'false');
-    assert.equal(root.querySelector('.idsDatePicker-popup'), null);
+    assert.equal(root.querySelector('.idsField-pickerPopup'), null);
     assert.equal(document.activeElement, trigger);
     assert.deepEqual(changes, ['2026-11-13']);
   } finally { await f.dispose(); }
@@ -195,12 +212,12 @@ test('fill DateRangePicker keeps focus movement between its inputs, typed values
     assert.equal(end.value, '2026-11-10');
 
     await click(form.querySelector('.idsField-action'));
-    assert.equal(form.querySelector('.idsDatePicker-popup').closest('.idsField-group'), null);
+    assert.equal(form.querySelector('.idsField-pickerPopup').closest('.idsField-group'), null);
     await click(day(form, '2026년 11월 20일'));
     assert.deepEqual(changes.at(-1), ['2026-11-20', null]);
     await click(day(form, '2026년 11월 18일'));
     assert.deepEqual(changes.at(-1), ['2026-11-18', '2026-11-20']);
-    assert.equal(form.querySelector('.idsDatePicker-popup'), null);
+    assert.equal(form.querySelector('.idsField-pickerPopup'), null);
     assert.deepEqual(formValues(form), { 'period-start': '2026-11-18', 'period-end': '2026-11-20' });
 
     await act(async () => form.reset());
@@ -212,7 +229,7 @@ test('fill TimePicker keeps keyboard opening, pending choices, confirmation and 
   const f = fixture(), changes = [];
   try {
     await f.render(h('form', null, h(TimePicker, { label: '회의 시간', name: 'time', variant: 'fill', defaultValue: '10:30', minuteStep: 15, onValueChange: value => changes.push(value) })));
-    const root = f.container.querySelector('.idsTimePicker-root');
+    const root = f.container.querySelector('.idsField-root');
     const input = root.querySelector('.idsField-input'), trigger = root.querySelector('.idsField-action');
     assert.ok(root.classList.contains('idsField-fill'));
     await focus(input);
@@ -243,7 +260,7 @@ test('fill DateTimePicker keeps keyboard opening, Escape and pending calendar an
   const f = fixture(), changes = [];
   try {
     await f.render(h('form', null, h(DateTimePicker, { label: '발송 일시', name: 'sendAt', variant: 'fill', defaultValue: '2026-11-12T14:30', minuteStep: 15, onValueChange: value => changes.push(value) })));
-    const root = f.container.querySelector('.idsDateTimePicker-root');
+    const root = f.container.querySelector('.idsField-root');
     const input = root.querySelector('.idsField-input'), trigger = root.querySelector('.idsField-action');
     assert.ok(root.classList.contains('idsField-fill'));
     await focus(input);
@@ -276,7 +293,7 @@ test('fill DateTimeRangePicker keeps focus movement between its inputs and confi
       label: '점검 기간', name: 'check', variant: 'fill', startLabel: '점검 시작 일시', endLabel: '점검 종료 일시',
       defaultValue: ['2026-11-12T09:00', '2026-11-12T17:30'], minuteStep: 30, onValueChange: value => changes.push(value),
     })));
-    const form = f.container.querySelector('form'), root = form.querySelector('.idsDateTimePicker-root');
+    const form = f.container.querySelector('form'), root = form.querySelector('.idsField-root');
     const group = root.querySelector(':scope > .idsField-body > .idsField-group');
     const [start, end] = group.querySelectorAll('.idsField-input'), trigger = group.querySelector('.idsField-action');
     assert.ok(root.classList.contains('idsField-fill'));

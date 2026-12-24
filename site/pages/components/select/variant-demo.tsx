@@ -1,4 +1,5 @@
-import { CodeBlock, Grid, Icon, MultiSelect, SearchSelect, Select } from "@idenflu/idf-ui-react";
+import { CodeBlock, Grid, MultiSelect, SearchSelect, Select } from "@idenflu/idf-ui-react";
+import { ListIcon, GridIcon, SearchIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 
 const variants = [
@@ -38,7 +39,8 @@ const statusOptions = [
   { value: "archived", label: "보관됨" },
 ];
 
-const code = `import { Icon, MultiSelect, SearchSelect, Select } from '@idenflu/idf-ui-react';
+const code = `import { MultiSelect, SearchSelect, Select } from '@idenflu/idf-ui-react';
+import { ListIcon, SearchIcon } from '@idenflu/idf-ui-react/icons';
 import '@idenflu/idf-ui-react/styles.css';
 
 const sortOptions = [
@@ -57,9 +59,9 @@ const teamOptions = [
 export function FillSelectExample() {
   return <>
     <Select label="정렬 기준 · 채움" variant="fill" options={sortOptions}
-      defaultValue="latest" prefixIcon={<Icon name="list" />} />
+      defaultValue="latest" prefixIcon={<ListIcon />} />
     <SearchSelect label="담당 팀 찾기 · 채움" variant="fill" options={teamOptions}
-      placeholder="팀 이름 검색" prefixIcon={<Icon name="search" />} />
+      placeholder="팀 이름 검색" prefixIcon={<SearchIcon />} />
     <MultiSelect label="협업 팀 · 채움" variant="fill" options={teamOptions}
       defaultValue={['design', 'development']} presentation="inline" searchable clearable />
   </>;
@@ -89,7 +91,7 @@ export function SelectVariantDemo() {
               variant={variant}
               options={sortOptions}
               defaultValue="latest"
-              prefixIcon={<Icon name="list" />}
+              prefixIcon={<ListIcon />}
             />
             <Select
               label={`보관 기간 · ${suffix}`}
@@ -116,7 +118,7 @@ export function SelectVariantDemo() {
               variant={variant}
               options={sortOptions}
               defaultValue="latest"
-              prefixIcon={<Icon name="grid" />}
+              prefixIcon={<GridIcon />}
               disabled
             />
             <SearchSelect
@@ -124,7 +126,7 @@ export function SelectVariantDemo() {
               variant={variant}
               options={teamOptions}
               placeholder="팀 이름 검색"
-              prefixIcon={<Icon name="search" />}
+              prefixIcon={<SearchIcon />}
             />
             <SearchSelect
               label={`검수 팀 · ${suffix}`}

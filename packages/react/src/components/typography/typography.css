@@ -13,110 +13,110 @@
 .idsText-root,
 .idsCaption-root {
   margin: 0;
-  font-family: var(--font-family-body);
+  font-family: var(--ids-font-family-body);
 }
 
 /* Size roles */
 
 .idsHeading-lg {
-  font-size: var(--font-size-page-title);
-  line-height: var(--line-height-page-title);
+  font-size: var(--ids-font-size-page-title);
+  line-height: var(--ids-line-height-page-title);
 }
 
 .idsHeading-md,
 .idsDialog-title,
-.idsEmptyState-lg > .idsEmptyState-title,
-:is(.idsSlides-title, .idsSlides-description)[data-text-size="heading"] {
-  font-size: var(--font-size-heading);
-  line-height: var(--line-height-heading);
+:where(.idsEmptyState-lg) > .idsEmptyState-title,
+:is(.idsSlides-title, .idsSlides-description):where([data-text-size="heading"]) {
+  font-size: var(--ids-font-size-heading);
+  line-height: var(--ids-line-height-heading);
 }
 
 .idsHeading-sm,
 .idsCard-title,
-.idsEmptyState-md > .idsEmptyState-title,
-:is(.idsSlides-title, .idsSlides-description)[data-text-size="title"] {
-  font-size: var(--font-size-title);
-  line-height: var(--line-height-title);
+:where(.idsEmptyState-md) > .idsEmptyState-title,
+:is(.idsSlides-title, .idsSlides-description):where([data-text-size="title"]) {
+  font-size: var(--ids-font-size-title);
+  line-height: var(--ids-line-height-title);
 }
 
 .idsText-root,
 .idsAccordion-root,
 .idsCard-description,
 .idsDescriptionList-root,
-.idsEmptyState-sm > .idsEmptyState-title,
+:where(.idsEmptyState-sm) > .idsEmptyState-title,
 .idsEmptyState-description,
 .idsList-root,
 .idsSelectableList-root,
 .idsStepper-label,
-:is(.idsSlides-title, .idsSlides-description)[data-text-size="body"] {
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-body);
+:is(.idsSlides-title, .idsSlides-description):where([data-text-size="body"]) {
+  font-size: var(--ids-font-size-body);
+  line-height: var(--ids-line-height-body);
 }
 
 .idsCaption-root,
 .idsCard-label,
 .idsDescriptionList-label,
-:is(.idsSlides-title, .idsSlides-description)[data-text-size="caption"] {
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
+:is(.idsSlides-title, .idsSlides-description):where([data-text-size="caption"]) {
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
 }
 
 /* Weight */
 
 .idsText-regular,
 .idsCaption-root,
-:is(.idsSlides-title, .idsSlides-description)[data-text-weight="regular"] {
-  font-weight: var(--font-weight-regular);
+:is(.idsSlides-title, .idsSlides-description):where([data-text-weight="regular"]) {
+  font-weight: var(--ids-font-weight-regular);
 }
 
 .idsText-medium,
-:is(.idsSlides-title, .idsSlides-description)[data-text-weight="medium"] {
-  font-weight: var(--font-weight-medium);
+:is(.idsSlides-title, .idsSlides-description):where([data-text-weight="medium"]) {
+  font-weight: var(--ids-font-weight-medium);
 }
 
 .idsHeading-root,
 .idsText-semibold,
-:is(.idsSlides-title, .idsSlides-description)[data-text-weight="semibold"] {
-  font-weight: var(--font-weight-semibold);
+:is(.idsSlides-title, .idsSlides-description):where([data-text-weight="semibold"]) {
+  font-weight: var(--ids-font-weight-semibold);
 }
 
 .idsText-bold,
-:is(.idsSlides-title, .idsSlides-description)[data-text-weight="bold"] {
-  font-weight: var(--font-weight-bold);
+:is(.idsSlides-title, .idsSlides-description):where([data-text-weight="bold"]) {
+  font-weight: var(--ids-font-weight-bold);
 }
 
 /* Color */
 
 .idsTypography-default {
-  color: var(--text);
+  color: var(--ids-text);
 }
 
 .idsTypography-secondary {
-  color: var(--text-secondary);
+  color: var(--ids-text-secondary);
 }
 
 .idsTypography-accent {
-  color: var(--text-accent);
+  color: var(--ids-text-accent);
 }
 
 .idsTypography-danger {
-  color: var(--text-danger);
+  color: var(--ids-text-danger);
 }
 
 /* Alignment */
 
 .idsTypography-start,
-:is(.idsSlides-title, .idsSlides-description)[data-text-align="start"] {
+:is(.idsSlides-title, .idsSlides-description):where([data-text-align="start"]) {
   text-align: start;
 }
 
 .idsTypography-center,
-:is(.idsSlides-title, .idsSlides-description)[data-text-align="center"] {
+:is(.idsSlides-title, .idsSlides-description):where([data-text-align="center"]) {
   text-align: center;
 }
 
 .idsTypography-end,
-:is(.idsSlides-title, .idsSlides-description)[data-text-align="end"] {
+:is(.idsSlides-title, .idsSlides-description):where([data-text-align="end"]) {
   text-align: end;
 }
 
@@ -170,7 +170,7 @@
   .idsSelectableList-root,
   .idsSegmented-item,
   .idsSelect-popup,
-  .idsSelection,
+  .idsSelection-root,
   .idsSelectionGroup-label,
   .idsSlides-title,
   .idsSlides-description,

@@ -51,7 +51,7 @@ export function selectPlaygroundProps(values: SelectPlaygroundValues) {
 export function SelectPlaygroundExample({ values }: { values: SelectPlaygroundValues }) {
   const [value, setValue] = React.useState("seoul");
   return (
-    <Box display="grid" gap="var(--space-02)" width="100%" maxWidth="20rem">
+    <Box display="grid" gap="var(--ids-space-02)" width="100%" maxWidth="20rem">
       <Select label="근무 지역" {...selectPlaygroundProps(values)} options={regions} value={value} onValueChange={setValue} />
       <span role="status">선택값: {value || "없음"}</span>
     </Box>
@@ -76,7 +76,7 @@ export function selectPlaygroundCode(values: SelectPlaygroundValues) {
     "export function SelectExample() {",
     "  const [value, setValue] = useState('seoul');",
     "  return (",
-    '    <Box display="grid" gap="var(--space-02)" width="100%" maxWidth="20rem">',
+    '    <Box display="grid" gap="var(--ids-space-02)" width="100%" maxWidth="20rem">',
     `      <Select label="근무 지역"${jsxAttributes(selectPlaygroundProps(values))} options={options} value={value} onValueChange={setValue} />`,
     "      <span role=\"status\">선택값: {value || '없음'}</span>",
     "    </Box>",
@@ -114,7 +114,7 @@ export const multiSelectPlaygroundControls = selectPlaygroundControls;
 export function MultiSelectPlaygroundExample({ values }: { values: SelectPlaygroundValues }) {
   const [value, setValue] = React.useState<string[]>(["seoul"]);
   return (
-    <Box display="grid" gap="var(--space-02)" width="100%" maxWidth="20rem">
+    <Box display="grid" gap="var(--ids-space-02)" width="100%" maxWidth="20rem">
       <MultiSelect label="방문 지역" {...selectPlaygroundProps(values)} options={regions} value={value} onValueChange={setValue} />
       <span role="status">선택값: {value.join(", ") || "없음"}</span>
     </Box>
@@ -128,7 +128,7 @@ export function multiSelectPlaygroundCode(values: SelectPlaygroundValues) {
     "export function MultiSelectExample() {",
     "  const [value, setValue] = useState<string[]>(['seoul']);",
     "  return (",
-    '    <Box display="grid" gap="var(--space-02)" width="100%" maxWidth="20rem">',
+    '    <Box display="grid" gap="var(--ids-space-02)" width="100%" maxWidth="20rem">',
     `      <MultiSelect label="방문 지역"${jsxAttributes(selectPlaygroundProps(values))} options={options} value={value} onValueChange={setValue} />`,
     "      <span role=\"status\">선택값: {value.join(', ') || '없음'}</span>",
     "    </Box>",

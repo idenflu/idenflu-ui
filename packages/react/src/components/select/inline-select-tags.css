@@ -1,24 +1,7 @@
-.idsSelect-tags {
-  position: relative;
-  display: flex;
-  flex: 1 1 0;
-  align-items: center;
-  gap: var(--space-01);
-  box-sizing: border-box;
-  min-width: 0;
-  height: calc(var(--_select-height) - 2px);
-  padding: var(--space-01) calc(var(--space-unit) * 1.5);
-  overflow: hidden;
-
-  &[data-overflow] > .idsSelect-tag {
-    max-width: calc(100% - var(--_select-more-width, 48px) - var(--space-01));
-  }
-}
-
 .idsSelect-placeholder {
-  padding-inline: calc(var(--space-unit) * 1.25);
-  color: var(--text-muted);
-  font-size: max(var(--_field-min-font-size), var(--font-size-body));
+  padding-inline: calc(var(--ids-space-unit) * 1.25);
+  color: var(--ids-text-muted);
+  font-size: max(var(--_ids-field-min-font-size), var(--ids-font-size-body));
 }
 
 .idsSelect-tag,
@@ -28,25 +11,34 @@
   min-width: 0;
   max-width: 100%;
   font-family: inherit;
+}
 
-  & .idsChip-label {
-    min-width: 0;
-  }
+.idsSelect-tags {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--ids-space-01);
+  box-sizing: border-box;
+  min-width: 0;
+  height: calc(var(--_ids-select-height) - 2px);
+  padding: var(--ids-space-01) calc(var(--ids-space-unit) * 1.5);
+  overflow: hidden;
 
-  & .idsChip-remove {
-    flex: none;
+  :where(&[data-overflow="true"]) > .idsSelect-tag {
+    max-width: calc(100% - var(--_ids-select-more-width, 48px) - var(--ids-space-01));
   }
 }
 
 .idsSelect-tag[aria-disabled="true"] {
-  color: var(--text-disabled);
+  color: var(--ids-text-disabled);
 }
 
 /* A selected value the form will not submit. It stays removable, so only the label changes. */
-.idsSelect-tagContent[data-unavailable] {
-  color: var(--text-muted);
+.idsSelect-tagContent:where([data-unavailable="true"]) {
+  color: var(--ids-text-muted);
 
-  & .idsSelect-tagLabel {
+  :where(&) .idsSelect-tagLabel {
     text-decoration: line-through;
   }
 }
@@ -54,11 +46,11 @@
 .idsSelect-tagContent {
   display: flex;
   align-items: center;
-  gap: var(--space-01);
+  gap: var(--ids-space-01);
   min-width: 0;
   white-space: nowrap;
 
-  & img {
+  & :where(img) {
     width: 14px;
     height: 14px;
     flex: 0 0 14px;
@@ -77,73 +69,73 @@
   font-variant-numeric: tabular-nums;
 }
 
-button:is(.idsSelect-more, .idsSelect-moreMetric) {
+:is(.idsSelect-more, .idsSelect-moreMetric):where(button) {
   display: flex;
   align-items: center;
   justify-content: center;
   height: 24px;
-  padding: 0 var(--space-02);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--control-radius);
-  background: var(--surface);
-  color: var(--text-secondary);
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-control);
+  padding: 0 var(--ids-space-02);
+  border: 1px solid var(--ids-border-subtle);
+  border-radius: var(--ids-control-radius);
+  background: var(--ids-surface);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-body);
+  line-height: var(--ids-line-height-control);
   white-space: nowrap;
   cursor: pointer;
 
-  &:hover:not(:disabled) {
-    background: var(--surface-hover);
+  &:where(:hover:not(:disabled)) {
+    background: var(--ids-surface-hover);
   }
 
   &:disabled {
-    color: var(--text-disabled);
-    cursor: not-allowed;
+    color: var(--ids-text-disabled);
+    cursor: var(--_ids-disabled-cursor);
   }
 
   &:focus-visible {
     /* The transparent outline shows in forced colors, which drop box-shadow. */
-    outline: 2px solid transparent;
+    outline: var(--_ids-focus-width) solid transparent;
     outline-offset: -2px;
-    box-shadow: inset 0 0 0 2px var(--focus);
+    box-shadow: inset 0 0 0 var(--_ids-focus-width) var(--ids-focus);
   }
 }
 
 /* 비활성 태그는 목록을 열 수 없으므로 개수로 줄이지 않고 줄바꿈해 모든 선택값을 표시한다. */
-.idsSelect-inlineControl:has(> .idsSelect-inlineTrigger:disabled) {
+.idsSelect-inlineControl:has(> :where(.idsSelect-inlineTrigger):disabled) {
   height: auto;
-  min-height: var(--_select-height);
+  min-height: var(--_ids-select-height);
 
-  & :is(.idsSelect-placeholder, .idsSelect-tag, .idsSelect-more) {
-    color: var(--text-disabled);
+  & :where(.idsSelect-placeholder, .idsSelect-tag, .idsSelect-more) {
+    color: var(--ids-text-disabled);
   }
 
-  & > .idsSelect-tags {
+  & > :where(.idsSelect-tags) {
     flex-wrap: wrap;
     height: auto;
-    min-height: calc(var(--_select-height) - 2px);
+    min-height: calc(var(--_ids-select-height) - 2px);
 
-    & .idsSelect-tagContent {
+    & :where(.idsSelect-tagContent) {
       white-space: normal;
     }
   }
 }
 
-.idsSelect-root[data-readonly]:not(:has(> .idsSelect-native:disabled)) {
-  & :is(.idsSelect-tag, .idsSelect-more) {
-    color: var(--text-readonly);
+.idsSelect-root[data-readonly="true"]:where(:not(:has(> .idsSelect-native:disabled))) {
+  & :where(.idsSelect-tag, .idsSelect-more) {
+    color: var(--ids-text-readonly);
   }
 
-  & .idsSelect-placeholder {
-    color: var(--text-disabled);
+  & :where(.idsSelect-placeholder) {
+    color: var(--ids-text-disabled);
   }
 
   /* 읽기 전용 개수 버튼은 같은 크기의 읽기 전용 Chip 태그와 높이를 맞춘다. */
-  & button:is(.idsSelect-more, .idsSelect-moreMetric) {
-    height: var(--_badge-height);
-    padding-inline: var(--_badge-padding-inline);
-    font-size: var(--_badge-font-size);
-    line-height: var(--_badge-line-height);
+  & :where(button:is(.idsSelect-more, .idsSelect-moreMetric)) {
+    height: var(--_ids-tag-height);
+    padding-inline: var(--_ids-tag-padding-inline);
+    font-size: var(--_ids-tag-font-size);
+    line-height: var(--_ids-tag-line-height);
   }
 }
 
@@ -152,7 +144,7 @@ button:is(.idsSelect-more, .idsSelect-moreMetric) {
   inset: 0;
   display: flex;
   align-items: center;
-  gap: var(--space-01);
+  gap: var(--ids-space-01);
   overflow: hidden;
   visibility: hidden;
   pointer-events: none;

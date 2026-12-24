@@ -2,7 +2,8 @@ import * as React from 'react';
 import { Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@idenflu/idf-ui-react';
 import {Section} from '../../../components/Section';
 import {publicAPIType, publicAPINote, type APIContracts, type APIPropertyRow} from '../../../public-api';
-import {fieldClassProps, focusProps, labelPositionProps} from '../field-api-table';
+import { ClassNamesTable, StateTable } from '../style-target-tables';
+import {pickerClassProps, focusProps, labelPositionProps} from '../field-api-table';
 
 function ReferenceTable({label, contracts, rows}: {label:string; contracts:APIContracts; rows:readonly APIPropertyRow[]}) {
   return <TableContainer label={label} className="site-time-reference-table"><Table>
@@ -33,12 +34,27 @@ export function DateTimeAPIReference() {
       ['aria-describedby / aria-invalid','undefined','외부 설명 ID와 도움말·오류 ID를 함께 연결하며 범위는 양쪽 입력에 적용합니다. 내부 오류가 있으면 aria-invalid=true가 우선하며 그 외에는 전달한 값을 유지합니다.'],
       ...focusProps,
       ...labelPositionProps,
-      ...fieldClassProps,
+      ...pickerClassProps,
     ]} />
     <ReferenceTable label="Datetime range picker 추가 속성" contracts="DateTimeRangePicker" rows={[
       ['startLabel / endLabel',"LocaleProvider의 dateTimePicker.startLabel / endLabel · '시작 일시' / '종료 일시'",'각 입력과 팝업의 시작·종료 단계 이름입니다. 같은 화면에 범위 입력이 여러 개라면 용도가 드러나도록 지정하세요.'],
       ['rangeLayout',"'auto'",'시작·종료 일시 입력의 배치입니다. auto는 한 줄로 두고 필드 폭이 27em(기본 글자 크기 14px에서 378px)보다 좁으면 두 줄로 바꿉니다. inline은 폭과 관계없이 한 줄을 유지하며, 27em보다 좁으면 값이 입력 안에서 잘릴 수 있고 잘린 값은 입력 안을 가로로 스크롤해야 전체를 볼 수 있으므로 필드 폭을 27em 이상으로 확보하세요. 읽기 전용·비활성 필드는 전체 값이 보이도록 auto나 stacked를 권장합니다. stacked는 넓은 폭에서도 auto의 두 줄 배치를 사용합니다. 입력 이름, 포커스 순서, 선택 버튼과 값은 배치와 관계없이 같습니다.'],
       ['endInputRef','undefined','종료 input을 가리킵니다. 표준 ref로 시작 입력을, endInputRef로 종료 입력을 각각 제어할 수 있습니다.'],
+    ]} />
+    <ClassNamesTable label="DateTimePicker / DateTimeRangePicker classNames" rows={[
+      ['label','라벨입니다.','1개'],
+      ['input','실제 입력입니다.','1개, 범위 필드는 2개'],
+      ['popup','달력과 시간 목록을 담은 팝업입니다.','열려 있을 때 1개'],
+      ['helperText','도움말입니다.','표시할 때 1개'],
+      ['error','오류 문구입니다.','1개. 오류가 없으면 hidden으로 숨깁니다.'],
+    ]} />
+    <StateTable label="DateTimePicker / DateTimeRangePicker 상태 속성" rows={[
+      ['input','aria-invalid="true"','입력한 값이나 외부 error가 오류일 때','"false"이거나 속성이 없습니다.'],
+      ['popup 안의 날짜 버튼','aria-pressed="true"','선택한 날짜. 범위는 시작일과 종료일입니다.','선택하지 않은 날짜는 "false"입니다.'],
+      ['popup 안의 날짜 버튼','aria-current="date"','오늘','속성이 없습니다.'],
+      ['popup 안의 날짜 버튼','data-in-range="true"','확정한 범위의 시작일과 종료일 사이','속성이 없습니다.'],
+      ['popup 안의 날짜 버튼','data-preview-range="true"','종료일을 고르는 동안 미리 보여 주는 범위','속성이 없습니다.'],
+      ['popup 안의 시·분·초 항목','aria-selected="true"','선택 중인 시·분·초','선택하지 않은 항목은 "false"입니다.'],
     ]} />
     <p className="site-caption">UTC 저장이 필요하면 서비스 기준 시간대를 명시해 변환하세요. 비제어 form.reset()은 최초 확정값을 복원하며, 제어형은 부모 값과 오류 상태를 함께 초기화합니다.</p>
   </Section>;

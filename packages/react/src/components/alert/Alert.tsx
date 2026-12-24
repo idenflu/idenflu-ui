@@ -1,7 +1,6 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
-import { feedbackIconNames } from "../../shared/status-icons";
-import { Icon } from "../icon/Icon";
+import { feedbackIcons } from "../../shared/status-icons";
 
 export type AlertSeverity = "info" | "success" | "warning" | "danger";
 export type AlertVariant = "default" | "outline";
@@ -60,7 +59,7 @@ export const Alert = React.forwardRef<
   ...props
 }, ref) {
   const indicator =
-    icon === undefined ? <Icon name={feedbackIconNames[severity]} /> : icon;
+    icon === undefined ? React.createElement(feedbackIcons[severity]) : icon;
 
   return (
     <div {...props} ref={ref} className={alertClasses({ variant, severity, className })}>

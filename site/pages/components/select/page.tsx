@@ -11,7 +11,8 @@ import { SelectServerSearchDemo } from "./server-search-demo";
 import { SelectVariantDemo } from "./variant-demo";
 import { MultiSelectPlaygroundDemos, SelectPlaygroundDemos } from "./playground-demo";
 import * as React from "react";
-import { Grid, Button, CodeBlock, Icon, MultiSelect, SearchSelect, Select } from "@idenflu/idf-ui-react";
+import { Grid, Button, CodeBlock, MultiSelect, SearchSelect, Select } from "@idenflu/idf-ui-react";
+import { ListIcon, GridIcon, CalendarIcon, UserIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { ExampleSource } from "../../../components/ExampleSource";
 import completeExamples from "../../../dist/complete-examples.json";
@@ -69,9 +70,9 @@ const describedOptions = [
 ];
 
 const iconOptions = [
-  { value: "list", label: "목록 보기", icon: <Icon name="list" /> },
-  { value: "grid", label: "격자 보기", icon: <Icon name="grid" /> },
-  { value: "calendar", label: "캘린더 보기", icon: <Icon name="calendar" /> },
+  { value: "list", label: "목록 보기", icon: <ListIcon /> },
+  { value: "grid", label: "격자 보기", icon: <GridIcon /> },
+  { value: "calendar", label: "캘린더 보기", icon: <CalendarIcon /> },
 ];
 
 export function SelectDemos() {
@@ -217,7 +218,7 @@ export function SelectDemos() {
             label="담당 팀 · 설명"
             options={describedOptions}
             defaultValue="product"
-            prefixIcon={<Icon name="user" />}
+            prefixIcon={<UserIcon />}
             checkbox
           />
           <SearchSelect
@@ -236,7 +237,7 @@ export function SelectDemos() {
   label="담당 팀 · 설명"
   options={describedOptions}
   defaultValue="product"
-  prefixIcon={<Icon name="user" />}
+  prefixIcon={<UserIcon />}
   checkbox
 />
 <SearchSelect label="팀 검색 · 설명" options={describedOptions} placeholder="팀 검색" />`}
@@ -272,9 +273,9 @@ export function SelectDemos() {
         </Grid>
         <CodeBlock
           code={`const iconOptions = [
-  { value: "list", label: "목록 보기", icon: <Icon name="list" /> },
-  { value: "grid", label: "격자 보기", icon: <Icon name="grid" /> },
-  { value: "calendar", label: "캘린더 보기", icon: <Icon name="calendar" /> },
+  { value: "list", label: "목록 보기", icon: <ListIcon /> },
+  { value: "grid", label: "격자 보기", icon: <GridIcon /> },
+  { value: "calendar", label: "캘린더 보기", icon: <CalendarIcon /> },
 ];
 
 <Select label="보기 방식 · 아이콘" options={iconOptions} defaultValue="list" />

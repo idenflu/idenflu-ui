@@ -1,7 +1,7 @@
 const {test,expect}=require('@playwright/test');
 
 const sample='/index.html?layout=sidebar';
-const panel=page=>page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
+const panel=page=>page.locator('.layout-workspace-panel:not([hidden])');
 
 async function navigate(page,label,isMobile){
   if(isMobile)await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();

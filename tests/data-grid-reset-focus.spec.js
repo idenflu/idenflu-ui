@@ -42,7 +42,7 @@ const script = buildSync({
 async function mount(page) {
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>초기화 후 포커스</title><style>
-    body { margin:0; padding:16px; background:var(--canvas); color:var(--text); }
+    body { margin:0; padding:16px; background:var(--ids-canvas); color:var(--ids-text); }
     main { display:grid; gap:32px; max-width:960px; }
   </style></head><body><div id="root"></div></body></html>`);
   await page.addStyleTag({ url: '/packages/react/dist/styles.css' });

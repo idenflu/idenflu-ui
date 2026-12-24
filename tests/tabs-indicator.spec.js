@@ -28,11 +28,11 @@ const bundle = buildSync({
 async function mount(page, testInfo, { width = 720, css = '', dir = 'ltr', duration = '20s', props = {} } = {}) {
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko" dir="${dir}"><head><style>
-    body { margin:0; padding:64px 16px 16px; background:var(--canvas); }
+    body { margin:0; padding:64px 16px 16px; background:var(--ids-canvas); }
     #tabs-fixture { width:min(${width}px, calc(100vw - 32px)); }
   </style></head><body><main id="tabs-fixture"></main></body></html>`);
   await page.addStyleTag({ url: '/packages/react/dist/styles.css' });
-  await page.addStyleTag({ content: `:root { --motion-fast:${duration}; } ${css}` });
+  await page.addStyleTag({ content: `:root { --ids-motion-fast:${duration}; } ${css}` });
   await page.locator('html').evaluate((element, theme) => { element.dataset.theme = theme; }, testInfo.project.use.colorScheme);
   await page.addScriptTag({ content: bundle.outputFiles[0].text });
   await page.evaluate(value => window.renderTabs(value), props);

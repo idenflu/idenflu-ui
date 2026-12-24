@@ -51,7 +51,7 @@ const ratioOf=(first,second)=>{
 };
 
 // Runs inside the standalone example. It paints colors the way the report does: the element's
-// background over its ancestors until an opaque one, and custom properties through a probe.
+// background over its ancestors until an opaque one, and the visible progress fill over its track.
 function readStandalone({id,mode}) {
   const parse=value=>{
     const text=String(value||'').trim();
@@ -80,25 +80,17 @@ function readStandalone({id,mode}) {
     return layers.reduceRight((under,layer)=>over(layer,under));
   };
   const hex=color=>color ? '#'+color.slice(0,3).map(value=>Math.round(value).toString(16).padStart(2,'0')).join('').toUpperCase() : '';
-  const token=(element,name)=>{
-    const probe=document.createElement('span');
-    probe.style.color=getComputedStyle(element).getPropertyValue(name).trim();
-    document.body.append(probe);
-    const color=parse(getComputedStyle(probe).color);
-    probe.remove();
-    return color;
-  };
   const element=document.getElementById(id);
   const style=getComputedStyle(element);
-  const sides=()=>[hex(painted(element)),hex(painted(element.closest('.idsField-root').parentElement))];
+  const sides=()=>[hex(painted(element)),hex(painted(element.closest('.site-contrast-field').parentElement))];
   if(mode==='label') {
     const background=painted(element), foreground=parse(style.color);
     return {foreground:hex(foreground[3]<1 ? over(foreground,background) : foreground),background:hex(background)};
   }
   if(mode==='ring') return {foreground:hex(parse((/^(rgba?\([^)]*\)|color\([^)]*\))/i.exec(style.boxShadow)||[])[1])),backgrounds:sides()};
   if(mode==='border') return {foreground:hex(parse(style.borderTopColor)),backgrounds:sides()};
-  if(mode==='track') return {foreground:hex(token(element,'--progress-fill')),background:hex(token(element,'--track-color'))};
-  return {foreground:hex(token(element,'--progress-fill')),background:hex(painted(element.parentElement))};
+  const fill=style.backgroundImage.match(/rgba?\([^)]+\)|color\([^)]+\)/i);
+  return {foreground:hex(parse(fill?.[0])),background:hex(painted(mode==='track' ? element : element.parentElement))};
 }
 
 /**
@@ -106,46 +98,59 @@ function readStandalone({id,mode}) {
  * presses and focuses real controls in it.
  */
 async function measureStandalone(page,theme) {
-  await page.evaluate(async ({links,theme})=>{
+  // Keep the actual package markup before closing the dialog unmounts the samples.
+  const samples=await page.locator('.site-contrast-samples').evaluate(root=>{
+    const controls=[
+      ['primary','button-primary-hover'],['danger','button-danger-hover'],['outline','button-outline-hover'],
+      ['group','group-primary-hover','.site-preview-group'],
+      ['field','field-focus','.site-contrast-field'],['error','field-error','.site-contrast-field'],
+      ['progress','progress-primary-track'],
+    ];
+    return controls.map(([id,name,wrapper])=>{
+      const selector=`[data-contrast="${name}"]`;
+      const element=root.querySelector(selector);
+      const sample=(wrapper ? element.closest(wrapper) : element).cloneNode(true);
+      const target=wrapper ? sample.querySelector(selector) : sample;
+      target.id=id;
+      if(id==='group') sample.querySelector('[data-contrast="group-danger-hover"]').id='group-danger';
+      for(const control of [sample,...sample.querySelectorAll('button,input')])
+        control.classList.remove('site-state-preview-hover','site-state-preview-pressed','site-state-preview-focus');
+      return sample.outerHTML;
+    }).join('');
+  });
+  await closeSettings(page);
+  await page.evaluate(async ({links,theme,samples})=>{
     const frame=document.createElement('iframe');
     frame.id='standalone-contrast';
     frame.name='standalone-contrast';
     frame.style.cssText='position:fixed;left:0;top:0;width:480px;height:560px;border:0;z-index:2147483647';
     const loaded=new Promise(resolve=>frame.addEventListener('load',resolve,{once:true}));
-    const button=(id,classes,label)=>`<button id="${id}" type="button" class="idsControl idsButton-root ${classes}" data-size="md">${label}</button>`;
-    const field=(id,label,value,invalid)=>`<div class="idsField-root"><label class="idsField-label" for="${id}">${label}</label><div class="idsField-body"><div class="idsControl" data-size="md"><input id="${id}" class="idsField-input" value="${value}"${invalid ? ' aria-invalid="true"' : ''}></div></div></div>`;
     frame.srcdoc=`<!doctype html><html lang="ko" data-theme="${theme}"><head>${links}<style>${window.IdenfluPreferences.cssText()}
       * { transition: none !important; }</style></head>
-      <body style="margin:0;padding:24px;display:grid;gap:12px;justify-items:start;background:var(--canvas)">
-        ${button('primary','idsButton-default idsButton-primary','저장')}
-        ${button('outline','idsButton-outline idsButton-primary','저장')}
-        <div role="group" class="idsControl idsButtonGroup-root">${button('group','idsButton-default idsButton-primary','복사')}</div>
-        ${field('field','포커스','김민수',false)}
-        ${field('error','오류','minsu@',true)}
-        <progress id="progress" class="idsProgress-root idsProgress-primary" value="60" max="100" style="width:200px"></progress>
+      <body style="margin:0;padding:24px;display:grid;gap:12px;justify-items:start;background:var(--ids-canvas)">
+        ${samples}
       </body></html>`;
     document.body.append(frame);
     await loaded;
-  },{links:packageStyleLinks,theme});
+    for(const link of frame.contentDocument.querySelectorAll('link[rel="stylesheet"]')) {
+      if(!link.sheet?.cssRules.length) throw new Error(`Package stylesheet did not load: ${link.href}`);
+    }
+  },{links:packageStyleLinks,theme,samples});
   const frame=page.frame('standalone-contrast');
   const read=(id,mode)=>frame.evaluate(readStandalone,{id,mode});
   const away=()=>page.mouse.move(470,550);
   const result={};
-  await away();
-  await frame.locator('#primary').hover();
-  result['button-primary-hover']=await read('primary','label');
-  await page.mouse.down();
-  result['button-primary-pressed']=await read('primary','label');
-  await page.mouse.up();
-  await away();
-  await frame.locator('#outline').hover();
-  result['button-outline-hover']=await read('outline','label');
-  await away();
-  await frame.locator('#group').hover();
-  result['group-primary-hover']=await read('group','label');
-  await page.mouse.down();
-  result['group-primary-pressed']=await read('group','label');
-  await page.mouse.up();
+  for(const [id,key] of [
+    ['primary','button-primary'],['danger','button-danger'],['outline','button-outline'],
+    ['group','group-primary'],['group-danger','group-danger'],
+  ]) {
+    await away();
+    await frame.locator(`#${id}`).hover();
+    result[`${key}-hover`]=await read(id,'label');
+    await page.mouse.down();
+    result[`${key}-pressed`]=await read(id,'label');
+    await page.mouse.up();
+  }
   await away();
   await frame.locator('#field').focus();
   await expect.poll(()=>frame.locator('#field').evaluate(element=>element.matches(':focus-visible'))).toBe(true);
@@ -162,9 +167,9 @@ async function expectStandaloneMatch(page,theme,name) {
   await openReport(page);
   await expect(page.locator('.site-preferences-component-contrast')).toHaveAttribute('data-measured-theme',theme);
   const rows=await readRows(page);
-  await closeSettings(page);
   const standalone=await measureStandalone(page,theme);
-  for(const id of ['button-primary-hover','button-primary-pressed','button-outline-hover','group-primary-hover','group-primary-pressed','progress-primary-track','progress-primary-canvas']) {
+  for(const id of Object.keys(standalone)) {
+    if(id==='field-focus'||id==='field-error') continue;
     expect({foreground:rows[id].foreground,background:rows[id].background},`${name} ${id}`).toEqual(standalone[id]);
     expect(rows[id].ratio,`${name} ${id} ratio`).toBeCloseTo(ratioOf(standalone[id].foreground,standalone[id].background),1);
   }
@@ -213,8 +218,8 @@ test('default colors pass every measured state in both themes and match a standa
 });
 
 test('problematic colors are reported per state with their pairs and announced once',async({page})=>{
-  // A bright Primary: #37 still corrects the filled Button, while outline text, the focus ring
-  // and the primary Progress keep the chosen color.
+  // Only a filled Button uses the corrected on-fill label. Outline and grouped actions
+  // draw the selected accent on their own surfaces, including the pressed accent.
   await changeHex(page,'Primary','#ffeb3b');
   const details=await openReport(page);
   await expect(row(page,'progress-primary-track')).toHaveAttribute('data-status','fail');
@@ -226,7 +231,9 @@ test('problematic colors are reported per state with their pairs and announced o
   expect(rows['button-outline-hover']).toMatchObject({status:'fail',foreground:'#FFEB3B'});
   expect(rows['button-outline-hover'].text).toContain('일반 글자 4.5:1');
   expect(rows['field-focus']).toMatchObject({status:'fail',foreground:'#FFEB3B',background:'#FFFFFF'});
-  for(const id of ['button-primary-hover','button-primary-pressed','group-primary-hover','group-primary-pressed','progress-track','progress-canvas'])
+  expect(rows['group-primary-hover']).toMatchObject({status:'fail',foreground:'#FFEB3B',background:'#E8E8E8'});
+  expect(rows['group-primary-pressed']).toMatchObject({status:'fail',foreground:'#BBAD32',background:'#DCDCDC'});
+  for(const id of ['button-primary-hover','button-primary-pressed','progress-track','progress-canvas'])
     expect(rows[id].status,id).toBe('pass');
   // The same yellow on the white Canvas is already the 링크 / 배경 warning.
   for(const id of ['progress-primary-canvas','field-focus']) {
@@ -239,15 +246,17 @@ test('problematic colors are reported per state with their pairs and announced o
   expect(announced).toContain('컴포넌트 상태의 대비가 기준보다 낮은 조합이 있습니다.');
   expect(occurrences(announced,'Progress primary 채움 / 트랙')).toBe(1);
   expect(occurrences(announced,'Button primary 외곽선 호버')).toBe(1);
+  expect(occurrences(announced,'ButtonGroup primary 호버')).toBe(1);
+  expect(occurrences(announced,'ButtonGroup primary 눌림')).toBe(1);
   expect(announced).not.toContain('Progress primary 채움 / 배경');
   expect(announced).not.toContain('TextField 포커스 링');
   expect(occurrences(announced,'컴포넌트 상태의 대비가 기준보다 낮은 조합이 있습니다.')).toBe(1);
   // The report never moves a chosen color.
-  expect(await page.evaluate(()=>window.IdenfluPreferences.get().colors)).toEqual({light:{'--primary':'#ffeb3b'}});
+  expect(await page.evaluate(()=>window.IdenfluPreferences.get().colors)).toEqual({light:{'--ids-primary':'#ffeb3b'}});
   await expect(page.getByRole('textbox',{name:'Primary HEX',exact:true})).toHaveValue('#ffeb3b');
   await expectStandaloneMatch(page,'light','light Primary #ffeb3b');
 
-  // A light Danger: --danger-text is corrected for text, but the error boundary keeps the chosen Danger.
+  // Light Danger keeps the chosen error boundary while the filled button uses its corrected colors.
   await changeHex(page,'Danger','#ff99aa');
   await expect(row(page,'field-error')).toHaveAttribute('data-status','fail');
   rows=await readRows(page);
@@ -255,11 +264,12 @@ test('problematic colors are reported per state with their pairs and announced o
   expect(rows['field-error'].ratio).toBeLessThan(3);
   expect(rows['field-error'].text).not.toContain('경고와 같은 색 조합');
   await expect(status(page)).toContainText('TextField 오류 테두리');
+  await expectStandaloneMatch(page,'light','light Primary #ffeb3b Danger #ff99aa');
   await page.getByRole('button',{name:'Danger 색상 초기화',exact:true}).click();
   await page.getByRole('button',{name:'Primary 색상 초기화',exact:true}).click();
   await expect(row(page,'field-error')).toHaveAttribute('data-status','pass');
 
-  // A white Text Primary: the selected DataGrid row keeps --text on its selected background.
+  // A white Text Primary: the selected DataGrid row keeps --ids-text on its selected background.
   await changeHex(page,'Text Primary','#ffffff');
   await expect(row(page,'grid-selected')).toHaveAttribute('data-status','fail');
   rows=await readRows(page);
@@ -327,7 +337,7 @@ test('forced colors and unmeasurable colors are not counted as passing',async({p
   await page.evaluate(()=>{
     const style=document.createElement('style');
     style.id='contrast-unmeasured';
-    style.textContent='.site-contrast-samples [data-contrast="progress-track"] { --progress-fill: oklch(0.6 0.1 250); }';
+    style.textContent='.site-contrast-samples [data-contrast="progress-track"] { background-image: linear-gradient(oklch(0.6 0.1 250), oklch(0.6 0.1 250)); }';
     document.head.append(style);
     document.dispatchEvent(new CustomEvent('preferenceschange',{detail:{values:window.IdenfluPreferences.get(),saved:true,reason:'load'}}));
   });

@@ -1,6 +1,8 @@
 // Visual regression sample. It uses only public package exports and is type
 // checked by tests/visual-fixture.test.mjs before screenshots are compared.
 import { createRoot } from 'react-dom/client';
+import { BellCheckIcon, BellFillIcon } from '@idenflu/idf-ui-react/icons';
+import { Icon } from '@idenflu/idf-ui-react/icons/dynamic';
 import { Alert, AlertDescription, AlertTitle, Badge, Button, Card, CardDescription, CardFooter, CardLabel, CardTitle, DataGrid, DatePicker, NumberField, Popover, Select, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow, TextField, TimePicker, type AlertSeverity, type BadgeColor, type DataGridColumn } from '@idenflu/idf-ui-react';
 
 type Project = { id: string; name: string; status: string; owner: string };
@@ -54,6 +56,12 @@ createRoot(document.getElementById('fixture')!).render(<main id="sheet">
   </div></section>
   <section><h2>목록</h2><DataGrid label="프로젝트 목록" columns={columns} rows={rows} getRowId={row => row.id} pagination={false} searchable={false} /></section>
 </main>);
+
+// Separate from the baseline sheets so both renderers can be compared in one screenshot.
+createRoot(document.getElementById('icons')!).render(<div className="row">
+  <BellCheckIcon size={24} /><Icon name="bell-check" size={24} />
+  <BellFillIcon size={24} /><Icon name="bell" variant="fill" size={24} />
+</div>);
 
 // States that color changes affect most. Focus and open popups are set by the test.
 createRoot(document.getElementById('states')!).render(<main id="state-sheet">

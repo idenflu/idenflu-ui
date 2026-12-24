@@ -6,26 +6,36 @@ const { resolve } = require('node:path');
 const tokens = JSON.parse(readFileSync(resolve(__dirname, '../packages/react/dist/tokens.json'), 'utf8'));
 const categories = ['color', 'space', 'typography', 'control', 'elevation', 'motion', 'layer'];
 
+/** Root tokens of every category; control.sizes is compared on a control below. */
+const rootEntries = categories.flatMap(category => Object.entries(tokens[category])
+  .filter(([name]) => name.startsWith('--')).map(([name, token]) => [name, token.type, category]));
+
 /**
- * Read each token through a CSS property of its type on a probe element. `scope` is the
- * element the probe is placed in, so a nested data-theme="dark" area resolves its own roles;
- * `selector` places the probe on a component selector such as .idsControl[data-size="sm"].
+ * Read each token through a CSS property of its type on a probe element. `areas` nests
+ * data-theme areas around the probe, outermost first; without them the root takes the theme.
+ * `size` places the probe on a control of that size, where the package computes its values.
  */
-async function computedTokens(page, theme, entries, { scope = 'root', variant } = {}) {
-  return page.evaluate(([theme, entries, scope, variant]) => {
+async function computedTokens(page, theme, entries, { areas = [], size } = {}) {
+  return page.evaluate(([theme, entries, areas, size]) => {
     const root = document.documentElement;
-    if (theme === 'dark' && scope === 'root') root.dataset.theme = 'dark';
+    if (theme === 'dark' && !areas.length) root.dataset.theme = 'dark';
     else delete root.dataset.theme;
     const container = document.createElement('div');
-    if (scope === 'nested') container.dataset.theme = theme;
     document.body.append(container);
+    let area = container;
+    for (const name of areas) {
+      const child = document.createElement('div');
+      child.dataset.theme = name;
+      area.append(child);
+      area = child;
+    }
     // An element without a box returns computed values, not values rounded by layout.
     const probe = document.createElement('span');
-    if (variant) {
-      probe.className = variant.className;
-      for (const [key, value] of Object.entries(variant.data)) probe.dataset[key] = value;
+    if (size) {
+      probe.className = 'idsControl';
+      probe.dataset.size = size;
     }
-    container.append(probe);
+    area.append(probe);
     const read = (property, value) => {
       probe.style.cssText = `display: none; ${property}: ${value}`;
       return getComputedStyle(probe).getPropertyValue(property);
@@ -56,7 +66,7 @@ async function computedTokens(page, theme, entries, { scope = 'root', variant } 
     container.remove();
     delete root.dataset.theme;
     return result;
-  }, [theme, entries, scope, variant]);
+  }, [theme, entries, areas, size]);
 }
 
 const expectedChannels = value => {
@@ -88,13 +98,13 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('tokens.json matches the values styles.css computes in both themes', async ({ page }) => {
-  const entries = categories.flatMap(category => Object.entries(tokens[category]).map(([name, token]) => [name, token.type, category]));
+  const entries = rootEntries;
   expect(entries.length).toBeGreaterThan(170);
   // Representative tokens of each category must be present and computed.
-  for (const name of ['--canvas', '--text', '--primary', '--surface-selected-hover', '--overlay-backdrop']) expect(tokens.color[name]).toBeTruthy();
-  for (const name of ['--space-unit', '--space-04']) expect(tokens.space[name]).toBeTruthy();
-  for (const name of ['--font-family-body', '--font-size-body', '--line-height-body', '--line-height-sm', '--font-weight-semibold']) expect(tokens.typography[name]).toBeTruthy();
-  for (const [category, names] of Object.entries({ control: ['--control-radius', '--control-base-height'], elevation: ['--shadow-popup', '--shadow-dialog'], motion: ['--motion-fast', '--motion-easing'], layer: ['--z-toast', '--z-tooltip'] })) {
+  for (const name of ['--ids-canvas', '--ids-text', '--ids-primary', '--ids-surface-selected-hover', '--ids-overlay-backdrop']) expect(tokens.color[name]).toBeTruthy();
+  for (const name of ['--ids-space-unit', '--ids-space-04']) expect(tokens.space[name]).toBeTruthy();
+  for (const name of ['--ids-font-family-body', '--ids-font-size-body', '--ids-line-height-body', '--ids-line-height-sm', '--ids-font-weight-semibold']) expect(tokens.typography[name]).toBeTruthy();
+  for (const [category, names] of Object.entries({ control: ['--ids-control-radius', '--ids-control-base-height'], elevation: ['--ids-shadow-popup', '--ids-shadow-dialog'], motion: ['--ids-motion-fast', '--ids-motion-easing'], layer: ['--ids-z-toast', '--ids-z-tooltip'] })) {
     for (const name of names) expect(tokens[category][name], `${category} ${name}`).toBeTruthy();
   }
   // px, ms, unitless numbers and composite values are separate types.
@@ -109,38 +119,53 @@ test('tokens.json matches the values styles.css computes in both themes', async 
     }
   }
   // The themes differ where the root changes data-theme.
-  expect(tokens.color['--canvas'].light.value).not.toBe(tokens.color['--canvas'].dark.value);
-  expect(tokens.elevation['--shadow-popup'].light.value).not.toEqual(tokens.elevation['--shadow-popup'].dark.value);
+  expect(tokens.color['--ids-canvas'].light.value).not.toBe(tokens.color['--ids-canvas'].dark.value);
+  expect(tokens.elevation['--ids-shadow-popup'].light.value).not.toEqual(tokens.elevation['--ids-shadow-popup'].dark.value);
 });
 
-test('a nested dark area computes the dark values of tokens.json under a light root', async ({ page }) => {
-  // Colors and shadows are declared again for any data-theme="dark" area; other values inherit the root.
-  const entries = categories.flatMap(category => Object.entries(tokens[category]).map(([name, token]) => [name, token.type, category]));
-  for (const theme of ['light', 'dark']) {
-    const computed = await computedTokens(page, theme, entries.map(([name, type, category]) => [name, type, tokens[category][name][theme].value]), { scope: 'nested' });
-    for (const [name, type, category] of entries) compare(name, `nested ${theme}`, type, tokens[category][name][theme].value, computed[name]);
+test('nested areas compute the tokens.json values of the nearest theme', async ({ page }) => {
+  // Theme areas declare colors and shadows again; other values inherit the root in both directions.
+  for (const areas of [['dark'], ['light'], ['dark', 'light'], ['light', 'dark'], ['dark', 'light', 'dark'], ['light', 'dark', 'light']]) {
+    const theme = areas.at(-1);
+    const computed = await computedTokens(page, theme, rootEntries.map(([name, type, category]) => [name, type, tokens[category][name][theme].value]), { areas });
+    for (const [name, type, category] of rootEntries) compare(name, areas.join(' > '), type, tokens[category][name][theme].value, computed[name]);
   }
   // A light root keeps its own values next to the nested area.
-  const light = await computedTokens(page, 'light', [['--canvas', 'color', tokens.color['--canvas'].light.value]]);
-  compare('--canvas', 'light root', 'color', tokens.color['--canvas'].light.value, light['--canvas']);
+  const light = await computedTokens(page, 'light', [['--ids-canvas', 'color', tokens.color['--ids-canvas'].light.value]]);
+  compare('--ids-canvas', 'light root', 'color', tokens.color['--ids-canvas'].light.value, light['--ids-canvas']);
 });
 
-test('scoped control values match the browser on their component selector in both themes', async ({ page }) => {
-  const scoped = Object.entries(tokens.scoped);
-  expect(scoped.map(([name]) => name)).toEqual(['--control-height', '--control-padding-inline']);
-  for (const [name, token] of scoped) {
-    expect(token.variants.length, name).toBe(3);
-    for (const variant of token.variants) {
-      // The selector names the component class and its data-* state.
-      expect(variant.selector).toBe(`.${variant.component}${Object.entries(variant.state).map(([key, value]) => `[data-${key}="${value}"]`).join('')}`);
-      const probe = { className: variant.component, data: variant.state };
-      for (const theme of ['light', 'dark']) {
-        const computed = await computedTokens(page, theme, [[name, token.type, variant[theme].value]], { variant: probe });
-        compare(name, `${variant.selector} ${theme}`, token.type, variant[theme].value, computed[name]);
-      }
+test('control.sizes matches what a control of each size computes in both themes', async ({ page }) => {
+  // The JSON names sizes only; these private values are where the package computes them.
+  const variables = { height: '--_ids-control-height', paddingInline: '--_ids-control-padding-inline' };
+  expect(Object.keys(tokens.control.sizes)).toEqual(['sm', 'md', 'lg']);
+  const read = async (size, theme) => {
+    const fields = Object.entries(tokens.control.sizes[size]);
+    expect(fields.map(([field]) => field)).toEqual(Object.keys(variables));
+    const computed = await computedTokens(page, theme, fields.map(([field, token]) => [variables[field], token.type, token[theme].value]), { size });
+    return fields.map(([field, token]) => [field, token, computed[variables[field]]]);
+  };
+  for (const size of Object.keys(tokens.control.sizes)) {
+    for (const theme of ['light', 'dark']) {
+      for (const [field, token, actual] of await read(size, theme)) compare(`control.sizes.${size}.${field}`, theme, token.type, token[theme].value, actual);
     }
   }
-  // Outside the component selector the scoped value is not defined on the root.
-  const outside = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--control-height'));
+  // The expression alone follows an app override, so code without a control reads the same value.
+  await page.addStyleTag({ content: ':root { --ids-control-base-height: 44px; --ids-space-unit: 5px; }' });
+  for (const size of Object.keys(tokens.control.sizes)) {
+    for (const [field, token, actual] of await read(size, 'light')) {
+      const expression = await page.evaluate(css => {
+        const probe = document.body.appendChild(document.createElement('span'));
+        probe.style.cssText = `display: none; margin-left: ${css}`;
+        const value = parseFloat(getComputedStyle(probe).marginLeft);
+        probe.remove();
+        return value;
+      }, token.light.css);
+      expect(actual, `${size} ${field}`).toBeGreaterThan(token.light.value);
+      expect(expression, `${size} ${field}`).toBeCloseTo(actual, 2);
+    }
+  }
+  // Outside a control the size values are not defined.
+  const outside = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--_ids-control-height'));
   expect(outside.trim()).toBe('');
 });

@@ -11,11 +11,11 @@ import {
   DrawerTitle,
   EmptyState,
   Grid,
-  Icon,
   IconButton,
   Segmented,
   TextField,
 } from "@idenflu/idf-ui-react";
+import { PlusIcon, SearchIcon, ArrowRightIcon, ConveyorIcon, XIcon } from "@idenflu/idf-ui-react/icons";
 import {
   conveyorStatusLabels as statusLabels,
   conveyorTypeLabels as typeLabels,
@@ -181,7 +181,7 @@ export function ConveyorCatalogPage({
         description="설비의 가동 상태와 구성을 확인하고 새로운 컨베이어를 등록하세요."
         actions={
           <Button onClick={onCreate}>
-            <Icon name="plus" />새 컨베이어
+            <PlusIcon />새 컨베이어
           </Button>
         }
       />
@@ -194,7 +194,7 @@ export function ConveyorCatalogPage({
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="이름, 코드 또는 위치 검색"
-          prefix={<Icon name="search" />}
+          prefix={<SearchIcon />}
           prefixDecorative
         />
         <Segmented
@@ -229,7 +229,7 @@ export function ConveyorCatalogPage({
                   <span>{conveyor.code}</span>
                   <h2 id={`cv-title-${conveyor.id}`}>{conveyor.name}</h2>
                 </div>
-                <Chip color={statusVariant(conveyor.status)}>
+                <Chip className="cv-catalog-status" color={statusVariant(conveyor.status)}>
                   {statusLabels[conveyor.status]}
                 </Chip>
               </div>
@@ -248,7 +248,7 @@ export function ConveyorCatalogPage({
               </dl>
               <footer className="cv-catalog-card-footer">
                 <span>
-                  <Avatar size="sm" shape="circle" color="neutral">
+                  <Avatar className="cv-catalog-avatar" size="sm" shape="circle" color="neutral">
                     {conveyor.owner.slice(0, 1)}
                   </Avatar>
                   {conveyor.owner}
@@ -264,7 +264,7 @@ export function ConveyorCatalogPage({
                   onClick={() => onSelect(conveyor.id)}
                 >
                   상세 보기
-                  <Icon name="arrow-right" />
+                  <ArrowRightIcon />
                 </Button>
               </footer>
             </Card>
@@ -274,7 +274,7 @@ export function ConveyorCatalogPage({
         <EmptyState
           className="cv-catalog-empty"
           titleAs="h2"
-          icon={<Icon name={hasFilters ? "search" : "conveyor"} />}
+          icon={hasFilters ? <SearchIcon /> : <ConveyorIcon />}
           title={hasFilters ? "검색 결과가 없습니다" : "등록된 컨베이어가 없습니다"}
           description={
             hasFilters
@@ -314,7 +314,7 @@ export function ConveyorCatalogPage({
         <header>
           <div>
             <span className="cv-detail-code">{shown?.code}</span>
-            <DrawerTitle>{shown?.name ?? "컨베이어 상세"}</DrawerTitle>
+            <DrawerTitle className="cv-detail-title">{shown?.name ?? "컨베이어 상세"}</DrawerTitle>
           </div>
           <IconButton
             ref={closeButton}
@@ -323,10 +323,10 @@ export function ConveyorCatalogPage({
             tooltip={false}
             onClick={() => onSelect(null)}
           >
-            <Icon name="x" />
+            <XIcon />
           </IconButton>
         </header>
-        <DrawerContent>
+        <DrawerContent className="cv-detail-content">
           {shown && (
             <div className="cv-detail-content">
               <div className="cv-detail-status">
@@ -383,7 +383,7 @@ export function ConveyorCatalogPage({
                 <div className="cv-detail-flow" aria-hidden="true">
                   {shown.units.map((unit, index) => (
                     <React.Fragment key={unit.id}>
-                      {index > 0 && <Icon name="arrow-right" />}
+                      {index > 0 && <ArrowRightIcon />}
                       <span>
                         {String(index + 1).padStart(2, "0")}
                         <small>{kindLabels[unit.kind]}</small>
@@ -403,7 +403,7 @@ export function ConveyorCatalogPage({
                       onClick={() => onInspections(shown.id)}
                     >
                       점검 일정 보기
-                      <Icon name="arrow-right" />
+                      <ArrowRightIcon />
                     </Button>
                   )}
                 </div>
@@ -421,7 +421,7 @@ export function ConveyorCatalogPage({
             </div>
           )}
         </DrawerContent>
-        <DrawerActions>
+        <DrawerActions className="cv-detail-actions">
           <Button variant="outline" onClick={() => onSelect(null)}>
             닫기
           </Button>

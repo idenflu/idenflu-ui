@@ -14,6 +14,7 @@ export function WidthExample() {
       <Button variant="outline" size="sm" aria-pressed={narrow}
         onClick={() => setNarrow(!narrow)}>320px로 보기</Button>
       <FilterBar label="너비 비교 조회" className={narrow ? "projectNarrow" : undefined}
+        classNames={{ fields: "project-filter-fields", actions: "project-filter-actions" }}
         onSubmit={(event) => {
           const values = new FormData(event.currentTarget);
           setResult([values.get("keyword"), values.get("state")].filter(Boolean).join(" · "));

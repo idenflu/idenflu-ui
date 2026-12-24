@@ -22,7 +22,7 @@ export interface LabelPositionProps {
   /**
    * 라벨을 입력 위(top) 또는 왼쪽(left)에 둡니다. 화면 너비가 600px 이하이거나
    * hideLabel을 지정하면 위쪽 배치를 사용합니다. 왼쪽 라벨의 너비는
-   * --field-label-width로 맞춥니다.
+   * --ids-field-label-width로 맞춥니다.
    * @defaultValue 'top'
    */
   labelPosition?: "top" | "left";
@@ -115,3 +115,16 @@ export type BaseField = FocusWithinProps & LabelPositionProps & {
    */
   "aria-invalid"?: React.AriaAttributes["aria-invalid"];
 };
+
+export interface PickerClassNames extends FieldClassNames {
+  /** 열려 있는 날짜·시간 선택 팝업입니다. */
+  popup?: string;
+}
+
+export interface PickerField extends BaseField {
+  /**
+   * 내부 요소에 클래스를 추가합니다. label, input, helperText, error, popup 키를 사용합니다.
+   * @defaultValue undefined
+   */
+  classNames?: PickerClassNames;
+}

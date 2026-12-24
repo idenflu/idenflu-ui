@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Button, Card, Grid, Icon } from "@idenflu/idf-ui-react";
+import { Button, Card, Grid } from "@idenflu/idf-ui-react";
+import { CheckIcon, MaximizeIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { CompositionDiagram } from "./composition-diagram";
 import { CompositionViewer, type CompositionView } from "./composition-viewer";
@@ -14,14 +15,14 @@ function CompositionCard({ item, onOpen }: { item: Composition; onOpen: Open }) 
       <div className="composition-card-body">
         {/* The heading group is what the search index reads; button names stay out of it. */}
         <div>
-          <h3 id={item.id} data-document-section className="idsCard-title">{item.title}</h3>
+          <h3 id={item.id} data-document-section className="composition-card-title">{item.title}</h3>
           <p className="composition-card-layout">{item.layout}</p>
         </div>
-        <p className="composition-card-action"><Icon name="check" /><span>{item.action}</span></p>
+        <p className="composition-card-action"><CheckIcon /><span>{item.action}</span></p>
         <div className="composition-card-tools">
           <Button size="sm" aria-haspopup="dialog" aria-label={`${item.title} 전체 화면으로 열기`} data-view="screen"
             onClick={() => onOpen(item.id, "screen")}>
-            <Icon name="maximize" />전체 화면으로 열기
+            <MaximizeIcon />전체 화면으로 열기
           </Button>
           <Button size="sm" variant="outline" color="secondary" aria-haspopup="dialog" aria-label={`${item.title} 코드 보기`} data-view="code"
             onClick={() => onOpen(item.id, "code")}>

@@ -75,7 +75,7 @@ test('workspace overflow controls scroll tabs without changing the selection', a
   await expect.poll(() => scrollLeft(list)).toBeLessThanOrEqual(1);
   await page.keyboard.press('Escape');
   await expect.poll(() => scrollLeft(list)).toBeLessThanOrEqual(1);
-  const content = page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
+  const content = page.locator('.layout-workspace-panel:not([hidden])');
   await content.getByRole('textbox', { name: '워크스페이스 이름', exact: true }).fill('스크롤 유지 검증');
   await content.getByRole('button', { name: '변경사항 저장', exact: true }).click();
   await expect(content.getByRole('status')).toHaveText('변경사항을 저장했습니다.');
@@ -115,7 +115,7 @@ test('workspace overflow controls scroll tabs without changing the selection', a
 // Issue #225: the toolbar shares the tabs' height, so one line runs under both.
 const line = page => page.evaluate(() => {
   const box = selector => { const rect = document.querySelector(selector)?.getBoundingClientRect(); return rect?.width ? [Math.round(rect.top), Math.round(rect.height)] : null; };
-  return { list: box('.layout-workspace-tabs > .idsTabs-list'), toolbar: box('.layout-tabs-toolbar'), previous: box('.idsTabs-scroll[data-direction="previous"]'), next: box('.idsTabs-scroll[data-direction="next"]'), menu: Math.round(document.querySelector('.layout-tabs-trigger').getBoundingClientRect().height) };
+  return { list: box('.layout-workspace-list'), toolbar: box('.layout-tabs-toolbar'), previous: box('.layout-workspace-scroll[aria-label="이전 탭 보기"]'), next: box('.layout-workspace-scroll[aria-label="다음 탭 보기"]'), menu: Math.round(document.querySelector('.layout-tabs-trigger').getBoundingClientRect().height) };
 });
 
 test('workspace tabs, scroll buttons and the open tabs button share one height', async ({ page, isMobile }) => {
@@ -123,21 +123,22 @@ test('workspace tabs, scroll buttons and the open tabs button share one height',
   await page.setViewportSize({ width: 950, height: 900 });
   await page.goto(sample);
   for (const [control, height] of [[null, 44], [48, 54]]) {
-    if (control) await page.evaluate(value => document.documentElement.style.setProperty('--control-base-height', `${value}px`), control);
+    if (control) await page.evaluate(value => document.documentElement.style.setProperty('--ids-control-base-height', `${value}px`), control);
     await expect.poll(() => line(page)).toMatchObject({ list: [expect.any(Number), height], toolbar: [expect.any(Number), height], menu: height - 1 });
     const { list, toolbar } = await line(page);
     expect(toolbar).toEqual(list);
   }
-  await page.evaluate(() => document.documentElement.style.removeProperty('--control-base-height'));
+  await page.evaluate(() => document.documentElement.style.removeProperty('--ids-control-base-height'));
   const menu = page.locator('.layout-tree-navigation:visible');
   for (const label of ['진행 중 프로젝트', '검토 요청', '완료된 프로젝트', '마스터-디테일', '멤버 관리', '워크스페이스 설정', '알림 설정', '버티컬 탭 설정']) {
     await menu.getByRole('treeitem', { name: label, exact: true }).click();
   }
   await expect(page.getByRole('button', { name: '이전 탭 보기', exact: true })).toBeVisible();
   const wide = await line(page);
-  expect([wide.toolbar, wide.previous, wide.next]).toEqual([wide.list, wide.list, wide.list]);
+  const button = [wide.list[0], wide.menu];
+  expect([wide.toolbar, wide.previous, wide.next]).toEqual([wide.list, button, button]);
   // One button per end, with the open tabs button after them.
-  const edges = await page.evaluate(() => ['.idsTabs-scroll[data-direction="previous"]', '.layout-workspace-tabs > .idsTabs-list', '.idsTabs-scroll[data-direction="next"]', '.layout-tabs-toolbar'].map(selector => { const rect = document.querySelector(selector).getBoundingClientRect(); return [rect.left, rect.right]; }));
+  const edges = await page.evaluate(() => ['.layout-workspace-scroll[aria-label="이전 탭 보기"]', '.layout-workspace-list', '.layout-workspace-scroll[aria-label="다음 탭 보기"]', '.layout-tabs-toolbar'].map(selector => { const rect = document.querySelector(selector).getBoundingClientRect(); return [rect.left, rect.right]; }));
   for (let i = 1; i < edges.length; i++) expect(Math.abs(edges[i][0] - edges[i - 1][1])).toBeLessThan(1);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole('button', { name: '이전 탭 보기', exact: true })).toBeHidden();
@@ -151,13 +152,13 @@ test('the open tabs menu marks the current tab', { tag: '@theme' }, async ({ pag
   await page.goto(sample);
   const trigger = page.getByRole('button', { name: '열린 탭 메뉴', exact: true });
   await trigger.hover();
-  await expect(page.locator('.layout-tabs-toolbar .idsTooltip-content')).toBeVisible();
-  await expect(page.locator('.layout-tabs-toolbar .idsTooltip-content')).toHaveText('열린 탭 메뉴');
+  await expect(page.locator('.layout-tabs-toolbar [role="tooltip"]')).toBeVisible();
+  await expect(page.locator('.layout-tabs-toolbar [role="tooltip"]')).toHaveText('열린 탭 메뉴');
   await trigger.click();
-  await expect(page.locator('.layout-tabs-toolbar .idsTooltip-content')).toBeHidden();
+  await expect(page.locator('.layout-tabs-toolbar [role="tooltip"]')).toBeHidden();
   const current = page.getByRole('menuitem', { name: '전체 프로젝트 (현재)', exact: true });
-  await expect(current.locator('.idsIcon-root')).toBeVisible();
-  await expect(page.getByRole('menuitem').locator('.idsIcon-root')).toHaveCount(1);
+  await expect(current.locator('svg')).toBeVisible();
+  await expect(page.getByRole('menuitem').locator('svg')).toHaveCount(1);
   const background = item => item.evaluate(element => getComputedStyle(element).backgroundColor);
   expect(await background(current)).not.toBe(await background(page.getByRole('menuitem', { name: '작업 탭 모두 닫기', exact: true })));
   await page.getByRole('menuitem', { name: '대시보드', exact: true }).click();

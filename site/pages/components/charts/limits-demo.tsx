@@ -1,5 +1,6 @@
 import * as React from "react";
 import { BarChart, LineChart, Segmented } from "@idenflu/idf-ui-react";
+import { ChartBarIcon, ChartLineIcon } from "@idenflu/idf-ui-react/icons";
 import { channels, count, countOrNone, monthReport, type WeekRow } from "./chart-data";
 import { ChartPanel, WeekTable, useChosenWeek } from "./chart-panel";
 
@@ -42,7 +43,7 @@ function LabelPanel() {
     <ChartPanel
       title={title}
       meta="최근 8주 · 건 · 시험 데이터"
-      icon="chart-line"
+      icon={<ChartLineIcon size={16} />}
       action={
         <Segmented
           size="sm"
@@ -85,7 +86,7 @@ function StackedPanel() {
     <ChartPanel
       title={title}
       meta="2026년 11월 · 건 · 누적하면 접수 건수"
-      icon="chart-bar"
+      icon={<ChartBarIcon size={16} />}
       chart={
         <BarChart
           stacked

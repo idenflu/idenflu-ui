@@ -5,7 +5,6 @@ import {
   Card,
   DataGrid,
   EmptyState,
-  Icon,
   Table,
   TableBody,
   TableCell,
@@ -15,6 +14,7 @@ import {
   TableRow,
   type DataGridColumn,
 } from "@idenflu/idf-ui-react";
+import { CalendarIcon } from "@idenflu/idf-ui-react/icons";
 
 type Inspection = { id: string; name: string; owner: string };
 const inspections: Inspection[] = [
@@ -58,7 +58,7 @@ export function EmptyTableDemo() {
         <Card>
           <EmptyState
             size="sm"
-            icon={<Icon name="calendar" />}
+            icon={<CalendarIcon />}
             title="등록된 점검 일정이 없습니다"
             description="일정을 등록하면 표로 표시합니다."
             actions={<Button onClick={() => setRows(inspections)}>예시 일정 등록</Button>}
@@ -71,9 +71,10 @@ export function EmptyTableDemo() {
 
 export const tableCode = `import { useState } from 'react';
 import {
-  Box, Button, Card, DataGrid, EmptyState, Icon, Table, TableBody, TableCell,
+  Box, Button, Card, DataGrid, EmptyState, Table, TableBody, TableCell,
   TableContainer, TableHeader, TableHeaderCell, TableRow, type DataGridColumn,
 } from '@idenflu/idf-ui-react';
+import { CalendarIcon } from '@idenflu/idf-ui-react/icons';
 
 type Inspection = { id: string; name: string; owner: string };
 const inspections: Inspection[] = [
@@ -109,7 +110,7 @@ export function EmptyTables() {
         <DataGrid label="점검 일정" rows={rows} columns={columns} getRowId={row => row.id} />
       ) : (
         <Card>
-          <EmptyState size="sm" icon={<Icon name="calendar" />} title="등록된 점검 일정이 없습니다"
+          <EmptyState size="sm" icon={<CalendarIcon />} title="등록된 점검 일정이 없습니다"
                       description="일정을 등록하면 표로 표시합니다."
                       actions={<Button onClick={() => setRows(inspections)}>예시 일정 등록</Button>} />
         </Card>

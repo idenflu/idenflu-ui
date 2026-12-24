@@ -56,7 +56,7 @@ export function DeleteProjectsExample() {
   }
 
   return (
-    <Box display="grid" gap="var(--space-04)" width="100%" minWidth={0}>
+    <Box display="grid" gap="var(--ids-space-04)" width="100%" minWidth={0}>
       <Switch
         label="첫 요청 실패시키기"
         checked={failNext}
@@ -72,7 +72,7 @@ export function DeleteProjectsExample() {
           ))}
         </CheckboxGroup>
       )}
-      <Box display="flex" flexWrap="wrap" gap="var(--space-02)">
+      <Box display="flex" flexWrap="wrap" gap="var(--ids-space-02)">
         <Button
           variant="outline"
           color="danger"
@@ -114,7 +114,7 @@ export function DeleteProjectsExample() {
             : `프로젝트 ${targets.length}건을 삭제할까요?`}
         </DialogTitle>
         <DialogContent>
-          <Box display="grid" gap="var(--space-03)">
+          <Box display="grid" gap="var(--ids-space-03)">
             <Text as="p" id={descriptionId}>
               연결된 일정과 첨부 파일도 함께 삭제되며 되돌릴 수 없습니다.
             </Text>

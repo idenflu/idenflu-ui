@@ -34,11 +34,8 @@ export function NumberFieldAPIReference() {return <>
   ]} /></Section>
   <Section id="number-styles" title="스타일" description="텍스트 필드와 동일한 테두리·호버·포커스 토큰을 사용합니다."><ReferenceTable label="NumberField 스타일" rows={[
     ['size / className / classNames','지원 속성','md / undefined / undefined','크기는 size로 지정합니다. className은 라벨·입력·문구를 감싼 바깥 요소에, classNames는 label·input·helperText·error 요소에 붙습니다.'],
-    ['--control-height / --control-padding-inline / --icon-size','공유 크기 토큰','현재 크기 토큰','입력 높이, 좌우 여백, 아이콘 크기입니다.'],
+    ['--ids-control-base-height / --ids-space-03 / --ids-icon-size','공유 크기 토큰','현재 크기 토큰','입력 높이, 좌우 여백, 아이콘 크기입니다.'],
     ...fieldStyleRows,
-    ['--control-radius / --focus','공통 컨트롤 토큰','0 / 테마별 Blue','모서리 반경과 키보드 포커스 링 색입니다. Button·TextField·Select와 같은 변수를 사용합니다.'],
-    ['.idsNumberField-root / .idsNumberField-body / .idsNumberField-control / .idsNumberField-input / .idsNumberField-stepper','CSS 선택자','컴포넌트 내부','루트, 컨트롤과 메시지를 감싸는 영역, 컨트롤, 실제 입력, 증감 버튼 영역입니다.'],
-    ['.idsNumberField-prefix / .idsNumberField-suffix / .idsNumberField-unit','CSS 선택자','컴포넌트 내부','입력값 앞뒤의 콘텐츠와 단위입니다.'],
-    ['.idsNumberField-label / .idsNumberField-helper / .idsNumberField-error','CSS 선택자','컴포넌트 내부','라벨, 도움말, 오류 문구입니다.'],
+    ['--ids-control-radius / --ids-focus','공통 컨트롤 토큰','0 / 테마별 Blue','모서리 반경과 키보드 포커스 링 색입니다. Button·TextField·Select와 같은 변수를 사용합니다.'],
   ]} /></Section>
 </>;}

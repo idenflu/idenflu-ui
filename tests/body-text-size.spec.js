@@ -4,6 +4,7 @@ const { mountPackage } = require('./fixtures/mount-package.cjs');
 // #163: these elements inherited the page text, 16px when only styles.css is loaded.
 const long = '선택한 항목을 다른 프로젝트의 보관함으로 옮기고 담당자에게 알리기';
 const source = `
+  import { EditIcon, FolderInputIcon } from './dist/icons/index.js';
   const options = [{value: 'a', label: '서울'}, {value: 'b', label: '${long}'}, {value: 'c', label: '직접 구성'}];
   const renderOption = option => option.value === 'c' ? <span>{option.label}</span> : undefined;
   export default function () {
@@ -16,8 +17,8 @@ const source = `
       <ui.Stepper steps={['기본 정보', '검토']} currentStep={0} />
       <ui.DataState load={async () => []} matches={() => true} initialItems={['조회 항목']} getKey={item => item} renderItem={item => item} />
       {['sm', 'md', 'lg'].map(size => <ui.DropdownMenu key={size} size={size} label={size + ' 메뉴'} trigger={<ui.Button>{size}</ui.Button>} onSelect={() => {}}>
-        <ui.DropdownMenuItem value="a" icon={<ui.Icon name="edit" />}>수정</ui.DropdownMenuItem>
-        <ui.DropdownMenuItem value="b" icon={<ui.Icon name="move" />}>${long}</ui.DropdownMenuItem>
+        <ui.DropdownMenuItem value="a" icon={<EditIcon />}>수정</ui.DropdownMenuItem>
+        <ui.DropdownMenuItem value="b" icon={<FolderInputIcon />}>${long}</ui.DropdownMenuItem>
       </ui.DropdownMenu>)}
       <ui.Select label="단일" options={options} renderOption={renderOption} />
       <ui.SearchSelect label="검색" options={options} />
@@ -30,7 +31,7 @@ const text = locator => locator.evaluate(element => {
   return `${fontSize} ${lineHeight}`;
 });
 
-test('body text elements share the Table size and follow --font-size-body', { tag: ['@mobile'] }, async ({ page }) => {
+test('body text elements share the Table size and follow --ids-font-size-body', { tag: ['@mobile'] }, async ({ page }) => {
   expect(await mountPackage(page, source)).toEqual([]);
   const elements = {
     table: page.getByRole('cell', { name: '표' }),
@@ -65,8 +66,8 @@ test('body text elements share the Table size and follow --font-size-body', { ta
   for (const label of ['단일', '검색', '여러 개']) expect(await option(label), label).toEqual(['14px 22px']);
 
   await page.evaluate(() => {
-    document.documentElement.style.setProperty('--font-size-body', '18px');
-    document.documentElement.style.setProperty('--line-height-body', '28px');
+    document.documentElement.style.setProperty('--ids-font-size-body', '18px');
+    document.documentElement.style.setProperty('--ids-line-height-body', '28px');
   });
   for (const [name, element] of Object.entries(elements)) expect(await text(element), name).toBe('18px 28px');
   expect(await menu()).toBe('18px 28px');

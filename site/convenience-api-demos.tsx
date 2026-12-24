@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { Grid, Button, Checkbox, CodeBlock, DropdownMenu, DropdownMenuItem, Icon, MultiSelect, Popover, SearchSelect, Select, TextField } from '@idenflu/idf-ui-react';
+import { Grid, Button, Checkbox, CodeBlock, DropdownMenu, DropdownMenuItem, MultiSelect, Popover, SearchSelect, Select, TextField } from '@idenflu/idf-ui-react';
+import { SearchIcon, ListIcon, GridIcon, CalendarIcon } from '@idenflu/idf-ui-react/icons';
 import { Section } from './components/Section';
 import { HiddenLabelReference, PopupPlacementReference, menuAlignCode, popoverAlignCode } from './convenience-api-reference';
 
@@ -30,7 +31,7 @@ function HiddenLabelToolbar() {
 
   return <div className="site-stack">
     <div role="group" aria-label="프로젝트 필터" className="site-convenience-toolbar">
-      <TextField label="프로젝트 검색" hideLabel type="search" placeholder="프로젝트 검색" value={query} onChange={event => setQuery(event.target.value)} prefix={<Icon name="search" />} prefixDecorative />
+      <TextField label="프로젝트 검색" hideLabel type="search" placeholder="프로젝트 검색" value={query} onChange={event => setQuery(event.target.value)} prefix={<SearchIcon />} prefixDecorative />
       <Select label="프로젝트 상태" hideLabel options={statuses} value={status} onValueChange={setStatus} />
       <MultiSelect label="참여 팀" hideLabel options={teams} placeholder="참여 팀" value={selectedTeams} onValueChange={setSelectedTeams} />
     </div>
@@ -41,7 +42,7 @@ function HiddenLabelToolbar() {
 const hiddenLabelToolbarCode = `<div role="group" aria-label="프로젝트 필터">
   <TextField label="프로젝트 검색" hideLabel type="search" placeholder="프로젝트 검색"
     value={query} onChange={event => setQuery(event.target.value)}
-    prefix={<Icon name="search" />} prefixDecorative />
+    prefix={<SearchIcon />} prefixDecorative />
   <Select label="프로젝트 상태" hideLabel options={statuses}
     value={status} onValueChange={setStatus} />
   <MultiSelect label="참여 팀" hideLabel options={teams} placeholder="참여 팀"
@@ -50,9 +51,9 @@ const hiddenLabelToolbarCode = `<div role="group" aria-label="프로젝트 필�
 
 const hiddenLabelCompareCode = {
   'text-field': `<TextField label="프로젝트 검색" type="search" placeholder="프로젝트 검색"
-  prefix={<Icon name="search" />} prefixDecorative />
+  prefix={<SearchIcon />} prefixDecorative />
 <TextField label="프로젝트 검색" hideLabel type="search" placeholder="프로젝트 검색"
-  prefix={<Icon name="search" />} prefixDecorative />`,
+  prefix={<SearchIcon />} prefixDecorative />`,
   select: `<Select label="담당 팀" options={teams} defaultValue="design" />
 <Select label="담당 팀" hideLabel options={teams} defaultValue="design" />
 <SearchSelect label="팀 검색" hideLabel options={teams} placeholder="팀 검색" />
@@ -67,8 +68,8 @@ export function HiddenLabelDemos({ kind = 'text-field' }: { kind?: 'text-field' 
     </Section>
     <Section id={`${kind}-hide-label-compare`} title="보이는 라벨과 숨김 라벨" description="같은 label을 유지한 채 hideLabel만 바꿉니다. Tab으로 이동해도 입력 이름과 선택 동작은 같습니다.">
       {kind === 'text-field' ? <Grid container columns={{xs:1,sm:2}} rowGap={24} columnGap={32} alignItems="start" className="site-field-grid">
-        <div className="site-stack"><h3 className="site-example-title">기본 라벨</h3><TextField label="프로젝트 검색" type="search" placeholder="프로젝트 검색" prefix={<Icon name="search" />} prefixDecorative /></div>
-        <div className="site-stack"><h3 className="site-example-title">hideLabel</h3><TextField label="프로젝트 검색" hideLabel type="search" placeholder="프로젝트 검색" prefix={<Icon name="search" />} prefixDecorative /></div>
+        <div className="site-stack"><h3 className="site-example-title">기본 라벨</h3><TextField label="프로젝트 검색" type="search" placeholder="프로젝트 검색" prefix={<SearchIcon />} prefixDecorative /></div>
+        <div className="site-stack"><h3 className="site-example-title">hideLabel</h3><TextField label="프로젝트 검색" hideLabel type="search" placeholder="프로젝트 검색" prefix={<SearchIcon />} prefixDecorative /></div>
       </Grid> : <Grid container columns={{xs:1,sm:2}} rowGap={24} columnGap={32} alignItems="start" className="site-field-grid">
         <div className="site-stack"><h3 className="site-example-title">기본 라벨</h3><Select label="담당 팀" options={teams} defaultValue="design" /><SearchSelect label="팀 검색" options={teams} placeholder="팀 검색" /><MultiSelect label="참여 팀" options={teams} defaultValue={['design']} clearable /></div>
         <div className="site-stack"><h3 className="site-example-title">hideLabel</h3><Select label="담당 팀" hideLabel options={teams} defaultValue="design" /><SearchSelect label="팀 검색" hideLabel options={teams} placeholder="팀 검색" /><MultiSelect label="참여 팀" hideLabel options={teams} defaultValue={['design']} clearable /></div>
@@ -99,9 +100,9 @@ export function PopupPlacementDemos({ kind = 'popover' }: { kind?: 'popover' | '
   const [rtl, setRtl] = React.useState(false);
   const [view, setView] = React.useState('목록 보기');
   const menuItems = [
-    { value: '목록 보기', label: '목록 보기', icon: <Icon name="list" /> },
-    { value: '격자 보기', label: '격자 보기', icon: <Icon name="grid" /> },
-    { value: '캘린더 보기', label: '캘린더 보기', icon: <Icon name="calendar" /> },
+    { value: '목록 보기', label: '목록 보기', icon: <ListIcon /> },
+    { value: '격자 보기', label: '격자 보기', icon: <GridIcon /> },
+    { value: '캘린더 보기', label: '캘린더 보기', icon: <CalendarIcon /> },
   ];
 
   return <>

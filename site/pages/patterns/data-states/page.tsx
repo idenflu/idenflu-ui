@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Chip, Button, Icon, Spinner, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, TextField, useDataState } from "@idenflu/idf-ui-react";
+import { Chip, Button, Spinner, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, TextField, useDataState } from "@idenflu/idf-ui-react";
+import { SearchIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { projects } from "../projects";
 import { DataStateComponentDemo } from "./data-state-component-demo";
@@ -45,7 +46,7 @@ export function DataStatesPattern() {
     <Section title="목록의 전체 상태" description="정상 조회·실패·빈 목록을 직접 전환합니다. 예제 데이터는 이 화면에서만 처리됩니다.">
       <div className="site-row"><Button onClick={() => run('success')}>정상 조회</Button><Button variant="outline" onClick={() => run('error')}>조회 실패</Button><Button variant="outline" onClick={() => run('empty')}>빈 목록</Button></div>
       <div className="react-pattern-state" aria-busy={state.status === 'loading'} data-state={state.status}>
-        <TextField ref={search} label="프로젝트 검색" type="search" prefix={<Icon name="search" />} prefixDecorative placeholder="프로젝트 또는 팀 검색" value={state.query} onChange={event => state.setQuery(event.target.value)} />
+        <TextField ref={search} label="프로젝트 검색" type="search" prefix={<SearchIcon />} prefixDecorative placeholder="프로젝트 또는 팀 검색" value={state.query} onChange={event => state.setQuery(event.target.value)} />
         <p className="component-helper" role="status">{statusText}</p>
         {state.status === 'loading' && <div className="data-state-panel react-pattern-state"><Spinner label="프로젝트 조회 중" /></div>}
         {state.status === 'error' && <div className="data-state-panel react-pattern-state" role="alert"><h3 className="site-example-title">조회하지 못했습니다</h3><p>일시적인 오류가 발생했습니다. 다시 시도해주세요.</p><div><Button ref={stateAction} onClick={recover}>다시 시도</Button></div></div>}

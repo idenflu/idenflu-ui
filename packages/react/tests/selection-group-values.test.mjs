@@ -31,7 +31,7 @@ function fixture() {
 const click = element => { assert.ok(element, 'expected an input'); return act(async () => element.click()); };
 const item = (container, text) => [...container.querySelectorAll('.idsSelection-label')]
   .find(label => label.querySelector('.idsSelection-labelText')?.textContent === text)?.querySelector('input');
-const states = container => [...container.querySelectorAll('.idsSelection input')].map(input => input.checked);
+const states = container => [...container.querySelectorAll('.idsSelection-root input')].map(input => input.checked);
 const formValues = (form, name) => new dom.window.FormData(form).getAll(name);
 
 // Collects console.error output while `run` executes, including a report the group queues

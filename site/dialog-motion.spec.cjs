@@ -15,7 +15,7 @@ for (const [component, open, name] of [['dialog','팀원 초대 열기','팀원 
     const opener = page.getByRole('button', {name:open, exact:true});
     const dialog = page.getByRole('dialog', {name, exact:true});
     for (const round of [1,2]) {
-      const slow = await page.addStyleTag({content:'html:root { --motion-normal: 60s; }'});
+      const slow = await page.addStyleTag({content:'html:root { --ids-motion-normal: 60s; }'});
       // Safari does not focus a button on a mouse press, so there would be nothing to return to.
       await opener.press('Enter');
       await expect(dialog).toBeVisible();

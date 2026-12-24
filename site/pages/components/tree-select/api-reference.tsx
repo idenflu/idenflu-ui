@@ -33,7 +33,7 @@ export function TreeSelectAPIReference() {
             ["helperText / error", "undefined", "필드 아래에 도움말과 외부 오류를 표시하고 트리거의 설명으로 연결합니다. undefined·null·false·빈 문자열은 오류가 없는 것으로 봅니다. 외부 error는 내부 필수 오류보다 우선합니다."],
             ["size", "기본 크기(md)", "트리거와 팝업 안 트리 항목의 높이·여백을 같은 크기 토큰으로 적용합니다."],
             ["variant", "'default'", "입력 영역의 스타일입니다. default는 테두리, fill은 채운 배경과 투명한 테두리입니다. 팝업의 검색창과 트리 스타일은 같습니다."],
-            ["className", "undefined", "라벨·선택 영역·문구를 감싼 바깥 요소(.idsSelect-field)에 추가합니다. 다른 필드와 같은 위치입니다."],
+            ["className", "undefined", "라벨·선택 영역·문구를 감싼 바깥 요소에 추가합니다. 다른 필드와 같은 위치입니다."],
             ["classNames", "undefined", "label은 라벨, trigger는 트리거 버튼, popup은 검색창과 트리를 담은 팝업, helperText·error는 아래 문구에 클래스를 추가합니다. 트리 항목에는 클래스를 추가하지 않습니다."],
             ["aria-describedby / aria-invalid", "undefined", "aria-describedby의 외부 ID와 컴포넌트의 도움말·오류 ID를 함께 연결합니다. error나 내부 필수 오류가 있으면 aria-invalid가 true입니다."],
             ["ref", "undefined", "트리거 button을 가리킵니다. ref.current?.focus()로 첫 오류나 원하는 필드로 이동합니다."],
@@ -117,7 +117,7 @@ export function TreeSelectAPIReference() {
           rows={[
             ...fieldStyleRows,
             ["classNames.popup", "앱 클래스", "undefined", "팝업 너비나 토큰을 지정합니다. 팝업은 트리거보다 좁아지지 않고 최대 400px까지 넓어지며, 화면 폭을 넘으면 항목 이름을 어절 단위로 줄바꿈합니다."],
-            ["--control-base-height", "공유 크기 토큰", "36px", "md 높이입니다. 트리거와 트리 항목이 함께 바뀝니다."],
+            ["--ids-control-base-height", "공유 크기 토큰", "36px", "md 높이입니다. 트리거와 트리 항목이 함께 바뀝니다."],
           ]}
         />
       </Section>

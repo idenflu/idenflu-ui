@@ -72,7 +72,7 @@ export function KeyboardReference() {
 
 const sizeCss = `/* 설정 화면의 크기 없는 Dialog 너비 */
 .settingsPage {
-  --dialog-size: 560px;
+  --ids-dialog-size: 560px;
 }
 
 /* 오른쪽 아래에 두는 비모달 Dialog */
@@ -92,8 +92,8 @@ export function StyleReference() {
       <ReferenceTable
         label="Dialog 스타일"
         rows={[
-          ["--dialog-size", "CSS 변수", "fit-content", "size를 지정하지 않은 Dialog의 너비입니다. 기본값은 내용 너비입니다. size에 숫자를 지정하면 이 변수를 Dialog에 쓰고, sm·md·lg는 이 변수보다 우선합니다. 숫자 size는 그 안에서 연 다른 Dialog에 전해지지 않습니다."],
-          ["--dialog-shadow", "CSS 변수", "--shadow-dialog", "Dialog 그림자입니다."],
+          ["--ids-dialog-size", "CSS 변수", "fit-content", "size를 지정하지 않은 Dialog의 너비입니다. 기본값은 내용 너비입니다. 숫자나 sm·md·lg를 지정하면 size가 이 변수보다 우선합니다. 숫자 size는 그 안에서 연 다른 Dialog에 전해지지 않습니다."],
+          ["--ids-dialog-shadow", "CSS 변수", "--ids-shadow-dialog", "Dialog 그림자입니다."],
         ]}
       />
       <CodeBlock code={sizeCss} language="css" copy aria-label="Dialog 너비와 위치 CSS 코드" />

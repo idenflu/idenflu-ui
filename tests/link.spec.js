@@ -24,7 +24,7 @@ test('a text link follows the text around it and keeps its color over app link r
     <ui.Text as="p" color="secondary"><ui.Link href="#a" color="inherit">같은 색</ui.Link></ui.Text>
   </>; }`, { strict: true });
   await page.addStyleTag({ content: appLinks + ' * { transition: none !important; }' });
-  const accent = await token(page, '--text-accent'), hover = await token(page, '--primary-hover');
+  const accent = await token(page, '--ids-text-accent'), hover = await token(page, '--ids-primary-hover');
   const text = ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing'];
   const links = page.getByRole('link', { name: '링크' });
   await expect(links).toHaveCount(5);
@@ -34,19 +34,19 @@ test('a text link follows the text around it and keeps its color over app link r
     await item.hover();
     expect(await style(item, 'color', 'textDecorationLine', 'textDecorationThickness')).toEqual([hover, 'underline', '2px']);
   }
-  const inherited = link(page, '같은 색'), secondary = await token(page, '--text-secondary');
+  const inherited = link(page, '같은 색'), secondary = await token(page, '--ids-text-secondary');
   expect(await style(inherited, 'color', 'textDecorationLine')).toEqual([secondary, 'underline']);
   await inherited.hover();
   expect(await style(inherited, 'color', 'textDecorationThickness')).toEqual([secondary, '2px']);
   expect(errors).toEqual([]);
 });
 
-test('--link-color changes one link or an area, and hover follows it', async ({ page }) => {
+test('--ids-link-color changes one link or an area, and hover follows it', async ({ page }) => {
   await mountPackage(page, `export default function () { return <>
-    <p style={{ '--link-color': 'rgb(10, 20, 30)' }}><ui.Link href="#a">영역</ui.Link></p>
+    <p style={{ '--ids-link-color': 'rgb(10, 20, 30)' }}><ui.Link href="#a">영역</ui.Link></p>
     <p><ui.Link href="#a" className="brand">하나</ui.Link></p>
   </>; }`);
-  await page.addStyleTag({ content: appLinks + ' .brand { --link-color: rgb(40, 50, 60); --link-color-hover: rgb(70, 80, 90); }' });
+  await page.addStyleTag({ content: appLinks + ' .brand { --ids-link-color: rgb(40, 50, 60); --ids-link-color-hover: rgb(70, 80, 90); }' });
   for (const [name, rest, hover] of [['영역', 'rgb(10, 20, 30)', 'rgb(10, 20, 30)'], ['하나', 'rgb(40, 50, 60)', 'rgb(70, 80, 90)']]) {
     expect(await style(link(page, name), 'color')).toEqual([rest]);
     await link(page, name).hover();
@@ -84,7 +84,7 @@ test('a link that opens a new tab says so, with an icon that stays beside its la
     <ui.LocaleProvider locale="en"><ui.Link href="#g" target="_blank">Guide</ui.Link></ui.LocaleProvider>
     <ui.LocaleProvider messages={{ link: { opensInNewTab: '새 창' } }}><ui.Link href="#h" target="_blank">도움말</ui.Link></ui.LocaleProvider>
   </>; }`, { strict: true });
-  const icon = name => link(page, name).locator('.idsIcon-root');
+  const icon = name => link(page, name).locator('svg.idsIcon-root');
   await expect(link(page, '국세청 발급 안내 (새 탭에서 열림)')).toHaveCount(60);
   for (const [name, count] of [['안내 (새 탭에서 열림)', 1], ['같은 탭', 0], ['아이콘 없음 (새 탭에서 열림)', 0], ['아이콘만', 1], ['라우터 요소 (새 탭에서 열림)', 1], ['Guide (opens in a new tab)', 1], ['도움말 (새 창)', 1]]) {
     await expect(link(page, name)).toHaveCount(1);
@@ -95,7 +95,7 @@ test('a link that opens a new tab says so, with an icon that stays beside its la
     const anchor = paragraph.querySelector('a'), range = document.createRange();
     const letter = (node, start) => { range.setStart(node, start); range.setEnd(node, start + 1); return range.getBoundingClientRect(); };
     const last = letter(anchor.firstChild, anchor.firstChild.length - 1), next = letter(anchor.nextSibling, 0);
-    const mark = anchor.querySelector('.idsIcon-root').getBoundingClientRect(), middle = (mark.top + mark.bottom) / 2;
+    const mark = anchor.querySelector('svg.idsIcon-root').getBoundingClientRect(), middle = (mark.top + mark.bottom) / 2;
     const beside = box => box.top < middle && middle < box.bottom;
     return beside(last) && beside(next) ? [] : [paragraph.style.width];
   }));

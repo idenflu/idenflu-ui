@@ -321,7 +321,9 @@ test('anchored layers receive pointer events outside the scroll frame and above 
     await expect(menuTrigger).toBeFocused();
 
     const tooltipTrigger = frame.getByRole('button', {name:'도움말', exact:true});
-    await tooltipTrigger.focus();
+    // A mouse click followed by focus() need not match :focus-visible in Firefox.
+    await page.keyboard.press('Tab');
+    await expect(tooltipTrigger).toBeFocused();
     const tooltip = frame.getByRole('tooltip');
     await expect(tooltip).toHaveText('잘림 방지 도움말');
     await expect.poll(() => tooltip.evaluate(element => {

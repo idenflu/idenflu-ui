@@ -1,4 +1,5 @@
-import { Box, CodeBlock, Icon, Segmented } from "@idenflu/idf-ui-react";
+import { Box, CodeBlock, Segmented } from "@idenflu/idf-ui-react";
+import { ListIcon, GridIcon, CalendarIcon } from "@idenflu/idf-ui-react/icons";
 import { PreviewWidth } from "../../../components/PreviewWidth";
 import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
@@ -12,11 +13,15 @@ const viewLabels: Record<string, string> = {
   grid: "격자",
   calendar: "캘린더",
 };
-const viewOptions = (["list", "grid", "calendar"] as const).map((value) => ({
+const viewOptions = ([
+  ["list", <ListIcon />],
+  ["grid", <GridIcon />],
+  ["calendar", <CalendarIcon />],
+] as const).map(([value, icon]) => ({
   value,
   label: (
     <>
-      <Icon name={value} />
+      {icon}
       {viewLabels[value]}
     </>
   ),
@@ -161,12 +166,13 @@ export function SegmentedDemos() {
   );
 }
 
-const optionsUsage = `import { Box, Icon, Segmented } from '@idenflu/idf-ui-react';
+const optionsUsage = `import { Box, Segmented } from '@idenflu/idf-ui-react';
+import { ListIcon, GridIcon, CalendarIcon } from '@idenflu/idf-ui-react/icons';
 
 const viewOptions = [
-  { value: 'list', label: <><Icon name="list" />목록</> },
-  { value: 'grid', label: <><Icon name="grid" />격자</> },
-  { value: 'calendar', label: <><Icon name="calendar" />캘린더</> },
+  { value: 'list', label: <><ListIcon />목록</> },
+  { value: 'grid', label: <><GridIcon />격자</> },
+  { value: 'calendar', label: <><CalendarIcon />캘린더</> },
 ];
 
 const periodOptions = [
@@ -189,12 +195,13 @@ export function SegmentedExample() {
   );
 }`;
 
-const sizesUsage = `import { Box, Icon, Segmented } from '@idenflu/idf-ui-react';
+const sizesUsage = `import { Box, Segmented } from '@idenflu/idf-ui-react';
+import { ListIcon, GridIcon, CalendarIcon } from '@idenflu/idf-ui-react/icons';
 
 const viewOptions = [
-  { value: 'list', label: <><Icon name="list" />목록</> },
-  { value: 'grid', label: <><Icon name="grid" />격자</> },
-  { value: 'calendar', label: <><Icon name="calendar" />캘린더</> },
+  { value: 'list', label: <><ListIcon />목록</> },
+  { value: 'grid', label: <><GridIcon />격자</> },
+  { value: 'calendar', label: <><CalendarIcon />캘린더</> },
 ];
 
 export function SegmentedSizesExample() {

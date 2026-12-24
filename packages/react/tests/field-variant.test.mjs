@@ -1,3 +1,4 @@
+import { Icon } from '../dist/icons/dynamic.js';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +13,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
 const { renderToStaticMarkup } = await import('react-dom/server');
-const { TextField, TextArea, NumberField, Select, SearchSelect, MultiSelect, Icon } = await import('../dist/index.js');
+const { TextField, TextArea, NumberField, Select, SearchSelect, MultiSelect } = await import('../dist/index.js');
 const { createElement: h, act } = React;
 after(() => dom.window.close());
 

@@ -1,5 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
-import { Accordion, AccordionItem, Icon } from "@idenflu/idf-ui-react";
+import { Accordion, AccordionItem } from "@idenflu/idf-ui-react";
+import { SettingsIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { APIReference, KeyboardReference } from "./api-reference";
 
@@ -10,7 +11,7 @@ export function AccordionDemos() {
         title="자주 묻는 질문"
         description="각 항목을 독립적으로 열고 닫아 필요한 정보를 함께 비교할 수 있습니다."
       >
-        <Accordion>
+        <Accordion className="site-accordion">
           <AccordionItem title="여러 항목을 동시에 열 수 있나요?">
             <p>
               각 항목은 독립적으로 열고 닫을 수 있습니다. 필요한 정보를 함께 펼쳐
@@ -36,7 +37,7 @@ export function AccordionDemos() {
           <AccordionItem
             title={
               <span className="site-icon-label">
-                <Icon name="settings" />
+                <SettingsIcon />
                 알림 설정은 어디서 변경하나요?
               </span>
             }
@@ -64,7 +65,8 @@ export function AccordionDemos() {
   );
 }
 
-export const usage = `import { Accordion, AccordionItem, Box, Icon } from "@idenflu/idf-ui-react";
+export const usage = `import { Accordion, AccordionItem, Box } from "@idenflu/idf-ui-react";
+import { SettingsIcon } from "@idenflu/idf-ui-react/icons";
 
 <Accordion>
   <AccordionItem title="여러 항목을 동시에 열 수 있나요?">
@@ -78,8 +80,8 @@ export const usage = `import { Accordion, AccordionItem, Box, Icon } from "@iden
   </AccordionItem>
   <AccordionItem
     title={
-      <Box as="span" display="inline-flex" alignItems="center" gap="var(--space-02)">
-        <Icon name="settings" />
+      <Box as="span" display="inline-flex" alignItems="center" gap="var(--ids-space-02)">
+        <SettingsIcon />
         알림 설정은 어디서 변경하나요?
       </Box>
     }

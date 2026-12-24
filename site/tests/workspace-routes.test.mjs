@@ -1,18 +1,14 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { requirePackage } from '../scripts/runtime.mjs';
+import { browserAliases, requirePackage } from '../scripts/runtime.mjs';
 const { build } = requirePackage('esbuild');
 
 // The routes read sample data that also defines menu JSX; only the data and routing logic run here.
-const stubUI = {name:'stub-ui', setup(context) {
-  context.onResolve({filter:/^(react|react\/jsx-runtime|@idenflu\/idf-ui-react)$/}, args => ({path:args.path, namespace:'stub-ui'}));
-  context.onLoad({filter:/.*/, namespace:'stub-ui'}, () => ({contents:'export const createElement=()=>null,Fragment=null,jsx=()=>null,jsxs=()=>null,Icon=()=>null;', loader:'js'}));
-}};
 const site = fileURLToPath(new URL('..', import.meta.url));
 const bundled = await build({
   stdin:{contents:"export * from './layout-workspace-routes'; export { initialProjects } from './layout-workspace-data';", resolveDir:site, loader:'ts'},
-  bundle:true, write:false, format:'esm', platform:'node', target:'es2020', plugins:[stubUI], logLevel:'silent',
+  bundle:true, write:false, format:'esm', platform:'node', target:'es2020', alias:browserAliases, logLevel:'silent',
 });
 const routes = await import(`data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].text).toString('base64')}`);
 const {initialProjects, parseWorkspaceHash, resolveWorkspaceRoute, restoreWorkspaceTabs, storeWorkspaceTabs, workspaceTabHash,

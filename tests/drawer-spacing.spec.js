@@ -2,11 +2,12 @@ const { test, expect } = require('@playwright/test');
 const { mountPackage } = require('./fixtures/mount-package.cjs');
 
 const source = `
+  import { XIcon } from './dist/icons/index.js';
   export default function () {
     const { side, size, header, title = true, actions = true } = window.example;
     const name = <ui.DrawerTitle>필터</ui.DrawerTitle>;
     return <ui.Drawer defaultOpen side={side} size={size} variant="divided" aria-label="필터">
-      {header ? <header>{name}<ui.IconButton icon="x" label="닫기" /></header> : title && name}
+      {header ? <header>{name}<ui.IconButton label="닫기"><XIcon /></ui.IconButton></header> : title && name}
       <form style={{ display: 'contents' }}>
         <ui.DrawerContent><p style={{ margin: 0 }}>본문</p></ui.DrawerContent>
         {actions && <ui.DrawerActions><ui.Button>적용</ui.Button></ui.DrawerActions>}

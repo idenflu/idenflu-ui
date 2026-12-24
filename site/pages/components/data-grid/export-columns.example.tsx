@@ -20,7 +20,7 @@ export function SupplierGrid() {
   const [includeHidden, setIncludeHidden] = React.useState(true);
 
   return (
-    <Box display="grid" gap="var(--space-03)" minWidth={0}>
+    <Box display="grid" gap="var(--ids-space-03)" minWidth={0}>
       <Switch
         label="숨긴 열도 파일에 저장"
         checked={includeHidden}

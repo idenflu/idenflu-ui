@@ -7,7 +7,6 @@ import {
   DataGrid,
   DateRangePicker,
   FilterBar,
-  Icon,
   Select,
   TextField,
   type ChipColor,
@@ -16,6 +15,7 @@ import {
   type DateRangeValue,
   type FilterBarFilter,
 } from "@idenflu/idf-ui-react";
+import { RotateIcon, SearchIcon } from "@idenflu/idf-ui-react/icons";
 
 type Project = { id: string; name: string; team: string; owner: string; status: string; due: string };
 type Criteria = { keyword: string; team: string; period: DateRangeValue };
@@ -120,7 +120,7 @@ const columns: DataGridColumn<Project>[] = [
     id: "name", header: "프로젝트", accessor: (row) => row.name, minWidth: 200, flex: 2,
     cell: (row) => (
       <Box as="span" display="grid">
-        <span style={{ fontWeight: "var(--font-weight-medium)" }}>{row.name}</span>
+        <span style={{ fontWeight: "var(--ids-font-weight-medium)" }}>{row.name}</span>
         <Caption as="small">{row.id}</Caption>
       </Box>
     ),
@@ -134,12 +134,12 @@ const columns: DataGridColumn<Project>[] = [
   { id: "due", header: "마감일", accessor: (row) => row.due, width: 120 },
 ];
 
-const termStyle: React.CSSProperties = { color: "var(--text-secondary)" };
+const termStyle: React.CSSProperties = { color: "var(--ids-text-secondary)" };
 const detailStyle: React.CSSProperties = { margin: 0, minWidth: 0, overflowWrap: "anywhere" };
 const disclosureStyle: React.CSSProperties = {
-  width: "fit-content", maxWidth: "100%", paddingBlock: "var(--space-01)", color: "var(--text-secondary)",
-  fontSize: "var(--font-size-caption)", lineHeight: "var(--line-height-caption)",
-  fontWeight: "var(--font-weight-medium)", cursor: "pointer",
+  width: "fit-content", maxWidth: "100%", paddingBlock: "var(--ids-space-01)", color: "var(--ids-text-secondary)",
+  fontSize: "var(--ids-font-size-caption)", lineHeight: "var(--ids-line-height-caption)",
+  fontWeight: "var(--ids-font-weight-medium)", cursor: "pointer",
 };
 // Read by screen readers only. The same words are already on the screen.
 const spokenStyle: React.CSSProperties = {
@@ -151,7 +151,7 @@ const spokenStyle: React.CSSProperties = {
  * follows the font size. Below 30rem it exceeds the bar, so every field takes a full line.
  */
 const fieldFlex = (grow: number, characters: number) =>
-  `${grow} 1 max(var(--font-size-body) * ${characters}, (30rem - 100%) * 999)`;
+  `${grow} 1 max(var(--ids-font-size-body) * ${characters}, (30rem - 100%) * 999)`;
 
 /** guide is an optional note folded together with the example settings. */
 export function ProjectListDemo({ guide }: { guide?: React.ReactNode }) {
@@ -247,12 +247,12 @@ export function ProjectListDemo({ guide }: { guide?: React.ReactNode }) {
   );
 
   return (
-    <Box display="grid" gridTemplateColumns="minmax(0, 1fr)" gap="var(--space-04)" minWidth={0} color="var(--text)">
+    <Box display="grid" gridTemplateColumns="minmax(0, 1fr)" gap="var(--ids-space-04)" minWidth={0} color="var(--ids-text)">
       <details>
         <summary style={disclosureStyle}>{guide ? "예제 설명·설정 및 조회 상태" : "예제 설정 및 조회 상태"}</summary>
-        <Box display="grid" gap="var(--space-04)" paddingBlock="var(--space-02)">
-          {guide && <p style={{ margin: 0, color: "var(--text-secondary)" }}>{guide}</p>}
-          <Box display="flex" flexWrap="wrap" alignItems="flex-end" gap="var(--space-03)">
+        <Box display="grid" gap="var(--ids-space-04)" paddingBlock="var(--ids-space-02)">
+          {guide && <p style={{ margin: 0, color: "var(--ids-text-secondary)" }}>{guide}</p>}
+          <Box display="flex" flexWrap="wrap" alignItems="flex-end" gap="var(--ids-space-03)">
             <Box width="min(100%, 16rem)">
               <Select label="다음 응답" options={outcomeOptions} value={outcome}
                 onValueChange={(value) => setOutcome(value as Outcome)} />
@@ -263,7 +263,7 @@ export function ProjectListDemo({ guide }: { guide?: React.ReactNode }) {
           </Box>
           <div role="group" aria-label="목록 상태">
             <Box as="dl" display="grid" gridTemplateColumns="max-content minmax(0, 1fr)"
-              gap="var(--space-01) var(--space-04)" margin={0}>
+              gap="var(--ids-space-01) var(--ids-space-04)" margin={0}>
               <dt style={termStyle}>입력 중인 조건</dt>
               <dd style={detailStyle}>{describe(draft)}{edited ? " · 아직 적용하지 않음" : ""}</dd>
               <dt style={termStyle}>적용한 조건</dt>
@@ -285,8 +285,8 @@ export function ProjectListDemo({ guide }: { guide?: React.ReactNode }) {
           filtersLabel="적용한 조건"
           onFilterRemove={removeFilter}
           actions={<>
-            <Button variant="outline" color="secondary" onClick={reset}><Icon name="rotate" />초기화</Button>
-            <Button type="submit"><Icon name="search" />조회</Button>
+            <Button variant="outline" color="secondary" onClick={reset}><RotateIcon />초기화</Button>
+            <Button type="submit"><SearchIcon />조회</Button>
           </>}
         >
           <Box flex={fieldFlex(2, 11)}>
@@ -304,7 +304,7 @@ export function ProjectListDemo({ guide }: { guide?: React.ReactNode }) {
           </Box>
         </FilterBar>
         {/* Always mounted and outside the folded area, so the change is announced and stays visible. */}
-        <Caption as="p" role="status" style={{ marginTop: edited ? "var(--space-02)" : 0 }}>
+        <Caption as="p" role="status" style={{ marginTop: edited ? "var(--ids-space-02)" : 0 }}>
           {edited ? "입력한 조건을 아직 적용하지 않았습니다. 조회를 누르면 결과에 반영합니다." : ""}
         </Caption>
         <p role="status" style={spokenStyle}>{empty ? emptyTitle : ""}</p>
@@ -312,14 +312,14 @@ export function ProjectListDemo({ guide }: { guide?: React.ReactNode }) {
 
       {empty ? (
         <Box ref={grid} tabIndex={-1} role="group" aria-label="프로젝트 목록" minWidth={0}
-          border="1px solid var(--border)" borderRadius="var(--control-radius)">
+          border="1px solid var(--ids-border)" borderRadius="var(--ids-control-radius)">
           <Box display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between"
-            gap="var(--space-02) var(--space-04)" padding="var(--space-04)">
-            <strong style={{ fontWeight: "var(--font-weight-semibold)" }}>프로젝트 목록</strong>
+            gap="var(--ids-space-02) var(--ids-space-04)" padding="var(--ids-space-04)">
+            <strong style={{ fontWeight: "var(--ids-font-weight-semibold)" }}>프로젝트 목록</strong>
             {summary}
           </Box>
-          <Box display="grid" justifyItems="center" gap="var(--space-03)"
-            padding="var(--space-06) var(--space-04) var(--space-08)" style={{ textAlign: "center" }}>
+          <Box display="grid" justifyItems="center" gap="var(--ids-space-03)"
+            padding="var(--ids-space-06) var(--ids-space-04) var(--ids-space-08)" style={{ textAlign: "center" }}>
             <strong>{emptyTitle}</strong>
             {result.total === 0 ? <>
               <p style={{ margin: 0 }}>프로젝트를 등록하면 이 목록에 표시됩니다.</p>
@@ -331,6 +331,7 @@ export function ProjectListDemo({ guide }: { guide?: React.ReactNode }) {
           </Box>
         </Box>
       ) : <DataGrid
+        classNames={{ toolbar: "project-list-toolbar", tools: "project-list-tools" }}
         ref={grid}
         label="프로젝트 목록"
         rows={result.rows}
@@ -352,9 +353,9 @@ export function ProjectListDemo({ guide }: { guide?: React.ReactNode }) {
         onRetry={requery}
       />}
 
-      <Box display="grid" gap="var(--space-02)">
+      <Box display="grid" gap="var(--ids-space-02)">
         <Caption as="p">요청 기록 (최근 4건)</Caption>
-        <Box as="ul" aria-label="요청 기록" display="grid" gap="var(--space-01)" margin={0} padding={0}
+        <Box as="ul" aria-label="요청 기록" display="grid" gap="var(--ids-space-01)" margin={0} padding={0}
           style={{ listStyle: "none" }}>
           {requests.length ? requests.map((request) => (
             <li key={request.id} style={{ overflowWrap: "anywhere" }}>

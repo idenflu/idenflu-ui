@@ -25,25 +25,25 @@ import {
   useRootSnapshot,
 } from "../foundation-parts";
 
-const steps = tokenNames(/^--space-\d+$/);
+const steps = tokenNames(/^--ids-space-\d+$/);
 
 const spacingCss = `/* app.css: styles.css 다음에 불러옵니다. */
 .projectForm {
   display: grid;
-  gap: var(--space-08); /* 그룹 사이 */
+  gap: var(--ids-space-08); /* 그룹 사이 */
 }
 
 .projectForm fieldset {
   display: grid;
-  gap: var(--space-04); /* 같은 그룹 안 */
+  gap: var(--ids-space-04); /* 같은 그룹 안 */
 }`;
 
 const gridCode = `import { Grid, TextField } from '@idenflu/idf-ui-react';
 
-// 간격 단계를 따릅니다. 앱의 --space-unit이 바뀌면 간격도 함께 바뀝니다.
+// 간격 단계를 따릅니다. 앱의 --ids-space-unit이 바뀌면 간격도 함께 바뀝니다.
 export function ProjectFields() {
   return (
-    <Grid container gap="var(--space-06)" columns={{ xs: 1, sm: 2 }}>
+    <Grid container gap="var(--ids-space-06)" columns={{ xs: 1, sm: 2 }}>
       <TextField label="프로젝트명" defaultValue="Idenflu UI" />
       <TextField label="담당자" defaultValue="김하늘" />
     </Grid>
@@ -63,7 +63,7 @@ export function FixedProjectFields() {
 const related = [
   { href: "#/foundations/sizes", title: "Sizes", text: "컨트롤 좌우 패딩이 읽는 간격 단계" },
   { href: "#/components/grid?section=grid-api-title", title: "Grid API", text: "gap에 토큰 문자열과 숫자를 지정하는 방법" },
-  { href: "#/foundations/tokens?section=token-web-react-space-06", title: "Design Tokens", text: "--space-06의 토큰 상세" },
+  { href: "#/foundations/tokens?section=token-web-react-space-06", title: "Design Tokens", text: "--ids-space-06의 토큰 상세" },
   { href: "#/installation?section=installation-styles-title", title: "Installation", text: "간격 변수가 들어 있는 styles.css 불러오기" },
 ] as const;
 
@@ -73,8 +73,8 @@ function GroupSample({ grouped }: { grouped: boolean }) {
       <h3 className="site-example-title">{grouped ? "그룹을 구분한 간격" : "모두 같은 간격"}</h3>
       <p className="site-caption">
         {grouped
-          ? "그룹 안은 --space-04, 그룹 사이는 --space-08입니다. 어떤 입력이 함께 묶였는지 보입니다."
-          : "모든 입력 사이가 --space-04입니다. 담당자와 시작일이 같은 그룹처럼 보입니다."}
+          ? "그룹 안은 --ids-space-04, 그룹 사이는 --ids-space-08입니다. 어떤 입력이 함께 묶였는지 보입니다."
+          : "모든 입력 사이가 --ids-space-04입니다. 담당자와 시작일이 같은 그룹처럼 보입니다."}
       </p>
       <div className="foundation-group-form">
         <div className="foundation-group" role="group" aria-label={`${grouped ? "구분" : "같은 간격"} 예시의 프로젝트 정보`}>
@@ -93,7 +93,7 @@ function GroupSample({ grouped }: { grouped: boolean }) {
 }
 
 export function SpacingDemos() {
-  const current = useRootSnapshot(() => readLengths(["--space-unit", ...steps]));
+  const current = useRootSnapshot(() => readLengths(["--ids-space-unit", ...steps]));
   const scaleGrid = React.useRef<HTMLDivElement>(null);
   const fixedGrid = React.useRef<HTMLDivElement>(null);
   // The gaps the two package Grids actually render, read again after every preference change.
@@ -114,13 +114,13 @@ export function SpacingDemos() {
       >
         <ul className="site-install-notes">
           <li>
-            같은 그룹 안의 라벨·입력·버튼은 좁은 간격(<code>--space-02</code>~<code>--space-04</code>)으로 붙입니다.
+            같은 그룹 안의 라벨·입력·버튼은 좁은 간격(<code>--ids-space-02</code>~<code>--ids-space-04</code>)으로 붙입니다.
           </li>
           <li>
-            필드 묶음·카드처럼 다른 그룹 사이는 넓은 간격(<code>--space-06</code>~<code>--space-08</code>)으로 떼어 놓습니다.
+            필드 묶음·카드처럼 다른 그룹 사이는 넓은 간격(<code>--ids-space-06</code>~<code>--ids-space-08</code>)으로 떼어 놓습니다.
           </li>
           <li>
-            단계는 <code>--space-unit</code>(기본 {formatDefault("--space-unit")})의 배수입니다. 앱이나 화면 조정에서 단위를 바꾸면 모든 단계가 같은 비율로 바뀝니다.
+            단계는 <code>--ids-space-unit</code>(기본 {formatDefault("--ids-space-unit")})의 배수입니다. 앱이나 화면 조정에서 단위를 바꾸면 모든 단계가 같은 비율로 바뀝니다.
           </li>
           <li>
             단위와 관계없이 유지해야 하는 거리, 예를 들어 1px 경계선이나 아이콘 정렬 보정에만 px 값을 씁니다.
@@ -132,7 +132,7 @@ export function SpacingDemos() {
         title="어떤 차이가 보이는가"
         description="같은 입력 네 개라도 그룹 안과 그룹 사이의 간격이 다르면 묶음이 먼저 읽힙니다."
       >
-        <Grid container columns={{ xs: 1, md: 2 }} gap="var(--space-06)" alignItems="start">
+        <Grid container columns={{ xs: 1, md: 2 }} gap="var(--ids-space-06)" alignItems="start">
           <GroupSample grouped />
           <GroupSample grouped={false} />
         </Grid>
@@ -140,7 +140,7 @@ export function SpacingDemos() {
       <Section
         id="spacing-web"
         title="Web에서 어떻게 표현하는가"
-        description="간격 단계는 --space-01부터 --space-20까지의 CSS 변수입니다. 기본값은 패키지 값, 현재 값은 화면 조정을 반영한 값입니다."
+        description="간격 단계는 --ids-space-01부터 --ids-space-20까지의 CSS 변수입니다. 기본값은 패키지 값, 현재 값은 화면 조정을 반영한 값입니다."
       >
         <PlatformNote platform="Web" />
         <TableContainer label="간격 단계" className="foundation-space-table">
@@ -184,19 +184,19 @@ export function SpacingDemos() {
         description="Grid의 gap에 토큰 문자열을 지정하면 간격 단계를 따르고, 숫자를 지정하면 px로 고정됩니다. 화면 조정에서 간격을 125%로 바꾸면 왼쪽은 24px에서 30px로 바뀌고 오른쪽은 24px을 유지합니다."
       >
         <PlatformNote platform="React" />
-        <Grid container columns={{ xs: 1, md: 2 }} gap="var(--space-06)" alignItems="start">
+        <Grid container columns={{ xs: 1, md: 2 }} gap="var(--ids-space-06)" alignItems="start">
           <section className="site-example" aria-labelledby="spacing-scale-title" data-spacing-example="scale">
             <h3 className="site-example-title" id="spacing-scale-title">
-              간격 단계를 따름 · <code>gap="var(--space-06)"</code>
+              간격 단계를 따름 · <code>gap="var(--ids-space-06)"</code>
             </h3>
             <div ref={scaleGrid}>
-              <Grid container gap="var(--space-06)" columns={{ xs: 1, sm: 2 }}>
+              <Grid container gap="var(--ids-space-06)" columns={{ xs: 1, sm: 2 }}>
                 <TextField label="프로젝트명" defaultValue="Idenflu UI" />
                 <TextField label="담당자" defaultValue="김하늘" />
               </Grid>
             </div>
             <p className="site-caption" data-gap-caption>
-              기본 {formatDefault("--space-06")} · 현재 간격 {px(gaps.scale)}
+              기본 {formatDefault("--ids-space-06")} · 현재 간격 {px(gaps.scale)}
             </p>
           </section>
           <section className="site-example" aria-labelledby="spacing-fixed-title" data-spacing-example="fixed">
@@ -216,7 +216,7 @@ export function SpacingDemos() {
         </Grid>
         <CodeBlock code={gridCode} language="tsx" copy maxHeight={480} aria-label="간격 React 코드" />
         <p className="site-caption">
-          <a href={tokenHref("--space-06") ?? "#/foundations/tokens"}>--space-06 토큰 상세</a>에서 같은 기본값과 계산식을 확인할 수 있습니다.
+          <a href={tokenHref("--ids-space-06") ?? "#/foundations/tokens"}>--ids-space-06 토큰 상세</a>에서 같은 기본값과 계산식을 확인할 수 있습니다.
         </p>
       </Section>
       <Section id="spacing-related" title="관련 기준">

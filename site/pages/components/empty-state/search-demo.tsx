@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Box, Button, EmptyState, Icon, List, ListItem, TextField } from "@idenflu/idf-ui-react";
+import { Box, Button, EmptyState, List, ListItem, TextField } from "@idenflu/idf-ui-react";
+import { SearchIcon } from "@idenflu/idf-ui-react/icons";
 
 const teams = ["디자인팀", "개발팀", "품질관리팀", "물류운영팀"];
 
@@ -30,7 +31,7 @@ export function SearchAnnouncementDemo() {
       ) : (
         <EmptyState
           size="sm"
-          icon={<Icon name="search" />}
+          icon={<SearchIcon />}
           title="조건에 맞는 팀이 없습니다"
           description="팀 이름의 일부만 입력해 보세요."
           actions={
@@ -51,7 +52,8 @@ export function SearchAnnouncementDemo() {
 }
 
 export const searchCode = `import { useRef, useState } from 'react';
-import { Box, Button, Caption, EmptyState, Icon, List, ListItem, TextField } from '@idenflu/idf-ui-react';
+import { Box, Button, Caption, EmptyState, List, ListItem, TextField } from '@idenflu/idf-ui-react';
+import { SearchIcon } from '@idenflu/idf-ui-react/icons';
 
 const teams = ['디자인팀', '개발팀', '품질관리팀', '물류운영팀'];
 
@@ -72,7 +74,7 @@ export function TeamSearch() {
       ) : (
         <EmptyState
           size="sm"
-          icon={<Icon name="search" />}
+          icon={<SearchIcon />}
           title="조건에 맞는 팀이 없습니다"
           description="팀 이름의 일부만 입력해 보세요."
           actions={

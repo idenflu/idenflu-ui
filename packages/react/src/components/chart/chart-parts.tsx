@@ -45,7 +45,7 @@ export function markerPath(slot: number, x: number, y: number, r: number) {
 
 /** A series color given by the app. CSS falls back to the color of the slot. */
 export const seriesColor = (color?: string) =>
-  (color === undefined ? undefined : { "--_chart-color": color }) as React.CSSProperties | undefined;
+  (color === undefined ? undefined : { "--_ids-chart-color": color }) as React.CSSProperties | undefined;
 
 /**
  * Style of a chart root with `colors` as variables. The style sheet picks the list of the theme around
@@ -56,8 +56,8 @@ export function rootStyle(colors?: ChartColors, style?: React.CSSProperties) {
   const { light, dark } = "light" in colors ? colors : { light: colors, dark: colors };
   const variables: Record<string, string> = {};
   for (let slot = 0; slot < slotCount; slot++) {
-    if (light[slot]) variables[`--_chart-light-${slot + 1}`] = light[slot];
-    if (dark[slot]) variables[`--_chart-dark-${slot + 1}`] = dark[slot];
+    if (light[slot]) variables[`--_ids-chart-light-${slot + 1}`] = light[slot];
+    if (dark[slot]) variables[`--_ids-chart-dark-${slot + 1}`] = dark[slot];
   }
   return { ...variables, ...style } as React.CSSProperties;
 }

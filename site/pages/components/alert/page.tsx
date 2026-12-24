@@ -1,6 +1,7 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Grid, Alert, AlertDescription, AlertTitle, Button, CodeBlock, Icon } from "@idenflu/idf-ui-react";
+import { Grid, Alert, AlertDescription, AlertTitle, Button, CodeBlock } from "@idenflu/idf-ui-react";
+import { InfoIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 import { AlertPlaygroundDemos } from "./playground-demo";
@@ -85,7 +86,7 @@ export function AlertDemos() {
         title="아이콘 설정"
         description="기본 아이콘을 바꾸거나 숨길 수 있습니다."
       >
-        <Alert severity="warning" icon={<Icon name="info" />}>
+        <Alert severity="warning" icon={<InfoIcon />}>
           <AlertTitle>저장 공간 확인</AlertTitle>
           <AlertDescription>남은 저장 공간을 확인해 주세요.</AlertDescription>
         </Alert>
@@ -180,9 +181,10 @@ const outlineCode = `import { Alert, AlertDescription, AlertTitle } from "@idenf
   <AlertDescription>변경사항을 저장하지 못했습니다. 연결을 확인하고 다시 시도해 주세요.</AlertDescription>
 </Alert>`;
 
-const iconCode = `import { Alert, AlertDescription, AlertTitle, Icon } from "@idenflu/idf-ui-react";
+const iconCode = `import { Alert, AlertDescription, AlertTitle } from "@idenflu/idf-ui-react";
+import { InfoIcon } from "@idenflu/idf-ui-react/icons";
 
-<Alert severity="warning" icon={<Icon name="info" />}>
+<Alert severity="warning" icon={<InfoIcon />}>
   <AlertTitle>저장 공간 확인</AlertTitle>
   <AlertDescription>남은 저장 공간을 확인해 주세요.</AlertDescription>
 </Alert>
@@ -196,8 +198,8 @@ import '@idenflu/idf-ui-react/styles.css';
 
 export function AlertExample() {
   const [result, setResult] = useState<'success' | 'danger' | null>(null);
-  return <Box display="grid" gap="var(--space-04)">
-    <Box display="flex" flexWrap="wrap" gap="var(--space-02)">
+  return <Box display="grid" gap="var(--ids-space-04)">
+    <Box display="flex" flexWrap="wrap" gap="var(--ids-space-02)">
       <Button variant="outline" onClick={() => setResult('success')}>완료 예시 표시</Button>
       <Button variant="outline" onClick={() => setResult('danger')}>오류 예시 표시</Button>
     </Box>

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Button } from "../button/Button";
-import { Icon } from "../icon/Icon";
+import { CopyIcon } from "../../icons";
 import { formatCode } from "./format-code";
 import { highlightCode } from "./highlight-code";
 import { cva } from "class-variance-authority";
@@ -182,13 +182,14 @@ export const CodeBlock = React.forwardRef<
         {copy && (
           <Button
             className="idsCodeBlock-copy"
+            data-ids-action="surface"
             variant="ghost"
             color="secondary"
             size="sm"
             aria-label={messages.copy}
             onClick={copyCode}
           >
-            <Icon name="copy" size={16} />
+            <CopyIcon size={16} />
             {codeBlockCopyText(messages.copy)}
           </Button>
         )}

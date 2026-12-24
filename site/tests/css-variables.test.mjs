@@ -16,12 +16,12 @@ const packageSource=resolve(root,'packages/react/src');
  * compared with the package CSS, and every default in the CSS has to be stated somewhere.
  */
 // Variables the package declares on the root or writes itself, so check-styles does not list them.
-const declared=['--control-radius','--focus','--control-base-height','--font-size-base','--line-height-base','--space-unit','--font-family-body','--dialog-size'];
+const declared=['--ids-control-radius','--ids-focus','--ids-control-base-height','--ids-font-size-base','--ids-line-height-base','--ids-space-unit','--ids-font-family-body'];
 const publicVariables=[...undeclaredTokens.filter(entry=>entry.kind==='public').flatMap(entry=>entry.names),...declared];
 // Grid reads its breakpoints in TypeScript because container styles cannot use variables.
-const breakpoints=publicVariables.filter(name=>name.startsWith('--grid-breakpoint-'));
+const breakpoints=publicVariables.filter(name=>name.startsWith('--ids-grid-breakpoint-'));
 /** The stylesheet that defines the default. Toast and code blocks reuse button variables with values of their own. */
-const ownerOf=name=>({'--icon-size':'select','--badge':'badge','--button':'button','--chart':'chart','--chip':'chip','--dialog':'dialog','--field':'field','--link':'link','--spinner':'spinner','--toast':'toast'})[name==='--icon-size' ? name : name.match(/^--[a-z]+/)[0]];
+const ownerOf=name=>name==='--ids-icon-size' ? 'select' : name.match(/^--ids-(badge|button|chart|chip|dialog|field|link|spinner|toast)-/)?.[1];
 const colors=['neutral','info','primary','secondary','success','warning','danger','inverse','inherit'];
 
 const files=async (folder,pattern)=>(await readdir(folder,{recursive:true})).filter(name=>pattern.test(name)).map(name=>resolve(folder,name)).sort();
@@ -82,20 +82,20 @@ function expectedDefaults(name,{fallbacks,declarations}) {
     const token=value.match(/^var\((--[\w-]+)/)?.[1];
     if(!token) { groups.push(new Set([value])); return; }
     // A palette step is documented by its color value, a shared role by its name.
-    if(!token.startsWith('--_') && !token.startsWith('--color-')) { groups.push(new Set([token])); return; }
+    if(!token.startsWith('--_ids-') && !token.startsWith('--ids-color-')) { groups.push(new Set([token])); return; }
     const values=[...new Set((declarations.get(token) ?? []).map(entry=>entry.value))];
     // A private step declared for each color is described in words.
-    if(token.startsWith('--_')) { if(values.length<=3) values.forEach(add); return; }
+    if(token.startsWith('--_ids-')) { if(values.length<=3) values.forEach(add); return; }
     groups.push(new Set([token,...closure(token,declarations)]));
   };
-  // A default inside another variable's fallback, such as --button-text in --button-text-pressed, belongs to that row.
+  // A default inside another variable's fallback, such as --ids-button-text in --ids-button-text-pressed, belongs to that row.
   const own=(fallbacks.get(name) ?? []).filter(entry=>!entry.nested).filter(entry=>!owner || basename(dirname(entry.file))===owner);
   own.forEach(entry=>add(entry.value));
   if(!fallbacks.has(name)) (declarations.get(name) ?? []).forEach(entry=>add(entry.value));
   return groups;
 }
 
-/** Table rows such as ['--field-bg', 'CSS 변수', '--surface-raised', '…'] in the page sources. */
+/** Table rows such as ['--ids-field-bg', 'CSS 변수', '--ids-surface-raised', '…'] in the page sources. */
 async function documentedRows() {
   const rows=[];
   for(const file of await files(pages,/\.tsx?$/)) {
@@ -175,10 +175,10 @@ test('a changed default or a changed document is reported',()=>{
     return {...sheet,text:sheet.text.replaceAll(from,to)};
   });
   const report=next=>compare(rows,readStyles(next)).join('\n');
-  assert.match(report(changed('button/button.css','var(--button-bg, var(--danger))','var(--button-bg, var(--danger-dark))')),/--button-bg의 (danger )?기본값/);
-  assert.match(report(changed('styles/shared.css','--_field-border: var(--color-neutral-450)','--_field-border: var(--color-neutral-400)')),/--field-border의 기본값 #939393/);
-  assert.match(report(changed('spinner/spinner.css','1000ms','900ms')),/--spinner-duration의 기본값 1000ms/);
-  const edited=rows.map(row=>row.names[0]==='--badge-text' ? {...row,initial:row.initial.replace('info --info','info --success')} : row);
-  assert.match(compare(edited,readStyles(sheets)).join('\n'),/--badge-text의 info 기본값이 --success이 아닙니다/);
-  assert.match(compare(rows.filter(row=>!row.names.includes('--chart-grid')),readStyles(sheets)).join('\n'),/--chart-grid을 설명하는 표가 없습니다/);
+  assert.match(report(changed('button/button.css','var(--ids-danger-control, var(--ids-danger))','var(--ids-danger-control, var(--ids-danger-dark))')),/--ids-danger-control의 기본값/);
+  assert.match(report(changed('styles/shared.css','--_ids-field-border: var(--ids-color-neutral-450)','--_ids-field-border: var(--ids-color-neutral-400)')),/--ids-border-field의 기본값 #939393/);
+  assert.match(report(changed('spinner/spinner.css','1000ms','900ms')),/--ids-spinner-duration의 기본값 1000ms/);
+  const edited=rows.map(row=>row.names[0]==='--ids-badge-text' ? {...row,initial:row.initial.replace('info --ids-info','info --ids-success')} : row);
+  assert.match(compare(edited,readStyles(sheets)).join('\n'),/--ids-badge-text의 info 기본값이 --ids-success이 아닙니다/);
+  assert.match(compare(rows.filter(row=>!row.names.includes('--ids-chart-grid')),readStyles(sheets)).join('\n'),/--ids-chart-grid을 설명하는 표가 없습니다/);
 });

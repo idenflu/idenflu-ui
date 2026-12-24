@@ -6,10 +6,10 @@ import {
   Dialog,
   DialogContent,
   DialogTitle,
-  Icon,
   IconButton,
   type CommandPaletteItem,
 } from "@idenflu/idf-ui-react";
+import { SearchIcon, XIcon } from "@idenflu/idf-ui-react/icons";
 import {
   cssVariableQuery,
   documentSearchTarget,
@@ -115,6 +115,7 @@ function SearchPalette({ documents, input, onSelect }: {
     normalizeDocumentSearch(query.trim()).length >= minimumSectionQuery;
   return (
     <CommandPalette
+      classNames={{ option: "docs-search-option", description: "docs-search-description" }}
       ref={input}
       label="문서 검색"
       placeholder="문서, 속성, 예제나 CSS 변수 이름"
@@ -127,7 +128,7 @@ function SearchPalette({ documents, input, onSelect }: {
         pending
           ? "섹션을 찾는 중입니다."
           : cssVariableQuery(query)
-          ? "검색 결과가 없습니다. 토큰은 --primary-pressed처럼 전체 CSS 변수 이름으로 찾을 수 있습니다."
+          ? "검색 결과가 없습니다. 토큰은 --ids-primary-pressed처럼 전체 CSS 변수 이름으로 찾을 수 있습니다."
           : "검색 결과가 없습니다. 문서 이름이나 다른 키워드로 검색해보세요."
       }
     />
@@ -175,7 +176,7 @@ export function DocumentSearch({ documents, onSelect }: {
         aria-keyshortcuts="/ Control+K Meta+K"
         onClick={() => setOpen(true)}
       >
-        <Icon name="search" />
+        <SearchIcon />
         <span className="docs-search-open-text">문서 검색</span>
         <kbd className="docs-search-open-text" aria-hidden="true">/</kbd>
       </Button>
@@ -191,7 +192,7 @@ export function DocumentSearch({ documents, onSelect }: {
           <header>
             <DialogTitle>문서 검색</DialogTitle>
             <IconButton type="button" label="문서 검색 닫기" onClick={() => setOpen(false)}>
-              <Icon name="x" />
+              <XIcon />
             </IconButton>
           </header>
           <DialogContent>

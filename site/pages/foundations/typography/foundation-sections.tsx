@@ -135,7 +135,7 @@ export function TypographyFoundationSections() {
         id="typography-web"
         title="Web에서 어떻게 표현하는가"
         numbered={false}
-        description="역할별 글자 크기와 행간은 --font-size-base와 --line-height-base에서 계산하는 CSS 변수입니다."
+        description="역할별 글자 크기와 행간은 --ids-font-size-base와 --ids-line-height-base에서 계산하는 CSS 변수입니다."
       >
         <PlatformNote platform="Web" />
         <TableContainer label="글자 역할 토큰">

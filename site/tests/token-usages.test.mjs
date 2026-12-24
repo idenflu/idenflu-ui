@@ -9,7 +9,7 @@ const sample = (text, names=['--ink', '--unused']) => collectTokenUsages({
 });
 test('component reads follow the package CSS, including aliases, fallback conditions and cycles', () => {
   const value = sample(`
-    .idsButton-root { --_local: var(--ink); color:var(--_local); }
+    .idsButton-root { --_ids-local: var(--ink); color:var(--_ids-local); }
     .idsButton-root:hover { color:var(--override,var(--ink)); }
     .idsButton-root:active { background:var(--ink); }
   `);
@@ -24,10 +24,14 @@ test('component reads follow the package CSS, including aliases, fallback condit
 });
 test('the generated index and name lookup match the current public token source', async () => {
   const index = await generateTokenUsages();
-  const rows = index.tokens['--primary-pressed'].reads;
-  for (const component of ['Button','ButtonGroup']) {
-    assert.ok(rows.some(row => row.component === component && row.at.some(site => index.sites[site].selector.includes(':active'))));
-  }
+  const rows = index.tokens['--ids-primary-pressed'].reads;
+  // Grouped buttons resolve their own pressed text, just like standalone buttons.
+  assert.ok(rows.some(row => row.component === 'Button' && row.at.some(site => index.sites[site].selector.includes(':active'))));
+  // Theme areas define tokens like the root does, so a definition is not a component's read.
+  assert.ok(!index.tokens['--ids-surface-hover'].reads.some(row => row.property === '--ids-control-bg-hover'));
+  // Control sizes have no public name. Their inputs lead through the private value to the components.
+  assert.ok(Object.keys(index.tokens).every(name => name.startsWith('--ids-')));
+  assert.ok(index.tokens['--ids-control-base-height'].reads.some(row => row.component === 'Button' && row.via.includes('--_ids-control-height')));
   for (const file of ['token-usages', 'token-names']) {
     const data = JSON.parse(await readFile(new URL('../dist/' + file + '.json', import.meta.url)));
     assert.deepEqual(data, file === 'token-names' ? Object.keys(index.tokens) : index);

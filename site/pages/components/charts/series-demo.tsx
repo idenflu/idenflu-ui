@@ -38,7 +38,7 @@ const series = channels.map(({ key, label }) => ({ key, label }));
 function Channels({ title, count: length, stacked }: { title: string; count: number; stacked?: boolean }) {
   return (
     <Card data-chart-series={stacked ? "stacked" : "grouped"}>
-      <Box display="grid" gap="var(--space-03)" minWidth={0}>
+      <Box display="grid" gap="var(--ids-space-03)" minWidth={0}>
         <Caption>{title}</Caption>
         <BarChart
           label={title}
@@ -57,7 +57,7 @@ function Channels({ title, count: length, stacked }: { title: string; count: num
 
 export function ChartSeriesDemo() {
   return (
-    <Box display="grid" gap="var(--space-04)" minWidth={0}>
+    <Box display="grid" gap="var(--ids-space-04)" minWidth={0}>
       <Grid container columns={{ xs: 1, md: 2 }} gap="space-04">
         <Channels title="세 채널을 나란히 비교" count={3} />
         <Channels title="네 채널을 쌓아 합계와 함께 비교" count={4} stacked />

@@ -12,7 +12,6 @@ import {
   Drawer,
   DropdownMenu,
   DropdownMenuItem,
-  Icon,
   IconButton,
   Popover,
   Switch,
@@ -21,6 +20,7 @@ import {
   Tree,
   type TreeNode,
 } from "@idenflu/idf-ui-react";
+import { XIcon, SearchIcon, MenuIcon, CheckIcon, KeyboardArrowRightIcon, BellIcon, CheckCircleIcon, FolderIcon, KeyboardArrowDownIcon, UserIcon, SettingsIcon, TrashIcon, ArrowRightIcon } from "@idenflu/idf-ui-react/icons";
 import { SiteSettings, ThemeControl } from "./controls";
 import { initialWorkspaceRoles, type WorkspaceRole } from "./layout-role-data";
 import { RoleManagementPage } from "./layout-role-management";
@@ -193,7 +193,7 @@ function SidebarNavigation({
             aria-label="메뉴 닫기"
             onClick={onClose}
           >
-            <Icon name="x" />
+            <XIcon />
           </Button>
         )}
       </div>
@@ -204,13 +204,20 @@ function SidebarNavigation({
           type="search"
           value={query}
           onChange={(event) => onQuery(event.target.value)}
-          prefix={<Icon name="search" />}
+          prefix={<SearchIcon />}
           prefixDecorative
           placeholder="메뉴 검색"
         />
       </div>
       <nav className="layout-tree-navigation" aria-label="워크스페이스 메뉴">
         <Tree
+          className="layout-tree"
+          classNames={{
+            branch: "layout-tree-branch", summary: "layout-tree-summary",
+            children: "layout-tree-children", item: "layout-tree-item",
+            label: "layout-tree-heading", categoryGroup: "layout-tree-category",
+            categoryLabel: "layout-tree-category-label",
+          }}
           label="워크스페이스 트리 메뉴"
           variant={sideMenuStyle}
           items={items}
@@ -247,6 +254,7 @@ function WorkspaceTabsToolbar({
       <DropdownMenu
         placement="bottom-end"
         label="열린 탭과 탭 관리"
+        classNames={{ popup: "layout-tabs-menu" }}
         trigger={
           <IconButton
             label="열린 탭 메뉴"
@@ -254,7 +262,7 @@ function WorkspaceTabsToolbar({
             tooltipPlacement="bottom"
             className="layout-tabs-trigger"
           >
-            <Icon name="menu" />
+            <MenuIcon />
             <span className="layout-tabs-trigger-label">열린 탭</span>
           </IconButton>
         }
@@ -265,13 +273,14 @@ function WorkspaceTabsToolbar({
             key={item.value}
             value={item.value}
             disabled={item.disabled}
-            data-current={item.current ? "" : undefined}
+            className="layout-tabs-menu-item"
+            data-current={item.current || undefined}
           >
             {item.label}
             {item.current && (
               <>
                 <span className="sr-only"> (현재)</span>
-                <Icon name="check" />
+                <CheckIcon />
               </>
             )}
           </DropdownMenuItem>
@@ -647,7 +656,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
     if (!control || document.activeElement !== control)
       workspaceRef.current
         ?.querySelector<HTMLElement>(
-          ".layout-workspace-tabs > .idsTabs-panel:not([hidden])"
+          ".layout-workspace-panel:not([hidden])"
         )
         ?.focus({ preventScroll: true });
   }, [active, workTabs]);
@@ -677,7 +686,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
       return;
     workspaceRef.current
       ?.querySelector<HTMLElement>(
-        '.layout-workspace-tabs > .idsTabs-list [role="tab"][aria-selected="true"]'
+        '.layout-workspace-tab[aria-selected="true"]'
       )
       ?.focus();
   }, [closeRequest, tabs]);
@@ -687,7 +696,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
       deleteConfirmed.current = false;
       workspaceRef.current
         ?.querySelector<HTMLElement>(
-          ".idsTabs-panel:not([hidden]) .idsDataGrid-scroll"
+          ".layout-workspace-panel:not([hidden]) .layout-project-scroll"
         )
         ?.focus();
     }
@@ -1137,7 +1146,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
           event.preventDefault();
           document
             .querySelector<HTMLElement>(
-              ".layout-workspace-tabs .idsTabs-panel:not([hidden])"
+              ".layout-workspace-panel:not([hidden])"
             )
             ?.focus();
         }}
@@ -1174,12 +1183,12 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen(true)}
           >
-            <Icon name="menu" />
+            <MenuIcon />
           </Button>
           <nav aria-label="현재 위치">
             {breadcrumbs.map((title, index) => (
               <React.Fragment key={`${index}-${title}`}>
-                {index > 0 && <Icon name="keyboard-arrow-right" />}
+                {index > 0 && <KeyboardArrowRightIcon />}
                 {index === breadcrumbs.length - 1 ? (
                   <strong aria-current="page">{title}</strong>
                 ) : (
@@ -1201,7 +1210,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
             }}
             aria-label="빠른 검색"
           >
-            <Icon name="search" />
+            <SearchIcon />
             <span>메뉴 및 프로젝트 검색</span>
             <kbd>⌘ K</kbd>
           </Button>
@@ -1212,12 +1221,14 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
           <ThemeControl tooltipPlacement="bottom" />
           <div className="layout-notification-popover">
             <Popover
+              classNames={{ popup: "layout-notification-content" }}
               placement="bottom-end"
               open={notificationOpen}
               onOpenChange={setNotificationOpen}
               label="업무 알림"
               trigger={
                 <IconButton
+                  className="layout-notification-trigger"
                   variant="outline"
                   color="primary"
                   label={`업무 알림${
@@ -1225,7 +1236,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
                   }`}
                 >
                   <Badge dot={unread.length > 0}>
-                    <Icon name="bell" />
+                    <BellIcon />
                   </Badge>
                 </IconButton>
               }
@@ -1250,7 +1261,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
                   )
                 }
               >
-                <Icon name="check-circle" />
+                <CheckCircleIcon />
                 <span className="layout-notification-copy">
                   <span className="layout-notification-title">
                     <strong>프로젝트 검토 요청</strong>
@@ -1282,7 +1293,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
                   )
                 }
               >
-                <Icon name="folder" />
+                <FolderIcon />
                 <span className="layout-notification-copy">
                   <span className="layout-notification-title">
                     <strong>디자인 시스템 v2</strong>
@@ -1314,7 +1325,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
                   )
                 }
               >
-                <Icon name="bell" />
+                <BellIcon />
                 <span className="layout-notification-copy">
                   <span className="layout-notification-title">
                     <strong>디자인 가이드 업데이트</strong>
@@ -1342,7 +1353,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
               placement="bottom-end"
               label="사용자 메뉴"
               trigger={
-                <Button variant="outline">
+                <Button className="layout-account-trigger" variant="outline">
                   <Avatar
                     size="sm"
                     shape="circle"
@@ -1355,7 +1366,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
                     {currentMember.name}
                   </span>
                   <span className="sr-only"> 사용자 메뉴</span>
-                  <Icon name="keyboard-arrow-down" />
+                  <KeyboardArrowDownIcon />
                 </Button>
               }
               onSelect={(value) => {
@@ -1363,18 +1374,18 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
                 else openPage(value as WorkspacePage);
               }}
             >
-              <DropdownMenuItem value="account" icon={<Icon name="user" />}>
+              <DropdownMenuItem value="account" icon={<UserIcon />}>
                 내 프로필
               </DropdownMenuItem>
               <DropdownMenuItem
                 value="settings"
-                icon={<Icon name="settings" />}
+                icon={<SettingsIcon />}
               >
                 워크스페이스 설정
               </DropdownMenuItem>
               <DropdownMenuItem
                 value="notifications"
-                icon={<Icon name="bell" />}
+                icon={<BellIcon />}
               >
                 알림 설정
               </DropdownMenuItem>
@@ -1390,7 +1401,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
         aria-label="콘텐츠 영역"
         onFocusCapture={(event) => {
           const target = event.target as HTMLElement;
-          if (target.closest(".layout-workspace-tabs > .idsTabs-panel"))
+          if (target.closest(".layout-workspace-panel"))
             screenFocus.current.set(active, target);
         }}
       >
@@ -1408,10 +1419,19 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
         )}
         <Tabs
           className="layout-workspace-tabs"
+          classNames={{
+            list: "layout-workspace-list",
+            tab: "layout-workspace-tab",
+            panel: "layout-workspace-panel",
+            closeButton: "layout-workspace-close",
+            scrollButton: "layout-workspace-scroll",
+          }}
+          showAllTabsButton={false}
+          showScrollButtons={workTabs}
           label="열린 업무 화면"
           value={active}
           onValueChange={activate}
-          onClose={closeTab}
+          onClose={workTabs ? closeTab : undefined}
           items={workspaceTabItems}
         />
       </main>
@@ -1451,10 +1471,10 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
             aria-label="닫기"
             onClick={() => setDeleteProjectIds(null)}
           >
-            <Icon name="x" />
+            <XIcon />
           </Button>
         </header>
-        <DialogContent>
+        <DialogContent className="layout-dialog-content">
           <p id="workspace-delete-description">
             선택한 {shownDeleteProjects.length}개 프로젝트를 삭제할까요?
           </p>
@@ -1477,7 +1497,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
             </p>
           )}
         </DialogContent>
-        <DialogActions>
+        <DialogActions className="layout-dialog-actions">
           <Button
             ref={deleteCancel}
             variant="outline"
@@ -1490,7 +1510,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
             disabled={!deleteProjects.length}
             onClick={confirmDelete}
           >
-            <Icon name="trash" />
+            <TrashIcon />
             삭제
           </Button>
         </DialogActions>
@@ -1507,7 +1527,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
         aria-describedby="workspace-discard-description"
       >
         <header>
-          <DialogTitle id="workspace-discard-title">
+          <DialogTitle className="layout-discard-title" id="workspace-discard-title">
             {discardTitles[shownCloseRequest?.scope ?? "tab"]}
           </DialogTitle>
           <Button
@@ -1516,15 +1536,15 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
             aria-label="확인 창 닫기"
             onClick={() => setCloseRequest(null)}
           >
-            <Icon name="x" />
+            <XIcon />
           </Button>
         </header>
-        <DialogContent>
+        <DialogContent className="layout-dialog-content">
           <p id="workspace-discard-description">
             탭을 닫으면 입력한 컨베이어 정보와 유닛 구성이 사라집니다.
           </p>
         </DialogContent>
-        <DialogActions>
+        <DialogActions className="layout-dialog-actions">
           <Button
             ref={keepDraftButton}
             variant="outline"
@@ -1564,10 +1584,10 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
             aria-label="검색 닫기"
             onClick={() => setSearchOpen(false)}
           >
-            <Icon name="x" />
+            <XIcon />
           </Button>
         </header>
-        <DialogContent>
+        <DialogContent className="layout-dialog-content">
           {searchShown && (
             <CommandPalette
               ref={searchInput}
@@ -1580,14 +1600,14 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
                 ...menuResults.map((page) => ({
                   id: "menu:" + page,
                   group: "메뉴",
-                  icon: <Icon name={pageInfo[page].icon} />,
+                  icon: React.createElement(pageInfo[page].icon),
                   label: pageInfo[page].title,
                   description: pageInfo[page].group,
                 })),
                 ...projectResults.map((project) => ({
                   id: "project:" + project.id,
                   group: "프로젝트",
-                  icon: <Icon name="folder" />,
+                  icon: <FolderIcon />,
                   label: project.name,
                   description: project.id,
                 })),
@@ -1628,10 +1648,10 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
             aria-label="닫기"
             onClick={() => setDetailProjectId(null)}
           >
-            <Icon name="x" />
+            <XIcon />
           </Button>
         </header>
-        <DialogContent>
+        <DialogContent className="layout-dialog-content">
           {shownDetailProject && (
             <ProjectDetailContent
               project={shownDetailProject}
@@ -1640,7 +1660,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
             />
           )}
         </DialogContent>
-        <DialogActions>
+        <DialogActions className="layout-dialog-actions">
           <Button variant="outline" onClick={() => setDetailProjectId(null)}>
             닫기
           </Button>
@@ -1653,7 +1673,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
             }}
           >
             새 탭으로 열기
-            <Icon name="arrow-right" />
+            <ArrowRightIcon />
           </Button>
         </DialogActions>
       </Dialog>
@@ -1673,15 +1693,15 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
             aria-label="닫기"
             onClick={() => setCreateOpen(false)}
           >
-            <Icon name="x" />
+            <XIcon />
           </Button>
         </header>
-        <DialogContent>
+        <DialogContent className="layout-dialog-content">
           {createShown && (
             <ProjectForm id={createFormId} onCreate={createProject} />
           )}
         </DialogContent>
-        <DialogActions>
+        <DialogActions className="layout-dialog-actions">
           <Button variant="outline" onClick={() => setCreateOpen(false)}>
             취소
           </Button>
@@ -1705,10 +1725,10 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
             aria-label="닫기"
             onClick={() => setInviteOpen(false)}
           >
-            <Icon name="x" />
+            <XIcon />
           </Button>
         </header>
-        <DialogContent>
+        <DialogContent className="layout-dialog-content">
           {inviteShown && (
             <InviteMemberForm
               id={inviteFormId}
@@ -1719,7 +1739,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
             />
           )}
         </DialogContent>
-        <DialogActions>
+        <DialogActions className="layout-dialog-actions">
           <Button variant="outline" onClick={() => setInviteOpen(false)}>
             취소
           </Button>
@@ -1754,10 +1774,10 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
             aria-label="닫기"
             onClick={() => setAccountOpen(false)}
           >
-            <Icon name="x" />
+            <XIcon />
           </Button>
         </header>
-        <DialogContent>
+        <DialogContent className="layout-dialog-content">
           {accountShown && (
             <>
               <div className="layout-profile">
@@ -1785,7 +1805,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
             </>
           )}
         </DialogContent>
-        <DialogActions>
+        <DialogActions className="layout-dialog-actions">
           <Button variant="outline" onClick={() => setAccountOpen(false)}>
             취소
           </Button>

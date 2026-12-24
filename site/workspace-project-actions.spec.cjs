@@ -1,11 +1,12 @@
 const {test,expect}=require('@playwright/test');
+const { expectIcon } = require('./tests/icon-shapes.cjs');
 
 // #80: the four project lists put searching first. Search keeps the Primary fill, new project uses the
 // Primary soft tint, reset a neutral outline, and the DataGrid toggles keep their #20 look (neutral
 // outline off, Primary fill on).
 const sample='/index.html?layout=sidebar';
 const lists=['전체 프로젝트','진행 중 프로젝트','검토 요청','완료된 프로젝트'];
-const panel=page=>page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
+const panel=page=>page.locator('.layout-workspace-panel:not([hidden])');
 const look=locator=>locator.evaluate(element=>{
   const style=getComputedStyle(element);
   return {background:style.backgroundColor,color:style.color,shadow:style.boxShadow};
@@ -26,7 +27,7 @@ const contrast=(a,b)=>{
   return (light+0.05)/(dark+0.05);
 };
 // A violet brand scale stands in for an app's own accent color.
-const customAccent=':root { --color-brand-100: #f3edff; --color-brand-200: #e4d7fe; --color-brand-300: #b79cf2; --color-brand-500: #6d28d9; --color-brand-600: #5b21b6; --color-brand-700: #4c1d95; --color-brand-800: #3b1676; --color-brand-900: #261050; }';
+const customAccent=':root { --ids-color-brand-100: #f3edff; --ids-color-brand-200: #e4d7fe; --ids-color-brand-300: #b79cf2; --ids-color-brand-500: #6d28d9; --ids-color-brand-600: #5b21b6; --ids-color-brand-700: #4c1d95; --ids-color-brand-800: #3b1676; --ids-color-brand-900: #261050; }';
 
 async function navigate(page,label){
   await page.locator('.layout-tree-navigation:visible').getByRole('treeitem',{name:label,exact:true}).click();
@@ -40,18 +41,21 @@ test('the four project lists fill search, soften new project and keep Enter sear
     const search=panel(page).getByRole('search',{name:'프로젝트 필터 검색',exact:true});
     const grid=panel(page).getByRole('group',{name:`${title} 목록`,exact:true});
     const submit=search.getByRole('button',{name:'검색',exact:true});
-    const create=grid.locator('.idsDataGrid-toolbar').getByRole('button',{name:'새 프로젝트',exact:true});
-    await expect(submit).toHaveClass(/\bidsButton-default\b/);
-    await expect(submit).toHaveClass(/\bidsButton-primary\b/);
-    await expect(submit.locator('.icon-search')).toHaveCount(1);
+    const create=grid.locator('.layout-project-toolbar').getByRole('button',{name:'새 프로젝트',exact:true});
+    const fill=await look(submit);
+    expect(fill.background).not.toBe('rgba(0, 0, 0, 0)');
+    expect(fill.shadow).toBe('none');
+    await expectIcon(submit, 'search');
     const reset=search.getByRole('button',{name:'초기화',exact:true});
-    await expect(reset).toHaveClass(/\bidsButton-outline\b/);
-    await expect(reset).toHaveClass(/\bidsButton-secondary\b/);
-    await expect(create).toHaveClass(/\bidsButton-soft\b/);
-    await expect(create).toHaveClass(/\bidsButton-primary\b/);
+    const neutral=await look(reset),soft=await look(create);
+    expect(neutral.background).toBe('rgba(0, 0, 0, 0)');
+    expect(neutral.shadow).not.toBe('none');
+    expect(soft.shadow).toBe('none');
+    expect(soft.background).not.toBe(neutral.background);
+    expect(soft.background).not.toBe(fill.background);
     await expect(create).toHaveText('새 프로젝트');
-    await expect(create.locator('.icon-plus')).toHaveCount(1);
-    const tools=await grid.locator('.idsDataGrid-tools button').evaluateAll(buttons=>buttons.map(button=>button.getAttribute('aria-label')||button.textContent.trim()));
+    await expectIcon(create, 'plus');
+    const tools=await grid.locator('.layout-project-tools button').evaluateAll(buttons=>buttons.map(button=>button.getAttribute('aria-label')||button.textContent.trim()));
     expect(tools.slice(0,5)).toEqual(['새 프로젝트','컬럼 필터','촘촘한 행 간격','CSV 내보내기','Excel 내보내기']);
 
     // Enter in the keyword field submits the same search.
@@ -84,7 +88,7 @@ test('new project states stay apart from the active grid toggles in light, dark 
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(sample);
   const grid=panel(page).getByRole('group',{name:'전체 프로젝트 목록',exact:true});
-  const create=grid.locator('.idsDataGrid-toolbar').getByRole('button',{name:'새 프로젝트',exact:true});
+  const create=grid.locator('.layout-project-toolbar').getByRole('button',{name:'새 프로젝트',exact:true});
   const search=panel(page).getByRole('search',{name:'프로젝트 필터 검색',exact:true});
   const submit=search.getByRole('button',{name:'검색',exact:true});
   const reset=search.getByRole('button',{name:'초기화',exact:true});
@@ -94,7 +98,7 @@ test('new project states stay apart from the active grid toggles in light, dark 
 
   // Row selection, column filters and compact rows are all on.
   await grid.locator('tbody tr[data-grid-row-id]').first().getByRole('checkbox').check();
-  await expect(grid.locator('.idsDataGrid-selectionCount')).toContainText('1개 선택됨');
+  await expect(grid.locator('.layout-project-footer')).toContainText('1개 선택됨');
   if(await filterToggle.getAttribute('aria-pressed')==='false')await filterToggle.click();
   await expect(filterToggle).toHaveAttribute('aria-pressed','true');
   await expect(densityToggle).toHaveAttribute('aria-pressed','true');
@@ -111,7 +115,7 @@ test('new project states stay apart from the active grid toggles in light, dark 
         const probe=document.createElement('span');
         document.body.append(probe);
         const resolve=token=>{probe.style.color=`var(${token})`;return getComputedStyle(probe).color;};
-        const values={text:resolve('--text')};
+        const values={text:resolve('--ids-text')};
         probe.remove();
         return values;
       });
@@ -128,8 +132,7 @@ test('new project states stay apart from the active grid toggles in light, dark 
       const fill=await look(submit);
       expect(fill.background,label).not.toBe(rest.background);
       for(const toggle of [filterToggle,densityToggle]){
-        await expect(toggle).toHaveClass(/\bidsButton-default\b/);
-        await expect(toggle).toHaveClass(/\bidsButton-primary\b/);
+        await expect(toggle).toHaveAttribute('aria-pressed','true');
         expect((await look(toggle)).background,label).toBe(fill.background);
       }
       expect((await look(idleTool)).shadow,label).not.toBe('none');
@@ -187,7 +190,7 @@ test('project names lead their id and progress, and the filter edge stays subtle
     await page.evaluate(value=>window.IdenfluTheme.set(value),theme);
     const subtle=await page.evaluate(()=>{
       const probe=document.createElement('span');
-      probe.style.color='var(--border-subtle)';
+      probe.style.color='var(--ids-border-subtle)';
       document.body.append(probe);
       const color=getComputedStyle(probe).color;
       probe.remove();
@@ -204,7 +207,7 @@ test('narrow project toolbars keep the tools on one line and hold the table stil
     await page.setViewportSize({width,height:844});
     await page.goto(sample);
     const grid=panel(page).getByRole('group',{name:'전체 프로젝트 목록',exact:true});
-    const tools=names.map(name=>grid.locator('.idsDataGrid-toolbar').getByRole('button',{name,exact:true}));
+    const tools=names.map(name=>grid.locator('.layout-project-toolbar').getByRole('button',{name,exact:true}));
     const first=grid.locator('tbody tr[data-grid-row-id]').first();
     const hint=grid.getByText(hintText,{exact:true});
     await expect(first).toBeVisible();
@@ -221,7 +224,7 @@ test('narrow project toolbars keep the tools on one line and hold the table stil
     expect(Math.max(...before.tools)-Math.min(...before.tools),`${width}px tools share a line`).toBeLessThanOrEqual(1);
 
     await first.getByRole('checkbox').check();
-    const selection=grid.locator('.idsDataGrid-selection');
+    const selection=grid.locator('.layout-project-selection:not([aria-hidden])');
     await expect(selection.getByRole('button',{name:'선택 삭제',exact:true})).toBeVisible();
     await expect(hint).toHaveCount(0);
     // The selection actions take the hint's place, so nothing else moves.
@@ -251,7 +254,7 @@ test('narrow project toolbars keep the tools on one line and hold the table stil
     await expect(grid.locator('tbody tr[data-grid-row-id]').first()).toBeVisible();
     await expect(grid.getByText(hintText,{exact:true})).toBeHidden();
     const create=await grid.getByRole('button',{name:'새 프로젝트',exact:true}).boundingBox();
-    const bar=await grid.locator('.idsDataGrid-tools').boundingBox();
+    const bar=await grid.locator('.layout-project-tools').boundingBox();
     expect(bar.height-create.height,`${width}px one line`).toBeLessThanOrEqual(1);
   }
 });

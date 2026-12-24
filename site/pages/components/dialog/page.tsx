@@ -1,6 +1,7 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Grid, Chip, Button, CodeBlock, DescriptionList, DescriptionListItem, Dialog, DialogContent, DialogActions, DialogTitle, Icon, IconButton, TextField, Toast } from "@idenflu/idf-ui-react";
+import { Grid, Chip, Button, CodeBlock, DescriptionList, DescriptionListItem, Dialog, DialogContent, DialogActions, DialogTitle, IconButton, TextField, Toast } from "@idenflu/idf-ui-react";
+import { XIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
 import { DeleteProjectsExample } from "./delete-request.example";
@@ -193,7 +194,7 @@ export function DialogDemos() {
               공유 범위 안내
             </DialogTitle>
             <IconButton label="안내 닫기" onClick={() => setDialog(null)}>
-              <Icon name="x" />
+              <XIcon />
             </IconButton>
           </header>
           <DialogContent>
@@ -267,7 +268,7 @@ export function DialogDemos() {
               label="새 프로젝트 닫기"
               onClick={() => setDialog(null)}
             >
-              <Icon name="x" />
+              <XIcon />
             </IconButton>
           </header>
           <DialogContent>
@@ -429,7 +430,7 @@ export function DialogDemos() {
               label="프로젝트 상세 닫기"
               onClick={() => setDialog(null)}
             >
-              <Icon name="x" />
+              <XIcon />
             </IconButton>
           </header>
           <DialogContent>
@@ -486,7 +487,7 @@ export function DialogDemos() {
               label="운영 안내 닫기"
               onClick={() => setDialog(null)}
             >
-              <Icon name="x" />
+              <XIcon />
             </IconButton>
           </header>
           <DialogContent tabIndex={0} aria-label="운영 안내 본문">
@@ -566,7 +567,8 @@ export function DialogDemos() {
 }
 
 export const usage = `import { useId, useRef, useState, type FormEvent } from 'react';
-import { Button, Dialog, DialogTitle, DialogContent, DialogActions, Icon, IconButton, TextField } from '@idenflu/idf-ui-react';
+import { Button, Dialog, DialogTitle, DialogContent, DialogActions, IconButton, TextField } from '@idenflu/idf-ui-react';
+import { XIcon } from '@idenflu/idf-ui-react/icons';
 import '@idenflu/idf-ui-react/styles.css';
 
 // 안내: 배경을 누르거나 Escape로 닫고, 처음에는 확인 버튼에 포커스합니다.
@@ -582,7 +584,7 @@ export function DialogExample() {
       <header>
         <DialogTitle id={titleId}>공유 범위 안내</DialogTitle>
         <IconButton label="안내 닫기" onClick={() => setOpen(false)}>
-          <Icon name="x" />
+          <XIcon />
         </IconButton>
       </header>
       <DialogContent>
@@ -678,7 +680,8 @@ export function DialogWidthExample() {
 }`;
 
 const dividedUsage = `import { useId, useState } from 'react';
-import { Button, Dialog, DialogTitle, DialogContent, DialogActions, Icon, IconButton } from '@idenflu/idf-ui-react';
+import { Button, Dialog, DialogTitle, DialogContent, DialogActions, IconButton } from '@idenflu/idf-ui-react';
+import { XIcon } from '@idenflu/idf-ui-react/icons';
 
 export function DividedDialogExample() {
   const [open, setOpen] = useState(false);
@@ -696,7 +699,7 @@ export function DividedDialogExample() {
           <p id={descriptionId}>프로젝트의 기본 정보와 공유 범위를 확인합니다.</p>
         </div>
         <IconButton label="프로젝트 상세 닫기" onClick={() => setOpen(false)}>
-          <Icon name="x" />
+          <XIcon />
         </IconButton>
       </header>
       {/* 스크롤되는 본문은 키보드로도 스크롤할 수 있게 tabIndex와 이름을 지정합니다. */}

@@ -3,7 +3,7 @@ const {themes,transparent,contrast,surface,computed,background,openInTheme,rest}
 
 const sample='/index.html?layout=sidebar';
 const calendarURL=`${sample}#/equipment/inspections`;
-const panel=page=>page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
+const panel=page=>page.locator('.layout-workspace-panel:not([hidden])');
 const calendar=page=>panel(page).getByRole('region',{name:'점검 캘린더',exact:true});
 const agenda=page=>panel(page).getByRole('complementary',{name:'선택한 날짜의 점검',exact:true});
 const editor=page=>page.getByRole('dialog',{name:/^점검 일정 (등록|수정)$/});
@@ -259,7 +259,7 @@ test('selected days keep a selection hover in month and week views while today, 
   };
   for(const colorScheme of themes) {
     await openInTheme(page,colorScheme,calendarURL);
-    const [selected,selectedHover,hover,focus]=await Promise.all(['--surface-selected','--surface-selected-hover','--surface-hover','--focus'].map(token=>surface(calendar(page),token)));
+    const [selected,selectedHover,hover,focus]=await Promise.all(['--ids-surface-selected','--ids-surface-selected-hover','--ids-surface-hover','--ids-focus'].map(token=>surface(calendar(page),token)));
     expect(new Set([selected,selectedHover,hover,focus,transparent]).size,colorScheme).toBe(5);
     const expectSelectedDay=async(date,view,context)=>{
       const button=day(page,date);

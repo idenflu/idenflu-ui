@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Box, Icon, IconButton, type ButtonColor, type ButtonVariant } from "@idenflu/idf-ui-react";
+import { BellIcon, DownloadIcon, SettingsIcon, TrashIcon } from "@idenflu/idf-ui-react/icons";
+import { Box, IconButton, type ButtonColor, type ButtonVariant } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import {
   PropsPlayground,
@@ -37,6 +38,8 @@ export const iconButtonPlaygroundControls: readonly PlaygroundControl<IconButton
   { name: "disabled" },
 ];
 
+const playgroundIcons = { settings: SettingsIcon, bell: BellIcon, trash: TrashIcon, download: DownloadIcon };
+
 export function iconButtonPlaygroundProps(values: IconButtonPlaygroundValues) {
   return {
     color: values.color === iconButtonPlaygroundDefaults.color ? undefined : values.color,
@@ -47,10 +50,11 @@ export function iconButtonPlaygroundProps(values: IconButtonPlaygroundValues) {
 
 export function IconButtonPlaygroundExample({ values }: { values: IconButtonPlaygroundValues }) {
   const [count, setCount] = React.useState(0);
+  const PlaygroundIcon = playgroundIcons[values.icon];
   return (
-    <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--space-03)">
+    <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--ids-space-03)">
       <IconButton label={actions[values.icon]} {...iconButtonPlaygroundProps(values)} onClick={() => setCount((value) => value + 1)}>
-        <Icon name={values.icon} />
+        <PlaygroundIcon />
       </IconButton>
       <span role="status">{count ? count + "번 실행했습니다." : "아직 실행하지 않았습니다."}</span>
     </Box>
@@ -59,17 +63,19 @@ export function IconButtonPlaygroundExample({ values }: { values: IconButtonPlay
 
 // Lines are kept apart so the generator is not read as one copied module of this page.
 export function iconButtonPlaygroundCode(values: IconButtonPlaygroundValues) {
+  const component = `${values.icon[0].toUpperCase()}${values.icon.slice(1)}Icon`;
   return [
     "import { useState } from 'react';",
-    "import { Box, Icon, IconButton } from '@idenflu/idf-ui-react';",
+    "import { Box, IconButton } from '@idenflu/idf-ui-react';",
+    `import { ${component} } from '@idenflu/idf-ui-react/icons';`,
     "import '@idenflu/idf-ui-react/styles.css';",
     "",
     "export function IconButtonExample() {",
     "  const [count, setCount] = useState(0);",
     "  return (",
-    '    <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--space-03)">',
+    '    <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--ids-space-03)">',
     `      <IconButton label="${actions[values.icon]}"${jsxAttributes(iconButtonPlaygroundProps(values))} onClick={() => setCount((value) => value + 1)}>`,
-    `        <Icon name="${values.icon}" />`,
+    `        <${component} />`,
     "      </IconButton>",
     "      <span role=\"status\">{count ? count + '번 실행했습니다.' : '아직 실행하지 않았습니다.'}</span>",
     "    </Box>",

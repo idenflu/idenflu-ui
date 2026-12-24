@@ -1,3 +1,4 @@
+import { setDataFlag } from "../../shared/data-flag";
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
@@ -52,9 +53,9 @@ export const Progress = React.forwardRef<HTMLProgressElement, ProgressProps>(
       const syncPosition = () => {
         // Use the native ratio for default, clamped and imperative values.
         const position = progress.position;
-        progress.toggleAttribute("data-determinate", position >= 0);
+        setDataFlag(progress, "data-determinate", position >= 0);
         if (position >= 0) {
-          progress.style.setProperty("--progress-position", `${position * 100}%`);
+          progress.style.setProperty("--_ids-progress-position", `${position * 100}%`);
         }
       };
 
@@ -219,7 +220,7 @@ export const SegmentedProgress = React.forwardRef<
         <span
           key={index}
           className="idsSegmentedProgress-segment"
-          data-complete={index < current ? "" : undefined}
+          data-complete={index < current ? true : undefined}
           aria-hidden="true"
         />
       ))}

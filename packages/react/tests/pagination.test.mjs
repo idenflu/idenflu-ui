@@ -1,3 +1,4 @@
+import { assertIcon } from './assert-icon.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
@@ -27,7 +28,7 @@ function fixture() {
 const noop = () => {};
 // Visible tokens in order: button text, or … for a gap that opens the jump field.
 const tokens = nav => [...nav.children].map(child =>
-  child.querySelector('.icon-more-horizontal') ? '…' : child.textContent
+  child.querySelector('svg') ? '…' : child.textContent
 );
 const pageButton = (nav, number) => nav.querySelector(`button[aria-label="${number}페이지"]`);
 const current = nav => [...nav.querySelectorAll('[aria-current]')].map(button => [button.textContent, button.getAttribute('aria-current')]);
@@ -124,7 +125,7 @@ test('Pagination shows every page up to seven and never hides a single page behi
         assert.ok(gap.matches('.idsPagination-button.idsControl[data-size="md"]'), 'a gap keeps the page button size');
         assert.equal(gap.getAttribute('aria-haspopup'), 'dialog');
         assert.equal(gap.getAttribute('aria-expanded'), 'false');
-        assert.ok(gap.querySelector('.icon-more-horizontal[aria-hidden="true"]'));
+        assertIcon(gap.querySelector('svg[aria-hidden="true"]'), 'more-horizontal');
       }
       assert.deepEqual(current(nav), [[String(page), 'page']]);
     }

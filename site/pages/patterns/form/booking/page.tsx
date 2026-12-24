@@ -44,10 +44,10 @@ export function BookingPattern() {
     <form {...form.props}>
     <ErrorSummary items={form.summary} onSelect={form.focusField} />
     <fieldset className="form-example-group"><legend>일정</legend><Grid container columns={{xs:1,sm:2}} gap={20} columnGap={24} className="form-pattern-grid">
-      <DatePicker label="날짜" name="date" required isDateDisabled={isBooked} helperText="YYYY-MM-DD 또는 숫자 8자리로 입력해주세요." error={form.errors.date || undefined} onValueChange={form.afterChange} />
+      <DatePicker classNames={{ error: "form-pattern-error" }} label="날짜" name="date" required isDateDisabled={isBooked} helperText="YYYY-MM-DD 또는 숫자 8자리로 입력해주세요." error={form.errors.date || undefined} onValueChange={form.afterChange} />
       <Select label="시작 시간" name="time" defaultValue="1000" options={[{value:'0900',label:'오전 9:00'},{value:'1000',label:'오전 10:00'},{value:'1400',label:'오후 2:00'},{value:'1600',label:'오후 4:00'}]} onValueChange={form.clearResult} />
       <Select label="미팅 길이" name="duration" defaultValue="60" options={[{value:'30',label:'30분'},{value:'60',label:'1시간'},{value:'90',label:'1시간 30분'}]} onValueChange={form.clearResult} />
-      <NumberField label="참석 인원" name="attendees" required defaultValue="1" min="1" max="20" unit="명" error={form.errors.attendees || undefined} onValueChange={form.afterChange} />
+      <NumberField className="form-pattern-number" classNames={{ error: "form-pattern-error" }} label="참석 인원" name="attendees" required defaultValue="1" min="1" max="20" unit="명" error={form.errors.attendees || undefined} onValueChange={form.afterChange} />
     </Grid></fieldset>
     <RadioGroup label="참석 방식" name="format" required error={form.errors.format || undefined}><Radio label="온라인 · 화상 회의로 참여합니다." value="online" /><Radio label="오프라인 · 회의실에 직접 방문합니다." value="offline" /></RadioGroup>
     <Switch label="시작 전 알림" name="reminder" defaultChecked /><p className="site-caption">시작 10분 전에 알림을 받습니다.</p>

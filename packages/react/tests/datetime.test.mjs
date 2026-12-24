@@ -1,3 +1,4 @@
+import { Icon } from '../dist/icons/dynamic.js';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
@@ -9,7 +10,7 @@ HTMLElement.prototype.getBoundingClientRect = () => ({ top: 100, bottom: 138, le
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
-const { NumberField, DatePicker, DateRangePicker, Icon } = await import('../dist/index.js');
+const { NumberField, DatePicker, DateRangePicker } = await import('../dist/index.js');
 const { act, createElement: h } = React;
 function fixture() { const container = document.createElement('div'); document.body.append(container); const root = createRoot(container); return { container, async render(el) { await act(async () => root.render(el)); }, async dispose() { await act(async () => root.unmount()); container.remove(); } }; }
 async function click(el) { assert.ok(el); await act(async () => el.click()); }

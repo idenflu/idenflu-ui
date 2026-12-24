@@ -1,17 +1,15 @@
 const { expect } = require('@playwright/test');
-const { buildSync } = require('../../packages/react/node_modules/esbuild');
-const { resolve } = require('node:path');
-
-const pkg = resolve(__dirname, '../../packages/react');
 
 // Renders copied code the way an app does: the public package and its stylesheet, no site styles.
 async function render(page, code) {
+  const { browserAliases, packageRequire, packageRoot } = await import('../scripts/runtime.mjs');
+  const { buildSync } = packageRequire('esbuild');
   const name = code.match(/export function (\w+)/)[1];
-  const contents = code.replace("import '@idenflu/idf-ui-react/styles.css';", '') +
+  const contents = code.replace(/^import\s+['"]@idenflu\/idf-ui-react\/styles\.css['"];?/m, '') +
     '\nimport { createRoot } from "react-dom/client";\ncreateRoot(document.querySelector("main")).render(<' + name + ' />);';
   const app = buildSync({
-    stdin: {contents, loader:'tsx', resolveDir:pkg}, jsx:'automatic',
-    bundle:true, write:false, alias:{'@idenflu/idf-ui-react':resolve(pkg,'dist/index.js')},
+    stdin: {contents, loader:'tsx', resolveDir:packageRoot}, jsx:'automatic',
+    bundle:true, write:false, alias:browserAliases,
   }).outputFiles[0];
   await page.goto('/tests/fixtures/blank.html');
   await page.evaluate(() => {

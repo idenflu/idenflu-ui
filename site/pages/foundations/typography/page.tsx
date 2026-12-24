@@ -124,7 +124,7 @@ export function TypographyDemos() {
             <p className="site-caption">
               제목은 Page title, 설명은 Body, 부가 정보는 Caption을 사용합니다.
             </p>
-            <Box display="grid" gap="var(--space-02)">
+            <Box display="grid" gap="var(--ids-space-02)">
               <Heading as="h4" size="lg">프로젝트 설정</Heading>
               <Text as="p">팀과 함께 작업할 프로젝트 정보를 관리합니다.</Text>
               <Caption as="p">마지막 수정 · 2026.11.02</Caption>
@@ -157,7 +157,7 @@ import '@idenflu/idf-ui-react/styles.css';
 // size는 글자 크기만 정합니다. 제목 단계는 페이지 구조에 맞춰 as로 지정합니다.
 export function TypographyExample() {
   return (
-    <Box display="grid" gap="var(--space-02)">
+    <Box display="grid" gap="var(--ids-space-02)">
       <Heading as="h1" size="lg">프로젝트 설정</Heading>
       <Text as="p">팀과 함께 작업할 프로젝트 정보를 관리합니다.</Text>
       <Caption as="p">마지막 수정 · 2026.11.02</Caption>

@@ -7,14 +7,14 @@ const { mountPackage } = require('./fixtures/mount-package.cjs');
 // internal class selectors and no !important. Each theme is checked inside the test.
 const options = [{value:'design', label:'디자인'}, {value:'dev', label:'개발'}];
 const appCSS = `
-  :root { --control-radius: 4px; --focus: #6d28d9; }
-  :root[data-theme="dark"] { --focus: #c4b5fd; }
-  .compactFilter { --control-base-height: 32px; --control-radius: 9px; --focus: #0f766e; --field-bg: #fff7d6; }
-  .brandButton { --button-bg: #6d28d9; --button-bg-hover: #5b21b6; --button-bg-pressed: #4c1d95; --button-text: #ffffff; }
-  .brightButton { --button-bg: #ffeb3b; --button-bg-hover: #e6d335; --button-bg-pressed: #ccbb2f; --button-text: #1c1c1c; --button-text-pressed: #3b0764; }
-  .brandOutline { --button-border: #6d28d9; --button-text: #6d28d9; --button-text-pressed: #3b0764; --button-tint-hover: #ede9fe; --button-tint-pressed: #ddd6fe; }
-  .customField { --field-bg: #f5f3ff; --field-border: #8b5cf6; --field-border-hover: #6d28d9; --field-text: #3b0764; }
-  .customTrigger { --control-radius: 13px; --focus: #db2777; --field-bg: #fdf2f8; --field-border: #db2777; --field-fill-bg: #fce7f3; }
+  :root { --ids-control-radius: 4px; --ids-focus: #6d28d9; }
+  :root[data-theme="dark"] { --ids-focus: #c4b5fd; }
+  .compactFilter { --ids-control-base-height: 32px; --ids-control-radius: 9px; --ids-focus: #0f766e; --ids-field-bg: #fff7d6; }
+  .brandButton { --ids-button-bg: #6d28d9; --ids-button-bg-hover: #5b21b6; --ids-button-bg-pressed: #4c1d95; --ids-button-text: #ffffff; }
+  .brightButton { --ids-button-bg: #ffeb3b; --ids-button-bg-hover: #e6d335; --ids-button-bg-pressed: #ccbb2f; --ids-button-text: #1c1c1c; --ids-button-text-pressed: #3b0764; }
+  .brandOutline { --ids-button-border: #6d28d9; --ids-button-text: #6d28d9; --ids-button-text-pressed: #3b0764; --ids-button-tint-hover: #ede9fe; --ids-button-tint-pressed: #ddd6fe; }
+  .customField { --ids-field-bg: #f5f3ff; --ids-field-border: #8b5cf6; --ids-field-border-hover: #6d28d9; --ids-field-text: #3b0764; }
+  .customTrigger { --ids-control-radius: 13px; --ids-focus: #db2777; --ids-field-bg: #fdf2f8; --ids-field-border: #db2777; --ids-field-fill-bg: #fce7f3; }
 `;
 const rgb = {
   violet:'rgb(109, 40, 217)', lavender:'rgb(196, 181, 253)', teal:'rgb(15, 118, 110)', cream:'rgb(255, 247, 214)',
@@ -65,7 +65,7 @@ const markup = renderToStaticMarkup(h(React.Fragment, null,
 async function mount(page) {
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head><style>
-    body { margin:0; padding:16px; background:var(--canvas); }
+    body { margin:0; padding:16px; background:var(--ids-canvas); }
     section { display:grid; justify-items:start; gap:12px; width:320px; margin-bottom:16px; }
     section > * { width:100%; }
   </style></head><body>${markup}</body></html>`);
@@ -95,7 +95,7 @@ function resolve(locator, names) {
   return locator.evaluate((node, names) => {
     const probe = document.createElement('span');
     node.parentElement.append(probe);
-    const result = Object.fromEntries(names.map(name => { probe.style.color = `var(--${name})`; return [name, getComputedStyle(probe).color]; }));
+    const result = Object.fromEntries(names.map(name => { probe.style.color = `var(--${name.startsWith('_') ? '_ids-' + name.slice(1) : 'ids-' + name})`; return [name, getComputedStyle(probe).color]; }));
     probe.remove();
     return result;
   }, names);
@@ -192,7 +192,7 @@ test('Button tokens set the default, hover, pressed and outline colors without r
     expect(await pressed(page, outline), `${theme} outline pressed`).toMatchObject({background:rgb.tintPressed, color:rgb.plum});
 
     // Inverse spinners on a filled Button follow its label, so they stay visible on a bright fill.
-    // Other content, such as a Badge, keeps the inherited --text-on-color.
+    // Other content, such as a Badge, keeps the inherited --ids-text-on-color.
     const bright = scope(page, 'individual').locator('#bright');
     const onFill = () => bright.evaluate(node => {
       const style = element => getComputedStyle(element);
@@ -208,7 +208,7 @@ test('Button tokens set the default, hover, pressed and outline colors without r
     expect(await onFill(), `${theme} inverse spinners on a custom fill`).toEqual({background:rgb.bright, label:rgb.ink, ring:rgb.ink, bars:rgb.ink, badge:onColor});
     await center(page, bright);
     await page.mouse.down();
-    expect(await onFill(), `${theme} pressed spinners follow --button-text-pressed`).toEqual({background:'rgb(204, 187, 47)', label:rgb.plum, ring:rgb.plum, bars:rgb.plum, badge:onColor});
+    expect(await onFill(), `${theme} pressed spinners follow --ids-button-text-pressed`).toEqual({background:'rgb(204, 187, 47)', label:rgb.plum, ring:rgb.plum, bars:rgb.plum, badge:onColor});
     await page.mouse.up();
     await page.mouse.move(0, 0);
     expect((await paint(scope(page, 'individual').locator('#outsideBadge'))).color, `${theme} Badge outside Buttons`).toBe(onColor);
@@ -245,7 +245,7 @@ test('field tokens on className style TextField while focus, error and disabled 
     expect(ringColor((await paint(group)).afterShadow), `${theme} grouped focus`).toBe(theme === 'dark' ? rgb.lavender : rgb.violet);
 
     const error = input(page, 'individual', '오류 메모');
-    expect((await paint(error)).border, `${theme} error border wins over --field-border`).toBe(tokens['border-danger']);
+    expect((await paint(error)).border, `${theme} error border wins over --ids-field-border`).toBe(tokens['border-danger']);
     await center(page, error);
     expect((await paint(error)).border, `${theme} error hover`).toBe(tokens['border-danger']);
     await keyboardFocus(page, error);

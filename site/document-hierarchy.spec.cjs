@@ -68,7 +68,7 @@ test('prose links use the theme primary and an underline in both themes', async 
     const target = find(page.locator('.route-view'));
     for (const theme of ['light', 'dark']) {
       await page.evaluate(value => window.IdenfluTheme.set(value), theme);
-      expect(await link(target), `${route} ${theme}`).toEqual({ color: await token(page, '--primary'), line: 'underline' });
+      expect(await link(target), `${route} ${theme}`).toEqual({ color: await token(page, '--ids-primary'), line: 'underline' });
     }
     await page.keyboard.press('Shift');
     await target.focus();
@@ -79,15 +79,15 @@ test('prose links use the theme primary and an underline in both themes', async 
   await page.getByRole('button', { name: /코드 보기/ }).first().click();
   const source = page.getByRole('dialog').locator('.composition-components a').first();
   await expect(source).toBeVisible();
-  expect(await link(source)).toEqual({ color: await token(page, '--primary'), line: 'underline' });
+  expect(await link(source)).toEqual({ color: await token(page, '--ids-primary'), line: 'underline' });
   await page.keyboard.press('Escape');
   await open(page, 'patterns/dashboard');
   // A custom primary recolors the links through the accent text role, which stays readable on the page.
-  await page.evaluate(() => window.IdenfluPreferences.set({ colors: { light: { '--primary': '#f2c94c' }, dark: { '--primary': '#4a2c7a' } } }));
+  await page.evaluate(() => window.IdenfluPreferences.set({ colors: { light: { '--ids-primary': '#f2c94c' }, dark: { '--ids-primary': '#4a2c7a' } } }));
   for (const theme of ['light', 'dark']) {
     await page.evaluate(value => window.IdenfluTheme.set(value), theme);
     const target = page.locator('.idenflu-ui-section-content > ul a').first();
-    await expect.poll(async () => (await link(target)).color, theme).toBe(await token(page, '--text-accent'));
+    await expect.poll(async () => (await link(target)).color, theme).toBe(await token(page, '--ids-text-accent'));
   }
 });
 
@@ -121,7 +121,7 @@ test('navigation, card links, examples and components keep their own link styles
   await open(page, 'installation');
   const next = page.locator('.site-install-next a').first();
   await expect(next).toHaveCSS('text-decoration-line', 'none');
-  await expect(next).toHaveCSS('color', await token(page, '--text'));
+  await expect(next).toHaveCSS('color', await token(page, '--ids-text'));
   await expect(page.locator('.page-pagination a').first()).toHaveCSS('text-decoration-line', 'none');
   await expect(page.locator('.docs-toc a').first()).toHaveCSS('text-decoration-line', 'none');
 
@@ -129,7 +129,7 @@ test('navigation, card links, examples and components keep their own link styles
   await open(page, 'components/buttons');
   const button = page.locator('.route-view a.idsButton-default').first();
   await expect(button).toHaveCSS('text-decoration-line', 'none');
-  await expect(button).toHaveCSS('color', await token(page, '--text-on-color'));
+  await expect(button).toHaveCSS('color', await token(page, '--ids-text-on-color'));
 
   // The rules select only a section's own prose. Nothing inside a component or an example wrapper matches.
   for (const route of ['components/accordion', 'components/buttons', 'patterns/save-form', 'patterns/overview']) {

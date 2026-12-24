@@ -4,7 +4,7 @@ const {test,expect}=require('@playwright/test');
 // tabs, the selected tab, the URL, the input and the current step as they were.
 const sample='/index.html?layout=sidebar';
 const registrationURL=`${sample}#/equipment/conveyors/new`;
-const panel=page=>page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
+const panel=page=>page.locator('.layout-workspace-panel:not([hidden])');
 const tabList=page=>page.getByRole('tablist',{name:'열린 업무 화면',exact:true});
 // At 320px only the selected tab is laid out, so the other tabs are found with hidden ones included.
 const tabs=page=>tabList(page).getByRole('tab',{includeHidden:true});

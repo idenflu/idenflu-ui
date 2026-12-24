@@ -1,3 +1,4 @@
+import { Icon } from '../dist/icons/dynamic.js';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
@@ -9,7 +10,7 @@ for (const name of ['window', 'document', 'navigator', 'HTMLElement', 'HTMLInput
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
-const { SearchSelect, Icon } = await import('../dist/index.js');
+const { SearchSelect } = await import('../dist/index.js');
 const { act, createElement: h } = React;
 after(() => dom.window.close());
 

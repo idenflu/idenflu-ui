@@ -1,14 +1,16 @@
 import { RelatedLinks } from "../foundation-parts";
 import * as React from "react";
-import { Button, Dialog, EmptyState, Icon, Segmented, TextField, type IconName } from "@idenflu/idf-ui-react";
-import * as generatedIcons from "@idenflu/idf-ui-react/icons";
+import { Button, Dialog, EmptyState, Segmented, TextField } from "@idenflu/idf-ui-react";
+import { Icon } from "@idenflu/idf-ui-react/icons/dynamic";
+import { iconNames, type IconName } from "@idenflu/idf-ui-react/icons/names";
 import { Section } from "../../../components/Section";
 import { useLeavingValue } from "../../../leaving-value";
 import { CodeContent } from "../../../usage-example";
-import spriteIcons from "../../../dist/sprite-icons.json";
 import { IconDemos } from "./demos";
 import {
   allIconsCategory,
+  catalogItem,
+  iconExample,
   filterIcons,
   iconCategoriesOf,
   iconCategoryLabels,
@@ -17,50 +19,57 @@ import {
 } from "./icon-catalog";
 
 const iconUsage = `import { useState } from 'react';
-import { Chip, Button, Icon, IconButton, TextField } from '@idenflu/idf-ui-react';
+import { Chip, Button, IconButton, TextField } from '@idenflu/idf-ui-react';
+import {
+  BellIcon,
+  BookmarkFillIcon,
+  BookmarkIcon,
+  CircleDotIcon,
+  ColumnsIcon,
+  ExcelIcon,
+  PinIcon,
+  PinOffIcon,
+  SaveIcon,
+  SearchIcon,
+  ShieldCheckIcon,
+  ShieldOffIcon,
+  StarIcon,
+  UserPlusIcon,
+  XCircleIcon,
+} from '@idenflu/idf-ui-react/icons';
 import '@idenflu/idf-ui-react/styles.css';
 
 export function IconExample() {
   const [pinned, setPinned] = useState(false);
   const [bookmarked, setBookmarked] = useState(false);
   return <>
-    <Button><Icon name="save" />저장</Button>
-    <Button variant="outline"><Icon name="excel" />Excel 내보내기</Button>
-    <IconButton label="알림"><Icon name="bell" /></IconButton>
+    <Button><SaveIcon />저장</Button>
+    <Button variant="outline"><ExcelIcon />Excel 내보내기</Button>
+    <IconButton label="알림"><BellIcon /></IconButton>
     <IconButton label={pinned ? '고정 해제' : '상단에 고정'}
       onClick={() => setPinned(value => !value)}>
-      <Icon name={pinned ? 'pin-off' : 'pin'} />
+      {pinned ? <PinOffIcon /> : <PinIcon />}
     </IconButton>
-    <Button variant="outline"><Icon name="user-plus" />멤버 초대</Button>
-    <Chip><Icon name="star" />소유자</Chip>
-    <Chip color="success"><Icon name="shield-check" />접근 허용</Chip>
-    <Chip color="danger"><Icon name="shield-off" />접근 거부</Chip>
-    <Chip color="info"><Icon name="circle-dot" />진행 중</Chip>
-    <Chip color="danger" variant="fill"><Icon name="x-circle" />오류</Chip>
+    <Button variant="outline"><UserPlusIcon />멤버 초대</Button>
+    <Chip><StarIcon />소유자</Chip>
+    <Chip color="success"><ShieldCheckIcon />접근 허용</Chip>
+    <Chip color="danger"><ShieldOffIcon />접근 거부</Chip>
+    <Chip color="info"><CircleDotIcon />진행 중</Chip>
+    <Chip color="danger" variant="fill"><XCircleIcon />오류</Chip>
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      <Icon name="columns" size={20} />
+      <ColumnsIcon size={20} />
       <span>표시 열</span>
     </div>
     <Button variant="outline" color="secondary" aria-pressed={bookmarked}
       onClick={() => setBookmarked(value => !value)}>
-      <Icon name="bookmark" variant={bookmarked ? 'fill' : 'outline'} />북마크
+      {bookmarked ? <BookmarkFillIcon /> : <BookmarkIcon />}북마크
     </Button>
-    <TextField label="프로젝트 검색" prefix={<Icon name="search" />} prefixDecorative />
+    <TextField label="프로젝트 검색" prefix={<SearchIcon />} prefixDecorative />
   </>;
 }`;
 
-const componentIcons = spriteIcons.map((name) => {
-  const component =
-    name
-      .split("-")
-      .map((part) => part[0].toUpperCase() + part.slice(1))
-      .join("") + "Icon";
-  return {
-    name,
-    component,
-    IconComponent: generatedIcons[component as keyof typeof generatedIcons],
-  };
-});
+const componentIcons = iconNames.map(catalogItem);
+
 const componentIconExample = `import { Button, IconButton } from '@idenflu/idf-ui-react';
 import { SaveIcon, BellIcon, BookmarkIcon } from '@idenflu/idf-ui-react/icons';
 import '@idenflu/idf-ui-react/styles.css';
@@ -73,8 +82,42 @@ export function IconExample() {
   </>;
 }`;
 
+const dynamicIconExample = `import { Icon } from '@idenflu/idf-ui-react/icons/dynamic';
+import { iconNames, type IconName } from '@idenflu/idf-ui-react/icons/names';
+import '@idenflu/idf-ui-react/styles.css';
+
+// 서버에서 받은 이름은 목록에서 확인하고, 없으면 앱이 정한 기본 아이콘을 사용합니다.
+const toIconName = (value: string): IconName =>
+  iconNames.find(name => name === value) ?? 'folder';
+
+const savedMenus = [
+  { id: 'stock', label: '재고', icon: 'warehouse' },
+  { id: 'legacy', label: '이전 메뉴', icon: 'add' },
+];
+
+export function ServerMenu() {
+  return (
+    <ul>
+      {savedMenus.map(menu => (
+        <li key={menu.id}><Icon name={toIconName(menu.icon)} /> {menu.label}</li>
+      ))}
+    </ul>
+  );
+}`;
+
+const iconNamesExample = `import { iconNames, type IconName } from '@idenflu/idf-ui-react/icons/names';
+
+// 도형과 React 없이 저장한 이름만 확인합니다. 서버 코드에서도 사용할 수 있습니다.
+export const isIconName = (value: string): value is IconName =>
+  iconNames.some(name => name === value);
+
+export const unknownIcons = (saved: readonly string[]) =>
+  saved.filter(value => !isIconName(value));`;
+
 const iconPickerExample = `import { useState } from 'react';
-import { Icon, IconButton, TextField, iconNames, type IconName } from '@idenflu/idf-ui-react';
+import { IconButton, TextField } from '@idenflu/idf-ui-react';
+import { Icon } from '@idenflu/idf-ui-react/icons/dynamic';
+import { iconNames, type IconName } from '@idenflu/idf-ui-react/icons/names';
 import '@idenflu/idf-ui-react/styles.css';
 
 export function IconPicker({ savedIcon }: { savedIcon?: string }) {
@@ -105,12 +148,12 @@ function FoundationIcons() {
   const [category, setCategory] = React.useState(allIconsCategory);
   const [size, setSize] = React.useState("24");
   const [form, setForm] = React.useState<"outline" | "fill">("outline");
-  const [selected, setSelected] = React.useState<string | null>(null);
+  const [selected, setSelected] = React.useState<IconName | null>(null);
   // Fill shows only the names with a Fill drawing, so no card falls back to the outline.
   const listed = form === "fill" ? componentIcons.filter((item) => supportsFill(item.name)) : componentIcons;
   const visible = filterIcons(listed, category, query);
   const chosen = useLeavingValue(componentIcons.find((item) => item.name === selected));
-  const chosenDescription = chosen && iconDescriptions[chosen.name as IconName];
+  const chosenDescription = chosen && iconDescriptions[chosen.name];
   return (
     <div className="site-icon-browser">
       <div className="site-icon-toolbar">
@@ -183,7 +226,7 @@ function FoundationIcons() {
                   <Icon name={chosen.name} variant="fill" size={Number(size)} />
                 </span>
               ) : (
-                <Icon name={chosen.name as IconName} size={Number(size)} />
+                <Icon name={chosen.name} size={Number(size)} />
               )}
               <strong>{chosen.name}</strong>
               {chosenDescription && <span>{chosenDescription.label}</span>}
@@ -201,14 +244,14 @@ function FoundationIcons() {
             </p>
             <CodeContent
               key={chosen.name}
-              code={`import { Icon } from '@idenflu/idf-ui-react';\nimport { ${chosen.component} } from '@idenflu/idf-ui-react/icons';\n\n<${chosen.component} size={${size}} />\n// name으로 사용\n<Icon name="${chosen.name}" size={${size}} />${supportsFill(chosen.name) ? `\n// 선택하거나 강조할 때\n<Icon name="${chosen.name}" variant="fill" size={${size}} />` : ""}${chosenDescription ? `\n// 아이콘만으로 의미를 전달할 때\n<${chosen.component} size={${size}} label="${chosenDescription.label}" />` : ""}`}
+              code={iconExample(chosen, Number(size), form)}
             />
           </div>
         )}
       </Dialog>
       {visible.length ? (
         <ul className="site-icons">
-          {visible.map(({ name, component }) => (
+          {visible.map(({ name, component, fillComponent }) => (
             <li key={name}>
               <button
                 type="button"
@@ -220,12 +263,12 @@ function FoundationIcons() {
                 {form === "fill" && supportsFill(name) ? (
                   <Icon name={name} variant="fill" size={Number(size)} />
                 ) : (
-                  <Icon name={name as IconName} size={Number(size)} />
+                  <Icon name={name} size={Number(size)} />
                 )}
                 <span>{name}</span>
-                <small>{component}</small>
-                {iconDescriptions[name as IconName] && (
-                  <small>{iconDescriptions[name as IconName]?.label}</small>
+                <small>{form === "fill" ? fillComponent : component}</small>
+                {iconDescriptions[name] && (
+                  <small>{iconDescriptions[name]?.label}</small>
                 )}
               </button>
             </li>
@@ -267,17 +310,22 @@ export function IconsPage() {
       <IconDemos />
       <Section
         title="React 사용 예시"
-        description="name 기반 Icon과 개별 아이콘 컴포넌트를 사용할 수 있습니다. Fill 형태는 Icon의 variant로 선택합니다."
+        description="아이콘이 정해져 있으면 개별 컴포넌트를 가져옵니다. 이름을 실행 중에 고를 때만 /icons/dynamic의 Icon을 사용합니다."
       >
-        <h3>Icon</h3>
-        <CodeContent code={iconUsage} label="Icon 사용 예시 코드" />
-        <h3>개별 아이콘 컴포넌트</h3>
+        <h3>아이콘 컴포넌트</h3>
+        <CodeContent code={iconUsage} label="아이콘 사용 예시 코드" />
+        <h3>크기와 접근 가능한 이름</h3>
+        <p>크기를 지정하지 않으면 상위 컴포넌트의 크기 규칙을 따르며 기본값은 16px입니다. 아이콘만으로 뜻을 전달하면 label을 지정합니다. 장식용 아이콘은 label을 생략하고 아이콘 버튼에는 버튼 이름을 지정합니다.</p>
         <CodeContent code={componentIconExample} label="개별 아이콘 컴포넌트 예시 코드" />
+        <h3>이름을 실행 중에 고르는 Icon</h3>
+        <p>목록에 없는 이름과 빈 문자열은 크기와 label만 유지하고 도형을 그리지 않습니다. 저장된 이름을 먼저 확인하고 기본 아이콘을 정하세요. 실행 중 Fill을 지원하지 않는 아이콘에 fill을 지정하면 Outline으로 표시합니다.</p>
+        <CodeContent code={dynamicIconExample} label="동적 Icon 예시 코드" />
         <h3>아이콘 이름 목록</h3>
         <p>
-          아이콘 선택 화면처럼 전체 목록이 필요하면 <code>iconNames</code>를, Fill을 지원하는 이름만 필요하면{" "}
-          <code>fillIconNames</code>를 사용합니다. 저장한 이름은 목록에서 찾아 지원 여부를 확인합니다.
+          저장한 이름을 확인하거나 선택 화면을 만들 때는 <code>/icons/names</code>의 <code>iconNames</code>를, Fill을 지원하는 이름만 필요하면{" "}
+          <code>fillIconNames</code>를 가져옵니다. 이 경로에는 도형과 React 코드가 없습니다.
         </p>
+        <CodeContent code={iconNamesExample} label="저장한 이름 확인 예시 코드" />
         <CodeContent code={iconPickerExample} label="아이콘 이름 목록 예시 코드" />
       </Section>
       <Section id="icons-related" title="관련 기준">

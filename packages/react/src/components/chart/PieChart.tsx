@@ -83,7 +83,7 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
   const parts = shares(items.map((item) => item.value));
   const root = {
     ...props, ref, className: pieChart({ className }),
-    style: rootStyle(colors, { "--_pie-size": `${size}px`, ...style } as React.CSSProperties),
+    style: rootStyle(colors, { "--_ids-pie-size": `${size}px`, ...style } as React.CSSProperties),
   };
   const problem = !items.length ? text.noData : wrong.length ? text.invalidShare : parts[0] === null ? text.zeroTotal : null;
   if (problem) return <div {...root}><p className="idsChart-empty" style={{ height: size }}>{problem}</p></div>;

@@ -3,7 +3,6 @@ import {
   Button,
   CodeBlock,
   FilterBar,
-  Icon,
   MultiSelect,
   Select,
   Table,
@@ -16,6 +15,7 @@ import {
   TextField,
   type FilterBarFilter,
 } from "@idenflu/idf-ui-react";
+import { RotateIcon, SearchIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import {
   defaultCriteria,
@@ -115,6 +115,7 @@ export function SubmitFilterDemo() {
       description="조건을 편집한 뒤 Enter나 검색으로 적용합니다. 결과와 적용된 조건은 조회가 끝난 뒤에만 바뀝니다. 상태 필드에서 ×를 누르면 선택만 지우고, 적용된 조건의 ×를 누르면 해당 조건을 빼고 다시 조회합니다."
     >
       <FilterBar
+        classNames={{ fields: "project-filter-fields", actions: "project-filter-actions" }}
         label="프로젝트 검색"
         onSubmit={search}
         filters={appliedProjectFilters(applied)}
@@ -123,11 +124,11 @@ export function SubmitFilterDemo() {
         actions={
           <>
             <Button variant="outline" onClick={reset}>
-              <Icon name="rotate" />
+              <RotateIcon />
               초기화
             </Button>
             <Button type="submit" loading={loading}>
-              <Icon name="search" />
+              <SearchIcon />
               검색
             </Button>
           </>
@@ -143,6 +144,7 @@ export function SubmitFilterDemo() {
         />
         <Select label="담당 팀" value={team} onValueChange={setTeam} options={teamOptions} />
         <MultiSelect
+          classNames={{ trigger: "project-filter-status" }}
           label="상태"
           value={statuses}
           onValueChange={setStatuses}
@@ -208,8 +210,9 @@ export function ProjectResults({
 }
 
 export const submitFilterUsage = `import { useEffect, useRef, useState } from 'react';
-import { Button, FilterBar, Icon, MultiSelect, Select, TextField,
+import { Button, FilterBar, MultiSelect, Select, TextField,
          type FilterBarFilter } from '@idenflu/idf-ui-react';
+import { RotateIcon, SearchIcon } from '@idenflu/idf-ui-react/icons';
 import '@idenflu/idf-ui-react/styles.css';
 
 type Criteria = { keyword: string; team: string; statuses: string[] };
@@ -277,16 +280,17 @@ export function ProjectSearch({ fetchProjects }: { fetchProjects: (criteria: Cri
 
   return (
     <FilterBar label="프로젝트 검색"
+               classNames={{ fields: "project-filter-fields", actions: "project-filter-actions" }}
                onSubmit={() => query({ keyword: keyword.trim(), team, statuses: selected })}
                filters={filters} filtersLabel="적용된 조건" onFilterRemove={remove}
                actions={<>
-                 <Button variant="outline" onClick={reset}><Icon name="rotate" />초기화</Button>
-                 <Button type="submit" loading={loading}><Icon name="search" />검색</Button>
+                 <Button variant="outline" onClick={reset}><RotateIcon />초기화</Button>
+                 <Button type="submit" loading={loading}><SearchIcon />검색</Button>
                </>}>
       <TextField label="프로젝트명" type="search" value={keyword}
                  onChange={event => setKeyword(event.target.value)} />
       <Select label="담당 팀" value={team} onValueChange={setTeam} options={teams} />
-      <MultiSelect label="상태" value={selected} onValueChange={setSelected}
+      <MultiSelect classNames={{ trigger: "project-filter-status" }} label="상태" value={selected} onValueChange={setSelected}
                    options={statuses} placeholder="전체 상태"
                    presentation="inline" clearable={selected.length > 0} />
     </FilterBar>

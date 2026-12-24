@@ -141,7 +141,10 @@ export default defineConfig({
   plugins: [siteDevelopment(), typecheckDevelopment(), react()],
   resolve: {
     alias: [
+      { find: '@idenflu/idf-ui-react/icons/dynamic', replacement: resolve(pkg, 'src/icons/dynamic.tsx') },
+      { find: '@idenflu/idf-ui-react/icons/names', replacement: resolve(pkg, 'src/icons/names.ts') },
       { find: '@idenflu/idf-ui-react/icons', replacement: resolve(pkg, 'src/icons/index.ts') },
+      { find: '@idenflu/idf-ui-react/theme', replacement: resolve(pkg, 'src/theme.ts') },
       { find: '@idenflu/idf-ui-react/package.json', replacement: resolve(pkg, 'package.json') },
       { find: '@idenflu/idf-ui-react/tokens.json', replacement: resolve(pkg, 'src/tokens.json') },
       { find: /^@idenflu\/idf-ui-react$/, replacement: resolve(pkg, 'src/index.ts') },

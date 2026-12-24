@@ -1,3 +1,4 @@
+import { assertIcon } from './assert-icon.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -377,8 +378,8 @@ test('DataGrid export formats preserve CSV defaults and expose Excel icons only 
     await f.render(h(DataGrid,{...props,exportable:true,exportFormats:['xlsx'],selectable:true,defaultSelectedRowIds:['a']}));
     assert.equal(button(f.node,'CSV 내보내기'),undefined);
     assert.equal(button(f.node,'선택한 행 내보내기'),undefined);
-    assert.ok(button(f.node,'Excel 내보내기').querySelector('.icon-excel'));
-    assert.ok(button(f.node,'선택한 행 Excel 내보내기').querySelector('.icon-excel'));
+    assertIcon(button(f.node,'Excel 내보내기').querySelector('svg'), 'excel');
+    assertIcon(button(f.node,'선택한 행 Excel 내보내기').querySelector('svg'), 'excel');
     await f.render(h(DataGrid,{...props,exportable:true,exportFormats:['csv','xlsx','xlsx'],selectable:true,defaultSelectedRowIds:['a']}));
     assert.equal(f.node.querySelectorAll('button[aria-label="Excel 내보내기"]').length,1);
     assert.ok(button(f.node,'CSV 내보내기'));
@@ -1006,4 +1007,144 @@ console.log(renderToString(React.createElement(DataGrid, {label:'서버 목록',
   assert.match(output,/서버 목록/);
   assert.match(output,/Alpha/);
   assert.match(output,/<table/);
+});
+
+test('custom toolbar keeps search and export controls, action order, focus and selection state', async () => {
+  const f = fixture();
+  let received;
+  function Toolbar(context) {
+    received = context;
+    const { heading, order, tools } = context;
+    return h('section', null, heading, order.map(item => h(React.Fragment, { key: item }, tools[item])));
+  }
+  const grid = extra => h(DataGrid, {
+    ...props, selectable: true, exportable: true, toolbarOrder: ['actions', 'search'],
+    toolbarActions: h('button', null, '등록'), selectionActions: h('button', null, '검토'),
+    slots: { toolbar: Toolbar },
+    classNames: { toolbar: 'bar', tools: 'tools', search: 'search', selection: 'selection', toolbarActions: 'actions' },
+    ...extra,
+  });
+  try {
+    await f.render(grid());
+    const tools = f.node.querySelector('.bar .tools section');
+    const search = tools.querySelector('.search input');
+    assert.equal(tools.querySelector('.actions button').textContent, '등록');
+    assert.equal(tools.querySelector('button,input').textContent, '등록');
+    assert.equal(received.canExport, true);
+    assert.equal(received.canExportSelected, false);
+    await act(async () => search.focus());
+    await input(search, 'Alpha');
+    assert.equal(document.activeElement, search);
+    await click(f.node.querySelector('tbody input[type=checkbox]'));
+    assert.equal(received.selectedCount, 1);
+    assert.equal(received.canExportSelected, true);
+    assert.ok(button(tools.querySelector('.selection'), '검토'));
+    assert.equal(tools.querySelector('.search input'), search);
+    await f.render(grid({ loading: true }));
+    assert.equal(received.loading, true);
+    assert.equal(received.canExport, false);
+    assert.equal(received.canExportSelected, false);
+    assert.equal(button(tools, 'CSV 내보내기').disabled, true);
+    await f.render(grid({ error: '실패' }));
+    assert.equal(received.hasError, true);
+    assert.equal(button(tools, '선택한 행 내보내기').disabled, true);
+  } finally { await f.dispose(); }
+});
+
+test('empty slot distinguishes no rows and no matches, preserving retry and a single live status', async () => {
+  const f = fixture();
+  let retries = 0;
+  function Empty({ message, reason, onReset }) {
+    return h('section', { 'data-reason': reason }, message, onReset && h('button', { onClick: onReset }, '다시 찾기'));
+  }
+  const grid = extra => h(DataGrid, { ...props, emptyMessage: '미등록', slots: { emptyState: Empty }, ...extra });
+  try {
+    await f.render(grid({ rows: [] }));
+    assert.equal(f.node.querySelector('[data-reason=empty]').textContent, '미등록');
+    assert.equal(f.node.querySelectorAll('[role=status]').length, 1);
+    await f.render(grid({ query: '없는 항목' }));
+    assert.ok(button(f.node.querySelector('[data-reason=noResults]'), '다시 찾기'));
+    await f.render(grid({ loading: true }));
+    assert.equal(f.node.querySelector('[data-reason]'), null);
+    await f.render(grid({ error: '오류', onRetry: () => retries++ }));
+    assert.equal(f.node.querySelector('[data-reason]'), null);
+    await click(button(f.node, '다시 시도'));
+    assert.equal(retries, 1);
+    await f.render(grid({ rows: [], slots: { emptyState: null, toolbar: null, pagination: null } }));
+    assert.equal(f.node.querySelector('input[type=search], nav, [data-reason]'), null);
+    assert.equal(f.node.querySelectorAll('[role=status]').length, 1);
+    assert.equal(f.node.querySelector('[role=status]').textContent, '미등록');
+  } finally { await f.dispose(); }
+});
+
+test('custom empty state resets controlled and uncontrolled conditions once and restores focus', async () => {
+  for (const controlled of [true, false]) {
+    const f = fixture(), queries = [], filters = [];
+    function Empty({ onReset }) { return h('button', { onClick: onReset }, '조건 지우기'); }
+    function Owner() {
+      const [query, setQuery] = React.useState('없는 이름');
+      const [filter, setFilter] = React.useState({ name: 'Beta' });
+      return h(DataGrid, {
+        ...props, columns: [{ ...columns[0], filter: 'text' }, columns[1]], slots: { emptyState: Empty },
+        ...(controlled ? { query, filters: filter } : { defaultQuery: query, defaultFilters: filter }),
+        onQueryChange: value => { queries.push(value); setQuery(value); },
+        onFiltersChange: value => { filters.push(value); setFilter(value); },
+      });
+    }
+    try {
+      await f.render(h(Owner));
+      const clear = button(f.node, '조건 지우기');
+      await act(async () => clear.focus());
+      await click(clear);
+      assert.deepEqual(queries, ['']);
+      assert.deepEqual(filters, [{}]);
+      assert.equal(clear.isConnected, false);
+      assert.equal(document.activeElement, f.node.querySelector('input[type=search]'));
+      assert.deepEqual(names(f.node), rows.map(row => row.name));
+      assert.equal(f.node.querySelectorAll('[role=status]').length, 1);
+    } finally { await f.dispose(); }
+  }
+});
+
+test('replacement page navigation respects bounds, edit refusal, disabled pagination and footer priority', async () => {
+  const f = fixture(), calls = [];
+  let nav;
+  function Pages(context) {
+    nav = context;
+    return h('nav', { 'aria-label': context.label }, h('button', {
+      disabled: !context.canNext, onClick: () => context.onPageChange(context.page + 1),
+    }, '더 보기'));
+  }
+  const grid = extra => h(DataGrid, {
+    ...props, columns: [{ ...columns[0], editable: true }, columns[1]], defaultPageSize: 2,
+    onCellEdit() {}, onPageChange: page => calls.push(page), slots: { pagination: Pages }, ...extra,
+  });
+  try {
+    await f.render(grid());
+    assert.equal(nav.page, 1);
+    assert.equal(nav.pageCount, 2);
+    assert.equal(nav.canPrevious, false);
+    assert.ok(f.node.querySelector('[role=combobox]'), 'page size remains available');
+    for (const page of [-1, 0, 1, 1.2, 3, NaN]) await act(async () => nav.onPageChange(page));
+    assert.deepEqual(calls, []);
+    await click(button(f.node, 'Alpha 이름 편집'));
+    const editor = control(f.node, '이름');
+    await input(editor, '미저장');
+    await click(button(f.node, '더 보기'));
+    assert.deepEqual(calls, []);
+    assert.equal(document.activeElement, editor);
+    await key(editor, 'Escape');
+    await click(button(f.node, '더 보기'));
+    assert.deepEqual(calls, [2]);
+    assert.equal(nav.canPrevious, true);
+    assert.equal(nav.canNext, false);
+    for (const extra of [{ footer: '합계' }, { footer: null }, { pagination: false }, { virtualized: true },
+      { slots: { pagination: null } }, { loading: true }, { error: '실패' }]) {
+      await f.render(grid(extra));
+      assert.equal(f.node.querySelector('nav'), null);
+      assert.equal(f.node.querySelectorAll('[role=status]').length, 1);
+    }
+    await f.render(grid({ virtualized: true, pagination: true }));
+    assert.ok(button(f.node, '더 보기'));
+  } finally { await f.dispose(); }
 });

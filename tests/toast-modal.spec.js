@@ -292,7 +292,9 @@ test('app styles, page changes and unmounting keep working while the region is i
   await expect(toasts(page)).toHaveCount(1);
   const bounds = await inset(region(page));
   expect(bounds).toMatchObject({ left: 16, top: 16 });
-  expect((await region(page).boundingBox()).width).toBe(304);
+  await expect(region(page)).toHaveCSS('box-sizing', 'border-box');
+  await expect(region(page)).toHaveCSS('padding', '2px');
+  expect((await region(page).boundingBox()).width).toBe(300);
   await page.evaluate(() => window.app.setDrawer(true));
   await expect(page.getByRole('dialog', { name: '상세' })).toBeVisible();
   expect(await region(page).evaluate(element => Boolean(element.closest('dialog')))).toBe(true);

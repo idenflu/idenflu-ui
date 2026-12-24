@@ -27,7 +27,8 @@ const documentText = (item:SearchableDocument) =>
 
 /** Documents whose title, description, synonyms, route or group names contain the query. */
 export function searchDocuments<T extends SearchableDocument>(documents:readonly T[], query:string):T[] {
-  const needle = normalizeDocumentSearch(query.trim());
+  // Keep the ordinary document matches beside the exact CSS variable result.
+  const needle = normalizeDocumentSearch(query.trim().replace(/^--ids-(?=[a-z0-9])/i, ''));
   return needle ? documents.filter(item => documentText(item).includes(needle)) : [...documents];
 }
 
@@ -42,7 +43,7 @@ export function documentSearchTarget<T extends SearchableDocument>(shown:readonl
     ?? shown[0];
 }
 
-/** The CSS custom property a query names, such as --primary-pressed, or null for keywords. */
+/** The CSS custom property a query names, such as --ids-primary-pressed, or null for keywords. */
 export function cssVariableQuery(query:string) {
   const name = query.trim().toLocaleLowerCase();
   return /^--[\w-]+$/.test(name) ? name : null;

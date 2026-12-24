@@ -1,3 +1,4 @@
+import { setDataFlag } from "../../shared/data-flag";
 import * as React from 'react';
 import { defaultRangeExtractor, measureElement, observeElementOffset, useVirtualizer, type Range, type Virtualizer } from '@tanstack/react-virtual';
 import { useClientLayoutEffect } from '../../shared/use-client-layout-effect';
@@ -115,7 +116,7 @@ export function useDataGridVirtualization<T>({enabled, rows, getRowId, scrollRef
     onChange:instance => {
       // This visual-only flag does not need to re-render the grid's toolbar,
       // header filters and pagination on every scroll event.
-      scrollRef.current?.toggleAttribute('data-scrolling', enabled && instance.isScrolling);
+      setDataFlag(scrollRef.current, 'data-scrolling', enabled && instance.isScrolling);
     },
   });
   virtualizer.shouldAdjustScrollPositionOnItemSizeChange = (item, _delta, instance) => {

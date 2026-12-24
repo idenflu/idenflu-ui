@@ -2,7 +2,7 @@ import { Box, Caption, Heading, Link, Text } from "@idenflu/idf-ui-react";
 
 export function SentenceLinkExample() {
   return (
-    <Box display="grid" gap="var(--space-03)" minWidth={0}>
+    <Box display="grid" gap="var(--ids-space-03)" minWidth={0}>
       <Heading as="h3" size="sm">
         <Link href="#/patterns/project-list">물류 센터 이전</Link> 정산 안내
       </Heading>

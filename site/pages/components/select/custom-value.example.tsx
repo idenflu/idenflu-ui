@@ -17,7 +17,7 @@ export function CustomValueExample() {
   const [selectedTags, setSelectedTags] = useState<string[]>(["긴급"]);
   return (
     <Grid container columns={{ xs: 1, sm: 2 }} gap="space-04" alignItems="start">
-      <Box display="grid" gap="var(--space-02)">
+      <Box display="grid" gap="var(--ids-space-02)">
         <SearchSelect
           label="단위"
           options={units}
@@ -28,7 +28,7 @@ export function CustomValueExample() {
         />
         <Caption role="status">단위: {unit || "없음"}</Caption>
       </Box>
-      <Box display="grid" gap="var(--space-02)">
+      <Box display="grid" gap="var(--ids-space-02)">
         <MultiSelect
           label="주문 태그"
           options={tags}

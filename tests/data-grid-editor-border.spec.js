@@ -30,7 +30,7 @@ const fixture = buildSync({
         return h('main', {style:{display:'grid', gap:24, padding:16, maxWidth:720}},
           h(TextField, {label:'일반 입력'}),
           h(Grid, {label:'작업 목록'}),
-          h('div', {style:{'--field-border':'rgb(200, 0, 120)', '--field-border-hover':'rgb(0, 120, 200)'}},
+          h('div', {style:{'--ids-field-border':'rgb(200, 0, 120)', '--ids-field-border-hover':'rgb(0, 120, 200)'}},
             h(Grid, {label:'재정의 목록'})));
       }
       createRoot(document.getElementById('fixture')).render(h(App));
@@ -42,7 +42,7 @@ const fixture = buildSync({
 
 async function mount(page, theme) {
   await page.goto('/tests/fixtures/blank.html');
-  await page.setContent(`<!doctype html><html lang="ko" data-theme="${theme}"><head></head><body style="margin:0;background:var(--canvas)"><div id="fixture"></div></body></html>`);
+  await page.setContent(`<!doctype html><html lang="ko" data-theme="${theme}"><head></head><body style="margin:0;background:var(--ids-canvas)"><div id="fixture"></div></body></html>`);
   await page.addStyleTag({url:'/packages/react/dist/styles.css'});
   await page.addScriptTag({content:fixture.outputFiles[0].text});
   await expect(page.getByRole('group', {name:'작업 목록', exact:true})).toBeVisible();
@@ -53,7 +53,7 @@ function tokens(page, names) {
     const probe = document.createElement('span');
     document.body.append(probe);
     const result = Object.fromEntries(names.map(name => {
-      probe.style.color = `var(--${name})`;
+      probe.style.color = `var(--${name.startsWith('_') ? '_ids-' + name.slice(1) : 'ids-' + name})`;
       return [name, getComputedStyle(probe).color];
     }));
     probe.remove();
@@ -167,7 +167,7 @@ test('cell editors keep their own hover, focus and error states and app boundari
   expect((await sample(input)).border, `${theme} error`).toBe(color['border-danger']);
   await page.keyboard.press('Escape');
 
-  // An app --field-border and --field-border-hover still win over the editor boundary.
+  // An app --ids-field-border and --ids-field-border-hover still win over the editor boundary.
   const custom = page.getByRole('group', {name:'재정의 목록', exact:true});
   await custom.getByRole('button', {name:'토큰 정리 예상 시간 편집', exact:true}).click();
   const customInput = editorOf(custom);

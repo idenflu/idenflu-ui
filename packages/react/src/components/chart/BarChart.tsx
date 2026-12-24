@@ -397,7 +397,7 @@ function BarShape({ tone, slot, pattern, color, series, fill, end, thin, ...box 
       data-tone={tone}
       data-slot={slot}
       data-series={series}
-      data-incomplete={fill ? "" : undefined}
+      data-incomplete={fill ? true : undefined}
       data-thin={thin || undefined}
       style={seriesColor(color)}
     >

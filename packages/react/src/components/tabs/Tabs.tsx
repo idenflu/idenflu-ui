@@ -1,6 +1,7 @@
+import { setDataFlag } from "../../shared/data-flag";
 import * as React from 'react';
 import { cva } from 'class-variance-authority';
-import { Icon } from '../icon/Icon';
+import { CheckIcon, KeyboardArrowLeftIcon, KeyboardArrowRightIcon, MenuIcon, XIcon } from '../../icons';
 import { IconButton } from '../icon-button/IconButton';
 import { Popover } from '../popover/Popover';
 import { dataAttributes, focusWithin, type FocusWithinProps } from '../../shared/forwarded-props';
@@ -32,6 +33,19 @@ export interface TabOption {
    * @defaultValue label이 문자열이면 '라벨 탭 닫기', 아니면 '탭 닫기' 문구
    */
   closeLabel?: string;
+}
+
+export interface TabsClassNames {
+  /** 탭 목록입니다. */
+  list?: string;
+  /** 각 탭 버튼입니다. */
+  tab?: string;
+  /** 숨긴 패널을 포함한 각 탭의 패널입니다. */
+  panel?: string;
+  /** 닫을 수 있는 각 탭의 닫기 버튼입니다. */
+  closeButton?: string;
+  /** 탭 목록 양 끝의 이전·다음 이동 버튼입니다. */
+  scrollButton?: string;
 }
 
 export interface TabsProps extends FocusWithinProps {
@@ -68,6 +82,16 @@ export interface TabsProps extends FocusWithinProps {
    */
   orientation?: 'horizontal' | 'vertical';
   /**
+   * 가로 탭이 넘칠 때 이전·다음 이동 버튼을 표시합니다. 터치 환경에서는 숨깁니다.
+   * @defaultValue true
+   */
+  showScrollButtons?: boolean;
+  /**
+   * 가로 탭이 넘칠 때 전체 탭 목록을 여는 버튼을 표시합니다.
+   * @defaultValue true
+   */
+  showAllTabsButton?: boolean;
+  /**
    * 탭의 높이를 sm·md·lg로 정합니다.
    * @defaultValue 'md'
    */
@@ -82,6 +106,11 @@ export interface TabsProps extends FocusWithinProps {
    * @defaultValue undefined
    */
   className?: string;
+  /**
+   * 탭 목록, 각 탭과 패널, 이동·닫기 버튼에 클래스를 추가합니다.
+   * @defaultValue undefined
+   */
+  classNames?: TabsClassNames;
 }
 
 const tabsClasses = cva('idsTabs-root', {
@@ -107,7 +136,7 @@ function placeIndicator(indicator: HTMLElement, tab: HTMLElement) {
   if (style) indicator.style.borderRadius = style.borderRadius;
 }
 
-export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({items, label, value, defaultValue, onValueChange, onClose, orientation = 'horizontal', size = 'md', id: idProp, className, onFocus, onBlur, ...rest}, ref) {
+export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({items, label, value, defaultValue, onValueChange, onClose, orientation = 'horizontal', size = 'md', showScrollButtons = true, showAllTabsButton = true, id: idProp, className, classNames, onFocus, onBlur, ...rest}, ref) {
   const first = items.find(item => !item.disabled)?.value ?? '';
   const [current, setCurrent] = useValue(value, defaultValue ?? first, onValueChange);
   const id = React.useId();
@@ -125,7 +154,9 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
   const allList = React.useRef<HTMLDivElement>(null);
   const [overflow, setOverflow] = React.useState(false);
   const [allOpen, setAllOpen] = React.useState(false);
-  const showAll = orientation === 'horizontal' && overflow;
+  const overflowing = orientation === 'horizontal' && overflow;
+  const showScroll = overflowing && showScrollButtons;
+  const showAll = overflowing && showAllTabsButton;
   if (allOpen && !showAll) setAllOpen(false);
   const previousLayer = React.useRef<HTMLDivElement>(null);
   const nextLayer = React.useRef<HTMLDivElement>(null);
@@ -133,7 +164,7 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
   const [hidden, setHidden] = React.useState({ before: false, after: false });
   const reserved = React.useRef({ Start: { width: 0, base: 0 }, End: { width: 0, base: 0 } });
   const listFocus = React.useRef(false);
-  const controlFocus = React.useRef(false);
+  const controlFocus = React.useRef<HTMLDivElement | null>(null);
   const trackHidden = React.useRef(() => {});
   trackHidden.current = () => {
     const container = list.current;
@@ -162,7 +193,7 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
     };
     reserve('Start', start);
     reserve('End', end);
-    if (allTabs.current) {
+    if (previousLayer.current || allTabs.current) {
       const rtl = view.getComputedStyle(container).direction === 'rtl';
       const left = container.offsetLeft, right = left + container.offsetWidth;
       const place = (layer: HTMLElement | null, x: number) => {
@@ -232,11 +263,11 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
   // focus inside, as when the tabs come to fit, the selected tab takes it so focus stays here.
   useClientLayoutEffect(() => {
     fit.current();
-    const gone = controlFocus.current && !allTabs.current;
+    const gone = controlFocus.current && !controlFocus.current.isConnected;
     if (!listFocus.current && !gone) return;
     const chosen = listFocus.current;
     listFocus.current = false;
-    controlFocus.current = false;
+    controlFocus.current = null;
     const doc = list.current?.ownerDocument, active = doc?.activeElement;
     if (chosen || !active || active === doc?.body || !active.isConnected) refs.current[items.findIndex(item => item.value === selected)]?.focus();
   });
@@ -407,38 +438,38 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
   // Labels or page styles can move tabs without resizing the list, so every render re-aligns the buttons.
   useClientLayoutEffect(() => { placeCloses.current(); });
   const trackFocus = {
-    onFocus: () => { controlFocus.current = true; },
-    onBlur: (event: React.FocusEvent<HTMLDivElement>) => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) controlFocus.current = false; },
+    onFocus: (event: React.FocusEvent<HTMLDivElement>) => { controlFocus.current = event.currentTarget; },
+    onBlur: (event: React.FocusEvent<HTMLDivElement>) => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) controlFocus.current = null; },
   };
   // Arrow keys already bring each tab into view, so the scroll buttons stay out of the Tab order and
   // never take focus from a press. aria-disabled keeps the focus a screen reader may have put there.
   const scrollButton = (step: -1 | 1) => {
     const previous = step === -1, more = previous ? hidden.before : hidden.after;
     return <div ref={previous ? previousLayer : nextLayer} className="idsTabs-scroll" data-direction={previous ? 'previous' : 'next'} {...trackFocus}>
-      <IconButton size={size} label={(previous ? text.previousTabs : text.nextTabs)!} tooltip tabIndex={-1} aria-disabled={more ? undefined : true} onMouseDown={event => event.preventDefault()} onClick={() => { if (more) scrollTabs(step); }}>
-        <Icon name={previous ? 'keyboard-arrow-left' : 'keyboard-arrow-right'} />
+      <IconButton size={size} className={classNames?.scrollButton} label={(previous ? text.previousTabs : text.nextTabs)!} tooltip tabIndex={-1} aria-disabled={more ? undefined : true} onMouseDown={event => event.preventDefault()} onClick={() => { if (more) scrollTabs(step); }}>
+        {previous ? <KeyboardArrowLeftIcon /> : <KeyboardArrowRightIcon />}
       </IconButton>
     </div>;
   };
-  const hoverClose = (index: number, hovered: boolean) => closeRefs.current[index]?.toggleAttribute('data-tab-hover', hovered);
+  const hoverClose = (index: number, hovered: boolean) => setDataFlag(closeRefs.current[index], 'data-tab-hover', hovered);
   // A tablist may own only tabs, so each named close button is a sibling of the tablist placed over its tab's end.
-  return <div {...dataAttributes(rest)} ref={ref} id={idProp} className={tabsClasses({ orientation, className })} data-orientation={orientation} {...visit}><div ref={list} className="idsTabs-list" role="tablist" aria-label={label} aria-orientation={orientation} data-scroll-start={showAll && hidden.before ? '' : undefined} data-scroll-end={showAll && hidden.after ? '' : undefined}>
+  return <div {...dataAttributes(rest)} ref={ref} id={idProp} className={tabsClasses({ orientation, className })} data-orientation={orientation} {...visit}><div ref={list} className={`idsTabs-list${classNames?.list ? ` ${classNames.list}` : ''}`} role="tablist" aria-label={label} aria-orientation={orientation} data-scroll-start={overflowing && hidden.before ? true : undefined} data-scroll-end={overflowing && hidden.after ? true : undefined}>
     {items.map((item, index) => {
       const closable = item.closable && !!onClose;
-      const tab = <button ref={node => { refs.current[index] = node; }} type="button" role="tab" className="idsControl idsTabs-tab" data-size={size} id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`} aria-selected={item.value === selected} aria-keyshortcuts={closable ? 'Delete' : undefined} aria-describedby={closable && !item.disabled ? closeHint : undefined} tabIndex={item.value === selected ? 0 : -1} disabled={item.disabled} onClick={() => setCurrent(item.value)} onKeyDown={event => onKeyDown(event, index)} onPointerEnter={closable ? () => hoverClose(index, true) : undefined} onPointerLeave={closable ? () => hoverClose(index, false) : undefined}>{item.label}</button>;
+      const tab = <button ref={node => { refs.current[index] = node; }} type="button" role="tab" className={`idsControl idsTabs-tab${classNames?.tab ? ` ${classNames.tab}` : ''}`} data-size={size} id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`} aria-selected={item.value === selected} aria-keyshortcuts={closable ? 'Delete' : undefined} aria-describedby={closable && !item.disabled ? closeHint : undefined} tabIndex={item.value === selected ? 0 : -1} disabled={item.disabled} onClick={() => setCurrent(item.value)} onKeyDown={event => onKeyDown(event, index)} onPointerEnter={closable ? () => hoverClose(index, true) : undefined} onPointerLeave={closable ? () => hoverClose(index, false) : undefined}>{item.label}</button>;
       return closable ? <div className="idsTabs-item" key={item.value}>{tab}</div> : <React.Fragment key={item.value}>{tab}</React.Fragment>;
     })}
     <span ref={indicator} className="idsTabs-indicator" aria-hidden="true" hidden />
   </div>{closableItems.length > 0 && <div ref={closeLayer} className="idsTabs-closeLayer" role="group" aria-label={text.closeGroup(label)}>
     <span id={closeHint} hidden>{text.closeHint}</span>
     {closableItems.map(({ item, index }) => <span key={item.value} className="idsTabs-closeSlot" data-tab-index={index}>
-      <button ref={node => { closeRefs.current[index] = node; }} type="button" className="idsTabs-close" tabIndex={-1} disabled={item.disabled} aria-label={closeName(item)} data-selected={item.value === selected ? '' : undefined} onMouseDown={event => event.preventDefault()} onClick={() => requestClose(index)}><Icon name="x" /></button>
+      <button ref={node => { closeRefs.current[index] = node; }} type="button" className={`idsTabs-close${classNames?.closeButton ? ` ${classNames.closeButton}` : ''}`} tabIndex={-1} disabled={item.disabled} aria-label={closeName(item)} data-selected={item.value === selected ? true : undefined} onMouseDown={event => event.preventDefault()} onClick={() => requestClose(index)}><XIcon /></button>
     </span>)}
-  </div>}{showAll && scrollButton(-1)}{showAll && scrollButton(1)}{showAll && <div ref={allTabs} className="idsTabs-allTabs" {...trackFocus}>
-    <Popover label={text.allTabs} placement="bottom-end" open={allOpen} onOpenChange={setAllOpen} trigger={<IconButton size={size} label={text.allTabs!} tooltip><Icon name="menu" /></IconButton>}>
+  </div>}{showScroll && scrollButton(-1)}{showScroll && scrollButton(1)}{showAll && <div ref={allTabs} className="idsTabs-allTabs" {...trackFocus}>
+    <Popover label={text.allTabs} placement="bottom-end" open={allOpen} onOpenChange={setAllOpen} trigger={<IconButton size={size} label={text.allTabs!} tooltip><MenuIcon /></IconButton>}>
       {allOpen && <div ref={allList} className="idsTabs-allList" onKeyDown={moveInList}>
-        {items.map(item => <button key={item.value} type="button" className="idsControl idsTabs-allItem" data-size={size} aria-current={item.value === selected ? 'true' : undefined} disabled={item.disabled} onClick={() => chooseFromList(item.value)}><span className="idsTabs-allLabel">{item.label}</span>{item.value === selected && <Icon name="check" />}</button>)}
+        {items.map(item => <button key={item.value} type="button" className="idsControl idsTabs-allItem" data-size={size} aria-current={item.value === selected ? 'true' : undefined} disabled={item.disabled} onClick={() => chooseFromList(item.value)}><span className="idsTabs-allLabel">{item.label}</span>{item.value === selected && <CheckIcon />}</button>)}
       </div>}
     </Popover>
-  </div>}{items.map((item, index) => <div key={item.value} className="idsTabs-panel" role="tabpanel" id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`} hidden={item.value !== selected} tabIndex={0}>{item.content}</div>)}</div>;
+  </div>}{items.map((item, index) => <div key={item.value} className={`idsTabs-panel${classNames?.panel ? ` ${classNames.panel}` : ''}`} role="tabpanel" id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`} hidden={item.value !== selected} tabIndex={0}>{item.content}</div>)}</div>;
 });

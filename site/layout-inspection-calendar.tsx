@@ -1,6 +1,7 @@
 import { PageHeader } from './page-heading';
 import * as React from 'react';
-import { Chip, Button, EmptyState, Icon, IconButton, Segmented, Select } from '@idenflu/idf-ui-react';
+import { Chip, Button, EmptyState, IconButton, Segmented, Select } from '@idenflu/idf-ui-react';
+import { PlusIcon, KeyboardArrowLeftIcon, KeyboardArrowRightIcon, FilterClearIcon, CalendarIcon } from '@idenflu/idf-ui-react/icons';
 import { type Conveyor } from './layout-conveyor-data';
 import {
   addDays, createInspectionDraft, inspectionEndTime, inspectionStatusLabels,
@@ -122,16 +123,16 @@ export function InspectionCalendarPage({active=true,conveyors,inspections,reques
 
   return <>
     <PageHeader className="layout-page-heading" eyebrow="EQUIPMENT MANAGEMENT" title="점검 일정" description="설비의 점검 일정을 계획하고, 진행 상황과 완료 결과를 확인하세요."
-      actions={<Button ref={createButton} onClick={()=>openCreate()} disabled={!conveyors.length}><Icon name="plus"/>점검 일정 등록</Button>}/>
+      actions={<Button ref={createButton} onClick={()=>openCreate()} disabled={!conveyors.length}><PlusIcon />점검 일정 등록</Button>}/>
     <div className="inspection-calendar">
       <div className="inspection-toolbar">
-        <div className="inspection-period-controls"><div><IconButton variant="outline" label="이전 기간" tooltip={false} onClick={()=>navigate(-1)}><Icon name="keyboard-arrow-left"/></IconButton><IconButton variant="outline" label="다음 기간" tooltip={false} onClick={()=>navigate(1)}><Icon name="keyboard-arrow-right"/></IconButton></div><h2 aria-live="polite">{periodLabel}</h2><Button variant="outline" onClick={()=>{setAnchor(today);setSelectedDate(today);}}>오늘</Button></div>
-        <Segmented label="캘린더 보기" value={view} onValueChange={next=>{setView(next);setAnchor(selectedDate);}} options={[{value:'month',label:'월'},{value:'week',label:'주'}]}/>
+        <div className="inspection-period-controls"><div><IconButton variant="outline" label="이전 기간" tooltip={false} onClick={()=>navigate(-1)}><KeyboardArrowLeftIcon /></IconButton><IconButton variant="outline" label="다음 기간" tooltip={false} onClick={()=>navigate(1)}><KeyboardArrowRightIcon /></IconButton></div><h2 aria-live="polite">{periodLabel}</h2><Button variant="outline" onClick={()=>{setAnchor(today);setSelectedDate(today);}}>오늘</Button></div>
+        <Segmented className="inspection-views" classNames={{ item: "inspection-view" }} label="캘린더 보기" value={view} onValueChange={next=>{setView(next);setAnchor(selectedDate);}} options={[{value:'month',label:'월'},{value:'week',label:'주'}]}/>
       </div>
       <div className="inspection-filters">
-        <Select label="대상 설비 필터" hideLabel value={conveyorFilter} onValueChange={setConveyorFilter} options={[{value:'all',label:'전체 설비'},...conveyors.map(item=>({value:item.id,label:`${item.code} · ${item.name}`}))]} popupStrategy="fixed"/>
-        <Select label="진행 상태 필터" hideLabel value={statusFilter} onValueChange={setStatusFilter} options={[{value:'all',label:'전체 상태'},...Object.entries(inspectionStatusLabels).map(([value,label])=>({value,label}))]} popupStrategy="fixed"/>
-        {hasFilters&&<Button variant="ghost" onClick={()=>{setConveyorFilter('all');setStatusFilter('all');}}><Icon name="filter-clear"/>필터 초기화</Button>}
+        <Select className="inspection-equipment-filter" label="대상 설비 필터" hideLabel value={conveyorFilter} onValueChange={setConveyorFilter} options={[{value:'all',label:'전체 설비'},...conveyors.map(item=>({value:item.id,label:`${item.code} · ${item.name}`}))]} popupStrategy="fixed"/>
+        <Select className="inspection-status-filter" label="진행 상태 필터" hideLabel value={statusFilter} onValueChange={setStatusFilter} options={[{value:'all',label:'전체 상태'},...Object.entries(inspectionStatusLabels).map(([value,label])=>({value,label}))]} popupStrategy="fixed"/>
+        {hasFilters&&<Button variant="ghost" onClick={()=>{setConveyorFilter('all');setStatusFilter('all');}}><FilterClearIcon />필터 초기화</Button>}
         <p role="status">{view==='month'?'이번 달':'이번 주'} <strong>{countItems.length}</strong>건<span aria-hidden="true"> · </span>완료 <strong>{countItems.filter(item=>item.status==='completed').length}</strong>건</p>
       </div>
       <div className="inspection-layout" data-view={view}>
@@ -157,8 +158,8 @@ export function InspectionCalendarPage({active=true,conveyors,inspections,reques
               <span className="inspection-agenda-item-top"><time>{item.startTime} – {inspectionEndTime(item)}</time><Chip color={inspectionStatusVariant(item.status)}>{inspectionStatusLabels[item.status]}</Chip></span>
               <strong>{item.title}</strong><span>{conveyor?.name}</span><small>{conveyor?.code}<span aria-hidden="true"> · </span>{item.owner}</small>
             </button>;
-          }):<EmptyState className="inspection-agenda-empty" size="sm" icon={<Icon name="calendar"/>} title={hasFilters?'조건에 맞는 점검이 없습니다':'예정된 점검이 없습니다'} description={hasFilters?'설비나 상태 필터를 변경해 보세요.':'이 날짜에 새 점검을 등록해 보세요.'}/>}</div>
-          <Button variant="outline" onClick={event=>openCreate(selectedDate,event.currentTarget)} disabled={!conveyors.length}><Icon name="plus"/>이 날짜에 등록</Button>
+          }):<EmptyState className="inspection-agenda-empty" size="sm" icon={<CalendarIcon />} title={hasFilters?'조건에 맞는 점검이 없습니다':'예정된 점검이 없습니다'} description={hasFilters?'설비나 상태 필터를 변경해 보세요.':'이 날짜에 새 점검을 등록해 보세요.'}/>}</div>
+          <Button variant="outline" onClick={event=>openCreate(selectedDate,event.currentTarget)} disabled={!conveyors.length}><PlusIcon />이 날짜에 등록</Button>
         </aside>
       </div>
     </div>

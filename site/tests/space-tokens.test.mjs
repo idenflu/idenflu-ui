@@ -6,8 +6,8 @@ import {packageRoot,siteRoot} from '../scripts/runtime.mjs';
 import {documentStyles} from '../scripts/styles.mjs';
 
 const withoutComments=text=>text.replace(/\/\*[\s\S]*?\*\//g,'');
-const references=text=>[...withoutComments(text).matchAll(/var\(\s*(--space-[\w-]+)\s*[,)]/g)].map(match=>match[1]);
-const packageSpaces=new Set([...withoutComments(await readFile(join(packageRoot,'src/styles/space.css'),'utf8')).matchAll(/(--space-[\w-]+)\s*:/g)].map(match=>match[1]));
+const references=text=>[...withoutComments(text).matchAll(/var\(\s*(--ids-space-[\w-]+)\s*[,)]/g)].map(match=>match[1]);
+const packageSpaces=new Set([...withoutComments(await readFile(join(packageRoot,'src/styles/space.css'),'utf8')).matchAll(/(--ids-space-[\w-]+)\s*:/g)].map(match=>match[1]));
 
 // Custom properties a stylesheet declares, with the selector of the rule that scopes them.
 function declarations(text) {
@@ -18,8 +18,8 @@ function declarations(text) {
     if(char==='{') { selectors.push(css.slice(start,index).trim()); start=index+1; }
     else if(char==='}') { selectors.pop(); start=index+1; }
     else if(char===';') start=index+1;
-    else if(char==='-' && css.startsWith('--space-',index) && /^--space-[\w-]+\s*:/.test(css.slice(index))) {
-      found.push({name:css.slice(index).match(/^--space-[\w-]+/)[0],selector:selectors.at(-1) ?? ''});
+    else if(char==='-' && css.startsWith('--ids-space-',index) && /^--ids-space-[\w-]+\s*:/.test(css.slice(index))) {
+      found.push({name:css.slice(index).match(/^--ids-space-[\w-]+/)[0],selector:selectors.at(-1) ?? ''});
     }
   }
   return found;
@@ -34,8 +34,8 @@ async function* sourceFiles(directory) {
 }
 
 test('the package defines the current two-digit spacing names',()=>{
-  for(const name of ['--space-unit','--space-01','--space-05','--space-06','--space-08','--space-10','--space-12']) assert.ok(packageSpaces.has(name),name);
-  assert.equal(packageSpaces.has('--space-5'),false);
+  for(const name of ['--ids-space-unit','--ids-space-01','--ids-space-05','--ids-space-06','--ids-space-08','--ids-space-10','--ids-space-12']) assert.ok(packageSpaces.has(name),name);
+  assert.equal(packageSpaces.has('--ids-space-5'),false);
 });
 
 test('Docs site stylesheets only use spacing variables the package or their own scope defines',async()=>{

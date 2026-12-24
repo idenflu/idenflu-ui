@@ -44,7 +44,7 @@ const drawerClasses = cva("idsDrawer-root", {
     },
     size: {
       sm: "idsDrawer-sm",
-      md: "idsDrawer-md",
+      md: null,
       lg: "idsDrawer-lg",
       full: "idsDrawer-full",
     },
@@ -65,14 +65,13 @@ export const Drawer = React.forwardRef<
 }, ref) {
   const preset = typeof size === "number" ? undefined : size;
   const customSize =
-    typeof size === "number" ? { "--drawer-size": `${size}px` } : undefined;
+    typeof size === "number" ? { "--_ids-drawer-size": `${size}px` } : undefined;
   return (
     <Dialog
       {...props}
       ref={ref}
       closeOnBackdrop={closeOnBackdrop}
       data-side={side}
-      data-drawer-size={preset}
       style={{ ...customSize, ...style }}
       className={drawerClasses({ side, size: preset, className })}
     />

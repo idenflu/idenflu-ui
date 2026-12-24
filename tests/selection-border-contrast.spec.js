@@ -29,7 +29,7 @@ async function mount(page, theme) {
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko" data-theme="${theme}"><head><style>
     *, *::before, *::after { transition:none !important; }
-    body { margin:0; padding:16px; background:var(--canvas); color:var(--text); }
+    body { margin:0; padding:16px; background:var(--ids-canvas); color:var(--ids-text); }
     #cases { display:grid; gap:24px; max-width:640px; }
   </style></head><body><main id="cases"></main></body></html>`);
   await page.addStyleTag({ url: '/packages/react/dist/styles.css' });

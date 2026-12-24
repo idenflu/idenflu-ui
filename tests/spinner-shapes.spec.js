@@ -91,7 +91,7 @@ test('shape options change the drawing, and reduced motion keeps every mark visi
 
   const dots = page.locator('.idsSpinner-dots .idsSpinner-mark');
   await expect(dots).toHaveCount(5);
-  await expect(dots.first()).toHaveCSS('animation-name', 'spinner-bounce');
+  await expect(dots.first()).toHaveCSS('animation-name', 'ids-motion-spinner-bounce');
   expect(await dots.evaluateAll(nodes => nodes.every(node => parseFloat(getComputedStyle(node).animationDelay) < 0))).toBe(true);
   const bars = page.locator('.idsSpinner-bars .idsSpinner-mark');
   await expect(bars.first()).toHaveCSS('width', '3px');
@@ -133,4 +133,30 @@ test('a delayed shape reserves its customized size and is announced once shown',
     await expect(page.getByRole('status', {name:`${name} 조회 중`, exact:true})).toBeVisible();
     expect(await box(root), name).toEqual(reserved);
   }
+});
+
+test('app keyframes stay independent from spinner and progress motion', async ({page}, testInfo) => {
+  await mount(page, testInfo, h(React.Fragment, null,
+    h('div', { className: 'app-mark' }),
+    h(C.RingSpinner, { className: 'ring', speed: 900 }),
+    h(C.DualRingSpinner, { className: 'dual' }),
+    h(C.DotsSpinner, { className: 'dots' }),
+    h(C.DotsSpinner, { className: 'bounce', animation: 'bounce' }),
+    h(C.BarsSpinner, { className: 'bars' }),
+    h(C.Progress, { className: 'pending', 'aria-label': '업로드' }),
+  ));
+  await page.addStyleTag({ content: '@keyframes spinner-turn { to { opacity: 0 } } .app-mark { animation: spinner-turn 2s infinite }' });
+  const names = selector => page.locator(selector).evaluate(element =>
+    [...new Set(element.getAnimations({ subtree: true }).map(animation => animation.animationName))].sort());
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const expected = {
+    ring: ['spinner-sweep', 'spinner-turn'], dual: ['spinner-trail', 'spinner-turn'],
+    dots: ['spinner-dot'], bounce: ['spinner-bounce'], bars: ['spinner-bar'], pending: ['progress-travel'],
+  };
+  for (const [name, motions] of Object.entries(expected)) {
+    expect(await names('.' + name)).toEqual(motions.map(motion => 'ids-motion-' + motion));
+  }
+  await expect(page.locator('.app-mark')).toHaveCSS('animation-name', 'spinner-turn');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const name of Object.keys(expected)) expect(await names('.' + name)).toEqual([]);
 });

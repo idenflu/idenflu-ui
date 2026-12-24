@@ -3,24 +3,33 @@ const {openDocumentSearch} = require('./document-search.helper.cjs');
 
 test('exact token lookup preserves document results, section links and browser history @mobile', async ({page}) => {
   await page.goto('/index.html#/overview');
-  for(const variable of ['--control-height','--space-06','--border','--primary-pressed']){
+  for(const variable of ['--ids-control-base-height','--ids-space-06','--ids-border','--ids-primary-pressed']){
     const {input:search,tokens:result,documents} = await openDocumentSearch(page);
     await search.fill(variable);
     await expect(result).toHaveCount(1);
     await expect(result).toContainText(variable);
-    if(variable==='--border') await expect(documents.first()).toBeVisible();
-    if(variable==='--space-06') await result.click();
+    if(variable==='--ids-border') await expect(documents.first()).toBeVisible();
+    if(variable==='--ids-space-06') await result.click();
     else await search.press('Enter');
-    const section='token-web-react-'+variable.slice(2);
+    // Section addresses keep the shared token key, without the CSS prefix.
+    const section='token-web-react-'+variable.slice('--ids-'.length);
     await expect(page.locator('#'+section+'-title')).toBeFocused();
     await expect(page).toHaveURL(new RegExp('section='+section+'$'));
-    if(variable==='--primary-pressed'){
+    if(variable==='--ids-primary-pressed'){
+      // The source trace goes through the package's private values to the pressed state.
+      const usage = page.locator('[data-usage="Button"]');
+      await expect(usage).toHaveCount(1);
+      await usage.locator('summary').press('Enter');
+      await expect(usage).toContainText('--ids-primary-pressed');
+      await expect(page.locator('.token-source')).not.toContainText(/--_|\.ids[A-Z]/);
+      await expect(usage).toContainText(':active');
+      await expect(usage.locator('a[href*="/button.css"]').first()).toBeVisible();
+    }
+    if(variable==='--ids-border'){
       const usage = page.locator('[data-usage="ButtonGroup"]');
       await expect(usage).toHaveCount(1);
       await usage.locator('summary').press('Enter');
-      await expect(usage).toContainText('--_button-text-pressed');
-      await expect(usage).toContainText(':active');
-      await expect(usage.locator('a[href*="buttonGroup.css"]').first()).toBeVisible();
+      await expect(usage.locator('a[href*="/button-group.css"]').first()).toBeVisible();
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
       await usage.getByRole('link',{name:'ButtonGroup',exact:true}).press('Enter');
       await expect(page).toHaveURL(/components\/button-group$/);
@@ -37,7 +46,7 @@ test('exact token lookup preserves document results, section links and browser h
   const {dialog,input:search,tokens,documents} = await openDocumentSearch(page);
   await search.fill('--missing-token-x');
   await expect(tokens).toHaveCount(0);
-  await expect(dialog.getByRole('status')).toContainText('--primary-pressed처럼 전체 CSS 변수 이름');
+  await expect(dialog.getByRole('status')).toContainText('--ids-primary-pressed처럼 전체 CSS 변수 이름');
   await search.fill('버튼');
   await expect(tokens).toHaveCount(0);
   await expect(documents.filter({hasText:/^ButtonComponents/})).toHaveCount(1);

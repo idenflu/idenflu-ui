@@ -1,5 +1,5 @@
 import * as React from 'react';
-import {CodeBlock,DataGrid,Icon,Segmented,Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell,type DataGridColumn} from '@idenflu/idf-ui-react';
+import { CodeBlock, DataGrid, Segmented, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, type DataGridColumn } from '@idenflu/idf-ui-react';
 import {Section} from '../../../components/Section';
 import {StatusChip,statusDefinitions,type DemoStatus} from '../../../status-definitions';
 
@@ -15,8 +15,8 @@ export function StatusIconDemos() {
       <TableHeader><TableRow><TableHeaderCell scope="col">상태</TableHeaderCell><TableHeaderCell scope="col">기본</TableHeaderCell><TableHeaderCell scope="col">강조</TableHeaderCell><TableHeaderCell scope="col">칩</TableHeaderCell><TableHeaderCell scope="col">사용 기준</TableHeaderCell></TableRow></TableHeader>
       <TableBody>{statuses.map(status=>{const item=statusDefinitions[status];return <TableRow key={status} data-status={status}>
         <TableHeaderCell scope="row">{item.label}</TableHeaderCell>
-        <TableCell><div className="site-status-icon-sample"><Icon name={item.solidIcon} size={Number(size)} /><code>{item.solidIcon}</code></div></TableCell>
-        <TableCell><div className="site-status-icon-sample"><Icon name={item.solidIcon} size={Number(size)} /><code>기본형 유지</code></div></TableCell>
+        <TableCell><div className="site-status-icon-sample">{React.cloneElement(item.icon,{size:Number(size)})}<code>{item.solidIcon}</code></div></TableCell>
+        <TableCell><div className="site-status-icon-sample">{React.cloneElement(item.icon,{size:Number(size)})}<code>기본형 유지</code></div></TableCell>
         <TableCell><StatusChip status={status} size="sm" /></TableCell><TableCell>{item.description}</TableCell>
       </TableRow>;})}</TableBody>
     </Table></TableContainer>
@@ -29,7 +29,7 @@ const statusGridCode = `const columns: DataGridColumn<StatusRow>[] = [
     filterOptions: rows.map((row) => ({ value: row.label, label: row.label })),
     cell: (row) => (
       <Chip color={row.color} variant={variant}>
-        <Icon name={row.icon} />
+        {row.icon}
         {row.label}
       </Chip>
     ) },

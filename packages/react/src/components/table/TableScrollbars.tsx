@@ -1,3 +1,4 @@
+import { setDataFlag } from "../../shared/data-flag";
 import * as React from 'react';
 import { useLocale } from '../locale/LocaleProvider';
 import { SCROLL_EDGE_TOLERANCE, scrollRemaining, syncTableScrollHeight } from './table-scroll-edges';
@@ -156,7 +157,7 @@ export function TableScrollbars({enabled, scrollRef, headerRef, prepareScrollRef
   useClientLayoutEffect(syncControls,[extent.height,extent.width,metrics.height,metrics.width,showVertical,showHorizontal,syncControls]);
   useClientLayoutEffect(() => {
     const element = scrollRef.current;
-    element?.toggleAttribute('data-native-scrollbars',showVertical || showHorizontal);
+    setDataFlag(element, 'data-native-scrollbars', showVertical || showHorizontal);
     return () => element?.removeAttribute('data-native-scrollbars');
   },[showVertical,showHorizontal,scrollRef]);
   const move = React.useCallback((axis:'top'|'left',offset:number) => {

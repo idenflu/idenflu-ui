@@ -118,9 +118,9 @@ function background(values: SpinnerPlaygroundValues) {
     display: "flex" as const,
     justifyContent: "center" as const,
     alignItems: "center" as const,
-    padding: "var(--space-05)",
-    backgroundColor: values.color === "inverse" ? "var(--surface-inverse)" : undefined,
-    color: values.color === "inherit" ? "var(--text-secondary)" : undefined,
+    padding: "var(--ids-space-05)",
+    backgroundColor: values.color === "inverse" ? "var(--ids-surface-inverse)" : undefined,
+    color: values.color === "inherit" ? "var(--ids-text-secondary)" : undefined,
   };
 }
 

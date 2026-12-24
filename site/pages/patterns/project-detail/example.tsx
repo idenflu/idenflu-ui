@@ -12,13 +12,13 @@ import {
   DrawerContent,
   DrawerTitle,
   Heading,
-  Icon,
   Select,
   TextArea,
   TextField,
   type ChipColor,
   type DataGridColumn,
 } from "@idenflu/idf-ui-react";
+import { XIcon, EditIcon } from "@idenflu/idf-ui-react/icons";
 
 type Project = { id: string; name: string; team: string; owner: string; status: string; due: string; note: string };
 type ProjectDraft = Pick<Project, "owner" | "status" | "note">;
@@ -58,7 +58,7 @@ function saveProject(fail: boolean) {
 }
 
 const linkStyle: React.CSSProperties = {
-  padding: 0, border: 0, background: "transparent", color: "var(--text-accent)", font: "inherit",
+  padding: 0, border: 0, background: "transparent", color: "var(--ids-text-accent)", font: "inherit",
   textAlign: "start", textDecoration: "underline", textUnderlineOffset: 2, cursor: "pointer",
 };
 
@@ -181,7 +181,7 @@ export function ProjectDetailDemo() {
           <button type="button" style={linkStyle} data-project-id={row.id} onClick={() => open(row.id)}>
             {row.name}
           </button>
-          <small style={{ color: "var(--text-secondary)" }}>{row.id}</small>
+          <small style={{ color: "var(--ids-text-secondary)" }}>{row.id}</small>
         </Box>
       ),
     },
@@ -194,15 +194,15 @@ export function ProjectDetailDemo() {
   ];
 
   return (
-    <Box display="grid" gap="var(--space-04)" minWidth={0} color="var(--text)">
-      <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--space-03)"
-        padding="var(--space-03)" border="1px dashed var(--border)" borderRadius="var(--control-radius)">
+    <Box display="grid" gap="var(--ids-space-04)" minWidth={0} color="var(--ids-text)">
+      <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--ids-space-03)"
+        padding="var(--ids-space-03)" border="1px dashed var(--ids-border)" borderRadius="var(--ids-control-radius)">
         <Checkbox label="다음 저장 1회 실패" checked={failNextSave}
           onChange={(event) => setFailNextSave(event.target.checked)} />
         <Caption as="p" style={{ flex: "1 1 14rem" }}>저장 실패와 재시도를 확인하려면 상세를 열기 전에 선택하세요.</Caption>
       </Box>
 
-      <Box display="grid" gap="var(--space-01)">
+      <Box display="grid" gap="var(--ids-space-01)">
         <Heading as="h3" size="sm" ref={heading} tabIndex={-1}>프로젝트 목록</Heading>
         <Caption as="p" role="status">{message}</Caption>
       </Box>
@@ -241,13 +241,13 @@ export function ProjectDetailDemo() {
               <p>{opened.id} · {opened.team} · 마감일 {opened.due}</p>
             </div>
             <Button variant="ghost" iconOnly aria-label="상세 닫기" disabled={saving} onClick={() => close()}>
-              <Icon name="x" />
+              <XIcon />
             </Button>
           </header>
           <DrawerContent>
             {mode === "read" ? (
               <Box as="dl" display="grid" gridTemplateColumns="max-content minmax(0, 1fr)"
-                gap="var(--space-03) var(--space-05)" margin={0}>
+                gap="var(--ids-space-03) var(--ids-space-05)" margin={0}>
                 <dt>상태</dt>
                 <dd style={{ margin: 0 }}><Chip color={statusColor(opened.status)}>{opened.status}</Chip></dd>
                 <dt>담당자</dt>
@@ -256,7 +256,7 @@ export function ProjectDetailDemo() {
                 <dd style={{ margin: 0, overflowWrap: "anywhere" }}>{opened.note}</dd>
               </Box>
             ) : (
-              <Box as="form" id={formId} noValidate onSubmit={save} display="grid" gap="var(--space-05)">
+              <Box as="form" id={formId} noValidate onSubmit={save} display="grid" gap="var(--ids-space-05)">
                 {saveFailed && (
                   <Alert severity="danger" role="alert">
                     저장하지 못했습니다. 입력한 내용은 그대로 있으니 다시 저장하세요.
@@ -275,7 +275,7 @@ export function ProjectDetailDemo() {
           <DrawerActions key={mode}>
             {mode === "read" ? <>
               <Button variant="outline" onClick={() => close()}>닫기</Button>
-              <Button ref={editButton} onClick={startEdit}><Icon name="edit" />수정</Button>
+              <Button ref={editButton} onClick={startEdit}><EditIcon />수정</Button>
             </> : <>
               <Button variant="outline" disabled={saving} onClick={cancelEdit}>취소</Button>
               <Button type="submit" form={formId} loading={saving}>{saveFailed ? "다시 저장" : "저장"}</Button>

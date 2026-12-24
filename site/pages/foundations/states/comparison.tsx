@@ -201,6 +201,7 @@ function ComparedComponent({
         variant={conditions.variant === "fill" ? "fill" : "default"}
         defaultValue={fieldValue}
         classNames={preview ? { input: preview } : undefined}
+        data-preview-variant={conditions.variant}
         error={state === "error" ? fieldError : undefined}
         readOnly={state === "readonly"}
         disabled={state === "disabled"}
@@ -209,9 +210,10 @@ function ComparedComponent({
   }
   if (component === "button-group") {
     return (
-      <ButtonGroup size={conditions.size} aria-label={`${label} 작업`}>
+      <ButtonGroup className="site-preview-group" size={conditions.size} aria-label={`${label} 작업`}>
         <Button
           color={conditions.color}
+          data-preview-color={conditions.color}
           className={preview}
           disabled={state === "disabled"}
           onClick={() => onAction?.(`${label} 버튼을 눌렀습니다.`)}
@@ -232,6 +234,8 @@ function ComparedComponent({
       size={conditions.size}
       variant={conditions.variant as ButtonVariant}
       color={conditions.color}
+      data-preview-color={conditions.color}
+      data-preview-variant={conditions.variant}
       className={preview}
       disabled={state === "disabled"}
       loading={state === "loading"}

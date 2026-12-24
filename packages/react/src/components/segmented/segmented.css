@@ -6,9 +6,10 @@
  * that cover it stay within the group and an app overflow does not cut them.
  */
 .idsSegmented-root {
-  --_segmented-duration: var(--motion-fast);
+  --_ids-segmented-icon-size: calc(16px + 2px * var(--_ids-control-step));
+  --_ids-segmented-duration: var(--ids-motion-fast);
   /* Width of the equal columns, set while the options wrap. */
-  --_segmented-full: 0px;
+  --_ids-segmented-full: 0px;
   position: relative;
   isolation: isolate;
   display: inline-grid;
@@ -19,12 +20,12 @@
   max-width: 100%;
   min-width: 0;
   column-gap: 1px;
-  height: var(--control-height);
+  height: var(--_ids-control-height);
   padding: 1px;
   border: 0;
-  border-radius: var(--control-radius);
-  background: var(--surface-raised);
-  box-shadow: inset 0 0 0 1px var(--border);
+  border-radius: var(--ids-control-radius);
+  background: var(--ids-surface-raised);
+  box-shadow: inset 0 0 0 1px var(--ids-border);
 
   /* Forced colors drop box-shadow, and a last row with free space needs the edge. */
   @media (forced-colors: active) {
@@ -36,60 +37,8 @@
    * Items stay transparent when disabled, so a fully disabled group paints the track instead,
    * whether the group, each option or a surrounding fieldset disables it.
    */
-  &:not(:has(> .idsSegmented-item:enabled)) {
-    background: var(--surface-disabled);
-  }
-
-  /*
-   * Set when the widest option times their number does not fit. The columns are calculated from
-   * the labels. The empty first row keeps the width the equal columns ask for, so the group
-   * takes the same space either way and returns to one row once that width is available. The gap
-   * after it takes the place of the top padding, where the first options draw their edges.
-   */
-  &[data-wrap] {
-    grid-auto-flow: row;
-    row-gap: 1px;
-    height: auto;
-    min-height: var(--control-height);
-    padding-block-start: 0;
-
-    &::before {
-      content: "";
-      grid-column: 1 / -1;
-      width: var(--_segmented-full);
-      max-width: 100%;
-    }
-
-    & > .idsSegmented-item {
-      min-width: 0;
-      height: auto;
-      min-height: var(--control-height);
-      border-radius: 0;
-      white-space: normal;
-
-      /* The script names the group corners, because CSS cannot tell where the rows break. */
-      &[data-corners~="start-start"] {
-        border-start-start-radius: var(--control-radius);
-      }
-
-      &[data-corners~="start-end"] {
-        border-start-end-radius: var(--control-radius);
-      }
-
-      &[data-corners~="end-start"] {
-        border-end-start-radius: var(--control-radius);
-      }
-
-      &[data-corners~="end-end"] {
-        border-end-end-radius: var(--control-radius);
-      }
-    }
-  }
-
-  /* Only while the script reads the width each label needs. */
-  &[data-measure] > .idsSegmented-item {
-    width: max-content;
-    min-width: 0;
+  &:where(:not(:has(> .idsSegmented-item:enabled))) {
+    background: var(--ids-surface-disabled);
   }
 }
 
@@ -98,12 +47,12 @@
   top: 0;
   left: 0;
   pointer-events: none;
-  background: var(--surface-selected);
-  box-shadow: inset 0 0 0 1px var(--border-accent);
+  background: var(--ids-surface-selected);
+  box-shadow: inset 0 0 0 1px var(--ids-border-accent);
 
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    transition: transform var(--_segmented-duration) var(--motion-easing),
-      width var(--_segmented-duration) var(--motion-easing);
+    transition: transform var(--_ids-segmented-duration) var(--ids-motion-easing),
+      width var(--_ids-segmented-duration) var(--ids-motion-easing);
   }
 }
 
@@ -112,27 +61,27 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-02);
+  gap: var(--ids-space-02);
   box-sizing: border-box;
   /* Wider than its column only when the label does not fit, which starts the wrapped layout. */
   min-width: max-content;
-  height: var(--control-height);
+  height: var(--_ids-control-height);
   margin: -1px;
-  padding: 0 var(--control-padding-inline);
+  padding: 0 var(--_ids-control-padding-inline);
   border: 1px solid transparent;
   border-radius: 0;
   background-color: transparent;
   /* Hover and pressed fills stay inside the shared lines. */
   background-clip: padding-box;
-  color: var(--text-secondary);
+  color: var(--ids-text-secondary);
   font: inherit;
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-control);
-  font-weight: var(--font-weight-medium);
+  font-size: var(--ids-font-size-body);
+  line-height: var(--ids-line-height-control);
+  font-weight: var(--ids-font-weight-medium);
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--_segmented-duration) var(--motion-easing),
-    color var(--_segmented-duration) var(--motion-easing);
+  transition: background-color var(--_ids-segmented-duration) var(--ids-motion-easing),
+    color var(--_ids-segmented-duration) var(--ids-motion-easing);
 
   /* The neutral lines lie below the sliding indicator, which lies below the labels. */
   &::before {
@@ -140,30 +89,30 @@
     position: absolute;
     inset: -1px;
     z-index: -1;
-    border: 1px solid var(--border);
+    border: 1px solid var(--ids-border);
     border-radius: inherit;
     pointer-events: none;
   }
 
-  &:first-of-type {
-    border-start-start-radius: var(--control-radius);
-    border-end-start-radius: var(--control-radius);
+  &:where(:first-of-type) {
+    border-start-start-radius: var(--ids-control-radius);
+    border-end-start-radius: var(--ids-control-radius);
   }
 
-  &:last-of-type {
-    border-start-end-radius: var(--control-radius);
-    border-end-end-radius: var(--control-radius);
+  &:where(:last-of-type) {
+    border-start-end-radius: var(--ids-control-radius);
+    border-end-end-radius: var(--ids-control-radius);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    &:hover:not(:disabled) {
-      background-color: var(--control-bg-hover);
-      color: var(--text);
+    &:where(:hover:not(:disabled)) {
+      background-color: var(--ids-control-bg-hover);
+      color: var(--ids-text);
     }
   }
 
-  &:active:not(:disabled) {
-    background-color: var(--control-bg-pressed);
+  &:where(:active:not(:disabled)) {
+    background-color: var(--ids-control-bg-pressed);
   }
 
   /*
@@ -173,15 +122,15 @@
    * selected neighbour.
    */
   &[aria-pressed="true"] {
-    background-color: var(--surface-selected);
-    border-color: var(--border-accent);
-    color: var(--text-accent);
+    background-color: var(--ids-surface-selected);
+    border-color: var(--ids-border-accent);
+    color: var(--ids-text-accent);
     transition-property: color;
 
     @media (hover: hover) and (pointer: fine) {
-      &:hover:not(:disabled) {
-        background-color: var(--surface-selected);
-        color: var(--text-accent);
+      &:where(:hover:not(:disabled)) {
+        background-color: var(--ids-surface-selected);
+        color: var(--ids-text-accent);
       }
     }
   }
@@ -189,8 +138,8 @@
   &:focus-visible {
     z-index: 1;
     outline: none;
-    border-color: var(--focus);
-    box-shadow: inset 0 0 0 1px var(--focus), inset 0 0 0 2px var(--canvas);
+    border-color: var(--ids-focus);
+    box-shadow: inset 0 0 0 calc(var(--_ids-focus-width) / 2) var(--ids-focus), inset 0 0 0 var(--_ids-focus-width) var(--ids-canvas);
 
     /* A raised item paints its neutral line over its own border instead of below it. */
     &::before {
@@ -198,18 +147,18 @@
     }
 
     @media (forced-colors: active) {
-      outline: 2px solid Highlight;
+      outline: var(--_ids-focus-width) solid Highlight;
       outline-offset: -2px;
     }
   }
 
   &:disabled {
     background-color: transparent;
-    color: var(--text-disabled);
-    cursor: not-allowed;
+    color: var(--ids-text-disabled);
+    cursor: var(--_ids-disabled-cursor);
 
-    &[aria-pressed="true"] {
-      background-color: var(--surface-selected);
+    &:where([aria-pressed="true"]) {
+      background-color: var(--ids-surface-selected);
       border-color: currentColor;
     }
   }
@@ -222,8 +171,7 @@
    * focused item that is not selected keeps the inset Highlight ring on the canvas.
    */
   @media (forced-colors: active) {
-    &[aria-pressed="true"]:not(:disabled),
-    &[aria-pressed="true"]:not(:disabled):is(:hover, :active) {
+    &[aria-pressed="true"]:where(:not(:disabled)) {
       forced-color-adjust: none;
       background-color: Highlight;
       border-color: Highlight;
@@ -231,21 +179,21 @@
       box-shadow: none;
     }
 
-    &[aria-pressed="true"]:focus-visible {
+    &[aria-pressed="true"]:where(:focus-visible) {
       outline-color: HighlightText;
       outline-offset: -4px;
     }
 
     /* Every disabled item has a 1px GrayText edge here, so the selected one takes a wider edge. */
-    &[aria-pressed="true"]:disabled {
+    &[aria-pressed="true"]:where(:disabled) {
       outline: 2px solid GrayText;
       outline-offset: -2px;
     }
   }
 
-  & .idsIcon-root {
-    width: var(--segmented-icon-size);
-    height: var(--segmented-icon-size);
+  :where(&) .idsIcon-root {
+    width: var(--_ids-segmented-icon-size);
+    height: var(--_ids-segmented-icon-size);
   }
 
   @media (prefers-reduced-motion: reduce), (forced-colors: active) {
@@ -255,27 +203,69 @@
 
 /* While sliding, only the indicator paints the selection. Focus stays on the button. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  .idsSegmented-indicator:not([hidden]) ~ .idsSegmented-item {
+  :where(.idsSegmented-indicator:not([hidden])) ~ .idsSegmented-item {
     transition-property: color;
 
     &[aria-pressed="true"] {
       background-color: transparent;
 
-      &:not(:focus-visible) {
+      &:where(:not(:focus-visible)) {
         border-color: transparent;
       }
     }
   }
 }
 
-.idsSegmented-sm {
-  --segmented-icon-size: 14px;
-}
+.idsSegmented-root {
+  /*
+   * Set when the widest option times their number does not fit. The columns are calculated from
+   * the labels. The empty first row keeps the width the equal columns ask for, so the group
+   * takes the same space either way and returns to one row once that width is available. The gap
+   * after it takes the place of the top padding, where the first options draw their edges.
+   */
+  &:where([data-wrap="true"]) {
+    grid-auto-flow: row;
+    row-gap: 1px;
+    height: auto;
+    min-height: var(--_ids-control-height);
+    padding-block-start: 0;
 
-.idsSegmented-md {
-  --segmented-icon-size: 16px;
-}
+    &::before {
+      content: "";
+      grid-column: 1 / -1;
+      width: var(--_ids-segmented-full);
+      max-width: 100%;
+    }
 
-.idsSegmented-lg {
-  --segmented-icon-size: 18px;
+    :where(&) > .idsSegmented-item {
+      min-width: 0;
+      height: auto;
+      min-height: var(--_ids-control-height);
+      border-radius: 0;
+      white-space: normal;
+
+      /* The script names the group corners, because CSS cannot tell where the rows break. */
+      &:where([data-corners~="start-start"]) {
+        border-start-start-radius: var(--ids-control-radius);
+      }
+
+      &:where([data-corners~="start-end"]) {
+        border-start-end-radius: var(--ids-control-radius);
+      }
+
+      &:where([data-corners~="end-start"]) {
+        border-end-start-radius: var(--ids-control-radius);
+      }
+
+      &:where([data-corners~="end-end"]) {
+        border-end-end-radius: var(--ids-control-radius);
+      }
+    }
+  }
+
+  /* Only while the script reads the width each label needs. */
+  :where(&[data-measure="true"]) > .idsSegmented-item {
+    width: max-content;
+    min-width: 0;
+  }
 }

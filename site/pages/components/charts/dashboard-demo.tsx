@@ -3,6 +3,7 @@ import {
   Alert, AlertDescription, AlertTitle, BarChart, ChartMarker, LineChart, ProportionBar, Select, Sparkline,
   Table, TableBody, TableCell, TableContainer, TableHeader, TableHeaderCell, TableRow,
 } from "@idenflu/idf-ui-react";
+import { ChartBarIcon, ChartLineIcon } from "@idenflu/idf-ui-react/icons";
 import { channels, compare, count, countOrNone, monthOptions, monthReport, type MonthReport, type WeekRow } from "./chart-data";
 import { ChartPanel, WeekTable, useChosenWeek } from "./chart-panel";
 
@@ -54,7 +55,7 @@ function WeeklyPanel({ report, hintId }: { report: MonthReport; hintId: string }
     <ChartPanel
       title={title}
       meta={`${report.month.label} · 건`}
-      icon="chart-bar"
+      icon={<ChartBarIcon size={16} />}
       chart={
         <BarChart
           {...weekLabels}
@@ -94,7 +95,7 @@ function ChannelPanel({ report, emphasized, hintId }: { report: MonthReport; emp
     <ChartPanel
       title={title}
       meta={`${report.month.short}까지 최근 8주 · 건`}
-      icon="chart-line"
+      icon={<ChartLineIcon size={16} />}
       chart={
         <LineChart
           {...weekLabels}

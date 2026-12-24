@@ -1,7 +1,8 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import { PopupPlacementDemos } from "../../../convenience-api-demos";
 import * as React from "react";
-import { Button, Checkbox, Icon, Popover } from "@idenflu/idf-ui-react";
+import { Button, Checkbox, Popover } from "@idenflu/idf-ui-react";
+import { SettingsIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { APIReference, KeyboardReference } from "./api-reference";
 
@@ -20,7 +21,7 @@ export function PopoverDemos() {
           <Popover
             trigger={
               <Button variant="outline">
-                <Icon name="settings" />
+                <SettingsIcon />
                 표시 설정
               </Button>
             }
@@ -89,7 +90,8 @@ export function PopoverDemos() {
 }
 
 const usage = `import { useState } from 'react';
-import { Box, Button, Checkbox, Icon, Popover } from '@idenflu/idf-ui-react';
+import { Box, Button, Checkbox, Popover } from '@idenflu/idf-ui-react';
+import { SettingsIcon } from '@idenflu/idf-ui-react/icons';
 import '@idenflu/idf-ui-react/styles.css';
 
 export function DisplaySettingsExample() {
@@ -109,7 +111,7 @@ export function DisplaySettingsExample() {
       <Popover
         trigger={
           <Button variant="outline">
-            <Icon name="settings" />
+            <SettingsIcon />
             표시 설정
           </Button>
         }

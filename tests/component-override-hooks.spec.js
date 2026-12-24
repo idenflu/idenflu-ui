@@ -7,9 +7,9 @@ const { React, C, h, renderToStaticMarkup } = require('./fixtures/package-style-
 const appCSS = `
   *, *::before, *::after { transition: none !important; }
   .statusArea {
-    --badge-bg: #fff7d6; --badge-text: #3b0764; --badge-fill-bg: #6d28d9;
-    --chip-background: #fdf2f8; --chip-border: #db2777; --chip-text: #3b0764;
-    --chip-pressed-background: #0f766e; --chip-padding-inline: 14px; --chip-font-size: 16px;
+    --ids-badge-bg: #fff7d6; --ids-badge-text: #3b0764; --ids-badge-fill-bg: #6d28d9;
+    --ids-chip-background: #fdf2f8; --ids-chip-border: #db2777; --ids-chip-text: #3b0764;
+    --ids-chip-pressed-background: #0f766e; --ids-chip-padding-inline: 14px; --ids-chip-font-size: 16px;
   }
 `;
 const sample = renderToStaticMarkup(h(React.Fragment, null,

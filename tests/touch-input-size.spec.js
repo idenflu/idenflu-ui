@@ -39,11 +39,11 @@ test('text fields use at least 16px on touch screens and the body size elsewhere
   for (const [name, size] of Object.entries(measured)) expect(size, name).toBe(touch ? 16 : 14);
 
   // A larger body size from the app wins on touch screens too.
-  await page.addStyleTag({ content:':root { --font-size-body: 18px; }' });
+  await page.addStyleTag({ content:':root { --ids-font-size-body: 18px; }' });
   for (const [name, size] of Object.entries(await sizes(page))) expect(size, name).toBe(18);
 
   if (touch) {
-    await page.addStyleTag({ content:':root { --font-size-body: 14px; }' });
+    await page.addStyleTag({ content:':root { --ids-font-size-body: 14px; }' });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(overflow, 'larger text does not widen the page').toBeLessThanOrEqual(0);
   }

@@ -1,8 +1,9 @@
 import * as React from "react";
 import {
-  Box, Button, Caption, FilterBar, Icon, Select, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow,
+  Box, Button, Caption, FilterBar, Select, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow,
   Tabs, TextField, type FilterBarFilter,
 } from "@idenflu/idf-ui-react";
+import { RotateIcon, SearchIcon } from "@idenflu/idf-ui-react/icons";
 
 type WorkRequest = { id: string; title: string; team: string; requester: string; date: string; status: string };
 type Criteria = { keyword: string; team: string };
@@ -37,7 +38,7 @@ const filtersOf = ({ keyword, team }: Criteria): FilterBarFilter[] => [
 
 function RequestTable({ status, rows }: { status: string; rows: WorkRequest[] }) {
   if (!rows.length) {
-    return <p style={{ margin: 0, paddingBlock: "var(--space-08)", textAlign: "center", color: "var(--text-secondary)" }}>
+    return <p style={{ margin: 0, paddingBlock: "var(--ids-space-08)", textAlign: "center", color: "var(--ids-text-secondary)" }}>
       {status === "전체" ? "조건에 맞는 요청이 없습니다." : `조건에 맞는 ${status} 요청이 없습니다.`}
     </p>;
   }
@@ -92,7 +93,7 @@ export function RequestTabsDemo() {
   };
 
   return (
-    <Box display="grid" gap="var(--space-05)" minWidth={0} color="var(--text)">
+    <Box display="grid" gap="var(--ids-space-05)" minWidth={0} color="var(--ids-text)">
       <FilterBar
         label="작업 요청 조회"
         onSubmit={() => setApplied({ ...draft, keyword: draft.keyword.trim() })}
@@ -100,8 +101,8 @@ export function RequestTabsDemo() {
         filtersLabel="적용한 조건"
         onFilterRemove={removeFilter}
         actions={<>
-          <Button variant="outline" onClick={reset}><Icon name="rotate" />초기화</Button>
-          <Button type="submit"><Icon name="search" />조회</Button>
+          <Button variant="outline" onClick={reset}><RotateIcon />초기화</Button>
+          <Button type="submit"><SearchIcon />조회</Button>
         </>}
       >
         <TextField ref={keywordInput} label="검색어" type="search" autoComplete="off" placeholder="번호, 요청 내용, 요청자"

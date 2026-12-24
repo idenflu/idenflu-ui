@@ -1,5 +1,6 @@
 import { Section } from "../../../components/Section";
 import { focusProps, ReferenceTable } from "../field-api-table";
+import { ClassNamesTable, StateTable } from "../style-target-tables";
 
 export function APIReference() {
   return (
@@ -7,7 +8,7 @@ export function APIReference() {
       id="tabs-api"
       numbered={false}
       title="Tabs API"
-      description={"각 탭의 값과 패널 내용을 items에 전달합니다. 닫을 수 있는 탭을 제거할 때는 호출부에서 목록을 갱신합니다. 가로 탭이 넘치면 양 끝에 이동 버튼을, 맨 끝에 전체 탭 버튼을 기본으로 표시합니다. 버튼은 탭 목록 밖의 형제 요소(.idsTabs-scroll, .idsTabs-allTabs)이며, 탭 목록은 버튼 폭만큼 양 끝에 여백을 둡니다. 터치 화면에서는 이동 버튼 대신 음영을 표시합니다. 세로 탭이나 모든 탭이 보일 때는 표시하지 않고 공간도 차지하지 않습니다. 목록에서 고른 탭은 onValueChange로 전달하며 value 제어 규칙은 탭 클릭과 같습니다."}
+      description={"각 탭의 값과 패널 내용을 items에 전달합니다. 닫을 수 있는 탭을 제거할 때는 호출부에서 목록을 갱신합니다. 가로 탭이 넘치면 양 끝에 이동 버튼을, 맨 끝에 전체 탭 버튼을 기본으로 표시합니다. 두 버튼은 showScrollButtons와 showAllTabsButton으로 각각 숨길 수 있습니다. 탭 목록은 표시한 버튼의 폭만큼 양 끝에 여백을 둡니다. 터치 화면에서는 이동 버튼 대신 음영을 표시합니다. 세로 탭이나 모든 탭이 보일 때는 표시하지 않고 공간도 차지하지 않습니다. 목록에서 고른 탭은 onValueChange로 전달하며 value 제어 규칙은 탭 클릭과 같습니다."}
     >
       <ReferenceTable
         label="Tabs 속성"
@@ -21,8 +22,11 @@ export function APIReference() {
           ["onClose", "undefined", "닫기 버튼이나 Delete 키를 누르면 대상 탭의 value를 전달합니다. 닫기를 확정하면 items에서 탭을 제거하세요. 선택한 탭을 닫고 특정 탭으로 이동하려면 value도 함께 갱신하세요. 유효한 선택이 없으면 첫 번째 활성 탭을 표시합니다."],
           ["orientation", "horizontal", "탭 목록의 방향을 정합니다. 가로 탭은 왼쪽·오른쪽, 세로 탭은 위·아래 방향키로 이동합니다."],
           ["size", "md", "탭 버튼의 높이를 sm·md·lg로 정합니다."],
+          ["showScrollButtons", "true", "가로 탭이 넘칠 때 이전·다음 이동 버튼을 표시합니다. false이면 버튼과 그 여백을 없앱니다. 방향키와 밀어서 이동하는 동작은 유지합니다. 터치 화면에서는 true여도 버튼 대신 음영을 표시합니다."],
+          ["showAllTabsButton", "true", "가로 탭이 넘칠 때 전체 탭 버튼을 표시합니다. false이면 버튼과 그 여백을 없앱니다."],
           ["ref", "undefined", "탭 목록과 패널을 감싼 루트 div를 가리킵니다."],
           ["className", "undefined", "루트에 추가할 클래스입니다."],
+          ["classNames", "undefined", "탭 목록, 탭, 패널, 닫기 버튼과 이동 버튼에 클래스를 추가합니다. 키마다 붙는 요소는 아래 표에서 확인하세요."],
           ["id", "undefined", "루트 div의 id입니다. data-*도 루트에 전달합니다. 탭과 패널의 id는 따로 만듭니다."],
           ...focusProps,
         ]}
@@ -36,6 +40,29 @@ export function APIReference() {
           ["disabled", "false", "탭을 비활성화하고 키보드 탐색에서 건너뜁니다."],
           ["closable", "false", "Tabs의 onClose와 함께 사용해 탭 닫기 버튼과 Delete 키를 활성화합니다."],
           ["closeLabel", "탭 레이블 + 탭 닫기 또는 탭 닫기", "닫기 버튼의 접근 가능한 이름을 지정합니다."],
+        ]}
+      />
+      <ClassNamesTable
+        label="Tabs classNames"
+        rows={[
+          ["list", "탭 버튼을 담은 목록입니다. 탭이 넘치면 이 영역이 스크롤됩니다.", "1개"],
+          ["tab", "탭 버튼입니다.", "탭마다 1개"],
+          ["panel", "탭의 내용입니다. 숨긴 패널에도 붙습니다.", "탭마다 1개"],
+          ["closeButton", "탭의 닫기 버튼입니다.", "onClose가 있을 때 closable 탭마다 1개"],
+          ["scrollButton", "이전·다음 이동 버튼입니다.", "이동 버튼을 표시할 때 2개"],
+        ]}
+      />
+      <StateTable
+        label="Tabs 상태 속성"
+        rows={[
+          ["className", "data-orientation=\"horizontal\" 또는 \"vertical\"", "항상 탭 목록의 방향을 표시합니다.", "생략하지 않습니다."],
+          ["tab", "aria-selected=\"true\"", "선택한 탭", "선택하지 않은 탭은 \"false\"입니다."],
+          ["tab", "aria-keyshortcuts=\"Delete\"", "닫을 수 있는 탭", "속성이 없습니다."],
+          ["tab, closeButton", "disabled", "비활성 탭", "속성이 없습니다."],
+          ["panel", "hidden", "선택하지 않은 탭의 패널", "속성이 없습니다."],
+          ["closeButton", "data-selected=\"true\"", "선택한 탭의 닫기 버튼", "속성이 없습니다."],
+          ["closeButton", "data-tab-hover=\"true\"", "탭에 포인터를 올렸을 때", "속성이 없습니다."],
+          ["scrollButton", "aria-disabled=\"true\"", "그 방향에 더 볼 탭이 없을 때", "속성이 없습니다."],
         ]}
       />
     </Section>

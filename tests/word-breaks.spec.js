@@ -3,6 +3,7 @@ const { mountPackage } = require('./fixtures/mount-package.cjs');
 
 // Every text the package styles, at a width where a sentence takes several lines.
 const source = `
+  import { CheckIcon } from './dist/icons/index.js';
   const day = { id: 'a', name: t, state: '정상가동' };
   const cases = {
     Text: <ui.Text as="p">{t}</ui.Text>,
@@ -17,7 +18,7 @@ const source = `
     Checkbox: <ui.Checkbox label={t} description={t} />,
     CheckboxGroup: <ui.CheckboxGroup label={t} helperText={t} error={t}><ui.Checkbox label="가" /></ui.CheckboxGroup>,
     Card: <ui.Card><ui.CardLabel>{t}</ui.CardLabel><ui.CardTitle>{t}</ui.CardTitle><ui.CardDescription>{t}</ui.CardDescription><ui.CardFooter>{t}</ui.CardFooter></ui.Card>,
-    List: <ui.List><ui.ListItem>{t}</ui.ListItem><ui.ListItem><span>{t}</span><span>정상가동</span></ui.ListItem><ui.ListItem><ui.Icon name="check" /><span>{t}</span></ui.ListItem></ui.List>,
+    List: <ui.List><ui.ListItem>{t}</ui.ListItem><ui.ListItem><span>{t}</span><span>정상가동</span></ui.ListItem><ui.ListItem><CheckIcon /><span>{t}</span></ui.ListItem></ui.List>,
     SelectableList: <ui.SelectableList><ui.SelectableListItem><span>{t}</span><span>정상가동</span></ui.SelectableListItem></ui.SelectableList>,
     DescriptionList: <ui.DescriptionList><ui.DescriptionListItem label={t}>{t}</ui.DescriptionListItem></ui.DescriptionList>,
     'DescriptionList with labels on the left': <ui.DescriptionList labelPosition="left"><ui.DescriptionListItem label={t}>{t}</ui.DescriptionListItem></ui.DescriptionList>,

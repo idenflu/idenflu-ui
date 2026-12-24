@@ -1,18 +1,20 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {requirePackage} from '../scripts/runtime.mjs';
-const ts=requirePackage('typescript');
-
-const source=await readFile(new URL('../pages/foundations/icons/icon-catalog.ts',import.meta.url),'utf8');
-const javascript=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2020}}).outputText;
-const catalog=await import(`data:text/javascript;base64,${Buffer.from(javascript).toString('base64')}`);
-const {allIconsCategory,fallbackIconCategory,iconCategoryLabels,iconCategoriesOf,iconDescriptions,facilityLogisticsIconGroups,filterIcons,fillIconGroups,fillIconNames,supportsFill}=catalog;
+import {publicAliases, requirePackage, siteRoot} from '../scripts/runtime.mjs';
+const {build}=requirePackage('esbuild');
+const {iconNames,fillIconNames}=requirePackage('@idenflu/idf-ui-react/icons/names');
+const result=await build({
+  absWorkingDir:siteRoot,entryPoints:['pages/foundations/icons/icon-catalog.ts'],
+  alias:publicAliases,bundle:true,write:false,format:'esm',platform:'node',
+});
+const catalog=await import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].contents).toString('base64')}`);
+const {catalogItem,iconExample,allIconsCategory,fallbackIconCategory,iconCategoryLabels,iconCategoriesOf,iconDescriptions,facilityLogisticsIconGroups,filterIcons,fillIconGroups,supportsFill}=catalog;
 
 const sprite=await readFile(new URL('../../packages/react/assets/icons/icons.svg',import.meta.url),'utf8');
 const names=[...sprite.matchAll(/<symbol\b[^>]*?\sid="([a-z0-9-]+)"/g)].map(match=>match[1]).sort();
 const componentOf=name=>name.split('-').map(part=>part[0].toUpperCase()+part.slice(1)).join('')+'Icon';
-const items=names.map(name=>({name,component:componentOf(name)}));
+const items=names.map(catalogItem);
 const search=(query,category=allIconsCategory)=>filterIcons(items,category,query).map(item=>item.name);
 
 const added={
@@ -84,6 +86,7 @@ test('Korean words find equipment and logistics icons while English names and co
   assert.deepEqual(search('바코드','설비'),[]);
   assert.deepEqual(search('pin'),['pin','pin-off']);
   assert.deepEqual(search('CalendarClockIcon'),['calendar-clock']);
+  assert.deepEqual(search('BookmarkFillIcon'),['bookmark']);
   assert.deepEqual(search('forkliftICON'),['forklift']);
   assert.deepEqual(search('agv'),['agv']);
   assert.deepEqual(search('list-','데이터·화면'),['list-checks','list-expand','list-fold']);
@@ -92,11 +95,13 @@ test('Korean words find equipment and logistics icons while English names and co
 test('the Fill comparison lists exactly the Fill drawings and the generated FillIconName type',async()=>{
   const fillSprite=await readFile(new URL('../../packages/react/assets/icons/icons-fill.svg',import.meta.url),'utf8');
   const fillSymbols=[...fillSprite.matchAll(/<symbol\b[^>]*?\sid="([a-z0-9-]+)"/g)].map(match=>match[1]).sort();
-  const generated=await readFile(new URL('../../packages/react/src/icons/icon-names.ts',import.meta.url),'utf8');
+  const generated=await readFile(new URL('../../packages/react/src/icons/names.ts',import.meta.url),'utf8');
   const typed=generated.match(/export type FillIconName = ([^;]+);/)[1].split(' | ').map(value=>JSON.parse(value));
   assert.equal(fillIconNames.length,22);
   assert.equal(new Set(fillIconNames).size,22);
-  assert.deepEqual([...fillIconNames].sort(),fillSymbols);
+  assert.deepEqual(iconNames,names);
+  assert.deepEqual(fillIconNames,fillSymbols);
+  assert.deepEqual(fillIconGroups.flatMap(group=>group.names).sort(),fillIconNames);
   assert.deepEqual([...fillIconNames].sort(),typed);
   assert.deepEqual(fillIconGroups.map(group=>group.names.length),[4,1,5,5,4,3]);
   // Fill names are a subset of the outline catalog, which keeps its 205 names.
@@ -151,4 +156,19 @@ test('Korean search combines with categories and the Fill list, and clearing the
   assert.deepEqual(search('없는아이콘이름'),[]);
   assert.deepEqual(search('bookmark'),['bookmark']);
   assert.deepEqual(search('지게차'),['forklift']);
+});
+
+test('each catalog entry copies a standalone example for the chosen form and size',()=>{
+  const icons=requirePackage('@idenflu/idf-ui-react/icons');
+  for(const item of items) {
+    const name=componentOf(item.name);
+    for(const form of ['outline','fill']) {
+      const component=form==='fill' && supportsFill(item.name) ? name.replace(/Icon$/, 'FillIcon') : name;
+      assert.ok(icons[component],component);
+      const code=iconExample(item,20,form);
+      assert.ok(code.includes(`import { ${component} } from '@idenflu/idf-ui-react/icons';`));
+      assert.ok(code.includes(`return <${component} size={20} />;`));
+      assert.ok(!code.includes('/dynamic'));
+    }
+  }
 });

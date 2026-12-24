@@ -33,8 +33,8 @@ const skeletonClasses = cva("idsSkeleton-root", {
       circle: "idsSkeleton-circle",
     },
     animation: {
-      pulse: "idsSkeleton-pulse",
-      wave: "idsSkeleton-wave",
+      pulse: "idsSkeleton-motion-pulse",
+      wave: "idsSkeleton-motion-wave",
       false: null,
     },
   },

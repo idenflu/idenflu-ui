@@ -27,12 +27,12 @@ const token = (page, name) => page.evaluate(name => {
 }, name);
 async function looks(page) {
   const colors = {};
-  for (const name of ['--border', '--_field-border', '--primary', '--primary-lightest', '--primary-lighter']) colors[name] = await token(page, name);
+  for (const name of ['--ids-border', '--_ids-field-border', '--ids-primary', '--ids-primary-lightest', '--ids-primary-lighter']) colors[name] = await token(page, name);
   const line = color => [color, color];
   return {
-    rest:{line:line(colors['--border']), dot:colors['--_field-border'], fill:transparent},
-    hover:{line:line(colors['--border']), dot:colors['--primary'], fill:colors['--primary-lightest']},
-    drag:{line:line(colors['--primary']), dot:colors['--primary'], fill:colors['--primary-lighter']},
+    rest:{line:line(colors['--ids-border']), dot:colors['--_ids-field-border'], fill:transparent},
+    hover:{line:line(colors['--ids-border']), dot:colors['--ids-primary'], fill:colors['--ids-primary-lightest']},
+    drag:{line:line(colors['--ids-primary']), dot:colors['--ids-primary'], fill:colors['--ids-primary-lighter']},
   };
 }
 // Panel and content boxes, to show that a state change moves nothing.
@@ -120,7 +120,7 @@ test('hover, drag and keyboard focus look different and settle back without movi
   await page.keyboard.press('Shift+Tab');
   await expect(handle).toBeFocused();
   await expect(handle).toHaveCSS('outline-width','2px');
-  await expect(handle).toHaveCSS('outline-color', await token(page, '--focus'));
+  await expect(handle).toHaveCSS('outline-color', await token(page, '--ids-focus'));
   expect(await paint(handle)).toEqual(look.rest);
   expect(await geometry(page)).toEqual(before);
 });

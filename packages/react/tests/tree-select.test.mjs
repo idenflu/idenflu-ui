@@ -106,7 +106,7 @@ test('the closed field follows Select and names the selected path', async () => 
     assert.equal(button.querySelector('.idsTreeSelect-separator').getAttribute('aria-hidden'), 'true');
     assert.equal(button.querySelector('.idsTreeSelect-leaf').textContent, '운영팀', 'the leaf keeps its own element so it stays visible when the path is cut');
     assert.equal(button.getAttribute('aria-describedby'), f.node.querySelector('.idsField-helper').id);
-    const root = f.node.querySelector('.idsTreeSelect-root');
+    const root = f.node.querySelector('.idsSelect-root');
     assert.ok(root.classList.contains('idsSelect-root') && root.classList.contains('idsControl'), 'the field reuses the Select states');
     assert.equal(popup(f.node).getAttribute('role'), 'dialog');
     assert.equal(popup(f.node).getAttribute('aria-label'), '소속 부서');
@@ -382,7 +382,7 @@ test('read-only keeps and submits the value without opening; disabled does not s
     assert.equal(isOpen(f.node), false);
     assert.equal(trigger(f.node).getAttribute('aria-readonly'), 'true');
     assert.equal(trigger(f.node).hasAttribute('aria-required'), false);
-    assert.equal(f.node.querySelector('.idsTreeSelect-root').hasAttribute('data-readonly'), true);
+    assert.equal(f.node.querySelector('.idsSelect-root').hasAttribute('data-readonly'), true);
     assert.deepEqual(new FormData(form).getAll('department'), ['branch-ops']);
     assert.equal(form.checkValidity(), true);
 

@@ -43,7 +43,7 @@ test('overview explains principles and separates design defaults from live setti
   ]);
   await expect(principles.getByRole('listitem').first()).toContainText('필터 초기화');
   const basics = page.getByRole('region', {name:'기본값을 정한 이유', exact:true});
-  const primary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--primary').trim().toUpperCase());
+  const primary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ids-primary').trim().toUpperCase());
   const values = basics.locator('.overview-value strong');
   await expect(values).toHaveText([primary, '14px / 22px', '36px', '0px']);
   await page.evaluate(() => window.IdenfluPreferences.set({fontSize:18, lineHeight:28, controlHeight:44, radius:8}));
@@ -74,7 +74,7 @@ test('overview lists the framework packages and links React to the installation 
 test('navigation remembers collapsed groups and fills the selected link', { tag: ['@theme', '@mobile'] }, async ({ page, isMobile }) => {
   await page.goto('/index.html#/components/text-fields');
   if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
-  const foundations = page.locator('#site-nav .idsTree-summary').filter({hasText:/^Foundations$/});
+  const foundations = page.locator('#site-nav .docs-tree-summary').filter({hasText:/^Foundations$/});
   await foundations.click();
   await expect(foundations).toHaveAttribute('aria-expanded', 'true');
   const active = page.locator('#site-nav [aria-current="page"]');
@@ -82,7 +82,7 @@ test('navigation remembers collapsed groups and fills the selected link', { tag:
   // #58: the current document uses the Tree selected fill; expanded groups stay unfilled.
   const selected = await active.evaluate(element => {
     const probe = document.createElement('span');
-    probe.style.backgroundColor = 'var(--surface-selected)';
+    probe.style.backgroundColor = 'var(--ids-surface-selected)';
     element.append(probe);
     const value = getComputedStyle(probe).backgroundColor;
     probe.remove();
@@ -169,10 +169,10 @@ test('the menu names its component headings and folds them with the keyboard', {
 
 test('TOC and document pagination move focus and use the visible menu order', { tag: '@mobile' }, async ({ page, isMobile }) => {
   await page.goto('/index.html#/components/text-fields');
-  const components = page.locator('#site-nav .idsTree-summary').filter({hasText:/^Components$/}).locator('..');
+  const components = page.locator('#site-nav .docs-tree-summary').filter({hasText:/^Components$/}).locator('..');
   await expect(components).toHaveCount(1);
   // Opening Components shows every document under six headings that start open.
-  const headings = components.locator('.idsTree-children .idsTree-summary');
+  const headings = components.locator('.docs-tree-children .docs-tree-summary');
   await expect(headings).toHaveText(['입력', '동작', '데이터 표시', '피드백', '팝업', '이동과 배치']);
   const links = await components.locator('a').evaluateAll(items => items.map(item => item.getAttribute('href').slice(2)));
   expect(links).toEqual(componentRoutes);

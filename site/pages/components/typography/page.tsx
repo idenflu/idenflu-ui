@@ -78,7 +78,7 @@ export function TypographyPage() {
       <Section
         id="typography-sizes"
         title="크기와 토큰"
-        description="아래 크기는 기본 설정의 글자 크기와 행간입니다. 화면 조정이나 앱에서 --font-size-base와 --line-height-base를 바꾸면 함께 바뀝니다."
+        description="아래 크기는 기본 설정의 글자 크기와 행간입니다. 화면 조정이나 앱에서 --ids-font-size-base와 --ids-line-height-base를 바꾸면 함께 바뀝니다."
       >
         <Table scrollLabel="글자 크기와 토큰" style={{ minWidth: 560 }}>
           <TableHeader>

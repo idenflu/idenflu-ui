@@ -70,6 +70,7 @@ const combinations={
   ],
   Badge:[{count:'124',max:'99'},{count:'0',dot:true},{count:'3',dot:true}],
   Alert:[{icon:'custom'},{icon:'none'}],
+  IconButton:[{icon:'bell'},{icon:'trash',color:'danger'},{icon:'download',disabled:true}],
   Checkbox:[{selection:'indeterminate'}],
   DateRangePicker:[{rangeLayout:'stacked',variant:'fill'}],
   DataGrid:[{sortable:false},{pagination:false}],
@@ -154,7 +155,7 @@ test('copied playground code is a standalone module that typechecks against the 
   for(const {key,code} of cases) {
     assert.ok(isCopiedModule(code),key);
     const sources=[...code.matchAll(/^import .+ from '([^']+)';$/gm)].map(match=>match[1]);
-    assert.deepEqual(sources.filter(source=>!['react','@idenflu/idf-ui-react'].includes(source)),[],key);
+    assert.deepEqual(sources.filter(source=>!['react','@idenflu/idf-ui-react','@idenflu/idf-ui-react/icons'].includes(source)),[],key);
     assert.match(code,/^import '@idenflu\/idf-ui-react\/styles\.css';$/m,key);
     assert.doesNotMatch(code,/PropsPlayground|site-|\.\.\//,`${key} has no documentation module or class`);
   }
@@ -202,7 +203,7 @@ test('chart code writes only changed options and the data they read',()=>{
   assert.match(bar({stacked:true}),/key: "completed", label: "처리 완료" \},\n {10}\{ key: "open", label: "미처리", tone: "muted" \}/);
   assert.match(bar({referenceLine:true}),/referenceLine=\{\{ value: 50, label: "목표 50건" \}\}/);
   assert.match(bar({incomplete:true}),/incompleteKeys=\{\["11-4"\]\}/);
-  assert.match(bar({radius:'4px'}),/style=\{\{ "--chart-bar-radius": "4px" \} as CSSProperties\}/);
+  assert.match(bar({radius:'4px'}),/style=\{\{ "--ids-chart-bar-radius": "4px" \} as CSSProperties\}/);
   for(const {code,defaults} of [LineChart,Sparkline]) {
     assert.doesNotMatch(code(defaults),/curve/);
     for(const curve of ['smooth','step']) assert.match(code({...defaults,curve}),new RegExp(`^ {8}curve="${curve}"$`,'m'));

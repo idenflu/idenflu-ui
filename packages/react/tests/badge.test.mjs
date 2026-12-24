@@ -1,3 +1,5 @@
+import { assertIcon } from './assert-icon.mjs';
+import { Icon } from '../dist/icons/dynamic.js';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
@@ -10,7 +12,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
 const { renderToString } = await import('react-dom/server');
-const { Badge, BadgeAnchor, Icon, Table } = await import('../dist/index.js');
+const { Badge, BadgeAnchor, Table } = await import('../dist/index.js');
 const { act, createElement: h } = React;
 after(() => dom.window.close());
 
@@ -289,7 +291,7 @@ test('BadgeAnchor defaults each axis and updates opposing offsets when its badge
 
     await render(null);
     assert.equal(overlay(), null);
-    assert.ok(f.container.querySelector('.icon-bell'));
+    assertIcon(f.container.querySelector('svg'), 'bell');
   } finally {
     await f.dispose();
   }

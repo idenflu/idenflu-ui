@@ -54,9 +54,9 @@ test('typography roles follow the base size and ignore host element styles', { t
     caption: ['12px/18px 400', '14px/22px 400'], small: ['12px/18px 400', '14px/22px 400'],
   };
   const main = page.locator('main');
-  const font = await resolve(main, 'font-family', 'var(--font-family-body)');
-  const text = await resolve(main, 'color', 'var(--text)');
-  const secondary = await resolve(main, 'color', 'var(--text-secondary)');
+  const font = await resolve(main, 'font-family', 'var(--ids-font-family-body)');
+  const text = await resolve(main, 'color', 'var(--ids-text)');
+  const secondary = await resolve(main, 'color', 'var(--ids-text-secondary)');
   expect(font).toMatch(/Pretendard/);
   expect(text).not.toBe(secondary);
   for (const [id, [initial]] of Object.entries(expected)) {
@@ -70,8 +70,8 @@ test('typography roles follow the base size and ignore host element styles', { t
   await expect(page.locator('#em')).toHaveCSS('font-style', 'italic');
 
   await page.locator('html').evaluate(element => {
-    element.style.setProperty('--font-size-base', '16px');
-    element.style.setProperty('--line-height-base', '26px');
+    element.style.setProperty('--ids-font-size-base', '16px');
+    element.style.setProperty('--ids-line-height-base', '26px');
   });
   for (const [id, [, adjusted]] of Object.entries(expected)) expect(await type(page.locator(`#${id}`)), id).toBe(adjusted);
 
@@ -84,7 +84,7 @@ test('typography roles follow the base size and ignore host element styles', { t
 });
 
 test('typography colors follow the nearest theme and app classes still win', { tag: '@theme' }, async ({ page }, testInfo) => {
-  const colors = { default: '--text', secondary: '--text-secondary', accent: '--text-accent', danger: '--text-danger' };
+  const colors = { default: '--ids-text', secondary: '--ids-text-secondary', accent: '--ids-text-accent', danger: '--ids-text-danger' };
   const samples = () => Object.keys(colors).flatMap(color => [C.Heading, C.Text, C.Caption].map((Component, index) =>
     h(Component, { key: `${color}-${index}`, color, 'data-color': color }, color)));
   await mount(page, testInfo,
@@ -195,7 +195,7 @@ test('Dialog, Tabs and DataGrid leave the options of typography components in ch
       emptyMessage: h(C.Text, { id: 'grid-text', as: 'strong', color: 'danger' }, '권한이 없습니다.') }),
   );
   const color = token => resolve(page.locator('main'), 'color', `var(${token})`);
-  const [text, secondary, danger] = [await color('--text'), await color('--text-secondary'), await color('--text-danger')];
+  const [text, secondary, danger] = [await color('--ids-text'), await color('--ids-text-secondary'), await color('--ids-text-danger')];
   // The header still places its description; Text only keeps its own color.
   for (const [id, expected] of [['native', secondary], ['text', danger]]) {
     const description = page.locator(`#${id} .idsDialog-title + p`);

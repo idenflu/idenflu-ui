@@ -2,29 +2,51 @@
 
 `icons.svg`의 205개 심볼이 Outline 아이콘의 원본이고, 그중 22종의 Fill 도형은 `icons-fill.svg`에 있습니다. Foundations의 아이콘 목록에서 영문 이름과 개별 컴포넌트 이름을 검색할 수 있고, Fill 지원 22종과 검색·추가·삭제 같은 기본 아이콘, 설비·물류 아이콘은 ‘북마크’, ‘즐겨찾기’, ‘경고’, ‘지게차’ 같은 한글 이름과 동의어, 용도로도 찾을 수 있습니다. 한글 이름과 검색어는 [아이콘 목록 데이터](../../site/pages/foundations/icons/icon-catalog.ts)의 `iconDescriptions`에 있습니다.
 
+아이콘이 정해져 있으면 `@idenflu/idf-ui-react/icons`에서 필요한 SVG 컴포넌트를 가져옵니다. 채움형은 `BellFillIcon`처럼 이름 끝에 `FillIcon`을 붙입니다.
+
 ```tsx
-import { Icon } from '@idenflu/idf-ui-react';
-import { SearchIcon } from '@idenflu/idf-ui-react/icons';
+import { Button, IconButton } from '@idenflu/idf-ui-react';
+import { BellFillIcon, SearchIcon } from '@idenflu/idf-ui-react/icons';
 import '@idenflu/idf-ui-react/styles.css';
 
-<Icon name="search" />
-<Icon name="search" size={24} />
-<SearchIcon size={20} label="검색" />
+export function Toolbar() {
+  return <>
+    <Button><SearchIcon />검색</Button>
+    <IconButton label="알림"><BellFillIcon /></IconButton>
+    <SearchIcon size={20} label="검색" />
+  </>;
+}
 ```
 
-`Icon`과 개별 아이콘 컴포넌트의 기본 크기는 16px입니다. 숫자 `size`를 전달하면 가로와 세로에 픽셀 단위로 적용합니다. `Icon`은 현재 글자색으로 표시되며 접근성 트리에서 숨겨집니다. 의미를 전달하는 개별 아이콘에는 `label`을 지정하세요. 아이콘만 있는 버튼에는 버튼의 접근 가능한 이름을 지정하세요.
+개별 아이콘과 동적 `Icon`은 현재 글자색을 따릅니다. 기본 크기는 16px이며 상위 컴포넌트가 크기를 정할 수 있습니다. 숫자 `size`는 너비와 높이에 픽셀 단위로 적용합니다. 두 방식 모두 `ref`가 가리키는 요소는 `SVGSVGElement`입니다.
 
-기존 이름과 `-fill` 이름의 Filled 아이콘은 최종 목록에서 제거되었습니다. 예를 들어 `add`, `close`, `person`, `microsoft-excel`은 각각 `plus`, `x`, `user`, `excel`로 변경합니다. 선택·강조 상태의 채운 형태는 아래 [Outline과 Fill](#outline과-fill)의 `variant`를 사용합니다.
+아이콘만으로 의미를 전달하면 `label`을 지정합니다. 보조 기술이 이미지와 이름을 읽습니다. 문구 옆의 장식용 아이콘은 `label`을 생략하면 접근성 트리에서 숨겨집니다. 아이콘만 있는 버튼에는 버튼의 이름을 지정합니다.
 
-아이콘 원본을 수정한 후 패키지 디렉터리에서 `npm run generate:icons`를 실행하고 `npm run check:icons`로 생성 결과를 확인합니다. 생성된 컴포넌트와 마스크 CSS, 이름 타입과 배열은 직접 수정하지 않습니다. 형태 기준은 [아이콘 디자인 원칙](icon-design-principles.md)을 참고합니다.
+이전 이름 `add`, `close`, `person`, `microsoft-excel`은 각각 `plus`, `x`, `user`, `excel`로 변경합니다. 동적 아이콘의 채움형은 이름에 `-fill`을 붙이지 않고 [Outline과 Fill](#outline과-fill)의 `variant`로 지정합니다.
+
+아이콘 원본을 수정한 후 패키지 디렉터리에서 `npm run generate:icons`를 실행하고 `npm run check:icons`로 생성 결과를 확인합니다. 생성된 컴포넌트, 도형 데이터, 이름 타입과 배열은 직접 수정하지 않습니다. 형태 기준은 [아이콘 디자인 원칙](icon-design-principles.md)을 참고합니다.
 
 ## 아이콘 목록 사용
 
-아이콘 선택 화면처럼 앱에서 전체 목록이 필요하면 `iconNames`를, Fill을 지원하는 이름만 필요하면 `fillIconNames`를 가져옵니다. 두 배열은 영문 이름순이며 값을 `Icon`의 `name`에 그대로 전달할 수 있습니다.
+`@idenflu/idf-ui-react/icons/names`는 이름과 타입만 제공합니다. React, SVG 도형, CSS를 불러오지 않으므로 서버에서도 저장한 이름을 확인할 수 있습니다. 전체 이름은 `iconNames`와 `IconName`, Fill을 지원하는 이름은 `fillIconNames`와 `FillIconName`을 사용합니다. 두 배열은 영문 이름순이며 읽기 전용입니다.
+
+```ts
+import { iconNames, type IconName } from '@idenflu/idf-ui-react/icons/names';
+
+export const isIconName = (value: string): value is IconName =>
+  iconNames.some(name => name === value);
+
+export const unknownIcons = (saved: readonly string[]) =>
+  saved.filter(value => !isIconName(value));
+```
+
+서버나 사용자가 실행 중에 고른 아이콘을 표시할 때는 `@idenflu/idf-ui-react/icons/dynamic`의 `Icon`을 사용합니다. 이 경로는 모든 아이콘의 도형을 포함합니다. 다음 예제는 저장된 이름이 없거나 잘못되면 `folder`를 선택하고 검색 결과만 그립니다. 한글 이름과 검색어는 앱에서 별도로 정합니다.
 
 ```tsx
 import { useState } from 'react';
-import { Icon, IconButton, TextField, iconNames, type IconName } from '@idenflu/idf-ui-react';
+import { IconButton, TextField } from '@idenflu/idf-ui-react';
+import { Icon } from '@idenflu/idf-ui-react/icons/dynamic';
+import { iconNames, type IconName } from '@idenflu/idf-ui-react/icons/names';
 import '@idenflu/idf-ui-react/styles.css';
 
 export function IconPicker({ savedIcon }: { savedIcon?: string }) {
@@ -51,19 +73,14 @@ export function IconPicker({ savedIcon }: { savedIcon?: string }) {
 }
 ```
 
-- 서버나 저장소에서 받은 문자열은 `iconNames.find(name => name === value)`로 확인합니다. 지원하는 이름이면 `IconName`, 아니면 `undefined`를 반환합니다.
-- 배열은 읽기 전용입니다. 순서를 바꾸려면 `[...iconNames]`로 복사합니다.
-- 한글 이름, 분류와 검색어는 제공하지 않습니다. 필요하면 앱에서 이름별 문구를 정합니다.
-- 메뉴처럼 사용할 아이콘이 정해져 있으면 전체 목록 대신 필요한 이름만 `IconName[]`으로 둡니다.
-- Next.js App Router에서는 `'use client'`를 선언한 파일에서 배열을 사용합니다. 패키지 기본 경로가 클라이언트 경계이므로 서버 컴포넌트에서는 배열 값을 읽을 수 없습니다.
-
 ## Outline과 Fill
 
-기본 상태에는 Outline을, 선택하거나 강조할 때 같은 이름의 Fill을 사용합니다. `variant`를 생략하면 지금처럼 Outline으로 표시되므로 기존 코드는 바꿀 필요가 없습니다. 크기, 글자색 상속, 접근성 트리에서 숨기는 동작도 두 형태가 같습니다.
+기본 상태에는 Outline을, 선택하거나 강조할 때는 같은 이름의 Fill을 사용합니다. 동적 `Icon`은 `variant`를 생략하면 Outline으로 표시합니다. 두 형태의 크기, 색상, 접근성 동작은 같습니다.
 
 ```tsx
 import { useState } from 'react';
-import { Icon, IconButton } from '@idenflu/idf-ui-react';
+import { IconButton } from '@idenflu/idf-ui-react';
+import { BookmarkIcon, BookmarkFillIcon } from '@idenflu/idf-ui-react/icons';
 import '@idenflu/idf-ui-react/styles.css';
 
 export function BookmarkToggle() {
@@ -74,7 +91,7 @@ export function BookmarkToggle() {
       aria-pressed={bookmarked}
       onClick={() => setBookmarked(value => !value)}
     >
-      <Icon name="bookmark" variant={bookmarked ? 'fill' : 'outline'} />
+      {bookmarked ? <BookmarkFillIcon /> : <BookmarkIcon />}
     </IconButton>
   );
 }
@@ -100,16 +117,37 @@ Fill 도형은 다음 22종에서 제공하며 공개 타입 `FillIconName`과 �
 
 - JSX에 이름을 직접 쓰면 Fill이 없는 이름의 `variant="fill"`은 타입 오류입니다. 예를 들어 `<Icon name="search" variant="fill" />`은 컴파일되지 않습니다.
 - `IconName` 타입의 변수처럼 범위가 넓은 이름이나 JavaScript에서 Fill이 없는 이름에 `fill`을 전달하면 오류 없이 Outline으로 표시합니다. 항상 Fill로 표시해야 하는 값은 `FillIconName`으로 좁혀 사용하세요.
-- `IconProps`는 기존처럼 확장할 수 있는 interface입니다. `IconProps<'search'>`처럼 이름을 지정하면 그 이름에서 허용하는 `variant`만 받습니다.
-- Fill은 name 기반 `Icon`에서 제공합니다. `@idenflu/idf-ui-react/icons`의 개별 컴포넌트는 Outline만 제공합니다.
+- 목록에 없는 이름이나 빈 문자열은 TypeScript에서 허용하지 않습니다. 검증하지 않은 JavaScript 값이 들어오면 크기와 `label`을 유지한 빈 SVG를 렌더링합니다. 대체 아이콘은 앱에서 먼저 정합니다.
 
-Fill 도형의 원본은 `assets/icons/icons-fill.svg`입니다. 심볼 `id`는 Outline 이름과 같아야 하며, 생성기는 Outline에 없는 이름이나 허용하지 않는 요소·속성을 거부합니다. 생성 결과는 `FillIconName` 타입, `fillIconNames` 배열과 `.idsIcon-fill.icon-<이름>` 마스크 CSS입니다. Foundations 아이콘 목록의 형태 선택과 ‘Outline과 Fill 22종’ 섹션에서 16px·24px, 라이트·다크 테마의 두 형태를 비교할 수 있습니다.
+래퍼의 속성은 `IconProps<Name>`으로 확장합니다. 이름 타입만 필요할 때는 `import type`을 사용합니다. `IconProps<'search'>`는 `variant="outline"`만 허용합니다.
+
+```tsx
+import { useRef } from 'react';
+import { Icon } from '@idenflu/idf-ui-react/icons/dynamic';
+import type { IconProps, IconVariant } from '@idenflu/idf-ui-react/icons/dynamic';
+import type { IconName } from '@idenflu/idf-ui-react/icons/names';
+
+interface MenuIconProps<Name extends IconName> extends IconProps<Name> {
+  selected?: boolean;
+}
+
+export function MenuIcon<Name extends IconName>({ selected, ...props }: MenuIconProps<Name>) {
+  const ref = useRef<SVGSVGElement>(null);
+  return <Icon<Name> {...props} ref={ref} data-selected={selected} />;
+}
+
+export function ServerIcon({ name, variant }: { name: IconName; variant?: IconVariant }) {
+  return <MenuIcon name={name} variant={variant} />;
+}
+```
+
+Fill 도형의 원본은 `assets/icons/icons-fill.svg`입니다. 심볼 `id`는 Outline 이름과 같아야 하며, 생성기는 Outline에 없는 이름이나 허용하지 않는 요소·속성을 거부합니다. Foundations 아이콘 목록의 형태 선택과 ‘Outline과 Fill 22종’ 섹션에서 16px·24px, 라이트·다크 테마의 두 형태를 비교할 수 있습니다.
 
 알림 상태에는 기존 `bell` 외에 `bell-dot`, `bell-check`를 사용할 수 있습니다.
 
 ## 설비·물류 아이콘 추가
 
-컨베이어 관리와 점검 일정 화면에서 설비 유형과 현장 작업을 구분하는 32종을 제공합니다. 기존 이름과 공개 경로는 그대로 유지하며, 모두 `Icon`의 `name`과 `@idenflu/idf-ui-react/icons`의 개별 컴포넌트로 사용할 수 있습니다.
+컨베이어 관리와 점검 일정 화면에서 설비 유형과 현장 작업을 구분하는 32종을 제공합니다. 모두 `Icon`의 `name`과 `@idenflu/idf-ui-react/icons`의 개별 컴포넌트로 사용할 수 있습니다.
 
 | 분류 | 이름 |
 | --- | --- |
@@ -121,12 +159,17 @@ Fill 도형의 원본은 `assets/icons/icons-fill.svg`입니다. 심볼 `id`는 
 | 설비 관리 | `emergency-stop` 비상 정지, `preventive-maintenance` 예방 정비, `fault` 고장, `vibration` 진동, `pressure` 압력 |
 
 ```tsx
-import { Chip, Icon } from '@idenflu/idf-ui-react';
-import { ForkliftIcon } from '@idenflu/idf-ui-react/icons';
+import { Chip } from '@idenflu/idf-ui-react';
+import { ConveyorBeltIcon, FaultIcon, ForkliftIcon } from '@idenflu/idf-ui-react/icons';
+import '@idenflu/idf-ui-react/styles.css';
 
-<Icon name="conveyor-belt" />
-<ForkliftIcon size={24} label="지게차" />
-<Chip color="danger"><Icon name="fault" />고장</Chip>
+export function Equipment() {
+  return <>
+    <ConveyorBeltIcon label="벨트 컨베이어" />
+    <ForkliftIcon size={24} label="지게차" />
+    <Chip color="danger"><FaultIcon />고장</Chip>
+  </>;
+}
 ```
 
 - 기존 `conveyor`는 컨베이어 설비 전체를 나타냅니다. `conveyor-*`는 이송 방식과 배치를 구분하는 세부 유형이며, 벨트형은 이어진 벨트, 체인형은 끊긴 체인 선, 롤러형은 롤러 열로 구분합니다.

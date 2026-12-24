@@ -92,7 +92,7 @@ test('the readout follows area and root font overrides at a fixed 360px width', 
   await setFrameWidth(page, section.getByRole('separator', {name:'Grid 예제 너비'}), 360);
   await expectReadout(frame, own, 'xs');
   // An area override lowers sm to 20rem, which 360px reaches.
-  await section.evaluate((element) => element.style.setProperty('--grid-breakpoint-sm', '20rem'));
+  await section.evaluate((element) => element.style.setProperty('--ids-grid-breakpoint-sm', '20rem'));
   await expectReadout(frame, own, 'sm');
   await expect(frame).toContainText('루트 글꼴 16px');
   // Only the root font changes: 20rem becomes 400px and the same width falls back to xs.
@@ -103,11 +103,11 @@ test('the readout follows area and root font overrides at a fixed 360px width', 
   await page.evaluate(() => { document.documentElement.style.removeProperty('font-size'); });
   await expectReadout(frame, own, 'sm');
   // An app-wide override on the root applies the same way once the area override is gone.
-  await section.evaluate((element) => element.style.removeProperty('--grid-breakpoint-sm'));
+  await section.evaluate((element) => element.style.removeProperty('--ids-grid-breakpoint-sm'));
   await expectReadout(frame, own, 'xs');
-  await page.evaluate(() => document.documentElement.style.setProperty('--grid-breakpoint-sm', '20rem'));
+  await page.evaluate(() => document.documentElement.style.setProperty('--ids-grid-breakpoint-sm', '20rem'));
   await expectReadout(frame, own, 'sm');
-  await page.evaluate(() => document.documentElement.style.removeProperty('--grid-breakpoint-sm'));
+  await page.evaluate(() => document.documentElement.style.removeProperty('--ids-grid-breakpoint-sm'));
   await expectReadout(frame, own, 'xs');
 });
 

@@ -8,9 +8,9 @@ const weeks = [
   { id: "11-4", name: "4주", received: 58, completed: 52 },
 ];
 const area = {
-  "--chart-bar-emphasis": "#0d8a80",
-  "--chart-bar-radius": "4px",
-  "--chart-grid": "transparent",
+  "--ids-chart-bar-emphasis": "#0d8a80",
+  "--ids-chart-bar-radius": "4px",
+  "--ids-chart-grid": "transparent",
 } as CSSProperties;
 
 const code = `import type { CSSProperties } from 'react';
@@ -25,9 +25,9 @@ const weeks = [
 ];
 // 이 영역 안의 모든 차트에 적용합니다. 앱 전체에는 :root에 지정합니다.
 const area = {
-  "--chart-bar-emphasis": "#0d8a80",
-  "--chart-bar-radius": "4px",
-  "--chart-grid": "transparent",
+  "--ids-chart-bar-emphasis": "#0d8a80",
+  "--ids-chart-bar-radius": "4px",
+  "--ids-chart-grid": "transparent",
 } as CSSProperties;
 
 export function ChartStyleExample() {
@@ -51,7 +51,7 @@ export function ChartStyleExample() {
 
 function Weekly({ title, color }: { title: string; color?: string }) {
   return (
-    <Box display="grid" gap="var(--space-03)" minWidth={0}>
+    <Box display="grid" gap="var(--ids-space-03)" minWidth={0}>
       <Caption>{title}</Caption>
       <BarChart
         label={`주별 접수와 처리 완료 · ${title}`}
@@ -70,7 +70,7 @@ function Weekly({ title, color }: { title: string; color?: string }) {
 
 export function ChartStyleDemo() {
   return (
-    <Box display="grid" gap="var(--space-04)" minWidth={0}>
+    <Box display="grid" gap="var(--ids-space-04)" minWidth={0}>
       <Grid container columns={{ xs: 1, md: 3 }} gap="space-04">
         <Card data-chart-style="default"><Weekly title="패키지 기본값" /></Card>
         <Card data-chart-style="area" style={area}><Weekly title="영역 변수" /></Card>

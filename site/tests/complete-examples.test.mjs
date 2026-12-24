@@ -120,13 +120,12 @@ test('copied Avatar example renders the default circle shape',async()=>{
 
 test('copied Popover example shows the settings icon in its trigger and applies the choices',async()=>{
   const [source,code]=Object.entries(inlineExamples).find(([key])=>key.startsWith('pages/components/popover/'));
-  // The former copy left Icon out of both the import and the trigger.
-  assert.match(code,/^import \{[^}]*\bIcon\b[^}]*\} from '@idenflu\/idf-ui-react';$/m);
+  assert.match(code,/^import \{[^}]*\bSettingsIcon\b[^}]*\} from '@idenflu\/idf-ui-react\/icons';$/m);
   const f=await mount(source,(await compile(source,code)).DisplaySettingsExample);try {
     const trigger=button(f.container,'표시 설정');
     assert.ok(trigger);
     // The icon sits directly in the Button, so it follows the label color in every state.
-    assert.ok(trigger.querySelector(':scope > .idsIcon-root.icon-settings'));
+    assert.ok(trigger.querySelector(':scope > svg.idsIcon-root'));
     const status=f.container.querySelector('[role="status"]');
     assert.equal(status.textContent,'설명과 상태 표시 중');
     const description=[...f.container.querySelectorAll('input[type="checkbox"]')].find(input=>input.closest('label')?.textContent==='설명');

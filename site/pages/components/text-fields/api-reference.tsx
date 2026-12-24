@@ -87,13 +87,13 @@ export function APIReference() {
           label="TextField / TextArea 스타일 토큰"
           rows={[
             ...fieldStyleRows,
-            ["--control-radius / --focus", "공통 CSS 변수", "0 / 테마별 Blue", "Button·Select와 같은 모서리 반경과 키보드 포커스 링 색입니다."],
+            ["--ids-control-radius / --ids-focus", "공통 CSS 변수", "0 / 테마별 Blue", "Button·Select와 같은 모서리 반경과 키보드 포커스 링 색입니다."],
           ]}
         />
         <ul className="site-install-notes">
           <li>필드의 className은 라벨·입력·문구를 감싼 바깥 요소에 붙습니다. 앞뒤 내용이나 지우기·비밀번호 버튼이 있는 입력은 감싼 그룹이 테두리와 배경을 그립니다.</li>
-          <li>앱이 직접 만든 <code>--surface</code> 영역에 필드를 두면 그 영역에 <code>--field-border: var(--color-neutral-500)</code>을 지정합니다. 같은 영역의 secondary 외곽선 버튼도 맞추려면 <code>--button-border</code>에 같은 값을 지정합니다.</li>
-          <li><code>--field-border</code>, 버튼의 <code>--button-border</code>, 슬라이더의 <code>--control-border</code>는 서로 영향을 주지 않습니다.</li>
+          <li>앱이 직접 만든 <code>--ids-surface</code> 영역에 필드를 두면 그 영역에 <code>--ids-field-border: var(--ids-color-neutral-500)</code>을 지정합니다. 같은 영역의 secondary 외곽선 버튼도 맞추려면 <code>--ids-button-border</code>에 같은 값을 지정합니다.</li>
+          <li><code>--ids-field-border</code>, 버튼의 <code>--ids-button-border</code>, 슬라이더의 <code>--ids-control-border</code>는 서로 영향을 주지 않습니다.</li>
           <li>적용 순서와 영역별 예제는 <a href="#/customization?section=customization-precedence-title">Customization</a>에서 확인합니다.</li>
         </ul>
       </Section>

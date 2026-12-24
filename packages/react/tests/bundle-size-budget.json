@@ -2,10 +2,10 @@
   "samples": {
     "button": {
       "allowance": 300,
-      "gzip": 6910,
+      "gzip": 6987,
       "deferredGzip": 0,
       "modules": {
-        "@idenflu/idf-ui-react/dist/index.js": 25504,
+        "@idenflu/idf-ui-react/dist/index.js": 25632,
         "class-variance-authority": 644,
         "clsx": 362
       },
@@ -17,11 +17,11 @@
     },
     "form": {
       "allowance": 500,
-      "gzip": 21274,
+      "gzip": 20059,
       "deferredGzip": 0,
       "modules": {
-        "@idenflu/idf-ui-react/dist/chunk-*.js": 16643,
-        "@idenflu/idf-ui-react/dist/index.js": 60889,
+        "@idenflu/idf-ui-react/dist/chunk-*.js": 1529,
+        "@idenflu/idf-ui-react/dist/index.js": 60990,
         "class-variance-authority": 642,
         "clsx": 362
       },
@@ -38,11 +38,11 @@
     },
     "data-grid": {
       "allowance": 1000,
-      "gzip": 60670,
+      "gzip": 60769,
       "deferredGzip": 0,
       "modules": {
-        "@idenflu/idf-ui-react/dist/chunk-*.js": 16643,
-        "@idenflu/idf-ui-react/dist/index.js": 146411,
+        "@idenflu/idf-ui-react/dist/chunk-*.js": 2862,
+        "@idenflu/idf-ui-react/dist/index.js": 148449,
         "@tanstack/react-virtual": 1900,
         "@tanstack/virtual-core": 32811,
         "class-variance-authority": 642,
@@ -68,11 +68,12 @@
     },
     "code-block": {
       "allowance": 1000,
-      "gzip": 56213,
+      "gzip": 57162,
       "deferredGzip": 0,
       "modules": {
-        "@idenflu/idf-ui-react/dist/highlight-code.js": 142307,
-        "@idenflu/idf-ui-react/dist/index.js": 29364,
+        "@idenflu/idf-ui-react/dist/chunk-*.js": 991,
+        "@idenflu/idf-ui-react/dist/highlight-code.js": 142323,
+        "@idenflu/idf-ui-react/dist/index.js": 29130,
         "class-variance-authority": 642,
         "clsx": 362
       },
@@ -84,13 +85,59 @@
         "idsSpinner"
       ]
     },
+    "icon-static": {
+      "allowance": 0,
+      "gzip": 598,
+      "deferredGzip": 0,
+      "modules": {
+        "@idenflu/idf-ui-react/dist/chunk-*.js": 912
+      },
+      "classes": [
+        "idsIcon"
+      ]
+    },
+    "icon-names": {
+      "allowance": 0,
+      "gzip": 996,
+      "deferredGzip": 0,
+      "modules": {
+        "@idenflu/idf-ui-react/dist/icons/names.js": 2555
+      },
+      "classes": []
+    },
+    "icon-dynamic": {
+      "allowance": 0,
+      "gzip": 8669,
+      "deferredGzip": 0,
+      "modules": {
+        "@idenflu/idf-ui-react/dist/chunk-*.js": 773,
+        "@idenflu/idf-ui-react/dist/icons/dynamic.js": 33703
+      },
+      "classes": [
+        "idsIcon"
+      ]
+    },
+    "icon-picker": {
+      "allowance": 0,
+      "gzip": 9491,
+      "deferredGzip": 0,
+      "modules": {
+        "@idenflu/idf-ui-react/dist/chunk-*.js": 773,
+        "@idenflu/idf-ui-react/dist/icons/dynamic.js": 33703,
+        "@idenflu/idf-ui-react/dist/icons/names.js": 2555
+      },
+      "classes": [
+        "idsIcon"
+      ]
+    },
     "code-block-route": {
       "allowance": 1000,
-      "gzip": 56340,
-      "deferredGzip": 128,
+      "gzip": 57305,
+      "deferredGzip": 131,
       "modules": {
-        "@idenflu/idf-ui-react/dist/highlight-code.js": 142307,
-        "@idenflu/idf-ui-react/dist/index.js": 29364,
+        "@idenflu/idf-ui-react/dist/chunk-*.js": 991,
+        "@idenflu/idf-ui-react/dist/highlight-code.js": 142323,
+        "@idenflu/idf-ui-react/dist/index.js": 29130,
         "class-variance-authority": 642,
         "clsx": 362
       },
@@ -104,7 +151,7 @@
     },
     "styles": {
       "allowance": 1000,
-      "gzip": 40684,
+      "gzip": 31408,
       "deferredGzip": 0,
       "fonts": {
         "count": 1,

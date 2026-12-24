@@ -20,17 +20,6 @@ function parseSprite(text, label) {
   return { dom, symbols: [...rootElement.children] };
 }
 
-// A symbol becomes a standalone SVG for the CSS mask used by <Icon>.
-function maskUrl(dom, symbol) {
-  const svg = symbol.cloneNode(true);
-  svg.removeAttribute('id');
-  const wrapper = dom.window.document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  for (const attr of [...svg.attributes]) wrapper.setAttribute(attr.name, attr.value);
-  while (svg.firstChild) wrapper.appendChild(svg.firstChild);
-  wrapper.setAttributeNS('http://www.w3.org/2000/xmlns/', 'xmlns', 'http://www.w3.org/2000/svg');
-  return `url("data:image/svg+xml,${encodeURIComponent(wrapper.outerHTML).replaceAll('(', '%28').replaceAll(')', '%29').replaceAll("'", '%27')}")`;
-}
-
 // IDs an attribute points to through url(#id) or an internal href.
 function referencesOf(attr, value, label) {
   const refs = [...value.matchAll(/url\(\s*['"]?#([^\s)'";]+)['"]?\s*\)/g)].map(match => match[1]);
@@ -41,8 +30,8 @@ function referencesOf(attr, value, label) {
   return refs;
 }
 
-// Outline and Fill drawings may only use plain SVG shapes and internal references, so neither the
-// generated components nor the CSS masks can run scripts or load anything else. Returns the drawing IDs.
+// Outline and Fill drawings may only use plain SVG shapes and internal references, so an
+// icon cannot run scripts or load anything else.
 function validateDrawing(symbol, label) {
   const nodes = [...symbol.querySelectorAll('*')];
   const ids = nodes.filter(node => node.hasAttribute('id')).map(node => node.getAttribute('id'));
@@ -54,82 +43,79 @@ function validateDrawing(symbol, label) {
       for (const id of referencesOf(attr, value, label)) if (!ids.includes(id)) throw new Error(`Missing ID ${id} in ${label}`);
     }
   }
-  return ids;
 }
+
+// Marks where the renderer inserts the instance ID, so drawings with IDs can appear more than once.
+const idMark = '~';
+
+// A path with only a d attribute is its string; every other element is [tag, attributes, children].
+function shapeData(node, label) {
+  const attributes = [...node.attributes].map(({ name: attr, value }) => {
+    if (value.includes(idMark)) throw new Error(`Unsupported character ${idMark} in ${label}`);
+    let marked = value;
+    if (attr === 'id') marked = idMark + value;
+    else for (const id of new Set(referencesOf(attr, value, label))) marked = marked.split('#' + id).join('#' + idMark + id);
+    return [attrName(attr), marked];
+  });
+  const children = [...node.children].map(child => shapeData(child, label));
+  if (node.localName === 'path' && !children.length && attributes.length === 1 && attributes[0][0] === 'd') return attributes[0][1];
+  return [node.localName, Object.fromEntries(attributes), ...(children.length ? [children] : [])];
+}
+
+const rootAttributes = symbol => Object.fromEntries([...symbol.attributes].filter(attr => attr.name !== 'id').map(attr => [attrName(attr.name), attr.value]));
 
 export function generateIcons(text, fillText = '<svg xmlns="http://www.w3.org/2000/svg"/>') {
   const { dom, symbols } = parseSprite(text, 'icons.svg');
-  const files = new Map(), names = new Set(), exports = new Set(), masks = [];
-  // Fill drawings reuse an outline name and only replace the mask when <Icon variant="fill"> adds idsIcon-fill.
-  // Each Fill rule is written right after its outline rule; the shared prefix keeps the gzip size of styles.css down.
-  const fill = parseSprite(fillText, 'icons-fill.svg'), fillMasks = new Map();
-  for (const symbol of fill.symbols) {
+  const fill = parseSprite(fillText, 'icons-fill.svg');
+  const files = new Map(), names = new Set(), fillNames = new Set(), exports = new Set();
+  const shapes = new Map(), fillShapes = new Map();
+  let shared;
+  // `kind` tells the two sprites apart in error messages; a Fill drawing reuses its outline name.
+  const add = (symbol, { seen, target, kind, suffix }) => {
     const name = symbol.getAttribute('id');
-    if (symbol.localName !== 'symbol' || !symbolName.test(name || '') || fillMasks.has(name)) throw new Error(`Invalid or duplicate fill symbol: ${name}`);
-    validateDrawing(symbol, `${name} fill`);
-    fillMasks.set(name, `.idsIcon-fill.icon-${name} { --icon: ${maskUrl(fill.dom, symbol)}; }`);
-  }
-  fill.dom.window.close();
-  for (const symbol of symbols) {
-    const name = symbol.getAttribute('id');
-    if (symbol.localName !== 'symbol' || !symbolName.test(name || '') || names.has(name)) throw new Error(`Invalid or duplicate symbol: ${name}`);
-    names.add(name);
-    masks.push(`.icon-${name} { --icon: ${maskUrl(dom, symbol)}; }`);
-    if (fillMasks.has(name)) masks.push(fillMasks.get(name));
-    const component = componentName(name);
+    if (symbol.localName !== 'symbol' || !symbolName.test(name || '') || seen.has(name)) throw new Error(`Invalid or duplicate ${kind}symbol: ${name}`);
+    seen.add(name);
+    const label = kind ? `${name} fill` : name;
+    validateDrawing(symbol, label);
+    const component = componentName(name + suffix);
     if (exports.has(component)) throw new Error(`Component name collision: ${component}`);
     exports.add(component);
-    const ids = validateDrawing(symbol, name);
-    const attributes = (node, isSymbol = false) => [...node.attributes].filter(a => !(isSymbol && a.name === 'id')).map(({ name: attr, value }) => {
-      let expression = JSON.stringify(value);
-      if (attr === 'id') expression = `instanceId + '-' + ${expression}`;
-      else for (const id of new Set(referencesOf(attr, value, name))) expression += `.split(${JSON.stringify('#' + id)}).join('#' + instanceId + '-' + ${JSON.stringify(id)})`;
-      return `${attrName(attr)}={${expression}}`;
-    }).join(' ');
-    const render = node => {
-      const attrs = attributes(node), children = [...node.children].map(render).join('');
-      return `<${node.localName}${attrs ? ' ' + attrs : ''}${children ? `>${children}</${node.localName}>` : ' />'}`;
-    };
-    const attrs = attributes(symbol, true);
-    const children = [...symbol.children].map(render).join('');
-    const body = `${ids.length ? 'const instanceId = React.useId(); ' : ''}return <SvgIcon ${attrs} {...props} ref={ref}>${children}</SvgIcon>;`;
-    files.set(`${component}.tsx`, `${banner}import * as React from 'react';\nimport { SvgIcon, type SvgIconProps } from '../svg-icon';\nexport const ${component} = /*#__PURE__*/ React.forwardRef<SVGSVGElement, SvgIconProps>(function ${component}(props, ref) { ${body} });\n`);
-  }
+    const drawing = [...symbol.children].map(child => shapeData(child, label));
+    target.set(name, drawing);
+    files.set(`${component}.ts`, `${banner}import { createIcon } from '../svg-icon';\nexport const ${component} = /*#__PURE__*/ createIcon('${component}', ${JSON.stringify(drawing)});\n`);
+    // The renderer keeps one copy of the <svg> attributes, so every symbol has to use the same ones.
+    const attributes = JSON.stringify(rootAttributes(symbol));
+    shared ??= attributes;
+    if (attributes !== shared) throw new Error(`Symbol attributes differ from the other icons: ${label}`);
+  };
+  for (const symbol of symbols) add(symbol, { seen: names, target: shapes, kind: '', suffix: '' });
   if (!names.size) throw new Error('Sprite has no symbols');
-  for (const name of fillMasks.keys()) if (!names.has(name)) throw new Error(`Fill symbol without an outline icon: ${name}`);
-  const fillNames = new Set(fillMasks.keys());
+  for (const symbol of fill.symbols) add(symbol, { seen: fillNames, target: fillShapes, kind: 'fill ', suffix: '-fill' });
+  for (const name of fillNames) if (!names.has(name)) throw new Error(`Fill symbol without an outline icon: ${name}`);
+  dom.window.close();
+  fill.dom.window.close();
   const sorted = list => [...list].sort().map(name => JSON.stringify(name));
   const union = list => list.size ? sorted(list).join(' | ') : 'never';
+  const record = map => [...map.keys()].sort().map(name => `  ${JSON.stringify(name)}: ${JSON.stringify(map.get(name))},\n`).join('');
   files.set('index.ts', banner + [...exports].sort().map(name => `export { ${name} } from './${name}';`).join('\n') + '\n');
-  files.set('../icon-names.ts', banner + `export type IconName = ${union(names)};\n/** Icon names that also provide a Fill drawing for \`<Icon variant="fill">\`. */\nexport type FillIconName = ${union(fillNames)};
-/** Icon의 name에 사용할 수 있는 모든 이름입니다. 영문 이름순이며 아이콘 선택 화면처럼 목록이 필요할 때 사용합니다. */
+  files.set('attributes.ts', `${banner}/** Attributes every icon sets on its <svg>. */\nexport const iconAttributes = ${shared} as const;\n`);
+  // Published as /icons/names. It must stay free of imports so a list never pulls in drawings or React.
+  files.set('../names.ts', banner + `/** 패키지가 제공하는 모든 아이콘 이름입니다. */
+export type IconName = ${union(names)};
+/** Fill 도형도 제공하는 아이콘 이름입니다. */
+export type FillIconName = ${union(fillNames)};
+/** 모든 아이콘 이름입니다. 영문 이름순이며 저장된 이름을 확인하거나 아이콘 선택 화면처럼 목록이 필요할 때 사용합니다. */
 export const iconNames: readonly IconName[] = [${sorted(names).join(', ')}];
-/** Icon의 variant="fill"을 지원하는 이름입니다. iconNames의 일부이며 영문 이름순입니다. */
+/** Fill 도형도 제공하는 이름입니다. iconNames의 일부이며 영문 이름순입니다. */
 export const fillIconNames: readonly FillIconName[] = [${sorted(fillNames).join(', ')}];\n`);
-  // Forced colors would repaint the currentColor fill with the system background and hide the mask,
-  // so the icon opts out of forced colors. preserve-parent-color still takes the parent's forced text
-  // color, while none would keep the unforced theme color: a primary button's white label on the
-  // white system background. Browsers without preserve-parent-color keep the none declaration.
-  files.set('../../components/icon/icon.css', `/* Generated by npm run generate:icons. Do not edit. */
-.idsIcon-root {
-  display: inline-block;
-  flex: none;
-  width: 16px;
-  height: 16px;
-  background-color: currentColor;
-  -webkit-mask: var(--icon) no-repeat center / contain;
-  mask: var(--icon) no-repeat center / contain;
-  vertical-align: middle;
-  pointer-events: none;
+  files.set('../shapes.ts', banner + `import type { FillIconName, IconName } from './names';
+import type { IconShape } from './svg-icon';
 
-  @media (forced-colors: active) {
-    forced-color-adjust: none;
-    forced-color-adjust: preserve-parent-color;
-  }
-}
+export const iconShapes: Readonly<Record<IconName, readonly IconShape[]>> = {
+${record(shapes)}};
 
-` + masks.join('\n') + '\n');
-  dom.window.close();
+export const fillIconShapes: Readonly<Record<FillIconName, readonly IconShape[]>> = {
+${record(fillShapes)}};\n`);
   return files;
 }
 
@@ -152,7 +138,8 @@ async function main() {
     if (!check) await unlink(file);
   }
   if (check && stale.length) throw new Error(`Generated icons are stale: ${stale.join(', ')}`);
-  const fillCount = files.get('../../components/icon/icon.css').match(/^\.idsIcon-fill\./gm)?.length ?? 0;
-  console.log(`${check ? 'Checked' : 'Generated'} ${files.size - 3} icons and ${fillCount} fill drawings`);
+  const components = [...files.keys()].filter(name => name.endsWith('Icon.ts'));
+  const fillCount = components.filter(name => name.endsWith('FillIcon.ts')).length;
+  console.log(`${check ? 'Checked' : 'Generated'} ${components.length - fillCount} icons and ${fillCount} fill icons`);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await main();

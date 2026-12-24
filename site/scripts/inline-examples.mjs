@@ -5,7 +5,7 @@ import {packageRequire,siteRoot} from './runtime.mjs';
 const ts=packageRequire('typescript');
 // Generated output, tooling and tests are not documentation sources.
 const ignoredDirectories=new Set(['dist','scripts','tests','node_modules']);
-const publicImport=/\bfrom\s+['"]@idenflu\/idf-ui-react(?:\/icons)?['"]/;
+const publicImport=/\bfrom\s+['"]@idenflu\/idf-ui-react(?:\/icons(?:\/(?:dynamic|names))?)?['"]/;
 const exportDeclaration=/^export\s/m;
 // A copied module imports the public package and exports what the reader pastes into an app.
 export const isCopiedModule=code=>publicImport.test(code) && exportDeclaration.test(code);

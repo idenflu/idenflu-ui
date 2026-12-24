@@ -445,16 +445,16 @@ test('a series color reaches the bars, the legend and the lines as one variable'
   const view = await fixture(bar({ series: [{ key: 'received', label: '접수', color: 'teal' }] }));
   const colored = view.all('.idsBarChart-bar');
   assert.equal(colored.length, 5);
-  assert.ok(colored.every(node => node.style.getPropertyValue('--_chart-color') === 'teal'));
+  assert.ok(colored.every(node => node.style.getPropertyValue('--_ids-chart-color') === 'teal'));
   await view.render(line({ series: [{ key: 'received', label: '접수', color: 'teal', dash: 'dotted', marker: 'triangle' }] }));
   const group = view.container.querySelector('g[data-series]');
-  assert.deepEqual([group.style.getPropertyValue('--_chart-color'), group.dataset.dash, group.dataset.slot], ['teal', 'dotted', '4']);
+  assert.deepEqual([group.style.getPropertyValue('--_ids-chart-color'), group.dataset.dash, group.dataset.slot], ['teal', 'dotted', '4']);
   await view.dispose();
 });
 
 // #198: the order against variables and themes is measured in tests/chart.spec.js.
 test('colors of a chart become variables for both themes and leave out what is not given', async () => {
-  const given = node => Object.fromEntries([...node.style].filter(name => name.startsWith('--_chart-')).map(name => [name.slice(9), node.style.getPropertyValue(name)]));
+  const given = node => Object.fromEntries([...node.style].filter(name => name.startsWith('--_ids-chart-')).map(name => [name.slice('--_ids-chart-'.length), node.style.getPropertyValue(name)]));
   const share = props => h(ProportionBar, { label: '비중', items: [{ id: 'a', label: '가', value: 1 }], ...props });
   const view = await fixture(bar({ colors: ['teal', 'plum'], style: { opacity: '0.5' } }));
   for (const chart of [bar, line, share]) {
@@ -471,7 +471,7 @@ test('colors of a chart become variables for both themes and leave out what is n
   }
   await view.dispose();
   // The style sheet picks the theme, so the server sends both lists.
-  assert.match(renderToString(line({ colors: { light: ['teal'], dark: ['plum'] } })), /style="--_chart-light-1:teal;--_chart-dark-1:plum"/);
+  assert.match(renderToString(line({ colors: { light: ['teal'], dark: ['plum'] } })), /style="--_ids-chart-light-1:teal;--_ids-chart-dark-1:plum"/);
 });
 
 test('LineChart names the ends when there is room and moves the names above otherwise', async () => {
@@ -522,7 +522,7 @@ test('a legend goes where the app puts it and names every series once', async ()
   // The names of a bar carry the marks of its parts, also of one too small for a mark below.
   await view.render(share({ legend: 'bottom' }));
   assert.deepEqual(view.text('.idsChart-key'), ['메일', '전화', '팩스']);
-  assert.deepEqual(view.all('.idsChart-key svg').map(node => [node.dataset.slot, node.style.getPropertyValue('--_chart-color')]), [['1', ''], ['2', ''], ['3', 'teal']]);
+  assert.deepEqual(view.all('.idsChart-key svg').map(node => [node.dataset.slot, node.style.getPropertyValue('--_ids-chart-color')]), [['1', ''], ['2', ''], ['3', 'teal']]);
   assert.equal(view.container.querySelectorAll('[tabindex]').length, 0);
   // Room for a list beside the plot depends on the whole chart, which the place does not change.
   plotWidth = 340;
@@ -939,7 +939,7 @@ test('ChartMarker is decorative and accepts a color', async () => {
   const view = await fixture(h(ChartMarker, { marker: 'diamond', color: 'teal', className: 'own' }));
   const mark = view.container.querySelector('svg');
   assert.equal(mark.getAttribute('aria-hidden'), 'true');
-  assert.deepEqual([mark.dataset.slot, mark.style.getPropertyValue('--_chart-color')], ['3', 'teal']);
+  assert.deepEqual([mark.dataset.slot, mark.style.getPropertyValue('--_ids-chart-color')], ['3', 'teal']);
   assert.ok(mark.classList.contains('own'));
   await view.dispose();
 });

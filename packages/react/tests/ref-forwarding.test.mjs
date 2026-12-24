@@ -15,7 +15,7 @@ dom.window.HTMLDialogElement.prototype.close = function () { this.removeAttribut
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
-const UI = await import('../dist/index.js');
+const UI = { ...await import('../dist/index.js'), ...await import('../dist/icons/dynamic.js') };
 const { act, createElement: h } = React;
 after(() => dom.window.close());
 
@@ -66,7 +66,7 @@ const cases = [
   ['Link', { href: '#a', children: '정산 기준' }, 'a.idsLink-root', 'HTMLAnchorElement'],
   ['Link', { render: h('a', { href: '#a' }, '정산 기준') }, 'a.idsLink-root', 'HTMLAnchorElement'],
   ['Avatar', { children: 'AB' }, '.idsAvatar-root', 'HTMLSpanElement'],
-  ['Icon', { name: 'x' }, '.idsIcon-root', 'HTMLSpanElement'],
+  ['Icon', { name: 'x' }, '.idsIcon-root', 'SVGSVGElement'],
   ['Skeleton', {}, '.idsSkeleton-root', 'HTMLSpanElement'],
   ['Pagination', { page: 1, pageCount: 3, onPageChange: noop }, 'nav.idsPagination-root', 'HTMLElement'],
   ['Tooltip', { content: '도움말', children: button('도움') }, '.idsTooltip-root', 'HTMLSpanElement'],

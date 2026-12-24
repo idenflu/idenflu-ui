@@ -242,7 +242,7 @@ test('groups pass size, orientation, hideLabel and disabled to the fieldset and 
     const items = group.querySelector('.idsSelectionGroup-items');
     assert.equal(items.dataset.size, 'lg');
     // idsControl gives each item the click height of its own size.
-    assert.deepEqual([...group.querySelectorAll('.idsControl.idsSelection')].map(item => item.dataset.size), ['lg', 'sm']);
+    assert.deepEqual([...group.querySelectorAll('.idsControl.idsSelection-root')].map(item => item.dataset.size), ['lg', 'sm']);
 
     await f.render(h(RadioGroup, { label: '보기' }, h(Radio, { label: '목록', value: 'list' })));
     const plain = f.container.querySelector('fieldset');

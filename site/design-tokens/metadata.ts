@@ -5,7 +5,7 @@
  *
  * Only types are imported, so pages, other documents and Node tests can reuse it.
  */
-import type { TokenDescription } from "./model";
+import type { OverrideScope, TokenDescription, TokenTier } from "./model";
 
 type Option = { value: string; label: string; terms: string };
 type RoleOption = Option & { topic: string };
@@ -86,7 +86,7 @@ const surfaces: Record<string, Entry> = {
   "surface-selected-hover": ["선택 표면 호버", "선택된 행과 옵션에 포인터를 올렸을 때의 배경입니다. 위의 텍스트 대비를 유지합니다.", "selected hover 선택 호버"],
   "surface-readonly": ["읽기 전용 표면", "기본형 읽기 전용 필드의 배경입니다. 편집할 수 있는 필드보다 한 단계 가라앉습니다.", "readonly 읽기 전용"],
   "surface-disabled": ["비활성 표면", "비활성 컨트롤의 배경입니다.", "disabled 비활성"],
-  "surface-inverse": ["반전 표면", "툴팁처럼 주변과 반대 명도로 표시하는 표면입니다. 위에는 --text-on-color를 씁니다.", "inverse tooltip 반전 툴팁", ["Tooltip"]],
+  "surface-inverse": ["반전 표면", "툴팁처럼 주변과 반대 명도로 표시하는 표면입니다. 위에는 --ids-text-on-color를 씁니다.", "inverse tooltip 반전 툴팁", ["Tooltip"]],
   "overlay-backdrop": ["오버레이 배경", "모달 Dialog와 Drawer 뒤의 화면을 가리는 반투명 배경입니다.", "overlay backdrop scrim modal 딤 모달", ["Dialog", "Drawer"]],
 };
 const texts: Record<string, Entry> = {
@@ -173,8 +173,24 @@ const shadows: Record<string, Entry> = {
   "shadow-dialog": ["대화상자 그림자", "Dialog와 Drawer의 그림자입니다.", "dialog drawer modal 대화상자 모달", ["Dialog", "Drawer"]],
 };
 
+export const tokenTierLabels: Record<TokenTier, string> = {
+  primitive: "기본값 · 단계나 단위의 원래 값",
+  semantic: "의미 · 사용 목적에 따라 정한 값",
+};
+export const overrideScopeLabels: Record<OverrideScope, string> = {
+  root: "앱 전체(:root)",
+  area: "앱 전체와 일부 영역",
+};
+// Named by step or speed instead of by use. Type steps share their role with body and title sizes.
+const primitiveRoles = new Set(["palette", "space-unit", "space-scale", "font-weight", "duration", "easing"]);
+const typeStep = /^(?:font-size|line-height)-(?:base|sm|md|lg|xl|\dxl)$/;
+// Roles compute from the palette, and steps from the spacing and type inputs, on the root.
+const rootTopics = new Set(["space", "typography"]);
+
 const description = (key: string, topic: string, role: string, [label, text, terms = "", components]: Entry, exampleKey = topic): TokenDescription => ({
   key, label, description: text, topic, role,
+  tier: primitiveRoles.has(role) || typeStep.test(key) ? "primitive" : "semantic",
+  override: rootTopics.has(topic) || role === "palette" ? "root" : "area",
   terms: `${terms} ${groupTerms(topic, role)}`.trim(),
   examples: examples[exampleKey] ?? examples[topic] ?? [],
   ...(components ? { components } : {}),
@@ -184,7 +200,7 @@ const description = (key: string, topic: string, role: string, [label, text, ter
 export function describeToken(key: string): TokenDescription | null {
   let match: RegExpMatchArray | null;
   if (key === "color-white") return description(key, "color", "palette", ["흰색", "원시 팔레트의 흰색입니다. 화면에는 의미 색을 거쳐 씁니다.", "white 흰색 하양"]);
-  if (key === "color-ink") return description(key, "color", "palette", ["잉크", "본문 텍스트의 바탕이 되는 짙은 색입니다. 화면에는 --text를 거쳐 씁니다.", "ink black 검정 먹색"]);
+  if (key === "color-ink") return description(key, "color", "palette", ["잉크", "본문 텍스트의 바탕이 되는 짙은 색입니다. 화면에는 --ids-text를 거쳐 씁니다.", "ink black 검정 먹색"]);
   if ((match = key.match(/^color-(neutral|blue|red|green|amber|brand)-(\d+)$/))) {
     const hue = hues[match[1]];
     const text = match[1] === "brand"
@@ -208,12 +224,12 @@ export function describeToken(key: string): TokenDescription | null {
     const text = match[2] ? `${subject}의 ${stepText}` : baseText;
     return description(key, "color", role, [stepLabel ? `${group.label} ${stepLabel}` : role === "action" ? group.label : `${group.label} 색`, text, `${group.terms} ${stepTerms}`, group.components], role === "feedback" ? "feedback" : "color");
   }
-  if (key === "space-unit") return description(key, "space", "space-unit", ["간격 기준 단위", "모든 --space-* 단계가 곱하는 기준 길이입니다. 문서의 화면 조정에서 간격 비율을 바꾸면 이 값이 바뀝니다.", "unit base spacing scale"]);
+  if (key === "space-unit") return description(key, "space", "space-unit", ["간격 기준 단위", "모든 --ids-space-* 단계가 곱하는 기준 길이입니다. 문서의 화면 조정에서 간격 비율을 바꾸면 이 값이 바뀝니다.", "unit base spacing scale"]);
   if ((match = key.match(/^space-(\d{2})$/))) {
     const step = Number(match[1]);
     const components = step === 6 ? ["Grid", "Box"] : undefined;
     const extra = step === 6 ? " Grid의 기본 간격입니다." : "";
-    return description(key, "space", "space-scale", [`간격 ${step}단계`, `--space-unit의 ${step}배 간격입니다.${extra}`, `step ${step} gap`, components]);
+    return description(key, "space", "space-scale", [`간격 ${step}단계`, `--ids-space-unit의 ${step}배 간격입니다.${extra}`, `step ${step} gap`, components]);
   }
   if (key === "font-family-body") return description(key, "typography", "font-family", ["본문 글꼴", "패키지 컴포넌트가 쓰는 글꼴 목록입니다. 앱은 :root에서 재정의합니다.", "font family body 본문 글꼴"]);
   if ((match = key.match(/^font-weight-(\w+)$/)) && fontWeights[match[1]]) {
@@ -234,8 +250,8 @@ export function describeToken(key: string): TokenDescription | null {
   }
   if (key === "control-radius") return description(key, "control", "control-shape", ["컨트롤 모서리", "카드와 버튼, 입력, 선택 컨트롤이 함께 쓰는 모서리 둥글기입니다.", "radius corner border-radius 둥글기", ["Button", "TextField", "Select", "Card"]]);
   if (key === "control-base-height") return description(key, "control", "control-size", ["컨트롤 기준 높이", "중간(md) 크기 컨트롤의 높이입니다. 작은(sm)·큰(lg) 크기의 높이가 이 값에서 계산됩니다.", "base height 기준 높이", ["Button", "TextField", "Select"]]);
-  if (key === "control-height") return description(key, "control", "control-size", ["컨트롤 높이", "크기(data-size)를 지정한 컨트롤의 높이입니다. 크기마다 컨트롤 기준 높이에서 계산합니다.", "height size sm md lg 높이 크기", ["Button", "TextField", "Select"]]);
-  if (key === "control-padding-inline") return description(key, "control", "control-size", ["컨트롤 좌우 패딩", "크기(data-size)를 지정한 컨트롤의 좌우 안쪽 여백입니다. 크기마다 간격 단계를 따릅니다.", "padding inline 패딩 여백 sm md lg", ["Button", "TextField", "Select"]]);
+  if (key === "control-height") return description(key, "control", "control-size", ["컨트롤 높이", "size에 따른 컨트롤의 높이입니다. 크기마다 --ids-control-base-height에서 계산하므로 앱은 그 토큰을 바꿉니다.", "height size sm md lg 높이 크기", ["Button", "TextField", "Select"]]);
+  if (key === "control-padding-inline") return description(key, "control", "control-size", ["컨트롤 좌우 패딩", "size에 따른 컨트롤의 좌우 안쪽 여백입니다. 크기마다 간격 단계를 따릅니다.", "padding inline 패딩 여백 sm md lg", ["Button", "TextField", "Select"]]);
   if (shadows[key]) return description(key, "elevation", "shadow", shadows[key]);
   if (motions[key]) return description(key, "motion", key.startsWith("motion-easing") ? "easing" : "duration", motions[key]);
   if (layers[key]) return description(key, "layer", "stacking", layers[key]);

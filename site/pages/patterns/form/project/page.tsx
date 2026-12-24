@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Grid, Icon, MultiSelect, NumberField, Select, Slider, TextArea, TextField } from "@idenflu/idf-ui-react";
+import { Grid, MultiSelect, NumberField, Select, Slider, TextArea, TextField } from "@idenflu/idf-ui-react";
+import { GridIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../../components/Section";
 import { fieldLabel, FormResult, integerIssue, textValue } from "../shared";
 import { ErrorSummary, FormFailure, ServerResponseChoice, SubmitActions, useServerForm, wait, type ServerOutcome, type SubmitResult } from "../error-summary";
@@ -30,14 +31,14 @@ export function ProjectPattern() {
     <form {...form.props} onReset={() => {form.props.onReset(); setCount(0); setProgress(35);}}>
     <ErrorSummary items={form.summary} onSelect={form.focusField} />
     <fieldset className="form-example-group"><legend>기본 정보</legend><Grid container columns={{xs:1,sm:2}} gap={20} columnGap={24} className="form-pattern-grid">
-      <TextField label="프로젝트명" name="name" required maxLength={60} placeholder="프로젝트 이름" prefix={<Icon name="grid" />} prefixDecorative error={form.errors.name || undefined} />
+      <TextField label="프로젝트명" name="name" required maxLength={60} placeholder="프로젝트 이름" prefix={<GridIcon />} prefixDecorative error={form.errors.name || undefined} />
       <Select label="상태" name="status" defaultValue="planned" options={[{value:'planned',label:'준비 중'},{value:'progress',label:'진행 중'},{value:'done',label:'완료'}]} onValueChange={form.clearResult} />
       <Grid size="full" className="form-pattern-field--wide"><TextField label="프로젝트 주소" name="slug" required prefix="idenflu.app /" placeholder="design-system" helperText="영문 소문자, 숫자와 하이픈을 사용하세요." error={form.errors.slug || undefined} /></Grid>
       <Grid size="full" className="form-pattern-field--wide"><TextArea label={fieldLabel('설명')} name="description" rows={3} maxLength={300} onChange={event => setCount(event.target.value.length)} helperText={<span className="site-field-meta"><span>최대 300자</span><span>{count} / 300자</span></span>} /></Grid>
     </Grid></fieldset>
     <fieldset className="form-example-group"><legend>팀과 진행 정보</legend><Grid container columns={{xs:1,sm:2}} gap={20} columnGap={24} className="form-pattern-grid">
       <Grid size="full" className="form-pattern-field--wide"><MultiSelect label="참여 팀 · 선택" name="teams" defaultValue={['design']} options={[{value:'design',label:'디자인'},{value:'engineering',label:'개발'},{value:'research',label:'리서치'}]} presentation="inline" searchable clearable onValueChange={form.clearResult} /></Grid>
-      <NumberField label={fieldLabel('예산')} name="budget" min="0" max="9007199254740991" unit="만원" helperText="0~9,007,199,254,740,991의 10진 정수로 입력하세요." error={form.errors.budget || undefined} onValueChange={form.afterChange} />
+      <NumberField className="form-pattern-number" classNames={{ error: "form-pattern-error" }} label={fieldLabel('예산')} name="budget" min="0" max="9007199254740991" unit="만원" helperText="0~9,007,199,254,740,991의 10진 정수로 입력하세요." error={form.errors.budget || undefined} onValueChange={form.afterChange} />
       <div className="react-pattern-stack"><label className="field-label" htmlFor="project-progress">진행률 <output htmlFor="project-progress">{progress}%</output></label><Slider id="project-progress" name="progress" value={progress} step={5} onValueChange={value => {setProgress(value); form.clearResult();}} /><p className="site-caption">5% 단위로 조정합니다.</p></div>
     </Grid></fieldset>
     <FormFailure id={form.formErrorId} message={form.formError} />

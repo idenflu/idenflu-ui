@@ -5,7 +5,7 @@ import { useLocale } from "../locale/LocaleProvider";
 export interface DescriptionListProps
   extends React.HTMLAttributes<HTMLDListElement> {
   /**
-   * 이름을 값 위(top) 또는 왼쪽(left)에 둡니다. 왼쪽 이름의 너비는 필드 라벨과 같은 --field-label-width로 맞추고, 값이
+   * 이름을 값 위(top) 또는 왼쪽(left)에 둡니다. 왼쪽 이름의 너비는 필드 라벨과 같은 --ids-field-label-width로 맞추고, 값이
    * 160px보다 좁아지면 이름을 값 위로 올립니다.
    * @defaultValue 'top'
    */
@@ -92,7 +92,7 @@ export const DescriptionList = React.forwardRef<
         style={
           {
             ...style,
-            "--_description-list-columns": Math.max(1, Math.floor(columns) || 1),
+            "--_ids-description-list-columns": Math.max(1, Math.floor(columns) || 1),
           } as React.CSSProperties
         }
       />

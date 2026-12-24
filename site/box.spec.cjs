@@ -26,9 +26,9 @@ test('Box renders the requested and default tags with token-based styles', { tag
   );
 });
 
-test('bordered examples and frames of every document follow --control-radius', async ({ page }) => {
+test('bordered examples and frames of every document follow --ids-control-radius', async ({ page }) => {
   await page.goto('/index.html#/components/box');
-  await page.evaluate(() => document.documentElement.style.setProperty('--control-radius', '12px'));
+  await page.evaluate(() => document.documentElement.style.setProperty('--ids-control-radius', '12px'));
   const square = [];
   for (const { route: path } of routes) {
     await page.evaluate(route => { location.hash = `#/${route}`; }, path);
@@ -51,7 +51,7 @@ test('backgrounds that touch a rounded frame stay inside its corners', { tag: '@
     const style = getComputedStyle(element);
     return [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius];
   });
-  const round = () => page.evaluate(() => document.documentElement.style.setProperty('--control-radius', '12px'));
+  const round = () => page.evaluate(() => document.documentElement.style.setProperty('--ids-control-radius', '12px'));
 
   await page.goto('/index.html#/components/buttons');
   const editor = page.locator('#button-playground .site-playground-workspace');

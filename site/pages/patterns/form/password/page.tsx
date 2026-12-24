@@ -1,9 +1,10 @@
-import { Grid, Icon, TextField } from "@idenflu/idf-ui-react";
+import { Grid, TextField } from "@idenflu/idf-ui-react";
+import { LockIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../../components/Section";
 import { FormActions, FormResult, usePatternForm } from "../shared";
 
 function PasswordField({label,name,error,helperText}:{label:string; name:string; error?:string; helperText?:string}) {
-  return <TextField label={label} name={name} required type="password" autoComplete={name === 'current' ? 'current-password' : 'new-password'} prefix={<Icon name="lock" />} prefixDecorative error={error || undefined} helperText={helperText} />;
+  return <TextField label={label} name={name} required type="password" autoComplete={name === 'current' ? 'current-password' : 'new-password'} prefix={<LockIcon />} prefixDecorative error={error || undefined} helperText={helperText} />;
 }
 
 export function PasswordPattern() {

@@ -1,3 +1,4 @@
+import { ClassNamesTable, StateTable } from "../style-target-tables";
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from 'react';
 import { Grid, Button, CodeBlock, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, TimePicker, type TimeValue } from '@idenflu/idf-ui-react';
@@ -5,7 +6,7 @@ import { Section } from '../../../components/Section';
 import {publicAPIType, publicAPINote, type APIContracts} from '../../../public-api';
 import {TemporalFieldFormExample} from '../../../temporal-field-form-example';
 import { TimePickerVariantDemo } from './variant-demo';
-import { ReferenceTable as KeyboardTable, fieldClassProps, focusProps, labelPositionProps } from '../field-api-table';
+import { ReferenceTable as KeyboardTable, focusProps, labelPositionProps, pickerClassProps } from '../field-api-table';
 
 const props = [
   ['label', '필수', '입력 필드의 라벨입니다. 문자열이면 팝업과 선택 버튼의 접근 가능한 이름에도 사용합니다.'],
@@ -26,7 +27,7 @@ const props = [
   ['aria-describedby / aria-invalid', 'undefined', '외부 설명 ID와 도움말·오류 ID를 함께 연결합니다. 내부 오류가 있으면 aria-invalid=true가 우선하며 오류가 없을 때는 외부 값을 유지합니다.'],
   ...focusProps,
   ...labelPositionProps,
-  ...fieldClassProps,
+  ...pickerClassProps,
 ] as const;
 
 function ReferenceTable({label, rows, contracts}: {label:string; rows:readonly (readonly [string,string,string])[]; contracts?:APIContracts}) {
@@ -154,13 +155,28 @@ export function TimePickerDemos() {
     {/* The React example keeps doc-components-time-picker-section-11 for shared links. */}
     <Section id="time-picker-style" title="스타일" description="size와 className으로 크기와 배치를 정하고, 기존 입력·팝업·목록의 디자인 토큰을 공유합니다.">
       <ReferenceTable label="TimePicker 스타일" rows={[
-        ['.idsTimePicker-root / .idsField-group / .idsTimePicker-popup','CSS 선택자','루트, 필드 그룹, 팝업을 조정합니다. 팝업의 기본 너비는 280px이며 화면 안으로 제한합니다.'],
-        ['--control-height / --control-padding-inline','공유 크기 토큰','입력 높이와 좌우 여백입니다. SM·MD·LG를 먼저 적용하세요.'],
-        ['--surface-raised / --surface / --surface-selected','공유 색상 토큰','기본 배경, 보조 배경, 선택된 시간의 배경입니다.'],
-        ['--border / --control-radius / --focus','공유 테두리·포커스 토큰','테두리, 모서리, 키보드 포커스 표시에 사용합니다.'],
+        ['className','지원 속성','라벨·입력·문구를 감싼 바깥 요소입니다. 필드의 너비를 지정합니다.'],
+        ['classNames.popup','지원 속성','시간 선택 팝업입니다. 기본 너비는 280px이며 화면 안으로 제한합니다. 열려 있을 때만 있습니다.'],
+        ['--ids-control-base-height / --ids-space-03','공유 크기 토큰','입력 높이와 좌우 여백입니다. SM·MD·LG를 먼저 적용하세요.'],
+        ['--ids-surface-raised / --ids-surface / --ids-surface-selected','공유 색상 토큰','기본 배경, 보조 배경, 선택된 시간의 배경입니다.'],
+        ['--ids-border / --ids-control-radius / --ids-focus','공유 테두리·포커스 토큰','테두리, 모서리, 키보드 포커스 표시에 사용합니다.'],
       ]} />
-      <CodeBlock language="css" aria-label="TimePicker 스타일 코드" copy code={`.schedule-time { max-width: 320px; }
-.schedule-time .idsTimePicker-popup { border-radius: 8px; }`} />
+      <ClassNamesTable label="TimePicker classNames" rows={[
+        ["label", "입력의 라벨입니다.", "1개"],
+        ["input", "시간을 입력하는 요소입니다.", "1개"],
+        ["popup", "시간 목록과 확인·취소 버튼을 담은 팝업입니다.", "열려 있을 때 1개"],
+        ["helperText", "입력 도움말입니다.", "표시할 때 1개"],
+        ["error", "입력 오류 문구입니다.", "오류가 있을 때 1개"],
+      ]} />
+      <StateTable label="TimePicker 상태 속성" rows={[
+        ["input", 'aria-invalid="true"', "입력 오류나 외부 오류가 있을 때", '속성이 없거나 "false"입니다.'],
+        ["popup 안의 시·분·초 항목", 'aria-selected="true"', "현재 선택한 항목", '다른 항목은 "false"입니다.'],
+        ["popup 안의 시·분·초 항목", "disabled", "선택할 수 없는 시각", "속성이 없습니다."],
+      ]} />
+      <CodeBlock language="css" aria-label="TimePicker 스타일 코드" copy code={`/* <TimePicker label="시작 시간" className="schedule-time"
+     classNames={{ popup: 'schedule-time-popup' }} /> */
+.schedule-time { max-width: 320px; }
+.schedule-time-popup { border-radius: 8px; }`} />
     </Section>
   </>;
 }

@@ -1,9 +1,9 @@
 .idsField-label {
   display: block;
-  margin-bottom: var(--space-01);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-control);
-  font-weight: var(--font-weight-medium);
+  margin-bottom: var(--ids-space-01);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-control);
+  font-weight: var(--ids-font-weight-medium);
 }
 
 .idsField-body {
@@ -11,59 +11,32 @@
 }
 
 /*
- * Public --field-* tokens are read here and never declared by the package, so
+ * Public --ids-field-* tokens are read here and never declared by the package, so
  * a value on any ancestor or on the field root reaches the input. Without them
  * the boundary follows the background around the field (shared.css). Focus,
  * error, disabled and read-only states keep their shared tokens.
  */
 .idsField-group {
-  --_field-ring: var(--focus);
+  --_ids-control-group-border: var(--ids-field-border, var(--_ids-boundary-context, var(--ids-border-field, var(--_ids-field-border))));
+  --_ids-field-ring: var(--ids-focus);
 
   position: relative;
   display: flex;
   align-items: stretch;
   min-width: 0;
-  height: var(--control-height, var(--control-base-height));
-  border: 1px solid var(--field-border, var(--_field-border));
-  border-radius: var(--control-radius);
-  background: var(--field-bg, var(--surface-raised));
-  transition: border-color var(--motion-fast) var(--motion-easing),
-    box-shadow var(--motion-fast) var(--motion-easing);
+  height: var(--_ids-control-height, var(--ids-control-base-height));
+  border: 1px solid var(--_ids-control-group-border);
+  border-radius: var(--ids-control-radius);
+  background: var(--ids-field-bg, var(--ids-surface-raised));
+  transition: border-color var(--ids-motion-fast) var(--ids-motion-easing),
+    box-shadow var(--ids-motion-fast) var(--ids-motion-easing);
 
-  /* Input 스타일 초기화 */
-  & .idsField-input {
-    flex: 1 1 auto;
-    border: 0;
-    height: 100%;
-
-    &[type="search"]::-webkit-search-cancel-button {
-      display: none;
-    }
-
-    &:focus {
-      box-shadow: none;
-      outline: none;
-    }
-  }
-
-  /* 상태 변경 시 스타일 */
-  @media (hover: hover) and (pointer: fine) {
-    &:hover:not(
-        :has(
-            > .idsField-input:is(:disabled, [readonly], [aria-invalid="true"])
-          ),
-        :focus-within
-      ) {
-      border-color: var(--field-border-hover, var(--_field-border-hover));
-    }
-  }
-
-  &:has(> .idsField-input:focus) {
+  &:has(> :where(.idsField-input):focus) {
     border-color: transparent;
     outline: none;
 
     @media (forced-colors: active) {
-      outline: 2px solid Highlight;
+      outline: var(--_ids-focus-width) solid Highlight;
       outline-offset: -2px;
     }
 
@@ -71,28 +44,28 @@
       content: "";
       position: absolute;
       inset: -1px;
-      z-index: var(--z-focus);
+      z-index: var(--ids-z-focus);
       border-radius: inherit;
-      box-shadow: inset 0 0 0 2px var(--_field-ring);
+      box-shadow: inset 0 0 0 var(--_ids-focus-width) var(--_ids-field-ring);
       pointer-events: none;
     }
   }
 
-  &:has(> .idsField-input[aria-invalid="true"]) {
-    --_field-ring: var(--border-danger);
-    border-color: var(--border-danger);
+  &:has(> :where(.idsField-input)[aria-invalid="true"]) {
+    --_ids-field-ring: var(--ids-border-danger);
+    border-color: var(--ids-border-danger);
   }
 
-  & > .idsField-action:last-child {
-    border-start-end-radius: max(0px, var(--control-radius) - 1px);
-    border-end-end-radius: max(0px, var(--control-radius) - 1px);
+  :where(&) > .idsField-action:where(:last-child) {
+    border-start-end-radius: max(0px, var(--ids-control-radius) - 1px);
+    border-end-end-radius: max(0px, var(--ids-control-radius) - 1px);
   }
 
-  &:has(> .idsField-input:disabled) {
-    background: var(--surface-disabled);
-    border-color: var(--border-disabled);
-    color: var(--text-disabled);
-    cursor: not-allowed;
+  &:has(> :where(.idsField-input):disabled) {
+    background: var(--ids-surface-disabled);
+    border-color: var(--ids-border-disabled);
+    color: var(--ids-text-disabled);
+    cursor: var(--_ids-disabled-cursor);
 
     & * {
       color: currentColor;
@@ -105,77 +78,71 @@
    * 오류와 포커스가 우선한다.
    */
   &:where(:has(> .idsField-input[readonly]:not(:disabled))) {
-    border-color: var(--border);
+    border-color: var(--ids-border);
   }
 
-  &:has(input[readonly]:not(:disabled)) {
-    background: var(--_field-readonly-bg, var(--surface-readonly));
+  &:has([readonly]:where(input:not(:disabled))) {
+    background: var(--_ids-readonly-bg, var(--ids-surface-readonly));
   }
 }
 
 .idsField-input {
   display: block;
   width: 100%;
-  height: var(--control-height);
-  padding: 0 var(--control-padding-inline);
-  background: var(--field-bg, var(--surface-raised));
-  border: 1px solid var(--field-border, var(--_field-border));
-  border-radius: var(--control-radius);
-  color: var(--field-text, var(--text));
-  font-size: max(var(--_field-min-font-size), var(--font-size-body));
-  line-height: var(--line-height-body);
-  transition: border-color var(--motion-fast) var(--motion-easing),
-    box-shadow var(--motion-fast) var(--motion-easing);
+  height: var(--_ids-control-height);
+  padding: 0 var(--_ids-control-padding-inline);
+  background: var(--ids-field-bg, var(--ids-surface-raised));
+  border: 1px solid var(--ids-field-border, var(--_ids-boundary-context, var(--ids-border-field, var(--_ids-field-border))));
+  border-radius: var(--ids-control-radius);
+  color: var(--ids-field-text, var(--ids-text));
+  font-size: max(var(--_ids-field-min-font-size), var(--ids-font-size-body));
+  line-height: var(--ids-line-height-body);
+  transition: border-color var(--ids-motion-fast) var(--ids-motion-easing),
+    box-shadow var(--ids-motion-fast) var(--ids-motion-easing);
 
   &::placeholder {
-    color: var(--text-muted);
+    color: var(--ids-text-muted);
   }
 
   &:focus-visible {
     border-color: transparent;
-    box-shadow: inset 0 0 0 2px var(--focus);
+    box-shadow: inset 0 0 0 var(--_ids-focus-width) var(--ids-focus);
     outline: none;
 
     @media (forced-colors: active) {
-      outline: 2px solid Highlight;
+      outline: var(--_ids-focus-width) solid Highlight;
       outline-offset: -2px;
     }
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    &:hover:not(:disabled, [readonly], :focus-visible, [aria-invalid="true"]) {
-      border-color: var(--field-border-hover, var(--_field-border-hover));
-    }
-  }
-
   &:disabled {
-    background: var(--surface-disabled);
-    color: var(--text-disabled);
-    border-color: var(--border-disabled);
-    cursor: not-allowed;
+    background: var(--ids-surface-disabled);
+    color: var(--ids-text-disabled);
+    border-color: var(--ids-border-disabled);
+    cursor: var(--_ids-disabled-cursor);
   }
 
   &:where([readonly]:not(:disabled)) {
-    border-color: var(--border);
+    border-color: var(--ids-border);
   }
 
-  &[readonly]:not(:disabled) {
-    background: var(--_field-readonly-bg, var(--surface-readonly));
-    color: var(--text-readonly);
+  &[readonly]:where(:not(:disabled)) {
+    background: var(--_ids-readonly-bg, var(--ids-surface-readonly));
+    color: var(--ids-text-readonly);
 
     /* 빈 읽기 전용 필드의 안내 문구는 값과 구분되도록 비활성 색을 유지한다. */
     &::placeholder {
-      color: var(--text-disabled);
+      color: var(--ids-text-disabled);
     }
   }
 
   &[aria-invalid="true"] {
-    border-color: var(--border-danger);
+    border-color: var(--ids-border-danger);
 
     /* 그룹 안에서는 입력의 포커스 링을 끄는 규칙이 우선하도록 한다. */
     &:where(:focus) {
       border-color: transparent;
-      box-shadow: inset 0 0 0 2px var(--border-danger);
+      box-shadow: inset 0 0 0 2px var(--ids-border-danger);
     }
   }
 }
@@ -183,75 +150,75 @@
 /* 기본 입력과 그룹의 기존 호버·오류·포커스 규칙이 우선하도록 슬롯 경로는 :where로 묶는다. */
 .idsField-fill {
   /* 채움은 편집할 수 있는 영역을 뜻하므로 읽기 전용은 채우지 않고 가는 윤곽만 남긴다. */
-  --_field-readonly-bg: transparent;
+  --_ids-readonly-bg: transparent;
 
-  :where(&) > .idsTextArea-input,
+  :where(&) > .idsField-input:where(textarea),
   :where(& > .idsField-body > .idsControl:not(.idsField-group)) > .idsField-input,
   :where(& > .idsField-body) > .idsField-group {
     border-color: transparent;
-    background: var(--field-fill-bg, var(--surface));
+    background: var(--ids-field-fill-bg, var(--ids-surface));
 
     /* 오류와 포커스 테두리가 우선하도록 상태를 :where로 묶는다. */
     &:where([readonly], :has(> .idsField-input[readonly])) {
-      border-color: var(--border-subtle);
+      border-color: var(--ids-border-subtle);
     }
 
-    &:focus-visible:not([readonly]),
-    &:has(> .idsField-input:focus:not([readonly])) {
-      background: var(--field-bg, var(--surface-raised));
+    &:focus-visible:where(:not([readonly])),
+    &:has(> :focus:where(.idsField-input:not([readonly]))) {
+      background: var(--ids-field-bg, var(--ids-surface-raised));
     }
 
     /* 증감 버튼만 비활성일 때는 필드 배경을 유지한다. */
     &:disabled,
-    &:has(> .idsField-input:disabled) {
+    &:has(> :where(.idsField-input):disabled) {
       border-color: transparent;
-      background: var(--field-fill-disabled-background, var(--surface-disabled));
+      background: var(--ids-surface-disabled);
     }
   }
 
-  & > .idsField-body > .idsField-group > .idsField-input {
+  :where(& > .idsField-body > .idsField-group) > .idsField-input {
     background: transparent;
   }
 
   /* 날짜·시간 선택은 본문이 컨트롤이고 입력 그룹이 그 바로 아래에 있다. */
-  & > .idsTextArea-input:disabled::placeholder,
-  & > .idsField-body > .idsControl > .idsField-input:disabled::placeholder,
-  & > .idsField-body > .idsField-group > .idsField-input:disabled::placeholder {
-    color: var(--text-disabled);
+  :where(&) > .idsField-input:where(textarea):disabled::placeholder,
+  :where(& > .idsField-body > .idsControl) > .idsField-input:disabled::placeholder,
+  :where(& > .idsField-body > .idsField-group) > .idsField-input:disabled::placeholder {
+    color: var(--ids-text-disabled);
   }
 }
 
 .idsField-action {
-  --_field-action-size: calc(
-    var(--control-height, var(--control-base-height)) - 2px
+  --_ids-field-action-size: calc(
+    var(--_ids-control-height, var(--ids-control-base-height)) - 2px
   );
 
-  flex: 0 0 var(--_field-action-size);
+  flex: 0 0 var(--_ids-field-action-size);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--_field-action-size);
-  height: var(--_field-action-size);
+  width: var(--_ids-field-action-size);
+  height: var(--_ids-field-action-size);
   margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--ids-text-secondary);
 
-  &[hidden] {
+  &:where([hidden]) {
     display: none;
   }
 
-  &:hover:not(:disabled) {
-    background: var(--surface-hover);
-    color: var(--text);
+  &:where(:hover:not(:disabled)) {
+    background: var(--ids-surface-hover);
+    color: var(--ids-text);
   }
 
   &:focus-visible {
     /* The transparent outline shows in forced colors, which drop box-shadow. */
-    outline: 2px solid transparent;
+    outline: var(--_ids-focus-width) solid transparent;
     outline-offset: -2px;
-    box-shadow: inset 0 0 0 2px var(--focus);
+    box-shadow: inset 0 0 0 var(--_ids-focus-width) var(--ids-focus);
   }
 
   &:disabled {
@@ -265,64 +232,56 @@
   display: flex;
   align-items: center;
   flex: 0 0 auto;
-  color: var(--text-secondary);
-  font-size: max(var(--_field-min-font-size), var(--font-size-body));
-  line-height: var(--line-height-body);
+  color: var(--ids-text-secondary);
+  font-size: max(var(--_ids-field-min-font-size), var(--ids-font-size-body));
+  line-height: var(--ids-line-height-body);
   white-space: nowrap;
 }
 
 .idsField-prefix {
-  padding-inline-start: var(--control-padding-inline);
+  padding-inline-start: var(--_ids-control-padding-inline);
 }
 
 /* The gap between the icon and the value of a Select. */
 :where(.idsField-prefix) + .idsField-input {
-  padding-inline-start: var(--space-02);
+  padding-inline-start: var(--ids-space-02);
 }
 
 .idsField-suffix {
-  padding-inline-end: var(--control-padding-inline);
+  padding-inline-end: var(--_ids-control-padding-inline);
 }
 
 .idsField-helper {
-  margin-block: var(--space-01) 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
+  margin-block: var(--ids-space-01) 0;
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
 }
 
 /* 기본형과 채움형 모두 테마별로 캔버스와 팝업에서 읽을 수 있는 위험 텍스트 색을 쓴다. */
 .idsField-error {
-  color: var(--text-danger);
+  color: var(--ids-field-error-text, var(--ids-text-danger));
 }
 
 .idsField-alignStart {
-  .idsField-input {
+  :where(&) .idsField-input {
     text-align: start;
   }
 }
 
 .idsField-alignCenter {
-  .idsField-input {
+  :where(&) .idsField-input {
     text-align: center;
   }
 }
 
 .idsField-alignEnd {
-  .idsField-input {
+  :where(&) .idsField-input {
     text-align: end;
   }
 }
 
-.idsField-labelHidden > .idsField-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
+:where(.idsField-labelHidden) > .idsField-label {
   margin: -1px;
 }
 
@@ -330,28 +289,53 @@
 .idsField-horizontal {
   @media (width > 600px) {
     display: grid;
-    grid-template-columns: minmax(0, var(--field-label-width, 120px)) minmax(
+    grid-template-columns: minmax(0, var(--ids-field-label-width, 120px)) minmax(
         0,
         1fr
       );
     align-items: start;
-    column-gap: var(--space-04);
+    column-gap: var(--ids-space-04);
 
-    & > .idsField-label {
+    :where(&) > .idsField-label {
       margin: 0;
-      padding-block-start: max(0px, calc((var(--control-height) - 1lh) / 2));
+      padding-block-start: max(0px, calc((var(--_ids-control-height) - 1lh) / 2));
     }
 
     /* 날짜·시간 필드는 문구를 본문 밖에 두므로 입력 열에 맞춘다. */
-    & > .idsField-helper {
+    :where(&) > .idsField-helper {
       grid-column: 2;
     }
   }
 }
 
 .idsField-required {
-  color: var(--primary);
-  font-size: var(--font-size-caption);
-  font-weight: var(--font-weight-regular);
-  margin-inline-start: var(--space-01);
+  color: var(--ids-primary);
+  font-size: var(--ids-font-size-caption);
+  font-weight: var(--ids-font-weight-regular);
+  margin-inline-start: var(--ids-space-01);
+}
+
+/* 그룹 테두리와 포커스 링은 입력 바깥에서 그립니다. */
+:where(.idsField-group) .idsField-input {
+  flex: 1 1 auto;
+  border: 0;
+  height: 100%;
+
+  &:where([type="search"])::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  &:focus {
+    box-shadow: none;
+    outline: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .idsField-group:where(:hover:not(:has(> .idsField-input:is(:disabled, [readonly], [aria-invalid="true"])), :focus-within)) {
+    border-color: var(--ids-field-border-hover, var(--ids-border-field-hover, var(--_ids-field-border-hover)));
+  }
+  .idsField-input:where(:hover:not(:disabled, [readonly], :focus-visible, [aria-invalid="true"])) {
+    border-color: var(--ids-field-border-hover, var(--ids-border-field-hover, var(--_ids-field-border-hover)));
+  }
 }

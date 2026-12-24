@@ -1,6 +1,7 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Button, CodeBlock, Icon, List, ListItem, SelectableList, SelectableListItem } from "@idenflu/idf-ui-react";
+import { Button, CodeBlock, List, ListItem, SelectableList, SelectableListItem } from "@idenflu/idf-ui-react";
+import { GridIcon, CalendarIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { APIReference, KeyboardReference } from "./api-reference";
 
@@ -94,14 +95,14 @@ export function ListDemos() {
         <List>
           <ListItem>
             <span className="site-icon-label">
-              <Icon name="grid" />
+              <GridIcon />
               컴포넌트
             </span>
             <span>24개</span>
           </ListItem>
           <ListItem>
             <span className="site-icon-label">
-              <Icon name="calendar" />
+              <CalendarIcon />
               프로젝트 일정
             </span>
             <span>3개</span>
@@ -208,19 +209,20 @@ export function SelectableListExample() {
   </>;
 }`;
 
-const iconCode = `import { Box, Icon, List, ListItem } from "@idenflu/idf-ui-react";
+const iconCode = `import { Box, List, ListItem } from "@idenflu/idf-ui-react";
+import { GridIcon, CalendarIcon } from "@idenflu/idf-ui-react/icons";
 
 <List>
   <ListItem>
-    <Box as="span" display="inline-flex" alignItems="center" gap="var(--space-02)">
-      <Icon name="grid" />
+    <Box as="span" display="inline-flex" alignItems="center" gap="var(--ids-space-02)">
+      <GridIcon />
       컴포넌트
     </Box>
     <span>24개</span>
   </ListItem>
   <ListItem>
-    <Box as="span" display="inline-flex" alignItems="center" gap="var(--space-02)">
-      <Icon name="calendar" />
+    <Box as="span" display="inline-flex" alignItems="center" gap="var(--ids-space-02)">
+      <CalendarIcon />
       프로젝트 일정
     </Box>
     <span>3개</span>
@@ -247,7 +249,7 @@ export function FillHeightListExample() {
   const [showAll, setShowAll] = useState(false);
   const titleId = useId();
   return <Box display="flex" flexDirection="column" height={216}>
-    <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--space-02)">
+    <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--ids-space-02)">
       <h3 id={titleId}>프로젝트 목록</h3>
       <Button size="sm" variant="outline" disabled={showAll} onClick={() => setShowAll(true)}>
         항목 더 보기

@@ -1,3 +1,4 @@
+import { Icon } from '../dist/icons/dynamic.js';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
@@ -15,7 +16,7 @@ const React = await import('react');
 const { createRoot } = await import('react-dom/client');
 const {
   TextField, TextArea, NumberField, Select, SearchSelect, MultiSelect, DatePicker, DateRangePicker,
-  TimePicker, DateTimePicker, DateTimeRangePicker, FileUpload, Icon,
+  TimePicker, DateTimePicker, DateTimeRangePicker, FileUpload,
 } = await import('../dist/index.js');
 const { createElement: h, act } = React;
 const options = [{ value: 'design', label: '디자인' }];

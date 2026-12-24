@@ -35,7 +35,7 @@ async function mount(page) {
   });
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>선택 묶음 값</title><style>
-    body { margin:0; padding:16px; background:var(--canvas); color:var(--text); }
+    body { margin:0; padding:16px; background:var(--ids-canvas); color:var(--ids-text); }
     main, form { display:grid; gap:24px; max-width:640px; }
     form > button { justify-self:start; }
   </style></head><body><div id="root"></div></body></html>`);

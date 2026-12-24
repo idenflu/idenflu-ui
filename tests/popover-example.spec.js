@@ -1,10 +1,10 @@
 const { test, expect } = require('@playwright/test');
 
 const site = '/index.html';
-// Icons paint currentColor as their background, so the icon color is its computed background.
+// Outline icons paint their strokes with currentColor.
 const paint = trigger => trigger.evaluate(element => ({
   label:getComputedStyle(element).color,
-  icon:getComputedStyle(element.querySelector('.idsIcon-root')).backgroundColor,
+  icon:getComputedStyle(element.querySelector('svg.idsIcon-root')).stroke,
 }));
 
 async function open(page, route) {
@@ -14,11 +14,11 @@ async function open(page, route) {
   await page.addStyleTag({content:'*, *::before, *::after { transition:none !important; animation:none !important; }'});
 }
 
-// #27: the docs site wrapper used to give the settings icon --text-secondary while the outline label turned blue.
+// #27: the docs site wrapper used to give the settings icon --ids-text-secondary while the outline label turned blue.
 test('Popover settings trigger keeps its icon on the label color in each theme and state', async ({ page }) => {
   await open(page, 'components/popover');
   const trigger = page.getByRole('button', {name:'표시 설정', exact:true});
-  await expect(trigger.locator(':scope > .idsIcon-root.icon-settings')).toHaveCount(1);
+  await expect(trigger.locator(':scope > svg.idsIcon-root[aria-hidden="true"]')).toHaveCount(1);
   await expect(trigger.locator('.site-icon-label')).toHaveCount(0);
 
   for (const theme of ['light', 'dark']) {
@@ -43,8 +43,8 @@ test('Popover settings trigger keeps its icon on the label color in each theme a
   // The copied example carries the same icon and import as the demo.
   const section = page.locator('#doc-components-popover-section-4').locator('..');
   const code = await section.locator('.idsCodeBlock-body code').textContent();
-  expect(code).toMatch(/^import \{[^}]*\bIcon\b[^}]*\} from '@idenflu\/idf-ui-react';$/m);
-  expect(code).toMatch(/<Icon name="settings" \/>\s*표시 설정/);
+  expect(code).toMatch(/^import \{[^}]*\bSettingsIcon\b[^}]*\} from '@idenflu\/idf-ui-react\/icons';$/m);
+  expect(code).toMatch(/<SettingsIcon \/>\s*표시 설정/);
   expect(code).toContain('export function DisplaySettingsExample()');
 });
 
@@ -53,11 +53,11 @@ test('shared docs site icon labels keep the secondary icon color', async ({ page
   const title = page.locator('.site-icon-label').filter({hasText:'컴포넌트'}).first();
   const colors = await title.evaluate(element => {
     const probe = document.createElement('span');
-    probe.style.color = 'var(--text-secondary)';
+    probe.style.color = 'var(--ids-text-secondary)';
     element.append(probe);
     const secondary = getComputedStyle(probe).color;
     probe.remove();
-    return {secondary, label:getComputedStyle(element).color, icon:getComputedStyle(element.querySelector('.idsIcon-root')).backgroundColor};
+    return {secondary, label:getComputedStyle(element).color, icon:getComputedStyle(element.querySelector('svg.idsIcon-root')).stroke};
   });
   expect(colors.icon).toBe(colors.secondary);
   expect(colors.icon).not.toBe(colors.label);

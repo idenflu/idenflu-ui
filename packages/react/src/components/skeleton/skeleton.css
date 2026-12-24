@@ -1,6 +1,6 @@
 .idsSkeleton-root {
   display: block;
-  background: var(--surface-pressed);
+  background: var(--ids-surface-pressed);
 }
 
 /* Shape */
@@ -19,15 +19,15 @@
 
 /* Animation */
 
-.idsSkeleton-pulse {
-  animation: skeleton-pulse 1600ms ease-in-out infinite;
+.idsSkeleton-motion-pulse {
+  animation: ids-motion-skeleton-pulse 1600ms ease-in-out infinite;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
 }
 
-.idsSkeleton-wave {
+.idsSkeleton-motion-wave {
   position: relative;
   overflow: hidden;
 
@@ -37,12 +37,12 @@
     background: linear-gradient(
       90deg,
       transparent,
-      var(--surface-hover),
+      var(--ids-surface-hover),
       transparent
     );
     content: "";
     pointer-events: none;
-    animation: skeleton-wave 1600ms linear infinite;
+    animation: ids-motion-skeleton-wave 1600ms linear infinite;
 
     @media (prefers-reduced-motion: reduce) {
       display: none;
@@ -51,13 +51,13 @@
   }
 }
 
-@keyframes skeleton-pulse {
+@keyframes ids-motion-skeleton-pulse {
   50% {
     opacity: 0.55;
   }
 }
 
-@keyframes skeleton-wave {
+@keyframes ids-motion-skeleton-wave {
   from {
     transform: translateX(-100%);
   }

@@ -2,7 +2,7 @@ import { Box, Caption, Heading, Text } from "@idenflu/idf-ui-react";
 
 export function TextSemanticsExample() {
   return (
-    <Box display="grid" gap="var(--space-03)">
+    <Box display="grid" gap="var(--ids-space-03)">
       {/* 제목 단계는 다르지만 화면에서는 같은 크기입니다. */}
       <Heading as="h3" size="sm">지급 안내</Heading>
       <Text as="p">

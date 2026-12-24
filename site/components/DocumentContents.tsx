@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Icon } from "@idenflu/idf-ui-react";
+import { KeyboardArrowDownIcon } from "@idenflu/idf-ui-react/icons";
 import {
   documentHref,
   groupDocumentSections,
@@ -111,7 +111,7 @@ export function DocumentContents({ wide, route, section, sections, onSelect }: C
     </div>
   ) : (
     <details className="docs-toc">
-      <summary>이 페이지 목차 <Icon name="keyboard-arrow-down" /></summary>
+      <summary>이 페이지 목차 <KeyboardArrowDownIcon /></summary>
       {links}
     </details>
   );

@@ -31,9 +31,9 @@ function validate(partner: Partner): Errors {
 
 // One step below body text: 13px at the default size.
 const descriptionStyle: React.CSSProperties = {
-  margin: "var(--space-01) 0 0",
-  fontSize: "max(10px, calc(var(--font-size-base) - 1px))",
-  lineHeight: "calc(var(--line-height-base) - 2px)",
+  margin: "var(--ids-space-01) 0 0",
+  fontSize: "max(10px, calc(var(--ids-font-size-base) - 1px))",
+  lineHeight: "calc(var(--ids-line-height-base) - 2px)",
 };
 
 /** Title and guidance on the left, fields on the right; one column on narrow screens. A light line separates it from the section above. */
@@ -42,8 +42,8 @@ function FormSection({ title, description, first = false, children }: {
 }) {
   const id = React.useId();
   return (
-    <Box as="section" aria-labelledby={id} minWidth={0} paddingBlock="var(--space-06)"
-      style={{ borderTop: first ? undefined : "1px solid var(--border-subtle)" }}>
+    <Box as="section" aria-labelledby={id} minWidth={0} paddingBlock="var(--ids-space-06)"
+      style={{ borderTop: first ? undefined : "1px solid var(--ids-border-subtle)" }}>
       <Grid container columns={{ xs: 1, md: 3 }} gap="space-05">
         <div>
           <Heading as="h3" size="md" id={id} style={{ margin: 0 }}>{title}</Heading>
@@ -98,7 +98,7 @@ export function PartnerFormDemo() {
   };
 
   return (
-    <Box as="form" aria-label="거래처 정보" noValidate onSubmit={save} minWidth={0} maxWidth={1040} color="var(--text)">
+    <Box as="form" aria-label="거래처 정보" noValidate onSubmit={save} minWidth={0} maxWidth={1040} color="var(--ids-text)">
       <FormSection first title="기본 정보" description="주문서와 세금계산서에 표시됩니다.">
         <Grid container columns={{ xs: 1, sm: 2 }} gap="space-04">
           <Grid size="full">
@@ -126,7 +126,7 @@ export function PartnerFormDemo() {
       </FormSection>
 
       <FormSection title="알림" description="담당자 이메일로 보냅니다.">
-        <Box display="grid" gap="var(--space-03)" justifyItems="start">
+        <Box display="grid" gap="var(--ids-space-03)" justifyItems="start">
           <Checkbox label="주문 상태가 바뀔 때" checked={draft.orderNotice}
             onChange={(event) => update({ orderNotice: event.target.checked })} />
           <Checkbox label="월 정산서를 발행할 때" checked={draft.settlementNotice}
@@ -134,12 +134,12 @@ export function PartnerFormDemo() {
         </Box>
       </FormSection>
 
-      <Box display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap="var(--space-03)"
-        paddingBlock="var(--space-05)" style={{ borderTop: "1px solid var(--border)" }}>
+      <Box display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap="var(--ids-space-03)"
+        paddingBlock="var(--ids-space-05)" style={{ borderTop: "1px solid var(--ids-border)" }}>
         <Caption as="p" role="status" style={{ margin: 0 }}>
           {message || (dirty ? "저장하지 않은 변경이 있습니다." : "저장된 내용과 같습니다.")}
         </Caption>
-        <Box display="flex" gap="var(--space-02)" style={{ marginInlineStart: "auto" }}>
+        <Box display="flex" gap="var(--ids-space-02)" style={{ marginInlineStart: "auto" }}>
           <Button type="button" variant="outline" color="secondary" onClick={cancel}>취소</Button>
           <Button type="submit">저장</Button>
         </Box>

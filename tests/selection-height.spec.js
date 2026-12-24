@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { mountPackage } = require('./fixtures/mount-package.cjs');
 
-const heights = page => page.locator('.idsSelection').evaluateAll(items => Object.fromEntries(items.map(item => [
+const heights = page => page.locator('.idsSelection-root').evaluateAll(items => Object.fromEntries(items.map(item => [
   item.querySelector('input').name, item.querySelector('.idsSelection-label').getBoundingClientRect().height,
 ])));
 
@@ -32,7 +32,7 @@ test('a Checkbox, Radio or Switch on its own is as tall as a field of its size',
   const box = await page.locator('.idsSelection-label', { has: page.locator('[name="checkbox-md"]') }).boundingBox();
   await page.mouse.click(box.x + box.width - 4, box.y + 2);
   await expect(page.locator('[name="checkbox-md"]')).toBeChecked();
-  await page.addStyleTag({ content: ':root { --control-base-height: 48px; }' });
+  await page.addStyleTag({ content: ':root { --ids-control-base-height: 48px; }' });
   expect(await heights(page)).toMatchObject({ 'checkbox-sm': 44, 'checkbox-md': 48, 'checkbox-lg': 52, table: 22 });
   expect(errors).toEqual([]);
 });

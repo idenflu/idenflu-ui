@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ButtonGroupContext } from "../../shared/button-group";
 import type { Size } from "../../shared/types";
 import { cva } from "class-variance-authority";
 
@@ -11,26 +12,22 @@ export interface ButtonGroupProps
   size?: Size;
 }
 
-const buttonGroupClasses = cva("idsControl idsButtonGroup-root", {
-  variants: {
-    size: {
-      sm: "idsButtonGroup-sm",
-      md: "idsButtonGroup-md",
-      lg: "idsButtonGroup-lg",
-    },
-  },
-});
+const buttonGroupClasses = cva("idsControl idsButtonGroup-root");
 
 export const ButtonGroup = React.forwardRef<HTMLDivElement, ButtonGroupProps>(
-  function ButtonGroup({ className, size, ...props }, ref) {
+  function ButtonGroup({ className, size, children, ...props }, ref) {
     return (
       <div
         {...props}
         ref={ref}
         role="group"
         data-size={size}
-        className={buttonGroupClasses({ size, className })}
-      />
+        className={buttonGroupClasses({ className })}
+      >
+        <ButtonGroupContext.Provider value={{ size }}>
+          {children}
+        </ButtonGroupContext.Provider>
+      </div>
     );
   }
 );

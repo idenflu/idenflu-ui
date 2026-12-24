@@ -120,7 +120,7 @@ export type ResolvedRead = {
   at: ResolvedSite[];
   /** A value the component writes while it runs comes first, such as Grid's breakpoint gaps. */
   runtime: boolean;
-  /** The path ends where a component sets another token, such as --text-on-color. */
+  /** The path ends where a component sets another token, such as --ids-text-on-color. */
   tokenOverride: boolean;
 };
 export type ComponentUsage = { component: string; label: string; route: string | null; reads: ResolvedRead[] };

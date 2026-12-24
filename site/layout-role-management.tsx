@@ -9,12 +9,12 @@ import {
   DialogContent,
   DialogActions,
   DialogTitle,
-  Icon,
   Select,
   Tabs,
   TextArea,
   TextField,
 } from "@idenflu/idf-ui-react";
+import { PlusIcon, SearchIcon, ShieldCheckIcon, UsersIcon, EditIcon, TrashIcon, SaveIcon, XIcon } from "@idenflu/idf-ui-react/icons";
 import {
   roleNotificationChannels,
   roleNotifications,
@@ -289,7 +289,7 @@ export function RoleManagementPage({
                 <span className="layout-role-list-count">{roles.length}개</span>
               </h2>
               <Button ref={addButton} variant="soft" size="sm" onClick={() => openEditor()}>
-                <Icon name="plus" />
+                <PlusIcon />
                 역할 추가
               </Button>
             </div>
@@ -298,7 +298,7 @@ export function RoleManagementPage({
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              prefix={<Icon name="search" />}
+              prefix={<SearchIcon />}
               prefixDecorative
               placeholder="역할 이름 검색"
             />
@@ -348,7 +348,7 @@ export function RoleManagementPage({
             <>
               <header className="layout-role-header">
                 <Avatar shape="circle" color="neutral">
-                  <Icon name="shield-check" />
+                  <ShieldCheckIcon />
                 </Avatar>
                 <div>
                   <div className="layout-role-title">
@@ -363,7 +363,7 @@ export function RoleManagementPage({
                   </div>
                   <p>{selected.description || "역할 설명이 없습니다."}</p>
                   <span className="layout-role-members">
-                    <Icon name="users" />이 역할을 사용하는 멤버{" "}
+                    <UsersIcon />이 역할을 사용하는 멤버{" "}
                     {memberCount(selected)}명
                   </span>
                 </div>
@@ -373,7 +373,7 @@ export function RoleManagementPage({
                     size="sm"
                     onClick={() => openEditor(selected)}
                   >
-                    <Icon name="edit" />
+                    <EditIcon />
                     역할 수정
                   </Button>
                   <Button
@@ -386,13 +386,14 @@ export function RoleManagementPage({
                       setDeleteId(selected.id);
                     }}
                   >
-                    <Icon name="trash" />
+                    <TrashIcon />
                     역할 삭제
                   </Button>
                 </div>
               </header>
               <Tabs
                 className="layout-role-tabs"
+                classNames={{ list: "layout-role-list", tab: "layout-role-tab", panel: "layout-role-panel" }}
                 label="역할 연결 정보"
                 items={[
                   {
@@ -419,7 +420,7 @@ export function RoleManagementPage({
                             onChange={(event) =>
                               setPermissionQuery(event.target.value)
                             }
-                            prefix={<Icon name="search" />}
+                            prefix={<SearchIcon />}
                             prefixDecorative
                             placeholder="권한 이름, 설명 또는 그룹 검색"
                             aria-describedby={`${dialogId}-permission-results`}
@@ -449,6 +450,7 @@ export function RoleManagementPage({
                               <header>
                                 <Checkbox
                                   className="layout-role-group-check"
+                                  classNames={{ label: "layout-role-check-label" }}
                                   label={
                                     <span className="layout-role-group-title">
                                       <strong>{group}</strong>
@@ -495,6 +497,7 @@ export function RoleManagementPage({
                                     >
                                       <Checkbox
                                         className="layout-role-option-check"
+                                        classNames={{ label: "layout-role-check-label", control: "layout-role-check-control" }}
                                         label={
                                           <span className="layout-role-option-label">
                                             <strong>{item.name}</strong>
@@ -610,6 +613,7 @@ export function RoleManagementPage({
                                       label={
                                         <span className="sr-only">{label}</span>
                                       }
+                                      classNames={{ label: "layout-role-check-label" }}
                                       className={`layout-role-channel layout-role-channel--${channel}`}
                                       aria-label={`${item.name} ${label}`}
                                       aria-describedby={descriptionId}
@@ -665,7 +669,7 @@ export function RoleManagementPage({
                     변경 취소
                   </Button>
                   <Button disabled={!dirty} onClick={save}>
-                    <Icon name="save" />
+                    <SaveIcon />
                     변경사항 저장
                   </Button>
                 </div>
@@ -706,7 +710,7 @@ export function RoleManagementPage({
             aria-label="닫기"
             onClick={() => setEditor(null)}
           >
-            <Icon name="x" />
+            <XIcon />
           </Button>
         </header>
         <DialogContent>
@@ -720,7 +724,7 @@ export function RoleManagementPage({
               <TextField
                 ref={nameInput}
                 label="역할 이름"
-                prefix={<Icon name="shield-check" />}
+                prefix={<ShieldCheckIcon />}
                 prefixDecorative
                 value={shownEditor.name}
                 onChange={(event) => {
@@ -776,7 +780,7 @@ export function RoleManagementPage({
             aria-label="닫기"
             onClick={() => setDeleteId(null)}
           >
-            <Icon name="x" />
+            <XIcon />
           </Button>
         </header>
         <DialogContent>
@@ -824,7 +828,7 @@ export function RoleManagementPage({
             취소
           </Button>
           <Button color="danger" disabled={!canDelete} onClick={deleteRole}>
-            <Icon name="trash" />
+            <TrashIcon />
             삭제
           </Button>
         </DialogActions>

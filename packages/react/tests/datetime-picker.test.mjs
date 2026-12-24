@@ -35,7 +35,7 @@ async function edit(input, value) {
 }
 async function blur(input) { await act(async () => input.dispatchEvent(new dom.window.FocusEvent('focusout', { bubbles: true }))); }
 async function validity(control) { let valid; await act(async () => { valid = control.checkValidity(); }); return valid; }
-const inputs = container => [...container.querySelectorAll('.idsDateTimePicker-root .idsField-input')];
+const inputs = container => [...container.querySelectorAll('.idsField-root .idsField-input')];
 const trigger = container => container.querySelector('.idsField-action');
 const popup = container => container.querySelector('.idsDateTimePicker-popup');
 const button = (container, text) => [...container.querySelectorAll('button')].find(element => element.textContent.trim() === text);
@@ -310,9 +310,16 @@ test('keyboard opens the datetime calendar, moves dates and escapes without publ
     await act(async () => input.focus());
     await key(input, 'ArrowDown', { altKey: true });
     assert.ok(popup(f.container));
+    for (const item of popup(f.container).querySelectorAll('[data-ids-calendar-day], [data-time-value]'))
+      item.className = 'renamed';
     await key(document.activeElement, 'ArrowRight');
     assert.equal(document.activeElement.getAttribute('aria-label'), '2026년 11월 13일');
     await key(document.activeElement, 'Enter');
+    const next = timeOption(f.container, '시', '15');
+    next.getBoundingClientRect = () => ({ top: 132 });
+    next.parentElement.scrollTop = 0;
+    await click(next);
+    assert.equal(next.parentElement.scrollTop, 32, 'the selected time is visible after its class changes');
     assert.ok(popup(f.container));
     assert.equal(changes.length, 0);
     await key(document.activeElement, 'Escape');

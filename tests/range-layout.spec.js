@@ -13,7 +13,7 @@ const states = {edit:{}, readOnly:{readOnly:true}, disabled:{disabled:true}};
 // "none" omits the prop and must match "auto".
 const layouts = ['none', 'auto', 'inline', 'stacked'];
 const widths = [272, 640];
-const enlargedTokens = {'--font-size-body':'18px', '--space-unit':'6px', '--control-base-height':'48px', '--line-height-body':'32px'};
+const enlargedTokens = {'--ids-font-size-body':'18px', '--ids-space-unit':'6px', '--ids-control-base-height':'48px', '--ids-line-height-body':'32px'};
 
 const caseKey = (kind, variant, state, layout) => [kind, variant, state, layout].join('/');
 function markup() {
@@ -30,7 +30,7 @@ function markup() {
 async function mount(page, testInfo) {
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head><style>
-    body { margin:0; padding:16px; font:18px/1.6 Georgia,serif; background:var(--canvas); }
+    body { margin:0; padding:16px; font:18px/1.6 Georgia,serif; background:var(--ids-canvas); }
     #cases { display:grid; gap:16px; width:640px; }
     [data-case] { min-width:0; }
   </style></head><body><main id="cases">${markup()}</main></body></html>`);
@@ -52,7 +52,7 @@ async function resize(page, width, enlarged) {
 // Boxes are relative to the field group so equal layouts compare equal anywhere on the page.
 function measure(page) {
   return page.locator('[data-case]').evaluateAll(cases => Object.fromEntries(cases.map(root => {
-    const group = root.querySelector('.idsDatePicker-rangeGroup');
+    const group = root.querySelector('.idsField-pickerRangeGroup');
     const origin = group.getBoundingClientRect();
     const round = value => Math.round(value * 100) / 100;
     const box = node => {
@@ -66,7 +66,7 @@ function measure(page) {
       field:round(root.getBoundingClientRect().width),
       group:{width:round(origin.width), height:round(origin.height), overflow:group.scrollWidth > group.clientWidth},
       start:box(start), end:box(end), button:box(button),
-      separator:getComputedStyle(group.querySelector('.idsDatePicker-rangeSeparator')).display,
+      separator:getComputedStyle(group.querySelector('.idsField-pickerRangeSeparator')).display,
       divider:getComputedStyle(end).boxShadow,
       edge:[edge.borderInlineStartWidth, edge.borderInlineStartStyle, edge.borderInlineStartColor],
       buttonVisibility:edge.visibility,
@@ -80,7 +80,7 @@ function measure(page) {
 function subtleBorder(page) {
   return page.evaluate(() => {
     const probe = document.createElement('span');
-    probe.style.color = 'var(--border-subtle)';
+    probe.style.color = 'var(--ids-border-subtle)';
     document.body.append(probe);
     const color = getComputedStyle(probe).color;
     probe.remove();

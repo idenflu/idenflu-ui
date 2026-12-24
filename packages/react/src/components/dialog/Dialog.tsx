@@ -1,7 +1,10 @@
+import { setDataFlag } from "../../shared/data-flag";
 import * as React from "react";
+import { ButtonGroupContext } from "../../shared/button-group";
 import { createPortal } from "react-dom";
 import { cva } from "class-variance-authority";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
+import { ControlSizeContext } from "../../shared/control-size";
 import { lockDialogScroll } from "../../shared/dialog-scroll-lock";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { enterModal } from "../../shared/modal-stack";
@@ -77,6 +80,11 @@ export type DialogProps = OpenProps & {
 
 const dialogClasses = cva("idsDialog-root", {
   variants: {
+    size: {
+      sm: "idsDialog-sm",
+      md: "idsDialog-md",
+      lg: "idsDialog-lg",
+    },
     variant: {
       default: null,
       divided: "idsDialog-divided",
@@ -218,7 +226,7 @@ export const Dialog = React.forwardRef<
 }, forwardedRef) {
   const [open, setOpen] = useValue(controlledOpen, defaultOpen, onOpenChange);
   const customSize =
-    typeof size === "number" ? { "--dialog-size": `${size}px` } : undefined;
+    typeof size === "number" ? { "--_ids-dialog-size": `${size}px` } : undefined;
   const ref = React.useRef<HTMLDialogElement>(null);
   React.useImperativeHandle(forwardedRef, () => ref.current!, []);
   const openedAsModal = React.useRef<boolean | null>(null);
@@ -273,7 +281,8 @@ export const Dialog = React.forwardRef<
           if (!dialog.getClientRects().length)
             defaultPosition.current = hasDefaultPosition(dialog);
           // Browsers center only modal dialogs.
-          dialog.toggleAttribute(
+          setDataFlag(
+            dialog,
             "data-centered",
             !activeModal && defaultPosition.current
           );
@@ -355,8 +364,12 @@ export const Dialog = React.forwardRef<
       aria-modal={props["aria-modal"] ?? (activeModal ? undefined : false)}
       aria-labelledby={labelledBy}
       ref={ref}
-      className={dialogClasses({ variant, motion, className })}
-      data-size={size}
+      className={dialogClasses({
+        variant,
+        size: typeof size === "number" ? undefined : size,
+        motion,
+        className,
+      })}
       style={customSize ? { ...customSize, ...style } : style}
       onFocus={(event) => {
         revealDialogFocus(event.currentTarget, event.target);
@@ -434,7 +447,11 @@ export const Dialog = React.forwardRef<
       }}
     >
       <DialogTitleContext.Provider value={setTitleId}>
-        {formHost ? createPortal(children, formHost) : children}
+        <ButtonGroupContext.Provider value={null}>
+          <ControlSizeContext.Provider value={undefined}>
+            {formHost ? createPortal(children, formHost) : children}
+          </ControlSizeContext.Provider>
+        </ButtonGroupContext.Provider>
       </DialogTitleContext.Provider>
     </dialog>
   );
@@ -492,6 +509,7 @@ export const DialogActions = React.forwardRef<
     <div
       {...props}
       ref={ref}
+      data-ids-dialog-actions="true"
       className={cva("idsDialog-actions")({ className })}
     />
   );

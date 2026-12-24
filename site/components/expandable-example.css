@@ -4,7 +4,7 @@
 }
 .site-expandable-panel {
   display: grid;
-  gap: var(--space-03);
+  gap: var(--ids-space-03);
   min-width: 0;
 }
 .site-expandable-bar {
@@ -12,18 +12,18 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--space-02) var(--space-04);
+  gap: var(--ids-space-02) var(--ids-space-04);
   min-width: 0;
 }
 .site-expandable-hint {
   display: none;
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
 
   & kbd {
-    padding: 0 var(--space-01);
-    border: 1px solid var(--border);
+    padding: 0 var(--ids-space-01);
+    border: 1px solid var(--ids-border);
     font-family: inherit;
   }
 }
@@ -32,11 +32,11 @@
   inset: 0;
   z-index: var(--z-expanded-example);
   align-content: start;
-  gap: var(--space-04);
-  padding: var(--space-05) var(--space-08) var(--space-08);
+  gap: var(--ids-space-04);
+  padding: var(--ids-space-05) var(--ids-space-08) var(--ids-space-08);
   overflow: auto;
   overscroll-behavior: contain;
-  background: var(--canvas);
+  background: var(--ids-canvas);
 }
 .site-expandable[data-expanded] > .site-expandable-panel:focus {
   outline: none;
@@ -44,7 +44,7 @@
 /* Narrow insets up to 1439px let the widest DataGrid examples show every column at 1280px. */
 @media (max-width: 1439px) {
   .site-expandable[data-expanded] > .site-expandable-panel {
-    padding-inline: var(--space-04);
+    padding-inline: var(--ids-space-04);
   }
 }
 /* Only devices with a keyboard-like pointer show the Escape hint. */
@@ -68,6 +68,6 @@
     display: none;
   }
   .site-expandable[data-expanded] > .site-expandable-panel {
-    padding: var(--space-04);
+    padding: var(--ids-space-04);
   }
 }

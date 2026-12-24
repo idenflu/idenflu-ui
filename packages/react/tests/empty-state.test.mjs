@@ -1,10 +1,11 @@
+import { Icon } from '../dist/icons/dynamic.js';
 // #182: EmptyState shows why a view is empty and what to do next. It only renders markup.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Button, EmptyState, Icon } from '../dist/index.js';
+import { Button, EmptyState } from '../dist/index.js';
 
 const render = props => JSDOM.fragment(renderToStaticMarkup(h(EmptyState, props))).firstElementChild;
 const parts = root => [...root.children].map(child => child.className);

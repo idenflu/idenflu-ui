@@ -8,7 +8,7 @@ export function APIReference() {
       id="chips-api"
       numbered={false}
       title="Chip API"
-      description={"동작 속성이 없는 Chip은 상태·분류를 표시하는 span입니다. onClick, onClickCapture, aria-pressed, type 중 하나를 지정하면 button이 되고, onClose나 closable을 지정하면 내용과 삭제 버튼을 분리합니다. className은 바깥 요소의 idsChip-root와 변형 클래스 뒤에 추가되며, 버튼의 기본 타입은 button입니다."}
+      description={"동작 속성이 없는 Chip은 상태·분류를 표시하는 span입니다. onClick, onClickCapture, aria-pressed, type 중 하나를 지정하면 button이 되고, onClose나 closable을 지정하면 내용과 삭제 버튼을 분리합니다. className은 바깥 요소에 추가되며, 버튼의 기본 타입은 button입니다."}
     >
       <ReferenceTable
         label="Chip 속성"
@@ -23,9 +23,9 @@ export function APIReference() {
           ["onClose", "undefined", "삭제 버튼을 누르면 클릭 이벤트와 함께 호출합니다. closable을 생략하고 지정하면 삭제형 칩이 되며, 호출부에서 항목을 제거합니다."],
           ["disabled", "false", "본문 버튼이나 삭제 버튼을 비활성화합니다. 읽기 전용 칩은 흐리게 표시하고 aria-disabled를 설정합니다."],
           ["ref", "undefined", "읽기 전용 칩의 span, 선택형 칩의 button 또는 삭제형 칩의 삭제 버튼을 가리킵니다."],
-          ["size", "읽기 전용 상위 크기 · 선택·삭제형 md", "sm·md·lg 크기입니다. 기본 높이는 20·24·28px입니다. 읽기 전용 칩은 생략하면 상위 data-size를 따르고, 상위 크기가 없으면 md를 사용합니다. 긴 라벨이 줄바꿈되면 높이가 늘어납니다."],
-          ["color", "neutral", "neutral, info, primary, secondary, success, warning, danger 중 색입니다. 진행 중·검토 중·안내는 Blue 상태색을 유지하는 info를, 브랜드 강조는 브랜드 단계를 따르는 primary를 사용합니다. 선택된 칩(aria-pressed=true)은 neutral에서 --primary-lightest 배경과 --primary 테두리·글자를, 그 밖의 색에서는 해당 색 배경과 --text-on-color 글자를 사용합니다."],
-          ["shape", "rounded", "rounded는 --control-radius를 따르고, pill은 양끝을 둥글게 합니다."],
+          ["size", "읽기 전용은 상위 컨트롤 크기, 그 밖에는 md", "sm·md·lg 크기입니다. 기본 높이는 20·24·28px입니다. size를 생략한 읽기 전용 칩은 Button 같은 컨트롤 안에서 그 크기를 따르고, 그 밖에서는 md를 사용합니다. 긴 라벨이 줄바꿈되면 높이가 늘어납니다."],
+          ["color", "neutral", "neutral, info, primary, secondary, success, warning, danger 중 색입니다. 진행 중·검토 중·안내는 Blue 상태색을 유지하는 info를, 브랜드 강조는 브랜드 단계를 따르는 primary를 사용합니다. 선택된 칩(aria-pressed=true)은 neutral에서 --ids-primary-lightest 배경과 --ids-primary 테두리·글자를, 그 밖의 색에서는 해당 색 배경과 --ids-text-on-color 글자를 사용합니다."],
+          ["shape", "rounded", "rounded는 --ids-control-radius를 따르고, pill은 양끝을 둥글게 합니다."],
         ]}
       />
     </Section>
@@ -53,13 +53,13 @@ export function KeyboardReference() {
 
 const areaCss = `/* 상태 칩 영역: 이 안의 칩 배경이 바뀝니다. */
 .statusSummary {
-  --chip-background: var(--surface-raised);
+  --ids-chip-background: var(--ids-surface-raised);
 }
 
 /* 필터 칩 영역 */
 .filterChips {
-  --chip-border: var(--border-strong);
-  --chip-border-hover: var(--text-secondary);
+  --ids-chip-border: var(--ids-border-strong);
+  --ids-chip-border-hover: var(--ids-text-secondary);
 }`;
 
 export function StyleReference() {
@@ -73,16 +73,16 @@ export function StyleReference() {
       <ReferenceTable
         label="Chip 스타일"
         rows={[
-          ["--chip-background", "CSS 변수", "neutral transparent · info --info-lightest · primary --primary-lightest · secondary --secondary · success --success-lightest · warning --warning-lightest · danger --danger-lightest", "읽기 전용 칩과 선택하지 않은 칩의 배경입니다. soft는 같은 색을 쓰되 neutral만 --surface-hover이고, outline은 투명합니다. fill은 --chip-pressed-background의 기본값과 같은 진한 색이며 neutral만 --surface-inverse입니다."],
-          ["--chip-text", "CSS 변수", "fill --text-on-color · neutral --text · info --info · primary --primary · secondary --text · success --success · warning --warning · danger --danger", "읽기 전용 칩과 선택하지 않은 칩의 글자색입니다."],
-          ["--chip-border", "CSS 변수", "soft·fill transparent · neutral --border · info --info-lighter · primary --primary-lighter · secondary --border-strong · success --success-lighter · warning --warning-lighter · danger --danger-lighter", "읽기 전용 칩과 선택하지 않은 칩의 1px 테두리입니다. outline은 info·primary·success·warning·danger에서 -lighter 대신 한 단계 진한 -light를 사용합니다."],
-          ["--chip-border-hover", "CSS 변수", "neutral --border-hover · info --info · primary --primary · secondary --secondary-darkest · success --success · warning --warning · danger --danger", "버튼으로 동작하는 칩의 호버 테두리입니다. fill은 글자색과 같습니다."],
-          ["--chip-pressed-background", "CSS 변수", "neutral --primary-lightest · info --info · primary --primary · secondary --secondary-darkest · success --success · warning --warning · danger --danger", "선택한 칩(aria-pressed=\"true\")의 배경과 테두리입니다. 선택한 neutral 칩은 --primary 테두리와 글자를 유지합니다."],
-          ["--chip-padding-inline", "CSS 변수", "--space-02", "md의 좌우 여백입니다. sm은 2px 작고 lg는 2px 큽니다."],
-          ["--chip-font-size", "CSS 변수", "--font-size-body보다 1px 작게", "md와 lg의 글자 크기입니다. sm은 1px 더 작습니다."],
+          ["--ids-chip-background", "CSS 변수", "neutral transparent · info --ids-info-lightest · primary --ids-primary-lightest · secondary --ids-secondary · success --ids-success-lightest · warning --ids-warning-lightest · danger --ids-danger-lightest", "읽기 전용 칩과 선택하지 않은 칩의 배경입니다. --ids-info-tint, --ids-primary-tint, --ids-danger-tint로 해당 색의 연한 배경을 바꿉니다. soft는 같은 색을 쓰되 neutral만 --ids-surface-hover이고, outline은 투명합니다. fill은 --ids-chip-pressed-background의 기본값과 같은 진한 색이며 neutral만 --ids-surface-inverse입니다."],
+          ["--ids-chip-text", "CSS 변수", "fill --ids-text-on-color · neutral --ids-text · info --ids-info · primary --ids-primary · secondary --ids-text · success --ids-success · warning --ids-warning · danger --ids-danger", "읽기 전용 칩과 선택하지 않은 칩의 글자색입니다. 연한 배경 위에는 --ids-info-tint-text, --ids-primary-tint-text, --ids-danger-tint-text를 지정할 수 있습니다. fill과 선택 상태는 --ids-primary-fill-text, --ids-info-fill-text, --ids-success-fill-text, --ids-warning-fill-text, --ids-danger-fill-text로 조정합니다."],
+          ["--ids-chip-border", "CSS 변수", "soft·fill transparent · neutral --ids-border · info --ids-info-lighter · primary --ids-primary-lighter · secondary --ids-border-strong · success --ids-success-lighter · warning --ids-warning-lighter · danger --ids-danger-lighter", "읽기 전용 칩과 선택하지 않은 칩의 1px 테두리입니다. outline은 info·primary·success·warning·danger에서 -lighter 대신 한 단계 진한 -light를 사용합니다."],
+          ["--ids-chip-border-hover", "CSS 변수", "neutral --ids-border-hover · info --ids-info · primary --ids-primary · secondary --ids-secondary-darkest · success --ids-success · warning --ids-warning · danger --ids-danger", "버튼으로 동작하는 칩의 호버 테두리입니다. fill은 글자색과 같습니다."],
+          ["--ids-chip-pressed-background", "CSS 변수", "neutral --ids-primary-lightest · info --ids-info · primary --ids-primary · secondary --ids-secondary-darkest · success --ids-success · warning --ids-warning · danger --ids-danger", "선택한 칩(aria-pressed=\"true\")의 배경과 테두리입니다. 선택한 neutral 칩은 --ids-primary 테두리와 글자를 유지합니다."],
+          ["--ids-chip-padding-inline", "CSS 변수", "--ids-space-02", "md의 좌우 여백입니다. sm은 2px 작고 lg는 2px 큽니다."],
+          ["--ids-chip-font-size", "CSS 변수", "--ids-font-size-body보다 1px 작게", "md와 lg의 글자 크기입니다. sm은 1px 더 작습니다."],
         ]}
       />
-      <p className="site-caption">비활성 칩은 변수와 관계없이 --surface-disabled·--border-disabled·--text-disabled로 표시합니다.</p>
+      <p className="site-caption">비활성 칩은 변수와 관계없이 --ids-surface-disabled·--ids-border-disabled·--ids-text-disabled로 표시합니다.</p>
       <CodeBlock code={areaCss} language="css" copy aria-label="칩 영역 CSS 코드" />
     </Section>
   );

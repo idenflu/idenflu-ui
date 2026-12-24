@@ -11,7 +11,7 @@ function errorState(input) {
     const group = element.closest('.idsField-group');
     const error = group.parentElement.querySelector(':scope > .idsField-error');
     const probe = document.createElement('span');
-    probe.style.color = 'var(--border-danger)';
+    probe.style.color = 'var(--ids-border-danger)';
     document.body.append(probe);
     const danger = getComputedStyle(probe).color;
     probe.remove();

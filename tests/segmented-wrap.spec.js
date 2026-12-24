@@ -147,13 +147,13 @@ test('reduced motion switches rows without sliding, and a resize during a slide 
 });
 
 test('larger text and a late font wrap the options again', async ({ page }) => {
-  await mountPackage(page, source, { css: `${css} #root { --font-size-body: 14px; }`, width: '520px' });
+  await mountPackage(page, source, { css: `${css} #root { --ids-font-size-body: 14px; }`, width: '520px' });
   expectEqualRow(await layout(page, '여섯'), '14px');
-  await page.addStyleTag({ content: '#root { --font-size-body: 28px !important; }' });
+  await page.addStyleTag({ content: '#root { --ids-font-size-body: 28px !important; }' });
   await resize(page, '520px');
   expectReadable(await layout(page, '여섯'), '28px');
   expect((await layout(page, '여섯')).rows).toBeGreaterThan(1);
-  await page.addStyleTag({ content: '#root { --font-size-body: 14px !important; }' });
+  await page.addStyleTag({ content: '#root { --ids-font-size-body: 14px !important; }' });
   await resize(page, '521px');
   expectEqualRow(await layout(page, '여섯'), '되돌림');
 
@@ -163,7 +163,7 @@ test('larger text and a late font wrap the options again', async ({ page }) => {
   const before = await layout(page, '여섯');
   await page.evaluate(async () => {
     const face = new FontFace('Late', 'url(/packages/react/dist/assets/fonts/PretendardVariable.woff2)', { sizeAdjust: '180%', weight: '45 930' });
-    document.getElementById('root').style.setProperty('--font-family-body', 'Late, "Pretendard Variable"');
+    document.getElementById('root').style.setProperty('--ids-font-family-body', 'Late, "Pretendard Variable"');
     await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
     document.fonts.add(face);
     await face.load();

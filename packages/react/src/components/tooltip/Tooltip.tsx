@@ -1,15 +1,10 @@
 import * as React from "react";
-import { cva } from "class-variance-authority";
+import { ButtonGroupContext, ButtonGroupTrigger } from "../../shared/button-group";
+import { tooltipClasses, tooltipContent } from "./tooltip-styles";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { dataAttributes } from "../../shared/forwarded-props";
 import { useValue } from "../../shared/use-value";
 import { useTooltipPosition, type TooltipSide } from "./tooltip-position";
-
-const tooltipClasses = cva("idsTooltip-root", {
-  variants: {
-    open: { true: "idsTooltip-open" },
-  },
-});
 
 export interface TooltipProps {
   /**
@@ -85,6 +80,7 @@ export const Tooltip = React.forwardRef<
   ...props
 }, ref) {
   const contentId = React.useId();
+  const group = React.useContext(ButtonGroupContext);
   const [open, updateOpen] = useValue(controlledOpen, defaultOpen, onOpenChange);
   // Delayed changes read the latest state and handler, and only real changes are reported.
   const latest = React.useRef({ open, updateOpen });
@@ -131,7 +127,8 @@ export const Tooltip = React.forwardRef<
       id={id}
       ref={wrap}
       data-placement={placement}
-      className={tooltipClasses({ open })}
+      data-open={open || undefined}
+      className={tooltipClasses({ nestedTrigger: group?.wrapped })}
       onMouseEnter={() => {
         hovered.current = true;
         schedule(true, enterDelay);
@@ -159,13 +156,15 @@ export const Tooltip = React.forwardRef<
         setOpen(false);
       }}
     >
-      {React.cloneElement(children, {
-        "aria-describedby": repeatsName
-          ? existing
-          : [existing, contentId].filter(Boolean).join(" "),
-      })}
-      <span ref={bubble} id={contentId} role="tooltip" className="idsTooltip-content">
-        {content}
+      <ButtonGroupTrigger>
+        {React.cloneElement(children, {
+          "aria-describedby": repeatsName
+            ? existing
+            : [existing, contentId].filter(Boolean).join(" "),
+        })}
+      </ButtonGroupTrigger>
+      <span ref={bubble} id={contentId} role="tooltip" className={tooltipContent()}>
+        <ButtonGroupContext.Provider value={null}>{content}</ButtonGroupContext.Provider>
       </span>
     </span>
   );

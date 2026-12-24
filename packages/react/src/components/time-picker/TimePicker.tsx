@@ -1,9 +1,9 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
-import { Icon } from "../icon/Icon";
+import { ClockIcon } from "../../icons";
 import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
-import { type BaseField } from "../../shared/field-types";
+import { type PickerField } from "../../shared/field-types";
 import { hasFieldError } from "../../shared/field-error";
 import { dataAttributes, focusWithin } from "../../shared/forwarded-props";
 import { useEscapeLayer } from "../../shared/escape-layer";
@@ -33,7 +33,7 @@ type Candidate = { prefix: string; first: number; last: number };
 
 /** 24시간 형식의 HH:mm 시각이며 showSeconds를 켜면 HH:mm:ss입니다. 빈 값은 null입니다. */
 export type TimeValue = string | null;
-export interface TimePickerProps extends BaseField {
+export interface TimePickerProps extends PickerField {
   /**
    * 부모가 관리하는 시각이며 빈 값은 null입니다. onValueChange에서 부모 상태를
    * 갱신하세요.
@@ -89,7 +89,7 @@ export interface TimePickerProps extends BaseField {
   variant?: "default" | "fill";
 }
 
-const rootClasses = cva("idsField-root idsTimePicker-root", {
+const rootClasses = cva("idsField-root", {
   variants: {
     labelPosition: { top: null, left: "idsField-horizontal idsControl" },
     hideLabel: { true: "idsField-labelHidden", false: null },
@@ -391,7 +391,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
           {required && !hideLabel && <RequiredMark mark={requiredMark} />}
         </label>
         <div
-          className="idsControl idsField-body idsDatePicker-body"
+          className="idsControl idsField-body idsField-pickerBody"
           data-size={size ?? "md"}
           ref={root}
           onBlur={(event) => {
@@ -403,7 +403,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
               close();
           }}
         >
-          <div className="idsField-group idsDatePicker-group">
+          <div className="idsField-group idsField-pickerGroup">
             <input
               {...dataAttributes(props)}
               ref={input}
@@ -470,7 +470,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
               }}
               onClick={() => (open ? close(true) : openPanel())}
             >
-              <Icon name="clock" />
+              <ClockIcon />
             </button>
           </div>
           {/* Unreadable text is submitted as typed, like the other fields, not as the last confirmed time. */}
@@ -485,7 +485,8 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
           {open && (
             <div
               ref={popup}
-              className="idsDatePicker-popup idsTimePicker-popup"
+              data-size={size ?? "md"}
+              className={`idsControl idsField-pickerPopup idsTimePicker-popup${classNames?.popup ? ` ${classNames.popup}` : ""}`}
               id={`${base}-popup`}
               role="dialog"
               aria-label={title}
@@ -518,7 +519,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
                   {messages.noOptions}
                 </p>
               )}
-              <div className="idsTimePicker-footer">
+              <div className="idsField-timeFooter">
                 <Button
                   variant="ghost"
                   color="secondary"

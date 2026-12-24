@@ -37,7 +37,7 @@ export function APIReference() {
       <ReferenceTable
         label="DescriptionList 스타일"
         rows={[
-          ["--field-label-width", "CSS 변수", "120px", "labelPosition=\"left\"에서 이름 열의 너비입니다. 필드 라벨과 같은 변수이므로 상위 요소에 지정하면 폼과 상세 정보에 함께 적용됩니다."],
+          ["--ids-field-label-width", "CSS 변수", "120px", "labelPosition=\"left\"에서 이름 열의 너비입니다. 필드 라벨과 같은 변수이므로 상위 요소에 지정하면 폼과 상세 정보에 함께 적용됩니다."],
         ]}
       />
     </Section>

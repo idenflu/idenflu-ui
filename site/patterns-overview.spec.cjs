@@ -26,7 +26,7 @@ test('all eight workflows open by menu, search and a shared example address', {t
   await openMenu();
   const nav = page.locator('#site-nav');
   for (const {route, title} of workflows) {
-    await expect(nav.locator(`a.idsTree-item[href="#/${route}"]`)).toHaveText(title);
+    await expect(nav.locator(`a.docs-tree-item[href="#/${route}"]`)).toHaveText(title);
   }
   if (isMobile) await page.keyboard.press('Escape');
   for (const {route, title} of workflows) {
@@ -102,8 +102,8 @@ test('the patterns overview opens from the start page, the side menu and the doc
   // The overview is the first document of the Patterns menu.
   await openMenu();
   const nav = page.locator('#site-nav');
-  const group = nav.locator('.idsTree-summary').filter({hasText:/^Patterns$/}).locator('..');
-  await expect(group.locator('a.idsTree-item').first()).toHaveAttribute('href', '#/patterns/overview');
+  const group = nav.locator('.docs-tree-summary').filter({hasText:/^Patterns$/}).locator('..');
+  await expect(group.locator('a.docs-tree-item').first()).toHaveAttribute('href', '#/patterns/overview');
 
   // Its previous title still finds it next to the start page.
   await page.goto('/index.html#/overview');

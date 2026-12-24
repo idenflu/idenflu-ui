@@ -41,7 +41,7 @@ export const SelectOptionRow = React.memo(function SelectOptionRow({
     <li
       id={id}
       className={className}
-      data-active={active ? "" : undefined}
+      data-active={active ? true : undefined}
       role="option"
       aria-selected={selected}
       aria-disabled={option.disabled || undefined}
@@ -65,6 +65,7 @@ export const SelectOptionRow = React.memo(function SelectOptionRow({
           aria-hidden="true"
           {...inertProps}
           form=""
+          data-ids-mark-only="true"
           className="idsSelect-optionCheckbox"
         />
       ) : (

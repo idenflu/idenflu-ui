@@ -1,4 +1,5 @@
 const {test, expect} = require('@playwright/test');
+const { expectIcon } = require('./tests/icon-shapes.cjs');
 const {editor, open, noOverflow, views} = require('./tests/playground.cjs');
 
 test('TextField and TextArea keep the typed value and are reset separately', views, async ({page, context}) => {
@@ -139,8 +140,8 @@ test('Alert changes severity, variant and icon', views, async ({page, context}) 
   await expect(alert.code).toContainText('<Alert severity="danger" variant="outline" icon={null}>');
   await alert.copy();
   await alert.choose('icon', '교체');
-  await expect(root.locator('.idsAlert-icon .icon-bell')).toBeVisible();
-  await expect(alert.code).toContainText('icon={<Icon name="bell" />}');
+  await expectIcon(root.locator('.idsAlert-icon'), 'bell');
+  await expect(alert.code).toContainText('icon={<BellIcon />}');
   await alert.copy();
   await alert.reset();
   await expect(root).toHaveClass(/\bidsAlert-info\b/);

@@ -41,20 +41,20 @@ test('default 12-column grids and nested items handle full, numeric and invalid 
 
 test('only space-01 through space-20 expand and explicit axis gaps override gap', () => {
   const style = props => render(h(Grid, {container:true, ...props})).style;
-  assert.equal(style({}).rowGap, 'var(--space-06)');
+  assert.equal(style({}).rowGap, 'var(--ids-space-06)');
   for (let i = 1; i <= 20; i++) {
     const token = 'space-' + String(i).padStart(2, '0');
     const layout = style({gap:token});
-    assert.equal(layout.rowGap, 'var(--' + token + ')');
+    assert.equal(layout.rowGap, 'var(--ids-' + token + ')');
     assert.equal(layout.columnGap, layout.rowGap);
   }
   const gaps = style({gap:'space-03', rowGap:1.5, columnGap:'1rem'});
   assert.equal(gaps.rowGap, '1.5px');
   assert.equal(gaps.columnGap, '1rem');
   assert.equal(style({gap:0}).rowGap, '0px');
-  assert.equal(style({gap:'var(--space-04)'}).columnGap,'var(--space-04)');
+  assert.equal(style({gap:'var(--ids-space-04)'}).columnGap,'var(--ids-space-04)');
   for (const gap of ['space-00','space-21','space-1']) {
-    assert.doesNotMatch(renderToString(h(Grid,{container:true,gap})),/var\(--space-/);
+    assert.doesNotMatch(renderToString(h(Grid,{container:true,gap})),/var\(--ids-space-/);
   }
 });
 

@@ -46,7 +46,7 @@ export const ButtonStateDemos = () => {
             display="flex"
             flexDirection="column"
             gap={16}
-            border="1px solid var(--border-subtle)"
+            border="1px solid var(--ids-border-subtle)"
           >
             <h3 className="site-example-title">{label}</h3>
             <Box display="flex" flexWrap="wrap" alignItems="center" gap={12}>

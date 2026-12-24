@@ -707,6 +707,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "classNames": {
+        "type": "CommandPaletteClassNames | undefined",
+        "optional": true
+      },
       "defaultQuery": {
         "type": "string | undefined",
         "optional": true
@@ -855,6 +859,10 @@
       },
       "className": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "FilterBarClassNames | undefined",
         "optional": true
       },
       "clearFiltersLabel": {
@@ -1072,7 +1080,7 @@
         "optional": true
       },
       "classNames": {
-        "type": "FieldClassNames | undefined",
+        "type": "PickerClassNames | undefined",
         "optional": true
       },
       "defaultValue": {
@@ -1186,7 +1194,7 @@
         "optional": true
       },
       "classNames": {
-        "type": "FieldClassNames | undefined",
+        "type": "PickerClassNames | undefined",
         "optional": true
       },
       "defaultValue": {
@@ -1330,7 +1338,7 @@
         "optional": true
       },
       "classNames": {
-        "type": "FieldClassNames | undefined",
+        "type": "PickerClassNames | undefined",
         "optional": true
       },
       "defaultValue": {
@@ -1448,7 +1456,7 @@
         "optional": true
       },
       "classNames": {
-        "type": "FieldClassNames | undefined",
+        "type": "PickerClassNames | undefined",
         "optional": true
       },
       "defaultValue": {
@@ -1566,7 +1574,7 @@
         "optional": true
       },
       "classNames": {
-        "type": "FieldClassNames | undefined",
+        "type": "PickerClassNames | undefined",
         "optional": true
       },
       "defaultValue": {
@@ -1693,6 +1701,10 @@
       },
       "className": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "DataGridClassNames | undefined",
         "optional": true
       },
       "columns": {
@@ -1947,6 +1959,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "slots": {
+        "type": "DataGridSlots | undefined",
+        "optional": true
+      },
       "sort": {
         "type": "DataGridSort | null | undefined",
         "optional": true
@@ -2074,6 +2090,94 @@
       "overscan": {
         "type": "number | undefined",
         "optional": true
+      }
+    },
+    "DataGridSlots": {
+      "emptyState": {
+        "type": "null | React.ComponentType<DataGridEmptyStateProps> | undefined",
+        "optional": true
+      },
+      "pagination": {
+        "type": "null | React.ComponentType<DataGridPaginationProps> | undefined",
+        "optional": true
+      },
+      "toolbar": {
+        "type": "null | React.ComponentType<DataGridToolbarProps> | undefined",
+        "optional": true
+      }
+    },
+    "DataGridToolbarProps": {
+      "canExport": {
+        "type": "boolean",
+        "optional": false
+      },
+      "canExportSelected": {
+        "type": "boolean",
+        "optional": false
+      },
+      "hasError": {
+        "type": "boolean",
+        "optional": false
+      },
+      "heading": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "loading": {
+        "type": "boolean",
+        "optional": false
+      },
+      "order": {
+        "type": "readonly DataGridToolbarItem[]",
+        "optional": false
+      },
+      "selectedCount": {
+        "type": "number",
+        "optional": false
+      },
+      "tools": {
+        "type": "Readonly<Record<DataGridToolbarItem, React.ReactNode>>",
+        "optional": false
+      }
+    },
+    "DataGridEmptyStateProps": {
+      "message": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "onReset": {
+        "type": "React.MouseEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "reason": {
+        "type": "\"empty\" | \"noResults\"",
+        "optional": false
+      }
+    },
+    "DataGridPaginationProps": {
+      "canNext": {
+        "type": "boolean",
+        "optional": false
+      },
+      "canPrevious": {
+        "type": "boolean",
+        "optional": false
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "onPageChange": {
+        "type": "(page: number) => void",
+        "optional": false
+      },
+      "page": {
+        "type": "number",
+        "optional": false
+      },
+      "pageCount": {
+        "type": "number",
+        "optional": false
       }
     },
     "DataGridFooterContext<T>": {
@@ -3197,6 +3301,10 @@
         "type": "React.ReactNode",
         "optional": false
       },
+      "classNames": {
+        "type": "DropdownMenuClassNames | undefined",
+        "optional": true
+      },
       "defaultOpen": {
         "type": "boolean | undefined",
         "optional": true
@@ -3242,6 +3350,10 @@
       "children": {
         "type": "React.ReactNode",
         "optional": false
+      },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
       },
       "color": {
         "type": "\"danger\" | \"default\" | undefined",
@@ -3445,6 +3557,10 @@
         "type": "React.ReactNode",
         "optional": false
       },
+      "classNames": {
+        "type": "PopoverClassNames | undefined",
+        "optional": true
+      },
       "defaultOpen": {
         "type": "boolean | undefined",
         "optional": true
@@ -3551,6 +3667,10 @@
     "Segmented": {
       "className": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "SegmentedClassNames | undefined",
         "optional": true
       },
       "defaultValue": {
@@ -4497,6 +4617,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "classNames": {
+        "type": "TabsClassNames | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "string | undefined",
         "optional": true
@@ -4535,6 +4659,14 @@
       },
       "ref": {
         "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
+      "showAllTabsButton": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "showScrollButtons": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "size": {
@@ -4591,7 +4723,7 @@
         "type": "string | undefined",
         "optional": true,
         "source": "package",
-        "description": "라벨, 입력, 문구를 감싼 바깥 요소(.idsField-root)에 클래스를 추가합니다. 너비나 필드 토큰(--field-*)은 이 클래스에 지정하고, 입력 요소에는 classNames.input을 사용합니다.",
+        "description": "라벨, 입력, 문구를 감싼 바깥 요소(.idsField-root)에 클래스를 추가합니다. 너비나 필드 토큰(--ids-field-*)은 이 클래스에 지정하고, 입력 요소에는 classNames.input을 사용합니다.",
         "defaultValue": "undefined"
       },
       "classNames": {
@@ -4649,7 +4781,7 @@
         "type": "\"left\" | \"top\" | undefined",
         "optional": true,
         "source": "package",
-        "description": "라벨을 입력 위(top) 또는 왼쪽(left)에 둡니다. 화면 너비가 600px 이하이거나 hideLabel을 지정하면 위쪽 배치를 사용합니다. 왼쪽 라벨의 너비는 --field-label-width로 맞춥니다.",
+        "description": "라벨을 입력 위(top) 또는 왼쪽(left)에 둡니다. 화면 너비가 600px 이하이거나 hideLabel을 지정하면 위쪽 배치를 사용합니다. 왼쪽 라벨의 너비는 --ids-field-label-width로 맞춥니다.",
         "defaultValue": "'top'"
       },
       "name": {
@@ -4676,7 +4808,7 @@
         "description": "prefix가 아이콘처럼 장식일 때 보조 기술에서 숨기고 입력의 설명에서 제외합니다.",
         "defaultValue": "false",
         "examples": [
-          "```tsx\n<TextField label=\"검색\" type=\"search\" prefix={<Icon name=\"search\" />}\n  prefixDecorative />\n```"
+          "```tsx\n<TextField label=\"검색\" type=\"search\" prefix={<SearchIcon />}\n  prefixDecorative />\n```"
         ]
       },
       "readOnly": {
@@ -4761,7 +4893,7 @@
         "type": "string | undefined",
         "optional": true,
         "source": "package",
-        "description": "라벨, 입력, 문구를 감싼 바깥 요소(.idsField-root)에 클래스를 추가합니다. 너비나 필드 토큰(--field-*)은 이 클래스에 지정하고, 입력 요소에는 classNames.input을 사용합니다.",
+        "description": "라벨, 입력, 문구를 감싼 바깥 요소(.idsField-root)에 클래스를 추가합니다. 너비나 필드 토큰(--ids-field-*)은 이 클래스에 지정하고, 입력 요소에는 classNames.input을 사용합니다.",
         "defaultValue": "undefined"
       },
       "classNames": {
@@ -4812,7 +4944,7 @@
         "type": "\"left\" | \"top\" | undefined",
         "optional": true,
         "source": "package",
-        "description": "라벨을 입력 위(top) 또는 왼쪽(left)에 둡니다. 화면 너비가 600px 이하이거나 hideLabel을 지정하면 위쪽 배치를 사용합니다. 왼쪽 라벨의 너비는 --field-label-width로 맞춥니다.",
+        "description": "라벨을 입력 위(top) 또는 왼쪽(left)에 둡니다. 화면 너비가 600px 이하이거나 hideLabel을 지정하면 위쪽 배치를 사용합니다. 왼쪽 라벨의 너비는 --ids-field-label-width로 맞춥니다.",
         "defaultValue": "'top'"
       },
       "maxLength": {
@@ -5135,6 +5267,10 @@
     "Tree": {
       "className": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "TreeClassNames | undefined",
         "optional": true
       },
       "defaultExpanded": {

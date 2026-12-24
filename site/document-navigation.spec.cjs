@@ -64,7 +64,7 @@ test('brand, overview cards and document links use the theme before and after na
   const [text, secondary, primary, focus] = await page.evaluate(() => {
     const probe = document.createElement('span');
     document.body.append(probe);
-    const colors = ['--text', '--text-secondary', '--primary', '--focus'].map(token => {
+    const colors = ['--ids-text', '--ids-text-secondary', '--ids-primary', '--ids-focus'].map(token => {
       probe.style.color = `var(${token})`;
       return getComputedStyle(probe).color;
     });
@@ -192,7 +192,7 @@ test('section targets stay below the measured header at 320px and tablet widths 
       await page.setViewportSize(viewport);
       const label = `${viewport.width}px ${preferences ? '최대 설정' : '기본 설정'}`;
       await openFresh(page, 'components/buttons');
-      await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--font-size-base').trim()), label)
+      await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ids-font-size-base').trim()), label)
         .toBe(preferences ? '18px' : '0.875rem');
       const details = page.locator('.docs-toc');
       await details.locator(':scope > summary').click();

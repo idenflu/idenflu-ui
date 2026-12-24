@@ -1,5 +1,8 @@
 import * as React from "react";
-import { Chip, Icon, Segmented, type ChipProps, type IconName } from "@idenflu/idf-ui-react";
+import { Chip, Segmented, type ChipProps } from "@idenflu/idf-ui-react";
+import { ActivityIcon, PreventiveMaintenanceIcon, FaultIcon, EmergencyStopIcon, ConveyorBeltIcon, AgvIcon, SorterIcon } from "@idenflu/idf-ui-react/icons";
+import { Icon } from "@idenflu/idf-ui-react/icons/dynamic";
+import type { IconName } from "@idenflu/idf-ui-react/icons/names";
 import { Section } from "../../../components/Section";
 import { CodeContent } from "../../../usage-example";
 import { facilityLogisticsIconGroups, iconDescriptions } from "./icon-catalog";
@@ -14,28 +17,29 @@ const comparisons: readonly { label: string; items: readonly { name: IconName; n
 ];
 
 type EquipmentStatus = "running" | "maintenance" | "fault" | "stopped";
-const equipmentStatuses: Record<EquipmentStatus, { label: string; color: NonNullable<ChipProps["color"]>; icon: IconName }> = {
-  running: { label: "가동", color: "success", icon: "activity" },
-  maintenance: { label: "예방 정비", color: "warning", icon: "preventive-maintenance" },
-  fault: { label: "고장", color: "danger", icon: "fault" },
-  stopped: { label: "비상 정지", color: "danger", icon: "emergency-stop" },
+const equipmentStatuses: Record<EquipmentStatus, { label: string; color: NonNullable<ChipProps["color"]>; icon: React.ReactNode }> = {
+  running: { label: "가동", color: "success", icon: <ActivityIcon /> },
+  maintenance: { label: "예방 정비", color: "warning", icon: <PreventiveMaintenanceIcon /> },
+  fault: { label: "고장", color: "danger", icon: <FaultIcon /> },
+  stopped: { label: "비상 정지", color: "danger", icon: <EmergencyStopIcon /> },
 };
-const equipment: readonly { id: string; name: string; icon: IconName }[] = [
-  { id: "cv-101", name: "입고 벨트 컨베이어", icon: "conveyor-belt" },
-  { id: "agv-02", name: "AGV 2호기", icon: "agv" },
-  { id: "st-01", name: "출고 소터", icon: "sorter" },
+const equipment: readonly { id: string; name: string; icon: React.ReactNode }[] = [
+  { id: "cv-101", name: "입고 벨트 컨베이어", icon: <ConveyorBeltIcon size={20} /> },
+  { id: "agv-02", name: "AGV 2호기", icon: <AgvIcon size={20} /> },
+  { id: "st-01", name: "출고 소터", icon: <SorterIcon size={20} /> },
 ];
 
-const equipmentStatusExample = `import { useState } from 'react';
-import { Chip, Icon, Segmented, type ChipProps, type IconName } from '@idenflu/idf-ui-react';
+const equipmentStatusExample = `import { useState, type ReactNode } from 'react';
+import { Chip, Segmented, type ChipProps } from '@idenflu/idf-ui-react';
+import { ActivityIcon, PreventiveMaintenanceIcon, FaultIcon, EmergencyStopIcon, AgvIcon, InboundIcon, OutboundIcon } from '@idenflu/idf-ui-react/icons';
 import '@idenflu/idf-ui-react/styles.css';
 
 type Status = 'running' | 'maintenance' | 'fault' | 'stopped';
-const statuses: Record<Status, { label: string; color: NonNullable<ChipProps["color"]>; icon: IconName }> = {
-  running: { label: '가동', color: 'success', icon: 'activity' },
-  maintenance: { label: '예방 정비', color: 'warning', icon: 'preventive-maintenance' },
-  fault: { label: '고장', color: 'danger', icon: 'fault' },
-  stopped: { label: '비상 정지', color: 'danger', icon: 'emergency-stop' },
+const statuses: Record<Status, { label: string; color: NonNullable<ChipProps["color"]>; icon: ReactNode }> = {
+  running: { label: '가동', color: 'success', icon: <ActivityIcon /> },
+  maintenance: { label: '예방 정비', color: 'warning', icon: <PreventiveMaintenanceIcon /> },
+  fault: { label: '고장', color: 'danger', icon: <FaultIcon /> },
+  stopped: { label: '비상 정지', color: 'danger', icon: <EmergencyStopIcon /> },
 };
 
 export function EquipmentStatusExample() {
@@ -47,15 +51,15 @@ export function EquipmentStatusExample() {
       options={Object.entries(statuses).map(([value, item]) => ({ value, label: item.label }))} />
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
       {/* 설비 종류는 상태와 관계없이 같은 아이콘을 사용합니다. */}
-      <Icon name="agv" size={20} />
+      <AgvIcon size={20} />
       <strong>AGV 2호기</strong>
       <Chip color={current.color} variant={status === 'stopped' ? 'fill' : 'soft'}>
-        <Icon name={current.icon} />{current.label}
+        {current.icon}{current.label}
       </Chip>
     </div>
     <p style={{ display: 'flex', alignItems: 'center', gap: 8, margin: 0 }}>
-      <Icon name="inbound" />입고 12건
-      <Icon name="outbound" />출고 8건
+      <InboundIcon />입고 12건
+      <OutboundIcon />출고 8건
     </p>
   </div>;
 }`;
@@ -141,11 +145,11 @@ export function FacilityLogisticsIconDemos() {
           {equipment.map((item) => (
             <li key={item.id} data-equipment={item.id}>
               <span className="site-row">
-                <Icon name={item.icon} size={20} />
+                {item.icon}
                 <strong>{item.name}</strong>
               </span>
               <Chip color={current.color} variant={status === "stopped" ? "fill" : "soft"}>
-                <Icon name={current.icon} />
+                {current.icon}
                 {current.label}
               </Chip>
             </li>

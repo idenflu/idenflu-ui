@@ -1,7 +1,8 @@
+import { Icon } from '../dist/icons/dynamic.js';
 import * as React from 'react';
 import {
   Dialog, Drawer, Slider, FileUpload, Segmented, Tabs, Alert, AlertTitle, AlertDescription,
-  Card, CardTitle, CardDescription, CardLabel, CardFooter, Badge, BadgeAnchor, Avatar, Icon, Skeleton,
+  Card, CardTitle, CardDescription, CardLabel, CardFooter, Badge, BadgeAnchor, Avatar, Skeleton,
   Pagination, Tooltip, Popover, DropdownMenu, DropdownMenuItem, DropdownMenuLink, DropdownMenuDivider, ButtonLink, Link, CodeBlock, Toast,
   Stepper, CircleProgress, SegmentedProgress, List, ListItem, SelectableList, DataGrid, DataGridCellEditor,
   Spinner, Tree, Slides, SlideTitle, SlideDescription, DataState, CheckboxGroup, RadioGroup, Checkbox, Radio, Chip,
@@ -89,7 +90,7 @@ declare const linkProps: LinkProps;
 // @ts-expect-error Text links have no button colors.
 <Link href="#rules" color="primary">정산 기준</Link>;
 <Avatar ref={span}>AB</Avatar>;
-<Icon ref={span} name="x" />;
+<Icon ref={React.createRef<SVGSVGElement>()} name="x" />;
 <Skeleton ref={span} />;
 <Pagination ref={element} page={1} pageCount={3} onPageChange={noop} />;
 <Tooltip ref={span} content="도움말"><button type="button">도움</button></Tooltip>;

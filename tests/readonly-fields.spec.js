@@ -19,9 +19,9 @@ const contrast = (a, b) => {
 for (const [route, label, container] of [
   ['text-fields', '읽기 전용', '.idsField-input'],
   ['number-fields', '읽기 전용', '.idsField-group'],
-  ['date-picker', '읽기 전용 날짜', '.idsDatePicker-group'],
-  ['time-picker', '읽기 전용 시간', '.idsDatePicker-group'],
-  ['datetime-picker', '읽기 전용 일시', '.idsDatePicker-group'],
+  ['date-picker', '읽기 전용 날짜', '.idsField-pickerGroup'],
+  ['time-picker', '읽기 전용 시간', '.idsField-pickerGroup'],
+  ['datetime-picker', '읽기 전용 일시', '.idsField-pickerGroup'],
   ['select', '읽기 전용 검색 선택', '.idsSelect-searchControl'],
 ]) {
   test(`read-only ${route} keeps body text on its own background @mobile @theme`, async ({ page }) => {
@@ -33,16 +33,16 @@ for (const [route, label, container] of [
       const box = el.closest(selector);
       if (!box) throw new Error(`${selector} does not contain the read-only field`);
       const probe = document.createElement('span');
-      probe.style.color = 'var(--text-readonly)';
-      probe.style.backgroundColor = 'var(--surface-readonly)';
-      probe.style.outlineColor = 'var(--border)';
+      probe.style.color = 'var(--ids-text-readonly)';
+      probe.style.backgroundColor = 'var(--ids-surface-readonly)';
+      probe.style.outlineColor = 'var(--ids-border)';
       (box === el ? box.parentElement : box).appendChild(probe);
       const result = { color: getComputedStyle(el).color, background: getComputedStyle(box).backgroundColor, border: getComputedStyle(box).borderTopColor, expectedColor: getComputedStyle(probe).color, expectedBackground: getComputedStyle(probe).backgroundColor, expectedBorder: getComputedStyle(probe).outlineColor };
-      probe.style.color = 'var(--text)';
+      probe.style.color = 'var(--ids-text)';
       result.bodyColor = getComputedStyle(probe).color;
-      probe.style.color = 'var(--surface-raised)';
+      probe.style.color = 'var(--ids-surface-raised)';
       result.editableBackground = getComputedStyle(probe).color;
-      probe.style.color = 'var(--text-disabled)';
+      probe.style.color = 'var(--ids-text-disabled)';
       result.disabledColor = getComputedStyle(probe).color;
       probe.remove();
       return result;
@@ -192,7 +192,7 @@ async function mountPackage(page, testInfo, render) {
   await page.setContent(`<!doctype html><html lang="ko"><head>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <style>
-      body { margin:0; font:18px/1.6 Georgia,serif; background:var(--canvas); color:var(--text); }
+      body { margin:0; font:18px/1.6 Georgia,serif; background:var(--ids-canvas); color:var(--ids-text); }
       #cases { display:grid; gap:32px; padding:16px; }
       .column { display:grid; grid-template-columns:minmax(0, 1fr); gap:12px; width:min(300px, calc(100vw - 32px)); }
     </style></head><body><button type="button" id="start">시작</button><form id="cases" onsubmit="return false"></form></body></html>`);
@@ -467,13 +467,13 @@ test('package disabled read-only fields keep their disabled buttons, and a bound
   }`);
   const disabledColor = await page.evaluate(() => {
     const probe = document.createElement('span');
-    probe.style.color = 'var(--text-disabled)';
+    probe.style.color = 'var(--ids-text-disabled)';
     document.body.append(probe);
     const color = getComputedStyle(probe).color;
     probe.remove();
     return color;
   });
-  const iconColor = button => button.locator('.idsIcon').evaluate(node => getComputedStyle(node).color);
+  const iconColor = button => button.locator('svg.idsIcon-root').evaluate(node => getComputedStyle(node).stroke);
   for (const variant of variants) {
     const step = (name, direction) => page.getByRole('button', { name: `${name} ${variant} ${direction}`, exact: true });
     // Disabled wins over read-only: the stepper stays visible in the disabled color.

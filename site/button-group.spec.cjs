@@ -37,8 +37,10 @@ test("ButtonGroup size controls its buttons and takes precedence over a child si
     });
     metrics.push(dimensions);
 
-    // Button renders its own size as data-size. Simulate a conflicting child size.
-    await download.evaluate((button, size) => { button.dataset.size = size; }, size === "lg" ? "sm" : "lg");
+    // The example passes size="sm" to Copy and size="lg" to Download.
+    // Both buttons resolve their group size before rendering.
+    await expect(copy).toHaveAttribute("data-size", size);
+    await expect(download).toHaveAttribute("data-size", size);
     await expect(download).toHaveCSS("min-height", `${dimensions.height}px`);
     await expect(download).toHaveCSS("padding-inline-start", `${dimensions.padding}px`);
     await expect(download).toHaveCSS("gap", `${dimensions.gap}px`);
@@ -48,15 +50,14 @@ test("ButtonGroup size controls its buttons and takes precedence over a child si
     expect(metrics[0][key]).toBeLessThan(metrics[1][key]);
     expect(metrics[1][key]).toBeLessThan(metrics[2][key]);
   }
-  // Button keeps one icon-to-label gap (--space-02) at every size.
+  // Button keeps one icon-to-label gap (--ids-space-02) at every size.
   expect(new Set(metrics.map(({ gap }) => gap)).size).toBe(1);
   expect(metrics[0].gap).toBeGreaterThan(0);
 
   const unsized = page.getByRole("group", { name: "파일 작업", exact: true });
   const copy = unsized.getByRole("button", { name: "복사" });
   await expect(copy.locator(".idsIcon-root")).toHaveCSS("width", "16px");
-  await copy.evaluate((button) => { button.dataset.size = "sm"; });
-  await expect(copy.locator(".idsIcon-root")).toHaveCSS("width", "14px");
+  await expect(copy).toHaveAttribute("data-size", "md");
 });
 
 test("ButtonGroup shares outline and interaction styles across colors", {
@@ -76,7 +77,7 @@ test("ButtonGroup shares outline and interaction styles across colors", {
     const colors = Object.fromEntries(
       ["primary", "text", "danger", "text-disabled", "border", "surface-raised",
         "surface-hover", "surface-pressed", "focus"].map((token) => {
-        probe.style.color = `var(--${token})`;
+        probe.style.color = `var(--ids-${token})`;
         return [token, getComputedStyle(probe).color];
       })
     );
@@ -94,7 +95,7 @@ test("ButtonGroup shares outline and interaction styles across colors", {
     [remove, colors.danger],
     [restore, colors["text-disabled"]],
   ]) {
-    await expect(button.locator(".idsIcon-root")).toHaveCSS("background-color", color);
+    await expect(button.locator(".idsIcon-root")).toHaveCSS("stroke", color);
   }
   for (const button of [copy, download, remove]) {
     await expect(button).toHaveCSS("background-color", colors["surface-raised"]);
@@ -153,7 +154,7 @@ test("ButtonGroup document keeps pressed labels and icons readable in both theme
     const style = getComputedStyle(element);
     return {
       color: style.color,
-      icon: getComputedStyle(element.querySelector(".idsIcon-root")).backgroundColor,
+      icon: getComputedStyle(element.querySelector(".idsIcon-root")).stroke,
       background: style.backgroundColor,
       shadow: style.boxShadow,
     };
@@ -167,7 +168,7 @@ test("ButtonGroup document keeps pressed labels and icons readable in both theme
       element.append(probe);
       const result = Object.fromEntries(["primary", "primary-pressed", "text", "danger", "danger-pressed", "danger-dark",
         "surface-hover", "surface-pressed", "focus"].map((token) => {
-        probe.style.color = `var(--${token})`;
+        probe.style.color = `var(--ids-${token})`;
         return [token, getComputedStyle(probe).color];
       }));
       probe.remove();

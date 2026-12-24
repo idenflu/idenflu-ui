@@ -24,7 +24,7 @@ function fixture() {
     async dispose() { await act(async () => root.unmount()); container.remove(); },
   };
 }
-const position = progress => progress.style.getPropertyValue('--progress-position');
+const position = progress => progress.style.getPropertyValue('--_ids-progress-position');
 
 test('Progress renders a native progress with info normal defaults and forwards its ref', async () => {
   const f = fixture(); const ref = React.createRef();

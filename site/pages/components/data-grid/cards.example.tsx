@@ -39,7 +39,7 @@ export function OrderGrid() {
   ];
 
   return (
-    <Box display="grid" gap="var(--space-03)" width="100%" minWidth={0}>
+    <Box display="grid" gap="var(--ids-space-03)" width="100%" minWidth={0}>
       <DataGrid
         label="주문"
         rows={rows}

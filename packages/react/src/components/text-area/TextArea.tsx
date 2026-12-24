@@ -71,7 +71,7 @@ export interface TextAreaProps
   variant?: "default" | "fill";
   /**
    * 라벨, 입력, 문구를 감싼 바깥 요소(.idsField-root)에 클래스를 추가합니다.
-   * 너비나 필드 토큰(--field-*)은 이 클래스에 지정하고, 입력 요소에는
+   * 너비나 필드 토큰(--ids-field-*)은 이 클래스에 지정하고, 입력 요소에는
    * classNames.input을 사용합니다.
    * @defaultValue undefined
    */
@@ -131,7 +131,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
     const effectiveLabelPosition = hideLabel ? "top" : labelPosition;
     // field-sizing ignores rows, so the stylesheet counts the lines itself.
     const lines = autoHeight
-      ? { "--_textarea-rows": props.rows, "--_textarea-max-rows": maxRows, ...style }
+      ? { "--_ids-textarea-rows": props.rows, "--_ids-textarea-max-rows": maxRows, ...style }
       : style;
     const described =
       [describedBy, helperText != null && helperId, showError && errorId]

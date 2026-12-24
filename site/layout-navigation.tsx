@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Icon } from "@idenflu/idf-ui-react";
+import { KeyboardArrowDownIcon, XIcon, MenuIcon } from "@idenflu/idf-ui-react/icons";
 import {
   pageInfo,
   workspaceMenu,
@@ -29,6 +29,7 @@ function PageLink({
   className?: string;
   children?: React.ReactNode;
 }) {
+  const PageIcon = pageInfo[page].icon;
   return (
     <a
       className={className}
@@ -43,7 +44,7 @@ function PageLink({
     >
       {children ?? (
         <>
-          <Icon name={pageInfo[page].icon} />
+          <PageIcon />
           <span>{pageInfo[page].title}</span>
         </>
       )}
@@ -200,7 +201,7 @@ export function TopMenuNavigation({ selected, onPage }: NavigationProps) {
                 aria-current={category === current ? "true" : undefined}
               >
                 <span>{category.title}</span>
-                <Icon name="keyboard-arrow-down" />
+                <KeyboardArrowDownIcon />
               </button>
             )}
             {menu.open === category.id && (
@@ -275,7 +276,7 @@ export function RailNavigation({ selected, onPage }: NavigationProps) {
                 current={category === current ? "page" : undefined}
                 onPage={menu.choose}
               >
-                <Icon name={category.icon} />
+                <category.icon />
                 <span>{category.shortTitle}</span>
               </PageLink>
             ) : (
@@ -284,7 +285,7 @@ export function RailNavigation({ selected, onPage }: NavigationProps) {
                 className="layout-rail-item"
                 aria-current={category === current ? "true" : undefined}
               >
-                <Icon name={category.icon} />
+                <category.icon />
                 <span>{category.shortTitle}</span>
               </button>
             )}
@@ -314,7 +315,7 @@ export function FullMenuNavigation({ selected, onPage }: NavigationProps) {
   return (
     <nav ref={menu.root} className="layout-full-menu" aria-label="주 메뉴">
       <button {...menu.trigger("all")} className="layout-full-menu-trigger">
-        <Icon name={open ? "x" : "menu"} />
+        {open ? <XIcon /> : <MenuIcon />}
         <span>전체 메뉴</span>
       </button>
       {open && (

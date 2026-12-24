@@ -262,17 +262,17 @@ const formatDate = (date: string) => date.replace(/-/g, ".");
 
 const dateStyle: React.CSSProperties = { whiteSpace: "nowrap" };
 const numericStyle: React.CSSProperties = { ...dateStyle, textAlign: "end" };
-const mutedStyle: React.CSSProperties = { color: "var(--text-secondary)" };
+const mutedStyle: React.CSSProperties = { color: "var(--ids-text-secondary)" };
 const primaryTextStyle: React.CSSProperties = {
   display: "block",
-  fontWeight: "var(--font-weight-medium)",
+  fontWeight: "var(--ids-font-weight-medium)",
 };
 const secondaryTextStyle: React.CSSProperties = {
   ...mutedStyle,
   display: "block",
-  marginTop: "var(--space-01)",
-  fontSize: "var(--font-size-caption)",
-  lineHeight: "var(--line-height-caption)",
+  marginTop: "var(--ids-space-01)",
+  fontSize: "var(--ids-font-size-caption)",
+  lineHeight: "var(--ids-line-height-caption)",
 };
 
 /** The docs page adds each section's copy code below its demo. */
@@ -291,7 +291,7 @@ function FillHeightTableDemo({ children }: DemoChildren) {
           display: "flex",
           flexDirection: "column",
           height: "min(300px, 60vh)",
-          gap: "var(--space-03)",
+          gap: "var(--ids-space-03)",
         }}
       >
         <div className="site-table-toolbar">
@@ -899,7 +899,7 @@ const [rowCount, setRowCount] = useState(2);
 const rows = projects.slice(0, rowCount);
 
 <Box display="flex" flexDirection="column"
-     height="min(300px, 60vh)" gap="var(--space-03)">
+     height="min(300px, 60vh)" gap="var(--ids-space-03)">
   <Button size="sm" variant="outline"
           disabled={rowCount >= projects.length}
           onClick={() => setRowCount((count) => count + 1)}>
@@ -948,7 +948,7 @@ const membersUsage = `import {
     {members.map((member) => (
       <TableRow key={member.email}>
         <TableCell>
-          <Box display="flex" alignItems="center" gap="var(--space-03)" minWidth={0}>
+          <Box display="flex" alignItems="center" gap="var(--ids-space-03)" minWidth={0}>
             <Avatar size="sm" shape="circle" aria-hidden="true"
                     color={member.status === '활성' ? 'primary' : 'neutral'}>
               {member.name.slice(0, 1)}

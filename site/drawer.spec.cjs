@@ -13,7 +13,7 @@ test('drawer edges and preset or pixel sizes fit the viewport', {tag:'@mobile'},
   const opener = page.getByRole('button', {name:'패널 미리보기', exact:true});
   const viewport = page.viewportSize();
   // Long enough to read the first frame before the entrance moves on.
-  const slowEntry = await page.addStyleTag({content: 'html:root { --motion-normal: 60s; }'});
+  const slowEntry = await page.addStyleTag({content: 'html:root { --ids-motion-normal: 60s; }'});
   for (const [side, label, x, y] of [
     ['right','오른쪽',36,0],
     ['left','왼쪽',-36,0],

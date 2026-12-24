@@ -11,6 +11,8 @@
     "forceConsistentCasingInFileNames": true,
     "paths": {
       "@idenflu/idf-ui-react": ["../../packages/react/src/index.ts"],
+      "@idenflu/idf-ui-react/icons": ["../../packages/react/src/icons/index.ts"],
+      "@idenflu/idf-ui-react/icons/dynamic": ["../../packages/react/src/icons/dynamic.tsx"],
       "react": ["../../packages/react/node_modules/@types/react"],
       "react/*": ["../../packages/react/node_modules/@types/react/*"],
       "react-dom": ["../../packages/react/node_modules/@types/react-dom"],

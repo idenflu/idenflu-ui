@@ -94,7 +94,7 @@ test('role settings preview the copied CSS and keep app and area values apart', 
   await demo.set('Heading', '글자 크기', 22);
   await demo.set('Title', '행간', 30);
 
-  const css = ':root {\n  --font-size-title: 20px;\n}\n\n.reportArea {\n  --font-size-heading: 22px;\n  --line-height-title: 30px;\n}';
+  const css = ':root {\n  --ids-font-size-title: 20px;\n}\n\n.reportArea {\n  --ids-font-size-heading: 22px;\n  --ids-line-height-title: 30px;\n}';
   const appExpected = ['24 / 32', '18 / 28', '20 / 24', '14 / 22', '12 / 18'];
   const areaExpected = ['24 / 32', '22 / 28', '20 / 30', '14 / 22', '12 / 18'];
   await expect(demo.status).toHaveText('바꾼 값: 앱 전체 1개 · 특정 영역 2개');
@@ -121,7 +121,7 @@ test('role settings preview the copied CSS and keep app and area values apart', 
 
   // Reset clears the chosen scope only.
   await demo.section.getByRole('button', {name: '특정 영역 초기화', exact: true}).click();
-  await expect(demo.code).toHaveText(':root {\n  --font-size-title: 20px;\n}');
+  await expect(demo.code).toHaveText(':root {\n  --ids-font-size-title: 20px;\n}');
   expect(await sampleMetrics(demo.preview('area'))).toEqual(appExpected);
   await demo.scope('앱 전체');
   await expect(demo.field('Title', '글자 크기')).toHaveValue('20');
@@ -140,19 +140,19 @@ test('a larger size raises its line height only while it needs to', async ({page
   const demo = editor(page);
   await demo.set('Body', '글자 크기', 30);
   await expect(demo.field('Body', '행간')).toHaveValue('30');
-  await expect(demo.code).toHaveText(':root {\n  --font-size-body: 30px;\n  --line-height-body: 30px;\n}');
+  await expect(demo.code).toHaveText(':root {\n  --ids-font-size-body: 30px;\n  --ids-line-height-body: 30px;\n}');
   // Passing through the raised field does not turn it into a chosen value.
   await demo.field('Body', '행간').focus();
   await demo.field('Body', '행간').blur();
   await demo.set('Body', '글자 크기', 15);
   await expect(demo.field('Body', '행간')).toHaveValue('22');
-  await expect(demo.code).toHaveText(':root {\n  --font-size-body: 15px;\n}');
+  await expect(demo.code).toHaveText(':root {\n  --ids-font-size-body: 15px;\n}');
 
   // A value outside the range is reported and never reaches the CSS; reset clears the draft.
   await demo.field('Body', '행간').fill('12');
   await demo.field('Body', '행간').press('Enter');
   await expect(demo.field('Body', '행간')).toHaveAttribute('aria-invalid', 'true');
-  await expect(demo.code).toHaveText(':root {\n  --font-size-body: 15px;\n}');
+  await expect(demo.code).toHaveText(':root {\n  --ids-font-size-body: 15px;\n}');
   await demo.section.getByRole('button', {name: '앱 전체 초기화', exact: true}).click();
   await expect(demo.field('Body', '행간')).toHaveValue('22');
   await expect(demo.field('Body', '행간')).not.toHaveAttribute('aria-invalid', 'true');
@@ -169,7 +169,7 @@ test('unset roles follow the docs base settings while chosen roles stay fixed', 
   await expect(demo.field('Body', '글자 크기')).toHaveValue('16');
   await expect(demo.field('Title', '글자 크기')).toHaveValue('20');
   expect(await sampleMetrics(demo.preview('app'))).toEqual(['26 / 36', '20 / 32', '20 / 28', '16 / 26', '14 / 22']);
-  await expect(demo.code).toHaveText(':root {\n  --font-size-title: 20px;\n}');
+  await expect(demo.code).toHaveText(':root {\n  --ids-font-size-title: 20px;\n}');
   await page.evaluate(() => window.IdenfluPreferences.reset());
   await expect(note).toHaveCount(0);
   await expect(demo.field('Body', '글자 크기')).toHaveValue('14');

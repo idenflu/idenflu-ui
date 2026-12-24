@@ -3,7 +3,8 @@ const { mountPackage } = require('./fixtures/mount-package.cjs');
 
 test('values start at the same place after a leading icon in every field', async ({ page }) => {
   const errors = await mountPackage(page, `
-    const icon = <ui.Icon name="search" />;
+    import { SearchIcon } from './dist/icons/index.js';
+    const icon = <SearchIcon />;
     const options = [{ value: 'a', label: '가산' }];
     export default () => <div style={{ width: 320 }}>{['sm', 'md', 'lg'].map(size => <section key={size} data-testid={size}>
       <ui.TextField size={size} label="이름" prefix={icon} defaultValue="가산" />

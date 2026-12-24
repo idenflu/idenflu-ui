@@ -4,6 +4,9 @@
     "paths": {
       "@idenflu/idf-ui-react": ["../packages/react/src/index.ts"],
       "@idenflu/idf-ui-react/icons": ["../packages/react/src/icons/index.ts"],
+      "@idenflu/idf-ui-react/icons/dynamic": ["../packages/react/src/icons/dynamic.tsx"],
+      "@idenflu/idf-ui-react/icons/names": ["../packages/react/src/icons/names.ts"],
+      "@idenflu/idf-ui-react/theme": ["../packages/react/src/theme.ts"],
       "@idenflu/idf-ui-react/package.json": ["../packages/react/package.json"],
       "@idenflu/idf-ui-react/tokens.json": ["../packages/react/src/tokens.json"],
       "react": ["../packages/react/node_modules/@types/react"],

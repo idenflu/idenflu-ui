@@ -1,26 +1,26 @@
 :where(:root) {
-  --space-unit: 0.25rem;
+  --ids-space-unit: 0.25rem;
 }
 
 :root {
-  --space-01: calc(var(--space-unit) * 1);
-  --space-02: calc(var(--space-unit) * 2);
-  --space-03: calc(var(--space-unit) * 3);
-  --space-04: calc(var(--space-unit) * 4);
-  --space-05: calc(var(--space-unit) * 5);
-  --space-06: calc(var(--space-unit) * 6);
-  --space-07: calc(var(--space-unit) * 7);
-  --space-08: calc(var(--space-unit) * 8);
-  --space-09: calc(var(--space-unit) * 9);
-  --space-10: calc(var(--space-unit) * 10);
-  --space-11: calc(var(--space-unit) * 11);
-  --space-12: calc(var(--space-unit) * 12);
-  --space-13: calc(var(--space-unit) * 13);
-  --space-14: calc(var(--space-unit) * 14);
-  --space-15: calc(var(--space-unit) * 15);
-  --space-16: calc(var(--space-unit) * 16);
-  --space-17: calc(var(--space-unit) * 17);
-  --space-18: calc(var(--space-unit) * 18);
-  --space-19: calc(var(--space-unit) * 19);
-  --space-20: calc(var(--space-unit) * 20);
+  --ids-space-01: calc(var(--ids-space-unit) * 1);
+  --ids-space-02: calc(var(--ids-space-unit) * 2);
+  --ids-space-03: calc(var(--ids-space-unit) * 3);
+  --ids-space-04: calc(var(--ids-space-unit) * 4);
+  --ids-space-05: calc(var(--ids-space-unit) * 5);
+  --ids-space-06: calc(var(--ids-space-unit) * 6);
+  --ids-space-07: calc(var(--ids-space-unit) * 7);
+  --ids-space-08: calc(var(--ids-space-unit) * 8);
+  --ids-space-09: calc(var(--ids-space-unit) * 9);
+  --ids-space-10: calc(var(--ids-space-unit) * 10);
+  --ids-space-11: calc(var(--ids-space-unit) * 11);
+  --ids-space-12: calc(var(--ids-space-unit) * 12);
+  --ids-space-13: calc(var(--ids-space-unit) * 13);
+  --ids-space-14: calc(var(--ids-space-unit) * 14);
+  --ids-space-15: calc(var(--ids-space-unit) * 15);
+  --ids-space-16: calc(var(--ids-space-unit) * 16);
+  --ids-space-17: calc(var(--ids-space-unit) * 17);
+  --ids-space-18: calc(var(--ids-space-unit) * 18);
+  --ids-space-19: calc(var(--ids-space-unit) * 19);
+  --ids-space-20: calc(var(--ids-space-unit) * 20);
 }

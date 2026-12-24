@@ -1,5 +1,7 @@
-svg.idsIcon {
+/* Every icon, static or dynamic, is an <svg> with this class. The width and height
+   attributes set its size, so a component's own rule can resize it. */
+.idsIcon-root {
   display: inline-block;
-  flex: 0 0 auto;
+  flex: none;
   vertical-align: middle;
 }

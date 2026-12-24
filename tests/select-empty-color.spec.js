@@ -37,7 +37,7 @@ const combobox = (page, name) => page.getByRole('combobox', { name: new RegExp(`
 const shownColor = trigger => trigger.locator('.idsSelect-valueText').evaluate(node => getComputedStyle(node).color);
 const token = (page, name) => page.evaluate(name => {
   const probe = document.body.appendChild(document.createElement('i'));
-  probe.style.color = `var(--${name})`;
+  probe.style.color = `var(--ids-${name})`;
   const { color } = getComputedStyle(probe);
   probe.remove();
   return color;

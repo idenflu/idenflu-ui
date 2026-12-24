@@ -39,6 +39,36 @@
         "default": "./dist/icons/index.cjs"
       }
     },
+    "./icons/dynamic": {
+      "import": {
+        "types": "./dist/icons/dynamic.d.ts",
+        "default": "./dist/icons/dynamic.js"
+      },
+      "require": {
+        "types": "./dist/icons/dynamic.d.cts",
+        "default": "./dist/icons/dynamic.cjs"
+      }
+    },
+    "./icons/names": {
+      "import": {
+        "types": "./dist/icons/names.d.ts",
+        "default": "./dist/icons/names.js"
+      },
+      "require": {
+        "types": "./dist/icons/names.d.cts",
+        "default": "./dist/icons/names.cjs"
+      }
+    },
+    "./theme": {
+      "import": {
+        "types": "./dist/theme.d.ts",
+        "default": "./dist/theme.js"
+      },
+      "require": {
+        "types": "./dist/theme.d.cts",
+        "default": "./dist/theme.cjs"
+      }
+    },
     "./styles.css": "./dist/styles.css",
     "./normalize.css": "./dist/normalize.css",
     "./tokens.json": "./dist/tokens.json",

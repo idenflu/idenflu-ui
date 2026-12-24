@@ -12,8 +12,8 @@ for (const scrollGrid of [false, true]) {
       await navigation.getByRole('treeitem', { name: label, exact: true }).click();
     }
     await navigation.getByRole('treeitem', { name: '전체 프로젝트', exact: true }).click();
-    const panel = page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
-    const grid = panel.locator('.idsDataGrid-scroll');
+    const panel = page.locator('.layout-workspace-panel:not([hidden])');
+    const grid = panel.locator('.layout-project-scroll');
     if (scrollGrid) {
       await grid.evaluate(element => { element.scrollTop = 100; element.scrollLeft = element.scrollWidth; });
       await expect.poll(() => grid.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
@@ -28,7 +28,7 @@ for (const scrollGrid of [false, true]) {
     // A bounding-box-only check misses a header painted above the menu.
     const target = await page.evaluate(() => {
       const menu = document.querySelector('.layout-tabs-toolbar [role="menu"]');
-      const headers = [...document.querySelectorAll('.layout-workspace-tabs > .idsTabs-panel:not([hidden]) .idsDataGrid-table thead th')];
+      const headers = [...document.querySelectorAll('.layout-workspace-panel:not([hidden]) .layout-project-table thead th')];
       const menuRect = menu.getBoundingClientRect();
       const names = new Set(['진행 중 프로젝트', '검토 요청', '완료된 프로젝트', '마스터-디테일', '멤버 관리', '워크스페이스 설정', '알림 설정', '버티컬 탭 설정']);
       for (const item of menu.querySelectorAll('[role="menuitem"]')) {
@@ -50,6 +50,6 @@ for (const scrollGrid of [false, true]) {
     expect(target.hit, 'menu must receive pointer events above the grid header').toBe(true);
     await page.mouse.click(target.x, target.y);
     await expect(menu).toBeHidden();
-    await expect(page.locator('.layout-workspace-tabs > .idsTabs-list [role="tab"][aria-selected="true"]')).toContainText(target.label);
+    await expect(page.locator('.layout-workspace-list [role="tab"][aria-selected="true"]')).toContainText(target.label);
   });
 }

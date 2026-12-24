@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 const sample = '/index.html?layout=sidebar';
-const activePanel = page => page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
+const activePanel = page => page.locator('.layout-workspace-panel:not([hidden])');
 
 test('project results keep their applied conditions while the next query is edited', async ({ page }) => {
   await page.goto(sample);
@@ -58,5 +58,5 @@ test('member search applies immediately and the last condition can be removed by
   await remove.press('Enter');
   await expect(keyword).toHaveValue('');
   await expect(rows.nth(1)).toBeVisible();
-  await expect(panel.locator('.idsFilterBar-root:focus-within')).toHaveCount(1);
+  await expect(panel.locator('.layout-member-filters:focus-within')).toHaveCount(1);
 });

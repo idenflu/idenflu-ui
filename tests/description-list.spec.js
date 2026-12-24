@@ -72,7 +72,7 @@ test('names on the left share one column until the value gets narrow', async ({ 
 
 test('the left names use the label width of the fields around them', async ({ page }) => {
   await mountPackage(page, `export default function () {
-    return <div style={{ '--field-label-width': '180px' }}>
+    return <div style={{ '--ids-field-label-width': '180px' }}>
       <ui.TextField labelPosition="left" label="이름" />
       <ui.DescriptionList labelPosition="left" columns={2}>
         <ui.DescriptionListItem label="거래처">한빛물류</ui.DescriptionListItem>
@@ -83,7 +83,7 @@ test('the left names use the label width of the fields around them', async ({ pa
   // Two items of 180 + 16 + 160px and a gap take 736px.
   let shown = await layout(page);
   expect(firstRow(shown)).toBe(1);
-  const field = await page.locator('input').evaluate(input => Math.round(input.closest('.idsField-body, .idsField-control, .idsField-group')?.getBoundingClientRect().left ?? input.getBoundingClientRect().left));
+  const field = await page.locator('input').evaluate(input => Math.round(input.closest('.idsField-body, .idsField-group')?.getBoundingClientRect().left ?? input.getBoundingClientRect().left));
   const value = await page.locator('dd').first().evaluate(node => Math.round(node.getBoundingClientRect().left));
   expect(Math.abs(value - field)).toBeLessThanOrEqual(1);
   await setWidth(page, 740);

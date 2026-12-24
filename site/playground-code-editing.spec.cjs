@@ -78,7 +78,7 @@ test('edits run in the preview, and 되돌리기 returns to the chosen props', v
   await playground.choose('variant', 'outline');
   const address = page.url(), source = await code.textContent();
   await editButton.click();
-  await expect(preview.getByRole('button', {name: '저장', exact: true})).toHaveClass(/idsButton-outline/);
+  await expect(preview.getByRole('button', {name: '저장', exact: true})).not.toHaveCSS('box-shadow', 'none');
   for (const control of [playground.option('variant', 'soft'), root.getByRole('switch', {name: 'disabled'}),
     root.getByRole('button', {name: '기본값으로 되돌리기'}), root.getByRole('button', {name: '링크 복사'})]) await expect(control).toBeDisabled();
 
@@ -99,7 +99,7 @@ test('edits run in the preview, and 되돌리기 returns to the chosen props', v
   await expect(editButton).toBeFocused();
   await expect(editor).toHaveCount(0);
   await expect(playground.option('variant', 'outline')).toHaveAttribute('aria-pressed', 'true');
-  await expect(preview.getByRole('button', {name: '저장', exact: true})).toHaveClass(/idsButton-outline/);
+  await expect(preview.getByRole('button', {name: '저장', exact: true})).not.toHaveCSS('box-shadow', 'none');
   expect(await code.textContent()).toBe(source);
   const link = await playground.link();
   expect(decodeURIComponent(link)).toContain('variant=outline');

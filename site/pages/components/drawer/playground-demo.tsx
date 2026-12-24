@@ -5,11 +5,11 @@ import {
   DrawerActions,
   DrawerContent,
   DrawerTitle,
-  Icon,
   IconButton,
   type DrawerSide,
   type DrawerSize,
 } from "@idenflu/idf-ui-react";
+import { XIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import {
   PropsPlayground,
@@ -63,7 +63,7 @@ export function DrawerPlaygroundExample({ values }: { values: DrawerPlaygroundVa
         <header>
           <DrawerTitle>작업 요약</DrawerTitle>
           <IconButton label="작업 요약 닫기" onClick={() => setOpen(false)}>
-            <Icon name="x" />
+            <XIcon />
           </IconButton>
         </header>
         <DrawerContent>
@@ -82,7 +82,8 @@ export function drawerPlaygroundCode(values: DrawerPlaygroundValues) {
   const attributes = jsxAttributes(drawerPlaygroundProps(values));
   return [
     "import { useId, useState } from 'react';",
-    "import { Button, Drawer, DrawerActions, DrawerContent, DrawerTitle, Icon, IconButton } from '@idenflu/idf-ui-react';",
+    "import { Button, Drawer, DrawerActions, DrawerContent, DrawerTitle, IconButton } from '@idenflu/idf-ui-react';",
+    "import { XIcon } from '@idenflu/idf-ui-react/icons';",
     "import '@idenflu/idf-ui-react/styles.css';",
     "",
     "export function DrawerExample() {",
@@ -97,7 +98,7 @@ export function drawerPlaygroundCode(values: DrawerPlaygroundValues) {
     "        <header>",
     "          <DrawerTitle>작업 요약</DrawerTitle>",
     '          <IconButton label="작업 요약 닫기" onClick={() => setOpen(false)}>',
-    '            <Icon name="x" />',
+    '            <XIcon />',
     "          </IconButton>",
     "        </header>",
     "        <DrawerContent>",

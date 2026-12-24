@@ -1,5 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
-import { Grid, Button, Icon, IconButton, Tooltip } from "@idenflu/idf-ui-react";
+import { Grid, Button, IconButton, Tooltip } from "@idenflu/idf-ui-react";
+import { SettingsIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { APIReference, KeyboardReference } from "./api-reference";
 
@@ -34,7 +35,7 @@ export function TooltipDemos() {
                   type="button"
                   label="표시 설정 도움말"
                 >
-                  <Icon name="settings" />
+                  <SettingsIcon />
                 </IconButton>
               </Tooltip>
             </div>
@@ -90,7 +91,8 @@ export function TooltipDemos() {
   );
 }
 
-const usage = `import { Button, Icon, IconButton, Tooltip } from '@idenflu/idf-ui-react';
+const usage = `import { Button, IconButton, Tooltip } from '@idenflu/idf-ui-react';
+import { SettingsIcon } from '@idenflu/idf-ui-react/icons';
 
 const placements = [['top', '위'], ['bottom', '아래'], ['left', '왼쪽'], ['right', '오른쪽']] as const;
 
@@ -101,7 +103,7 @@ export function TooltipExample() {
     </Tooltip>
     {/* 아이콘 버튼의 이름은 label로 지정하고, 툴팁은 보조 설명으로 연결합니다. */}
     <Tooltip content="화면에 표시할 항목을 설정합니다.">
-      <IconButton type="button" label="표시 설정 도움말"><Icon name="settings" /></IconButton>
+      <IconButton type="button" label="표시 설정 도움말"><SettingsIcon /></IconButton>
     </Tooltip>
     <Tooltip content="잠시 후 표시되고 숨겨집니다." enterDelay={500} leaveDelay={500}>
       <Button variant="outline">지연 툴팁</Button>

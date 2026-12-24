@@ -49,7 +49,7 @@ const button = (node, name) => [...node.querySelectorAll('button')].find(element
 const bar = node => node.querySelector('form[role="search"]');
 const summary = node => node.querySelector('.idsFilterBar-filters');
 const chips = node => [...node.querySelectorAll('.idsFilterBar-filter')].map(chip => (chip.querySelector('.idsChip-label') ?? chip).textContent);
-const removers = node => [...(summary(node)?.querySelectorAll('.idsChip-remove') ?? [])];
+const removers = node => [...(summary(node)?.querySelectorAll('button[data-ids-remove-filter]') ?? [])];
 const searchInput = node => node.querySelector('input[type="search"]');
 const trigger = node => node.querySelector('button.idsSelect-trigger');
 
@@ -181,6 +181,7 @@ test('removing a condition by keyboard moves focus to the next condition, the pr
   const f = fixture();
   try {
     await f.render(h(RemovableConditions, { initial:three }));
+    for (const item of removers(f.node)) item.className = 'renamed';
     await activate(removers(f.node)[1]);
     assert.deepEqual(chips(f.node), ['담당 팀 · 플랫폼 개발', '상태 · 완료']);
     assert.equal(nameOf(document.activeElement), '상태 필터 해제: 완료', 'the next condition takes its place');

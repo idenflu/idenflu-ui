@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 test('datetime selection stays pending until confirmation and cancel restores the committed value', {tag:'@mobile'}, async ({ page }) => {
   await page.goto('/index.html#/components/datetime-picker');
-  const field = page.locator('.idsDateTimePicker-root').filter({ has: page.locator('#datetime-basic') });
+  const field = page.locator('.idsField-root').filter({ has: page.locator('#datetime-basic') });
   const result = page.getByRole('status').filter({ hasText: '확정된 일시:' });
   await field.getByRole('button', { name: '날짜 및 시간 선택 열기' }).click();
   const dialog = page.getByRole('dialog', { name: '날짜 및 시간 선택', exact: true });
@@ -38,7 +38,7 @@ test('datetime range rejects a reversed time and updates the selected endpoint w
   await end.fill('2026-11-12 10:30');
   await end.press('Enter');
   await expect(result).toContainText('2026-11-12 10:30');
-  const field = page.locator('.idsDateTimePicker-root').filter({ has: start });
+  const field = page.locator('.idsField-root').filter({ has: start });
   await field.getByRole('button', { name: '기간 및 시간 선택 열기' }).click();
   const dialog = page.getByRole('dialog', { name: '기간 및 시간 선택', exact: true });
   await dialog.getByRole('button', { name: '다음', exact: true }).click();
@@ -50,7 +50,7 @@ test('datetime range rejects a reversed time and updates the selected endpoint w
 
 test('datetime popup stays within the viewport and its confirmation remains reachable', {tag:'@mobile'}, async ({ page }) => {
   await page.goto('/index.html#/components/datetime-picker');
-  const field = page.locator('.idsDateTimePicker-root').filter({ has: page.locator('#datetime-basic') });
+  const field = page.locator('.idsField-root').filter({ has: page.locator('#datetime-basic') });
   await field.getByRole('button', { name: '날짜 및 시간 선택 열기' }).click();
   const dialog = page.getByRole('dialog', { name: '날짜 및 시간 선택', exact: true });
   const box = await dialog.boundingBox();
@@ -68,7 +68,7 @@ test('datetime popup stays within the viewport and its confirmation remains reac
 
 test('an empty datetime range completes start date and time before moving to the end', {tag:'@mobile'}, async ({ page }) => {
   await page.goto('/index.html#/components/datetime-picker');
-  const field = page.locator('.idsDateTimePicker-root').filter({ has: page.locator('#datetime-range-empty-start') });
+  const field = page.locator('.idsField-root').filter({ has: page.locator('#datetime-range-empty-start') });
   await field.getByRole('button', { name: '기간 및 시간 선택 열기' }).click();
   const dialog = page.getByRole('dialog', { name: '기간 및 시간 선택', exact: true });
   const steps = dialog.locator('.idsDateTimePicker-rangeTab');
@@ -102,21 +102,21 @@ test('datetime calendar uses the existing date picker typography and control sty
       const style = getComputedStyle(document.querySelector(selector));
       return Object.fromEntries(['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'color', 'height', 'padding', 'backgroundColor'].map(key => [key, style[key]]));
     };
-    return { heading: read('.idsDatePicker-popup .idsDatePicker-header strong'), weekdays: read('.idsDatePicker-popup .idsDatePicker-weekdays'), day: read('.idsDatePicker-popup .idsDatePicker-day:not([aria-pressed="true"]):not([aria-current="date"])'), navigation: read('.idsDatePicker-popup .idsDatePicker-navigation') };
+    return { heading: read('.idsField-pickerPopup .idsDatePicker-header strong'), weekdays: read('.idsField-pickerPopup .idsDatePicker-weekdays'), day: read('.idsField-pickerPopup .idsDatePicker-day:not([aria-pressed="true"]):not([aria-current="date"])'), navigation: read('.idsField-pickerPopup .idsDatePicker-navigation') };
   };
   await page.goto('/index.html#/components/date-picker');
-  const dateField = page.locator('.idsDatePicker-body').filter({ has: page.getByRole('textbox', { name: '날짜', exact: true }) });
+  const dateField = page.locator('.idsField-pickerBody').filter({ has: page.getByRole('textbox', { name: '날짜', exact: true }) });
   await dateField.getByRole('button', { name: '달력 열기', exact: true }).click();
   const dateStyles = await page.evaluate(calendarStyles);
   await page.goto('/index.html#/components/datetime-picker');
-  await page.locator('.idsDateTimePicker-root').filter({ has: page.locator('#datetime-basic') }).getByRole('button', { name: '날짜 및 시간 선택 열기' }).click();
+  await page.locator('.idsField-root').filter({ has: page.locator('#datetime-basic') }).getByRole('button', { name: '날짜 및 시간 선택 열기' }).click();
   expect(await page.evaluate(calendarStyles)).toEqual(dateStyles);
 });
 
 test('datetime still dismisses on keyboard exit, outside click and Escape after popup pointer interaction', {tag:'@mobile'}, async ({ page }) => {
   await page.goto('/index.html#/components/datetime-picker');
   const input = page.locator('#datetime-basic');
-  const field = page.locator('.idsDateTimePicker-root').filter({ has: input });
+  const field = page.locator('.idsField-root').filter({ has: input });
   const trigger = field.getByRole('button', { name: '날짜 및 시간 선택 열기' });
   const dialog = page.getByRole('dialog', { name: '날짜 및 시간 선택', exact: true });
 
@@ -156,16 +156,16 @@ test('seconds fit the existing panel and summary matches the date range typograp
     return Object.fromEntries(['color', 'fontSize', 'fontWeight', 'lineHeight'].map(key => [key, style[key]]));
   });
   await page.goto('/index.html#/components/date-picker');
-  await page.locator('.idsDatePicker-body').filter({ has: page.getByRole('textbox', { name: '시작일', exact: true }).first() }).first().getByRole('button', { name: '달력 열기' }).click();
+  await page.locator('.idsField-pickerBody').filter({ has: page.getByRole('textbox', { name: '시작일', exact: true }).first() }).first().getByRole('button', { name: '달력 열기' }).click();
   const expected = await typography(page.locator('.idsDatePicker-rangeSummary').first());
   await page.goto('/index.html#/components/datetime-picker');
-  const basic = page.locator('.idsDateTimePicker-root').filter({ has: page.locator('#datetime-basic') });
+  const basic = page.locator('.idsField-root').filter({ has: page.locator('#datetime-basic') });
   await basic.getByRole('button', { name: '날짜 및 시간 선택 열기' }).click();
   const basicDialog = page.getByRole('dialog', { name: '날짜 및 시간 선택', exact: true });
   const basicWidth = (await basicDialog.boundingBox()).width;
   await expect(basicDialog.getByRole('listbox', { name: '초', exact: true })).toHaveCount(0);
   await basicDialog.getByRole('button', { name: '취소', exact: true }).click();
-  await page.locator('.idsDateTimePicker-root').filter({ has: page.locator('#datetime-seconds') }).getByRole('button', { name: '날짜 및 시간 선택 열기' }).click();
+  await page.locator('.idsField-root').filter({ has: page.locator('#datetime-seconds') }).getByRole('button', { name: '날짜 및 시간 선택 열기' }).click();
   const dialog = page.getByRole('dialog', { name: '날짜 및 시간 선택', exact: true });
   expect(await typography(dialog.locator('.idsDateTimePicker-summary'))).toEqual(expected);
   const width = (await dialog.boundingBox()).width;

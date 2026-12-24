@@ -12,14 +12,14 @@ const h = React.createElement;
 const css = (await readFile(new URL('../dist/styles.css', import.meta.url), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
 
 const cases = [
-  ['DateRangePicker', DateRangePicker, 'idsField-group idsDatePicker-group idsDatePicker-rangeGroup', [
+  ['DateRangePicker', DateRangePicker, 'idsField-group idsField-pickerGroup idsField-pickerRangeGroup', [
     { label: '조회 기간' },
     { label: '계약 기간', name: 'contract', defaultValue: ['2026-01-01', '2026-12-31'], startLabel: '계약 시작일', endLabel: '계약 종료일', helperText: '연 단위', required: true },
     { label: '채움', variant: 'fill', defaultValue: ['2026-11-02', '2026-11-06'], size: 'lg' },
     { label: '읽기 전용', defaultValue: ['2026-11-02', '2026-11-06'], readOnly: true },
     { label: '비활성', disabled: true, size: 'sm' },
   ]],
-  ['DateTimeRangePicker', DateTimeRangePicker, 'idsField-group idsDatePicker-group idsDatePicker-rangeGroup idsDateTimePicker-rangeGroup', [
+  ['DateTimeRangePicker', DateTimeRangePicker, 'idsField-group idsField-pickerGroup idsField-pickerRangeGroup idsDateTimePicker-rangeGroup', [
     { label: '점검 기간' },
     { label: '이용 기간', name: 'booking', defaultValue: ['2026-11-12T09:00', '2026-11-12T17:30'], startLabel: '이용 시작 일시', endLabel: '이용 종료 일시', minuteStep: 15, required: true },
     { label: '채움', variant: 'fill', defaultValue: ['2026-11-12T09:00:05', '2026-11-12T17:30:10'], showSeconds: true },
@@ -27,8 +27,8 @@ const cases = [
     { label: '비활성', disabled: true },
   ]],
 ];
-const layoutClass = { inline: 'idsDatePicker-rangeInline', stacked: 'idsDatePicker-rangeStacked' };
-const groupClass = markup => /class="([^"]*idsDatePicker-rangeGroup[^"]*)"/.exec(markup)?.[1];
+const layoutClass = { inline: 'idsField-pickerRangeInline', stacked: 'idsField-pickerRangeStacked' };
+const groupClass = markup => /class="([^"]*idsField-pickerRangeGroup[^"]*)"/.exec(markup)?.[1];
 
 for (const [name, Picker, base, propsList] of cases) {
   test(`${name} keeps the automatic layout unless rangeLayout fixes one`, () => {
@@ -51,23 +51,23 @@ for (const [name, Picker, base, propsList] of cases) {
 
 test('single pickers ignore the range layout classes', () => {
   for (const markup of [renderToStaticMarkup(h(DatePicker, { label: '등록일' })), renderToStaticMarkup(h(DateTimePicker, { label: '게시 일시' }))]) {
-    assert.doesNotMatch(markup, /idsDatePicker-range(Group|Inline|Stacked)/);
+    assert.doesNotMatch(markup, /idsField-pickerRange(Group|Inline|Stacked)/);
   }
 });
 
 test('the automatic switch keeps 18em and 27em and skips an inline range', () => {
   const rules = [...css.matchAll(/@container picker-range\s*\(\s*width\s*<\s*([\d.]+em)\s*\)\s*\{\s*([^{]+)\{/g)].map(match => [match[1], match[2].trim()]);
   assert.deepEqual(rules, [
-    ['18em', '.idsDatePicker-rangeGroup:not(.idsDatePicker-rangeInline)'],
-    ['27em', '.idsDateTimePicker-rangeGroup:not(.idsDatePicker-rangeInline)'],
+    ['18em', '.idsField-pickerRangeGroup:where(:not(.idsField-pickerRangeInline))'],
+    ['27em', '.idsDateTimePicker-rangeGroup:where(:not(.idsField-pickerRangeInline))'],
   ]);
   // stacked uses the declarations of the automatic two-row layout, outside any container query.
   const body = selector => new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^}]*)\\}`).exec(css)?.[1].replace(/\s+/g, '');
-  const stacked = body('.idsDatePicker-rangeStacked');
-  assert.ok(stacked, '.idsDatePicker-rangeStacked is a top-level rule');
+  const stacked = body('.idsField-pickerRangeStacked');
+  assert.ok(stacked, '.idsField-pickerRangeStacked is a top-level rule');
   for (const selector of rules.map(rule => rule[1])) assert.equal(body(selector), stacked, `${selector} matches the stacked layout`);
-  assert.match(stacked, /grid-template:var\(--_range-stacked\)/);
-  assert.doesNotMatch(css, /\.idsDatePicker-rangeInline\s*\{/, 'inline needs no declarations of its own');
+  assert.match(stacked, /grid-template:var\(--_ids-range-stacked\)/);
+  assert.doesNotMatch(css, /\.idsField-pickerRangeInline\s*\{/, 'inline needs no declarations of its own');
 });
 
 test('range pickers accept only the three layouts in their public types', () => {

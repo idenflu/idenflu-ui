@@ -25,7 +25,7 @@ const outline = input => input.evaluate(element => {
   };
   const indicator = element.nextElementSibling;
   const probe = document.createElement('span');
-  probe.style.borderColor = 'var(--border)';
+  probe.style.borderColor = 'var(--ids-border)';
   document.body.append(probe);
   const divider = getComputedStyle(probe).borderTopColor;
   probe.remove();

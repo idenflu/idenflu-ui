@@ -1,8 +1,8 @@
 .idsCommandPalette-root {
   min-width: 0;
-  color: var(--text);
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-body);
+  color: var(--ids-text);
+  font-size: var(--ids-font-size-body);
+  line-height: var(--ids-line-height-body);
 }
 
 .idsCommandPalette-list {
@@ -13,34 +13,34 @@
 
 .idsCommandPalette-group,
 .idsCommandPalette-empty {
-  padding: var(--space-03) var(--space-03) var(--space-01);
-  color: var(--text-secondary);
+  padding: var(--ids-space-03) var(--ids-space-03) var(--ids-space-01);
+  color: var(--ids-text-secondary);
 }
 
 .idsCommandPalette-group {
-  font-size: var(--font-size-caption);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--ids-font-size-caption);
+  font-weight: var(--ids-font-weight-semibold);
 }
 
 .idsCommandPalette-option {
   display: flex;
   align-items: center;
-  gap: var(--space-02);
-  padding: var(--space-02) var(--space-03);
+  gap: var(--ids-space-02);
+  padding: var(--ids-space-02) var(--ids-space-03);
   cursor: pointer;
 
-  & > [aria-hidden] {
+  & > :where([aria-hidden]) {
     display: flex;
     flex: none;
   }
 
-  &:hover {
-    background: var(--surface-hover);
+  &:where(:hover) {
+    background: var(--ids-surface-hover);
   }
 
   &[aria-selected="true"] {
-    background: var(--surface-selected);
-    box-shadow: inset 3px 0 var(--primary);
+    background: var(--ids-surface-selected);
+    box-shadow: inset 3px 0 var(--ids-primary);
 
     @media (forced-colors: active) {
       outline: 2px solid Highlight;
@@ -51,7 +51,7 @@
 
 .idsCommandPalette-description {
   margin-inline-start: auto;
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
   text-align: end;
 }

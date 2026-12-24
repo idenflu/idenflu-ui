@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ButtonGroupContext, ButtonGroupTrigger } from "../../shared/button-group";
 import { cva } from "class-variance-authority";
 import { type PopupPlacement, usePopupPosition } from "../../shared/popup-position";
 import { useEscapeLayer } from "../../shared/escape-layer";
@@ -13,6 +14,11 @@ import { Divider } from "../divider/Divider";
 
 type TriggerProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
   React.RefAttributes<HTMLButtonElement>;
+export interface DropdownMenuClassNames {
+  /** 메뉴 항목을 감싼 팝업입니다. */
+  popup?: string;
+}
+
 export type DropdownMenuProps = {
   /**
    * 메뉴를 여는 버튼 요소입니다. 커스텀 컴포넌트는 전달받은 속성과 ref를 실제
@@ -64,6 +70,11 @@ export type DropdownMenuProps = {
    * @defaultValue undefined
    */
   id?: string;
+  /**
+   * 팝업에 클래스를 추가합니다.
+   * @defaultValue undefined
+   */
+  classNames?: DropdownMenuClassNames;
 };
 export type DropdownMenuItemProps = {
   /** 항목을 실행할 때 DropdownMenu의 onSelect에 전달할 값입니다. */
@@ -91,6 +102,11 @@ export type DropdownMenuItemProps = {
    * @defaultValue undefined
    */
   id?: string;
+  /**
+   * 메뉴 항목 버튼에 클래스를 추가합니다.
+   * @defaultValue undefined
+   */
+  className?: string;
 };
 export interface DropdownMenuLinkProps
   extends Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "color"> {
@@ -139,6 +155,7 @@ export const DropdownMenuItem = React.forwardRef<
   icon,
   color = "default",
   id,
+  className,
   ...props
 }, ref) {
   const menu = React.useContext(MenuContext);
@@ -150,7 +167,7 @@ export const DropdownMenuItem = React.forwardRef<
       type="button"
       role="menuitem"
       tabIndex={-1}
-      className={menuItemClasses({ color })}
+      className={menuItemClasses({ color, className })}
       data-size={menu?.size ?? "md"}
       disabled={disabled}
       onClick={() => menu?.select(value)}
@@ -262,6 +279,7 @@ export const DropdownMenu = React.forwardRef<
   defaultOpen = false,
   onOpenChange,
   id,
+  classNames,
   ...props
 }, ref) {
   const [open, updateOpen] = useValue(controlledOpen, defaultOpen, onOpenChange);
@@ -346,14 +364,14 @@ export const DropdownMenu = React.forwardRef<
           setOpen(false);
       }}
     >
-      {triggerElement}
+      <ButtonGroupTrigger>{triggerElement}</ButtonGroupTrigger>
       <div
         ref={menu}
         id={menuId}
         role="menu"
         aria-label={label}
         aria-labelledby={label ? undefined : triggerId}
-        className="idsDropdownMenu-popup"
+        className={`idsDropdownMenu-popup${classNames?.popup ? ` ${classNames.popup}` : ""}`}
         data-placement={placement}
         hidden={!open}
         onKeyDown={(event) => {
@@ -389,7 +407,7 @@ export const DropdownMenu = React.forwardRef<
             },
           }}
         >
-          {children}
+          <ButtonGroupContext.Provider value={null}>{children}</ButtonGroupContext.Provider>
         </MenuContext.Provider>
       </div>
     </div>

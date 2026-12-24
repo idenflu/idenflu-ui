@@ -13,80 +13,80 @@
 
 .idsEmptyState-icon {
   display: inline-flex;
-  color: var(--text-secondary);
+  color: var(--ids-text-secondary);
 }
 
 .idsEmptyState-title {
   margin: 0;
-  color: var(--text);
-  font-weight: var(--font-weight-semibold);
+  color: var(--ids-text);
+  font-weight: var(--ids-font-weight-semibold);
 }
 
 .idsEmptyState-description {
-  margin-block-start: var(--space-01);
-  color: var(--text-secondary);
+  margin-block-start: var(--ids-space-01);
+  color: var(--ids-text-secondary);
 }
 
 .idsEmptyState-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-02);
+  gap: var(--ids-space-02);
 }
 
 /* Size */
 
 .idsEmptyState-sm {
-  padding: var(--space-06) var(--space-04);
+  padding: var(--ids-space-06) var(--ids-space-04);
 
-  & > .idsEmptyState-icon {
-    margin-block-end: var(--space-02);
+  :where(&) > .idsEmptyState-icon {
+    margin-block-end: var(--ids-space-02);
 
-    & > .idsIcon-root {
+    :where(&) > .idsIcon-root {
       width: 24px;
       height: 24px;
     }
   }
 
-  & > .idsEmptyState-actions {
-    margin-block-start: var(--space-03);
+  :where(&) > .idsEmptyState-actions {
+    margin-block-start: var(--ids-space-03);
   }
 }
 
 .idsEmptyState-md {
-  padding: var(--space-08) var(--space-06);
+  padding: var(--ids-space-08) var(--ids-space-06);
 
-  & > .idsEmptyState-icon {
-    margin-block-end: var(--space-03);
+  :where(&) > .idsEmptyState-icon {
+    margin-block-end: var(--ids-space-03);
 
-    & > .idsIcon-root {
+    :where(&) > .idsIcon-root {
       width: 32px;
       height: 32px;
     }
   }
 
-  & > .idsEmptyState-actions {
-    margin-block-start: var(--space-05);
+  :where(&) > .idsEmptyState-actions {
+    margin-block-start: var(--ids-space-05);
   }
 }
 
 .idsEmptyState-lg {
-  padding: var(--space-16) var(--space-06);
+  padding: var(--ids-space-16) var(--ids-space-06);
 
-  & > .idsEmptyState-icon {
-    margin-block-end: var(--space-04);
+  :where(&) > .idsEmptyState-icon {
+    margin-block-end: var(--ids-space-04);
 
-    & > .idsIcon-root {
+    :where(&) > .idsIcon-root {
       width: 40px;
       height: 40px;
     }
   }
 
-  & > .idsEmptyState-description {
-    margin-block-start: var(--space-02);
+  :where(&) > .idsEmptyState-description {
+    margin-block-start: var(--ids-space-02);
   }
 
-  & > .idsEmptyState-actions {
-    margin-block-start: var(--space-06);
+  :where(&) > .idsEmptyState-actions {
+    margin-block-start: var(--ids-space-06);
   }
 }

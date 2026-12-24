@@ -62,7 +62,7 @@ const all = color => ({ top: color, bottom: color, left: color, right: color });
 test('the selected edge is unbroken at every position and nothing moves with the selection @theme', async ({ page }, info) => {
   expect(await mountPackage(page, source, { css })).toEqual([]);
   await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, info.project.use.colorScheme);
-  const accent = await token(page, '--border-accent'), border = await token(page, '--border');
+  const accent = await token(page, '--ids-border-accent'), border = await token(page, '--ids-border');
   for (const [name, labels] of [['보기', ['목록', '격자', '달력']], ['여섯', ['전체', '승인 완료', '검토 대기', '반려됨', '만료됨']]]) {
     const before = await boxes(group(page, name));
     for (const label of labels) {
@@ -118,7 +118,7 @@ test('the group is as tall as a Button and a ButtonGroup of the same size', asyn
 test('the focus ring is whole on the selected option and beside it @theme', async ({ page }, info) => {
   await mountPackage(page, source, { css });
   await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, info.project.use.colorScheme);
-  const focus = await token(page, '--focus'), canvas = await token(page, '--canvas'), accent = await token(page, '--border-accent');
+  const focus = await token(page, '--ids-focus'), canvas = await token(page, '--ids-canvas'), accent = await token(page, '--ids-border-accent');
   await option(page, '보기', '격자').click();
   await page.mouse.move(0, 0);
   // Tab continues after the last focused element, so start before the group.
@@ -133,11 +133,11 @@ test('the focus ring is whole on the selected option and beside it @theme', asyn
   // One pixel of accent, not two, keeps the selection apart from the ring.
   await page.evaluate(() => document.activeElement.blur());
   expect(await sides(page, option(page, '보기', '격자'))).toEqual(all(accent));
-  expect((await sides(page, option(page, '보기', '격자'), 1)).left).toBe(await token(page, '--surface-selected'));
+  expect((await sides(page, option(page, '보기', '격자'), 1)).left).toBe(await token(page, '--ids-surface-selected'));
 });
 
 test('only the outer corners of the group follow the control radius', async ({ page }) => {
-  await mountPackage(page, source, { css: `${css} html:root { --control-radius: 8px; }` });
+  await mountPackage(page, source, { css: `${css} html:root { --ids-control-radius: 8px; }` });
   const corners = name => group(page, name).evaluate(root => [...root.querySelectorAll('button')].map(item => {
     const style = getComputedStyle(item);
     return [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius].map(parseFloat).join(' ');

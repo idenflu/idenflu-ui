@@ -36,7 +36,7 @@ async function mount(page,theme){
   await page.setContent(`<!doctype html><html lang="ko" data-theme="${theme}"><head>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="stylesheet" href="/packages/react/dist/styles.css">
-    <style>body{margin:0;padding:8px;background:var(--canvas)}main{width:min(470px, 92vw);display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+    <style>body{margin:0;padding:8px;background:var(--ids-canvas)}main{width:min(470px, 92vw);display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
       section{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}*,*::before,*::after{transition:none !important}</style>
     </head><body><main></main></body></html>`);
   await page.addScriptTag({content:fixture});
@@ -51,7 +51,7 @@ function tokens(page,names){
     document.body.append(probe);
     const context=new OffscreenCanvas(1,1).getContext('2d',{willReadFrequently:true});
     const result=Object.fromEntries(names.map(name=>{
-      probe.style.color=`var(--${name})`;
+      probe.style.color=`var(--ids-${name})`;
       const css=getComputedStyle(probe).color;
       context.clearRect(0,0,1,1);
       context.fillStyle=css;
@@ -93,7 +93,7 @@ const geometry=frame=>frame.evaluate(el=>{
 
 test('only the outer table frame follows the control radius @theme @mobile',async({page},info)=>{
   await mount(page,info.project.use.colorScheme);
-  await page.locator('main').evaluate(el=>el.style.setProperty('--control-radius','12px'));
+  await page.locator('main').evaluate(el=>el.style.setProperty('--ids-control-radius','12px'));
   for(const id of ['plain','container']){
     await expect(page.locator(`#${id} .idsTable-scroll`)).toHaveCSS('border-radius','12px');
   }
@@ -215,7 +215,7 @@ test('side lines stay on the visible edge above the header, shades and selected 
 
     // Start of the table: the selected row bar is whole, just inside the line.
     let at=await geometry(view);
-    await expect(view).toHaveAttribute('data-scroll-end','');
+    await expect(view).toHaveAttribute('data-scroll-end','true');
     let seen=await pixels(page,{
       leftHeader:[at.left,at.header],leftRow:[at.left,at.row],leftSelected:[at.left,at.selected],
       rightHeader:[at.right-1,at.header],rightRow:[at.right-1,at.row],
@@ -228,7 +228,7 @@ test('side lines stay on the visible edge above the header, shades and selected 
     // Scrolled to the middle and to the end: both lines stay on the viewport, above either shade.
     for(const offset of [Math.round(max/2),max]){
       await view.evaluate((el,x)=>el.scrollLeft=x,offset);
-      await expect(view).toHaveAttribute('data-scroll-start','');
+      await expect(view).toHaveAttribute('data-scroll-start','true');
       const moved=await geometry(view);
       expect([moved.left,moved.right]).toEqual([at.left,at.right]);
       seen=await pixels(page,{leftHeader:[at.left,at.header],leftRow:[at.left,at.row],leftSelected:[at.left,at.selected],
@@ -258,7 +258,7 @@ test('a capped table keeps one frame around the pinned header and the scrollbars
     await expect(viewport.locator('.idsTable-scrollbarVertical')).toBeVisible();
     // Rows move under the pinned header; the frame and header stay.
     await view.evaluate(el=>{el.scrollTop=40;el.scrollLeft=60;});
-    await expect(view).toHaveAttribute('data-scroll-start','');
+    await expect(view).toHaveAttribute('data-scroll-start','true');
     const at=await geometry(viewport);
     const header=await viewport.locator('thead tr').evaluate(el=>{const rect=el.getBoundingClientRect();return rect.top+rect.height/2;});
     const middle=(at.top+at.bottom)/2;

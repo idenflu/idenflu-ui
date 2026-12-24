@@ -1,8 +1,8 @@
 .idsTextArea-root {
   min-width: 0;
 
-  & > .idsField-helper {
-    margin: var(--space-01) 0 0;
+  :where(&) > .idsField-helper {
+    margin: var(--ids-space-01) 0 0;
   }
 }
 
@@ -10,7 +10,7 @@
   height: auto;
   min-height: 104px;
   /* Text starts where it does in a TextField of the same size. */
-  padding: var(--control-padding-inline);
+  padding: var(--_ids-control-padding-inline);
   resize: vertical;
 }
 
@@ -18,16 +18,16 @@
  * The text sets the height, between rows and maxRows. Both count lines inside the padding
  * and border. Browsers without field-sizing keep the height of rows and the resize handle.
  */
-.idsTextArea-autoHeight > .idsTextArea-input {
+:where(.idsTextArea-autoHeight) > .idsTextArea-input {
   @supports (field-sizing: content) {
-    --_textarea-frame: calc(2 * var(--control-padding-inline) + 2px);
+    --_ids-textarea-frame: calc(2 * var(--_ids-control-padding-inline) + 2px);
 
     field-sizing: content;
-    max-height: calc(var(--_textarea-max-rows) * 1lh + var(--_textarea-frame));
+    max-height: calc(var(--_ids-textarea-max-rows) * 1lh + var(--_ids-textarea-frame));
     resize: none;
 
-    &[rows] {
-      min-height: calc(var(--_textarea-rows) * 1lh + var(--_textarea-frame));
+    &:where([rows]) {
+      min-height: calc(var(--_ids-textarea-rows) * 1lh + var(--_ids-textarea-frame));
     }
   }
 }
@@ -36,7 +36,7 @@
  * The label spans every row. A label of several lines grows the last one, so help and
  * error stay right below the input.
  */
-.idsTextArea-root.idsField-horizontal {
+.idsTextArea-root:where(.idsField-horizontal) {
   @media (width > 600px) {
     grid-template-rows: auto auto auto 1fr;
 
@@ -44,7 +44,7 @@
       grid-column: 2;
     }
 
-    & > .idsField-label {
+    :where(&) > .idsField-label {
       grid-area: 1 / 1 / -1;
     }
   }

@@ -2,7 +2,7 @@ const {test,expect}=require('@playwright/test');
 
 // Issue #57: short or zoomed tabs must still show whole project rows and reach every row.
 const sample='/index.html?layout=sidebar#/projects';
-const panel=page=>page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
+const panel=page=>page.locator('.layout-workspace-panel:not([hidden])');
 const largest={fontSize:18,lineHeight:32,spacing:150,controlHeight:48};
 
 async function openProjects(page,{width,height},preferences){
@@ -18,7 +18,7 @@ async function openProjects(page,{width,height},preferences){
 // Row area below the sticky header, the first row's height and the document scroll state.
 function rowArea(grid){
   return grid.evaluate(element=>{
-    const scroll=element.querySelector('.idsDataGrid-scroll');
+    const scroll=element.querySelector('.layout-project-scroll');
     const header=scroll.querySelector('thead').getBoundingClientRect().height;
     const row=scroll.querySelector('tbody tr[data-grid-row-id]');
     return {
@@ -36,7 +36,7 @@ async function expectRowUsable(row,label){
   const link=row.locator('.layout-project-link');
   await link.scrollIntoViewIfNeeded();
   await expect.poll(()=>row.evaluate(element=>{
-    const scroll=element.closest('.idsDataGrid-scroll');
+    const scroll=element.closest('.layout-project-scroll');
     const frame=scroll.getBoundingClientRect(),header=scroll.querySelector('thead tr:last-child > :is(th,td)').getBoundingClientRect();
     const box=element.getBoundingClientRect();
     const top=Math.max(header.bottom,frame.top+scroll.clientTop),bottom=frame.top+scroll.clientTop+scroll.clientHeight;
@@ -47,7 +47,7 @@ async function expectRowUsable(row,label){
     return {
       whole:box.height>0&&box.top>=top-1&&box.bottom<=bottom+1,
       name:hit(element.querySelector('.layout-project-link')),
-      select:hit(element.querySelector('.idsDataGrid-selectCell')),
+      select:hit(element.querySelector('.layout-project-row > td:has(input[type="checkbox"])')),
     };
   }),label).toEqual({whole:true,name:true,select:true});
 }
@@ -55,7 +55,7 @@ async function expectRowUsable(row,label){
 async function expectAllRowsReachable(grid,label){
   const rows=grid.locator('tr[data-grid-row-id]');
   await expectRowUsable(rows.first(),`${label} first row`);
-  const scroll=grid.locator('.idsDataGrid-scroll');
+  const scroll=grid.locator('.layout-project-scroll');
   await scroll.evaluate(element=>{element.scrollTop=element.scrollHeight;});
   await expect.poll(()=>scroll.evaluate(element=>element.scrollTop+element.clientHeight>=element.scrollHeight-1),`${label} scrolls to the end`).toBe(true);
   await expectRowUsable(rows.last(),`${label} last row`);
@@ -95,15 +95,15 @@ test('selection and the column filter row keep the first row whole and the searc
   const first=grid.locator('tr[data-grid-row-id]').first();
   const id=await first.getAttribute('data-grid-row-id');
   await first.getByRole('checkbox').check();
-  await expect(grid.locator('.idsDataGrid-selectionCount')).toContainText('1개 선택됨');
+  await expect(grid.locator('.layout-project-footer')).toContainText('1개 선택됨');
   const toggle=grid.getByRole('button',{name:'컬럼 필터',exact:true});
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-pressed','true');
-  await expect(grid.locator('.idsDataGrid-filterRow')).toHaveCount(1);
+  await expect(grid.locator('.layout-project-table thead tr:has(td)')).toHaveCount(1);
   const area=await rowArea(grid);
   expect(area.below,'the first row fits below the header and filter row').toBeGreaterThanOrEqual(area.row);
   expect(area.pageFits).toBe(true);
-  await expect(grid.locator('.idsDataGrid-selectionCount')).toContainText('1개 선택됨');
+  await expect(grid.locator('.layout-project-footer')).toContainText('1개 선택됨');
   await expect(grid.locator(`tr[data-grid-row-id="${id}"]`).getByRole('checkbox')).toBeChecked();
   await expect(keyword).toHaveValue('PRJ');
   await expect(search.getByRole('combobox',{name:'담당 팀: 플랫폼 개발',exact:true})).toBeVisible();
@@ -127,16 +127,16 @@ test('wide screens keep the header and footer fixed around the scrolling rows',a
   test.skip(isMobile);
   const grid=await openProjects(page,{width:1440,height:1000});
   const tab=panel(page);
-  const scroll=grid.locator('.idsDataGrid-scroll');
+  const scroll=grid.locator('.layout-project-scroll');
   const before=await grid.evaluate(element=>({
     header:element.querySelector('thead th').getBoundingClientRect().top,
-    footer:element.querySelector('.idsDataGrid-footer').getBoundingClientRect().top,
+    footer:element.querySelector('.layout-project-footer').getBoundingClientRect().top,
   }));
   await scroll.evaluate(element=>{element.scrollTop=(element.scrollHeight-element.clientHeight)/2;});
   await expect.poll(()=>scroll.evaluate(element=>element.scrollTop)).toBeGreaterThan(0);
   const after=await grid.evaluate(element=>{
-    const panelBox=element.closest('.idsTabs-panel').getBoundingClientRect();
-    const footer=element.querySelector('.idsDataGrid-footer').getBoundingClientRect();
+    const panelBox=element.closest('.layout-workspace-panel').getBoundingClientRect();
+    const footer=element.querySelector('.layout-project-footer').getBoundingClientRect();
     return {header:element.querySelector('thead th').getBoundingClientRect().top,footer:footer.top,footerInside:footer.bottom<=panelBox.bottom+1};
   });
   expect(Math.abs(after.header-before.header),'the sticky header stays in place').toBeLessThanOrEqual(1);

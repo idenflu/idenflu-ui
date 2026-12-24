@@ -46,13 +46,13 @@ const enter = input => key(input, 'Enter');
 async function blur(input) { await act(async () => input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))); }
 async function reset(form) { await act(async () => { form.reset(); await Promise.resolve(); }); }
 const trigger = container => container.querySelector('.idsField-action');
-const popupOf = container => container.querySelector('.idsDatePicker-popup');
+const popupOf = container => container.querySelector('.idsField-pickerPopup');
 const heading = popup => popup.querySelector('.idsDatePicker-header strong').textContent;
 const arrows = popup => [...popup.querySelectorAll('.idsDatePicker-navigation')];
 const day = (container, label) => container.querySelector(`.idsDatePicker-day[aria-label="${label}"]`);
 const button = (container, text) => [...container.querySelectorAll('button')].find(element => element.textContent.trim() === text);
 const focused = () => document.activeElement.getAttribute('aria-label') ?? document.activeElement.textContent;
-const errorOf = container => container.querySelector('.idsDatePicker-error');
+const errorOf = container => container.querySelector('.idsField-error');
 /** Text of the visible error, or '' while it is hidden. */
 const shownError = container => (errorOf(container).hidden ? '' : errorOf(container).textContent);
 const unavailableDays = popup => [...popup.querySelectorAll('.idsDatePicker-day[aria-disabled="true"]')].map(element => element.getAttribute('aria-label'));

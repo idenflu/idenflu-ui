@@ -1,0 +1,106 @@
+.idsNumberField-unit {
+  font-size: max(var(--_ids-field-min-font-size), var(--ids-font-size-body));
+  line-height: var(--ids-line-height-control);
+
+  &:where(:has(+ .idsField-suffix)) {
+    padding-inline-start: var(--ids-space-02);
+  }
+}
+
+.idsNumberField-stepper {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 calc(var(--_ids-control-height) - 8px);
+  box-sizing: border-box;
+  min-width: 0;
+  border-inline-start: 1px solid var(--ids-border);
+
+  /*
+   * 읽기 전용 값은 바꿀 수 없으므로 증감 화살표와 구분선을 그리지 않는다.
+   * 끝·가운데 정렬 값과 단위가 같은 열의 편집 가능한 필드와 같은 위치에 남도록
+   * 묶음의 폭은 그대로 둔다. 비활성을 함께 지정하면 비활성 표현이 우선한다.
+   */
+  :where(.idsField-group):has(> :where(.idsField-input:not(:disabled))[readonly]) > & {
+    visibility: hidden;
+  }
+
+  /* 시작 정렬 값은 끝 쪽 공간이 바뀌어도 위치가 같으므로 자리를 회수한다. */
+  :where(.idsField-alignStart) :where(.idsField-group):has(> :where(.idsField-input:not(:disabled))[readonly]) > & {
+    display: none;
+  }
+}
+
+.idsNumberField-step {
+  --_ids-step-radius: max(0px, var(--ids-control-radius) - 1px);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ids-text-secondary);
+  cursor: pointer;
+
+  &:where(:first-child) {
+    border-start-end-radius: var(--_ids-step-radius);
+  }
+
+  :where(&) + & {
+    border-top: 1px solid var(--ids-border);
+    border-end-end-radius: var(--_ids-step-radius);
+  }
+
+  &:where(:hover:not(:disabled)) {
+    background: var(--ids-control-bg-hover);
+    color: var(--ids-text);
+  }
+
+  &:where(:active:not(:disabled)) {
+    background: var(--ids-control-bg-pressed);
+  }
+
+  &:focus-visible {
+    /* The transparent outline shows in forced colors, which drop box-shadow. */
+    outline: var(--_ids-focus-width) solid transparent;
+    outline-offset: -2px;
+    box-shadow: inset 0 0 0 var(--_ids-focus-width) var(--ids-focus);
+  }
+
+  &:disabled {
+    color: var(--ids-text-disabled);
+    cursor: var(--_ids-disabled-cursor);
+  }
+}
+
+/*
+ * 터치 환경에서는 위아래로 맞닿은 증감 버튼을 좌우로 나눠 각각 필드 높이의 정사각형으로 둔다.
+ * 감소를 앞, 증가를 뒤에 두고 아이콘 크기와 데스크톱 배치는 유지한다.
+ */
+@media (pointer: coarse) {
+  .idsNumberField-stepper {
+    flex-direction: row-reverse;
+    flex-basis: auto;
+  }
+
+  .idsNumberField-step {
+    flex: none;
+    width: calc(var(--_ids-control-height) - 2px);
+
+    :where(&) + & {
+      border-top: 0;
+      border-end-end-radius: 0;
+    }
+
+    &:where(:first-child) {
+      border-inline-start: 1px solid var(--ids-border);
+      border-end-end-radius: var(--_ids-step-radius);
+    }
+  }
+
+  /* 글자가 커지고 버튼이 좌우로 놓이는 만큼, 값과 단위 사이를 좁혀 긴 금액이 잘리지 않게 한다. */
+  :where(.idsField-group) > .idsField-input:where(:has(+ .idsNumberField-unit)) {
+    padding-inline-end: var(--ids-space-02);
+  }
+}

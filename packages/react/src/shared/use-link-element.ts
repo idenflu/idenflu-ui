@@ -13,7 +13,7 @@ type LinkElement = React.ReactElement<
  */
 export function useLinkElement(
   render: React.ReactElement | undefined,
-  { children, ...props }: LinkProps & { "data-size"?: string },
+  { children, ...props }: LinkProps & { "data-size"?: string; "data-ids-link-base"?: boolean },
   forwardedRef: React.ForwardedRef<HTMLAnchorElement>
 ) {
   const element = (render ?? React.createElement("a")) as LinkElement;

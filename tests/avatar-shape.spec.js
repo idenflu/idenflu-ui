@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { React, C, h, renderToStaticMarkup } = require('./fixtures/package-style-cases.cjs');
+const { UserIcon } = require('../packages/react/dist/icons/index.cjs');
 
 // #145: Avatar is a circle unless shape is "square". Only the public stylesheet is loaded.
 const sizes = {sm:32, md:38, lg:44};
@@ -12,7 +13,7 @@ const markup = renderToStaticMarkup(h(React.Fragment, null,
   ...shapes.map(([name, props]) => h('div', {key:name, id:name},
     ...Object.keys(sizes).flatMap(size => ['primary', 'neutral'].flatMap(color => [
       h(C.Avatar, {key:`${size}-${color}-text`, size, color, 'data-size-name':size, ...props}, '김'),
-      h(C.Avatar, {key:`${size}-${color}-icon`, size, color, 'data-size-name':size, ...props}, h(C.Icon, {name:'user'})),
+      h(C.Avatar, {key:`${size}-${color}-icon`, size, color, 'data-size-name':size, ...props}, h(UserIcon)),
     ])))),
   stack('stack-circle', {}),
   stack('stack-square', {shape:'square'}),
@@ -21,7 +22,7 @@ const markup = renderToStaticMarkup(h(React.Fragment, null,
 test('sizes, initials and icons stay centered and unclipped in both shapes', {tag:['@theme', '@mobile']}, async ({page}, testInfo) => {
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko" data-theme="${testInfo.project.use.colorScheme}"><head><style>
-    body { margin:0; padding:16px; background:var(--canvas); }
+    body { margin:0; padding:16px; background:var(--ids-canvas); }
     div { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:16px; }
     .stack { gap:0; }
     .stack > * + * { margin-inline-start:-8px; }
@@ -32,7 +33,7 @@ test('sizes, initials and icons stay centered and unclipped in both shapes', {ta
     const style = getComputedStyle(node), box = node.getBoundingClientRect();
     const range = document.createRange();
     range.selectNodeContents(node);
-    const content = range.getBoundingClientRect();
+    const content = (node.querySelector('svg') ?? range).getBoundingClientRect();
     return {
       size:node.dataset.sizeName, width:box.width, height:box.height, top:box.top,
       radius:style.borderTopLeftRadius, background:style.backgroundColor, color:style.color,

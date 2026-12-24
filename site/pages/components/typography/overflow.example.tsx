@@ -5,7 +5,7 @@ const note =
 
 export function TextOverflowExample() {
   return (
-    <Box display="grid" gap="var(--space-05)" maxWidth="20rem">
+    <Box display="grid" gap="var(--ids-space-05)" maxWidth="20rem">
       <Box minWidth={0}>
         <Caption as="p">한 줄 · truncate</Caption>
         <Heading as="h3" size="sm" truncate>2026년 12월 수도권 물류센터 공급사 정산 검토 보고서</Heading>

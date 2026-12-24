@@ -98,7 +98,7 @@ test('read-only status chips are spans outside the tab order and keep info under
   // A custom brand moves primary but the progress status stays on the info colour.
   const theme = (await page.locator('html').getAttribute('data-theme')) === 'dark' ? 'dark' : 'light';
   const before = await chipFacts(chips.nth(1));
-  await page.evaluate(theme => window.IdenfluPreferences.set({colors:{[theme]:{'--primary':'#7c3aed'}}}), theme);
+  await page.evaluate(theme => window.IdenfluPreferences.set({colors:{[theme]:{'--ids-primary':'#7c3aed'}}}), theme);
   const after = await chipFacts(chips.nth(1));
   expect(after.color).toBe(before.color);
   expect(after.background).toBe(before.background);
@@ -157,17 +157,20 @@ test('soft, outline and fill change only the appearance and keep selection and r
   expect(chipContrast(looks.fill.color, looks.fill.background)).toBeGreaterThanOrEqual(4.5);
 });
 
-test('read-only chips inherit the surrounding size and take explicit sizes in a compact table', {tag:['@theme','@mobile']}, async ({page}) => {
+test('read-only chips inherit their button size and take explicit sizes in a compact table', {tag:['@theme','@mobile']}, async ({page}) => {
   await page.goto(url + '?section=chip-size-inheritance');
   const section = page.locator('#chip-size-inheritance');
-  const scope = section.getByRole('group', {name:'SM 상위 크기와 명시한 칩 크기', exact:true});
+  const scope = section.getByRole('group', {name:'버튼에서 상속한 크기와 직접 지정한 칩 크기', exact:true});
   const scoped = scope.locator('.idsChip-root');
   const heights = chips => chips.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().height));
   await expect(scoped).toHaveCount(3);
   expect(await scoped.first().getAttribute('data-size')).toBeNull();
   expect(await heights(scoped)).toEqual([20, 24, 28]);
-  await scope.evaluate(element => element.setAttribute('data-size', 'lg'));
+  const inheritedIcon = scoped.first().locator('svg');
+  await expect(inheritedIcon).toHaveCSS('width', '12px');
+  await scope.getByRole('button', {name:/크기 전환/}).click();
   expect(await heights(scoped)).toEqual([28, 24, 28]);
+  await expect(inheritedIcon).toHaveCSS('width', '16px');
   const compact = section.locator('table[data-density="sm"] .idsChip-root');
   await expect(compact).toHaveCount(3);
   expect(await heights(compact)).toEqual([20, 24, 28]);
@@ -265,7 +268,7 @@ test('pressed toggle chips match the fixed samples and keep keyboard focus under
       window.IdenfluPreferences.reset();
       window.IdenfluTheme.set(theme);
       window.IdenfluPreferences.set({colors:{[theme]:{
-        '--primary':'#ffeb3b', '--success':'#ffffff', '--warning':'#000000', '--danger':'#777777',
+        '--ids-primary':'#ffeb3b', '--ids-success':'#ffffff', '--ids-warning':'#000000', '--ids-danger':'#777777',
       }}});
     }, theme);
     for (const card of cards) {
@@ -295,7 +298,7 @@ test('pressed toggle chips match the fixed samples and keep keyboard focus under
 
 test('chip focus and selected colors respect forced-color system settings', async ({page}) => {
   await page.goto(url);
-  await page.evaluate(() => window.IdenfluPreferences.set({colors:{light:{'--primary':'#ffeb3b'}}}));
+  await page.evaluate(() => window.IdenfluPreferences.set({colors:{light:{'--ids-primary':'#ffeb3b'}}}));
   await page.emulateMedia({forcedColors:'active'});
   const card = section(page,'색상').getByRole('group', {name:'primary 칩 예제'});
   const chip = card.getByRole('button', {name:'토글'});

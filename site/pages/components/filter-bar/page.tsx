@@ -29,9 +29,9 @@ const sampleFilters: FilterBarFilter[] = [
 
 const narrowStyle = `.narrowProjectBar {
   max-width: 320px;
-  padding: var(--space-03);
-  border: 1px solid var(--border);
-  border-radius: var(--control-radius);
+  padding: var(--ids-space-03);
+  border: 1px solid var(--ids-border);
+  border-radius: var(--ids-control-radius);
 }`;
 
 function NarrowFilterDemo() {

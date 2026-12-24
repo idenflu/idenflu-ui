@@ -216,7 +216,7 @@ const componentDocuments: Record<string, string> = {
   FilterBar: "components/filter-bar",
   Grid: "components/grid",
   Heading: "components/typography",
-  Icon: "foundations/icons",
+  Icons: "foundations/icons",
   NumberField: "components/number-fields",
   Progress: "components/progress",
   Segmented: "components/segmented",
@@ -240,6 +240,7 @@ const componentNames = Object.keys(componentDocuments).sort((a, b) => b.length -
 export function usedComponents(code: string): { name: string; route?: string }[] {
   const block = code.match(/import\s*\{([^}]*)\}\s*from\s*["']@idenflu\/idf-ui-react["']/)?.[1] ?? "";
   const found = new Set<string>();
+  if (/from\s*["']@idenflu\/idf-ui-react\/icons(?:\/dynamic)?["']/.test(code)) found.add("Icons");
   for (const item of block.split(",").map((part) => part.trim())) {
     if (!item || item.startsWith("type ")) continue;
     // A component without a registered document is still listed, only without a link.

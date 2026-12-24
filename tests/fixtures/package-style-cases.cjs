@@ -1,6 +1,7 @@
 const React = require('../../packages/react/node_modules/react');
 const { renderToStaticMarkup } = require('../../packages/react/node_modules/react-dom/server');
 const C = require('../../packages/react/dist/index.cjs');
+const { PlusIcon } = require('../../packages/react/dist/icons/index.cjs');
 const h = React.createElement;
 const noop = () => {};
 const options = [{value:'one',label:'디자인'}, {value:'two',label:'개발'}];
@@ -8,7 +9,7 @@ const options = [{value:'one',label:'디자인'}, {value:'two',label:'개발'}];
 function createCases() {
   return [
     ['button', '.idsButton-root', h(C.Button, null, '저장')],
-    ['icon-button', '.idsIconButton-root', h(C.IconButton, {label:'추가'}, h(C.Icon, {name:'plus'}))],
+    ['icon-button', '.idsIconButton-root', h(C.IconButton, {label:'추가'}, h(PlusIcon))],
     ['text-field', '.idsField-input', h(C.TextField, {label:'이름', defaultValue:'프로젝트'})],
     ['input-group', '.idsField-group', h(C.TextField, {label:'주소', prefix:'https://', defaultValue:'idenflu.io'})],
     ['text-area', '.idsTextArea-input', h(C.TextArea, {label:'설명', defaultValue:'상세 설명'})],
@@ -16,8 +17,8 @@ function createCases() {
     ['search-select', '.idsSelect-root', h(C.SearchSelect, {label:'팀 검색', options, defaultValue:'one'})],
     ['multi-select', '.idsSelect-root', h(C.MultiSelect, {label:'참여 팀', options, defaultValue:['one']})],
     ['inline-select', '.idsSelect-root', h(C.MultiSelect, {label:'태그 선택', options, presentation:'inline', defaultValue:['one']})],
-    ['checkbox', '.idsSelection', h(C.Checkbox, {label:'동의', defaultChecked:true})],
-    ['radio', '.idsSelection', h(C.Radio, {label:'선택', defaultChecked:true})],
+    ['checkbox', '.idsSelection-root', h(C.Checkbox, {label:'동의', defaultChecked:true})],
+    ['radio', '.idsSelection-root', h(C.Radio, {label:'선택', defaultChecked:true})],
     ['switch', '.idsSelection-switch', h(C.Switch, {label:'알림', defaultChecked:true})],
     ['badge', '.idsBadge-root', h(C.Badge, {color:'success'}, '완료')],
     ['alert', '.idsAlert-root', h(C.Alert, {severity:'warning'}, '입력 내용을 확인해주세요.')],
@@ -45,11 +46,11 @@ function createCases() {
     ['segmented', '.idsSegmented-root', h(C.Segmented,{label:'보기',options,defaultValue:'one'})],
     ['tree', '.idsTree-root', h(C.Tree,{label:'프로젝트 트리',items:[{value:'root',label:'프로젝트',children:options}],defaultExpanded:['root']})],
     ['number-field', '.idsField-group', h(C.NumberField,{label:'금액',defaultValue:'1000',grouping:true,helperText:'원 단위로 입력하세요.',error:'금액을 확인해주세요.'})],
-    ['date-picker', '.idsDatePicker-body', h(C.DatePicker,{label:'일자',defaultValue:'2026-11-12'})],
-    ['date-range-picker', '.idsDatePicker-body', h(C.DateRangePicker,{label:'기간',defaultValue:['2026-11-12','2026-11-14']})],
-    ['datetime-picker', '.idsDatePicker-body', h(C.DateTimePicker,{label:'시작 일시'})],
-    ['datetime-range-picker', '.idsDatePicker-body', h(C.DateTimeRangePicker,{label:'예약 기간'})],
-    ['time-picker', '.idsDatePicker-body', h(C.TimePicker,{label:'시작 시간',defaultValue:'09:00'})],
+    ['date-picker', '.idsField-pickerBody', h(C.DatePicker,{label:'일자',defaultValue:'2026-11-12'})],
+    ['date-range-picker', '.idsField-pickerBody', h(C.DateRangePicker,{label:'기간',defaultValue:['2026-11-12','2026-11-14']})],
+    ['datetime-picker', '.idsField-pickerBody', h(C.DateTimePicker,{label:'시작 일시'})],
+    ['datetime-range-picker', '.idsField-pickerBody', h(C.DateTimeRangePicker,{label:'예약 기간'})],
+    ['time-picker', '.idsField-pickerBody', h(C.TimePicker,{label:'시작 시간',defaultValue:'09:00'})],
     ['data-state', '.idsDataState-root', h(C.DataState,{load:async()=>[],matches:()=>true,initialItems:['프로젝트'],getKey:value=>value,renderItem:value=>value})],
     ['divider', '.idsDivider-root', h(C.Divider,{label:'상세 정보'})],
     ['data-grid', '.idsDataGrid-root', h(C.DataGrid,{label:'프로젝트',columns:[{id:'name',header:'이름',accessor:row=>row.name}],rows:[{id:'one',name:'디자인 시스템'}],getRowId:row=>row.id})],

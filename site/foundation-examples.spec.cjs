@@ -78,7 +78,7 @@ test('Customization scopes the Grid breakpoint to the compact example', {tag:['@
   expect((await span.boundingBox()).width).toBeCloseTo((await preview('custom').boundingBox()).width,0);
   if (!isMobile) expect((await preview('custom').boundingBox()).width).toBeCloseTo((await preview('default').boundingBox()).width,0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await expect(section.locator('pre').first()).toContainText('--grid-breakpoint-sm: 20rem');
+  await expect(section.locator('pre').first()).toContainText('--ids-grid-breakpoint-sm: 20rem');
   await section.getByRole('link',{name:'Grid API'}).click();
   await expect(page.locator('#grid-api-title')).toBeFocused();
 });

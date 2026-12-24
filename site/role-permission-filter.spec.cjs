@@ -1,7 +1,8 @@
 const {test,expect}=require('@playwright/test');
 
+const {surface}=require('./tests/computed-colors.cjs');
 const sample='/index.html?layout=sidebar';
-const panel=page=>page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
+const panel=page=>page.locator('.layout-workspace-panel:not([hidden])');
 const detail=page=>panel(page).getByRole('region',{name:'역할 상세',exact:true});
 const roleList=page=>panel(page).getByRole('group',{name:'역할 목록',exact:true});
 const search=page=>detail(page).getByRole('searchbox',{name:'사용 권한 검색',exact:true});
@@ -30,8 +31,9 @@ test('permission search matches names, descriptions and groups without changing 
   const rows=detail(page).locator('.layout-role-option');
   const groups=detail(page).locator('.layout-role-permission-group');
   const remove=detail(page).locator('.layout-role-header-actions').getByRole('button',{name:'역할 삭제',exact:true});
-  await expect(remove).toHaveClass(/\bidsButton-outline\b/);
-  await expect(remove).toHaveClass(/\bidsButton-danger\b/);
+  await expect(remove).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  await expect(remove).not.toHaveCSS('box-shadow','none');
+  await expect(remove).toHaveCSS('color',await surface(remove,'--ids-text-danger'));
   await expect(rows).toHaveCount(9);
   await expect(results(page)).toHaveText('전체 9개');
   await search(page).fill('  초대  ');

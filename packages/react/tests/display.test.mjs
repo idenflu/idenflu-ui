@@ -1,3 +1,5 @@
+import { assertIcon } from './assert-icon.mjs';
+import { Icon } from '../dist/icons/dynamic.js';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
@@ -10,7 +12,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
 const { renderToString } = await import('react-dom/server');
-const { Avatar, Card, CardTitle, CardDescription, CardLabel, CardFooter, Skeleton, Icon } = await import('../dist/index.js');
+const { Avatar, Card, CardTitle, CardDescription, CardLabel, CardFooter, Skeleton } = await import('../dist/index.js');
 const { act, createElement: h } = React;
 after(() => dom.window.close());
 
@@ -31,7 +33,7 @@ test('Avatar renders a span with md, circle and primary defaults', async () => {
     await f.render(h(Avatar, null, '김'));
     const avatar = f.container.firstElementChild;
     assert.equal(avatar.tagName, 'SPAN');
-    const defaults = 'idsAvatar-root idsAvatar-md idsAvatar-circle idsAvatar-primary';
+    const defaults = 'idsAvatar-root idsAvatar-md idsAvatar-circle';
     assert.equal(avatar.className, defaults);
     assert.equal(avatar.textContent, '김');
     assert.equal(avatar.hasAttribute('role'), false);
@@ -41,7 +43,7 @@ test('Avatar renders a span with md, circle and primary defaults', async () => {
       assert.equal(f.container.firstElementChild.className, defaults, String(shape));
     }
     await f.render(h(Avatar, { shape: 'square' }, '김'));
-    assert.equal(f.container.firstElementChild.className, 'idsAvatar-root idsAvatar-md idsAvatar-square idsAvatar-primary');
+    assert.equal(f.container.firstElementChild.className, 'idsAvatar-root idsAvatar-md');
   } finally { await f.dispose(); }
 });
 
@@ -53,7 +55,8 @@ test('Avatar maps every size, shape and color without leaking them as attributes
         for (const color of ['primary', 'neutral']) {
           await f.render(h(Avatar, { size, shape, color }, 'A'));
           const avatar = f.container.firstElementChild;
-          assert.equal(avatar.className, `idsAvatar-root idsAvatar-${size} idsAvatar-${shape} idsAvatar-${color}`);
+          assert.equal(avatar.className,
+            `idsAvatar-root idsAvatar-${size}${shape === 'circle' ? ' idsAvatar-circle' : ''}${color === 'neutral' ? ' idsAvatar-neutral' : ''}`);
           for (const name of ['size', 'shape', 'color']) assert.equal(avatar.hasAttribute(name), false);
         }
       }
@@ -71,11 +74,11 @@ test('Avatar forwards the image role, accessible name and native props to the sp
     const avatar = f.container.querySelector('#owner');
     assert.equal(avatar.getAttribute('role'), 'img');
     assert.equal(avatar.getAttribute('aria-label'), '김민수');
-    assert.equal(avatar.className, 'idsAvatar-root idsAvatar-md idsAvatar-circle idsAvatar-primary owner-avatar');
+    assert.equal(avatar.className, 'idsAvatar-root idsAvatar-md idsAvatar-circle owner-avatar');
     assert.equal(avatar.title, '담당자');
     assert.equal(avatar.style.marginInlineEnd, '4px');
     assert.equal(avatar.dataset.user, '42');
-    assert.equal(avatar.querySelector('.icon-user').getAttribute('aria-hidden'), 'true');
+    assert.equal(assertIcon(avatar.querySelector('svg'), 'user').getAttribute('aria-hidden'), 'true');
     await act(async () => avatar.click());
     assert.equal(clicks, 1);
   } finally { await f.dispose(); }
@@ -159,7 +162,7 @@ test('Skeleton defaults to a decorative square pulse placeholder', async () => {
     await f.render(h(Skeleton));
     const skeleton = f.container.firstElementChild;
     assert.equal(skeleton.tagName, 'SPAN');
-    assert.equal(skeleton.className, 'idsSkeleton-root idsSkeleton-square idsSkeleton-pulse');
+    assert.equal(skeleton.className, 'idsSkeleton-root idsSkeleton-square idsSkeleton-motion-pulse');
     assert.equal(skeleton.getAttribute('aria-hidden'), 'true');
     assert.equal(skeleton.style.width, '');
     assert.equal(skeleton.style.height, '');
@@ -168,7 +171,7 @@ test('Skeleton defaults to a decorative square pulse placeholder', async () => {
 
 test('Skeleton maps every shape and animation, including disabled animation', async () => {
   const f = fixture();
-  const animations = [['pulse', ' idsSkeleton-pulse'], ['wave', ' idsSkeleton-wave'], [false, '']];
+  const animations = [['pulse', ' idsSkeleton-motion-pulse'], ['wave', ' idsSkeleton-motion-wave'], [false, '']];
   try {
     for (const shape of ['square', 'rounded', 'circle']) {
       for (const [animation, suffix] of animations) {
@@ -205,7 +208,7 @@ test('Skeleton stays hidden from assistive technology while forwarding native pr
       h(Skeleton, { id: 'line', className: 'line', 'data-row': '1', 'aria-hidden': false })));
     const skeleton = f.container.querySelector('#line');
     assert.equal(skeleton.getAttribute('aria-hidden'), 'true');
-    assert.equal(skeleton.className, 'idsSkeleton-root idsSkeleton-square idsSkeleton-pulse line');
+    assert.equal(skeleton.className, 'idsSkeleton-root idsSkeleton-square idsSkeleton-motion-pulse line');
     assert.equal(skeleton.dataset.row, '1');
     assert.equal(skeleton.parentElement.getAttribute('role'), 'status');
   } finally { await f.dispose(); }
@@ -225,7 +228,7 @@ test('Avatar, Card and Skeleton render the same structure on the server', () => 
     assert.equal(card.className, 'idsCard-root idsCard-fill');
     assert.equal(card.querySelector('h2.idsCard-title').textContent, '제목');
     const skeleton = document.querySelector('.idsSkeleton-root');
-    assert.equal(skeleton.className, 'idsSkeleton-root idsSkeleton-rounded idsSkeleton-wave');
+    assert.equal(skeleton.className, 'idsSkeleton-root idsSkeleton-rounded idsSkeleton-motion-wave');
     assert.equal(skeleton.getAttribute('aria-hidden'), 'true');
     assert.equal(skeleton.style.width, '24px');
   } finally { markup.window.close(); }

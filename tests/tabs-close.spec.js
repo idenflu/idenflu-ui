@@ -41,7 +41,7 @@ const bundle = buildSync({
 async function mount(page, testInfo) {
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head><style>
-    body { margin:0; padding:16px; background:var(--canvas); }
+    body { margin:0; padding:16px; background:var(--ids-canvas); }
     #horizontal-case { width:min(280px, calc(100vw - 32px)); margin-bottom:24px; }
     #vertical-case { width:min(480px, calc(100vw - 32px)); }
   </style></head><body><main id="tabs-fixture"></main></body></html>`);
@@ -73,7 +73,7 @@ const geometry = async (tab, close) => close.evaluate((button, tabElement) => {
     insideTab:box.left >= tabBox.left - 0.5 && box.right <= tabBox.right + 0.5 && box.top >= tabBox.top - 0.5 && box.bottom <= tabBox.bottom + 0.5,
     endGap:tabBox.right - box.right,
     centered:Math.abs((box.top + box.bottom) / 2 - (tabBox.top + tabBox.bottom) / 2),
-    hit:document.elementFromPoint(x, y) === button,
+    hit:button.contains(document.elementFromPoint(x, y)),
   };
 }, await tab.elementHandle());
 

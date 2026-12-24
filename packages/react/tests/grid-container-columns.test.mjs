@@ -89,8 +89,8 @@ test('columns and child sizes share exact inclusive minimums and carry each prop
       assert.equal(item.style.gridRow,'span '+(n>=4?3:n>=2?2:1));
       assert.equal(item.style.alignSelf,n>=3?'end':'auto');
       assert.equal(grid.style.alignItems,n>=3?'center':'stretch');
-      assert.equal(grid.style.rowGap,n>=2?'var(--space-03)':'var(--space-02)');
-      assert.equal(grid.style.columnGap,['var(--space-02)','var(--space-02)','16px','20px','2rem'][n-1]);
+      assert.equal(grid.style.rowGap,n>=2?'var(--ids-space-03)':'var(--ids-space-02)');
+      assert.equal(grid.style.columnGap,['var(--ids-space-02)','var(--ids-space-02)','16px','20px','2rem'][n-1]);
     }
   } finally { await f.dispose(); }
 });

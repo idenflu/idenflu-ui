@@ -1,7 +1,9 @@
 import * as React from "react";
-import { Grid, Button, Icon, TextField } from "@idenflu/idf-ui-react";
+import { Grid, Button, TextField } from "@idenflu/idf-ui-react";
+import { Icon } from "@idenflu/idf-ui-react/icons/dynamic";
+import { iconNames } from "@idenflu/idf-ui-react/icons/names";
 import { Section } from "../../../components/Section";
-import { SaveIcon } from "@idenflu/idf-ui-react/icons";
+import { SaveIcon, DownloadIcon, ExcelIcon, BellIcon, SettingsIcon, SearchIcon, BookmarkFillIcon, BookmarkIcon } from "@idenflu/idf-ui-react/icons";
 import { IconExpansionDemos } from "./expansion-demos";
 import { StatusIconDemos } from "./status-demos";
 import { AccessIconDemos } from "./access-demos";
@@ -9,6 +11,8 @@ import { FacilityLogisticsIconDemos } from "./facility-logistics-demos";
 import { FillIconDemos } from "./fill-demos";
 
 export function IconDemos() {
+  const [input, setInput] = React.useState("save");
+  const name = iconNames.find(item => item === input.trim().toLowerCase()) ?? "folder";
   const [message, setMessage] = React.useState("");
   const [bookmarked, setBookmarked] = React.useState(false);
   return (
@@ -29,21 +33,21 @@ export function IconDemos() {
             <h3 className="site-example-title">텍스트와 함께</h3>
             <div className="site-row">
               <Button onClick={() => setMessage("저장을 선택했습니다.")}>
-                <Icon name="save" />
+                <SaveIcon />
                 저장
               </Button>
               <Button
                 variant="outline"
                 onClick={() => setMessage("다운로드를 선택했습니다.")}
               >
-                <Icon name="download" />
+                <DownloadIcon />
                 다운로드
               </Button>
               <Button
                 variant="outline"
                 onClick={() => setMessage("Excel 내보내기를 선택했습니다.")}
               >
-                <Icon name="excel" />
+                <ExcelIcon />
                 Excel 내보내기
               </Button>
             </div>
@@ -57,7 +61,7 @@ export function IconDemos() {
                 aria-label="알림"
                 onClick={() => setMessage("알림을 선택했습니다.")}
               >
-                <Icon name="bell" />
+                <BellIcon />
               </Button>
               <Button
                 iconOnly
@@ -65,7 +69,7 @@ export function IconDemos() {
                 aria-label="설정"
                 onClick={() => setMessage("설정을 선택했습니다.")}
               >
-                <Icon name="settings" />
+                <SettingsIcon />
               </Button>
             </div>
           </div>
@@ -75,7 +79,7 @@ export function IconDemos() {
               label="프로젝트 검색"
               type="search"
               placeholder="프로젝트 검색"
-              prefix={<Icon name="search" />}
+              prefix={<SearchIcon />}
               prefixDecorative
             />
           </div>
@@ -88,7 +92,7 @@ export function IconDemos() {
               aria-pressed={bookmarked}
               onClick={() => setBookmarked((value) => !value)}
             >
-              <Icon name="bookmark" variant={bookmarked ? "fill" : "outline"} />
+              {bookmarked ? <BookmarkFillIcon /> : <BookmarkIcon />}
               북마크
             </Button>
           </div>
@@ -99,14 +103,18 @@ export function IconDemos() {
       </Section>
       <Section
         title="두 가지 아이콘 사용법"
-        description="name으로 선택하거나 개별 컴포넌트를 직접 가져올 수 있습니다."
+        description="아이콘이 정해져 있으면 개별 컴포넌트를 가져오고, 이름을 실행 중에 고를 때만 /icons/dynamic의 Icon을 사용합니다."
       >
         <div className="site-row">
-          <span>
-            <Icon name="save" /> &lt;Icon name="save" /&gt;
-          </span>
-          <span>
-            <SaveIcon /> &lt;SaveIcon /&gt;
+          <span><SaveIcon /> <code>{'<SaveIcon />'}</code></span>
+          <TextField
+            label="아이콘 영문 이름"
+            value={input}
+            onChange={event => setInput(event.target.value)}
+            helperText="목록에 없는 이름은 folder로 표시합니다."
+          />
+          <span role="status" aria-label="선택한 아이콘">
+            <Icon name={name} /> <code>{'<Icon name={name} />'}</code> · {name}
           </span>
         </div>
       </Section>

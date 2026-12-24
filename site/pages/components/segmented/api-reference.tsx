@@ -1,5 +1,6 @@
 import { Section } from "../../../components/Section";
 import { focusProps, ReferenceTable } from "../field-api-table";
+import { ClassNamesTable, StateTable } from "../style-target-tables";
 
 export function APIReference() {
   return (
@@ -25,8 +26,9 @@ export function APIReference() {
           ["ref", "undefined", "버튼 그룹 div를 가리킵니다."],
           ["size", "상위 컨트롤 크기", "sm·md·lg 높이입니다. 지정하지 않으면 상위 컨트롤 크기를 따릅니다."],
           ["motion", "true", "선택 표시를 새 항목으로 이동합니다. false이거나 기기에서 동작 줄이기를 켜면 즉시 전환합니다."],
-          ["motionDuration", "--motion-fast (120ms)", "선택 전환 시간(ms)입니다. 0이면 즉시 전환하고 음수나 유한하지 않은 값은 기본 시간을 사용합니다."],
+          ["motionDuration", "--ids-motion-fast (120ms)", "선택 전환 시간(ms)입니다. 0이면 즉시 전환하고 음수나 유한하지 않은 값은 기본 시간을 사용합니다."],
           ["className", "undefined", "그룹 루트에 추가할 클래스입니다."],
+          ["classNames", "undefined", "item은 각 옵션 버튼에 클래스를 추가합니다."],
         ]}
       />
       <ReferenceTable
@@ -36,6 +38,17 @@ export function APIReference() {
           ["value", "필수", "선택 및 폼 제출에 사용할 고유한 문자열입니다."],
           ["label", "필수", "버튼에 표시할 내용입니다."],
           ["disabled", "false", "옵션 하나를 비활성화합니다."],
+        ]}
+      />
+      <ClassNamesTable
+        label="Segmented classNames"
+        rows={[["item", "옵션 버튼입니다. 선택 표시가 움직이는 요소에는 붙지 않습니다.", "옵션마다 1개"]]}
+      />
+      <StateTable
+        label="Segmented 상태 속성"
+        rows={[
+          ["item", "aria-pressed=\"true\"", "선택한 옵션", "선택하지 않은 옵션은 \"false\"입니다."],
+          ["item", "disabled", "그룹이나 옵션이 비활성일 때", "속성이 없습니다."],
         ]}
       />
     </Section>

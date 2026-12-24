@@ -1,0 +1,14 @@
+[
+  {
+    "name": "ocean",
+    "common": { "--ids-control-base-height": "36px", "--ids-control-radius": "4px" },
+    "light": { "--ids-primary": "#005ca8" },
+    "dark": { "--ids-primary": "#8bd2ff" }
+  },
+  {
+    "name": "forest",
+    "common": { "--ids-control-base-height": "40px", "--ids-control-radius": "8px" },
+    "light": { "--ids-primary": "#176545" },
+    "dark": { "--ids-primary": "#88e6bd" }
+  }
+]

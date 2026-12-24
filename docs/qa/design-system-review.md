@@ -31,7 +31,7 @@
 | 대상 | 확인한 현상 | 제안과 검증 기준 |
 | --- | --- | --- |
 | [카테고리 Tree](../../packages/react/src/components/tree/Tree.tsx) | 문서와 패키지 모두 트리의 그룹 안에 제목 `h3`가 노출되어 axe의 `aria-required-children` 경고가 발생합니다. | [트리 구조](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/)에 맞춰 그룹 이름은 유지하고 제목을 탐색 항목과 분리합니다. 범주명과 항목 단계가 어떻게 읽히는지 스크린리더에서 확인합니다. |
-| [NumberField](../../packages/react/src/components/number-field/numberField.css) | 데스크톱 기본 예제의 위·아래 버튼 높이는 16.5px와 17.5px입니다. 단독 패키지도 같습니다. 터치 환경에서는 좌우 배치로 전환됩니다. | [조작 영역과 간격 기준](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)을 참고해 데스크톱에서도 좌우 배치를 비교합니다. 단위와 긴 값이 잘리지 않는지, 동등한 입력 방법이 있는지도 살핍니다. |
+| [NumberField](../../packages/react/src/components/number-field/number-field.css) | 데스크톱 기본 예제의 위·아래 버튼 높이는 16.5px와 17.5px입니다. 단독 패키지도 같습니다. 터치 환경에서는 좌우 배치로 전환됩니다. | [조작 영역과 간격 기준](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)을 참고해 데스크톱에서도 좌우 배치를 비교합니다. 단위와 긴 값이 잘리지 않는지, 동등한 입력 방법이 있는지도 살핍니다. |
 | [레이아웃 예제 링크](../../site/pages/patterns/layout/page.tsx) | 카드형 목록·단계형 등록·점검 캘린더 링크의 표시 문구가 접근 가능한 이름에 그대로 포함되지 않습니다. | [표시 문구와 이름 일치 기준](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html)에 맞춰 보이는 문구를 먼저 두고 대상과 ‘새 탭’ 안내를 덧붙입니다. |
 
 ## 다음 고도화 제안

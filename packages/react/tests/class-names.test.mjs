@@ -18,6 +18,7 @@ const { renderToStaticMarkup } = await import('react-dom/server');
 const {
   TextField, TextArea, NumberField, Select, SearchSelect, MultiSelect, DatePicker, DateRangePicker,
   TimePicker, DateTimePicker, DateTimeRangePicker, FileUpload, Checkbox, Radio, Switch,
+  DataGrid, Segmented, Tree, FilterBar, CommandPalette, Popover, DropdownMenu, DropdownMenuItem,
 } = await import('../dist/index.js');
 const { createElement: h, act } = React;
 const options = [{ value: 'design', label: '디자인' }, { value: 'dev', label: '개발' }];
@@ -110,7 +111,7 @@ for (const { name, Component, props, trigger } of selects) {
       assertClasses(helper, ['idsField-helper', 'custom-helper'], 'helper');
       assertClasses(error, ['idsField-helper', 'idsField-error', 'custom-error'], 'error');
       const popup = f.node.querySelector('.idsSelect-popup:not(.idsSelect-valuesPopup)');
-      assertClasses(popup, ['idsSelect-popup', 'custom-popup'], 'popup');
+      assertClasses(popup, ['idsControl', 'idsSelect-popup', 'custom-popup'], 'popup');
       // Options exist only while the list is open.
       await act(async () => ref.current.click());
       const items = [...f.node.querySelectorAll('[role="option"]')];
@@ -129,21 +130,20 @@ test('inline read-only tags reuse the popup class for the full value list', asyn
       defaultValue: ['design', 'dev'], classNames: { popup: 'custom-popup' },
     }));
     const values = f.node.querySelector('.idsSelect-valuesPopup');
-    assertClasses(values, ['idsSelect-popup', 'idsSelect-valuesPopup', 'custom-popup'], 'values popup');
+    assertClasses(values, ['idsControl', 'idsSelect-popup', 'idsSelect-valuesPopup', 'custom-popup'], 'values popup');
   } finally { await f.dispose(); }
 });
 
 const fieldClassNames = { label: 'custom-label', input: 'custom-input', helperText: 'custom-helper', error: 'custom-error' };
-const pickerError = ['idsField-helper', 'idsField-error', 'idsDatePicker-error'];
 const fields = [
   { name: 'TextArea', Component: TextArea, root: ['idsControl', 'idsField-root', 'idsTextArea-root'], input: ['idsField-input', 'idsTextArea-input'] },
   { name: 'NumberField', Component: NumberField, root: ['idsField-root', 'idsField-alignEnd'], input: ['idsField-input'] },
-  { name: 'DatePicker', Component: DatePicker, root: ['idsField-root', 'idsDatePicker-root'], input: ['idsField-input'], errorBase: pickerError },
-  { name: 'DateRangePicker', Component: DateRangePicker, root: ['idsField-root', 'idsDatePicker-root'], input: ['idsField-input'], inputs: 2, errorBase: pickerError },
-  { name: 'TimePicker', Component: TimePicker, root: ['idsField-root', 'idsTimePicker-root'], input: ['idsField-input'] },
-  { name: 'DateTimePicker', Component: DateTimePicker, root: ['idsField-root', 'idsDateTimePicker-root'], input: ['idsField-input'], errorBase: pickerError },
-  { name: 'DateTimeRangePicker', Component: DateTimeRangePicker, root: ['idsField-root', 'idsDateTimePicker-root'], input: ['idsField-input'], inputs: 2, errorBase: pickerError },
-  { name: 'FileUpload', Component: FileUpload, root: ['idsField-root', 'idsFileUpload-root'], input: ['idsFileUpload-input'], errorBase: ['idsFileUpload-error', 'idsField-helper', 'idsField-error'] },
+  { name: 'DatePicker', Component: DatePicker, root: ['idsField-root'], input: ['idsField-input'] },
+  { name: 'DateRangePicker', Component: DateRangePicker, root: ['idsField-root'], input: ['idsField-input'], inputs: 2 },
+  { name: 'TimePicker', Component: TimePicker, root: ['idsField-root'], input: ['idsField-input'] },
+  { name: 'DateTimePicker', Component: DateTimePicker, root: ['idsField-root'], input: ['idsField-input'] },
+  { name: 'DateTimeRangePicker', Component: DateTimeRangePicker, root: ['idsField-root'], input: ['idsField-input'], inputs: 2 },
+  { name: 'FileUpload', Component: FileUpload, root: ['idsField-root', 'idsFileUpload-root'], input: ['idsFileUpload-input'] },
 ];
 
 for (const { name, Component, root, input, inputs = 1, errorBase = ['idsField-helper', 'idsField-error'] } of fields) {
@@ -177,17 +177,101 @@ for (const [name, Component] of [['Checkbox', Checkbox], ['Radio', Radio], ['Swi
     try {
       await f.render(h(Component, {
         ref, label: '알림', description: '변경 사항을 알려줍니다.', className: 'app-choice',
-        classNames: { label: 'custom-label', input: 'custom-input', description: 'custom-description' },
+        classNames: { label: 'custom-label', control: 'custom-control', input: 'custom-input', description: 'custom-description' },
       }));
       const root = f.node.firstElementChild;
-      assertClasses(root, ['idsControl', 'idsSelection', `idsSelection-${name.toLowerCase()}`, 'app-choice'], 'root');
+      assertClasses(root, ['idsControl', 'idsSelection-root', `idsSelection-${name.toLowerCase()}`, 'app-choice'], 'root');
       assertClasses(root.querySelector('label'), ['idsSelection-label', 'custom-label'], 'label');
       assertClasses(ref.current, ['idsSelection-input', 'custom-input'], 'input');
+      assert.equal(root.querySelectorAll('.custom-control').length, 1);
+      assert.equal(ref.current.closest('.custom-control'), root.querySelector('.custom-control'));
       assertClasses(root.querySelector('.idsSelection-description'), ['idsSelection-description', 'custom-description'], 'description');
       assert.equal(f.node.querySelector('[classnames], [containerclassname]'), null);
     } finally { await f.dispose(); }
   });
 }
+
+test('DataGrid exposes the toolbar, all displayed data cells and footer with their own state', async () => {
+  const f = fixture();
+  const props = {
+    label: '작업 목록', className: 'grid', rows: ['a', 'b'], getRowId: row => row,
+    columns: [
+      { id: 'id', header: '번호', accessor: row => row, pinned: 'start' },
+      { id: 'name', header: '이름', accessor: row => row, filter: 'text' },
+    ],
+    selectable: true, defaultSelectedRowIds: ['a'], toolbarActions: '추가', selectionActions: '승인',
+    classNames: {
+      toolbar: 'bar', tools: 'tools', search: 'query', selection: 'selection', toolbarActions: 'actions',
+      viewport: 'viewport', scroll: 'scroll', table: 'table', headerCell: 'heading', row: 'row', cell: 'cell', footer: 'footer',
+    },
+  };
+  const count = (selector, expected) => assert.equal(f.node.querySelectorAll(selector).length, expected, selector);
+  try {
+    await f.render(h(DataGrid, props));
+    for (const name of ['grid', 'bar', 'tools', 'query', 'selection', 'actions', 'scroll', 'table', 'footer']) count('.' + name, 1);
+    count('.grid .bar .tools .query input[type=search]', 1);
+    assert.equal(f.node.querySelector('.bar .selection').textContent.includes('승인'), true);
+    assert.equal(f.node.querySelector('.bar .actions').textContent, '추가');
+    count('.viewport', 1);
+    count('.viewport > .scroll[role=region] table.table th.heading', 3);
+    count('.heading[data-pinned=start]', 1);
+    count('tbody tr.row', 2);
+    count('td.cell', 6);
+    count('.row[data-selected=true] > .cell', 3);
+    count('.row[data-selected=true] > .cell[data-pinned=start]', 1);
+    count('.row:not([data-selected]) > .cell[data-pinned=start]', 1);
+    count('.footer [role=status]', 1);
+    await act(async () => f.node.querySelector('.row[data-selected=true] input').click());
+    count('.row[data-selected]', 0);
+    count('.selection[aria-hidden=true]', 1);
+    await f.render(h(DataGrid, { ...props, rows: [], footer: '합계' }));
+    count('.row, .cell', 0);
+    assert.equal(f.node.querySelector('.footer').textContent, '합계');
+    await f.render(h(DataGrid, { ...props, footer: null }));
+    count('.footer', 0);
+  } finally { await f.dispose(); }
+});
+
+test('Segmented and Tree attach classes to every option, branch and category without moving state', () => {
+  const node = document.createElement('div');
+  node.innerHTML = renderToStaticMarkup(h(React.Fragment, null,
+    h(Segmented, { label: '팀', options: [options[0], { ...options[1], disabled: true }], classNames: { item: 'choice' } }),
+    h(Tree, {
+      label: '메뉴', variant: 'category', defaultValue: 'design', defaultExpanded: ['team'],
+      items: [{ value: 'company', label: '회사', children: [{ value: 'team', label: '팀', children: [options[0], { ...options[1], href: '/dev' }] }] }],
+      classNames: { branch: 'branch', label: 'label', summary: 'summary', children: 'children', item: 'leaf', categoryGroup: 'category', categoryLabel: 'title' },
+    }),
+  ));
+  assert.equal(node.querySelectorAll('button.choice').length, 2);
+  assert.ok(node.querySelector('.choice[aria-pressed=true]'));
+  assert.ok(node.querySelector('.choice[aria-pressed=false]:disabled'));
+  assert.equal(node.querySelector('.category[role=group] .title').textContent, '회사');
+  assert.equal(node.querySelector('.branch .summary[aria-expanded=true] .label').textContent, '팀');
+  assert.equal(node.querySelectorAll('.children[role=group] .leaf[role=treeitem]').length, 2);
+  assert.equal(node.querySelector('.leaf[aria-current=true]').textContent, '디자인');
+  assert.ok(node.querySelector('a.leaf[href="/dev"]'));
+});
+
+test('FilterBar, CommandPalette and popup classes mark the requested content', () => {
+  const node = document.createElement('div');
+  node.innerHTML = renderToStaticMarkup(h(React.Fragment, null,
+    h(FilterBar, { label: '조회', actions: '검색', classNames: { fields: 'fields', actions: 'actions' } }, '기간'),
+    h(CommandPalette, {
+      label: '명령', items: [{ id: 'a', label: '편집', description: '수정' }, { id: 'b', label: '이동' }],
+      onSelect() {}, classNames: { option: 'option', description: 'description' },
+    }),
+    h(Popover, { trigger: h('button', null, '설명'), classNames: { popup: 'detail' } }, '안내'),
+    h(DropdownMenu, { trigger: h('button', null, '파일'), classNames: { popup: 'menu' } },
+      h(DropdownMenuItem, { value: 'save', className: 'save' }, '저장')),
+  ));
+  assert.equal(node.querySelector('.fields').textContent, '기간');
+  assert.equal(node.querySelector('.actions').textContent, '검색');
+  assert.equal(node.querySelectorAll('.option[role=option]').length, 2);
+  assert.equal(node.querySelectorAll('.description').length, 1);
+  assert.equal(node.querySelector('.option[aria-selected=true] .description').textContent, '수정');
+  assert.equal(node.querySelector('.detail[role=dialog][hidden]').textContent, '안내');
+  assert.equal(node.querySelector('.menu[role=menu][hidden] .save[role=menuitem]').textContent, '저장');
+});
 
 test('server markup applies the same classes before hydration', () => {
   const markup = renderToStaticMarkup(h(React.Fragment, null,
@@ -198,7 +282,7 @@ test('server markup applies the same classes before hydration', () => {
   assert.match(markup, /class="idsField-input custom-input"/);
   assert.match(markup, /class="idsSelect-field app-select"/);
   assert.match(markup, /class="idsSelect-trigger custom-trigger"/);
-  assert.match(markup, /class="idsSelect-popup custom-popup"/);
+  assert.match(markup, /class="idsControl idsSelect-popup custom-popup"/);
 });
 
 test('classNames accepts only the documented keys for each component', () => {
@@ -221,7 +305,7 @@ test('slot components add className after their package class and render nothing
     assert.match(markup(h(component, { className: '' }, '내용')), new RegExp(`class="${base}"`), `${base} with an empty className`);
     assert.match(markup(h(component, { className: 'app-slot' }, '내용')), new RegExp(`class="${base} app-slot"`), `${base} with className`);
   }
-  assert.match(markup(h(CheckCircleIcon)), /class="idsIcon"/);
-  assert.match(markup(h(CheckCircleIcon, { className: '' })), /class="idsIcon"/);
-  assert.match(markup(h(CheckCircleIcon, { className: 'app-icon' })), /class="idsIcon app-icon"/);
+  assert.match(markup(h(CheckCircleIcon)), /class="idsIcon-root"/);
+  assert.match(markup(h(CheckCircleIcon, { className: '' })), /class="idsIcon-root"/);
+  assert.match(markup(h(CheckCircleIcon, { className: 'app-icon' })), /class="idsIcon-root app-icon"/);
 });

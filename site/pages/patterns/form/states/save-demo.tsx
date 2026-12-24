@@ -91,7 +91,7 @@ function NoticeForm({ save }: { save: SaveNotice }) {
         <Button type="submit" loading={saving}>공지 저장</Button>
         <Button type="reset" variant="outline">초기화</Button>
       </div>
-      <p className="form-pattern-result" role="status" style={saving ? { color: "var(--text-secondary)" } : undefined}>
+      <p className="form-pattern-result" role="status" style={saving ? { color: "var(--ids-text-secondary)" } : undefined}>
         {saving ? "공지를 저장하는 중입니다." : status === "saved" ? "공지를 저장했습니다." : ""}
       </p>
     </form>

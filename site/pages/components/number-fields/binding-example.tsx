@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Button, Icon, NumberField } from "@idenflu/idf-ui-react";
+import { Button, NumberField } from "@idenflu/idf-ui-react";
+import { FileIcon } from "@idenflu/idf-ui-react/icons";
 
 export function NumberBindingExample() {
   const initial='12500.5';
@@ -14,7 +15,7 @@ export function NumberBindingExample() {
     setResult({formValue:data.get('amount'),request:{amount}});
   }} onReset={()=>{setAmount(initial);setResult(null);setRevision(value=>value+1);}}>
     <NumberField key={revision} label="바인딩 금액" name="amount" value={amount} onValueChange={value=>{setAmount(value);setResult(null);}} onValidityChange={setValid}
-      decimals={2} step="0.5" min="0" grouping selectOnFocus prefix={<Icon name="file" />} unit="원"
+      decimals={2} step="0.5" min="0" grouping selectOnFocus prefix={<FileIcon />} unit="원"
       helperText="표시는 12,500.5원, 확정값은 쉼표 없는 문자열입니다. 비우면 null입니다." />
     <p className="component-helper" role="status">확정값: {amount===null ? 'null' : JSON.stringify(amount)}{!valid && ' · 화면의 입력은 아직 확정되지 않았습니다.'}</p>
     <div className="form-pattern-actions"><Button type="submit">금액값 확인</Button><Button type="reset" variant="outline" onPointerDown={event=>event.preventDefault()}>금액 초기화</Button></div>

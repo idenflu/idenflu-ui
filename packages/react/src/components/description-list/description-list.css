@@ -11,17 +11,17 @@
       min(
         100%,
         max(
-          var(--_item-min-width),
-          (100% - (var(--_description-list-columns) - 1) * var(--space-06)) /
-            var(--_description-list-columns) - 0.1px
+          var(--_ids-item-min-width),
+          (100% - (var(--_ids-description-list-columns) - 1) * var(--ids-space-06)) /
+            var(--_ids-description-list-columns) - 0.1px
         )
       ),
       1fr
     )
   );
-  column-gap: var(--space-06);
+  column-gap: var(--ids-space-06);
   margin: 0;
-  color: var(--text);
+  color: var(--ids-text);
 }
 
 .idsDescriptionList-item {
@@ -33,7 +33,7 @@
 }
 
 .idsDescriptionList-label {
-  color: var(--text-secondary);
+  color: var(--ids-text-secondary);
 }
 
 .idsDescriptionList-value {
@@ -42,37 +42,37 @@
 }
 
 .idsDescriptionList-labelTop {
-  --_item-min-width: 160px;
+  --_ids-item-min-width: 160px;
 
-  row-gap: var(--space-04);
+  row-gap: var(--ids-space-04);
 
-  & > .idsDescriptionList-item > .idsDescriptionList-value {
-    margin-block-start: var(--space-01);
+  :where(& > .idsDescriptionList-item) > .idsDescriptionList-value {
+    margin-block-start: var(--ids-space-01);
   }
 }
 
 .idsDescriptionList-labelLeft {
-  --_item-min-width: calc(var(--field-label-width, 120px) + var(--space-04) + 160px);
+  --_ids-item-min-width: calc(var(--ids-field-label-width, 120px) + var(--ids-space-04) + 160px);
 
-  row-gap: var(--space-03);
+  row-gap: var(--ids-space-03);
 
   /*
    * The value wraps below the label once less than 160px is left beside it. Its large grow
    * factor keeps the label at its own width until then, and lets it fill the row after.
    */
-  & > .idsDescriptionList-item {
+  :where(&) > .idsDescriptionList-item {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--space-01) var(--space-04);
+    gap: var(--ids-space-01) var(--ids-space-04);
 
-    & > .idsDescriptionList-label {
+    :where(&) > .idsDescriptionList-label {
       flex: 1 1 auto;
-      width: var(--field-label-width, 120px);
+      width: var(--ids-field-label-width, 120px);
       min-width: 0;
     }
 
-    & > .idsDescriptionList-value {
+    :where(&) > .idsDescriptionList-value {
       flex: 9999 1 160px;
     }
   }
@@ -89,28 +89,22 @@
     overflow: hidden;
     visibility: hidden;
     font-size: 0;
-    word-spacing: var(--_item-min-width);
+    word-spacing: var(--_ids-item-min-width);
   }
 
-  & > :first-child {
+  & > :where(:first-child) {
     grid-row: 1;
   }
 
-  & > :first-child:not(.idsDescriptionList-fullWidth) {
+  & > :where(:first-child:not(.idsDescriptionList-fullWidth)) {
     grid-column: 1;
   }
 }
 
 .idsDescriptionList-empty {
-  color: var(--text-secondary);
+  color: var(--ids-text-secondary);
 }
 
-/* The dash is hidden from assistive technology, so this text says the same. */
 .idsDescriptionList-emptyName {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  margin: 0;
 }

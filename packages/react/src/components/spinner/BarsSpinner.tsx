@@ -32,10 +32,10 @@ export function barsShape({ size = "md", count: countProp, barWidth, gap, radius
   return {
     className: "idsSpinner-bars",
     vars: {
-      "--_spinner-count": count === 3 ? undefined : count,
-      "--_spinner-bar": markPx(barWidth, size, 1),
-      "--_spinner-gap": markPx(gap, size, 0),
-      "--_spinner-radius": px(bounded(radius, 0, spinnerSizes[size])),
+      "--_ids-spinner-count": count === 3 ? undefined : count,
+      "--_ids-spinner-bar": markPx(barWidth, size, 1),
+      "--_ids-spinner-gap": markPx(gap, size, 0),
+      "--_ids-spinner-radius": px(bounded(radius, 0, spinnerSizes[size])),
     },
     children: <SpinnerMarks count={count} />,
   };

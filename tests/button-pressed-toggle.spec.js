@@ -22,13 +22,14 @@ const fixture = buildSync({
           ...colors.map(color => h('div', {key:color, style:row}, ...variants.flatMap(variant =>
             pair(variant + ' ' + color, {variant, color})))),
           h('div', {style:row}, ...variants.flatMap(variant => pair('비활성 ' + variant, {variant, disabled:true}))),
-          h(ButtonGroup, {'aria-label':'묶음', style:{'--control-radius':'8px'}},
+          h(ButtonGroup, {'aria-label':'묶음', style:{'--ids-control-radius':'8px'}},
             ...['처음', '가운데', '끝'].map(name => h(Button, {key:name, color:'secondary', 'aria-pressed':name !== '가운데'}, name))),
           h('div', {style:row},
-            h('span', {style:{'--button-bg':'rgb(20, 100, 60)'}}, pair('채움만', {})),
-            h('span', {style:{'--button-bg':'rgb(20, 100, 60)', '--button-bg-pressed':'rgb(10, 60, 30)', '--button-text':'rgb(255, 250, 200)'}}, pair('채움 단계', {})),
-            h('span', {style:{'--button-tint-pressed':'rgb(230, 250, 235)', '--button-text-pressed':'rgb(10, 80, 40)', '--button-border':'rgb(20, 120, 60)'}}, pair('외곽선', {variant:'outline'})),
-            h(Button, {className:'appToggle', variant:'outline', 'aria-pressed':true}, '앱 클래스')),
+            h('span', {style:{'--ids-button-bg':'rgb(20, 100, 60)'}}, pair('채움만', {})),
+            h('span', {style:{'--ids-button-bg':'rgb(20, 100, 60)', '--ids-button-bg-pressed':'rgb(10, 60, 30)', '--ids-button-text':'rgb(255, 250, 200)'}}, pair('채움 단계', {})),
+            h('span', {style:{'--ids-button-tint-pressed':'rgb(230, 250, 235)', '--ids-button-text-pressed':'rgb(10, 80, 40)', '--ids-button-border':'rgb(20, 120, 60)'}}, pair('외곽선', {variant:'outline'})),
+            h(Button, {className:'appToggle', variant:'outline', 'aria-pressed':true}, '앱 클래스'),
+            h(Button, {className:'appBase', variant:'outline', 'aria-pressed':true}, '앱 기본색')),
           h(SelectableList, {'aria-label':'항목'},
             h(SelectableListItem, {'aria-pressed':true}, '고른 항목'),
             h(SelectableListItem, {'aria-pressed':false}, '일반 항목'),
@@ -50,7 +51,7 @@ async function mount(page, theme) {
     document.body.innerHTML = '<div id="fixture"></div>';
   }, theme);
   await page.addStyleTag({url:'/packages/react/dist/styles.css'});
-  await page.addStyleTag({content:'body{background:var(--canvas);color:var(--text)} .appToggle{background:rgb(1, 2, 3);color:rgb(250, 250, 250)}'});
+  await page.addStyleTag({content:'body{background:var(--ids-canvas);color:var(--ids-text)} .appBase,.appToggle[aria-pressed="true"]{background:rgb(1, 2, 3);color:rgb(250, 250, 250)}'});
   await page.addScriptTag({content:fixture.outputFiles[0].text});
   await expect(page.getByRole('group', {name:'묶음'})).toBeVisible();
 }
@@ -64,7 +65,7 @@ const settled = button => button.evaluate(async element => {
 const tokens = (page, names) => page.evaluate(names => {
   const probe = document.createElement('span');
   document.body.append(probe);
-  const result = Object.fromEntries(names.map(name => [name, (probe.style.color = `var(--${name})`, getComputedStyle(probe).color)]));
+  const result = Object.fromEntries(names.map(name => [name, (probe.style.color = `var(--ids-${name})`, getComputedStyle(probe).color)]));
   probe.remove();
   return result;
 }, names);
@@ -130,7 +131,7 @@ test('focus and disabled keep the pressed look apart', {tag:'@theme'}, async ({p
   }
 });
 
-test('app colors win over the pressed look', {tag:'@theme'}, async ({page}, testInfo) => {
+test('app tokens and state selectors override the pressed look while a plain class preserves selection', {tag:'@theme'}, async ({page}, testInfo) => {
   await mount(page, testInfo.project.use.colorScheme);
   const color = await tokens(page, ['text-on-color']);
   const look = async name => settled(page.getByRole('button', {name, exact:true}));
@@ -139,6 +140,8 @@ test('app colors win over the pressed look', {tag:'@theme'}, async ({page}, test
   expect(channels((await look('채움만 켜짐')).color).map(value => Math.round(value * 255))).toEqual(channels(color['text-on-color']).map(value => Math.round(value * 255)));
   expect(await look('채움 단계 켜짐')).toMatchObject({background:'rgb(10, 60, 30)', color:'rgb(255, 250, 200)'});
   expect(await look('외곽선 켜짐')).toMatchObject({background:'rgb(230, 250, 235)', color:'rgb(10, 80, 40)', shadow:edge('rgb(20, 120, 60)', 2)});
+  const selected = await tokens(page, ['surface-selected', 'text-accent']);
+  expect(await look('앱 기본색')).toMatchObject({background:selected['surface-selected'], color:selected['text-accent']});
   expect(await look('앱 클래스')).toMatchObject({background:'rgb(1, 2, 3)', color:'rgb(250, 250, 250)'});
 });
 

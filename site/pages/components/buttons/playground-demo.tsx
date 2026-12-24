@@ -53,7 +53,7 @@ export function buttonPlaygroundProps(values: ButtonPlaygroundValues) {
 export function ButtonPlaygroundExample({ values }: { values: ButtonPlaygroundValues }) {
   const [count, setCount] = React.useState(0);
   return (
-    <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--space-03)">
+    <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--ids-space-03)">
       <Button {...buttonPlaygroundProps(values)} onClick={() => setCount((value) => value + 1)}>
         저장
       </Button>
@@ -72,7 +72,7 @@ export function buttonPlaygroundCode(values: ButtonPlaygroundValues) {
     "export function ButtonExample() {",
     "  const [count, setCount] = useState(0);",
     "  return (",
-    '    <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--space-03)">',
+    '    <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--ids-space-03)">',
     `      <Button${jsxAttributes(buttonPlaygroundProps(values))} onClick={() => setCount((value) => value + 1)}>`,
     "        저장",
     "      </Button>",

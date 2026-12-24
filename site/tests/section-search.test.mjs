@@ -75,23 +75,23 @@ test('an exact name or title leads, and a word only inside an example keyword co
 // #237: a public CSS variable opens the section that states its default.
 test('CSS variables open the style section of their component', () => {
   for (const [name, section] of [
-    ['--button-bg', 'components/buttons?section=button-styles'],
-    ['--badge-bg', 'components/badge?section=badge-styles'],
-    ['--chip-background', 'components/chips?section=chips-styles'],
-    ['--dialog-size', 'components/dialog?section=dialog-styles'],
-    ['--spinner-color', 'components/spinner?section=spinner-styles'],
-    ['--chart-series-2', 'components/charts?section=charts-style'],
-    ['--grid-breakpoint-lg', 'components/grid?section=grid-styles'],
+    ['--ids-button-bg', 'components/buttons?section=button-styles'],
+    ['--ids-badge-bg', 'components/badge?section=badge-styles'],
+    ['--ids-chip-background', 'components/chips?section=chips-styles'],
+    ['--ids-dialog-size', 'components/dialog?section=dialog-styles'],
+    ['--ids-spinner-color', 'components/spinner?section=spinner-styles'],
+    ['--ids-chart-series-2', 'components/charts?section=charts-style'],
+    ['--ids-grid-breakpoint-lg', 'components/grid?section=grid-styles'],
   ]) assert.equal(address(found(name)[0]), section, name);
-  const border = found('--field-border').filter(result => result.match === '--field-border').map(address);
+  const border = found('--ids-field-border').filter(result => result.match === '--ids-field-border').map(address);
   for (const section of ['components/text-fields?section=text-fields-styles', 'components/select?section=select-styles', 'components/number-fields?section=number-styles']) {
     assert.ok(border.includes(section), section);
   }
-  assert.equal(address(found('--control-radius')[0]), 'customization?section=customization-variables');
+  assert.equal(address(found('--ids-control-radius')[0]), 'customization?section=customization-variables');
 });
 
 test('short queries, unknown words and partial CSS variables list no sections', () => {
-  for (const query of ['폼', '', ' ', '없는문서xyz', '--primary-pressed', '--missing-token-x']) {
+  for (const query of ['폼', '', ' ', '없는문서xyz', '--ids-primary-pressed', '--missing-token-x']) {
     assert.deepEqual(found(query), [], query);
   }
 });

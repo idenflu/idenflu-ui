@@ -10,12 +10,12 @@ import './app.css';`;
 
 const appCss = `/* app.css */
 :root {
-  --control-radius: 4px;
-  --focus: #6d28d9;
+  --ids-control-radius: 4px;
+  --ids-focus: #6d28d9;
 }
 
 [data-theme="dark"] {
-  --focus: #c4b5fd;
+  --ids-focus: #c4b5fd;
 }`;
 
 const appCode = `import { Button, TextField } from '@idenflu/idf-ui-react';
@@ -32,7 +32,7 @@ export function AccountForm() {
 
 const areaCss = `/* app.css: 이 요소 안의 컨트롤만 낮아집니다. */
 .compactFilter {
-  --control-base-height: 32px;
+  --ids-control-base-height: 32px;
 }`;
 
 const areaCode = `import { Button, Select, TextField } from '@idenflu/idf-ui-react';
@@ -55,15 +55,15 @@ export function ProjectFilter() {
 }`;
 
 const compactGridCss = `.compactGrid {
-  --grid-breakpoint-sm: 20rem;
+  --ids-grid-breakpoint-sm: 20rem;
 }`;
 
 const gridCss = `/* 앱 전체에 적용할 기준입니다. 필요한 값만 지정하세요. */
 :root {
-  --grid-breakpoint-sm: 26rem;
-  --grid-breakpoint-md: 40rem;
-  --grid-breakpoint-lg: 60rem;
-  --grid-breakpoint-xl: 80rem;
+  --ids-grid-breakpoint-sm: 26rem;
+  --ids-grid-breakpoint-md: 40rem;
+  --ids-grid-breakpoint-lg: 60rem;
+  --ids-grid-breakpoint-xl: 80rem;
 }
 
 /* 좁은 조회 영역에서는 20rem부터 두 열을 사용합니다. */
@@ -85,10 +85,10 @@ export function ProjectFields() {
 
 const componentCss = `/* app.css: className을 지정한 Button 하나만 바뀝니다. */
 .brandButton {
-  --button-bg: #6d28d9;
-  --button-bg-hover: #5b21b6;
-  --button-bg-pressed: #4c1d95;
-  --button-text: #ffffff;
+  --ids-button-bg: #6d28d9;
+  --ids-button-bg-hover: #5b21b6;
+  --ids-button-bg-pressed: #4c1d95;
+  --ids-button-text: #ffffff;
 }`;
 
 const componentCode = `import { Button } from '@idenflu/idf-ui-react';
@@ -104,7 +104,7 @@ export function PublishActions() {
 
 const elementCss = `/* app.css: classNames.trigger를 받은 트리거만 바뀝니다. */
 .teamTrigger {
-  --control-radius: 12px;
+  --ids-control-radius: 12px;
 }`;
 
 const elementCode = `import { Select } from '@idenflu/idf-ui-react';
@@ -148,7 +148,7 @@ function Comparison({
   children: (custom: boolean) => React.ReactNode;
 }) {
   return (
-    <Grid container columns={{ xs: 1, sm: 2 }} gap="var(--space-06)" alignItems="start" data-customization={scope}>
+    <Grid container columns={{ xs: 1, sm: 2 }} gap="var(--ids-space-06)" alignItems="start" data-customization={scope}>
       <section className="site-example" data-scope="default" aria-label={`${customLabel}: 기본 모양`}>
         <h3 className="site-example-title">기본 모양</h3>
         {children(false)}
@@ -230,13 +230,13 @@ export function CustomizationPage() {
         <ReferenceTable
           label="공통 CSS 변수"
           rows={[
-            ["--control-radius", "CSS 변수", "0", "Card, 버튼과 필드, Select 계열과 팝업, 날짜·시간 선택, Pagination, FileUpload 드롭 영역, Splitter 손잡이, Table 외곽, Tooltip과 차트 툴팁, Alert·Toast, CodeBlock·Slides, Stepper 번호와 SegmentedProgress 구간의 모서리입니다. 차트의 막대는 --chart-bar-radius로 따로 바꿉니다."],
-            ["--focus", "CSS 변수", "라이트 #1062D3 · 다크 #7FABEE", "버튼·입력·선택 컨트롤과 Tree·Table·List의 키보드 포커스 링입니다. Button은 링 안쪽에 --canvas 선을 그려 채움색과 구분합니다. 오류 상태의 입력은 --border-danger 링을, 강제 색상 모드는 시스템 Highlight 색을 사용합니다."],
-            ["--control-base-height", "CSS 변수", "36px", "md 높이입니다. sm은 4px 낮고 lg는 4px 높습니다. 컴포넌트의 className이나 상위 영역에 지정합니다."],
-            ["--font-size-base", "CSS 변수", "0.875rem", "글자 크기의 기준(14px)입니다. 본문·캡션·컨트롤·제목의 크기를 이 값에서 계산하므로 :root에 길이 단위로 지정합니다. 일부 영역만 바꿀 때는 --font-size-body 같은 역할 변수를 지정합니다."],
-            ["--line-height-base", "CSS 변수", "1.375rem", "행간의 기준(22px)입니다. --font-size-base와 같은 방식으로 지정합니다."],
-            ["--space-unit", "CSS 변수", "0.25rem", "간격 토큰 --space-01부터 --space-20까지의 한 단계(4px)입니다."],
-            ["--font-family-body", "CSS 변수", "Pretendard Variable", "본문과 컨트롤의 글꼴입니다."],
+            ["--ids-control-radius", "CSS 변수", "0", "Card, 버튼과 필드, Select 계열과 팝업, 날짜·시간 선택, Pagination, FileUpload 드롭 영역, Splitter 손잡이, Table 외곽, Tooltip과 차트 툴팁, Alert·Toast, CodeBlock·Slides, Stepper 번호와 SegmentedProgress 구간의 모서리입니다. 차트의 막대는 --ids-chart-bar-radius로 따로 바꿉니다."],
+            ["--ids-focus", "CSS 변수", "라이트 #1062D3 · 다크 #7FABEE", "버튼·입력·선택 컨트롤과 Tree·Table·List의 키보드 포커스 링입니다. Button은 링 안쪽에 --ids-canvas 선을 그려 채움색과 구분합니다. 오류 상태의 입력은 --ids-border-danger 링을, 강제 색상 모드는 시스템 Highlight 색을 사용합니다."],
+            ["--ids-control-base-height", "CSS 변수", "36px", "md 높이입니다. sm은 4px 낮고 lg는 4px 높습니다. 컴포넌트의 className이나 상위 영역에 지정합니다."],
+            ["--ids-font-size-base", "CSS 변수", "0.875rem", "글자 크기의 기준(14px)입니다. 본문·캡션·컨트롤·제목의 크기를 이 값에서 계산하므로 :root에 길이 단위로 지정합니다. 일부 영역만 바꿀 때는 --ids-font-size-body 같은 역할 변수를 지정합니다."],
+            ["--ids-line-height-base", "CSS 변수", "1.375rem", "행간의 기준(22px)입니다. --ids-font-size-base와 같은 방식으로 지정합니다."],
+            ["--ids-space-unit", "CSS 변수", "0.25rem", "간격 토큰 --ids-space-01부터 --ids-space-20까지의 한 단계(4px)입니다."],
+            ["--ids-font-family-body", "CSS 변수", "Pretendard Variable", "본문과 컨트롤의 글꼴입니다."],
           ]}
         />
         <p className="site-caption">
@@ -282,7 +282,7 @@ export function CustomizationPage() {
       <Section
         id="customization-area"
         title="영역: 필터 영역의 컨트롤 높이"
-        description="상위 요소의 클래스에 --control-base-height를 지정하면 그 안의 sm·md·lg 높이가 함께 바뀝니다. 영역 밖의 컨트롤은 그대로입니다."
+        description="상위 요소의 클래스에 --ids-control-base-height를 지정하면 그 안의 sm·md·lg 높이가 함께 바뀝니다. 영역 밖의 컨트롤은 그대로입니다."
       >
         <Comparison scope="area" customLabel=".compactFilter">
           {(custom) => (
@@ -336,7 +336,7 @@ export function CustomizationPage() {
       <Section
         id="customization-component"
         title="컴포넌트 하나: Button 배경"
-        description="className을 지정한 Button 하나의 기본·호버·눌림 배경을 바꿉니다. --button-bg만 바꾸면 호버·눌림은 기본값을 유지하므로 세 값을 함께 지정합니다."
+        description="className을 지정한 Button 하나의 기본·호버·눌림 배경을 바꿉니다. --ids-button-bg만 바꾸면 호버·눌림은 기본값을 유지하므로 세 값을 함께 지정합니다."
       >
         <Comparison scope="component" customLabel="className">
           {(custom) => (

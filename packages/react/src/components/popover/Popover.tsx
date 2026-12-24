@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ButtonGroupContext, ButtonGroupTrigger } from "../../shared/button-group";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { dataAttributes } from "../../shared/forwarded-props";
 import { type PopupPlacement, usePopupPosition } from "../../shared/popup-position";
@@ -9,6 +10,11 @@ import { useValue } from "../../shared/use-value";
 
 type TriggerProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
   React.RefAttributes<HTMLButtonElement>;
+export interface PopoverClassNames {
+  /** 내용을 표시하는 팝업입니다. */
+  popup?: string;
+}
+
 export type PopoverProps = {
   /**
    * 팝오버를 여는 버튼 요소입니다. 커스텀 컴포넌트는 전달받은 속성과 ref를 실제
@@ -49,6 +55,11 @@ export type PopoverProps = {
    * @defaultValue undefined
    */
   id?: string;
+  /**
+   * 팝업에 클래스를 추가합니다.
+   * @defaultValue undefined
+   */
+  classNames?: PopoverClassNames;
 };
 
 export const Popover = React.forwardRef<
@@ -63,6 +74,7 @@ export const Popover = React.forwardRef<
   defaultOpen = false,
   onOpenChange,
   id,
+  classNames,
   ...props
 }, ref) {
   const [open, setOpen] = useValue(controlledOpen, defaultOpen, onOpenChange);
@@ -137,9 +149,9 @@ export const Popover = React.forwardRef<
           next && !event.currentTarget.contains(next) ? next : null;
       }}
     >
-      {triggerElement}
+      <ButtonGroupTrigger>{triggerElement}</ButtonGroupTrigger>
       <div
-        className="idsPopover-content"
+        className={`idsPopover-content${classNames?.popup ? ` ${classNames.popup}` : ""}`}
         ref={content}
         id={contentId}
         data-placement={placement}
@@ -149,7 +161,7 @@ export const Popover = React.forwardRef<
         aria-labelledby={label ? undefined : triggerId}
         hidden={!open}
       >
-        {children}
+        <ButtonGroupContext.Provider value={null}>{children}</ButtonGroupContext.Provider>
       </div>
     </div>
   );

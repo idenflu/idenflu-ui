@@ -1,15 +1,6 @@
 const {test,expect}=require('@playwright/test');
-const React=require('../packages/react/node_modules/react');
-const {renderToStaticMarkup}=require('../packages/react/node_modules/react-dom/server');
-const icons=require('../packages/react/dist/icons/index.cjs');
+const { expectIcon, shape, shapes } = require('./tests/icon-shapes.cjs');
 const base='/index.html#/';
-// Status chips render the public SVG icon components, which carry no name class. Compare their shapes with
-// the same components rendered from @idenflu/idf-ui-react/icons, e.g. circle-dashed -> CircleDashedIcon.
-const shape=name=>{
-  const component=icons[name.split('-').map(part=>part[0].toUpperCase()+part.slice(1)).join('')+'Icon'];
-  return renderToStaticMarkup(React.createElement(component)).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
-};
-const shapes=locator=>locator.locator('svg.idsIcon').evaluateAll(nodes=>nodes.map(node=>node.innerHTML));
 const workflow=[['대기','circle-dashed'],['진행 중','circle-dot'],['완료','check-circle'],['주의','warning'],['오류','x-circle']];
 
 test('status semantics stay consistent across chip, toast and data grid examples',{tag:['@mobile','@theme']},async({page})=>{
@@ -19,7 +10,7 @@ test('status semantics stay consistent across chip, toast and data grid examples
   await expect(chips).toHaveText(workflow.map(([label])=>label));
   await expect(page.getByRole('group',{name:'상태별 칩',exact:true}).getByRole('button')).toHaveCount(0);
   for(let i=0;i<workflow.length;i++) {
-    const icon=chips.nth(i).locator('svg.idsIcon');
+    const icon=chips.nth(i).locator('svg.idsIcon-root');
     await expect(icon).toBeVisible();
     await expect(icon).toHaveAttribute('aria-hidden','true');
     expect(await shapes(chips.nth(i))).toEqual([shape(workflow[i][1])]);
@@ -28,16 +19,16 @@ test('status semantics stay consistent across chip, toast and data grid examples
   const work=page.getByRole('group',{name:'업무 상태별 칩',exact:true});
   const workShapes=await shapes(work);
   for(const [icon,count] of [['pause-circle',1],['minus-circle',1],['ban',2]]) expect(workShapes.filter(item=>item===shape(icon))).toHaveLength(count);
-  for (const icon of await work.locator('svg.idsIcon').all()) await expect(icon).toBeVisible();
+  for (const icon of await work.locator('svg.idsIcon-root').all()) await expect(icon).toBeVisible();
   await expect(work.locator('.idsChip-fill')).toHaveText('차단');
   expect(new Set(workflow.map(([,icon])=>shape(icon))).size).toBe(workflow.length);
   await page.goto(base+'components/toast');
   await page.getByRole('button',{name:'오류 알림 표시',exact:true}).click();
-  await expect(page.locator('.idsToast-root[role="alert"] .icon-x-circle')).toBeVisible();
+  await expectIcon(page.locator('.idsToast-root[role="alert"] .idsToast-icon'), 'x-circle');
   await page.getByRole('button',{name:'주의 배경 토스트',exact:true}).click();
-  await expect(page.locator('.idsToast-root .icon-warning')).toBeVisible();
+  await expectIcon(page.locator('.idsToast-root .idsToast-icon'), 'warning');
   await page.getByRole('button',{name:'오류 배경 토스트',exact:true}).click();
-  await expect(page.locator('.idsToast-root .icon-x-circle')).toBeVisible();
+  await expectIcon(page.locator('.idsToast-root .idsToast-icon'), 'x-circle');
   await page.goto(base+'components/data-grid');
   const guide=page.locator('#data-grid-status-demo');
   const grid=guide.getByRole('group',{name:'상태 기준 데이터그리드',exact:true});
@@ -65,8 +56,8 @@ test('access icons separate role labels from permission outcomes and fit all pre
   await expect(section.locator('.site-icon-expansion-list li')).toHaveCount(10);
   for(const size of [14,16,18,20]) {
     await section.getByRole('button',{name:`${size}px`,exact:true}).click();
-    const boxes=await section.locator('.site-icon-expansion-list .idsIcon-root').evaluateAll(nodes=>nodes.map(n=>({width:n.getBoundingClientRect().width,height:n.getBoundingClientRect().height,mask:getComputedStyle(n).maskImage})));
-    for(const box of boxes){expect(box.width).toBe(size);expect(box.height).toBe(size);expect(box.mask).not.toBe('none');}
+    const boxes=await section.locator('.site-icon-expansion-list .idsIcon-root').evaluateAll(nodes=>nodes.map(n=>({width:n.getBoundingClientRect().width,height:n.getBoundingClientRect().height,drawn:n.childElementCount > 0})));
+    for(const box of boxes){expect(box.width).toBe(size);expect(box.height).toBe(size);expect(box.drawn).toBe(true);}
   }
   await expect(section.getByRole('group',{name:'역할 표시 예시'}).locator('.idsChip-root')).toHaveText(['소유자','관리자','편집자','뷰어']);
   await expect(section.getByRole('group',{name:'접근 상태 예시'}).locator('.idsChip-root')).toHaveText(['허용','접근 거부','계정 잠금','권한 확인']);

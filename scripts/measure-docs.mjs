@@ -72,12 +72,12 @@ try {
           await action();
           result[key]=await paint(page)-start;
         };
-        await act('search',()=>input.fill('--space-06'));
+        await act('search',()=>input.fill('--ids-space-06'));
         if (await page.locator('[data-token]').count()!==1) throw Error('검색 결과 불일치');
         await act('reset',()=>input.fill(''));
         if (await page.locator('[data-token]').count()!==count) throw Error('초기화 실패');
         await act('theme',()=>page.evaluate(()=>window.IdenfluTheme.set('dark')));
-        const link=page.locator('[data-token="--space-06"] .design-tokens-link');
+        const link=page.locator('[data-token="--ids-space-06"] .design-tokens-link');
         await link.focus();
         await act('detail', async()=>{
           await link.press('Enter');

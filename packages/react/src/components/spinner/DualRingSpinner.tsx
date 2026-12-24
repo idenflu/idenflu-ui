@@ -38,8 +38,8 @@ export function dualRingShape({ size = "md", thickness, track, gap }: CircleOpti
   return {
     className: "idsSpinner-dual",
     vars: start === undefined ? undefined : {
-      "--_spinner-trail": Number((-start).toFixed(2)),
-      "--_spinner-trail-far": Number((-start - 8).toFixed(2)),
+      "--_ids-spinner-trail": Number((-start).toFixed(2)),
+      "--_ids-spinner-trail-far": Number((-start - 8).toFixed(2)),
     },
     children: <SpinnerRing size={size} strokeWidth={strokeWidth} track={track} dual />,
   };

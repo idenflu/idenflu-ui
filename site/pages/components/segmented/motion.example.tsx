@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Box, Icon, Segmented } from "@idenflu/idf-ui-react";
+import { Box, Segmented } from "@idenflu/idf-ui-react";
+import { ListIcon, GridIcon, CalendarIcon } from "@idenflu/idf-ui-react/icons";
 
 const options = [
-  { value: "list", label: <><Icon name="list" />목록</> },
-  { value: "grid", label: <><Icon name="grid" />격자</> },
-  { value: "calendar", label: <><Icon name="calendar" />캘린더</> },
+  { value: "list", label: <><ListIcon />목록</> },
+  { value: "grid", label: <><GridIcon />격자</> },
+  { value: "calendar", label: <><CalendarIcon />캘린더</> },
 ];
 
 export function SegmentedMotionExample() {

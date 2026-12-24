@@ -8,15 +8,16 @@ export function SurfaceExample() {
     <>
       <style>{`
         .projectSurface {
-          border: 1px solid var(--border);
-          border-radius: var(--control-radius);
-          background: var(--surface);
-          color: var(--text);
-          padding: var(--space-04);
-          --field-border: var(--text-muted);
+          border: 1px solid var(--ids-border);
+          border-radius: var(--ids-control-radius);
+          background: var(--ids-surface);
+          color: var(--ids-text);
+          padding: var(--ids-space-04);
+          --ids-field-border: var(--ids-text-muted);
         }
       `}</style>
       <FilterBar className="projectSurface" label="테두리가 있는 조회"
+        classNames={{ fields: "project-filter-fields", actions: "project-filter-actions" }}
         onSubmit={() => setApplied(keyword.trim())}
         filtersLabel="적용된 조건"
         filters={applied ? [{ id: "keyword", label: "검색어", value: applied }] : []}

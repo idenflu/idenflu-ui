@@ -18,7 +18,7 @@ for (const scrollbar of ['platform', 'with-buttons']) {
       .idsTimePicker-list::-webkit-scrollbar-thumb { min-height:24px; background:#888; }
     ` });
     const input = page.locator('#datetime-entry');
-    const field = page.locator('.idsDateTimePicker-root').filter({ has: input });
+    const field = page.locator('.idsField-root').filter({ has: input });
     await field.getByRole('button', { name: '날짜 및 시간 선택 열기' }).click();
     const dialog = page.getByRole('dialog', { name: '날짜 및 시간 선택', exact: true });
     const day = dialog.locator('.idsDatePicker-day:not(:disabled)').first();

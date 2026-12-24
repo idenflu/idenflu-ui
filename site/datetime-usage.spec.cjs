@@ -1,9 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { createRequire } = require('node:module');
 const path = require('node:path');
-const packageRoot = path.resolve(__dirname, '../packages/react');
-const requireReact = createRequire(path.join(packageRoot, 'package.json'));
-const ts = requireReact('typescript');
 
 const url = '/index.html#/components/datetime-picker';
 const preview = async (page, name) => JSON.parse(await page.getByRole('region', { name, exact: true }).locator('pre').innerText());
@@ -88,7 +84,8 @@ test('datetime usage submits canonical FormData, maps UTC payload and validates 
 test('datetime usage code examples typecheck as standalone components and stay within the viewport', {tag:'@mobile'}, async ({ page }) => {
   await page.goto(url);
   const sources = new Map();
-  const root = packageRoot;
+  const { packageRoot: root, packageRequire, publicTypePaths } = await import('./scripts/runtime.mjs');
+  const ts = packageRequire('typescript');
   for (const [index, label] of ['값 바인딩', '값 변환', '폼 제출'].entries()) {
     await page.getByRole('tab', { name: label, exact: true }).click();
     const panel = page.getByRole('tabpanel', { name: label, exact: true });
@@ -98,7 +95,7 @@ test('datetime usage code examples typecheck as standalone components and stay w
   }
   const config = ts.readConfigFile(path.join(root, 'tsconfig.json'), ts.sys.readFile);
   const options = ts.parseJsonConfigFileContent(config.config, ts.sys, root).options;
-  Object.assign(options, { noEmit: true, baseUrl: root, paths: { '@idenflu/idf-ui-react': ['dist/index.d.ts'] } });
+  Object.assign(options, { noEmit: true, baseUrl: root, paths: publicTypePaths });
   const host = ts.createCompilerHost(options);
   const original = host.getSourceFile.bind(host);
   host.getSourceFile = (file, language, ...rest) => sources.has(file) ? ts.createSourceFile(file, sources.get(file), language, true) : original(file, language, ...rest);

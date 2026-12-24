@@ -1,6 +1,7 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from 'react';
-import { Table, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, Alert, Button, CodeBlock, DatePicker, Dialog, DialogTitle, DialogContent, DialogActions, Drawer, DrawerTitle, DrawerContent, DrawerActions, Icon, Select, Switch, TextArea, TextField, type DrawerSide, type DrawerSize } from '@idenflu/idf-ui-react';
+import { Table, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, Alert, Button, CodeBlock, DatePicker, Dialog, DialogTitle, DialogContent, DialogActions, Drawer, DrawerTitle, DrawerContent, DrawerActions, Select, Switch, TextArea, TextField, type DrawerSide, type DrawerSize } from '@idenflu/idf-ui-react';
+import { XIcon, SettingsIcon } from '@idenflu/idf-ui-react/icons';
 import { Section } from '../../../components/Section';
 import { APIReference, KeyboardReference } from "./api-reference";
 import { DrawerPlaygroundDemos } from "./playground-demo";
@@ -9,7 +10,7 @@ const sides = [{value:'right', label:'오른쪽'}, {value:'left', label:'왼쪽'
 const sizes = [{value:'sm', label:'SM · 320px'}, {value:'md', label:'MD · 480px'}, {value:'lg', label:'LG · 640px'}, {value:560, label:'사용자 지정 · 560px'}, {value:'full', label:'전체 화면'}] as const;
 
 function CloseButton({onClick}: {onClick: () => void}) {
-  return <Button variant="ghost" iconOnly aria-label="패널 닫기" onClick={onClick}><Icon name="x" /></Button>;
+  return <Button variant="ghost" iconOnly aria-label="패널 닫기" onClick={onClick}><XIcon /></Button>;
 }
 
 function SettingsDrawer() {
@@ -19,7 +20,7 @@ function SettingsDrawer() {
   const nameRef = React.useRef<HTMLInputElement>(null);
   const formId = React.useId(), titleId = React.useId(), descriptionId = React.useId();
   return <Section title="설정 편집" description="헤더와 하단 버튼은 고정하고 본문만 스크롤합니다. 취소하거나 닫으면 마지막으로 저장한 값이 유지됩니다.">
-    <Button variant="outline" onClick={() => { setDraft(saved); setError(''); setOpen(true); }}><Icon name="settings" />상세 정보 열기</Button>
+    <Button variant="outline" onClick={() => { setDraft(saved); setError(''); setOpen(true); }}><SettingsIcon />상세 정보 열기</Button>
     <p role="status" className="component-helper">{feedback}</p>
     <Drawer variant="divided" open={open} onOpenChange={setOpen} initialFocusRef={nameRef} aria-labelledby={titleId} aria-describedby={descriptionId}>
       <header><div><DrawerTitle id={titleId}>프로젝트 설정</DrawerTitle><p id={descriptionId}>프로젝트의 기본 정보를 확인하고 수정하세요.</p></div><CloseButton onClick={() => setOpen(false)} /></header>
@@ -109,7 +110,8 @@ export function DrawerDemos() {
 }
 
 export const usage = `import { useId, useRef, useState } from 'react';
-import { Button, Drawer, DrawerTitle, DrawerContent, DrawerActions, Icon, TextField } from '@idenflu/idf-ui-react';
+import { Button, Drawer, DrawerTitle, DrawerContent, DrawerActions, TextField } from '@idenflu/idf-ui-react';
+import { XIcon } from '@idenflu/idf-ui-react/icons';
 import '@idenflu/idf-ui-react/styles.css';
 
 export function DrawerExample() {
@@ -131,7 +133,7 @@ export function DrawerExample() {
       <header>
         <DrawerTitle id={titleId}>프로젝트 설정</DrawerTitle>
         <Button variant="ghost" iconOnly aria-label="패널 닫기"
-                onClick={() => setOpen(false)}><Icon name="x" /></Button>
+                onClick={() => setOpen(false)}><XIcon /></Button>
       </header>
       <DrawerContent>
         <form id={formId} onSubmit={event => {

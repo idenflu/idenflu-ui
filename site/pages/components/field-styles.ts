@@ -6,11 +6,11 @@ import type { Row } from "./field-api-table";
  * site/tests/css-variables.test.mjs compares the defaults with the package CSS.
  */
 export const fieldStyleRows: readonly Row[] = [
-  ["--field-bg", "CSS 변수", "--surface-raised", "기본형의 입력 영역 배경입니다. fill은 포커스할 때 이 배경을 사용합니다. Select 옵션 목록 같은 팝업 배경은 --surface-raised를 유지하고, 팝업 안의 검색창에만 적용합니다. 읽기 전용은 --surface-readonly 배경에 --border 테두리를, 비활성은 --surface-disabled를 사용합니다."],
-  ["--field-fill-bg", "CSS 변수", "--surface", "variant=\"fill\"의 기본·호버 배경입니다. 읽기 전용은 채우지 않고 --border-subtle 테두리만 표시합니다."],
-  ["--field-border", "CSS 변수", "라이트 #939393(회색 배경 위 #888888) · 다크 #797979", "기본형의 테두리입니다. 바깥 배경과 3:1 이상 대비됩니다. 채움 카드와 DataGrid 필터 행은 회색 배경에 맞춘 색을 자동으로 사용합니다. fill은 기본 테두리가 투명합니다."],
-  ["--field-border-hover", "CSS 변수", "라이트 #6B6B6B · 다크 #9F9F9F", "기본형과 fill의 호버 테두리입니다. 포커스하면 테두리 대신 --focus 링을, 오류는 --border-danger를 표시합니다."],
-  ["--field-text", "CSS 변수", "--text", "입력값과 Select 선택값의 글자색입니다. 읽기 전용은 --text-readonly, 비활성은 --text-disabled를 유지합니다."],
-  ["--font-size-body", "CSS 변수", "14px", "입력값, 단위와 Select 선택값의 글자 크기입니다. 터치 화면에서는 16px보다 작으면 16px로 표시합니다. iPhone은 16px보다 작은 입력칸을 누르면 화면을 확대하기 때문입니다."],
-  ["--field-label-width", "CSS 변수", "120px", "labelPosition=\"left\"의 라벨 열 너비입니다. 폼에 지정하면 그 안의 모든 필드에 적용됩니다. DescriptionList의 왼쪽 이름 열도 같은 값을 사용합니다."],
+  ["--ids-field-bg", "CSS 변수", "--ids-surface-raised", "기본형의 입력 영역 배경입니다. fill은 포커스할 때 이 배경을 사용합니다. Select 옵션 목록 같은 팝업 배경은 --ids-surface-raised를 유지하고, 팝업 안의 검색창에만 적용합니다. 읽기 전용은 --ids-surface-readonly 배경에 --ids-border 테두리를, 비활성은 --ids-surface-disabled를 사용합니다."],
+  ["--ids-field-fill-bg", "CSS 변수", "--ids-surface", "variant=\"fill\"의 기본·호버 배경입니다. 읽기 전용은 채우지 않고 --ids-border-subtle 테두리만 표시합니다."],
+  ["--ids-field-border", "CSS 변수", "라이트 #939393(회색 배경 위 #888888) · 다크 #797979", "기본형의 테두리입니다. 지정하지 않으면 --ids-border-field를 따릅니다. 바깥 배경과 3:1 이상 대비됩니다. 채움 카드와 DataGrid 필터 행은 회색 배경에 맞춘 색을 자동으로 사용합니다. fill은 기본 테두리가 투명합니다."],
+  ["--ids-field-border-hover", "CSS 변수", "라이트 #6B6B6B · 다크 #9F9F9F", "기본형과 fill의 호버 테두리입니다. 지정하지 않으면 --ids-border-field-hover를 따릅니다. 포커스하면 테두리 대신 --ids-focus 링을, 오류는 --ids-border-danger를 표시합니다."],
+  ["--ids-field-text", "CSS 변수", "--ids-text", "입력값과 Select 선택값의 글자색입니다. 읽기 전용은 --ids-text-readonly, 비활성은 --ids-text-disabled를 유지합니다."],
+  ["--ids-font-size-body", "CSS 변수", "14px", "입력값, 단위와 Select 선택값의 글자 크기입니다. 터치 화면에서는 16px보다 작으면 16px로 표시합니다. iPhone은 16px보다 작은 입력칸을 누르면 화면을 확대하기 때문입니다."],
+  ["--ids-field-label-width", "CSS 변수", "120px", "labelPosition=\"left\"의 라벨 열 너비입니다. 폼에 지정하면 그 안의 모든 필드에 적용됩니다. DescriptionList의 왼쪽 이름 열도 같은 값을 사용합니다."],
 ];

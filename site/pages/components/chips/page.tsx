@@ -4,7 +4,6 @@ import {
   Button,
   Chip,
   CodeBlock,
-  Icon,
   Table,
   TableBody,
   TableCell,
@@ -13,6 +12,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from "@idenflu/idf-ui-react";
+import { CalendarIcon, GridIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { ExampleSource } from "../../../components/ExampleSource";
 import completeExamples from "../../../dist/complete-examples.json";
@@ -217,7 +217,7 @@ function ChipCategoryDemo() {
         무료배송
       </Chip>
       <Chip color="primary">
-        <Icon name="calendar" />
+        <CalendarIcon />
         예약됨
       </Chip>
     </div>
@@ -225,15 +225,18 @@ function ChipCategoryDemo() {
 }
 
 function ChipSizeInheritanceDemo() {
+  const [large, setLarge] = React.useState(false);
   return (
     <>
       <div
         className="site-row"
         role="group"
-        aria-label="SM 상위 크기와 명시한 칩 크기"
-        data-size="sm"
+        aria-label="버튼에서 상속한 크기와 직접 지정한 칩 크기"
       >
-        <StatusChip status="success">SM 상속</StatusChip>
+        <Button size={large ? "lg" : "sm"} variant="outline" onClick={() => setLarge(!large)}>
+          크기 전환
+          <StatusChip status="success">{large ? "LG" : "SM"} 상속</StatusChip>
+        </Button>
         <StatusChip status="success" size="md">
           MD 지정
         </StatusChip>
@@ -421,9 +424,9 @@ function ChipRecipientDemo() {
         className="site-row"
         style={{
           minWidth: 0,
-          padding: "var(--space-02)",
-          border: "1px solid var(--control-border)",
-          borderRadius: "var(--control-radius)",
+          padding: "var(--ids-space-02)",
+          border: "1px solid var(--ids-control-border)",
+          borderRadius: "var(--ids-control-radius)",
           background: "var(--field-background)",
         }}
       >
@@ -453,7 +456,7 @@ function ChipRecipientDemo() {
             minWidth: 0,
             border: 0,
             background: "transparent",
-            color: "var(--text)",
+            color: "var(--ids-text)",
             font: "inherit",
           }}
         />
@@ -485,14 +488,14 @@ function ChipIconDemo() {
         aria-pressed={iconSelected}
         onClick={() => setIconSelected(!iconSelected)}
       >
-        <Icon name="calendar" />
+        <CalendarIcon />
         일정 필터
       </Chip>
       <Chip
         aria-pressed={componentSelected}
         onClick={() => setComponentSelected(!componentSelected)}
       >
-        <Icon name="grid" />
+        <GridIcon />
         컴포넌트
       </Chip>
     </div>
@@ -537,7 +540,7 @@ const chipDetailSections = [
     id: undefined,
     title: "모서리 스타일",
     description:
-      '기본 shape="rounded"는 --control-radius를 따르고, shape="pill"은 양끝을 둥글게 합니다.',
+      '기본 shape="rounded"는 --ids-control-radius를 따르고, shape="pill"은 양끝을 둥글게 합니다.',
     Demo: ChipShapeDemo,
   },
   {
@@ -567,7 +570,7 @@ const chipDetailSections = [
     id: "chip-size-inheritance",
     title: "크기 상속",
     description:
-      "size를 생략한 읽기 전용 칩은 상위 data-size를 따릅니다. 밀도가 높은 표에서 작은 칩을 표시하려면 size를 sm으로 지정합니다.",
+      "버튼을 눌러 크기를 전환해 보세요. size를 생략한 읽기 전용 칩은 Button 같은 컨트롤 안에서 그 크기를 따릅니다. 표에서는 칩에 size를 직접 지정합니다.",
     Demo: ChipSizeInheritanceDemo,
   },
   {
@@ -649,13 +652,14 @@ export function ChipsPage() {
 }
 
 const chipCode: Record<(typeof chipSections)[number]["key"], string> = {
-  status: `import { Chip, Icon } from "@idenflu/idf-ui-react";
+  status: `import { Chip } from "@idenflu/idf-ui-react";
+import { CircleDashedIcon, CircleDotIcon, CheckCircleIcon, WarningIcon, XCircleIcon } from "@idenflu/idf-ui-react/icons";
 
-<Chip><Icon name="circle-dashed" />대기</Chip>
-<Chip color="info"><Icon name="circle-dot" />진행 중</Chip>
-<Chip color="success"><Icon name="check-circle" />완료</Chip>
-<Chip color="warning"><Icon name="warning" />주의</Chip>
-<Chip color="danger"><Icon name="x-circle" />오류</Chip>`,
+<Chip><CircleDashedIcon />대기</Chip>
+<Chip color="info"><CircleDotIcon />진행 중</Chip>
+<Chip color="success"><CheckCircleIcon />완료</Chip>
+<Chip color="warning"><WarningIcon />주의</Chip>
+<Chip color="danger"><XCircleIcon />오류</Chip>`,
   variant: `import { useState } from 'react';
 import { Box, Chip, type ChipProps } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
@@ -668,9 +672,9 @@ export function ChipVariantExample() {
   const toggle = (variant: string) => setSelected(current => current.includes(variant)
     ? current.filter(item => item !== variant)
     : [...current, variant]);
-  return <Box display="grid" gap="var(--space-04)">
+  return <Box display="grid" gap="var(--ids-space-04)">
     {variants.map(variant => (
-      <Box key={variant} role="group" aria-label={variant + ' 외형 칩'} display="flex" flexWrap="wrap" gap="var(--space-02)">
+      <Box key={variant} role="group" aria-label={variant + ' 외형 칩'} display="flex" flexWrap="wrap" gap="var(--ids-space-02)">
         {/* 읽기 전용: variant만 지정해도 span이며 포커스를 받지 않습니다. */}
         <Chip variant={variant} color="success">완료</Chip>
         {/* 선택: aria-pressed와 onClick이 버튼으로 만듭니다. */}
@@ -692,46 +696,56 @@ export function ChipVariantExample() {
     ))}
   </Box>;
 }`,
-  inheritance: `import {
+  inheritance: `import { useState } from "react";
+import {
+  Button,
   Chip,
-  Icon,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableRow,
 } from "@idenflu/idf-ui-react";
+import { CheckCircleIcon } from "@idenflu/idf-ui-react/icons";
 
-<div data-size="sm">
-  <Chip color="success"><Icon name="check-circle" />SM 상속</Chip>
-  <Chip size="md" color="success"><Icon name="check-circle" />MD 지정</Chip>
-  <Chip size="lg" color="success"><Icon name="check-circle" />LG 지정</Chip>
-</div>
+export function ChipSizeExample() {
+  const [large, setLarge] = useState(false);
+  return <>
+    <Button size={large ? "lg" : "sm"} variant="outline" onClick={() => setLarge(!large)}>
+      크기 전환
+      <Chip color="success"><CheckCircleIcon />{large ? "LG" : "SM"} 상속</Chip>
+    </Button>
+    <Chip size="md" color="success"><CheckCircleIcon />MD 지정</Chip>
+    <Chip size="lg" color="success"><CheckCircleIcon />LG 지정</Chip>
 
-<TableContainer label="SM 밀도 표의 칩 크기">
-  <Table size="sm">
-    <TableBody>
-      <TableRow>
-        <TableCell><Chip size="sm" color="success"><Icon name="check-circle" />SM 지정</Chip></TableCell>
-        <TableCell><Chip size="md" color="success"><Icon name="check-circle" />MD 지정</Chip></TableCell>
-        <TableCell><Chip size="lg" color="success"><Icon name="check-circle" />LG 지정</Chip></TableCell>
-      </TableRow>
-    </TableBody>
-  </Table>
-</TableContainer>`,
-  category: `import { Chip, Icon } from "@idenflu/idf-ui-react";
+    <TableContainer label="SM 밀도 표의 칩 크기">
+      <Table size="sm">
+        <TableBody>
+          <TableRow>
+            <TableCell><Chip size="sm" color="success"><CheckCircleIcon />SM 지정</Chip></TableCell>
+            <TableCell><Chip size="md" color="success"><CheckCircleIcon />MD 지정</Chip></TableCell>
+            <TableCell><Chip size="lg" color="success"><CheckCircleIcon />LG 지정</Chip></TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    </TableContainer>
+  </>;
+}`,
+  category: `import { Chip } from "@idenflu/idf-ui-react";
+import { CalendarIcon } from "@idenflu/idf-ui-react/icons";
 
 <span>여름 셔츠</span>
 <Chip color="primary">NEW</Chip>
 <Chip color="success" shape="pill">무료배송</Chip>
-<Chip color="primary"><Icon name="calendar" />예약됨</Chip>`,
-  workflow: `import { Chip, Icon } from "@idenflu/idf-ui-react";
+<Chip color="primary"><CalendarIcon />예약됨</Chip>`,
+  workflow: `import { Chip } from "@idenflu/idf-ui-react";
+import { CircleDotIcon, PauseCircleIcon, MinusCircleIcon, BanIcon } from "@idenflu/idf-ui-react/icons";
 
-<Chip color="info"><Icon name="circle-dot" />검토 중</Chip>
-<Chip><Icon name="pause-circle" />보류</Chip>
-<Chip><Icon name="minus-circle" />비활성</Chip>
-<Chip color="danger"><Icon name="ban" />차단</Chip>
-<Chip color="danger" variant="fill"><Icon name="ban" />차단</Chip>`,
+<Chip color="info"><CircleDotIcon />검토 중</Chip>
+<Chip><PauseCircleIcon />보류</Chip>
+<Chip><MinusCircleIcon />비활성</Chip>
+<Chip color="danger"><BanIcon />차단</Chip>
+<Chip color="danger" variant="fill"><BanIcon />차단</Chip>`,
   filter: `import { useState } from 'react';
 import { Box, Chip } from '@idenflu/idf-ui-react';
 import '@idenflu/idf-ui-react/styles.css';
@@ -740,8 +754,8 @@ const fields = ['디자인', '개발', '마케팅'];
 
 export function ChipFilterExample() {
   const [selected, setSelected] = useState(['디자인']);
-  return <Box display="grid" gap="var(--space-02)">
-    <Box role="group" aria-label="분야 필터" display="flex" flexWrap="wrap" gap="var(--space-02)">
+  return <Box display="grid" gap="var(--ids-space-02)">
+    <Box role="group" aria-label="분야 필터" display="flex" flexWrap="wrap" gap="var(--ids-space-02)">
       {fields.map(name => (
         <Chip
           key={name}
@@ -765,7 +779,7 @@ import '@idenflu/idf-ui-react/styles.css';
 
 export function ChipSortExample() {
   const [sortOrder, setSortOrder] = useState('최신순');
-  return <Box role="group" aria-label="정렬 기준" display="flex" flexWrap="wrap" gap="var(--space-02)">
+  return <Box role="group" aria-label="정렬 기준" display="flex" flexWrap="wrap" gap="var(--ids-space-02)">
     {['최신순', '상태순'].map(order => (
       <Chip key={order} aria-pressed={sortOrder === order} onClick={() => setSortOrder(order)}>
         {order}
@@ -791,9 +805,9 @@ export function ChipColorExample() {
   const toggle = (color: string) => setPressed(current => current.includes(color)
     ? current.filter(item => item !== color)
     : [...current, color]);
-  return <Box display="grid" gap="var(--space-04)">
+  return <Box display="grid" gap="var(--ids-space-04)">
     {colors.map(color => (
-      <Box key={color} role="group" aria-label={color + ' 칩'} display="flex" flexWrap="wrap" gap="var(--space-02)">
+      <Box key={color} role="group" aria-label={color + ' 칩'} display="flex" flexWrap="wrap" gap="var(--ids-space-02)">
         <Chip color={color}>표시</Chip>
         <Chip color={color} aria-pressed={pressed.includes(color)} onClick={() => toggle(color)}>
           토글
@@ -834,7 +848,7 @@ export function RecipientChipsExample() {
   return <Box
     as="form"
     display="grid"
-    gap="var(--space-04)"
+    gap="var(--ids-space-04)"
     onSubmit={event => {
       event.preventDefault();
       const name = recipient.trim();
@@ -848,10 +862,10 @@ export function RecipientChipsExample() {
       display="flex"
       flexWrap="wrap"
       alignItems="center"
-      gap="var(--space-02)"
-      padding="var(--space-02)"
-      border="1px solid var(--control-border)"
-      borderRadius="var(--control-radius)"
+      gap="var(--ids-space-02)"
+      padding="var(--ids-space-02)"
+      border="1px solid var(--ids-control-border)"
+      borderRadius="var(--ids-control-radius)"
       backgroundColor="var(--field-background)"
     >
       {recipients.map(name => (
@@ -873,7 +887,7 @@ export function RecipientChipsExample() {
         ref={input}
         value={recipient}
         onChange={event => setRecipient(event.target.value)}
-        style={{ flex: '1 1 8rem', minWidth: 0, border: 0, background: 'transparent', color: 'var(--text)', font: 'inherit' }}
+        style={{ flex: '1 1 8rem', minWidth: 0, border: 0, background: 'transparent', color: 'var(--ids-text)', font: 'inherit' }}
       />
     </Box>
     <div>
@@ -881,14 +895,15 @@ export function RecipientChipsExample() {
     </div>
   </Box>;
 }`,
-  icon: `import { Chip, Icon } from "@idenflu/idf-ui-react";
+  icon: `import { Chip } from "@idenflu/idf-ui-react";
+import { CalendarIcon, GridIcon } from "@idenflu/idf-ui-react/icons";
 
 <Chip aria-pressed={false}>
-  <Icon name="calendar" />
+  <CalendarIcon />
   일정 필터
 </Chip>
 <Chip aria-pressed={false}>
-  <Icon name="grid" />
+  <GridIcon />
   컴포넌트
 </Chip>`,
 };

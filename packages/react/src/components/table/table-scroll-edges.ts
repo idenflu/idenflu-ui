@@ -1,3 +1,4 @@
+import { setDataFlag } from "../../shared/data-flag";
 import * as React from 'react';
 import { useClientLayoutEffect } from '../../shared/use-client-layout-effect';
 
@@ -23,7 +24,7 @@ function inlineScrollEdges(element: Element) {
 
 const START = 'data-scroll-start';
 const END = 'data-scroll-end';
-const HEIGHT = '--_table-scroll-height';
+const HEIGHT = '--_ids-table-scroll-height';
 
 /**
  * Writes the viewport height that sizes the shades. A shade left at an earlier,
@@ -48,8 +49,8 @@ function trackScrollEdges(element: HTMLElement) {
     // The shades are sized before they appear so they never paint at a stale size.
     syncTableScrollHeight(element);
     const edges = inlineScrollEdges(element);
-    element.toggleAttribute(START, edges.start);
-    element.toggleAttribute(END, edges.end);
+    setDataFlag(element, START, edges.start);
+    setDataFlag(element, END, edges.end);
   };
   element.addEventListener('scroll', update, {passive: true});
   // The viewport changes with the panel; the table changes with column widths and content.

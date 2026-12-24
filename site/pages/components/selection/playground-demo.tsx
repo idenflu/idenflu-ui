@@ -60,7 +60,7 @@ function CheckboxState({ values }: { values: CheckboxPlaygroundValues }) {
   const [checked, setChecked] = React.useState(values.selection === "checked");
   const [indeterminate, setIndeterminate] = React.useState(values.selection === "indeterminate");
   return (
-    <Box display="grid" gap="var(--space-02)">
+    <Box display="grid" gap="var(--ids-space-02)">
       <Checkbox
         label="모든 문서 보관"
         {...selectionPlaygroundProps(values)}
@@ -93,7 +93,7 @@ export function checkboxPlaygroundCode(values: CheckboxPlaygroundValues) {
     `  const [checked, setChecked] = useState(${values.selection === "checked"});`,
     ...(mixed ? ["  const [indeterminate, setIndeterminate] = useState(true);"] : []),
     "  return (",
-    '    <Box display="grid" gap="var(--space-02)">',
+    '    <Box display="grid" gap="var(--ids-space-02)">',
     "      <Checkbox",
     `        label="모든 문서 보관"${attributes}`,
     "        checked={checked}",
@@ -206,7 +206,7 @@ export const switchPlaygroundControls: readonly PlaygroundControl<SwitchPlaygrou
 function SwitchState({ values }: { values: SwitchPlaygroundValues }) {
   const [checked, setChecked] = React.useState(values.checked);
   return (
-    <Box display="grid" gap="var(--space-02)">
+    <Box display="grid" gap="var(--ids-space-02)">
       <Switch
         label="자동 백업"
         {...selectionPlaygroundProps(values)}
@@ -229,7 +229,7 @@ export function switchPlaygroundCode(values: SwitchPlaygroundValues) {
     "export function SwitchExample() {",
     `  const [checked, setChecked] = useState(${values.checked});`,
     "  return (",
-    '    <Box display="grid" gap="var(--space-02)">',
+    '    <Box display="grid" gap="var(--ids-space-02)">',
     "      <Switch",
     `        label="자동 백업"${jsxAttributes(selectionPlaygroundProps(values))}`,
     "        checked={checked}",

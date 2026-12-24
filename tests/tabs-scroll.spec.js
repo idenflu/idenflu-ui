@@ -30,7 +30,7 @@ const bundle = buildSync({
 async function mount(page, testInfo, { width = 480, css = '', dir = 'ltr', props = {} } = {}) {
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko" dir="${dir}"><head><style>
-    body { margin:0; padding:64px 16px 16px; background:var(--canvas); }
+    body { margin:0; padding:64px 16px 16px; background:var(--ids-canvas); }
     #tabs-fixture { width:min(${width}px, calc(100vw - 32px)); }
   </style></head><body><main id="tabs-fixture"></main></body></html>`);
   await page.addStyleTag({ url: '/packages/react/dist/styles.css' });
@@ -76,7 +76,7 @@ for (const dir of ['ltr', 'rtl']) {
     expect(Math.abs(order[3].right - root.right)).toBeLessThan(1);
     for (let i = 1; i < 4; i++) expect(Math.abs(order[i].left - order[i - 1].right)).toBeLessThan(1);
     // The arrow points where the button goes.
-    expect(await previousButton(page).locator('.idsIcon-root').evaluate(icon => getComputedStyle(icon).transform)).toBe(dir === 'ltr' ? 'none' : 'matrix(-1, 0, 0, 1, 0, 0)');
+    expect(await previousButton(page).locator('svg.idsIcon-root').evaluate(icon => getComputedStyle(icon).transform)).toBe(dir === 'ltr' ? 'none' : 'matrix(-1, 0, 0, 1, 0, 0)');
 
     await expect(previousButton(page)).toBeDisabled();
     await expect(nextButton(page)).toBeEnabled();
@@ -218,12 +218,12 @@ test('issue #224: closing tabs updates the buttons and the shown close buttons s
 
 test('issue #224: tooltips name the icon buttons and leave when the list opens', async ({ page, browserName }, testInfo) => {
   await mount(page, testInfo);
-  const tooltip = name => page.getByRole('tooltip', { name, exact: true }).or(page.locator('.idsTooltip-open .idsTooltip-content', { hasText: name })).first();
+  const tooltip = name => page.getByRole('tooltip', { name, exact: true }).or(page.locator('.idsTooltip-root[data-open="true"] .idsTooltip-content', { hasText: name })).first();
   for (const [button, name] of [[previousButton(page), '이전 탭 보기'], [nextButton(page), '다음 탭 보기'], [allButton(page), '전체 탭']]) {
     await button.hover();
     await expect(tooltip(name)).toBeVisible();
     await page.mouse.move(0, 0);
-    await expect(page.locator('.idsTooltip-open')).toHaveCount(0);
+    await expect(page.locator('.idsTooltip-root[data-open="true"]')).toHaveCount(0);
   }
   await page.getByRole('tab', { selected: true }).focus();
   await page.keyboard.press(tabKey(browserName));
@@ -231,13 +231,13 @@ test('issue #224: tooltips name the icon buttons and leave when the list opens',
   await expect(tooltip('전체 탭')).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog', { name: '전체 탭', exact: true })).toBeVisible();
-  await expect(page.locator('.idsTooltip-open')).toHaveCount(0);
+  await expect(page.locator('.idsTooltip-root[data-open="true"]')).toHaveCount(0);
 });
 
 test('issue #224: the button at the end reads as unavailable', { tag: '@theme' }, async ({ page }, testInfo) => {
   await mount(page, testInfo);
   const look = button => button.evaluate(element => { const style = getComputedStyle(element); return { color: style.color, background: style.backgroundColor, cursor: style.cursor }; });
-  const muted = await page.evaluate(() => { const probe = document.body.appendChild(document.createElement('i')); probe.style.color = 'var(--text-disabled)'; const { color } = getComputedStyle(probe); probe.remove(); return color; });
+  const muted = await page.evaluate(() => { const probe = document.body.appendChild(document.createElement('i')); probe.style.color = 'var(--ids-text-disabled)'; const { color } = getComputedStyle(probe); probe.remove(); return color; });
   const clear = 'rgba(0, 0, 0, 0)';
   await previousButton(page).hover();
   await expect.poll(() => look(previousButton(page))).toEqual({ color: muted, background: clear, cursor: 'not-allowed' });

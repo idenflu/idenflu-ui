@@ -30,7 +30,8 @@ export interface ChipProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   /**
    * 칩의 크기입니다. 기본 높이는 sm 20px, md 24px, lg 28px입니다.
-   * @defaultValue 읽기 전용은 상위 크기, 그 밖에는 'md'
+   * 읽기 전용 칩은 크기를 생략하면 Button 같은 컨트롤 안에서 그 크기를 따릅니다.
+   * @defaultValue 읽기 전용은 상위 컨트롤 크기, 그 밖에는 'md'
    */
   size?: Size;
   /**
@@ -46,7 +47,7 @@ export interface ChipProps
    */
   variant?: ChipVariant;
   /**
-   * rounded는 --control-radius를 따르고, pill은 양끝을 둥글게 합니다.
+   * rounded는 --ids-control-radius를 따르고, pill은 양끝을 둥글게 합니다.
    * @defaultValue 'rounded'
    */
   shape?: "rounded" | "pill";

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { useEscapeLayer } from '../../shared/escape-layer';
 import { useClientLayoutEffect } from '../../shared/use-client-layout-effect';
+import { tooltipClasses, tooltipContent } from '../tooltip/tooltip-styles';
 import { useTooltipPosition } from '../tooltip/tooltip-position';
 
 /** A pointer crossing the rows does not open one bubble after another. */
@@ -51,7 +52,7 @@ export function DataGridTruncatedCell({ children, action }: { children: React.Re
     focused.current = false;
     if (!hovered.current) hide();
   }}>
-    <span ref={wrap} className={`idsTooltip-root idsDataGrid-truncated${open ? ' idsTooltip-open' : ''}`} onMouseEnter={() => {
+    <span ref={wrap} className={tooltipClasses({className: "idsDataGrid-truncated"})} data-open={open || undefined} onMouseEnter={() => {
       hovered.current = true;
       clearTimeout(timer.current);
       timer.current = setTimeout(show, hoverDelay);
@@ -60,7 +61,7 @@ export function DataGridTruncatedCell({ children, action }: { children: React.Re
       if (focused.current) clearTimeout(timer.current); else hide();
     }}>
       <span ref={value} className="idsDataGrid-truncatedValue" tabIndex={tabStop && !action ? 0 : undefined}>{children}</span>
-      {open && <span ref={bubble} className="idsTooltip-content idsDataGrid-fullValue" aria-hidden="true" data-grid-ignore-row-click="">{full}</span>}
+      {open && <span ref={bubble} className={tooltipContent({className: "idsDataGrid-fullValue"})} aria-hidden="true" data-grid-ignore-row-click="true">{full}</span>}
     </span>
     {action}
   </div>;

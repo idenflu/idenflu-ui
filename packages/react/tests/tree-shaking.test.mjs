@@ -111,12 +111,21 @@ export const element = createElement(Button, { loading: false }, createElement(S
 
 // The installed-package check (npm run test:package) compares the same samples with this budget.
 test('sample apps stay within their bundle size budget', async () => {
-  const results = await measureSizeSamples({ build, resolveDir: root, from: { js: './dist/index.js', css: './dist/styles.css' } });
+  const results = await measureSizeSamples({ build, resolveDir: root, from: {
+    js: './dist/index.js', css: './dist/styles.css',
+    icons: './dist/icons/index.js', dynamic: './dist/icons/dynamic.js', names: './dist/icons/names.js',
+  } });
   const grammar = file => file.endsWith('dist/highlight-code.js');
   assert.ok(results['code-block'].kept.some(grammar), 'a CodeBlock app keeps the grammar module');
   assert.equal(results['code-block'].deferredGzip, 0, 'CodeBlock grammars load with the first screen');
   assert.ok(results['code-block-route'].kept.some(grammar));
   assert.deepEqual(results.styles.fonts.count, 1, 'styles.css emits one font file');
+  const kept = name => results[name].kept.filter(file => !file.startsWith('size-sample:'));
+  assert.deepEqual(kept('icon-names'), ['dist/icons/names.js'], 'a list of names brings neither drawings nor a renderer');
+  assert.ok(!kept('icon-static').some(file => /icons\/(dynamic|names)\.js$/.test(file)));
+  assert.ok(!kept('icon-dynamic').includes('dist/icons/names.js'));
+  assert.ok(results['icon-static'].gzip < 1000, `one icon stays small: ${results['icon-static'].gzip} B gzip`);
+  assert.ok(results['icon-picker'].gzip <= 10_000, `names with the dynamic Icon stay under 10 KB: ${results['icon-picker'].gzip} B gzip`);
   if (process.env.UPDATE_BUNDLE_SIZE === '1') {
     await writeSizeBudget(results);
     return;

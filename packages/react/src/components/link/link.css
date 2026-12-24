@@ -7,52 +7,57 @@
   font: inherit;
   letter-spacing: inherit;
   text-underline-offset: 0.2em;
-  text-decoration-thickness: 1px;
   cursor: pointer;
 
-  &:hover {
-    text-decoration-thickness: 2px;
-  }
-
   &:focus-visible {
-    outline: 2px solid var(--focus);
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
     outline-offset: 2px;
   }
 }
 
 /*
- * Two classes keep the color and underline over an app's own a, a:hover and a:visited
- * rules; --link-color and --link-color-hover still change the color. Visited links look
- * the same, because app screens are opened again and again.
+ * Tag rules such as a:hover and a:visited must not erase a link's tone
+ * or underline. Raise only those properties while the state is active.
  */
-.idsLink-root.idsLink-accent {
-  color: var(--link-color, var(--text-accent));
+.idsLink-accent {
+  --_ids-link-ink: var(--ids-link-color, var(--ids-text-accent));
 
-  &:hover {
-    color: var(--link-color-hover, var(--link-color, var(--primary-hover)));
+  &:where(:hover) {
+    --_ids-link-ink: var(--ids-link-color-hover, var(--ids-link-color, var(--ids-primary-hover)));
   }
 }
 
-.idsLink-root.idsLink-inherit {
-  color: inherit;
+.idsLink-inherit {
+  --_ids-link-ink: initial;
 }
 
-.idsLink-root.idsLink-underlined {
-  text-decoration-line: underline;
+.idsLink-underlined {
+  --_ids-link-line: underline;
 }
 
-.idsLink-root.idsLink-underlineOnHover {
-  text-decoration-line: none;
+.idsLink-underlineOnHover {
+  --_ids-link-line: none;
 
-  &:is(:hover, :focus-visible) {
-    text-decoration-line: underline;
+  &:where(:hover, :focus-visible) {
+    --_ids-link-line: underline;
   }
+}
+
+.idsLink-root,
+.idsLink-root:is(:hover, :visited) {
+  color: var(--_ids-link-ink, inherit);
+  text-decoration-line: var(--_ids-link-line);
+  text-decoration-thickness: var(--_ids-link-thickness, 1px);
+}
+
+.idsLink-root:where(:hover) {
+  --_ids-link-thickness: 2px;
 }
 
 /* The system link color marks a link where color: inherit or a missing underline would not. */
-.idsLink-root:is(.idsLink-accent, .idsLink-inherit):any-link {
+.idsLink-root:where(:is(.idsLink-accent, .idsLink-inherit):any-link) {
   @media (forced-colors: active) {
-    color: LinkText;
+    --_ids-link-ink: LinkText;
   }
 }
 
@@ -81,14 +86,5 @@
 }
 
 .idsLink-note {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
   user-select: none;
 }

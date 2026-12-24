@@ -4,7 +4,7 @@ import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared
 import { searchKey } from "../../shared/search-key";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useValue } from "../../shared/use-value";
-import { Icon } from "../icon/Icon";
+import { SearchIcon } from "../../icons";
 import { useLocale } from "../locale/LocaleProvider";
 import { TextField } from "../text-field/TextField";
 
@@ -37,6 +37,13 @@ export interface CommandPaletteItem {
    * @defaultValue undefined
    */
   keywords?: readonly string[];
+}
+
+export interface CommandPaletteClassNames {
+  /** 검색 결과의 각 항목입니다. */
+  option?: string;
+  /** 항목에 지정한 보조 문구입니다. */
+  description?: string;
 }
 
 export interface CommandPaletteProps extends FocusWithinProps {
@@ -90,6 +97,11 @@ export interface CommandPaletteProps extends FocusWithinProps {
    * @defaultValue undefined
    */
   className?: string;
+  /**
+   * 검색 결과 항목과 보조 문구에 클래스를 추가합니다.
+   * @defaultValue undefined
+   */
+  classNames?: CommandPaletteClassNames;
 }
 
 const palette = cva("idsCommandPalette-root");
@@ -111,7 +123,7 @@ function groupResults(items: readonly CommandPaletteItem[], needle: string) {
 export const CommandPalette = React.forwardRef<HTMLInputElement, CommandPaletteProps>(
   function CommandPalette({
     label, items, onSelect, placeholder, query, defaultQuery = "", onQueryChange,
-    filter = true, emptyText, id, className, onFocus, onBlur, ...rest
+    filter = true, emptyText, id, className, classNames, onFocus, onBlur, ...rest
   }, ref) {
     const { messages } = useLocale();
     const [text, setText] = useValue(query, defaultQuery, onQueryChange);
@@ -165,7 +177,7 @@ export const CommandPalette = React.forwardRef<HTMLInputElement, CommandPaletteP
           id={id}
           label={label}
           hideLabel
-          prefix={<Icon name="search" />}
+          prefix={<SearchIcon />}
           prefixDecorative
           placeholder={placeholder ?? label}
           autoComplete="off"
@@ -193,7 +205,7 @@ export const CommandPalette = React.forwardRef<HTMLInputElement, CommandPaletteP
                   <div
                     key={row.id}
                     ref={active ? selected : undefined}
-                    className="idsCommandPalette-option"
+                    className={`idsCommandPalette-option${classNames?.option ? ` ${classNames.option}` : ""}`}
                     role="option"
                     id={optionId(row)}
                     aria-selected={active}
@@ -205,7 +217,7 @@ export const CommandPalette = React.forwardRef<HTMLInputElement, CommandPaletteP
                   >
                     {row.icon && <span aria-hidden="true">{row.icon}</span>}
                     <span>{row.label}</span>
-                    {row.description && <span className="idsCommandPalette-description">{row.description}</span>}
+                    {row.description && <span className={`idsCommandPalette-description${classNames?.description ? ` ${classNames.description}` : ""}`}>{row.description}</span>}
                   </div>
                 );
               })}

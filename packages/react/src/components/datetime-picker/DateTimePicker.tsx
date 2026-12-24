@@ -1,9 +1,9 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
-import { Icon } from "../icon/Icon";
+import { CalendarIcon } from "../../icons";
 import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
-import { type BaseField } from "../../shared/field-types";
+import { type PickerField } from "../../shared/field-types";
 import { hasFieldError } from "../../shared/field-error";
 import { dataAttributes, focusWithin } from "../../shared/forwarded-props";
 import { useEscapeLayer } from "../../shared/escape-layer";
@@ -45,7 +45,7 @@ export type DateTimeValue = string | null;
 export type DateTimeRangeValue = readonly [DateTimeValue, DateTimeValue];
 type Pair = [string, string];
 type Endpoint = 0 | 1;
-type BaseProps = BaseField & {
+type BaseProps = PickerField & {
   /**
    * 고를 수 있는 가장 이른 일시입니다. YYYY-MM-DDTHH:mm 형식이며 showSeconds를 켜면
    * 초도 지정할 수 있습니다. 형식이 잘못되었거나 max보다 늦으면 RangeError가
@@ -161,19 +161,19 @@ type WidgetProps = BaseProps & {
 };
 
 const rangeGroupClasses = cva(
-  "idsField-group idsDatePicker-group idsDatePicker-rangeGroup idsDateTimePicker-rangeGroup",
+  "idsField-group idsField-pickerGroup idsField-pickerRangeGroup idsDateTimePicker-rangeGroup",
   {
     variants: {
       rangeLayout: {
         auto: null,
-        inline: "idsDatePicker-rangeInline",
-        stacked: "idsDatePicker-rangeStacked",
+        inline: "idsField-pickerRangeInline",
+        stacked: "idsField-pickerRangeStacked",
       },
     },
   }
 );
 
-const rootClasses = cva("idsField-root idsDateTimePicker-root", {
+const rootClasses = cva("idsField-root", {
   variants: {
     labelPosition: { top: null, left: "idsField-horizontal idsControl" },
     hideLabel: { true: "idsField-labelHidden", false: null },
@@ -416,7 +416,7 @@ function DateTimeWidget({
     if (open)
       popupRef.current
         ?.querySelector<HTMLButtonElement>(
-          '.idsDatePicker-day[tabindex="0"]:not(:disabled)'
+          '[data-ids-calendar-day][tabindex="0"]:not(:disabled)'
         )
         ?.focus();
   }, [open, cursorKey, active]);
@@ -493,7 +493,7 @@ function DateTimeWidget({
     if (!open) return;
     popupRef.current
       ?.querySelectorAll<HTMLButtonElement>(
-        '.idsTimePicker-option[aria-selected="true"]'
+        '[role="option"][data-time-value][aria-selected="true"]'
       )
       .forEach((option) => {
         const list = option.parentElement;
@@ -615,7 +615,7 @@ function DateTimeWidget({
       aria-controls={open ? `${base}-popup` : undefined}
       onClick={() => (open ? close(true) : openPanel())}
     >
-      <Icon name="calendar" />
+      <CalendarIcon />
     </button>
   );
   const first = parse(panel[0])?.day,
@@ -649,7 +649,7 @@ function DateTimeWidget({
         </label>
       )}
       <div
-        className="idsControl idsField-body idsDatePicker-body"
+        className="idsControl idsField-body idsField-pickerBody"
         data-size={size ?? "md"}
         ref={pickerRef}
         onBlur={(event) => {
@@ -674,23 +674,23 @@ function DateTimeWidget({
             aria-labelledby={`${base}-label`}
           >
             <label
-              className="idsDatePicker-rangeLabel"
+              className="idsField-pickerRangeLabel"
               htmlFor={`${base}-start`}
             >
               {startLabel}
             </label>
             {input(0)}
-            <span className="idsDatePicker-rangeSeparator" aria-hidden="true">
+            <span className="idsField-pickerRangeSeparator" aria-hidden="true">
               –
             </span>
-            <label className="idsDatePicker-rangeLabel" htmlFor={`${base}-end`}>
+            <label className="idsField-pickerRangeLabel" htmlFor={`${base}-end`}>
               {endLabel}
             </label>
             {input(1)}
             {trigger}
           </div>
         ) : (
-          <div className="idsField-group idsDatePicker-group">
+          <div className="idsField-group idsField-pickerGroup">
             {input(0)}
             {trigger}
           </div>
@@ -714,7 +714,9 @@ function DateTimeWidget({
         {/* Keep native scrollbar and panel-background clicks focused inside the popup. */}
         {open && (
           <PopupLayer
-            className="idsDatePicker-popup idsDateTimePicker-popup"
+            data-size={size ?? "md"}
+            data-ids-with-time="true"
+            className={`idsControl idsField-pickerPopup idsDateTimePicker-popup${classNames?.popup ? ` ${classNames.popup}` : ""}`}
             open={open}
             anchorRef={pickerRef}
             popupRef={popupRef}
@@ -797,7 +799,7 @@ function DateTimeWidget({
                 {selectionError}
               </p>
             )}
-            <div className="idsTimePicker-footer">
+            <div className="idsField-timeFooter">
               <div className="idsDateTimePicker-summary" aria-live="polite">
                 {range ? (
                   <>
@@ -846,7 +848,7 @@ function DateTimeWidget({
         </p>
       )}
       <p
-        className={`idsField-helper idsField-error idsDatePicker-error${
+        className={`idsField-helper idsField-error${
           classNames?.error ? ` ${classNames.error}` : ""
         }`}
         role="status"

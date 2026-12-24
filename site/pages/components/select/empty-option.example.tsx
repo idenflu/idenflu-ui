@@ -38,7 +38,7 @@ export function EmptyOptionExample() {
           placeholder="회사명 검색"
         />
       </Grid>
-      <Box display="flex" alignItems="center" gap="var(--space-03)" marginBlock="var(--space-04) 0">
+      <Box display="flex" alignItems="center" gap="var(--ids-space-03)" marginBlock="var(--ids-space-04) 0">
         <Button type="submit" variant="outline" color="secondary">제출값 확인</Button>
         <Caption role="status">{submitted}</Caption>
       </Box>

@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { React, C, h, renderToStaticMarkup } = require('./fixtures/package-style-cases.cjs');
 
-// Issue #116: a top label sits --space-01 (4px) above its control instead of --space-02 (8px).
+// Issue #116: a top label sits --ids-space-01 (4px) above its control instead of --ids-space-02 (8px).
 // Only the public styles.css is loaded so the contract does not depend on docs site CSS.
 const options = [{value:'top', label:'위'}, {value:'end', label:'오른쪽'}];
 const longLabel = '점검 결과를 전달받을 담당 부서와 협력 업체 이름';
@@ -38,7 +38,7 @@ function markup() {
 async function mount(page, testInfo, width = 320) {
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head><style>
-    body { margin:0; padding:16px; font:18px/1.6 Georgia,serif; background:var(--canvas); }
+    body { margin:0; padding:16px; font:18px/1.6 Georgia,serif; background:var(--ids-canvas); }
     #cases { display:grid; gap:24px; width:${width}px; max-width:calc(100vw - 32px); }
     [data-case] { min-width:0; }
     [data-case="long"] { width:150px; }
@@ -131,8 +131,8 @@ test('the gap follows the spacing unit and a side label keeps its own layout', a
   expect(horizontal.controlTop).toBeCloseTo(horizontal.rootTop, 1);
   expect(horizontal.labelBottom).toBeLessThanOrEqual(horizontal.controlBottom);
 
-  // --space-01 is one spacing unit; the helper gap uses the same token and moves with it.
-  await page.locator('html').evaluate(root => root.style.setProperty('--space-unit', '6px'));
+  // --ids-space-01 is one spacing unit; the helper gap uses the same token and moves with it.
+  await page.locator('html').evaluate(root => root.style.setProperty('--ids-space-unit', '6px'));
   const scaled = await measure(page);
   for (const name of topLabels) expect(scaled[name].items[0].gap, `${name} scaled gap`).toBeCloseTo(6, 1);
   expect(scaled.helper.items[0].helperGap).toBeCloseTo(6, 1);

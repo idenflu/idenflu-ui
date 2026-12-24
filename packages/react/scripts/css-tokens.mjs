@@ -12,11 +12,42 @@ const rootSelectors = new Map([
   [':root', { themes, specificity: 10 }],
   [':where(:root)', { themes, specificity: 0 }],
   [':root[data-theme="dark"]', { themes: ['dark'], specificity: 20 }],
-  // Dark roles also apply to areas marked data-theme="dark"; the root values are documented.
+  // Theme roles also apply to areas marked data-theme, so the nearest area wins; the root values are documented.
+  [':where([data-theme="light"])', { themes: ['light'], specificity: 0 }],
   [':where([data-theme="dark"])', { themes: ['dark'], specificity: 0 }],
 ]);
 /** Selectors whose declarations are root tokens; other rules hold component-scoped values. */
 export const rootSelectorNames = new Set(rootSelectors.keys());
+
+/**
+ * Top-level rules with their selectors and own custom properties, in source order.
+ * Blocks nested in a rule and rules inside at-rules hold conditional values, so they are left out.
+ */
+export function topLevelRules(css) {
+  const source = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [];
+  let rule = null, depth = 0, parentheses = 0, start = 0;
+  for (const match of source.matchAll(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[(){};]/g)) {
+    const token = match[0];
+    if (token === '(') parentheses += 1;
+    else if (token === ')') parentheses -= 1;
+    if (parentheses || !/^[{};]$/.test(token)) continue;
+    const text = source.slice(start, match.index).trim();
+    start = match.index + 1;
+    if (token === '{') {
+      if (depth === 0) {
+        rule = text.startsWith('@') ? null : { selectors: text.split(/,(?![^()]*\))/).map(selector => selector.trim()), declarations: new Map() };
+        if (rule) rules.push(rule);
+      }
+      depth += 1;
+      continue;
+    }
+    const declaration = depth === 1 && rule ? text.match(/^(--[\w-]+)\s*:\s*([\s\S]+)$/) : null;
+    if (declaration) rule.declarations.set(declaration[1], declaration[2]);
+    if (token === '}') depth -= 1;
+  }
+  return rules;
+}
 
 /**
  * Collect custom properties from top-level root rules and apply the cascade per theme:
@@ -24,21 +55,15 @@ export const rootSelectorNames = new Set(rootSelectors.keys());
  * Each map keeps the order in which a name was first declared.
  */
 export function rootTokens(css) {
-  const source = css.replace(/\/\*[\s\S]*?\*\//g, '');
   const winners = { light: new Map(), dark: new Map() };
-  let order = 0;
-  for (const match of source.matchAll(/^([^{}\n]+?)\s*\{([^{}]*)\}/gm)) {
-    const selectors = match[1].split(',').map(selector => selector.trim());
+  for (const { selectors, declarations } of topLevelRules(css)) {
     for (const selector of selectors) {
       const rule = rootSelectors.get(selector);
       if (!rule) continue;
-      for (const declaration of match[2].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
-        order += 1;
+      for (const [name, value] of declarations) {
         for (const theme of rule.themes) {
-          const current = winners[theme].get(declaration[1]);
-          if (!current || rule.specificity >= current.specificity) {
-            winners[theme].set(declaration[1], { value: declaration[2].trim(), specificity: rule.specificity, order });
-          }
+          const current = winners[theme].get(name);
+          if (!current || rule.specificity >= current.specificity) winners[theme].set(name, { value, specificity: rule.specificity });
         }
       }
     }

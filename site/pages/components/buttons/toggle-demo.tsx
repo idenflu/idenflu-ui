@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Button, ButtonGroup, CodeBlock, Icon, IconButton } from "@idenflu/idf-ui-react";
+import { Button, ButtonGroup, CodeBlock, IconButton } from "@idenflu/idf-ui-react";
+import { BookmarkFillIcon, BookmarkIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 
 const layers = ["설비", "경로", "이름"] as const;
@@ -22,7 +23,7 @@ export const ButtonToggleDemos = () => {
           완료 항목 숨기기
         </Button>
         <IconButton label="북마크" tooltip aria-pressed={bookmarked} onClick={() => setBookmarked((value) => !value)}>
-          <Icon name="bookmark" variant={bookmarked ? "fill" : "outline"} />
+          {bookmarked ? <BookmarkFillIcon /> : <BookmarkIcon />}
         </IconButton>
         <ButtonGroup aria-label="도면에 표시할 정보">
           {layers.map((name) => (
@@ -43,7 +44,8 @@ export const ButtonToggleDemos = () => {
 };
 
 const toggleCode = `import { useState } from 'react';
-import { Button, ButtonGroup, Icon, IconButton } from '@idenflu/idf-ui-react';
+import { Button, ButtonGroup, IconButton } from '@idenflu/idf-ui-react';
+import { BookmarkFillIcon, BookmarkIcon } from '@idenflu/idf-ui-react/icons';
 import '@idenflu/idf-ui-react/styles.css';
 
 const layers = ['설비', '경로', '이름'];
@@ -59,7 +61,7 @@ export function ToggleButtons() {
       onClick={() => setHidden(value => !value)}>완료 항목 숨기기</Button>
     <IconButton label="북마크" tooltip aria-pressed={bookmarked}
       onClick={() => setBookmarked(value => !value)}>
-      <Icon name="bookmark" variant={bookmarked ? 'fill' : 'outline'} />
+      {bookmarked ? <BookmarkFillIcon /> : <BookmarkIcon />}
     </IconButton>
     <ButtonGroup aria-label="도면에 표시할 정보">
       {layers.map(name => (

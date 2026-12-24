@@ -29,8 +29,8 @@ type BadgeSpanProps = Omit<
 
 type BadgeCommonProps = BadgeSpanProps & {
   /**
-   * 숫자 높이나 점 지름을 sm·md·lg로 정합니다. 생략하면 상위 요소의 크기를 따릅니다.
-   * @defaultValue 상위 크기, 없으면 'md'
+   * 숫자 높이나 점 지름을 sm·md·lg로 정합니다. 생략하면 Button 같은 컨트롤 안에서 그 크기를 따릅니다.
+   * @defaultValue 상위 컨트롤 크기, 없으면 'md'
    */
   size?: Size;
   /**
@@ -66,7 +66,7 @@ type BadgeTextProps =
        */
       variant?: BadgeVariant;
       /**
-       * rounded는 --control-radius를 따르고, pill은 양끝을 둥글게 합니다.
+       * rounded는 --ids-control-radius를 따르고, pill은 양끝을 둥글게 합니다.
        * @defaultValue 'rounded'
        */
       shape?: "rounded" | "pill";

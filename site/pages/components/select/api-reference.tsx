@@ -6,9 +6,9 @@ import { fieldStyleRows } from "../field-styles";
 
 const sharedStyles:readonly Row[]=[
   ['size / className / classNames','지원 속성','md / undefined / undefined','크기는 size로 지정합니다. className은 라벨·선택 영역·문구를 감싼 바깥 요소에, classNames는 키별 내부 요소에 기본 클래스와 함께 추가합니다.'],
-  ['--control-base-height / --icon-size','공유 크기 토큰','36px / 16px','md 높이와 아이콘 크기입니다. sm·lg는 md에서 4px씩 줄이거나 늘립니다. className이나 상위 영역에 지정하세요.'],
+  ['--ids-control-base-height / --ids-icon-size','공유 크기 토큰','36px / 16px','md 높이와 아이콘 크기입니다. sm·lg는 md에서 4px씩 줄이거나 늘립니다. className이나 상위 영역에 지정하세요.'],
   ...fieldStyleRows,
-  ['--control-radius / --focus','공통 컨트롤 토큰','0 / 테마별 Blue','입력·팝업의 모서리와 키보드 포커스 링입니다. Button·TextField와 같은 변수입니다. 오류 상태의 링은 --border-danger, 비활성은 --surface-disabled·--border-disabled를 유지합니다.'],
+  ['--ids-control-radius / --ids-focus','공통 컨트롤 토큰','0 / 테마별 Blue','입력·팝업의 모서리와 키보드 포커스 링입니다. Button·TextField와 같은 변수입니다. 오류 상태의 링은 --ids-border-danger, 비활성은 --ids-surface-disabled·--ids-border-disabled를 유지합니다.'],
 ];
 
 export function SelectAPIReference() {return <>
@@ -36,7 +36,7 @@ export function SelectAPIReference() {return <>
       ['popupStrategy','최상위 레이어','기본 및 fixed는 화면 경계를 기준으로 팝업을 배치합니다. absolute를 지정하면 필드 기준으로 배치합니다. Popover API를 사용할 수 없으면 화면 기준 고정 배치를 사용합니다. 옵션 목록은 트리거보다 좁아지지 않고 최대 320px까지 넓어집니다. 화면 가로 경계를 넘으면 popupStrategy와 관계없이 화면 안으로 보정하고, 폭이 부족하면 어절 단위로 줄바꿈합니다.'],
       ['listNote','undefined','목록 아래에 고정해 표시하는 짧은 안내입니다. 목록과 함께 스크롤하지 않고, 긴 문구는 목록 폭 안에서 줄바꿈합니다. 목록이 열려 있는 동안 트리거나 검색창의 설명으로 연결하고, 안내가 바뀌면 스크린 리더에 알립니다. 결과가 없을 때도 표시하며 searchStatus가 loading·error이면 숨깁니다. null·false·빈 문자열이면 표시하지 않습니다. 키보드로 들어갈 수 없으므로 버튼이나 링크를 넣지 마세요.'],
       ['variant',"'default'",'입력 영역의 스타일입니다. default는 기존 테두리, fill은 채운 배경과 투명한 테두리입니다. Select·MultiSelect는 트리거, SearchSelect는 아이콘과 펼침 화살표를 포함한 검색 입력, 태그형 MultiSelect는 태그와 지우기·열기 버튼을 감싼 영역에 적용합니다. 옵션 목록·팝업 검색창 스타일과 포커스 이동·키보드 조작은 같습니다.'],
-      ['className','undefined','라벨·선택 영역·문구를 감싼 바깥 요소(.idsSelect-field)에 추가합니다. 다른 필드와 같은 위치입니다.'],
+      ['className','undefined','라벨·선택 영역·문구를 감싼 바깥 요소에 추가합니다. 다른 필드와 같은 위치입니다.'],
       ['classNames','undefined','label은 라벨, trigger는 보이는 입력 상자(트리거 버튼, SearchSelect 검색 그룹, 태그형 입력 상자), popup은 옵션 목록 팝업(읽기 전용 태그의 전체 값 팝업 포함), option은 각 옵션, helperText·error는 아래 문구에 클래스를 추가합니다. 기본 클래스는 유지합니다.'],
       ['aria-describedby / aria-invalid','undefined','aria-describedby의 외부 ID와 컴포넌트의 도움말·오류 ID를 함께 연결합니다. error·내부 필수 오류·비활성 선택값 안내가 있으면 aria-invalid가 true입니다. 외부 aria-invalid만 지정할 때는 오류 문구도 별도로 연결하세요.'],
     ]} />
@@ -96,7 +96,7 @@ export function SelectAPIReference() {return <>
   ]} /></Section>
   <Section id="select-styles" title="스타일" description="입력과 팝업은 같은 테마·크기 토큰을 사용합니다."><ReferenceTable label="Select 스타일" rows={[
     ...sharedStyles,
-    ['classNames.trigger / popup / option','앱 클래스','undefined','내부 선택자 대신 이 클래스에 공개 토큰이나 레이아웃을 지정합니다. 변수는 해당 요소와 하위 요소에 상속되고 같은 Select의 다른 부분에는 적용되지 않습니다. popup의 --field-bg는 팝업 안 검색창에만 적용되며 팝업 배경은 --surface-raised를 유지합니다.'],
+    ['classNames.trigger / popup / option','앱 클래스','undefined','내부 선택자 대신 이 클래스에 공개 토큰이나 레이아웃을 지정합니다. 변수는 해당 요소와 하위 요소에 상속되고 같은 Select의 다른 부분에는 적용되지 않습니다. popup의 --ids-field-bg는 팝업 안 검색창에만 적용되며 팝업 배경은 --ids-surface-raised를 유지합니다.'],
     ['classNames.helperText / error','앱 클래스','undefined','오류 문구와 연결된 ID, aria-describedby·aria-invalid는 유지됩니다. error는 기본형·검색형·태그형의 오류 경계를 함께 표시합니다.'],
   ]} /></Section>
 </>;}

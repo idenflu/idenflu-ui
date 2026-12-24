@@ -32,7 +32,7 @@
 
 ### 현재 구현
 
-[공통 필드 CSS](../../packages/react/src/components/field/field.css) 98~104행은 읽기 전용 그룹 안의 모든 요소가 `--text-readonly`를 이어받게 합니다. 이 선택자의 특이도(0,3,1)가 [증감 버튼](../../packages/react/src/components/number-field/numberField.css)의 `.idsNumberField-step:disabled`(0,2,0)보다 높습니다. 그래서 읽기 전용 NumberField의 화살표는 비활성 버튼인데도 비활성 색 대신 읽기 전용 글자색으로 칠해집니다.
+[공통 필드 CSS](../../packages/react/src/components/field/field.css) 98~104행은 읽기 전용 그룹 안의 모든 요소가 `--text-readonly`를 이어받게 합니다. 이 선택자의 특이도(0,3,1)가 [증감 버튼](../../packages/react/src/components/number-field/number-field.css)의 `.idsNumberField-step:disabled`(0,2,0)보다 높습니다. 그래서 읽기 전용 NumberField의 화살표는 비활성 버튼인데도 비활성 색 대신 읽기 전용 글자색으로 칠해집니다.
 
 | 조작 | 기본 | 읽기 전용 | 비활성 | 한쪽만 비활성 |
 | --- | --- | --- | --- | --- |
@@ -150,7 +150,7 @@
 
 ### 현재 구현
 
-[ButtonGroup CSS](../../packages/react/src/components/button-group/buttonGroup.css)는 외곽과 버튼 사이를 모두 `--border`로 그립니다. 버튼 배경은 `--surface-raised`이고, 호버와 눌림 배경은 각각 `--surface-hover`와 `--surface-pressed`입니다([눌림 검사](../../tests/button-group-pressed.spec.js), #69). 단독 외곽선 Button의 테두리는 `--control-border`(`--border-strong`)라서 그룹 외곽은 이미 한 단계 연합니다.
+[ButtonGroup CSS](../../packages/react/src/components/button-group/button-group.css)는 외곽과 버튼 사이를 모두 `--border`로 그립니다. 버튼 배경은 `--surface-raised`이고, 호버와 눌림 배경은 각각 `--surface-hover`와 `--surface-pressed`입니다([눌림 검사](../../tests/button-group-pressed.spec.js), #69). 단독 외곽선 Button의 테두리는 `--control-border`(`--border-strong`)라서 그룹 외곽은 이미 한 단계 연합니다.
 
 NumberField의 위계는 외곽을 `--_field-border`(라이트 450, 다크 550)로 진하게 두는 방식입니다. 증감 구분선은 ButtonGroup 내부와 같은 `--border`입니다.
 

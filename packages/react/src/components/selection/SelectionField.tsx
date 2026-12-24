@@ -12,6 +12,8 @@ import { SelectionGroupContext } from "./selection-group-context";
 export interface SelectionClassNames {
   /** 컨트롤과 라벨 글자를 감싼 label 요소입니다. */
   label?: string;
+  /** 입력과 선택 표시를 감싼 영역입니다. */
+  control?: string;
   /** 실제 input입니다. */
   input?: string;
   /** 라벨 아래의 설명입니다. */
@@ -48,13 +50,13 @@ export interface SelectionFieldProps
    */
   className?: string;
   /**
-   * 내부 요소에 클래스를 추가합니다. label, input, description 키를 사용합니다.
+   * 내부 요소에 클래스를 추가합니다. label, control, input, description 키를 사용합니다.
    * @defaultValue undefined
    */
   classNames?: SelectionClassNames;
 }
 
-const selectionFieldClasses = cva("idsControl idsSelection", {
+const selectionFieldClasses = cva("idsControl idsSelection-root", {
   variants: {
     kind: {
       checkbox: "idsSelection-checkbox",
@@ -127,7 +129,7 @@ export function SelectionField({
         }`}
         htmlFor={inputId}
       >
-        <span className="idsSelection-control">
+        <span className={`idsSelection-control${classNames?.control ? ` ${classNames.control}` : ""}`}>
           <input
             key={groupSelection ? "managed" : "individual"}
             {...inputProps}

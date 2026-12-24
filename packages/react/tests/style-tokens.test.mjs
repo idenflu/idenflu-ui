@@ -32,15 +32,15 @@ const all = declarations(css);
 const selectorsOf = name => all.filter(item => item.name === name).map(item => item.rules.filter(rule => !rule.startsWith('@')).join(' '));
 
 const publicTokens = [
-  '--button-bg', '--button-bg-hover', '--button-bg-pressed', '--button-text', '--button-text-pressed',
-  '--button-border', '--button-tint-hover', '--button-tint-pressed',
-  '--field-bg', '--field-fill-bg', '--field-border', '--field-border-hover', '--field-text', '--field-label-width',
-  '--badge-bg', '--badge-text', '--badge-fill-bg',
-  '--chip-background', '--chip-border', '--chip-border-hover', '--chip-text', '--chip-pressed-background',
-  '--chip-padding-inline', '--chip-font-size', '--dialog-shadow',
-  '--chart-surface', '--chart-grid', '--chart-baseline', '--chart-selection', '--chart-reference', '--chart-area', '--chart-line-width',
-  '--chart-series-1', '--chart-series-2', '--chart-series-3', '--chart-series-4',
-  '--chart-bar-emphasis', '--chart-bar-muted', '--chart-bar-border', '--chart-bar-radius',
+  '--ids-button-bg', '--ids-button-bg-hover', '--ids-button-bg-pressed', '--ids-button-text', '--ids-button-text-pressed',
+  '--ids-button-border', '--ids-button-tint-hover', '--ids-button-tint-pressed',
+  '--ids-field-bg', '--ids-field-fill-bg', '--ids-field-border', '--ids-field-border-hover', '--ids-field-text', '--ids-field-label-width',
+  '--ids-badge-bg', '--ids-badge-text', '--ids-badge-fill-bg',
+  '--ids-chip-background', '--ids-chip-border', '--ids-chip-border-hover', '--ids-chip-text', '--ids-chip-pressed-background',
+  '--ids-chip-padding-inline', '--ids-chip-font-size', '--ids-dialog-shadow',
+  '--ids-chart-surface', '--ids-chart-grid', '--ids-chart-baseline', '--ids-chart-selection', '--ids-chart-reference', '--ids-chart-area', '--ids-chart-line-width',
+  '--ids-chart-series-1', '--ids-chart-series-2', '--ids-chart-series-3', '--ids-chart-series-4',
+  '--ids-chart-bar-emphasis', '--ids-chart-bar-muted', '--ids-chart-bar-border', '--ids-chart-bar-radius',
 ];
 const removed = ['--radius-control', '--focus-on-light', '--field-background', '--border-control', '--border-control-hover',
   '--disabled-text', '--control-px', '--field-group-background', '--field-group-radius', '--field-group-focus'];
@@ -58,89 +58,83 @@ test('component tokens are read with defaults and never declared by the package'
   }
 });
 
-test('shared control tokens are declared on the document root only', () => {
-  for (const name of ['--control-radius', '--control-base-height', '--focus']) {
-    const selectors = selectorsOf(name);
-    assert.ok(selectors.length, `${name} has a package default`);
-    for (const selector of selectors) {
-      assert.match(selector, /^(?::root|:where\(:root\)|:where\(\[data-theme="dark"\]\))$/, `${name} is declared only on the root or a dark area, not on ${selector}`);
-    }
-    assert.match(css, new RegExp(`var\\(${name}\\)`), `${name} is read by components`);
+const themeRoots = [':where(:root), :where([data-theme="light"])', ':where([data-theme="dark"])'];
+
+test('control dimensions are global and focus follows each theme boundary', () => {
+  for (const name of ['--ids-control-radius', '--ids-control-base-height', '--ids-focus']) {
+    assert.deepEqual(selectorsOf(name), name === '--ids-focus' ? themeRoots : [':where(:root)']);
+    assert.ok(css.includes(`var(${name})`), `${name} is read by components`);
   }
 });
 
 test('Button, field and Select resolve private values where they are drawn', () => {
-  // Private values use the --_ prefix and are not part of the public contract.
-  const privateNames = new Set(all.map(item => item.name).filter(name => /^--_(?:button|field|select)-/.test(name)));
-  for (const name of ['--_button-bg', '--_button-text', '--_button-label', '--_field-ring', '--_select-border', '--_select-focus']) {
+  // Private values use the --_ids- prefix and are not part of the public contract.
+  const privateNames = new Set(all.map(item => item.name).filter(name => /^--_ids-(?:button|field|select)-/.test(name)));
+  for (const name of ['--_ids-button-bg', '--_ids-button-text', '--_ids-button-label', '--_ids-field-ring', '--_ids-select-border', '--_ids-select-focus']) {
     assert.ok(privateNames.has(name), `${name} is declared`);
   }
-  assert.match(css, /\.idsButton-primary \{[^}]*--_button-bg: var\(--button-bg, var\(--primary\)\);/);
-  assert.match(css, /\.idsButton-danger \{[^}]*--_button-bg: var\(--button-bg, var\(--danger\)\);/);
+  for (const role of ['primary', 'danger']) {
+    for (const state of ['', '-hover', '-pressed']) {
+      const fallback = `var(--ids-${role}-control${state}, var(--ids-${role}${state}))`;
+      assert.ok(css.includes(`--_ids-button-bg${state}: var(--ids-button-bg${state}, ${fallback});`), fallback);
+    }
+  }
   // Select colors, radius and focus are resolved on the visible box, not on the outer wrapper.
-  assert.ok(selectorsOf('--_select-border').some(selector => selector.includes('.idsSelect-trigger')));
-  assert.ok(selectorsOf('--_select-focus').every(selector => !/^\.idsSelect-root\b/.test(selector)));
+  assert.ok(selectorsOf('--_ids-select-border').some(selector => selector.includes('.idsSelect-trigger')));
+  assert.ok(selectorsOf('--_ids-select-focus').every(selector => !/^\.idsSelect-root\b/.test(selector)));
   // Inverse spinners on a fill follow the current label; other content keeps the inherited on-color.
-  const onColor = selectorsOf('--text-on-color').filter(selector => selector.includes('idsButton')).map(selector => selector.replace(/\s+/g, ' ')).sort();
-  assert.deepEqual(onColor, [
-    '.idsButton-default & :where(.idsSpinner-inverse)',
-    ':where([data-theme="dark"]) .idsButton-danger:where(.idsButton-default):active:not(:disabled)',
-  ]);
-  assert.match(css, /:where\(\.idsSpinner-inverse\) \{\s*--text-on-color: currentColor;/);
-  // Select without size has no data-size, so its padding keeps the md default.
-  assert.match(css, /--_select-padding: var\(--control-padding-inline, var\(--space-03\)\);/);
-  for (const removedValue of ['--_select-background', '--_select-radius']) {
+  assert.deepEqual(selectorsOf('--ids-text-on-color').filter(selector => selector.includes('idsButton')), []);
+  assert.deepEqual(selectorsOf('--_ids-inverse-ink'), ['.idsButton-default']);
+  assert.ok(css.includes('--_ids-inverse-ink: currentColor;'));
+  assert.match(css, /var\(--_ids-inverse-ink, var\(--ids-text-on-color/);
+  // The fallback padding is the medium step.
+  assert.match(css, /--_ids-select-padding: var\(--_ids-control-padding-inline, var\(--ids-space-03\)\);/);
+  for (const removedValue of ['--_ids-select-background', '--_ids-select-radius']) {
     assert.deepEqual(selectorsOf(removedValue), [], `${removedValue} would freeze the value on the wrapper`);
   }
 });
 
 test('brand roles read the brand steps, and Info keeps the blue steps', () => {
   for (let step = 100; step <= 900; step += 100) {
-    assert.match(css, new RegExp(`--color-brand-${step}: var\\(--color-blue-${step}\\);`), `brand ${step} aliases blue ${step}`);
+    assert.match(css, new RegExp(`--ids-color-brand-${step}: var\\(--ids-color-blue-${step}\\);`), `brand ${step} aliases blue ${step}`);
   }
   const values = name => [...css.matchAll(new RegExp(`(?<![\\w-])${name}:\\s*([^;]+);`, 'g'))].map(match => match[1]);
-  const brand = ['--primary', '--primary-hover', '--primary-pressed', '--primary-light', '--primary-lighter', '--primary-lightest',
-    '--focus', '--surface-selected', '--surface-selected-hover'];
+  const brand = ['--ids-primary', '--ids-primary-hover', '--ids-primary-pressed', '--ids-primary-light', '--ids-primary-lighter', '--ids-primary-lightest',
+    '--ids-focus', '--ids-surface-selected', '--ids-surface-selected-hover'];
   for (const name of brand) {
-    const palette = values(name).filter(value => value.includes('--color-'));
+    const palette = values(name).filter(value => value.includes('--ids-color-'));
     assert.ok(palette.length, `${name} reads the palette`);
-    for (const value of palette) assert.doesNotMatch(value, /--color-blue-/, `${name} reads brand steps, not ${value}`);
+    for (const value of palette) assert.doesNotMatch(value, /--ids-color-blue-/, `${name} reads brand steps, not ${value}`);
   }
-  for (const name of ['--info', '--info-light', '--info-lighter', '--info-lightest', '--info-dark']) {
-    for (const value of values(name)) assert.match(value, /^var\(--color-blue-\d+\)$/, `${name} keeps the blue status color`);
+  for (const name of ['--ids-info', '--ids-info-light', '--ids-info-lighter', '--ids-info-lightest', '--ids-info-dark']) {
+    for (const value of values(name)) assert.match(value, /^var\(--ids-color-blue-\d+\)$/, `${name} keeps the blue status color`);
   }
 });
 
 const scaleTokens = [
-  '--z-focus', '--z-sticky', '--z-dropdown', '--z-popover', '--z-dialog', '--z-toast', '--z-tooltip',
-  '--motion-fast', '--motion-normal', '--motion-slow', '--motion-easing', '--motion-easing-out',
-  '--shadow-popup', '--shadow-toast', '--shadow-dialog',
+  '--ids-z-focus', '--ids-z-sticky', '--ids-z-dropdown', '--ids-z-popover', '--ids-z-dialog', '--ids-z-toast', '--ids-z-tooltip',
+  '--ids-motion-fast', '--ids-motion-normal', '--ids-motion-slow', '--ids-motion-easing', '--ids-motion-easing-out',
+  '--ids-shadow-popup', '--ids-shadow-toast', '--ids-shadow-dialog',
 ];
 
 test('layer, motion and shadow scales are root defaults, and shadows have a dark value', () => {
   for (const name of scaleTokens) {
-    const selectors = selectorsOf(name);
-    assert.ok(selectors.length, `${name} has a package default`);
-    for (const selector of selectors) {
-      // :where() lets an app :root value win regardless of import order.
-      assert.match(selector, /^:where\((?::root|\[data-theme="dark"\])\)$/, `${name} is declared only on the root or a dark area, not on ${selector}`);
-    }
-  }
-  for (const name of ['--shadow-popup', '--shadow-toast', '--shadow-dialog']) {
-    assert.deepEqual(selectorsOf(name), [':where(:root)', ':where([data-theme="dark"])'], `${name} is tuned for the dark canvas`);
+    // :where() lets an app :root value win regardless of import order.
+    const expected = name.startsWith('--ids-shadow-') ? themeRoots : [':where(:root)'];
+    assert.deepEqual(selectorsOf(name), expected, `${name} is scoped to its roots`);
   }
 });
 
 test('popups, toasts and dialogs stack and cast shadows from the scales', () => {
   const layers = {
-    '.idsPopover-content': ['z-index: var(--z-popover)', 'box-shadow: var(--shadow-popup)'],
-    '.idsDropdownMenu-popup': ['z-index: var(--z-dropdown)', 'box-shadow: var(--shadow-popup)'],
-    '.idsSelect-popup': ['z-index: var(--z-dropdown)', 'box-shadow: var(--shadow-popup)'],
-    '.idsDatePicker-popup': ['z-index: var(--z-dropdown)', 'box-shadow: var(--shadow-popup)'],
-    '.idsTooltip-content': ['z-index: var(--z-tooltip)'],
-    '.idsToast-root': ['z-index: var(--z-toast)', 'box-shadow: var(--shadow-toast)'],
-    '.idsToastRegion-root': ['z-index: var(--z-toast)'],
-    '.idsDialog-root': ['z-index: var(--z-dialog)', 'box-shadow: var(--dialog-shadow, var(--shadow-dialog))'],
+    '.idsPopover-content': ['z-index: var(--ids-z-popover)', 'box-shadow: var(--ids-shadow-popup)'],
+    '.idsDropdownMenu-popup': ['z-index: var(--ids-z-dropdown)', 'box-shadow: var(--ids-shadow-popup)'],
+    '.idsSelect-popup': ['z-index: var(--ids-z-dropdown)', 'box-shadow: var(--ids-shadow-popup)'],
+    '.idsField-pickerPopup': ['z-index: var(--ids-z-dropdown)', 'box-shadow: var(--ids-shadow-popup)'],
+    '.idsTooltip-content': ['z-index: var(--ids-z-tooltip)'],
+    '.idsToast-root': ['z-index: var(--ids-z-toast)', 'box-shadow: var(--ids-shadow-toast)'],
+    '.idsToastRegion-root': ['z-index: var(--ids-z-toast)'],
+    '.idsDialog-root': ['z-index: var(--ids-z-dialog)', 'box-shadow: var(--ids-dialog-shadow, var(--ids-shadow-dialog))'],
   };
   for (const [selector, expected] of Object.entries(layers)) {
     // The declarations precede any nested rule, so the first block segment holds them.
@@ -157,18 +151,17 @@ test('popups, toasts and dialogs stack and cast shadows from the scales', () => 
 });
 
 test('Badge size values are declared on badges, not on the root or every data-size element', () => {
-  for (const name of ['--_badge-height', '--_badge-font-size', '--_badge-line-height', '--_badge-padding-inline', '--_badge-gap', '--_badge-dot-size', '--_badge-icon-size', '--_badge-step']) {
+  for (const name of ['--_ids-tag-height', '--_ids-tag-font-size', '--_ids-tag-line-height', '--_ids-tag-padding-inline', '--_ids-badge-gap', '--_ids-badge-dot-size', '--_ids-badge-icon-size', '--_ids-badge-step']) {
     const selectors = selectorsOf(name);
     assert.ok(selectors.length, `${name} is declared`);
     for (const selector of selectors) {
       // Read-only Select count buttons sit among badge tags and share their size.
-      assert.match(selector, /^(?::where\(\[data-size="(?:sm|md|lg)"\]\) )?:is\(\.idsBadge-root, \.idsSelect-more, \.idsSelect-moreMetric\)(?::where\([^)]*\)+)?$/, `${name} is scoped to badges, not ${selector}`);
+      assert.match(selector, /^:is\(\.idsBadge-root, \[data-ids-tag-size="true"\]\)(?::where\([^)]*\)+)?$/, `${name} is scoped to badges, not ${selector}`);
     }
   }
-  // Inherited sizes follow the nearest ancestor through @scope, with a source-order fallback.
-  for (const size of ['sm', 'md', 'lg']) {
-    assert.match(css, new RegExp(`@scope \\(\\[data-size="${size}"\\]\\) \\{\\s*:is\\(\\.idsBadge-root, [^)]*\\):where\\(:not\\(\\[data-size\\]\\)\\) \\{`));
-  }
+  assert.ok(css.includes('--_ids-badge-step: var(--_ids-control-step, 0);'));
+  assert.ok(css.includes('--_ids-chip-step: var(--_ids-control-step, 0);'));
+  assert.doesNotMatch(css, /@scope\s*\(\[data-size/);
 });
 
 test('the variable font declares its weight axis and the body stack ends with a generic family', () => {
@@ -176,5 +169,5 @@ test('the variable font declares its weight axis and the body stack ends with a 
   const face = css.match(/@font-face \{[^}]*font-family: "Pretendard Variable";[^}]*\}/)?.[0];
   assert.ok(face, 'Pretendard Variable is declared');
   assert.match(face, /font-weight: 45 930;/);
-  assert.match(css, /--font-family-body:[^;]*"Segoe UI", sans-serif;/);
+  assert.match(css, /--ids-font-family-body:[^;]*"Segoe UI", sans-serif;/);
 });

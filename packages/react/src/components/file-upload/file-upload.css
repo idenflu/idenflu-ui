@@ -1,5 +1,5 @@
 .idsFileUpload-root {
-  & > .idsField-body {
+  :where(&) > .idsField-body {
     flex: 1;
   }
 }
@@ -8,31 +8,31 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  column-gap: var(--space-06);
-  padding: var(--space-08) var(--space-05);
-  border: 1px dashed var(--border);
-  border-radius: var(--control-radius);
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-body);
+  column-gap: var(--ids-space-06);
+  padding: var(--ids-space-08) var(--ids-space-05);
+  border: 1px dashed var(--ids-border);
+  border-radius: var(--ids-control-radius);
+  background: var(--ids-surface);
+  color: var(--ids-text);
+  font-size: var(--ids-font-size-body);
+  line-height: var(--ids-line-height-body);
 
-  &:has(> .idsFileUpload-result) {
+  &:where(:has(> .idsFileUpload-result)) {
     grid-template-columns: minmax(0, 3fr) auto minmax(0, 2fr);
   }
 
-  &[data-dragging] {
-    border-color: var(--border-accent);
-    background: var(--surface-selected);
+  &:where([data-dragging="true"]) {
+    border-color: var(--ids-border-accent);
+    background: var(--ids-surface-selected);
 
-    & .idsFileUpload-trigger {
+    :where(&) .idsFileUpload-trigger {
       opacity: 0;
       pointer-events: none;
     }
   }
 
-  &:has(.idsFileUpload-input[aria-invalid="true"]) {
-    border-color: var(--border-danger);
+  &:has(:where(.idsFileUpload-input)[aria-invalid="true"]) {
+    border-color: var(--ids-border-danger);
   }
 }
 
@@ -46,9 +46,9 @@
 .idsFileUpload-dragHint {
   grid-area: 1 / 1;
   margin: 0;
-  color: var(--text-accent);
+  color: var(--ids-text-accent);
 
-  &:empty {
+  &:where(:empty) {
     position: absolute;
   }
 }
@@ -56,10 +56,10 @@
 /* maxFiles·maxTotalSizeBytes 사용량. 끌어다 놓는 동안에도 한도를 보도록 버튼 아래 줄에 둡니다. */
 .idsFileUpload-usage {
   grid-row: 2;
-  margin: var(--space-02) 0 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
+  margin: var(--ids-space-02) 0 0;
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
   font-variant-numeric: tabular-nums;
 }
 
@@ -68,16 +68,16 @@
   position: relative;
   max-inline-size: 100%;
 
-  &:has(> .idsFileUpload-input:focus-visible) {
-    outline: 2px solid var(--focus);
+  &:has(> :focus-visible:where(.idsFileUpload-input)) {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
     outline-offset: -2px;
   }
 
-  &:has(> .idsFileUpload-input:disabled) {
-    background: var(--surface-disabled);
-    color: var(--text-disabled);
-    box-shadow: inset 0 0 0 1px var(--border-disabled);
-    cursor: not-allowed;
+  &:has(> :where(.idsFileUpload-input):disabled) {
+    background: var(--ids-surface-disabled);
+    color: var(--ids-text-disabled);
+    box-shadow: inset 0 0 0 1px var(--ids-border-disabled);
+    cursor: var(--_ids-disabled-cursor);
   }
 }
 
@@ -108,16 +108,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-02);
+  gap: var(--ids-space-02);
 
-  & + .idsFileUpload-file {
-    margin-block-start: var(--space-02);
+  :where(&) + .idsFileUpload-file {
+    margin-block-start: var(--ids-space-02);
   }
 }
 
 .idsFileUpload-fileName {
   min-inline-size: 0;
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--ids-font-weight-medium);
 }
 
 .idsFileUpload-remove {
