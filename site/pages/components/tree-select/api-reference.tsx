@@ -1,6 +1,7 @@
 import { Section } from "../../../components/Section";
 import { publicAPINote } from "../../../public-api";
-import { ReferenceTable } from "../field-api-table";
+import { focusProps, labelPositionProps, ReferenceTable } from "../field-api-table";
+import { fieldStyleRows } from "../field-styles";
 
 export function TreeSelectAPIReference() {
   return (
@@ -18,12 +19,16 @@ export function TreeSelectAPIReference() {
           rows={[
             ["items", "필수", "계층 데이터입니다. 하위 항목이 있는 노드는 펼치고 접는 가지, 없는 노드는 선택할 수 있는 말단 항목입니다. 노드 구조는 다음 표를 확인하세요."],
             ["label / hideLabel", "필수 / false", "필드·팝업·트리의 접근 가능한 이름입니다. hideLabel은 화면의 라벨과 라벨 여백만 제거합니다."],
+            ...labelPositionProps,
             ["value / defaultValue", "undefined / ''", "선택한 말단 항목의 value입니다. 빈 문자열은 선택 없음이며, 가지나 목록에 없는 값은 선택으로 표시하지 않습니다. value는 부모가 제어하고 defaultValue는 비제어 상태의 초기값입니다. 두 방식을 섞지 마세요."],
             ["onValueChange", "undefined", "말단 항목을 고르면 그 value를, 선택 지우기는 ''를 한 번 전달합니다. 이미 선택한 항목을 다시 고르거나 가지를 펼치고 접기, 검색어 입력·지우기, Escape로 닫기, 한글 조합 중 Enter로는 호출하지 않습니다."],
             ["defaultExpanded", "[]", "처음 열 때 펼쳐 둘 가지의 value 목록입니다. 목록을 열 때마다 현재 선택 항목의 상위 가지도 함께 펼칩니다. 탐색 중 펼친 상태는 닫았다 열어도 유지하고 form.reset()으로 처음 값을 복원합니다."],
+            ["id", "자동 생성", "트리거 버튼의 id입니다. 라벨·도움말·오류·팝업의 id도 이 값으로 만듭니다. data-*도 트리거 버튼에 전달합니다."],
+            ...focusProps,
             ["name", "undefined", "선택한 말단 항목의 value 하나만 제출합니다. 화면에 보이는 라벨이나 경로는 제출하지 않습니다."],
             ["placeholder", "LocaleProvider의 select.placeholder · '선택하세요'", "선택값이 없을 때 표시합니다. label을 대신하지 않습니다."],
             ["disabled / readOnly / required", "false", "readOnly는 포커스와 값 제출을 유지하면서 팝업을 열지 않습니다. disabled 값은 제출되지 않습니다. required는 라벨에 필수 표시를 추가하며 수정 가능한 필드에서 선택 가능한 말단 항목을 골라야 통과합니다."],
+            ["requiredMark", "LocaleProvider의 requiredMark, 없으면 field.required 문구", "required일 때 라벨 옆에 표시할 내용입니다. LocaleProvider의 requiredMark보다 우선합니다. false·null은 표시와 여백을 없애고 undefined는 공통 설정을 따릅니다. 필수 검증과 접근 가능한 이름은 바뀌지 않습니다."],
             ["clearable", "false", "값이 있을 때 필드 안에 선택 지우기 버튼을 표시합니다. 누르면 onValueChange('')를 한 번 호출하고 트리거로 포커스를 돌려주며 팝업은 열지 않습니다. 빈 값·disabled·readOnly에서는 버튼을 숨깁니다."],
             ["helperText / error", "undefined", "필드 아래에 도움말과 외부 오류를 표시하고 트리거의 설명으로 연결합니다. undefined·null·false·빈 문자열은 오류가 없는 것으로 봅니다. 외부 error는 내부 필수 오류보다 우선합니다."],
             ["size", "기본 크기(md)", "트리거와 팝업 안 트리 항목의 높이·여백을 같은 크기 토큰으로 적용합니다."],
@@ -92,6 +97,7 @@ export function TreeSelectAPIReference() {
             ["문자 입력", "검색창", "검색", "입력하는 대로 결과를 좁히며 포커스는 검색창에 남습니다."],
             ["↓ / Enter", "검색창", "트리로 이동", "검색 중에는 첫 번째 선택 가능한 결과로, 검색어가 없으면 현재 선택 항목으로 이동합니다. 값은 바꾸지 않습니다."],
             ["한글 조합 중 Enter·방향키", "검색창", "입력기 우선", "조합 중인 키는 입력기가 처리하므로 포커스를 옮기거나 폼을 제출하지 않습니다. 조합을 마친 뒤 누른 키부터 동작합니다."],
+            ["한글 조합 중 낱글자", "검색창", "이전 결과 유지", "ㄱ처럼 아직 음절이 되지 않은 글자를 조합하는 동안에는 직전 결과를 유지하고, 음절이 되면 바로 결과를 좁힙니다. 낱글자인 채 조합을 마치면 적힌 그대로 검색합니다. 초성 검색은 지원하지 않습니다."],
             ["↓ / ↑ / Home / End", "트리", "이동", "보이는 항목 사이를 이동합니다. 첫 항목에서 ↑를 누르면 검색창으로 돌아갑니다."],
             ["→ / ←", "가지", "펼치기·접기", "닫힌 가지를 펼치거나 첫 하위 항목으로 이동하고, 펼친 가지를 접거나 상위 가지로 이동합니다. 선택값은 그대로입니다."],
             ["Enter / Space", "말단 항목", "선택", "선택한 뒤 팝업을 닫고 필드로 포커스를 돌려줍니다. Space는 키를 놓을 때 선택합니다. 비활성 항목은 반응하지 않습니다."],
@@ -104,12 +110,12 @@ export function TreeSelectAPIReference() {
         id="tree-select-styles"
         numbered={false}
         title="스타일"
-        description="트리거와 팝업은 Select와 같은 필드 토큰을, 팝업 안 트리는 Tree 스타일을 사용합니다."
+        description="트리거와 팝업은 Select와 같은 필드 토큰을, 팝업 안 트리는 Tree 스타일을 사용합니다. 필드 토큰은 className이나 classNames.trigger에 지정합니다."
       >
         <ReferenceTable
           label="TreeSelect 스타일"
           rows={[
-            ["--field-bg / --field-fill-bg / --field-border", "필드 공개 토큰", "Select와 같음", "트리거의 배경·fill 배경·테두리입니다. className이나 classNames.trigger에 지정합니다."],
+            ...fieldStyleRows,
             ["classNames.popup", "앱 클래스", "undefined", "팝업 너비나 토큰을 지정합니다. 팝업은 트리거보다 좁아지지 않고 최대 400px까지 넓어지며, 화면 폭을 넘으면 항목 이름을 어절 단위로 줄바꿈합니다."],
             ["--control-base-height", "공유 크기 토큰", "36px", "md 높이입니다. 트리거와 트리 항목이 함께 바뀝니다."],
           ]}

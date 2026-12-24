@@ -6,9 +6,13 @@
 }
 
 .site-playground-workspace {
+  /* Colored parts that touch the frame follow its inner edge. */
+  --_playground-inner-radius: max(0px, var(--control-radius) - 1px);
+
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 18rem);
   border: 1px solid var(--border);
+  border-radius: var(--control-radius);
   background: var(--canvas);
   color: var(--text);
 }
@@ -20,6 +24,8 @@
   & .preview-width-bar {
     border: 0;
     border-bottom: 1px solid var(--border-subtle);
+    border-radius: 0;
+    border-start-start-radius: var(--_playground-inner-radius);
   }
 
   /* The padding is outside the area, so the component gets the width shown. */
@@ -53,6 +59,8 @@
   min-width: 0;
   padding: var(--space-04);
   border-inline-start: 1px solid var(--border);
+  border-start-end-radius: var(--_playground-inner-radius);
+  border-end-end-radius: var(--_playground-inner-radius);
   background: var(--surface);
 }
 
@@ -83,24 +91,6 @@
   line-height: var(--line-height-caption);
 }
 
-/* Long option names wrap to another line instead of leaving the panel. */
-.site-playground-choice .idsSegmented-root {
-  display: flex;
-  flex-wrap: wrap;
-  height: auto;
-  min-height: var(--control-height);
-  row-gap: 2px;
-}
-
-.site-playground-choice .idsSegmented-item {
-  flex: 1 1 auto;
-  max-width: 100%;
-  height: auto;
-  min-height: calc(var(--control-height) - 6px);
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
 .site-playground-select {
   width: 100%;
   min-width: 0;
@@ -126,9 +116,64 @@
   border-top: 1px solid var(--border-subtle);
 }
 
+/* The button that opens the editor belongs to the code below it. */
+.site-playground-source,
+.site-playground-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-02);
+  min-width: 0;
+}
+
+.site-playground-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-02) var(--space-03);
+}
+
+.site-playground-editor-header {
+  flex-wrap: wrap;
+  padding-block: var(--space-01);
+}
+
+.site-playground-editor-actions {
+  display: flex;
+  gap: var(--space-02);
+}
+
+/* The size and font of CodeBlock's own body. */
+.site-playground-editor-body {
+  min-width: 0;
+  border-top: 1px solid var(--border);
+  font: var(--_code-size) / max(1.4em, var(--line-height-control)) var(--_code-font);
+}
+
+.site-playground-problem {
+  display: grid;
+  gap: var(--space-01);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+
+  & > strong {
+    color: var(--text-danger);
+    font-weight: var(--font-weight-medium);
+  }
+
+  &:empty {
+    display: none;
+  }
+}
+
 @media (max-width: 720px) {
   .site-playground-workspace {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .site-playground-canvas .preview-width-bar {
+    border-start-end-radius: var(--_playground-inner-radius);
   }
 
   .site-playground-canvas .preview-width-stage {
@@ -138,5 +183,7 @@
   .site-playground-controls {
     border-inline-start: 0;
     border-top: 1px solid var(--border);
+    border-start-end-radius: 0;
+    border-end-start-radius: var(--_playground-inner-radius);
   }
 }

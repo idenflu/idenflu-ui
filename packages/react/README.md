@@ -3,7 +3,7 @@
 Idenflu UI 디자인 시스템의 React 컴포넌트와 스타일입니다. React와 React DOM 18.3.1 이상 또는 19가 필요합니다.
 
 - [문서 사이트](https://idenflu.github.io/idenflu-ui/#/overview): 컴포넌트 예제, API 표, [설치와 테마 안내](https://idenflu.github.io/idenflu-ui/#/installation)
-- [변경 이력](https://github.com/idenflu/idenflu-ui/blob/main/CHANGELOG.md)과 [Releases](https://github.com/idenflu/idenflu-ui/releases): 버전별 추가·수정·호환성 변경
+- [변경 이력](https://github.com/idenflu/idenflu-ui/blob/release/CHANGELOG.md)과 [Releases](https://github.com/idenflu/idenflu-ui/releases): 버전별 추가·수정·호환성 변경
 - [이슈](https://github.com/idenflu/idenflu-ui/issues): 버그 신고와 개선 제안
 
 ## 라이선스
@@ -72,13 +72,14 @@ export function Example() {
 
 ## 컴포넌트
 
-- 버튼: `Button`, `IconButton`
+- 버튼: `Button`, `ButtonLink`, `IconButton`
 - 입력: `TextField`, `TextArea`, `NumberField`, `DatePicker`, `DateRangePicker`, `TimePicker`, `DateTimePicker`, `DateTimeRangePicker`, `Slider`, `FileUpload`
 - 선택: `Select`, `SearchSelect`, `MultiSelect`, `Checkbox`, `Radio`, `Switch`, `Segmented`, `Chip`
 - 타이포그래피: `Heading`, `Text`, `Caption`
 - 탐색과 정보: `Tabs`, `Tree`, `Accordion`, `List`, `Table`, `DataGrid`, `Pagination`, `Stepper`, `Card`, `Avatar`, `Icon`, `Divider`
 - 레이아웃: `Grid` · [이전 버전에서 옮기기](https://github.com/idenflu/idenflu-ui/blob/main/docs/migrations/grid.md)
 - 피드백과 오버레이: `Badge`, `Alert`, `Progress`, `Spinner`(`RingSpinner`, `DualRingSpinner`, `DotsSpinner`, `BarsSpinner`), `Skeleton`, `Dialog`, `Drawer`, `Toast`, `Tooltip`, `Popover`, `DropdownMenu`, `Slides`
+- 데이터 시각화(개발 중): `BarChart`, `LineChart`, `Sparkline`, `ProportionBar`, `ChartMarker` · 속성 이름과 기본 스타일이 바뀔 수 있습니다.
 - 데이터 상태: `DataState`, `useDataState` (로딩·실패·빈 목록·검색 결과 없음·정상 목록)
 
 컴포넌트별 속성·값·이벤트·키보드 동작과 실행 예제는 [문서 사이트](https://idenflu.github.io/idenflu-ui/#/overview)의 각 컴포넌트 문서에 있습니다. API 표는 공개 타입 선언과 대조해 검사합니다. 여러 컴포넌트에 공통인 API 규칙과 컴포넌트별 문서 위치는 [React 컴포넌트 참조](https://github.com/idenflu/idenflu-ui/blob/main/docs/reference/react-components.md)를 확인합니다.

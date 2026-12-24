@@ -87,6 +87,52 @@ function ProgressMotionExample() {
   );
 }
 
+function ProgressUnknownExample() {
+  const [value, setValue] = React.useState<number>();
+
+  return (
+    <Section
+      id="progress-indeterminate"
+      numbered={false}
+      title="진행률을 모를 때"
+      className="site-progress-section"
+      description="value를 생략하면 막대가 트랙을 따라 움직여 아직 시작하지 않은 0%와 구분됩니다. 전체 양을 알게 되면 value를 지정해 비율로 바꿉니다."
+    >
+      <div className="site-example">
+        <div className="site-sample-grid">
+          <div className="site-progress-example">
+            <div className="site-progress-meta">
+              <span>대기 중인 파일</span>
+              <strong>0%</strong>
+            </div>
+            <Progress value={0} max={100} aria-label="대기 중인 파일" />
+          </div>
+          <div className="site-progress-example">
+            <div className="site-progress-meta">
+              <span>보고서 내보내기</span>
+              <strong role="status">{value === undefined ? "처리할 양 확인 중" : `${value}%`}</strong>
+            </div>
+            <Progress value={value} max={100} aria-label="보고서 내보내기" />
+          </div>
+        </div>
+        <div className="site-row">
+          <Button type="button" disabled={value !== undefined} onClick={() => setValue(40)}>
+            확인 완료
+          </Button>
+          <Button type="button" variant="outline" disabled={value === undefined} onClick={() => setValue(undefined)}>
+            다시 확인
+          </Button>
+        </div>
+      </div>
+      <p className="site-caption">
+        운영체제에서 움직임 줄이기를 켜면 막대가 움직이지 않고 사선 무늬로 표시됩니다.
+        보조 기술에는 현재 값이 없는 진행 표시로 전달되므로 상황을 문구로 함께 안내합니다.
+      </p>
+      <CodeBlock code={unknownCode} language="tsx" copy aria-label="진행률을 모를 때 코드" />
+    </Section>
+  );
+}
+
 export function ProgressDemos() {
   const [value, setValue] = React.useState(60);
   return (
@@ -124,6 +170,21 @@ export function ProgressDemos() {
         </div>
         <ExampleSource id="doc-components-progress-section-6" code={usage} />
       </Section>
+      <Section
+        id="progress-usage"
+        numbered={false}
+        title="사용 기준"
+        description="작업이 얼마나 진행되었는지 알 수 있을 때 진행 표시를 사용합니다."
+      >
+        <ul className="site-stack">
+          <li>파일 업로드처럼 전체 양을 알 수 있는 작업은 Progress, 정해진 단계 수는 SegmentedProgress, 카드처럼 좁은 영역의 비율은 CircleProgress를 사용합니다.</li>
+          <li>전체 양을 확인하는 동안에도 막대의 자리를 유지하려면 value를 생략한 Progress를 사용합니다. 완료 시점을 알 수 없는 짧은 대기는 <a className="foundation-token-link" href="#/components/spinner">Spinner</a>, 불러올 콘텐츠의 배치를 미리 보여 줄 때는 <a className="foundation-token-link" href="#/components/skeleton">Skeleton</a>을 사용합니다.</li>
+          <li>파일마다 전송률과 실패를 따로 표시하는 화면은 <a className="foundation-token-link" href="#/patterns/files">파일 관리</a>에서 확인합니다.</li>
+          <li>단계마다 이름을 보여 줘야 하면 Stepper를 사용합니다.</li>
+          <li>진행 표시에는 무엇의 진행률인지 이름을 지정하고, 색상과 함께 현재 상황을 문구로 설명합니다.</li>
+        </ul>
+      </Section>
+      <ProgressUnknownExample />
       <ProgressMotionExample />
       <Section
         title="상태별 표현"
@@ -308,18 +369,6 @@ export function ProgressDemos() {
         </Grid>
         <CodeBlock code={shapeCode} language="tsx" copy aria-label="분할형과 원형 진행률 코드" />
       </Section>
-      <Section
-        id="progress-usage"
-        title="사용 기준"
-        description="작업이 얼마나 진행되었는지 알 수 있을 때 진행 표시를 사용합니다."
-      >
-        <ul className="site-stack">
-          <li>파일 업로드처럼 전체 양을 알 수 있는 작업은 Progress, 정해진 단계 수는 SegmentedProgress, 카드처럼 좁은 영역의 비율은 CircleProgress를 사용합니다.</li>
-          <li>완료 시점을 알 수 없는 짧은 대기는 Spinner, 불러올 콘텐츠의 배치를 미리 보여 줄 때는 Skeleton을 사용합니다.</li>
-          <li>단계마다 이름을 보여 줘야 하면 Stepper를 사용합니다.</li>
-          <li>진행 표시에는 무엇의 진행률인지 이름을 지정하고, 색상과 함께 현재 상황을 문구로 설명합니다.</li>
-        </ul>
-      </Section>
       <APIReference />
     </>
   );
@@ -352,6 +401,25 @@ export function ProgressUploadExample() {
       </p>
     </Box>
     <Slider label="진행률 조정" value={value} onValueChange={setValue} aria-valuetext={value + '%'} />
+  </Box>;
+}`;
+
+const unknownCode = `import { useState } from 'react';
+import { Box, Button, Progress } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
+
+export function ProgressUnknownExample() {
+  const [value, setValue] = useState<number>();
+  return <Box display="grid" gap="var(--space-04)" maxWidth={480}>
+    <Box display="flex" justifyContent="space-between" gap="var(--space-04)">
+      <span>보고서 내보내기</span>
+      <strong role="status">{value === undefined ? '처리할 양 확인 중' : value + '%'}</strong>
+    </Box>
+    <Progress value={value} max={100} aria-label="보고서 내보내기" />
+    <Box display="flex" gap="var(--space-02)">
+      <Button disabled={value !== undefined} onClick={() => setValue(40)}>확인 완료</Button>
+      <Button variant="outline" disabled={value === undefined} onClick={() => setValue(undefined)}>다시 확인</Button>
+    </Box>
   </Box>;
 }`;
 

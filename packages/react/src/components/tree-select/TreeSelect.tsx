@@ -3,12 +3,15 @@ import { cva } from "class-variance-authority";
 import { useInheritedControlSize } from "../../shared/control-size";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { hasFieldError } from "../../shared/field-error";
+import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared/forwarded-props";
 import { PopupLayer } from "../../shared/PopupLayer";
 import { RequiredMark } from "../../shared/RequiredMark";
+import type { LabelPositionProps } from "../../shared/field-types";
 import type { Size } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useFormReset } from "../../shared/use-form-reset";
 import { useOutsidePress } from "../../shared/use-outside-press";
+import { useSearchText } from "../../shared/use-search-text";
 import { useValue } from "../../shared/use-value";
 import { KeyboardArrowDownIcon, XIcon } from "../../icons";
 import { useLocale } from "../locale/LocaleProvider";
@@ -17,48 +20,143 @@ import type { SelectClassNames } from "../select/Select";
 import { Tree, type TreeNode } from "../tree/Tree";
 
 /**
- * A node of TreeSelect. Values must be unique across the whole tree and stable.
- * Nodes with children are branches that open and close; only leaves can be selected.
+ * TreeSelect의 계층 항목입니다. value는 트리 전체에서 고유하고 안정적이어야 합니다.
+ * 하위 항목이 있으면 펼치고 접는 가지가 되고, 없으면 선택할 수 있는 말단 항목이 됩니다.
  */
 export interface TreeSelectNode {
-  /** Selection, expansion and form value. Use a non-empty value. */
+  /** 선택, 펼침과 폼 제출에 사용하는 값입니다. 비어 있지 않은 문자열을 사용합니다. */
   value: string;
-  /** Text shown in the tree and in the selected path. Search matches it. */
+  /** 트리와 선택한 경로에 표시하는 문구이며 검색 대상입니다. */
   label: string;
-  /** A disabled leaf cannot be selected and a disabled branch cannot open. */
+  /**
+   * 말단 항목은 고를 수 없고 가지는 펼칠 수 없습니다.
+   * @defaultValue false
+   */
   disabled?: boolean;
+  /**
+   * 하위 항목입니다. 빈 배열이면 말단 항목으로 봅니다.
+   * @defaultValue undefined
+   */
   children?: readonly TreeSelectNode[];
 }
 
-export interface TreeSelectProps {
+export interface TreeSelectProps extends FocusWithinProps, LabelPositionProps {
+  /** 필드에서 고를 계층 데이터입니다. */
   items: readonly TreeSelectNode[];
+  /** 필드의 이름입니다. 트리거, 팝업과 트리의 접근 가능한 이름에도 사용합니다. */
   label: string;
-  /** Keep the label accessible while hiding it visually. */
+  /**
+   * 화면에서 라벨을 숨기고 접근 가능한 이름은 유지합니다.
+   * @defaultValue false
+   */
   hideLabel?: boolean;
-  /** Value of the selected leaf. '' means no selection. */
+  /**
+   * 선택한 말단 항목의 value입니다. 지정하면 앱이 선택을 제어하며, 빈 문자열은
+   * 선택하지 않은 상태입니다.
+   * @defaultValue undefined
+   */
   value?: string;
+  /**
+   * 앱이 제어하지 않을 때의 처음 선택값입니다. 폼을 초기화하면 이 값으로 돌아갑니다.
+   * @defaultValue ''
+   */
   defaultValue?: string;
-  /** Called once with the leaf value after a selection, or '' after clearing. Browsing and search never call it. */
+  /**
+   * 말단 항목을 고르면 그 value를, 선택을 지우면 빈 문자열을 한 번 전달합니다.
+   * 탐색과 검색으로는 호출하지 않습니다.
+   * @defaultValue undefined
+   */
   onValueChange?: (value: string) => void;
-  /** Branches open when the list first opens. Opening the list also reveals the selected leaf. */
+  /**
+   * 처음 열 때 펼쳐 둘 가지의 value 목록입니다. 목록을 열면 선택한 항목의 상위 가지도
+   * 함께 펼칩니다.
+   * @defaultValue []
+   */
   defaultExpanded?: readonly string[];
+  /**
+   * 트리거 버튼의 id이며 라벨과 설명을 연결하는 기준입니다.
+   * @defaultValue 자동 생성
+   */
+  id?: string;
+  /**
+   * FormData에 넣을 이름입니다. 생략하면 폼에 제출하지 않습니다.
+   * @defaultValue undefined
+   */
   name?: string;
+  /**
+   * 필드를 조작할 수 없게 하고 FormData에서 제외합니다.
+   * @defaultValue false
+   */
   disabled?: boolean;
+  /**
+   * 선택을 바꿀 수 없지만 포커스할 수 있고 폼에 제출합니다.
+   * @defaultValue false
+   */
   readOnly?: boolean;
+  /**
+   * 선택이 없으면 제출을 막고 라벨 옆에 필수 표시를 추가합니다.
+   * @defaultValue false
+   */
   required?: boolean;
+  /**
+   * 필수 라벨 옆에 표시할 내용입니다. LocaleProvider의 requiredMark보다 우선하며
+   * false나 null은 표시를 숨깁니다. 필수 검증에는 영향을 주지 않습니다.
+   * @defaultValue LocaleProvider의 requiredMark, 없으면 현재 언어의 필수 문구
+   */
+  requiredMark?: React.ReactNode;
+  /**
+   * 선택한 값이 없을 때 표시하는 안내입니다. label을 대신하지 않습니다.
+   * @defaultValue 현재 언어의 select.placeholder 문구
+   */
   placeholder?: string;
-  /** Show a button in the field that resets the selection to ''. Hidden while empty, disabled or read-only. Defaults to false. */
+  /**
+   * 필드 안에 선택을 지우는 버튼을 표시합니다. 값이 없거나 disabled, readOnly이면
+   * 숨깁니다.
+   * @defaultValue false
+   */
   clearable?: boolean;
+  /**
+   * 필드 아래에 표시하고 설명으로 연결하는 도움말입니다.
+   * @defaultValue undefined
+   */
   helperText?: React.ReactNode;
+  /**
+   * 필드 아래에 표시하는 외부 오류이며 내부 필수 오류보다 우선합니다. undefined,
+   * null, false, 빈 문자열은 오류가 없는 것으로 봅니다.
+   * @defaultValue undefined
+   */
   error?: React.ReactNode;
+  /**
+   * 트리거와 트리 항목의 높이와 여백입니다.
+   * @defaultValue 상위 컨트롤 크기, 없으면 'md'
+   */
   size?: Size;
-  /** Input area style. fill uses a filled background with a transparent border until hover or focus. Defaults to "default". */
+  /**
+   * 입력 영역의 스타일입니다. fill은 채운 배경을 사용하고 테두리는 호버와 포커스에서만
+   * 표시합니다. 팝업의 스타일은 바꾸지 않습니다.
+   * @defaultValue 'default'
+   */
   variant?: "default" | "fill";
-  /** Added to the outer field that holds the label, selection area and messages. */
+  /**
+   * 라벨, 선택 영역, 문구를 감싼 바깥 요소에 클래스를 추가합니다.
+   * @defaultValue undefined
+   */
   className?: string;
-  /** Classes for inner elements. Supported keys: label, trigger, popup, helperText, error. */
+  /**
+   * 내부 요소에 클래스를 추가합니다. label, trigger, popup, helperText, error 키를
+   * 사용합니다.
+   * @defaultValue undefined
+   */
   classNames?: Omit<SelectClassNames, "option">;
+  /**
+   * 외부 설명의 id입니다. 내부 도움말과 오류에 이어서 연결합니다.
+   * @defaultValue undefined
+   */
   "aria-describedby"?: string;
+  /**
+   * 외부에서 지정하는 오류 상태입니다. 내부 오류가 있으면 true가 우선합니다.
+   * @defaultValue undefined
+   */
   "aria-invalid"?: boolean | "true" | "false";
 }
 
@@ -197,14 +295,17 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
       items,
       label,
       hideLabel = false,
+      labelPosition = "top",
       value,
       defaultValue = "",
       onValueChange,
       defaultExpanded = [],
+      id: idProp,
       name,
       disabled,
       readOnly,
       required,
+      requiredMark,
       placeholder: placeholderProp,
       clearable = false,
       helperText,
@@ -215,13 +316,20 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
       classNames,
       "aria-describedby": ariaDescribedBy,
       "aria-invalid": ariaInvalid,
+      onFocus,
+      onBlur,
+      ...rest
     },
     ref
   ) {
     const size = useInheritedControlSize(sizeProp);
     const text = useLocale().messages.select;
     const placeholder = placeholderProp ?? text.placeholder;
-    const id = React.useId();
+    const generatedId = React.useId();
+    const id = idProp ?? generatedId;
+    const triggerId = idProp ?? `${id}-trigger`;
+    const visit = focusWithin({ onFocus, onBlur });
+    const labelLeft = labelPosition === "left" && !hideLabel;
     const popupId = `${id}-popup`;
     const treeId = `${id}-tree`;
     const root = React.useRef<HTMLDivElement>(null);
@@ -241,6 +349,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
       React.useState<readonly string[]>(defaultExpanded);
     const [open, setOpen] = React.useState(false);
     const [query, setQuery] = React.useState("");
+    const searchText = useSearchText(query);
     // Branches the user opens or closes during one search. A new search starts from its matches.
     const [searchExpansion, setSearchExpansion] = React.useState<{
       needle: string;
@@ -264,7 +373,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
     const validValue =
       current && !current.node.disabled ? current.node.value : "";
 
-    const needle = query.trim().toLocaleLowerCase();
+    const needle = searchText.text.trim().toLocaleLowerCase();
     const result = React.useMemo(
       () => (open && needle ? searchTree(items, needle) : null),
       [open, items, needle]
@@ -324,12 +433,14 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
           .map((node) => node.value) ?? [];
       if (reveal.length) setExpanded([...expanded, ...reveal]);
       setQuery("");
+      searchText.release();
       setSearchExpansion(null);
       setOpen(true);
     };
     const closePopup = (restoreFocus = false) => {
       setOpen(false);
       setQuery("");
+      searchText.release();
       setSearchExpansion(null);
       focusInPopup.current = false;
       spaceTarget.current = null;
@@ -398,10 +509,14 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
       trigger.current?.focus();
     }, [clearRequest]);
 
-    const changeQuery = (next: string) => {
-      setQuery(next);
+    const showResults = () => {
       setSearchExpansion(null);
       if (scrollArea.current) scrollArea.current.scrollTop = 0;
+    };
+    const changeQuery = (next: string) => {
+      setQuery(next);
+      searchText.release();
+      showResults();
     };
     const choose = (next: string) => {
       const target = index.get(next);
@@ -447,24 +562,27 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
     return (
       <div
         className={`idsSelect-field${hideLabel ? " idsField-labelHidden" : ""}${
-          className ? ` ${className}` : ""
-        }`}
+          labelLeft ? " idsField-horizontal idsControl" : ""
+        }${className ? ` ${className}` : ""}`}
+        data-size={labelLeft ? size ?? "md" : undefined}
       >
         <label
           className={`idsField-label${
             classNames?.label ? ` ${classNames.label}` : ""
           }`}
-          htmlFor={`${id}-trigger`}
+          htmlFor={triggerId}
         >
           {label}
-          {required && !hideLabel && <RequiredMark />}
+          {required && !hideLabel && <RequiredMark mark={requiredMark} />}
         </label>
         <div
           ref={root}
           className={rootClasses({ open, variant })}
           data-size={size}
           data-readonly={readOnly ? "" : undefined}
+          onFocus={visit.onFocus}
           onBlur={(event) => {
+            visit.onBlur?.(event);
             // Tab past the tree or any other move out of the field closes the popup.
             if (
               open &&
@@ -493,9 +611,12 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
             )}
           </NativeSelect>
           <button
-            id={`${id}-trigger`}
+            {...dataAttributes(rest)}
+            id={triggerId}
             ref={trigger}
             type="button"
+            // Safari focuses a clicked button, here or in the list, only when it has a tabindex.
+            tabIndex={0}
             className={`idsSelect-trigger${triggerClass}`}
             role="combobox"
             aria-label={`${label}: ${pathText || placeholder}`}
@@ -539,7 +660,9 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
                   </span>
                 </span>
               ) : (
-                <span className="idsSelect-valueText">{placeholder}</span>
+                <span className="idsSelect-valueText" data-placeholder="">
+                  {placeholder}
+                </span>
               )}
             </span>
             <KeyboardArrowDownIcon className="idsSelect-chevron" />
@@ -547,6 +670,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
           {clearable && (
             <button
               type="button"
+              tabIndex={0}
               className="idsField-action idsSelect-valueClear"
               aria-label={text.clearSelection(label)}
               hidden={!canClear}
@@ -571,7 +695,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
             }}
             onMouseDown={(event) => {
               const target = event.target as Element;
-              if (target.closest("input, button")) return;
+              if (target.closest("input")) return;
               // Within the tree the pressed item takes focus as in Tree, so closing the
               // branch around the focused item cannot drop focus to the document.
               const focused = event.currentTarget.ownerDocument.activeElement;
@@ -595,7 +719,15 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
                 aria-label={text.search(label)}
                 aria-controls={treeId}
                 value={query}
-                onChange={(event) => changeQuery(event.target.value)}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  // Results kept during a composition keep their branches and scroll position.
+                  if (searchText.read(event) !== searchText.text) showResults();
+                }}
+                onCompositionEnd={(event) => {
+                  if (event.currentTarget.value !== searchText.text)
+                    changeQuery(event.currentTarget.value);
+                }}
                 onKeyDown={(event) => {
                   // Keys pressed while an input method composes text, including Safari's
                   // Enter that ends the composition (keyCode 229), belong to the input method.
@@ -613,6 +745,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
               {query && (
                 <button
                   type="button"
+                  tabIndex={0}
                   className="idsField-action"
                   aria-label={text.clearSearch}
                   onClick={() => {

@@ -5,6 +5,8 @@ const { resolve } = require('node:path');
 
 const packageRoot = resolve(__dirname, '../packages/react');
 const { build } = createRequire(resolve(packageRoot, 'package.json'))('esbuild');
+// Positions are compared after the opening motion has finished.
+const settle = dialog => dialog.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)));
 
 let fixtureScript;
 test.beforeAll(async () => {
@@ -155,6 +157,7 @@ for (const label of ['Default form', 'Divided form']) {
     const content = dialog.locator('.idsDialog-content');
     const fields = await dialog.getByRole('textbox').all();
     await expect(close).toBeFocused();
+    await settle(dialog);
     const closeBefore = await close.boundingBox();
     const confirmBefore = await confirm.boundingBox();
 

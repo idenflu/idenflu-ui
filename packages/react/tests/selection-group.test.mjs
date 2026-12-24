@@ -89,7 +89,7 @@ test('RadioGroup names a radiogroup with its legend and links required, help and
   } finally { await f.dispose(); }
 });
 
-test('CheckboxGroup keeps the group role and joins the required mark to its description', async () => {
+test('CheckboxGroup keeps the group role and joins the required text to its description', async () => {
   const f = fixture();
   try {
     await f.render(h(CheckboxGroup, { label: '알림 채널', name: 'channels', required: true, error: '하나 이상 선택하세요.' },

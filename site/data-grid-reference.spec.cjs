@@ -10,7 +10,7 @@ test('API shortcuts keep the data-grid route and move keyboard focus to each sec
     await expect(page.locator(`#${id}-title`)).toBeFocused();
     await expect(page.locator(`#${id}`)).toBeVisible();
   }
-  await expect(page.getByRole('heading',{name:'Data grid',level:1})).toHaveCount(1);
+  await expect(page.getByRole('heading',{name:'DataGrid',level:1})).toHaveCount(1);
 });
 
 test('toolbar settings and selection expose only built-in data-grid controls', async ({page}) => {

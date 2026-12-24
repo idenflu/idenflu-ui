@@ -1,6 +1,16 @@
+/*
+ * Options share 1px lines. Each one reaches 1px past its cell on every side, over the
+ * gap beside it or the edge of the group, so neighbours draw their edges on the same
+ * pixels in every row and direction, and the selected edge replaces the lines it lies
+ * on. The group draws its edge inside 1px of padding instead of a border, so options
+ * that cover it stay within the group and an app overflow does not cut them.
+ */
 .idsSegmented-root {
   --_segmented-duration: var(--motion-fast);
+  /* Width of the equal columns, set while the options wrap. */
+  --_segmented-full: 0px;
   position: relative;
+  isolation: isolate;
   display: inline-grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
@@ -8,24 +18,85 @@
   width: fit-content;
   max-width: 100%;
   min-width: 0;
-  column-gap: 2px;
+  column-gap: 1px;
   height: var(--control-height);
-  padding: 2px;
-  border: 1px solid var(--border);
+  padding: 1px;
+  border: 0;
   border-radius: var(--control-radius);
   background: var(--surface-raised);
+  box-shadow: inset 0 0 0 1px var(--border);
+
+  /* Forced colors drop box-shadow, and a last row with free space needs the edge. */
+  @media (forced-colors: active) {
+    outline: 1px solid ButtonText;
+    outline-offset: -1px;
+  }
 
   /* Items stay transparent when disabled, so a fully disabled group paints the track instead. */
   &[aria-disabled="true"] {
     background: var(--surface-disabled);
   }
+
+  /*
+   * Set when the widest option times their number does not fit. The columns are calculated from
+   * the labels. The empty first row keeps the width the equal columns ask for, so the group
+   * takes the same space either way and returns to one row once that width is available. The gap
+   * after it takes the place of the top padding, where the first options draw their edges.
+   */
+  &[data-wrap] {
+    grid-auto-flow: row;
+    row-gap: 1px;
+    height: auto;
+    min-height: var(--control-height);
+    padding-block-start: 0;
+
+    &::before {
+      content: "";
+      grid-column: 1 / -1;
+      width: var(--_segmented-full);
+      max-width: 100%;
+    }
+
+    & > .idsSegmented-item {
+      min-width: 0;
+      height: auto;
+      min-height: var(--control-height);
+      border-radius: 0;
+      white-space: normal;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+
+      /* The script names the group corners, because CSS cannot tell where the rows break. */
+      &[data-corners~="start-start"] {
+        border-start-start-radius: var(--control-radius);
+      }
+
+      &[data-corners~="start-end"] {
+        border-start-end-radius: var(--control-radius);
+      }
+
+      &[data-corners~="end-start"] {
+        border-end-start-radius: var(--control-radius);
+      }
+
+      &[data-corners~="end-end"] {
+        border-end-end-radius: var(--control-radius);
+      }
+    }
+  }
+
+  /* Only while the script reads the width each label needs. */
+  &[data-measure] > .idsSegmented-item {
+    width: max-content;
+    min-width: 0;
+  }
 }
 
 .idsSegmented-indicator {
   position: absolute;
+  top: 0;
   left: 0;
   pointer-events: none;
-  border-radius: max(0px, calc(var(--control-radius) - 3px));
   background: var(--surface-selected);
   box-shadow: inset 0 0 0 1px var(--border-accent);
 
@@ -42,13 +113,16 @@
   justify-content: center;
   gap: var(--space-02);
   box-sizing: border-box;
-  min-width: 0;
-  height: calc(var(--control-height) - 6px);
-  margin: 0;
+  /* Wider than its column only when the label does not fit, which starts the wrapped layout. */
+  min-width: max-content;
+  height: var(--control-height);
+  margin: -1px;
   padding: 0 var(--control-padding-inline);
-  border: 0;
-  border-radius: max(0px, var(--control-radius) - 3px);
-  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background-color: transparent;
+  /* Hover and pressed fills stay inside the shared lines. */
+  background-clip: padding-box;
   color: var(--text-secondary);
   font: inherit;
   font-size: var(--font-size-body);
@@ -59,39 +133,68 @@
   transition: background-color var(--_segmented-duration) var(--motion-easing),
     color var(--_segmented-duration) var(--motion-easing);
 
+  /* The neutral lines lie below the sliding indicator, which lies below the labels. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border: 1px solid var(--border);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  &:first-of-type {
+    border-start-start-radius: var(--control-radius);
+    border-end-start-radius: var(--control-radius);
+  }
+
+  &:last-of-type {
+    border-start-end-radius: var(--control-radius);
+    border-end-end-radius: var(--control-radius);
+  }
+
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled) {
-      background: var(--control-bg-hover);
+      background-color: var(--control-bg-hover);
       color: var(--text);
     }
   }
 
   &:active:not(:disabled) {
-    background: var(--control-bg-pressed);
+    background-color: var(--control-bg-pressed);
   }
 
   /*
-   * The selected chip adds a 1px accent border so it stays apart from a lighter hovered
+   * The selected item adds a 1px accent border so it stays apart from a lighter hovered
    * neighbour. Keyboard focus draws a wider two-tone ring, so the two stay distinct when they
-   * meet on one item.
+   * meet on one item. The focused item is raised, because its ring shares a line with a
+   * selected neighbour.
    */
   &[aria-pressed="true"] {
-    background: var(--surface-selected);
+    background-color: var(--surface-selected);
+    border-color: var(--border-accent);
     color: var(--text-accent);
-    box-shadow: inset 0 0 0 1px var(--border-accent);
     transition-property: color;
 
     @media (hover: hover) and (pointer: fine) {
       &:hover:not(:disabled) {
-        background: var(--surface-selected);
+        background-color: var(--surface-selected);
         color: var(--text-accent);
       }
     }
   }
 
   &:focus-visible {
+    z-index: 1;
     outline: none;
-    box-shadow: inset 0 0 0 2px var(--focus), inset 0 0 0 3px var(--canvas);
+    border-color: var(--focus);
+    box-shadow: inset 0 0 0 1px var(--focus), inset 0 0 0 2px var(--canvas);
+
+    /* A raised item paints its neutral line over its own border instead of below it. */
+    &::before {
+      content: none;
+    }
 
     @media (forced-colors: active) {
       outline: 2px solid Highlight;
@@ -100,39 +203,42 @@
   }
 
   &:disabled {
-    background: transparent;
+    background-color: transparent;
     color: var(--text-disabled);
     cursor: not-allowed;
 
     &[aria-pressed="true"] {
-      background: var(--surface-selected);
-      box-shadow: inset 0 0 0 1px currentColor;
+      background-color: var(--surface-selected);
+      border-color: currentColor;
     }
   }
 
   /*
    * Forced colors drop the selected fill and its accent edge, which would leave the selected
    * item looking like the others once focus leaves. It takes the system selection colors like a
-   * pressed Button, also while hovered or pressed, and its focus ring sits outside the fill. A
+   * pressed Button, also while hovered or pressed. Its focus ring stays inside the fill, because
+   * the fill reaches the edge of the group and a scrolling parent would cut a ring outside it. A
    * focused item that is not selected keeps the inset Highlight ring on the canvas.
    */
   @media (forced-colors: active) {
     &[aria-pressed="true"]:not(:disabled),
     &[aria-pressed="true"]:not(:disabled):is(:hover, :active) {
       forced-color-adjust: none;
-      background: Highlight;
+      background-color: Highlight;
+      border-color: Highlight;
       color: HighlightText;
       box-shadow: none;
     }
 
     &[aria-pressed="true"]:focus-visible {
-      outline-offset: 1px;
+      outline-color: HighlightText;
+      outline-offset: -4px;
     }
 
-    /* A disabled selected item replaces the dropped currentColor edge with a GrayText outline. */
+    /* Every disabled item has a 1px GrayText edge here, so the selected one takes a wider edge. */
     &[aria-pressed="true"]:disabled {
-      outline: 1px solid GrayText;
-      outline-offset: -1px;
+      outline: 2px solid GrayText;
+      outline-offset: -2px;
     }
   }
 
@@ -152,10 +258,10 @@
     transition-property: color;
 
     &[aria-pressed="true"] {
-      background: transparent;
+      background-color: transparent;
 
       &:not(:focus-visible) {
-        box-shadow: none;
+        border-color: transparent;
       }
     }
   }

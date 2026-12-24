@@ -20,16 +20,22 @@ export type TablePlaygroundValues = {
   size: NonNullable<TableProps["size"]>;
   /** Pixels as text, because the editor's choices are strings. none leaves maxHeight out. */
   maxHeight: "none" | "200" | "320";
+  showColumnDividers: boolean;
+  showSideBorders: boolean;
 };
 
 export const tablePlaygroundDefaults: TablePlaygroundValues = {
   size: "md",
   maxHeight: "none",
+  showColumnDividers: false,
+  showSideBorders: false,
 };
 
 export const tablePlaygroundControls: readonly PlaygroundControl<TablePlaygroundValues>[] = [
   { name: "size", options: sizes.map((value) => ({ value })) },
   { name: "maxHeight", options: [{ value: "none", label: "제한 없음" }, { value: "200" }, { value: "320" }] },
+  { name: "showColumnDividers" },
+  { name: "showSideBorders" },
 ];
 
 /** Props that differ from the defaults, in the order the copied code writes them. */
@@ -37,6 +43,8 @@ export function tablePlaygroundProps(values: TablePlaygroundValues) {
   return {
     size: values.size === tablePlaygroundDefaults.size ? undefined : values.size,
     maxHeight: values.maxHeight === "none" ? undefined : Number(values.maxHeight),
+    showColumnDividers: values.showColumnDividers || undefined,
+    showSideBorders: values.showSideBorders || undefined,
   };
 }
 
@@ -129,7 +137,7 @@ export function TablePlaygroundDemos() {
       id="table-playground"
       numbered={false}
       title="Table 조합 편집기"
-      description="size로 셀 여백을, maxHeight로 표의 최대 높이(px)를 바꿉니다. 높이를 제한하면 헤더를 고정한 채 본문을 스크롤하고, 예제 영역이 표보다 좁으면 표 안에서 가로로 스크롤합니다."
+      description="size로 셀 여백을, maxHeight로 표의 최대 높이(px)를 바꿉니다. showColumnDividers와 showSideBorders로 열 구분선과 좌우 외곽선을 표시합니다. 높이를 제한하면 헤더를 고정한 채 본문을 스크롤하고, 예제 영역이 표보다 좁으면 표 안에서 가로로 스크롤합니다."
     >
       <PropsPlayground
         label="Table"

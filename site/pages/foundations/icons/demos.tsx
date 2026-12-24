@@ -81,9 +81,10 @@ export function IconDemos() {
           </div>
           <div className="site-example">
             <h3 className="site-example-title">선택 상태</h3>
-            {/* A toggle keeps its label; aria-pressed, the filled button and the Fill icon show the state. */}
+            {/* A toggle keeps its label; aria-pressed and the Fill icon show the state. */}
             <Button
-              variant={bookmarked ? "default" : "outline"}
+              variant="outline"
+              color="secondary"
               aria-pressed={bookmarked}
               onClick={() => setBookmarked((value) => !value)}
             >

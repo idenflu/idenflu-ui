@@ -3,7 +3,8 @@ const {resolve} = require('node:path');
 const {buildSync} = require('../packages/react/node_modules/esbuild');
 
 // Issue #117: Table draws a 1px frame on its scroll viewport and tints the column header.
-// The frame takes no layout space and DataGrid, which has its own border, stays as it was.
+// The frame takes no layout space and DataGrid draws its own border. Since #201 the side lines
+// are opt-in, so these samples set showSideBorders; table-lines.spec.js covers the other combinations.
 const fixture = buildSync({
   stdin:{resolveDir:resolve(__dirname,'../packages/react'),contents:`
     import {createElement as h} from 'react';
@@ -16,7 +17,7 @@ const fixture = buildSync({
         h(TableBody,null,Array.from({length:rows},(_,i)=>
           h(TableRow,{key:i,'data-selected':i===1?'true':undefined},head.map((text,n)=>h(TableCell,{key:n},text+' '+(i+1)))))));
     }
-    const wide = {style:{width:720}};
+    const wide = {style:{width:720},showSideBorders:true};
     const columns = head.map((header,i)=>({id:'column-'+i,header,width:180,minWidth:100,accessor:()=>header}));
     const section = (id,child)=>h('section',{id,key:id},child);
     createRoot(document.querySelector('main')).render([
@@ -24,7 +25,7 @@ const fixture = buildSync({
       section('capped',table({...wide,maxHeight:150},12)),
       section('container',h(TableContainer,{label:'컨테이너'},table(wide))),
       section('nested',h(TableContainer,{label:'높이 제한'},table({...wide,maxHeight:150},12))),
-      section('grid',h(DataGrid,{label:'목록',rows:[{id:'a'}],columns,getRowId:row=>row.id,searchable:false,pagination:false})),
+      section('grid',h(DataGrid,{label:'목록',rows:[{id:'a'}],columns,getRowId:row=>row.id,searchable:false,pagination:false,showSideBorders:true})),
       section('sizes',['sm','md','lg'].map(size=>table({key:size,size,'data-size-case':size},2))),
     ]);
   `},bundle:true,write:false,
@@ -170,7 +171,10 @@ test('the frame takes no layout space and appears once per table @theme @mobile'
   await expect(page.locator('#capped .idsTable-viewport')).toHaveCSS('position','relative');
   expect(await grid.locator('.idsDataGrid-viewport').evaluate(el=>
     [...el.querySelectorAll('.idsDataGrid-visuallyHidden')].filter(node=>node.offsetParent===el).length)).toBe(0);
-  expect(await grid.locator('.idsDataGrid-root').evaluate(el=>getComputedStyle(el).borderLeftWidth)).toBe('1px');
+  for(const side of ['left','right']){
+    await expect(grid.locator('.idsDataGrid-root')).toHaveCSS(`border-${side}-width`,'1px');
+    await expect(grid.locator('.idsDataGrid-root')).toHaveCSS(`border-${side}-color`,color.border.css);
+  }
   const gridHeader=grid.locator('thead th').first();
   await expect(gridHeader).toHaveCSS('color',color['text-secondary'].css);
   await expect(gridHeader).toHaveCSS('background-color',color.surface.css);

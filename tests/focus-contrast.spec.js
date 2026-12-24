@@ -88,7 +88,7 @@ function focusLog() {
 }
 
 const buttonColors = ['primary', 'secondary', 'danger'];
-const buttonVariants = ['default', 'outline', 'ghost'];
+const buttonVariants = ['default', 'soft', 'outline', 'ghost'];
 const chipColors = ['neutral', 'primary', 'secondary', 'success', 'warning', 'danger'];
 
 test('TextField, Button, pressed Chip, Checkbox and Tabs keep a visible keyboard focus ring', {tag:'@theme'}, async ({page}, testInfo) => {

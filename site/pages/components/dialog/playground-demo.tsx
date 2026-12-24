@@ -20,11 +20,13 @@ export type DialogPlaygroundValues = {
   /** auto leaves size out: the dialog follows the width of its content. */
   size: "auto" | (typeof sizes)[number];
   closeOnBackdrop: boolean;
+  motion: boolean;
 };
 
 export const dialogPlaygroundDefaults: DialogPlaygroundValues = {
   size: "auto",
   closeOnBackdrop: false,
+  motion: true,
 };
 
 export const dialogPlaygroundControls: readonly PlaygroundControl<DialogPlaygroundValues>[] = [
@@ -33,6 +35,7 @@ export const dialogPlaygroundControls: readonly PlaygroundControl<DialogPlaygrou
     options: [{ value: "auto", label: "기본값" }, ...sizes.map((value) => ({ value }))],
   },
   { name: "closeOnBackdrop" },
+  { name: "motion" },
 ];
 
 /** Props that differ from the defaults, in the order the copied code writes them. */
@@ -40,6 +43,7 @@ export function dialogPlaygroundProps(values: DialogPlaygroundValues) {
   return {
     size: values.size === "auto" ? undefined : values.size,
     closeOnBackdrop: values.closeOnBackdrop || undefined,
+    motion: values.motion ? undefined : false,
   };
 }
 

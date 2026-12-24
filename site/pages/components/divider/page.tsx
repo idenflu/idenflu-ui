@@ -13,6 +13,13 @@ export function DividerDemos() {
       </div>
       <ExampleSource id="doc-components-divider-section-5" code={usage} />
     </Section>
+    <Section id="divider-usage" numbered={false} title="사용 기준" description="Divider는 관련 콘텐츠 그룹 사이의 경계를 표시합니다.">
+      <ul className="site-stack">
+        <li>구분에 의미가 있으면 label이나 aria-label로 구분하는 내용을 알립니다. 장식으로만 쓰면 decorative를 지정합니다.</li>
+        <li>영역 사이의 간격만 필요하면 구분선 대신 Box나 Grid의 gap을 사용합니다.</li>
+        <li>List와 Table은 항목마다 구분선을 표시하므로 항목 사이에 Divider를 추가하지 않습니다.</li>
+      </ul>
+    </Section>
     <Section title="텍스트 구분선" description="가운데 또는 시작·끝에 짧은 문구를 넣어 다음 영역의 의미를 설명합니다.">
       <div className="site-stack">
         <div className="site-example"><span className="site-caption">가운데 정렬</span><Divider label="또는" /></div>
@@ -40,13 +47,6 @@ export function DividerDemos() {
         <div className="site-example"><h3 className="site-example-title">점선</h3><Divider variant="dashed" decorative /><p className="site-caption">보조 영역 사이의 가벼운 경계</p></div>
       </Grid>
       <CodeBlock code={lineCode} language="tsx" copy aria-label="구분선 스타일 코드" />
-    </Section>
-    <Section id="divider-usage" title="사용 기준" description="Divider는 관련 콘텐츠 그룹 사이의 경계를 표시합니다.">
-      <ul className="site-stack">
-        <li>구분에 의미가 있으면 label이나 aria-label로 구분하는 내용을 알립니다. 장식으로만 쓰면 decorative를 지정합니다.</li>
-        <li>영역 사이의 간격만 필요하면 구분선 대신 Box나 Grid의 gap을 사용합니다.</li>
-        <li>List와 Table은 항목마다 구분선을 표시하므로 항목 사이에 Divider를 추가하지 않습니다.</li>
-      </ul>
     </Section>
     <APIReference />
   </>;

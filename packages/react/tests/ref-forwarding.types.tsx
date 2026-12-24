@@ -2,10 +2,10 @@ import * as React from 'react';
 import {
   Dialog, Drawer, Slider, FileUpload, Segmented, Tabs, Alert, AlertTitle, AlertDescription,
   Card, CardTitle, CardDescription, CardLabel, CardFooter, Badge, BadgeAnchor, Avatar, Icon, Skeleton,
-  Pagination, Tooltip, Popover, DropdownMenu, DropdownMenuItem, DropdownMenuDivider, CodeBlock, Toast,
+  Pagination, Tooltip, Popover, DropdownMenu, DropdownMenuItem, DropdownMenuLink, DropdownMenuDivider, ButtonLink, CodeBlock, Toast,
   Stepper, CircleProgress, SegmentedProgress, List, ListItem, SelectableList, DataGrid, DataGridCellEditor,
   Spinner, Tree, Slides, SlideTitle, SlideDescription, DataState, CheckboxGroup, RadioGroup, Checkbox, Radio, Chip,
-  type ChipProps, type ChipDisplayProps,
+  type ButtonLinkProps, type ChipProps, type ChipDisplayProps,
 } from '../dist/index.js';
 
 const noop = () => {};
@@ -61,6 +61,22 @@ const chipRef: React.ComponentProps<typeof Chip>['ref'] = chipButton;
 // @ts-expect-error A read-only Chip stays out of the tab order; a focusable Chip sets an action or type.
 <Chip ref={span} tabIndex={0}>진행 중</Chip>;
 
+<ButtonLink ref={React.createRef<HTMLAnchorElement>()} href="#detail">상세 보기</ButtonLink>;
+<ButtonLink render={<a href="#detail" />}>상세 보기</ButtonLink>;
+<ButtonLink ref={React.createRef<HTMLAnchorElement>()} href="#detail" render={<a />} target="_blank" onClick={event => event.currentTarget.href}>상세 보기</ButtonLink>;
+<ButtonLink href="#detail" render={undefined}>상세 보기</ButtonLink>;
+<ButtonLink href={undefined} render={<a href="#detail" />}>상세 보기</ButtonLink>;
+declare const buttonLinkProps: ButtonLinkProps;
+<ButtonLink {...buttonLinkProps} />;
+// @ts-expect-error A link needs a destination: href or render.
+<ButtonLink>상세 보기</ButtonLink>;
+// @ts-expect-error Both destinations are undefined.
+<ButtonLink href={undefined} render={undefined}>상세 보기</ButtonLink>;
+declare const optionalHref: string | undefined;
+// @ts-expect-error The address may be missing; render the link once it is known.
+<ButtonLink href={optionalHref}>상세 보기</ButtonLink>;
+// @ts-expect-error A link has no disabled state.
+<ButtonLink href="#detail" disabled>상세 보기</ButtonLink>;
 <Avatar ref={span}>AB</Avatar>;
 <Icon ref={span} name="x" />;
 <Skeleton ref={span} />;
@@ -69,6 +85,7 @@ const chipRef: React.ComponentProps<typeof Chip>['ref'] = chipButton;
 <Popover ref={div} trigger={<button type="button">열기</button>}>내용</Popover>;
 <DropdownMenu ref={div} trigger={<button type="button">메뉴</button>} onSelect={noop}>
   <DropdownMenuItem ref={React.createRef<HTMLButtonElement>()} value="a">편집</DropdownMenuItem>
+  <DropdownMenuLink ref={React.createRef<HTMLAnchorElement>()} href="#history">변경 이력</DropdownMenuLink>
   <DropdownMenuDivider ref={div} />
 </DropdownMenu>;
 <CodeBlock ref={div} code="const a = 1;" language="ts" />;

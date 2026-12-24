@@ -70,11 +70,8 @@ test('every allowance for an undeclared package token is still read and has a re
 
 test('public hooks that the package reads without declaring are documented', async () => {
   const pages = await readdir(resolve(root, 'site/pages'), { recursive: true });
-  const files = [
-    'docs/guides/consumer-guide.md',
-    'docs/reference/react-components.md',
-    ...pages.filter(name => name.endsWith('.tsx')).map(name => `site/pages/${name}`),
-  ];
+  // The docs site states each name and default. site/tests/css-variables.test.mjs compares the defaults with the CSS.
+  const files = pages.filter(name => /\.tsx?$/.test(name)).map(name => `site/pages/${name}`);
   const documentation = (await Promise.all(files.map(file => readFile(resolve(root, file), 'utf8')))).join('\n');
   for (const name of undeclaredTokens.filter(entry => entry.kind === 'public').flatMap(entry => entry.names)) {
     assert.match(documentation, new RegExp(`${name}(?![\\w-])`), `${name} is a public hook, so the docs describe it`);

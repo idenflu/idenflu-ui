@@ -1,5 +1,5 @@
 /* Layout documentation and the standalone sidebar sample. */
-.layout-pattern-card { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); border:1px solid var(--border); background:var(--field-background); }
+.layout-pattern-card { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); overflow:hidden; border:1px solid var(--border); border-radius:var(--control-radius); background:var(--field-background); }
 .layout-pattern-card-body { display:grid; align-content:center; gap:var(--space-04); padding:var(--space-06); min-width:0; }
 .layout-pattern-index { color:var(--text-secondary); font-size:var(--font-size-caption); letter-spacing:1.5px; }
 .layout-pattern-card h3 { font-size:var(--font-size-heading); line-height:var(--line-height-heading); }
@@ -67,7 +67,8 @@
 .layout-topbar-tools :is(.idsPopover-root,.idsDropdownMenu-root) > button:not(:focus-visible), .layout-topbar-tools .idsPopover-root > .idsTooltip-root > button:not(:focus-visible) { box-shadow:none; }
 .layout-topbar-tools :is(.idsPopover-root,.idsDropdownMenu-root) > button[aria-expanded="true"], .layout-topbar-tools .idsPopover-root > .idsTooltip-root > button[aria-expanded="true"] { background:var(--surface-hover); }
 .layout-quick-search { gap:var(--space-02); color:var(--text-secondary); font-size:max(10px,calc(var(--font-size-base) - 2px)); }
-.layout-quick-search kbd { font-family:inherit; font-size:max(10px,calc(var(--font-size-base) - 4px)); border:1px solid var(--border); padding:0 4px; margin-left:var(--space-03); }
+/* A quiet hint, not a second button: the fill stays apart from the button's hover without a line. */
+.layout-quick-search kbd { flex:none; margin-inline-start:var(--space-02); padding:0 var(--space-01); border-radius:var(--control-radius); background:var(--surface); font-family:inherit; font-size:max(10px,calc(var(--font-size-base) - 4px)); font-weight:var(--font-weight-regular); line-height:calc(var(--font-size-base) + 2px); white-space:nowrap; }
 .layout-account-menu .idsDropdownMenu-root > button { padding:4px 8px; gap:var(--space-01); }
 .layout-account-name { max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .layout-account-menu .idsDropdownMenu-root > button > .idsIcon-root { width:12px; height:12px; }
@@ -87,27 +88,27 @@
 .layout-notification-unread { display:inline-block; width:7px; height:7px; margin-inline-start:var(--space-01); border-radius:50%; background:var(--primary); vertical-align:middle; }
 .layout-notification-popover small { grid-column:1; color:var(--text-secondary); font-size:max(10px,calc(var(--font-size-base) - 2px)); line-height:1.5; }
 .layout-mobile-menu { display:none; }
-.layout-workspace-content { --layout-tab-height:max(44px,calc(var(--control-height) + 6px)); grid-area:content; position:relative; display:flex; flex-direction:column; min-width:0; min-height:0; overflow:hidden; }
+.layout-workspace-content { --layout-tab-height:max(44px,calc(var(--control-base-height,36px) + 6px)); grid-area:content; position:relative; display:flex; flex-direction:column; min-width:0; min-height:0; overflow:hidden; }
 /* The toolbar sits above the positioned tabs root and the topbar one step higher so its popovers stay above the toolbar. Both stay below the sample's skip link. */
-.layout-tabs-toolbar { position:absolute; display:flex; align-items:center; justify-content:center; right:0; top:0; width:44px; height:var(--layout-tab-height); border-bottom:1px solid var(--border); background:var(--field-background); z-index:30; }
-.layout-tabs-toolbar[data-overflow="true"] { width:108px; }
-.layout-tabs-scroll-controls { display:flex; align-items:center; height:100%; }
-.layout-tabs-scroll-button { flex:none; }
-.layout-tabs-toolbar .idsDropdownMenu-root { flex:0 0 44px; width:44px; height:100%; }
-.layout-tabs-toolbar .idsDropdownMenu-root > button { width:100%; height:100%; min-width:0; min-height:0; padding:0; border-radius:0; box-shadow:none; font-size:max(10px,calc(var(--font-size-base) - 2px)); --button-bg:transparent; --button-hover:var(--surface-hover); --button-active:var(--surface-pressed); }
-.layout-tabs-toolbar .idsDropdownMenu-root > button[aria-expanded="true"] { background:var(--surface-hover); }
-.layout-tabs-toolbar .idsDropdownMenu-root > button:focus-visible { box-shadow:inset 0 0 0 2px var(--focus); }
-.layout-tabs-trigger-icon .idsIcon-root { width:20px; height:20px; }
+.layout-tabs-toolbar { position:absolute; display:flex; right:0; top:0; width:44px; height:var(--layout-tab-height); border-bottom:1px solid var(--border); background:var(--field-background); z-index:30; }
+.layout-tabs-toolbar .idsDropdownMenu-root, .layout-tabs-toolbar .idsTooltip-root { flex:1; min-width:0; height:100%; }
+.layout-tabs-toolbar .layout-tabs-trigger { width:100%; height:100%; min-width:0; min-height:0; padding:0; border-radius:0; font-size:max(10px,calc(var(--font-size-base) - 2px)); }
+.layout-tabs-toolbar .layout-tabs-trigger[aria-expanded="true"] { background:var(--surface-hover); }
+.layout-tabs-toolbar .layout-tabs-trigger:focus-visible { box-shadow:inset 0 0 0 2px var(--focus); }
 .layout-tabs-toolbar .idsDropdownMenu-popup { max-height:min(70dvh,480px); overflow-y:auto; }
 .layout-tabs-toolbar .idsDropdownMenu-item:focus:not(:focus-visible):not(:hover) { background:transparent; }
 .layout-tabs-toolbar .idsDropdownMenu-item:nth-last-child(2) { margin-top:var(--space-01); border-top:1px solid var(--border-subtle); }
+/* 현재 탭은 기본 Tabs의 전체 탭 목록과 같은 배경, 굵기, 확인 아이콘으로 구분한다. */
+.layout-tabs-toolbar .idsDropdownMenu-item[data-current] { background:var(--surface-selected); color:var(--text-accent); font-weight:var(--font-weight-semibold); }
+.layout-tabs-toolbar .idsDropdownMenu-item[data-current] > .idsIcon-root { flex:none; width:16px; height:16px; margin-inline-start:auto; }
 .layout-tabs-trigger-label { display:none; }
 .layout-workspace-tabs { display:flex; flex-direction:column; flex:1; min-height:0; overflow:hidden; }
-/* 업무 화면은 좌우 이동과 열려 있는 탭 목록을 전용 도구 모음에서 제공한다. */
+/* 업무 화면은 탭 닫기까지 할 수 있는 전용 메뉴를 두어 기본 전체 탭 버튼을 숨기고, 양 끝의 이동 버튼은 그대로 쓴다. */
 .layout-workspace-tabs > .idsTabs-allTabs { display:none; }
 .layout-workspace-tabs > .idsTabs-list { display:flex; gap:0; flex:none; height:var(--layout-tab-height); min-height:var(--layout-tab-height); padding:0; margin-right:44px; border-bottom:1px solid var(--border); background:var(--field-background); scrollbar-width:none; }
 .layout-workspace-tabs > .idsTabs-list::-webkit-scrollbar { display:none; }
-.layout-workspace-content:has(.layout-tabs-toolbar[data-overflow="true"]) .layout-workspace-tabs > .idsTabs-list { margin-right:108px; }
+.layout-workspace-tabs > .idsTabs-scroll { background:var(--field-background); }
+.layout-workspace-tabs > .idsTabs-scroll :is(.idsTooltip-root,.idsIconButton-root) { height:100%; min-height:0; border-radius:0; }
 .layout-workspace-tabs > .idsTabs-list .idsTabs-tab { display:flex; justify-content:center; align-items:center; flex:none; height:calc(var(--layout-tab-height) - 1px); max-width:260px; padding-inline:var(--space-04); border:0; border-radius:0; font-size:max(10px,calc(var(--font-size-base) - 2px)); white-space:nowrap; background:transparent; }
 .layout-workspace-tabs > .idsTabs-list .idsTabs-item .idsTabs-tab { padding-right:44px; }
 .layout-workspace-tabs .idsTabs-tab > span:not(.sr-only) { overflow:hidden; text-overflow:ellipsis; }
@@ -159,7 +160,7 @@
  * Project and member searches use FilterBar for the field, action and applied-condition layout.
  * The screen adds only the panel surface and the field widths it wants to keep.
  */
-.layout-filter-panel { padding:var(--space-04); margin-bottom:var(--space-05); border:1px solid var(--border); background:var(--field-background); }
+.layout-filter-panel { padding:var(--space-04); margin-bottom:var(--space-05); border:1px solid var(--border-subtle); background:var(--field-background); }
 .layout-page-content:has(> .idsDataGrid-root) > .layout-filter-panel.layout-filter-panel--borderless { border-color:transparent; border-inline-width:0; padding-inline:0; }
 .layout-filter-panel .idsFilterBar-fields > * { flex:0 1 180px; }
 .layout-filter-panel .idsFilterBar-fields > .layout-project-keyword { flex-basis:280px; }
@@ -176,23 +177,21 @@
 .layout-grid-footer > p { margin:0; }
 .layout-grid-footer > .layout-grid-last-query { margin-inline-start:auto; text-align:end; }
 .layout-project-link { display:grid; gap:var(--space-01); max-width:100%; padding:0; border:0; background:transparent; color:var(--text); font-weight:var(--font-weight-regular); text-align:start; }
-.layout-project-link-title { position:relative; display:flex; align-items:center; gap:var(--space-01); width:fit-content; max-width:100%; min-width:0; }
+.layout-project-link-title { position:relative; display:flex; align-items:center; gap:var(--space-01); width:fit-content; max-width:100%; min-width:0; font-weight:var(--font-weight-medium); }
 .layout-project-link-title .idsIcon-root { flex:none; width:14px; height:14px; color:var(--primary); transform:rotate(45deg); }
 .layout-project-link:hover { color:var(--primary); }
 .layout-project-link:hover .layout-project-link-title::after { content:""; position:absolute; inset-inline:0; bottom:1px; height:1px; background:currentColor; }
-.layout-project-link small { color:var(--text-secondary); font-size:max(10px,calc(var(--font-size-base) - 4px)); }
+.layout-project-link small { color:var(--text-secondary); font-size:max(12px,var(--font-size-caption)); line-height:var(--line-height-caption); }
 .layout-project-link:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 .layout-person { display:flex; align-items:center; gap:var(--space-02); }
 .layout-person > span:not(.avatar) { display:grid; gap:var(--space-01); }
 .layout-person small { color:var(--text-secondary); font-size:max(10px,calc(var(--font-size-base) - 2px)); }
 .layout-progress-cell { display:flex; align-items:center; gap:var(--space-02); font-variant-numeric:tabular-nums; }
 .layout-progress-cell .idsProgress-root { width:76px; min-width:50px; height:4px; }
-.layout-progress-cell > span { font-size:max(10px,calc(var(--font-size-base) - 3px)); }
+.layout-progress-cell > span { font-size:max(12px,var(--font-size-caption)); }
 .layout-content-caption { margin-top:var(--space-04); font-size:max(10px,calc(var(--font-size-base) - 2px)); color:var(--text-secondary); }
 @media (min-width:601px) {
   .layout-page-content:has(> .idsDataGrid-root) > .layout-filter-panel { padding:var(--space-03) var(--space-04); margin-bottom:var(--space-03); }
-  .layout-page-content:has(> .idsDataGrid-root) :is(.layout-project-link small,.layout-progress-cell > span) { font-size:max(12px,calc(var(--font-size-base) - 2px)); }
-  .layout-page-content:has(> .idsDataGrid-root) .layout-project-link small { line-height:var(--line-height-caption); }
 }
 .layout-panel { padding:var(--space-06); border:1px solid var(--border); background:var(--field-background); min-width:0; }
 .layout-panel h2 { font-size:calc(var(--font-size-base) + 2px); font-weight:var(--font-weight-semibold); }
@@ -418,12 +417,9 @@
   .layout-page-heading .page-header-actions > .button { width:100%; }
   .layout-panel { padding:var(--space-04); }
   .layout-tabs-toolbar { width:80px; }
-  .layout-tabs-toolbar[data-overflow="true"] { width:80px; }
-  .layout-tabs-scroll-controls { display:none; }
-  .layout-tabs-toolbar .idsDropdownMenu-root { flex-basis:80px; width:80px; }
-  .layout-tabs-trigger-icon { display:none; }
+  .layout-tabs-trigger .idsIcon-root, .layout-tabs-toolbar .idsTooltip-content { display:none; }
   .layout-tabs-trigger-label { display:inline; }
-  .layout-workspace-tabs > .idsTabs-list, .layout-workspace-content:has(.layout-tabs-toolbar[data-overflow="true"]) .layout-workspace-tabs > .idsTabs-list { margin-right:80px; overflow:hidden; }
+  .layout-workspace-tabs > .idsTabs-list { margin-right:80px; overflow:hidden; }
   .layout-workspace-tabs > .idsTabs-list > .idsTabs-tab:not([aria-selected="true"]), .layout-workspace-tabs > .idsTabs-list > .idsTabs-item:not(:has(.idsTabs-tab[aria-selected="true"])) { display:none; }
   .layout-workspace-tabs > .idsTabs-list > .idsTabs-item { flex:1; min-width:0; max-width:100%; }
   .layout-workspace-tabs > .idsTabs-list .idsTabs-tab { justify-content:flex-start; width:100%; max-width:none; }
@@ -447,6 +443,17 @@
   .layout-page-content > .idsDataGrid-root .idsDataGrid-pageSize .idsSelect-trigger { width:72px; }
   .layout-page-content > .idsDataGrid-root .idsDataGrid-footer > .idsDataGrid-status { flex:1; min-width:0; }
   .layout-page-content > .idsDataGrid-root .idsDataGrid-footer .idsPagination-root { flex-basis:100%; justify-content:flex-start; }
+}
+/*
+ * Up to this width the tools and the inline space reserved for selection do not fit on one line, which left the
+ * last icon alone on a second one. The hint holds that second line instead: selection actions replace it in place,
+ * so the tools share a line and checking a row does not move the table under the finger.
+ */
+.layout-selection-hint { display:none; }
+@media (max-width:464px) {
+  .layout-page-content > .idsDataGrid-root .idsDataGrid-selectionSpace { display:none; }
+  .layout-page-content > .idsDataGrid-root .idsDataGrid-toolbarActions { display:contents; }
+  .layout-selection-hint { display:flex; align-items:center; order:-1; flex:0 0 100%; min-height:var(--control-height); margin:0; color:var(--text-secondary); font-size:var(--font-size-caption); line-height:var(--line-height-caption); }
 }
 @media (min-width:601px) and (max-height:800px) {
   .layout-page-content:has(> .idsDataGrid-root) { padding:var(--space-04); }

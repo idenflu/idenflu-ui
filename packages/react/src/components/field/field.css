@@ -319,6 +319,11 @@
       margin: 0;
       padding-block-start: max(0px, calc((var(--control-height) - 1lh) / 2));
     }
+
+    /* 날짜·시간 필드는 문구를 본문 밖에 두므로 입력 열에 맞춘다. */
+    & > .idsField-helper {
+      grid-column: 2;
+    }
   }
 }
 

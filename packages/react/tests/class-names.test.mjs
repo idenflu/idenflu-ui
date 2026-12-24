@@ -111,6 +111,8 @@ for (const { name, Component, props, trigger } of selects) {
       assertClasses(error, ['idsField-helper', 'idsField-error', 'custom-error'], 'error');
       const popup = f.node.querySelector('.idsSelect-popup:not(.idsSelect-valuesPopup)');
       assertClasses(popup, ['idsSelect-popup', 'custom-popup'], 'popup');
+      // Options exist only while the list is open.
+      await act(async () => ref.current.click());
       const items = [...f.node.querySelectorAll('[role="option"]')];
       assert.equal(items.length, options.length);
       for (const item of items) assertClasses(item, ['idsSelect-option', 'custom-option'], 'option');
@@ -134,7 +136,7 @@ test('inline read-only tags reuse the popup class for the full value list', asyn
 const fieldClassNames = { label: 'custom-label', input: 'custom-input', helperText: 'custom-helper', error: 'custom-error' };
 const pickerError = ['idsField-helper', 'idsField-error', 'idsDatePicker-error'];
 const fields = [
-  { name: 'TextArea', Component: TextArea, root: ['idsField-root', 'idsTextArea-root'], input: ['idsField-input', 'idsTextArea-input'] },
+  { name: 'TextArea', Component: TextArea, root: ['idsControl', 'idsField-root', 'idsTextArea-root'], input: ['idsField-input', 'idsTextArea-input'] },
   { name: 'NumberField', Component: NumberField, root: ['idsField-root', 'idsField-alignEnd'], input: ['idsField-input'] },
   { name: 'DatePicker', Component: DatePicker, root: ['idsField-root', 'idsDatePicker-root'], input: ['idsField-input'], errorBase: pickerError },
   { name: 'DateRangePicker', Component: DateRangePicker, root: ['idsField-root', 'idsDatePicker-root'], input: ['idsField-input'], inputs: 2, errorBase: pickerError },
@@ -190,13 +192,13 @@ for (const [name, Component] of [['Checkbox', Checkbox], ['Radio', Radio], ['Swi
 test('server markup applies the same classes before hydration', () => {
   const markup = renderToStaticMarkup(h(React.Fragment, null,
     h(TextField, { label: '이름', className: 'app-field', classNames: { input: 'custom-input' } }),
-    h(Select, { label: '팀', options, className: 'app-select', classNames: { trigger: 'custom-trigger', option: 'custom-option' } }),
+    h(Select, { label: '팀', options, className: 'app-select', classNames: { trigger: 'custom-trigger', popup: 'custom-popup' } }),
   ));
   assert.match(markup, /class="idsField-root app-field"/);
   assert.match(markup, /class="idsField-input custom-input"/);
   assert.match(markup, /class="idsSelect-field app-select"/);
   assert.match(markup, /class="idsSelect-trigger custom-trigger"/);
-  assert.match(markup, /class="idsSelect-option custom-option"/);
+  assert.match(markup, /class="idsSelect-popup custom-popup"/);
 });
 
 test('classNames accepts only the documented keys for each component', () => {

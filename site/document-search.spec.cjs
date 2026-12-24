@@ -1,138 +1,188 @@
 const {test,expect}=require('@playwright/test');
+const {openDocumentSearch}=require('./document-search.helper.cjs');
 
-test('numbered DataGrid examples open at the heading and retain a shareable address', {tag:'@mobile'}, async ({page,isMobile}) => {
+const noOverflow=page=>page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth);
+
+test('the sidebar has no search and the top bar opens it with a button, / and Ctrl+K',{tag:['@mobile','@theme']},async({page})=>{
+  await page.goto('/index.html#/components/card');
+  await expect(page.locator('#sidebar input')).toHaveCount(0);
+  const trigger=page.getByRole('button',{name:'문서 검색',exact:true});
+  await expect(trigger).toBeInViewport();
+  const dialog=page.getByRole('dialog',{name:'문서 검색',exact:true});
+  const input=dialog.getByRole('combobox',{name:'문서 검색',exact:true});
+  for(const open of [()=>trigger.click(),()=>page.keyboard.press('/'),()=>page.keyboard.press('Control+k')]){
+    await trigger.focus();
+    await open();
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue('');
+    // Without a query every document is listed under the menu's headings.
+    await expect(dialog.getByRole('group',{name:'Components / 입력',exact:true}).getByRole('option')).toHaveCount(12);
+    expect(await noOverflow(page)).toBe(true);
+    await input.fill('카드');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(page).toHaveURL(/#\/components\/card$/);
+  }
+});
+
+test('typing / in an input and a page example keep their own keys',async({page})=>{
+  await page.goto('/index.html#/components/command-palette');
+  const example=page.locator('#command-palette-search').getByRole('combobox');
+  await example.focus();
+  await page.keyboard.press('/');
+  await expect(example).toHaveValue('/');
+  const search=page.getByRole('dialog',{name:'문서 검색',exact:true});
+  await expect(search).toBeHidden();
+  await page.locator('#doc-title').focus();
+  await page.keyboard.press('Control+k');
+  await expect(page.getByRole('dialog',{name:'빠른 검색',exact:true})).toBeVisible();
+  await expect(search).toBeHidden();
+  await page.keyboard.press('/');
+  await expect(search).toBeHidden();
+});
+
+test('Charts is marked as in development in the menu and search results',{tag:['@mobile','@theme']},async({page,isMobile})=>{
+  await page.goto('/index.html#/components/card');
+  const {input,documents}=await openDocumentSearch(page);
+  await input.fill('차트');
+  await expect(documents.first()).toHaveAccessibleName('Charts 개발 중');
+  await input.press('Enter');
+  await expect(page).toHaveURL(/#\/components\/charts$/);
+  await expect(page.getByRole('heading',{name:'Charts',level:1})).toBeFocused();
+  if(isMobile)await page.getByRole('button',{name:'메뉴',exact:true}).click();
+  const entry=page.getByRole('treeitem',{name:'Charts 개발 중',exact:true});
+  await expect(entry).toHaveAttribute('href','#/components/charts');
+  await expect(entry).toHaveAttribute('aria-current','page');
+});
+
+test('numbered DataGrid examples open at the heading and retain a shareable address',{tag:'@mobile'},async({page})=>{
   await page.goto('/index.html#/overview');
-  const open = async (query, section, title, click = false) => {
-    if (isMobile) await page.getByRole('button',{name:'메뉴',exact:true}).click();
-    const search = page.getByRole('searchbox',{name:'문서 검색',exact:true});
-    await search.fill(query);
-    const address = '#/components/data-grid?section=doc-components-data-grid-section-' + section;
-    const result = page.locator(`#site-nav a.docs-search-section[href="${address}"]`);
-    await expect(result).toContainText(title);
-    if (click) await result.click();
-    else await search.press('Enter');
-    await expect(page).toHaveURL(url => url.hash === address);
-    const heading = page.locator('#doc-components-data-grid-section-' + section);
+  const open=async(query,section,title,click=false)=>{
+    const {dialog,input,sections}=await openDocumentSearch(page);
+    await input.fill(query);
+    const result=sections.filter({hasText:title}).filter({hasText:'DataGrid'}).first();
+    await expect(result).toBeVisible();
+    if(click)await result.click();
+    else await input.press('Enter');
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(url=>url.hash==='#/components/data-grid?section=doc-components-data-grid-section-'+section);
+    const heading=page.locator('#doc-components-data-grid-section-'+section);
     await expect(heading).toBeFocused();
     await expect(heading).toBeInViewport();
-    if (isMobile) await expect(page.locator('#sidebar')).toHaveAttribute('aria-hidden','true');
     return heading;
   };
-  await open('셀 편집', 6, '셀 편집과 값 바인딩', true);
-  const virtual = await open('가상 스크롤', 7, '가상 스크롤');
-  await open('반응형 열 너비', 9, '반응형 열 너비', true);
+  await open('셀 편집',6,'셀 편집과 값 바인딩',true);
+  const virtual=await open('가상 스크롤',7,'가상 스크롤',true);
+  await open('반응형 열 너비',9,'반응형 열 너비',true);
   await page.goBack();
   await expect(virtual).toBeFocused();
   await expect(virtual).toBeInViewport();
   await page.reload();
   await expect(virtual).toBeFocused();
   await expect(virtual).toBeInViewport();
-  await open('셀 편집과 값 바인딩', 6, '셀 편집과 값 바인딩');
+  await open('셀 편집과 값 바인딩',6,'셀 편집과 값 바인딩');
 });
 
-test('a first Enter waits for section results and does not navigate during IME composition',async({page})=>{
+test('section results appear once their index loads and IME composition does not navigate',async({page})=>{
   await page.goto('/index.html#/overview');
-  const search=page.getByRole('searchbox',{name:'문서 검색',exact:true});
-  await expect(search).toBeVisible();
+  await expect(page.getByRole('button',{name:'문서 검색',exact:true})).toBeVisible();
   let release;
   const ready=new Promise(resolve=>{release=resolve;});
   // Vite imports the index as JSON, while a production build loads a JS chunk.
   await page.route(/\/(?:[^/]+\.js|search-index\.json)(?:\?.*)?$/,async route=>{await ready;await route.continue();});
+  const {dialog,input,sections}=await openDocumentSearch(page);
   try {
-    await search.fill('selectedOptions');
-    await search.press('Enter');
-    await expect(page.locator('#docs-search-status')).toHaveText('섹션을 찾는 중입니다.');
+    await input.fill('selectedOptions');
+    await input.press('Enter');
+    await expect(dialog.getByRole('status')).toHaveText('섹션을 찾는 중입니다.');
   } finally { release(); }
+  await expect(sections).toHaveCount(1);
+  await input.dispatchEvent('keydown',{key:'Enter',isComposing:true});
+  await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(/#\/overview$/);
+  await input.press('Enter');
   await expect(page.locator('#select-props-title')).toBeFocused();
-  await search.fill('북마크');
-  await search.dispatchEvent('keydown',{key:'Enter',isComposing:true});
-  await expect(search).toBeFocused();
-  await expect(page).toHaveURL(/select\?section=select-props$/);
 });
 
-test('Korean group names and synonyms list matching links in the desktop and mobile menus',{tag:'@mobile'},async({page,isMobile})=>{
+test('Korean group names and synonyms find documents',{tag:'@mobile'},async({page})=>{
   await page.goto('/index.html#/overview');
-  const openMenu=async()=>{if(isMobile)await page.getByRole('button',{name:'메뉴',exact:true}).click();};
-  await openMenu();
-  const search=page.getByRole('searchbox',{name:'문서 검색',exact:true});
-  const status=page.locator('#docs-search-status');
-  const links=page.locator('#site-nav a.idsTree-item');
-  for(const [query,count] of [['폼',8],['패턴',21],['토큰',5]]){
-    await search.fill(query);
-    // Two-syllable words such as 토큰 can also list sections after the documents.
-    await expect(status).toHaveText(new RegExp(`^(${count}개 문서|문서 ${count}개 · 섹션 \\d+개)$`));
-    await expect(links).toHaveCount(count);
+  let {input,documents}=await openDocumentSearch(page);
+  for(const [query,count] of [['폼',9],['패턴',20],['토큰',5]]){
+    await input.fill(query);
+    await expect(documents).toHaveCount(count);
   }
-  await search.fill('타이포그래피');
-  await expect(links).toHaveText(['Typography', 'Typography components']);
-  await expect(links.last()).toHaveAttribute('href', '#/components/typography');
-  await search.fill('글꼴');
-  await expect(status).toHaveText('1개 문서');
-  await expect(links).toHaveText(['Typography']);
-  await search.press('Enter');
+  await input.fill('타이포그래피');
+  await expect(documents).toHaveText([/^Typography/,/^Heading · Text · Caption/]);
+  await input.fill('글꼴');
+  await expect(documents).toHaveText([/^Typography/]);
+  await input.press('Enter');
   await expect(page).toHaveURL(/#\/foundations\/typography$/);
   await expect(page.getByRole('heading',{level:1})).toBeFocused();
-  await openMenu();
-  await search.fill('다크');
-  await expect(links).toHaveText(['Colors']);
-  await links.first().click();
+  ({input,documents}=await openDocumentSearch(page));
+  await input.fill('다크');
+  await documents.first().click();
   await expect(page).toHaveURL(/#\/foundations\/colors$/);
-  await openMenu();
-  await search.fill('Time picker');
-  await search.press('Enter');
+  // Selecting the open document focuses its title again.
+  ({input,documents}=await openDocumentSearch(page));
+  await input.fill('Colors');
+  await input.press('Enter');
+  await expect(page.getByRole('heading',{level:1})).toBeFocused();
+  // The exact title comes before DateTimePicker, which also contains the words.
+  ({input,documents}=await openDocumentSearch(page));
+  await input.fill('Time picker');
+  await expect(documents.first()).toHaveText(/^TimePicker/);
+  await input.press('Enter');
   await expect(page).toHaveURL(/#\/components\/time-picker$/);
 });
 
 // #109: props, example headings and labels open the section that shows them.
-test('props, section titles and example labels open the matching section from the desktop and mobile menus',{tag:'@mobile'},async({page,isMobile})=>{
+test('props, section titles and example labels open the matching section',{tag:'@mobile'},async({page})=>{
   await page.goto('/index.html#/overview');
-  const openMenu=async()=>{if(isMobile)await page.getByRole('button',{name:'메뉴',exact:true}).click();};
-  const search=page.getByRole('searchbox',{name:'문서 검색',exact:true});
-  const status=page.locator('#docs-search-status');
-  const sections=page.locator('#site-nav a.docs-search-section');
   const sectionHeading=name=>page.locator('.route-view h2').filter({hasText:name});
   const expectOpened=async(url,name)=>{
     await expect(page).toHaveURL(url);
     await expect(sectionHeading(name)).toBeFocused();
     await expect(sectionHeading(name)).toBeInViewport();
-    if(isMobile)await expect(page.locator('#sidebar')).toHaveAttribute('aria-hidden','true');
   };
 
   // No document mentions the prop, so Enter opens the closest section.
-  await openMenu();
-  await search.fill('selectedOptions');
-  await expect(status).toHaveText('섹션 1개');
+  let {dialog,input,options,documents,sections}=await openDocumentSearch(page);
+  await input.fill('selectedOptions');
   await expect(sections).toHaveCount(1);
-  await expect(sections.first()).toHaveAccessibleName('Select · 속성 · Select / SearchSelect / MultiSelect · selectedOptions');
-  await search.press('Enter');
+  await expect(documents).toHaveCount(0);
+  await expect(sections.first()).toHaveAccessibleName('속성 · Select / SearchSelect / MultiSelect Select · selectedOptions');
+  await input.press('Enter');
   await expectOpened(/#\/components\/select\?section=select-props$/,'속성 · Select / SearchSelect / MultiSelect');
 
   // The same prop in several components: the document name tells the results apart.
-  await openMenu();
-  await search.fill('variant');
-  const variantResults=sections.filter({has:page.locator('code',{hasText:/^variant$/})});
-  await expect(variantResults.filter({hasText:'Buttons'})).toHaveCount(1);
-  await expect(variantResults.filter({hasText:'Text fields'})).toHaveCount(1);
-  const textFields=variantResults.filter({hasText:'Text fields'});
-  await expect(textFields.locator('.docs-search-section-title')).toHaveText('TextField / TextArea API');
-  await textFields.focus();
-  await page.keyboard.press('Enter');
+  ({input,sections}=await openDocumentSearch(page));
+  await input.fill('variant');
+  await expect(sections.filter({hasText:/Button · variant$/}).filter({hasText:/^Button API/})).toHaveCount(1);
+  const textFields=sections.filter({hasText:/TextField · TextArea · variant$/});
+  await expect(textFields).toHaveCount(1);
+  await expect(textFields).toContainText('TextField / TextArea API');
+  await textFields.click();
   await expectOpened(/#\/components\/text-fields\?section=text-fields-api$/,'TextField / TextArea API');
 
   // A section title leads props that only contain the word, such as fillHeight.
-  await openMenu();
-  await search.fill('Fill');
-  await expect(sections.first()).toHaveAccessibleName('Icons · Outline과 Fill');
+  ({input,sections}=await openDocumentSearch(page));
+  await input.fill('Fill');
+  await expect(sections.first()).toHaveAccessibleName('Outline과 Fill Icons');
   await sections.first().click();
   await expectOpened(/#\/foundations\/icons\?section=icon-fill-variants$/,'Outline과 Fill');
 
   // An example label reaches the bookmark examples, not icon lists.
-  await openMenu();
-  await search.fill('북마크');
-  await expect(sections).toHaveCount(3);
-  await expect(sections.nth(2)).toHaveAttribute('href', '#/components/icon-button?section=icon-button-bookmark-example');
-  await expect(sections.nth(1)).toHaveAccessibleName('IconButton · 툴팁과 선택 상태 · 북마크');
-  await sections.nth(1).click();
+  ({input,options,sections}=await openDocumentSearch(page));
+  await input.fill('북마크');
+  await expect(sections).toHaveCount(4);
+  await expect(sections.nth(2)).toHaveAccessibleName('툴팁과 선택 상태 IconButton · 북마크');
+  // Arrow keys move through the rows and wrap from the first to the last.
+  await expect(options.first()).toHaveAttribute('aria-selected','true');
+  await input.press('ArrowUp');
+  await expect(sections.nth(3)).toHaveAttribute('aria-selected','true');
+  await input.press('ArrowUp');
+  await input.press('Enter');
   await expectOpened(/#\/components\/icon-button\?section=icon-button-states$/,'툴팁과 선택 상태');
 
   // Back returns to the previous section, and a shared address opens the same section again.
@@ -143,17 +193,16 @@ test('props, section titles and example labels open the matching section from th
   await expectOpened(/#\/components\/select\?section=select-props$/,'속성 · Select / SearchSelect / MultiSelect');
 
   // Selecting the open section again keeps the address and focuses it.
-  await openMenu();
-  await search.fill('selectedOptions');
-  await expect(sections.first()).toHaveAttribute('aria-current','location');
+  ({input,sections}=await openDocumentSearch(page));
+  await input.fill('selectedOptions');
   await sections.first().click();
   await expectOpened(/#\/components\/select\?section=select-props$/,'속성 · Select / SearchSelect / MultiSelect');
 
-  // Results without a section keep the existing empty state.
-  await openMenu();
-  await search.fill('없는문서xyz');
-  await expect(status).toHaveText('검색 결과가 없습니다.');
+  ({dialog,input,sections}=await openDocumentSearch(page));
+  await input.fill('없는문서xyz');
+  await expect(dialog.getByRole('status')).toContainText('검색 결과가 없습니다.');
   await expect(sections).toHaveCount(0);
-  await expect(page.getByRole('button',{name:'전체 문서 보기'})).toBeVisible();
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth)).toBe(false);
+  await input.press('Enter');
+  await expect(dialog).toBeVisible();
+  expect(await noOverflow(page)).toBe(true);
 });

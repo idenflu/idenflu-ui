@@ -89,6 +89,31 @@ export function SliderDemos() {
         <ExampleSource id="doc-components-slider-section-4" code={usage} />
       </Section>
       <Section
+        id="slider-usage-guide"
+        numbered={false}
+        title="사용 기준"
+        description="정확한 수치보다 범위 안의 상대적인 위치가 중요할 때 Slider를 사용합니다."
+      >
+        <ul>
+          <li>
+            정확한 숫자를 입력하거나 범위가 넓으면 NumberField를 사용합니다.
+            Slider 옆에 현재 값을 함께 표시합니다.
+          </li>
+          <li>
+            몇 개의 고정된 값 중에서 고를 때는 Segmented나 Select를
+            사용합니다.
+          </li>
+          <li>
+            순서대로 읽는 안내 콘텐츠는 Slides로 표시합니다. 순서 없이 내용을
+            나눠 볼 때는 Tabs를 사용합니다.
+          </li>
+          <li>
+            단계 선택처럼 앱 상태와 위치를 맞출 때는 index와 onIndexChange를
+            함께 지정합니다.
+          </li>
+        </ul>
+      </Section>
+      <Section
         id="slider-label"
         title="필드 레이블"
         description="label을 지정하면 다른 입력 필드와 같은 레이블을 슬라이더에 연결합니다. hideLabel은 레이블을 화면에서만 숨깁니다."
@@ -178,31 +203,6 @@ export function SliderDemos() {
         />
       </Section>
       <SlidesControlledDemo />
-      <Section
-        id="slider-usage-guide"
-        numbered={false}
-        title="사용 기준"
-        description="정확한 수치보다 범위 안의 상대적인 위치가 중요할 때 Slider를 사용합니다."
-      >
-        <ul>
-          <li>
-            정확한 숫자를 입력하거나 범위가 넓으면 NumberField를 사용합니다.
-            Slider 옆에 현재 값을 함께 표시합니다.
-          </li>
-          <li>
-            몇 개의 고정된 값 중에서 고를 때는 Segmented나 Select를
-            사용합니다.
-          </li>
-          <li>
-            순서대로 읽는 안내 콘텐츠는 Slides로 표시합니다. 순서 없이 내용을
-            나눠 볼 때는 Tabs를 사용합니다.
-          </li>
-          <li>
-            단계 선택처럼 앱 상태와 위치를 맞출 때는 index와 onIndexChange를
-            함께 지정합니다.
-          </li>
-        </ul>
-      </Section>
       <APIReference />
       <KeyboardReference />
     </>

@@ -7,19 +7,27 @@
   min-width: 0;
   min-height: 0;
   max-width: 100%;
-  border: 1px solid var(--border);
+  /* The side borders keep their 1px while hidden, so showSideBorders never changes column widths. */
+  border: 1px solid transparent;
+  border-block-color: var(--border);
   border-radius: var(--control-radius);
   background: var(--surface-raised);
   color: var(--text);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
 
+  /* Forced colors would show the transparent sides; a system color hides them. */
+  @media (forced-colors: active) {
+    border-inline-color: Canvas;
+  }
+
   & > :is(.idsDataGrid-toolbar, .idsDataGrid-footer) {
     flex: none;
   }
 
   & .idsDataGrid-table {
-    min-width: 0;
+    /* The inline width is the sum of the columns. A wider grid leaves the rest to the filler below. */
+    min-width: 100%;
     table-layout: fixed;
     border-collapse: separate;
     border-spacing: 0;
@@ -32,6 +40,7 @@
       position: sticky;
       top: 0;
       z-index: 3;
+      box-sizing: border-box;
       height: var(--data-grid-header-height);
       padding-block: 0;
       background: var(--surface);
@@ -80,6 +89,35 @@
       background: transparent !important;
     }
 
+    /*
+     * Columns narrower than the grid keep their widths. One more cell, drawn only here, takes
+     * the space after them, so the header, the lines and the row states reach the end edge.
+     * The row paints its background under it. Assistive technology still reads the real columns.
+     */
+    & > :where(thead, tbody) > :where(tr:not(.idsDataGrid-virtualSpacer, :has(> .idsDataGrid-stateCell)))::after {
+      content: "";
+      display: table-cell;
+      padding: 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    & > thead > tr::after {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      background: var(--surface);
+      border-bottom-color: var(--border);
+    }
+
+    & > thead > .idsDataGrid-filterRow::after {
+      top: var(--data-grid-header-height);
+      z-index: 2;
+    }
+
+    & > tbody > tr:last-child::after {
+      border-bottom-color: var(--border);
+    }
+
     @media (max-width: 600px) {
       & tbody :is(.idsDataGrid-pinned, .idsDataGrid-selectCell) {
         position: static;
@@ -110,6 +148,20 @@
 
   & .idsDataGrid-pinned {
     border-inline-end: 1px solid var(--border-subtle);
+
+    /* Keeps its width, but the last column has no neighbor to separate from. */
+    &:last-child {
+      border-inline-end-color: transparent;
+
+      @media (forced-colors: active) {
+        border-inline-end-color: Canvas;
+      }
+    }
+  }
+
+  /* The border above already separates a pinned column, so the Table divider would double it. */
+  & .idsDataGrid-table tbody .idsDataGrid-pinned {
+    --_table-column-divider: 0 0 transparent;
   }
 
   & .idsDataGrid-selectColumn {
@@ -148,6 +200,10 @@
       z-index: 10;
     }
   }
+}
+
+.idsDataGrid-sideBorders {
+  border-inline-color: var(--border);
 }
 
 .idsDataGrid-default {
@@ -353,6 +409,24 @@
   }
 }
 
+/* Tells the actions on selected rows apart from the same icons for every row. */
+.idsDataGrid-selectionLabel {
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-caption);
+  white-space: nowrap;
+
+  @media (max-width: 600px) {
+    /* Two lines within the control height leave room for the other tools on one row. */
+    width: min-content;
+    line-height: calc(var(--control-height) / 2);
+    text-align: end;
+    white-space: normal;
+    word-break: keep-all;
+  }
+}
+
 .idsDataGrid-selectionSpace {
   display: none;
 
@@ -360,9 +434,11 @@
     /* Reserve only built-in controls; custom actions mount when selected. */
     display: flex;
     flex: none;
+    align-items: center;
     gap: var(--space-01);
+    visibility: hidden;
 
-    & > span {
+    & > span:not(.idsDataGrid-selectionLabel) {
       flex: none;
       width: var(--control-height);
       height: var(--control-height);
@@ -378,7 +454,7 @@
    */
   position: static;
 
-  /* The grid root already draws the border, so the Table frame and its ring layer stay off. */
+  /* The grid root draws the outer borders, so the Table frame and its ring layer stay off. */
   &::before,
   &::after {
     content: none;
@@ -397,8 +473,8 @@
   max-width: 100%;
   overflow: auto;
   border-block: 1px solid var(--border);
-  /* No Table frame inside the grid border: no outline, and shades and the selected row bar start at the edge. */
-  --_table-frame-width: 0px;
+  /* The border-block above lies outside the scrollport, so the shades fill its whole height. */
+  --_table-scroll-block-inset: 0px;
   /* Keep the shade off pinned cells, and the keyboard target beyond the shade. */
   --_table-scroll-start-inset: var(--_data-grid-pinned-width, 0px);
   --_table-scroll-layer: 5;
@@ -626,6 +702,14 @@
     box-sizing: border-box;
     min-width: 0;
   }
+
+  /* Takes focus from a search or filter whose text must not continue in the draft. The move
+     follows typing or a composition, which :focus-visible does not always match. */
+  &:focus {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: var(--control-radius);
+  }
 }
 
 :where([data-theme="dark"]) .idsDataGrid-editor {
@@ -645,12 +729,17 @@
   }
 }
 
-.idsDataGrid-editorError {
+.idsDataGrid-editorError,
+.idsDataGrid-editorNotice {
   flex-basis: 100%;
   margin: 0;
-  color: var(--text-danger);
+  color: var(--text);
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
+}
+
+.idsDataGrid-editorError {
+  color: var(--text-danger);
 }
 
 .idsDataGrid-state {
@@ -664,7 +753,6 @@
   gap: var(--space-03);
   min-height: 220px;
   height: 100%;
-  max-width: 100%;
   padding: var(--space-08);
   color: var(--text-secondary);
 
@@ -707,6 +795,11 @@
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
   font-variant-numeric: tabular-nums;
+}
+
+/* Hidden from sight only, and in place, so the footer keeps its height once rows arrive. */
+.idsDataGrid-statusAnnounced {
+  clip-path: inset(50%);
 }
 
 .idsDataGrid-customFooter {

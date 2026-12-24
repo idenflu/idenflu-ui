@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Icon, type FillIconName, type IconName, type IconProps, type IconVariant } from '../dist/index.js';
+import { fillIconNames, Icon, iconNames, type FillIconName, type IconName, type IconProps, type IconVariant } from '../dist/index.js';
 
 declare const bookmarked: boolean;
 declare const anyName: IconName;
@@ -83,3 +83,12 @@ const unknownVariant: IconProps = { name: 'bookmark', variant: 'solid' };
 // @ts-expect-error name is required.
 const missingName: IconProps = { variant: 'fill' };
 void unsupportedProps; void unknownVariant; void missingName;
+
+// The name lists feed Icon directly, and find narrows a stored string to a supported name.
+declare const stored: string;
+iconNames.map(name => <Icon key={name} name={name} />);
+fillIconNames.map(name => <Icon key={name} name={name} variant="fill" />);
+const restored: IconName = iconNames.find(name => name === stored) ?? 'folder';
+<Icon name={restored} />;
+// @ts-expect-error The shared lists are read-only.
+iconNames.push('search');

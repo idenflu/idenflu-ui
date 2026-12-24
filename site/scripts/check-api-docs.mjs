@@ -20,6 +20,7 @@ export const apiDocumentFiles = [
   'box/api-reference.tsx',
   'button-group/api-reference.tsx',
   'card/api-reference.tsx',
+  'charts/api-reference.tsx',
   'chips/api-reference.tsx',
   'code-block/api-reference.tsx',
   'command-palette/api-reference.tsx',
@@ -28,6 +29,7 @@ export const apiDocumentFiles = [
   'divider/api-reference.tsx',
   'drawer/api-reference.tsx',
   'dropdown-menu/api-reference.tsx',
+  'empty-state/api-reference.tsx',
   'file-upload/api-reference.tsx',
   'grid/api-reference.tsx',
   'list/api-reference.tsx',
@@ -54,7 +56,7 @@ export const apiDocumentFiles = [
 // ComponentProps includes the public ref as well as the exported Props interface.
 // Generic aliases keep T visible in the grid reference instead of replacing it with unknown.
 const contracts = {
-  Button: "Pick<ComponentProps<typeof UI.Button>, 'variant' | 'color' | 'size' | 'fullWidth' | 'iconOnly' | 'loading' | 'children' | 'type' | 'disabled' | 'aria-label' | 'onClick' | 'ref'>",
+  Button: "Pick<ComponentProps<typeof UI.Button>, 'variant' | 'color' | 'size' | 'fullWidth' | 'iconOnly' | 'loading' | 'children' | 'type' | 'disabled' | 'aria-pressed' | 'aria-label' | 'onClick' | 'ref'>",
   Select: 'ComponentProps<typeof UI.Select>',
   SearchSelect: 'ComponentProps<typeof UI.SearchSelect>',
   MultiSelect: 'ComponentProps<typeof UI.MultiSelect>',
@@ -84,6 +86,7 @@ const contracts = {
   Avatar: "Pick<ComponentProps<typeof UI.Avatar>, 'children' | 'role' | 'aria-label' | 'size' | 'shape' | 'color' | 'ref'>",
   Badge: "Pick<ComponentProps<typeof UI.Badge>, 'children' | 'count' | 'dot' | 'max' | 'offset' | 'size' | 'color' | 'variant' | 'ref'>",
   Box: "Pick<UI.BoxProps<keyof HTMLElementTagNameMap & keyof import('react').JSX.IntrinsicElements>, 'as'>",
+  ButtonLink: "Pick<ComponentProps<typeof UI.ButtonLink>, 'children' | 'href' | 'render' | 'variant' | 'color' | 'size' | 'fullWidth' | 'iconOnly' | 'target' | 'aria-label' | 'onClick' | 'ref'>",
   ButtonGroup: "Pick<ComponentProps<typeof UI.ButtonGroup>, 'children' | 'aria-label' | 'aria-labelledby' | 'ref' | 'size'>",
   Card: "Pick<ComponentProps<typeof UI.Card>, 'variant' | 'ref'>",
   CardTitle: "Pick<ComponentProps<typeof UI.CardTitle>, 'as' | 'ref'>",
@@ -91,30 +94,39 @@ const contracts = {
   // ComponentProps reads only the last (button) signature, so ref is declared for both elements. A union of
   // two React.Ref aliases prints as its expanded members, so the elements are joined inside one Ref.
   Chip: "Pick<UI.ChipProps, 'children' | 'onClick' | 'onClickCapture' | 'aria-pressed' | 'type' | 'variant' | 'closable' | 'closeLabel' | 'onClose' | 'disabled' | 'size' | 'color' | 'shape'> & import('react').RefAttributes<HTMLSpanElement | HTMLButtonElement>",
-  CodeBlock: "Pick<ComponentProps<typeof UI.CodeBlock>, 'code' | 'language' | 'filename' | 'highlight' | 'format' | 'indentSize' | 'copy' | 'wrap' | 'maxHeight' | 'aria-label' | 'className' | 'ref'>",
-  Dialog: "Pick<ComponentProps<typeof UI.Dialog>, 'open' | 'defaultOpen' | 'onOpenChange' | 'modal' | 'closeOnBackdrop' | 'initialFocusRef' | 'aria-labelledby' | 'aria-describedby' | 'size' | 'variant' | 'ref'>",
+  'BarChart<T>': "Pick<UI.BarChartProps<T>, 'label' | 'data' | 'categoryKey' | 'series' | 'colors' | 'orientation' | 'stacked' | 'bordered' | 'maxBarSize' | 'valueLabels' | 'legend' | 'legendAlign' | 'incompleteKeys' | 'formatCategory' | 'formatCategoryTick' | 'formatCategoryDetail' | 'formatValue' | 'formatTick' | 'height' | 'grid' | 'referenceLine' | 'tooltip' | 'value' | 'defaultValue' | 'onValueChange' | 'classNames'> & import('react').RefAttributes<HTMLDivElement>",
+  BarChartSeries: 'UI.BarChartSeries',
+  'LineChart<T>': "Pick<UI.LineChartProps<T>, 'label' | 'data' | 'categoryKey' | 'series' | 'colors' | 'domain' | 'curve' | 'area' | 'emphasizedKey' | 'markers' | 'legend' | 'legendAlign' | 'summary' | 'formatCategory' | 'formatCategoryTick' | 'formatCategoryDetail' | 'formatValue' | 'formatTick' | 'height' | 'grid' | 'referenceLine' | 'tooltip' | 'value' | 'defaultValue' | 'onValueChange' | 'classNames'> & import('react').RefAttributes<HTMLDivElement>",
+  LineChartSeries: 'UI.LineChartSeries',
+  Sparkline: "Pick<ComponentProps<typeof UI.Sparkline>, 'label' | 'data' | 'curve' | 'area' | 'color' | 'height' | 'endMarker' | 'formatValue' | 'ref'>",
+  ProportionBar: "Pick<ComponentProps<typeof UI.ProportionBar>, 'label' | 'items' | 'colors' | 'size' | 'markers' | 'legend' | 'legendAlign' | 'tooltip' | 'formatValue' | 'classNames' | 'ref'>",
+  ProportionBarItem: 'UI.ProportionBarItem',
+  ChartMarker: "Pick<ComponentProps<typeof UI.ChartMarker>, 'marker' | 'color' | 'ref'>",
+  CodeBlock: "Pick<ComponentProps<typeof UI.CodeBlock>, 'code' | 'language' | 'filename' | 'highlight' | 'format' | 'indentSize' | 'copy' | 'wrap' | 'maxHeight' | 'aria-label' | 'id' | 'onFocus' | 'onBlur' | 'className' | 'ref'>",
+  Dialog: "Pick<ComponentProps<typeof UI.Dialog>, 'open' | 'defaultOpen' | 'onOpenChange' | 'modal' | 'closeOnBackdrop' | 'initialFocusRef' | 'aria-labelledby' | 'aria-describedby' | 'size' | 'motion' | 'variant' | 'ref'>",
   DialogTitle: "Pick<ComponentProps<typeof UI.DialogTitle>, 'as' | 'id'>",
   Divider: "Pick<ComponentProps<typeof UI.Divider>, 'orientation' | 'label' | 'decorative' | 'variant' | 'align'>",
-  Drawer: "Pick<ComponentProps<typeof UI.Drawer>, 'open' | 'defaultOpen' | 'onOpenChange' | 'modal' | 'closeOnBackdrop' | 'initialFocusRef' | 'aria-labelledby' | 'aria-describedby' | 'side' | 'size' | 'variant' | 'ref'>",
+  Drawer: "Pick<ComponentProps<typeof UI.Drawer>, 'open' | 'defaultOpen' | 'onOpenChange' | 'modal' | 'closeOnBackdrop' | 'initialFocusRef' | 'aria-labelledby' | 'aria-describedby' | 'side' | 'size' | 'motion' | 'variant' | 'ref'>",
   DrawerTitle: "Pick<ComponentProps<typeof UI.DrawerTitle>, 'as' | 'id'>",
-  DropdownMenu: "Pick<ComponentProps<typeof UI.DropdownMenu>, 'trigger' | 'children' | 'label' | 'onSelect' | 'placement' | 'size' | 'open' | 'defaultOpen' | 'onOpenChange' | 'ref'>",
-  DropdownMenuItem: "Pick<ComponentProps<typeof UI.DropdownMenuItem>, 'value' | 'children' | 'disabled' | 'color' | 'icon' | 'ref'>",
-  FileUpload: "Pick<ComponentProps<typeof UI.FileUpload>, 'label' | 'triggerLabel' | 'hideLabel' | 'accept' | 'maxSizeBytes' | 'maxFiles' | 'maxTotalSizeBytes' | 'multiple' | 'append' | 'name' | 'form' | 'required' | 'disabled' | 'helperText' | 'error' | 'files' | 'invalidFileBehavior' | 'onFilesChange' | 'onInvalidFiles' | 'labelPosition' | 'className' | 'classNames' | 'ref'>",
+  DropdownMenu: "Pick<ComponentProps<typeof UI.DropdownMenu>, 'trigger' | 'children' | 'label' | 'onSelect' | 'placement' | 'size' | 'open' | 'defaultOpen' | 'onOpenChange' | 'id' | 'ref'>",
+  DropdownMenuItem: "Pick<ComponentProps<typeof UI.DropdownMenuItem>, 'value' | 'children' | 'disabled' | 'color' | 'icon' | 'id' | 'ref'>",
+  DropdownMenuLink: "Pick<ComponentProps<typeof UI.DropdownMenuLink>, 'children' | 'href' | 'render' | 'icon' | 'target' | 'onClick' | 'ref'>",
+  FileUpload: "Pick<ComponentProps<typeof UI.FileUpload>, 'label' | 'triggerLabel' | 'hideLabel' | 'accept' | 'maxSizeBytes' | 'maxFiles' | 'maxTotalSizeBytes' | 'multiple' | 'append' | 'name' | 'form' | 'required' | 'requiredMark' | 'disabled' | 'helperText' | 'error' | 'files' | 'invalidFileBehavior' | 'onFilesChange' | 'onInvalidFiles' | 'labelPosition' | 'className' | 'classNames' | 'ref'>",
   SelectableList: "Pick<ComponentProps<typeof UI.SelectableList>, 'aria-label' | 'aria-labelledby' | 'children' | 'maxHeight' | 'fillHeight' | 'ref'>",
   SelectableListItem: "Pick<ComponentProps<typeof UI.SelectableListItem>, 'aria-pressed' | 'onClick' | 'disabled' | 'type'>",
-  Popover: "Pick<ComponentProps<typeof UI.Popover>, 'trigger' | 'children' | 'label' | 'open' | 'defaultOpen' | 'onOpenChange' | 'placement' | 'ref'>",
+  Popover: "Pick<ComponentProps<typeof UI.Popover>, 'trigger' | 'children' | 'label' | 'open' | 'defaultOpen' | 'onOpenChange' | 'placement' | 'id' | 'ref'>",
   Progress: "Pick<ComponentProps<typeof UI.Progress>, 'value' | 'max' | 'aria-label' | 'aria-labelledby' | 'color' | 'thickness'>",
   CircleProgress: "Pick<ComponentProps<typeof UI.CircleProgress>, 'value' | 'max' | 'label' | 'color' | 'ref'>",
   SegmentedProgress: "Pick<ComponentProps<typeof UI.SegmentedProgress>, 'value' | 'total' | 'label' | 'ref' | 'color'>",
-  Segmented: "Pick<ComponentProps<typeof UI.Segmented>, 'options' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'name' | 'disabled' | 'size' | 'motion' | 'motionDuration' | 'className' | 'ref'>",
+  Segmented: "Pick<ComponentProps<typeof UI.Segmented>, 'options' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'id' | 'onFocus' | 'onBlur' | 'name' | 'disabled' | 'size' | 'motion' | 'motionDuration' | 'className' | 'ref'>",
   SegmentedOption: "Pick<UI.SegmentedOption, 'value' | 'label' | 'disabled'>",
   Checkbox: "Pick<ComponentProps<typeof UI.Checkbox>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref' | 'indeterminate' | 'size' | 'hideLabel' | 'className' | 'classNames'>",
   Radio: "Pick<ComponentProps<typeof UI.Radio>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref' | 'size' | 'hideLabel' | 'className' | 'classNames'>",
   Switch: "Pick<ComponentProps<typeof UI.Switch>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref' | 'size' | 'hideLabel' | 'className' | 'classNames'>",
-  CheckboxGroup: "Pick<ComponentProps<typeof UI.CheckboxGroup>, 'label' | 'children' | 'value' | 'defaultValue' | 'onValueChange' | 'name' | 'required' | 'disabled' | 'helperText' | 'error' | 'aria-invalid' | 'aria-describedby' | 'orientation' | 'size' | 'hideLabel' | 'className' | 'classNames' | 'ref'>",
-  RadioGroup: "Pick<ComponentProps<typeof UI.RadioGroup>, 'label' | 'children' | 'value' | 'defaultValue' | 'onValueChange' | 'name' | 'required' | 'disabled' | 'helperText' | 'error' | 'aria-invalid' | 'aria-describedby' | 'orientation' | 'size' | 'hideLabel' | 'className' | 'classNames' | 'ref'>",
+  CheckboxGroup: "Pick<ComponentProps<typeof UI.CheckboxGroup>, 'label' | 'children' | 'value' | 'defaultValue' | 'onValueChange' | 'id' | 'onFocus' | 'onBlur' | 'name' | 'required' | 'requiredMark' | 'disabled' | 'helperText' | 'error' | 'aria-invalid' | 'aria-describedby' | 'orientation' | 'size' | 'hideLabel' | 'labelPosition' | 'className' | 'classNames' | 'ref'>",
+  RadioGroup: "Pick<ComponentProps<typeof UI.RadioGroup>, 'label' | 'children' | 'value' | 'defaultValue' | 'onValueChange' | 'id' | 'onFocus' | 'onBlur' | 'name' | 'required' | 'requiredMark' | 'disabled' | 'helperText' | 'error' | 'aria-invalid' | 'aria-describedby' | 'orientation' | 'size' | 'hideLabel' | 'labelPosition' | 'className' | 'classNames' | 'ref'>",
   Slider: "Pick<ComponentProps<typeof UI.Slider>, 'label' | 'hideLabel' | 'value' | 'defaultValue' | 'min' | 'max' | 'step' | 'onValueChange' | 'name' | 'disabled' | 'aria-label' | 'aria-labelledby' | 'size' | 'ref' | 'className' | 'classNames'>",
-  Slides: "Pick<ComponentProps<typeof UI.Slides>, 'slides' | 'index' | 'defaultIndex' | 'onIndexChange' | 'label' | 'height' | 'className' | 'ref'>",
+  Slides: "Pick<ComponentProps<typeof UI.Slides>, 'slides' | 'index' | 'defaultIndex' | 'onIndexChange' | 'label' | 'height' | 'id' | 'onFocus' | 'onBlur' | 'className' | 'ref'>",
   SlideTitle: "Pick<ComponentProps<typeof UI.SlideTitle>, 'as' | 'size' | 'weight' | 'align' | 'ref'>",
   Skeleton: "Pick<ComponentProps<typeof UI.Skeleton>, 'shape' | 'width' | 'height' | 'animation' | 'ref'>",
   Spinner: "Pick<ComponentProps<typeof UI.Spinner>, 'label' | 'variant' | 'size' | 'color' | 'speed' | 'delay' | 'thickness' | 'track' | 'ref'>",
@@ -124,20 +136,21 @@ const contracts = {
   BarsSpinner: "Pick<ComponentProps<typeof UI.BarsSpinner>, 'label' | 'size' | 'color' | 'speed' | 'delay' | 'count' | 'barWidth' | 'gap' | 'radius' | 'ref'>",
   Stepper: "Pick<ComponentProps<typeof UI.Stepper>, 'steps' | 'currentStep' | 'ref'>",
   Grid: "Pick<ComponentProps<typeof UI.Grid>, 'container' | 'columns' | 'size' | 'rowSpan' | 'gap' | 'rowGap' | 'columnGap' | 'alignItems' | 'justifyItems' | 'alignSelf' | 'justifySelf' | 'ref'>",
-  Table: "Pick<ComponentProps<typeof UI.Table>, 'scrollLabel' | 'ref' | 'size' | 'interactive' | 'maxHeight' | 'fillHeight'>",
+  Table: "Pick<ComponentProps<typeof UI.Table>, 'scrollLabel' | 'ref' | 'size' | 'interactive' | 'showColumnDividers' | 'showSideBorders' | 'maxHeight' | 'fillHeight'>",
   TableContainer: "Pick<ComponentProps<typeof UI.TableContainer>, 'label'>",
   TableHeaderCell: "Pick<ComponentProps<typeof UI.TableHeaderCell>, 'scope'>",
   Pagination: "Pick<ComponentProps<typeof UI.Pagination>, 'page' | 'pageCount' | 'onPageChange' | 'previousLabel' | 'nextLabel' | 'pageLabel' | 'aria-label' | 'size' | 'ref'>",
-  Tabs: "Pick<ComponentProps<typeof UI.Tabs>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'onClose' | 'orientation' | 'size' | 'className' | 'ref'>",
+  Tabs: "Pick<ComponentProps<typeof UI.Tabs>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'onClose' | 'orientation' | 'size' | 'id' | 'onFocus' | 'onBlur' | 'className' | 'ref'>",
   TabOption: "Pick<UI.TabOption, 'value' | 'label' | 'content' | 'disabled' | 'closable' | 'closeLabel'>",
-  TextField: "Pick<ComponentProps<typeof UI.TextField>, 'label' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'required' | 'readOnly' | 'disabled' | 'helperText' | 'error' | 'ref' | 'type' | 'hideLabel' | 'clearable' | 'action' | 'prefix' | 'suffix' | 'prefixDecorative' | 'suffixDecorative' | 'variant' | 'className' | 'classNames' | 'alignment' | 'labelPosition' | 'size'>",
-  TextArea: "Pick<ComponentProps<typeof UI.TextArea>, 'label' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'required' | 'readOnly' | 'disabled' | 'helperText' | 'error' | 'ref' | 'rows' | 'maxLength' | 'variant' | 'alignment' | 'hideLabel' | 'className' | 'classNames'>",
+  TextField: "Pick<ComponentProps<typeof UI.TextField>, 'label' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'required' | 'requiredMark' | 'readOnly' | 'disabled' | 'helperText' | 'error' | 'ref' | 'type' | 'hideLabel' | 'clearable' | 'action' | 'prefix' | 'suffix' | 'prefixDecorative' | 'suffixDecorative' | 'variant' | 'className' | 'classNames' | 'alignment' | 'labelPosition' | 'size'>",
+  TextArea: "Pick<ComponentProps<typeof UI.TextArea>, 'label' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'required' | 'requiredMark' | 'readOnly' | 'disabled' | 'helperText' | 'error' | 'ref' | 'rows' | 'maxLength' | 'variant' | 'alignment' | 'hideLabel' | 'labelPosition' | 'className' | 'classNames' | 'size'>",
   Toast: "Pick<ComponentProps<typeof UI.Toast>, 'children' | 'severity' | 'action' | 'onClose' | 'closeLabel' | 'role' | 'variant' | 'icon' | 'ref'>",
   ToastProvider: 'ComponentProps<typeof UI.ToastProvider>',
   ToastController: 'UI.ToastController',
   ToastOptions: 'UI.ToastOptions',
-  Tooltip: "Pick<ComponentProps<typeof UI.Tooltip>, 'content' | 'children' | 'enterDelay' | 'leaveDelay' | 'placement' | 'open' | 'defaultOpen' | 'onOpenChange' | 'ref'>",
-  Tree: "Pick<ComponentProps<typeof UI.Tree>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'expanded' | 'defaultExpanded' | 'onExpandedChange' | 'variant' | 'name' | 'showSelectedBackground' | 'size' | 'className' | 'ref'>",
+  Tooltip: "Pick<ComponentProps<typeof UI.Tooltip>, 'content' | 'children' | 'enterDelay' | 'leaveDelay' | 'placement' | 'open' | 'defaultOpen' | 'onOpenChange' | 'id' | 'ref'>",
+  EmptyState: "Pick<ComponentProps<typeof UI.EmptyState>, 'title' | 'titleAs' | 'icon' | 'description' | 'actions' | 'size' | 'className' | 'ref'>",
+  Tree: "Pick<ComponentProps<typeof UI.Tree>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'expanded' | 'defaultExpanded' | 'onExpandedChange' | 'expandToCurrent' | 'variant' | 'name' | 'showSelectedBackground' | 'size' | 'id' | 'onFocus' | 'onBlur' | 'className' | 'ref'>",
   TreeNode: "Pick<UI.TreeNode, 'value' | 'label' | 'children' | 'href' | 'disabled'>",
   Heading: "Pick<ComponentProps<typeof UI.Heading>, 'as' | 'size' | 'color' | 'align' | 'truncate' | 'lineClamp' | 'tabularNums' | 'children' | 'ref'>",
   Text: "Pick<ComponentProps<typeof UI.Text>, 'as' | 'weight' | 'color' | 'align' | 'truncate' | 'lineClamp' | 'tabularNums' | 'children' | 'ref'>",
@@ -206,6 +219,12 @@ ${names.map((name, index) => `type Contract${index}${name.includes('<T>') ? '<T>
   const moduleImport = probe.statements.find(node => ts.isImportDeclaration(node) && node.moduleSpecifier.text === '@idenflu/idf-ui-react');
   const moduleSymbol = checker.getSymbolAtLocation(moduleImport.moduleSpecifier);
   const exportedNames = new Set(checker.getExportsOfModule(moduleSymbol).map(symbol => symbol.name));
+  // Sources that import react-dom load its augmentation of the react module, and the
+  // checker then prints ReactNode instead of React.ReactNode. Keep one spelling.
+  const reactImport = probe.statements.find(node => ts.isImportDeclaration(node) && node.moduleSpecifier.text === 'react');
+  const reactNames = checker.getExportsOfModule(checker.getSymbolAtLocation(reactImport.moduleSpecifier))
+    .map(symbol => symbol.name).filter(name => /^\w+$/.test(name) && !exportedNames.has(name));
+  const bareReactNames = new RegExp(`(?<![\\w.$'"-])(?:${reactNames.join('|')})(?![\\w$?:'"-])`, 'g');
   const format = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope;
   const privateAliases = new Map();
   const privateNames = new Set();
@@ -215,11 +234,11 @@ ${names.map((name, index) => `type Contract${index}${name.includes('<T>') ? '<T>
       if ((ts.isInterfaceDeclaration(declaration) || ts.isTypeAliasDeclaration(declaration)) && !exportedNames.has(declaration.name.text)) privateNames.add(declaration.name.text);
       if (!ts.isTypeAliasDeclaration(declaration) || exportedNames.has(declaration.name.text)) continue;
       const type = checker.getTypeFromTypeNode(declaration.type);
-      privateAliases.set(declaration.name.text, checker.typeToString(type, probe, format | ts.TypeFormatFlags.InTypeAlias));
+      privateAliases.set(declaration.name.text, checker.typeToString(type, probe, format | ts.TypeFormatFlags.InTypeAlias).replace(bareReactNames, 'React.$&'));
     }
   }
   function render(type) {
-    let text = checker.typeToString(type, probe, format).replace(/\bUI\./g, '');
+    let text = checker.typeToString(type, probe, format).replace(/\bUI\./g, '').replace(bareReactNames, 'React.$&');
     // Bundlers rename private aliases (for example Size$1). Expand these so that
     // documentation exposes usable types rather than internal declaration names.
     for (let pass = 0; pass < privateAliases.size; pass++) {
@@ -234,10 +253,11 @@ ${names.map((name, index) => `type Contract${index}${name.includes('<T>') ? '<T>
   }
   const internalNames = new RegExp(`(?<![\\w.$-])(?:${[...privateNames].map(name => name.replace(/[$]/g, '\\$&')).join('|') || '(?!)'})(?![\\w$])`, 'g');
   const leaks = [];
-  // Read the comment from the declaration the user's IDE shows. A prop is the package's
-  // when any declaration lives outside node_modules; otherwise React declared it.
+  // A prop is the package's when any declaration lives outside node_modules; otherwise React declared it.
+  const isOwn = symbol => Boolean(symbol.declarations?.some(declaration => !declaration.getSourceFile().fileName.includes('/node_modules/')));
+  // Read the comment from the declaration the user's IDE shows.
   function documentation(contract, symbol) {
-    if (!symbol.declarations?.some(declaration => !declaration.getSourceFile().fileName.includes('/node_modules/'))) return {source: 'inherited'};
+    if (!isOwn(symbol)) return {source: 'inherited'};
     const text = parts => ts.displayPartsToString(parts ?? []).trim();
     const tags = symbol.getJsDocTags(checker);
     const description = normalizeDocText(text(symbol.getDocumentationComment(checker)));
@@ -259,7 +279,8 @@ ${names.map((name, index) => `type Contract${index}${name.includes('<T>') ? '<T>
     source: '@idenflu/idf-ui-react public declarations',
     contracts: Object.fromEntries(aliases.map((alias, index) => [names[index], Object.fromEntries(
       checker.getPropertiesOfType(checker.getTypeAtLocation(alias))
-        .filter(symbol => symbol.name !== 'key')
+        // React's key is not a prop, but a chart series has a key of its own.
+        .filter(symbol => symbol.name !== 'key' || isOwn(symbol))
         .sort((left, right) => left.name.localeCompare(right.name, 'en'))
         .map(symbol => [symbol.name, {
           type: render(checker.getTypeOfSymbolAtLocation(symbol, alias)),

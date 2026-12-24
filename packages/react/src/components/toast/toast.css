@@ -117,6 +117,26 @@
   }
 }
 
+/* The region leaves this element while a modal is open, so it has no box of its own. */
+.idsToastRegion-home {
+  display: contents;
+}
+
+/*
+ * In a modal the region is a manual popover. Undo the browser's popover box
+ * without specificity, so every rule that places the region at home still wins.
+ */
+:where(.idsToastRegion-root[popover]) {
+  inset: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
 /* Severity */
 /* --toast-on-<severity> overrides the fill text when an app customizes the status color. */
 

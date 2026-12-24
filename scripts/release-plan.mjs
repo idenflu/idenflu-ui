@@ -4,6 +4,7 @@ import { checkReleaseChangelog } from './check-release-changelog.mjs';
 
 export const packagePath = 'packages/react';
 export const packageName = '@idenflu/idf-ui-react';
+export const packageUrl = 'https://github.com/orgs/idenflu/packages/npm/package/idf-ui-react';
 // The last version before the rename, published as @idenflu/mono-react from idenflu/idenflu-design-system-studio.
 // The first release here continues from it while the new name has nothing in the registry yet.
 export const baseline = { version: '0.16.1', source: '5805713f737394dd259881d8b42775cd84e4e506' };

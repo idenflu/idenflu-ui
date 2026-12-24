@@ -4,8 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 import ts from 'typescript';
 
-// Every field takes a React node as error. Fields that report the error to
-// native validation read its text, or fall back to a generic message.
+// Every field takes a React node as error. The message never reaches native
+// validation, so the app decides whether its own error blocks submitting.
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/', pretendToBeVisual: true });
 for (const name of ['window', 'document', 'navigator', 'HTMLElement', 'HTMLInputElement', 'HTMLButtonElement', 'Node', 'Event', 'MouseEvent', 'KeyboardEvent']) {
   Object.defineProperty(globalThis, name, { configurable: true, value: dom.window[name] });
@@ -64,14 +64,17 @@ for (const [name, Component, props, validates] of fields) {
       for (const control of controls) {
         assert.equal(control.getAttribute('aria-invalid'), 'true', 'the control is invalid');
         assert.ok(control.getAttribute('aria-describedby').split(' ').includes(error.id), 'the error describes the control');
-        if (validates) assert.equal(control.validationMessage, '날짜를 다시 확인하세요.', 'native validation reads the error text');
+        if (validates) assert.equal(control.validationMessage, '', 'native validation ignores the error');
       }
 
       if (validates) {
-        await f.render(h(Component, { ...props, label: name, error: '형식을 확인하세요.' }));
-        for (const control of controlsOf(f.node)) assert.equal(control.validationMessage, '형식을 확인하세요.', 'a string error is used as is');
-        await f.render(h(Component, { ...props, label: name, error: h(Icon, { name: 'warning' }) }));
-        for (const control of controlsOf(f.node)) assert.equal(control.validationMessage, '입력값을 확인해주세요.', 'an error without text falls back');
+        for (const other of ['형식을 확인하세요.', h(Icon, { name: 'warning' })]) {
+          await f.render(h(Component, { ...props, label: name, error: other }));
+          for (const control of controlsOf(f.node)) {
+            assert.equal(control.getAttribute('aria-invalid'), 'true');
+            assert.equal(control.validationMessage, '', 'text and icon errors stay out of native validation');
+          }
+        }
       }
 
       for (const empty of [undefined, null, false, '']) {

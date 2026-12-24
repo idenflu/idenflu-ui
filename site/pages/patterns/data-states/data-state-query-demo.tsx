@@ -32,7 +32,7 @@ export function DataStateQueryExample() {
   return <div style={{ display: 'grid', gap: 16, maxWidth: 480 }}>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
       {['디자인', '개발', '운영'].map(team => (
-        <Button key={team} size="sm" variant={query === team ? 'default' : 'outline'}
+        <Button key={team} size="sm" variant="outline" color="secondary"
           aria-pressed={query === team} onClick={() => setQuery(team)}>{team}</Button>
       ))}
     </div>
@@ -65,7 +65,8 @@ export function DataStateQueryDemo() {
             <Button
               key={team}
               size="sm"
-              variant={query === team ? "default" : "outline"}
+              variant="outline"
+              color="secondary"
               aria-pressed={query === team}
               onClick={() => setQuery(team)}
             >

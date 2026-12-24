@@ -56,3 +56,16 @@ export function BookingPattern() {
     <FormResult values={form.values}>{form.result}</FormResult><p className="site-caption">입력 확인용 예시이며 일정이 실제로 예약되지는 않습니다.</p>
   </form></Section>;
 }
+
+// Kept out of BookingPattern so the copied example has no documentation links.
+export function BookingPage() {
+  return <>
+    <BookingPattern />
+    <Section id="booking-components" numbered={false} title="사용한 컴포넌트">
+      <ul>
+        <li><a className="foundation-token-link" href="#/components/date-picker">DatePicker</a> · 마감된 날짜를 고를 수 없게 합니다.</li>
+        <li><a className="foundation-token-link" href="#/components/select">Select</a> · 정해진 시작 시간과 미팅 길이 중에서 고릅니다.</li>
+      </ul>
+    </Section>
+  </>;
+}

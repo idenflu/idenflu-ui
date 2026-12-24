@@ -22,6 +22,7 @@ export type DrawerPlaygroundValues = {
   side: DrawerSide;
   size: DrawerSize;
   closeOnBackdrop: boolean;
+  motion: boolean;
 };
 
 // Unlike Dialog, Drawer closes on a backdrop click unless closeOnBackdrop is false.
@@ -29,12 +30,14 @@ export const drawerPlaygroundDefaults: DrawerPlaygroundValues = {
   side: "right",
   size: "md",
   closeOnBackdrop: true,
+  motion: true,
 };
 
 export const drawerPlaygroundControls: readonly PlaygroundControl<DrawerPlaygroundValues>[] = [
   { name: "side", options: [{ value: "right" }, { value: "left" }, { value: "top" }, { value: "bottom" }] },
   { name: "size", options: [...sizes, "full"].map((value) => ({ value })) },
   { name: "closeOnBackdrop" },
+  { name: "motion" },
 ];
 
 /** Props that differ from the defaults, in the order the copied code writes them. */
@@ -43,6 +46,7 @@ export function drawerPlaygroundProps(values: DrawerPlaygroundValues) {
     side: values.side === drawerPlaygroundDefaults.side ? undefined : values.side,
     size: values.size === drawerPlaygroundDefaults.size ? undefined : values.size,
     closeOnBackdrop: values.closeOnBackdrop ? undefined : false,
+    motion: values.motion ? undefined : false,
   };
 }
 

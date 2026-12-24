@@ -1,13 +1,13 @@
 import { Section } from "../../../components/Section";
 import { MultiSelectTagReference } from "../../../convenience-api-reference";
 import { publicAPINote } from "../../../public-api";
-import { type Row, ReferenceTable } from "../field-api-table";
+import { type Row, focusProps, labelPositionProps, ReferenceTable } from "../field-api-table";
+import { fieldStyleRows } from "../field-styles";
 
 const sharedStyles:readonly Row[]=[
   ['size / className / classNames','지원 속성','md / undefined / undefined','크기는 size로 지정합니다. className은 라벨·선택 영역·문구를 감싼 바깥 요소에, classNames는 키별 내부 요소에 기본 클래스와 함께 추가합니다.'],
   ['--control-base-height / --icon-size','공유 크기 토큰','36px / 16px','md 높이와 아이콘 크기입니다. sm·lg는 md에서 4px씩 줄이거나 늘립니다. className이나 상위 영역에 지정하세요.'],
-  ['--field-bg / --field-fill-bg / --field-text','필드 공개 토큰','--surface-raised / --surface / --text','입력 영역의 기본 배경, fill 배경, 값 글자색입니다. fill은 포커스할 때 --field-bg로 바뀝니다. 옵션 목록은 --surface-raised를 유지합니다.'],
-  ['--field-border / --field-border-hover','필드 공개 토큰','바깥 배경과 3:1 이상인 회색','기본·호버 테두리입니다. 라이트는 기본 Neutral 450, 호버 Neutral 600이고 DataGrid 필터 행의 기본은 Neutral 500입니다. 다크는 기본 Neutral 550, 호버 Neutral 400입니다. fill은 기본 테두리가 투명하고 호버에서 --field-border-hover를 표시합니다.'],
+  ...fieldStyleRows,
   ['--control-radius / --focus','공통 컨트롤 토큰','0 / 테마별 Blue','입력·팝업의 모서리와 키보드 포커스 링입니다. Button·TextField와 같은 변수입니다. 오류 상태의 링은 --border-danger, 비활성은 --surface-disabled·--border-disabled를 유지합니다.'],
 ];
 
@@ -16,14 +16,18 @@ export function SelectAPIReference() {return <>
     <p className="site-caption">{publicAPINote}</p>
     <ReferenceTable label="Select 공통 속성" contracts={['Select','SearchSelect','MultiSelect']} rows={[
       ['label / hideLabel','필수 / false','label은 숨겨도 접근 가능한 이름으로 유지합니다. hideLabel은 화면의 라벨과 라벨 여백을 제거합니다.'],
-      ['options','필수','고유하고 안정적인 value를 가진 옵션 목록입니다. 옵션의 세부 구조는 다음 표를 확인하세요.'],
+      ...labelPositionProps,
+      ['options','필수','고유하고 안정적인 value를 가진 옵션 목록입니다. 목록을 열었을 때만 옵션을 렌더링하므로 테스트에서는 목록을 연 뒤 옵션을 찾습니다. 옵션의 세부 구조는 다음 표를 확인하세요.'],
       ['renderOption','undefined','목록의 아이콘, 이름과 설명을 바꿉니다. 첫 인자는 옵션, 두 번째 인자는 선택 여부(selected), 현재 탐색 위치(active), 비활성 여부(disabled)입니다. 체크 표시와 조작은 그대로입니다. 반환한 내용이 항목의 접근 가능한 이름이 되므로 label과 필요한 설명을 포함하세요.'],
       ['renderValue','undefined','선택된 옵션 하나마다 표시할 내용을 반환합니다. SearchSelect는 목록을 닫았을 때, MultiSelect는 각 선택값이나 태그에 적용합니다. 빈 값은 placeholder를, 서버에서 아직 받지 못한 값은 원래 value를 표시합니다. 두 함수 모두 null 또는 undefined를 반환하면 기본 표시를 사용합니다.'],
       ['value / defaultValue',"'' / []",'단일 선택은 문자열, 복수 선택은 배열입니다. value는 부모가 제어하고 defaultValue는 비제어 상태의 초기값입니다. 두 방식을 섞지 마세요.'],
       ['onValueChange','undefined','선택·해제·선택 지우기·전체 지우기·검색 결과 일괄 선택 후의 문자열 또는 전체 문자열 배열을 한 번 전달합니다. 검색어 입력·지우기, 한글 조합 중 Enter, 서버 검색의 대기·실패·다시 시도로는 호출하지 않습니다.'],
+      ['id','자동 생성','트리거 버튼이나 SearchSelect 검색 입력의 id입니다. 라벨·도움말·오류·옵션 목록의 id도 이 값으로 만듭니다. data-*도 같은 요소에 전달합니다.'],
+      ...focusProps,
       ['name','undefined','단일 선택은 하나의 값, 복수 선택은 같은 name의 반복 값으로 제출합니다. 선택하지 않은 복수 값은 제출 항목이 없습니다. searchMode="server"에서는 현재 결과에 없는 선택값도 제출합니다. 비활성 선택값은 화면에 남아도 제출하지 않으며, 판단 기준은 아래 ‘비활성 선택값’ 행을 확인하세요.'],
       ['placeholder',"LocaleProvider의 select.placeholder · '선택하세요'",'선택값이 없을 때 표시합니다. label을 대신하지 않습니다.'],
       ['disabled / readOnly / required','false','readOnly는 포커스와 값 제출을 유지하면서 선택 변경을 막습니다. disabled 값은 제출되지 않습니다. required는 라벨에 필수 표시를 추가하며 수정 가능한 필드에서 비활성이 아닌 선택이 하나 이상 있어야 통과합니다. 비활성 선택값만 남은 필드는 제출할 때 필수 오류와 비활성 안내를 함께 표시합니다.'],
+      ['requiredMark','LocaleProvider의 requiredMark, 없으면 field.required 문구','required일 때 라벨 옆에 표시할 내용입니다. LocaleProvider의 requiredMark보다 우선합니다. false·null은 표시와 여백을 없애고 undefined는 공통 설정을 따릅니다. 필수 검증과 접근 가능한 이름은 바뀌지 않습니다.'],
       ['helperText / error','undefined','필드 아래에 도움말과 외부 오류를 표시하고 실제 조작 컨트롤의 설명으로 연결합니다. error는 React 노드를 받으며 undefined·null·false·빈 문자열은 오류가 없는 것으로 봅니다. 문구 없이 오류 상태만 표시하려면 aria-invalid를 사용하세요. 문구는 외부 error, 제출 시 필수 오류(비활성 선택값이 있으면 비활성 안내를 덧붙임), 비활성 선택값 안내 순서로 하나만 표시하며 같은 오류 문구를 중복 표시하지 않습니다.'],
       ['ref','undefined','Select·MultiSelect는 실제 트리거 button, SearchSelect는 검색 input을 가리킵니다. 태그형 MultiSelect도 트리거 button입니다. ref.current?.focus()로 첫 오류나 원하는 필드로 이동합니다.'],
       ['size','기본 크기(md)','트리거와 옵션 목록의 높이·여백을 같은 크기 토큰으로 적용합니다.'],
@@ -79,6 +83,7 @@ export function SelectAPIReference() {return <>
     ['↑ / ↓','트리거·검색창','열기·이동','목록을 열거나 비활성 항목을 건너뛰며 활성 옵션을 이동합니다.'],
     ['Home / End','열린 트리거','처음·마지막','처음 또는 마지막 유효 옵션으로 이동합니다. 검색창에서는 텍스트 커서의 기본 동작을 유지합니다.'],
     ['한글 조합 중 Enter·방향키','검색창','입력기 우선','조합 중인 키는 입력기가 처리하므로 옵션을 확정하거나 활성 항목을 옮기지 않으며 검색어와 목록을 유지합니다. 다시 시도도 실행하지 않습니다. 조합을 마친 뒤 따로 누른 Enter·방향키부터 목록을 조작합니다.'],
+    ['한글 조합 중 낱글자','검색창','이전 결과 유지','ㄱ처럼 아직 음절이 되지 않은 글자를 조합하는 동안에는 직전 결과와 활성 항목을 유지하고, 기처럼 음절이 되면 바로 결과를 좁힙니다. 낱글자인 채 조합을 마치면 적힌 그대로 검색합니다. 초성 검색은 지원하지 않습니다. 서버 검색의 onQueryChange에는 조합 중인 글자도 그때그때 전달합니다.'],
     ['Enter · 검색 실패','검색창','다시 시도','searchStatus가 error이고 onRetry가 있으면 같은 검색어로 다시 요청합니다. 검색 중에는 Enter로 확정할 옵션이 없고 폼도 제출하지 않습니다. 새 결과가 도착하면 첫 번째 선택 가능 결과가 활성 옵션이 됩니다.'],
     ['Escape / Tab','옵션 목록','취소·이동','Escape는 목록을 닫고 트리거(SearchSelect는 검색창)로 포커스를 복원하며 목록을 다시 열지 않습니다. Tab은 목록을 닫고 다음 컨트롤로 이동합니다. showSelectAll이면 팝업 검색창의 Tab이 검색어 지우기·검색 결과 일괄 버튼으로, 검색 실패 중이면 다시 시도 버튼까지 이동하고, 마지막 버튼에서 Tab을 누르면 목록을 닫습니다. Shift+Tab은 검색창으로 돌아갑니다.'],
     ['Enter / Space · 버튼','지우기·일괄·다시 시도 버튼','실행','선택 지우기·모두 지우기를 실행한 버튼이 사라지거나 비활성화되면 트리거(SearchSelect는 검색창)로 포커스를 옮기며 목록은 열지 않습니다. 다른 요소로 이미 이동했거나 부모가 값을 바꾼 경우에는 포커스를 옮기지 않습니다. 검색 결과 일괄 버튼은 실행 뒤에도 포커스와 목록을 유지합니다. 다시 시도 버튼은 실행하면 검색어를 유지한 채 검색창으로 포커스를 돌려줍니다.'],

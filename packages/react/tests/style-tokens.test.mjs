@@ -38,6 +38,9 @@ const publicTokens = [
   '--badge-bg', '--badge-text', '--badge-fill-bg',
   '--chip-background', '--chip-border', '--chip-border-hover', '--chip-text', '--chip-pressed-background',
   '--chip-padding-inline', '--chip-font-size', '--dialog-shadow',
+  '--chart-surface', '--chart-grid', '--chart-baseline', '--chart-selection', '--chart-reference', '--chart-area', '--chart-line-width',
+  '--chart-series-1', '--chart-series-2', '--chart-series-3', '--chart-series-4',
+  '--chart-bar-emphasis', '--chart-bar-muted', '--chart-bar-border', '--chart-bar-radius',
 ];
 const removed = ['--radius-control', '--focus-on-light', '--field-background', '--border-control', '--border-control-hover',
   '--disabled-text', '--control-px', '--field-group-background', '--field-group-radius', '--field-group-focus'];
@@ -132,7 +135,7 @@ test('popups, toasts and dialogs stack and cast shadows from the scales', () => 
   const layers = {
     '.idsPopover-content': ['z-index: var(--z-popover)', 'box-shadow: var(--shadow-popup)'],
     '.idsDropdownMenu-popup': ['z-index: var(--z-dropdown)', 'box-shadow: var(--shadow-popup)'],
-    '.idsSelect-popup': ['z-index: var(--z-dropdown)'],
+    '.idsSelect-popup': ['z-index: var(--z-dropdown)', 'box-shadow: var(--shadow-popup)'],
     '.idsDatePicker-popup': ['z-index: var(--z-dropdown)', 'box-shadow: var(--shadow-popup)'],
     '.idsTooltip-content': ['z-index: var(--z-tooltip)'],
     '.idsToast-root': ['z-index: var(--z-toast)', 'box-shadow: var(--shadow-toast)'],

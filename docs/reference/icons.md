@@ -16,7 +16,46 @@ import '@idenflu/idf-ui-react/styles.css';
 
 기존 이름과 `-fill` 이름의 Filled 아이콘은 최종 목록에서 제거되었습니다. 예를 들어 `add`, `close`, `person`, `microsoft-excel`은 각각 `plus`, `x`, `user`, `excel`로 변경합니다. 선택·강조 상태의 채운 형태는 아래 [Outline과 Fill](#outline과-fill)의 `variant`를 사용합니다.
 
-아이콘 원본을 수정한 후 패키지 디렉터리에서 `npm run generate:icons`를 실행하고 `npm run check:icons`로 생성 결과를 확인합니다. 생성된 컴포넌트와 마스크 CSS, 이름 타입은 직접 수정하지 않습니다. 형태 기준은 [아이콘 디자인 원칙](icon-design-principles.md)을 참고합니다.
+아이콘 원본을 수정한 후 패키지 디렉터리에서 `npm run generate:icons`를 실행하고 `npm run check:icons`로 생성 결과를 확인합니다. 생성된 컴포넌트와 마스크 CSS, 이름 타입과 배열은 직접 수정하지 않습니다. 형태 기준은 [아이콘 디자인 원칙](icon-design-principles.md)을 참고합니다.
+
+## 아이콘 목록 사용
+
+아이콘 선택 화면처럼 앱에서 전체 목록이 필요하면 `iconNames`를, Fill을 지원하는 이름만 필요하면 `fillIconNames`를 가져옵니다. 두 배열은 영문 이름순이며 값을 `Icon`의 `name`에 그대로 전달할 수 있습니다.
+
+```tsx
+import { useState } from 'react';
+import { Icon, IconButton, TextField, iconNames, type IconName } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
+
+export function IconPicker({ savedIcon }: { savedIcon?: string }) {
+  const [query, setQuery] = useState('');
+  // 저장한 이름이 목록에 없으면 기본 아이콘을 사용합니다.
+  const [selected, setSelected] = useState<IconName>(
+    () => iconNames.find(name => name === savedIcon) ?? 'folder',
+  );
+  const visible = iconNames.filter(name => name.includes(query.trim().toLowerCase()));
+
+  return <>
+    <TextField type="search" label="아이콘 검색" placeholder="영문 이름"
+      value={query} onChange={event => setQuery(event.target.value)} />
+    <div role="group" aria-label="아이콘 선택" style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+      {visible.map(name => (
+        <IconButton key={name} label={name} aria-pressed={selected === name}
+          onClick={() => setSelected(name)}>
+          <Icon name={name} />
+        </IconButton>
+      ))}
+    </div>
+    <p role="status">{visible.length ? `선택한 아이콘: ${selected}` : '검색 결과가 없습니다.'}</p>
+  </>;
+}
+```
+
+- 서버나 저장소에서 받은 문자열은 `iconNames.find(name => name === value)`로 확인합니다. 지원하는 이름이면 `IconName`, 아니면 `undefined`를 반환합니다.
+- 배열은 읽기 전용입니다. 순서를 바꾸려면 `[...iconNames]`로 복사합니다.
+- 한글 이름, 분류와 검색어는 제공하지 않습니다. 필요하면 앱에서 이름별 문구를 정합니다.
+- 메뉴처럼 사용할 아이콘이 정해져 있으면 전체 목록 대신 필요한 이름만 `IconName[]`으로 둡니다.
+- Next.js App Router에서는 `'use client'`를 선언한 파일에서 배열을 사용합니다. 패키지 기본 경로가 클라이언트 경계이므로 서버 컴포넌트에서는 배열 값을 읽을 수 없습니다.
 
 ## Outline과 Fill
 
@@ -64,7 +103,7 @@ Fill 도형은 다음 22종에서 제공하며 공개 타입 `FillIconName`과 �
 - `IconProps`는 기존처럼 확장할 수 있는 interface입니다. `IconProps<'search'>`처럼 이름을 지정하면 그 이름에서 허용하는 `variant`만 받습니다.
 - Fill은 name 기반 `Icon`에서 제공합니다. `@idenflu/idf-ui-react/icons`의 개별 컴포넌트는 Outline만 제공합니다.
 
-Fill 도형의 원본은 `assets/icons/icons-fill.svg`입니다. 심볼 `id`는 Outline 이름과 같아야 하며, 생성기는 Outline에 없는 이름이나 허용하지 않는 요소·속성을 거부합니다. 생성 결과는 `FillIconName` 타입과 `.idsIcon-fill.icon-<이름>` 마스크 CSS입니다. Foundations 아이콘 목록의 형태 선택과 ‘Outline과 Fill 22종’ 섹션에서 16px·24px, 라이트·다크 테마의 두 형태를 비교할 수 있습니다.
+Fill 도형의 원본은 `assets/icons/icons-fill.svg`입니다. 심볼 `id`는 Outline 이름과 같아야 하며, 생성기는 Outline에 없는 이름이나 허용하지 않는 요소·속성을 거부합니다. 생성 결과는 `FillIconName` 타입, `fillIconNames` 배열과 `.idsIcon-fill.icon-<이름>` 마스크 CSS입니다. Foundations 아이콘 목록의 형태 선택과 ‘Outline과 Fill 22종’ 섹션에서 16px·24px, 라이트·다크 테마의 두 형태를 비교할 수 있습니다.
 
 알림 상태에는 기존 `bell` 외에 `bell-dot`, `bell-check`를 사용할 수 있습니다.
 

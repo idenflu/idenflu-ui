@@ -416,6 +416,10 @@ caption.sr-only {
 .detail-list dt {
   color: var(--text-secondary);
 }
+/* 긴 속성 이름도 좁은 화면 안에서 줄을 바꾼다. */
+.detail-list dd {
+  overflow-wrap: anywhere;
+}
 .field-stack > div > .component-helper {
   margin-top: calc(var(--space-unit) * 1.5);
 }
@@ -1129,34 +1133,6 @@ caption.sr-only {
 .additional-feedback {
   margin-top: var(--space-04);
 }
-.empty-example {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: calc(var(--space-unit) * 14) var(--space-06);
-  margin-top: var(--space-05);
-  border: 1px solid var(--border-subtle);
-  text-align: center;
-}
-.empty-example--compact {
-  padding-block: var(--space-10);
-}
-.empty-icon.idsIcon-root {
-  color: var(--text-secondary);
-}
-.empty-example h3 {
-  margin-top: var(--space-05);
-  font-size: calc(var(--font-size-base) + 2px);
-  line-height: calc(var(--line-height-base) + 2px);
-  font-weight: var(--font-weight-semibold);
-}
-.empty-example p {
-  margin-top: var(--space-02);
-  color: var(--text-secondary);
-}
-.empty-example .idsButton-root {
-  margin-top: var(--space-05);
-}
 .skeleton-card {
   display: grid;
   grid-template-columns: 44px 1fr;
@@ -1165,6 +1141,7 @@ caption.sr-only {
   margin-top: var(--space-06);
   padding: var(--space-06);
   border: 1px solid var(--border);
+  border-radius: var(--control-radius);
 }
 .spinner-demo-grid {
   display: grid;
@@ -1176,6 +1153,7 @@ caption.sr-only {
   min-width: 0;
   padding: var(--space-05);
   border: 1px solid var(--border);
+  border-radius: var(--control-radius);
 }
 .spinner-demo-visual {
   display: flex;
@@ -1232,6 +1210,7 @@ caption.sr-only {
   min-width: 0;
   padding: var(--space-05);
   border: 1px solid var(--border);
+  border-radius: var(--control-radius);
 }
 .spinner-usage-label {
   color: var(--text-secondary);

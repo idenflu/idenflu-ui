@@ -1,5 +1,106 @@
 # 변경 이력
 
+## 0.23.0
+
+### 호환성 변경
+
+- 사각형을 유지하려면 Avatar에 shape="square"를 지정하세요. (`8938d0e`)
+- NumberField, DatePicker, DateRangePicker의 onValueChange로 포커스가 빠지는 시점을 확인하던 앱은 필드의 onBlur를 사용합니다. (`3de1c92`)
+- 숫자·날짜·시간 필드의 error로 폼 제출을 막던 앱은 onSubmit에서 오류 상태를 직접 확인합니다. (`78c92ba`)
+- 닫힌 Select, SearchSelect, MultiSelect에는 옵션 요소가 없습니다. 옵션을 직접 찾는 앱 테스트는 목록을 먼저 엽니다. (`01aec7b`)
+- 본문이 14px이 아닌 앱에서는 List, Accordion, CardDescription, Stepper, DataState, DropdownMenu, Select 옵션의 글자가 14px/22px로 바뀝니다. 앱의 크기를 유지하려면 :root나 해당 영역에 --font-size-body와 --line-height-body를 지정합니다. (`e079cba`)
+- --info-lightest로 Avatar 배경을 조정하던 앱은 --primary-lightest를 바꾸거나 Avatar의 className에 background를 지정합니다. (`b91647a`)
+- modal={false}로 연 Dialog가 문서에 놓인 자리 대신 화면 가운데에 열립니다. 다른 위치가 필요하면 className이나 style에 top 또는 bottom을 지정하세요. 문서 흐름의 자리는 position: absolute로 유지합니다. (`3e71c78`)
+- 기존 좌우 외곽선을 유지하려면 Table과 DataGrid에 showSideBorders를 지정한다. TableContainer를 쓸 때도 Table에 지정한다. (`b3b5570`)
+- ButtonLink에 href 또는 render를 지정한다. ButtonLinkProps를 확장할 때는 교차 타입을 쓴다. IconButton에서 tooltip이 true이면 label이 표시되므로 숨기려면 생략하거나 false를 쓴다. (`6cfa204`)
+
+### 추가
+
+- requiredMark로 폼과 필드의 필수 표시를 지정한다 (`a006fd4`)
+- 막대, 꺾은선, 추이선과 비율 막대 차트를 추가한다 (`5f1b4bb`)
+- DataGrid의 숨긴 열과 너비를 저장하고 복원한다 (`d5992e2`)
+- DataGrid 열마다 파일에 저장할 값을 지정한다 (`1f418fe`)
+- DataGrid에 id와 포커스 이벤트를 지정한다 (`5998f59`)
+- 숫자·날짜 필드에 data 속성과 onBlur를 전달한다 (`20f6eb0`)
+- 날짜·시간 필드의 라벨을 왼쪽에 둔다 (`30a2850`)
+- DataGridCellEditor에 id·data 속성을 전달한다 (`6296cc8`)
+- Select와 선택 묶음에 id·data 속성을 전달한다 (`cd8d66d`)
+- 여러 줄 입력과 선택 필드의 라벨을 왼쪽에 둔다 (`e45674c`)
+- Tree가 현재 항목의 상위 그룹을 펼치게 한다 (`a336c28`)
+- 빈 화면을 안내하는 EmptyState를 추가한다 (`3287b13`)
+- Tabs 등 표시 컴포넌트에 id와 onBlur를 전달한다 (`31c0080`)
+- 버튼과 메뉴 항목을 링크로 쓸 수 있게 한다 (`613af9e`)
+- 팝업과 툴팁에 id·data 속성을 전달한다 (`1866e3b`)
+- BarChart의 여러 계열을 기본 색으로 구분한다 (`1ad5e53`)
+- 차트에서 가리킨 항목의 값을 그 옆에 띄운다 (`bcc628c`)
+- 차트에 색 목록을 colors로 한 번에 넘긴다 (`3ba7ac8`)
+- 차트 범례를 위·아래·오른쪽에 두고 정렬한다 (`dcc65cc`)
+- 선 차트와 스파크라인에 곡선과 계단형을 추가한다 (`2684e8b`)
+- Segmented 항목이 테두리를 공유한다 (`8a355d3`)
+- Dialog와 Drawer를 부드럽게 여닫는다 (`6e902c0`)
+- TextArea의 크기를 고를 수 있게 한다 (`ccf4d6b`)
+- 켜 둔 버튼을 선택 색으로 표시한다 (`59d1ce1`)
+- DataGrid 열을 날짜 기간으로 거른다 (`7da13f6`)
+- 넘친 Tabs의 양 끝에 이동 버튼을 표시한다 (`f27d34d`)
+- 전체 아이콘 이름 목록을 공개한다 (`ca18940`)
+
+### 수정
+
+- 앱이 취소한 reset에서 입력값을 유지한다 (`a780064`)
+- DataGrid 조회 중에 현재 페이지를 유지한다 (`b78393b`)
+- 가상 스크롤 표에서 행을 지워도 위치를 유지한다 (`ddc4021`)
+- DataGrid 페이지를 넘기면 첫 행부터 보인다 (`4dd31cf`)
+- DataGrid가 빈 문자열과 NaN을 마지막에 정렬한다 (`f88e464`)
+- 저장하지 않은 셀 값을 이동 중에 잃지 않는다 (`9533706`)
+- 금액을 고친 뒤 천 단위 쉼표를 다시 맞춘다 (`d5a5ba6`)
+- 필드 오류가 나타나도 누른 버튼을 처리한다 (`06f4609`)
+- 기간의 두 날짜를 입력한 뒤 오류를 확인한다 (`4f3f136`)
+- Tab으로 날짜 필드를 벗어나면 달력을 닫는다 (`b94145a`)
+- Select의 빈 값 안내를 옅은 색으로 구분한다 (`240e1fc`)
+- 좁은 영역에서 Segmented를 줄바꿈한다 (`f8c5f16`)
+- 한글 조합 중 검색 결과를 유지한다 (`8e9234f`)
+- 진행률을 모르는 Progress를 0%와 구분한다 (`d28e564`)
+- 좁은 폭에서 목록·칩·버튼 묶음을 읽기 쉽게 한다 (`6f1c060`)
+- ButtonGroup 안의 툴팁·메뉴 버튼을 같은 모양으로 묶는다 (`0e77838`)
+- Stepper의 완료한 단계를 보조 기술에 알린다 (`aebbdd9`)
+- 긴 메뉴와 Popover를 화면 안에서 스크롤한다 (`06c13e6`)
+- 닫기를 거부한 Dialog를 폼 제출 뒤에도 유지한다 (`fbce7d3`)
+- 제거된 Dialog도 연 버튼으로 포커스를 돌린다 (`1d5fb29`)
+- 마우스로 창을 닫은 뒤 툴팁이 남지 않는다 (`d184203`)
+- 모달이 열려 있어도 알림을 보여 준다 (`6b6bcee`)
+- 확정한 입력이 이전 값으로 잠깐 바뀌지 않게 한다 (`392ad00`)
+- Accordion 행 전체를 눌러 여닫는다 (`a0a1c17`)
+- 좁은 영역의 Stepper를 세로로 배치한다 (`fe0cb5e`)
+- normalize.css 없이도 크기를 유지한다 (`a050570`)
+- 빈 DataGrid 안내를 가운데에 한 번 표시한다 (`68fd689`)
+- 닫히는 Dialog가 옆으로 밀리지 않게 한다 (`0bf1181`)
+- Tabs 전체 탭 버튼을 가로선 아이콘으로 바꾼다 (`dd7c124`)
+
+### 문서
+
+- DataGrid 공개 타입에 한국어 설명을 추가한다 (`628ab20`)
+- 숫자·날짜 필드의 속성 설명을 채운다 (`0c1edfb`)
+- Select와 선택 입력 속성의 설명을 보강한다 (`a78a833`)
+- 표시와 탐색 컴포넌트의 속성 설명을 채운다 (`4e9ce68`)
+- 창·메뉴·알림 속성의 설명을 채운다 (`f30a0ec`)
+- Segmented 등 남은 속성의 설명을 채운다 (`3e05707`)
+- DataGrid에 전체 데이터가 필요함을 알린다 (`1449c43`)
+- 문서 목록과 변경 이력 링크를 바로잡는다 (`4d24107`)
+
+### 기타
+
+- 보조 버튼의 외곽선을 입력창 테두리와 맞춘다 (`9ca6da2`)
+- Splitter에 세로 경계선과 여섯 점 손잡이를 표시한다 (`812b58f`)
+- 차트 기본 색을 더 밝고 잘 구분되게 바꾼다 (`086b945`)
+- Splitter 손잡이를 길고 좁게 다듬고 점 색을 낮춘다 (`6fa846d`)
+- 필드의 공통 속성과 포커스 이벤트를 정한다 (`dc14ebe`)
+- Tree 항목의 글자 시작 위치를 맞춘다 (`25f72d4`)
+- 표의 가로 스크롤 음영을 어두운색으로 표시한다 (`b0b9cb7`)
+- Secondary soft를 기본형과 같게 맞춘다 (`5760ee5`)
+- Select 팝업에 그림자를 적용한다 (`3ad622b`)
+- DataGrid 행을 표 끝까지 잇는다 (`bcb134f`)
+- 선택한 행 내보내기를 문구로 구분한다 (`6f82ab9`)
+
 ## 0.22.0 — 2026-12-23
 
 게시일 2026-12-23 (KST) · 원본 main [`c784fcd`](https://github.com/idenflu/idenflu-ui/commit/c784fcd64fe8cf759eb1c1eaeb11bfc5d3e8c28c) · 게시 커밋 [`f0b7bb3`](https://github.com/idenflu/idenflu-ui/commit/f0b7bb390010252d90bcbde782fb119a5c09c140) · [실행 기록](https://github.com/idenflu/idenflu-ui/actions/runs/51266346356)

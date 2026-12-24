@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { buildSite } from '../site/scripts/build-site.mjs';
-import { checkSource, checkVersion, publicationHead, sourceSurface, tagSurface, unpublishedSurface } from './publication.mjs';
+import { checkSource, checkVersion, packageChanged, publicationHead } from './publication.mjs';
 
 const execFileAsync = promisify(execFile);
 
@@ -14,18 +14,17 @@ export { componentStyles } from './styles.mjs';
 const digest = (value) => createHash('sha256').update(value).digest('hex').slice(0, 12);
 
 /**
- * Builds the static site. `published` is the registry version Pages deploys with and `release`
- * the surface of that version's tag (see tagSurface); without a release the site shows the
- * version but cannot mark the examples it lacks. `source` is the documentation commit.
+ * Builds the static site. `published` is the registry version Pages deploys with and `changed`
+ * whether the package source differs from that version (see packageChanged); without it the site
+ * shows the version but no notice. `source` is the documentation commit.
  */
 export async function build(destination = resolve(project, 'dist'), published = process.env.PUBLISHED_VERSION, {
-  release,
+  changed,
   source = process.env.DOCS_SOURCE_SHA || undefined,
 } = {}) {
   if (published !== undefined) checkVersion(published);
   if (source !== undefined) checkSource(source);
-  if (release && published === undefined) throw new Error('게시 버전 없이 게시본 구성을 받았습니다.');
-  const unpublished = release ? unpublishedSurface(await sourceSurface(), release) : undefined;
+  if (changed !== undefined && published === undefined) throw new Error('게시 버전 없이 게시본과의 비교 결과를 받았습니다.');
   const html = await readFile(resolve(project, 'index.html'), 'utf8');
   const reactRoot = resolve(project, 'packages/react');
   await execFileAsync(process.execPath, [resolve(reactRoot, 'scripts/build.mjs')], { cwd: reactRoot });
@@ -50,16 +49,16 @@ export async function build(destination = resolve(project, 'dist'), published = 
     .replace('./docs-dist/components.css', `./${files.docsComponents}`)
     .replace('./docs-dist/docs.css', `./${files.docsStyles}`)
     .replace('./docs-dist/app.js', `./${files.docs}`);
-  const head = publicationHead({ version: published, source, unpublished });
+  const head = publicationHead({ version: published, source, changed });
   await writeFile(resolve(destination, 'index.html'), document.replace('</head>', head + '</head>'));
-  const manifest = { name: 'idenflu-ui', version: published ?? null, source: source ?? null, unpublished: unpublished ?? null, files };
+  const manifest = { name: 'idenflu-ui', version: published ?? null, source: source ?? null, packageChanged: changed ?? null, files };
   await writeFile(resolve(destination, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   return manifest;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const published = process.env.PUBLISHED_VERSION;
-  // Pages names the registry's latest version; its release tag shows which documented imports it has.
-  const release = published === undefined ? undefined : await tagSurface(published);
-  console.log(JSON.stringify(await build(undefined, published, { release }), null, 2));
+  // Pages names the registry's latest version; its release tag tells whether the package changed since.
+  const changed = published === undefined ? undefined : await packageChanged(published, process.env.DOCS_SOURCE_SHA || undefined);
+  console.log(JSON.stringify(await build(undefined, published, { changed }), null, 2));
 }

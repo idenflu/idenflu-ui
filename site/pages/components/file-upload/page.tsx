@@ -40,25 +40,6 @@ export function FileDemos() {
         <ExampleSource id="doc-components-file-upload-section-3" code={usage} />
       </Section>
       <Section
-        title="비활성 상태"
-        description="첨부할 수 없는 상태에서는 파일 선택과 드롭을 막습니다."
-      >
-        <FileUpload
-          label="비활성 첨부 파일"
-          accept="image/png,image/jpeg,application/pdf"
-          disabled
-        />
-        <CodeBlock
-          language="tsx"
-          copy
-          aria-label="비활성 파일 업로드 예제 코드"
-          code={disabledUsage}
-        />
-      </Section>
-      <KeepFilesDemo />
-      <AppendFilesDemo />
-      <FileLimitsDemo />
-      <Section
         id="file-upload-usage-guide"
         numbered={false}
         title="사용 기준"
@@ -90,8 +71,28 @@ export function FileDemos() {
           <li>
             파일이 아닌 링크나 텍스트를 받을 때는 TextField를 사용합니다.
           </li>
+          <li>고른 파일의 전송 상태와 재시도까지 관리하는 화면은 <a className="foundation-token-link" href="#/patterns/files">파일 관리</a>에서 확인합니다.</li>
         </ul>
       </Section>
+      <Section
+        title="비활성 상태"
+        description="첨부할 수 없는 상태에서는 파일 선택과 드롭을 막습니다."
+      >
+        <FileUpload
+          label="비활성 첨부 파일"
+          accept="image/png,image/jpeg,application/pdf"
+          disabled
+        />
+        <CodeBlock
+          language="tsx"
+          copy
+          aria-label="비활성 파일 업로드 예제 코드"
+          code={disabledUsage}
+        />
+      </Section>
+      <KeepFilesDemo />
+      <AppendFilesDemo />
+      <FileLimitsDemo />
       <APIReference />
       <KeyboardReference />
     </>

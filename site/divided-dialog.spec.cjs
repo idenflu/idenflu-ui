@@ -1,4 +1,6 @@
 const { test, expect } = require('@playwright/test');
+// Positions are compared after the opening motion has finished.
+const settle = dialog => dialog.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)));
 
 // The direct header owns the single divider and keeps the square close button at its top-right.
 async function expectHeaderLayout(dialog) {
@@ -67,6 +69,7 @@ test('long divided dialog scrolls its body while header and footer stay visible'
   const body = dialog.locator('.idsDialog-content');
   const footer = dialog.locator('.idsDialog-actions');
   const close = dialog.getByRole('button', { name: '운영 안내 닫기', exact: true });
+  await settle(dialog);
   const before = { header: await header.boundingBox(), footer: await footer.boundingBox() };
   expect(await body.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
   await expect(close).toBeFocused();

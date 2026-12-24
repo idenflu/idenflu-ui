@@ -36,6 +36,7 @@ macOS 이미지를 Linux 기준으로 쓰거나 그 반대로 비교하지 않�
 | `control-states.png` | 버튼과 입력의 기본·오류 상태 |
 | `focus-button.png`, `focus-field.png`, `focus-error-field.png` | 키보드 포커스를 버튼, 입력, 오류 입력에 하나씩 둔 상태 |
 | `surfaces.png` | Card와 열린 Popover의 표면 경계 |
+| `table-lines.png` | Table과 DataGrid의 기본, 열 구분선만, 좌우 외곽선만, 두 옵션을 모두 켠 조합 |
 
 각 컴포넌트가 지원하는 상태만 포함합니다. 포커스와 팝업은 검사가 직접
 조작하며 `:focus-visible`이 적용됐는지 확인한 뒤 촬영합니다.

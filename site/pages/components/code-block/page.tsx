@@ -45,6 +45,16 @@ export function XmlExample() {
 export function CodeBlockDemos() {
   return <>
     <HighlightDemo />
+    <Section id="code-block-usage-guide" numbered={false} title="사용 기준"
+      description="사용자가 읽거나 복사할 코드와 구조화된 데이터를 표시할 때 CodeBlock을 사용합니다.">
+      <ul>
+        <li><code>filename</code>에 파일명을 지정하면 머리글에 표시합니다. 파일명을 생략하면 언어 이름이 표시됩니다.</li>
+        <li>문장 안의 짧은 이름이나 값은 <code>code</code> 요소로 표시합니다.</li>
+        <li>사용자가 수정할 값은 TextArea로 입력받습니다. CodeBlock은 읽기 전용입니다.</li>
+        <li>사용자가 붙여 넣어 쓸 코드에만 <code>copy</code>를 지정합니다.</li>
+        <li>긴 본문은 <code>maxHeight</code>로 높이를 제한합니다. 좁은 화면에서 가로 스크롤 없이 읽어야 하면 <code>wrap</code>을 지정합니다.</li>
+      </ul>
+    </Section>
     <Section title="JSON 포맷팅" description="공백 4칸으로 들여씁니다. 본문 높이가 160px을 넘으면 본문 안에서 스크롤합니다.">
       <CodeBlock code={payload} language="json" format="pretty" indentSize={4} copy maxHeight={160} aria-label="스케줄 Payload JSON" />
       <ExampleSource id="doc-components-code-block-section-5" code={codeBlockUsage} />
@@ -63,16 +73,6 @@ export function CodeBlockDemos() {
         <li><code>format="pretty"</code>는 JSON과 XML을 정리합니다. 지원하지 않는 언어, 잘못된 입력, DOCTYPE이 있는 XML은 원문으로 표시합니다.</li>
         <li><code>indentSize={'{0}'}</code>은 줄바꿈만 적용합니다.</li>
         <li><code>copy</code>를 켜면 오른쪽 상단 버튼으로 화면에 표시된 코드를 복사할 수 있습니다. 기본값은 <code>false</code>입니다.</li>
-      </ul>
-    </Section>
-    <Section id="code-block-usage-guide" numbered={false} title="사용 기준"
-      description="사용자가 읽거나 복사할 코드와 구조화된 데이터를 표시할 때 CodeBlock을 사용합니다.">
-      <ul>
-        <li><code>filename</code>에 파일명을 지정하면 머리글에 표시합니다. 파일명을 생략하면 언어 이름이 표시됩니다.</li>
-        <li>문장 안의 짧은 이름이나 값은 <code>code</code> 요소로 표시합니다.</li>
-        <li>사용자가 수정할 값은 TextArea로 입력받습니다. CodeBlock은 읽기 전용입니다.</li>
-        <li>사용자가 붙여 넣어 쓸 코드에만 <code>copy</code>를 지정합니다.</li>
-        <li>긴 본문은 <code>maxHeight</code>로 높이를 제한합니다. 좁은 화면에서 가로 스크롤 없이 읽어야 하면 <code>wrap</code>을 지정합니다.</li>
       </ul>
     </Section>
     <APIReference />

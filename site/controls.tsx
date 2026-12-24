@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { createPortal } from 'react-dom';
-import { Button, Dialog, Icon, IconButton, Segmented, Select, Slider, Tooltip, type CodeBlockHighlight } from '@idenflu/idf-ui-react';
+import { Button, Dialog, Icon, IconButton, Segmented, Select, Slider, type CodeBlockHighlight } from '@idenflu/idf-ui-react';
 import { CodeHighlightSelect } from './components/CodeHighlightSelect';
 import { ComponentContrastTable, useComponentContrast } from './pages/foundations/states/component-contrast';
 import { formatRatio, reviewComponentContrast } from './pages/foundations/states/contrast';
@@ -132,7 +132,7 @@ export function SiteSettings({ tooltipPlacement }: { tooltipPlacement?: 'bottom'
   }, [open]);
   const fields: [PreferenceKey, string][] = [['fontSize','글자 크기'],['lineHeight','행간'],['spacing','여백'],['controlHeight','컨트롤 높이'],['radius','모서리']];
   return <>
-    <Tooltip content="화면 조정" placement={tooltipPlacement}><IconButton ref={trigger} type="button" className="site-settings-open" label="화면 조정" aria-haspopup="dialog" aria-expanded={open} aria-controls="site-settings-dialog" onClick={() => open ? close() : setOpen(true)}><Icon name="settings" /></IconButton></Tooltip>
+    <IconButton tooltip tooltipPlacement={tooltipPlacement} ref={trigger} type="button" className="site-settings-open" label="화면 조정" aria-haspopup="dialog" aria-expanded={open} aria-controls="site-settings-dialog" onClick={() => open ? close() : setOpen(true)}><Icon name="settings" /></IconButton>
     {createPortal(<Dialog id="site-settings-dialog" open={open} modal={false} onOpenChange={next => next ? setOpen(true) : close()} aria-labelledby="react-settings-title" aria-describedby="react-settings-description">
       <header className="site-preferences-header"><div><h2 id="react-settings-title">화면 조정</h2><p id="react-settings-description">변경사항은 이 브라우저에 자동 저장됩니다.</p></div><IconButton type="button" id="site-preferences-close" label="화면 조정 닫기" onClick={close}><Icon name="x" /></IconButton></header>
       <div className="site-preferences-body" ref={body}>
@@ -193,8 +193,8 @@ export function ThemeControl({ tooltipPlacement }: { tooltipPlacement?: 'bottom'
     return () => observer.disconnect();
   }, []);
   const label = `${theme === 'dark' ? '라이트' : '다크'} 모드로 전환`;
-  return <Tooltip content={label} placement={tooltipPlacement}><IconButton type="button" className="theme-toggle" label={label} aria-pressed={theme === 'dark'} onClick={() => selectTheme(theme === 'dark' ? 'light' : 'dark')}>
+  return <IconButton tooltip tooltipPlacement={tooltipPlacement} type="button" className="theme-toggle" label={label} onClick={() => selectTheme(theme === 'dark' ? 'light' : 'dark')}>
     <Icon name="moon" size={18} className="theme-icon-moon" />
     <Icon name="sun" size={18} className="theme-icon-sun" />
-  </IconButton></Tooltip>;
+  </IconButton>;
 }

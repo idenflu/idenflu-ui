@@ -49,6 +49,7 @@ test('북마크 reaches examples that label a bookmark, not icon lists that ment
   // The bookmark copy code has its own contents heading, so its labels lead to it as well.
   assert.deepEqual(sections, [
     'foundations/icons?section=icon-fill-variants',
+    'components/buttons?section=button-toggle',
     'components/icon-button?section=icon-button-states',
     'components/icon-button?section=icon-button-bookmark-example',
   ]);
@@ -69,6 +70,24 @@ test('an exact name or title leads, and a word only inside an example keyword co
   // Ties keep the navigation order of the index.
   const tied = [{...sections[3], route:'z'}, {...sections[3], route:'y'}];
   assert.deepEqual(searchSections(tied, '정렬').map(result => result.item.route), ['z', 'y']);
+});
+
+// #237: a public CSS variable opens the section that states its default.
+test('CSS variables open the style section of their component', () => {
+  for (const [name, section] of [
+    ['--button-bg', 'components/buttons?section=button-styles'],
+    ['--badge-bg', 'components/badge?section=badge-styles'],
+    ['--chip-background', 'components/chips?section=chips-styles'],
+    ['--dialog-size', 'components/dialog?section=dialog-styles'],
+    ['--spinner-color', 'components/spinner?section=spinner-styles'],
+    ['--chart-series-2', 'components/charts?section=charts-style'],
+    ['--grid-breakpoint-lg', 'components/grid?section=grid-styles'],
+  ]) assert.equal(address(found(name)[0]), section, name);
+  const border = found('--field-border').filter(result => result.match === '--field-border').map(address);
+  for (const section of ['components/text-fields?section=text-fields-styles', 'components/select?section=select-styles', 'components/number-fields?section=number-styles']) {
+    assert.ok(border.includes(section), section);
+  }
+  assert.equal(address(found('--control-radius')[0]), 'customization?section=customization-variables');
 });
 
 test('short queries, unknown words and partial CSS variables list no sections', () => {
@@ -137,13 +156,13 @@ export function SamplePage() {
   }
 });
 
-test('current examples and migration instructions have separate search results', () => {
+test('former names and merged documents lead to current examples', () => {
   assert.equal(address(found('Grid 너비에 따른 열 수')[0]), 'components/grid?section=grid-container-columns');
-  for (const [term, section] of [['GridItem', 'grid-migration'], ['BadgeAnchor', 'badge-compat'], ['상태 문구를 Badge에서 Chip으로 옮기기', 'chip-migration']]) {
-    assert.equal(address(found(term)[0]), 'migration?section=' + section);
-    assert.ok(found(term).every(result => result.item.route === 'migration'));
+  // Former names lead to the current component instead of a separate migration document.
+  for (const [term, route] of [['GridItem', 'components/grid'], ['BadgeAnchor', 'components/badge'], ['마이그레이션', 'installation'], ['빈 상태', 'components/empty-state'], ['검색 결과 없음', 'components/empty-state']]) {
+    assert.ok(searchDocuments(menu, term).some(item => item.route === route), `${term} finds ${route}`);
   }
-  assert.deepEqual(searchDocuments(menu, 'BadgeAnchor').map(item => item.route), ['migration']);
+  assert.ok(menu.every(item => item.route !== 'migration' && item.route !== 'patterns/empty-state'));
   for (const [title, id] of [['상태 칩', 'chip-status'], ['업무 상태 칩', 'workflow-status-chips'], ['분류와 아이콘 칩', 'chip-category']]) {
     assert.equal(address(found(title)[0]), 'components/chips?section=' + id);
   }
@@ -287,4 +306,29 @@ export function SamplePage() {
   } finally {
     await rm(root, {recursive:true, force:true});
   }
+});
+
+test('usage guidance is the second section of a component document, before its editor', () => {
+  const guided = [];
+  const unguided = [];
+  for (const {route, contents} of documents.filter(item => item.route.startsWith('components/'))) {
+    // The first example's own code has a contents heading, but belongs to that example.
+    const titles = contents.map(entry => entry.title).filter(title => title !== commonExampleTitle);
+    const position = titles.indexOf('사용 기준');
+    if (position < 0) {
+      unguided.push(route);
+      continue;
+    }
+    guided.push(route);
+    assert.equal(position, 1, `${route}: 사용 기준 follows the first example`);
+    assert.equal(titles.lastIndexOf('사용 기준'), 1, `${route}: only one 사용 기준`);
+  }
+  assert.ok(guided.length > 0);
+  // Charts is still in development and documents its display rules instead.
+  assert.deepEqual(unguided, ['components/charts']);
+});
+
+test('서버 finds the DataGrid note that rows needs the whole data', () => {
+  const result = found('서버').find(item => item.item.route === 'components/data-grid');
+  assert.equal(result && address(result), 'components/data-grid?section=data-grid-usage');
 });

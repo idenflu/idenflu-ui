@@ -27,3 +27,25 @@ export function APIReference() {
     </Section>
   );
 }
+
+export function StyleReference() {
+  return (
+    <Section
+      id="badge-styles"
+      numbered={false}
+      title="스타일"
+      description="배지의 className에 지정하면 그 배지에, 상위 요소에 지정하면 영역 안의 모든 color에 적용됩니다."
+    >
+      <ReferenceTable
+        label="Badge 스타일"
+        rows={[
+          ["--badge-bg", "CSS 변수", "neutral --surface-hover · info --info-lightest · primary --primary-lightest · success --success-lightest · warning --warning-lightest · danger --danger-lightest", "variant=\"default\"의 배경입니다."],
+          ["--badge-text", "CSS 변수", "neutral --text-secondary · info --info · primary --text-accent · success --success · warning --warning · danger --danger", "variant=\"default\"의 글자색입니다."],
+          ["--badge-fill-bg", "CSS 변수", "neutral --surface-inverse · info --info · primary --primary · success --success · warning --warning · danger --danger", "variant=\"fill\", 점과 대상 위에 놓인 숫자의 배경입니다. 글자는 --text-on-color입니다."],
+          ["--badge-base-font-size", "CSS 변수", "14px", "문구를 넣은 Badge와 Select의 +N 표시가 글자 크기를 계산하는 기준입니다. md는 기준보다 1px 작습니다. 앱 전체나 상위 영역에 지정합니다."],
+          ["--badge-base-line-height", "CSS 변수", "22px", "--badge-base-font-size와 함께 쓰는 행간 기준입니다. md는 기준보다 4px 작습니다."],
+        ]}
+      />
+    </Section>
+  );
+}

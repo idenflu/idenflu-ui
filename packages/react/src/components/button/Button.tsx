@@ -3,9 +3,10 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { type Size } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
+import { useLinkElement } from "../../shared/use-link-element";
 import { DecorativeRing } from "../spinner/SpinnerRing";
 
-export type ButtonVariant = "default" | "outline" | "ghost";
+export type ButtonVariant = "default" | "soft" | "outline" | "ghost";
 export type ButtonColor = "primary" | "secondary" | "danger";
 export type ButtonSize = Size;
 
@@ -14,9 +15,11 @@ export type ButtonSize = Size;
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   /**
-   * 강조 강도를 정합니다. default는 채운 버튼, outline은 테두리 버튼, ghost는
-   * 테두리 없는 버튼입니다. outline과 ghost는 호버와 눌림에서 color 계열의
-   * 옅은 배경을 표시하며 ghost가 더 은은합니다.
+   * 강조 강도를 정합니다. default는 채운 버튼, soft는 옅은 배경 버튼, outline은
+   * 테두리 버튼, ghost는 테두리 없는 버튼입니다. soft는 호버와 눌림에서 배경이
+   * 단계적으로 진해지며 secondary에서는 default와 모양이 같습니다. outline과
+   * ghost는 호버와 눌림에서만 color 계열의 옅은 배경을 표시하며 ghost가 더
+   * 은은합니다.
    * @defaultValue 'default'
    */
   variant?: ButtonVariant;
@@ -47,13 +50,14 @@ export interface ButtonProps
   fullWidth?: boolean;
   /**
    * 아이콘을 정사각형 버튼에 표시합니다. aria-label 또는 aria-labelledby로
-   * 동작의 이름을 지정합니다.
+   * 동작의 이름을 지정합니다. 새로 작성할 때는 이름이 필수인 IconButton을 먼저
+   * 사용합니다.
    * @defaultValue false
    */
   iconOnly?: boolean;
   /**
-   * 스피너를 표시하고 버튼을 비활성화하며 aria-busy를 true로 설정합니다. 기존
-   * 레이블은 너비를 유지합니다.
+   * 스피너를 가운데 표시하고 버튼을 비활성화하며 aria-busy를 true로 설정합니다.
+   * 아이콘과 문구 사이의 간격을 포함한 원래 크기를 유지합니다.
    * @defaultValue false
    */
   loading?: boolean;
@@ -70,6 +74,7 @@ const buttonClasses = cva("idsControl idsButton-root", {
   variants: {
     variant: {
       default: "idsButton-default",
+      soft: "idsButton-soft",
       outline: "idsButton-outline",
       ghost: "idsButton-ghost",
     },
@@ -186,6 +191,88 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           children
         )}
       </button>
+    );
+  }
+);
+
+interface ButtonLinkBaseProps
+  extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
+  /**
+   * 강조 강도를 정합니다. 값은 Button과 같습니다.
+   * @defaultValue 'default'
+   */
+  variant?: ButtonVariant;
+  /**
+   * 색상 계열을 정합니다. 값은 Button과 같습니다.
+   * @defaultValue 'primary'
+   */
+  color?: ButtonColor;
+  /**
+   * 높이와 좌우 여백을 조정합니다. 상위 컨트롤이나 ButtonGroup의 크기를 따르는
+   * 방식도 Button과 같습니다.
+   * @defaultValue 상위 컨트롤 크기, 없으면 'md'
+   */
+  size?: ButtonSize;
+  /**
+   * 링크가 컨테이너 너비를 채웁니다.
+   * @defaultValue false
+   */
+  fullWidth?: boolean;
+  /**
+   * 아이콘을 정사각형 링크에 표시합니다. aria-label 또는 aria-labelledby로
+   * 이동할 곳의 이름을 지정합니다.
+   * @defaultValue false
+   */
+  iconOnly?: boolean;
+  /**
+   * 앱의 라우터가 제공하는 링크 요소입니다. 주소는 이 요소에 지정하고, 내용은
+   * ButtonLink의 children으로 넣습니다. 이 요소는 전달받은 className, 이벤트와
+   * ref를 실제 a 요소에 연결해야 합니다. 생략하면 href로 a 요소를 만들므로 둘 중
+   * 하나는 반드시 지정합니다.
+   * @defaultValue undefined
+   * @example
+   * ```tsx
+   * import { Link } from 'react-router';
+   *
+   * <ButtonLink render={<Link to="/projects/new" />}>새 프로젝트</ButtonLink>
+   * ```
+   */
+  render?: React.ReactElement;
+}
+
+/** An anchor without a destination is neither a link nor focusable, so one is required. */
+export type ButtonLinkProps = ButtonLinkBaseProps &
+  ({ href: string } | { render: React.ReactElement });
+
+/**
+ * A link that looks like a Button. It navigates like any anchor, so it has no
+ * disabled or loading state; use a Button for those.
+ */
+export const ButtonLink = React.forwardRef<HTMLAnchorElement, ButtonLinkProps>(
+  function ButtonLink(
+    {
+      variant = "default",
+      color = "primary",
+      size: sizeProp,
+      fullWidth = false,
+      iconOnly = false,
+      render,
+      className,
+      ...props
+    },
+    ref
+  ) {
+    const size = useControlSize(sizeProp);
+    return useLinkElement(
+      render,
+      {
+        ...props,
+        "data-size": size,
+        className: `${buttonClasses({ variant, color, fullWidth, iconOnly })} idsButton-link${
+          className ? ` ${className}` : ""
+        }`,
+      },
+      ref
     );
   }
 );

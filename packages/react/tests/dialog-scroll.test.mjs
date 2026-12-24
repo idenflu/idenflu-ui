@@ -36,7 +36,8 @@ test('initial focus targets only a modal descendant and does not repeat on conte
     await f.render(view(true, '바뀐 내용'));
     assert.equal(document.activeElement.id, 'other-focus');
     await f.render(view(false, '다음'));
-    focusRef.current.focus();
+    assert.equal(document.activeElement, outside, 'closing returns focus to the opener');
+    outside.blur();
     await f.render(view(true, '다음', {current:outside}));
     assert.notEqual(document.activeElement, outside);
   } finally { await f.dispose(); outside.remove(); }

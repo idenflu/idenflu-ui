@@ -91,7 +91,10 @@ export interface ToastMessages {
 
 /** Shared field text: the required mark, clear buttons and the password toggle. */
 export interface FieldMessages {
-  /** Text next to a required label. */
+  /**
+   * Readable text for required. Shown next to a required label unless
+   * requiredMark replaces it, and always kept in CheckboxGroup's description.
+   */
   required: string;
   /** Clear button of a search field without a text label. */
   clearSearch: string;
@@ -185,6 +188,8 @@ export interface PaginationMessages {
 
 export interface TabsMessages {
   allTabs?: string;
+  previousTabs?: string;
+  nextTabs?: string;
   close: (label: string) => string;
   closeUnnamed: string;
   closeGroup: (label: string) => string;
@@ -232,6 +237,11 @@ export interface SlidesMessages {
   next: string;
 }
 
+export interface StepperMessages {
+  /** Read after the name of a completed step. The check mark is visual only. */
+  completed: string;
+}
+
 /** File formats are "CSV" or "Excel". */
 export interface DataGridMessages {
   search: string;
@@ -262,6 +272,7 @@ export interface DataGridMessages {
   selectAllResults: (count: number) => string;
   clearResultSelection: string;
   clearSelection: string;
+  selectedRows?: string;
   exportSelected: (format: string) => string;
   exportSelectedTooltip: (format: string) => string;
   exportAll: (format: string) => string;
@@ -289,6 +300,10 @@ export interface DataGridMessages {
   maxPlaceholder: string;
   atLeast: (value: string) => string;
   atMost: (value: string) => string;
+  filterFrom?: (column: string) => string;
+  filterTo?: (column: string) => string;
+  dateFrom?: (date: string) => string;
+  dateTo?: (date: string) => string;
   sortHelp: string;
   sortState: (priority: number, ascending: boolean) => string;
   unsorted: string;
@@ -300,6 +315,8 @@ export interface DataGridMessages {
   save: (label: string) => string;
   cancel: (label: string) => string;
   invalidNumber: string;
+  /** Shown in the cell editor when an unsaved draft keeps the grid from moving on. */
+  unsavedEdit?: string;
   sheetName: string;
   fileType: (format: string) => string;
   fileNamePrompt: (format: string) => string;
@@ -317,6 +334,26 @@ export interface DataStateMessages {
   load: string;
   clearSearch: string;
   refresh: string;
+}
+
+/** BarChart, LineChart, Sparkline and ProportionBar text. */
+export interface ChartMessages {
+  /** Accessible name of the plot from the chart label. */
+  plot: (label: string) => string;
+  /** Read for the item in focus before one is chosen. */
+  firstItem: (item: string) => string;
+  lastItem: (item: string) => string;
+  /** A category without data, unlike 0. */
+  noValue: string;
+  noData: string;
+  noTrend: string;
+  incomplete: string;
+  /** Legend entry of the hatching when the axis has no room for `incomplete`. */
+  incompleteHint: string;
+  /** Description of the reference line. */
+  reference: (label: string, value: string) => string;
+  zeroTotal: string;
+  invalidShare: string;
 }
 
 export interface LocaleMessages {
@@ -337,6 +374,8 @@ export interface LocaleMessages {
   slides: SlidesMessages;
   dataGrid: DataGridMessages;
   dataState: DataStateMessages;
+  chart: ChartMessages;
+  stepper?: StepperMessages;
 }
 
 /** Any subset of messages. Missing entries keep the inherited or built-in value. */
@@ -357,8 +396,10 @@ export type LanguageMessages = {
     : LocaleMessages[Group];
 };
 
-// Older app dictionaries may omit new labels. Both built-in languages must supply them.
-type BuiltInMessages<T> = { [Group in keyof T]: Required<T[Group]> };
+// Older app dictionaries may omit new labels and groups. Both built-in languages must supply them.
+type BuiltInMessages<T> = {
+  [Group in keyof T]-?: Required<NonNullable<T[Group]>>;
+};
 
 export const koreanMessages: BuiltInMessages<LocaleMessages> = {
   datePicker: {
@@ -505,6 +546,8 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
   tabs: {
     close: (label) => `${label} 탭 닫기`,
     allTabs: "전체 탭",
+    previousTabs: "이전 탭 보기",
+    nextTabs: "다음 탭 보기",
     closeUnnamed: "탭 닫기",
     closeGroup: (label) => `${label} 탭 닫기`,
     closeHint: "Delete 키로 탭을 닫을 수 있습니다.",
@@ -559,6 +602,7 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     selectAllResults: (count) => `검색 결과 전체 ${count}건 선택`,
     clearResultSelection: "검색 결과 선택 해제",
     clearSelection: "선택 해제",
+    selectedRows: "선택한 행",
     exportSelected: (format) =>
       format === "Excel" ? "선택한 행 Excel 내보내기" : "선택한 행 내보내기",
     exportSelectedTooltip: (format) =>
@@ -590,6 +634,10 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     maxPlaceholder: "최대",
     atLeast: (value) => `${value} 이상`,
     atMost: (value) => `${value} 이하`,
+    filterFrom: (column) => `${column} 시작일`,
+    filterTo: (column) => `${column} 종료일`,
+    dateFrom: (date) => `${date}부터`,
+    dateTo: (date) => `${date}까지`,
     sortHelp:
       "클릭하면 단일 정렬을 변경합니다. Shift 키를 누르고 클릭하면 정렬 조건을 추가하거나 변경합니다.",
     sortState: (priority, ascending) =>
@@ -604,6 +652,7 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     save: (label) => `${label} 저장`,
     cancel: (label) => `${label} 취소`,
     invalidNumber: "올바른 숫자를 입력해주세요.",
+    unsavedEdit: "바꾼 값을 저장하거나 취소한 뒤 계속해주세요.",
     sheetName: "데이터",
     fileType: (format) => `${format} 파일`,
     fileNamePrompt: (format) =>
@@ -622,6 +671,20 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     clearSearch: "검색 초기화",
     refresh: "새로고침",
   },
+  chart: {
+    plot: (label) => `${label}, 확인할 항목`,
+    firstItem: (item) => `첫 항목 ${item}`,
+    lastItem: (item) => `마지막 항목 ${item}`,
+    noValue: "없음",
+    noData: "표시할 데이터가 없습니다.",
+    noTrend: "추이 없음",
+    incomplete: "집계 중",
+    incompleteHint: "빗금은 집계 중",
+    reference: (label, value) => `기준선 ${label}, 값 ${value}`,
+    zeroTotal: "합계가 0이라 비중을 표시할 수 없습니다.",
+    invalidShare: "비중을 계산할 수 없는 값이 있습니다.",
+  },
+  stepper: { completed: "완료" },
 };
 
 export const englishMessages: BuiltInMessages<LanguageMessages> = {
@@ -766,6 +829,8 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
   tabs: {
     close: (label) => `Close ${label} tab`,
     allTabs: "All tabs",
+    previousTabs: "Show previous tabs",
+    nextTabs: "Show next tabs",
     closeUnnamed: "Close tab",
     closeGroup: (label) => `Close ${label} tabs`,
     closeHint: "Press Delete to close the tab.",
@@ -820,6 +885,7 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     selectAllResults: (count) => `Select all ${count} results`,
     clearResultSelection: "Clear result selection",
     clearSelection: "Clear selection",
+    selectedRows: "Selected rows",
     exportSelected: (format) => `Export selected rows as ${format}`,
     exportSelectedTooltip: (format) =>
       `Export selected rows as ${format === "Excel" ? "Excel (.xlsx)" : format}`,
@@ -849,6 +915,10 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     maxPlaceholder: "Max",
     atLeast: (value) => `${value} or more`,
     atMost: (value) => `${value} or less`,
+    filterFrom: (column) => `${column} start date`,
+    filterTo: (column) => `${column} end date`,
+    dateFrom: (date) => `From ${date}`,
+    dateTo: (date) => `Through ${date}`,
     sortHelp:
       "Click to sort by this column. Shift-click to add or change a sort condition.",
     sortState: (priority, ascending) =>
@@ -863,6 +933,7 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     save: (label) => `Save ${label}`,
     cancel: (label) => `Cancel editing ${label}`,
     invalidNumber: "Enter a valid number.",
+    unsavedEdit: "Save or cancel your change before you continue.",
     sheetName: "Data",
     fileType: (format) => `${format} file`,
     fileNamePrompt: (format) =>
@@ -881,4 +952,18 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     clearSearch: "Clear search",
     refresh: "Refresh",
   },
+  chart: {
+    plot: (label) => `${label}, item to read`,
+    firstItem: (item) => `First item ${item}`,
+    lastItem: (item) => `Last item ${item}`,
+    noValue: "No data",
+    noData: "No data to show.",
+    noTrend: "No trend",
+    incomplete: "In progress",
+    incompleteHint: "Hatched bars are in progress",
+    reference: (label, value) => `Reference line ${label}, value ${value}`,
+    zeroTotal: "The total is 0, so there are no shares to show.",
+    invalidShare: "Some values cannot be shown as shares.",
+  },
+  stepper: { completed: "Completed" },
 };

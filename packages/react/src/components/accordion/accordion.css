@@ -3,8 +3,7 @@
 }
 
 .idsAccordion-item {
-  padding-block: var(--space-04);
-  padding-inline: var(--space-03);
+  padding-block-end: var(--space-04);
   border-bottom: 1px solid var(--border);
 }
 
@@ -13,6 +12,10 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-04);
+  /* The padding makes the whole row pressable; the margin gives back the space below it. */
+  margin-block-end: calc(-1 * var(--space-04));
+  padding-block: var(--space-04);
+  padding-inline: var(--space-03);
   font-weight: var(--font-weight-medium);
   cursor: pointer;
 
@@ -47,7 +50,7 @@
 
 .idsAccordion-body {
   margin-block-start: var(--space-04);
-  padding-inline-end: var(--space-08);
+  padding-inline: var(--space-03) calc(var(--space-03) + var(--space-08));
   color: var(--text-secondary);
   word-break: keep-all;
 }

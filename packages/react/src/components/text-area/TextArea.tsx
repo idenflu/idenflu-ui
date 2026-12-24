@@ -1,14 +1,15 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
-import { type FieldClassNames } from "../../shared/field-types";
+import { type FieldClassNames, type LabelPositionProps } from "../../shared/field-types";
 import { hasFieldError } from "../../shared/field-error";
-import { type Alignment } from "../../shared/types";
+import { useControlSize } from "../../shared/control-size";
+import { type Alignment, type Size } from "../../shared/types";
 
 // These props share one docs table with TextField, so their comments match the
 // TextField comments. npm run check:api reports a mismatch by prop name.
 export interface TextAreaProps
-  extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+  extends React.TextareaHTMLAttributes<HTMLTextAreaElement>, LabelPositionProps {
   /** 입력의 레이블입니다. 문자열이나 React 노드를 전달합니다. */
   label: React.ReactNode;
   /**
@@ -17,6 +18,13 @@ export interface TextAreaProps
    * @defaultValue false
    */
   hideLabel?: boolean;
+  /**
+   * 필수 입력의 라벨 옆에 표시할 내용입니다. LocaleProvider의 requiredMark보다
+   * 우선하며, false나 null은 표시와 여백을 없앱니다. 화면 표시만 바꾸고 필수
+   * 여부는 required로 정합니다.
+   * @defaultValue LocaleProvider의 requiredMark, 없으면 field.required 문구
+   */
+  requiredMark?: React.ReactNode;
   /**
    * 입력 아래에 도움말을 표시하고 입력의 설명으로 연결합니다.
    * @defaultValue undefined
@@ -34,6 +42,14 @@ export interface TextAreaProps
    * @defaultValue 'start'
    */
   alignment?: Alignment;
+  /**
+   * 입력의 여백과 왼쪽 라벨의 높이를 sm, md, lg 중에서 정합니다. 같은 크기의
+   * TextField와 글자 시작 위치가 맞으며, 높이는 rows로 정합니다. 값을 생략하면
+   * 크기를 정하는 상위 컨트롤의 크기를 따르고, 상위 크기가 없으면 md를
+   * 사용합니다.
+   * @defaultValue 상위 컨트롤 크기, 없으면 'md'
+   */
+  size?: Size;
   /**
    * default는 테두리로, fill은 채운 배경으로 입력 영역을 구분합니다. fill에
    * 마우스를 올리면 테두리만 강조하고 포커스하면 포커스 링을 표시합니다.
@@ -55,7 +71,7 @@ export interface TextAreaProps
   classNames?: FieldClassNames;
 }
 
-const rootClasses = cva("idsField-root idsTextArea-root", {
+const rootClasses = cva("idsControl idsField-root idsTextArea-root", {
   variants: {
     alignment: {
       start: "idsField-alignStart",
@@ -63,6 +79,7 @@ const rootClasses = cva("idsField-root idsTextArea-root", {
       end: "idsField-alignEnd",
     },
     hideLabel: { true: "idsField-labelHidden", false: null },
+    labelPosition: { top: null, left: "idsField-horizontal" },
     variant: { default: null, fill: "idsField-fill" },
   },
 });
@@ -73,9 +90,12 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
       id,
       label,
       hideLabel = false,
+      labelPosition = "top",
+      requiredMark,
       helperText,
       error,
       alignment,
+      size: sizeProp,
       variant = "default",
       className,
       classNames,
@@ -85,18 +105,29 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
     },
     ref
   ) {
+    const size = useControlSize(sizeProp);
     const generated = React.useId();
     const inputId = id || `textarea-${generated}`;
     const helperId = `${inputId}-help`;
     const errorId = `${inputId}-error`;
     const showError = hasFieldError(error);
+    const effectiveLabelPosition = hideLabel ? "top" : labelPosition;
     const described =
       [describedBy, helperText != null && helperId, showError && errorId]
         .filter(Boolean)
         .join(" ") || undefined;
 
     return (
-      <div className={rootClasses({ alignment, hideLabel, variant, className })}>
+      <div
+        className={rootClasses({
+          labelPosition: effectiveLabelPosition,
+          alignment,
+          hideLabel,
+          variant,
+          className,
+        })}
+        data-size={size}
+      >
         <label
           className={`idsField-label${
             classNames?.label ? ` ${classNames.label}` : ""
@@ -104,7 +135,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
           htmlFor={inputId}
         >
           {label}
-          {props.required && !hideLabel && <RequiredMark />}
+          {props.required && !hideLabel && <RequiredMark mark={requiredMark} />}
         </label>
         <textarea
           {...props}

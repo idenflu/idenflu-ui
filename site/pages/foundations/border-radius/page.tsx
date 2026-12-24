@@ -33,7 +33,7 @@ import {
 const colorRoles = [
   { name: "--border", use: "카드·패널처럼 영역을 나누는 구조 경계" },
   { name: "--border-subtle", use: "영역 안의 약한 구분선" },
-  { name: "--control-border", use: "버튼 외곽선·진행률 트랙 등 컨트롤 경계" },
+  { name: "--control-border", use: "슬라이더 트랙·달력의 오늘 표시 등 컨트롤 경계" },
   { name: "--border-danger", use: "오류 상태 입력의 경계와 포커스 링" },
   { name: "--focus", use: "키보드 포커스 링" },
 ] as const;
@@ -72,7 +72,7 @@ const related = [
   { href: "#/foundations/colors?section=colors-boundaries-title", title: "Colors", text: "입력 경계와 상태 색의 대비 기준" },
   { href: "#/foundations/states", title: "Interaction states", text: "호버·포커스·오류 상태의 표현" },
   { href: "#/customization?section=customization-app-title", title: "Customization", text: "앱 전체의 모서리와 포커스 색 바꾸기" },
-  { href: "#/components/text-fields?section=text-fields-api-title", title: "Text fields API", text: "error와 필드 변수" },
+  { href: "#/components/text-fields?section=text-fields-styles-title", title: "TextField 스타일", text: "필드 테두리와 배경 변수" },
 ] as const;
 
 export function BorderRadiusDemos() {
@@ -93,6 +93,7 @@ export function BorderRadiusDemos() {
           <li>입력 경계는 바깥 배경과 3:1 이상 대비되도록 영역 경계보다 선명하게 표시합니다.</li>
           <li>오류는 <code>--border-danger</code>, 키보드 포커스는 <code>--focus</code> 링으로 표시하며 오류 입력은 포커스 중에도 위험색을 유지합니다.</li>
           <li><code>--control-radius</code>로 카드와 버튼·입력·선택 컨트롤의 모서리를 함께 바꿉니다. 기본값은 {formatDefault("--control-radius")}입니다.</li>
+          <li>차트의 막대는 이 값을 따르지 않습니다. 길이를 읽기 쉽도록 <a href="#/components/charts?section=charts-style-title"><code>--chart-bar-radius</code></a>로 따로 바꾸며 기본값은 0입니다.</li>
         </ul>
       </Section>
       <Section
@@ -192,7 +193,7 @@ export function BorderRadiusDemos() {
                   {stepLabel(fieldBorderSteps.dark.base)} {formatDefault(fieldBorderSteps.dark.base, "dark")}
                 </TableCell>
                 <TableCell data-cell="current">{current.field}</TableCell>
-                <TableCell>입력 경계. 지정하지 않으면 바깥 배경에 맞춘 패키지 기본값을 사용합니다.</TableCell>
+                <TableCell>입력 경계. 지정하지 않으면 바깥 배경에 맞춘 패키지 기본값을 사용합니다. secondary 외곽선 버튼도 같은 기본값을 쓰며 --button-border로 따로 바꿉니다.</TableCell>
               </TableRow>
               <TableRow data-border-token="--control-radius">
                 <TableCell>
@@ -201,7 +202,7 @@ export function BorderRadiusDemos() {
                 <TableCell>{formatDefault("--control-radius", "light")}</TableCell>
                 <TableCell>{formatDefault("--control-radius", "dark")}</TableCell>
                 <TableCell data-cell="current">{current.radius}px</TableCell>
-                <TableCell>카드·버튼·입력·선택 컨트롤과 팝업의 모서리</TableCell>
+                <TableCell>카드·버튼·입력·선택 컨트롤과 팝업, 차트 툴팁의 모서리. 차트의 막대는 제외합니다.</TableCell>
               </TableRow>
             </TableBody>
           </Table>

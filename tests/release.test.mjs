@@ -91,7 +91,13 @@ function fixture(t) {
 for (const [bump, version] of [['patch','0.16.1'],['minor','0.17.0'],['major','1.0.0']]) {
   test(`${bump} updates all four versions, releases the tested commit and preserves main/dev`, async t => {
     const { run, git, local, registry, releases, args } = fixture(t);
-    const state = await run({ bump });
+    const summary = {};
+    const state = await run({ bump, summary });
+    assert.equal(summary.version, version);
+    assert.equal(summary.source, args.sha);
+    assert.equal(summary.stage, 'confirmed');
+    assert.ok(summary.changes.some(line => line.startsWith('새 입력')));
+    assert.ok(!summary.changes.some(line => line.includes('이전 배포')));
     const tag = tagName(version);
     assert.equal(registry.latest, version);
     assert.equal(git.tag(tag), state.commit);
@@ -162,9 +168,16 @@ for (const failure of ['publish', 'createRelease', 'receipt']) {
       if (git.branches().release) throw Error('lost response');
       push(sha);
     };
-    await assert.rejects(run(), /lost response/);
+    const summary = {};
+    await assert.rejects(run({ summary }), /lost response/);
+    assert.equal(summary.stage, failure === 'publish' ? 'requested' : 'confirmed');
     const commit = git.branches().release;
-    const state = await run({ git: { ...git, pushRelease: push }, services: saved });
+    const resumed = {};
+    const state = await run({ git: { ...git, pushRelease: push }, services: saved, summary: resumed });
+    assert.equal(resumed.version, summary.version);
+    assert.equal(resumed.source, summary.source);
+    assert.equal(resumed.stage, 'confirmed');
+    assert.ok(resumed.changes.some(line => line.startsWith('새 입력')));
     assert.equal(commit, state.commit);
     assert.equal(events.filter(([k]) => k === 'publish').length, 1);
     assert.equal(events.filter(([k]) => k === 'validate').length, 1);

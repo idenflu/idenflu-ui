@@ -35,6 +35,8 @@ npm run test:react-compat -- --react=19.2.0
 
 `tests/css-isolation.spec.js`와 `tests/package-style-contracts.spec.js`는 문서 CSS 없이 공개 패키지 CSS만 불러옵니다. 외부 앱의 글꼴·기본 여백이 있는 환경에서 컴포넌트별 글꼴·크기, 도움말·오류·비활성 상태, Dialog·Drawer 영역, 팝업 안의 컨트롤과 Spinner 크기를 라이트·다크·모바일에서 검사합니다. 패키지 스타일 토큰 검사는 선택 사항인 `normalize.css`의 선언에 의존할 수 없도록 분리합니다.
 
+차트는 측정한 폭으로 좌표를 계산하므로 서버 마크업만으로는 막대와 선을 볼 수 없습니다. `tests/chart.spec.js`는 빌드한 패키지를 브라우저에서 렌더링해 카드와의 대비, 320~1240px의 라벨 겹침, 강제 색상, 툴팁의 위치와 기존 앱 스타일 보존을 검사합니다. 대시보드 연동과 조작, 영역별 변수는 `site/charts.spec.cjs`에서 확인합니다.
+
 정적 검사, 라이브러리·문서 검사와 라이트·다크·320px 브라우저 회귀를 각각 실행합니다.
 
 브라우저 검사는 한 번에 하나씩 실행합니다. 모든 Playwright 설정이 같은 `test-results/`를 쓰므로 동시에 실행하면 다른 실행이 결과 폴더를 지워 trace 첨부가 실패합니다. 로컬 실행은 `127.0.0.1:4173`에 이미 떠 있는 서버를 재사용합니다. 다른 브랜치나 worktree의 개발 서버가 그 주소를 쓰고 있으면 그 화면을 검사하므로 먼저 종료합니다.
@@ -85,7 +87,7 @@ axe 검사는 자동으로 찾을 수 있는 규칙만 다룹니다. 스크린�
 
 ## 브라우저 엔진과 React 호환성
 
-`npm run test:compat`는 Chromium·Firefox·WebKit에서 핵심 시나리오 5개씩, 총 15개를 실행합니다. 범위는 네이티브 Dialog 안의 선택·달력·시간·중첩 팝업 닫기와 포커스 복원, 스크롤 컨테이너와 모달 안의 팝업 가려짐, Select 폼 초기화, 일시 선택 확정·취소, 역전된 일시 범위 검증입니다. 전체 문서 사이트 검사는 Chromium에서 계속 실행합니다.
+`npm run test:compat`는 Chromium·Firefox·WebKit에서 핵심 시나리오 7개씩, 총 21개를 실행합니다. 범위는 네이티브 Dialog 안의 선택·달력·시간·중첩 팝업 닫기와 포커스 복원, Dialog·Drawer를 여는 모션과 닫은 뒤의 화면, 스크롤 컨테이너와 모달 안의 팝업 가려짐, Select 폼 초기화, 일시 선택 확정·취소, 역전된 일시 범위 검증입니다. 전체 문서 사이트 검사는 Chromium에서 계속 실행합니다.
 
 macOS 27에서 번들 Firefox가 `Could not find profile folder`로 시작하지 못하면 [Playwright의 Firefox 앱 데이터 경로 이슈](https://github.com/microsoft/playwright/issues/42768)를 확인합니다. 로컬 재현 환경에서는 새 임시 디렉터리를 `CFFIXED_USER_HOME`으로 지정하는 우회를 검토할 수 있습니다. 기존 사용자 프로필을 변경하지 않고 실행 OS·Playwright 버전·우회 적용 여부를 검증 기록에 함께 남깁니다.
 
@@ -129,8 +131,8 @@ npm run test:smoke
 
 | 검사 | 명령 | 테스트 수 | 실행 위치 |
 | --- | --- | --- | --- |
-| 기본 브라우저 회귀 | `npm run test:browser` | 404 | 로컬 |
-| 문서 사이트 회귀 | `npx playwright test --config site/playwright.config.cjs` | 782 | 로컬 |
+| 기본 브라우저 회귀 | `npm run test:browser` | 503 | 로컬 |
+| 문서 사이트 회귀 | `npx playwright test --config site/playwright.config.cjs` | 1,219 | 로컬 |
 | 브라우저 엔진 호환 | `npm run test:compat` | 15 | 로컬 |
 
 위 검사를 품질 CI에 추가할 때는 GitHub Actions의 Linux 러너에서 글꼴·렌더링·타이밍 차이를 확인합니다. 두 번 이상 연속으로 통과하고 실행 시간이 CI 제한 안에 들어오면 별도 작업으로 추가합니다.
@@ -143,4 +145,4 @@ npm run test:smoke
 npm run test:package-isolation -- --release
 ```
 
-검사 책임·변경별 확인 사항·검증 기록은 [QA 안내](../qa/overview.md), 일시 선택기 재현 명령은 [Datetime picker QA](../qa/datetime-picker.md)에서 관리합니다.
+검사 책임·변경별 확인 사항·검증 기록은 [QA 안내](../qa/overview.md), 일시 선택기 재현 명령은 [DateTimePicker QA](../qa/datetime-picker.md)에서 관리합니다.

@@ -88,13 +88,13 @@ const outline = input => input.evaluate(element => {
 test('groups take their legend as the name and describe required, help and error with no axe violations', {tag:['@theme', '@mobile']}, async ({ page }, testInfo) => {
   const { cycle, channels, locked } = await mount(page, testInfo);
   // The visible 필수 mark stays out of the name. The radiogroup states it with aria-required,
-  // and the checkbox group, whose role does not take aria-required, describes it.
+  // and the checkbox group, whose role does not take aria-required, describes it with a hidden text.
   await expect(cycle).toHaveAttribute('aria-required', 'true');
   await expect(cycle).toHaveAttribute('aria-invalid', 'true');
   await expect(cycle).toHaveAccessibleDescription('설비 점검 간격입니다. 주기를 선택하세요.');
   await expect(channels).toHaveAttribute('aria-invalid', 'true');
   await expect(channels).toHaveAccessibleDescription('필수 알림 채널을 하나 이상 선택하세요.');
-  await expect(page.getByText('필수', { exact: true })).toHaveCount(2);
+  await expect(page.locator('.idsField-required')).toHaveText(['필수', '필수']);
   for (const radio of await cycle.getByRole('radio').all()) {
     await expect(radio).toHaveJSProperty('required', true);
     await expect(radio).toHaveAccessibleDescription('');

@@ -162,7 +162,7 @@ test('Badge offset moves the overlay while the target keeps pointer and keyboard
 test('Badge documents only notifications and points status labels to Chips', { tag: ['@theme', '@mobile'] }, async ({ page }) => {
   await page.goto('/index.html#/components/badge');
   const body = page.locator('.route-view[data-route="components/badge"]');
-  await expect(body.locator('h2')).toHaveText(['아이콘에 붙이는 배지', '조합 편집기', '점, 숫자, 최대값', '위치 조정', '사용 기준', 'Badge API']);
+  await expect(body.locator('h2')).toHaveText(['아이콘에 붙이는 배지', '사용 기준', '조합 편집기', '점, 숫자, 최대값', '위치 조정', 'Badge API', '스타일']);
   await expect(body.locator('.idsBadge-root:not(.idsBadge-overlay *)')).toHaveCount(0);
   await expect(body.getByRole('rowheader', {name:'shape', exact:true})).toHaveCount(0);
   await expect(body).not.toContainText('<BadgeAnchor');

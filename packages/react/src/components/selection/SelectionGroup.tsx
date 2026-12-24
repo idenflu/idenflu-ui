@@ -2,8 +2,11 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { ControlSizeContext, useControlSize } from "../../shared/control-size";
 import { hasFieldError } from "../../shared/field-error";
+import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared/forwarded-props";
+import { RequiredMark } from "../../shared/RequiredMark";
 import { useFormReset } from "../../shared/use-form-reset";
 import { useValue } from "../../shared/use-value";
+import type { LabelPositionProps } from "../../shared/field-types";
 import type { Size } from "../../shared/types";
 import { useLocale } from "../locale/LocaleProvider";
 import {
@@ -12,20 +15,19 @@ import {
 } from "./selection-group-context";
 
 /**
- * Classes added to the inner elements of CheckboxGroup and RadioGroup after the
- * package classes. className targets the fieldset that holds the title, items
- * and messages, like every field.
+ * CheckboxGroup과 RadioGroup의 내부 요소에 기본 클래스 뒤로 추가하는 클래스입니다.
+ * className은 다른 필드처럼 제목, 항목, 문구를 감싼 fieldset에 적용합니다.
  */
 export interface SelectionGroupClassNames {
-  /** The legend that shows label. */
+  /** label을 표시하는 legend입니다. */
   label?: string;
-  /** helperText message below the items. */
+  /** 항목 아래의 도움말입니다. */
   helperText?: string;
-  /** error message below the items. */
+  /** 항목 아래의 오류 문구입니다. */
   error?: string;
 }
 
-interface SelectionGroupSharedProps {
+interface SelectionGroupSharedProps extends FocusWithinProps, LabelPositionProps {
   /** 묶음 제목입니다. legend로 표시하며 묶음의 접근 가능한 이름이 됩니다. */
   label: React.ReactNode;
   /**
@@ -39,6 +41,11 @@ interface SelectionGroupSharedProps {
    */
   hideLabel?: boolean;
   /**
+   * fieldset의 id이며 제목과 설명을 연결하는 기준입니다.
+   * @defaultValue 자동 생성
+   */
+  id?: string;
+  /**
    * name을 지정하지 않은 항목에 전달할 제출 이름입니다.
    * @defaultValue undefined
    */
@@ -48,6 +55,13 @@ interface SelectionGroupSharedProps {
    * @defaultValue false
    */
   required?: boolean;
+  /**
+   * 필수 묶음의 제목 옆에 표시할 내용입니다. LocaleProvider의 requiredMark보다
+   * 우선하며, false나 null은 표시와 여백을 없앱니다. 화면 표시만 바꾸며
+   * CheckboxGroup의 필수 안내에는 field.required 문구를 유지합니다.
+   * @defaultValue LocaleProvider의 requiredMark, 없으면 field.required 문구
+   */
+  requiredMark?: React.ReactNode;
   /**
    * fieldset을 비활성화해 모든 항목의 조작과 제출을 막습니다.
    * @defaultValue false
@@ -139,6 +153,7 @@ const groupClasses = cva("idsSelectionGroup-root", {
   variants: {
     orientation: { vertical: null, horizontal: "idsSelectionGroup-horizontal" },
     hideLabel: { true: "idsSelectionGroup-labelHidden", false: null },
+    labelLeft: { true: "idsField-horizontal idsControl", false: null },
   },
 });
 
@@ -210,7 +225,10 @@ function SelectionGroupRoot({
   label,
   children,
   hideLabel = false,
+  labelPosition = "top",
+  id: idProp,
   required = false,
+  requiredMark,
   disabled,
   helperText,
   error,
@@ -220,24 +238,31 @@ function SelectionGroupRoot({
   classNames,
   "aria-describedby": describedBy,
   "aria-invalid": ariaInvalid,
+  onFocus,
+  onBlur,
+  ...rest
 }: SelectionGroupRootProps) {
   const root = React.useRef<HTMLFieldSetElement>(null);
   React.useImperativeHandle(forwardedRef, () => root.current!, []);
   useFormReset(root, onReset);
   const size = useControlSize(sizeProp);
   const text = useLocale().messages.field;
-  const id = React.useId();
+  const generatedId = React.useId();
+  const id = idProp ?? generatedId;
   const labelId = `${id}-label`;
   const requiredId = `${id}-required`;
   const helperId = `${id}-help`;
   const errorId = `${id}-error`;
   const showError = hasFieldError(error);
+  const labelLeft = labelPosition === "left" && !hideLabel;
   // A radiogroup states required with aria-required. A checkbox group's role
-  // does not take it, so the visible mark joins the group's description.
+  // does not take it, so a hidden field.required text joins the group's
+  // description. It stays the same when requiredMark changes or hides the mark.
+  const describesRequired = kind === "checkbox" && required;
   const described =
     [
       describedBy,
-      kind === "checkbox" && required && requiredId,
+      describesRequired && requiredId,
       helperText && helperId,
       showError && errorId,
     ]
@@ -248,14 +273,29 @@ function SelectionGroupRoot({
     <SelectionGroupContext.Provider value={group}>
       <ControlSizeContext.Provider value={size}>
         <fieldset
+          {...dataAttributes(rest)}
           ref={root}
-          className={groupClasses({ orientation, hideLabel, className })}
+          id={idProp}
+          className={groupClasses({ orientation, hideLabel, labelLeft, className })}
+          data-size={labelLeft ? size : undefined}
           role={kind === "radio" ? "radiogroup" : undefined}
           aria-labelledby={labelId}
           aria-describedby={described}
           aria-required={kind === "radio" && required ? true : undefined}
           aria-invalid={showError ? true : ariaInvalid}
           disabled={disabled}
+          onMouseDown={(event) => {
+            // Pressing an item's label drops focus until the click moves it to the item,
+            // which would report leaving a group that keeps the user inside.
+            const target = event.target as Element;
+            if (
+              target.closest("label") &&
+              !target.closest("a, button, input") &&
+              event.currentTarget.contains(event.currentTarget.ownerDocument.activeElement)
+            )
+              event.preventDefault();
+          }}
+          {...focusWithin({ onFocus, onBlur })}
         >
           <legend
             id={labelId}
@@ -264,13 +304,13 @@ function SelectionGroupRoot({
             }`}
           >
             {label}
-            {required && (
-              <span id={requiredId} className="idsField-required" aria-hidden="true">
-                {" "}
-                {text.required}
-              </span>
-            )}
+            {required && !hideLabel && <RequiredMark mark={requiredMark} />}
           </legend>
+          {describesRequired && (
+            <span id={requiredId} hidden>
+              {text.required}
+            </span>
+          )}
           <div className="idsControl idsSelectionGroup-items" data-size={size}>
             {children}
           </div>

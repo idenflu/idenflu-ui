@@ -47,6 +47,7 @@ export const componentStyles = [
   "src/components/slider/slider.css",
   "src/components/slides/slides.css",
   "src/components/card/card.css",
+  "src/components/empty-state/empty-state.css",
   "src/components/skeleton/skeleton.css",
   "src/components/spinner/spinner.css",
   "src/components/file-upload/file-upload.css",
@@ -62,4 +63,5 @@ export const componentStyles = [
   "src/components/divider/divider.css",
   "src/components/code-block/code-block.css",
   "src/components/grid/grid.css",
+  "src/components/chart/chart.css",
 ];

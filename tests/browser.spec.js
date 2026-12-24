@@ -192,17 +192,16 @@ for (const prefix of ['', '/dist']) {
     // Enter opens the document whose title matches exactly, even when an earlier result also contains it (Datetime picker for Time picker).
     for (const route of ['components/data-grid', 'components/time-picker']) {
       const title = documents.find(item => item.route === route).title;
-      if (isMobile) await page.getByRole('button', {name:'메뉴',exact:true}).click();
-      const search = page.getByRole('searchbox', {name:'문서 검색'});
+      await page.getByRole('button', {name:'문서 검색', exact:true}).click();
+      const dialog = page.getByRole('dialog', {name:'문서 검색', exact:true});
+      const search = dialog.getByRole('combobox', {name:'문서 검색', exact:true});
       await search.fill(title);
-      const result = page.getByRole('navigation', {name:'문서 탐색'}).getByRole('treeitem', {name:title, exact:true});
-      await expect(result).toHaveAttribute('href', `#/${route}`);
+      await expect(dialog.getByRole('option').first()).toContainText(title);
       await search.press('Enter');
       await expect(page.locator(`[data-route="${route}"]`)).toBeVisible();
       await expect(page.getByRole('heading', {level:1})).toHaveText(title);
       await expect(page.getByRole('heading', {level:1})).toBeFocused();
       if (isMobile) {
-        await expect(page.getByRole('dialog', {name:'문서 메뉴'})).toBeHidden();
         await expect.poll(() => page.evaluate(() =>
           document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
       }

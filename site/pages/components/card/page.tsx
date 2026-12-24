@@ -1,7 +1,6 @@
 import { ExampleSource } from "../../../components/ExampleSource";
-import { Grid, Chip, Card, CardTitle, CardDescription, CardLabel, CardFooter, CodeBlock, Icon } from "@idenflu/idf-ui-react";
+import { ButtonLink, Grid, Chip, Card, CardTitle, CardDescription, CardLabel, CardFooter, CodeBlock, Icon } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
-import { ButtonLink } from "../../../components/ButtonLink";
 import { APIReference } from "./api-reference";
 
 export function CardDemos() {
@@ -43,6 +42,21 @@ export function CardDemos() {
           </Card>
         </Grid>
         <ExampleSource id="doc-components-card-section-4" code={usage} />
+      </Section>
+      <Section
+        id="card-usage"
+        numbered={false}
+        title="사용 기준"
+        description="Card는 제목, 요약, 상태를 하나의 콘텐츠 단위로 묶는 article입니다."
+      >
+        <ul className="site-stack">
+          <li>프로젝트, 문서처럼 같은 형식의 항목을 나란히 비교할 때 사용합니다. 여러 카드의 열 배치는 Grid로 지정합니다.</li>
+          <li>요약 정보처럼 가볍게 묶을 때는 <code>variant="fill"</code>을 사용합니다. 주변 배경과 카드 색이 같거나 경계가 뚜렷해야 할 때는 기본 카드를 사용합니다.</li>
+          <li>모서리는 <code>--control-radius</code>를 따릅니다. 카드 하나만 다르게 표시하려면 <code>{"style={{ borderRadius: 8 }}"}</code>처럼 지정합니다.</li>
+          <li>제목 없이 배치나 여백만 필요하면 Box를, 여러 열의 값을 비교하는 목록은 Table을 사용합니다.</li>
+          <li>Card에는 클릭 동작이 없습니다. 이동이나 실행이 필요하면 이동할 곳을 설명하는 링크나 버튼을 카드 안에 둡니다.</li>
+          <li>CardTitle은 기본 h3입니다. 카드가 놓인 문서의 제목 계층에 맞게 as를 지정합니다.</li>
+        </ul>
       </Section>
       <Section
         title="동작이 있는 카드"
@@ -93,20 +107,6 @@ export function CardDemos() {
         </Grid>
         <CodeBlock code={iconCode} language="tsx" copy aria-label="아이콘이 있는 카드 코드" />
       </Section>
-      <Section
-        id="card-usage"
-        title="사용 기준"
-        description="Card는 제목, 요약, 상태를 하나의 콘텐츠 단위로 묶는 article입니다."
-      >
-        <ul className="site-stack">
-          <li>프로젝트, 문서처럼 같은 형식의 항목을 나란히 비교할 때 사용합니다. 여러 카드의 열 배치는 Grid로 지정합니다.</li>
-          <li>요약 정보처럼 가볍게 묶을 때는 <code>variant="fill"</code>을 사용합니다. 주변 배경과 카드 색이 같거나 경계가 뚜렷해야 할 때는 기본 카드를 사용합니다.</li>
-          <li>모서리는 <code>--control-radius</code>를 따릅니다. 카드 하나만 다르게 표시하려면 <code>{"style={{ borderRadius: 8 }}"}</code>처럼 지정합니다.</li>
-          <li>제목 없이 배치나 여백만 필요하면 Box를, 여러 열의 값을 비교하는 목록은 Table을 사용합니다.</li>
-          <li>Card에는 클릭 동작이 없습니다. 이동이나 실행이 필요하면 이동할 곳을 설명하는 링크나 버튼을 카드 안에 둡니다.</li>
-          <li>CardTitle은 기본 h3입니다. 카드가 놓인 문서의 제목 계층에 맞게 as를 지정합니다.</li>
-        </ul>
-      </Section>
       <APIReference />
     </>
   );
@@ -135,16 +135,16 @@ export const usage = `import { Chip, Card, CardDescription, CardFooter, CardLabe
   </Card>
 </Grid>`;
 
-const actionCode = `import { Card, CardDescription, CardFooter, CardLabel, CardTitle, Icon } from "@idenflu/idf-ui-react";
+const actionCode = `import { ButtonLink, Card, CardDescription, CardFooter, CardLabel, CardTitle, Icon } from "@idenflu/idf-ui-react";
 
 <Card>
   <CardLabel>RESOURCE</CardLabel>
   <CardTitle>컴포넌트 살펴보기</CardTitle>
   <CardDescription>자주 쓰는 UI 요소와 사용 예시를 확인합니다.</CardDescription>
   <CardFooter>
-    <a href="/components/buttons">
+    <ButtonLink variant="outline" href="/components/buttons">
       컴포넌트 보기 <Icon name="arrow-right" />
-    </a>
+    </ButtonLink>
   </CardFooter>
 </Card>`;
 

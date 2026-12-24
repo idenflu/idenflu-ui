@@ -35,7 +35,10 @@ function projectList(example) {
     keyword: bar.getByRole('searchbox', { name: '검색어', exact: true }),
     team: bar.getByRole('combobox', { name: /^담당 팀/ }),
     applied: bar.getByRole('group', { name: '적용한 조건', exact: true }),
+    settings: example.getByText(/^예제 .+ 및 조회 상태$/),
     state: example.getByRole('group', { name: '목록 상태', exact: true }),
+    summary: example.getByRole('group', { name: '결과 요약', exact: true }),
+    notice: example.getByRole('status').filter({ hasText: '아직 적용하지 않았습니다' }),
     status: grid.getByRole('status').first(),
     outcome: example.getByRole('combobox', { name: /^다음 응답/ }),
     log: example.getByRole('list', { name: '요청 기록', exact: true }).getByRole('listitem'),
@@ -45,8 +48,21 @@ function projectList(example) {
 test('project list keeps the applied query until a new search opens its first page', { tag: ['@mobile', '@theme'] }, async ({ page }) => {
   const errors = collectPageErrors(page);
   const example = await openExample(page, 'project-list');
-  const { grid, keyword, team, applied, state, status } = projectList(example);
+  const { grid, keyword, team, applied, state, status, settings, summary, notice } = projectList(example);
   await expect(status).toHaveText('1–5 / 14개 항목');
+  await expect(summary).toHaveText('전체 · 기본 순서 · 1페이지');
+  await expect(notice).toHaveCount(0);
+
+  // The notice stays on screen while the settings are folded, and goes when the value is restored.
+  await expect(state).toBeHidden();
+  await keyword.fill('결제');
+  await expect(notice).toBeVisible();
+  await expect(summary).toHaveText('전체 · 기본 순서 · 1페이지');
+  await keyword.fill('');
+  await expect(notice).toHaveCount(0);
+  await settings.focus();
+  await page.keyboard.press('Enter');
+  await expect(state).toBeVisible();
 
   await choose(page, team, '플랫폼 개발');
   await expect(state).toContainText('담당 팀 플랫폼 개발 · 아직 적용하지 않음');
@@ -54,6 +70,7 @@ test('project list keeps the applied query until a new search opens its first pa
   await keyword.press('Enter');
   await expect(status).toHaveText('1–5 / 6개 항목');
   await expect(applied).toContainText('담당 팀 · 플랫폼 개발');
+  await expect(summary).toHaveText('담당 팀 플랫폼 개발 · 기본 순서 · 1페이지');
 
   const pageTwo = grid.getByRole('button', { name: '2페이지', exact: true });
   await pageTwo.focus();
@@ -66,6 +83,8 @@ test('project list keeps the applied query until a new search opens its first pa
   await expect(status).toHaveText('6–6 / 6개 항목');
   await expect(pageTwo).toHaveAttribute('aria-current', 'page');
   await expect(applied).not.toContainText('검색어');
+  await expect(summary).toHaveText('담당 팀 플랫폼 개발 · 기본 순서 · 2페이지');
+  await expect(notice).toBeVisible();
 
   // Running the query applies the new conditions on the first page.
   await keyword.press('Enter');
@@ -74,6 +93,8 @@ test('project list keeps the applied query until a new search opens its first pa
   await expect(applied).toContainText('담당 팀 · 플랫폼 개발');
   await expect(state).toContainText('1페이지');
   await expect(state).not.toContainText('아직 적용하지 않음');
+  await expect(notice).toHaveCount(0);
+  await expect(summary).toHaveText('검색어 결제 · 담당 팀 플랫폼 개발 · 기본 순서 · 1페이지');
   await expect(grid.getByRole('row').filter({ hasText: '결제 흐름 개선' })).toHaveCount(1);
   await expectNoPageOverflow(page);
   expect(errors).toEqual([]);
@@ -81,7 +102,7 @@ test('project list keeps the applied query until a new search opens its first pa
 
 test('project list sort and paging keep the filter, and resetting an empty result restores the list and search focus', { tag: '@mobile' }, async ({ page }) => {
   const example = await openExample(page, 'project-list');
-  const { bar, grid, keyword, team, applied, state, status } = projectList(example);
+  const { bar, grid, keyword, team, applied, status, summary } = projectList(example);
   await choose(page, team, '플랫폼 개발');
   await bar.getByRole('button', { name: '조회', exact: true }).click();
   await expect(status).toHaveText('1–5 / 6개 항목');
@@ -90,7 +111,7 @@ test('project list sort and paging keep the filter, and resetting an empty resul
   await grid.getByRole('button', { name: '마감일', exact: true }).click();
   await expect(due).toHaveAttribute('aria-sort', 'ascending');
   await expect(grid.locator('tbody tr').first()).toContainText('API 콘솔');
-  await expect(state).toContainText('마감일 오름차순');
+  await expect(summary).toHaveText('담당 팀 플랫폼 개발 · 마감일 오름차순 · 1페이지');
   await grid.getByRole('button', { name: '다음', exact: true }).click();
   await expect(status).toHaveText('6–6 / 6개 항목');
   await expect(grid.locator('tbody tr').first()).toContainText('운영 대시보드');
@@ -99,7 +120,9 @@ test('project list sort and paging keep the filter, and resetting an empty resul
   await keyword.fill('없는 프로젝트');
   await keyword.press('Enter');
   await expect(grid).toContainText('조건에 맞는 프로젝트가 없습니다.');
-  await expect(state.getByRole('status')).toHaveText('조건에 맞는 프로젝트가 없습니다.');
+  await expect(example.getByRole('status').filter({ hasText: '조건에 맞는 프로젝트가 없습니다.' })).toHaveCount(1);
+  // There are no rows to sort or page, so only the conditions are named.
+  await expect(summary).toHaveText('검색어 없는 프로젝트 · 담당 팀 플랫폼 개발');
   await grid.getByRole('button', { name: '조건 초기화', exact: true }).click();
   await expect(keyword).toBeFocused();
   await expect(keyword).toHaveValue('');
@@ -114,13 +137,16 @@ test('project list sort and paging keep the filter, and resetting an empty resul
 test('project list retries a failed query with the same conditions and ignores a late earlier response', { tag: '@mobile' }, async ({ page }) => {
   const errors = collectPageErrors(page);
   const example = await openExample(page, 'project-list');
-  const { bar, grid, keyword, applied, state, status, outcome, log } = projectList(example);
+  const { bar, grid, keyword, applied, status, outcome, log, settings, summary } = projectList(example);
 
+  await expect(outcome).toBeHidden();
+  await settings.click();
   await choose(page, outcome, '실패');
   await keyword.fill('포털');
   await keyword.press('Enter');
   await expect(grid).toContainText('프로젝트를 조회하지 못했습니다. 같은 조건으로 다시 시도하세요.');
   await expect(log.first()).toHaveText('요청 1 · 검색어 포털 — 실패');
+  await expect(summary).toHaveText('조회 실패 · 검색어 포털 · 항목 수는 이전 조회 기준');
   await expect(applied).toContainText('검색어 · 포털');
   // The example control applies to one request only.
   await expect(outcome).toHaveAccessibleName(/정상/);
@@ -128,6 +154,7 @@ test('project list retries a failed query with the same conditions and ignores a
   await retry.focus();
   await page.keyboard.press('Enter');
   await expect(status).toHaveText('1–1 / 1개 항목');
+  await expect(summary).toHaveText('검색어 포털 · 기본 순서 · 1페이지');
   await expect(log.first()).toHaveText('요청 2 · 검색어 포털 — 결과에 반영');
   await expect(grid.getByRole('row').filter({ hasText: '파트너 포털' })).toHaveCount(1);
   // The retry button disappeared while loading; focus continues on the list.
@@ -137,6 +164,7 @@ test('project list retries a failed query with the same conditions and ignores a
   await choose(page, outcome, '느린 응답');
   await keyword.fill('결제');
   await keyword.press('Enter');
+  await expect(summary).toHaveText('조회 중 · 검색어 결제 · 항목 수는 이전 조회 기준');
   await keyword.fill('접근성');
   await keyword.press('Enter');
   await expect(log.first()).toHaveText('요청 4 · 검색어 접근성 — 결과에 반영');
@@ -150,10 +178,65 @@ test('project list retries a failed query with the same conditions and ignores a
   await choose(page, outcome, '등록된 프로젝트 없음');
   await bar.getByRole('button', { name: '초기화', exact: true }).click();
   await expect(grid).toContainText('등록된 프로젝트가 없습니다.');
-  await expect(state.getByRole('status')).toHaveText('등록된 프로젝트가 없습니다.');
+  await expect(example.getByRole('status').filter({ hasText: '등록된 프로젝트가 없습니다.' })).toHaveCount(1);
   await grid.getByRole('button', { name: '다시 조회', exact: true }).click();
   await expect(status).toHaveText('1–5 / 14개 항목');
   expect(errors).toEqual([]);
+});
+
+test('project list shows its first page of rows on opening, with the fields and actions on one line', { tag: '@theme' }, async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const example = await openExample(page, 'project-list');
+  const { bar, grid, keyword } = projectList(example);
+  const rows = grid.locator('tbody tr[data-grid-row-id]');
+  await expect(rows).toHaveCount(5);
+  await page.evaluate(() => document.fonts.ready);
+  await expect(rows.last()).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+  const controls = [keyword, bar.getByRole('textbox', { name: /^마감일 끝/ }), bar.getByRole('button', { name: '조회', exact: true })];
+  const centers = [];
+  for (const control of controls) {
+    const box = await control.boundingBox();
+    centers.push(box.y + box.height / 2);
+  }
+  expect(Math.max(...centers) - Math.min(...centers)).toBeLessThanOrEqual(2);
+
+  const name = rows.first().getByText('디자인 시스템 v2', { exact: true });
+  await expect(name).toHaveCSS('font-weight', '500');
+  await expect(rows.first().getByText('PRJ-001', { exact: true })).toHaveCSS('font-size', '12px');
+});
+
+test('project list stacks its fields, folds the guide and still shows the first row at 390px', { tag: '@theme' }, async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const example = await openExample(page, 'project-list');
+  const { bar, grid, keyword, team, notice, settings, summary, state } = projectList(example);
+  const search = bar.getByRole('button', { name: '조회', exact: true });
+  const guide = example.getByText(/^담당 팀에서 플랫폼 개발을 조회한 뒤/);
+  await expect(guide).toBeHidden();
+  await page.evaluate(() => document.fonts.ready);
+  // The columns scroll sideways, so the row is measured by height and only its first cell in full.
+  const firstRow = grid.locator('tbody tr[data-grid-row-id]').first();
+  await expect(firstRow.locator('td').first()).toBeInViewport({ ratio: 1 });
+  const rowBox = await firstRow.boundingBox();
+  expect(rowBox.y).toBeGreaterThanOrEqual(0);
+  expect(rowBox.y + rowBox.height).toBeLessThanOrEqual(844);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  // The default summary shares the line of the list title.
+  const [title, line] = [await grid.getByText('프로젝트 목록', { exact: true }).first().boundingBox(), await summary.boundingBox()];
+  expect(Math.abs(title.y + title.height / 2 - line.y - line.height / 2)).toBeLessThanOrEqual(4);
+  // One fold holds the guide, the settings and the state.
+  await expect(example.locator('summary')).toHaveCount(1);
+  await settings.click();
+  await expect(guide).toBeVisible();
+  await expect(state).toBeVisible();
+
+  const boxes = [];
+  for (const control of [keyword, team, bar.getByRole('textbox', { name: /^마감일 시작/ }), search]) boxes.push(await control.boundingBox());
+  for (let index = 1; index < boxes.length; index++) expect(boxes[index].y).toBeGreaterThanOrEqual(boxes[index - 1].y + boxes[index - 1].height);
+  await keyword.fill('결제');
+  await expect(notice).toBeVisible();
+  await expectNoPageOverflow(page);
 });
 
 function projectDetail(page, example) {

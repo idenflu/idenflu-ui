@@ -21,6 +21,20 @@ export function SkeletonDemos() {
         </div>
         <ExampleSource id="doc-components-skeleton-section-4" code={usage} />
       </Section>
+      <Section
+        id="skeleton-usage"
+        numbered={false}
+        title="사용 기준"
+        description="Skeleton은 불러올 콘텐츠의 배치를 미리 보여 주는 자리 표시입니다."
+      >
+        <ul className="site-stack">
+          <li>카드, 목록처럼 불러올 콘텐츠의 모양을 알 수 있을 때 사용합니다. 실제 콘텐츠와 비슷한 크기와 모양으로 배치합니다.</li>
+          <li>배치를 예상할 수 없거나 짧은 대기는 <a className="foundation-token-link" href="#/components/spinner">Spinner</a>, 진행률을 알 수 있는 작업은 <a className="foundation-token-link" href="#/components/progress">Progress</a>를 사용합니다.</li>
+          <li>지표 카드의 자리를 유지하며 조회하는 화면은 <a className="foundation-token-link" href="#/patterns/dashboard">대시보드</a>에서 확인합니다.</li>
+          <li>Skeleton은 보조 기술에서 숨겨집니다. 감싼 영역에 role="status"와 aria-label을 지정해 불러오는 중임을 알립니다.</li>
+          <li>로딩, 오류, 빈 목록 상태를 함께 전환해야 하면 DataState를 사용합니다.</li>
+        </ul>
+      </Section>
       <Section title="모양">
         <Grid container columns={{ xs: 1, md: 3 }} gap={24}>
           {(["square", "rounded", "circle"] as const).map((shape) => (
@@ -60,18 +74,6 @@ export function SkeletonDemos() {
           ))}
         </Grid>
         <CodeBlock code={animationCode} language="tsx" copy aria-label="스켈레톤 애니메이션 코드" />
-      </Section>
-      <Section
-        id="skeleton-usage"
-        title="사용 기준"
-        description="Skeleton은 불러올 콘텐츠의 배치를 미리 보여 주는 자리 표시입니다."
-      >
-        <ul className="site-stack">
-          <li>카드, 목록처럼 불러올 콘텐츠의 모양을 알 수 있을 때 사용합니다. 실제 콘텐츠와 비슷한 크기와 모양으로 배치합니다.</li>
-          <li>배치를 예상할 수 없거나 짧은 대기는 Spinner, 진행률을 알 수 있는 작업은 Progress를 사용합니다.</li>
-          <li>Skeleton은 보조 기술에서 숨겨집니다. 감싼 영역에 role="status"와 aria-label을 지정해 불러오는 중임을 알립니다.</li>
-          <li>로딩, 오류, 빈 목록 상태를 함께 전환해야 하면 DataState를 사용합니다.</li>
-        </ul>
       </Section>
       <APIReference />
     </>

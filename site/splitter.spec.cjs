@@ -6,18 +6,41 @@ test.beforeEach(async ({page}) => {
 });
 
 const separator = page => page.getByRole('separator', {name:'프로젝트 탐색 너비'});
-async function expectGripColor(handle, active) {
-  const grip = handle.locator('.idsSplitter-grip');
-  const color = await grip.evaluate((element, active) => {
-    const probe = document.createElement('span');
-    probe.style.color = active ? 'var(--primary)' : 'var(--text-secondary)';
-    element.append(probe);
-    const value = getComputedStyle(probe).color;
-    probe.remove();
-    return value;
-  }, active);
-  await expect(grip).toHaveCSS('background-color', color);
+const transparent = 'rgba(0, 0, 0, 0)';
+// The painted line above and below the grip, the dots and the grip fill.
+const paint = handle => handle.evaluate(element => {
+  const before = getComputedStyle(element, '::before'), after = getComputedStyle(element, '::after');
+  const grip = element.querySelector('.idsSplitter-grip');
+  return {
+    line:[before.backgroundColor, after.backgroundColor],
+    dot:getComputedStyle(grip, '::before').backgroundImage.match(/(?:rgba?|color)\([^)]*\)/)[0],
+    fill:getComputedStyle(grip).backgroundColor,
+  };
+});
+const token = (page, name) => page.evaluate(name => {
+  const probe = document.createElement('span');
+  probe.style.color = `var(${name})`;
+  document.body.append(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}, name);
+async function looks(page) {
+  const colors = {};
+  for (const name of ['--border', '--_field-border', '--primary', '--primary-lightest', '--primary-lighter']) colors[name] = await token(page, name);
+  const line = color => [color, color];
+  return {
+    rest:{line:line(colors['--border']), dot:colors['--_field-border'], fill:transparent},
+    hover:{line:line(colors['--border']), dot:colors['--primary'], fill:colors['--primary-lightest']},
+    drag:{line:line(colors['--primary']), dot:colors['--primary'], fill:colors['--primary-lighter']},
+  };
 }
+// Panel and content boxes, to show that a state change moves nothing.
+const geometry = page => page.locator('#splitter-project .projectPanels').evaluate(root =>
+  [...root.children, ...root.querySelectorAll('button, input, .idsSplitter-grip')].map(element => {
+    const {x, width, height} = element.getBoundingClientRect();
+    return [x, width, height];
+  }));
 
 async function expectRatio(page, value) {
   const handle = separator(page);
@@ -32,7 +55,7 @@ async function expectRatio(page, value) {
   expect(actual).toBeCloseTo(value, 1);
 }
 
-test('the toolbar spans both panels and the bar is centered in the full drag area',
+test('a full-height line and eight centered dots mark the boundary under an unbroken toolbar line',
   {tag:['@mobile','@theme']}, async ({page}) => {
     const handle = separator(page);
     const panels = page.locator('#splitter-project .projectPanels');
@@ -40,35 +63,116 @@ test('the toolbar spans both panels and the bar is centered in the full drag are
       const toolbar = root.previousElementSibling;
       const line = toolbar.getBoundingClientRect();
       const body = root.getBoundingClientRect();
+      const bar = root.querySelector('[role="separator"]').getBoundingClientRect();
       return {
         border: getComputedStyle(toolbar).borderBottomWidth,
         aligned: line.left === body.left && line.right === body.right && line.bottom === body.top,
+        meets: Math.abs(bar.top - line.bottom) < .1 && Math.abs(bar.bottom - body.bottom) < .1,
       };
     });
-    expect(header).toEqual({border:'1px', aligned:true});
+    expect(header).toEqual({border:'1px', aligned:true, meets:true});
     const nav = panels.getByRole('group', {name:'내용 선택'});
     await expect(nav).toHaveCSS('border-top-width','0px');
     await expect(nav.getByRole('button').first()).toHaveCSS('border-bottom-width','0px');
     const grip = handle.locator('.idsSplitter-grip');
     await expect(grip).toBeEmpty();
-    await expect(grip).toHaveCSS('border-top-width','0px');
     const target = await handle.boundingBox();
     const box = await grip.boundingBox();
     expect(target.width).toBe(24);
-    expect(box.width).toBe(4);
-    expect(box.height).toBe(32);
+    expect([box.width, box.height]).toEqual([12, 32]);
     expect(box.x + box.width / 2).toBeCloseTo(target.x + target.width / 2, 1);
     expect(box.y + box.height / 2).toBeCloseTo(target.y + target.height / 2, 1);
+    // Two 1px parts fill the height the grip leaves, so the line never crosses the dots.
+    const marks = await handle.evaluate(element => {
+      const read = (node, pseudo) => { const {width, height, backgroundSize} = getComputedStyle(node, pseudo); return {width:parseFloat(width), height:parseFloat(height), backgroundSize}; };
+      return {parts:[read(element, '::before'), read(element, '::after')], dots:read(element.querySelector('.idsSplitter-grip'), '::before')};
+    });
+    expect(marks.parts.map(part => part.width)).toEqual([1, 1]);
+    expect(marks.parts[0].height).toBeGreaterThan(0);
+    expect(marks.parts[0].height).toBeCloseTo(marks.parts[1].height, 1);
+    expect(marks.parts[0].height + marks.parts[1].height + box.height).toBeCloseTo(target.height, 1);
+    // The narrow grip has two columns and four rows inside the same 24px drag target.
+    expect(marks.dots).toEqual({width:8, height:28, backgroundSize:'4px 7px'});
+    expect(await paint(handle)).toEqual((await looks(page)).rest);
   });
 
-test('the grip highlights on hover and returns to neutral on pointer exit', {tag:['@theme']}, async ({page}) => {
+test('hover, drag and keyboard focus look different and settle back without moving content', {tag:['@theme']}, async ({page}) => {
   const handle = separator(page);
-  await expectGripColor(handle, false);
+  await handle.scrollIntoViewIfNeeded();
+  const look = await looks(page);
+  expect(new Set(Object.values(look).map(state => JSON.stringify(state))).size).toBe(3);
+  const before = await geometry(page);
+  expect(await paint(handle)).toEqual(look.rest);
   await handle.hover();
-  await expectGripColor(handle, true);
+  expect(await paint(handle)).toEqual(look.hover);
+  expect(await geometry(page)).toEqual(before);
+  await page.mouse.down();
+  await expect(handle).toHaveAttribute('data-dragging','true');
+  expect(await paint(handle)).toEqual(look.drag);
+  expect(await geometry(page)).toEqual(before);
+  await page.mouse.up();
+  await expect(handle).not.toHaveAttribute('data-dragging');
+  expect(await paint(handle)).toEqual(look.hover);
   await page.mouse.move(0, 0);
-  await expectGripColor(handle, false);
+  expect(await paint(handle)).toEqual(look.rest);
+  // The keyboard ring appears on its own, over the neutral marks.
+  await page.getByLabel('메모',{exact:true}).focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(handle).toBeFocused();
+  await expect(handle).toHaveCSS('outline-width','2px');
+  await expect(handle).toHaveCSS('outline-color', await token(page, '--focus'));
+  expect(await paint(handle)).toEqual(look.rest);
+  expect(await geometry(page)).toEqual(before);
 });
+
+test('forced colors keep the line, dots, drag and focus visible', {tag:['@theme']}, async ({page}) => {
+  await page.emulateMedia({forcedColors:'active'});
+  const handle = separator(page);
+  await handle.scrollIntoViewIfNeeded();
+  const system = await page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.style.forcedColorAdjust = 'none';
+    document.body.append(probe);
+    const values = Object.fromEntries(['Canvas','CanvasText','Highlight','HighlightText'].map(name => {
+      probe.style.color = name;
+      return [name, getComputedStyle(probe).color];
+    }));
+    probe.remove();
+    return values;
+  });
+  const text = [system.CanvasText, system.CanvasText];
+  expect(await paint(handle)).toEqual({line:text, dot:system.CanvasText, fill:system.Canvas});
+  await handle.hover();
+  expect(await paint(handle)).toEqual({line:text, dot:system.Highlight, fill:system.Canvas});
+  await page.mouse.down();
+  await expect.poll(() => paint(handle)).toEqual({line:[system.Highlight, system.Highlight], dot:system.HighlightText, fill:system.Highlight});
+  await page.mouse.up();
+  await page.mouse.move(0, 0);
+  await page.getByLabel('메모',{exact:true}).focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(handle).toHaveCSS('outline-color', system.Highlight);
+  expect(await paint(handle)).toEqual({line:text, dot:system.CanvasText, fill:system.Canvas});
+});
+
+test('the example can tint the navigation up to the line and keeps the panels, ratio and draft',
+  {tag:['@mobile','@theme']}, async ({page}) => {
+    const root = page.locator('#splitter-project .projectPanels');
+    const choice = name => page.getByRole('group',{name:'탐색 패널 배경'}).getByRole('button',{name,exact:true});
+    const panelFill = () => root.locator(':scope > .idsSplitter-panel').evaluateAll(panels => panels.map(panel => getComputedStyle(panel).backgroundColor));
+    const note = page.getByLabel('메모',{exact:true});
+    await note.fill('수정 중');
+    await separator(page).press('ArrowRight');
+    await expect(root).toHaveCSS('background-image','none');
+    await choice('옅은 중립색').click();
+    await expect(root).toHaveCSS('background-image', /linear-gradient/);
+    // The package panels stay transparent; only the example paints a background.
+    expect(await panelFill()).toEqual([transparent, transparent]);
+    await expectRatio(page,38);
+    await expect(note).toHaveValue('수정 중');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+    await choice('배경 없음').click();
+    await expect(root).toHaveCSS('background-image','none');
+  });
 
 test('keyboard resize and reset preserve the active page and unsaved edits',
   {tag:['@mobile','@theme']}, async ({page}) => {
@@ -83,7 +187,6 @@ test('keyboard resize and reset preserve the active page and unsaved edits',
     await page.keyboard.press('Shift+Tab');
     await expect(handle).toBeFocused();
     await expect(handle).toHaveCSS('outline-style','solid');
-    await expectGripColor(handle, true);
     for (const [key,value] of [['ArrowRight',38],['Home',28],['ArrowLeft',28],['End',57],['ArrowRight',57],['Enter',36]]) {
       await handle.press(key);
       await expectRatio(page,value);
@@ -103,34 +206,69 @@ test('keyboard resize and reset preserve the active page and unsaved edits',
     }
   });
 
-test('mouse capture follows the pointer outside the grip and releases on pointerup', async ({page})=>{
+test('the full height and both 24px edges start a drag that follows the captured pointer', async ({page})=>{
   const handle = separator(page);
+  await page.getByRole('button',{name:'일정',exact:true}).click();
+  const note = page.getByLabel('메모',{exact:true});
+  await note.fill('수정 중');
   await handle.scrollIntoViewIfNeeded();
-  const {x,y,height} = await handle.boundingBox();
-  // The transparent edge outside the visible grip still starts a drag.
-  await page.mouse.move(x+1,y+height/2);
-  await page.mouse.down();
-  await page.mouse.move(x+400,y+height);
-  await expectRatio(page,57);
-  await page.mouse.move(x-190,y-10);
-  await expectRatio(page,28);
-  await page.mouse.up();
-  await page.mouse.move(x+200,y);
-  await expectRatio(page,28);
+  for (const [edgeX, edgeY] of [[1,.5],[23,.5],[1,0],[23,1]]) {
+    await page.getByRole('button',{name:'기본 너비',exact:true}).click();
+    await expectRatio(page,36);
+    const {x,y,height} = await handle.boundingBox();
+    const startY = y + Math.min(height-1, Math.max(1, height*edgeY));
+    await page.mouse.move(x+edgeX,startY);
+    await page.mouse.down();
+    await page.mouse.move(x+edgeX+400,y+height+20);
+    await expectRatio(page,57);
+    await expect(handle).toHaveAttribute('data-dragging','true');
+    await page.mouse.move(x+edgeX-190,y-10);
+    await expectRatio(page,28);
+    await page.mouse.up();
+    await expect(handle).not.toHaveAttribute('data-dragging');
+    await page.mouse.move(x+200,y);
+    await expectRatio(page,28);
+  }
+  await expect(note).toHaveValue('수정 중');
+  await expect(page.getByRole('button',{name:'일정',exact:true})).toHaveAttribute('aria-current','true');
 });
 
-test('a touch drag resizes and releases on cancellation', {tag:['@mobile','@mobile-only']}, async ({page})=>{
+test('a touch drag from either edge resizes, highlights and releases on cancellation', {tag:['@mobile','@mobile-only']}, async ({page})=>{
   const session = await page.context().newCDPSession(page);
   const handle = separator(page);
-  await handle.scrollIntoViewIfNeeded();
+  const look = await looks(page);
   const touch = (type, point) => session.send('Input.dispatchTouchEvent',{type,touchPoints:point?[point]:[]});
-  for (const [target, value, finish] of [[295,57,'touchCancel'],[20,28,'touchEnd']]) {
+  for (const [edgeX, edgeY, target, value, finish] of [[2,.1,295,57,'touchCancel'],[22,.9,20,28,'touchEnd']]) {
+    // The first drag narrows the detail panel. Its text wraps, so the next
+    // touch point can end up below the viewport even though the grip is visible.
+    await handle.evaluate(element => element.scrollIntoView({block:'center', behavior:'instant'}));
     const box = await handle.boundingBox();
-    const y = box.y + box.height/2;
-    await touch('touchStart',{x:box.x+box.width/2,y});
+    const y = box.y + box.height*edgeY;
+    expect(await handle.evaluate((el,point) => el.contains(document.elementFromPoint(point.x,point.y)), {x:box.x+edgeX,y})).toBe(true);
+    await touch('touchStart',{x:box.x+edgeX,y});
     await touch('touchMove',{x:target,y});
     await expectRatio(page,value);
+    expect(await paint(handle)).toEqual(look.drag);
     await touch(finish);
+    await expect(handle).not.toHaveAttribute('data-dragging');
+    // Touch leaves no hover color behind.
+    expect(await paint(handle)).toEqual(look.rest);
     await expectRatio(page,value);
   }
+});
+
+test('the master-detail pattern shares the line and keeps its split', {tag:['@theme']}, async ({page})=>{
+  await page.goto('/index.html#/patterns/master-detail');
+  const handle = page.getByRole('separator',{name:'목록 너비',exact:true});
+  await expect(handle).toHaveAttribute('aria-valuenow','40');
+  expect(await paint(handle)).toEqual((await looks(page)).rest);
+  const edges = await handle.evaluate(element => {
+    const box = element.getBoundingClientRect(), root = element.parentElement.getBoundingClientRect();
+    return [box.width, box.top - root.top, box.bottom - root.bottom];
+  });
+  for (const [index, value] of [24,0,0].entries()) expect(edges[index]).toBeCloseTo(value,1);
+  await handle.press('ArrowRight');
+  await expect(handle).toHaveAttribute('aria-valuenow','45');
+  await handle.dblclick();
+  await expect(handle).toHaveAttribute('aria-valuenow','40');
 });

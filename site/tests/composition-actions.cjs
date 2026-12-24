@@ -169,7 +169,7 @@ const compositions = [
         // The Select popup can hold a status of its own for search results.
         await expect(root.getByRole('status').filter({hasText:/^2026년/})).toHaveText(`2026년 ${month}월 지표를 표시합니다.`);
         await expect(root.locator('[aria-busy="true"]')).toHaveCount(0);
-        await expect(areas(month).locator('.idsCard-root').first()).toContainText(`${received}건`);
+        await expect(areas(month).getByRole('list', {name:'핵심 지표'}).getByRole('listitem').first()).toContainText(`${received}건`);
         await expect(areas(month).getByText(/^접수는 /)).toHaveText(chart);
         await expect(areas(month).locator('tfoot td').first()).toHaveText(String(received));
       };

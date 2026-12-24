@@ -150,7 +150,7 @@
 }
 
 .idsDatePicker-instruction {
-  margin-bottom: var(--space-02);
+  margin: 0 0 var(--space-02);
   color: var(--text-secondary);
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);

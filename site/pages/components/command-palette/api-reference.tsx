@@ -1,5 +1,5 @@
 import { Section } from "../../../components/Section";
-import { ReferenceTable } from "../field-api-table";
+import { focusProps, ReferenceTable } from "../field-api-table";
 
 export function APIReference() {
   return (
@@ -16,7 +16,9 @@ export function APIReference() {
         ["filter", "true", "공백과 대소문자를 무시하고 부분 일치로 찾습니다. 앱이 검색한 결과를 전달할 때는 false로 설정합니다."],
         ["emptyText", "지역화된 검색 결과 없음 문구", "결과가 없을 때 보조 기술에도 알릴 문구입니다."],
         ["className", "undefined", "입력과 목록을 감싼 영역에 클래스를 추가합니다."],
+        ["id", "자동 ID", "검색 입력의 id입니다. data-*도 검색 입력에 전달합니다."],
         ["ref", "undefined", "검색 입력을 가리킵니다. Dialog의 initialFocusRef로 사용할 수 있습니다."],
+        ...focusProps,
       ]} />
       <ReferenceTable label="CommandPaletteItem 속성" contracts="CommandPaletteItem" rows={[
         ["id", "필수", "모든 그룹에서 고유한 식별자입니다. 검색 결과가 바뀌어도 같은 항목에는 같은 값을 사용합니다."],

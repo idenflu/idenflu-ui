@@ -4,8 +4,8 @@ import { type Size } from "../../shared/types";
 import { overlayPosition, type BadgeAnchorOffset } from "./offset";
 
 /**
- * info marks ongoing, in-review and informational states and keeps the blue
- * status steps. primary follows the brand steps for explicit brand emphasis.
+ * 진행 중, 검토 중과 안내에는 브랜드를 바꿔도 파란 상태색을 유지하는 info를, 브랜드
+ * 강조에는 브랜드 색을 따르는 primary를 사용합니다.
  */
 export type BadgeColor =
   | "neutral"
@@ -28,26 +28,54 @@ type BadgeSpanProps = Omit<
 >;
 
 type BadgeCommonProps = BadgeSpanProps & {
-  /** Inherits the surrounding size when omitted. */
+  /**
+   * 숫자 높이나 점 지름을 sm·md·lg로 정합니다. 생략하면 상위 요소의 크기를 따릅니다.
+   * @defaultValue 상위 크기, 없으면 'md'
+   */
   size?: Size;
-  /** Defaults to danger on a count or a dot over a target, else to neutral. */
+  /**
+   * 표시의 상태 색입니다. primary는 브랜드 색을 따르고, info는 브랜드를 바꿔도 파란 상태색을
+   * 유지합니다.
+   * @defaultValue 숫자와 대상에 붙인 점은 'danger', 그 밖에는 'neutral'
+   */
   color?: BadgeColor;
-  /** Caps count, or a numeric child of a text badge. A value above max renders as `${max}+`. */
+  /**
+   * 표시할 최댓값입니다. count나 숫자로 된 텍스트가 이 값보다 크면 최댓값 뒤에 +를 붙입니다.
+   * @defaultValue undefined
+   */
   max?: number;
 };
 
-/** A text badge or, with dot, a standalone dot. Prefer a read-only Chip for new status text. */
 type BadgeTextProps =
   | {
+      /**
+       * false이거나 생략하면 children을 텍스트 배지로 표시합니다.
+       * @defaultValue false
+       */
       dot?: false;
       count?: never;
       offset?: never;
+      /**
+       * 배지에 표시할 짧은 상태나 숫자입니다. 새 상태 표시에는 읽기 전용 Chip을 사용하세요.
+       * @defaultValue undefined
+       */
       children?: React.ReactNode;
+      /**
+       * default는 연한 배경, fill은 진한 배경입니다.
+       * @defaultValue 'default'
+       */
       variant?: BadgeVariant;
-      /** rounded follows --control-radius; pill rounds both ends. Defaults to rounded. */
+      /**
+       * rounded는 --control-radius를 따르고, pill은 양끝을 둥글게 합니다.
+       * @defaultValue 'rounded'
+       */
       shape?: "rounded" | "pill";
     }
   | {
+      /**
+       * children 없이 점만 표시합니다. 보조 기술에 의미가 전달되도록 옆에 상태 문구를 함께
+       * 둡니다.
+       */
       dot: true;
       count?: never;
       offset?: never;
@@ -63,31 +91,43 @@ type BadgeTextProps =
  */
 type BadgeTargetProps = {
   /**
-   * Physical offsets in pixels. Each axis of a given offset defaults to top or
-   * right at 0px. When omitted, a dot sits at top 0px and right 0px and a
-   * count at top -6px and right -4px so it covers less of the target.
+   * 대상 모서리에서 떨어진 물리적 거리(px)입니다. top과 bottom, right와 left 중 하나씩
+   * 지정하며 생략한 축은 0px입니다. 음수는 대상 바깥쪽으로 옮깁니다.
+   * @defaultValue 숫자는 top -6 · right -4, 점은 top 0 · right 0
    */
   offset?: BadgeAnchorOffset;
   shape?: never;
 } & (
   | {
-      /** Shown over the target. 0 or less hides the overlay and keeps the target mounted. */
+      /**
+       * 대상 오른쪽 위에 표시할 개수입니다. 0 이하이면 표시만 숨기고 대상은 유지합니다. 보조
+       * 기술에는 전달하지 않으므로 대상의 이름에 개수를 포함하세요.
+       */
       count: number;
-      /** Shows a dot instead of the number while count is above 0. */
+      /**
+       * count가 0보다 클 때 숫자 대신 점을 표시합니다.
+       * @defaultValue false
+       */
       dot?: boolean;
-      /** The target the count is attached to. */
+      /**
+       * 개수를 붙일 대상입니다. 생략하면 숫자만 표시합니다.
+       * @defaultValue undefined
+       */
       children?: React.ReactNode;
-      /** Defaults to fill. */
+      /**
+       * 숫자 배경을 fill은 진하게, default는 연하게 표시합니다. 점은 항상 채운 형태입니다.
+       * @defaultValue 'fill'
+       */
       variant?: BadgeVariant;
     }
   | {
       /**
-       * Pass the boolean itself (dot={hasUnread}) so the target stays mounted
-       * and keeps focus while the dot comes and goes.
+       * 대상 오른쪽 위에 점을 표시합니다. dot={hasUnread}처럼 값을 그대로 전달하면 점이
+       * 생기거나 사라져도 대상을 다시 만들지 않아 포커스를 유지합니다.
        */
       dot: boolean;
       count?: never;
-      /** The target element the dot is attached to. */
+      /** 점을 붙일 대상 요소 하나입니다. */
       children: React.ReactElement;
       variant?: never;
     }

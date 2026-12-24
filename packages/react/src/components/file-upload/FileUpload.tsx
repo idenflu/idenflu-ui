@@ -14,52 +14,101 @@ export interface FileUploadProps
     React.InputHTMLAttributes<HTMLInputElement>,
     "type" | "onChange"
   > {
+  /**
+   * 파일 입력의 이름입니다. 문자열이나 React 노드를 전달합니다.
+   * @defaultValue 현재 언어의 fileUpload.label 문구
+   */
   label?: React.ReactNode;
+  /**
+   * 파일을 고르는 버튼의 문구입니다. 생략하면 append로 기존 파일에 더할 때 ‘파일 추가’로
+   * 바뀝니다.
+   * @defaultValue 현재 언어의 파일 선택 문구
+   */
   triggerLabel?: React.ReactNode;
-  /** Keep the label accessible while hiding it visually. */
+  /**
+   * 화면에서 라벨을 숨기고 접근 가능한 이름은 유지합니다.
+   * @defaultValue false
+   */
   hideLabel?: boolean;
+  /**
+   * 필수 라벨 옆에 표시할 내용입니다. LocaleProvider의 requiredMark보다 우선하며
+   * false나 null은 표시를 숨깁니다. 필수 검증에는 영향을 주지 않습니다.
+   * @defaultValue LocaleProvider의 requiredMark, 없으면 현재 언어의 필수 문구
+   */
+  requiredMark?: React.ReactNode;
+  /**
+   * 라벨을 입력 위(top) 또는 왼쪽(left)에 둡니다. 화면 너비가 600px 이하이거나
+   * hideLabel을 지정하면 위쪽 배치를 사용합니다.
+   * @defaultValue 'top'
+   */
   labelPosition?: "top" | "left";
+  /**
+   * 입력 아래에 표시하고 설명으로 연결하는 도움말입니다.
+   * @defaultValue undefined
+   */
   helperText?: React.ReactNode;
+  /**
+   * 입력 아래에 표시하는 외부 오류입니다. 파일 검증 오류가 있으면 그 오류를 먼저 표시합니다.
+   * @defaultValue undefined
+   */
   error?: React.ReactNode;
-  /** Added to the outer field that holds the label, picker and messages. Use classNames.input for the file input. */
+  /**
+   * 라벨, 파일 선택 영역, 문구를 감싼 바깥 요소에 클래스를 추가합니다. 파일 입력에는
+   * classNames.input을 사용합니다.
+   * @defaultValue undefined
+   */
   className?: string;
-  /** Classes for inner elements. Supported keys: label, input, helperText, error. */
+  /**
+   * 내부 요소에 클래스를 추가합니다. label, input, helperText, error 키를 사용합니다.
+   * @defaultValue undefined
+   */
   classNames?: FieldClassNames;
   /**
-   * Controlled selection. The list and the input's files follow this array, so
-   * apply onFilesChange results here and pass [] to clear after an upload.
+   * 외부 상태로 관리하는 파일입니다. 목록과 제출값이 이 배열을 따르므로 onFilesChange로 받은
+   * 값을 반영하고, 업로드를 마치면 []를 전달해 비웁니다.
+   * @defaultValue undefined
    */
   files?: readonly File[];
+  /**
+   * 파일을 고르거나 제거하면 현재 파일 전체를 전달합니다. append에서는 누적한 목록이며,
+   * 목록이 그대로면 호출하지 않습니다.
+   * @defaultValue undefined
+   */
   onFilesChange?: (files: File[]) => void;
+  /**
+   * 유형, 크기, 개수 검증에 걸리면 첫 번째 이유의 문구를 한 번 전달합니다.
+   * @defaultValue undefined
+   */
   onInvalidFiles?: (message: string) => void;
+  /**
+   * 파일 하나에 허용하는 최대 바이트 수입니다. 합계는 maxTotalSizeBytes로 제한합니다.
+   * @defaultValue undefined
+   */
   maxSizeBytes?: number;
   /**
-   * Most files the field may hold. A dialog pick or drop that would go over it
-   * is rejected as a whole and invalidFileBehavior decides what happens to the
-   * current files. With append the new files count together with the listed
-   * ones after duplicates are skipped. The usage, such as "2/3개", is shown
-   * under the trigger and described on the input. Defaults to undefined, which
-   * adds no limit or usage.
+   * 목록에 둘 수 있는 최대 파일 수입니다. 넘으면 새로 고른 파일을 모두 거부하고, 기존 파일은
+   * invalidFileBehavior에 따라 처리합니다. append에서는 중복을 뺀 뒤 기존 파일과 합쳐
+   * 셉니다. 버튼 아래에 ‘2/3개’처럼 사용량을 표시합니다. 생략하면 제한하지 않습니다.
+   * @defaultValue undefined
    */
   maxFiles?: number;
   /**
-   * Most bytes all files may add up to, checked like maxFiles after accept and
-   * maxSizeBytes. The usage is shown in 1,024-based units, such as
-   * "650 B/1,000 B" or "18.5 MB/20 MB". Defaults to undefined, which adds no
-   * limit or usage.
+   * 모든 파일을 합친 최대 바이트 수입니다. accept, maxSizeBytes, maxFiles 다음에 같은
+   * 방식으로 검사합니다. 사용량은 1KB를 1,024바이트로 계산해 ‘18.5 MB/20 MB’처럼
+   * 표시합니다. 생략하면 제한하지 않습니다.
+   * @defaultValue undefined
    */
   maxTotalSizeBytes?: number;
   /**
-   * With multiple, a new dialog selection or drop is added after the current files
-   * instead of replacing them. A file with the same name, size and last modified
-   * time as a listed file is skipped. Only the added files are validated, and
-   * invalidFileBehavior decides what a rejected addition does to the current files.
-   * Ignored without multiple. Defaults to false.
+   * 새로 고르거나 끌어다 놓은 파일을 바꾸지 않고 기존 목록 뒤에 더합니다. 이름, 크기, 수정
+   * 시각이 모두 같은 파일은 건너뛰고 더할 파일만 검증합니다. multiple과 함께 사용합니다.
+   * @defaultValue false
    */
   append?: boolean;
   /**
-   * 'clear' (default) empties the selection and marks the field invalid.
-   * 'keep' rejects the whole selection and keeps the previous valid files.
+   * 검증에 걸린 파일이 있을 때의 처리입니다. clear는 목록을 비우고 오류 상태로 표시합니다.
+   * keep은 새로 고른 파일만 모두 거부하고 이전 파일을 유지합니다.
+   * @defaultValue 'clear'
    */
   invalidFileBehavior?: "clear" | "keep";
 }
@@ -145,6 +194,7 @@ export const FileUpload = React.forwardRef<
   invalidFileBehavior = "clear",
   disabled,
   required,
+  requiredMark,
   id: providedId,
   className,
   classNames,
@@ -329,7 +379,7 @@ export const FileUpload = React.forwardRef<
         htmlFor={id}
       >
         {label}
-        {required && !hideLabel && <RequiredMark />}
+        {required && !hideLabel && <RequiredMark mark={requiredMark} />}
       </label>
       <div className="idsField-body">
         <div

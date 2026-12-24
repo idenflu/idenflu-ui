@@ -10,6 +10,7 @@
   display: block;
   width: 100%;
   height: var(--control-height);
+  margin: 0;
   /* 브라우저 기본 입력 배경(field)은 어두운 테마에서도 흰색이므로 트랙과 핸들만 표시한다. */
   background: transparent;
   appearance: none;

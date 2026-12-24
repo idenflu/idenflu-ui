@@ -70,7 +70,7 @@ test('field errors remain readable on the theme canvas and raised surfaces', {ta
 
 test('Button and IconButton keep their hue, emphasis and contrast on hover and press', {tag:'@theme'}, async ({page}, testInfo) => {
   const colors = ['primary', 'secondary', 'danger'];
-  const variants = ['default', 'outline', 'ghost'];
+  const variants = ['default', 'soft', 'outline', 'ghost'];
   await mount(page, testInfo, colors.map(color =>
     h('div', {key:color}, ...variants.flatMap(variant => {
       const name = `${color} ${variant}`;

@@ -3,10 +3,13 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { hasFieldError } from "../../shared/field-error";
+import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared/forwarded-props";
+import type { LabelPositionProps } from "../../shared/field-types";
 import { type Size } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useValue } from "../../shared/use-value";
 import { useFormReset } from "../../shared/use-form-reset";
+import { useSearchText } from "../../shared/use-search-text";
 import { useOutsidePress } from "../../shared/use-outside-press";
 import { InlineSelectTags } from "./InlineSelectTags";
 import { useEscapeLayer } from "../../shared/escape-layer";
@@ -27,80 +30,212 @@ const selectClasses = cva("idsControl idsSelect-root", {
   },
 });
 
-/** Values must be unique and stable; option icons are decorative. */
+/** 선택 목록의 옵션 하나입니다. */
 export interface SelectOption {
+  /**
+   * 상태, 콜백과 폼 제출에 사용하는 고유한 값입니다. 빈 문자열은 선택하지 않은
+   * 상태이므로 실제 옵션에는 비어 있지 않은 값을 사용합니다.
+   */
   value: string;
+  /** 필드와 목록에 표시하는 문구이며 검색 대상입니다. */
   label: string;
+  /**
+   * 목록에서 고를 수 없게 하고 키보드 이동에서 제외합니다. 이미 선택된 값이면 선택
+   * 표시는 남기고 제출에서 제외합니다.
+   * @defaultValue false
+   */
   disabled?: boolean;
+  /**
+   * 기본 목록에 표시하는 보조 설명입니다. renderOption으로 바꾼 옵션에는 표시하지
+   * 않습니다.
+   * @defaultValue undefined
+   */
   description?: string;
+  /**
+   * 기본 목록과 선택값 앞에 표시하는 장식 아이콘입니다. renderOption이나
+   * renderValue로 바꾼 곳에는 표시하지 않습니다.
+   * @defaultValue undefined
+   */
   icon?: React.ReactNode;
 }
 
-/** The list owns focus and selection. Render only the non-interactive content of a row. */
+/** renderOption에 전달하는 옵션의 상태입니다. 포커스와 선택은 목록이 관리합니다. */
 export interface SelectOptionState {
+  /** 선택한 옵션인지 나타냅니다. */
   selected: boolean;
+  /** 방향키나 포인터로 가리키는 옵션인지 나타냅니다. Enter를 누르면 이 옵션을 고릅니다. */
   active: boolean;
+  /** 고를 수 없는 옵션인지 나타냅니다. */
   disabled: boolean;
 }
 
 /**
- * Classes added to Select's inner elements after the package classes.
- * className targets the outer field, like every field. Select has no native
- * input, so trigger takes the place of the input key.
+ * Select의 내부 요소에 기본 클래스 뒤로 추가하는 클래스입니다. className은 다른
+ * 필드처럼 바깥 요소에 적용합니다. 네이티브 입력이 없으므로 input 대신 trigger를
+ * 사용합니다.
  */
 export interface SelectClassNames {
-  /** Visible label element. */
+  /** 화면에 보이는 라벨입니다. */
   label?: string;
-  /** Visible input box: the trigger button, the SearchSelect search group or the inline tag box. */
+  /** 보이는 입력 상자입니다. 트리거 버튼, SearchSelect의 검색 그룹이나 태그형 입력 상자입니다. */
   trigger?: string;
-  /** Option list popup, including the read-only list of all inline tags. */
+  /** 옵션 목록 팝업입니다. 읽기 전용 태그의 전체 값 팝업에도 적용합니다. */
   popup?: string;
-  /** Each option in the list. */
+  /** 목록의 각 옵션입니다. */
   option?: string;
-  /** helperText message below the field. */
+  /** 필드 아래의 도움말입니다. */
   helperText?: string;
-  /** error or required message below the field. */
+  /** 필드 아래의 오류와 필수 안내 문구입니다. */
   error?: string;
 }
 
-interface SelectShared<Option extends SelectOption = SelectOption> {
+interface SelectShared<Option extends SelectOption = SelectOption>
+  extends FocusWithinProps, LabelPositionProps {
+  /** 고유하고 안정적인 value를 가진 옵션 목록입니다. */
   options: readonly Option[];
-  /** Replaces an option's content. Include its label in the non-interactive content for screen readers. */
+  /**
+   * 목록의 옵션 내용을 바꿉니다. 목록이 열려 있을 때만 호출합니다. 반환한 내용이
+   * 옵션의 접근 가능한 이름이 되므로 label을 포함하고 버튼 같은 조작 요소는 넣지
+   * 않습니다. null이나 undefined를 반환하면 기본 내용을 표시합니다.
+   * @defaultValue undefined
+   */
   renderOption?: (option: Option, state: SelectOptionState) => React.ReactNode;
-  /** Displays each selected option in the field or tag. SearchSelect keeps the actual input for editing. */
+  /**
+   * 필드나 태그에 표시하는 선택값을 옵션마다 바꿉니다. SearchSelect에서는 목록을
+   * 닫았을 때 적용합니다. null이나 undefined를 반환하면 label을 표시합니다.
+   * @defaultValue undefined
+   */
   renderValue?: (option: Option) => React.ReactNode;
+  /** 필드의 이름입니다. 트리거와 목록의 접근 가능한 이름에도 사용합니다. */
   label: string;
-  /** Keep the label accessible while hiding it visually. */
+  /**
+   * 화면에서 라벨을 숨기고 접근 가능한 이름은 유지합니다.
+   * @defaultValue false
+   */
   hideLabel?: boolean;
+  /**
+   * 트리거 버튼이나 SearchSelect 검색 입력의 id이며 라벨과 설명을 연결하는 기준입니다.
+   * @defaultValue 자동 생성
+   */
+  id?: string;
+  /**
+   * FormData에 넣을 이름입니다. MultiSelect는 선택한 값마다 같은 이름으로
+   * 제출합니다. 생략하면 폼에 제출하지 않습니다.
+   * @defaultValue undefined
+   */
   name?: string;
+  /**
+   * 필드를 조작할 수 없게 하고 FormData에서 제외합니다.
+   * @defaultValue false
+   */
   disabled?: boolean;
+  /**
+   * 선택을 바꿀 수 없지만 포커스할 수 있고 폼에 제출합니다.
+   * @defaultValue false
+   */
   readOnly?: boolean;
+  /**
+   * 선택한 값이 없을 때 표시하는 안내입니다. label을 대신하지 않습니다.
+   * @defaultValue 현재 언어의 select.placeholder 문구
+   */
   placeholder?: string;
-  /** Added to the outer field that holds the label, selection area and messages. */
+  /**
+   * 라벨, 선택 영역, 문구를 감싼 바깥 요소에 클래스를 추가합니다.
+   * @defaultValue undefined
+   */
   className?: string;
-  /** Classes for inner elements. Supported keys: label, trigger, popup, option, helperText, error. */
+  /**
+   * 내부 요소에 클래스를 추가합니다. label, trigger, popup, option, helperText,
+   * error 키를 사용합니다.
+   * @defaultValue undefined
+   */
   classNames?: SelectClassNames;
+  /**
+   * 트리거와 옵션의 높이와 여백입니다.
+   * @defaultValue 상위 컨트롤 크기, 없으면 'md'
+   */
   size?: Size;
+  /**
+   * 선택이 없으면 제출을 막고 라벨 옆에 필수 표시를 추가합니다. 비활성 옵션만
+   * 선택된 상태도 선택이 없는 것으로 봅니다.
+   * @defaultValue false
+   */
   required?: boolean;
+  /**
+   * 필수 라벨 옆에 표시할 내용입니다. LocaleProvider의 requiredMark보다 우선하며
+   * false나 null은 표시를 숨깁니다. 필수 검증에는 영향을 주지 않습니다.
+   * @defaultValue LocaleProvider의 requiredMark, 없으면 현재 언어의 필수 문구
+   */
+  requiredMark?: React.ReactNode;
+  /**
+   * 필드 아래에 표시하고 설명으로 연결하는 도움말입니다.
+   * @defaultValue undefined
+   */
   helperText?: React.ReactNode;
+  /**
+   * 필드 아래에 표시하는 외부 오류이며 내부 필수 오류보다 우선합니다. undefined,
+   * null, false, 빈 문자열은 오류가 없는 것으로 봅니다.
+   * @defaultValue undefined
+   */
   error?: React.ReactNode;
-  /** Decorative icon shown before the value or placeholder. */
+  /**
+   * 값이나 안내 문구 앞에 표시하는 장식 아이콘입니다.
+   * @defaultValue undefined
+   */
   prefixIcon?: React.ReactNode;
-  /** Show checkboxes instead of a check icon on selected options. Defaults to true only in MultiSelect. */
+  /**
+   * true이면 모든 옵션 앞에 체크박스를, false이면 선택한 옵션 앞에만 체크
+   * 아이콘을 표시합니다.
+   * @defaultValue MultiSelect는 true, Select와 SearchSelect는 false
+   */
   checkbox?: boolean;
-  /** The list opens in the top layer by default. Use absolute to position it within the field. */
+  /**
+   * fixed는 목록을 화면 기준으로 최상위 레이어에 표시하고, absolute는 필드 안에
+   * 배치합니다. absolute 목록은 스크롤 영역에서 잘릴 수 있습니다.
+   * @defaultValue 'fixed'
+   */
   popupStrategy?: "absolute" | "fixed";
-  /** Input area style. fill uses a filled background with a transparent border until hover or focus. The popup search, list and options keep their style. Defaults to "default". */
+  /**
+   * 입력 영역의 스타일입니다. fill은 채운 배경을 사용하고 테두리는 호버와 포커스에서만
+   * 표시합니다. 목록과 팝업 검색창의 스타일은 바꾸지 않습니다.
+   * @defaultValue 'default'
+   */
   variant?: "default" | "fill";
+  /**
+   * 외부 설명의 id입니다. 내부 도움말과 오류에 이어서 연결합니다.
+   * @defaultValue undefined
+   */
   "aria-describedby"?: string;
+  /**
+   * 외부에서 지정하는 오류 상태입니다. 내부 오류가 있으면 true가 우선합니다.
+   * @defaultValue undefined
+   */
   "aria-invalid"?: boolean | "true" | "false";
 }
 
 export interface SelectProps<Option extends SelectOption = SelectOption> extends SelectShared<Option> {
+  /**
+   * 선택한 옵션의 value입니다. 지정하면 앱이 선택을 제어하며, 빈 문자열은 선택하지
+   * 않은 상태입니다.
+   * @defaultValue undefined
+   */
   value?: string;
+  /**
+   * 앱이 제어하지 않을 때의 처음 선택값입니다. 폼을 초기화하면 이 값으로 돌아갑니다.
+   * @defaultValue ''
+   */
   defaultValue?: string;
+  /**
+   * 옵션을 고르면 새 value를, 선택을 지우면 빈 문자열을 전달합니다. 검색어 입력으로는
+   * 호출하지 않습니다.
+   * @defaultValue undefined
+   */
   onValueChange?: (value: string) => void;
-  /** Show a button in the field that resets the selection to ''. Hidden while empty, disabled or read-only. Clearing the search text keeps the selection. Defaults to false. */
+  /**
+   * 필드 안에 선택을 지우는 버튼을 표시합니다. 값이 없거나 disabled, readOnly이면
+   * 숨깁니다. 검색어 지우기는 선택을 유지합니다.
+   * @defaultValue false
+   */
   clearable?: boolean;
 }
 
@@ -110,15 +245,36 @@ export interface SelectProps<Option extends SelectOption = SelectOption> extends
  * results it receives with their status and offers a retry.
  */
 interface SelectSearch<Option extends SelectOption = SelectOption> {
-  /** local filters options by label. server shows options as given, for results the app fetched for the search text. Defaults to "local". */
+  /**
+   * local은 label로 옵션을 거르고, server는 앱이 검색어로 조회해 전달한 options를
+   * 그대로 표시합니다.
+   * @defaultValue 'local'
+   */
   searchMode?: "local" | "server";
-  /** Called with the search text whenever it changes, including '' when closing the list or resetting the form clears it. Never changes the selection. */
+  /**
+   * 검색어가 바뀔 때마다 호출합니다. 목록을 닫거나 폼을 초기화해 검색어가 비면 빈
+   * 문자열을 전달합니다. 선택값은 바꾸지 않습니다.
+   * @defaultValue undefined
+   */
   onQueryChange?: (query: string) => void;
-  /** Status of the results for the current search text. While loading or after an error the list shows only the status, so no option can be chosen. Defaults to "success". */
+  /**
+   * 현재 검색어의 결과 상태입니다. loading과 error에서는 목록에 상태 문구만 표시해
+   * 이전 결과를 고를 수 없게 합니다.
+   * @defaultValue 'success'
+   */
   searchStatus?: "success" | "loading" | "error";
-  /** With searchStatus "error", show a retry action in the list. Called with the current search text, which stays in the field. */
+  /**
+   * searchStatus가 error이면 목록에 다시 시도 버튼을 표시하고, 누르면 입력창에 남아
+   * 있는 검색어로 호출합니다.
+   * @defaultValue undefined
+   */
   onRetry?: (query: string) => void;
-  /** Saved labels and icons for server selections outside the results. A changed disabled flag updates availability, but a label alone cannot re-enable a selection. */
+  /**
+   * searchMode="server"에서 현재 결과에 없는 선택값의 label과 icon을 찾는
+   * 목록입니다. disabled를 바꾸면 선택 가능 여부에 반영하지만, label만 전달해서는
+   * 비활성 선택이 다시 활성화되지 않습니다.
+   * @defaultValue undefined
+   */
   selectedOptions?: readonly Option[];
 }
 
@@ -127,18 +283,57 @@ export interface SearchSelectProps<Option extends SelectOption = SelectOption>
 
 export interface MultiSelectProps<Option extends SelectOption = SelectOption>
   extends SelectShared<Option>, SelectSearch<Option> {
+  /**
+   * 선택한 옵션의 value 목록입니다. 지정하면 앱이 선택을 제어합니다.
+   * @defaultValue undefined
+   */
   value?: readonly string[];
+  /**
+   * 앱이 제어하지 않을 때의 처음 선택 목록입니다. 폼을 초기화하면 이 목록으로
+   * 돌아갑니다.
+   * @defaultValue []
+   */
   defaultValue?: readonly string[];
+  /**
+   * 선택이 바뀔 때마다 전체 선택 목록을 새 배열로 전달합니다. 검색어 입력으로는
+   * 호출하지 않습니다.
+   * @defaultValue undefined
+   */
   onValueChange?: (value: string[]) => void;
+  /**
+   * 옵션 목록 위에 검색창을 표시합니다.
+   * @defaultValue false
+   */
   searchable?: boolean;
+  /**
+   * default는 선택한 라벨을 한 줄로 표시하고, inline은 하나씩 제거할 수 있는 태그로
+   * 표시합니다.
+   * @defaultValue 'default'
+   */
   presentation?: "default" | "inline";
-  /** Show a button that clears every selected value. Defaults to false. */
+  /**
+   * 모든 선택값을 지우는 버튼을 표시합니다.
+   * @defaultValue false
+   */
   clearable?: boolean;
-  /** With searchable, show an action that selects every enabled option matching the search, or deselects them when all are selected. An empty search targets every enabled option. Defaults to false. */
+  /**
+   * searchable과 함께 지정하면 검색어와 일치하는 활성 옵션을 모두 선택하는 버튼을
+   * 표시합니다. 모두 선택한 상태에서는 그 옵션만 해제합니다. 검색어가 없으면 전체 활성
+   * 옵션이 대상입니다.
+   * @defaultValue false
+   */
   showSelectAll?: boolean;
-  /** Summarize additional labels as a count. Positive integers only; ignored for inline tags. */
+  /**
+   * 표시할 라벨 수입니다. 나머지는 개수로 줄여 표시합니다. 양의 정수만 적용하며
+   * presentation="inline"에서는 사용하지 않습니다.
+   * @defaultValue undefined
+   */
   maxVisibleLabels?: number;
-  /** Fit inline tags to the available width, optionally limiting their number. Zero shows only the count. */
+  /**
+   * presentation="inline"에서 표시할 태그 수입니다. responsive는 입력 너비에 맞추고,
+   * 0은 개수만 표시합니다.
+   * @defaultValue 'responsive'
+   */
   maxVisibleTags?: number | "responsive";
 }
 
@@ -166,6 +361,8 @@ const SelectCore = ({
   renderValue,
   label,
   hideLabel = false,
+  labelPosition = "top",
+  id: idProp,
   name,
   disabled,
   readOnly,
@@ -174,6 +371,7 @@ const SelectCore = ({
   classNames,
   size: sizeProp,
   required,
+  requiredMark,
   helperText,
   error,
   prefixIcon,
@@ -199,12 +397,19 @@ const SelectCore = ({
   selectedOptions: knownOptions,
   buttonRef,
   inputRef,
-  ...aria
+  onFocus,
+  onBlur,
+  ...rest
 }: SelectCoreProps) => {
   const size = useInheritedControlSize(sizeProp);
   const text = useLocale().messages.select;
   const placeholder = placeholderProp ?? text.placeholder;
-  const id = React.useId();
+  const generatedId = React.useId();
+  const id = idProp ?? generatedId;
+  const triggerId = idProp ?? `${id}-trigger`;
+  const forwarded = dataAttributes(rest);
+  const visit = focusWithin({ onFocus, onBlur });
+  const labelLeft = labelPosition === "left" && !hideLabel;
   const root = React.useRef<HTMLDivElement>(null);
   const trigger = React.useRef<HTMLButtonElement>(null);
   const search = React.useRef<HTMLInputElement>(null);
@@ -225,6 +430,7 @@ const SelectCore = ({
   const [open, setOpen] = React.useState(false);
   const [valuesOpen, setValuesOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
+  const searchText = useSearchText(query);
   const [active, setActive] = React.useState<string | null>(null);
   const [attempted, setAttempted] = React.useState(false);
   // Counts clear-button activations so the commit that applies one can restore focus.
@@ -235,6 +441,7 @@ const SelectCore = ({
   const reportedQuery = React.useRef("");
   const changeQuery = (next: string) => {
     setQuery(next);
+    searchText.release();
     if (reportedQuery.current === next) return;
     reportedQuery.current = next;
     onQueryChange?.(next);
@@ -340,8 +547,9 @@ const SelectCore = ({
           unresolved?.has(option.value) ? null : renderValue(option)
         )
       : undefined;
+  // Null while nothing is selected, so the field shows its placeholder in the muted color.
   const renderDisplayValue = () => {
-    if (!selectedOptions.length) return placeholder;
+    if (!selectedOptions.length) return null;
     const labels = customValues
       ? shownOptions.map((option, index) => (
           <React.Fragment key={option.value}>
@@ -350,7 +558,7 @@ const SelectCore = ({
           </React.Fragment>
         ))
       : (summarized ? selectedLabels.slice(0, labelLimit) : selectedLabels).join(", ");
-    if (!summarized) return labels || placeholder;
+    if (!summarized) return labels || null;
     return (
       <span className="idsSelect-valueSummary">
         <span className="idsSelect-summaryLabels">{labels}</span>
@@ -360,6 +568,7 @@ const SelectCore = ({
       </span>
     );
   };
+  const displayValue = renderDisplayValue();
   const validSelected = selectedOptions
     .filter((option) => option.value !== "" && !option.disabled)
     .map((option) => option.value);
@@ -380,18 +589,18 @@ const SelectCore = ({
     : unavailableMessage;
   const invalid =
     message != null ||
-    aria["aria-invalid"] === true ||
-    aria["aria-invalid"] === "true";
+    rest["aria-invalid"] === true ||
+    rest["aria-invalid"] === "true";
   const describedBy =
     [
-      aria["aria-describedby"],
+      rest["aria-describedby"],
       helperText != null && `${id}-help`,
       message != null && `${id}-error`,
     ]
       .filter(Boolean)
       .join(" ") || undefined;
   // Server results already match the search text, such as an employee number missing from the label.
-  const filter = searchable && !server && query.toLocaleLowerCase();
+  const filter = searchable && !server && searchText.text.toLocaleLowerCase();
   // The first enabled option whose label matches typed text. Server results are not known yet.
   const localMatch = (next: string) =>
     server
@@ -401,6 +610,18 @@ const SelectCore = ({
             !option.disabled &&
             option.label.toLocaleLowerCase().includes(next.toLocaleLowerCase())
         )?.value ?? null;
+  const typeQuery = (event: React.ChangeEvent<HTMLInputElement>) => {
+    changeQuery(event.target.value);
+    // Results kept during a composition keep their active option too.
+    const next = searchText.read(event);
+    if (server || next !== searchText.text) setActive(localMatch(next));
+  };
+  const endComposition = (event: React.CompositionEvent<HTMLInputElement>) => {
+    const { value } = event.currentTarget;
+    if (!open || value === searchText.text) return;
+    searchText.release();
+    setActive(localMatch(value));
+  };
   const visible = resultsPending
     ? []
     : filter
@@ -700,6 +921,7 @@ const SelectCore = ({
     clearable && !multiple ? (
       <button
         type="button"
+        tabIndex={0}
         className="idsField-action idsSelect-valueClear"
         aria-label={text.clearSelection(label)}
         hidden={!canClear}
@@ -733,6 +955,11 @@ const SelectCore = ({
       strategy={popupStrategy}
       className={`idsSelect-popup${popupClass}`}
       data-popup-strategy={popupStrategy === "fixed" ? "fixed" : undefined}
+      onMouseDown={(event) => {
+        // A pointer press keeps focus where it is, so the search keeps its text and the
+        // field does not lose focus to a message or the space around the options.
+        if (!(event.target as Element).closest("input")) event.preventDefault();
+      }}
     >
       {multiple && searchable && (
         <div className="idsField-group idsSelect-popupSearch">
@@ -751,16 +978,14 @@ const SelectCore = ({
                 : undefined
             }
             value={query}
-            onChange={(event) => {
-              const next = event.target.value;
-              changeQuery(next);
-              setActive(localMatch(next));
-            }}
+            onChange={typeQuery}
+            onCompositionEnd={endComposition}
             onKeyDown={onKeyDown}
           />
           {query && (
             <button
               type="button"
+              tabIndex={0}
               className="idsField-action"
               aria-label={text.clearSearch}
               onClick={() => {
@@ -783,10 +1008,9 @@ const SelectCore = ({
       {bulkAvailable && (
         <button
           type="button"
+          tabIndex={0}
           className="idsSelect-bulkAction"
           disabled={!bulkValues.length}
-          // A pointer press keeps focus in the search so the next query can follow.
-          onMouseDown={(event) => event.preventDefault()}
           onClick={applyBulk}
           onKeyDown={(event) => closeOnTabOut(event, !retryAvailable)}
         >
@@ -805,7 +1029,8 @@ const SelectCore = ({
         aria-multiselectable={multiple || undefined}
         aria-busy={status === "loading" || undefined}
       >
-        {visible.map((option, index) => {
+        {/* A closed list keeps only its element, so aria-controls resolves without any options. */}
+        {open && visible.map((option, index) => {
           const isSelected = selectedSet.has(option.value);
           const isActive = activeValue === option.value;
           const content = renderOption?.(option, {
@@ -822,7 +1047,6 @@ const SelectCore = ({
               role="option"
               aria-selected={isSelected}
               aria-disabled={option.disabled || undefined}
-              onMouseDown={(event) => event.preventDefault()}
               onMouseMove={() => {
                 if (!option.disabled) setActive(option.value);
               }}
@@ -883,9 +1107,8 @@ const SelectCore = ({
       {retryAvailable && (
         <button
           type="button"
+          tabIndex={0}
           className="idsSelect-retry"
-          // A pointer press keeps focus in the search, which keeps its text for the retry.
-          onMouseDown={(event) => event.preventDefault()}
           onClick={retry}
           onKeyDown={(event) => closeOnTabOut(event, true)}
         >
@@ -897,17 +1120,18 @@ const SelectCore = ({
   return (
     <div
       className={`idsSelect-field${hideLabel ? " idsField-labelHidden" : ""}${
-        className ? ` ${className}` : ""
-      }`}
+        labelLeft ? " idsField-horizontal idsControl" : ""
+      }${className ? ` ${className}` : ""}`}
+      data-size={labelLeft ? size ?? "md" : undefined}
     >
       <label
         className={`idsField-label${
           classNames?.label ? ` ${classNames.label}` : ""
         }`}
-        htmlFor={`${id}-trigger`}
+        htmlFor={triggerId}
       >
         {label}
-        {required && !hideLabel && <RequiredMark />}
+        {required && !hideLabel && <RequiredMark mark={requiredMark} />}
       </label>
       <div
         ref={root}
@@ -919,6 +1143,7 @@ const SelectCore = ({
         data-size={size}
         data-multiselect={multiple ? "" : undefined}
         data-readonly={readOnly ? "" : undefined}
+        {...visit}
       >
         <NativeSelect
           name={name}
@@ -930,8 +1155,8 @@ const SelectCore = ({
           onInvalid={() => setAttempted(true)}
         >
           {!multiple && <option value="">{placeholder}</option>}
-          {/* Server results come and go, so the form keeps the selection itself. */}
-          {(server ? selectedOptions : options)
+          {/* The form needs only the selection, not every option it was chosen from. */}
+          {selectedOptions
             .filter((option) => option.value !== "")
             .map((option) => (
               <option
@@ -950,7 +1175,8 @@ const SelectCore = ({
           >
             {prefix}
             <input
-              id={`${id}-trigger`}
+              {...forwarded}
+              id={triggerId}
               ref={search}
               className="idsField-input idsSelect-searchInput"
               role="combobox"
@@ -966,7 +1192,7 @@ const SelectCore = ({
               aria-required={(required && !readOnly) || undefined}
               aria-readonly={readOnly || undefined}
               aria-describedby={describedBy}
-              aria-invalid={invalid || aria["aria-invalid"]}
+              aria-invalid={invalid || rest["aria-invalid"]}
               disabled={disabled}
               readOnly={readOnly}
               placeholder={placeholder}
@@ -981,11 +1207,10 @@ const SelectCore = ({
                 if (!open) openMenu();
               }}
               onChange={(event) => {
-                const next = event.target.value;
-                changeQuery(next);
+                typeQuery(event);
                 setOpen(true);
-                setActive(localMatch(next));
               }}
+              onCompositionEnd={endComposition}
               onKeyDown={onKeyDown}
             />
             {customValues?.[0] != null && (
@@ -1044,6 +1269,7 @@ const SelectCore = ({
             {clearable && (
               <button
                 type="button"
+                tabIndex={0}
                 className="idsField-action idsSelect-inlineClear"
                 aria-label={text.clearAllLabel(label)}
                 disabled={!canClear}
@@ -1053,9 +1279,11 @@ const SelectCore = ({
               </button>
             )}
             <button
-              id={`${id}-trigger`}
+              {...forwarded}
+              id={triggerId}
               ref={trigger}
               type="button"
+              tabIndex={0}
               className="idsField-action idsSelect-inlineTrigger"
               role="combobox"
               aria-label={`${label}: ${
@@ -1072,7 +1300,7 @@ const SelectCore = ({
               aria-required={(required && !readOnly) || undefined}
               aria-readonly={readOnly || undefined}
               aria-describedby={describedBy}
-              aria-invalid={invalid || aria["aria-invalid"]}
+              aria-invalid={invalid || rest["aria-invalid"]}
               disabled={disabled}
               onClick={() => (open ? closeMenu() : openMenu())}
               onKeyDown={onKeyDown}
@@ -1082,9 +1310,12 @@ const SelectCore = ({
           </div>
         ) : (
           <button
-            id={`${id}-trigger`}
+            {...forwarded}
+            id={triggerId}
             ref={trigger}
             type="button"
+            // Safari focuses a clicked button, here or in the list, only when it has a tabindex.
+            tabIndex={0}
             className={`idsSelect-trigger${triggerClass}`}
             role="combobox"
             aria-label={`${label}: ${selectedLabels.join(", ") || placeholder}`}
@@ -1099,7 +1330,7 @@ const SelectCore = ({
             aria-required={(required && !readOnly) || undefined}
             aria-readonly={readOnly || undefined}
             aria-describedby={describedBy}
-            aria-invalid={invalid || aria["aria-invalid"]}
+            aria-invalid={invalid || rest["aria-invalid"]}
             disabled={disabled}
             onClick={() => (open ? closeMenu() : openMenu())}
             onKeyDown={onKeyDown}
@@ -1111,8 +1342,11 @@ const SelectCore = ({
                   {selectedOptions[0].icon}
                 </span>
               )}
-              <span className="idsSelect-valueText">
-                {renderDisplayValue()}
+              <span
+                className="idsSelect-valueText"
+                data-placeholder={displayValue == null ? "" : undefined}
+              >
+                {displayValue ?? placeholder}
               </span>
             </span>
             <KeyboardArrowDownIcon className="idsSelect-chevron" />
@@ -1163,6 +1397,7 @@ const SelectCore = ({
             color="secondary"
             size={size}
             className="idsSelect-clear"
+            tabIndex={0}
             disabled={!canClear}
             onClick={clearSelection}
           >

@@ -98,3 +98,61 @@ export function tabSequence(
   start %= stops.length || 1;
   return stops.slice(start).concat(stops.slice(0, start)).map(entry);
 }
+
+/** Elements to focus when each shown dialog closes, nearest first. */
+const openers = new WeakMap<HTMLElement, HTMLElement[]>();
+
+/** Trigger of the Popover or DropdownMenu whose panel is `popup`. */
+const triggerOf = (popup: Element) =>
+  [
+    ...popup.ownerDocument.querySelectorAll<HTMLElement>("[aria-controls]"),
+  ].find((element) => element.getAttribute("aria-controls") === popup.id);
+
+/**
+ * Call before showing the dialog. Remembers the focused element, then the
+ * triggers of the popups and the openers of the dialogs around it, because
+ * those can close while the dialog is open.
+ */
+export function rememberOpener(dialog: HTMLElement) {
+  const found: HTMLElement[] = [];
+  const { activeElement, body } = dialog.ownerDocument;
+  let element = activeElement as HTMLElement | null | undefined;
+  while (element && element !== body && !found.includes(element)) {
+    found.push(element);
+    const layer = element.closest<HTMLElement>(
+      'dialog, [role="dialog"][id], [role="menu"][id]'
+    );
+    if (layer?.localName === "dialog") {
+      found.push(...(openers.get(layer) ?? []));
+      break;
+    }
+    element = layer && triggerOf(layer);
+  }
+  openers.set(dialog, found);
+}
+
+/**
+ * Call after the dialog closed or left the document. Browsers return focus only
+ * on close() and only to an opener that is still rendered. Focus that already
+ * moved elsewhere stays there, and so does the body if every opener is gone.
+ * `last` had focus in the dialog; a toast that moves out of it can keep that focus.
+ */
+export function restoreOpenerFocus(
+  dialog: HTMLElement,
+  last?: Element | null
+) {
+  const found = openers.get(dialog);
+  openers.delete(dialog);
+  const doc = dialog.ownerDocument;
+  for (const element of found ?? []) {
+    const active = doc.activeElement;
+    if (
+      active &&
+      active !== doc.body &&
+      active !== last &&
+      !dialog.contains(active)
+    )
+      return;
+    element.focus({ preventScroll: true });
+  }
+}

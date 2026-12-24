@@ -39,6 +39,6 @@ import { Grid } from "@idenflu/idf-ui-react";
 
 기존에는 화면 너비를 사용했습니다. 이제 안쪽 여백과 테두리를 뺀 Grid 콘텐츠 너비가 기준입니다. xs부터 차례대로 0, 26rem, 40rem, 60rem, 80rem에서 구간이 시작됩니다. 생략한 구간은 앞의 값을 이어받습니다. 서버에서는 xs로 시작하고 브라우저가 너비를 측정해 갱신합니다.
 
-중첩된 `<Grid container size={6}>`의 size는 바깥 Grid의 구간을 사용합니다. 내부의 columns와 자식 size는 중첩 Grid의 콘텐츠 너비를 사용합니다. 넓은 화면의 좁은 패널에서도 배치를 확인하세요. [앱·영역별 분기점 조정](../guides/consumer-guide.md#grid-분기점)에서 새 기준을 설정할 수 있습니다.
+중첩된 `<Grid container size={6}>`의 size는 바깥 Grid의 구간을 사용합니다. 내부의 columns와 자식 size는 중첩 Grid의 콘텐츠 너비를 사용합니다. 넓은 화면의 좁은 패널에서도 배치를 확인하세요. [앱·영역별 분기점 조정](https://idenflu.github.io/idenflu-ui/#/customization?section=customization-grid-title)에서 새 기준을 설정할 수 있습니다.
 
 `gap`, `rowGap`, `columnGap`에 `space-01`부터 `space-20`까지의 이름을 직접 지정할 수 있습니다. `"space-03"`과 `"var(--space-03)"`은 여백 배율을 따르고 숫자 `12`는 12px로 유지됩니다. 축별 설정은 지정한 구간부터 공통 간격에 우선합니다.

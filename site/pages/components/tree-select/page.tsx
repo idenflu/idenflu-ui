@@ -242,9 +242,6 @@ export function TreeSelectPage() {
   return (
     <>
       <SearchDemo />
-      <FormDemo />
-      <LongPathDemo />
-      <StatesDemo />
       <Section
         id="tree-select-usage-guide"
         numbered={false}
@@ -257,9 +254,9 @@ export function TreeSelectPage() {
             구분합니다. 같은 value를 여러 노드에 쓰지 마세요.
           </li>
           <li>
-            계층을 화면에 펼쳐 두고 탐색하는 메뉴나 폴더는 Tree를, 계층이 없는
-            목록의 검색 선택은 SearchSelect를 사용합니다.
+            계층을 화면에 펼쳐 두고 탐색하는 메뉴나 폴더는 Tree를 사용합니다.
           </li>
+          <li>계층이 없는 선택지가 많으면 <a className="foundation-token-link" href="#/components/select">Select</a>나 SearchSelect를, 몇 개뿐이라 한눈에 비교할 수 있으면 <a className="foundation-token-link" href="#/components/segmented">Segmented</a>를 사용합니다.</li>
           <li>
             선택할 수 있는 항목은 하위 항목이 없는 말단 항목입니다. 가지 자체를
             선택해야 한다면 같은 이름의 말단 항목을 따로 두세요.
@@ -270,6 +267,9 @@ export function TreeSelectPage() {
           </li>
         </ul>
       </Section>
+      <FormDemo />
+      <LongPathDemo />
+      <StatesDemo />
       <TreeSelectAPIReference />
     </>
   );

@@ -13,6 +13,7 @@
   min-width: 0;
   padding: var(--space-03);
   border: 1px solid var(--border-subtle);
+  border-radius: var(--control-radius);
   background: var(--surface);
 }
 .preview-width-reading {

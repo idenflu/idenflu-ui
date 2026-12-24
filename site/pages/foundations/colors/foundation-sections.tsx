@@ -65,6 +65,7 @@ const colorCss = `/* app.css: 역할 토큰을 쓰면 라이트·다크에 함�
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border);
+  border-radius: var(--control-radius);
 }
 
 .notice[data-status="error"] {

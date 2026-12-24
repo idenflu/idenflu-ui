@@ -82,8 +82,38 @@ export function TabsDemos() {
         <ExampleSource id="doc-components-tabs-section-7" code={usage} />
       </Section>
       <Section
+        id="tabs-usage-guide"
+        numbered={false}
+        title="사용 기준"
+        description="같은 화면 안에서 관련 내용을 나눠 볼 때 Tabs를 사용합니다."
+      >
+        <ul>
+          <li>
+            탭마다 다른 패널을 표시합니다. 같은 목록의 보기 방식이나 필터만
+            바꿀 때는 <a className="foundation-token-link" href="#/components/segmented">Segmented</a>를 사용합니다.
+          </li>
+          <li>
+            선택지가 많거나 화면 공간이 좁으면 Select로 고릅니다. 계층이
+            있는 분류는 Tree로 탐색합니다.
+          </li>
+          <li>
+            다른 페이지로 이동하는 메뉴에는 Tabs 대신 링크를 사용합니다.
+          </li>
+          <li>
+            사용할 수 없는 탭은 disabled로 남겨 위치를 유지합니다. 사용자가
+            열고 닫는 작업 탭만 closable과 onClose를 지정합니다.
+          </li>
+          <li>
+            가로 탭이 넘치면 이동 버튼과 전체 탭 버튼을 기본으로 제공합니다.
+            앱에서 같은 기능을 이미 만들었다면 이동 버튼은 .idsTabs-scroll,
+            전체 탭 버튼은 .idsTabs-allTabs를 display: none으로 숨겨 두 번
+            보이지 않게 합니다. 숨긴 버튼의 여백도 함께 사라집니다.
+          </li>
+        </ul>
+      </Section>
+      <Section
         title="가로 스크롤 탭"
-        description="탭 목록의 너비를 초과하면 가로로 스크롤할 수 있습니다. 트랙패드나 터치로 이동하거나 방향키 및 Home·End 키로 탭을 선택해 보세요. 스크롤바는 표시하지 않으며 선택된 탭은 자동으로 보이는 위치로 이동합니다. 탭이 넘칠 때만 목록 끝에 전체 탭 버튼이 나타나고, 현재 탭이 표시된 목록에서 화면 밖의 ‘활동 기록’ 같은 탭을 바로 선택할 수 있습니다. 화면을 넓히거나 글자 크기를 줄여 모든 탭이 보이면 버튼은 사라집니다."
+        description="탭이 목록의 너비를 넘으면 양 끝에 이동 버튼이 나타납니다. 왼쪽 버튼은 이전 탭을, 오른쪽 버튼은 다음 탭을 보여 주며 선택한 탭은 바꾸지 않습니다. 더 볼 탭이 없는 쪽은 비활성으로 표시합니다. 맨 끝의 전체 탭 버튼을 누르면 화면 밖의 ‘활동 기록’ 같은 탭을 목록에서 바로 선택할 수 있습니다. 방향키나 Home·End 키로 선택한 탭은 자동으로 보이는 위치로 이동합니다. 터치 화면에서는 목록을 직접 밀 수 있어 이동 버튼 대신 탭이 가려진 쪽에 음영을 표시합니다. 모든 탭이 보이면 버튼과 음영은 사라집니다."
       >
         <Tabs
           className="site-tabs-overflow"
@@ -363,35 +393,6 @@ export function TabsDemos() {
           aria-label="탭 닫기 확인 예제 코드"
           code={sources["tabs/confirm-close"]}
         />
-      </Section>
-      <Section
-        id="tabs-usage-guide"
-        numbered={false}
-        title="사용 기준"
-        description="같은 화면 안에서 관련 내용을 나눠 볼 때 Tabs를 사용합니다."
-      >
-        <ul>
-          <li>
-            탭마다 다른 패널을 표시합니다. 같은 목록의 보기 방식이나 필터만
-            바꿀 때는 Segmented를 사용합니다.
-          </li>
-          <li>
-            선택지가 많거나 화면 공간이 좁으면 Select로 고릅니다. 계층이
-            있는 분류는 Tree로 탐색합니다.
-          </li>
-          <li>
-            다른 페이지로 이동하는 메뉴에는 Tabs 대신 링크를 사용합니다.
-          </li>
-          <li>
-            사용할 수 없는 탭은 disabled로 남겨 위치를 유지합니다. 사용자가
-            열고 닫는 작업 탭만 closable과 onClose를 지정합니다.
-          </li>
-          <li>
-            가로 탭이 넘치면 전체 탭 버튼을 기본으로 제공합니다. 앱에서 이미
-            넘친 탭 메뉴를 만들었다면 .idsTabs-allTabs를 숨겨 같은 기능이
-            두 번 보이지 않게 합니다. 숨기면 탭 목록의 여백도 함께 사라집니다.
-          </li>
-        </ul>
       </Section>
       <APIReference />
       <KeyboardReference />

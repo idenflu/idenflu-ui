@@ -31,6 +31,7 @@ const narrowStyle = `.narrowProjectBar {
   max-width: 320px;
   padding: var(--space-03);
   border: 1px solid var(--border);
+  border-radius: var(--control-radius);
 }`;
 
 function NarrowFilterDemo() {
@@ -105,9 +106,6 @@ export function FilterBarPage() {
   return (
     <>
       <SubmitFilterDemo />
-      <LiveFilterDemo />
-      <NarrowFilterDemo />
-      <ProjectFilterDemos />
       <Section
         id="filter-bar-usage-guide"
         numbered={false}
@@ -154,8 +152,12 @@ export function FilterBarPage() {
             조건에만 FilterBar를 사용합니다. 테두리와 배경이 필요하면
             className으로 지정합니다.
           </li>
+          <li>조회 버튼과 적용한 조건을 함께 쓰는 목록은 <a className="foundation-token-link" href="#/patterns/project-list">조회와 목록</a>에서 확인합니다.</li>
         </ul>
       </Section>
+      <LiveFilterDemo />
+      <NarrowFilterDemo />
+      <ProjectFilterDemos />
       <APIReference />
       <KeyboardReference />
     </>

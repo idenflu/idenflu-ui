@@ -1,5 +1,5 @@
 import { Section } from "../../../components/Section";
-import { ReferenceTable } from "../field-api-table";
+import { focusProps, ReferenceTable } from "../field-api-table";
 
 export function APIReference() {
   return (
@@ -19,13 +19,16 @@ export function APIReference() {
             ["value / defaultValue", "undefined / null", "제어 상태의 선택값 또는 비제어 상태의 초기 선택값입니다. null은 선택 없음입니다."],
             ["onValueChange", "undefined", "잎 항목이나 링크 항목을 기본 클릭 또는 Enter·Space로 실행하면 노드의 value를 전달합니다. 방향키로 포커스만 옮기면 호출하지 않습니다. 링크를 새 탭에서 여는 조작은 현재 선택을 바꾸지 않습니다."],
             ["expanded / defaultExpanded", "undefined / []", "제어 상태에서 열린 노드 또는 비제어 상태에서 처음 열어둘 노드의 값 목록입니다."],
-            ["onExpandedChange", "undefined", "노드를 열거나 닫으면 열린 노드의 새 값 목록을 전달합니다."],
+            ["onExpandedChange", "undefined", "노드를 열거나 닫으면 열린 노드의 새 값 목록을 전달합니다. 현재 항목이 바뀌어 expandToCurrent가 그룹을 펼칠 때도 호출합니다."],
+            ["expandToCurrent", "false", "처음 표시할 때와 현재 항목이 바뀔 때 그 항목의 상위 그룹을 펼칩니다. 다른 그룹의 상태는 유지하고, 사용자가 접은 그룹은 현재 항목이 다시 바뀔 때까지 접어 둡니다. expanded를 직접 제어하면 onExpandedChange로 펼칠 목록만 전달하므로 앱이 목록을 반영해야 합니다."],
             ["variant", "tree", "category를 지정하면 하위 노드가 있는 최상위 항목을 접을 수 있는 노드 대신 그룹 제목으로 표시합니다."],
             ["name", "undefined", "선택값을 폼으로 제출할 때 숨은 입력의 이름입니다."],
             ["showSelectedBackground", "true", "현재 잎 노드의 행 전체에 선택 배경을 표시합니다. false는 배경만 끄고 왼쪽 선, 글자색, aria-current와 포커스 표시를 유지합니다. 펼친 그룹에는 선택 배경이 생기지 않습니다."],
             ["size", "md", "항목의 높이를 sm·md·lg로 정합니다."],
             ["className", "undefined", "루트에 추가할 클래스입니다."],
+            ["id", "undefined", "트리 루트 div의 id입니다. data-*도 루트에 전달합니다."],
             ["ref", "undefined", "트리 루트 div를 가리킵니다."],
+            ...focusProps,
           ]}
         />
         <ReferenceTable

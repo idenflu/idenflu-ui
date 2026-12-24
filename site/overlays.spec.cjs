@@ -6,6 +6,8 @@ const { pathToFileURL } = require('node:url');
 const packageRoot = resolve(__dirname, '../packages/react');
 const requireReact = createRequire(resolve(packageRoot, 'package.json'));
 const { build } = requireReact('esbuild');
+// Positions are compared after the opening motion has finished.
+const settle = dialog => dialog.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)));
 
 let fixtureScript, fixtureStyles;
 test.beforeAll(async () => {
@@ -280,7 +282,10 @@ test('anchored layers receive pointer events outside the scroll frame and above 
   const dialog = page.getByRole('dialog', {name:'잘림 방지 모달'});
 
   for (const scope of [page.getByRole('main'), dialog]) {
-    if (scope === dialog) await opener.click();
+    if (scope === dialog) {
+      await opener.click();
+      await settle(dialog);
+    }
     const frame = scope.locator('[data-scroll-frame]:visible').first();
     const popoverTrigger = frame.getByRole('button', {name:'팝오버', exact:true});
     const popover = frame.getByRole('dialog', {name:'팝오버 내용'});

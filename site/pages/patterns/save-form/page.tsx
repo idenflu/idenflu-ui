@@ -30,8 +30,9 @@ export function SaveFormPattern() {
         <ul>
           <li><a href={documentHref("patterns/form/project")}>프로젝트 등록</a> · 필드 검증, 오류 요약과 서버가 거절한 값의 표시를 자세히 다룹니다. 이 예제는 같은 검증 위에 변경 감지와 이탈 확인을 더합니다.</li>
           <li><a href={documentHref("patterns/form/states", "form-save-pending")}>저장 중 상태와 중복 제출</a> · 늦은 응답과 서버 측 중복 방지를 모의 서버로 확인합니다.</li>
-          <li><a href={documentHref("patterns/project-detail")}>상세·수정</a> · 목록에서 연 항목을 고치고 목록으로 돌아가는 흐름입니다. 기존 항목을 수정할 때 이 예제의 변경 기준을 함께 적용합니다.</li>
+          <li><a href={documentHref("patterns/project-detail")}>상세 조회와 수정</a> · 목록에서 연 항목을 고치고 목록으로 돌아가는 흐름입니다. 기존 항목을 수정할 때 이 예제의 변경 기준을 함께 적용합니다.</li>
           <li><a href={documentHref("patterns/data-states")}>데이터 상태</a> · 저장이 아닌 조회의 대기·실패·재시도를 구분합니다.</li>
+          <li>컴포넌트: <a href={documentHref("components/alert")}>Alert</a>, <a href={documentHref("components/dialog")}>Dialog</a></li>
         </ul>
       </Section>
     </>

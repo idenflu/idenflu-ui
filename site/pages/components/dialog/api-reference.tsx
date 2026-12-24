@@ -1,3 +1,4 @@
+import { CodeBlock } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { ReferenceTable } from "../field-api-table";
 
@@ -15,12 +16,13 @@ export function APIReference() {
         rows={[
           ["open", "undefined", "열림 상태를 외부에서 제어합니다. 생략하면 Dialog가 상태를 직접 관리합니다."],
           ["defaultOpen", "false", "open을 생략했을 때의 처음 열림 상태입니다."],
-          ["onOpenChange", "undefined", "Escape, 배경 클릭, method=\"dialog\" 폼 제출로 닫기가 요청되면 false를 전달합니다. open을 지정했다면 호출부에서 갱신합니다."],
-          ["modal", "true", "모달로 열어 배경 조작과 스크롤을 막고 포커스를 대화상자 안에 유지합니다. 모드는 열 때 정해지며 열린 동안 바꾼 값은 다시 열 때 적용합니다. false는 배경 조작·스크롤·Tab 이동을 허용하고 aria-modal=\"false\"를 제공하며, Escape로 닫을 때는 안쪽 팝업을 먼저 닫습니다."],
+          ["onOpenChange", "undefined", "Escape, 배경 클릭, method=\"dialog\" 폼 제출로 닫기가 요청되면 false를 전달합니다. open을 지정했다면 호출부에서 갱신합니다. open을 true로 유지하면 창과 입력값, 포커스가 그대로 남습니다."],
+          ["modal", "true", "모달로 열어 배경 조작과 스크롤을 막고 포커스를 대화상자 안에 유지합니다. 모드는 열 때 정해지며 열린 동안 바꾼 값은 다시 열 때 적용합니다. false는 배경 조작·스크롤·Tab 이동을 허용하고 aria-modal=\"false\"를 제공하며, Escape로 닫을 때는 안쪽 팝업을 먼저 닫습니다. 비모달 창도 화면 가운데에 열립니다. 다른 곳에 두려면 className이나 style로 top 또는 bottom을 지정합니다."],
           ["closeOnBackdrop", "false", "모달 배경을 눌렀을 때 닫기를 요청합니다."],
           ["initialFocusRef", "undefined", "열릴 때 포커스를 받을 내부 요소를 지정합니다. 생략하면 브라우저의 기본 포커스를 사용합니다."],
           ["aria-labelledby / aria-describedby", "DialogTitle ID / undefined", "제목과 보조 설명 요소의 ID를 직접 연결합니다. aria-labelledby나 aria-label을 지정하면 DialogTitle 자동 연결보다 우선합니다."],
           ["size", "undefined", "sm(360px)·md(640px)·lg(800px) 또는 픽셀 숫자로 너비를 정합니다. 지정하지 않으면 내용 너비를 따릅니다."],
+          ["motion", "true", "창과 배경을 여닫을 때 모션을 적용합니다. false이거나 기기에서 동작 줄이기를 켜면 바로 여닫습니다. 닫는 모션은 Chrome·Edge에서만 보이며, 열린 창을 렌더링에서 제거하면 보이지 않습니다."],
           ["variant", "default", "divided는 머리글 아래와 동작 영역 위에 구분선을 둡니다."],
           ["ref", "undefined", "실제 dialog 요소를 가리킵니다. 열고 닫기는 open 또는 defaultOpen으로 정합니다."],
         ]}
@@ -52,7 +54,7 @@ export function KeyboardReference() {
       id="dialog-keyboard"
       numbered={false}
       title="키보드"
-      description="모달로 열면 배경을 조작할 수 없고, 포커스가 대화상자 안에서 순환합니다. 닫으면 열기 전 포커스가 있던 요소로 돌아갑니다."
+      description="모달로 열면 배경을 조작할 수 없고, 포커스가 대화상자 안에서 순환합니다. 닫거나 열린 채 렌더링에서 제거하면 열기 전 포커스가 있던 요소로 돌아갑니다. Popover나 DropdownMenu 안에서 열었고 그 팝업이 닫혔다면 팝업을 연 버튼으로 돌아갑니다."
     >
       <ReferenceTable
         label="Dialog 키보드"
@@ -62,6 +64,38 @@ export function KeyboardReference() {
           ["Enter", "method=\"dialog\" 폼", "제출·닫기", "입력란의 Enter나 제출 버튼으로 폼을 제출하면 대화상자를 닫고 onOpenChange에 false를 전달합니다."],
         ]}
       />
+    </Section>
+  );
+}
+
+const sizeCss = `/* 설정 화면의 크기 없는 Dialog 너비 */
+.settingsPage {
+  --dialog-size: 560px;
+}
+
+/* 오른쪽 아래에 두는 비모달 Dialog */
+.help-dialog {
+  inset: auto 24px 24px auto;
+  margin: 0;
+}`;
+
+export function StyleReference() {
+  return (
+    <Section
+      id="dialog-styles"
+      numbered={false}
+      title="스타일"
+      description="Dialog의 className이나 상위 요소에 지정합니다."
+    >
+      <ReferenceTable
+        label="Dialog 스타일"
+        rows={[
+          ["--dialog-size", "CSS 변수", "fit-content", "size를 지정하지 않은 Dialog의 너비입니다. 기본값은 내용 너비입니다. size에 숫자를 지정하면 이 변수를 Dialog에 쓰고, sm·md·lg는 이 변수보다 우선합니다. 숫자 size는 그 안에서 연 다른 Dialog에 전해지지 않습니다."],
+          ["--dialog-shadow", "CSS 변수", "--shadow-dialog", "Dialog 그림자입니다."],
+        ]}
+      />
+      <CodeBlock code={sizeCss} language="css" copy aria-label="Dialog 너비와 위치 CSS 코드" />
+      <p className="site-caption">modal=&#123;false&#125;로 연 Dialog도 화면 가운데에 표시합니다. 다른 위치에 두려면 top이나 bottom을 지정하세요. 이때 세로 가운데 정렬은 적용하지 않습니다.</p>
     </Section>
   );
 }

@@ -35,7 +35,7 @@ const containerWidths = [
 const containerCells = ['프로젝트명', '담당 팀', '상태', '담당자'];
 
 function ContainerCell({children}: {children: React.ReactNode}) {
-  return <Box padding="var(--space-03)" border="1px solid var(--border-subtle)" backgroundColor="var(--surface)">{children}</Box>;
+  return <Box padding="var(--space-03)" border="1px solid var(--border-subtle)" borderRadius="var(--control-radius)" backgroundColor="var(--surface)">{children}</Box>;
 }
 
 function ContainerColumnsGrid() {
@@ -96,7 +96,7 @@ function SpacingGrid() {
       <Select label="Grid 간격" value={String(gap)} onValueChange={value => setGap(/^\d+$/.test(value) ? Number(value) : value)} options={[...[8,16,24,32].map(value => ({value:String(value),label:`${value}px`})), {value:'space-03',label:'space-03 · 여백 배율 반영'}, {value:'var(--space-06)',label:'var(--space-06) · 여백 배율 반영'}]} />
       <Select label="Grid 세로 정렬" value={alignment} onValueChange={value => setAlignment(value as typeof alignment)} options={[{value:'stretch',label:'늘이기 · stretch'},{value:'start',label:'시작 · start'},{value:'center',label:'가운데 · center'},{value:'end',label:'끝 · end'}]} />
     </Grid>
-    <Grid container id="grid-spacing-preview" columns={{xs:1, md:3}} gap={gap} alignItems={alignment} style={{minHeight:240, padding:'var(--space-04)', background:'var(--surface)', border:'1px solid var(--border-subtle)'}}>
+    <Grid container id="grid-spacing-preview" columns={{xs:1, md:3}} gap={gap} alignItems={alignment} style={{minHeight:240, padding:'var(--space-04)', background:'var(--surface)', border:'1px solid var(--border-subtle)', borderRadius:'var(--control-radius)'}}>
       <div className="site-example" style={{background:'var(--canvas)'}}><h3 className="site-example-title">간단한 정보</h3><p>프로젝트 12개</p></div>
       <div className="site-example" style={{background:'var(--canvas)'}}><h3 className="site-example-title">요약과 상태</h3><p>이번 주에 4개 프로젝트를 진행하고 있습니다.</p><div><Chip color="info">진행 중</Chip></div></div>
       <div className="site-example" style={{background:'var(--canvas)'}}><h3 className="site-example-title">다음 일정</h3><p>팀 리뷰</p><p className="site-caption">목요일 오후 2시<br />완료한 작업과 다음 계획을 공유합니다.</p><div><Chip color="warning">검토 필요</Chip></div></div>
@@ -125,10 +125,10 @@ function DashboardGrid() {
 }
 
 export function GridDemos() {
-  return <><ResponsiveCards /><ContainerColumnsGrid /><FormGrid /><SpacingGrid /><DashboardGrid />
-    <Section id="grid-reference" title="사용 기준" description="Grid에 container를 지정하면 기본 12열의 영역이 됩니다. 한 열만 쓰려면 columns에 1을 지정합니다. container를 생략하면 한 항목이 됩니다. div의 일반 HTML 속성·className·style·ref를 전달하며 별도 ARIA 역할을 부여하지 않습니다.">
+  return <><ResponsiveCards />
+    <Section id="grid-reference" numbered={false} title="사용 기준" description="Grid에 container를 지정하면 기본 12열의 영역이 됩니다. 한 열만 쓰려면 columns에 1을 지정합니다. container를 생략하면 한 항목이 됩니다. div의 일반 HTML 속성·className·style·ref를 전달하며 별도 ARIA 역할을 부여하지 않습니다.">
       <p className="site-caption">문서 순서와 키보드 탐색 순서를 같은 흐름으로 유지하세요. 시각적 배치를 위해 항목의 순서를 바꾸지 않습니다. Grid는 role="grid"나 방향키 이동을 추가하지 않습니다. 내용이 길면 줄바꿈·말줄임 또는 해당 영역의 스크롤 정책을 함께 지정하세요. 검색·정렬·선택 등 표 기능이 필요한 경우 DataGrid를 사용합니다.</p>
-    </Section>
+    </Section><ContainerColumnsGrid /><FormGrid /><SpacingGrid /><DashboardGrid />
     <APIReference />
   </>;
 }

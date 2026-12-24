@@ -45,7 +45,8 @@ export function OrgUsersDemo() {
   return (
     // The tree sits beside the list from a medium width and above it on narrow screens.
     <Grid container columns={{ xs: 1, md: 4 }} gap="space-06" alignItems="start" style={{ color: "var(--text)" }}>
-      <Box as="section" aria-label="조직도" minWidth={0} padding="var(--space-03)" border="1px solid var(--border)">
+      <Box as="section" aria-label="조직도" minWidth={0} padding="var(--space-03)"
+        border="1px solid var(--border)" borderRadius="var(--control-radius)">
         <Tree label="부서" items={organization} value={team} onValueChange={setTeam}
           expanded={expanded} onExpandedChange={setExpanded} />
       </Box>

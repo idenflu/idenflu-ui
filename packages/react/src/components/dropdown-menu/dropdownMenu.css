@@ -8,6 +8,7 @@
   top: calc(100% + 6px);
   left: 0;
   z-index: var(--z-dropdown);
+  box-sizing: border-box;
   min-width: 160px;
   max-width: calc(100vw - 48px);
   padding: 0;
@@ -22,6 +23,12 @@
     inset: auto;
     margin: 0;
     overflow: visible;
+
+    /* Set with a max-height while neither side of the trigger has room for all of it. */
+    &[data-scrollable] {
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
   }
 }
 
@@ -39,6 +46,8 @@
   background: transparent;
   color: var(--dropdown-menu-item-color, var(--text));
   font: inherit;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
   text-align: start;
   overflow-wrap: anywhere;
 
@@ -84,6 +93,17 @@
     align-items: center;
     justify-content: center;
     color: var(--dropdown-menu-item-color, var(--text-secondary));
+  }
+}
+
+/* DropdownMenuLink is an anchor. Two classes win over an app's a:hover and a:visited rules. */
+.idsDropdownMenu-item.idsDropdownMenu-link {
+  box-sizing: border-box;
+  color: var(--dropdown-menu-item-color, var(--text));
+  text-decoration: none;
+
+  @media (forced-colors: active) {
+    color: LinkText;
   }
 }
 

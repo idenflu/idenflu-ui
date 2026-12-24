@@ -202,6 +202,7 @@ export const compositionKeys = Object.keys(compositions) as CompositionKey[];
 const componentDocuments: Record<string, string> = {
   Alert: "components/alert",
   Avatar: "components/avatar",
+  BarChart: "components/charts",
   Box: "components/box",
   Button: "components/buttons",
   Caption: "components/typography",

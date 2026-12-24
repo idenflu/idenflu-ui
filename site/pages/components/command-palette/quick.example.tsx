@@ -21,6 +21,7 @@ export function QuickSearchExample() {
     <div data-theme={dark ? "dark" : undefined} style={{
       maxWidth: 560, background: "var(--surface-raised)", color: "var(--text)",
       padding: "var(--space-03)", border: "1px solid var(--border)",
+      borderRadius: "var(--control-radius)",
     }}>
       <CommandPalette label="프로젝트 또는 작업 검색" items={items}
         query={query} onQueryChange={setQuery}

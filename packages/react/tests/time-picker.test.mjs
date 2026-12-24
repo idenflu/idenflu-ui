@@ -130,7 +130,7 @@ test('keyboard opening and list navigation skip disabled options without publish
   }finally{await f.dispose();}
 });
 
-test('required and parent errors connect to validity and disabled or readOnly fields cannot change',async()=>{
+test('required connects to validity, parent errors to the description, and disabled or readOnly fields cannot change',async()=>{
   const f=fixture();
   try{
     await f.render(h(TimePicker,{label:'필수 시간',required:true,helperText:'시간을 입력하세요.'}));
@@ -138,8 +138,8 @@ test('required and parent errors connect to validity and disabled or readOnly fi
     const ids=input(f.node).getAttribute('aria-describedby').split(' ');
     assert.equal(ids.length,2);ids.forEach(id=>assert.ok(document.getElementById(id)));
     await f.render(h(TimePicker,{label:'필수 시간',value:'09:30',error:'예약할 수 없는 시간입니다.'}));
-    assert.equal(input(f.node).validationMessage,'예약할 수 없는 시간입니다.');
-    await f.render(h(TimePicker,{label:'필수 시간',value:'09:30'}));assert.equal(input(f.node).validationMessage,'');
+    assert.equal(input(f.node).getAttribute('aria-invalid'),'true');assert.equal(input(f.node).validationMessage,'');
+    await f.render(h(TimePicker,{label:'필수 시간',value:'09:30'}));assert.equal(input(f.node).getAttribute('aria-invalid'),null);
     for(const state of ['disabled','readOnly']){
       await f.render(h('form',null,h(TimePicker,{label:'시간',name:'time',defaultValue:'09:30',[state]:true})));
       assert.equal(trigger(f.node).disabled,true);await key(input(f.node),'ArrowDown',{altKey:true});assert.equal(popup(f.node),null);

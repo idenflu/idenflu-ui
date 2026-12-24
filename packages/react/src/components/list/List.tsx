@@ -2,9 +2,15 @@ import { cva } from "class-variance-authority";
 import * as React from "react";
 
 interface ListHeightProps {
-  /** Caps the scrollable list height. Numbers are pixels. */
+  /**
+   * 목록의 최대 높이입니다. 숫자는 px이며 넘치면 목록 안에서 스크롤합니다.
+   * @defaultValue undefined
+   */
   maxHeight?: number | string;
-  /** Fills the remaining height of a bounded column flex layout. */
+  /**
+   * 높이가 정해진 세로 flex 레이아웃에서 남은 높이를 채우고 목록 안에서 스크롤합니다.
+   * @defaultValue false
+   */
   fillHeight?: boolean;
 }
 

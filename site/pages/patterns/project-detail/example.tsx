@@ -67,7 +67,9 @@ export function ProjectDetailDemo() {
   const [projects, setProjects] = React.useState(projectRows);
   const [statusFilter, setStatusFilter] = React.useState("all");
   const [page, setPage] = React.useState(1);
+  // The project is kept after closing, so the panel shows it while it leaves the screen.
   const [openId, setOpenId] = React.useState<string | null>(null);
+  const [detailOpen, setDetailOpen] = React.useState(false);
   const [mode, setMode] = React.useState<"read" | "edit">("read");
   const [draft, setDraft] = React.useState<ProjectDraft>({ owner: "", status: "", note: "" });
   const [ownerError, setOwnerError] = React.useState("");
@@ -115,15 +117,16 @@ export function ProjectDetailDemo() {
 
   const open = (id: string) => {
     setOpenId(id);
+    setDetailOpen(true);
     setMode("read");
     setSaveFailed(false);
     setMessage("");
   };
   const close = (savedName?: string) => {
-    if (!openId) return;
+    if (!openId || !detailOpen) return;
     const index = openers().findIndex((button) => button.dataset.projectId === openId);
     setListReturn({ id: openId, index: Math.max(0, index), savedName });
-    setOpenId(null);
+    setDetailOpen(false);
   };
   const startEdit = () => {
     if (!opened) return;
@@ -193,7 +196,7 @@ export function ProjectDetailDemo() {
   return (
     <Box display="grid" gap="var(--space-04)" minWidth={0} color="var(--text)">
       <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--space-03)"
-        padding="var(--space-03)" border="1px dashed var(--border)">
+        padding="var(--space-03)" border="1px dashed var(--border)" borderRadius="var(--control-radius)">
         <Checkbox label="다음 저장 1회 실패" checked={failNextSave}
           onChange={(event) => setFailNextSave(event.target.checked)} />
         <Caption as="p" style={{ flex: "1 1 14rem" }}>저장 실패와 재시도를 확인하려면 상세를 열기 전에 선택하세요.</Caption>
@@ -226,7 +229,7 @@ export function ProjectDetailDemo() {
 
       <Drawer
         variant="divided"
-        open={opened !== undefined}
+        open={detailOpen}
         // Saving cannot be interrupted. Escape and the backdrop close only when idle.
         onOpenChange={(next) => { if (!next && !saving) close(); }}
         initialFocusRef={editButton}

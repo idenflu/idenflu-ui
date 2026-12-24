@@ -7,7 +7,7 @@ const candidates = [
   ['공개', 'FilterBar', 'ProjectsPage / MembersPage', '검색 필드·조회·초기화·추가 작업의 배치, 적용 조건 요약과 개별·전체 해제', '조건 값·조회 시점·초기값·로딩·권한은 호출 화면에서 관리. 프로젝트는 조회한 조건을, 멤버는 입력 즉시 반영한 조건을 표시'],
   ['1차', 'MasterDetail', 'MasterDetailPage / RoleManagementPage', '목록·상세 슬롯, 남은 높이 채움과 각 영역 스크롤', '항목 데이터·선택·미저장 변경 정책은 호출 화면에서 관리'],
   ['2차', 'WorkspaceShell', 'SidebarLayoutSample / SidebarNavigation', '사이드바·탑바·콘텐츠 슬롯과 모바일 탐색 전환', '메뉴 정의·인증·브라우저 라우팅과 분리'],
-  ['2차', 'WorkspaceTabs', 'WorkspaceTabsToolbar / Tabs 조합', '열린 탭 탐색·스크롤·닫기·목록 메뉴', '탭 저장·URL·닫기 전 확인은 호출 앱과 연결'],
+  ['2차', 'WorkspaceTabs', 'WorkspaceTabsToolbar / Tabs 조합', '열린 탭 목록 메뉴·현재 탭 표시·일괄 닫기', '탭 저장·URL·닫기 전 확인은 호출 앱과 연결'],
   ['공개', 'CommandPalette', '빠른 검색 Dialog', '검색 입력·그룹별 결과·선택·빈 결과 표시', '메뉴·프로젝트 검색 데이터와 이동 동작은 외부에서 제공'],
   ['2차', 'NotificationList', '업무 알림 Popover', '아이콘·제목·본문·시간·읽음 표시의 행 구성', '알림 조회·읽음 저장·시간 계산과 이동은 외부에서 제공'],
   ['3차', 'SaveBar / FormActions', '역할 상세 하단 / 폼 패턴', '변경 요약·취소·저장·처리 중 상태의 배치', '검증·저장·실패·미저장 변경 상태는 호출 화면에서 관리'],

@@ -57,6 +57,29 @@
 }
 
 /*
+ * A legend in the flow stays above the fieldset's content, and WebKit keeps it there even
+ * in a grid. Floating it into the label column works in every engine and leaves the legend
+ * as the group's name. The other rows start at the same column as the fields around them.
+ */
+.idsSelectionGroup-root.idsField-horizontal {
+  @media (width > 600px) {
+    display: block;
+
+    & > * {
+      margin-inline-start: calc(
+        var(--field-label-width, 120px) + var(--space-04)
+      );
+    }
+
+    & > .idsSelectionGroup-label {
+      float: inline-start;
+      width: var(--field-label-width, 120px);
+      margin: 0;
+    }
+  }
+}
+
+/*
  * An invalid group outlines its unchecked boxes and circles with the danger border,
  * like an invalid field, and keeps it on hover. Checked and disabled items keep their
  * own colors, and the message below names the problem.

@@ -17,7 +17,7 @@ const equipment: Equipment[] = [
   { id: "CV-03", name: "출고 컨베이어", status: "running", location: "C동 출고장", rate: 89, inspected: "2026-11-10" },
 ];
 const statusLabels: Record<EquipmentStatus, string> = { running: "가동", inspection: "점검", stopped: "정지" };
-const statusColors: Record<EquipmentStatus, ChipColor> = { running: "success", inspection: "warning", stopped: "danger" };
+const statusColors: Record<EquipmentStatus, ChipColor> = { running: "success", inspection: "warning", stopped: "neutral" };
 
 export function EquipmentCardsDemo() {
   const [query, setQuery] = React.useState("");
@@ -85,7 +85,7 @@ export function EquipmentCardsDemo() {
         </Grid>
       ) : (
         <Box display="grid" justifyItems="center" gap="var(--space-03)" padding="var(--space-08) var(--space-04)"
-          border="1px solid var(--border)" style={{ textAlign: "center" }}>
+          border="1px solid var(--border)" borderRadius="var(--control-radius)" style={{ textAlign: "center" }}>
           <p style={{ margin: 0 }}>조건에 맞는 설비가 없습니다.</p>
           <Button variant="outline" onClick={reset}>조건 초기화</Button>
         </Box>

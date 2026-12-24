@@ -10,17 +10,23 @@ export type DataGridPlaygroundValues = {
   /** Set on every column; the grid itself has no such prop. */
   sortable: boolean;
   pagination: boolean;
+  showColumnDividers: boolean;
+  showSideBorders: boolean;
 };
 
 // A column is sortable and the grid has pages unless they are set to false.
 export const dataGridPlaygroundDefaults: DataGridPlaygroundValues = {
   sortable: true,
   pagination: true,
+  showColumnDividers: false,
+  showSideBorders: false,
 };
 
 export const dataGridPlaygroundControls: readonly PlaygroundControl<DataGridPlaygroundValues>[] = [
   { name: "sortable", label: "열 정렬 허용" },
   { name: "pagination", label: "페이지 나누기" },
+  { name: "showColumnDividers", label: "열 구분선" },
+  { name: "showSideBorders", label: "좌우 외곽선" },
 ];
 
 type Order = { id: string; product: string; customer: string; quantity: number };
@@ -60,6 +66,8 @@ export function DataGridPlaygroundExample({ values }: { values: DataGridPlaygrou
         searchable={false}
         showColumnVisibility={false}
         maxHeight={320}
+        showColumnDividers={values.showColumnDividers}
+        showSideBorders={values.showSideBorders}
         {...(values.pagination ? { defaultPageSize: 5, pageSizeOptions: [5, 10] } : { pagination: false })}
       />
     </Box>
@@ -100,6 +108,8 @@ export function dataGridPlaygroundCode(values: DataGridPlaygroundValues) {
     "        searchable={false}",
     "        showColumnVisibility={false}",
     "        maxHeight={320}",
+    ...(values.showColumnDividers ? ["        showColumnDividers"] : []),
+    ...(values.showSideBorders ? ["        showSideBorders"] : []),
     ...(values.pagination
       ? ["        defaultPageSize={5}", "        pageSizeOptions={[5, 10]}"]
       : ["        pagination={false}"]),
@@ -117,7 +127,7 @@ export function DataGridPlaygroundDemos() {
       id="data-grid-playground"
       numbered={false}
       title="DataGrid 조합 편집기"
-      description="열 정렬 허용은 모든 열의 sortable을, 페이지 나누기는 pagination을 바꿉니다. 정렬을 켜면 열 제목을 눌러 순서를 바꾸고, 페이지 나누기를 끄면 모든 행을 표 안에서 스크롤합니다."
+      description="열 정렬 허용은 모든 열의 sortable을, 페이지 나누기는 pagination을 바꿉니다. 열 구분선과 좌우 외곽선은 showColumnDividers와 showSideBorders입니다. 정렬을 켜면 열 제목을 눌러 순서를 바꾸고, 페이지 나누기를 끄면 모든 행을 표 안에서 스크롤합니다. 코드 직접 수정을 누르면 행이나 열을 바꿔 볼 수 있습니다."
     >
       <PropsPlayground
         label="DataGrid"
@@ -125,6 +135,7 @@ export function DataGridPlaygroundDemos() {
         controls={dataGridPlaygroundControls}
         defaults={dataGridPlaygroundDefaults}
         code={dataGridPlaygroundCode}
+        editable
       >
         {(values) => <DataGridPlaygroundExample values={values} />}
       </PropsPlayground>

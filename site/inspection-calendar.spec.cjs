@@ -218,6 +218,9 @@ test('completing an inspection requires a result and links the updated inspectio
   await editor(page).getByRole('button',{name:'일정 등록',exact:true}).click();
   await expect(detail(page)).toBeVisible();
   await expect(detail(page)).toContainText('구동부와 비상 정지 장치의 동작을 확인했습니다. 이상 없습니다.');
+  const margins=await detail(page).locator('dd').evaluateAll(values=>values.map(value=>getComputedStyle(value).marginInlineStart));
+  expect(margins.length).toBeGreaterThan(0);
+  expect(margins.every(margin=>margin==='0px')).toBe(true);
   await detail(page).getByRole('button',{name:'설비 상세 보기',exact:true}).click();
   await expect(page).toHaveURL(/#\/equipment\/conveyors$/);
   const conveyor=page.getByRole('dialog',{name:'컨베이어 상세',exact:true});

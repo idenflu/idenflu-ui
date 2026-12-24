@@ -1,7 +1,7 @@
 // Visual regression sample. It uses only public package exports and is type
 // checked by tests/visual-fixture.test.mjs before screenshots are compared.
 import { createRoot } from 'react-dom/client';
-import { Alert, AlertDescription, AlertTitle, Badge, Button, Card, CardDescription, CardFooter, CardLabel, CardTitle, DataGrid, DatePicker, NumberField, Popover, Select, TextField, TimePicker, type AlertSeverity, type BadgeColor, type DataGridColumn } from '@idenflu/idf-ui-react';
+import { Alert, AlertDescription, AlertTitle, Badge, Button, Card, CardDescription, CardFooter, CardLabel, CardTitle, DataGrid, DatePicker, NumberField, Popover, Select, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow, TextField, TimePicker, type AlertSeverity, type BadgeColor, type DataGridColumn } from '@idenflu/idf-ui-react';
 
 type Project = { id: string; name: string; status: string; owner: string };
 
@@ -85,4 +85,35 @@ createRoot(document.getElementById('states')!).render(<main id="state-sheet">
       </Popover>
     </div>
   </section>
+</main>);
+
+type Budget = { id: string; name: string; owner: string; progress: string; budget: string };
+const budgets: Budget[] = [
+  { id: '1', name: '디자인 시스템 v2', owner: '김민수', progress: '72%', budget: '1,250,000원' },
+  { id: '2', name: '모바일 앱 온보딩', owner: '이서연', progress: '90%', budget: '860,000원' },
+  { id: '3', name: '파트너 포털', owner: '박지훈', progress: '48%', budget: '0원' },
+];
+const budgetColumns: DataGridColumn<Budget>[] = [
+  { id: 'name', header: '프로젝트', flex: 1, minWidth: 140, accessor: row => row.name },
+  { id: 'owner', header: '담당자', width: 92, minWidth: 92, accessor: row => row.owner },
+  { id: 'progress', header: '진행률', width: 92, minWidth: 92, align: 'end', accessor: row => row.progress },
+  { id: 'budget', header: '예산', width: 130, align: 'end', accessor: row => row.budget },
+];
+const lineCombinations = [
+  { title: '기본', lines: {} },
+  { title: '열 구분선만', lines: { showColumnDividers: true } },
+  { title: '좌우 외곽선만', lines: { showSideBorders: true } },
+  { title: '두 옵션 모두', lines: { showColumnDividers: true, showSideBorders: true } },
+];
+
+// The four line combinations of Table and DataGrid, on the same rows.
+createRoot(document.getElementById('lines')!).render(<main id="lines-sheet">
+  <h1>표 구분선 시각 기준</h1>
+  {lineCombinations.map(({ title, lines }) => <section key={title}><h2>{title}</h2><div className="line-row">
+    <Table aria-label={`${title} 표`} {...lines}>
+      <TableHeader><TableRow>{budgetColumns.map(({ id, header, align }) => <TableHeaderCell key={id} scope="col" style={{ textAlign: align }}>{header}</TableHeaderCell>)}</TableRow></TableHeader>
+      <TableBody>{budgets.map(row => <TableRow key={row.id}>{budgetColumns.map(({ id, align, accessor }) => <TableCell key={id} style={{ textAlign: align }}>{accessor(row)}</TableCell>)}</TableRow>)}</TableBody>
+    </Table>
+    <DataGrid label={`${title} 그리드`} columns={budgetColumns} rows={budgets} getRowId={row => row.id} pagination={false} searchable={false} defaultDensity="compact" {...lines} />
+  </div></section>)}
 </main>);

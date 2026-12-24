@@ -7,9 +7,9 @@ test('notification times update and clicking items only marks them as read', asy
   await page.clock.install({ time: now });
   await page.goto(sample);
   const tabs = page.getByRole('tablist', { name: '열린 업무 화면', exact: true });
-  const initialTabCount = await tabs.getByRole('tab').count();
   const selectedTab = tabs.getByRole('tab', { name: '전체 프로젝트', exact: true });
   await expect(selectedTab).toHaveAttribute('aria-selected', 'true');
+  const initialTabCount = await tabs.getByRole('tab').count();
 
   await page.getByRole('button', { name: '업무 알림 3개', exact: true }).click();
   const panel = page.getByRole('dialog', { name: '업무 알림', exact: true });

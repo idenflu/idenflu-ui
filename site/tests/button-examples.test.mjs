@@ -29,6 +29,9 @@ async function buttonSnippets() {
     const visit=node=>{
       if(ts.isJsxSelfClosingElement(node) && node.tagName.getText(source)==='CodeBlock') {
         const code=node.attributes.properties.find(property=>ts.isJsxAttribute(property) && property.name.getText(source)==='code');
+        const language=node.attributes.properties.find(property=>ts.isJsxAttribute(property) && property.name.getText(source)==='language');
+        // Only React snippets are typechecked; the style section also shows CSS.
+        if(language?.initializer?.text==='css') return;
         const value=code.initializer;
         const {line}=source.getLineAndCharacterOfPosition(node.getStart(source));
         snippets[`${name}:${line+1}`]=text(ts.isJsxExpression(value) ? value.expression : value);
@@ -43,8 +46,14 @@ async function buttonSnippets() {
 const snippets=await buttonSnippets();
 const fragments=Object.entries(snippets).filter(([,code])=>!isCopiedModule(code));
 // A JSX fragment is checked as the body of a component with the public Button imports in scope.
-const checkedModule=code=>`import { Box, Button, IconButton } from '@idenflu/idf-ui-react';
-import { CopyIcon, DownloadIcon, PlusIcon, SaveIcon, SettingsIcon, TrashIcon } from '@idenflu/idf-ui-react/icons';
+const checkedModule=code=>`import { Box, Button, ButtonLink, IconButton } from '@idenflu/idf-ui-react';
+import { CopyIcon, DownloadIcon, ExternalLinkIcon, PlusIcon, SaveIcon, SettingsIcon, TrashIcon } from '@idenflu/idf-ui-react/icons';
+
+// Stands in for the router link that an app imports.
+const Link = (props: { to?: string; href?: string }) => <a href={props.to ?? props.href} />;
+
+declare const projectUrl: string | undefined;
+declare const openProject: () => void;
 
 export function Snippet() {
   return <>
@@ -53,22 +62,25 @@ ${code.replace(/^import .+;\n+/gm,'')}
 }`;
 
 test('Buttons copy snippets parse and typecheck against the public declarations',()=>{
-  assert.equal(fragments.length,7,Object.keys(snippets).join(', '));
+  assert.equal(fragments.length,10,Object.keys(snippets).join(', '));
   for(const [source,code] of fragments) for(const [,from] of code.matchAll(/^import .+ from ["']([^"']+)["'];$/gm)) assert.equal(from,'@idenflu/idf-ui-react',source);
   assert.equal(checkCompleteExamples(Object.fromEntries(fragments.map(([source,code])=>[source.replace(/\W+/g,'-'),checkedModule(code)]))),fragments.length);
   // A broken opening tag, like the former `<Button loading={loading}` copy, fails the check.
   assert.throws(()=>checkCompleteExamples({broken:checkedModule('<Button loading={false}\n  저장하기\n</Button>')}));
 });
 
-test('Buttons snippets show the documented defaults, nine combinations and accessible icon names',()=>{
+test('Buttons snippets show the documented defaults, twelve combinations and accessible icon names',()=>{
   const code=Object.values(snippets).join('\n');
   assert.match(snippets[Object.keys(snippets).find(key=>key.startsWith('basic-demo.tsx'))],/<Button>저장<\/Button>/);
   const appearance=snippets[Object.keys(snippets).find(key=>key.startsWith('color-demo.tsx'))];
-  for(const variant of ['default','outline','ghost']) for(const [color,label] of [['primary','저장'],['secondary','취소'],['danger','삭제']]) {
+  for(const variant of ['default','soft','outline','ghost']) for(const [color,label] of [['primary','저장'],['secondary','취소'],['danger','삭제']]) {
     const props=[variant==='default' ? '' : ` variant="${variant}"`,color==='primary' ? '' : ` color="${color}"`].join('');
     assert.match(appearance,new RegExp(`<Button${props}>${label}</Button>`),`${variant} ${color}`);
   }
-  for(const label of ['추가','다운로드','복사','설정 열기','삭제']) assert.match(code,new RegExp(`iconOnly aria-label="${label}"`));
+  // IconButton defaults to ghost and secondary, so the examples name the props that keep the Button look.
+  for(const [props,label] of [[' variant="default" color="primary"','추가'],[' variant="outline" color="primary"','다운로드'],[' variant="default"','복사'],[' color="primary"','설정 열기'],[' variant="default" color="danger"','삭제']])
+    assert.match(code,new RegExp(`<IconButton${props} label="${label}">`));
+  assert.doesNotMatch(code,/iconOnly/);
   for(const size of ['sm','md','lg']) assert.match(code,new RegExp(`<Button size="${size}">\\n  <PlusIcon />\\n  추가\\n</Button>`));
   for(const state of ['disabled','loading']) assert.match(code,new RegExp(`<Button variant=\\{variant\\} ${state}>저장</Button>`));
 });

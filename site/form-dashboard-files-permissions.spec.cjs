@@ -86,11 +86,12 @@ test('save form marks changes, keeps the draft after a failed save and asks befo
 });
 
 // #126
-test('dashboard cards, chart and table follow one period and separate zero, no data and failure', {tag:['@mobile','@theme']}, async ({page}) => {
+test('dashboard metrics, chart and table follow one period and separate zero, no data and failure', {tag:['@mobile','@theme']}, async ({page, isMobile}) => {
   const example = await openExample(page, 'patterns/dashboard');
   // The period status; a Select popup can hold its own status for search results.
   const status = example.getByRole('status').filter({hasText:/^2026년/});
-  const cards = example.locator('article');
+  const metrics = example.getByRole('list', {name:'핵심 지표'}).getByRole('listitem');
+  const note = example.getByText(/같은 기간 대비$|비교하지 않음$/);
   const totals = example.locator('tfoot td');
   const period = example.getByRole('combobox', {name:/^조회 기간/});
   const choose = async (label) => {
@@ -99,38 +100,72 @@ test('dashboard cards, chart and table follow one period and separate zero, no d
   };
 
   await expect(status).toHaveText('2026년 11월 지표를 표시합니다.');
-  await expect(example).toContainText('매월 1일부터 28일까지 4주간 집계합니다. 2026년 10월 같은 기간과 비교');
-  await expect(cards).toHaveCount(4);
-  await expect(cards.nth(0)).toContainText('198건');
-  await expect(cards.nth(0)).toContainText('29건 증가');
-  await expect(cards.nth(2)).toContainText('90.9%');
-  await expect(cards.nth(2)).toContainText('5.7%p 증가 · 개선');
-  await expect(cards.nth(3)).toContainText('8건 감소 · 개선');
-  // The table totals match the cards.
+  // The counted days and the compared month are written once, not on every metric.
+  await expect(note).toHaveText('2026년 11월 1일–28일 · 10월 같은 기간 대비');
+  await expect(metrics.filter({hasText:'10월'})).toHaveCount(0);
+  await expect(metrics).toHaveCount(4);
+  await expect(metrics.nth(0)).toContainText('198건');
+  await expect(metrics.nth(0)).toContainText('29건 증가');
+  await expect(metrics.nth(2)).toContainText('90.9%');
+  await expect(metrics.nth(2)).toContainText('5.7%p 증가 · 개선');
+  await expect(metrics.nth(3)).toContainText('8건 감소 · 개선');
+  // Overdue requests over the limit are named in words as well as in color.
+  await expect(metrics.nth(3)).toContainText('조치 필요');
+  await expect(metrics.filter({hasText:'조치 필요'})).toHaveCount(1);
+  // The table totals match the metrics.
   await expect(totals).toHaveText(['198', '180', '14']);
   await expect(example.getByRole('region', {name:'2026년 11월 주별 처리 현황'})).toBeVisible();
+
+  // #193: the package chart writes both counts, and the dates of a week can always be read.
+  const chart = example.getByRole('slider', {name:/확인할 항목$/});
+  await expect(chart.locator('.idsChart-value')).toHaveText(['42', '38', '51', '44', '47', '46', '58', '52']);
+  await expect(chart).toHaveAttribute('aria-describedby', /.+/);
+  const ranges = ['11/1–11/7', '11/8–11/14', '11/15–11/21', '11/22–11/28'];
+  if (isMobile) await expect(chart.locator('.idsChart-detail')).toHaveCount(0);
+  else await expect(chart.locator('.idsChart-detail')).toHaveText(ranges);
+  await chart.press('Home');
+  await expect(chart).toHaveAttribute('aria-valuetext', '1주, 11/1–11/7, 접수 42건, 처리 완료 38건');
+  await expect(example.locator('.idsChart-tooltip')).toHaveText('1주11/1–11/7접수42건처리 완료38건');
+
+  // The week chosen in November is not chosen in another period.
+  await choose('2026년 10월');
+  await expect(status).toHaveText('2026년 10월 지표를 표시합니다.');
+  await expect(chart).toHaveAttribute('aria-valuetext', /^마지막 항목 4주, 10\/22–10\/28/);
+  await expect(chart.locator('.idsChart-band')).toHaveCount(0);
+  await expect(example.locator('.idsChart-tooltip')).toHaveCount(0);
 
   // A counted period with no requests shows 0 and no rate.
   await choose('2026년 9월');
   await expect(status).toHaveText('2026년 9월 지표를 표시합니다.');
-  await expect(cards.nth(0)).toContainText('0건');
-  await expect(cards.nth(2)).toContainText('계산 안 함');
+  await expect(metrics.nth(0)).toContainText('0건');
+  await expect(metrics.nth(2)).toContainText('계산 안 함');
   await expect(example).toContainText('모든 값이 0건입니다');
   await expect(totals).toHaveText(['0', '0', '0']);
+  await expect(note).toHaveText('2026년 9월 1일–28일 · 8월 집계가 없어 비교하지 않음');
+  await expect(metrics.filter({hasText:'조치 필요'})).toHaveCount(0);
+  const plain = await metrics.nth(0).locator('strong').evaluate(node => getComputedStyle(node).color);
+  await expect(metrics.nth(3).locator('strong')).toHaveCSS('color', plain);
+  await expect(chart.locator('.idsChart-value')).toHaveText(Array(8).fill('0'));
 
   // A period without records is not shown as zeros.
   await choose('2026년 8월');
   await expect(status).toHaveText('2026년 8월에는 집계된 데이터가 없습니다.');
   await expect(example.getByText('집계된 데이터가 없습니다', {exact:true})).toBeVisible();
-  await expect(cards).toHaveCount(0);
+  await expect(metrics).toHaveCount(0);
   await expect(example.locator('table')).toHaveCount(0);
+  await expect(note).toHaveCount(0);
+  await expect(chart).toHaveCount(0);
 
   // A failure clears the figures and retrying asks for the same period again.
   await choose('2026년 10월');
   await expect(totals).toHaveText(['169', '144', '22']);
   await example.getByRole('button', {name:'조회 실패 재현'}).click();
+  // While it loads and after it fails, no period or comparison is claimed for missing figures.
+  await expect(status).toHaveText('2026년 10월 지표를 불러오는 중입니다.');
+  await expect(note).toHaveCount(0);
   await expect(status).toHaveText('2026년 10월 지표를 불러오지 못했습니다.');
-  await expect(cards).toHaveCount(0);
+  await expect(metrics).toHaveCount(0);
+  await expect(note).toHaveCount(0);
   const retry = example.getByRole('button', {name:'다시 조회'});
   await retry.focus();
   await page.keyboard.press('Enter');
@@ -138,12 +173,38 @@ test('dashboard cards, chart and table follow one period and separate zero, no d
   await expect(example.getByRole('region', {name:'2026년 10월 지표'})).toBeFocused();
   await expect(totals).toHaveText(['169', '144', '22']);
 
-  // Card titles and values wrap instead of being cut off.
-  for (const card of await cards.all()) {
-    const [scroll, client] = await card.evaluate((element) => [element.scrollWidth, element.clientWidth]);
+  // Labels and values wrap instead of being cut off.
+  for (const metric of await metrics.all()) {
+    const [scroll, client] = await metric.evaluate((element) => [element.scrollWidth, element.clientWidth]);
     expect(scroll).toBeLessThanOrEqual(client);
   }
   await expectNoPageOverflow(page);
+});
+
+test('dashboard metrics take four, two or one column by the width they get', {tag:'@theme'}, async ({page}) => {
+  await page.setViewportSize({width:1440, height:1000});
+  const example = await openExample(page, 'patterns/dashboard');
+  const metrics = example.getByRole('list', {name:'핵심 지표'}).getByRole('listitem');
+  await expect(metrics).toHaveCount(4);
+  const perLine = async () => {
+    const boxes = await metrics.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
+    return boxes.filter(top => Math.abs(top - boxes[0]) < 1).length;
+  };
+  await expect.poll(perLine).toBe(4);
+  await expect(example.locator('tfoot th')).toHaveCSS('font-weight', '600');
+  await expect(example.locator('tfoot td').first()).toHaveCSS('font-weight', '600');
+
+  await page.setViewportSize({width:390, height:844});
+  await expect.poll(perLine).toBe(2);
+  await expectNoPageOverflow(page);
+  // A narrow panel of an app, narrower than any supported window.
+  await example.locator('.idenflu-ui-section-content').evaluate(node => { node.style.width = '220px'; });
+  await expect.poll(perLine).toBe(1);
+  // The clipped line and padding before the first column never reach its text.
+  const [text, band] = await metrics.first().evaluate(node => [
+    node.querySelector('strong').getBoundingClientRect().left, node.parentElement.parentElement.getBoundingClientRect().left,
+  ]);
+  expect(text).toBeGreaterThanOrEqual(band - 0.5);
 });
 
 // #127

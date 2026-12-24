@@ -1,0 +1,147 @@
+import { Section } from "../../../components/Section";
+import { ReferenceTable } from "../field-api-table";
+import type { APIPropertyRow } from "../../../public-api";
+
+const dataProps: readonly APIPropertyRow[] = [
+  ["label", "필수", "차트의 접근 가능한 이름입니다."],
+  ["data", "필수", "항목마다 객체 하나를 표시할 순서대로 전달합니다. 빈 배열이면 안내 문구를 표시합니다."],
+  ["categoryKey", "필수", "항목을 구분하는 속성 이름입니다. 값은 겹치지 않아야 하며 value로 고르는 값이 됩니다."],
+];
+const sharedProps: readonly APIPropertyRow[] = [
+  ["formatCategory", "categoryKey의 값", "항목의 전체 이름입니다. 툴팁과 스크린 리더, 이름을 솎아 낸 축에 씁니다."],
+  ["formatCategoryTick", "전체 이름", "축에 쓸 짧은 이름입니다. 모두 들어가지 않으면 전체 이름을 간격을 두고 표시합니다."],
+  ["formatCategoryDetail", "undefined", "축 이름 아래의 둘째 줄입니다. 폭이 모자라면 축에서는 숨기고, 툴팁에는 항상 표시합니다."],
+  ["formatValue", "로케일 숫자", "툴팁과 스크린 리더에 쓸 값입니다. 단위를 포함합니다."],
+  ["formatTick", "로케일 숫자", "축과 막대에 쓸 짧은 값입니다."],
+  ["grid", "true", "보조 눈금선을 표시합니다. false여도 0 기준선과 눈금 숫자는 남습니다."],
+  ["referenceLine", "undefined", "{ value, label }로 목표나 기준값을 선으로 표시합니다. 이름을 놓을 자리가 없으면 범례에 적고, 값은 스크린 리더에도 전달합니다."],
+  ["tooltip", "axis", "axis는 포인터를 올리거나 고른 항목의 모든 계열 값을 그 항목 옆에 띄웁니다. none은 띄우지 않고 고른 항목만 강조합니다. 스크린 리더에는 어느 쪽이든 값을 전달합니다."],
+  ["value", "undefined", "고른 항목의 categoryKey 값입니다. null이면 고른 항목이 없습니다. 표 전환이나 필터에 연결할 때 지정합니다."],
+  ["defaultValue", "null", "앱이 관리하지 않을 때 처음 고를 항목입니다. 고른 항목이 data에서 빠지면 선택을 해제합니다."],
+  ["onValueChange", "undefined", "클릭·터치·방향키로 항목을 고르거나 해제하면 호출합니다. 포인터를 올려 미리 볼 때는 호출하지 않습니다."],
+  ["classNames", "undefined", "legend는 계열 이름, plot은 포커스를 받는 그림 영역, tooltip은 떠 있는 값에 클래스를 추가합니다."],
+  ["ref", "undefined", "차트의 바깥 div를 가리킵니다."],
+];
+
+export function APIReference() {
+  return (
+    <Section
+      id="charts-api"
+      numbered={false}
+      title="Charts API"
+      description="BarChart와 LineChart는 데이터, 숫자 형식, 선택 상태의 속성 이름을 공유합니다. 네 차트 모두 나머지 HTML 속성을 바깥 요소에 전달합니다."
+    >
+      <ReferenceTable
+        label="BarChart 속성"
+        contracts="BarChart<T>"
+        rows={[
+          ...dataProps,
+          ["series", "필수", "표시할 계열입니다. 색은 네 개까지 구분합니다. 아래 BarChartSeries를 확인하세요."],
+          ["colors", "undefined", "강조 계열에 순서대로 쓸 색 목록입니다. 배열 하나는 라이트와 다크에 같이 쓰고, { light, dark }는 테마마다 나눠 씁니다. 계열의 color → colors → CSS 변수 → 기본 색 순으로 적용합니다. 넷째 색까지 쓰며, muted 계열은 자리를 차지하지 않습니다. 카드 배경과 3:1 이상 차이 나는 색을 지정하세요."],
+          ["orientation", "vertical", "horizontal이면 긴 항목명과 순위를 가로 막대로 비교합니다."],
+          ["stacked", "false", "합하면 전체가 되는 계열을 쌓습니다. 구간 사이는 1px 띄웁니다."],
+          ["bordered", "false", "막대에 1px 테두리를 그리고 비교 계열을 연회색으로 채웁니다."],
+          ["maxBarSize", "자동", "막대의 최대 폭(px)입니다. 자동일 때 묶은 막대는 28px, 긴 숫자나 누적 막대는 40px까지 넓힙니다. 가로 막대는 계열이 하나면 20px, 여럿이면 14px입니다."],
+          ["valueLabels", "auto", "막대의 숫자입니다. auto는 숫자끼리 닿으면 생략하고 none은 항상 숨깁니다."],
+          ["legend", "auto", "계열 이름의 위치입니다. auto와 top은 차트 위, bottom은 아래, right는 오른쪽 세로 목록이며 none은 숨깁니다. right는 그림 영역이 300px보다 좁아지면 아래로 옮깁니다. 목표선 이름과 집계 중 안내도 함께 옮깁니다."],
+          ["legendAlign", "start", "범례의 정렬입니다. 위와 아래에서는 왼쪽·가운데·오른쪽, right에서는 위·가운데·아래를 뜻합니다."],
+          ["incompleteKeys", "undefined", "집계가 끝나지 않은 항목의 categoryKey 값입니다. 빗금과 ‘집계 중’으로 구분합니다."],
+          ["height", "150, 가로 막대는 항목 수에 따라 자동", "그림 영역의 높이(px)입니다. 축 이름은 포함하지 않습니다."],
+          ...sharedProps,
+        ]}
+      />
+      <ReferenceTable
+        label="BarChartSeries"
+        contracts="BarChartSeries"
+        rows={[
+          ["key", "필수", "값을 읽을 data의 속성 이름입니다. null은 ‘없음’으로 표시하고 0과 구분합니다."],
+          ["label", "필수", "범례와 스크린 리더에 쓸 이름입니다."],
+          ["tone", "emphasis", "muted는 강조 계열과 비교할 기준 수량이며 푸른 회색으로 표시합니다."],
+          ["color", "tone과 순서에 따른 색", "막대의 색입니다. 카드 배경과 3:1 이상 차이 나는 색을 지정하세요. 지정하지 않으면 muted는 푸른 회색, 나머지는 순서대로 강조색, 초록, 주황, 보라입니다. 다섯째부터는 푸른 회색으로 표시하고 콘솔에 알립니다. 계열을 빼거나 순서를 바꿔도 남은 계열의 색은 유지됩니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="LineChart 속성"
+        contracts="LineChart<T>"
+        rows={[
+          ...dataProps,
+          ["series", "필수", "표시할 계열입니다. 색과 마커는 네 개까지 구분합니다. 아래 LineChartSeries를 확인하세요."],
+          ["colors", "undefined", "계열에 순서대로 쓸 색 목록입니다. 배열 하나는 라이트와 다크에 같이 쓰고, { light, dark }는 테마마다 나눠 씁니다. 계열의 color → colors → CSS 변수 → 기본 색 순으로 적용합니다. 넷째 색까지 쓰며, marker를 지정한 계열은 그 모양의 자리에 있는 색을 씁니다(diamond는 셋째). 카드 배경과 3:1 이상 차이 나는 색을 지정하세요."],
+          ["domain", "zero", "값 축의 범위입니다. auto는 값에 맞춰 좁히고 [80, 100]처럼 직접 지정할 수 있습니다. 직접 지정한 범위를 벗어난 값이 있으면 그 값까지 넓힙니다."],
+          ["curve", "linear", "모든 계열의 점을 잇는 방식입니다. linear는 직선, smooth는 모든 점을 지나면서 이웃한 두 값의 범위를 벗어나지 않는 곡선, step은 다음 항목까지 이전 값을 유지하는 계단형입니다. 툴팁과 스크린 리더의 값은 바뀌지 않습니다."],
+          ["area", "false", "계열이 하나일 때 0부터 채웁니다. 축이 0을 포함하지 않으면 채우지 않습니다."],
+          ["emphasizedKey", "undefined", "굵게 그리고 모든 마커를 표시할 계열의 key입니다. 색은 바꾸지 않습니다."],
+          ["markers", "auto", "auto는 선의 양 끝과 교차 지점, all은 모든 지점에 표시합니다. none은 고른 항목에만 표시하며, 강제 색상에서는 모두 표시합니다."],
+          ["legend", "auto", "auto는 자리가 있으면 이름과 마지막 값을 선 끝에, 없으면 차트 위에 표시합니다. top·bottom·right는 선 끝 대신 그 위치에 표시하고 none은 숨깁니다. right는 그림 영역이 300px보다 좁아지면 아래로 옮깁니다."],
+          ["legendAlign", "start", "범례의 정렬입니다. 위와 아래에서는 왼쪽·가운데·오른쪽, right에서는 위·가운데·아래를 뜻합니다."],
+          ["summary", "마지막 항목의 이름", "이름을 선 끝에 표시할 때 차트 위에 둘 문구입니다. 항목을 골라도 바뀌지 않습니다."],
+          ["height", "150", "그림 영역의 높이(px)입니다. 축 이름은 포함하지 않습니다."],
+          ...sharedProps,
+        ]}
+      />
+      <ReferenceTable
+        label="LineChartSeries"
+        contracts="LineChartSeries"
+        rows={[
+          ["key", "필수", "값을 읽을 data의 속성 이름입니다. null이면 선을 끊습니다."],
+          ["label", "필수", "선 끝이나 범례, 스크린 리더에 쓸 이름입니다."],
+          ["color", "마커에 맞는 계열색", "선과 마커의 색입니다. 카드 배경과 3:1 이상 차이 나는 색을 지정하세요."],
+          ["marker", "표시 순서에 따라 자동", "circle·square·diamond·triangle 중 모양입니다. 모양에 맞는 색과 선 패턴도 함께 정해집니다. 여러 화면에서 같은 계열을 똑같이 보이려면 지정하세요."],
+          ["dash", "마커에 맞는 패턴", "solid·dashed·dotted·dash-dot 중 선 패턴입니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="Sparkline 속성"
+        contracts="Sparkline"
+        rows={[
+          ["label", "필수", "추이의 접근 가능한 이름입니다. 스크린 리더는 이름 뒤에 모든 값을 읽습니다."],
+          ["data", "필수", "순서대로 놓은 값입니다. null이면 선을 끊고, 값이 없으면 ‘추이 없음’을 표시합니다."],
+          ["curve", "linear", "점을 잇는 방식입니다. linear는 직선, smooth는 이웃한 두 값의 범위를 벗어나지 않는 곡선, step은 다음 값까지 이전 값을 유지하는 계단형입니다."],
+          ["area", "false", "0부터 채웁니다. 끄면 값의 범위에 맞춘 선만 그립니다."],
+          ["color", "primary", "neutral은 표처럼 숫자를 먼저 읽는 곳에 씁니다."],
+          ["height", "24", "높이(px)입니다. 너비는 부모에 맞춥니다."],
+          ["endMarker", "true", "마지막 값에 점을 표시합니다."],
+          ["formatValue", "로케일 숫자", "스크린 리더에 쓸 값입니다. 단위를 포함합니다."],
+          ["ref", "undefined", "바깥 span을 가리킵니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="ProportionBar 속성"
+        contracts="ProportionBar"
+        rows={[
+          ["label", "필수", "막대의 접근 가능한 이름입니다. 스크린 리더는 이름 뒤에 항목별 값과 비중을 읽습니다."],
+          ["items", "필수", "합하면 전체가 되는 항목입니다. 합계가 0이거나 음수·NaN이 있으면 막대 대신 이유를 표시합니다."],
+          ["colors", "undefined", "항목에 순서대로 쓸 색 목록입니다. 형식과 적용 순서는 LineChart와 같습니다. 옆의 목록에 놓은 ChartMarker에는 전달되지 않으므로 같은 색을 color로 지정하세요."],
+          ["size", "10", "막대의 높이(px)입니다."],
+          ["markers", "auto", "auto는 비중이 6% 이상인 구간 아래에 기호를 표시합니다. none은 숨깁니다."],
+          ["legend", "none", "구간 이름을 top·bottom·right 중 한 곳에 기호와 함께 표시합니다. 이름만 적으므로 값과 비중은 옆의 목록이나 표에 적으세요. right는 막대가 300px보다 좁아지면 아래로 옮깁니다."],
+          ["legendAlign", "start", "범례의 정렬입니다. 위와 아래에서는 왼쪽·가운데·오른쪽, right에서는 위·가운데·아래를 뜻합니다."],
+          ["tooltip", "item", "item은 포인터를 올리거나 누른 구간의 이름, 값과 비중을 막대 위에 띄웁니다. none은 띄우지 않습니다."],
+          ["formatValue", "로케일 숫자", "툴팁과 스크린 리더에 쓸 값입니다. 단위를 포함합니다."],
+          ["classNames", "undefined", "legend는 구간 이름, plot은 막대와 기호가 있는 영역, tooltip은 떠 있는 값에 클래스를 추가합니다."],
+          ["ref", "undefined", "바깥 div를 가리킵니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="ProportionBarItem"
+        contracts="ProportionBarItem"
+        rows={[
+          ["id", "필수", "항목을 구분하는 값입니다. 다른 항목을 빼도 같은 id는 색을 유지합니다."],
+          ["label", "필수", "툴팁과 스크린 리더에 쓸 이름입니다. 화면에는 옆의 목록이나 표에도 적습니다."],
+          ["value", "필수", "0 이상의 값입니다."],
+          ["color", "마커에 맞는 계열색", "구간과 기호의 색입니다."],
+          ["marker", "표시 순서에 따라 자동", "구간 아래에 표시할 기호입니다. LineChart의 marker와 같은 색을 씁니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="ChartMarker 속성"
+        contracts="ChartMarker"
+        rows={[
+          ["marker", "필수", "목록이나 표에서 계열 이름 옆에 놓을 기호입니다. 장식으로만 표시하므로 이름을 글로 적으세요."],
+          ["color", "마커에 맞는 계열색", "기호의 색입니다. 계열의 color나 차트의 colors를 지정했다면 같은 색을 전달합니다."],
+          ["ref", "undefined", "svg를 가리킵니다."],
+        ]}
+      />
+    </Section>
+  );
+}

@@ -192,10 +192,10 @@
 }
 .doc-heading h1 {
   margin: 0;
-  font-size: calc(var(--font-size-base) + 30px);
-  line-height: calc(var(--line-height-base) + 30px);
-  font-weight: 600;
-  letter-spacing: -1.7px;
+  font-size: calc(var(--font-size-base) + 22px);
+  line-height: calc(var(--line-height-base) + 22px);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -1px;
 }
 .doc-description {
   max-width: 680px;
@@ -203,6 +203,13 @@
   color: var(--text-secondary);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
+  word-break: keep-all;
+}
+.doc-version-notice {
+  margin-top: var(--space-03);
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
   word-break: keep-all;
 }
 .route-view .component-panel,
@@ -214,8 +221,8 @@
 .route-view .component-panel > .component-body:first-child {
   margin-top: 0;
 }
-/* 긴 파일 이름과 API 이름도 좁은 예제 열 안에 표시한다. */
-.route-file-upload :is(.component-helper, .detail-list dd) {
+/* 긴 파일 이름도 좁은 예제 열 안에 표시한다. */
+.route-file-upload .component-helper {
   overflow-wrap: anywhere;
 }
 
@@ -738,10 +745,6 @@
   .topbar-caption {
     display: none;
   }
-  .doc-heading h1 {
-    font-size: calc(var(--font-size-base) + 24px);
-    line-height: calc(var(--line-height-base) + 24px);
-  }
 }
 @media (max-width: 600px) {
   .docs-topbar {
@@ -754,9 +757,8 @@
     margin-bottom: var(--space-08);
   }
   .doc-heading h1 {
-    font-size: calc(var(--font-size-base) + 18px);
-    line-height: calc(var(--line-height-base) + 18px);
-    letter-spacing: -1px;
+    font-size: calc(var(--font-size-base) + 14px);
+    line-height: calc(var(--line-height-base) + 14px);
     overflow-wrap: anywhere;
   }
   .doc-description {
@@ -827,20 +829,6 @@
   }
 }
 
-/* Search and application guides share the same public semantic tokens as components. */
-.docs-search {
-  flex-shrink: 0;
-  padding: var(--space-04) var(--space-05) 0;
-}
-.docs-search input {
-  width: 100%;
-}
-.docs-search p {
-  margin-top: var(--space-02);
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
-}
 .docs-toc nav {
   display: grid;
   gap: var(--space-04);
@@ -1058,6 +1046,7 @@
   max-width: 640px;
   padding: var(--space-06);
   border: 1px solid var(--border);
+  border-radius: var(--control-radius);
   background: var(--field-background);
 }
 .site-not-found > p {
@@ -1119,6 +1108,7 @@
   gap: var(--space-01);
   padding: var(--space-03) var(--space-04);
   border: 1px solid var(--border);
+  border-radius: var(--control-radius);
   color: var(--text);
   text-decoration: none;
 }

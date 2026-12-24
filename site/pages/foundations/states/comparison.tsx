@@ -6,6 +6,7 @@ import {
   Segmented,
   Select,
   TextField,
+  type ButtonVariant,
 } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 
@@ -59,7 +60,7 @@ const specs: Record<ComponentKey, ComponentSpec> = {
     name: "Button",
     defaultLabel: "저장",
     axes: ["size", "variant", "color", "theme"],
-    variants: ["default", "outline", "ghost"],
+    variants: ["default", "soft", "outline", "ghost"],
     states: ["rest", "hover", "pressed", "focus", "disabled", "loading"],
   },
   "button-group": {
@@ -81,9 +82,9 @@ const specs: Record<ComponentKey, ComponentSpec> = {
 const componentKeys = Object.keys(specs) as ComponentKey[];
 
 const componentDocs = [
-  { href: "#/components/buttons?section=button-states-title", title: "Buttons 상태" },
-  { href: "#/components/button-group", title: "Button Group" },
-  { href: "#/components/text-fields", title: "Text fields" },
+  { href: "#/components/buttons?section=button-states-title", title: "Button 상태" },
+  { href: "#/components/button-group", title: "ButtonGroup" },
+  { href: "#/components/text-fields", title: "TextField · TextArea" },
 ] as const;
 
 const axisNames: Record<Axis, string> = {
@@ -229,7 +230,7 @@ function ComparedComponent({
   return (
     <Button
       size={conditions.size}
-      variant={conditions.variant as "default" | "outline" | "ghost"}
+      variant={conditions.variant as ButtonVariant}
       color={conditions.color}
       className={preview}
       disabled={state === "disabled"}

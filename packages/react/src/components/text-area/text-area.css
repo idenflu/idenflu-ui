@@ -9,7 +9,25 @@
 .idsTextArea-input {
   height: auto;
   min-height: 104px;
-  padding-block: var(--space-03);
-  padding-inline: var(--space-03);
+  /* Text starts where it does in a TextField of the same size. */
+  padding: var(--control-padding-inline);
   resize: vertical;
+}
+
+/*
+ * The label spans every row. A label of several lines grows the last one, so help and
+ * error stay right below the input.
+ */
+.idsTextArea-root.idsField-horizontal {
+  @media (width > 600px) {
+    grid-template-rows: auto auto auto 1fr;
+
+    & > * {
+      grid-column: 2;
+    }
+
+    & > .idsField-label {
+      grid-area: 1 / 1 / -1;
+    }
+  }
 }

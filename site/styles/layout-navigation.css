@@ -6,7 +6,7 @@
 /* The menu gives its width back to the page, so lists use all of it. */
 .layout-sample-app:not([data-layout="sidebar"]) .layout-page-content { max-width:none; }
 /* Work tabs stay mounted while hidden, so switching them on or off keeps every screen's state. */
-.layout-sample-app[data-work-tabs="off"] .layout-workspace-tabs > :is(.idsTabs-list,.idsTabs-closeLayer) { display:none; }
+.layout-sample-app[data-work-tabs="off"] .layout-workspace-tabs > :is(.idsTabs-list,.idsTabs-closeLayer,.idsTabs-scroll) { display:none; }
 
 .layout-topbar-brand { display:flex; flex:none; align-items:center; gap:var(--space-03); }
 .layout-topbar-brand strong { font-size:calc(var(--font-size-base) + 1px); font-weight:var(--font-weight-semibold); white-space:nowrap; letter-spacing:-.4px; }
@@ -18,7 +18,7 @@
 .layout-nav-group { min-width:0; }
 .layout-nav-title { padding:var(--space-02) var(--space-03); font-weight:var(--font-weight-semibold); }
 .layout-nav-group > ul { display:grid; gap:2px; margin:0; padding:0; list-style:none; }
-.layout-nav-link { display:flex; align-items:center; gap:var(--space-02); min-height:max(40px,var(--control-height)); padding:var(--space-02) var(--space-03); border-inline-start:2px solid transparent; color:var(--text); line-height:var(--line-height-control); text-decoration:none; }
+.layout-nav-link { display:flex; align-items:center; gap:var(--space-02); min-height:max(40px,var(--control-base-height,36px)); padding:var(--space-02) var(--space-03); border-inline-start:2px solid transparent; color:var(--text); line-height:var(--line-height-control); text-decoration:none; }
 .layout-nav-link > .idsIcon-root { flex:none; width:16px; height:16px; color:var(--text-secondary); }
 .layout-nav-link > span:last-child { min-width:0; overflow-wrap:anywhere; }
 .layout-nav-link:hover { background:var(--surface-hover); }
@@ -57,7 +57,7 @@
 /* 04: every category at once below the top bar */
 .layout-sample-app[data-layout="full-menu"] .layout-workspace-topbar { position:relative; }
 .layout-full-menu { flex:none; }
-.layout-full-menu-trigger { display:flex; align-items:center; gap:var(--space-02); min-height:max(40px,var(--control-height)); padding:0 var(--space-03); border:0; background:transparent; color:var(--text-accent); font:inherit; font-weight:var(--font-weight-medium); white-space:nowrap; cursor:pointer; }
+.layout-full-menu-trigger { display:flex; align-items:center; gap:var(--space-02); min-height:max(40px,var(--control-base-height,36px)); padding:0 var(--space-03); border:0; background:transparent; color:var(--text-accent); font:inherit; font-weight:var(--font-weight-medium); white-space:nowrap; cursor:pointer; }
 .layout-full-menu-trigger > .idsIcon-root { width:16px; height:16px; }
 .layout-full-menu-trigger:is(:hover,[aria-expanded="true"]) { background:var(--surface-hover); }
 .layout-full-menu-panel { top:100%; inset-inline:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); max-height:calc(100dvh - var(--layout-nav-size)); padding:var(--space-05) var(--space-06); border-inline:0; overflow:auto; }
@@ -86,7 +86,7 @@
 
 /* Layout documentation: comparison and the four samples */
 .layout-variant-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-06); }
-.layout-variant { display:flex; flex-direction:column; align-items:flex-start; gap:var(--space-03); min-width:0; padding:var(--space-05); border:1px solid var(--border); background:var(--field-background); }
+.layout-variant { display:flex; flex-direction:column; align-items:flex-start; gap:var(--space-03); min-width:0; padding:var(--space-05); border:1px solid var(--border); border-radius:var(--control-radius); background:var(--field-background); }
 .layout-variant > h3 { display:flex; gap:var(--space-02); font-size:var(--font-size-title); line-height:var(--line-height-title); font-weight:var(--font-weight-semibold); }
 .layout-variant > h3 > span { color:var(--text-accent); font-variant-numeric:tabular-nums; }
 .layout-variant > p { color:var(--text-secondary); }

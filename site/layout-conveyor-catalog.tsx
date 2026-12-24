@@ -9,10 +9,11 @@ import {
   DrawerContent,
   DrawerActions,
   DrawerTitle,
+  EmptyState,
   Grid,
   Icon,
   IconButton,
-  Select,
+  Segmented,
   TextField,
 } from "@idenflu/idf-ui-react";
 import {
@@ -22,10 +23,10 @@ import {
   conveyorDriveLabels as driveLabels,
   conveyorStatusVariant as statusVariant,
   type Conveyor,
-  type ConveyorStatus,
   type ConveyorType,
   type ConveyorUnit,
 } from "./layout-conveyor-data";
+import { useLeavingValue } from "./leaving-value";
 const totalLength = (conveyor: Conveyor) =>
   conveyor.units.reduce((sum, unit) => sum + unit.length, 0);
 const meters = (length: number) =>
@@ -33,19 +34,12 @@ const meters = (length: number) =>
 const displayDate = (value: string | null) =>
   value ? value.replace(/-/g, ".") : "미정";
 
-/** A small code-native equipment drawing; it represents the conveyor type, not a live signal. */
-function ConveyorDrawing({
-  type,
-  status,
-}: {
-  type: ConveyorType;
-  status: ConveyorStatus;
-}) {
+/** A small code-native equipment drawing; it represents the conveyor type, never the status. */
+function ConveyorDrawing({ type }: { type: ConveyorType }) {
   return (
     <svg
       className="cv-catalog-drawing"
-      data-status={status}
-      viewBox="0 0 360 140"
+      viewBox="16 26 328 100"
       aria-hidden="true"
       focusable="false"
     >
@@ -90,7 +84,6 @@ function ConveyorDrawing({
         d="M279 71h15v17h-15ZM294 75h10v9h-10ZM286 88v10"
       />
       <path className="cv-art-outline" d="M47 65H269M282 61l15-11" />
-      <circle className="cv-art-status" cx="53" cy="66" r="2.5" />
     </svg>
   );
 }
@@ -139,6 +132,8 @@ export function ConveyorCatalogPage({
   const [query, setQuery] = React.useState("");
   const [status, setStatus] = React.useState("all");
   const selected = conveyors.find((item) => item.id === selectedId) ?? null;
+  const shown = useLeavingValue(selected);
+  const searchInput = React.useRef<HTMLInputElement>(null);
   const closeButton = React.useRef<HTMLButtonElement>(null);
   const detailButtons = React.useRef(new Map<string, HTMLButtonElement>());
   const previousSelectedId = React.useRef(selectedId);
@@ -156,14 +151,26 @@ export function ConveyorCatalogPage({
     }
   }, [selectedId]);
   const needle = query.trim().toLocaleLowerCase();
-  const visible = conveyors.filter(
+  const found = conveyors.filter(
     (item) =>
-      (status === "all" || item.status === status) &&
-      (!needle ||
-        `${item.code} ${item.name} ${item.location}`
-          .toLocaleLowerCase()
-          .includes(needle))
+      !needle ||
+      `${item.code} ${item.name} ${item.location}`
+        .toLocaleLowerCase()
+        .includes(needle)
   );
+  const visible = found.filter(
+    (item) => status === "all" || item.status === status
+  );
+  // Counts follow the search, so each status tells how many cards it would show.
+  const statusOptions = [
+    { value: "all", label: `전체 ${found.length}` },
+    ...(["running", "stopped", "maintenance"] as const).map((value) => ({
+      value,
+      label: `${statusLabels[value]} ${
+        found.filter((item) => item.status === value).length
+      }`,
+    })),
+  ];
   const hasFilters = !!needle || status !== "all";
   return (
     <>
@@ -178,26 +185,9 @@ export function ConveyorCatalogPage({
           </Button>
         }
       />
-      <section className="cv-catalog-summary" aria-label="컨베이어 현황">
-        <span>
-          전체 <strong>{conveyors.length}</strong>
-        </span>
-        {(["running", "stopped", "maintenance"] as const).map((value) => (
-          <span key={value}>
-            <i
-              className="cv-catalog-state-dot"
-              data-status={value}
-              aria-hidden="true"
-            />
-            {statusLabels[value]}{" "}
-            <strong>
-              {conveyors.filter((item) => item.status === value).length}
-            </strong>
-          </span>
-        ))}
-      </section>
       <div className="cv-catalog-toolbar">
         <TextField
+          ref={searchInput}
           label="컨베이어 검색"
           hideLabel
           type="search"
@@ -207,21 +197,14 @@ export function ConveyorCatalogPage({
           prefix={<Icon name="search" />}
           prefixDecorative
         />
-        <Select
+        <Segmented
           label="가동 상태"
-          hideLabel
           value={status}
           onValueChange={setStatus}
-          popupStrategy="fixed"
-          options={[
-            { value: "all", label: "전체 상태" },
-            ...Object.entries(statusLabels).map(([value, label]) => ({
-              value,
-              label,
-            })),
-          ]}
+          options={statusOptions}
         />
-        <p role="status">
+        {/* The selected filter already shows this count, so it is only announced. */}
+        <p role="status" className="sr-only">
           {hasFilters
             ? `검색 결과 ${visible.length}개`
             : `${visible.length}개 설비`}
@@ -230,7 +213,7 @@ export function ConveyorCatalogPage({
       {visible.length ? (
         <Grid
           container
-          columns={{ xs: 1, sm: 2, xl: 3 }}
+          columns={{ xs: 1, md: 2, lg: 3, xl: 4 }}
           gap={20}
           className="cv-catalog-grid"
         >
@@ -242,41 +225,27 @@ export function ConveyorCatalogPage({
               aria-labelledby={`cv-title-${conveyor.id}`}
             >
               <div className="cv-catalog-card-top">
-                <span>{conveyor.code}</span>
+                <div>
+                  <span>{conveyor.code}</span>
+                  <h2 id={`cv-title-${conveyor.id}`}>{conveyor.name}</h2>
+                </div>
                 <Chip color={statusVariant(conveyor.status)}>
                   {statusLabels[conveyor.status]}
                 </Chip>
               </div>
               <div className="cv-catalog-art">
                 <span>{typeLabels[conveyor.type]}</span>
-                <ConveyorDrawing
-                  type={conveyor.type}
-                  status={conveyor.status}
-                />
+                <ConveyorDrawing type={conveyor.type} />
               </div>
-              <div className="cv-catalog-card-body">
-                <h2 id={`cv-title-${conveyor.id}`}>{conveyor.name}</h2>
-                <p className="cv-catalog-location">
-                  <Icon name="location" />
-                  {conveyor.location}
-                </p>
-                <dl className="cv-catalog-metrics">
-                  <div>
-                    <dt>구성 유닛</dt>
-                    <dd>
-                      {conveyor.units.length}
-                      <small>개</small>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>전체 길이</dt>
-                    <dd>
-                      {meters(totalLength(conveyor))}
-                      <small>m</small>
-                    </dd>
-                  </div>
-                </dl>
-              </div>
+              <dl className="cv-catalog-facts">
+                <dt>위치</dt>
+                <dd>{conveyor.location}</dd>
+                <dt>구성</dt>
+                <dd>
+                  유닛 {conveyor.units.length}개 · 길이{" "}
+                  {meters(totalLength(conveyor))} m
+                </dd>
+              </dl>
               <footer className="cv-catalog-card-footer">
                 <span>
                   <Avatar size="sm" shape="circle" color="neutral">
@@ -302,30 +271,34 @@ export function ConveyorCatalogPage({
           ))}
         </Grid>
       ) : (
-        <div className="cv-catalog-empty">
-          <Icon name="search" />
-          <h2>
-            {hasFilters ? "검색 결과가 없습니다" : "등록된 컨베이어가 없습니다"}
-          </h2>
-          <p>
-            {hasFilters
+        <EmptyState
+          className="cv-catalog-empty"
+          titleAs="h2"
+          icon={<Icon name={hasFilters ? "search" : "conveyor"} />}
+          title={hasFilters ? "검색 결과가 없습니다" : "등록된 컨베이어가 없습니다"}
+          description={
+            hasFilters
               ? "다른 검색어나 가동 상태로 다시 찾아보세요."
-              : "컨베이어를 등록하고 하위 유닛을 구성해보세요."}
-          </p>
-          <Button
-            variant="outline"
-            onClick={
-              hasFilters
-                ? () => {
-                    setQuery("");
-                    setStatus("all");
-                  }
-                : onCreate
-            }
-          >
-            {hasFilters ? "검색 초기화" : "새 컨베이어"}
-          </Button>
-        </div>
+              : "컨베이어를 등록하고 하위 유닛을 구성해 보세요."
+          }
+          actions={
+            <Button
+              variant="outline"
+              onClick={
+                hasFilters
+                  ? () => {
+                      setQuery("");
+                      setStatus("all");
+                      // The button leaves with the empty state, so the search field takes the focus.
+                      searchInput.current?.focus();
+                    }
+                  : onCreate
+              }
+            >
+              {hasFilters ? "검색 초기화" : "새 컨베이어"}
+            </Button>
+          }
+        />
       )}
       <Drawer
         open={selected !== null}
@@ -340,8 +313,8 @@ export function ConveyorCatalogPage({
       >
         <header>
           <div>
-            <span className="cv-detail-code">{selected?.code}</span>
-            <DrawerTitle>{selected?.name ?? "컨베이어 상세"}</DrawerTitle>
+            <span className="cv-detail-code">{shown?.code}</span>
+            <DrawerTitle>{shown?.name ?? "컨베이어 상세"}</DrawerTitle>
           </div>
           <IconButton
             ref={closeButton}
@@ -354,64 +327,61 @@ export function ConveyorCatalogPage({
           </IconButton>
         </header>
         <DrawerContent>
-          {selected && (
+          {shown && (
             <div className="cv-detail-content">
               <div className="cv-detail-status">
-                <Chip color={statusVariant(selected.status)}>
-                  {statusLabels[selected.status]}
+                <Chip color={statusVariant(shown.status)}>
+                  {statusLabels[shown.status]}
                 </Chip>
-                <span>{typeLabels[selected.type]}</span>
+                <span>{typeLabels[shown.type]}</span>
               </div>
               <div className="cv-detail-art">
-                <ConveyorDrawing
-                  type={selected.type}
-                  status={selected.status}
-                />
+                <ConveyorDrawing type={shown.type} />
               </div>
               <section>
                 <h3>기본 정보</h3>
                 <dl className="cv-detail-properties">
                   <div>
                     <dt>설비 코드</dt>
-                    <dd>{selected.code}</dd>
+                    <dd>{shown.code}</dd>
                   </div>
                   <div>
                     <dt>설치 위치</dt>
-                    <dd>{selected.location}</dd>
+                    <dd>{shown.location}</dd>
                   </div>
                   <div>
                     <dt>관리 담당</dt>
-                    <dd>{selected.owner}</dd>
+                    <dd>{shown.owner}</dd>
                   </div>
                   <div>
                     <dt>설치일</dt>
-                    <dd>{displayDate(selected.installedAt)}</dd>
+                    <dd>{displayDate(shown.installedAt)}</dd>
                   </div>
                   <div>
                     <dt>전체 길이</dt>
-                    <dd>{meters(totalLength(selected))} m</dd>
+                    <dd>{meters(totalLength(shown))} m</dd>
                   </div>
                   <div>
                     <dt>구성 유닛</dt>
-                    <dd>{selected.units.length}개</dd>
+                    <dd>{shown.units.length}개</dd>
                   </div>
                 </dl>
-                {selected.description && (
+                {shown.description && (
                   <p className="cv-detail-description">
-                    {selected.description}
+                    {shown.description}
                   </p>
                 )}
               </section>
               <section>
                 <div className="cv-detail-section-title">
                   <h3>하위 유닛</h3>
-                  <span>{selected.units.length}개</span>
+                  <span>{shown.units.length}개</span>
                 </div>
                 <p className="cv-detail-help">
                   컨베이어를 구성하는 순서대로 표시합니다.
                 </p>
                 <div className="cv-detail-flow" aria-hidden="true">
-                  {selected.units.map((unit, index) => (
+                  {shown.units.map((unit, index) => (
                     <React.Fragment key={unit.id}>
                       {index > 0 && <Icon name="arrow-right" />}
                       <span>
@@ -421,7 +391,7 @@ export function ConveyorCatalogPage({
                     </React.Fragment>
                   ))}
                 </div>
-                <ConveyorUnits units={selected.units} />
+                <ConveyorUnits units={shown.units} />
               </section>
               <section>
                 <div className="cv-detail-section-title">
@@ -430,7 +400,7 @@ export function ConveyorCatalogPage({
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => onInspections(selected.id)}
+                      onClick={() => onInspections(shown.id)}
                     >
                       점검 일정 보기
                       <Icon name="arrow-right" />
@@ -440,11 +410,11 @@ export function ConveyorCatalogPage({
                 <dl className="cv-detail-properties">
                   <div>
                     <dt>최근 점검</dt>
-                    <dd>{displayDate(selected.lastInspectedAt)}</dd>
+                    <dd>{displayDate(shown.lastInspectedAt)}</dd>
                   </div>
                   <div>
                     <dt>다음 점검</dt>
-                    <dd>{displayDate(selected.nextInspectionAt)}</dd>
+                    <dd>{displayDate(shown.nextInspectionAt)}</dd>
                   </div>
                 </dl>
               </section>

@@ -61,6 +61,8 @@ const cases = [
   ['Chip', { children: '진행 중' }, 'span.idsChip-root', 'HTMLSpanElement'],
   ['Chip', { children: '필터', onClick() {} }, 'button.idsChip-root', 'HTMLButtonElement'],
   ['Chip', { children: '디자인', onClose() {} }, 'button.idsChip-remove', 'HTMLButtonElement'],
+  ['ButtonLink', { href: '#a', children: '상세 보기' }, 'a.idsButton-root', 'HTMLAnchorElement'],
+  ['ButtonLink', { render: h('a', { href: '#a' }, '상세 보기') }, 'a.idsButton-root', 'HTMLAnchorElement'],
   ['Avatar', { children: 'AB' }, '.idsAvatar-root', 'HTMLSpanElement'],
   ['Icon', { name: 'x' }, '.idsIcon-root', 'HTMLSpanElement'],
   ['Skeleton', {}, '.idsSkeleton-root', 'HTMLSpanElement'],
@@ -84,6 +86,11 @@ const cases = [
   ['DotsSpinner', {}, 'span.idsSpinner-dots', 'HTMLSpanElement'],
   ['BarsSpinner', {}, 'span.idsSpinner-bars', 'HTMLSpanElement'],
   ['Tree', { label: '메뉴', items: [{ value: 'a', label: '개요' }] }, 'div.idsTree-root', 'HTMLDivElement'],
+  ['BarChart', { label: '접수', data: [{ id: 'a', n: 1 }], categoryKey: 'id', series: [{ key: 'n', label: '접수' }] }, 'div.idsBarChart-root', 'HTMLDivElement'],
+  ['LineChart', { label: '접수', data: [{ id: 'a', n: 1 }], categoryKey: 'id', series: [{ key: 'n', label: '접수' }] }, 'div.idsLineChart-root', 'HTMLDivElement'],
+  ['Sparkline', { label: '추이', data: [1, 2] }, 'span.idsSparkline-root', 'HTMLSpanElement'],
+  ['ProportionBar', { label: '비중', items: [{ id: 'a', label: '메일', value: 1 }] }, 'div.idsProportionBar-root', 'HTMLDivElement'],
+  ['ChartMarker', { marker: 'circle' }, 'svg.idsChartMarker-root', 'SVGSVGElement'],
   ['Slides', { slides: ['첫 슬라이드', '둘째 슬라이드'] }, 'section.idsSlides-root', 'HTMLElement'],
   ['SlideTitle', { children: '제목' }, 'h3.idsSlides-title', 'HTMLHeadingElement'],
   ['SlideDescription', { children: '설명' }, 'p.idsSlides-description', 'HTMLParagraphElement'],
@@ -107,21 +114,23 @@ for (const [name, props, selector, type] of cases) {
   });
 }
 
-test('DropdownMenuItem and DropdownMenuDivider forward refs inside the menu', async () => {
-  const f = fixture(), item = React.createRef(), divider = React.createRef();
+test('DropdownMenuItem, DropdownMenuLink and DropdownMenuDivider forward refs inside the menu', async () => {
+  const f = fixture(), item = React.createRef(), link = React.createRef(), divider = React.createRef();
   try {
     await f.render(h(UI.DropdownMenu, { trigger: button('메뉴'), onSelect: noop },
       h(UI.DropdownMenuItem, { value: 'edit', ref: item }, '편집'),
+      h(UI.DropdownMenuLink, { href: '#history', ref: link }, '변경 이력'),
       h(UI.DropdownMenuDivider, { ref: divider }),
     ));
     assert.ok(item.current === f.container.querySelector('[role="menuitem"]'));
+    assert.ok(link.current === f.container.querySelector('a[role="menuitem"]'));
     assert.ok(divider.current === f.container.querySelector('.idsDropdownMenu-divider'));
   } finally { await f.dispose(); }
 });
 
 test('forwardRef render functions stay named for React DevTools', () => {
   // The bundler may suffix the inner name (Button2) to avoid shadowing the export.
-  for (const name of [...cases.map(([name]) => name), 'DropdownMenuItem', 'DropdownMenuDivider']) {
+  for (const name of [...cases.map(([name]) => name), 'DropdownMenuItem', 'DropdownMenuLink', 'DropdownMenuDivider']) {
     assert.match(UI[name].render?.name ?? '', new RegExp(`^${name}\\d*$`), `${name} render name`);
   }
 });

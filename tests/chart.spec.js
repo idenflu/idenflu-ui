@@ -1,0 +1,448 @@
+const { test, expect } = require('@playwright/test');
+const { resolve } = require('node:path');
+const { buildSync } = require('../packages/react/node_modules/esbuild');
+
+// #191, #194 and #195: the charts with the built package and styles.css alone, inside a host page
+// that has styles of its own. Marks need a measured width, so the fixture renders in the browser.
+const bundle = buildSync({
+  stdin: {
+    contents: `
+      import {createElement as h, useState} from 'react';
+      import {createRoot} from 'react-dom/client';
+      import {BarChart, ChartMarker, Dialog, LineChart, ProportionBar, Sparkline} from './dist/index.js';
+      const weeks = [[42,38],[51,44],[47,46],[58,52]].map(([received, completed], index) => ({id:'w' + index, name:'11월 ' + (index + 1) + '주', dates:'11/' + (index * 7 + 1) + '–11/' + (index * 7 + 7), received, completed}));
+      const list = (length, read) => Array.from({length}, (_, index) => ({id:'n' + index, name:(1 + Math.floor(index / 4)) + '월 ' + (index % 4 + 1) + '주', a:read(index), b:read(index + 3)}));
+      const pair = [{key:'a', label:'접수', tone:'muted'}, {key:'b', label:'처리 완료'}];
+      const named = {categoryKey:'id', formatCategory:row => row.name, formatValue:value => value.toLocaleString('ko-KR') + '건'};
+      const data = {
+        missing:list(8, index => index === 5 ? null : index === 2 ? 0 : 40 + index),
+        decimal:list(8, index => (3 + index % 5) / 10),
+        negative:list(8, index => [6, -4, 8, 3][index % 4]),
+        thousands:list(8, index => 3120 + 170 * index),
+        half:list(26, index => 60 + index * 13 % 37),
+        year:list(52, index => 60 + index * 13 % 37),
+        empty:[],
+      };
+      const channels = ['web', 'phone', 'mail', 'visit'].map((key, index) => ({key, label:['홈페이지', '전화', '이메일', '방문'][index]}));
+      const trend = [15,19,17,23,18,21,24,28].map((web, index) => ({id:'c' + index, name:(10 + Math.floor(index / 4)) + '월 ' + (index % 4 + 1) + '주', web, phone:[11,13,12,13,12,13,12,15][index], mail:[7,8,7,9,8,12,7,10][index], visit:[3,4,4,4,4,5,4,5][index], gold:9, navy:9, last:9}));
+      const pairs = [{key:'received', label:'접수', tone:'muted'}, {key:'completed', label:'처리 완료'}];
+      const own = ['#c2377f', '#607890'], painted = channels.map(item => item.key === 'phone' ? {...item, color:'#9065d0'} : item);
+      const charts = {
+        default:() => h(BarChart, {label:'기본', data:weeks, ...named, formatCategoryDetail:row => row.dates, series:[{key:'received', label:'접수', tone:'muted'}, {key:'completed', label:'처리 완료'}]}),
+        stacked:() => h(BarChart, {label:'누적', stacked:true, data:weeks.map(row => ({...row, returned:20})), ...named, series:[{key:'completed', label:'처리 완료'}, {key:'received', label:'접수', tone:'muted'}, {key:'returned', label:'반려'}]}),
+        horizontal:() => h(BarChart, {label:'가로', orientation:'horizontal', data:weeks, ...named, series:[{key:'completed', label:'처리 완료'}]}),
+        channels:() => h(LineChart, {label:'채널', data:trend, ...named, series:channels}),
+        'bar-channels':() => h(BarChart, {label:'채널 막대', data:trend, ...named, series:channels}),
+        'stacked-channels':() => h(BarChart, {label:'채널 누적', height:640, stacked:true, data:trend, ...named, series:[...channels, {key:'gold', label:'금색', color:'#ffd166'}, {key:'navy', label:'남색', color:'#12305e'}, {key:'last', label:'끝', tone:'muted'}]}),
+        rate:() => h(LineChart, {label:'처리율', data:[974, 975].map((rate, index) => ({id:'r' + index, name:index + 1 + '주', rate:rate / 10})), categoryKey:'id', formatCategory:row => row.name, formatValue:value => value + '%', domain:'auto', referenceLine:{value:90, label:'목표 90%'}, series:[{key:'rate', label:'처리율'}]}),
+        share:() => h(ProportionBar, {label:'비중', items:[['홈페이지', 91], ['전화', 52], ['이메일', 37], ['방문', 18]].map(([label, value]) => ({id:label, label, value}))}),
+        scroller:() => h('div', {style:{overflow:'auto', height:210}}, h(charts.default), h('div', {style:{height:600}})),
+        dialog:() => {
+          const [open, setOpen] = useState(false);
+          return h('div', null, h('button', {onClick:() => setOpen(true)}, '차트 열기'), h(Dialog, {open, onOpenChange:setOpen, 'aria-label':'차트 대화상자'}, h(charts.default)));
+        },
+        given:() => h('div', {style:{'--chart-series-2':'#101010', '--chart-series-3':'#0d8a80', '--chart-bar-emphasis':'#101010'}},
+          h(BarChart, {label:'지정 막대', colors:own, data:trend, ...named, series:[{key:'gold', label:'비교', tone:'muted'}, ...painted]}),
+          h(LineChart, {label:'지정 선', colors:own, legend:'top', data:trend, ...named, series:painted}),
+          h(ProportionBar, {label:'지정 비중', colors:own, items:painted.map(({key, ...item}) => ({...item, id:key, value:25}))})),
+        themed:() => h('div', null, [undefined, 'dark', 'dark'].map((theme, index) => h('div', {key:index, 'data-theme':theme},
+          h(LineChart, {label:'테마 ' + index, area:true, colors:index === 2 ? {light:['#c2377f'], dark:[]} : {light:['#c2377f'], dark:['#e58ac6']}, data:trend, ...named, series:[channels[0]]})))),
+        shape:() => h(LineChart, {label:'모양', colors:['#101010', '#202020', '#303030'], legend:'top', data:trend, ...named, series:[{...channels[0], marker:'diamond'}, channels[1]]}),
+        legends:() => h('div', {style:{display:'grid', gap:24}}, ['top', 'bottom', 'right'].flatMap(legend => ['start', 'center', 'end'].flatMap(legendAlign => {
+          const place = {legend, legendAlign}, long = channels.map(item => ({...item, label:item.label + ' 담당 부서 이름'}));
+          return [
+            h(BarChart, {label:'범례 막대', data:weeks, ...named, ...place, incompleteKeys:['w3'], referenceLine:{value:57, label:'목표 57건'}, series:pairs}),
+            h(LineChart, {label:'범례 선', data:trend, ...named, ...place, series:legendAlign === 'center' ? long : channels}),
+            h(ProportionBar, {label:'범례 비중', ...place, items:channels.map(({key, label}, index) => ({id:key, label, value:index + 1}))}),
+          ];
+        })).map((chart, index) => h('div', {key:index}, chart))),
+        spark:() => h(Sparkline, {label:'접수 추이', data:[36, 44, 40, 49, 42, 51, 47, 58], area:true, height:40}),
+        curves:() => h('div', null, ['linear', 'smooth', 'step'].map(curve => h('div', {key:curve},
+          h(LineChart, {label:'연결 ' + curve, curve, area:true, markers:'all', data:list(8, index => [6, 48, 12, 30, null, 0, 22, 41][index]), ...named, referenceLine:{value:30, label:'목표 30건'}, series:[{key:'a', label:'접수'}]})))),
+        marker:() => h('p', null, h(ChartMarker, {marker:'diamond'}), '이메일'),
+      };
+      for (const [name, rows] of Object.entries(data)) {
+        const values = name === 'decimal' ? {...named, formatValue:value => value + '시간'} : named;
+        charts['bar-' + name] = () => h(BarChart, {label:name + ' 막대', data:rows, ...values, series:pair});
+        charts['line-' + name] = () => h(LineChart, {label:name + ' 선', data:rows, ...values, series:pair.map(({key, label}) => ({key, label}))});
+      }
+      createRoot(document.getElementById('chart-fixture')).render(Object.entries(charts).map(([name, Chart]) => h('section', {key:name, id:name}, h(Chart))));
+    `,
+    resolveDir: resolve(__dirname, '../packages/react'),
+  },
+  bundle: true,
+  write: false,
+  define: { 'process.env.NODE_ENV': '"production"' },
+});
+
+async function mount(page, testInfo) {
+  await page.goto('/tests/fixtures/blank.html');
+  await page.setContent(`<!doctype html><html lang="ko"><head><meta name="viewport" content="width=device-width"><style>
+    body { margin:0; padding:16px; font:18px/1.6 Georgia,serif; color:#353535; background:#fff4e5; }
+    main { display:grid; grid-template-columns:minmax(0, 1fr); gap:24px; }
+    section { min-width:0; padding:16px; background:var(--surface-raised); }
+  </style></head><body><p id="host">기존 앱 본문</p><svg id="host-svg" width="20" height="20"><text y="14">가</text><rect width="4" height="4"></rect></svg><main id="chart-fixture"></main></body></html>`);
+  const host = () => page.evaluate(() => ['#host', '#host-svg', '#host-svg text', '#host-svg rect'].map(selector => {
+    const style = getComputedStyle(document.querySelector(selector));
+    return [style.font, style.color, style.fill, style.stroke, style.display].join('|');
+  }));
+  const before = await host();
+  await page.addStyleTag({url:'/packages/react/dist/styles.css'});
+  await page.locator('html').evaluate((element, theme) => { element.dataset.theme = theme; }, testInfo.project.use.colorScheme);
+  await page.addScriptTag({content:bundle.outputFiles[0].text});
+  await expect(page.locator('#default .idsBarChart-bar').first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  return { before, host };
+}
+const labelProblems = page => page.locator('.idsChart-plot > svg').evaluateAll(charts => charts.flatMap(svg => {
+  const frame = svg.getBoundingClientRect(), found = [], name = svg.parentElement.getAttribute('aria-label');
+  const labels = [...svg.querySelectorAll('text')].map(node => [node.textContent, node.getBoundingClientRect()]);
+  labels.forEach(([text, a], index) => {
+    if (a.left < frame.left - 1 || a.right > frame.right + 1 || a.top < frame.top - 1 || a.bottom > frame.bottom + 1) found.push(`${name}: ${text} outside`);
+    for (const [other, b] of labels.slice(index + 1)) {
+      if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3) found.push(`${name}: ${text} / ${other}`);
+    }
+  });
+  return found;
+}));
+const luminance = color => {
+  const [r, g, b] = color.match(/[\d.]+/g).slice(0, 3).map(value => {
+    const channel = Number(value) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return r * 0.2126 + g * 0.7152 + b * 0.0722;
+};
+/** Each number inside a stack with the fill of the bar under its middle, both as sRGB. */
+const numbersOnBars = (page, id) => page.locator(`#${id} .idsBarChart-inside`).evaluateAll(numbers => {
+  const context = Object.assign(document.createElement('canvas'), {width:1, height:1}).getContext('2d');
+  const srgb = color => {
+    context.fillStyle = color;
+    context.fillRect(0, 0, 1, 1);
+    return `rgb(${[...context.getImageData(0, 0, 1, 1).data].slice(0, 3).join(', ')})`;
+  };
+  return numbers.map(number => {
+    const box = number.getBoundingClientRect(), x = box.left + box.width / 2, y = box.top + box.height / 2;
+    const bar = [...number.ownerSVGElement.querySelectorAll('.idsBarChart-bar[data-series]')].find(node => {
+      const area = node.querySelector('.idsBarChart-fill').getBoundingClientRect();
+      return area.left < x && x < area.right && area.top < y && y < area.bottom;
+    });
+    return {text:number.textContent, number:srgb(getComputedStyle(number).fill), bar:srgb(getComputedStyle(bar.querySelector('.idsBarChart-fill')).fill)};
+  });
+});
+const contrast = (a, b) => {
+  const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+  return (high + 0.05) / (low + 0.05);
+};
+
+test('charts need only styles.css, keep 3:1 against a card and leave the host page alone', {tag:['@mobile','@theme']}, async ({page}, testInfo) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const { before, host } = await mount(page, testInfo);
+  expect(await host()).toEqual(before);
+  expect(errors).toEqual([]);
+
+  const colors = await page.evaluate(() => {
+    const style = (selector, property) => [...document.querySelectorAll(selector)].map(node => getComputedStyle(node)[property]);
+    return {
+      card:style('#default', 'backgroundColor')[0],
+      bars:style('#default .idsBarChart-bar[data-series] .idsBarChart-fill', 'fill').slice(0, 2),
+      lines:style('#channels .idsLineChart-line', 'stroke'),
+      share:style('#share .idsProportionBar-segment', 'fill'),
+    };
+  });
+  // Lines and segments of the same slot share one color, and the four slots differ.
+  expect(colors.share).toEqual(colors.lines);
+  expect(new Set(colors.lines).size).toBe(4);
+  expect(new Set(colors.bars).size).toBe(2);
+  for (const color of [...colors.bars, ...colors.lines]) expect(contrast(color, colors.card), color).toBeGreaterThanOrEqual(3);
+  await expect(page.locator('#default .idsBarChart-outline:visible')).toHaveCount(0);
+  // Numbers inside a stacked bar sit on the fill itself, so they need the contrast of text, also on
+  // a color given by the app. The last part writes its number above the bar.
+  for (const [id, count] of [['stacked', 2], ['stacked-channels', 6]]) {
+    const pairs = await numbersOnBars(page, id);
+    expect(new Set(pairs.map(({bar}) => bar)).size, id).toBe(count);
+    for (const {number, bar, text} of pairs) expect(contrast(number, bar), `${id}: ${text} on ${bar}`).toBeGreaterThanOrEqual(4.5);
+  }
+  // Without a tone or a color, bars and legend marks repeat the colors of the lines in the same order.
+  const channel = selector => page.locator(`#bar-channels ${selector} .idsBarChart-fill`).evaluateAll(nodes => nodes.slice(0, 4).map(node => getComputedStyle(node).fill));
+  expect(await channel('.idsBarChart-bar[data-series]')).toEqual(colors.lines);
+  expect(await channel('.idsChart-key')).toEqual(colors.lines);
+
+  // The visible size of the number text follows the package, not the 18px host page.
+  await expect(page.locator('#default .idsChart-value').first()).toHaveCSS('font-size', '12px');
+  // A narrow axis starts near the data, and the two values keep a visible distance.
+  const [first, second] = await page.locator('#rate .idsLineChart-line').evaluate(node => node.getAttribute('d').match(/ ([\d.]+)/g).map(Number));
+  expect(first - second).toBeGreaterThan(0.5);
+  await expect(page.locator('#rate .idsChart-axis').filter({hasText:/^0$/})).toHaveCount(0);
+});
+
+// #198: a chart with its own list of colors inside an area that sets the variables.
+test('a series color comes before the colors of the chart, then the area and the default', {tag:'@theme'}, async ({page}, testInfo) => {
+  await mount(page, testInfo);
+  const dark = testInfo.project.use.colorScheme === 'dark';
+  const paint = (selector, property = 'fill') => page.locator(selector).evaluateAll((nodes, name) => nodes.map(node => getComputedStyle(node)[name]), property);
+  const expected = ['rgb(194, 55, 127)', 'rgb(144, 101, 208)', 'rgb(13, 138, 128)', dark ? 'rgb(174, 94, 207)' : 'rgb(166, 122, 214)'];
+  const [bars, lines, share] = [1, 2, 3].map(index => `#given > div > :nth-child(${index})`);
+  // The muted series keeps its color and takes no place in the list.
+  const muted = dark ? 'rgb(102, 119, 145)' : 'rgb(132, 149, 173)';
+  expect((await paint(`${bars} .idsBarChart-bar[data-series] .idsBarChart-fill`)).slice(0, 5)).toEqual([muted, ...expected]);
+  expect(await paint(`${bars} .idsChart-key .idsBarChart-fill`)).toEqual([muted, ...expected]);
+  expect(await paint(`${lines} .idsLineChart-line`, 'stroke')).toEqual(expected);
+  expect(await paint(`${lines} g[data-series] > .idsChart-marker:nth-child(2)`)).toEqual(expected);
+  expect(await paint(`${lines} .idsChart-key .idsChart-marker`)).toEqual(expected);
+  expect(await paint(`${share} .idsProportionBar-segment`)).toEqual(expected);
+  await page.locator(`${lines} .idsChart-plot`).hover();
+  expect(await paint(`${lines} .idsChart-tooltip .idsChart-marker`)).toEqual(expected);
+  // A given marker takes the color of its place in the list.
+  expect(await paint('#shape .idsLineChart-line', 'stroke')).toEqual(['rgb(48, 48, 48)', 'rgb(16, 16, 16)']);
+
+  // Only the style sheet knows the theme: nothing renders again when it changes.
+  const plum = 'rgb(194, 55, 127)', pink = 'rgb(229, 138, 198)';
+  const themed = () => paint('#themed .idsLineChart-line', 'stroke');
+  const tints = async () => (await paint('#themed .idsChart-area')).map(color => color.match(/[\d.]+/g).map(Number)[0]);
+  const root = page.locator('html');
+  await root.evaluate(node => { node.dataset.theme = 'light'; });
+  const light = await themed();
+  expect(light.slice(0, 2)).toEqual([plum, pink]);
+  // An area in one theme keeps its colors, and an empty list falls back to the brand color.
+  expect(light[2]).not.toBe(plum);
+  const [below, ...rest] = await tints();
+  await root.evaluate(node => { node.dataset.theme = 'dark'; });
+  const after = await themed();
+  expect(after).toEqual([pink, pink, light[2]]);
+  expect(await tints()).toEqual([rest[0], ...rest]);
+  expect(below).not.toBe(rest[0]);
+});
+
+const inside = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+/** The open tooltip, the marks of the item it describes and what must not move while reading. */
+const reading = (page, id) => page.locator(`#${id}`).evaluate(section => {
+  const box = node => { const {left, right, top, bottom} = node.getBoundingClientRect(); return {left, right, top, bottom}; };
+  const tooltip = section.querySelector('.idsChart-tooltip'), plot = section.querySelector('.idsChart-plot, .idsProportionBar-plot');
+  const band = section.querySelector('.idsChart-band'), cursor = section.querySelector('.idsLineChart-cursor');
+  const area = band && box(band), line = cursor && box(cursor).left;
+  // A bounding box would add the part of a bar that its own frame cuts off past the zero line.
+  const frame = box(plot.querySelector('svg'));
+  const drawn = ({x, y, width, height}) => {
+    const left = frame.left + x.baseVal.value, top = frame.top + y.baseVal.value;
+    return {left, right:left + width.baseVal.value, top, bottom:top + height.baseVal.value};
+  };
+  const marks = band ? [...section.querySelectorAll('.idsBarChart-bar[data-series]')].map(drawn).filter(bar => bar.left >= area.left - 1 && bar.right <= area.right + 1 && bar.top >= area.top - 1 && bar.bottom <= area.bottom + 1)
+    : cursor ? [...plot.querySelectorAll('.idsChart-marker')].map(box).filter(mark => Math.abs((mark.left + mark.right) / 2 - line) < 1)
+    : [...section.querySelectorAll('.idsProportionBar-segment')].map(box);
+  return {
+    tooltip:tooltip && {...box(tooltip), open:tooltip.matches(':popover-open'), text:tooltip.innerText},
+    marks, still:[section, plot, section.querySelector('.idsChart-legend')].map(node => node && Object.values(box(node)).join()),
+  };
+});
+
+test('a tooltip leaves the marks it describes free, stays in the window and moves nothing', {tag:'@theme'}, async ({page}, testInfo) => {
+  test.slow();
+  await mount(page, testInfo);
+  for (const width of [1440, 760, 360, 320]) {
+    await page.setViewportSize({width, height:900});
+    for (const [id, vertical] of [['default', false], ['bar-channels', false], ['channels', false], ['horizontal', true], ['share', false]]) {
+      const plot = page.locator(`#${id} :is(.idsChart-plot, .idsProportionBar-plot)`);
+      await plot.evaluate(node => node.scrollIntoView({block:'center'}));
+      await page.mouse.move(1, 1);
+      await expect(page.locator('.idsChart-tooltip')).toHaveCount(0);
+      const {still} = await reading(page, id), box = await plot.boundingBox();
+      for (const part of [0.02, 0.14, 0.33, 0.5, 0.72, 0.86, 0.99]) {
+        await page.mouse.move(box.x + box.width * (vertical ? 0.6 : part), box.y + box.height * (vertical ? part * 0.8 : 0.4));
+        const now = await reading(page, id), at = `${id} ${width} ${part}`;
+        expect(now.tooltip, at).toBeTruthy();
+        expect(now.tooltip.open, at).toBe(true);
+        expect(now.tooltip.left >= 0 && now.tooltip.right <= width && now.tooltip.top >= 0 && now.tooltip.bottom <= 900, `${at} in the window`).toBe(true);
+        expect(now.marks.length, at).toBeGreaterThan(0);
+        expect(now.marks.filter(mark => inside(mark, now.tooltip)), `${at} covers its item`).toEqual([]);
+        expect(now.still, at).toEqual(still);
+      }
+    }
+  }
+  // Names and marks of the tooltip are read on its own surface.
+  await page.setViewportSize({width:1240, height:900});
+  await page.locator('#channels .idsChart-plot').hover();
+  const colors = await page.locator('#channels .idsChart-tooltip').evaluate(node => ({
+    surface:getComputedStyle(node).backgroundColor,
+    text:[...node.querySelectorAll('p, span, b')].map(item => getComputedStyle(item).color),
+    marks:[...node.querySelectorAll('.idsChart-marker')].map(item => getComputedStyle(item).fill),
+  }));
+  expect(colors.marks).toHaveLength(4);
+  for (const color of colors.text) expect(contrast(color, colors.surface), color).toBeGreaterThanOrEqual(4.5);
+  for (const color of colors.marks) expect(contrast(color, colors.surface), color).toBeGreaterThanOrEqual(3);
+});
+
+test('Escape closes the tooltip before the dialog around the chart', async ({page}, testInfo) => {
+  await mount(page, testInfo);
+  const dialog = page.getByRole('dialog', {name:'차트 대화상자'}), tooltip = dialog.locator('.idsChart-tooltip');
+  const plot = dialog.getByRole('slider');
+  for (const open of [() => plot.hover(), () => plot.press('Home'), () => plot.click()]) {
+    await page.getByRole('button', {name:'차트 열기'}).click();
+    await expect(dialog).toBeVisible();
+    await open();
+    await expect(tooltip).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(tooltip).toHaveCount(0);
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await page.mouse.move(1, 1);
+  }
+});
+
+test('a kept tooltip leaves with its item while scrolling and stays off paper', async ({page}, testInfo) => {
+  await mount(page, testInfo);
+  const area = page.locator('#scroller > div'), tooltip = area.locator('.idsChart-tooltip');
+  await area.getByRole('slider').press('End');
+  // The top layer keeps it whole although the area cuts off everything else.
+  await expect(tooltip).toBeVisible();
+  expect(await tooltip.evaluate(node => node.matches(':popover-open'))).toBe(true);
+  await area.evaluate(node => { node.scrollTop = 400; });
+  await expect(tooltip).toBeHidden();
+  await area.evaluate(node => { node.scrollTop = 0; });
+  await expect(tooltip).toBeVisible();
+  await page.emulateMedia({media:'print'});
+  await expect(tooltip).toBeHidden();
+});
+
+test('labels never touch for any input from 320 to 1240 pixels', {tag:'@theme'}, async ({page}, testInfo) => {
+  await mount(page, testInfo);
+  for (const width of [1240, 760, 360, 320]) {
+    await page.setViewportSize({width, height:900});
+    await expect.poll(() => labelProblems(page), {message:String(width)}).toEqual([]);
+    const [scroll, inner] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+    expect(scroll).toBeLessThanOrEqual(inner);
+    // Every plot fills its card, also after the resize.
+    const loose = await page.locator('.idsChart-plot').evaluateAll(nodes => nodes.filter(node => {
+      const view = node.firstElementChild.viewBox.baseVal;
+      return Math.abs(view.width - node.clientWidth) > 1;
+    }).length);
+    expect(loose).toBe(0);
+  }
+  await expect(page.locator('.idsChart-empty')).toHaveCount(2);
+});
+
+// #203: jumps, a gap, a zero and a target line that crosses every kind of line.
+test('markers sit on every kind of line and the name of a target stays off it', async ({page}, testInfo) => {
+  await mount(page, testInfo);
+  for (const width of [1240, 760, 360]) {
+    await page.setViewportSize({width, height:900});
+    const plots = page.locator('#curves .idsChart-plot');
+    await expect(plots).toHaveCount(3);
+    await expect.poll(() => plots.evaluateAll(nodes => nodes.every(node => Math.abs(node.firstElementChild.viewBox.baseVal.width - node.clientWidth) <= 1))).toBe(true);
+    const charts = await plots.evaluateAll(nodes => nodes.map(node => {
+      const line = node.querySelector('.idsLineChart-line'), length = line.getTotalLength(), count = Math.ceil(length * 2);
+      const points = Array.from({length:count + 1}, (_, index) => line.getPointAtLength(length * index / count));
+      const markers = [...node.querySelectorAll('g[data-series] .idsChart-marker')].map(mark => {
+        const box = mark.getBBox(), x = box.x + box.width / 2, y = box.y + box.height / 2;
+        return Math.min(...points.map(point => Math.hypot(point.x - x, point.y - y)));
+      });
+      const name = node.querySelector('.idsChart-referenceLabel')?.getBBox();
+      return {
+        markers, areas:node.querySelectorAll('.idsChart-area').length,
+        covered:name ? points.filter(({x, y}) => x > name.x && x < name.x + name.width && y > name.y && y < name.y + name.height).length : 0,
+      };
+    }));
+    for (const {markers, areas, covered} of charts) {
+      expect(markers, String(width)).toHaveLength(7);
+      expect(Math.max(...markers), String(width)).toBeLessThan(1);
+      expect([areas, covered], String(width)).toEqual([2, 0]);
+    }
+  }
+});
+
+// #200: every place and alignment of the three charts, with a target line and names of two lengths.
+test('a legend stays in its place, apart from the plot and inside the chart', {tag:'@theme'}, async ({page}, testInfo) => {
+  await mount(page, testInfo);
+  const read = () => page.locator('#legends > div > div > *').evaluateAll(charts => charts.map((root, index) => {
+    const box = node => { const {left, right, top, bottom} = node.getBoundingClientRect(); return {left, right, top, bottom}; };
+    const legend = root.querySelector('.idsChart-legend'), items = [...legend.children].map(box);
+    return {
+      kind:['bar', 'line', 'share'][index % 3], wanted:['top', 'bottom', 'right'][Math.floor(index / 9)], align:['start', 'center', 'end'][Math.floor(index / 3) % 3],
+      place:root.dataset.legend, root:box(root), legend:box(legend), items, plot:box(root.querySelector('.idsChart-plot, .idsProportionBar-plot')),
+      names:[...root.querySelectorAll('.idsChart-key, .idsLineChart-end')].map(node => node.textContent),
+      marks:root.querySelectorAll('.idsChart-key svg').length,
+    };
+  }));
+  for (const width of [1440, 760, 360, 320]) {
+    await page.setViewportSize({width, height:900});
+    // Below 300px of plot a list on the right moves under it.
+    await expect.poll(async () => (await read()).every(({wanted, place}) => place === (wanted === 'right' && width < 400 ? 'bottom' : wanted)), {message:String(width)}).toBe(true);
+    const charts = await read();
+    expect(charts).toHaveLength(27);
+    for (const {kind, align, place, root, legend, items, plot, names, marks} of charts) {
+      const message = [kind, place, align, width].join(' ');
+      if (place === 'top') expect(legend.bottom, message).toBeLessThanOrEqual(plot.top);
+      if (place === 'bottom') expect(legend.top, message).toBeGreaterThanOrEqual(plot.bottom);
+      if (place === 'right') {
+        expect(legend.left, message).toBeGreaterThanOrEqual(plot.right);
+        expect(plot.right - plot.left, message).toBeGreaterThanOrEqual(300);
+      }
+      items.forEach((item, index) => {
+        for (const other of items.slice(index + 1)) expect(inside(item, other), message).toBe(false);
+        expect(item.left >= root.left - 0.5 && item.right <= root.right + 0.5 && item.top >= root.top - 0.5 && item.bottom <= root.bottom + 0.5, message).toBe(true);
+      });
+      // Rows of a horizontal legend, or the one column of a list.
+      const [low, high] = place === 'right' ? ['top', 'bottom'] : ['left', 'right'];
+      const row = place === 'right' ? items : items.filter(item => Math.abs((item.top + item.bottom) - (items[0].top + items[0].bottom)) < 4);
+      const before = Math.min(...row.map(item => item[low])) - legend[low], after = legend[high] - Math.max(...row.map(item => item[high]));
+      if (align === 'start') expect(before, message).toBeLessThan(1);
+      if (align === 'center') expect(Math.abs(before - after), message).toBeLessThan(1.5);
+      if (align === 'end') expect(after, message).toBeLessThan(1);
+      expect(new Set(names).size, message).toBe(names.length);
+      expect(marks, message).toBeGreaterThanOrEqual(kind === 'bar' ? 2 : 4);
+    }
+    // Moving a legend from the top to the bottom keeps the height of the chart.
+    const heights = place => charts.filter(chart => chart.wanted === place).map(({root}) => Math.round(root.bottom - root.top));
+    expect(heights('top')).toEqual(heights('bottom'));
+    const [scroll, inner] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+    expect(scroll).toBeLessThanOrEqual(inner);
+  }
+});
+
+test('forced colors keep bars, lines, segments and trends visible', async ({page}, testInfo) => {
+  await page.emulateMedia({forcedColors:'active'});
+  await mount(page, testInfo);
+  const canvas = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement('i'));
+    probe.style.cssText = 'forced-color-adjust:none;background-color:Canvas';
+    return getComputedStyle(probe).backgroundColor;
+  });
+  const paint = (selector, property) => page.locator(selector).first().evaluate((node, name) => getComputedStyle(node)[name], property);
+  for (const [selector, property] of [
+    ['#default .idsBarChart-outline', 'stroke'], ['#channels .idsLineChart-line', 'stroke'], ['#rate .idsChart-reference', 'stroke'],
+    ['#share .idsProportionBar-segment', 'fill'], ['#spark .idsSparkline-line', 'stroke'], ['#marker .idsChart-marker', 'fill'],
+  ]) expect(await paint(selector, property), selector).not.toBe(canvas);
+  await expect(page.locator('#default .idsBarChart-bar[data-series] .idsBarChart-outline:visible')).toHaveCount(8);
+  await page.locator('#default .idsChart-plot').hover();
+  const tooltip = page.locator('#default .idsChart-tooltip');
+  const [background, text, edge] = await tooltip.evaluate(node => [getComputedStyle(node).backgroundColor, getComputedStyle(node.querySelector('b')).color, getComputedStyle(node).borderTopColor]);
+  expect(contrast(text, background)).toBeGreaterThanOrEqual(4.5);
+  expect(edge).not.toBe(background);
+  await expect(tooltip.locator('.idsBarChart-outline:visible')).toHaveCount(2);
+  await page.mouse.move(1, 1);
+  // Four series of one color differ by a pattern, which the legend repeats.
+  await expect(page.locator('#default .idsBarChart-pattern')).toHaveCount(0);
+  for (const scope of ['.idsBarChart-bar[data-series]', '.idsChart-key .idsBarChart-bar']) {
+    const looks = await page.locator(`#bar-channels ${scope}`).evaluateAll(nodes => nodes.slice(0, 4).map(node => {
+      const pattern = node.querySelector('.idsBarChart-pattern');
+      if (!pattern) return 'solid';
+      const {width, height} = pattern.getBoundingClientRect(), tile = document.querySelector(getComputedStyle(pattern).fill.match(/#[\w-]+/)[0]);
+      return width && height ? tile.querySelector('path').getAttribute('d') : 'hidden';
+    }));
+    expect(new Set(looks).size, scope).toBe(4);
+    expect(looks, scope).not.toContain('hidden');
+  }
+  // Colors of the app give way too.
+  for (const [index, mark, property] of [[1, '.idsBarChart-bar[data-tone="emphasis"] .idsBarChart-fill', 'fill'], [2, '.idsLineChart-line', 'stroke'], [3, '.idsProportionBar-segment', 'fill']]) {
+    const colors = await page.locator(`#given > div > :nth-child(${index}) ${mark}`).evaluateAll((nodes, name) => nodes.map(node => getComputedStyle(node)[name]), property);
+    expect([...new Set(colors)]).toEqual([text]);
+  }
+  expect(await paint('#themed .idsChart-area', 'fill')).toBe(canvas);
+  // 52 pairs of bars are too thin for outlines on a phone, so the two series differ by fill.
+  await page.setViewportSize({width:360, height:900});
+  await expect(page.locator('#bar-year .idsBarChart-outline:visible')).toHaveCount(0);
+  const [muted, emphasis] = await page.locator('#bar-year .idsBarChart-bar[data-series] .idsBarChart-fill').evaluateAll(nodes => nodes.slice(0, 2).map(node => getComputedStyle(node).fill));
+  expect(muted).not.toBe(emphasis);
+  expect(muted).not.toBe(canvas);
+});

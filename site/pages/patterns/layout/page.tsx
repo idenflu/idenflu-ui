@@ -1,7 +1,6 @@
 import * as React from 'react';
-import { Card, CardTitle, CardDescription, Grid, Icon, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@idenflu/idf-ui-react';
+import { ButtonLink, Card, CardTitle, CardDescription, Grid, Icon, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
-import { ButtonLink } from '../../../components/ButtonLink';
 import { LayoutReuseCandidates } from './reuse-candidates';
 import { LayoutComparison, LayoutVariants } from './layout-variants';
 

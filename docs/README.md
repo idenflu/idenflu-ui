@@ -15,6 +15,7 @@
 | 문서 | 용도 |
 | --- | --- |
 | [React 컴포넌트](reference/react-components.md) | 컴포넌트별 사이트 문서 위치, 공통 API 규칙, 색·단계 토큰 기본값 |
+| [차트 설계 결정](reference/charts.md) | 개발 중인 차트 12종의 분류, 시안 비교, 표시 기준과 후속 작업 |
 | [아이콘](reference/icons.md) | 공개 이름·분류·표현·접근성·사용 예제 |
 | [디자인 철학과 원칙](reference/design-principles.md) | 업무 화면의 여섯 가지 설계 원칙과 기본값을 정한 이유 |
 | [아이콘 디자인 원칙](reference/icon-design-principles.md) | Outline 아이콘의 형태·그리드·공간 기준 |
@@ -24,10 +25,13 @@
 | 문서 | 용도 |
 | --- | --- |
 | [로컬 개발](development/local-development.md) | 의존성·개발 서버·로컬 예제·소스 파일 구성 |
+| [문서 사이트 컴포넌트 문서](development/component-documentation.md) | 페이지 구성·예제·조합 편집기·API 표의 작성 기준 |
+| [컴포넌트 클래스와 CSS](development/component-styles.md) | 클래스 이름·속성 조합·상태 선택자와 CSS 작성 기준 |
 | [GitHub 이슈 관리](development/issue-management.md) | 이슈 양식, 유형·라벨·우선순위·작업 규모, 검토와 상태 전환 |
 | [제거한 스타일](development/deprecated-styles.md) | 0.18.0에서 제거한 단독 CSS와 대체 참조 |
 | [검사와 CI](development/testing.md) | 로컬 전체 검사·브라우저 환경 태그·main 핵심 검사와 배포 검증 |
 | [배포와 패키지 게시](development/deployment.md) | 정적 빌드·GitHub Pages·React 패키지 게시 |
+| [게시본 호환성 보고서](development/release-compatibility.md) | 게시 전 공개 경로·타입·토큰·CSS 변수 비교와 호환성 변경 대조 |
 | [커밋 메시지](development/commit-messages.md) | 커밋 제목·본문 형식과 작성 언어 |
 
 ## QA · `qa/`
@@ -36,8 +40,10 @@
 | --- | --- |
 | [전체 검증](qa/overview.md) | 검사 책임·변경별 확인 사항·공개 검증 기록 |
 | [디자인 시스템 검토](qa/design-system-review.md) | 2026-12-19 화면 검토, 재현한 문제와 개선 우선순위 |
-| [Datetime picker](qa/datetime-picker.md) | 일시 선택기의 검사 범위·재현 명령·검증 한계 |
+| [DateTimePicker](qa/datetime-picker.md) | 일시 선택기의 검사 범위·재현 명령·검증 한계 |
 | [접근성 검토](qa/accessibility.md) | 접근성 결함의 수정 근거, 측정값과 미확인 항목 |
+| [상호작용 디자인 검토](qa/interaction-review.md) | 상호작용 대안을 비교해 정한 기준과 이유, 후속 구현 범위 |
+| [문서 렌더링과 탐색 성능](qa/document-performance.md) | 문서 사이트의 첫 화면·이동 시간과 긴 문서 지연 렌더링의 보류 근거 |
 | [초기 로딩 비용](qa/initial-load.md) | 표본 앱의 JS, CSS, 글꼴 전송량과 크기 기준, 글꼴 서브셋과 CodeBlock 지연 로드의 보류 근거 |
 
 ## 조사와 전환 기록
@@ -46,9 +52,9 @@
 | --- | --- |
 | [아이콘 확장 근거](research/icon-research.md) | 공식 자료·선정 판단·도형 변경의 근거 |
 | [DataGrid 기능 범위](research/data-grid.md) | 기능 범위와 접근성 결정에 참고한 공식 문서 |
-| [React 문서 전환](migrations/react-site.md) | 이전 구현 제거·현재 진입점·전환 범위 |
+| [Grid 전환](migrations/grid.md) | `GridItem`을 단일 `Grid`로 바꾸는 방법과 달라진 기본값 |
 | [CSS 변수 전환](migrations/css-variables.md) | 대체한 CSS 변수의 새 이름·화면 조정 CSS 복사 변경·새 스타일 API |
-| [변경 이력](../CHANGELOG.md) | 버전별 사용자 영향과 호환성 변경 |
+| [변경 이력](https://github.com/idenflu/idenflu-ui/blob/release/CHANGELOG.md) | 버전별 사용자 영향과 호환성 변경. `release` 브랜치에서 누적하며, `main`의 [CHANGELOG.md](../CHANGELOG.md)는 0.16.1에서 끝납니다. |
 
 ## 문서를 추가하거나 수정할 때
 

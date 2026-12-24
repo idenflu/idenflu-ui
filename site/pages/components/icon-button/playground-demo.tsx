@@ -33,7 +33,7 @@ export const iconButtonPlaygroundDefaults: IconButtonPlaygroundValues = {
 export const iconButtonPlaygroundControls: readonly PlaygroundControl<IconButtonPlaygroundValues>[] = [
   { name: "icon", options: [{ value: "settings" }, { value: "bell" }, { value: "trash" }, { value: "download" }] },
   { name: "color", options: [{ value: "primary" }, { value: "secondary" }, { value: "danger" }] },
-  { name: "variant", options: [{ value: "default" }, { value: "outline" }, { value: "ghost" }] },
+  { name: "variant", options: [{ value: "default" }, { value: "soft" }, { value: "outline" }, { value: "ghost" }] },
   { name: "disabled" },
 ];
 

@@ -1,10 +1,12 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import { HiddenLabelDemos } from "../../../convenience-api-demos";
 import * as React from "react";
-import { Grid, Button, CodeBlock, Icon, TextArea, TextField } from "@idenflu/idf-ui-react";
+import { Box, Grid, Button, CodeBlock, Icon, TextArea, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
+import sources from "../../../dist/demo-sources.json";
 import { sizes } from "../control-sizes";
 import { APIReference } from "./api-reference";
+import { LeftLabelsExample } from "./left-labels.example";
 import { TextFieldVariantDemo } from "./variant-demo";
 import { TextAreaPlaygroundDemos, TextFieldPlaygroundDemos } from "./playground-demo";
 
@@ -216,6 +218,19 @@ export function TextFields() {
           aria-label="기본 입력 코드"
         />
       </Section>
+      <Section
+        id="text-field-usage"
+        numbered={false}
+        title="사용 기준"
+        description="자유롭게 입력하는 글에는 TextField와 TextArea를 사용합니다. 값의 형식이 정해져 있으면 전용 입력을 사용합니다."
+      >
+        <ul className="site-stack">
+          <li>TextField는 이름·주소·검색어처럼 한 줄로 입력하는 값에 사용합니다. type으로 search, email, password 같은 네이티브 입력 형식을 지정합니다.</li>
+          <li>TextArea는 설명·요청 사항처럼 여러 줄로 입력하는 글에 사용합니다. 길이 제한은 maxLength로 지정합니다.</li>
+          <li>수량·금액처럼 범위를 검증하거나 증감할 숫자는 NumberField를 사용합니다. 우편번호·코드처럼 계산하지 않는 숫자는 TextField에 inputMode를 지정해 입력합니다.</li>
+          <li>정해진 값 중에서 고르게 할 때는 Select 계열을, 날짜와 시간은 DatePicker, TimePicker, DateTimePicker를 사용합니다.</li>
+        </ul>
+      </Section>
       <TextFieldPlaygroundDemos />
       <TextAreaPlaygroundDemos />
       <Section
@@ -288,6 +303,23 @@ const [error, setError] = useState("");
           language="tsx"
           copy
           aria-label="좌측 라벨 입력 코드"
+        />
+      </Section>
+      <Section
+        id="text-field-left-labels"
+        numbered={false}
+        title="좌측 라벨 폼"
+        description="모든 필드에 labelPosition=&quot;left&quot;를 지정하면 라벨과 입력의 시작점이 같습니다. 라벨 열의 기본 너비는 120px이며, 폼에 --field-label-width를 지정하면 모든 필드에 적용됩니다. 화면 너비가 600px 이하이면 라벨이 입력 위로 올라갑니다."
+      >
+        <div className="site-horizontal-fields">
+          <LeftLabelsExample />
+        </div>
+        <CodeBlock
+          code={sources["text-fields/left-labels"]}
+          language="tsx"
+          copy
+          maxHeight={480}
+          aria-label="좌측 라벨 폼 코드"
         />
       </Section>
       <Section
@@ -458,7 +490,10 @@ const [description, setDescription] = useState("");
           aria-label="입력 상태 코드"
         />
       </Section>
-      <Section title="사이즈">
+      <Section
+        title="사이즈"
+        description="같은 크기의 TextField와 TextArea는 글자가 시작하는 위치가 같습니다. TextArea의 높이는 rows로 정합니다."
+      >
         <Grid
           container
           columns={{ xs: 1, md: 3 }}
@@ -467,17 +502,26 @@ const [description, setDescription] = useState("");
           className="site-size-grid"
         >
           {sizes.map((size) => (
-            <TextField
-              key={size}
-              size={size}
-              label={`${size.toUpperCase()} 텍스트 입력`}
-              defaultValue="Idenflu UI"
-            />
+            <Box key={size} display="grid" gap="var(--space-04)">
+              <TextField
+                size={size}
+                label={`${size.toUpperCase()} 텍스트 입력`}
+                defaultValue="Idenflu UI"
+              />
+              <TextArea
+                size={size}
+                label={`${size.toUpperCase()} 여러 줄 입력`}
+                defaultValue="디자인 시스템"
+              />
+            </Box>
           ))}
         </Grid>
         <CodeBlock
           code={`{(["sm", "md", "lg"] as const).map((size) => (
-  <TextField key={size} size={size} label={\`\${size.toUpperCase()} 텍스트 입력\`} defaultValue="Idenflu UI" />
+  <Box key={size} display="grid" gap="var(--space-04)">
+    <TextField size={size} label={\`\${size.toUpperCase()} 텍스트 입력\`} defaultValue="Idenflu UI" />
+    <TextArea size={size} label={\`\${size.toUpperCase()} 여러 줄 입력\`} defaultValue="디자인 시스템" />
+  </Box>
 ))}`}
           language="tsx"
           copy
@@ -486,18 +530,6 @@ const [description, setDescription] = useState("");
       </Section>
       <TextFieldVariantDemo />
       <HiddenLabelDemos />
-      <Section
-        id="text-field-usage"
-        title="사용 기준"
-        description="자유롭게 입력하는 글에는 TextField와 TextArea를 사용합니다. 값의 형식이 정해져 있으면 전용 입력을 사용합니다."
-      >
-        <ul className="site-stack">
-          <li>TextField는 이름·주소·검색어처럼 한 줄로 입력하는 값에 사용합니다. type으로 search, email, password 같은 네이티브 입력 형식을 지정합니다.</li>
-          <li>TextArea는 설명·요청 사항처럼 여러 줄로 입력하는 글에 사용합니다. 길이 제한은 maxLength로 지정합니다.</li>
-          <li>수량·금액처럼 범위를 검증하거나 증감할 숫자는 NumberField를 사용합니다. 우편번호·코드처럼 계산하지 않는 숫자는 TextField에 inputMode를 지정해 입력합니다.</li>
-          <li>정해진 값 중에서 고르게 할 때는 Select 계열을, 날짜와 시간은 DatePicker, TimePicker, DateTimePicker를 사용합니다.</li>
-        </ul>
-      </Section>
       <APIReference />
     </>
   );

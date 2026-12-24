@@ -174,11 +174,10 @@ test('headings inside the examples stay out of the contents at every level', asy
     await expect(page.locator(`#${section}-title`)).toBeFocused();
   };
   const initial = await contents();
-  // The contents group React API before usage even when the table ends the page.
   expect(initial.map(item => item.id)).toEqual([
-    'heading-basic', 'heading-playground', 'text-basic', 'text-playground', 'caption-basic', 'caption-playground',
+    'heading-basic', 'typography-usage', 'heading-playground', 'text-basic', 'text-playground', 'caption-basic', 'caption-playground',
     'typography-sizes', 'typography-align', 'typography-content', 'typography-overflow', 'typography-semantics',
-    'typography-api', 'typography-usage',
+    'typography-api',
   ].map(id => `${id}-title`));
   await expect(title).not.toHaveAttribute('id');
   for (const level of ['h1', 'h3', 'h2']) {

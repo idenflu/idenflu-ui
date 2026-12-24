@@ -4,6 +4,7 @@
   flex: 1 1 0;
   align-items: center;
   gap: var(--space-01);
+  box-sizing: border-box;
   min-width: 0;
   height: calc(var(--_select-height) - 2px);
   padding: var(--space-01) calc(var(--space-unit) * 1.5);

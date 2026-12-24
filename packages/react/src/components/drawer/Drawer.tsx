@@ -14,10 +14,23 @@ export type DrawerSide = "right" | "left" | "top" | "bottom";
 
 export type DrawerSize = Size | "full";
 
-export type DrawerProps = Omit<DialogProps, "size"> & {
-  /** Physical edge from which the panel opens. */
+export type DrawerProps = Omit<DialogProps, "size" | "closeOnBackdrop"> & {
+  /**
+   * 모달 배경을 누르면 닫기를 요청합니다. 편집 중인 내용이 있다면 false로 두고
+   * 닫기 버튼을 제공합니다. false여도 Escape로 닫을 수 있습니다.
+   * @defaultValue true
+   */
+  closeOnBackdrop?: boolean;
+  /**
+   * 패널이 열리는 화면 가장자리입니다. 글 방향과 관계없이 물리적인 방향입니다.
+   * @defaultValue 'right'
+   */
   side?: DrawerSide;
-  /** Width for left/right, height for top/bottom. Numbers are pixels. */
+  /**
+   * 좌우 패널은 너비, 위아래 패널은 높이입니다. sm은 320px, md는 480px, lg는
+   * 640px이고 full은 화면 전체, 숫자는 픽셀입니다.
+   * @defaultValue 'md'
+   */
   size?: DrawerSize | number;
 };
 

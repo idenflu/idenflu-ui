@@ -5,7 +5,7 @@ test('Button API is reachable from the table of contents and shows public prop t
   await page.goto(base + 'components/buttons');
   if (isMobile) await page.locator('.docs-toc > summary').click();
   const contents = page.getByRole('navigation', {name:'이 페이지 목차'});
-  await expect(contents.getByRole('link')).toHaveText(['기본 사용법', '조합 편집기', '외형과 색상', '상태', '크기와 너비', '아이콘 조합', 'Button API']);
+  await expect(contents.getByRole('link')).toHaveText(['기본 사용법', '사용 기준', '조합 편집기', '외형과 색상', '상태', '켜고 끄는 버튼', '크기와 너비', '아이콘 조합', '링크 버튼', 'Button API', '스타일']);
   await contents.getByRole('link', {name:'Button API',exact:true}).click();
   await expect(page).toHaveURL(/components\/buttons\?section=button-api-title$/);
   const api = page.locator('#button-api');
@@ -13,7 +13,7 @@ test('Button API is reachable from the table of contents and shows public prop t
   const fullWidth = api.getByRole('row').filter({has:page.getByRole('rowheader', {name:'fullWidth',exact:true})});
   await expect(fullWidth.getByRole('cell').nth(0)).toContainText('boolean');
   await expect(fullWidth.getByRole('cell').nth(1)).toHaveText('false');
-  await expect(api.getByRole('rowheader', {name:'ref',exact:true})).toBeVisible();
+  await expect(api.getByRole('region', {name:'Button 속성',exact:true}).getByRole('rowheader', {name:'ref',exact:true})).toBeVisible();
 });
 
 test('Dialog API keeps the legacy example link and has its own contents link', {tag:'@mobile'}, async ({page,isMobile}) => {
@@ -40,7 +40,7 @@ test('shared contents preserve document and section through new tabs, reload and
   await expect(propsSection).toHaveAttribute('aria-labelledby', 'data-grid-props-title');
   await expect(propsSection.locator(':scope > .idenflu-ui-section-content')).toHaveCSS('display', 'grid');
   await expect(page.locator('.site-grid-reference-links')).toHaveCount(0);
-  await expect(page.locator('.docs-toc-group > span')).toHaveText(['예제','React API','사용 기준','코드']);
+  await expect(page.locator('.docs-toc-group > span')).toHaveText(['사용법','React API','동작과 스타일','코드']);
   await expect(props).toHaveAttribute('href', '#/components/data-grid?section=data-grid-props-title');
   const grid = page.locator('#data-grid-toolbar-demo').getByRole('group', {name:'상단 도구 모음 데이터그리드',exact:true});
   const density = grid.getByRole('button', {name:'촘촘한 행 간격',exact:true});
@@ -71,9 +71,9 @@ test('shared contents preserve document and section through new tabs, reload and
 test('direct section links and missing targets keep document navigation usable', async ({page}) => {
   await page.goto(base + 'components?section=button-usage-title');
   await expect(page).toHaveURL(/components\/buttons\?section=button-usage-title$/);
-  await expect(page.getByRole('heading', {level:1})).toHaveText('Buttons');
+  await expect(page.getByRole('heading', {level:1})).toHaveText('Button');
   await page.goto(base + 'components/data-grid?section=not-a-heading');
-  await expect(page.getByRole('heading', {level:1})).toHaveText('Data grid');
+  await expect(page.getByRole('heading', {level:1})).toHaveText('DataGrid');
   await expect(page.getByRole('heading', {level:1})).toBeFocused();
   await page.goto(base + 'no-such-document?section=data-grid-props-title');
   await expect(page).toHaveURL(/no-such-document\?section=data-grid-props-title$/);
@@ -87,7 +87,7 @@ test('Buttons links to the separate documents and old section links still reach 
   // Segmented and IconButton have their own documents, reached from the document navigation next to Buttons.
   if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
   const navigation = page.getByRole('navigation', {name:'문서 탐색', exact:true});
-  await expect(navigation.getByRole('treeitem', {name:'Buttons',exact:true})).toHaveAttribute('aria-current', 'page');
+  await expect(navigation.getByRole('treeitem', {name:'Button',exact:true})).toHaveAttribute('aria-current', 'page');
   await expect(navigation.getByRole('treeitem', {name:'Segmented',exact:true})).toHaveAttribute('href', '#/components/segmented');
   await expect(navigation.getByRole('treeitem', {name:'IconButton',exact:true})).toHaveAttribute('href', '#/components/icon-button');
   if (isMobile) {
@@ -163,7 +163,7 @@ test('wide contents follow reading position without changing the selected URL or
   await expect(heading).toBeFocused();
   await expect(page).toHaveURL(url);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await expect(active).toHaveText('Button API');
+  await expect(active).toHaveText('스타일');
   await colors.click();
   await expect(active).toHaveText('외형과 색상');
   await page.evaluate(() => window.scrollTo(0, 0));

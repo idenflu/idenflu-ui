@@ -6,16 +6,24 @@ import { overlayPosition, type BadgeAnchorOffset } from "./offset";
 export type { BadgeAnchorOffset };
 
 export interface BadgeAnchorProps {
+  /** 배지를 붙일 대상입니다. */
   children: React.ReactNode;
+  /**
+   * 대상 위에 표시할 Badge 요소입니다. null이면 대상만 표시합니다.
+   * @defaultValue undefined
+   */
   badge?: React.ReactElement<BadgeProps> | null;
-  /** Physical offsets in pixels. Each axis defaults to top or right at 0px. */
+  /**
+   * 대상 모서리에서 떨어진 물리적 거리(px)입니다. 생략한 축은 0px입니다.
+   * @defaultValue top 0 · right 0
+   */
   offset?: BadgeAnchorOffset;
 }
 
 /**
- * Places a Badge element over its children. Kept for existing code: new code
- * wraps the target in Badge itself (`<Badge count={3}>…</Badge>`,
- * `<Badge dot={hasUnread}>…</Badge>`), which takes the same offset.
+ * 대상 위에 Badge 요소를 놓습니다. 기존 코드를 위해 유지하며, 새 코드에서는 같은 offset을
+ * 받는 Badge로 대상을 직접 감쌉니다(`<Badge count={3}>…</Badge>`,
+ * `<Badge dot={hasUnread}>…</Badge>`).
  */
 export const BadgeAnchor = React.forwardRef<
   HTMLSpanElement,

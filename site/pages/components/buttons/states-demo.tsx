@@ -12,6 +12,7 @@ import { ButtonLoadingDemos } from "./loading-demo";
 
 const variants = [
   { value: "default", label: "Default", description: "채운 배경의 밝기가 바뀝니다." },
+  { value: "soft", label: "Soft", description: "옅은 배경이 단계적으로 진해집니다." },
   { value: "outline", label: "Outline", description: "테두리 안쪽에 옅은 배경이 나타납니다." },
   { value: "ghost", label: "Ghost", description: "테두리 없이 배경만 은은하게 나타납니다." },
 ] as const satisfies readonly {
@@ -85,7 +86,7 @@ export const ButtonStateDemos = () => {
         ))}
       </Grid>
       <CodeBlock aria-label="상태 코드"
-        code={`{(["default", "outline", "ghost"] as const).map((variant) => (
+        code={`{(["default", "soft", "outline", "ghost"] as const).map((variant) => (
   <Box key={variant} display="flex" flexWrap="wrap" alignItems="center" gap={12}>
     <Button variant={variant}>저장</Button>
     <Button variant={variant} disabled>저장</Button>

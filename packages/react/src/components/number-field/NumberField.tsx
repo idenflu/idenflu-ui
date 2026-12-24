@@ -3,10 +3,12 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { type BaseField } from "../../shared/field-types";
-import { fieldValidityMessage, hasFieldError } from "../../shared/field-error";
+import { hasFieldError } from "../../shared/field-error";
+import { dataAttributes, focusWithin } from "../../shared/forwarded-props";
 import { type Alignment } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useControlFormReset } from "../../shared/use-control-form-reset";
+import { useFieldError } from "../../shared/use-field-error";
 import { KeyboardArrowDownIcon, KeyboardArrowUpIcon } from "../../icons";
 import { useLocale } from "../locale/LocaleProvider";
 import { koreanMessages, type NumberFieldMessages } from "../locale/messages";
@@ -26,10 +28,14 @@ function parseNumber(
 ): Parsed {
   let raw = text.trim();
   if (!raw) return { empty: true };
-  if (grouping && raw.includes(",")) {
-    if (!/^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?$/.test(raw))
-      return { error: messages.thousandsSeparator };
-    raw = raw.replace(/,/g, "");
+  if (raw.includes(",")) {
+    // An edited digit leaves the commas of a grouped integer in the wrong places.
+    // Without grouping, only an exactly separated number is known to be one amount.
+    const separated = grouping
+      ? /^[+-]?,?\d+(?:,\d+)*,?(?:\.\d*)?$/
+      : /^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?$/;
+    if (separated.test(raw)) raw = raw.replace(/,/g, "");
+    else if (grouping) return { error: messages.thousandsSeparator };
   }
   const match = raw.match(/^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))$/);
   if (!match) return { error: messages.notNumber };
@@ -66,6 +72,14 @@ function formatNumber(
   return `${value < 0n ? "-" : ""}${integer}${fraction ? `.${fraction}` : ""}`;
 }
 
+/** The string onValueChange passes for a value, so "1000.10" and "1000.1" compare equal. */
+function publishedNumber(text: string | null) {
+  if (!text?.trim()) return null;
+  const places = text.split(".")[1]?.trim().length ?? 0;
+  const { value } = parseNumber(text, places, true);
+  return value == null ? text : formatNumber(value, places);
+}
+
 function formatNumberDraft(text: string, decimals: number, grouping: boolean) {
   if (!grouping) return text;
   const parsed = parseNumber(text, decimals, true);
@@ -81,21 +95,89 @@ function ariaNumber(value: bigint, decimals: number): number {
 }
 
 export interface NumberFieldProps extends BaseField {
+  /**
+   * 부모가 관리하는 값입니다. 정밀도를 잃지 않도록 쉼표와 단위가 없는 10진 문자열을
+   * 사용하며 빈 값은 null입니다. onValueChange에서 부모 상태를 갱신하세요.
+   * @defaultValue undefined
+   */
   value?: string | null;
+  /**
+   * 값을 필드가 관리할 때의 초깃값입니다. value가 undefined일 때만 사용하며 폼을
+   * 초기화하면 이 값으로 돌아갑니다.
+   * @defaultValue null
+   */
   defaultValue?: string | null;
+  /**
+   * Enter, 포커스 이탈, 증감으로 확정한 10진 문자열이나 null을 받습니다. 천 단위
+   * 쉼표는 포함하지 않습니다. 형식이나 범위가 잘못되었거나 확정된 값과 숫자가 같으면
+   * 호출하지 않습니다.
+   * @defaultValue undefined
+   */
   onValueChange?: (value: string | null) => void;
+  /**
+   * 허용하는 최솟값입니다. 쉼표 없는 10진 문자열로 decimals 안에서 지정합니다.
+   * 잘못된 값이거나 max보다 크면 RangeError가 발생합니다.
+   * @defaultValue undefined
+   */
   min?: string;
+  /**
+   * 허용하는 최댓값입니다. 쉼표 없는 10진 문자열로 decimals 안에서 지정합니다.
+   * 직접 입력한 초과값은 고치지 않고 오류로 표시합니다.
+   * @defaultValue undefined
+   */
   max?: string;
+  /**
+   * 증감 버튼과 방향키로 바꾸는 단위입니다. PageUp과 PageDown은 10배씩 바꿉니다.
+   * decimals 안에서 표현할 수 있는 양수가 아니면 RangeError가 발생합니다. 직접 입력한
+   * 값이 이 단위에 맞는지는 검사하지 않습니다.
+   * @defaultValue '1'
+   */
   step?: string;
+  /**
+   * 허용하는 소수 자릿수이며 0부터 6까지 사용합니다. 자릿수를 넘긴 값은 반올림하지
+   * 않고 오류로 표시합니다.
+   * @defaultValue 0
+   */
   decimals?: number;
+  /**
+   * 입력창의 값을 천 단위 쉼표로 표시합니다. FormData에는 쉼표가 있는 문자열이
+   * 들어가므로 계산과 요청에는 onValueChange의 값을 사용하세요.
+   * @defaultValue false
+   */
   grouping?: boolean;
+  /**
+   * 증감 버튼 앞에 표시하는 단위입니다. 입력의 설명으로 연결하며 폼 제출값에는
+   * 포함하지 않습니다.
+   * @defaultValue undefined
+   */
   unit?: string;
-  labelPosition?: "top" | "left";
+  /**
+   * 입력값의 정렬입니다. end는 자릿수를 비교하기 쉽게 끝에 맞춥니다.
+   * @defaultValue 'end'
+   */
   alignment?: Alignment;
+  /**
+   * 입력값 앞에 표시하는 장식입니다. 보조 기술은 읽지 않으므로 필요한 정보는
+   * label이나 helperText에도 적으세요.
+   * @defaultValue undefined
+   */
   prefix?: React.ReactNode;
+  /**
+   * 입력값 뒤, unit 앞에 표시하는 내용입니다. 입력의 설명으로 연결하며 폼 제출값에는
+   * 포함하지 않습니다.
+   * @defaultValue undefined
+   */
   suffix?: React.ReactNode;
+  /**
+   * 포커스를 처음 받을 때 전체 값을 선택합니다.
+   * @defaultValue false
+   */
   selectOnFocus?: boolean;
-  /** Field style. fill uses a filled background with a transparent border until hover or focus. Defaults to "default". */
+  /**
+   * 입력 영역의 스타일입니다. fill은 숫자, 단위, 증감 버튼을 채운 배경 하나로
+   * 표시하고 테두리는 마우스를 올리거나 포커스할 때 드러냅니다.
+   * @defaultValue 'default'
+   */
   variant?: "default" | "fill";
 }
 
@@ -125,6 +207,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       disabled,
       readOnly,
       required,
+      requiredMark,
       size: sizeProp,
       helperText,
       error: externalError,
@@ -147,6 +230,9 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       suffix,
       selectOnFocus = false,
       variant = "default",
+      onFocus,
+      onBlur,
+      ...props
     },
     ref
   ) {
@@ -162,6 +248,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     const maxParsed = parseNumber(max ?? "", places, false);
     const stepParsed = parseNumber(step, places, false);
     if (
+      [min, max, step].some((limit) => limit?.includes(",")) ||
       minParsed.error ||
       maxParsed.error ||
       stepParsed.error ||
@@ -176,12 +263,15 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     const [draft, setDraft] = React.useState(() =>
       formatNumberDraft(initial, places, grouping)
     );
-    const [internalError, setError] = React.useState("");
+    const inputRef = React.useRef<HTMLInputElement>(null);
+    const [internalError, setError, setErrorAfterPress] =
+      useFieldError(inputRef);
     const error = hasFieldError(externalError) ? externalError : internalError;
     const showError = hasFieldError(error);
     const invalid = showError || ariaInvalid === true || ariaInvalid === "true";
+    // The value last received or published. The draft may differ until it is confirmed.
+    const committed = React.useRef(value === undefined ? defaultValue : value);
     const composing = React.useRef(false);
-    const inputRef = React.useRef<HTMLInputElement>(null);
     React.useImperativeHandle(ref, () => inputRef.current!);
     const focusPointer = React.useRef<{
       x: number;
@@ -189,7 +279,8 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       dragged: boolean;
     } | null>(null);
     const previousFormat = React.useRef({ value, places, grouping });
-    React.useEffect(() => {
+    // Syncing before paint keeps the previous value from showing after an edit is confirmed.
+    useClientLayoutEffect(() => {
       const previous = previousFormat.current;
       if (value !== undefined && value !== previous.value) {
         setDraft(formatNumberDraft(value ?? "", places, grouping));
@@ -213,10 +304,13 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
         setError("");
       }
       previousFormat.current = { value, places, grouping };
+      if (value !== undefined) committed.current = value;
     }, [value, places, grouping]);
     useControlFormReset(inputRef, () => {
-      if (value === undefined)
+      if (value === undefined) {
         setDraft(formatNumberDraft(defaultValue ?? "", places, grouping));
+        committed.current = defaultValue;
+      }
       setError("");
     });
     const parsed = parseNumber(draft, places, grouping, text);
@@ -234,19 +328,23 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       required && number.empty
         ? text.required
         : number.error || boundsError(number);
-    const externalValidity = fieldValidityMessage(externalError);
     React.useEffect(() => {
       inputRef.current?.setCustomValidity(
-        externalValidity ||
-          validate(parseNumber(draft, places, grouping, text)) ||
-          ""
+        validate(parseNumber(draft, places, grouping, text)) || ""
       );
-    }, [draft, places, grouping, min, max, required, externalValidity, text]);
-    const commit = () => {
+    }, [draft, places, grouping, min, max, required, text]);
+    // A controlled value that rejects an edit stays different, so the edit is published again.
+    const publish = (next: string | null) => {
+      const current = value === undefined ? committed.current : value;
+      if (next === publishedNumber(current)) return;
+      committed.current = next;
+      onValueChange?.(next);
+    };
+    const commit = (showError = setError) => {
       if (composing.current || disabled || readOnly) return;
       const result = parseNumber(draft, places, grouping, text);
       const message = validate(result) || "";
-      setError(message);
+      showError(message);
       if (message) return;
       const next =
         result.value == null ? null : formatNumber(result.value, places);
@@ -257,7 +355,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
           ? ""
           : formatNumber(result.value, places, grouping, result.digits)
       );
-      onValueChange?.(next);
+      publish(next);
     };
     const adjust = (direction: number, multiplier = 1) => {
       if (disabled || readOnly || composing.current) return;
@@ -279,7 +377,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
           : formatNumber(next, places, grouping, result.digits)
       );
       setError("");
-      onValueChange?.(formatNumber(next, places));
+      publish(formatNumber(next, places));
     };
     // A focused step button that reaches a bound disables itself, which would drop
     // keyboard focus to the body. The input takes focus back so arrow keys keep
@@ -324,6 +422,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
         .join(" ") || undefined;
     return (
       <div
+        {...focusWithin({ onFocus, onBlur })}
         className={rootClasses({
           labelPosition: effectiveLabelPosition,
           hideLabel,
@@ -340,7 +439,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
           }`}
         >
           {label}
-          {required && !hideLabel && <RequiredMark />}
+          {required && !hideLabel && <RequiredMark mark={requiredMark} />}
         </label>
         <div className="idsField-body">
           <div className="idsControl idsField-group" data-size={size}>
@@ -356,6 +455,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
               </span>
             )}
             <input
+              {...dataAttributes(props)}
               ref={inputRef}
               id={inputId}
               name={name}
@@ -398,11 +498,11 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
               }
               onChange={(event) => {
                 setDraft(event.target.value);
-                if (internalError) setError("");
+                setError("");
               }}
               onBlur={() => {
                 focusPointer.current = null;
-                commit();
+                commit(setErrorAfterPress);
               }}
               onFocus={(event) => {
                 if (selectOnFocus && !disabled) event.currentTarget.select();

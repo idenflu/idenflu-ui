@@ -1,4 +1,13 @@
-import { Box, Button, ButtonGroup, CodeBlock, Icon } from "@idenflu/idf-ui-react";
+import {
+  Box,
+  Button,
+  ButtonGroup,
+  CodeBlock,
+  DropdownMenu,
+  DropdownMenuItem,
+  Icon,
+  IconButton,
+} from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference, KeyboardReference } from "./api-reference";
 
@@ -9,40 +18,37 @@ export const ButtonGroupDemos = () => {
     <>
       <Section
         title="색상과 상태"
-        description="각 버튼의 color는 텍스트와 아이콘에 함께 적용됩니다. 테두리와 구분선, hover·pressed·focus 스타일은 그룹에서 공통으로 사용합니다."
+        description="각 버튼의 color는 텍스트와 아이콘에 함께 적용됩니다. 테두리와 구분선, hover·pressed·focus 스타일은 그룹에서 공통으로 사용합니다. 버튼마다 variant가 달라도 배경과 테두리는 같게 표시합니다."
       >
         <p>
           <a className="foundation-token-link" href="#/foundations/states?section=states-compare">상태 비교</a>에서
           ButtonGroup과 테마를 선택하면 두 테마의 눌림 상태를 함께 볼 수 있습니다.
           화면 조정에서 색상별 대비를 확인하세요.
         </p>
-        {/* At large text sizes a group wider than the column scrolls here; the page and the labels keep their width. */}
-        <Box overflowX="auto">
-          <ButtonGroup aria-label="파일 작업">
-            <Button onClick={() => console.log("복사를 선택했습니다.")}>
-              <Icon name="copy" />
-              복사
-            </Button>
-            <Button
-              color="secondary"
-              onClick={() => console.log("내보내기를 선택했습니다.")}
-            >
-              <Icon name="download" />
-              내보내기
-            </Button>
-            <Button
-              color="danger"
-              onClick={() => console.log("삭제를 선택했습니다.")}
-            >
-              <Icon name="trash" />
-              삭제
-            </Button>
-            <Button color="danger" disabled>
-              <Icon name="undo" />
-              복원
-            </Button>
-          </ButtonGroup>
-        </Box>
+        <ButtonGroup aria-label="파일 작업">
+          <Button onClick={() => console.log("복사를 선택했습니다.")}>
+            <Icon name="copy" />
+            복사
+          </Button>
+          <Button
+            color="secondary"
+            onClick={() => console.log("내보내기를 선택했습니다.")}
+          >
+            <Icon name="download" />
+            내보내기
+          </Button>
+          <Button
+            color="danger"
+            onClick={() => console.log("삭제를 선택했습니다.")}
+          >
+            <Icon name="trash" />
+            삭제
+          </Button>
+          <Button color="danger" disabled>
+            <Icon name="undo" />
+            복원
+          </Button>
+        </ButtonGroup>
         <CodeBlock aria-label="색상과 상태 코드"
           code={`import { Button, ButtonGroup, Icon } from '@idenflu/idf-ui-react';
 
@@ -56,6 +62,30 @@ export const ButtonGroupDemos = () => {
           copy
           maxHeight={480}
         />
+      </Section>
+      <Section
+        id="button-group-usage-guide"
+        numbered={false}
+        title="사용 기준"
+        description="같은 대상에 대한 관련 동작 버튼을 한 줄로 묶을 때 ButtonGroup을 사용합니다."
+      >
+        <ul>
+          <li>
+            각 버튼은 서로 다른 동작을 실행합니다. 하나의 값을 고르는 선택
+            그룹은 Segmented를 사용합니다.
+          </li>
+          <li>
+            동작이 많거나 자주 쓰지 않는 동작은 DropdownMenu로 옮깁니다.
+          </li>
+          <li>
+            한 줄에 들어가지 않으면 버튼 단위로 다음 줄에 배치하고, 버튼 하나가
+            그룹보다 길 때만 단어 사이에서 줄을 바꿉니다.
+          </li>
+          <li>
+            그룹의 용도는 aria-label이나 aria-labelledby로 지정합니다. 아이콘만
+            있는 동작에는 IconButton을 사용하고 label로 이름을 지정합니다.
+          </li>
+        </ul>
       </Section>
       <Section
         title="크기"
@@ -123,24 +153,23 @@ export const ButtonGroupDemos = () => {
             복사
           </Button>
           <Button color="secondary" loading>
+            <Icon name="download" />
             내보내기
           </Button>
-          <Button
-            color="secondary"
-            iconOnly
-            aria-label="복원"
+          <IconButton
+            label="복원"
             onClick={() => console.log("복원을 선택했습니다.")}
           >
             <Icon name="undo" />
-          </Button>
+          </IconButton>
         </ButtonGroup>
         <CodeBlock aria-label="로딩과 아이콘 전용 코드"
-          code={`import { Button, ButtonGroup, Icon } from '@idenflu/idf-ui-react';
+          code={`import { Button, ButtonGroup, Icon, IconButton } from '@idenflu/idf-ui-react';
 
 <ButtonGroup aria-label="로딩과 아이콘 전용 버튼 비교" size="md">
   <Button><Icon name="copy" />복사</Button>
-  <Button color="secondary" loading>내보내기</Button>
-  <Button color="secondary" iconOnly aria-label="복원"><Icon name="undo" /></Button>
+  <Button color="secondary" loading><Icon name="download" />내보내기</Button>
+  <IconButton label="복원"><Icon name="undo" /></IconButton>
 </ButtonGroup>`}
           language="tsx"
           copy
@@ -148,24 +177,56 @@ export const ButtonGroupDemos = () => {
         />
       </Section>
       <Section
-        id="button-group-usage-guide"
+        id="button-group-tooltip-menu"
         numbered={false}
-        title="사용 기준"
-        description="같은 대상에 대한 관련 동작 버튼을 한 줄로 묶을 때 ButtonGroup을 사용합니다."
+        title="툴팁과 메뉴"
+        description="툴팁이 있는 IconButton과 DropdownMenu의 트리거도 같은 높이와 구분선으로 묶습니다. 열린 메뉴의 항목에는 그룹 스타일을 적용하지 않습니다."
       >
-        <ul>
-          <li>
-            각 버튼은 서로 다른 동작을 실행합니다. 하나의 값을 고르는 선택
-            그룹은 Segmented를 사용합니다.
-          </li>
-          <li>
-            동작이 많거나 자주 쓰지 않는 동작은 DropdownMenu로 옮깁니다.
-          </li>
-          <li>
-            그룹의 용도는 aria-label이나 aria-labelledby로 지정합니다. 아이콘만
-            있는 버튼에는 aria-label을 지정합니다.
-          </li>
-        </ul>
+        <ButtonGroup aria-label="문서 도구">
+          <IconButton
+            label="복사"
+            tooltip
+            onClick={() => console.log("복사를 선택했습니다.")}
+          >
+            <Icon name="copy" />
+          </IconButton>
+          <IconButton
+            label="내려받기"
+            tooltip
+            onClick={() => console.log("내려받기를 선택했습니다.")}
+          >
+            <Icon name="download" />
+          </IconButton>
+          <DropdownMenu
+            label="다른 작업"
+            trigger={<Button color="secondary">더보기</Button>}
+            onSelect={(value) => console.log(value)}
+          >
+            <DropdownMenuItem value="rename">이름 바꾸기</DropdownMenuItem>
+            <DropdownMenuItem value="delete" color="danger">
+              삭제
+            </DropdownMenuItem>
+          </DropdownMenu>
+        </ButtonGroup>
+        <CodeBlock aria-label="툴팁과 메뉴 코드"
+          code={`import { Button, ButtonGroup, DropdownMenu, DropdownMenuItem, Icon, IconButton } from '@idenflu/idf-ui-react';
+
+<ButtonGroup aria-label="문서 도구">
+  <IconButton label="복사" tooltip><Icon name="copy" /></IconButton>
+  <IconButton label="내려받기" tooltip><Icon name="download" /></IconButton>
+  <DropdownMenu
+    label="다른 작업"
+    trigger={<Button color="secondary">더보기</Button>}
+    onSelect={value => console.log(value)}
+  >
+    <DropdownMenuItem value="rename">이름 바꾸기</DropdownMenuItem>
+    <DropdownMenuItem value="delete" color="danger">삭제</DropdownMenuItem>
+  </DropdownMenu>
+</ButtonGroup>`}
+          language="tsx"
+          copy
+          maxHeight={480}
+        />
       </Section>
       <APIReference />
       <KeyboardReference />

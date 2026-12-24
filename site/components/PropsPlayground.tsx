@@ -1,7 +1,10 @@
 import * as React from "react";
-import { Button, CodeBlock, Segmented, Select, Switch } from "@idenflu/idf-ui-react";
+import { Button, CodeBlock, CodeBlockHighlightContext, Segmented, Select, Switch } from "@idenflu/idf-ui-react";
 import { documentHref, parseDocumentHash } from "../document-routes";
 import { PreviewWidth } from "./PreviewWidth";
+import type { PlaygroundProblem } from "./playground-code";
+
+type CodeTools = typeof import("./playground-code");
 
 export type PlaygroundValues = Readonly<Record<string, string | boolean>>;
 
@@ -96,6 +99,10 @@ function addressFor(section: string, url: string) {
  * the preview's own state. 링크 복사 shares the values as an address of the Section around the
  * editor, so give each editor its own Section whose id ends in -playground. The editor itself is documentation only: code() returns a
  * standalone module that does not include it.
+ *
+ * With editable, 코드 직접 수정 opens that code in an editor and the preview runs what the
+ * reader writes. The controls are locked meanwhile, because written code cannot be read back
+ * into values. 되돌리기 drops it. A shared link never carries it.
  */
 export function PropsPlayground<V extends PlaygroundValues>({
   label,
@@ -103,6 +110,7 @@ export function PropsPlayground<V extends PlaygroundValues>({
   controls,
   defaults,
   code,
+  editable = false,
   children,
 }: {
   /** Component name, such as Button. Names the editor, its preview and its code. */
@@ -114,6 +122,8 @@ export function PropsPlayground<V extends PlaygroundValues>({
   defaults: V;
   /** Copy-ready TSX for the values, with its imports, state and events. */
   code: (values: V) => string;
+  /** Lets readers rewrite the code. The code must then run on its own, with only public imports. */
+  editable?: boolean;
   /** The live example for the values. It is mounted again when the values are reset. */
   children: (values: V) => React.ReactNode;
 }) {
@@ -124,6 +134,12 @@ export function PropsPlayground<V extends PlaygroundValues>({
   const id = React.useId();
   const [linkMessage, setLinkMessage] = React.useState("");
   const linkRequest = React.useRef(0);
+  const [editing, setEditing] = React.useState<{ tools: CodeTools; code: string } | null>(null);
+  const [problem, setProblem] = React.useState<PlaygroundProblem | null>(null);
+  const [toolMessage, setToolMessage] = React.useState("");
+  const [loadingTools, setLoadingTools] = React.useState(false);
+  const editButton = React.useRef<HTMLButtonElement>(null);
+  const palette = React.useContext(CodeBlockHighlightContext);
   const latest = React.useRef({ controls, defaults });
   latest.current = { controls, defaults };
 
@@ -135,6 +151,7 @@ export function PropsPlayground<V extends PlaygroundValues>({
       const { controls, defaults } = latest.current;
       setValues(settings ? readPlaygroundSettings(settings, controls, defaults) : defaults);
       setGeneration((value) => value + 1);
+      setEditing(null);
     };
     const settings = addressFor(section, location.href)?.settings;
     if (settings) open(settings);
@@ -174,6 +191,34 @@ export function PropsPlayground<V extends PlaygroundValues>({
     if (request === linkRequest.current) setLinkMessage(message);
   };
 
+  const edit = async () => {
+    setToolMessage("");
+    setLoadingTools(true);
+    try {
+      const tools = await import("./playground-code");
+      setProblem(null);
+      setEditing({ tools, code: code(values) });
+    } catch {
+      setToolMessage("편집기를 불러오지 못했습니다. 다시 시도해주세요.");
+    }
+    setLoadingTools(false);
+  };
+  const discard = () => {
+    setEditing(null);
+    setToolMessage("");
+    setGeneration((value) => value + 1);
+    // The editor and its buttons are gone, so focus returns to where editing began.
+    requestAnimationFrame(() => editButton.current?.focus());
+  };
+  const copyCode = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setToolMessage("코드를 복사했습니다.");
+    } catch {
+      setToolMessage("코드를 복사하지 못했습니다.");
+    }
+  };
+
   const update = (name: keyof V & string, value: string | boolean) =>
     setValues((current) => changePlaygroundValue(current, name, value, controls, defaults));
   const reset = () => {
@@ -195,7 +240,9 @@ export function PropsPlayground<V extends PlaygroundValues>({
           className="site-playground-canvas"
           areaClassName="site-playground-preview"
         >
-          <React.Fragment key={generation}>{children(values)}</React.Fragment>
+          {editing
+            ? <editing.tools.PlaygroundCodePreview code={editing.code} onProblem={setProblem} />
+            : <React.Fragment key={generation}>{children(values)}</React.Fragment>}
         </PreviewWidth>
         <div className="site-playground-controls" role="group" aria-label={`${label} 속성`}>
           {shown.map((control) => {
@@ -219,6 +266,7 @@ export function PropsPlayground<V extends PlaygroundValues>({
                     classNames={{ label: nameClass }}
                     label={name}
                     checked={value === true}
+                    disabled={!!editing}
                     aria-describedby={describedBy}
                     onChange={(event) => update(control.name, event.currentTarget.checked)}
                   />
@@ -240,6 +288,7 @@ export function PropsPlayground<V extends PlaygroundValues>({
                     hideLabel
                     value={String(value)}
                     options={options}
+                    disabled={!!editing}
                     aria-describedby={describedBy}
                     onValueChange={(next) => update(control.name, next)}
                   />
@@ -254,6 +303,7 @@ export function PropsPlayground<V extends PlaygroundValues>({
                     size="sm"
                     value={String(value)}
                     options={options}
+                    disabled={!!editing}
                     onValueChange={(next) => update(control.name, next)}
                   />
                 )}
@@ -261,20 +311,66 @@ export function PropsPlayground<V extends PlaygroundValues>({
             );
           })}
           <div className="site-playground-reset">
-            <Button variant="outline" color="secondary" size="sm" onClick={reset}>
+            <Button variant="outline" color="secondary" size="sm" disabled={!!editing} onClick={reset}>
               기본값으로 되돌리기
             </Button>
-            <Button variant="outline" color="secondary" size="sm" onClick={copyLink}>
+            <Button variant="outline" color="secondary" size="sm" disabled={!!editing} onClick={copyLink}>
               링크 복사
             </Button>
             <span className="site-caption" role="status">
-              {changed ? `기본값과 다른 속성 ${changed}개` : "기본값입니다."}
+              {editing ? "코드를 고치는 동안에는 속성을 바꿀 수 없습니다. 되돌리면 이 속성으로 돌아갑니다." : changed ? `기본값과 다른 속성 ${changed}개` : "기본값입니다."}
             </span>
             <span className="site-caption" role="status">{linkMessage}</span>
           </div>
         </div>
       </div>
-      <CodeBlock code={code(values)} language="tsx" copy maxHeight={480} aria-label={`${label} 조합 코드`} />
+      {editing ? (
+        <div className="site-playground-editor">
+          {/* The frame and the header look like the CodeBlock they replace. */}
+          <div className={`idsCodeBlock-root${palette ? ` idsCodeBlock-${palette}` : ""}`} role="group" aria-label={`${label} 코드 직접 수정`}>
+            <div className="idsCodeBlock-header site-playground-editor-header">
+              <span className="idsCodeBlock-language">
+                tsx
+                <span role="status">{toolMessage}</span>
+              </span>
+              <span className="site-playground-editor-actions">
+                <Button variant="ghost" color="secondary" size="sm" onClick={() => copyCode(editing.code)}>코드 복사</Button>
+                <Button variant="outline" color="secondary" size="sm" onClick={discard}>되돌리기</Button>
+              </span>
+            </div>
+            <editing.tools.PlaygroundCodeEditor
+              label={`${label} 코드 편집기`}
+              describedBy={`${id}-editor-help`}
+              initialCode={editing.code}
+              onChange={(next) => {
+                setToolMessage("");
+                setEditing((current) => current && { ...current, code: next });
+              }}
+            />
+          </div>
+          <div className="site-playground-problem" role="status">
+            {problem && <>
+              <strong>{problem.text}</strong>
+              {problem.stale && <span>마지막으로 정상 실행한 화면을 표시하고 있습니다.</span>}
+            </>}
+          </div>
+          <p id={`${id}-editor-help`} className="site-caption">
+            Tab을 누르면 편집기에서 나갑니다. 줄 들여쓰기는 Ctrl+]와 Ctrl+[(Mac은 ⌘]와 ⌘[)를 사용합니다. 고친 코드는 이 화면에서만 실행하며 저장하거나 공유 링크에 담지 않습니다.
+          </p>
+        </div>
+      ) : (
+        <div className="site-playground-source">
+          {editable && (
+            <div className="site-playground-edit">
+              <Button ref={editButton} variant="outline" color="secondary" size="sm" loading={loadingTools} onClick={edit}>
+                코드 직접 수정
+              </Button>
+              <span className="site-caption" role="status">{toolMessage}</span>
+            </div>
+          )}
+          <CodeBlock code={code(values)} language="tsx" copy maxHeight={480} aria-label={`${label} 조합 코드`} />
+        </div>
+      )}
     </div>
   );
 }

@@ -36,6 +36,7 @@
   color: var(--_chip-text);
   font-size: var(--_chip-font-size);
   line-height: min(1.25em, calc(var(--_chip-min-height) - 2px));
+  word-break: keep-all;
   overflow-wrap: anywhere;
 
   & .idsIcon {

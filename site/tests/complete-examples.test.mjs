@@ -1,11 +1,11 @@
 import {test,after} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,writeFile,rm} from 'node:fs/promises';
+import {mkdtemp,readFile,writeFile,rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {pathToFileURL} from 'node:url';
-import {requirePackage,packageRoot,publicAliases} from '../scripts/runtime.mjs';
-import {createCompleteExamples,completeExampleEntries} from '../scripts/complete-examples.mjs';
+import {requirePackage,packageRoot,publicAliases,siteRoot} from '../scripts/runtime.mjs';
+import {createCompleteExamples,completeExampleEntries,exampleStyles} from '../scripts/complete-examples.mjs';
 import {checkCompleteExamples,checkExampleClasses,exampleClassNames} from '../scripts/check-complete-examples.mjs';
 import {collectInlineExamples} from '../scripts/inline-examples.mjs';
 
@@ -57,6 +57,19 @@ test('every class a complete example renders is styled by styles.css or the exam
   assert.throws(()=>checkExampleClasses({'components/demo':'export const Demo=()=><div className={`site-only ${"x"}`} />;'}),/components\/demo: site-only/);
 });
 
+test('copied section titles keep the size and weight of the documents at both widths',async()=>{
+  // The first rule is the default and the second one sits in the narrow media query.
+  const titles=css=>{
+    const text=css.replace(/\/\*[\s\S]*?\*\//g,'');
+    const block=text.slice(text.indexOf('.idenflu-ui-section-title'),text.indexOf('.idenflu-ui-section-description'));
+    assert.match(block,/@media \(max-width:\s*600px\)/);
+    return block.split('@media').map(part=>Object.fromEntries([...part.matchAll(/(font-size|line-height|font-weight|letter-spacing):\s*([^;]+);/g)].map(match=>[match[1],match[2]])));
+  };
+  const documented=titles(await readFile(join(siteRoot,'components/section.css'),'utf8'));
+  assert.equal(documented.length,2);
+  assert.deepEqual(titles(exampleStyles),documented);
+});
+
 test('all complete examples typecheck against public package declarations and have no private imports',()=>{
   assert.equal(checkCompleteExamples(examples),29);
   for(const [route,code] of Object.entries(examples)) {
@@ -83,8 +96,8 @@ test('inline copy examples in docs site pages typecheck against public package d
   assert.match(codeBlock[1],/code=\{"\{\\"targets\\"/);
   // An unknown prop such as the former Avatar variant fails the check.
   const avatar=entries.find(([source])=>source.startsWith('pages/components/avatar/'))[1];
-  assert.match(avatar,/<Avatar size="md" shape="circle"/);
-  assert.throws(()=>checkCompleteExamples({'avatar-variant':avatar.replace('shape="circle"','variant="circle"')}),/variant/);
+  assert.match(avatar,/<Avatar size="md" role="img"/);
+  assert.throws(()=>checkCompleteExamples({'avatar-variant':avatar.replace('size="md"','variant="circle"')}),/variant/);
 });
 
 test('inline example collection fails on substitutions it cannot resolve',async()=>{
@@ -96,7 +109,7 @@ test('inline example collection fails on substitutions it cannot resolve',async(
   }finally{await rm(folder,{recursive:true,force:true});}
 });
 
-test('copied Avatar example renders the circle shape',async()=>{
+test('copied Avatar example renders the default circle shape',async()=>{
   const [source,code]=Object.entries(inlineExamples).find(([key])=>key.startsWith('pages/components/avatar/'));
   const f=await mount(source,(await compile(source,code)).AvatarExample);try {
     const avatar=f.container.querySelector('[role="img"][aria-label="김민수"]');

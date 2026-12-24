@@ -1,7 +1,6 @@
 import * as React from 'react';
-import { Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@idenflu/idf-ui-react';
+import { ButtonLink, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@idenflu/idf-ui-react';
 import { Section } from '../../../components/Section';
-import { ButtonLink } from '../../../components/ButtonLink';
 
 export function LayoutComparison() {
   return <Section id="layout-comparison" numbered={false} title="레이아웃 선택 기준" description="다섯 샘플은 같은 프로젝트 목록과 데이터를 씁니다. 메뉴의 수, 자주 오가는 범위와 표에 필요한 폭을 기준으로 고르세요.">

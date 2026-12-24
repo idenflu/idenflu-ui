@@ -80,7 +80,7 @@ export function ToolbarControls() {
 const related = [
   { href: "#/foundations/spacing", title: "Spacing", text: "좌우 패딩이 읽는 간격 단계" },
   { href: "#/foundations/icons", title: "Icons", text: "아이콘 목록과 크기 규칙" },
-  { href: "#/components/buttons?section=button-api-title", title: "Button API", text: "size와 Button 스타일 토큰" },
+  { href: "#/components/buttons?section=button-api-title", title: "Button API", text: "size와 높이" },
   { href: "#/foundations/tokens?section=token-web-react-control-base-height", title: "Design Tokens", text: "--control-base-height의 토큰 상세" },
 ] as const;
 

@@ -30,7 +30,7 @@ const fixture = `
     return h('main', null,
       h('h1', null, '패키지 접근성 표본'),
       section('동작',
-        h(C.Button, null, '저장'), h(C.Button, {variant:'outline'}, '취소'), h(C.Button, {variant:'ghost', color:'danger'}, '삭제'),
+        h(C.Button, null, '저장'), h(C.Button, {variant:'outline'}, '취소'), h(C.Button, {variant:'soft'}, '새 프로젝트'), h(C.Button, {variant:'ghost', color:'danger'}, '삭제'),
         h(C.Button, {disabled:true}, '비활성'), h(C.Button, {loading:true}, '저장 중'),
         h(C.IconButton, {label:'추가'}, h(C.Icon, {name:'plus'})),
         h(C.ButtonGroup, {'aria-label':'파일 작업'}, h(C.Button, {variant:'outline'}, '열기'), h(C.Button, {variant:'outline'}, '내보내기')),
@@ -129,6 +129,8 @@ test('representative package components have no axe violations outside reviewed 
   await page.keyboard.press('Escape');
   await page.getByRole('button', {name:'삭제 확인 열기'}).click();
   await expect(page.getByRole('dialog', {name:'프로젝트 삭제'})).toBeVisible();
+  // Contrast is measured after the dialog has faded in.
+  await page.getByRole('dialog').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)));
   await audit('대화상자 열림');
   await page.keyboard.press('Escape');
 

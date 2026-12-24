@@ -10,13 +10,14 @@ import {
   pageFolders,
   siteLinks,
 } from '../scripts/check-site-links.mjs';
+import { checkDocumentIndex, checkRepositoryDocumentIndex } from '../scripts/check-docs-index.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const routes = JSON.parse(await readFile(new URL('../site/routes.json', import.meta.url), 'utf8'));
 const reference = await readFile(new URL('../docs/reference/react-components.md', import.meta.url), 'utf8');
 
 test('repository documents link only to registered docs routes and explicit sections', async () => {
-  assert.ok(await checkRepositorySiteLinks(root) > routes.filter(item => item.group === 'Components').length);
+  assert.ok(await checkRepositorySiteLinks(root) > routes.filter(item => item.group.startsWith('Components / ')).length);
 });
 
 test('site links keep the route and the section query', () => {
@@ -46,6 +47,13 @@ test('unknown routes and sections fail with the document name', () => {
 
 test('the component reference links every component document', () => {
   assert.doesNotThrow(() => checkComponentIndex(reference, routes));
-  const next = [...routes, { route: 'components/example', title: 'Example', group: 'Components', description: '예시', searchTerms: '' }];
+  const next = [...routes, { route: 'components/example', title: 'Example', group: 'Components / 입력', description: '예시', searchTerms: '' }];
   assert.throws(() => checkComponentIndex(reference, next), /components\/example/);
+});
+
+test('the documentation index lists every Markdown file under docs', async () => {
+  await checkRepositoryDocumentIndex(root);
+  const index = '[가이드](guides/a.md) · [절](qa/b.md#절) · [외부](https://example.com/docs/c.md) · [루트](../CHANGELOG.md)';
+  checkDocumentIndex(index, ['README.md', 'guides/a.md', 'qa/b.md']);
+  assert.throws(() => checkDocumentIndex(index, ['guides/a.md', 'qa/c.md', 'migrations/grid.md']), /문서 목록에 없는 문서입니다: qa\/c\.md, migrations\/grid\.md/);
 });

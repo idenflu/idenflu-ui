@@ -48,6 +48,21 @@ export function ListDemos() {
         <ExampleSource id="doc-components-list-section-6" code={usage} />
       </Section>
       <Section
+        id="list-usage"
+        numbered={false}
+        title="사용 기준"
+        description="List는 읽기 위주의 짧은 항목 목록, SelectableList는 항목 하나를 고르는 버튼 목록입니다."
+      >
+        <ul className="site-stack">
+          <li>항목을 눌러 현재 선택을 바꿀 때는 SelectableList를 사용하고, 현재 항목에 aria-current를 지정합니다. 여러 항목을 켜고 끌 때는 항목마다 aria-pressed를 지정합니다. 선택 상태는 호출부에서 관리합니다.</li>
+          <li>여러 열의 값을 비교하거나 정렬해야 하면 Table이나 DataGrid를 사용합니다.</li>
+          <li>항목에 하위 항목이 있는 계층 구조는 Tree를 사용합니다.</li>
+          <li>항목 끝에 상태를 표시할 때는 Chip을 항목의 바로 아래에 둡니다. 짧은 문구는 좁은 폭에서도 한 줄을 유지하고, 긴 문구는 항목 너비의 절반까지 넓어진 뒤 줄을 바꿉니다.</li>
+          <li>항목이 많아질 수 있으면 maxHeight나 fillHeight로 목록 안에서 스크롤합니다.</li>
+          <li>목록에서 고른 항목의 상세를 옆에 표시하는 화면은 <a className="foundation-token-link" href="#/patterns/master-detail">목록과 상세 분할</a>에서 확인합니다.</li>
+        </ul>
+      </Section>
+      <Section
         title="선택 목록"
         description="항목을 선택하면 현재 선택을 표시합니다. 사용할 수 없는 항목은 비활성으로 구분합니다."
       >
@@ -135,18 +150,6 @@ export function ListDemos() {
           </p>
         </div>
         <CodeBlock code={fillHeightCode} language="tsx" copy aria-label="남은 높이 채우기 코드" />
-      </Section>
-      <Section
-        id="list-usage"
-        title="사용 기준"
-        description="List는 읽기 위주의 짧은 항목 목록, SelectableList는 항목 하나를 고르는 버튼 목록입니다."
-      >
-        <ul className="site-stack">
-          <li>항목을 눌러 현재 선택을 바꿀 때는 SelectableList를 사용하고, 현재 항목에 aria-current를 지정합니다. 선택 상태는 호출부에서 관리합니다.</li>
-          <li>여러 열의 값을 비교하거나 정렬해야 하면 Table이나 DataGrid를 사용합니다.</li>
-          <li>항목에 하위 항목이 있는 계층 구조는 Tree를 사용합니다.</li>
-          <li>항목이 많아질 수 있으면 maxHeight나 fillHeight로 목록 안에서 스크롤합니다.</li>
-        </ul>
       </Section>
       <APIReference />
       <KeyboardReference />

@@ -121,6 +121,13 @@ test('Tooltip closes after pointer and keyboard activation while the trigger kee
   await page.goto('/index.html#/components/tooltip');
   const button = page.getByRole('button',{name:'프로젝트 이름',exact:true});
   const tooltip = button.locator('..').getByRole('tooltip',{includeHidden:true});
+  // Only focus that arrives from the keyboard shows the tooltip.
+  const focusByKeyboard = async () => {
+    await page.keyboard.press('Tab');
+    await expect(button).not.toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(button).toBeFocused();
+  };
   if (!isMobile) {
     await button.hover();
     await expect(tooltip).toBeVisible();
@@ -135,14 +142,12 @@ test('Tooltip closes after pointer and keyboard activation while the trigger kee
     await button.hover();
     await expect(tooltip).toBeVisible();
   }
-  await button.blur();
-  await button.focus();
+  await focusByKeyboard();
   await expect(tooltip).toBeVisible();
   await button.press('Enter');
   await expect(button).toBeFocused();
   await expect(tooltip).toBeHidden();
-  await button.blur();
-  await button.focus();
+  await focusByKeyboard();
   await expect(tooltip).toBeVisible();
   await button.press('Space');
   await expect(button).toBeFocused();

@@ -75,12 +75,12 @@ test('Interaction states links to the related button, field, color and token doc
   await page.goto(route);
   const related=page.getByRole('region',{name:'관련 기준',exact:true});
   for(const [name,href] of [
-    ['Buttons 상태','#/components/buttons?section=button-states-title'],
-    ['Text fields API','#/components/text-fields?section=text-fields-api-title'],
+    ['Button 상태','#/components/buttons?section=button-states-title'],
+    ['TextField API','#/components/text-fields?section=text-fields-api-title'],
     ['Colors','#/foundations/colors'],
     ['Design Tokens','#/foundations/tokens?section=token-web-react-focus'],
     ['Customization','#/customization?section=customization-app-title'],
   ]) await expect(related.getByRole('link',{name,exact:true})).toHaveAttribute('href',href);
-  await related.getByRole('link',{name:'Buttons 상태',exact:true}).click();
+  await related.getByRole('link',{name:'Button 상태',exact:true}).click();
   await expect(page.locator('#button-states-title')).toBeInViewport();
 });

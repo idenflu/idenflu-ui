@@ -70,10 +70,10 @@ export function ProjectBudgetTable() {
 }`;
 
 const related = [
-  { href: "#/components/typography", title: "Typography components", text: "Heading·Text·Caption의 속성" },
+  { href: "#/components/typography", title: "Heading · Text · Caption", text: "글자 컴포넌트의 속성" },
   { href: "#/customization?section=customization-typography-title", title: "Customization", text: "역할별 크기와 행간 바꾸기" },
   { href: "#/components/table", title: "Table", text: "표의 정렬과 선택" },
-  { href: "#/components/number-fields", title: "Number fields", text: "천 단위 구분 입력" },
+  { href: "#/components/number-fields", title: "NumberField", text: "천 단위 구분 입력" },
   { href: "#/foundations/spacing", title: "Spacing", text: "줄과 묶음 사이의 간격" },
   { href: "#/foundations/tokens", title: "Design Tokens", text: "글자 크기·행간·굵기 토큰" },
 ] as const;

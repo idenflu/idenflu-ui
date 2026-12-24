@@ -115,7 +115,7 @@ const focuses: Record<string, Entry> = {
 const controlColors: Record<string, Entry> = {
   "control-bg-hover": ["컨트롤 배경 호버", "버튼과 입력 컨트롤에 포인터를 올렸을 때의 배경입니다.", "hover 호버", ["Button", "IconButton"]],
   "control-bg-pressed": ["컨트롤 배경 누름", "버튼과 입력 컨트롤을 누르는 동안의 배경입니다.", "pressed 눌림", ["Button", "IconButton"]],
-  "control-border": ["컨트롤 테두리", "버튼 외곽선과 진행률 트랙처럼 컨트롤을 식별하는 경계입니다.", "outline 외곽선", ["Button", "Slider", "Progress"]],
+  "control-border": ["컨트롤 테두리", "슬라이더 트랙과 달력의 오늘 표시처럼 컨트롤을 식별하는 경계입니다.", "outline 외곽선", ["Slider", "DatePicker"]],
   "control-border-hover": ["컨트롤 테두리 호버", "포인터를 올린 컨트롤의 경계입니다.", "hover 호버", ["Button"]],
 };
 

@@ -28,8 +28,8 @@ export function MasterDetailPattern() {
       <ul>
         <li><a href="#/patterns/project-list">조회와 목록</a>: 목록의 조회 조건과 정렬·페이지를 유지하는 기준입니다.</li>
         <li><a href="#/patterns/project-detail">상세 조회와 수정</a>: 한 항목을 열어 수정한 뒤 목록의 같은 행으로 돌아옵니다.</li>
-        <li><a href="#/patterns/layout">Layout</a>: 업무 화면 샘플의 마스터-디테일 메뉴에서 같은 흐름을 확인합니다.</li>
-        <li>컴포넌트: <a href="#/components/splitter">Splitter</a>, <a href="#/components/list">List</a>, <a href="#/components/segmented">Segmented</a></li>
+        <li><a href="#/patterns/layout">앱 레이아웃</a>: 업무 화면 샘플의 마스터-디테일 메뉴에서 같은 흐름을 확인합니다.</li>
+        <li>컴포넌트: <a href="#/components/splitter">Splitter</a>, <a href="#/components/list">List</a>, <a href="#/components/segmented">Segmented</a>, <a href="#/components/spinner">Spinner</a></li>
       </ul>
     </Section>
   </>;

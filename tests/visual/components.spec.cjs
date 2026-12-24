@@ -38,7 +38,7 @@ async function mount(page, theme) {
       @font-face {font-family:VisualPretendard;src:url('/packages/react/assets/fonts/PretendardVariable.woff2');font-weight:400}
       @font-face {font-family:VisualPretendard;src:url('/packages/react/assets/fonts/PretendardVariable.woff2');font-weight:600}
       :root {--font-family-body:VisualPretendard,sans-serif}
-      #sheet, #state-sheet {width:1000px;padding:28px;background:var(--canvas);color:var(--text);font-family:var(--font-family-body)}
+      #sheet, #state-sheet, #lines-sheet {width:1000px;padding:28px;background:var(--canvas);color:var(--text);font-family:var(--font-family-body)}
       h1 {font-size:24px;line-height:32px;margin:0 0 24px} h2 {font-size:16px;line-height:24px;margin:0 0 16px}
       .sheet-header {display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px}
       .sheet-header h1 {margin:0 0 8px} .sheet-header p {margin:0;color:var(--text-secondary)}
@@ -47,10 +47,12 @@ async function mount(page, theme) {
       .stack {display:grid;gap:12px;margin-bottom:16px}
       .surface-row {display:flex;gap:24px;align-items:flex-start;min-height:180px} .surface-row > .idsCard-root {width:360px}
       .popover-copy {margin:0}
-    </style></head><body><div id="fixture"></div><div id="states"></div></body></html>`);
+      .line-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+    </style></head><body><div id="fixture"></div><div id="states"></div><div id="lines"></div></body></html>`);
   await page.addScriptTag({ content: script });
   await expect(page.getByRole('heading', {name:'컴포넌트 시각 기준'})).toBeVisible();
   await expect(page.getByRole('heading', {name:'상태 시각 기준'})).toBeVisible();
+  await expect(page.getByRole('heading', {name:'표 구분선 시각 기준'})).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   return errors;
 }
@@ -85,6 +87,18 @@ test('semantic states, focus, errors and surfaces retain their reviewed appearan
   await expect(page.getByText('센서 교체 후 다시 측정합니다.')).toBeVisible();
   await page.mouse.move(0, 0);
   await expect(surfaces).toHaveScreenshot('surfaces.png');
+});
+
+test('Table and DataGrid line combinations retain their reviewed appearance', async ({ page }, testInfo) => {
+  const errors = await mount(page, testInfo.project.name);
+  expect(errors).toEqual([]);
+  // A cropped last column would hide its edge and part of the budget.
+  const tables = page.locator('#lines-sheet .idsTable-scroll');
+  await expect(tables).toHaveCount(8);
+  await expect.poll(() => tables.evaluateAll(nodes =>
+    nodes.every(node => node.scrollWidth <= node.clientWidth)
+  )).toBe(true);
+  await expect(page.locator('#lines-sheet')).toHaveScreenshot('table-lines.png');
 });
 
 // Reads pixels of viewport regions from a screenshot with the page's own canvas.

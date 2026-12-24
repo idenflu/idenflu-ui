@@ -1,5 +1,5 @@
 import { Section } from "../../../components/Section";
-import { ReferenceTable } from "../field-api-table";
+import { focusProps, ReferenceTable } from "../field-api-table";
 
 export function APIReference() {
   return (
@@ -38,7 +38,9 @@ export function APIReference() {
           ["label", "슬라이드", "슬라이드 영역의 접근 가능한 이름입니다. 생략하면 LocaleProvider의 slides.label 문구를 씁니다. 이전·다음 버튼 문구는 slides.previous·slides.next를 따릅니다."],
           ["height", "undefined", "슬라이드 영역의 높이입니다. CSS height 값을 그대로 씁니다."],
           ["className", "undefined", "루트에 추가할 클래스입니다."],
+          ["id", "undefined", "슬라이드 영역 section의 id입니다. data-*도 같은 요소에 전달합니다."],
           ["ref", "undefined", "슬라이드 영역 section을 가리킵니다."],
+          ...focusProps,
         ]}
       />
       <ReferenceTable

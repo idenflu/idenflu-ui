@@ -1,6 +1,5 @@
 import { Section } from "../../../components/Section";
-import { UnpublishedNotice } from "../../../published-version-notice";
-import { ReferenceTable } from "../field-api-table";
+import { focusProps, labelPositionProps, ReferenceTable } from "../field-api-table";
 
 export function APIReference() {
   return (
@@ -46,15 +45,17 @@ export function GroupAPIReference() {
       title="CheckboxGroup / RadioGroup API"
       description={"항목을 fieldset으로 묶고 label을 legend로 표시해 묶음의 접근 가능한 이름으로 사용합니다. CheckboxGroup은 Checkbox와 Switch를, RadioGroup은 Radio를 받으며 다른 종류의 항목에는 name·required·선택값을 전달하지 않습니다. value·defaultValue·onValueChange 중 하나를 지정하면 묶음이 항목의 value로 선택 상태를 정하고, 모두 생략하면 항목의 checked·onChange를 그대로 사용합니다. 묶음이 선택을 정할 때는 항목마다 고유한 value가 필요하며, 제목만 제공하고 항목이 각자 상태를 관리하는 묶음에서는 value를 생략할 수 있습니다."}
     >
-      <UnpublishedNotice components={["CheckboxGroup", "RadioGroup"]} />
       <ReferenceTable
         label="CheckboxGroup / RadioGroup 속성"
         contracts={["CheckboxGroup", "RadioGroup"]}
         rows={[
           ["label", "필수", "묶음 제목입니다. legend로 표시하고 aria-labelledby로 묶음의 접근 가능한 이름이 됩니다."],
           ["children", "필수", "묶을 Checkbox·Switch 또는 Radio입니다. 묶음이 선택을 정할 때 value가 없거나 앞 항목과 같은 value를 쓰는 항목은 다른 항목과 함께 선택되지 않도록 묶음 선택에서 제외합니다. 제외한 항목은 각자의 checked·defaultChecked·onChange로 동작하고 선택값에 들어가지 않으며, 묶음이 원인을 콘솔 오류로 한 번 알립니다. 설명 문구는 helperText나 항목의 description을 사용합니다."],
+          ["id", "자동 생성", "fieldset의 id입니다. 제목·도움말·오류의 id도 이 값으로 만듭니다. data-*도 fieldset에 전달합니다."],
+          ...focusProps,
           ["name", "undefined", "name을 지정하지 않은 항목에 전달할 제출 이름입니다. 항목의 name이 우선합니다. RadioGroup에서 생략하면 방향키 이동을 위해 생성한 이름을 공유하므로, 폼으로 제출할 때는 지정합니다."],
-          ["required", "false", "제목 옆에 필수 표시를 추가합니다. RadioGroup은 aria-required와 Radio의 네이티브 required를, CheckboxGroup은 필수 표시를 묶음 설명으로 연결합니다. 체크박스 묶음의 최소 선택 검증은 앱에서 error로 표시합니다."],
+          ["required", "false", "제목 옆에 필수 표시를 추가합니다. RadioGroup은 aria-required와 Radio의 네이티브 required를 적용하고, CheckboxGroup은 현재 언어의 field.required 문구를 묶음 설명으로 연결합니다. 체크박스 묶음의 최소 선택 검증은 앱에서 error로 표시합니다."],
+          ["requiredMark", "LocaleProvider의 requiredMark, 없으면 field.required 문구", "required일 때 제목 옆에 표시할 내용입니다. LocaleProvider의 requiredMark보다 우선합니다. false·null은 표시와 여백을 없애고 undefined는 공통 설정을 따릅니다. 표시를 바꾸거나 숨겨도 CheckboxGroup의 설명에는 field.required 문구가 남습니다."],
           ["disabled", "false", "fieldset을 비활성화해 모든 항목의 조작과 제출을 막습니다."],
           ["helperText", "undefined", "항목 아래의 도움말입니다. aria-describedby로 묶음에 연결하며, 항목에는 각자의 description만 연결합니다."],
           ["error", "undefined", "항목 아래의 오류 문구입니다. 묶음을 aria-invalid로 표시하고 설명으로 연결하며, 선택하지 않은 항목의 테두리를 오류 색으로 바꿉니다. undefined, null, 불리언 값과 빈 문자열은 오류가 없는 것으로 봅니다."],
@@ -62,7 +63,8 @@ export function GroupAPIReference() {
           ["aria-describedby", "undefined", "묶음 설명으로 함께 연결할 외부 요소 ID입니다. helperText·error보다 앞에 연결합니다."],
           ["orientation", "vertical", "vertical은 항목을 세로로 쌓습니다. horizontal은 한 줄에 놓고 줄이 모자라면 다음 줄로 넘기며, 한 줄보다 긴 라벨은 항목 안에서 줄바꿈합니다."],
           ["size", "상위 컨트롤 크기", "항목의 sm·md·lg 크기와 클릭 영역 높이입니다. 항목의 size가 우선합니다."],
-          ["hideLabel", "false", "제목을 화면에서 숨기고 묶음의 접근 가능한 이름으로 유지합니다."],
+          ["hideLabel", "false", "제목을 화면에서 숨기고 묶음의 접근 가능한 이름으로 유지합니다. 숨긴 제목에는 필수 표시를 그리지 않습니다."],
+          ...labelPositionProps,
           ["className", "undefined", "제목·항목·문구를 감싼 fieldset(.idsSelectionGroup-root)에 클래스를 추가합니다."],
           ["classNames", "undefined", "label은 제목, helperText는 도움말, error는 오류 문구에 기본 클래스 뒤로 클래스를 추가합니다."],
           ["ref", "undefined", "fieldset 요소를 가리킵니다."],

@@ -12,7 +12,8 @@ test('drawer edges and preset or pixel sizes fit the viewport', {tag:'@mobile'},
   await page.goto(url);
   const opener = page.getByRole('button', {name:'패널 미리보기', exact:true});
   const viewport = page.viewportSize();
-  const pauseEntry = await page.addStyleTag({content: '.idsDrawer-root { animation-play-state: paused; }'});
+  // Long enough to read the first frame before the entrance moves on.
+  const slowEntry = await page.addStyleTag({content: 'html:root { --motion-normal: 60s; }'});
   for (const [side, label, x, y] of [
     ['right','오른쪽',36,0],
     ['left','왼쪽',-36,0],
@@ -24,7 +25,7 @@ test('drawer edges and preset or pixel sizes fit the viewport', {tag:'@mobile'},
     const drawer = page.getByRole('dialog', {name:`${label} 패널`, exact:true});
     await expect(drawer).toBeVisible();
     const entrance = await drawer.evaluate(element => {
-      const entry = element.getAnimations().find(animation => animation.animationName === 'drawer-enter');
+      const entry = element.getAnimations().find(animation => animation.transitionProperty === 'translate');
       if (!entry) return null;
       entry.currentTime = 0;
       const start = element.getBoundingClientRect();
@@ -47,7 +48,7 @@ test('drawer edges and preset or pixel sizes fit the viewport', {tag:'@mobile'},
     await page.keyboard.press('Escape');
     await expect(opener).toBeFocused();
   }
-  await pauseEntry.evaluate(element => element.remove());
+  await slowEntry.evaluate(element => element.remove());
   await choose(page, '패널 위치', '오른쪽');
   for (const [label, pixels] of [['SM · 320px',320],['LG · 640px',640],['사용자 지정 · 560px',560],['전체 화면',viewport.width]]) {
     await choose(page, '패널 크기', label);
@@ -138,13 +139,13 @@ test('drawer keeps its header and actions fixed and closes nested layers one at 
   await expect(page.getByText('알림 설정을 적용했습니다.', {exact:true})).toBeVisible();
 });
 
-test('drawer backdrop dismissal remains optional and reduced motion removes the entrance effect', async ({page}) => {
+test('drawer backdrop dismissal remains optional and reduced motion opens and closes at once', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(url);
   const opener = page.getByRole('button', {name:'상세 정보 열기', exact:true});
   await opener.click();
   const settings = page.getByRole('dialog', {name:'프로젝트 설정', exact:true});
-  await expect(settings).toHaveCSS('animation-name', 'none');
+  expect(await settings.evaluate(element => element.getAnimations().length)).toBe(0);
   await expect(settings.getByRole('textbox', {name:'프로젝트 이름'})).toBeFocused();
   await page.mouse.click(8, 100);
   await expect(settings).toBeHidden();

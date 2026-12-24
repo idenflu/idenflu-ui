@@ -1,6 +1,6 @@
 /*
- * Heading, Text and Caption, and the size roles they share with title, label and
- * slide slots. A slot joins the selector list of its role instead of copying the
+ * Heading, Text and Caption, and the size roles they share with title, label, list
+ * and slide slots. A slot joins the selector list of its role instead of copying the
  * values, and keeps its own weight, color, spacing and markup in its component CSS.
  * This sheet comes before the components, so a container can still place its content.
  */
@@ -25,6 +25,7 @@
 
 .idsHeading-md,
 .idsDialog-title,
+.idsEmptyState-lg > .idsEmptyState-title,
 :is(.idsSlides-title, .idsSlides-description)[data-text-size="heading"] {
   font-size: var(--font-size-heading);
   line-height: var(--line-height-heading);
@@ -32,12 +33,20 @@
 
 .idsHeading-sm,
 .idsCard-title,
+.idsEmptyState-md > .idsEmptyState-title,
 :is(.idsSlides-title, .idsSlides-description)[data-text-size="title"] {
   font-size: var(--font-size-title);
   line-height: var(--line-height-title);
 }
 
 .idsText-root,
+.idsAccordion-root,
+.idsCard-description,
+.idsEmptyState-sm > .idsEmptyState-title,
+.idsEmptyState-description,
+.idsList-root,
+.idsSelectableList-root,
+.idsStepper-label,
 :is(.idsSlides-title, .idsSlides-description)[data-text-size="body"] {
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);

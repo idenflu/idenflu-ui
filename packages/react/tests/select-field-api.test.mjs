@@ -117,6 +117,7 @@ test('option indicators follow the selection mode unless overridden and checkbox
       for (const checkbox of [undefined,true,false]) {
         await f.render(h(Component,{label:'팀',options,...props,checkbox}));
         const popup=f.node.querySelector('[role="listbox"]');
+        if (!popup.childElementCount) await click(f.node.querySelector('[id$="-trigger"]'));
         const checkboxes=popup.querySelectorAll('[role="option"] input');
         const showCheckbox=checkbox ?? (Component===MultiSelect);
         assert.equal(checkboxes.length,showCheckbox?options.length:0,name);
@@ -235,11 +236,11 @@ test('custom rows keep name, selection, navigation, submission and reset indepen
       renderOption:(item,{active,selected,disabled})=>h('span',null,[item.label,item.code,active,selected,disabled].join('/')),
       renderValue:item=>h('strong',null,item.code),
     })));
-    const [first,second,third]=f.node.querySelectorAll('[role="option"]');
     const control=f.node.querySelector('[role="combobox"]');
     const form=f.node.querySelector('form');
     const key=key=>act(async()=>control.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true})));
     await click(control);
+    const [first,second,third]=f.node.querySelectorAll('[role="option"]');
     assert.equal(first.hasAttribute('aria-label'),false,'let the visible content name the option');
     assert.equal(first.textContent,'Alpha/A1/true/true/false');
     assert.equal(second.textContent,'Beta/B2/false/false/true');
@@ -318,6 +319,7 @@ test('null render results use the original icon, label and description, and an e
     assert.equal(field.textContent,'선택');
     await render('a');
     assert.equal(field.textContent,'★기본값');
+    await click(field);
     assert.equal(f.node.querySelector('[role="option"]').textContent,'★기본값설명');
   } finally { await f.dispose(); }
 });

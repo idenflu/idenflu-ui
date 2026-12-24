@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const {openDocumentSearch} = require('./document-search.helper.cjs');
 
 test('Spinner and Skeleton have separate documents and keep legacy loading links', {tag:'@mobile'}, async ({page, isMobile}) => {
   const site = '/index.html#/';
@@ -31,20 +32,18 @@ test('Spinner and Skeleton have separate documents and keep legacy loading links
     await page.evaluate(() => document.documentElement.clientWidth),
   );
 
-  if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
-  const search = page.getByRole('searchbox', {name:'문서 검색'});
-  const nav = page.locator('#site-nav');
-  await search.fill('스피너');
+  let {input, documents, sections} = await openDocumentSearch(page);
+  await input.fill('스피너');
   // Spinner sections are listed after the document; Enter still opens the document.
-  await expect(page.locator('#docs-search-status')).toHaveText(/^(1개 문서|문서 1개 · 섹션 \d+개)$/);
-  await search.press('Enter');
+  await expect(documents).toHaveCount(1);
+  await input.press('Enter');
   await expect(page).toHaveURL(/#\/components\/spinner$/);
   await expect(page.getByRole('heading', {level:1})).toBeFocused();
-  if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
-  await search.fill('스켈레톤');
-  await expect(page.locator('#docs-search-status')).toHaveText('문서 1개 · 섹션 3개');
-  await expect(nav.locator('.docs-search-section-title').first()).toHaveText('스켈레톤 카드');
-  await nav.getByRole('treeitem', {name:'Skeleton', exact:true}).click();
+  ({input, documents, sections} = await openDocumentSearch(page));
+  await input.fill('스켈레톤');
+  await expect(sections).toHaveCount(3);
+  await expect(sections.first()).toContainText('스켈레톤 카드');
+  await documents.filter({hasText:/^Skeleton/}).click();
   await expect(page).toHaveURL(/#\/components\/skeleton$/);
   await expect(page.getByRole('heading', {level:1})).toBeFocused();
 });

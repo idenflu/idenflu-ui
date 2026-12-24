@@ -76,7 +76,7 @@ test('10,000 virtual rows stay bounded while middle and final records remain rea
   expect(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth)).toBe(false);
 });
 
-test('search, sorting and data shrink reset the virtual scroll without losing the result model',{tag:'@mobile'},async({page})=>{
+test('search and sorting reset the virtual scroll and a shorter data set stays bounded',{tag:'@mobile'},async({page})=>{
   const grid=await openGrid(page),scroller=grid.locator('.idsDataGrid-scroll');
   await jump(grid,0.8);
   const search=grid.getByRole('searchbox',{name:'대용량 데이터 검색',exact:true});

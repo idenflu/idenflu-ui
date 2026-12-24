@@ -84,70 +84,28 @@ import './overrides.css'; // 앱 CSS는 항상 마지막
 
 다크 테마의 적용 범위, `color-scheme`, 첫 화면부터 저장한 테마를 표시하는 초기화 스크립트는 [문서 사이트의 테마 설정](https://idenflu.github.io/idenflu-ui/#/installation?section=installation-theme-title)을 따릅니다. 테마마다 다른 변수 값은 `[data-theme="dark"]`에 지정합니다.
 
+변수의 이름과 기본값, 적용 대상은 문서 사이트에서 관리합니다. 여러 컴포넌트가 함께 읽는 변수와 적용 순서는 [Customization](https://idenflu.github.io/idenflu-ui/#/customization?section=customization-variables-title)에, 한 컴포넌트가 읽는 변수는 그 문서의 ‘스타일’ 섹션에 있습니다. 문서 검색에 `--button-bg`처럼 변수 이름을 입력해도 찾을 수 있습니다.
+
 ### 다크 영역의 변수
 
-다크 색상 변수와 이를 참조하는 `--text-accent`·`--border-accent`·`--border-danger`·`--control-*` 색 변수는 다크 영역마다 다시 선언합니다. `:root[data-theme="dark"]`에 지정한 값은 `<html>` 전체가 다크일 때만 적용되므로 일부 영역의 다크에도 적용하려면 `[data-theme="dark"]`에 지정합니다. `:root`에만 지정한 색 변수는 다크 영역 안에서 패키지의 다크 값으로 바뀝니다.
+[Customization의 우선순위와 변수 상속](https://idenflu.github.io/idenflu-ui/#/customization?section=customization-precedence-title)에서 `:root[data-theme="dark"]`와 `[data-theme="dark"]`의 차이를 확인합니다.
 
 ### 적용 범위
 
-공개 CSS 변수는 CSS 상속을 따릅니다. 패키지는 아래 표의 공개 변수를 컴포넌트 요소에 선언하지 않고 기본값과 함께 읽기만 합니다. 따라서 가장 가까운 요소에 지정한 값이 적용되고, 지정한 범위 밖의 컴포넌트는 영향을 받지 않습니다.
+공개 CSS 변수는 CSS 상속을 따릅니다. 가장 가까운 요소에 지정한 값이 적용되고, 지정한 범위 밖의 컴포넌트는 영향을 받지 않습니다.
 
 | 범위 | 지정 위치 | 예 |
 | --- | --- | --- |
-| 앱 전체 | `:root`, `[data-theme="dark"]` | 모서리·포커스 색 통일 |
-| 특정 영역 | 상위 요소의 클래스 | 필터 영역의 컨트롤 높이 축소 |
-| 개별 컴포넌트 | `className` | 강조 버튼 하나의 배경 |
-| 내부 요소 | `classNames`의 각 키 | Select 트리거만 다른 모서리 |
-
-```css
-/* overrides.css: styles.css 다음에 불러옵니다. */
-:root {
-  --control-radius: 4px;
-  --focus: #6d28d9;
-}
-
-[data-theme="dark"] {
-  --focus: #c4b5fd;
-}
-
-/* 영역: 이 요소 안의 컨트롤만 바뀝니다. */
-.compactFilter {
-  --control-base-height: 32px;
-}
-
-/* 개별 Button: <Button className="brandButton"> */
-.brandButton {
-  --button-bg: #6d28d9;
-  --button-bg-hover: #5b21b6;
-  --button-bg-pressed: #4c1d95;
-  --button-text: #ffffff;
-}
-
-/* 필드: <TextField className="noteField"> */
-.noteField {
-  --field-bg: #f5f3ff;
-  --field-border: #8b5cf6;
-  --field-border-hover: #6d28d9;
-}
-
-/* 내부 요소: <Select classNames={{ trigger: 'teamTrigger' }}> */
-.teamTrigger {
-  --control-radius: 12px;
-}
-```
+| 앱 전체 | `:root`, `[data-theme="dark"]` | [모서리·포커스 색 통일](https://idenflu.github.io/idenflu-ui/#/customization?section=customization-app-title) |
+| 특정 영역 | 상위 요소의 클래스 | [필터 영역의 컨트롤 높이 축소](https://idenflu.github.io/idenflu-ui/#/customization?section=customization-area-title) |
+| 개별 컴포넌트 | `className` | [강조 버튼 하나의 배경](https://idenflu.github.io/idenflu-ui/#/customization?section=customization-component-title) |
+| 내부 요소 | `classNames`의 각 키 | [Select 트리거만 다른 모서리](https://idenflu.github.io/idenflu-ui/#/customization?section=customization-element-title) |
 
 ### 공통 변수
 
-| 변수 | 기본값 | 적용 대상 |
-| --- | --- | --- |
-| `--control-radius` | `0` | Card, Button·IconButton·ButtonGroup, TextField·TextArea·NumberField, Select 계열과 팝업, 날짜·시간 선택, Pagination, FileUpload 드롭 영역, Splitter 손잡이, Table 외곽, Tooltip, Alert·Toast, CodeBlock·Slides, Stepper 번호와 SegmentedProgress 각 구간의 모서리 |
-| `--focus` | 라이트 `#1062D3`, 다크 `#7FABEE` | 버튼·입력·선택 컨트롤과 Tree·Table·List의 키보드 포커스 링. 오류 상태의 입력은 `--border-danger` 링을 유지합니다. |
-| `--control-base-height` | `36px` | `md` 높이. `sm`은 4px 낮고 `lg`는 4px 높습니다. 컴포넌트 루트나 상위 영역에 지정합니다. |
-| `--font-size-base` · `--line-height-base` · `--space-unit` · `--font-family-body` | `0.875rem`(14px) · `1.375rem`(22px) · `0.25rem` · Pretendard Variable | 글자 크기·행간·간격 단위·글꼴. 본문·캡션·컨트롤·제목의 글자 크기와 행간이 앞의 두 값에서 계산되므로 `:root`에 길이 단위로 지정합니다. 일부 영역만 바꿀 때는 `--font-size-body`·`--line-height-body` 같은 역할 변수를 그 영역에 지정합니다. |
+`--control-radius`, `--focus`, `--control-base-height`와 글자·간격 기준의 기본값, 적용 대상은 [Customization의 공통 변수](https://idenflu.github.io/idenflu-ui/#/customization?section=customization-variables-title)에 있습니다.
 
 `Card`의 `shape` 속성과 `.idsCard-rounded` 클래스는 제거했습니다. 기존 코드에서 `shape`를 지우면 기본 카드와 `<Card variant="fill">` 모두 `--control-radius`를 따릅니다. 특정 카드의 모서리를 고정하려면 기존 `rounded`에는 `style={{ borderRadius: 8 }}`, `square`에는 `style={{ borderRadius: 0 }}`을 사용합니다.
-
-포커스 링은 `:focus-visible`일 때 표시합니다. Button은 채움색과 링이 같아도 구분되도록 링 안쪽에 `--canvas` 색 선을 그립니다. 강제 색상 모드에서는 Button·TextField·Select 계열 모두 `--focus` 대신 시스템 `Highlight` 색의 2px 외곽선을 표시합니다.
 
 ### 제목과 본문
 
@@ -171,12 +129,52 @@ export function OrderSummary() {
 
 `Heading`의 `sm`, `md`, `lg`는 각각 `title`, `heading`, `page-title` 역할을 사용합니다. `Text`는 `body`, `Caption`은 `caption`을 사용합니다. 기본 설정에서 `--font-size-page-title`과 `--line-height-page-title`은 각각 24px과 32px입니다. 두 값은 기준 글자 크기와 행간에 각각 10px을 더해 계산합니다.
 
-앱 전체의 기준값은 `:root`에서 조정합니다. 특정 영역만 바꾸려면 해당 영역에 역할별 변수 쌍을 지정합니다. 같은 역할을 공유하는 컴포넌트도 함께 바뀝니다.
+앱 전체의 기준값은 `:root`에서 조정합니다. 특정 영역만 바꾸려면 해당 영역에 역할별 변수 쌍을 지정합니다. 같은 역할을 공유하는 컴포넌트도 함께 바뀝니다. [본문 크기를 쓰는 요소](#본문-크기를-쓰는-요소)를 확인하세요.
 
 ```css
 .order-summary {
   --font-size-page-title: 1.375rem;
   --line-height-page-title: 1.875rem;
+}
+```
+
+### 본문 크기를 쓰는 요소
+
+다음 요소는 앱의 글자 크기를 물려받지 않고 `Table`, `Alert`, `Text`와 같은 `--font-size-body`(14px)와 `--line-height-body`(22px)를 사용합니다. 본문을 16px로 표시하는 앱에서도 같은 크기로 보이므로 목록이나 메뉴를 앱 본문에 맞추려면 변수를 바꿉니다.
+
+| 컴포넌트 | 본문 크기를 쓰는 부분 |
+| --- | --- |
+| `List`, `SelectableList` | 항목 |
+| `Accordion` | 제목과 내용 |
+| `Card` | `CardDescription` |
+| `Stepper` | 단계 이름 |
+| `DataState` | 조회한 항목 |
+| `DropdownMenu` | 메뉴 항목 |
+| `Select`, `SearchSelect`, `MultiSelect` | 옵션 이름과 `renderOption`으로 그린 내용 |
+
+```css
+/* 앱 전체: 캡션과 제목도 같은 비율로 바뀝니다. */
+:root {
+  --font-size-base: 1rem;
+  --line-height-base: 1.5rem;
+}
+
+/* 한 영역의 목록과 메뉴만 바꿉니다. */
+.wide-list {
+  --font-size-body: 1rem;
+  --line-height-body: 1.5rem;
+}
+```
+
+`List`, `SelectableList`, `Accordion`은 `className`에 `font-size`와 `line-height`를 지정해도 됩니다. 항목이 그 값을 물려받습니다.
+
+`DialogContent`, `DrawerContent`, `Popover`의 내용은 앱의 글자 크기를 그대로 물려받습니다. 앱이 문단, 폼, 표를 자유롭게 넣는 영역이라 패키지가 크기를 정하면 같은 문단이 페이지와 창 안에서 다르게 보이기 때문입니다. 창 안의 글자도 패키지 본문에 맞추려면 `<Text as="p">`를 쓰거나 내용에 아래 규칙을 지정합니다.
+
+```css
+/* <DialogContent className="dialog-body"> */
+.dialog-body {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
 }
 ```
 
@@ -201,18 +199,20 @@ Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜
 
 라이트는 500을, 다크는 300을 채움색으로 쓰고 다크의 옅은 배경은 700~900에서 가져오므로 아홉 단계를 모두 지정합니다. 라이트 500과 다크 300은 그 위의 `--text-on-color`와 4.5:1 이상 대비되는 색을 고릅니다. 이전처럼 `--color-blue-*`를 바꾸면 Info 색까지 함께 바뀝니다.
 
+`Avatar`의 `primary` 배경도 브랜드 단계의 `--primary-lightest`를 사용합니다. `--info-lightest`를 바꿔 배경을 조정했다면 `--primary-lightest`를 바꾸거나 `className`에 `background`를 지정합니다.
+
 ### 진행 상태와 브랜드 강조
 
 진행 중·검토 중·안내 같은 상태와 진행 표시는 Info 상태 색을, 브랜드 강조는 Primary를 사용합니다. 브랜드 단계를 바꾸면 `color="primary"`를 지정한 Chip·Badge와 진행 표시만 바뀌고, Info와 진행 표시의 기본 색은 Blue 단계를 유지합니다. 기본 브랜드는 Blue이므로 기본 테마의 화면 색은 그대로입니다.
 
 | 대상 | 적용 기준 |
 | --- | --- |
-| 진행 상태 문구 | `<Chip color="info">`를 사용합니다. 기본 배경은 `--info-lightest`, 글자는 `--info`입니다. |
+| 진행 상태 문구 | `<Chip color="info">`를 사용합니다. Info 상태 색으로 표시합니다. |
 | 브랜드 강조 | `color="primary"`를 지정하면 Chip과 알림 Badge에 브랜드 색이 적용됩니다. |
 | `Progress`·`CircleProgress`·`SegmentedProgress` | 기본 색은 `info`이며, 브랜드 색이 필요할 때 `primary`를 지정합니다. |
 | 진행 표시의 남은 구간 | 라이트 Neutral 200(`#CFCFCF`), 다크 Neutral 700(`#4F4F4F`) |
 
-분할형에는 남은 칸의 수가 보이도록 각 빈 칸 안쪽에 1px 경계선을 추가했습니다. 남은 구간은 채운 구간과 3:1 이상 구분되도록 바꿨습니다. 기본 Info 채움과의 대비는 라이트 2.82:1에서 3.63:1, 다크 2.27:1에서 3.50:1로 올라갑니다. 채운 구간은 화면 배경과 라이트 5.66:1, 다크 7.19:1을 유지합니다. 버튼·슬라이더의 `--control-border`는 바뀌지 않습니다. 고대비 모드에서는 채운 구간을 시스템 `Highlight`로 칠하고, 남은 구간은 `Canvas` 배경에 `CanvasText` 테두리를 그립니다. 원형은 남은 구간을 `CanvasText` 선으로 표시합니다.
+분할형에는 남은 칸의 수가 보이도록 각 빈 칸 안쪽에 1px 경계선을 추가했습니다. 남은 구간은 채운 구간과 3:1 이상 구분되도록 바꿨습니다. 기본 Info 채움과의 대비는 라이트 2.82:1에서 3.63:1, 다크 2.27:1에서 3.50:1로 올라갑니다. 채운 구간은 화면 배경과 라이트 5.66:1, 다크 7.19:1을 유지합니다. 슬라이더의 `--control-border`는 바뀌지 않습니다. 고대비 모드에서는 채운 구간을 시스템 `Highlight`로 칠하고, 남은 구간은 `Canvas` 배경에 `CanvasText` 테두리를 그립니다. 원형은 남은 구간을 `CanvasText` 선으로 표시합니다.
 
 ```tsx
 // 진행 상태와 진행률
@@ -245,13 +245,13 @@ Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜
 - Badge의 표시는 스크린 리더가 읽지 않습니다. 알림 정보를 대상의 접근 가능한 이름에 포함하세요. 알림이 없어지면 감싼 요소는 유지하고 `count`나 `dot`과 대상의 이름을 함께 바꿉니다.
 - `count`가 0 이하면 표시만 사라집니다. `max`를 넘으면 최대값 뒤에 +가 붙습니다. 개수와 `dot`을 함께 지정하면 개수가 양수일 때만 점이 보입니다.
 
-기존 화면을 업데이트할 때는 [알림 배지 전환](https://idenflu.github.io/idenflu-ui/#/migration?section=badge-compat-title)과 [상태 문구 전환](https://idenflu.github.io/idenflu-ui/#/migration?section=chip-migration-title)을 참고하세요.
+`BadgeAnchor`와 문구를 넣은 Badge는 계속 동작하므로 기존 화면을 바꾸지 않아도 됩니다. 새로 만드는 화면에서는 [Badge로 대상을 감싸거나](https://idenflu.github.io/idenflu-ui/#/components/badge?section=badge-anchor-title) [상태 문구에 Chip을](https://idenflu.github.io/idenflu-ui/#/components/chips?section=chip-status-title) 사용하세요.
 
 ### 레이어·모션·그림자 변수
 
 쌓임 순서는 `--z-*`, 전환 시간과 곡선은 `--motion-*`, 떠 있는 표면의 그림자는 `--shadow-*`로 조정합니다. 기본값과 적용 대상은 [레이어·모션·그림자](../reference/react-components.md#레이어모션그림자)에 있습니다. 그림자는 테마마다 값이 다르므로 다크 값은 `[data-theme="dark"]`에 따로 지정합니다.
 
-모달 Dialog·Drawer와 Popover·DropdownMenu·Select·Tooltip·날짜·시간 팝업은 브라우저가 지원하면 최상위 레이어에 표시되어 앱의 z-index와 관계없이 위에 놓입니다. z-index 변수는 Toast, 모달이 아닌 Dialog·Drawer와 Popover API를 지원하지 않는 브라우저의 팝업 순서에 적용됩니다. 앱의 고정 헤더에는 `--z-sticky`를 사용하면 패키지 팝업과 Toast 아래에 놓입니다.
+모달 Dialog·Drawer와 Popover·DropdownMenu·Select·Tooltip·날짜·시간 팝업은 브라우저가 지원하면 최상위 레이어에 표시되어 앱의 z-index와 관계없이 위에 놓입니다. `ToastProvider`의 알림도 이 패키지의 모달이 열려 있는 동안 그 위에 표시됩니다. z-index 변수는 Toast, 모달이 아닌 Dialog·Drawer와 Popover API를 지원하지 않는 브라우저의 팝업 순서에 적용됩니다. 앱의 고정 헤더에는 `--z-sticky`를 사용하면 패키지 팝업과 Toast 아래에 놓입니다.
 
 ```css
 /* overrides.css */
@@ -271,82 +271,100 @@ Primary 버튼·링크, 포커스 링, 선택한 행·옵션의 배경은 브랜
 }
 ```
 
+### Dialog·Drawer 모션
+
+Dialog와 Drawer는 창과 모달 배경에 여닫는 모션을 함께 적용합니다. 열 때는 `--motion-normal`, 닫을 때는 `--motion-fast`를 사용합니다. 모션 없이 바로 여닫으려면 `motion={false}`를 지정합니다. 사용자가 동작 줄이기를 켰다면 지정하지 않아도 바로 여닫습니다.
+
+```tsx
+<Dialog motion={false} open={open} onOpenChange={setOpen}>…</Dialog>
+```
+
+닫는 모션은 화면에만 나타납니다. `onOpenChange` 호출, 포커스 복귀, 스크롤 잠금 해제는 모션을 기다리지 않습니다. 닫히는 동안에는 창을 누르거나 Tab으로 들어갈 수 없습니다. 다음 경우에는 닫는 모션 없이 바로 사라집니다.
+
+- Safari나 Firefox처럼 닫힌 창을 최상위 레이어에 잠시 유지하는 기능을 지원하지 않는 브라우저
+- `{open && <Dialog open>…</Dialog>}`처럼 닫을 때 컴포넌트를 렌더링에서 제거하는 경우
+
+창이 사라질 때까지 내용도 그대로 두세요. `open={item !== null}`처럼 표시할 값으로 열림 상태를 정하면, 닫는 순간 내용이 비어 창이 줄어 보입니다. 열림 상태를 따로 관리하고 표시할 값은 다음에 열 때 바꿉니다.
+
+```tsx
+const [target, setTarget] = useState<Project | null>(null);
+const [open, setOpen] = useState(false);
+const askDelete = (project: Project) => { setTarget(project); setOpen(true); };
+
+<Dialog open={open} onOpenChange={setOpen}>
+  <DialogTitle>‘{target?.name}’ 프로젝트를 삭제할까요?</DialogTitle>
+</Dialog>
+```
+
+앱에서 `[open]` 선택자로 창의 배치를 바꿨다면 `display`만 남기고 나머지 규칙은 `[open]` 밖으로 옮깁니다. `[open]`은 닫기 시작할 때 제거되므로 그 안의 규칙은 창이 사라지기 전에 풀립니다.
+
+테스트도 모션이 끝난 뒤 확인하게 합니다. 닫은 뒤에는 약 120ms 동안 창이 보이고, 연 직후에는 창의 위치와 글자 명암비가 최종값과 다를 수 있습니다.
+
 ### Spinner 변수
 
-| 변수 | 기본값 | 적용 대상 |
-| --- | --- | --- |
-| `--spinner-color` | primary는 `--border-accent`, neutral은 `--border-dark`, inverse는 `--text-on-color`, inherit은 `currentColor` | 링의 호, 도트와 막대 |
-| `--spinner-track` | `--border-subtle`. inverse와 inherit은 표시 색의 불투명도를 각각 30%, 25%로 낮춥니다. | ring과 dual의 배경 원 |
-| `--spinner-duration` | `1000ms` | 한 주기 시간. 양수인 `speed`를 지정하면 해당 값이 우선합니다. |
+`--spinner-color`, `--spinner-track`, `--spinner-duration`은 [Spinner의 스타일](https://idenflu.github.io/idenflu-ui/#/components/spinner?section=spinner-styles-title)에 있습니다.
+
+### Table과 DataGrid의 세로선
+
+기본값에서 표의 위아래 경계와 행 구분선은 유지되고 좌우 외곽선은 사라집니다.
+이전처럼 양옆을 닫으려면 `Table` 또는 `DataGrid`에 `showSideBorders`를 지정합니다.
+`TableContainer`로 감쌀 때도 속성은 `Table`에 지정합니다.
+
+본문에서 이웃한 열 사이에만 선을 넣으려면 `showColumnDividers`를 사용합니다.
+두 속성의 기본값은 모두 `false`이며 각각 켜거나 함께 켤 수 있습니다.
+고정 열 경계와 열 너비 조절선은 이 설정과 관계없이 표시됩니다.
 
 ### Button 변수
 
-| 변수 | 기본값 | 적용 상태 |
-| --- | --- | --- |
-| `--button-bg` | `color`별 채움색: `--primary` · `--secondary` · `--danger` | `variant="default"`의 기본 배경 |
-| `--button-bg-hover` · `--button-bg-pressed` | `color`별 호버·눌림 채움색 | default의 호버·눌림 배경. 다크 테마 primary는 채움색을 밝게 섞은 값을 사용합니다. |
-| `--button-text` | default는 `--text-on-color`(secondary는 `--text`), outline·ghost는 `color`의 글자색 | 모든 variant의 레이블. 채움 버튼 안의 inverse `Spinner`도 레이블 색을 따릅니다. |
-| `--button-text-pressed` | `--button-text`, 없으면 `color`의 눌림 글자색 | 눌린 레이블 |
-| `--button-border` | `--border-accent` · `--control-border` · `--border-danger` | outline 테두리 |
-| `--button-tint-hover` · `--button-tint-pressed` | `color`별 옅은 배경 | outline의 호버·눌림 배경. ghost는 72% 농도로 표시합니다. |
+주요 동작 옆에서 옅은 배경으로 버튼 영역을 드러내려면 `variant="soft"`를 지정합니다.
+Secondary는 기본형의 배경이 이미 옅어 soft도 기본형과 모양이 같습니다.
+선택된 행처럼 `--surface-selected`를 칠한 영역에서는 soft의 배경이 묻히므로 `variant="outline"`을 사용합니다.
+아이콘만 표시할 때는 `<IconButton label="삭제" tooltip>`처럼 쓰면 이름을 툴팁으로도 표시합니다.
+기존에 `tooltip`에 불리언을 넘기던 앱은 이제 값이 참일 때 이름이 표시됩니다.
+툴팁을 숨기려면 생략하거나 `false`를 지정합니다.
 
-`--button-bg`만 바꾸면 호버·눌림은 `color`의 기본값을 유지하므로 세 값을 함께 지정합니다. 상위 영역에 지정하면 영역 안의 모든 `color`와 `IconButton`에 적용되므로, 특정 버튼만 바꿀 때는 `className`에 지정합니다. 비활성 버튼은 변수와 관계없이 모든 variant의 레이블을 `--text-disabled`로 표시합니다. 배경은 default만 `--surface-disabled`이고 outline·ghost는 투명하며, 테두리는 outline만 `--border-disabled`로 표시합니다. `ButtonGroup` 안의 버튼은 그룹 배경을 사용하며 `--button-text`만 따릅니다.
+`ButtonLink`에는 `href` 또는 라우터 링크 요소를 받는 `render` 중 하나가 필요합니다.
+주소가 준비된 뒤에 링크를 렌더링하고, 화면 이동 없이 작업을 실행할 때는 `Button`을 사용합니다.
+
+`--button-*` 변수의 기본값과 상태별 적용 범위는 [Button의 스타일](https://idenflu.github.io/idenflu-ui/#/components/buttons?section=button-styles-title)에 있습니다.
+
+`<Button color="secondary" variant="outline">`의 기본 테두리는 같은 배경에 놓인 입력창과 같은 색입니다. 이전에는 `--control-border`를 사용했습니다. 이전 테두리가 필요하거나 `--control-border`로 버튼 테두리를 바꾸던 앱은 해당 버튼에 `--button-border: var(--control-border)`를 지정합니다.
 
 ### 필드 변수
 
-TextField·TextArea·NumberField, Select·SearchSelect·MultiSelect, 날짜·시간 선택의 입력 영역이 같은 변수를 읽습니다.
+TextField·TextArea·NumberField, Select 계열, 날짜·시간 선택이 함께 읽는 `--field-*` 변수의 기본값과 적용 상태는 [Text fields의 스타일](https://idenflu.github.io/idenflu-ui/#/components/text-fields?section=text-fields-styles-title)에 있습니다.
 
-| 변수 | 기본값 | 적용 상태 |
-| --- | --- | --- |
-| `--field-bg` | `--surface-raised` | 기본형의 입력 영역 배경. `variant="fill"`은 포커스할 때 이 배경을 사용합니다. Select 옵션 목록 팝업 전체의 배경은 `--surface-raised`를 유지하고, 팝업 안 검색창의 입력 영역에만 적용합니다. |
-| `--field-fill-bg` | `--surface` | `variant="fill"`의 기본·호버 배경 |
-| `--field-border` | 라이트 Neutral 450(`#939393`), DataGrid 필터 행 Neutral 500(`#888888`), 다크 Neutral 550(`#797979`) | 기본형의 기본 테두리. 필드 바깥 배경과 3:1 이상 대비됩니다. fill은 기본 테두리가 투명합니다. |
-| `--field-border-hover` | 라이트 Neutral 600(`#6B6B6B`), 다크 Neutral 400(`#9F9F9F`) | 호버 테두리(기본형·fill) |
-| `--field-text` | `--text` | 입력값과 Select 선택값의 글자색 |
-| `--field-label-width` | `120px` | `labelPosition="left"`의 라벨 열 너비 |
-
-필드 테두리의 기본값은 버튼·슬라이더가 쓰는 `--control-border`, 진행 표시의 남은 구간 색과 별개입니다. 라이트의 채움 카드와 DataGrid 필터 행은 회색 배경에 맞춰 필드 테두리 색을 자동으로 조정합니다. 앱이 직접 만든 `--surface` 영역에 필드를 두면 그 영역에 `--field-border: var(--color-neutral-500)`을 지정합니다. 라이트 `#F5F5F5`에서 3.25:1, 다크 화면·카드에서 4.1:1 이상입니다. 이전 버전에서 `--control-border`로 입력 테두리를 바꿨다면 같은 값을 `--field-border`로 옮깁니다.
-
-포커스하면 테두리 대신 `--focus` 링을 표시합니다. 오류는 `--border-danger`, 비활성은 `--surface-disabled`·`--border-disabled`·`--text-disabled`, 읽기 전용 값은 `--text-readonly`를 유지해 상태를 구분합니다. 앞뒤 내용이나 지우기·비밀번호 버튼이 있는 TextField는 입력을 감싼 그룹이 테두리와 배경을 그립니다. 필드 변수는 `className`이나 상위 영역에 지정합니다. 모든 필드의 `className`은 라벨·입력·문구를 감싼 바깥 요소에 붙습니다.
+이전 버전에서 `--control-border`로 입력 테두리를 바꿨다면 같은 값을 `--field-border`로 옮깁니다.
 
 ### Badge·Chip·Dialog 변수
 
-Button·필드와 같이 패키지는 아래 변수를 선언하지 않고 기본값과 함께 읽기만 합니다. 요소의 `className`에 지정하면 그 컴포넌트에, 상위 요소에 지정하면 영역 안의 모든 `color`에 적용됩니다.
+변수의 기본값과 적용 상태는 각 컴포넌트 문서에 있습니다.
 
-| 변수 | 기본값 | 적용 상태 |
-| --- | --- | --- |
-| `--badge-bg` · `--badge-text` | `color`별 옅은 배경과 글자색. `info`는 `--info-lightest`·`--info`, `primary`는 `--primary-lightest`·`--text-accent` | `variant="default"` 배지 |
-| `--badge-fill-bg` | `color`별 채움색. `info`는 `--info`, `primary`는 `--primary` | `variant="fill"`, `dot`과 대상 위의 `count`. 글자는 `--text-on-color`입니다. |
-| `--chip-background` · `--chip-text` | `color`와 `variant`별 배경·글자색. `soft`는 연한 배경, `outline`은 투명, `fill`은 채움색과 `--text-on-color` | 읽기 전용 칩과 선택하지 않은 칩 |
-| `--chip-border` · `--chip-border-hover` | `color`별 테두리·호버 테두리. `soft`와 `fill`의 테두리는 투명 | 읽기 전용 칩과 선택하지 않은 칩의 1px 테두리. 호버 테두리는 버튼 칩에만 적용 |
-| `--chip-pressed-background` | `color`별 채움색. neutral은 `--primary-lightest` | 선택한 칩(`aria-pressed="true"`)의 배경과 테두리 |
-| `--chip-padding-inline` · `--chip-font-size` | `--space-02` · 본문보다 1px 작은 글자 | 크기별 좌우 여백과 글자 크기의 기준 |
-| `--dialog-size` | 없음(내용 너비) | `size`를 지정하지 않은 Dialog의 너비. `size`에 숫자를 지정하면 이 변수를 Dialog에 씁니다. `sm`·`md`·`lg`는 이 변수보다 우선합니다. |
-| `--dialog-shadow` | `--shadow-dialog` | Dialog 그림자 |
+- `--badge-*`: [Badge의 스타일](https://idenflu.github.io/idenflu-ui/#/components/badge?section=badge-styles-title)
+- `--chip-*`: [Chip의 스타일](https://idenflu.github.io/idenflu-ui/#/components/chips?section=chips-styles-title)
+- `--dialog-size`, `--dialog-shadow`, 비모달 Dialog의 위치: [Dialog의 스타일](https://idenflu.github.io/idenflu-ui/#/components/dialog?section=dialog-styles-title)
 
-비활성 칩은 변수와 관계없이 `--surface-disabled`·`--border-disabled`·`--text-disabled`로 표시하고, 선택한 neutral 칩은 `--primary` 테두리와 글자를 유지합니다. 숫자 `size`로 연 Dialog의 너비는 그 안에서 연 다른 Dialog에 전해지지 않습니다.
+### 차트 색상과 모양
+
+차트는 개발 중이며 기본값이 바뀔 수 있습니다. `--chart-*` 변수의 기본값과 막대 모서리를 `--control-radius`에 연결하는 방법은 [앱에서 색과 모양 바꾸기](https://idenflu.github.io/idenflu-ui/#/components/charts?section=charts-style-title)에, 서버나 사용자가 정한 색을 `colors`로 넘기는 예제는 [Charts 문서](https://idenflu.github.io/idenflu-ui/#/components/charts)에 있습니다. 선을 잇는 방식처럼 기본 모양을 정한 이유는 [차트 설계 결정](../reference/charts.md)을 확인합니다.
+
+차트 밖의 표나 목록에 놓은 `ChartMarker`에는 `colors`가 전달되지 않습니다. 배열 하나를 쓴다면 같은 색을 `color`로 넘깁니다. 테마마다 색이 다르면 앱에서 CSS 변수를 만들어 양쪽에 같은 `var()`를 넘깁니다.
 
 ```css
-/* 상태 칩 영역: 이 안의 칩 배경이 바뀝니다. */
-.statusSummary {
-  --chip-background: var(--surface-raised);
-}
+.channels { --channel-web: #03998c; }
+[data-theme="dark"] .channels { --channel-web: #3cc4c9; }
+```
 
-/* 필터 칩 영역 */
-.filterChips {
-  --chip-border: var(--border-strong);
-  --chip-border-hover: var(--text-secondary);
-}
-
-/* 설정 화면의 크기 없는 Dialog 너비 */
-.settingsPage {
-  --dialog-size: 560px;
-}
+```tsx
+<div className="channels">
+  <LineChart colors={["var(--channel-web)"]} series={channels} {...rest} />
+  <ChartMarker marker="circle" color="var(--channel-web)" /> 홈페이지
+</div>
 ```
 
 ### `classNames`
 
-`classNames`는 기본 클래스 뒤에 앱 클래스를 추가합니다. 바깥 요소는 모든 필드에서 `className`으로 지정하므로 `root` 키는 없습니다. 모든 필드가 같은 키 이름을 사용하며, 지원하지 않는 키는 TypeScript에서 오류로 표시합니다. 외형과 동작은 `variant`, `color`, `size` 같은 속성으로 지정합니다.
+`classNames`는 기본 클래스 뒤에 앱 클래스를 추가합니다. 바깥 요소는 `className`으로 지정하므로 `root` 키는 없습니다. 모든 필드가 같은 키 이름을 사용하며, 지원하지 않는 키는 TypeScript에서 오류로 표시합니다. 외형과 동작은 `variant`, `color`, `size` 같은 속성으로 지정합니다.
 
 | 컴포넌트 | 키 | 적용 요소 |
 | --- | --- | --- |
@@ -361,6 +379,8 @@ Button·필드와 같이 패키지는 아래 변수를 선언하지 않고 기�
 | `Checkbox`, `Radio`, `Switch` | `label` · `input` · `description` | 컨트롤과 글자를 감싼 `label` · 실제 `input` · 설명 |
 | `CheckboxGroup`, `RadioGroup` | `label` · `helperText` · `error` | 묶음 제목인 `legend` · 항목 아래의 도움말 · 오류 문구. `className`은 `fieldset`에 붙습니다. |
 | `Slider` | `label` · `input` | 라벨 · 실제 range `input`. `label`이 없으면 `className`도 `input`에 붙습니다. |
+| `BarChart`, `LineChart` | `legend` · `plot` · `tooltip` | 계열 이름 · 포커스를 받는 그림 영역 · 가리키거나 고른 항목의 값 |
+| `ProportionBar` | `legend` · `plot` · `tooltip` | 구간 이름 · 막대와 기호가 있는 영역 · 가리키거나 누른 구간의 값 |
 
 ```tsx
 <TextField
@@ -381,7 +401,7 @@ Button·필드와 같이 패키지는 아래 변수를 선언하지 않고 기�
 
 ### 화면 조정 CSS 복사
 
-문서 상단 **화면 조정 → CSS 복사**는 위 표와 같은 변수로 현재 설정을 내보냅니다. 모서리는 `--control-radius`, Primary를 바꾼 테마의 포커스는 `--focus`, 채움 버튼은 `--button-bg`·`--button-bg-hover`·`--button-bg-pressed`·`--button-text`를 사용합니다. Primary나 Info를 바꾸면 그 색의 Badge 배경과 글자를 `--badge-bg`·`--badge-text`·`--text-on-color`로 함께 보정합니다. 복사한 CSS를 패키지 스타일 뒤에 적용합니다.
+문서 상단 **화면 조정 → CSS 복사**는 공개 변수로 현재 설정을 내보냅니다. 모서리는 `--control-radius`, Primary를 바꾼 테마의 포커스는 `--focus`, 채움 버튼은 `--button-bg`·`--button-bg-hover`·`--button-bg-pressed`·`--button-text`를 사용합니다. Primary나 Info를 바꾸면 그 색의 Badge 배경과 글자를 `--badge-bg`·`--badge-text`·`--text-on-color`로 함께 보정합니다. 복사한 CSS를 패키지 스타일 뒤에 적용합니다.
 
 Canvas를 바꿔 입력 테두리나 호버 테두리와 배경의 대비가 3:1(반올림 전)보다 낮아지면 Neutral 단계에서 보정합니다. 기본 테두리는 배경에서 멀어지는 쪽으로 처음 3:1에 닿는 단계로 옮기고, 호버 테두리는 거기서 같은 쪽으로 세 단계 떨어진 단계를 씁니다. 예를 들어 라이트 Canvas `#F5F5F5`에서는 Neutral 450(2.82:1)을 Neutral 500(3.25:1)으로, 호버를 Neutral 650으로 바꿉니다. 기본 Canvas와 두 테두리 모두 3:1을 넘는 Canvas는 패키지 값을 그대로 씁니다. 이 보정은 테마별로 적용하고, 패키지 내부 단계 `--_field-border`·`--_field-border-hover`로 내보내므로 앱의 `--field-border`·`--field-border-hover`, DataGrid 필터 행과 셀 편집기의 테두리가 우선합니다. 내부 단계는 공개 계약이 아니므로 패키지를 올린 뒤에는 CSS를 다시 복사합니다.
 
@@ -399,28 +419,7 @@ Canvas를 바꿔 입력 테두리나 호버 테두리와 배경의 대비가 3:1
 
 ### Grid 분기점
 
-각 Grid 컨테이너는 안쪽 여백과 테두리를 제외한 콘텐츠 너비로 열 수와 자식의 칸 수를 함께 정합니다. xs는 0으로 고정합니다. 앱 전체에는 `:root`, 일부 영역에는 상위 요소의 클래스에 다음 변수를 지정합니다.
-
-| 공개 변수 | 기본값 | 루트 글꼴 16px 기준 |
-| --- | --- | --- |
-| `--grid-breakpoint-sm` | 26rem | 416px |
-| `--grid-breakpoint-md` | 40rem | 640px |
-| `--grid-breakpoint-lg` | 60rem | 960px |
-| `--grid-breakpoint-xl` | 80rem | 1280px |
-
-```css
-:root {
-  --grid-breakpoint-lg: 64rem;
-}
-
-.compactGrid {
-  --grid-breakpoint-sm: 320px;
-}
-```
-
-양의 px 또는 rem 값을 지정합니다. 지원하지 않는 값은 해당 구간의 기본값으로 대체합니다. 계산한 너비가 sm부터 xl까지 엄격히 증가하지 않으면 네 구간 모두 기본값을 적용합니다. rem을 사용하면 루트 글꼴 크기를 따라 기준이 바뀝니다.
-
-[Customization 예제](https://idenflu.github.io/idenflu-ui/#/customization?section=customization-grid-title)와 [기존 Grid 전환 안내](../migrations/grid.md)를 참고하세요.
+`--grid-breakpoint-sm`부터 `--grid-breakpoint-xl`까지의 기본값은 [Grid의 스타일](https://idenflu.github.io/idenflu-ui/#/components/grid?section=grid-styles-title)에, 앱 전체나 일부 영역의 기준을 바꾸는 예제와 값을 지정하는 규칙은 [Customization의 Grid 분기점](https://idenflu.github.io/idenflu-ui/#/customization?section=customization-grid-title)에 있습니다. 기존 코드는 [Grid 전환 안내](../migrations/grid.md)를 따라 옮깁니다.
 
 ## 캔버스와 차트에서 토큰 읽기
 

@@ -1,16 +1,18 @@
 import * as React from "react";
 import {
   Button,
+  Chip,
   Icon,
   IconButton,
-  TextField,
   Tree,
   type TreeNode,
 } from "@idenflu/idf-ui-react";
 import { SiteSettings, ThemeControl, usePreferences } from "./controls";
 import { DocumentContents } from "./components/DocumentContents";
+import { DocumentSearch } from "./components/DocumentSearch";
 import { holdInert } from "./inert";
-import { documentationCommit, packageVersionLabel } from "./published-version";
+import { documentationCommit, installedVersionLabel } from "./published-version";
+import { VersionNotice } from "./published-version-notice";
 import routes from "./dist/routes.json";
 import navigation from "./dist/navigation.json";
 import {
@@ -20,75 +22,21 @@ import {
   type DocumentAddress,
   type DocumentSection,
 } from "./document-routes";
-import {
-  cssVariableQuery,
-  documentSearchTarget,
-  minimumSectionQuery,
-  normalizeDocumentSearch as normalize,
-  searchDocuments,
-  searchSections,
-  tokenSearchTarget,
-  type SearchableSection,
-} from "./document-search";
-import tokenNames from "./dist/token-names.json";
-import { tokenKey, tokenSectionId } from "./design-tokens/model";
-import { webReactImplementation } from "./design-tokens/implementations";
-
-// An exact CSS variable name in the document search opens that token's detail here.
-const tokenRoute = "foundations/tokens";
-const designTokensByName = new Map(tokenNames.map(name => [name, {
-  name, id: tokenSectionId(webReactImplementation.id, tokenKey(name)),
-}]));
-
 export type DocumentRoute = (typeof routes)[number] & Omit<DocumentAddress, "path">;
 const menuRoutes = navigation
   .map((path) => routes.find((item) => item.route === path)!)
   .filter((item) => item && !/^patterns\/(layout|page)\//.test(item.route));
-const documentTitles = new Map(menuRoutes.map((item) => [item.route, item.title]));
-// Section results are generated from the page sources at build time. The index is a
-// separate chunk requested on the first search, so pages and examples are never rendered
-// or downloaded to search them. A failed request leaves document results unchanged.
-type SectionIndex = readonly SearchableSection[];
-let sectionIndexRequest: Promise<SectionIndex> | undefined;
-const loadSectionIndex = () =>
-  (sectionIndexRequest ??= import("./dist/search-index.json").then(
-    (module) =>
-      (module.default as SectionIndex).filter((item) =>
-        documentTitles.has(item.route)
-      ),
-    (error) => {
-      sectionIndexRequest = undefined;
-      throw error;
-    }
-  ));
-// Broad words such as 버튼 match many sections; the closest ones are listed.
-const sectionResultLimit = 20;
 // The first group, Getting started, is listed flat above the folded groups.
 const startGroup = menuRoutes[0].group;
-const groups = [
-  ...new Set(
-    menuRoutes
-      .filter((item) => item.group !== startGroup)
-      .map((item) => item.group.split(" / ")[0])
-  ),
-];
-// Keep the sidebar and previous/next links in the same order, even during a search.
-const menuGroups = groups.map(group => {
-  const overview = menuRoutes.find(item => item.group === group && item.route === "patterns/overview");
-  const subgroups = [...new Set(menuRoutes
-    .filter(item => item.group.startsWith(`${group} / `))
-    .map(item => item.group))];
-  const documents = menuRoutes.filter(item => item.group === group && item !== overview);
-  return {group, overview, subgroups, documents};
-});
-const paginationRoutes = [
-  ...menuRoutes.filter(item => item.group === startGroup),
-  ...menuGroups.flatMap(({overview, subgroups, documents}) => [
-    ...(overview ? [overview] : []),
-    ...subgroups.flatMap(subgroup => menuRoutes.filter(item => item.group === subgroup)),
-    ...documents,
-  ]),
-];
+// routes.json lists each group's documents together, so the sidebar, previous/next links
+// and search results share one order; tests/document-menu.test.mjs checks it.
+const menuSections = [...new Set(menuRoutes.map((item) => item.group))].filter(
+  (group) => group !== startGroup
+);
+const menuGroups = [...new Set(menuSections.map((group) => group.split(" / ")[0]))];
+// Subgroups such as Components / 입력 start open, so opening a group shows every document
+// under its heading. Readers can still fold a subgroup they do not need.
+const subgroups = menuSections.filter((group) => group.includes(" / "));
 const currentGroups = (group: string) => {
   const [parent] = group.split(" / ");
   return parent === group ? [group] : [parent, group];
@@ -109,7 +57,6 @@ const aliases: Record<string, string> = {
   states: "foundations/states",
   components: "components/buttons",
   patterns: "patterns/overview",
-  "components/empty-state": "patterns/empty-state",
   "patterns/profile": "patterns/form/profile",
   "components/feedback": "components/badge",
   "components/overlays": "components/dialog",
@@ -173,12 +120,23 @@ const buttonSectionAliases: Partial<
     section: "button-size-title",
   },
 };
-// Old component bookmarks now lead to the migration guide or the matching read-only Chip.
-const movedSections: Record<string, { route: string; section: string }> = {
-  "components/badge/badge-compat": { route: "migration", section: "badge-compat" },
-  "components/badge/badge-anchor-compat": { route: "migration", section: "badge-compat" },
-  "components/chips/chip-migration": { route: "migration", section: "chip-migration" },
-  "components/grid/grid-migration": { route: "migration", section: "grid-migration" },
+// Sections that moved to another document, keyed by the address they were shared at.
+const movedSections: Partial<Record<string, { route: string; section: string }>> = {
+  // The Migration document repeated part of the changelog, so its examples lead to the components.
+  "migration/badge-compat": { route: "components/badge", section: "badge-anchor" },
+  "migration/chip-migration": { route: "components/chips", section: "chip-status" },
+  "migration/grid-migration": { route: "components/grid", section: "grid-container-columns" },
+  "migration/avatar-shape-migration": { route: "components/avatar", section: "avatar-square" },
+  "components/badge/badge-compat": { route: "components/badge", section: "badge-anchor" },
+  "components/badge/badge-anchor-compat": { route: "components/badge", section: "badge-anchor" },
+  "components/chips/chip-migration": { route: "components/chips", section: "chip-status" },
+  "components/grid/grid-migration": { route: "components/grid", section: "grid-container-columns" },
+  // The pattern's search example; its other sections are all in the situations example.
+  "patterns/empty-state/doc-patterns-empty-state-section-2": { route: "components/empty-state", section: "empty-state-announce" },
+  // Usage guidance moved up to follow the first example.
+  "components/data-grid/doc-components-data-grid-section-10": { route: "components/data-grid", section: "data-grid-usage" },
+  "components/drawer/doc-components-drawer-section-4": { route: "components/drawer", section: "drawer-usage" },
+  "patterns/overview/patterns-overview-states": { route: "patterns/overview", section: "patterns-overview-list" },
   "components/badge/workflow-status-badges": { route: "components/chips", section: "workflow-status-chips" },
   "components/chips/doc-components-chips-section-8": { route: "components/chips", section: "chip-sizes" },
   "components/badge/badge-sizes": { route: "components/chips", section: "chip-sizes" },
@@ -186,6 +144,10 @@ const movedSections: Record<string, { route: string; section: string }> = {
   "components/badge/doc-components-badge-section-6": { route: "components/chips", section: "chip-status" },
   "components/badge/doc-components-badge-section-7": { route: "components/chips", section: "chip-variants" },
   "components/badge/doc-components-badge-section-12": { route: "components/chips", section: "chip-category" },
+};
+const movedDocuments: Partial<Record<string, { route: string; section: string }>> = {
+  "patterns/empty-state": { route: "components/empty-state", section: "empty-state-situations" },
+  migration: { route: "installation", section: "installation-migration" },
 };
 // Spinner numbered its sections after two NOVA sections until NovaSpinner was removed in 0.18.0.
 const spinnerSectionAliases: Partial<Record<string, string>> = {
@@ -210,7 +172,12 @@ function resolveRoute() {
   const { path, section, playgroundProps } = parseDocumentHash(location.hash);
   // Old links to individual sections of the basic form used the short alias.
   const canonicalPath = path === "patterns" && section ? "patterns/form/basic" : aliases[path] || path;
-  const moved = section && movedSections[`${canonicalPath}/${section.replace(/-title$/, "")}`];
+  // A removed document opens the section that replaced it, or the one that covers all of it.
+  const address = section?.replace(/-title$/, "") ?? "";
+  const moved =
+    movedSections[`${path}/${address}`] ??
+    movedSections[`${canonicalPath}/${address}`] ??
+    movedDocuments[path];
   if (moved) {
     const page = routes.find((item) => item.route === moved.route);
     if (page) return { ...page, section: `${moved.section}-title` };
@@ -322,13 +289,8 @@ export function DocumentShell({
   const mobile = useMedia("(max-width: 900px)");
   const wide = useMedia("(min-width: 1280px)");
   const [menuOpen, setMenuOpen] = React.useState(false);
-  const [query, setQuery] = React.useState("");
-  // undefined until requested or loaded, null when the request failed.
-  const [sectionIndex, setSectionIndex] = React.useState<
-    SectionIndex | null | undefined
-  >();
   const [expanded, setExpanded] = React.useState(() =>
-    currentGroups(current.group)
+    openCurrentGroups(subgroups, current.group)
   );
   const [toc, setToc] = React.useState<DocumentSection[]>([]);
   const layout = React.useRef<HTMLDivElement>(null),
@@ -337,58 +299,13 @@ export function DocumentShell({
     alignTarget = React.useRef<AlignedSection | null>(null);
   const sidebar = React.useRef<HTMLElement>(null),
     surface = React.useRef<HTMLDivElement>(null),
-    search = React.useRef<HTMLInputElement>(null),
+    closeButton = React.useRef<HTMLButtonElement>(null),
     menuButton = React.useRef<HTMLButtonElement>(null),
     body = React.useRef<HTMLDivElement>(null),
     nav = React.useRef<HTMLElement>(null);
   const restoreFocus = React.useRef(true),
     wasOpen = React.useRef(false),
     initialRoute = React.useRef(true);
-  const needle = normalize(query.trim());
-  // Titles, descriptions, synonyms, routes and Korean group names are searchable.
-  const shown = searchDocuments(menuRoutes, query);
-  // Only a full token name such as --primary-pressed adds a token; it is a map lookup, so
-  // typing never builds token details or measures values.
-  const token = tokenSearchTarget(designTokensByName, query);
-  const tokenOpen =
-    !!token && current.route === tokenRoute && current.section === token.id;
-  // Props, table items, example headings and labels find the section that shows them.
-  const sectionQuery = needle.length >= minimumSectionQuery;
-  const sectionResults = React.useMemo(
-    () => sectionIndex ? searchSections(sectionIndex, query) : [],
-    [sectionIndex, query]
-  );
-  const shownSections = sectionResults.slice(0, sectionResultLimit);
-  const sectionsPending = sectionQuery && sectionIndex === undefined;
-  const resultParts = [
-    token ? "토큰 1개" : "",
-    shown.length ? `문서 ${shown.length}개` : "",
-    sectionResults.length ? `섹션 ${sectionResults.length}개` : "",
-  ].filter(Boolean);
-  const searchStatus =
-    !token && !sectionResults.length && shown.length
-      ? `${shown.length}개 문서`
-      : resultParts.length
-      ? resultParts.join(" · ")
-      : sectionsPending
-      ? "섹션을 찾는 중입니다."
-      : "검색 결과가 없습니다.";
-  const requestSectionIndex = () => {
-    if (sectionIndex) return;
-    loadSectionIndex().then(setSectionIndex, () => setSectionIndex(null));
-  };
-  React.useEffect(() => {
-    if (sectionQuery) requestSectionIndex();
-  }, [sectionQuery]);
-  const updateSearch = (value: string) => {
-    setQuery(value);
-    if (!normalize(value.trim()))
-      setExpanded((previous) => openCurrentGroups(previous, current.group));
-  };
-  const clearSearch = () => {
-    updateSearch("");
-    search.current?.focus();
-  };
   const closeMenu = (restore = true) => {
     restoreFocus.current = restore;
     setMenuOpen(false);
@@ -482,21 +399,14 @@ export function DocumentShell({
     if (path === current.route && !current.section)
       requestAnimationFrame(focusHeading);
   };
-  // A link click keeps its own navigation; Enter sets the hash. The open target gets focus again.
-  const openSearchTarget = (
-    route: string,
-    section: string,
-    event?: React.MouseEvent
-  ) => {
-    if (event && !isStandardClick(event)) return;
-    closeMenu(false);
-    if (current.route === route && current.section === section) {
-      event?.preventDefault();
+  // Selecting the open document or section again keeps the address and focuses it.
+  const openSearchResult = (route: string, section?: string) => {
+    if (section && current.route === route && current.section === section)
       requestAnimationFrame(() => focusSection(section));
-    } else if (!event) location.hash = documentHref(route, section);
-  };
-  const openToken = (event?: React.MouseEvent) => {
-    if (token) openSearchTarget(tokenRoute, token.id, event);
+    else {
+      location.hash = documentHref(route, section);
+      if (!section) navigate(route);
+    }
   };
 
   React.useLayoutEffect(() => {
@@ -505,7 +415,7 @@ export function DocumentShell({
       mobile && !open && sidebar.current ? holdInert(sidebar.current) : undefined;
     if (surface.current) surface.current.inert = open;
     document.body.classList.toggle("sidebar-open", open);
-    if (open) search.current?.focus();
+    if (open) closeButton.current?.focus();
     else if (wasOpen.current && mobile && restoreFocus.current)
       menuButton.current?.focus();
     wasOpen.current = open;
@@ -521,19 +431,6 @@ export function DocumentShell({
       if (event.isComposing || event.keyCode === 229) return;
       // A wide example covering the document makes the header inert; keep it closed.
       if (!menuOpen && topbar.current?.closest("[inert]")) return;
-      if (
-        event.key === "/" &&
-        !event.ctrlKey &&
-        !event.metaKey &&
-        !event.altKey &&
-        !(event.target as Element).closest(
-          'input,textarea,select,[contenteditable]:not([contenteditable="false"])'
-        )
-      ) {
-        event.preventDefault();
-        if (mobile && !menuOpen) setMenuOpen(true);
-        else search.current?.focus();
-      }
       if (!mobile || !menuOpen) return;
       if (event.key === "Escape") {
         event.preventDefault();
@@ -619,45 +516,41 @@ export function DocumentShell({
     return () => cancelAnimationFrame(frame);
   }, [current.route, current.section]);
 
-  const index = paginationRoutes.findIndex(
+  const index = menuRoutes.findIndex(
     (item) => item.route === current.route
   );
-  const previous = index > 0 ? paginationRoutes[index - 1] : null,
-    next = index >= 0 ? paginationRoutes[index + 1] : null;
+  const previous = index > 0 ? menuRoutes[index - 1] : null,
+    next = index >= 0 ? menuRoutes[index + 1] : null;
   const documentNode = (item: DocumentRoute): TreeNode => ({
     value: item.route,
-    label: item.title,
+    label: item.preview ? (
+      <span className="docs-preview-label">
+        {item.title}
+        <Chip size="sm" variant="outline" color="info">개발 중</Chip>
+      </span>
+    ) : item.title,
     href: documentHref(item.route),
   });
   const documentsIn = (group: string) =>
-    shown
+    menuRoutes
       .filter((item) => item.group === group)
       .map(documentNode);
   const navigationItems = documentsIn(startGroup);
-  for (const {group, overview, subgroups, documents} of menuGroups) {
-    const children = subgroups.flatMap((subgroup) => {
-      const documents = documentsIn(subgroup);
-      return documents.length
-        ? [
-            {
-              value: subgroup,
-              label: subgroup.split(" / ").pop(),
-              children: documents,
-            },
-          ]
-        : [];
-    });
-    const items = [
-      ...(overview && shown.includes(overview) ? [documentNode(overview)] : []),
-      ...children,
-      ...documents.filter(item => shown.includes(item)).map(documentNode),
+  for (const group of menuGroups) {
+    const children = [
+      ...documentsIn(group),
+      ...subgroups
+        .filter((subgroup) => subgroup.startsWith(`${group} / `))
+        .map((subgroup) => ({
+          value: subgroup,
+          label: subgroup.split(" / ").pop(),
+          children: documentsIn(subgroup),
+        }))
+        .filter((subgroup) => subgroup.children.length),
     ];
-    if (items.length)
-      navigationItems.push({ value: group, label: group, children: items });
+    if (children.length)
+      navigationItems.push({ value: group, label: group, children });
   }
-  const navigationExpanded = needle
-    ? [...new Set(shown.flatMap((item) => currentGroups(item.group)))]
-    : expanded;
   return (
     <div className="docs-layout site-app" ref={layout}>
       <a
@@ -689,6 +582,7 @@ export function DocumentShell({
             Idenflu UI
           </a>
           <IconButton
+            ref={closeButton}
             className="sidebar-close"
             type="button"
             label="메뉴 닫기"
@@ -698,57 +592,7 @@ export function DocumentShell({
           </IconButton>
           <p>Design system</p>
           <p className="sidebar-implementation">
-            <span>React</span> · {packageVersionLabel}
-          </p>
-        </div>
-        <div className="docs-search">
-          <TextField
-            ref={search}
-            id="docs-search"
-            label="문서 검색"
-            hideLabel
-            type="search"
-            placeholder="문서 검색 · /"
-            autoComplete="off"
-            aria-describedby="docs-search-status"
-            size="sm"
-            value={query}
-            onChange={(event) => updateSearch(event.target.value)}
-            onFocus={requestSectionIndex}
-            onKeyDown={(event) => {
-              if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
-              if (event.key === "Escape" && query) {
-                event.preventDefault();
-                event.stopPropagation();
-                clearSearch();
-              } else if (event.key === "Enter" && token) {
-                // The query is the token's exact name, so its detail comes before matching documents.
-                event.preventDefault();
-                openToken();
-              } else if (event.key === "Enter" && shown.length) {
-                event.preventDefault();
-                // An exact title wins over earlier partial matches, such as Datetime picker for Time picker.
-                const target = documentSearchTarget(shown, query)!;
-                location.hash = documentHref(target.route);
-                navigate(target.route);
-              } else if (event.key === "Enter" && sectionQuery) {
-                event.preventDefault();
-                const input = event.currentTarget;
-                const first = shownSections[0]?.item;
-                if (first) openSearchTarget(first.route, first.section);
-                else if (sectionsPending) {
-                  // Enter can beat the first index download. Ignore it if the user moved on.
-                  loadSectionIndex().then(index => {
-                    if (document.activeElement !== input || input.value !== query) return;
-                    const match = searchSections(index, query)[0]?.item;
-                    if (match) openSearchTarget(match.route, match.section);
-                  }, () => setSectionIndex(null));
-                }
-              }
-            }}
-          />
-          <p id="docs-search-status" role="status">
-            {searchStatus}
+            <span>React</span> · {installedVersionLabel}
           </p>
         </div>
         <nav
@@ -757,111 +601,14 @@ export function DocumentShell({
           ref={nav}
           aria-label="문서 탐색"
         >
-          {token && (
-            <div
-              className="docs-search-group"
-              role="group"
-              aria-labelledby="docs-search-token-title"
-            >
-              <p className="docs-search-group-title" id="docs-search-token-title">
-                토큰
-              </p>
-              <a
-                className="docs-search-token"
-                href={documentHref(tokenRoute, token.id)}
-                aria-current={tokenOpen ? "page" : undefined}
-                onClick={(event) => openToken(event)}
-              >
-                <code>{token.name}</code>
-                <span>Design Tokens 상세</span>
-              </a>
-            </div>
-          )}
-          {(token || !!shownSections.length) && !!shown.length && (
-            <p className="docs-search-group-title docs-search-documents-title">
-              문서
-            </p>
-          )}
-          {!shown.length && !token && !shownSections.length && !sectionsPending && (
-            <div className="docs-search-empty">
-              <p>
-                {cssVariableQuery(query)
-                  ? "토큰은 --primary-pressed처럼 전체 CSS 변수 이름으로 찾을 수 있습니다."
-                  : "문서 이름이나 다른 키워드로 검색해보세요."}
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                color="secondary"
-                onClick={clearSearch}
-              >
-                전체 문서 보기
-              </Button>
-            </div>
-          )}
-          {!!navigationItems.length && (
-            <Tree
-              label="문서 목록"
-              items={navigationItems}
-              value={current.route}
-              expanded={navigationExpanded}
-              onValueChange={navigate}
-              onExpandedChange={needle ? undefined : setExpanded}
-            />
-          )}
-          {!!shownSections.length && (
-            <div
-              className="docs-search-group docs-search-sections"
-              role="group"
-              aria-labelledby="docs-search-sections-title"
-            >
-              <p className="docs-search-group-title" id="docs-search-sections-title">
-                섹션
-              </p>
-              <ul className="docs-search-section-list">
-                {shownSections.map(({ item, field, match }) => {
-                  const documentTitle = documentTitles.get(item.route)!;
-                  // A matched name or keyword is shown when the title does not contain it.
-                  const term = field === "title" ? "" : match;
-                  return (
-                    <li key={`${item.route}?${item.section}`}>
-                      <a
-                        className="docs-search-section"
-                        href={documentHref(item.route, item.section)}
-                        aria-label={[documentTitle, item.title, term]
-                          .filter(Boolean)
-                          .join(" · ")}
-                        aria-current={
-                          current.route === item.route &&
-                          current.section === item.section
-                            ? "location"
-                            : undefined
-                        }
-                        onClick={(event) =>
-                          openSearchTarget(item.route, item.section, event)
-                        }
-                      >
-                        <span className="docs-search-section-document">
-                          {documentTitle}
-                        </span>
-                        <span className="docs-search-section-title">
-                          {item.title}
-                        </span>
-                        {term && <code>{term}</code>}
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-              {sectionResults.length > shownSections.length && (
-                <p className="docs-search-section-more">
-                  가까운 섹션 {shownSections.length}개를 표시합니다. 검색어를
-                  더 입력해 좁혀보세요.
-                </p>
-              )}
-            </div>
-          )}
+          <Tree
+            label="문서 목록"
+            items={navigationItems}
+            value={current.route}
+            expanded={expanded}
+            onValueChange={navigate}
+            onExpandedChange={setExpanded}
+          />
         </nav>
         <div className="sidebar-footer">
           <p>
@@ -898,6 +645,7 @@ export function DocumentShell({
             </span>
           </nav>
           <div className="docs-topbar-tools">
+            <DocumentSearch documents={menuRoutes} onSelect={openSearchResult} />
             <SiteSettings tooltipPlacement="bottom" />
             <ThemeControl tooltipPlacement="bottom" />
             <Button
@@ -926,6 +674,7 @@ export function DocumentShell({
                 {current.title}
               </h1>
               <p className="doc-description">{current.description}</p>
+              <VersionNotice />
             </header>
           )}
           {current.route !== "overview" && toc.length > 1 && (
@@ -977,7 +726,7 @@ export function DocumentShell({
           </nav>
         </main>
         <footer className="docs-footer">
-          <span>Idenflu UI · {packageVersionLabel}{documentationCommit && ` · 문서 ${documentationCommit}`}</span>
+          <span>Idenflu UI · {installedVersionLabel}{documentationCommit && ` · 문서 ${documentationCommit}`}</span>
           <span>
             {values.controlHeight}px height / {values.radius}px radius /{" "}
             {spacing}px spacing

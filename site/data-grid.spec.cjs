@@ -7,7 +7,7 @@ const projectGrid = page => page.getByRole('group', {name:'프로젝트 데이�
 test('data grid supports search, current-page selection and page size without document overflow', async ({page}) => {
   await page.goto(route);
   const grid = projectGrid(page);
-  await expect(page.getByRole('heading',{level:1})).toHaveText('Data grid');
+  await expect(page.getByRole('heading',{level:1})).toHaveText('DataGrid');
   await grid.getByRole('checkbox',{name:'현재 페이지 전체 선택',exact:true}).check();
   await expect(grid.locator('.idsDataGrid-selectionCount')).toContainText('5개 선택됨');
   await grid.getByRole('button',{name:'2페이지',exact:true}).click();

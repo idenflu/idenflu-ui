@@ -6,12 +6,11 @@ import { fileURLToPath } from 'node:url';
 import { releaseGit, isSha } from './release-git.mjs';
 import { githubServices } from './release-services.mjs';
 import {
-  baseline, changelogFor, chooseBump, nextVersion, prepareFiles, publishedNotes, requireThat, tagName,
+  baseline, changelogFor, chooseBump, nextVersion, packageUrl, prepareFiles, publishedNotes, requireThat, tagName,
 } from './release-plan.mjs';
 
 const checksum = archive => 'sha512-' + createHash('sha512').update(readFileSync(archive)).digest('base64');
 const delay = () => new Promise(resolve => setTimeout(resolve, 5000));
-const packageUrl = 'https://github.com/orgs/idenflu/packages/npm/package/idf-ui-react';
 
 function confirmed(registry, state) {
   requireThat(registry.latest === state.version && registry.integrity === state.integrity,
@@ -52,7 +51,7 @@ function prepare(git, services, temp, oldTip, state, notes) {
   return { archive, commit };
 }
 
-export async function runRelease({ git, services, repo, sha, ref, bump, run, first = baseline, log = console.log, wait = delay }) {
+export async function runRelease({ git, services, repo, sha, ref, bump, run, first = baseline, log = console.log, wait = delay, summary = {} }) {
   requireThat(ref === 'refs/heads/main' && isSha(sha), 'main에서만 실행할 수 있습니다.');
   requireThat(['auto', 'major', 'minor', 'patch'].includes(bump), '버전 유형을 선택하세요.');
   const url = `https://github.com/${repo}`;
@@ -99,6 +98,8 @@ export async function runRelease({ git, services, repo, sha, ref, bump, run, fir
   }
   const { version, previous, source } = state;
   requireThat(version === nextVersion(previous, state.bump), '준비된 버전이 올바르지 않습니다.');
+  // A resumed release may have a different source and version from this dispatch.
+  Object.assign(summary, { version, previous, source });
   const tag = tagName(version);
   const picked = resume || bump !== 'auto' ? '' : ' 자동 선택';
   log(`[${previous} → ${version}](${packageUrl}) · \`${state.bump}\`${picked} · [원본 main](${url}/commit/${source})`);
@@ -125,6 +126,7 @@ export async function runRelease({ git, services, repo, sha, ref, bump, run, fir
       log(`[게시 커밋](${url}/commit/${commit}) 준비 완료`);
       checkBranches(git, main, commit);
       requireThat(checksum(candidate.archive) === state.integrity, '검증 후 게시 파일이 변경되었습니다.');
+      summary.stage = 'requested';
       services.publish(candidate.archive);
       sent = true;
       for (let attempt = 0; attempt < 6; attempt++) {
@@ -135,9 +137,12 @@ export async function runRelease({ git, services, repo, sha, ref, bump, run, fir
     }
     confirmed(receipt, state);
     published = true;
+    summary.stage = 'confirmed';
     log('GitHub Packages 게시 버전과 SHA-512 확인 완료');
     const complete = { ...state, status: 'published', commit, publishedAt: receipt.publishedAt, completedRun: run };
     const { body, changelog } = publishedNotes(git.show(commit, 'CHANGELOG.md'), complete, url);
+    summary.changes = body.split('\n').filter(line => line.startsWith('- ')).slice(0, 5)
+      .map(line => line.slice(2, 202));
     const target = git.tag(tag);
     requireThat(!target || target === commit, '동일 태그가 다른 커밋에 있습니다.');
     if (!target) git.pushTag(commit, tag);
@@ -180,8 +185,20 @@ async function main() {
     console.log(message);
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, `- ${message}\n`);
   };
-  await runRelease({ git: releaseGit(process.cwd(), pushToken), services: githubServices(repo, token),
-    repo, ref, run, sha, bump: process.env.RELEASE_BUMP, log });
+  const summary = {};
+  try {
+    await runRelease({ git: releaseGit(process.cwd(), pushToken), services: githubServices(repo, token),
+      repo, ref, run, sha, bump: process.env.RELEASE_BUMP, log, summary });
+  } finally {
+    // Keep notification metadata separate from the release receipt and any error output.
+    if (process.env.GITHUB_OUTPUT) {
+      try {
+        appendFileSync(process.env.GITHUB_OUTPUT, `summary=${JSON.stringify(summary)}\n`);
+      } catch {
+        console.warn('::warning::패키지 게시 알림에 사용할 요약을 저장하지 못했습니다.');
+      }
+    }
+  }
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {

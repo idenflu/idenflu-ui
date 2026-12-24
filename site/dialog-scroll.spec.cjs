@@ -7,6 +7,7 @@ const requireReact = createRequire(resolve(packageRoot, 'package.json'));
 const { build } = requireReact('esbuild');
 let fixtureScript;
 let fixtureStyles;
+let motionStyles;
 
 test.use({launchOptions: {
   executablePath: process.env.IDENFLU_TEST_CHROMIUM,
@@ -19,16 +20,19 @@ test.beforeAll(async () => {
     'src/components/dialog/dialog.css',
     'src/components/drawer/drawer.css',
   ].map(file => readFile(resolve(packageRoot, file), 'utf8')))).join('\n');
+  motionStyles = await readFile(resolve(packageRoot, 'src/styles/shared.css'), 'utf8');
   const result = await build({stdin:{resolveDir:packageRoot, loader:'tsx', contents:`
     import * as React from 'react';
     import {createRoot} from 'react-dom/client';
     import {Button, Dialog, Drawer} from './src';
     function Fixture() {
-      const [open,setOpen]=React.useState(false),[nested,setNested]=React.useState(false),[mounted,setMounted]=React.useState(true);
+      const [open,setOpen]=React.useState(false),[nested,setNested]=React.useState(false),[mounted,setMounted]=React.useState(true),[drawer,setDrawer]=React.useState(null);
       return <main style={{minHeight:'2400px'}}><section style={{paddingTop:320}}>
         <div id="width-marker" style={{width:'60%',marginInline:'auto'}}>배경 정렬 기준</div>
         <span id="fixed-marker" style={{position:'fixed',top:0,right:'var(--ids-scroll-lock-right, 0px)'}}>고정 요소</span>
         <Button onClick={()=>{setMounted(true);setNested(false);setOpen(true);}}>모달 열기</Button>
+        <Button onClick={()=>setDrawer(true)}>서랍 열기</Button>
+        {drawer!==null&&<Drawer open={drawer} onOpenChange={setDrawer} aria-label="서랍"><Button onClick={()=>setDrawer(false)}>서랍 닫기</Button></Drawer>}
         {mounted&&<Dialog open={open} onOpenChange={setOpen} aria-label="스크롤 잠금 시험">
           <h2>스크롤 잠금 시험</h2>
           <Button onClick={()=>setNested(true)}>중첩 창 열기</Button>
@@ -36,6 +40,7 @@ test.beforeAll(async () => {
           <Drawer open={nested} onOpenChange={setNested} aria-label="중첩 창">
             <h2>중첩 창</h2><Button onClick={()=>setNested(false)}>중첩 창 닫기</Button>
             <Button onClick={()=>setMounted(false)}>모달 모두 제거</Button>
+            <Button onClick={()=>{setNested(false);setOpen(false);}}>모두 닫기</Button>
           </Drawer>
         </Dialog>}
       </section></main>;
@@ -151,4 +156,74 @@ test('short pages do not gain an empty scrollbar gutter when a modal opens', {ta
   expect(during.viewportGap).toBe(0);
   await page.keyboard.press('Escape');
   expect((await state(page)).overflow).toBe('auto');
+});
+
+/**
+ * Presses a button when one is given and holds the panel's transitions at `time`, so the
+ * position is read in the same frame. Returns the position as painted then.
+ */
+const press = (page, panel, button, time = 0) => page.evaluate(async ([panel, button, time]) => {
+  if (button) [...document.querySelectorAll('button')].find(item => item.textContent === button).click();
+  // React applies the click in a microtask, still before the next frame.
+  await new Promise(resolve => queueMicrotask(resolve));
+  const dialog = document.querySelector(`dialog[aria-label="${panel}"]`);
+  for (const item of dialog.getAnimations()) if (item instanceof CSSTransition) { item.pause(); item.currentTime = time; }
+  const { left, top } = dialog.getBoundingClientRect(), style = getComputedStyle(dialog);
+  return { left, top, opacity: +style.opacity, display: style.display, gap: innerWidth - document.documentElement.clientWidth };
+}, [panel, button, time]);
+const finish = page => page.evaluate(async () => {
+  for (const item of document.getAnimations()) if (item instanceof CSSTransition) item.finish();
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+});
+const heldAnimations = page => page.evaluate(() => [...document.querySelectorAll('dialog')].flatMap(item => item.getAnimations()).length);
+
+test('panels fade out where they were although the page scrollbar comes back', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await mount(page);
+  await page.addStyleTag({content:motionStyles});
+  for (const [panel, open, close] of [['스크롤 잠금 시험', '모달 열기', '닫기'], ['서랍', '서랍 열기', '서랍 닫기']]) {
+    await press(page, panel, open);
+    await finish(page);
+    const shown = await press(page, panel);
+    expect(shown.gap, panel).toBe(0);
+    const leaving = await press(page, panel, close);
+    expect(leaving.gap, panel).toBeGreaterThan(0);
+    expect(leaving.left, panel).toBeCloseTo(shown.left, 1);
+    expect(leaving.top, panel).toBeCloseTo(shown.top, 1);
+    const midway = await press(page, panel, null, 60);
+    expect(midway.opacity, panel).toBeGreaterThan(0);
+    expect(midway.opacity, panel).toBeLessThan(1);
+    if (panel === '서랍') expect(midway.left).toBeGreaterThan(shown.left);
+    else expect(midway.left).toBeCloseTo(shown.left, 1);
+
+    // Opened again while it leaves, it ends up exactly where it was.
+    const reopened = await press(page, panel, open);
+    expect(reopened.left, panel).toBeCloseTo(midway.left, 1);
+    await finish(page);
+    const again = await press(page, panel);
+    expect(again.left, panel).toBeCloseTo(shown.left, 1);
+    expect(again.top, panel).toBeCloseTo(shown.top, 1);
+
+    await press(page, panel, close);
+    await finish(page);
+    expect((await press(page, panel)).display, panel).toBe('none');
+    expect(await heldAnimations(page), panel).toBe(0);
+  }
+});
+
+test('panels closed together both stay in place', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await mount(page);
+  await page.addStyleTag({content:motionStyles});
+  await press(page, '스크롤 잠금 시험', '모달 열기');
+  await press(page, '중첩 창', '중첩 창 열기');
+  await finish(page);
+  const outer = await press(page, '스크롤 잠금 시험'), inner = await press(page, '중첩 창');
+  const innerLeaving = await press(page, '중첩 창', '모두 닫기');
+  const outerLeaving = await press(page, '스크롤 잠금 시험');
+  expect(outerLeaving.gap).toBeGreaterThan(0);
+  expect(outerLeaving.left).toBeCloseTo(outer.left, 1);
+  expect(innerLeaving.left).toBeCloseTo(inner.left, 1);
+  await finish(page);
+  expect(await heldAnimations(page)).toBe(0);
 });

@@ -10,13 +10,34 @@ import type { Size } from "../../shared/types";
 
 export interface PaginationProps
   extends Omit<React.HTMLAttributes<HTMLElement>, "onChange"> {
+  /** 현재 페이지 번호이며 1부터 시작합니다. onPageChange에서 앱이 갱신합니다. */
   page: number;
+  /** 전체 페이지 수입니다. 1보다 작으면 한 페이지로 표시합니다. */
   pageCount: number;
+  /**
+   * 버튼이나 바로 이동 입력으로 고른 페이지 번호를 전달합니다. 입력한 번호가 1부터 pageCount
+   * 사이가 아니면 호출하지 않습니다.
+   */
   onPageChange: (page: number) => void;
+  /**
+   * 이전 버튼의 접근 가능한 이름입니다.
+   * @defaultValue LocaleProvider의 pagination.previous 문구
+   */
   previousLabel?: string;
+  /**
+   * 다음 버튼의 접근 가능한 이름입니다.
+   * @defaultValue LocaleProvider의 pagination.next 문구
+   */
   nextLabel?: string;
+  /**
+   * 페이지 번호를 받아 번호 버튼의 접근 가능한 이름을 만듭니다.
+   * @defaultValue LocaleProvider의 pagination.page 문구
+   */
   pageLabel?: (page: number) => string;
-  /** Button height: sm, md or lg. Defaults to md. */
+  /**
+   * 페이지 버튼의 높이를 sm·md·lg로 정합니다.
+   * @defaultValue 'md'
+   */
   size?: Size;
 }
 

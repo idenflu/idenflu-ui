@@ -111,7 +111,8 @@ export function MotionDemos() {
       >
         <ul className="site-install-notes">
           <li>호버·포커스·선택처럼 바로 반응해야 하는 상태 전환은 <code>--motion-fast</code>와 <code>--motion-easing</code>을 사용합니다.</li>
-          <li>Dialog·Drawer 등장과 진행률 변화처럼 나타나거나 값이 자리 잡는 움직임은 <code>--motion-normal</code>과 <code>--motion-easing-out</code>을 사용합니다.</li>
+          <li>Dialog·Drawer를 열거나 진행률이 바뀔 때처럼 나타나거나 값이 자리 잡는 움직임은 <code>--motion-normal</code>과 <code>--motion-easing-out</code>을 사용합니다.</li>
+          <li>Dialog·Drawer를 닫을 때는 다음 작업을 막지 않도록 <code>--motion-fast</code>로 짧게 사라지게 합니다. 창마다 모션을 끄려면 <code>motion={"{false}"}</code>를 지정합니다.</li>
           <li>넓은 영역이 이동할 때만 <code>--motion-slow</code>를 사용합니다.</li>
           <li>운영체제에서 움직임 줄이기를 켠 사용자에게는 전환 없이 결과만 보여줍니다.</li>
         </ul>
@@ -152,7 +153,7 @@ export function MotionDemos() {
       <Section
         id="motion-reduced"
         title="움직임 줄이기 설정"
-        description="운영체제의 움직임 줄이기(prefers-reduced-motion: reduce)를 켜면 패키지는 Dialog·Drawer 등장과 진행률 변화 애니메이션을 표시하지 않습니다."
+        description="운영체제의 움직임 줄이기(prefers-reduced-motion: reduce)를 켜면 패키지는 Dialog·Drawer를 모션 없이 바로 여닫고 진행률 변화 애니메이션을 표시하지 않습니다."
       >
         <p className="component-helper" role="status" data-reduced-motion={reduced ? "reduce" : "no-preference"}>
           {reduced

@@ -28,10 +28,10 @@ export function PermissionsPattern() {
         </ul>
         <h3>관련 패턴</h3>
         <ul>
-          <li><a href={documentHref("patterns/layout")}>Layout</a> · 역할 관리 화면을 포함한 전체 업무 샘플입니다. 관리자가 역할에 권한을 연결하는 화면을 확인합니다.</li>
+          <li><a href={documentHref("patterns/layout")}>앱 레이아웃</a> · 역할 관리 화면을 포함한 전체 업무 샘플입니다. 관리자가 역할에 권한을 연결하는 화면을 확인합니다.</li>
           <li><a href={documentHref("patterns/form/states")}>읽기 전용과 비활성</a> · 수정할 수 없는 값과 사용할 수 없는 입력의 차이를 폼 단위로 설명합니다.</li>
-          <li><a href={documentHref("patterns/project-detail")}>상세·수정</a> · 권한이 있는 사용자가 항목을 고치고 목록으로 돌아가는 흐름입니다.</li>
-          <li><a href={documentHref("patterns/empty-state")}>Empty state</a> · 내용이 없는 화면에서 상황과 다음 행동을 알리는 기준입니다. 권한 안내 화면의 문구를 정할 때 함께 참고합니다.</li>
+          <li><a href={documentHref("patterns/project-detail")}>상세 조회와 수정</a> · 권한이 있는 사용자가 항목을 고치고 목록으로 돌아가는 흐름입니다.</li>
+          <li><a href={documentHref("components/empty-state")}>EmptyState</a> · 내용이 없는 화면에서 상황과 다음 행동을 알리는 기준입니다. 권한 안내 화면의 문구를 정할 때 함께 참고합니다.</li>
         </ul>
       </Section>
     </>

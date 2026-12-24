@@ -24,6 +24,7 @@ import {
   type WorkspaceRole,
 } from "./layout-role-data";
 import { type Member } from "./layout-workspace-data";
+import { useLeavingValue } from "./leaving-value";
 
 const permissionGroups = [
   ...new Set(rolePermissions.map((item) => item.group)),
@@ -127,6 +128,12 @@ export function RoleManagementPage({
     !!deleting &&
     (!deletingMemberCount ||
       replacements.some((role) => role.id === replacementId));
+  const shownEditor = useLeavingValue(editor);
+  const shownDeletion = useLeavingValue(
+    deleting
+      ? { name: deleting.name, memberCount: deletingMemberCount, replacements }
+      : null
+  );
   React.useEffect(() => {
     if (selected && selected.id !== selectedId) setSelectedId(selected.id);
   }, [selected?.id, selectedId]);
@@ -281,7 +288,7 @@ export function RoleManagementPage({
                 역할 목록{" "}
                 <span className="layout-role-list-count">{roles.length}개</span>
               </h2>
-              <Button ref={addButton} size="sm" onClick={() => openEditor()}>
+              <Button ref={addButton} variant="soft" size="sm" onClick={() => openEditor()}>
                 <Icon name="plus" />
                 역할 추가
               </Button>
@@ -685,10 +692,10 @@ export function RoleManagementPage({
         <header>
           <div>
             <DialogTitle id={`${dialogId}-edit-title`}>
-              {editor?.id ? "역할 수정" : "역할 추가"}
+              {shownEditor?.id ? "역할 수정" : "역할 추가"}
             </DialogTitle>
             <p id={`${dialogId}-edit-description`}>
-              {editor?.id
+              {shownEditor?.id
                 ? "이름과 설명을 수정합니다. 멤버의 역할 이름도 함께 반영됩니다."
                 : "역할을 만든 뒤 사용 권한과 수신 알림을 설정하세요."}
             </p>
@@ -703,7 +710,7 @@ export function RoleManagementPage({
           </Button>
         </header>
         <DialogContent>
-          {editor && (
+          {shownEditor && (
             <form
               id={formId}
               className="layout-role-form"
@@ -715,9 +722,10 @@ export function RoleManagementPage({
                 label="역할 이름"
                 prefix={<Icon name="shield-check" />}
                 prefixDecorative
-                value={editor.name}
+                value={shownEditor.name}
                 onChange={(event) => {
-                  setEditor({ ...editor, name: event.target.value });
+                  const { value } = event.target;
+                  setEditor((current) => current && { ...current, name: value });
                   setNameError("");
                 }}
                 required
@@ -727,10 +735,13 @@ export function RoleManagementPage({
               />
               <TextArea
                 label="역할 설명"
-                value={editor.description}
-                onChange={(event) =>
-                  setEditor({ ...editor, description: event.target.value })
-                }
+                value={shownEditor.description}
+                onChange={(event) => {
+                  const { value } = event.target;
+                  setEditor(
+                    (current) => current && { ...current, description: value }
+                  );
+                }}
                 maxLength={240}
                 rows={3}
                 placeholder="역할의 목적과 담당 업무를 적어주세요."
@@ -743,7 +754,7 @@ export function RoleManagementPage({
             취소
           </Button>
           <Button type="submit" form={formId}>
-            {editor?.id ? "저장" : "역할 추가"}
+            {shownEditor?.id ? "저장" : "역할 추가"}
           </Button>
         </DialogActions>
       </Dialog>
@@ -771,24 +782,24 @@ export function RoleManagementPage({
         <DialogContent>
           <div className="layout-role-form">
             <p id={`${dialogId}-delete-description`}>
-              <strong>{deleting?.name}</strong> 역할을 삭제할까요? 연결된 권한과
+              <strong>{shownDeletion?.name}</strong> 역할을 삭제할까요? 연결된 권한과
               알림 설정도 함께 삭제됩니다.
             </p>
-            {deletingMemberCount > 0 ? (
+            {shownDeletion && shownDeletion.memberCount > 0 ? (
               <>
-                {replacements.length ? (
+                {shownDeletion.replacements.length ? (
                   <Select
                     label="대체 역할"
                     value={replacementId}
                     onValueChange={setReplacementId}
-                    options={replacements.map((role) => ({
+                    options={shownDeletion.replacements.map((role) => ({
                       value: role.id,
                       label: role.name,
                     }))}
                     placeholder="대체 역할 선택"
                     required
                     popupStrategy="fixed"
-                    helperText={`이 역할을 사용하는 멤버 ${deletingMemberCount}명에게 적용할 대체 역할을 선택하세요.`}
+                    helperText={`이 역할을 사용하는 멤버 ${shownDeletion.memberCount}명에게 적용할 대체 역할을 선택하세요.`}
                   />
                 ) : (
                   <p className="field-error">

@@ -1,12 +1,20 @@
 import * as React from 'react';
 import { defaultRangeExtractor, measureElement, observeElementOffset, useVirtualizer, type Range, type Virtualizer } from '@tanstack/react-virtual';
+import { useClientLayoutEffect } from '../../shared/use-client-layout-effect';
 import { TableBody } from '../table/Table';
 import type { PrepareTableScrollRef } from '../table/TableScrollbars';
 
 export interface DataGridVirtualizationOptions {
-  /** Initial estimate only. Mounted rows are measured at their actual height. */
+  /**
+   * 아직 렌더링하지 않은 행의 예상 높이(px)입니다. 16~1000 안에서 적용하며, 렌더링한 행은 실제
+   * 높이를 사용합니다. 실제 높이에 가까울수록 스크롤 위치를 적게 보정합니다.
+   * @defaultValue 56, compact에서는 40
+   */
   estimateRowHeight?: number;
-  /** Extra rows before and after the viewport. Defaults to 8. */
+  /**
+   * 보이는 영역의 앞뒤로 미리 렌더링할 행 수입니다. 0~100 안에서 적용합니다.
+   * @defaultValue 8
+   */
   overscan?: number;
 }
 
@@ -123,18 +131,44 @@ export function useDataGridVirtualization<T>({enabled, rows, getRowId, scrollRef
     return () => { observer?.disconnect(); win.removeEventListener('resize', update); };
   }, [enabled, headerRef, headerRows, density]);
 
-  const previousWindow = React.useRef({enabled, resetKey, count:rows.length});
-  React.useEffect(() => {
-    const previous = previousWindow.current;
-    previousWindow.current = {enabled, resetKey, count:rows.length};
-    if ((!enabled && !previous.enabled) || (previous.enabled === enabled && previous.resetKey === resetKey && rows.length >= previous.count)) return;
+  // Read before the commit mounts rows and compensates their measured heights.
+  const renderedOffset = virtualizer.scrollOffset;
+  const previousRows = React.useRef({enabled, resetKey, rowIds});
+  useClientLayoutEffect(() => {
+    const previous = previousRows.current;
+    previousRows.current = {enabled, resetKey, rowIds};
+    if (!enabled || !previous.enabled || previous.resetKey !== resetKey || previous.rowIds === rowIds) return;
     const element = scrollRef.current;
     if (!element) return;
-    // Only the vertical axis is reset; pinned columns and horizontal position
-    // remain stable when filters or pages change.
+    // Deleting rows above the viewport moves the ones below up by their height. Scroll
+    // by the same distance, so the rows being read stay in place until none is left.
+    const offset = renderedOffset ?? element.scrollTop;
+    let start = 0, removed = 0, kept = false;
+    for (const key of previous.rowIds) {
+      const size = virtualizer.itemSizeCache.get(key) ?? estimate;
+      kept = indexes.has(key);
+      if (kept && start + size > offset) break;
+      if (!kept) removed += Math.max(0, Math.min(size, offset - start));
+      start += size;
+    }
+    if (kept && removed) element.scrollTop = offset - removed;
+    // The browser has already clamped the offset to a shorter table. Render those rows
+    // before paint instead of waiting for its scroll event.
+    if (element.scrollTop !== virtualizer.scrollOffset) offsetObserver.current?.(element.scrollTop, false);
+  }, [enabled, resetKey, rowIds, indexes, estimate, renderedOffset, scrollRef, virtualizer]);
+
+  const previousWindow = React.useRef({enabled, resetKey});
+  React.useEffect(() => {
+    const previous = previousWindow.current;
+    previousWindow.current = {enabled, resetKey};
+    if (previous.enabled === enabled && previous.resetKey === resetKey) return;
+    const element = scrollRef.current;
+    if (!element) return;
+    // Ordinary tables start another page or result at its first row as well. Only the
+    // vertical axis is reset; pinned columns and horizontal position remain stable.
     element.scrollTop = 0;
     if (enabled) virtualizer.scrollToOffset(0, {behavior:'auto'});
-  }, [enabled, resetKey, rows.length, scrollRef, virtualizer]);
+  }, [enabled, resetKey, scrollRef, virtualizer]);
 
   React.useEffect(() => {
     if (!enabled) return;

@@ -29,16 +29,25 @@ function validate(partner: Partner): Errors {
   return errors;
 }
 
-/** Title and guidance on the left, fields on the right; one column on narrow screens. */
-function FormSection({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
+// One step below body text: 13px at the default size.
+const descriptionStyle: React.CSSProperties = {
+  margin: "var(--space-01) 0 0",
+  fontSize: "max(10px, calc(var(--font-size-base) - 1px))",
+  lineHeight: "calc(var(--line-height-base) - 2px)",
+};
+
+/** Title and guidance on the left, fields on the right; one column on narrow screens. A light line separates it from the section above. */
+function FormSection({ title, description, first = false, children }: {
+  title: string; description: string; first?: boolean; children: React.ReactNode;
+}) {
   const id = React.useId();
   return (
     <Box as="section" aria-labelledby={id} minWidth={0} paddingBlock="var(--space-06)"
-      style={{ borderTop: "1px solid var(--border)" }}>
+      style={{ borderTop: first ? undefined : "1px solid var(--border-subtle)" }}>
       <Grid container columns={{ xs: 1, md: 3 }} gap="space-05">
         <div>
-          <Heading as="h3" size="sm" id={id} style={{ margin: 0 }}>{title}</Heading>
-          <Caption as="p" style={{ margin: "var(--space-01) 0 0" }}>{description}</Caption>
+          <Heading as="h3" size="md" id={id} style={{ margin: 0 }}>{title}</Heading>
+          <Caption as="p" style={descriptionStyle}>{description}</Caption>
         </div>
         <Grid size={{ xs: 1, md: 2 }} minWidth={0}>{children}</Grid>
       </Grid>
@@ -90,7 +99,7 @@ export function PartnerFormDemo() {
 
   return (
     <Box as="form" aria-label="거래처 정보" noValidate onSubmit={save} minWidth={0} maxWidth={1040} color="var(--text)">
-      <FormSection title="기본 정보" description="주문서와 세금계산서에 표시됩니다.">
+      <FormSection first title="기본 정보" description="주문서와 세금계산서에 표시됩니다.">
         <Grid container columns={{ xs: 1, sm: 2 }} gap="space-04">
           <Grid size="full">
             <TextField ref={inputs.name} label="거래처명" required value={draft.name} error={errors.name}
@@ -131,7 +140,7 @@ export function PartnerFormDemo() {
           {message || (dirty ? "저장하지 않은 변경이 있습니다." : "저장된 내용과 같습니다.")}
         </Caption>
         <Box display="flex" gap="var(--space-02)" style={{ marginInlineStart: "auto" }}>
-          <Button type="button" variant="outline" onClick={cancel}>취소</Button>
+          <Button type="button" variant="outline" color="secondary" onClick={cancel}>취소</Button>
           <Button type="submit">저장</Button>
         </Box>
       </Box>

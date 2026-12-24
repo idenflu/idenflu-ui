@@ -92,7 +92,9 @@
 }
 
 .idsTree-item {
+  /* The selection line takes its width from the padding, so the text starts with branch labels. */
   border-inline-start: 2px solid transparent;
+  padding-inline-start: calc(var(--space-03) - 2px);
   text-decoration: none;
 
   &:not([aria-disabled="true"]):hover {

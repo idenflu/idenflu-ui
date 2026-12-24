@@ -1,0 +1,135 @@
+import { Alert, AlertDescription, AlertTitle, CodeBlock } from "@idenflu/idf-ui-react";
+import { Section } from "../../../components/Section";
+import sources from "../../../dist/demo-sources.json";
+import { documentHref } from "../../../document-routes";
+import { APIReference } from "./api-reference";
+import { ChartStyleTable } from "./style-reference";
+import { ChartColorsDemo } from "./colors-demo";
+import { ChartDashboardDemo } from "./dashboard-demo";
+import { ChartDataDemo, ChartDomainDemo } from "./data-demo";
+import { ChartDecisionTable } from "./decisions";
+import { ChartLimitsDemo } from "./limits-demo";
+import { ChartPlaygroundDemos } from "./playground-demo";
+import { ChartSeriesDemo } from "./series-demo";
+import { StockCurves } from "./stock-curves.example";
+import { ChartStyleDemo } from "./style-demo";
+
+export function ChartsPage() {
+  return (
+    <>
+      <Alert severity="info">
+        <AlertTitle>개발 중인 차트</AlertTitle>
+        <AlertDescription>
+          BarChart, LineChart, Sparkline과 ProportionBar를 React 패키지에서 가져와 쓸 수 있습니다. 개발 중에는 속성 이름과 기본 스타일이 바뀔 수 있으니 업데이트할 때 변경 이력을 확인하세요.
+        </AlertDescription>
+      </Alert>
+      <Section
+        id="charts-dashboard"
+        title="월별 접수 및 처리 대시보드"
+        description="조회 월을 바꾸면 지표, 차트와 표가 함께 바뀝니다. 차트에서 고른 주는 표로 전환해도 표시됩니다. 9월은 모든 값이 0건이고 8월은 집계 데이터가 없습니다."
+      >
+        <ChartDashboardDemo />
+      </Section>
+      <ChartPlaygroundDemos />
+      <Section
+        id="charts-series"
+        numbered={false}
+        title="여러 계열을 막대로 비교"
+        description="tone과 color를 지정하지 않으면 계열을 파랑, 초록, 주황, 보라 순서로 구분합니다. LineChart, ProportionBar와 순서가 같습니다."
+      >
+        <ChartSeriesDemo />
+      </Section>
+      <Section
+        id="charts-data"
+        numbered={false}
+        title="입력 데이터에 따른 표시"
+        description="집계 중인 주, 음수, 집계 없음처럼 실제 데이터에 섞이는 값을 골라 막대와 선에 어떻게 표시되는지 확인합니다."
+      >
+        <ChartDataDemo />
+      </Section>
+      <Section
+        id="charts-domain"
+        numbered={false}
+        title="좁은 범위의 추이와 목표선"
+        description="처리율은 83%와 98% 사이에서 움직입니다. domain을 auto로 지정해 축을 80%부터 그리고 목표 90%를 함께 표시합니다."
+      >
+        <ChartDomainDemo />
+      </Section>
+      <Section
+        id="charts-curve"
+        numbered={false}
+        title="직선·곡선·계단형으로 잇기"
+        description="같은 재고를 curve만 바꿔 비교합니다. 수량을 세지 않은 11월 5일에는 선과 면이 모두 끊기고, 11월 6일의 0개는 값으로 그립니다. Sparkline에도 같은 값을 씁니다."
+      >
+        <StockCurves />
+        <CodeBlock
+          code={sources["charts/stock-curves"]}
+          language="tsx"
+          copy
+          maxHeight={480}
+          filename="StockCurves.tsx"
+          aria-label="재고 연결 방식 비교 코드"
+        />
+      </Section>
+      <Section
+        id="charts-limits"
+        numbered={false}
+        title="라벨 배치와 누적 막대"
+        description="최신값이 모두 같거나 채널명이 길 때 이름과 값을 어디에 놓는지 확인합니다. 누적 막대에서는 11월 3주의 처리 완료 46건과 미처리 1건을 비교합니다."
+      >
+        <ChartLimitsDemo />
+      </Section>
+      <Section
+        id="charts-colors"
+        numbered={false}
+        title="차트에 색 목록 넘기기"
+        description="서버에서 받은 색이나 사용자가 고른 색을 colors로 한 번에 넘깁니다. 문서의 테마를 바꾸면 왼쪽 차트의 색이 함께 바뀝니다."
+      >
+        <ChartColorsDemo />
+      </Section>
+      <Section
+        id="charts-style"
+        numbered={false}
+        title="앱에서 색과 모양 바꾸기"
+        description="공개 CSS 변수를 상위 영역이나 차트의 className·style에 지정합니다. 계열의 color, 차트의 colors, 가까운 영역의 변수, 패키지 기본값 순으로 적용됩니다."
+      >
+        <ChartStyleDemo />
+        <ChartStyleTable />
+        <p>
+          색을 바꾸면 카드 배경과의 대비가 3:1 이상인지 라이트와 다크에서 확인하세요. 둘째부터 넷째 계열과 비교 막대는 <code>--primary</code>나 중립색을 바꿔도 그대로입니다. <code>--primary</code>를 초록, 주황이나 보라로 바꾼 앱은 비슷한 색의 계열 변수도 함께 바꿉니다. 강제 색상에서는 변수와 관계없이 시스템 색으로 표시합니다.
+        </p>
+        <p>
+          막대의 모서리는 공통 값인 <code>--control-radius</code>를 따르지 않습니다. <code>--chart-bar-radius</code>에 2–4px을 지정하고, 앱의 공통 모서리가 4px 이하이면 <code>var(--control-radius)</code>로 연결합니다. <code>:root</code>에서 연결한 값은 일부 영역에서만 바꾼 <code>--control-radius</code>를 따라가지 않으므로 그 영역에는 두 변수를 함께 지정합니다. 툴팁은 공통 값을 따릅니다.
+        </p>
+      </Section>
+      <Section
+        id="charts-decisions"
+        numbered={false}
+        title="차트 12종 선별 결과"
+        description="7가지 표현을 컴포넌트 4개로 묶고 2종은 문서 예제로 둡니다. 나머지 3종은 실제 화면에서 필요해질 때 다시 검토합니다."
+      >
+        <ChartDecisionTable />
+      </Section>
+      <Section
+        id="charts-guidelines"
+        numbered={false}
+        title="표시 기준"
+        description="옵션을 바꿔도 유지하는 규칙입니다."
+      >
+        <ul>
+          <li>막대와 채운 면은 항상 0에서 시작합니다. 범위를 좁힌 LineChart는 축에 시작값을 적고 면을 채우지 않습니다.</li>
+          <li>막대는 테두리 없이 색으로 구분하고, 묶은 막대는 범례와 같은 순서로 놓습니다. 강제 색상에서는 bordered와 관계없이 테두리와 무늬로 구분합니다.</li>
+          <li>누적 막대 안의 숫자는 막대 색의 밝기에 따라 흰색이나 검은색으로 표시합니다. color로 지정한 색 위에서도 4.5:1 이상을 유지합니다.</li>
+          <li>LineChart와 ProportionBar의 계열은 색, 마커와 선 패턴을 함께 씁니다. 표시 순서나 강조할 계열을 바꿔도 같은 조합을 유지합니다.</li>
+          <li>선 끝 라벨을 놓고도 그림 영역이 300px 이상이면 이름과 최신값을 선 끝에 적습니다. 그보다 좁으면 이름과 최신값을 차트 위로 옮깁니다. legend로 위치를 지정하면 폭과 관계없이 그곳에만 적습니다.</li>
+          <li>숫자나 축 이름이 겹치면 줄여서 표시하고, 고른 항목의 값은 항목 옆의 툴팁에 모두 적습니다. 툴팁은 고른 막대와 점을 가리지 않습니다.</li>
+          <li>작은 구간도 실제 비율로 그립니다. 폭을 늘리는 대신 건수와 비중을 옆이나 표에 적습니다.</li>
+          <li>curve를 바꿔도 선은 모든 관측점을 지나고 이웃한 두 값의 범위를 벗어나지 않습니다. 점 사이의 곡선은 관측값이 아니므로 값은 마커와 툴팁에서 읽습니다.</li>
+          <li>0은 값으로 그리고 null은 ‘없음’으로 구분합니다.</li>
+        </ul>
+        <p>로딩과 조회 실패를 포함한 화면 흐름은 <a href={documentHref("patterns/dashboard")}>대시보드 패턴</a>에서 확인합니다.</p>
+      </Section>
+      <APIReference />
+    </>
+  );
+}

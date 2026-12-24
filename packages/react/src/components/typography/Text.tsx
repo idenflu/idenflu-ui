@@ -5,9 +5,15 @@ import { typographyAttributes, type TypographyProps } from "./typography-styles"
 export interface TextProps
   extends Omit<React.HTMLAttributes<HTMLElement>, "color">,
     TypographyProps {
-  /** 렌더링할 요소입니다. 문단은 p, 중요한 내용은 strong, 강조할 어구는 em을 사용합니다. */
+  /**
+   * 렌더링할 요소입니다. 문단은 p, 중요한 내용은 strong, 강조할 어구는 em을 사용합니다.
+   * @defaultValue 'span'
+   */
   as?: "span" | "p" | "strong" | "em";
-  /** 글자 굵기입니다. 생략하면 regular이며, as가 strong이면 semibold입니다. */
+  /**
+   * 글자 굵기입니다. 지정한 값은 as보다 우선합니다.
+   * @defaultValue 'regular', as가 strong이면 'semibold'
+   */
   weight?: "regular" | "medium" | "semibold" | "bold";
 }
 

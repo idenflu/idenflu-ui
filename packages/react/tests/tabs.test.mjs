@@ -404,6 +404,46 @@ test('issue #97: closing tabs, controlled values and a list that stops overflowi
   }finally{await g.dispose();restoreAgain();}
 });
 
+test('issue #224: scroll buttons sit outside the tablist and the Tab order, and follow the scroll position',async()=>{
+  const restore=withAllTabsWidth();const f=await overflowing();
+  try{
+    assert.equal(f.node.querySelector('.idsTabs-scroll'),null,'tabs that fit show no scroll buttons');
+    await f.resize(1355);
+    const list=f.node.querySelector('[role=tablist]');
+    let scrollLeft=0;const moves=[];
+    Object.defineProperty(list,'scrollLeft',{configurable:true,get:()=>scrollLeft,set:value=>{scrollLeft=value;}});
+    list.scrollTo=options=>moves.push(options);
+    const buttons=[...f.node.querySelectorAll('.idsTabs-scroll button')];
+    assert.deepEqual(buttons.map(button=>button.getAttribute('aria-label')),['이전 탭 보기','다음 탭 보기']);
+    assert.deepEqual(buttons.map(button=>button.tabIndex),[-1,-1]);
+    assert.equal(buttons.some(button=>list.contains(button)),false);
+    assert.deepEqual(ownedRoles(list),labels.map(()=>'tab'));
+    const state=()=>buttons.map(button=>button.getAttribute('aria-disabled')==='true');
+    const scrollTo=async value=>{scrollLeft=value;await act(async()=>list.dispatchEvent(new Event('scroll')));};
+    await scrollTo(0);
+    assert.deepEqual(state(),[true,false]);
+    assert.deepEqual([list.hasAttribute('data-scroll-start'),list.hasAttribute('data-scroll-end')],[false,true]);
+    await click(buttons[0]);
+    assert.deepEqual(moves,[],'a button at the end does nothing');
+    await click(buttons[1]);
+    assert.deepEqual(moves,[{left:list.clientWidth,behavior:'smooth'}]);
+    await scrollTo(500);
+    assert.deepEqual(state(),[false,false]);
+    await scrollTo(1355-list.clientWidth);
+    assert.deepEqual(state(),[false,true]);
+    assert.deepEqual([list.hasAttribute('data-scroll-start'),list.hasAttribute('data-scroll-end')],[true,false]);
+    assert.deepEqual(f.changes,[],'scrolling never selects a tab');
+    const down=new MouseEvent('mousedown',{bubbles:true,cancelable:true});
+    buttons[0].dispatchEvent(down);
+    assert.equal(down.defaultPrevented,true,'a press leaves focus where it was');
+    buttons[1].focus();
+    await f.resize(200);
+    assert.equal(f.node.querySelector('.idsTabs-scroll'),null);
+    assert.equal(document.activeElement,selected(f.node),'focus on a button that goes away returns to the selected tab');
+    assert.deepEqual([list.hasAttribute('data-scroll-start'),list.hasAttribute('data-scroll-end')],[false,false]);
+  }finally{await f.dispose();restore();}
+});
+
 test('tabs without a close handler render no close actions and own only tabs',async()=>{
   const node=document.createElement('div');document.body.append(node);const root=createRoot(node);
   try{

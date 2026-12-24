@@ -87,7 +87,8 @@
       visibility: hidden;
     }
 
-    & .idsSelect-searchInput::placeholder {
+    & .idsSelect-searchInput::placeholder,
+    & .idsSelect-valueText[data-placeholder] {
       color: var(--text-disabled);
     }
 
@@ -100,6 +101,24 @@
 
     & .idsSelect-inlineTrigger:hover {
       background: transparent;
+    }
+  }
+}
+
+/*
+ * 왼쪽 라벨은 모든 행에 걸친다. 라벨이 여러 줄이면 남는 높이를 마지막 행이 받아
+ * 도움말과 오류가 입력 바로 아래에 남는다.
+ */
+.idsSelect-field.idsField-horizontal {
+  @media (width > 600px) {
+    grid-template-rows: auto auto auto 1fr;
+
+    & > * {
+      grid-column: 2;
+    }
+
+    & > .idsField-label {
+      grid-area: 1 / 1 / -1;
     }
   }
 }
@@ -170,6 +189,11 @@
       outline-offset: -2px;
     }
   }
+}
+
+/* 값이 없을 때는 다른 입력의 placeholder와 같은 색으로 선택한 값과 구분한다. */
+.idsSelect-trigger:enabled .idsSelect-valueText[data-placeholder] {
+  color: var(--text-muted);
 }
 
 .idsSelect-inlineControl {
@@ -372,6 +396,7 @@
   top: calc(100% + 6px);
   left: 0;
   z-index: var(--z-dropdown);
+  box-sizing: border-box;
   min-width: 100%;
   width: max-content;
   max-width: min(320px, var(--popup-available-width, calc(100vw - 24px)));
@@ -380,6 +405,7 @@
   border-radius: var(--control-radius);
   /* The list is a raised surface; --field-bg only fills the input area. */
   background: var(--surface-raised);
+  box-shadow: var(--shadow-popup);
 
   &[data-popup-layer]:not([hidden]) {
     display: flex;
@@ -531,9 +557,12 @@
   display: flex;
   align-items: center;
   gap: var(--space-02);
+  box-sizing: border-box;
   min-height: var(--_select-height);
   padding: var(--space-02) var(--_select-padding);
   color: var(--text);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
   cursor: pointer;
 
   &[aria-selected="true"] {
@@ -624,8 +653,6 @@
 .idsSelect-customOption {
   flex: 1;
   overflow-wrap: anywhere;
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-control);
 }
 
 .idsSelect-optionCopy,
@@ -643,9 +670,10 @@
   overflow-wrap: anywhere;
 }
 
-.idsSelect-optionLabel {
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-control);
+/* 본문 행간을 쓰면서 한 줄 옵션의 높이는 컨트롤 높이로 유지한다. */
+.idsSelect-optionLabel,
+.idsSelect-customOption {
+  margin-block: -1px;
 }
 
 .idsSelect-optionDescription {

@@ -1,5 +1,5 @@
 import { Section } from "../../../components/Section";
-import { ReferenceTable } from "../field-api-table";
+import { focusProps, ReferenceTable } from "../field-api-table";
 
 export function APIReference() {
   return (
@@ -22,7 +22,8 @@ export function APIReference() {
           ["onFilterRemove", "undefined", "조건의 X 버튼을 누르면 해당 FilterBarFilter와 함께 호출합니다. 조건 값을 바꾸고 다시 조회할지는 호출 화면에서 정합니다. 조건이 filters에서 빠지면 포커스를 다음 조건, 이전 조건, 첫 필드 순서로 옮기며, 조회가 끝난 뒤 빠져도 그동안 다른 곳으로 이동하지 않았다면 같은 순서로 옮깁니다. 생략하면 조건을 표시만 합니다."],
           ["onFiltersClear", "undefined", "지정하면 적용 조건 끝에 전체 해제 버튼을 표시하고 누르면 호출합니다. 화면이 정한 기본값으로 한 번에 되돌리고, 요약이 사라지면 포커스를 첫 필드로 옮깁니다."],
           ["clearFiltersLabel", "필터 초기화", "전체 해제 버튼의 문구입니다. 기본 문구는 LocaleProvider의 dataGrid.resetFilters 메시지를 사용합니다."],
-          ["id / className", "자동 ID / undefined", "id는 검색 영역과 요약 제목의 id에 사용합니다. className은 바깥 form(.idsFilterBar-root)에 추가하며, FilterBar는 배치만 담당하므로 테두리·배경·여백은 이 클래스로 지정합니다."],
+          ["id / className", "자동 ID / undefined", "id는 검색 영역과 요약 제목의 id에 사용합니다. data-*도 바깥 form에 전달합니다. className은 바깥 form(.idsFilterBar-root)에 추가하며, FilterBar는 배치만 담당하므로 테두리·배경·여백은 이 클래스로 지정합니다."],
+          ...focusProps,
           ["ref", "undefined", "바깥 form 요소를 가리킵니다."],
         ]}
       />

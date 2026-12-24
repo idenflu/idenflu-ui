@@ -13,7 +13,7 @@ export function APIReference() {
         label="ButtonGroup 속성"
         contracts="ButtonGroup"
         rows={[
-          ["children", "undefined", "함께 사용할 버튼을 배치합니다."],
+          ["children", "undefined", "함께 사용할 Button과 IconButton을 배치합니다. Tooltip, DropdownMenu, Popover로 감싼 버튼도 같은 모양으로 묶습니다."],
           ["aria-label / aria-labelledby", "undefined", "그룹의 용도를 직접 지정하거나 화면에 보이는 제목의 ID를 연결합니다."],
           ["ref", "undefined", "그룹 div를 가리킵니다."],
           ["size", "undefined", "sm·md·lg를 지정하면 그룹 안 버튼의 크기를 한 번에 맞춥니다."],

@@ -39,7 +39,11 @@ test('settings named in the skill instructions exist in the repository profile',
     for (const [, group, key] of text.matchAll(/\b(paths|commands|devServer)\.([A-Za-z]+)/g)) {
       assert.ok(Object.hasOwn(groups[group] ?? {}, key), `${name}: ${group}.${key}`);
     }
-    for (const [, key] of text.matchAll(/`([a-z][A-Za-z]+)`/g)) assert.ok(known.has(key), `${name}: ${key}`);
+    for (const [, key] of text.matchAll(/`([a-z][A-Za-z]+)`/g)) {
+      // ds-issue also names the GitHub CLI as a standalone command.
+      if (name === 'ds-issue' && key === 'gh') continue;
+      assert.ok(known.has(key), `${name}: ${key}`);
+    }
   }
 });
 

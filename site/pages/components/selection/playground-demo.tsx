@@ -6,7 +6,6 @@ import {
   jsxAttributes,
   type PlaygroundControl,
 } from "../../../components/PropsPlayground";
-import { UnpublishedNotice } from "../../../published-version-notice";
 import { sizes } from "../control-sizes";
 
 type SelectionSize = NonNullable<CheckboxProps["size"]>;
@@ -268,7 +267,6 @@ export function SelectionPlaygroundDemos() {
         title="Radio 조합 편집기"
         description="RadioGroup 안에서 하나만 선택합니다. 방향키로 항목을 옮기면 선택도 함께 바뀝니다. size와 disabled는 묶음에 지정해 모든 항목에 적용합니다."
       >
-        <UnpublishedNotice code={radioPlaygroundCode(radioPlaygroundDefaults)} />
         <PropsPlayground
           label="Radio"
           controls={radioPlaygroundControls}

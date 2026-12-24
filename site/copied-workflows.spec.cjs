@@ -18,9 +18,12 @@ async function copy(page, section, index) {
   return code;
 }
 
+// The patterns whose copied code is a whole screen; forms are checked in documentation-complete.spec.cjs.
+const workflowRoutes = new Set(['project-list', 'project-detail', 'master-detail', 'bulk-actions', 'save-form', 'dashboard', 'files', 'permissions'].map(name => 'patterns/' + name));
+
 test('each workflow can be copied into an app with only the public stylesheet', {tag:['@mobile','@theme']}, async ({page,context}) => {
   await context.grantPermissions(['clipboard-read','clipboard-write']);
-  const workflows = require('./routes.json').filter(item => item.group === 'Patterns / 업무 화면');
+  const workflows = require('./routes.json').filter(item => workflowRoutes.has(item.route));
   expect(workflows).toHaveLength(8);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));

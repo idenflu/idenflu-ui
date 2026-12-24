@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { React, C, h, renderToStaticMarkup } = require('./fixtures/package-style-cases.cjs');
+const { mountPackage } = require('./fixtures/mount-package.cjs');
 
 // Issue #22: variant="fill" for TextField, TextArea, NumberField and Select.
 // Issue #28: the same contract for SearchSelect and MultiSelect, including inline tags.
@@ -230,10 +231,24 @@ test('NumberField fill stays active when only one step is disabled', {tag:['@the
 
 test('fill leaves popups, popup search boxes and options unchanged', {tag:['@theme']}, async ({page}, testInfo) => {
   await mount(page, testInfo);
+  await expect(page.locator('.idsSelect-fill')).toHaveCount(selects.length * Object.keys(states).length);
+  // Options exist only while the list is open, so the popups are compared in running components.
+  const elements = {'선택':'Select', '검색 선택':'SearchSelect', '복수 선택':'MultiSelect searchable', '태그 선택':'MultiSelect searchable presentation="inline"'};
+  await mountPackage(page, `
+    const options = ${JSON.stringify(options)};
+    export default () => <main>${selects.flatMap(kind => variants.map(([variant]) =>
+      `<ui.${elements[kind.name]} label="${label(kind, '값', variant)}" options={options} variant="${variant}" defaultValue={${kind.popupSearch ? "['one']" : "'one'"}} />`)).join('')}</main>;
+  `);
+  await page.addStyleTag({content:'*, *::before, *::after { transition: none !important; }'});
+  await page.locator('html').evaluate((element, theme) => { element.dataset.theme = theme; }, testInfo.project.use.colorScheme);
   const color = await tokens(page);
-  // Popups are hidden in the static markup, but their computed colors still follow the cascade.
-  const popupStyle = (kind, variant) => control(page, kind, '값', variant).locator('xpath=ancestor::*[contains(@class,"idsSelect-root")][1]')
-    .evaluate(root => {
+  const popupStyle = async (kind, variant) => {
+    const field = control(page, kind, '값', variant);
+    await field.click();
+    // The resting colors are compared, so focus leaves the popup search without closing the list.
+    await page.evaluate(() => document.activeElement.blur());
+    await page.mouse.move(0, 0);
+    const result = await field.locator('xpath=ancestor::*[contains(@class,"idsSelect-root")][1]').evaluate(root => {
       const paint = node => {
         if (!node) return null;
         const style = getComputedStyle(node);
@@ -248,6 +263,10 @@ test('fill leaves popups, popup search boxes and options unchanged', {tag:['@the
         selected:paint(root.querySelector('.idsSelect-option[aria-selected="true"]')),
       };
     });
+    await page.mouse.click(1, 1);
+    await expect(page.locator('.idsSelect-popup:visible')).toHaveCount(0);
+    return result;
+  };
   for (const kind of selects) {
     const base = await popupStyle(kind, 'default'), fill = await popupStyle(kind, 'fill');
     expect([base.filled, fill.filled], `${kind.name} fill class`).toEqual([false, true]);
@@ -262,7 +281,6 @@ test('fill leaves popups, popup search boxes and options unchanged', {tag:['@the
     expect(search, `${kind.name} popup search`).not.toBeNull();
     expect(search[1], `${kind.name} popup search border`).toBe(color['_field-border']);
   }
-  await expect(page.locator('.idsSelect-fill')).toHaveCount(selects.length * Object.keys(states).length);
 });
 
 // Issue #31: read-only values stay readable (4.5:1) on both variants and both themes, and do not look disabled.

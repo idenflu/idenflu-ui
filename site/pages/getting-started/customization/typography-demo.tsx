@@ -89,10 +89,10 @@ export function TypographyCustomization() {
   const appRule = rule(scopes.app.selector, app);
   const areaRule = rule(scopes.area.selector, area);
   const css = [appRule, areaRule].filter(Boolean).join("\n\n");
-  // Both example selectors stay local, even if another part of the site uses .reportArea.
+  // Both selectors stay inside the preview apps, even if other text in this section uses .reportArea.
   const previewCss = [
     rule("#customization-typography .customization-typography-app", app),
-    rule("#customization-typography .reportArea", area),
+    rule("#customization-typography .customization-typography-app .reportArea", area),
   ].join("\n");
   const baseChanged = baseNames.some((name) => root[name] !== tokenNumber(name));
 
@@ -216,7 +216,7 @@ export function TypographyCustomization() {
         </li>
       </ul>
       <p className="site-caption">
-        관련 문서: <a href="#/foundations/typography">Typography</a> · <a href="#/components/typography">Typography components</a>
+        관련 문서: <a href="#/foundations/typography">Typography</a> · <a href="#/components/typography">Heading · Text · Caption</a>
       </p>
     </Section>
   );

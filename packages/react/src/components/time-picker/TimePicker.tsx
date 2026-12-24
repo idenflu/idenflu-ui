@@ -4,9 +4,11 @@ import { Icon } from "../icon/Icon";
 import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { type BaseField } from "../../shared/field-types";
-import { fieldValidityMessage, hasFieldError } from "../../shared/field-error";
+import { hasFieldError } from "../../shared/field-error";
+import { dataAttributes, focusWithin } from "../../shared/forwarded-props";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
+import { useFieldError } from "../../shared/use-field-error";
 import { useFormReset } from "../../shared/use-form-reset";
 import { useValue } from "../../shared/use-value";
 import { useOutsidePress } from "../../shared/use-outside-press";
@@ -28,22 +30,67 @@ import {
 
 type Candidate = { prefix: string; first: number; last: number };
 
+/** 24시간 형식의 HH:mm 시각이며 showSeconds를 켜면 HH:mm:ss입니다. 빈 값은 null입니다. */
 export type TimeValue = string | null;
 export interface TimePickerProps extends BaseField {
+  /**
+   * 부모가 관리하는 시각이며 빈 값은 null입니다. onValueChange에서 부모 상태를
+   * 갱신하세요.
+   * @defaultValue undefined
+   */
   value?: TimeValue;
+  /**
+   * 값을 필드가 관리할 때의 초깃값입니다. value가 undefined일 때만 사용하며 폼을
+   * 초기화하면 이 값으로 돌아갑니다.
+   * @defaultValue null
+   */
   defaultValue?: TimeValue;
+  /**
+   * 직접 입력하거나 패널에서 확인을 눌러 확정한 시각을 받습니다. 패널에서 고르는
+   * 중이거나 잘못된 시각이거나 확정된 값과 같으면 호출하지 않습니다.
+   * @defaultValue undefined
+   */
   onValueChange?: (value: TimeValue) => void;
+  /**
+   * 고를 수 있는 가장 이른 시각입니다. HH:mm 형식이며 showSeconds를 켜면
+   * HH:mm:ss도 사용합니다. 형식이 잘못되었거나 max보다 늦으면 RangeError가
+   * 발생하므로 자정을 넘는 범위는 지정할 수 없습니다.
+   * @defaultValue undefined
+   */
   min?: string;
+  /**
+   * 고를 수 있는 가장 늦은 시각입니다. 형식은 min과 같습니다.
+   * @defaultValue undefined
+   */
   max?: string;
+  /**
+   * 고르거나 입력할 수 있는 분의 단위입니다. 15나 30처럼 60을 나누어떨어지게 하는
+   * 양의 정수를 지정합니다.
+   * @defaultValue 1
+   */
   minuteStep?: number;
+  /**
+   * 초까지 고르고 입력합니다. 값과 폼 제출값의 형식이 HH:mm:ss로 바뀝니다.
+   * @defaultValue false
+   */
   showSeconds?: boolean;
+  /**
+   * 고르거나 입력할 수 있는 초의 단위입니다. 60을 나누어떨어지게 하는 양의 정수를
+   * 지정하며 showSeconds를 켰을 때 사용합니다.
+   * @defaultValue 1
+   */
   secondStep?: number;
-  /** Field style. fill gives the input and clock button a filled background with a transparent border until hover or focus. The time panel keeps its style. Defaults to "default". */
+  /**
+   * 입력 영역의 스타일입니다. fill은 입력과 시간 버튼을 채운 배경 하나로 표시하고
+   * 테두리는 마우스를 올리거나 포커스할 때 드러냅니다. 선택 패널의 스타일은 같습니다.
+   * @defaultValue 'default'
+   */
   variant?: "default" | "fill";
 }
 
 const rootClasses = cva("idsField-root idsTimePicker-root", {
   variants: {
+    labelPosition: { top: null, left: "idsField-horizontal idsControl" },
     hideLabel: { true: "idsField-labelHidden", false: null },
     variant: { default: null, fill: "idsField-fill" },
   },
@@ -55,6 +102,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
     {
       label,
       hideLabel = false,
+      labelPosition = "top",
       id,
       name,
       value,
@@ -69,6 +117,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       disabled,
       readOnly,
       required,
+      requiredMark,
       helperText,
       error: externalError,
       className,
@@ -76,6 +125,9 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       "aria-describedby": describedBy,
       "aria-invalid": ariaInvalid,
       variant = "default",
+      onFocus,
+      onBlur,
+      ...props
     },
     ref
   ) {
@@ -114,17 +166,16 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
     const [draft, setDraft] = React.useState(() =>
       display(controlled ? value : defaultValue)
     );
-    const [internalError, setError] = React.useState("");
+    const input = React.useRef<HTMLInputElement>(null),
+      trigger = React.useRef<HTMLButtonElement>(null);
+    const [internalError, setError, setErrorAfterPress] = useFieldError(input);
     const error = hasFieldError(externalError) ? externalError : internalError;
     const showError = hasFieldError(error);
     const invalid = showError || ariaInvalid === true || ariaInvalid === "true";
-    const externalValidity = fieldValidityMessage(externalError);
     const [open, setOpen] = React.useState(false);
     const [panel, setPanel] = React.useState<TimeValue>(null);
     const root = React.useRef<HTMLDivElement>(null),
       popup = React.useRef<HTMLDivElement>(null);
-    const input = React.useRef<HTMLInputElement>(null),
-      trigger = React.useRef<HTMLButtonElement>(null);
     React.useImperativeHandle(ref, () => input.current!);
     const composing = React.useRef(false);
     const previous = React.useRef({ value, controlled });
@@ -192,7 +243,8 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
             : null
         );
     }, [open, candidates]);
-    React.useEffect(() => {
+    // Syncing before paint keeps the previous value from showing after an edit is confirmed.
+    useClientLayoutEffect(() => {
       if (
         controlled &&
         (!previous.current.controlled || value !== previous.current.value)
@@ -207,10 +259,9 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       if (disabled || readOnly) setOpen(false);
     }, [disabled, readOnly]);
     React.useEffect(() => {
-      input.current?.setCustomValidity(externalValidity || validate(draft));
+      input.current?.setCustomValidity(validate(draft));
     }, [
       draft,
-      externalValidity,
       required,
       min,
       max,
@@ -225,16 +276,16 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       setOpen(false);
     });
 
-    const publish = (text: string) => {
+    const publish = (text: string, showIssue = setError) => {
       if (disabled || readOnly || composing.current) return false;
       const issue = validate(text);
       if (issue) {
-        setError(issue);
+        showIssue(issue);
         return false;
       }
       const next = normalized(text);
       setDraft(controlled ? display(value) : next ?? "");
-      setError("");
+      showIssue("");
       if (next !== current) commit(next);
       return true;
     };
@@ -321,10 +372,18 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
         .filter(Boolean)
         .join(" ") || undefined;
 
+    const horizontal = labelPosition === "left" && !hideLabel;
+
     return (
       <div
-        className={rootClasses({ hideLabel, variant, className })}
-        data-size={size}
+        {...focusWithin({ onFocus, onBlur })}
+        className={rootClasses({
+          labelPosition: horizontal ? "left" : "top",
+          hideLabel,
+          variant,
+          className,
+        })}
+        data-size={size ?? (horizontal ? "md" : undefined)}
       >
         <label
           className={`idsField-label${
@@ -333,7 +392,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
           htmlFor={base}
         >
           {label}
-          {required && !hideLabel && <RequiredMark />}
+          {required && !hideLabel && <RequiredMark mark={requiredMark} />}
         </label>
         <div
           className="idsControl idsField-body idsDatePicker-body"
@@ -350,6 +409,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
         >
           <div className="idsField-group idsDatePicker-group">
             <input
+              {...dataAttributes(props)}
               ref={input}
               id={base}
               className={`idsField-input${
@@ -371,7 +431,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
               }}
               onBlur={(event) => {
                 if (!open && event.relatedTarget !== trigger.current)
-                  publish(draft);
+                  publish(draft, setErrorAfterPress);
               }}
               onCompositionStart={() => {
                 composing.current = true;
@@ -410,7 +470,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
                   !open &&
                   !root.current?.contains(event.relatedTarget as Node | null)
                 )
-                  publish(draft);
+                  publish(draft, setErrorAfterPress);
               }}
               onClick={() => (open ? close(true) : openPanel())}
             >

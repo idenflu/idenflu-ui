@@ -593,7 +593,7 @@ export function ProjectsPage({
         onFilterRemove={removeAppliedFilter}
         actions={
           <>
-            <Button variant="outline" onClick={resetProjects}>
+            <Button variant="outline" color="secondary" onClick={resetProjects}>
               <Icon name="rotate" />
               초기화
             </Button>
@@ -660,9 +660,17 @@ export function ProjectsPage({
         onSelectedRowIdsChange={setSelected}
         toolbarOrder={["selection", "actions"]}
         toolbarActions={
-          <Button variant="outline" onClick={onCreate} disabled={loading}>
-            <Icon name="plus" />새 프로젝트
-          </Button>
+          <>
+            {/* Phones only: it keeps the line that the selection actions take over. */}
+            {rows.length > 0 && visibleSelected.length === 0 && (
+              <p className="layout-selection-hint">
+                행을 선택하면 수정하거나 삭제할 수 있습니다.
+              </p>
+            )}
+            <Button variant="soft" onClick={onCreate} disabled={loading}>
+              <Icon name="plus" />새 프로젝트
+            </Button>
+          </>
         }
         loading={loading}
         selectionActions={

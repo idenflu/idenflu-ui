@@ -48,6 +48,7 @@ export function AccordionDemos() {
       </Section>
       <Section
         id="accordion-usage"
+        numbered={false}
         title="사용 기준"
         description="필요할 때 펼쳐 보는 보조 정보를 제목 아래에 접어 둡니다."
       >

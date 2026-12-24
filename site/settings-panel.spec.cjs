@@ -59,6 +59,7 @@ test('screen settings fit a narrow viewport and keep their close control availab
   await page.setViewportSize({width:320,height:740});
   await page.goto(sample);
   await trigger(page).click();
+  await settings(page).evaluate(element=>Promise.all(element.getAnimations().map(animation=>animation.finished)));
   const box=await settings(page).boundingBox();
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x+box.width).toBeLessThanOrEqual(320);

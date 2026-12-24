@@ -41,6 +41,21 @@ export function TypographyPage() {
         <HeadingSizesExample />
         <CodeBlock code={sources["typography/heading"]} language="tsx" copy aria-label="Heading 크기 코드" />
       </Section>
+      <Section
+        id="typography-usage"
+        numbered={false}
+        title="사용 기준"
+        description="Heading, Text, Caption은 화면에 직접 배치하는 글자에 사용합니다. 제목과 설명이 이미 있는 컴포넌트에서는 전용 요소를 사용합니다."
+      >
+        <ul className="site-stack">
+          <li>카드 안의 제목과 설명은 <a href="#/components/card">CardTitle과 CardDescription</a>을 사용합니다. 카드에 맞는 크기와 간격이 적용됩니다.</li>
+          <li>대화상자와 드로어의 제목은 <a href="#/components/dialog">DialogTitle</a>과 <a href="#/components/drawer">DrawerTitle</a>을 사용합니다. Heading으로 바꾸면 창의 이름을 직접 연결해야 합니다.</li>
+          <li>인라인 알림은 <a href="#/components/alert">AlertTitle과 AlertDescription</a>을 사용합니다.</li>
+          <li>입력 필드의 도움말과 오류는 Caption 대신 <a href="#/components/text-fields">helperText와 error</a>로 전달해 입력과 연결합니다.</li>
+          <li>글자 크기, 행간, 굵기 토큰은 <a href="#/foundations/typography">Typography</a> 문서에서 확인합니다.</li>
+          <li><a href="#/customization?section=customization-typography-title">글자 역할별 크기와 행간</a>에서 앱 전체와 특정 영역에 적용할 CSS를 비교하고 복사할 수 있습니다.</li>
+        </ul>
+      </Section>
       <HeadingPlaygroundDemos />
       <Section
         id="text-basic"
@@ -122,20 +137,6 @@ export function TypographyPage() {
           <li>꼭 알아야 할 내용은 <code>strong</code>, 어조를 달리할 말은 <code>em</code>으로 표시합니다. 모양만 바꾸려면 기본 <code>span</code>을 사용합니다.</li>
         </ul>
         <CodeBlock code={sources["typography/semantics"]} language="tsx" copy aria-label="태그와 의미 코드" />
-      </Section>
-      <Section
-        id="typography-usage"
-        title="사용 기준"
-        description="Heading, Text, Caption은 화면에 직접 배치하는 글자에 사용합니다. 제목과 설명이 이미 있는 컴포넌트에서는 전용 요소를 사용합니다."
-      >
-        <ul className="site-stack">
-          <li>카드 안의 제목과 설명은 <a href="#/components/card">CardTitle과 CardDescription</a>을 사용합니다. 카드에 맞는 크기와 간격이 적용됩니다.</li>
-          <li>대화상자와 드로어의 제목은 <a href="#/components/dialog">DialogTitle</a>과 <a href="#/components/drawer">DrawerTitle</a>을 사용합니다. Heading으로 바꾸면 창의 이름을 직접 연결해야 합니다.</li>
-          <li>인라인 알림은 <a href="#/components/alert">AlertTitle과 AlertDescription</a>을 사용합니다.</li>
-          <li>입력 필드의 도움말과 오류는 Caption 대신 <a href="#/components/text-fields">helperText와 error</a>로 전달해 입력과 연결합니다.</li>
-          <li>글자 크기, 행간, 굵기 토큰은 <a href="#/foundations/typography">Typography</a> 문서에서 확인합니다.</li>
-          <li><a href="#/customization?section=customization-typography-title">글자 역할별 크기와 행간</a>에서 앱 전체와 특정 영역에 적용할 CSS를 비교하고 복사할 수 있습니다.</li>
-        </ul>
       </Section>
       <APIReference />
     </>

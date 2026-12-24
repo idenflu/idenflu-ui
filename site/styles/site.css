@@ -1,10 +1,6 @@
 .site-menu-button {
   display: none;
 }
-/* Links that use the Button appearance keep anchor navigation without the default underline. */
-.site-button-link {
-  text-decoration: none;
-}
 .site-app .docs-topbar {
   --control-height: 32px;
   --control-px: 8px;
@@ -27,154 +23,56 @@
 .site-app .docs-topbar-tools {
   gap: 12px;
 }
-.docs-navigation-tree > .idsTree-branch {
-  margin-block-start: var(--space-02);
+.pattern-card {
+  min-width: 0;
+  padding: var(--space-05);
+  overflow-wrap: anywhere;
 }
-.docs-navigation-tree .idsTree-children {
-  border-inline-start-color: var(--border-subtle);
+/* Subgroups such as Components / 입력 read as headings: their documents stay on the
+   heading's line, so three levels still fit the menu width. */
+.docs-navigation .idsTree-children .idsTree-children {
+  margin-inline-start: 0;
+  border-inline-start: 0;
+}
+.docs-navigation .idsTree-children > .idsTree-branch:not(:first-child) {
+  margin-block-start: var(--space-03);
+}
+.docs-navigation .idsTree-children > .idsTree-branch > .idsTree-summary {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  font-weight: var(--font-weight-semibold);
+}
+.docs-preview-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-02);
 }
 .site-app .overview-links {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.docs-search-control {
-  position: relative;
-}
-.site-app .docs-search-control .idsTextField-input {
-  padding-inline-end: 38px;
-}
-.docs-search-control input::-webkit-search-cancel-button {
-  display: none;
-}
-.site-app .docs-search-clear {
-  position: absolute;
-  inset-block: 3px;
-  inset-inline-end: 3px;
-  width: calc(var(--control-height) - 6px);
-  height: auto;
-  min-height: 0;
-  padding: 0;
-  display: grid;
-  place-items: center;
-}
-.docs-search-clear .idsIcon-root {
-  width: 16px;
-  height: 16px;
-}
-.docs-search-empty {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-04);
-  padding: var(--space-04);
+/* The top bar keeps the search as an icon where the title and menu button need the room. */
+.docs-search-open kbd {
   color: var(--text-secondary);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
+  font: inherit;
 }
-/* An exact token name lists its detail above the matching documents, as its own group. */
-.docs-search-group {
-  display: grid;
-  gap: var(--space-01);
-  margin-block-end: var(--space-04);
-}
-.docs-search-group-title {
-  margin: 0;
-  padding-inline: var(--space-02);
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-caption);
-}
-.docs-search-documents-title {
-  margin-block-end: var(--space-01);
-}
-.docs-search-token {
-  display: grid;
-  gap: var(--space-01);
-  min-width: 0;
-  padding: var(--space-02);
-  border-radius: var(--control-radius);
-  color: var(--text);
-  text-decoration: none;
-  overflow-wrap: anywhere;
-
-  &:hover {
-    background: var(--surface-hover);
+@media (max-width: 900px) {
+  .docs-search-open {
+    width: 32px;
+    padding: 0;
   }
-
-  &:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: -2px;
-  }
-
-  &[aria-current="page"] {
-    background: var(--surface-selected);
-  }
-
-  & code {
-    color: var(--text-accent);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  & span {
-    color: var(--text-secondary);
-    font-size: var(--font-size-caption);
-    line-height: var(--line-height-caption);
+  .docs-search-open-text {
+    display: none;
   }
 }
-/* Sections found by a prop, table item, example heading or label, listed after the documents. */
-.docs-search-sections {
-  margin-block: var(--space-04) 0;
-}
-.docs-search-section-list {
-  display: grid;
-  gap: var(--space-01);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.docs-search-section {
-  display: grid;
-  gap: var(--space-01);
-  min-width: 0;
-  padding: var(--space-02);
-  border-radius: var(--control-radius);
-  color: var(--text);
-  text-decoration: none;
-  overflow-wrap: anywhere;
-
-  &:hover {
-    background: var(--surface-hover);
+@media (max-width: 600px) {
+  .docs-search-dialog .idsCommandPalette-option {
+    flex-wrap: wrap;
   }
-
-  &:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: -2px;
+  .docs-search-dialog .idsCommandPalette-description {
+    flex-basis: 100%;
+    margin: 0;
+    text-align: start;
   }
-
-  &[aria-current="location"] {
-    background: var(--surface-selected);
-  }
-
-  & code {
-    justify-self: start;
-    color: var(--text-accent);
-    font-size: var(--font-size-caption);
-    line-height: var(--line-height-caption);
-  }
-}
-.docs-search-section-document {
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
-}
-.docs-search-section-title {
-  font-weight: var(--font-weight-semibold);
-}
-.docs-search-section-more {
-  margin: var(--space-02) 0 0;
-  padding-inline: var(--space-02);
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
 }
 .site-row {
   display: flex;
@@ -211,6 +109,7 @@
 .site-progress-playground {
   min-width: 0;
   border: 1px solid var(--border-subtle);
+  border-radius: var(--control-radius);
 }
 .site-progress-preview {
   padding: var(--space-06);
@@ -223,6 +122,8 @@
   padding: var(--space-03) var(--space-06);
   border-top: 1px solid var(--border-subtle);
   background: var(--surface);
+  border-end-start-radius: max(0px, var(--control-radius) - 1px);
+  border-end-end-radius: max(0px, var(--control-radius) - 1px);
 }
 .site-progress-controls label,
 .site-progress-controls output {
@@ -412,6 +313,7 @@
   gap: var(--space-04);
   padding: var(--space-05);
   border: 1px solid var(--border-subtle);
+  border-radius: var(--control-radius);
 }
 .site-field-grid > .site-example,
 .site-size-grid > .site-example,
@@ -439,9 +341,13 @@
 :where([data-theme="dark"]) .idsButton-danger:where(.idsButton-default).site-state-preview-pressed {
   --text-on-color: var(--color-white);
 }
+.idsButton-soft.site-state-preview-hover,
 .idsButton-outline.site-state-preview-hover {
+  --_button-hover-ink: 65%;
   background: var(--_button-tint-hover);
 }
+.idsButton-soft.site-state-preview-pressed,
+.idsButton-soft.site-state-preview-pressed:hover,
 .idsButton-outline.site-state-preview-pressed,
 .idsButton-outline.site-state-preview-pressed:hover {
   background: var(--_button-tint-pressed);
@@ -523,6 +429,7 @@
   min-width: 0;
   padding: var(--space-04);
   border: 1px solid var(--border-subtle);
+  border-radius: var(--control-radius);
 }
 .site-compare-heading {
   font-size: var(--font-size-body);
@@ -682,6 +589,7 @@
   max-width: 360px;
   padding: var(--space-03);
   border: 1px solid var(--border-subtle);
+  border-radius: var(--control-radius);
 }
 .site-app .site-tree-sample .idsTree-root {
   max-width: none;
@@ -755,6 +663,7 @@
   padding: var(--space-04);
   background: var(--surface);
   border: 1px solid var(--border-subtle);
+  border-radius: var(--control-radius);
 }
 .site-processing-state {
   display: grid;
@@ -873,6 +782,7 @@
   min-width: 0;
   padding: var(--space-03);
   border: 1px solid var(--border-subtle);
+  border-radius: var(--control-radius);
 }
 .site-icon-expansion-list code {
   max-width: 100%;
@@ -963,6 +873,7 @@
   display: block;
   height: 64px;
   border: 1px solid var(--border);
+  border-radius: var(--control-radius);
 }
 .site-color-surface {
   /* Fields on the gray surface take the documented app override to keep 3:1. */
@@ -970,6 +881,7 @@
 
   padding: var(--space-04);
   border: 1px solid var(--border);
+  border-radius: var(--control-radius);
   background: var(--surface);
   color: var(--text);
 }
@@ -1024,6 +936,7 @@
   min-height: 100px;
   padding: var(--space-02);
   border: 1px solid var(--border-subtle);
+  border-radius: var(--control-radius);
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -1049,16 +962,14 @@
 }
 .site-icon-detail,
 .site-icon-empty {
-  padding: var(--space-04);
   border: 1px solid var(--border);
+  border-radius: var(--control-radius);
   background: var(--surface);
 }
 .site-icon-detail {
+  padding: var(--space-04);
   display: grid;
   gap: var(--space-03);
-}
-.site-icon-empty {
-  text-align: center;
 }
 .site-icon-pairs {
   display: grid;
@@ -1169,12 +1080,6 @@
 .react-pattern-state.data-state-panel p {
   margin: 0;
 }
-.react-pattern-empty.empty-example {
-  margin-top: 0;
-}
-.react-pattern-empty .button {
-  width: auto;
-}
 @media (min-width: 901px) {
   .site-app {
     --docs-header-height: 64px;
@@ -1275,6 +1180,10 @@
 }
 .site-grid-progress .idsProgress-root {
   width: 100%;
+}
+.site-grid-guidelines > div {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
 }
 .site-grid-guidelines dd {
   min-width: 0;
@@ -1459,6 +1368,7 @@
   min-height: 300px;
   padding: var(--space-04);
   border: 1px solid var(--border-subtle);
+  border-radius: var(--control-radius);
 }
 .site-convenience-icon-sizes {
   display: flex;
@@ -1513,7 +1423,7 @@
   min-width: 160px;
 }
 @media (max-width: 600px) {
-  .site-section .site-grid-guidelines > div {
+  .site-grid-guidelines > div {
     grid-template-columns: 1fr;
     gap: var(--space-02);
   }
@@ -1593,7 +1503,7 @@
 .foundation-platform { display:flex; gap:var(--space-03); align-items:baseline; }
 .foundation-platform-name { color:var(--text-accent); font-weight:var(--font-weight-semibold); }
 .foundation-numeric { text-align:end; font-variant-numeric:tabular-nums; }
-.foundation-token-link, .design-tokens-link, .design-tokens-back a, .design-tokens-links a, .design-tokens-detail a { color:var(--text-accent); text-decoration:underline; text-underline-offset:0.2em; }
+.foundation-token-link, .pattern-card a, .design-tokens-link, .design-tokens-back a, .design-tokens-links a, .design-tokens-detail a { color:var(--text-accent); text-decoration:underline; text-underline-offset:0.2em; }
 .foundation-token-link:focus-visible, [class^="design-tokens-"] a:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 .foundation-palettes, .foundation-group, .foundation-group-form, .foundation-radius-samples, .foundation-motion-tracks { display:grid; gap:var(--space-04); min-width:0; }
 .foundation-group-sample[data-grouped] .foundation-group-form { gap:var(--space-08); }
@@ -1606,7 +1516,7 @@
 .foundation-focus-sample { outline:2px solid var(--focus); outline-offset:2px; padding:var(--space-02) var(--space-03); }
 .foundation-radius-sample { display:grid; grid-template-columns:auto auto minmax(0,1fr); align-items:center; gap:var(--space-02); }
 .foundation-surface-stage { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,176px),1fr)); gap:var(--space-06); padding:var(--space-06); background:var(--surface); }
-.foundation-surface { display:grid; align-content:start; gap:var(--space-02); padding:var(--space-04); background:var(--surface-raised); overflow-wrap:anywhere; }
+.foundation-surface { display:grid; align-content:start; gap:var(--space-02); padding:var(--space-04); border-radius:var(--control-radius); background:var(--surface-raised); overflow-wrap:anywhere; }
 .foundation-surface:first-child { border:1px solid var(--border); }
 .foundation-motion-row { display:grid; gap:var(--space-02); }
 .foundation-motion-track { display:block; position:relative; height:var(--space-05); background:var(--surface); }

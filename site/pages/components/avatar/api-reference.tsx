@@ -17,8 +17,8 @@ export function APIReference() {
           ["role / aria-label", "undefined", "이미지로 의미를 전달할 때 img 역할과 실제 이름을 지정합니다."],
           ["ref", "undefined", "아바타 span을 가리킵니다."],
           ["size", "md", "sm·md·lg 크기입니다."],
-          ["shape", "square", "square는 각진 모서리, circle은 원형입니다."],
-          ["color", "primary", "primary는 강조 배경, neutral은 중립 배경입니다."],
+          ["shape", "circle", "circle은 원형, square는 각진 모서리입니다."],
+          ["color", "primary", "primary는 브랜드 색 배경, neutral은 중립 배경입니다."],
         ]}
       />
     </Section>

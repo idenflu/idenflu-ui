@@ -24,7 +24,7 @@
 .form-example-divider-after { margin-top:var(--space-06); }
 .form-example-divider { height:1px; margin:var(--space-08) 0; border:0; background:var(--border-subtle); }
 .form-example-choice-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-03); }
-.form-example-choice-cards .idsSelection { width:100%; min-width:0; border:1px solid var(--border); }
+.form-example-choice-cards .idsSelection { width:100%; min-width:0; border:1px solid var(--border); border-radius:var(--control-radius); }
 .form-example-choice-cards .idsSelection-label { align-items:start; padding:var(--space-04); }
 .form-example-choice-cards .idsSelection-control { align-self:start; min-block-size:var(--line-height-control); }
 .form-example-choice-cards .idsSelection:hover:not(:has(.idsSelection-input:disabled)) { background:var(--surface); }

@@ -65,6 +65,58 @@
   }
 }
 
+/*
+ * Without a value the total is unknown. Still stripes tell it apart from an empty 0%
+ * bar, and a bar travels along the track where motion is allowed. The first layer has
+ * no width: it is the known fill, so a value grows from the start of the track.
+ */
+.idsProgress-root:indeterminate {
+  background: linear-gradient(var(--progress-fill), var(--progress-fill)) left / 0% 100%
+      no-repeat,
+    repeating-linear-gradient(
+        135deg,
+        var(--progress-fill) 0 6px,
+        transparent 6px 12px
+      ),
+    var(--track-color);
+
+  &::-webkit-progress-bar,
+  &::-webkit-progress-value {
+    background: transparent;
+  }
+
+  &::-moz-progress-bar {
+    background: transparent;
+  }
+
+  /*
+   * The bar repeats every 125% of the track, and the background position moves one
+   * repeat per cycle. The next bar enters before the last one leaves, so no moment
+   * looks like 0%.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    background-image: linear-gradient(var(--progress-fill), var(--progress-fill)),
+      linear-gradient(90deg, var(--progress-fill) 32%, transparent 32%);
+    background-size: 0% 100%, 125% 100%;
+    background-repeat: no-repeat, repeat-x;
+    animation: progress-travel 1600ms linear infinite;
+
+    &:dir(rtl) {
+      animation-direction: reverse;
+    }
+  }
+}
+
+@keyframes progress-travel {
+  from {
+    background-position: left, 0% 0;
+  }
+
+  to {
+    background-position: left, -500% 0;
+  }
+}
+
 .idsCircleProgress-root {
   --progress-fill: var(--info);
   --track-color: var(--_progress-track);

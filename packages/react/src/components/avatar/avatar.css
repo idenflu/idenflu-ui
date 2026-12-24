@@ -3,7 +3,7 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  background: var(--info-lightest);
+  background: var(--primary-lightest);
   color: var(--text-accent);
   font-weight: var(--font-weight-semibold);
 

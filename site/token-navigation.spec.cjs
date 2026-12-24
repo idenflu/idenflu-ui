@@ -1,18 +1,14 @@
 const { test, expect } = require('@playwright/test');
+const {openDocumentSearch} = require('./document-search.helper.cjs');
 
-const openSearch = async (page, mobile) => {
-  if (mobile) await page.getByRole('button',{name:'메뉴',exact:true}).click();
-  return page.getByRole('searchbox',{name:'문서 검색'});
-};
-
-test('exact token lookup preserves document results, section links and browser history @mobile', async ({page,isMobile}) => {
+test('exact token lookup preserves document results, section links and browser history @mobile', async ({page}) => {
   await page.goto('/index.html#/overview');
   for(const variable of ['--control-height','--space-06','--border','--primary-pressed']){
-    const search = await openSearch(page,isMobile);
+    const {input:search,tokens:result,documents} = await openDocumentSearch(page);
     await search.fill(variable);
-    const result = page.locator('.docs-search-token');
+    await expect(result).toHaveCount(1);
     await expect(result).toContainText(variable);
-    if(variable==='--border') await expect(page.locator('.docs-search-documents-title')).toHaveText('문서');
+    if(variable==='--border') await expect(documents.first()).toBeVisible();
     if(variable==='--space-06') await result.click();
     else await search.press('Enter');
     const section='token-web-react-'+variable.slice(2);
@@ -38,13 +34,13 @@ test('exact token lookup preserves document results, section links and browser h
     await page.goBack();
     await expect(page).toHaveURL(/#\/overview$/);
   }
-  const search = await openSearch(page,isMobile);
+  const {dialog,input:search,tokens,documents} = await openDocumentSearch(page);
   await search.fill('--missing-token-x');
-  await expect(page.locator('.docs-search-token')).toHaveCount(0);
-  await expect(page.getByText('검색 결과가 없습니다.',{exact:true}).first()).toBeVisible();
+  await expect(tokens).toHaveCount(0);
+  await expect(dialog.getByRole('status')).toContainText('--primary-pressed처럼 전체 CSS 변수 이름');
   await search.fill('버튼');
-  await expect(page.locator('.docs-search-token')).toHaveCount(0);
-  await expect(page.locator('a[href="#/components/buttons"]:visible').first()).toBeVisible();
+  await expect(tokens).toHaveCount(0);
+  await expect(documents.filter({hasText:/^ButtonComponents/})).toHaveCount(1);
 });
 
 test('state comparisons keep real and fixed states separate, including theme frames @mobile @theme', async ({page})=>{

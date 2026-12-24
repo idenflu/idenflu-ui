@@ -130,7 +130,7 @@ test('leaving the example clears its in-flight processing state', async ({ page 
   await page.getByRole('button', {name:'동기화 시작', exact:true}).click();
   await page.clock.runFor(1000);
   await page.evaluate(() => { location.hash = '#/components/buttons'; });
-  await expect(page.getByRole('heading', {level:1, name:'Buttons', exact:true})).toBeVisible();
+  await expect(page.getByRole('heading', {level:1, name:'Button', exact:true})).toBeVisible();
   await page.clock.runFor(5000);
   await page.evaluate(() => { location.hash = '#/components/dialog'; });
   await expect(page.getByRole('heading', {level:1, name:'Dialog', exact:true})).toBeVisible();

@@ -6,6 +6,7 @@ import {
   useAnchoredPopup,
 } from "../../shared/popup-position";
 import { useEscapeLayer } from "../../shared/escape-layer";
+import { dataAttributes } from "../../shared/forwarded-props";
 import { useValue } from "../../shared/use-value";
 import type { Placement } from "../../shared/types";
 
@@ -24,21 +25,63 @@ const tooltipClasses = cva("idsTooltip-root", {
 });
 
 export interface TooltipProps {
+  /**
+   * 트리거를 설명하는 내용입니다. 트리거의 접근 가능한 설명으로 연결합니다.
+   * 트리거의 aria-label과 같은 문자열이면 이름과 중복되므로 연결하지 않습니다.
+   */
   content: React.ReactNode;
-  /** Preferred side of the trigger. The tooltip flips to the opposite side when only that side has room. */
+  /**
+   * 툴팁을 표시할 트리거의 방향입니다. 그쪽 공간이 부족하고 반대쪽이 더 넓으면
+   * 반대쪽에 표시합니다.
+   * @defaultValue 'top'
+   */
   placement?: TooltipSide;
+  /**
+   * 포인터를 올린 뒤 표시하기까지의 밀리초입니다. 키보드로 포커스하면 바로
+   * 표시합니다.
+   * @defaultValue 0
+   */
   enterDelay?: number;
+  /**
+   * 포인터나 포커스가 떠난 뒤 숨기기까지의 밀리초입니다. Escape나 클릭으로 닫을
+   * 때는 바로 숨깁니다.
+   * @defaultValue 0
+   */
   leaveDelay?: number;
-  /** Shows the tooltip while true. Leave it out to let hover and focus control it. */
+  /**
+   * 표시 여부를 앱에서 제어합니다. 생략하면 호버와 포커스에 따라 표시합니다.
+   * @defaultValue undefined
+   */
   open?: boolean;
-  /** Initial state when open is left out. Defaults to false. */
+  /**
+   * open을 생략했을 때의 처음 표시 상태입니다.
+   * @defaultValue false
+   */
   defaultOpen?: boolean;
-  /** Called when hover, focus, a click or Escape shows or hides the tooltip. */
+  /**
+   * 호버, 포커스, 클릭, Escape로 표시·숨김을 요청하면 다음 상태를 전달합니다.
+   * @defaultValue undefined
+   */
   onOpenChange?: (open: boolean) => void;
-  children: React.ReactElement<{ "aria-describedby"?: string }>;
+  /**
+   * 툴팁을 표시할 요소 하나입니다. 키보드로 접근할 수 있고 aria-describedby를
+   * 받을 수 있어야 합니다.
+   */
+  children: React.ReactElement<{
+    "aria-describedby"?: string;
+    "aria-label"?: string;
+  }>;
+  /**
+   * 트리거를 감싼 바깥 요소의 id입니다. data-* 속성도 같은 요소에 전달합니다.
+   * @defaultValue undefined
+   */
+  id?: string;
 }
 
-/** Tooltip content is exposed as the trigger's accessible description. ref is the wrapper span. */
+/**
+ * Tooltip content is exposed as the trigger's accessible description, unless it
+ * only repeats the trigger's aria-label. ref is the wrapper span.
+ */
 export const Tooltip = React.forwardRef<
   HTMLSpanElement,
   TooltipProps
@@ -51,8 +94,10 @@ export const Tooltip = React.forwardRef<
   open: controlledOpen,
   defaultOpen = false,
   onOpenChange,
+  id,
+  ...props
 }, ref) {
-  const id = React.useId();
+  const contentId = React.useId();
   const [open, updateOpen] = useValue(controlledOpen, defaultOpen, onOpenChange);
   // Delayed changes read the latest state and handler, and only real changes are reported.
   const latest = React.useRef({ open, updateOpen });
@@ -161,9 +206,17 @@ export const Tooltip = React.forwardRef<
     cancelTimer();
     setOpen(false);
   });
+  // Focus from a mouse press, or returned by a dialog or menu closed with the
+  // mouse, is not visible and must not show the tooltip or keep it open.
+  const hasVisibleFocus = () =>
+    Boolean(wrap.current?.querySelector(":focus-visible"));
   const existing = children.props["aria-describedby"];
+  const repeatsName =
+    typeof content === "string" && content === children.props["aria-label"];
   return (
     <span
+      {...dataAttributes(props)}
+      id={id}
       ref={wrap}
       data-placement={placement}
       className={tooltipClasses({ open })}
@@ -173,11 +226,13 @@ export const Tooltip = React.forwardRef<
       }}
       onMouseLeave={() => {
         hovered.current = false;
-        if (!wrap.current?.contains(document.activeElement))
-          schedule(false, leaveDelay);
+        if (!hasVisibleFocus()) schedule(false, leaveDelay);
       }}
       onFocus={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget))
+        if (
+          !event.currentTarget.contains(event.relatedTarget) &&
+          hasVisibleFocus()
+        )
           schedule(true, 0);
       }}
       onBlur={(event) => {
@@ -193,9 +248,11 @@ export const Tooltip = React.forwardRef<
       }}
     >
       {React.cloneElement(children, {
-        "aria-describedby": [existing, id].filter(Boolean).join(" "),
+        "aria-describedby": repeatsName
+          ? existing
+          : [existing, contentId].filter(Boolean).join(" "),
       })}
-      <span ref={bubble} id={id} role="tooltip" className="idsTooltip-content">
+      <span ref={bubble} id={contentId} role="tooltip" className="idsTooltip-content">
         {content}
       </span>
     </span>

@@ -79,17 +79,23 @@ export function MasterDetailDemo() {
   const [detail, setDetail] = React.useState<DetailState | null>(null);
   const area = React.useRef<HTMLDivElement>(null);
   const [preferredLayout, setLayout] = React.useState("split");
-  const [narrow, setNarrow] = React.useState(true);
+  // null until the area is measured; the server and the first render use the stacked layout.
+  const [measuredNarrow, setNarrow] = React.useState<boolean | null>(null);
+  const narrow = measuredNarrow ?? true;
   const layout = narrow ? "stacked" : preferredLayout;
   const layoutOptions = [
     { value: "split", label: "좌우 분할", disabled: narrow },
     { value: "stacked", label: "상하 배치" },
   ];
-  // Measure the available space, including when this example sits in a narrow panel.
-  React.useEffect(() => {
-    if (!area.current || typeof ResizeObserver === "undefined") return;
+  // Pick the layout before the first paint so the selected segment never
+  // animates from stacked to split on a wide screen.
+  React.useLayoutEffect(() => {
+    const panel = area.current;
+    if (!panel) return;
+    setNarrow(panel.clientWidth < 600);
+    if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(([entry]) => setNarrow(entry.contentRect.width < 600));
-    observer.observe(area.current);
+    observer.observe(panel);
     return () => observer.disconnect();
   }, []);
   const [ratio, setRatio] = React.useState(40);
@@ -230,7 +236,7 @@ export function MasterDetailDemo() {
   return (
     <Box display="grid" gap="var(--space-04)" minWidth={0} color="var(--text)">
       <Box display="flex" flexWrap="wrap" alignItems="flex-end" gap="var(--space-03)"
-        padding="var(--space-03)" border="1px dashed var(--border)">
+        padding="var(--space-03)" border="1px dashed var(--border)" borderRadius="var(--control-radius)">
         <Box width="min(100%, 14rem)">
           <Select label="다음 상세 응답" options={outcomeOptions} value={outcome}
             onValueChange={(value) => setOutcome(value as Outcome)} />
@@ -240,9 +246,11 @@ export function MasterDetailDemo() {
         </Caption>
       </Box>
 
-      <Segmented label="배치" options={layoutOptions} value={layout} onValueChange={setLayout} />
+      {/* The first measurement mounts new buttons before paint, so they do not fade from the disabled
+          colors of the unmeasured render. The key then stays, so later changes keep focus and motion. */}
+      <Segmented key={measuredNarrow === null ? "unmeasured" : "measured"} label="배치" options={layoutOptions} value={layout} onValueChange={setLayout} />
 
-      <Box ref={area} border="1px solid var(--border)" minWidth={0}>
+      <Box ref={area} border="1px solid var(--border)" borderRadius="var(--control-radius)" minWidth={0}>
         {layout === "split" ? (
           // ArrowLeft and ArrowRight on the handle change the ratio, Home and End jump to
           // the limits and Enter restores the initial width.

@@ -33,13 +33,13 @@ function fixture() {
   };
 }
 
-test('shape uses one vocabulary and each component keeps its former default look', async () => {
+test('shape uses one vocabulary and each component has its documented default', async () => {
   const f = fixture();
   const root = () => f.container.firstElementChild;
   // [component, props, shape, class added by that shape, default shape]
   const cases = [
-    [Avatar, {}, 'square', 'idsAvatar-square', 'square'],
-    [Avatar, {}, 'circle', 'idsAvatar-circle', 'square'],
+    [Avatar, {}, 'square', 'idsAvatar-square', 'circle'],
+    [Avatar, {}, 'circle', 'idsAvatar-circle', 'circle'],
     [Badge, {}, 'rounded', null, 'rounded'],
     [Badge, {}, 'pill', 'idsBadge-pill', 'rounded'],
     [Chip, {}, 'rounded', null, 'rounded'],

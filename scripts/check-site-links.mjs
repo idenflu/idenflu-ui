@@ -58,7 +58,7 @@ export function checkSiteLinks(documents, routes, sectionIds) {
 /** The component reference links every component document, so a new page cannot be left out. */
 export function checkComponentIndex(markdown, routes) {
   const linked = new Set(siteLinks(markdown).map(link => link.route));
-  const missing = routes.filter(item => item.group === 'Components' && !linked.has(item.route)).map(item => item.route);
+  const missing = routes.filter(item => item.group.split(' / ')[0] === 'Components' && !linked.has(item.route)).map(item => item.route);
   if (missing.length) throw new Error(`docs/reference/react-components.md의 컴포넌트 문서 표에 없는 문서입니다: ${missing.join(', ')}`);
 }
 

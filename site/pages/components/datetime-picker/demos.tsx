@@ -38,6 +38,16 @@ export function DateTimeDemos() {
 />`} language="tsx" copy aria-label="날짜와 시간 선택 코드" />
     </Section>
 
+    <Section id="datetime-usage" numbered={false} title="사용 기준" description="날짜와 시각이 함께 의미를 가질 때 DateTimePicker를 사용합니다. 값은 시간대가 없는 YYYY-MM-DDTHH:mm 문자열입니다.">
+      <ul className="site-stack">
+        <li>DateTimePicker는 회의 시작·게시 예약처럼 특정 날짜의 시각 하나를 입력할 때 사용합니다.</li>
+        <li>DateTimeRangePicker는 예약·이용 기간처럼 시작과 종료 일시가 모두 필요할 때 사용합니다. 자정을 넘거나 여러 날에 걸친 기간도 입력할 수 있습니다.</li>
+        <li>DateTimeRangePicker는 필드 폭이 27em보다 좁으면 두 줄로 바뀝니다. 조회 행처럼 높이가 일정해야 하면 rangeLayout="inline"과 27em 이상의 폭을, 항상 두 줄이어야 하면 rangeLayout="stacked"를 지정합니다.</li>
+        <li>마감일처럼 시각이 의미 없는 값은 <a className="foundation-token-link" href="#/components/date-picker">DatePicker</a>나 DateRangePicker로, 알림 시간처럼 날짜와 관계없이 반복되는 시각은 <a className="foundation-token-link" href="#/components/time-picker">TimePicker</a>로 입력합니다.</li>
+        <li>입력값에는 시간대가 없습니다. UTC로 저장한다면 서비스 기준 시간대를 정해 변환하세요.</li>
+      </ul>
+    </Section>
+
     <Section title="초 선택" description="초 선택을 켜면 같은 너비의 패널에서 시·분·초를 선택합니다.">
       <DateTimePicker id="datetime-seconds" label="초 단위 일시" showSeconds secondStep={5} defaultValue="2026-11-12T14:30:15" helperText="5초 단위로 선택하거나 YYYY-MM-DD HH:mm:ss 형식으로 입력하세요." />
       <CodeBlock code={`<DateTimePicker
@@ -171,18 +181,9 @@ export function DateTimeDemos() {
     <DateTimeRangeLayoutDemo />
     <TemporalFieldFormExample kind="datetime" />
     {/* Unnumbered so the following React example keeps its generated section address. */}
-    <Section id="datetime-usage" numbered={false} title="사용 기준" description="날짜와 시각이 함께 의미를 가질 때 DateTimePicker를 사용합니다. 값은 시간대가 없는 YYYY-MM-DDTHH:mm 문자열입니다.">
-      <ul className="site-stack">
-        <li>DateTimePicker는 회의 시작·게시 예약처럼 특정 날짜의 시각 하나를 입력할 때 사용합니다.</li>
-        <li>DateTimeRangePicker는 예약·이용 기간처럼 시작과 종료 일시가 모두 필요할 때 사용합니다. 자정을 넘거나 여러 날에 걸친 기간도 입력할 수 있습니다.</li>
-        <li>DateTimeRangePicker는 필드 폭이 27em보다 좁으면 두 줄로 바뀝니다. 조회 행처럼 높이가 일정해야 하면 rangeLayout="inline"과 27em 이상의 폭을, 항상 두 줄이어야 하면 rangeLayout="stacked"를 지정합니다.</li>
-        <li>마감일처럼 시각이 의미 없는 값은 DatePicker나 DateRangePicker로, 알림 시간처럼 날짜와 관계없이 반복되는 시각은 TimePicker로 입력합니다.</li>
-        <li>입력값에는 시간대가 없습니다. UTC로 저장한다면 서비스 기준 시간대를 정해 변환하세요.</li>
-      </ul>
-    </Section>
     <DateTimeAPIReference />
-    <Section id="datetime-keyboard" numbered={false} title="키보드" description="패널에서 고른 값은 확인을 눌러야 반영됩니다. 날짜 이동은 Date picker 달력과 같은 키를 사용합니다.">
-      <ReferenceTable label="Datetime picker 키보드" rows={[
+    <Section id="datetime-keyboard" numbered={false} title="키보드" description="패널에서 고른 값은 확인을 눌러야 반영됩니다. 날짜 이동은 DatePicker 달력과 같은 키를 사용합니다.">
+      <ReferenceTable label="DateTimePicker 키보드" rows={[
         ['Alt + ↓','일시 입력','패널 열기','달력과 시간 선택 패널을 열고 날짜에 포커스합니다. 범위의 종료 입력에서 누르면 시작 일시가 올바를 때 종료 단계로 엽니다.'],
         ['Enter','일시 입력','검증·확정','입력한 일시를 검증·확정하고 폼의 암묵적 제출을 막습니다. 한글 조합 중에는 실행하지 않습니다.'],
         ['Enter / Space','달력 버튼·날짜·시간 항목','열기·선택','달력 버튼은 패널을 열거나 닫습니다. 날짜와 시·분·초 항목은 선택 중인 값을 바꿉니다.'],

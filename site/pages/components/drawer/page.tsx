@@ -87,12 +87,13 @@ function LongContentDrawer() {
 }
 
 export function DrawerDemos() {
-  return <><SettingsDrawer /><DrawerPlaygroundDemos /><PlacementDrawer /><LongContentDrawer />
-    <Section title="사용 기준" description="열기·닫기는 open과 onOpenChange로 제어합니다. 제목과 설명을 접근성 속성으로 연결하고, 본문 폼과 하단 제출 버튼은 form 속성으로 연결합니다.">
+  return <><SettingsDrawer />
+    <Section id="drawer-usage" numbered={false} title="사용 기준" description="열기·닫기는 open과 onOpenChange로 제어합니다. 제목과 설명을 접근성 속성으로 연결하고, 본문 폼과 하단 제출 버튼은 form 속성으로 연결합니다.">
       <ul>
         <li>목록이나 화면의 맥락을 유지하면서 상세 정보를 보거나 여러 항목을 편집할 때 Drawer를 사용합니다.</li>
-        <li>짧은 확인이나 되돌리기 어려운 결정은 화면 가운데의 Dialog로 묻습니다. Drawer 안에서 다시 확인할 때도 Dialog를 겹쳐 엽니다.</li>
-        <li>트리거 옆에서 몇 가지 설정만 바꾸고 다른 화면 조작도 계속할 수 있어야 한다면 Popover를 사용합니다.</li>
+        <li>짧은 확인이나 되돌리기 어려운 결정은 화면 가운데의 <a className="foundation-token-link" href="#/components/dialog">Dialog</a>로 묻습니다. Drawer 안에서 다시 확인할 때도 Dialog를 겹쳐 엽니다.</li>
+        <li>트리거 옆에서 몇 가지 설정만 바꾸고 다른 화면 조작도 계속할 수 있어야 한다면 <a className="foundation-token-link" href="#/components/popover">Popover</a>를 사용합니다.</li>
+        <li>목록에서 연 항목을 수정하고 같은 행으로 돌아오는 흐름은 <a className="foundation-token-link" href="#/patterns/project-detail">상세 조회와 수정</a>에서 확인합니다.</li>
       </ul>
       <Table scrollLabel="Drawer 사용 기준"><TableHeader><TableRow><TableHeaderCell scope="col">속성</TableHeaderCell><TableHeaderCell scope="col">기본값</TableHeaderCell><TableHeaderCell scope="col">설명</TableHeaderCell></TableRow></TableHeader><TableBody>
         <TableRow><TableHeaderCell scope="row"><code>side</code></TableHeaderCell><TableCell>right</TableCell><TableCell>right · left · top · bottom</TableCell></TableRow>
@@ -100,7 +101,7 @@ export function DrawerDemos() {
         <TableRow><TableHeaderCell scope="row"><code>variant</code></TableHeaderCell><TableCell>default</TableCell><TableCell>divided는 제목과 하단 동작 영역에 구분선을 표시합니다.</TableCell></TableRow>
       </TableBody></Table>
       <p className="site-caption">열린 동안 배경 스크롤과 포커스 이동을 제한하고 닫으면 실행 버튼으로 돌아갑니다. Escape는 가장 위의 팝업부터 닫습니다. 움직임 줄이기 설정에서는 등장 애니메이션을 생략합니다.</p>
-    </Section>
+    </Section><DrawerPlaygroundDemos /><PlacementDrawer /><LongContentDrawer />
     <APIReference />
     <KeyboardReference />
   </>;
