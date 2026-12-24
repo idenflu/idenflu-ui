@@ -170,6 +170,20 @@ export function ProgressDemos() {
         </div>
         <ExampleSource id="doc-components-progress-section-6" code={usage} />
       </Section>
+      <Section
+        id="progress-usage"
+        numbered={false}
+        title="사용 기준"
+        description="작업이 얼마나 진행되었는지 알 수 있을 때 진행 표시를 사용합니다."
+      >
+        <ul className="site-stack">
+          <li>파일 업로드처럼 전체 양을 알 수 있는 작업은 Progress, 정해진 단계 수는 SegmentedProgress, 카드처럼 좁은 영역의 비율은 CircleProgress를 사용합니다.</li>
+          <li>전체 양을 확인하는 동안에도 막대의 자리를 유지하려면 value를 생략한 Progress를 사용합니다. 완료 시점을 알 수 없는 짧은 대기는 <a className="foundation-token-link" href="#/components/spinner">Spinner</a>, 불러올 콘텐츠의 배치를 미리 보여 줄 때는 <a className="foundation-token-link" href="#/components/skeleton">Skeleton</a>을 사용합니다.</li>
+          <li>파일마다 전송률과 실패를 따로 표시하는 화면은 <a className="foundation-token-link" href="#/patterns/files">파일 관리</a>에서 확인합니다.</li>
+          <li>단계마다 이름을 보여 줘야 하면 Stepper를 사용합니다.</li>
+          <li>진행 표시에는 무엇의 진행률인지 이름을 지정하고, 색상과 함께 현재 상황을 문구로 설명합니다.</li>
+        </ul>
+      </Section>
       <ProgressUnknownExample />
       <ProgressMotionExample />
       <Section
@@ -354,18 +368,6 @@ export function ProgressDemos() {
           </div>
         </Grid>
         <CodeBlock code={shapeCode} language="tsx" copy aria-label="분할형과 원형 진행률 코드" />
-      </Section>
-      <Section
-        id="progress-usage"
-        title="사용 기준"
-        description="작업이 얼마나 진행되었는지 알 수 있을 때 진행 표시를 사용합니다."
-      >
-        <ul className="site-stack">
-          <li>파일 업로드처럼 전체 양을 알 수 있는 작업은 Progress, 정해진 단계 수는 SegmentedProgress, 카드처럼 좁은 영역의 비율은 CircleProgress를 사용합니다.</li>
-          <li>전체 양을 확인하는 동안에도 막대의 자리를 유지하려면 value를 생략한 Progress를 사용합니다. 완료 시점을 알 수 없는 짧은 대기는 Spinner, 불러올 콘텐츠의 배치를 미리 보여 줄 때는 Skeleton을 사용합니다.</li>
-          <li>단계마다 이름을 보여 줘야 하면 Stepper를 사용합니다.</li>
-          <li>진행 표시에는 무엇의 진행률인지 이름을 지정하고, 색상과 함께 현재 상황을 문구로 설명합니다.</li>
-        </ul>
       </Section>
       <APIReference />
     </>

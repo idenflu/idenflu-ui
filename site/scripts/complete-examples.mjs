@@ -15,7 +15,7 @@ export const completeExampleEntries = {
   'patterns/dashboard':['example',null,'DashboardDemo'],
   'patterns/files':['example',null,'FilesDemo'],
   'patterns/permissions':['example',null,'PermissionsDemo'],
-  // Screens written for the layout comparison on Patterns Overview.
+  // Screens written for the layout comparison on the patterns overview.
   'patterns/overview/order-items':['example',null,'OrderItemsDemo'],
   'patterns/overview/org-users':['example',null,'OrgUsersDemo'],
   'patterns/overview/request-tabs':['example',null,'RequestTabsDemo'],

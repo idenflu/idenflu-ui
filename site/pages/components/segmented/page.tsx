@@ -57,6 +57,33 @@ export function SegmentedDemos() {
         />
       </Section>
       <Section
+        id="segmented-usage-guide"
+        numbered={false}
+        title="사용 기준"
+        description="몇 개의 짧은 선택지 중 하나를 바로 적용할 때 Segmented를 사용합니다."
+      >
+        <ul>
+          <li>
+            같은 내용의 보기 방식이나 조회 범위를 바꿀 때 사용합니다. 선택마다
+            다른 패널을 표시할 때는 <a className="foundation-token-link" href="#/components/tabs">Tabs</a>를 사용합니다.
+          </li>
+          <li>
+            선택지가 많거나 이름이 길면 줄 수가 늘어 비교하기 어려우므로
+            <a className="foundation-token-link" href="#/components/select">Select</a>를 사용합니다. 폼에서 설명이 필요한 선택지는 라디오 그룹으로
+            표시합니다.
+          </li>
+          <li>선택지에 상위와 하위가 있으면 <a className="foundation-token-link" href="#/components/tree-select">TreeSelect</a>를 사용합니다.</li>
+          <li>화면의 배치를 바꾸는 예제는 <a className="foundation-token-link" href="#/patterns/master-detail">목록과 상세 분할</a>에서 확인합니다.</li>
+          <li>
+            서로 다른 동작을 실행하는 버튼은 ButtonGroup으로 묶습니다.
+          </li>
+          <li>
+            폼으로 제출할 때는 name을 지정합니다. 선택값은 숨은 입력으로
+            함께 제출합니다.
+          </li>
+        </ul>
+      </Section>
+      <Section
         id="segmented-sizes"
         title="선택형 버튼 사이즈"
         description="버튼과 같은 sm 32px · md 36px · lg 40px 높이를 사용하며, 아이콘과 좌우 패딩도 함께 조정됩니다."
@@ -127,31 +154,6 @@ export function SegmentedDemos() {
           aria-label="선택 전환 예제 코드"
           maxHeight={480}
         />
-      </Section>
-      <Section
-        id="segmented-usage-guide"
-        numbered={false}
-        title="사용 기준"
-        description="몇 개의 짧은 선택지 중 하나를 바로 적용할 때 Segmented를 사용합니다."
-      >
-        <ul>
-          <li>
-            같은 내용의 보기 방식이나 조회 범위를 바꿀 때 사용합니다. 선택마다
-            다른 패널을 표시할 때는 Tabs를 사용합니다.
-          </li>
-          <li>
-            선택지가 많거나 이름이 길면 줄 수가 늘어 비교하기 어려우므로
-            Select를 사용합니다. 폼에서 설명이 필요한 선택지는 라디오 그룹으로
-            표시합니다.
-          </li>
-          <li>
-            서로 다른 동작을 실행하는 버튼은 ButtonGroup으로 묶습니다.
-          </li>
-          <li>
-            폼으로 제출할 때는 name을 지정합니다. 선택값은 숨은 입력으로
-            함께 제출합니다.
-          </li>
-        </ul>
       </Section>
       <APIReference />
       <KeyboardReference />

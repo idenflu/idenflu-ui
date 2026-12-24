@@ -72,7 +72,7 @@ const related = [
   { href: "#/foundations/colors?section=colors-boundaries-title", title: "Colors", text: "입력 경계와 상태 색의 대비 기준" },
   { href: "#/foundations/states", title: "Interaction states", text: "호버·포커스·오류 상태의 표현" },
   { href: "#/customization?section=customization-app-title", title: "Customization", text: "앱 전체의 모서리와 포커스 색 바꾸기" },
-  { href: "#/components/text-fields?section=text-fields-api-title", title: "Text fields API", text: "error와 필드 변수" },
+  { href: "#/components/text-fields?section=text-fields-styles-title", title: "TextField 스타일", text: "필드 테두리와 배경 변수" },
 ] as const;
 
 export function BorderRadiusDemos() {

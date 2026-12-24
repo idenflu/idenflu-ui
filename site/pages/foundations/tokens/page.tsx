@@ -16,7 +16,7 @@ import {
 import { Section } from "../../../components/Section";
 import { documentHref, parseDocumentHash } from "../../../document-routes";
 import { packageVersionLabel, publishedVersion } from "../../../published-version";
-import { DocumentationSource, UnpublishedNotice } from "../../../published-version-notice";
+import { DocumentationSource } from "../../../published-version-notice";
 import { documentFocusRequestEvent } from "../../../shell";
 import {
   designTokenCatalog,
@@ -235,7 +235,6 @@ function SourceSummary() {
           <dd><code>{implementation.publicPath}</code> · <code>{implementation.source}</code>에서 생성</dd>
         </div>
       </dl>
-      {implementation.publicPath && <UnpublishedNotice specifiers={[implementation.publicPath]} />}
     </>
   );
 }

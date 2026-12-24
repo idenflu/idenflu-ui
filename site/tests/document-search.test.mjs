@@ -11,7 +11,7 @@ const {searchDocuments, documentSearchTarget, documentGroupSearchTerms} = await 
 const routes = JSON.parse(await readFile(new URL('../routes.json', import.meta.url), 'utf8'));
 const menu = routes.filter(item => !/^patterns\/(layout|page)\//.test(item.route));
 const found = query => searchDocuments(menu, query).map(item => item.route);
-const formPatterns = menu.filter(item => item.group === 'Patterns / Form').map(item => item.route);
+const formPatterns = menu.filter(item => item.route.startsWith('patterns/form/') || item.route === 'patterns/save-form').map(item => item.route);
 
 test('design principles and philosophy searches lead to Overview', () => {
   for (const query of ['디자인 철학', '디자인 원칙', '명료함', 'design principles']) {
@@ -56,12 +56,12 @@ test('search terms find the new controls and input options', () => {
 });
 
 test('Korean group names find whole groups, including every form pattern', () => {
-  assert.equal(formPatterns.length, 8);
+  assert.equal(formPatterns.length, 9);
   assert.deepEqual(found('폼'), formPatterns);
   assert.deepEqual(found('패턴'), menu.filter(item => item.group.startsWith('Patterns')).map(item => item.route));
-  assert.deepEqual(found('컴포넌트'), menu.filter(item => item.group === 'Components').map(item => item.route));
+  assert.deepEqual(found('컴포넌트'), menu.filter(item => item.group.startsWith('Components / ')).map(item => item.route));
   for (const group of Object.keys(documentGroupSearchTerms)) {
-    assert.ok(menu.some(item => item.group === group), `${group} is a navigation group`);
+    assert.ok(menu.some(item => item.group.split(' / ')[0] === group), `${group} is a navigation group`);
   }
 });
 
@@ -77,6 +77,22 @@ test('existing English, alias and exact-title searches keep their results and En
   assert.equal(documentSearchTarget(searchDocuments(menu, '폰트'), '폰트').route, 'foundations/typography');
   assert.equal(documentSearchTarget([], '없는문서'), undefined);
   assert.deepEqual(found('없는문서xyz'), []);
+});
+
+test('previous titles and each name of a joined title open the document with Enter', () => {
+  const target = query => documentSearchTarget(searchDocuments(menu, query), query)?.route;
+  for (const [query, route] of [
+    ['Data grid', 'components/data-grid'], ['DataGrid', 'components/data-grid'],
+    ['Buttons', 'components/buttons'], ['Button Group', 'components/button-group'], ['Chips', 'components/chips'],
+    ['Text fields', 'components/text-fields'], ['TextArea', 'components/text-fields'],
+    ['Number fields', 'components/number-fields'], ['Datetime picker', 'components/datetime-picker'],
+    ['Selection controls', 'components/selection'], ['Switch', 'components/selection'],
+    ['Slider & slide', 'components/slider'], ['Table & pagination', 'components/table'], ['Pagination', 'components/table'],
+    ['Typography components', 'components/typography'], ['Heading', 'components/typography'],
+    ['Patterns Overview', 'patterns/overview'], ['Layout', 'patterns/layout'],
+    ['Page header', 'patterns/page-header'], ['Profile', 'patterns/form/profile'],
+  ]) assert.equal(target(query), route, query);
+  assert.ok(found('서버 페이지').includes('components/data-grid'));
 });
 
 test('results are unique menu documents, so the count equals the listed links', () => {

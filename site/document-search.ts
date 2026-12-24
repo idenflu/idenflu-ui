@@ -9,12 +9,11 @@ export const documentGroupSearchTerms:Readonly<Record<string,string>> = {
   Foundations: '기초 스타일 파운데이션',
   Components: '컴포넌트 구성 요소',
   Patterns: '패턴 화면 패턴',
-  'Patterns / Form': '폼 양식 입력 양식 form',
 };
 
 export const normalizeDocumentSearch = (text:string) => text.toLocaleLowerCase().replace(/[\s_-]+/g, '');
 
-/** A nested group, such as Patterns / Form, also matches its parent's names. */
+/** A nested group, such as Components / 입력, also matches its parent's names. */
 function groupText(group:string) {
   const parts = group.split(' / ');
   return parts.map((_, index) => {
@@ -32,10 +31,13 @@ export function searchDocuments<T extends SearchableDocument>(documents:readonly
   return needle ? documents.filter(item => documentText(item).includes(needle)) : [...documents];
 }
 
-/** Enter opens an exact title match before earlier partial matches, such as Time picker over Datetime picker. */
+/** The title, and each component of a joined title such as Table · Pagination. */
+const titleNames = (title:string) => [title, ...title.split(' · ')];
+
+/** Enter opens an exact title match before earlier partial matches, such as TimePicker over DateTimePicker. */
 export function documentSearchTarget<T extends SearchableDocument>(shown:readonly T[], query:string):T | undefined {
   const needle = normalizeDocumentSearch(query.trim());
-  return shown.find(item => normalizeDocumentSearch(item.title) === needle)
+  return shown.find(item => titleNames(item.title).some(name => normalizeDocumentSearch(name) === needle))
     ?? shown.find(item => item.aliases?.some(alias => normalizeDocumentSearch(alias) === needle))
     ?? shown[0];
 }

@@ -65,7 +65,7 @@ export function APIReference() {
       />
       <p className="site-caption">
         알림은 표시될 때 포커스를 가져가지 않습니다. 알림 안의 버튼에 포커스가 있는 상태에서 그 알림이 닫히거나 동작이 사라지면, 알림 영역에 들어오기 전 포커스가 있던 요소로 돌아갑니다.
-        닫기 버튼과 영역 이름의 언어는 Date picker 문서의 LocaleProvider로 바꿉니다.
+        닫기 버튼과 영역 이름의 언어는 DatePicker 문서의 LocaleProvider로 바꿉니다.
       </p>
     </Section>
   );

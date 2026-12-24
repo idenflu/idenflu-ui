@@ -1,7 +1,7 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import { Grid, BarsSpinner, Button, CodeBlock, DotsSpinner, DualRingSpinner, RingSpinner } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
-import { APIReference } from "./api-reference";
+import { APIReference, StyleReference } from "./api-reference";
 import { SpinnerPlaygroundDemos } from "./playground-demo";
 import { SpinnerVariantDemo } from "./variant-demo";
 
@@ -43,6 +43,21 @@ export function SpinnerDemos() {
           ))}
         </div>
         <CodeBlock code={variantCode} language="tsx" copy aria-label="스피너 모양 코드" />
+      </Section>
+      <Section
+        id="spinner-usage"
+        numbered={false}
+        title="사용 기준"
+        description="Spinner는 완료까지 걸리는 시간을 알 수 없는 작업이 진행 중임을 알립니다."
+      >
+        <ul className="site-stack">
+          <li>진행률을 알 수 있는 작업은 <a className="foundation-token-link" href="#/components/progress">Progress</a>, 불러올 콘텐츠의 배치를 미리 보여 줄 수 있으면 <a className="foundation-token-link" href="#/components/skeleton">Skeleton</a>을 사용합니다.</li>
+          <li>목록을 그대로 둔 채 고른 항목의 상세만 조회하는 대기는 <a className="foundation-token-link" href="#/patterns/master-detail">목록과 상세 분할</a>에서 확인합니다.</li>
+          <li>짧은 조회에서 깜빡임을 줄이려면 delay를 200ms 정도로 지정합니다. 대기 중에도 스피너의 자리는 유지됩니다.</li>
+          <li>기기의 동작 줄이기 설정을 켜면 모양이 멈춥니다. 어떤 작업이 진행 중인지 문구를 함께 표시합니다.</li>
+          <li>버튼을 눌러 시작한 작업에는 Button의 loading을 사용할 수 있습니다. 처리 중에는 버튼을 비활성화하고 스피너를 표시하며, 끝나면 버튼에 포커스를 돌려줍니다.</li>
+          <li>Spinner는 status 역할입니다. 옆에 작업 문구를 함께 표시하면 Spinner에 aria-hidden을 지정하고 문구를 감싼 요소에 role="status"를 둡니다.</li>
+        </ul>
       </Section>
       <SpinnerPlaygroundDemos />
       <Section
@@ -152,20 +167,8 @@ export function SpinnerDemos() {
         </div>
         <ExampleSource id="doc-components-spinner-section-6" code={usage} />
       </Section>
-      <Section
-        id="spinner-usage"
-        title="사용 기준"
-        description="Spinner는 완료까지 걸리는 시간을 알 수 없는 작업이 진행 중임을 알립니다."
-      >
-        <ul className="site-stack">
-          <li>진행률을 알 수 있는 작업은 Progress, 불러올 콘텐츠의 배치를 미리 보여 줄 수 있으면 Skeleton을 사용합니다.</li>
-          <li>짧은 조회에서 깜빡임을 줄이려면 delay를 200ms 정도로 지정합니다. 대기 중에도 스피너의 자리는 유지됩니다.</li>
-          <li>기기의 동작 줄이기 설정을 켜면 모양이 멈춥니다. 어떤 작업이 진행 중인지 문구를 함께 표시합니다.</li>
-          <li>버튼을 눌러 시작한 작업에는 Button의 loading을 사용할 수 있습니다. 처리 중에는 버튼을 비활성화하고 스피너를 표시하며, 끝나면 버튼에 포커스를 돌려줍니다.</li>
-          <li>Spinner는 status 역할입니다. 옆에 작업 문구를 함께 표시하면 Spinner에 aria-hidden을 지정하고 문구를 감싼 요소에 role="status"를 둡니다.</li>
-        </ul>
-      </Section>
       <APIReference />
+      <StyleReference />
     </>
   );
 }

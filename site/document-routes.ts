@@ -40,17 +40,18 @@ export function uniqueSectionId(candidate:string, heading:unknown, root:{getElem
 
 export type DocumentSection = {id:string; title:string};
 export function groupDocumentSections(sections:DocumentSection[]) {
+  // Usage guidance stays between the first example and the others, as in the document.
   const groups = [
-    {title:'예제', sections:[] as DocumentSection[]},
+    {title:'사용법', sections:[] as DocumentSection[]},
     {title:'React API', sections:[] as DocumentSection[]},
-    {title:'사용 기준', sections:[] as DocumentSection[]},
+    {title:'동작과 스타일', sections:[] as DocumentSection[]},
     {title:'코드', sections:[] as DocumentSection[]},
   ];
   for (const section of sections) {
     const title = section.title;
     const index = /React 사용 예시/.test(title) ? 3
       : /속성|타입|이벤트|API/.test(title) || section.id === 'data-grid-toolbar-title' ? 1
-      : /사용 기준|키보드|스타일|동작[· ]|접근성|재사용 후보/.test(title) ? 2 : 0;
+      : /키보드|스타일|동작[· ]|접근성|재사용 후보/.test(title) ? 2 : 0;
     groups[index].sections.push(section);
   }
   return groups.filter(group => group.sections.length);

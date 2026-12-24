@@ -54,7 +54,7 @@ export function DataStatesPattern() {
         {state.status === 'success' && <TableContainer ref={results} label="프로젝트 조회 결과"><Table><caption className="sr-only">프로젝트 조회 결과</caption><TableHeader><TableRow><TableHeaderCell scope="col">프로젝트</TableHeaderCell><TableHeaderCell scope="col">담당 팀</TableHeaderCell><TableHeaderCell scope="col">상태</TableHeaderCell></TableRow></TableHeader><TableBody>{state.visibleItems.map(item => <TableRow key={item.id}><TableCell>{item.name}</TableCell><TableCell>{item.team}</TableCell><TableCell><Chip color={item.status === '진행 중' || item.status === '검토 중' ? 'info' : 'neutral'}>{item.status}</Chip></TableCell></TableRow>)}</TableBody></Table></TableContainer>}
       </div>
     </Section>
-    <Section title="적용 기준" description="최초 데이터 없음에는 등록 행동을, 검색 결과 없음에는 검색 초기화를 제공합니다."><p>오류를 빈 목록과 구분하고 재시도할 수 있게 안내합니다. 조회 중에는 상태 문구와 aria-busy를 함께 갱신하고, 새 요청이 시작되면 이전 요청을 취소합니다.</p></Section>
+    <Section title="적용 기준" description="최초 데이터 없음에는 등록 행동을, 검색 결과 없음에는 검색 초기화를 제공합니다."><p>오류를 빈 목록과 구분하고 재시도할 수 있게 안내합니다. 조회 중에는 상태 문구와 aria-busy를 함께 갱신하고, 새 요청이 시작되면 이전 요청을 취소합니다.</p><p>빈 화면의 문구와 버튼, 크기를 정하는 기준은 <a href="#/components/empty-state">EmptyState</a>에서 확인합니다.</p></Section>
     <DataStateComponentDemo />
     <DataStateQueryDemo />
     <LatestRequestDemo />

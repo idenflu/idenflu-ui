@@ -46,7 +46,7 @@ export const componentDocuments: Readonly<Record<string, string>> = {
   Alert: "components/alert",
   Avatar: "components/avatar",
   Badge: "components/badge",
-  BadgeAnchor: "migration",
+  BadgeAnchor: "components/badge",
   Box: "components/box",
   Button: "components/buttons",
   ButtonGroup: "components/button-group",

@@ -82,9 +82,9 @@ const specs: Record<ComponentKey, ComponentSpec> = {
 const componentKeys = Object.keys(specs) as ComponentKey[];
 
 const componentDocs = [
-  { href: "#/components/buttons?section=button-states-title", title: "Buttons 상태" },
-  { href: "#/components/button-group", title: "Button Group" },
-  { href: "#/components/text-fields", title: "Text fields" },
+  { href: "#/components/buttons?section=button-states-title", title: "Button 상태" },
+  { href: "#/components/button-group", title: "ButtonGroup" },
+  { href: "#/components/text-fields", title: "TextField · TextArea" },
 ] as const;
 
 const axisNames: Record<Axis, string> = {

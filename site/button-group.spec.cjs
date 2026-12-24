@@ -1,14 +1,14 @@
 const { test, expect } = require("@playwright/test");
 
-test("Button Group has its own document in the Components navigation", async ({ page }) => {
+test("ButtonGroup has its own document in the Components navigation", async ({ page }) => {
   await page.goto("/index.html#/components/buttons");
   await expect(page.getByRole("group", { name: "파일 작업", exact: true })).toHaveCount(0);
   const navigation = page.getByRole("navigation", { name: "문서 탐색" });
-  const link = navigation.getByRole("treeitem", { name: "Button Group", exact: true });
+  const link = navigation.getByRole("treeitem", { name: "ButtonGroup", exact: true });
   await link.click();
   await expect(page).toHaveURL(/#\/components\/button-group$/);
   await expect(link).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("heading", { level: 1, name: "Button Group", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "ButtonGroup", exact: true })).toBeVisible();
   const section = (name) => page.locator(".idenflu-ui-section").filter({ has: page.getByRole("heading", { name, exact: true }) });
   await expect(section("색상과 상태").getByRole("region", { name: "색상과 상태 코드", exact: true })).toContainText(
     '<ButtonGroup aria-label="파일 작업">'

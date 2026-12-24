@@ -10,7 +10,6 @@ import {
   Switch,
 } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
-import { UnpublishedNotice } from "../../../published-version-notice";
 import {
   APIReference,
   GroupAPIReference,
@@ -25,40 +24,6 @@ export function SelectionDemos() {
       <SelectionDescriptionExamples />
       <SelectionGroupExamples />
       <SelectionOrientationExample />
-      <Section
-        id="selection-usage-guide"
-        numbered={false}
-        title="사용 기준"
-        description="선택 방식과 값이 반영되는 시점에 맞춰 컨트롤을 고릅니다."
-      >
-        <ul>
-          <li>
-            여러 항목을 함께 고를 때는 Checkbox를 사용합니다. 일부만 선택한
-            상위 항목은 indeterminate로 표시합니다.
-          </li>
-          <li>
-            서로 배타적인 선택지 중 하나를 고를 때는 RadioGroup으로 Radio를
-            묶습니다. 선택지가 많으면 Select를 사용합니다.
-          </li>
-          <li>
-            누르는 즉시 켜고 끄는 설정은 Switch로 표시합니다. 저장 버튼으로
-            제출하는 동의 항목은 Checkbox를 사용합니다.
-          </li>
-          <li>
-            질문 하나에 속한 항목은 CheckboxGroup이나 RadioGroup으로 묶고
-            label에 질문을 적습니다. 필수 여부, 도움말, 오류는 개별 항목이
-            아니라 묶음에 지정합니다. Switch 묶음은 CheckboxGroup을 사용합니다.
-          </li>
-          <li>
-            묶음에는 Checkbox·Switch 또는 Radio 항목만 넣습니다. 설명 문구는
-            helperText나 항목의 description을 사용합니다.
-          </li>
-          <li>
-            짧은 선택지로 화면의 보기 방식을 바꿀 때는 Segmented를
-            사용합니다.
-          </li>
-        </ul>
-      </Section>
       <APIReference />
       <GroupAPIReference />
       <KeyboardReference />
@@ -79,7 +44,6 @@ function SelectionExamples() {
         title="선택 컨트롤"
         description="복수 선택은 체크박스, 하나의 선택은 라디오, 즉시 반영되는 설정은 스위치로 표현합니다."
       >
-        <UnpublishedNotice code={controlsUsage} />
         <Grid
           container
           columns={{ xs: 1, md: 3 }}
@@ -145,12 +109,45 @@ function SelectionExamples() {
           code={controlsUsage}
         />
       </Section>
+      <Section
+        id="selection-usage-guide"
+        numbered={false}
+        title="사용 기준"
+        description="선택 방식과 값이 반영되는 시점에 맞춰 컨트롤을 고릅니다."
+      >
+        <ul>
+          <li>
+            여러 항목을 함께 고를 때는 Checkbox를 사용합니다. 일부만 선택한
+            상위 항목은 indeterminate로 표시합니다.
+          </li>
+          <li>
+            서로 배타적인 선택지 중 하나를 고를 때는 RadioGroup으로 Radio를
+            묶습니다. 선택지가 많으면 Select를 사용합니다.
+          </li>
+          <li>
+            누르는 즉시 켜고 끄는 설정은 Switch로 표시합니다. 저장 버튼으로
+            제출하는 동의 항목은 Checkbox를 사용합니다.
+          </li>
+          <li>
+            질문 하나에 속한 항목은 CheckboxGroup이나 RadioGroup으로 묶고
+            label에 질문을 적습니다. 필수 여부, 도움말, 오류는 개별 항목이
+            아니라 묶음에 지정합니다. Switch 묶음은 CheckboxGroup을 사용합니다.
+          </li>
+          <li>
+            묶음에는 Checkbox·Switch 또는 Radio 항목만 넣습니다. 설명 문구는
+            helperText나 항목의 description을 사용합니다.
+          </li>
+          <li>
+            짧은 선택지로 화면의 보기 방식을 바꿀 때는 Segmented를
+            사용합니다.
+          </li>
+        </ul>
+      </Section>
       <SelectionPlaygroundDemos />
       <Section
         title="스위치 사이즈"
         description="기본 크기는 md입니다. 트랙은 작고 가볍게, 클릭 영역은 같은 사이즈의 입력 컨트롤 높이로 유지합니다. 묶음의 size는 안의 Switch에 전달됩니다. 라벨을 누르거나 Tab·Space로 조작해보세요."
       >
-        <UnpublishedNotice code={switchSizesUsage} />
         <Grid
           container
           columns={{ xs: 1, md: 3 }}
@@ -189,7 +186,6 @@ function SelectionExamples() {
         />
       </Section>
       <Section title="선택 예시" description="알림 수신 여부를 선택합니다.">
-        <UnpublishedNotice code={usage} />
         <div className="site-row">
           <Checkbox label="메일로 받기" />
           <Switch label="일정 알림" />
@@ -207,7 +203,6 @@ function SelectionDescriptionExamples() {
       title="description 예시"
       description="선택했을 때 적용되는 내용을 라벨 아래에 설명할 수 있습니다."
     >
-      <UnpublishedNotice code={descriptionUsage} />
       <Grid
         container
         columns={{ xs: 1, md: 3 }}
@@ -266,7 +261,6 @@ function SelectionGroupExamples() {
       title="묶음 제목과 오류"
       description="CheckboxGroup과 RadioGroup은 항목을 fieldset으로 묶고 제목, 필수 표시, 도움말, 오류를 묶음에 연결합니다. 항목을 고르면 오류가 사라지고, 방향키로 Radio 사이를 이동합니다."
     >
-      <UnpublishedNotice code={groupUsage} />
       <Grid
         container
         columns={{ xs: 1, sm: 2 }}
@@ -325,7 +319,6 @@ function SelectionOrientationExample() {
       title="가로 배치"
       description="orientation='horizontal'은 항목을 한 줄에 놓고, 줄이 모자라면 다음 줄로 넘깁니다. 화면 폭을 줄여 줄바꿈을 확인해보세요."
     >
-      <UnpublishedNotice code={orientationUsage} />
       <div className="site-example">
         <CheckboxGroup
           label="표시할 열"

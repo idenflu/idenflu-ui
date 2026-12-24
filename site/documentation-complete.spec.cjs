@@ -1,4 +1,5 @@
 const {test,expect}=require('@playwright/test');
+const {openDocumentSearch} = require('./document-search.helper.cjs');
 const base='/index.html#/';
 
 test('complete examples cover PageHeader, Table, Chips, eight forms and three field bindings with public imports',{tag:['@mobile','@theme']},async({page})=>{
@@ -64,11 +65,11 @@ test('field API sections are linked in the contents and Number fields can be fou
     await expect(page.getByRole('heading',{name:events,exact:true})).toBeFocused();
     await expect(page).toHaveURL(new RegExp(route+'\\?section='));
   }
-  if(isMobile) await page.getByRole('button',{name:'메뉴',exact:true}).click();
-  const search=page.getByRole('searchbox',{name:'문서 검색',exact:true});
+  const {input:search,documents,sections}=await openDocumentSearch(page);
   await search.fill('천 단위');
-  await expect(page.locator('#docs-search-status')).toHaveText('문서 1개 · 섹션 1개');
-  await expect(page.locator('#site-nav .docs-search-section-title')).toHaveText('천 단위 구분');
+  await expect(documents).toHaveCount(1);
+  await expect(sections).toHaveCount(1);
+  await expect(sections).toContainText('천 단위 구분');
   await search.press('Enter');
   await expect(page).toHaveURL(/components\/number-fields$/);
 });

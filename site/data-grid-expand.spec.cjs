@@ -89,7 +89,7 @@ test('closing the wide view keeps search, sort, selection and scroll, and Escape
   await expect(grid.locator('.idsDataGrid-selectionCount')).toHaveText('1개 선택됨');
   // The shell shortcut does not reach the inert search behind the example.
   await page.keyboard.press('/');
-  await expect(page.getByRole('searchbox', {name:'문서 검색'})).not.toBeFocused();
+  await expect(page.getByRole('dialog', {name:'문서 검색', exact:true})).toBeHidden();
   await expect(dialog).toBeVisible();
   await page.keyboard.press('Tab');
   await expect(closeButton(page, name)).toBeFocused();

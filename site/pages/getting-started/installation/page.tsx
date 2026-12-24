@@ -1,6 +1,7 @@
 import { CodeBlock } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
-import { InstallableVersionNote, UnpublishedNotice } from "../../../published-version-notice";
+import { changelogUrl } from "../../../published-version";
+import { InstallableVersionNote } from "../../../published-version-notice";
 
 const registry = "@idenflu:registry=https://npm.pkg.github.com";
 const login = "npm login --scope=@idenflu --registry=https://npm.pkg.github.com --auth-type=legacy";
@@ -149,8 +150,8 @@ export function App() {
 const nextSteps = [
   { href: "#/customization", title: "Customization", text: "앱, 영역, 컴포넌트와 내부 요소의 스타일 재정의" },
   { href: "#/foundations/colors", title: "Colors", text: "색상 토큰과 라이트·다크 테마" },
-  { href: "#/components/buttons", title: "Buttons", text: "실행 예제와 속성으로 보는 첫 컴포넌트" },
-  { href: "#/patterns/layout", title: "Layout", text: "사이드바와 페이지 헤더로 화면 구성" },
+  { href: "#/components/buttons", title: "Button", text: "실행 예제와 속성으로 보는 첫 컴포넌트" },
+  { href: "#/patterns/layout", title: "앱 레이아웃", text: "사이드바와 페이지 헤더로 화면 구성" },
   { href: "#/patterns/form/basic", title: "Form", text: "검증과 제출을 포함한 입력 폼" },
 ];
 
@@ -220,7 +221,6 @@ export function InstallationPage() {
         title="패키지 설치"
         description="React 구현 패키지를 설치합니다. 아이콘은 같은 패키지의 @idenflu/idf-ui-react/icons 경로에서 가져옵니다."
       >
-        <UnpublishedNotice specifiers={["@idenflu/idf-ui-react/icons"]} />
         <CodeBlock code={install} language="sh" copy aria-label="패키지 설치 명령" />
         <ul className="site-install-notes">
           <li>
@@ -233,7 +233,6 @@ export function InstallationPage() {
         title="스타일 불러오기"
         description="앱 진입점에서 styles.css를 한 번 불러옵니다. 컴포넌트 스타일, 색상·간격 변수, 폰트가 함께 들어 있습니다."
       >
-        <UnpublishedNotice code={entry} specifiers={["@idenflu/idf-ui-react/normalize.css"]} />
         <CodeBlock code={entry} language="tsx" copy aria-label="앱 진입점 코드" />
         <ul className="site-install-notes">
           <li>
@@ -287,7 +286,6 @@ export function InstallationPage() {
         title="캔버스와 차트의 토큰"
         description="캔버스나 차트처럼 CSS 변수를 바로 읽기 어려운 코드는 tokens.json에서 styles.css와 같은 색상, 간격, 글자 기본값을 테마별로 읽습니다."
       >
-        <UnpublishedNotice code={[tokenLegend, tokenRedraw]} />
         <ul className="site-install-notes">
           <li>
             <code>@idenflu/idf-ui-react/tokens.json</code>은 토큰을 CSS 변수 이름으로 찾고, 각 토큰의 <code>light</code>와 <code>dark</code>에 테마별 값을 둡니다. 아래 범례는 캔버스가 놓인 영역의 <code>data-theme</code>에 맞는 상태 색과 글자 크기로 그립니다.
@@ -320,7 +318,6 @@ export function InstallationPage() {
         title="Next.js와 서버 렌더링"
         description="컴포넌트는 서버에서 렌더링한 뒤 브라우저에서 hydrate할 수 있습니다. 패키지 진입점에 'use client'가 있어 App Router의 서버 컴포넌트에서도 가져올 수 있습니다."
       >
-        <UnpublishedNotice code={nextLayout} />
         <CodeBlock code={nextLayout} language="tsx" copy aria-label="Next.js 루트 레이아웃 코드" />
         <ul className="site-install-notes">
           <li>
@@ -336,25 +333,27 @@ export function InstallationPage() {
         title="Provider 설정"
         description="LocaleProvider는 컴포넌트 내장 문구와 날짜 표시 언어를, ToastProvider는 useToast로 띄우는 알림 영역을 제공합니다. LocaleProvider를 생략하면 한국어 문구를 사용합니다. useToast는 ToastProvider 안에서만 호출할 수 있으므로 알림을 띄우는 범위를 감쌉니다."
       >
-        <UnpublishedNotice code={providers} />
         <CodeBlock code={providers} language="tsx" copy aria-label="Provider 설정 코드" />
         <ul className="site-install-notes">
           <li>
-            바꿀 문구만 <code>messages</code>로 전달할 수 있습니다. 문구 그룹과 우선순위는 <a href="#/components/date-picker">Date picker 문서의 언어 설정</a>을 참고합니다.
+            바꿀 문구만 <code>messages</code>로 전달할 수 있습니다. 문구 그룹과 우선순위는 <a href="#/components/date-picker">DatePicker 문서의 언어 설정</a>을 참고합니다.
           </li>
         </ul>
       </Section>
       <Section
         id="installation-migration"
-        title="@idenflu/mono-react에서 전환"
-        description="0.16.1까지 @idenflu/mono-react로 게시한 패키지는 0.17.0부터 @idenflu/idf-ui-react로 게시합니다. import와 CSS 경로의 패키지 이름만 바꿉니다."
+        title="버전 업데이트와 @idenflu/mono-react 전환"
+        description="업데이트하기 전에 변경 이력에서 현재 버전 이후의 호환성 변경을 확인합니다."
       >
         <ul className="site-install-notes">
           <li>
-            전환 명령과 변경 예시는 <a href="https://github.com/idenflu/idenflu-ui/tree/main/packages/react#idenflumono-react에서-전환">패키지 README의 전환 안내</a>에 있습니다.
+            버전별 추가·수정과 호환성 변경은 <a href={changelogUrl}>변경 이력</a>과 <a href="https://github.com/idenflu/idenflu-ui/releases">Releases</a>에 있습니다. 호환성 변경 항목에는 앱에서 할 일이 함께 적혀 있습니다.
           </li>
           <li>
-            버전별 변경 내용은 <a href="https://github.com/idenflu/idenflu-ui/blob/main/CHANGELOG.md">변경 이력</a>과 <a href="https://github.com/idenflu/idenflu-ui/releases">Releases</a>에서 확인합니다.
+            GridItem을 쓰는 화면은 <a href="https://github.com/idenflu/idenflu-ui/blob/main/docs/migrations/grid.md">단일 Grid API로 전환하기</a>, 이전 CSS 변수 이름은 <a href="https://github.com/idenflu/idenflu-ui/blob/main/docs/migrations/css-variables.md">CSS 변수 전환</a>을 참고합니다.
+          </li>
+          <li>
+            0.16.1까지 <code>@idenflu/mono-react</code>로 게시한 패키지는 0.17.0부터 <code>@idenflu/idf-ui-react</code>로 게시합니다. import와 CSS 경로의 패키지 이름만 바꾸며, 전환 명령은 <a href="https://github.com/idenflu/idenflu-ui/tree/main/packages/react#idenflumono-react에서-전환">패키지 README</a>에 있습니다.
           </li>
         </ul>
       </Section>
@@ -363,7 +362,6 @@ export function InstallationPage() {
         title="첫 화면 만들기"
         description="공개 경로에서 컴포넌트를 가져와 렌더링합니다."
       >
-        <UnpublishedNotice code={firstScreen} />
         <CodeBlock code={firstScreen} language="tsx" copy aria-label="첫 화면 코드" />
       </Section>
       <Section

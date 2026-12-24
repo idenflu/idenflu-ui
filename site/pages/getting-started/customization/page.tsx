@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Button, CodeBlock, Grid, Select, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
+import { ReferenceTable } from "../../components/field-api-table";
 import { TypographyCustomization } from "./typography-demo";
 
 const entry = `// main.tsx: 패키지 스타일을 먼저, 앱 CSS를 마지막에 불러옵니다.
@@ -215,7 +216,42 @@ export function CustomizationPage() {
           <li>
             공개 변수·<code>className</code>·<code>classNames</code>만으로 조정하므로 <code>.ids</code>로 시작하는 내부 클래스 선택자와 <code>!important</code>가 필요하지 않습니다.
           </li>
+          <li>
+            다크 색 변수는 다크 영역마다 다시 선언됩니다. <code>:root[data-theme="dark"]</code>에 지정한 값은 <code>&lt;html&gt;</code> 전체가 다크일 때만 적용되므로, 화면 일부만 다크일 때도 쓰려면 <code>[data-theme="dark"]</code>에 지정합니다. <code>:root</code>에만 지정한 색 변수는 다크 영역 안에서 패키지의 다크 값으로 바뀝니다.
+          </li>
         </ul>
+      </Section>
+      <Section
+        id="customization-variables"
+        numbered={false}
+        title="공통 변수"
+        description="여러 컴포넌트가 함께 읽는 변수입니다. 한 컴포넌트에만 쓰는 변수는 그 컴포넌트 문서의 스타일 섹션에 있습니다."
+      >
+        <ReferenceTable
+          label="공통 CSS 변수"
+          rows={[
+            ["--control-radius", "CSS 변수", "0", "Card, 버튼과 필드, Select 계열과 팝업, 날짜·시간 선택, Pagination, FileUpload 드롭 영역, Splitter 손잡이, Table 외곽, Tooltip과 차트 툴팁, Alert·Toast, CodeBlock·Slides, Stepper 번호와 SegmentedProgress 구간의 모서리입니다. 차트의 막대는 --chart-bar-radius로 따로 바꿉니다."],
+            ["--focus", "CSS 변수", "라이트 #1062D3 · 다크 #7FABEE", "버튼·입력·선택 컨트롤과 Tree·Table·List의 키보드 포커스 링입니다. Button은 링 안쪽에 --canvas 선을 그려 채움색과 구분합니다. 오류 상태의 입력은 --border-danger 링을, 강제 색상 모드는 시스템 Highlight 색을 사용합니다."],
+            ["--control-base-height", "CSS 변수", "36px", "md 높이입니다. sm은 4px 낮고 lg는 4px 높습니다. 컴포넌트의 className이나 상위 영역에 지정합니다."],
+            ["--font-size-base", "CSS 변수", "0.875rem", "글자 크기의 기준(14px)입니다. 본문·캡션·컨트롤·제목의 크기를 이 값에서 계산하므로 :root에 길이 단위로 지정합니다. 일부 영역만 바꿀 때는 --font-size-body 같은 역할 변수를 지정합니다."],
+            ["--line-height-base", "CSS 변수", "1.375rem", "행간의 기준(22px)입니다. --font-size-base와 같은 방식으로 지정합니다."],
+            ["--space-unit", "CSS 변수", "0.25rem", "간격 토큰 --space-01부터 --space-20까지의 한 단계(4px)입니다."],
+            ["--font-family-body", "CSS 변수", "Pretendard Variable", "본문과 컨트롤의 글꼴입니다."],
+          ]}
+        />
+        <p className="site-caption">
+          컴포넌트별 변수:{" "}
+          <a href="#/components/buttons?section=button-styles-title">Button</a> ·{" "}
+          <a href="#/components/text-fields?section=text-fields-styles-title">필드</a> ·{" "}
+          <a href="#/components/badge?section=badge-styles-title">Badge</a> ·{" "}
+          <a href="#/components/chips?section=chips-styles-title">Chip</a> ·{" "}
+          <a href="#/components/dialog?section=dialog-styles-title">Dialog</a> ·{" "}
+          <a href="#/components/toast?section=toast-api-title">Toast</a> ·{" "}
+          <a href="#/components/spinner?section=spinner-styles-title">Spinner</a> ·{" "}
+          <a href="#/components/grid?section=grid-styles-title">Grid 분기점</a> ·{" "}
+          <a href="#/components/charts?section=charts-style-title">차트</a>. 전환 시간과 그림자, 쌓임 순서는{" "}
+          <a href="#/foundations/motion">Motion</a>과 <a href="#/foundations/elevation">Elevation</a>에서 확인합니다.
+        </p>
       </Section>
       <Section
         id="customization-app"
@@ -239,7 +275,7 @@ export function CustomizationPage() {
           items={[
             { href: "#/foundations/border-radius", label: "Border & Radius" },
             { href: "#/components/buttons?section=button-api-title", label: "Button API" },
-            { href: "#/components/text-fields?section=text-fields-api-title", label: "Text fields API" },
+            { href: "#/components/text-fields?section=text-fields-api-title", label: "TextField API" },
           ]}
         />
       </Section>
@@ -262,7 +298,7 @@ export function CustomizationPage() {
         <ScopeCode css={areaCss} code={areaCode} name="영역" />
         <ApiLinks
           items={[
-            { href: "#/components/text-fields?section=text-fields-api-title", label: "Text fields API" },
+            { href: "#/components/text-fields?section=text-fields-api-title", label: "TextField API" },
             { href: "#/components/select?section=select-styles-title", label: "Select 스타일" },
             { href: "#/foundations/sizes", label: "Sizes" },
           ]}
@@ -311,7 +347,7 @@ export function CustomizationPage() {
           )}
         </Comparison>
         <ScopeCode css={componentCss} code={componentCode} name="컴포넌트 하나" />
-        <ApiLinks items={[{ href: "#/components/buttons?section=button-api-title", label: "Button API와 Button 스타일 토큰" }]} />
+        <ApiLinks items={[{ href: "#/components/buttons?section=button-api-title", label: "Button API" }, { href: "#/components/buttons?section=button-styles-title", label: "Button 스타일" }]} />
       </Section>
       <Section
         id="customization-element"

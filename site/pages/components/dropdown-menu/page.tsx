@@ -59,6 +59,20 @@ export function MenuDemos() {
         <ExampleSource id="doc-components-dropdown-menu-section-4" code={usage} />
       </Section>
       <Section
+        id="dropdown-menu-usage-guide"
+        numbered={false}
+        title="사용 기준"
+        description="버튼 하나에서 실행할 동작이 여러 개일 때 DropdownMenu로 묶습니다. 항목을 실행하면 메뉴를 닫습니다."
+      >
+        <ul>
+          <li>자주 쓰는 동작이 두세 개뿐이라면 메뉴에 숨기지 않고 Button이나 ButtonGroup으로 보여 줍니다.</li>
+          <li>체크박스나 입력처럼 여러 값을 바꾼 뒤 적용해야 한다면 Popover를 사용합니다.</li>
+          <li>폼에 제출할 값을 고르는 경우에는 Select를, 보기 방식처럼 항상 보이는 선택지는 Segmented를 사용합니다.</li>
+          <li>다른 화면으로 이동하는 항목은 DropdownMenuLink로 만들어 새 탭에서도 열 수 있게 합니다. 이동할 수 없는 상태라면 disabled를 지정한 DropdownMenuItem으로 표시합니다.</li>
+          <li>삭제처럼 되돌리기 어려운 항목은 color="danger"로 표시하고 DropdownMenuDivider로 다른 항목과 구분합니다.</li>
+        </ul>
+      </Section>
+      <Section
         id="dropdown-menu-link"
         numbered={false}
         title="링크 항목"
@@ -72,7 +86,7 @@ export function MenuDemos() {
           >
             <DropdownMenuItem value="copy">이름 복사</DropdownMenuItem>
             <DropdownMenuDivider />
-            <DropdownMenuLink href="#/migration">변경 이력</DropdownMenuLink>
+            <DropdownMenuLink href="#/installation?section=installation-migration-title">변경 이력</DropdownMenuLink>
             <DropdownMenuLink href="#/overview" target="_blank" icon={<Icon name="external-link" />}>
               새 탭에서 열기
             </DropdownMenuLink>
@@ -100,20 +114,6 @@ export function MenuDemos() {
         />
       </Section>
       <PopupPlacementDemos kind="menu" />
-      <Section
-        id="dropdown-menu-usage-guide"
-        numbered={false}
-        title="사용 기준"
-        description="버튼 하나에서 실행할 동작이 여러 개일 때 DropdownMenu로 묶습니다. 항목을 실행하면 메뉴를 닫습니다."
-      >
-        <ul>
-          <li>자주 쓰는 동작이 두세 개뿐이라면 메뉴에 숨기지 않고 Button이나 ButtonGroup으로 보여 줍니다.</li>
-          <li>체크박스나 입력처럼 여러 값을 바꾼 뒤 적용해야 한다면 Popover를 사용합니다.</li>
-          <li>폼에 제출할 값을 고르는 경우에는 Select를, 보기 방식처럼 항상 보이는 선택지는 Segmented를 사용합니다.</li>
-          <li>다른 화면으로 이동하는 항목은 DropdownMenuLink로 만들어 새 탭에서도 열 수 있게 합니다. 이동할 수 없는 상태라면 disabled를 지정한 DropdownMenuItem으로 표시합니다.</li>
-          <li>삭제처럼 되돌리기 어려운 항목은 color="danger"로 표시하고 DropdownMenuDivider로 다른 항목과 구분합니다.</li>
-        </ul>
-      </Section>
       <APIReference />
       <KeyboardReference />
     </>

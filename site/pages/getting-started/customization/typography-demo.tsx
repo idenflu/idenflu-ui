@@ -216,7 +216,7 @@ export function TypographyCustomization() {
         </li>
       </ul>
       <p className="site-caption">
-        관련 문서: <a href="#/foundations/typography">Typography</a> · <a href="#/components/typography">Typography components</a>
+        관련 문서: <a href="#/foundations/typography">Typography</a> · <a href="#/components/typography">Heading · Text · Caption</a>
       </p>
     </Section>
   );

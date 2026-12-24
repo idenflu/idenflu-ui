@@ -29,6 +29,9 @@ async function buttonSnippets() {
     const visit=node=>{
       if(ts.isJsxSelfClosingElement(node) && node.tagName.getText(source)==='CodeBlock') {
         const code=node.attributes.properties.find(property=>ts.isJsxAttribute(property) && property.name.getText(source)==='code');
+        const language=node.attributes.properties.find(property=>ts.isJsxAttribute(property) && property.name.getText(source)==='language');
+        // Only React snippets are typechecked; the style section also shows CSS.
+        if(language?.initializer?.text==='css') return;
         const value=code.initializer;
         const {line}=source.getLineAndCharacterOfPosition(node.getStart(source));
         snippets[`${name}:${line+1}`]=text(ts.isJsxExpression(value) ? value.expression : value);

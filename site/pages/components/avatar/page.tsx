@@ -57,6 +57,20 @@ export function AvatarDemos() {
         <ExampleSource id="doc-components-avatar-section-4" code={usage} />
       </Section>
       <Section
+        id="avatar-usage"
+        numbered={false}
+        title="사용 기준"
+        description="Avatar는 사람이나 팀을 이니셜이나 아이콘으로 구분해 표시합니다."
+      >
+        <ul className="site-stack">
+          <li>Avatar는 클릭 동작이 없는 span입니다. 프로필을 열려면 버튼이나 링크 안에 배치합니다.</li>
+          <li>사람은 기본 원형으로 표시합니다. 제품 아이콘처럼 각진 모서리가 필요하면 shape="square"를 지정합니다. 기본값이 사각형이던 버전에서 업데이트할 때도 shape="square"를 지정하면 모양이 유지됩니다.</li>
+          <li>아바타만으로 사람을 나타내면 role="img"와 실제 이름을 지정합니다. 이름을 옆에 함께 표시하면 아바타에 aria-hidden을 지정해 중복으로 읽히지 않게 합니다.</li>
+          <li>참여자를 모두 표시하지 않을 때는 남은 인원을 숫자 아바타로 표시하고, 그룹의 aria-label에 전체 인원을 적습니다.</li>
+          <li>새 알림이나 접속 상태를 아바타에 겹쳐 표시하려면 Badge로 감싸고 dot이나 count를 지정합니다.</li>
+        </ul>
+      </Section>
+      <Section
         id="avatar-square"
         title="사각형 아바타"
         description='팀이나 제품처럼 사람과 구분할 대상에는 shape="square"를 지정해 같은 크기와 색상을 각진 모서리로 표시합니다.'
@@ -112,19 +126,6 @@ export function AvatarDemos() {
           ))}
         </Grid>
         <CodeBlock code={groupCode} language="tsx" copy aria-label="아바타 그룹 코드" />
-      </Section>
-      <Section
-        id="avatar-usage"
-        title="사용 기준"
-        description="Avatar는 사람이나 팀을 이니셜이나 아이콘으로 구분해 표시합니다."
-      >
-        <ul className="site-stack">
-          <li>Avatar는 클릭 동작이 없는 span입니다. 프로필을 열려면 버튼이나 링크 안에 배치합니다.</li>
-          <li>사람은 기본 원형으로 표시합니다. 제품 아이콘처럼 각진 모서리가 필요하면 shape="square"를 지정합니다. 이전 기본값인 사각형을 유지하는 방법은 <a href="#/migration?section=avatar-shape-migration-title">Avatar 전환 안내</a>를 확인하세요.</li>
-          <li>아바타만으로 사람을 나타내면 role="img"와 실제 이름을 지정합니다. 이름을 옆에 함께 표시하면 아바타에 aria-hidden을 지정해 중복으로 읽히지 않게 합니다.</li>
-          <li>참여자를 모두 표시하지 않을 때는 남은 인원을 숫자 아바타로 표시하고, 그룹의 aria-label에 전체 인원을 적습니다.</li>
-          <li>새 알림이나 접속 상태를 아바타에 겹쳐 표시하려면 Badge로 감싸고 dot이나 count를 지정합니다.</li>
-        </ul>
       </Section>
       <APIReference />
     </>

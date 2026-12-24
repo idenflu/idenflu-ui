@@ -48,6 +48,15 @@ export function TimePickerDemos() {
       <p role="status" className="component-helper">확정된 시간: {time ?? '선택하지 않음'}</p>
       <ExampleSource id="doc-components-time-picker-section-11" code={timePickerUsage} />
     </Section>
+    <Section id="time-picker-usage" numbered={false} title="사용 기준" description="날짜 없이 하루 안의 시각만 다룰 때 TimePicker를 사용합니다. 값은 HH:mm 또는 HH:mm:ss 문자열입니다.">
+      <ul className="site-stack">
+        <li>TimePicker는 알림 시간·운영 시작 시간처럼 날짜와 관계없이 반복되는 시각에 사용합니다.</li>
+        <li>특정 날짜의 일정처럼 날짜와 시각이 함께 의미를 가지거나 자정을 넘는 기간은 <a className="foundation-token-link" href="#/components/datetime-picker">DateTimePicker</a>나 DateTimeRangePicker를 사용합니다.</li>
+        <li>마감일처럼 시각이 필요 없는 값은 <a className="foundation-token-link" href="#/components/date-picker">DatePicker</a>를 사용합니다.</li>
+        <li>같은 날의 시작·종료 시각은 TimePicker 두 개에 min·max를 연결해 구성합니다.</li>
+        <li>오전·오후 회차처럼 고를 수 있는 시각이 몇 개로 정해져 있으면 Select로 제공합니다.</li>
+      </ul>
+    </Section>
     <Section title="범위와 분 단위" description="선택 목록과 직접 입력에 같은 범위·분 단위 검증을 적용합니다. 허용되지 않는 시간은 비활성으로 표시합니다.">
       <Grid container columns={{xs:1,sm:2}} rowGap={24} columnGap={32} alignItems="start" className="site-field-grid">
         <TimePicker id="time-bounded" label="예약 가능 시간" min="09:00" max="18:00" defaultValue="10:30" minuteStep={30} helperText="09:00–18:00 사이에서 30분 단위로 선택합니다." />
@@ -117,28 +126,19 @@ export function TimePickerDemos() {
     </Section>
     <TimePickerVariantDemo />
     <TemporalFieldFormExample kind="time" />
-    {/* Unnumbered so the following property and event sections keep their generated addresses. */}
-    <Section id="time-picker-usage" numbered={false} title="사용 기준" description="날짜 없이 하루 안의 시각만 다룰 때 TimePicker를 사용합니다. 값은 HH:mm 또는 HH:mm:ss 문자열입니다.">
-      <ul className="site-stack">
-        <li>TimePicker는 알림 시간·운영 시작 시간처럼 날짜와 관계없이 반복되는 시각에 사용합니다.</li>
-        <li>특정 날짜의 일정처럼 날짜와 시각이 함께 의미를 가지거나 자정을 넘는 기간은 DateTimePicker나 DateTimeRangePicker를 사용합니다.</li>
-        <li>같은 날의 시작·종료 시각은 TimePicker 두 개에 min·max를 연결해 구성합니다.</li>
-        <li>오전·오후 회차처럼 고를 수 있는 시각이 몇 개로 정해져 있으면 Select로 제공합니다.</li>
-      </ul>
-    </Section>
     <Section title="속성" description="시간은 날짜·시간대 변환 없이 HH:mm 또는 초 선택 시 HH:mm:ss 문자열로 주고받습니다. 빈 값은 null입니다.">
       <p className="site-caption">{publicAPINote}</p>
-      <ReferenceTable label="Time picker 속성" contracts="TimePicker" rows={props} />
-      <p className="site-caption">min은 max보다 늦을 수 없습니다. 자정을 넘는 기간은 날짜를 포함하는 Datetime picker를 사용하세요. minuteStep이 범위와 맞지 않아 선택할 시간이 없으면 확인을 비활성으로 표시합니다.</p>
+      <ReferenceTable label="TimePicker 속성" contracts="TimePicker" rows={props} />
+      <p className="site-caption">min은 max보다 늦을 수 없습니다. 자정을 넘는 기간은 날짜를 포함하는 DateTimePicker를 사용하세요. minuteStep이 범위와 맞지 않아 선택할 시간이 없으면 확인을 비활성으로 표시합니다.</p>
     </Section>
     <Section title="이벤트" description="제어형 value를 사용하면 onValueChange에서 부모 상태를 갱신하세요.">
-      <ReferenceTable label="Time picker 이벤트" rows={[
+      <ReferenceTable label="TimePicker 이벤트" rows={[
         ['onValueChange','(value: TimeValue) => void','직접 입력의 Enter·포커스 이동 또는 패널 확인에서 검증을 통과한 변경값을 전달합니다. 필수 입력이 아닐 때 비우면 null을 전달합니다.'],
         ['확인 / 취소','패널 동작','확인 전에는 값과 폼 제출값이 바뀌지 않습니다. 취소·Escape·바깥 클릭은 선택 중인 변경을 버립니다.'],
       ]} />
     </Section>
     <Section id="time-keyboard" title="키보드" description="패널에서 고른 시간은 확인을 눌러야 반영됩니다. 한글 조합 중에는 입력의 키 동작을 실행하지 않습니다.">
-      <KeyboardTable label="Time picker 키보드" rows={[
+      <KeyboardTable label="TimePicker 키보드" rows={[
         ['Alt + ↓','시간 입력','패널 열기','시간 선택 패널을 열고 입력값의 시, 값이 없으면 첫 허용 시에 포커스합니다.'],
         ['Enter','시간 입력','검증·확정','9:05·0905 같은 입력을 09:05 형식으로 정리해 확정하고 폼의 암묵적 제출을 막습니다.'],
         ['Enter / Space','시간 선택 버튼·시간 항목','열기·선택','시간 선택 버튼은 패널을 열거나 닫습니다. 시·분·초 항목은 선택 중인 값을 바꿉니다.'],
@@ -151,13 +151,13 @@ export function TimePickerDemos() {
     </Section>
     {/* The React example keeps doc-components-time-picker-section-11 for shared links. */}
     <Section id="time-picker-style" title="스타일" description="size와 className으로 크기와 배치를 정하고, 기존 입력·팝업·목록의 디자인 토큰을 공유합니다.">
-      <ReferenceTable label="Time picker 스타일" rows={[
+      <ReferenceTable label="TimePicker 스타일" rows={[
         ['.idsTimePicker-root / .idsField-group / .idsTimePicker-popup','CSS 선택자','루트, 필드 그룹, 팝업을 조정합니다. 팝업의 기본 너비는 280px이며 화면 안으로 제한합니다.'],
         ['--control-height / --control-padding-inline','공유 크기 토큰','입력 높이와 좌우 여백입니다. SM·MD·LG를 먼저 적용하세요.'],
         ['--surface-raised / --surface / --surface-selected','공유 색상 토큰','기본 배경, 보조 배경, 선택된 시간의 배경입니다.'],
         ['--border / --control-radius / --focus','공유 테두리·포커스 토큰','테두리, 모서리, 키보드 포커스 표시에 사용합니다.'],
       ]} />
-      <CodeBlock language="css" aria-label="Time picker 스타일 코드" copy code={`.schedule-time { max-width: 320px; }
+      <CodeBlock language="css" aria-label="TimePicker 스타일 코드" copy code={`.schedule-time { max-width: 320px; }
 .schedule-time .idsTimePicker-popup { border-radius: 8px; }`} />
     </Section>
   </>;

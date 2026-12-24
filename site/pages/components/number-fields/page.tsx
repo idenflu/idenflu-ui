@@ -65,6 +65,20 @@ export function NumberDemos() {
         />
       </Section>
       <Section
+        id="number-usage"
+        numbered={false}
+        title="사용 기준"
+        description="계산하거나 범위를 검증할 숫자는 NumberField로 입력합니다. 형식만 숫자인 값과 몇 개로 정해진 값은 다른 컴포넌트가 적합합니다."
+      >
+        <ul className="site-stack">
+          <li>NumberField는 수량·금액·비율처럼 크기를 비교하거나 증감하는 값에 사용합니다. 값은 문자열 또는 null로 주고받아 큰 수와 소수의 정밀도를 유지합니다.</li>
+          <li>증감 버튼에서 Enter나 Space를 눌러 최댓값이나 최솟값에 도달하면 포커스가 입력칸으로 돌아옵니다. 위·아래 방향키로 값을 계속 조정할 수 있습니다.</li>
+          <li>전화번호·우편번호·코드처럼 계산하지 않는 숫자 문자열은 TextField를 사용합니다. 앞자리 0과 구분 기호를 입력한 그대로 유지합니다.</li>
+          <li>정확한 값보다 범위 안의 대략적인 위치를 끌어서 조정할 때는 Slider를 사용합니다.</li>
+          <li>인원 1~5명처럼 고를 수 있는 숫자가 몇 개로 정해져 있으면 Select나 Segmented로 제공합니다.</li>
+        </ul>
+      </Section>
+      <Section
         title="천 단위 구분"
         description="입력한 금액을 고치면 쉼표 자리가 어긋나도 포커스를 옮길 때 세 자리마다 다시 정리합니다. 끝에 0을 더하거나 숫자를 지워 확인하세요."
       >
@@ -343,19 +357,6 @@ export function NumberDemos() {
         <ExampleSource id="doc-components-number-fields-section-15" code={completeExamples["components/number-fields"]} title="값 바인딩과 폼 제출 전체 TSX" />
       </Section>
       <TemporalFieldFormExample kind="number" />
-      <Section
-        id="number-usage"
-        title="사용 기준"
-        description="계산하거나 범위를 검증할 숫자는 NumberField로 입력합니다. 형식만 숫자인 값과 몇 개로 정해진 값은 다른 컴포넌트가 적합합니다."
-      >
-        <ul className="site-stack">
-          <li>NumberField는 수량·금액·비율처럼 크기를 비교하거나 증감하는 값에 사용합니다. 값은 문자열 또는 null로 주고받아 큰 수와 소수의 정밀도를 유지합니다.</li>
-          <li>증감 버튼에서 Enter나 Space를 눌러 최댓값이나 최솟값에 도달하면 포커스가 입력칸으로 돌아옵니다. 위·아래 방향키로 값을 계속 조정할 수 있습니다.</li>
-          <li>전화번호·우편번호·코드처럼 계산하지 않는 숫자 문자열은 TextField를 사용합니다. 앞자리 0과 구분 기호를 입력한 그대로 유지합니다.</li>
-          <li>정확한 값보다 범위 안의 대략적인 위치를 끌어서 조정할 때는 Slider를 사용합니다.</li>
-          <li>인원 1~5명처럼 고를 수 있는 숫자가 몇 개로 정해져 있으면 Select나 Segmented로 제공합니다.</li>
-        </ul>
-      </Section>
       <NumberFieldAPIReference />
     </>
   );

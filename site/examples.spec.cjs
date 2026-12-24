@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const {openDocumentSearch} = require('./document-search.helper.cjs');
 
 test('text fields mark required and optional labels and validate only the required input', {tag:['@mobile','@theme']}, async ({ page }) => {
   await page.goto('/index.html#/components/text-fields');
@@ -89,14 +90,12 @@ test('NumberField examples support prefix focus, steppers and suffix description
 
 test('Divider is discoverable in Korean and its examples fit the viewport', {tag:'@mobile'}, async ({ page }) => {
   await page.goto('/index.html#/overview');
-  await page.keyboard.press('/');
-  const search = page.getByRole('searchbox', {name:'문서 검색'});
+  const {input:search, documents, sections} = await openDocumentSearch(page);
   await search.fill('구분선');
-  await expect(page.locator('#docs-search-status')).toHaveText('문서 1개 · 섹션 7개');
-  for (const section of ['table-lines', 'data-grid-lines']) {
-    await expect(page.locator(`#site-nav a[href$="?section=${section}"]`)).toContainText('열 구분선과 좌우 외곽선');
-  }
-  await expect(page.locator('#site-nav .docs-search-section-title')).toContainText(['기본 구분선', '텍스트 구분선', '세로 구분선']);
+  await expect(documents).toHaveCount(1);
+  await expect(sections).toHaveCount(7);
+  await expect(sections.filter({hasText:'열 구분선과 좌우 외곽선'})).toHaveCount(2);
+  for (const title of ['기본 구분선', '텍스트 구분선', '세로 구분선']) await expect(sections.filter({hasText:title})).toHaveCount(1);
   await search.press('Enter');
   await expect(page).toHaveURL(/#\/components\/divider$/);
   await expect(page.getByRole('heading', {level:1, name:'Divider', exact:true})).toBeVisible();

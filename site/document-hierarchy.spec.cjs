@@ -45,24 +45,23 @@ test('document, section and direct subheadings step down in size at every width'
 });
 
 test('headings follow the text size preferences and leave example titles alone', async ({ page }) => {
-  await open(page, 'migration');
-  const example = section(page, 'chip-migration').locator('h3.site-example-title').first();
+  await open(page, 'components/date-picker');
+  const example = page.locator('.route-view h3.site-example-title').first();
   expect(await type(example)).toBe('14/22 600');
   await page.evaluate(() => window.IdenfluPreferences.set({ fontSize: 16, lineHeight: 26 }));
   expect(await type(page.locator('#doc-title'))).toBe('38/48 600');
-  expect(await type(page.locator('#chip-migration-title'))).toBe('22/32 600');
+  expect(await type(page.locator('.idenflu-ui-section-title').first())).toBe('22/32 600');
   expect(await type(example)).toBe('16/26 600');
 });
 
 test('prose links use the theme primary and an underline in both themes', async ({ page }) => {
-  // A list, a caption paragraph and a link placed straight into a section, then the named document
+  // A list and a caption paragraph, then the named document
   // text outside them: the reuse table and the compared component list.
   const prose = [
     ['patterns/dashboard', view => view.locator('.idenflu-ui-section-content > ul a').first()],
     ['foundations/spacing', view => view.locator('.idenflu-ui-section-content > p.site-caption > a').first()],
     ['patterns/layout', view => view.locator('#layout-reuse-candidates th a').first()],
     ['foundations/states', view => view.locator('.site-compare-docs a').first()],
-    ['migration', view => view.locator('.idenflu-ui-section-content > a').first()],
   ];
   for (const [route, find] of prose) {
     await open(page, route);
@@ -82,12 +81,12 @@ test('prose links use the theme primary and an underline in both themes', async 
   await expect(source).toBeVisible();
   expect(await link(source)).toEqual({ color: await token(page, '--primary'), line: 'underline' });
   await page.keyboard.press('Escape');
-  await open(page, 'migration');
+  await open(page, 'patterns/dashboard');
   // A custom primary recolors the links through the accent text role, which stays readable on the page.
   await page.evaluate(() => window.IdenfluPreferences.set({ colors: { light: { '--primary': '#f2c94c' }, dark: { '--primary': '#4a2c7a' } } }));
   for (const theme of ['light', 'dark']) {
     await page.evaluate(value => window.IdenfluTheme.set(value), theme);
-    const target = page.locator('.idenflu-ui-section-content > a').first();
+    const target = page.locator('.idenflu-ui-section-content > ul a').first();
     await expect.poll(async () => (await link(target)).color, theme).toBe(await token(page, '--text-accent'));
   }
 });

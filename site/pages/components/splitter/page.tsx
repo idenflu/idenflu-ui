@@ -26,6 +26,15 @@ export function SplitterPage() {
         <CodeBlock language="tsx" maxHeight={320} copy aria-label="프로젝트 패널 크기 조절 코드"
           code={sources["splitter/project"]} />
       </Section>
+      <Section id="splitter-usage-guide" numbered={false} title="사용 기준"
+        description="나란히 놓인 두 영역을 함께 보면서 사용자가 너비를 조절해야 할 때 Splitter를 사용합니다.">
+        <ul>
+          <li>목록과 상세, 탐색과 본문처럼 내용의 길이가 달라 알맞은 너비가 사용자마다 다른 화면에 적합합니다.</li>
+          <li>너비를 조절할 필요가 없으면 <a className="foundation-token-link" href="#/components/grid">Grid</a>로 고정된 비율을 지정합니다.</li>
+          <li>잠깐 확인하고 닫는 상세 정보에는 <a className="foundation-token-link" href="#/components/drawer">Drawer</a>를 사용합니다.</li>
+          <li>두 패널의 최소 너비에서도 내용을 읽을 수 있게 범위를 정합니다. 좁은 화면에서는 패널을 나란히 두지 말고 한 영역씩 표시합니다.</li>
+        </ul>
+      </Section>
       <APIReference />
     </>
   );

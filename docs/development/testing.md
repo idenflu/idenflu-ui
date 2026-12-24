@@ -145,4 +145,4 @@ npm run test:smoke
 npm run test:package-isolation -- --release
 ```
 
-검사 책임·변경별 확인 사항·검증 기록은 [QA 안내](../qa/overview.md), 일시 선택기 재현 명령은 [Datetime picker QA](../qa/datetime-picker.md)에서 관리합니다.
+검사 책임·변경별 확인 사항·검증 기록은 [QA 안내](../qa/overview.md), 일시 선택기 재현 명령은 [DateTimePicker QA](../qa/datetime-picker.md)에서 관리합니다.

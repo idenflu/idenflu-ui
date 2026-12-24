@@ -9,7 +9,7 @@ export function DocumentNotFound() {
     <p>요청한 주소</p><code>{requested}</code>
     <ul>
       <li>주소에 오타나 빠진 부분이 없는지 확인해주세요.</li>
-      <li>왼쪽 메뉴나 문서 검색(<kbd>/</kbd>)으로 문서를 찾을 수 있습니다.</li>
+      <li>메뉴나 상단의 문서 검색(<kbd>/</kbd>)으로 문서를 찾을 수 있습니다.</li>
     </ul>
     <div className="site-not-found-links">
       <ButtonLink href="#/overview">Overview</ButtonLink>

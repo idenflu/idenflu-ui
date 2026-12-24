@@ -45,6 +45,20 @@ export function AlertDemos() {
         </Grid>
         <CodeBlock code={inlineCode} language="tsx" copy aria-label="인라인 알림 코드" />
       </Section>
+      <Section
+        id="alert-usage"
+        numbered={false}
+        title="사용 기준"
+        description="Alert는 관련 입력이나 작업 영역 가까이에 머무는 인라인 안내입니다."
+      >
+        <ul className="site-stack">
+          <li>해결할 때까지 화면에 남아야 하는 안내와 오류에 사용합니다. 잠시 보여 주고 사라지는 작업 결과는 <a className="foundation-token-link" href="#/components/toast">Toast</a>를 사용합니다.</li>
+          <li>계속하기 전에 사용자의 확인이 필요하면 Dialog를 사용합니다.</li>
+          <li>목록이나 표 안에서 상태만 짧게 표시할 때는 읽기 전용 Chip을 사용합니다.</li>
+          <li>처음부터 표시하는 안내에는 role을 지정하지 않습니다. 작업 후 나타나는 안내에만 status 또는 alert를 지정합니다.</li>
+          <li>저장에 실패한 이유를 입력 화면 안에 남기는 예제는 <a className="foundation-token-link" href="#/patterns/save-form">등록과 저장</a>에서 확인합니다.</li>
+        </ul>
+      </Section>
       <AlertPlaygroundDemos />
       <Section
         title="테두리가 있는 알림"
@@ -122,18 +136,6 @@ export function AlertDemos() {
           </Alert>
         )}
         <ExampleSource id="doc-components-alert-section-5" code={usage} />
-      </Section>
-      <Section
-        id="alert-usage"
-        title="사용 기준"
-        description="Alert는 관련 입력이나 작업 영역 가까이에 머무는 인라인 안내입니다."
-      >
-        <ul className="site-stack">
-          <li>해결할 때까지 화면에 남아야 하는 안내와 오류에 사용합니다. 잠시 보여 주고 사라지는 작업 결과는 Toast를 사용합니다.</li>
-          <li>계속하기 전에 사용자의 확인이 필요하면 Dialog를 사용합니다.</li>
-          <li>목록이나 표 안에서 상태만 짧게 표시할 때는 읽기 전용 Chip을 사용합니다.</li>
-          <li>처음부터 표시하는 안내에는 role을 지정하지 않습니다. 작업 후 나타나는 안내에만 status 또는 alert를 지정합니다.</li>
-        </ul>
       </Section>
       <APIReference />
     </>

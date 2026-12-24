@@ -26,6 +26,15 @@ export function IconButtonDemos() {
       <p role="status" className="component-helper">{feedback}</p>
       <CodeBlock code={sizeCode} language="tsx" copy aria-label="아이콘 전용 버튼 예제 코드" />
     </Section>
+    <Section id="icon-button-usage-guide" numbered={false} title="사용 기준" description="공간이 좁은 도구 모음이나 표의 행 동작처럼 아이콘만으로 의미가 전달되는 반복 동작에 IconButton을 사용합니다.">
+      <ul>
+        <li>label은 화면에 보이지 않는 버튼 이름입니다. 동작이 드러나는 짧은 이름을 지정하고, tooltip을 추가해 같은 문구를 툴팁으로 보여 줍니다. label을 바꾸면 툴팁도 함께 바뀝니다.</li>
+        <li>아이콘만 표시하는 동작에는 툴팁 유무와 관계없이 IconButton을, 글자가 있는 동작에는 <a className="foundation-token-link" href="#/components/buttons?section=button-icons-title">Button</a>을, 주소가 있는 화면 이동에는 <a className="foundation-token-link" href="#/components/buttons?section=button-link-title">ButtonLink</a>를 사용합니다.</li>
+        <li>tooltip에 true를 전달하면 label을 표시합니다. 이전에는 true가 무시됐으므로 불리언 조건식을 전달하던 코드는 참일 때 툴팁이 필요한지 확인합니다.</li>
+        <li>아이콘만으로 뜻이 분명하지 않거나 화면의 주요 동작이라면 글자가 있는 Button을 사용합니다.</li>
+        <li>버튼 없이 보조 설명만 필요한 요소에는 Tooltip을 직접 사용합니다.</li>
+      </ul>
+    </Section>
     <IconButtonPlaygroundDemos />
     <Section id="icon-button-appearance" numbered={false} title="외형" description="variant와 color는 Button과 같은 값을 사용합니다. 기본값은 배경이 없는 ghost와 secondary입니다. 옆의 버튼보다 눈에 띄어야 하지만 화면의 주요 동작은 아니라면 옅은 배경의 soft를 사용합니다. secondary의 soft는 default와 모양이 같습니다. 선택된 행처럼 --surface-selected를 칠한 영역에서는 outline을 사용합니다.">
       {appearances.map(({ color, label, icon }) => <div key={color} className="site-row" data-icon-button-color={color}>
@@ -44,15 +53,6 @@ export function IconButtonDemos() {
       <p role="status" className="component-helper">{bookmarked ? '북마크 저장됨' : '북마크 해제됨'}</p>
       <p id={detailsId} hidden={!details} className="component-helper">북마크로 자주 찾는 항목을 저장합니다. 아이콘 모양과 aria-pressed를 함께 갱신합니다.</p>
       <ExampleSource id="icon-button-bookmark-example" title="접근 가능한 북마크와 도구 버튼" code={iconButtonCode} />
-    </Section>
-    <Section id="icon-button-usage-guide" numbered={false} title="사용 기준" description="공간이 좁은 도구 모음이나 표의 행 동작처럼 아이콘만으로 의미가 전달되는 반복 동작에 IconButton을 사용합니다.">
-      <ul>
-        <li>label은 화면에 보이지 않는 버튼 이름입니다. 동작이 드러나는 짧은 이름을 지정하고, tooltip을 추가해 같은 문구를 툴팁으로 보여 줍니다. label을 바꾸면 툴팁도 함께 바뀝니다.</li>
-        <li>아이콘만 표시하는 동작에는 툴팁 유무와 관계없이 IconButton을, 글자가 있는 동작에는 <a className="foundation-token-link" href="#/components/buttons?section=button-icons-title">Button</a>을, 주소가 있는 화면 이동에는 <a className="foundation-token-link" href="#/components/buttons?section=button-link-title">ButtonLink</a>를 사용합니다.</li>
-        <li>tooltip에 true를 전달하면 label을 표시합니다. 이전에는 true가 무시됐으므로 불리언 조건식을 전달하던 코드는 참일 때 툴팁이 필요한지 확인합니다.</li>
-        <li>아이콘만으로 뜻이 분명하지 않거나 화면의 주요 동작이라면 글자가 있는 Button을 사용합니다.</li>
-        <li>버튼 없이 보조 설명만 필요한 요소에는 Tooltip을 직접 사용합니다.</li>
-      </ul>
     </Section>
     <IconButtonReference />
     <IconButtonKeyboardReference />

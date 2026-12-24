@@ -31,7 +31,8 @@ export function FilesPattern() {
           <li><a href={documentHref("components/file-upload")}>FileUpload</a> · 파일 선택, 개수·용량 제한과 선택 유지 방식을 컴포넌트 단위로 설명합니다.</li>
           <li><a href={documentHref("patterns/form/inquiry")}>상세 문의</a> · 폼 제출과 함께 파일 하나를 보내는 간단한 첨부입니다. 전송 진행을 따로 보여줄 필요가 없을 때 사용합니다.</li>
           <li><a href={documentHref("patterns/bulk-actions")}>일괄 처리</a> · 여러 항목의 처리 결과 중 실패한 항목만 다시 시도하는 흐름을 목록 단위로 다룹니다.</li>
-          <li><a href={documentHref("patterns/save-form")}>등록·저장</a> · 첨부 외의 입력을 저장할 때 변경 감지와 저장 실패 복구를 함께 적용합니다.</li>
+          <li><a href={documentHref("patterns/save-form")}>등록과 저장</a> · 첨부 외의 입력을 저장할 때 변경 감지와 저장 실패 복구를 함께 적용합니다.</li>
+          <li>컴포넌트: <a href={documentHref("components/progress")}>Progress</a>, <a href={documentHref("components/dialog")}>Dialog</a></li>
         </ul>
       </Section>
     </>

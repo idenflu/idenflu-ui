@@ -47,7 +47,7 @@ git switch dev
 `dev`에서 개발하고 검증할 변경을 `main`에 병합합니다. CI 전용 `release`에는 패키지 게시 기록만 누적합니다. 흐름은 `dev` → `main` → `release` 단방향입니다.
 
 - [Idenflu UI 문서](https://idenflu.github.io/idenflu-ui/#/overview)
-- [Datetime picker](https://idenflu.github.io/idenflu-ui/#/components/datetime-picker)
+- [DateTimePicker](https://idenflu.github.io/idenflu-ui/#/components/datetime-picker)
 
 설정을 바꾸고 `main`을 푸시한 뒤, Actions에서 품질 검사에 이어 Pages의 source·build·deploy가 모두 성공했는지 확인합니다. 문서는 저장소 하위 경로에서도 동작하도록 상대 경로와 해시 라우팅을 사용합니다.
 
@@ -83,7 +83,7 @@ CI가 원격 브랜치를 재확인한 후 준비 커밋을 `release`에만 올�
 
 Pages는 `main` 품질 검사 성공과 수동 실행 외에 패키지 게시 워크플로가 성공했을 때도 실행됩니다. 품질 검사를 통과한 최신 `main`을 빌드하고 GitHub Packages에서 읽은 `latest`를 HTML과 `manifest.json`에 넣습니다. 인증 정보는 브라우저에 전달하지 않습니다. 패키지 게시 실패 시 이전 버전을 유지합니다. 배포 버전을 주입하지 않은 로컬 화면과 아직 패키지를 게시하지 않은 저장소의 Pages에는 ‘개발 빌드’가 표시됩니다.
 
-빌드는 `DOCS_SOURCE_SHA`에 지정한 문서 커밋과 `PUBLISHED_VERSION`에 해당하는 태그의 공개 경로와 내보낸 이름을 대조합니다. 실제 게시본에 없는 항목만 예제에 경고로 표시합니다. 로컬에서 같은 비교를 하려면 태그를 가져온 뒤 `PUBLISHED_VERSION=<게시 버전> DOCS_SOURCE_SHA=$(git rev-parse HEAD) npm run build`를 실행합니다. 게시 버전을 지정했는데 태그를 읽지 못하면 빌드를 중단합니다.
+빌드는 `PUBLISHED_VERSION`에 해당하는 태그와 `DOCS_SOURCE_SHA`에 지정한 문서 커밋 사이에 패키지 소스가 바뀌었는지 확인합니다. 바뀌었으면 문서 제목 아래에 설치되는 버전과 다를 수 있다는 안내와 변경 이력 링크를 표시합니다. 문서, 테스트, 패키지 README나 버전 번호만 바뀌었으면 표시하지 않습니다. 어떤 기능이 아직 게시되지 않았는지는 나열하지 않습니다. 로컬에서 같은 비교를 하려면 태그를 가져온 뒤 `PUBLISHED_VERSION=<게시 버전> DOCS_SOURCE_SHA=$(git rev-parse HEAD) npm run build`를 실행합니다. 게시 버전을 지정했는데 태그를 읽지 못하면 빌드를 중단합니다.
 
 ### 권한과 보호 규칙
 

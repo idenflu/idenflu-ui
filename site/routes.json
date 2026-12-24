@@ -11,7 +11,7 @@
     "title": "Installation",
     "group": "Getting started",
     "description": "React 앱에 Idenflu UI 패키지를 설치하고 스타일과 테마를 적용합니다.",
-    "searchTerms": "설치 시작하기 패키지 npm 레지스트리 GitHub Packages npmrc 인증 로그인 스타일 불러오기 테마 설정 data-theme color-scheme LocaleProvider ToastProvider Next.js JSON 캔버스 차트 tokens.json canvas chart install installation setup registry react"
+    "searchTerms": "설치 시작하기 패키지 npm 레지스트리 GitHub Packages npmrc 인증 로그인 스타일 불러오기 테마 설정 data-theme color-scheme LocaleProvider ToastProvider Next.js JSON 캔버스 차트 tokens.json canvas chart install installation setup registry react 업데이트 버전 전환 마이그레이션 변경 이력 migration changelog mono-react"
   },
   {
     "route": "customization",
@@ -19,13 +19,6 @@
     "group": "Getting started",
     "description": "공통 스타일에서 개별 요소까지 스타일을 적용할 범위와 우선순위를 정합니다.",
     "searchTerms": "스타일 오버라이드 재정의 커스터마이징 사용자 정의 브랜드 테마 덮어쓰기 CSS variables className classNames override 분기점 breakpoint"
-  },
-  {
-    "route": "migration",
-    "title": "Migration",
-    "group": "Getting started",
-    "description": "기존 화면을 업데이트할 때 바꿀 코드와 그대로 사용할 수 있는 코드를 확인합니다.",
-    "searchTerms": "마이그레이션 이전 버전 전환 호환 업그레이드 옮기기 BadgeAnchor GridItem colSpan containerColumns"
   },
   {
     "route": "foundations/colors",
@@ -91,48 +84,6 @@
     "searchTerms": "상호작용 상태 호버 눌림 포커스 비활성 오류 상태 hover pressed focus disabled"
   },
   {
-    "route": "components/accordion",
-    "title": "Accordion",
-    "group": "Components",
-    "description": "필요한 정보를 펼쳐서 확인합니다.",
-    "searchTerms": "아코디언 접기 펼치기 accordion details AccordionItem"
-  },
-  {
-    "route": "components/alert",
-    "title": "Alert",
-    "group": "Components",
-    "description": "안내, 작업 결과, 주의와 오류를 관련 콘텐츠 가까이에 표시합니다.",
-    "searchTerms": "인라인 알림 안내 성공 주의 오류 alert AlertTitle AlertDescription"
-  },
-  {
-    "route": "components/avatar",
-    "title": "Avatar",
-    "group": "Components",
-    "description": "사용자나 팀을 이미지와 이니셜로 표현합니다.",
-    "searchTerms": "아바타 프로필 avatar"
-  },
-  {
-    "route": "components/badge",
-    "title": "Badge",
-    "group": "Components",
-    "description": "아이콘이나 아바타 위에 알림 개수와 새 알림 유무를 겹쳐 표시합니다.",
-    "searchTerms": "배지 알림 개수 점 카운트 위치 badge count dot max offset"
-  },
-  {
-    "route": "components/box",
-    "title": "Box",
-    "group": "Components",
-    "description": "여백, 크기, 배치, 배경 같은 스타일을 prop으로 지정하는 컨테이너입니다.",
-    "searchTerms": "박스 컨테이너 스타일 여백 배치 배경 padding margin flex grid"
-  },
-  {
-    "route": "components/button-group",
-    "title": "Button Group",
-    "group": "Components",
-    "description": "복사·내보내기처럼 각각 실행하는 관련 동작을 하나의 테두리로 묶습니다.",
-    "searchTerms": "버튼 그룹 동작형 액션 복사 내보내기 삭제 outline ButtonGroup"
-  },
-  {
     "route": "foundations/tokens",
     "title": "Design Tokens",
     "group": "Foundations",
@@ -140,425 +91,499 @@
     "searchTerms": "디자인 토큰 변수 검색 복사 색상 간격 글자 크기 간격 토큰 CSS variables tokens.json space-06"
   },
   {
-    "route": "components/buttons",
-    "title": "Buttons",
-    "group": "Components",
-    "description": "행동의 중요도에 따라 표현을 구분합니다.",
-    "searchTerms": "버튼 저장 취소 액션 링크 이동 button ButtonLink"
-  },
-  {
-    "route": "components/card",
-    "title": "Card",
-    "group": "Components",
-    "description": "관련된 내용과 행동을 하나의 영역으로 묶습니다.",
-    "searchTerms": "요약 채움 테두리 없는 카드 card fill CardTitle CardDescription CardFooter CardLabel"
-  },
-  {
-    "route": "components/charts",
-    "title": "Charts",
-    "group": "Components",
-    "preview": true,
-    "aliases": ["차트", "chart"],
-    "description": "주별 실적과 채널별 추이를 비교하며 개발 중인 차트의 표시 방식을 살펴봅니다.",
-    "searchTerms": "그래프 시각화 막대 꺾은선 스파크라인 비율 구성비 BarChart LineChart Sparkline ProportionBar ChartMarker"
-  },
-  {
-    "route": "components/chips",
-    "title": "Chips",
-    "group": "Components",
-    "description": "상태와 분류를 표시하거나 필터를 선택하고 선택값을 삭제합니다.",
-    "searchTerms": "칩 태그 필터 표시 상태 분류 카테고리 읽기 전용 외형 라운드 둥근 색상 세컨드리 chip tag secondary soft outline fill status"
-  },
-  {
-    "route": "components/code-block",
-    "title": "CodeBlock",
-    "group": "Components",
-    "description": "언어에 맞춰 구문을 강조하고, JSON과 XML의 들여쓰기를 정리하거나 표시된 코드를 복사합니다.",
-    "searchTerms": "코드 블록 본문 포맷팅 들여쓰기 구문 강조 하이라이트 code block json xml pretty print syntax highlighting"
-  },
-  {
-    "route": "components/command-palette",
-    "title": "CommandPalette",
-    "group": "Components",
-    "description": "프로젝트와 작업을 한곳에서 검색하고 키보드로 선택해 실행합니다.",
-    "searchTerms": "명령 팔레트 커맨드 팔레트 빠른 검색 통합 검색 작업 실행 단축키 command palette CommandPalette CommandPaletteItem"
-  },
-  {
-    "route": "components/data-grid",
-    "title": "Data grid",
-    "group": "Components",
-    "description": "데이터를 검색·필터·정렬하고 열을 조정하거나 셀을 편집합니다.",
-    "searchTerms": "데이터그리드 데이터 그리드 datagrid grid 검색 필터 날짜 기간 필터 정렬 행 선택 컬럼 열 고정 기본 열 복원 표시 열 페이지 바로 이동 리사이즈 편집 CSV 내보내기 속성 이벤트 스타일 props callback API flex 가상화 DataGridCellEditor"
+    "route": "components/selection",
+    "title": "Checkbox · Radio · Switch",
+    "group": "Components / 입력",
+    "aliases": [
+      "Selection controls"
+    ],
+    "description": "복수 선택, 단일 선택, 켜고 끄기를 명확하게 구분합니다.",
+    "searchTerms": "체크박스 라디오 토글 스위치 묶음 그룹 필수 오류 가로 배치 checkbox radio switch fieldset CheckboxGroup RadioGroup"
   },
   {
     "route": "components/date-picker",
-    "title": "Date picker",
-    "group": "Components",
+    "title": "DatePicker",
+    "group": "Components / 입력",
     "description": "날짜를 직접 입력하거나 달력에서 선택합니다.",
     "searchTerms": "날짜 달력 연도 월 이동 기간 빠른 선택 최근 7일 이번 달 지난달 예약 date calendar DateRangePicker DateValue DateRangeValue onValueChange startLabel endLabel min max FormData 속성 이벤트 스타일 키보드 바인딩 지역화 언어 영어 locale LocaleProvider messages useLocale 휴무일 예약 마감일 선택 제한 isDateDisabled"
   },
   {
     "route": "components/datetime-picker",
-    "title": "Datetime picker",
-    "group": "Components",
+    "title": "DateTimePicker",
+    "group": "Components / 입력",
     "description": "날짜와 시간을 함께 입력하거나 달력과 시·분 목록에서 선택합니다.",
     "searchTerms": "날짜 시간 일시 달력 연도 월 이동 기간 범위 예약 일정 시 분 datetime date time range picker"
   },
   {
-    "route": "components/dialog",
-    "title": "Dialog",
-    "group": "Components",
-    "description": "안내, 확인, 입력처럼 사용자의 집중이 필요한 작업을 표시합니다.",
-    "searchTerms": "다이얼로그 모달 확인 dialog modal DialogTitle DialogContent DialogActions"
-  },
-  {
-    "route": "components/divider",
-    "title": "Divider",
-    "group": "Components",
-    "description": "관련된 콘텐츠 사이에 구분선을 두어 영역과 흐름을 나눕니다.",
-    "searchTerms": "구분선 디바이더 분리 경계 가로 세로 점선 divider separator"
-  },
-  {
-    "route": "components/drawer",
-    "title": "Drawer",
-    "group": "Components",
-    "description": "현재 화면을 유지하면서 상세 정보와 설정을 확인합니다.",
-    "searchTerms": "드로어 패널 상세 drawer DrawerTitle DrawerContent DrawerActions"
-  },
-  {
-    "route": "components/dropdown-menu",
-    "title": "Dropdown menu",
-    "group": "Components",
-    "description": "관련된 동작을 하나의 메뉴에 모아 보여줍니다.",
-    "searchTerms": "메뉴 액션 드롭다운 menu 링크 DropdownMenuItem DropdownMenuLink DropdownMenuDivider"
-  },
-  {
-    "route": "components/empty-state",
-    "group": "Components",
-    "title": "EmptyState",
-    "description": "비어 있는 이유와 다음에 할 일을 아이콘, 제목, 설명과 버튼으로 안내합니다.",
-    "searchTerms": "빈 상태 빈 화면 데이터 없음 검색 결과 없음 권한 없음 안내 EmptyState empty state no results"
-  },
-  {
     "route": "components/file-upload",
-    "title": "File upload",
-    "group": "Components",
+    "title": "FileUpload",
+    "group": "Components / 입력",
     "description": "파일을 선택하고 선택 결과를 확인합니다.",
     "searchTerms": "파일 첨부 업로드 추가 교체 중복 append multiple upload 최대 개수 합계 용량 사용량 maxFiles maxTotalSizeBytes maxSizeBytes"
   },
   {
     "route": "components/filter-bar",
-    "title": "Filter bar",
-    "group": "Components",
+    "title": "FilterBar",
+    "group": "Components / 입력",
     "description": "검색 조건을 입력하고 조회 결과에 적용한 조건을 확인하거나 해제합니다.",
     "searchTerms": "필터 바 필터바 검색 조회 조건 초기화 적용 해제 즉시 반영 FilterBar"
   },
   {
-    "route": "components/grid",
-    "title": "Grid",
-    "group": "Components",
-    "description": "열 수와 간격, 항목 병합으로 반응형 콘텐츠를 배치합니다.",
-    "searchTerms": "그리드 레이아웃 배치 반응형 열 행 간격 정렬 병합 컨테이너 너비 container columns size gap rowSpan 여백"
-  },
-  {
-    "route": "components/icon-button",
-    "title": "IconButton",
-    "group": "Components",
-    "description": "접근 가능한 이름을 제공하는 아이콘 전용 버튼입니다. 툴팁과 선택 상태를 함께 사용할 수 있습니다.",
-    "searchTerms": "아이콘 버튼 아이콘 전용 버튼 툴팁 북마크 icon button tooltip"
-  },
-  {
-    "route": "components/list",
-    "title": "List",
-    "group": "Components",
-    "description": "관련 항목을 읽고 선택할 수 있도록 정렬합니다.",
-    "searchTerms": "목록 리스트 list ListItem SelectableList SelectableListItem"
-  },
-  {
     "route": "components/number-fields",
-    "title": "Number fields",
-    "group": "Components",
+    "title": "NumberField",
+    "group": "Components / 입력",
+    "aliases": [
+      "Number fields"
+    ],
     "description": "정수와 소수 입력, 증감 단위와 범위를 일관되게 관리합니다.",
     "searchTerms": "숫자 정수 소수 금액 수량 number 천 단위 콤마 grouping decimals step min max selectOnFocus onValueChange FormData 속성 이벤트 스타일 키보드 바인딩"
   },
   {
-    "route": "components/popover",
-    "title": "Popover",
-    "group": "Components",
-    "description": "현재 맥락에서 부가 정보와 간단한 설정을 보여줍니다.",
-    "searchTerms": "팝오버 설정 popover"
-  },
-  {
-    "route": "components/progress",
-    "title": "Progress",
-    "group": "Components",
-    "description": "작업의 진행 상황을 숫자와 함께 표시합니다.",
-    "searchTerms": "진행률 진행바 원형 progress CircleProgress SegmentedProgress"
-  },
-  {
     "route": "components/segmented",
     "title": "Segmented",
-    "group": "Components",
+    "group": "Components / 입력",
     "description": "관련 옵션 중 하나를 선택해 보기 방식이나 조회 범위를 전환합니다.",
     "searchTerms": "선택형 버튼 보기 방식 조회 기간 단일 선택 segmented control"
   },
   {
     "route": "components/select",
     "title": "Select",
-    "group": "Components",
+    "group": "Components / 입력",
     "description": "하나 또는 여러 개의 항목을 선택합니다.",
     "searchTerms": "선택 셀렉트 검색 복수 멀티 태그 combobox 속성 이벤트 스타일 키보드 maxVisibleTags maxVisibleLabels searchable clearable showSelectAll 선택 지우기 검색 결과 일괄 선택 해제 popupStrategy onValueChange FormData 축약 바인딩 Select SearchSelect MultiSelect 서버 검색 비동기 로딩 실패 재시도 remote async"
   },
   {
-    "route": "components/selection",
-    "title": "Selection controls",
-    "group": "Components",
-    "description": "복수 선택, 단일 선택, 켜고 끄기를 명확하게 구분합니다.",
-    "searchTerms": "체크박스 라디오 토글 스위치 묶음 그룹 필수 오류 가로 배치 checkbox radio switch fieldset CheckboxGroup RadioGroup"
-  },
-  {
-    "route": "components/skeleton",
-    "title": "Skeleton",
-    "group": "Components",
-    "description": "콘텐츠를 불러오는 동안 표시될 영역의 구조를 미리 보여줍니다.",
-    "searchTerms": "로딩 스켈레톤 skeleton"
-  },
-  {
     "route": "components/slider",
-    "title": "Slider & slide",
-    "group": "Components",
+    "title": "Slider · Slides",
+    "group": "Components / 입력",
+    "aliases": [
+      "Slider & slide"
+    ],
     "description": "범위에서 값을 조절하거나 콘텐츠를 순서대로 살펴봅니다.",
     "searchTerms": "슬라이더 범위 슬라이드 range Slider Slides SlideTitle SlideDescription 캐러셀 carousel"
   },
   {
+    "route": "components/text-fields",
+    "title": "TextField · TextArea",
+    "group": "Components / 입력",
+    "aliases": [
+      "Text fields"
+    ],
+    "description": "짧은 입력부터 긴 설명까지 자연스럽게 확장합니다.",
+    "searchTerms": "입력 필드 검색 비밀번호 이메일 textarea prefix suffix 프리픽스 서픽스 접두사 접미사 좌측 라벨 가로 텍스트 정렬 가운데 오른쪽"
+  },
+  {
+    "route": "components/time-picker",
+    "title": "TimePicker",
+    "group": "Components / 입력",
+    "description": "시간을 직접 입력하거나 시·분 목록에서 선택합니다.",
+    "searchTerms": "시간 시각 시 분 타임 피커 time picker HH:mm 알림 예약 minute step 속성 이벤트 스타일"
+  },
+  {
+    "route": "components/tree-select",
+    "title": "TreeSelect",
+    "group": "Components / 입력",
+    "description": "조직이나 분류를 검색하고 상위 경로를 확인해 항목 하나를 선택합니다.",
+    "searchTerms": "트리 선택 계층형 검색 부서 조직도 카테고리 경로 펼치기 TreeSelect TreeSelectNode"
+  },
+  {
+    "route": "components/buttons",
+    "title": "Button",
+    "group": "Components / 동작",
+    "aliases": [
+      "Buttons"
+    ],
+    "description": "행동의 중요도에 따라 표현을 구분합니다.",
+    "searchTerms": "버튼 저장 취소 액션 링크 이동 button ButtonLink"
+  },
+  {
+    "route": "components/button-group",
+    "title": "ButtonGroup",
+    "group": "Components / 동작",
+    "description": "복사·내보내기처럼 각각 실행하는 관련 동작을 하나의 테두리로 묶습니다.",
+    "searchTerms": "버튼 그룹 동작형 액션 복사 내보내기 삭제 outline ButtonGroup"
+  },
+  {
+    "route": "components/command-palette",
+    "title": "CommandPalette",
+    "group": "Components / 동작",
+    "description": "프로젝트와 작업을 한곳에서 검색하고 키보드로 선택해 실행합니다.",
+    "searchTerms": "명령 팔레트 커맨드 팔레트 빠른 검색 통합 검색 작업 실행 단축키 command palette CommandPalette CommandPaletteItem"
+  },
+  {
+    "route": "components/dropdown-menu",
+    "title": "DropdownMenu",
+    "group": "Components / 동작",
+    "description": "관련된 동작을 하나의 메뉴에 모아 보여줍니다.",
+    "searchTerms": "메뉴 액션 드롭다운 menu 링크 DropdownMenuItem DropdownMenuLink DropdownMenuDivider"
+  },
+  {
+    "route": "components/icon-button",
+    "title": "IconButton",
+    "group": "Components / 동작",
+    "description": "접근 가능한 이름을 제공하는 아이콘 전용 버튼입니다. 툴팁과 선택 상태를 함께 사용할 수 있습니다.",
+    "searchTerms": "아이콘 버튼 아이콘 전용 버튼 툴팁 북마크 icon button tooltip"
+  },
+  {
+    "route": "components/avatar",
+    "title": "Avatar",
+    "group": "Components / 데이터 표시",
+    "description": "사용자나 팀을 이미지와 이니셜로 표현합니다.",
+    "searchTerms": "아바타 프로필 avatar"
+  },
+  {
+    "route": "components/badge",
+    "title": "Badge",
+    "group": "Components / 데이터 표시",
+    "description": "아이콘이나 아바타 위에 알림 개수와 새 알림 유무를 겹쳐 표시합니다.",
+    "searchTerms": "배지 알림 개수 점 카운트 위치 badge count dot max offset BadgeAnchor"
+  },
+  {
+    "route": "components/charts",
+    "title": "Charts",
+    "group": "Components / 데이터 표시",
+    "preview": true,
+    "aliases": [
+      "차트",
+      "chart"
+    ],
+    "description": "주별 실적과 채널별 추이를 비교하며 개발 중인 차트의 표시 방식을 살펴봅니다.",
+    "searchTerms": "그래프 시각화 막대 꺾은선 스파크라인 비율 구성비 BarChart LineChart Sparkline ProportionBar ChartMarker"
+  },
+  {
+    "route": "components/chips",
+    "title": "Chip",
+    "group": "Components / 데이터 표시",
+    "aliases": [
+      "Chips"
+    ],
+    "description": "상태와 분류를 표시하거나 필터를 선택하고 선택값을 삭제합니다.",
+    "searchTerms": "칩 태그 필터 표시 상태 분류 카테고리 읽기 전용 외형 라운드 둥근 색상 세컨드리 chip tag secondary soft outline fill status"
+  },
+  {
+    "route": "components/code-block",
+    "title": "CodeBlock",
+    "group": "Components / 데이터 표시",
+    "description": "언어에 맞춰 구문을 강조하고, JSON과 XML의 들여쓰기를 정리하거나 표시된 코드를 복사합니다.",
+    "searchTerms": "코드 블록 본문 포맷팅 들여쓰기 구문 강조 하이라이트 code block json xml pretty print syntax highlighting"
+  },
+  {
+    "route": "components/data-grid",
+    "title": "DataGrid",
+    "group": "Components / 데이터 표시",
+    "description": "데이터를 검색·필터·정렬하고 열을 조정하거나 셀을 편집합니다.",
+    "searchTerms": "데이터그리드 데이터 그리드 datagrid grid 검색 필터 날짜 기간 필터 정렬 행 선택 컬럼 열 고정 기본 열 복원 표시 열 페이지 바로 이동 리사이즈 편집 CSV 내보내기 속성 이벤트 스타일 props callback API flex 가상화 DataGridCellEditor 서버 페이지 페이징"
+  },
+  {
+    "route": "components/typography",
+    "title": "Heading · Text · Caption",
+    "group": "Components / 데이터 표시",
+    "aliases": [
+      "Typography components"
+    ],
+    "description": "Heading, Text, Caption으로 제목과 본문, 보조 설명을 표시합니다.",
+    "searchTerms": "타이포그래피 헤딩 텍스트 캡션 문단 말줄임 여러 줄 숫자 정렬 truncate lineClamp tabularNums"
+  },
+  {
+    "route": "components/list",
+    "title": "List",
+    "group": "Components / 데이터 표시",
+    "description": "관련 항목을 읽고 선택할 수 있도록 정렬합니다.",
+    "searchTerms": "목록 리스트 list ListItem SelectableList SelectableListItem"
+  },
+  {
+    "route": "components/table",
+    "title": "Table · Pagination",
+    "group": "Components / 데이터 표시",
+    "aliases": [
+      "Table & pagination"
+    ],
+    "description": "정보를 행 단위로 정리하고 페이지로 나눠 탐색합니다.",
+    "searchTerms": "표 테이블 페이지네이션 페이지 바로 이동 pagination 행 선택 selection TableContainer TableHeader TableBody TableFooter TableRow TableHeaderCell TableCell"
+  },
+  {
+    "route": "components/tree",
+    "title": "Tree",
+    "group": "Components / 데이터 표시",
+    "description": "계층으로 묶인 항목을 펼치고 선택합니다.",
+    "searchTerms": "트리 계층 폴더 탐색 방향키 tree treeview"
+  },
+  {
+    "route": "components/alert",
+    "title": "Alert",
+    "group": "Components / 피드백",
+    "description": "안내, 작업 결과, 주의와 오류를 관련 콘텐츠 가까이에 표시합니다.",
+    "searchTerms": "인라인 알림 안내 성공 주의 오류 alert AlertTitle AlertDescription"
+  },
+  {
+    "route": "components/empty-state",
+    "group": "Components / 피드백",
+    "title": "EmptyState",
+    "description": "비어 있는 이유와 다음에 할 일을 아이콘, 제목, 설명과 버튼으로 안내합니다.",
+    "searchTerms": "빈 상태 빈 화면 데이터 없음 검색 결과 없음 권한 없음 안내 EmptyState empty state no results 첫 사용 안내 결과 없음"
+  },
+  {
+    "route": "components/progress",
+    "title": "Progress",
+    "group": "Components / 피드백",
+    "description": "작업의 진행 상황을 숫자와 함께 표시합니다.",
+    "searchTerms": "진행률 진행바 원형 progress CircleProgress SegmentedProgress"
+  },
+  {
+    "route": "components/skeleton",
+    "title": "Skeleton",
+    "group": "Components / 피드백",
+    "description": "콘텐츠를 불러오는 동안 표시될 영역의 구조를 미리 보여줍니다.",
+    "searchTerms": "로딩 스켈레톤 skeleton"
+  },
+  {
     "route": "components/spinner",
     "title": "Spinner",
-    "group": "Components",
+    "group": "Components / 피드백",
     "description": "완료 시점을 알 수 없는 작업이 진행 중임을 표시합니다.",
     "searchTerms": "로딩 스피너 링 듀얼 도트 막대 spinner RingSpinner DualRingSpinner DotsSpinner BarsSpinner"
   },
   {
+    "route": "components/toast",
+    "title": "Toast",
+    "group": "Components / 피드백",
+    "description": "작업 결과를 짧게 알리고 재시도나 실행 취소를 제공합니다.",
+    "searchTerms": "토스트 알림 재시도 실행 취소 toast 여러 알림 대기열 자동 닫힘 중복 ToastProvider useToast 지역화 closeLabel"
+  },
+  {
+    "route": "components/dialog",
+    "title": "Dialog",
+    "group": "Components / 팝업",
+    "description": "안내, 확인, 입력처럼 사용자의 집중이 필요한 작업을 표시합니다.",
+    "searchTerms": "다이얼로그 모달 확인 dialog modal DialogTitle DialogContent DialogActions"
+  },
+  {
+    "route": "components/drawer",
+    "title": "Drawer",
+    "group": "Components / 팝업",
+    "description": "현재 화면을 유지하면서 상세 정보와 설정을 확인합니다.",
+    "searchTerms": "드로어 패널 상세 drawer DrawerTitle DrawerContent DrawerActions"
+  },
+  {
+    "route": "components/popover",
+    "title": "Popover",
+    "group": "Components / 팝업",
+    "description": "현재 맥락에서 부가 정보와 간단한 설정을 보여줍니다.",
+    "searchTerms": "팝오버 설정 popover"
+  },
+  {
+    "route": "components/tooltip",
+    "title": "Tooltip",
+    "group": "Components / 팝업",
+    "description": "짧은 설명을 포커스하거나 마우스를 올렸을 때 표시합니다.",
+    "searchTerms": "툴팁 도움말 tooltip"
+  },
+  {
+    "route": "components/accordion",
+    "title": "Accordion",
+    "group": "Components / 이동과 배치",
+    "description": "필요한 정보를 펼쳐서 확인합니다.",
+    "searchTerms": "아코디언 접기 펼치기 accordion details AccordionItem"
+  },
+  {
+    "route": "components/box",
+    "title": "Box",
+    "group": "Components / 이동과 배치",
+    "description": "여백, 크기, 배치, 배경 같은 스타일을 prop으로 지정하는 컨테이너입니다.",
+    "searchTerms": "박스 컨테이너 스타일 여백 배치 배경 padding margin flex grid"
+  },
+  {
+    "route": "components/card",
+    "title": "Card",
+    "group": "Components / 이동과 배치",
+    "description": "관련된 내용과 행동을 하나의 영역으로 묶습니다.",
+    "searchTerms": "요약 채움 테두리 없는 카드 card fill CardTitle CardDescription CardFooter CardLabel"
+  },
+  {
+    "route": "components/divider",
+    "title": "Divider",
+    "group": "Components / 이동과 배치",
+    "description": "관련된 콘텐츠 사이에 구분선을 두어 영역과 흐름을 나눕니다.",
+    "searchTerms": "구분선 디바이더 분리 경계 가로 세로 점선 divider separator"
+  },
+  {
+    "route": "components/grid",
+    "title": "Grid",
+    "group": "Components / 이동과 배치",
+    "description": "열 수와 간격, 항목 병합으로 반응형 콘텐츠를 배치합니다.",
+    "searchTerms": "그리드 레이아웃 배치 반응형 열 행 간격 정렬 병합 컨테이너 너비 container columns size gap rowSpan 여백 GridItem colSpan containerColumns"
+  },
+  {
     "route": "components/splitter",
     "title": "Splitter",
-    "group": "Components",
+    "group": "Components / 이동과 배치",
     "description": "가운데 손잡이를 끌거나 키보드로 좌우 패널의 너비를 조절합니다.",
     "searchTerms": "스플리터 패널 너비 조절 분할 창 분할선 드래그 리사이즈 Splitter resize separator"
   },
   {
     "route": "components/stepper",
     "title": "Stepper",
-    "group": "Components",
+    "group": "Components / 이동과 배치",
     "description": "여러 단계로 이루어진 작업의 현재 위치를 보여줍니다.",
     "searchTerms": "단계 스텝 진행 stepper"
   },
   {
-    "route": "components/table",
-    "title": "Table & pagination",
-    "group": "Components",
-    "description": "정보를 행 단위로 정리하고 페이지로 나눠 탐색합니다.",
-    "searchTerms": "표 테이블 페이지네이션 페이지 바로 이동 pagination 행 선택 selection TableContainer TableHeader TableBody TableFooter TableRow TableHeaderCell TableCell"
-  },
-  {
     "route": "components/tabs",
     "title": "Tabs",
-    "group": "Components",
+    "group": "Components / 이동과 배치",
     "description": "같은 맥락의 정보를 나눠 탐색합니다.",
     "searchTerms": "탭 패널 전체 탭 목록 가로 넘침 tab"
   },
   {
-    "route": "components/text-fields",
-    "title": "Text fields",
-    "group": "Components",
-    "description": "짧은 입력부터 긴 설명까지 자연스럽게 확장합니다.",
-    "searchTerms": "입력 필드 검색 비밀번호 이메일 textarea prefix suffix 프리픽스 서픽스 접두사 접미사 좌측 라벨 가로 텍스트 정렬 가운데 오른쪽"
-  },
-  {
-    "route": "components/time-picker",
-    "title": "Time picker",
-    "group": "Components",
-    "description": "시간을 직접 입력하거나 시·분 목록에서 선택합니다.",
-    "searchTerms": "시간 시각 시 분 타임 피커 time picker HH:mm 알림 예약 minute step 속성 이벤트 스타일"
-  },
-  {
-    "route": "components/toast",
-    "title": "Toast",
-    "group": "Components",
-    "description": "작업 결과를 짧게 알리고 재시도나 실행 취소를 제공합니다.",
-    "searchTerms": "토스트 알림 재시도 실행 취소 toast 여러 알림 대기열 자동 닫힘 중복 ToastProvider useToast 지역화 closeLabel"
-  },
-  {
-    "route": "components/tooltip",
-    "title": "Tooltip",
-    "group": "Components",
-    "description": "짧은 설명을 포커스하거나 마우스를 올렸을 때 표시합니다.",
-    "searchTerms": "툴팁 도움말 tooltip"
-  },
-  {
-    "route": "components/tree",
-    "title": "Tree",
-    "group": "Components",
-    "description": "계층으로 묶인 항목을 펼치고 선택합니다.",
-    "searchTerms": "트리 계층 폴더 탐색 방향키 tree treeview"
-  },
-  {
-    "route": "components/tree-select",
-    "title": "Tree select",
-    "group": "Components",
-    "description": "조직이나 분류를 검색하고 상위 경로를 확인해 항목 하나를 선택합니다.",
-    "searchTerms": "트리 선택 계층형 검색 부서 조직도 카테고리 경로 펼치기 TreeSelect TreeSelectNode"
-  },
-  {
-    "route": "components/typography",
-    "title": "Typography components",
-    "group": "Components",
-    "description": "Heading, Text, Caption으로 제목과 본문, 보조 설명을 표시합니다.",
-    "searchTerms": "타이포그래피 헤딩 텍스트 캡션 문단 말줄임 여러 줄 숫자 정렬 truncate lineClamp tabularNums"
-  },
-  {
     "route": "patterns/overview",
-    "title": "Patterns Overview",
+    "title": "패턴 개요",
     "group": "Patterns",
+    "aliases": [
+      "Patterns Overview"
+    ],
     "description": "업무 유형에 맞는 예제를 고르고 화면 구성과 동작을 비교합니다.",
     "searchTerms": "패턴 개요 업무 유형 찾기 가이드 화면 예제 모음 patterns overview"
   },
   {
+    "route": "patterns/layout",
+    "title": "앱 레이아웃",
+    "group": "Patterns / 화면 구성",
+    "aliases": [
+      "Layout"
+    ],
+    "description": "사이드바·상단 메뉴·상단·좌측 혼합·아이콘 레일·전체 메뉴 레이아웃의 선택 기준을 비교하고 실제 샘플 화면을 엽니다.",
+    "searchTerms": "레이아웃 사이드바 내비게이션 관리자 업무 화면 샘플 설비 컨베이어 카드형 목록 단계형 등록 카탈로그 점검 일정 캘린더 상단 메뉴 혼합형 아이콘 레일 전체 메뉴 메가 메뉴 작업 탭 layout sidebar top menu rail mega menu navigation sample wizard catalog inspection calendar"
+  },
+  {
+    "route": "patterns/page-header",
+    "title": "화면 제목 영역",
+    "group": "Patterns / 화면 구성",
+    "aliases": [
+      "Page header"
+    ],
+    "description": "화면 제목과 주요 작업을 프로젝트에서 구성하는 방법을 안내합니다.",
+    "searchTerms": "페이지 헤더 제목 화면 작업 PageHeader actions eyebrow headingLevel titleId"
+  },
+  {
+    "route": "patterns/dashboard",
+    "title": "대시보드",
+    "group": "Patterns / 화면 구성",
+    "description": "같은 기간의 핵심 지표와 추이, 요약 표를 비교합니다.",
+    "searchTerms": "대시보드 실적 지표 추이 차트 통계 합계 KPI dashboard"
+  },
+  {
+    "route": "patterns/permissions",
+    "title": "권한 관리",
+    "group": "Patterns / 화면 구성",
+    "description": "역할에 따른 작업 범위와 접근이 거부될 때의 안내를 확인합니다.",
+    "searchTerms": "사용자 권한 관리 접근 제한 권한 없음 역할 읽기 전용 role permissions"
+  },
+  {
     "route": "patterns/project-list",
     "title": "조회와 목록",
-    "group": "Patterns / 업무 화면",
+    "group": "Patterns / 조회·목록",
     "description": "조회 조건을 적용하고 결과를 정렬하거나 페이지를 이동합니다.",
     "searchTerms": "프로젝트 검색 조회 목록 기간 필터 페이지 이동 실패 재시도 FilterBar DataGrid pagination"
   },
   {
+    "route": "patterns/bulk-actions",
+    "title": "일괄 처리",
+    "group": "Patterns / 조회·목록",
+    "description": "여러 행을 선택해 상태를 변경하고 실패한 항목만 다시 처리합니다.",
+    "searchTerms": "다중 선택 전체 선택 일괄 변경 부분 실패 재시도 DataGrid bulk actions"
+  },
+  {
+    "route": "patterns/data-states",
+    "title": "데이터 상태",
+    "group": "Patterns / 조회·목록",
+    "description": "로딩, 조회 실패와 재시도, 최초 빈 데이터와 검색 결과 없음을 구분합니다.",
+    "searchTerms": "데이터 상태 로딩 빈 데이터 조회 실패 재시도 검색어 제어 data state loading error retry query DataState useDataState"
+  },
+  {
     "route": "patterns/project-detail",
     "title": "상세 조회와 수정",
-    "group": "Patterns / 업무 화면",
+    "group": "Patterns / 상세·편집",
     "description": "항목을 열어 수정하고 원래 목록의 작업 위치로 돌아옵니다.",
     "searchTerms": "상세 수정 목록 복귀 스크롤 포커스 저장 취소 Drawer Dialog detail edit"
   },
   {
     "route": "patterns/master-detail",
     "title": "목록과 상세 분할",
-    "group": "Patterns / 업무 화면",
+    "group": "Patterns / 상세·편집",
     "description": "목록과 상세를 나란히 보며 선택한 항목을 비교합니다.",
     "searchTerms": "목록 상세 마스터 디테일 분할 패널 연동 비교 Master-detail Splitter"
   },
   {
-    "route": "patterns/bulk-actions",
-    "title": "일괄 처리",
-    "group": "Patterns / 업무 화면",
-    "description": "여러 행을 선택해 상태를 변경하고 실패한 항목만 다시 처리합니다.",
-    "searchTerms": "다중 선택 전체 선택 일괄 변경 부분 실패 재시도 DataGrid bulk actions"
-  },
-  {
     "route": "patterns/save-form",
     "title": "등록과 저장",
-    "group": "Patterns / 업무 화면",
+    "group": "Patterns / 입력·저장",
     "description": "변경된 입력을 확인하고 저장 실패나 화면 이탈에 대응합니다.",
-    "searchTerms": "등록 저장 실패 복구 변경 감지 이탈 방지 초안 미저장 중복 제출 save"
-  },
-  {
-    "route": "patterns/dashboard",
-    "title": "대시보드",
-    "group": "Patterns / 업무 화면",
-    "description": "같은 기간의 핵심 지표와 추이, 요약 표를 비교합니다.",
-    "searchTerms": "대시보드 실적 지표 추이 차트 통계 합계 KPI dashboard"
+    "searchTerms": "등록 저장 실패 복구 변경 감지 이탈 방지 초안 미저장 중복 제출 save 폼 양식 입력 양식 form"
   },
   {
     "route": "patterns/files",
     "title": "파일 관리",
-    "group": "Patterns / 업무 화면",
+    "group": "Patterns / 입력·저장",
     "description": "첨부 파일의 업로드 진행 상태를 확인하고 다운로드하거나 삭제합니다.",
     "searchTerms": "첨부 파일 관리 업로드 진행률 전송 취소 재시도 다운로드 삭제 FileUpload"
   },
   {
-    "route": "patterns/permissions",
-    "title": "권한 관리",
-    "group": "Patterns / 업무 화면",
-    "description": "역할에 따른 작업 범위와 접근이 거부될 때의 안내를 확인합니다.",
-    "searchTerms": "사용자 권한 관리 접근 제한 권한 없음 역할 읽기 전용 role permissions"
-  },
-  {
-    "route": "patterns/page-header",
-    "title": "Page header",
-    "group": "Patterns",
-    "description": "화면 제목과 주요 작업을 프로젝트에서 구성하는 방법을 안내합니다.",
-    "searchTerms": "페이지 헤더 제목 화면 작업 PageHeader actions eyebrow headingLevel titleId"
-  },
-  {
-    "route": "patterns/layout",
-    "title": "Layout",
-    "group": "Patterns",
-    "description": "사이드바·상단 메뉴·상단·좌측 혼합·아이콘 레일·전체 메뉴 레이아웃의 선택 기준을 비교하고 실제 샘플 화면을 엽니다.",
-    "searchTerms": "레이아웃 사이드바 내비게이션 관리자 업무 화면 샘플 설비 컨베이어 카드형 목록 단계형 등록 카탈로그 점검 일정 캘린더 상단 메뉴 혼합형 아이콘 레일 전체 메뉴 메가 메뉴 작업 탭 layout sidebar top menu rail mega menu navigation sample wizard catalog inspection calendar"
+    "route": "patterns/form/project",
+    "title": "프로젝트 등록",
+    "group": "Patterns / 입력·저장",
+    "description": "기본 정보와 참여 팀, 진행 상태를 조합하는 프로젝트 폼입니다.",
+    "searchTerms": "폼 양식 입력 양식 form"
   },
   {
     "route": "patterns/form/basic",
     "title": "기본 정보",
-    "group": "Patterns / Form",
+    "group": "Patterns / 입력·저장",
     "description": "필수 항목과 선택 항목을 구분하고 입력값을 확인합니다.",
-    "searchTerms": ""
+    "searchTerms": "폼 양식 입력 양식 form"
   },
   {
     "route": "patterns/form/preferences",
     "title": "선택과 환경 설정",
-    "group": "Patterns / Form",
+    "group": "Patterns / 입력·저장",
     "description": "체크박스, 라디오와 셀렉트를 조합해 여러 설정을 입력합니다.",
-    "searchTerms": ""
+    "searchTerms": "폼 양식 입력 양식 form"
   },
   {
     "route": "patterns/form/password",
     "title": "비밀번호 변경",
-    "group": "Patterns / Form",
+    "group": "Patterns / 입력·저장",
     "description": "입력 규칙과 확인값을 함께 검증하는 폼입니다.",
-    "searchTerms": ""
+    "searchTerms": "폼 양식 입력 양식 form"
   },
   {
     "route": "patterns/form/inquiry",
     "title": "상세 문의",
-    "group": "Patterns / Form",
+    "group": "Patterns / 입력·저장",
     "description": "긴 내용과 첨부 파일을 함께 입력하는 폼입니다.",
-    "searchTerms": ""
-  },
-  {
-    "route": "patterns/form/project",
-    "title": "프로젝트 등록",
-    "group": "Patterns / Form",
-    "description": "기본 정보와 참여 팀, 진행 상태를 조합하는 프로젝트 폼입니다.",
-    "searchTerms": ""
+    "searchTerms": "폼 양식 입력 양식 form"
   },
   {
     "route": "patterns/form/booking",
     "title": "일정 예약",
-    "group": "Patterns / Form",
+    "group": "Patterns / 입력·저장",
     "description": "날짜, 시간과 참석 옵션을 함께 입력하는 예약 폼입니다.",
-    "searchTerms": ""
+    "searchTerms": "폼 양식 입력 양식 form"
+  },
+  {
+    "route": "patterns/form/profile",
+    "title": "내 정보",
+    "group": "Patterns / 입력·저장",
+    "aliases": [
+      "Profile"
+    ],
+    "description": "기본 정보를 확인하고 수정하는 프로필 폼입니다.",
+    "searchTerms": "폼 양식 입력 양식 form"
   },
   {
     "route": "patterns/form/states",
     "title": "읽기 전용과 비활성",
-    "group": "Patterns / Form",
+    "group": "Patterns / 입력·저장",
     "description": "수정할 수 없는 정보와 사용할 수 없는 입력을 구분합니다.",
-    "searchTerms": ""
-  },
-  {
-    "route": "patterns/form/profile",
-    "title": "Profile",
-    "group": "Patterns / Form",
-    "description": "기본 정보를 확인하고 수정하는 프로필 폼입니다.",
-    "searchTerms": ""
-  },
-  {
-    "route": "patterns/data-states",
-    "title": "데이터 상태",
-    "group": "Patterns",
-    "description": "로딩, 조회 실패와 재시도, 최초 빈 데이터와 검색 결과 없음을 구분합니다.",
-    "searchTerms": "데이터 상태 로딩 빈 데이터 조회 실패 재시도 검색어 제어 data state loading error retry query DataState useDataState"
-  },
-  {
-    "route": "patterns/empty-state",
-    "title": "Empty state",
-    "group": "Patterns",
-    "description": "비어 있는 화면에서 상황과 다음에 할 일을 알려줍니다.",
-    "searchTerms": "빈 상태 결과 없음 데이터 없음 첫 사용 안내 empty state no results"
+    "searchTerms": "폼 양식 입력 양식 form"
   }
 ]

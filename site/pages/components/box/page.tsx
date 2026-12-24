@@ -37,7 +37,7 @@ export function BoxDemos() {
         <ProjectInfoBox />
         <ExampleSource id="doc-components-box-section-2" code={completeExamples["components/box"]} />
       </Section>
-      <Section id="box-usage" title="사용 기준" description="Box는 HTML 태그와 인라인 스타일을 prop으로 지정하는 범용 컨테이너입니다.">
+      <Section id="box-usage" numbered={false} title="사용 기준" description="Box는 HTML 태그와 인라인 스타일을 prop으로 지정하는 범용 컨테이너입니다.">
         <ul className="site-stack">
           <li>예제나 화면의 간단한 배치와 여백에 사용합니다. 콘텐츠의 의미에 맞는 태그는 as로 지정합니다.</li>
           <li>영역 너비에 따라 열 수를 바꾸려면 Grid에 container와 columns를 지정합니다.</li>

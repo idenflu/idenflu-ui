@@ -154,6 +154,21 @@ const [sortModel, setSortModel] = useState<DataGridSort[]>([{ columnId: "name", 
   maxHeight={480}
 />`} />
     </Section>
+    <Section id="data-grid-usage" numbered={false} title="사용 기준" description="일반 테이블은 읽기 중심의 표에, 데이터그리드는 검색·열 조작·선택·편집이 결합된 목록에 사용합니다.">
+      <h3 className="site-example-title">전체 데이터를 rows로 전달 · 서버 페이지 이동 미지원</h3>
+      <p>검색·필터·정렬·페이지 이동은 모두 rows로 받은 배열을 브라우저에서 처리합니다. 서버에서 나눠 받은 한 페이지만 넘기지 말고 전체 데이터를 넘기세요. 서버의 3페이지 10행만 넘기면 page를 3으로 지정해도 “1–10 / 10개 항목”과 1페이지로 표시됩니다.</p>
+      <p>행이 많으면 <a className="foundation-token-link" href="#/components/data-grid?section=doc-components-data-grid-section-7">가상 스크롤</a>로 화면 근처의 행만 렌더링합니다. 이때도 전체 데이터는 브라우저 메모리에 있어야 합니다.</p>
+      <dl className="detail-list site-grid-guidelines">
+        <div><dt>필터와 정렬</dt><dd>검색과 열별 필터는 AND로 적용합니다. 클릭은 단일 정렬, Shift+클릭은 다중 정렬입니다. 오름차순 → 내림차순 → 해제 순서이며 숫자는 정렬 우선순위입니다. null, undefined, 빈 문자열, NaN은 빈 값으로 보고 정렬 방향과 관계없이 각 조건의 마지막에 표시합니다. 빈 값끼리는 다음 정렬 조건을 따릅니다.</dd></div>
+        <div><dt>행 선택</dt><dd>행의 일반 영역 또는 체크박스로 선택합니다. 편집 버튼·링크·입력 컨트롤과 텍스트 드래그는 선택을 변경하지 않습니다. selectOnRowClick을 false로 설정하면 체크박스로만 선택합니다.</dd></div>
+        <div><dt>키보드</dt><dd>Tab으로 컨트롤을 탐색합니다. 열 경계에서 ←·→는 10px, Shift와 함께 누르면 1px씩 조절하며 Home·End는 최소·최대 너비로 이동합니다. Enter는 원래 너비 설정을 복구합니다.</dd></div>
+        <div><dt>데이터 연결</dt><dd>행은 고유하고 안정적인 ID가 필요합니다. 편집 결과는 onCellEdit에서 rows 상태를 갱신하세요. 서버 저장은 이 콜백에서 별도로 연결합니다.</dd></div>
+        <div><dt>가상 스크롤</dt><dd>virtualized를 켜면 화면 근처 행과 입력·포커스 유지에 필요한 행을 렌더링합니다. 기본은 페이지 이동 없이 전체 검색 결과를 스크롤하며, pagination을 지정하면 페이지 이동과 함께 사용할 수 있습니다.</dd></div>
+        <div><dt>처리 범위</dt><dd>가상화는 세로 방향의 행 렌더링을 줄입니다. 전체 rows의 검색·정렬 계산과 데이터 메모리는 유지합니다. 서버 페이지 이동·열 가상화·행 그룹화·피벗과 스프레드시트식 셀 범위 선택은 포함하지 않습니다.</dd></div>
+        <div><dt>읽기 위주의 표</dt><dd>검색·정렬·선택·편집 없이 값을 읽고 비교하는 표는 <a className="foundation-token-link" href="#/components/table">Table</a>을 사용합니다.</dd></div>
+        <div><dt>화면 구성</dt><dd>조회 조건과 함께 쓰는 목록은 <a className="foundation-token-link" href="#/patterns/project-list">조회와 목록</a>에서, 고른 행을 한 번에 바꾸는 흐름은 <a className="foundation-token-link" href="#/patterns/bulk-actions">일괄 처리</a>에서 확인합니다.</dd></div>
+      </dl>
+    </Section>
     <DataGridPlaygroundDemos />
     <DataGridLinesDemo />
     <DataGridStatusDemos />
@@ -278,16 +293,6 @@ const [selected, setSelected] = useState<string[]>([]);
   pagination={false}
   maxHeight={320}
 />`} />
-    </Section>
-    <Section title="사용 기준" description="일반 테이블은 읽기 중심의 표에, 데이터그리드는 검색·열 조작·선택·편집이 결합된 목록에 사용합니다.">
-      <dl className="detail-list site-grid-guidelines">
-        <div><dt>필터와 정렬</dt><dd>검색과 열별 필터는 AND로 적용합니다. 클릭은 단일 정렬, Shift+클릭은 다중 정렬입니다. 오름차순 → 내림차순 → 해제 순서이며 숫자는 정렬 우선순위입니다. null, undefined, 빈 문자열, NaN은 빈 값으로 보고 정렬 방향과 관계없이 각 조건의 마지막에 표시합니다. 빈 값끼리는 다음 정렬 조건을 따릅니다.</dd></div>
-        <div><dt>행 선택</dt><dd>행의 일반 영역 또는 체크박스로 선택합니다. 편집 버튼·링크·입력 컨트롤과 텍스트 드래그는 선택을 변경하지 않습니다. selectOnRowClick을 false로 설정하면 체크박스로만 선택합니다.</dd></div>
-        <div><dt>키보드</dt><dd>Tab으로 컨트롤을 탐색합니다. 열 경계에서 ←·→는 10px, Shift와 함께 누르면 1px씩 조절하며 Home·End는 최소·최대 너비로 이동합니다. Enter는 원래 너비 설정을 복구합니다.</dd></div>
-        <div><dt>데이터 연결</dt><dd>행은 고유하고 안정적인 ID가 필요합니다. 편집 결과는 onCellEdit에서 rows 상태를 갱신하세요. 서버 저장은 이 콜백에서 별도로 연결합니다.</dd></div>
-        <div><dt>가상 스크롤</dt><dd>virtualized를 켜면 화면 근처 행과 입력·포커스 유지에 필요한 행을 렌더링합니다. 기본은 페이지 이동 없이 전체 검색 결과를 스크롤하며, pagination을 지정하면 페이지 이동과 함께 사용할 수 있습니다.</dd></div>
-        <div><dt>처리 범위</dt><dd>가상화는 세로 방향의 행 렌더링을 줄입니다. 전체 rows의 검색·정렬 계산과 데이터 메모리는 유지합니다. 서버 페이지 이동·열 가상화·행 그룹화·피벗과 스프레드시트식 셀 범위 선택은 포함하지 않습니다.</dd></div>
-      </dl>
     </Section>
     <Section id="data-grid-keyboard" title="키보드" description="행과 셀 사이를 화살표 키로 이동하지 않습니다. Tab으로 컨트롤을 탐색하고 열 제목, 열 경계, 체크박스, 편집 버튼에서 다음 키를 사용합니다.">
       <ReferenceTable label="DataGrid 키보드" rows={[

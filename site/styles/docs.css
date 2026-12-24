@@ -205,6 +205,13 @@
   line-height: var(--line-height-body);
   word-break: keep-all;
 }
+.doc-version-notice {
+  margin-top: var(--space-03);
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  word-break: keep-all;
+}
 .route-view .component-panel,
 .route-view .component-panel:nth-child(even),
 .route-view .component-panel--wide {
@@ -822,20 +829,6 @@
   }
 }
 
-/* Search and application guides share the same public semantic tokens as components. */
-.docs-search {
-  flex-shrink: 0;
-  padding: var(--space-04) var(--space-05) 0;
-}
-.docs-search input {
-  width: 100%;
-}
-.docs-search p {
-  margin-top: var(--space-02);
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
-}
 .docs-toc nav {
   display: grid;
   gap: var(--space-04);

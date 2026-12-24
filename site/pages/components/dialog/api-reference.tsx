@@ -1,3 +1,4 @@
+import { CodeBlock } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { ReferenceTable } from "../field-api-table";
 
@@ -63,6 +64,38 @@ export function KeyboardReference() {
           ["Enter", "method=\"dialog\" 폼", "제출·닫기", "입력란의 Enter나 제출 버튼으로 폼을 제출하면 대화상자를 닫고 onOpenChange에 false를 전달합니다."],
         ]}
       />
+    </Section>
+  );
+}
+
+const sizeCss = `/* 설정 화면의 크기 없는 Dialog 너비 */
+.settingsPage {
+  --dialog-size: 560px;
+}
+
+/* 오른쪽 아래에 두는 비모달 Dialog */
+.help-dialog {
+  inset: auto 24px 24px auto;
+  margin: 0;
+}`;
+
+export function StyleReference() {
+  return (
+    <Section
+      id="dialog-styles"
+      numbered={false}
+      title="스타일"
+      description="Dialog의 className이나 상위 요소에 지정합니다."
+    >
+      <ReferenceTable
+        label="Dialog 스타일"
+        rows={[
+          ["--dialog-size", "CSS 변수", "fit-content", "size를 지정하지 않은 Dialog의 너비입니다. 기본값은 내용 너비입니다. size에 숫자를 지정하면 이 변수를 Dialog에 쓰고, sm·md·lg는 이 변수보다 우선합니다. 숫자 size는 그 안에서 연 다른 Dialog에 전해지지 않습니다."],
+          ["--dialog-shadow", "CSS 변수", "--shadow-dialog", "Dialog 그림자입니다."],
+        ]}
+      />
+      <CodeBlock code={sizeCss} language="css" copy aria-label="Dialog 너비와 위치 CSS 코드" />
+      <p className="site-caption">modal=&#123;false&#125;로 연 Dialog도 화면 가운데에 표시합니다. 다른 위치에 두려면 top이나 bottom을 지정하세요. 이때 세로 가운데 정렬은 적용하지 않습니다.</p>
     </Section>
   );
 }

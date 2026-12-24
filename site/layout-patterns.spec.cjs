@@ -33,7 +33,7 @@ test('floating screen settings update the workspace and persist after reload',as
 
 test('Layout introduces the sidebar workspace and opens the sample in a new tab',async({page})=>{
   await page.goto(overview);
-  await expect(page.getByRole('heading',{level:1,name:'Layout',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{level:1,name:'앱 레이아웃',exact:true})).toBeVisible();
   await expect(page.locator('.layout-pattern-card')).toHaveCount(1);
   const opening=page.waitForEvent('popup');
   await page.getByRole('link',{name:'샘플 화면 열기, 사이드바형 레이아웃 (새 탭)',exact:true}).click();

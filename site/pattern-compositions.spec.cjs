@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const {openDocumentSearch} = require('./document-search.helper.cjs');
 const { auditAxe } = require('../tests/axe.cjs');
 const { compositions } = require('./tests/composition-actions.cjs');
 const { render } = require('./tests/copied-app.cjs');
@@ -75,9 +76,11 @@ test('a card address and the document search lead to one layout', {tag:'@mobile'
   await page.goto(`${overview}?section=${id}`);
   await expect(page.locator('#' + id)).toBeFocused();
   await expect(page.locator('#' + id)).toBeInViewport();
-  if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
-  await page.getByRole('searchbox', {name:'문서 검색', exact:true}).fill(title);
-  await expect(page.locator(`#site-nav a[href="#/patterns/overview?section=${id}"]`)).toBeVisible();
+  const {input, sections} = await openDocumentSearch(page);
+  await input.fill(title);
+  await sections.filter({hasText:title}).first().click();
+  await expect(page).toHaveURL(new RegExp(`section=${id}$`));
+  await expect(page.locator('#' + id)).toBeFocused();
 });
 
 for (const composition of compositions) {

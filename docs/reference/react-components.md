@@ -2,7 +2,7 @@
 
 컴포넌트별 속성·기본값·이벤트·키보드 동작과 실행 예제는 [문서 사이트](https://idenflu.github.io/idenflu-ui/#/overview)의 컴포넌트 문서를 기준으로 합니다. 사이트의 API 표는 `npm run check:api`가 공개 타입 선언과 대조합니다. 이 문서는 컴포넌트별 문서 위치, 여러 컴포넌트에 공통인 API 규칙, `styles.css`의 색·단계 토큰 기본값을 정리합니다.
 
-설치·스타일 불러오기·테마·Provider 설정은 [Installation](https://idenflu.github.io/idenflu-ui/#/installation)을, 공개 CSS 변수와 `classNames`로 스타일을 조정하는 방법은 [프로젝트 적용 가이드](../guides/consumer-guide.md#테마와-스타일-조정)를 확인합니다.
+설치·스타일 불러오기·테마·Provider 설정은 [Installation](https://idenflu.github.io/idenflu-ui/#/installation)을, 공개 CSS 변수와 적용 순서는 [Customization](https://idenflu.github.io/idenflu-ui/#/customization)을, `classNames`와 브랜드 색을 조정하는 방법은 [프로젝트 적용 가이드](../guides/consumer-guide.md#테마와-스타일-조정)를 확인합니다.
 
 ## 목차
 
@@ -24,30 +24,30 @@
 
 | 범주 | 컴포넌트 | 문서 |
 | --- | --- | --- |
-| 글자 | `Heading`, `Text`, `Caption` | [Typography components](https://idenflu.github.io/idenflu-ui/#/components/typography) · [API](https://idenflu.github.io/idenflu-ui/#/components/typography?section=typography-api-title) |
-| 버튼 | `Button`, `ButtonLink` | [Buttons](https://idenflu.github.io/idenflu-ui/#/components/buttons) · [API](https://idenflu.github.io/idenflu-ui/#/components/buttons?section=button-api-title) |
+| 글자 | `Heading`, `Text`, `Caption` | [Heading · Text · Caption](https://idenflu.github.io/idenflu-ui/#/components/typography) · [API](https://idenflu.github.io/idenflu-ui/#/components/typography?section=typography-api-title) |
+| 버튼 | `Button`, `ButtonLink` | [Button](https://idenflu.github.io/idenflu-ui/#/components/buttons) · [API](https://idenflu.github.io/idenflu-ui/#/components/buttons?section=button-api-title) |
 | 버튼 | `IconButton` | [IconButton](https://idenflu.github.io/idenflu-ui/#/components/icon-button) · [API](https://idenflu.github.io/idenflu-ui/#/components/icon-button?section=icon-button-api-title) |
-| 버튼 | `ButtonGroup` | [Button Group](https://idenflu.github.io/idenflu-ui/#/components/button-group) · [API](https://idenflu.github.io/idenflu-ui/#/components/button-group?section=button-group-api-title) |
-| 입력 | `TextField`, `TextArea` | [Text fields](https://idenflu.github.io/idenflu-ui/#/components/text-fields) · [API](https://idenflu.github.io/idenflu-ui/#/components/text-fields?section=text-fields-api-title) |
-| 입력 | `NumberField` | [Number fields](https://idenflu.github.io/idenflu-ui/#/components/number-fields) · [API](https://idenflu.github.io/idenflu-ui/#/components/number-fields?section=number-props-title) |
-| 입력 | `DatePicker`, `DateRangePicker` | [Date picker](https://idenflu.github.io/idenflu-ui/#/components/date-picker) · [API](https://idenflu.github.io/idenflu-ui/#/components/date-picker?section=date-props-title) |
-| 입력 | `TimePicker` | [Time picker](https://idenflu.github.io/idenflu-ui/#/components/time-picker) |
-| 입력 | `DateTimePicker`, `DateTimeRangePicker` | [Datetime picker](https://idenflu.github.io/idenflu-ui/#/components/datetime-picker) · [API](https://idenflu.github.io/idenflu-ui/#/components/datetime-picker?section=datetime-props-title) |
-| 입력 | `Slider` | [Slider & slide](https://idenflu.github.io/idenflu-ui/#/components/slider) · [API](https://idenflu.github.io/idenflu-ui/#/components/slider?section=slider-api-title) |
-| 입력 | `FileUpload` | [File upload](https://idenflu.github.io/idenflu-ui/#/components/file-upload) · [API](https://idenflu.github.io/idenflu-ui/#/components/file-upload?section=file-upload-api-title) |
-| 선택 | `FilterBar` | [Filter bar](https://idenflu.github.io/idenflu-ui/#/components/filter-bar) · [API](https://idenflu.github.io/idenflu-ui/#/components/filter-bar?section=filter-bar-api-title) |
+| 버튼 | `ButtonGroup` | [ButtonGroup](https://idenflu.github.io/idenflu-ui/#/components/button-group) · [API](https://idenflu.github.io/idenflu-ui/#/components/button-group?section=button-group-api-title) |
+| 입력 | `TextField`, `TextArea` | [TextField · TextArea](https://idenflu.github.io/idenflu-ui/#/components/text-fields) · [API](https://idenflu.github.io/idenflu-ui/#/components/text-fields?section=text-fields-api-title) |
+| 입력 | `NumberField` | [NumberField](https://idenflu.github.io/idenflu-ui/#/components/number-fields) · [API](https://idenflu.github.io/idenflu-ui/#/components/number-fields?section=number-props-title) |
+| 입력 | `DatePicker`, `DateRangePicker` | [DatePicker](https://idenflu.github.io/idenflu-ui/#/components/date-picker) · [API](https://idenflu.github.io/idenflu-ui/#/components/date-picker?section=date-props-title) |
+| 입력 | `TimePicker` | [TimePicker](https://idenflu.github.io/idenflu-ui/#/components/time-picker) |
+| 입력 | `DateTimePicker`, `DateTimeRangePicker` | [DateTimePicker](https://idenflu.github.io/idenflu-ui/#/components/datetime-picker) · [API](https://idenflu.github.io/idenflu-ui/#/components/datetime-picker?section=datetime-props-title) |
+| 입력 | `Slider` | [Slider · Slides](https://idenflu.github.io/idenflu-ui/#/components/slider) · [API](https://idenflu.github.io/idenflu-ui/#/components/slider?section=slider-api-title) |
+| 입력 | `FileUpload` | [FileUpload](https://idenflu.github.io/idenflu-ui/#/components/file-upload) · [API](https://idenflu.github.io/idenflu-ui/#/components/file-upload?section=file-upload-api-title) |
+| 선택 | `FilterBar` | [FilterBar](https://idenflu.github.io/idenflu-ui/#/components/filter-bar) · [API](https://idenflu.github.io/idenflu-ui/#/components/filter-bar?section=filter-bar-api-title) |
 | 선택 | `Select`, `SearchSelect`, `MultiSelect` | [Select](https://idenflu.github.io/idenflu-ui/#/components/select) · [API](https://idenflu.github.io/idenflu-ui/#/components/select?section=select-props-title) |
-| 선택 | `TreeSelect` | [Tree select](https://idenflu.github.io/idenflu-ui/#/components/tree-select) · [API](https://idenflu.github.io/idenflu-ui/#/components/tree-select?section=tree-select-api-title) |
-| 선택 | `Checkbox`, `Radio`, `Switch`, `CheckboxGroup`, `RadioGroup` | [Selection controls](https://idenflu.github.io/idenflu-ui/#/components/selection) · [API](https://idenflu.github.io/idenflu-ui/#/components/selection?section=selection-api-title) · [묶음 API](https://idenflu.github.io/idenflu-ui/#/components/selection?section=selection-group-api-title) |
+| 선택 | `TreeSelect` | [TreeSelect](https://idenflu.github.io/idenflu-ui/#/components/tree-select) · [API](https://idenflu.github.io/idenflu-ui/#/components/tree-select?section=tree-select-api-title) |
+| 선택 | `Checkbox`, `Radio`, `Switch`, `CheckboxGroup`, `RadioGroup` | [Checkbox · Radio · Switch](https://idenflu.github.io/idenflu-ui/#/components/selection) · [API](https://idenflu.github.io/idenflu-ui/#/components/selection?section=selection-api-title) · [묶음 API](https://idenflu.github.io/idenflu-ui/#/components/selection?section=selection-group-api-title) |
 | 선택 | `Segmented` | [Segmented](https://idenflu.github.io/idenflu-ui/#/components/segmented) · [API](https://idenflu.github.io/idenflu-ui/#/components/segmented?section=segmented-api-title) |
-| 선택 | `Chip` | [Chips](https://idenflu.github.io/idenflu-ui/#/components/chips) · [API](https://idenflu.github.io/idenflu-ui/#/components/chips?section=chips-api-title) |
+| 선택 | `Chip` | [Chip](https://idenflu.github.io/idenflu-ui/#/components/chips) · [API](https://idenflu.github.io/idenflu-ui/#/components/chips?section=chips-api-title) |
 | 탐색과 정보 | `CommandPalette` | [CommandPalette](https://idenflu.github.io/idenflu-ui/#/components/command-palette) · [API](https://idenflu.github.io/idenflu-ui/#/components/command-palette?section=command-palette-api-title) |
 | 탐색과 정보 | `Tabs` | [Tabs](https://idenflu.github.io/idenflu-ui/#/components/tabs) · [API](https://idenflu.github.io/idenflu-ui/#/components/tabs?section=tabs-api-title) |
 | 탐색과 정보 | `Tree` | [Tree](https://idenflu.github.io/idenflu-ui/#/components/tree) · [API](https://idenflu.github.io/idenflu-ui/#/components/tree?section=tree-api-title) |
 | 탐색과 정보 | `Accordion`, `AccordionItem` | [Accordion](https://idenflu.github.io/idenflu-ui/#/components/accordion) · [API](https://idenflu.github.io/idenflu-ui/#/components/accordion?section=accordion-api-title) |
 | 탐색과 정보 | `List`, `ListItem`, `SelectableList`, `SelectableListItem` | [List](https://idenflu.github.io/idenflu-ui/#/components/list) · [API](https://idenflu.github.io/idenflu-ui/#/components/list?section=list-api-title) |
-| 탐색과 정보 | `Table`과 하위 요소, `TableContainer`, `Pagination` | [Table & pagination](https://idenflu.github.io/idenflu-ui/#/components/table) · [API](https://idenflu.github.io/idenflu-ui/#/components/table?section=table-api-title) |
-| 탐색과 정보 | `DataGrid`, `DataGridCellEditor`, CSV·Excel 내보내기 함수 | [Data grid](https://idenflu.github.io/idenflu-ui/#/components/data-grid) · [API](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-props-title) |
+| 탐색과 정보 | `Table`과 하위 요소, `TableContainer`, `Pagination` | [Table · Pagination](https://idenflu.github.io/idenflu-ui/#/components/table) · [API](https://idenflu.github.io/idenflu-ui/#/components/table?section=table-api-title) |
+| 탐색과 정보 | `DataGrid`, `DataGridCellEditor`, CSV·Excel 내보내기 함수 | [DataGrid](https://idenflu.github.io/idenflu-ui/#/components/data-grid) · [API](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-props-title) |
 | 탐색과 정보 | `Stepper` | [Stepper](https://idenflu.github.io/idenflu-ui/#/components/stepper) · [API](https://idenflu.github.io/idenflu-ui/#/components/stepper?section=stepper-api-title) |
 | 탐색과 정보 | `Card`와 하위 요소 | [Card](https://idenflu.github.io/idenflu-ui/#/components/card) · [API](https://idenflu.github.io/idenflu-ui/#/components/card?section=card-api-title) |
 | 탐색과 정보 | `Avatar` | [Avatar](https://idenflu.github.io/idenflu-ui/#/components/avatar) · [API](https://idenflu.github.io/idenflu-ui/#/components/avatar?section=avatar-api-title) |
@@ -67,11 +67,11 @@
 | 피드백과 오버레이 | `Toast`, `ToastProvider`, `useToast` | [Toast](https://idenflu.github.io/idenflu-ui/#/components/toast) · [API](https://idenflu.github.io/idenflu-ui/#/components/toast?section=toast-api-title) |
 | 피드백과 오버레이 | `Tooltip` | [Tooltip](https://idenflu.github.io/idenflu-ui/#/components/tooltip) · [API](https://idenflu.github.io/idenflu-ui/#/components/tooltip?section=tooltip-api-title) |
 | 피드백과 오버레이 | `Popover` | [Popover](https://idenflu.github.io/idenflu-ui/#/components/popover) · [API](https://idenflu.github.io/idenflu-ui/#/components/popover?section=popover-api-title) |
-| 피드백과 오버레이 | `DropdownMenu`, `DropdownMenuItem`, `DropdownMenuLink`, `DropdownMenuDivider` | [Dropdown menu](https://idenflu.github.io/idenflu-ui/#/components/dropdown-menu) · [API](https://idenflu.github.io/idenflu-ui/#/components/dropdown-menu?section=dropdown-menu-api-title) |
-| 피드백과 오버레이 | `Slides`, `SlideTitle`, `SlideDescription` | [Slider & slide](https://idenflu.github.io/idenflu-ui/#/components/slider) · [API](https://idenflu.github.io/idenflu-ui/#/components/slider?section=slider-api-title) |
+| 피드백과 오버레이 | `DropdownMenu`, `DropdownMenuItem`, `DropdownMenuLink`, `DropdownMenuDivider` | [DropdownMenu](https://idenflu.github.io/idenflu-ui/#/components/dropdown-menu) · [API](https://idenflu.github.io/idenflu-ui/#/components/dropdown-menu?section=dropdown-menu-api-title) |
+| 피드백과 오버레이 | `Slides`, `SlideTitle`, `SlideDescription` | [Slider · Slides](https://idenflu.github.io/idenflu-ui/#/components/slider) · [API](https://idenflu.github.io/idenflu-ui/#/components/slider?section=slider-api-title) |
 | 데이터 상태 | `DataState`, `useDataState` | [데이터 상태](https://idenflu.github.io/idenflu-ui/#/patterns/data-states) · [API](https://idenflu.github.io/idenflu-ui/#/patterns/data-states?section=data-state-api-title) |
 | 데이터 상태 | `EmptyState` | [EmptyState](https://idenflu.github.io/idenflu-ui/#/components/empty-state) · [API](https://idenflu.github.io/idenflu-ui/#/components/empty-state?section=empty-state-api-title) |
-| 설정 | `LocaleProvider` | [Date picker](https://idenflu.github.io/idenflu-ui/#/components/date-picker) · [API](https://idenflu.github.io/idenflu-ui/#/components/date-picker?section=date-locale-api-title) |
+| 설정 | `LocaleProvider` | [DatePicker](https://idenflu.github.io/idenflu-ui/#/components/date-picker) · [API](https://idenflu.github.io/idenflu-ui/#/components/date-picker?section=date-locale-api-title) |
 
 ### 개발 중인 컴포넌트
 
@@ -112,7 +112,7 @@
 
 `Box`와 `Grid`의 숫자 간격은 `--space-unit`과 관계없이 고정됩니다. 여백 배율을 따라야 하는 간격은 `gap="var(--space-06)"`처럼 여백 토큰을 문자열로 지정합니다. `Grid`의 기본 간격은 `var(--space-06)`이며 기본 여백에서 24px입니다.
 
-`<Grid container>`는 기본 12열이며 `<Grid size="full">`은 전체 행을 사용합니다. `columns`와 자식의 `size`는 같은 컨테이너의 콘텐츠 너비를 기준으로 합니다. [분기점 조정](../guides/consumer-guide.md#grid-분기점) · [이전 코드 전환](../migrations/grid.md)
+`<Grid container>`는 기본 12열이며 `<Grid size="full">`은 전체 행을 사용합니다. `columns`와 자식의 `size`는 같은 컨테이너의 콘텐츠 너비를 기준으로 합니다. [분기점 조정](https://idenflu.github.io/idenflu-ui/#/customization?section=customization-grid-title) · [이전 코드 전환](../migrations/grid.md)
 
 ### 열림 상태
 
@@ -293,7 +293,7 @@
 | `BarChart`, `LineChart`, `ProportionBar` / `Sparkline` / `ChartMarker` | 차트를 감싼 `div` / `span` / `svg` |
 | `Alert`, `Badge`, `BadgeAnchor`, `Avatar`, `Icon`, `Skeleton`, `Tabs`, `Segmented`, `Toast`, `CodeBlock`, `EmptyState`, `CircleProgress`, `SegmentedProgress`, `SelectableList`과 각 하위 요소 | 렌더링한 바깥 요소 |
 
-대상을 감싼 `Badge`의 ref는 대상과 표시를 감싼 `span`을 가리킵니다. 동작 속성이 없는 `Chip`은 `span`이므로 버튼 ref가 필요하면 `type="button"`을 명시합니다. 기존 텍스트 배지와 `BadgeAnchor` 사용자는 [Badge·Chip 전환 안내](https://idenflu.github.io/idenflu-ui/#/migration?section=badge-compat-title)를 참고하세요.
+대상을 감싼 `Badge`의 ref는 대상과 표시를 감싼 `span`을 가리킵니다. 동작 속성이 없는 `Chip`은 `span`이므로 버튼 ref가 필요하면 `type="button"`을 명시합니다. 기존 텍스트 배지와 `BadgeAnchor` 사용자는 [Badge 알림 예제](https://idenflu.github.io/idenflu-ui/#/components/badge?section=badge-anchor-title)와 [Chip 상태 예제](https://idenflu.github.io/idenflu-ui/#/components/chips?section=chip-status-title)를 참고하세요.
 
 `LocaleProvider`와 `ToastProvider`는 DOM 요소를 렌더링하지 않으므로 ref를 받지 않습니다. `ref.current?.focus()`로 폼의 첫 오류 항목에 포커스를 옮길 수 있습니다.
 
@@ -332,7 +332,7 @@
 | `--focus` | `#1062D3` | `#7FABEE` | 키보드 포커스 |
 <!-- generated:style-colors:end -->
 
-`--border`는 카드·패널의 구조 경계, `--border-subtle`은 약한 경계입니다. 슬라이더 트랙과 달력의 오늘 표시는 더 선명한 `--control-border`를 사용하며 구조선과 독립적으로 조정합니다. 입력창과 secondary 외곽선 버튼의 테두리는 바깥 배경과 3:1 이상 대비되도록 따로 정합니다. 라이트의 흰 화면·기본 카드·팝업은 Neutral 450(`#939393`), 채움 카드나 DataGrid 필터 행처럼 `--surface` 위에 놓인 필드는 Neutral 500(`#888888`), 다크는 Neutral 550(`#797979`)이고 호버는 라이트 Neutral 600, 다크 Neutral 400입니다. secondary 외곽선 버튼은 호버해도 기본 테두리를 유지합니다. 앱은 입력창을 `--field-border`·`--field-border-hover`로, 버튼을 `--button-border`로 각각 바꾸며 포커스·오류 표시는 유지합니다([필드 변수](../guides/consumer-guide.md#필드-변수), [Button 변수](../guides/consumer-guide.md#button-변수)). 주요 버튼은 `--primary`로 채웁니다. 반전 영역은 `--surface-inverse` 배경에 `--text-on-color` 글자를 함께 사용합니다. 라이트에서는 캔버스와 기본 카드가 흰색을 공유하고, 다크에서는 배경 명도 차이로 영역을 구분합니다. 다크 `--surface`는 캔버스와 카드의 중간(`#232323`)이어서 카드 안의 회색 영역이 라이트처럼 구분됩니다(캔버스와 1.07:1, 카드와 1.08:1).
+`--border`는 카드·패널의 구조 경계, `--border-subtle`은 약한 경계입니다. 슬라이더 트랙과 달력의 오늘 표시는 더 선명한 `--control-border`를 사용하며 구조선과 독립적으로 조정합니다. 입력창과 secondary 외곽선 버튼의 테두리는 바깥 배경과 3:1 이상 대비되도록 테마와 배경에 따라 따로 정합니다. secondary 외곽선 버튼은 호버해도 기본 테두리를 유지합니다. 앱은 입력창을 `--field-border`·`--field-border-hover`로, 버튼을 `--button-border`로 각각 바꾸며 포커스·오류 표시는 유지합니다(기본값은 [Text fields의 스타일](https://idenflu.github.io/idenflu-ui/#/components/text-fields?section=text-fields-styles-title), [Button의 스타일](https://idenflu.github.io/idenflu-ui/#/components/buttons?section=button-styles-title)). 주요 버튼은 `--primary`로 채웁니다. 반전 영역은 `--surface-inverse` 배경에 `--text-on-color` 글자를 함께 사용합니다. 라이트에서는 캔버스와 기본 카드가 흰색을 공유하고, 다크에서는 배경 명도 차이로 영역을 구분합니다. 다크 `--surface`는 캔버스와 카드의 중간(`#232323`)이어서 카드 안의 회색 영역이 라이트처럼 구분됩니다(캔버스와 1.07:1, 카드와 1.08:1).
 
 키보드 포커스는 `--focus`로 표시합니다. `styles.css`는 라이트에서 Blue 500(`#1062D3`)을, 다크에서는 어두운 입력 배경과 3:1 이상 대비되도록 Blue 300(`#7FABEE`)을 사용합니다. 채움색이 포커스 링과 같을 수 있는 `Button`, 선택된 `Chip`, 달력의 선택일은 링 안쪽에 `--canvas` 색의 1px 선을 두어 링과 채움을 구분합니다. 오류 상태의 입력은 포커스 중에도 `--border-danger`로 표시합니다.
 

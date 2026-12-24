@@ -15,7 +15,7 @@ function ReferenceTable({label, contracts, rows}: {label:string; contracts:APICo
 export function DateTimeAPIReference() {
   return <Section id="datetime-props" title="속성 · DateTimePicker / DateTimeRangePicker" description="DateTimeValue는 시간대 없는 YYYY-MM-DDTHH:mm[:ss] 문자열 또는 null입니다. DateTimeRangeValue는 readonly [DateTimeValue, DateTimeValue]입니다.">
     <p className="site-caption">{publicAPINote}</p>
-    <ReferenceTable label="Datetime picker 공통 속성" contracts={['DateTimePicker','DateTimeRangePicker']} rows={[
+    <ReferenceTable label="DateTimePicker 공통 속성" contracts={['DateTimePicker','DateTimeRangePicker']} rows={[
       ['label','필수','입력 이름입니다. 문자열이나 React 노드를 전달하며 입력과 범위 그룹의 접근 가능한 이름으로 사용합니다. 선택 패널의 이름은 LocaleProvider 문구를 따릅니다.'],
       ['value / defaultValue','null / [null, null]','단일 값 또는 시작·종료 배열입니다. showSeconds를 켜면 초가 00이어도 초를 포함합니다. value는 부모가 제어하고 defaultValue는 최초 비제어 값입니다. 외부에서 null 또는 [null, null]을 전달하면 입력값도 비웁니다. 종료 일시가 시작보다 빠르면 순서를 바꾸지 않고 오류로 안내합니다.'],
       ['onValueChange','undefined','직접 입력의 Enter·포커스 이탈 또는 팝업 확인에서 검증을 통과한 값만 전달합니다. 범위는 두 값을 함께 전달합니다. 팝업에서 선택 중인 값과 취소한 값은 전달하지 않습니다. 연도·월 탐색도 값을 바꾸지 않습니다. 취소·Escape·바깥 클릭은 패널에서 선택 중인 변경을 버리고 확정값을 유지합니다.'],

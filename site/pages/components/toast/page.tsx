@@ -205,7 +205,6 @@ export function ToastDemos() {
         )}
         <ExampleSource id="doc-components-toast-section-2" code={usage} />
       </Section>
-      <ToastManagerDemo />
       <Section
         id="toast-usage-guide"
         numbered={false}
@@ -215,11 +214,12 @@ export function ToastDemos() {
         <ul>
           <li>여러 알림을 순서대로 표시하거나 자동으로 닫으려면 앱 최상위에 ToastProvider를 두고 useToast로 표시합니다.</li>
           <li>모달 Dialog나 Drawer 안에서 표시한 알림은 ToastProvider로 관리합니다. 모달이 열려 있어도 패널 위에 보이고 누를 수 있습니다. Toast를 직접 렌더링하거나 이 패키지가 아닌 모달을 쓴다면 알림이나 ToastProvider를 그 모달 안에 둡니다.</li>
-          <li>입력 오류처럼 원인이 있는 위치에서 확인해야 하는 안내는 필드의 error나 화면 안의 Alert로 표시합니다.</li>
+          <li>입력 오류처럼 원인이 있는 위치에서 확인해야 하는 안내는 필드의 error나 화면 안의 <a className="foundation-token-link" href="#/components/alert">Alert</a>로 표시합니다.</li>
           <li>계속하기 전에 결정이 필요하다면 Toast 대신 Dialog로 확인합니다.</li>
           <li>오류처럼 조치가 필요한 알림은 사용자가 닫을 때까지 유지하고, 다시 시도나 실행 취소 동작을 함께 제공합니다.</li>
         </ul>
       </Section>
+      <ToastManagerDemo />
       <APIReference />
       <KeyboardReference />
     </>

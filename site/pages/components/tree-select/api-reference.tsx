@@ -1,6 +1,7 @@
 import { Section } from "../../../components/Section";
 import { publicAPINote } from "../../../public-api";
 import { focusProps, labelPositionProps, ReferenceTable } from "../field-api-table";
+import { fieldStyleRows } from "../field-styles";
 
 export function TreeSelectAPIReference() {
   return (
@@ -109,12 +110,12 @@ export function TreeSelectAPIReference() {
         id="tree-select-styles"
         numbered={false}
         title="스타일"
-        description="트리거와 팝업은 Select와 같은 필드 토큰을, 팝업 안 트리는 Tree 스타일을 사용합니다."
+        description="트리거와 팝업은 Select와 같은 필드 토큰을, 팝업 안 트리는 Tree 스타일을 사용합니다. 필드 토큰은 className이나 classNames.trigger에 지정합니다."
       >
         <ReferenceTable
           label="TreeSelect 스타일"
           rows={[
-            ["--field-bg / --field-fill-bg / --field-border", "필드 공개 토큰", "Select와 같음", "트리거의 배경·fill 배경·테두리입니다. className이나 classNames.trigger에 지정합니다."],
+            ...fieldStyleRows,
             ["classNames.popup", "앱 클래스", "undefined", "팝업 너비나 토큰을 지정합니다. 팝업은 트리거보다 좁아지지 않고 최대 400px까지 넓어지며, 화면 폭을 넘으면 항목 이름을 어절 단위로 줄바꿈합니다."],
             ["--control-base-height", "공유 크기 토큰", "36px", "md 높이입니다. 트리거와 트리 항목이 함께 바뀝니다."],
           ]}

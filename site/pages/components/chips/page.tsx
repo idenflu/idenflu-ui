@@ -17,7 +17,7 @@ import { Section } from "../../../components/Section";
 import { ExampleSource } from "../../../components/ExampleSource";
 import completeExamples from "../../../dist/complete-examples.json";
 import { StatusChip } from "../../../status-definitions";
-import { APIReference, KeyboardReference } from "./api-reference";
+import { APIReference, KeyboardReference, StyleReference } from "./api-reference";
 import { ChipPlaygroundDemos } from "./playground-demo";
 
 const sizes = ["sm", "md", "lg"] as const;
@@ -622,15 +622,7 @@ export function ChipsPage() {
       <ChipStatusDemo />
       <CodeBlock code={chipCode.status} language="tsx" copy aria-label={`${chipBasicSection.title} 코드`} />
     </Section>
-    <ChipPlaygroundDemos />
-    {chipDetailSections.map(({ key, id, title, description, Demo }) => (
-      <Section key={key} id={id} title={title} description={description}>
-        <Demo />
-        <CodeBlock code={chipCode[key]} language="tsx" copy aria-label={`${title} 코드`} />
-      </Section>
-    ))}
-    <ExampleSource id="doc-components-chips-section-9" code={completeExamples["components/chips"]} />
-    <Section id="chips-usage" title="사용 기준" description="Chip은 상태·분류 문구를 표시하거나, 누르면 바로 적용되는 선택·필터·입력값 삭제에 사용합니다.">
+    <Section id="chips-usage" numbered={false} title="사용 기준" description="Chip은 상태·분류 문구를 표시하거나, 누르면 바로 적용되는 선택·필터·입력값 삭제에 사용합니다.">
       <ul className="site-stack">
         <li>표시만 하는 상태나 분류는 동작 속성 없이 사용합니다. span으로 렌더링되어 포커스를 받지 않고 클릭을 암시하지 않습니다.</li>
         <li>onClick, onClickCapture, aria-pressed, type 중 하나를 지정하면 버튼이 되고, onClose나 closable을 지정하면 삭제 버튼만 포커스를 받습니다. variant는 외형만 바꾸며 동작을 정하지 않습니다.</li>
@@ -642,8 +634,17 @@ export function ChipsPage() {
         <li>삭제 가능한 칩은 X 버튼만 포커스를 받습니다. closeLabel에 항목과 동작을 함께 적고, 제거한 뒤 이어서 입력할 곳으로 포커스를 옮깁니다.</li>
       </ul>
     </Section>
+    <ChipPlaygroundDemos />
+    {chipDetailSections.map(({ key, id, title, description, Demo }) => (
+      <Section key={key} id={id} title={title} description={description}>
+        <Demo />
+        <CodeBlock code={chipCode[key]} language="tsx" copy aria-label={`${title} 코드`} />
+      </Section>
+    ))}
+    <ExampleSource id="doc-components-chips-section-9" code={completeExamples["components/chips"]} />
     <APIReference />
     <KeyboardReference />
+    <StyleReference />
   </>;
 }
 

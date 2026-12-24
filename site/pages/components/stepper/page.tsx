@@ -58,6 +58,20 @@ export function StepperDemos() {
         <ExampleSource id="doc-components-stepper-section-3" code={usage} />
       </Section>
       <Section
+        id="stepper-usage"
+        numbered={false}
+        title="사용 기준"
+        description="Stepper는 정해진 순서로 진행하는 과정에서 현재 단계와 완료한 단계를 표시합니다."
+      >
+        <ul className="site-stack">
+          <li>단계 항목은 누를 수 없는 표시용 목록입니다. 이전·다음 버튼과 현재 단계는 호출부에서 관리합니다.</li>
+          <li>놓인 영역이 좁아 단계 이름의 단어가 한 줄에 들어가지 않거나 화면이 600px 이하이면 단계를 세로로 배치합니다. 옆 패널이나 Dialog에 넣을 때 따로 설정하지 않습니다.</li>
+          <li>단계 이름 없이 진행 정도만 보여 주면 SegmentedProgress를 사용합니다.</li>
+          <li>순서 없이 같은 수준의 내용을 오가며 보여 줄 때는 Tabs를 사용합니다.</li>
+          <li>단계 목록에는 aria-label로 과정의 이름을 지정합니다. 현재 항목에는 aria-current="step"이 적용되고, 완료한 단계는 이름 뒤에 화면에 보이지 않는 ‘완료’를 붙여 보조 기술에 알립니다. 문구는 LocaleProvider의 stepper.completed로 바꿉니다.</li>
+        </ul>
+      </Section>
+      <Section
         title="아이콘이 있는 단계"
         description="단계 이름과 함께 아이콘을 표시합니다."
       >
@@ -80,19 +94,6 @@ export function StepperDemos() {
           currentStep={1}
         />
         <CodeBlock code={iconCode} language="tsx" copy aria-label="아이콘이 있는 단계 코드" />
-      </Section>
-      <Section
-        id="stepper-usage"
-        title="사용 기준"
-        description="Stepper는 정해진 순서로 진행하는 과정에서 현재 단계와 완료한 단계를 표시합니다."
-      >
-        <ul className="site-stack">
-          <li>단계 항목은 누를 수 없는 표시용 목록입니다. 이전·다음 버튼과 현재 단계는 호출부에서 관리합니다.</li>
-          <li>놓인 영역이 좁아 단계 이름의 단어가 한 줄에 들어가지 않거나 화면이 600px 이하이면 단계를 세로로 배치합니다. 옆 패널이나 Dialog에 넣을 때 따로 설정하지 않습니다.</li>
-          <li>단계 이름 없이 진행 정도만 보여 주면 SegmentedProgress를 사용합니다.</li>
-          <li>순서 없이 같은 수준의 내용을 오가며 보여 줄 때는 Tabs를 사용합니다.</li>
-          <li>단계 목록에는 aria-label로 과정의 이름을 지정합니다. 현재 항목에는 aria-current="step"이 적용되고, 완료한 단계는 이름 뒤에 화면에 보이지 않는 ‘완료’를 붙여 보조 기술에 알립니다. 문구는 LocaleProvider의 stepper.completed로 바꿉니다.</li>
-        </ul>
       </Section>
       <APIReference />
     </>

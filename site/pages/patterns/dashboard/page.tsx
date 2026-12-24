@@ -30,10 +30,11 @@ export function DashboardPattern() {
         </ul>
         <h3>관련 패턴</h3>
         <ul>
-          <li><a href={documentHref("patterns/layout")}>Layout</a> · 사이드바와 업무 홈을 포함한 전체 화면 샘플입니다. 대시보드를 업무 홈에 넣을 때 화면 구조를 참고합니다.</li>
+          <li><a href={documentHref("patterns/layout")}>앱 레이아웃</a> · 사이드바와 업무 홈을 포함한 전체 화면 샘플입니다. 대시보드를 업무 홈에 넣을 때 화면 구조를 참고합니다.</li>
           <li><a href={documentHref("patterns/data-states")}>데이터 상태</a> · 목록의 로딩, 실패와 재시도, 데이터 없음과 검색 결과 없음을 구분합니다. 이 예제는 같은 기준을 지표 화면에 적용합니다.</li>
-          <li><a href={documentHref("patterns/project-list")}>조회·목록</a> · 조건으로 항목을 찾고 선택하는 화면입니다. 지표에서 세부 항목으로 이동할 때 연결합니다.</li>
+          <li><a href={documentHref("patterns/project-list")}>조회와 목록</a> · 조건으로 항목을 찾고 선택하는 화면입니다. 지표에서 세부 항목으로 이동할 때 연결합니다.</li>
           <li><a href={documentHref("components/grid")}>Grid</a> · 컨테이너 넓이에 따라 열 수를 바꾸는 기준을 설명합니다.</li>
+          <li>컴포넌트: <a href={documentHref("components/skeleton")}>Skeleton</a>, <a href={documentHref("components/table")}>Table</a></li>
         </ul>
       </Section>
     </>

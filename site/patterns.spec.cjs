@@ -1,15 +1,15 @@
 const { test, expect } = require('@playwright/test');
 
-test('Patterns restores the nested Form menu and omits Layout and Page', {tag:'@mobile'}, async ({page,isMobile}) => {
+test('Patterns shows its groups open and omits Layout and Page samples', {tag:'@mobile'}, async ({page,isMobile}) => {
   await page.goto('/index.html#/patterns/form/basic');
   if (isMobile) await page.getByRole('button',{name:'메뉴',exact:true}).click();
   const nav = page.locator('#site-nav');
   const patterns = nav.getByRole('treeitem',{name:'Patterns',exact:true});
   await expect(patterns).toHaveAttribute('aria-expanded','true');
-  const formItem = nav.getByRole('treeitem',{name:'Form',exact:true});
+  const formItem = nav.getByRole('treeitem',{name:'입력·저장',exact:true});
   await expect(formItem).toHaveAttribute('aria-expanded','true');
-  const form = nav.locator('.idsTree-summary').filter({hasText:/^Form$/}).locator('..');
-  await expect(form.locator('a.idsTree-item')).toHaveCount(8);
+  const form = nav.locator('.idsTree-summary').filter({hasText:/^입력·저장$/}).locator('..');
+  await expect(form.locator('a.idsTree-item')).toHaveCount(10);
   await expect(nav.locator('a[href*="patterns/layout/"]')).toHaveCount(0);
   await expect(nav.locator('a[href*="patterns/page/"]')).toHaveCount(0);
   await form.getByRole('treeitem',{name:'비밀번호 변경',exact:true}).click();
@@ -321,12 +321,21 @@ test('DataState search follows a controlled query from the page state', async ({
   await expect(page.getByRole('table',{name:'DataState 속성'}).getByRole('rowheader',{name:'onQueryChange',exact:true})).toHaveCount(1);
 });
 
-test('empty patterns offer working search reset and project registration navigation', async ({page}) => {
-  await page.goto('/index.html#/patterns/empty-state');
-  await expect(page.getByRole('heading',{name:'검색 결과가 없습니다',exact:true})).toBeVisible();
-  await page.getByRole('button',{name:'검색 초기화',exact:true}).click();
-  await expect(page.getByRole('searchbox',{name:'프로젝트 검색',exact:true})).toHaveValue('');
-  await expect(page.locator('.idsList-root .idsList-item')).toHaveCount(3);
-  await page.getByRole('link',{name:'프로젝트 만들기',exact:true}).click();
+test('the former empty state pattern opens the matching EmptyState examples', async ({page}) => {
+  for (const [old, section] of [
+    ['', 'empty-state-situations-title'],
+    ['?section=doc-patterns-empty-state-section-1', 'empty-state-situations-title'],
+    ['?section=doc-patterns-empty-state-section-2', 'empty-state-announce-title'],
+    ['?section=empty-state-pattern-permission-title', 'empty-state-situations-title'],
+  ]) {
+    await page.goto('/index.html#/patterns/empty-state' + old);
+    await expect(page).toHaveURL('/index.html#/components/empty-state?section=' + section);
+    await expect(page.locator('#' + section)).toBeFocused();
+  }
+  const situations = page.locator('#empty-state-situations');
+  for (const name of ['등록된 프로젝트가 없습니다', '조건에 맞는 프로젝트가 없습니다', '프로젝트를 볼 권한이 없습니다']) {
+    await expect(situations.getByRole('heading',{name, exact:true})).toBeVisible();
+  }
+  await situations.getByRole('link',{name:'프로젝트 등록',exact:true}).click();
   await expect(page).toHaveURL(/patterns\/form\/project$/);
 });

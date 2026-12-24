@@ -3,7 +3,6 @@ import { Chip, CodeBlock, Icon, IconButton, Tabs } from "@idenflu/idf-ui-react";
 import { coverDocument } from "../../../components/cover-document";
 import completeExamples from "../../../dist/complete-examples.json";
 import { documentHref } from "../../../document-routes";
-import { UnpublishedNotice } from "../../../published-version-notice";
 import { CompositionScreen } from "./composition-screen";
 import { compositionKeys, compositions, usedComponents, type Composition, type CompositionKey } from "./compositions";
 
@@ -32,7 +31,6 @@ function CompositionSource({ composition }: { composition: Composition }) {
       <p className="composition-note">
         데이터와 상태, 이벤트가 모두 들어 있습니다. 앱에 붙여 넣고 내보낸 컴포넌트를 렌더링하세요.
       </p>
-      <UnpublishedNotice code={code} />
       <CodeBlock code={code} language="tsx" copy aria-label={`${composition.title} React 코드`} />
     </div>
   );

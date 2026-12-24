@@ -2,7 +2,7 @@
 
 Idenflu UI가 제공할 차트의 범위와 기본 스타일, 그렇게 정한 이유를 정리합니다. 유형은 [#146](https://github.com/idenflu/idenflu-ui/issues/146)과 [#147의 시안](https://github.com/idenflu/idenflu-ui/issues/147)을 비교해 골랐고, 구현 범위는 [#196](https://github.com/idenflu/idenflu-ui/issues/196)에서 관리합니다.
 
-**차트는 개발 중입니다.** `@idenflu/idf-ui-react`에서 가져와 쓸 수 있지만 속성 이름과 기본 스타일이 바뀔 수 있습니다. 속성, 실행 예제와 복사 코드는 [Charts 문서](https://idenflu.github.io/idenflu-ui/#/components/charts), 공개 CSS 변수는 [소비자 가이드](../guides/consumer-guide.md#차트-색상과-모양)에 있습니다.
+**차트는 개발 중입니다.** `@idenflu/idf-ui-react`에서 가져와 쓸 수 있지만 속성 이름과 기본 스타일이 바뀔 수 있습니다. 속성, 실행 예제와 복사 코드는 [Charts 문서](https://idenflu.github.io/idenflu-ui/#/components/charts), 공개 CSS 변수는 [앱에서 색과 모양 바꾸기](https://idenflu.github.io/idenflu-ui/#/components/charts?section=charts-style-title)에 있습니다.
 
 ## 결정 요약
 
@@ -67,7 +67,7 @@ Idenflu UI가 제공할 차트의 범위와 기본 스타일, 그렇게 정한 �
 
 막대는 `--control-radius`를 따르지 않고 `--chart-bar-radius`로 따로 바꿉니다. 막대의 길이는 끝의 위치로 읽는데, 카드나 버튼에 맞춘 모서리는 막대의 두께에 비해 큽니다. 12px을 적용하면 360px 화면에서 24px 두께의 막대는 끝이 반원이 되고, 높이 10px인 `ProportionBar`의 짧은 구간은 타원처럼 보입니다. 4px에서는 막대의 모양이 유지됩니다.
 
-툴팁은 값을 담는 상자이므로 다른 팝업과 같이 `--control-radius`를 따릅니다. 공통 모서리가 4px 이하인 앱은 [두 값을 연결](../guides/consumer-guide.md#차트-색상과-모양)해 함께 바꿀 수 있습니다.
+툴팁은 값을 담는 상자이므로 다른 팝업과 같이 `--control-radius`를 따릅니다. 공통 모서리가 4px 이하인 앱은 [두 값을 연결](https://idenflu.github.io/idenflu-ui/#/components/charts?section=charts-style-title)해 함께 바꿀 수 있습니다.
 
 ### 추이선의 채움
 

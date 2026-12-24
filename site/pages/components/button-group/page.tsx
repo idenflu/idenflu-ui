@@ -64,6 +64,30 @@ export const ButtonGroupDemos = () => {
         />
       </Section>
       <Section
+        id="button-group-usage-guide"
+        numbered={false}
+        title="사용 기준"
+        description="같은 대상에 대한 관련 동작 버튼을 한 줄로 묶을 때 ButtonGroup을 사용합니다."
+      >
+        <ul>
+          <li>
+            각 버튼은 서로 다른 동작을 실행합니다. 하나의 값을 고르는 선택
+            그룹은 Segmented를 사용합니다.
+          </li>
+          <li>
+            동작이 많거나 자주 쓰지 않는 동작은 DropdownMenu로 옮깁니다.
+          </li>
+          <li>
+            한 줄에 들어가지 않으면 버튼 단위로 다음 줄에 배치하고, 버튼 하나가
+            그룹보다 길 때만 단어 사이에서 줄을 바꿉니다.
+          </li>
+          <li>
+            그룹의 용도는 aria-label이나 aria-labelledby로 지정합니다. 아이콘만
+            있는 동작에는 IconButton을 사용하고 label로 이름을 지정합니다.
+          </li>
+        </ul>
+      </Section>
+      <Section
         title="크기"
         description="ButtonGroup의 size로 버튼 높이, 좌우 여백, 아이콘 크기를 함께 조정합니다. 그룹에 지정한 크기가 개별 버튼의 size보다 우선합니다."
       >
@@ -203,30 +227,6 @@ export const ButtonGroupDemos = () => {
           copy
           maxHeight={480}
         />
-      </Section>
-      <Section
-        id="button-group-usage-guide"
-        numbered={false}
-        title="사용 기준"
-        description="같은 대상에 대한 관련 동작 버튼을 한 줄로 묶을 때 ButtonGroup을 사용합니다."
-      >
-        <ul>
-          <li>
-            각 버튼은 서로 다른 동작을 실행합니다. 하나의 값을 고르는 선택
-            그룹은 Segmented를 사용합니다.
-          </li>
-          <li>
-            동작이 많거나 자주 쓰지 않는 동작은 DropdownMenu로 옮깁니다.
-          </li>
-          <li>
-            한 줄에 들어가지 않으면 버튼 단위로 다음 줄에 배치하고, 버튼 하나가
-            그룹보다 길 때만 단어 사이에서 줄을 바꿉니다.
-          </li>
-          <li>
-            그룹의 용도는 aria-label이나 aria-labelledby로 지정합니다. 아이콘만
-            있는 동작에는 IconButton을 사용하고 label로 이름을 지정합니다.
-          </li>
-        </ul>
       </Section>
       <APIReference />
       <KeyboardReference />

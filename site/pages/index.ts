@@ -3,7 +3,6 @@ import { MotionDemos } from "./foundations/motion/page";
 import { ElevationDemos } from "./foundations/elevation/page";
 import { BorderRadiusDemos } from "./foundations/border-radius/page";
 import { SpacingDemos } from "./foundations/spacing/page";
-import { MigrationPage } from "./getting-started/migration/page";
 import { CustomizationPage } from "./getting-started/customization/page";
 import { OverviewPage } from "./getting-started/overview/page";
 import { InstallationPage } from "./getting-started/installation/page";
@@ -73,17 +72,15 @@ import { PreferencesPattern } from "./patterns/form/preferences/page";
 import { PasswordPattern } from "./patterns/form/password/page";
 import { InquiryPattern } from "./patterns/form/inquiry/page";
 import { ProjectPattern } from "./patterns/form/project/page";
-import { BookingPattern } from "./patterns/form/booking/page";
+import { BookingPage } from "./patterns/form/booking/page";
 import { FormStatesPattern } from "./patterns/form/states/page";
 import { ProfilePattern } from "./patterns/form/profile/page";
 import { DataStatesPattern, usage as dataStatesPatternUsage } from "./patterns/data-states/page";
-import { EmptyStatePattern, usage as emptyStatePatternUsage } from "./patterns/empty-state/page";
 
 export const documentPages: Partial<Record<string, { Page: React.ComponentType; usage?: string; inlineUsage?: boolean }>> = {
   "overview": { Page: OverviewPage },
   "installation": { Page: InstallationPage },
   "customization": { Page: CustomizationPage },
-  "migration": { Page: MigrationPage },
   "foundations/colors": { Page: ColorDemos, usage: colorDemosUsage },
   "foundations/typography": { Page: TypographyDemos, usage: typographyDemosUsage },
   "foundations/spacing": { Page: SpacingDemos },
@@ -155,9 +152,8 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "patterns/form/password": { Page: PasswordPattern },
   "patterns/form/inquiry": { Page: InquiryPattern },
   "patterns/form/project": { Page: ProjectPattern },
-  "patterns/form/booking": { Page: BookingPattern },
+  "patterns/form/booking": { Page: BookingPage },
   "patterns/form/states": { Page: FormStatesPattern },
   "patterns/form/profile": { Page: ProfilePattern },
   "patterns/data-states": { Page: DataStatesPattern, usage: dataStatesPatternUsage },
-  "patterns/empty-state": { Page: EmptyStatePattern, usage: emptyStatePatternUsage },
 };

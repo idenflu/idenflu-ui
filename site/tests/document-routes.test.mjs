@@ -37,15 +37,15 @@ test('empty routes, trailing slashes and unknown addresses retain usable route d
   assert.equal(documentHref('overview'), '#/overview');
 });
 
-test('long document contents group examples, API, usage guidance and complete code in order', () => {
+test('long document contents group usage, API, behavior and complete code in order', () => {
   const sections = [
-    {id:'demo', title:'기본 데이터그리드'}, {id:'props', title:'속성 · DataGridProps<T>'},
+    {id:'demo', title:'기본 데이터그리드'}, {id:'usage', title:'사용 기준'}, {id:'props', title:'속성 · DataGridProps<T>'},
     {id:'events', title:'이벤트·상태 연결'}, {id:'style', title:'스타일'},
     {id:'code', title:'React 사용 예시'},
   ];
   assert.deepEqual(groupDocumentSections(sections), [
-    {title:'예제', sections:[sections[0]]}, {title:'React API', sections:sections.slice(1, 3)},
-    {title:'사용 기준', sections:[sections[3]]}, {title:'코드', sections:[sections[4]]},
+    {title:'사용법', sections:sections.slice(0, 2)}, {title:'React API', sections:sections.slice(2, 4)},
+    {title:'동작과 스타일', sections:[sections[4]]}, {title:'코드', sections:[sections[5]]},
   ]);
 });
 

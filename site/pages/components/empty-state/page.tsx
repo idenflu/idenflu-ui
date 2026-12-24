@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Box, Button, CodeBlock, EmptyState, Grid, Icon } from "@idenflu/idf-ui-react";
+import { Box, Button, ButtonLink, CodeBlock, EmptyState, Grid, Icon } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 import { SearchAnnouncementDemo, searchCode } from "./search-demo";
@@ -23,7 +23,7 @@ export function EmptyStatePage() {
               icon={<Icon name="folder" />}
               title="등록된 프로젝트가 없습니다"
               description="첫 프로젝트를 등록하면 이곳에 표시됩니다."
-              actions={<Button onClick={() => setMessage("프로젝트 등록을 선택했습니다.")}>프로젝트 등록</Button>}
+              actions={<ButtonLink href="#/patterns/form/project">프로젝트 등록</ButtonLink>}
             />
           </Box>
           <Box style={frame}>
@@ -45,6 +45,20 @@ export function EmptyStatePage() {
         </Grid>
         <p role="status" className="component-helper">{message}</p>
         <CodeBlock code={situationCode} language="tsx" copy maxHeight={480} aria-label="상황에 맞는 안내 코드" />
+      </Section>
+      <Section
+        id="empty-state-usage"
+        numbered={false}
+        title="사용 기준"
+        description="목록이나 화면이 비어 있는 이유와 다음에 할 일을 알려줄 때 사용합니다."
+      >
+        <ul>
+          <li>데이터 없음, 검색 결과 없음, 권한 없음을 구분해 적습니다. 원인을 모르거나 요청이 실패했다면 빈 상태로 표시하지 않고 오류와 재시도를 안내합니다.</li>
+          <li>버튼은 한두 개만 두고 가장 먼저 할 일을 기본 버튼으로 표시합니다. 사용자가 할 수 없는 동작은 설명으로 안내합니다.</li>
+          <li>조회, 재시도와 로딩 상태까지 함께 관리하려면 <a href="#/patterns/data-states">데이터 상태</a>의 DataState를 사용합니다.</li>
+          <li>목록 안의 짧은 안내 한 줄이면 EmptyState 대신 문장만 표시합니다.</li>
+          <li>영역에 테두리가 필요하면 Card나 표처럼 감싸는 요소에서 지정합니다. EmptyState는 배경과 테두리를 그리지 않습니다.</li>
+        </ul>
       </Section>
       <Section
         id="empty-state-sizes"
@@ -86,33 +100,19 @@ export function EmptyStatePage() {
         <EmptyTableDemo />
         <CodeBlock code={tableCode} language="tsx" copy maxHeight={480} aria-label="표와 DataGrid 코드" />
       </Section>
-      <Section
-        id="empty-state-usage"
-        numbered={false}
-        title="사용 기준"
-        description="목록이나 화면이 비어 있는 이유와 다음에 할 일을 알려줄 때 사용합니다."
-      >
-        <ul>
-          <li>데이터 없음, 검색 결과 없음, 권한 없음을 구분해 적습니다. 원인을 모르거나 요청이 실패했다면 빈 상태로 표시하지 않고 오류와 재시도를 안내합니다.</li>
-          <li>버튼은 한두 개만 두고 가장 먼저 할 일을 기본 버튼으로 표시합니다. 사용자가 할 수 없는 동작은 설명으로 안내합니다.</li>
-          <li>조회, 재시도와 로딩 상태까지 함께 관리하려면 <a href="#/patterns/data-states">DataState</a>를 사용합니다.</li>
-          <li>목록 안의 짧은 안내 한 줄이면 EmptyState 대신 문장만 표시합니다.</li>
-          <li>영역에 테두리가 필요하면 Card나 표처럼 감싸는 요소에서 지정합니다. EmptyState는 배경과 테두리를 그리지 않습니다.</li>
-        </ul>
-      </Section>
       <APIReference />
     </>
   );
 }
 
-const situationCode = `import { Button, EmptyState, Icon } from '@idenflu/idf-ui-react';
+const situationCode = `import { Button, ButtonLink, EmptyState, Icon } from '@idenflu/idf-ui-react';
 
-// 데이터 없음
+// 데이터 없음. 다른 화면으로 이동하는 동작은 링크로 만듭니다.
 <EmptyState
   icon={<Icon name="folder" />}
   title="등록된 프로젝트가 없습니다"
   description="첫 프로젝트를 등록하면 이곳에 표시됩니다."
-  actions={<Button onClick={openProjectForm}>프로젝트 등록</Button>}
+  actions={<ButtonLink href="/projects/new">프로젝트 등록</ButtonLink>}
 />
 
 // 검색 결과 없음

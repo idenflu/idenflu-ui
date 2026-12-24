@@ -2,12 +2,12 @@ import { Section } from "../../../components/Section";
 import { MultiSelectTagReference } from "../../../convenience-api-reference";
 import { publicAPINote } from "../../../public-api";
 import { type Row, focusProps, labelPositionProps, ReferenceTable } from "../field-api-table";
+import { fieldStyleRows } from "../field-styles";
 
 const sharedStyles:readonly Row[]=[
   ['size / className / classNames','지원 속성','md / undefined / undefined','크기는 size로 지정합니다. className은 라벨·선택 영역·문구를 감싼 바깥 요소에, classNames는 키별 내부 요소에 기본 클래스와 함께 추가합니다.'],
   ['--control-base-height / --icon-size','공유 크기 토큰','36px / 16px','md 높이와 아이콘 크기입니다. sm·lg는 md에서 4px씩 줄이거나 늘립니다. className이나 상위 영역에 지정하세요.'],
-  ['--field-bg / --field-fill-bg / --field-text','필드 공개 토큰','--surface-raised / --surface / --text','입력 영역의 기본 배경, fill 배경, 값 글자색입니다. fill은 포커스할 때 --field-bg로 바뀝니다. 옵션 목록은 --surface-raised를 유지합니다.'],
-  ['--field-border / --field-border-hover','필드 공개 토큰','바깥 배경과 3:1 이상인 회색','기본·호버 테두리입니다. 라이트는 기본 Neutral 450, 호버 Neutral 600이고 DataGrid 필터 행의 기본은 Neutral 500입니다. 다크는 기본 Neutral 550, 호버 Neutral 400입니다. fill은 기본 테두리가 투명하고 호버에서 --field-border-hover를 표시합니다.'],
+  ...fieldStyleRows,
   ['--control-radius / --focus','공통 컨트롤 토큰','0 / 테마별 Blue','입력·팝업의 모서리와 키보드 포커스 링입니다. Button·TextField와 같은 변수입니다. 오류 상태의 링은 --border-danger, 비활성은 --surface-disabled·--border-disabled를 유지합니다.'],
 ];
 

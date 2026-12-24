@@ -1,3 +1,4 @@
+import { CodeBlock } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import {
   sourceDocumentedAPINote,
@@ -63,34 +64,52 @@ const buttonLinkProps: readonly APIPropertyRow[] = [
 // Public tokens are read with color-specific fallbacks; the package never declares them.
 const buttonTokens: readonly Row[] = [
   [
-    "--button-bg / --button-bg-hover / --button-bg-pressed",
+    "--button-bg",
     "CSS 변수",
-    "color별 채움색",
-    "default의 기본·호버·눌림 배경입니다. primary는 --primary·--primary-hover·--primary-pressed를 기본값으로 사용하며 다크 테마의 두 상태 토큰은 채움색을 밝게 섞은 값입니다. 세 상태를 함께 지정하세요. aria-pressed로 켠 default는 눌림 배경을, 없으면 기본 배경을 유지합니다. 비활성 default는 --surface-disabled 배경을, soft는 이보다 옅은 배경을, outline·ghost는 투명한 배경을 유지합니다.",
+    "primary --primary · secondary --secondary · danger --danger",
+    "default의 기본 배경입니다. 이 값만 바꾸면 호버·눌림은 color의 기본값을 유지하므로 세 배경을 함께 지정하세요. 비활성 default는 --surface-disabled를, soft는 이보다 옅은 배경을, outline·ghost는 투명한 배경을 사용합니다.",
+  ],
+  [
+    "--button-bg-hover",
+    "CSS 변수",
+    "primary --primary-hover · secondary --secondary-hover · danger --danger-hover",
+    "default의 호버 배경입니다. 다크 테마의 primary는 채움색을 밝게 섞은 값입니다.",
+  ],
+  [
+    "--button-bg-pressed",
+    "CSS 변수",
+    "primary --primary-pressed · secondary --secondary-pressed · danger --danger-pressed",
+    "default의 눌림 배경입니다. aria-pressed로 켠 default도 이 값을, 없으면 --button-bg를 사용합니다. 둘 다 지정하지 않으면 outline과 같은 켠 배경을 표시합니다.",
   ],
   [
     "--button-text",
     "CSS 변수",
-    "--text-on-color · color별 글자색",
-    "모든 variant의 레이블 색입니다. default는 --text-on-color(secondary는 --text), outline·ghost는 color의 글자색, soft는 color를 --text 쪽으로 섞은 색(secondary는 --text)이 기본값입니다. 채움 버튼 안의 inverse Spinner도 이 색을 따릅니다. 비활성은 모든 variant에서 --text-disabled를 유지합니다.",
+    "default --text-on-color · primary --primary · secondary --text · danger --danger",
+    "모든 variant의 레이블 색입니다. default는 --text-on-color(secondary는 --text), outline·ghost는 color의 글자색, soft는 color를 --text 쪽으로 섞은 색(secondary는 --text)이 기본값입니다. aria-pressed로 켠 버튼은 --text-accent를 사용합니다. 채움 버튼 안의 inverse Spinner도 이 색을 따릅니다. 비활성은 모든 variant에서 --text-disabled를 유지합니다.",
   ],
   [
     "--button-text-pressed",
     "CSS 변수",
-    "--button-text",
-    "눌린 레이블 색입니다. 생략하면 --button-text를, 둘 다 없으면 color의 눌림 글자색을 사용합니다. aria-pressed로 켠 버튼도 이 색을 따르며 기본값은 --text-accent입니다.",
+    "--button-text, 없으면 primary --primary-pressed · secondary --text · danger --danger-pressed",
+    "눌린 레이블 색입니다. aria-pressed로 켠 버튼도 이 색을 따르며 기본값은 --text-accent입니다.",
   ],
   [
     "--button-border",
     "CSS 변수",
-    "--border-accent / 입력창 기본 테두리 색 / --border-danger",
-    "outline과 aria-pressed로 켠 버튼의 테두리입니다. secondary는 같은 배경에 놓인 입력창의 기본 테두리와 같은 색이며, 이전 색이 필요하면 var(--control-border)를 지정하세요. 켠 버튼은 color와 관계없이 --border-accent가 기본값입니다. 비활성은 --border-disabled를 유지합니다.",
+    "primary --border-accent · secondary 라이트 #939393(회색 배경 위 #888888), 다크 #797979 · danger --border-danger",
+    "outline과 aria-pressed로 켠 버튼의 테두리입니다. secondary는 같은 배경에 놓인 입력창의 기본 테두리와 같은 색이지만 --field-border를 따라가지는 않습니다. 켠 버튼은 color와 관계없이 --border-accent가 기본값입니다. 비활성은 --border-disabled를 유지합니다.",
   ],
   [
-    "--button-tint-hover / --button-tint-pressed",
+    "--button-tint-hover",
     "CSS 변수",
-    "color별 옅은 배경",
-    "outline과 soft의 호버·눌림 배경입니다. ghost는 같은 값을 72% 농도로 표시하고, soft는 호버 배경을 --surface-raised와 섞어 기본 배경으로 사용합니다. 생략하면 soft는 --primary·--danger에서 계산하고, secondary에는 default와 같은 --secondary·--secondary-hover·--secondary-pressed를 사용합니다. aria-pressed로 켠 버튼은 눌림 배경을 유지하며 기본값은 --surface-selected입니다.",
+    "primary --primary-lightest · secondary --control-bg-hover(soft는 --secondary-hover) · danger --danger-lightest",
+    "outline과 soft의 호버 배경입니다. ghost는 같은 값을 72% 농도로 표시합니다. soft는 이 값에 --surface-raised를 섞어 기본 배경을 만들고, 생략하면 primary와 danger의 배경을 --primary·--danger에서 계산합니다. secondary soft의 기본 배경은 --secondary입니다.",
+  ],
+  [
+    "--button-tint-pressed",
+    "CSS 변수",
+    "primary --primary-lighter · secondary --control-bg-pressed(soft는 --secondary-pressed) · danger --danger-lighter",
+    "outline과 soft의 눌림 배경입니다. ghost는 같은 값을 72% 농도로 표시합니다. aria-pressed로 켠 버튼도 이 배경을 사용하며 기본값은 --surface-selected, 호버에서는 --surface-selected-hover입니다.",
   ],
   [
     "--control-radius / --focus",
@@ -130,7 +149,31 @@ export const ButtonAPIReference = () => {
         contracts="ButtonLink"
         rows={buttonLinkProps}
       />
+    </Section>
+  );
+};
+
+const quietBorderCss = `/* <Button color="secondary" variant="outline" className="quietButton"> */
+.quietButton {
+  --button-border: var(--control-border);
+}`;
+
+export const ButtonStyleReference = () => {
+  return (
+    <Section
+      id="button-styles"
+      numbered={false}
+      title="스타일"
+      description="공개 CSS 변수로 배경·글자·테두리 색을 바꿉니다. 변수를 지정한 요소와 그 안의 버튼에만 적용됩니다."
+    >
       <ReferenceTable label="Button 스타일 토큰" rows={buttonTokens} />
+      <p className="site-caption">
+        상위 영역에 지정한 값은 그 안의 모든 color와 IconButton에 적용됩니다. 버튼 하나만 바꿀 때는 className에 지정하세요. secondary 외곽선을 입력창보다 옅게 표시하려면 다음과 같이 지정합니다.
+      </p>
+      <CodeBlock code={quietBorderCss} language="css" copy aria-label="옅은 외곽선 CSS 코드" />
+      <p className="site-caption">
+        적용 순서와 실행 예제는 <a href="#/customization?section=customization-component-title">Customization</a>에서 확인합니다.
+      </p>
     </Section>
   );
 };

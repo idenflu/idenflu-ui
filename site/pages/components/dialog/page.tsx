@@ -6,7 +6,7 @@ import sources from "../../../dist/demo-sources.json";
 import { DeleteProjectsExample } from "./delete-request.example";
 import { ProcessingDialogDemo } from "./processing-demo";
 import { DetailRows } from "../detail-rows";
-import { APIReference, KeyboardReference } from "./api-reference";
+import { APIReference, KeyboardReference, StyleReference } from "./api-reference";
 import { DialogPlaygroundDemos } from "./playground-demo";
 
 const dialogWidths = [
@@ -330,6 +330,20 @@ export function DialogDemos() {
         )}
         <ExampleSource id="doc-components-dialog-section-5" code={usage} />
       </Section>
+      <Section
+        id="dialog-usage-guide"
+        numbered={false}
+        title="사용 기준"
+        description="흐름을 잠시 멈추고 확인·결정·짧은 입력을 받아야 할 때 Dialog를 사용합니다."
+      >
+        <ul>
+          <li>목록이나 화면의 맥락을 유지하면서 상세 정보를 보거나 긴 설정을 편집할 때는 <a className="foundation-token-link" href="#/components/drawer">Drawer</a>를 사용합니다.</li>
+          <li>버튼 옆에서 간단한 설정을 바꾸고 다른 화면 조작도 계속할 수 있어야 한다면 비모달 <a className="foundation-token-link" href="#/components/popover">Popover</a>를 사용합니다.</li>
+          <li>처리할 항목을 실행 전에 확인하는 창은 <a className="foundation-token-link" href="#/patterns/bulk-actions">일괄 처리</a>에서, 저장하지 않은 변경을 확인하는 창은 <a className="foundation-token-link" href="#/patterns/save-form">등록과 저장</a>에서 확인합니다.</li>
+          <li>작업 결과처럼 응답이 필요 없는 안내는 흐름을 막지 않는 Toast로 알립니다.</li>
+          <li>되돌리기 어려운 동작은 Dialog로 확인하고, 처음 포커스는 취소 버튼에 둡니다. 서버 요청이 필요하다면 아래의 ‘삭제 요청과 재시도’ 예제처럼 요청 중과 실패도 같은 창에서 처리합니다.</li>
+        </ul>
+      </Section>
       <DialogPlaygroundDemos />
       <DialogWidthDemo />
       <ProcessingDialogDemo />
@@ -547,21 +561,9 @@ export function DialogDemos() {
         </Dialog>
         <CodeBlock code={dividedUsage} language="tsx" copy aria-label="구분선이 있는 다이얼로그 예제 코드" />
       </Section>
-      <Section
-        id="dialog-usage-guide"
-        numbered={false}
-        title="사용 기준"
-        description="흐름을 잠시 멈추고 확인·결정·짧은 입력을 받아야 할 때 Dialog를 사용합니다."
-      >
-        <ul>
-          <li>목록이나 화면의 맥락을 유지하면서 상세 정보를 보거나 긴 설정을 편집할 때는 Drawer를 사용합니다.</li>
-          <li>버튼 옆에서 간단한 설정을 바꾸고 다른 화면 조작도 계속할 수 있어야 한다면 비모달 Popover를 사용합니다.</li>
-          <li>작업 결과처럼 응답이 필요 없는 안내는 흐름을 막지 않는 Toast로 알립니다.</li>
-          <li>되돌리기 어려운 동작은 Dialog로 확인하고, 처음 포커스는 취소 버튼에 둡니다. 서버 요청이 필요하다면 위의 ‘삭제 요청과 재시도’ 예제처럼 요청 중과 실패도 같은 창에서 처리합니다.</li>
-        </ul>
-      </Section>
       <APIReference />
       <KeyboardReference />
+      <StyleReference />
     </>
   );
 }

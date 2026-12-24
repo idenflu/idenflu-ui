@@ -62,6 +62,34 @@ export function TreeDemos() {
         <ExampleSource id="doc-components-tree-section-4" code={usage} />
       </Section>
       <Section
+        id="tree-usage-guide"
+        numbered={false}
+        title="사용 기준"
+        description="계층이 있는 항목을 펼쳐 보며 하나를 고를 때 Tree를 사용합니다."
+      >
+        <ul>
+          <li>
+            같은 수준의 내용을 한 화면에서 나눠 볼 때는 Tabs를 사용합니다.
+          </li>
+          <li>
+            계층이 없는 짧은 목록에서 하나를 고를 때는 Select나 라디오를
+            사용합니다. 항목에 대한 작업 목록은 DropdownMenu로 표시합니다.
+          </li>
+          <li>
+            그룹 제목을 접지 않고 고정할 때는 variant="category"를
+            지정합니다.
+          </li>
+          <li>
+            사이드 메뉴처럼 현재 위치를 알려야 하면 expandToCurrent를 지정해
+            접힌 그룹 안의 현재 항목도 보이게 합니다.
+          </li>
+          <li>
+            항목에 href를 지정하면 링크로 이동합니다. 사용할 수 없는 항목은
+            disabled로 표시하고 위치를 유지합니다.
+          </li>
+        </ul>
+      </Section>
+      <Section
         title="루트 카테고리"
         description={
           'variant="category"는 자식이 있는 루트를 고정 제목으로 표시하고, 자식이 없는 루트는 선택 가능한 항목으로 표시합니다. 기본값은 "tree"입니다.'
@@ -158,34 +186,6 @@ export function TreeDemos() {
       </Section>
       <TreeExpandToCurrentDemo />
       <TreeSelectedBackgroundDemo />
-      <Section
-        id="tree-usage-guide"
-        numbered={false}
-        title="사용 기준"
-        description="계층이 있는 항목을 펼쳐 보며 하나를 고를 때 Tree를 사용합니다."
-      >
-        <ul>
-          <li>
-            같은 수준의 내용을 한 화면에서 나눠 볼 때는 Tabs를 사용합니다.
-          </li>
-          <li>
-            계층이 없는 짧은 목록에서 하나를 고를 때는 Select나 라디오를
-            사용합니다. 항목에 대한 작업 목록은 DropdownMenu로 표시합니다.
-          </li>
-          <li>
-            그룹 제목을 접지 않고 고정할 때는 variant="category"를
-            지정합니다.
-          </li>
-          <li>
-            사이드 메뉴처럼 현재 위치를 알려야 하면 expandToCurrent를 지정해
-            접힌 그룹 안의 현재 항목도 보이게 합니다.
-          </li>
-          <li>
-            항목에 href를 지정하면 링크로 이동합니다. 사용할 수 없는 항목은
-            disabled로 표시하고 위치를 유지합니다.
-          </li>
-        </ul>
-      </Section>
       <APIReference />
     </>
   );

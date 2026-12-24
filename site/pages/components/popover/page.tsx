@@ -69,7 +69,6 @@ export function PopoverDemos() {
         </p>
         <ExampleSource id="doc-components-popover-section-4" code={usage} />
       </Section>
-      <PopupPlacementDemos />
       <Section
         id="popover-usage-guide"
         numbered={false}
@@ -78,10 +77,11 @@ export function PopoverDemos() {
       >
         <ul>
           <li>동작을 하나 골라 바로 실행하는 목록은 DropdownMenu를 사용합니다.</li>
-          <li>버튼이나 입력이 없는 짧은 설명은 Tooltip으로 표시합니다. Tooltip 내용에는 키보드로 이동할 수 없습니다.</li>
-          <li>사용자가 답할 때까지 다른 조작을 막아야 하거나 내용이 길다면 Dialog나 Drawer를 사용합니다.</li>
+          <li>버튼이나 입력이 없는 짧은 설명은 <a className="foundation-token-link" href="#/components/tooltip">Tooltip</a>으로 표시합니다. Tooltip 내용에는 키보드로 이동할 수 없습니다.</li>
+          <li>사용자가 답할 때까지 다른 조작을 막아야 하면 <a className="foundation-token-link" href="#/components/dialog">Dialog</a>를, 상세 정보나 긴 설정처럼 내용이 많으면 <a className="foundation-token-link" href="#/components/drawer">Drawer</a>를 사용합니다.</li>
         </ul>
       </Section>
+      <PopupPlacementDemos />
       <APIReference />
       <KeyboardReference />
     </>

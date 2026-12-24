@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const {openDocumentSearch} = require('./document-search.helper.cjs');
 const routes = require('./routes.json');
 
 const overview = '/index.html#/patterns/overview';
@@ -12,8 +13,11 @@ async function expectNoPageOverflow(page) {
   expect(scroll).toBeLessThanOrEqual(width);
 }
 
+// Whole-screen workflows, which share the example address checked below.
+const workflowRoutes = new Set(['project-list', 'project-detail', 'master-detail', 'bulk-actions', 'save-form', 'dashboard', 'files', 'permissions'].map((name) => 'patterns/' + name));
+
 test('all eight workflows open by menu, search and a shared example address', {tag:['@mobile','@theme']}, async ({page, isMobile}) => {
-  const workflows = patterns.filter(item => item.group === 'Patterns / 업무 화면');
+  const workflows = patterns.filter(item => workflowRoutes.has(item.route));
   expect(workflows).toHaveLength(8);
   const openMenu = async () => {
     if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
@@ -24,10 +28,11 @@ test('all eight workflows open by menu, search and a shared example address', {t
   for (const {route, title} of workflows) {
     await expect(nav.locator(`a.idsTree-item[href="#/${route}"]`)).toHaveText(title);
   }
+  if (isMobile) await page.keyboard.press('Escape');
   for (const {route, title} of workflows) {
-    const search = page.getByRole('searchbox', {name:'문서 검색', exact:true});
+    const {input:search, documents} = await openDocumentSearch(page);
     await search.fill(title);
-    await expect(nav.locator(`a.idsTree-item[href="#/${route}"]`)).toBeVisible();
+    await expect(documents.first()).toContainText(title);
     await search.press('Enter');
     await expect(page.getByRole('heading', {level:1, name:title, exact:true})).toBeFocused();
     const id = route.split('/').pop() + '-example';
@@ -35,28 +40,27 @@ test('all eight workflows open by menu, search and a shared example address', {t
     await expect(page.locator('#' + id + '-title')).toBeFocused();
     await expect(page.locator('#' + id + '-title')).toBeInViewport();
     await expectNoPageOverflow(page);
-    await openMenu();
   }
 });
 
-test('Patterns Overview lists every published pattern once with its title and description', {tag:['@mobile','@theme']}, async ({page}) => {
+test('the patterns overview lists every published pattern once, grouped and ordered as the menu', {tag:['@mobile','@theme']}, async ({page}) => {
   await page.goto(overview);
-  await expect(page.getByRole('heading', {level:1})).toHaveText('Patterns Overview');
+  await expect(page.getByRole('heading', {level:1})).toHaveText('패턴 개요');
   const groups = page.locator('[data-pattern-group]');
-  await expect(groups).toHaveCount(5);
+  await expect(groups).toHaveCount(4);
   const linked = (await groups.locator('a').evaluateAll((links) => links.map((link) => link.getAttribute('href'))))
     .map((href) => href.replace(/^#\//, ''));
   // No link opens a page that is not published, and a pattern left out of every group fails here.
   for (const route of linked) expect(published.has(route), `${route} is not in routes.json`).toBe(true);
   expect(new Set(linked).size, 'each pattern is listed once').toBe(linked.length);
-  expect([...linked].sort()).toEqual(patterns.map((item) => item.route).sort());
+  expect(linked).toEqual(patterns.map((item) => item.route));
   for (const item of patterns) {
     const card = groups.locator('article').filter({has: page.locator(`a[href="#/${item.route}"]`)});
     await expect(card.getByRole('link')).toHaveText(item.title);
-    await expect(card).toContainText(item.description);
+    await expect(card.locator('p')).toHaveText(/때$/);
   }
   // Each group heading is a shareable contents target.
-  for (const id of ['structure', 'list', 'detail', 'input', 'states']) {
+  for (const id of ['structure', 'list', 'detail', 'input']) {
     await expect(page.locator(`#patterns-overview-${id}-title`)).toHaveCount(1);
   }
   await expectNoPageOverflow(page);
@@ -70,8 +74,8 @@ test('Patterns Overview lists every published pattern once with its title and de
 test('a task description leads to project registration, failed-query recovery and the Layout sample by keyboard', {tag:['@mobile','@theme']}, async ({page}) => {
   for (const [group, title, route, hint] of [
     ['input', '프로젝트 등록', 'patterns/form/project', '등록'],
-    ['states', '데이터 상태', 'patterns/data-states', '조회 실패와 재시도'],
-    ['structure', 'Layout', 'patterns/layout', '샘플'],
+    ['list', '데이터 상태', 'patterns/data-states', '조회 실패와 재시도'],
+    ['structure', '앱 레이아웃', 'patterns/layout', '샘플'],
   ]) {
     await page.goto(overview);
     const section = page.locator(`#patterns-overview-${group}`);
@@ -86,7 +90,7 @@ test('a task description leads to project registration, failed-query recovery an
   }
 });
 
-test('Patterns Overview opens from the start page, the side menu and the document search', {tag:'@mobile'}, async ({page, isMobile}) => {
+test('the patterns overview opens from the start page, the side menu and the document search', {tag:'@mobile'}, async ({page, isMobile}) => {
   const openMenu = async () => { if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click(); };
   await page.goto('/index.html#/overview');
   const start = page.getByRole('region', {name:'문서 둘러보기'}).locator('a[href="#/patterns/overview"]');
@@ -101,24 +105,21 @@ test('Patterns Overview opens from the start page, the side menu and the documen
   const group = nav.locator('.idsTree-summary').filter({hasText:/^Patterns$/}).locator('..');
   await expect(group.locator('a.idsTree-item').first()).toHaveAttribute('href', '#/patterns/overview');
 
-  // The search lists both overviews under their own titles.
+  // Its previous title still finds it next to the start page.
   await page.goto('/index.html#/overview');
-  await openMenu();
-  await page.getByRole('searchbox', {name:'문서 검색', exact:true}).fill('Overview');
-  const results = nav.locator('a.idsTree-item');
-  await expect(results.filter({hasText:/^Overview$/})).toHaveCount(1);
-  await expect(results.filter({hasText:/^Patterns Overview$/})).toHaveCount(1);
-  await expect(results.filter({hasText:/^Overview$/})).toHaveAttribute('href', '#/overview');
-  await results.filter({hasText:/^Patterns Overview$/}).click();
+  const {input, documents:results} = await openDocumentSearch(page);
+  await input.fill('Overview');
+  await expect(results.filter({hasText:/^Overview/})).toHaveCount(1);
+  await results.filter({hasText:/^패턴 개요/}).click();
   await expect(page).toHaveURL(/#\/patterns\/overview$/);
-  await expect(page.getByRole('heading', {level:1})).toHaveText('Patterns Overview');
+  await expect(page.getByRole('heading', {level:1})).toHaveText('패턴 개요');
 });
 
 test('existing Form, data state and Layout addresses keep working', async ({page}) => {
   for (const [route, title] of [
     ['patterns/form/basic', '기본 정보'],
     ['patterns/form/states', '읽기 전용과 비활성'],
-    ['patterns/layout', 'Layout'],
+    ['patterns/layout', '앱 레이아웃'],
   ]) {
     await page.goto(`/index.html#/${route}`);
     await expect(page.getByRole('heading', {level:1, name:title, exact:true})).toBeVisible();
