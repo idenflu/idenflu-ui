@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { useLocale } from "../locale/LocaleProvider";
-import { fromCenter, legendPlace, onCircle, partAt, shares, sliceHolds, slicePath, slotCount, textWidth, type Rect, type Slice } from "./chart-math";
+import { fromCenter, legendList, legendPlace, onCircle, partAt, shares, sliceHolds, sliceLabels, slicePath, slotCount, textWidth, type Rect, type Slice } from "./chart-math";
 import { ChartLegend, ChartPlot, markerPath, rootStyle, seriesColor, slotMark, useDataProblem, useSelection, useSlots, useWidth } from "./chart-parts";
 import type { ChartClassNames, ChartColors, ChartLegendAlign } from "./chart-types";
 import type { ProportionBarItem } from "./ProportionBar";
@@ -19,7 +19,10 @@ export interface PieChartProps
   variant?: "pie" | "donut";
   /** Up to four colors for the items without a color of their own. The rest keep the default colors. */
   colors?: ChartColors;
-  /** Largest width and height in pixels, with the markers and room for a chosen slice to grow. A narrower parent makes the chart smaller. */
+  /**
+   * Largest width and height in pixels, with the markers, the lines of labels outside and room for a chosen
+   * slice to grow. Labels outside take more width on both sides. A narrower parent makes the chart smaller.
+   */
   size?: number;
   /** Width of a donut ring in pixels. Defaults to 45% of the radius. */
   thickness?: number;
@@ -27,8 +30,15 @@ export interface PieChartProps
   sliceGap?: number;
   /** Shown in the hole of a donut, such as the total. */
   center?: React.ReactNode;
-  /** Numbers on the slices, where there is room. auto writes the share unless the legend already has it. */
+  /**
+   * Labels of the slices, where there is room. auto writes the share unless the legend already has it,
+   * and always with `formatSliceLabel` or labels outside.
+   */
   valueLabels?: "auto" | "share" | "value" | "none";
+  /** Text of the label of one slice instead of its number, with a share from 0 to 1. An empty string leaves the label out. */
+  formatSliceLabel?: (item: PieChartItem, share: number) => string;
+  /** outside puts the labels beside the chart, each with a line to its slice. They move inside when the circle would get smaller than 72px. */
+  valueLabelPlacement?: "inside" | "outside";
   /** auto puts the marker of the legend outside slices of 6% or more. Forced colors always show them. */
   markers?: "auto" | "none";
   /** Names with their markers. right moves below when the chart would get narrower than 180px, or than a smaller `size`. */
@@ -50,7 +60,9 @@ export interface PieChartProps
   classNames?: ChartClassNames;
 }
 
-const pieChart = cva("idsChart-root idsPieChart-root");
+const pieChart = cva("idsChart-root idsPieChart-root", {
+  variants: { labels: { outside: "idsPieChart-labelsOutside" } },
+});
 
 /** Room for a slice to grow while it is read, and for the markers outside it, which stay clear of a grown one. */
 const grow = 4, markerRoom = 18, markerAt = 12;
@@ -58,11 +70,16 @@ const grow = 4, markerRoom = 18, markerAt = 12;
 const cursorReach = 10, fingerReach = 24;
 /** Below this width a list on the right leaves the chart too little room and moves below it. */
 const minPie = 180;
+/** Labels outside move inside when they would leave a circle with less than this radius. */
+const minCircle = 36;
+/** Lines to the labels outside: straight out past a grown slice, or past a marker, then this far to the side, and the space before the text. */
+const lineOut = 10, lineOutMarker = 20, lineAside = 6, lineEnd = 4;
 
 /** Shares of one total as slices. Use ProportionBar beside a table and BarChart to compare close values. */
 export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function PieChart(
   {
-    label, items, variant = "pie", colors, size = 240, thickness, sliceGap = 0, center, valueLabels = "auto", markers = "none",
+    label, items, variant = "pie", colors, size = 240, thickness, sliceGap = 0, center, valueLabels = "auto",
+    formatSliceLabel, valueLabelPlacement = "inside", markers = "none",
     legend = "right", legendValues = "share", legendAlign = "center", tooltip = "item", formatValue, formatShare,
     value, defaultValue, onValueChange, className, classNames, style, "aria-describedby": describedBy, ...props
   }, ref,
@@ -71,6 +88,8 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
   const [plotRef, width, plotNode] = useWidth();
   const [rulerRef, measured] = useWidth();
   const [rootRef, rootWidth] = useWidth();
+  const [labelsRef, labelsWidth] = useWidth();
+  const [forcedRef, forced] = useWidth();
   // A color never stands for two items. The ones after the fourth are drawn as the rest.
   const slotOf = useSlots(items.map(({ id, marker }) => ({ key: id, marker })), slotCount);
   const wrong = items.filter((item) => !Number.isFinite(item.value) || item.value < 0);
@@ -97,10 +116,36 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
   const listsShare = legend !== "none" && (legendValues === "share" || legendValues === "both");
   const listsAmount = legend !== "none" && (legendValues === "value" || legendValues === "both");
   const listed = [...(listsAmount ? [amountOf] : []), ...(listsShare ? [shareOf] : [])];
-  const middle = { x: width / 2, y: width / 2 };
+  // A format or a place of its own means the app wants labels, also beside a legend with the shares.
+  const asked = formatSliceLabel !== undefined || valueLabelPlacement === "outside";
+  const written = valueLabels !== "auto" ? valueLabels : listsShare && !asked ? "none" : "share";
+  const texts = items.map((item, index) => {
+    const share = parts[index];
+    if (written === "none" || !share) return "";
+    // A name the app looks up by id may be missing, which the type does not tell.
+    return formatSliceLabel ? formatSliceLabel(item, share) ?? "" : written === "value" ? amountOf(index) : shareOf(index);
+  });
+  const wanted = valueLabelPlacement === "outside" && texts.some(Boolean);
   const quiet = markers === "none";
+  // Forced colors show the markers without the app asking for them.
+  const out = quiet && !forced ? lineOut : lineOutMarker;
+  // Height of a label, the room its line needs around the circle, and what the labels take on either side of that.
+  const line = 1.35 * em, around = out + line / 2;
+  const aside = lineAside + lineEnd - line / 2 + (labelsWidth ? labelsWidth + 1 : Math.max(...texts.map((text) => textWidth(text, em))));
+  // None of these widths depends on where the labels are, so the choice settles.
+  const outside = wanted && Math.min(size, rootWidth ? rootWidth - 2 * aside : size) >= 2 * (minCircle + around);
+  const widest = outside ? size + 2 * aside : size;
+  // Each column of numbers in the legend with the space before it.
+  const columns = listed.map((write) => Math.max(...items.map((_, index) => textWidth(write(index), em))) + 12);
+  const names = items.map((item) => item.label), numbered = columns.reduce((sum, width) => sum + width, 0);
+  const side = legendPlace(legend, rootWidth, names, em, numbered + widest - size + Math.min(size, minPie));
+  // The frame still has the width of the other place until it is measured again. Without a list beside it, its next width is known.
+  const drawn = wanted ? Math.min(side === "right" ? width : rootWidth, widest) : width;
+  /** Width and height of the chart between the labels. */
+  const box = outside ? Math.max(0, drawn - 2 * aside) : drawn;
+  const middle = { x: drawn / 2, y: box / 2 };
   // One more pixel for the outline of a grown slice.
-  const outer = Math.max(0, width / 2 - (quiet ? grow + 1 : markerRoom));
+  const outer = Math.max(0, box / 2 - (outside ? around : quiet ? grow + 1 : markerRoom));
   const inner = variant === "donut" ? Math.max(0, outer - Math.max(1, thickness ?? outer * 0.45)) : 0;
   let end = 0;
   const slices = parts.map((share): Slice => ({ inner, outer, start: end, end: (end += (share ?? 0) * 2 * Math.PI) }));
@@ -108,7 +153,8 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
   const labelBoxes = (index: number, text: string): Rect[] => {
     const { start, end } = slices[index];
     const width = textWidth(text, em), height = em * 1.1;
-    const places = inner ? [(inner + outer) / 2] : parts[index] === 1 ? [0] : [0.64, 0.7, 0.76, 0.82].map((part) => part * outer);
+    // A large slice may hold a longer text of the app only nearer the center.
+    const places = inner ? [(inner + outer) / 2] : parts[index] === 1 ? [0] : [0.64, 0.7, 0.76, 0.82, ...(asked ? [0.55, 0.46] : [])].map((part) => part * outer);
     return places.map((distance) => {
       const at = onCircle(middle, distance, (start + end) / 2);
       return { x: at.x - width / 2, y: at.y - height / 2, width, height };
@@ -118,30 +164,38 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
   /** Every number with the first place on its slice that holds it, clear of a gap wider than usual. */
   const place = (write: (index: number) => string) => slices.map((slice, index) => {
     const text = write(index), clear = Math.max(0, gap / 2 - 1);
-    const box = labelBoxes(index, text).find(({ x, y, width, height }) =>
-      sliceHolds(middle, slice, { x: x - 2 - clear, y: y - clear, width: width + 4 + 2 * clear, height: height + 2 * clear }));
+    const box = text ? labelBoxes(index, text).find(({ x, y, width, height }) =>
+      sliceHolds(middle, slice, { x: x - 2 - clear, y: y - clear, width: width + 4 + 2 * clear, height: height + 2 * clear })) : undefined;
     return { text, box };
   });
-  const written = valueLabels !== "auto" ? valueLabels : listsShare ? "none" : "share";
-  let numbers = written === "none" ? [] : place(written === "value" ? amountOf : shareOf);
-  if (written === "share" && !formatShare) {
+  const lines = outside
+    ? sliceLabels(middle, slices, { shown: [...texts.keys()].filter((index) => texts[index]), bend: outer + out, column: outer + out + lineAside, line, height: box })
+    : [];
+  let numbers = outside ? [] : place((index) => texts[index]);
+  if (!outside && written === "share" && !formatSliceLabel && !formatShare) {
     const round = percent(0), rounded = place((index) => round(parts[index] ?? 0));
     // A whole number rather than an empty slice. All shares lose their decimal together, so they compare alike.
     if (rounded.some(({ box }, index) => box && !numbers[index].box)) numbers = rounded;
   }
   const itemAt = (position: { x: number; y: number }, touch: boolean) => {
+    // A label outside stands for its slice.
+    const label = lines.find(({ end }) => (position.x - end.x) * (end.x - middle.x) > 0 && Math.abs(position.y - end.y) < line / 2);
+    if (label) return label.index;
     const { distance, angle } = fromCenter(middle, position);
-    if (distance > width / 2 || distance < inner - grow) return null;
+    if (distance > box / 2 || distance < inner - grow) return null;
     // Measured along the ring, so a thin slice is as easy to reach as a thin part of a bar.
     const along = outer * 0.8;
     return partAt(angle * along, slices.map((slice) => ({ start: slice.start * along, end: slice.end * along })), touch ? fingerReach : cursorReach);
   };
   const mark = (item: PieChartItem) => slotMark(slotOf(item.id), item.color);
-  // Each column of numbers with the space before it.
-  const columns = listed.map((write) => Math.max(...items.map((_, index) => textWidth(write(index), em))) + 12);
-  const side = legendPlace(legend, rootWidth, items.map((item) => item.label), em, columns.reduce((sum, width) => sum + width, Math.min(size, minPie)));
+  // Room for the labels outside also while they are inside, or a parent as wide as the chart would never let them out again.
+  const room = Math.ceil(size + 2 * aside + (legend === "right" && side !== "right" ? numbered + legendList(names, em) : 0));
+  const labeled = wanted ? {
+    className: pieChart({ labels: "outside", className }),
+    style: { ...root.style, "--_ids-pie-size": `${widest}px`, "--_ids-pie-room": `${room}px` } as React.CSSProperties,
+  } : undefined;
   return (
-    <div {...root} data-legend={legend === "none" ? undefined : side}>
+    <div {...root} {...labeled} data-legend={legend === "none" ? undefined : side}>
       {legend !== "none" && (
         <ChartLegend align={legendAlign} className={classNames?.legend}>
           {items.map((item, index) => (
@@ -153,26 +207,36 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
           ))}
         </ChartLegend>
       )}
-      <span ref={rootRef} className="idsChart-measure" aria-hidden="true"><span ref={rulerRef} className="idsChart-ruler" /></span>
-      <div className="idsPieChart-frame" data-quiet={quiet || undefined}>
+      <span ref={rootRef} className="idsChart-measure" aria-hidden="true">
+        <span ref={rulerRef} className="idsChart-ruler" />
+        {wanted && (
+          <>
+            <span ref={forcedRef} className="idsPieChart-forced" />
+            <span ref={labelsRef} className="idsPieChart-widest">{texts.map((text, index) => <span key={items[index].id}>{text}</span>)}</span>
+          </>
+        )}
+      </span>
+      <div className="idsPieChart-frame" data-quiet={(quiet && !outside) || undefined}>
         <ChartPlot
           ref={plotRef}
           className={classNames?.plot}
           chart={{ names: items.map((item) => item.label), details: null, text, selection }}
           layout="around"
-          height={width || size}
+          height={box || size}
           node={plotNode}
           marks={(index) => labelBoxes(index, shareOf(index))[0]}
           rows={(index) => [{ key: items[index].id, mark: mark(items[index]), label: items[index].label, value: describe(index) }]}
           tooltipClassName={classNames?.tooltip}
-          {...{ label, describedBy, describe, itemAt, width }}
+          width={drawn}
+          {...{ label, describedBy, describe, itemAt }}
         >
           {items.map((item, index) => {
             const share = parts[index] ?? 0, slot = slotOf(item.id), slice = slices[index];
             if (!share || !outer) return null;
             const active = index === selection.index;
             const { text, box } = numbers[index] ?? {};
-            const outside = onCircle(middle, outer + markerAt, (slice.start + slice.end) / 2);
+            const at = onCircle(middle, outer + markerAt, (slice.start + slice.end) / 2);
+            const marked = share >= 0.06 && share < 1, leader = lines.find((line) => line.index === index);
             return (
               <g key={item.id} data-item={item.id} data-slot={slot + 1} data-active={active || undefined} style={seriesColor(item.color)}>
                 {/* Slices that touch run a little under each other, or the background shows through between them. */}
@@ -182,9 +246,16 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
                     {text}
                   </text>
                 )}
-                {share >= 0.06 && share < 1 && (
-                  <path className="idsChart-marker" data-quiet={quiet || undefined} d={markerPath(slot, outside.x, outside.y, 4.5)} />
+                {leader && (
+                  <>
+                    {/* A marker takes the place of the first part. */}
+                    <path className="idsPieChart-leader" d={`M${marked && out > lineOut ? "" : `${leader.from.x} ${leader.from.y}L`}${leader.bend.x} ${leader.bend.y}L${leader.end.x} ${leader.end.y}`} />
+                    <text className="idsPieChart-outside" x={leader.end.x + (leader.end.x > middle.x ? lineEnd : -lineEnd)} y={leader.end.y} dy="0.35em" textAnchor={leader.end.x > middle.x ? "start" : "end"}>
+                      {texts[index]}
+                    </text>
+                  </>
                 )}
+                {marked && <path className="idsChart-marker" data-quiet={quiet || undefined} d={markerPath(slot, at.x, at.y, 4.5)} />}
               </g>
             );
           })}

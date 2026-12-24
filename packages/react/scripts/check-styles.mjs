@@ -157,7 +157,7 @@ export const undeclaredTokens = [
   {
     kind: "runtime",
     reason: "PieChart writes the largest width that the app gives it.",
-    names: ["--_ids-pie-size"],
+    names: ["--_ids-pie-size", "--_ids-pie-room"],
   },
   {
     kind: "public",

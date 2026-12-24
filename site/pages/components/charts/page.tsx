@@ -76,7 +76,7 @@ export function ChartsPage() {
         id="charts-share"
         numbered={false}
         title="파이와 도넛으로 구성비 보기"
-        description="한 시점의 구성비를 조각으로 나눕니다. 조각을 가리키거나 방향키로 옮기면 이름, 건수와 비중이 보입니다. 도넛은 가운데에 합계를 적습니다."
+        description="한 시점의 구성비를 조각으로 나눕니다. 조각을 가리키거나 방향키로 옮기면 이름, 건수와 비중이 보입니다. 도넛은 가운데에 합계를 적고, 범례 대신 조각 옆에 이름과 비중을 적었습니다."
       >
         <ShareCharts />
         <CodeBlock
@@ -89,6 +89,7 @@ export function ChartsPage() {
         />
         <ul>
           <li>범례에는 비중을 적고 legendValues로 건수나 둘 다 적습니다. 조각 안의 숫자는 valueLabels로 고르며, 조각에 들어가지 않으면 적지 않습니다.</li>
+          <li>범례를 둘 자리가 없는 작은 카드에는 formatSliceLabel로 이름과 비중을 함께 적고 valueLabelPlacement를 outside로 지정하세요. 생략된 라벨의 값은 툴팁에서 확인하므로 모든 수치가 보여야 하면 범례나 표를 함께 둡니다.</li>
           <li>조각은 빈틈없이 맞닿습니다. 흑백으로 인쇄하는 화면에서는 밝기가 비슷한 조각의 경계가 보이도록 sliceGap을 2로 지정하세요.</li>
           <li>항목은 다섯 개까지 두고 작은 항목은 ‘기타’로 묶습니다. 여섯 개부터는 같은 회색이 반복되어 콘솔에 알립니다.</li>
           <li>비중이 비슷한 항목의 순위를 비교할 때는 BarChart를 사용합니다. 조각의 각도보다 막대의 길이가 차이를 읽기 쉽습니다.</li>

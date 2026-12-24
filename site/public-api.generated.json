@@ -2987,6 +2987,10 @@
         "type": "((share: number) => string) | undefined",
         "optional": true
       },
+      "formatSliceLabel": {
+        "type": "((item: PieChartItem, share: number) => string) | undefined",
+        "optional": true
+      },
       "formatValue": {
         "type": "((value: number) => string) | undefined",
         "optional": true
@@ -3041,6 +3045,10 @@
       },
       "value": {
         "type": "null | string | undefined",
+        "optional": true
+      },
+      "valueLabelPlacement": {
+        "type": "\"inside\" | \"outside\" | undefined",
         "optional": true
       },
       "valueLabels": {

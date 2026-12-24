@@ -21,20 +21,16 @@ export function ShareCharts() {
       </Card>
       <Card>
         <Box display="grid" gap="var(--ids-space-03)" minWidth={0}>
-          <Caption>도넛 · 조각에 건수, 범례에 비중</Caption>
+          <Caption>도넛 · 범례 없이 바깥에 이름과 비중</Caption>
           <PieChart
             label="11월 채널별 접수 비중, 도넛"
             items={channels}
-            size={192}
             formatValue={count}
             variant="donut"
-            valueLabels="value"
-            center={
-              <>
-                <Caption>전체</Caption>
-                <Text weight="semibold" style={{ fontSize: "var(--ids-font-size-page-title)", lineHeight: "var(--ids-line-height-page-title)" }}>{count(total)}</Text>
-              </>
-            }
+            legend="none"
+            valueLabelPlacement="outside"
+            formatSliceLabel={(item, share) => `${item.label} ${Math.round(share * 100)}%`}
+            center={<Text weight="semibold">{count(total)}</Text>}
           />
         </Box>
       </Card>

@@ -210,9 +210,12 @@ export const minPlot = 300;
  */
 export function legendPlace(legend: string, width: number, names: readonly string[], em: number, room = minPlot): "top" | "bottom" | "right" {
   if (legend !== "right") return legend === "bottom" ? "bottom" : "top";
-  // The mark with its space, and the gap between the plot and the list.
-  const list = Math.max(...names.map((name) => textWidth(name, em))) + 16 + 16;
-  return width > 0 && width - list < room ? "bottom" : "right";
+  return width > 0 && width - legendList(names, em) < room ? "bottom" : "right";
+}
+
+/** Width of a list on the right: the names, the mark with its space, and the gap between the plot and the list. */
+export function legendList(names: readonly string[], em: number) {
+  return Math.max(...names.map((name) => textWidth(name, em))) + 16 + 16;
 }
 
 const ellipsis = "…";
@@ -405,6 +408,72 @@ export function sliceHolds(center: Point, { inner, outer, start, end }: Slice, b
   return [[box.x, box.y], [right, box.y], [box.x, bottom], [right, bottom]].every(([x, y]) => {
     const { distance, angle } = fromCenter(center, { x, y });
     return distance <= outer && angle >= start && angle <= end;
+  });
+}
+
+/** Whether two straight lines cross between their ends. */
+function crosses(a: Point, b: Point, c: Point, d: Point) {
+  const side = (from: Point, to: Point, { x, y }: Point) => (to.x - from.x) * (y - from.y) - (to.y - from.y) * (x - from.x);
+  return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+}
+
+/** The line from a slice to its label: it leaves the circle, bends once and ends at the text. */
+export interface SliceLabel {
+  index: number;
+  from: Point;
+  bend: Point;
+  end: Point;
+}
+
+/**
+ * Labels in one column on each side of a circle. Those of a column move apart only up and down and keep the
+ * order of their slices. The line of a label runs straight out to the ring at `bend`, which holds the markers,
+ * and stays outside it from there. So it crosses no other line, marker or label.
+ * The smallest shares go first while a column is too short, or while a line would run back into the ring or
+ * start on the one beside it.
+ */
+export function sliceLabels(center: Point, slices: readonly Slice[], { shown, bend, column, line, height }: {
+  /** Indexes of the slices with a label. */
+  shown: readonly number[];
+  /** Distance from the center to the bends, and to the ends of the lines on either side. */
+  bend: number;
+  column: number;
+  /** Height of one label, and the height for all of them. */
+  line: number;
+  height: number;
+}): SliceLabel[] {
+  const sweep = (index: number) => slices[index].end - slices[index].start;
+  // A whole circle has no middle, so its line runs straight to the right.
+  const middle = (index: number) => (sweep(index) > turn - 1e-9 ? turn / 4 : slices[index].start + sweep(index) / 2);
+  /** Moves labels down until none touch, and back up from the lower end. */
+  const spread = (heights: readonly number[]) => spreadLabels(heights, line, height - line / 2);
+  return [1, -1].flatMap((side) => {
+    // From the top down, also where rounding puts two bends at the same height.
+    let kept = shown.filter((index) => (middle(index) < Math.PI) === (side > 0)).sort((a, b) => side * (middle(a) - middle(b)));
+    for (;;) {
+      const heights = kept.map((index) => onCircle(center, bend, middle(index)).y);
+      // Labels that would touch move away from the middle of the chart, where their lines have room.
+      const down = spread(heights), up = spread(heights.map((y) => height - y).reverse()).reverse();
+      const labels = kept.map((index, at): SliceLabel => {
+        const angle = middle(index), y = heights[at] < center.y ? height - up[at] : down[at];
+        // Then the straight part gets longer, so the rest still runs level to the text.
+        const level = (center.y - y) / Math.cos(angle), longest = bend / Math.abs(Math.sin(angle));
+        return {
+          index, from: onCircle(center, slices[index].outer, angle), end: { x: center.x + side * column, y },
+          bend: onCircle(center, Math.min(Math.max(level, bend - 1), longest), angle),
+        };
+      });
+      // A line may run a pixel or two inside the ring, where it still misses the markers but may meet the line above.
+      const clear = ({ from, bend: at, end }: SliceLabel, position: number) => {
+        const x = at.x - center.x, y = at.y - center.y, dx = end.x - at.x, dy = end.y - at.y;
+        const above = labels[position - 1];
+        return (x * dx + y * dy >= 0 || Math.abs(x * dy - y * dx) / Math.hypot(dx, dy) >= bend - 2)
+          && !(above && (Math.hypot(from.x - above.from.x, from.y - above.from.y) < 2 || crosses(above.bend, above.end, from, at) || crosses(above.bend, above.end, at, end)));
+      };
+      if (kept.length * line <= height && labels.every(clear)) return labels;
+      const smallest = kept.reduce((least, index) => (sweep(index) < sweep(least) ? index : least));
+      kept = kept.filter((index) => index !== smallest);
+    }
   });
 }
 

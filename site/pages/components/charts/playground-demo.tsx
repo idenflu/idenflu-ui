@@ -506,14 +506,15 @@ export function proportionBarPlaygroundCode(values: ProportionBarValues) {
 
 type PieChartValues = {
   variant: "pie" | "donut"; center: boolean; thickness: string; size: string; sliceGap: string;
-  valueLabels: "auto" | "share" | "value" | "none"; legendValues: "share" | "value" | "both" | "none"; formatShare: boolean; markers: "auto" | "none";
+  valueLabels: "auto" | "share" | "value" | "none"; formatSliceLabel: boolean; valueLabelPlacement: "inside" | "outside"; legendValues: "share" | "value" | "both" | "none"; formatShare: boolean; markers: "auto" | "none";
   legend: Exclude<LegendPlace, "auto">; legendAlign: LegendAlign; tooltip: "item" | "none"; colors: ColorOption; color: "default" | "custom";
 };
 const donutOnly = { name: "variant" as const, values: ["donut"] };
+const labeled = { name: "valueLabels" as const, values: ["auto", "share", "value"] };
 
 export const pieChartPlaygroundDefaults: PieChartValues = {
   variant: "pie", center: true, thickness: "auto", size: "240", sliceGap: "0",
-  valueLabels: "auto", legendValues: "share", formatShare: false, markers: "none",
+  valueLabels: "auto", formatSliceLabel: false, valueLabelPlacement: "inside", legendValues: "share", formatShare: false, markers: "none",
   legend: "right", legendAlign: "center", tooltip: "item", colors: "default", color: "default",
 };
 export const pieChartPlaygroundControls: readonly PlaygroundControl<PieChartValues>[] = [
@@ -523,6 +524,8 @@ export const pieChartPlaygroundControls: readonly PlaygroundControl<PieChartValu
   { name: "size", label: "size (px)", options: [{ value: "160" }, { value: "240" }, { value: "320" }] },
   { name: "sliceGap", label: "sliceGap (px)", options: [{ value: "0" }, { value: "2" }, { value: "6" }] },
   { name: "valueLabels", options: [{ value: "auto" }, { value: "share" }, { value: "value" }, { value: "none" }] },
+  { name: "formatSliceLabel", label: "formatSliceLabel (이름과 비중)", belongsTo: labeled },
+  { name: "valueLabelPlacement", options: [{ value: "inside" }, { value: "outside" }], belongsTo: labeled },
   { name: "legendValues", options: [{ value: "share" }, { value: "value" }, { value: "both" }, { value: "none" }] },
   { name: "formatShare", label: "formatShare (정수)" },
   { name: "markers", options: [{ value: "none" }, { value: "auto" }] },
@@ -541,6 +544,7 @@ const pieChartProps = (values: PieChartValues) => ({
   size: values.size === "240" ? undefined : Number(values.size),
   sliceGap: values.sliceGap === "0" ? undefined : Number(values.sliceGap),
   valueLabels: changed(values.valueLabels, "auto"),
+  valueLabelPlacement: changed(values.valueLabelPlacement, "inside"),
   legendValues: changed(values.legendValues, "share"),
   markers: changed(values.markers, "none"),
   legend: changed(values.legend, "right"),
@@ -557,6 +561,7 @@ export function PieChartPlaygroundExample({ values }: { values: PieChartValues }
         items={pieItems(values)}
         formatValue={count}
         formatShare={values.formatShare ? (share) => `${Math.round(share * 100)}%` : undefined}
+        formatSliceLabel={values.formatSliceLabel ? (item, share) => `${item.label} ${Math.round(share * 100)}%` : undefined}
         {...pieChartProps(values)}
         center={pieHasCenter(values) ? <Text weight="semibold" style={{ fontSize: "var(--ids-font-size-page-title)", lineHeight: "var(--ids-line-height-page-title)" }}>198건</Text> : undefined}
       />
@@ -580,6 +585,7 @@ export function pieChartPlaygroundCode(values: PieChartValues) {
     "        items={channels}",
     "        formatValue={(value) => `${value}건`}",
     ...(values.formatShare ? ["        formatShare={(share) => `${Math.round(share * 100)}%`}"] : []),
+    ...(values.formatSliceLabel ? ["        formatSliceLabel={(item, share) => `${item.label} ${Math.round(share * 100)}%`}"] : []),
     ...attributeLines(pieChartProps(values), "        "),
     ...(center ? ['        center={<Text weight="semibold" style={{ fontSize: "var(--ids-font-size-page-title)", lineHeight: "var(--ids-line-height-page-title)" }}>198건</Text>}'] : []),
     "      />",
@@ -636,7 +642,7 @@ export function ChartPlaygroundDemos() {
         id="pie-chart-playground"
         numbered={false}
         title="PieChart 조합 편집기"
-        description="파이와 도넛, 조각 사이의 간격, 조각과 범례에 적을 숫자를 바꿔 봅니다. valueLabels가 auto면 범례에 비중이 없을 때만 조각에 적습니다."
+        description="파이와 도넛, 조각 사이의 간격, 조각과 범례에 적을 숫자를 바꿔 봅니다. valueLabels가 auto면 범례에 비중이 없을 때만 조각에 적습니다. formatSliceLabel을 켜거나 valueLabelPlacement를 outside로 바꾸면 범례와 관계없이 적습니다."
       >
         <PropsPlayground label="PieChart" minPreviewWidth={280} controls={pieChartPlaygroundControls} defaults={pieChartPlaygroundDefaults} code={pieChartPlaygroundCode}>
           {(values) => <PieChartPlaygroundExample values={values} />}

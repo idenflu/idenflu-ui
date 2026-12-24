@@ -40,6 +40,11 @@ const slices: readonly PieChartItem[] = items;
 <PieChart label="비중" items={items} sliceGap={2} valueLabels="value" legendValues="both" formatShare={(share) => share.toFixed(2)} />;
 // @ts-expect-error The slices hold one number, so both belong in the legend.
 <PieChart label="비중" items={items} valueLabels="both" />;
+<PieChart label="비중" items={items} valueLabelPlacement="outside" formatSliceLabel={(item: PieChartItem, share: number) => `${item.label} ${share.toFixed(2)}`} />;
+// @ts-expect-error A label is one line of text. An empty string leaves it out.
+<PieChart label="비중" items={items} formatSliceLabel={(item) => <b>{item.label}</b>} />;
+// @ts-expect-error Labels are inside or outside the slices.
+<PieChart label="비중" items={items} valueLabelPlacement="top" />;
 // @ts-expect-error A pie has no axis to read along.
 <PieChart label="비중" items={items} tooltip="axis" />;
 const curve: ChartCurve = 'step';
