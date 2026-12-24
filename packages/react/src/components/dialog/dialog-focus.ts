@@ -1,3 +1,5 @@
+import { hidePressedRing } from "../../shared/press-focus";
+
 const candidates =
   'a[href],button,input:not([type="hidden"]),select,textarea,[tabindex]';
 // Node.DOCUMENT_POSITION_* without relying on a global Node.
@@ -142,17 +144,21 @@ export function restoreOpenerFocus(
   last?: Element | null
 ) {
   const found = openers.get(dialog);
+  if (!found) return;
   openers.delete(dialog);
   const doc = dialog.ownerDocument;
-  for (const element of found ?? []) {
+  const moved = () => {
     const active = doc.activeElement;
-    if (
+    return (
       active &&
       active !== doc.body &&
       active !== last &&
       !dialog.contains(active)
-    )
-      return;
+    );
+  };
+  for (const element of found) {
+    if (moved()) break;
     element.focus({ preventScroll: true });
   }
+  hidePressedRing(doc);
 }

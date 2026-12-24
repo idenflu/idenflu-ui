@@ -8,9 +8,9 @@ module.exports = defineConfig({
   testDir: '.',
   testMatch: [
     'site/overlays.spec.cjs', 'site/select-binding-reset.spec.cjs', 'site/datetime-picker.spec.cjs', 'site/dialog-motion.spec.cjs',
-    'tests/dialog-in-form.spec.js',
+    'tests/dialog-in-form.spec.js', 'tests/dialog-pressed-focus.spec.js',
   ],
-  grep: /native dialog, select|anchored layers|Select binding resets|datetime selection stays pending|datetime range rejects|dialog motion plays|a form in a (mounted|portal) Dialog|in (a|the) dialog .*submit/,
+  grep: /native dialog, select|anchored layers|Select binding resets|datetime selection stays pending|datetime range rejects|dialog motion plays|a form in a (mounted|portal) Dialog|in (a|the) dialog .*submit|a press opens/,
   projects: ['chromium', 'firefox', 'webkit'].map(browserName => ({
     name: browserName,
     use: { browserName, viewport: { width: 1440, height: 1000 }, colorScheme: 'light', launchOptions: {} },

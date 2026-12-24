@@ -5,6 +5,11 @@ import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { lockDialogScroll } from "../../shared/dialog-scroll-lock";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { enterModal } from "../../shared/modal-stack";
+import {
+  focusPressedControl,
+  hidePressedRing,
+  trackPress,
+} from "../../shared/press-focus";
 import { useValue } from "../../shared/use-value";
 import { Size } from "../../shared/types";
 import {
@@ -250,6 +255,7 @@ export const Dialog = React.forwardRef<
   useClientLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
+    trackPress(dialog.ownerDocument);
     if (open) {
       // Opens once the content is in the portal, so focus lands on what stays.
       if (!formHost && dialog.closest("form")) return;
@@ -261,6 +267,7 @@ export const Dialog = React.forwardRef<
       try {
         if (!dialog.open) {
           exitModal();
+          focusPressedControl(dialog.ownerDocument);
           rememberOpener(dialog);
           // A dialog opened again while it fades out still has a box, so the last reading applies.
           if (!dialog.getClientRects().length)
@@ -282,6 +289,7 @@ export const Dialog = React.forwardRef<
         const target = initialFocusRef?.current;
         if (target && dialog.contains(target))
           target.focus({ preventScroll: true });
+        hidePressedRing(dialog.ownerDocument);
         lock?.restorePosition();
       } catch (error) {
         lock?.release();

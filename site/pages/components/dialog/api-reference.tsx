@@ -55,7 +55,7 @@ export function KeyboardReference() {
       id="dialog-keyboard"
       numbered={false}
       title="키보드"
-      description="모달로 열면 배경을 조작할 수 없고, 포커스가 대화상자 안에서 순환합니다. 닫거나 열린 채 렌더링에서 제거하면 열기 전 포커스가 있던 요소로 돌아갑니다. Popover나 DropdownMenu 안에서 열었고 그 팝업이 닫혔다면 팝업을 연 버튼으로 돌아갑니다."
+      description="모달로 열면 배경을 조작할 수 없고, 포커스가 대화상자 안에서 순환합니다. 닫거나 열린 채 렌더링에서 제거하면 열기 전 포커스가 있던 요소로 돌아갑니다. Popover나 DropdownMenu 안에서 열었고 그 팝업이 닫혔다면 팝업을 연 버튼으로 돌아갑니다. 마우스나 터치로 여닫을 때는 옮긴 포커스에 테두리를 표시하지 않습니다."
     >
       <ReferenceTable
         label="Dialog 키보드"
