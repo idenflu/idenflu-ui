@@ -101,7 +101,7 @@ export function DrawerDemos() {
         <TableRow><TableHeaderCell scope="row"><code>size</code></TableHeaderCell><TableCell>md · 480px</TableCell><TableCell>sm · md · lg · full 또는 픽셀 숫자</TableCell></TableRow>
         <TableRow><TableHeaderCell scope="row"><code>variant</code></TableHeaderCell><TableCell>default</TableCell><TableCell>divided는 제목과 하단 동작 영역에 구분선을 표시합니다.</TableCell></TableRow>
       </TableBody></Table>
-      <p className="site-caption">열린 동안 배경 스크롤과 포커스 이동을 제한하고 닫으면 실행 버튼으로 돌아갑니다. Escape는 가장 위의 팝업부터 닫습니다. 움직임 줄이기 설정에서는 등장 애니메이션을 생략합니다.</p>
+      <p className="site-caption">열린 동안 배경 스크롤과 포커스 이동을 제한하고 닫으면 실행 버튼으로 돌아갑니다. Escape는 가장 위의 팝업부터 닫습니다. 움직임 줄이기 설정에서는 등장 애니메이션을 생략합니다. 앱의 viewport 메타 태그에 <code>viewport-fit=cover</code>를 지정했다면 노치와 홈 표시줄에 가려지지 않도록 가장자리의 여백을 늘립니다.</p>
     </Section><DrawerPlaygroundDemos /><PlacementDrawer /><LongContentDrawer />
     <APIReference />
     <KeyboardReference />
