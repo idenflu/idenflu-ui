@@ -175,7 +175,7 @@
   padding: 0 var(--_select-padding);
   color: var(--field-text, var(--text));
   font: inherit;
-  font-size: var(--font-size-body);
+  font-size: max(var(--_field-min-font-size), var(--font-size-body));
   line-height: var(--line-height-control);
   text-align: left;
   cursor: pointer;
@@ -417,7 +417,7 @@
   overflow: hidden;
   padding-inline: var(--_select-padding);
   color: var(--field-text, var(--text));
-  font-size: var(--font-size-body);
+  font-size: max(var(--_field-min-font-size), var(--font-size-body));
   line-height: var(--line-height-control);
   text-overflow: ellipsis;
   white-space: nowrap;

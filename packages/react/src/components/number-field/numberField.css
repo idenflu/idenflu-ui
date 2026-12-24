@@ -1,5 +1,5 @@
 .idsNumberField-unit {
-  font-size: var(--font-size-body);
+  font-size: max(var(--_field-min-font-size), var(--font-size-body));
   line-height: var(--line-height-control);
 
   .idsField-control:has(> .idsField-input:disabled) > & {
@@ -103,5 +103,10 @@
       border-inline-start: 1px solid var(--border);
       border-end-end-radius: var(--_step-radius);
     }
+  }
+
+  /* 글자가 커지고 버튼이 좌우로 놓이는 만큼, 값과 단위 사이를 좁혀 긴 금액이 잘리지 않게 한다. */
+  .idsField-group > .idsField-input:has(+ .idsNumberField-unit) {
+    padding-inline-end: var(--space-02);
   }
 }

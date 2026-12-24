@@ -34,7 +34,7 @@
 /* Compare the allocated field width to the size of the displayed digits. */
 .idsDatePicker-body:has(> .idsDatePicker-rangeGroup) {
   container: picker-range / inline-size;
-  font-size: var(--font-size-body);
+  font-size: max(var(--_field-min-font-size), var(--font-size-body));
 }
 
 .idsDatePicker-rangeGroup {

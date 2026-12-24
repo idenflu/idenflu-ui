@@ -47,9 +47,9 @@ test('split styles preserve type defaults, theme tokens and forced-color overrid
   await mount(page, testInfo, markup);
 
   // Body and control roles derive from --font-size-base 14px and --line-height-base 22px,
-  // the same defaults the docs site shows.
+  // the same defaults the docs site shows. Fields keep 16px on touch screens (touch-input-size.spec.js).
   const input = page.getByRole('textbox', {name:'프로젝트 이름'});
-  await expect(input).toHaveCSS('font-size', '14px');
+  await expect(input).toHaveCSS('font-size', testInfo.project.use.hasTouch ? '16px' : '14px');
   await expect(input).toHaveCSS('line-height', '22px');
   await expect(page.getByRole('button', {name:'저장'})).toHaveCSS('line-height', '22px');
   const canvas = () => page.locator('html').evaluate(root =>
@@ -1734,7 +1734,7 @@ test('TextField and NumberField share input alignment and grouped control styles
     await expect(page.getByRole('spinbutton', {name})).toHaveCSS('text-align', alignment);
   }
   const input = page.getByRole('spinbutton', {name:'시작 정렬'});
-  await expect(input).toHaveCSS('font-size', '14px');
+  await expect(input).toHaveCSS('font-size', testInfo.project.use.hasTouch ? '16px' : '14px');
   const standalone = page.getByRole('textbox', {name:'단독 텍스트', exact:true});
   await expect(standalone).toHaveCSS('text-align', 'center');
   await expect(standalone).toHaveCSS('height', '36px');
@@ -3061,7 +3061,9 @@ test('range fields fit their own panel at either viewport width, including large
         action:group.querySelector('button').offsetWidth>0};
     }));
     for (const [i,box] of boxes.entries()) {
-      expect(box, JSON.stringify({width,enlarged,i})).toEqual({whole:true, stacked:width===272&&(enlarged||i>=4), action:true});
+      // Touch screens show field text at 16px, so two dates already stack at 272px.
+      const stacked = width===272 && (enlarged || i>=4 || Boolean(testInfo.project.use.hasTouch));
+      expect(box, JSON.stringify({width,enlarged,i})).toEqual({whole:true, stacked, action:true});
     }
   }
 });

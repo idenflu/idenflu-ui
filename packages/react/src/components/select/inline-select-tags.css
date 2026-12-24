@@ -18,6 +18,7 @@
 .idsSelect-placeholder {
   padding-inline: calc(var(--space-unit) * 1.25);
   color: var(--text-muted);
+  font-size: max(var(--_field-min-font-size), var(--font-size-body));
 }
 
 .idsSelect-tag,
