@@ -11,6 +11,7 @@ import {
   restoreOpenerFocus,
   tabSequence,
 } from "./dialog-focus";
+import { holdPlace, readPlace } from "./dialog-leave";
 
 type OpenProps = {
   /**
@@ -172,6 +173,8 @@ export const Dialog = React.forwardRef<
   const modalExit = React.useRef<(() => void) | undefined>(undefined);
   const activeModal = openedAsModal.current ?? modal;
   const defaultPosition = React.useRef(false);
+  const lockedPlace = React.useRef<DOMRect | undefined>(undefined);
+  const releasePlace = React.useRef<(() => void) | undefined>(undefined);
   const backdropPointerDown = React.useRef(false);
   const exitModal = () => {
     modalExit.current?.();
@@ -190,6 +193,8 @@ export const Dialog = React.forwardRef<
     const dialog = ref.current;
     if (!dialog) return;
     if (open) {
+      releasePlace.current?.();
+      releasePlace.current = undefined;
       const lock = activeModal
         ? lockDialogScroll(dialog.ownerDocument)
         : undefined;
@@ -222,12 +227,28 @@ export const Dialog = React.forwardRef<
         lock?.release();
         throw error;
       }
-      return lock?.release;
+      return (
+        lock &&
+        (() => {
+          lockedPlace.current = readPlace(dialog);
+          lock.release();
+        })
+      );
     } else if (!open) {
       backdropPointerDown.current = false;
       openedAsModal.current = null;
       exitModal();
+      // Every dialog closed in this update has ended its scroll lock by now.
+      const before = lockedPlace.current;
+      const after = before && readPlace(dialog);
+      lockedPlace.current = undefined;
       if (dialog.open) dialog.close();
+      if (before && after)
+        releasePlace.current = holdPlace(
+          dialog,
+          before.left - after.left,
+          before.top - after.top
+        );
       restoreOpenerFocus(dialog);
     }
   }, [open, activeModal, initialFocusRef, nativeCloses]);
