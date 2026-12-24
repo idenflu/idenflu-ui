@@ -93,6 +93,7 @@
   display: inline-grid;
   flex: none;
   place-items: center;
+  box-sizing: border-box;
   width: 32px;
   height: 32px;
   border: 1px solid var(--border);

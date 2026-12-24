@@ -396,6 +396,7 @@
   top: calc(100% + 6px);
   left: 0;
   z-index: var(--z-dropdown);
+  box-sizing: border-box;
   min-width: 100%;
   width: max-content;
   max-width: min(320px, var(--popup-available-width, calc(100vw - 24px)));
@@ -555,6 +556,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-02);
+  box-sizing: border-box;
   min-height: var(--_select-height);
   padding: var(--space-02) var(--_select-padding);
   color: var(--text);

@@ -39,6 +39,7 @@
       position: sticky;
       top: 0;
       z-index: 3;
+      box-sizing: border-box;
       height: var(--data-grid-header-height);
       padding-block: 0;
       background: var(--surface);

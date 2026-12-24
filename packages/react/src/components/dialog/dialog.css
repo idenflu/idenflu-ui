@@ -61,10 +61,6 @@
     }
 
     /* Reset UA margins without outranking app rules for the same slots. */
-    & :where(.idsDialog-title) {
-      margin: 0;
-    }
-
     & :where(.idsDialog-title + p) {
       margin-block: var(--space-01) 0;
       margin-inline: 0;
@@ -192,6 +188,7 @@
 }
 
 .idsDialog-title {
+  margin: 0;
   padding-block: var(--space-04);
   padding-inline: var(--space-04);
   font-weight: var(--font-weight-medium);

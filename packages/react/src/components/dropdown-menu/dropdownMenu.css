@@ -8,6 +8,7 @@
   top: calc(100% + 6px);
   left: 0;
   z-index: var(--z-dropdown);
+  box-sizing: border-box;
   min-width: 160px;
   max-width: calc(100vw - 48px);
   padding: 0;
@@ -25,7 +26,6 @@
 
     /* Set with a max-height while neither side of the trigger has room for all of it. */
     &[data-scrollable] {
-      box-sizing: border-box;
       overflow: auto;
       overscroll-behavior: contain;
     }
