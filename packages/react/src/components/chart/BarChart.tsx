@@ -372,6 +372,7 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
               key={`${ids[index]}-${column ?? (value! < 0 ? "loss" : "total")}${inside ? "-part" : ""}`}
               // Between the lines of a hatched bar a number needs the halo of the outer numbers.
               className={value === null ? "idsChart-axis" : inside && !incomplete(index) ? "idsBarChart-inside" : "idsChart-value"}
+              data-inside={inside}
               data-tone={look?.tone}
               data-slot={look?.slot}
               style={inside ? seriesColor(series[column!].color) : undefined}

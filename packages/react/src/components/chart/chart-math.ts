@@ -407,14 +407,15 @@ export function slicePath(center: Point, slice: Slice, gap: number, { grow = 0, 
   return `${edge}${at(Math.max(inner, tip), middle)}Z`;
 }
 
-/** Whether a box lies inside a slice. */
-export function sliceHolds(center: Point, { inner, outer, start, end }: Slice, box: Rect): boolean {
+/** Whether a box lies inside a slice, clear of both straight edges. */
+export function sliceHolds(center: Point, { inner, outer, start, end }: Slice, box: Rect, side = 0): boolean {
   const right = box.x + box.width, bottom = box.y + box.height;
   const nearest = { x: Math.max(box.x, Math.min(center.x, right)), y: Math.max(box.y, Math.min(center.y, bottom)) };
   if (fromCenter(center, nearest).distance < inner) return false;
   return [[box.x, box.y], [right, box.y], [box.x, bottom], [right, bottom]].every(([x, y]) => {
     const { distance, angle } = fromCenter(center, { x, y });
-    return distance <= outer && angle >= start && angle <= end;
+    if (distance > outer || angle < start || angle > end) return false;
+    return !side || distance * Math.sin(Math.min(angle - start, end - angle, Math.PI / 2)) >= side;
   });
 }
 

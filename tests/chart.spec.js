@@ -229,6 +229,15 @@ test('charts need only styles.css, keep 3:1 against a card and leave the host pa
 
   // The visible size of the number text follows the package, not the 18px host page.
   await expect(page.locator('#default .idsChart-value').first()).toHaveCSS('font-size', '12px');
+  // Stack totals lead, with each part between its total and the axis. Pie labels keep their own weight.
+  for (const [selector, weight] of [
+    ['#stacked .idsChart-value', '600'], ['#stacked .idsBarChart-inside', '500'],
+    ['#stacked .idsChart-axis', '400'], ['#pies .idsPieChart-label', '600'],
+  ]) {
+    const label = page.locator(selector).first();
+    await expect(label).toHaveCSS('font-size', '12px');
+    await expect(label).toHaveCSS('font-weight', weight);
+  }
   // A narrow axis starts near the data, and the two values keep a visible distance.
   const [first, second] = await page.locator('#rate .idsLineChart-line').evaluate(node => node.getAttribute('d').match(/ ([\d.]+)/g).map(Number));
   expect(first - second).toBeGreaterThan(0.5);
@@ -818,7 +827,7 @@ const slicePaint = plot => plot.evaluate(async node => {
   return slices.map(slice => {
     const {width, height} = slice.ownerSVGElement.viewBox.baseVal, start = slice.getPointAtLength(0);
     const label = slice.parentElement.querySelector('.idsPieChart-label');
-    return {d:slice.getAttribute('d'), radius:Math.round(Math.hypot(start.x - width/2, start.y - height/2)),
+    return {d:slice.getAttribute('d'), startX:start.x - width/2, radius:Math.round(Math.hypot(start.x - width/2, start.y - height/2)),
       fill:rgb(slice), text:label && rgb(label)};
   });
 });
@@ -844,6 +853,9 @@ test('hover changes only the pointed fill and leaves a different selection expan
     await page.mouse.click(x + 96, y);
     const picked = await slicePaint(plot);
     expect(picked[0].radius).toBe(before[0].radius + 4);
+    // On a dark surface the two touching 1px strokes must also clear one another.
+    const overlap = testInfo.project.use.colorScheme === 'dark' ? 1 : 0;
+    expect(picked[0].startX - before[0].startX - overlap).toBeCloseTo(2);
     expect(picked.slice(1)).toEqual(before.slice(1));
     await page.mouse.move(x - 48, y + 84);
     await expect(plot).toHaveAttribute('aria-valuetext', /^전화/);

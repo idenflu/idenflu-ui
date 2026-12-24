@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { useLocale } from "../locale/LocaleProvider";
-import { fromCenter, legendList, legendPlace, onCircle, partAt, shares, sliceCut, sliceHolds, sliceLabels, slicePath, slotCount, textWidth, type Rect, type Slice } from "./chart-math";
+import { fromCenter, legendList, legendPlace, onCircle, partAt, shares, sliceCut, sliceHolds, sliceLabels, slicePath, slotCount, textWidth, type Point, type Rect, type Slice } from "./chart-math";
 import { ChartLegend, ChartPlot, markerPath, rootStyle, seriesColor, slotMark, useDataProblem, useSelection, useSlots, useWidth } from "./chart-parts";
 import type { ChartClassNames, ChartColors, ChartLegendAlign } from "./chart-types";
 import type { ProportionBarItem } from "./ProportionBar";
@@ -73,7 +73,7 @@ const pieChart = cva("idsChart-root idsPieChart-root", {
 });
 
 /** Room for the chosen slice to grow, and for the markers outside it, which stay clear of a grown one. */
-const grow = 4, markerRoom = 18, markerAt = 12;
+const grow = 4, selectionGap = 2, markerRoom = 18, markerAt = 12;
 /** Widths a narrow slice answers to, for a cursor and for a finger. */
 const cursorReach = 10, fingerReach = 24;
 /** Below this width a list on the right leaves the chart too little room and moves below it. */
@@ -84,6 +84,19 @@ const minCircle = 36;
 const lineOut = 10, lineOutMarker = 20, lineAside = 6, lineEnd = 4;
 /** An outline leaves a slice this much of its color halfway along, and a ring this much with both lines. */
 const minColor = 2, minRing = 4;
+
+/** Only the chosen slice gives up space. Its neighbours and the labels stay put. */
+function chosenGap(center: Point, slice: Slice, gap: number, inset: number, label?: Rect) {
+  // slicePath takes half the gap from each edge. At zero, two half-strokes also meet there.
+  const wider = gap + 2 * (selectionGap + (gap ? 0 : 1 - inset));
+  if (!sliceCut(slice, wider, inset)) return gap;
+  const side = wider / 2 + inset;
+  const { start, end, inner, outer } = slice;
+  if ((end - start) * (inner + outer) / 2 < wider + 2 * inset + minColor) return gap;
+  if (inner && (inner + inset) * Math.sin(Math.min((end - start) / 2, Math.PI / 2)) <= side) return gap;
+  if (label && !sliceHolds(center, slice, label, side + inset)) return gap;
+  return wider;
+}
 
 /**
  * Draws a slice and moves it between its own two sizes and colors. A chart with a new size or new data is
@@ -274,6 +287,7 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
             const active = index === selection.index, selected = index === selection.chosenIndex;
             const inset = bordered && !thin[index] ? 0.5 : 0;
             const { text, box } = numbers[index] ?? {};
+            const still = slicePath(middle, slice, gap, { inset });
             const at = onCircle(middle, outer + markerAt, (slice.start + slice.end) / 2);
             const marked = share >= 0.06 && share < 1, leader = lines.find((line) => line.index === index);
             return (
@@ -284,8 +298,8 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
                 )}
                 {/* Without an outline, slices that touch run a little under each other, or the background shows through between them. */}
                 <PieSlice
-                  still={slicePath(middle, slice, gap, { inset })}
-                  grown={slicePath(middle, slice, gap, { grow, inset })}
+                  still={still}
+                  grown={selected ? slicePath(middle, slice, chosenGap(middle, slice, gap, inset, box), { grow, inset }) : still}
                   strokeWidth={bordered ? (thin[index] ? 0 : 1) : gap ? 0 : 1}
                   data-thin={thin[index] || undefined}
                   {...{ selected, active }}

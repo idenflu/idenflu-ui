@@ -1142,6 +1142,35 @@ test('#252: the pointer reads a slice without moving it, and only the chosen one
   }
 });
 
+test('only the selected slice opens another 2px on each side, even with an outline', async () => {
+  const corners = path => {
+    const values = path.match(/-?[\d.]+(?:e-?\d+)?/g).map(Number);
+    // A quarter from twelve to three o'clock. Both edges are parallel to an axis.
+    return [values[0] - 320, 320 - values[8]];
+  };
+  const items = [25, 75].map((value, i) => ({id:String(i), label:String(i), value}));
+  const view = await fixture(pie({ items }));
+  for (const variant of ['pie', 'donut']) for (const bordered of [false, true]) for (const sliceGap of [0, 2, 6]) {
+    const props = { items, variant, bordered, sliceGap, valueLabels:'none' };
+    await view.render(pie({ ...props, value:null }));
+    const before = sliceShapes(view);
+    await view.render(pie({ ...props, value:'0' }));
+    const after = sliceShapes(view);
+    assert.equal(after[1], before[1]);
+    const initial = corners(before[0]);
+    corners(after[0]).forEach((offset, i) => {
+      const visible = offset - initial[i] - (sliceGap === 0 ? 1 : 0);
+      assert.ok(Math.abs(visible - 2) < 1e-6, [variant, bordered, sliceGap, visible].join(' '));
+    });
+  }
+  const tiny = [{...items[0], value:0.01}, items[1]];
+  await view.render(pie({items:tiny, value:'0', bordered:true, sliceGap:2}));
+  const shape = sliceShapes(view)[0];
+  assert.equal(corners(shape)[0], 0, 'do not cut a tiny slice');
+  assert.doesNotMatch(shape, /NaN|Infinity/);
+  await view.dispose();
+});
+
 test('#252: slices move between their own shapes and jump to a new size', async () => {
   const moves = view => view.all('.idsPieChart-slice').map(node => node.dataset.moves === 'true');
   const view = await fixture(pie({ sliceGap: 0, value: null }));
