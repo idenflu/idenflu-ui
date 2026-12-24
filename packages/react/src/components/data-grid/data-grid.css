@@ -598,7 +598,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.idsDataGrid-selectCell {
+:is(.idsDataGrid-selectCell, .idsDataGrid-cardSelect) {
   & .idsSelection {
     inline-size: var(--selection-size);
   }
@@ -789,6 +789,176 @@
 
 .idsDataGrid-editorError {
   color: var(--text-danger);
+}
+
+/* Cards */
+
+/* A narrow grid on a wide screen misses the media queries above. */
+.idsDataGrid-root[data-layout="cards"] > .idsDataGrid-toolbar {
+  & .idsDataGrid-tools {
+    width: 100%;
+  }
+
+  & .idsDataGrid-search {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}
+
+/* The controls of the header row, above the cards. */
+.idsDataGrid-cardBar,
+.idsDataGrid-cardFilters {
+  flex: none;
+  gap: var(--space-03);
+  padding-inline: var(--space-04);
+  padding-block-end: var(--space-04);
+}
+
+.idsDataGrid-cardBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.idsDataGrid-cardSort {
+  display: flex;
+  align-items: center;
+  /* Beside the checkbox on most phones. On a row of its own it fills the row up to 320px. */
+  flex: 1 1 128px;
+  gap: var(--space-01);
+  min-width: 0;
+  max-width: 320px;
+  margin-inline-start: auto;
+
+  & .idsSelect-field {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.idsDataGrid-cardFilters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+
+  & > div {
+    display: grid;
+    align-content: start;
+    gap: var(--space-01);
+    min-width: 0;
+  }
+
+  & > div > span:first-child {
+    color: var(--text-secondary);
+    font-size: var(--font-size-caption);
+    line-height: var(--line-height-caption);
+  }
+
+  & > div > .idsField-input {
+    box-sizing: border-box;
+    width: 100%;
+  }
+}
+
+.idsDataGrid-cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.idsDataGrid-card {
+  --_card-padding: var(--space-04);
+
+  display: flex;
+  gap: var(--space-03);
+  padding: var(--_card-padding) var(--space-04);
+  border-block-end: 1px solid var(--border-subtle);
+
+  .idsDataGrid-compact & {
+    --_card-padding: var(--space-02);
+  }
+
+  &:last-child {
+    border-block-end: 0;
+  }
+
+  &[data-row-selectable] {
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    .idsDataGrid-scroll:not([data-scrolling]) &:hover {
+      background: var(--surface-hover);
+    }
+  }
+
+  &:has(:focus-visible) {
+    background: var(--surface-hover);
+  }
+
+  &[data-selected] {
+    background: var(--surface-selected);
+  }
+
+  @media (hover: hover) {
+    .idsDataGrid-scroll:not([data-scrolling]) &[data-selected]:hover {
+      background: var(--surface-selected-hover);
+    }
+  }
+}
+
+.idsDataGrid-cardSelect {
+  flex: none;
+}
+
+.idsDataGrid-cardBody {
+  display: grid;
+  flex: 1;
+  gap: var(--space-02);
+  min-width: 0;
+}
+
+.idsDataGrid-cardHead {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-03);
+}
+
+.idsDataGrid-cardTitle {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--font-weight-medium);
+}
+
+.idsDataGrid-cardAside {
+  display: grid;
+  gap: var(--space-01);
+  max-width: 50%;
+  text-align: end;
+}
+
+/* Every card lists the same columns, so their values line up from card to card. */
+.idsDataGrid-cardFields {
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  gap: var(--space-01) var(--space-04);
+  margin: 0;
+
+  & > dt {
+    color: var(--text-secondary);
+  }
+
+  & > dd {
+    min-width: 0;
+    margin: 0;
+  }
+}
+
+.idsDataGrid-cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-02);
 }
 
 .idsDataGrid-state {

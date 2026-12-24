@@ -1679,6 +1679,10 @@
       }
     },
     "DataGrid<T>": {
+      "cardBreakpoint": {
+        "type": "number | undefined",
+        "optional": true
+      },
       "className": {
         "type": "string | undefined",
         "optional": true
@@ -1967,6 +1971,10 @@
       },
       "align": {
         "type": "\"center\" | \"end\" | \"start\" | undefined",
+        "optional": true
+      },
+      "card": {
+        "type": "\"action\" | \"aside\" | \"field\" | \"hidden\" | \"title\" | undefined",
         "optional": true
       },
       "cell": {

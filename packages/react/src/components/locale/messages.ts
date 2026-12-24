@@ -300,6 +300,8 @@ export interface DataGridMessages {
   resetColumns?: string;
   visibleColumnsHint: string;
   hiddenFilters: string;
+  /** Filters in effect while cards hide their inputs. */
+  appliedFilters?: string;
   removeFilter: (column: string, value: string) => string;
   filter: (column: string) => string;
   filterContains: string;
@@ -317,6 +319,10 @@ export interface DataGridMessages {
   sortHelp: string;
   sortState: (priority: number, ascending: boolean) => string;
   unsorted: string;
+  /** Sort controls above the cards, which have no column headers. */
+  sortBy?: string;
+  /** Names the button that reverses the sort. `ascending` is the order it changes to. */
+  sortDirection?: (ascending: boolean) => string;
   columnWidth: (column: string) => string;
   resizeHelp: string;
   resizeHint: string;
@@ -636,6 +642,7 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     resetColumns: "기본 열 복원",
     visibleColumnsHint: "최소 한 개의 열을 표시합니다.",
     hiddenFilters: "숨긴 열 필터",
+    appliedFilters: "적용한 필터",
     removeFilter: (column, value) => `${column} 필터 해제: ${value}`,
     filter: (column) => `${column} 필터`,
     filterContains: "포함하는 값",
@@ -655,6 +662,9 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     sortState: (priority, ascending) =>
       `${priority}순위 ${ascending ? "오름차순" : "내림차순"}`,
     unsorted: "정렬 안 함",
+    sortBy: "정렬 기준",
+    sortDirection: (ascending) =>
+      ascending ? "오름차순으로 바꾸기" : "내림차순으로 바꾸기",
     columnWidth: (column) => `${column} 열 너비`,
     resizeHelp:
       "방향키로 10px, Shift와 함께 1px 조절합니다. Home과 End로 최소·최대 너비를 선택하고 Enter 또는 더블클릭으로 원래 너비 설정을 복구합니다.",
@@ -919,6 +929,7 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     resetColumns: "Restore default columns",
     visibleColumnsHint: "At least one column stays visible.",
     hiddenFilters: "Filters on hidden columns",
+    appliedFilters: "Applied filters",
     removeFilter: (column, value) => `Remove ${column} filter: ${value}`,
     filter: (column) => `Filter ${column}`,
     filterContains: "Contains",
@@ -938,6 +949,9 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     sortState: (priority, ascending) =>
       `Sort ${priority}, ${ascending ? "ascending" : "descending"}`,
     unsorted: "Not sorted",
+    sortBy: "Sort by",
+    sortDirection: (ascending) =>
+      ascending ? "Sort ascending" : "Sort descending",
     columnWidth: (column) => `${column} column width`,
     resizeHelp:
       "Arrow keys resize by 10px, or 1px with Shift. Home and End choose the minimum and maximum width, and Enter or a double click restores the original width.",

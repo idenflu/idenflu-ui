@@ -102,6 +102,7 @@ const displayProps: readonly PropertyRow[] = [
   ['toolbarOrder','기본 순서','지정한 도구를 먼저 배치하고 누락한 도구는 기본 순서로 뒤에 붙입니다. 중복·알 수 없는 키는 무시합니다. 표시 조건은 각 도구의 속성을 따르며 DOM과 Tab 순서도 함께 바뀝니다.'],
   ['toolbarActions','undefined','호출 측에서 직접 구현한 상시 작업의 UI입니다. 기본 위치는 내장 도구 뒤이며 toolbarOrder의 actions로 묶음을 이동합니다. loading·error에서도 자동으로 비활성화하지 않으므로 각 버튼의 disabled를 직접 지정하세요.'],
   ['maxHeight','undefined','툴바·푸터를 제외한 표 뷰포트의 최대 높이입니다. 숫자는 px이며 문자열은 CSS 길이입니다. 가상화에서 fillHeight가 꺼져 있고 maxHeight를 생략하면 480px을 사용합니다. 유효하지 않은 숫자나 none 등의 해제 값에도 480px을 적용합니다. 가상화에서 문자열은 실제로 높이를 제한하는 값이어야 렌더링 행이 줄어듭니다. 본문이 넘치면 그리드 안에서 스크롤하며 헤더와 필터 행은 위에 고정합니다.'],
+  ['cardBreakpoint','undefined','그리드 너비가 이 값(px)보다 좁으면 표 대신 행마다 카드 하나로 표시합니다. 화면이 아니라 그리드 너비와 비교합니다. 카드에서 열을 놓을 자리는 열의 card로 정합니다. 생략하면 항상 표로 표시하며, 서버 렌더링과 너비를 재기 전에는 표로 표시합니다.'],
   ['fillHeight','false','높이가 정해진 세로 flex 컨테이너의 남은 높이를 채웁니다. 가상화에서는 일반 블록 부모의 높이도 넘지 않으며, 그 높이가 정해지지 않으면 표 뷰포트를 480px로 제한해 화면 근처의 행만 렌더링합니다. maxHeight를 함께 지정하면 표 뷰포트에 상한을 적용합니다.'],
   ['virtualized','false','true 또는 옵션 객체로 세로 행 가상화를 켭니다. 화면 근처 행을 렌더링하고 실제 행 높이를 측정합니다. rows에서 행을 지우거나 더해도 보던 위치를 유지하고, 남은 행이 부족하면 마지막 행이 보이는 위치로 맞춥니다.'],
   ['pagination','!virtualized','일반 표는 기본 true, 가상화는 기본 false입니다. 가상화와 함께 true를 지정하면 현재 페이지 안에서 가상화합니다.'],
@@ -134,6 +135,7 @@ const columnProps: readonly PropertyRow[] = [
   ['maxWidth','600','열의 최대 px 너비입니다. 1 이상의 유한한 수를 내림하며 최소 너비보다 작으면 최소 너비로 보정합니다.'],
   ['resizable','true','false이면 해당 열의 드래그·키보드 너비 조절 핸들을 숨깁니다. width와 flex 계산은 그대로 적용합니다.'],
   ['truncate','false','셀 내용을 한 줄로 표시하고 넘치는 부분을 말줄임합니다. 잘린 셀에 포인터를 올리거나 Tab으로 이동하면 전체 내용을 셀 위에 표시하고 Escape로 닫습니다. 셀에 링크나 편집 버튼이 있으면 그 요소에 포커스할 때 표시하므로 Tab 정지가 늘지 않습니다. 열 제목은 말줄임하지 않습니다. cell에서는 글자나 인라인 요소를 반환하세요.'],
+  ['card',"'field'",'cardBreakpoint로 행을 카드로 표시할 때 열을 놓을 자리입니다. title은 카드 제목, aside는 제목 오른쪽, field는 열 제목과 값, action은 카드 아래의 동작이고 hidden은 카드에서만 숨깁니다. title을 지정한 열이 없으면 자리를 정하지 않은 첫 열이 제목이 됩니다. 표시 열에서 숨긴 열은 카드에도 표시하지 않습니다.'],
   ['pinned','undefined','보이는 열의 시작 부분으로 이동해 가로 스크롤에서 고정합니다. 여러 고정 열은 입력 순서를 유지합니다. 선택 체크박스 열도 시작 위치에 함께 고정합니다. 표 안에 고정 열과 다른 열의 최소 너비를 함께 표시할 공간이 없거나 화면이 600px 이하이면 고정을 해제하고, 공간이 생기면 지정한 너비 그대로 다시 고정합니다.'],
   ['filter','undefined','text는 대소문자와 띄어쓰기를 구분하지 않는 부분 일치, number는 최소·최대 포함 범위, date는 시작일과 종료일을 포함한 기간, select는 문자열 완전 일치입니다. date는 값의 앞부분에 적힌 연월일만 비교하고 시간대를 바꾸지 않으며, 비었거나 날짜가 아닌 값은 기간을 지정하면 제외합니다. multi-select는 문자열 배열 중 하나와 일치하면 통과(OR)하며 다른 열·전체 검색과는 AND로 결합합니다. 빈 배열은 전체 조회입니다. select·multi-select 목록과 date의 달력은 스크롤 영역에 잘리지 않습니다.'],
   ['filterOptions','[]','select·multi-select 공통 선택지입니다. value는 accessor 결과를 문자열로 바꾼 값과 비교합니다. select는 빈 문자열이 전체 조회이며 multi-select는 빈 배열 또는 키 생략이 전체 조회입니다. multi-select의 빈 문자열 선택지는 미지정(null·undefined·빈 문자열) 값과 일치합니다.'],
@@ -396,7 +398,7 @@ const filters: DataGridFilters = {
   name: '문서', status: ['진행 중', '검토 중'], hours: { min: '0', max: '40' },
 };`}</CodeExample>
       <PropertyTable title="DataGridVirtualizationOptions" contracts="DataGridVirtualizationOptions" rows={[
-        ['estimateRowHeight','56 / compact: 40','최초 행 높이 추정치(px)입니다. 유한한 양수는 16~1000으로 제한하며 실제로 렌더링된 행은 측정한 높이를 사용합니다. 실제 행 높이에 가까울수록 스크롤 위치 보정이 줄어듭니다.'],
+        ['estimateRowHeight','56 / compact: 40','최초 행 높이 추정치(px)입니다. 유한한 양수는 16~1000으로 제한하며 실제로 렌더링된 행은 측정한 높이를 사용합니다. 실제 행 높이에 가까울수록 스크롤 위치 보정이 줄어듭니다. 카드에는 적용하지 않습니다.'],
         ['overscan','8','뷰포트 앞뒤에 여유로 렌더링할 행 수입니다. 유한한 0 이상의 수를 내림해 0~100으로 제한합니다. 편집·포커스 유지용 행은 별도로 남을 수 있습니다.'],
       ]} />
       <PropertyTable title="DataGridFooterContext<T>" contracts="DataGridFooterContext<T>" rows={[
@@ -452,6 +454,8 @@ const filters: DataGridFilters = {
           ['.idsDataGrid-pinned / .idsDataGrid-selectCell / .idsDataGrid-filterRow', '시작 고정 셀, 선택 체크박스 셀, 필터 행입니다. 고정 위치는 그리드가 계산합니다.'],
           ['.idsDataGrid-root[data-pinning="released"]', '표 안에 다른 열을 표시할 공간이 없어 고정을 잠시 해제한 상태입니다. 600px 이하 화면의 해제는 미디어 쿼리로 처리하므로 이 속성을 표시하지 않습니다.'],
           ['.idsDataGrid-tools[data-size] / .idsDataGrid-filterRow[data-size]', 'toolbarSize를 적용하는 상단 도구와 컬럼 필터의 크기 범위입니다. 본문 데이터 행과 푸터는 이 범위에 포함하지 않습니다.'],
+          ['.idsDataGrid-root[data-layout="cards"] / .idsDataGrid-card', '행을 카드로 표시한 상태와 카드 하나입니다. 선택한 카드에는 data-selected를 표시합니다.'],
+          ['.idsDataGrid-cardBar / .idsDataGrid-cardFilters', '카드 위의 전체 선택·정렬 영역, 필터 버튼으로 여는 열 필터 영역입니다.'],
           ['.idsDataGrid-truncatedValue / .idsDataGrid-fullValue', 'truncate를 켠 열에서 한 줄로 표시하는 값, 포인터나 포커스로 여는 전체 내용입니다.'],
           ['.idsDataGrid-cellContent / .idsDataGrid-editor / .idsDataGrid-editorError', '읽기 상태의 셀 내용, 편집 입력·버튼 묶음, 편집 오류입니다.'],
           ['.idsDataGrid-selectionActions / .idsDataGrid-state / .idsDataGrid-footer', '선택 액션 묶음, 로딩·오류·빈 상태 안내, 상태·페이지 영역입니다.'],
@@ -468,8 +472,9 @@ const filters: DataGridFilters = {
         <div><dt>선택 범위</dt><dd>헤더 체크박스는 페이지 이동이 켜져 있으면 현재 페이지의 선택 가능한 행, 꺼져 있으면 검색 결과 전체에 적용합니다. showSelectAllResults를 켜면 페이지를 모두 선택한 뒤 검색 결과 전체를 별도 버튼으로 선택합니다. 대상은 DataGrid에 전달한 rows이며 서버에서 조회하지 않은 데이터는 포함하지 않습니다. 선택은 안정적인 ID로 페이지와 검색 조건 사이에서 유지하고, 조건을 바꿔도 자동으로 추가·제거하지 않습니다. 링크·버튼·입력 조작과 텍스트 드래그는 행 클릭 선택을 바꾸지 않습니다. 사용자 요소에는 data-grid-ignore-row-click을 넣어 행 클릭 선택에서 제외할 수 있습니다.</dd></div>
         <div><dt>편집</dt><dd>onCellEdit와 열의 editable이 함께 있어야 편집할 수 있습니다. Enter·저장으로 확정하고 Escape·취소로 닫습니다. blur만으로는 저장하거나 취소하지 않으며, 값을 바꾼 채 다른 셀을 편집하거나 검색·필터·정렬·페이지를 바꾸면 이동하지 않고 먼저 저장하거나 취소하도록 안내합니다. 편집을 마치면 해당 셀의 편집 버튼으로 포커스를 돌려줍니다. 그리드는 rows를 수정하지 않으므로 부모가 저장 결과를 반영해야 합니다. 내장 서버 저장·비동기 트랜잭션·재시도 큐는 제공하지 않습니다. 편집 중인 행이 현재 결과에서 사라지거나 열이 숨겨지거나 로딩·오류 상태가 되면 편집을 닫습니다.</dd></div>
         <div><dt>너비 조절</dt><dd>핸들 드래그 또는 ←·→로 10px씩, Shift와 함께 누르면 1px씩 조절합니다. Home·End는 최소·최대 너비로 이동합니다. 조절한 너비는 px 값으로 유지하고 onColumnWidthsChange로 전달하며 Enter·더블클릭으로 원래 width·flex를 복구합니다. 열 표시가 바뀌거나 뷰포트가 변하면 고정되지 않은 비율·flex 열은 다시 계산합니다. 숨겨진 탭에서는 마지막으로 측정한 크기를 유지하고, 다시 표시하면 화면을 그리기 전에 열 너비와 스크롤바를 갱신합니다.</dd></div>
+        <div><dt>카드 표시</dt><dd>그리드 너비가 cardBreakpoint보다 좁으면 table 대신 목록으로 렌더링하고, 행마다 카드 하나를 표시합니다. 검색·필터·정렬·선택·페이지·편집은 표와 같은 상태를 사용합니다. 전체 선택과 정렬 기준은 카드 위에 표시하며, 여기서 정렬 기준을 고르면 단일 정렬이 됩니다. showColumnFilterToggle이 false여도 열 필터는 필터 버튼을 눌러야 열리고, 닫은 동안에도 조건을 적용하며 ‘적용한 필터’에 표시합니다. 열 너비·고정·구분선·align·truncate는 카드에 적용하지 않습니다. maxHeight와 fillHeight, 가상 스크롤은 카드에서도 그리드 안에서 스크롤합니다. 셀을 편집하는 동안에는 너비가 바뀌어도 저장하거나 취소할 때까지 표시 방법을 유지합니다.</dd></div>
         <div><dt>스크롤</dt><dd>본문이 넘치면 헤더 아래 본문 영역에 브라우저 기본 모양의 세로 스크롤바를 표시합니다. 스크롤바에 포커스하면 방향키·PageUp·PageDown·Home·End로 이동합니다. 가상화에서는 스크롤바를 드래그할 때 목적지 행을 먼저 렌더링한 뒤 이동하고, 스크롤하는 동안 행 hover 강조를 멈춥니다.</dd></div>
-        <div><dt>접근성</dt><dd>네이티브 table로 렌더링하며 정렬 버튼·필터·체크박스·편집 컨트롤을 Tab으로 탐색합니다. truncate로 잘린 셀도 Tab으로 이동해 전체 내용을 볼 수 있습니다. 화면낭독기에는 말줄임과 관계없이 전체 내용을 전달합니다. 방향키 셀 이동을 제공하지 않으므로 role="grid"를 지정하지 않습니다. 첫 정렬 조건은 aria-sort로, 다중 정렬의 방향과 우선순위는 정렬 버튼의 설명으로 전달합니다. 헤더 체크박스는 일부만 선택하면 indeterminate로 표시합니다.</dd></div>
+        <div><dt>접근성</dt><dd>네이티브 table로(카드에서는 목록으로) 렌더링하며 정렬 버튼·필터·체크박스·편집 컨트롤을 Tab으로 탐색합니다. truncate로 잘린 셀도 Tab으로 이동해 전체 내용을 볼 수 있습니다. 화면낭독기에는 말줄임과 관계없이 전체 내용을 전달합니다. 방향키 셀 이동을 제공하지 않으므로 role="grid"를 지정하지 않습니다. 첫 정렬 조건은 aria-sort로, 다중 정렬의 방향과 우선순위는 정렬 버튼의 설명으로 전달합니다. 헤더 체크박스는 일부만 선택하면 indeterminate로 표시합니다.</dd></div>
         <div><dt>가상화와 보조기기</dt><dd>가상화는 TanStack Virtual을 사용합니다. 헤더를 포함한 행 순서와 전체 행 수를 aria-rowindex·aria-rowcount로 전달하고, 떨어진 행 사이의 빈 공간 행은 접근성 트리에서 제외합니다. 행 수 정보가 화면 밖의 행을 바로 탐색할 수 있다는 뜻은 아니므로 보조기기 동작은 사용 환경에서 확인하세요. 보조기기로 모든 행을 차례로 읽어야 하면 virtualized={'{false}'}와 페이지 이동을 사용하세요.</dd></div>
         <div><dt>파일 내보내기 범위</dt><dd>CSV·XLSX의 전체 내보내기는 검색·필터·정렬 결과 전체를 화면의 열 순서로 저장합니다. 보이는 열만 저장하며, exportColumns를 all로 지정하면 숨긴 열까지 저장합니다. 선택 행 내보내기는 현재 rows에서 선택된 행을 원래 입력 순서로 저장하므로 검색 결과 밖의 선택도 포함합니다. 두 형식 모두 header와 exportAccessor 값을 저장하고, exportAccessor가 없으면 accessor 값을 저장합니다. cell의 JSX는 저장하지 않으며 exportable이 false인 열은 제외합니다.</dd></div>
         <div><dt>CSV와 Excel</dt><dd>CSV는 BOM을 포함한 텍스트이며 수식처럼 시작하는 문자열에 작은따옴표를 붙입니다. XLSX는 워크시트 한 개를 가진 실제 Excel 파일이며 number는 숫자 셀, string은 텍스트 셀, null·undefined는 빈 셀로 저장합니다. 수식처럼 시작하는 문자열도 텍스트로 보존하며 수식·차트·셀 JSX를 실행하거나 내보내지 않습니다. 기본 시트명은 데이터입니다.</dd></div>
