@@ -3,9 +3,15 @@ const {openDocumentSearch} = require('./document-search.helper.cjs');
 const base='/index.html#/';
 
 test('complete examples cover PageHeader, Table, Chips, eight forms and three field bindings with public imports',{tag:['@mobile','@theme']},async({page})=>{
-  for(const route of ['patterns/page-header','components/table','components/chips','patterns/form/basic','patterns/form/preferences','patterns/form/password','patterns/form/inquiry','patterns/form/project','patterns/form/booking','patterns/form/states','patterns/form/profile','components/select','components/number-fields','components/date-picker']) {
+  const examples=['patterns/page-header','components/table','components/chips','components/select','components/number-fields','components/date-picker'].map(route=>[route,'React 사용 예시 코드']);
+  // Several forms share one document. The address of an example's code opens it.
+  for(const [route,id,title] of [
+    ['form/basic','form-basic','기본 정보'],['form/basic','form-profile','내 정보'],['form/basic','form-preferences','선택과 환경 설정'],['form/basic','form-states','읽기 전용과 비활성'],
+    ['form/project','form-project','프로젝트 등록'],['form/project','form-password','비밀번호 변경'],['form/project','form-booking','일정 예약'],['files','form-inquiry','상세 문의'],
+  ]) examples.push([`patterns/${route}?section=${id}-code-title`,`${title} 전체 코드`]);
+  for(const [route,label] of examples) {
     await page.goto(base+route);
-    const code=await page.getByRole('region',{name:'React 사용 예시 코드',exact:true}).textContent();
+    const code=await page.getByRole('region',{name:label,exact:true}).textContent();
     expect(code).toContain("import '@idenflu/idf-ui-react/styles.css'");
     expect(code).toMatch(/export function \w+Example\(/);
     expect(code).toContain('const exampleStyles');
@@ -113,16 +119,18 @@ test('Select and date binding demonstrate repeated names, range suffixes and con
 });
 
 test('form previews preserve values, redact passwords and show readonly submission behavior',async({page})=>{
-  await page.goto(base+'patterns/form/password');
-  for(const name of ['현재 비밀번호 필수','새 비밀번호 필수','새 비밀번호 확인 필수']) await page.getByLabel(name,{exact:true}).fill('private-demo-password');
-  await page.getByRole('button',{name:'입력 확인',exact:true}).click();
-  const preview=page.getByRole('region',{name:'폼 제출값',exact:true});
+  await page.goto(base+'patterns/form/project');
+  const password=page.locator('#form-password');
+  for(const name of ['현재 비밀번호 필수','새 비밀번호 필수','새 비밀번호 확인 필수']) await password.getByLabel(name,{exact:true}).fill('private-demo-password');
+  await password.getByRole('button',{name:'입력 확인',exact:true}).click();
+  const preview=password.getByRole('region',{name:'폼 제출값',exact:true});
   await expect(preview).toContainText('표시하지 않음');
   await expect(preview).not.toContainText('private-demo-password');
-  await page.getByRole('button',{name:'초기화',exact:true}).click();
+  await password.getByRole('button',{name:'초기화',exact:true}).click();
   await expect(preview).toHaveCount(0);
-  await page.goto(base+'patterns/form/states');
-  await page.getByRole('button',{name:'제출값 확인',exact:true}).click();
-  const values=JSON.parse(await page.getByRole('region',{name:'폼 제출값',exact:true}).textContent());
+  await page.goto(base+'patterns/form/basic');
+  const states=page.locator('#form-states');
+  await states.getByRole('button',{name:'제출값 확인',exact:true}).click();
+  const values=JSON.parse(await states.getByRole('region',{name:'폼 제출값',exact:true}).textContent());
   expect(values.accountId).toBe('idenflu-user');expect(values).not.toHaveProperty('team');expect(values).not.toHaveProperty('notifications');
 });

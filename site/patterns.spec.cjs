@@ -9,21 +9,22 @@ test('Patterns shows its groups open and omits Layout and Page samples', {tag:'@
   const formItem = nav.getByRole('treeitem',{name:'입력·저장',exact:true});
   await expect(formItem).toHaveAttribute('aria-expanded','true');
   const form = nav.locator('.docs-tree-summary').filter({hasText:/^입력·저장$/}).locator('..');
-  await expect(form.locator('a.docs-tree-item')).toHaveCount(10);
+  await expect(form.locator('a.docs-tree-item')).toHaveCount(4);
   await expect(nav.locator('a[href*="patterns/layout/"]')).toHaveCount(0);
   await expect(nav.locator('a[href*="patterns/page/"]')).toHaveCount(0);
-  await form.getByRole('treeitem',{name:'비밀번호 변경',exact:true}).click();
-  await expect(page).toHaveURL(/patterns\/form\/password$/);
+  await form.getByRole('treeitem',{name:'입력 검증과 오류 처리',exact:true}).click();
+  await expect(page).toHaveURL(/patterns\/form\/project$/);
   await expect(page.getByRole('heading',{level:1})).toBeFocused();
 });
 
 test('notification preferences validate groups and reset choices and Select state', async ({page}) => {
-  await page.goto('/index.html#/patterns/form/preferences');
-  await page.getByRole('button',{name:'설정 확인',exact:true}).click();
+  await page.goto('/index.html#/patterns/form/basic');
+  const example = page.locator('#form-preferences');
+  await example.getByRole('button',{name:'설정 확인',exact:true}).click();
   // CheckboxGroup and RadioGroup name the group with the title alone and link the
   // required mark and the error to the group.
-  const channel = page.getByRole('group',{name:'알림 채널',exact:true});
-  const contact = page.getByRole('radiogroup',{name:'선호 연락 방법',exact:true});
+  const channel = example.getByRole('group',{name:'알림 채널',exact:true});
+  const contact = example.getByRole('radiogroup',{name:'선호 연락 방법',exact:true});
   await expect(channel).toHaveAttribute('aria-invalid','true');
   await expect(channel).toHaveAccessibleDescription('필수 알림 채널을 하나 이상 선택해주세요.');
   await expect(contact).toHaveAttribute('aria-required','true');
@@ -33,125 +34,130 @@ test('notification preferences validate groups and reset choices and Select stat
   await contact.getByRole('radio',{name:'이메일',exact:true}).check();
   await expect(channel).not.toHaveAttribute('aria-invalid','true');
   await expect(contact).not.toHaveAttribute('aria-invalid','true');
-  const timezone = page.getByRole('combobox',{name:/^시간대:/});
+  const timezone = example.getByRole('combobox',{name:/^시간대:/});
   await timezone.click(); await page.getByRole('option',{name:'런던',exact:true}).click();
-  await page.getByRole('switch',{name:'주간 요약 받기',exact:true}).uncheck();
-  await page.getByRole('button',{name:'설정 확인',exact:true}).click();
-  await expect(page.locator('form').getByRole('status')).toHaveText('선택한 설정을 확인했습니다.');
-  await page.getByRole('button',{name:'초기화',exact:true}).click();
+  await example.getByRole('switch',{name:'주간 요약 받기',exact:true}).uncheck();
+  await example.getByRole('button',{name:'설정 확인',exact:true}).click();
+  await expect(example.locator('form').getByRole('status')).toHaveText('선택한 설정을 확인했습니다.');
+  await example.getByRole('button',{name:'초기화',exact:true}).click();
   await expect(channel.getByRole('checkbox',{name:'이메일',exact:true})).not.toBeChecked();
   await expect(contact.getByRole('radio',{name:'이메일',exact:true})).not.toBeChecked();
   await expect(timezone).toContainText('서울');
-  await expect(page.getByRole('switch',{name:'주간 요약 받기',exact:true})).toBeChecked();
+  await expect(example.getByRole('switch',{name:'주간 요약 받기',exact:true})).toBeChecked();
 });
 
 test('password form checks length, confirmation and reset visibility', async ({page}) => {
-  await page.goto('/index.html#/patterns/form/password');
-  const current = page.getByLabel('현재 비밀번호 필수',{exact:true});
-  const password = page.getByLabel('새 비밀번호 필수',{exact:true});
-  const confirm = page.getByLabel('새 비밀번호 확인 필수',{exact:true});
-  await page.getByRole('button',{name:'입력 확인',exact:true}).click();
+  await page.goto('/index.html#/patterns/form/project');
+  const example = page.locator('#form-password');
+  const current = example.getByLabel('현재 비밀번호 필수',{exact:true});
+  const password = example.getByLabel('새 비밀번호 필수',{exact:true});
+  const confirm = example.getByLabel('새 비밀번호 확인 필수',{exact:true});
+  await example.getByRole('button',{name:'입력 확인',exact:true}).click();
   await expect(current).toBeFocused();
   await current.fill('current-password'); await password.fill('short'); await confirm.fill('different');
-  await page.getByRole('button',{name:'입력 확인',exact:true}).click();
-  await expect(page.getByText('새 비밀번호는 8자 이상이어야 합니다.',{exact:true})).toBeVisible();
+  await example.getByRole('button',{name:'입력 확인',exact:true}).click();
+  await expect(example.getByText('새 비밀번호는 8자 이상이어야 합니다.',{exact:true})).toBeVisible();
   await password.fill('new-password'); await confirm.fill('new-password');
-  await page.getByRole('button',{name:'새 비밀번호 표시',exact:true}).click();
+  await example.getByRole('button',{name:'새 비밀번호 표시',exact:true}).click();
   await expect(password).toHaveAttribute('type','text');
-  await page.getByRole('button',{name:'입력 확인',exact:true}).click();
-  await expect(page.locator('form').getByRole('status')).toHaveText('비밀번호 입력을 확인했습니다.');
+  await example.getByRole('button',{name:'입력 확인',exact:true}).click();
+  await expect(example.locator('form').getByRole('status')).toHaveText('비밀번호 입력을 확인했습니다.');
   await password.fill('changed-password');
   await expect(confirm).toHaveAttribute('aria-invalid','true');
-  await page.getByRole('button',{name:'초기화',exact:true}).click();
+  await example.getByRole('button',{name:'초기화',exact:true}).click();
   await expect(password).toHaveValue(''); await expect(password).toHaveAttribute('type','password');
   await expect(confirm).not.toHaveAttribute('aria-invalid','true');
 });
 
 test('inquiry form validates content and resets its count and attachment', async ({page}) => {
-  await page.goto('/index.html#/patterns/form/inquiry');
-  const message = page.getByRole('textbox',{name:'문의 내용',exact:true});
+  await page.goto('/index.html#/patterns/files');
+  const example = page.locator('#form-inquiry');
+  const message = example.getByRole('textbox',{name:'문의 내용',exact:true});
   await message.fill('짧은 문의');
-  await page.getByRole('button',{name:'내용 확인',exact:true}).click();
+  await example.getByRole('button',{name:'내용 확인',exact:true}).click();
   await expect(message).toBeFocused();
-  await expect(page.getByText('문의 내용은 10자 이상 입력해주세요.',{exact:true})).toBeVisible();
+  await expect(example.getByText('문의 내용은 10자 이상 입력해주세요.',{exact:true})).toBeVisible();
   await message.fill('검색 필터의 동작에 대해 문의드립니다.');
-  await page.locator('input[type="file"]').setInputFiles({name:'guide.txt',mimeType:'text/plain',buffer:Buffer.from('example')});
-  await page.getByRole('button',{name:'내용 확인',exact:true}).click();
-  await expect(page.locator('form').getByRole('status')).toContainText('문의 내용을 확인했습니다.');
-  await page.getByRole('button',{name:'초기화',exact:true}).click();
+  await example.locator('input[type="file"]').setInputFiles({name:'guide.txt',mimeType:'text/plain',buffer:Buffer.from('example')});
+  await example.getByRole('button',{name:'내용 확인',exact:true}).click();
+  await expect(example.locator('form').getByRole('status')).toContainText('문의 내용을 확인했습니다.');
+  await example.getByRole('button',{name:'초기화',exact:true}).click();
   await expect(message).toHaveValue('');
-  await expect(page.getByText('0 / 500자',{exact:true})).toBeVisible();
-  await expect(page.getByText('guide.txt',{exact:true})).toHaveCount(0);
+  await expect(example.getByText('0 / 500자',{exact:true})).toBeVisible();
+  await expect(example.getByText('guide.txt',{exact:true})).toHaveCount(0);
 });
 
 test('project form validates slug and exact budget and resets selected teams and progress', async ({page}) => {
   await page.goto('/index.html#/patterns/form/project');
-  await page.getByRole('textbox',{name:'프로젝트명',exact:true}).fill('프로젝트');
-  const slug = page.getByRole('textbox',{name:'프로젝트 주소',exact:true});
+  const example = page.locator('#form-project');
+  await example.getByRole('textbox',{name:'프로젝트명',exact:true}).fill('프로젝트');
+  const slug = example.getByRole('textbox',{name:'프로젝트 주소',exact:true});
   await slug.fill('Wrong Address');
-  const budget = page.getByRole('spinbutton',{name:'예산 선택',exact:true});
+  const budget = example.getByRole('spinbutton',{name:'예산 선택',exact:true});
   await budget.fill('1e3');
-  await page.getByRole('button',{name:'입력 확인',exact:true}).click();
+  await example.getByRole('button',{name:'입력 확인',exact:true}).click();
   await expect(slug).toBeFocused();
   await expect(budget).toHaveAttribute('aria-invalid','true');
   await slug.fill('design-system'); await budget.fill('9007199254740992');
-  await page.getByRole('button',{name:'입력 확인',exact:true}).click();
+  await example.getByRole('button',{name:'입력 확인',exact:true}).click();
   await expect(budget).toBeFocused();
   await budget.fill('12500');
-  const status=page.getByRole('combobox',{name:/^상태:/});
+  const status=example.getByRole('combobox',{name:/^상태:/});
   await status.click();
   await page.getByRole('listbox',{name:'상태',exact:true}).getByRole('option',{name:'진행 중',exact:true}).click();
-  await page.getByRole('button',{name:'디자인 제거',exact:true}).click();
-  await page.getByRole('slider',{name:'진행률'}).fill('50');
-  await page.getByRole('button',{name:'입력 확인',exact:true}).click();
-  await expect(page.locator('form > .form-pattern-result')).toHaveText('입력 내용을 확인했습니다.');
-  await page.getByRole('button',{name:'초기화',exact:true}).click();
+  await example.getByRole('button',{name:'디자인 제거',exact:true}).click();
+  await example.getByRole('slider',{name:'진행률'}).fill('50');
+  await example.getByRole('button',{name:'입력 확인',exact:true}).click();
+  await expect(example.locator('form > .form-pattern-result')).toHaveText('입력 내용을 확인했습니다.');
+  await example.getByRole('button',{name:'초기화',exact:true}).click();
   await expect(slug).toHaveValue(''); await expect(budget).toHaveValue('');
-  await expect(page.getByRole('button',{name:'디자인 제거',exact:true})).toBeVisible();
-  await expect(page.getByRole('slider',{name:'진행률'})).toHaveValue('35');
+  await expect(example.getByRole('button',{name:'디자인 제거',exact:true})).toBeVisible();
+  await expect(example.getByRole('slider',{name:'진행률'})).toHaveValue('35');
   await expect(status).toHaveAccessibleName('상태: 준비 중');
-  expect(await page.locator('form').evaluate(form=>{
+  expect(await example.locator('form').evaluate(form=>{
     const data=new FormData(form);
     return {status:data.get('status'),teams:data.getAll('teams')};
   })).toEqual({status:'planned',teams:['design']});
 });
 
 test('booking form validates dates, attendee bounds and attendance format', async ({page}) => {
-  await page.goto('/index.html#/patterns/form/booking');
-  const date = page.getByRole('textbox',{name:'날짜',exact:true});
-  await page.getByRole('button',{name:'입력 확인',exact:true}).click();
+  await page.goto('/index.html#/patterns/form/project');
+  const example = page.locator('#form-booking');
+  const date = example.getByRole('textbox',{name:'날짜',exact:true});
+  await example.getByRole('button',{name:'입력 확인',exact:true}).click();
   await expect(date).toBeFocused(); await expect(date).toHaveAttribute('aria-invalid','true');
   await date.fill('2026-02-30'); await date.blur();
   await expect(date).toHaveAttribute('aria-invalid','true');
   await date.fill('20261102'); await date.blur();
   await expect(date).toHaveValue('2026-11-02');
-  const attendees = page.getByRole('spinbutton',{name:'참석 인원',exact:true});
+  const attendees = example.getByRole('spinbutton',{name:'참석 인원',exact:true});
   await attendees.fill('0');
-  await page.getByRole('button',{name:'입력 확인',exact:true}).click();
+  await example.getByRole('button',{name:'입력 확인',exact:true}).click();
   await expect(attendees).toBeFocused();
   await attendees.fill('3');
-  await page.getByRole('radio',{name:/^온라인/}).check();
-  await page.getByRole('button',{name:'입력 확인',exact:true}).click();
-  await expect(page.locator('form > .form-pattern-result')).toHaveText('입력 내용을 확인했습니다.');
-  await page.getByRole('button',{name:'초기화',exact:true}).click();
+  await example.getByRole('radio',{name:/^온라인/}).check();
+  await example.getByRole('button',{name:'입력 확인',exact:true}).click();
+  await expect(example.locator('form > .form-pattern-result')).toHaveText('입력 내용을 확인했습니다.');
+  await example.getByRole('button',{name:'초기화',exact:true}).click();
   await expect(date).toHaveValue(''); await expect(attendees).toHaveValue('1');
-  await expect(page.getByRole('radio',{name:/^온라인/})).not.toBeChecked();
+  await expect(example.getByRole('radio',{name:/^온라인/})).not.toBeChecked();
 });
 
 test('profile saves edited data and readonly patterns expose their original states', async ({page}) => {
-  await page.goto('/index.html#/patterns/form/profile');
-  const name = page.getByRole('textbox',{name:'이름',exact:true});
+  await page.goto('/index.html#/patterns/form/basic');
+  const profile = page.locator('#form-profile');
+  const name = profile.getByRole('textbox',{name:'이름',exact:true});
   await expect(name).toHaveValue('김민수'); await name.fill('');
-  await page.getByRole('button',{name:'변경사항 저장',exact:true}).click(); await expect(name).toBeFocused();
-  await name.fill('김다인'); await page.getByRole('button',{name:'변경사항 저장',exact:true}).click();
-  await expect(page.locator('form').getByRole('status')).toHaveText('변경사항을 저장했습니다.');
-  await page.getByRole('switch',{name:'제품 소식 받기',exact:true}).uncheck();
-  await expect(page.locator('form .form-pattern-result')).toBeEmpty();
-  await page.goto('/index.html#/patterns/form/states');
-  await expect(page.getByRole('textbox',{name:'계정 ID · 읽기 전용',exact:true})).toHaveAttribute('readonly','');
-  await expect(page.getByRole('textbox',{name:'팀 · 비활성',exact:true})).toBeDisabled();
-  await expect(page.getByRole('switch',{name:'알림 · 비활성',exact:true})).toBeDisabled();
-  await expect(page.getByRole('button',{name:'저장',exact:true})).toBeDisabled();
+  await profile.getByRole('button',{name:'변경사항 저장',exact:true}).click(); await expect(name).toBeFocused();
+  await name.fill('김다인'); await profile.getByRole('button',{name:'변경사항 저장',exact:true}).click();
+  await expect(profile.locator('form').getByRole('status')).toHaveText('변경사항을 저장했습니다.');
+  await profile.getByRole('switch',{name:'제품 소식 받기',exact:true}).uncheck();
+  await expect(profile.locator('form .form-pattern-result')).toBeEmpty();
+  const states = page.locator('#form-states');
+  await expect(states.getByRole('textbox',{name:'계정 ID · 읽기 전용',exact:true})).toHaveAttribute('readonly','');
+  await expect(states.getByRole('textbox',{name:'팀 · 비활성',exact:true})).toBeDisabled();
+  await expect(states.getByRole('switch',{name:'알림 · 비활성',exact:true})).toBeDisabled();
+  await expect(states.getByRole('button',{name:'저장',exact:true})).toBeDisabled();
 });
 
 test('data patterns distinguish loading, error, empty and filtered results and ignore obsolete requests', async ({page}) => {
@@ -338,4 +344,33 @@ test('the former empty state pattern opens the matching EmptyState examples', as
   }
   await situations.getByRole('link',{name:'프로젝트 등록',exact:true}).click();
   await expect(page).toHaveURL(/patterns\/form\/project$/);
+});
+
+test('profile reset returns to the last saved values, not to a rejected submission', async ({page}) => {
+  await page.goto('/index.html#/patterns/form/basic');
+  const profile = page.locator('#form-profile');
+  const name = profile.getByRole('textbox',{name:'이름',exact:true});
+  const email = profile.getByRole('textbox',{name:'이메일',exact:true});
+  const updates = profile.getByRole('switch',{name:'제품 소식 받기',exact:true});
+  const save = profile.getByRole('button',{name:'변경사항 저장',exact:true});
+  const reset = profile.getByRole('button',{name:'초기화',exact:true});
+  const expectSaved = async () => {
+    await expect(name).toHaveValue('김다인');
+    await expect(email).toHaveValue('dain@example.com');
+    await expect(updates).not.toBeChecked();
+  };
+  await name.fill('김다인'); await email.fill('dain@example.com'); await updates.uncheck();
+  await save.click();
+  await expect(profile.locator('form').getByRole('status')).toHaveText('변경사항을 저장했습니다.');
+
+  await name.fill('임시 이름'); await email.fill('temp@example.com'); await updates.check();
+  await reset.click();
+  await expectSaved();
+
+  await name.fill(''); await email.fill('wrong'); await updates.check();
+  await save.click();
+  await expect(name).toBeFocused();
+  await reset.click();
+  await expectSaved();
+  await expect(name).not.toHaveAttribute('aria-invalid','true');
 });

@@ -133,7 +133,7 @@ export function SelectDemos() {
           <li>MultiSelect는 여러 값을 고를 때 사용하며 선택값은 문자열 배열입니다. presentation="inline"은 선택한 값을 태그로 표시합니다.</li>
           <li>보기 방식·기간 필터처럼 선택지가 적고 모두 한눈에 비교해야 하면 <a className="foundation-token-link" href="#/components/segmented">Segmented</a>를 사용합니다.</li>
           <li>조직·상품 분류처럼 선택지에 상위와 하위가 있으면 경로를 펼쳐 고르는 <a className="foundation-token-link" href="#/components/tree-select">TreeSelect</a>를 사용합니다.</li>
-          <li>예약 시작 시간처럼 정해진 값만 고르는 폼은 <a className="foundation-token-link" href="#/patterns/form/booking">일정 예약</a> 예제에서 확인합니다.</li>
+          <li>예약 시작 시간처럼 정해진 값만 고르는 폼은 <a className="foundation-token-link" href="#/patterns/form/project?section=form-booking">일정 예약</a> 예제에서 확인합니다.</li>
           <li>폼에서 선택지가 적고 각 항목의 설명을 함께 읽어야 하면 하나만 고르는 Radio나 여러 개를 켜고 끄는 Checkbox를 사용합니다.</li>
         </ul>
       </Section>

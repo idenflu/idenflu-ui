@@ -249,13 +249,13 @@
     "route": "components/charts",
     "title": "Charts",
     "group": "Components / 데이터 표시",
-    "preview": true,
+    "previewLabel": "실험",
     "aliases": [
       "차트",
       "chart"
     ],
-    "description": "주별 실적과 채널별 추이를 비교하며 개발 중인 차트의 표시 방식을 살펴봅니다.",
-    "searchTerms": "그래프 시각화 막대 꺾은선 스파크라인 비율 구성비 파이 도넛 원형 BarChart LineChart Sparkline ProportionBar PieChart ChartMarker pie donut"
+    "description": "실험 단계의 차트로 주별 실적과 채널별 추이를 비교합니다.",
+    "searchTerms": "개발 중 그래프 시각화 막대 꺾은선 스파크라인 비율 구성비 파이 도넛 원형 BarChart LineChart Sparkline ProportionBar PieChart ChartMarker pie donut"
   },
   {
     "route": "components/chips",
@@ -486,13 +486,6 @@
     "searchTerms": "대시보드 실적 지표 추이 차트 통계 합계 KPI dashboard"
   },
   {
-    "route": "patterns/permissions",
-    "title": "권한 관리",
-    "group": "Patterns / 화면 구성",
-    "description": "역할에 따른 작업 범위와 접근이 거부될 때의 안내를 확인합니다.",
-    "searchTerms": "사용자 권한 관리 접근 제한 권한 없음 역할 읽기 전용 role permissions"
-  },
-  {
     "route": "patterns/project-list",
     "title": "조회와 목록",
     "group": "Patterns / 조회·목록",
@@ -518,7 +511,7 @@
     "title": "상세 조회와 수정",
     "group": "Patterns / 상세·편집",
     "description": "항목을 열어 수정하고 원래 목록의 작업 위치로 돌아옵니다.",
-    "searchTerms": "상세 수정 목록 복귀 스크롤 포커스 저장 취소 Drawer Dialog detail edit"
+    "searchTerms": "상세 수정 목록 복귀 스크롤 포커스 저장 취소 사내 담당자 찾기 담당자 검색 팀 검색 Drawer Dialog SearchSelect detail edit"
   },
   {
     "route": "patterns/master-detail",
@@ -528,76 +521,52 @@
     "searchTerms": "목록 상세 마스터 디테일 분할 패널 연동 비교 Master-detail Splitter"
   },
   {
+    "route": "patterns/form/basic",
+    "title": "기본 입력과 수정",
+    "group": "Patterns / 입력·저장",
+    "aliases": ["기본 정보"],
+    "examples": [
+      { "section": "form-profile", "title": "내 정보", "aliases": ["Profile"] },
+      { "section": "form-preferences", "title": "선택과 환경 설정" },
+      { "section": "form-states", "title": "읽기 전용과 비활성" }
+    ],
+    "description": "새 정보를 입력하거나 저장된 값을 고치고, 바꿀 수 없는 값을 구분합니다.",
+    "searchTerms": "폼 양식 입력 양식 필수 선택 항목 프로필 수정 알림 설정 체크박스 라디오 읽기 전용 비활성 form profile preferences readOnly disabled requiredMark"
+  },
+  {
+    "route": "patterns/form/project",
+    "title": "입력 검증과 오류 처리",
+    "group": "Patterns / 입력·저장",
+    "aliases": ["프로젝트 등록"],
+    "examples": [
+      { "section": "form-password", "title": "비밀번호 변경" },
+      { "section": "form-booking", "title": "일정 예약" }
+    ],
+    "description": "입력 오류와 서버가 거절한 값을 알리고, 저장에 실패해도 입력을 유지합니다.",
+    "searchTerms": "폼 양식 입력 양식 검증 오류 요약 서버 오류 저장 실패 재시도 비밀번호 확인 미팅 예약 날짜 마감 form validation error summary password booking"
+  },
+  {
     "route": "patterns/save-form",
     "title": "등록과 저장",
     "group": "Patterns / 입력·저장",
-    "description": "변경된 입력을 확인하고 저장 실패나 화면 이탈에 대응합니다.",
-    "searchTerms": "등록 저장 실패 복구 변경 감지 이탈 방지 초안 미저장 중복 제출 save 폼 양식 입력 양식 form"
+    "description": "저장하지 않은 변경을 표시하고 중복 제출, 저장 실패와 화면 이탈에 대응합니다.",
+    "searchTerms": "등록 저장 저장 중 실패 복구 변경 감지 이탈 방지 초안 미저장 중복 제출 늦은 응답 save pending 폼 양식 입력 양식 form"
   },
   {
     "route": "patterns/files",
     "title": "파일 관리",
     "group": "Patterns / 입력·저장",
-    "description": "첨부 파일의 업로드 진행 상태를 확인하고 다운로드하거나 삭제합니다.",
-    "searchTerms": "첨부 파일 관리 업로드 진행률 전송 취소 재시도 다운로드 삭제 FileUpload"
-  },
-  {
-    "route": "patterns/form/project",
-    "title": "프로젝트 등록",
-    "group": "Patterns / 입력·저장",
-    "description": "기본 정보와 참여 팀, 진행 상태를 조합하는 프로젝트 폼입니다.",
-    "searchTerms": "폼 양식 입력 양식 form"
-  },
-  {
-    "route": "patterns/form/basic",
-    "title": "기본 정보",
-    "group": "Patterns / 입력·저장",
-    "description": "필수 항목과 선택 항목을 구분하고 입력값을 확인합니다.",
-    "searchTerms": "폼 양식 입력 양식 form"
-  },
-  {
-    "route": "patterns/form/preferences",
-    "title": "선택과 환경 설정",
-    "group": "Patterns / 입력·저장",
-    "description": "체크박스, 라디오와 셀렉트를 조합해 여러 설정을 입력합니다.",
-    "searchTerms": "폼 양식 입력 양식 form"
-  },
-  {
-    "route": "patterns/form/password",
-    "title": "비밀번호 변경",
-    "group": "Patterns / 입력·저장",
-    "description": "입력 규칙과 확인값을 함께 검증하는 폼입니다.",
-    "searchTerms": "폼 양식 입력 양식 form"
-  },
-  {
-    "route": "patterns/form/inquiry",
-    "title": "상세 문의",
-    "group": "Patterns / 입력·저장",
-    "description": "긴 내용과 첨부 파일을 함께 입력하는 폼입니다.",
-    "searchTerms": "폼 양식 입력 양식 form"
-  },
-  {
-    "route": "patterns/form/booking",
-    "title": "일정 예약",
-    "group": "Patterns / 입력·저장",
-    "description": "날짜, 시간과 참석 옵션을 함께 입력하는 예약 폼입니다.",
-    "searchTerms": "폼 양식 입력 양식 form"
-  },
-  {
-    "route": "patterns/form/profile",
-    "title": "내 정보",
-    "group": "Patterns / 입력·저장",
-    "aliases": [
-      "Profile"
+    "examples": [
+      { "section": "form-inquiry", "title": "상세 문의" }
     ],
-    "description": "기본 정보를 확인하고 수정하는 프로필 폼입니다.",
-    "searchTerms": "폼 양식 입력 양식 form"
+    "description": "첨부 파일을 올리고 내려받거나 삭제하고, 문의와 함께 제출합니다.",
+    "searchTerms": "첨부 파일 관리 업로드 진행률 전송 취소 재시도 다운로드 삭제 FileUpload 문의 폼 양식 입력 양식 form inquiry"
   },
   {
-    "route": "patterns/form/states",
-    "title": "읽기 전용과 비활성",
-    "group": "Patterns / 입력·저장",
-    "description": "수정할 수 없는 정보와 사용할 수 없는 입력을 구분합니다.",
-    "searchTerms": "폼 양식 입력 양식 form"
+    "route": "patterns/permissions",
+    "title": "권한 관리",
+    "group": "Patterns / 접근 제어",
+    "description": "역할에 따른 작업 범위와 접근이 거부될 때의 안내를 확인합니다.",
+    "searchTerms": "사용자 권한 관리 접근 제한 권한 없음 역할 읽기 전용 role permissions"
   }
 ]

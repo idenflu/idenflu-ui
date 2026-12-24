@@ -69,14 +69,8 @@ import { SaveFormPattern } from "./patterns/save-form/page";
 import { DashboardPattern } from "./patterns/dashboard/page";
 import { FilesPattern } from "./patterns/files/page";
 import { PermissionsPattern } from "./patterns/permissions/page";
-import { BasicFormPattern } from "./patterns/form/basic/page";
-import { PreferencesPattern } from "./patterns/form/preferences/page";
-import { PasswordPattern } from "./patterns/form/password/page";
-import { InquiryPattern } from "./patterns/form/inquiry/page";
-import { ProjectPattern } from "./patterns/form/project/page";
-import { BookingPage } from "./patterns/form/booking/page";
-import { FormStatesPattern } from "./patterns/form/states/page";
-import { ProfilePattern } from "./patterns/form/profile/page";
+import { BasicFormPage } from "./patterns/form/basic/page";
+import { ProjectFormPage } from "./patterns/form/project/page";
 import { DataStatesPattern, usage as dataStatesPatternUsage } from "./patterns/data-states/page";
 
 export const documentPages: Partial<Record<string, { Page: React.ComponentType; usage?: string; inlineUsage?: boolean }>> = {
@@ -151,13 +145,7 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "patterns/permissions": { Page: PermissionsPattern },
   "patterns/page-header": { Page: PageHeaderDemos },
   "patterns/layout": { Page: LayoutPattern },
-  "patterns/form/basic": { Page: BasicFormPattern },
-  "patterns/form/preferences": { Page: PreferencesPattern },
-  "patterns/form/password": { Page: PasswordPattern },
-  "patterns/form/inquiry": { Page: InquiryPattern },
-  "patterns/form/project": { Page: ProjectPattern },
-  "patterns/form/booking": { Page: BookingPage },
-  "patterns/form/states": { Page: FormStatesPattern },
-  "patterns/form/profile": { Page: ProfilePattern },
+  "patterns/form/basic": { Page: BasicFormPage, inlineUsage: true },
+  "patterns/form/project": { Page: ProjectFormPage, inlineUsage: true },
   "patterns/data-states": { Page: DataStatesPattern, usage: dataStatesPatternUsage },
 };

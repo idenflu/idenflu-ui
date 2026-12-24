@@ -1,3 +1,111 @@
+/* Patterns Overview: the two ways in and the task groups. See pages/patterns/overview/page.tsx. */
+.patterns-finder {
+  display: grid;
+  gap: var(--ids-space-04);
+  margin-bottom: var(--ids-space-06);
+
+  & nav a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    gap: var(--ids-space-01) var(--ids-space-03);
+    min-width: 0;
+    padding: var(--ids-space-04);
+    border: 1px solid var(--ids-border);
+    border-radius: var(--ids-control-radius);
+    background: var(--ids-surface);
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      border-color: var(--ids-primary);
+    }
+  }
+  & a:focus-visible {
+    outline: 2px solid var(--ids-focus);
+    outline-offset: 2px;
+  }
+  & strong {
+    color: var(--ids-text-accent);
+    font-size: var(--ids-font-size-title);
+    line-height: var(--ids-line-height-title);
+  }
+}
+.patterns-finder-icon {
+  grid-row: 1 / span 3;
+  color: var(--ids-text-accent);
+  font-size: var(--ids-font-size-heading);
+}
+.patterns-finder-text {
+  color: var(--ids-text-secondary);
+}
+.patterns-finder-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--ids-space-01);
+  color: var(--ids-text-accent);
+  font-size: var(--ids-font-size-caption);
+}
+.patterns-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ids-space-02) var(--ids-space-04);
+
+  & > p {
+    margin: 0;
+    color: var(--ids-text-secondary);
+  }
+  & > ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ids-space-02);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  & li + li::before {
+    content: "→" / "";
+    margin-inline-end: var(--ids-space-02);
+    color: var(--ids-text-secondary);
+  }
+  & a {
+    color: var(--ids-text-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+/* Short groups sit closer together than full document sections. */
+.idenflu-ui-section.patterns-group {
+  padding-block: var(--ids-space-06);
+
+  & > .idenflu-ui-section-content {
+    margin-top: var(--ids-space-04);
+  }
+  /* The title link covers its card, so blank space opens the document too. */
+  & .pattern-card {
+    position: relative;
+    padding: var(--ids-space-04);
+
+    &:hover {
+      border-color: var(--ids-primary);
+    }
+    & a::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: var(--ids-control-radius);
+    }
+    & a:focus-visible {
+      outline: none;
+    }
+    & a:focus-visible::after {
+      outline: 2px solid var(--ids-focus);
+      outline-offset: 2px;
+    }
+  }
+}
+
 /* Layout comparison on Patterns Overview. See pages/patterns/overview/composition-section.tsx. */
 .composition-card {
   display: grid;
@@ -14,7 +122,7 @@
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: var(--ids-space-03);
   min-width: 0;
-  padding: var(--ids-space-05);
+  padding: var(--ids-space-04);
   overflow-wrap: anywhere;
 }
 .composition-card-title {
@@ -47,7 +155,7 @@
 .composition-diagram {
   display: grid;
   gap: var(--ids-space-02);
-  height: 208px;
+  height: 176px;
   padding: var(--ids-space-04);
   border-bottom: 1px solid var(--ids-border);
   background: var(--ids-surface);

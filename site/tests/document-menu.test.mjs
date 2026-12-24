@@ -50,3 +50,20 @@ test('the patterns overview has a section for each menu group and says when to o
   assert.deepEqual([...source.matchAll(/^ {2}"(patterns\/[\w/-]+)": "/gm)].map(match => match[1]), patterns.flatMap(group => documents(group).map(item => item.route)));
   assert.deepEqual(documents('Patterns').map(item => item.route), ['patterns/overview']);
 });
+
+test('the pattern menu lists thirteen documents in five task groups', () => {
+  const menu = groups.filter(group => group.startsWith('Patterns / ')).map(group => [
+    group.split(' / ')[1],
+    documents(group).map(item => item.route.replace('patterns/', '')).filter(route => !/^(layout|page)\//.test(route)),
+  ]);
+  assert.deepEqual(menu, [
+    ['화면 구성', ['layout', 'page-header', 'dashboard']],
+    ['조회·목록', ['project-list', 'bulk-actions', 'data-states']],
+    ['상세·편집', ['project-detail', 'master-detail']],
+    ['입력·저장', ['form/basic', 'form/project', 'save-form', 'files']],
+    ['접근 제어', ['permissions']],
+  ]);
+  const title = route => routes.find(item => item.route === route)?.title;
+  assert.equal(title('patterns/form/basic'), '기본 입력과 수정');
+  assert.equal(title('patterns/form/project'), '입력 검증과 오류 처리');
+});

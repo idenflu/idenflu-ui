@@ -20,11 +20,10 @@ import {
   TableHeader,
   TableHeaderCell,
   TableRow,
-  type ChipColor,
   type DataGridColumn,
 } from "@idenflu/idf-ui-react";
+import { sampleProjects, statusColor, statusOptions, type Project } from "../project-data";
 
-type Project = { id: string; name: string; team: string; owner: string; status: string };
 type ItemResult = { id: string; reason?: string };
 type BatchResult = {
   request: number;
@@ -34,25 +33,7 @@ type BatchResult = {
   failed: { id: string; reason: string }[];
 };
 
-const projectRows: Project[] = [
-  { id: "PRJ-001", name: "디자인 시스템 v2", team: "프로덕트 디자인", owner: "김민수", status: "진행 중" },
-  { id: "PRJ-002", name: "모바일 앱 온보딩", team: "프로덕트 디자인", owner: "이서연", status: "검토 중" },
-  { id: "PRJ-003", name: "파트너 포털", team: "플랫폼 개발", owner: "박지훈", status: "진행 중" },
-  { id: "PRJ-004", name: "브랜드 가이드 개편", team: "브랜드 디자인", owner: "정수빈", status: "준비 중" },
-  { id: "PRJ-005", name: "고객 피드백 분석", team: "프로덕트 디자인", owner: "이서연", status: "완료" },
-  { id: "PRJ-006", name: "파일 공유 개선", team: "플랫폼 개발", owner: "박지훈", status: "진행 중" },
-  { id: "PRJ-007", name: "접근성 점검", team: "프로덕트 디자인", owner: "김민수", status: "검토 중" },
-  { id: "PRJ-008", name: "연간 캠페인 준비", team: "브랜드 디자인", owner: "정수빈", status: "준비 중" },
-  { id: "PRJ-009", name: "결제 흐름 개선", team: "플랫폼 개발", owner: "박지훈", status: "검토 중" },
-  { id: "PRJ-010", name: "알림 센터 정비", team: "플랫폼 개발", owner: "최유진", status: "준비 중" },
-  { id: "PRJ-011", name: "운영 대시보드", team: "플랫폼 개발", owner: "최유진", status: "진행 중" },
-  { id: "PRJ-012", name: "검색 경험 개선", team: "프로덕트 디자인", owner: "김민수", status: "준비 중" },
-];
-
-const statusOptions = ["준비 중", "진행 중", "검토 중", "완료"].map((value) => ({ value, label: value }));
-
-const statusColor = (status: string): ChipColor =>
-  status === "완료" ? "success" : status === "준비 중" ? "neutral" : "info";
+const projectRows = sampleProjects.slice(0, 12);
 
 const columns: DataGridColumn<Project>[] = [
   {

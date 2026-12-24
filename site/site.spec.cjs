@@ -157,16 +157,17 @@ test('Tooltip closes after pointer and keyboard activation while the trigger kee
 
 test('basic React form validates, accepts corrected data and resets', {tag:'@mobile'}, async ({ page }) => {
   await page.goto('/index.html#/patterns/form/basic');
-  await page.getByRole('button', { name: '확인', exact: true }).click();
-  const name = page.getByRole('textbox', { name: /이름/ });
-  const email = page.getByRole('textbox', { name: /이메일/ });
+  const example = page.locator('#form-basic');
+  await example.getByRole('button', { name: '확인', exact: true }).click();
+  const name = example.getByRole('textbox', { name: /이름/ });
+  const email = example.getByRole('textbox', { name: /이메일/ });
   await expect(name).toBeFocused();
-  await expect(page.getByText('이름을 입력해주세요.', { exact: true })).toBeVisible();
+  await expect(example.getByText('이름을 입력해주세요.', { exact: true })).toBeVisible();
   await name.fill('김민수');
   await email.fill('minsu@example.com');
-  await page.getByRole('button', { name: '확인', exact: true }).click();
-  await expect(page.locator('form').getByRole('status')).toHaveText('기본 정보를 확인했습니다.');
-  await page.getByRole('button', { name: '초기화' }).click();
+  await example.getByRole('button', { name: '확인', exact: true }).click();
+  await expect(example.locator('form').getByRole('status')).toHaveText('기본 정보를 확인했습니다.');
+  await example.getByRole('button', { name: '초기화' }).click();
   await expect(name).toHaveValue('');
   await expect(email).toHaveValue('');
 });

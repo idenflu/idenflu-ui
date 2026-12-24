@@ -220,6 +220,7 @@ const componentDocuments: Record<string, string> = {
   NumberField: "components/number-fields",
   Progress: "components/progress",
   Segmented: "components/segmented",
+  SearchSelect: "components/select",
   Select: "components/select",
   SelectableList: "components/list",
   Skeleton: "components/skeleton",

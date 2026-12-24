@@ -120,9 +120,10 @@ legend { margin-bottom:var(--ids-space-04); padding:0; font-weight:var(--ids-fon
 // Structural wrappers and test hooks that need no style of their own, here or on the docs site.
 export const exampleHookClasses = new Set(['idenflu-ui-section-heading', 'form-pattern-grid', 'form-pattern-field--wide', 'site-size-chip']);
 
-export async function createCompleteExamples() {
+// Parsed modules are cached per generation, so a rebuild reads the edited sources again.
+function createLoader() {
   const modules=new Map();
-  async function load(file) {
+  return async function load(file) {
     if(modules.has(file)) return modules.get(file);
     const text=await readFile(file,'utf8');
     const source=ts.createSourceFile(file,text,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
@@ -139,57 +140,98 @@ export async function createCompleteExamples() {
       } else if(node.name && ts.isIdentifier(node.name)) declarations.set(node.name.text,node);
     }
     const module={source,declarations,imports};modules.set(file,module);return module;
+  };
+}
+
+const printer=ts.createPrinter({newLine:ts.NewLineKind.LineFeed});
+const printDeclaration = ({node,source}) =>
+  printer.printNode(ts.EmitHint.Unspecified,node,source).replace(/^export\s+(?:default\s+)?/,'');
+
+// Gathers the declarations and package imports that the collected names depend on.
+function createCollector(load) {
+  const nodes=[],seen=new Set(),imports=new Map(),names=new Map();
+  async function collect(file,name) {
+    const key=`${file}:${name}`;
+    if(seen.has(key)) return; seen.add(key);
+    const module=await load(file), imported=module.imports.get(name);
+    if(imported) {
+      if(imported.from.startsWith('.') && imported.from!=='../src') {
+        if(imported.kind!=='named') throw new Error(`복사 예제에서 지원하지 않는 가져오기: ${name}`);
+        await collect(resolve(dirname(file),`${imported.from}.tsx`),imported.name);
+      } else {
+        const from=imported.from==='../src'?'@idenflu/idf-ui-react':imported.from;
+        if(!imports.has(from)) imports.set(from,new Map());
+        imports.get(from).set(name,{...imported,from});
+      }
+      return;
+    }
+    const node=module.declarations.get(name);
+    if(!node) return;
+    if(names.has(name) && names.get(name)!==file) throw new Error(`복사 예제 선언 이름 충돌: ${name}`);
+    names.set(name,file);
+    const refs=new Set();
+    function visit(child) { if(ts.isIdentifier(child)) refs.add(child.text); ts.forEachChild(child,visit); }
+    visit(node);
+    for(const ref of refs) if(ref!==name && (module.declarations.has(ref)||module.imports.has(ref))) await collect(file,ref);
+    if(!nodes.some(item=>item.node===node)) nodes.push({node,source:module.source});
   }
-  const printer=ts.createPrinter({newLine:ts.NewLineKind.LineFeed});
-  const result={};
+  return {collect,nodes,imports};
+}
+
+function importLines(imports) {
+  const lines=[];
+  for(const [from,items] of imports) {
+    const values=[...items.values()];
+    for(const item of values.filter(item=>item.kind==='namespace')) lines.push(`import * as ${item.name} from '${from}';`);
+    for(const item of values.filter(item=>item.kind==='default')) lines.push(`import ${item.name} from '${from}';`);
+    const named=values.filter(item=>item.kind==='named').map(item=>`${item.typeOnly?'type ':''}${item.name}${item.alias!==item.name?` as ${item.alias}`:''}`);
+    if(named.length) lines.push(`import { ${named.join(', ')} } from '${from}';`);
+  }
+  return lines;
+}
+
+// A copied file cannot import a neighbour. Each local import of a standalone example is
+// replaced by the declarations it needs; the authored text and comments of the example stay.
+export async function inlineSharedModules(file, load=createLoader()) {
+  const {source,imports}=await load(file);
+  const statements=source.statements.filter(ts.isImportDeclaration);
+  const local=statements.filter(node=>node.moduleSpecifier.text.startsWith('.'));
+  if(!local.length) return source.text;
+  const shared=createCollector(load);
+  for(const node of local) {
+    const bindings=node.importClause?.namedBindings;
+    const unsupported=new Error(`복사 예제에서 지원하지 않는 가져오기: ${node.getText()}`);
+    if(node.importClause?.name || !bindings || !ts.isNamedImports(bindings)) throw unsupported;
+    for(const item of bindings.elements) {
+      const module=await load(resolve(dirname(file),`${node.moduleSpecifier.text}.tsx`));
+      if(item.propertyName || !module.declarations.has(item.name.text)) throw unsupported;
+      await shared.collect(file,item.name.text);
+    }
+  }
+  // Names the example already imports are not repeated.
+  const added=importLines(new Map([...shared.imports].map(([from,items])=>
+    [from,new Map([...items].filter(([name])=>!imports.has(name)))])));
+  const end=statements.at(-1).end;
+  let head=source.text.slice(0,end);
+  for(const node of [...local].reverse()) head=head.slice(0,node.getStart())+head.slice(node.end).replace(/^\n/,'');
+  return [head.trimEnd(),...added,'',shared.nodes.map(node=>printDeclaration(node).replace(/^export\s+/m,'')).join('\n\n')].join('\n')+source.text.slice(end);
+}
+
+export async function createCompleteExamples() {
+  const result={},load=createLoader();
   for(const [route,[filename,target,exportName]] of Object.entries(completeExampleEntries)) {
     // Standalone workflow modules already export their demo. Preserve the author's
     // formatting and comments without bundling the unrelated form/section styles.
     if (target === null) {
-      const source = await readFile(resolve(siteRoot, 'pages', route, `${filename}.tsx`), 'utf8');
+      const source = await inlineSharedModules(resolve(siteRoot, 'pages', route, `${filename}.tsx`), load);
       result[route] = "import '@idenflu/idf-ui-react/styles.css';\n" + source.trimEnd();
       continue;
     }
-    const nodes=[],seen=new Set(),imports=new Map(),names=new Map();
-    async function collect(file,name) {
-      const key=`${file}:${name}`;
-      if(seen.has(key)) return; seen.add(key);
-      const module=await load(file), imported=module.imports.get(name);
-      if(imported) {
-        if(imported.from.startsWith('.') && imported.from!=='../src') {
-          if(imported.kind!=='named') throw new Error(`복사 예제에서 지원하지 않는 가져오기: ${name}`);
-          await collect(resolve(dirname(file),`${imported.from}.tsx`),imported.name);
-        } else {
-          const from=imported.from==='../src'?'@idenflu/idf-ui-react':imported.from;
-          if(!imports.has(from)) imports.set(from,new Map());
-          imports.get(from).set(name,{...imported,from});
-        }
-        return;
-      }
-      const node=module.declarations.get(name);
-      if(!node) return;
-      if(names.has(name) && names.get(name)!==file) throw new Error(`복사 예제 선언 이름 충돌: ${name}`);
-      names.set(name,file);
-      const refs=new Set();
-      function visit(child) { if(ts.isIdentifier(child)) refs.add(child.text); ts.forEachChild(child,visit); }
-      visit(node);
-      for(const ref of refs) if(ref!==name && (module.declarations.has(ref)||module.imports.has(ref))) await collect(file,ref);
-      if(!nodes.some(item=>item.node===node)) nodes.push({node,source:module.source});
-    }
+    const {collect,nodes,imports}=createCollector(load);
     await collect(resolve(siteRoot,'pages',route,`${filename}.tsx`),target);
-    const lines=[];
-    for(const [from,items] of imports) {
-      const values=[...items.values()];
-      for(const item of values.filter(item=>item.kind==='namespace')) lines.push(`import * as ${item.name} from '${from}';`);
-      for(const item of values.filter(item=>item.kind==='default')) lines.push(`import ${item.name} from '${from}';`);
-      const named=values.filter(item=>item.kind==='named').map(item=>`${item.typeOnly?'type ':''}${item.name}${item.alias!==item.name?` as ${item.alias}`:''}`);
-      if(named.length) lines.push(`import { ${named.join(', ')} } from '${from}';`);
-    }
+    const lines=importLines(imports);
     lines.push(...componentStyleFiles.map(name => `import '@idenflu/idf-ui-react/${name}';`),'');
-    for(const {node,source} of nodes) {
-      const code=printer.printNode(ts.EmitHint.Unspecified,node,source).replace(/^export\s+(?:default\s+)?/,'');
-      lines.push(code,'');
-    }
+    for(const node of nodes) lines.push(printDeclaration(node),'');
     lines.push('const exampleStyles = `'+exampleStyles.replaceAll('`','\\`').replaceAll('${','\\${')+'`;','',`export function ${exportName}() {\n  return <div className="idenflu-ui-copy-example">\n    <style>{exampleStyles}</style>\n    <${target} />\n  </div>;\n}`);
     result[route]=lines.join('\n');
   }

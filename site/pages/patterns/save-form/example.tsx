@@ -3,6 +3,8 @@ import {
   Alert, AlertDescription, AlertTitle, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle,
   Grid, Segmented, Select, TextArea, TextField,
 } from "@idenflu/idf-ui-react";
+import { ErrorSummary } from "../form/error-summary";
+import { projectFieldIssues } from "../form/project-fields";
 
 type ProjectDraft = { name: string; slug: string; team: string; description: string };
 type DraftKey = keyof ProjectDraft;
@@ -23,15 +25,6 @@ const saveOutcomes = [
   { value: "success", label: "저장 성공" },
   { value: "failure", label: "저장 실패" },
 ];
-
-function validateDraft(draft: ProjectDraft): DraftErrors {
-  const errors: DraftErrors = {};
-  if (!draft.name.trim()) errors.name = "프로젝트 이름을 입력해주세요.";
-  const slug = draft.slug.trim();
-  if (!slug) errors.slug = "프로젝트 주소를 입력해주세요.";
-  else if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) errors.slug = "영문 소문자, 숫자와 하이픈으로 입력해주세요.";
-  return errors;
-}
 
 // Compare every field with the saved values; restoring a value by hand clears the change.
 const changedKeys = (draft: ProjectDraft, saved: ProjectDraft) =>
@@ -69,13 +62,15 @@ export function SaveFormDemo() {
   const fieldRefs = { name: React.useRef<HTMLInputElement>(null), slug: React.useRef<HTMLInputElement>(null) };
   const ids = { name: React.useId(), slug: React.useId() };
   const formTitleId = React.useId();
-  const summaryTitleId = React.useId();
   const dialogTitleId = React.useId();
 
   const changes = changedKeys(draft, saved);
   const dirty = changes.length > 0;
   const saving = status === "saving";
-  const summary = requiredKeys.filter((key) => errors[key]);
+  const summary = requiredKeys.flatMap((key) => {
+    const message = errors[key];
+    return message ? [{ name: key, id: ids[key], label: draftLabels[key], message }] : [];
+  });
 
   // Leaving the example cancels a save that is still waiting for its answer.
   React.useEffect(() => () => pending.current?.abort(), []);
@@ -97,7 +92,7 @@ export function SaveFormDemo() {
     const next = { ...draft, [key]: value };
     setDraft(next);
     if (status === "saved" || status === "failed") setStatus("idle");
-    if (attempted.current) setErrors(validateDraft(next));
+    if (attempted.current) setErrors(projectFieldIssues(next.name, next.slug));
   };
   const focusField = (key: RequiredKey) => fieldRefs[key].current?.focus();
   const goTo = (next: "form" | "list") => {
@@ -110,7 +105,7 @@ export function SaveFormDemo() {
     // A second click or Enter can arrive before the loading button renders. The ref ignores it.
     if (pending.current) return;
     attempted.current = true;
-    const issues = validateDraft(draft);
+    const issues = projectFieldIssues(draft.name, draft.slug);
     setErrors(issues);
     const first = requiredKeys.find((key) => issues[key]);
     if (first) { setStatus("idle"); focusField(first); return; }
@@ -204,18 +199,7 @@ export function SaveFormDemo() {
               {dirty ? `변경한 항목: ${changes.map((key) => draftLabels[key]).join(", ")}` : hasSaved ? "저장한 내용과 같습니다." : "변경한 항목이 없습니다."}
             </p>
 
-            {summary.length > 0 && (
-              <Alert severity="danger" role="region" aria-labelledby={summaryTitleId}>
-                <AlertTitle id={summaryTitleId}>{summary.length}개 항목을 확인해주세요</AlertTitle>
-                <ul style={{ margin: "var(--ids-space-01) 0 0", paddingInlineStart: "var(--ids-space-05)" }}>
-                  {summary.map((key) => (
-                    <li key={key}>
-                      <a href={`#${ids[key]}`} onClick={(event) => { event.preventDefault(); focusField(key); }}>{draftLabels[key]}</a> · {errors[key]}
-                    </li>
-                  ))}
-                </ul>
-              </Alert>
-            )}
+            <ErrorSummary items={summary} onSelect={(name) => focusField(name as RequiredKey)} />
 
             <Grid container columns={{ xs: 1, sm: 2 }} gap="space-05">
               <TextField ref={fieldRefs.name} id={ids.name} label="프로젝트명" required maxLength={60} value={draft.name} readOnly={saving}

@@ -14,25 +14,15 @@ import {
   Spinner,
   Splitter,
   TextField,
-  type ChipColor,
 } from "@idenflu/idf-ui-react";
+import { sampleProjects, statusColor, type Project } from "../project-data";
 
-type Project = { id: string; name: string; team: string; owner: string; status: string; due: string };
 type ProjectDetail = { progress: number; description: string };
 type Outcome = "success" | "slow" | "error";
 type DetailState = { id: string; status: "loading" | "error" | "success"; data?: ProjectDetail };
 type RequestLog = { id: number; name: string; state: "pending" | "applied" | "ignored" | "failed" };
 
-const projectRows: Project[] = [
-  { id: "PRJ-001", name: "디자인 시스템 v2", team: "프로덕트 디자인", owner: "김민수", status: "진행 중", due: "2026-11-12" },
-  { id: "PRJ-002", name: "모바일 앱 온보딩", team: "프로덕트 디자인", owner: "이서연", status: "검토 중", due: "2026-11-16" },
-  { id: "PRJ-003", name: "파트너 포털", team: "플랫폼 개발", owner: "박지훈", status: "진행 중", due: "2026-11-20" },
-  { id: "PRJ-004", name: "브랜드 가이드 개편", team: "브랜드 디자인", owner: "정수빈", status: "준비 중", due: "2026-11-24" },
-  { id: "PRJ-005", name: "고객 피드백 분석", team: "프로덕트 디자인", owner: "이서연", status: "완료", due: "2026-11-05" },
-  { id: "PRJ-006", name: "파일 공유 개선", team: "플랫폼 개발", owner: "박지훈", status: "진행 중", due: "2026-11-25" },
-  { id: "PRJ-007", name: "접근성 점검", team: "프로덕트 디자인", owner: "김민수", status: "검토 중", due: "2026-11-18" },
-  { id: "PRJ-008", name: "연간 캠페인 준비", team: "브랜드 디자인", owner: "정수빈", status: "준비 중", due: "2026-12-02" },
-];
+const projectRows = sampleProjects.slice(0, 8);
 const details: Record<string, ProjectDetail> = {
   "PRJ-001": { progress: 72, description: "공통 컴포넌트의 사용 규칙을 정리하고 제품 화면에 일관된 경험을 적용합니다." },
   "PRJ-002": { progress: 90, description: "새 사용자가 주요 기능을 이해하고 첫 작업을 완료할 수 있도록 진입 과정을 개선합니다." },
@@ -55,9 +45,6 @@ const requestStateText = {
   ignored: "늦게 도착해 무시",
   failed: "실패",
 };
-
-const statusColor = (status: string): ChipColor =>
-  status === "완료" ? "success" : status === "준비 중" ? "neutral" : "info";
 
 const matches = (project: Project, query: string) =>
   `${project.name} ${project.id} ${project.owner}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());

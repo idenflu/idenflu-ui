@@ -1,6 +1,5 @@
 import * as React from "react";
 import { Grid, DatePicker, NumberField, Radio, RadioGroup, Select, Switch } from "@idenflu/idf-ui-react";
-import { Section } from "../../../../components/Section";
 import { FormResult, integerIssue, textValue } from "../shared";
 import { ErrorSummary, FormFailure, ServerResponseChoice, SubmitActions, useServerForm, wait, type ServerOutcome, type SubmitResult } from "../error-summary";
 
@@ -39,7 +38,7 @@ export function BookingPattern() {
     submit:(data,signal) => saveBooking(data,outcome,signal),
     success:'입력 내용을 확인했습니다.',
   });
-  return <Section title="미팅 예약" description="날짜와 참석 정보를 선택하세요. 제출에 실패하면 오류 요약의 링크로 해당 입력이나 참석 방식의 선택지로 이동할 수 있습니다.">
+  return <div className="site-stack">
     <ServerResponseChoice value={outcome} onValueChange={setOutcome}>{bookedDates.join(', ')}은 이미 마감되어 선택할 수 없습니다. {bookedDuringSubmit}은 제출 직전에 마감된 경우입니다. 저장 실패를 고르면 폼 전체에 오류가 표시됩니다.</ServerResponseChoice>
     <form {...form.props}>
     <ErrorSummary items={form.summary} onSelect={form.focusField} />
@@ -54,18 +53,5 @@ export function BookingPattern() {
     <FormFailure id={form.formErrorId} message={form.formError} />
     <SubmitActions submitting={form.submitting} describedBy={form.formError ? form.formErrorId : undefined} />
     <FormResult values={form.values}>{form.result}</FormResult><p className="site-caption">입력 확인용 예시이며 일정이 실제로 예약되지는 않습니다.</p>
-  </form></Section>;
-}
-
-// Kept out of BookingPattern so the copied example has no documentation links.
-export function BookingPage() {
-  return <>
-    <BookingPattern />
-    <Section id="booking-components" numbered={false} title="사용한 컴포넌트">
-      <ul>
-        <li><a className="foundation-token-link" href="#/components/date-picker">DatePicker</a> · 마감된 날짜를 고를 수 없게 합니다.</li>
-        <li><a className="foundation-token-link" href="#/components/select">Select</a> · 정해진 시작 시간과 미팅 길이 중에서 고릅니다.</li>
-      </ul>
-    </Section>
-  </>;
+  </form></div>;
 }

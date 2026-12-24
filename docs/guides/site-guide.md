@@ -7,12 +7,21 @@
 문서 수와 메뉴 순서는 [routes.json](../../site/routes.json)을 기준으로 합니다. 아래 문장은 이 목록에서 생성하며 `npm run docs:tokens`로 갱신하고 `npm run check`가 일치 여부를 확인합니다.
 
 <!-- generated:document-count:start -->
-Getting started 3개, Foundations 10개, Components 47개(입력 12개, 동작 6개, 데이터 표시 11개, 피드백 6개, 팝업 4개, 이동과 배치 8개 포함), Patterns 20개(화면 구성 4개, 조회·목록 3개, 상세·편집 2개, 입력·저장 10개 포함)로 총 80개 문서입니다.
+Getting started 3개, Foundations 10개, Components 47개(입력 12개, 동작 6개, 데이터 표시 11개, 피드백 6개, 팝업 4개, 이동과 배치 8개 포함), Patterns 14개(화면 구성 3개, 조회·목록 3개, 상세·편집 2개, 입력·저장 4개, 접근 제어 1개 포함)로 총 74개 문서입니다.
 <!-- generated:document-count:end -->
 
 Getting started의 Overview에서는 [디자인 철학과 여섯 가지 원칙](../reference/design-principles.md)을 업무 화면 예시로 설명합니다. 기본값을 정한 이유 옆에는 현재 브라우저에 적용한 색상과 크기를 표시합니다. 설치 방법과 변경 이력은 [Installation](https://idenflu.github.io/idenflu-ui/#/installation)에서 확인합니다.
 
-[패턴 개요](https://idenflu.github.io/idenflu-ui/#/patterns/overview)에서 업무에 맞는 예제를 고릅니다. [조회와 목록](https://idenflu.github.io/idenflu-ui/#/patterns/project-list)에서 조건을 적용하고, [상세 조회와 수정](https://idenflu.github.io/idenflu-ui/#/patterns/project-detail)에서 목록으로 돌아오는 흐름을 확인할 수 있습니다. 여러 건을 함께 바꿀 때는 [일괄 처리](https://idenflu.github.io/idenflu-ui/#/patterns/bulk-actions)의 실패 항목 재시도를 참고하세요. 각 업무 화면 아래의 **React 사용 예시**에서 예제 데이터와 상태 처리가 포함된 전체 코드를 복사할 수 있습니다.
+## 업무에 맞는 패턴 찾기
+
+[패턴 개요](https://idenflu.github.io/idenflu-ui/#/patterns/overview)에서 업무나 화면 배치로 예제를 찾습니다. 폼은 각 예제 아래의 **전체 코드**를 펼쳐 복사합니다. 조회와 목록 등은 **React 사용 예시**에서 예제 데이터와 상태 처리가 포함된 전체 코드를 복사할 수 있습니다.
+
+| 하려는 일 | 확인할 예제 |
+| --- | --- |
+| 조건으로 검색한 뒤 한 건 수정하기 | [조회와 목록](https://idenflu.github.io/idenflu-ui/#/patterns/project-list)에서 검색 조건을 적용합니다. [상세 조회와 수정](https://idenflu.github.io/idenflu-ui/#/patterns/project-detail)에서는 담당자를 이름이나 팀으로 찾아 저장하고 목록으로 돌아갑니다. |
+| 여러 건을 비교하거나 한 번에 바꾸기 | [목록과 상세 분할](https://idenflu.github.io/idenflu-ui/#/patterns/master-detail)에서 항목별 상세를 비교합니다. [일괄 처리](https://idenflu.github.io/idenflu-ui/#/patterns/bulk-actions)에서는 실패한 항목만 다시 처리합니다. |
+| 입력값 확인하기 | [기본 입력과 수정](https://idenflu.github.io/idenflu-ui/#/patterns/form/basic)에서 프로필과 환경 설정, 읽기 전용과 비활성의 차이를 확인합니다. [입력 검증과 오류 처리](https://idenflu.github.io/idenflu-ui/#/patterns/form/project)에서 오류 요약과 예약 마감처럼 제출 시점에 발생하는 오류를 다룹니다. |
+| 입력한 내용 보존하기 | [등록과 저장](https://idenflu.github.io/idenflu-ui/#/patterns/save-form)에서 중복 제출 방지, 저장 실패 후 재시도와 이탈 확인을 살펴봅니다. [파일 관리](https://idenflu.github.io/idenflu-ui/#/patterns/files)에서는 문의에 파일을 첨부하는 경우와 파일별로 전송을 관리하는 경우를 비교합니다. |
 
 화면을 처음 구성할 때는 패턴 개요의 [배치 비교](https://idenflu.github.io/idenflu-ui/#/patterns/overview?section=patterns-overview-compositions)에서 조회·상세·입력·대시보드 등 10가지 구성도를 비교합니다. **전체 화면으로 열기**로 카드에 적힌 동작을 확인하고, **컴포넌트와 코드** 탭에서 사용한 컴포넌트와 전체 React 코드를 가져옵니다. 이전·다음 버튼으로 다른 배치를 이어서 볼 수 있고, 닫으면 마지막에 본 카드로 돌아옵니다.
 

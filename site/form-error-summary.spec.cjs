@@ -2,24 +2,25 @@ const { test, expect } = require('@playwright/test');
 
 const fitsViewport = page => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
-function formParts(page) {
-  const form = page.locator('form.react-pattern-form');
+function formParts(page, id) {
+  const example = page.locator(id);
+  const form = example.locator('form.react-pattern-form');
   const summary = form.getByRole('region', {name:/개 항목을 확인해주세요$/});
   return {
     form,
     summary,
     links: summary.getByRole('link'),
     failure: form.getByRole('alert'),
-    result: page.locator('form > .form-pattern-result'),
+    result: form.locator(':scope > .form-pattern-result'),
     submit: form.getByRole('button', {name:'입력 확인', exact:true}),
     reset: form.getByRole('button', {name:'초기화', exact:true}),
-    response: label => page.getByRole('group', {name:'다음 서버 응답', exact:true}).getByRole('button', {name:label, exact:true}),
+    response: label => example.getByRole('group', {name:'다음 서버 응답', exact:true}).getByRole('button', {name:label, exact:true}),
   };
 }
 
 test('project form summarizes client and server errors, links each to its field and clears them on reset', {tag:'@mobile'}, async ({page}) => {
   await page.goto('/index.html#/patterns/form/project');
-  const {form, summary, links, failure, result, submit, reset, response} = formParts(page);
+  const {form, summary, links, failure, result, submit, reset, response} = formParts(page, '#form-project');
   const name = form.getByRole('textbox', {name:'프로젝트명', exact:true});
   const slug = form.getByRole('textbox', {name:'프로젝트 주소', exact:true});
   const budget = form.getByRole('spinbutton', {name:'예산 선택', exact:true});
@@ -110,8 +111,8 @@ test('project form summarizes client and server errors, links each to its field 
 });
 
 test('booking summary reaches the attendance radio group and keeps choices through a booked date and a failed save', {tag:'@mobile'}, async ({page}) => {
-  await page.goto('/index.html#/patterns/form/booking');
-  const {form, summary, links, failure, result, submit, reset, response} = formParts(page);
+  await page.goto('/index.html#/patterns/form/project');
+  const {form, summary, links, failure, result, submit, reset, response} = formParts(page, '#form-booking');
   const date = form.getByRole('textbox', {name:'날짜', exact:true});
   const attendees = form.getByRole('spinbutton', {name:'참석 인원', exact:true});
   const format = form.getByRole('radiogroup', {name:'참석 방식', exact:true});
@@ -175,9 +176,12 @@ test('booking summary reaches the attendance radio group and keeps choices throu
 });
 
 test('project and booking copy code includes the error summary, form error and mock server', async ({page}) => {
-  for (const [route, server] of [['project', 'saveProject'], ['booking', 'saveBooking']]) {
-    await page.goto(`/index.html#/patterns/form/${route}`);
-    const code = page.getByRole('region', {name:'React 사용 예시 코드', exact:true});
+  await page.goto('/index.html#/patterns/form/project');
+  for (const [route, title, server] of [['project', '프로젝트 등록', 'saveProject'], ['booking', '일정 예약', 'saveBooking']]) {
+    // The code starts closed below its example.
+    const code = page.getByRole('region', {name:`${title} 전체 코드`, exact:true});
+    await expect(code).toHaveCount(0);
+    await page.locator(`#form-${route}-code-title > summary`).click();
     for (const text of ['function useServerForm(', 'function ErrorSummary(', 'function FormFailure(', 'aria-describedby={describedBy}', `function ${server}(`]) {
       await expect(code, `${route}: ${text}`).toContainText(text);
     }

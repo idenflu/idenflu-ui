@@ -12,43 +12,30 @@ import {
   DrawerContent,
   DrawerTitle,
   Heading,
+  SearchSelect,
   Select,
   TextArea,
   TextField,
-  type ChipColor,
   type DataGridColumn,
 } from "@idenflu/idf-ui-react";
 import { XIcon, EditIcon } from "@idenflu/idf-ui-react/icons";
+import { sampleProjects, statusColor, statusOptions, type Project } from "../project-data";
 
-type Project = { id: string; name: string; team: string; owner: string; status: string; due: string; note: string };
-type ProjectDraft = Pick<Project, "owner" | "status" | "note">;
+type ProjectRecord = Project & { note: string };
+type ProjectDraft = Pick<ProjectRecord, "owner" | "status" | "note">;
 /** Where focus returns after the detail closes: the row with this ID, else its position. */
 type ListReturn = { id: string; index: number; savedName?: string };
 
-const projectRows: Project[] = [
-  ["PRJ-001", "디자인 시스템 v2", "프로덕트 디자인", "김민수", "진행 중", "2026-11-12"],
-  ["PRJ-002", "모바일 앱 온보딩", "프로덕트 디자인", "이서연", "검토 중", "2026-11-16"],
-  ["PRJ-003", "파트너 포털", "플랫폼 개발", "박지훈", "진행 중", "2026-11-20"],
-  ["PRJ-004", "브랜드 가이드 개편", "브랜드 디자인", "정수빈", "준비 중", "2026-11-24"],
-  ["PRJ-005", "고객 피드백 분석", "프로덕트 디자인", "이서연", "완료", "2026-11-05"],
-  ["PRJ-006", "파일 공유 개선", "플랫폼 개발", "박지훈", "진행 중", "2026-11-25"],
-  ["PRJ-007", "접근성 점검", "프로덕트 디자인", "김민수", "검토 중", "2026-11-18"],
-  ["PRJ-008", "연간 캠페인 준비", "브랜드 디자인", "정수빈", "준비 중", "2026-12-02"],
-  ["PRJ-009", "결제 흐름 개선", "플랫폼 개발", "박지훈", "검토 중", "2026-12-04"],
-  ["PRJ-010", "알림 센터 정비", "플랫폼 개발", "최유진", "준비 중", "2026-12-08"],
-  ["PRJ-011", "운영 대시보드", "플랫폼 개발", "최유진", "진행 중", "2026-12-10"],
-  ["PRJ-012", "검색 경험 개선", "프로덕트 디자인", "김민수", "준비 중", "2026-12-15"],
-  ["PRJ-013", "API 콘솔", "플랫폼 개발", "박지훈", "완료", "2026-10-30"],
-  ["PRJ-014", "브랜드 자산 정리", "브랜드 디자인", "정수빈", "진행 중", "2026-12-18"],
-].map(([id, name, team, owner, status, due]) => ({
-  id, name, team, owner, status, due, note: `${name}의 일정과 담당 업무를 정리합니다.`,
+const projectRows: ProjectRecord[] = sampleProjects.map((project) => ({
+  ...project, note: `${project.name}의 일정과 담당 업무를 정리합니다.`,
 }));
 
-const statusOptions = ["준비 중", "진행 중", "검토 중", "완료"].map((value) => ({ value, label: value }));
+// Example company directory. The search matches the label, so it finds a name or a team.
+const memberOptions = [
+  ["김민수", "프로덕트 디자인"], ["이서연", "프로덕트 디자인"], ["박지훈", "플랫폼 개발"], ["최유진", "플랫폼 개발"],
+  ["한도윤", "플랫폼 개발"], ["정수빈", "브랜드 디자인"], ["오지민", "브랜드 디자인"],
+].map(([name, team]) => ({ value: name, label: `${name} · ${team}` }));
 const filterOptions = [{ value: "all", label: "전체 상태" }, ...statusOptions];
-
-const statusColor = (status: string): ChipColor =>
-  status === "완료" ? "success" : status === "준비 중" ? "neutral" : "info";
 
 // Example server. The next save fails once when the example control asks for it.
 function saveProject(fail: boolean) {
@@ -83,6 +70,10 @@ export function ProjectDetailDemo() {
   const editButton = React.useRef<HTMLButtonElement>(null);
   const ownerInput = React.useRef<HTMLInputElement>(null);
   const moveFocus = React.useRef(false);
+  const [finding, setFinding] = React.useState(false);
+  const ownerSearch = React.useRef<HTMLInputElement>(null);
+  const searchOpener = React.useRef<HTMLButtonElement>(null);
+  const findingFocus = React.useRef<"search" | "owner" | "opener" | null>(null);
   const formId = React.useId();
 
   const opened = projects.find((project) => project.id === openId);
@@ -96,6 +87,14 @@ export function ProjectDetailDemo() {
     moveFocus.current = false;
     (mode === "edit" ? ownerInput.current : editButton.current)?.focus();
   }, [mode]);
+
+  // Opening the member search focuses it. Choosing returns to the owner field, closing to the button.
+  React.useEffect(() => {
+    const target = findingFocus.current;
+    if (!target) return;
+    findingFocus.current = null;
+    ({ search: ownerSearch, owner: ownerInput, opener: searchOpener })[target].current?.focus();
+  }, [finding]);
 
   // After the detail closes, focus the row by its ID. A row that no longer matches the
   // list conditions is gone, so focus the row now in its place or the list heading.
@@ -115,6 +114,10 @@ export function ProjectDetailDemo() {
     setListReturn(null);
   }, [listReturn]);
 
+  const showSearch = (next: boolean, focus: "search" | "owner" | "opener") => {
+    findingFocus.current = focus;
+    setFinding(next);
+  };
   const open = (id: string) => {
     setOpenId(id);
     setDetailOpen(true);
@@ -133,6 +136,7 @@ export function ProjectDetailDemo() {
     setDraft({ owner: opened.owner, status: opened.status, note: opened.note });
     setOwnerError("");
     setSaveFailed(false);
+    setFinding(false);
     moveFocus.current = true;
     setMode("edit");
   };
@@ -153,6 +157,7 @@ export function ProjectDetailDemo() {
     }
     const fail = failNextSave;
     setFailNextSave(false);
+    setFinding(false);
     setSaving(true);
     setSaveFailed(false);
     saveProject(fail).then(
@@ -172,7 +177,7 @@ export function ProjectDetailDemo() {
     );
   };
 
-  const columns: DataGridColumn<Project>[] = [
+  const columns: DataGridColumn<ProjectRecord>[] = [
     {
       id: "name", header: "프로젝트", accessor: (row) => row.name, minWidth: 200, flex: 2,
       searchAccessor: (row) => row.id,
@@ -264,6 +269,22 @@ export function ProjectDetailDemo() {
                 )}
                 <TextField ref={ownerInput} label="담당자" required readOnly={saving} value={draft.owner} error={ownerError || undefined}
                   onChange={(event) => { setDraft({ ...draft, owner: event.target.value }); setOwnerError(""); }} />
+                {/* The search opens only on request and starts empty. Its text is never the owner. */}
+                {finding ? (
+                  <Box display="grid" gap="var(--ids-space-02)">
+                    <SearchSelect ref={ownerSearch} label="사내 담당자 검색" readOnly={saving} options={memberOptions}
+                      value="" placeholder="이름 또는 팀으로 검색" helperText="목록에 없으면 닫고 담당자 칸에 직접 입력하세요."
+                      onValueChange={(owner) => { setDraft({ ...draft, owner }); setOwnerError(""); showSearch(false, "owner"); }} />
+                    <Button variant="ghost" size="sm" style={{ justifySelf: "end" }} onClick={() => showSearch(false, "opener")}>
+                      선택 없이 닫기
+                    </Button>
+                  </Box>
+                ) : (
+                  <Button ref={searchOpener} variant="outline" size="sm" disabled={saving} style={{ justifySelf: "start" }}
+                    onClick={() => showSearch(true, "search")}>
+                    사내 담당자 찾기
+                  </Button>
+                )}
                 <Select label="상태" readOnly={saving} options={statusOptions} value={draft.status} popupStrategy="fixed"
                   onValueChange={(status) => setDraft({ ...draft, status })} />
                 <TextArea label="메모" rows={3} readOnly={saving} value={draft.note}

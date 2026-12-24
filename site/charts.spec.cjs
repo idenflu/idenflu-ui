@@ -79,11 +79,11 @@ test('channel charts, table markers and sparklines share their palette and count
   await expectNoPageOverflow(page);
 });
 
-test('charts stay marked as in development and document code and props', {tag:['@mobile','@theme']}, async ({page, isMobile}) => {
+test('charts stay marked as experimental and document code and props', {tag:['@mobile','@theme']}, async ({page, isMobile}) => {
   await openCharts(page);
-  await expect(page.getByText('개발 중인 차트', {exact:true})).toBeVisible();
-  await expect(page.getByText(/개발 중에는 속성 이름과 기본 스타일이 바뀔 수 있으니/)).toBeVisible();
-  if (!isMobile) await expect(page.locator('.docs-preview-label').filter({hasText:'Charts'})).toContainText('개발 중');
+  await expect(page.getByText('실험 단계의 차트', {exact:true})).toBeVisible();
+  await expect(page.getByText(/실험 단계에서는 속성 이름과 기본 스타일이 바뀔 수 있으니/)).toBeVisible();
+  if (!isMobile) await expect(page.locator('.docs-preview-label').filter({hasText:'Charts'})).toContainText('실험');
   await expect(page.locator('#charts-decisions tbody tr')).toHaveCount(12);
   for (const name of ['bar-chart', 'line-chart', 'sparkline', 'proportion-bar', 'pie-chart']) {
     await expect(page.locator(`#${name}-playground pre`)).toContainText("from '@idenflu/idf-ui-react'");

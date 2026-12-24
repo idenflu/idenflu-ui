@@ -19,9 +19,9 @@ export function ChartsPage() {
   return (
     <>
       <Alert severity="info">
-        <AlertTitle>개발 중인 차트</AlertTitle>
+        <AlertTitle>실험 단계의 차트</AlertTitle>
         <AlertDescription>
-          BarChart, LineChart, Sparkline, ProportionBar와 PieChart를 React 패키지에서 가져와 쓸 수 있습니다. 개발 중에는 속성 이름과 기본 스타일이 바뀔 수 있으니 업데이트할 때 변경 이력을 확인하세요.
+          BarChart, LineChart, Sparkline, ProportionBar와 PieChart를 React 패키지에서 가져와 쓸 수 있습니다. 실험 단계에서는 속성 이름과 기본 스타일이 바뀔 수 있으니 업데이트할 때 변경 이력을 확인하세요.
         </AlertDescription>
       </Alert>
       <Section

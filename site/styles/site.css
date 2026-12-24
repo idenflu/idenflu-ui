@@ -28,19 +28,14 @@
   padding: var(--ids-space-05);
   overflow-wrap: anywhere;
 }
-/* Subgroups such as Components / 입력 read as headings: their documents stay on the
-   heading's line, so three levels still fit the menu width. */
-.docs-navigation .docs-tree-children .docs-tree-children {
-  margin-inline-start: 0;
-  border-inline-start: 0;
-}
-.docs-navigation .docs-tree-children > .docs-tree-branch:not(:first-child) {
-  margin-block-start: var(--ids-space-03);
-}
-.docs-navigation .docs-tree-children > .docs-tree-branch > .docs-tree-summary {
-  font-size: var(--ids-font-size-caption);
-  line-height: var(--ids-line-height-caption);
-  font-weight: var(--ids-font-weight-semibold);
+/* Keep both Tree guides and share the available indent across the two nested levels. */
+@media (width > 900px) {
+  .docs-navigation .docs-tree-children {
+    margin-inline-start: var(--ids-space-03);
+  }
+  .docs-navigation .docs-tree-children :is(.docs-tree-summary, .docs-tree-item) {
+    padding-inline-start: var(--ids-space-02);
+  }
 }
 .docs-preview-label {
   display: inline-flex;
@@ -56,6 +51,18 @@
   font: inherit;
 }
 @media (max-width: 900px) {
+  .docs-navigation .docs-tree-children .docs-tree-children {
+    margin-inline-start: 0;
+    border-inline-start: 0;
+  }
+  .docs-navigation .docs-tree-children > .docs-tree-branch:not(:first-child) {
+    margin-block-start: var(--ids-space-03);
+  }
+  .docs-navigation .docs-tree-children > .docs-tree-branch > .docs-tree-summary {
+    font-size: var(--ids-font-size-caption);
+    line-height: var(--ids-line-height-caption);
+    font-weight: var(--ids-font-weight-semibold);
+  }
   .docs-search-open {
     width: 32px;
     padding: 0;
@@ -294,6 +301,13 @@
   width: 16px;
   height: 16px;
   color: var(--ids-text-secondary);
+}
+/* Keep long source lines in the code block's own scroll area. */
+.site-example-code {
+  min-width: 0;
+}
+.site-example-code > details {
+  scroll-margin-top: var(--docs-anchor-offset);
 }
 .site-stack {
   display: grid;

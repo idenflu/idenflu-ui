@@ -148,7 +148,7 @@ export function DateUnavailableDemo() {
           <dt>제출 시점의 재확인</dt>
           <dd>
             화면을 연 뒤에 마감된 날짜는 달력이 알 수 없으므로 서버가 제출을 다시 확인해야 합니다. 이 예시에서 12월 30일을 제출하면 서버 오류를 error로 표시하고 마감일에 추가합니다. 폼 전체의 오류 요약은{" "}
-            <a href="#/patterns/form/booking">미팅 예약 예제</a>를 참고하세요.
+            <a href="#/patterns/form/project?section=form-booking">일정 예약 예제</a>를 참고하세요.
           </dd>
         </div>
       </dl>

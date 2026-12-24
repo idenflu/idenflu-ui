@@ -332,3 +332,27 @@ test('서버 finds the DataGrid note that rows needs the whole data', () => {
   const result = found('서버').find(item => item.item.route === 'components/data-grid');
   assert.equal(result && address(result), 'components/data-grid?section=data-grid-usage');
 });
+
+test('each example of the joined form documents is found by its title and first by its section', () => {
+  for (const [title, target] of [
+    ['기본 정보', 'patterns/form/basic?section=form-basic'],
+    ['내 정보', 'patterns/form/basic?section=form-profile'],
+    ['선택과 환경 설정', 'patterns/form/basic?section=form-preferences'],
+    ['읽기 전용과 비활성', 'patterns/form/basic?section=form-states'],
+    ['프로젝트 등록', 'patterns/form/project?section=form-project'],
+    ['비밀번호 변경', 'patterns/form/project?section=form-password'],
+    ['일정 예약', 'patterns/form/project?section=form-booking'],
+    ['저장 중 상태와 중복 제출', 'patterns/save-form?section=form-save-pending'],
+    ['상세 문의', 'patterns/files?section=form-inquiry'],
+  ]) assert.equal(address(found(title)[0]), target, title);
+  // routes.json names the examples that were documents; the index has the same section and title.
+  for (const {route, examples = []} of menu) for (const example of examples) {
+    assert.equal(index.find(item => item.route === route && item.section === example.section)?.title, example.title, `${route}?${example.section}`);
+  }
+  // Copy code opens inside its section, so the contents list only the examples.
+  for (const route of ['patterns/form/basic', 'patterns/form/project']) {
+    const {contents} = documents.find(item => item.route === route);
+    assert.equal(contents[1].title, '사용 기준', route);
+    assert.ok(contents.every(item => !/코드/.test(item.title)), route);
+  }
+});

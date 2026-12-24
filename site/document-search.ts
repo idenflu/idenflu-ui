@@ -1,4 +1,6 @@
-export type SearchableDocument = {route:string; title:string; group:string; description:string; searchTerms:string; aliases?:readonly string[]};
+/** An example that was a document of its own; its former names open its section. */
+export type DocumentExample = {section:string; title:string; aliases?:readonly string[]};
+export type SearchableDocument = {route:string; title:string; group:string; description:string; searchTerms:string; aliases?:readonly string[]; examples?:readonly DocumentExample[]};
 
 /**
  * Korean names and common words for each navigation group. They apply to every
@@ -22,8 +24,11 @@ function groupText(group:string) {
   }).join(' ');
 }
 
+const exampleNames = (example:DocumentExample) => [example.title, ...(example.aliases ?? [])];
+const documentAliases = (item:SearchableDocument) =>
+  [...(item.aliases ?? []), ...(item.examples?.flatMap(exampleNames) ?? [])];
 const documentText = (item:SearchableDocument) =>
-  normalizeDocumentSearch(`${item.title} ${item.description} ${item.searchTerms} ${item.route} ${groupText(item.group)} ${item.aliases?.join(' ') ?? ''}`);
+  normalizeDocumentSearch(`${item.title} ${item.description} ${item.searchTerms} ${item.route} ${groupText(item.group)} ${documentAliases(item).join(' ')}`);
 
 /** Documents whose title, description, synonyms, route or group names contain the query. */
 export function searchDocuments<T extends SearchableDocument>(documents:readonly T[], query:string):T[] {
@@ -39,8 +44,22 @@ const titleNames = (title:string) => [title, ...title.split(' · ')];
 export function documentSearchTarget<T extends SearchableDocument>(shown:readonly T[], query:string):T | undefined {
   const needle = normalizeDocumentSearch(query.trim());
   return shown.find(item => titleNames(item.title).some(name => normalizeDocumentSearch(name) === needle))
-    ?? shown.find(item => item.aliases?.some(alias => normalizeDocumentSearch(alias) === needle))
+    ?? shown.find(item => documentAliases(item).some(alias => normalizeDocumentSearch(alias) === needle))
     ?? shown[0];
+}
+
+/**
+ * The example section whose title or former name is exactly the query. It is read from
+ * routes.json, so it is found before the section index loads.
+ */
+export function documentExampleTarget<T extends SearchableDocument>(documents:readonly T[], query:string):{document:T; example:DocumentExample} | undefined {
+  const needle = normalizeDocumentSearch(query.trim());
+  if (!needle) return undefined;
+  for (const document of documents) {
+    const example = document.examples?.find(item => exampleNames(item).some(name => normalizeDocumentSearch(name) === needle));
+    if (example) return {document, example};
+  }
+  return undefined;
 }
 
 /** The CSS custom property a query names, such as --ids-primary-pressed, or null for keywords. */

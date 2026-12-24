@@ -25,7 +25,7 @@
 | 컴포넌트 하나와 그 변형·하위 요소 | 대표 컴포넌트의 공개 이름을 import 그대로 적습니다. 띄어 쓰거나 복수형으로 바꾸지 않습니다. | `DataGrid`, `Button`(`ButtonLink` 포함), `Select`(`SearchSelect`·`MultiSelect` 포함) |
 | 대표를 정할 수 없는 컴포넌트 두세 개 | 공개 이름을 ` · `로 잇습니다. 각 이름을 검색해 Enter를 눌러도 이 문서가 열립니다. | `TextField · TextArea`, `Checkbox · Radio · Switch`, `Table · Pagination` |
 | 대표를 정할 수 없는 컴포넌트 네 개 이상 | 함께 부르는 영문 이름을 적고, 공개 이름은 `searchTerms`에 넣습니다. | `Charts` |
-| Patterns | 화면에서 하려는 일을 한글로 적습니다. | `조회와 목록`, `앱 레이아웃`, `내 정보` |
+| Patterns | 화면에서 하려는 일을 한글로 적습니다. | `조회와 목록`, `앱 레이아웃`, `등록과 저장` |
 
 제목을 바꿀 때 `route`는 그대로 둡니다. 이전 제목은 `aliases`에 넣어 같은 이름으로 검색하고 Enter로 열 수 있게 합니다. 대소문자, 띄어쓰기, `-`와 `_`만 다르면 이미 같은 검색어로 처리하므로 넣지 않습니다.
 
@@ -45,6 +45,8 @@
 - 컴포넌트는 한 분류에만 넣고, 여러 용도가 있으면 사용자가 그 컴포넌트를 찾는 가장 흔한 이유로 정합니다. 예를 들어 Segmented는 보기 방식을 고르므로 입력, DropdownMenu는 명령을 실행하므로 동작에 둡니다.
 - Components의 분류 안에서는 제목을 알파벳순으로 둡니다. Patterns에서는 먼저 볼 문서를 앞에 둡니다.
 - Patterns 분류는 [패턴 개요](../../site/pages/patterns/overview/page.tsx)의 섹션과 같습니다. 패턴을 추가하면 이 페이지의 `patternGuides`에 언제 보는 예제인지 적습니다.
+- 목적이 같은 짧은 예제는 한 문서의 섹션으로 모읍니다. 대표 예제와 사용 기준을 앞에 두고, 예제마다 `id`와 접힌 전체 코드([ExampleCode](../../site/components/ExampleCode.tsx))를 둡니다.
+- 문서를 합치면 이전 주소를 [이동한 주소 목록](../../site/document-routes.ts)의 `movedDocuments`와 `movedSections`에 추가합니다. 이전 제목으로 검색해 해당 예제로 이동하려면 `routes.json`의 `examples`에 섹션 ID와 제목을 적습니다. 같은 제목을 문서의 `aliases`에 중복해서 적을 필요는 없습니다.
 
 `npm run test:site`가 분류의 순서와 누락, 패턴 개요와의 일치를 확인합니다.
 

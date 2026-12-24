@@ -31,7 +31,7 @@ const patterns = {
   'patterns/save-form': ['alert', 'dialog'],
   'patterns/dashboard': ['skeleton', 'table'],
   'patterns/files': ['file-upload', 'progress'],
-  'patterns/form/booking': ['date-picker', 'select'],
+  'patterns/form/project': ['date-picker', 'select'],
 };
 
 async function sources(folder) {

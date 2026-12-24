@@ -184,13 +184,18 @@ test('storage failures retain in-memory adjustments and report an unsaved prefer
 });
 
 test('reset restores defaults without losing theme, form edits or validation state', async ({ page }) => {
-  await openApp(page, 'patterns/form/profile');
+  await page.goto('/index.html#/patterns/form/profile');
+  const save = page.getByRole('button', {name:'변경사항 저장', exact:true});
+  const profile = page.locator('form').filter({has:save});
+  await expect(profile).toBeVisible();
   await page.locator('.theme-toggle').click();
   const theme = await page.evaluate(() => ({ current: document.documentElement.dataset.theme, saved: localStorage.getItem('idenflu-ui-theme') }));
-  await page.getByRole('textbox', {name:'이름',exact:true}).fill('편집 중인 사용자');
-  await page.getByRole('textbox', {name:'이메일',exact:true}).fill('invalid-email');
-  await page.locator('.route-profile form button[type="submit"]').click();
-  await expect(page.getByRole('textbox', {name:'이메일',exact:true})).toHaveAttribute('aria-invalid', 'true');
+  const name = profile.getByRole('textbox', {name:'이름',exact:true});
+  const email = profile.getByRole('textbox', {name:'이메일',exact:true});
+  await name.fill('편집 중인 사용자');
+  await email.fill('invalid-email');
+  await save.click();
+  await expect(email).toHaveAttribute('aria-invalid', 'true');
   await page.evaluate((value) => window.IdenfluPreferences.set(value), custom);
   await openSettings(page);
   await page.locator('#site-settings-dialog').getByRole('button', {name:'초기화',exact:true}).click();
@@ -199,9 +204,9 @@ test('reset restores defaults without losing theme, form edits or validation sta
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ids-font-size-base').trim())).toBe('0.875rem');
   expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBeNull();
   expect(await page.evaluate(() => ({ current: document.documentElement.dataset.theme, saved: localStorage.getItem('idenflu-ui-theme') }))).toEqual(theme);
-  await expect(page.getByRole('textbox', {name:'이름',exact:true})).toHaveValue('편집 중인 사용자');
-  await expect(page.getByRole('textbox', {name:'이메일',exact:true})).toHaveValue('invalid-email');
-  await expect(page.getByRole('textbox', {name:'이메일',exact:true})).toHaveAttribute('aria-invalid', 'true');
+  await expect(name).toHaveValue('편집 중인 사용자');
+  await expect(email).toHaveValue('invalid-email');
+  await expect(email).toHaveAttribute('aria-invalid', 'true');
   await page.locator('#site-preferences-close').click();
   await page.reload();
   await page.waitForFunction(() => Boolean(window.IdenfluPreferences));

@@ -42,16 +42,16 @@ test('typing / in an input and a page example keep their own keys',async({page})
   await expect(search).toBeHidden();
 });
 
-test('Charts is marked as in development in the menu and search results',{tag:['@mobile','@theme']},async({page,isMobile})=>{
+test('Charts is marked as experimental in the menu and search results',{tag:['@mobile','@theme']},async({page,isMobile})=>{
   await page.goto('/index.html#/components/card');
   const {input,documents}=await openDocumentSearch(page);
   await input.fill('차트');
-  await expect(documents.first()).toHaveAccessibleName('Charts 개발 중');
+  await expect(documents.first()).toHaveAccessibleName('Charts 실험');
   await input.press('Enter');
   await expect(page).toHaveURL(/#\/components\/charts$/);
   await expect(page.getByRole('heading',{name:'Charts',level:1})).toBeFocused();
   if(isMobile)await page.getByRole('button',{name:'메뉴',exact:true}).click();
-  const entry=page.getByRole('treeitem',{name:'Charts 개발 중',exact:true});
+  const entry=page.getByRole('treeitem',{name:'Charts 실험',exact:true});
   await expect(entry).toHaveAttribute('href','#/components/charts');
   await expect(entry).toHaveAttribute('aria-current','page');
 });
@@ -108,7 +108,7 @@ test('section results appear once their index loads and IME composition does not
 test('Korean group names and synonyms find documents',{tag:'@mobile'},async({page})=>{
   await page.goto('/index.html#/overview');
   let {input,documents}=await openDocumentSearch(page);
-  for(const [query,count] of [['폼',9],['패턴',20],['토큰',5]]){
+  for(const [query,count] of [['폼',4],['패턴',14],['토큰',5]]){
     await input.fill(query);
     await expect(documents).toHaveCount(count);
   }
@@ -205,4 +205,60 @@ test('props, section titles and example labels open the matching section',{tag:'
   await input.press('Enter');
   await expect(dialog).toBeVisible();
   expect(await noOverflow(page)).toBe(true);
+});
+
+const formerTitles=[
+  ['비밀번호 변경','비밀번호 변경','patterns/form/project','form-password'],
+  ['일정 예약','일정 예약','patterns/form/project','form-booking'],
+  ['내 정보','내 정보','patterns/form/basic','form-profile'],
+  ['Profile','내 정보','patterns/form/basic','form-profile'],
+  ['선택과 환경 설정','선택과 환경 설정','patterns/form/basic','form-preferences'],
+  ['읽기 전용과 비활성','읽기 전용과 비활성','patterns/form/basic','form-states'],
+  ['상세 문의','상세 문의','patterns/files','form-inquiry'],
+];
+
+test('the former title of a joined document opens its example with Enter',async({page})=>{
+  await page.goto('/index.html#/overview');
+  // The index has loaded once this prop is listed, so every query below sees complete results.
+  const first=await openDocumentSearch(page);
+  await first.input.fill('selectedOptions');
+  await expect(first.sections).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(first.dialog).toBeHidden();
+  for(const [query,title,route,section] of formerTitles) {
+    const {input,options,documents,sections}=await openDocumentSearch(page);
+    await input.fill(query);
+    await expect(options.first()).toHaveAttribute('aria-selected','true');
+    await expect(options.first()).toContainText(title);
+    // The index lists the same section, and it is shown once. The document is still offered.
+    const document=require('./routes.json').find(item=>item.route===route).title;
+    await expect(sections.getByText(title,{exact:true}),query).toHaveCount(1);
+    await expect(documents.filter({hasText:document})).toHaveCount(1);
+    await input.press('Enter');
+    await expect(page).toHaveURL(url=>url.hash===`#/${route}?section=${section}`);
+    await expect(page.locator(`#${section}-title`)).toBeFocused();
+    await expect(page.locator(`#${section}-title`)).toBeInViewport();
+  }
+  // The opened example keeps its place through a reload, and going back returns to the previous one.
+  await page.reload();
+  await expect(page.locator('#form-inquiry-title')).toBeFocused();
+  await page.goBack();
+  await expect(page.locator('#form-states-title')).toBeFocused();
+});
+
+test('a former title opens its example while the section index is still loading',async({page})=>{
+  // Visited first, so only the index is missing when the search opens.
+  await page.goto('/index.html#/patterns/form/project');
+  await expect(page.locator('#form-password')).toBeVisible();
+  let release;
+  const ready=new Promise(resolve=>{release=resolve;});
+  await page.route(/\/(?:[^/]+\.js|search-index\.json)(?:\?.*)?$/,async route=>{await ready;await route.continue();});
+  try {
+    const {input,options}=await openDocumentSearch(page);
+    await input.fill('비밀번호 변경');
+    await expect(options.first()).toContainText('비밀번호 변경');
+    await input.press('Enter');
+    await expect(page).toHaveURL(/patterns\/form\/project\?section=form-password$/);
+    await expect(page.locator('#form-password-title')).toBeFocused();
+  } finally { release(); }
 });

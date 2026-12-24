@@ -60,10 +60,10 @@ export function CompositionSection() {
       <Section
         id="patterns-overview-compositions"
         title="배치 비교"
-        description="검색 조건, 목록, 상세와 입력 영역을 어디에 둘지 구성도로 비교하세요. 전체 화면으로 열면 표시된 동작을 직접 확인하고, 사용한 컴포넌트와 React 코드를 가져갈 수 있습니다."
+        description="구성도로 영역의 위치를 비교하고, 전체 화면에서 동작과 React 코드를 확인하세요."
       >
         {/* Written out so that the search index reads each title and address from the source. */}
-        <Grid container columns={{ xs: 1, sm: 2, xl: 3 }} gap="space-05" ref={gallery}>
+        <Grid container columns={{ xs: 1, sm: 2, lg: 3 }} gap="space-05" ref={gallery}>
           <CompositionCard item={compositions.query} onOpen={open} />
           <CompositionCard item={compositions.masterDetail} onOpen={open} />
           <CompositionCard item={compositions.topBottom} onOpen={open} />
