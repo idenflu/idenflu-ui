@@ -15,6 +15,7 @@ import { DataGridSelectionScopeDemo } from './selection-scope-demo';
 import { DataGridColumnResetDemo } from './column-reset-demo';
 import { DataGridColumnSettingsDemo } from './column-settings-demo';
 import { DataGridExportValuesDemo } from './export-values-demo';
+import { DataGridSortOrderDemo } from './sort-order-demo';
 import { DataGridLinesDemo } from './lines-demo';
 import { DataGridPlaygroundDemos } from './playground-demo';
 
@@ -306,6 +307,7 @@ const [selected, setSelected] = useState<string[]>([]);
         ['Enter / Space · Escape','셀 편집','편집·저장·취소','편집 버튼은 편집기를 열고 입력값 전체를 선택합니다. 입력에서 Enter는 검증 후 저장, Escape는 취소이며 끝나면 같은 셀의 편집 버튼으로 포커스를 돌립니다. 값을 바꾼 채 다른 곳으로 이동하려 하면 편집기로 포커스를 돌려 먼저 저장하거나 취소하도록 안내합니다.'],
       ]} />
     </Section>
+    <DataGridSortOrderDemo />
     <DataGridSelectionScopeDemo />
     <DataGridToolbarDemos />
     <DataGridColumnResetDemo />

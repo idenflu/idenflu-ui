@@ -121,6 +121,7 @@ const columnProps: readonly PropertyRow[] = [
   ['header','필수','헤더, 필터·편집 컨트롤의 이름과 CSV·XLSX 제목으로 사용합니다.'],
   ['accessor','필수','검색·필터·정렬·편집 초깃값에 사용하는 원시 값입니다. exportAccessor가 없으면 CSV·XLSX에도 이 값을 저장합니다. 숫자 정렬과 XLSX 숫자 셀에는 number를 반환하세요. null·undefined·빈 문자열·NaN은 빈 값으로 보고 오름차순과 내림차순 모두 마지막에 정렬합니다. Infinity는 숫자로 비교합니다.'],
   ['searchAccessor','undefined','accessor와 함께 전체 검색에 쓸 추가 문자열을 반환합니다. 정렬·열 필터·CSV·XLSX에는 사용하지 않습니다.'],
+  ['sortAccessor','undefined','정렬할 때 accessor 대신 비교할 값을 반환합니다. 처리 단계나 우선순위처럼 표시하는 글자와 순서가 다른 열에 순번을 반환합니다. 화면·검색·필터·편집·CSV·XLSX는 바꾸지 않습니다. 비교 방법과 null·undefined·빈 문자열·NaN을 마지막에 두는 규칙은 accessor와 같으며, accessor에 값이 있어도 sortAccessor가 빈 값이면 마지막에 표시합니다.'],
   ['exportAccessor','undefined','CSV·XLSX에만 저장할 값을 반환합니다. 코드값을 이름으로 내보낼 때 사용하며 화면·검색·정렬·필터·편집은 바꾸지 않습니다. 생략하면 accessor 값을 저장하고, null·undefined를 반환하면 빈 셀로 저장합니다.'],
   ['exportable','true','false이면 열이 보이더라도 CSV·XLSX에서 제외합니다. 동작 버튼만 있는 열에 사용합니다. 내보내기 버튼은 DataGrid의 exportable로 표시합니다.'],
   ['cell','undefined','화면에 표시할 셀만 바꿉니다. 생략하면 accessor의 값을 표시하고 null·undefined는 대시로 표시합니다.'],
@@ -459,7 +460,7 @@ const filters: DataGridFilters = {
     <Section id="data-grid-behavior" title="동작 기준과 파일 내보내기 API" className="site-grid-reference" description="데이터 처리 범위, 선택·편집·가상화의 차이와 CSV·Excel 저장 방식을 확인하세요.">
       <dl className="site-grid-reference-notes">
         <div><dt>검색과 필터</dt><dd>전체 검색은 모든 열의 accessor 값과 검색어의 대소문자와 띄어쓰기를 구분하지 않고 부분 일치로 찾습니다. 검색과 각 열 필터는 AND로 적용하며 숨긴 열도 처리에 포함합니다. 숨긴 열에 적용 중인 조건은 툴바 아래 ‘숨긴 열 필터’에 열 이름 · 조건(선택지는 label, 숫자는 최소–최대·이상·이하)으로 표시하고 X 버튼으로 그 조건만 해제합니다. 해제는 해당 키를 뺀 객체를 onFiltersChange로 전달하며, 열을 다시 표시하면 같은 값이 필터 입력에 나타납니다. 숫자 필터의 빈 경계는 제한하지 않고, 숫자로 해석되지 않는 경계도 적용하지 않습니다.</dd></div>
-        <div><dt>정렬</dt><dd>일반 클릭은 단일 정렬, Shift+클릭은 조건 추가·변경입니다. 각 열은 오름차순 → 내림차순 → 해제 순환입니다. 숫자는 수치로, 나머지는 한국어 기반 문자열로 비교하며 null·undefined·빈 문자열·NaN은 방향과 무관하게 뒤로 보냅니다. 동률이면 원래 행 순서를 유지합니다.</dd></div>
+        <div><dt>정렬</dt><dd>일반 클릭은 단일 정렬, Shift+클릭은 조건 추가·변경입니다. 각 열은 오름차순 → 내림차순 → 해제 순환입니다. 숫자는 수치로, 나머지는 한국어 기반 문자열로 비교하며 null·undefined·빈 문자열·NaN은 방향과 무관하게 뒤로 보냅니다. 열에 sortAccessor가 있으면 accessor 대신 그 값을 비교합니다. 동률이면 원래 행 순서를 유지합니다.</dd></div>
         <div><dt>페이지와 가상화</dt><dd>일반 모드는 기본 10행씩 페이지를 나눕니다. virtualized를 켜면 기본적으로 페이지 없이 결과 전체를 스크롤합니다. pagination=true를 함께 주면 먼저 페이지를 나눈 뒤 그 페이지를 가상화합니다. 가상화는 렌더링 행 수를 줄이며 검색·필터·정렬은 전달한 전체 rows에서 계속 실행합니다. 두 모드 모두 검색·필터·정렬 조건, 페이지 크기나 페이지가 바뀌면 세로 스크롤을 처음으로 돌리고 가로 스크롤 위치는 유지합니다.</dd></div>
         <div><dt>선택 범위</dt><dd>헤더 체크박스는 페이지 이동이 켜져 있으면 현재 페이지의 선택 가능한 행, 꺼져 있으면 검색 결과 전체에 적용합니다. showSelectAllResults를 켜면 페이지를 모두 선택한 뒤 검색 결과 전체를 별도 버튼으로 선택합니다. 대상은 DataGrid에 전달한 rows이며 서버에서 조회하지 않은 데이터는 포함하지 않습니다. 선택은 안정적인 ID로 페이지와 검색 조건 사이에서 유지하고, 조건을 바꿔도 자동으로 추가·제거하지 않습니다. 링크·버튼·입력 조작과 텍스트 드래그는 행 클릭 선택을 바꾸지 않습니다. 사용자 요소에는 data-grid-ignore-row-click을 넣어 행 클릭 선택에서 제외할 수 있습니다.</dd></div>
         <div><dt>편집</dt><dd>onCellEdit와 열의 editable이 함께 있어야 편집할 수 있습니다. Enter·저장으로 확정하고 Escape·취소로 닫습니다. blur만으로는 저장하거나 취소하지 않으며, 값을 바꾼 채 다른 셀을 편집하거나 검색·필터·정렬·페이지를 바꾸면 이동하지 않고 먼저 저장하거나 취소하도록 안내합니다. 편집을 마치면 해당 셀의 편집 버튼으로 포커스를 돌려줍니다. 그리드는 rows를 수정하지 않으므로 부모가 저장 결과를 반영해야 합니다. 내장 서버 저장·비동기 트랜잭션·재시도 큐는 제공하지 않습니다. 편집 중인 행이 현재 결과에서 사라지거나 열이 숨겨지거나 로딩·오류 상태가 되면 편집을 닫습니다.</dd></div>

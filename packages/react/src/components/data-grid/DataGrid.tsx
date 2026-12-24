@@ -41,7 +41,8 @@ export interface DataGridColumn<T> {
   header: string;
   /**
    * 검색, 필터, 정렬과 편집에 사용하는 원시 값입니다. 숫자로 정렬하려면 number를
-   * 반환합니다. null, undefined, 빈 문자열, NaN은 방향과 관계없이 마지막에 정렬합니다.
+   * 반환합니다. null, undefined, 빈 문자열, NaN은 방향과 관계없이 마지막에 정렬합니다. 정렬
+   * 순서가 표시하는 값과 다르면 sortAccessor를 함께 지정합니다.
    */
   accessor: (row: T) => string | number | null | undefined;
   /**
@@ -50,6 +51,12 @@ export interface DataGridColumn<T> {
    * @defaultValue undefined
    */
   searchAccessor?: (row: T) => string | null | undefined;
+  /**
+   * 정렬할 때 accessor 대신 비교할 값입니다. 처리 단계나 우선순위처럼 표시하는 글자와 순서가 다른
+   * 열에 사용합니다. 비교 방법과 빈 값을 마지막에 두는 규칙은 accessor와 같습니다.
+   * @defaultValue undefined
+   */
+  sortAccessor?: (row: T) => string | number | null | undefined;
   /**
    * CSV와 Excel에만 저장할 값입니다. 코드값을 이름으로 내보낼 때 사용하며 화면, 정렬,
    * 필터와 편집은 바꾸지 않습니다. 생략하면 accessor 값을, null과 undefined를 반환하면 빈 셀을
@@ -717,11 +724,14 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
         return column.filter === 'select' ? String(value ?? '') === filter : searchKey(String(value ?? '')).includes(searchKey(filter));
       });
     });
-    const sortColumns = sorting.map(item => ({...item, column:columns.find(column => column.id === item.columnId)!}));
+    const sortColumns = sorting.map(({columnId, direction}) => {
+      const column = columns.find(item => item.id === columnId)!;
+      return {direction, value:column.sortAccessor ?? column.accessor};
+    });
     if (!sortColumns.length) return matching;
     return matching.map((row, index) => ({row, index})).sort((a, b) => {
-      for (const {column, direction} of sortColumns) {
-        const left = column.accessor(a.row), right = column.accessor(b.row);
+      for (const {value, direction} of sortColumns) {
+        const left = value(a.row), right = value(b.row);
         const leftBlank = isBlank(left), rightBlank = isBlank(right);
         if (leftBlank && rightBlank) continue;
         if (leftBlank) return 1;
