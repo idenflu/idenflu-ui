@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { cva } from 'class-variance-authority';
-import { Button } from '../button/Button';
 import { Icon } from '../icon/Icon';
+import { IconButton } from '../icon-button/IconButton';
 import { Popover } from '../popover/Popover';
 import { dataAttributes, focusWithin, type FocusWithinProps } from '../../shared/forwarded-props';
 import { useClientLayoutEffect } from '../../shared/use-client-layout-effect';
@@ -112,38 +112,102 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
   const [allOpen, setAllOpen] = React.useState(false);
   const showAll = orientation === 'horizontal' && overflow;
   if (allOpen && !showAll) setAllOpen(false);
-  const reserved = React.useRef({ width: 0, base: 0 });
+  const previousLayer = React.useRef<HTMLDivElement>(null);
+  const nextLayer = React.useRef<HTMLDivElement>(null);
+  // Whether tabs are hidden before and after the visible ones, in reading order.
+  const [hidden, setHidden] = React.useState({ before: false, after: false });
+  const reserved = React.useRef({ Start: { width: 0, base: 0 }, End: { width: 0, base: 0 } });
   const listFocus = React.useRef(false);
-  const allTabsFocus = React.useRef(false);
-  // Horizontal tabs that do not fit get an all-tabs button beside the list. The list gives up
-  // the button's width as end margin, so the tabs count as fitting exactly when they would fit
-  // without the button, and the button never flickers at the boundary.
+  const controlFocus = React.useRef(false);
+  const trackHidden = React.useRef(() => {});
+  trackHidden.current = () => {
+    const container = list.current;
+    if (!container) return;
+    // scrollLeft is negative in right-to-left lists.
+    const scrolled = Math.abs(container.scrollLeft), before = scrolled > 1;
+    const after = scrolled + container.clientWidth < container.scrollWidth - 1;
+    if (hidden.before !== before || hidden.after !== after) setHidden({ before, after });
+  };
+  // Horizontal tabs that do not fit get a scroll button at each end and an all-tabs button after
+  // them. The list gives up their widths as margins, so the tabs count as fitting exactly when they
+  // would fit without the buttons, and the buttons never flicker at the boundary. A button hidden
+  // by CSS has no width and takes no room.
   const fit = React.useRef(() => {});
   fit.current = () => {
-    const container = list.current, layer = allTabs.current;
-    const view = container?.ownerDocument.defaultView;
+    const container = list.current, view = container?.ownerDocument.defaultView;
     if (!container || !view) return;
-    const space = reserved.current, width = layer?.offsetWidth ?? 0;
-    if (space.width !== width) {
-      if (!space.width) space.base = parseFloat(view.getComputedStyle(container).marginInlineEnd) || 0;
+    const start = previousLayer.current?.offsetWidth ?? 0, next = nextLayer.current?.offsetWidth ?? 0;
+    const end = next + (allTabs.current?.offsetWidth ?? 0);
+    const reserve = (side: 'Start' | 'End', width: number) => {
+      const space = reserved.current[side], margin = `marginInline${side}` as const;
+      if (space.width === width) return;
+      if (!space.width) space.base = parseFloat(view.getComputedStyle(container)[margin]) || 0;
       space.width = width;
-      container.style.marginInlineEnd = width ? `${space.base + width}px` : '';
-    }
-    if (layer) {
+      container.style[margin] = width ? `${space.base + width}px` : '';
+    };
+    reserve('Start', start);
+    reserve('End', end);
+    if (allTabs.current) {
       const rtl = view.getComputedStyle(container).direction === 'rtl';
-      Object.assign(layer.style, { top: `${container.offsetTop}px`, height: `${container.offsetHeight}px`, left: `${rtl ? container.offsetLeft - width : container.offsetLeft + container.offsetWidth}px` });
+      const left = container.offsetLeft, right = left + container.offsetWidth;
+      const place = (layer: HTMLElement | null, x: number) => {
+        if (layer) Object.assign(layer.style, { top: `${container.offsetTop}px`, height: `${container.offsetHeight}px`, left: `${x}px` });
+      };
+      place(previousLayer.current, rtl ? right : left - start);
+      place(nextLayer.current, rtl ? left - next : right);
+      place(allTabs.current, rtl ? left - end : right + next);
     }
-    setOverflow(orientation === 'horizontal' && container.scrollWidth > container.clientWidth + space.width + 1);
+    setOverflow(orientation === 'horizontal' && container.scrollWidth > container.clientWidth + start + end + 1);
+    trackHidden.current();
   };
-  // A tab chosen from the list takes focus once the owner applies it. If the list goes away with
+  // Where a scroll button is taking the list, until the list comes to rest.
+  const heading = React.useRef<number | null>(null);
+  const restTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const waitForRest = () => {
+    clearTimeout(restTimer.current);
+    restTimer.current = setTimeout(() => { heading.current = null; }, 150);
+  };
+  const scrollTabs = (step: -1 | 1) => {
+    const container = list.current, view = container?.ownerDocument.defaultView;
+    if (!container || !view) return;
+    // Another press before the list rests starts from where the last one was going.
+    if (heading.current !== null) container.scrollTo({ left: heading.current, behavior: 'instant' });
+    const bounds = container.getBoundingClientRect(), scale = container.offsetWidth ? bounds.width / container.offsetWidth || 1 : 1;
+    const rtl = view.getComputedStyle(container).direction === 'rtl';
+    // Each tab's edges, measured from the list's start edge in reading order.
+    const tabs = refs.current.flatMap(tab => {
+      if (!tab?.getClientRects().length) return [];
+      const rect = tab.getBoundingClientRect();
+      return [rtl ? { start: (bounds.right - rect.right) / scale, end: (bounds.right - rect.left) / scale } : { start: (rect.left - bounds.left) / scale, end: (rect.right - bounds.left) / scale }];
+    });
+    const width = container.clientWidth;
+    // A page starts with a whole tab and always takes in the nearest tab that was not fully in
+    // view, so none is skipped.
+    const nearest = step === 1 ? tabs.find(tab => tab.end > width + 1) : [...tabs].reverse().find(tab => tab.start < -1);
+    const first = step === 1 ? nearest : nearest && tabs.find(tab => nearest.end - tab.start <= width);
+    // A tab wider than the list has no such page, so the list moves by its own width.
+    const distance = first && first.start * step > 1 ? first.start : width * step;
+    const scrolled = Math.min(container.scrollWidth - width, Math.max(0, Math.abs(container.scrollLeft) + distance));
+    const left = rtl ? -scrolled : scrolled;
+    heading.current = left;
+    waitForRest();
+    container.scrollTo({ left, behavior: view.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  };
+  React.useEffect(() => {
+    const container = list.current;
+    const onScroll = () => { trackHidden.current(); if (heading.current !== null) waitForRest(); };
+    container?.addEventListener('scroll', onScroll, { passive: true });
+    return () => { container?.removeEventListener('scroll', onScroll); clearTimeout(restTimer.current); };
+  }, []);
+  // A tab chosen from the list takes focus once the owner applies it. If the buttons go away with
   // focus inside, as when the tabs come to fit, the selected tab takes it so focus stays here.
   useClientLayoutEffect(() => {
     fit.current();
-    const gone = allTabsFocus.current && !allTabs.current;
+    const gone = controlFocus.current && !allTabs.current;
     if (!listFocus.current && !gone) return;
     const chosen = listFocus.current;
     listFocus.current = false;
-    allTabsFocus.current = false;
+    controlFocus.current = false;
     const doc = list.current?.ownerDocument, active = doc?.activeElement;
     if (chosen || !active || active === doc?.body || !active.isConnected) refs.current[items.findIndex(item => item.value === selected)]?.focus();
   });
@@ -313,9 +377,23 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
   }, [closeKeys, itemStructure, orientation]);
   // Labels or page styles can move tabs without resizing the list, so every render re-aligns the buttons.
   useClientLayoutEffect(() => { placeCloses.current(); });
+  const trackFocus = {
+    onFocus: () => { controlFocus.current = true; },
+    onBlur: (event: React.FocusEvent<HTMLDivElement>) => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) controlFocus.current = false; },
+  };
+  // Arrow keys already bring each tab into view, so the scroll buttons stay out of the Tab order and
+  // never take focus from a press. aria-disabled keeps the focus a screen reader may have put there.
+  const scrollButton = (step: -1 | 1) => {
+    const previous = step === -1, more = previous ? hidden.before : hidden.after;
+    return <div ref={previous ? previousLayer : nextLayer} className="idsTabs-scroll" data-direction={previous ? 'previous' : 'next'} {...trackFocus}>
+      <IconButton size={size} label={(previous ? text.previousTabs : text.nextTabs)!} tooltip tabIndex={-1} aria-disabled={more ? undefined : true} onMouseDown={event => event.preventDefault()} onClick={() => { if (more) scrollTabs(step); }}>
+        <Icon name={previous ? 'keyboard-arrow-left' : 'keyboard-arrow-right'} />
+      </IconButton>
+    </div>;
+  };
   const hoverClose = (index: number, hovered: boolean) => closeRefs.current[index]?.toggleAttribute('data-tab-hover', hovered);
   // A tablist may own only tabs, so each named close button is a sibling of the tablist placed over its tab's end.
-  return <div {...dataAttributes(rest)} ref={ref} id={idProp} className={tabsClasses({ orientation, className })} data-orientation={orientation} {...visit}><div ref={list} className="idsTabs-list" role="tablist" aria-label={label} aria-orientation={orientation}>
+  return <div {...dataAttributes(rest)} ref={ref} id={idProp} className={tabsClasses({ orientation, className })} data-orientation={orientation} {...visit}><div ref={list} className="idsTabs-list" role="tablist" aria-label={label} aria-orientation={orientation} data-scroll-start={showAll && hidden.before ? '' : undefined} data-scroll-end={showAll && hidden.after ? '' : undefined}>
     {items.map((item, index) => {
       const closable = item.closable && !!onClose;
       const tab = <button ref={node => { refs.current[index] = node; }} type="button" role="tab" className="idsControl idsTabs-tab" data-size={size} id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`} aria-selected={item.value === selected} aria-keyshortcuts={closable ? 'Delete' : undefined} aria-describedby={closable && !item.disabled ? closeHint : undefined} tabIndex={item.value === selected ? 0 : -1} disabled={item.disabled} onClick={() => setCurrent(item.value)} onKeyDown={event => onKeyDown(event, index)} onPointerEnter={closable ? () => hoverClose(index, true) : undefined} onPointerLeave={closable ? () => hoverClose(index, false) : undefined}>{item.label}</button>;
@@ -326,8 +404,8 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
     {closableItems.map(({ item, index }) => <span key={item.value} className="idsTabs-closeSlot" data-tab-index={index}>
       <button ref={node => { closeRefs.current[index] = node; }} type="button" className="idsTabs-close" tabIndex={-1} disabled={item.disabled} aria-label={closeName(item)} data-selected={item.value === selected ? '' : undefined} onMouseDown={event => event.preventDefault()} onClick={() => requestClose(index)}><Icon name="x" /></button>
     </span>)}
-  </div>}{showAll && <div ref={allTabs} className="idsTabs-allTabs" onFocus={() => { allTabsFocus.current = true; }} onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) allTabsFocus.current = false; }}>
-    <Popover label={text.allTabs} placement="bottom-end" open={allOpen} onOpenChange={setAllOpen} trigger={<Button variant="ghost" color="secondary" iconOnly size={size} aria-label={text.allTabs}><Icon name="list" /></Button>}>
+  </div>}{showAll && scrollButton(-1)}{showAll && scrollButton(1)}{showAll && <div ref={allTabs} className="idsTabs-allTabs" {...trackFocus}>
+    <Popover label={text.allTabs} placement="bottom-end" open={allOpen} onOpenChange={setAllOpen} trigger={<IconButton size={size} label={text.allTabs!} tooltip><Icon name="list" /></IconButton>}>
       {allOpen && <div ref={allList} className="idsTabs-allList" onKeyDown={moveInList}>
         {items.map(item => <button key={item.value} type="button" className="idsControl idsTabs-allItem" data-size={size} aria-current={item.value === selected ? 'true' : undefined} disabled={item.disabled} onClick={() => chooseFromList(item.value)}><span className="idsTabs-allLabel">{item.label}</span>{item.value === selected && <Icon name="check" />}</button>)}
       </div>}

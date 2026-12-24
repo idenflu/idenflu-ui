@@ -60,7 +60,7 @@
 
 /* tablist는 탭만 소유해야 하므로 이름 있는 닫기 버튼은 tablist의 형제 층에 두고 스크립트가 각 탭 위치에 맞춘다.
    배치 전의 층은 크기가 없어 버튼이 잘려 보이지 않지만 접근성 트리에는 남는다. */
-.idsTabs-root:has(> .idsTabs-closeLayer, > .idsTabs-allTabs) {
+.idsTabs-root:has(> .idsTabs-closeLayer, > .idsTabs-scroll, > .idsTabs-allTabs) {
   position: relative;
 }
 
@@ -141,8 +141,9 @@
   }
 }
 
-/* 가로 탭이 넘칠 때만 나타난다. 스크립트가 목록 끝의 바깥 여백을 버튼 폭만큼 늘리고 이 층을 그 자리에 맞춰,
-   루트의 display와 관계없이 탭과 겹치지 않는다. */
+/* 가로 탭이 넘칠 때만 나타난다. 스크립트가 목록 양 끝의 바깥 여백을 버튼 폭만큼 늘리고 각 층을 그 자리에 맞춰,
+   루트의 display와 관계없이 탭과 겹치지 않는다. 앱에서 숨긴 층은 폭이 없어 여백도 남지 않는다. */
+.idsTabs-scroll,
 .idsTabs-allTabs {
   position: absolute;
   inset: 0 auto auto 0;
@@ -150,6 +151,69 @@
   display: flex;
   align-items: center;
   border-bottom: 1px solid var(--border);
+}
+
+.idsTabs-scroll {
+  /* 끝에 닿은 버튼은 포커스를 잃지 않도록 disabled 대신 aria-disabled를 쓴다. */
+  & .idsIconButton-root[aria-disabled="true"] {
+    background: transparent;
+    color: var(--text-disabled);
+    cursor: not-allowed;
+
+    @media (forced-colors: active) {
+      color: GrayText;
+    }
+  }
+
+  &:dir(rtl) .idsIcon-root {
+    transform: scaleX(-1);
+  }
+}
+
+/* 터치로는 탭 목록을 직접 밀 수 있어 이동 버튼을 빼고 탭이 보이는 폭을 확보한다. 가려진 방향은 음영으로 알린다. */
+@media (pointer: coarse) {
+  .idsTabs-scroll {
+    display: none;
+  }
+
+  @media (forced-colors: none) {
+    .idsTabs-list {
+      --_tabs-scroll-shade: var(--space-04);
+      /* 표의 가로 스크롤 음영과 같은 농도다. */
+      --_tabs-scroll-fade: rgb(0 0 0 / 10%);
+
+      &:where([data-theme="dark"], [data-theme="dark"] *) {
+        --_tabs-scroll-fade: rgb(0 0 0 / 32%);
+      }
+
+      /* 음수 여백으로 폭을 상쇄해 탭 위치와 스크롤 길이가 바뀌지 않는다. */
+      &[data-scroll-start]::before,
+      &[data-scroll-end]::after {
+        content: "";
+        position: sticky;
+        z-index: 1;
+        flex: none;
+        width: var(--_tabs-scroll-shade);
+        pointer-events: none;
+        background: linear-gradient(to right, var(--_tabs-scroll-fade), transparent);
+      }
+
+      &[data-scroll-start]::before {
+        inset-inline-start: 0;
+        margin-inline-end: calc(-1 * var(--_tabs-scroll-shade));
+      }
+
+      &[data-scroll-end]::after {
+        inset-inline-end: 0;
+        margin-inline-start: calc(-1 * var(--_tabs-scroll-shade));
+      }
+
+      &:dir(ltr)::after,
+      &:dir(rtl)::before {
+        transform: scaleX(-1);
+      }
+    }
+  }
 }
 
 .idsTabs-allList {

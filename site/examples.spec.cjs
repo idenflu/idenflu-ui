@@ -373,7 +373,9 @@ test('scrollable tabs example fills its parent and overflows without resizing th
     const list = element.getBoundingClientRect();
     const trigger = root.querySelector('.idsTabs-allTabs')?.getBoundingClientRect();
     if (!trigger?.width) return Infinity;
-    return Math.max(Math.abs(list.right - trigger.left), Math.abs(list.width + trigger.width - parentWidth));
+    // Touch screens hide the scroll buttons, which then take no room.
+    const [previous, next] = [...root.querySelectorAll('.idsTabs-scroll')].map(layer => layer.getBoundingClientRect().width);
+    return Math.max(Math.abs(list.right + next - trigger.left), Math.abs(previous + list.width + next + trigger.width - parentWidth));
   })).toBeLessThan(1);
   await expect.poll(() => list.evaluate(element => element.scrollWidth - element.clientWidth)).toBeGreaterThan(0);
   await expect(list).toHaveCSS('scrollbar-width', 'none');
