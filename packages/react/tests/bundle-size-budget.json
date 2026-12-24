@@ -2,10 +2,10 @@
   "samples": {
     "button": {
       "allowance": 300,
-      "gzip": 6965,
+      "gzip": 6721,
       "deferredGzip": 0,
       "modules": {
-        "@idenflu/idf-ui-react/dist/index.js": 24965,
+        "@idenflu/idf-ui-react/dist/index.js": 24591,
         "class-variance-authority": 644,
         "clsx": 362
       },
@@ -17,11 +17,11 @@
     },
     "form": {
       "allowance": 500,
-      "gzip": 20300,
+      "gzip": 20218,
       "deferredGzip": 0,
       "modules": {
         "@idenflu/idf-ui-react/dist/chunk-*.js": 16398,
-        "@idenflu/idf-ui-react/dist/index.js": 58007,
+        "@idenflu/idf-ui-react/dist/index.js": 57897,
         "class-variance-authority": 642,
         "clsx": 362
       },
@@ -38,11 +38,11 @@
     },
     "data-grid": {
       "allowance": 1000,
-      "gzip": 57922,
+      "gzip": 58008,
       "deferredGzip": 0,
       "modules": {
         "@idenflu/idf-ui-react/dist/chunk-*.js": 16398,
-        "@idenflu/idf-ui-react/dist/index.js": 137675,
+        "@idenflu/idf-ui-react/dist/index.js": 138029,
         "@tanstack/react-virtual": 1900,
         "@tanstack/virtual-core": 32804,
         "class-variance-authority": 642,
@@ -68,11 +68,11 @@
     },
     "code-block": {
       "allowance": 1000,
-      "gzip": 56224,
+      "gzip": 55979,
       "deferredGzip": 0,
       "modules": {
         "@idenflu/idf-ui-react/dist/highlight-code.js": 142299,
-        "@idenflu/idf-ui-react/dist/index.js": 28826,
+        "@idenflu/idf-ui-react/dist/index.js": 28452,
         "class-variance-authority": 642,
         "clsx": 362
       },
@@ -86,11 +86,11 @@
     },
     "code-block-route": {
       "allowance": 1000,
-      "gzip": 56358,
+      "gzip": 56113,
       "deferredGzip": 128,
       "modules": {
         "@idenflu/idf-ui-react/dist/highlight-code.js": 142299,
-        "@idenflu/idf-ui-react/dist/index.js": 28826,
+        "@idenflu/idf-ui-react/dist/index.js": 28452,
         "class-variance-authority": 642,
         "clsx": 362
       },
@@ -104,7 +104,7 @@
     },
     "styles": {
       "allowance": 1000,
-      "gzip": 38704,
+      "gzip": 38801,
       "deferredGzip": 0,
       "fonts": {
         "count": 1,
