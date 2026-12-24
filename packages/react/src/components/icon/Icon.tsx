@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { cva } from 'class-variance-authority';
 import type { FillIconName, IconName } from '../../icons/icon-names';
-export type { FillIconName, IconName } from '../../icons/icon-names';
+export { fillIconNames, iconNames, type FillIconName, type IconName } from '../../icons/icon-names';
 
 /** Icon의 형태입니다. 'fill'은 FillIconName에 포함된 이름에서만 Fill 도형으로 표시합니다. */
 export type IconVariant = 'outline' | 'fill';

@@ -6,7 +6,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { build } from 'esbuild';
 import * as icons from '../dist/icons/index.js';
-import { Icon } from '../dist/index.js';
+import { fillIconNames, Icon, iconNames } from '../dist/index.js';
 import { generateIcons } from '../scripts/generate-icons.mjs';
 
 const sprite = await readFile(new URL('../assets/icons/icons.svg', import.meta.url), 'utf8');
@@ -74,6 +74,24 @@ test('a single icon import excludes unrelated drawings', async () => {
   const result = await build({ stdin: { contents: "export { PlusIcon } from '@idenflu/idf-ui-react/icons'", resolveDir: new URL('..', import.meta.url).pathname }, bundle: true, write: false, format: 'esm', external: ['react', 'react/jsx-runtime'] });
   assert.match(result.outputFiles[0].text, /M5 12h14/);
   assert.doesNotMatch(result.outputFiles[0].text, /BookmarkIcon|PinOffIcon/);
+});
+
+test('iconNames and fillIconNames list every public name once in alphabetical order', async () => {
+  const ids = text => [...parse(text).documentElement.children].map(symbol => symbol.id).sort();
+  assert.deepEqual(iconNames, ids(sprite));
+  assert.deepEqual(fillIconNames, ids(await readFile(new URL('../assets/icons/icons-fill.svg', import.meta.url), 'utf8')));
+  assert.ok(fillIconNames.every(name => iconNames.includes(name)));
+  // The icons entry keeps exporting components only, so apps can still iterate over it.
+  assert.deepEqual(Object.keys(icons).sort(), iconNames.map(nameOf).sort());
+  const empty = generateIcons('<svg xmlns="http://www.w3.org/2000/svg"><symbol id="b"/><symbol id="a"/></svg>').get('../icon-names.ts');
+  assert.match(empty, /export const iconNames: readonly IconName\[\] = \["a", "b"\];/);
+  assert.match(empty, /export const fillIconNames: readonly FillIconName\[\] = \[\];/);
+});
+
+test('apps that only render Icon do not bundle the name lists', async () => {
+  const bundle = async name => (await build({ stdin: { contents: `export { ${name} } from '@idenflu/idf-ui-react'`, resolveDir: new URL('..', import.meta.url).pathname }, bundle: true, write: false, format: 'esm', external: ['react', 'react-dom', 'react/jsx-runtime'] })).outputFiles[0].text;
+  assert.match(await bundle('iconNames'), /conveyor-junction/);
+  assert.doesNotMatch(await bundle('Icon'), /conveyor-junction/);
 });
 
 test('renamed and removed icons expose only their intended component names', () => {

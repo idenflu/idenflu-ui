@@ -98,9 +98,14 @@ export function generateIcons(text, fillText = '<svg xmlns="http://www.w3.org/20
   if (!names.size) throw new Error('Sprite has no symbols');
   for (const name of fillMasks.keys()) if (!names.has(name)) throw new Error(`Fill symbol without an outline icon: ${name}`);
   const fillNames = new Set(fillMasks.keys());
-  const union = list => list.size ? [...list].sort().map(name => JSON.stringify(name)).join(' | ') : 'never';
+  const sorted = list => [...list].sort().map(name => JSON.stringify(name));
+  const union = list => list.size ? sorted(list).join(' | ') : 'never';
   files.set('index.ts', banner + [...exports].sort().map(name => `export { ${name} } from './${name}';`).join('\n') + '\n');
-  files.set('../icon-names.ts', banner + `export type IconName = ${union(names)};\n/** Icon names that also provide a Fill drawing for \`<Icon variant="fill">\`. */\nexport type FillIconName = ${union(fillNames)};\n`);
+  files.set('../icon-names.ts', banner + `export type IconName = ${union(names)};\n/** Icon names that also provide a Fill drawing for \`<Icon variant="fill">\`. */\nexport type FillIconName = ${union(fillNames)};
+/** Icon의 name에 사용할 수 있는 모든 이름입니다. 영문 이름순이며 아이콘 선택 화면처럼 목록이 필요할 때 사용합니다. */
+export const iconNames: readonly IconName[] = [${sorted(names).join(', ')}];
+/** Icon의 variant="fill"을 지원하는 이름입니다. iconNames의 일부이며 영문 이름순입니다. */
+export const fillIconNames: readonly FillIconName[] = [${sorted(fillNames).join(', ')}];\n`);
   // Forced colors would repaint the currentColor fill with the system background and hide the mask,
   // so the icon opts out of forced colors. preserve-parent-color still takes the parent's forced text
   // color, while none would keep the unforced theme color: a primary button's white label on the

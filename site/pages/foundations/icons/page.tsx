@@ -73,6 +73,33 @@ export function IconExample() {
   </>;
 }`;
 
+const iconPickerExample = `import { useState } from 'react';
+import { Icon, IconButton, TextField, iconNames, type IconName } from '@idenflu/idf-ui-react';
+import '@idenflu/idf-ui-react/styles.css';
+
+export function IconPicker({ savedIcon }: { savedIcon?: string }) {
+  const [query, setQuery] = useState('');
+  // 저장한 이름이 목록에 없으면 기본 아이콘을 사용합니다.
+  const [selected, setSelected] = useState<IconName>(
+    () => iconNames.find(name => name === savedIcon) ?? 'folder',
+  );
+  const visible = iconNames.filter(name => name.includes(query.trim().toLowerCase()));
+
+  return <>
+    <TextField type="search" label="아이콘 검색" placeholder="영문 이름"
+      value={query} onChange={event => setQuery(event.target.value)} />
+    <div role="group" aria-label="아이콘 선택" style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+      {visible.map(name => (
+        <IconButton key={name} label={name} aria-pressed={selected === name}
+          onClick={() => setSelected(name)}>
+          <Icon name={name} />
+        </IconButton>
+      ))}
+    </div>
+    <p role="status">{visible.length ? \`선택한 아이콘: \${selected}\` : '검색 결과가 없습니다.'}</p>
+  </>;
+}`;
+
 function FoundationIcons() {
   const [query, setQuery] = React.useState("");
   const [category, setCategory] = React.useState(allIconsCategory);
@@ -246,6 +273,12 @@ export function IconsPage() {
         <CodeContent code={iconUsage} label="Icon 사용 예시 코드" />
         <h3>개별 아이콘 컴포넌트</h3>
         <CodeContent code={componentIconExample} label="개별 아이콘 컴포넌트 예시 코드" />
+        <h3>아이콘 이름 목록</h3>
+        <p>
+          아이콘 선택 화면처럼 전체 목록이 필요하면 <code>iconNames</code>를, Fill을 지원하는 이름만 필요하면{" "}
+          <code>fillIconNames</code>를 사용합니다. 저장한 이름은 목록에서 찾아 지원 여부를 확인합니다.
+        </p>
+        <CodeContent code={iconPickerExample} label="아이콘 이름 목록 예시 코드" />
       </Section>
       <Section id="icons-related" title="관련 기준">
         <RelatedLinks items={[
