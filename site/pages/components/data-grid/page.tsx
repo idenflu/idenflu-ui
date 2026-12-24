@@ -160,7 +160,7 @@ const [sortModel, setSortModel] = useState<DataGridSort[]>([{ columnId: "name", 
       <p>행이 많으면 <a className="foundation-token-link" href="#/components/data-grid?section=doc-components-data-grid-section-7">가상 스크롤</a>로 화면 근처의 행만 렌더링합니다. 이때도 전체 데이터는 브라우저 메모리에 있어야 합니다.</p>
       <dl className="detail-list site-grid-guidelines">
         <div><dt>필터와 정렬</dt><dd>검색과 열별 필터는 AND로 적용합니다. 클릭은 단일 정렬, Shift+클릭은 다중 정렬입니다. 오름차순 → 내림차순 → 해제 순서이며 숫자는 정렬 우선순위입니다. null, undefined, 빈 문자열, NaN은 빈 값으로 보고 정렬 방향과 관계없이 각 조건의 마지막에 표시합니다. 빈 값끼리는 다음 정렬 조건을 따릅니다.</dd></div>
-        <div><dt>행 선택</dt><dd>행의 일반 영역 또는 체크박스로 선택합니다. 편집 버튼·링크·입력 컨트롤과 텍스트 드래그는 선택을 변경하지 않습니다. selectOnRowClick을 false로 설정하면 체크박스로만 선택합니다.</dd></div>
+        <div><dt>행 선택</dt><dd>행의 일반 영역 또는 체크박스로 선택합니다. Shift+클릭하면 직전에 바꾼 행부터 클릭한 행까지 현재 표시 순서대로 한 번에 선택하거나 해제합니다. 범위는 현재 페이지 안에서만 적용하며 선택할 수 없는 행은 건너뜁니다. 편집 버튼·링크·입력 컨트롤과 텍스트 드래그는 선택을 변경하지 않습니다. selectOnRowClick을 false로 설정하면 체크박스로만 선택합니다.</dd></div>
         <div><dt>키보드</dt><dd>Tab으로 컨트롤을 탐색합니다. 열 경계에서 ←·→는 10px, Shift와 함께 누르면 1px씩 조절하며 Home·End는 최소·최대 너비로 이동합니다. Enter는 원래 너비 설정을 복구합니다.</dd></div>
         <div><dt>데이터 연결</dt><dd>행은 고유하고 안정적인 ID가 필요합니다. 편집 결과는 onCellEdit에서 rows 상태를 갱신하세요. 서버 저장은 이 콜백에서 별도로 연결합니다.</dd></div>
         <div><dt>가상 스크롤</dt><dd>virtualized를 켜면 화면 근처 행과 입력·포커스 유지에 필요한 행을 렌더링합니다. 기본은 페이지 이동 없이 전체 검색 결과를 스크롤하며, pagination을 지정하면 페이지 이동과 함께 사용할 수 있습니다.</dd></div>
@@ -298,7 +298,7 @@ const [selected, setSelected] = useState<string[]>([]);
       <ReferenceTable label="DataGrid 키보드" rows={[
         ['Tab / Shift+Tab','툴바·표 안의 컨트롤','기본 탐색','검색과 도구 버튼, 열 제목, 열 경계, 체크박스, 편집 버튼을 문서 순서로 이동합니다. 도구의 순서는 toolbarOrder로 바꿉니다.'],
         ['Enter / Space','열 제목','정렬 변경','오름차순 → 내림차순 → 해제 순서로 바꾸고 다른 열의 정렬은 해제합니다. Shift와 함께 누르면 기존 정렬에 조건을 추가하거나 바꿉니다.'],
-        ['Space','체크박스','행 선택','행 체크박스는 해당 행을, 헤더 체크박스는 현재 페이지의 선택 가능한 행을 선택하거나 해제합니다. 페이지 이동이 없으면 검색 결과 전체가 대상입니다.'],
+        ['Space','체크박스','행 선택','행 체크박스는 해당 행을, 헤더 체크박스는 현재 페이지의 선택 가능한 행을 선택하거나 해제합니다. 페이지 이동이 없으면 검색 결과 전체가 대상입니다. 행 체크박스에서 Shift+Space를 누르면 직전에 바꾼 행부터 그 행까지 한 번에 바꿉니다.'],
         ['← / → · Shift','열 경계','너비 조절','10px씩 조절하며 Shift와 함께 누르면 1px씩 조절합니다.'],
         ['Home / End','열 경계','최소·최대 너비','열의 최소 또는 최대 너비로 바꿉니다.'],
         ['Enter','열 경계','너비 복구','직접 조절한 너비를 지우고 열의 원래 너비 설정으로 돌아갑니다.'],

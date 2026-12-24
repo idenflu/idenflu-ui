@@ -71,7 +71,7 @@ const stateProps: readonly PropertyRow[] = [
   ['defaultSort','null','최초 단일 정렬입니다. defaultSortModel이 없을 때만 초기 정렬에 사용합니다.'],
   ['sortModel','undefined','배열 순서대로 다중 정렬을 제어합니다. 빈 배열은 정렬 해제입니다. onSortModelChange에서 다음 배열을 반영하세요.'],
   ['defaultSortModel','undefined','비제어 다중 정렬의 최초 값입니다. 생략하면 defaultSort 또는 정렬 없는 상태로 시작합니다.'],
-  ['selectable','false','선택 체크박스와 선택 도구를 표시합니다.'],
+  ['selectable','false','선택 체크박스와 선택 도구를 표시합니다. Shift를 누른 채 선택하면 직전에 바꾼 행부터 그 행까지 한 번에 선택하거나 해제합니다.'],
   ['selectOnRowClick','true','선택 가능한 행의 일반 영역을 클릭하면 선택을 전환합니다. false여도 체크박스 선택은 유지합니다.'],
   ['isRowSelectable','undefined','false를 반환한 행은 선택할 수 없으며 선택 개수·전체 선택에서도 제외합니다. 생략하면 모든 행을 선택할 수 있습니다.'],
   ['showSelectAllResults','false','페이지 이동이 켜진 그리드에서 현재 페이지를 모두 선택하면 툴바 아래에 현재 페이지 건수와 ‘검색 결과 전체 N건 선택’을 표시합니다. 검색·열 필터를 통과하고 isRowSelectable이 허용한 모든 행을 기존 선택에 더하며, 다시 누르면 현재 결과의 행만 해제합니다. false이면 헤더 체크박스의 현재 페이지 선택만 제공합니다.'],

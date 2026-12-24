@@ -220,7 +220,8 @@ export interface DataGridProps<T> extends FocusWithinProps {
    */
   getRowLabel?: (row: T) => string;
   /**
-   * 행을 선택하는 체크박스와 선택 도구를 표시합니다.
+   * 행을 선택하는 체크박스와 선택 도구를 표시합니다. Shift를 누른 채 선택하면 직전에 바꾼
+   * 행부터 그 행까지 한 번에 바꿉니다.
    * @defaultValue false
    */
   selectable?: boolean;
@@ -571,6 +572,8 @@ const collator = new Intl.Collator('ko', { numeric: true, sensitivity: 'base' })
 const positiveInteger = (value: number, fallback: number) => Number.isFinite(value) && value >= 1 ? Math.floor(value) : fallback;
 /** Missing, empty and incalculable values have no order, so they always sort last. */
 const isBlank = (value: string | number | null | undefined) => value == null || value === '' || Number.isNaN(value);
+/** A control inside a row that handles its own press instead of selecting the row. */
+const isRowControl = (target: Element) => !!target.closest('button,a[href],input,select,textarea,label,summary,[role="button"],[role="link"],[role="checkbox"],[role="combobox"],[role="switch"],[role="slider"],[role="spinbutton"],[contenteditable]:not([contenteditable="false"]),[data-grid-ignore-row-click]');
 const hasFilter = (value: DataGridFilters[string]) => typeof value === 'string' ? !!value.trim() : Array.isArray(value) ? value.length > 0 : !!value && !!(value.min?.trim() || value.max?.trim());
 /**
  * The calendar day written at the start of a value, or '' without one. A time or zone after
@@ -938,11 +941,17 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     resetPageFor(query, sorting, nextFilters);
     target?.focus({preventScroll:true});
   };
+  // The row a Shift range starts from. Selecting many rows at once leaves no row to start from.
+  const lastToggled = React.useRef<string | null>(null);
+  const selectMany = (values: string[]) => {
+    lastToggled.current = null;
+    setSelected(values);
+  };
   // Adds or removes only the current result; selections outside it remain untouched.
   const toggleResults = () => {
-    if (!allResultsSelected) { setSelected([...new Set([...selectedSet, ...resultSelectableIds])]); return; }
+    if (!allResultsSelected) { selectMany([...new Set([...selectedSet, ...resultSelectableIds])]); return; }
     const results = new Set(resultSelectableIds);
-    setSelected([...selectedSet].filter(value => !results.has(value)));
+    selectMany([...selectedSet].filter(value => !results.has(value)));
     root.current?.querySelector<HTMLElement>('thead input[type="checkbox"]:not(:disabled)')?.focus({preventScroll:true});
   };
   const finishEditing = (row: T, column: DataGridColumn<T>, value?: string) => {
@@ -963,29 +972,40 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
     if (primary?.columnId !== sort?.columnId || primary?.direction !== sort?.direction) onSortChange?.(primary);
     resetPageFor(query, next);
   };
-  const toggleRow = (rowId: string) => {
-    const next = new Set(selectedSet);
-    if (next.has(rowId)) next.delete(rowId); else next.add(rowId);
+  // With Shift, the selectable rows from the last toggled one take the state of this row too.
+  const toggleRow = (rowId: string, range: boolean) => {
+    const next = new Set(selectedSet), select = !next.has(rowId);
+    const from = range ? selectableIds.findIndex(value => value === lastToggled.current) : -1;
+    const to = selectableIds.indexOf(rowId);
+    for (const value of from < 0 ? [rowId] : selectableIds.slice(Math.min(from, to), Math.max(from, to) + 1)) {
+      if (select) next.add(value); else next.delete(value);
+    }
+    lastToggled.current = rowId;
     setSelected([...next]);
   };
   const togglePage = () => {
     const next = new Set(selectedSet);
     for (const rowId of selectableIds) { if (allOnPage) next.delete(rowId); else next.add(rowId); }
-    setSelected([...next]);
+    selectMany([...next]);
   };
   const renderRow = (row:T, rowIndex:number, measure?: (element:HTMLTableRowElement | null) => void) => {
           const rowId = getRowId(row);
           const rowClickable = selectable && selectOnRowClick && (!isRowSelectable || isRowSelectable(row));
-          return <TableRow key={rowId} ref={measure} data-index={virtualEnabled ? rowIndex : undefined} data-grid-row-id={rowId} aria-rowindex={virtualEnabled ? (paginated ? (page - 1) * size : 0) + rowIndex + headerRows + 1 : undefined} data-selected={selectable && selectedSet.has(rowId) || undefined} data-row-selectable={rowClickable || undefined} onClick={rowClickable ? event => {
-            if (event.defaultPrevented || event.button !== 0) return;
+          return <TableRow key={rowId} ref={measure} data-index={virtualEnabled ? rowIndex : undefined} data-grid-row-id={rowId} aria-rowindex={virtualEnabled ? (paginated ? (page - 1) * size : 0) + rowIndex + headerRows + 1 : undefined} data-selected={selectable && selectedSet.has(rowId) || undefined} data-row-selectable={rowClickable || undefined} onMouseDown={selectable ? event => {
+            // Shift+press would extend the text selection over the rows the click is about to select.
             const target = event.target as Element;
-            if (target.closest('button,a[href],input,select,textarea,label,summary,[role="button"],[role="link"],[role="checkbox"],[role="combobox"],[role="switch"],[role="slider"],[role="spinbutton"],[contenteditable]:not([contenteditable="false"]),[data-grid-ignore-row-click]')) return;
+            if (!event.shiftKey || !target.closest('.idsDataGrid-selectCell') && (!rowClickable || isRowControl(target))) return;
+            event.preventDefault();
+            event.currentTarget.querySelector<HTMLInputElement>('input[type="checkbox"]')?.focus({preventScroll:true});
+          } : undefined} onClick={rowClickable ? event => {
+            if (event.defaultPrevented || event.button !== 0) return;
+            if (isRowControl(event.target as Element)) return;
             const selection = event.currentTarget.ownerDocument.defaultView?.getSelection();
-            if (selection && !selection.isCollapsed && (event.currentTarget.contains(selection.anchorNode) || event.currentTarget.contains(selection.focusNode))) return;
-            toggleRow(rowId);
+            if (!event.shiftKey && selection && !selection.isCollapsed && (event.currentTarget.contains(selection.anchorNode) || event.currentTarget.contains(selection.focusNode))) return;
+            toggleRow(rowId, event.shiftKey);
             event.currentTarget.querySelector<HTMLInputElement>('input[type="checkbox"]')?.focus({preventScroll:true});
           } : undefined}>
-            {selectable && <TableCell className="idsDataGrid-selectCell"><Checkbox label={<span className="idsDataGrid-visuallyHidden">{text.selectRow(String(getRowLabel ? getRowLabel(row) : rowId))}</span>} checked={selectedSet.has(rowId)} disabled={!!isRowSelectable && !isRowSelectable(row)} onChange={() => toggleRow(rowId)} /></TableCell>}
+            {selectable && <TableCell className="idsDataGrid-selectCell"><Checkbox label={<span className="idsDataGrid-visuallyHidden">{text.selectRow(String(getRowLabel ? getRowLabel(row) : rowId))}</span>} checked={selectedSet.has(rowId)} disabled={!!isRowSelectable && !isRowSelectable(row)} onChange={event => toggleRow(rowId, (event.nativeEvent as MouseEvent).shiftKey)} /></TableCell>}
             {visibleColumns.map(column => {
               const editValue = editing?.rowId === rowId && editing.columnId === column.id;
               const editable = !!onCellEdit && (typeof column.editable === 'function' ? column.editable(row) : !!column.editable);
@@ -1007,7 +1027,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   const showFooter = footer === undefined || (footerContent != null && typeof footerContent !== 'boolean');
 
   const clearSelection = () => {
-    setSelected([]);
+    selectMany([]);
     const target = root.current?.querySelector<HTMLElement>('thead input[type="checkbox"]:not(:disabled)')
       || root.current?.querySelector<HTMLElement>('.idsDataGrid-search input') || root.current;
     target?.focus({preventScroll:true});
