@@ -56,6 +56,7 @@ const cases = [
   ['DropdownMenuItem', { value: 'a' }, '가', {}],
   ['DropdownMenuLink', { href: '#a' }, '가', {}],
   ['ButtonLink', { href: '#a' }, '가', {}],
+  ['Link', { href: '#a' }, '가', {}],
 ];
 
 for (const [name, props, children, { id = '', focus = false } = {}] of cases) {

@@ -34,6 +34,11 @@ export const undeclaredTokens = [
   },
   {
     kind: "public",
+    reason: "Link text colors that apps set on a colored area or one link.",
+    names: ["--link-color", "--link-color-hover"],
+  },
+  {
+    kind: "public",
     reason: "Field override hooks. Declaring them would hide app values.",
     names: [
       "--field-bg",

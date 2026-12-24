@@ -225,6 +225,13 @@
     "searchTerms": "아이콘 버튼 아이콘 전용 버튼 툴팁 북마크 icon button tooltip"
   },
   {
+    "route": "components/link",
+    "title": "Link",
+    "group": "Components / 동작",
+    "description": "문장, 표, 목록 안에서 다른 화면이나 문서로 이동합니다.",
+    "searchTerms": "링크 텍스트 링크 본문 링크 하이퍼링크 외부 링크 새 탭 새 창 밑줄 라우터 anchor href external underline"
+  },
+  {
     "route": "components/avatar",
     "title": "Avatar",
     "group": "Components / 데이터 표시",

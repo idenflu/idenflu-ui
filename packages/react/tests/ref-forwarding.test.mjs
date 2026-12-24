@@ -63,6 +63,8 @@ const cases = [
   ['Chip', { children: '디자인', onClose() {} }, 'button.idsChip-remove', 'HTMLButtonElement'],
   ['ButtonLink', { href: '#a', children: '상세 보기' }, 'a.idsButton-root', 'HTMLAnchorElement'],
   ['ButtonLink', { render: h('a', { href: '#a' }, '상세 보기') }, 'a.idsButton-root', 'HTMLAnchorElement'],
+  ['Link', { href: '#a', children: '정산 기준' }, 'a.idsLink-root', 'HTMLAnchorElement'],
+  ['Link', { render: h('a', { href: '#a' }, '정산 기준') }, 'a.idsLink-root', 'HTMLAnchorElement'],
   ['Avatar', { children: 'AB' }, '.idsAvatar-root', 'HTMLSpanElement'],
   ['Icon', { name: 'x' }, '.idsIcon-root', 'HTMLSpanElement'],
   ['Skeleton', {}, '.idsSkeleton-root', 'HTMLSpanElement'],

@@ -2,6 +2,7 @@
 
 export * from "./components/button/Button";
 export * from "./components/button-group/ButtonGroup";
+export * from "./components/link/Link";
 export * from "./components/text-field/TextField";
 export * from "./components/text-area/TextArea";
 export * from "./components/selection";

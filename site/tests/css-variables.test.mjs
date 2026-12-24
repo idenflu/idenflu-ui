@@ -21,7 +21,7 @@ const publicVariables=[...undeclaredTokens.filter(entry=>entry.kind==='public').
 // Grid reads its breakpoints in TypeScript because container styles cannot use variables.
 const breakpoints=publicVariables.filter(name=>name.startsWith('--grid-breakpoint-'));
 /** The stylesheet that defines the default. Toast and code blocks reuse button variables with values of their own. */
-const ownerOf=name=>({'--icon-size':'select','--badge':'badge','--button':'button','--chart':'chart','--chip':'chip','--dialog':'dialog','--field':'field','--spinner':'spinner','--toast':'toast'})[name==='--icon-size' ? name : name.match(/^--[a-z]+/)[0]];
+const ownerOf=name=>({'--icon-size':'select','--badge':'badge','--button':'button','--chart':'chart','--chip':'chip','--dialog':'dialog','--field':'field','--link':'link','--spinner':'spinner','--toast':'toast'})[name==='--icon-size' ? name : name.match(/^--[a-z]+/)[0]];
 const colors=['neutral','info','primary','secondary','success','warning','danger','inverse','inherit'];
 
 const files=async (folder,pattern)=>(await readdir(folder,{recursive:true})).filter(name=>pattern.test(name)).map(name=>resolve(folder,name)).sort();

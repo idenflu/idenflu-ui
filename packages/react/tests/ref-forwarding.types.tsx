@@ -2,10 +2,10 @@ import * as React from 'react';
 import {
   Dialog, Drawer, Slider, FileUpload, Segmented, Tabs, Alert, AlertTitle, AlertDescription,
   Card, CardTitle, CardDescription, CardLabel, CardFooter, Badge, BadgeAnchor, Avatar, Icon, Skeleton,
-  Pagination, Tooltip, Popover, DropdownMenu, DropdownMenuItem, DropdownMenuLink, DropdownMenuDivider, ButtonLink, CodeBlock, Toast,
+  Pagination, Tooltip, Popover, DropdownMenu, DropdownMenuItem, DropdownMenuLink, DropdownMenuDivider, ButtonLink, Link, CodeBlock, Toast,
   Stepper, CircleProgress, SegmentedProgress, List, ListItem, SelectableList, DataGrid, DataGridCellEditor,
   Spinner, Tree, Slides, SlideTitle, SlideDescription, DataState, CheckboxGroup, RadioGroup, Checkbox, Radio, Chip,
-  type ButtonLinkProps, type ChipProps, type ChipDisplayProps,
+  type ButtonLinkProps, type LinkProps, type ChipProps, type ChipDisplayProps,
 } from '../dist/index.js';
 
 const noop = () => {};
@@ -77,6 +77,17 @@ declare const optionalHref: string | undefined;
 <ButtonLink href={optionalHref}>상세 보기</ButtonLink>;
 // @ts-expect-error A link has no disabled state.
 <ButtonLink href="#detail" disabled>상세 보기</ButtonLink>;
+
+<Link ref={React.createRef<HTMLAnchorElement>()} href="#rules" target="_blank" underline="hover" color="inherit" showExternalIcon={false}>정산 기준</Link>;
+<Link render={<a href="#rules" />}>정산 기준</Link>;
+declare const linkProps: LinkProps;
+<Link {...linkProps} />;
+// @ts-expect-error A link needs a destination: href or render.
+<Link>정산 기준</Link>;
+// @ts-expect-error The address may be missing; render the link once it is known.
+<Link href={optionalHref}>정산 기준</Link>;
+// @ts-expect-error Text links have no button colors.
+<Link href="#rules" color="primary">정산 기준</Link>;
 <Avatar ref={span}>AB</Avatar>;
 <Icon ref={span} name="x" />;
 <Skeleton ref={span} />;

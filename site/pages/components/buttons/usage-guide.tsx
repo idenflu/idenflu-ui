@@ -36,7 +36,7 @@ export const ButtonUsageGuide = () => (
     <ul>
       <li>color는 동작의 성격에 맞춥니다. 주요 동작은 primary, 취소와 보조 동작은 secondary, 삭제처럼 되돌리기 어려운 동작은 danger를 사용합니다. secondary는 default와 soft의 모양이 같으므로 더 약하게 표시하려면 outline이나 ghost를 고릅니다.</li>
       <li>켜고 끄는 버튼은 secondary의 outline이나 ghost에 aria-pressed를 지정합니다. 상태에 따라 variant를 바꾸지 않습니다. <a className="foundation-token-link" href="#/components/buttons?section=button-toggle-title">켜고 끄는 버튼</a></li>
-      <li>주소가 있는 화면으로 이동할 때는 <a className="foundation-token-link" href="#/components/buttons?section=button-link-title">ButtonLink</a>를, 아이콘만 표시할 때는 <a className="foundation-token-link" href="#/components/icon-button">IconButton</a>을 사용합니다.</li>
+      <li>주소가 있는 화면으로 이동할 때는 <a className="foundation-token-link" href="#/components/buttons?section=button-link-title">ButtonLink</a>를, 문장이나 표 안에서 이동할 때는 <a className="foundation-token-link" href="#/components/link">Link</a>를, 아이콘만 표시할 때는 <a className="foundation-token-link" href="#/components/icon-button">IconButton</a>을 사용합니다.</li>
       <li>관련 있는 버튼을 붙여 배치할 때는 <a className="foundation-token-link" href="#/components/button-group">ButtonGroup</a>을, 여러 값 중 하나를 고를 때는 <a className="foundation-token-link" href="#/components/segmented">Segmented</a>를 사용합니다.</li>
     </ul>
   </Section>

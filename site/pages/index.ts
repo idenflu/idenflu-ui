@@ -25,6 +25,7 @@ import { TimePickerDemos } from "./components/time-picker/page";
 import { EmptyStatePage } from "./components/empty-state/page";
 import { TreeDemos } from "./components/tree/page";
 import { TreeSelectPage } from "./components/tree-select/page";
+import { LinkPage } from "./components/link/page";
 import { TypographyPage } from "./components/typography/page";
 import { TabsDemos } from "./components/tabs/page";
 import { ProgressDemos } from "./components/progress/page";
@@ -95,6 +96,7 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "components/button-group": { Page: ButtonGroupDemos },
   "components/segmented": { Page: SegmentedDemos },
   "components/icon-button": { Page: IconButtonDemos },
+  "components/link": { Page: LinkPage },
   "components/text-fields": { Page: TextFields },
   "components/selection": { Page: SelectionDemos },
   "components/select": { Page: SelectDemos, inlineUsage: true },

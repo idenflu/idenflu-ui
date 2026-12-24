@@ -19,6 +19,7 @@ const groups = [
   ['table', 'data-grid'],
   ['date-picker', 'datetime-picker', 'time-picker'],
   ['segmented', 'tabs'],
+  ['buttons', 'link'],
 ];
 
 /** Component documents that point to a pattern using them; the pattern links back. */

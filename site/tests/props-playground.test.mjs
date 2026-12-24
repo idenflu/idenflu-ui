@@ -42,7 +42,7 @@ const pages={
   select:['Select','MultiSelect'], badge:['Badge'], alert:['Alert'], 'icon-button':['IconButton'],
   selection:['Checkbox','Radio','Switch'], 'date-picker':['DatePicker','DateRangePicker'],
   dialog:['Dialog'], drawer:['Drawer'], table:['Table'], 'data-grid':['DataGrid'],
-  typography:['Heading','Text','Caption'], spinner:['Spinner'],
+  typography:['Heading','Text','Caption'], spinner:['Spinner'], link:['Link'],
   charts:['BarChart','LineChart','Sparkline','ProportionBar','PieChart'],
 };
 const combinations={
@@ -54,6 +54,7 @@ const combinations={
     {variant:'dots',size:'xl',count:'8',dotSize:'8',gap:'8',animation:'bounce'},
     {variant:'bars',size:'xl',count:'8',barWidth:'8',gap:'8',radius:'0'},
   ],
+  Link:[{target:'_blank'},{target:'_blank',showExternalIcon:'off',color:'inherit',underline:'hover'}],
   Button:[
     {variant:'outline',color:'danger',size:'sm',disabled:true},
     {variant:'ghost',color:'secondary',size:'lg',loading:true},

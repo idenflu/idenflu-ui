@@ -26,6 +26,7 @@
 | --- | --- | --- |
 | 글자 | `Heading`, `Text`, `Caption` | [Heading · Text · Caption](https://idenflu.github.io/idenflu-ui/#/components/typography) · [API](https://idenflu.github.io/idenflu-ui/#/components/typography?section=typography-api-title) |
 | 버튼 | `Button`, `ButtonLink` | [Button](https://idenflu.github.io/idenflu-ui/#/components/buttons) · [API](https://idenflu.github.io/idenflu-ui/#/components/buttons?section=button-api-title) |
+| 버튼 | `Link` | [Link](https://idenflu.github.io/idenflu-ui/#/components/link) · [API](https://idenflu.github.io/idenflu-ui/#/components/link?section=link-api-title) |
 | 버튼 | `IconButton` | [IconButton](https://idenflu.github.io/idenflu-ui/#/components/icon-button) · [API](https://idenflu.github.io/idenflu-ui/#/components/icon-button?section=icon-button-api-title) |
 | 버튼 | `ButtonGroup` | [ButtonGroup](https://idenflu.github.io/idenflu-ui/#/components/button-group) · [API](https://idenflu.github.io/idenflu-ui/#/components/button-group?section=button-group-api-title) |
 | 입력 | `TextField`, `TextArea` | [TextField · TextArea](https://idenflu.github.io/idenflu-ui/#/components/text-fields) · [API](https://idenflu.github.io/idenflu-ui/#/components/text-fields?section=text-fields-api-title) |
@@ -109,7 +110,7 @@ const [amountValid, setAmountValid] = React.useState(true);
 
 | 속성 | 뜻 | 사용하는 컴포넌트 |
 | --- | --- | --- |
-| `color` | 표시할 정보의 의미에 맞는 색 | `Button`, `ButtonLink`, `IconButton`, `Badge`, `Chip`, `Avatar`, `Progress`, `CircleProgress`, `SegmentedProgress`, `Spinner`와 형상별 스피너, `DropdownMenuItem` |
+| `color` | 표시할 정보의 의미에 맞는 색 | `Button`, `ButtonLink`, `IconButton`, `Badge`, `Chip`, `Avatar`, `Progress`, `CircleProgress`, `SegmentedProgress`, `Spinner`와 형상별 스피너, `DropdownMenuItem`, `Link` |
 | `severity` | 상태 메시지의 종류. `info`·`success`·`warning`·`danger` | `Alert`, `Toast`, `useToast`의 `show()` 옵션 |
 | `variant` | 색과 별개인 외형. 값은 컴포넌트마다 다릅니다. | `Button`, `ButtonLink`, 필드, `Chip`, `Badge`, `Card`, `Alert`, `Toast`, `Dialog`, `Drawer`, `Divider`, `Spinner`, `Tree` |
 | `shape` | 모서리 모양. `square`·`rounded`·`pill`·`circle` 중 컴포넌트가 지원하는 값만 받습니다. | `Avatar`, `Badge`, `Chip`, `Skeleton` |
@@ -267,12 +268,16 @@ const [amountValid, setAmountValid] = React.useState(true);
 
 ### 링크
 
-다른 화면으로 이동하는 버튼은 `ButtonLink`, 메뉴 항목은 `DropdownMenuLink`를 사용합니다. 모양은 `Button`과 `DropdownMenuItem`과 같고 실제 `a` 요소이므로 새 탭에서 열기, 가운데 클릭, 주소 복사가 브라우저의 링크처럼 동작합니다. `ButtonLink`에는 `href` 또는 `render`가 필수입니다. 라우터의 링크 요소는 `render`에 넘기고 주소는 그 요소에 지정합니다.
+문장, 표, 목록 안의 글자 링크는 `Link`, 다른 화면으로 이동하는 버튼은 `ButtonLink`, 메뉴 항목은 `DropdownMenuLink`를 사용합니다. `Link`는 주변의 글자 크기와 굵기를 따릅니다. `ButtonLink`와 `DropdownMenuLink`의 모양은 `Button`과 `DropdownMenuItem`과 같고 실제 `a` 요소이므로 새 탭에서 열기, 가운데 클릭, 주소 복사가 브라우저의 링크처럼 동작합니다. `Link`와 `ButtonLink`에는 `href` 또는 `render`가 필수입니다. 라우터의 링크 요소는 `render`에 넘기고 주소는 그 요소에 지정합니다.
 
 ```tsx
 <ButtonLink href="/projects/new">새 프로젝트</ButtonLink>
-<ButtonLink render={<Link to="/projects/new" />}>새 프로젝트</ButtonLink>
+<ButtonLink render={<RouterLink to="/projects/new" />}>새 프로젝트</ButtonLink>
+<Text as="p">승인하기 전에 <Link href="/rules">정산 기준</Link>을 확인하세요.</Text>
+<Link href="/guide" target="_blank">작성 안내</Link>
 ```
+
+라우터의 링크도 이름이 `Link`이므로 `import { Link as RouterLink } from 'react-router'`처럼 다른 이름으로 가져옵니다. `Link`의 `target`이 `_blank`이면 아이콘을 표시하고 접근 가능한 이름에 새 탭 안내를 붙입니다.
 
 `render`에 넘긴 요소는 `className`, 이벤트와 `ref`를 실제 `a`에 전달해야 합니다. 링크에는 `disabled`와 `loading`이 없으므로 이동할 수 없을 때는 `Button`이나 `DropdownMenuItem`의 `disabled`를 사용합니다.
 
@@ -313,7 +318,7 @@ const [amountValid, setAmountValid] = React.useState(true);
 | `TextArea` | `textarea` |
 | `Select`·`MultiSelect` / `SearchSelect` | 트리거 `button` / 검색 `input` |
 | `Button`, `IconButton`, `DropdownMenuItem`, `SelectableListItem` | `button` |
-| `ButtonLink`, `DropdownMenuLink` | `a` |
+| `Link`, `ButtonLink`, `DropdownMenuLink` | `a` |
 | `Chip` | 읽기 전용 칩은 `span`, 선택형 칩은 본문 `button`, 삭제형(`closable`·`onClose`) 칩은 제거 버튼입니다. |
 | `Dialog`, `Drawer` | `dialog` |
 | `Tooltip` | 트리거를 감싼 `span` |

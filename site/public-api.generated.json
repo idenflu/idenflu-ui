@@ -2306,6 +2306,48 @@
         "optional": true
       }
     },
+    "Link": {
+      "aria-label": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "children": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "color": {
+        "type": "\"accent\" | \"inherit\" | undefined",
+        "optional": true
+      },
+      "href": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "onClick": {
+        "type": "React.MouseEventHandler<HTMLAnchorElement> | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLAnchorElement> | undefined",
+        "optional": true
+      },
+      "render": {
+        "type": "React.ReactElement<unknown, React.JSXElementConstructor<any> | string> | undefined",
+        "optional": true
+      },
+      "showExternalIcon": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "target": {
+        "type": "React.HTMLAttributeAnchorTarget | undefined",
+        "optional": true
+      },
+      "underline": {
+        "type": "\"always\" | \"hover\" | undefined",
+        "optional": true
+      }
+    },
     "ButtonGroup": {
       "aria-label": {
         "type": "string | undefined",

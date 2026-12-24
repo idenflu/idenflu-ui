@@ -85,6 +85,7 @@ export const ButtonLinkDemos = () => {
       </Box>
       <ul>
         <li>저장, 삭제, 창 열기처럼 현재 화면에서 실행하는 동작에는 Button을 사용합니다.</li>
+        <li>문장, 표, 목록 안의 글자 링크에는 <a className="foundation-token-link" href="#/components/link">Link</a>를 사용합니다. ButtonLink는 버튼의 크기와 여백을 유지하므로 글 사이에 넣지 않습니다.</li>
         <li>링크에는 disabled와 loading이 없습니다. 아직 이동할 수 없다면 Button의 disabled를 사용하고 이유를 가까이에 적습니다.</li>
         <li>아이콘만 표시하려면 iconOnly와 aria-label을 지정합니다. 이름을 툴팁으로도 보여 주려면 Tooltip으로 감쌉니다.</li>
         <li>새 탭에서 열리는 링크는 아이콘과 이름으로 미리 알립니다.</li>

@@ -224,6 +224,11 @@ export interface SpinnerMessages {
   loading: string;
 }
 
+export interface LinkMessages {
+  /** Read after the name of a link with target="_blank". The icon is visual only. */
+  opensInNewTab: string;
+}
+
 export interface ChipMessages {
   remove: string;
   removeLabel: (label: string) => string;
@@ -376,6 +381,7 @@ export interface LocaleMessages {
   dataState: DataStateMessages;
   chart: ChartMessages;
   stepper?: StepperMessages;
+  link?: LinkMessages;
 }
 
 /** Any subset of messages. Missing entries keep the inherited or built-in value. */
@@ -685,6 +691,7 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     invalidShare: "비중을 계산할 수 없는 값이 있습니다.",
   },
   stepper: { completed: "완료" },
+  link: { opensInNewTab: "새 탭에서 열림" },
 };
 
 export const englishMessages: BuiltInMessages<LanguageMessages> = {
@@ -966,4 +973,5 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     invalidShare: "Some values cannot be shown as shares.",
   },
   stepper: { completed: "Completed" },
+  link: { opensInNewTab: "opens in a new tab" },
 };
