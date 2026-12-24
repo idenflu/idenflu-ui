@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { createPortal } from 'react-dom';
-import { Button, Dialog, Icon, IconButton, Segmented, Select, Slider, type CodeBlockHighlight } from '@idenflu/idf-ui-react';
+import { Button, Dialog, IconButton, Segmented, Select, Slider, TextField, type CodeBlockHighlight } from '@idenflu/idf-ui-react';
+import { SettingsIcon, XIcon, MoonIcon, SunIcon } from '@idenflu/idf-ui-react/icons';
 import { CodeHighlightSelect } from './components/CodeHighlightSelect';
 import { ComponentContrastTable, useComponentContrast } from './pages/foundations/states/component-contrast';
 import { formatRatio, reviewComponentContrast } from './pages/foundations/states/contrast';
@@ -8,16 +9,16 @@ import { formatRatio, reviewComponentContrast } from './pages/foundations/states
 type PreferenceKey = 'fontSize' | 'lineHeight' | 'spacing' | 'controlHeight' | 'radius';
 type PreferenceFont = 'pretendard' | 'wanted-sans';
 type Theme = 'light' | 'dark';
-type ColorToken = '--primary' | '--text' | '--text-secondary' | '--surface' | '--border' | '--primary-control' | '--canvas' | '--danger' | '--success' | '--warning' | '--info';
+type ColorToken = '--ids-primary' | '--ids-text' | '--ids-text-secondary' | '--ids-surface' | '--ids-border' | '--ids-primary-control' | '--ids-canvas' | '--ids-danger' | '--ids-success' | '--ids-warning' | '--ids-info';
 export type PreferenceValues = Record<PreferenceKey, number> & { fontFamily:PreferenceFont; codeHighlight:CodeBlockHighlight; colors?: Partial<Record<Theme, Partial<Record<ColorToken, string>>>> };
 type PreferenceUpdate = Partial<Omit<PreferenceValues, 'colors'>> & { colors?: Partial<Record<Theme, Partial<Record<ColorToken, string | null>>>> };
-const baseColors: [ColorToken, string][] = [['--primary','Primary'],['--text','Text Primary'],['--text-secondary','Text Secondary'],['--surface','Surface'],['--border','Border'],['--primary-control','Control Primary'],['--canvas','Canvas']];
-const semanticColors: [ColorToken, string][] = [['--danger','Danger'],['--success','Success'],['--warning','Warning'],['--info','Info']];
+const baseColors: [ColorToken, string][] = [['--ids-primary','Primary'],['--ids-text','Text Primary'],['--ids-text-secondary','Text Secondary'],['--ids-surface','Surface'],['--ids-border','Border'],['--ids-primary-control','Control Primary'],['--ids-canvas','Canvas']];
+const semanticColors: [ColorToken, string][] = [['--ids-danger','Danger'],['--ids-success','Success'],['--ids-warning','Warning'],['--ids-info','Info']];
 const validColor = (value:string) => /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value);
 function selectTheme(theme:Theme) {
   window.IdenfluTheme.set(theme);
 }
-// Mixed roles such as the dark --surface keep their color-mix() text as the custom property value,
+// Mixed roles such as the dark --ids-surface keep their color-mix() text as the custom property value,
 // so the panel reads the painted color as #rrggbb. An undeclared token stays empty.
 function paintedColors(styles:CSSStyleDeclaration, tokens:readonly string[]) {
   const probe = document.createElement('span');
@@ -41,12 +42,13 @@ function usePalette() {
     const root = document.documentElement, styles = getComputedStyle(root);
     const theme = root.dataset.theme === 'dark' ? 'dark' as const : 'light' as const;
     const checks = [
-      ['본문 / 배경','--text','--canvas'], ['본문 / 표면','--text','--surface'],
-      ['보조 글자 / 배경','--text-secondary','--canvas'], ['보조 글자 / 표면','--text-secondary','--surface'],
-      ['링크 / 배경','--primary','--canvas'], ['Danger / 배경','--danger-text','--canvas'],
-      ['Success / 배경','--success','--canvas'], ['Warning / 배경','--warning','--canvas'], ['Info / 배경','--info','--canvas'],
+      ['본문 / 배경','--ids-text','--ids-canvas'], ['본문 / 표면','--ids-text','--ids-surface'],
+      ['보조 글자 / 배경','--ids-text-secondary','--ids-canvas'], ['보조 글자 / 표면','--ids-text-secondary','--ids-surface'],
+      ['링크 / 배경','--ids-primary','--ids-canvas'], ['Danger / 배경','--ids-danger-tint-text','--ids-canvas'],
+      ['Success / 배경','--ids-success','--ids-canvas'], ['Warning / 배경','--ids-warning','--ids-canvas'], ['Info / 배경','--ids-info','--ids-canvas'],
     ];
-    const painted = paintedColors(styles, [...new Set([...checks.flatMap(([, foreground, background]) => [foreground, background]), ...baseColors.map(([token]) => token), ...semanticColors.map(([token]) => token), '--_field-border', '--_field-border-hover'])]);
+    const painted = paintedColors(styles, [...new Set([...checks.flatMap(([, foreground, background]) => [foreground, background]), ...baseColors.map(([token]) => token), ...semanticColors.map(([token]) => token), '--ids-text-danger', '--ids-border-field', '--ids-border-field-hover'])]);
+    painted['--ids-danger-tint-text'] ||= painted['--ids-text-danger'];
     // Each warning keeps its painted pair, so the component state report can leave the same pair to it.
     const warnings = checks.flatMap(([label,foreground,background]) => {
       const ratio = window.IdenfluPreferences.contrastRatio(painted[foreground],painted[background]);
@@ -54,13 +56,13 @@ function usePalette() {
     });
     // Fields fill with the Canvas, so their resting and hover boundaries keep 3:1 (before rounding) against it.
     // The color engine moves them along the Neutral steps by the same rule, so this reports only what it could not reach.
-    const boundaryWarnings = ([['입력 테두리 / 배경','--_field-border'],['입력 테두리 호버 / 배경','--_field-border-hover']] as const).flatMap(([label,token]) => {
-      const ratio = window.IdenfluPreferences.contrastRatio(painted[token],painted['--canvas']);
-      return ratio !== null && ratio < 3 ? [{label,ratio,foreground:painted[token],background:painted['--canvas'],criterion:3}] : [];
+    const boundaryWarnings = ([['입력 테두리 / 배경','--ids-border-field'],['입력 테두리 호버 / 배경','--ids-border-field-hover']] as const).flatMap(([label,token]) => {
+      const ratio = window.IdenfluPreferences.contrastRatio(painted[token],painted['--ids-canvas']);
+      return ratio !== null && ratio < 3 ? [{label,ratio,foreground:painted[token],background:painted['--ids-canvas'],criterion:3}] : [];
     });
     const value = (token:ColorToken) => painted[token];
     // Control Primary follows Primary until customized, so its field always starts from the Button fill.
-    const current = (token:ColorToken) => token === '--primary-control' && !validColor(value(token)) ? value('--primary') : value(token);
+    const current = (token:ColorToken) => token === '--ids-primary-control' && !validColor(value(token)) ? value('--ids-primary') : value(token);
     return {warnings, boundaryWarnings, forcedColors:window.matchMedia('(forced-colors: active)').matches, theme, colors:Object.fromEntries([...baseColors,...semanticColors].map(([token]) => [token,current(token)])) as Record<ColorToken,string>};
   };
   const [palette,setPalette] = React.useState(read);
@@ -77,12 +79,12 @@ function usePalette() {
 function ColorField({token,label,value,custom,onChange,onReset}:{token:ColorToken;label:string;value:string;custom:boolean;onChange:(value:string)=>void;onReset:()=>void}) {
   const [draft,setDraft] = React.useState(value);
   React.useEffect(() => setDraft(value),[value]);
-  const id = `react-pref-color-${token.slice(2)}`;
+  const id = `react-pref-color-${token.slice('--ids-'.length)}`;
   return <div className="site-preferences-color-field">
     <label htmlFor={id}>{label}<small>{token}</small></label>
     <div className="site-preferences-color-inputs">
       <input type="color" aria-label={`${label} 색상 선택`} value={value} onChange={event => onChange(event.target.value)} />
-      <input id={id} className="idsField-input" type="text" value={draft} maxLength={7} spellCheck={false} autoComplete="off" aria-label={`${label} HEX`} aria-invalid={!validColor(draft)} aria-describedby="site-color-format site-color-contrast" onChange={event => setDraft(event.target.value)} onBlur={() => { if (validColor(draft)) onChange(draft); else setDraft(value); }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); if (validColor(draft)) onChange(draft); } else if (event.key === 'Escape' && draft !== value) { event.preventDefault(); event.stopPropagation(); setDraft(value); } }} />
+      <TextField id={id} label={`${label} HEX`} hideLabel size="sm" type="text" value={draft} maxLength={7} spellCheck={false} autoComplete="off" aria-label={`${label} HEX`} aria-invalid={!validColor(draft)} aria-describedby="site-color-format site-color-contrast" onChange={event => setDraft(event.target.value)} onBlur={() => { if (validColor(draft)) onChange(draft); else setDraft(value); }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); if (validColor(draft)) onChange(draft); } else if (event.key === 'Escape' && draft !== value) { event.preventDefault(); event.stopPropagation(); setDraft(value); } }} />
       <IconButton type="button" label={`${label} 색상 초기화`} disabled={!custom} onClick={onReset}><span aria-hidden="true">↺</span></IconButton>
     </div>
   </div>;
@@ -132,9 +134,9 @@ export function SiteSettings({ tooltipPlacement }: { tooltipPlacement?: 'bottom'
   }, [open]);
   const fields: [PreferenceKey, string][] = [['fontSize','글자 크기'],['lineHeight','행간'],['spacing','여백'],['controlHeight','컨트롤 높이'],['radius','모서리']];
   return <>
-    <IconButton tooltip tooltipPlacement={tooltipPlacement} ref={trigger} type="button" className="site-settings-open" label="화면 조정" aria-haspopup="dialog" aria-expanded={open} aria-controls="site-settings-dialog" onClick={() => open ? close() : setOpen(true)}><Icon name="settings" /></IconButton>
+    <IconButton tooltip tooltipPlacement={tooltipPlacement} ref={trigger} type="button" className="site-settings-open" label="화면 조정" aria-haspopup="dialog" aria-expanded={open} aria-controls="site-settings-dialog" onClick={() => open ? close() : setOpen(true)}><SettingsIcon /></IconButton>
     {createPortal(<Dialog id="site-settings-dialog" open={open} modal={false} onOpenChange={next => next ? setOpen(true) : close()} aria-labelledby="react-settings-title" aria-describedby="react-settings-description">
-      <header className="site-preferences-header"><div><h2 id="react-settings-title">화면 조정</h2><p id="react-settings-description">변경사항은 이 브라우저에 자동 저장됩니다.</p></div><IconButton type="button" id="site-preferences-close" label="화면 조정 닫기" onClick={close}><Icon name="x" /></IconButton></header>
+      <header className="site-preferences-header"><div><h2 id="react-settings-title">화면 조정</h2><p id="react-settings-description">변경사항은 이 브라우저에 자동 저장됩니다.</p></div><IconButton type="button" id="site-preferences-close" label="화면 조정 닫기" onClick={close}><XIcon /></IconButton></header>
       <div className="site-preferences-body" ref={body}>
         <section aria-labelledby="site-font-title">
           <h3 id="site-font-title" className="site-preferences-section-title">폰트</h3>
@@ -194,7 +196,7 @@ export function ThemeControl({ tooltipPlacement }: { tooltipPlacement?: 'bottom'
   }, []);
   const label = `${theme === 'dark' ? '라이트' : '다크'} 모드로 전환`;
   return <IconButton tooltip tooltipPlacement={tooltipPlacement} type="button" className="theme-toggle" label={label} onClick={() => selectTheme(theme === 'dark' ? 'light' : 'dark')}>
-    <Icon name="moon" size={18} className="theme-icon-moon" />
-    <Icon name="sun" size={18} className="theme-icon-sun" />
+    <MoonIcon size={18} className="theme-icon-moon" />
+    <SunIcon size={18} className="theme-icon-sun" />
   </IconButton>;
 }

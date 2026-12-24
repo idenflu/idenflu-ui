@@ -31,24 +31,24 @@ import {
 
 // Boundary roles in the order a screen reads them: areas, controls, fields, then states.
 const colorRoles = [
-  { name: "--border", use: "카드·패널처럼 영역을 나누는 구조 경계" },
-  { name: "--border-subtle", use: "영역 안의 약한 구분선" },
-  { name: "--control-border", use: "슬라이더 트랙·달력의 오늘 표시 등 컨트롤 경계" },
-  { name: "--border-danger", use: "오류 상태 입력의 경계와 포커스 링" },
-  { name: "--focus", use: "키보드 포커스 링" },
+  { name: "--ids-border", use: "카드·패널처럼 영역을 나누는 구조 경계" },
+  { name: "--ids-border-subtle", use: "영역 안의 약한 구분선" },
+  { name: "--ids-control-border", use: "슬라이더 트랙·달력의 오늘 표시 등 컨트롤 경계" },
+  { name: "--ids-border-danger", use: "오류 상태 입력의 경계와 포커스 링" },
+  { name: "--ids-focus", use: "키보드 포커스 링" },
 ] as const;
 const radii = ["0", "4px", "8px"] as const;
-const stepLabel = (token: string) => `Neutral ${token.replace("--color-neutral-", "")}`;
+const stepLabel = (token: string) => `Neutral ${token.replace("--ids-color-neutral-", "")}`;
 
 const borderCss = `/* app.css: styles.css 다음에 불러옵니다. */
 :root {
-  --control-radius: 4px;
+  --ids-control-radius: 4px;
 }
 
 /* 연회색 영역의 입력은 바깥 배경과 3:1을 유지하도록 경계를 한 단계 진하게 합니다. */
 .grayPanel {
-  background: var(--surface);
-  --field-border: var(--color-neutral-500);
+  background: var(--ids-surface);
+  --ids-field-border: var(--ids-color-neutral-500);
 }`;
 
 const borderCode = `import { Card, CardTitle, Divider, TextField } from '@idenflu/idf-ui-react';
@@ -76,11 +76,15 @@ const related = [
 ] as const;
 
 export function BorderRadiusDemos() {
-  const current = useRootSnapshot(() => ({
-    colors: readColors(colorRoles.map((role) => role.name)),
-    field: readColors(["--field-border, var(--_field-border)"])["--field-border, var(--_field-border)"],
-    radius: readLengths(["--control-radius"])["--control-radius"],
-  }));
+  const current = useRootSnapshot(() => {
+    const theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    const fieldColor = `--ids-field-border, var(--ids-border-field, var(${fieldBorderSteps[theme].base}))`;
+    return {
+      colors: readColors(colorRoles.map((role) => role.name)),
+      field: readColors([fieldColor])[fieldColor],
+      radius: readLengths(["--ids-control-radius"])["--ids-control-radius"],
+    };
+  });
   return (
     <>
       <Section
@@ -89,11 +93,11 @@ export function BorderRadiusDemos() {
         description="경계선은 영역과 컨트롤의 범위를, 색이 다른 경계와 링은 상태를 알려줍니다. 모서리는 컨트롤 전체가 같은 값을 공유합니다."
       >
         <ul className="site-install-notes">
-          <li>기본 카드와 패널은 <code>--border</code>로 감싸고, 그 안의 구분은 더 약한 <code>--border-subtle</code>로 나눕니다.</li>
+          <li>기본 카드와 패널은 <code>--ids-border</code>로 감싸고, 그 안의 구분은 더 약한 <code>--ids-border-subtle</code>로 나눕니다.</li>
           <li>입력 경계는 바깥 배경과 3:1 이상 대비되도록 영역 경계보다 선명하게 표시합니다.</li>
-          <li>오류는 <code>--border-danger</code>, 키보드 포커스는 <code>--focus</code> 링으로 표시하며 오류 입력은 포커스 중에도 위험색을 유지합니다.</li>
-          <li><code>--control-radius</code>로 카드와 버튼·입력·선택 컨트롤의 모서리를 함께 바꿉니다. 기본값은 {formatDefault("--control-radius")}입니다.</li>
-          <li>차트의 막대는 이 값을 따르지 않습니다. 길이를 읽기 쉽도록 <a href="#/components/charts?section=charts-style-title"><code>--chart-bar-radius</code></a>로 따로 바꾸며 기본값은 0입니다.</li>
+          <li>오류는 <code>--ids-border-danger</code>, 키보드 포커스는 <code>--ids-focus</code> 링으로 표시하며 오류 입력은 포커스 중에도 위험색을 유지합니다.</li>
+          <li><code>--ids-control-radius</code>로 카드와 버튼·입력·선택 컨트롤의 모서리를 함께 바꿉니다. 기본값은 {formatDefault("--ids-control-radius")}입니다.</li>
+          <li>차트의 막대는 이 값을 따르지 않습니다. 길이를 읽기 쉽도록 <a href="#/components/charts?section=charts-style-title"><code>--ids-chart-bar-radius</code></a>로 따로 바꾸며 기본값은 0입니다.</li>
         </ul>
       </Section>
       <Section
@@ -101,10 +105,10 @@ export function BorderRadiusDemos() {
         title="어떤 차이가 보이는가"
         description="같은 화면 안에서도 경계의 역할에 따라 선의 진하기와 색이 다릅니다."
       >
-        <Grid container columns={{ xs: 1, sm: 2 }} gap="var(--space-06)" alignItems="start">
+        <Grid container columns={{ xs: 1, sm: 2 }} gap="var(--ids-space-06)" alignItems="start">
           <div className="site-example">
             <h3 className="site-example-title">영역 경계와 안쪽 구분</h3>
-            <p className="site-caption">카드는 --border, 카드 안의 구분선은 --border-subtle입니다.</p>
+            <p className="site-caption">카드는 --ids-border, 카드 안의 구분선은 --ids-border-subtle입니다.</p>
             <Card>
               <CardTitle>프로젝트 요약</CardTitle>
               <CardDescription>이번 주에 바뀐 항목입니다.</CardDescription>
@@ -125,16 +129,16 @@ export function BorderRadiusDemos() {
           <div className="site-example">
             <h3 className="site-example-title">포커스</h3>
             <p className="site-caption">
-              키보드로 이동하면 경계 대신 2px --focus 링이 보입니다. 위 입력으로 Tab을 눌러 확인해보세요.
+              키보드로 이동하면 경계 대신 2px --ids-focus 링이 보입니다. 위 입력으로 Tab을 눌러 확인해보세요.
             </p>
             <div className="foundation-focus-sample" aria-hidden="true">
-              포커스 링 · --focus
+              포커스 링 · --ids-focus
             </div>
           </div>
           <div className="site-example">
             <h3 className="site-example-title">모서리</h3>
             <p className="site-caption">
-              --control-radius만 바꾼 미리보기입니다. 버튼과 입력이 같은 모서리를 사용합니다.
+              --ids-control-radius만 바꾼 미리보기입니다. 버튼과 입력이 같은 모서리를 사용합니다.
             </p>
             <div className="foundation-radius-samples">
               {radii.map((radius) => (
@@ -142,7 +146,7 @@ export function BorderRadiusDemos() {
                   key={radius}
                   className="foundation-radius-sample"
                   data-radius={radius}
-                  style={{ "--control-radius": radius } as React.CSSProperties}
+                  style={{ "--ids-control-radius": radius } as React.CSSProperties}
                 >
                   <code>{radius === "0" ? "0 · 기본" : radius}</code>
                   <Button size="sm">확인</Button>
@@ -182,9 +186,9 @@ export function BorderRadiusDemos() {
                   <TableCell>{role.use}</TableCell>
                 </TableRow>
               ))}
-              <TableRow data-border-token="--field-border">
+              <TableRow data-border-token="--ids-field-border">
                 <TableCell>
-                  <TokenName name="--field-border" />
+                  <TokenName name="--ids-field-border" />
                 </TableCell>
                 <TableCell>
                   {stepLabel(fieldBorderSteps.light.base)} {formatDefault(fieldBorderSteps.light.base, "light")}
@@ -193,14 +197,14 @@ export function BorderRadiusDemos() {
                   {stepLabel(fieldBorderSteps.dark.base)} {formatDefault(fieldBorderSteps.dark.base, "dark")}
                 </TableCell>
                 <TableCell data-cell="current">{current.field}</TableCell>
-                <TableCell>입력 경계. 지정하지 않으면 바깥 배경에 맞춘 패키지 기본값을 사용합니다. secondary 외곽선 버튼도 같은 기본값을 쓰며 --button-border로 따로 바꿉니다.</TableCell>
+                <TableCell>입력 경계. 지정하지 않으면 바깥 배경에 맞춘 패키지 기본값을 사용합니다. secondary 외곽선 버튼도 같은 기본값을 쓰며 --ids-button-border로 따로 바꿉니다.</TableCell>
               </TableRow>
-              <TableRow data-border-token="--control-radius">
+              <TableRow data-border-token="--ids-control-radius">
                 <TableCell>
-                  <TokenName name="--control-radius" />
+                  <TokenName name="--ids-control-radius" />
                 </TableCell>
-                <TableCell>{formatDefault("--control-radius", "light")}</TableCell>
-                <TableCell>{formatDefault("--control-radius", "dark")}</TableCell>
+                <TableCell>{formatDefault("--ids-control-radius", "light")}</TableCell>
+                <TableCell>{formatDefault("--ids-control-radius", "dark")}</TableCell>
                 <TableCell data-cell="current">{current.radius}px</TableCell>
                 <TableCell>카드·버튼·입력·선택 컨트롤과 팝업, 차트 툴팁의 모서리. 차트의 막대는 제외합니다.</TableCell>
               </TableRow>

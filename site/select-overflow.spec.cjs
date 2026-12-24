@@ -39,7 +39,7 @@ test('Select options use distinct selected, active, hovered and pressed backgrou
     const styles = getComputedStyle(probe);
     const tokens = ['selected', 'selected-hover', 'hover', 'pressed'];
     const resolved = Object.fromEntries(tokens.map(token => {
-      probe.style.backgroundColor = `var(--surface-${token})`;
+      probe.style.backgroundColor = `var(--ids-surface-${token})`;
       return [token, styles.backgroundColor];
     }));
     probe.remove();
@@ -49,10 +49,10 @@ test('Select options use distinct selected, active, hovered and pressed backgrou
   const selected = list.getByRole('option',{name:'디자인',exact:true});
   const next = list.getByRole('option',{name:'개발',exact:true});
   const disabled = list.getByRole('option',{name:'운영',exact:true});
-  await expect(selected).toHaveAttribute('data-active','');
+  await expect(selected).toHaveAttribute('data-active','true');
   await expect(selected).toHaveCSS('background-color', colors['selected-hover']);
   await trigger.press('ArrowDown');
-  await expect(next).toHaveAttribute('data-active','');
+  await expect(next).toHaveAttribute('data-active','true');
   await expect(next).toHaveCSS('background-color', colors.pressed);
   await expect(selected).toHaveCSS('background-color', colors.selected);
 
@@ -61,7 +61,7 @@ test('Select options use distinct selected, active, hovered and pressed backgrou
     await expect(next).toHaveCSS('background-color', colors.hover);
     await disabled.hover();
     await expect(disabled).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
-    await expect(next).toHaveAttribute('data-active','');
+    await expect(next).toHaveAttribute('data-active','true');
     // #50: a hovered selected option keeps the selected hover tone instead of the neutral hover.
     await selected.hover();
     await expect(selected).toHaveCSS('background-color', colors['selected-hover']);
@@ -74,7 +74,7 @@ test('Select options use distinct selected, active, hovered and pressed backgrou
   const multiList = page.getByRole('listbox',{name:'검색 없는 복수 선택',exact:true});
   const multiSelected = multiList.getByRole('option',{name:'디자인',exact:true});
   await expect(multiSelected).toHaveAttribute('aria-selected','true');
-  await expect(multiSelected).toHaveAttribute('data-active','');
+  await expect(multiSelected).toHaveAttribute('data-active','true');
   await expect(multiSelected).toHaveCSS('background-color', colors['selected-hover']);
   if (!isMobile) {
     await multiSelected.hover();

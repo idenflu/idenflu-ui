@@ -72,9 +72,9 @@ for (const dir of ['ltr', 'rtl']) {
   });
 }
 
-test('--field-label-width sets one label column and narrow screens put labels on top', async ({ page }) => {
+test('--ids-field-label-width sets one label column and narrow screens put labels on top', async ({ page }) => {
   await mountPackage(page, source, { css });
-  await page.locator('form').evaluate(node => node.style.setProperty('--field-label-width', '200px'));
+  await page.locator('form').evaluate(node => node.style.setProperty('--ids-field-label-width', '200px'));
   let result = await measure(page);
   for (const name of names) {
     const { label, control } = result[`${name}:messages`];

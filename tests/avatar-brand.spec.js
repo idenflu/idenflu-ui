@@ -41,7 +41,7 @@ test('primary Avatar follows the brand steps and keeps 4.5:1', { tag: ['@theme']
   const initial = await read(page);
   expect(initial.primary.background).toBe(await page.evaluate(step => {
     const probe = document.body.appendChild(document.createElement('i'));
-    probe.style.color = `var(--color-blue-${step})`;
+    probe.style.color = `var(--ids-color-blue-${step})`;
     const { color } = getComputedStyle(probe);
     probe.remove();
     return color;
@@ -49,7 +49,7 @@ test('primary Avatar follows the brand steps and keeps 4.5:1', { tag: ['@theme']
   expect(contrast(initial.primary)).toBeGreaterThanOrEqual(4.5);
   await expect(page.locator('[data-case=image] img')).toHaveJSProperty('offsetWidth', 38);
 
-  await page.addStyleTag({ content: `:root { ${Object.entries(brand).map(([step, color]) => `--color-brand-${step}: ${color};`).join(' ')} }` });
+  await page.addStyleTag({ content: `:root { ${Object.entries(brand).map(([step, color]) => `--ids-color-brand-${step}: ${color};`).join(' ')} }` });
   const changed = await read(page);
   expect(changed.primary).toEqual({ background: rgb(brand[dark ? 900 : 100]), color: rgb(brand[dark ? 300 : 500]) });
   expect(contrast(changed.primary)).toBeGreaterThanOrEqual(4.5);

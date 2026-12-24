@@ -26,7 +26,7 @@ async function computedColors(page, stylesheets, tokens) {
     const values = Object.fromEntries(tokens.map(token => {
       const raw = getComputedStyle(root).getPropertyValue(token).trim();
       probe.style.color = raw;
-      // color-mix() roles such as the dark --surface compute to color(srgb …) channels from 0 to 1.
+      // color-mix() roles such as the dark --ids-surface compute to color(srgb …) channels from 0 to 1.
       const color = getComputedStyle(probe).color;
       const srgb = color.match(/^color\(srgb ([\d.e+-]+) ([\d.e+-]+) ([\d.e+-]+)/);
       const [r, g, b] = srgb ? srgb.slice(1, 4).map(value => Math.round(Number(value) * 255)) : color.match(/\d+/g).map(Number);

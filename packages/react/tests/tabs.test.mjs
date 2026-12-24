@@ -278,7 +278,7 @@ function withAllTabsWidth(){
 }
 function measure(node,{width=324,content}){
   const list=node.querySelector('[role=tablist]');let size=content;
-  Object.defineProperties(list,{clientWidth:{configurable:true,get:()=>width-(parseFloat(list.style.marginInlineEnd)||0)},scrollWidth:{configurable:true,get:()=>Math.max(size,list.clientWidth)}});
+  Object.defineProperties(list,{clientWidth:{configurable:true,get:()=>width-(parseFloat(list.style.marginInlineStart)||0)-(parseFloat(list.style.marginInlineEnd)||0)},scrollWidth:{configurable:true,get:()=>Math.max(size,list.clientWidth)}});
   return async value=>{size=value;await act(async()=>window.dispatchEvent(new Event('resize')));};
 }
 const labels=['전체 프로젝트','진행 중 프로젝트','검토 요청','완료된 프로젝트','멤버 관리','워크스페이스 설정','알림 설정','프로젝트 검색','사용자 관리','역할 및 권한','설비 모니터링','시스템 환경 설정','작업 이력 조회','활동 기록'];
@@ -290,7 +290,66 @@ async function overflowing(props={}){
 }
 const allTabsButton=node=>node.querySelector('.idsTabs-allTabs button[aria-label="전체 탭"]');
 const listItems=node=>[...node.querySelectorAll('.idsTabs-allList button')];
-const press=async element=>{assert.ok(element);element.focus();await act(async()=>element.click());};
+const press=async element=>{assert.ok(element);await act(async()=>{element.focus();element.click();});};
+
+test('Tabs adds the app classes to all panels, tab buttons and available close buttons', async () => {
+  const f = await fixture({ classNames: { list: 'list', tab: 'tab', panel: 'panel', closeButton: 'close' } });
+  try {
+    assert.equal(f.node.querySelectorAll('.list[role=tablist]').length, 1);
+    assert.equal(f.node.querySelectorAll('.list .tab[role=tab]').length, 4);
+    assert.equal(f.node.querySelectorAll('.panel[role=tabpanel][hidden]').length, 3);
+    assert.equal(f.node.querySelector('.panel:not([hidden])').id, selected(f.node).getAttribute('aria-controls'));
+    assert.equal(f.node.querySelectorAll('button.close').length, 3);
+    assert.equal(f.node.querySelector('.close:disabled').getAttribute('aria-label'), 'disabled 탭 닫기');
+    assert.equal(f.node.querySelector('.close[data-selected]').getAttribute('aria-label'), 'last 탭 닫기');
+  } finally { await f.dispose(); }
+});
+
+test('overflow buttons can be hidden independently, releasing space and returning focus', async () => {
+  const f = await overflowing({ classNames: { scrollButton: 'step' } });
+  const list = f.node.querySelector('[role=tablist]');
+  const all = () => f.node.querySelector('button[aria-label="전체 탭"]');
+  const steps = () => f.node.querySelectorAll('button.step');
+  const margins = () => [list.style.marginInlineStart, list.style.marginInlineEnd];
+  Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+    configurable: true, get() {
+      if (this.parentElement === list.parentElement) {
+        if (this.querySelector('button.step')) return 28;
+        if (this.querySelector('button[aria-label="전체 탭"]')) return 36;
+      }
+      return offsetWidth.get.call(this);
+    },
+  });
+  try {
+    await f.resize(1355);
+    assert.deepEqual(margins(), ['28px', '64px']);
+    assert.equal(steps().length, 2);
+    await press(all());
+    await f.render({ showAllTabsButton: false });
+    assert.equal(all(), null);
+    assert.equal(document.activeElement, selected(f.node));
+    assert.equal(steps().length, 2);
+    assert.deepEqual(margins(), ['28px', '28px']);
+    await act(async () => steps()[1].focus());
+    await f.render({ showScrollButtons: false });
+    assert.equal(document.activeElement, selected(f.node));
+    assert.equal(steps().length, 0);
+    assert.ok(all());
+    assert.deepEqual(margins(), ['', '36px']);
+    await f.render({ showScrollButtons: false, showAllTabsButton: false });
+    assert.equal(all(), null);
+    assert.equal(steps().length, 0);
+    assert.deepEqual(margins(), ['', '']);
+    await key(selected(f.node), 'ArrowRight');
+    assert.equal(document.activeElement, selected(f.node));
+    assert.equal(selected(f.node).textContent, labels[1]);
+    await f.render({});
+    assert.deepEqual(margins(), ['28px', '64px']);
+  } finally {
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', offsetWidth);
+    await f.dispose();
+  }
+});
 
 test('issue #97: the all-tabs button appears only while horizontal tabs overflow and never flickers at the boundary',async()=>{
   const restore=withAllTabsWidth();const f=await overflowing();
@@ -436,7 +495,7 @@ test('issue #224: scroll buttons sit outside the tablist and the Tab order, and 
     const down=new MouseEvent('mousedown',{bubbles:true,cancelable:true});
     buttons[0].dispatchEvent(down);
     assert.equal(down.defaultPrevented,true,'a press leaves focus where it was');
-    buttons[1].focus();
+    await act(async () => buttons[1].focus());
     await f.resize(200);
     assert.equal(f.node.querySelector('.idsTabs-scroll'),null);
     assert.equal(document.activeElement,selected(f.node),'focus on a button that goes away returns to the selected tab');
@@ -467,7 +526,12 @@ async function requests({controlled=true}={}){
   }
   await act(async()=>root.render(h(React.StrictMode,null,h(Owner))));
   // Records every tab whose aria-selected changes and every panel that is shown or hidden.
-  const note=records=>{for(const {target} of records)touched.push(target.getAttribute('role')==='tab'?target.textContent:target.querySelector('input').getAttribute('aria-label').split(' ')[0]);};
+  const note = records => {
+    for (const { target } of records) {
+      if (target.matches('[role=tab]')) touched.push(target.textContent);
+      if (target.matches('[role=tabpanel]')) touched.push(target.querySelector('input').getAttribute('aria-label').split(' ')[0]);
+    }
+  };
   const watch=new dom.window.MutationObserver(note);watch.observe(node,{subtree:true,attributeFilter:['aria-selected','hidden']});
   const tab=label=>[...node.querySelectorAll('[role=tab]')].find(item=>item.textContent===label);
   return {node,outside,log,api,tab,

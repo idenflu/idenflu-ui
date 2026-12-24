@@ -90,7 +90,7 @@ const integer = (value: number) =>
 
 function length(value: GridGap) {
   if (typeof value === "number") return `${value}px`;
-  return /^space-(?:0[1-9]|1\d|20)$/.test(value) ? `var(--${value})` : value;
+  return /^space-(?:0[1-9]|1\d|20)$/.test(value) ? `var(--ids-${value})` : value;
 }
 
 const GridContext = React.createContext<{ at: GridBreakpoint; columns: number } | null>(null);

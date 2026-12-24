@@ -17,15 +17,15 @@
  * crosses the dots. The whole 24px handle takes the pointer, not only the marks.
  */
 .idsSplitter-handle {
-  --_splitter-line: var(--border);
-  --_splitter-dot: var(--_field-border);
-  --_splitter-grip-bg: transparent;
+  --_ids-splitter-line: var(--ids-border);
+  --_ids-splitter-dot: var(--_ids-field-border);
+  --_ids-splitter-grip-bg: transparent;
 
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
   justify-items: center;
-  width: var(--space-06);
-  min-height: var(--space-09);
+  width: var(--ids-space-06);
+  min-height: var(--ids-space-09);
   touch-action: none;
   user-select: none;
   cursor: col-resize;
@@ -34,47 +34,47 @@
   &::after {
     content: "";
     width: 1px;
-    background: var(--_splitter-line);
+    background: var(--_ids-splitter-line);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      --_splitter-dot: var(--primary);
-      --_splitter-grip-bg: var(--primary-lightest);
+    &:where(:hover) {
+      --_ids-splitter-dot: var(--ids-primary);
+      --_ids-splitter-grip-bg: var(--ids-primary-lightest);
     }
   }
 
   /* Touch browsers drop :active once the finger moves, so the drag sets an attribute. */
-  &[data-dragging] {
-    --_splitter-line: var(--primary);
-    --_splitter-dot: var(--primary);
-    --_splitter-grip-bg: var(--primary-lighter);
+  &:where([data-dragging="true"]) {
+    --_ids-splitter-line: var(--ids-primary);
+    --_ids-splitter-dot: var(--ids-primary);
+    --_ids-splitter-grip-bg: var(--ids-primary-lighter);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--focus);
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
     outline-offset: -2px;
   }
 
   /* Forced colors would drop the fills that draw the line and the dots. */
   @media (forced-colors: active) {
-    --_splitter-line: CanvasText;
-    --_splitter-dot: CanvasText;
-    --_splitter-grip-bg: Canvas;
+    --_ids-splitter-line: CanvasText;
+    --_ids-splitter-dot: CanvasText;
+    --_ids-splitter-grip-bg: Canvas;
 
     forced-color-adjust: none;
 
     @media (hover: hover) and (pointer: fine) {
-      &:hover {
-        --_splitter-dot: Highlight;
-        --_splitter-grip-bg: Canvas;
+      &:where(:hover) {
+        --_ids-splitter-dot: Highlight;
+        --_ids-splitter-grip-bg: Canvas;
       }
     }
 
-    &[data-dragging] {
-      --_splitter-line: Highlight;
-      --_splitter-dot: HighlightText;
-      --_splitter-grip-bg: Highlight;
+    &:where([data-dragging="true"]) {
+      --_ids-splitter-line: Highlight;
+      --_ids-splitter-dot: HighlightText;
+      --_ids-splitter-grip-bg: Highlight;
     }
 
     &:focus-visible {
@@ -88,8 +88,8 @@
   place-items: center;
   width: 12px;
   height: 32px;
-  border-radius: var(--control-radius);
-  background: var(--_splitter-grip-bg);
+  border-radius: var(--ids-control-radius);
+  background: var(--_ids-splitter-grip-bg);
   pointer-events: none;
 
   /* 4 × 7px 칸에 지름 2px인 점을 하나씩 그려 2열 4행으로 배치한다. */
@@ -99,7 +99,7 @@
     height: 28px;
     background: radial-gradient(
         circle,
-        var(--_splitter-dot) 0.8px,
+        var(--_ids-splitter-dot) 0.8px,
         transparent 1.2px
       )
       0 0 / 4px 7px;

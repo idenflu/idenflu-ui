@@ -262,17 +262,17 @@ const formatDate = (date: string) => date.replace(/-/g, ".");
 
 const dateStyle: React.CSSProperties = { whiteSpace: "nowrap" };
 const numericStyle: React.CSSProperties = { ...dateStyle, textAlign: "end" };
-const mutedStyle: React.CSSProperties = { color: "var(--text-secondary)" };
+const mutedStyle: React.CSSProperties = { color: "var(--ids-text-secondary)" };
 const primaryTextStyle: React.CSSProperties = {
   display: "block",
-  fontWeight: "var(--font-weight-medium)",
+  fontWeight: "var(--ids-font-weight-medium)",
 };
 const secondaryTextStyle: React.CSSProperties = {
   ...mutedStyle,
   display: "block",
-  marginTop: "var(--space-01)",
-  fontSize: "var(--font-size-caption)",
-  lineHeight: "var(--line-height-caption)",
+  marginTop: "var(--ids-space-01)",
+  fontSize: "var(--ids-font-size-caption)",
+  lineHeight: "var(--ids-line-height-caption)",
 };
 
 /** The docs page adds each section's copy code below its demo. */
@@ -291,7 +291,7 @@ function FillHeightTableDemo({ children }: DemoChildren) {
           display: "flex",
           flexDirection: "column",
           height: "min(300px, 60vh)",
-          gap: "var(--space-03)",
+          gap: "var(--ids-space-03)",
         }}
       >
         <div className="site-table-toolbar">
@@ -899,7 +899,7 @@ const [rowCount, setRowCount] = useState(2);
 const rows = projects.slice(0, rowCount);
 
 <Box display="flex" flexDirection="column"
-     height="min(300px, 60vh)" gap="var(--space-03)">
+     height="min(300px, 60vh)" gap="var(--ids-space-03)">
   <Button size="sm" variant="outline"
           disabled={rowCount >= projects.length}
           onClick={() => setRowCount((count) => count + 1)}>
@@ -948,7 +948,7 @@ const membersUsage = `import {
     {members.map((member) => (
       <TableRow key={member.email}>
         <TableCell>
-          <Box display="flex" alignItems="center" gap="var(--space-03)" minWidth={0}>
+          <Box display="flex" alignItems="center" gap="var(--ids-space-03)" minWidth={0}>
             <Avatar size="sm" shape="circle" aria-hidden="true"
                     color={member.status === '활성' ? 'primary' : 'neutral'}>
               {member.name.slice(0, 1)}
@@ -1099,6 +1099,11 @@ export function TablePage() {
           숫자를 열끼리 대조하거나 셀 단위로 정산하면 showColumnDividers를
           지정하고, 카드 밖에 단독으로 두는 표의 양옆을 닫으려면
           showSideBorders를 지정합니다.
+        </li>
+        <li>
+          열은 가장 긴 낱말보다 좁아지지 않으며, 열이 다 들어가지 않으면 표 안에서 가로로
+          스크롤합니다. 긴 주소나 파일 이름을 여러 줄로 표시하려면 그 셀에
+          <code>overflow-wrap: anywhere</code>를 지정합니다.
         </li>
         <li>
           머리글 셀에는 scope를 지정하고, 스크롤 영역에는 scrollLabel로

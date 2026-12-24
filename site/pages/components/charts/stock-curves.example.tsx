@@ -21,7 +21,7 @@ export function StockCurves() {
     <Grid container columns={{ xs: 1, md: 3 }} gap="space-04">
       {curves.map(({ curve, use }) => (
         <Card key={curve} data-chart-curve={curve}>
-          <Box display="grid" gap="var(--space-03)" minWidth={0}>
+          <Box display="grid" gap="var(--ids-space-03)" minWidth={0}>
             <Caption>{curve} · {use}</Caption>
             <LineChart
               label={`일별 재고 · ${curve}`}

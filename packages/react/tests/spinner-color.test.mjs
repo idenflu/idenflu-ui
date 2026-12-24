@@ -51,7 +51,7 @@ test('Spinner keeps the stroke inside the viewBox and applies track only to circ
     try {
       const root = wrapper.container.firstElementChild;
       assert.equal(root.matches('[track],[thickness],[delay],[data-delayed],[speed]'), false);
-      assert.equal(root.style.getPropertyValue('--spinner-duration'), '');
+      assert.equal(root.style.getPropertyValue('--ids-spinner-duration'), '');
       assert.equal(root.querySelectorAll('.idsSpinner-track').length, tracks);
       assert.equal(root.querySelectorAll('.idsSpinner-arc').length, arcs);
       const svg = root.querySelector('svg');
@@ -77,7 +77,7 @@ test('Spinner keeps size, speed, label and passthrough props for every variant',
     for (const variant of variants) {
       const spinner = wrapper.container.querySelector(`[data-variant="${variant}"]`);
       assert.equal(spinner.className, `idsSpinner-root idsSpinner-lg idsSpinner-inverse idsSpinner-${variant} custom`);
-      assert.equal(spinner.style.getPropertyValue('--spinner-duration'), '900ms');
+      assert.equal(spinner.style.getPropertyValue('--ids-spinner-duration'), '900ms');
       assert.equal(spinner.getAttribute('aria-label'), `${variant} 처리 중`);
       assert.equal(spinner.getAttribute('aria-hidden'), 'true');
       assert.equal(spinner.querySelectorAll('.idsSpinner-mark').length, variant === 'dots' || variant === 'bars' ? 3 : 0);

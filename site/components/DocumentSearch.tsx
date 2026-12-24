@@ -6,12 +6,13 @@ import {
   Dialog,
   DialogContent,
   DialogTitle,
-  Icon,
   IconButton,
   type CommandPaletteItem,
 } from "@idenflu/idf-ui-react";
+import { SearchIcon, XIcon } from "@idenflu/idf-ui-react/icons";
 import {
   cssVariableQuery,
+  documentExampleTarget,
   documentSearchTarget,
   minimumSectionQuery,
   normalizeDocumentSearch,
@@ -25,7 +26,7 @@ import tokenNames from "../dist/token-names.json";
 import { tokenKey, tokenSectionId } from "../design-tokens/model";
 import { webReactImplementation } from "../design-tokens/implementations";
 
-export type SearchDocument = SearchableDocument & { preview?: boolean };
+export type SearchDocument = SearchableDocument & { previewLabel?: string };
 type SearchResult = CommandPaletteItem & { route: string; section?: string };
 
 // Section results are generated from the page sources at build time. The index is a
@@ -50,7 +51,7 @@ const designTokensByName = new Map(tokenNames.map((name) => [name, {
   name, id: tokenSectionId(webReactImplementation.id, tokenKey(name)),
 }]));
 
-/** Rows in the order Enter considers them: an exact token, documents, then sections. */
+/** Rows in the order Enter considers them: an exact token or example name, documents, then sections. */
 function searchResults(
   documents: readonly SearchDocument[],
   sections: SectionIndex,
@@ -63,19 +64,26 @@ function searchResults(
   const ordered = target ? [target, ...shown.filter((item) => item !== target)] : shown;
   const token = tokenSearchTarget(designTokensByName, query);
   const titles = new Map(documents.map((item) => [item.route, item.title]));
+  // An example that used to be a document opens at its section, also before the index loads.
+  const named = documentExampleTarget(documents, query);
+  const example = named && {
+    id: `${named.document.route}?${named.example.section}`, route: named.document.route, section: named.example.section,
+    label: named.example.title, group: "섹션", description: named.document.title,
+  };
   return [
     ...(token ? [{
       id: `${tokenRoute}?${token.id}`, route: tokenRoute, section: token.id,
       label: token.name, group: "토큰", description: "Design Tokens 상세",
     }] : []),
+    ...(example ? [example] : []),
     ...ordered.map((item) => ({
       id: item.route, route: item.route, label: item.title,
       // Without a query the list doubles as a compact menu under the same headings.
       group: searching ? "문서" : item.group,
-      description: item.preview ? "개발 중" : searching ? item.group : undefined,
+      description: item.previewLabel ?? (searching ? item.group : undefined),
     })),
     ...searchSections(sections, query)
-      .filter(({ item }) => titles.has(item.route))
+      .filter(({ item }) => titles.has(item.route) && `${item.route}?${item.section}` !== example?.id)
       .slice(0, sectionResultLimit)
       .map(({ item, field, match }) => ({
         id: `${item.route}?${item.section}`, route: item.route, section: item.section,
@@ -115,6 +123,7 @@ function SearchPalette({ documents, input, onSelect }: {
     normalizeDocumentSearch(query.trim()).length >= minimumSectionQuery;
   return (
     <CommandPalette
+      classNames={{ option: "docs-search-option", description: "docs-search-description" }}
       ref={input}
       label="문서 검색"
       placeholder="문서, 속성, 예제나 CSS 변수 이름"
@@ -127,7 +136,7 @@ function SearchPalette({ documents, input, onSelect }: {
         pending
           ? "섹션을 찾는 중입니다."
           : cssVariableQuery(query)
-          ? "검색 결과가 없습니다. 토큰은 --primary-pressed처럼 전체 CSS 변수 이름으로 찾을 수 있습니다."
+          ? "검색 결과가 없습니다. 토큰은 --ids-primary-pressed처럼 전체 CSS 변수 이름으로 찾을 수 있습니다."
           : "검색 결과가 없습니다. 문서 이름이나 다른 키워드로 검색해보세요."
       }
     />
@@ -175,7 +184,7 @@ export function DocumentSearch({ documents, onSelect }: {
         aria-keyshortcuts="/ Control+K Meta+K"
         onClick={() => setOpen(true)}
       >
-        <Icon name="search" />
+        <SearchIcon />
         <span className="docs-search-open-text">문서 검색</span>
         <kbd className="docs-search-open-text" aria-hidden="true">/</kbd>
       </Button>
@@ -191,7 +200,7 @@ export function DocumentSearch({ documents, onSelect }: {
           <header>
             <DialogTitle>문서 검색</DialogTitle>
             <IconButton type="button" label="문서 검색 닫기" onClick={() => setOpen(false)}>
-              <Icon name="x" />
+              <XIcon />
             </IconButton>
           </header>
           <DialogContent>

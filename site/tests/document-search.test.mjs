@@ -6,12 +6,17 @@ const ts=requirePackage('typescript');
 
 const source = await readFile(new URL('../document-search.ts', import.meta.url), 'utf8');
 const {outputText} = ts.transpileModule(source, {compilerOptions:{target:ts.ScriptTarget.ES2020, module:ts.ModuleKind.ESNext}});
-const {searchDocuments, documentSearchTarget, documentGroupSearchTerms} = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
+const {searchDocuments, documentExampleTarget, documentSearchTarget, documentGroupSearchTerms} = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
 // The same documents the shell lists: navigation follows routes.json without layout sample pages.
 const routes = JSON.parse(await readFile(new URL('../routes.json', import.meta.url), 'utf8'));
 const menu = routes.filter(item => !/^patterns\/(layout|page)\//.test(item.route));
 const found = query => searchDocuments(menu, query).map(item => item.route);
-const formPatterns = menu.filter(item => item.route.startsWith('patterns/form/') || item.route === 'patterns/save-form').map(item => item.route);
+
+test('a namespaced token also finds documents about that role', () => {
+  assert.ok(found('--ids-border').includes('foundations/border-radius'));
+  assert.deepEqual(found('--ids-border'), found('border'));
+});
+const formPatterns = ['patterns/form/basic', 'patterns/form/project', 'patterns/save-form', 'patterns/files'];
 
 test('design principles and philosophy searches lead to Overview', () => {
   for (const query of ['디자인 철학', '디자인 원칙', '명료함', 'design principles']) {
@@ -20,7 +25,7 @@ test('design principles and philosophy searches lead to Overview', () => {
 });
 
 test('the Charts preview takes precedence over passing mentions of charts', () => {
-  for (const word of ['차트', 'chart', 'Charts', '개발 중', 'ProportionBar']) {
+  for (const word of ['차트', 'chart', 'Charts', '실험', '개발 중', 'ProportionBar', 'PieChart', '도넛']) {
     const results = searchDocuments(menu, word);
     assert.equal(documentSearchTarget(results, word)?.route, 'components/charts', word);
   }
@@ -56,7 +61,6 @@ test('search terms find the new controls and input options', () => {
 });
 
 test('Korean group names find whole groups, including every form pattern', () => {
-  assert.equal(formPatterns.length, 9);
   assert.deepEqual(found('폼'), formPatterns);
   assert.deepEqual(found('패턴'), menu.filter(item => item.group.startsWith('Patterns')).map(item => item.route));
   assert.deepEqual(found('컴포넌트'), menu.filter(item => item.group.startsWith('Components / ')).map(item => item.route));
@@ -90,9 +94,30 @@ test('previous titles and each name of a joined title open the document with Ent
     ['Slider & slide', 'components/slider'], ['Table & pagination', 'components/table'], ['Pagination', 'components/table'],
     ['Typography components', 'components/typography'], ['Heading', 'components/typography'],
     ['Patterns Overview', 'patterns/overview'], ['Layout', 'patterns/layout'],
-    ['Page header', 'patterns/page-header'], ['Profile', 'patterns/form/profile'],
+    ['Page header', 'patterns/page-header'], ['Profile', 'patterns/form/basic'],
+    // Titles of the form documents joined into four.
+    ['기본 정보', 'patterns/form/basic'], ['내 정보', 'patterns/form/basic'], ['선택과 환경 설정', 'patterns/form/basic'], ['읽기 전용과 비활성', 'patterns/form/basic'],
+    ['프로젝트 등록', 'patterns/form/project'], ['비밀번호 변경', 'patterns/form/project'], ['일정 예약', 'patterns/form/project'],
+    ['상세 문의', 'patterns/files'],
   ]) assert.equal(target(query), route, query);
   assert.ok(found('서버 페이지').includes('components/data-grid'));
+});
+
+test('the former title of a joined document opens its example without the section index', () => {
+  const target = query => {
+    const found = documentExampleTarget(menu, query);
+    return found && `${found.document.route}?section=${found.example.section}`;
+  };
+  for (const [query, address] of [
+    ['내 정보', 'patterns/form/basic?section=form-profile'], ['Profile', 'patterns/form/basic?section=form-profile'], [' profile ', 'patterns/form/basic?section=form-profile'],
+    ['선택과 환경 설정', 'patterns/form/basic?section=form-preferences'], ['읽기 전용과 비활성', 'patterns/form/basic?section=form-states'],
+    ['비밀번호 변경', 'patterns/form/project?section=form-password'], ['일정 예약', 'patterns/form/project?section=form-booking'],
+    ['상세 문의', 'patterns/files?section=form-inquiry'],
+  ]) assert.equal(target(query), address, query);
+  // Only a whole name counts; other queries keep the document and section results alone.
+  for (const query of ['', ' ', '비밀번호', '예약', '폼', 'Select', 'Time picker', '기본 정보', '프로젝트 등록']) assert.equal(target(query), undefined, query);
+  // An example name never takes the exact title of a document.
+  for (const {title} of menu) assert.equal(target(title), undefined, title);
 });
 
 test('results are unique menu documents, so the count equals the listed links', () => {

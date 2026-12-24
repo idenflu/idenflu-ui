@@ -5,7 +5,7 @@ import { RequiredMark } from "../../shared/RequiredMark";
 import { type Size, type Alignment } from "../../shared/types";
 import { type FieldClassNames, type LabelPositionProps } from "../../shared/field-types";
 import { hasFieldError } from "../../shared/field-error";
-import { Icon } from "../icon/Icon";
+import { SearchIcon, VisibilityIcon, VisibilityOffIcon, XIcon } from "../../icons";
 import { useInputClear } from "./useInputClear";
 import { useLocale } from "../locale/LocaleProvider";
 
@@ -76,7 +76,7 @@ export interface TextFieldProps
    * @defaultValue false
    * @example
    * ```tsx
-   * <TextField label="검색" type="search" prefix={<Icon name="search" />}
+   * <TextField label="검색" type="search" prefix={<SearchIcon />}
    *   prefixDecorative />
    * ```
    */
@@ -106,7 +106,7 @@ export interface TextFieldProps
   variant?: "default" | "fill";
   /**
    * 라벨, 입력, 문구를 감싼 바깥 요소(.idsField-root)에 클래스를 추가합니다.
-   * 너비나 필드 토큰(--field-*)은 이 클래스에 지정하고, 입력 요소에는
+   * 너비나 필드 토큰(--ids-field-*)은 이 클래스에 지정하고, 입력 요소에는
    * classNames.input을 사용합니다.
    * @defaultValue undefined
    */
@@ -284,7 +284,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={inputClear.clear}
               >
-                <Icon name="x" />
+                <XIcon />
               </button>
             ) : (
               action
@@ -303,9 +303,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => setPasswordVisible((visible) => !visible)}
               >
-                <Icon
-                  name={passwordVisible ? "visibility-off" : "visibility"}
-                />
+                {passwordVisible ? <VisibilityOffIcon /> : <VisibilityIcon />}
               </button>
             )}
           </div>

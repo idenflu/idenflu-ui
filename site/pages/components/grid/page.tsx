@@ -1,6 +1,7 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from 'react';
-import { Alert, Box, Chip, Button, Card, CardTitle, CardDescription, CodeBlock, Grid, Icon, Progress, Select, TextArea, TextField } from '@idenflu/idf-ui-react';
+import { Alert, Box, Chip, Button, Card, CardTitle, CardDescription, CodeBlock, Grid, Progress, Select, TextArea, TextField } from '@idenflu/idf-ui-react';
+import { FolderIcon } from '@idenflu/idf-ui-react/icons';
 import { PreviewWidth } from '../../../components/PreviewWidth';
 import { Section } from '../../../components/Section';
 import { APIReference } from './api-reference';
@@ -15,7 +16,7 @@ function ResponsiveCards() {
   return <Section id="grid-responsive" title="반응형 카드 배치" description="Grid의 콘텐츠 너비가 26rem 이상이면 2열, 60rem 이상이면 3열이 됩니다. 좁아지면 카드가 문서 순서대로 한 열에 놓입니다.">
     <Grid container id="grid-responsive-cards" columns={{xs:1, sm:2, lg:3}} gap={16}>
       {projects.map(project => <Card key={project.name} className="site-stack">
-        <div className="site-row"><Icon name="folder" /><Chip color={project.progress === 100 ? 'success' : 'info'}>{project.status}</Chip></div>
+        <div className="site-row"><FolderIcon /><Chip color={project.progress === 100 ? 'success' : 'info'}>{project.status}</Chip></div>
         <div><CardTitle style={{margin:0}}>{project.name}</CardTitle><CardDescription className="site-caption">{project.team}</CardDescription></div>
         <div className="site-stack"><Progress value={project.progress} max={100} aria-label={`${project.name} 진행률`} /><span className="site-caption">진행률 {project.progress}%</span></div>
       </Card>)}
@@ -35,7 +36,7 @@ const containerWidths = [
 const containerCells = ['프로젝트명', '담당 팀', '상태', '담당자'];
 
 function ContainerCell({children}: {children: React.ReactNode}) {
-  return <Box padding="var(--space-03)" border="1px solid var(--border-subtle)" borderRadius="var(--control-radius)" backgroundColor="var(--surface)">{children}</Box>;
+  return <Box padding="var(--ids-space-03)" border="1px solid var(--ids-border-subtle)" borderRadius="var(--ids-control-radius)" backgroundColor="var(--ids-surface)">{children}</Box>;
 }
 
 function ContainerColumnsGrid() {
@@ -93,15 +94,15 @@ function SpacingGrid() {
   const [alignment, setAlignment] = React.useState<'start' | 'center' | 'end' | 'stretch'>('stretch');
   return <Section id="grid-spacing" title="간격과 정렬" description="간격은 숫자(px), CSS 길이 또는 space-01부터 space-20까지의 토큰 이름으로 지정합니다. 서로 다른 높이의 항목을 시작·가운데·끝에 맞추거나 같은 높이로 늘릴 수 있습니다.">
     <Grid container columns={{xs:1, sm:2}} gap={16} alignItems="end" style={{maxWidth:520}}>
-      <Select label="Grid 간격" value={String(gap)} onValueChange={value => setGap(/^\d+$/.test(value) ? Number(value) : value)} options={[...[8,16,24,32].map(value => ({value:String(value),label:`${value}px`})), {value:'space-03',label:'space-03 · 여백 배율 반영'}, {value:'var(--space-06)',label:'var(--space-06) · 여백 배율 반영'}]} />
+      <Select label="Grid 간격" value={String(gap)} onValueChange={value => setGap(/^\d+$/.test(value) ? Number(value) : value)} options={[...[8,16,24,32].map(value => ({value:String(value),label:`${value}px`})), {value:'space-03',label:'space-03 · 여백 배율 반영'}, {value:'var(--ids-space-06)',label:'var(--ids-space-06) · 여백 배율 반영'}]} />
       <Select label="Grid 세로 정렬" value={alignment} onValueChange={value => setAlignment(value as typeof alignment)} options={[{value:'stretch',label:'늘이기 · stretch'},{value:'start',label:'시작 · start'},{value:'center',label:'가운데 · center'},{value:'end',label:'끝 · end'}]} />
     </Grid>
-    <Grid container id="grid-spacing-preview" columns={{xs:1, md:3}} gap={gap} alignItems={alignment} style={{minHeight:240, padding:'var(--space-04)', background:'var(--surface)', border:'1px solid var(--border-subtle)', borderRadius:'var(--control-radius)'}}>
-      <div className="site-example" style={{background:'var(--canvas)'}}><h3 className="site-example-title">간단한 정보</h3><p>프로젝트 12개</p></div>
-      <div className="site-example" style={{background:'var(--canvas)'}}><h3 className="site-example-title">요약과 상태</h3><p>이번 주에 4개 프로젝트를 진행하고 있습니다.</p><div><Chip color="info">진행 중</Chip></div></div>
-      <div className="site-example" style={{background:'var(--canvas)'}}><h3 className="site-example-title">다음 일정</h3><p>팀 리뷰</p><p className="site-caption">목요일 오후 2시<br />완료한 작업과 다음 계획을 공유합니다.</p><div><Chip color="warning">검토 필요</Chip></div></div>
+    <Grid container id="grid-spacing-preview" columns={{xs:1, md:3}} gap={gap} alignItems={alignment} style={{minHeight:240, padding:'var(--ids-space-04)', background:'var(--ids-surface)', border:'1px solid var(--ids-border-subtle)', borderRadius:'var(--ids-control-radius)'}}>
+      <div className="site-example" style={{background:'var(--ids-canvas)'}}><h3 className="site-example-title">간단한 정보</h3><p>프로젝트 12개</p></div>
+      <div className="site-example" style={{background:'var(--ids-canvas)'}}><h3 className="site-example-title">요약과 상태</h3><p>이번 주에 4개 프로젝트를 진행하고 있습니다.</p><div><Chip color="info">진행 중</Chip></div></div>
+      <div className="site-example" style={{background:'var(--ids-canvas)'}}><h3 className="site-example-title">다음 일정</h3><p>팀 리뷰</p><p className="site-caption">목요일 오후 2시<br />완료한 작업과 다음 계획을 공유합니다.</p><div><Chip color="warning">검토 필요</Chip></div></div>
     </Grid>
-    <p className="site-caption"><code>gap</code>은 두 축에 적용합니다. <code>rowGap</code>·<code>columnGap</code>으로 각 축의 간격을 따로 지정할 수 있습니다. 숫자 간격은 고정 픽셀이고, <code>{'gap="var(--space-06)"'}</code>이나 <code>{'gap="space-06"'}</code>처럼 토큰을 지정하면 화면 조정의 여백 배율도 따릅니다.</p>
+    <p className="site-caption"><code>gap</code>은 두 축에 적용합니다. <code>rowGap</code>·<code>columnGap</code>으로 각 축의 간격을 따로 지정할 수 있습니다. 숫자 간격은 고정 픽셀이고, <code>{'gap="var(--ids-space-06)"'}</code>이나 <code>{'gap="space-06"'}</code>처럼 토큰을 지정하면 화면 조정의 여백 배율도 따릅니다.</p>
     <CodeBlock code={spacingCode} language="tsx" copy aria-label="Grid 간격과 정렬 코드" />
   </Section>;
 }
@@ -112,12 +113,12 @@ function DashboardGrid() {
       <Grid size={{xs:1, sm:2}} rowSpan={{xs:1, lg:2}}><Card className="site-stack" style={{height:'100%'}}>
         <div><CardTitle style={{margin:0}}>프로젝트 현황</CardTitle><CardDescription className="site-caption">이번 주 작업 진행 상황</CardDescription></div>
         <Grid container columns={{xs:1, sm:2}} gap={16}>
-          <div className="site-example"><span className="site-caption">전체 작업</span><strong style={{fontSize:'var(--font-size-heading)'}}>48</strong></div>
-          <div className="site-example"><span className="site-caption">완료한 작업</span><strong style={{fontSize:'var(--font-size-heading)'}}>32</strong></div>
+          <div className="site-example"><span className="site-caption">전체 작업</span><strong style={{fontSize:'var(--ids-font-size-heading)'}}>48</strong></div>
+          <div className="site-example"><span className="site-caption">완료한 작업</span><strong style={{fontSize:'var(--ids-font-size-heading)'}}>32</strong></div>
         </Grid>
         {projects.map(project => <div key={project.name} className="site-stack"><div className="site-row" style={{justifyContent:'space-between'}}><span>{project.name}</span><span className="site-caption">{project.progress}%</span></div><Progress value={project.progress} max={100} aria-label={`대시보드 ${project.name} 진행률`} /></div>)}
       </Card></Grid>
-      <Card className="site-stack"><CardTitle style={{margin:0}}>팀원</CardTitle><strong style={{fontSize:'var(--font-size-heading)'}}>8명</strong><CardDescription className="site-caption">디자인·개발·기획이 함께 참여합니다.</CardDescription></Card>
+      <Card className="site-stack"><CardTitle style={{margin:0}}>팀원</CardTitle><strong style={{fontSize:'var(--ids-font-size-heading)'}}>8명</strong><CardDescription className="site-caption">디자인·개발·기획이 함께 참여합니다.</CardDescription></Card>
       <Card className="site-stack"><CardTitle style={{margin:0}}>다음 리뷰</CardTitle><CardDescription>11월 12일 · 오후 2시</CardDescription><div><Chip color="info">예정됨</Chip></div></Card>
     </Grid>
     <CodeBlock code={dashboardCode} language="tsx" copy aria-label="중첩 그리드와 행 병합 코드" />
@@ -161,7 +162,7 @@ export function ProjectGridExample() {
         <Alert>전체 너비 항목은 size="full"을 사용합니다.</Alert>
       </Grid>
       <Grid size="full">
-        <div style={{ display:'flex', flexWrap:'wrap', gap:'var(--space-02)' }}>
+        <div style={{ display:'flex', flexWrap:'wrap', gap:'var(--ids-space-02)' }}>
           <Button type="submit">프로젝트 만들기</Button>
           <Button type="reset" variant="outline">입력 초기화</Button>
         </div>

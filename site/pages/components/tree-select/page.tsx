@@ -133,7 +133,7 @@ function FormDemo() {
         }}
         onReset={() => setSubmitted(null)}
       >
-        <Box display="grid" gap="var(--space-04)" maxWidth="360px">
+        <Box display="grid" gap="var(--ids-space-04)" maxWidth="360px">
           <TreeSelect
             label="결재 부서"
             name="approver"
@@ -143,7 +143,7 @@ function FormDemo() {
             defaultExpanded={["hq"]}
             helperText="결재를 받을 부서를 선택하세요."
           />
-          <Box display="flex" flexWrap="wrap" gap="var(--space-02)">
+          <Box display="flex" flexWrap="wrap" gap="var(--ids-space-02)">
             <Button type="submit">제출</Button>
             <Button type="reset" variant="outline">
               초기화
@@ -335,7 +335,7 @@ export function ApproverForm() {
       }}
       onReset={() => setSubmitted(null)}
     >
-      <Box display="grid" gap="var(--space-04)" maxWidth="360px">
+      <Box display="grid" gap="var(--ids-space-04)" maxWidth="360px">
         <TreeSelect
           label="결재 부서"
           name="approver"
@@ -345,7 +345,7 @@ export function ApproverForm() {
           defaultExpanded={['hq']}
           helperText="결재를 받을 부서를 선택하세요."
         />
-        <Box display="flex" flexWrap="wrap" gap="var(--space-02)">
+        <Box display="flex" flexWrap="wrap" gap="var(--ids-space-02)">
           <Button type="submit">제출</Button>
           <Button type="reset" variant="outline">초기화</Button>
         </Box>

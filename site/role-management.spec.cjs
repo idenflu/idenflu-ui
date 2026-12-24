@@ -2,7 +2,7 @@ const {test,expect}=require('@playwright/test');
 const {themes,transparent,contrast,surface,computed,background,openInTheme,rest}=require('./tests/computed-colors.cjs');
 
 const sample='/index.html?layout=sidebar';
-const panel=page=>page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
+const panel=page=>page.locator('.layout-workspace-panel:not([hidden])');
 const detail=page=>panel(page).getByRole('region',{name:'역할 상세',exact:true});
 const list=page=>panel(page).getByRole('group',{name:'역할 목록',exact:true});
 
@@ -74,7 +74,7 @@ test('organization role management opens one workspace tab and selects its maste
     await expect(detail(page).getByRole('tab',{name:/^알림/})).toBeVisible();
   }
   await navigateToRoles(page,isMobile);
-  await expect(page.locator('.layout-workspace-tabs > .idsTabs-list').getByRole('tab',{name:'역할 관리',exact:true})).toHaveCount(1);
+  await expect(page.locator('.layout-workspace-list').getByRole('tab',{name:'역할 관리',exact:true})).toHaveCount(1);
   if(!isMobile){
     const master=await list(page).boundingBox(),selected=await detail(page).boundingBox();
     expect(master).not.toBeNull();expect(selected).not.toBeNull();
@@ -370,7 +370,7 @@ test('permission rows align controls and show group selection and pending change
 
 test('selected roles and unsaved permission or notification rows keep distinct computed surfaces in both themes',async({page,isMobile})=>{
   test.skip(isMobile);
-  const current=page.locator('.layout-tree-navigation:visible .idsTree-item[aria-current="true"]');
+  const current=page.locator('.layout-tree-navigation:visible .layout-tree-item[aria-current="true"]');
   const role=name=>list(page).getByRole('button',{name,exact:true});
   const footer=()=>detail(page).locator('.layout-role-footer');
   // A pending row shows the unsaved surface, its rule and a readable mark; saving or cancelling clears all three.
@@ -392,7 +392,7 @@ test('selected roles and unsaved permission or notification rows keep distinct c
     await openInTheme(page,colorScheme,`${sample}#/roles`);
     await expect(panel(page).getByRole('heading',{level:1,name:'역할 관리',exact:true})).toBeVisible();
     await expect(current).toContainText('역할 관리');
-    const selected=await surface(panel(page),'--surface-selected'),canvas=await surface(panel(page),'--canvas');
+    const selected=await surface(panel(page),'--ids-surface-selected'),canvas=await surface(panel(page),'--ids-canvas');
     expect(selected,colorScheme).not.toBe(transparent);
     await selectRole(page,'편집자');
     await selectRole(page,'관리자');

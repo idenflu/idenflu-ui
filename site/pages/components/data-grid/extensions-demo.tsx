@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { Button, CodeBlock, DataGrid, Icon, IconButton, type DataGridColumn } from '@idenflu/idf-ui-react';
+import { Button, CodeBlock, DataGrid, IconButton, type DataGridColumn } from '@idenflu/idf-ui-react';
+import { RotateIcon, PlusIcon, CheckIcon } from '@idenflu/idf-ui-react/icons';
 import { Section } from '../../../components/Section';
 import {ProjectStatusChip} from '../../../status-definitions';
 
@@ -54,11 +55,11 @@ export function ToolbarExtensionGrid({loading=false}:{loading?:boolean}) {
       exportable exportFileName="extension-projects.csv" pagination={false} maxHeight={320}
       toolbarActions={<>
         <IconButton label="확장 예제 데이터 초기화" variant="outline" disabled={loading}
-          onClick={reset}><Icon name="rotate" /></IconButton>
-        <Button ref={addButton} variant="soft" disabled={loading} onClick={add}><Icon name="plus" />프로젝트 추가</Button>
+          onClick={reset}><RotateIcon /></IconButton>
+        <Button ref={addButton} variant="soft" disabled={loading} onClick={add}><PlusIcon />프로젝트 추가</Button>
       </>}
       selectionActions={<Button variant="outline" disabled={loading} onClick={completeSelected}>
-        <Icon name="check" />선택 완료 처리
+        <CheckIcon />선택 완료 처리
       </Button>} />
     <p role="status" className="component-helper">{message}</p>
   </>;
@@ -84,7 +85,8 @@ export function DataGridExtensionsDemo() {
 }
 
 const extensionExample = `import * as React from 'react';
-import { Chip, Button, DataGrid, Icon, IconButton, type DataGridColumn } from '@idenflu/idf-ui-react';
+import { Chip, Button, DataGrid, IconButton, type DataGridColumn } from '@idenflu/idf-ui-react';
+import { CircleDashedIcon, CircleDotIcon, CheckCircleIcon, RotateIcon, PlusIcon, CheckIcon } from '@idenflu/idf-ui-react/icons';
 import '@idenflu/idf-ui-react/styles.css';
 
 type Project = {id:string; name:string; owner:string; status:'진행 중'|'검토 중'|'준비 중'|'완료'};
@@ -94,16 +96,16 @@ const initialRows:Project[] = [
   {id:'extension-3',name:'접근성 점검',owner:'박지훈',status:'준비 중'},
 ];
 const statusAppearance = {
-  '준비 중':{variant:'neutral',icon:'circle-dashed'},
-  '진행 중':{variant:'info',icon:'circle-dot'},
-  '검토 중':{variant:'info',icon:'circle-dot'},
-  '완료':{variant:'success',icon:'check-circle'},
+  '준비 중':{variant:'neutral',icon:<CircleDashedIcon />},
+  '진행 중':{variant:'info',icon:<CircleDotIcon />},
+  '검토 중':{variant:'info',icon:<CircleDotIcon />},
+  '완료':{variant:'success',icon:<CheckCircleIcon />},
 } as const;
 const columns:DataGridColumn<Project>[] = [
   {id:'name',header:'프로젝트',accessor:row=>row.name,flex:1,minWidth:200,maxWidth:1200},
   {id:'owner',header:'담당자',accessor:row=>row.owner,width:120},
   {id:'status',header:'상태',accessor:row=>row.status,width:120,
-    cell:row=><Chip color={statusAppearance[row.status].variant}><Icon name={statusAppearance[row.status].icon} />{row.status}</Chip>},
+    cell:row=><Chip color={statusAppearance[row.status].variant}>{statusAppearance[row.status].icon}{row.status}</Chip>},
 ];
 
 // loading은 실제 앱의 조회·저장 상태를 연결합니다.
@@ -144,11 +146,11 @@ export function ToolbarExtensionGrid({loading=false}:{loading?:boolean}) {
       exportable exportFileName="extension-projects.csv" pagination={false} maxHeight={320}
       toolbarActions={<>
         <IconButton label="확장 예제 데이터 초기화" variant="outline" disabled={loading}
-          onClick={reset}><Icon name="rotate" /></IconButton>
-        <Button ref={addButton} variant="soft" disabled={loading} onClick={add}><Icon name="plus" />프로젝트 추가</Button>
+          onClick={reset}><RotateIcon /></IconButton>
+        <Button ref={addButton} variant="soft" disabled={loading} onClick={add}><PlusIcon />프로젝트 추가</Button>
       </>}
       selectionActions={<Button variant="outline" disabled={loading} onClick={completeSelected}>
-        <Icon name="check" />선택 완료 처리
+        <CheckIcon />선택 완료 처리
       </Button>} />
     <p role="status" className="component-helper">{message}</p>
   </>;

@@ -119,6 +119,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "emptyOptionLabel": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "error": {
         "type": "React.ReactNode",
         "optional": true
@@ -141,6 +145,10 @@
       },
       "labelPosition": {
         "type": "\"left\" | \"top\" | undefined",
+        "optional": true
+      },
+      "listNote": {
+        "type": "React.ReactNode",
         "optional": true
       },
       "name": {
@@ -213,6 +221,10 @@
       }
     },
     "SearchSelect": {
+      "allowCustomValue": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "aria-describedby": {
         "type": "string | undefined",
         "optional": true
@@ -245,6 +257,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "emptyOptionLabel": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "error": {
         "type": "React.ReactNode",
         "optional": true
@@ -267,6 +283,10 @@
       },
       "labelPosition": {
         "type": "\"left\" | \"top\" | undefined",
+        "optional": true
+      },
+      "listNote": {
+        "type": "React.ReactNode",
         "optional": true
       },
       "name": {
@@ -359,6 +379,10 @@
       }
     },
     "MultiSelect": {
+      "allowCustomValue": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "aria-describedby": {
         "type": "string | undefined",
         "optional": true
@@ -413,6 +437,10 @@
       },
       "labelPosition": {
         "type": "\"left\" | \"top\" | undefined",
+        "optional": true
+      },
+      "listNote": {
+        "type": "React.ReactNode",
         "optional": true
       },
       "maxVisibleLabels": {
@@ -679,6 +707,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "classNames": {
+        "type": "CommandPaletteClassNames | undefined",
+        "optional": true
+      },
       "defaultQuery": {
         "type": "string | undefined",
         "optional": true
@@ -829,6 +861,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "classNames": {
+        "type": "FilterBarClassNames | undefined",
+        "optional": true
+      },
       "clearFiltersLabel": {
         "type": "string | undefined",
         "optional": true
@@ -973,6 +1009,10 @@
         "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
+      "onValidityChange": {
+        "type": "((valid: boolean, message: string) => void) | undefined",
+        "optional": true
+      },
       "onValueChange": {
         "type": "((value: null | string) => void) | undefined",
         "optional": true
@@ -1040,7 +1080,7 @@
         "optional": true
       },
       "classNames": {
-        "type": "FieldClassNames | undefined",
+        "type": "PickerClassNames | undefined",
         "optional": true
       },
       "defaultValue": {
@@ -1103,6 +1143,10 @@
         "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
+      "onValidityChange": {
+        "type": "((valid: boolean, message: string) => void) | undefined",
+        "optional": true
+      },
       "onValueChange": {
         "type": "((value: DateValue) => void) | undefined",
         "optional": true
@@ -1150,7 +1194,7 @@
         "optional": true
       },
       "classNames": {
-        "type": "FieldClassNames | undefined",
+        "type": "PickerClassNames | undefined",
         "optional": true
       },
       "defaultValue": {
@@ -1215,6 +1259,10 @@
       },
       "onFocus": {
         "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onValidityChange": {
+        "type": "((valid: boolean, message: string) => void) | undefined",
         "optional": true
       },
       "onValueChange": {
@@ -1290,7 +1338,7 @@
         "optional": true
       },
       "classNames": {
-        "type": "FieldClassNames | undefined",
+        "type": "PickerClassNames | undefined",
         "optional": true
       },
       "defaultValue": {
@@ -1347,6 +1395,10 @@
       },
       "onFocus": {
         "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onValidityChange": {
+        "type": "((valid: boolean, message: string) => void) | undefined",
         "optional": true
       },
       "onValueChange": {
@@ -1404,7 +1456,7 @@
         "optional": true
       },
       "classNames": {
-        "type": "FieldClassNames | undefined",
+        "type": "PickerClassNames | undefined",
         "optional": true
       },
       "defaultValue": {
@@ -1463,6 +1515,10 @@
         "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
+      "onValidityChange": {
+        "type": "((valid: boolean, message: string) => void) | undefined",
+        "optional": true
+      },
       "onValueChange": {
         "type": "((value: DateTimeValue) => void) | undefined",
         "optional": true
@@ -1518,7 +1574,7 @@
         "optional": true
       },
       "classNames": {
-        "type": "FieldClassNames | undefined",
+        "type": "PickerClassNames | undefined",
         "optional": true
       },
       "defaultValue": {
@@ -1585,6 +1641,10 @@
         "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
+      "onValidityChange": {
+        "type": "((valid: boolean, message: string) => void) | undefined",
+        "optional": true
+      },
       "onValueChange": {
         "type": "((value: DateTimeRangeValue) => void) | undefined",
         "optional": true
@@ -1635,8 +1695,16 @@
       }
     },
     "DataGrid<T>": {
+      "cardBreakpoint": {
+        "type": "number | undefined",
+        "optional": true
+      },
       "className": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "DataGridClassNames | undefined",
         "optional": true
       },
       "columns": {
@@ -1701,6 +1769,10 @@
       },
       "exportable": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "exportColumns": {
+        "type": "\"all\" | \"visible\" | undefined",
         "optional": true
       },
       "exportFileName": {
@@ -1887,6 +1959,10 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "slots": {
+        "type": "DataGridSlots | undefined",
+        "optional": true
+      },
       "sort": {
         "type": "DataGridSort | null | undefined",
         "optional": true
@@ -1919,6 +1995,10 @@
       },
       "align": {
         "type": "\"center\" | \"end\" | \"start\" | undefined",
+        "optional": true
+      },
+      "card": {
+        "type": "\"action\" | \"aside\" | \"field\" | \"hidden\" | \"title\" | undefined",
         "optional": true
       },
       "cell": {
@@ -1985,6 +2065,14 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "sortAccessor": {
+        "type": "((row: T) => null | number | string | undefined) | undefined",
+        "optional": true
+      },
+      "truncate": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "validate": {
         "type": "((value: string, row: T) => string | undefined) | undefined",
         "optional": true
@@ -2002,6 +2090,94 @@
       "overscan": {
         "type": "number | undefined",
         "optional": true
+      }
+    },
+    "DataGridSlots": {
+      "emptyState": {
+        "type": "null | React.ComponentType<DataGridEmptyStateProps> | undefined",
+        "optional": true
+      },
+      "pagination": {
+        "type": "null | React.ComponentType<DataGridPaginationProps> | undefined",
+        "optional": true
+      },
+      "toolbar": {
+        "type": "null | React.ComponentType<DataGridToolbarProps> | undefined",
+        "optional": true
+      }
+    },
+    "DataGridToolbarProps": {
+      "canExport": {
+        "type": "boolean",
+        "optional": false
+      },
+      "canExportSelected": {
+        "type": "boolean",
+        "optional": false
+      },
+      "hasError": {
+        "type": "boolean",
+        "optional": false
+      },
+      "heading": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "loading": {
+        "type": "boolean",
+        "optional": false
+      },
+      "order": {
+        "type": "readonly DataGridToolbarItem[]",
+        "optional": false
+      },
+      "selectedCount": {
+        "type": "number",
+        "optional": false
+      },
+      "tools": {
+        "type": "Readonly<Record<DataGridToolbarItem, React.ReactNode>>",
+        "optional": false
+      }
+    },
+    "DataGridEmptyStateProps": {
+      "message": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "onReset": {
+        "type": "React.MouseEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "reason": {
+        "type": "\"empty\" | \"noResults\"",
+        "optional": false
+      }
+    },
+    "DataGridPaginationProps": {
+      "canNext": {
+        "type": "boolean",
+        "optional": false
+      },
+      "canPrevious": {
+        "type": "boolean",
+        "optional": false
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "onPageChange": {
+        "type": "(page: number) => void",
+        "optional": false
+      },
+      "page": {
+        "type": "number",
+        "optional": false
+      },
+      "pageCount": {
+        "type": "number",
+        "optional": false
       }
     },
     "DataGridFooterContext<T>": {
@@ -2279,6 +2455,48 @@
       },
       "variant": {
         "type": "ButtonVariant | undefined",
+        "optional": true
+      }
+    },
+    "Link": {
+      "aria-label": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "children": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "color": {
+        "type": "\"accent\" | \"inherit\" | undefined",
+        "optional": true
+      },
+      "href": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "onClick": {
+        "type": "React.MouseEventHandler<HTMLAnchorElement> | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLAnchorElement> | undefined",
+        "optional": true
+      },
+      "render": {
+        "type": "React.ReactElement<unknown, React.JSXElementConstructor<any> | string> | undefined",
+        "optional": true
+      },
+      "showExternalIcon": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "target": {
+        "type": "React.HTMLAttributeAnchorTarget | undefined",
+        "optional": true
+      },
+      "underline": {
+        "type": "\"always\" | \"hover\" | undefined",
         "optional": true
       }
     },
@@ -2648,7 +2866,7 @@
         "optional": true
       },
       "color": {
-        "type": "\"neutral\" | \"primary\" | undefined",
+        "type": "\"neutral\" | \"primary\" | \"series-1\" | \"series-2\" | \"series-3\" | \"series-4\" | undefined",
         "optional": true
       },
       "curve": {
@@ -2748,13 +2966,133 @@
         "optional": false
       }
     },
+    "PieChart": {
+      "bordered": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "center": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "classNames": {
+        "type": "ChartClassNames | undefined",
+        "optional": true
+      },
+      "colors": {
+        "type": "ChartColors | undefined",
+        "optional": true
+      },
+      "defaultValue": {
+        "type": "null | string | undefined",
+        "optional": true
+      },
+      "formatShare": {
+        "type": "((share: number) => string) | undefined",
+        "optional": true
+      },
+      "formatSliceLabel": {
+        "type": "((item: PieChartItem, share: number) => string) | undefined",
+        "optional": true
+      },
+      "formatValue": {
+        "type": "((value: number) => string) | undefined",
+        "optional": true
+      },
+      "items": {
+        "type": "readonly ProportionBarItem[]",
+        "optional": false
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "legend": {
+        "type": "\"bottom\" | \"none\" | \"right\" | \"top\" | undefined",
+        "optional": true
+      },
+      "legendAlign": {
+        "type": "ChartLegendAlign | undefined",
+        "optional": true
+      },
+      "legendValues": {
+        "type": "\"both\" | \"none\" | \"share\" | \"value\" | undefined",
+        "optional": true
+      },
+      "markers": {
+        "type": "\"auto\" | \"none\" | undefined",
+        "optional": true
+      },
+      "onValueChange": {
+        "type": "((value: null | string) => void) | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "sliceGap": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "thickness": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "tooltip": {
+        "type": "\"item\" | \"none\" | undefined",
+        "optional": true
+      },
+      "value": {
+        "type": "null | string | undefined",
+        "optional": true
+      },
+      "valueLabelPlacement": {
+        "type": "\"inside\" | \"outside\" | undefined",
+        "optional": true
+      },
+      "valueLabels": {
+        "type": "\"auto\" | \"none\" | \"share\" | \"value\" | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"donut\" | \"pie\" | undefined",
+        "optional": true
+      }
+    },
+    "PieChartItem": {
+      "color": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "id": {
+        "type": "string",
+        "optional": false
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "marker": {
+        "type": "ChartMarkerShape | undefined",
+        "optional": true
+      },
+      "value": {
+        "type": "number",
+        "optional": false
+      }
+    },
     "ChartMarker": {
       "color": {
         "type": "string | undefined",
         "optional": true
       },
       "marker": {
-        "type": "ChartMarkerShape",
+        "type": "\"dash\" | ChartMarkerShape",
         "optional": false
       },
       "ref": {
@@ -2975,6 +3313,10 @@
         "type": "React.ReactNode",
         "optional": false
       },
+      "classNames": {
+        "type": "DropdownMenuClassNames | undefined",
+        "optional": true
+      },
       "defaultOpen": {
         "type": "boolean | undefined",
         "optional": true
@@ -3020,6 +3362,10 @@
       "children": {
         "type": "React.ReactNode",
         "optional": false
+      },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
       },
       "color": {
         "type": "\"danger\" | \"default\" | undefined",
@@ -3223,6 +3569,10 @@
         "type": "React.ReactNode",
         "optional": false
       },
+      "classNames": {
+        "type": "PopoverClassNames | undefined",
+        "optional": true
+      },
       "defaultOpen": {
         "type": "boolean | undefined",
         "optional": true
@@ -3329,6 +3679,10 @@
     "Segmented": {
       "className": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "SegmentedClassNames | undefined",
         "optional": true
       },
       "defaultValue": {
@@ -4275,6 +4629,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "classNames": {
+        "type": "TabsClassNames | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "string | undefined",
         "optional": true
@@ -4313,6 +4671,14 @@
       },
       "ref": {
         "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
+      "showAllTabsButton": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "showScrollButtons": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "size": {
@@ -4369,7 +4735,7 @@
         "type": "string | undefined",
         "optional": true,
         "source": "package",
-        "description": "라벨, 입력, 문구를 감싼 바깥 요소(.idsField-root)에 클래스를 추가합니다. 너비나 필드 토큰(--field-*)은 이 클래스에 지정하고, 입력 요소에는 classNames.input을 사용합니다.",
+        "description": "라벨, 입력, 문구를 감싼 바깥 요소(.idsField-root)에 클래스를 추가합니다. 너비나 필드 토큰(--ids-field-*)은 이 클래스에 지정하고, 입력 요소에는 classNames.input을 사용합니다.",
         "defaultValue": "undefined"
       },
       "classNames": {
@@ -4427,7 +4793,7 @@
         "type": "\"left\" | \"top\" | undefined",
         "optional": true,
         "source": "package",
-        "description": "라벨을 입력 위(top) 또는 왼쪽(left)에 둡니다. 화면 너비가 600px 이하이거나 hideLabel을 지정하면 위쪽 배치를 사용합니다. 왼쪽 라벨의 너비는 --field-label-width로 맞춥니다.",
+        "description": "라벨을 입력 위(top) 또는 왼쪽(left)에 둡니다. 화면 너비가 600px 이하이거나 hideLabel을 지정하면 위쪽 배치를 사용합니다. 왼쪽 라벨의 너비는 --ids-field-label-width로 맞춥니다.",
         "defaultValue": "'top'"
       },
       "name": {
@@ -4454,7 +4820,7 @@
         "description": "prefix가 아이콘처럼 장식일 때 보조 기술에서 숨기고 입력의 설명에서 제외합니다.",
         "defaultValue": "false",
         "examples": [
-          "```tsx\n<TextField label=\"검색\" type=\"search\" prefix={<Icon name=\"search\" />}\n  prefixDecorative />\n```"
+          "```tsx\n<TextField label=\"검색\" type=\"search\" prefix={<SearchIcon />}\n  prefixDecorative />\n```"
         ]
       },
       "readOnly": {
@@ -4528,11 +4894,18 @@
         "description": "입력값의 가로 정렬입니다. start, center, end 중에서 지정합니다.",
         "defaultValue": "'start'"
       },
+      "autoHeight": {
+        "type": "boolean | undefined",
+        "optional": true,
+        "source": "package",
+        "description": "입력한 내용에 맞춰 높이를 늘리고 줄입니다. rows를 지정하면 그 줄 수보다 낮아지지 않고, 크기 조절 손잡이는 표시하지 않습니다. CSS field-sizing을 지원하지 않는 브라우저에서는 rows 높이로 표시하고 손잡이로 조절합니다.",
+        "defaultValue": "false"
+      },
       "className": {
         "type": "string | undefined",
         "optional": true,
         "source": "package",
-        "description": "라벨, 입력, 문구를 감싼 바깥 요소(.idsField-root)에 클래스를 추가합니다. 너비나 필드 토큰(--field-*)은 이 클래스에 지정하고, 입력 요소에는 classNames.input을 사용합니다.",
+        "description": "라벨, 입력, 문구를 감싼 바깥 요소(.idsField-root)에 클래스를 추가합니다. 너비나 필드 토큰(--ids-field-*)은 이 클래스에 지정하고, 입력 요소에는 classNames.input을 사용합니다.",
         "defaultValue": "undefined"
       },
       "classNames": {
@@ -4583,13 +4956,20 @@
         "type": "\"left\" | \"top\" | undefined",
         "optional": true,
         "source": "package",
-        "description": "라벨을 입력 위(top) 또는 왼쪽(left)에 둡니다. 화면 너비가 600px 이하이거나 hideLabel을 지정하면 위쪽 배치를 사용합니다. 왼쪽 라벨의 너비는 --field-label-width로 맞춥니다.",
+        "description": "라벨을 입력 위(top) 또는 왼쪽(left)에 둡니다. 화면 너비가 600px 이하이거나 hideLabel을 지정하면 위쪽 배치를 사용합니다. 왼쪽 라벨의 너비는 --ids-field-label-width로 맞춥니다.",
         "defaultValue": "'top'"
       },
       "maxLength": {
         "type": "number | undefined",
         "optional": true,
         "source": "inherited"
+      },
+      "maxRows": {
+        "type": "number | undefined",
+        "optional": true,
+        "source": "package",
+        "description": "autoHeight로 늘어날 최대 줄 수입니다. 넘는 내용은 입력 안에서 스크롤합니다. 생략하면 내용만큼 늘어납니다.",
+        "defaultValue": "undefined"
       },
       "name": {
         "type": "string | undefined",
@@ -4836,9 +5216,73 @@
         "optional": true
       }
     },
+    "DescriptionList": {
+      "aria-label": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "aria-labelledby": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "children": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "columns": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "emptyValue": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "labelPosition": {
+        "type": "\"left\" | \"top\" | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDListElement> | undefined",
+        "optional": true
+      }
+    },
+    "DescriptionListItem": {
+      "children": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "{ label?: string; value?: string; } | undefined",
+        "optional": true
+      },
+      "emptyValue": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "fullWidth": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      }
+    },
     "Tree": {
       "className": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "TreeClassNames | undefined",
         "optional": true
       },
       "defaultExpanded": {

@@ -27,8 +27,8 @@ async function key(element,value,options={}){assert.ok(element);await act(async(
 async function edit(element,value){await act(async()=>{Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype,'value').set.call(element,value);element.dispatchEvent(new Event('input',{bubbles:true}));});}
 async function blur(element){await act(async()=>element.dispatchEvent(new dom.window.FocusEvent('focusout',{bubbles:true})));}
 async function validity(element){let valid;await act(async()=>{valid=element.checkValidity();});return valid;}
-const input=node=>node.querySelector('.idsTimePicker-root .idsField-input');
-const trigger=node=>node.querySelector('.idsTimePicker-root .idsField-action');
+const input=node=>node.querySelector('.idsField-root .idsField-input');
+const trigger=node=>node.querySelector('.idsField-root .idsField-action');
 const popup=node=>node.querySelector('.idsTimePicker-popup');
 const button=(node,text)=>[...node.querySelectorAll('button')].find(element=>element.textContent.trim()===text);
 const option=(node,column,text)=>[...node.querySelectorAll(`[role="listbox"][aria-label="${column}"] [role="option"]`)].find(element=>element.textContent===text);
@@ -50,15 +50,15 @@ test('TimePicker normalizes typed times, submits canonical minutes and publishes
   }finally{await f.dispose();}
 });
 
-test('invalid times remain editable and never replace the committed form value',async()=>{
+test('invalid times remain editable, are never published and submit the typed text',async()=>{
   const f=fixture(),changes=[];
   try{
     await f.render(h('form',null,h(TimePicker,{label:'시간',name:'time',defaultValue:'09:30',onValueChange:value=>changes.push(value)})));
     const field=input(f.node);
-    for(const raw of ['24:00','14:60','12:3','오전 9시','-1:00']){
+    for(const raw of ['24:00','14:60','12:3','오전 15시','-1:00']){
       await edit(field,raw);await blur(field);
       assert.equal(field.value,raw);assert.equal(field.getAttribute('aria-invalid'),'true');
-      assert.equal(await validity(field),false);assert.equal(submitted(f.node),'09:30');
+      assert.equal(await validity(field),false);assert.equal(submitted(f.node),raw);
     }
     assert.deepEqual(changes,[]);
     await edit(field,'10:15');await key(field,'Enter');
@@ -216,7 +216,7 @@ test('time panels inside a dialog escape vertical clipping while keeping their f
     Object.defineProperty(HTMLElement.prototype,'scrollHeight',{configurable:true,get(){return this.classList.contains('idsTimePicker-popup')?320:0;}});
     Object.defineProperty(HTMLElement.prototype,'offsetWidth',{configurable:true,get(){return this.classList.contains('idsTimePicker-popup')?280:0;}});
     await f.render(h('dialog',{open:true},h('div',{className:'scroll-body',style:{overflowY:'auto'}},h(TimePicker,{label:'시간',defaultValue:'09:30'}))));
-    const scroll=f.node.querySelector('.scroll-body'),picker=f.node.querySelector('.idsTimePicker-root .idsDatePicker-body');
+    const scroll=f.node.querySelector('.scroll-body'),picker=f.node.querySelector('.idsField-root .idsField-pickerBody');
     scroll.getBoundingClientRect=()=>({top:100,bottom:480,left:40,right:300,width:260,height:380,x:40,y:100,toJSON(){}});
     Object.defineProperty(scroll,'clientWidth',{configurable:true,value:260});
     picker.getBoundingClientRect=()=>({top:420,bottom:458,left:200,right:300,width:100,height:38,x:200,y:420,toJSON(){}});
@@ -246,7 +246,7 @@ test('scrolling a time field out of its visible container dismisses its pending 
   const f=fixture(),changes=[];
   try{
     await f.render(h('div',{className:'scroll-body',style:{overflowY:'auto'}},h(TimePicker,{label:'시간',defaultValue:'09:30',onValueChange:value=>changes.push(value)})));
-    const scroll=f.node.querySelector('.scroll-body'),picker=f.node.querySelector('.idsTimePicker-root .idsDatePicker-body');
+    const scroll=f.node.querySelector('.scroll-body'),picker=f.node.querySelector('.idsField-root .idsField-pickerBody');
     scroll.getBoundingClientRect=()=>({top:200,bottom:500,left:40,right:420,width:380,height:300,x:40,y:200,toJSON(){}});
     Object.defineProperty(scroll,'clientWidth',{configurable:true,value:380});
     let top=400;
@@ -274,7 +274,7 @@ test('seconds normalize, validate, submit, and reset with inclusive bounds',asyn
   try{
     await f.render(h('form',null,h(TimePicker,{label:'시간',name:'time',showSeconds:true,secondStep:5,min:'09:00:10',max:'10:00:20',defaultValue:'09:30',onValueChange:value=>changes.push(value)})));
     assert.equal(input(f.node).value,'09:30:00');assert.equal(submitted(f.node),'09:30:00');
-    for(const raw of ['09:00:09','10:00:25','09:15:03','09:15:60']){await edit(input(f.node),raw);await key(input(f.node),'Enter');assert.equal(await validity(input(f.node)),false);assert.equal(submitted(f.node),'09:30:00');}
+    for(const raw of ['09:00:09','10:00:25','09:15:03','09:15:60']){await edit(input(f.node),raw);await key(input(f.node),'Enter');assert.equal(await validity(input(f.node)),false);assert.equal(submitted(f.node),raw);}
     for(const [raw,expected] of [['090010','09:00:10'],['10:00:20','10:00:20'],['0945','09:45:00']]){await edit(input(f.node),raw);await key(input(f.node),'Enter');assert.equal(submitted(f.node),expected);}
     await act(async()=>f.node.querySelector('form').reset());assert.equal(submitted(f.node),'09:30:00');
     assert.deepEqual(changes,['09:00:10','10:00:20','09:45:00']);

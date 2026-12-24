@@ -1,3 +1,5 @@
+import { assertIcon } from './assert-icon.mjs';
+import { Icon } from '../dist/icons/dynamic.js';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
@@ -10,7 +12,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
 const { renderToString } = await import('react-dom/server');
-const { Stepper, Icon } = await import('../dist/index.js');
+const { Stepper } = await import('../dist/index.js');
 const { act, createElement: h } = React;
 after(() => dom.window.close());
 
@@ -107,7 +109,7 @@ test('Stepper renders React node steps and an empty list without items', async (
       currentStep: 1,
     }));
     const labels = f.container.querySelectorAll('.idsStepper-label');
-    assert.equal(labels[0].querySelector('.icon-folder').getAttribute('aria-hidden'), 'true');
+    assert.equal(assertIcon(labels[0].querySelector('svg'), 'folder').getAttribute('aria-hidden'), 'true');
     assert.equal(labels[0].textContent, '자료 준비');
     assert.equal(labels[1].firstElementChild.tagName, 'STRONG');
 

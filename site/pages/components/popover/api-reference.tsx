@@ -1,3 +1,4 @@
+import { ClassNamesTable, StateTable } from "../style-target-tables";
 import { Section } from "../../../components/Section";
 import { ReferenceTable } from "../field-api-table";
 
@@ -20,10 +21,17 @@ export function APIReference() {
           ["defaultOpen", "false", "open을 생략했을 때의 처음 열림 상태입니다."],
           ["onOpenChange", "undefined", "트리거, Escape, 바깥 클릭, 포커스 이탈로 열기·닫기가 요청되면 다음 상태를 전달합니다."],
           ["id", "undefined", "트리거와 내용을 감싼 루트 div의 id입니다. data-* 속성도 같은 요소에 전달합니다."],
+          ["classNames", "undefined", "popup은 내용을 담은 팝업에 클래스를 추가합니다. 너비와 안쪽 여백을 바꿀 때 사용합니다. 닫혀 있는 동안에도 요소는 남고 hidden으로 숨깁니다."],
           ["ref", "undefined", "트리거와 내용을 감싼 루트 div를 가리킵니다."],
           ["placement", "bottom-start", "트리거 아래에서 팝업을 시작점(bottom-start)·가운데(bottom)·끝점(bottom-end)에 맞춥니다. 아래 공간이 부족하면 위로 열고, 위아래 모두 부족하면 더 넓은 쪽에 맞춰 안에서 스크롤합니다."],
         ]}
       />
+      <ClassNamesTable label="Popover classNames" rows={[
+        ["popup", 'role="dialog"인 팝업입니다.', "닫힌 상태를 포함해 1개"],
+      ]} />
+      <StateTable label="Popover 상태 속성" rows={[
+        ["popup", "hidden", "닫혀 있을 때", "열려 있으면 속성이 없습니다."],
+      ]} />
     </Section>
   );
 }

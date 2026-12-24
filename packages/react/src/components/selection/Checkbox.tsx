@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Icon } from "../icon/Icon";
+import { CheckIcon, MinusIcon } from "../../icons";
 import { SelectionField, type SelectionFieldProps } from "./SelectionField";
 
 export interface CheckboxProps extends SelectionFieldProps {
@@ -32,8 +32,8 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
         }}
         indicator={
           <>
-            <Icon name="check" className="idsSelection-checkIcon" />
-            <Icon name="minus" className="idsSelection-minusIcon" />
+            <CheckIcon className="idsSelection-checkIcon" />
+            <MinusIcon className="idsSelection-minusIcon" />
           </>
         }
       />

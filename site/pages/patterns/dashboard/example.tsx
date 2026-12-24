@@ -92,7 +92,7 @@ function change(current: number | null, previous: number | null, unit: "건" | "
 
 // One, two or four metrics per line by the width of the dashboard, not of the window.
 const metricColumns = { xs: 1, sm: 2, md: 4 };
-const metricBreakpoints = { "--grid-breakpoint-sm": "15rem", "--grid-breakpoint-md": "42rem" } as React.CSSProperties;
+const metricBreakpoints = { "--ids-grid-breakpoint-sm": "15rem", "--ids-grid-breakpoint-md": "42rem" } as React.CSSProperties;
 
 /**
  * Metrics in one band. Every item draws a line before itself, and the band clips the line
@@ -100,10 +100,10 @@ const metricBreakpoints = { "--grid-breakpoint-sm": "15rem", "--grid-breakpoint-
  */
 function MetricBand({ children }: { children: React.ReactNode }) {
   return (
-    <Box minWidth={0} overflow="hidden" paddingBlock="var(--space-04)"
-      style={{ borderBlock: "1px solid var(--border)" }}>
+    <Box minWidth={0} overflow="hidden" paddingBlock="var(--ids-space-04)"
+      style={{ borderBlock: "1px solid var(--ids-border)" }}>
       <Grid container role="list" aria-label="핵심 지표" columns={metricColumns} rowGap="space-05" columnGap={0}
-        style={{ ...metricBreakpoints, marginInlineStart: "calc(-1px - var(--space-04))" }}>
+        style={{ ...metricBreakpoints, marginInlineStart: "calc(-1px - var(--ids-space-04))" }}>
         {children}
       </Grid>
     </Box>
@@ -113,15 +113,15 @@ function MetricBand({ children }: { children: React.ReactNode }) {
 /** warning is written next to the label, so the state does not depend on color. */
 function Metric({ label, value, comparison, warning }: { label: string; value: string; comparison: string; warning?: string }) {
   return (
-    <Box role="listitem" display="grid" gap="var(--space-01)" minWidth={0} paddingInline="var(--space-04)"
-      style={{ alignContent: "start", borderInlineStart: "1px solid var(--border-subtle)", overflowWrap: "anywhere" }}>
-      <span style={{ color: "var(--text-secondary)", fontWeight: "var(--font-weight-medium)" }}>
-        {label}{warning && <span style={{ color: "var(--text-danger)" }}> · {warning}</span>}
+    <Box role="listitem" display="grid" gap="var(--ids-space-01)" minWidth={0} paddingInline="var(--ids-space-04)"
+      style={{ alignContent: "start", borderInlineStart: "1px solid var(--ids-border-subtle)", overflowWrap: "anywhere" }}>
+      <span style={{ color: "var(--ids-text-secondary)", fontWeight: "var(--ids-font-weight-medium)" }}>
+        {label}{warning && <span style={{ color: "var(--ids-text-danger)" }}> · {warning}</span>}
       </span>
       {/* Long values and labels wrap instead of being cut off in a narrow column. */}
       <strong style={{
-        color: warning ? "var(--text-danger)" : undefined, fontSize: "var(--font-size-page-title)",
-        lineHeight: "var(--line-height-page-title)", fontWeight: "var(--font-weight-semibold)", fontVariantNumeric: "tabular-nums",
+        color: warning ? "var(--ids-text-danger)" : undefined, fontSize: "var(--ids-font-size-page-title)",
+        lineHeight: "var(--ids-line-height-page-title)", fontWeight: "var(--ids-font-weight-semibold)", fontVariantNumeric: "tabular-nums",
       }}>{value}</strong>
       <Caption>{comparison}</Caption>
     </Box>
@@ -130,7 +130,7 @@ function Metric({ label, value, comparison, warning }: { label: string; value: s
 
 const totalStyle: React.CSSProperties = {
   // Collapsed borders keep the wider line, so the total stays apart from the last week.
-  borderTop: "2px solid var(--border-strong)", fontWeight: "var(--font-weight-semibold)",
+  borderTop: "2px solid var(--ids-border-strong)", fontWeight: "var(--ids-font-weight-semibold)",
 };
 const totalNumberStyle: React.CSSProperties = { ...totalStyle, textAlign: "end" };
 // Read by screen readers only.
@@ -194,8 +194,8 @@ export function DashboardDemo() {
     : `${current.label} 지표를 표시합니다.`;
 
   return (
-    <Box display="grid" gap="var(--space-04)" minWidth={0}>
-      <Box display="flex" flexWrap="wrap" alignItems="end" gap="var(--space-03)">
+    <Box display="grid" gap="var(--ids-space-04)" minWidth={0}>
+      <Box display="flex" flexWrap="wrap" alignItems="end" gap="var(--ids-space-03)">
         <Box flex="1 1 12rem" minWidth={0} maxWidth="20rem">
           <Select label="조회 기간" options={periodOptions} value={request.period}
             onValueChange={(period) => { if (period !== request.period) setRequest({ period, fail: false }); }} />
@@ -203,9 +203,9 @@ export function DashboardDemo() {
         <Button variant="ghost" color="secondary" onClick={() => setRequest({ period: request.period, fail: true })}>조회 실패 재현</Button>
       </Box>
       {/* Visible while loading. Afterwards the result itself, or its alert, names the period. */}
-      <p role="status" style={load.status === "loading" ? { margin: 0, color: "var(--text-secondary)" } : spokenStyle}>{statusText}</p>
+      <p role="status" style={load.status === "loading" ? { margin: 0, color: "var(--ids-text-secondary)" } : spokenStyle}>{statusText}</p>
 
-      <div aria-busy={load.status === "loading"} style={{ display: "grid", gap: "var(--space-05)", minWidth: 0 }}>
+      <div aria-busy={load.status === "loading"} style={{ display: "grid", gap: "var(--ids-space-05)", minWidth: 0 }}>
         {load.status === "loading" && (
           <Grid container columns={metricColumns} gap="space-04" style={metricBreakpoints}>
             {[0, 1, 2, 3].map((key) => <Skeleton key={key} shape="rounded" height={96} />)}
@@ -227,8 +227,8 @@ export function DashboardDemo() {
         )}
 
         {metrics && totals && (
-          <div ref={results} role="region" tabIndex={-1} aria-label={`${current.label} 지표`} style={{ display: "grid", gap: "var(--space-05)", minWidth: 0, outlineOffset: 4 }}>
-            <Box display="grid" gap="var(--space-03)" minWidth={0}>
+          <div ref={results} role="region" tabIndex={-1} aria-label={`${current.label} 지표`} style={{ display: "grid", gap: "var(--ids-space-05)", minWidth: 0, outlineOffset: 4 }}>
+            <Box display="grid" gap="var(--ids-space-03)" minWidth={0}>
               {/* Part of the result, so it never describes figures that are loading or failed. */}
               <Caption as="p">{periodNote(current, previous != null)}</Caption>
               <MetricBand>
@@ -244,7 +244,7 @@ export function DashboardDemo() {
               <p style={{ margin: 0 }}>{current.label}은 집계했지만 접수된 요청이 없어 모든 값이 0건입니다.</p>
             )}
 
-            <Box as="section" aria-labelledby={`${summaryId}-chart`} display="grid" gap="var(--space-03)" minWidth={0}>
+            <Box as="section" aria-labelledby={`${summaryId}-chart`} display="grid" gap="var(--ids-space-03)" minWidth={0}>
               <Heading as="h3" size="sm" id={`${summaryId}-chart`}>주별 접수와 처리 완료</Heading>
               {/* Date ranges are unique across periods, so a chosen week never carries over. */}
               <BarChart
@@ -260,14 +260,14 @@ export function DashboardDemo() {
                   { key: "completed", label: "처리 완료" },
                 ]}
                 // Numbers get an edge in the color behind the chart: here the page, not a card.
-                style={{ "--chart-surface": "var(--canvas)" } as React.CSSProperties}
+                style={{ "--ids-chart-surface": "var(--ids-canvas)" } as React.CSSProperties}
               />
               <p id={summaryId} style={{ margin: 0 }}>{chartSummary(metrics.current)}</p>
             </Box>
 
             <TableContainer label={`${current.label} 주별 처리 현황`} aria-describedby={summaryId}>
               <Table>
-                <caption style={{ textAlign: "start", paddingBottom: "var(--space-02)" }}>{current.label} 주별 처리 현황 (단위: 건)</caption>
+                <caption style={{ textAlign: "start", paddingBottom: "var(--ids-space-02)" }}>{current.label} 주별 처리 현황 (단위: 건)</caption>
                 <TableHeader>
                   <TableRow>
                     <TableHeaderCell scope="col">주</TableHeaderCell>
@@ -279,7 +279,7 @@ export function DashboardDemo() {
                 <TableBody>
                   {metrics.current.map((row) => (
                     <TableRow key={row.week}>
-                      <TableHeaderCell scope="row" style={{ whiteSpace: "nowrap" }}>{row.week} <span style={{ color: "var(--text-secondary)", fontWeight: "normal" }}>{row.range}</span></TableHeaderCell>
+                      <TableHeaderCell scope="row" style={{ whiteSpace: "nowrap" }}>{row.week} <span style={{ color: "var(--ids-text-secondary)", fontWeight: "normal" }}>{row.range}</span></TableHeaderCell>
                       <TableCell style={{ textAlign: "end" }}>{row.received}</TableCell>
                       <TableCell style={{ textAlign: "end" }}>{row.completed}</TableCell>
                       <TableCell style={{ textAlign: "end" }}>{row.overdue}</TableCell>

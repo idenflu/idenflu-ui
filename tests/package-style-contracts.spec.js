@@ -1,6 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { addPackageStyles } = require('./package-styles.cjs');
 const { React, C, h, renderToStaticMarkup, renderCases } = require('./fixtures/package-style-cases.cjs');
+const { CheckCircleIcon, CheckIcon, InfoIcon, ListIcon, SettingsIcon, WarningIcon, XCircleIcon, XIcon } = require('../packages/react/dist/icons/index.cjs');
 const { buildSync } = require('../packages/react/node_modules/esbuild');
 const { resolve } = require('node:path');
 
@@ -46,14 +47,14 @@ test('split styles preserve type defaults, theme tokens and forced-color overrid
   ));
   await mount(page, testInfo, markup);
 
-  // Body and control roles derive from --font-size-base 14px and --line-height-base 22px,
-  // the same defaults the docs site shows.
+  // Body and control roles derive from --ids-font-size-base 14px and --ids-line-height-base 22px,
+  // the same defaults the docs site shows. Fields keep 16px on touch screens (touch-input-size.spec.js).
   const input = page.getByRole('textbox', {name:'프로젝트 이름'});
-  await expect(input).toHaveCSS('font-size', '14px');
+  await expect(input).toHaveCSS('font-size', testInfo.project.use.hasTouch ? '16px' : '14px');
   await expect(input).toHaveCSS('line-height', '22px');
   await expect(page.getByRole('button', {name:'저장'})).toHaveCSS('line-height', '22px');
   const canvas = () => page.locator('html').evaluate(root =>
-    getComputedStyle(root).getPropertyValue('--canvas').trim().toLowerCase());
+    getComputedStyle(root).getPropertyValue('--ids-canvas').trim().toLowerCase());
   expect(await canvas()).toBe(testInfo.project.use.colorScheme === 'dark' ? '#1d1d1d' : '#ffffff');
 
   // Forced colors replace the theme with system colors. styles.css alone must keep
@@ -138,9 +139,9 @@ test('IconButton shares Button sizing and states with the public stylesheet', {t
   const markup = renderToStaticMarkup(h(React.Fragment, null,
     ...['sm', 'md', 'lg'].map(size => h(C.IconButton, {
       key:size, label:size, size, className:'custom-icon-button',
-    }, h(C.Icon, {name:'settings'}))),
-    h(C.IconButton, {label:'비활성', disabled:true}, h(C.Icon, {name:'x'})),
-    h(C.IconButton, {label:'저장 중', loading:true}, h(C.Icon, {name:'check'})),
+    }, h(SettingsIcon))),
+    h(C.IconButton, {label:'비활성', disabled:true}, h(XIcon)),
+    h(C.IconButton, {label:'저장 중', loading:true}, h(CheckIcon)),
   ));
   await mount(page, testInfo, markup, addPublicStyles);
 
@@ -155,7 +156,7 @@ test('IconButton shares Button sizing and states with the public stylesheet', {t
     await expect(content).toHaveCSS('display', 'flex');
     await expect(content).toHaveCSS('align-items', 'center');
     await expect(content).toHaveCSS('justify-content', 'center');
-    const [buttonBox, iconBox] = await Promise.all([button.boundingBox(), content.locator('.idsIcon-root').boundingBox()]);
+    const [buttonBox, iconBox] = await Promise.all([button.boundingBox(), content.locator('svg.idsIcon-root').boundingBox()]);
     expect(iconBox.x + iconBox.width / 2).toBeCloseTo(buttonBox.x + buttonBox.width / 2, 0);
     expect(iconBox.y + iconBox.height / 2).toBeCloseTo(buttonBox.y + buttonBox.height / 2, 0);
   }
@@ -174,7 +175,7 @@ test('IconButton shares Button sizing and states with the public stylesheet', {t
 
 test('Segmented uses shared control sizes and semantic states with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const options = [
-    {value:'list',label:h(React.Fragment,null,h(C.Icon,{name:'list'}),'목록')},
+    {value:'list',label:h(React.Fragment,null,h(ListIcon),'목록')},
     {value:'grid',label:'격자'},
     {value:'disabled',label:'비활성',disabled:true},
   ];
@@ -195,7 +196,7 @@ test('Segmented uses shared control sizes and semantic states with the public st
     const probe = document.createElement('span');
     document.body.append(probe);
     const color = token => {
-      probe.style.color = `var(--${token})`;
+      probe.style.color = `var(--${token.startsWith('_') ? '_ids-' + token.slice(1) : 'ids-' + token})`;
       return getComputedStyle(probe).color;
     };
     const values = {border:color('border'),surface:color('surface-raised'),selected:color('surface-selected'),accent:color('text-accent'),disabled:color('surface-disabled'),disabledText:color('text-disabled'),hover:color('control-bg-hover')};
@@ -206,7 +207,8 @@ test('Segmented uses shared control sizes and semantic states with the public st
   for (const [size,height,padding,icon] of [['sm',32,8,14],['md',36,12,16],['lg',40,16,18]]) {
     const root = page.getByRole('group',{name:size,exact:true});
     const items = root.locator('.idsSegmented-item');
-    await expect(root).toHaveClass(new RegExp(`idsControl idsSegmented-root idsSegmented-${size} custom-segmented`));
+    await expect(root).toContainClass('custom-segmented');
+    await expect(root).toHaveAttribute('data-size', size);
     await expect(root).toHaveCSS('height',`${height}px`);
     await expect(root).toHaveCSS('background-color',tokens.surface);
     await expect(items).toHaveCount(3);
@@ -215,7 +217,7 @@ test('Segmented uses shared control sizes and semantic states with the public st
     await expect(root).toHaveCSS('column-gap','1px');
     await expect(items.first()).toHaveCSS('height',`${height}px`);
     await expect(items.first()).toHaveCSS('padding-inline-start',`${padding}px`);
-    await expect(items.first().locator('.idsIcon-root')).toHaveCSS('width',`${icon}px`);
+    await expect(items.first().locator('svg.idsIcon-root')).toHaveCSS('width',`${icon}px`);
     await expect(items.first()).toHaveAttribute('aria-pressed','true');
     await expect(items.first()).toHaveCSS('background-color',tokens.selected);
     await expect(items.first()).toHaveCSS('color',tokens.accent);
@@ -361,7 +363,7 @@ test('Tree styles its branches and item states with the public stylesheet', {tag
   await expect(branch.locator('.idsTree-indicator')).toHaveCSS('transform', 'matrix(-1, 0, 0, -1, 0, 0)');
   await expect(selected).toHaveCSS('border-inline-start-color', await selected.evaluate(element => {
     const probe = document.createElement('span');
-    probe.style.color = 'var(--primary)';
+    probe.style.color = 'var(--ids-primary)';
     element.append(probe);
     const color = getComputedStyle(probe).color;
     probe.remove();
@@ -496,7 +498,7 @@ test('FileUpload styles its controls and states with the public stylesheet', {ta
   await expect(trigger).toHaveCSS('opacity', '0');
   const accent = await dropzone.evaluate(element => {
     const probe = document.createElement('span');
-    probe.style.color = 'var(--text-accent)';
+    probe.style.color = 'var(--ids-text-accent)';
     element.append(probe);
     const color = getComputedStyle(probe).color;
     probe.remove();
@@ -519,7 +521,7 @@ test('FileUpload styles its controls and states with the public stylesheet', {ta
     new FormData(element.form).getAll(element.name).map(file => file.name));
   await expect.poll(formFileNames).toEqual([longName, 'second.pdf']);
   const list = dropzone.getByRole('list', {name:'선택한 파일'});
-  const divider = dropzone.locator('.idsFileUpload-divider');
+  const divider = dropzone.locator('.idsDivider-root');
   await expect(list.getByRole('listitem')).toHaveCount(2);
   await expect(divider).toBeVisible();
   expect(await divider.evaluate(element => getComputedStyle(element, '::before').borderInlineStartWidth)).toBe('1px');
@@ -562,7 +564,7 @@ test('FileUpload styles its controls and states with the public stylesheet', {ta
   await expect(error).toHaveCSS('font-size', '12px');
   const danger = await error.evaluate(element => {
     const probe = element.ownerDocument.createElement('span');
-    probe.style.color = 'var(--text-danger)';
+    probe.style.color = 'var(--ids-text-danger)';
     element.append(probe);
     const color = getComputedStyle(probe).color;
     probe.remove();
@@ -587,14 +589,15 @@ test('DropdownMenu styles and navigates items with only the public stylesheet', 
       contents: `
         import {createElement as h, Fragment} from 'react';
         import {createRoot} from 'react-dom/client';
-        import {Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, Icon} from './dist/index.js';
+        import {Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem} from './dist/index.js';
+        import {TrashIcon} from './dist/icons/index.js';
         const renderMenu = (name, size) => h(DropdownMenu, {
           key:name, trigger:h(Button, null, name), label:name + ' 메뉴', size, placement:'bottom-end', onSelect() {},
         },
           h(DropdownMenuItem, {value:'edit'}, '편집'),
           h(DropdownMenuItem, {value:'share', disabled:true}, '공유'),
           h(DropdownMenuDivider),
-          h(DropdownMenuItem, {value:'delete', color:'danger', icon:h(Icon, {name:'trash'})}, '삭제'),
+          h(DropdownMenuItem, {value:'delete', color:'danger', icon:h(TrashIcon)}, '삭제'),
         );
         createRoot(document.getElementById('dropdown-fixture')).render(h(Fragment, null,
           renderMenu('작업'), ...['sm', 'md', 'lg'].map(size => renderMenu(size, size)),
@@ -618,7 +621,7 @@ test('DropdownMenu styles and navigates items with only the public stylesheet', 
   const disabled = menu.getByRole('menuitem', {name:'공유'});
   const danger = menu.getByRole('menuitem', {name:'삭제'});
   await expect(edit).toBeFocused();
-  await menu.evaluate(el => el.style.setProperty('--control-radius', '12px'));
+  await menu.evaluate(el => el.style.setProperty('--ids-control-radius', '12px'));
   await expect(edit).toHaveCSS('border-radius', '11px 11px 0px 0px');
   await expect(disabled).toHaveCSS('border-radius', '0px');
   await expect(danger).toHaveCSS('border-radius', '0px 0px 11px 11px');
@@ -858,7 +861,7 @@ test('Select variants draw invalid borders and focus rings from aria-invalid', {
   ));
   await mount(page, testInfo, markup, addPublicStyles);
   const danger = await page.locator('#cases').evaluate(element => {
-    element.style.color = 'var(--border-danger)';
+    element.style.color = 'var(--ids-border-danger)';
     return getComputedStyle(element).color;
   });
 
@@ -882,7 +885,7 @@ test('public component families own their typography and geometry without docume
   const fixture = renderCases();
   await mount(page,testInfo,fixture.markup);
   const font = await page.evaluate(() => {
-    const probe=document.createElement('span');probe.style.fontFamily='var(--font-family-body)';document.body.append(probe);
+    const probe=document.createElement('span');probe.style.fontFamily='var(--ids-font-family-body)';document.body.append(probe);
     const font=getComputedStyle(probe).fontFamily;probe.remove();return font;
   });
   // An undefined package font would make the probe inherit the host font and hide the check below.
@@ -919,7 +922,7 @@ test('surfaces and handles follow changes to the shared corner radius', {tag:['@
     '.idsStepper-counter', '.idsSegmentedProgress-segment',
   ];
   for (const radius of [0, 6, 12, 0]) {
-    await page.evaluate(value => document.documentElement.style.setProperty('--control-radius', value+'px'), radius);
+    await page.evaluate(value => document.documentElement.style.setProperty('--ids-control-radius', value+'px'), radius);
     for (const selector of surfaces) {
       await expect(page.locator(selector).first()).toHaveCSS('border-radius', radius+'px');
     }
@@ -936,7 +939,7 @@ test('field actions round only the corners along the outer edge', {tag:['@theme'
     h(C.SearchSelect,{label:'팀',options:[{value:'one',label:'개발'}],defaultValue:'one',clearable:true}),
   ));
   await mount(page,testInfo,renderCases().markup + extra,addPublicStyles);
-  await page.locator('main').evaluate(el => el.style.setProperty('--control-radius', '12px'));
+  await page.locator('main').evaluate(el => el.style.setProperty('--ids-control-radius', '12px'));
   const actions = page.locator('.idsField-group > .idsField-action:last-child, .idsSelect-inlineTrigger');
   const steps = page.locator('.idsNumberField-step');
   for (const dir of ['ltr','rtl']) {
@@ -1100,13 +1103,13 @@ test('Progress colors and segments render with the public stylesheet', {tag:['@t
 
   const token = name => page.locator('html').evaluate((root, property) => {
     const probe = root.ownerDocument.createElement('span');
-    probe.style.color = `var(--${property})`;
+    probe.style.color = `var(--${property.startsWith('_') ? '_ids-' + property.slice(1) : 'ids-' + property})`;
     root.ownerDocument.body.append(probe);
     const color = getComputedStyle(probe).color;
     probe.remove();
     return color;
   }, name);
-  // #33: the track is a progress-only neutral step, so --control-border keeps its slider meaning.
+  // #33: the track is a progress-only neutral step, so --ids-control-border keeps its slider meaning.
   const trackColor = await token(testInfo.project.use.colorScheme === 'dark' ? 'color-neutral-700' : 'color-neutral-200');
   expect(trackColor).not.toBe(await token('control-border'));
   for (const [, , name, height] of bars) {
@@ -1114,10 +1117,10 @@ test('Progress colors and segments render with the public stylesheet', {tag:['@t
     await expect(bar).toHaveCSS('height', height);
     await expect(bar).toHaveJSProperty('position', 0.6);
     const fill = await bar.evaluate(element =>
-      getComputedStyle(element).getPropertyValue('--progress-fill').trim(),
+      getComputedStyle(element).getPropertyValue('--_ids-progress-fill').trim(),
     );
     expect(fill, name).toBe(await page.locator('html').evaluate((root, property) =>
-      getComputedStyle(root).getPropertyValue(`--${property}`).trim(), name));
+      getComputedStyle(root).getPropertyValue(`--ids-${property}`).trim(), name));
   }
 
   const circle = page.getByRole('progressbar', {name: '원형 진행률'});
@@ -1144,8 +1147,8 @@ test('Progress colors and segments render with the public stylesheet', {tag:['@t
 async function mountProgressStates(page, theme, appCSS = '') {
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko" data-theme="${theme}"><head></head><body>
-    <div id="progress-canvas" style="padding:16px;background:var(--canvas)"></div>
-    <div id="progress-card" style="padding:16px;background:var(--surface-raised)"></div>
+    <div id="progress-canvas" style="padding:16px;background:var(--ids-canvas)"></div>
+    <div id="progress-card" style="padding:16px;background:var(--ids-surface-raised)"></div>
   </body></html>`);
   await page.addStyleTag({url:'/packages/react/dist/styles.css'});
   if (appCSS) await page.addStyleTag({content: appCSS});
@@ -1274,9 +1277,9 @@ test('brand steps move explicit primary badges and progress while info and defau
   const theme = testInfo.project.use.colorScheme;
   // The purple brand from the consumer guide.
   const brandCSS = `:root {
-    --color-brand-100: #f3edff; --color-brand-200: #d9c8fb; --color-brand-300: #b79cf2;
-    --color-brand-400: #9370e4; --color-brand-500: #6d28d9; --color-brand-600: #5b21b6;
-    --color-brand-700: #4c1d95; --color-brand-800: #3b1773; --color-brand-900: #261050;
+    --ids-color-brand-100: #f3edff; --ids-color-brand-200: #d9c8fb; --ids-color-brand-300: #b79cf2;
+    --ids-color-brand-400: #9370e4; --ids-color-brand-500: #6d28d9; --ids-color-brand-600: #5b21b6;
+    --ids-color-brand-700: #4c1d95; --ids-color-brand-800: #3b1773; --ids-color-brand-900: #261050;
   }`;
   const badges = renderToStaticMarkup(h(React.Fragment, null,
     ['info', 'primary'].map(color => h('div', {key: color, 'data-badges': color},
@@ -1286,7 +1289,7 @@ test('brand steps move explicit primary badges and progress while info and defau
     )),
   ));
   await mountProgressStates(page, theme);
-  await page.locator('#progress-canvas').evaluate((area, html) => area.insertAdjacentHTML('afterend', `<div id="badge-area" style="background:var(--canvas)">${html}</div>`), badges);
+  await page.locator('#progress-canvas').evaluate((area, html) => area.insertAdjacentHTML('afterend', `<div id="badge-area" style="background:var(--ids-canvas)">${html}</div>`), badges);
   const sample = async () => page.evaluate(() => {
     const style = element => getComputedStyle(element);
     const badge = color => {
@@ -1304,7 +1307,7 @@ test('brand steps move explicit primary badges and progress while info and defau
     const probe = document.createElement('span');
     document.body.append(probe);
     const token = name => { probe.style.color = `var(${name})`; return style(probe).color; };
-    const tokens = {info: token('--info'), primary: token('--primary')};
+    const tokens = {info: token('--ids-info'), primary: token('--ids-primary')};
     probe.remove();
     const defaults = progress();
     window.renderProgressStates(60, 'primary');
@@ -1457,7 +1460,7 @@ for (const nativePopover of [true, false]) {
       });
       const centered = await measure();
       const edge = placement === 'top' || placement === 'bottom';
-      // The trigger gap follows the tooltip's block padding (--space-01).
+      // The trigger gap follows the tooltip's block padding (--ids-space-01).
       expect(centered.gaps[placement]).toBeCloseTo(4, 0);
       expect(edge ? centered.horizontalCenter : centered.verticalCenter).toBeCloseTo(0, 0);
 
@@ -1533,10 +1536,24 @@ test('Progress transitions follow value changes and respect reduced motion', asy
   await expect(page.locator('.idsSegmentedProgress-segment[data-complete]')).toHaveCount(5);
 });
 
+const severityIcons = [
+  ['info', InfoIcon], ['success', CheckCircleIcon], ['warning', WarningIcon], ['danger', XCircleIcon],
+];
+
+async function checkIndicators(container, expected, count) {
+  const icons = container.locator(':is(.idsAlert-icon, .idsToast-icon)[aria-hidden="true"] > svg[aria-hidden="true"]');
+  await expect(icons).toHaveCount(count);
+  const drawings = await icons.evaluateAll(nodes => nodes.map(svg => svg.innerHTML));
+  const drawing = renderToStaticMarkup(h(expected)).replace(/^<svg[^>]*>|<\/svg>$/g, '');
+  expect(drawings, expected.displayName).toEqual(Array(count).fill(drawing));
+  for (const icon of await icons.all()) {
+    await expect(icon).toBeVisible();
+    await expect(icon).toHaveCSS('width', '18px');
+    await expect(icon).toHaveCSS('height', '18px');
+  }
+}
+
 test('Alert severity, icons, outlines and actions work with the public stylesheet', {tag:['@theme','@mobile']}, async ({page, isMobile},testInfo) => {
-  const severityIcons = [
-    ['info', 'info'], ['success', 'check-circle'], ['warning', 'warning'], ['danger', 'x-circle'],
-  ];
   const markup = renderToStaticMarkup(h(React.Fragment, null,
     h(C.Alert, {id:'plain', className:'custom-alert'}, '안내 문구'),
     severityIcons.map(([severity]) => h('section', {key:severity, 'data-severity':severity},
@@ -1555,7 +1572,7 @@ test('Alert severity, icons, outlines and actions work with the public styleshee
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html data-theme="${testInfo.project.use.colorScheme}"><head>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-  </head><body style="color: var(--text)">${markup}</body></html>`);
+  </head><body style="color: var(--ids-text)">${markup}</body></html>`);
   await page.addStyleTag({url:'/packages/react/dist/styles.css'});
 
   const backgrounds = [];
@@ -1563,9 +1580,7 @@ test('Alert severity, icons, outlines and actions work with the public styleshee
     const alerts = page.locator(`[data-severity="${severity}"] > .idsAlert-root`);
     await expect(alerts.nth(0)).toHaveClass(`idsAlert-root idsAlert-${severity}`);
     await expect(alerts.nth(1)).toHaveClass(`idsAlert-root idsAlert-outline idsAlert-${severity}`);
-    const indicators = alerts.locator(`.idsAlert-icon[aria-hidden="true"] .icon-${icon}`);
-    await expect(indicators).toHaveCount(2);
-    await expect(indicators.first()).toBeVisible();
+    await checkIndicators(alerts, icon, 2);
     const [defaultStyle, outlineStyle] = await alerts.evaluateAll(elements => elements.map(element => {
       const style = getComputedStyle(element);
       return {
@@ -1584,11 +1599,11 @@ test('Alert severity, icons, outlines and actions work with the public styleshee
   await expect(plain).toHaveText('안내 문구');
   await expect(plain).toHaveCSS('background-color', backgrounds[0]);
   await expect(plain).toHaveClass('idsAlert-root idsAlert-info custom-alert');
-  await expect(plain.locator('.idsAlert-icon .icon-info')).toBeVisible();
+  await checkIndicators(plain, InfoIcon, 1);
   await expect(plain.locator('.idsAlert-action')).toHaveCount(0);
   const override = page.locator('#override');
+  await expect(override.locator('.idsAlert-icon svg')).toHaveAttribute('aria-label', '사용자 아이콘');
   await expect(override.locator('.idsAlert-icon svg')).toBeVisible();
-  await expect(override.locator('.icon-warning')).toHaveCount(0);
   await expect(override.getByRole('img')).toHaveCount(0);
   const hidden = page.locator('#hidden-icon');
   await expect(hidden.locator('.idsAlert-icon')).toHaveCount(0);
@@ -1601,7 +1616,7 @@ test('Alert severity, icons, outlines and actions work with the public styleshee
   // Titles take the severity's dark tone instead of the surrounding text color.
   const titleColor = await alert.evaluate(element => {
     const probe = element.ownerDocument.createElement('span');
-    probe.style.color = 'var(--danger-dark)';
+    probe.style.color = 'var(--ids-danger-dark)';
     element.append(probe);
     const color = getComputedStyle(probe).color;
     probe.remove();
@@ -1650,6 +1665,7 @@ test('Toast adapts the action layout and keeps fill actions readable with only t
   const dismiss = toast.getByRole('button', {name:'알림 닫기'});
 
   await renderToast({icon:null, onClose:undefined, className:'custom-toast'});
+  await expect(toast.locator('svg')).toHaveCount(0);
   await expect(toast).toHaveClass('idsToast-root idsToast-info custom-toast');
   await expect(toast).toHaveCSS('position', 'fixed');
   if (isMobile) await expect(message).toHaveCSS('grid-column', '1 / 4');
@@ -1666,8 +1682,9 @@ test('Toast adapts the action layout and keeps fill actions readable with only t
   };
   await expectActionLayout();
 
-  for (const severity of ['info', 'success', 'warning', 'danger']) {
+  for (const [severity, icon] of severityIcons) {
     await renderToast({severity, variant:'fill'});
+    await checkIndicators(toast, icon, 1);
     const colors = await toast.evaluate(element => {
       const {backgroundColor, color} = getComputedStyle(element);
       return {backgroundColor, color};
@@ -1675,6 +1692,7 @@ test('Toast adapts the action layout and keeps fill actions readable with only t
     expect(textContrast(colors.color, colors.backgroundColor)).toBeGreaterThanOrEqual(4.5);
     await expect(action).toHaveCSS('color', colors.color);
     await expect(dismiss).toHaveCSS('color', colors.color);
+    await expect(toast.locator('.idsToast-icon svg')).toHaveCSS('stroke', colors.color);
     const bounds = await toast.boundingBox();
     expect(bounds.x).toBeGreaterThanOrEqual(0);
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(page.viewportSize().width);
@@ -1701,8 +1719,8 @@ test('NumberField metadata need no docs site typography or reset', {tag:['@theme
   const error = number.locator('.idsField-error');
   await expect(error).toBeVisible();
   const expected = await page.evaluate(() => {
-    const probe=document.createElement('span'); probe.style.color='var(--text-danger)'; document.body.append(probe);
-    probe.style.borderColor='var(--border-danger)';
+    const probe=document.createElement('span'); probe.style.color='var(--ids-text-danger)'; document.body.append(probe);
+    probe.style.borderColor='var(--ids-border-danger)';
     const style=getComputedStyle(probe);
     const colors={text:style.color, border:style.borderTopColor};
     probe.remove();
@@ -1734,7 +1752,7 @@ test('TextField and NumberField share input alignment and grouped control styles
     await expect(page.getByRole('spinbutton', {name})).toHaveCSS('text-align', alignment);
   }
   const input = page.getByRole('spinbutton', {name:'시작 정렬'});
-  await expect(input).toHaveCSS('font-size', '14px');
+  await expect(input).toHaveCSS('font-size', testInfo.project.use.hasTouch ? '16px' : '14px');
   const standalone = page.getByRole('textbox', {name:'단독 텍스트', exact:true});
   await expect(standalone).toHaveCSS('text-align', 'center');
   await expect(standalone).toHaveCSS('height', '36px');
@@ -1889,7 +1907,7 @@ test('Dialog and Drawer appear with their backdrop, and Drawer stays opaque, wit
   });
   const overlay=await page.evaluate(()=>{
     const probe=document.createElement('span');
-    probe.style.color='var(--overlay-backdrop)';
+    probe.style.color='var(--ids-overlay-backdrop)';
     document.body.append(probe);
     const color=getComputedStyle(probe).color;
     probe.remove();
@@ -1933,7 +1951,8 @@ test('Dialog and Drawer direct headers align copy and the close button with only
       contents: `
         import {createElement as h, Fragment, useState} from 'react';
         import {createRoot} from 'react-dom/client';
-        import {Button, Dialog, DialogActions, DialogContent, DialogTitle, Drawer, DrawerActions, DrawerContent, DrawerTitle, Icon, IconButton} from './dist/index.js';
+        import {Button, Dialog, DialogActions, DialogContent, DialogTitle, Drawer, DrawerActions, DrawerContent, DrawerTitle, IconButton} from './dist/index.js';
+        import {XIcon} from './dist/icons/index.js';
         const paragraphs = Array.from({length:30}, (_, index) => h('p', {key:index}, (index + 1) + '번째 운영 안내 문단입니다.'));
         function Example({name, drawer, header = true}) {
           const [open, setOpen] = useState(false);
@@ -1948,7 +1967,7 @@ test('Dialog and Drawer direct headers align copy and the close button with only
             },
               header ? h('header', null,
                 h('div', null, title, h('p', {id:name + '-description'}, '긴 설명은 닫기 버튼과 겹치지 않도록 줄바꿈되고 본문만 스크롤됩니다.')),
-                h(IconButton, {label:name + ' 닫기', onClick:() => setOpen(false)}, h(Icon, {name:'x'})),
+                h(IconButton, {label:name + ' 닫기', onClick:() => setOpen(false)}, h(XIcon)),
               ) : title,
               h(Content, null, paragraphs),
               h(Actions, null, h(Button, {onClick:() => setOpen(false)}, '확인')),
@@ -1977,10 +1996,10 @@ test('Dialog and Drawer direct headers align copy and the close button with only
     await expect(header).toHaveCSS('display', 'flex');
     await expect(header).toHaveCSS('border-bottom-width', '1px');
     await expect(header.getByRole('heading', {level:2})).toHaveCSS('border-bottom-width', '0px');
-    // The app sets no color-scheme, so the browser's dialog color stays black; the title must follow --text.
+    // The app sets no color-scheme, so the browser's dialog color stays black; the title must follow --ids-text.
     const text = await dialog.evaluate(element => {
       const probe = element.ownerDocument.createElement('span');
-      probe.style.color = 'var(--text)';
+      probe.style.color = 'var(--ids-text)';
       element.append(probe);
       const value = getComputedStyle(probe).color;
       probe.remove();
@@ -2075,11 +2094,12 @@ test('text areas share Field styles with the public stylesheet', {tag:['@theme',
   });
   const tokens=await page.evaluate(()=>{
     const probe=document.createElement('div'); document.body.append(probe);
-    const color=token=>{probe.style.color=`var(--${token})`;return getComputedStyle(probe).color;};
+    const color=token=>{probe.style.color=`var(--${token.startsWith('_') ? '_ids-' + token.slice(1) : 'ids-' + token})`;return getComputedStyle(probe).color;};
     const values={
       border:color('_field-border'), hover:color('_field-border-hover'), focus:color('focus'),
       danger:color('border-danger'), errorText:color('text-danger'), disabled:color('text-disabled'), readOnly:color('text-readonly'),
       disabledBorder:color('border-disabled'), disabledSurface:color('surface-disabled'), surface:color('surface-raised'),
+      readOnlySurface:color('surface-readonly'), readOnlyBorder:color('border'),
     };
     probe.remove();return values;
   });
@@ -2121,10 +2141,11 @@ test('text areas share Field styles with the public stylesheet', {tag:['@theme',
   const readOnly=page.getByLabel('읽기 전용 설명',{exact:true});
   await expect(readOnly).toHaveAttribute('readonly','');
   await expect(readOnly).toHaveCSS('text-align','end');
-  // Issue #31: read-only values keep the field surface and use their own readable color, not the disabled one.
+  // Read-only values use their own readable color, not the disabled one, on their own surface.
   expect(tokens.readOnly).not.toBe(tokens.disabled);
   await expect(readOnly).toHaveCSS('color',tokens.readOnly);
-  await expect(readOnly).toHaveCSS('background-color',tokens.surface);
+  await expect(readOnly).toHaveCSS('background-color',tokens.readOnlySurface);
+  await expect(readOnly).toHaveCSS('border-top-color',tokens.readOnlyBorder);
 
   const disabled=page.getByLabel('비활성 설명',{exact:true});
   await expect(disabled).toBeDisabled();
@@ -2167,7 +2188,7 @@ test('temporal pickers use public Field styles for sizes, feedback and focus', {
     const probe = document.createElement('span');
     document.body.append(probe);
     const color = token => {
-      probe.style.color = `var(--${token})`;
+      probe.style.color = `var(--${token.startsWith('_') ? '_ids-' + token.slice(1) : 'ids-' + token})`;
       return getComputedStyle(probe).color;
     };
     const values = {
@@ -2175,7 +2196,7 @@ test('temporal pickers use public Field styles for sizes, feedback and focus', {
       danger: color('border-danger'),
       disabled: color('text-disabled'),
       readOnly: color('text-readonly'),
-      surface: color('surface-raised'),
+      readOnlySurface: color('surface-readonly'),
       disabledSurface: color('surface-disabled'),
     };
     probe.remove();
@@ -2193,7 +2214,7 @@ test('temporal pickers use public Field styles for sizes, feedback and focus', {
     await expect(action('small')).toHaveCSS('width', '30px');
     await expect(input('small')).toHaveAccessibleDescription('입력 형식을 확인하세요.');
     await expect(group('small')).toHaveCSS('border-top-color', tokens.border);
-    await expect(group('large')).toHaveCSS('background-color', tokens.surface);
+    await expect(group('large')).toHaveCSS('background-color', tokens.readOnlySurface);
     await expect(input('large')).toHaveAttribute('readonly', '');
     await expect(input('large')).toHaveCSS('color', tokens.readOnly);
     // #75: the read-only open button stays disabled and is not drawn, so the role query no longer finds it.
@@ -2272,7 +2293,7 @@ test('inline Select sizes its chips and badges without changing the control heig
   }
 
   await page.locator('#cases .idsSelect-root').evaluateAll(elements => {
-    for (const element of elements) element.style.setProperty('--control-base-height', '48px');
+    for (const element of elements) element.style.setProperty('--ids-control-base-height', '48px');
   });
   for (const {size, controlHeight} of sizes) {
     const controls = page.locator(`.idsSelect-root[data-size="${size}"] > .idsSelect-inlineControl`);
@@ -2314,7 +2335,7 @@ test('disabled Select variants match TextField appearance', {tag:['@theme','@mob
   // #115: read-only tags are read-only Chips outside the tab order, and the hidden count is a disclosure that lists every value.
   const readOnlyColor = await page.evaluate(() => {
     const probe = document.createElement('span');
-    probe.style.color = 'var(--text-readonly)';
+    probe.style.color = 'var(--ids-text-readonly)';
     document.body.append(probe);
     const color = getComputedStyle(probe).color;
     probe.remove();
@@ -2383,7 +2404,7 @@ test('Spinner delay reserves space and inherit follows the surrounding text', {t
   const markup=renderToStaticMarkup(h('div',{style:{color:'#284b70'}},
     h(C.Spinner,{color:'inherit',delay:2000,thickness:3,track:false}),
     h(C.Spinner,{variant:'dots',color:'inherit'}),
-    h(C.Spinner,{variant:'dual',track:true,style:{'--spinner-track':'#b6b6b6'}}),
+    h(C.Spinner,{variant:'dual',track:true,style:{'--ids-spinner-track':'#b6b6b6'}}),
   ));
   await page.emulateMedia({reducedMotion:'reduce'});
   await mount(page,testInfo,markup,addPublicStyles);
@@ -2419,7 +2440,7 @@ test('Skeleton shapes and motion work with only the public stylesheet', {tag:['@
       h(C.Skeleton, {'data-part':'line', width:'100%', height:10}),
       h(C.Skeleton, {'data-part':'line', width:'72%', height:10}),
     ),
-    h('span', {id:'skeleton-color', style:{backgroundColor:'var(--surface-pressed)'}}),
+    h('span', {id:'skeleton-color', style:{backgroundColor:'var(--ids-surface-pressed)'}}),
   ));
   await mount(page, testInfo, markup, addPublicStyles);
   await page.emulateMedia({reducedMotion:'no-preference'});
@@ -2443,7 +2464,7 @@ test('Skeleton shapes and motion work with only the public stylesheet', {tag:['@
   for (const shape of await shapes.all()) {
     await expect(shape).toHaveAttribute('aria-hidden', 'true');
     await expect(shape).toHaveCSS('background-color', color);
-    await expect(shape).toHaveCSS('animation-name', 'skeleton-pulse');
+    await expect(shape).toHaveCSS('animation-name', 'ids-motion-skeleton-pulse');
     await expect(shape).toHaveCSS('animation-duration', '1.6s');
   }
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -2477,7 +2498,7 @@ test('Skeleton props configure shape, dimensions and animation', {tag:['@theme',
   await expect(rectangle).toHaveCSS('width', '100px');
   await expect(rectangle).toHaveCSS('height', '24px');
   await expect(rectangle).toHaveCSS('border-top-left-radius', '0px');
-  await expect(rectangle).toHaveCSS('animation-name', 'skeleton-pulse');
+  await expect(rectangle).toHaveCSS('animation-name', 'ids-motion-skeleton-pulse');
   await expect(circle).toHaveCSS('width', '44px');
   await expect(circle).toHaveCSS('height', '44px');
   await expect(circle).toHaveCSS('border-top-left-radius', '50%');
@@ -2486,7 +2507,7 @@ test('Skeleton props configure shape, dimensions and animation', {tag:['@theme',
   await expect(wave).toHaveCSS('height', '18px');
   await expect(wave).toHaveCSS('border-top-left-radius', '4px');
   await expect(wave).toHaveCSS('animation-name', 'none');
-  await expect.poll(waveAnimation).toBe('skeleton-wave');
+  await expect.poll(waveAnimation).toBe('ids-motion-skeleton-wave');
   for (const prop of ['variant', 'width', 'height', 'animation']) {
     expect(await wave.getAttribute(prop)).toBeNull();
   }
@@ -2674,11 +2695,12 @@ test('Table uses shared spacing and row colors with the public stylesheet', {tag
     h(C.TableHeader, null, h(C.TableRow, null, h(C.TableHeaderCell, null, '프로젝트'))),
     h(C.TableBody, null,
       h(C.TableRow, {'data-selected':true}, h(C.TableCell, null, '디자인')),
-      h(C.TableRow, null, h(C.TableCell, null, '개발'))),
+      h(C.TableRow, {'data-selected':false}, h(C.TableCell, null, '개발'))),
     h(C.TableFooter, null, h(C.TableRow, null, h(C.TableCell, null, '합계'))),
   );
   await mount(page, testInfo,
-    renderToStaticMarkup(h(React.Fragment, null, renderTable('md'), renderTable('sm'), renderTable('lg'))),
+    renderToStaticMarkup(h(React.Fragment, null, renderTable('md'), renderTable('sm'), renderTable('lg'),
+      h('span', {id:'table-hover', style:{backgroundColor:'var(--ids-surface-hover)'}}))),
     addPublicStyles);
 
   for (const [density, padding] of [['sm', '4px'], ['md', '8px'], ['lg', '12px']]) {
@@ -2697,6 +2719,14 @@ test('Table uses shared spacing and row colors with the public stylesheet', {tag
   const sectionColor = await normalHeader.evaluate(cell => getComputedStyle(cell).borderBottomColor);
   await expect(normalCell).not.toHaveCSS('border-bottom-color', sectionColor);
   await expect(normal.getByRole('row', {name:'디자인'})).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  const unselected = normal.getByRole('row', {name:'개발'});
+  await expect(unselected).toHaveAttribute('data-selected', 'false');
+  await expect(unselected).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  if (!testInfo.project.use.hasTouch) {
+    const hoverColor = await page.locator('#table-hover').evaluate(node => getComputedStyle(node).backgroundColor);
+    await unselected.hover();
+    await expect(unselected).toHaveCSS('background-color', hoverColor);
+  }
   await page.keyboard.press('Tab');
   await expect(normal).toBeFocused();
   await expect(normal).not.toHaveCSS('box-shadow', 'none');
@@ -2807,7 +2837,7 @@ test('DataGrid uses independent control sizes and semantic slots with only publi
   const selected = root.locator('tbody tr[data-selected="true"] > td').first();
   const selectedColor = await root.evaluate(element=>{
     const probe = document.createElement('span');
-    probe.style.color = 'var(--surface-selected)';
+    probe.style.color = 'var(--ids-surface-selected)';
     element.append(probe);
     const color = getComputedStyle(probe).color;
     probe.remove();
@@ -2890,7 +2920,7 @@ test('Popover styles and restores focus with only the public stylesheet', {tag:[
   await expect(panel).toHaveCSS('width', testInfo.project.name === 'mobile' ? '272px' : '288px');
   // The width limit includes padding even when the host does not reset box sizing.
   if (testInfo.project.name === 'mobile') {
-    await page.evaluate(() => document.documentElement.style.setProperty('--space-unit', '6px'));
+    await page.evaluate(() => document.documentElement.style.setProperty('--ids-space-unit', '6px'));
     await expect.poll(async () => {
       const bounds = await panel.boundingBox();
       return bounds.x >= 0 && bounds.x + bounds.width <= page.viewportSize().width;
@@ -2907,17 +2937,19 @@ test('standalone calendar disabled days and controls inside Popover retain their
   const bundle=buildSync({
     stdin:{contents:`import * as React from 'react';
       import {createRoot} from 'react-dom/client';
-      import {DatePicker,Popover,TextField,Button,Grid,Icon} from '@idenflu/idf-ui-react';
+      import {DatePicker,Popover,TextField,Button,Grid} from '@idenflu/idf-ui-react';
+      import {SearchIcon} from '@idenflu/idf-ui-react/icons';
       const h=React.createElement;
       createRoot(document.getElementById('interactive')).render(h(React.Fragment,null,
         h(DatePicker,{label:'선택 가능 일자',defaultValue:'2026-11-12',min:'2026-11-12',max:'2026-11-20'}),
         h(Popover,{trigger:h('button', {type:'button'}, '검색 설정'),label:'검색 설정',defaultOpen:true},
-          h(TextField,{label:'프로젝트 검색',action:h(Button,{iconOnly:true,'aria-label':'검색 실행'},h(Icon,{name:'search'}))})),
+          h(TextField,{label:'프로젝트 검색',action:h(Button,{iconOnly:true,'aria-label':'검색 실행'},h(SearchIcon))})),
         h(Grid,{container:true,columns:2,gap:16},h('div',null,'첫 열'),h('div',null,'둘째 열'))
       ));`,resolveDir:resolve(__dirname,'..'),loader:'js'},
     bundle:true,write:false,platform:'browser',format:'iife',logLevel:'silent',
     // Resolve one React copy even when the repository root also installs React.
     alias:{
+      '@idenflu/idf-ui-react/icons':resolve(__dirname,'../packages/react/dist/icons/index.js'),
       '@idenflu/idf-ui-react':resolve(__dirname,'../packages/react/dist/index.js'),
       react:resolve(__dirname,'../packages/react/node_modules/react'),
       'react-dom':resolve(__dirname,'../packages/react/node_modules/react-dom'),
@@ -2937,7 +2969,7 @@ test('standalone calendar disabled days and controls inside Popover retain their
   const allowed=page.getByRole('button',{name:'2026년 11월 13일',exact:true});
   await expect(blocked).toBeDisabled();
   const disabledColor=await page.evaluate(()=>{
-    const probe=document.createElement('span');probe.style.color='var(--text-disabled)';document.body.append(probe);
+    const probe=document.createElement('span');probe.style.color='var(--ids-text-disabled)';document.body.append(probe);
     const color=getComputedStyle(probe).color;probe.remove();return color;
   });
   await expect(blocked).toHaveCSS('color',disabledColor);
@@ -2961,11 +2993,11 @@ test('Button, TextField, Select and NumberField share a row across type and cont
   )))), addPublicStyles);
 
   // Each docs screen setting changes one root token; the others keep their defaults.
-  const settings = [[], ['--font-size-base','18px'], ['--font-size-base','12px'], ['--line-height-base','32px'], ['--line-height-base','18px'], ['--control-base-height','48px'], ['--control-base-height','32px']];
+  const settings = [[], ['--ids-font-size-base','18px'], ['--ids-font-size-base','12px'], ['--ids-line-height-base','32px'], ['--ids-line-height-base','18px'], ['--ids-control-base-height','48px'], ['--ids-control-base-height','32px']];
   for (const [name, value] of settings) {
     const setting = name ? `${name}: ${value}` : '기본값';
     await page.locator('html').evaluate((root, [property, size]) => {
-      root.style.removeProperty('--font-size-base'); root.style.removeProperty('--line-height-base'); root.style.removeProperty('--control-base-height');
+      root.style.removeProperty('--ids-font-size-base'); root.style.removeProperty('--ids-line-height-base'); root.style.removeProperty('--ids-control-base-height');
       if (property) root.style.setProperty(property, size);
     }, [name, value]);
     await settleFonts(page);
@@ -3009,7 +3041,7 @@ test('Button, TextField, Select and NumberField share a row across type and cont
   await page.locator('html').evaluate(root => root.removeAttribute('style'));
   const focusColor = await page.evaluate(() => {
     const probe = document.body.appendChild(document.createElement('span'));
-    probe.style.color = 'var(--focus)';
+    probe.style.color = 'var(--ids-focus)';
     const color = getComputedStyle(probe).color;
     probe.remove();
     return color;
@@ -3046,10 +3078,10 @@ test('range fields fit their own panel at either viewport width, including large
     await panel.evaluate((root,{width,enlarged})=>{
       root.style.width=width+'px';
       Object.assign(root.style,{maxWidth:'none'});
-      for(const [name,value] of Object.entries({'--font-size-body':'18px','--space-unit':'6px','--control-base-height':'48px','--line-height-body':'32px'}))
+      for(const [name,value] of Object.entries({'--ids-font-size-body':'18px','--ids-space-unit':'6px','--ids-control-base-height':'48px','--ids-line-height-body':'32px'}))
         root.style.setProperty(name,enlarged?value:'');
     }, {width,enlarged});
-    const groups = panel.locator('.idsDatePicker-rangeGroup');
+    const groups = panel.locator('.idsField-pickerRangeGroup');
     await expect(groups).toHaveCount(8);
     await page.evaluate(()=>document.fonts.ready);
     const boxes=await groups.evaluateAll(nodes=>nodes.map(group=>{
@@ -3059,7 +3091,9 @@ test('range fields fit their own panel at either viewport width, including large
         action:group.querySelector('button').offsetWidth>0};
     }));
     for (const [i,box] of boxes.entries()) {
-      expect(box, JSON.stringify({width,enlarged,i})).toEqual({whole:true, stacked:width===272&&(enlarged||i>=4), action:true});
+      // Touch screens show field text at 16px, so two dates already stack at 272px.
+      const stacked = width===272 && (enlarged || i>=4 || Boolean(testInfo.project.use.hasTouch));
+      expect(box, JSON.stringify({width,enlarged,i})).toEqual({whole:true, stacked, action:true});
     }
   }
 });

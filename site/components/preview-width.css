@@ -1,7 +1,7 @@
 /* Documentation-only width frame for responsive examples. See PreviewWidth.tsx. */
 .preview-width {
   display: grid;
-  gap: var(--space-03);
+  gap: var(--ids-space-03);
   min-width: 0;
 }
 .preview-width-bar {
@@ -9,29 +9,29 @@
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--space-03) var(--space-04);
+  gap: var(--ids-space-03) var(--ids-space-04);
   min-width: 0;
-  padding: var(--space-03);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--control-radius);
-  background: var(--surface);
+  padding: var(--ids-space-03);
+  border: 1px solid var(--ids-border-subtle);
+  border-radius: var(--ids-control-radius);
+  background: var(--ids-surface);
 }
 .preview-width-reading {
   display: grid;
-  gap: var(--space-02);
+  gap: var(--ids-space-02);
   min-width: 0;
 }
 .preview-width-summary {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-01) var(--space-04);
+  gap: var(--ids-space-01) var(--ids-space-04);
   margin: 0;
   overflow-wrap: anywhere;
 }
 .preview-width-ranges {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-01);
+  gap: var(--ids-space-01);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -40,7 +40,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-02) var(--space-03);
+  gap: var(--ids-space-02) var(--ids-space-03);
   min-width: 0;
 }
 /* Without a Grid the bar holds only the width and the button that restores it. */
@@ -49,9 +49,9 @@
   justify-content: space-between;
 }
 .preview-width-size {
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
 }
 /* The frame adds no padding or border, so the example gets exactly the width shown. */
 .preview-width-stage {
@@ -65,7 +65,7 @@
   display: grid;
   flex: 1 1 auto;
   align-content: start;
-  gap: var(--space-04);
+  gap: var(--ids-space-04);
   min-width: 0;
 }
 .preview-width-area[data-resized] {
@@ -77,23 +77,23 @@
   align-items: center;
   justify-content: center;
   /* Width and border only: the frame subtracts the handle's box from the space it offers. */
-  width: max(24px, var(--space-06));
-  border-inline-start: 1px dashed var(--border-strong);
+  width: max(24px, var(--ids-space-06));
+  border-inline-start: 1px dashed var(--ids-border-strong);
   cursor: col-resize;
   touch-action: none;
 
   &::before {
     content: "";
     width: 4px;
-    height: var(--space-08);
+    height: var(--ids-space-08);
     border-radius: 2px;
-    background: var(--text-secondary);
+    background: var(--ids-text-secondary);
   }
   &:hover::before {
-    background: var(--primary);
+    background: var(--ids-primary);
   }
   &:focus-visible {
-    outline: 2px solid var(--focus);
+    outline: 2px solid var(--ids-focus);
     outline-offset: 2px;
   }
 }

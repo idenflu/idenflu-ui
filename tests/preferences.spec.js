@@ -41,9 +41,8 @@ async function metrics(page) {
     const body = getComputedStyle(document.body);
     // The submit Button and the standalone "기본 상태" TextField carry the package control size and radius.
     const button = document.querySelector('.route-text-fields button[type=submit]');
-    const label = [...document.querySelectorAll('.route-text-fields .idsField-label')].find(element => element.textContent.trim() === '기본 상태');
+    const label = [...document.querySelectorAll('.route-text-fields label')].find(element => element.textContent.trim() === '기본 상태');
     const input = document.getElementById(label.htmlFor);
-    if (!input.matches('.idsField-input') || input.closest('.idsField-group')) throw new Error('기본 상태 must be a standalone package input');
     const buttonStyle = getComputedStyle(button);
     const inputStyle = getComputedStyle(input);
     return {
@@ -90,7 +89,7 @@ test('previous defaults migrate to 36px while an explicit new 38px preference su
 
 test('size tokens render matching button, input and select heights at 32, 36 and 40px', async ({page}) => {
   await openApp(page,'foundations/sizes');
-  const sizes = await page.locator('.route-sizes .site-size-grid > section').evaluateAll(cards => cards.map(card => ['.idsButton-root','.idsField-input','.idsSelect-trigger'].map(selector => card.querySelector(selector).getBoundingClientRect().height)));
+  const sizes = await page.locator('.route-sizes .site-size-grid > section').evaluateAll(cards => cards.map(card => ['button','input:not([type="hidden"])','[role="combobox"]'].map(selector => card.querySelector(selector).getBoundingClientRect().height)));
   expect(sizes).toEqual([[32,32,32],[36,36,36],[40,40,40]]);
 });
 
@@ -132,9 +131,9 @@ test('live adjustments change rendered controls, persist on reload and copy curr
   const expectedCss = await page.evaluate(() => window.IdenfluPreferences.cssText());
   await page.getByRole('button', {name:'CSS 복사',exact:true}).click();
   await expect.poll(() => page.evaluate(() => window.copiedPreferenceCss)).toBe(expectedCss);
-  expect(expectedCss).toContain('--font-size-base: 16px');
-  expect(expectedCss).toContain('--space-unit: 5px');
-  expect(expectedCss).toContain('--control-base-height: 44px');
+  expect(expectedCss).toContain('--ids-font-size-base: 16px');
+  expect(expectedCss).toContain('--ids-space-unit: 5px');
+  expect(expectedCss).toContain('--ids-control-base-height: 44px');
 });
 
 test('corrupt stored preferences recover to rendered defaults', async ({ page }) => {
@@ -185,24 +184,29 @@ test('storage failures retain in-memory adjustments and report an unsaved prefer
 });
 
 test('reset restores defaults without losing theme, form edits or validation state', async ({ page }) => {
-  await openApp(page, 'patterns/form/profile');
+  await page.goto('/index.html#/patterns/form/profile');
+  const save = page.getByRole('button', {name:'변경사항 저장', exact:true});
+  const profile = page.locator('form').filter({has:save});
+  await expect(profile).toBeVisible();
   await page.locator('.theme-toggle').click();
   const theme = await page.evaluate(() => ({ current: document.documentElement.dataset.theme, saved: localStorage.getItem('idenflu-ui-theme') }));
-  await page.getByRole('textbox', {name:'이름',exact:true}).fill('편집 중인 사용자');
-  await page.getByRole('textbox', {name:'이메일',exact:true}).fill('invalid-email');
-  await page.locator('.route-profile form button[type="submit"]').click();
-  await expect(page.getByRole('textbox', {name:'이메일',exact:true})).toHaveAttribute('aria-invalid', 'true');
+  const name = profile.getByRole('textbox', {name:'이름',exact:true});
+  const email = profile.getByRole('textbox', {name:'이메일',exact:true});
+  await name.fill('편집 중인 사용자');
+  await email.fill('invalid-email');
+  await save.click();
+  await expect(email).toHaveAttribute('aria-invalid', 'true');
   await page.evaluate((value) => window.IdenfluPreferences.set(value), custom);
   await openSettings(page);
   await page.locator('#site-settings-dialog').getByRole('button', {name:'초기화',exact:true}).click();
   expect(await preferences(page)).toEqual(defaults);
   await expectRanges(page, defaults);
-  await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--font-size-base').trim())).toBe('0.875rem');
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ids-font-size-base').trim())).toBe('0.875rem');
   expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBeNull();
   expect(await page.evaluate(() => ({ current: document.documentElement.dataset.theme, saved: localStorage.getItem('idenflu-ui-theme') }))).toEqual(theme);
-  await expect(page.getByRole('textbox', {name:'이름',exact:true})).toHaveValue('편집 중인 사용자');
-  await expect(page.getByRole('textbox', {name:'이메일',exact:true})).toHaveValue('invalid-email');
-  await expect(page.getByRole('textbox', {name:'이메일',exact:true})).toHaveAttribute('aria-invalid', 'true');
+  await expect(name).toHaveValue('편집 중인 사용자');
+  await expect(email).toHaveValue('invalid-email');
+  await expect(email).toHaveAttribute('aria-invalid', 'true');
   await page.locator('#site-preferences-close').click();
   await page.reload();
   await page.waitForFunction(() => Boolean(window.IdenfluPreferences));
@@ -305,4 +309,59 @@ test('built React documentation loads preferences early and consumer styles reta
   }, {files, markup});
   expect(consumer).toEqual({ font: 14, height: 36, runtime: false, dialog: false });
   expect(errors).toEqual([]);
+});
+
+test('copied CSS alone reproduces the live controls, selected rows and status colors', async ({page}) => {
+  const markup = renderToStaticMarkup(h('main', null,
+    h(C.Button, {id:'action'}, '저장'),
+    h(C.TextField, {id:'field', label:'이름', defaultValue:'프로젝트'}),
+    h(C.Table, {interactive:true}, h(C.TableBody, null,
+      h(C.TableRow, {id:'row', 'data-selected':'true'}, h(C.TableCell, null, '선택한 행')))),
+    h(C.Badge, {id:'badge', color:'info'}, '안내'),
+    h(C.Badge, {id:'fill', color:'danger', variant:'fill'}, '오류'),
+    h(C.Chip, {id:'chip', color:'primary', 'aria-pressed':false}, '미선택'),
+    h(C.Chip, {id:'selected', color:'primary', 'aria-pressed':true}, '선택'),
+  ));
+  const mount = async () => {
+    await page.goto('/tests/fixtures/blank.html');
+    await page.setContent(`<!doctype html><html lang="ko"><body>${markup}</body></html>`);
+    await page.addStyleTag({url:'/packages/react/dist/styles.css'});
+    await page.addStyleTag({content:'* { transition: none !important; }'});
+  };
+  const measure = async () => {
+    const samples = {};
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await page.mouse.move(0, 0);
+      for (const id of ['action','field','row','badge','fill','chip','selected']) {
+        const element = page.locator('#' + id);
+        const read = () => element.evaluate(node => {
+          const {color, backgroundColor, borderTopColor, boxShadow} = getComputedStyle(node);
+          return {color, backgroundColor, borderTopColor, boxShadow};
+        });
+        samples[theme + id] = await read();
+        await element.hover();
+        samples[theme + id + 'Hover'] = await read();
+        await page.mouse.move(0, 0);
+      }
+    }
+    return samples;
+  };
+  await mount();
+  await page.addScriptTag({path:'site/preferences.js'});
+  const css = await page.evaluate(() => {
+    window.IdenfluPreferences.set({colors:{
+      light:{'--ids-primary':'#6d28d9','--ids-info':'#176e92','--ids-danger':'#ffaaaa','--ids-canvas':'#f5f5f5'},
+      dark:{'--ids-primary':'#ffeb3b','--ids-info':'#79dcfa','--ids-danger':'#a52020','--ids-canvas':'#3a3a3a'},
+    }});
+    return window.IdenfluPreferences.cssText();
+  });
+  expect(css).not.toMatch(/\.ids|--(?!ids-)/);
+  const live = await measure();
+  expect(live.lightaction.backgroundColor).toBe('rgb(109, 40, 217)');
+  expect(live.darkselected.backgroundColor).toBe('rgb(255, 235, 59)');
+  expect(live.lightrow.backgroundColor).not.toBe(live.lightrowHover.backgroundColor);
+  await mount();
+  await page.addStyleTag({content:css});
+  expect(await measure()).toEqual(live);
 });

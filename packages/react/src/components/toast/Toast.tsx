@@ -1,9 +1,8 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
-import { feedbackIconNames } from "../../shared/status-icons";
-import { Icon } from "../icon/Icon";
-import { IconButton } from "../icon-button/IconButton";
+import { feedbackIcons } from "../../shared/status-icons";
 import { XIcon } from "../../icons";
+import { IconButton } from "../icon-button/IconButton";
 import { useLocale } from "../locale/LocaleProvider";
 
 export interface ToastProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -72,7 +71,7 @@ export const Toast = React.forwardRef<
 }, ref) {
   const { toast: text } = useLocale().messages;
   const indicator =
-    icon === undefined ? <Icon name={feedbackIconNames[severity]} /> : icon;
+    icon === undefined ? React.createElement(feedbackIcons[severity]) : icon;
 
   return (
     <div
@@ -88,10 +87,11 @@ export const Toast = React.forwardRef<
         </span>
       )}
       <p className="idsToast-message">{children}</p>
-      {action && <div className="idsToast-action">{action}</div>}
+      {action && <div className="idsToast-action" data-ids-action={variant === "fill" ? "on-color" : "compact"}>{action}</div>}
       {onClose && (
         <IconButton
           className="idsToast-dismiss"
+          data-ids-dismiss={variant === "fill" ? "on-color" : "default"}
           label={closeLabel ?? text.dismiss}
           onClick={onClose}
         >

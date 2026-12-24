@@ -1,59 +1,57 @@
 .idsTooltip-root {
-  --tooltip-hover-bridge-size: var(--space-02);
+  --_ids-tooltip-hover-bridge-size: var(--ids-space-02);
 
   display: inline-flex;
   position: relative;
 
-  &.idsTooltip-open > .idsTooltip-content {
+  &[data-open="true"] > :where(.idsTooltip-content) {
     display: block;
   }
+}
 
-  & > .idsTooltip-content:popover-open {
-    position: fixed;
-    inset: auto;
-    margin: 0;
-    overflow: visible;
-  }
+.idsTooltip-nestedTrigger {
+  flex: 1 1 auto;
+  border-radius: inherit;
 }
 
 .idsTooltip-content {
   display: none;
   position: absolute;
-  z-index: var(--z-tooltip);
+  z-index: var(--ids-z-tooltip);
   width: max-content;
   max-width: min(260px, calc(100vw - 48px));
   border: 0;
-  border-radius: var(--control-radius);
-  padding-block: var(--space-01);
-  padding-inline: calc(var(--space-unit) * 2.5);
+  border-radius: var(--ids-control-radius);
+  padding-block: var(--ids-space-01);
+  padding-inline: calc(var(--ids-space-unit) * 2.5);
   /* The surface keeps one dark value in both themes, so its text does too. */
-  background: var(--color-neutral-800);
-  color: var(--color-white);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
+  background: var(--ids-color-neutral-800);
+  color: var(--ids-color-white);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
   pointer-events: auto;
 
   &::after {
     content: "";
     position: absolute;
     inset: 100% 0 auto;
-    height: var(--tooltip-hover-bridge-size);
+    height: var(--_ids-tooltip-hover-bridge-size);
   }
 
-  &[data-side="bottom"]::after {
+  &:where([data-side="bottom"])::after {
     inset: auto 0 100%;
   }
 
-  &:is([data-side="left"], [data-side="right"])::after {
-    width: var(--tooltip-hover-bridge-size);
+  &:where([data-side="left"], [data-side="right"])::after {
+    width: var(--_ids-tooltip-hover-bridge-size);
     height: auto;
   }
 
-  &[data-side="left"]::after {
+  &:where([data-side="left"])::after {
     inset: 0 auto 0 100%;
   }
 
-  &[data-side="right"]::after {
+  &:where([data-side="right"])::after {
     inset: 0 100% 0 auto;
   }
 }

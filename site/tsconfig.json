@@ -12,11 +12,18 @@
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "paths": {
+      "@idenflu/idf-ui-react/theme": ["../packages/react/dist/theme.d.ts"],
       "@idenflu/idf-ui-react": [
         "../packages/react/dist/index.d.ts"
       ],
       "@idenflu/idf-ui-react/icons": [
         "../packages/react/dist/icons/index.d.ts"
+      ],
+      "@idenflu/idf-ui-react/icons/dynamic": [
+        "../packages/react/dist/icons/dynamic.d.ts"
+      ],
+      "@idenflu/idf-ui-react/icons/names": [
+        "../packages/react/dist/icons/names.d.ts"
       ],
       "react": [
         "../packages/react/node_modules/@types/react"

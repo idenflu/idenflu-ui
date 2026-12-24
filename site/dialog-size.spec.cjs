@@ -103,9 +103,9 @@ test('dialog presets and pixel widths fit the viewport with the shared margin', 
   }
 });
 
-// #5: --dialog-size is read, not declared, so an area value sizes the unsized dialogs inside it.
-test('an area --dialog-size sizes unsized dialogs while presets and pixel sizes keep their widths', {tag:'@mobile'}, async ({page}) => {
-  await mountFixture(page, '--dialog-size: 500px; --dialog-shadow: none');
+// #5: --ids-dialog-size is read, not declared, so an area value sizes the unsized dialogs inside it.
+test('an area --ids-dialog-size sizes unsized dialogs while presets and pixel sizes keep their widths', {tag:'@mobile'}, async ({page}) => {
+  await mountFixture(page, '--ids-dialog-size: 500px; --ids-dialog-shadow: none');
   const viewportWidth = page.viewportSize().width;
   for (const [label, size] of [['Compact', 500], ['Long text', 500], ['Small', 360], ['Large', 800], ['Custom', 720]]) {
     await page.getByRole('button', {name: label, exact: true}).click();

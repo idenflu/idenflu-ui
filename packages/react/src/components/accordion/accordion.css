@@ -1,22 +1,22 @@
 .idsAccordion-root {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--ids-border);
 }
 
 .idsAccordion-item {
-  padding-block-end: var(--space-04);
-  border-bottom: 1px solid var(--border);
+  padding-block-end: var(--ids-space-04);
+  border-bottom: 1px solid var(--ids-border);
 }
 
 .idsAccordion-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-04);
+  gap: var(--ids-space-04);
   /* The padding makes the whole row pressable; the margin gives back the space below it. */
-  margin-block-end: calc(-1 * var(--space-04));
-  padding-block: var(--space-04);
-  padding-inline: var(--space-03);
-  font-weight: var(--font-weight-medium);
+  margin-block-end: calc(-1 * var(--ids-space-04));
+  padding-block: var(--ids-space-04);
+  padding-inline: var(--ids-space-03);
+  font-weight: var(--ids-font-weight-medium);
   cursor: pointer;
 
   &::-webkit-details-marker {
@@ -29,17 +29,17 @@
 
   &:focus-visible {
     /* The transparent outline becomes visible in forced colors, where box-shadow is dropped. */
-    outline: 2px solid transparent;
+    outline: var(--_ids-focus-width) solid transparent;
     outline-offset: -2px;
-    box-shadow: inset 0 0 0 2px var(--focus);
+    box-shadow: inset 0 0 0 var(--_ids-focus-width) var(--ids-focus);
   }
 }
 
 .idsAccordion-icon {
   flex: none;
-  transition: rotate var(--motion-fast) var(--motion-easing);
+  transition: rotate var(--ids-motion-fast) var(--ids-motion-easing);
 
-  .idsAccordion-item[open] > .idsAccordion-header > & {
+  [open]:where(.idsAccordion-item) > :where(.idsAccordion-header) > & {
     rotate: 180deg;
   }
 
@@ -49,8 +49,7 @@
 }
 
 .idsAccordion-body {
-  margin-block-start: var(--space-04);
-  padding-inline: var(--space-03) calc(var(--space-03) + var(--space-08));
-  color: var(--text-secondary);
-  word-break: keep-all;
+  margin-block-start: var(--ids-space-04);
+  padding-inline: var(--ids-space-03) calc(var(--ids-space-03) + var(--ids-space-08));
+  color: var(--ids-text-secondary);
 }

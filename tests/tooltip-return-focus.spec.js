@@ -26,7 +26,7 @@ const source = `
   }
 `;
 const button = (page, name) => page.getByRole('button', { name, exact: true });
-const tooltips = page => page.locator('.idsTooltip-open');
+const tooltips = page => page.locator('.idsTooltip-root[data-open="true"]');
 
 test('closing a dialog, drawer or menu with the mouse leaves no tooltip behind', async ({ page }) => {
   const errors = await mountPackage(page, source);

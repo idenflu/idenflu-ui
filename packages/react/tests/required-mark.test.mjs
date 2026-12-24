@@ -1,3 +1,4 @@
+import { Icon } from '../dist/icons/dynamic.js';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +17,7 @@ const { createRoot, hydrateRoot } = await import('react-dom/client');
 const { renderToString } = await import('react-dom/server');
 const {
   LocaleProvider, TextField, TextArea, NumberField, Select, SearchSelect, MultiSelect, TreeSelect, DatePicker, DateRangePicker,
-  TimePicker, DateTimePicker, DateTimeRangePicker, FileUpload, CheckboxGroup, RadioGroup, Checkbox, Radio, Icon,
+  TimePicker, DateTimePicker, DateTimeRangePicker, FileUpload, CheckboxGroup, RadioGroup, Checkbox, Radio,
 } = await import('../dist/index.js');
 const { act, createElement: h } = React;
 after(() => dom.window.close());

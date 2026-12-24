@@ -44,16 +44,16 @@ export function OrgUsersDemo() {
 
   return (
     // The tree sits beside the list from a medium width and above it on narrow screens.
-    <Grid container columns={{ xs: 1, md: 4 }} gap="space-06" alignItems="start" style={{ color: "var(--text)" }}>
-      <Box as="section" aria-label="조직도" minWidth={0} padding="var(--space-03)"
-        border="1px solid var(--border)" borderRadius="var(--control-radius)">
+    <Grid container columns={{ xs: 1, md: 4 }} gap="space-06" alignItems="start" style={{ color: "var(--ids-text)" }}>
+      <Box as="section" aria-label="조직도" minWidth={0} padding="var(--ids-space-03)"
+        border="1px solid var(--ids-border)" borderRadius="var(--ids-control-radius)">
         <Tree label="부서" items={organization} value={team} onValueChange={setTeam}
           expanded={expanded} onExpandedChange={setExpanded} />
       </Box>
 
       <Grid size={{ xs: 1, md: 3 }} minWidth={0}>
-        <Box as="section" aria-labelledby={titleId} display="grid" gap="var(--space-03)" minWidth={0}>
-          <Box display="flex" flexWrap="wrap" alignItems="baseline" justifyContent="space-between" gap="var(--space-01) var(--space-04)">
+        <Box as="section" aria-labelledby={titleId} display="grid" gap="var(--ids-space-03)" minWidth={0}>
+          <Box display="flex" flexWrap="wrap" alignItems="baseline" justifyContent="space-between" gap="var(--ids-space-01) var(--ids-space-04)">
             <Heading as="h3" size="sm" id={titleId} style={{ margin: 0 }}>{teamNames[team]}</Heading>
             <Caption role="status">{teamNames[team]} 사용자 {members.length}명</Caption>
           </Box>
@@ -71,7 +71,7 @@ export function OrgUsersDemo() {
               {members.map((user) => (
                 <TableRow key={user.id}>
                   <TableHeaderCell scope="row">
-                    <Box as="span" display="flex" alignItems="center" gap="var(--space-02)" style={{ whiteSpace: "nowrap" }}>
+                    <Box as="span" display="flex" alignItems="center" gap="var(--ids-space-02)" style={{ whiteSpace: "nowrap" }}>
                       <Avatar size="sm" shape="circle" color="neutral" aria-hidden="true">{user.name.slice(0, 1)}</Avatar>
                       {user.name}
                     </Box>

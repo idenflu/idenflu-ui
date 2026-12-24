@@ -14,25 +14,15 @@ import {
   Spinner,
   Splitter,
   TextField,
-  type ChipColor,
 } from "@idenflu/idf-ui-react";
+import { sampleProjects, statusColor, type Project } from "../project-data";
 
-type Project = { id: string; name: string; team: string; owner: string; status: string; due: string };
 type ProjectDetail = { progress: number; description: string };
 type Outcome = "success" | "slow" | "error";
 type DetailState = { id: string; status: "loading" | "error" | "success"; data?: ProjectDetail };
 type RequestLog = { id: number; name: string; state: "pending" | "applied" | "ignored" | "failed" };
 
-const projectRows: Project[] = [
-  { id: "PRJ-001", name: "디자인 시스템 v2", team: "프로덕트 디자인", owner: "김민수", status: "진행 중", due: "2026-11-12" },
-  { id: "PRJ-002", name: "모바일 앱 온보딩", team: "프로덕트 디자인", owner: "이서연", status: "검토 중", due: "2026-11-16" },
-  { id: "PRJ-003", name: "파트너 포털", team: "플랫폼 개발", owner: "박지훈", status: "진행 중", due: "2026-11-20" },
-  { id: "PRJ-004", name: "브랜드 가이드 개편", team: "브랜드 디자인", owner: "정수빈", status: "준비 중", due: "2026-11-24" },
-  { id: "PRJ-005", name: "고객 피드백 분석", team: "프로덕트 디자인", owner: "이서연", status: "완료", due: "2026-11-05" },
-  { id: "PRJ-006", name: "파일 공유 개선", team: "플랫폼 개발", owner: "박지훈", status: "진행 중", due: "2026-11-25" },
-  { id: "PRJ-007", name: "접근성 점검", team: "프로덕트 디자인", owner: "김민수", status: "검토 중", due: "2026-11-18" },
-  { id: "PRJ-008", name: "연간 캠페인 준비", team: "브랜드 디자인", owner: "정수빈", status: "준비 중", due: "2026-12-02" },
-];
+const projectRows = sampleProjects.slice(0, 8);
 const details: Record<string, ProjectDetail> = {
   "PRJ-001": { progress: 72, description: "공통 컴포넌트의 사용 규칙을 정리하고 제품 화면에 일관된 경험을 적용합니다." },
   "PRJ-002": { progress: 90, description: "새 사용자가 주요 기능을 이해하고 첫 작업을 완료할 수 있도록 진입 과정을 개선합니다." },
@@ -55,9 +45,6 @@ const requestStateText = {
   ignored: "늦게 도착해 무시",
   failed: "실패",
 };
-
-const statusColor = (status: string): ChipColor =>
-  status === "완료" ? "success" : status === "준비 중" ? "neutral" : "info";
 
 const matches = (project: Project, query: string) =>
   `${project.name} ${project.id} ${project.owner}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
@@ -169,8 +156,8 @@ export function MasterDetailDemo() {
     : `${selected.name} 상세 정보를 표시합니다.`;
 
   const listPanel = (
-    <Box display="grid" gridTemplateRows="auto minmax(0, 1fr)" gap="var(--space-03)" minWidth={0} minHeight={0}
-      height="100%" padding="var(--space-03)">
+    <Box display="grid" gridTemplateRows="auto minmax(0, 1fr)" gap="var(--ids-space-03)" minWidth={0} minHeight={0}
+      height="100%" padding="var(--ids-space-03)">
       <TextField label="프로젝트 검색" type="search" autoComplete="off" placeholder="이름, ID, 담당자"
         value={query} onChange={(event) => changeQuery(event.target.value)} />
       <SelectableList aria-label="프로젝트 목록" maxHeight={layout === "stacked" ? 240 : undefined}
@@ -180,7 +167,7 @@ export function MasterDetailDemo() {
             onClick={() => select(project)}>
             <Box as="span" display="grid" minWidth={0} style={{ textAlign: "start" }}>
               <span>{project.name}</span>
-              <small style={{ color: "var(--text-secondary)" }}>{project.id} · {project.owner}</small>
+              <small style={{ color: "var(--ids-text-secondary)" }}>{project.id} · {project.owner}</small>
             </Box>
             <Chip color={statusColor(project.status)}>{project.status}</Chip>
           </SelectableListItem>
@@ -191,14 +178,14 @@ export function MasterDetailDemo() {
   );
 
   const detailPanel = (
-    <Box as="section" aria-label="프로젝트 상세" display="grid" gap="var(--space-04)" minWidth={0}
-      padding="var(--space-04)" style={{ alignContent: "start" }} aria-busy={current?.status === "loading"}>
+    <Box as="section" aria-label="프로젝트 상세" display="grid" gap="var(--ids-space-04)" minWidth={0}
+      padding="var(--ids-space-04)" style={{ alignContent: "start" }} aria-busy={current?.status === "loading"}>
       <Caption as="p" role="status">{statusText}</Caption>
       {!selected ? (
         <p style={{ margin: 0 }}>목록에서 프로젝트를 선택하면 상세 정보가 여기에 표시됩니다.</p>
       ) : <>
         <header>
-          <small style={{ color: "var(--text-secondary)" }}>{selected.id} · {selected.team}</small>
+          <small style={{ color: "var(--ids-text-secondary)" }}>{selected.id} · {selected.team}</small>
           <Heading as="h3" size="sm" ref={detailTitle} id={titleId} tabIndex={-1}>
             {selected.name}
           </Heading>
@@ -210,7 +197,7 @@ export function MasterDetailDemo() {
           </Alert>
         )}
         {current?.status === "success" && current.data && (
-          <Box as="dl" display="grid" gridTemplateColumns="max-content minmax(0, 1fr)" gap="var(--space-03) var(--space-05)"
+          <Box as="dl" display="grid" gridTemplateColumns="max-content minmax(0, 1fr)" gap="var(--ids-space-03) var(--ids-space-05)"
             margin={0} aria-labelledby={titleId}>
             <dt>상태</dt>
             <dd style={{ margin: 0 }}><Chip color={statusColor(selected.status)}>{selected.status}</Chip></dd>
@@ -220,7 +207,7 @@ export function MasterDetailDemo() {
             <dd style={{ margin: 0 }}>{selected.due}</dd>
             <dt>진행률</dt>
             <dd style={{ margin: 0 }}>
-              <Box display="flex" alignItems="center" gap="var(--space-02)">
+              <Box display="flex" alignItems="center" gap="var(--ids-space-02)">
                 <Progress value={current.data.progress} max={100} aria-label={`${selected.name} 진행률`} />
                 <span>{current.data.progress}%</span>
               </Box>
@@ -234,9 +221,9 @@ export function MasterDetailDemo() {
   );
 
   return (
-    <Box display="grid" gap="var(--space-04)" minWidth={0} color="var(--text)">
-      <Box display="flex" flexWrap="wrap" alignItems="flex-end" gap="var(--space-03)"
-        padding="var(--space-03)" border="1px dashed var(--border)" borderRadius="var(--control-radius)">
+    <Box display="grid" gap="var(--ids-space-04)" minWidth={0} color="var(--ids-text)">
+      <Box display="flex" flexWrap="wrap" alignItems="flex-end" gap="var(--ids-space-03)"
+        padding="var(--ids-space-03)" border="1px dashed var(--ids-border)" borderRadius="var(--ids-control-radius)">
         <Box width="min(100%, 14rem)">
           <Select label="다음 상세 응답" options={outcomeOptions} value={outcome}
             onValueChange={(value) => setOutcome(value as Outcome)} />
@@ -250,7 +237,7 @@ export function MasterDetailDemo() {
           colors of the unmeasured render. The key then stays, so later changes keep focus and motion. */}
       <Segmented key={measuredNarrow === null ? "unmeasured" : "measured"} label="배치" options={layoutOptions} value={layout} onValueChange={setLayout} />
 
-      <Box ref={area} border="1px solid var(--border)" borderRadius="var(--control-radius)" minWidth={0}>
+      <Box ref={area} border="1px solid var(--ids-border)" borderRadius="var(--ids-control-radius)" minWidth={0}>
         {layout === "split" ? (
           // ArrowLeft and ArrowRight on the handle change the ratio, Home and End jump to
           // the limits and Enter restores the initial width.
@@ -261,15 +248,15 @@ export function MasterDetailDemo() {
         ) : (
           // The list comes first in both layouts, so reading and Tab order stay the same.
           <Box display="grid">
-            <Box style={{ borderBottom: "1px solid var(--border)" }}>{listPanel}</Box>
+            <Box style={{ borderBottom: "1px solid var(--ids-border)" }}>{listPanel}</Box>
             {detailPanel}
           </Box>
         )}
       </Box>
 
-      <Box display="grid" gap="var(--space-02)">
+      <Box display="grid" gap="var(--ids-space-02)">
         <Caption as="p">상세 요청 기록 (최근 4건)</Caption>
-        <Box as="ul" aria-label="상세 요청 기록" display="grid" gap="var(--space-01)" margin={0} padding={0}
+        <Box as="ul" aria-label="상세 요청 기록" display="grid" gap="var(--ids-space-01)" margin={0} padding={0}
           style={{ listStyle: "none" }}>
           {requests.length ? requests.map((request) => (
             <li key={request.id}>요청 {request.id} · {request.name} — {requestStateText[request.state]}</li>

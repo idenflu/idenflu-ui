@@ -81,6 +81,11 @@ test('published ESM lets apps drop unused components', async () => {
   // Button renders its own spinner while loading. Any other component class
   // means unrelated initialisation leaked into a Button-only app.
   assert.deepEqual([...button.classes].sort(), ['idsButton', 'idsControl', 'idsSpinner']);
+  // A table or RegExp built at module level stays in every app, since a bundler cannot tell the call is pure.
+  for (const [name, text] of [['typeahead keys', 'hk ho hl'], ['AM and PM forms', '[ap]\\.?m']]) {
+    assert.ok(all.code.includes(text), `${name} are in the full package`);
+    assert.ok(!button.code.includes(text), `${name} stay out of a Button app`);
+  }
   for (const leaked of ['idsDatePicker', 'idsTimePicker', 'idsDialog', 'idsTree', 'idsTreeSelect', 'idsFilterBar', 'idsDataGrid', 'idsToast']) {
     assert.ok(!form.classes.has(leaked), `form app excludes ${leaked}`);
   }
@@ -106,12 +111,21 @@ export const element = createElement(Button, { loading: false }, createElement(S
 
 // The installed-package check (npm run test:package) compares the same samples with this budget.
 test('sample apps stay within their bundle size budget', async () => {
-  const results = await measureSizeSamples({ build, resolveDir: root, from: { js: './dist/index.js', css: './dist/styles.css' } });
+  const results = await measureSizeSamples({ build, resolveDir: root, from: {
+    js: './dist/index.js', css: './dist/styles.css',
+    icons: './dist/icons/index.js', dynamic: './dist/icons/dynamic.js', names: './dist/icons/names.js',
+  } });
   const grammar = file => file.endsWith('dist/highlight-code.js');
   assert.ok(results['code-block'].kept.some(grammar), 'a CodeBlock app keeps the grammar module');
   assert.equal(results['code-block'].deferredGzip, 0, 'CodeBlock grammars load with the first screen');
   assert.ok(results['code-block-route'].kept.some(grammar));
   assert.deepEqual(results.styles.fonts.count, 1, 'styles.css emits one font file');
+  const kept = name => results[name].kept.filter(file => !file.startsWith('size-sample:'));
+  assert.deepEqual(kept('icon-names'), ['dist/icons/names.js'], 'a list of names brings neither drawings nor a renderer');
+  assert.ok(!kept('icon-static').some(file => /icons\/(dynamic|names)\.js$/.test(file)));
+  assert.ok(!kept('icon-dynamic').includes('dist/icons/names.js'));
+  assert.ok(results['icon-static'].gzip < 1000, `one icon stays small: ${results['icon-static'].gzip} B gzip`);
+  assert.ok(results['icon-picker'].gzip <= 10_000, `names with the dynamic Icon stay under 10 KB: ${results['icon-picker'].gzip} B gzip`);
   if (process.env.UPDATE_BUNDLE_SIZE === '1') {
     await writeSizeBudget(results);
     return;

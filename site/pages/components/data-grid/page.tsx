@@ -15,6 +15,11 @@ import { DataGridSelectionScopeDemo } from './selection-scope-demo';
 import { DataGridColumnResetDemo } from './column-reset-demo';
 import { DataGridColumnSettingsDemo } from './column-settings-demo';
 import { DataGridExportValuesDemo } from './export-values-demo';
+import { DataGridExportColumnsDemo } from './export-columns-demo';
+import { DataGridSlotsDemo } from './slots-demo';
+import { DataGridCardsDemo } from './cards-demo';
+import { DataGridTruncateDemo } from './truncate-demo';
+import { DataGridSortOrderDemo } from './sort-order-demo';
 import { DataGridLinesDemo } from './lines-demo';
 import { DataGridPlaygroundDemos } from './playground-demo';
 
@@ -49,7 +54,7 @@ const money = new Intl.NumberFormat('ko-KR');
 const projectColumns:DataGridColumn<Project>[] = [
   {id:'name',header:'프로젝트',accessor:row=>row.name,width:260,minWidth:160,pinned:'start',filter:'text',cell:row=><div className="site-grid-project"><strong>{row.name}</strong><small>{row.id}</small></div>},
   {id:'team',header:'담당 팀',accessor:row=>row.team,width:170,filter:'select',filterOptions:teams.map(value=>({value,label:value}))},
-  {id:'owner',header:'담당자',accessor:row=>row.owner,width:130,filter:'text',cell:row=>row.owner ?? <span style={{color:'var(--text-secondary)'}}>미지정</span>},
+  {id:'owner',header:'담당자',accessor:row=>row.owner,width:130,filter:'text',cell:row=>row.owner ?? <span style={{color:'var(--ids-text-secondary)'}}>미지정</span>},
   {id:'status',header:'상태',accessor:row=>row.status,width:130,filter:'select',filterOptions:statuses.map(value=>({value,label:value})),cell:row=><ProjectStatusChip value={row.status} />},
   {id:'progress',header:'진행률',accessor:row=>row.progress,width:150,align:'end',filter:'number',cell:row=><div className="site-grid-progress"><span>{row.progress}%</span><Progress value={row.progress} max={100} aria-label={`${row.name} 진행률`} /></div>},
   {id:'budget',header:'예산',accessor:row=>row.budget,width:170,align:'end',filter:'number',cell:row=>`${money.format(row.budget)}원`},
@@ -58,7 +63,7 @@ const projectColumns:DataGridColumn<Project>[] = [
 const responsiveColumns:DataGridColumn<Project>[] = [
   {id:'name',header:'프로젝트',accessor:row=>row.name,flex:2,minWidth:180,pinned:'start'},
   {id:'team',header:'담당 팀',accessor:row=>row.team,flex:1,minWidth:120,maxWidth:260},
-  {id:'owner',header:'담당자',accessor:row=>row.owner,width:'25%',minWidth:110,maxWidth:300,cell:row=>row.owner ?? <span style={{color:'var(--text-secondary)'}}>미지정</span>},
+  {id:'owner',header:'담당자',accessor:row=>row.owner,width:'25%',minWidth:110,maxWidth:300,cell:row=>row.owner ?? <span style={{color:'var(--ids-text-secondary)'}}>미지정</span>},
   {id:'status',header:'상태',accessor:row=>row.status,width:120,minWidth:120,maxWidth:120,resizable:false,cell:row=><ProjectStatusChip value={row.status} />},
 ];
 
@@ -160,7 +165,7 @@ const [sortModel, setSortModel] = useState<DataGridSort[]>([{ columnId: "name", 
       <p>행이 많으면 <a className="foundation-token-link" href="#/components/data-grid?section=doc-components-data-grid-section-7">가상 스크롤</a>로 화면 근처의 행만 렌더링합니다. 이때도 전체 데이터는 브라우저 메모리에 있어야 합니다.</p>
       <dl className="detail-list site-grid-guidelines">
         <div><dt>필터와 정렬</dt><dd>검색과 열별 필터는 AND로 적용합니다. 클릭은 단일 정렬, Shift+클릭은 다중 정렬입니다. 오름차순 → 내림차순 → 해제 순서이며 숫자는 정렬 우선순위입니다. null, undefined, 빈 문자열, NaN은 빈 값으로 보고 정렬 방향과 관계없이 각 조건의 마지막에 표시합니다. 빈 값끼리는 다음 정렬 조건을 따릅니다.</dd></div>
-        <div><dt>행 선택</dt><dd>행의 일반 영역 또는 체크박스로 선택합니다. 편집 버튼·링크·입력 컨트롤과 텍스트 드래그는 선택을 변경하지 않습니다. selectOnRowClick을 false로 설정하면 체크박스로만 선택합니다.</dd></div>
+        <div><dt>행 선택</dt><dd>행의 일반 영역 또는 체크박스로 선택합니다. Shift+클릭하면 직전에 바꾼 행부터 클릭한 행까지 현재 표시 순서대로 한 번에 선택하거나 해제합니다. 범위는 현재 페이지 안에서만 적용하며 선택할 수 없는 행은 건너뜁니다. 편집 버튼·링크·입력 컨트롤과 텍스트 드래그는 선택을 변경하지 않습니다. selectOnRowClick을 false로 설정하면 체크박스로만 선택합니다.</dd></div>
         <div><dt>키보드</dt><dd>Tab으로 컨트롤을 탐색합니다. 열 경계에서 ←·→는 10px, Shift와 함께 누르면 1px씩 조절하며 Home·End는 최소·최대 너비로 이동합니다. Enter는 원래 너비 설정을 복구합니다.</dd></div>
         <div><dt>데이터 연결</dt><dd>행은 고유하고 안정적인 ID가 필요합니다. 편집 결과는 onCellEdit에서 rows 상태를 갱신하세요. 서버 저장은 이 콜백에서 별도로 연결합니다.</dd></div>
         <div><dt>가상 스크롤</dt><dd>virtualized를 켜면 화면 근처 행과 입력·포커스 유지에 필요한 행을 렌더링합니다. 기본은 페이지 이동 없이 전체 검색 결과를 스크롤하며, pagination을 지정하면 페이지 이동과 함께 사용할 수 있습니다.</dd></div>
@@ -198,6 +203,7 @@ const [sortModel, setSortModel] = useState<DataGridSort[]>([{ columnId: "name", 
     <DataGridMultiFilterDemo />
     <DataGridDateFilterDemo />
     <DataGridFooterDemo />
+    <DataGridSlotsDemo />
     <Section title="셀 편집과 값 바인딩" description="텍스트·숫자 편집, 입력 검증과 읽기 전용 행을 비교합니다. 저장한 값은 React 상태에 반영되어 다시 검색·정렬할 수 있습니다.">
       <DataGrid label="작업 편집 데이터그리드" rows={tasks} columns={taskColumns}
         className="site-grid-edit-example"
@@ -298,7 +304,8 @@ const [selected, setSelected] = useState<string[]>([]);
       <ReferenceTable label="DataGrid 키보드" rows={[
         ['Tab / Shift+Tab','툴바·표 안의 컨트롤','기본 탐색','검색과 도구 버튼, 열 제목, 열 경계, 체크박스, 편집 버튼을 문서 순서로 이동합니다. 도구의 순서는 toolbarOrder로 바꿉니다.'],
         ['Enter / Space','열 제목','정렬 변경','오름차순 → 내림차순 → 해제 순서로 바꾸고 다른 열의 정렬은 해제합니다. Shift와 함께 누르면 기존 정렬에 조건을 추가하거나 바꿉니다.'],
-        ['Space','체크박스','행 선택','행 체크박스는 해당 행을, 헤더 체크박스는 현재 페이지의 선택 가능한 행을 선택하거나 해제합니다. 페이지 이동이 없으면 검색 결과 전체가 대상입니다.'],
+        ['Space','체크박스','행 선택','행 체크박스는 해당 행을, 헤더 체크박스는 현재 페이지의 선택 가능한 행을 선택하거나 해제합니다. 페이지 이동이 없으면 검색 결과 전체가 대상입니다. 행 체크박스에서 Shift+Space를 누르면 직전에 바꾼 행부터 그 행까지 한 번에 바꿉니다.'],
+        ['Tab · Escape','truncate로 잘린 셀','전체 내용 보기','잘린 셀에 포커스하면 전체 내용을 셀 위에 표시하고, 다음 요소로 이동하거나 Escape를 누르면 닫습니다. 셀에 링크나 편집 버튼이 있으면 그 요소에 포커스할 때 표시합니다.'],
         ['← / → · Shift','열 경계','너비 조절','10px씩 조절하며 Shift와 함께 누르면 1px씩 조절합니다.'],
         ['Home / End','열 경계','최소·최대 너비','열의 최소 또는 최대 너비로 바꿉니다.'],
         ['Enter','열 경계','너비 복구','직접 조절한 너비를 지우고 열의 원래 너비 설정으로 돌아갑니다.'],
@@ -306,25 +313,30 @@ const [selected, setSelected] = useState<string[]>([]);
         ['Enter / Space · Escape','셀 편집','편집·저장·취소','편집 버튼은 편집기를 열고 입력값 전체를 선택합니다. 입력에서 Enter는 검증 후 저장, Escape는 취소이며 끝나면 같은 셀의 편집 버튼으로 포커스를 돌립니다. 값을 바꾼 채 다른 곳으로 이동하려 하면 편집기로 포커스를 돌려 먼저 저장하거나 취소하도록 안내합니다.'],
       ]} />
     </Section>
+    <DataGridCardsDemo />
+    <DataGridTruncateDemo />
+    <DataGridSortOrderDemo />
     <DataGridSelectionScopeDemo />
     <DataGridToolbarDemos />
     <DataGridColumnResetDemo />
     <DataGridColumnSettingsDemo />
     <DataGridExportValuesDemo />
+    <DataGridExportColumnsDemo />
     <DataGridReference />
   </>;
 }
 
 export const dataGridUsage = `import { useState } from 'react';
-import { Chip, DataGrid, Icon, type DataGridColumn, type DataGridSort } from '@idenflu/idf-ui-react';
+import { Chip, DataGrid, type DataGridColumn, type DataGridSort } from '@idenflu/idf-ui-react';
+import { CircleDashedIcon, CircleDotIcon, CheckCircleIcon, PauseCircleIcon } from '@idenflu/idf-ui-react/icons';
 import '@idenflu/idf-ui-react/styles.css';
 
 type Project = { id: string; name: string; hours: number; status:'준비 중'|'진행 중'|'완료'|'보류' };
 const statusAppearance = {
-  '준비 중':{variant:'neutral',icon:'circle-dashed'},
-  '진행 중':{variant:'info',icon:'circle-dot'},
-  '완료':{variant:'success',icon:'check-circle'},
-  '보류':{variant:'neutral',icon:'pause-circle'},
+  '준비 중':{variant:'neutral',icon:<CircleDashedIcon />},
+  '진행 중':{variant:'info',icon:<CircleDotIcon />},
+  '완료':{variant:'success',icon:<CheckCircleIcon />},
+  '보류':{variant:'neutral',icon:<PauseCircleIcon />},
 } as const;
 const columns: DataGridColumn<Project>[] = [
   { id: 'name', header: '프로젝트', accessor: row => row.name,
@@ -335,7 +347,7 @@ const columns: DataGridColumn<Project>[] = [
     validate: value => value.trim() && Number(value) >= 0 ? undefined : '0 이상 입력해주세요.' },
   { id:'status', header:'상태', accessor:row=>row.status, width:130,
     cell:row=><Chip color={statusAppearance[row.status].variant}>
-      <Icon name={statusAppearance[row.status].icon} />{row.status}
+      {statusAppearance[row.status].icon}{row.status}
     </Chip> },
 ];
 

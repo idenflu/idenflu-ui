@@ -27,9 +27,9 @@ function App() {
   const [date, setDate] = React.useState<string | null>("2026-11-02");
   return (
     <main style={{ maxWidth: 960, margin: "0 auto", padding: "48px 24px" }}>
-      <p style={{ color: "var(--text-secondary)" }}>Idenflu UI</p>
+      <p style={{ color: "var(--ids-text-secondary)" }}>Idenflu UI</p>
       <h1 style={{ fontSize: 32, margin: "8px 0 12px" }}>React 컴포넌트</h1>
-      <p style={{ color: "var(--text-secondary)", marginBottom: 32 }}>
+      <p style={{ color: "var(--ids-text-secondary)", marginBottom: 32 }}>
         패키지에서 불러온 컴포넌트를 직접 조작해 볼 수 있습니다.
       </p>
       <div

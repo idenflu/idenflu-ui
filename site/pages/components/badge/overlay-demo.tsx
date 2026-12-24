@@ -3,10 +3,9 @@ import {
   Avatar,
   Badge,
   CodeBlock,
-  Icon,
   IconButton,
 } from "@idenflu/idf-ui-react";
-import { BellIcon } from "@idenflu/idf-ui-react/icons";
+import { BellIcon, PackageIcon, MailIcon, DownloadIcon, EditIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { ExampleSource } from "../../../components/ExampleSource";
 import { BadgePlaygroundDemos } from "./playground-demo";
@@ -41,7 +40,7 @@ export function BadgeOverlayDemos() {
               label={`배송 알림, ${count}개`}
               onClick={() => setCount((value) => (value === 3 ? 124 : 3))}
             >
-              <Icon name="package" />
+              <PackageIcon />
             </IconButton>
           </Badge>
         </div>
@@ -68,17 +67,17 @@ export function BadgeOverlayDemos() {
           </Badge>
           <Badge count={3} max={99}>
             <IconButton label="메시지, 읽지 않은 메시지 3개">
-              <Icon name="mail" />
+              <MailIcon />
             </IconButton>
           </Badge>
           <Badge count={124} max={99}>
             <IconButton label="배송, 처리할 배송 124개">
-              <Icon name="package" />
+              <PackageIcon />
             </IconButton>
           </Badge>
           <Badge count={12} color="primary">
             <IconButton label="업데이트, 새 업데이트 12개">
-              <Icon name="download" />
+              <DownloadIcon />
             </IconButton>
           </Badge>
         </div>
@@ -90,12 +89,12 @@ export function BadgeOverlayDemos() {
         <div className="site-row" role="group" aria-label="개수 0과 연한 배지">
           <Badge count={0}>
             <IconButton label="메시지, 읽지 않은 메시지 없음">
-              <Icon name="mail" />
+              <MailIcon />
             </IconButton>
           </Badge>
           <Badge count={5} color="info" variant="default">
             <IconButton label="댓글, 새 댓글 5개">
-              <Icon name="edit" />
+              <EditIcon />
             </IconButton>
           </Badge>
           <Badge count={5} dot>
@@ -157,20 +156,21 @@ export function BadgeOverlayDemos() {
 }
 
 const usage = `import { useState } from 'react';
-import { Badge, Box, Icon, IconButton } from '@idenflu/idf-ui-react';
+import { Badge, Box, IconButton } from '@idenflu/idf-ui-react';
+import { BellIcon, PackageIcon } from '@idenflu/idf-ui-react/icons';
 import '@idenflu/idf-ui-react/styles.css';
 
 export function BadgeExample() {
   const [unread, setUnread] = useState(true);
   const [count, setCount] = useState(3);
-  return <Box display="flex" flexWrap="wrap" gap="var(--space-02)">
+  return <Box display="flex" flexWrap="wrap" gap="var(--ids-space-02)">
     {/* 알림이 없어도 Badge를 유지하고 dot만 끕니다. 버튼이 다시 마운트되지 않아 포커스가 남습니다. */}
     <Badge dot={unread}>
       <IconButton
         label={unread ? '알림, 읽지 않은 알림 있음' : '알림, 읽지 않은 알림 없음'}
         onClick={() => setUnread(value => !value)}
       >
-        <Icon name="bell" />
+        <BellIcon />
       </IconButton>
     </Badge>
     <Badge count={count} max={99}>
@@ -178,54 +178,56 @@ export function BadgeExample() {
         label={\`배송 알림, \${count}개\`}
         onClick={() => setCount(value => (value === 3 ? 124 : 3))}
       >
-        <Icon name="package" />
+        <PackageIcon />
       </IconButton>
     </Badge>
   </Box>;
 }`;
 
-const countCode = `import { Badge, Icon, IconButton } from "@idenflu/idf-ui-react";
+const countCode = `import { Badge, IconButton } from "@idenflu/idf-ui-react";
+import { BellIcon, MailIcon, PackageIcon, DownloadIcon, EditIcon } from "@idenflu/idf-ui-react/icons";
 
 <Badge dot>
-  <IconButton label="공지, 새 공지 있음"><Icon name="bell" /></IconButton>
+  <IconButton label="공지, 새 공지 있음"><BellIcon /></IconButton>
 </Badge>
 <Badge count={3} max={99}>
-  <IconButton label="메시지, 읽지 않은 메시지 3개"><Icon name="mail" /></IconButton>
+  <IconButton label="메시지, 읽지 않은 메시지 3개"><MailIcon /></IconButton>
 </Badge>
 <Badge count={124} max={99}>
-  <IconButton label="배송, 처리할 배송 124개"><Icon name="package" /></IconButton>
+  <IconButton label="배송, 처리할 배송 124개"><PackageIcon /></IconButton>
 </Badge>
 <Badge count={12} color="primary">
-  <IconButton label="업데이트, 새 업데이트 12개"><Icon name="download" /></IconButton>
+  <IconButton label="업데이트, 새 업데이트 12개"><DownloadIcon /></IconButton>
 </Badge>
 
 {/* 0 이하면 표시만 숨기고 대상은 유지합니다. */}
 <Badge count={0}>
-  <IconButton label="메시지, 읽지 않은 메시지 없음"><Icon name="mail" /></IconButton>
+  <IconButton label="메시지, 읽지 않은 메시지 없음"><MailIcon /></IconButton>
 </Badge>
 {/* 개수 배지는 연한 외형으로 바꿀 수 있습니다. */}
 <Badge count={5} color="info" variant="default">
-  <IconButton label="댓글, 새 댓글 5개"><Icon name="edit" /></IconButton>
+  <IconButton label="댓글, 새 댓글 5개"><EditIcon /></IconButton>
 </Badge>
 {/* count와 dot을 함께 지정하면 개수가 0보다 클 때만 점을 표시합니다. */}
 <Badge count={5} dot>
-  <IconButton label="공지, 새 공지 5개"><Icon name="bell" /></IconButton>
+  <IconButton label="공지, 새 공지 5개"><BellIcon /></IconButton>
 </Badge>`;
 
-const offsetCode = `import { Avatar, Badge, Icon, IconButton } from "@idenflu/idf-ui-react";
+const offsetCode = `import { Avatar, Badge, IconButton } from "@idenflu/idf-ui-react";
+import { BellIcon } from "@idenflu/idf-ui-react/icons";
 
 <Badge count={3}>
-  <IconButton variant="outline" label="기본 위치, 알림 3개"><Icon name="bell" /></IconButton>
+  <IconButton variant="outline" label="기본 위치, 알림 3개"><BellIcon /></IconButton>
 </Badge>
 {/* offset을 생략한 숫자: top -6px, right -4px */}
 <Badge count={3} offset={{ top: 0, right: 0 }}>
-  <IconButton variant="outline" label="모서리 위치, 알림 3개"><Icon name="bell" /></IconButton>
+  <IconButton variant="outline" label="모서리 위치, 알림 3개"><BellIcon /></IconButton>
 </Badge>
 <Badge count={3} offset={{ top: -10, right: -10 }}>
-  <IconButton variant="outline" label="바깥쪽 위치, 알림 3개"><Icon name="bell" /></IconButton>
+  <IconButton variant="outline" label="바깥쪽 위치, 알림 3개"><BellIcon /></IconButton>
 </Badge>
 <Badge dot offset={{ top: 4, right: 4 }}>
-  <IconButton variant="outline" label="안쪽 위치, 새 알림 있음"><Icon name="bell" /></IconButton>
+  <IconButton variant="outline" label="안쪽 위치, 새 알림 있음"><BellIcon /></IconButton>
 </Badge>
 <Badge dot color="success" offset={{ bottom: 0, right: 0 }}>
   <Avatar shape="circle" role="img" aria-label="김민수, 접속 중">김</Avatar>

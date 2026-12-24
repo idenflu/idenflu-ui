@@ -3,7 +3,6 @@ import {
   Grid,
   Button,
   CodeBlock,
-  Icon,
   Select,
   Switch,
   Table,
@@ -15,6 +14,8 @@ import {
   TableCell,
   TextField,
 } from "@idenflu/idf-ui-react";
+import { PlusIcon } from "@idenflu/idf-ui-react/icons";
+import tokens from "@idenflu/idf-ui-react/tokens.json";
 import { Section } from "../../../components/Section";
 import { controlSizes, iconSize, switchSizes } from "../foundation-scales";
 import {
@@ -22,42 +23,35 @@ import {
   RelatedLinks,
   TokenName,
   ValueSource,
+  formatDefault,
   readLengths,
-  tokenNumber,
   useRootSnapshot,
 } from "../foundation-parts";
 
-/**
- * One calculation for the table and the example captions: the control base height plus the
- * size offset, and the space token of the inline padding. The table passes the package
- * defaults from tokens.json and the captions pass the values the root computes now.
- */
-function sizeValues(baseHeight: number | undefined, length: (token: string) => number | undefined) {
-  return controlSizes.map((item) => ({
-    ...item,
-    height: baseHeight === undefined ? undefined : baseHeight + item.heightOffset,
-    padding: length(item.paddingToken),
-  }));
-}
-
-const defaults = sizeValues(tokenNumber("--control-base-height"), (token) => tokenNumber(token));
-const px = (value: number | undefined) => (value === undefined ? "—" : `${Math.round(value * 100) / 100}px`);
+/** Package defaults of the table, read by size name from tokens.json. */
+const defaults = controlSizes.map((item) => ({
+  ...item,
+  height: tokens.control.sizes[item.size].height.light.value,
+  padding: tokens.control.sizes[item.size].paddingInline.light.value,
+}));
+const px = (value: number) => `${Math.round(value * 100) / 100}px`;
 const offsetText = (offset: number) =>
-  offset === 0 ? "--control-base-height" : `--control-base-height ${offset > 0 ? "+" : "−"} ${Math.abs(offset)}px`;
-const controlRowHeight = "calc(var(--control-base-height) + 4px)";
-const fieldRowHeight = "calc(var(--control-base-height) + 4px + var(--line-height-control) + var(--space-02))";
+  offset === 0 ? "--ids-control-base-height" : `--ids-control-base-height ${offset > 0 ? "+" : "−"} ${Math.abs(offset)}px`;
+const controlRowHeight = "calc(var(--ids-control-base-height) + 4px)";
+const fieldRowHeight = "calc(var(--ids-control-base-height) + 4px + var(--ids-line-height-control) + var(--ids-space-02))";
 
 const sizeCss = `/* app.css: 이 영역 안의 sm·md·lg가 함께 4px 낮아집니다. */
 .denseToolbar {
-  --control-base-height: 32px;
+  --ids-control-base-height: 32px;
 }`;
 
-const sizeCode = `import { Button, Icon, Select, Switch, TextField } from '@idenflu/idf-ui-react';
+const sizeCode = `import { Button, Select, Switch, TextField } from '@idenflu/idf-ui-react';
+import { PlusIcon } from '@idenflu/idf-ui-react/icons';
 
 // 한 줄에 놓는 컨트롤은 같은 size를 지정해 높이와 좌우 패딩을 맞춥니다.
 export function ToolbarControls() {
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'end', gap: 'var(--space-02)' }}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'end', gap: 'var(--ids-space-02)' }}>
       <TextField size="sm" label="검색어" />
       <Select
         size="sm"
@@ -69,7 +63,7 @@ export function ToolbarControls() {
         ]}
       />
       <Button size="sm">
-        <Icon name="plus" />
+        <PlusIcon />
         추가
       </Button>
       <Switch size="sm" label="알림" defaultChecked />
@@ -81,14 +75,19 @@ const related = [
   { href: "#/foundations/spacing", title: "Spacing", text: "좌우 패딩이 읽는 간격 단계" },
   { href: "#/foundations/icons", title: "Icons", text: "아이콘 목록과 크기 규칙" },
   { href: "#/components/buttons?section=button-api-title", title: "Button API", text: "size와 높이" },
-  { href: "#/foundations/tokens?section=token-web-react-control-base-height", title: "Design Tokens", text: "--control-base-height의 토큰 상세" },
+  { href: "#/foundations/tokens?section=token-web-react-control-base-height", title: "Design Tokens", text: "--ids-control-base-height의 토큰 상세" },
 ] as const;
 
 export function SizeDemos() {
   const [message, setMessage] = React.useState("");
   const current = useRootSnapshot(() => {
-    const lengths = readLengths(["--control-base-height", ...controlSizes.map((item) => item.paddingToken)]);
-    return sizeValues(lengths["--control-base-height"], (token) => lengths[token]);
+    const lengths = readLengths(["--ids-control-base-height", ...controlSizes.map((item) => item.paddingToken)]);
+    // The controls add the same offsets to the base height the root computes now.
+    return controlSizes.map((item) => ({
+      ...item,
+      height: lengths["--ids-control-base-height"] + item.heightOffset,
+      padding: lengths[item.paddingToken],
+    }));
   });
   return (
     <>
@@ -102,7 +101,7 @@ export function SizeDemos() {
           <li>기본은 md입니다. 도구 막대나 표 안처럼 좁은 곳은 sm, 주요 입력 화면은 lg를 사용합니다.</li>
           <li>한 줄에 놓는 컨트롤은 같은 size를 지정합니다. 높이가 다르면 기준선이 어긋나 보입니다.</li>
           <li>
-            높이는 <code>--control-base-height</code>, 좌우 패딩은 간격 단계를 따릅니다. 버튼 안 아이콘과 Switch는 정해진 크기를 유지합니다.
+            높이는 <code>--ids-control-base-height</code>, 좌우 패딩은 간격 단계를 따릅니다. 버튼 안 아이콘과 Switch는 정해진 크기를 유지합니다.
           </li>
         </ul>
       </Section>
@@ -115,8 +114,8 @@ export function SizeDemos() {
             <TableHeader>
               <TableRow>
                 <TableHeaderCell scope="col">Size</TableHeaderCell>
-                <TableHeaderCell scope="col">높이 · --control-height</TableHeaderCell>
-                <TableHeaderCell scope="col">좌우 패딩 · --control-padding-inline</TableHeaderCell>
+                <TableHeaderCell scope="col">높이 · <code>height</code></TableHeaderCell>
+                <TableHeaderCell scope="col">좌우 패딩 · <code>paddingInline</code></TableHeaderCell>
                 <TableHeaderCell scope="col">계산</TableHeaderCell>
               </TableRow>
             </TableHeader>
@@ -137,13 +136,16 @@ export function SizeDemos() {
             </TableBody>
           </Table>
         </TableContainer>
+        <p className="site-caption">
+          위 표의 값은 <code>tokens.json</code>의 <code>control.sizes</code>에서 크기 이름으로 읽습니다. 예를 들어 <code>tokens.control.sizes.<wbr />sm.height.light.value</code>는 px 숫자입니다.
+        </p>
         <TableContainer label="컴포넌트별 측정 항목">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHeaderCell scope="col">Size</TableHeaderCell>
                 <TableHeaderCell scope="col">
-                  Button 안 아이콘 · <code>{'<Icon name="plus" />'}</code>
+                  Button 안 아이콘 · <code>{'<PlusIcon />'}</code>
                 </TableHeaderCell>
                 <TableHeaderCell scope="col">Switch 트랙</TableHeaderCell>
                 <TableHeaderCell scope="col">Switch 손잡이</TableHeaderCell>
@@ -168,7 +170,7 @@ export function SizeDemos() {
           </Table>
         </TableContainer>
         <p className="site-caption">
-          아이콘은 버튼 안의 <code>{'<Icon name="plus" />'}</code>를 측정한 값으로, 컨트롤 높이와 관계없이 모든 size에서 같습니다. Switch 트랙과 손잡이도 화면 조정의 높이·간격을 따르지 않습니다.
+          아이콘은 버튼 안의 <code>{'<PlusIcon />'}</code>를 측정한 값으로, 컨트롤 높이와 관계없이 모든 size에서 같습니다. Switch 트랙과 손잡이도 화면 조정의 높이·간격을 따르지 않습니다.
         </p>
       </Section>
       <Section
@@ -201,7 +203,7 @@ export function SizeDemos() {
                   size={size.size}
                   onClick={() => setMessage(`${size.name} 버튼을 눌렀습니다.`)}
                 >
-                  <Icon name="plus" />
+                  <PlusIcon />
                   새로 만들기
                 </Button>
                 <Button
@@ -213,7 +215,7 @@ export function SizeDemos() {
                     setMessage(`${size.name} 아이콘 버튼을 눌렀습니다.`)
                   }
                 >
-                  <Icon name="plus" />
+                  <PlusIcon />
                 </Button>
               </div>
               <div style={{ minHeight: fieldRowHeight }}>
@@ -250,13 +252,13 @@ export function SizeDemos() {
         id="sizes-web"
         title="Web에서 어떻게 표현하는가"
         numbered={false}
-        description="컨트롤은 data-size에 맞는 --control-height와 --control-padding-inline을 계산합니다. 영역이나 앱 전체의 높이는 --control-base-height 하나로 조정합니다."
+        description="앱 전체나 일부 영역의 컨트롤 높이는 --ids-control-base-height 하나로 조정합니다. 좌우 패딩은 간격 단계를 읽으므로 :root의 --ids-space-unit을 바꾸면 함께 바뀝니다."
       >
         <PlatformNote platform="Web" />
         <ul className="site-install-notes">
           <li>
-            <TokenName name="--control-base-height" /> 기본 {px(tokenNumber("--control-base-height"))}, 현재{" "}
-            {px(current.find((item) => item.size === "md")?.height)}
+            <TokenName name="--ids-control-base-height" /> 기본 {formatDefault("--ids-control-base-height")}, 현재{" "}
+            {current.filter((item) => item.size === "md").map((item) => px(item.height))}
           </li>
           {controlSizes.map((item) => (
             <li key={item.size}>
@@ -271,7 +273,7 @@ export function SizeDemos() {
         id="sizes-react"
         title="React에서 어떻게 적용하는가"
         numbered={false}
-        description="Button·TextField·Select·Switch에 같은 size를 지정합니다. 지정하지 않으면 md입니다."
+        description="Button·TextField·Select·Switch에 같은 size를 지정합니다. 크기를 지정하지 않으면 크기를 제공하는 상위 컨트롤을 따르고, 상위 크기가 없으면 md입니다."
       >
         <PlatformNote platform="React" />
         <CodeBlock code={sizeCode} language="tsx" copy maxHeight={480} aria-label="크기 React 코드" />

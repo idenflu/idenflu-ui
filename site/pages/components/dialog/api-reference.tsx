@@ -41,6 +41,7 @@ export function APIReference() {
           ["header", "HTML 요소", "—", "제목 옆에 설명이나 닫기 버튼을 둘 때 Dialog의 직접 자식인 header에 DialogTitle과 함께 배치합니다."],
           ["DialogContent", "div", "—", "직접 자식으로 두면 높이 제한을 넘을 때 본문만 스크롤하고 제목과 하단 버튼은 제자리에 둡니다. 스크롤 이벤트는 onScroll에서 받습니다. DialogContent가 없으면 창 전체가 스크롤됩니다. 링크나 입력이 없는 긴 본문에는 tabIndex={0}과 접근 가능한 이름을 지정합니다."],
           ["DialogActions", "div", "—", "하단 버튼 영역입니다. 본문의 폼을 제출할 때는 버튼의 form 속성을 폼의 id에 연결합니다."],
+          ["form", "HTML 요소", "—", "창 안의 폼은 창 밖의 폼과 따로 제출하고 초기화합니다. 자체 폼이 없는 창을 다른 폼 안에 두면 창 안의 입력도 바깥 폼의 값과 검사에 포함되고, 창 안의 type=\"submit\" 버튼은 바깥 폼을 제출합니다. HTML은 폼 안의 폼을 허용하지 않아 React가 경고하고 서버에서 렌더링한 화면에서는 안쪽 폼이 빠지므로, 자체 폼이 있는 창은 바깥 폼 밖에 둡니다."],
           ["--ids-scroll-lock-left / --ids-scroll-lock-right", "CSS 변수", "—", "모달이 열리면 문서 루트와 본문의 스크롤을 잠그고, 스크롤바가 사라져 늘어난 폭을 루트 좌우 패딩으로 보정하며 이 변수에 기록합니다. 배경의 고정 요소는 left·right에 var(--ids-scroll-lock-left, 0px)·var(--ids-scroll-lock-right, 0px)를 더해 위치를 유지합니다. 마지막 모달이 닫히거나 제거되면 인라인 스타일과 스크롤 위치를 복원합니다. Drawer에도 적용됩니다."],
         ]}
       />
@@ -54,7 +55,7 @@ export function KeyboardReference() {
       id="dialog-keyboard"
       numbered={false}
       title="키보드"
-      description="모달로 열면 배경을 조작할 수 없고, 포커스가 대화상자 안에서 순환합니다. 닫거나 열린 채 렌더링에서 제거하면 열기 전 포커스가 있던 요소로 돌아갑니다. Popover나 DropdownMenu 안에서 열었고 그 팝업이 닫혔다면 팝업을 연 버튼으로 돌아갑니다."
+      description="모달로 열면 배경을 조작할 수 없고, 포커스가 대화상자 안에서 순환합니다. 닫거나 열린 채 렌더링에서 제거하면 열기 전 포커스가 있던 요소로 돌아갑니다. Popover나 DropdownMenu 안에서 열었고 그 팝업이 닫혔다면 팝업을 연 버튼으로 돌아갑니다. 마우스나 터치로 여닫을 때는 옮긴 포커스에 테두리를 표시하지 않습니다."
     >
       <ReferenceTable
         label="Dialog 키보드"
@@ -62,6 +63,7 @@ export function KeyboardReference() {
           ["Tab / Shift+Tab", "대화상자 안", "이동", "포커스할 수 있는 다음·이전 요소로 이동합니다. 모달에서는 마지막 요소 다음에 첫 요소로, 첫 요소 이전에 마지막 요소로 돌아갑니다. 같은 name의 라디오 그룹은 한 번에 지나갑니다."],
           ["Escape", "대화상자 안", "닫기", "onOpenChange에 false를 전달합니다. 툴팁이나 팝업이 위에 열려 있으면 가장 위의 것부터 닫습니다. IME 조합 중에는 닫지 않습니다."],
           ["Enter", "method=\"dialog\" 폼", "제출·닫기", "입력란의 Enter나 제출 버튼으로 폼을 제출하면 대화상자를 닫고 onOpenChange에 false를 전달합니다."],
+          ["Enter", "다른 폼 안에 둔 대화상자의 입력란", "제출", "대화상자에 자체 폼이 없으면 그 안의 첫 type=\"submit\" 버튼을 누릅니다. 그런 버튼이 없으면 바깥 폼을 제출하지 않습니다. 대화상자만 감싼 폼은 브라우저의 기본 제출을 따릅니다."],
         ]}
       />
     </Section>
@@ -70,7 +72,7 @@ export function KeyboardReference() {
 
 const sizeCss = `/* 설정 화면의 크기 없는 Dialog 너비 */
 .settingsPage {
-  --dialog-size: 560px;
+  --ids-dialog-size: 560px;
 }
 
 /* 오른쪽 아래에 두는 비모달 Dialog */
@@ -90,8 +92,8 @@ export function StyleReference() {
       <ReferenceTable
         label="Dialog 스타일"
         rows={[
-          ["--dialog-size", "CSS 변수", "fit-content", "size를 지정하지 않은 Dialog의 너비입니다. 기본값은 내용 너비입니다. size에 숫자를 지정하면 이 변수를 Dialog에 쓰고, sm·md·lg는 이 변수보다 우선합니다. 숫자 size는 그 안에서 연 다른 Dialog에 전해지지 않습니다."],
-          ["--dialog-shadow", "CSS 변수", "--shadow-dialog", "Dialog 그림자입니다."],
+          ["--ids-dialog-size", "CSS 변수", "fit-content", "size를 지정하지 않은 Dialog의 너비입니다. 기본값은 내용 너비입니다. 숫자나 sm·md·lg를 지정하면 size가 이 변수보다 우선합니다. 숫자 size는 그 안에서 연 다른 Dialog에 전해지지 않습니다."],
+          ["--ids-dialog-shadow", "CSS 변수", "--ids-shadow-dialog", "Dialog 그림자입니다."],
         ]}
       />
       <CodeBlock code={sizeCss} language="css" copy aria-label="Dialog 너비와 위치 CSS 코드" />

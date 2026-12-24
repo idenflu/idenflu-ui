@@ -4,8 +4,8 @@
 
 .idsGrid-container {
   /* Read the four inherited overrides together. "auto" uses the shared default. */
-  --_grid-breakpoints: var(--grid-breakpoint-sm, auto),
-    var(--grid-breakpoint-md, auto), var(--grid-breakpoint-lg, auto),
-    var(--grid-breakpoint-xl, auto);
+  --_ids-grid-breakpoints: var(--ids-grid-breakpoint-sm, auto),
+    var(--ids-grid-breakpoint-md, auto), var(--ids-grid-breakpoint-lg, auto),
+    var(--ids-grid-breakpoint-xl, auto);
   display: grid;
 }

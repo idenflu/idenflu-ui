@@ -45,8 +45,9 @@ export function ManyFieldsExample() {
   return (
     <>
       {/* Box only gives the bar the theme's text and canvas colors; it adds no layout. */}
-      <Box color="var(--text)" backgroundColor="var(--canvas)">
+      <Box color="var(--ids-text)" backgroundColor="var(--ids-canvas)">
         <FilterBar label="프로젝트 상세 조회"
+          classNames={{ fields: "project-filter-fields", actions: "project-filter-actions" }}
           onSubmit={() => setApplied({ ...fields, name: fields.name.trim(), owner: fields.owner.trim() })}
           filters={applied ? summary(applied) : []} filtersLabel="적용된 조건"
           actions={<>
@@ -58,19 +59,19 @@ export function ManyFieldsExample() {
           </>}
         >
           {/* Grid uses the full line and selects one to three columns by its content width. */}
-          <Grid container columns={{ xs: 1, sm: 2, md: 3 }} gap="space-03">
+          <Grid container data-project-filters="" columns={{ xs: 1, sm: 2, md: 3 }} gap="space-03">
             <TextField label="프로젝트명" type="search" value={fields.name}
               onChange={(e) => setFields({ ...fields, name: e.target.value })} />
             <Select label="담당 팀" options={options(["전체", "디자인", "개발"])}
               value={fields.team} onValueChange={(team) => setFields({ ...fields, team })} />
-            <MultiSelect label="상태" options={options(["준비 중", "진행 중", "완료"])}
+            <MultiSelect classNames={{ trigger: "project-filter-status" }} label="상태" options={options(["준비 중", "진행 중", "완료"])}
               placeholder="전체 상태" presentation="inline" clearable={fields.states.length > 0}
               value={fields.states} onValueChange={(states) => setFields({ ...fields, states })} />
             <TextField label="담당자" value={fields.owner}
               onChange={(e) => setFields({ ...fields, owner: e.target.value })} />
             {/* The period takes two cells in two or three columns and one cell in a single column. */}
-            <Grid size={2}>
-              <DateRangePicker label="기간" value={fields.dates}
+            <Grid data-project-period="" size={2}>
+              <DateRangePicker className="project-period-picker" label="기간" value={fields.dates}
                 onValueChange={(dates) => setFields({ ...fields, dates })} />
             </Grid>
           </Grid>

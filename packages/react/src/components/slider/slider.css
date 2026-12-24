@@ -1,15 +1,15 @@
 .idsSlider-root {
-  --thumb-width: 12px;
-  --thumb-height: 20px;
-  --thumb-color: var(--surface-raised);
-  --thumb-border: var(--border-strong);
-  --track-height: 4px;
-  --track-color: var(--control-border);
-  --progress-color: var(--primary);
+  --_ids-slider-thumb-width: 12px;
+  --_ids-slider-thumb-height: 20px;
+  --_ids-slider-thumb-color: var(--ids-surface-raised);
+  --_ids-slider-thumb-border: var(--ids-border-strong);
+  --_ids-slider-track-height: 4px;
+  --_ids-slider-track-color: var(--ids-control-border);
+  --_ids-slider-progress-color: var(--ids-primary);
 
   display: block;
   width: 100%;
-  height: var(--control-height);
+  height: var(--_ids-control-height);
   margin: 0;
   /* 브라우저 기본 입력 배경(field)은 어두운 테마에서도 흰색이므로 트랙과 핸들만 표시한다. */
   background: transparent;
@@ -18,70 +18,70 @@
   cursor: pointer;
 
   &::-webkit-slider-runnable-track {
-    height: var(--track-height);
+    height: var(--_ids-slider-track-height);
     background: linear-gradient(
       to right,
-      var(--progress-color) 0 var(--fill-position, var(--fill)),
-      var(--track-color) var(--fill-position, var(--fill)) 100%
+      var(--_ids-slider-progress-color) 0 var(--_ids-slider-fill-position, var(--_ids-slider-fill)),
+      var(--_ids-slider-track-color) var(--_ids-slider-fill-position, var(--_ids-slider-fill)) 100%
     );
   }
   &::-webkit-slider-thumb {
-    width: var(--thumb-width);
-    height: var(--thumb-height);
-    margin-top: calc((var(--track-height) - var(--thumb-height)) / 2);
-    border: 1px solid var(--thumb-border);
+    width: var(--_ids-slider-thumb-width);
+    height: var(--_ids-slider-thumb-height);
+    margin-top: calc((var(--_ids-slider-track-height) - var(--_ids-slider-thumb-height)) / 2);
+    border: 1px solid var(--_ids-slider-thumb-border);
     border-radius: 12px;
-    background: var(--thumb-color);
+    background: var(--_ids-slider-thumb-color);
     appearance: none;
     -webkit-appearance: none;
   }
 
   /* Firefox */
   &::-moz-range-track {
-    height: var(--track-height);
-    background: var(--track-color);
+    height: var(--_ids-slider-track-height);
+    background: var(--_ids-slider-track-color);
   }
   &::-moz-range-thumb {
-    width: var(--thumb-width);
-    height: var(--thumb-height);
-    border: 1px solid var(--thumb-border);
+    width: var(--_ids-slider-thumb-width);
+    height: var(--_ids-slider-thumb-height);
+    border: 1px solid var(--_ids-slider-thumb-border);
     border-radius: 12px;
-    background: var(--thumb-color);
+    background: var(--_ids-slider-thumb-color);
   }
   &::-moz-range-progress {
-    height: var(--track-height);
-    background: var(--progress-color);
+    height: var(--_ids-slider-track-height);
+    background: var(--_ids-slider-progress-color);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    &:hover:not(:disabled) {
-      --thumb-color: var(--surface-hover);
+    &:where(:hover:not(:disabled)) {
+      --_ids-slider-thumb-color: var(--ids-surface-hover);
     }
   }
 
-  &:active:not(:disabled) {
-    --thumb-border: var(--primary-pressed);
-    --thumb-color: var(--surface-pressed);
+  &:where(:active:not(:disabled)) {
+    --_ids-slider-thumb-border: var(--ids-primary-pressed);
+    --_ids-slider-thumb-color: var(--ids-surface-pressed);
   }
 
   &:focus-visible {
     outline: none;
 
     &::-webkit-slider-thumb {
-      outline: 2px solid var(--focus);
+      outline: var(--_ids-focus-width) solid var(--ids-focus);
       outline-offset: 1px;
     }
     &::-moz-range-thumb {
-      outline: 2px solid var(--focus);
+      outline: var(--_ids-focus-width) solid var(--ids-focus);
       outline-offset: 1px;
     }
   }
 
   &:disabled {
-    --thumb-color: var(--surface-disabled);
-    --thumb-border: var(--border);
-    --track-color: var(--border-disabled);
-    --progress-color: var(--text-disabled);
-    cursor: not-allowed;
+    --_ids-slider-thumb-color: var(--ids-surface-disabled);
+    --_ids-slider-thumb-border: var(--ids-border);
+    --_ids-slider-track-color: var(--ids-border-disabled);
+    --_ids-slider-progress-color: var(--ids-text-disabled);
+    cursor: var(--_ids-disabled-cursor);
   }
 }

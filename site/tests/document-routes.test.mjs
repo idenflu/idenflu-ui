@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import test from 'node:test';
+import {fileURLToPath} from 'node:url';
+import {readSectionIds} from '../../scripts/check-site-links.mjs';
 import {requirePackage} from '../scripts/runtime.mjs';
 const ts=requirePackage('typescript');
 
 const source = await readFile(new URL('../document-routes.ts', import.meta.url), 'utf8');
 const {outputText} = ts.transpileModule(source, {compilerOptions:{target:ts.ScriptTarget.ES2020, module:ts.ModuleKind.ESNext}});
-const {documentHref, parseDocumentHash, groupDocumentSections, uniqueSectionId} = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
+const {documentHref, parseDocumentHash, groupDocumentSections, uniqueSectionId, movedAddress, movedDocuments, movedSections} = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
 
 test('document links round-trip the route and encoded section without losing either', () => {
   for (const section of ['data-grid-props-title', '한글 제목 / A&B?']) {
@@ -62,4 +64,34 @@ test('generated section IDs skip an ID that an explicit target already uses', ()
   assert.equal(uniqueSectionId('doc-components-time-picker-section-12', heading, root), 'doc-components-time-picker-section-12');
   elements.set('doc-components-time-picker-section-12', heading);
   assert.equal(uniqueSectionId('doc-components-time-picker-section-12', heading, root), 'doc-components-time-picker-section-12');
+});
+
+test('every former address leads to a section its document renders', async () => {
+  const routes = new Set(JSON.parse(await readFile(new URL('../routes.json', import.meta.url), 'utf8')).map(item => item.route));
+  const sections = await readSectionIds(fileURLToPath(new URL('..', import.meta.url)));
+  for (const [former, {route, section}] of [...Object.entries(movedSections), ...Object.entries(movedDocuments)]) {
+    assert.ok(routes.has(route), `${former}: ${route}`);
+    assert.ok(sections.get(route)?.has(section), `${former}: ${route}?section=${section}`);
+  }
+  for (const former of Object.keys(movedDocuments)) assert.ok(!routes.has(former), `${former} is not a document any more`);
+});
+
+test('form documents open the example that replaced them, with or without a shared section', () => {
+  for (const [path, section, route, target] of [
+    ['patterns/form/profile', undefined, 'patterns/form/basic', 'form-profile'],
+    ['patterns/form/preferences', 'doc-patterns-form-preferences-section-1', 'patterns/form/basic', 'form-preferences'],
+    ['patterns/form/states', 'doc-patterns-form-states-section-2', 'patterns/form/basic', 'form-states-code'],
+    ['patterns/form/states', 'form-save-pending-title', 'patterns/save-form', 'form-save-pending'],
+    ['patterns/form/password', undefined, 'patterns/form/project', 'form-password'],
+    ['patterns/form/booking', 'booking-components', 'patterns/form/project', 'form-project-usage'],
+    ['patterns/form/booking', 'unknown', 'patterns/form/project', 'form-booking'],
+    ['patterns/form/inquiry', undefined, 'patterns/files', 'form-inquiry'],
+  ]) assert.deepEqual(movedAddress(path, path, section), {route, section:target}, `${path} ${section}`);
+  // The short aliases used before the form documents existed resolve first.
+  assert.deepEqual(movedAddress('patterns/profile', 'patterns/form/profile'), {route:'patterns/form/basic', section:'form-profile'});
+  assert.deepEqual(movedAddress('patterns', 'patterns/form/basic', 'doc-patterns-form-basic-section-1'), {route:'patterns/form/basic', section:'form-basic'});
+  // Current addresses stay as they are.
+  assert.equal(movedAddress('patterns/form/basic', 'patterns/form/basic'), undefined);
+  assert.equal(movedAddress('patterns/form/basic', 'patterns/form/basic', 'form-required-mark-title'), undefined);
+  assert.equal(movedAddress('patterns/form/project', 'patterns/form/project', 'form-booking'), undefined);
 });

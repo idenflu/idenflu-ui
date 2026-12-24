@@ -198,32 +198,32 @@ export const usage = `import { BarsSpinner, Box, Button, DualRingSpinner, RingSp
 import '@idenflu/idf-ui-react/styles.css';
 
 export function SpinnerExample() {
-  return <Box display="grid" gap="var(--space-04)">
-    <Box display="flex" alignItems="center" gap="var(--space-02)" role="status">
+  return <Box display="grid" gap="var(--ids-space-04)">
+    <Box display="flex" alignItems="center" gap="var(--ids-space-02)" role="status">
       <RingSpinner size="sm" color="primary" aria-hidden="true" />
       불러오는 중
     </Box>
-    <Box display="flex" alignItems="center" gap="var(--space-02)" role="status">
+    <Box display="flex" alignItems="center" gap="var(--ids-space-02)" role="status">
       <RingSpinner size="sm" color="neutral" aria-hidden="true" />
       동기화 중
     </Box>
-    <Box display="flex" alignItems="center" gap="var(--space-02)" color="var(--text-secondary)" role="status">
+    <Box display="flex" alignItems="center" gap="var(--ids-space-02)" color="var(--ids-text-secondary)" role="status">
       <DualRingSpinner size="sm" color="inherit" aria-hidden="true" />
       주문 조회 중
     </Box>
     <Box
       display="flex"
       alignItems="center"
-      gap="var(--space-02)"
-      padding="var(--space-05)"
-      backgroundColor="var(--surface-inverse)"
-      color="var(--text-on-color)"
+      gap="var(--ids-space-02)"
+      padding="var(--ids-space-05)"
+      backgroundColor="var(--ids-surface-inverse)"
+      color="var(--ids-text-on-color)"
       role="status"
     >
       <BarsSpinner size="sm" color="inverse" aria-hidden="true" />
       불러오는 중
     </Box>
-    <Box display="flex" flexWrap="wrap" gap="var(--space-02)">
+    <Box display="flex" flexWrap="wrap" gap="var(--ids-space-02)">
       <Button variant="outline" loading>조회</Button>
       <Button loading>저장</Button>
     </Box>

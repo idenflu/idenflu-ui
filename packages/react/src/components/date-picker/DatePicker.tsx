@@ -1,17 +1,18 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
-import { Icon } from "../icon/Icon";
+import { CalendarIcon } from "../../icons";
 import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useFieldError } from "../../shared/use-field-error";
+import { useFieldValidity } from "../../shared/use-field-validity";
 import { useFormReset } from "../../shared/use-form-reset";
 import { useOutsidePress } from "../../shared/use-outside-press";
 import {
   pickerPopupStyle,
   usePickerPopup,
 } from "../../shared/use-picker-popup";
-import { type BaseField } from "../../shared/field-types";
+import { type PickerField } from "../../shared/field-types";
 import { hasFieldError } from "../../shared/field-error";
 import { dataAttributes, focusWithin } from "../../shared/forwarded-props";
 import { useEscapeLayer } from "../../shared/escape-layer";
@@ -25,7 +26,7 @@ export type DateValue = string | null;
 /** 시작일과 종료일입니다. 종료일을 아직 고르지 않았으면 [시작일, null]입니다. */
 export type DateRangeValue = readonly [DateValue, DateValue];
 
-export interface DatePickerProps extends BaseField {
+export interface DatePickerProps extends PickerField {
   /**
    * 부모가 관리하는 날짜이며 빈 값은 null입니다. onValueChange에서 부모 상태를
    * 갱신하세요.
@@ -78,7 +79,7 @@ export interface DatePickerProps extends BaseField {
   messages?: Partial<DatePickerMessages>;
 }
 
-export interface DateRangePickerProps extends BaseField {
+export interface DateRangePickerProps extends PickerField {
   /**
    * 부모가 관리하는 기간이며 빈 값은 [null, null]입니다. onValueChange에서 부모
    * 상태를 갱신하세요.
@@ -155,7 +156,7 @@ const publishedDate = (value: DateValue) => {
   return date ? dateKey(date) : value;
 };
 
-const rootClasses = cva("idsField-root idsDatePicker-root", {
+const rootClasses = cva("idsField-root", {
   variants: {
     labelPosition: { top: null, left: "idsField-horizontal idsControl" },
     hideLabel: { true: "idsField-labelHidden", false: null },
@@ -164,19 +165,19 @@ const rootClasses = cva("idsField-root idsDatePicker-root", {
 });
 
 const rangeGroupClasses = cva(
-  "idsField-group idsDatePicker-group idsDatePicker-rangeGroup",
+  "idsField-group idsField-pickerGroup idsField-pickerRangeGroup",
   {
     variants: {
       rangeLayout: {
         auto: null,
-        inline: "idsDatePicker-rangeInline",
-        stacked: "idsDatePicker-rangeStacked",
+        inline: "idsField-pickerRangeInline",
+        stacked: "idsField-pickerRangeStacked",
       },
     },
   }
 );
 
-type DateWidgetProps = BaseField & {
+type DateWidgetProps = PickerField & {
   range: boolean;
   values?: DateRangeValue;
   initial: DateRangeValue;
@@ -215,6 +216,7 @@ function DateWidget({
   size,
   helperText,
   error: externalError,
+  onValidityChange,
   className,
   classNames,
   "aria-describedby": describedBy,
@@ -342,11 +344,12 @@ function DateWidget({
     return "";
   };
   const draftProblem = validPair(draft);
-  const validity = draftProblem && text[draftProblem];
-  React.useEffect(() => {
-    startRef.current?.setCustomValidity(validity);
-    if (range) endRef.current?.setCustomValidity(validity);
-  }, [validity, range]);
+  useFieldValidity(
+    [startRef, endRef],
+    draftProblem && text[draftProblem],
+    !!(disabled || readOnly),
+    onValidityChange
+  );
   const normalized = (pair: [string, string]): DateRangeValue => [
     parseDate(pair[0]) ? dateKey(parseDate(pair[0])!) : null,
     range && parseDate(pair[1]) ? dateKey(parseDate(pair[1])!) : null,
@@ -497,7 +500,7 @@ function DateWidget({
         }
       }}
     >
-      <Icon name="calendar" />
+      <CalendarIcon />
     </button>
   );
   return (
@@ -523,7 +526,7 @@ function DateWidget({
         </label>
       )}
       <div
-        className="idsControl idsField-body idsDatePicker-body"
+        className="idsControl idsField-body idsField-pickerBody"
         data-size={size ?? "md"}
         ref={pickerRef}
         onBlur={(event) => {
@@ -543,30 +546,31 @@ function DateWidget({
             aria-labelledby={`${base}-label`}
           >
             <label
-              className="idsDatePicker-rangeLabel"
+              className="idsField-pickerRangeLabel"
               htmlFor={`${base}-start`}
             >
               {startLabel ?? text.startLabel}
             </label>
             {input(0)}
-            <span className="idsDatePicker-rangeSeparator" aria-hidden="true">
+            <span className="idsField-pickerRangeSeparator" aria-hidden="true">
               –
             </span>
-            <label className="idsDatePicker-rangeLabel" htmlFor={`${base}-end`}>
+            <label className="idsField-pickerRangeLabel" htmlFor={`${base}-end`}>
               {endLabel ?? text.endLabel}
             </label>
             {input(1)}
             {trigger}
           </div>
         ) : (
-          <div className="idsField-group idsDatePicker-group">
+          <div className="idsField-group idsField-pickerGroup">
             {input(0)}
             {trigger}
           </div>
         )}
         {open && (
           <div
-            className="idsDatePicker-popup"
+            data-size={size ?? "md"}
+            className={`idsControl idsField-pickerPopup${classNames?.popup ? ` ${classNames.popup}` : ""}`}
             ref={popupRef}
             id={`${base}-calendar`}
             role="dialog"
@@ -648,7 +652,7 @@ function DateWidget({
         </p>
       )}
       <p
-        className={`idsField-helper idsField-error idsDatePicker-error${
+        className={`idsField-helper idsField-error${
           classNames?.error ? ` ${classNames.error}` : ""
         }`}
         id={`${base}-error`}

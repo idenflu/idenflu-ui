@@ -18,9 +18,22 @@ globalThis.app = [${components.map(component => `createElement(${component}, nul
 `;
 }
 
-function sampleFiles({ js, css }) {
+// Icon entries on their own, so drawings or name lists cannot leak from one into another unnoticed.
+function iconFiles({ icons, dynamic, names }) {
+  const list = `import {iconNames, fillIconNames} from '${names}';\n`;
+  const icon = `import {createElement} from 'react';\nimport {Icon} from '${dynamic}';\n`;
+  return {
+    'icon-static': `import {createElement} from 'react';\nimport {PlusIcon} from '${icons}';\nglobalThis.app = createElement(PlusIcon);\n`,
+    'icon-names': `${list}globalThis.app = [iconNames, fillIconNames];\n`,
+    'icon-dynamic': `${icon}globalThis.app = name => createElement(Icon, {name});\n`,
+    'icon-picker': `${icon}${list}globalThis.app = [iconNames.map(name => createElement(Icon, {key: name, name})), fillIconNames];\n`,
+  };
+}
+
+function sampleFiles({ js, css, icons = `${js}/icons`, dynamic = `${icons}/dynamic`, names = `${icons}/names` }) {
   return {
     ...Object.fromEntries(Object.entries(sizeApps).map(([name, components]) => [name, { 'entry.js': render(components, js) }])),
+    ...Object.fromEntries(Object.entries(iconFiles({ icons, dynamic, names })).map(([name, code]) => [name, { 'entry.js': code }])),
     // CodeBlock only on a lazily loaded route: shows what the first screen still downloads.
     'code-block-route': {
       'entry.js': `${render(['Button'], js)}globalThis.route = () => import('./page.js');\n`,
@@ -45,7 +58,8 @@ function moduleName(file) {
 
 /**
  * Bundles every sample from `resolveDir` with the given esbuild `build`.
- * `from.js` and `from.css` are the import specifiers of the package entry and styles.css.
+ * `from.js` and `from.css` are the import specifiers of the package entry and styles.css. The icon
+ * entries follow the package paths under `from.js` unless `from.icons`, `from.dynamic` and `from.names` are given.
  */
 export async function measureSizeSamples({ build, resolveDir, from }) {
   const results = {};

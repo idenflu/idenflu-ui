@@ -37,10 +37,10 @@ test('Tree shows the selected background by default in both variants and only re
 
 test('the public stylesheet fills current leaves with the selected surfaces', async () => {
   const css = await readFile(new URL('../dist/styles.css', import.meta.url), 'utf8');
-  const start = css.indexOf('.idsTree-selectedBackground .idsTree-item[aria-current]');
+  const start = css.indexOf(':where(.idsTree-selectedBackground) .idsTree-item[aria-current]');
   assert.ok(start > 0, 'the fill rule is published in styles.css');
   const rule = css.slice(start, css.indexOf('\n}', start));
-  assert.match(rule, /background: var\(--surface-selected\);/);
-  assert.match(rule, /&:not\(\[aria-disabled="true"\]\):hover \{\s*background: var\(--surface-selected-hover\);/);
+  assert.match(rule, /background: var\(--ids-surface-selected\);/);
+  assert.match(rule, /&:where\(:not\(\[aria-disabled="true"\]\):hover\) \{\s*background: var\(--ids-surface-selected-hover\);/);
   assert.doesNotMatch(rule, /idsTree-summary/, 'branch summaries keep their own hover');
 });

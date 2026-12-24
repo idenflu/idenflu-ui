@@ -10,7 +10,8 @@ import { ChartDataDemo, ChartDomainDemo } from "./data-demo";
 import { ChartDecisionTable } from "./decisions";
 import { ChartLimitsDemo } from "./limits-demo";
 import { ChartPlaygroundDemos } from "./playground-demo";
-import { ChartSeriesDemo } from "./series-demo";
+import { ChannelBars } from "./channel-bars.example";
+import { ShareCharts } from "./share-charts.example";
 import { StockCurves } from "./stock-curves.example";
 import { ChartStyleDemo } from "./style-demo";
 
@@ -18,9 +19,9 @@ export function ChartsPage() {
   return (
     <>
       <Alert severity="info">
-        <AlertTitle>개발 중인 차트</AlertTitle>
+        <AlertTitle>실험 단계의 차트</AlertTitle>
         <AlertDescription>
-          BarChart, LineChart, Sparkline과 ProportionBar를 React 패키지에서 가져와 쓸 수 있습니다. 개발 중에는 속성 이름과 기본 스타일이 바뀔 수 있으니 업데이트할 때 변경 이력을 확인하세요.
+          BarChart, LineChart, Sparkline, ProportionBar와 PieChart를 React 패키지에서 가져와 쓸 수 있습니다. 실험 단계에서는 속성 이름과 기본 스타일이 바뀔 수 있으니 업데이트할 때 변경 이력을 확인하세요.
         </AlertDescription>
       </Alert>
       <Section
@@ -35,9 +36,10 @@ export function ChartsPage() {
         id="charts-series"
         numbered={false}
         title="여러 계열을 막대로 비교"
-        description="tone과 color를 지정하지 않으면 계열을 파랑, 초록, 주황, 보라 순서로 구분합니다. LineChart, ProportionBar와 순서가 같습니다."
+        description="묶은 막대, 누적 막대, 전월과 비교하는 가로 막대, 목표선을 둔 막대입니다. tone과 color를 지정하지 않으면 계열을 파랑, 초록, 주황, 보라 순서로 구분하며 LineChart, ProportionBar, PieChart와 순서가 같습니다."
       >
-        <ChartSeriesDemo />
+        <ChannelBars />
+        <CodeBlock code={sources["charts/channel-bars"]} language="tsx" format="none" copy filename="ChannelBars.tsx" />
       </Section>
       <Section
         id="charts-data"
@@ -72,10 +74,34 @@ export function ChartsPage() {
         />
       </Section>
       <Section
+        id="charts-share"
+        numbered={false}
+        title="파이와 도넛으로 구성비 보기"
+        description="한 시점의 구성비를 조각으로 나눕니다. 조각을 가리키거나 방향키로 옮기면 이름, 건수와 비중이 보입니다. 도넛 가운데에는 전체 건수를 넣었습니다. 마지막 예제는 조각 옆에 이름과 비중을 적고, 자리가 좁으면 이름을 아래 범례로 옮깁니다."
+      >
+        <ShareCharts />
+        <CodeBlock
+          code={sources["charts/share-charts"]}
+          language="tsx"
+          copy
+          maxHeight={480}
+          filename="ShareCharts.tsx"
+          aria-label="파이와 도넛 코드"
+        />
+        <ul>
+          <li>범례에는 기본으로 건수와 비중을 함께 적습니다. legendValues로 비중을 빼거나 범례를 숨기면 valueLabels가 auto일 때 조각 안에 비중을 적습니다. 범례와 함께 조각에도 숫자를 적으려면 valueLabels를 share나 value로 지정하세요. 자리가 부족한 숫자는 생략합니다.</li>
+          <li>범례를 둘 자리가 없는 작은 카드에는 formatSliceLabel로 이름과 비중을 함께 적고 valueLabelPlacement를 outside로 지정하세요. 생략된 라벨의 값은 툴팁에서 확인하므로 모든 수치가 보여야 하면 범례나 표를 함께 둡니다.</li>
+          <li>조각 사이는 라이트에서 2px 띄우고 다크에서는 맞닿습니다. sliceGap을 지정하면 두 테마에 같은 값을 씁니다.</li>
+          <li>항목은 다섯 개까지 두고 작은 항목은 ‘기타’로 묶습니다. 여섯 개부터는 같은 회색이 반복되어 콘솔에 알립니다.</li>
+          <li>비중이 비슷한 항목의 순위를 비교할 때는 BarChart를 사용합니다. 조각의 각도보다 막대의 길이가 차이를 읽기 쉽습니다.</li>
+          <li>수치 표와 함께 보거나 자리가 좁으면 ProportionBar를 사용합니다. PieChart와 같은 items를 쓸 수 있습니다. 표의 다섯째 항목은 ChartMarker의 marker를 dash로 지정하면 막대와 같은 회색으로 표시합니다.</li>
+        </ul>
+      </Section>
+      <Section
         id="charts-limits"
         numbered={false}
         title="라벨 배치와 누적 막대"
-        description="최신값이 모두 같거나 채널명이 길 때 이름과 값을 어디에 놓는지 확인합니다. 누적 막대에서는 11월 3주의 처리 완료 46건과 미처리 1건을 비교합니다."
+        description="최신값이 모두 같거나 채널명이 길 때 이름과 값을 어디에 놓는지 확인합니다. 누적 막대의 끝에는 합계인 접수 건수를 적습니다. 11월 3주의 미처리 1건처럼 막대 안에 들어가지 않는 값은 툴팁이나 표에서 읽습니다."
       >
         <ChartLimitsDemo />
       </Section>
@@ -96,17 +122,17 @@ export function ChartsPage() {
         <ChartStyleDemo />
         <ChartStyleTable />
         <p>
-          색을 바꾸면 카드 배경과의 대비가 3:1 이상인지 라이트와 다크에서 확인하세요. 둘째부터 넷째 계열과 비교 막대는 <code>--primary</code>나 중립색을 바꿔도 그대로입니다. <code>--primary</code>를 초록, 주황이나 보라로 바꾼 앱은 비슷한 색의 계열 변수도 함께 바꿉니다. 강제 색상에서는 변수와 관계없이 시스템 색으로 표시합니다.
+          색을 바꾸면 카드 배경과의 대비가 3:1 이상인지 라이트와 다크에서 확인하세요. 차트 색은 <code>--ids-primary</code>나 중립색을 바꿔도 그대로입니다. 첫째 계열을 브랜드 색에 맞추려면 <code>--ids-chart-series-1</code>을 지정합니다. 강조 막대도 <code>--ids-chart-bar-emphasis</code>를 따로 지정하지 않으면 이 값을 따릅니다. 강제 색상에서는 변수와 관계없이 시스템 색으로 표시합니다.
         </p>
         <p>
-          막대의 모서리는 공통 값인 <code>--control-radius</code>를 따르지 않습니다. <code>--chart-bar-radius</code>에 2–4px을 지정하고, 앱의 공통 모서리가 4px 이하이면 <code>var(--control-radius)</code>로 연결합니다. <code>:root</code>에서 연결한 값은 일부 영역에서만 바꾼 <code>--control-radius</code>를 따라가지 않으므로 그 영역에는 두 변수를 함께 지정합니다. 툴팁은 공통 값을 따릅니다.
+          막대의 모서리는 공통 값인 <code>--ids-control-radius</code>를 따르지 않습니다. <code>--ids-chart-bar-radius</code>에 2–4px을 지정하고, 앱의 공통 모서리가 4px 이하이면 <code>var(--ids-control-radius)</code>로 연결합니다. <code>:root</code>에서 연결한 값은 일부 영역에서만 바꾼 <code>--ids-control-radius</code>를 따라가지 않으므로 그 영역에는 두 변수를 함께 지정합니다. 툴팁은 공통 값을 따릅니다.
         </p>
       </Section>
       <Section
         id="charts-decisions"
         numbered={false}
         title="차트 12종 선별 결과"
-        description="7가지 표현을 컴포넌트 4개로 묶고 2종은 문서 예제로 둡니다. 나머지 3종은 실제 화면에서 필요해질 때 다시 검토합니다."
+        description="8가지 표현을 컴포넌트 5개로 묶고 1종은 문서 예제로 둡니다. 나머지 3종은 실제 화면에서 필요해질 때 다시 검토합니다."
       >
         <ChartDecisionTable />
       </Section>
@@ -119,8 +145,9 @@ export function ChartsPage() {
         <ul>
           <li>막대와 채운 면은 항상 0에서 시작합니다. 범위를 좁힌 LineChart는 축에 시작값을 적고 면을 채우지 않습니다.</li>
           <li>막대는 테두리 없이 색으로 구분하고, 묶은 막대는 범례와 같은 순서로 놓습니다. 강제 색상에서는 bordered와 관계없이 테두리와 무늬로 구분합니다.</li>
-          <li>누적 막대 안의 숫자는 막대 색의 밝기에 따라 흰색이나 검은색으로 표시합니다. color로 지정한 색 위에서도 4.5:1 이상을 유지합니다.</li>
-          <li>LineChart와 ProportionBar의 계열은 색, 마커와 선 패턴을 함께 씁니다. 표시 순서나 강조할 계열을 바꿔도 같은 조합을 유지합니다.</li>
+          <li>PieChart는 가리킨 조각을 라이트에서 어둡게, 다크에서 밝게 표시합니다. 고른 조각은 바깥으로 4px 키우고, 공간이 충분하면 양옆을 2px씩 더 띄웁니다. 조각에 윤곽선을 두려면 bordered를 켭니다.</li>
+          <li>누적 막대와 PieChart 조각 안의 숫자는 바탕색의 밝기에 따라 흰색이나 검은색으로 표시합니다. color로 지정한 색 위에서도 4.5:1 이상을 유지합니다.</li>
+          <li>LineChart와 ProportionBar의 계열은 색과 마커를 함께 쓰고, LineChart는 선 패턴도 더합니다. PieChart는 마커를 범례에만 표시하므로 색 구분이 중요하면 markers를 auto로 바꿔 조각 바깥에도 표시합니다. 표시 순서나 강조할 계열을 바꿔도 같은 조합을 유지합니다.</li>
           <li>선 끝 라벨을 놓고도 그림 영역이 300px 이상이면 이름과 최신값을 선 끝에 적습니다. 그보다 좁으면 이름과 최신값을 차트 위로 옮깁니다. legend로 위치를 지정하면 폭과 관계없이 그곳에만 적습니다.</li>
           <li>숫자나 축 이름이 겹치면 줄여서 표시하고, 고른 항목의 값은 항목 옆의 툴팁에 모두 적습니다. 툴팁은 고른 막대와 점을 가리지 않습니다.</li>
           <li>작은 구간도 실제 비율로 그립니다. 폭을 늘리는 대신 건수와 비중을 옆이나 표에 적습니다.</li>

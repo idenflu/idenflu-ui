@@ -3,7 +3,7 @@ const { mountPackage } = require('./fixtures/mount-package.cjs');
 
 // #205: loading wraps the content in one element, which must keep the gap between icon and text.
 const source = `
-  const icon = name => <ui.Icon name={name} />;
+  import { CopyIcon, DownloadIcon, KeyboardArrowRightIcon, PlusIcon, SearchIcon, SettingsIcon, SortIcon } from './dist/icons/index.js';
   const Svg = () => <svg width="16" height="16" aria-hidden="true"><rect width="16" height="16" /></svg>;
   export default function () {
     const [loading, setLoading] = React.useState(false);
@@ -11,19 +11,19 @@ const source = `
     const row = (name, content) => <div data-case={name} style={{ display: 'flex', gap: 8, width: 320 }}>{content}<ui.Button variant="outline">옆</ui.Button></div>;
     return <div style={{ display: 'grid', gap: 12 }}>
       {['sm', 'md', 'lg'].map(size => <React.Fragment key={size}>
-        {row('검색 ' + size, <ui.Button size={size} loading={loading}>{icon('search')}검색</ui.Button>)}
+        {row('검색 ' + size, <ui.Button size={size} loading={loading}><SearchIcon />검색</ui.Button>)}
       </React.Fragment>)}
-      {row('새 프로젝트', <ui.Button variant="soft" loading={loading}>{icon('plus')}새 프로젝트</ui.Button>)}
-      {row('뒤 아이콘', <ui.Button loading={loading}><span>다음</span>{icon('keyboard-arrow-right')}</ui.Button>)}
+      {row('새 프로젝트', <ui.Button variant="soft" loading={loading}><PlusIcon />새 프로젝트</ui.Button>)}
+      {row('뒤 아이콘', <ui.Button loading={loading}><span>다음</span><KeyboardArrowRightIcon /></ui.Button>)}
       {row('일반 svg', <ui.Button loading={loading}><Svg />복사</ui.Button>)}
       {row('문구', <ui.Button loading={loading}>저장하기</ui.Button>)}
       {row('짧은 문구', <ui.Button loading={loading} style={{ padding: 0 }}>1</ui.Button>)}
-      {row('아이콘 전용', <ui.Button iconOnly aria-label="추가" loading={loading}>{icon('plus')}</ui.Button>)}
-      {row('IconButton', <ui.IconButton label="설정" loading={loading}>{icon('settings')}</ui.IconButton>)}
-      {row('묶음', <ui.ButtonGroup aria-label="파일"><ui.Button>{icon('copy')}복사</ui.Button><ui.Button loading={loading}>{icon('download')}내보내기</ui.Button><ui.Button>삭제</ui.Button></ui.ButtonGroup>)}
-      <div data-case="fullWidth" style={{ width: 240 }}><ui.Button fullWidth loading={loading}>{icon('plus')}새 프로젝트</ui.Button></div>
-      <div data-case="긴 문구" style={{ width: 120 }}><ui.Button loading={loading}>{icon('plus')}좁은 영역에서 여러 줄로 나뉘는 긴 문구</ui.Button></div>
-      <div data-case="앱 배치" style={{ width: 240 }}><ui.Button fullWidth loading={loading} style={{ justifyContent: 'space-between', gap: 20 }}><span>정렬</span>{icon('sort')}</ui.Button></div>
+      {row('아이콘 전용', <ui.Button iconOnly aria-label="추가" loading={loading}><PlusIcon /></ui.Button>)}
+      {row('IconButton', <ui.IconButton label="설정" loading={loading}><SettingsIcon /></ui.IconButton>)}
+      {row('묶음', <ui.ButtonGroup aria-label="파일"><ui.Button><CopyIcon />복사</ui.Button><ui.Button loading={loading}><DownloadIcon />내보내기</ui.Button><ui.Button>삭제</ui.Button></ui.ButtonGroup>)}
+      <div data-case="fullWidth" style={{ width: 240 }}><ui.Button fullWidth loading={loading}><PlusIcon />새 프로젝트</ui.Button></div>
+      <div data-case="긴 문구" style={{ width: 120 }}><ui.Button loading={loading}><PlusIcon />좁은 영역에서 여러 줄로 나뉘는 긴 문구</ui.Button></div>
+      <div data-case="앱 배치" style={{ width: 240 }}><ui.Button fullWidth loading={loading} style={{ justifyContent: 'space-between', gap: 20 }}><span>정렬</span><SortIcon /></ui.Button></div>
     </div>;
   }
 `;

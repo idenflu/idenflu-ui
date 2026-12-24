@@ -327,9 +327,9 @@ export function PropsPlayground<V extends PlaygroundValues>({
       {editing ? (
         <div className="site-playground-editor">
           {/* The frame and the header look like the CodeBlock they replace. */}
-          <div className={`idsCodeBlock-root${palette ? ` idsCodeBlock-${palette}` : ""}`} role="group" aria-label={`${label} 코드 직접 수정`}>
-            <div className="idsCodeBlock-header site-playground-editor-header">
-              <span className="idsCodeBlock-language">
+          <div className="site-playground-code" data-palette={palette || undefined} role="group" aria-label={`${label} 코드 직접 수정`}>
+            <div className="site-playground-editor-header">
+              <span className="site-playground-language">
                 tsx
                 <span role="status">{toolMessage}</span>
               </span>

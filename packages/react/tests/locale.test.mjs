@@ -24,11 +24,11 @@ const fields = (props = {}) => h('form', null,
   h(DateRangePicker, { label:'기간', name:'period', defaultValue:['2024-02-28', '2024-03-01'], ...props.range }),
   h(Toast, { onClose() {}, ...props.toast }, '저장했습니다.'));
 const triggers = node => [...node.querySelectorAll('.idsField-action')].map(button => button.getAttribute('aria-label'));
-const rangeLabels = node => [...node.querySelectorAll('.idsDatePicker-rangeLabel')].map(label => label.textContent);
+const rangeLabels = node => [...node.querySelectorAll('.idsField-pickerRangeLabel')].map(label => label.textContent);
 const dismiss = node => node.querySelector('.idsToast-dismiss').getAttribute('aria-label');
 async function openCalendar(node, index = 0) {
   await act(async () => node.querySelectorAll('.idsField-action')[index].click());
-  const popup = node.querySelector('.idsDatePicker-popup');
+  const popup = node.querySelector('.idsField-pickerPopup');
   return {
     popup,
     name:popup.getAttribute('aria-label'),
@@ -127,14 +127,14 @@ test('instances stay isolated and a language change updates open calendars and e
     await act(async () => input.focus());
     await type(input, '2024-02-30');
     await act(async () => input.blur());
-    const error = switching.querySelector('.idsDatePicker-error');
+    const error = switching.querySelector('.idsField-error');
     assert.equal(error.textContent, 'Enter a valid date as YYYY-MM-DD.');
     assert.equal(input.validationMessage, 'Enter a valid date as YYYY-MM-DD.');
     await f.render(view('ko'));
     assert.equal(error.textContent, '올바른 날짜를 YYYY-MM-DD 형식으로 입력해주세요.');
     assert.equal(input.validationMessage, '올바른 날짜를 YYYY-MM-DD 형식으로 입력해주세요.');
     assert.equal(input.value, '2024-02-30');
-    assert.equal(fixed.querySelector('.idsDatePicker-error').hidden, true);
+    assert.equal(fixed.querySelector('.idsField-error').hidden, true);
   } finally { await f.dispose(); }
 });
 
@@ -247,7 +247,7 @@ test('English time and date-time popups use the provider text and calendar names
       h(DateTimePicker, { label:'Meeting', defaultValue:'2024-02-29T09:30' }))));
     const popupText = async index => {
       await act(async () => f.node.querySelectorAll('button[aria-haspopup="dialog"]')[index].click());
-      const popup = [...f.node.ownerDocument.querySelectorAll('.idsDatePicker-popup')].pop();
+      const popup = [...f.node.ownerDocument.querySelectorAll('.idsField-pickerPopup')].pop();
       const text = popup.textContent;
       await act(async () => popup.dispatchEvent(new KeyboardEvent('keydown', { key:'Escape', bubbles:true })));
       return text;

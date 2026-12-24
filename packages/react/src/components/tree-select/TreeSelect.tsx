@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cva } from "class-variance-authority";
+import { selectClasses, selectSlots } from "../select/select-styles";
 import { useInheritedControlSize } from "../../shared/control-size";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { hasFieldError } from "../../shared/field-error";
@@ -11,6 +11,7 @@ import type { Size } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useFormReset } from "../../shared/use-form-reset";
 import { useOutsidePress } from "../../shared/use-outside-press";
+import { searchKey, searchRange } from "../../shared/search-key";
 import { useSearchText } from "../../shared/use-search-text";
 import { useValue } from "../../shared/use-value";
 import { KeyboardArrowDownIcon, XIcon } from "../../icons";
@@ -160,13 +161,6 @@ export interface TreeSelectProps extends FocusWithinProps, LabelPositionProps {
   "aria-invalid"?: boolean | "true" | "false";
 }
 
-const rootClasses = cva("idsControl idsSelect-root idsTreeSelect-root", {
-  variants: {
-    open: { true: "idsSelect-open" },
-    variant: { default: null, fill: "idsSelect-fill" },
-  },
-});
-
 const separator = "›";
 
 interface IndexEntry {
@@ -212,7 +206,7 @@ function searchTree(
   const visit = (nodes: readonly TreeSelectNode[]): TreeSelectNode[] => {
     const kept: TreeSelectNode[] = [];
     for (const node of nodes) {
-      const match = node.label.toLocaleLowerCase().includes(needle);
+      const match = searchKey(node.label).includes(needle);
       if (match) matches.push(node.value);
       const children =
         hasChildren(node) && !node.disabled ? visit(node.children!) : [];
@@ -226,11 +220,9 @@ function searchTree(
 }
 
 function highlight(label: string, needle: string): React.ReactNode {
-  const lower = label.toLocaleLowerCase();
-  const start = lower.indexOf(needle);
-  // Case mapping changes the length of a few characters; leave those labels unmarked.
-  if (start < 0 || lower.length !== label.length) return label;
-  const end = start + needle.length;
+  const range = searchRange(label, needle);
+  if (!range) return label;
+  const [start, end] = range;
   return (
     <>
       {label.slice(0, start)}
@@ -373,7 +365,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
     const validValue =
       current && !current.node.disabled ? current.node.value : "";
 
-    const needle = searchText.text.trim().toLocaleLowerCase();
+    const needle = searchKey(searchText.text);
     const result = React.useMemo(
       () => (open && needle ? searchTree(items, needle) : null),
       [open, items, needle]
@@ -561,7 +553,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
 
     return (
       <div
-        className={`idsSelect-field${hideLabel ? " idsField-labelHidden" : ""}${
+        className={`${selectSlots.field}${hideLabel ? " idsField-labelHidden" : ""}${
           labelLeft ? " idsField-horizontal idsControl" : ""
         }${className ? ` ${className}` : ""}`}
         data-size={labelLeft ? size ?? "md" : undefined}
@@ -577,9 +569,10 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
         </label>
         <div
           ref={root}
-          className={rootClasses({ open, variant })}
+          data-open={open || undefined}
+          className={selectClasses({ variant })}
           data-size={size}
-          data-readonly={readOnly ? "" : undefined}
+          data-readonly={readOnly ? true : undefined}
           onFocus={visit.onFocus}
           onBlur={(event) => {
             visit.onBlur?.(event);
@@ -617,7 +610,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
             type="button"
             // Safari focuses a clicked button, here or in the list, only when it has a tabindex.
             tabIndex={0}
-            className={`idsSelect-trigger${triggerClass}`}
+            className={`${selectSlots.trigger}${triggerClass}`}
             role="combobox"
             aria-label={`${label}: ${pathText || placeholder}`}
             aria-haspopup="dialog"
@@ -639,9 +632,9 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
               }
             }}
           >
-            <span data-select-label className="idsSelect-valueContent">
+            <span data-select-label className={selectSlots.valueContent}>
               {current ? (
-                <span className="idsSelect-valueText idsTreeSelect-path">
+                <span className={`${selectSlots.valueText} idsTreeSelect-path`}>
                   {ancestorLabels.length > 0 && (
                     <>
                       <span className="idsTreeSelect-ancestors">
@@ -660,23 +653,23 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
                   </span>
                 </span>
               ) : (
-                <span className="idsSelect-valueText" data-placeholder="">
+                <span className={selectSlots.valueText} data-placeholder="true">
                   {placeholder}
                 </span>
               )}
             </span>
-            <KeyboardArrowDownIcon className="idsSelect-chevron" />
+            <KeyboardArrowDownIcon className={selectSlots.chevron} />
           </button>
           {clearable && (
             <button
               type="button"
               tabIndex={0}
-              className="idsField-action idsSelect-valueClear"
+              className={`idsField-action ${selectSlots.valueClear}`}
               aria-label={text.clearSelection(label)}
               hidden={!canClear}
               onClick={clearSelection}
             >
-              <XIcon className="idsSelect-clearIcon" />
+              <XIcon className={selectSlots.clearIcon} />
             </button>
           )}
           <PopupLayer
@@ -686,7 +679,8 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
             scrollAreaRef={scrollArea}
             matchAnchorWidth
             onAnchorHidden={onAnchorHidden}
-            className={`idsSelect-popup idsTreeSelect-popup${popupClass}`}
+            data-size={size ?? "md"}
+            className={`idsControl ${selectSlots.popup} idsTreeSelect-popup${popupClass}`}
             id={popupId}
             role="dialog"
             aria-label={label}
@@ -710,10 +704,10 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
               event.preventDefault();
             }}
           >
-            <div className="idsField-group idsSelect-popupSearch">
+            <div className={`idsField-group ${selectSlots.popupSearch}`}>
               <input
                 ref={search}
-                className="idsField-input idsSelect-popupInput"
+                className={`idsField-input ${selectSlots.popupInput}`}
                 type="search"
                 autoComplete="off"
                 aria-label={text.search(label)}
@@ -753,7 +747,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
                     search.current?.focus();
                   }}
                 >
-                  <XIcon className="idsSelect-clearIcon" />
+                  <XIcon className={selectSlots.clearIcon} />
                 </button>
               )}
             </div>
@@ -814,7 +808,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
               )}
             </div>
             {open && !treeItems.length && (
-              <p className="idsSelect-empty" role="status">
+              <p className={selectSlots.empty} role="status">
                 {text.noResults}
               </p>
             )}

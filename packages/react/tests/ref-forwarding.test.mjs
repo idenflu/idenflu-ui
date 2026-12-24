@@ -15,7 +15,7 @@ dom.window.HTMLDialogElement.prototype.close = function () { this.removeAttribut
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
-const UI = await import('../dist/index.js');
+const UI = { ...await import('../dist/index.js'), ...await import('../dist/icons/dynamic.js') };
 const { act, createElement: h } = React;
 after(() => dom.window.close());
 
@@ -63,8 +63,10 @@ const cases = [
   ['Chip', { children: '디자인', onClose() {} }, 'button.idsChip-remove', 'HTMLButtonElement'],
   ['ButtonLink', { href: '#a', children: '상세 보기' }, 'a.idsButton-root', 'HTMLAnchorElement'],
   ['ButtonLink', { render: h('a', { href: '#a' }, '상세 보기') }, 'a.idsButton-root', 'HTMLAnchorElement'],
+  ['Link', { href: '#a', children: '정산 기준' }, 'a.idsLink-root', 'HTMLAnchorElement'],
+  ['Link', { render: h('a', { href: '#a' }, '정산 기준') }, 'a.idsLink-root', 'HTMLAnchorElement'],
   ['Avatar', { children: 'AB' }, '.idsAvatar-root', 'HTMLSpanElement'],
-  ['Icon', { name: 'x' }, '.idsIcon-root', 'HTMLSpanElement'],
+  ['Icon', { name: 'x' }, '.idsIcon-root', 'SVGSVGElement'],
   ['Skeleton', {}, '.idsSkeleton-root', 'HTMLSpanElement'],
   ['Pagination', { page: 1, pageCount: 3, onPageChange: noop }, 'nav.idsPagination-root', 'HTMLElement'],
   ['Tooltip', { content: '도움말', children: button('도움') }, '.idsTooltip-root', 'HTMLSpanElement'],
@@ -77,6 +79,8 @@ const cases = [
   ['SegmentedProgress', { value: 1, total: 3, label: '단계' }, '.idsSegmentedProgress-root', 'HTMLDivElement'],
   ['List', { children: h('li', null, '항목') }, 'ul.idsList-root', 'HTMLUListElement'],
   ['ListItem', { children: '항목' }, 'li.idsList-item', 'HTMLLIElement'],
+  ['DescriptionList', {}, 'dl.idsDescriptionList-root', 'HTMLDListElement'],
+  ['DescriptionListItem', { label: '이름' }, 'div.idsDescriptionList-item', 'HTMLDivElement'],
   ['SelectableList', { 'aria-label': '목록' }, '.idsSelectableList-root', 'HTMLDivElement'],
   ['DataGrid', { label: '사용자', rows: [], columns: [{ id: 'name', header: '이름', accessor: row => row.name }], getRowId: row => row.id }, '.idsDataGrid-root', 'HTMLDivElement'],
   ['DataGridCellEditor', { value: '홍길동', label: '이름', onCommit: noop, onCancel: noop }, '.idsDataGrid-editor input', 'HTMLInputElement'],
@@ -90,6 +94,7 @@ const cases = [
   ['LineChart', { label: '접수', data: [{ id: 'a', n: 1 }], categoryKey: 'id', series: [{ key: 'n', label: '접수' }] }, 'div.idsLineChart-root', 'HTMLDivElement'],
   ['Sparkline', { label: '추이', data: [1, 2] }, 'span.idsSparkline-root', 'HTMLSpanElement'],
   ['ProportionBar', { label: '비중', items: [{ id: 'a', label: '메일', value: 1 }] }, 'div.idsProportionBar-root', 'HTMLDivElement'],
+  ['PieChart', { label: '비중', items: [{ id: 'a', label: '메일', value: 1 }] }, 'div.idsPieChart-root', 'HTMLDivElement'],
   ['ChartMarker', { marker: 'circle' }, 'svg.idsChartMarker-root', 'SVGSVGElement'],
   ['Slides', { slides: ['첫 슬라이드', '둘째 슬라이드'] }, 'section.idsSlides-root', 'HTMLElement'],
   ['SlideTitle', { children: '제목' }, 'h3.idsSlides-title', 'HTMLHeadingElement'],

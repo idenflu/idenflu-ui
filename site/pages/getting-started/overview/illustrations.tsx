@@ -16,18 +16,18 @@ export function InterfaceLayers() {
         <path d="M32 108v124M240 12v124M384 72v132M176 168v124" strokeDasharray="3 4" />
         <g transform="matrix(1 -.42 1 .42 32 210)">
           <path d="M0 0H208V144H0Z" fill="currentColor" strokeWidth="2" />
-          <path d="M32 0v144M64 0v144M96 0v144M128 0v144M160 0v144M192 0v144M0 24h208M0 48h208M0 72h208M0 96h208M0 120h208" stroke="var(--canvas)" opacity=".36" />
+          <path d="M32 0v144M64 0v144M96 0v144M128 0v144M160 0v144M192 0v144M0 24h208M0 48h208M0 72h208M0 96h208M0 120h208" stroke="var(--ids-canvas)" opacity=".36" />
         </g>
         <g transform="matrix(1 -.42 1 .42 32 166)" strokeWidth="1.5">
-          <path d="M0 0H208V144H0Z" fill="var(--canvas)" />
+          <path d="M0 0H208V144H0Z" fill="var(--ids-canvas)" />
           <path d="M0 0H208V144H0Z" fill="currentColor" fillOpacity=".1" />
           <path d="M0 32H208M44 32V144M56 44h64v36H56zM132 44h64v36h-64zM56 92h140v40H56z" />
           <path d="M0 80h44M120 80v64M56 112h140" strokeDasharray="4 4" />
         </g>
         <g transform="matrix(1 -.42 1 .42 32 122)" strokeWidth="1.6">
-          <path d="M0 0H208V144H0Z" fill="var(--canvas)" />
+          <path d="M0 0H208V144H0Z" fill="var(--ids-canvas)" />
           <path d="M0 0H44V144H0Z" fill="currentColor" />
-          <path d="M10 14h10v10H10zM10 42h24m-24 14h18m-18 14h22m-22 14h15" stroke="var(--canvas)" strokeWidth="3" />
+          <path d="M10 14h10v10H10zM10 42h24m-24 14h18m-18 14h22m-22 14h15" stroke="var(--ids-canvas)" strokeWidth="3" />
           <path d="M58 20h56" strokeWidth="6" />
           <path d="M162 12h32v16h-32z" fill="currentColor" />
           <path d="M58 44h62v36H58zM132 44h62v36h-62z" fill="currentColor" fillOpacity=".12" />

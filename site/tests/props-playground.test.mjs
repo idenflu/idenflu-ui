@@ -42,8 +42,8 @@ const pages={
   select:['Select','MultiSelect'], badge:['Badge'], alert:['Alert'], 'icon-button':['IconButton'],
   selection:['Checkbox','Radio','Switch'], 'date-picker':['DatePicker','DateRangePicker'],
   dialog:['Dialog'], drawer:['Drawer'], table:['Table'], 'data-grid':['DataGrid'],
-  typography:['Heading','Text','Caption'], spinner:['Spinner'],
-  charts:['BarChart','LineChart','Sparkline','ProportionBar'],
+  typography:['Heading','Text','Caption'], 'description-list':['DescriptionList'], spinner:['Spinner'], link:['Link'],
+  charts:['BarChart','LineChart','Sparkline','ProportionBar','PieChart'],
 };
 const combinations={
   Spinner:[
@@ -54,6 +54,7 @@ const combinations={
     {variant:'dots',size:'xl',count:'8',dotSize:'8',gap:'8',animation:'bounce'},
     {variant:'bars',size:'xl',count:'8',barWidth:'8',gap:'8',radius:'0'},
   ],
+  Link:[{target:'_blank'},{target:'_blank',showExternalIcon:'off',color:'inherit',underline:'hover'}],
   Button:[
     {variant:'outline',color:'danger',size:'sm',disabled:true},
     {variant:'ghost',color:'secondary',size:'lg',loading:true},
@@ -69,6 +70,7 @@ const combinations={
   ],
   Badge:[{count:'124',max:'99'},{count:'0',dot:true},{count:'3',dot:true}],
   Alert:[{icon:'custom'},{icon:'none'}],
+  IconButton:[{icon:'bell'},{icon:'trash',color:'danger'},{icon:'download',disabled:true}],
   Checkbox:[{selection:'indeterminate'}],
   DateRangePicker:[{rangeLayout:'stacked',variant:'fill'}],
   DataGrid:[{sortable:false},{pagination:false}],
@@ -84,6 +86,7 @@ const combinations={
   ],
   Sparkline:[{area:true,height:'40',curve:'step'},{color:'neutral',endMarker:false,curve:'smooth'}],
   ProportionBar:[{color:'custom',radius:'4px',tooltip:'none'},{colors:'list'},{legend:'bottom',colors:'list'}],
+  PieChart:[{bordered:true},{variant:'donut',bordered:true},{variant:'donut'},{variant:'donut',valueLabels:'value',legendValues:'both',sliceGap:'6',formatShare:true},{variant:'donut',center:false,thickness:'16',legend:'bottom'},{size:'160',colors:'theme',markers:'auto'},{variant:'donut',legend:'none',formatSliceLabel:true,valueLabelPlacement:'outside'}],
 };
 // Options of one shape are offered only together with it.
 const offered=({belongsTo},values)=>!belongsTo || belongsTo.values.includes(values[belongsTo.name]);
@@ -152,7 +155,7 @@ test('copied playground code is a standalone module that typechecks against the 
   for(const {key,code} of cases) {
     assert.ok(isCopiedModule(code),key);
     const sources=[...code.matchAll(/^import .+ from '([^']+)';$/gm)].map(match=>match[1]);
-    assert.deepEqual(sources.filter(source=>!['react','@idenflu/idf-ui-react'].includes(source)),[],key);
+    assert.deepEqual(sources.filter(source=>!['react','@idenflu/idf-ui-react','@idenflu/idf-ui-react/icons'].includes(source)),[],key);
     assert.match(code,/^import '@idenflu\/idf-ui-react\/styles\.css';$/m,key);
     assert.doesNotMatch(code,/PropsPlayground|site-|\.\.\//,`${key} has no documentation module or class`);
   }
@@ -193,6 +196,12 @@ test('defaults are left out of the code and every changed prop is written once i
 
 test('chart code writes only changed options and the data they read',()=>{
   const {BarChart,LineChart,ProportionBar,Sparkline}=playgrounds;
+  const pie=change=>playgrounds.PieChart.code({...playgrounds.PieChart.defaults,...change});
+  assert.doesNotMatch(pie({}),/bordered|sliceGap|legendValues|thickness/);
+  assert.match(pie({bordered:true}),/^ {8}bordered$/m);
+  assert.match(pie({sliceGap:'0'}),/sliceGap=\{0\}/);
+  assert.match(pie({legendValues:'share'}),/legendValues="share"/);
+  assert.match(Sparkline.code({...Sparkline.defaults,color:'series-3'}),/color="series-3"/);
   const bar=change=>BarChart.code({...BarChart.defaults,...change}), line=change=>LineChart.code({...LineChart.defaults,...change});
   assert.doesNotMatch(bar({}),/bordered|stacked|orientation|maxBarSize|tooltip|colors|legend|style=|open:|dates:|CSSProperties/);
   assert.match(bar({bordered:true}),/^ {8}bordered$/m);
@@ -200,7 +209,7 @@ test('chart code writes only changed options and the data they read',()=>{
   assert.match(bar({stacked:true}),/key: "completed", label: "처리 완료" \},\n {10}\{ key: "open", label: "미처리", tone: "muted" \}/);
   assert.match(bar({referenceLine:true}),/referenceLine=\{\{ value: 50, label: "목표 50건" \}\}/);
   assert.match(bar({incomplete:true}),/incompleteKeys=\{\["11-4"\]\}/);
-  assert.match(bar({radius:'4px'}),/style=\{\{ "--chart-bar-radius": "4px" \} as CSSProperties\}/);
+  assert.match(bar({radius:'4px'}),/style=\{\{ "--ids-chart-bar-radius": "4px" \} as CSSProperties\}/);
   for(const {code,defaults} of [LineChart,Sparkline]) {
     assert.doesNotMatch(code(defaults),/curve/);
     for(const curve of ['smooth','step']) assert.match(code({...defaults,curve}),new RegExp(`^ {8}curve="${curve}"$`,'m'));

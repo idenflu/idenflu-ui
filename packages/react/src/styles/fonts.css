@@ -11,52 +11,52 @@
 /* The document only receives the variable, so host text keeps its own font.
    Component roots read it in shared.css; app :root rules override it. */
 :where(:root) {
-  --font-family-body: "Pretendard Variable", -apple-system, BlinkMacSystemFont,
+  --ids-font-family-body: "Pretendard Variable", -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
 }
 
 :root {
-  --font-weight-light: 300;
-  --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
+  --ids-font-weight-light: 300;
+  --ids-font-weight-regular: 400;
+  --ids-font-weight-medium: 500;
+  --ids-font-weight-semibold: 600;
+  --ids-font-weight-bold: 700;
 
   /*
    * Public inputs: apps change body text by overriding these two lengths. The role sizes
    * below derive from them; the numbered scale stays fixed for headings and display text.
    */
-  --font-size-base: 0.875rem;
-  --line-height-base: 1.375rem;
+  --ids-font-size-base: 0.875rem;
+  --ids-line-height-base: 1.375rem;
 
-  --font-size-sm: 0.75rem;
-  --font-size-md: 0.875rem;
-  --font-size-lg: 1rem;
-  --font-size-xl: 1.125rem;
-  --font-size-2xl: 1.25rem;
-  --font-size-3xl: 1.5rem;
-  --font-size-4xl: 1.875rem;
-  --font-size-5xl: 2.25rem;
-  --font-size-caption: max(10px, calc(var(--font-size-base) - 2px));
-  --font-size-body: var(--font-size-base);
-  --font-size-title: calc(var(--font-size-base) + 2px);
-  --font-size-heading: calc(var(--font-size-base) + 4px);
-  --font-size-page-title: calc(var(--font-size-base) + 10px);
+  --ids-font-size-sm: 0.75rem;
+  --ids-font-size-md: 0.875rem;
+  --ids-font-size-lg: 1rem;
+  --ids-font-size-xl: 1.125rem;
+  --ids-font-size-2xl: 1.25rem;
+  --ids-font-size-3xl: 1.5rem;
+  --ids-font-size-4xl: 1.875rem;
+  --ids-font-size-5xl: 2.25rem;
+  --ids-font-size-caption: max(10px, calc(var(--ids-font-size-base) - 2px));
+  --ids-font-size-body: var(--ids-font-size-base);
+  --ids-font-size-title: calc(var(--ids-font-size-base) + 2px);
+  --ids-font-size-heading: calc(var(--ids-font-size-base) + 4px);
+  --ids-font-size-page-title: calc(var(--ids-font-size-base) + 10px);
 
-  --line-height-sm: calc(1 / 0.75);
-  --line-height-md: calc(1.25 / 0.875);
-  --line-height-lg: calc(1.5 / 1);
-  --line-height-xl: calc(1.75 / 1.125);
-  --line-height-2xl: calc(1.75 / 1.25);
-  --line-height-3xl: calc(2 / 1.5);
-  /* --line-height-4xl: calc(2.25 / 1.875);
-  --line-height-5xl: calc(2.5 / 2.25); */
-  --line-height-4xl: 1;
-  --line-height-5xl: 1;
-  --line-height-caption: max(14px, calc(var(--line-height-base) - 4px));
-  --line-height-control: calc(var(--line-height-base) - 2px);
-  --line-height-body: var(--line-height-base);
-  --line-height-title: calc(var(--line-height-base) + 2px);
-  --line-height-heading: calc(var(--line-height-base) + 6px);
-  --line-height-page-title: calc(var(--line-height-base) + 10px);
+  --ids-line-height-sm: calc(1 / 0.75);
+  --ids-line-height-md: calc(1.25 / 0.875);
+  --ids-line-height-lg: calc(1.5 / 1);
+  --ids-line-height-xl: calc(1.75 / 1.125);
+  --ids-line-height-2xl: calc(1.75 / 1.25);
+  --ids-line-height-3xl: calc(2 / 1.5);
+  /* --ids-line-height-4xl: calc(2.25 / 1.875);
+  --ids-line-height-5xl: calc(2.5 / 2.25); */
+  --ids-line-height-4xl: 1;
+  --ids-line-height-5xl: 1;
+  --ids-line-height-caption: max(14px, calc(var(--ids-line-height-base) - 4px));
+  --ids-line-height-control: calc(var(--ids-line-height-base) - 2px);
+  --ids-line-height-body: var(--ids-line-height-base);
+  --ids-line-height-title: calc(var(--ids-line-height-base) + 2px);
+  --ids-line-height-heading: calc(var(--ids-line-height-base) + 6px);
+  --ids-line-height-page-title: calc(var(--ids-line-height-base) + 10px);
 }

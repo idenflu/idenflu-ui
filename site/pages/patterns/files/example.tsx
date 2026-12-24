@@ -148,16 +148,16 @@ export function FilesDemo() {
   };
 
   const row = (item: Attachment, list: readonly Attachment[]) => (
-    <Box as="li" key={item.id} data-file-id={item.id} display="grid" gap="var(--space-02)" paddingBlock="var(--space-03)"
-      style={{ borderBottom: "1px solid var(--border)" }}>
-      <Box display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap="var(--space-02) var(--space-04)">
+    <Box as="li" key={item.id} data-file-id={item.id} display="grid" gap="var(--ids-space-02)" paddingBlock="var(--ids-space-03)"
+      style={{ borderBottom: "1px solid var(--ids-border)" }}>
+      <Box display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap="var(--ids-space-02) var(--ids-space-04)">
         <Box display="grid" minWidth={0} flex="1 1 12rem">
           <strong style={{ overflowWrap: "anywhere" }}>{item.file.name}</strong>
-          <span style={{ color: item.status === "failed" ? "var(--text-danger)" : "var(--text-secondary)" }}>
+          <span style={{ color: item.status === "failed" ? "var(--ids-text-danger)" : "var(--ids-text-secondary)" }}>
             {formatSize(item.file.size)} · {statusText(item)}
           </span>
         </Box>
-        <Box display="flex" flexWrap="wrap" gap="var(--space-02)">
+        <Box display="flex" flexWrap="wrap" gap="var(--ids-space-02)">
           {item.status === "saved" && <>
             <Button size="sm" variant="outline" aria-label={`${item.file.name} 다운로드`} onClick={() => download(item)}>다운로드</Button>
             <Button size="sm" variant="outline" color="danger" aria-label={`${item.file.name} 삭제`} onClick={() => { setDeleting(item); setConfirmOpen(true); }}>삭제</Button>
@@ -180,29 +180,29 @@ export function FilesDemo() {
   );
 
   return (
-    <Box ref={container} display="grid" gap="var(--space-05)" minWidth={0}>
-      <Box display="grid" gap="var(--space-03)" minWidth={0}>
+    <Box ref={container} display="grid" gap="var(--ids-space-05)" minWidth={0}>
+      <Box display="grid" gap="var(--ids-space-03)" minWidth={0}>
         {/* The field only picks files. The app checks each file, so one bad file does not reject the rest. */}
         <FileUpload ref={picker} label="첨부 파일 추가" multiple files={[]} onFilesChange={add}
           helperText={`PDF, PNG, JPG, TXT · 파일당 5MB · 최대 ${maxFiles}개. 같은 이름의 파일은 추가하지 않습니다.`} />
         <div><Button variant="outline" onClick={() => add(sampleFiles())}>예제 파일 추가</Button></div>
-        <p role="status" style={{ margin: 0, color: "var(--text-secondary)" }}>{notice}</p>
+        <p role="status" style={{ margin: 0, color: "var(--ids-text-secondary)" }}>{notice}</p>
         {excluded.length > 0 && (
           <Alert severity="warning">
             <AlertTitle>{excluded.length}개 파일을 제외했습니다</AlertTitle>
-            <ul style={{ margin: "var(--space-01) 0 0", paddingInlineStart: "var(--space-05)" }}>
+            <ul style={{ margin: "var(--ids-space-01) 0 0", paddingInlineStart: "var(--ids-space-05)" }}>
               {excluded.map((entry, index) => <li key={`${entry.name}-${index}`} style={{ overflowWrap: "anywhere" }}>{entry.name} · {entry.reason}</li>)}
             </ul>
           </Alert>
         )}
       </Box>
 
-      <Box as="section" aria-labelledby={`${deleteTitleId}-queue`} display="grid" gap="var(--space-03)" minWidth={0}>
-        <Box display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap="var(--space-02)">
+      <Box as="section" aria-labelledby={`${deleteTitleId}-queue`} display="grid" gap="var(--ids-space-03)" minWidth={0}>
+        <Box display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap="var(--ids-space-02)">
           <h3 id={`${deleteTitleId}-queue`} style={{ margin: 0 }}>전송 목록 {queue.length}개</h3>
           <Button disabled={!ready.length} onClick={startAll}>전송 시작</Button>
         </Box>
-        <p role="status" style={{ margin: 0, color: "var(--text-secondary)" }}>
+        <p role="status" style={{ margin: 0, color: "var(--ids-text-secondary)" }}>
           {queue.length ? `대기 ${ready.length}개 · 전송 중 ${queue.filter((item) => item.status === "uploading").length}개 · 실패 ${failed}개` : "전송할 파일이 없습니다."}
         </p>
         {queue.length > 0 && (
@@ -212,13 +212,13 @@ export function FilesDemo() {
         )}
       </Box>
 
-      <Box as="section" aria-labelledby={`${deleteTitleId}-saved`} display="grid" gap="var(--space-03)" minWidth={0}>
+      <Box as="section" aria-labelledby={`${deleteTitleId}-saved`} display="grid" gap="var(--ids-space-03)" minWidth={0}>
         <h3 id={`${deleteTitleId}-saved`} style={{ margin: 0 }}>저장된 파일 {saved.length}개</h3>
         {saved.length ? (
           <Box as="ul" margin={0} padding={0} style={{ listStyle: "none" }} aria-label="저장된 파일">
             {saved.map((item) => row(item, saved))}
           </Box>
-        ) : <p style={{ margin: 0, color: "var(--text-secondary)" }}>저장된 파일이 없습니다.</p>}
+        ) : <p style={{ margin: 0, color: "var(--ids-text-secondary)" }}>저장된 파일이 없습니다.</p>}
       </Box>
 
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen} aria-labelledby={deleteTitleId}>

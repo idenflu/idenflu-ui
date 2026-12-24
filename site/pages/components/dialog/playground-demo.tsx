@@ -5,9 +5,9 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  Icon,
   IconButton,
 } from "@idenflu/idf-ui-react";
+import { XIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import {
   PropsPlayground,
@@ -60,7 +60,7 @@ export function DialogPlaygroundExample({ values }: { values: DialogPlaygroundVa
         <header>
           <DialogTitle>팀원 초대</DialogTitle>
           <IconButton label="팀원 초대 닫기" onClick={() => setOpen(false)}>
-            <Icon name="x" />
+            <XIcon />
           </IconButton>
         </header>
         <DialogContent>
@@ -78,7 +78,8 @@ export function DialogPlaygroundExample({ values }: { values: DialogPlaygroundVa
 export function dialogPlaygroundCode(values: DialogPlaygroundValues) {
   return [
     "import { useId, useState } from 'react';",
-    "import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Icon, IconButton } from '@idenflu/idf-ui-react';",
+    "import { Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton } from '@idenflu/idf-ui-react';",
+    "import { XIcon } from '@idenflu/idf-ui-react/icons';",
     "import '@idenflu/idf-ui-react/styles.css';",
     "",
     "export function DialogExample() {",
@@ -93,7 +94,7 @@ export function dialogPlaygroundCode(values: DialogPlaygroundValues) {
     "        <header>",
     "          <DialogTitle>팀원 초대</DialogTitle>",
     '          <IconButton label="팀원 초대 닫기" onClick={() => setOpen(false)}>',
-    '            <Icon name="x" />',
+    '            <XIcon />',
     "          </IconButton>",
     "        </header>",
     "        <DialogContent>",

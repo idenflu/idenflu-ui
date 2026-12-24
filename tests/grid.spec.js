@@ -12,7 +12,7 @@ test.beforeAll(() => {
     import {Grid} from './dist/index.js';
     const scales = {xs:1, sm:2, md:3, lg:4, xl:5};
     const tokens = {xs:'space-03', md:'space-04'};
-    const lengths = {xs:'var(--space-03)', md:'var(--space-04)'};
+    const lengths = {xs:'var(--ids-space-03)', md:'var(--ids-space-04)'};
     createRoot(document.querySelector('main')).render(<React.StrictMode>
       <Grid id="grid" container columns={scales} gap={12} paddingInline={10} border="2px solid" boxSizing="border-box">
         <Grid id="item" size={scales} rowSpan={{xs:1,md:2}}><input defaultValue="프로젝트" /></Grid>
@@ -26,11 +26,11 @@ test.beforeAll(() => {
         <Grid size={{xs:12,md:6}}>A</Grid><Grid size={{xs:12,md:3}}>B</Grid><Grid size={{xs:12,md:3}}>C</Grid>
       </Grid>
       <Grid id="token" container gap="space-03" />
-      <Grid id="css" container gap="var(--space-03)" />
+      <Grid id="css" container gap="var(--ids-space-03)" />
       <Grid id="fixed" container gap={12} />
       <Grid id="axis" container gap="1rem" rowGap={{sm:'space-03',lg:20}} columnGap={{md:'1.5rem'}} />
       <Grid id="axisToken" container rowGap="space-03" columnGap="space-04" />
-      <Grid id="axisCss" container rowGap="var(--space-03)" columnGap="var(--space-04)" />
+      <Grid id="axisCss" container rowGap="var(--ids-space-03)" columnGap="var(--ids-space-04)" />
       <Grid id="responsiveToken" container gap={tokens} />
       <Grid id="responsiveCss" container gap={lengths} />
       <Grid id="responsiveAxes" container rowGap={tokens} columnGap={tokens} />
@@ -93,7 +93,7 @@ test('the content box drives spans, nested containers and full rows without repl
 
 test('token and variable gaps scale together, pixel gaps and axis overrides remain independent @theme', async ({page}) => {
   for (const unit of [4,8]) {
-    await page.evaluate(value => document.documentElement.style.setProperty('--space-unit',value+'px'),unit);
+    await page.evaluate(value => document.documentElement.style.setProperty('--ids-space-unit',value+'px'),unit);
     for (const w of [320,416,640,960]) {
       await width(page,w);
       for (const id of ['token','css']) await expect(page.locator('#'+id)).toHaveCSS('gap',3*unit+'px');
@@ -116,10 +116,10 @@ test('root and scoped breakpoint overrides react at constant width and height @t
   await count(page,'custom',2);
   await page.evaluate(() => document.documentElement.style.fontSize = '20px');
   await count(page,'custom',1);
-  await page.evaluate(() => document.documentElement.style.setProperty('--grid-breakpoint-sm','420px'));
+  await page.evaluate(() => document.documentElement.style.setProperty('--ids-grid-breakpoint-sm','420px'));
   await count(page,'custom',2);
   await count(page,'sibling',2);
-  await page.addStyleTag({content:'.wide { --grid-breakpoint-sm: 24rem; --grid-breakpoint-md: 30rem; --grid-breakpoint-lg: 40rem; --grid-breakpoint-xl: 48rem; }'});
+  await page.addStyleTag({content:'.wide { --ids-grid-breakpoint-sm: 24rem; --ids-grid-breakpoint-md: 30rem; --ids-grid-breakpoint-lg: 40rem; --ids-grid-breakpoint-xl: 48rem; }'});
   await page.locator('#scope').evaluate(el=>el.classList.add('wide'));
   await count(page,'custom',1);
   await count(page,'sibling',2);
@@ -128,8 +128,8 @@ test('root and scoped breakpoint overrides react at constant width and height @t
     await count(page,'custom',n);
     await expect(page.locator('#custom > div')).toHaveCSS('grid-column-start','span '+n);
   }
-  await page.locator('#scope').evaluate(el=>el.style.setProperty('--grid-breakpoint-sm','900px'));
+  await page.locator('#scope').evaluate(el=>el.style.setProperty('--ids-grid-breakpoint-sm','900px'));
   await count(page,'custom',3);
-  await page.locator('#scope').evaluate(el=>el.style.setProperty('--grid-breakpoint-sm','invalid'));
+  await page.locator('#scope').evaluate(el=>el.style.setProperty('--ids-grid-breakpoint-sm','invalid'));
   await count(page,'custom',5);
 });

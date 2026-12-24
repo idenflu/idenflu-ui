@@ -1,6 +1,6 @@
 {
   "name": "@idenflu/idf-ui-react",
-  "version": "0.23.0",
+  "version": "0.24.0",
   "description": "React components for the Idenflu UI design system",
   "license": "MIT",
   "homepage": "https://idenflu.github.io/idenflu-ui/",
@@ -37,6 +37,36 @@
       "require": {
         "types": "./dist/icons/index.d.cts",
         "default": "./dist/icons/index.cjs"
+      }
+    },
+    "./icons/dynamic": {
+      "import": {
+        "types": "./dist/icons/dynamic.d.ts",
+        "default": "./dist/icons/dynamic.js"
+      },
+      "require": {
+        "types": "./dist/icons/dynamic.d.cts",
+        "default": "./dist/icons/dynamic.cjs"
+      }
+    },
+    "./icons/names": {
+      "import": {
+        "types": "./dist/icons/names.d.ts",
+        "default": "./dist/icons/names.js"
+      },
+      "require": {
+        "types": "./dist/icons/names.d.cts",
+        "default": "./dist/icons/names.cjs"
+      }
+    },
+    "./theme": {
+      "import": {
+        "types": "./dist/theme.d.ts",
+        "default": "./dist/theme.js"
+      },
+      "require": {
+        "types": "./dist/theme.d.cts",
+        "default": "./dist/theme.cjs"
       }
     },
     "./styles.css": "./dist/styles.css",

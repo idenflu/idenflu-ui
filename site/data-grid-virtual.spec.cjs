@@ -108,7 +108,7 @@ test('buffered virtual rows keep their DOM across small scrolls and cover rapid 
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const initial=await records(grid).evaluateAll(elements=>elements.map(element=>element.dataset.gridRowId));
   await scroller.evaluate(element=>{element.scrollTop=100;});
-  await expect(scroller).toHaveAttribute('data-scrolling','');
+  await expect(scroller).toHaveAttribute('data-scrolling','true');
   expect(await records(grid).evaluateAll(elements=>elements.map(element=>element.dataset.gridRowId))).toEqual(initial);
   await startCoverage(grid);
   const bounds=await scroller.boundingBox();
@@ -117,7 +117,7 @@ test('buffered virtual rows keep their DOM across small scrolls and cover rapid 
     await page.mouse.wheel(0,delta);
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   }
-  await expect(scroller).not.toHaveAttribute('data-scrolling','');
+  await expect(scroller).not.toHaveAttribute('data-scrolling');
   const coverage=await stopCoverage(page);
   expect(coverage.frames).toBeGreaterThan(20);
   expect(coverage.maxGap).toBeLessThan(2);
@@ -179,7 +179,7 @@ test.describe('vertical scrollbar dragging',()=>{
     await expect.poll(()=>scroller.evaluate(element=>element.scrollLeft)).toBeGreaterThan(0);
     // Scrolled columns show the start shade, sized for the tall viewport. Shrinking to one result
     // must resize it at once: a stale shade overflows the viewport and restarts the scrollbars forever.
-    await expect(scroller).toHaveAttribute('data-scroll-start','');
+    await expect(scroller).toHaveAttribute('data-scroll-start','true');
     const pageErrors=[];
     page.on('pageerror',error=>pageErrors.push(error.message));
     await grid.getByRole('searchbox',{name:'대용량 데이터 검색',exact:true}).fill(nameFor(42));
@@ -192,7 +192,7 @@ test.describe('vertical scrollbar dragging',()=>{
         overflow:Math.max(0,element.scrollHeight-element.clientHeight),
         // 0 when no shade is taller than the viewport, including when neither shade is shown.
         tallest:Math.max(0,...shades.map(height=>height-element.clientHeight)),
-        stored:parseFloat(element.style.getPropertyValue('--_table-scroll-height'))-element.clientHeight,
+        stored:parseFloat(element.style.getPropertyValue('--_ids-table-scroll-height'))-element.clientHeight,
       };
     });
     await expect.poll(shadeFit).toEqual({overflow:0,tallest:0,stored:0});
@@ -246,7 +246,7 @@ test.describe('vertical scrollbar dragging',()=>{
       await expect.poll(async()=>Math.abs(await scrollbar.evaluate(element=>element.scrollTop)-await scroller.evaluate(element=>element.scrollTop))).toBeLessThan(2);
       reached.push(await scroller.evaluate(element=>element.scrollTop/(element.scrollHeight-element.clientHeight)));
       expect(Math.max(...reached)-Math.min(...reached)).toBeGreaterThan(.3);
-      await expect(scroller).not.toHaveAttribute('data-scrolling','');
+      await expect(scroller).not.toHaveAttribute('data-scrolling');
       const coverage=await stopCoverage(page);
       expect(coverage.frames).toBeGreaterThan(8);
       expect(coverage.maxGap).toBeLessThan(2);

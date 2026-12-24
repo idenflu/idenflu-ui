@@ -28,9 +28,11 @@
 
 ## #64 · 읽기 전용 입력의 값 변경 버튼
 
+> 2026-12-24에 읽기 전용 표현을 바꿨습니다. 값(`--text-readonly`)은 본문색으로, 단위와 아이콘은 `--text-secondary`로 표시합니다. 기본형은 `--surface-readonly` 배경에 `--border` 테두리를, 채움형은 채우지 않고 `--border-subtle` 테두리만 사용해 편집 가능한 필드와 구분합니다. 아래 색 설명은 검토 당시의 기록입니다.
+
 ### 현재 구현
 
-[공통 필드 CSS](../../packages/react/src/components/field/field.css) 98~104행은 읽기 전용 그룹 안의 모든 요소가 `--text-readonly`를 이어받게 합니다. 이 선택자의 특이도(0,3,1)가 [증감 버튼](../../packages/react/src/components/number-field/numberField.css)의 `.idsNumberField-step:disabled`(0,2,0)보다 높습니다. 그래서 읽기 전용 NumberField의 화살표는 비활성 버튼인데도 비활성 색 대신 읽기 전용 글자색으로 칠해집니다.
+[공통 필드 CSS](../../packages/react/src/components/field/field.css) 98~104행은 읽기 전용 그룹 안의 모든 요소가 `--text-readonly`를 이어받게 합니다. 이 선택자의 특이도(0,3,1)가 [증감 버튼](../../packages/react/src/components/number-field/number-field.css)의 `.idsNumberField-step:disabled`(0,2,0)보다 높습니다. 그래서 읽기 전용 NumberField의 화살표는 비활성 버튼인데도 비활성 색 대신 읽기 전용 글자색으로 칠해집니다.
 
 | 조작 | 기본 | 읽기 전용 | 비활성 | 한쪽만 비활성 |
 | --- | --- | --- | --- | --- |
@@ -65,7 +67,7 @@
 | Select | 트리거의 펼침 화살표 | 회수 | 트리거 포커스, `aria-readonly`, 값 문구 선택과 복사 |
 | MultiSelect 목록형 | 펼침 화살표 | 회수 | Select와 같음. ‘전체 해제’ 문구 버튼은 아이콘이 아니므로 현행(비활성) 유지 |
 | MultiSelect 태그형 | 트리거 버튼의 화살표, 지우기 버튼 | 화살표 칸은 유지, 지우기 칸은 회수 | 트리거 버튼(라벨 연결과 포커스 담당), `+N개` 전체 값 조회 |
-| SearchSelect | 없음 | — | 검색 입력 포커스와 복사 |
+| SearchSelect | 펼침 화살표 | 회수 | 검색 입력 포커스와 복사 |
 | NumberField | 증감 묶음과 구분선 | `end`·`center`는 유지, `start`는 회수 | 입력 포커스, 선택, 복사. 방향키 증감은 지금처럼 무시 |
 | DatePicker, TimePicker, DateTimePicker | 열기 버튼 | 회수 | 입력 포커스와 복사 |
 | DateRangePicker, DateTimeRangePicker | 열기 버튼 | 유지(가운데 정렬, 그리드 마지막 열) | 시작·종료 입력 포커스 |
@@ -148,7 +150,7 @@
 
 ### 현재 구현
 
-[ButtonGroup CSS](../../packages/react/src/components/button-group/buttonGroup.css)는 외곽과 버튼 사이를 모두 `--border`로 그립니다. 버튼 배경은 `--surface-raised`이고, 호버와 눌림 배경은 각각 `--surface-hover`와 `--surface-pressed`입니다([눌림 검사](../../tests/button-group-pressed.spec.js), #69). 단독 외곽선 Button의 테두리는 `--control-border`(`--border-strong`)라서 그룹 외곽은 이미 한 단계 연합니다.
+[ButtonGroup CSS](../../packages/react/src/components/button-group/button-group.css)는 외곽과 버튼 사이를 모두 `--border`로 그립니다. 버튼 배경은 `--surface-raised`이고, 호버와 눌림 배경은 각각 `--surface-hover`와 `--surface-pressed`입니다([눌림 검사](../../tests/button-group-pressed.spec.js), #69). 단독 외곽선 Button의 테두리는 `--control-border`(`--border-strong`)라서 그룹 외곽은 이미 한 단계 연합니다.
 
 NumberField의 위계는 외곽을 `--_field-border`(라이트 450, 다크 550)로 진하게 두는 방식입니다. 증감 구분선은 ButtonGroup 내부와 같은 `--border`입니다.
 

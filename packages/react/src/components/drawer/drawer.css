@@ -1,12 +1,17 @@
 .idsDrawer-root {
-  --drawer-size: 480px;
+  --_ids-drawer-size: 480px;
   /*
    * The panel slides in from its edge and back toward it. It enters opaque, because a
    * translucent panel shows the dimmed page through it.
    */
-  --_dialog-enter-distance: 36px;
-  --_dialog-exit-distance: 36px;
-  --_dialog-enter-opacity: 1;
+  --_ids-panel-enter-distance: 36px;
+  --_ids-panel-exit-distance: 36px;
+  --_ids-panel-enter-opacity: 1;
+  /* What a notch or the home indicator covers along each edge of the panel. */
+  --_ids-drawer-safe-top: env(safe-area-inset-top, 0px);
+  --_ids-drawer-safe-right: env(safe-area-inset-right, 0px);
+  --_ids-drawer-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --_ids-drawer-safe-left: env(safe-area-inset-left, 0px);
 
   box-sizing: border-box;
   max-width: 100vw;
@@ -14,57 +19,105 @@
   min-width: 0;
   margin: 0;
   border-radius: 0;
-  color: var(--text);
-
-  @media (max-width: 600px) {
-    padding: var(--space-06);
-  }
+  color: var(--ids-text);
 }
 
 .idsDrawer-sm {
-  --drawer-size: 320px;
+  --_ids-drawer-size: 320px;
 }
 
 .idsDrawer-lg {
-  --drawer-size: 640px;
+  --_ids-drawer-size: 640px;
 }
 
 .idsDrawer-full {
-  --drawer-size: 100%;
+  --_ids-drawer-size: 100%;
 }
 
 .idsDrawer-right,
 .idsDrawer-left {
-  width: min(var(--drawer-size), 100vw);
+  width: min(var(--_ids-drawer-size), 100vw);
   height: 100dvh;
 }
 
 .idsDrawer-right {
-  --_dialog-from-x: 1;
-  --_dialog-from-y: 0;
+  --_ids-panel-from-x: 1;
+  --_ids-panel-from-y: 0;
   inset: 0 0 0 auto;
 }
 
 .idsDrawer-left {
-  --_dialog-from-x: -1;
-  --_dialog-from-y: 0;
+  --_ids-panel-from-x: -1;
+  --_ids-panel-from-y: 0;
   inset: 0 auto 0 0;
 }
 
 .idsDrawer-top,
 .idsDrawer-bottom {
   width: 100vw;
-  height: min(var(--drawer-size), 100dvh);
+  height: min(var(--_ids-drawer-size), 100dvh);
 }
 
 .idsDrawer-top {
-  --_dialog-from-x: 0;
-  --_dialog-from-y: -1;
+  --_ids-panel-from-x: 0;
+  --_ids-panel-from-y: -1;
   inset: 0 0 auto;
 }
 
 .idsDrawer-bottom {
-  --_dialog-from-x: 0;
-  --_dialog-from-y: 1;
+  --_ids-panel-from-x: 0;
+  --_ids-panel-from-y: 1;
   inset: auto 0 0;
+}
+
+/* The opposite edge meets the screen only as far as the size does not fit it. */
+.idsDrawer-right:where(:not(.idsDrawer-full)) {
+  --_ids-drawer-safe-left: clamp(
+    0px,
+    env(safe-area-inset-left, 0px) + var(--_ids-drawer-size) - 100vw,
+    env(safe-area-inset-left, 0px)
+  );
+}
+
+.idsDrawer-left:where(:not(.idsDrawer-full)) {
+  --_ids-drawer-safe-right: clamp(
+    0px,
+    env(safe-area-inset-right, 0px) + var(--_ids-drawer-size) - 100vw,
+    env(safe-area-inset-right, 0px)
+  );
+}
+
+.idsDrawer-top:where(:not(.idsDrawer-full)) {
+  --_ids-drawer-safe-bottom: clamp(
+    0px,
+    env(safe-area-inset-bottom, 0px) + var(--_ids-drawer-size) - 100dvh,
+    env(safe-area-inset-bottom, 0px)
+  );
+}
+
+.idsDrawer-bottom:where(:not(.idsDrawer-full)) {
+  --_ids-drawer-safe-top: clamp(
+    0px,
+    env(safe-area-inset-top, 0px) + var(--_ids-drawer-size) - 100dvh,
+    env(safe-area-inset-top, 0px)
+  );
+}
+
+/* The slots match by class, so a form that wraps the content and the actions is fine. */
+.idsDrawer-title:where(:not(.idsDrawer-root > header *)),
+.idsDrawer-content,
+.idsDrawer-actions,
+.idsDrawer-root > :where(header) {
+  padding-left: max(var(--ids-space-04), var(--_ids-drawer-safe-left));
+  padding-right: max(var(--ids-space-04), var(--_ids-drawer-safe-right));
+}
+
+.idsDrawer-title:where(:not(.idsDrawer-root > header *)),
+.idsDrawer-root > :where(header, .idsDrawer-content:first-child) {
+  padding-top: max(var(--ids-space-04), var(--_ids-drawer-safe-top));
+}
+
+.idsDrawer-actions,
+.idsDrawer-content:where(:not(:has(~ .idsDrawer-actions))) {
+  padding-bottom: max(var(--ids-space-04), var(--_ids-drawer-safe-bottom));
 }

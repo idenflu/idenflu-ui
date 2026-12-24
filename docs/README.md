@@ -7,6 +7,7 @@
 | 문서 | 용도 |
 | --- | --- |
 | [프로젝트 적용](guides/consumer-guide.md) | CSS 변수·`classNames` 스타일 조정, 폼 연결, 이전 HTML API에서 전환 |
+| [브랜드 테마](guides/brand-themes.md) | 영역별 테마 CSS 생성과 대비 확인 |
 | [문서 사이트](guides/site-guide.md) | 문서 탐색·검색, 테마와 화면 조정 사용 |
 | [디자인 시스템 스킬](guides/design-system-skills.md) | 업무 화면 패턴·토큰 설계, 시각 평가·시안, 구현·검수·문서·앱 적용, GitHub 이슈 관리 |
 
@@ -15,6 +16,7 @@
 | 문서 | 용도 |
 | --- | --- |
 | [React 컴포넌트](reference/react-components.md) | 컴포넌트별 사이트 문서 위치, 공통 API 규칙, 색·단계 토큰 기본값 |
+| [공개 상태 속성](reference/public-states.md) | 요소별 상태 이름, 값과 생략 조건 |
 | [차트 설계 결정](reference/charts.md) | 개발 중인 차트 12종의 분류, 시안 비교, 표시 기준과 후속 작업 |
 | [아이콘](reference/icons.md) | 공개 이름·분류·표현·접근성·사용 예제 |
 | [디자인 철학과 원칙](reference/design-principles.md) | 업무 화면의 여섯 가지 설계 원칙과 기본값을 정한 이유 |
@@ -52,6 +54,7 @@
 | --- | --- |
 | [아이콘 확장 근거](research/icon-research.md) | 공식 자료·선정 판단·도형 변경의 근거 |
 | [DataGrid 기능 범위](research/data-grid.md) | 기능 범위와 접근성 결정에 참고한 공식 문서 |
+| [디자인 시스템 API 전환](migrations/design-system.md) | 변수와 SVG 아이콘 이전, 변환 결과 확인과 복구 |
 | [Grid 전환](migrations/grid.md) | `GridItem`을 단일 `Grid`로 바꾸는 방법과 달라진 기본값 |
 | [CSS 변수 전환](migrations/css-variables.md) | 대체한 CSS 변수의 새 이름·화면 조정 CSS 복사 변경·새 스타일 API |
 | [변경 이력](https://github.com/idenflu/idenflu-ui/blob/release/CHANGELOG.md) | 버전별 사용자 영향과 호환성 변경. `release` 브랜치에서 누적하며, `main`의 [CHANGELOG.md](../CHANGELOG.md)는 0.16.1에서 끝납니다. |

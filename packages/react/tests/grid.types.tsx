@@ -11,12 +11,12 @@ import type { GridSpacing } from '../dist/index.js';
 
 const pixels: GridGap = 24;
 const keys: GridBreakpoint[] = ['xs', 'sm', 'md', 'lg', 'xl'];
-const props: GridProps = { container: true, columns: {xs:1, sm:2, md:3}, gap: { xs: 'space-02', md: '2rem' }, rowGap: pixels, columnGap: 'var(--space-06)' };
+const props: GridProps = { container: true, columns: {xs:1, sm:2, md:3}, gap: { xs: 'space-02', md: '2rem' }, rowGap: pixels, columnGap: 'var(--ids-space-06)' };
 <Grid {...props} ref={React.createRef<HTMLDivElement>()}>
   <Grid size={{xs: 1, sm: 2, md: 'full'}} rowSpan={{md: 2}} />
   <Grid container size={2} columns={3} alignItems={{lg:'center'}} justifySelf="end" />
 </Grid>;
-<Grid container gap={16} rowGap="1.5rem" columnGap={{ sm: 12, xl: 'calc(var(--space-06) + 4px)' }} />;
+<Grid container gap={16} rowGap="1.5rem" columnGap={{ sm: 12, xl: 'calc(var(--ids-space-06) + 4px)' }} />;
 <Box display="grid" gap={16} rowGap="1.5rem" />;
 // @ts-expect-error base is replaced by xs.
 <Grid container columns={{base:1, sm:2}} />;

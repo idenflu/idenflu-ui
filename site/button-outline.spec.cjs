@@ -12,7 +12,7 @@ test('outline buttons keep semantic colors, keyboard focus and disabled behavior
   const colors=await page.evaluate(()=>{
     const probe=document.createElement('span');document.body.append(probe);
     const resolve=token=>{probe.style.color=`var(${token})`;return getComputedStyle(probe).color;};
-    const values={primary:resolve('--primary'),danger:resolve('--danger'),primaryBorder:resolve('--border-accent'),dangerBorder:resolve('--border-danger'),disabledBorder:resolve('--border-disabled')};
+    const values={primary:resolve('--ids-primary'),danger:resolve('--ids-danger'),primaryBorder:resolve('--ids-border-accent'),dangerBorder:resolve('--ids-border-danger'),disabledBorder:resolve('--ids-border-disabled')};
     probe.remove();return values;
   });
   await expect(primary).toHaveCSS('color',colors.primary);

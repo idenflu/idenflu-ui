@@ -45,7 +45,7 @@ export function DateLabelPositionDemo() {
         <NumberField label="예상 비용" labelPosition="left" defaultValue="125000" grouping unit="원" />
       </Box>
       <p className="component-helper">
-        라벨 열의 너비는 120px이며 폼을 감싼 요소에 --field-label-width를 지정해 한 번에 바꿉니다.
+        라벨 열의 너비는 120px이며 폼을 감싼 요소에 --ids-field-label-width를 지정해 한 번에 바꿉니다.
         기간 필드는 라벨을 뺀 입력 영역의 폭을 기준으로 두 줄 배치를 정합니다.
       </p>
       <CodeBlock code={code} language="tsx" copy aria-label="왼쪽 라벨 날짜 필드 코드" />

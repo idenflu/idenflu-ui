@@ -100,9 +100,9 @@ type Theme = keyof typeof tokens.themes;
 type ColorToken = keyof typeof tokens.color;
 
 const series: { label: string; color: ColorToken }[] = [
-  { label: '완료', color: '--success' },
-  { label: '검토 필요', color: '--warning' },
-  { label: '오류', color: '--danger' },
+  { label: '완료', color: '--ids-success' },
+  { label: '검토 필요', color: '--ids-warning' },
+  { label: '오류', color: '--ids-danger' },
 ];
 
 export function drawLegend(canvas: HTMLCanvasElement) {
@@ -110,9 +110,9 @@ export function drawLegend(canvas: HTMLCanvasElement) {
   if (!context) return;
   const theme: Theme = canvas.closest('[data-theme="dark"]') ? 'dark' : 'light';
   const color = (name: ColorToken) => tokens.color[name][theme].value;
-  const gap = tokens.space['--space-02'][theme].value;
-  const size = tokens.typography['--font-size-caption'][theme].value;
-  const family = tokens.typography['--font-family-body'][theme].value;
+  const gap = tokens.space['--ids-space-02'][theme].value;
+  const size = tokens.typography['--ids-font-size-caption'][theme].value;
+  const family = tokens.typography['--ids-font-family-body'][theme].value;
 
   context.clearRect(0, 0, canvas.width, canvas.height);
   context.font = \`\${size}px \${family}\`;
@@ -122,7 +122,7 @@ export function drawLegend(canvas: HTMLCanvasElement) {
     context.fillStyle = color(item.color);
     context.fillRect(x, (canvas.height - size) / 2, size, size);
     x += size + gap;
-    context.fillStyle = color('--text');
+    context.fillStyle = color('--ids-text');
     context.fillText(item.label, x, canvas.height / 2);
     x += context.measureText(item.label).width + gap * 2;
   }
@@ -239,10 +239,10 @@ export function InstallationPage() {
             브라우저 기본 스타일을 정규화하려면 <code>@idenflu/idf-ui-react/normalize.css</code>를 <code>styles.css</code>보다 먼저 불러옵니다. 선택 사항입니다.
           </li>
           <li>
-            패키지가 공개하는 CSS는 <code>styles.css</code>와 <code>normalize.css</code>뿐입니다. <code>SearchIcon</code> 같은 개별 아이콘 컴포넌트는 <code>@idenflu/idf-ui-react/icons</code>에서 가져옵니다.
+            패키지가 공개하는 CSS는 <code>styles.css</code>와 <code>normalize.css</code>뿐입니다. <code>SearchIcon</code> 같은 개별 아이콘 컴포넌트는 <code>@idenflu/idf-ui-react/icons</code>에서 가져옵니다. 실행 중 이름을 고를 때는 <code>/icons/dynamic</code>의 <code>Icon</code>을, 이름 목록과 타입은 <code>/icons/names</code>에서 가져옵니다.
           </li>
           <li>
-            styles.css는 함께 배포하는 폰트·아이콘 파일을 상대 경로로 참조합니다. Pretendard Variable 글꼴은 패키지 컴포넌트에 적용하며, 앱의 본문 글꼴은 바꾸지 않으므로 앱 텍스트에도 쓰려면 앱 CSS의 <code>body</code>에 <code>font-family: var(--font-family-body)</code>를 지정합니다.
+            styles.css는 함께 배포하는 폰트 파일을 상대 경로로 참조합니다. Pretendard Variable 글꼴은 패키지 컴포넌트에 적용하며, 앱의 본문 글꼴은 바꾸지 않으므로 앱 텍스트에도 쓰려면 앱 CSS의 <code>body</code>에 <code>font-family: var(--ids-font-family-body)</code>를 지정합니다.
           </li>
           <li>
             앱의 재정의 CSS는 패키지 스타일 다음에 불러옵니다. 공개 CSS 변수와 <code>classNames</code>로 조정하는 방법은 <a href={`${consumerGuide}#테마와-스타일-조정`}>프로젝트 적용 가이드</a>를 참고합니다.

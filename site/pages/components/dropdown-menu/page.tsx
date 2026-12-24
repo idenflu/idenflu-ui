@@ -1,7 +1,8 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import { PopupPlacementDemos } from "../../../convenience-api-demos";
 import * as React from "react";
-import { Button, CodeBlock, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, DropdownMenuLink, Icon } from "@idenflu/idf-ui-react";
+import { Button, CodeBlock, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, DropdownMenuLink } from "@idenflu/idf-ui-react";
+import { SettingsIcon, CopyIcon, LinkIcon, TrashIcon, ExternalLinkIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { APIReference, KeyboardReference } from "./api-reference";
 
@@ -19,20 +20,20 @@ export function MenuDemos() {
             label="작업 메뉴"
             onSelect={(value) => setFeedback(`${value} 동작을 선택했습니다.`)}
           >
-            <DropdownMenuItem value="수정" icon={<Icon name="settings" />}>
+            <DropdownMenuItem value="수정" icon={<SettingsIcon />}>
               수정
             </DropdownMenuItem>
-            <DropdownMenuItem value="복사" icon={<Icon name="copy" />}>
+            <DropdownMenuItem value="복사" icon={<CopyIcon />}>
               복사
             </DropdownMenuItem>
-            <DropdownMenuItem value="공유" disabled icon={<Icon name="link" />}>
+            <DropdownMenuItem value="공유" disabled icon={<LinkIcon />}>
               공유
             </DropdownMenuItem>
             <DropdownMenuDivider />
             <DropdownMenuItem
               value="삭제"
               color="danger"
-              icon={<Icon name="trash" />}
+              icon={<TrashIcon />}
             >
               삭제
             </DropdownMenuItem>
@@ -87,7 +88,7 @@ export function MenuDemos() {
             <DropdownMenuItem value="copy">이름 복사</DropdownMenuItem>
             <DropdownMenuDivider />
             <DropdownMenuLink href="#/installation?section=installation-migration-title">변경 이력</DropdownMenuLink>
-            <DropdownMenuLink href="#/overview" target="_blank" icon={<Icon name="external-link" />}>
+            <DropdownMenuLink href="#/overview" target="_blank" icon={<ExternalLinkIcon />}>
               새 탭에서 열기
             </DropdownMenuLink>
           </DropdownMenu>
@@ -102,7 +103,7 @@ export function MenuDemos() {
   <DropdownMenuItem value="copy">이름 복사</DropdownMenuItem>
   <DropdownMenuDivider />
   <DropdownMenuLink href="/projects/1/history">변경 이력</DropdownMenuLink>
-  <DropdownMenuLink href="/projects/1" target="_blank" icon={<Icon name="external-link" />}>
+  <DropdownMenuLink href="/projects/1" target="_blank" icon={<ExternalLinkIcon />}>
     새 탭에서 열기
   </DropdownMenuLink>
 </DropdownMenu>
@@ -121,18 +122,19 @@ export function MenuDemos() {
 }
 
 export const usage = `import { useState } from 'react';
-import { Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, Icon } from '@idenflu/idf-ui-react';
+import { Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem } from '@idenflu/idf-ui-react';
+import { SettingsIcon, CopyIcon, LinkIcon, TrashIcon } from '@idenflu/idf-ui-react/icons';
 import '@idenflu/idf-ui-react/styles.css';
 
 export function MenuExample() {
   const [action, setAction] = useState('');
   return <>
     <DropdownMenu trigger={<Button>더보기</Button>} label="작업 메뉴" onSelect={setAction}>
-      <DropdownMenuItem value="edit" icon={<Icon name="settings" />}>수정</DropdownMenuItem>
-      <DropdownMenuItem value="copy" icon={<Icon name="copy" />}>복사</DropdownMenuItem>
-      <DropdownMenuItem value="share" disabled icon={<Icon name="link" />}>공유</DropdownMenuItem>
+      <DropdownMenuItem value="edit" icon={<SettingsIcon />}>수정</DropdownMenuItem>
+      <DropdownMenuItem value="copy" icon={<CopyIcon />}>복사</DropdownMenuItem>
+      <DropdownMenuItem value="share" disabled icon={<LinkIcon />}>공유</DropdownMenuItem>
       <DropdownMenuDivider />
-      <DropdownMenuItem value="delete" color="danger" icon={<Icon name="trash" />}>삭제</DropdownMenuItem>
+      <DropdownMenuItem value="delete" color="danger" icon={<TrashIcon />}>삭제</DropdownMenuItem>
     </DropdownMenu>
     <p role="status">{action === 'edit' ? '수정을 선택했습니다.' :
                       action === 'copy' ? '복사를 선택했습니다.' :

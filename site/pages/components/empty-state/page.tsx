@@ -1,11 +1,12 @@
 import * as React from "react";
-import { Box, Button, ButtonLink, CodeBlock, EmptyState, Grid, Icon } from "@idenflu/idf-ui-react";
+import { Box, Button, ButtonLink, CodeBlock, EmptyState, Grid } from "@idenflu/idf-ui-react";
+import { FolderIcon, SearchIcon, LockIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 import { SearchAnnouncementDemo, searchCode } from "./search-demo";
 import { EmptyTableDemo, tableCode } from "./table-demo";
 
-const frame = { border: "1px solid var(--border)", borderRadius: "var(--control-radius)", display: "grid" };
+const frame = { border: "1px solid var(--ids-border)", borderRadius: "var(--ids-control-radius)", display: "grid" };
 
 export function EmptyStatePage() {
   const [message, setMessage] = React.useState("");
@@ -20,7 +21,7 @@ export function EmptyStatePage() {
         <Grid container columns={{ xs: 1, md: 3 }} gap={16}>
           <Box style={frame}>
             <EmptyState
-              icon={<Icon name="folder" />}
+              icon={<FolderIcon />}
               title="등록된 프로젝트가 없습니다"
               description="첫 프로젝트를 등록하면 이곳에 표시됩니다."
               actions={<ButtonLink href="#/patterns/form/project">프로젝트 등록</ButtonLink>}
@@ -28,7 +29,7 @@ export function EmptyStatePage() {
           </Box>
           <Box style={frame}>
             <EmptyState
-              icon={<Icon name="search" />}
+              icon={<SearchIcon />}
               title="조건에 맞는 프로젝트가 없습니다"
               description="검색어를 줄이거나 필터를 초기화해 보세요."
               actions={<Button variant="outline" onClick={() => setMessage("필터 초기화를 선택했습니다.")}>필터 초기화</Button>}
@@ -36,7 +37,7 @@ export function EmptyStatePage() {
           </Box>
           <Box style={frame}>
             <EmptyState
-              icon={<Icon name="lock" />}
+              icon={<LockIcon />}
               title="프로젝트를 볼 권한이 없습니다"
               description="프로젝트 관리자에게 조회 권한을 요청하세요."
               actions={<Button variant="outline" color="secondary" onClick={() => setMessage("권한 요청을 선택했습니다.")}>권한 요청</Button>}
@@ -72,7 +73,7 @@ export function EmptyStatePage() {
               <EmptyState
                 size={size}
                 titleAs={size === "sm" ? "p" : "h3"}
-                icon={<Icon name="folder" />}
+                icon={<FolderIcon />}
                 title={`${size} · 등록된 문서가 없습니다`}
                 description="문서를 등록하면 이곳에 표시됩니다."
                 actions={<Button size={size}>문서 등록</Button>}
@@ -105,11 +106,12 @@ export function EmptyStatePage() {
   );
 }
 
-const situationCode = `import { Button, ButtonLink, EmptyState, Icon } from '@idenflu/idf-ui-react';
+const situationCode = `import { Button, ButtonLink, EmptyState } from '@idenflu/idf-ui-react';
+import { FolderIcon, SearchIcon, LockIcon } from '@idenflu/idf-ui-react/icons';
 
 // 데이터 없음. 다른 화면으로 이동하는 동작은 링크로 만듭니다.
 <EmptyState
-  icon={<Icon name="folder" />}
+  icon={<FolderIcon />}
   title="등록된 프로젝트가 없습니다"
   description="첫 프로젝트를 등록하면 이곳에 표시됩니다."
   actions={<ButtonLink href="/projects/new">프로젝트 등록</ButtonLink>}
@@ -117,7 +119,7 @@ const situationCode = `import { Button, ButtonLink, EmptyState, Icon } from '@id
 
 // 검색 결과 없음
 <EmptyState
-  icon={<Icon name="search" />}
+  icon={<SearchIcon />}
   title="조건에 맞는 프로젝트가 없습니다"
   description="검색어를 줄이거나 필터를 초기화해 보세요."
   actions={<Button variant="outline" onClick={resetFilters}>필터 초기화</Button>}
@@ -125,25 +127,26 @@ const situationCode = `import { Button, ButtonLink, EmptyState, Icon } from '@id
 
 // 권한 없음
 <EmptyState
-  icon={<Icon name="lock" />}
+  icon={<LockIcon />}
   title="프로젝트를 볼 권한이 없습니다"
   description="프로젝트 관리자에게 조회 권한을 요청하세요."
   actions={<Button variant="outline" color="secondary" onClick={requestAccess}>권한 요청</Button>}
 />`;
 
-const sizeCode = `import { Button, EmptyState, Icon } from '@idenflu/idf-ui-react';
+const sizeCode = `import { Button, EmptyState } from '@idenflu/idf-ui-react';
+import { FolderIcon } from '@idenflu/idf-ui-react/icons';
 
 // 표와 좁은 패널
-<EmptyState size="sm" titleAs="p" icon={<Icon name="folder" />} title="등록된 문서가 없습니다"
+<EmptyState size="sm" titleAs="p" icon={<FolderIcon />} title="등록된 문서가 없습니다"
             description="문서를 등록하면 이곳에 표시됩니다."
             actions={<Button size="sm">문서 등록</Button>} />
 
 // 카드와 목록
-<EmptyState icon={<Icon name="folder" />} title="등록된 문서가 없습니다"
+<EmptyState icon={<FolderIcon />} title="등록된 문서가 없습니다"
             description="문서를 등록하면 이곳에 표시됩니다."
             actions={<Button>문서 등록</Button>} />
 
 // 페이지 전체. 페이지 제목 바로 아래 단계로 지정합니다.
-<EmptyState size="lg" titleAs="h2" icon={<Icon name="folder" />} title="등록된 문서가 없습니다"
+<EmptyState size="lg" titleAs="h2" icon={<FolderIcon />} title="등록된 문서가 없습니다"
             description="문서를 등록하면 이곳에 표시됩니다."
             actions={<Button size="lg">문서 등록</Button>} />`;

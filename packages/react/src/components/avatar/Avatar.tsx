@@ -28,11 +28,11 @@ const avatarClasses = cva("idsAvatar-root", {
       lg: "idsAvatar-lg",
     },
     shape: {
-      square: "idsAvatar-square",
+      square: null,
       circle: "idsAvatar-circle",
     },
     color: {
-      primary: "idsAvatar-primary",
+      primary: null,
       neutral: "idsAvatar-neutral",
     },
   },

@@ -1,9 +1,9 @@
 const {test,expect}=require('@playwright/test');
 
 const sample='/index.html?layout=sidebar';
-const tabList=page=>page.locator('.layout-workspace-tabs > .idsTabs-list');
+const tabList=page=>page.locator('.layout-workspace-list');
 const activeTab=page=>tabList(page).getByRole('tab',{selected:true});
-const panel=page=>page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
+const panel=page=>page.locator('.layout-workspace-panel:not([hidden])');
 const hash=page=>page.evaluate(()=>location.hash);
 
 test('a project created before reloading leaves no empty detail tab and its address stays recoverable',async({page})=>{

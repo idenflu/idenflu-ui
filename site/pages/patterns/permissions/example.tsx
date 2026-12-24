@@ -101,7 +101,7 @@ function ProjectList({ role, server, canEdit, onOpen }: { role: RoleId; server: 
   if (list.status !== "success") return <p role="status" style={{ margin: 0 }}>프로젝트 목록을 볼 권한이 없습니다.</p>;
   return (
     <>
-      {!canEdit && <p style={{ margin: 0, color: "var(--text-secondary)" }}>조회 전용 역할이라 행에는 보기 작업만 표시합니다.</p>}
+      {!canEdit && <p style={{ margin: 0, color: "var(--ids-text-secondary)" }}>조회 전용 역할이라 행에는 보기 작업만 표시합니다.</p>}
       <TableContainer label="프로젝트 목록">
         <Table>
           <TableHeader>
@@ -184,10 +184,10 @@ function ProjectDetail({ id, role, server, canEdit, onDenied, onBack }: {
   };
 
   return (
-    <form noValidate onSubmit={save} aria-busy={saving || undefined} style={{ display: "grid", gap: "var(--space-04)", minWidth: 0 }}>
-      <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--space-02)">
+    <form noValidate onSubmit={save} aria-busy={saving || undefined} style={{ display: "grid", gap: "var(--ids-space-04)", minWidth: 0 }}>
+      <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--ids-space-02)">
         <strong style={{ overflowWrap: "anywhere" }}>{project.name}</strong>
-        <span style={{ color: "var(--text-secondary)" }}>{project.id}</span>
+        <span style={{ color: "var(--ids-text-secondary)" }}>{project.id}</span>
         <Chip color="info">{project.status}</Chip>
       </Box>
       {status === "denied" && (
@@ -213,12 +213,12 @@ function ProjectDetail({ id, role, server, canEdit, onDenied, onBack }: {
         onChange={(event) => { setDraft({ ...draft, owner: event.target.value }); setStatus("idle"); }} />
       <TextArea label="메모" rows={3} value={draft.memo} readOnly={!editable || saving} aria-describedby={editable ? undefined : reasonId}
         onChange={(event) => { setDraft({ ...draft, memo: event.target.value }); setStatus("idle"); }} />
-      {status === "failed" && <p role="alert" style={{ margin: 0, color: "var(--text-danger)" }}>저장하지 못했습니다. 다시 시도해주세요.</p>}
-      <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--space-02)">
+      {status === "failed" && <p role="alert" style={{ margin: 0, color: "var(--ids-text-danger)" }}>저장하지 못했습니다. 다시 시도해주세요.</p>}
+      <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--ids-space-02)">
         {/* A lasting lack of permission hides the action; a temporary lock keeps it with the reason. */}
         {mayEdit && <Button type="submit" loading={saving} disabled={locked} aria-describedby={locked ? reasonId : undefined}>저장</Button>}
         <Button type="button" variant="outline" onClick={onBack}>목록으로</Button>
-        <p role="status" style={{ margin: 0, color: "var(--success)" }}>{status === "saved" ? "저장했습니다." : ""}</p>
+        <p role="status" style={{ margin: 0, color: "var(--ids-success)" }}>{status === "saved" ? "저장했습니다." : ""}</p>
       </Box>
     </form>
   );
@@ -255,11 +255,11 @@ function PermissionsApp({ role, server }: { role: RoleId; server: Server }) {
   ];
 
   return (
-    <Box display="grid" gap="var(--space-04)" padding="var(--space-05)"
-      border="1px solid var(--border)" borderRadius="var(--control-radius)" minWidth={0}>
-      <Box display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap="var(--space-03)">
+    <Box display="grid" gap="var(--ids-space-04)" padding="var(--ids-space-05)"
+      border="1px solid var(--ids-border)" borderRadius="var(--ids-control-radius)" minWidth={0}>
+      <Box display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap="var(--ids-space-03)">
         {/* Menus the role can never open are hidden rather than shown disabled. */}
-        <Box as="nav" aria-label="예제 메뉴" display="flex" flexWrap="wrap" gap="var(--space-02)">
+        <Box as="nav" aria-label="예제 메뉴" display="flex" flexWrap="wrap" gap="var(--ids-space-02)">
           {menu.filter((item) => item.allowed).map((item) => (
             <Button key={item.label} size="sm" variant={item.route.screen === section ? "default" : "ghost"}
               aria-current={item.route.screen === section ? "page" : undefined} onClick={() => go(item.route)}>
@@ -269,12 +269,12 @@ function PermissionsApp({ role, server }: { role: RoleId; server: Server }) {
         </Box>
         <Button size="sm" variant="outline" onClick={() => go({ screen: "project", id: sharedLink })}>공유받은 링크 열기</Button>
       </Box>
-      <p style={{ margin: 0, color: "var(--text-secondary)", overflowWrap: "anywhere" }}>주소: <code>{address}</code></p>
+      <p style={{ margin: 0, color: "var(--ids-text-secondary)", overflowWrap: "anywhere" }}>주소: <code>{address}</code></p>
       <h3 ref={heading} tabIndex={-1} style={{ margin: 0 }}>{title}</h3>
       {denied ? (
         <AccessDenied home={home.label} onHome={() => go(home.route)} />
       ) : route.screen === "notices" ? (
-        <ul style={{ margin: 0, paddingInlineStart: "var(--space-05)" }}>{notices.map((notice) => <li key={notice}>{notice}</li>)}</ul>
+        <ul style={{ margin: 0, paddingInlineStart: "var(--ids-space-05)" }}>{notices.map((notice) => <li key={notice}>{notice}</li>)}</ul>
       ) : route.screen === "projects" ? (
         <ProjectList role={role} server={server} canEdit={canEdit} onOpen={(id) => go({ screen: "project", id })} />
       ) : (
@@ -299,12 +299,12 @@ export function PermissionsDemo() {
   const revoke = () => { server.revokeEdit(); setRevoked(true); };
 
   return (
-    <Box display="grid" gap="var(--space-04)" minWidth={0}>
-      <Box display="flex" flexWrap="wrap" alignItems="end" gap="var(--space-03)">
+    <Box display="grid" gap="var(--ids-space-04)" minWidth={0}>
+      <Box display="flex" flexWrap="wrap" alignItems="end" gap="var(--ids-space-03)">
         <Segmented label="로그인한 역할" value={role} options={roleOptions} onValueChange={(value) => switchRole(value as RoleId)} />
         <Button variant="outline" color="danger" disabled={role !== "editor" || revoked} onClick={revoke}>편집 권한 회수</Button>
       </Box>
-      <p role="status" style={{ margin: 0, color: "var(--text-secondary)" }}>
+      <p role="status" style={{ margin: 0, color: "var(--ids-text-secondary)" }}>
         {revoked ? "관리자가 서버에서 편집 권한을 회수했습니다. 화면은 다음 요청의 응답으로 변경을 알게 됩니다." : `${roles[role].label} · ${roles[role].summary}`}
       </p>
       <PermissionsApp key={session} role={role} server={server} />

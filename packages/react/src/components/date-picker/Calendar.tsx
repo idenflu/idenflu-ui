@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Icon } from "../icon/Icon";
+import { KeyboardArrowDownIcon } from "../../icons";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import {
   dateKey,
@@ -197,7 +197,7 @@ export function Calendar({
       disabled={!canMove(direction)}
       onClick={() => move(direction)}
     >
-      <Icon name="keyboard-arrow-down" style={rotate(direction * -90)} />
+      <KeyboardArrowDownIcon style={rotate(direction * -90)} />
     </button>
   );
 
@@ -224,7 +224,7 @@ export function Calendar({
         onClick={() => (browse?.view === view ? show(null, null) : open(view))}
       >
         <span>{label}</span>
-        <Icon name="keyboard-arrow-down" />
+        <KeyboardArrowDownIcon />
       </button>
     );
   };
@@ -246,6 +246,7 @@ export function Calendar({
         <button
           type="button"
           className="idsDatePicker-day"
+          data-ids-calendar-day="true"
           data-in-range={within || undefined}
           data-preview-range={previewWithin || undefined}
           data-preview-end={key === previewEnd || undefined}

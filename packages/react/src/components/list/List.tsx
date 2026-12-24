@@ -57,7 +57,7 @@ export const ListItem = React.forwardRef<
   className,
   ...props
 }, ref) {
-  return <li {...props} ref={ref} className={cva("idsList-item")({ className })} />;
+  return <li {...props} ref={ref} data-ids-list-row="true" className={cva("idsList-item")({ className })} />;
 });
 
 export interface SelectableListProps
@@ -107,6 +107,7 @@ export const SelectableListItem = React.forwardRef<
       {...props}
       ref={ref}
       type={type}
+      data-ids-list-row="true"
       className={cva("idsSelectableList-item")({ className })}
     />
   );

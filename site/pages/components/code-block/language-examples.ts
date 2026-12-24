@@ -68,7 +68,7 @@ export async function members(teamId) {
 .members {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-04);
+  gap: var(--ids-space-04);
   color: #1c1c1c;
 }
 

@@ -25,7 +25,7 @@ export type ChipPlaygroundValues = {
   disabled: boolean;
 };
 
-// The public defaults of Chip. A read-only Chip without size follows the surrounding data-size.
+// The public defaults of Chip. A read-only Chip without size follows its parent control.
 export const chipPlaygroundDefaults: ChipPlaygroundValues = {
   mode: "display",
   variant: "auto",

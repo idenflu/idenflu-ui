@@ -28,15 +28,15 @@ import {
   useRootSnapshot,
 } from "../foundation-parts";
 
-const shadows = tokenNames(/^--shadow-/);
-const layers = tokenNames(/^--z-/);
+const shadows = tokenNames(/^--ids-shadow-/);
+const layers = tokenNames(/^--ids-z-/);
 
 // Surfaces from the page up: cards sit on the page, popups and toasts float, modals block.
 const surfaces = [
-  { key: "card", title: "카드", detail: "그림자 없음 · --border 경계", token: undefined },
-  { key: "popup", title: "팝업", detail: "Select·Popover·DropdownMenu·날짜 팝업", token: "--shadow-popup" },
-  { key: "toast", title: "토스트", detail: "잠시 떠 있는 알림", token: "--shadow-toast" },
-  { key: "dialog", title: "모달", detail: "Dialog·Drawer", token: "--shadow-dialog" },
+  { key: "card", title: "카드", detail: "그림자 없음 · --ids-border 경계", token: undefined },
+  { key: "popup", title: "팝업", detail: "Select·Popover·DropdownMenu·날짜 팝업", token: "--ids-shadow-popup" },
+  { key: "toast", title: "토스트", detail: "잠시 떠 있는 알림", token: "--ids-shadow-toast" },
+  { key: "dialog", title: "모달", detail: "Dialog·Drawer", token: "--ids-shadow-dialog" },
 ] as const;
 
 const elevationCss = `/* app.css: styles.css 다음에 불러옵니다. */
@@ -44,13 +44,13 @@ const elevationCss = `/* app.css: styles.css 다음에 불러옵니다. */
 .appHeader {
   position: sticky;
   top: 0;
-  z-index: var(--z-sticky);
+  z-index: var(--ids-z-sticky);
 }
 
 /* 앱이 직접 만든 떠 있는 패널은 팝업과 같은 그림자를 씁니다. */
 .floatingPanel {
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-popup);
+  background: var(--ids-surface-raised);
+  box-shadow: var(--ids-shadow-popup);
 }`;
 
 const elevationCode = `import { Button, Card, CardDescription, CardTitle, Popover } from '@idenflu/idf-ui-react';
@@ -86,9 +86,9 @@ export function ElevationDemos() {
         description="높이는 표면이 페이지에 붙어 있는지, 잠시 떠 있는지, 다른 조작을 막는지 알려줍니다."
       >
         <ul className="site-install-notes">
-          <li>카드와 패널에는 그림자를 쓰지 않습니다. 기본 카드와 패널은 <code>--border</code>로, 채움 카드는 배경색으로 영역을 구분합니다.</li>
-          <li>Select·Popover·DropdownMenu·날짜 팝업처럼 트리거 옆에 잠시 뜨는 표면은 <code>--shadow-popup</code>을 사용합니다.</li>
-          <li>Toast는 <code>--shadow-toast</code>, 모달 Dialog·Drawer는 가장 넓게 퍼지는 <code>--shadow-dialog</code>를 사용합니다.</li>
+          <li>카드와 패널에는 그림자를 쓰지 않습니다. 기본 카드와 패널은 <code>--ids-border</code>로, 채움 카드는 배경색으로 영역을 구분합니다.</li>
+          <li>Select·Popover·DropdownMenu·날짜 팝업처럼 트리거 옆에 잠시 뜨는 표면은 <code>--ids-shadow-popup</code>을 사용합니다.</li>
+          <li>Toast는 <code>--ids-shadow-toast</code>, 모달 Dialog·Drawer는 가장 넓게 퍼지는 <code>--ids-shadow-dialog</code>를 사용합니다.</li>
           <li>그림자는 테마마다 값이 다릅니다. 어두운 배경에서도 떠 있는 표면이 구분되도록 Dark 값이 더 짙습니다.</li>
         </ul>
       </Section>
@@ -111,7 +111,7 @@ export function ElevationDemos() {
             </div>
           ))}
         </div>
-        <Grid container columns={{ xs: 1, sm: 2 }} gap="var(--space-06)" alignItems="start">
+        <Grid container columns={{ xs: 1, sm: 2 }} gap="var(--ids-space-06)" alignItems="start">
           <div className="site-example">
             <h3 className="site-example-title">실제 카드와 팝업</h3>
             <p className="site-caption">버튼을 누르면 Popover가 팝업 그림자로 카드 위에 열립니다.</p>
@@ -128,7 +128,7 @@ export function ElevationDemos() {
             <ul className="site-install-notes">
               <li>모달 Dialog·Drawer와 Popover, DropdownMenu, Select, Tooltip, 날짜·시간 팝업은 브라우저가 지원하면 최상위 레이어(top layer)에 표시되어 앱의 z-index와 관계없이 위에 놓입니다.</li>
               <li>z-index 단계는 Toast, 모달이 아닌 Dialog·Drawer와 Popover API를 지원하지 않는 브라우저의 팝업 순서를 정합니다.</li>
-              <li>앱의 고정 헤더·툴바에 <code>--z-sticky</code>를 사용하면 패키지 팝업과 Toast 아래에 놓입니다.</li>
+              <li>앱의 고정 헤더·툴바에 <code>--ids-z-sticky</code>를 사용하면 패키지 팝업과 Toast 아래에 놓입니다.</li>
             </ul>
           </div>
         </Grid>
@@ -136,7 +136,7 @@ export function ElevationDemos() {
       <Section
         id="elevation-web"
         title="Web에서 어떻게 표현하는가"
-        description='그림자는 --shadow-*, 쌓임 순서는 --z-* CSS 변수입니다. 그림자의 Dark 값은 [data-theme="dark"]에 따로 지정합니다.'
+        description='그림자는 --ids-shadow-*, 쌓임 순서는 --ids-z-* CSS 변수입니다. 그림자의 Dark 값은 [data-theme="dark"]에 따로 지정합니다.'
       >
         <PlatformNote platform="Web" />
         <TableContainer label="그림자 토큰">

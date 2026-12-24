@@ -8,7 +8,7 @@ async function expectFilterSize(grid, size, count) {
   await expect(row).toHaveAttribute('data-size',size);
   const expected = await grid.evaluate((element,value) => {
     const probe = element.ownerDocument.createElement('span');
-    Object.assign(probe.style, {position:'fixed',visibility:'hidden',width:'0',padding:'0',border:'0',height:`calc(var(--control-base-height) + ${value === "sm" ? -4 : value === "lg" ? 4 : 0}px)`});
+    Object.assign(probe.style, {position:'fixed',visibility:'hidden',width:'0',padding:'0',border:'0',height:`calc(var(--ids-control-base-height) + ${value === "sm" ? -4 : value === "lg" ? 4 : 0}px)`});
     element.append(probe);
     const height = probe.getBoundingClientRect().height;
     probe.remove();

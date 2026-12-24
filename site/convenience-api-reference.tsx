@@ -25,8 +25,9 @@ const hiddenLabelProps: readonly PropertyRow[] = [
 
 const hiddenLabelCode = `import { useState } from 'react';
 import {
-  Icon, MultiSelect, SearchSelect, Select, TextField,
+  MultiSelect, SearchSelect, Select, TextField,
 } from '@idenflu/idf-ui-react';
+import { SearchIcon } from '@idenflu/idf-ui-react/icons';
 import '@idenflu/idf-ui-react/styles.css';
 
 const teams = [
@@ -52,7 +53,7 @@ export function ProjectFilters() {
       <TextField label="프로젝트 검색" hideLabel type="search"
         placeholder="프로젝트 검색" value={query}
         onChange={event => setQuery(event.target.value)}
-        prefix={<Icon name="search" />} prefixDecorative />
+        prefix={<SearchIcon />} prefixDecorative />
       <Select label="프로젝트 상태" hideLabel options={statuses}
         value={status} onValueChange={setStatus} />
       <MultiSelect label="참여 팀" hideLabel options={teams}
@@ -120,7 +121,8 @@ export function PlacedPopovers() {
 }`;
 
 export const menuAlignCode = `import { useState } from 'react';
-import { Box, Button, DropdownMenu, DropdownMenuItem, Icon } from '@idenflu/idf-ui-react';
+import { Box, Button, DropdownMenu, DropdownMenuItem } from '@idenflu/idf-ui-react';
+import { ListIcon, GridIcon, CalendarIcon } from '@idenflu/idf-ui-react/icons';
 
 const placements = ['bottom-start', 'bottom', 'bottom-end'] as const;
 
@@ -133,9 +135,9 @@ export function PlacedMenus() {
       {placements.map(placement => (
         <DropdownMenu key={placement} trigger={<Button variant="outline">{placement}</Button>}
           label={\`\${placement} 보기 방식\`} placement={placement} onSelect={setView}>
-          <DropdownMenuItem value="목록 보기" icon={<Icon name="list" />}>목록 보기</DropdownMenuItem>
-          <DropdownMenuItem value="격자 보기" icon={<Icon name="grid" />}>격자 보기</DropdownMenuItem>
-          <DropdownMenuItem value="캘린더 보기" icon={<Icon name="calendar" />}>캘린더 보기</DropdownMenuItem>
+          <DropdownMenuItem value="목록 보기" icon={<ListIcon />}>목록 보기</DropdownMenuItem>
+          <DropdownMenuItem value="격자 보기" icon={<GridIcon />}>격자 보기</DropdownMenuItem>
+          <DropdownMenuItem value="캘린더 보기" icon={<CalendarIcon />}>캘린더 보기</DropdownMenuItem>
         </DropdownMenu>
       ))}
     </Box>

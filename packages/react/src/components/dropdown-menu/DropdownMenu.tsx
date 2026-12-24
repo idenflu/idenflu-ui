@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ButtonGroupContext, ButtonGroupTrigger } from "../../shared/button-group";
 import { cva } from "class-variance-authority";
 import { type PopupPlacement, usePopupPosition } from "../../shared/popup-position";
 import { useEscapeLayer } from "../../shared/escape-layer";
@@ -6,12 +7,18 @@ import { dataAttributes } from "../../shared/forwarded-props";
 import { useLinkElement } from "../../shared/use-link-element";
 import { useOutsidePress } from "../../shared/use-outside-press";
 import { useTriggerRef } from "../../shared/use-trigger-ref";
+import { useTypeahead } from "../../shared/use-typeahead";
 import { useValue } from "../../shared/use-value";
 import type { Size } from "../../shared/types";
 import { Divider } from "../divider/Divider";
 
 type TriggerProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
   React.RefAttributes<HTMLButtonElement>;
+export interface DropdownMenuClassNames {
+  /** 메뉴 항목을 감싼 팝업입니다. */
+  popup?: string;
+}
+
 export type DropdownMenuProps = {
   /**
    * 메뉴를 여는 버튼 요소입니다. 커스텀 컴포넌트는 전달받은 속성과 ref를 실제
@@ -63,6 +70,11 @@ export type DropdownMenuProps = {
    * @defaultValue undefined
    */
   id?: string;
+  /**
+   * 팝업에 클래스를 추가합니다.
+   * @defaultValue undefined
+   */
+  classNames?: DropdownMenuClassNames;
 };
 export type DropdownMenuItemProps = {
   /** 항목을 실행할 때 DropdownMenu의 onSelect에 전달할 값입니다. */
@@ -90,6 +102,11 @@ export type DropdownMenuItemProps = {
    * @defaultValue undefined
    */
   id?: string;
+  /**
+   * 메뉴 항목 버튼에 클래스를 추가합니다.
+   * @defaultValue undefined
+   */
+  className?: string;
 };
 export interface DropdownMenuLinkProps
   extends Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "color"> {
@@ -138,6 +155,7 @@ export const DropdownMenuItem = React.forwardRef<
   icon,
   color = "default",
   id,
+  className,
   ...props
 }, ref) {
   const menu = React.useContext(MenuContext);
@@ -149,7 +167,7 @@ export const DropdownMenuItem = React.forwardRef<
       type="button"
       role="menuitem"
       tabIndex={-1}
-      className={menuItemClasses({ color })}
+      className={menuItemClasses({ color, className })}
       data-size={menu?.size ?? "md"}
       disabled={disabled}
       onClick={() => menu?.select(value)}
@@ -233,9 +251,7 @@ const itemText = (item: HTMLElement) =>
         )
     )
     .map((node) => node.textContent)
-    .join("")
-    .trim()
-    .toLocaleLowerCase();
+    .join("");
 
 export const DropdownMenuDivider = React.forwardRef<HTMLDivElement>(
   function DropdownMenuDivider(props, ref) {
@@ -263,6 +279,7 @@ export const DropdownMenu = React.forwardRef<
   defaultOpen = false,
   onOpenChange,
   id,
+  classNames,
   ...props
 }, ref) {
   const [open, updateOpen] = useValue(controlledOpen, defaultOpen, onOpenChange);
@@ -283,11 +300,7 @@ export const DropdownMenu = React.forwardRef<
   const menuId = React.useId();
   const triggerId = trigger.props.id ?? `${menuId}-trigger`;
   const keyboardClick = React.useRef(false);
-  const typeahead = React.useRef<{
-    text: string;
-    timer?: ReturnType<typeof setTimeout>;
-  }>({ text: "" });
-  React.useEffect(() => () => clearTimeout(typeahead.current.timer), []);
+  const typeahead = useTypeahead();
   const enabledItems = () => [
     ...(menu.current?.querySelectorAll<HTMLElement>(
       '[role="menuitem"]:not(:disabled)'
@@ -297,27 +310,8 @@ export const DropdownMenu = React.forwardRef<
     const all = enabledItems();
     if (all.length) all[(index + all.length) % all.length].focus();
   };
-  /** Moves to the next enabled item whose label starts with the typed text. */
-  const typeTo = (key: string, all: HTMLElement[], index: number) => {
-    const search = typeahead.current;
-    clearTimeout(search.timer);
-    search.text += key.toLocaleLowerCase();
-    search.timer = setTimeout(() => {
-      search.text = "";
-    }, 500);
-    // Repeating one character cycles through the items that start with it.
-    const chars = [...search.text];
-    const repeated = chars.every((char) => char === chars[0]);
-    const query = repeated ? chars[0] : search.text;
-    // A longer query keeps the current item while it still matches.
-    const start = index < 0 ? 0 : index + (repeated ? 1 : 0);
-    const match = all
-      .map((_, offset) => all[(start + offset) % all.length])
-      .find((item) => itemText(item).startsWith(query));
-    match?.focus();
-  };
   React.useEffect(() => {
-    typeahead.current.text = "";
+    typeahead.reset();
     if (!open) return;
     const index = pendingFocusIndex.current;
     pendingFocusIndex.current = null;
@@ -370,28 +364,21 @@ export const DropdownMenu = React.forwardRef<
           setOpen(false);
       }}
     >
-      {triggerElement}
+      <ButtonGroupTrigger>{triggerElement}</ButtonGroupTrigger>
       <div
         ref={menu}
         id={menuId}
         role="menu"
         aria-label={label}
         aria-labelledby={label ? undefined : triggerId}
-        className="idsDropdownMenu-popup"
+        className={`idsDropdownMenu-popup${classNames?.popup ? ` ${classNames.popup}` : ""}`}
         data-placement={placement}
         hidden={!open}
         onKeyDown={(event) => {
           const all = enabledItems();
           const index = all.indexOf(document.activeElement as HTMLElement);
-          if (
-            event.key.length === 1 &&
-            event.key !== " " &&
-            !event.ctrlKey &&
-            !event.metaKey &&
-            !event.altKey &&
-            !event.nativeEvent.isComposing
-          ) {
-            typeTo(event.key, all, index);
+          if (typeahead.accepts(event)) {
+            all[typeahead.find(event, all.map(itemText), index)]?.focus();
           } else if (
             ["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)
           ) {
@@ -420,7 +407,7 @@ export const DropdownMenu = React.forwardRef<
             },
           }}
         >
-          {children}
+          <ButtonGroupContext.Provider value={null}>{children}</ButtonGroupContext.Provider>
         </MenuContext.Provider>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { CodeBlock, Icon, Tree } from "@idenflu/idf-ui-react";
+import { CodeBlock, Tree } from "@idenflu/idf-ui-react";
+import { GridIcon, ListIcon, CalendarIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 import { TreeExpandToCurrentDemo } from "./expand-to-current-demo";
@@ -149,7 +150,7 @@ export function TreeDemos() {
                 value: "workspace",
                 label: (
                   <span className="site-icon-label">
-                    <Icon name="grid" />
+                    <GridIcon />
                     워크스페이스
                   </span>
                 ),
@@ -158,7 +159,7 @@ export function TreeDemos() {
                     value: "list",
                     label: (
                       <span className="site-icon-label">
-                        <Icon name="list" />
+                        <ListIcon />
                         프로젝트 목록
                       </span>
                     ),
@@ -167,7 +168,7 @@ export function TreeDemos() {
                     value: "schedule",
                     label: (
                       <span className="site-icon-label">
-                        <Icon name="calendar" />
+                        <CalendarIcon />
                         프로젝트 일정
                       </span>
                     ),
@@ -253,12 +254,14 @@ export function CategoryTreeExample() {
   );
 }`;
 
-const iconUsage = `import { Box, Icon, Tree, type IconName, type TreeNode } from '@idenflu/idf-ui-react';
+const iconUsage = `import { Box, Tree, type TreeNode } from '@idenflu/idf-ui-react';
+import { GridIcon, ListIcon, CalendarIcon } from '@idenflu/idf-ui-react/icons';
+import type { ReactNode } from 'react';
 
-function IconLabel({ icon, children }: { icon: IconName; children: string }) {
+function IconLabel({ icon, children }: { icon: ReactNode; children: string }) {
   return (
-    <Box as="span" display="inline-flex" alignItems="center" gap="var(--space-02)">
-      <Icon name={icon} size={16} />
+    <Box as="span" display="inline-flex" alignItems="center" gap="var(--ids-space-02)">
+      {icon}
       {children}
     </Box>
   );
@@ -266,10 +269,10 @@ function IconLabel({ icon, children }: { icon: IconName; children: string }) {
 
 const items: TreeNode[] = [{
   value: 'workspace',
-  label: <IconLabel icon="grid">워크스페이스</IconLabel>,
+  label: <IconLabel icon={<GridIcon size={16} />}>워크스페이스</IconLabel>,
   children: [
-    { value: 'list', label: <IconLabel icon="list">프로젝트 목록</IconLabel> },
-    { value: 'schedule', label: <IconLabel icon="calendar">프로젝트 일정</IconLabel> },
+    { value: 'list', label: <IconLabel icon={<ListIcon size={16} />}>프로젝트 목록</IconLabel> },
+    { value: 'schedule', label: <IconLabel icon={<CalendarIcon size={16} />}>프로젝트 일정</IconLabel> },
   ],
 }];
 

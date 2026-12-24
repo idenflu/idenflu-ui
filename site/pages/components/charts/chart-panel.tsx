@@ -1,14 +1,15 @@
 import * as React from "react";
 import {
-  Button, Icon, Table, TableBody, TableCell, TableContainer, TableHeader, TableHeaderCell, TableRow,
+  Button, Table, TableBody, TableCell, TableContainer, TableHeader, TableHeaderCell, TableRow,
 } from "@idenflu/idf-ui-react";
+import { TableIcon } from "@idenflu/idf-ui-react/icons";
 import type { WeekRow } from "./chart-data";
 
 /** Title, period and the view switch. The button stays mounted, so it keeps focus when the view changes. */
 export function ChartPanel({ title, meta, icon, action, chart, table }: {
   title: string;
   meta: string;
-  icon: "chart-bar" | "chart-line";
+  icon: React.ReactNode;
   action?: React.ReactNode;
   chart: React.ReactNode;
   table: React.ReactNode;
@@ -23,7 +24,7 @@ export function ChartPanel({ title, meta, icon, action, chart, table }: {
           <p>{meta}</p>
         </div>
         <Button size="sm" variant="ghost" color="secondary" aria-label={`${title} ${next}`} onClick={() => setAsTable(!asTable)}>
-          <Icon name={asTable ? icon : "table"} size={16} />{next}
+          {asTable ? icon : <TableIcon size={16} />}{next}
         </Button>
       </header>
       {action}

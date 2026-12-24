@@ -2,7 +2,7 @@ import * as React from "react";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useValue } from "../../shared/use-value";
 import { useLocale } from "../locale/LocaleProvider";
-import { assignSlots, slotCount, type ChartScale, type ChartValue, type Rect } from "./chart-math";
+import { assignSlots, slotCount, type ChartScale, type ChartTooltipSide, type ChartValue, type Point, type Rect } from "./chart-math";
 import { ChartTooltip, type ChartPointer, type ChartTooltipRow } from "./ChartTooltip";
 import type { ChartBaseProps, ChartColors, ChartLegendAlign, ChartMarkerShape } from "./chart-types";
 
@@ -38,12 +38,21 @@ export function markerPath(slot: number, x: number, y: number, r: number) {
   if (slot === 0) return `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
   if (slot === 1) return `M${x - r} ${y - r}h${2 * r}v${2 * r}h${-2 * r}Z`;
   if (slot === 2) return `M${x - m} ${y}l${m} ${-m}l${m} ${m}l${-m} ${m}Z`;
-  return `M${x} ${y - m}l${m} ${m * 1.9}h${-2 * m}Z`;
+  if (slot === 3) return `M${x} ${y - m}l${m} ${m * 1.9}h${-2 * m}Z`;
+  // What is left after the four series.
+  return `M${x - r} ${y - r / 2}h${2 * r}v${r}h${-2 * r}Z`;
 }
+
+/** The marker beside an item name, including the dash for the remaining items. */
+export const slotMark = (slot: number, color?: string) => (
+  <svg className="idsChart-svg idsChart-mark" width="12" height="12" aria-hidden="true" data-slot={slot + 1} style={seriesColor(color)}>
+    <path className="idsChart-marker" d={markerPath(slot, 6, 6, 4.5)} />
+  </svg>
+);
 
 /** A series color given by the app. CSS falls back to the color of the slot. */
 export const seriesColor = (color?: string) =>
-  (color === undefined ? undefined : { "--_chart-color": color }) as React.CSSProperties | undefined;
+  (color === undefined ? undefined : { "--_ids-chart-color": color }) as React.CSSProperties | undefined;
 
 /**
  * Style of a chart root with `colors` as variables. The style sheet picks the list of the theme around
@@ -54,8 +63,8 @@ export function rootStyle(colors?: ChartColors, style?: React.CSSProperties) {
   const { light, dark } = "light" in colors ? colors : { light: colors, dark: colors };
   const variables: Record<string, string> = {};
   for (let slot = 0; slot < slotCount; slot++) {
-    if (light[slot]) variables[`--_chart-light-${slot + 1}`] = light[slot];
-    if (dark[slot]) variables[`--_chart-dark-${slot + 1}`] = dark[slot];
+    if (light[slot]) variables[`--_ids-chart-light-${slot + 1}`] = light[slot];
+    if (dark[slot]) variables[`--_ids-chart-dark-${slot + 1}`] = dark[slot];
   }
   return { ...variables, ...style } as React.CSSProperties;
 }
@@ -212,13 +221,13 @@ interface ChartPlotProps {
   label: string;
   describedBy?: string;
   className?: string;
-  chart: ChartData;
-  /** Items run down the chart instead of across it. */
-  vertical?: boolean;
+  chart: Pick<ChartData, "names" | "details" | "text" | "selection">;
+  /** How the items follow each other: columns across the chart, rows down it or slices around it. */
+  layout?: "across" | "down" | "around";
   /** Values read for an item, such as "접수 47건, 처리 완료 46건". */
   describe: (index: number) => string;
-  /** The item at a position inside the plot, along the category axis. */
-  itemAt: (position: number) => number;
+  /** The item at a position inside the plot. Past either end it is the first or last one. */
+  itemAt: (position: Point, touch: boolean) => number | null;
   /** Area of the bars or points of an item, which its tooltip leaves free. */
   marks: (index: number) => Rect;
   /** Values of an item for the tooltip. */
@@ -233,18 +242,23 @@ interface ChartPlotProps {
   children: React.ReactNode;
 }
 
+const tooltipSides = { across: "beside", down: "below", around: "around" } satisfies Record<string, ChartTooltipSide>;
+
 /** One tab stop per chart. A slider role announces the item and its values as arrow keys move it. */
 export const ChartPlot = React.forwardRef<HTMLDivElement, ChartPlotProps>(function ChartPlot(
   {
-    label, describedBy, className, chart: { names, details, text, selection }, vertical = false, describe, itemAt,
+    label, describedBy, className, chart: { names, details, text, selection }, layout = "across", describe, itemAt,
     marks, rows, note, tooltipClassName, node, width, height, children,
   }, ref,
 ) {
   const last = names.length - 1;
-  const current = selection.index ?? (vertical ? 0 : last);
+  // Columns usually run through time, where the last one is the latest.
+  const first = layout !== "across";
+  const current = selection.index ?? (first ? 0 : last);
   const { pointer, leavePointer, handlers } = usePointerReading(selection, (event) => {
     const box = event.currentTarget.getBoundingClientRect();
-    return Math.min(last, Math.max(0, itemAt(vertical ? event.clientY - box.top : event.clientX - box.left)));
+    const item = itemAt({ x: event.clientX - box.left, y: event.clientY - box.top }, event.pointerType === "touch");
+    return item === null ? null : Math.min(last, Math.max(0, item));
   });
   const move = (event: React.KeyboardEvent) => {
     if (event.key === "Escape") {
@@ -256,7 +270,7 @@ export const ChartPlot = React.forwardRef<HTMLDivElement, ChartPlotProps>(functi
       return;
     }
     // Down is the next row of a list, and a larger value of a chart that runs across.
-    const down = vertical ? 1 : -1;
+    const down = first ? 1 : -1;
     const targets: Record<string, number | undefined> = {
       ArrowLeft: current - 1, ArrowRight: current + 1, ArrowDown: current + down, ArrowUp: current - down, Home: 0, End: last,
     };
@@ -277,11 +291,11 @@ export const ChartPlot = React.forwardRef<HTMLDivElement, ChartPlotProps>(functi
         tabIndex={0}
         aria-label={text.plot(label)}
         aria-describedby={describedBy}
-        aria-orientation={vertical ? "vertical" : "horizontal"}
+        aria-orientation={layout === "down" ? "vertical" : "horizontal"}
         aria-valuemin={1}
         aria-valuemax={names.length}
         aria-valuenow={current + 1}
-        aria-valuetext={`${idle ? (vertical ? text.firstItem(name) : text.lastItem(name)) : name}, ${describe(current)}`}
+        aria-valuetext={`${idle ? (first ? text.firstItem(name) : text.lastItem(name)) : name}, ${describe(current)}`}
         onKeyDown={move}
         {...handlers}
       >
@@ -299,10 +313,11 @@ export const ChartPlot = React.forwardRef<HTMLDivElement, ChartPlotProps>(functi
         <ChartTooltip
           anchor={node}
           marks={marks(open)}
-          side={vertical ? "below" : "beside"}
+          side={tooltipSides[layout]}
           onDismiss={selection.dismiss}
           className={tooltipClassName}
-          title={names[open]}
+          // The one row of a slice already has its name.
+          title={layout === "around" ? undefined : names[open]}
           note={[details?.[open], note?.(open)].filter(Boolean).join(" · ")}
           rows={rows(open)}
           {...{ pointer, width }}

@@ -1,5 +1,7 @@
 import * as React from 'react';
-import { fillIconNames, Icon, iconNames, type FillIconName, type IconName, type IconProps, type IconVariant } from '../dist/index.js';
+import { Icon, type IconProps, type IconVariant } from '../dist/icons/dynamic.js';
+import { BellFillIcon, PlusIcon, type SvgIconProps } from '../dist/icons/index.js';
+import { fillIconNames, iconNames, type FillIconName, type IconName } from '../dist/icons/names.js';
 
 declare const bookmarked: boolean;
 declare const anyName: IconName;
@@ -10,7 +12,19 @@ declare const variant: IconVariant;
 <Icon name="search" />;
 <Icon name="search" variant="outline" size={24} />;
 <Icon name={anyName} />;
+<Icon name="x" ref={React.createRef<SVGSVGElement>()} />;
+<Icon name="x" label="닫기" strokeWidth={2} />;
+React.createElement(Icon, { name: 'bell', variant: 'fill', ref: React.createRef<SVGSVGElement>() });
+// @ts-expect-error The ref points to the <svg>, not to a span.
 <Icon name="x" ref={React.createRef<HTMLSpanElement>()} />;
+
+// Static icons take the same props without name and variant.
+<PlusIcon size={20} label="추가" ref={React.createRef<SVGSVGElement>()} />;
+<BellFillIcon className="app-icon" />;
+// @ts-expect-error A component already has one drawing.
+<PlusIcon name="plus" />;
+const StaticIcon: React.ComponentType<SvgIconProps> = bookmarked ? BellFillIcon : PlusIcon;
+<StaticIcon size={20} />;
 
 // Fill names switch between the two drawings with the same name.
 <Icon name="bookmark" variant="fill" />;
@@ -27,13 +41,22 @@ const Legacy = ({ rowId, ...props }: LegacyIconProps) => <Icon data-row={rowId} 
 interface LegacyNamedProps extends IconProps { label: string }
 function LegacyLabelled({ label, name, ...props }: LegacyNamedProps) { return <span title={label}><Icon name={name} {...props} /></span>; }
 <LegacyLabelled label="검색" name="search" />;
+// A generic wrapper keeps the check between name and variant.
+interface NamedIconProps<Name extends IconName> extends IconProps<Name> { compact?: boolean }
+function NamedIcon<Name extends IconName>({ compact, ...props }: NamedIconProps<Name>) { return <Icon size={compact ? 14 : 16} {...props} />; }
+<NamedIcon name="bookmark" variant="fill" compact />;
+// @ts-expect-error search has no Fill drawing.
+<NamedIcon name="search" variant="fill" />;
+// label stays optional, and a wrapper may require it.
+const optionalLabel: IconProps['label'] = undefined;
+void optionalLabel;
 function Wrapper(props: IconProps) { return <Icon {...props} />; }
 <Wrapper name="search" />;
 <Wrapper name="bookmark" variant="fill" />;
 // Keep the forwardRef statics available to consumers.
 Icon.displayName = 'AppIcon';
 const displayName: string | undefined = Icon.displayName;
-const asRef: React.ForwardRefExoticComponent<IconProps & React.RefAttributes<HTMLSpanElement>> = Icon;
+const asRef: React.ForwardRefExoticComponent<IconProps & React.RefAttributes<SVGSVGElement>> = Icon;
 const AsRef = asRef;
 <AsRef name="search" />;
 void displayName;

@@ -27,7 +27,7 @@ export function APIReference() {
       <ReferenceTable
         label="Toast 스타일 토큰"
         rows={[
-          ["--toast-on-info / --toast-on-success / --toast-on-warning / --toast-on-danger", "CSS 변수", "--text-on-color", "fill 배경 위의 글자·아이콘·닫기 버튼·ghost 동작 버튼 색입니다. 상태 색을 직접 바꿀 때 배경과 대비가 맞도록 함께 지정합니다."],
+          ["--ids-toast-on-info / --ids-toast-on-success / --ids-toast-on-warning / --ids-toast-on-danger", "CSS 변수", "--ids-text-on-color", "fill 배경 위의 글자·아이콘·닫기 버튼·ghost 동작 버튼 색입니다. 상태 색을 직접 바꿀 때 배경과 대비가 맞도록 함께 지정합니다."],
         ]}
       />
       <ReferenceTable
@@ -38,7 +38,7 @@ export function APIReference() {
           ["max", "3", "동시에 표시할 알림 수입니다. 넘치는 알림은 유실되지 않고 표시한 순서대로 대기했다가 앞의 알림이 닫히면 나타납니다."],
           ["duration", "5000", "자동으로 닫히기까지의 밀리초입니다. null이면 자동으로 닫지 않습니다. 영역에 마우스를 올리거나 포커스가 있는 동안에는 남은 시간이 멈춥니다."],
           ["label", "LocaleProvider의 toast.region · '알림'", "알림이 있을 때 region 랜드마크의 이름입니다. 영역에는 aria-live를 두지 않고 각 알림의 status·alert 역할로 한 번만 낭독합니다."],
-          ["className", "undefined", "알림 영역(idsToastRegion-root)에 클래스를 추가합니다. 여기서 지정한 위치는 알림 영역이 모달로 옮겨져도 유지됩니다. DialogActions나 DrawerActions의 버튼을 가릴 때만 버튼 위로 올라갑니다."],
+          ["className", "undefined", "알림 영역에 클래스를 추가합니다. 여기서 지정한 위치는 알림 영역이 모달로 옮겨져도 유지됩니다. DialogActions나 DrawerActions의 버튼을 가릴 때만 버튼 위로 올라갑니다."],
         ]}
       />
       <ReferenceTable

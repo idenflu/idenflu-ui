@@ -1,12 +1,13 @@
 import type { DateTimePickerMessages, TimePickerMessages } from "../locale/messages";
-import { calendarDate, dateKey } from "../date-picker/date-utils";
+import { dateKey, parseDate } from "../date-picker/date-utils";
+import { halfWidth } from "../../shared/input-text";
 import {
   formatTime,
   pad,
+  parseTime,
   secondBounds,
   snapSecond,
   stepValues,
-  timeOfDay,
 } from "../time-picker/time-utils";
 
 /** Developer error for invalid min or max props. Screen text comes from LocaleProvider. */
@@ -30,25 +31,21 @@ export const makeTimeKey = (
 export const comparable = (key: string) =>
   key.length === 16 ? `${key}:00` : key;
 
-/** Reads a separated or compact local date and time. */
+const dateThenTime =
+  /^(\d{8}|\d{4}\s*[-./]\s*\d{1,2}\s*[-./]\s*\d{1,2}(?:\s*\.)?|\d{4}\s*년\s*\d{1,2}\s*월\s*\d{1,2}\s*일)[T\s]+(.+)$/;
+
+/**
+ * Reads a date and a time that DatePicker and TimePicker accept, separated by T or a
+ * space, or 12 and 14 digits in a row. An hour alone is not enough here, so an
+ * unfinished 2026-12-24 1 is not taken for one o'clock.
+ */
 export function parseDateTime(text: string, showSeconds: boolean) {
-  const value = text.trim();
+  const value = halfWidth(text).trim();
   const match =
-    value.match(
-      /^(\d{4})[-./](\d{1,2})[-./](\d{1,2})[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?$/
-    ) || value.match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?$/);
-  if (!match || (!showSeconds && match[6] !== undefined)) return null;
-  const date = calendarDate(
-    Number(match[1]),
-    Number(match[2]),
-    Number(match[3])
-  );
-  const time = timeOfDay(
-    Number(match[4]),
-    Number(match[5]),
-    Number(match[6] ?? 0),
-    showSeconds
-  );
+    value.match(/^(\d{8})(\d{4}(?:\d{2})?)$/) || value.match(dateThenTime);
+  if (!match || /^\d{1,2}$/.test(match[2])) return null;
+  const date = parseDate(match[1]);
+  const time = parseTime(match[2], showSeconds);
   if (!date || !time) return null;
   const day = dateKey(date);
   return { ...time, date, day, key: `${day}T${time.key}` };

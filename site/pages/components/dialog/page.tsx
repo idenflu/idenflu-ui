@@ -1,11 +1,11 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Grid, Chip, Button, CodeBlock, Dialog, DialogContent, DialogActions, DialogTitle, Icon, IconButton, TextField, Toast } from "@idenflu/idf-ui-react";
+import { Grid, Chip, Button, CodeBlock, DescriptionList, DescriptionListItem, Dialog, DialogContent, DialogActions, DialogTitle, IconButton, TextField, Toast } from "@idenflu/idf-ui-react";
+import { XIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
 import { DeleteProjectsExample } from "./delete-request.example";
 import { ProcessingDialogDemo } from "./processing-demo";
-import { DetailRows } from "../detail-rows";
 import { APIReference, KeyboardReference, StyleReference } from "./api-reference";
 import { DialogPlaygroundDemos } from "./playground-demo";
 
@@ -194,7 +194,7 @@ export function DialogDemos() {
               공유 범위 안내
             </DialogTitle>
             <IconButton label="안내 닫기" onClick={() => setDialog(null)}>
-              <Icon name="x" />
+              <XIcon />
             </IconButton>
           </header>
           <DialogContent>
@@ -268,7 +268,7 @@ export function DialogDemos() {
               label="새 프로젝트 닫기"
               onClick={() => setDialog(null)}
             >
-              <Icon name="x" />
+              <XIcon />
             </IconButton>
           </header>
           <DialogContent>
@@ -341,6 +341,7 @@ export function DialogDemos() {
           <li>버튼 옆에서 간단한 설정을 바꾸고 다른 화면 조작도 계속할 수 있어야 한다면 비모달 <a className="foundation-token-link" href="#/components/popover">Popover</a>를 사용합니다.</li>
           <li>처리할 항목을 실행 전에 확인하는 창은 <a className="foundation-token-link" href="#/patterns/bulk-actions">일괄 처리</a>에서, 저장하지 않은 변경을 확인하는 창은 <a className="foundation-token-link" href="#/patterns/save-form">등록과 저장</a>에서 확인합니다.</li>
           <li>작업 결과처럼 응답이 필요 없는 안내는 흐름을 막지 않는 Toast로 알립니다.</li>
+          <li>입력 중인 폼에서 담당자 추가처럼 따로 저장하는 창을 열 때는 창을 바깥 form 밖에 둡니다. 버튼만 폼 안에 두고 창은 폼 다음에 놓습니다.</li>
           <li>되돌리기 어려운 동작은 Dialog로 확인하고, 처음 포커스는 취소 버튼에 둡니다. 서버 요청이 필요하다면 아래의 ‘삭제 요청과 재시도’ 예제처럼 요청 중과 실패도 같은 창에서 처리합니다.</li>
         </ul>
       </Section>
@@ -429,7 +430,7 @@ export function DialogDemos() {
               label="프로젝트 상세 닫기"
               onClick={() => setDialog(null)}
             >
-              <Icon name="x" />
+              <XIcon />
             </IconButton>
           </header>
           <DialogContent>
@@ -437,15 +438,12 @@ export function DialogDemos() {
               <div>
                 <Chip color="info">진행 중</Chip>
               </div>
-              <DetailRows
-                style={{ margin: 0 }}
-                items={[
-                  ["프로젝트", "디자인 시스템 고도화"],
-                  ["담당 팀", "프로덕트 디자인"],
-                  ["공유 범위", "초대한 팀원만"],
-                  ["최근 수정", "2026-11-03"],
-                ]}
-              />
+              <DescriptionList labelPosition="left">
+                <DescriptionListItem label="프로젝트">디자인 시스템 고도화</DescriptionListItem>
+                <DescriptionListItem label="담당 팀">프로덕트 디자인</DescriptionListItem>
+                <DescriptionListItem label="공유 범위">초대한 팀원만</DescriptionListItem>
+                <DescriptionListItem label="최근 수정">2026-11-03</DescriptionListItem>
+              </DescriptionList>
               <p>
                 공통 컴포넌트와 패턴을 정리하고, 제품 전반에 일관된 사용 경험을
                 적용합니다.
@@ -489,7 +487,7 @@ export function DialogDemos() {
               label="운영 안내 닫기"
               onClick={() => setDialog(null)}
             >
-              <Icon name="x" />
+              <XIcon />
             </IconButton>
           </header>
           <DialogContent tabIndex={0} aria-label="운영 안내 본문">
@@ -569,7 +567,8 @@ export function DialogDemos() {
 }
 
 export const usage = `import { useId, useRef, useState, type FormEvent } from 'react';
-import { Button, Dialog, DialogTitle, DialogContent, DialogActions, Icon, IconButton, TextField } from '@idenflu/idf-ui-react';
+import { Button, Dialog, DialogTitle, DialogContent, DialogActions, IconButton, TextField } from '@idenflu/idf-ui-react';
+import { XIcon } from '@idenflu/idf-ui-react/icons';
 import '@idenflu/idf-ui-react/styles.css';
 
 // 안내: 배경을 누르거나 Escape로 닫고, 처음에는 확인 버튼에 포커스합니다.
@@ -585,7 +584,7 @@ export function DialogExample() {
       <header>
         <DialogTitle id={titleId}>공유 범위 안내</DialogTitle>
         <IconButton label="안내 닫기" onClick={() => setOpen(false)}>
-          <Icon name="x" />
+          <XIcon />
         </IconButton>
       </header>
       <DialogContent>
@@ -681,7 +680,8 @@ export function DialogWidthExample() {
 }`;
 
 const dividedUsage = `import { useId, useState } from 'react';
-import { Button, Dialog, DialogTitle, DialogContent, DialogActions, Icon, IconButton } from '@idenflu/idf-ui-react';
+import { Button, Dialog, DialogTitle, DialogContent, DialogActions, IconButton } from '@idenflu/idf-ui-react';
+import { XIcon } from '@idenflu/idf-ui-react/icons';
 
 export function DividedDialogExample() {
   const [open, setOpen] = useState(false);
@@ -699,7 +699,7 @@ export function DividedDialogExample() {
           <p id={descriptionId}>프로젝트의 기본 정보와 공유 범위를 확인합니다.</p>
         </div>
         <IconButton label="프로젝트 상세 닫기" onClick={() => setOpen(false)}>
-          <Icon name="x" />
+          <XIcon />
         </IconButton>
       </header>
       {/* 스크롤되는 본문은 키보드로도 스크롤할 수 있게 tabIndex와 이름을 지정합니다. */}

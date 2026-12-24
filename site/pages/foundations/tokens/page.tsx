@@ -27,7 +27,7 @@ import {
   designTokensByName,
 } from "../../../design-tokens/catalog";
 import { webReactImplementation } from "../../../design-tokens/implementations";
-import { tokenRoleLabel, tokenRoles, tokenTopicLabel, tokenTopics } from "../../../design-tokens/metadata";
+import { overrideScopeLabels, tokenRoleLabel, tokenRoles, tokenTierLabels, tokenTopicLabel, tokenTopics } from "../../../design-tokens/metadata";
 import { sameAsDefault, variantMeasureId, type Measurement } from "../../../design-tokens/measure";
 import {
   aliasChain,
@@ -39,7 +39,6 @@ import {
   sameAcrossThemes,
   searchTokenCatalog,
   tokenAccessExample,
-  type ScopedVariant,
   type ThemeName,
   type ThemedValue,
   type TokenCatalogEntry,
@@ -95,7 +94,6 @@ const detailDepth = () => {
 let pendingDetail: { id: string; depth: number } | null = null;
 
 const currentTheme = (): ThemeName => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
-const variantLabel = (variant: ScopedVariant) => Object.values(variant.state).join(" ") || variant.selector;
 
 function DefaultText({ value, entry }: { value: ThemedValue; entry: TokenCatalogEntry }) {
   const text = formatTokenValue(value.value, entry.type, units);
@@ -130,10 +128,10 @@ function DefaultItems({ entry }: { entry: TokenCatalogEntry }) {
       </>
     );
   }
-  if (entry.scoped) {
-    const same = entry.scoped.variants.every(sameAcrossThemes);
-    const summary = (theme: ThemeName) => entry.scoped!.variants
-      .map(variant => `${variantLabel(variant)} ${formatTokenValue(variant[theme].value, entry.type, units) ?? "계산할 수 없음"}`)
+  if (entry.sized) {
+    const same = entry.sized.variants.every(sameAcrossThemes);
+    const summary = (theme: ThemeName) => entry.sized!.variants
+      .map(variant => `${variant.size} ${formatTokenValue(variant[theme].value, entry.type, units) ?? "계산할 수 없음"}`)
       .join(" · ");
     return same ? (
       <div>
@@ -166,18 +164,13 @@ function ChangedMark({ entry, value, measurement }: { entry: TokenCatalogEntry; 
 
 /** The value the browser computes now, in the current theme and settings. */
 function CurrentText({ entry, values, theme }: { entry: TokenCatalogEntry; values: Values; theme: ThemeName }) {
-  if (entry.scoped) {
+  if (entry.sized) {
     return (
-      <>
-        <code className="design-tokens-value">
-          {entry.scoped.variants
-            .map((variant, index) => `${variantLabel(variant)} ${values.get(variantMeasureId(entry.id, index))?.text ?? "계산할 수 없음"}`)
-            .join(" · ")}
-        </code>
-        <span className="design-tokens-location">
-          {entry.scoped.variants[0]?.component ?? "컴포넌트"} 요소의 크기별 측정값
-        </span>
-      </>
+      <code className="design-tokens-value">
+        {entry.sized.variants
+          .map(variant => `${variant.size} ${values.get(variantMeasureId(entry.id, variant.size))?.text ?? "계산할 수 없음"}`)
+          .join(" · ")}
+      </code>
     );
   }
   const measurement = values.get(entry.id);
@@ -201,9 +194,10 @@ function TokenPreview({ entry }: { entry: TokenCatalogEntry }) {
   else if (role === "font-family") preview = <span className="design-tokens-sample" style={{ fontFamily: variable }}>Aa가</span>;
   else if (role === "font-weight") preview = <span className="design-tokens-sample" style={{ fontWeight: variable }}>가</span>;
   else if (role === "font-size") preview = <span className="design-tokens-sample" style={{ fontSize: variable }}>가</span>;
-  else if (entry.scoped) {
-    // Scoped values exist only on their selector, so the bar is drawn on a medium control.
-    preview = <span className="design-tokens-bar idsControl" data-size="md" style={{ inlineSize: variable }} />;
+  else if (entry.sized) {
+    // A size has no variable of its own, so the bar computes the same expression at medium.
+    const medium = entry.sized.variants.find(variant => variant.size === "md");
+    preview = <span className="design-tokens-bar" style={{ inlineSize: medium?.light.css }} />;
   } else if (entry.type === "dimension" && topic !== "typography") preview = <span className="design-tokens-bar" style={{ inlineSize: variable }} />;
   else if (entry.type === "duration" || entry.type === "easing") preview = <span className="design-tokens-glyph">ms</span>;
   else if (topic === "layer") preview = <span className="design-tokens-glyph">z</span>;
@@ -249,7 +243,7 @@ function TokenName({ name, current, onOpen }: { name: string; current: string; o
   );
 }
 
-/** --primary → --color-brand-500 → --color-blue-500 and the CSS the chain ends with. */
+/** --ids-primary → --ids-color-brand-500 → --ids-color-blue-500 and the CSS the chain ends with. */
 function ReferencePath({ entry, theme, onOpen }: { entry: TokenCatalogEntry; theme: ThemeName; onOpen: (event: React.MouseEvent, id: string) => void }) {
   const { names, css } = aliasChain(designTokenRoots, entry.name, entry.root![theme], theme);
   return (
@@ -316,9 +310,11 @@ function TokenDetail({
   const sameCss = root ? root.light.css === root.dark.css : true;
   const chains = root ? (["light", "dark"] as const).map(theme => aliasChain(designTokenRoots, entry.name, root[theme], theme)) : [];
   const sameChain = chains.length === 2 && JSON.stringify(chains[0]) === JSON.stringify(chains[1]);
-  const references = root ? [...new Set((["light", "dark"] as const)
-    .filter(theme => !aliasOf(root[theme].css))
-    .flatMap(theme => root[theme].references))] : [];
+  // An alias shows its tokens in the reference path; expressions and sizes list them.
+  const expressions = root
+    ? [root.light, root.dark].filter(value => !aliasOf(value.css))
+    : (entry.sized?.variants ?? []).flatMap(variant => [variant.light, variant.dark]);
+  const references = [...new Set(expressions.flatMap(value => value.references))];
   return (
     <Section
       id={entry.id}
@@ -387,17 +383,31 @@ function TokenDetail({
           </div>
         )}
         <div>
-          <dt>적용 범위</dt>
+          <dt>선언 위치</dt>
           <dd>
             {entry.scope?.kind === "root"
-              ? <>라이트 <code>{entry.scope.themes.light}</code> · 다크 <code>{entry.scope.themes.dark}</code></>
-              : entry.scope?.kind === "scoped"
-              ? <>컴포넌트 선택자에서만 계산되며 루트에는 선언되지 않습니다. {entry.scope.variants.map(variant => variant.selector).join(", ")}</>
+              ? (entry.category === "color" && description.role !== "palette") || entry.category === "elevation"
+                ? <>라이트 <code>{entry.scope.themes.light}</code> · 다크 <code>{entry.scope.themes.dark}</code></>
+                : <code>:root</code>
+              : entry.scope?.kind === "sizes"
+              ? "컨트롤의 size마다 계산하며 CSS 변수로 공개하지 않습니다. 계산에 쓰인 토큰을 바꾸면 함께 바뀝니다."
               : "이 구현은 값을 제공하지 않습니다."}
           </dd>
         </div>
+        {root && (
+          <>
+            <div>
+              <dt>단계</dt>
+              <dd>{tokenTierLabels[description.tier]}</dd>
+            </div>
+            <div>
+              <dt>바꿀 수 있는 범위</dt>
+              <dd>{overrideScopeLabels[description.override]}</dd>
+            </div>
+          </>
+        )}
       </dl>
-      {entry.scoped && (
+      {entry.sized && (
         <TableContainer label={`${entry.name} 크기별 값`}>
           <Table>
             <TableHeader>
@@ -406,17 +416,16 @@ function TokenDetail({
                 <TableHeaderCell scope="col">기본값</TableHeaderCell>
                 <TableHeaderCell scope="col">현재값 ({themeLabels[theme]})</TableHeaderCell>
                 <TableHeaderCell scope="col">CSS 식</TableHeaderCell>
-                <TableHeaderCell scope="col">측정 위치</TableHeaderCell>
+                <TableHeaderCell scope="col">tokens.json 경로</TableHeaderCell>
                 <TableHeaderCell scope="col">복사</TableHeaderCell>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {entry.scoped.variants.map((variant, index) => {
-                const measured = values.get(variantMeasureId(entry.id, index));
-                const label = variantLabel(variant);
+              {entry.sized.variants.map(variant => {
+                const measured = values.get(variantMeasureId(entry.id, variant.size));
                 return (
-                  <TableRow key={variant.selector}>
-                    <TableCell>{label}</TableCell>
+                  <TableRow key={variant.size}>
+                    <TableCell>{variant.size}</TableCell>
                     <TableCell>
                       {sameAcrossThemes(variant)
                         ? <DefaultText value={variant.light} entry={entry} />
@@ -428,7 +437,7 @@ function TokenDetail({
                         : <span className="design-tokens-reason">계산할 수 없음{measured?.reason ? ` · ${measured.reason}` : ""}</span>}
                     </TableCell>
                     <TableCell><code>{variant[theme].css}</code></TableCell>
-                    <TableCell><code>{variant.selector}</code></TableCell>
+                    <TableCell><code>{variant.path}</code></TableCell>
                     <TableCell>
                       <Button
                         type="button"
@@ -436,7 +445,7 @@ function TokenDetail({
                         color="secondary"
                         size="sm"
                         disabled={!measured?.text}
-                        aria-label={`${label} 현재값 복사`}
+                        aria-label={`${variant.size} 현재값 복사`}
                         onClick={() => measured?.text && copy(measured.text)}
                       >
                         현재값
@@ -449,14 +458,14 @@ function TokenDetail({
           </Table>
         </TableContainer>
       )}
-      <div className="design-tokens-copy">
-        <Button type="button" variant="outline" color="secondary" size="sm" onClick={() => copy(entry.name)}>
-          변수 이름 복사
-        </Button>
-        <Button type="button" variant="outline" color="secondary" size="sm" onClick={() => copy(`var(${entry.name})`)}>
-          var() 복사
-        </Button>
-        {root && (
+      {root && (
+        <div className="design-tokens-copy">
+          <Button type="button" variant="outline" color="secondary" size="sm" onClick={() => copy(entry.name)}>
+            변수 이름 복사
+          </Button>
+          <Button type="button" variant="outline" color="secondary" size="sm" onClick={() => copy(`var(${entry.name})`)}>
+            var() 복사
+          </Button>
           <Button
             type="button"
             variant="outline"
@@ -467,13 +476,13 @@ function TokenDetail({
           >
             현재값 복사
           </Button>
-        )}
-      </div>
+        </div>
+      )}
       {root && !measurement?.text && (
         <p className="design-tokens-reason">현재값을 계산할 수 없어 복사하지 않습니다. CSS 식과 이유를 확인하세요.</p>
       )}
       <p className="design-tokens-copy-status" role="status">{message}</p>
-      <TokenUsage name={entry.name} />
+      {root && <TokenUsage name={entry.name} />}
       <h3 className="design-tokens-subtitle">관련 문서</h3>
       <ul className="design-tokens-links">
         {description.examples.map(example => (
@@ -511,11 +520,10 @@ function TokenNotFound({ id }: { id: string }) {
 
 const packageExample = `import tokens from '@idenflu/idf-ui-react/tokens.json' with { type: 'json' };
 
-const theme = element.closest('[data-theme="dark"]') ? 'dark' : 'light';
-const gap = tokens.space['--space-06'][theme].value; // px 숫자
-const shadow = tokens.elevation['--shadow-popup'][theme].value; // 그림자 층 배열
-const md = tokens.scoped['--control-height'].variants.find(variant => variant.state.size === 'md');
-const controlHeight = md?.[theme].value; // .idsControl[data-size="md"]의 높이`;
+const theme = element.closest('[data-theme]')?.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+const gap = tokens.space['--ids-space-06'][theme].value; // px 숫자
+const shadow = tokens.elevation['--ids-shadow-popup'][theme].value; // 그림자 층 배열
+const controlHeight = tokens.control.sizes.md.height[theme].value; // size="md" 컨트롤의 높이`;
 
 export function DesignTokensDemos() {
   const section = React.useSyncExternalStore(subscribeHash, readSection);
@@ -631,7 +639,7 @@ export function DesignTokensDemos() {
       <Section
         id="design-tokens-search"
         title="토큰 찾기"
-        description="토큰 이름, 한글 이름이나 영어 단어로 찾고 분류와 역할로 좁힙니다. 이름을 누르면 계산식, 참조 경로와 적용 범위를 볼 수 있습니다."
+        description="토큰 이름, 한글 이름이나 영어 단어로 찾고 분류와 역할로 좁힙니다. 이름을 누르면 계산식, 참조 경로와 바꿀 수 있는 범위를 볼 수 있습니다."
       >
         <SourceSummary />
         <div className="design-tokens-filters">
@@ -641,7 +649,7 @@ export function DesignTokensDemos() {
             className="design-tokens-query"
             label="토큰 검색"
             type="search"
-            placeholder="예: --primary, 주요 색상, spacing"
+            placeholder="예: --ids-primary, 주요 색상, spacing"
             autoComplete="off"
             aria-describedby="design-tokens-status"
             value={query}
@@ -735,7 +743,7 @@ export function DesignTokensDemos() {
         description="기본값은 styles.css만 불러온 앱의 값이고, 현재값은 이 문서에서 브라우저가 지금 계산한 값입니다."
       >
         <p className="site-caption">
-          기본값은 공개 tokens.json에서 테마별로 읽습니다. 현재값은 문서의 화면 조정, 테마, 브라우저 글자 크기와 앱의 재정의를 반영하므로 기본값과 다를 수 있습니다. 컨트롤 높이처럼 컴포넌트 선택자에서 계산되는 값은 그 선택자가 붙은 요소에서 크기별로 측정합니다.
+          기본값은 공개 tokens.json(스키마 버전 2)에서 테마별로 읽습니다. 현재값은 문서의 화면 조정, 테마, 브라우저 글자 크기와 앱의 재정의를 반영하므로 기본값과 다를 수 있습니다. 크기별 컨트롤 높이와 좌우 패딩은 CSS 변수로 공개하지 않으므로 tokens.json의 CSS 식으로 계산합니다.
         </p>
         <p className="site-caption">
           생성기가 계산할 수 없는 식은 값을 추측하지 않고 이유와 CSS 식을 함께 보여주며, 브라우저가 계산하지 못한 현재값은 복사하지 않습니다.

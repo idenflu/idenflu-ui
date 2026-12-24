@@ -380,9 +380,9 @@ import '@idenflu/idf-ui-react/styles.css';
 
 export function ProgressUploadExample() {
   const [value, setValue] = useState(60);
-  return <Box display="grid" gap="var(--space-04)" maxWidth={480}>
-    <Box display="grid" gap="var(--space-02)">
-      <Box display="flex" justifyContent="space-between" gap="var(--space-04)">
+  return <Box display="grid" gap="var(--ids-space-04)" maxWidth={480}>
+    <Box display="grid" gap="var(--ids-space-02)">
+      <Box display="flex" justifyContent="space-between" gap="var(--ids-space-04)">
         <span>파일 업로드</span>
         <strong>{value}%</strong>
       </Box>
@@ -410,13 +410,13 @@ import '@idenflu/idf-ui-react/styles.css';
 
 export function ProgressUnknownExample() {
   const [value, setValue] = useState<number>();
-  return <Box display="grid" gap="var(--space-04)" maxWidth={480}>
-    <Box display="flex" justifyContent="space-between" gap="var(--space-04)">
+  return <Box display="grid" gap="var(--ids-space-04)" maxWidth={480}>
+    <Box display="flex" justifyContent="space-between" gap="var(--ids-space-04)">
       <span>보고서 내보내기</span>
       <strong role="status">{value === undefined ? '처리할 양 확인 중' : value + '%'}</strong>
     </Box>
     <Progress value={value} max={100} aria-label="보고서 내보내기" />
-    <Box display="flex" gap="var(--space-02)">
+    <Box display="flex" gap="var(--ids-space-02)">
       <Button disabled={value !== undefined} onClick={() => setValue(40)}>확인 완료</Button>
       <Button variant="outline" disabled={value === undefined} onClick={() => setValue(undefined)}>다시 확인</Button>
     </Box>
@@ -432,11 +432,11 @@ const total = 5;
 export function ProgressMotionExample() {
   const [step, setStep] = useState(0);
   const percent = (step / total) * 100;
-  return <Box display="grid" gap="var(--space-05)">
+  return <Box display="grid" gap="var(--ids-space-05)">
     <Progress value={percent} max={100} aria-label="선형 진행률" />
     <CircleProgress value={percent} label="원형 진행률" />
     <SegmentedProgress value={step} total={total} label="분할 진행률" />
-    <Box display="flex" flexWrap="wrap" gap="var(--space-02)">
+    <Box display="flex" flexWrap="wrap" gap="var(--ids-space-02)">
       <Button variant="outline" disabled={step === 0} onClick={() => setStep(current => Math.max(0, current - 1))}>
         이전 단계
       </Button>
@@ -463,7 +463,7 @@ const roleCode = `import { Progress, SegmentedProgress } from "@idenflu/idf-ui-r
 <Progress value={60} max={100} aria-label="기본 Info" />
 <SegmentedProgress value={3} total={5} label="기본 Info 분할 진행률" />
 
-// 브랜드 Primary: --color-brand-* 단계를 따릅니다.
+// 브랜드 Primary: --ids-color-brand-* 단계를 따릅니다.
 <Progress value={60} max={100} color="primary" aria-label="브랜드 Primary" />
 <SegmentedProgress value={3} total={5} color="primary" label="브랜드 Primary 분할 진행률" />`;
 

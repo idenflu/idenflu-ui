@@ -7,7 +7,6 @@ import {
   DataGrid,
   DatePicker,
   FilterBar,
-  Icon,
   MultiSelect,
   NumberField,
   Progress,
@@ -29,6 +28,7 @@ import {
   type FilterBarFilter,
   type SelectOption,
 } from "@idenflu/idf-ui-react";
+import { FolderIcon, UsersIcon, UserIcon, MailIcon, ShieldCheckIcon, ArrowUpIcon, RotateIcon, SearchIcon, PlusIcon, EditIcon, TrashIcon, ArrowRightIcon, ArrowLeftIcon, InfoIcon, CheckIcon, SaveIcon, GridIcon, HomeIcon } from "@idenflu/idf-ui-react/icons";
 import {
   badgeVariant,
   pageInfo,
@@ -78,7 +78,7 @@ export function ProjectForm({
       <TextField
         ref={input}
         label="프로젝트 이름"
-        prefix={<Icon name="folder" />}
+        prefix={<FolderIcon />}
         prefixDecorative
         value={name}
         onChange={(event) => {
@@ -100,13 +100,14 @@ export function ProjectForm({
       <div className="layout-project-form-row">
         <Select
           label="담당 팀"
-          prefixIcon={<Icon name="users" />}
+          classNames={{ popup: "layout-team-popup" }}
+          prefixIcon={<UsersIcon />}
           value={team}
           options={teams}
           onValueChange={setTeam}
           popupStrategy="fixed"
         />
-        <DatePicker label="목표 마감일" value={due} onValueChange={setDue} />
+        <DatePicker classNames={{ popup: "layout-project-calendar" }} label="목표 마감일" value={due} onValueChange={setDue} />
       </div>
     </form>
   );
@@ -163,7 +164,7 @@ export function InviteMemberForm({
     >
       <TextField
         label="이름"
-        prefix={<Icon name="user" />}
+        prefix={<UserIcon />}
         prefixDecorative
         value={name}
         onChange={(event) => setName(event.target.value)}
@@ -175,7 +176,7 @@ export function InviteMemberForm({
         ref={emailInput}
         label="이메일"
         type="email"
-        prefix={<Icon name="mail" />}
+        prefix={<MailIcon />}
         prefixDecorative
         value={email}
         onChange={(event) => {
@@ -188,7 +189,7 @@ export function InviteMemberForm({
       />
       <Select
         label="소속 팀"
-        prefixIcon={<Icon name="users" />}
+        prefixIcon={<UsersIcon />}
         value={team}
         options={teams}
         onValueChange={setTeam}
@@ -196,7 +197,7 @@ export function InviteMemberForm({
       />
       <Select
         label="역할"
-        prefixIcon={<Icon name="shield-check" />}
+        prefixIcon={<ShieldCheckIcon />}
         value={selectedRole}
         options={roleOptions}
         onValueChange={setRole}
@@ -510,7 +511,7 @@ export function ProjectsPage({
         >
           <span className="layout-project-link-title">
             <span>{row.name}</span>
-            <Icon name="arrow-up" />
+            <ArrowUpIcon />
           </span>
           <small>{row.id}</small>
         </button>
@@ -584,6 +585,7 @@ export function ProjectsPage({
       />
       <FilterBar
         label="프로젝트 필터 검색"
+        classNames={{ fields: "layout-filter-fields", actions: "layout-filter-actions" }}
         className={`layout-filter-panel${
           page === "active-projects" ? " layout-filter-panel--borderless" : ""
         }`}
@@ -594,7 +596,7 @@ export function ProjectsPage({
         actions={
           <>
             <Button variant="outline" color="secondary" onClick={resetProjects}>
-              <Icon name="rotate" />
+              <RotateIcon />
               초기화
             </Button>
             <Button
@@ -602,7 +604,7 @@ export function ProjectsPage({
               disabled={loading}
               aria-busy={loading || undefined}
             >
-              <Icon name="search" />
+              <SearchIcon />
               검색
             </Button>
           </>
@@ -615,12 +617,13 @@ export function ProjectsPage({
           value={keyword}
           onChange={(event) => setKeyword(event.target.value)}
           placeholder="프로젝트명 또는 ID 입력"
-          prefix={<Icon name="search" />}
+          prefix={<SearchIcon />}
           prefixDecorative
           autoComplete="off"
         />
         <Select
           label="담당 팀"
+          classNames={{ trigger: "layout-project-team-trigger", popup: "layout-project-filter-popup" }}
           value={team}
           onValueChange={setTeam}
           options={[{ value: "all", label: "전체 팀" }, ...teams]}
@@ -628,6 +631,7 @@ export function ProjectsPage({
         />
         <MultiSelect
           className="layout-inline-select layout-project-status-filter"
+          classNames={{ trigger: "layout-project-status-trigger", popup: "layout-project-filter-popup" }}
           label="프로젝트 상태"
           value={selectedStatuses}
           onValueChange={setSelectedStatuses}
@@ -639,6 +643,19 @@ export function ProjectsPage({
         />
       </FilterBar>
       <DataGrid
+        fillHeight
+        className="layout-project-grid"
+        classNames={{
+          toolbar: "layout-project-toolbar",
+          tools: "layout-project-tools",
+          selection: "layout-project-selection",
+          toolbarActions: "layout-project-actions",
+          viewport: "layout-project-viewport",
+          scroll: "layout-project-scroll",
+          table: "layout-project-table",
+          row: "layout-project-row",
+          footer: "layout-project-footer",
+        }}
         label={`${pageInfo[page].title} 목록`}
         rows={rows}
         columns={columns}
@@ -668,7 +685,7 @@ export function ProjectsPage({
               </p>
             )}
             <Button variant="soft" onClick={onCreate} disabled={loading}>
-              <Icon name="plus" />새 프로젝트
+              <PlusIcon />새 프로젝트
             </Button>
           </>
         }
@@ -682,7 +699,7 @@ export function ProjectsPage({
                 if (visibleSelected.length === 1) onOpen(visibleSelected[0]);
               }}
             >
-              <Icon name="edit" />
+              <EditIcon />
               수정
             </Button>
             <Button
@@ -690,7 +707,7 @@ export function ProjectsPage({
               color="danger"
               onClick={() => onDelete(visibleSelected)}
             >
-              <Icon name="trash" />
+              <TrashIcon />
               선택 삭제
             </Button>
           </>
@@ -778,7 +795,7 @@ export function MasterDetailPage({
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              prefix={<Icon name="search" />}
+              prefix={<SearchIcon />}
               prefixDecorative
               placeholder="프로젝트 검색"
             />
@@ -804,7 +821,7 @@ export function MasterDetailPage({
                       {project.id} · {project.team}
                     </small>
                   </span>
-                  <Chip color={badgeVariant(project.status)}>
+                  <Chip className="layout-master-status" color={badgeVariant(project.status)}>
                     {project.status}
                   </Chip>
                 </button>
@@ -829,7 +846,7 @@ export function MasterDetailPage({
                 </div>
                 <Button variant="outline" onClick={() => onOpen(selected.id)}>
                   상세 화면 열기
-                  <Icon name="arrow-right" />
+                  <ArrowRightIcon />
                 </Button>
               </header>
               <div className="layout-master-overview">
@@ -937,7 +954,7 @@ export function HomePage({
         actions={
           <Button variant="outline" onClick={() => onPage("projects")}>
             프로젝트 전체 보기
-            <Icon name="arrow-right" />
+            <ArrowRightIcon />
           </Button>
         }
       />
@@ -961,7 +978,7 @@ export function HomePage({
             <span>{label}</span>
             <strong>{value}</strong>
             <small>
-              상세 보기 <Icon name="arrow-right" />
+              상세 보기 <ArrowRightIcon />
             </small>
           </button>
         ))}
@@ -982,14 +999,14 @@ export function HomePage({
                 key={project.id}
                 onClick={() => onOpen(project.id)}
               >
-                <span>
+                <span className="layout-recent-description">
                   <strong>{project.name}</strong>
                   <small>
                     {project.owner} · {project.due}
                   </small>
                 </span>
                 <Chip color="info">검토 중</Chip>
-                <Icon name="arrow-right" />
+                <ArrowRightIcon />
               </button>
             ))
           ) : (
@@ -1013,7 +1030,7 @@ export function HomePage({
           </div>
           <Button variant="outline" onClick={() => onPage("members")}>
             멤버 관리
-            <Icon name="arrow-right" />
+            <ArrowRightIcon />
           </Button>
         </section>
       </div>
@@ -1031,16 +1048,16 @@ export function HomePage({
             onClick={() => onOpen(project.id)}
           >
             <span className="layout-recent-icon">
-              <Icon name="folder" />
+              <FolderIcon />
             </span>
-            <span>
+            <span className="layout-recent-description">
               <strong>{project.name}</strong>
               <small>
                 {project.team} · {project.owner}
               </small>
             </span>
             <Chip color={badgeVariant(project.status)}>{project.status}</Chip>
-            <Icon name="arrow-right" />
+            <ArrowRightIcon />
           </button>
         ))}
       </section>
@@ -1068,7 +1085,7 @@ export function ProjectDetailPage({
         eyebrow="PROJECT DETAIL"
         actions={
           <Button variant="outline" onClick={() => onPage("projects")}>
-            <Icon name="arrow-left" />
+            <ArrowLeftIcon />
             프로젝트 목록
           </Button>
         }
@@ -1112,7 +1129,7 @@ export function ProjectDetailContent({
             />
           </div>
           <div className="layout-detail-note">
-            <Icon name="info" />
+            <InfoIcon />
             <p>
               속성을 변경하면 프로젝트 목록과 다른 열린 화면에 함께 반영됩니다.
             </p>
@@ -1123,7 +1140,7 @@ export function ProjectDetailContent({
               onUpdate(project.id, { status: "완료", progress: 100 })
             }
           >
-            <Icon name="check" />
+            <CheckIcon />
             {project.status === "완료" ? "완료된 프로젝트" : "완료로 표시"}
           </Button>
         </section>
@@ -1221,7 +1238,7 @@ export function MembersPage({
         eyebrow="TEAM MEMBERS"
         actions={
           <Button onClick={onInvite} disabled={!roleOptions.length}>
-            <Icon name="plus" />
+            <PlusIcon />
             멤버 초대
           </Button>
         }
@@ -1234,6 +1251,7 @@ export function MembersPage({
       <FilterBar
         label="멤버 필터 검색"
         className="layout-member-filters"
+        classNames={{ fields: "layout-filter-fields" }}
         filters={memberFilters}
         filtersLabel="적용된 조건"
         onFilterRemove={(filter) =>
@@ -1249,7 +1267,7 @@ export function MembersPage({
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          prefix={<Icon name="search" />}
+          prefix={<SearchIcon />}
           prefixDecorative
           placeholder="이름 또는 이메일 검색"
         />
@@ -1291,6 +1309,7 @@ export function MembersPage({
                 <TableCell>
                   <div className="layout-inline-select">
                     <MultiSelect
+                      classNames={{ trigger: "layout-member-role-trigger" }}
                       hideLabel
                       label={`${member.name} 역할`}
                       value={member.roles}
@@ -1420,7 +1439,7 @@ function WorkspaceSettingsForm({ settings, onSave }: SettingsProps) {
       <div className="layout-settings-actions">
         <span role="status">{saved ? "변경사항을 저장했습니다." : ""}</span>
         <Button type="submit">
-          <Icon name="save" />
+          <SaveIcon />
           변경사항 저장
         </Button>
       </div>
@@ -1458,6 +1477,7 @@ function NotificationSettingsContent({
             <p>{description}</p>
           </div>
           <Switch
+            className="layout-notification-switch"
             label={<span className="sr-only">{label}</span>}
             checked={settings[key as keyof WorkspaceSettings] === true}
             onChange={(event) => onChange({ [key]: event.target.checked })}
@@ -1577,11 +1597,11 @@ export function NotFoundPage({
         </ul>
         <div className="layout-not-found-actions">
           <Button onClick={() => onPage("projects")}>
-            <Icon name="grid" />
+            <GridIcon />
             전체 프로젝트
           </Button>
           <Button variant="outline" onClick={() => onPage("home")}>
-            <Icon name="home" />
+            <HomeIcon />
             대시보드
           </Button>
         </div>

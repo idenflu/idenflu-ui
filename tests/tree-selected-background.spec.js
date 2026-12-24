@@ -32,7 +32,7 @@ async function mount(page, testInfo) {
   await page.setContent(`<!doctype html><html lang="ko"><head>
     <style>
       *, *::before, *::after { transition:none !important; }
-      body { margin:0; padding:16px; background:var(--canvas); color:var(--text); font:16px/1.5 Georgia, serif; }
+      body { margin:0; padding:16px; background:var(--ids-canvas); color:var(--ids-text); font:16px/1.5 Georgia, serif; }
       #cases { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; max-width:960px; }
     </style></head><body><main id="cases"></main></body></html>`);
   await page.locator('html').evaluate((root, theme) => { root.dataset.theme = theme; }, testInfo.project.use.colorScheme);
@@ -45,7 +45,7 @@ async function mount(page, testInfo) {
 // Computed token colors, serialized the same way as element backgrounds.
 const tokens = page => page.evaluate(names => Object.fromEntries(names.map(name => {
   const probe = document.createElement('span');
-  probe.style.backgroundColor = `var(--${name})`;
+  probe.style.backgroundColor = `var(--ids-${name})`;
   document.body.append(probe);
   const value = getComputedStyle(probe).backgroundColor;
   probe.remove();

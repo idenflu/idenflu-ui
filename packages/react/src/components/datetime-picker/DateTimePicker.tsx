@@ -1,15 +1,16 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
-import { Icon } from "../icon/Icon";
+import { CalendarIcon } from "../../icons";
 import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
-import { type BaseField } from "../../shared/field-types";
+import { type PickerField } from "../../shared/field-types";
 import { hasFieldError } from "../../shared/field-error";
 import { dataAttributes, focusWithin } from "../../shared/forwarded-props";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { PopupLayer } from "../../shared/PopupLayer";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useFieldError } from "../../shared/use-field-error";
+import { useFieldValidity } from "../../shared/use-field-validity";
 import { useFormReset } from "../../shared/use-form-reset";
 import { useOutsidePress } from "../../shared/use-outside-press";
 import { useValue } from "../../shared/use-value";
@@ -44,7 +45,7 @@ export type DateTimeValue = string | null;
 export type DateTimeRangeValue = readonly [DateTimeValue, DateTimeValue];
 type Pair = [string, string];
 type Endpoint = 0 | 1;
-type BaseProps = BaseField & {
+type BaseProps = PickerField & {
   /**
    * 고를 수 있는 가장 이른 일시입니다. YYYY-MM-DDTHH:mm 형식이며 showSeconds를 켜면
    * 초도 지정할 수 있습니다. 형식이 잘못되었거나 max보다 늦으면 RangeError가
@@ -160,19 +161,19 @@ type WidgetProps = BaseProps & {
 };
 
 const rangeGroupClasses = cva(
-  "idsField-group idsDatePicker-group idsDatePicker-rangeGroup idsDateTimePicker-rangeGroup",
+  "idsField-group idsField-pickerGroup idsField-pickerRangeGroup idsDateTimePicker-rangeGroup",
   {
     variants: {
       rangeLayout: {
         auto: null,
-        inline: "idsDatePicker-rangeInline",
-        stacked: "idsDatePicker-rangeStacked",
+        inline: "idsField-pickerRangeInline",
+        stacked: "idsField-pickerRangeStacked",
       },
     },
   }
 );
 
-const rootClasses = cva("idsField-root idsDateTimePicker-root", {
+const rootClasses = cva("idsField-root", {
   variants: {
     labelPosition: { top: null, left: "idsField-horizontal idsControl" },
     hideLabel: { true: "idsField-labelHidden", false: null },
@@ -193,6 +194,7 @@ function DateTimeWidget({
   requiredMark,
   helperText,
   error: externalError,
+  onValidityChange,
   className,
   classNames,
   "aria-describedby": describedBy,
@@ -250,9 +252,14 @@ function DateTimeWidget({
   };
   const minimum = min ? parse(min) : null,
     maximum = max ? parse(max) : null;
+  // Limits are written by the app, so only the canonical form at the shown precision counts.
+  const misread = (limit: string, parsed: typeof minimum) =>
+    !parsed ||
+    comparable(parsed.key) !== comparable(limit) ||
+    (!showSeconds && limit !== parsed.key);
   if (
-    (min && (!minimum || comparable(minimum.key) !== comparable(min))) ||
-    (max && (!maximum || comparable(maximum.key) !== comparable(max))) ||
+    (min && misread(min, minimum)) ||
+    (max && misread(max, maximum)) ||
     (min && max && comparable(min) > comparable(max))
   )
     throw new RangeError(invalidLimitsError);
@@ -272,7 +279,11 @@ function DateTimeWidget({
     initial,
     onValuesChange
   );
-  const submitted = canonical(committed);
+  const confirmed = canonical(committed);
+  // Unreadable text is submitted as typed, like the other fields. Submitting the last
+  // confirmed value instead would hide the mistake from a form without validation.
+  const submitted = (endpoint: Endpoint) =>
+    parse(draft[endpoint])?.key ?? draft[endpoint].trim();
   const [panel, setPanel] = React.useState<Pair>(() =>
     toSelection(toDraft(values ?? initial))
   );
@@ -349,22 +360,12 @@ function DateTimeWidget({
   React.useEffect(() => {
     if (disabled || readOnly) close();
   }, [disabled, readOnly]);
-  React.useEffect(() => {
-    const message = validate(draft);
-    startRef.current?.setCustomValidity(message);
-    endRef.current?.setCustomValidity(message);
-  }, [
-    draft[0],
-    draft[1],
-    required,
-    range,
-    minuteStep,
-    showSeconds,
-    secondStep,
-    locale,
-    min,
-    max,
-  ]);
+  useFieldValidity(
+    [startRef, endRef],
+    validate(draft),
+    !!(disabled || readOnly),
+    onValidityChange
+  );
   // Reset restores the latest default unless the parent controls the value.
   useFormReset(startRef, () => {
     setDraft(toDraft(resetCommitted(initial)));
@@ -387,7 +388,7 @@ function DateTimeWidget({
     ];
     setDraft(toDraft(values ?? next));
     showIssue("");
-    if (next[0] !== submitted[0] || next[1] !== submitted[1]) commit(next);
+    if (next[0] !== confirmed[0] || next[1] !== confirmed[1]) commit(next);
     return true;
   };
   const openPanel = (endpoint: Endpoint = 0) => {
@@ -415,7 +416,7 @@ function DateTimeWidget({
     if (open)
       popupRef.current
         ?.querySelector<HTMLButtonElement>(
-          '.idsDatePicker-day[tabindex="0"]:not(:disabled)'
+          '[data-ids-calendar-day][tabindex="0"]:not(:disabled)'
         )
         ?.focus();
   }, [open, cursorKey, active]);
@@ -492,7 +493,7 @@ function DateTimeWidget({
     if (!open) return;
     popupRef.current
       ?.querySelectorAll<HTMLButtonElement>(
-        '.idsTimePicker-option[aria-selected="true"]'
+        '[role="option"][data-time-value][aria-selected="true"]'
       )
       .forEach((option) => {
         const list = option.parentElement;
@@ -614,7 +615,7 @@ function DateTimeWidget({
       aria-controls={open ? `${base}-popup` : undefined}
       onClick={() => (open ? close(true) : openPanel())}
     >
-      <Icon name="calendar" />
+      <CalendarIcon />
     </button>
   );
   const first = parse(panel[0])?.day,
@@ -648,7 +649,7 @@ function DateTimeWidget({
         </label>
       )}
       <div
-        className="idsControl idsField-body idsDatePicker-body"
+        className="idsControl idsField-body idsField-pickerBody"
         data-size={size ?? "md"}
         ref={pickerRef}
         onBlur={(event) => {
@@ -673,23 +674,23 @@ function DateTimeWidget({
             aria-labelledby={`${base}-label`}
           >
             <label
-              className="idsDatePicker-rangeLabel"
+              className="idsField-pickerRangeLabel"
               htmlFor={`${base}-start`}
             >
               {startLabel}
             </label>
             {input(0)}
-            <span className="idsDatePicker-rangeSeparator" aria-hidden="true">
+            <span className="idsField-pickerRangeSeparator" aria-hidden="true">
               –
             </span>
-            <label className="idsDatePicker-rangeLabel" htmlFor={`${base}-end`}>
+            <label className="idsField-pickerRangeLabel" htmlFor={`${base}-end`}>
               {endLabel}
             </label>
             {input(1)}
             {trigger}
           </div>
         ) : (
-          <div className="idsField-group idsDatePicker-group">
+          <div className="idsField-group idsField-pickerGroup">
             {input(0)}
             {trigger}
           </div>
@@ -698,7 +699,7 @@ function DateTimeWidget({
           <input
             type="hidden"
             name={range ? `${name}-start` : name}
-            value={submitted[0] ?? ""}
+            value={submitted(0)}
             disabled={disabled}
           />
         )}
@@ -706,14 +707,16 @@ function DateTimeWidget({
           <input
             type="hidden"
             name={`${name}-end`}
-            value={submitted[1] ?? ""}
+            value={submitted(1)}
             disabled={disabled}
           />
         )}
         {/* Keep native scrollbar and panel-background clicks focused inside the popup. */}
         {open && (
           <PopupLayer
-            className="idsDatePicker-popup idsDateTimePicker-popup"
+            data-size={size ?? "md"}
+            data-ids-with-time="true"
+            className={`idsControl idsField-pickerPopup idsDateTimePicker-popup${classNames?.popup ? ` ${classNames.popup}` : ""}`}
             open={open}
             anchorRef={pickerRef}
             popupRef={popupRef}
@@ -796,7 +799,7 @@ function DateTimeWidget({
                 {selectionError}
               </p>
             )}
-            <div className="idsTimePicker-footer">
+            <div className="idsField-timeFooter">
               <div className="idsDateTimePicker-summary" aria-live="polite">
                 {range ? (
                   <>
@@ -845,7 +848,7 @@ function DateTimeWidget({
         </p>
       )}
       <p
-        className={`idsField-helper idsField-error idsDatePicker-error${
+        className={`idsField-helper idsField-error${
           classNames?.error ? ` ${classNames.error}` : ""
         }`}
         role="status"

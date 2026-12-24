@@ -120,8 +120,9 @@ const optionLabels = node => [...node.querySelectorAll('[role="option"] .idsSele
 const activeLabel = input => document.getElementById(input.getAttribute('aria-activedescendant'))?.querySelector('.idsSelect-optionLabel').textContent;
 const searchInput = (node, variant) => variant.multiple ? node.querySelector('.idsSelect-popupInput') : control(node);
 async function openSearch(node, variant) {
-  if (variant.multiple) await click(control(node));
-  else await focus(control(node));
+  // A press moves focus to the SearchSelect input before its click opens the list.
+  if (!variant.multiple) await focus(control(node));
+  await click(control(node));
   assert.equal(expanded(node), 'true');
   const input = searchInput(node, variant);
   assert.equal(document.activeElement, input);

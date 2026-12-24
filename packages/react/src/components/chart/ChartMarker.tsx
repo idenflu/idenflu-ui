@@ -4,7 +4,8 @@ import { markerPath, markerShapes, seriesColor } from "./chart-parts";
 import type { ChartMarkerShape } from "./chart-types";
 
 export interface ChartMarkerProps extends Omit<React.SVGAttributes<SVGSVGElement>, "children" | "color"> {
-  marker: ChartMarkerShape;
+  /** Use dash for the fifth item of a pie or proportion bar. */
+  marker: ChartMarkerShape | "dash";
   /** Any CSS color instead of the color of the shape. */
   color?: string;
 }
@@ -15,7 +16,7 @@ const chartMarker = cva("idsChart-svg idsChart-mark idsChartMarker-root");
 export const ChartMarker = React.forwardRef<SVGSVGElement, ChartMarkerProps>(function ChartMarker(
   { marker, color, className, style, ...props }, ref,
 ) {
-  const slot = markerShapes.indexOf(marker);
+  const slot = marker === "dash" ? markerShapes.length : markerShapes.indexOf(marker);
   return (
     <svg
       width="12"

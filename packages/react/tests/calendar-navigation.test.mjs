@@ -29,7 +29,7 @@ function fixture() {
 async function click(element) { assert.ok(element, 'expected a control'); await act(async () => element.click()); }
 async function key(element, value, options = {}) { assert.ok(element); await act(async () => element.dispatchEvent(new KeyboardEvent('keydown', { key: value, bubbles: true, cancelable: true, ...options }))); }
 const trigger = container => container.querySelector('.idsField-action');
-const popupOf = container => container.querySelector('.idsDatePicker-popup');
+const popupOf = container => container.querySelector('.idsField-pickerPopup');
 const heading = popup => popup.querySelector('.idsDatePicker-header strong').textContent;
 const titles = popup => [...popup.querySelectorAll('.idsDatePicker-titleButton')];
 const yearButton = popup => titles(popup).find(button => /연도 선택|choose year/.test(button.getAttribute('aria-label')));

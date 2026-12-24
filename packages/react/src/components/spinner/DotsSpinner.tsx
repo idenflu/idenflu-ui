@@ -30,11 +30,11 @@ export interface DotsSpinnerProps extends SpinnerCommonProps, DotsOptions {}
 export function dotsShape({ size = "md", count: countProp, dotSize, gap, animation }: DotsOptions & Pick<SpinnerCommonProps, "size">): SpinnerShape {
   const count = markCount(countProp);
   return {
-    className: animation === "bounce" ? "idsSpinner-dots idsSpinner-bounce" : "idsSpinner-dots",
+    className: animation === "bounce" ? "idsSpinner-dots idsSpinner-motion-bounce" : "idsSpinner-dots",
     vars: {
-      "--_spinner-count": count === 3 ? undefined : count,
-      "--_spinner-dot": markPx(dotSize, size, 1),
-      "--_spinner-gap": markPx(gap, size, 0),
+      "--_ids-spinner-count": count === 3 ? undefined : count,
+      "--_ids-spinner-dot": markPx(dotSize, size, 1),
+      "--_ids-spinner-gap": markPx(gap, size, 0),
     },
     children: <SpinnerMarks count={count} />,
   };

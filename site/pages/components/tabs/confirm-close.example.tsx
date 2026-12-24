@@ -43,8 +43,9 @@ export function ConfirmCloseTabsExample() {
   }
 
   return (
-    <Box display="grid" gap="var(--space-04)" width="100%" minWidth={0}>
+    <Box display="grid" gap="var(--ids-space-04)" width="100%" minWidth={0}>
       <Tabs
+        className="site-tabs"
         label="메모 작업"
         value={selected}
         onValueChange={setSelected}

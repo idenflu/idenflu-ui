@@ -7,12 +7,21 @@
 문서 수와 메뉴 순서는 [routes.json](../../site/routes.json)을 기준으로 합니다. 아래 문장은 이 목록에서 생성하며 `npm run docs:tokens`로 갱신하고 `npm run check`가 일치 여부를 확인합니다.
 
 <!-- generated:document-count:start -->
-Getting started 3개, Foundations 10개, Components 45개(입력 12개, 동작 5개, 데이터 표시 10개, 피드백 6개, 팝업 4개, 이동과 배치 8개 포함), Patterns 20개(화면 구성 4개, 조회·목록 3개, 상세·편집 2개, 입력·저장 10개 포함)로 총 78개 문서입니다.
+Getting started 3개, Foundations 10개, Components 47개(입력 12개, 동작 6개, 데이터 표시 11개, 피드백 6개, 팝업 4개, 이동과 배치 8개 포함), Patterns 14개(화면 구성 3개, 조회·목록 3개, 상세·편집 2개, 입력·저장 4개, 접근 제어 1개 포함)로 총 74개 문서입니다.
 <!-- generated:document-count:end -->
 
 Getting started의 Overview에서는 [디자인 철학과 여섯 가지 원칙](../reference/design-principles.md)을 업무 화면 예시로 설명합니다. 기본값을 정한 이유 옆에는 현재 브라우저에 적용한 색상과 크기를 표시합니다. 설치 방법과 변경 이력은 [Installation](https://idenflu.github.io/idenflu-ui/#/installation)에서 확인합니다.
 
-[패턴 개요](https://idenflu.github.io/idenflu-ui/#/patterns/overview)에서 업무에 맞는 예제를 고릅니다. [조회와 목록](https://idenflu.github.io/idenflu-ui/#/patterns/project-list)에서 조건을 적용하고, [상세 조회와 수정](https://idenflu.github.io/idenflu-ui/#/patterns/project-detail)에서 목록으로 돌아오는 흐름을 확인할 수 있습니다. 여러 건을 함께 바꿀 때는 [일괄 처리](https://idenflu.github.io/idenflu-ui/#/patterns/bulk-actions)의 실패 항목 재시도를 참고하세요. 각 업무 화면 아래의 **React 사용 예시**에서 예제 데이터와 상태 처리가 포함된 전체 코드를 복사할 수 있습니다.
+## 업무에 맞는 패턴 찾기
+
+[패턴 개요](https://idenflu.github.io/idenflu-ui/#/patterns/overview)에서 업무나 화면 배치로 예제를 찾습니다. 폼은 각 예제 아래의 **전체 코드**를 펼쳐 복사합니다. 조회와 목록 등은 **React 사용 예시**에서 예제 데이터와 상태 처리가 포함된 전체 코드를 복사할 수 있습니다.
+
+| 하려는 일 | 확인할 예제 |
+| --- | --- |
+| 조건으로 검색한 뒤 한 건 수정하기 | [조회와 목록](https://idenflu.github.io/idenflu-ui/#/patterns/project-list)에서 검색 조건을 적용합니다. [상세 조회와 수정](https://idenflu.github.io/idenflu-ui/#/patterns/project-detail)에서는 담당자를 이름이나 팀으로 찾아 저장하고 목록으로 돌아갑니다. |
+| 여러 건을 비교하거나 한 번에 바꾸기 | [목록과 상세 분할](https://idenflu.github.io/idenflu-ui/#/patterns/master-detail)에서 항목별 상세를 비교합니다. [일괄 처리](https://idenflu.github.io/idenflu-ui/#/patterns/bulk-actions)에서는 실패한 항목만 다시 처리합니다. |
+| 입력값 확인하기 | [기본 입력과 수정](https://idenflu.github.io/idenflu-ui/#/patterns/form/basic)에서 프로필과 환경 설정, 읽기 전용과 비활성의 차이를 확인합니다. [입력 검증과 오류 처리](https://idenflu.github.io/idenflu-ui/#/patterns/form/project)에서 오류 요약과 예약 마감처럼 제출 시점에 발생하는 오류를 다룹니다. |
+| 입력한 내용 보존하기 | [등록과 저장](https://idenflu.github.io/idenflu-ui/#/patterns/save-form)에서 중복 제출 방지, 저장 실패 후 재시도와 이탈 확인을 살펴봅니다. [파일 관리](https://idenflu.github.io/idenflu-ui/#/patterns/files)에서는 문의에 파일을 첨부하는 경우와 파일별로 전송을 관리하는 경우를 비교합니다. |
 
 화면을 처음 구성할 때는 패턴 개요의 [배치 비교](https://idenflu.github.io/idenflu-ui/#/patterns/overview?section=patterns-overview-compositions)에서 조회·상세·입력·대시보드 등 10가지 구성도를 비교합니다. **전체 화면으로 열기**로 카드에 적힌 동작을 확인하고, **컴포넌트와 코드** 탭에서 사용한 컴포넌트와 전체 React 코드를 가져옵니다. 이전·다음 버튼으로 다른 배치를 이어서 볼 수 있고, 닫으면 마지막에 본 카드로 돌아옵니다.
 
@@ -20,7 +29,7 @@ Getting started의 Overview에서는 [디자인 철학과 여섯 가지 원칙](
 
 ## 검색과 테마
 
-상단 바의 **문서 검색**을 누르거나 `/`, `⌘K`(Windows는 `Ctrl+K`)로 검색창을 엽니다. ↑·↓로 결과를 고르고 Enter로 이동하며, Escape로 닫습니다. 한글·영문 동의어와 `--primary-pressed` 같은 전체 CSS 변수 이름도 찾을 수 있습니다. 문서 제목과 목차의 예제·사용 기준을 함께 검색합니다. 예를 들어 **셀 편집**을 입력하면 DataGrid의 **셀 편집과 값 바인딩**으로 바로 이동할 수 있습니다. 결과에서 원하는 섹션을 선택하면 제목으로 포커스가 이동하고, 주소를 복사해 같은 위치를 공유할 수 있습니다.
+상단 바의 **문서 검색**을 누르거나 `/`, `⌘K`(Windows는 `Ctrl+K`)로 검색창을 엽니다. ↑·↓로 결과를 고르고 Enter로 이동하며, Escape로 닫습니다. 한글·영문 동의어와 `--ids-primary-pressed` 같은 전체 CSS 변수 이름도 찾을 수 있습니다. 문서 제목과 목차의 예제·사용 기준을 함께 검색합니다. 예를 들어 **셀 편집**을 입력하면 DataGrid의 **셀 편집과 값 바인딩**으로 바로 이동할 수 있습니다. 결과에서 원하는 섹션을 선택하면 제목으로 포커스가 이동하고, 주소를 복사해 같은 위치를 공유할 수 있습니다.
 
 테마 버튼은 라이트·다크 모드를 바꾸고 이 브라우저에 저장합니다.
 
@@ -55,7 +64,7 @@ DataGrid 문서의 넓은 예제는 **넓게 보기**로 목차를 그대로 둔
 
 ## 화면 조정
 
-상단 **화면 조정**에서 글꼴·글자 크기·행간·여백·컨트롤 높이·모서리와 기본·의미 색상을 바꿀 수 있습니다. 글꼴은 **Pretendard가 기본**이며 **Wanted Sans**도 선택할 수 있습니다. 설정은 경로 이동과 새로고침 후에도 유지하며, **초기화**는 작성 중인 폼과 테마를 유지하고 글꼴을 Pretendard로 되돌립니다. **CSS 복사**로 선택한 글꼴의 `--font-family-body`를 포함한 현재 설정을 가져옵니다. 두 글꼴은 프로젝트에 함께 제공되며 외부 CDN을 호출하지 않습니다. Pretendard는 패키지의 가변 글꼴 하나를 사용하고, Wanted Sans는 문서 사이트의 `site/assets/fonts/wanted-sans/`에만 있어 패키지에는 포함하지 않습니다.
+상단 **화면 조정**에서 글꼴·글자 크기·행간·여백·컨트롤 높이·모서리와 기본·의미 색상을 바꿀 수 있습니다. 글꼴은 **Pretendard가 기본**이며 **Wanted Sans**도 선택할 수 있습니다. 설정은 경로 이동과 새로고침 후에도 유지하며, **초기화**는 작성 중인 폼과 테마를 유지하고 글꼴을 Pretendard로 되돌립니다. **CSS 복사**로 선택한 글꼴의 `--ids-font-family-body`를 포함한 현재 설정을 가져옵니다. 두 글꼴은 프로젝트에 함께 제공되며 외부 CDN을 호출하지 않습니다. Pretendard는 패키지의 가변 글꼴 하나를 사용하고, Wanted Sans는 문서 사이트의 `site/assets/fonts/wanted-sans/`에만 있어 패키지에는 포함하지 않습니다.
 
 | 항목 | 기본값 | 범위 |
 | --- | --- | --- |
@@ -70,6 +79,6 @@ DataGrid 문서의 넓은 예제는 **넓게 보기**로 목차를 그대로 둔
 
 색상은 선택기 또는 HEX 코드(`#RRGGBB`, `#RGB`)로 조정합니다. 기본 색상은 Primary, Text Primary, Text Secondary, Surface, Border, Control Primary, Canvas이고 의미 색상은 Danger, Success, Warning, Info입니다. 라이트·다크 테마별로 별도 저장하며, 색상 옆 초기화는 해당 항목만 복원합니다. 전체 **초기화**는 두 테마의 색상과 크기 설정을 복원합니다. **CSS 복사**에는 테마별 색상과 연결된 hover·pressed·상태 배경도 포함합니다.
 
-버튼은 선택한 배경색에 맞춰 글자색과 hover·pressed 색상을 자동 보정합니다. Primary를 바꾸면 같은 방식으로 Checkbox 체크·부분 선택 기호, 켠 Switch 손잡이, 선택한 날짜의 숫자와 그 hover 채움을 Primary 채움 위에서 4.5:1 이상으로 맞춥니다. 선택·선택 hover 배경(`--surface-selected`, `--surface-selected-hover`)은 두 테마 모두 Primary를 캔버스에 섞은 같은 계열로 바꾸고, Segmented·Tree 선택 항목과 기간 미리보기 끝의 강조 글자(`--text-accent`)는 캔버스와 두 배경 위에서 4.5:1 이상이 되도록 보정합니다. 위험 상태의 텍스트와 버튼 색상은 별도로 파생하며, 본문·배경 등 직접 선택한 색상의 대비가 4.5:1보다 낮으면 화면 조정에서 안내합니다.
+버튼은 선택한 배경색에 맞춰 글자색과 hover·pressed 색상을 자동 보정합니다. Primary를 바꾸면 같은 방식으로 Checkbox 체크·부분 선택 기호, 켠 Switch 손잡이, 선택한 날짜의 숫자와 그 hover 채움을 Primary 채움 위에서 4.5:1 이상으로 맞춥니다. 선택·선택 hover 배경(`--ids-surface-selected`, `--ids-surface-selected-hover`)은 두 테마 모두 Primary를 캔버스에 섞은 같은 계열로 바꾸고, Segmented·Tree 선택 항목과 기간 미리보기 끝의 강조 글자(`--ids-text-accent`)는 캔버스와 두 배경 위에서 4.5:1 이상이 되도록 보정합니다. 위험 상태의 텍스트와 버튼 색상은 별도로 파생하며, 본문·배경 등 직접 선택한 색상의 대비가 4.5:1보다 낮으면 화면 조정에서 안내합니다.
 
 큰 글자가 잘리지 않도록 최소 행간과 컨트롤 높이를 함께 보정합니다. 기본 Primary는 `#1062D3`이고 글꼴은 Pretendard입니다. 크기 토큰과 컴포넌트의 상태·키보드 예시는 문서에서 확인합니다.

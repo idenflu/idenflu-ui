@@ -21,7 +21,8 @@ test('each component renders its default element and classes', () => {
     const node = render(h(Component, null, '내용'));
     assert.equal(node.tagName, tag);
     assert.equal(node.className, classes);
-    assert.deepEqual(node.getAttributeNames(), ['class']);
+    assert.deepEqual(node.getAttributeNames().sort(), ['class', 'data-ids-typography']);
+    assert.equal(node.getAttribute('data-ids-typography'), 'true');
     assert.equal(node.textContent, '내용');
   }
 });
@@ -54,7 +55,8 @@ test('size, weight, color and align map to classes and never reach the DOM as at
     for (const align of ['start', 'center', 'end']) assert.ok(render(h(Component, { align })).classList.contains(`idsTypography-${align}`));
     const node = render(h(Component, { align: 'end', truncate: true, tabularNums: true, color: 'accent' }));
     assert.ok(node.classList.contains('idsTypography-tabularNums'));
-    assert.deepEqual(node.getAttributeNames(), ['class']);
+    assert.deepEqual(node.getAttributeNames().sort(), ['class', 'data-ids-typography']);
+    assert.equal(node.getAttribute('data-ids-typography'), 'true');
   }
 });
 
@@ -104,8 +106,8 @@ test('native attributes, className and style reach the element', () => {
 
 test('styles.css publishes the typography rules and shared root defaults', async () => {
   const css = await readFile(new URL('../dist/styles.css', import.meta.url), 'utf8');
-  assert.match(css, /--font-size-page-title: calc\(var\(--font-size-base\) \+ 10px\);/);
-  assert.match(css, /--line-height-page-title: calc\(var\(--line-height-base\) \+ 10px\);/);
+  assert.match(css, /--ids-font-size-page-title: calc\(var\(--ids-font-size-base\) \+ 10px\);/);
+  assert.match(css, /--ids-line-height-page-title: calc\(var\(--ids-line-height-base\) \+ 10px\);/);
   const roots = css.match(/:where\(\s*\.idsAccordion-root,[^)]*\)/)?.[0] ?? '';
   for (const name of ['idsHeading-root', 'idsText-root', 'idsCaption-root']) assert.ok(roots.includes(`.${name}`), name);
   // Every class that the components can render has a rule.

@@ -2,15 +2,59 @@ const { test, expect } = require('@playwright/test');
 const { resolve } = require('node:path');
 const { buildSync } = require('../packages/react/node_modules/esbuild');
 const { auditAxe, axeExceptions } = require('./axe.cjs');
+const { mountPackage } = require('./fixtures/mount-package.cjs');
+
+test('SVG labels, decoration and button names survive invalid dynamic names and icon font styles', async ({page}) => {
+  const errors = await mountPackage(page, `
+    import { BellFillIcon, PlusIcon } from './dist/icons/index.js';
+    import { Icon } from './dist/icons/dynamic.js';
+    export default function () {
+      const [step, setStep] = React.useState(0);
+      const name = ['bell', 'unknown', '', 'plus', 'bell'][step];
+      return <>
+        <BellFillIcon label="알림" />
+        <PlusIcon />
+        <Icon name={name} variant="fill" label="상태" data-step={step} />
+        <ui.IconButton label="다음" onClick={() => setStep(step + 1)}>
+          <Icon name={name} variant="fill" />
+        </ui.IconButton>
+      </>;
+    }
+  `, { css:'[class^="icon-"], [class*=" icon-"] { display:none !important; }' });
+  const button = page.getByRole('button', {name:'다음'});
+  const dynamic = page.getByRole('img', {name:'상태'});
+  const decorative = button.locator('svg[aria-hidden="true"]');
+  const bell = page.getByRole('img', {name:'알림'});
+  const plus = page.locator('#root > svg[aria-hidden="true"]');
+  await expect(bell).toBeVisible();
+  await expect(plus).toBeVisible();
+  await expect(page.getByRole('img')).toHaveCount(2);
+  const shapes = icon => icon.evaluate(node => node.innerHTML);
+  const fill = await shapes(bell), outline = await shapes(plus);
+  expect(fill).toContain('fill="currentColor"');
+  expect(outline).toContain('<path');
+  // Unknown and empty names keep the SVG. Plus has no Fill and falls back to Outline.
+  for (const [step, expected] of [fill, '', '', outline, fill].entries()) {
+    if (step) await button.click();
+    await expect(dynamic).toHaveAttribute('data-step', String(step));
+    await expect(button).toHaveAccessibleName('다음');
+    await expect(decorative).toBeVisible();
+    await expect(dynamic).toBeVisible();
+    expect(await shapes(dynamic)).toBe(expected);
+    expect(await shapes(decorative)).toBe(expected);
+  }
+  expect(errors).toEqual([]);
+});
 
 // Representative components rendered only from the public package and styles.css.
 // Results here belong to the package; documentation layout results are checked in
-// site/accessibility.spec.cjs. The page paints --canvas and --text like a consumer
+// site/accessibility.spec.cjs. The page paints --ids-canvas and --ids-text like a consumer
 // app shell because styles.css does not style body.
 const fixture = `
   import {createElement as h, Fragment, useState} from 'react';
   import {createRoot} from 'react-dom/client';
   import * as C from './dist/index.js';
+  import {PlusIcon, SearchIcon} from './dist/icons/index.js';
   const options = [{value:'design', label:'디자인'}, {value:'dev', label:'개발'}];
   const rows = Array.from({length:12}, (_, index) => ({id:'P-' + (index + 1), name:'프로젝트 ' + (index + 1), team:index % 2 ? '개발' : '디자인', budget:(index + 1) * 125000}));
   const columns = [
@@ -32,13 +76,13 @@ const fixture = `
       section('동작',
         h(C.Button, null, '저장'), h(C.Button, {variant:'outline'}, '취소'), h(C.Button, {variant:'soft'}, '새 프로젝트'), h(C.Button, {variant:'ghost', color:'danger'}, '삭제'),
         h(C.Button, {disabled:true}, '비활성'), h(C.Button, {loading:true}, '저장 중'),
-        h(C.IconButton, {label:'추가'}, h(C.Icon, {name:'plus'})),
+        h(C.IconButton, {label:'추가'}, h(PlusIcon)),
         h(C.ButtonGroup, {'aria-label':'파일 작업'}, h(C.Button, {variant:'outline'}, '열기'), h(C.Button, {variant:'outline'}, '내보내기')),
         h(C.Segmented, {label:'보기 방식', defaultValue:'list', options:[{value:'list', label:'목록'}, {value:'card', label:'카드'}]})),
       section('입력',
         h(C.TextField, {label:'프로젝트 이름', helperText:'2자 이상 입력합니다.', required:true}),
         h(C.TextField, {label:'담당자 이메일', error:'이메일 형식을 확인해주세요.', defaultValue:'kim'}),
-        h(C.TextField, {label:'검색', type:'search', prefix:h(C.Icon, {name:'search'}), prefixDecorative:true, defaultValue:'디자인'}),
+        h(C.TextField, {label:'검색', type:'search', prefix:h(SearchIcon), prefixDecorative:true, defaultValue:'디자인'}),
         h(C.TextArea, {label:'설명', defaultValue:'상세 설명'}),
         h(C.Select, {label:'팀', options, defaultValue:'design'}),
         h(C.SearchSelect, {label:'담당자 검색', options:[], searchMode:'server', searchStatus:'error', onRetry:() => {}}),
@@ -85,7 +129,7 @@ const fixture = `
 
 test('representative package components have no axe violations outside reviewed exceptions', {tag:['@theme','@mobile']}, async ({page}, testInfo) => {
   await page.goto('/tests/fixtures/blank.html');
-  await page.setContent('<!doctype html><html lang="ko"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>패키지 접근성 표본</title><style>body{margin:0;padding:16px;background:var(--canvas);color:var(--text)}section{display:grid;gap:12px;margin-block:16px}</style></head><body><div id="root"></div></body></html>');
+  await page.setContent('<!doctype html><html lang="ko"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>패키지 접근성 표본</title><style>body{margin:0;padding:16px;background:var(--ids-canvas);color:var(--ids-text)}section{display:grid;gap:12px;margin-block:16px}</style></head><body><div id="root"></div></body></html>');
   await page.addStyleTag({url:'/packages/react/dist/styles.css'});
   await page.locator('html').evaluate((element, theme) => { element.dataset.theme = theme; }, testInfo.project.use.colorScheme);
   const bundle = buildSync({stdin:{contents:fixture, resolveDir:resolve(__dirname, '../packages/react')}, bundle:true, write:false});

@@ -4,6 +4,7 @@ import { KeyboardArrowDownIcon } from "../../icons";
 import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared/forwarded-props";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useFormReset } from "../../shared/use-form-reset";
+import { useTypeahead } from "../../shared/use-typeahead";
 import { useValue } from "../../shared/use-value";
 import type { Size } from "../../shared/types";
 
@@ -27,6 +28,23 @@ export interface TreeNode {
    * @defaultValue undefined
    */
   children?: readonly TreeNode[];
+}
+
+export interface TreeClassNames {
+  /** 펼침 버튼과 하위 목록을 묶는 가지입니다. */
+  branch?: string;
+  /** 가지를 펼치고 접는 항목입니다. */
+  summary?: string;
+  /** 펼침 항목의 이름입니다. */
+  label?: string;
+  /** 가지의 하위 목록입니다. */
+  children?: string;
+  /** 하위 목록이 없는 항목이나 링크입니다. */
+  item?: string;
+  /** category 모드의 분류별 묶음입니다. */
+  categoryGroup?: string;
+  /** category 모드의 분류 이름입니다. */
+  categoryLabel?: string;
 }
 
 export interface TreeProps extends FocusWithinProps {
@@ -101,6 +119,11 @@ export interface TreeProps extends FocusWithinProps {
    * @defaultValue undefined
    */
   className?: string;
+  /**
+   * 가지, 하위 목록, 항목과 분류에 클래스를 추가합니다.
+   * @defaultValue undefined
+   */
+  classNames?: TreeClassNames;
 }
 
 const treeClasses = cva("idsTree-root idsControl", {
@@ -125,7 +148,6 @@ interface VisibleItem {
   open: boolean;
 }
 
-const typeaheadTimeout = 500;
 const hasChildren = (node: TreeNode) => !!node.children?.length;
 
 /** Branches that must be open to show `value`, or null while the items do not contain it. */
@@ -170,6 +192,7 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
   showSelectedBackground = true,
   size = "md",
   className,
+  classNames,
   onFocus,
   onBlur,
   ...rest
@@ -202,7 +225,7 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
   const root = React.useRef<HTMLDivElement>(null);
   React.useImperativeHandle(ref, () => root.current!, []);
   const elements = React.useRef(new Map<string, HTMLElement>());
-  const typeahead = React.useRef({ text: "", time: 0 });
+  const typeahead = useTypeahead();
   const id = React.useId();
   useFormReset(root, () => {
     const next = reset();
@@ -322,29 +345,11 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
         break;
       }
       default: {
-        if (event.key.length !== 1 || !event.key.trim()) return;
-        // Typeahead: one character moves to the next match; a quickly typed word narrows it.
-        const now = event.timeStamp;
-        const previous = typeahead.current;
-        const text =
-          now - previous.time < typeaheadTimeout
-            ? previous.text + event.key
-            : event.key;
-        typeahead.current = { text, time: now };
-        const repeated = [...text].every((character) => character === text[0]);
-        const query = (repeated ? text[0] : text).toLocaleLowerCase();
-        const start = repeated ? index + 1 : index;
-        for (let step = 0; step < visible.length; step++) {
-          const candidate = visible[(start + step) % visible.length];
-          const name = elements.current
-            .get(candidate.node.value)
-            ?.textContent?.trim()
-            .toLocaleLowerCase();
-          if (name?.startsWith(query)) {
-            focusItem(candidate);
-            break;
-          }
-        }
+        if (!typeahead.accepts(event)) return;
+        const names = visible.map(
+          ({ node }) => elements.current.get(node.value)?.textContent ?? ""
+        );
+        focusItem(visible[typeahead.find(event, names, index)]);
       }
     }
     event.preventDefault();
@@ -367,11 +372,11 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
           return (
             <div
               key={item.value}
-              className="idsTree-categoryGroup"
+              className={`idsTree-categoryGroup${classNames?.categoryGroup ? ` ${classNames.categoryGroup}` : ""}`}
               role="group"
               aria-labelledby={labelId}
             >
-              <div id={labelId} className="idsTree-categoryLabel" aria-hidden="true">
+              <div id={labelId} className={`idsTree-categoryLabel${classNames?.categoryLabel ? ` ${classNames.categoryLabel}` : ""}`} aria-hidden="true">
                 {item.label}
               </div>
               {nodes(item.children!, level)}
@@ -381,10 +386,10 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
 
         const isOpen = opened.includes(item.value);
         return (
-          <div key={item.value} className="idsTree-branch">
+          <div key={item.value} className={`idsTree-branch${classNames?.branch ? ` ${classNames.branch}` : ""}`}>
             <div
               {...itemProps(item, level)}
-              className="idsTree-summary"
+              className={`idsTree-summary${classNames?.summary ? ` ${classNames.summary}` : ""}`}
               aria-expanded={isOpen}
               aria-owns={`${key}-group`}
               aria-labelledby={`${key}-label`}
@@ -392,14 +397,14 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
                 if (!item.disabled) setOpen(item.value, !isOpen);
               }}
             >
-              <span id={`${key}-label`} className="idsTree-label">
+              <span id={`${key}-label`} className={`idsTree-label${classNames?.label ? ` ${classNames.label}` : ""}`}>
                 {item.label}
               </span>
               <KeyboardArrowDownIcon className="idsTree-indicator" />
             </div>
             <div
               id={`${key}-group`}
-              className="idsTree-children"
+              className={`idsTree-children${classNames?.children ? ` ${classNames.children}` : ""}`}
               role="group"
               hidden={!isOpen}
             >
@@ -414,7 +419,7 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
           <a
             key={item.value}
             {...itemProps(item, level)}
-            className="idsTree-item"
+            className={`idsTree-item${classNames?.item ? ` ${classNames.item}` : ""}`}
             href={item.disabled ? undefined : item.href}
             aria-current={current === item.value ? "page" : undefined}
             onClick={(event) => {
@@ -436,7 +441,7 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
         <div
           key={item.value}
           {...itemProps(item, level)}
-          className="idsTree-item"
+          className={`idsTree-item${classNames?.item ? ` ${classNames.item}` : ""}`}
           aria-current={current === item.value ? "true" : undefined}
           onClick={() => {
             if (!item.disabled) setCurrent(item.value);

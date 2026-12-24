@@ -1,3 +1,4 @@
+import { Icon } from '../dist/icons/dynamic.js';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +13,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
 const { renderToStaticMarkup } = await import('react-dom/server');
-const { TextField, TextArea, NumberField, Select, SearchSelect, MultiSelect, Icon } = await import('../dist/index.js');
+const { TextField, TextArea, NumberField, Select, SearchSelect, MultiSelect } = await import('../dist/index.js');
 const { createElement: h, act } = React;
 after(() => dom.window.close());
 
@@ -245,7 +246,7 @@ test('fill SearchSelect keeps filtering, keyboard selection, focus, ref and form
     assert.equal(input.tagName, 'INPUT');
     assert.equal(input.closest('.idsSelect-root').classList.contains('idsSelect-fill'), true);
     await act(async () => input.focus());
-    assert.equal(input.getAttribute('aria-expanded'), 'true', 'focus opens the list');
+    assert.equal(input.getAttribute('aria-expanded'), 'false', 'focus alone leaves the list closed');
     await nativeValue(input, '마케');
     assert.deepEqual([...f.container.querySelectorAll('[role="option"] .idsSelect-optionLabel')].map(label => label.textContent), ['마케팅']);
     await key(input, 'Enter');

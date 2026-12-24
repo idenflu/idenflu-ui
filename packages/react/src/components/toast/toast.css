@@ -1,56 +1,47 @@
 .idsToast-root {
   position: fixed;
-  right: var(--space-06);
-  bottom: var(--space-06);
-  z-index: var(--z-toast);
+  right: var(--ids-space-06);
+  bottom: var(--ids-space-06);
+  z-index: var(--ids-z-toast);
   display: flex;
   align-items: center;
-  gap: var(--space-02);
-  width: min(380px, calc(100% - var(--space-12)));
-  padding-block: var(--space-02);
-  padding-inline: var(--space-03);
-  border: 1px solid var(--border);
-  border-left: 2px solid var(--toast-accent);
-  border-radius: var(--control-radius);
-  background: var(--surface-raised);
-  color: var(--text);
-  box-shadow: var(--shadow-toast);
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-body);
+  gap: var(--ids-space-02);
+  width: min(380px, calc(100% - var(--ids-space-12)));
+  padding-block: var(--ids-space-02);
+  padding-inline: var(--ids-space-03);
+  border: 1px solid var(--ids-border);
+  border-left: 2px solid var(--_ids-toast-accent);
+  border-radius: var(--ids-control-radius);
+  background: var(--ids-surface-raised);
+  color: var(--ids-text);
+  box-shadow: var(--ids-shadow-toast);
+  font-size: var(--ids-font-size-body);
+  line-height: var(--ids-line-height-body);
 
-  & > .idsToast-icon {
+  :where(&) > .idsToast-icon {
     display: inline-flex;
     flex: none;
     align-items: center;
-    color: var(--toast-accent);
-    margin-inline: var(--space-01);
+    color: var(--_ids-toast-accent);
+    margin-inline: var(--ids-space-01);
 
-    & > .idsIcon {
-      width: calc(var(--space-unit) * 4.5);
-      height: calc(var(--space-unit) * 4.5);
+    :where(&) > .idsIcon-root {
+      width: calc(var(--ids-space-unit) * 4.5);
+      height: calc(var(--ids-space-unit) * 4.5);
     }
   }
 
-  & > .idsToast-message {
+  :where(&) > .idsToast-message {
     flex: 1;
     min-width: 0;
     margin: 0;
-    overflow-wrap: anywhere;
-    word-break: keep-all;
   }
 
-  & > .idsToast-action {
+  :where(&) > .idsToast-action {
     flex: none;
-
-    & .idsButton-root {
-      min-height: 32px;
-      padding: var(--space-01) var(--space-02);
-    }
   }
 
-  & > .idsToast-dismiss {
-    --_button-text: var(--button-text, var(--text-secondary));
-
+  :where(&) > .idsToast-dismiss {
     flex: none;
   }
 
@@ -58,38 +49,38 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: start;
-    gap: var(--space-02) var(--space-03);
+    gap: var(--ids-space-02) var(--ids-space-03);
 
-    & > .idsToast-icon {
+    :where(&) > .idsToast-icon {
       grid-area: 1 / 1;
       margin-block-start: max(0px, calc((1lh - 20px) / 2));
     }
 
-    & > .idsToast-message {
+    :where(&) > .idsToast-message {
       grid-area: 1 / 2;
     }
 
-    & > .idsToast-dismiss {
+    :where(&) > .idsToast-dismiss {
       grid-area: 1 / 3;
     }
 
-    & > .idsToast-action {
+    :where(&) > .idsToast-action {
       grid-area: 2 / 2 / auto / 4;
       justify-self: start;
       max-width: 100%;
     }
 
-    &:not(:has(> .idsToast-icon)) {
-      & > .idsToast-message {
+    &:where(:not(:has(> .idsToast-icon))) {
+      :where(&) > .idsToast-message {
         grid-column: 1 / 3;
       }
 
-      & > .idsToast-action {
+      :where(&) > .idsToast-action {
         grid-column-start: 1;
       }
     }
 
-    &:not(:has(> .idsToast-dismiss)) > .idsToast-message {
+    :where(&:not(:has(> .idsToast-dismiss))) > .idsToast-message {
       grid-column-end: 4;
     }
   }
@@ -101,16 +92,16 @@
  */
 .idsToastRegion-root {
   position: fixed;
-  right: var(--space-06);
-  bottom: var(--space-06);
-  z-index: var(--z-toast);
+  right: var(--ids-space-06);
+  bottom: var(--ids-space-06);
+  z-index: var(--ids-z-toast);
   display: flex;
   flex-direction: column;
-  gap: var(--space-02);
-  width: min(380px, calc(100% - var(--space-12)));
+  gap: var(--ids-space-02);
+  width: min(380px, calc(100% - var(--ids-space-12)));
   pointer-events: none;
 
-  & > .idsToast-root {
+  :where(&) > .idsToast-root {
     position: static;
     width: auto;
     pointer-events: auto;
@@ -138,66 +129,47 @@
 }
 
 /* Severity */
-/* --toast-on-<severity> overrides the fill text when an app customizes the status color. */
+/* --ids-toast-on-<severity> overrides the fill text when an app customizes the status color. */
 
 .idsToast-info {
-  --toast-accent: var(--info);
-  --toast-fill-text: var(--toast-on-info, var(--text-on-color));
+  --_ids-toast-accent: var(--ids-info);
+  --_ids-toast-fill-text: var(--ids-toast-on-info, var(--ids-text-on-color));
 }
 
 .idsToast-success {
-  --toast-accent: var(--success);
-  --toast-fill-text: var(--toast-on-success, var(--text-on-color));
+  --_ids-toast-accent: var(--ids-success);
+  --_ids-toast-fill-text: var(--ids-toast-on-success, var(--ids-text-on-color));
 }
 
 .idsToast-warning {
-  --toast-accent: var(--warning);
-  --toast-fill-text: var(--toast-on-warning, var(--text-on-color));
+  --_ids-toast-accent: var(--ids-warning);
+  --_ids-toast-fill-text: var(--ids-toast-on-warning, var(--ids-text-on-color));
 }
 
 .idsToast-danger {
-  --toast-accent: var(--danger);
-  --toast-fill-text: var(--toast-on-danger, var(--text-on-color));
+  --_ids-toast-accent: var(--ids-danger);
+  --_ids-toast-fill-text: var(--ids-toast-on-danger, var(--ids-text-on-color));
 }
 
 /* Variant */
 
 .idsToast-fill {
-  border-color: var(--toast-accent);
-  background: var(--toast-accent);
-  color: var(--toast-fill-text);
+  --_ids-action-ink: var(--_ids-toast-fill-text);
+  border-color: var(--_ids-toast-accent);
+  background: var(--_ids-toast-accent);
+  color: var(--_ids-toast-fill-text);
 
-  & > .idsToast-icon {
+  :where(&) > .idsToast-icon {
     color: inherit;
   }
 
-  & > .idsToast-dismiss,
-  & > .idsToast-action .idsButton-ghost {
-    /* Filled toasts mark hover with an outline or underline, not a button tint. */
-    --_button-text: var(--button-text, var(--toast-fill-text));
-    --_button-text-pressed: var(--button-text-pressed, var(--_button-text));
-    --_button-tint-hover: var(--button-tint-hover, transparent);
-    --_button-tint-pressed: var(--button-tint-pressed, transparent);
-
-    &:focus-visible {
-      outline: 2px solid var(--toast-focus, currentColor);
-      outline-offset: -2px;
-      box-shadow: none;
-    }
-  }
-
-  & > .idsToast-dismiss {
-    &:hover {
+  :where(&) > .idsToast-dismiss {
+    &:where(:hover) {
       box-shadow: inset 0 0 0 1px currentColor;
     }
 
-    &:active {
+    &:where(:active) {
       box-shadow: inset 0 0 0 2px currentColor;
     }
-  }
-
-  & > .idsToast-action .idsButton-ghost:hover:not(:disabled) {
-    text-decoration: underline;
-    text-underline-offset: 3px;
   }
 }

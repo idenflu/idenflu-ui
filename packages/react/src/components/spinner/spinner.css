@@ -1,41 +1,41 @@
 .idsSpinner-root {
-  --_spinner-duration: var(--spinner-duration, 1000ms);
-  --_spinner-track: var(--spinner-track, var(--border-subtle));
+  --_ids-spinner-duration: var(--ids-spinner-duration, 1000ms);
+  --_ids-spinner-track: var(--ids-spinner-track, var(--ids-border-subtle));
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  width: var(--_spinner-size);
-  height: var(--_spinner-size);
+  width: var(--_ids-spinner-size);
+  height: var(--_ids-spinner-size);
 
   /* Only hide during the wait. Disabling animations still leaves a visible status. */
-  &[data-delayed] {
-    animation: spinner-reveal 0s backwards;
+  &:where([data-delayed="true"]) {
+    animation: ids-motion-spinner-reveal 0s backwards;
   }
 }
 
 .idsSpinner-primary {
-  --_spinner-color: var(--spinner-color, var(--border-accent));
+  --_ids-spinner-color: var(--ids-spinner-color, var(--ids-border-accent));
 }
 
 .idsSpinner-neutral {
-  --_spinner-color: var(--spinner-color, var(--border-dark));
+  --_ids-spinner-color: var(--ids-spinner-color, var(--ids-border-dark));
 }
 
 .idsSpinner-inverse {
-  --_spinner-color: var(--spinner-color, var(--text-on-color, var(--border-subtle)));
-  --_spinner-track: var(--spinner-track, color-mix(in srgb, var(--_spinner-color) 30%, transparent));
+  --_ids-spinner-color: var(--ids-spinner-color, var(--_ids-inverse-ink, var(--ids-text-on-color, var(--ids-border-subtle))));
+  --_ids-spinner-track: var(--ids-spinner-track, color-mix(in srgb, var(--_ids-spinner-color) 30%, transparent));
 }
 
 .idsSpinner-inherit {
-  --_spinner-color: var(--spinner-color, currentColor);
-  --_spinner-track: var(--spinner-track, color-mix(in srgb, var(--_spinner-color) 25%, transparent));
+  --_ids-spinner-color: var(--ids-spinner-color, currentColor);
+  --_ids-spinner-track: var(--ids-spinner-track, color-mix(in srgb, var(--_ids-spinner-color) 25%, transparent));
 }
 
 @media (forced-colors: active) {
   .idsSpinner-root {
-    --_spinner-color: CanvasText;
-    --_spinner-track: GrayText;
+    --_ids-spinner-color: CanvasText;
+    --_ids-spinner-track: GrayText;
     forced-color-adjust: none;
   }
 }
@@ -47,198 +47,198 @@
   transform: rotate(-90deg);
 
   @media (prefers-reduced-motion: no-preference) {
-    animation: spinner-turn var(--_spinner-duration) linear infinite;
+    animation: ids-motion-spinner-turn var(--_ids-spinner-duration) linear infinite;
   }
 }
 
 .idsSpinner-track {
-  stroke: var(--_spinner-track);
+  stroke: var(--_ids-spinner-track);
 }
 
 .idsSpinner-arc {
-  stroke: var(--_spinner-color);
-  stroke-dasharray: var(--_spinner-arc, 32 68);
+  stroke: var(--_ids-spinner-color);
+  stroke-dasharray: var(--_ids-spinner-arc, 32 68);
 }
 
 .idsSpinner-ring {
-  --_spinner-arc: 32 68;
-  --_spinner-arc-short: 18 82;
-  --_spinner-arc-long: 68 32;
-  --_spinner-arc-shift: 25;
+  --_ids-spinner-arc: 32 68;
+  --_ids-spinner-arc-short: 18 82;
+  --_ids-spinner-arc-long: 68 32;
+  --_ids-spinner-arc-shift: 25;
 
   @media (prefers-reduced-motion: no-preference) {
-    & .idsSpinner-arc {
-      animation: spinner-sweep var(--_spinner-duration) ease-in-out infinite;
+    :where(&) .idsSpinner-arc {
+      animation: ids-motion-spinner-sweep var(--_ids-spinner-duration) ease-in-out infinite;
     }
   }
 }
 
 .idsSpinner-dual {
-  --_spinner-trail: -54;
-  --_spinner-trail-far: -62;
+  --_ids-spinner-trail: -54;
+  --_ids-spinner-trail-far: -62;
 
-  & .idsSpinner-arc + .idsSpinner-arc {
+  :where(& .idsSpinner-arc) + .idsSpinner-arc {
     stroke-dasharray: 15 85;
-    stroke-dashoffset: var(--_spinner-trail);
+    stroke-dashoffset: var(--_ids-spinner-trail);
 
     @media (prefers-reduced-motion: no-preference) {
-      animation: spinner-trail var(--_spinner-duration) ease-in-out infinite;
+      animation: ids-motion-spinner-trail var(--_ids-spinner-duration) ease-in-out infinite;
     }
   }
 }
 
 .idsSpinner-dots,
 .idsSpinner-bars {
-  --_spinner-count: 3;
+  --_ids-spinner-count: 3;
 
   /* The default marks fit in the size plus 8px; more or larger marks widen the row. */
   width: max(
-    var(--_spinner-size) + 8px,
-    var(--_spinner-count) * var(--_spinner-mark) + (var(--_spinner-count) - 1) * var(--_spinner-gap)
+    var(--_ids-spinner-size) + 8px,
+    var(--_ids-spinner-count) * var(--_ids-spinner-mark) + (var(--_ids-spinner-count) - 1) * var(--_ids-spinner-gap)
   );
-  gap: var(--_spinner-gap);
+  gap: var(--_ids-spinner-gap);
 }
 
 .idsSpinner-mark {
-  background: var(--_spinner-color);
+  background: var(--_ids-spinner-color);
 
   @media (prefers-reduced-motion: no-preference) {
-    animation-duration: var(--_spinner-duration);
+    animation-duration: var(--_ids-spinner-duration);
     animation-timing-function: ease-in-out;
     animation-iteration-count: infinite;
-    animation-delay: calc(var(--_spinner-duration) * -0.5);
+    animation-delay: calc(var(--_ids-spinner-duration) * -0.5);
 
-    &:nth-child(2) {
-      animation-delay: calc(var(--_spinner-duration) * -0.35);
+    &:where(:nth-child(2)) {
+      animation-delay: calc(var(--_ids-spinner-duration) * -0.35);
     }
 
-    &:nth-child(3) {
-      animation-delay: calc(var(--_spinner-duration) * -0.2);
+    &:where(:nth-child(3)) {
+      animation-delay: calc(var(--_ids-spinner-duration) * -0.2);
     }
 
-    &:nth-child(4) {
-      animation-delay: calc(var(--_spinner-duration) * -0.05);
+    &:where(:nth-child(4)) {
+      animation-delay: calc(var(--_ids-spinner-duration) * -0.05);
     }
 
     /* Later marks start one cycle earlier, so none of them waits before moving. */
-    &:nth-child(5) {
-      animation-delay: calc(var(--_spinner-duration) * -0.9);
+    &:where(:nth-child(5)) {
+      animation-delay: calc(var(--_ids-spinner-duration) * -0.9);
     }
 
-    &:nth-child(6) {
-      animation-delay: calc(var(--_spinner-duration) * -0.75);
+    &:where(:nth-child(6)) {
+      animation-delay: calc(var(--_ids-spinner-duration) * -0.75);
     }
 
-    &:nth-child(7) {
-      animation-delay: calc(var(--_spinner-duration) * -0.6);
+    &:where(:nth-child(7)) {
+      animation-delay: calc(var(--_ids-spinner-duration) * -0.6);
     }
 
-    &:nth-child(8) {
-      animation-delay: calc(var(--_spinner-duration) * -0.45);
+    &:where(:nth-child(8)) {
+      animation-delay: calc(var(--_ids-spinner-duration) * -0.45);
     }
   }
 }
 
 .idsSpinner-dots {
-  --_spinner-mark: var(--_spinner-dot);
+  --_ids-spinner-mark: var(--_ids-spinner-dot);
 
-  & > .idsSpinner-mark {
+  :where(&) > .idsSpinner-mark {
     border-radius: 50%;
-    width: var(--_spinner-dot);
-    height: var(--_spinner-dot);
+    width: var(--_ids-spinner-dot);
+    height: var(--_ids-spinner-dot);
 
     @media (prefers-reduced-motion: no-preference) {
-      animation-name: spinner-dot;
+      animation-name: ids-motion-spinner-dot;
     }
   }
 }
 
-.idsSpinner-bounce {
-  & > .idsSpinner-mark {
+.idsSpinner-motion-bounce {
+  :where(&) > .idsSpinner-mark {
     @media (prefers-reduced-motion: no-preference) {
-      animation-name: spinner-bounce;
+      animation-name: ids-motion-spinner-bounce;
     }
   }
 }
 
 .idsSpinner-bars {
-  --_spinner-mark: var(--_spinner-bar);
-  --_spinner-radius: var(--_spinner-bar);
+  --_ids-spinner-mark: var(--_ids-spinner-bar);
+  --_ids-spinner-radius: var(--_ids-spinner-bar);
 
-  & > .idsSpinner-mark {
-    border-radius: var(--_spinner-radius);
-    width: var(--_spinner-bar);
-    height: var(--_spinner-height);
+  :where(&) > .idsSpinner-mark {
+    border-radius: var(--_ids-spinner-radius);
+    width: var(--_ids-spinner-bar);
+    height: var(--_ids-spinner-height);
 
     @media (prefers-reduced-motion: no-preference) {
-      animation-name: spinner-bar;
+      animation-name: ids-motion-spinner-bar;
     }
   }
 }
 
 .idsSpinner-sm {
-  --_spinner-size: 16px;
-  --_spinner-gap: 3px;
-  --_spinner-dot: 4px;
-  --_spinner-bar: 2px;
-  --_spinner-height: 12px;
+  --_ids-spinner-size: 16px;
+  --_ids-spinner-gap: 3px;
+  --_ids-spinner-dot: 4px;
+  --_ids-spinner-bar: 2px;
+  --_ids-spinner-height: 12px;
 }
 
 .idsSpinner-md {
-  --_spinner-size: 24px;
-  --_spinner-gap: 4px;
-  --_spinner-dot: 5px;
-  --_spinner-bar: 3px;
-  --_spinner-height: 16px;
+  --_ids-spinner-size: 24px;
+  --_ids-spinner-gap: 4px;
+  --_ids-spinner-dot: 5px;
+  --_ids-spinner-bar: 3px;
+  --_ids-spinner-height: 16px;
 }
 
 .idsSpinner-lg {
-  --_spinner-size: 32px;
-  --_spinner-gap: 6px;
-  --_spinner-dot: 6px;
-  --_spinner-bar: 4px;
-  --_spinner-height: 22px;
+  --_ids-spinner-size: 32px;
+  --_ids-spinner-gap: 6px;
+  --_ids-spinner-dot: 6px;
+  --_ids-spinner-bar: 4px;
+  --_ids-spinner-height: 22px;
 }
 
 .idsSpinner-xl {
-  --_spinner-size: 48px;
-  --_spinner-gap: 8px;
-  --_spinner-dot: 9px;
-  --_spinner-bar: 6px;
-  --_spinner-height: 32px;
+  --_ids-spinner-size: 48px;
+  --_ids-spinner-gap: 8px;
+  --_ids-spinner-dot: 9px;
+  --_ids-spinner-bar: 6px;
+  --_ids-spinner-height: 32px;
 }
 
-@keyframes spinner-reveal {
+@keyframes ids-motion-spinner-reveal {
   from { visibility: hidden; }
   to { visibility: visible; }
 }
 
-@keyframes spinner-turn {
+@keyframes ids-motion-spinner-turn {
   from { transform: rotate(-90deg); }
   to { transform: rotate(270deg); }
 }
 
-@keyframes spinner-sweep {
-  0%, 100% { stroke-dasharray: var(--_spinner-arc-short); stroke-dashoffset: 0; }
-  50% { stroke-dasharray: var(--_spinner-arc-long); stroke-dashoffset: var(--_spinner-arc-shift); }
+@keyframes ids-motion-spinner-sweep {
+  0%, 100% { stroke-dasharray: var(--_ids-spinner-arc-short); stroke-dashoffset: 0; }
+  50% { stroke-dasharray: var(--_ids-spinner-arc-long); stroke-dashoffset: var(--_ids-spinner-arc-shift); }
 }
 
-@keyframes spinner-trail {
-  50% { stroke-dasharray: 24 76; stroke-dashoffset: var(--_spinner-trail-far); }
+@keyframes ids-motion-spinner-trail {
+  50% { stroke-dasharray: 24 76; stroke-dashoffset: var(--_ids-spinner-trail-far); }
 }
 
-@keyframes spinner-dot {
+@keyframes ids-motion-spinner-dot {
   0%, 100% { transform: scale(0.65); opacity: 0.35; }
   50% { transform: scale(1); opacity: 1; }
 }
 
 /* Percentages of the dot. The largest dot, a third of the height, stays inside it. */
-@keyframes spinner-bounce {
+@keyframes ids-motion-spinner-bounce {
   0%, 100% { transform: translateY(60%); }
   50% { transform: translateY(-60%); }
 }
 
-@keyframes spinner-bar {
+@keyframes ids-motion-spinner-bar {
   0%, 100% { transform: scaleY(0.35); opacity: 0.45; }
   50% { transform: scaleY(1); opacity: 1; }
 }

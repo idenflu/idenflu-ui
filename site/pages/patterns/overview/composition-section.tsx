@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Button, Card, Grid, Icon } from "@idenflu/idf-ui-react";
+import { Button, Card, Grid } from "@idenflu/idf-ui-react";
+import { CheckIcon, MaximizeIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { CompositionDiagram } from "./composition-diagram";
 import { CompositionViewer, type CompositionView } from "./composition-viewer";
@@ -14,14 +15,14 @@ function CompositionCard({ item, onOpen }: { item: Composition; onOpen: Open }) 
       <div className="composition-card-body">
         {/* The heading group is what the search index reads; button names stay out of it. */}
         <div>
-          <h3 id={item.id} data-document-section className="idsCard-title">{item.title}</h3>
+          <h3 id={item.id} data-document-section className="composition-card-title">{item.title}</h3>
           <p className="composition-card-layout">{item.layout}</p>
         </div>
-        <p className="composition-card-action"><Icon name="check" /><span>{item.action}</span></p>
+        <p className="composition-card-action"><CheckIcon /><span>{item.action}</span></p>
         <div className="composition-card-tools">
           <Button size="sm" aria-haspopup="dialog" aria-label={`${item.title} 전체 화면으로 열기`} data-view="screen"
             onClick={() => onOpen(item.id, "screen")}>
-            <Icon name="maximize" />전체 화면으로 열기
+            <MaximizeIcon />전체 화면으로 열기
           </Button>
           <Button size="sm" variant="outline" color="secondary" aria-haspopup="dialog" aria-label={`${item.title} 코드 보기`} data-view="code"
             onClick={() => onOpen(item.id, "code")}>
@@ -59,10 +60,10 @@ export function CompositionSection() {
       <Section
         id="patterns-overview-compositions"
         title="배치 비교"
-        description="검색 조건, 목록, 상세와 입력 영역을 어디에 둘지 구성도로 비교하세요. 전체 화면으로 열면 표시된 동작을 직접 확인하고, 사용한 컴포넌트와 React 코드를 가져갈 수 있습니다."
+        description="구성도로 영역의 위치를 비교하고, 전체 화면에서 동작과 React 코드를 확인하세요."
       >
         {/* Written out so that the search index reads each title and address from the source. */}
-        <Grid container columns={{ xs: 1, sm: 2, xl: 3 }} gap="space-05" ref={gallery}>
+        <Grid container columns={{ xs: 1, sm: 2, lg: 3 }} gap="space-05" ref={gallery}>
           <CompositionCard item={compositions.query} onOpen={open} />
           <CompositionCard item={compositions.masterDetail} onOpen={open} />
           <CompositionCard item={compositions.topBottom} onOpen={open} />

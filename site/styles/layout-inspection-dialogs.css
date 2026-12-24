@@ -1,47 +1,47 @@
 /* Width comes from Dialog size="md" (640px, narrowed by the Dialog max-width); only the height limit is sample-specific. */
-.inspection-editor.idsDialog-root { max-height:calc(100dvh - var(--space-08)); }
-.inspection-editor > header,.inspection-detail > header { display:flex; align-items:flex-start; justify-content:space-between; gap:var(--space-04); }
+.inspection-editor { max-height:calc(100dvh - var(--ids-space-08)); }
+.inspection-editor > header,.inspection-detail > header { display:flex; align-items:flex-start; justify-content:space-between; gap:var(--ids-space-04); }
 .inspection-editor > header > div,.inspection-detail > header > div { min-width:0; }
-.inspection-editor .idsDialog-title,.inspection-detail .idsDrawer-title { font-size:var(--font-size-title); line-height:var(--line-height-title); font-weight:var(--font-weight-semibold); overflow-wrap:anywhere; }
-.inspection-editor > header p { margin-top:var(--space-01); color:var(--text-secondary); font-size:var(--font-size-caption); line-height:var(--line-height-caption); }
+.inspection-editor .inspection-title,.inspection-detail .inspection-title { font-size:var(--ids-font-size-title); line-height:var(--ids-line-height-title); font-weight:var(--ids-font-weight-semibold); overflow-wrap:anywhere; }
+.inspection-editor > header p { margin-top:var(--ids-space-01); color:var(--ids-text-secondary); font-size:var(--ids-font-size-caption); line-height:var(--ids-line-height-caption); }
 .inspection-editor > header > .button,.inspection-detail > header > .button { flex:none; }
-.inspection-editor-form { display:grid; gap:var(--space-05); }
-.inspection-editor-error { display:flex; align-items:flex-start; gap:var(--space-02); padding:var(--space-03); border-inline-start:2px solid var(--danger); background:var(--danger-lightest); color:var(--text-danger); font-size:var(--font-size-body); line-height:var(--line-height-body); }
-.inspection-editor-error > .idsIcon-root { flex:none; margin-top:2px; }
-.inspection-editor-help { display:flex; align-items:flex-start; gap:var(--space-02); color:var(--text-secondary); font-size:var(--font-size-caption); line-height:var(--line-height-caption); }
-.inspection-editor-help > .idsIcon-root { flex:none; }
-.inspection-editor .idsDialog-actions { justify-content:flex-end; }
-.inspection-detail-eyebrow { color:var(--text-secondary); font-size:var(--font-size-caption); letter-spacing:.7px; }
-.inspection-detail .idsDrawer-title { margin-top:var(--space-01); }
-.inspection-detail-content { display:grid; gap:var(--space-06); }
-.inspection-detail-status { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-03); }
-.inspection-detail-status > span:last-child { color:var(--text-secondary); font-size:var(--font-size-caption); }
-.inspection-detail-content > section { padding-top:var(--space-05); border-top:1px solid var(--border-subtle); }
-.inspection-detail-content h3 { margin:0 0 var(--space-04); font-size:var(--font-size-body); font-weight:var(--font-weight-semibold); }
-.inspection-detail-time { display:flex; align-items:flex-start; gap:var(--space-04); padding:var(--space-05); border:1px solid var(--border); background:var(--surface); }
-.inspection-detail-time > .idsIcon-root { flex:none; width:24px; height:24px; color:var(--primary); }
+.inspection-editor-form { display:grid; gap:var(--ids-space-05); }
+.inspection-editor-error { display:flex; align-items:flex-start; gap:var(--ids-space-02); padding:var(--ids-space-03); border-inline-start:2px solid var(--ids-danger); background:var(--ids-danger-lightest); color:var(--ids-text-danger); font-size:var(--ids-font-size-body); line-height:var(--ids-line-height-body); }
+.inspection-editor-error > svg { flex:none; margin-top:2px; }
+.inspection-editor-help { display:flex; align-items:flex-start; gap:var(--ids-space-02); color:var(--ids-text-secondary); font-size:var(--ids-font-size-caption); line-height:var(--ids-line-height-caption); }
+.inspection-editor-help > svg { flex:none; }
+.inspection-editor .inspection-actions { justify-content:flex-end; }
+.inspection-detail-eyebrow { color:var(--ids-text-secondary); font-size:var(--ids-font-size-caption); letter-spacing:.7px; }
+.inspection-detail .inspection-title { margin-top:var(--ids-space-01); }
+.inspection-detail-content { display:grid; gap:var(--ids-space-06); }
+.inspection-detail-status { display:flex; align-items:center; flex-wrap:wrap; gap:var(--ids-space-03); }
+.inspection-detail-status > span:last-child { color:var(--ids-text-secondary); font-size:var(--ids-font-size-caption); }
+.inspection-detail-content > section { padding-top:var(--ids-space-05); border-top:1px solid var(--ids-border-subtle); }
+.inspection-detail-content h3 { margin:0 0 var(--ids-space-04); font-size:var(--ids-font-size-body); font-weight:var(--ids-font-weight-semibold); }
+.inspection-detail-time { display:flex; align-items:flex-start; gap:var(--ids-space-04); padding:var(--ids-space-05); border:1px solid var(--ids-border); background:var(--ids-surface); }
+.inspection-detail-time > svg { flex:none; width:24px; height:24px; color:var(--ids-primary); }
 .inspection-detail-time > div { min-width:0; }
-.inspection-detail-time strong { font-size:var(--font-size-body); font-weight:var(--font-weight-medium); }
-.inspection-detail-time p { margin-top:var(--space-02); font-size:var(--font-size-title); line-height:var(--line-height-title); }
-.inspection-detail-time p > span { color:var(--text-secondary); font-size:var(--font-size-caption); white-space:nowrap; }
-.inspection-detail-section-title { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-03); margin-bottom:var(--space-04); }
+.inspection-detail-time strong { font-size:var(--ids-font-size-body); font-weight:var(--ids-font-weight-medium); }
+.inspection-detail-time p { margin-top:var(--ids-space-02); font-size:var(--ids-font-size-title); line-height:var(--ids-line-height-title); }
+.inspection-detail-time p > span { color:var(--ids-text-secondary); font-size:var(--ids-font-size-caption); white-space:nowrap; }
+.inspection-detail-section-title { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--ids-space-03); margin-bottom:var(--ids-space-04); }
 .inspection-detail-section-title h3 { margin:0; }
-.inspection-detail-equipment { padding:var(--space-05); border:1px solid var(--border); }
-.inspection-detail-equipment > span { color:var(--text-secondary); font-size:var(--font-size-caption); }
-.inspection-detail-equipment h4 { margin:var(--space-01) 0 var(--space-02); font-size:var(--font-size-title); line-height:var(--line-height-title); font-weight:var(--font-weight-semibold); overflow-wrap:anywhere; }
-.inspection-detail-equipment > p { display:flex; align-items:flex-start; gap:var(--space-01); color:var(--text-secondary); font-size:var(--font-size-caption); overflow-wrap:anywhere; }
-.inspection-detail-equipment > p > .idsIcon-root { flex:none; }
-.inspection-detail-equipment dl { display:grid; grid-template-columns:1fr 1fr; gap:var(--space-04); padding-top:var(--space-04); margin:var(--space-04) 0 0; border-top:1px solid var(--border-subtle); }
-.inspection-detail-equipment dt { color:var(--text-secondary); font-size:var(--font-size-caption); }
-.inspection-detail-equipment dd { display:flex; align-items:center; gap:var(--space-02); margin:var(--space-02) 0 0; font-size:var(--font-size-body); }
+.inspection-detail-equipment { padding:var(--ids-space-05); border:1px solid var(--ids-border); }
+.inspection-detail-equipment > span { color:var(--ids-text-secondary); font-size:var(--ids-font-size-caption); }
+.inspection-detail-equipment h4 { margin:var(--ids-space-01) 0 var(--ids-space-02); font-size:var(--ids-font-size-title); line-height:var(--ids-line-height-title); font-weight:var(--ids-font-weight-semibold); overflow-wrap:anywhere; }
+.inspection-detail-equipment > p { display:flex; align-items:flex-start; gap:var(--ids-space-01); color:var(--ids-text-secondary); font-size:var(--ids-font-size-caption); overflow-wrap:anywhere; }
+.inspection-detail-equipment > p > svg { flex:none; }
+.inspection-detail-equipment dl { display:grid; grid-template-columns:1fr 1fr; gap:var(--ids-space-04); padding-top:var(--ids-space-04); margin:var(--ids-space-04) 0 0; border-top:1px solid var(--ids-border-subtle); }
+.inspection-detail-equipment dt { color:var(--ids-text-secondary); font-size:var(--ids-font-size-caption); }
+.inspection-detail-equipment dd { display:flex; align-items:center; gap:var(--ids-space-02); margin:var(--ids-space-02) 0 0; font-size:var(--ids-font-size-body); }
 .inspection-detail-equipment dd .avatar { flex:none; }
-.inspection-detail-notes { white-space:pre-wrap; overflow-wrap:anywhere; font-size:var(--font-size-body); line-height:var(--line-height-body); }
-.inspection-detail-empty { color:var(--text-secondary); font-size:var(--font-size-body); line-height:var(--line-height-body); }
-.inspection-detail .idsDrawer-actions { justify-content:flex-end; }
+.inspection-detail-notes { white-space:pre-wrap; overflow-wrap:anywhere; font-size:var(--ids-font-size-body); line-height:var(--ids-line-height-body); }
+.inspection-detail-empty { color:var(--ids-text-secondary); font-size:var(--ids-font-size-body); line-height:var(--ids-line-height-body); }
+.inspection-detail .inspection-actions { justify-content:flex-end; }
 @media (max-width:600px) {
-  .inspection-editor.idsDialog-root { max-height:calc(100dvh - var(--space-04)); }
-  .inspection-editor > header,.inspection-editor .idsDialog-content,.inspection-editor .idsDialog-actions,.inspection-detail .idsDrawer-content { padding:var(--space-04); }
-  .inspection-detail-time,.inspection-detail-equipment { padding:var(--space-04); }
-  .inspection-detail-time { gap:var(--space-03); }
+  .inspection-editor { max-height:calc(100dvh - var(--ids-space-04)); }
+  .inspection-editor > header,.inspection-editor .inspection-content,.inspection-editor .inspection-actions,.inspection-detail .inspection-content { padding:var(--ids-space-04); }
+  .inspection-detail-time,.inspection-detail-equipment { padding:var(--ids-space-04); }
+  .inspection-detail-time { gap:var(--ids-space-03); }
   .inspection-detail-equipment dl { grid-template-columns:minmax(0,1fr); }
 }

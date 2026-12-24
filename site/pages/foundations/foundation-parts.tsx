@@ -1,5 +1,6 @@
 import * as React from "react";
 import tokenFile from "@idenflu/idf-ui-react/tokens.json";
+import { tokenKey, tokenSectionId } from "../../design-tokens/model";
 import { packageVersionLabel } from "../../published-version";
 
 export type Theme = "light" | "dark";
@@ -22,13 +23,13 @@ for (const group of Object.values(tokenFile as unknown as Record<string, unknown
 /** Token names of tokens.json that match the pattern, in file order. */
 export const tokenNames = (pattern: RegExp) => [...tokenEntries.keys()].filter((name) => pattern.test(name));
 
-/** The numeric default of a token, such as 24 for --space-06. */
+/** The numeric default of a token, such as 24 for --ids-space-06. */
 export function tokenNumber(name: string, theme: Theme = "light"): number | undefined {
   const value = tokenEntries.get(name)?.[theme].value;
   return typeof value === "number" ? value : undefined;
 }
 
-/** The CSS text a token declares, such as "calc(var(--space-unit) * 6)". */
+/** The CSS text a token declares, such as "calc(var(--ids-space-unit) * 6)". */
 export const tokenCss = (name: string, theme: Theme = "light") => tokenEntries.get(name)?.[theme].css;
 
 /** A package default for tables: px for lengths, ms for durations, CSS text for shadows. */
@@ -60,7 +61,7 @@ export function contrastText(foreground: string, background: string) {
 
 /** The token's entry on the Design Tokens page. Only tokens published in tokens.json have one. */
 export const tokenHref = (name: string) =>
-  tokenEntries.has(name) ? `#/foundations/tokens?section=token-web-react-${name.slice(2)}` : undefined;
+  tokenEntries.has(name) ? `#/foundations/tokens?section=${tokenSectionId("web-react", tokenKey(name))}` : undefined;
 
 export function TokenName({ name }: { name: string }) {
   const href = tokenHref(name);

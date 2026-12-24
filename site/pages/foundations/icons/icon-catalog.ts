@@ -1,4 +1,4 @@
-import type { FillIconName, IconName } from "@idenflu/idf-ui-react";
+import { fillIconNames, type FillIconName, type IconName } from "@idenflu/idf-ui-react/icons/names";
 
 /**
  * Catalog metadata for the Foundations icon list.
@@ -312,11 +312,9 @@ export const fillIconGroups: readonly FillIconGroup[] = [
   { id: "work-states", label: "작업 상태", usage: "보류, 비활성, 차단을 문구와 함께 강조", names: ["pause-circle", "minus-circle", "ban"] },
 ];
 
-export const fillIconNames: readonly FillIconName[] = fillIconGroups.flatMap((group) => group.names);
-
 /** Whether the name has a Fill drawing, so `<Icon variant="fill">` can be used with it. */
 export function supportsFill(name: string): name is FillIconName {
-  return (fillIconNames as readonly string[]).includes(name);
+  return fillIconNames.some(item => item === name);
 }
 
 /** Every category an icon belongs to, in the filter order. */
@@ -334,6 +332,27 @@ const compact = (value: string) => value.toLowerCase().replace(/\s+/g, "");
 export interface IconCatalogItem {
   name: string;
   component: string;
+  fillComponent?: string;
+}
+
+export function catalogItem(name: IconName) {
+  const base = name.split("-").map(part => part[0].toUpperCase() + part.slice(1)).join("");
+  return { name, component: base + "Icon", fillComponent: supportsFill(name) ? base + "FillIcon" : undefined };
+}
+
+export function iconExample(item: ReturnType<typeof catalogItem>, size: number, form: "outline" | "fill") {
+  const { name, component, fillComponent } = item;
+  const selected = form === "fill" && fillComponent ? fillComponent : component;
+  const label = iconDescriptions[name]?.label;
+  return [
+    `import { ${selected} } from '@idenflu/idf-ui-react/icons';`,
+    "import '@idenflu/idf-ui-react/styles.css';",
+    "",
+    "export function IconExample() {",
+    ...(label ? [`  // 의미를 전달할 때는 label="${label}"을 추가합니다.`] : []),
+    `  return <${selected} size={${size}} />;`,
+    "}",
+  ].join("\n");
 }
 
 /** Matches English names, component names, categories and Korean words, ignoring spaces in Korean phrases. */
@@ -344,6 +363,7 @@ export function matchesIconQuery(item: IconCatalogItem, query: string) {
   const fields = [
     item.name,
     item.component,
+    ...(item.fillComponent ? [item.fillComponent] : []),
     ...iconCategoriesOf(item.name),
     ...(description ? [description.label, ...description.keywords] : []),
   ];

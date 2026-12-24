@@ -26,7 +26,7 @@ async function mount(page,theme){
   await page.setContent(`<!doctype html><html lang="ko" data-theme="${theme}"><head>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="stylesheet" href="/packages/react/dist/styles.css">
-    <style>body{margin:0;background:var(--canvas)}main{width:min(470px, 92vw)}main>div{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}</style>
+    <style>body{margin:0;background:var(--ids-canvas)}main{width:min(470px, 92vw)}main>div{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}</style>
     </head><body><main></main></body></html>`);
   await page.addScriptTag({content:fixture});
   const views=page.locator('.idsTable-scroll');
@@ -36,7 +36,7 @@ async function mount(page,theme){
 const edges = async view => view.evaluate(el=>['start','end'].map(side=>el.hasAttribute('data-scroll-'+side)));
 const shift = (view, offset)=>view.evaluate((el,x)=>el.scrollLeft=x,offset);
 // With showSideBorders, Table draws 1px side lines over the viewport edge and the shades start inside them (#117, #201).
-const frameWidth = view=>view.evaluate(el=>parseFloat(getComputedStyle(el).getPropertyValue('--_table-frame-width'))||0);
+const frameWidth = view=>view.evaluate(el=>parseFloat(getComputedStyle(el).getPropertyValue('--_ids-table-frame-width'))||0);
 const shade = (view,pseudo)=>view.evaluate((el,pseudo)=>{
   const style=getComputedStyle(el,pseudo);
   return {left:parseFloat(style.insetInlineStart),paint:style.backgroundImage,content:style.content,
@@ -133,9 +133,9 @@ test('shades darken the edge per theme, including a dark area on a light page', 
     return ['light','dark'].map(theme=>{
       const area=document.createElement('div');
       area.dataset.theme=theme;
-      area.innerHTML='<div class="idsTable-scroll"><i style="color:var(--text);background:var(--canvas)"></i><i style="color:var(--text);background:var(--surface-selected)"></i></div>';
+      area.innerHTML='<div class="idsTable-scroll"><i style="color:var(--ids-text);background:var(--ids-canvas)"></i><i style="color:var(--ids-text);background:var(--ids-surface-selected)"></i></div>';
       document.body.append(area);
-      const fade=getComputedStyle(area.firstChild).getPropertyValue('--_table-scroll-fade');
+      const fade=getComputedStyle(area.firstChild).getPropertyValue('--_ids-table-scroll-fade');
       const ratios=[...area.querySelectorAll('i')].map(cell=>{
         const {color,backgroundColor}=getComputedStyle(cell);
         const [low,high]=[luminance([backgroundColor,color,fade]),luminance([backgroundColor,fade])].sort((a,b)=>a-b);

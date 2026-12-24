@@ -1,35 +1,37 @@
 .idsCard-root {
-  padding: var(--space-06);
-  border: 1px solid var(--border);
-  border-radius: var(--control-radius);
-  background: var(--surface-raised);
+  padding: var(--ids-space-06);
+  border: 1px solid var(--ids-border);
+  border-radius: var(--ids-control-radius);
+  background: var(--ids-surface-raised);
 }
 
 .idsCard-fill {
-  --_field-border: var(--_field-border-on-surface);
+  --_ids-boundary-context: var(--_ids-field-border-on-surface);
 
   border-color: transparent;
-  background: var(--surface);
+  --_ids-card-fill: var(--ids-surface);
+  background: var(--_ids-card-fill);
 }
 
-.idsCard-fill:where([data-theme="dark"]),
-:where([data-theme="dark"]) .idsCard-fill {
-  background: var(--surface-raised);
+@scope ([data-theme="dark"]) to ([data-theme="light"]) {
+  .idsCard-fill:where(:scope, :scope *) {
+    --_ids-card-fill: var(--ids-surface-raised);
+  }
 }
 
 .idsCard-label {
-  color: var(--text-secondary);
+  color: var(--ids-text-secondary);
   letter-spacing: 0.6px;
 }
 
 .idsCard-title {
   margin: 0;
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--ids-font-weight-semibold);
 }
 
 .idsCard-description {
-  margin: var(--space-02) 0 0;
-  color: var(--text-secondary);
+  margin: var(--ids-space-02) 0 0;
+  color: var(--ids-text-secondary);
 }
 
 .idsCard-footer {
@@ -37,8 +39,8 @@
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-02);
-  margin-top: var(--space-06);
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
+  gap: var(--ids-space-02);
+  margin-top: var(--ids-space-06);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
 }

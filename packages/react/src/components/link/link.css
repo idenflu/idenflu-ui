@@ -1,0 +1,90 @@
+/*
+ * Text inside sentences, cells and list items: size, weight and line breaks come from
+ * the text around it. The box is only a containing block for the hidden note.
+ */
+.idsLink-root {
+  position: relative;
+  font: inherit;
+  letter-spacing: inherit;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * Tag rules such as a:hover and a:visited must not erase a link's tone
+ * or underline. Raise only those properties while the state is active.
+ */
+.idsLink-accent {
+  --_ids-link-ink: var(--ids-link-color, var(--ids-text-accent));
+
+  &:where(:hover) {
+    --_ids-link-ink: var(--ids-link-color-hover, var(--ids-link-color, var(--ids-primary-hover)));
+  }
+}
+
+.idsLink-inherit {
+  --_ids-link-ink: initial;
+}
+
+.idsLink-underlined {
+  --_ids-link-line: underline;
+}
+
+.idsLink-underlineOnHover {
+  --_ids-link-line: none;
+
+  &:where(:hover, :focus-visible) {
+    --_ids-link-line: underline;
+  }
+}
+
+.idsLink-root,
+.idsLink-root:is(:hover, :visited) {
+  color: var(--_ids-link-ink, inherit);
+  text-decoration-line: var(--_ids-link-line);
+  text-decoration-thickness: var(--_ids-link-thickness, 1px);
+}
+
+.idsLink-root:where(:hover) {
+  --_ids-link-thickness: 2px;
+}
+
+/* The system link color marks a link where color: inherit or a missing underline would not. */
+.idsLink-root:where(:is(.idsLink-accent, .idsLink-inherit):any-link) {
+  @media (forced-colors: active) {
+    --_ids-link-ink: LinkText;
+  }
+}
+
+/*
+ * A line can break beside an inline-block even next to a word joiner. An inline box that
+ * holds one stays on the line of the last word, together with a particle after the link,
+ * and the icon is placed over its padding.
+ */
+.idsLink-external {
+  position: relative;
+  margin-inline-start: 0.2em;
+  padding-inline-start: 0.875em;
+
+  &::before {
+    content: "\2060";
+  }
+}
+
+.idsLink-externalIcon {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  width: 0.875em;
+  height: 0.875em;
+  translate: 0 -50%;
+}
+
+.idsLink-note {
+  user-select: none;
+}

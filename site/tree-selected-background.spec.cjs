@@ -5,7 +5,7 @@ const { test, expect } = require('@playwright/test');
 const transparent = 'rgba(0, 0, 0, 0)';
 const tokens = page => page.evaluate(names => Object.fromEntries(names.map(name => {
   const probe = document.createElement('span');
-  probe.style.backgroundColor = `var(--${name})`;
+  probe.style.backgroundColor = `var(--ids-${name})`;
   document.body.append(probe);
   const value = getComputedStyle(probe).backgroundColor;
   probe.remove();
@@ -51,9 +51,9 @@ test('document menu fills the current page link and moves it on navigation', {ta
 test('workspace sidebar uses the package fill and selected hover', {tag:'@theme'}, async ({page}) => {
   await page.goto('/index.html?layout=sidebar#/projects');
   const navigation = page.locator('.layout-tree-navigation:visible');
-  const current = navigation.locator('.idsTree-item[aria-current="true"]');
+  const current = navigation.locator('.layout-tree-item[aria-current="true"]');
   await expect(current).toHaveCount(1);
-  const neighbor = navigation.locator('.idsTree-item:not([aria-current]):not([aria-disabled="true"]):visible').first();
+  const neighbor = navigation.locator('.layout-tree-item:not([aria-current]):not([aria-disabled="true"]):visible').first();
   const t = await tokens(page);
   await expect(current).toHaveCSS('background-color', t['surface-selected']);
   await neighbor.hover();

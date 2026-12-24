@@ -5,7 +5,7 @@ import {packageRequire,siteRoot} from './runtime.mjs';
 const ts=packageRequire('typescript');
 // Generated output, tooling and tests are not documentation sources.
 const ignoredDirectories=new Set(['dist','scripts','tests','node_modules']);
-const publicImport=/\bfrom\s+['"]@idenflu\/idf-ui-react(?:\/icons)?['"]/;
+const publicImport=/\bfrom\s+['"]@idenflu\/idf-ui-react(?:\/icons(?:\/(?:dynamic|names))?)?['"]/;
 const exportDeclaration=/^export\s/m;
 // A copied module imports the public package and exports what the reader pastes into an app.
 export const isCopiedModule=code=>publicImport.test(code) && exportDeclaration.test(code);
@@ -21,11 +21,12 @@ async function* sourceFiles(directory) {
 // A self-contained demo is also its copy source. Only the consuming app needs
 // the stylesheet import, as the documentation shell already loads it.
 export async function collectDemoSources() {
-  const root=join(siteRoot,'pages','components');
+  const root=join(siteRoot,'pages');
   const sources={};
   for await(const file of sourceFiles(root)) {
     if(!file.endsWith('.example.tsx')) continue;
-    const key=relative(root,file).replaceAll('\\','/').replace(/\.example\.tsx$/,'');
+    // Component demos keep their short key; others start with their folder, such as patterns/save-form/.
+    const key=relative(root,file).replaceAll('\\','/').replace(/^components\//,'').replace(/\.example\.tsx$/,'');
     sources[key]="import '@idenflu/idf-ui-react/styles.css';\n"+(await readFile(file,'utf8')).trimEnd();
   }
   return sources;

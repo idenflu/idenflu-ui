@@ -20,7 +20,7 @@ const settlements = [
 
 export function SettlementTableExample() {
   return (
-    <Box display="grid" gap="var(--space-03)" minWidth={0}>
+    <Box display="grid" gap="var(--ids-space-03)" minWidth={0}>
       <Box>
         <Heading as="h3">12월 공급사 정산</Heading>
         <Caption as="p" lang="en">December supplier settlement</Caption>

@@ -16,7 +16,7 @@ export function APIReference() {
           rows={[
             ["scrollLabel", "undefined", "Table 자체의 스크롤 영역에 접근 가능한 이름을 지정합니다. TableContainer로 감싸면 바깥 영역의 이름은 TableContainer의 label을 사용합니다. Table은 좁은 화면에서 가로로 스크롤할 수 있는 영역을 기본으로 제공합니다."],
             ["ref", "undefined", "실제 table 요소를 가리킵니다."],
-            ["size", "md", "셀 위아래 여백으로 행 높이를 sm·md·lg로 정합니다. 여백은 sm 4px(--space-01)·md 8px(--space-02)·lg 12px(--space-03)이며 글자 크기와 좌우 여백은 같습니다. 크기를 data-size가 아닌 data-density로 표시하므로 셀 안의 Badge 크기는 바꾸지 않습니다. 20px 배지가 필요하면 Badge에 size=\"sm\"을 지정합니다."],
+            ["size", "md", "셀 위아래 여백으로 행 높이를 sm·md·lg로 정합니다. 여백은 sm 4px(--ids-space-01)·md 8px(--ids-space-02)·lg 12px(--ids-space-03)이며 글자 크기와 좌우 여백은 같습니다. 크기를 data-size가 아닌 data-density로 표시하므로 셀 안의 Badge 크기는 바꾸지 않습니다. 20px 배지가 필요하면 Badge에 size=\"sm\"을 지정합니다."],
             ["interactive", "false", "행에 포인터 커서와 hover 배경을 표시합니다. 행 전체가 동작할 때 사용합니다. 선택하지 않은 행은 안의 컨트롤에 키보드 포커스가 있을 때도 hover 배경을 표시하고, 선택한 행은 별도의 hover 배경을 사용합니다."],
             ["showColumnDividers", "false", "본문에서 서로 이웃한 열 사이에 세로 구분선을 표시합니다. 헤더와 푸터, 첫 열과 마지막 열의 바깥에는 표시하지 않으며 열 너비와 행 높이는 바꾸지 않습니다."],
             ["showSideBorders", "false", "표의 왼쪽과 오른쪽 가장자리에 외곽선을 표시합니다. 가로로 스크롤해도 양 끝에 남고, TableContainer·maxHeight·fillHeight와 함께 사용해도 한 번만 그립니다. 위아래 경계와 행 구분선은 이 값과 관계없이 표시합니다."],
@@ -57,20 +57,13 @@ export function APIReference() {
         id="table-styles"
         numbered={false}
         title="스타일"
-        description={"Table 컴포넌트는 아래 클래스를 자동으로 지정합니다. 기존 HTML 표에 패키지의 표 스타일을 적용하려면 같은 클래스를 직접 지정하세요. 헤더와 푸터는 진한 구분선, 본문 행 사이는 연한 구분선을 사용합니다. 본문의 마지막 행은 진한 구분선으로 마감하며, 세로 스크롤바가 생기면 이 선을 숨깁니다. 열 구분선은 연한 구분선, 좌우 외곽선은 진한 구분선과 같은 색입니다."}
+        description={"표의 모양은 Table의 속성으로 정하고, 세부 표현은 Table·TableRow·TableHeaderCell·TableCell의 className에 앱의 클래스를 전달해 바꿉니다. HTML table 요소에는 이 스타일이 적용되지 않으므로 Table 컴포넌트를 사용하세요. 헤더와 푸터는 진한 구분선, 본문 행 사이는 연한 구분선을 사용합니다. 본문의 마지막 행은 진한 구분선으로 마감하며, 세로 스크롤바가 생기면 이 선을 숨깁니다. 열 구분선은 연한 구분선, 좌우 외곽선은 진한 구분선과 같은 색입니다."}
       >
         <ReferenceTable
           label="Table 스타일"
           rows={[
-            [".idsTable-root", "CSS 선택자", "Table", "table 요소에 지정합니다."],
-            [".idsTable-header / .idsTable-body / .idsTable-footer", "CSS 선택자", "TableHeader / TableBody / TableFooter", "thead·tbody·tfoot 요소에 지정합니다."],
-            [".idsTable-row / .idsTable-cell", "CSS 선택자", "TableRow / TableCell", "tr과 td 요소에 지정합니다."],
-            [".idsTable-cell.idsTable-headerCell", "CSS 선택자", "TableHeaderCell", "th 요소에는 두 클래스를 함께 지정합니다."],
-            [".idsTable-sm / .idsTable-md / .idsTable-lg", "CSS 선택자", "Table size", "table 요소에 지정해 셀 위아래 여백을 정합니다."],
-            [".idsTable-interactive", "CSS 선택자", "Table interactive", "table 요소에 지정해 행 hover와 포인터 커서를 켭니다."],
-            [".idsTable-columnDividers", "CSS 선택자", "Table showColumnDividers", "table 요소에 지정해 본문의 이웃한 열 사이에 구분선을 표시합니다."],
-            [".idsTable-sideBorders", "CSS 선택자", "Table showSideBorders", "table 요소에 지정합니다. 외곽선은 table을 감싼 .idsTable-scroll이 그리므로 HTML 표에도 이 요소가 필요합니다."],
-            ["data-selected=\"true\"", "행 상태 속성", "undefined", "선택한 tr에 지정하면 배경과 시작선으로 강조합니다. interactive가 아니어도 적용합니다."],
+            ["className", "지원 속성", "undefined", "Table은 table, TableHeader·TableBody·TableFooter는 thead·tbody·tfoot, TableRow는 tr, TableHeaderCell은 th, TableCell은 td 요소에 붙습니다."],
+            ["data-selected=\"true\"", "행 상태 속성", "undefined", "선택한 TableRow에 앱이 지정하면 배경과 시작선으로 강조합니다. interactive가 아니어도 적용합니다. 선택을 해제하면 속성을 빼거나 false를 전달합니다."],
           ]}
         />
       </Section>

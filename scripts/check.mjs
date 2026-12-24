@@ -7,7 +7,9 @@ import { checkTokenDocumentation, readColorSources } from './sync-token-docs.mjs
 import { checkSiteGuide } from './sync-site-guide.mjs';
 import { checkRepositorySiteLinks } from './check-site-links.mjs';
 import { checkRepositoryDocumentIndex } from './check-docs-index.mjs';
-import { checkPackageStyles, checkStyleAssets, checkStyleTokens } from '../packages/react/scripts/check-styles.mjs';
+import { checkPackageStyles, checkStyleAssets, checkStyleTokens, undeclaredTokens } from '../packages/react/scripts/check-styles.mjs';
+import { checkStylePolicy } from '../packages/react/scripts/style-policy.mjs';
+import { checkStyleDocs } from './check-style-docs.mjs';
 import { syncTokenJson } from '../packages/react/scripts/generate-tokens.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -29,6 +31,8 @@ for (const match of html.matchAll(/(?:src|href)="\.\/([^"?#]+)(?:[?#][^"]*)?"/g)
 }
 if (!html.includes('id="root"') || !html.includes('type="module" src="./docs-dist/app.js"')) throw new Error('Missing canonical React entry');
 const packageSheets = await checkPackageStyles();
+await checkStylePolicy(undeclaredTokens);
+await checkStyleDocs();
 const cssPaths = documentStyles.map(file => resolve(site, 'styles', file)).concat(resolve(site, 'styles/site.css'));
 const documentSheets = await Promise.all(cssPaths.map(async file => ({ file, text: await readFile(file, 'utf8') })));
 checkTokenDocumentation(

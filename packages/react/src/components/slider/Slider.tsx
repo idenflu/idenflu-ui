@@ -55,7 +55,7 @@ export interface SliderProps
 export type SliderClassNames = Pick<FieldClassNames, "label" | "input">;
 
 const sliderClasses = cva("idsSlider-root idsControl");
-const fieldClasses = cva("idsField-root idsSlider-field", {
+const fieldClasses = cva("idsField-root", {
   variants: { hideLabel: { true: "idsField-labelHidden", false: null } },
 });
 
@@ -95,12 +95,12 @@ export const Slider = React.forwardRef<
       ? Math.max(0, Math.min(100, ((current - low) / (high - low)) * 100))
       : 0;
   const sliderStyle: React.CSSProperties & {
-    "--fill": string;
-    "--fill-position": string;
+    "--_ids-slider-fill": string;
+    "--_ids-slider-fill-position": string;
   } = {
     ...style,
-    "--fill": `${percent}%`,
-    "--fill-position": `calc(${percent}% + ${12 * (0.5 - percent / 100)}px)`,
+    "--_ids-slider-fill": `${percent}%`,
+    "--_ids-slider-fill-position": `calc(${percent}% + ${12 * (0.5 - percent / 100)}px)`,
   };
 
   const control = (

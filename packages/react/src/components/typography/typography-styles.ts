@@ -5,7 +5,7 @@ import type { Alignment } from "../../shared/types";
 /** Heading, Text, Caption이 함께 사용하는 속성입니다. */
 export interface TypographyProps {
   /**
-   * 글자색 역할입니다. 현재 테마의 --text 계열 색을 사용합니다.
+   * 글자색 역할입니다. 현재 테마의 --ids-text 계열 색을 사용합니다.
    * @defaultValue Heading과 Text는 'default', Caption은 'secondary'
    */
   color?: "default" | "secondary" | "accent" | "danger";
@@ -87,6 +87,7 @@ export function typographyAttributes<
   const overflow = lines ? "lineClamp" : truncate ? "truncate" : undefined;
   return {
     ...attributes,
+    "data-ids-typography": "true",
     className: typographyClasses({
       color,
       align,

@@ -25,7 +25,7 @@
 | 컴포넌트 하나와 그 변형·하위 요소 | 대표 컴포넌트의 공개 이름을 import 그대로 적습니다. 띄어 쓰거나 복수형으로 바꾸지 않습니다. | `DataGrid`, `Button`(`ButtonLink` 포함), `Select`(`SearchSelect`·`MultiSelect` 포함) |
 | 대표를 정할 수 없는 컴포넌트 두세 개 | 공개 이름을 ` · `로 잇습니다. 각 이름을 검색해 Enter를 눌러도 이 문서가 열립니다. | `TextField · TextArea`, `Checkbox · Radio · Switch`, `Table · Pagination` |
 | 대표를 정할 수 없는 컴포넌트 네 개 이상 | 함께 부르는 영문 이름을 적고, 공개 이름은 `searchTerms`에 넣습니다. | `Charts` |
-| Patterns | 화면에서 하려는 일을 한글로 적습니다. | `조회와 목록`, `앱 레이아웃`, `내 정보` |
+| Patterns | 화면에서 하려는 일을 한글로 적습니다. | `조회와 목록`, `앱 레이아웃`, `등록과 저장` |
 
 제목을 바꿀 때 `route`는 그대로 둡니다. 이전 제목은 `aliases`에 넣어 같은 이름으로 검색하고 Enter로 열 수 있게 합니다. 대소문자, 띄어쓰기, `-`와 `_`만 다르면 이미 같은 검색어로 처리하므로 넣지 않습니다.
 
@@ -45,10 +45,14 @@
 - 컴포넌트는 한 분류에만 넣고, 여러 용도가 있으면 사용자가 그 컴포넌트를 찾는 가장 흔한 이유로 정합니다. 예를 들어 Segmented는 보기 방식을 고르므로 입력, DropdownMenu는 명령을 실행하므로 동작에 둡니다.
 - Components의 분류 안에서는 제목을 알파벳순으로 둡니다. Patterns에서는 먼저 볼 문서를 앞에 둡니다.
 - Patterns 분류는 [패턴 개요](../../site/pages/patterns/overview/page.tsx)의 섹션과 같습니다. 패턴을 추가하면 이 페이지의 `patternGuides`에 언제 보는 예제인지 적습니다.
+- 목적이 같은 짧은 예제는 한 문서의 섹션으로 모읍니다. 대표 예제와 사용 기준을 앞에 두고, 예제마다 `id`와 접힌 전체 코드([ExampleCode](../../site/components/ExampleCode.tsx))를 둡니다.
+- 문서를 합치면 이전 주소를 [이동한 주소 목록](../../site/document-routes.ts)의 `movedDocuments`와 `movedSections`에 추가합니다. 이전 제목으로 검색해 해당 예제로 이동하려면 `routes.json`의 `examples`에 섹션 ID와 제목을 적습니다. 같은 제목을 문서의 `aliases`에 중복해서 적을 필요는 없습니다.
 
 `npm run test:site`가 분류의 순서와 누락, 패턴 개요와의 일치를 확인합니다.
 
 ## 실행 예제와 복사 코드
+
+설명, 실행 예제, 복사 코드와 사이트 CSS는 [공개 범위](component-styles.md#공개-범위)를 따릅니다. `.ids*` 내부 클래스나 내부 변수는 안내하거나 사용하지 않습니다. `classNames` 키마다 적용 요소와 개수, 그 요소에서 읽을 수 있는 상태 속성의 값과 생략 조건을 표에 적습니다.
 
 - 실행 예제는 `@idenflu/idf-ui-react`와 `@idenflu/idf-ui-react/icons`의 공개 경로에서 컴포넌트와 아이콘을 가져옵니다. 배치가 필요하면 `Box`나 기존 레이아웃 컴포넌트를 사용하고, 컴포넌트의 기본 동작이 예제 전용 스타일에 가려지지 않도록 합니다.
 - 한 섹션에서 확인할 동작을 하나로 좁힙니다. 예를 들어 버튼 너비는 동일한 그리드에서 기본 버튼과 `fullWidth` 버튼을 비교합니다. 상태·이벤트가 핵심이면 사용자가 조작하고 결과를 확인할 수 있게 만듭니다. [버튼 너비 예제](../../site/pages/components/buttons/full-width-demo.tsx)

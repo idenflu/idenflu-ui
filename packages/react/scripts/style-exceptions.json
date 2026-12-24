@@ -1,0 +1,30 @@
+{
+  "specificity": {
+    "issue": "#245",
+    "reason": "전역 a:hover와 a:visited가 링크 색과 밑줄을 덮지 않게 합니다. 앱은 공개 색 변수나 앱 클래스에 같은 상태를 붙여 재정의합니다. ButtonLink에 앱 클래스를 지정하면 이 보호를 생략합니다.",
+    "files": {
+      "src/components/button/button.css": [
+        ".idsButton-link:is(:hover, :visited):where([data-ids-link-base=\"true\"]) { color, text-decoration }"
+      ],
+      "src/components/dropdown-menu/dropdown-menu.css": [
+        ".idsDropdownMenu-link:is(:hover, :visited) { color, text-decoration }"
+      ],
+      "src/components/link/link.css": [
+        ".idsLink-root:is(:hover, :visited) { color, text-decoration-line, text-decoration-thickness }"
+      ]
+    }
+  },
+  "tsx-only": {
+    "issue": "#244",
+    "reason": "CSS 규칙 없이 차트 ref 전달 대상, 값 목록과 전체 해제 슬롯을 검사합니다.",
+    "files": {
+      "src/components/chart/LineChart.tsx": [
+        "idsLineChart-root"
+      ],
+      "src/components/select/Select.tsx": [
+        "idsSelect-valuesPopup",
+        "idsSelect-clear"
+      ]
+    }
+  }
+}

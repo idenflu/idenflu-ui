@@ -10,6 +10,7 @@ import {
   TableRow,
 } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
+import { PreferenceColors } from "./preference-colors";
 import { fieldBorderSteps } from "../foundation-scales";
 import {
   PlatformNote,
@@ -25,20 +26,23 @@ import {
 // These sections are unnumbered so the numbered section links of Colors keep their targets.
 
 const families = [
-  { name: "Neutral", pattern: /^--color-neutral-\d+$/ },
-  { name: "Blue", pattern: /^--color-blue-\d+$/ },
-  { name: "Red", pattern: /^--color-red-\d+$/ },
-  { name: "Green", pattern: /^--color-green-\d+$/ },
-  { name: "Amber", pattern: /^--color-amber-\d+$/ },
+  { name: "Neutral", pattern: /^--ids-color-neutral-\d+$/ },
+  { name: "Blue", pattern: /^--ids-color-blue-\d+$/ },
+  { name: "Red", pattern: /^--ids-color-red-\d+$/ },
+  { name: "Green", pattern: /^--ids-color-green-\d+$/ },
+  { name: "Amber", pattern: /^--ids-color-amber-\d+$/ },
+  { name: "Orange", pattern: /^--ids-color-orange-\d+$/ },
+  { name: "Violet", pattern: /^--ids-color-violet-\d+$/ },
+  { name: "Slate", pattern: /^--ids-color-slate-\d+$/ },
 ] as const;
 
 const pairs = [
-  { foreground: "--text", background: "--canvas", use: "본문·제목" },
-  { foreground: "--text-secondary", background: "--surface-raised", use: "카드 안의 보조 문구" },
-  { foreground: "--text-muted", background: "--surface", use: "회색 영역의 부가 문구" },
-  { foreground: "--text-danger", background: "--canvas", use: "오류 문구" },
-  { foreground: "--text-on-color", background: "--primary", use: "주요 버튼 레이블" },
-  { foreground: "--text-on-color", background: "--surface-inverse", use: "반전 영역의 문구" },
+  { foreground: "--ids-text", background: "--ids-canvas", use: "본문·제목" },
+  { foreground: "--ids-text-secondary", background: "--ids-surface-raised", use: "카드 안의 보조 문구" },
+  { foreground: "--ids-text-muted", background: "--ids-surface", use: "회색 영역의 부가 문구" },
+  { foreground: "--ids-text-danger", background: "--ids-canvas", use: "오류 문구" },
+  { foreground: "--ids-text-on-color", background: "--ids-primary", use: "주요 버튼 레이블" },
+  { foreground: "--ids-text-on-color", background: "--ids-surface-inverse", use: "반전 영역의 문구" },
 ] as const;
 
 const statuses = [
@@ -48,29 +52,29 @@ const statuses = [
   { role: "info", label: "안내" },
 ] as const;
 
-const step = (token: string) => `Neutral ${token.replace("--color-neutral-", "")}`;
+const step = (token: string) => `Neutral ${token.replace("--ids-color-neutral-", "")}`;
 const contrast = (foreground: string, background: string, theme: Theme) =>
   contrastText(formatDefault(foreground, theme), formatDefault(background, theme));
 
 const boundaries = [
-  { place: "라이트 · 흰 화면·기본 카드·팝업", theme: "light", token: fieldBorderSteps.light.base, backgrounds: ["--canvas", "--surface-raised"] },
-  { place: "라이트 · 채움 카드 등 --surface 영역", theme: "light", token: fieldBorderSteps.light.onSurface, backgrounds: ["--surface"] },
-  { place: "라이트 · 호버", theme: "light", token: fieldBorderSteps.light.hover, backgrounds: ["--surface-raised"] },
-  { place: "다크 · 화면·카드·팝업", theme: "dark", token: fieldBorderSteps.dark.base, backgrounds: ["--canvas", "--surface-raised"] },
-  { place: "다크 · 호버", theme: "dark", token: fieldBorderSteps.dark.hover, backgrounds: ["--surface-raised"] },
+  { place: "라이트 · 흰 화면·기본 카드·팝업", theme: "light", token: fieldBorderSteps.light.base, backgrounds: ["--ids-canvas", "--ids-surface-raised"] },
+  { place: "라이트 · 채움 카드 등 --ids-surface 영역", theme: "light", token: fieldBorderSteps.light.onSurface, backgrounds: ["--ids-surface"] },
+  { place: "라이트 · 호버", theme: "light", token: fieldBorderSteps.light.hover, backgrounds: ["--ids-surface-raised"] },
+  { place: "다크 · 화면·카드·팝업", theme: "dark", token: fieldBorderSteps.dark.base, backgrounds: ["--ids-canvas", "--ids-surface-raised"] },
+  { place: "다크 · 호버", theme: "dark", token: fieldBorderSteps.dark.hover, backgrounds: ["--ids-surface-raised"] },
 ] as const;
 
 const colorCss = `/* app.css: 역할 토큰을 쓰면 라이트·다크에 함께 맞춰집니다. */
 .notice {
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--control-radius);
+  color: var(--ids-text);
+  background: var(--ids-surface);
+  border: 1px solid var(--ids-border);
+  border-radius: var(--ids-control-radius);
 }
 
 .notice[data-status="error"] {
-  color: var(--text-danger);
-  border-color: var(--border-danger);
+  color: var(--ids-text-danger);
+  border-color: var(--ids-border-danger);
 }`;
 
 const related = [
@@ -89,10 +93,10 @@ export function ColorsWhen() {
       description="색은 역할 토큰으로 고릅니다. 같은 역할 이름이 라이트와 다크에서 각각 대비 기준을 지키는 값으로 바뀝니다."
     >
       <ul className="site-install-notes">
-        <li>배경은 <code>--canvas</code>·<code>--surface-raised</code>·<code>--surface</code>, 글자는 <code>--text</code> 계열에서 고릅니다.</li>
-        <li>주요 동작·선택·링크와 일반 포커스는 블루(<code>--primary</code>, <code>--focus</code>)를 사용합니다.</li>
+        <li>배경은 <code>--ids-canvas</code>·<code>--ids-surface-raised</code>·<code>--ids-surface</code>, 글자는 <code>--ids-text</code> 계열에서 고릅니다.</li>
+        <li>주요 동작·선택·링크와 일반 포커스는 블루(<code>--ids-primary</code>, <code>--ids-focus</code>)를 사용합니다.</li>
         <li>완료·주의·오류·안내는 의미 색을 사용하고, 색만으로 구분하지 않도록 상태명이나 아이콘을 함께 둡니다.</li>
-        <li>원시 팔레트(<code>--color-*</code>)는 역할 토큰이 없는 그래프·일러스트에만 직접 사용합니다.</li>
+        <li>원시 팔레트(<code>--ids-color-*</code>)는 역할 토큰이 없는 그래프·일러스트에만 직접 사용합니다.</li>
       </ul>
     </Section>
   );
@@ -115,7 +119,7 @@ export function ColorsFoundationSections() {
                 {tokenNames(family.pattern).map((name) => (
                   <li key={name} data-palette-token={name}>
                     <span className="foundation-palette-chip" style={{ background: `var(${name})` }} aria-hidden="true" />
-                    <code>{name.replace(/^--color-[a-z]+-/, "")}</code>
+                    <code>{name.replace(/^--ids-color-[a-z]+-/, "")}</code>
                     <small>{formatDefault(name)}</small>
                   </li>
                 ))}
@@ -124,7 +128,11 @@ export function ColorsFoundationSections() {
           ))}
         </div>
         <p className="site-caption">
-          <code>--color-brand-100</code>~<code>--color-brand-900</code>은 같은 번호의 Blue 단계를 가리키는 브랜드 별칭입니다.
+          그래프나 일러스트에서 항목을 구분할 때는 Orange(주황), Violet(보라), Slate(청회색)도 쓸 수 있습니다.
+          주의 상태에는 <code>--ids-warning</code>을 사용합니다.
+        </p>
+        <p className="site-caption">
+          <code>--ids-color-brand-100</code>~<code>--ids-color-brand-900</code>은 같은 번호의 Blue 단계를 가리키는 브랜드 별칭입니다.
         </p>
       </Section>
       <Section
@@ -204,7 +212,7 @@ export function ColorsFoundationSections() {
           </Table>
         </TableContainer>
         <p className="site-caption">
-          앱이 회색 영역에 필드를 두면 그 영역에 <code>--field-border: var(--color-neutral-500)</code>을 지정합니다. 포커스하면 경계 대신 <code>--focus</code> 링을, 오류는 <code>--border-danger</code>를 표시합니다.
+          앱이 회색 영역에 필드를 두면 그 영역에 <code>--ids-field-border: var(--ids-color-neutral-500)</code>을 지정합니다. 포커스하면 경계 대신 <code>--ids-focus</code> 링을, 오류는 <code>--ids-border-danger</code>를 표시합니다.
         </p>
         <TableContainer label="상태 색">
           <Table>
@@ -220,7 +228,7 @@ export function ColorsFoundationSections() {
             </TableHeader>
             <TableBody>
               {statuses.map((status) => {
-                const text = `--${status.role}`, background = `--${status.role}-lightest`;
+                const text = `--ids-${status.role}`, background = `--ids-${status.role}-lightest`;
                 return (
                   <TableRow key={status.role} data-status-role={status.role}>
                     <TableCell>{status.label}</TableCell>
@@ -244,6 +252,7 @@ export function ColorsFoundationSections() {
           </Table>
         </TableContainer>
       </Section>
+      <PreferenceColors />
       <Section
         id="colors-web"
         title="Web에서 어떻게 표현하는가"

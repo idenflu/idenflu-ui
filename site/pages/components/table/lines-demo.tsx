@@ -39,7 +39,7 @@ export function TableLinesDemo() {
     >
       <Box
         display="grid"
-        gap="var(--space-06)"
+        gap="var(--ids-space-06)"
         gridTemplateColumns="repeat(auto-fit, minmax(min(100%, 440px), 1fr))"
       >
         {combinations.map(({ title, use, lines }) => (
@@ -47,7 +47,7 @@ export function TableLinesDemo() {
             <p className="site-caption">
               <strong>{title}</strong> · {use}
             </p>
-            <Box mt="var(--space-02)">
+            <Box mt="var(--ids-space-02)">
               <Table scrollLabel={`${title} 프로젝트 예산`} {...lines}>
                 <TableHeader>
                   <TableRow>

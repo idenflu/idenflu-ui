@@ -10,7 +10,7 @@ async function mount(page, testInfo, markup) {
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head><style>
     *, *::before, *::after { transition:none !important; animation:none !important; }
-    #cases { display:grid; justify-items:start; gap:12px; padding:16px; background:var(--canvas); color:var(--text); }
+    #cases { display:grid; justify-items:start; gap:12px; padding:16px; background:var(--ids-canvas); color:var(--ids-text); }
   </style></head><body><main id="cases">${markup}</main></body></html>`);
   await page.addStyleTag({url:'/packages/react/dist/styles.css'});
   const theme = testInfo.project.use.colorScheme;
@@ -53,7 +53,7 @@ function resolveColors(page, names) {
     const probe = document.createElement('span');
     document.body.append(probe);
     const colors = Object.fromEntries(names.map(name => {
-      probe.style.color = `var(--${name})`;
+      probe.style.color = `var(--ids-${name})`;
       return [name, getComputedStyle(probe).color.match(/[\d.]+/g).slice(0, 3).map(Number)];
     }));
     probe.remove();

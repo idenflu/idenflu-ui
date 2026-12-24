@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 const sample = '/index.html?layout=sidebar';
-const activePanel = page => page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
+const activePanel = page => page.locator('.layout-workspace-panel:not([hidden])');
 
 async function openProfile(page) {
   await page.getByRole('button', { name: /사용자 메뉴/ }).click();
@@ -16,7 +16,7 @@ async function expectReadOnlyRoles(dialog, labels) {
   await expect(trigger).toBeDisabled();
   for (const label of labels) await expect(dialog.getByRole('button', { name: `${label} 제거`, exact: true })).toBeDisabled();
   await trigger.evaluate(element => element.click());
-  await expect(dialog.locator('.idsSelect-root[data-multiselect] .idsSelect-popup:not([hidden])')).toHaveCount(0);
+  await expect(dialog.getByRole('listbox')).toHaveCount(0);
 }
 
 test('profile roles are disabled and stay unchanged when personal information is saved or cancelled', async ({ page, isMobile }) => {

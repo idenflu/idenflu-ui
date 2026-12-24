@@ -14,6 +14,8 @@ test.beforeAll(async () => {
   ({ outputFiles: [{ text: script }] } = await requirePackage('esbuild').build({
     entryPoints: [resolve(__dirname, 'components-fixture.tsx')],
     alias: {
+      '@idenflu/idf-ui-react/icons/dynamic': resolve(packageRoot, 'dist/icons/dynamic.js'),
+      '@idenflu/idf-ui-react/icons': resolve(packageRoot, 'dist/icons/index.js'),
       '@idenflu/idf-ui-react': resolve(packageRoot, 'dist/index.js'),
       react: dirname(requirePackage.resolve('react/package.json')),
       'react-dom': dirname(requirePackage.resolve('react-dom/package.json')),
@@ -37,18 +39,18 @@ async function mount(page, theme) {
     <style>
       @font-face {font-family:VisualPretendard;src:url('/packages/react/assets/fonts/PretendardVariable.woff2');font-weight:400}
       @font-face {font-family:VisualPretendard;src:url('/packages/react/assets/fonts/PretendardVariable.woff2');font-weight:600}
-      :root {--font-family-body:VisualPretendard,sans-serif}
-      #sheet, #state-sheet, #lines-sheet {width:1000px;padding:28px;background:var(--canvas);color:var(--text);font-family:var(--font-family-body)}
+      :root {--ids-font-family-body:VisualPretendard,sans-serif}
+      #sheet, #state-sheet, #lines-sheet, #icons {width:1000px;padding:28px;background:var(--ids-canvas);color:var(--ids-text);font-family:var(--ids-font-family-body)}
       h1 {font-size:24px;line-height:32px;margin:0 0 24px} h2 {font-size:16px;line-height:24px;margin:0 0 16px}
       .sheet-header {display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px}
-      .sheet-header h1 {margin:0 0 8px} .sheet-header p {margin:0;color:var(--text-secondary)}
+      .sheet-header h1 {margin:0 0 8px} .sheet-header p {margin:0;color:var(--ids-text-secondary)}
       section+section {margin-top:28px} .row {display:flex;gap:12px;align-items:center;margin-bottom:12px}
       .fields {display:grid;grid-template-columns:1fr 1fr;gap:20px 24px}
       .stack {display:grid;gap:12px;margin-bottom:16px}
       .surface-row {display:flex;gap:24px;align-items:flex-start;min-height:180px} .surface-row > .idsCard-root {width:360px}
       .popover-copy {margin:0}
       .line-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
-    </style></head><body><div id="fixture"></div><div id="states"></div><div id="lines"></div></body></html>`);
+    </style></head><body><div id="fixture"></div><div id="states"></div><div id="lines"></div><div id="icons"></div></body></html>`);
   await page.addScriptTag({ content: script });
   await expect(page.getByRole('heading', {name:'컴포넌트 시각 기준'})).toBeVisible();
   await expect(page.getByRole('heading', {name:'상태 시각 기준'})).toBeVisible();
@@ -127,6 +129,23 @@ const meanDifference = (a, b) => {
   return total / (a.length / 4);
 };
 
+test('static and dynamic SVG icons match in the theme and in forced colors', async ({ page }, testInfo) => {
+  expect(await mount(page, testInfo.project.name)).toEqual([]);
+  const icons = page.locator('#icons svg[aria-hidden="true"]');
+  await expect(icons).toHaveCount(4);
+  const ids = await icons.locator('mask').evaluateAll(nodes => nodes.map(node => node.id));
+  expect(new Set(ids).size).toBe(2);
+  for (const forcedColors of ['none', 'active']) {
+    await page.emulateMedia({ forcedColors });
+    await page.locator('#icons').scrollIntoViewIfNeeded();
+    const rects = await icons.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
+    const pixels = await regionPixels(page, rects);
+    for (const region of pixels) expect(markPixels(region), forcedColors).toBeGreaterThan(20);
+    expect(pixels[0]).toEqual(pixels[1]);
+    expect(pixels[2]).toEqual(pixels[3]);
+  }
+});
+
 const visionModes = [
   { name: 'forced-colors', apply: page => page.emulateMedia({ forcedColors: 'active' }) },
   ...['achromatopsia', 'protanopia', 'deuteranopia', 'tritanopia'].map(type => ({
@@ -150,10 +169,10 @@ test('the in-progress status stays independent of the selected row and its brand
   const originalAction = await colors(action);
   const brand = await page.addStyleTag({ content: `
     :root {
-      --color-brand-100: #f3edff;
-      --color-brand-300: #b79cf2;
-      --color-brand-500: #6d28d9;
-      --color-brand-900: #261050;
+      --ids-color-brand-100: #f3edff;
+      --ids-color-brand-300: #b79cf2;
+      --ids-color-brand-500: #6d28d9;
+      --ids-color-brand-900: #261050;
     }
   ` });
   await expect.poll(() => colors(action)).not.toEqual(originalAction);
@@ -183,7 +202,9 @@ for (const mode of visionModes) {
     await expect(grid.getByRole('checkbox', { name: '컨베이어 A 라인 선택' })).not.toBeChecked();
     await expect(grid.getByRole('cell', { name: '완료' })).toBeVisible();
 
-    const icons = await alerts.locator('.idsAlert-icon').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
+    const indicators = alerts.locator('.idsAlert-icon > svg[aria-hidden="true"]');
+    await expect(indicators).toHaveCount(4);
+    const icons = await indicators.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
     const checks = await Promise.all(['컨베이어 A 라인 선택', '컨베이어 B 라인 선택'].map(name =>
       grid.getByRole('checkbox', { name }).evaluate(input => input.closest('.idsSelection-control').getBoundingClientRect().toJSON())));
     const [info, success, warning, danger, unchecked, checked] = await regionPixels(page, [...icons, ...checks]);

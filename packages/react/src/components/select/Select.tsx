@@ -1,6 +1,6 @@
 import { useInheritedControlSize } from "../../shared/control-size";
 import * as React from "react";
-import { cva } from "class-variance-authority";
+import { selectClasses, selectSlots } from "./select-styles";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { hasFieldError } from "../../shared/field-error";
 import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared/forwarded-props";
@@ -9,26 +9,20 @@ import { type Size } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useValue } from "../../shared/use-value";
 import { useFormReset } from "../../shared/use-form-reset";
+import { searchKey } from "../../shared/search-key";
 import { useSearchText } from "../../shared/use-search-text";
+import { useTypeahead } from "../../shared/use-typeahead";
 import { useOutsidePress } from "../../shared/use-outside-press";
 import { InlineSelectTags } from "./InlineSelectTags";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { PopupLayer } from "../../shared/PopupLayer";
 import { inertProps } from "../../shared/inert";
 import { clampPopupPosition, popupViewport } from "../../shared/popup-position";
-import { Checkbox } from "../selection";
 import { Button } from "../button/Button";
-import { CheckIcon, KeyboardArrowDownIcon, XIcon } from "../../icons";
+import { KeyboardArrowDownIcon, XIcon } from "../../icons";
 import { useLocale } from "../locale/LocaleProvider";
 import { NativeSelect } from "./NativeSelect";
-
-const selectClasses = cva("idsControl idsSelect-root", {
-  variants: {
-    search: { true: "idsSelect-search" },
-    open: { true: "idsSelect-open" },
-    variant: { default: null, fill: "idsSelect-fill" },
-  },
-});
+import { SelectOptionRow } from "./SelectOptionRow";
 
 /** 선택 목록의 옵션 하나입니다. */
 export interface SelectOption {
@@ -196,6 +190,14 @@ interface SelectShared<Option extends SelectOption = SelectOption>
    */
   popupStrategy?: "absolute" | "fixed";
   /**
+   * 목록 아래에 고정해 표시하는 짧은 안내입니다. "앞쪽 20건만 표시합니다"처럼 목록을
+   * 보면서 알아야 할 내용을 적습니다. 목록이 열려 있으면 조작 중인 입력의 설명으로
+   * 연결하고, 서버 검색의 대기와 실패 중에는 숨깁니다. 누를 수 있는 요소는 넣지
+   * 않습니다.
+   * @defaultValue undefined
+   */
+  listNote?: React.ReactNode;
+  /**
    * 입력 영역의 스타일입니다. fill은 채운 배경을 사용하고 테두리는 호버와 포커스에서만
    * 표시합니다. 목록과 팝업 검색창의 스타일은 바꾸지 않습니다.
    * @defaultValue 'default'
@@ -237,6 +239,14 @@ export interface SelectProps<Option extends SelectOption = SelectOption> extends
    * @defaultValue false
    */
   clearable?: boolean;
+  /**
+   * 목록 맨 앞에 표시하는 빈 값 항목의 문구입니다. "지정 안 함"처럼 고르지 않은 상태도
+   * 하나의 선택일 때 사용합니다. 이 항목을 고르면 onValueChange에 빈 문자열을
+   * 전달하고, 값이 비어 있는 필드에는 placeholder 대신 이 문구를 표시합니다. 폼에는 빈
+   * 문자열로 제출하며 required 필드에서는 선택이 없는 것으로 봅니다.
+   * @defaultValue undefined
+   */
+  emptyOptionLabel?: string;
 }
 
 /**
@@ -246,8 +256,8 @@ export interface SelectProps<Option extends SelectOption = SelectOption> extends
  */
 interface SelectSearch<Option extends SelectOption = SelectOption> {
   /**
-   * local은 label로 옵션을 거르고, server는 앱이 검색어로 조회해 전달한 options를
-   * 그대로 표시합니다.
+   * local은 대소문자와 띄어쓰기를 구분하지 않고 label로 옵션을 거르고, server는 앱이
+   * 검색어로 조회해 전달한 options를 그대로 표시합니다.
    * @defaultValue 'local'
    */
   searchMode?: "local" | "server";
@@ -276,6 +286,15 @@ interface SelectSearch<Option extends SelectOption = SelectOption> {
    * @defaultValue undefined
    */
   selectedOptions?: readonly Option[];
+  /**
+   * 목록에 없는 문구도 값으로 받습니다. 검색어와 이름이 같은 항목이 없으면 목록
+   * 끝에 입력한 문구를 고르는 항목을 표시하고, 고르면 앞뒤 공백을 뺀 문구가 value이자
+   * 표시 문구가 됩니다. SearchSelect는 고르지 않고 필드를 벗어나도 입력한 문구를
+   * 값으로 남기며 Escape는 이전 값으로 되돌립니다. MultiSelect는 searchable과 함께
+   * 지정합니다.
+   * @defaultValue false
+   */
+  allowCustomValue?: boolean;
 }
 
 export interface SearchSelectProps<Option extends SelectOption = SelectOption>
@@ -345,6 +364,7 @@ interface SelectCoreProps extends SelectShared, SelectSearch {
   searchable?: boolean;
   presentation?: "default" | "inline";
   clearable?: boolean;
+  emptyOptionLabel?: string;
   maxVisibleLabels?: number;
   maxVisibleTags?: number | "responsive";
   showSelectAll?: boolean;
@@ -376,6 +396,7 @@ const SelectCore = ({
   error,
   prefixIcon,
   popupStrategy,
+  listNote,
   selected,
   onSelect,
   onReset,
@@ -384,6 +405,7 @@ const SelectCore = ({
   searchable,
   presentation = "default",
   clearable = false,
+  emptyOptionLabel,
   maxVisibleLabels,
   maxVisibleTags = "responsive",
   showSelectAll = false,
@@ -395,6 +417,7 @@ const SelectCore = ({
   searchStatus = "success",
   onRetry,
   selectedOptions: knownOptions,
+  allowCustomValue = false,
   buttonRef,
   inputRef,
   onFocus,
@@ -403,6 +426,14 @@ const SelectCore = ({
 }: SelectCoreProps) => {
   const size = useInheritedControlSize(sizeProp);
   const text = useLocale().messages.select;
+  // The empty value as an item of its own. It has no application fields, so it is never
+  // passed to the renderers, and it replaces an option an app gave the empty value.
+  const emptyOption = React.useMemo<SelectOption | null>(
+    () =>
+      emptyOptionLabel && !multiple ? { value: "", label: emptyOptionLabel } : null,
+    [emptyOptionLabel, multiple]
+  );
+  const emptyShown = emptyOption && !selected.length ? emptyOption.label : null;
   const placeholder = placeholderProp ?? text.placeholder;
   const generatedId = React.useId();
   const id = idProp ?? generatedId;
@@ -431,12 +462,11 @@ const SelectCore = ({
   const [valuesOpen, setValuesOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const searchText = useSearchText(query);
+  const typeahead = useTypeahead();
   const [active, setActive] = React.useState<string | null>(null);
   const [attempted, setAttempted] = React.useState(false);
   // Counts clear-button activations so the commit that applies one can restore focus.
   const [clearRequest, setClearRequest] = React.useState(0);
-  // Set while focus returns to the SearchSelect input after clearing, which must not open the list.
-  const quietFocus = React.useRef(false);
   // The search text last reported to onQueryChange, so each change is reported once.
   const reportedQuery = React.useRef("");
   const changeQuery = (next: string) => {
@@ -467,8 +497,9 @@ const SelectCore = ({
   // A bulk selection may contain every option. Look up each value once per row.
   const selectedSet = new Set(selected);
   const selectedOptions: SelectOption[] = [];
-  // A server value without a record has no app-specific fields. Never pass
-  // this temporary label to a typed renderer or cache it as a real option.
+  const custom = Boolean(searchable) && allowCustomValue;
+  // A server value without a record or a custom value has no app-specific fields. Never
+  // pass this temporary label to a typed renderer or cache it as a real option.
   let unresolved: Set<string> | undefined;
   const savedByValue = new Map<string, SelectOption>();
   if (server) {
@@ -502,6 +533,14 @@ const SelectCore = ({
   } else {
     for (const option of options)
       if (selectedSet.has(option.value)) selectedOptions.push(option);
+    if (custom && selectedOptions.length < selectedSet.size) {
+      const found = new Set(selectedOptions.map((option) => option.value));
+      for (const value of selectedSet) {
+        if (value === "" || found.has(value)) continue;
+        (unresolved ??= new Set()).add(value);
+        selectedOptions.push({ value, label: value });
+      }
+    }
   }
   useClientLayoutEffect(() => {
     const memory = remembered.current,
@@ -568,7 +607,7 @@ const SelectCore = ({
       </span>
     );
   };
-  const displayValue = renderDisplayValue();
+  const displayValue = renderDisplayValue() ?? emptyShown;
   const validSelected = selectedOptions
     .filter((option) => option.value !== "" && !option.disabled)
     .map((option) => option.value);
@@ -591,25 +630,73 @@ const SelectCore = ({
     message != null ||
     rest["aria-invalid"] === true ||
     rest["aria-invalid"] === "true";
+  // A note about results, such as how many are shown, does not apply until they arrive.
+  const noteId =
+    open &&
+    !resultsPending &&
+    listNote != null &&
+    typeof listNote !== "boolean" &&
+    listNote !== ""
+      ? `${id}-note`
+      : undefined;
+  const popupSearch = Boolean(multiple && searchable);
   const describedBy =
     [
       rest["aria-describedby"],
       helperText != null && `${id}-help`,
       message != null && `${id}-error`,
+      !popupSearch && noteId,
     ]
       .filter(Boolean)
       .join(" ") || undefined;
   // Server results already match the search text, such as an employee number missing from the label.
-  const filter = searchable && !server && searchText.text.toLocaleLowerCase();
-  // The first enabled option whose label matches typed text. Server results are not known yet.
-  const localMatch = (next: string) =>
-    server
+  const filter = searchable && !server && searchKey(searchText.text);
+  const provided = React.useMemo(
+    () =>
+      emptyOption
+        ? [emptyOption, ...options.filter((option) => option.value !== "")]
+        : options,
+    [emptyOption, options]
+  );
+  // Selected values without an option follow the options, so they can be deselected in the
+  // list. One deselected by mistake stays there until the list closes.
+  const openCustom = React.useRef(new Set<string>());
+  useClientLayoutEffect(() => {
+    if (!open || !custom) openCustom.current.clear();
+    else unresolved?.forEach((value) => openCustom.current.add(value));
+  });
+  const customOptions: SelectOption[] = [];
+  if (custom) {
+    const values = new Set([...openCustom.current, ...(unresolved ?? [])]);
+    if (values.size) for (const option of options) values.delete(option.value);
+    for (const value of values) customOptions.push({ value, label: value });
+  }
+  const listed = customOptions.length ? [...provided, ...customOptions] : provided;
+  // Typed text that names no listed option. Text that differs only in case or spacing, or
+  // equals the value of an option, belongs to that option.
+  const customText = (typed: string) => {
+    const value = typed.trim();
+    if (!custom || !value) return null;
+    const key = searchKey(value);
+    return listed.some((option) => option.value === value || searchKey(option.label) === key)
       ? null
-      : options.find(
-          (option) =>
-            !option.disabled &&
-            option.label.toLocaleLowerCase().includes(next.toLocaleLowerCase())
-        )?.value ?? null;
+      : value;
+  };
+  const isSelected = (option: SelectOption) =>
+    option === emptyOption ? !selected.length : selectedSet.has(option.value);
+  // The empty item is a starting position only for an empty field, so Enter pressed right after
+  // opening the list never removes a selection.
+  const firstOf = (items: readonly SelectOption[]) =>
+    items.find((option) => option !== emptyOption || !selected.length)?.value ?? null;
+  // The first enabled option whose label matches typed text. Server results are not known yet.
+  const localMatch = (next: string) => {
+    if (server) return null;
+    const key = searchKey(next);
+    const matches = listed.filter(
+      (option) => !option.disabled && searchKey(option.label).includes(key)
+    );
+    return key ? matches[0]?.value ?? customText(next) : firstOf(matches);
+  };
   const typeQuery = (event: React.ChangeEvent<HTMLInputElement>) => {
     changeQuery(event.target.value);
     // Results kept during a composition keep their active option too.
@@ -622,23 +709,41 @@ const SelectCore = ({
     searchText.release();
     setActive(localMatch(value));
   };
-  const visible = resultsPending
+  const results = resultsPending
     ? []
     : filter
-    ? options.filter((option) => option.label.toLocaleLowerCase().includes(filter))
-    : options;
+    ? listed.filter((option) => searchKey(option.label).includes(filter))
+    : server && query.trim()
+    ? // The empty item is not a result of the search, and the app does not search custom values.
+      listed.filter(
+        (option) =>
+          option !== emptyOption &&
+          (!customOptions.includes(option) ||
+            searchKey(option.label).includes(searchKey(query)))
+      )
+    : listed;
+  const newValue = resultsPending ? null : customText(searchText.text);
+  const newOption: SelectOption | null =
+    newValue === null ? null : { value: newValue, label: text.customValue(newValue) };
+  const visible = newOption ? [...results, newOption] : results;
+  /** Whether the app provided the option, so its renderers and records apply. */
+  const isProvided = (option: SelectOption) =>
+    option !== emptyOption && option !== newOption && !customOptions.includes(option);
   const enabled = visible.filter((option) => !option.disabled);
   // New server results arrive without a keyboard position; start from the first enabled result.
   const activeValue =
     server && !enabled.some((option) => option.value === active)
-      ? enabled[0]?.value ?? null
+      ? firstOf(enabled)
       : active;
   // The bulk action covers enabled options matching the search among those provided, never unloaded data.
   const bulkAvailable = Boolean(
     multiple && searchable && showSelectAll && onSelectMany
   );
   const bulkValues = bulkAvailable
-    ? enabled.map((option) => option.value).filter(Boolean)
+    ? enabled
+        .filter((option) => option !== newOption)
+        .map((option) => option.value)
+        .filter(Boolean)
     : [];
   const bulkDeselect =
     bulkValues.length > 0 &&
@@ -650,7 +755,7 @@ const SelectCore = ({
       if (bulkDeselect) next.delete(value);
       else next.add(value);
     }
-    if (!bulkDeselect) remember(enabled);
+    if (!bulkDeselect) remember(enabled.filter(isProvided));
     onSelectMany([...next]);
   };
   // Single selection hides its clear button when nothing visible is selected.
@@ -671,12 +776,16 @@ const SelectCore = ({
     const owner = field.ownerDocument,
       focused = owner.activeElement;
     if (focused && focused !== owner.body && !field.contains(focused)) return;
-    if (searchInput) {
-      quietFocus.current = true;
-      search.current?.focus();
-      quietFocus.current = false;
-    } else (open && searchable ? search : trigger).current?.focus();
+    (searchInput || (open && searchable) ? search : trigger).current?.focus();
   }, [clearRequest]);
+  // The closed SearchSelect input shows the selected label. Selecting it lets the next
+  // key start a new search instead of adding to that label, as after a move with Tab.
+  const shownLabel = selectedLabels[0];
+  useClientLayoutEffect(() => {
+    const input = search.current;
+    if (searchInput && !open && input && input.ownerDocument.activeElement === input)
+      input.select();
+  }, [searchInput, open, shownLabel, emptyShown]);
   useFormReset(root, () => {
     onReset();
     setOpen(false);
@@ -717,7 +826,22 @@ const SelectCore = ({
     };
   }, [open, popupStrategy, options, query, visible.length, status]);
 
+  // Leaving a SearchSelect that accepts custom values keeps the text the field shows. Only
+  // Escape goes back to the previous value.
+  const keepTypedText = () => {
+    if (!custom || !searchInput || !open || disabled || readOnly || !query.trim()) return;
+    const key = searchKey(query);
+    const enabledOptions = listed.filter((option) => !option.disabled);
+    const option =
+      enabledOptions.find((item) => searchKey(item.label) === key) ??
+      enabledOptions.find((item) => item.value === query.trim());
+    const next = option ? option.value : customText(query);
+    if (next === null || (option && isSelected(option))) return;
+    if (option && isProvided(option)) remember([option]);
+    onSelect(next);
+  };
   useOutsidePress(open, root, "pointerdown", () => {
+    keepTypedText();
     setOpen(false);
     changeQuery("");
   });
@@ -745,23 +869,19 @@ const SelectCore = ({
     if (disabled || readOnly) return;
     setOpen(true);
     setActive(
-      enabled.find((option) => selectedSet.has(option.value))?.value ??
-        enabled[0]?.value ??
-        null
+      enabled.find(isSelected)?.value ?? firstOf(enabled)
     );
-  };
-  // Focus that returns to the SearchSelect input must not reopen the list or clear its text.
-  const focusSearchQuietly = () => {
-    quietFocus.current = true;
-    search.current?.focus();
-    quietFocus.current = false;
   };
   const closeMenu = (restoreFocus = false) => {
     setOpen(false);
     changeQuery("");
     if (!restoreFocus) return;
-    if (searchInput) focusSearchQuietly();
-    else trigger.current?.focus();
+    (searchInput ? search : trigger).current?.focus();
+  };
+  // The icons beside the SearchSelect input belong to it, so pressing them opens the list too.
+  const openSearch = () => {
+    search.current?.focus();
+    if (!open) openMenu();
   };
   const focusInlineControl = () => {
     if (open && searchable) search.current?.focus();
@@ -816,17 +936,31 @@ const SelectCore = ({
     );
   };
   const selectOption = (value: string) => {
-    const option = options.find((item) => item.value === value);
+    if (newOption && value === newOption.value) {
+      if (readOnly) return;
+      onSelect(value);
+      if (!multiple) return closeMenu(true);
+      // Ready for the next one. Enter pressed again must not remove the value just added.
+      changeQuery("");
+      setActive(null);
+      return;
+    }
+    const option = listed.find((item) => item.value === value);
     if (readOnly || resultsPending || !option || option.disabled) return;
-    remember([option]);
+    if (isProvided(option)) remember([option]);
     onSelect(value);
     if (!multiple) closeMenu(true);
   };
+  const latestSelectOption = React.useRef(selectOption);
+  latestSelectOption.current = selectOption;
+  const selectRow = React.useCallback(
+    (value: string) => latestSelectOption.current(value),
+    []
+  );
   const retry = () => {
     if (!retryAvailable || !onRetry) return;
     // The retry action leaves with the error, so focus stays in the search with its text.
-    if (search.current?.ownerDocument.activeElement !== search.current)
-      focusSearchQuietly();
+    search.current?.focus();
     onRetry(query);
   };
   // Tab from the popup search reaches the search clear and bulk buttons before leaving the list.
@@ -834,6 +968,7 @@ const SelectCore = ({
     bulkAvailable && (query !== "" || bulkValues.length > 0);
   const closeOnTabOut = (event: React.KeyboardEvent, last: boolean) => {
     if (event.key === "Tab" && !event.shiftKey && last) {
+      keepTypedText();
       setOpen(false);
       changeQuery("");
     }
@@ -849,6 +984,7 @@ const SelectCore = ({
         ((multiple && popupActionAfterSearch) || retryAvailable)
       )
         return;
+      keepTypedText();
       setOpen(false);
       changeQuery("");
       return;
@@ -886,7 +1022,20 @@ const SelectCore = ({
         (event.key === " " && !(event.target instanceof HTMLInputElement)))
     ) {
       event.preventDefault();
-      if (activeValue) selectOption(activeValue);
+      // Without emptyOptionLabel an option with the empty value is only a placeholder.
+      if (activeValue || (emptyOption && activeValue === "")) selectOption(activeValue);
+    } else if (!searchable && typeahead.accepts(event)) {
+      // Without a search, typing the start of a label opens the list on that option.
+      event.preventDefault();
+      const index = typeahead.find(
+        event,
+        enabled.map((option) => option.label),
+        enabled.findIndex((option) =>
+          open ? option.value === activeValue : isSelected(option)
+        )
+      );
+      if (!open) openMenu();
+      if (enabled[index]) setActive(enabled[index].value);
     }
   };
   const activeIndex = visible.findIndex((option) => option.value === activeValue);
@@ -896,10 +1045,8 @@ const SelectCore = ({
       <span
         className={searchInput ? "idsField-prefix idsSelect-prefixIcon" : "idsSelect-prefixIcon"}
         aria-hidden="true"
-        onClick={() => {
-          if (disabled) return;
-          if (searchInput) search.current?.focus();
-        }}
+        onMouseDown={searchInput ? (event) => event.preventDefault() : undefined}
+        onClick={searchInput && !disabled ? openSearch : undefined}
       >
         {prefixIcon}
       </span>
@@ -922,12 +1069,12 @@ const SelectCore = ({
       <button
         type="button"
         tabIndex={0}
-        className="idsField-action idsSelect-valueClear"
+        className={`idsField-action ${selectSlots.valueClear}`}
         aria-label={text.clearSelection(label)}
         hidden={!canClear}
         onClick={clearSelection}
       >
-        <XIcon className="idsSelect-clearIcon" />
+        <XIcon className={selectSlots.clearIcon} />
       </button>
     ) : null;
   const triggerClass = classNames?.trigger ? ` ${classNames.trigger}` : "";
@@ -939,7 +1086,8 @@ const SelectCore = ({
       ? text.searching
       : status === "error"
       ? text.searchFailed
-      : visible.length
+      : visible.some((option) => option === newOption || isProvided(option)) ||
+        (visible.length && !server)
       ? null
       : server && !query.trim()
       ? text.searchPrompt
@@ -951,9 +1099,13 @@ const SelectCore = ({
       popupRef={popupElement}
       scrollAreaRef={popupOptions}
       matchAnchorWidth
-      onAnchorHidden={closeMenu}
+      onAnchorHidden={() => {
+        keepTypedText();
+        closeMenu();
+      }}
       strategy={popupStrategy}
-      className={`idsSelect-popup${popupClass}`}
+      data-size={size ?? "md"}
+      className={`idsControl ${selectSlots.popup}${popupClass}`}
       data-popup-strategy={popupStrategy === "fixed" ? "fixed" : undefined}
       onMouseDown={(event) => {
         // A pointer press keeps focus where it is, so the search keeps its text and the
@@ -961,11 +1113,11 @@ const SelectCore = ({
         if (!(event.target as Element).closest("input")) event.preventDefault();
       }}
     >
-      {multiple && searchable && (
-        <div className="idsField-group idsSelect-popupSearch">
+      {popupSearch && (
+        <div className={`idsField-group ${selectSlots.popupSearch}`}>
           <input
             ref={search}
-            className="idsField-input idsSelect-popupInput"
+            className={`idsField-input ${selectSlots.popupInput}`}
             type="search"
             role="combobox"
             aria-label={text.search(label)}
@@ -977,6 +1129,7 @@ const SelectCore = ({
                 ? `${id}-option-${activeIndex}`
                 : undefined
             }
+            aria-describedby={noteId}
             value={query}
             onChange={typeQuery}
             onCompositionEnd={endComposition}
@@ -1000,7 +1153,7 @@ const SelectCore = ({
                 )
               }
             >
-              <XIcon className="idsSelect-clearIcon" />
+              <XIcon className={selectSlots.clearIcon} />
             </button>
           )}
         </div>
@@ -1030,78 +1183,35 @@ const SelectCore = ({
         aria-busy={status === "loading" || undefined}
       >
         {/* A closed list keeps only its element, so aria-controls resolves without any options. */}
-        {open && visible.map((option, index) => {
-          const isSelected = selectedSet.has(option.value);
-          const isActive = activeValue === option.value;
-          const content = renderOption?.(option, {
-            selected: isSelected,
-            active: isActive,
-            disabled: Boolean(option.disabled),
-          });
-          return (
-            <li
+        {open &&
+          visible.map((option, index) => (
+            <SelectOptionRow
               key={option.value}
               id={`${id}-option-${index}`}
+              option={option}
+              selected={option !== newOption && isSelected(option)}
+              isNew={option === newOption}
+              active={activeValue === option.value}
+              checkbox={checkbox}
               className={`idsSelect-option${optionClass}`}
-              data-active={isActive ? "" : undefined}
-              role="option"
-              aria-selected={isSelected}
-              aria-disabled={option.disabled || undefined}
-              onMouseMove={() => {
-                if (!option.disabled) setActive(option.value);
-              }}
-              onClick={() => selectOption(option.value)}
-            >
-              {checkbox ? (
-                // Detach the visual checkbox from the enclosing form so a native reset leaves it in sync with aria-selected.
-                // inert keeps the native input, which forced colors draw, out of focus and the option's content.
-                <Checkbox
-                  size="sm"
-                  label={null}
-                  checked={isSelected}
-                  disabled={option.disabled}
-                  readOnly
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  {...inertProps}
-                  form=""
-                  className="idsSelect-optionCheckbox"
-                />
-              ) : (
-                <CheckIcon className="idsSelect-optionCheck" />
-              )}
-              {content != null ? (
-                <span className="idsSelect-optionContent idsSelect-customOption">
-                  {content}
-                </span>
-              ) : (
-                <span className="idsSelect-optionContent">
-                  {option.icon && (
-                    <span className="idsSelect-optionIcon" aria-hidden="true">
-                      {option.icon}
-                    </span>
-                  )}
-                  <span className="idsSelect-optionCopy">
-                    <span className="idsSelect-optionLabel">{option.label}</span>
-                    {option.description && (
-                      <span className="idsSelect-optionDescription">
-                        {option.description}
-                      </span>
-                    )}
-                  </span>
-                </span>
-              )}
-            </li>
-          );
-        })}
+              renderOption={isProvided(option) ? renderOption : undefined}
+              onActivate={setActive}
+              onSelect={selectRow}
+            />
+          ))}
       </ul>
       {listStatus != null && (
         <p
-          className="idsSelect-empty"
+          className={selectSlots.empty}
           role="status"
           data-status={status === "success" ? undefined : status}
         >
           {listStatus}
+        </p>
+      )}
+      {noteId && (
+        <p id={noteId} className="idsSelect-note" role="status">
+          {listNote}
         </p>
       )}
       {retryAvailable && (
@@ -1119,7 +1229,7 @@ const SelectCore = ({
   );
   return (
     <div
-      className={`idsSelect-field${hideLabel ? " idsField-labelHidden" : ""}${
+      className={`${selectSlots.field}${hideLabel ? " idsField-labelHidden" : ""}${
         labelLeft ? " idsField-horizontal idsControl" : ""
       }${className ? ` ${className}` : ""}`}
       data-size={labelLeft ? size ?? "md" : undefined}
@@ -1135,14 +1245,14 @@ const SelectCore = ({
       </label>
       <div
         ref={root}
+        data-open={open || undefined}
         className={selectClasses({
           search: searchInput,
-          open,
           variant,
         })}
         data-size={size}
-        data-multiselect={multiple ? "" : undefined}
-        data-readonly={readOnly ? "" : undefined}
+        data-multiselect={multiple ? true : undefined}
+        data-readonly={readOnly ? true : undefined}
         {...visit}
       >
         <NativeSelect
@@ -1195,13 +1305,14 @@ const SelectCore = ({
               aria-invalid={invalid || rest["aria-invalid"]}
               disabled={disabled}
               readOnly={readOnly}
-              placeholder={placeholder}
-              value={open ? query : selectedLabels[0] ?? ""}
-              onFocus={() => {
-                // Focus returning from the list's own buttons keeps the search text.
-                if (quietFocus.current || open) return;
-                changeQuery("");
-                openMenu();
+              // An empty search keeps the current selection readable while the list is open.
+              placeholder={
+                (open && shownLabel) || (placeholderProp ?? emptyShown ?? placeholder)
+              }
+              value={open ? query : shownLabel ?? emptyShown ?? ""}
+              onFocus={(event) => {
+                // Focus alone only reads the field. A press, typing or an arrow key opens the list.
+                if (!open && !readOnly) event.currentTarget.select();
               }}
               onClick={() => {
                 if (!open) openMenu();
@@ -1219,6 +1330,22 @@ const SelectCore = ({
               </span>
             )}
             {valueClear}
+            <span
+              className="idsSelect-searchOpen"
+              aria-hidden="true"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={
+                disabled
+                  ? undefined
+                  : () => {
+                      if (!open) return openSearch();
+                      keepTypedText();
+                      closeMenu(true);
+                    }
+              }
+            >
+              <KeyboardArrowDownIcon className={selectSlots.chevron} />
+            </span>
           </div>
         ) : inline ? (
           <div
@@ -1275,7 +1402,7 @@ const SelectCore = ({
                 disabled={!canClear}
                 onClick={clearSelection}
               >
-                <XIcon className="idsSelect-clearIcon" />
+                <XIcon className={selectSlots.clearIcon} />
               </button>
             )}
             <button
@@ -1305,7 +1432,7 @@ const SelectCore = ({
               onClick={() => (open ? closeMenu() : openMenu())}
               onKeyDown={onKeyDown}
             >
-              <KeyboardArrowDownIcon className="idsSelect-chevron" />
+              <KeyboardArrowDownIcon className={selectSlots.chevron} />
             </button>
           </div>
         ) : (
@@ -1316,9 +1443,11 @@ const SelectCore = ({
             type="button"
             // Safari focuses a clicked button, here or in the list, only when it has a tabindex.
             tabIndex={0}
-            className={`idsSelect-trigger${triggerClass}`}
+            className={`${selectSlots.trigger}${triggerClass}`}
             role="combobox"
-            aria-label={`${label}: ${selectedLabels.join(", ") || placeholder}`}
+            aria-label={`${label}: ${
+              selectedLabels.join(", ") || (emptyShown ?? placeholder)
+            }`}
             aria-haspopup="listbox"
             aria-expanded={open}
             aria-controls={listId}
@@ -1335,7 +1464,7 @@ const SelectCore = ({
             onClick={() => (open ? closeMenu() : openMenu())}
             onKeyDown={onKeyDown}
           >
-            <span data-select-label className="idsSelect-valueContent">
+            <span data-select-label className={selectSlots.valueContent}>
               {prefix}
               {!multiple && customValues?.[0] == null && selectedOptions[0]?.icon && (
                 <span className="idsSelect-optionIcon" aria-hidden="true">
@@ -1343,13 +1472,13 @@ const SelectCore = ({
                 </span>
               )}
               <span
-                className="idsSelect-valueText"
-                data-placeholder={displayValue == null ? "" : undefined}
+                className={selectSlots.valueText}
+                data-placeholder={displayValue == null ? true : undefined}
               >
                 {displayValue ?? placeholder}
               </span>
             </span>
-            <KeyboardArrowDownIcon className="idsSelect-chevron" />
+            <KeyboardArrowDownIcon className={selectSlots.chevron} />
           </button>
         )}
         {!searchable && valueClear}
@@ -1363,7 +1492,8 @@ const SelectCore = ({
             matchAnchorWidth
             onAnchorHidden={closeValues}
             strategy={popupStrategy}
-            className={`idsSelect-popup idsSelect-valuesPopup${popupClass}`}
+            data-size={size ?? "md"}
+            className={`idsControl ${selectSlots.popup} idsSelect-valuesPopup${popupClass}`}
             id={valuesId}
             data-popup-strategy={popupStrategy === "fixed" ? "fixed" : undefined}
           >
@@ -1378,7 +1508,7 @@ const SelectCore = ({
                 <li
                   key={option.value}
                   className="idsSelect-value"
-                  data-unavailable={option.disabled ? "" : undefined}
+                  data-unavailable={option.disabled ? true : undefined}
                 >
                   {customValues?.[index] == null && option.icon && (
                     <span className="idsSelect-optionIcon" aria-hidden="true">

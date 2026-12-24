@@ -1,3 +1,5 @@
+import { assertIcon } from './assert-icon.mjs';
+import { Icon } from '../dist/icons/dynamic.js';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
@@ -10,7 +12,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
 const { renderToString } = await import('react-dom/server');
-const { Alert, AlertTitle, AlertDescription, Button, Icon } = await import('../dist/index.js');
+const { Alert, AlertTitle, AlertDescription, Button } = await import('../dist/index.js');
 const { act, createElement: h } = React;
 after(() => dom.window.close());
 
@@ -37,7 +39,7 @@ test('Alert defaults to an info message with a decorative info icon and no live 
     const [icon, body] = alert.children;
     assert.equal(icon.className, 'idsAlert-icon');
     assert.equal(icon.getAttribute('aria-hidden'), 'true');
-    assert.ok(icon.querySelector('.idsIcon-root.icon-info'));
+    assertIcon(icon.querySelector('svg'), 'info');
     assert.equal(body.className, 'idsAlert-body');
     assert.equal(body.textContent, '변경 사항이 저장되지 않았습니다.');
     assert.equal(body.querySelector('.idsAlert-action'), null);
@@ -57,7 +59,7 @@ test('Alert maps every severity and variant to its class and default feedback ic
           : `idsAlert-root idsAlert-${severity}`;
         assert.equal(alert.className, expected);
         const icon = alert.querySelector('.idsAlert-icon .idsIcon-root');
-        assert.ok(icon.classList.contains(`icon-${iconName}`), `${severity} icon`);
+        assertIcon(icon, iconName);
         assert.equal(alert.querySelectorAll('.idsIcon-root').length, 1);
         for (const name of ['severity', 'variant', 'icon', 'action']) assert.equal(alert.hasAttribute(name), false);
       }
@@ -72,8 +74,8 @@ test('Alert replaces or removes the icon wrapper for custom, null and boolean ic
     let alert = f.container.firstElementChild;
     const wrapper = alert.querySelector('.idsAlert-icon');
     assert.equal(wrapper.getAttribute('aria-hidden'), 'true');
-    assert.equal(wrapper.querySelector('#custom-icon').classList.contains('icon-bell'), true);
-    assert.equal(alert.querySelector('.icon-x-circle'), null);
+    assertIcon(wrapper.querySelector('#custom-icon'), 'bell');
+    assert.equal(wrapper.querySelectorAll('svg').length, 1);
 
     for (const icon of [null, false, true]) {
       await f.render(h(Alert, { severity: 'warning', icon }, '아이콘 없음'));
@@ -136,7 +138,7 @@ test('Alert renders dangerouslySetInnerHTML inside the body instead of replacing
   try {
     await f.render(h(Alert, { severity: 'success', dangerouslySetInnerHTML: { __html: '<b>완료</b>' } }));
     const alert = f.container.firstElementChild;
-    assert.ok(alert.querySelector('.idsAlert-icon .icon-check-circle'));
+    assertIcon(alert.querySelector('.idsAlert-icon svg'), 'check-circle');
     const body = alert.querySelector('.idsAlert-body');
     assert.equal(body.firstElementChild.tagName, 'DIV');
     assert.equal(body.firstElementChild.innerHTML, '<b>완료</b>');

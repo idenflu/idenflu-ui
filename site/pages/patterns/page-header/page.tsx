@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { Chip, Button, Icon } from '@idenflu/idf-ui-react';
+import { Chip, Button } from '@idenflu/idf-ui-react';
+import { DownloadIcon, PlusIcon, EditIcon } from '@idenflu/idf-ui-react/icons';
 import { PageHeader } from '../../../page-heading';
 import { Section } from '../../../components/Section';
 
@@ -10,8 +11,8 @@ export function PageHeaderExample({headingLevel = 1}: {headingLevel?: 1 | 2 | 3 
     <PageHeader eyebrow="PROJECT MANAGEMENT" title="전체 프로젝트" headingLevel={headingLevel}
       description="팀의 프로젝트를 검색하고 진행 상황을 관리하세요."
       actions={<>
-        <Button variant="outline" onClick={() => setMessage('프로젝트 내보내기를 선택했습니다.')}><Icon name="download" />내보내기</Button>
-        <Button onClick={() => setMessage('새 프로젝트 만들기를 선택했습니다.')}><Icon name="plus" />새 프로젝트</Button>
+        <Button variant="outline" onClick={() => setMessage('프로젝트 내보내기를 선택했습니다.')}><DownloadIcon />내보내기</Button>
+        <Button onClick={() => setMessage('새 프로젝트 만들기를 선택했습니다.')}><PlusIcon />새 프로젝트</Button>
       </>} />
     <p className="component-helper" role="status">{message || '오른쪽 작업은 호출 화면에서 연결합니다.'}</p>
   </div>;
@@ -28,11 +29,11 @@ export function PageHeaderDemos() {
         <div className="site-example"><PageHeader eyebrow="EQUIPMENT MANAGEMENT" headingLevel={3}
           title={<>물류 1동 입고 구간 컨베이어와 하위 유닛 관리 <Chip color="success">가동 중</Chip></>}
           description="여러 유닛으로 구성된 컨베이어의 기본 정보와 점검 상태를 확인하고, 선택한 설비의 관리 작업을 진행합니다."
-          actions={<><Button variant="outline"><Icon name="download" />점검 이력 내보내기</Button><Button><Icon name="edit" />기본 정보 수정</Button></>} /></div>
+          actions={<><Button variant="outline"><DownloadIcon />점검 이력 내보내기</Button><Button><EditIcon />기본 정보 수정</Button></>} /></div>
         <div className="site-example"><PageHeader title="워크스페이스 설정" headingLevel={3} /></div>
       </div>
     </Section>
-    <Section id="page-header-composition" title="구성 방법" description="화면 제목 영역은 프로젝트에서 정의하고 패키지의 Button, Icon, Chip과 디자인 토큰을 조합합니다.">
+    <Section id="page-header-composition" title="구성 방법" description="화면 제목 영역은 프로젝트에서 정의하고 패키지의 Button, SVG 아이콘, Chip과 디자인 토큰을 조합합니다.">
       <p>제목은 필수로 두고 분류, 설명, 화면 작업은 필요한 경우에만 추가합니다. 검색 조건과 데이터 상태는 별도 영역에서 관리합니다.</p>
       <p>예제의 PageHeader와 CSS는 프로젝트에 맞춰 수정하는 구현 예시이며 패키지의 공개 API가 아닙니다.</p>
     </Section>
@@ -43,7 +44,7 @@ export function PageHeaderDemos() {
         <li>제목·분류·설명 다음에 작업이 오는 DOM 순서를 유지합니다. 좁은 화면에서 작업은 아래로 이동하며 텍스트를 생략하지 않습니다.</li>
         <li>자체 바깥 여백·패딩·배경·구분선을 추가하지 않습니다. 호출 화면의 Grid·간격 토큰·컨테이너로 배치하세요.</li>
       </ul>
-      <p className="site-caption"><code>.page-header-content</code>·<code>.page-header-title</code>·<code>.page-header-description</code>·<code>.page-header-eyebrow</code>·<code>.page-header-actions</code>는 예제에서 사용하는 프로젝트 전용 클래스입니다. 색상은 <code>--text</code>·<code>--text-secondary</code>, 간격과 글자 크기는 공유 토큰을 따릅니다.</p>
+      <p className="site-caption"><code>.page-header-content</code>·<code>.page-header-title</code>·<code>.page-header-description</code>·<code>.page-header-eyebrow</code>·<code>.page-header-actions</code>는 예제에서 사용하는 프로젝트 전용 클래스입니다. 색상은 <code>--ids-text</code>·<code>--ids-text-secondary</code>, 간격과 글자 크기는 공유 토큰을 따릅니다.</p>
     </Section>
   </>;
 }

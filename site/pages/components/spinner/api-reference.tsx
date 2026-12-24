@@ -90,9 +90,9 @@ export function StyleReference() {
       <ReferenceTable
         label="Spinner 스타일"
         rows={[
-          ["--spinner-color", "CSS 변수", "primary --border-accent · neutral --border-dark · inverse --text-on-color · inherit currentColor", "링의 호, 도트와 막대의 색입니다."],
-          ["--spinner-track", "CSS 변수", "--border-subtle · inverse는 표시 색의 30% · inherit은 25%", "ring과 dual의 배경 원입니다. 백분율은 표시 색의 불투명도입니다."],
-          ["--spinner-duration", "CSS 변수", "1000ms", "한 주기의 시간입니다. 양수인 speed를 지정하면 그 값이 우선합니다."],
+          ["--ids-spinner-color", "CSS 변수", "primary --ids-border-accent · neutral --ids-border-dark · inverse --ids-text-on-color · inherit currentColor", "링의 호, 도트와 막대의 색입니다."],
+          ["--ids-spinner-track", "CSS 변수", "--ids-border-subtle · inverse는 표시 색의 30% · inherit은 25%", "ring과 dual의 배경 원입니다. 백분율은 표시 색의 불투명도입니다."],
+          ["--ids-spinner-duration", "CSS 변수", "1000ms", "한 주기의 시간입니다. 양수인 speed를 지정하면 그 값이 우선합니다."],
         ]}
       />
     </Section>

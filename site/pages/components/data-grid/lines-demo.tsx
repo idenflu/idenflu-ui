@@ -24,10 +24,10 @@ const combinations:readonly {title:string; use:string; lines:Lines}[] = [
 
 export function DataGridLinesDemo() {
   return <Section id="data-grid-lines" numbered={false} title="열 구분선과 좌우 외곽선" description="showColumnDividers는 본문의 이웃한 열 사이에, showSideBorders는 툴바부터 하단까지 그리드의 양옆에 세로선을 표시합니다. 두 속성의 기본값은 false이며 따로 켤 수 있습니다.">
-    <Box display="grid" gap="var(--space-06)" gridTemplateColumns="repeat(auto-fit, minmax(min(100%, 440px), 1fr))">
+    <Box display="grid" gap="var(--ids-space-06)" gridTemplateColumns="repeat(auto-fit, minmax(min(100%, 440px), 1fr))">
       {combinations.map(({title,use,lines})=><Box key={title} minWidth={0}>
         <p className="site-caption"><strong>{title}</strong> · {use}</p>
-        <Box mt="var(--space-02)">
+        <Box mt="var(--ids-space-02)">
           <DataGrid label={`프로젝트 예산 · ${title}`} rows={rows} columns={columns} getRowId={row=>row.id}
             searchable={false} pagination={false} defaultDensity="compact" {...lines} />
         </Box>

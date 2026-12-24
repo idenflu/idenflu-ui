@@ -39,7 +39,7 @@ const fixture = buildSync({
 
 async function mount(page, theme = 'light') {
   await page.goto('/tests/fixtures/blank.html');
-  await page.setContent(`<!doctype html><html lang="ko" data-theme="${theme}"><head></head><body style="margin:0;background:var(--canvas)"><div id="fixture"></div></body></html>`);
+  await page.setContent(`<!doctype html><html lang="ko" data-theme="${theme}"><head></head><body style="margin:0;background:var(--ids-canvas)"><div id="fixture"></div></body></html>`);
   await page.addStyleTag({url:'/packages/react/dist/styles.css'});
   await page.addScriptTag({content:fixture.outputFiles[0].text});
   await expect(page.getByRole('heading', {name:'열 표시 회귀'})).toBeVisible();
@@ -104,7 +104,7 @@ test('DataGrid column rows toggle once from the box, the name or the space after
   if (!isMobile) {
     const hoverTint = await page.evaluate(() => {
       const probe = document.createElement('span');
-      probe.style.color = 'var(--surface-hover)';
+      probe.style.color = 'var(--ids-surface-hover)';
       document.body.append(probe);
       const value = getComputedStyle(probe).color;
       probe.remove();

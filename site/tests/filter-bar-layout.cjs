@@ -14,14 +14,16 @@ function measure(form, fieldSelector) {
     };
     return {
       bar: box(bar),
-      fields: Array.from(bar.querySelectorAll(selector), field => ({
-        ...box(field),
-        label: field.querySelector('.idsField-label').textContent,
-        // A TextField without prefix or suffix renders only its input, without a group.
-        control: box(field.querySelector('.idsField-group, .idsSelect-trigger, .idsSelect-inlineControl') ??
-          field.querySelector('.idsField-input')),
-      })),
-      buttons: Array.from(bar.querySelectorAll('.idsFilterBar-actions > button'), box),
+      fields: Array.from(bar.querySelectorAll(selector), field => {
+        // The range's two input labels describe the endpoints. The group names the field.
+        const range = field.querySelector('.project-period-picker [role="group"][aria-labelledby]');
+        const label = range ? document.getElementById(range.getAttribute('aria-labelledby')) : field.querySelector('label');
+        const control = range ?? field.querySelector('.project-filter-status, button[role="combobox"]') ??
+          field.querySelector('input[type="search"]')?.parentElement ??
+          field.querySelector('input:not([type="hidden"])');
+        return {...box(field), label: label.textContent, control: box(control)};
+      }),
+      buttons: Array.from(bar.querySelectorAll('.project-filter-actions > button'), box),
     };
   }, fieldSelector);
 }
@@ -45,7 +47,7 @@ function expectRows(rows, message) {
 }
 
 // The many example puts its fields in one Grid, the only field child of the bar.
-const manyGridSelector = '.idsFilterBar-fields > .idsGrid-root';
+const manyGridSelector = '.project-filter-fields > [data-project-filters]';
 const manyFieldSelector = manyGridSelector + ' > *';
 // columns={{ xs: 1, sm: 2, md: 3 }} at a 16px root font size.
 const manyBoundaries = [['320px', 1], ['415px', 1], ['416px', 2], ['639px', 2], ['640px', 3]];
@@ -108,11 +110,11 @@ async function expectManyGrid(form, columns, message) {
   // The Grid takes the whole line of the bar and divides it into equal cells.
   const cells = await grid.evaluate(element => {
     const {left, right, width} = element.getBoundingClientRect();
-    const period = element.querySelector(':scope > .idsGrid-root');
-    const picker = period?.querySelector('.idsDatePicker-root')?.getBoundingClientRect();
+    const period = element.querySelector(':scope > [data-project-period]');
+    const picker = period?.querySelector('.project-period-picker')?.getBoundingClientRect();
     return {
       left, right, width, gap: parseFloat(getComputedStyle(element).columnGap),
-      items: element.querySelectorAll(':scope > .idsGrid-root').length,
+      items: element.querySelectorAll(':scope > [data-project-period]').length,
       period: period && {left: period.getBoundingClientRect().left, right: period.getBoundingClientRect().right},
       picker: picker && {left: picker.left, right: picker.right},
     };
@@ -144,7 +146,7 @@ async function expectManyGrid(form, columns, message) {
   expect(buttons[0].top, message + ' actions below').toBeGreaterThan(Math.max(...fields.map(field => field.bottom)));
   near(buttons[1].bottom, buttons[0].bottom, message + ' buttons share a bottom line');
   // Without applied conditions the buttons end the bar; with them the summary follows on its own line.
-  const summary = await form.locator('.idsFilterBar-filters').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
+  const summary = await form.getByRole('group', {name:'적용된 조건', exact:true}).evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
   if (summary.length) expect(summary[0], message + ' summary under the actions').toBeGreaterThanOrEqual(buttons[0].bottom);
   else near(buttons[0].bottom, bar.bottom, message + ' buttons at the bottom of the bar');
   return layout;

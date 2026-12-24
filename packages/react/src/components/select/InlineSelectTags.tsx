@@ -77,7 +77,7 @@ export function InlineSelectTags({label, placeholder, options, customValues, siz
       const focused = element.ownerDocument.activeElement as HTMLElement | null;
       const index = focused?.getAttribute('data-selected-tag-index');
       if (element.contains(focused) && ((index != null && Number(index) >= count) || (focused?.matches('button.idsSelect-more') && count === options.length))) focusControl.current();
-      element.style.setProperty('--_select-more-width', `${moreWidth}px`);
+      element.style.setProperty('--_ids-select-more-width', `${moreWidth}px`);
       setFitted(previous => previous === count ? previous : count);
     };
     update();
@@ -96,7 +96,7 @@ export function InlineSelectTags({label, placeholder, options, customValues, siz
     const className = index === undefined ? "idsSelect-tagMetric" : "idsSelect-tag";
     // An unavailable value stays removable so the user can fix a selection the form will not submit.
     const content = (
-      <span className="idsSelect-tagContent" data-unavailable={option.disabled && !disabled ? "" : undefined}>
+      <span className="idsSelect-tagContent" data-unavailable={option.disabled && !disabled ? true : undefined}>
         {custom == null && option.icon && <span className="idsSelect-optionIcon" aria-hidden="true">{option.icon}</span>}
         <span className="idsSelect-tagLabel">{custom ?? option.label}</span>
       </span>
@@ -121,7 +121,7 @@ export function InlineSelectTags({label, placeholder, options, customValues, siz
 
   const renderMore = (count: number, measuring = false) => {
     const className = measuring ? "idsSelect-moreMetric" : "idsSelect-more";
-    const metric = measuring ? "" : undefined;
+    const metric = measuring || undefined;
     const content = text.moreTags(count);
     const name = text.moreTagsLabel(label, count);
 
@@ -131,6 +131,7 @@ export function InlineSelectTags({label, placeholder, options, customValues, siz
         className={className}
         type="button"
         tabIndex={0}
+        data-ids-tag-size="true"
         data-size={size}
         disabled={measuring}
         data-more-metric={metric}
@@ -160,7 +161,7 @@ export function InlineSelectTags({label, placeholder, options, customValues, siz
   };
 
   return (
-    <div ref={host} className="idsSelect-tags" data-overflow={hiddenCount ? "" : undefined} role="group" aria-label={text.selectedGroup(label)}>
+    <div ref={host} className="idsSelect-tags" data-ids-inline-tags="true" data-overflow={hiddenCount ? true : undefined} role="group" aria-label={text.selectedGroup(label)}>
       {options.length ? (
         options.slice(0, visibleCount).map((option, index) => (
           <React.Fragment key={option.value}>{renderTag(option, index)}</React.Fragment>

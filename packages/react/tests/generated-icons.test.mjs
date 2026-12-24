@@ -1,23 +1,44 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
-import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { build } from 'esbuild';
-import * as icons from '../dist/icons/index.js';
-import { fillIconNames, Icon, iconNames } from '../dist/index.js';
 import { generateIcons } from '../scripts/generate-icons.mjs';
 
-const sprite = await readFile(new URL('../assets/icons/icons.svg', import.meta.url), 'utf8');
+const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/', pretendToBeVisual: true });
+for (const name of ['window', 'document', 'navigator', 'HTMLElement', 'SVGElement', 'Node', 'Event', 'MouseEvent', 'KeyboardEvent']) {
+  Object.defineProperty(globalThis, name, { configurable: true, value: dom.window[name] });
+}
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+const React = (await import('react')).default;
+const { hydrateRoot } = await import('react-dom/client');
+const { renderToStaticMarkup, renderToString } = await import('react-dom/server');
+const icons = await import('../dist/icons/index.js');
+const { Icon } = await import('../dist/icons/dynamic.js');
+const { fillIconNames, iconNames } = await import('../dist/icons/names.js');
+const { act, createElement: h } = React;
+after(() => dom.window.close());
+
+const require = createRequire(import.meta.url);
+const packageRoot = fileURLToPath(new URL('..', import.meta.url));
+const read = path => readFile(new URL(path, import.meta.url), 'utf8');
+const sprite = await read('../assets/icons/icons.svg');
+const fillSprite = await read('../assets/icons/icons-fill.svg');
 const parse = text => new JSDOM(text, { contentType: 'image/svg+xml' }).window.document;
+const symbolsOf = text => [...parse(text).documentElement.children];
 const nameOf = id => id.split('-').map(part => part[0].toUpperCase() + part.slice(1)).join('') + 'Icon';
+const fillNameOf = id => nameOf(`${id}-fill`);
+const svgOf = element => parse(renderToStaticMarkup(element)).documentElement;
+const drawings = [...symbolsOf(sprite).map(symbol => [nameOf(symbol.id), symbol]), ...symbolsOf(fillSprite).map(symbol => [fillNameOf(symbol.id), symbol])];
+const svg = body => `<svg xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 
 test('every symbol produces a component preserving drawing elements and attributes', () => {
-  const symbols = [...parse(sprite).documentElement.children];
-  assert.equal(Object.keys(icons).length, symbols.length);
-  for (const symbol of symbols) {
-    const name = nameOf(symbol.id), component = icons[name];
+  assert.equal(drawings.length, 227);
+  assert.deepEqual(Object.keys(icons).sort(), drawings.map(([name]) => name).sort());
+  for (const [name, symbol] of drawings) {
+    const component = icons[name];
     assert.ok(component, name);
     const rendered = parse(renderToStaticMarkup(React.createElement(component))).documentElement;
     const originalNodes = [symbol, ...symbol.querySelectorAll('*')];
@@ -48,7 +69,7 @@ test('the component sprite contains outline symbols with the common stroke setti
   }
 });
 
-test('size, accessible label, color inheritance and isolated mask IDs work', () => {
+test('size, accessible label and color inheritance work', () => {
   const doc = parse(`<root>${renderToStaticMarkup(React.createElement(React.Fragment, null,
     React.createElement(icons.PinOffIcon, { size: 20, label: '고정 해제', 'data-test': 'one' }),
     React.createElement(icons.PinOffIcon), React.createElement(icons.PlusIcon)))}</root>`);
@@ -59,39 +80,153 @@ test('size, accessible label, color inheritance and isolated mask IDs work', () 
   assert.equal(first.getAttribute('data-test'), 'one');
   assert.equal(second.getAttribute('aria-hidden'), 'true');
   assert.equal(add.getAttribute('stroke'), 'currentColor');
-  const a = first.querySelector('mask').id, b = second.querySelector('mask').id;
-  assert.notEqual(a, b);
-  assert.equal(first.querySelector('[mask]').getAttribute('mask'), `url(#${a})`);
-  assert.equal(second.querySelector('[mask]').getAttribute('mask'), `url(#${b})`);
+  assert.notEqual(first.querySelector('mask').id, second.querySelector('mask').id);
+  for (const icon of [first, second, add]) assert.equal(icon.getAttribute('class'), 'idsIcon-root');
+  assert.equal(svgOf(h(icons.PlusIcon, { className: 'app-icon' })).getAttribute('class'), 'idsIcon-root app-icon');
+});
+
+// Drawings with a mask or clip path refer to an element by ID, which has to stay unique in the page.
+const withIds = drawings.filter(([, symbol]) => symbol.querySelector('[id]'));
+const repeated = () => h('div', null,
+  [0, 1].map(copy => withIds.map(([name]) => h(icons[name], { key: `${name}-${copy}` }))),
+  [0, 1].map(copy => iconNames.map(name => h(Icon, { key: `${name}-${copy}`, name, variant: copy ? 'fill' : 'outline' }))));
+function assertIsolatedIds(root) {
+  const ids = [...root.querySelectorAll('[id]')].map(node => node.id);
+  assert.ok(ids.length > withIds.length * 2);
+  assert.equal(new Set(ids).size, ids.length, 'every drawing ID is unique in the page');
+  for (const icon of root.querySelectorAll('svg')) {
+    for (const node of icon.querySelectorAll('[mask]')) {
+      const id = node.getAttribute('mask').match(/^url\(#(.+)\)$/)?.[1];
+      assert.ok([...icon.querySelectorAll('mask')].some(mask => mask.id === id), `${id} points into its own icon`);
+    }
+  }
+}
+
+test('drawings that use IDs stay separate when repeated, server rendered and hydrated', async () => {
+  assert.deepEqual(withIds.map(([name]) => name).filter(name => !name.endsWith('FillIcon')).sort(),
+    ['BellCheckIcon', 'BellDotIcon', 'BellOffIcon', 'FaultIcon', 'LinkOffIcon', 'PinOffIcon', 'ShieldOffIcon', 'WifiOffIcon']);
+  assert.equal(withIds.length, 19);
+  const container = document.createElement('div');
+  container.innerHTML = renderToString(repeated());
+  assertIsolatedIds(container);
+  const markup = container.innerHTML, errors = [], consoleError = console.error;
+  console.error = (...args) => errors.push(args);
+  let root;
+  try {
+    await act(async () => { root = hydrateRoot(container, repeated(), { onRecoverableError: error => errors.push(error) }); });
+    assert.deepEqual(errors, []);
+    assert.equal(container.innerHTML, markup);
+    assertIsolatedIds(container);
+  } finally {
+    console.error = consoleError;
+    await act(async () => root?.unmount());
+  }
 });
 
 test('generator rejects unresolved references and duplicate names', () => {
-  assert.throws(() => generateIcons('<svg xmlns="http://www.w3.org/2000/svg"><symbol id="x"><path mask="url(#missing)"/></symbol></svg>'), /Missing ID/);
-  assert.throws(() => generateIcons('<svg xmlns="http://www.w3.org/2000/svg"><symbol id="x"/><symbol id="x"/></svg>'), /duplicate symbol/);
+  assert.throws(() => generateIcons(svg('<symbol id="x"><path mask="url(#missing)"/></symbol>')), /Missing ID/);
+  assert.throws(() => generateIcons(svg('<symbol id="x"/><symbol id="x"/>')), /duplicate symbol/);
+  assert.throws(() => generateIcons(svg('<symbol id="x"><text>x</text></symbol>')), /Unsupported SVG element text in x$/);
+  assert.throws(() => generateIcons(svg('<symbol id="x"><path d="~"/></symbol>')), /Unsupported character ~ in x$/);
+  // The renderer keeps one copy of the <svg> attributes.
+  assert.throws(() => generateIcons(svg('<symbol id="x" viewBox="0 0 24 24"/><symbol id="y" viewBox="0 0 16 16"/>')), /attributes differ from the other icons: y/);
 });
 
+async function bundle(contents) {
+  const result = await build({
+    absWorkingDir: packageRoot,
+    stdin: { contents, resolveDir: packageRoot, loader: 'ts' },
+    bundle: true, write: false, treeShaking: true, metafile: true, format: 'esm',
+    target: 'es2022', platform: 'browser', external: ['react', 'react-dom'],
+  });
+  const output = Object.values(result.metafile.outputs)[0];
+  return {
+    text: result.outputFiles[0].text,
+    inputs: Object.keys(output.inputs).filter(file => file !== '<stdin>'),
+    imports: [...new Set(output.imports.map(item => item.path))],
+    files: result.outputFiles.length,
+  };
+}
+
 test('a single icon import excludes unrelated drawings', async () => {
-  const result = await build({ stdin: { contents: "export { PlusIcon } from '@idenflu/idf-ui-react/icons'", resolveDir: new URL('..', import.meta.url).pathname }, bundle: true, write: false, format: 'esm', external: ['react', 'react/jsx-runtime'] });
-  assert.match(result.outputFiles[0].text, /M5 12h14/);
-  assert.doesNotMatch(result.outputFiles[0].text, /BookmarkIcon|PinOffIcon/);
+  const outline = await bundle("export { PlusIcon } from '@idenflu/idf-ui-react/icons'");
+  assert.match(outline.text, /M5 12h14/);
+  assert.doesNotMatch(outline.text, /BookmarkIcon|PinOffIcon|FillIcon/);
+  // Unused icons must not leave their own React import behind either.
+  assert.deepEqual([...outline.imports].sort(), ['react', 'react/jsx-runtime']);
+  const fill = await bundle("export { BellFillIcon } from '@idenflu/idf-ui-react/icons'");
+  assert.doesNotMatch(fill.text, /BellIcon|BookmarkFillIcon|PinOffIcon/);
+});
+
+test('the names entry carries only data', async () => {
+  for (const file of ['names.js', 'names.cjs']) assert.doesNotMatch(await read(`../dist/icons/${file}`), /\brequire\(|^import\b|\bfrom ['"]|use client|viewBox/m, file);
+  const names = await bundle("export { iconNames, fillIconNames } from '@idenflu/idf-ui-react/icons/names'");
+  assert.deepEqual([names.imports, names.inputs, names.files], [[], ['dist/icons/names.js'], 1]);
+  assert.match(names.text, /conveyor-junction/);
+  const types = await bundle("import type { IconName } from '@idenflu/idf-ui-react/icons/names'; import type { IconProps } from '@idenflu/idf-ui-react/icons/dynamic'; export type Item = { icon: IconName; props: IconProps };");
+  assert.deepEqual([types.imports, types.inputs, types.text.trim()], [[], [], '']);
+});
+
+test('the dynamic Icon and the name lists stay out of the other entries', async () => {
+  const dynamic = await bundle("export { Icon } from '@idenflu/idf-ui-react/icons/dynamic'");
+  assert.doesNotMatch(dynamic.text, /iconNames|FillIcon\b/);
+  assert.ok(!dynamic.inputs.some(file => file.endsWith('dist/index.js') || file.endsWith('icons/index.js') || file.endsWith('names.js')));
+  assert.deepEqual(Object.keys(await import('../dist/icons/dynamic.js')), ['Icon']);
+  assert.deepEqual(Object.keys(await import('../dist/icons/names.js')).sort(), ['fillIconNames', 'iconNames']);
+  const main = await import('../dist/index.js');
+  for (const entry of [main, icons]) for (const name of ['Icon', 'iconNames', 'fillIconNames']) assert.equal(entry[name], undefined, name);
+  for (const entry of ['@idenflu/idf-ui-react', '@idenflu/idf-ui-react/icons']) {
+    const { inputs } = await bundle(`export * from '${entry}'`);
+    assert.ok(!inputs.some(file => /icons\/(dynamic|names)\.js$/.test(file)), entry);
+  }
+  for (const file of ['index.js', 'index.cjs', 'icons/index.js', 'icons/index.cjs']) {
+    assert.doesNotMatch(await read(`../dist/${file}`), /\b(fillIconShapes|iconNames)\b/, file);
+  }
+});
+
+test('CommonJS consumers get the same names and drawings', () => {
+  const names = require('@idenflu/idf-ui-react/icons/names');
+  assert.deepEqual([names.iconNames, names.fillIconNames], [iconNames, fillIconNames]);
+  const dynamic = require('@idenflu/idf-ui-react/icons/dynamic');
+  assert.deepEqual(Object.keys(dynamic), ['Icon']);
+  assert.equal(renderToStaticMarkup(h(dynamic.Icon, { name: 'plus' })), renderToStaticMarkup(h(icons.PlusIcon)));
+  assert.deepEqual(Object.keys(require('@idenflu/idf-ui-react/icons')).sort(), Object.keys(icons).sort());
 });
 
 test('iconNames and fillIconNames list every public name once in alphabetical order', async () => {
-  const ids = text => [...parse(text).documentElement.children].map(symbol => symbol.id).sort();
+  const ids = text => symbolsOf(text).map(symbol => symbol.id).sort();
   assert.deepEqual(iconNames, ids(sprite));
-  assert.deepEqual(fillIconNames, ids(await readFile(new URL('../assets/icons/icons-fill.svg', import.meta.url), 'utf8')));
+  assert.deepEqual(fillIconNames, ids(fillSprite));
+  assert.deepEqual([iconNames.length, fillIconNames.length], [205, 22]);
+  for (const list of [iconNames, fillIconNames]) assert.equal(new Set(list).size, list.length);
   assert.ok(fillIconNames.every(name => iconNames.includes(name)));
   // The icons entry keeps exporting components only, so apps can still iterate over it.
-  assert.deepEqual(Object.keys(icons).sort(), iconNames.map(nameOf).sort());
-  const empty = generateIcons('<svg xmlns="http://www.w3.org/2000/svg"><symbol id="b"/><symbol id="a"/></svg>').get('../icon-names.ts');
+  assert.deepEqual(Object.keys(icons).sort(), [...iconNames.map(nameOf), ...fillIconNames.map(fillNameOf)].sort());
+  const source = await read('../src/icons/names.ts');
+  const typed = type => source.match(new RegExp(`export type ${type} = ([^;]+);`))[1].split(' | ').map(value => JSON.parse(value));
+  assert.deepEqual(typed('IconName'), iconNames);
+  assert.deepEqual(typed('FillIconName'), fillIconNames);
+  const empty = generateIcons(svg('<symbol id="b"/><symbol id="a"/>')).get('../names.ts');
   assert.match(empty, /export const iconNames: readonly IconName\[\] = \["a", "b"\];/);
   assert.match(empty, /export const fillIconNames: readonly FillIconName\[\] = \[\];/);
 });
 
-test('apps that only render Icon do not bundle the name lists', async () => {
-  const bundle = async name => (await build({ stdin: { contents: `export { ${name} } from '@idenflu/idf-ui-react'`, resolveDir: new URL('..', import.meta.url).pathname }, bundle: true, write: false, format: 'esm', external: ['react', 'react-dom', 'react/jsx-runtime'] })).outputFiles[0].text;
-  assert.match(await bundle('iconNames'), /conveyor-junction/);
-  assert.doesNotMatch(await bundle('Icon'), /conveyor-junction/);
+test('the dynamic Icon draws every name exactly like its component', () => {
+  // Instance IDs differ between two renders of the same drawing.
+  const markup = element => { let ids = 0; const seen = new Map(); return renderToStaticMarkup(element).replace(/(id="|url\(#)([^")]+)/g, (_, before, id) => {
+    if (!seen.has(id)) seen.set(id, `id-${ids++}`);
+    return before + seen.get(id);
+  }); };
+  for (const props of [{}, { size: 24, label: '이름', className: 'app-icon', style: { color: 'red' }, 'data-test': 'one', strokeWidth: 2 }]) {
+    for (const name of iconNames) assert.equal(markup(h(Icon, { ...props, name })), markup(h(icons[nameOf(name)], props)), name);
+    for (const name of fillIconNames) assert.equal(markup(h(Icon, { ...props, name, variant: 'fill' })), markup(h(icons[fillNameOf(name)], props)), `${name} fill`);
+  }
+});
+
+test('the package CSS has no icon masks or name classes', async () => {
+  const styles = await read('../dist/styles.css');
+  assert.match(styles, /\.idsIcon-root \{/);
+  assert.doesNotMatch(styles, /\.icon-[a-z]|--icon\s*:|var\(--icon\)|\.idsIcon-fill/);
 });
 
 test('renamed and removed icons expose only their intended component names', () => {
@@ -99,24 +234,7 @@ test('renamed and removed icons expose only their intended component names', () 
   for (const name of ['AddIcon', 'CloseIcon', 'CloseCircleIcon', 'ErrorCircleIcon', 'EyeOffIcon', 'MicrosoftExcelIcon', 'RefreshIcon', 'RemoveIcon', 'Trash2Icon', 'BriefcaseIcon', 'CartIcon', 'CreditCardIcon', 'CrownIcon', 'IdCardIcon', 'ReceiptIcon', 'PersonIcon']) assert.equal(icons[name], undefined, name);
 });
 
-test('name-based icons and CSS masks cover the same final sprite symbols', async () => {
-  const symbols = [...parse(sprite).documentElement.children];
-  const names = await readFile(new URL('../src/icons/icon-names.ts', import.meta.url), 'utf8');
-  const css = await readFile(new URL('../src/components/icon/icon.css', import.meta.url), 'utf8');
-  for (const symbol of symbols) {
-    assert.ok(names.includes(JSON.stringify(symbol.id)), symbol.id);
-    const rule = css.split('\n').find(line => line.startsWith(`.icon-${symbol.id} {`));
-    assert.ok(rule, symbol.id);
-    const encoded = rule.match(/data:image\/svg\+xml,([^" ]+)/)?.[1];
-    assert.ok(encoded, symbol.id);
-    const mask = parse(decodeURIComponent(encoded)).documentElement;
-    assert.equal(mask.localName, 'svg');
-    assert.equal(mask.querySelectorAll('*').length, symbol.querySelectorAll('*').length, symbol.id);
-  }
-  assert.doesNotMatch(css, /assets\/icons\//);
-});
-
-test('equipment and logistics icons are public by name and as components with readable small shapes', async () => {
+test('equipment and logistics icons are public by name and as components with readable small shapes', () => {
   const added = ['motor', 'sensor', 'roller', 'gear', 'valve', 'pump', 'robot-arm', 'agv', 'amr', 'lift', 'sorter',
     'conveyor-belt', 'conveyor-roller', 'conveyor-chain', 'conveyor-curve', 'conveyor-junction',
     'forklift', 'pallet', 'storage-rack', 'platform-cart', 'cargo-container',
@@ -124,8 +242,7 @@ test('equipment and logistics icons are public by name and as components with re
     'emergency-stop', 'preventive-maintenance', 'fault', 'vibration', 'pressure'];
   assert.equal(new Set(added).size, 32);
   const symbols = new Map([...parse(sprite).documentElement.children].map(symbol => [symbol.id, symbol]));
-  const names = await readFile(new URL('../src/icons/icon-names.ts', import.meta.url), 'utf8');
-  const drawings = new Set();
+  const seen = new Set();
   // Existing names and public paths stay available next to the new detailed variants.
   for (const name of ['conveyor', 'package', 'barcode', 'qr-code', 'scan-line', 'truck', 'warehouse', 'wrench']) {
     assert.ok(symbols.has(name), name);
@@ -134,7 +251,7 @@ test('equipment and logistics icons are public by name and as components with re
   for (const name of added) {
     const symbol = symbols.get(name);
     assert.ok(symbol, name);
-    assert.ok(names.includes(JSON.stringify(name)), name);
+    assert.ok(iconNames.includes(name), name);
     const component = icons[nameOf(name)];
     assert.ok(component, nameOf(name));
     const decorative = parse(renderToStaticMarkup(React.createElement(component))).documentElement;
@@ -144,13 +261,10 @@ test('equipment and logistics icons are public by name and as components with re
     assert.equal(labelled.getAttribute('role'), 'img', name);
     assert.equal(labelled.getAttribute('aria-label'), name);
     assert.equal(labelled.getAttribute('width'), '24', name);
-    const span = parse(`<root>${renderToStaticMarkup(React.createElement(Icon, { name, size: 24 }))}</root>`).documentElement.firstElementChild;
-    assert.equal(span.getAttribute('class'), `idsIcon-root idsIcon icon-${name}`);
-    assert.equal(span.getAttribute('aria-hidden'), 'true');
     // A drawing must not reuse another icon's shapes, so similar pairs such as agv/amr stay distinct.
     const drawing = symbol.innerHTML.replace(/\s+/g, ' ').trim();
-    assert.ok(!drawings.has(drawing), name);
-    drawings.add(drawing);
+    assert.ok(!seen.has(drawing), name);
+    seen.add(drawing);
     for (const node of symbol.querySelectorAll('*')) {
       for (const attr of ['stroke-width']) if (node.hasAttribute(attr) && node.closest('mask') === null) assert.equal(node.getAttribute(attr), '1.5', `${name}: ${attr}`);
       // Every drawing stays inside the 24×24 canvas including the 1.5px stroke.

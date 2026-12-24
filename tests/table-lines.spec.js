@@ -116,7 +116,7 @@ test('four combinations draw only the chosen lines and keep the layout', { tag: 
 
 test('top, bottom and row lines stay without the side borders', { tag: '@theme' }, async ({ page }, info) => {
   await mount(page, info.project.use.colorScheme);
-  const [border, subtle] = await page.evaluate(() => ['--border', '--border-subtle'].map(name => {
+  const [border, subtle] = await page.evaluate(() => ['--ids-border', '--ids-border-subtle'].map(name => {
     const probe = document.body.appendChild(document.createElement('span'));
     probe.style.color = `var(${name})`;
     const color = getComputedStyle(probe).color;
@@ -172,7 +172,7 @@ test('the selected row bar and the focus ring stay whole at the open edge', { ta
   expect(shadow).toContain('2px 0px 0px 0px inset');
   expect(shadow).toContain('-1px 0px 0px 0px inset');
   const wide = page.locator('#wide .idsTable-scroll');
-  await expect(wide).toHaveAttribute('data-scroll-end', '');
+  await expect(wide).toHaveAttribute('data-scroll-end', 'true');
   // The shade reaches the open edge but not the lines above and below the table.
   const shade = await wide.evaluate(element => {
     const style = getComputedStyle(element, '::after');

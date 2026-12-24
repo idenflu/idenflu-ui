@@ -5,6 +5,7 @@ import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared
 import { type Size } from "../../shared/types";
 import { useValue } from "../../shared/use-value";
 import { useFormReset } from "../../shared/use-form-reset";
+import { slideIndicator } from "../../shared/slide-indicator";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 
 export interface SegmentedOption {
@@ -17,6 +18,11 @@ export interface SegmentedOption {
    * @defaultValue false
    */
   disabled?: boolean;
+}
+
+export interface SegmentedClassNames {
+  /** 선택 항목 버튼입니다. */
+  item?: string;
 }
 
 export interface SegmentedProps extends FocusWithinProps {
@@ -66,7 +72,7 @@ export interface SegmentedProps extends FocusWithinProps {
   motion?: boolean;
   /**
    * 선택 전환 시간(ms). 0이면 즉시 전환합니다.
-   * @defaultValue --motion-fast (120ms)
+   * @defaultValue --ids-motion-fast (120ms)
    */
   motionDuration?: number;
   /**
@@ -74,17 +80,14 @@ export interface SegmentedProps extends FocusWithinProps {
    * @defaultValue undefined
    */
   className?: string;
+  /**
+   * 각 선택 항목에 클래스를 추가합니다.
+   * @defaultValue undefined
+   */
+  classNames?: SegmentedClassNames;
 }
 
-const segmentedClasses = cva("idsControl idsSegmented-root", {
-  variants: {
-    size: {
-      sm: "idsSegmented-sm",
-      md: "idsSegmented-md",
-      lg: "idsSegmented-lg",
-    },
-  },
-});
+const segmentedClasses = cva("idsControl idsSegmented-root");
 
 /**
  * Position of an option from the padding edge of its group. Rounded offsets would leave
@@ -109,7 +112,7 @@ function itemBox(item: HTMLElement) {
   };
 }
 
-function placeIndicator(indicator: HTMLSpanElement, item: HTMLButtonElement) {
+function placeIndicator(indicator: HTMLElement, item: HTMLButtonElement) {
   const { left, top, width, height } = itemBox(item);
   indicator.style.transform = `translate(${left}px, ${top}px)`;
   indicator.style.width = `${width}px`;
@@ -140,25 +143,7 @@ function useSelectionMotion(current: string, enabled: boolean) {
       return;
     }
 
-    // On rapid changes, let the running transition retarget from its current position.
-    if (bar.hidden) {
-      placeIndicator(bar, from);
-      bar.hidden = false;
-      void bar.offsetWidth; // Establish the starting position before setting the target.
-    }
-    placeIndicator(bar, to);
-    const transitions = bar.getAnimations();
-    if (!transitions.length) {
-      bar.hidden = true;
-      return;
-    }
-    let active = true;
-    Promise.allSettled(transitions.map((animation) => animation.finished)).then(() => {
-      if (active) bar.hidden = true;
-    });
-    return () => {
-      active = false;
-    };
+    return slideIndicator(bar, from, to, placeIndicator);
   }, [current, enabled]);
   return { selected, indicator };
 }
@@ -215,7 +200,7 @@ function arrangeOptions(root: HTMLElement) {
   const wrapped = root.hasAttribute("data-wrap");
   if (!wrapped && items.every((item) => widthOf(item) <= equal + 0.5)) return;
 
-  root.setAttribute("data-measure", "");
+  root.setAttribute("data-measure", "true");
   const widths = items.map(widthOf);
   root.removeAttribute("data-measure");
   const full = Math.max(...widths) * items.length + gap * (items.length - 1);
@@ -223,7 +208,7 @@ function arrangeOptions(root: HTMLElement) {
     root.removeAttribute("data-wrap");
     for (const item of items) delete item.dataset.corners;
     root.style.removeProperty("grid-template-columns");
-    root.style.removeProperty("--_segmented-full");
+    root.style.removeProperty("--_ids-segmented-full");
     return;
   }
   // The spare half pixel keeps a rounded column from breaking its label.
@@ -235,8 +220,8 @@ function arrangeOptions(root: HTMLElement) {
   root.style.gridTemplateColumns = columnWidths(widths, count)
     .map((width) => `minmax(0, ${width + extra}fr)`)
     .join(" ");
-  root.style.setProperty("--_segmented-full", `${full}px`);
-  root.setAttribute("data-wrap", "");
+  root.style.setProperty("--_ids-segmented-full", `${full}px`);
+  root.setAttribute("data-wrap", "true");
   markCorners(items, count);
 }
 
@@ -256,6 +241,7 @@ export const Segmented = React.forwardRef<
   motion = true,
   motionDuration,
   className,
+  classNames,
   onFocus,
   onBlur,
   ...rest
@@ -269,7 +255,7 @@ export const Segmented = React.forwardRef<
   const { selected, indicator } = useSelectionMotion(current, !disabled && duration !== 0);
   const style =
     duration !== undefined && Number.isFinite(duration) && duration >= 0
-      ? ({ "--_segmented-duration": `${duration}ms` } as React.CSSProperties)
+      ? ({ "--_ids-segmented-duration": `${duration}ms` } as React.CSSProperties)
       : undefined;
   useFormReset(root, reset);
   React.useImperativeHandle(ref, () => root.current!, []);
@@ -308,7 +294,7 @@ export const Segmented = React.forwardRef<
       {...dataAttributes(rest)}
       ref={root}
       id={id}
-      className={segmentedClasses({ size, className })}
+      className={segmentedClasses({ className })}
       style={style}
       role="group"
       aria-label={label}
@@ -325,7 +311,7 @@ export const Segmented = React.forwardRef<
           key={option.value}
           ref={current === option.value ? selected : undefined}
           type="button"
-          className="idsSegmented-item"
+          className={`idsSegmented-item${classNames?.item ? ` ${classNames.item}` : ""}`}
           aria-pressed={current === option.value}
           disabled={disabled || option.disabled}
           onClick={() => setCurrent(option.value)}

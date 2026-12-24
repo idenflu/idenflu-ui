@@ -11,7 +11,7 @@ dom.window.HTMLDialogElement.prototype.close = function () { this.removeAttribut
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
-const { Dialog, Drawer, Popover } = await import('../dist/index.js');
+const { Dialog, DialogActions, Drawer, Popover, ToastProvider, useToast } = await import('../dist/index.js');
 const {act, createElement:h} = React;
 after(() => dom.window.close());
 
@@ -21,6 +21,25 @@ function fixture() {
   return {render:element => act(async () => root.render(element)), dispose:async () => {await act(async () => root.unmount());node.remove();}};
 }
 const props = {onOpenChange() {}};
+
+test('toasts still clear the action row when Dialog changes its classes', async () => {
+  const f = fixture(), actions = React.createRef();
+  let api;
+  function Capture() { api = useToast(); return null; }
+  try {
+    await f.render(h(ToastProvider, {duration:null}, h(Capture),
+      h(Dialog, {...props, open:true}, h(DialogActions, {ref:actions}, '저장'))));
+    actions.current.className = 'renamed';
+    const dialog = actions.current.closest('dialog');
+    dialog.getBoundingClientRect = () => ({top:0, bottom:500});
+    actions.current.getBoundingClientRect = () => ({left:10, right:200, top:400, bottom:440});
+    await act(async () => { api.show({message:'완료'}); });
+    const region = dialog.querySelector('.idsToastRegion-root');
+    region.getBoundingClientRect = () => ({left:20, right:150, top:390, bottom:450});
+    window.dispatchEvent(new Event('resize'));
+    assert.equal(region.style.translate, '0px -50px');
+  } finally { await f.dispose(); }
+});
 
 test('initial focus targets only a modal descendant and does not repeat on content updates', async () => {
   const f = fixture(), focusRef = React.createRef();
@@ -53,12 +72,12 @@ test('Dialog restores authored overflow styles and priorities without removing u
     assert.equal(root.style.overflow, 'hidden');
     assert.equal(body.style.overflow, 'hidden');
     assert.equal(root.style.getPropertyPriority('overflow'), 'important');
-    root.style.setProperty('--font-size-base', '18px');
+    root.style.setProperty('--ids-font-size-base', '18px');
     await f.render(h(Dialog, {...props,open:false}, '처리 중'));
     assert.equal(root.style.getPropertyValue('overflow-x'), 'clip');
     assert.equal(root.style.getPropertyValue('overflow-y'), 'scroll');
     assert.equal(root.style.getPropertyPriority('overflow-y'), 'important');
-    assert.equal(root.style.getPropertyValue('--font-size-base'), '18px');
+    assert.equal(root.style.getPropertyValue('--ids-font-size-base'), '18px');
     assert.equal(body.style.overflow, 'auto');
     assert.equal(body.style.getPropertyPriority('overflow'), 'important');
   } finally {await f.dispose();root.removeAttribute('style');body.removeAttribute('style');}

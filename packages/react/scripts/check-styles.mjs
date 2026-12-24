@@ -15,151 +15,193 @@ const assetRoot = packageRoot;
 export const undeclaredTokens = [
   {
     kind: "public",
+    reason: "Optional theme colors for control states and readable text on customized fills.",
+    names: [
+      "--ids-border-field",
+      "--ids-border-field-hover",
+      "--ids-danger-control",
+      "--ids-danger-control-hover",
+      "--ids-danger-control-pressed",
+      "--ids-danger-fill-text",
+      "--ids-danger-tint",
+      "--ids-danger-tint-text",
+      "--ids-date-picker-selected-bg-hover",
+      "--ids-date-picker-selected-text",
+      "--ids-field-error-text",
+      "--ids-info-fill-text",
+      "--ids-info-tint",
+      "--ids-info-tint-text",
+      "--ids-primary-control",
+      "--ids-primary-control-hover",
+      "--ids-primary-control-pressed",
+      "--ids-primary-fill-text",
+      "--ids-primary-tint",
+      "--ids-primary-tint-text",
+      "--ids-selection-checked-mark",
+      "--ids-success-fill-text",
+      "--ids-text-on-danger",
+      "--ids-text-on-primary",
+      "--ids-warning-fill-text",
+    ],
+  },
+  {
+    kind: "public",
     reason: "Spinner indicator, track and duration overrides can come from an ancestor.",
-    names: ["--spinner-color", "--spinner-track", "--spinner-duration"],
+    names: ["--ids-spinner-color", "--ids-spinner-track", "--ids-spinner-duration"],
   },
   {
     kind: "public",
     reason: "Button override hooks. Declaring them would hide app values.",
     names: [
-      "--button-bg",
-      "--button-bg-hover",
-      "--button-bg-pressed",
-      "--button-border",
-      "--button-text",
-      "--button-text-pressed",
-      "--button-tint-hover",
-      "--button-tint-pressed",
+      "--ids-button-bg",
+      "--ids-button-bg-hover",
+      "--ids-button-bg-pressed",
+      "--ids-button-border",
+      "--ids-button-text",
+      "--ids-button-text-pressed",
+      "--ids-button-tint-hover",
+      "--ids-button-tint-pressed",
     ],
+  },
+  {
+    kind: "public",
+    reason: "Link text colors that apps set on a colored area or one link.",
+    names: ["--ids-link-color", "--ids-link-color-hover"],
   },
   {
     kind: "public",
     reason: "Field override hooks. Declaring them would hide app values.",
     names: [
-      "--field-bg",
-      "--field-fill-bg",
-      "--field-border",
-      "--field-border-hover",
-      "--field-text",
-      "--field-label-width",
+      "--ids-field-bg",
+      "--ids-field-fill-bg",
+      "--ids-field-border",
+      "--ids-field-border-hover",
+      "--ids-field-text",
+      "--ids-field-label-width",
     ],
   },
   {
     kind: "public",
     reason: "Badge type inputs that apps set on the root.",
-    names: ["--badge-base-font-size", "--badge-base-line-height"],
+    names: ["--ids-badge-base-font-size", "--ids-badge-base-line-height"],
   },
   {
     kind: "public",
     reason: "Badge, Chip and Dialog override hooks. Declaring them would hide app values.",
     names: [
-      "--badge-bg",
-      "--badge-text",
-      "--badge-fill-bg",
-      "--chip-background",
-      "--chip-border",
-      "--chip-border-hover",
-      "--chip-text",
-      "--chip-pressed-background",
-      "--chip-padding-inline",
-      "--chip-font-size",
-      "--dialog-shadow",
+      "--ids-badge-bg",
+      "--ids-badge-text",
+      "--ids-badge-fill-bg",
+      "--ids-chip-background",
+      "--ids-chip-border",
+      "--ids-chip-border-hover",
+      "--ids-chip-text",
+      "--ids-chip-pressed-background",
+      "--ids-chip-padding-inline",
+      "--ids-chip-font-size",
+      "--ids-dialog-shadow",
+      "--ids-dialog-size",
     ],
   },
   {
     kind: "public",
     reason: "Filled Toast text colors for apps that change status colors.",
     names: [
-      "--toast-on-info",
-      "--toast-on-success",
-      "--toast-on-warning",
-      "--toast-on-danger",
+      "--ids-toast-on-info",
+      "--ids-toast-on-success",
+      "--ids-toast-on-warning",
+      "--ids-toast-on-danger",
     ],
   },
   {
     kind: "public",
     reason: "Grid container widths are configurable on the app root or any subtree.",
     names: [
-      "--grid-breakpoint-sm",
-      "--grid-breakpoint-md",
-      "--grid-breakpoint-lg",
-      "--grid-breakpoint-xl",
+      "--ids-grid-breakpoint-sm",
+      "--ids-grid-breakpoint-md",
+      "--ids-grid-breakpoint-lg",
+      "--ids-grid-breakpoint-xl",
     ],
   },
   {
     kind: "public",
     reason: "Chart colors and sizes that apps set on the root, an area or one chart.",
     names: [
-      "--chart-surface",
-      "--chart-grid",
-      "--chart-baseline",
-      "--chart-selection",
-      "--chart-reference",
-      "--chart-area",
-      "--chart-line-width",
-      "--chart-series-1",
-      "--chart-series-2",
-      "--chart-series-3",
-      "--chart-series-4",
-      "--chart-bar-emphasis",
-      "--chart-bar-muted",
-      "--chart-bar-border",
-      "--chart-bar-radius",
+      "--ids-chart-surface",
+      "--ids-chart-grid",
+      "--ids-chart-baseline",
+      "--ids-chart-selection",
+      "--ids-chart-reference",
+      "--ids-chart-area",
+      "--ids-chart-line-width",
+      "--ids-chart-series-1",
+      "--ids-chart-series-2",
+      "--ids-chart-series-3",
+      "--ids-chart-series-4",
+      "--ids-chart-bar-emphasis",
+      "--ids-chart-bar-muted",
+      "--ids-chart-bar-border",
+      "--ids-chart-bar-radius",
     ],
   },
   {
     kind: "runtime",
     reason: "Charts write the color of one series given by the app.",
-    names: ["--_chart-color"],
+    names: ["--_ids-chart-color"],
   },
   {
     kind: "runtime",
     reason: "Charts write the colors given by the app for each theme.",
-    pattern: /^--_chart-(light|dark)-[1-4]$/,
+    pattern: /^--_ids-chart-(light|dark)-[1-4]$/,
+  },
+  {
+    kind: "runtime",
+    reason: "PieChart writes the largest width that the app gives it.",
+    names: ["--_ids-pie-size", "--_ids-pie-room"],
   },
   {
     kind: "public",
     reason: "Select icon size that apps set on a field or an area.",
-    names: ["--icon-size"],
+    names: ["--ids-icon-size"],
   },
   {
     kind: "runtime",
     reason: "Slider writes the filled track position as an inline style.",
-    names: ["--fill", "--fill-position"],
+    names: ["--_ids-slider-fill", "--_ids-slider-fill-position"],
+  },
+  {
+    kind: "runtime",
+    reason: "TextArea writes its rows and maxRows while the text sets the height.",
+    names: ["--_ids-textarea-rows", "--_ids-textarea-max-rows"],
   },
   {
     kind: "runtime",
     reason: "Progress writes the indeterminate bar position.",
-    names: ["--progress-position"],
+    names: ["--_ids-progress-position"],
   },
   {
     kind: "runtime",
     reason: "PopupLayer writes the viewport width available to a popup.",
-    names: ["--popup-available-width"],
+    names: ["--_ids-popup-available-width"],
   },
   {
     kind: "runtime",
     reason: "Inline MultiSelect tags write the width of the overflow count.",
-    names: ["--_select-more-width"],
+    names: ["--_ids-select-more-width"],
   },
   {
     kind: "runtime",
     reason: "DataGrid writes the measured width of its sticky start columns.",
-    names: ["--_data-grid-pinned-width"],
+    names: ["--_ids-data-grid-pinned-width"],
   },
   {
-    kind: "compatibility",
-    reason:
-      "Undocumented hooks that existing apps may set; the fallback is the default.",
-    names: [
-      "--field-fill-disabled-background",
-      "--toast-focus",
-      "--date-popup-available-height",
-    ],
+    kind: "runtime",
+    reason: "DescriptionList writes the largest number of columns.",
+    names: ["--_ids-description-list-columns"],
   },
 ];
 
-const stripComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, "");
+const stripComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, comment => comment.replace(/[^\n]/g, " "));
 const covers = (entry, name) =>
   entry.names ? entry.names.includes(name) : entry.pattern.test(name);
 
@@ -182,7 +224,8 @@ export function checkStyleTokens(sheets, { allow = [] } = {}) {
       const name = match[1];
       if (declared.has(name) || entries.some((entry) => covers(entry, name)))
         continue;
-      throw new Error(`Undefined token in ${sheet.file}: ${name}`);
+      const line = sheet.text.slice(0, match.index).split("\n").length;
+      throw new Error(`Undefined token in ${sheet.file}: ${name} (line ${line})`);
     }
   }
 }
@@ -245,7 +288,7 @@ export async function checkPackageStyles({
   await walk(resolve(root, "src"));
   for (const path of actual)
     if (!expected.has(path))
-      throw new Error(`CSS source missing from bundle inputs: ${path}`);
+      throw new Error(`CSS source missing from bundle inputs: ${path}:1`);
   for (const path of expected)
     if (!actual.has(path)) throw new Error(`Missing CSS source: ${path}`);
   const sheets = await Promise.all(
@@ -267,7 +310,12 @@ if (
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
   const sheets = await checkPackageStyles();
+  const { checkStylePolicy } = await import("./style-policy.mjs");
+  const { coverage, findings } = await checkStylePolicy(undeclaredTokens, {
+    prune: process.argv.includes("--prune"),
+  });
   console.log(
-    `${sheets.length} package CSS sources, standalone tokens and assets checked`
+    `${sheets.length} package CSS sources, standalone tokens and assets checked, ` +
+    `${Object.keys(coverage).length} component folders, ${findings.length} tracked exceptions`
   );
 }

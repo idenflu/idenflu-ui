@@ -1,51 +1,39 @@
 /*
- * --dialog-size and --dialog-shadow are public hooks. They are only read, so a
+ * --ids-dialog-size and --ids-dialog-shadow are public hooks. They are only read, so a
  * value on the dialog or on an ancestor area applies; the numeric size prop
- * writes --dialog-size on the dialog. Size presets win over both.
+ * writes --_ids-dialog-size on the dialog. Size presets win over both.
  */
 .idsDialog-root {
-  --_dialog-size: initial;
+  --_ids-dialog-size: initial;
+  --_ids-control-step: initial;
 
   position: fixed;
   /* Modal dialogs use the top layer; this orders non-modal ones. */
-  z-index: var(--z-dialog);
-  width: var(--_dialog-size, var(--dialog-size, fit-content));
+  z-index: var(--ids-z-dialog);
+  width: var(--_ids-dialog-size, var(--ids-dialog-size, fit-content));
   max-width: calc(100% - 60px);
   max-height: calc(100% - 60px);
   padding: 0;
   border: none;
-  border-radius: var(--control-radius);
-  background: var(--surface-raised);
+  border-radius: var(--ids-control-radius);
+  background: var(--ids-surface-raised);
   /* The UA dialog color is CanvasText, which stays black in the dark theme unless the app sets color-scheme. */
-  color: var(--text);
-  box-shadow: var(--dialog-shadow, var(--shadow-dialog));
+  color: var(--ids-text);
+  box-shadow: var(--ids-dialog-shadow, var(--ids-shadow-dialog));
   overflow: auto;
   overscroll-behavior: contain;
 
-  &[data-size="sm"] {
-    --_dialog-size: 360px;
-  }
-
-  &[data-size="md"] {
-    --_dialog-size: 640px;
-  }
-
-  &[data-size="lg"] {
-    --_dialog-size: 800px;
-  }
-
   &::backdrop {
-    background: var(--overlay-backdrop);
+    background: var(--ids-overlay-backdrop);
   }
 
   & > :where(header) {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: var(--space-04);
-    padding-block: var(--space-04);
-    padding-inline: var(--space-04);
-    overflow-wrap: anywhere;
+    gap: var(--ids-space-04);
+    padding-block: var(--ids-space-04);
+    padding-inline: var(--ids-space-04);
 
     & > :where(:first-child) {
       flex: 1 1 auto;
@@ -56,19 +44,15 @@
       flex: none;
     }
 
-    & .idsDialog-title {
-      padding: 0;
-    }
-
     /* Reset UA margins without outranking app rules for the same slots. */
     & :where(.idsDialog-title + p) {
-      margin-block: var(--space-01) 0;
+      margin-block: var(--ids-space-01) 0;
       margin-inline: 0;
     }
 
     /* Text and Caption set their own color. */
-    & :where(.idsDialog-title + p:not(.idsText-root, .idsCaption-root)) {
-      color: var(--text-secondary);
+    & :where(.idsDialog-title + p:not([data-ids-typography="true"])) {
+      color: var(--ids-text-secondary);
     }
   }
 
@@ -78,9 +62,9 @@
 
   /*
    * A closed dialog is still on screen while it fades out, so its layout does not depend
-   * on [open]. The repeated class keeps the specificity these rules had with [open].
+   * on [open].
    */
-  &.idsDialog-root:where(:has(> .idsDialog-content)) {
+  &:where(:has(> .idsDialog-content)) {
     flex-direction: column;
     overflow: hidden;
 
@@ -88,7 +72,7 @@
       flex: none;
     }
 
-    & > .idsDialog-content {
+    :where(&) > .idsDialog-content {
       flex: 1 1 auto;
       min-height: 0;
       overflow: auto;
@@ -97,11 +81,23 @@
   }
 }
 
+.idsDialog-sm {
+  --_ids-dialog-size: 360px;
+}
+
+.idsDialog-md {
+  --_ids-dialog-size: 640px;
+}
+
+.idsDialog-lg {
+  --_ids-dialog-size: 800px;
+}
+
 /*
  * A non-modal dialog the app does not position opens where a modal one does.
  * Without specificity, any app class for its margin or insets wins.
  */
-:where(.idsDialog-root[data-centered]) {
+:where(.idsDialog-root[data-centered="true"]) {
   inset-block: 0;
   margin: auto;
 }
@@ -112,31 +108,31 @@
  * while it closes, continues from what is on screen. Drawer sets its own distances.
  */
 .idsDialog-motion {
-  --_dialog-enter-duration: var(--motion-normal);
-  --_dialog-exit-duration: var(--motion-fast);
-  --_dialog-enter-distance: 8px;
-  --_dialog-exit-distance: 0px;
+  --_ids-dialog-enter-duration: var(--ids-motion-normal);
+  --_ids-dialog-exit-duration: var(--ids-motion-fast);
+  --_ids-panel-enter-distance: 8px;
+  --_ids-panel-exit-distance: 0px;
   /* The side the panel comes from: 1, 0 or -1 on each axis. */
-  --_dialog-from-x: 0;
-  --_dialog-from-y: 1;
-  --_dialog-enter-opacity: 0;
+  --_ids-panel-from-x: 0;
+  --_ids-panel-from-y: 1;
+  --_ids-panel-enter-opacity: 0;
 
   @media (prefers-reduced-motion: no-preference) {
     &[open] {
-      transition: opacity var(--motion-fast) var(--motion-easing-out),
-        translate var(--_dialog-enter-duration) var(--motion-easing-out);
+      transition: opacity var(--ids-motion-fast) var(--ids-motion-easing-out),
+        translate var(--_ids-dialog-enter-duration) var(--ids-motion-easing-out);
 
       &::backdrop {
-        transition: opacity var(--_dialog-enter-duration)
-          var(--motion-easing-out);
+        transition: opacity var(--_ids-dialog-enter-duration)
+          var(--ids-motion-easing-out);
       }
     }
 
     @starting-style {
       &[open] {
-        opacity: var(--_dialog-enter-opacity);
-        translate: calc(var(--_dialog-from-x) * var(--_dialog-enter-distance))
-          calc(var(--_dialog-from-y) * var(--_dialog-enter-distance));
+        opacity: var(--_ids-panel-enter-opacity);
+        translate: calc(var(--_ids-panel-from-x) * var(--_ids-panel-enter-distance))
+          calc(var(--_ids-panel-from-y) * var(--_ids-panel-enter-distance));
 
         &::backdrop {
           opacity: 0;
@@ -150,56 +146,53 @@
      * browser treats the dialog as inert, so it takes no clicks and no Tab focus.
      */
     @supports (overlay: auto) {
-      &:not([open]) {
+      &:where(:not([open])) {
         opacity: 0;
-        translate: calc(var(--_dialog-from-x) * var(--_dialog-exit-distance))
-          calc(var(--_dialog-from-y) * var(--_dialog-exit-distance));
-        transition: opacity var(--_dialog-exit-duration)
-            var(--motion-easing-out),
-          translate var(--_dialog-exit-duration) var(--motion-easing-out),
-          display var(--_dialog-exit-duration) allow-discrete,
-          overlay var(--_dialog-exit-duration) allow-discrete;
+        translate: calc(var(--_ids-panel-from-x) * var(--_ids-panel-exit-distance))
+          calc(var(--_ids-panel-from-y) * var(--_ids-panel-exit-distance));
+        transition: opacity var(--_ids-dialog-exit-duration)
+            var(--ids-motion-easing-out),
+          translate var(--_ids-dialog-exit-duration) var(--ids-motion-easing-out),
+          display var(--_ids-dialog-exit-duration) allow-discrete,
+          overlay var(--_ids-dialog-exit-duration) allow-discrete;
 
         &::backdrop {
           opacity: 0;
-          transition: opacity var(--_dialog-exit-duration)
-              var(--motion-easing-out),
-            display var(--_dialog-exit-duration) allow-discrete,
-            overlay var(--_dialog-exit-duration) allow-discrete;
+          transition: opacity var(--_ids-dialog-exit-duration)
+              var(--ids-motion-easing-out),
+            display var(--_ids-dialog-exit-duration) allow-discrete,
+            overlay var(--_ids-dialog-exit-duration) allow-discrete;
         }
       }
     }
   }
 }
 
-/* A numeric size stays on its dialog, not on dialogs opened inside it. */
-:where(.idsDialog-root[style*="--dialog-size"]) > * {
-  --dialog-size: initial;
-}
-
 .idsDialog-divided {
-  & > :is(header, .idsDialog-title) {
-    border-bottom: 1px solid var(--border);
+  :where(&) > :is(header, .idsDialog-title) {
+    border-bottom: 1px solid var(--ids-border);
   }
 
-  & .idsDialog-actions {
-    border-top: 1px solid var(--border);
+  :where(&) .idsDialog-actions {
+    border-top: 1px solid var(--ids-border);
   }
 }
 
 .idsDialog-title {
   margin: 0;
-  padding-block: var(--space-04);
-  padding-inline: var(--space-04);
-  font-weight: var(--font-weight-medium);
-  overflow-wrap: anywhere;
+  padding-block: var(--ids-space-04);
+  padding-inline: var(--ids-space-04);
+  font-weight: var(--ids-font-weight-medium);
+}
+
+:where(.idsDialog-root > header) .idsDialog-title {
+  padding: 0;
 }
 
 .idsDialog-content {
-  color: var(--text);
-  padding-block: var(--space-04);
-  padding-inline: var(--space-04);
-  overflow-wrap: anywhere;
+  color: var(--ids-text);
+  padding-block: var(--ids-space-04);
+  padding-inline: var(--ids-space-04);
 }
 
 .idsDialog-actions {
@@ -207,11 +200,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--space-02);
-  padding-block: var(--space-04);
-  padding-inline: var(--space-04);
-
-  & > :is(.idsButton-root:not(.idsButton-icon)) {
-    min-width: min(84px, 100%);
-  }
+  gap: var(--ids-space-02);
+  padding-block: var(--ids-space-04);
+  padding-inline: var(--ids-space-04);
 }

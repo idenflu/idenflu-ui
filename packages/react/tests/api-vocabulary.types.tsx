@@ -24,7 +24,7 @@ import type { PopupAlign } from '../dist/index.js';
 <Badge dot shape="pill" />;
 // @ts-expect-error Skeleton has no pill shape.
 <Skeleton shape="pill" />;
-// @ts-expect-error Card follows --control-radius instead of accepting shape.
+// @ts-expect-error Card follows --ids-control-radius instead of accepting shape.
 <Card shape="rounded" />;
 // @ts-expect-error The bordered card is the default variant.
 <Card variant="outline" />;

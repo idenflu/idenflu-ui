@@ -309,7 +309,7 @@ export function LatestRequestDemo() {
       <ul className="site-stack">
         <li>앱은 새 조회를 시작할 때 이전 요청을 AbortController로 취소하고, 응답을 반영하기 전에 그 요청의 signal이 취소되었는지 확인합니다. 초기화와 화면 이탈도 같은 방법으로 늦은 응답을 버립니다.</li>
         <li>DataState와 useDataState는 load에 같은 규칙을 적용합니다. 검색 조건을 서버에 보내는 조회처럼 요청을 직접 관리할 때 이 예제의 방법을 사용합니다.</li>
-        <li>Button의 loading과 영역의 aria-busy는 진행 중임을 알릴 뿐 요청 순서를 정하지 않습니다. 저장처럼 결과를 바꾸는 요청의 중복은 서버도 막아야 합니다. <a href="#/patterns/form/states?section=form-save-pending-title">저장 중복 방지 예제</a>를 참고하세요.</li>
+        <li>Button의 loading과 영역의 aria-busy는 진행 중임을 알릴 뿐 요청 순서를 정하지 않습니다. 저장처럼 결과를 바꾸는 요청의 중복은 서버도 막아야 합니다. <a href="#/patterns/save-form?section=form-save-pending-title">저장 중복 방지 예제</a>를 참고하세요.</li>
       </ul>
       <CodeBlock code={latestRequestExample} language="tsx" copy aria-label="겹친 조회와 늦은 응답 예시 코드" />
     </Section>

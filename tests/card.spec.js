@@ -41,7 +41,7 @@ test('card variants use the public stylesheet, shared radius and style overrides
   await expect(fill).toHaveCSS('background-color', theme === 'dark' ? 'rgb(41, 41, 41)' : 'rgb(245, 245, 245)');
   await expect(fill.getByRole('textbox')).toHaveCSS('border-color', theme === 'dark' ? 'rgb(121, 121, 121)' : 'rgb(136, 136, 136)');
   expect((await fill.boundingBox()).height).toBe((await page.locator('#string').boundingBox()).height);
-  await page.evaluate(() => document.documentElement.style.setProperty('--control-radius', '6px'));
+  await page.evaluate(() => document.documentElement.style.setProperty('--ids-control-radius', '6px'));
   await expect(card).toHaveCSS('border-radius', '6px');
   await expect(fill).toHaveCSS('border-radius', '6px');
   await expect(page.locator('#string')).toHaveCSS('border-radius', '16px');

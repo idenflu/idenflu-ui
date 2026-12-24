@@ -3,7 +3,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-01);
+  gap: var(--ids-space-01);
 }
 
 .idsPagination-button {
@@ -11,62 +11,69 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: var(--control-height);
-  min-height: var(--control-height);
-  padding: 0 var(--control-padding-inline);
+  min-width: var(--_ids-control-height);
+  min-height: var(--_ids-control-height);
+  padding: 0 var(--_ids-control-padding-inline);
   border: 1px solid transparent;
-  border-radius: var(--control-radius);
-  background: var(--surface-raised);
-  color: var(--text-secondary);
-  font-family: var(--font-family-body, inherit);
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-control);
+  border-radius: var(--ids-control-radius);
+  background: transparent;
+  color: var(--ids-text-secondary);
+  font-family: var(--ids-font-family-body, inherit);
+  font-size: var(--ids-font-size-body);
+  line-height: var(--ids-line-height-control);
 
-  &:hover:not(:disabled, [aria-current="page"]) {
-    background: var(--control-bg-hover);
+  &:where(:hover:not(:disabled, [aria-current="page"])) {
+    background: var(--ids-control-bg-hover);
   }
 
   /* The current page keeps its selected fill, so a hovered or focused neighbour never outweighs it. */
   &[aria-current="page"] {
-    border-color: var(--border);
-    background: var(--surface-selected);
-    color: var(--text-accent);
-    font-weight: var(--font-weight-semibold);
+    border-color: var(--ids-border);
+    background: var(--ids-surface-selected);
+    color: var(--ids-text-accent);
+    font-weight: var(--ids-font-weight-semibold);
   }
 
   &:focus-visible {
     /* The transparent outline shows in forced colors, which drop box-shadow. */
-    outline: 2px solid transparent;
+    outline: var(--_ids-focus-width) solid transparent;
     outline-offset: -2px;
-    box-shadow: inset 0 0 0 2px var(--focus);
+    box-shadow: inset 0 0 0 var(--_ids-focus-width) var(--ids-focus);
   }
 
   &:disabled {
-    color: var(--text-disabled);
+    color: var(--ids-text-disabled);
   }
 
   @media (max-width: 600px) {
-    padding-inline: var(--space-02);
+    padding-inline: var(--ids-space-02);
   }
 }
 
 /* 생략 부호는 페이지 버튼과 같은 크기라 번호와 자리를 바꿔도 줄 너비가 달라지지 않는다. */
 .idsPagination-gap[aria-expanded="true"] {
-  background: var(--control-bg-hover);
-  color: var(--text);
+  background: var(--ids-control-bg-hover);
+  color: var(--ids-text);
 }
 
 .idsPagination-jumpRow {
   display: flex;
   align-items: flex-end;
-  gap: var(--space-02);
+  gap: var(--ids-space-02);
 
-  & > .idsField-root {
+  :where(&) > .idsField-root {
     flex: 1 1 auto;
     min-width: 0;
   }
 
-  & > .idsButton-root {
+  & > :where(button) {
     flex: none;
+  }
+}
+
+@media (max-width: 600px) {
+  :where(.idsPagination-root[data-ids-condense="true"]) .idsPagination-button {
+    min-width: 32px;
+    padding-inline: var(--ids-space-01);
   }
 }

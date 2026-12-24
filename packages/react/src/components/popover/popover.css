@@ -8,27 +8,14 @@
   position: absolute;
   top: calc(100% + 6px);
   left: 0;
-  z-index: var(--z-popover);
+  z-index: var(--ids-z-popover);
   width: 288px;
   max-width: calc(100vw - 48px);
-  padding-block: var(--space-04);
-  padding-inline: var(--space-04);
-  border: 1px solid var(--border);
-  border-radius: var(--control-radius);
-  background: var(--surface-raised);
-  color: var(--text);
-  box-shadow: var(--shadow-popup);
-
-  &:popover-open {
-    position: fixed;
-    inset: auto;
-    margin: 0;
-    overflow: visible;
-
-    /* Set with a max-height while neither side of the trigger has room for all of it. */
-    &[data-scrollable] {
-      overflow: auto;
-      overscroll-behavior: contain;
-    }
-  }
+  padding-block: var(--ids-space-04);
+  padding-inline: var(--ids-space-04);
+  border: 1px solid var(--ids-border);
+  border-radius: var(--ids-control-radius);
+  background: var(--ids-surface-raised);
+  color: var(--ids-text);
+  box-shadow: var(--ids-shadow-popup);
 }

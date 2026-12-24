@@ -1,3 +1,4 @@
+import { buttonClasses } from "../button/button-styles";
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { XIcon } from "../../icons";
@@ -384,7 +385,7 @@ export const FileUpload = React.forwardRef<
       <div className="idsField-body">
         <div
           className="idsFileUpload-dropzone"
-          data-dragging={showDragHint ? "" : undefined}
+          data-dragging={showDragHint ? true : undefined}
           onDragOver={(event) => {
             if (!disabled && event.dataTransfer.types.includes("Files")) {
               event.preventDefault();
@@ -406,7 +407,7 @@ export const FileUpload = React.forwardRef<
         >
           <div className="idsFileUpload-picker">
             <span
-              className="idsFileUpload-trigger idsControl idsButton-root idsButton-outline idsButton-primary"
+              className={buttonClasses({ variant: "outline", color: "primary", className: "idsFileUpload-trigger" })}
               data-size="md"
             >
               <span id={triggerId} aria-hidden="true">
@@ -441,7 +442,6 @@ export const FileUpload = React.forwardRef<
           {files.length > 0 && (
             <>
               <Divider
-                className="idsFileUpload-divider"
                 orientation="vertical"
                 decorative
               />
@@ -477,7 +477,7 @@ export const FileUpload = React.forwardRef<
         {hasError ? (
           <p
             id={errorId}
-            className={`idsFileUpload-error idsField-helper idsField-error${
+            className={`idsField-helper idsField-error${
               classNames?.error ? ` ${classNames.error}` : ""
             }`}
             role="alert"

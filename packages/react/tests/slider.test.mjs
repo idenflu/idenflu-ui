@@ -43,10 +43,10 @@ test('label renders the shared field label linked to the input, and hideLabel ke
     h(Slider, { id: 'brightness', label: '밝기', hideLabel: true, size: 'lg' }),
     h(Slider, { label: '보이는 이름', 'aria-label': '직접 지정한 이름' })));
   try {
-    const [visible, hidden, overridden] = f.node.querySelectorAll('.idsSlider-field');
+    const [visible, hidden, overridden] = f.node.querySelectorAll('.idsField-root:has(input[type=range])');
     const input = visible.querySelector('input'), label = visible.querySelector('label');
     // With a label, className moves to the outer field like other fields; the ref stays on the input.
-    assert.ok(visible.matches('.idsField-root.idsSlider-field.progress:not(.idsField-labelHidden)'));
+    assert.ok(visible.matches('.idsField-root.progress:not(.idsField-labelHidden)'));
     assert.ok(visible.firstElementChild === label);
     assert.deepEqual([...label.classList], ['idsField-label', 'progress-label']);
     assert.ok(label.control === input);

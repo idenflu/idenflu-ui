@@ -1,20 +1,21 @@
-.idsDatePicker-body {
+.idsField-pickerBody {
   position: relative;
 }
 
-.idsDatePicker-group {
-  & > .idsField-input {
+.idsField-pickerGroup {
+  :where(&) > .idsField-input,
+  :where(&) > .idsField-input:disabled {
     min-width: 0;
-    background: transparent;
     font-variant-numeric: tabular-nums;
-
-    &:focus {
-      box-shadow: none;
-    }
+    background: transparent;
   }
 
-  & > .idsField-action:focus-visible {
-    box-shadow: inset 0 0 0 2px var(--focus);
+  :where(&) > .idsField-input:focus {
+    box-shadow: none;
+  }
+
+  :where(&) > .idsField-action:focus-visible {
+    box-shadow: inset 0 0 0 var(--_ids-focus-width) var(--ids-focus);
   }
 
   /*
@@ -23,62 +24,59 @@
    * 비활성을 함께 지정하면 비활성 표현이 우선한다. 이 그룹의 버튼에만 적용해
    * TextField의 action처럼 앱이 넣은 버튼은 그대로 둔다.
    */
-  &:not(.idsDatePicker-rangeGroup):has(
-      > .idsField-input[readonly]:not(:disabled)
-    )
-    > .idsField-action {
+  &:has(> [readonly]:where(.idsField-input:not(:disabled))):where(:not(.idsField-pickerRangeGroup)) > :where(.idsField-action) {
     display: none;
   }
 }
 
 /* Compare the allocated field width to the size of the displayed digits. */
-.idsDatePicker-body:has(> .idsDatePicker-rangeGroup) {
+.idsField-pickerBody:where(:has(> .idsField-pickerRangeGroup)) {
   container: picker-range / inline-size;
-  font-size: var(--font-size-body);
+  font-size: max(var(--_ids-field-min-font-size), var(--ids-font-size-body));
 }
 
-.idsDatePicker-rangeGroup {
-  --picker-range-separator-width: var(--space-04);
-  --_range-stacked:
-    "start action" calc(var(--control-height) - 1px)
-    "end action" calc(var(--control-height) - 1px)
-    / minmax(0, 1fr) calc(var(--control-height) - 2px);
+.idsField-pickerRangeGroup {
+  --_ids-picker-range-separator-width: var(--ids-space-04);
+  --_ids-range-stacked:
+    "start action" calc(var(--_ids-control-height) - 1px)
+    "end action" calc(var(--_ids-control-height) - 1px)
+    / minmax(0, 1fr) calc(var(--_ids-control-height) - 2px);
 
   display: grid;
   height: auto;
   grid-template:
-    "start separator end action" calc(var(--control-height) - 2px)
-    / minmax(0, 1fr) var(--picker-range-separator-width)
-    minmax(0, 1fr) calc(var(--control-height) - 2px);
+    "start separator end action" calc(var(--_ids-control-height) - 2px)
+    / minmax(0, 1fr) var(--_ids-picker-range-separator-width)
+    minmax(0, 1fr) calc(var(--_ids-control-height) - 2px);
   align-items: center;
 
-  & > .idsField-input {
+  :where(&) > .idsField-input {
     grid-area: start;
-    padding-inline: var(--space-01);
+    padding-inline: var(--ids-space-01);
     text-align: center;
 
-    &:nth-of-type(2) {
+    &:where(:nth-of-type(2)) {
       grid-area: end;
-      box-shadow: var(--_range-divider, none);
+      box-shadow: var(--_ids-range-divider, none);
     }
   }
 
-  & > .idsDatePicker-rangeSeparator {
+  :where(&) > .idsField-pickerRangeSeparator {
     grid-area: separator;
-    display: var(--_range-separator, block);
+    display: var(--_ids-range-separator, block);
   }
 
-  & > .idsField-action {
+  :where(&) > .idsField-action {
     grid-area: action;
     height: 100%;
-    border-inline-start: var(--_range-edge, 0);
+    border-inline-start: var(--_ids-range-edge, 0);
   }
 
   /*
    * 기간 값은 가운데 정렬이라 버튼 열을 없애면 열 폭의 절반만큼 움직인다.
    * 읽기 전용에서는 버튼과 세로 배치의 구분선만 감추고 마지막 열은 남긴다.
    */
-  &:has(> .idsField-input[readonly]:not(:disabled)) > .idsField-action {
+  &:has(> [readonly]:where(.idsField-input:not(:disabled))) > :where(.idsField-action) {
     visibility: hidden;
   }
 }
@@ -89,83 +87,68 @@
  * An inline group narrower than those widths keeps one row, so each input
  * clips and scrolls its own value.
  */
-.idsDatePicker-rangeStacked {
-  grid-template: var(--_range-stacked);
-  --_range-separator: none;
-  --_range-divider: inset 0 1px var(--border-subtle);
-  --_range-edge: 1px solid var(--border-subtle);
+.idsField-pickerRangeStacked {
+  grid-template: var(--_ids-range-stacked);
+  --_ids-range-separator: none;
+  --_ids-range-divider: inset 0 1px var(--ids-border-subtle);
+  --_ids-range-edge: 1px solid var(--ids-border-subtle);
 }
 
 /* Two dates need less room than two full date and time strings. */
 @container picker-range (width < 18em) {
-  .idsDatePicker-rangeGroup:not(.idsDatePicker-rangeInline) {
-    grid-template: var(--_range-stacked);
-    --_range-separator: none;
-    --_range-divider: inset 0 1px var(--border-subtle);
-    --_range-edge: 1px solid var(--border-subtle);
+  .idsField-pickerRangeGroup:where(:not(.idsField-pickerRangeInline)) {
+    grid-template: var(--_ids-range-stacked);
+    --_ids-range-separator: none;
+    --_ids-range-divider: inset 0 1px var(--ids-border-subtle);
+    --_ids-range-edge: 1px solid var(--ids-border-subtle);
   }
 }
 
-@container picker-range (width < 27em) {
-  .idsDateTimePicker-rangeGroup:not(.idsDatePicker-rangeInline) {
-    grid-template: var(--_range-stacked);
-    --_range-separator: none;
-    --_range-divider: inset 0 1px var(--border-subtle);
-    --_range-edge: 1px solid var(--border-subtle);
-  }
-}
-
-.idsDatePicker-rangeLabel,
+.idsField-pickerRangeLabel,
 .idsDatePicker-heading {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  margin: 0;
 }
 
-.idsDatePicker-rangeSeparator {
-  color: var(--text-secondary);
+.idsField-pickerRangeSeparator {
+  color: var(--ids-text-secondary);
   text-align: center;
 }
 
-.idsDatePicker-popup {
+.idsField-pickerPopup {
   box-sizing: border-box;
   position: absolute;
-  max-width: var(--popup-available-width, calc(100vw - 24px));
+  max-width: var(--_ids-popup-available-width, calc(100vw - 24px));
   top: calc(100% + 6px);
   left: 0;
-  z-index: var(--z-dropdown);
-  max-height: var(--date-popup-available-height, calc(100dvh - 24px));
-  padding: var(--space-03);
+  z-index: var(--ids-z-dropdown);
+  max-height: calc(100dvh - 24px);
+  padding: var(--ids-space-03);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 1px solid var(--border);
-  border-radius: var(--control-radius);
-  background: var(--surface-raised);
-  color: var(--text);
-  box-shadow: var(--shadow-popup);
+  border: 1px solid var(--ids-border);
+  border-radius: var(--ids-control-radius);
+  background: var(--ids-surface-raised);
+  color: var(--ids-text);
+  box-shadow: var(--ids-shadow-popup);
 }
 
 .idsDatePicker-instruction {
-  margin: 0 0 var(--space-02);
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
+  margin: 0 0 var(--ids-space-02);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
 }
 
 .idsDatePicker-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--space-03);
+  margin-bottom: var(--ids-space-03);
 }
 
 /* 단독 달력은 일곱 칸을 기준으로 폭을 정하고, 일시 달력은 패널의 너비에 맞춘다. */
-.idsDatePicker-popup > .idsDatePicker-grid {
-  width: calc(var(--control-height) * 7);
+:where(.idsField-pickerPopup) > .idsDatePicker-grid {
+  width: calc(var(--_ids-control-height) * 7);
   max-width: 100%;
 }
 .idsDatePicker-title {
@@ -178,55 +161,55 @@
 .idsDatePicker-titleButton {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-01);
+  gap: var(--ids-space-01);
   min-width: 0;
-  height: var(--control-height);
-  padding-inline: var(--space-01);
+  height: var(--_ids-control-height);
+  padding-inline: var(--ids-space-01);
   border: 0;
-  background: var(--surface-raised);
-  color: var(--text);
+  background: var(--ids-surface-raised);
+  color: var(--ids-text);
   font: inherit;
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--ids-font-weight-semibold);
   white-space: nowrap;
 
-  & > span:first-child {
+  & > :where(span:first-child) {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  & > .idsIcon-root {
-    transition: rotate var(--motion-fast) var(--motion-easing);
+  :where(&) > .idsIcon-root {
+    transition: rotate var(--ids-motion-fast) var(--ids-motion-easing);
   }
 
-  &[aria-expanded="true"] > .idsIcon-root {
+  &[aria-expanded="true"] > :where(.idsIcon-root) {
     rotate: 180deg;
   }
 
-  &:hover {
-    background: var(--surface-hover);
+  &:where(:hover) {
+    background: var(--ids-surface-hover);
   }
 }
 
 .idsDatePicker-navigation {
   display: grid;
   place-items: center;
-  width: min(var(--control-height), 14%);
-  height: var(--control-height);
+  width: min(var(--_ids-control-height), 14%);
+  height: var(--_ids-control-height);
   padding: 0;
   border: 0;
-  background: var(--surface-raised);
+  background: var(--ids-surface-raised);
   /* Without color-scheme, native buttons fall back to the browser's black ButtonText. */
-  color: var(--text);
+  color: var(--ids-text);
 
-  &:hover:not(:disabled) {
-    background: var(--surface-hover);
+  &:where(:hover:not(:disabled)) {
+    background: var(--ids-surface-hover);
   }
 
   /* 이동할 달·해·12년에 선택할 수 있는 날짜가 없습니다. */
   &:disabled {
-    color: var(--text-disabled);
-    cursor: not-allowed;
+    color: var(--ids-text-disabled);
+    cursor: var(--_ids-disabled-cursor);
   }
 }
 
@@ -237,9 +220,9 @@
 }
 
 .idsDatePicker-weekdays {
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-heading);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-heading);
   text-align: center;
 }
 
@@ -247,23 +230,19 @@
   /* 일시 선택기처럼 열이 넓은 달력에서도 기간 배경이 이어지도록 칸을 채운다. */
   width: 100%;
   padding: 0;
-  height: var(--control-height);
+  height: var(--_ids-control-height);
   border: 0;
-  background: var(--surface-raised);
-  color: var(--text);
+  background: var(--ids-surface-raised);
+  color: var(--ids-text);
   font: inherit;
-  line-height: var(--line-height-control);
+  line-height: var(--ids-line-height-control);
 
   /* 일반 날짜만 호버 배경을 바꿉니다. 선택일과 기간 채움은 아래에서 각자의 호버 색을 정합니다. */
-  &:hover:not(
-      :disabled,
-      [aria-disabled="true"],
-      [aria-pressed="true"],
-      [data-in-range],
-      [data-preview-range],
-      [data-preview-end]
-    ) {
-    background: var(--surface-hover);
+  &:where(:hover:not(
+    :disabled, [aria-disabled="true"], [aria-pressed="true"],
+    [data-in-range="true"], [data-preview-range="true"], [data-preview-end="true"]
+  )) {
+    background: var(--ids-surface-hover);
   }
 
   /*
@@ -272,95 +251,99 @@
    * 보이는 모습은 비활성 날짜와 같습니다.
    */
   &:is(:disabled, [aria-disabled="true"]) {
-    color: var(--text-disabled);
-    cursor: not-allowed;
+    color: var(--ids-text-disabled);
+    cursor: var(--_ids-disabled-cursor);
   }
 
-  &:is([data-in-range], [data-preview-range]) {
-    background: var(--surface-selected);
+  &:where([data-in-range="true"], [data-preview-range="true"]) {
+    background: var(--ids-surface-selected);
 
     /* 가리킨 날짜도 같은 계열로 채워 기간이 끊기지 않게 합니다. 미리보기 끝은 아래 표시를 유지합니다. */
-    &:hover:not(:disabled, [data-preview-end]) {
-      background: var(--surface-selected-hover);
+    &:where(:hover:not(:disabled, [data-preview-end="true"])) {
+      background: var(--ids-surface-selected-hover);
     }
   }
 
-  &[data-preview-end] {
-    background: var(--surface-selected);
-    color: var(--text-accent);
-    box-shadow: inset 0 0 0 1px var(--primary);
+  &:where([data-preview-end="true"]) {
+    background: var(--ids-surface-selected);
+    color: var(--ids-text-accent);
+    box-shadow: inset 0 0 0 1px var(--ids-primary);
   }
 
   /* 선택일은 미리보기 범위나 끝으로 함께 표시돼도 선택 채움을 유지하도록 위 규칙보다 뒤에 둡니다. */
   &[aria-pressed="true"] {
-    background: var(--primary);
-    color: var(--text-on-color);
+    background: var(--ids-primary);
+    color: var(--ids-date-picker-selected-text, var(--ids-text-on-color));
 
-    &:hover:not(:disabled, [aria-disabled="true"]) {
-      background: var(--primary-hover);
+    &:where(:hover:not(:disabled, [aria-disabled="true"])) {
+      background: var(--ids-date-picker-selected-bg-hover, var(--ids-primary-hover));
     }
 
     /* 포커스 outline과 같은 색의 채움 사이에 캔버스 선을 둡니다. */
-    &:focus-visible {
-      box-shadow: inset 0 0 0 3px var(--canvas);
+    &:where(:focus-visible) {
+      box-shadow: inset 0 0 0 3px var(--ids-canvas);
     }
   }
 
-  &[aria-current="date"]:not([aria-pressed="true"]) {
-    box-shadow: inset 0 0 0 1px var(--control-border);
+  &[aria-current="date"]:where(:not([aria-pressed="true"])) {
+    box-shadow: inset 0 0 0 1px var(--ids-control-border);
   }
 }
 
-/* 연도·월 목록은 요일 격자를 같은 너비의 3열 4행으로 바꿉니다. */
-.idsDatePicker-grid[data-view] {
+.idsDatePicker-grid:where([data-view]) {
   display: grid;
-  gap: var(--space-01);
-}
-
-.idsDatePicker-cellRow {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-01);
-
-  /* 날짜 화면에 표시 중인 연도·월은 선택일과 같은 채움으로 표시합니다. */
-  & > [aria-selected="true"] > .idsDatePicker-cell {
-    background: var(--primary);
-    color: var(--text-on-color);
-    box-shadow: none;
-
-    &:hover:not(:disabled) {
-      background: var(--primary-hover);
-    }
-
-    &:focus-visible {
-      box-shadow: inset 0 0 0 3px var(--canvas);
-    }
-  }
+  gap: var(--ids-space-01);
 }
 
 .idsDatePicker-cell {
   width: 100%;
-  height: calc(var(--control-height) * 1.5);
-  padding-inline: var(--space-01);
+  height: calc(var(--_ids-control-height) * 1.5);
+  padding-inline: var(--ids-space-01);
   border: 0;
-  background: var(--surface-raised);
-  color: var(--text);
+  background: var(--ids-surface-raised);
+  color: var(--ids-text);
   font: inherit;
-  line-height: var(--line-height-control);
-  overflow-wrap: anywhere;
+  line-height: var(--ids-line-height-control);
 
-  &:hover:not(:disabled) {
-    background: var(--surface-hover);
+  &:where(:hover:not(:disabled)) {
+    background: var(--ids-surface-hover);
   }
 
   &:disabled {
-    color: var(--text-disabled);
-    cursor: not-allowed;
+    color: var(--ids-text-disabled);
+    cursor: var(--_ids-disabled-cursor);
   }
 
   &[aria-current="date"] {
-    box-shadow: inset 0 0 0 1px var(--control-border);
+    box-shadow: inset 0 0 0 1px var(--ids-control-border);
   }
+}
+
+/* 연도·월 목록은 요일 격자를 같은 너비의 3열 4행으로 바꿉니다. */
+.idsDatePicker-cellRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ids-space-01);
+
+  /* 날짜 화면에 표시 중인 연도·월은 선택일과 같은 채움으로 표시합니다. */
+  :where(&) > [aria-selected="true"] > .idsDatePicker-cell {
+    background: var(--ids-primary);
+    color: var(--ids-date-picker-selected-text, var(--ids-text-on-color));
+    box-shadow: none;
+
+    &:where(:hover:not(:disabled)) {
+      background: var(--ids-date-picker-selected-bg-hover, var(--ids-primary-hover));
+    }
+
+    &:where(:focus-visible) {
+      box-shadow: inset 0 0 0 3px var(--ids-canvas);
+    }
+  }
+}
+
+/* Keep disabled range days opaque next to a time column. */
+:where([data-ids-with-time="true"]) .idsDatePicker-day:disabled {
+  background: var(--ids-surface-raised);
 }
 
 .idsDatePicker-day,
@@ -368,7 +351,7 @@
 .idsDatePicker-titleButton,
 .idsDatePicker-cell {
   &:focus-visible {
-    outline: 2px solid var(--focus);
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
     outline-offset: -2px;
   }
 }
@@ -377,19 +360,19 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-02);
-  margin-top: var(--space-03);
-  padding-top: var(--space-03);
-  border-top: 1px solid var(--border-subtle);
+  gap: var(--ids-space-02);
+  margin-top: var(--ids-space-03);
+  padding-top: var(--ids-space-03);
+  border-top: 1px solid var(--ids-border-subtle);
 
-  & > .idsButton-root {
+  & > :where(button) {
     flex-shrink: 0;
     white-space: nowrap;
   }
 }
 
 .idsDatePicker-rangeSummary {
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
 }

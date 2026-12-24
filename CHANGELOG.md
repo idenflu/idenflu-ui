@@ -1,5 +1,61 @@
 # 변경 이력
 
+## 0.24.0
+
+### 호환성 변경
+
+- CSS 변수는 --ids- 이름으로 옮기고 토큰의 크기는 control.sizes에서 읽는다. 아이콘은 /icons, /icons/dynamic, /icons/names에서 가져오고 ref는 SVGSVGElement로 바꾼다. docs/migrations/design-system.md에 따라 내부 클래스 참조를 교체한다. (`156dfc5`)
+- BarChart의 stacked는 막대 끝에 마지막 계열의 값 대신 합계를 적고, 계열이 둘 이상이면 툴팁과 aria-valuetext 끝에 합계를 붙인다. 끝 숫자를 설명한 문구와 이 값을 비교하는 테스트를 고친다. (`8cce8a1`)
+- ProportionBar 옆의 목록에 ChartMarker를 직접 붙였다면 다섯째 항목에 marker와 color를 지정하거나 legend로 목록을 표시한다. ChartMarker에는 가로 막대 기호가 없다. (`454ad1c`)
+- 첫째 계열에 앱 강조색을 유지하려면 --ids-chart-series-1에 var(--ids-primary)를 지정한다. 이전 파이 표시에는 legendValues="share"와 sliceGap={0}을 지정한다. 기존 도넛 두께를 유지하려면 반지름의 45%를 계산해 thickness에 px 값으로 넘긴다. (`054331e`)
+
+### 추가
+
+- Tabs 선택 표시선이 새 탭으로 이동한다 (`dc9ef0a`)
+- 입력을 확정할 수 없을 때 앱에 알린다 (`b281b87`)
+- 입력 필드가 한국식 숫자와 날짜를 읽는다 (`f971f87`)
+- SearchSelect에 화살표를 넣고 눌러서 연다 (`77b2746`)
+- 목록과 표 검색에서 띄어쓰기를 구분하지 않는다 (`a003232`)
+- Select에서 글자를 입력해 옵션으로 이동한다 (`4acd51d`)
+- DataGrid에서 Shift로 행 범위를 선택한다 (`cbba3eb`)
+- 파이와 도넛 차트를 추가한다 (`35b9bd5`)
+- 여러 줄 높이와 금액 쉼표를 입력에 맞춘다 (`f4290c7`)
+- 본문용 링크 Link를 추가한다 (`71fedef`)
+- 항목과 값을 짝짓는 상세 목록을 추가한다 (`6023170`)
+- Select에 지정 안 함 항목을 추가한다 (`7a4c9ef`)
+- Select 목록 아래에 안내 문구를 표시한다 (`e7c4c4d`)
+- DataGrid 열마다 정렬 기준을 정한다 (`d649821`)
+- DataGrid에서 숨긴 열까지 내보낸다 (`f946ca5`)
+- DataGrid 열을 한 줄로 줄여 표시한다 (`29e53df`)
+- 좁은 DataGrid의 행을 카드로 표시한다 (`34c9401`)
+- Select 검색에서 목록에 없는 값을 받는다 (`7ead20d`)
+- 원시 팔레트에 주황·보라·청회색을 추가한다 (`9c92ffc`)
+- PieChart 라벨의 글자와 위치를 바꾼다 (`2e589a9`)
+- 파이와 도넛에서 선택한 조각만 확대한다 (`1ac4013`)
+- 누적 막대의 숫자 굵기와 파이·도넛 선택 간격을 조정한다 (`017869e`)
+
+### 수정
+
+- 가상 스크롤이 전체 행을 그리지 않는다 (`f311603`)
+- 읽기 전용 필드를 편집 가능한 필드와 구분한다 (`3a7cdfb`)
+- 터치 화면에서 입력 글자를 16px 이상으로 표시한다 (`6bc57a3`)
+- 페이지 번호와 Segmented의 배경을 상태에 맞춘다 (`764d328`)
+- 폼 안에 둔 Dialog가 바깥 폼을 제출하지 않는다 (`68f23f2`)
+- 마우스로 창을 여닫을 때 포커스 테두리를 숨긴다 (`9f1ec75`)
+- 휴대폰에서 Drawer 본문이 좁아지지 않게 한다 (`9e81ad0`)
+- 단독 Checkbox와 Switch의 클릭 높이를 필드에 맞춘다 (`330b42b`)
+- DataGrid의 숫자 열 머리글을 값의 끝에 맞춘다 (`3d1d1f3`)
+- 한글 문장을 낱말 단위로 줄바꿈한다 (`46c3f2f`)
+- LineChart에 없는 계열의 강조를 무시한다 (`f2799ae`)
+- PieChart 오른쪽 범례에서 가운뎃점을 없앤다 (`0768ce1`)
+
+### 기타
+
+- 차트 기본 색을 더 선명하게 바꾼다 (`0ddae6c`)
+- 앞에 아이콘을 둔 필드의 글자 위치를 맞춘다 (`d6423fa`)
+- 옵션이 많은 선택 목록을 빨리 연다 (`4310282`)
+- 파이와 도넛의 조각 안 라벨 굵기를 500으로 낮춘다 (`5e7c9c3`)
+
 ## 0.23.0 — 2026-12-24
 
 게시일 2026-12-24 (KST) · 원본 main [`dd7c124`](https://github.com/idenflu/idenflu-ui/commit/dd7c1248fc8110db6efcc85ed4a43d0db048b87f) · 게시 커밋 [`5ed7817`](https://github.com/idenflu/idenflu-ui/commit/5ed7817b8662d083c977ffae85cc71b8408ecfa5) · [실행 기록](https://github.com/idenflu/idenflu-ui/actions/runs/51524283666)

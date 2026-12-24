@@ -5,9 +5,9 @@ import {
   CodeBlock,
   DropdownMenu,
   DropdownMenuItem,
-  Icon,
   IconButton,
 } from "@idenflu/idf-ui-react";
+import { CopyIcon, DownloadIcon, TrashIcon, UndoIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { APIReference, KeyboardReference } from "./api-reference";
 
@@ -27,36 +27,37 @@ export const ButtonGroupDemos = () => {
         </p>
         <ButtonGroup aria-label="파일 작업">
           <Button onClick={() => console.log("복사를 선택했습니다.")}>
-            <Icon name="copy" />
+            <CopyIcon />
             복사
           </Button>
           <Button
             color="secondary"
             onClick={() => console.log("내보내기를 선택했습니다.")}
           >
-            <Icon name="download" />
+            <DownloadIcon />
             내보내기
           </Button>
           <Button
             color="danger"
             onClick={() => console.log("삭제를 선택했습니다.")}
           >
-            <Icon name="trash" />
+            <TrashIcon />
             삭제
           </Button>
           <Button color="danger" disabled>
-            <Icon name="undo" />
+            <UndoIcon />
             복원
           </Button>
         </ButtonGroup>
         <CodeBlock aria-label="색상과 상태 코드"
-          code={`import { Button, ButtonGroup, Icon } from '@idenflu/idf-ui-react';
+          code={`import { Button, ButtonGroup } from '@idenflu/idf-ui-react';
+import { CopyIcon, DownloadIcon, TrashIcon, UndoIcon } from '@idenflu/idf-ui-react/icons';
 
 <ButtonGroup aria-label="파일 작업">
-  <Button><Icon name="copy" />복사</Button>
-  <Button color="secondary"><Icon name="download" />내보내기</Button>
-  <Button color="danger"><Icon name="trash" />삭제</Button>
-  <Button color="danger" disabled><Icon name="undo" />복원</Button>
+  <Button><CopyIcon />복사</Button>
+  <Button color="secondary"><DownloadIcon />내보내기</Button>
+  <Button color="danger"><TrashIcon />삭제</Button>
+  <Button color="danger" disabled><UndoIcon />복원</Button>
 </ButtonGroup>`}
           language="tsx"
           copy
@@ -108,7 +109,7 @@ export const ButtonGroupDemos = () => {
                   size="sm"
                   onClick={() => console.log("복사를 선택했습니다.")}
                 >
-                  <Icon name="copy" />
+                  <CopyIcon />
                   복사
                 </Button>
                 <Button
@@ -116,7 +117,7 @@ export const ButtonGroupDemos = () => {
                   color="secondary"
                   onClick={() => console.log("내보내기를 선택했습니다.")}
                 >
-                  <Icon name="download" />
+                  <DownloadIcon />
                   내보내기
                 </Button>
               </ButtonGroup>
@@ -124,19 +125,20 @@ export const ButtonGroupDemos = () => {
           ))}
         </Box>
         <CodeBlock aria-label="크기 코드"
-          code={`import { Button, ButtonGroup, Icon } from '@idenflu/idf-ui-react';
+          code={`import { Button, ButtonGroup } from '@idenflu/idf-ui-react';
+import { CopyIcon, DownloadIcon } from '@idenflu/idf-ui-react/icons';
 
 <ButtonGroup aria-label="sm 파일 작업" size="sm">
-  <Button size="sm"><Icon name="copy" />복사</Button>
-  <Button size="lg" color="secondary"><Icon name="download" />내보내기</Button>
+  <Button size="sm"><CopyIcon />복사</Button>
+  <Button size="lg" color="secondary"><DownloadIcon />내보내기</Button>
 </ButtonGroup>
 <ButtonGroup aria-label="md 파일 작업" size="md">
-  <Button size="sm"><Icon name="copy" />복사</Button>
-  <Button size="lg" color="secondary"><Icon name="download" />내보내기</Button>
+  <Button size="sm"><CopyIcon />복사</Button>
+  <Button size="lg" color="secondary"><DownloadIcon />내보내기</Button>
 </ButtonGroup>
 <ButtonGroup aria-label="lg 파일 작업" size="lg">
-  <Button size="sm"><Icon name="copy" />복사</Button>
-  <Button size="lg" color="secondary"><Icon name="download" />내보내기</Button>
+  <Button size="sm"><CopyIcon />복사</Button>
+  <Button size="lg" color="secondary"><DownloadIcon />내보내기</Button>
 </ButtonGroup>`}
           language="tsx"
           copy
@@ -149,27 +151,28 @@ export const ButtonGroupDemos = () => {
       >
         <ButtonGroup aria-label="로딩과 아이콘 전용 버튼 비교" size="md">
           <Button onClick={() => console.log("복사를 선택했습니다.")}>
-            <Icon name="copy" />
+            <CopyIcon />
             복사
           </Button>
           <Button color="secondary" loading>
-            <Icon name="download" />
+            <DownloadIcon />
             내보내기
           </Button>
           <IconButton
             label="복원"
             onClick={() => console.log("복원을 선택했습니다.")}
           >
-            <Icon name="undo" />
+            <UndoIcon />
           </IconButton>
         </ButtonGroup>
         <CodeBlock aria-label="로딩과 아이콘 전용 코드"
-          code={`import { Button, ButtonGroup, Icon, IconButton } from '@idenflu/idf-ui-react';
+          code={`import { Button, ButtonGroup, IconButton } from '@idenflu/idf-ui-react';
+import { CopyIcon, DownloadIcon, UndoIcon } from '@idenflu/idf-ui-react/icons';
 
 <ButtonGroup aria-label="로딩과 아이콘 전용 버튼 비교" size="md">
-  <Button><Icon name="copy" />복사</Button>
-  <Button color="secondary" loading><Icon name="download" />내보내기</Button>
-  <IconButton label="복원"><Icon name="undo" /></IconButton>
+  <Button><CopyIcon />복사</Button>
+  <Button color="secondary" loading><DownloadIcon />내보내기</Button>
+  <IconButton label="복원"><UndoIcon /></IconButton>
 </ButtonGroup>`}
           language="tsx"
           copy
@@ -188,14 +191,14 @@ export const ButtonGroupDemos = () => {
             tooltip
             onClick={() => console.log("복사를 선택했습니다.")}
           >
-            <Icon name="copy" />
+            <CopyIcon />
           </IconButton>
           <IconButton
             label="내려받기"
             tooltip
             onClick={() => console.log("내려받기를 선택했습니다.")}
           >
-            <Icon name="download" />
+            <DownloadIcon />
           </IconButton>
           <DropdownMenu
             label="다른 작업"
@@ -209,11 +212,12 @@ export const ButtonGroupDemos = () => {
           </DropdownMenu>
         </ButtonGroup>
         <CodeBlock aria-label="툴팁과 메뉴 코드"
-          code={`import { Button, ButtonGroup, DropdownMenu, DropdownMenuItem, Icon, IconButton } from '@idenflu/idf-ui-react';
+          code={`import { Button, ButtonGroup, DropdownMenu, DropdownMenuItem, IconButton } from '@idenflu/idf-ui-react';
+import { CopyIcon, DownloadIcon } from '@idenflu/idf-ui-react/icons';
 
 <ButtonGroup aria-label="문서 도구">
-  <IconButton label="복사" tooltip><Icon name="copy" /></IconButton>
-  <IconButton label="내려받기" tooltip><Icon name="download" /></IconButton>
+  <IconButton label="복사" tooltip><CopyIcon /></IconButton>
+  <IconButton label="내려받기" tooltip><DownloadIcon /></IconButton>
   <DropdownMenu
     label="다른 작업"
     trigger={<Button color="secondary">더보기</Button>}

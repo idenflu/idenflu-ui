@@ -108,13 +108,13 @@ test('the overlapping query example offers its copy code with the request guard'
 
 test('a notice is saved once per attempt and late responses leave the current screen alone', {tag:'@mobile'}, async ({page}) => {
   const errors = collectPageErrors(page);
-  await page.goto('/index.html#/patterns/form/states');
+  await page.goto('/index.html#/patterns/save-form');
   const section = page.locator('#form-save-pending');
   const form = section.locator('form');
   const title = form.getByRole('textbox', {name:'공지 제목', exact:true});
   const save = form.getByRole('button', {name:'공지 저장', exact:true});
-  // The empty status stays in the DOM but is hidden until it has something to say.
-  const status = form.locator('.form-pattern-result[role="status"]');
+  // The empty status stays in the DOM until it has something to say.
+  const status = form.locator(':scope > [role="status"]');
   const failure = form.getByRole('alert');
   const received = count => expect(section.getByText(`서버가 받은 저장 요청 ${count}건`, {exact:true})).toBeVisible();
   const queue = section.getByRole('list', {name:'모의 서버 저장 요청', exact:true}).getByRole('listitem');

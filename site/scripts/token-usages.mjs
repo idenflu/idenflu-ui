@@ -13,8 +13,8 @@ export const sharedComponent = 'Shared';
 const tokenDocumentPath = resolve(packageRoot, 'src/tokens.json');
 const indexSource = 'packages/react/scripts/styles.mjs';
 const sourceRoot = 'packages/react/';
-const defaultThemes = {light: ':root', dark: '[data-theme="dark"]'};
-const documentFields = new Set(['schemaVersion', 'source', 'themes', 'units', 'scoped']);
+const defaultThemes = {light: ':root, [data-theme="light"]', dark: '[data-theme="dark"]'};
+const documentFields = new Set(['schemaVersion', 'source', 'themes', 'units']);
 // Group rules whose declarations still belong to the enclosing selector.
 const conditionRules = new Set(['media', 'supports', 'container', 'scope', 'layer', 'starting-style', 'document']);
 
@@ -138,8 +138,8 @@ export function parseDeclarations(text, file) {
 
 /**
  * The custom properties a value reads, outermost first. overrides lists the properties that
- * come first when the name sits in a var() fallback: var(--button-text, var(--primary)) reads
- * --primary only when --button-text is not set.
+ * come first when the name sits in a var() fallback: var(--ids-button-text, var(--ids-primary)) reads
+ * --ids-primary only when --ids-button-text is not set.
  */
 export function variableReferences(value) {
   const found = new Map();
@@ -163,15 +163,16 @@ export function variableReferences(value) {
   return [...found].map(([name, overrides]) => ({name, overrides}));
 }
 
-/** Root token names in tokens.json order, then the scoped ones. */
+/** CSS names of tokens.json in its order. control.sizes has no public variable; its inputs are traced instead. */
 export function tokenNames(document) {
-  const roots = Object.keys(document).filter(key => !documentFields.has(key)).flatMap(category => Object.keys(document[category] ?? {}));
-  return [...roots, ...Object.keys(document.scoped ?? {})];
+  return Object.keys(document).filter(key => !documentFields.has(key))
+    .flatMap(category => Object.keys(document[category] ?? {})).filter(name => name.startsWith('--'));
 }
 
 const unwrapWhere = selector => /^:where\((.*)\)$/.exec(selector)?.[1].trim() ?? selector;
 const rootScope = themes => {
-  const roots = new Set([':root', 'html', themes.light, themes.dark, `:root${themes.dark}`]);
+  const areas = Object.values(themes).flatMap(selector => splitTopLevel(selector));
+  const roots = new Set([':root', 'html', ...areas, ...areas.map(area => `:root${area}`)]);
   return selector => splitTopLevel(selector).every(part => roots.has(unwrapWhere(part)));
 };
 const pascal = text => text.replace(/(?:^|[-_])(\w)/g, (_, letter) => letter.toUpperCase());
@@ -221,10 +222,9 @@ export function collectTokenUsages({sheets, document, undeclared = undeclaredTok
   const names = tokenNames(document);
   const tokens = new Set(names);
   const isRoot = rootScope(document.themes ?? defaultThemes);
-  const scopedSelectors = new Map(Object.entries(document.scoped ?? {}).map(([name, token]) => [name, new Set(token.variants.map(variant => variant.selector))]));
   const declarations = sheets.flatMap(sheet => parseDeclarations(sheet.text, sheet.file));
   // Token definitions are tokens.json's own references; the index follows what components read.
-  const definition = ({property, selector}) => tokens.has(property) && (isRoot(selector) || Boolean(scopedSelectors.get(property)?.has(selector)));
+  const definition = ({property, selector}) => tokens.has(property) && isRoot(selector);
   const entries = declarations
     .map((declaration, index) => ({
       declaration,
@@ -314,7 +314,7 @@ export function collectTokenUsages({sheets, document, undeclared = undeclaredTok
         const {property} = entry.declaration;
         const cycle = property.startsWith('--') ? cyclic.get(property) : undefined;
         if (cycle) cycles.set(cycle.join('\n'), cycle);
-        // A component that sets another token, such as --text-on-color, ends the path there.
+        // A component that sets another token, such as --ids-text-on-color, ends the path there.
         else if (!property.startsWith('--') || tokens.has(property)) record(path);
         else if (!seen.has(property)) walk(property, path, new Set(seen).add(property));
       }

@@ -276,7 +276,7 @@ test('an input can consume Escape before the containing popup and native dialog 
   await expect(opener).toBeFocused();
 });
 
-test('anchored layers receive pointer events outside the scroll frame and above overlapping siblings', {tag:'@mobile'}, async ({ page }) => {
+test('anchored layers receive pointer events outside the scroll frame and above overlapping siblings', {tag:'@mobile'}, async ({ page, browserName }) => {
   await renderFixture(page, {clipped:true});
   const opener = page.getByRole('button', {name:'모달 열기', exact:true});
   const dialog = page.getByRole('dialog', {name:'잘림 방지 모달'});
@@ -321,7 +321,9 @@ test('anchored layers receive pointer events outside the scroll frame and above 
     await expect(menuTrigger).toBeFocused();
 
     const tooltipTrigger = frame.getByRole('button', {name:'도움말', exact:true});
-    await tooltipTrigger.focus();
+    // A mouse click followed by focus() need not match :focus-visible in Firefox.
+    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+    await expect(tooltipTrigger).toBeFocused();
     const tooltip = frame.getByRole('tooltip');
     await expect(tooltip).toHaveText('잘림 방지 도움말');
     await expect.poll(() => tooltip.evaluate(element => {

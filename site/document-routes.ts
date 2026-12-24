@@ -56,3 +56,66 @@ export function groupDocumentSections(sections:DocumentSection[]) {
   }
   return groups.filter(group => group.sections.length);
 }
+
+export type MovedAddress = {route:string; section:string};
+/** Sections that moved to another document, keyed by the address they were shared at. */
+export const movedSections:Partial<Record<string, MovedAddress>> = {
+  // The Migration document repeated part of the changelog, so its examples lead to the components.
+  "migration/badge-compat": { route: "components/badge", section: "badge-anchor" },
+  "migration/chip-migration": { route: "components/chips", section: "chip-status" },
+  "migration/grid-migration": { route: "components/grid", section: "grid-container-columns" },
+  "migration/avatar-shape-migration": { route: "components/avatar", section: "avatar-square" },
+  "components/badge/badge-compat": { route: "components/badge", section: "badge-anchor" },
+  "components/badge/badge-anchor-compat": { route: "components/badge", section: "badge-anchor" },
+  "components/chips/chip-migration": { route: "components/chips", section: "chip-status" },
+  "components/grid/grid-migration": { route: "components/grid", section: "grid-container-columns" },
+  // The pattern's search example; its other sections are all in the situations example.
+  "patterns/empty-state/doc-patterns-empty-state-section-2": { route: "components/empty-state", section: "empty-state-announce" },
+  // Usage guidance moved up to follow the first example.
+  "components/data-grid/doc-components-data-grid-section-10": { route: "components/data-grid", section: "data-grid-usage" },
+  "components/drawer/doc-components-drawer-section-4": { route: "components/drawer", section: "drawer-usage" },
+  "patterns/overview/patterns-overview-states": { route: "patterns/overview", section: "patterns-overview-list" },
+  "components/badge/workflow-status-badges": { route: "components/chips", section: "workflow-status-chips" },
+  "components/chips/doc-components-chips-section-8": { route: "components/chips", section: "chip-sizes" },
+  "components/badge/badge-sizes": { route: "components/chips", section: "chip-sizes" },
+  "components/badge/badge-size-inheritance": { route: "components/chips", section: "chip-size-inheritance" },
+  "components/badge/doc-components-badge-section-6": { route: "components/chips", section: "chip-status" },
+  "components/badge/doc-components-badge-section-7": { route: "components/chips", section: "chip-variants" },
+  "components/badge/doc-components-badge-section-12": { route: "components/chips", section: "chip-category" },
+  // Form documents joined into four. Their second numbered section was the copy code.
+  "patterns/form/basic/doc-patterns-form-basic-section-1": { route: "patterns/form/basic", section: "form-basic" },
+  "patterns/form/basic/doc-patterns-form-basic-section-2": { route: "patterns/form/basic", section: "form-basic-code" },
+  "patterns/form/project/doc-patterns-form-project-section-1": { route: "patterns/form/project", section: "form-project" },
+  "patterns/form/project/doc-patterns-form-project-section-2": { route: "patterns/form/project", section: "form-project-code" },
+  "patterns/form/profile/doc-patterns-form-profile-section-2": { route: "patterns/form/basic", section: "form-profile-code" },
+  "patterns/form/preferences/doc-patterns-form-preferences-section-2": { route: "patterns/form/basic", section: "form-preferences-code" },
+  "patterns/form/states/doc-patterns-form-states-section-2": { route: "patterns/form/basic", section: "form-states-code" },
+  "patterns/form/password/doc-patterns-form-password-section-2": { route: "patterns/form/project", section: "form-password-code" },
+  "patterns/form/booking/doc-patterns-form-booking-section-2": { route: "patterns/form/project", section: "form-booking-code" },
+  "patterns/form/inquiry/doc-patterns-form-inquiry-section-2": { route: "patterns/files", section: "form-inquiry-code" },
+  "patterns/form/booking/booking-components": { route: "patterns/form/project", section: "form-project-usage" },
+  "patterns/form/states/form-save-pending": { route: "patterns/save-form", section: "form-save-pending" },
+};
+/** Documents that are gone, with the section that covers the whole document now. */
+export const movedDocuments:Partial<Record<string, MovedAddress>> = {
+  "patterns/empty-state": { route: "components/empty-state", section: "empty-state-situations" },
+  migration: { route: "installation", section: "installation-migration" },
+  "patterns/form/profile": { route: "patterns/form/basic", section: "form-profile" },
+  "patterns/form/preferences": { route: "patterns/form/basic", section: "form-preferences" },
+  "patterns/form/states": { route: "patterns/form/basic", section: "form-states" },
+  "patterns/form/password": { route: "patterns/form/project", section: "form-password" },
+  "patterns/form/booking": { route: "patterns/form/project", section: "form-booking" },
+  "patterns/form/inquiry": { route: "patterns/files", section: "form-inquiry" },
+};
+
+/**
+ * Where a former address leads: a moved section first, then the section that replaced the
+ * whole document. path is the address as requested and canonicalPath its resolved alias.
+ */
+export function movedAddress(path:string, canonicalPath:string, section?:string):MovedAddress | undefined {
+  const address = section?.replace(/-title$/, '') ?? '';
+  return movedSections[`${path}/${address}`]
+    ?? movedSections[`${canonicalPath}/${address}`]
+    ?? movedDocuments[path]
+    ?? movedDocuments[canonicalPath];
+}

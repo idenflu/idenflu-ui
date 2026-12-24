@@ -40,7 +40,7 @@ function installPaint() {
     },
     token: name => {
       const probe = document.createElement('span');
-      probe.style.backgroundColor = `var(--${name})`;
+      probe.style.backgroundColor = `var(--ids-${name})`;
       document.body.append(probe);
       const color = over(parse(getComputedStyle(probe).backgroundColor), [255, 255, 255]);
       probe.remove();
@@ -57,10 +57,10 @@ async function mount(page, testInfo, markup, {appCss = '', colorScheme = '', sty
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
       *, *::before, *::after { transition:none !important; animation:none !important; }
-      body { margin:0; padding:16px; background:var(--canvas); color:var(--text); font:16px/1.5 Georgia, serif; }
+      body { margin:0; padding:16px; background:var(--ids-canvas); color:var(--ids-text); font:16px/1.5 Georgia, serif; }
       #cases { display:grid; gap:16px; max-width:720px; }
-      .secondary { color:var(--text-secondary); }
-      .accent { color:var(--text-accent); }
+      .secondary { color:var(--ids-text-secondary); }
+      .accent { color:var(--ids-text-accent); }
       .app-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
       ${appCss}
     </style></head><body><main id="cases">${markup}</main></body></html>`);
@@ -127,7 +127,7 @@ test('SelectableList rows use theme text with or without color-scheme', {tag:'@t
 
     for (const [name, row] of [['current', current], ['item', item], ['native button', native]]) {
       const sample = await paint(row, 'text');
-      expect(rounded(sample.foreground), `${label}: ${name} uses --text`).toEqual(t.text);
+      expect(rounded(sample.foreground), `${label}: ${name} uses --ids-text`).toEqual(t.text);
       expect(contrast(sample), `${label}: ${name}`).toBeGreaterThanOrEqual(4.5);
     }
     expect(rounded((await paint(disabled, 'text')).foreground), `${label}: disabled`).toEqual(t['text-disabled']);
@@ -195,13 +195,13 @@ test('Select, SearchSelect and MultiSelect keep the selected value apart from th
   expect(t['surface-selected-hover']).not.toEqual(t['surface-selected']);
 
   // Single selection marks the chosen row, multiple selection shows a checkbox per row.
-  // SearchSelect opens as soon as its input takes focus; the trigger variants open with ArrowDown.
+  // Every variant opens with ArrowDown. Focus alone leaves the list closed.
   const cases = [
     {label:'담당 팀', control:page.getByRole('combobox', {name:/^담당 팀:/})},
-    {label:'선택된 팀 검색', control:page.getByRole('combobox', {name:'선택된 팀 검색', exact:true}), opensOnFocus:true},
+    {label:'선택된 팀 검색', control:page.getByRole('combobox', {name:'선택된 팀 검색', exact:true})},
     {label:'검색 없는 복수 선택', control:page.getByRole('combobox', {name:/^검색 없는 복수 선택:/}), multiple:true},
   ];
-  for (const {label, control, opensOnFocus, multiple} of cases) {
+  for (const {label, control, multiple} of cases) {
     const name = `${theme} ${label}`;
     const listbox = page.getByRole('listbox', {name:label, exact:true});
     const [design, development, archive] = [0, 1, 2].map(index => listbox.locator('.idsSelect-option').nth(index));
@@ -226,21 +226,17 @@ test('Select, SearchSelect and MultiSelect keep the selected value apart from th
 
     await page.mouse.move(0, 0);
     await control.focus();
-    if (opensOnFocus) {
-      await expect(listbox, `${name}: opens on focus`).toBeVisible();
-    } else {
-      await expect(listbox, `${name}: stays closed on focus`).toBeHidden();
-      await page.keyboard.press('ArrowDown');
-    }
+    await expect(listbox, `${name}: stays closed on focus`).toBeHidden();
+    await page.keyboard.press('ArrowDown');
     await expect(listbox).toBeVisible();
     // Opening makes the selected option active, so it takes the selected hover tone.
-    await expect(design).toHaveAttribute('data-active', '');
+    await expect(design).toHaveAttribute('data-active', 'true');
     await expectRow(design, t['surface-selected-hover'], 'selected and active');
     await expectMarked(design, true);
 
     // The arrow keys move the active option away; it takes the pressed tone and the confirmed value keeps its selected tone.
     await page.keyboard.press('ArrowDown');
-    await expect(development).toHaveAttribute('data-active', '');
+    await expect(development).toHaveAttribute('data-active', 'true');
     await expectRow(development, t['surface-pressed'], 'active');
     await expectRow(design, t['surface-selected'], 'selected');
     await expectMarked(design, true);
@@ -250,7 +246,7 @@ test('Select, SearchSelect and MultiSelect keep the selected value apart from th
 
     if (!testInfo.project.use.hasTouch) {
       await design.hover();
-      await expect(design).toHaveAttribute('data-active', '');
+      await expect(design).toHaveAttribute('data-active', 'true');
       await expectRow(design, t['surface-selected-hover'], 'selected and hovered');
       await expect.poll(() => surfaceOf(development)).toEqual(t['surface-raised']);
       await development.hover();
@@ -259,11 +255,11 @@ test('Select, SearchSelect and MultiSelect keep the selected value apart from th
 
       // Keys move the active option while the pointer rests on another row; hover and active stay distinct.
       await page.keyboard.press('ArrowUp');
-      await expect(design).toHaveAttribute('data-active', '');
+      await expect(design).toHaveAttribute('data-active', 'true');
       await expectRow(design, t['surface-selected-hover'], 'selected and active under a resting pointer');
       await expectRow(development, t['surface-hover'], 'hovered but not active');
       await page.keyboard.press('ArrowDown');
-      await expect(development).toHaveAttribute('data-active', '');
+      await expect(development).toHaveAttribute('data-active', 'true');
       await expectRow(development, t['surface-hover'], 'active under the pointer again');
 
       // The disabled option ignores the pointer, and the active row returns to the pressed tone without it.
@@ -394,8 +390,9 @@ test('Table and DataGrid share selected, selected-hover and hover rows across pi
       {id:'updated', header:'수정일', accessor:row => row.updated, cell:row => h('span', {className:'secondary'}, row.updated), width:160},
     ],
   });
-  // An app stripe on body cells; package row states must still paint every cell, pinned ones included.
-  const appCss = '.app-grid tbody tr:nth-child(even) > td { background:color-mix(in srgb, var(--surface-raised) 92%, var(--text)); }';
+  // An app stripe only at rest. A direct cell background also owns hover unless it
+  // excludes that state. Keep selection and focus visible, including on pinned cells.
+  const appCss = '.app-grid tbody tr:nth-child(even):where(:not(:hover, [data-selected="true"], :has(:focus-visible))) > td { background:color-mix(in srgb, var(--ids-surface-raised) 92%, var(--ids-text)); }';
   await mount(page, testInfo, renderToStaticMarkup(h(React.Fragment, null, table, grid)), {appCss});
   const theme = testInfo.project.use.colorScheme;
   const hover = !testInfo.project.use.hasTouch;
@@ -460,8 +457,8 @@ test('Table and DataGrid share selected, selected-hover and hover rows across pi
 test('app selection colors still reach lists, tables, Segmented and Pagination', {tag:'@theme'}, async ({page}, testInfo) => {
   // Apps set the same selected roles in both themes, as derived Primary colors do.
   const appCss = `
-    :root:not([data-theme="dark"]) { --surface-selected:rgb(232, 244, 226); --surface-selected-hover:rgb(214, 234, 206); }
-    :root[data-theme="dark"] { --surface-selected:rgb(46, 32, 74); --surface-selected-hover:rgb(64, 44, 104); }
+    :root:not([data-theme="dark"]) { --ids-surface-selected:rgb(232, 244, 226); --ids-surface-selected-hover:rgb(214, 234, 206); }
+    :root[data-theme="dark"] { --ids-surface-selected:rgb(46, 32, 74); --ids-surface-selected-hover:rgb(64, 44, 104); }
   `;
   const markup = renderToStaticMarkup(h(React.Fragment, null,
     h(C.SelectableList, {'aria-label':'프로젝트'}, h(C.SelectableListItem, {'aria-current':true}, '현재 프로젝트')),
@@ -483,7 +480,7 @@ test('app selection colors still reach lists, tables, Segmented and Pagination',
   for (const locator of [
     page.getByRole('button', {name:'현재 프로젝트'}),
     tableRow,
-    page.getByRole('group', {name:'조회 기간'}).getByRole('button', {name:'주간'}),
+    page.getByRole('group', {name:'조회 기간', exact:true}).getByRole('button', {name:'주간'}),
     page.getByRole('button', {name:'2페이지'}),
   ]) {
     await expect.poll(() => surfaceOf(locator)).toEqual(app.selected);
@@ -502,10 +499,11 @@ test('Segmented and Pagination keep the current value apart from hover and focus
   await render(page, `
     import {createElement as h, Fragment, useState} from 'react';
     import {createRoot} from 'react-dom/client';
-    import {Icon, Pagination, Segmented} from './dist/index.js';
+    import {Pagination, Segmented} from './dist/index.js';
+    import {ListIcon, PlusIcon} from './dist/icons/index.js';
     const periods = [{value:'day', label:'일간'}, {value:'week', label:'주간'}, {value:'month', label:'월간'}];
-    const views = ['list', 'plus'].map(name => ({value:name,
-      label:h(Fragment, null, h(Icon, {name}), h('span', {className:'app-hidden'}, name === 'list' ? '목록' : '추가'))}));
+    const views = [['list', ListIcon], ['plus', PlusIcon]].map(([name, Glyph]) => ({value:name,
+      label:h(Fragment, null, h(Glyph), h('span', {className:'app-hidden'}, name === 'list' ? '목록' : '추가'))}));
     function Pages({label, initial}) {
       const [page, setPage] = useState(initial);
       return h(Pagination, {'aria-label':label, page, pageCount:10, onPageChange:setPage});
@@ -514,6 +512,8 @@ test('Segmented and Pagination keep the current value apart from hover and focus
       h('form', {id:'period-form'}, h(Segmented, {label:'조회 기간', name:'period', options:periods, defaultValue:'week'})),
       h(Segmented, {label:'보기 방식', size:'sm', options:views, defaultValue:'list'}),
       h(Segmented, {label:'비활성 기간', options:periods, defaultValue:'week', disabled:true}),
+      h('fieldset', {disabled:true, style:{border:0, margin:0, padding:0}}, h(Segmented, {label:'묶음 비활성 기간', options:periods, defaultValue:'week'})),
+      h(Segmented, {label:'일부 비활성 기간', options:periods.map(item => ({...item, disabled:item.value !== 'week'})), defaultValue:'week'}),
       h(Pages, {label:'첫 페이지 목록', initial:1}),
       h(Pages, {label:'중간 페이지 목록', initial:5}),
       h(Pages, {label:'마지막 페이지 목록', initial:10}),
@@ -525,7 +525,7 @@ test('Segmented and Pagination keep the current value apart from hover and focus
   const ring = ' 0px 0px 0px 2px inset';
 
   // Segmented: the selected item keeps its fill and a 1px accent border; hover and focus look different.
-  const period = page.getByRole('group', {name:'조회 기간'});
+  const period = page.getByRole('group', {name:'조회 기간', exact:true});
   const [day, week, month] = ['일간', '주간', '월간'].map(name => period.getByRole('button', {name}));
   await expect(week).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(() => surfaceOf(week)).toEqual(t['surface-selected']);
@@ -558,16 +558,16 @@ test('Segmented and Pagination keep the current value apart from hover and focus
 
   const icons = page.getByRole('group', {name:'보기 방식'});
   expect(await edge(icons.getByRole('button', {name:'목록'}))).toBe(accent);
-  const disabledWeek = page.getByRole('group', {name:'비활성 기간'}).getByRole('button', {name:'주간'});
+  const disabledWeek = page.getByRole('group', {name:'비활성 기간', exact:true}).getByRole('button', {name:'주간'});
   await expect(disabledWeek).toBeDisabled();
   await expect.poll(() => surfaceOf(disabledWeek)).toEqual(t['surface-selected']);
   expect(await edge(disabledWeek)).toBe(rgb(t['text-disabled']));
-  const disabledGroup = page.getByRole('group', {name:'비활성 기간'});
+  const disabledGroup = page.getByRole('group', {name:'비활성 기간', exact:true});
   await expect(disabledGroup).toHaveAttribute('aria-disabled', 'true');
   await expect.poll(() => disabledGroup.evaluate(element => getComputedStyle(element).backgroundColor))
     .toEqual(await disabledGroup.evaluate(element => {
       const probe = document.createElement('span');
-      probe.style.color = 'var(--surface-disabled)';
+      probe.style.color = 'var(--ids-surface-disabled)';
       element.append(probe);
       const color = getComputedStyle(probe).color;
       probe.remove();
@@ -575,6 +575,11 @@ test('Segmented and Pagination keep the current value apart from hover and focus
     }));
   const disabledDay = disabledGroup.getByRole('button', {name:'일간'});
   await expect(disabledDay).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  // A surrounding fieldset disables the options without telling the group, which has to look the same.
+  const track = name => page.getByRole('group', {name, exact:true}).evaluate(element => getComputedStyle(element).backgroundColor);
+  expect(await track('묶음 비활성 기간')).toBe(await track('비활성 기간'));
+  expect(await track('일부 비활성 기간')).toBe(await track('조회 기간'));
+  expect(await track('조회 기간')).not.toBe(await track('비활성 기간'));
 
   // Selecting another value moves the accent border and the submitted value.
   await month.click();
@@ -596,6 +601,8 @@ test('Segmented and Pagination keep the current value apart from hover and focus
     await expect.poll(() => surfaceOf(current)).toEqual(t['surface-selected']);
     await expect(current).toHaveCSS('color', rgb(t['text-accent']));
     await expectReadable(current, `${theme} ${label} current page`);
+    // Only the current page has a fill, so the other numbers take the background they are on.
+    await expect(neighbour).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     if (disabledName) {
       const disabled = nav.getByRole('button', {name:disabledName, exact:true});
       await expect(disabled).toBeDisabled();

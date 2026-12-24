@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { expectIcon } = require('./tests/icon-shapes.cjs');
 const {openDocumentSearch} = require('./document-search.helper.cjs');
 
 test('text fields mark required and optional labels and validate only the required input', {tag:['@mobile','@theme']}, async ({ page }) => {
@@ -47,7 +48,7 @@ test('an invalid grouped TextField uses the danger color for its border and focu
       probe.style.color = `var(${token})`;
       return getComputedStyle(probe).color;
     };
-    const result = { danger: resolveColor('--border-danger'), focus: resolveColor('--focus') };
+    const result = { danger: resolveColor('--ids-border-danger'), focus: resolveColor('--ids-focus') };
     probe.remove();
     return result;
   });
@@ -165,13 +166,13 @@ test('select examples show option descriptions and decorative icons while choosi
   await page.goto('/index.html#/components/select');
   const described = page.getByRole('combobox', {name:/^담당 팀 · 설명:/});
   await expect(described.locator('.idsSelect-prefixIcon')).toHaveAttribute('aria-hidden', 'true');
-  await expect(described.locator('.icon-user')).toBeVisible();
+  await expectIcon(described.locator('.idsSelect-prefixIcon'), 'user');
   await described.click();
   const options = page.getByRole('listbox', {name:'담당 팀 · 설명'});
   await expect(options.getByRole('option', {name:/브랜드 디자인/})).toContainText('브랜드의 일관된 인상을 만듭니다.');
   await options.getByRole('option', {name:/브랜드 디자인/}).click();
   await expect(described).toContainText('브랜드 디자인');
-  await expect(described.locator('.icon-user')).toBeVisible();
+  await expectIcon(described.locator('.idsSelect-prefixIcon'), 'user');
   const iconSelect = page.getByRole('combobox', {name:/^보기 방식 · 아이콘:/});
   await expect(iconSelect.locator('.idsSelect-optionIcon')).toHaveAttribute('aria-hidden', 'true');
   await iconSelect.press('ArrowDown');
@@ -183,7 +184,7 @@ test('select examples show option descriptions and decorative icons while choosi
   const icons = page.locator('.idenflu-ui-section').filter({has:page.getByRole('heading', {name:'아이콘이 있는 옵션', exact:true})});
   const tag = icons.locator('.idsSelect-tag').filter({hasText:'격자 보기'});
   await expect(tag.locator('.idsSelect-optionIcon')).toHaveAttribute('aria-hidden', 'true');
-  await expect(tag.locator('.idsSelect-optionIcon .icon-grid')).toBeVisible();
+  await expectIcon(tag.locator('.idsSelect-optionIcon'), 'grid');
   await tag.getByRole('button', {name:'격자 보기 제거', exact:true}).click();
   await expect(tag).toHaveCount(0);
 });
@@ -367,13 +368,13 @@ test('scrollable tabs example fills its parent and overflows without resizing th
   const last = list.getByRole('tab', {name:'활동 기록', exact:true});
   await expect(list.getByRole('tab')).toHaveCount(14);
   await expect.poll(() => list.evaluate(element => {
-    const root = element.closest('.idsTabs-root');
+    const root = element.closest('.site-tabs-overflow');
     const parentWidth = root.parentElement.getBoundingClientRect().width;
     const list = element.getBoundingClientRect();
-    const trigger = root.querySelector('.idsTabs-allTabs')?.getBoundingClientRect();
+    const trigger = root.querySelector('button[aria-label="전체 탭"]')?.getBoundingClientRect();
     if (!trigger?.width) return Infinity;
     // Touch screens hide the scroll buttons, which then take no room.
-    const [previous, next] = [...root.querySelectorAll('.idsTabs-scroll')].map(layer => layer.getBoundingClientRect().width);
+    const [previous, next] = [...root.querySelectorAll('.example-tab-step')].map(layer => layer.getBoundingClientRect().width);
     return Math.max(Math.abs(list.right + next - trigger.left), Math.abs(previous + list.width + next + trigger.width - parentWidth));
   })).toBeLessThan(1);
   await expect.poll(() => list.evaluate(element => element.scrollWidth - element.clientWidth)).toBeGreaterThan(0);

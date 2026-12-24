@@ -1,7 +1,7 @@
 const {test,expect}=require('@playwright/test');
 
 const sample='/index.html?layout=sidebar';
-const activePanel=page=>page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
+const activePanel=page=>page.locator('.layout-workspace-panel:not([hidden])');
 
 test('workspace screens share PageHeader and keep one visible page title',{tag:'@mobile'},async({page})=>{
   for(const [route,title] of [
@@ -40,13 +40,13 @@ test('shared PageHeader leaves grid scrolling inside the remaining workspace hei
   await page.goto(`${sample}#/projects`);
   const panel=activePanel(page);
   const header=panel.locator('.page-header.layout-page-heading');
-  const scroll=panel.locator('.idsDataGrid-scroll');
+  const scroll=panel.locator('.layout-project-scroll');
   await expect(header).toBeVisible();
   await expect.poll(()=>scroll.evaluate(element=>element.scrollHeight-element.clientHeight)).toBeGreaterThan(0);
   await expect.poll(()=>panel.evaluate(element=>element.scrollHeight-element.clientHeight)).toBeLessThanOrEqual(1);
   await expect.poll(()=>panel.evaluate(element=>{
     const content=element.querySelector('.layout-page-content');
-    const grid=content.querySelector('.idsDataGrid-root');
+    const grid=content.querySelector('.layout-project-grid');
     const padding=parseFloat(getComputedStyle(content).paddingBottom);
     return Math.abs(content.getBoundingClientRect().bottom-padding-grid.getBoundingClientRect().bottom);
   })).toBeLessThanOrEqual(2);

@@ -11,21 +11,22 @@ const fixture = buildSync({
     contents: `
       import {createElement as h} from 'react';
       import {createRoot} from 'react-dom/client';
-      import {Button, ButtonGroup, Icon} from './dist/index.js';
+      import {Button, ButtonGroup} from './dist/index.js';
+      import {CopyIcon, DownloadIcon, TrashIcon, UndoIcon} from './dist/icons/index.js';
       window.selected = [];
       const select = name => () => window.selected.push(name);
       function App() {
         return h('main', {style:{display:'grid', gap:16, justifyItems:'start', padding:16}},
           h(ButtonGroup, {'aria-label':'파일 작업'},
-            h(Button, {onClick:select('복사')}, h(Icon, {name:'copy'}), '복사'),
-            h(Button, {color:'secondary', onClick:select('내보내기')}, h(Icon, {name:'download'}), '내보내기'),
-            h(Button, {color:'danger', onClick:select('삭제')}, h(Icon, {name:'trash'}), '삭제'),
-            h(Button, {color:'danger', disabled:true}, h(Icon, {name:'undo'}), '복원')),
+            h(Button, {onClick:select('복사')}, h(CopyIcon), '복사'),
+            h(Button, {color:'secondary', onClick:select('내보내기')}, h(DownloadIcon), '내보내기'),
+            h(Button, {color:'danger', onClick:select('삭제')}, h(TrashIcon), '삭제'),
+            h(Button, {color:'danger', disabled:true}, h(UndoIcon), '복원')),
           h(ButtonGroup, {'aria-label':'재정의 작업'},
-            h(Button, {style:{'--button-text-pressed':'rgb(0, 90, 30)'}}, h(Icon, {name:'copy'}), '눌림 재정의'),
-            h(Button, {color:'danger', style:{'--button-text':'rgb(120, 0, 60)'}}, h(Icon, {name:'trash'}), '글자 재정의'),
+            h(Button, {style:{'--ids-button-text-pressed':'rgb(0, 90, 30)'}}, h(CopyIcon), '눌림 재정의'),
+            h(Button, {color:'danger', style:{'--ids-button-text':'rgb(120, 0, 60)'}}, h(TrashIcon), '글자 재정의'),
             h(Button, {color:'secondary', loading:true}, '불러오기')),
-          h(Button, {color:'danger'}, h(Icon, {name:'trash'}), '단독 삭제'));
+          h(Button, {color:'danger'}, h(TrashIcon), '단독 삭제'));
       }
       createRoot(document.getElementById('fixture')).render(h(App));
     `,
@@ -36,7 +37,7 @@ const fixture = buildSync({
 
 async function mount(page, theme) {
   await page.goto('/tests/fixtures/blank.html');
-  await page.setContent(`<!doctype html><html lang="ko" data-theme="${theme}"><head></head><body style="margin:0;background:var(--canvas)"><div id="fixture"></div></body></html>`);
+  await page.setContent(`<!doctype html><html lang="ko" data-theme="${theme}"><head></head><body style="margin:0;background:var(--ids-canvas)"><div id="fixture"></div></body></html>`);
   await page.addStyleTag({url:'/packages/react/dist/styles.css'});
   await page.addScriptTag({content:fixture.outputFiles[0].text});
   await expect(page.getByRole('button', {name:'복사', exact:true})).toBeVisible();
@@ -47,7 +48,7 @@ function tokens(page, names) {
     const probe = document.createElement('span');
     document.body.append(probe);
     const result = Object.fromEntries(names.map(name => {
-      probe.style.color = `var(--${name})`;
+      probe.style.color = `var(--ids-${name})`;
       return [name, getComputedStyle(probe).color];
     }));
     probe.remove();
@@ -55,13 +56,14 @@ function tokens(page, names) {
   }, names);
 }
 
-// Colors after every running transition ends. Icons paint currentColor as their background.
+// Read the SVG stroke after every running transition ends.
 const settled = button => button.evaluate(async element => {
   await Promise.all(element.getAnimations({subtree:true}).filter(a => a instanceof CSSTransition).map(animation => animation.finished));
   const style = getComputedStyle(element);
+  const icon = element.querySelector('svg.idsIcon-root');
   return {
     color:style.color,
-    icon:getComputedStyle(element.querySelector('.idsIcon-root') ?? element).backgroundColor,
+    icon:icon && getComputedStyle(icon).stroke,
     background:style.backgroundColor,
     shadow:style.boxShadow,
   };

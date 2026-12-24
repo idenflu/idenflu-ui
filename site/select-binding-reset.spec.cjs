@@ -34,7 +34,7 @@ test('Select binding resets values and pending search without replacing controls
     expect(await original.evaluate(element=>element.isConnected)).toBe(true);
   }
   await expect(form.locator('.idsSelect-popup:visible')).toHaveCount(0);
-  await reviewer.focus();
+  await reviewer.click();
   await expect(form.getByRole('listbox',{name:'바인딩 검토 팀',exact:true}).getByRole('option')).toHaveCount(10);
   await reviewer.press('Escape');
   await form.getByRole('button',{name:'선택값 확인',exact:true}).click();

@@ -30,7 +30,7 @@ async function mount(page, theme, css = '') {
   await page.evaluate(() => localStorage.clear());
   await page.setContent(`<!doctype html><html lang="ko" data-theme="${theme}"><head><style>
     *, *::before, *::after { transition:none !important; }
-    body { margin:0; padding:16px; background:var(--canvas); color:var(--text); }
+    body { margin:0; padding:16px; background:var(--ids-canvas); color:var(--ids-text); }
     #cases { display:grid; gap:16px; max-width:480px; }
   </style></head><body><main id="cases"></main></body></html>`);
   await page.addStyleTag({ url: '/packages/react/dist/styles.css' });
@@ -82,7 +82,7 @@ for (const [theme, primary] of combinations) {
     const packageDefault = await measure(page);
     await page.addScriptTag({ path: preferences });
     const cssText = await page.evaluate(([theme, primary]) => {
-      window.IdenfluPreferences.set({ colors: { [theme]: { '--primary': primary } } });
+      window.IdenfluPreferences.set({ colors: { [theme]: { '--ids-primary': primary } } });
       return window.IdenfluPreferences.cssText();
     }, [theme, primary]);
     const live = await measure(page);

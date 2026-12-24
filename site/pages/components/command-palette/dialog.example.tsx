@@ -1,10 +1,11 @@
 import * as React from "react";
 import {
-  Button, CommandPalette, Dialog, DialogContent, DialogTitle, Icon,
+  Button, CommandPalette, Dialog, DialogContent, DialogTitle,
 } from "@idenflu/idf-ui-react";
+import { FolderIcon, SearchIcon } from "@idenflu/idf-ui-react/icons";
 
 const projects = ["디자인 시스템 v2", "모바일 앱 온보딩", "파트너 포털"].map((label, i) => ({
-  id: String(i), label, group: "프로젝트", icon: <Icon name="folder" />,
+  id: String(i), label, group: "프로젝트", icon: <FolderIcon />,
 }));
 
 export function SearchDialogExample() {
@@ -26,7 +27,7 @@ export function SearchDialogExample() {
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}><Icon name="search" />빠른 검색</Button>
+      <Button onClick={() => setOpen(true)}><SearchIcon />빠른 검색</Button>
       <output>{selected && "선택한 프로젝트 · " + selected}</output>
       <Dialog size={520} open={open} onOpenChange={setOpen} initialFocusRef={input} closeOnBackdrop>
         <header>

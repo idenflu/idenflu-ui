@@ -1,36 +1,26 @@
 .idsDateTimePicker-rangeGroup {
-  --picker-range-separator-width: var(--space-05);
+  --_ids-picker-range-separator-width: var(--ids-space-05);
 
-  & > .idsField-input {
-    padding-inline: var(--control-padding-inline);
+  :where(&) > .idsField-input {
+    padding-inline: var(--_ids-control-padding-inline);
+  }
+}
+
+@container picker-range (width < 27em) {
+  .idsDateTimePicker-rangeGroup:where(:not(.idsField-pickerRangeInline)) {
+    grid-template: var(--_ids-range-stacked);
+    --_ids-range-separator: none;
+    --_ids-range-divider: inset 0 1px var(--ids-border-subtle);
+    --_ids-range-edge: 1px solid var(--ids-border-subtle);
   }
 }
 
 .idsDateTimePicker-popup {
-  width: min(560px, var(--popup-available-width, calc(100vw - 24px)));
+  width: min(560px, var(--_ids-popup-available-width, calc(100vw - 24px)));
   padding: 0;
 
-  & .idsDatePicker-day:disabled {
-    background: var(--surface-raised);
-  }
-
-  & .idsTimePicker-panel {
-    padding: var(--space-03);
-    border-inline-start: 1px solid var(--border-subtle);
-  }
-
   @media (max-width: 480px) {
-    & .idsTimePicker-panel {
-      padding: var(--space-03) var(--space-03);
-      border-block-start: 1px solid var(--border-subtle);
-      border-inline-start: 0;
-    }
-
-    & .idsTimePicker-list {
-      height: calc(var(--control-height) * 3);
-    }
-
-    & > .idsTimePicker-footer {
+    & > :where(.idsField-timeFooter) {
       flex-wrap: wrap;
     }
   }
@@ -48,40 +38,40 @@
 
 .idsDateTimePicker-calendar {
   min-width: 0;
-  padding: var(--space-03);
+  padding: var(--ids-space-03);
 }
 
 .idsDateTimePicker-rangeTabs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--ids-border-subtle);
 }
 
 .idsDateTimePicker-rangeTab {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-01);
+  gap: var(--ids-space-01);
   min-width: 0;
-  padding: var(--space-03) var(--space-04);
+  padding: var(--ids-space-03) var(--ids-space-04);
   border: 0;
   border-bottom: 2px solid transparent;
-  background: var(--surface-raised);
-  color: var(--text-secondary);
+  background: var(--ids-surface-raised);
+  color: var(--ids-text-secondary);
   font: inherit;
   text-align: start;
 
-  & + & {
-    border-inline-start: 1px solid var(--border-subtle);
+  :where(&) + & {
+    border-inline-start: 1px solid var(--ids-border-subtle);
   }
 
-  &:hover {
-    background: var(--surface-hover);
+  &:where(:hover) {
+    background: var(--ids-surface-hover);
   }
 
   &[aria-pressed="true"] {
-    border-bottom-color: var(--primary);
-    color: var(--primary);
+    border-bottom-color: var(--ids-primary);
+    color: var(--ids-primary);
 
     @media (forced-colors: active) {
       border-bottom-color: Highlight;
@@ -90,32 +80,30 @@
 
   &:focus-visible {
     outline: none;
-    box-shadow: inset 0 0 0 2px var(--focus);
+    box-shadow: inset 0 0 0 var(--_ids-focus-width) var(--ids-focus);
   }
 
-  & > :is(span, strong) {
+  & > :where(span, strong) {
     min-width: 0;
     max-width: 100%;
-    overflow-wrap: anywhere;
     font-variant-numeric: tabular-nums;
   }
 
-  & > strong {
-    font-size: var(--font-size-body);
-    font-weight: var(--font-weight-medium);
+  & > :where(strong) {
+    font-size: var(--ids-font-size-body);
+    font-weight: var(--ids-font-weight-medium);
   }
 }
 
 .idsDateTimePicker-summary {
   min-width: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
   font-variant-numeric: tabular-nums;
   white-space: pre-line;
-  overflow-wrap: anywhere;
 
-  & > span {
+  & > :where(span) {
     display: block;
   }
 
@@ -125,15 +113,15 @@
 }
 
 .idsDateTimePicker-selectionError {
-  padding: 0 var(--space-04) var(--space-03);
-  color: var(--text-danger);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
+  padding: 0 var(--ids-space-04) var(--ids-space-03);
+  color: var(--ids-field-error-text, var(--ids-text-danger));
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
 }
 
 .idsDateTimePicker-actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-02);
+  gap: var(--ids-space-02);
 }

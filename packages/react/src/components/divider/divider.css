@@ -1,50 +1,49 @@
 .idsDivider-root {
   display: flex;
   align-items: center;
-  gap: var(--space-04);
+  gap: var(--ids-space-04);
   width: 100%;
   min-width: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
 
   &::before,
   &::after {
     content: "";
     flex: 1;
     min-width: 0;
-    border-top: 1px var(--divider-line-style) var(--border-subtle);
+    border-top: 1px var(--_ids-divider-line-style) var(--ids-border-subtle);
   }
 
-  &:not(.idsDivider-labeled)::after {
+  &:where(:not(.idsDivider-labeled))::after {
     display: none;
   }
 
-  & > .idsDivider-label {
+  :where(&) > .idsDivider-label {
     flex: none;
-    max-width: calc(100% - 2 * var(--space-03) - var(--space-04));
-    overflow-wrap: anywhere;
+    max-width: calc(100% - 2 * var(--ids-space-03) - var(--ids-space-04));
     text-align: center;
   }
 }
 
 .idsDivider-solid {
-  --divider-line-style: solid;
+  --_ids-divider-line-style: solid;
 }
 
 .idsDivider-dashed {
-  --divider-line-style: dashed;
+  --_ids-divider-line-style: dashed;
 }
 
 .idsDivider-start {
-  &.idsDivider-labeled::before {
-    flex: 0 0 var(--space-06);
+  &:where(.idsDivider-labeled)::before {
+    flex: 0 0 var(--ids-space-06);
   }
 }
 
 .idsDivider-end {
-  &.idsDivider-labeled::after {
-    flex: 0 0 var(--space-06);
+  &:where(.idsDivider-labeled)::after {
+    flex: 0 0 var(--ids-space-06);
   }
 }
 
@@ -52,21 +51,21 @@
   align-self: stretch;
   flex: none;
   flex-direction: column;
-  gap: var(--space-02);
+  gap: var(--ids-space-02);
   width: 1px;
-  min-height: var(--line-height-body);
+  min-height: var(--ids-line-height-body);
 
-  &.idsDivider-labeled {
+  &:where(.idsDivider-labeled) {
     width: auto;
   }
 
-  & > .idsDivider-label {
+  :where(&) > .idsDivider-label {
     max-width: 100%;
   }
 
   &::before,
   &::after {
     border: 0;
-    border-inline-start: 1px var(--divider-line-style) var(--border-subtle);
+    border-inline-start: 1px var(--_ids-divider-line-style) var(--ids-border-subtle);
   }
 }

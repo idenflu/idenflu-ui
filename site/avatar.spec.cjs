@@ -12,7 +12,8 @@ test('Avatar examples lead with the default circle and the copied code matches t
     const avatars = demo.locator('.avatar-examples .idsAvatar-root');
     await expect(avatars).toHaveCount(4);
     for (const avatar of await avatars.all()) {
-      await expect(avatar).toHaveClass(new RegExp(`\\bidsAvatar-${shape}\\b`));
+      if (shape === 'circle') await expect(avatar).toHaveClass(/\bidsAvatar-circle\b/);
+      else await expect(avatar).not.toHaveClass(/\bidsAvatar-circle\b/);
       await expect(avatar).toHaveCSS('border-top-left-radius', radius);
     }
     await demo.getByRole('button', {name:'코드 복사', exact:true}).click();

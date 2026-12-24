@@ -1,168 +1,168 @@
 .idsCodeBlock-root {
-  --_code-size: calc(var(--font-size-body) - 1px);
-  --_code-inner-radius: max(0px, var(--control-radius) - 1px);
-  --_code-font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --_ids-code-size: calc(var(--ids-font-size-body) - 1px);
+  --_ids-code-inner-radius: max(0px, var(--ids-control-radius) - 1px);
+  --_ids-code-font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   min-width: 0;
   max-width: 100%;
-  border: 1px solid var(--border);
-  border-radius: var(--control-radius);
-  background: var(--canvas);
-  color: var(--text);
+  border: 1px solid var(--ids-border);
+  border-radius: var(--ids-control-radius);
+  background: var(--ids-canvas);
+  color: var(--ids-text);
 
-  & > .idsCodeBlock-header {
+  :where(&) > .idsCodeBlock-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-02);
-    min-height: var(--control-base-height);
-    padding-inline: var(--space-03) var(--space-01);
-    border-radius: var(--_code-inner-radius) var(--_code-inner-radius) 0 0;
-    background: var(--surface);
+    gap: var(--ids-space-02);
+    min-height: var(--ids-control-base-height);
+    padding-inline: var(--ids-space-03) var(--ids-space-01);
+    border-radius: var(--_ids-code-inner-radius) var(--_ids-code-inner-radius) 0 0;
+    background: var(--ids-surface);
 
-    & > .idsCodeBlock-language {
+    :where(&) > .idsCodeBlock-language {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      column-gap: var(--space-03);
+      column-gap: var(--ids-space-03);
       min-width: 0;
       overflow-wrap: anywhere;
-      color: var(--text-secondary);
-      font: var(--_code-size) / var(--line-height-caption) var(--_code-font);
+      color: var(--ids-text-secondary);
+      font: var(--_ids-code-size) / var(--ids-line-height-caption) var(--_ids-code-font);
 
-      & > [role="status"] {
-        font-family: var(--font-family-body);
-        font-size: var(--font-size-caption);
+      & > :where([role="status"]) {
+        font-family: var(--ids-font-family-body);
+        font-size: var(--ids-font-size-caption);
       }
     }
 
-    & > .idsCodeBlock-copy {
+    :where(&) > .idsCodeBlock-copy {
       flex-shrink: 0;
-      font-size: var(--_code-size);
-      --_button-tint-hover: var(--button-tint-hover, var(--surface-hover));
-      --_button-tint-pressed: var(--button-tint-pressed, var(--surface-pressed));
+      font-size: var(--_ids-code-size);
     }
   }
 
-  & > .idsCodeBlock-body {
+  :where(&) > .idsCodeBlock-body {
     box-sizing: border-box;
     margin: 0;
-    border-top: 1px solid var(--border);
-    border-radius: 0 0 var(--_code-inner-radius) var(--_code-inner-radius);
+    border-top: 1px solid var(--ids-border);
+    border-radius: 0 0 var(--_ids-code-inner-radius) var(--_ids-code-inner-radius);
     overflow: auto;
-    padding: var(--space-03);
-    font: var(--_code-size) / max(1.4em, var(--line-height-control)) var(--_code-font);
+    padding: var(--ids-space-03);
+    font: var(--_ids-code-size) / max(1.4em, var(--ids-line-height-control)) var(--_ids-code-font);
     white-space: pre;
     tab-size: 2;
 
-    & > code {
+    & > :where(code) {
       font: inherit;
     }
 
     &:focus-visible {
-      outline: 2px solid var(--primary);
+      outline: var(--_ids-focus-width) solid var(--ids-focus);
       outline-offset: -2px;
     }
   }
 }
 
-.idsCodeBlock-wrap > .idsCodeBlock-body {
+:where(.idsCodeBlock-wrap) > .idsCodeBlock-body {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .idsCodeBlock-default {
-  --code-keyword: var(--color-blue-500);
-  --code-function: #6a3fc8;
-  --code-property: #0a7386;
-  --code-string: var(--color-green-600);
-  --code-number: #ad4e08;
-  --code-comment: var(--text-muted);
-  --code-punctuation: var(--text-muted);
+  --_ids-code-keyword: var(--ids-color-blue-500);
+  --_ids-code-function: #6a3fc8;
+  --_ids-code-property: #0a7386;
+  --_ids-code-string: var(--ids-color-green-600);
+  --_ids-code-number: #ad4e08;
+  --_ids-code-comment: var(--ids-text-muted);
+  --_ids-code-punctuation: var(--ids-text-muted);
 }
 
 .idsCodeBlock-subtle {
-  --code-keyword: #34495c;
-  --code-function: #245c85;
-  --code-property: #385269;
-  --code-string: #49674f;
-  --code-number: #665840;
-  --code-comment: #696969;
-  --code-punctuation: #343638;
+  --_ids-code-keyword: #34495c;
+  --_ids-code-function: #245c85;
+  --_ids-code-property: #385269;
+  --_ids-code-string: #49674f;
+  --_ids-code-number: #665840;
+  --_ids-code-comment: #696969;
+  --_ids-code-punctuation: #343638;
 }
 
 .idsCodeBlock-vivid {
-  --code-keyword: #bc0055;
-  --code-function: #4036e4;
-  --code-property: #0060c9;
-  --code-string: #007361;
-  --code-number: #b43300;
-  --code-comment: #606680;
-  --code-punctuation: #393454;
+  --_ids-code-keyword: #bc0055;
+  --_ids-code-function: #4036e4;
+  --_ids-code-property: #0060c9;
+  --_ids-code-string: #007361;
+  --_ids-code-number: #b43300;
+  --_ids-code-comment: #606680;
+  --_ids-code-punctuation: #393454;
 }
 
-:where([data-theme="dark"]) .idsCodeBlock-default {
-  --code-keyword: var(--color-blue-300);
-  --code-function: #c3a6ff;
-  --code-property: #73d4e3;
-  --code-string: #8ddda2;
-  --code-number: #ffb675;
-}
+@scope ([data-theme="dark"]) to ([data-theme="light"]) {
+  .idsCodeBlock-default:where(:scope, :scope *) {
+    --_ids-code-keyword: var(--ids-color-blue-300);
+    --_ids-code-function: #c3a6ff;
+    --_ids-code-property: #73d4e3;
+    --_ids-code-string: #8ddda2;
+    --_ids-code-number: #ffb675;
+  }
 
-:where([data-theme="dark"]) .idsCodeBlock-subtle {
-  --code-keyword: #c4ced7;
-  --code-function: #a1c1da;
-  --code-property: #aabeca;
-  --code-string: #b1c8ad;
-  --code-number: #d1c3a6;
-  --code-comment: #a4a4a4;
-  --code-punctuation: #dadbdd;
-}
+  .idsCodeBlock-subtle:where(:scope, :scope *) {
+    --_ids-code-keyword: #c4ced7;
+    --_ids-code-function: #a1c1da;
+    --_ids-code-property: #aabeca;
+    --_ids-code-string: #b1c8ad;
+    --_ids-code-number: #d1c3a6;
+    --_ids-code-comment: #a4a4a4;
+    --_ids-code-punctuation: #dadbdd;
+  }
 
-:where([data-theme="dark"]) .idsCodeBlock-vivid {
-  --code-keyword: #ff77b9;
-  --code-function: #bc9dff;
-  --code-property: #5fc8ff;
-  --code-string: #57ecc8;
-  --code-number: #ff9965;
-  --code-comment: #abb1ca;
-  --code-punctuation: #ded8ff;
+  .idsCodeBlock-vivid:where(:scope, :scope *) {
+    --_ids-code-keyword: #ff77b9;
+    --_ids-code-function: #bc9dff;
+    --_ids-code-property: #5fc8ff;
+    --_ids-code-string: #57ecc8;
+    --_ids-code-number: #ff9965;
+    --_ids-code-comment: #abb1ca;
+    --_ids-code-punctuation: #ded8ff;
+  }
 }
 
 .idsCodeBlock-keyword {
-  color: var(--code-keyword);
+  color: var(--_ids-code-keyword);
 }
 
 .idsCodeBlock-function {
-  color: var(--code-function);
+  color: var(--_ids-code-function);
 }
 
 .idsCodeBlock-property {
-  color: var(--code-property);
+  color: var(--_ids-code-property);
 }
 
 .idsCodeBlock-string {
-  color: var(--code-string);
+  color: var(--_ids-code-string);
 }
 
 .idsCodeBlock-number {
-  color: var(--code-number);
+  color: var(--_ids-code-number);
 }
 
 .idsCodeBlock-comment {
-  color: var(--code-comment);
+  color: var(--_ids-code-comment);
 }
 
 .idsCodeBlock-punctuation {
-  color: var(--code-punctuation);
+  color: var(--_ids-code-punctuation);
 }
 
-.idsCodeBlock-subtle .idsCodeBlock-keyword,
+:where(.idsCodeBlock-subtle) .idsCodeBlock-keyword,
 .idsCodeBlock-vivid :where(.idsCodeBlock-keyword, .idsCodeBlock-function) {
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--ids-font-weight-semibold);
 }
 
-.idsCodeBlock-default .idsCodeBlock-comment,
-.idsCodeBlock-vivid .idsCodeBlock-comment {
+:where(.idsCodeBlock-default) .idsCodeBlock-comment,
+:where(.idsCodeBlock-vivid) .idsCodeBlock-comment {
   font-style: italic;
 }

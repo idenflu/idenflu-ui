@@ -176,7 +176,7 @@ test('the tooltip shorthand opens on hover after its delay, on focus at once, an
     await f.render(h(IconButton, { label: '삭제', tooltip: true, tooltipEnterDelay: 500, tooltipLeaveDelay: 300 }, icon()));
     context.mock.timers.enable({ apis: ['setTimeout'] });
     const button = f.container.querySelector('button'), wrapper = f.container.querySelector('.idsTooltip-root');
-    const isOpen = () => wrapper.classList.contains('idsTooltip-open');
+    const isOpen = () => wrapper.matches('[data-open="true"]');
     const pointer = type => act(async () => button.dispatchEvent(new MouseEvent(type, { bubbles: true, relatedTarget: document.body })));
     const wait = ms => act(async () => context.mock.timers.tick(ms));
     await pointer('mouseover');

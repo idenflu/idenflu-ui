@@ -82,7 +82,8 @@ async function mountFixture(page) {
       contents: `
         import * as React from 'react';
         import { createRoot } from 'react-dom/client';
-        import { Icon, IconButton, Segmented } from '@idenflu/idf-ui-react';
+        import { IconButton, Segmented } from '@idenflu/idf-ui-react';
+        import { BookmarkIcon, BookmarkFillIcon } from '@idenflu/idf-ui-react/icons';
 
         const variants = ${JSON.stringify(variants)};
         function App() {
@@ -90,7 +91,7 @@ async function mountFixture(page) {
             <div id="icon-buttons">
               {variants.map(variant => ['outline', 'fill'].map(form => (
                 <IconButton key={variant + form} color="primary" variant={variant} label={variant + ' ' + form + ' 북마크'}>
-                  <Icon name="bookmark" variant={form} />
+                  {form === 'fill' ? <BookmarkFillIcon /> : <BookmarkIcon />}
                 </IconButton>
               )))}
             </div>
@@ -134,7 +135,7 @@ for (const scheme of schemes) {
       const icon = button.locator('.idsIcon-root');
       await expect(icon).toHaveAttribute('aria-hidden', 'true');
       // The drawing takes the button's forced text color instead of the unforced theme color.
-      const painted = await icon.evaluate(node => ({ ink: getComputedStyle(node).backgroundColor, text: getComputedStyle(node.closest('button')).color }));
+      const painted = await icon.evaluate(node => ({ ink: getComputedStyle(node).stroke, text: getComputedStyle(node.closest('button')).color }));
       expect(painted.ink, name).toBe(painted.text);
       expect(painted.ink, name).toBe(system.ButtonText);
       const drawn = ink(await capture(icon));
@@ -216,7 +217,7 @@ for (const scheme of schemes) {
     await setTheme(page, scheme);
     for (const variant of variants) for (const form of ['outline', 'fill']) {
       const button = page.getByRole('button', { name: `${variant} ${form} 북마크`, exact: true });
-      const painted = await button.locator('.idsIcon-root').evaluate(node => ({ ink: getComputedStyle(node).backgroundColor, text: getComputedStyle(node.closest('button')).color }));
+      const painted = await button.locator('.idsIcon-root').evaluate(node => ({ ink: getComputedStyle(node).stroke, text: getComputedStyle(node.closest('button')).color }));
       expect(painted.ink).toBe(painted.text);
     }
     const group = page.getByRole('group', { name: '보기 방식', exact: true });
@@ -224,7 +225,7 @@ for (const scheme of schemes) {
       const probe = document.createElement('span');
       node.append(probe);
       const read = value => { probe.style.color = value; return getComputedStyle(probe).color; };
-      const values = { selected: read('var(--surface-selected)'), accent: read('var(--text-accent)'), border: read('var(--border-accent)') };
+      const values = { selected: read('var(--ids-surface-selected)'), accent: read('var(--ids-text-accent)'), border: read('var(--ids-border-accent)') };
       probe.remove();
       return values;
     });

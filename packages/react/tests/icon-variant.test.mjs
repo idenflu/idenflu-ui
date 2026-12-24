@@ -4,61 +4,77 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
+import { generateIcons } from '../scripts/generate-icons.mjs';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/', pretendToBeVisual: true });
 for (const name of ['window', 'document', 'navigator', 'HTMLElement', 'Node', 'Event', 'MouseEvent', 'KeyboardEvent']) {
   Object.defineProperty(globalThis, name, { configurable: true, value: dom.window[name] });
 }
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-const React = await import('react');
+const React = (await import('react')).default;
 const { createRoot } = await import('react-dom/client');
 const { renderToStaticMarkup } = await import('react-dom/server');
-const { Icon, IconButton } = await import('../dist/index.js');
-const { generateIcons } = await import('../scripts/generate-icons.mjs');
+const icons = await import('../dist/icons/index.js');
+const { Icon } = await import('../dist/icons/dynamic.js');
+const { IconButton } = await import('../dist/index.js');
 const { act, createElement: h } = React;
 after(() => dom.window.close());
 
+const require = createRequire(import.meta.url);
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 const parse = text => new JSDOM(text, { contentType: 'image/svg+xml' }).window.document;
-const outline = new Map([...parse(await read('../assets/icons/icons.svg')).documentElement.children].map(symbol => [symbol.id, symbol]));
-const fill = [...parse(await read('../assets/icons/icons-fill.svg')).documentElement.children];
-const css = await read('../src/components/icon/icon.css');
-const names = await read('../src/icons/icon-names.ts');
-const span = element => parse(`<root>${renderToStaticMarkup(element)}</root>`).documentElement.firstElementChild;
-const ruleFor = selector => css.split('\n').find(line => line.startsWith(`${selector} {`));
-const maskOf = rule => parse(decodeURIComponent(rule.match(/data:image\/svg\+xml,([^" ]+)/)[1])).documentElement;
+const symbolsOf = text => [...parse(text).documentElement.children];
+const svgOf = element => parse(renderToStaticMarkup(element)).documentElement;
+const svg = body => `<svg xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+const sprite = await read('../assets/icons/icons.svg');
+const fillSprite = await read('../assets/icons/icons-fill.svg');
 
 // The issue's list in its order: selection toggles, filter, menus, results and work states.
 const fillNames = ['bookmark', 'star', 'heart', 'pin', 'filter', 'home', 'dashboard', 'grid', 'folder', 'clock',
   'calendar', 'user', 'shield-check', 'settings', 'bell', 'info', 'check-circle', 'warning', 'x-circle',
   'pause-circle', 'minus-circle', 'ban'];
 
-test('the 22 Fill drawings match the FillIconName type and the generated masks', () => {
-  assert.equal(new Set(fillNames).size, 22);
-  assert.deepEqual(fill.map(symbol => symbol.id).sort(), [...fillNames].sort());
-  const typed = names.match(/export type FillIconName = ([^;]+);/)[1].split(' | ').map(value => JSON.parse(value));
-  assert.deepEqual(typed, [...fillNames].sort());
-  // The outline catalog keeps its 205 names, and Fill adds no new name.
-  assert.equal(outline.size, 205);
-  assert.equal(names.match(/export type IconName = ([^;]+);/)[1].split(' | ').length, 205);
-  assert.equal(css.split('\n').filter(line => line.startsWith('.idsIcon-fill.')).length, 22);
-  for (const symbol of fill) {
-    const rule = ruleFor(`.idsIcon-fill.icon-${symbol.id}`);
-    assert.ok(rule, symbol.id);
-    assert.equal(maskOf(rule).querySelectorAll('*').length, symbol.querySelectorAll('*').length, symbol.id);
-    // The outline rule stays for the default call.
-    assert.ok(ruleFor(`.icon-${symbol.id}`), symbol.id);
-  }
-  for (const name of ['circle-dashed', 'circle-dot', 'bell-dot', 'search']) assert.equal(ruleFor(`.idsIcon-fill.icon-${name}`), undefined, name);
-  // Each Fill rule sits right after its outline rule; the compound selector wins only together with idsIcon-fill.
-  const lines = css.split('\n');
+test('the 22 supported names provide a Fill component and a dynamic Fill variant', () => {
+  assert.deepEqual(symbolsOf(fillSprite).map(symbol => symbol.id).sort(), [...fillNames].sort());
+  assert.deepEqual(Object.keys(icons).filter(name => name.endsWith('FillIcon')).length, 22);
   for (const name of fillNames) {
-    const index = lines.findIndex(line => line.startsWith(`.icon-${name} {`));
-    assert.ok(lines[index + 1].startsWith(`.idsIcon-fill.icon-${name} {`), name);
+    const [outline, fill] = ['outline', 'fill'].map(variant => svgOf(h(Icon, { name, variant })));
+    assert.equal(renderToStaticMarkup(h(Icon, { name })), renderToStaticMarkup(h(Icon, { name, variant: 'outline' })), name);
+    assert.notEqual(outline.innerHTML, fill.innerHTML, name);
+    assert.ok([...fill.querySelectorAll('[fill="currentColor"]')].some(node => !node.closest('mask')), name);
+    for (const icon of [outline, fill]) assert.equal(icon.getAttribute('class'), 'idsIcon-root', name);
   }
+  for (const name of ['CircleDashedFillIcon', 'CircleDotFillIcon', 'BellDotFillIcon', 'SearchFillIcon']) assert.equal(icons[name], undefined, name);
 });
 
-test('Fill drawings keep the outline grid, stroke settings and silhouette while differing from the outline', () => {
+test('the generator validates Fill drawings against the outline names', () => {
+  const base = svg('<symbol id="x" viewBox="0 0 24 24"><path d="M4 4h16"/></symbol>');
+  assert.match(generateIcons(base).get('../names.ts'), /export type FillIconName = never;/);
+  const files = generateIcons(base, svg('<symbol id="x" viewBox="0 0 24 24"><path d="M4 4h16" fill="currentColor"/></symbol>'));
+  assert.match(files.get('../names.ts'), /export type FillIconName = "x";/);
+  assert.match(files.get('../shapes.ts'), /^ {2}"x": \[\["path",\{"d":"M4 4h16","fill":"currentColor"\}\]\],$/m);
+  assert.deepEqual([...files.keys()].filter(file => file.endsWith('Icon.ts')), ['XIcon.ts', 'XFillIcon.ts']);
+  assert.ok(![...files.keys()].some(file => file.endsWith('.css')), 'the generator no longer writes CSS');
+  assert.throws(() => generateIcons(base, svg('<symbol id="y" viewBox="0 0 24 24"><path d="M1 1"/></symbol>')), /Fill symbol without an outline icon: y/);
+  assert.throws(() => generateIcons(base, svg('<symbol id="x" viewBox="0 0 24 24"/><symbol id="x" viewBox="0 0 24 24"/>')), /duplicate fill symbol/);
+  assert.throws(() => generateIcons(base, svg('<symbol id="x"><path mask="url(#missing)"/></symbol>')), /Missing ID missing in x fill/);
+  assert.throws(() => generateIcons(base, svg('<symbol id="x"><use href="other.svg#x"/></symbol>')), /External reference in x fill/);
+  assert.throws(() => generateIcons(base, svg('<symbol id="x"><path onload="x()"/></symbol>')), /Unsupported attribute onload in x fill/);
+  assert.throws(() => generateIcons(base, svg('<symbol id="x"><text>x</text></symbol>')), /Unsupported SVG element text in x fill/);
+  // An outline icon named x-fill would take the name of the Fill component.
+  assert.throws(() => generateIcons(svg('<symbol id="x"/><symbol id="x-fill"/>'), svg('<symbol id="x"/>')), /Component name collision: XFillIcon/);
+});
+
+async function bundle(contents) {
+  const result = await build({ stdin: { contents, resolveDir: packageRoot, loader: 'ts' }, bundle: true, write: false, metafile: true, format: 'esm', logLevel: 'error', external: ['react', 'react-dom', 'react/jsx-runtime'] });
+  const [output] = Object.values(result.metafile.outputs);
+  return { text: result.outputFiles[0].text, imports: output.imports.map(item => item.path), files: result.outputFiles.length,
+    inputs: Object.keys(result.metafile.inputs).filter(file => file !== '<stdin>') };
+}
+
+test('Fill drawings keep the outline grid and stroke settings while differing from the outline', () => {
+  const outline = new Map(symbolsOf(sprite).map(symbol => [symbol.id, symbol]));
+  const fill = symbolsOf(fillSprite);
   for (const symbol of fill) {
     const base = outline.get(symbol.id);
     for (const attr of ['viewBox', 'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin']) {
@@ -73,42 +89,34 @@ test('Fill drawings keep the outline grid, stroke settings and silhouette while 
   }
   // Inner marks are cut out of the filled shape instead of being covered by it.
   for (const name of ['clock', 'shield-check', 'info', 'check-circle', 'warning', 'x-circle', 'pause-circle', 'minus-circle', 'ban', 'settings', 'calendar']) {
-    const shape = fill.find(symbol => symbol.id === name).querySelector('[mask]');
-    assert.ok(shape, name);
-    assert.equal(shape.getAttribute('fill'), 'currentColor', name);
+    assert.equal(fill.find(symbol => symbol.id === name).querySelector('[mask]')?.getAttribute('fill'), 'currentColor', name);
   }
 });
 
-test('Icon keeps the outline output by default and adds idsIcon-fill only for variant fill', async () => {
-  const outlineSpan = span(h(Icon, { name: 'bookmark' }));
-  assert.equal(outlineSpan.getAttribute('class'), 'idsIcon-root idsIcon icon-bookmark');
-  assert.equal(outlineSpan.getAttribute('aria-hidden'), 'true');
-  assert.equal(outlineSpan.getAttribute('style'), null);
-  assert.equal(span(h(Icon, { name: 'bookmark', variant: 'outline' })).getAttribute('class'), 'idsIcon-root idsIcon icon-bookmark');
-  assert.equal(span(h(Icon, { name: 'bookmark', className: 'app-icon' })).getAttribute('class'), 'idsIcon-root idsIcon icon-bookmark app-icon');
-  const fillSpan = span(h(Icon, { name: 'bookmark', variant: 'fill', size: 24, className: 'app-icon', style: { color: 'red' }, 'data-test': 'one' }));
-  assert.equal(fillSpan.getAttribute('class'), 'idsIcon-root idsIcon idsIcon-fill icon-bookmark app-icon');
-  assert.equal(fillSpan.getAttribute('aria-hidden'), 'true');
-  assert.equal(fillSpan.getAttribute('data-test'), 'one');
-  assert.match(fillSpan.getAttribute('style'), /width:24px;height:24px;color:red/);
-  // Untyped callers passing fill for another name still get the outline mask because no fill rule exists.
-  assert.equal(span(h(Icon, { name: 'search', variant: 'fill' })).getAttribute('class'), 'idsIcon-root idsIcon idsIcon-fill icon-search');
-  assert.equal(ruleFor('.idsIcon-fill.icon-search'), undefined);
-  const ref = React.createRef();
-  const container = document.createElement('div');
-  const root = createRoot(container);
+test('the dynamic Icon separates a missing Fill drawing from an unknown name', async () => {
+  const outline = renderToStaticMarkup(h(Icon, { name: 'search' }));
+  for (const variant of ['outline', 'fill', undefined, 'solid']) assert.equal(renderToStaticMarkup(h(Icon, { name: 'search', variant })), outline, String(variant));
+  // Unknown input keeps the space and the accessible name but draws nothing, without throwing.
+  for (const name of ['unknown', '', 'constructor', '__proto__', 'toString', 'plus ', undefined, null, 0]) for (const variant of ['outline', 'fill']) {
+    const empty = svgOf(h(Icon, { name, variant, size: 20, label: '저장' }));
+    assert.deepEqual([empty.localName, empty.childNodes.length, empty.getAttribute('width'), empty.getAttribute('viewBox')], ['svg', 0, '20', '0 0 24 24'], String(name));
+    assert.deepEqual([empty.getAttribute('role'), empty.getAttribute('aria-label'), empty.hasAttribute('name')], ['img', '저장', false], String(name));
+  }
+  const container = document.createElement('div'), root = createRoot(container), ref = React.createRef();
+  const show = name => act(async () => root.render(h(IconButton, { label: '메뉴 열기' }, h(Icon, { ref, name, variant: 'fill' }))));
   try {
-    await act(async () => root.render(h(Icon, { ref, name: 'star', variant: 'fill' })));
-    assert.equal(ref.current, container.firstElementChild);
+    for (const [name, drawn] of [['unknown', false], ['bell', true], ['', false], ['search', true]]) {
+      await show(name);
+      const button = container.querySelector('button');
+      assert.equal(button.getAttribute('aria-label'), '메뉴 열기', name);
+      assert.equal(ref.current, button.querySelector('svg.idsIcon-root'), name);
+      assert.equal(ref.current.namespaceURI, 'http://www.w3.org/2000/svg');
+      assert.equal(ref.current.childNodes.length > 0, drawn, name);
+      assert.equal(ref.current.getAttribute('aria-hidden'), 'true');
+    }
   } finally {
     await act(async () => root.unmount());
   }
-});
-
-test('the built stylesheet ships the Fill masks next to the outline masks', async () => {
-  const styles = await read('../dist/styles.css');
-  for (const name of fillNames) assert.match(styles, new RegExp(`\\.idsIcon-fill\\.icon-${name}\\s*\\{`), name);
-  assert.match(styles, /\.icon-bookmark\s*\{/);
 });
 
 test('a bookmark IconButton switches its drawing with aria-pressed while keeping its name', async () => {
@@ -117,24 +125,18 @@ test('a bookmark IconButton switches its drawing with aria-pressed while keeping
   const root = createRoot(container);
   function Bookmark() {
     const [bookmarked, setBookmarked] = React.useState(false);
-    return h(React.Fragment, null,
-      h(IconButton, { label: '북마크', variant: 'outline', 'aria-pressed': bookmarked, onClick: () => setBookmarked(value => !value) },
-        h(Icon, { name: 'bookmark', variant: bookmarked ? 'fill' : 'outline' })),
-      h(IconButton, { label: '북마크 초기화', onClick: () => setBookmarked(false) }, h(Icon, { name: 'rotate' })));
+    return h(IconButton, { label: '북마크', variant: 'outline', 'aria-pressed': bookmarked, onClick: () => setBookmarked(value => !value) },
+      h(bookmarked ? icons.BookmarkFillIcon : icons.BookmarkIcon));
   }
   try {
     await act(async () => root.render(h(Bookmark)));
-    const [bookmark, reset] = container.querySelectorAll('button');
-    const icon = () => bookmark.querySelector('.idsIcon-root');
-    const state = () => [bookmark.getAttribute('aria-pressed'), icon().classList.contains('idsIcon-fill'), bookmark.getAttribute('aria-label')];
+    const button = container.querySelector('button');
+    const state = () => [button.getAttribute('aria-pressed'), Boolean(button.querySelector('svg [fill="currentColor"]')), button.getAttribute('aria-label')];
     assert.deepEqual(state(), ['false', false, '북마크']);
-    await act(async () => bookmark.click());
+    await act(async () => button.click());
     assert.deepEqual(state(), ['true', true, '북마크']);
-    assert.ok(icon().closest('[aria-hidden="true"]'));
-    await act(async () => bookmark.click());
-    assert.deepEqual(state(), ['false', false, '북마크']);
-    await act(async () => bookmark.click());
-    await act(async () => reset.click());
+    assert.ok(button.querySelector('svg').closest('[aria-hidden="true"]'));
+    await act(async () => button.click());
     assert.deepEqual(state(), ['false', false, '북마크']);
   } finally {
     await act(async () => root.unmount());
@@ -142,27 +144,8 @@ test('a bookmark IconButton switches its drawing with aria-pressed while keeping
   }
 });
 
-test('the generator validates Fill drawings against the outline names', () => {
-  const svg = body => `<svg xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
-  const base = svg('<symbol id="x" viewBox="0 0 24 24"><path d="M4 4h16"/></symbol>');
-  assert.match(generateIcons(base).get('../icon-names.ts'), /export type FillIconName = never;/);
-  const files = generateIcons(base, svg('<symbol id="x" viewBox="0 0 24 24"><path d="M4 4h16" fill="currentColor"/></symbol>'));
-  assert.match(files.get('../icon-names.ts'), /export type FillIconName = "x";/);
-  assert.match(files.get('../../components/icon/icon.css'), /^\.idsIcon-fill\.icon-x \{ --icon: url\("data:image\/svg\+xml,/m);
-  // Fill drawings do not create components.
-  assert.deepEqual([...files.keys()].filter(file => file.endsWith('.tsx')), ['XIcon.tsx']);
-  assert.throws(() => generateIcons(base, svg('<symbol id="y"><path d="M1 1"/></symbol>')), /Fill symbol without an outline icon: y/);
-  assert.throws(() => generateIcons(base, svg('<symbol id="x"/><symbol id="x"/>')), /duplicate fill symbol/);
-  assert.throws(() => generateIcons(base, svg('<symbol id="x"><path mask="url(#missing)"/></symbol>')), /Missing ID missing in x fill/);
-  assert.throws(() => generateIcons(base, svg('<symbol id="x"><use href="other.svg#x"/></symbol>')), /External reference in x fill/);
-  assert.throws(() => generateIcons(base, svg('<symbol id="x"><path onload="x()"/></symbol>')), /Unsupported attribute onload in x fill/);
-  assert.throws(() => generateIcons(base, svg('<symbol id="x"><text>x</text></symbol>')), /Unsupported SVG element text in x fill/);
-  // The same validation still guards outline symbols.
-  assert.throws(() => generateIcons(svg('<symbol id="x"><text>x</text></symbol>')), /Unsupported SVG element text in x$/);
-});
-
 test('public types keep IconProps extensible, accept Fill prop objects and reject Fill for literal names without a drawing', () => {
-  const ts = createRequire(import.meta.url)('typescript');
+  const ts = require('typescript');
   const program = ts.createProgram([fileURLToPath(new URL('./icon-variant.types.tsx', import.meta.url))], {
     target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
     jsx: ts.JsxEmit.ReactJSX, lib: ['lib.es2020.d.ts', 'lib.dom.d.ts'], strict: true, skipLibCheck: true, noEmit: true,

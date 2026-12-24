@@ -14,8 +14,8 @@ export interface SparklineProps extends Omit<React.HTMLAttributes<HTMLSpanElemen
   curve?: ChartCurve;
   /** Fills down to zero. Without it the line uses its own range and claims no quantity. */
   area?: boolean;
-  /** neutral keeps the numbers of a table row first. */
-  color?: "primary" | "neutral";
+  /** Match a chart series by number. primary uses the first color. neutral keeps the numbers of a row first. */
+  color?: "primary" | "neutral" | "series-1" | "series-2" | "series-3" | "series-4";
   /** Height in pixels. */
   height?: number;
   /** Dot on the last value. */
@@ -25,7 +25,7 @@ export interface SparklineProps extends Omit<React.HTMLAttributes<HTMLSpanElemen
 }
 
 const sparkline = cva("idsSparkline-root", {
-  variants: { color: { primary: null, neutral: "idsSparkline-neutral" } },
+  variants: { neutral: { true: "idsSparkline-neutral" } },
 });
 
 /** A trend without axis, legend or tab stop. Each one has its own scale. */
@@ -40,7 +40,8 @@ export const Sparkline = React.forwardRef<HTMLSpanElement, SparklineProps>(funct
   ]);
   const known = values.filter((value): value is number => value !== null);
   const format = (value: ChartValue) => (value === null ? text.noValue : formatValue?.(value) ?? value.toLocaleString(locale));
-  const root = { ...props, ref, className: sparkline({ color, className }) };
+  const root = { ...props, ref, className: sparkline({ neutral: color === "neutral", className }) };
+  const slot = color === "neutral" ? undefined : color === "primary" ? 1 : color.slice(-1);
   if (!known.length) return <span {...root}><span className="idsChart-note" style={{ minHeight: height }}>{text.noTrend}</span></span>;
 
   // Room for the dot, so the first and last values are never cut.
@@ -54,7 +55,7 @@ export const Sparkline = React.forwardRef<HTMLSpanElement, SparklineProps>(funct
   return (
     <span {...root} role="img" aria-label={`${label}: ${values.map(format).join(", ")}`}>
       <span ref={plotRef} className="idsSparkline-plot">
-        <svg className="idsChart-svg" viewBox={width > 0 ? `0 0 ${width} ${height}` : undefined} style={{ height: width > 0 ? "auto" : height }} aria-hidden="true">
+        <svg className="idsChart-svg" data-slot={slot} viewBox={width > 0 ? `0 0 ${width} ${height}` : undefined} style={{ height: width > 0 ? "auto" : height }} aria-hidden="true">
           {width > 2 * pad && (
             <>
               {area && parts.map((points, part) => <path key={part} className="idsChart-area" d={areaPath(points, y(0), curve)} />)}

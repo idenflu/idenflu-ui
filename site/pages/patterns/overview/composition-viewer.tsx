@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Chip, CodeBlock, Icon, IconButton, Tabs } from "@idenflu/idf-ui-react";
+import { Chip, CodeBlock, IconButton, Tabs } from "@idenflu/idf-ui-react";
+import { KeyboardArrowLeftIcon, KeyboardArrowRightIcon, XIcon } from "@idenflu/idf-ui-react/icons";
 import { coverDocument } from "../../../components/cover-document";
 import completeExamples from "../../../dist/complete-examples.json";
 import { documentHref } from "../../../document-routes";
@@ -88,13 +89,13 @@ export function CompositionViewer({
             <span className="site-expandable-hint" aria-hidden="true"><kbd>Esc</kbd> 키로 닫기</span>
             <span className="composition-viewer-count" aria-hidden="true">{index + 1} / {compositionKeys.length}</span>
             <IconButton label="이전 구성" variant="outline" color="secondary" size="sm" onClick={() => move(-1)}>
-              <Icon name="keyboard-arrow-left" />
+              <KeyboardArrowLeftIcon />
             </IconButton>
             <IconButton label="다음 구성" variant="outline" color="secondary" size="sm" onClick={() => move(1)}>
-              <Icon name="keyboard-arrow-right" />
+              <KeyboardArrowRightIcon />
             </IconButton>
             <IconButton label="전체 화면 닫기" variant="outline" color="secondary" size="sm" onClick={onClose}>
-              <Icon name="x" />
+              <XIcon />
             </IconButton>
           </div>
         </header>

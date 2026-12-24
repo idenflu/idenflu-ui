@@ -47,7 +47,7 @@ test('Grid demos preserve form behavior, respond to controls and avoid horizonta
   await page.getByRole('option',{name:'32px',exact:true}).click();
   await expect(page.locator('#grid-spacing-preview')).toHaveCSS('column-gap','32px');
   await page.getByRole('combobox',{name:/^Grid 간격:/}).click();
-  await page.getByRole('option',{name:'var(--space-06) · 여백 배율 반영',exact:true}).click();
+  await page.getByRole('option',{name:'var(--ids-space-06) · 여백 배율 반영',exact:true}).click();
   await expect(page.locator('#grid-spacing-preview')).toHaveCSS('column-gap','24px');
   await page.getByRole('combobox',{name:/^Grid 세로 정렬:/}).click();
   await page.getByRole('option',{name:'가운데 · center',exact:true}).click();

@@ -10,12 +10,12 @@ export function NumberFieldAPIReference() {return <>
     ['decimals','0','허용 소수 자릿수입니다. 정수값은 0~6으로 제한하며 비정수는 0으로 처리합니다. 초과 자릿수는 반올림하지 않고 오류로 표시합니다. decimals나 grouping을 바꾸면 현재 입력을 새 형식으로 다시 표시하며, 자릿수를 줄여도 기존 값을 반올림하지 않고 그대로 검증합니다.'],
     ['min / max','제한 없음','경계를 포함하는 허용 범위입니다. 부호와 소수는 가능하며 쉼표·지수 표기는 지원하지 않습니다.'],
     ['step',"'1'",'증감 단위입니다. 양수이며 decimals 안에서 표현할 수 있어야 합니다. min·max·step의 잘못된 설정은 RangeError를 발생시킵니다.'],
-    ['grouping','false','표시값에 천 단위 쉼표를 사용합니다. 12,5000처럼 숫자를 더하거나 지워 쉼표 자리가 어긋나도 값을 확정할 때 125,000으로 다시 정리합니다. 1,,2처럼 이어진 쉼표와 소수점 뒤의 쉼표는 오류입니다. grouping을 켜지 않은 필드는 붙여 넣은 1,234처럼 세 자리마다 정확히 나뉜 값만 받아 1234로 정리합니다. onValueChange의 값에는 쉼표가 없습니다. FormData에는 입력창의 표시 문자열이 들어갑니다.'],
+    ['grouping','false','표시값에 천 단위 쉼표를 사용합니다. 입력하는 동안에도 쉼표를 세 자리마다 다시 맞추고 커서는 입력하던 숫자 뒤에 둡니다. 쉼표 앞뒤에서 지우면 옆의 숫자를 지우며, 실행 취소와 다시 실행은 입력한 순서를 따릅니다. 붙여 넣은 값에 1,,2처럼 이어진 쉼표나 소수점 뒤의 쉼표가 있으면 오류입니다. grouping을 켜지 않은 필드는 붙여 넣은 1,234처럼 세 자리마다 정확히 나뉜 값만 받아 1234로 정리합니다. 빈칸으로 세 자리씩 나눈 1 234 567과 전각 숫자 １２３도 같은 숫자로 읽습니다. onValueChange의 값에는 쉼표가 없습니다. FormData에는 입력창의 표시 문자열이 들어갑니다.'],
     ['alignment',"'end'",'입력값을 start, center, end 중 하나로 정렬합니다.'],
     ['variant',"'default'",'default는 기존 테두리 스타일입니다. fill은 숫자·단위·증감 버튼을 하나의 채운 영역으로 표시합니다. 입력이 비활성일 때만 필드 전체를 흐리게 표시하며, 최솟값·최댓값에서 증감 버튼 하나만 비활성화되어도 필드는 그대로입니다.'],
     ['prefix','undefined','입력값 앞에 표시하는 장식 콘텐츠입니다. 클릭하면 입력에 포커스합니다.'],
     ['suffix','undefined','입력값 뒤, unit 앞에 표시하는 콘텐츠입니다. 입력의 접근성 설명에 연결됩니다.'],
-    ['unit','undefined','증감 버튼 앞에 표시하는 단위입니다. 입력의 접근성 설명에 연결됩니다. suffix와 unit은 폼 제출값에 포함하지 않습니다.'],
+    ['unit','undefined','증감 버튼 앞에 표시하는 단위입니다. 입력의 접근성 설명에 연결됩니다. 필드에 표시한 unit과 문자열 prefix·suffix는 숫자와 함께 입력하거나 붙여 넣어도 됩니다. 원이나 ₩를 표시한 필드는 25,000원과 ₩25,000을 모두 25000으로 읽습니다. 표시하지 않은 단위는 다른 금액일 수 있어 오류로 안내합니다. suffix와 unit은 폼 제출값에 포함하지 않습니다.'],
     ['selectOnFocus','false','포커스를 처음 받으면 전체 값을 선택합니다. 이미 포커스된 상태의 커서 이동과 텍스트 드래그 선택은 유지합니다.'],
   ]} /></Section>
   <Section id="number-events" title="이벤트와 값 확정" description="키를 입력할 때의 임시 문자열과 검증을 통과한 확정값을 구분합니다."><ReferenceTable label="NumberField 이벤트" rows={[
@@ -34,11 +34,8 @@ export function NumberFieldAPIReference() {return <>
   ]} /></Section>
   <Section id="number-styles" title="스타일" description="텍스트 필드와 동일한 테두리·호버·포커스 토큰을 사용합니다."><ReferenceTable label="NumberField 스타일" rows={[
     ['size / className / classNames','지원 속성','md / undefined / undefined','크기는 size로 지정합니다. className은 라벨·입력·문구를 감싼 바깥 요소에, classNames는 label·input·helperText·error 요소에 붙습니다.'],
-    ['--control-height / --control-padding-inline / --icon-size','공유 크기 토큰','현재 크기 토큰','입력 높이, 좌우 여백, 아이콘 크기입니다.'],
+    ['--ids-control-base-height / --ids-space-03 / --ids-icon-size','공유 크기 토큰','현재 크기 토큰','입력 높이, 좌우 여백, 아이콘 크기입니다.'],
     ...fieldStyleRows,
-    ['--control-radius / --focus','공통 컨트롤 토큰','0 / 테마별 Blue','모서리 반경과 키보드 포커스 링 색입니다. Button·TextField·Select와 같은 변수를 사용합니다.'],
-    ['.idsNumberField-root / .idsNumberField-body / .idsNumberField-control / .idsNumberField-input / .idsNumberField-stepper','CSS 선택자','컴포넌트 내부','루트, 컨트롤과 메시지를 감싸는 영역, 컨트롤, 실제 입력, 증감 버튼 영역입니다.'],
-    ['.idsNumberField-prefix / .idsNumberField-suffix / .idsNumberField-unit','CSS 선택자','컴포넌트 내부','입력값 앞뒤의 콘텐츠와 단위입니다.'],
-    ['.idsNumberField-label / .idsNumberField-helper / .idsNumberField-error','CSS 선택자','컴포넌트 내부','라벨, 도움말, 오류 문구입니다.'],
+    ['--ids-control-radius / --ids-focus','공통 컨트롤 토큰','0 / 테마별 Blue','모서리 반경과 키보드 포커스 링 색입니다. Button·TextField·Select와 같은 변수를 사용합니다.'],
   ]} /></Section>
 </>;}

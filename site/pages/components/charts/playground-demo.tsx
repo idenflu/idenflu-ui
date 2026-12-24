@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import {
-  BarChart, Box, Caption, ChartMarker, LineChart, ProportionBar, Sparkline,
-  type BarChartSeries, type ChartCurve, type LineChartSeries, type ProportionBarItem,
+  BarChart, Box, Caption, ChartMarker, LineChart, PieChart, ProportionBar, Sparkline, Text,
+  type BarChartSeries, type ChartCurve, type LineChartSeries, type ProportionBarItem, type SparklineProps,
 } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { PropsPlayground, type PlaygroundControl } from "../../../components/PropsPlayground";
@@ -95,7 +95,7 @@ export const barChartPlaygroundControls: readonly PlaygroundControl<BarChartValu
   colorsControl,
   { name: "color", label: "처리 완료의 color", options: [{ value: "default", label: "기본" }, { value: "custom", label: teal }] },
   { name: "maxBarSize", label: "maxBarSize (px)", options: [{ value: "auto" }, { value: "12" }, { value: "24" }, { value: "56" }] },
-  { name: "radius", label: "--chart-bar-radius", options: [{ value: "0" }, { value: "2px" }, { value: "4px" }] },
+  { name: "radius", label: "--ids-chart-bar-radius", options: [{ value: "0" }, { value: "2px" }, { value: "4px" }] },
   { name: "valueLabels", options: [{ value: "auto" }, { value: "none" }] },
   ...legendControls(["auto", "top", "bottom", "right", "none"]),
   { name: "tooltip", options: [{ value: "axis" }, { value: "none" }] },
@@ -131,7 +131,7 @@ function barChartProps(values: BarChartValues) {
     incompleteKeys: values.incomplete ? ["11-4"] : undefined,
   };
 }
-const barStyle = (values: BarChartValues) => styleOf("--chart-bar-radius", changed(values.radius, "0"));
+const barStyle = (values: BarChartValues) => styleOf("--ids-chart-bar-radius", changed(values.radius, "0"));
 /** The rows a combination needs: the unfinished count only for a stack, dates only when shown. */
 const barRows = (values: BarChartValues) => weeks.map(({ id, name, dates, received, completed }) => ({
   id, name, dates: values.dates ? dates : "", received, completed, open: received - completed,
@@ -262,7 +262,7 @@ export const lineChartPlaygroundControls: readonly PlaygroundControl<LineChartVa
   { name: "color", label: "홈페이지의 color", options: [{ value: "default", label: "기본" }, { value: "custom", label: slate }] },
   { name: "marker", label: "홈페이지의 marker", options: [{ value: "auto" }, { value: "circle" }, { value: "square" }, { value: "diamond" }, { value: "triangle" }] },
   { name: "dash", label: "홈페이지의 dash", options: [{ value: "auto" }, { value: "solid" }, { value: "dashed" }, { value: "dotted" }, { value: "dash-dot" }] },
-  { name: "lineWidth", label: "--chart-line-width", options: [{ value: "1px" }, { value: "2px" }, { value: "3px" }] },
+  { name: "lineWidth", label: "--ids-chart-line-width", options: [{ value: "1px" }, { value: "2px" }, { value: "3px" }] },
   { name: "grid" },
   { name: "height", label: "height (px)", options: [{ value: "100" }, { value: "150" }, { value: "240" }] },
   { name: "referenceLine" },
@@ -292,7 +292,7 @@ function lineChartProps(values: LineChartValues) {
     referenceLine: values.referenceLine ? { value: 25, label: "목표 25건" } : undefined,
   };
 }
-const lineStyle = (values: LineChartValues) => styleOf("--chart-line-width", changed(values.lineWidth, "2px"));
+const lineStyle = (values: LineChartValues) => styleOf("--ids-chart-line-width", changed(values.lineWidth, "2px"));
 
 export function LineChartPlaygroundExample({ values }: { values: LineChartValues }) {
   return (
@@ -345,17 +345,17 @@ export function lineChartPlaygroundCode(values: LineChartValues) {
 
 /* Sparkline */
 
-type SparklineValues = { curve: ChartCurve; area: boolean; color: "primary" | "neutral"; height: string; endMarker: boolean; lineWidth: string };
+type SparklineValues = { curve: ChartCurve; area: boolean; color: NonNullable<SparklineProps["color"]>; height: string; endMarker: boolean; lineWidth: string };
 const received = [36, 44, 40, 49, 42, 51, 47, 58];
 
 export const sparklinePlaygroundDefaults: SparklineValues = { curve: "linear", area: false, color: "primary", height: "24", endMarker: true, lineWidth: "2px" };
 export const sparklinePlaygroundControls: readonly PlaygroundControl<SparklineValues>[] = [
   curveControl,
   { name: "area" },
-  { name: "color", options: [{ value: "primary" }, { value: "neutral" }] },
+  { name: "color", options: [{ value: "primary" }, { value: "neutral" }, { value: "series-1" }, { value: "series-2" }, { value: "series-3" }, { value: "series-4" }] },
   { name: "height", label: "height (px)", options: [{ value: "24" }, { value: "40" }, { value: "64" }] },
   { name: "endMarker" },
-  { name: "lineWidth", label: "--chart-line-width", options: [{ value: "1px" }, { value: "2px" }, { value: "3px" }] },
+  { name: "lineWidth", label: "--ids-chart-line-width", options: [{ value: "1px" }, { value: "2px" }, { value: "3px" }] },
 ];
 
 const sparklineProps = (values: SparklineValues) => ({
@@ -365,7 +365,7 @@ const sparklineProps = (values: SparklineValues) => ({
   height: values.height === "24" ? undefined : Number(values.height),
   endMarker: values.endMarker ? undefined : false,
 });
-const sparklineStyle = (values: SparklineValues) => styleOf("--chart-line-width", changed(values.lineWidth, "2px"));
+const sparklineStyle = (values: SparklineValues) => styleOf("--ids-chart-line-width", changed(values.lineWidth, "2px"));
 
 export function SparklinePlaygroundExample({ values }: { values: SparklineValues }) {
   return (
@@ -424,7 +424,7 @@ export const proportionBarPlaygroundControls: readonly PlaygroundControl<Proport
   { name: "tooltip", options: [{ value: "item" }, { value: "none" }] },
   { name: "colors", options: [{ value: "default", label: "기본" }, { value: "list", label: "색 2개" }] },
   { name: "color", label: "홈페이지의 color", options: [{ value: "default", label: "기본" }, { value: "custom", label: slate }] },
-  { name: "radius", label: "--chart-bar-radius", options: [{ value: "0" }, { value: "2px" }, { value: "4px" }] },
+  { name: "radius", label: "--ids-chart-bar-radius", options: [{ value: "0" }, { value: "2px" }, { value: "4px" }] },
 ];
 
 const proportionItems = (values: ProportionBarValues) =>
@@ -436,12 +436,12 @@ const proportionBarProps = (values: ProportionBarValues) => ({
   legendAlign: changed(values.legendAlign, "start"),
   tooltip: changed(values.tooltip, "item"),
 });
-const proportionStyle = (values: ProportionBarValues) => styleOf("--chart-bar-radius", changed(values.radius, "0"));
+const proportionStyle = (values: ProportionBarValues) => styleOf("--ids-chart-bar-radius", changed(values.radius, "0"));
 
 export function ProportionBarPlaygroundExample({ values }: { values: ProportionBarValues }) {
   const items = proportionItems(values), colors = colorOptions[values.colors];
   return (
-    <Box display="grid" gap="var(--space-03)" width="100%">
+    <Box display="grid" gap="var(--ids-space-03)" width="100%">
       <ProportionBar
         label="11월 채널별 접수 비중"
         items={items}
@@ -451,7 +451,7 @@ export function ProportionBarPlaygroundExample({ values }: { values: ProportionB
         style={proportionStyle(values) as CSSProperties}
       />
       {values.legend === "none" ? (
-        <Box as="ul" display="flex" flexWrap="wrap" gap="var(--space-02) var(--space-04)" margin={0} padding={0} style={{ listStyle: "none" }}>
+        <Box as="ul" display="flex" flexWrap="wrap" gap="var(--ids-space-02) var(--ids-space-04)" margin={0} padding={0} style={{ listStyle: "none" }}>
           {items.map((item, index) => (
             <li key={item.id}>
               <ChartMarker marker={item.marker ?? "circle"} color={item.color ?? colors?.[index]} /> {item.label} {item.value}건
@@ -475,7 +475,7 @@ export function proportionBarPlaygroundCode(values: ProportionBarValues) {
     "",
     "export function ProportionBarExample() {",
     "  return (",
-    '    <Box display="grid" gap="var(--space-03)" width="100%">',
+    '    <Box display="grid" gap="var(--ids-space-03)" width="100%">',
     "      <ProportionBar",
     '        label="11월 채널별 접수 비중"',
     "        items={channels}",
@@ -485,7 +485,7 @@ export function proportionBarPlaygroundCode(values: ProportionBarValues) {
     ...styleLines(style, "        "),
     "      />",
     ...(listed ? [
-      "      <Box as=\"ul\" display=\"flex\" flexWrap=\"wrap\" gap=\"var(--space-02) var(--space-04)\" margin={0} padding={0} style={{ listStyle: \"none\" }}>",
+      "      <Box as=\"ul\" display=\"flex\" flexWrap=\"wrap\" gap=\"var(--ids-space-02) var(--ids-space-04)\" margin={0} padding={0} style={{ listStyle: \"none\" }}>",
       `        {channels.map((item${colors ? ", index" : ""}) => (`,
       "          <li key={item.id}>",
       `            <ChartMarker marker={item.marker ?? "circle"} color={item.color${colors ? " ?? colors[index]" : ""}} /> {item.label} {item.value}건`,
@@ -502,6 +502,113 @@ export function proportionBarPlaygroundCode(values: ProportionBarValues) {
   ].join("\n");
 }
 
+/* PieChart */
+
+type PieChartValues = {
+  variant: "pie" | "donut"; bordered: boolean; center: boolean; thickness: string; size: string; sliceGap: string;
+  valueLabels: "auto" | "share" | "value" | "none"; formatSliceLabel: boolean; valueLabelPlacement: "inside" | "outside"; legendValues: "share" | "value" | "both" | "none"; formatShare: boolean; markers: "auto" | "none";
+  legend: Exclude<LegendPlace, "auto">; legendAlign: LegendAlign; tooltip: "item" | "none"; colors: ColorOption; color: "default" | "custom";
+};
+const donutOnly = { name: "variant" as const, values: ["donut"] };
+const labeled = { name: "valueLabels" as const, values: ["auto", "share", "value"] };
+
+export const pieChartPlaygroundDefaults: PieChartValues = {
+  variant: "pie", bordered: false, center: true, thickness: "auto", size: "240", sliceGap: "auto",
+  valueLabels: "auto", formatSliceLabel: false, valueLabelPlacement: "inside", legendValues: "both", formatShare: false, markers: "none",
+  legend: "right", legendAlign: "center", tooltip: "item", colors: "default", color: "default",
+};
+export const pieChartPlaygroundControls: readonly PlaygroundControl<PieChartValues>[] = [
+  { name: "variant", options: [{ value: "pie" }, { value: "donut" }] },
+  { name: "bordered" },
+  { name: "center", label: "center (전체 건수)", belongsTo: donutOnly },
+  { name: "thickness", label: "thickness (px)", options: [{ value: "auto", label: "기본 (30%)" }, { value: "16" }, { value: "64" }], belongsTo: donutOnly },
+  { name: "size", label: "size (px)", options: [{ value: "160" }, { value: "240" }, { value: "320" }] },
+  { name: "sliceGap", label: "sliceGap (px)", options: [{ value: "auto", label: "테마별 기본" }, { value: "0" }, { value: "2" }, { value: "6" }] },
+  { name: "valueLabels", options: [{ value: "auto" }, { value: "share" }, { value: "value" }, { value: "none" }] },
+  { name: "formatSliceLabel", label: "formatSliceLabel (이름과 비중)", belongsTo: labeled },
+  { name: "valueLabelPlacement", options: [{ value: "inside" }, { value: "outside" }], belongsTo: labeled },
+  { name: "legendValues", options: [{ value: "share" }, { value: "value" }, { value: "both" }, { value: "none" }] },
+  { name: "formatShare", label: "formatShare (정수)" },
+  { name: "markers", options: [{ value: "none" }, { value: "auto" }] },
+  ...legendControls(["right", "top", "bottom", "none"]),
+  { name: "tooltip", options: [{ value: "item" }, { value: "none" }] },
+  colorsControl,
+  { name: "color", label: "홈페이지의 color", options: [{ value: "default", label: "기본" }, { value: "custom", label: slate }] },
+];
+
+const pieItems = (values: PieChartValues) =>
+  shares.map(({ id, label, value }) => ({ id, label, value, color: id === "web" && values.color === "custom" ? slate : undefined }));
+const pieHasCenter = (values: PieChartValues) => values.variant === "donut" && values.center;
+const pieChartProps = (values: PieChartValues) => ({
+  variant: changed(values.variant, "pie"),
+  bordered: values.bordered || undefined,
+  thickness: values.variant === "donut" && values.thickness !== "auto" ? Number(values.thickness) : undefined,
+  size: values.size === "240" ? undefined : Number(values.size),
+  sliceGap: values.sliceGap === "auto" ? undefined : Number(values.sliceGap),
+  valueLabels: changed(values.valueLabels, "auto"),
+  valueLabelPlacement: changed(values.valueLabelPlacement, "inside"),
+  legendValues: changed(values.legendValues, "both"),
+  markers: changed(values.markers, "none"),
+  legend: changed(values.legend, "right"),
+  legendAlign: changed(values.legendAlign, "center"),
+  tooltip: changed(values.tooltip, "item"),
+  colors: colorOptions[values.colors],
+});
+
+export function PieChartPlaygroundExample({ values }: { values: PieChartValues }) {
+  return (
+    <Box width="100%">
+      <PieChart
+        label="11월 채널별 접수 비중"
+        items={pieItems(values)}
+        formatValue={count}
+        formatShare={values.formatShare ? (share) => `${Math.round(share * 100)}%` : undefined}
+        formatSliceLabel={values.formatSliceLabel ? (item, share) => `${item.label} ${Math.round(share * 100)}%` : undefined}
+        {...pieChartProps(values)}
+        center={pieHasCenter(values) ? (
+          <>
+            <Caption>전체</Caption>
+            <Text weight="semibold" style={{ fontSize: "var(--ids-font-size-page-title)", lineHeight: "var(--ids-line-height-page-title)" }}>198건</Text>
+          </>
+        ) : undefined}
+      />
+    </Box>
+  );
+}
+
+export function pieChartPlaygroundCode(values: PieChartValues) {
+  const center = pieHasCenter(values);
+  return [
+    `import { Box, ${center ? "Caption, " : ""}PieChart, ${center ? "Text, " : ""}type PieChartItem } from '@idenflu/idf-ui-react';`,
+    styles,
+    "",
+    `const channels: readonly PieChartItem[] = ${literal(pieItems(values))};`,
+    "",
+    "export function PieChartExample() {",
+    "  return (",
+    '    <Box width="100%">',
+    "      <PieChart",
+    '        label="11월 채널별 접수 비중"',
+    "        items={channels}",
+    "        formatValue={(value) => `${value}건`}",
+    ...(values.formatShare ? ["        formatShare={(share) => `${Math.round(share * 100)}%`}"] : []),
+    ...(values.formatSliceLabel ? ["        formatSliceLabel={(item, share) => `${item.label} ${Math.round(share * 100)}%`}"] : []),
+    ...attributeLines(pieChartProps(values), "        "),
+    ...(center ? [
+      "        center={",
+      "          <>",
+      "            <Caption>전체</Caption>",
+      '            <Text weight="semibold" style={{ fontSize: "var(--ids-font-size-page-title)", lineHeight: "var(--ids-line-height-page-title)" }}>198건</Text>',
+      "          </>",
+      "        }",
+    ] : []),
+    "      />",
+    "    </Box>",
+    "  );",
+    "}",
+  ].join("\n");
+}
+
 export function ChartPlaygroundDemos() {
   return (
     <>
@@ -509,7 +616,7 @@ export function ChartPlaygroundDemos() {
         id="bar-chart-playground"
         numbered={false}
         title="BarChart 조합 편집기"
-        description="방향, 누적, 범례 위치와 막대 폭을 바꿔 봅니다. stacked를 켜면 접수 대신 미처리를 쌓아 합계가 접수 건수와 같아집니다."
+        description="방향, 누적, 범례 위치와 막대 폭을 바꿔 봅니다. stacked를 켜면 접수 대신 미처리를 쌓고, 막대 끝에 합계인 접수 건수를 적습니다."
       >
         <PropsPlayground label="BarChart" minPreviewWidth={280} controls={barChartPlaygroundControls} defaults={barChartPlaygroundDefaults} code={barChartPlaygroundCode}>
           {(values) => <BarChartPlaygroundExample values={values} />}
@@ -543,6 +650,16 @@ export function ChartPlaygroundDemos() {
       >
         <PropsPlayground label="ProportionBar" controls={proportionBarPlaygroundControls} defaults={proportionBarPlaygroundDefaults} code={proportionBarPlaygroundCode}>
           {(values) => <ProportionBarPlaygroundExample values={values} />}
+        </PropsPlayground>
+      </Section>
+      <Section
+        id="pie-chart-playground"
+        numbered={false}
+        title="PieChart 조합 편집기"
+        description="파이와 도넛, 조각 윤곽선(bordered)과 사이의 간격, 조각과 범례에 적을 숫자를 바꿔 봅니다. valueLabels가 auto면 범례에 비중이 없을 때만 조각에 적으므로, 기본 범례(both)에서는 조각에 숫자가 없습니다. formatSliceLabel을 켜거나 valueLabelPlacement를 outside로 바꾸면 범례와 관계없이 적습니다."
+      >
+        <PropsPlayground label="PieChart" minPreviewWidth={280} controls={pieChartPlaygroundControls} defaults={pieChartPlaygroundDefaults} code={pieChartPlaygroundCode}>
+          {(values) => <PieChartPlaygroundExample values={values} />}
         </PropsPlayground>
       </Section>
     </>

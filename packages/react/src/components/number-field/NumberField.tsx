@@ -4,14 +4,17 @@ import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { type BaseField } from "../../shared/field-types";
 import { hasFieldError } from "../../shared/field-error";
+import { halfWidth } from "../../shared/input-text";
 import { dataAttributes, focusWithin } from "../../shared/forwarded-props";
 import { type Alignment } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useControlFormReset } from "../../shared/use-control-form-reset";
 import { useFieldError } from "../../shared/use-field-error";
+import { useFieldValidity } from "../../shared/use-field-validity";
 import { KeyboardArrowDownIcon, KeyboardArrowUpIcon } from "../../icons";
 import { useLocale } from "../locale/LocaleProvider";
 import { koreanMessages, type NumberFieldMessages } from "../locale/messages";
+import { groupedAmount, useGroupedEdit } from "./use-grouped-edit";
 
 type Parsed = {
   value?: bigint;
@@ -32,10 +35,12 @@ function parseNumber(
     // An edited digit leaves the commas of a grouped integer in the wrong places.
     // Without grouping, only an exactly separated number is known to be one amount.
     const separated = grouping
-      ? /^[+-]?,?\d+(?:,\d+)*,?(?:\.\d*)?$/
+      ? groupedAmount
       : /^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?$/;
     if (separated.test(raw)) raw = raw.replace(/,/g, "");
-    else if (grouping) return { error: messages.thousandsSeparator };
+    // Letters are the problem to report first, wherever the commas are.
+    else if (grouping && /^[+-]?[\d,.]+$/.test(raw))
+      return { error: messages.thousandsSeparator };
   }
   const match = raw.match(/^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))$/);
   if (!match) return { error: messages.notNumber };
@@ -51,6 +56,55 @@ function parseNumber(
     value: match[1] === "-" ? -magnitude : magnitude,
     digits: fraction.length,
   };
+}
+
+const isWon = (mark: string) => /^(원|₩|krw)$/i.test(mark);
+
+/**
+ * Marks that may be typed around the digits because the field already shows them. A field
+ * in won takes both of its marks; without one, 원 could mean another amount than the label.
+ */
+function numberMarks(...shown: React.ReactNode[]) {
+  const marks = shown
+    .filter((mark): mark is string => typeof mark === "string")
+    .map((mark) => halfWidth(mark).trim())
+    .filter(Boolean);
+  return marks.some(isWon) ? [...marks.filter((mark) => !isWon(mark)), "원", "₩", "KRW"] : marks;
+}
+
+/**
+ * Reads typed or pasted text. ２５，０００원, ₩25,000 and 25 000 are the same number as
+ * 25,000 in a field that shows won. Props and stored values stay with parseNumber.
+ */
+function readNumber(
+  text: string,
+  decimals: number,
+  grouping: boolean,
+  marks: readonly string[],
+  messages?: NumberFieldMessages
+): Parsed {
+  let raw = halfWidth(text).trim();
+  let sign = "";
+  const takeSign = () => {
+    if (sign || !/^[+-]/.test(raw)) return;
+    sign = raw[0];
+    raw = raw.slice(1).trimStart();
+  };
+  takeSign();
+  for (const mark of marks) {
+    const lower = raw.toLowerCase(),
+      typed = mark.toLowerCase();
+    // A mark that touches the number with a digit or sign, such as "2x", cannot be told apart.
+    if (lower.endsWith(typed) && !/^[\d+\-.,]/.test(typed))
+      raw = raw.slice(0, -mark.length).trimEnd();
+    else if (lower.startsWith(typed) && !/[\d+\-.,]$/.test(typed))
+      raw = raw.slice(mark.length).trimStart();
+  }
+  takeSign();
+  // A mark without a number is a mistake, not an empty field.
+  if (!raw) return parseNumber(text, decimals, grouping, messages);
+  if (/^\d{1,3}(?:\s\d{3})+(?:\.\d*)?$/.test(raw)) raw = raw.replace(/\s/g, "");
+  return parseNumber(sign + raw, decimals, grouping, messages);
 }
 
 function formatNumber(
@@ -140,14 +194,16 @@ export interface NumberFieldProps extends BaseField {
    */
   decimals?: number;
   /**
-   * 입력창의 값을 천 단위 쉼표로 표시합니다. FormData에는 쉼표가 있는 문자열이
-   * 들어가므로 계산과 요청에는 onValueChange의 값을 사용하세요.
+   * 입력창의 값을 천 단위 쉼표로 표시하고, 입력하는 동안에도 쉼표 자리를 맞춥니다.
+   * FormData에는 쉼표가 있는 문자열이 들어가므로 계산과 요청에는 onValueChange의
+   * 값을 사용하세요.
    * @defaultValue false
    */
   grouping?: boolean;
   /**
    * 증감 버튼 앞에 표시하는 단위입니다. 입력의 설명으로 연결하며 폼 제출값에는
-   * 포함하지 않습니다.
+   * 포함하지 않습니다. 사용자가 25,000원처럼 단위까지 입력하거나 붙여 넣어도 숫자로
+   * 읽습니다. 문자열로 지정한 prefix와 suffix도 같습니다.
    * @defaultValue undefined
    */
   unit?: string;
@@ -211,6 +267,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       size: sizeProp,
       helperText,
       error: externalError,
+      onValidityChange,
       className,
       classNames,
       "aria-describedby": describedBy,
@@ -263,6 +320,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     const [draft, setDraft] = React.useState(() =>
       formatNumberDraft(initial, places, grouping)
     );
+    const marks = numberMarks(unit, suffix, prefix);
     const inputRef = React.useRef<HTMLInputElement>(null);
     const [internalError, setError, setErrorAfterPress] =
       useFieldError(inputRef);
@@ -272,6 +330,10 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     // The value last received or published. The draft may differ until it is confirmed.
     const committed = React.useRef(value === undefined ? defaultValue : value);
     const composing = React.useRef(false);
+    const { readEdit, readKey } = useGroupedEdit(draft, (next) => {
+      setDraft(next);
+      setError("");
+    });
     React.useImperativeHandle(ref, () => inputRef.current!);
     const focusPointer = React.useRef<{
       x: number;
@@ -290,7 +352,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
         // validates the existing value instead of silently rounding or discarding it.
         setDraft((current) => {
           const precision = Math.max(previous.places, places);
-          const parsed = parseNumber(current, precision, previous.grouping);
+          const parsed = readNumber(current, precision, previous.grouping, marks);
           if (parsed.error || parsed.value == null) return current;
           const formatted = formatNumberDraft(
             formatNumber(parsed.value, precision, false, parsed.digits),
@@ -313,7 +375,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       }
       setError("");
     });
-    const parsed = parseNumber(draft, places, grouping, text);
+    const parsed = readNumber(draft, places, grouping, marks, text);
     const boundsError = (number: Parsed) =>
       number.value != null &&
       minParsed.value != null &&
@@ -328,11 +390,12 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       required && number.empty
         ? text.required
         : number.error || boundsError(number);
-    React.useEffect(() => {
-      inputRef.current?.setCustomValidity(
-        validate(parseNumber(draft, places, grouping, text)) || ""
-      );
-    }, [draft, places, grouping, min, max, required, text]);
+    useFieldValidity(
+      [inputRef],
+      validate(parsed) || "",
+      !!(disabled || readOnly),
+      onValidityChange
+    );
     // A controlled value that rejects an edit stays different, so the edit is published again.
     const publish = (next: string | null) => {
       const current = value === undefined ? committed.current : value;
@@ -342,7 +405,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     };
     const commit = (showError = setError) => {
       if (composing.current || disabled || readOnly) return;
-      const result = parseNumber(draft, places, grouping, text);
+      const result = readNumber(draft, places, grouping, marks, text);
       const message = validate(result) || "";
       showError(message);
       if (message) return;
@@ -359,7 +422,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     };
     const adjust = (direction: number, multiplier = 1) => {
       if (disabled || readOnly || composing.current) return;
-      const result = parseNumber(draft, places, grouping, text);
+      const result = readNumber(draft, places, grouping, marks, text);
       if (result.error) {
         setError(result.error);
         return;
@@ -497,7 +560,12 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
                     )}${unit ? ` ${unit}` : ""}`
               }
               onChange={(event) => {
-                setDraft(event.target.value);
+                const { inputType } = event.nativeEvent as InputEvent;
+                setDraft(
+                  grouping && !composing.current
+                    ? readEdit(event.currentTarget, inputType)
+                    : event.currentTarget.value
+                );
                 setError("");
               }}
               onBlur={() => {
@@ -544,11 +612,13 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
               onCompositionStart={() => {
                 composing.current = true;
               }}
-              onCompositionEnd={() => {
+              onCompositionEnd={(event) => {
                 composing.current = false;
+                if (grouping) setDraft(readEdit(event.currentTarget));
               }}
               onKeyDown={(event) => {
                 if (event.nativeEvent.isComposing) return;
+                if (grouping) readKey(event);
                 const keys: Record<string, [number, number]> = {
                   ArrowUp: [1, 1],
                   ArrowDown: [-1, 1],

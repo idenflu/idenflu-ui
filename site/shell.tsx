@@ -2,11 +2,11 @@ import * as React from "react";
 import {
   Button,
   Chip,
-  Icon,
   IconButton,
   Tree,
   type TreeNode,
 } from "@idenflu/idf-ui-react";
+import { XIcon } from "@idenflu/idf-ui-react/icons";
 import { SiteSettings, ThemeControl, usePreferences } from "./controls";
 import { DocumentContents } from "./components/DocumentContents";
 import { DocumentSearch } from "./components/DocumentSearch";
@@ -17,6 +17,7 @@ import routes from "./dist/routes.json";
 import navigation from "./dist/navigation.json";
 import {
   documentHref,
+  movedAddress,
   parseDocumentHash,
   uniqueSectionId,
   type DocumentAddress,
@@ -120,35 +121,6 @@ const buttonSectionAliases: Partial<
     section: "button-size-title",
   },
 };
-// Sections that moved to another document, keyed by the address they were shared at.
-const movedSections: Partial<Record<string, { route: string; section: string }>> = {
-  // The Migration document repeated part of the changelog, so its examples lead to the components.
-  "migration/badge-compat": { route: "components/badge", section: "badge-anchor" },
-  "migration/chip-migration": { route: "components/chips", section: "chip-status" },
-  "migration/grid-migration": { route: "components/grid", section: "grid-container-columns" },
-  "migration/avatar-shape-migration": { route: "components/avatar", section: "avatar-square" },
-  "components/badge/badge-compat": { route: "components/badge", section: "badge-anchor" },
-  "components/badge/badge-anchor-compat": { route: "components/badge", section: "badge-anchor" },
-  "components/chips/chip-migration": { route: "components/chips", section: "chip-status" },
-  "components/grid/grid-migration": { route: "components/grid", section: "grid-container-columns" },
-  // The pattern's search example; its other sections are all in the situations example.
-  "patterns/empty-state/doc-patterns-empty-state-section-2": { route: "components/empty-state", section: "empty-state-announce" },
-  // Usage guidance moved up to follow the first example.
-  "components/data-grid/doc-components-data-grid-section-10": { route: "components/data-grid", section: "data-grid-usage" },
-  "components/drawer/doc-components-drawer-section-4": { route: "components/drawer", section: "drawer-usage" },
-  "patterns/overview/patterns-overview-states": { route: "patterns/overview", section: "patterns-overview-list" },
-  "components/badge/workflow-status-badges": { route: "components/chips", section: "workflow-status-chips" },
-  "components/chips/doc-components-chips-section-8": { route: "components/chips", section: "chip-sizes" },
-  "components/badge/badge-sizes": { route: "components/chips", section: "chip-sizes" },
-  "components/badge/badge-size-inheritance": { route: "components/chips", section: "chip-size-inheritance" },
-  "components/badge/doc-components-badge-section-6": { route: "components/chips", section: "chip-status" },
-  "components/badge/doc-components-badge-section-7": { route: "components/chips", section: "chip-variants" },
-  "components/badge/doc-components-badge-section-12": { route: "components/chips", section: "chip-category" },
-};
-const movedDocuments: Partial<Record<string, { route: string; section: string }>> = {
-  "patterns/empty-state": { route: "components/empty-state", section: "empty-state-situations" },
-  migration: { route: "installation", section: "installation-migration" },
-};
 // Spinner numbered its sections after two NOVA sections until NovaSpinner was removed in 0.18.0.
 const spinnerSectionAliases: Partial<Record<string, string>> = {
   "doc-components-spinner-section-1": "spinner-variants-title",
@@ -173,11 +145,7 @@ function resolveRoute() {
   // Old links to individual sections of the basic form used the short alias.
   const canonicalPath = path === "patterns" && section ? "patterns/form/basic" : aliases[path] || path;
   // A removed document opens the section that replaced it, or the one that covers all of it.
-  const address = section?.replace(/-title$/, "") ?? "";
-  const moved =
-    movedSections[`${path}/${address}`] ??
-    movedSections[`${canonicalPath}/${address}`] ??
-    movedDocuments[path];
+  const moved = movedAddress(path, canonicalPath, section);
   if (moved) {
     const page = routes.find((item) => item.route === moved.route);
     if (page) return { ...page, section: `${moved.section}-title` };
@@ -523,10 +491,10 @@ export function DocumentShell({
     next = index >= 0 ? menuRoutes[index + 1] : null;
   const documentNode = (item: DocumentRoute): TreeNode => ({
     value: item.route,
-    label: item.preview ? (
+    label: item.previewLabel ? (
       <span className="docs-preview-label">
         {item.title}
-        <Chip size="sm" variant="outline" color="info">개발 중</Chip>
+        <Chip size="sm" variant="outline" color="info">{item.previewLabel}</Chip>
       </span>
     ) : item.title,
     href: documentHref(item.route),
@@ -588,7 +556,7 @@ export function DocumentShell({
             label="메뉴 닫기"
             onClick={() => closeMenu()}
           >
-            <Icon name="x" />
+            <XIcon />
           </IconButton>
           <p>Design system</p>
           <p className="sidebar-implementation">
@@ -602,6 +570,7 @@ export function DocumentShell({
           aria-label="문서 탐색"
         >
           <Tree
+            classNames={{ children: "docs-tree-children", branch: "docs-tree-branch", summary: "docs-tree-summary", item: "docs-tree-item" }}
             label="문서 목록"
             items={navigationItems}
             value={current.route}

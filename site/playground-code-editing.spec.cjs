@@ -31,7 +31,18 @@ export function Example() {
   const [count, setCount] = useState(0);
 ${body}
 }`;
-const markup = async preview => (await preview.innerHTML()).replace(/_r_\w+_/g, 'id');
+const markup = preview => preview.evaluate(element => {
+  // Scroll measurements can write style and data-native-scrollbars in either order.
+  // Sort on a detached copy so the comparison still covers every attribute and child.
+  const copy = element.cloneNode(true);
+  for (const child of copy.querySelectorAll('*')) {
+    for (const name of child.getAttributeNames().sort()) {
+      const attribute = child.removeAttributeNode(child.getAttributeNode(name));
+      child.setAttributeNodeNS(attribute);
+    }
+  }
+  return copy.innerHTML.replace(/_r_\w+_/g, 'id');
+});
 
 for (const name of ['Button', 'DataGrid']) {
   test(`${name} code runs unchanged and shows the same preview`, views, async ({page, context}) => {
@@ -78,7 +89,7 @@ test('edits run in the preview, and 되돌리기 returns to the chosen props', v
   await playground.choose('variant', 'outline');
   const address = page.url(), source = await code.textContent();
   await editButton.click();
-  await expect(preview.getByRole('button', {name: '저장', exact: true})).toHaveClass(/idsButton-outline/);
+  await expect(preview.getByRole('button', {name: '저장', exact: true})).not.toHaveCSS('box-shadow', 'none');
   for (const control of [playground.option('variant', 'soft'), root.getByRole('switch', {name: 'disabled'}),
     root.getByRole('button', {name: '기본값으로 되돌리기'}), root.getByRole('button', {name: '링크 복사'})]) await expect(control).toBeDisabled();
 
@@ -99,7 +110,7 @@ test('edits run in the preview, and 되돌리기 returns to the chosen props', v
   await expect(editButton).toBeFocused();
   await expect(editor).toHaveCount(0);
   await expect(playground.option('variant', 'outline')).toHaveAttribute('aria-pressed', 'true');
-  await expect(preview.getByRole('button', {name: '저장', exact: true})).toHaveClass(/idsButton-outline/);
+  await expect(preview.getByRole('button', {name: '저장', exact: true})).not.toHaveCSS('box-shadow', 'none');
   expect(await code.textContent()).toBe(source);
   const link = await playground.link();
   expect(decodeURIComponent(link)).toContain('variant=outline');

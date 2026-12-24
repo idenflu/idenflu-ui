@@ -1,6 +1,7 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from 'react';
-import { Table, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, Alert, Button, CodeBlock, DatePicker, Dialog, DialogTitle, DialogContent, DialogActions, Drawer, DrawerTitle, DrawerContent, DrawerActions, Icon, Select, Switch, TextArea, TextField, type DrawerSide, type DrawerSize } from '@idenflu/idf-ui-react';
+import { Table, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, Alert, Button, CodeBlock, DatePicker, Dialog, DialogTitle, DialogContent, DialogActions, Drawer, DrawerTitle, DrawerContent, DrawerActions, Select, Switch, TextArea, TextField, type DrawerSide, type DrawerSize } from '@idenflu/idf-ui-react';
+import { XIcon, SettingsIcon } from '@idenflu/idf-ui-react/icons';
 import { Section } from '../../../components/Section';
 import { APIReference, KeyboardReference } from "./api-reference";
 import { DrawerPlaygroundDemos } from "./playground-demo";
@@ -9,7 +10,7 @@ const sides = [{value:'right', label:'오른쪽'}, {value:'left', label:'왼쪽'
 const sizes = [{value:'sm', label:'SM · 320px'}, {value:'md', label:'MD · 480px'}, {value:'lg', label:'LG · 640px'}, {value:560, label:'사용자 지정 · 560px'}, {value:'full', label:'전체 화면'}] as const;
 
 function CloseButton({onClick}: {onClick: () => void}) {
-  return <Button variant="ghost" iconOnly aria-label="패널 닫기" onClick={onClick}><Icon name="x" /></Button>;
+  return <Button variant="ghost" iconOnly aria-label="패널 닫기" onClick={onClick}><XIcon /></Button>;
 }
 
 function SettingsDrawer() {
@@ -19,7 +20,7 @@ function SettingsDrawer() {
   const nameRef = React.useRef<HTMLInputElement>(null);
   const formId = React.useId(), titleId = React.useId(), descriptionId = React.useId();
   return <Section title="설정 편집" description="헤더와 하단 버튼은 고정하고 본문만 스크롤합니다. 취소하거나 닫으면 마지막으로 저장한 값이 유지됩니다.">
-    <Button variant="outline" onClick={() => { setDraft(saved); setError(''); setOpen(true); }}><Icon name="settings" />상세 정보 열기</Button>
+    <Button variant="outline" onClick={() => { setDraft(saved); setError(''); setOpen(true); }}><SettingsIcon />상세 정보 열기</Button>
     <p role="status" className="component-helper">{feedback}</p>
     <Drawer variant="divided" open={open} onOpenChange={setOpen} initialFocusRef={nameRef} aria-labelledby={titleId} aria-describedby={descriptionId}>
       <header><div><DrawerTitle id={titleId}>프로젝트 설정</DrawerTitle><p id={descriptionId}>프로젝트의 기본 정보를 확인하고 수정하세요.</p></div><CloseButton onClick={() => setOpen(false)} /></header>
@@ -93,6 +94,7 @@ export function DrawerDemos() {
         <li>목록이나 화면의 맥락을 유지하면서 상세 정보를 보거나 여러 항목을 편집할 때 Drawer를 사용합니다.</li>
         <li>짧은 확인이나 되돌리기 어려운 결정은 화면 가운데의 <a className="foundation-token-link" href="#/components/dialog">Dialog</a>로 묻습니다. Drawer 안에서 다시 확인할 때도 Dialog를 겹쳐 엽니다.</li>
         <li>트리거 옆에서 몇 가지 설정만 바꾸고 다른 화면 조작도 계속할 수 있어야 한다면 <a className="foundation-token-link" href="#/components/popover">Popover</a>를 사용합니다.</li>
+        <li>입력 중인 폼에서 따로 저장하는 패널을 열 때는 패널을 바깥 form 밖에 둡니다. 폼 안에 둘 때의 동작은 <a className="foundation-token-link" href="#/components/dialog?section=dialog-api-title">Dialog와 같습니다</a>.</li>
         <li>목록에서 연 항목을 수정하고 같은 행으로 돌아오는 흐름은 <a className="foundation-token-link" href="#/patterns/project-detail">상세 조회와 수정</a>에서 확인합니다.</li>
       </ul>
       <Table scrollLabel="Drawer 사용 기준"><TableHeader><TableRow><TableHeaderCell scope="col">속성</TableHeaderCell><TableHeaderCell scope="col">기본값</TableHeaderCell><TableHeaderCell scope="col">설명</TableHeaderCell></TableRow></TableHeader><TableBody>
@@ -100,7 +102,7 @@ export function DrawerDemos() {
         <TableRow><TableHeaderCell scope="row"><code>size</code></TableHeaderCell><TableCell>md · 480px</TableCell><TableCell>sm · md · lg · full 또는 픽셀 숫자</TableCell></TableRow>
         <TableRow><TableHeaderCell scope="row"><code>variant</code></TableHeaderCell><TableCell>default</TableCell><TableCell>divided는 제목과 하단 동작 영역에 구분선을 표시합니다.</TableCell></TableRow>
       </TableBody></Table>
-      <p className="site-caption">열린 동안 배경 스크롤과 포커스 이동을 제한하고 닫으면 실행 버튼으로 돌아갑니다. Escape는 가장 위의 팝업부터 닫습니다. 움직임 줄이기 설정에서는 등장 애니메이션을 생략합니다.</p>
+      <p className="site-caption">열린 동안 배경 스크롤과 포커스 이동을 제한하고 닫으면 실행 버튼으로 돌아갑니다. Escape는 가장 위의 팝업부터 닫습니다. 움직임 줄이기 설정에서는 등장 애니메이션을 생략합니다. 앱의 viewport 메타 태그에 <code>viewport-fit=cover</code>를 지정했다면 노치와 홈 표시줄에 가려지지 않도록 가장자리의 여백을 늘립니다.</p>
     </Section><DrawerPlaygroundDemos /><PlacementDrawer /><LongContentDrawer />
     <APIReference />
     <KeyboardReference />
@@ -108,7 +110,8 @@ export function DrawerDemos() {
 }
 
 export const usage = `import { useId, useRef, useState } from 'react';
-import { Button, Drawer, DrawerTitle, DrawerContent, DrawerActions, Icon, TextField } from '@idenflu/idf-ui-react';
+import { Button, Drawer, DrawerTitle, DrawerContent, DrawerActions, TextField } from '@idenflu/idf-ui-react';
+import { XIcon } from '@idenflu/idf-ui-react/icons';
 import '@idenflu/idf-ui-react/styles.css';
 
 export function DrawerExample() {
@@ -130,7 +133,7 @@ export function DrawerExample() {
       <header>
         <DrawerTitle id={titleId}>프로젝트 설정</DrawerTitle>
         <Button variant="ghost" iconOnly aria-label="패널 닫기"
-                onClick={() => setOpen(false)}><Icon name="x" /></Button>
+                onClick={() => setOpen(false)}><XIcon /></Button>
       </header>
       <DrawerContent>
         <form id={formId} onSubmit={event => {

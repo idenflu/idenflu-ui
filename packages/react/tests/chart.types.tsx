@@ -1,7 +1,7 @@
 import * as React from 'react';
 import {
-  BarChart, LineChart, ProportionBar, Sparkline, ChartMarker,
-  type BarChartProps, type BarChartSeries, type ChartColors, type ChartCurve, type ChartMarkerShape, type LineChartSeries, type ProportionBarItem,
+  BarChart, LineChart, LocaleProvider, PieChart, ProportionBar, Sparkline, ChartMarker,
+  type BarChartProps, type BarChartSeries, type ChartMessages, type ChartColors, type ChartCurve, type ChartMarkerShape, type LineChartSeries, type PieChartItem, type ProportionBarItem,
 } from '../dist/index.js';
 
 interface Week { id: string; from: string; received: number; done: number | null }
@@ -16,6 +16,9 @@ const lines: LineChartSeries<'received'>[] = [{ key: 'received', label: '접수'
 const props: BarChartProps<Week> = { label: '주별 접수', data: weeks, categoryKey: 'id', series: bars };
 <BarChart {...props} orientation="horizontal" />;
 <Sparkline ref={React.createRef<HTMLSpanElement>()} label="추이" data={[1, null, 2]} color="neutral" />;
+<Sparkline label="두 번째 계열" data={[1, 2]} color="series-2" area />;
+// @ts-expect-error The chart palette has four series.
+<Sparkline label="다섯 번째 계열" data={[1, 2]} color="series-5" />;
 const items: ProportionBarItem[] = [{ id: 'a', label: '메일', value: 1, marker: 'triangle' }];
 <ProportionBar ref={div} label="비중" items={items} tooltip="item" classNames={{ tooltip: 'c' }} />;
 // @ts-expect-error A proportion has no axis to read along.
@@ -34,6 +37,22 @@ const colors: ChartColors = { light: ['#1062d3'], dark: ['#7fabee'] };
 <BarChart label="주별 접수" data={weeks} categoryKey="id" series={bars} colors={{ light: ['teal'] }} />;
 // @ts-expect-error A Sparkline has one line.
 <Sparkline label="추이" data={[1]} colors={['teal']} />;
+const slices: readonly PieChartItem[] = items;
+<PieChart ref={div} label="비중" items={slices} colors={colors} legend="bottom" value="a" onValueChange={(value: string | null) => value} />;
+<PieChart label="비중" items={items} variant="donut" thickness={24} center={<b>1건</b>} valueLabels="none" markers="none" />;
+<PieChart label="비중" items={items} sliceGap={2} valueLabels="value" legendValues="both" formatShare={(share) => share.toFixed(2)} />;
+<PieChart bordered variant="donut" sliceGap={2} label="비중" items={items} />;
+// @ts-expect-error An outline is on or off. Its color belongs to the package.
+<PieChart label="비중" items={items} bordered="gray" />;
+// @ts-expect-error The slices hold one number, so both belong in the legend.
+<PieChart label="비중" items={items} valueLabels="both" />;
+<PieChart label="비중" items={items} valueLabelPlacement="outside" formatSliceLabel={(item: PieChartItem, share: number) => `${item.label} ${share.toFixed(2)}`} />;
+// @ts-expect-error A label is one line of text. An empty string leaves it out.
+<PieChart label="비중" items={items} formatSliceLabel={(item) => <b>{item.label}</b>} />;
+// @ts-expect-error Labels are inside or outside the slices.
+<PieChart label="비중" items={items} valueLabelPlacement="top" />;
+// @ts-expect-error A pie has no axis to read along.
+<PieChart label="비중" items={items} tooltip="axis" />;
 const curve: ChartCurve = 'step';
 <LineChart label="주별 접수" data={weeks} categoryKey="id" series={lines} curve={curve} />;
 <Sparkline label="추이" data={[1, null, 2]} curve="smooth" />;
@@ -43,8 +62,15 @@ const curve: ChartCurve = 'step';
 <LineChart label="주별 접수" data={weeks} categoryKey="id" series={[{ key: 'received', label: '접수', curve: 'step' }]} />;
 // @ts-expect-error Bars have no line.
 <BarChart {...props} curve="step" />;
+// A dictionary written before `total` was added still has every required text.
+const messages: ChartMessages = {
+  plot: label => label, firstItem: item => item, lastItem: item => item, noValue: '없음', noData: '', noTrend: '', incomplete: '', incompleteHint: '',
+  reference: (label, value) => label + value, zeroTotal: '', invalidShare: '',
+};
+<LocaleProvider messages={{ chart: messages }}><BarChart {...props} stacked /></LocaleProvider>;
 const marker: ChartMarkerShape = 'diamond';
 <ChartMarker ref={React.createRef<SVGSVGElement>()} marker={marker} />;
+<ChartMarker marker="dash" />;
 
 // @ts-expect-error The rows have no such field.
 <BarChart label="주별 접수" data={weeks} categoryKey="week" series={bars} />;

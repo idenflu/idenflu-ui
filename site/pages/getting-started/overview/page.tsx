@@ -19,7 +19,7 @@ export function OverviewPage() {
     const update = () =>
       setPrimary(
         getComputedStyle(root)
-          .getPropertyValue("--primary")
+          .getPropertyValue("--ids-primary")
           .trim()
           .toUpperCase()
       );

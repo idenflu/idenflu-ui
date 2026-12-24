@@ -5,9 +5,9 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {pathToFileURL} from 'node:url';
 import {requirePackage,packageRoot,publicAliases,siteRoot} from '../scripts/runtime.mjs';
-import {createCompleteExamples,completeExampleEntries,exampleStyles} from '../scripts/complete-examples.mjs';
+import {createCompleteExamples,completeExampleEntries,exampleStyles,inlineSharedModules} from '../scripts/complete-examples.mjs';
 import {checkCompleteExamples,checkExampleClasses,exampleClassNames} from '../scripts/check-complete-examples.mjs';
-import {collectInlineExamples} from '../scripts/inline-examples.mjs';
+import {collectDemoSources,collectInlineExamples} from '../scripts/inline-examples.mjs';
 
 const {build}=requirePackage('esbuild');
 const {JSDOM}=requirePackage('jsdom');
@@ -52,8 +52,10 @@ async function submit(node) {await React.act(async()=>node.dispatchEvent(new Eve
 
 test('every class a complete example renders is styled by styles.css or the example styles',()=>{
   assert.equal(checkExampleClasses(examples),29);
-  const names=exampleClassNames(examples['patterns/form/basic']);
-  for(const name of ['idenflu-ui-section','idenflu-ui-section-title','form-pattern-required','form-pattern-optional']) assert.ok(names.has(name),name);
+  const table=exampleClassNames(examples['components/table']);
+  for(const name of ['idenflu-ui-section','idenflu-ui-section-title']) assert.ok(table.has(name),name);
+  const form=exampleClassNames(examples['patterns/form/basic']);
+  for(const name of ['form-pattern-required','form-pattern-optional']) assert.ok(form.has(name),name);
   assert.throws(()=>checkExampleClasses({'components/demo':'export const Demo=()=><div className={`site-only ${"x"}`} />;'}),/components\/demo: site-only/);
 });
 
@@ -120,13 +122,12 @@ test('copied Avatar example renders the default circle shape',async()=>{
 
 test('copied Popover example shows the settings icon in its trigger and applies the choices',async()=>{
   const [source,code]=Object.entries(inlineExamples).find(([key])=>key.startsWith('pages/components/popover/'));
-  // The former copy left Icon out of both the import and the trigger.
-  assert.match(code,/^import \{[^}]*\bIcon\b[^}]*\} from '@idenflu\/idf-ui-react';$/m);
+  assert.match(code,/^import \{[^}]*\bSettingsIcon\b[^}]*\} from '@idenflu\/idf-ui-react\/icons';$/m);
   const f=await mount(source,(await compile(source,code)).DisplaySettingsExample);try {
     const trigger=button(f.container,'표시 설정');
     assert.ok(trigger);
     // The icon sits directly in the Button, so it follows the label color in every state.
-    assert.ok(trigger.querySelector(':scope > .idsIcon-root.icon-settings'));
+    assert.ok(trigger.querySelector(':scope > svg.idsIcon-root'));
     const status=f.container.querySelector('[role="status"]');
     assert.equal(status.textContent,'설명과 상태 표시 중');
     const description=[...f.container.querySelectorAll('input[type="checkbox"]')].find(input=>input.closest('label')?.textContent==='설명');
@@ -217,6 +218,41 @@ test('copied Chips include working sort, filter, removal and reset state',async(
   }finally{await f.dispose();}
 });
 
+test('each form example on a joined page is copied alone, without its neighbours or the page text',()=>{
+  const forms=Object.keys(completeExampleEntries).filter(route=>route.startsWith('patterns/form/'));
+  assert.equal(forms.length,8);
+  for(const route of forms) {
+    const [,target]=completeExampleEntries[route];
+    const others=forms.filter(other=>other!==route).map(other=>completeExampleEntries[other][1]);
+    assert.match(examples[route],new RegExp(`function ${target}\\(`),route);
+    for(const other of others) assert.ok(!examples[route].includes(other),`${route}: ${other}`);
+    assert.doesNotMatch(examples[route],/idenflu-ui-section-heading|ExampleCode|documentHref/,route);
+  }
+});
+
+test('standalone pattern demos are copied, typecheck and keep their behavior',async()=>{
+  const demos=Object.fromEntries(Object.entries(await collectDemoSources()).filter(([key])=>key.startsWith('patterns/')));
+  assert.deepEqual(Object.keys(demos).sort(),['patterns/form/basic/required-mark','patterns/save-form/save-pending']);
+  assert.equal(checkCompleteExamples(demos),2);
+  for(const [key,code] of Object.entries(demos)) assert.doesNotMatch(code,/from\s+['"]\.|className=/,key);
+
+  const pending='patterns/save-form/save-pending';
+  const f=await mount(pending,(await compile(pending,demos[pending])).SavePendingExample);try {
+    const form=f.container.querySelector('form');
+    // Two submissions before the button renders its loading state send one request.
+    await React.act(async()=>{for(let count=0;count<2;count+=1) form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));});
+    assert.match(f.container.textContent,/서버가 받은 저장 요청 1건/);
+    assert.equal(form.querySelector('[name="title"]').readOnly,true);
+    await click(button(f.container,'실패 응답'));
+    assert.match(form.querySelector('[role="alert"]').textContent,/입력한 내용은 그대로 두었습니다/);
+    assert.equal(form.querySelector('[name="title"]').value,'정기 점검 안내');
+    await submit(form);
+    await click(button(f.container,'성공 응답'));
+    assert.equal(form.querySelector('[role="alert"]'),null);
+    assert.equal(form.querySelector(':scope > [role="status"]').textContent,'공지를 저장했습니다.');
+  }finally{await f.dispose();}
+});
+
 test('copied basic form validates, previews its real values and resets them',async()=>{
   const f=await mount('patterns/form/basic');try {
     const form=f.container.querySelector('form');await submit(form);
@@ -257,4 +293,105 @@ for(const [route,label,expected] of [
   ['components/date-picker','날짜 제출 데이터',{request:{date:'2026-11-12',startsOn:'2026-11-12',endsOn:'2026-11-19'},formValues:{date:'2026-11-12',start:'2026-11-12',end:'2026-11-19'}}],
 ]) test(`copied ${route} binding reads the documented form value shape`,async()=>{
   const f=await mount(route);try {await submit(f.container.querySelector('form'));assert.deepEqual(JSON.parse(f.container.querySelector(`[aria-label="${label}"]`).textContent),expected);}finally{await f.dispose();}
+});
+
+test('copied project screens carry the shared project code they use and nothing else',async()=>{
+  const counts={'patterns/project-list':14,'patterns/project-detail':14,'patterns/master-detail':14,'patterns/bulk-actions':14};
+  for(const [route,count] of Object.entries(counts)) {
+    const code=examples[route];
+    assert.equal(code.match(/\{ id: "PRJ-\d{3}", name:/g).length,count,route);
+    assert.equal(code.match(/const statusColor =/g).length,1,route);
+    assert.equal(code.match(/type Project = /g).length,1,route);
+    assert.equal(code.includes('const statusOptions ='),['patterns/project-detail','patterns/bulk-actions'].includes(route),route);
+    assert.doesNotMatch(code,/project-data/,route);
+  }
+  // Apart from the replaced import, the authored source is copied as it is, comments included.
+  const source=await readFile(join(siteRoot,'pages/patterns/project-detail/example.tsx'),'utf8');
+  const body=source.slice(source.indexOf('type ProjectRecord')).trimEnd();
+  assert.ok(examples['patterns/project-detail'].endsWith(body));
+});
+
+test('inlining rejects local imports that a copied file could not keep',async()=>{
+  const folder=await mkdtemp(join(tmpdir(),'idf-ui-site-shared-modules-'));
+  try {
+    const file=join(folder,'example.tsx');
+    await writeFile(join(folder,'data.tsx'),'// Shared.\nexport const base = 1;\n/** Doubled. */\nexport const double = base * 2;\nexport const unused = 3;\n');
+    await writeFile(file,'import { double } from "./data";\nexport const value = double;\n');
+    const code=await inlineSharedModules(file);
+    assert.match(code,/const base = 1;\n\n\/\*\* Doubled\. \*\/\nconst double = base \* 2;/);
+    assert.doesNotMatch(code,/unused|import/);
+    for(const statement of ['import data from "./data";','import * as data from "./data";','import { double as two } from "./data";','import { missing } from "./data";']) {
+      await writeFile(file,statement+'\n');
+      await assert.rejects(inlineSharedModules(file),/지원하지 않는 가져오기/,statement);
+    }
+  }finally{await rm(folder,{recursive:true,force:true});}
+});
+
+test('copied detail screen picks an owner into the draft and saves only that value',async()=>{
+  // jsdom has no modal dialogs.
+  dom.window.HTMLDialogElement.prototype.showModal??=function showModal() { this.setAttribute('open',''); };
+  dom.window.HTMLDialogElement.prototype.close??=function close() { this.removeAttribute('open'); };
+  dom.window.HTMLElement.prototype.scrollIntoView??=()=>{};
+  const f=await mount('patterns/project-detail');try {
+    const opener=()=>f.container.querySelector('button[data-project-id="PRJ-003"]');
+    await click(opener());
+    const drawer=f.container.querySelector('dialog')??document.querySelector('dialog');
+    const owner=()=>[...drawer.querySelectorAll('input')].find(input=>input.labels?.[0]?.textContent.startsWith('담당자'));
+    const search=()=>drawer.querySelector('input[role="combobox"][aria-label="사내 담당자 검색"]');
+    const choose=async name=>{
+      await click(button(drawer,'사내 담당자 찾기'));
+      assert.equal(search().value,'');
+      assert.equal(document.activeElement,search());
+      await click(search());
+      await click([...document.querySelectorAll('[role="option"]')].find(option=>option.textContent.startsWith(name)));
+    };
+    await click(button(drawer,'수정'));
+    assert.equal(search(),null);
+    await click(button(drawer,'사내 담당자 찾기'));
+    await click(button(drawer,'선택 없이 닫기'));
+    assert.equal(search(),null);
+    assert.equal(owner().value,'박지훈');
+    assert.equal(document.activeElement,button(drawer,'사내 담당자 찾기'));
+    await choose('한도윤');
+    assert.equal(owner().value,'한도윤');
+    assert.equal(search(),null);
+    assert.equal(document.activeElement,owner());
+    await click(button(drawer,'취소'));
+    await click(button(drawer,'수정'));
+    assert.equal(owner().value,'박지훈');
+    await choose('한도윤');
+    await submit(drawer.querySelector('form'));
+    await React.act(async()=>{await new Promise(resolve=>setTimeout(resolve,600));});
+    assert.match(opener().closest('tr').textContent,/한도윤/);
+  }finally{await f.dispose();}
+});
+
+test('the two project forms share the name and address rules and the save form lists them in the error summary',async()=>{
+  for(const route of ['patterns/form/project','patterns/save-form']) {
+    assert.equal(examples[route].match(/function projectFieldIssues\(/g).length,1,route);
+    assert.equal(examples[route].match(/function ErrorSummary\(/g).length,1,route);
+  }
+  // Only the summary is taken from the form helpers, not their submit flow or mock server.
+  assert.doesNotMatch(examples['patterns/save-form'],/useServerForm|SubmitActions|FormFailure|previewFormData|validateDraft/);
+
+  // The save form checks the focused element against this constructor.
+  globalThis.HTMLButtonElement??=dom.window.HTMLButtonElement;
+  for(const route of ['patterns/form/project','patterns/save-form']) {
+    const f=await mount(route);try {
+      const form=f.container.querySelector('form'),slug=()=>[...form.querySelectorAll('input')].find(input=>input.labels?.[0]?.textContent.startsWith('프로젝트 주소'));
+      const summary=()=>form.querySelector('[role="region"][aria-labelledby]');
+      const type=value=>React.act(async()=>{
+        Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype,'value').set.call(slug(),value);
+        slug().dispatchEvent(new Event('input',{bubbles:true}));
+      });
+      await submit(form);
+      assert.match(summary().textContent,/2개 항목을 확인해주세요.*프로젝트 이름을 입력해주세요\..*프로젝트 주소를 입력해주세요\./,route);
+      await type('Design System');
+      assert.match(summary().textContent,/영문 소문자, 숫자와 하이픈으로 입력해주세요\./,route);
+      await click(summary().querySelectorAll('a')[1]);
+      assert.equal(document.activeElement,slug(),route);
+      await type(' design-system ');
+      assert.doesNotMatch(summary().textContent,/프로젝트 주소/,route);
+    }finally{await f.dispose();}
+  }
 });

@@ -123,7 +123,7 @@ function FormExample() {
 
 export function DateTimeUsageExamples() {
   return <Section title="React 사용 예시" description="바인딩, 값 변환, 폼 제출을 직접 실행하고 각 예시의 코드를 확인하세요.">
-    <Tabs className="react-datetime-usage" label="DateTimePicker 사용 예시" items={[
+    <Tabs className="react-datetime-usage" classNames={{ list: "react-datetime-list" }} label="DateTimePicker 사용 예시" items={[
       { value: 'binding', label: '값 바인딩', content: <BindingExample /> },
       { value: 'conversion', label: '값 변환', content: <ConversionExample /> },
       { value: 'form', label: '폼 제출', content: <FormExample /> },

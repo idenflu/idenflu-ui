@@ -81,7 +81,7 @@ export function useGridBreakpoint(
     const update = () => {
       if (width == null) return;
       const rem = parseFloat(view.getComputedStyle(doc.documentElement).fontSize);
-      const overrides = view.getComputedStyle(element).getPropertyValue("--_grid-breakpoints");
+      const overrides = view.getComputedStyle(element).getPropertyValue("--_ids-grid-breakpoints");
       const next = breakpointAt(width, Number.isFinite(rem) ? rem : 16, overrides);
       if (next === last) return;
       last = next;

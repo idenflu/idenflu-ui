@@ -64,61 +64,61 @@ const buttonLinkProps: readonly APIPropertyRow[] = [
 // Public tokens are read with color-specific fallbacks; the package never declares them.
 const buttonTokens: readonly Row[] = [
   [
-    "--button-bg",
+    "--ids-button-bg",
     "CSS 변수",
-    "primary --primary · secondary --secondary · danger --danger",
-    "default의 기본 배경입니다. 이 값만 바꾸면 호버·눌림은 color의 기본값을 유지하므로 세 배경을 함께 지정하세요. 비활성 default는 --surface-disabled를, soft는 이보다 옅은 배경을, outline·ghost는 투명한 배경을 사용합니다.",
+    "primary --ids-primary · secondary --ids-secondary · danger --ids-danger",
+    "default의 기본 배경입니다. --ids-primary-control과 --ids-danger-control을 지정하면 해당 색의 기본 배경이 됩니다. 이 값만 바꾸면 호버·눌림은 color의 기본값을 유지하므로 세 배경을 함께 지정하세요. 비활성 default는 --ids-surface-disabled를, soft는 이보다 옅은 배경을, outline·ghost는 투명한 배경을 사용합니다.",
   ],
   [
-    "--button-bg-hover",
+    "--ids-button-bg-hover",
     "CSS 변수",
-    "primary --primary-hover · secondary --secondary-hover · danger --danger-hover",
-    "default의 호버 배경입니다. 다크 테마의 primary는 채움색을 밝게 섞은 값입니다.",
+    "primary --ids-primary-hover · secondary --ids-secondary-hover · danger --ids-danger-hover",
+    "default의 호버 배경입니다. --ids-primary-control-hover와 --ids-danger-control-hover로 색별로 조정합니다. 다크 테마의 primary는 채움색을 밝게 섞은 값입니다.",
   ],
   [
-    "--button-bg-pressed",
+    "--ids-button-bg-pressed",
     "CSS 변수",
-    "primary --primary-pressed · secondary --secondary-pressed · danger --danger-pressed",
-    "default의 눌림 배경입니다. aria-pressed로 켠 default도 이 값을, 없으면 --button-bg를 사용합니다. 둘 다 지정하지 않으면 outline과 같은 켠 배경을 표시합니다.",
+    "primary --ids-primary-pressed · secondary --ids-secondary-pressed · danger --ids-danger-pressed",
+    "default의 눌림 배경입니다. --ids-primary-control-pressed와 --ids-danger-control-pressed로 색별로 조정합니다. aria-pressed로 켠 default도 이 값을, 없으면 --ids-button-bg를 사용합니다. 둘 다 지정하지 않으면 outline과 같은 켠 배경을 표시합니다.",
   ],
   [
-    "--button-text",
+    "--ids-button-text",
     "CSS 변수",
-    "default --text-on-color · primary --primary · secondary --text · danger --danger",
-    "모든 variant의 레이블 색입니다. default는 --text-on-color(secondary는 --text), outline·ghost는 color의 글자색, soft는 color를 --text 쪽으로 섞은 색(secondary는 --text)이 기본값입니다. aria-pressed로 켠 버튼은 --text-accent를 사용합니다. 채움 버튼 안의 inverse Spinner도 이 색을 따릅니다. 비활성은 모든 variant에서 --text-disabled를 유지합니다.",
+    "default --ids-text-on-color · primary --ids-primary · secondary --ids-text · danger --ids-danger",
+    "모든 variant의 레이블 색입니다. default는 --ids-text-on-primary와 --ids-text-on-danger를 우선 읽고, 지정하지 않으면 --ids-text-on-color를 씁니다. 다크에서 danger를 누르면 흰색을 쓰며 secondary는 --ids-text입니다. 기본 Toast의 닫기 버튼은 --ids-text-secondary를 사용합니다. outline·ghost는 color의 글자색, soft는 color를 --ids-text 쪽으로 섞은 색(secondary는 --ids-text)이 기본값입니다. aria-pressed로 켠 버튼은 --ids-text-accent를 사용합니다. 채움 버튼 안의 inverse Spinner도 이 색을 따릅니다. 비활성은 모든 variant에서 --ids-text-disabled를 유지합니다.",
   ],
   [
-    "--button-text-pressed",
+    "--ids-button-text-pressed",
     "CSS 변수",
-    "--button-text, 없으면 primary --primary-pressed · secondary --text · danger --danger-pressed",
-    "눌린 레이블 색입니다. aria-pressed로 켠 버튼도 이 색을 따르며 기본값은 --text-accent입니다.",
+    "--ids-button-text, 없으면 primary --ids-primary-pressed · secondary --ids-text · danger --ids-danger-pressed",
+    "눌린 레이블 색입니다. aria-pressed로 켠 버튼도 이 색을 따르며 기본값은 --ids-text-accent입니다.",
   ],
   [
-    "--button-border",
+    "--ids-button-border",
     "CSS 변수",
-    "primary --border-accent · secondary 라이트 #939393(회색 배경 위 #888888), 다크 #797979 · danger --border-danger",
-    "outline과 aria-pressed로 켠 버튼의 테두리입니다. secondary는 같은 배경에 놓인 입력창의 기본 테두리와 같은 색이지만 --field-border를 따라가지는 않습니다. 켠 버튼은 color와 관계없이 --border-accent가 기본값입니다. 비활성은 --border-disabled를 유지합니다.",
+    "primary --ids-border-accent · secondary 라이트 #939393(회색 배경 위 #888888), 다크 #797979 · danger --ids-border-danger",
+    "outline과 aria-pressed로 켠 버튼의 테두리입니다. secondary는 입력의 기본 경계인 --ids-border-field를 함께 쓰지만 --ids-field-border를 따라가지는 않습니다. 켠 버튼은 color와 관계없이 --ids-border-accent가 기본값입니다. 비활성은 --ids-border-disabled를 유지합니다.",
   ],
   [
-    "--button-tint-hover",
+    "--ids-button-tint-hover",
     "CSS 변수",
-    "primary --primary-lightest · secondary --control-bg-hover(soft는 --secondary-hover) · danger --danger-lightest",
-    "outline과 soft의 호버 배경입니다. ghost는 같은 값을 72% 농도로 표시합니다. soft는 이 값에 --surface-raised를 섞어 기본 배경을 만들고, 생략하면 primary와 danger의 배경을 --primary·--danger에서 계산합니다. secondary soft의 기본 배경은 --secondary입니다.",
+    "primary --ids-primary-lightest · secondary --ids-control-bg-hover(soft는 --ids-secondary-hover) · danger --ids-danger-lightest",
+    "outline과 soft의 호버 배경입니다. 코드 블록의 동작 버튼은 --ids-surface-hover, 채움 Toast의 동작 버튼은 transparent입니다. ghost는 같은 값을 72% 농도로 표시합니다. soft는 이 값에 --ids-surface-raised를 섞어 기본 배경을 만들고, 생략하면 primary와 danger의 배경을 --ids-primary·--ids-danger에서 계산합니다. secondary soft의 기본 배경은 --ids-secondary입니다.",
   ],
   [
-    "--button-tint-pressed",
+    "--ids-button-tint-pressed",
     "CSS 변수",
-    "primary --primary-lighter · secondary --control-bg-pressed(soft는 --secondary-pressed) · danger --danger-lighter",
-    "outline과 soft의 눌림 배경입니다. ghost는 같은 값을 72% 농도로 표시합니다. aria-pressed로 켠 버튼도 이 배경을 사용하며 기본값은 --surface-selected, 호버에서는 --surface-selected-hover입니다.",
+    "primary --ids-primary-lighter · secondary --ids-control-bg-pressed(soft는 --ids-secondary-pressed) · danger --ids-danger-lighter",
+    "outline과 soft의 눌림 배경입니다. 코드 블록의 동작 버튼은 --ids-surface-pressed, 채움 Toast의 동작 버튼은 transparent입니다. ghost는 같은 값을 72% 농도로 표시합니다. aria-pressed로 켠 버튼도 이 배경을 사용하며 기본값은 --ids-surface-selected, 호버에서는 --ids-surface-selected-hover입니다.",
   ],
   [
-    "--control-radius / --focus",
+    "--ids-control-radius / --ids-focus",
     "공통 CSS 변수",
     "0 / 테마별 Blue",
-    "TextField·Select와 같은 모서리 반경과 키보드 포커스 링 색입니다. 포커스 링 안쪽에는 --canvas 선을 표시합니다.",
+    "TextField·Select와 같은 모서리 반경과 키보드 포커스 링 색입니다. 포커스 링 안쪽에는 --ids-canvas 선을 표시합니다.",
   ],
   [
-    "--surface-disabled / --text-disabled / --border-disabled",
+    "--ids-surface-disabled / --ids-text-disabled / --ids-border-disabled",
     "공통 CSS 변수",
     "테마별 Neutral",
     "비활성 버튼의 배경·글자·테두리 색입니다. 비활성 색을 바꾸려면 버튼이나 상위 영역에서 재정의합니다. 라이트·다크 테마를 따르며 강제 색상 모드에서는 브라우저의 시스템 색을 따릅니다.",
@@ -127,7 +127,7 @@ const buttonTokens: readonly Row[] = [
     "적용 위치",
     "상속 범위",
     "—",
-    "className으로 버튼 하나에, 상위 요소에 지정하면 그 영역의 Button·ButtonLink·IconButton에 적용합니다. 앱의 a:hover·a:visited 색은 ButtonLink에 적용되지 않으므로 글자색은 --button-text로 바꿉니다. ButtonGroup 안의 버튼은 그룹 배경을 사용하며 --button-text만 따릅니다.",
+    "className으로 버튼 하나에, 상위 요소에 지정하면 그 영역의 Button·ButtonLink·IconButton에 적용합니다. 앱의 a:hover·a:visited 색은 ButtonLink에 적용되지 않으므로 글자색은 --ids-button-text로 바꿉니다. ButtonGroup 안의 버튼은 그룹 배경을 사용하며 --ids-button-text만 따릅니다.",
   ],
 ];
 
@@ -155,7 +155,7 @@ export const ButtonAPIReference = () => {
 
 const quietBorderCss = `/* <Button color="secondary" variant="outline" className="quietButton"> */
 .quietButton {
-  --button-border: var(--control-border);
+  --ids-button-border: var(--ids-control-border);
 }`;
 
 export const ButtonStyleReference = () => {

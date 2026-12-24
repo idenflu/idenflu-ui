@@ -57,6 +57,8 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
   ]);
   const { text, ids, names, ticks, details, values, formatTick, formatFull, title, selection } = chart;
   const slotOf = useSlots(series);
+  // A key that no series has, such as one the app filtered out, emphasizes nothing until it is back.
+  const emphasized = series.find((item) => item.key === emphasizedKey)?.key;
   const [plotRef, width, plotNode] = useWidth();
   const [rulerRef, measured] = useWidth();
   const [endsRef, endsWidth] = useWidth();
@@ -104,7 +106,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
   const total = base + (2 + (showDetails ? 1.35 : 0)) * em;
   const filled = area && series.length === 1 && scale.min <= 0 && scale.max >= 0;
   // Drawn last, so a crossing never hides the emphasized line.
-  const order = [...series.keys()].sort((a, b) => Number(series[a].key === emphasizedKey) - Number(series[b].key === emphasizedKey));
+  const order = [...series.keys()].sort((a, b) => Number(series[a].key === emphasized) - Number(series[b].key === emphasized));
 
   const referenceAt = reference ? Math.round(y(reference.value)) + 0.5 : 0;
   let referencePlace: Rect | null = null;
@@ -130,7 +132,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
           <p className="idsLineChart-summary">{direct ? summary ?? title(last) : title(last)}</p>
           {/* Without room at the line ends, the names carry the last values here. */}
           {!direct && series.map((item, column) => (
-            <span className="idsChart-key" key={item.key} data-emphasized={item.key === emphasizedKey || undefined}>
+            <span className="idsChart-key" key={item.key} data-emphasized={item.key === emphasized || undefined}>
               {mark(item)}{item.label}<b className="idsLineChart-latest">{formatFull(values[column][last])}</b>
             </span>
           ))}
@@ -153,7 +155,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
         ref={plotRef}
         className={classNames?.plot}
         describedBy={[describedBy, reference && referenceId].filter(Boolean).join(" ") || undefined}
-        itemAt={(at) => Math.round((at - left) / (step || 1))}
+        itemAt={(at) => Math.round((at.x - left) / (step || 1))}
         height={total}
         node={plotNode}
         // The points of an item with their markers.
@@ -181,14 +183,14 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
           <text key={index} className="idsChart-detail" x={at} y={base} dy="2.95em" textAnchor="middle">{name}</text>
         ))}
         {order.map((column) => {
-          const item = series[column], slot = slotOf(item.key), strong = item.key === emphasizedKey;
+          const item = series[column], slot = slotOf(item.key), strong = item.key === emphasized;
           return (
             <g
               key={item.key}
               data-slot={slot + 1}
               data-series={item.key}
               data-dash={item.dash}
-              data-emphasis={emphasizedKey ? (strong ? "strong" : "quiet") : undefined}
+              data-emphasis={emphasized ? (strong ? "strong" : "quiet") : undefined}
               style={seriesColor(item.color)}
             >
               <path className="idsLineChart-line" d={linePath(drawnRuns[column], curve)} />

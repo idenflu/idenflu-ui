@@ -52,7 +52,7 @@ async function open(layout, hash = '') {
   document.body.append(node);
   const root = createRoot(node);
   await act(async () => root.render(createElement(WorkspaceLayoutSample, {layout})));
-  const panel = () => node.querySelector('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
+  const panel = () => node.querySelector('.layout-workspace-panel:not([hidden])');
   const byText = (selector, text, scope = node) => {
     const found = [...scope.querySelectorAll(selector)].find(item => item.textContent.trim() === text);
     assert.ok(found, `${selector} "${text}"`);
@@ -122,7 +122,7 @@ for (const [layout, menu] of [['sidebar', '.layout-workspace-sidebar [role="tree
   test(`${layout}: closing the active tab moves focus on from the menu but from no other control`, () => within(layout, '', async sample => {
     if (layout !== 'sidebar') await sample.press(sample.tabsSwitch());
     const openReviews = () => sample.press(sample.byText(menu, '검토 요청'));
-    const selected = () => sample.node.querySelector('.layout-workspace-tabs > .idsTabs-list [aria-selected="true"]');
+    const selected = () => sample.node.querySelector('.layout-workspace-list [aria-selected="true"]');
     const close = () => act(async () => sample.node.querySelector('[aria-label="검토 요청 탭 닫기"]').click());
     await openReviews();
     assert.equal(document.activeElement.textContent, '검토 요청');
@@ -207,7 +207,7 @@ for (const layout of newLayouts) {
     assert.equal(sample.title(), '검토 요청');
     assert.equal(sample.keyword(), input, 'the same mounted page stays');
     assert.equal(sample.rows(), found);
-    assert.deepEqual([...sample.node.querySelectorAll('.layout-workspace-tabs > .idsTabs-list [role="tab"]')].map(tab => tab.textContent), ['대시보드 (고정)', '전체 프로젝트', '검토 요청']);
+    assert.deepEqual([...sample.node.querySelectorAll('.layout-workspace-list [role="tab"]')].map(tab => tab.textContent), ['대시보드 (고정)', '전체 프로젝트', '검토 요청']);
     await sample.press(sample.byText('[role="tab"]', '전체 프로젝트'));
     assert.equal(sample.title(), '전체 프로젝트');
     await sample.press(sample.byText('[role="tab"]', '검토 요청'));
@@ -259,6 +259,6 @@ test('each layout keeps its own screens and a reload keeps the detail with its l
   });
   await within('sidebar', '', async sample => {
     assert.equal(sample.title(), '전체 프로젝트');
-    assert.equal(sample.node.querySelectorAll('.layout-workspace-tabs > .idsTabs-list [role="tab"]').length, 2);
+    assert.equal(sample.node.querySelectorAll('.layout-workspace-list [role="tab"]').length, 2);
   });
 });

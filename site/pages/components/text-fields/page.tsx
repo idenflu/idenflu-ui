@@ -1,11 +1,13 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import { HiddenLabelDemos } from "../../../convenience-api-demos";
 import * as React from "react";
-import { Box, Grid, Button, CodeBlock, Icon, TextArea, TextField } from "@idenflu/idf-ui-react";
+import { Box, Grid, Button, CodeBlock, TextArea, TextField } from "@idenflu/idf-ui-react";
+import { SearchIcon, MailIcon, CheckIcon, LockIcon, UserIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
 import { sizes } from "../control-sizes";
 import { APIReference } from "./api-reference";
+import { AutoHeightExample } from "./auto-height.example";
 import { LeftLabelsExample } from "./left-labels.example";
 import { TextFieldVariantDemo } from "./variant-demo";
 import { TextAreaPlaygroundDemos, TextFieldPlaygroundDemos } from "./playground-demo";
@@ -36,7 +38,7 @@ function TextFieldHelpers() {
         onChange={(event) => setSearch(event.target.value)}
         placeholder="컴포넌트 검색"
         prefixDecorative
-        prefix={<Icon name="search" />}
+        prefix={<SearchIcon />}
         clearable
         helperText={
           search
@@ -55,7 +57,7 @@ function TextFieldHelpers() {
         }}
         onBlur={() => setEmailTouched(true)}
         prefixDecorative
-        prefix={<Icon name="mail" />}
+        prefix={<MailIcon />}
         helperText={
           !invalidEmail
             ? validEmail
@@ -64,7 +66,7 @@ function TextFieldHelpers() {
             : undefined
         }
         error={invalidEmail ? "올바른 이메일 주소를 입력해주세요." : undefined}
-        suffix={validEmail && <Icon name="check" className="input-status" />}
+        suffix={validEmail && <CheckIcon className="input-status" />}
       />
       <Grid size="full" className="site-field-wide">
         <TextField
@@ -72,7 +74,7 @@ function TextFieldHelpers() {
           type="password"
           defaultValue="idenflu-ui"
           prefixDecorative
-          prefix={<Icon name="lock" />}
+          prefix={<LockIcon />}
         />
       </Grid>
       <Grid size="full" className="site-field-wide">
@@ -138,7 +140,7 @@ function RequiredTextFields() {
           name="required-name"
           required
           autoComplete="name"
-          prefix={<Icon name="user" />}
+          prefix={<UserIcon />}
           prefixDecorative
           value={name}
           onChange={(event) => {
@@ -226,7 +228,7 @@ export function TextFields() {
       >
         <ul className="site-stack">
           <li>TextField는 이름·주소·검색어처럼 한 줄로 입력하는 값에 사용합니다. type으로 search, email, password 같은 네이티브 입력 형식을 지정합니다.</li>
-          <li>TextArea는 설명·요청 사항처럼 여러 줄로 입력하는 글에 사용합니다. 길이 제한은 maxLength로 지정합니다.</li>
+          <li>TextArea는 설명·요청 사항처럼 여러 줄로 입력하는 글에 사용합니다. 길이 제한은 maxLength로 지정합니다. 글의 길이가 매번 다르면 autoHeight를 지정하고, 아래에 버튼이 있는 창에서는 maxRows도 함께 지정합니다.</li>
           <li>수량·금액처럼 범위를 검증하거나 증감할 숫자는 NumberField를 사용합니다. 우편번호·코드처럼 계산하지 않는 숫자는 TextField에 inputMode를 지정해 입력합니다.</li>
           <li>정해진 값 중에서 고르게 할 때는 Select 계열을, 날짜와 시간은 DatePicker, TimePicker, DateTimePicker를 사용합니다.</li>
         </ul>
@@ -309,7 +311,7 @@ const [error, setError] = useState("");
         id="text-field-left-labels"
         numbered={false}
         title="좌측 라벨 폼"
-        description="모든 필드에 labelPosition=&quot;left&quot;를 지정하면 라벨과 입력의 시작점이 같습니다. 라벨 열의 기본 너비는 120px이며, 폼에 --field-label-width를 지정하면 모든 필드에 적용됩니다. 화면 너비가 600px 이하이면 라벨이 입력 위로 올라갑니다."
+        description="모든 필드에 labelPosition=&quot;left&quot;를 지정하면 라벨과 입력의 시작점이 같습니다. 라벨 열의 기본 너비는 120px이며, 폼에 --ids-field-label-width를 지정하면 모든 필드에 적용됩니다. 화면 너비가 600px 이하이면 라벨이 입력 위로 올라갑니다."
       >
         <div className="site-horizontal-fields">
           <LeftLabelsExample />
@@ -419,21 +421,21 @@ const [description, setDescription] = useState("");
   value={search}
   onChange={(event) => setSearch(event.target.value)}
   placeholder="컴포넌트 검색"
-  prefix={<Icon name="search" />}
+  prefix={<SearchIcon />}
   prefixDecorative
   clearable
 />
 <TextField
   label="이메일"
   type="email"
-  prefix={<Icon name="mail" />}
+  prefix={<MailIcon />}
   prefixDecorative
   onBlur={(event) =>
     setEmailError(event.currentTarget.validity.valid ? "" : "올바른 이메일 주소를 입력해주세요.")
   }
   error={emailError || undefined}
 />
-<TextField label="비밀번호" type="password" prefix={<Icon name="lock" />} prefixDecorative />
+<TextField label="비밀번호" type="password" prefix={<LockIcon />} prefixDecorative />
 <TextArea
   label="설명"
   rows={3}
@@ -492,7 +494,7 @@ const [description, setDescription] = useState("");
       </Section>
       <Section
         title="사이즈"
-        description="같은 크기의 TextField와 TextArea는 글자가 시작하는 위치가 같습니다. TextArea의 높이는 rows로 정합니다."
+        description="같은 크기의 TextField와 TextArea는 글자가 시작하는 위치가 같습니다. TextArea의 높이는 rows로 정하고, autoHeight를 지정하면 내용에 맞춥니다."
       >
         <Grid
           container
@@ -502,7 +504,7 @@ const [description, setDescription] = useState("");
           className="site-size-grid"
         >
           {sizes.map((size) => (
-            <Box key={size} display="grid" gap="var(--space-04)">
+            <Box key={size} display="grid" gap="var(--ids-space-04)">
               <TextField
                 size={size}
                 label={`${size.toUpperCase()} 텍스트 입력`}
@@ -518,7 +520,7 @@ const [description, setDescription] = useState("");
         </Grid>
         <CodeBlock
           code={`{(["sm", "md", "lg"] as const).map((size) => (
-  <Box key={size} display="grid" gap="var(--space-04)">
+  <Box key={size} display="grid" gap="var(--ids-space-04)">
     <TextField size={size} label={\`\${size.toUpperCase()} 텍스트 입력\`} defaultValue="Idenflu UI" />
     <TextArea size={size} label={\`\${size.toUpperCase()} 여러 줄 입력\`} defaultValue="디자인 시스템" />
   </Box>
@@ -528,6 +530,20 @@ const [description, setDescription] = useState("");
           aria-label="텍스트 입력 크기 코드"
         />
       </Section>
+      <Section
+        id="text-area-auto-height"
+        numbered={false}
+        title="내용에 맞춘 높이"
+        description="autoHeight를 지정하면 입력한 내용만큼 높이가 늘고 줄어듭니다. rows는 처음 높이, maxRows는 늘어날 최대 줄 수입니다. 여러 줄을 입력해 확인하세요."
+      >
+        <AutoHeightExample />
+        <CodeBlock
+          code={sources["text-fields/auto-height"]}
+          language="tsx"
+          copy
+          aria-label="내용에 맞춘 높이 코드"
+        />
+      </Section>
       <TextFieldVariantDemo />
       <HiddenLabelDemos />
       <APIReference />
@@ -535,11 +551,12 @@ const [description, setDescription] = useState("");
   );
 }
 
-export const usage = `import { Icon, TextField } from '@idenflu/idf-ui-react';
+export const usage = `import { TextField } from '@idenflu/idf-ui-react';
+import { UserIcon, SearchIcon } from '@idenflu/idf-ui-react/icons';
 
 <TextField
   label="이름"
-  required prefix={<Icon name="user" />} prefixDecorative
+  required prefix={<UserIcon />} prefixDecorative
   placeholder="이름을 입력해주세요"
 />
 <TextField
@@ -549,4 +566,4 @@ export const usage = `import { Icon, TextField } from '@idenflu/idf-ui-react';
 <TextField label="웹사이트" labelPosition="left"
            prefix="https://" defaultValue="idenflu.app" />
 <TextField label="프로젝트 검색" hideLabel type="search"
-           placeholder="프로젝트 검색" prefix={<Icon name="search" />} prefixDecorative />`;
+           placeholder="프로젝트 검색" prefix={<SearchIcon />} prefixDecorative />`;

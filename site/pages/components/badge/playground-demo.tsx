@@ -1,4 +1,5 @@
-import { Badge, Icon, IconButton, type BadgeColor, type BadgeVariant } from "@idenflu/idf-ui-react";
+import { Badge, IconButton, type BadgeColor, type BadgeVariant } from "@idenflu/idf-ui-react";
+import { MailIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import {
   PropsPlayground,
@@ -61,7 +62,7 @@ export function BadgePlaygroundExample({ values }: { values: BadgePlaygroundValu
   return (
     <Badge {...badgePlaygroundProps(values)}>
       <IconButton label={targetName(values)}>
-        <Icon name="mail" />
+        <MailIcon />
       </IconButton>
     </Badge>
   );
@@ -70,14 +71,15 @@ export function BadgePlaygroundExample({ values }: { values: BadgePlaygroundValu
 // Lines are kept apart so the generator is not read as one copied module of this page.
 export function badgePlaygroundCode(values: BadgePlaygroundValues) {
   return [
-    "import { Badge, Icon, IconButton } from '@idenflu/idf-ui-react';",
+    "import { Badge, IconButton } from '@idenflu/idf-ui-react';",
+    "import { MailIcon } from '@idenflu/idf-ui-react/icons';",
     "import '@idenflu/idf-ui-react/styles.css';",
     "",
     "export function BadgeExample() {",
     "  return (",
     `    <Badge${jsxAttributes(badgePlaygroundProps(values))}>`,
     `      <IconButton label="${targetName(values)}">`,
-    '        <Icon name="mail" />',
+    '        <MailIcon />',
     "      </IconButton>",
     "    </Badge>",
     "  );",

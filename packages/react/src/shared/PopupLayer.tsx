@@ -48,7 +48,7 @@ export const PopupLayer = ({
       }
 
       const viewportWidth = Math.max(0, viewport.right - viewport.left);
-      panel.style.setProperty("--popup-available-width", `${viewportWidth}px`);
+      panel.style.setProperty("--_ids-popup-available-width", `${viewportWidth}px`);
       if (matchAnchorWidth)
         panel.style.minWidth = `${Math.min(bounds.width, viewportWidth)}px`;
 
@@ -94,7 +94,7 @@ export const PopupLayer = ({
     return () => {
       if (!panel) return;
       for (const property of [
-        "--popup-available-width",
+        "--_ids-popup-available-width",
         "min-width",
         "max-height",
         "left",
@@ -110,7 +110,7 @@ export const PopupLayer = ({
       {...props}
       ref={popupRef}
       hidden={!open}
-      data-popup-layer={strategy === "fixed" ? "" : undefined}
+      data-popup-layer={strategy === "fixed" ? true : undefined}
       style={
         strategy === "fixed"
           ? { position: "fixed", inset: "auto", margin: 0 }

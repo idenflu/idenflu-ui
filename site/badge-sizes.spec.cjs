@@ -5,7 +5,7 @@ const { resolve } = require('node:path');
 const requireReact = createRequire(resolve(__dirname, '../packages/react/package.json'));
 const React = requireReact('react');
 const { renderToStaticMarkup } = requireReact('react-dom/server');
-const { Badge, Icon, Table } = requireReact('./dist/index.cjs');
+const { Badge, Button, Table } = requireReact('./dist/index.cjs');
 const { CheckCircleIcon } = requireReact('./dist/icons/index.cjs');
 
 const sizes = ['sm', 'md', 'lg'];
@@ -19,7 +19,7 @@ const sample = (page, size) => page.locator('[data-fixture-size="' + size + '"] 
 async function metrics(badges) {
   return badges.evaluateAll(elements => elements.map(element => {
     const style = getComputedStyle(element), bounds = element.getBoundingClientRect();
-    const icon = element.querySelector(':scope > .idsIcon'), iconBounds = icon?.getBoundingClientRect();
+    const icon = element.querySelector(':scope > svg.idsIcon-root'), iconBounds = icon?.getBoundingClientRect();
     return {
       height: bounds.height,
       font: parseFloat(style.fontSize),
@@ -62,10 +62,10 @@ test('Badge sizes share geometry across text, icon and solid examples without ch
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
 });
 
-test('Badge inherits size from a parent and uses explicit sizes in a compact table', { tag: ['@mobile', '@theme'] }, async ({ page }) => {
+test('Badge follows the parent control and respects explicit sizes in a compact table', { tag: ['@mobile', '@theme'] }, async ({ page }) => {
   await mountStandalone(page);
   const section = page.locator('#badge-fixture');
-  const scope = section.locator('[data-fixture-scope]');
+  const scope = section.locator('[data-fixture-scope="sm"]');
   const scopedBadges = scope.locator('.idsBadge-root');
   const compactBadges = section.locator('table[data-density="sm"] .idsBadge-root[data-size]');
   await expect(scopedBadges).toHaveCount(3);
@@ -78,10 +78,10 @@ test('Badge inherits size from a parent and uses explicit sizes in a compact tab
     await expectSize(compactBadges.nth(index), size);
   }
   for (const size of sizes) {
-    await scope.evaluate((element, value) => element.setAttribute('data-size', value), size);
-    await expectSize(scopedBadges.first(), size);
-    await expectSize(scopedBadges.nth(1), 'md');
-    await expectSize(scopedBadges.nth(2), 'lg');
+    const badges = section.locator(`[data-fixture-scope="${size}"] .idsBadge-root`);
+    await expectSize(badges.first(), size);
+    await expectSize(badges.nth(1), 'md');
+    await expectSize(badges.nth(2), 'lg');
   }
   await section.evaluate(element => element.setAttribute('data-size', 'lg'));
   await expectSize(compactBadges.first(), 'sm');
@@ -95,17 +95,17 @@ test('Badge inherits size from a parent and uses explicit sizes in a compact tab
 function standaloneMarkup() {
   const h = React.createElement;
   const badge = (size, icon = true, variant = 'default') => h(Badge, { size, color: 'success', variant },
-    icon ? h(Icon, { name: 'check-circle' }) : null, h('span', { 'data-badge-label': '' }, '완료'));
+    icon ? h(CheckCircleIcon) : null, h('span', { 'data-badge-label': '' }, '완료'));
   const palette = variant => h('div', { 'data-palette': variant, style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
     ...['neutral', 'info', 'success', 'warning', 'danger'].map((color, index) =>
-      h(Badge, { key: color, color, variant }, h(Icon, { name: 'check-circle' }), ['대기', '진행 중', '완료', '주의', '오류'][index])));
+      h(Badge, { key: color, color, variant }, h(CheckCircleIcon), ['대기', '진행 중', '완료', '주의', '오류'][index])));
   return renderToStaticMarkup(h('main', { id: 'badge-fixture', style: { display: 'grid', gap: 12, padding: 8 } },
     palette('default'), palette('fill'),
     ...sizes.map(size => h('div', { key: size, 'data-fixture-size': size, style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
       badge(size, false), badge(size), badge(size, true, 'fill'))),
     h('div', { 'data-fixture-default': '' }, badge(undefined)),
     h('div', { 'data-fixture-explicit-icon': '' }, h(Badge, { size: 'lg' }, h(CheckCircleIcon, { size: 10 }), '완료')),
-    h('div', { 'data-fixture-scope': '', 'data-size': 'sm' }, badge(undefined), badge('md'), badge('lg')),
+    ...sizes.map(size => h(Button, { key: 'button-' + size, 'data-fixture-scope': size, size }, badge(undefined), badge('md'), badge('lg'))),
     h('div', { 'data-size': 'lg' }, h('div', { 'data-fixture-nested': 'sm', 'data-size': 'sm' }, badge(undefined))),
     h('div', { 'data-size': 'sm' }, h('div', { 'data-fixture-nested': 'lg', 'data-size': 'lg' }, badge(undefined))),
     h(Table, { size: 'sm', style: { minWidth: 0 } }, h('tbody', null,
@@ -131,18 +131,18 @@ test('published text Badge styles expand safely with larger public font settings
   const explicitIcon = page.locator('[data-fixture-explicit-icon] svg');
   await expect(explicitIcon).toHaveCSS('width', '10px');
   await expect(explicitIcon).toHaveCSS('height', '10px');
-  for (const selector of ['[data-fixture-scope] .idsBadge-root', 'table[data-density="sm"] .idsBadge-root']) {
+  for (const selector of ['[data-fixture-scope="sm"] .idsBadge-root', 'table[data-density="sm"] .idsBadge-root']) {
     const badges = page.locator(selector);
     for (let index = 0; index < sizes.length; index++) await expectSize(badges.nth(index), sizes[index]);
   }
-  // The nearest data-size wins, and only badges receive the size values.
-  await expectSize(page.locator('[data-fixture-nested="sm"] .idsBadge-root'), 'sm');
-  await expectSize(page.locator('[data-fixture-nested="lg"] .idsBadge-root'), 'lg');
+  // Arbitrary data-size attributes are not controls, even when nested.
+  await expectSize(page.locator('[data-fixture-nested="sm"] .idsBadge-root'), 'md');
+  await expectSize(page.locator('[data-fixture-nested="lg"] .idsBadge-root'), 'md');
   expect(await page.evaluate(() => ['html', '[data-fixture-scope]', '[data-fixture-nested="lg"]'].map(selector =>
-    getComputedStyle(document.querySelector(selector)).getPropertyValue('--_badge-height')))).toEqual(['', '', '']);
+    getComputedStyle(document.querySelector(selector)).getPropertyValue('--_ids-tag-height')))).toEqual(['', '', '']);
   await page.locator('html').evaluate(element => {
-    element.style.setProperty('--badge-base-font-size', '20px');
-    element.style.setProperty('--badge-base-line-height', '32px');
+    element.style.setProperty('--ids-badge-base-font-size', '20px');
+    element.style.setProperty('--ids-badge-base-line-height', '32px');
   });
   const enlarged = { sm: { height: 30, font: 18, line: 26 }, md: { height: 32, font: 19, line: 28 }, lg: { height: 34, font: 20, line: 30 } };
   for (const size of sizes) {
@@ -184,6 +184,6 @@ test('solid badges stay readable, distinct and unclipped across themes and mobil
     expect(palette.height).toBe((await soft.nth(index).boundingBox()).height);
   }
   for(const badge of await solid.all()){
-    expect(await badge.locator('.idsIcon').evaluate(element=>getComputedStyle(element).color)).toBe(await badge.evaluate(element=>getComputedStyle(element).color));
+    expect(await badge.locator('svg.idsIcon-root').evaluate(element=>getComputedStyle(element).color)).toBe(await badge.evaluate(element=>getComputedStyle(element).color));
   }
 });

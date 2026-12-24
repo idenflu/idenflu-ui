@@ -66,23 +66,30 @@ const fieldEdge = (edge: (style: CSSStyleDeclaration) => Rgba | null) => (input:
   const foreground = edge(getComputedStyle(input));
   const sides = [
     { background: paintedBackground(input), backgroundName: "입력 배경" },
-    { background: paintedBackground(input.closest(".idsField-root")?.parentElement ?? null), backgroundName: "주변 배경" },
+    { background: paintedBackground(input.closest(".site-contrast-field")?.parentElement ?? null), backgroundName: "주변 배경" },
   ];
   if (!foreground || sides.some((side) => !side.background)) return { foreground, background: null };
   const ratio = (side: (typeof sides)[number]) => contrastRatio(composite([foreground, side.background]) ?? foreground, side.background!);
   return { foreground, ...sides.reduce((low, side) => (ratio(side) < ratio(low) ? side : low)) };
 };
 
+// The determinate progress bar paints its fill over the track. Unknown paints stay unmeasured.
+function progressFill(progress: HTMLElement) {
+  const gradient = getComputedStyle(progress).backgroundImage;
+  const stop = /^linear-gradient\((rgba?\([^)]+\)|color\([^)]+\))\s*,/i.exec(gradient);
+  return stop ? parseColor(stop[1]) : null;
+}
+
 const progressTrack = (progress: HTMLElement): Measured => ({
-  foreground: tokenColor(progress, "--progress-fill"),
-  background: tokenColor(progress, "--track-color"),
+  foreground: progressFill(progress),
+  background: paintedBackground(progress),
 });
 const progressCanvas = (progress: HTMLElement): Measured => ({
-  foreground: tokenColor(progress, "--progress-fill"),
+  foreground: progressFill(progress),
   background: paintedBackground(progress.parentElement),
 });
 
-const selectedCell = (grid: HTMLElement) => grid.querySelector<HTMLElement>('tbody tr[data-selected="true"] > td:last-child');
+const selectedCell = (grid: HTMLElement) => grid.querySelector<HTMLElement>('.site-contrast-row[data-selected="true"] .site-contrast-cell:last-child');
 
 const text = (id: string, component: string, state: string, read = label): Sample => ({
   id, component, state, role: "text", foregroundName: "글자", backgroundName: "배경", read,
@@ -120,7 +127,7 @@ const samples: readonly Sample[] = [
   text("grid-selected-hover", "DataGrid", "선택 행 호버", (grid) => {
     const cell = selectedCell(grid);
     if (!cell) return { foreground: null, background: null };
-    const hover = composite([tokenColor(cell, "--surface-selected-hover"), paintedBackground(cell.parentElement)]);
+    const hover = composite([tokenColor(cell, "--ids-surface-selected-hover"), paintedBackground(cell.parentElement)]);
     return { foreground: parseColor(getComputedStyle(cell).color), background: hover, backgroundName: "선택 호버 배경" };
   }),
   { ...text("button-disabled", "Button", "비활성"), exempt: disabledReason },
@@ -136,29 +143,29 @@ function ContrastSamples() {
     <>
       <Button data-contrast="button-primary-hover" className="site-state-preview-hover">저장</Button>
       <Button data-contrast="button-primary-pressed" className="site-state-preview-pressed">저장</Button>
-      <Button data-contrast="button-danger-hover" color="danger" className="site-state-preview-hover">삭제</Button>
-      <Button data-contrast="button-danger-pressed" color="danger" className="site-state-preview-pressed">삭제</Button>
-      <Button data-contrast="button-outline-hover" variant="outline" className="site-state-preview-hover">저장</Button>
-      <Button data-contrast="button-outline-pressed" variant="outline" className="site-state-preview-pressed">저장</Button>
+      <Button data-contrast="button-danger-hover" color="danger" data-preview-color="danger" className="site-state-preview-hover">삭제</Button>
+      <Button data-contrast="button-danger-pressed" color="danger" data-preview-color="danger" className="site-state-preview-pressed">삭제</Button>
+      <Button data-contrast="button-outline-hover" variant="outline" data-preview-variant="outline" className="site-state-preview-hover">저장</Button>
+      <Button data-contrast="button-outline-pressed" variant="outline" data-preview-variant="outline" className="site-state-preview-pressed">저장</Button>
       <Button data-contrast="button-disabled" disabled>저장</Button>
-      <ButtonGroup>
+      <ButtonGroup className="site-preview-group">
         <Button data-contrast="group-primary-hover" className="site-state-preview-hover">복사</Button>
         <Button data-contrast="group-primary-pressed" className="site-state-preview-pressed">복사</Button>
-        <Button data-contrast="group-danger-hover" color="danger" className="site-state-preview-hover">삭제</Button>
-        <Button data-contrast="group-danger-pressed" color="danger" className="site-state-preview-pressed">삭제</Button>
+        <Button data-contrast="group-danger-hover" color="danger" data-preview-color="danger" className="site-state-preview-hover">삭제</Button>
+        <Button data-contrast="group-danger-pressed" color="danger" data-preview-color="danger" className="site-state-preview-pressed">삭제</Button>
       </ButtonGroup>
-      <TextField label="포커스" defaultValue="김민수" data-contrast="field-focus" classNames={{ input: "site-state-preview-focus" }} />
-      <TextField label="오류" defaultValue="minsu@" data-contrast="field-error" error="올바른 이메일 주소를 입력해주세요." />
+      <TextField className="site-contrast-field" label="포커스" defaultValue="김민수" data-contrast="field-focus" classNames={{ input: "site-state-preview-focus" }} />
+      <TextField className="site-contrast-field" label="오류" defaultValue="minsu@" data-contrast="field-error" error="올바른 이메일 주소를 입력해주세요." />
       <Progress value={60} max={100} data-contrast="progress-track" />
       <Progress value={60} max={100} data-contrast="progress-canvas" />
       <Progress value={60} max={100} color="primary" data-contrast="progress-primary-track" />
       <Progress value={60} max={100} color="primary" data-contrast="progress-primary-canvas" />
       <div data-contrast="grid-selected">
-        <DataGrid label="선택 행 표본" rows={gridRows} columns={gridColumns} getRowId={(row) => row.id} selectable
+        <DataGrid classNames={{ row: "site-contrast-row", cell: "site-contrast-cell" }} label="선택 행 표본" rows={gridRows} columns={gridColumns} getRowId={(row) => row.id} selectable
           selectedRowIds={["selected"]} searchable={false} pagination={false} footer={null} />
       </div>
       <div data-contrast="grid-selected-hover">
-        <DataGrid label="선택 행 호버 표본" rows={gridRows} columns={gridColumns} getRowId={(row) => row.id} selectable
+        <DataGrid classNames={{ row: "site-contrast-row", cell: "site-contrast-cell" }} label="선택 행 호버 표본" rows={gridRows} columns={gridColumns} getRowId={(row) => row.id} selectable
           selectedRowIds={["selected"]} searchable={false} pagination={false} footer={null} />
       </div>
     </>

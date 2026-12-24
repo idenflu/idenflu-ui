@@ -1,13 +1,13 @@
 .idsDataState-root {
   display: grid;
-  gap: var(--space-04);
+  gap: var(--ids-space-04);
   min-width: 0;
 }
 .idsDataState-status {
   margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
 }
 .idsDataState-action {
   justify-self: start;

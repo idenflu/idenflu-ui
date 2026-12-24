@@ -40,7 +40,7 @@ async function mount(page, testInfo) {
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>선택 묶음</title><style>
     *, *::before, *::after { transition:none !important; }
-    body { margin:0; padding:16px; background:var(--canvas); color:var(--text); }
+    body { margin:0; padding:16px; background:var(--ids-canvas); color:var(--ids-text); }
     form { display:grid; gap:24px; max-width:640px; }
     form > button { justify-self:start; }
   </style></head><body><div id="root"></div></body></html>`);
@@ -76,13 +76,13 @@ const outline = input => input.evaluate(element => {
     return layers.reduce((base, [r, g, b, a]) => [r, g, b].map((channel, index) => channel * a + base[index] * (1 - a)), [255, 255, 255]);
   };
   const probe = document.createElement('span');
-  probe.style.borderColor = 'var(--border-danger)';
+  probe.style.borderColor = 'var(--ids-border-danger)';
   element.closest('fieldset').append(probe);
   const danger = getComputedStyle(probe).borderTopColor;
   probe.remove();
   const indicator = element.nextElementSibling;
   const raw = getComputedStyle(indicator).borderTopColor;
-  return { raw, danger, border: parse(raw).slice(0, 3), face: paint(indicator), around: paint(element.closest('.idsSelection')) };
+  return { raw, danger, border: parse(raw).slice(0, 3), face: paint(indicator), around: paint(element.closest('.idsSelection-root')) };
 });
 
 test('groups take their legend as the name and describe required, help and error with no axe violations', {tag:['@theme', '@mobile']}, async ({ page }, testInfo) => {
@@ -159,7 +159,7 @@ test('an invalid group outlines unchecked items with the danger border at 3:1, a
   for (const [input, label] of items) {
     await page.mouse.move(0, 0);
     const rest = await outline(input);
-    expect(rest.raw, `${label}: the invalid outline uses --border-danger`).toBe(rest.danger);
+    expect(rest.raw, `${label}: the invalid outline uses --ids-border-danger`).toBe(rest.danger);
     expect(contrast(rest.border, rest.face), `${label}: outline on its face`).toBeGreaterThanOrEqual(3);
     expect(contrast(rest.border, rest.around), `${label}: outline on the surface around it`).toBeGreaterThanOrEqual(3);
     await input.locator('xpath=ancestor::label[1]').hover();
@@ -182,7 +182,7 @@ test('an invalid group outlines unchecked items with the danger border at 3:1, a
 
 test('horizontal items share a row and wrap on a narrow screen without overflow', {tag:'@mobile'}, async ({ page }, testInfo) => {
   const { channels, cycle } = await mount(page, testInfo);
-  const boxes = await channels.locator('.idsSelection').evaluateAll(items => items.map(item => {
+  const boxes = await channels.locator('.idsSelection-root').evaluateAll(items => items.map(item => {
     const { top, left, right } = item.getBoundingClientRect();
     return { top, left, right };
   }));
@@ -193,7 +193,7 @@ test('horizontal items share a row and wrap on a narrow screen without overflow'
   if (testInfo.project.use.isMobile) expect(rows.size, 'items wrap onto more lines at 320px').toBeGreaterThan(1);
   else expect(rows.size, 'items share one line on a wide screen').toBe(1);
   // Vertical groups stack their items.
-  const radios = await cycle.locator('.idsSelection').evaluateAll(items => items.map(item => Math.round(item.getBoundingClientRect().left)));
+  const radios = await cycle.locator('.idsSelection-root').evaluateAll(items => items.map(item => Math.round(item.getBoundingClientRect().left)));
   expect(new Set(radios).size).toBe(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
     await page.evaluate(() => document.documentElement.clientWidth),

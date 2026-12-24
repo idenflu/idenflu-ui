@@ -3,6 +3,7 @@ const { mountPackage } = require('./fixtures/mount-package.cjs');
 
 // #215: normalize.css is optional, so no component may rely on its box model or margins.
 const source = `
+  import { PlusIcon } from './dist/icons/index.js';
   const options = [{value: 'design', label: '디자인'}, {value: 'develop', label: '개발'}, {value: 'plan', label: '기획'}];
   const tree = [{value: 'root', label: '프로젝트', children: options}];
   const items = [{value: 'one', label: '기본', content: '기본 정보'}, {value: 'two', label: '기록', content: '변경 기록'}];
@@ -31,7 +32,7 @@ const source = `
     slider: <ui.Slider label="비율" defaultValue={50} />,
   };
   const others = {
-    button: <div className="row"><ui.Button>저장</ui.Button><ui.Button variant="outline" loading>저장</ui.Button><ui.IconButton label="추가"><ui.Icon name="plus" /></ui.IconButton></div>,
+    button: <div className="row"><ui.Button>저장</ui.Button><ui.Button variant="outline" loading>저장</ui.Button><ui.IconButton label="추가"><PlusIcon /></ui.IconButton></div>,
     buttonGroup: <ui.ButtonGroup aria-label="동작"><ui.Button variant="outline">이전</ui.Button><ui.Button variant="outline">다음</ui.Button></ui.ButtonGroup>,
     selection: <><ui.Checkbox label="동의" defaultChecked description="설명" /><ui.Radio label="선택" /><ui.Switch label="알림" defaultChecked /></>,
     group: <ui.CheckboxGroup label="팀" helperText="도움말" defaultValue={['design']}><ui.Checkbox label="디자인" value="design" /><ui.Checkbox label="개발" value="develop" /></ui.CheckboxGroup>,

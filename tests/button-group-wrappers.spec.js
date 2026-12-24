@@ -4,27 +4,27 @@ const { mountPackage } = require('./fixtures/mount-package.cjs');
 // #175: Tooltip, DropdownMenu and Popover wrap their trigger, so a button group must draw its
 // dividers, height and states around the wrapper and keep the open popup out of the group style.
 const source = `
+  import { CopyIcon, DownloadIcon, MenuIcon, SettingsIcon, TrashIcon } from './dist/icons/index.js';
   const Menu = ({ trigger, size }) => <ui.DropdownMenu trigger={trigger} label="작업 메뉴" size={size} onSelect={() => {}}>
-    <ui.DropdownMenuItem value="edit" icon={<ui.Icon name="settings" />}>수정</ui.DropdownMenuItem>
+    <ui.DropdownMenuItem value="edit" icon={<SettingsIcon />}>수정</ui.DropdownMenuItem>
     <ui.DropdownMenuItem value="delete" color="danger">삭제</ui.DropdownMenuItem>
   </ui.DropdownMenu>;
   const Filter = ({ trigger }) => <ui.Popover trigger={trigger} label="필터">
     <ui.Button variant="outline">적용</ui.Button>
     <ui.ButtonGroup aria-label="안쪽 묶음"><ui.Button>이전</ui.Button><ui.Button>다음</ui.Button></ui.ButtonGroup>
   </ui.Popover>;
-  const icon = name => <ui.Icon name={name} />;
   const Mixed = ({ label, size }) => <ui.ButtonGroup aria-label={label} size={size}>
-    <ui.IconButton label="복사" tooltip="복사">{icon('copy')}</ui.IconButton>
+    <ui.IconButton label="복사" tooltip="복사"><CopyIcon /></ui.IconButton>
     <ui.Button>내보내기</ui.Button>
     <Menu trigger={<ui.Button color="danger">삭제</ui.Button>} />
-    <Menu trigger={<ui.IconButton label="더보기" tooltip="더보기" color="primary">{icon('menu')}</ui.IconButton>} />
+    <Menu trigger={<ui.IconButton label="더보기" tooltip="더보기" color="primary"><MenuIcon /></ui.IconButton>} />
     <ui.Tooltip content="기록"><ui.Button color="danger">기록</ui.Button></ui.Tooltip>
     <Filter trigger={<ui.Button color="secondary">필터</ui.Button>} />
   </ui.ButtonGroup>;
   export default function () {
     return <div style={{display: 'grid', gap: 16, paddingBottom: 200}}>
-      <ui.ButtonGroup aria-label="기준"><ui.IconButton label="복사">{icon('copy')}</ui.IconButton><ui.Button>내보내기</ui.Button><ui.Button color="danger">삭제</ui.Button></ui.ButtonGroup>
-      <ui.ButtonGroup aria-label="툴팁">{['copy', 'download', 'trash'].map(name => <ui.IconButton key={name} label={name} tooltip={name}>{icon(name)}</ui.IconButton>)}</ui.ButtonGroup>
+      <ui.ButtonGroup aria-label="기준"><ui.IconButton label="복사"><CopyIcon /></ui.IconButton><ui.Button>내보내기</ui.Button><ui.Button color="danger">삭제</ui.Button></ui.ButtonGroup>
+      <ui.ButtonGroup aria-label="툴팁">{[['copy', CopyIcon], ['download', DownloadIcon], ['trash', TrashIcon]].map(([name, Glyph]) => <ui.IconButton key={name} label={name} tooltip={name}><Glyph /></ui.IconButton>)}</ui.ButtonGroup>
       <Mixed label="섞은 작업" />
       <Mixed label="sm" size="sm" />
       <Mixed label="md" size="md" />
@@ -38,7 +38,7 @@ const mount = async (page, testInfo) => {
   expect(await mountPackage(page, source, { width: '800px' })).toEqual([]);
   await page.evaluate(theme => {
     document.documentElement.dataset.theme = theme;
-    document.body.style.background = 'var(--canvas)';
+    document.body.style.background = 'var(--ids-canvas)';
   }, testInfo.project.use.colorScheme ?? 'light');
 };
 const token = (page, name) => page.evaluate(name => {
@@ -57,7 +57,7 @@ const cells = group => group.evaluate(element => {
     const inner = button.getBoundingClientRect();
     const style = getComputedStyle(child);
     const shape = getComputedStyle(button);
-    const icon = button.querySelector('.idsIcon-root')?.getBoundingClientRect().width;
+    const icon = button.querySelector('svg.idsIcon-root')?.getBoundingClientRect().width;
     return {
       divider: [style.borderInlineStartWidth, style.borderInlineStartColor, style.borderInlineEndWidth],
       // The fill reaches the group border on every side.
@@ -79,13 +79,14 @@ const look = locator => locator.evaluate(async element => {
 
 test('wrapped triggers share the dividers, height and corners of a button group', { tag: ['@theme'] }, async ({ page }, testInfo) => {
   await mount(page, testInfo);
-  const border = await token(page, '--border');
+  const border = await token(page, '--ids-border');
   const radius = (await cells(page.getByRole('group', { name: '기준', exact: true })))[0].corners[0];
   for (const [name, height, icon] of [['기준', 36, 16], ['툴팁', 36, 16], ['섞은 작업', 36, 16], ['sm', 32, 14], ['md', 36, 16], ['lg', 40, 18]]) {
     const group = page.getByRole('group', { name, exact: true });
     expect((await group.boundingBox()).height, name).toBe(height);
     expect(await group.evaluate(element => getComputedStyle(element).borderColor), name).toBe(border);
     const items = await cells(group);
+    expect(items[0].icon, name).toBe(icon);
     for (const [index, item] of items.entries()) {
       expect(item.divider, `${name} ${index}`).toEqual([index ? '1px' : '0px', border, '0px']);
       for (const gap of item.gaps) expect(Math.abs(gap), `${name} ${index}`).toBeLessThan(0.1);
@@ -132,7 +133,7 @@ test('wrapped triggers use the group hover, pressed and focus marks', { tag: ['@
       expect(states[1]).toEqual(states[0]);
     }
   }
-  const focus = await token(page, '--focus');
+  const focus = await token(page, '--ids-focus');
   await direct.getByRole('button', { name: '복사' }).focus();
   for (let i = 0; i < 3 + 3; i++) await page.keyboard.press('Tab');
   await expect(mixed.getByRole('button', { name: '복사' })).toBeFocused();

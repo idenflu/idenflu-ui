@@ -39,7 +39,7 @@ const statusColor = (status: string): ChipColor =>
 
 const numberStyle: React.CSSProperties = { textAlign: "end", whiteSpace: "nowrap" };
 const orderButtonStyle: React.CSSProperties = {
-  padding: 0, border: 0, background: "transparent", color: "var(--text-accent)", font: "inherit",
+  padding: 0, border: 0, background: "transparent", color: "var(--ids-text-accent)", font: "inherit",
   whiteSpace: "nowrap", textDecoration: "underline", textUnderlineOffset: 2, cursor: "pointer",
 };
 
@@ -51,9 +51,9 @@ export function OrderItemsDemo() {
   const selected = orders.find((order) => order.id === selectedId) ?? orders[0];
 
   return (
-    <Box display="grid" gap="var(--space-06)" minWidth={0} color="var(--text)">
-      <Box as="section" aria-labelledby={listTitle} display="grid" gap="var(--space-03)" minWidth={0}>
-        <Box display="flex" flexWrap="wrap" alignItems="baseline" justifyContent="space-between" gap="var(--space-01) var(--space-04)">
+    <Box display="grid" gap="var(--ids-space-06)" minWidth={0} color="var(--ids-text)">
+      <Box as="section" aria-labelledby={listTitle} display="grid" gap="var(--ids-space-03)" minWidth={0}>
+        <Box display="flex" flexWrap="wrap" alignItems="baseline" justifyContent="space-between" gap="var(--ids-space-01) var(--ids-space-04)">
           <Heading as="h3" size="sm" id={listTitle} style={{ margin: 0 }}>주문 목록</Heading>
           <Caption>주문 번호를 누르면 아래에 품목이 표시됩니다.</Caption>
         </Box>
@@ -86,8 +86,8 @@ export function OrderItemsDemo() {
         </Table>
       </Box>
 
-      <Box as="section" aria-labelledby={itemsTitle} display="grid" gap="var(--space-03)" minWidth={0}>
-        <Box display="flex" flexWrap="wrap" alignItems="baseline" justifyContent="space-between" gap="var(--space-01) var(--space-04)">
+      <Box as="section" aria-labelledby={itemsTitle} display="grid" gap="var(--ids-space-03)" minWidth={0}>
+        <Box display="flex" flexWrap="wrap" alignItems="baseline" justifyContent="space-between" gap="var(--ids-space-01) var(--ids-space-04)">
           <Heading as="h3" size="sm" id={itemsTitle} style={{ margin: 0 }}>주문 품목</Heading>
           <Caption role="status">{selected.id} · {selected.partner} · 품목 {selected.items.length}종</Caption>
         </Box>

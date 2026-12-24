@@ -1,6 +1,8 @@
 import * as React from "react";
 import * as JsxRuntime from "react/jsx-runtime";
 import * as Library from "@idenflu/idf-ui-react";
+import * as DynamicIcons from "@idenflu/idf-ui-react/icons/dynamic";
+import * as IconNames from "@idenflu/idf-ui-react/icons/names";
 import * as Icons from "@idenflu/idf-ui-react/icons";
 import { transform } from "sucrase";
 import { EditorState } from "@codemirror/state";
@@ -34,6 +36,8 @@ const importable = new Map<string, object>([
   ["react", React],
   ["@idenflu/idf-ui-react", Library],
   ["@idenflu/idf-ui-react/icons", Icons],
+  ["@idenflu/idf-ui-react/icons/dynamic", DynamicIcons],
+  ["@idenflu/idf-ui-react/icons/names", IconNames],
 ]);
 // The page already has these styles.
 const styleSheets = new Set(["@idenflu/idf-ui-react/styles.css", "@idenflu/idf-ui-react/normalize.css"]);
@@ -206,27 +210,27 @@ export function PlaygroundCodePreview({ code, onProblem }: { code: string; onPro
 
 // Same colors as CodeBlock, which defines them on the frame around the editor.
 const colors = HighlightStyle.define([
-  { tag: [tags.keyword, tags.modifier, tags.operatorKeyword], color: "var(--code-keyword)" },
-  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName), tags.typeName, tags.className, tags.tagName], color: "var(--code-function)" },
-  { tag: [tags.propertyName, tags.attributeName], color: "var(--code-property)" },
-  { tag: [tags.string, tags.special(tags.string), tags.regexp], color: "var(--code-string)" },
-  { tag: [tags.number, tags.bool, tags.null, tags.atom], color: "var(--code-number)" },
-  { tag: tags.comment, color: "var(--code-comment)" },
-  { tag: [tags.punctuation, tags.bracket, tags.angleBracket, tags.operator], color: "var(--code-punctuation)" },
+  { tag: [tags.keyword, tags.modifier, tags.operatorKeyword], color: "var(--site-code-keyword)" },
+  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName), tags.typeName, tags.className, tags.tagName], color: "var(--site-code-function)" },
+  { tag: [tags.propertyName, tags.attributeName], color: "var(--site-code-property)" },
+  { tag: [tags.string, tags.special(tags.string), tags.regexp], color: "var(--site-code-string)" },
+  { tag: [tags.number, tags.bool, tags.null, tags.atom], color: "var(--site-code-number)" },
+  { tag: tags.comment, color: "var(--site-code-comment)" },
+  { tag: [tags.punctuation, tags.bracket, tags.angleBracket, tags.operator], color: "var(--site-code-punctuation)" },
 ]);
 
 const theme = EditorView.theme({
-  "&": { maxHeight: "480px", backgroundColor: "transparent", color: "var(--text)" },
+  "&": { maxHeight: "480px", backgroundColor: "transparent", color: "var(--ids-text)" },
   // Drawn above the line numbers, which would cover one side of an outline.
   "&.cm-focused": { outline: "none" },
   "&.cm-focused::after": {
-    content: "''", position: "absolute", inset: "0", zIndex: "300", border: "2px solid var(--focus)", pointerEvents: "none",
+    content: "''", position: "absolute", inset: "0", zIndex: "300", border: "2px solid var(--ids-focus)", pointerEvents: "none",
   },
   ".cm-scroller": { fontFamily: "inherit", lineHeight: "inherit" },
-  ".cm-content": { padding: "var(--space-03) 0", caretColor: "var(--text)" },
-  ".cm-line": { padding: "0 var(--space-03)" },
-  ".cm-gutters": { backgroundColor: "var(--surface)", color: "var(--text-secondary)", borderRight: "1px solid var(--border-subtle)" },
-  "&.cm-focused .cm-matchingBracket": { backgroundColor: "var(--surface-selected)", color: "inherit" },
+  ".cm-content": { padding: "var(--ids-space-03) 0", caretColor: "var(--ids-text)" },
+  ".cm-line": { padding: "0 var(--ids-space-03)" },
+  ".cm-gutters": { backgroundColor: "var(--ids-surface)", color: "var(--ids-text-secondary)", borderRight: "1px solid var(--ids-border-subtle)" },
+  "&.cm-focused .cm-matchingBracket": { backgroundColor: "var(--ids-surface-selected)", color: "inherit" },
 });
 
 /**

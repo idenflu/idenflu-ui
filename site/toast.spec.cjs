@@ -1,4 +1,5 @@
 const {test,expect} = require('@playwright/test');
+const { expectIcon } = require('./tests/icon-shapes.cjs');
 
 function contrast(first,second) {
   const luminance = color => color.match(/[\d.]+/g).slice(0,3).map(value => {
@@ -27,7 +28,7 @@ test('fill toasts color the whole background and provide matching status icons',
     await expect(toast).toHaveClass(new RegExp(`idsToast-${severity}`));
     await expect(toast).toHaveClass(/idsToast-fill/);
     await expect(toast).toHaveAttribute('role',severity==='danger'?'alert':'status');
-    await expect(toast.locator(`.idsToast-icon .icon-${icon}`)).toBeVisible();
+    await expectIcon(toast.locator('.idsToast-icon'), icon);
     await expect(toast.locator('.idsToast-icon')).toHaveAttribute('aria-hidden','true');
     const palette=await colors(toast);
     backgrounds.add(palette.background);
@@ -65,7 +66,7 @@ test('retry retains the fill variant and undo restores the archived example', {t
   await retry.press('Enter');
   await expect(toast).toHaveClass(/idsToast-fill/);
   await expect(toast).toHaveClass(/idsToast-success/);
-  await expect(toast.locator('.icon-check-circle')).toBeVisible();
+  await expectIcon(toast.locator('.idsToast-icon'), 'check-circle');
   await expect(toast).toHaveAttribute('role','status');
   await expect(error).toBeFocused();
   expect((await colors(toast)).background).not.toBe(background);
@@ -82,7 +83,7 @@ test('fill toast text and controls remain readable with custom status colors and
   await page.goto('/index.html#/components/toast');
   await page.evaluate(()=>{
     const theme=document.documentElement.dataset.theme;
-    window.IdenfluPreferences.set({colors:{[theme]:{'--success':'#000000','--info':'#ffffff','--warning':'#777777','--danger':'#ffeb3b'}}});
+    window.IdenfluPreferences.set({colors:{[theme]:{'--ids-success':'#000000','--ids-info':'#ffffff','--ids-warning':'#777777','--ids-danger':'#ffeb3b'}}});
   });
   for(const name of ['성공','안내','주의','오류']) {
     await page.getByRole('button',{name:`${name} 배경 토스트`,exact:true}).click();

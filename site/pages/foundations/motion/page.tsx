@@ -23,14 +23,14 @@ import {
   useRootSnapshot,
 } from "../foundation-parts";
 
-const motionTokens = tokenNames(/^--motion-/);
+const motionTokens = tokenNames(/^--ids-motion-/);
 
 // The same move with no transition first, then each duration with its documented curve.
 const tracks = [
   { key: "none", label: "전환 없음", duration: undefined, easing: undefined },
-  { key: "fast", label: "--motion-fast · --motion-easing", duration: "--motion-fast", easing: "--motion-easing" },
-  { key: "normal", label: "--motion-normal · --motion-easing-out", duration: "--motion-normal", easing: "--motion-easing-out" },
-  { key: "slow", label: "--motion-slow · --motion-easing", duration: "--motion-slow", easing: "--motion-easing" },
+  { key: "fast", label: "--ids-motion-fast · --ids-motion-easing", duration: "--ids-motion-fast", easing: "--ids-motion-easing" },
+  { key: "normal", label: "--ids-motion-normal · --ids-motion-easing-out", duration: "--ids-motion-normal", easing: "--ids-motion-easing-out" },
+  { key: "slow", label: "--ids-motion-slow · --ids-motion-easing", duration: "--ids-motion-slow", easing: "--ids-motion-easing" },
 ] as const;
 
 const reducedQuery = "(prefers-reduced-motion: reduce)";
@@ -52,8 +52,8 @@ const motionCss = `/* app.css: styles.css 다음에 불러옵니다. */
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity var(--motion-normal) var(--motion-easing-out),
-    visibility var(--motion-normal);
+    opacity var(--ids-motion-normal) var(--ids-motion-easing-out),
+    visibility var(--ids-motion-normal);
 }
 
 .detailPanel[data-open] {
@@ -95,7 +95,7 @@ const related = [
   { href: "#/foundations/states", title: "Interaction states", text: "호버·포커스·선택 상태 전환" },
   { href: "#/components/dialog?section=dialog-api-title", title: "Dialog API", text: "등장 애니메이션이 있는 모달" },
   { href: "#/components/progress", title: "Progress", text: "값 변화 애니메이션" },
-  { href: "#/foundations/tokens?section=token-web-react-motion-fast", title: "Design Tokens", text: "--motion-fast의 토큰 상세" },
+  { href: "#/foundations/tokens?section=token-web-react-motion-fast", title: "Design Tokens", text: "--ids-motion-fast의 토큰 상세" },
 ] as const;
 
 export function MotionDemos() {
@@ -110,10 +110,10 @@ export function MotionDemos() {
         description="움직임은 상태가 바뀌었거나 표면이 나타났다는 사실을 짧게 알려줄 때만 사용합니다. 꾸밈을 위한 움직임은 두지 않습니다."
       >
         <ul className="site-install-notes">
-          <li>호버·포커스·선택처럼 바로 반응해야 하는 상태 전환은 <code>--motion-fast</code>와 <code>--motion-easing</code>을 사용합니다.</li>
-          <li>Dialog·Drawer를 열거나 진행률이 바뀔 때처럼 나타나거나 값이 자리 잡는 움직임은 <code>--motion-normal</code>과 <code>--motion-easing-out</code>을 사용합니다.</li>
-          <li>Dialog·Drawer를 닫을 때는 다음 작업을 막지 않도록 <code>--motion-fast</code>로 짧게 사라지게 합니다. 창마다 모션을 끄려면 <code>motion={"{false}"}</code>를 지정합니다.</li>
-          <li>넓은 영역이 이동할 때만 <code>--motion-slow</code>를 사용합니다.</li>
+          <li>호버·포커스·선택처럼 바로 반응해야 하는 상태 전환은 <code>--ids-motion-fast</code>와 <code>--ids-motion-easing</code>을 사용합니다.</li>
+          <li>Dialog·Drawer를 열거나 진행률이 바뀔 때처럼 나타나거나 값이 자리 잡는 움직임은 <code>--ids-motion-normal</code>과 <code>--ids-motion-easing-out</code>을 사용합니다.</li>
+          <li>Dialog·Drawer를 닫을 때는 다음 작업을 막지 않도록 <code>--ids-motion-fast</code>로 짧게 사라지게 합니다. 창마다 모션을 끄려면 <code>motion={"{false}"}</code>를 지정합니다.</li>
+          <li>넓은 영역이 이동할 때만 <code>--ids-motion-slow</code>를 사용합니다.</li>
           <li>운영체제에서 움직임 줄이기를 켠 사용자에게는 전환 없이 결과만 보여줍니다.</li>
         </ul>
       </Section>
@@ -168,7 +168,7 @@ export function MotionDemos() {
       <Section
         id="motion-web"
         title="Web에서 어떻게 표현하는가"
-        description="전환 시간은 --motion-fast·--motion-normal·--motion-slow, 곡선은 --motion-easing·--motion-easing-out CSS 변수입니다."
+        description="전환 시간은 --ids-motion-fast·--ids-motion-normal·--ids-motion-slow, 곡선은 --ids-motion-easing·--ids-motion-easing-out CSS 변수입니다."
       >
         <PlatformNote platform="Web" />
         <TableContainer label="모션 토큰">

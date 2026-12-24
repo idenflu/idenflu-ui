@@ -28,7 +28,7 @@ function element(name, props) {
   template.innerHTML = renderToStaticMarkup(h(UI[name], props));
   return template.content.firstElementChild;
 }
-const value = (root, name) => root.style.getPropertyValue(`--_spinner-${name}`);
+const value = (root, name) => root.style.getPropertyValue(`--_ids-spinner-${name}`);
 const marks = root => root.querySelectorAll('.idsSpinner-mark').length;
 
 test('each shape renders the same markup as Spinner with that variant', () => {
@@ -67,7 +67,7 @@ test('shared behavior: status role, localized label, delay and no option attribu
     assert.equal(root.getAttribute('data-part'), 'x');
     assert.equal(root.dataset.delayed, 'true');
     assert.equal(root.style.animationDelay, '300ms');
-    assert.equal(root.style.getPropertyValue('--spinner-duration'), '900ms');
+    assert.equal(root.style.getPropertyValue('--ids-spinner-duration'), '900ms');
     for (const option of options) assert.equal(root.hasAttribute(option), false, `${name} ${option}`);
     assert.ok([...root.children].every(child => child.getAttribute('aria-hidden') === 'true'), `${name} announces only its label`);
     const english = renderToStaticMarkup(h(UI.LocaleProvider, { locale: 'en-US' }, h(UI[name])));
@@ -122,7 +122,7 @@ test('dots and bars limit count and sizes to the documented ranges', () => {
   }
   assert.equal(value(element('BarsSpinner', { radius: 0 }), 'radius'), '0px');
   assert.equal(value(element('BarsSpinner', {}), 'radius'), '');
-  assert.equal(element('DotsSpinner', { animation: 'bounce', className: 'app' }).className, 'idsSpinner-root idsSpinner-md idsSpinner-primary idsSpinner-dots idsSpinner-bounce app');
+  assert.equal(element('DotsSpinner', { animation: 'bounce', className: 'app' }).className, 'idsSpinner-root idsSpinner-md idsSpinner-primary idsSpinner-dots idsSpinner-motion-bounce app');
   assert.equal(element('DotsSpinner', { animation: 'pulse' }).className, element('DotsSpinner', {}).className);
 });
 
@@ -158,7 +158,7 @@ test('spinner.css staggers every mark count allows', async () => {
   const css = await readFile(new URL('../dist/styles.css', import.meta.url), 'utf8');
   const start = css.indexOf('.idsSpinner-mark {');
   const rule = css.slice(start, css.indexOf('\n}', start));
-  const offsets = [...rule.matchAll(/animation-delay: calc\(var\(--_spinner-duration\) \* (-[\d.]+)\)/g)].map(match => Number(match[1]));
+  const offsets = [...rule.matchAll(/animation-delay: calc\(var\(--_ids-spinner-duration\) \* (-[\d.]+)\)/g)].map(match => Number(match[1]));
   assert.equal(offsets.length, 8);
   // One step of 0.15 cycles per mark; a negative offset never delays the first frame.
   offsets.forEach((offset, index) => {
@@ -188,17 +188,17 @@ test('an app that imports one shape leaves the other shapes out of its bundle', 
       bundle: true, write: false, minify: true, treeShaking: true, format: 'esm', target: 'es2022', platform: 'browser', external: ['react', 'react-dom'], logLevel: 'silent',
     });
     const code = result.outputFiles[0].text;
-    return { gzip: gzipSync(code).length, components: new Set(code.match(/\bids[A-Z][A-Za-z]*/g)), parts: new Set(code.match(/(?<=\bidsSpinner-)(?:ring|dual|dots|bars|bounce|arc|wheel|track|mark)\b/g)) };
+    return { gzip: gzipSync(code).length, components: new Set(code.match(/\bids[A-Z][A-Za-z]*/g)), parts: new Set(code.match(/(?<=\bidsSpinner-)(?:ring|dual|dots|bars|motion-bounce|arc|wheel|track|mark)\b/g)) };
   };
   const expected = {
     RingSpinner: ['arc', 'ring', 'track', 'wheel'],
     DualRingSpinner: ['arc', 'dual', 'track', 'wheel'],
-    DotsSpinner: ['bounce', 'dots', 'mark'],
+    DotsSpinner: ['dots', 'mark', 'motion-bounce'],
     BarsSpinner: ['bars', 'mark'],
     Button: ['arc', 'ring', 'track', 'wheel'],
   };
   const all = await bundle('Spinner');
-  assert.deepEqual([...all.parts].sort(), ['arc', 'bars', 'bounce', 'dots', 'dual', 'mark', 'ring', 'track', 'wheel']);
+  assert.deepEqual([...all.parts].sort(), ['arc', 'bars', 'dots', 'dual', 'mark', 'motion-bounce', 'ring', 'track', 'wheel']);
   const sizes = [`Spinner ${all.gzip} B`];
   for (const [name, parts] of Object.entries(expected)) {
     const result = await bundle(name);

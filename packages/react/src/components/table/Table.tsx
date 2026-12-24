@@ -7,8 +7,7 @@ import { useLocale } from "../locale/LocaleProvider";
 
 const tableClasses = cva("idsTable-root", {
   variants: {
-    size: { sm: "idsTable-sm", md: "idsTable-md", lg: "idsTable-lg" },
-    interactive: { true: "idsTable-interactive" },
+    size: { sm: "idsTable-sm", md: null, lg: "idsTable-lg" },
     showColumnDividers: { true: "idsTable-columnDividers" },
     showSideBorders: { true: "idsTable-sideBorders" },
   },
@@ -93,7 +92,6 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(
         data-interactive={interactive || undefined}
         className={tableClasses({
           size,
-          interactive,
           showColumnDividers,
           showSideBorders,
           className,

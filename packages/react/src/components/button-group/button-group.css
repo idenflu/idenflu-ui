@@ -1,0 +1,50 @@
+/*
+ * Buttons that do not fit continue on the next row. Each child draws its start and top
+ * edge one pixel outside its box, on the gap between buttons or on the group border at
+ * the start of a row, so every row is divided without knowing where it breaks.
+ */
+.idsButtonGroup-root {
+  border: 1px solid var(--ids-border);
+  border-radius: var(--ids-control-radius);
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  justify-self: start;
+
+  /* Rounded corners also cut the first and last buttons of the rows between them. */
+  @supports selector(:popover-open) {
+    overflow: clip;
+  }
+
+  /* Takes the free space of the last row, so one row keeps its button widths. */
+  &::after {
+    content: "";
+    flex: 1000000 0 0;
+    background: var(--ids-surface-raised);
+    border-block-start: 1px solid var(--ids-border);
+    margin-block-start: -1px;
+    margin-inline-start: -1px;
+  }
+
+  & > * {
+    flex: var(--_ids-group-cell-flex, 1 1 auto);
+    border: 0 solid var(--ids-border);
+    border-block-start-width: 1px;
+    border-inline-start-width: 1px;
+    border-radius: 0;
+    margin-block-start: -1px;
+    margin-inline-start: -1px;
+
+    &:where(:first-child) {
+      border-inline-start-width: 0;
+      border-start-start-radius: max(0px, var(--ids-control-radius) - 1px);
+      border-end-start-radius: max(0px, var(--ids-control-radius) - 1px);
+      margin-inline-start: 0;
+    }
+
+    &:where(:last-child) {
+      border-start-end-radius: max(0px, var(--ids-control-radius) - 1px);
+      border-end-end-radius: max(0px, var(--ids-control-radius) - 1px);
+    }
+  }
+}

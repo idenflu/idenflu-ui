@@ -19,7 +19,7 @@ export function SpinnerVariantDemo() {
       description="설정값에 따라 모양이 달라지는 화면에서는 Spinner의 variant를 사용합니다. 모양을 바꿔도 같은 요소를 유지합니다. thickness와 track은 ring과 dual에만 적용됩니다."
     >
       <div className="site-example">
-        <Box display="grid" justifyItems="start" gap="var(--space-04)">
+        <Box display="grid" justifyItems="start" gap="var(--ids-space-04)">
           <Segmented
             label="스피너 모양"
             value={variant}
@@ -48,7 +48,7 @@ const variants = [
 export function SpinnerVariantExample() {
   const [variant, setVariant] = useState<SpinnerProps['variant']>('ring');
   return (
-    <Box display="grid" justifyItems="start" gap="var(--space-04)">
+    <Box display="grid" justifyItems="start" gap="var(--ids-space-04)">
       <Segmented
         label="스피너 모양"
         value={variant}

@@ -3,6 +3,8 @@ import {
   Alert, AlertDescription, AlertTitle, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle,
   Grid, Segmented, Select, TextArea, TextField,
 } from "@idenflu/idf-ui-react";
+import { ErrorSummary } from "../form/error-summary";
+import { projectFieldIssues } from "../form/project-fields";
 
 type ProjectDraft = { name: string; slug: string; team: string; description: string };
 type DraftKey = keyof ProjectDraft;
@@ -23,15 +25,6 @@ const saveOutcomes = [
   { value: "success", label: "저장 성공" },
   { value: "failure", label: "저장 실패" },
 ];
-
-function validateDraft(draft: ProjectDraft): DraftErrors {
-  const errors: DraftErrors = {};
-  if (!draft.name.trim()) errors.name = "프로젝트 이름을 입력해주세요.";
-  const slug = draft.slug.trim();
-  if (!slug) errors.slug = "프로젝트 주소를 입력해주세요.";
-  else if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) errors.slug = "영문 소문자, 숫자와 하이픈으로 입력해주세요.";
-  return errors;
-}
 
 // Compare every field with the saved values; restoring a value by hand clears the change.
 const changedKeys = (draft: ProjectDraft, saved: ProjectDraft) =>
@@ -69,13 +62,15 @@ export function SaveFormDemo() {
   const fieldRefs = { name: React.useRef<HTMLInputElement>(null), slug: React.useRef<HTMLInputElement>(null) };
   const ids = { name: React.useId(), slug: React.useId() };
   const formTitleId = React.useId();
-  const summaryTitleId = React.useId();
   const dialogTitleId = React.useId();
 
   const changes = changedKeys(draft, saved);
   const dirty = changes.length > 0;
   const saving = status === "saving";
-  const summary = requiredKeys.filter((key) => errors[key]);
+  const summary = requiredKeys.flatMap((key) => {
+    const message = errors[key];
+    return message ? [{ name: key, id: ids[key], label: draftLabels[key], message }] : [];
+  });
 
   // Leaving the example cancels a save that is still waiting for its answer.
   React.useEffect(() => () => pending.current?.abort(), []);
@@ -97,7 +92,7 @@ export function SaveFormDemo() {
     const next = { ...draft, [key]: value };
     setDraft(next);
     if (status === "saved" || status === "failed") setStatus("idle");
-    if (attempted.current) setErrors(validateDraft(next));
+    if (attempted.current) setErrors(projectFieldIssues(next.name, next.slug));
   };
   const focusField = (key: RequiredKey) => fieldRefs[key].current?.focus();
   const goTo = (next: "form" | "list") => {
@@ -110,7 +105,7 @@ export function SaveFormDemo() {
     // A second click or Enter can arrive before the loading button renders. The ref ignores it.
     if (pending.current) return;
     attempted.current = true;
-    const issues = validateDraft(draft);
+    const issues = projectFieldIssues(draft.name, draft.slug);
     setErrors(issues);
     const first = requiredKeys.find((key) => issues[key]);
     if (first) { setStatus("idle"); focusField(first); return; }
@@ -163,15 +158,15 @@ export function SaveFormDemo() {
   };
 
   return (
-    <Box display="grid" gap="var(--space-05)" minWidth={0}>
-      <Box display="flex" flexWrap="wrap" alignItems="end" gap="var(--space-03) var(--space-06)">
+    <Box display="grid" gap="var(--ids-space-05)" minWidth={0}>
+      <Box display="flex" flexWrap="wrap" alignItems="end" gap="var(--ids-space-03) var(--ids-space-06)">
         <Segmented label="다음 저장 응답" value={outcome} options={saveOutcomes} onValueChange={(value) => setOutcome(value as SaveOutcome)} />
-        <p style={{ margin: 0, color: "var(--text-secondary)" }}>서버가 받은 저장 요청 {requests}건</p>
+        <p style={{ margin: 0, color: "var(--ids-text-secondary)" }}>서버가 받은 저장 요청 {requests}건</p>
       </Box>
 
-      <Box display="grid" gap="var(--space-05)" padding="var(--space-05)"
-        border="1px solid var(--border)" borderRadius="var(--control-radius)" minWidth={0}>
-        <Box as="nav" aria-label="예제 화면" display="flex" flexWrap="wrap" gap="var(--space-02)">
+      <Box display="grid" gap="var(--ids-space-05)" padding="var(--ids-space-05)"
+        border="1px solid var(--ids-border)" borderRadius="var(--ids-control-radius)" minWidth={0}>
+        <Box as="nav" aria-label="예제 화면" display="flex" flexWrap="wrap" gap="var(--ids-space-02)">
           <Button size="sm" disabled={saving} variant={screen === "list" ? "default" : "ghost"} aria-current={screen === "list" ? "page" : undefined}
             onClick={() => (screen === "form" ? leave() : undefined)}>
             프로젝트 목록
@@ -183,7 +178,7 @@ export function SaveFormDemo() {
         </Box>
 
         {screen === "list" ? (
-          <Box display="grid" gap="var(--space-03)">
+          <Box display="grid" gap="var(--ids-space-03)">
             <h3 ref={heading} tabIndex={-1} style={{ margin: 0 }}>프로젝트 목록</h3>
             <p style={{ margin: 0 }}>
               {hasSaved ? `저장된 프로젝트: ${saved.name} (${saved.slug})` : "아직 저장한 프로젝트가 없습니다. 폐기한 초안은 남지 않습니다."}
@@ -192,30 +187,19 @@ export function SaveFormDemo() {
           </Box>
         ) : (
           <form noValidate aria-labelledby={formTitleId} aria-busy={saving || undefined} onSubmit={submit} onFocus={rememberField}
-            style={{ display: "grid", gap: "var(--space-05)", minWidth: 0 }}>
-            <Box display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap="var(--space-03)">
-              <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--space-02)">
+            style={{ display: "grid", gap: "var(--ids-space-05)", minWidth: 0 }}>
+            <Box display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap="var(--ids-space-03)">
+              <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--ids-space-02)">
                 <h3 ref={heading} id={formTitleId} tabIndex={-1} style={{ margin: 0 }}>{hasSaved ? "프로젝트 수정" : "프로젝트 등록"}</h3>
                 {dirty && <Chip color="warning">저장하지 않은 변경</Chip>}
               </Box>
               <Button type="button" variant="outline" size="sm" disabled={saving} onClick={leave}>닫기</Button>
             </Box>
-            <p role="status" style={{ margin: 0, color: "var(--text-secondary)" }}>
+            <p role="status" style={{ margin: 0, color: "var(--ids-text-secondary)" }}>
               {dirty ? `변경한 항목: ${changes.map((key) => draftLabels[key]).join(", ")}` : hasSaved ? "저장한 내용과 같습니다." : "변경한 항목이 없습니다."}
             </p>
 
-            {summary.length > 0 && (
-              <Alert severity="danger" role="region" aria-labelledby={summaryTitleId}>
-                <AlertTitle id={summaryTitleId}>{summary.length}개 항목을 확인해주세요</AlertTitle>
-                <ul style={{ margin: "var(--space-01) 0 0", paddingInlineStart: "var(--space-05)" }}>
-                  {summary.map((key) => (
-                    <li key={key}>
-                      <a href={`#${ids[key]}`} onClick={(event) => { event.preventDefault(); focusField(key); }}>{draftLabels[key]}</a> · {errors[key]}
-                    </li>
-                  ))}
-                </ul>
-              </Alert>
-            )}
+            <ErrorSummary items={summary} onSelect={(name) => focusField(name as RequiredKey)} />
 
             <Grid container columns={{ xs: 1, sm: 2 }} gap="space-05">
               <TextField ref={fieldRefs.name} id={ids.name} label="프로젝트명" required maxLength={60} value={draft.name} readOnly={saving}
@@ -235,9 +219,9 @@ export function SaveFormDemo() {
                 <AlertDescription>입력한 내용은 그대로 두었습니다. 다시 저장하면 같은 내용으로 재시도합니다.</AlertDescription>
               </Alert>
             )}
-            <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--space-03)">
+            <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--ids-space-03)">
               <Button type="submit" loading={saving}>저장</Button>
-              <p role="status" style={{ margin: 0, color: status === "saved" ? "var(--success)" : "var(--text-secondary)" }}>
+              <p role="status" style={{ margin: 0, color: status === "saved" ? "var(--ids-success)" : "var(--ids-text-secondary)" }}>
                 {saving ? "저장하는 중입니다." : status === "saved" ? "저장했습니다. 이후 변경은 저장한 내용과 비교합니다." : ""}
               </p>
             </Box>

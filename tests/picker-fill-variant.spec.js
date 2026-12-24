@@ -7,8 +7,8 @@ const { React, C, h, renderToStaticMarkup } = require('./fixtures/package-style-
 // Only the public styles.css is loaded so the contract does not depend on docs site CSS.
 const variants = [['default', '기본'], ['fill', '채움']];
 const kinds = [
-  {name:'날짜', component:'DatePicker', value:'2026-11-12', popup:'.idsDatePicker-popup'},
-  {name:'기간', component:'DateRangePicker', range:true, value:['2026-11-02', '2026-11-06'], popup:'.idsDatePicker-popup'},
+  {name:'날짜', component:'DatePicker', value:'2026-11-12', popup:'.idsField-pickerPopup'},
+  {name:'기간', component:'DateRangePicker', range:true, value:['2026-11-02', '2026-11-06'], popup:'.idsField-pickerPopup'},
   {name:'시간', component:'TimePicker', value:'10:30', popup:'.idsTimePicker-popup'},
   {name:'일시', component:'DateTimePicker', value:'2026-11-12T14:30', popup:'.idsDateTimePicker-popup'},
   {name:'일시 기간', component:'DateTimeRangePicker', range:true, value:['2026-11-12T09:00', '2026-11-12T17:30'], popup:'.idsDateTimePicker-popup'},
@@ -44,7 +44,7 @@ function staticMarkup() {
 async function mount(page, testInfo, content) {
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head><style>
-    body { margin:0; padding:16px; font:18px/1.6 Georgia,serif; background:var(--canvas); }
+    body { margin:0; padding:16px; font:18px/1.6 Georgia,serif; background:var(--ids-canvas); }
     #cases { display:grid; grid-template-columns:repeat(2, 440px); gap:16px; }
   </style></head><body><main id="cases">${content}</main></body></html>`);
   await page.addStyleTag({url:'/packages/react/dist/styles.css'});
@@ -69,8 +69,8 @@ function tokens(page) {
     const probe = document.createElement('span');
     document.body.append(probe);
     const color = value => { probe.style.color = value; return getComputedStyle(probe).color; };
-    const result = Object.fromEntries(['canvas', 'surface', 'surface-raised', '_field-border', '_field-border-hover', 'focus', 'border-danger', 'text-disabled']
-      .map(name => [name, color(`var(--${name})`)]));
+    const result = Object.fromEntries(['canvas', 'surface', 'surface-raised', '_field-border', '_field-border-hover', 'focus', 'border-danger', 'border-subtle', 'text-disabled']
+      .map(name => [name, color(`var(--${name.startsWith('_') ? '_ids-' + name.slice(1) : 'ids-' + name})`)]));
     probe.remove();
     return result;
   });
@@ -150,8 +150,8 @@ test('picker fill keeps the default geometry and the default variant keeps its b
         expect(await offset(buttons[0]), `${kind.name} ${state} button`).toEqual(await offset(buttons[1]));
       }
       if (kind.range) {
-        expect(await offset(group(fills[0]).locator('.idsDatePicker-rangeSeparator')), `${kind.name} ${state} separator`)
-          .toEqual(await offset(group(defaults[0]).locator('.idsDatePicker-rangeSeparator')));
+        expect(await offset(group(fills[0]).locator('.idsField-pickerRangeSeparator')), `${kind.name} ${state} separator`)
+          .toEqual(await offset(group(defaults[0]).locator('.idsField-pickerRangeSeparator')));
       }
     }
     const base = await paint(group(inputs(page, kind, '기본', 'default')[0]));
@@ -252,18 +252,18 @@ test('disabled and read-only picker fills follow the fill field and ignore hover
       expect(await field.evaluate(node => getComputedStyle(node, '::placeholder').color), `${kind.name} disabled placeholder`).toBe(disabledPlaceholder);
     }
     expect(disabledPlaceholder).toBe(color['text-disabled']);
-    const icons = await disabledBox.locator('.idsIcon').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).color));
+    const icons = await disabledBox.locator('svg.idsIcon-root').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).stroke));
     expect(icons.length).toBeGreaterThan(0);
     for (const icon of icons) expect(icon, `${kind.name} disabled icon`).toBe(color['text-disabled']);
 
     const readOnly = inputs(page, kind, '읽기 전용', 'fill');
     await expect(group(readOnly[0]).locator('.idsField-action')).toBeDisabled();
     const state = await interaction(page, readOnly);
-    expect(surface(state.resting), `${kind.name} read-only resting`).toEqual([color.surface, transparent, '1px', 'none']);
+    expect(surface(state.resting), `${kind.name} read-only is outlined, not filled`).toEqual([transparent, color['border-subtle'], '1px', 'none']);
     expect(surface(state.resting), `${kind.name} read-only matches the fill field`).toEqual(surface(readOnlyState.resting));
-    expect(state.hovered.border, `${kind.name} read-only ignores hover`).toBe(transparent);
+    expect(state.hovered.border, `${kind.name} read-only ignores hover`).toBe(color['border-subtle']);
     for (const [index, focused] of state.focused.entries()) {
-      expect(focused.background, `${kind.name} read-only input ${index + 1} keeps the fill background`).toBe(color.surface);
+      expect(focused.background, `${kind.name} read-only input ${index + 1} stays unfilled`).toBe(transparent);
       expect(focused.afterShadow, `${kind.name} read-only input ${index + 1} focus ring`).not.toBe('none');
       expect(surface(focused), `${kind.name} read-only focus matches the fill field`).toEqual(surface(readOnlyState.focused[0]));
     }

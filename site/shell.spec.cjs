@@ -43,7 +43,7 @@ test('overview explains principles and separates design defaults from live setti
   ]);
   await expect(principles.getByRole('listitem').first()).toContainText('필터 초기화');
   const basics = page.getByRole('region', {name:'기본값을 정한 이유', exact:true});
-  const primary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--primary').trim().toUpperCase());
+  const primary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ids-primary').trim().toUpperCase());
   const values = basics.locator('.overview-value strong');
   await expect(values).toHaveText([primary, '14px / 22px', '36px', '0px']);
   await page.evaluate(() => window.IdenfluPreferences.set({fontSize:18, lineHeight:28, controlHeight:44, radius:8}));
@@ -74,7 +74,7 @@ test('overview lists the framework packages and links React to the installation 
 test('navigation remembers collapsed groups and fills the selected link', { tag: ['@theme', '@mobile'] }, async ({ page, isMobile }) => {
   await page.goto('/index.html#/components/text-fields');
   if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
-  const foundations = page.locator('#site-nav .idsTree-summary').filter({hasText:/^Foundations$/});
+  const foundations = page.locator('#site-nav .docs-tree-summary').filter({hasText:/^Foundations$/});
   await foundations.click();
   await expect(foundations).toHaveAttribute('aria-expanded', 'true');
   const active = page.locator('#site-nav [aria-current="page"]');
@@ -82,7 +82,7 @@ test('navigation remembers collapsed groups and fills the selected link', { tag:
   // #58: the current document uses the Tree selected fill; expanded groups stay unfilled.
   const selected = await active.evaluate(element => {
     const probe = document.createElement('span');
-    probe.style.backgroundColor = 'var(--surface-selected)';
+    probe.style.backgroundColor = 'var(--ids-surface-selected)';
     element.append(probe);
     const value = getComputedStyle(probe).backgroundColor;
     probe.remove();
@@ -167,12 +167,39 @@ test('the menu names its component headings and folds them with the keyboard', {
   expect(scroll).toBeLessThanOrEqual(client);
 });
 
+test('desktop sidebar indents each document level in Components and Patterns', {tag:'@theme'}, async ({page}) => {
+  await page.setViewportSize({width:1024, height:900});
+  const menu = page.getByRole('tree', {name:'문서 목록'});
+  for (const [route, ...labels] of [
+    ['components/avatar', 'Components', '데이터 표시', 'Avatar'],
+    ['patterns/form/project', 'Patterns', '입력·저장', '입력 검증과 오류 처리'],
+  ]) {
+    await page.goto('/index.html#/' + route);
+    await expect(menu.getByRole('treeitem', {name:labels[2], exact:true})).toHaveAttribute('aria-current', 'page');
+    await page.evaluate(() => document.fonts.ready);
+    let previous = 0;
+    for (const [index, name] of labels.entries()) {
+      const item = menu.getByRole('treeitem', {name, exact:true});
+      await expect(item).toHaveAttribute('aria-level', String(index + 1));
+      // The row can span the menu. Measure where its text actually starts.
+      const start = await item.evaluate(row => {
+        const range = document.createRange();
+        range.selectNodeContents(row.firstChild);
+        return range.getBoundingClientRect().left;
+      });
+      expect(start, name).toBeGreaterThan(previous);
+      previous = start;
+    }
+    expect(await menu.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+  }
+});
+
 test('TOC and document pagination move focus and use the visible menu order', { tag: '@mobile' }, async ({ page, isMobile }) => {
   await page.goto('/index.html#/components/text-fields');
-  const components = page.locator('#site-nav .idsTree-summary').filter({hasText:/^Components$/}).locator('..');
+  const components = page.locator('#site-nav .docs-tree-summary').filter({hasText:/^Components$/}).locator('..');
   await expect(components).toHaveCount(1);
   // Opening Components shows every document under six headings that start open.
-  const headings = components.locator('.idsTree-children .idsTree-summary');
+  const headings = components.locator('.docs-tree-children .docs-tree-summary');
   await expect(headings).toHaveText(['입력', '동작', '데이터 표시', '피드백', '팝업', '이동과 배치']);
   const links = await components.locator('a').evaluateAll(items => items.map(item => item.getAttribute('href').slice(2)));
   expect(links).toEqual(componentRoutes);
@@ -199,9 +226,11 @@ test('TOC and document pagination move focus and use the visible menu order', { 
   await expect(page.locator('#next-doc')).toHaveAttribute('href','#/patterns/overview');
   await page.locator('#next-doc').click();
   await expect(page.locator('#next-doc')).toHaveAttribute('href','#/patterns/layout');
+  for (const [route, following] of [['dashboard','project-list'], ['master-detail','form/basic'], ['form/basic','form/project'], ['form/project','save-form'], ['save-form','files'], ['files','permissions']]) {
+    await page.goto('/index.html#/patterns/' + route);
+    await expect(page.locator('#next-doc')).toHaveAttribute('href','#/patterns/' + following);
+  }
   await page.goto('/index.html#/patterns/permissions');
-  await expect(page.locator('#next-doc')).toHaveAttribute('href','#/patterns/project-list');
-  await page.goto('/index.html#/patterns/form/states');
   await expect(page.locator('#next-doc')).toHaveCount(0);
 });
 
@@ -238,7 +267,7 @@ test('legacy route aliases resolve to a canonical document and history remains u
   await page.evaluate(() => { location.hash = '#/patterns'; });
   await expect(page).toHaveURL(/#\/patterns\/overview$/);
   await page.evaluate(() => { location.hash = '#/patterns?section=doc-patterns-form-basic-section-1'; });
-  await expect(page).toHaveURL(/#\/patterns\/form\/basic\?section=doc-patterns-form-basic-section-1$/);
+  await expect(page).toHaveURL(/#\/patterns\/form\/basic\?section=form-basic-title$/);
   await page.goto('/index.html#/patterns/form/basic');
   await expect(page).toHaveURL(/#\/patterns\/form\/basic$/);
 });

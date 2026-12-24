@@ -12,6 +12,21 @@ export interface ChartScale {
 /** Removes floating point noise such as 0.30000000000000004, and turns -0 into 0. */
 const clean = (value: number) => Number(value.toPrecision(12)) + 0;
 
+/** Digits after the decimal point, also of a value written like 1e-7. */
+function decimals(value: number) {
+  const [, digits = "", power = "0"] = /(?:\.(\d+))?(?:e([+-]\d+))?$/.exec(String(value))!;
+  return Math.max(0, digits.length - Number(power));
+}
+
+/** The sum of the values there are, as precise as they are: 0.1 and 0.2 make 0.3. null when there are none. */
+export function sumOf(values: readonly ChartValue[]): ChartValue {
+  const known = values.filter((value) => value !== null);
+  if (!known.length) return null;
+  const sum = known.reduce((total, value) => total + value, 0), places = Math.max(...known.map(decimals));
+  // Parts such as 100 / 3 have more digits than a sum can keep.
+  return places ? Number(Number(sum.toFixed(Math.min(100, places))).toPrecision(15)) + 0 : sum;
+}
+
 /** The smallest step of 1, 2 or 5 × 10ⁿ that needs at most four intervals. Counts never use a step below 1. */
 function tickStep(low: number, high: number, integer: boolean) {
   const power = 10 ** Math.floor(Math.log10((high - low) / 4));
@@ -191,13 +206,16 @@ export const minPlot = 300;
 
 /**
  * Where a legend is drawn in a chart of a known width. A list on the right goes below the plot when
- * it would leave less than minPlot. The estimate depends on nothing the place changes, so it settles.
+ * it would leave less than `room`. The estimate depends on nothing the place changes, so it settles.
  */
-export function legendPlace(legend: string, width: number, names: readonly string[], em: number): "top" | "bottom" | "right" {
+export function legendPlace(legend: string, width: number, names: readonly string[], em: number, room = minPlot): "top" | "bottom" | "right" {
   if (legend !== "right") return legend === "bottom" ? "bottom" : "top";
-  // The mark with its space, and the gap between the plot and the list.
-  const list = Math.max(...names.map((name) => textWidth(name, em))) + 16 + 16;
-  return width > 0 && width - list < minPlot ? "bottom" : "right";
+  return width > 0 && width - legendList(names, em) < room ? "bottom" : "right";
+}
+
+/** Width of a list on the right: the names, the mark with its space, and the gap between the plot and the list. */
+export function legendList(names: readonly string[], em: number) {
+  return Math.max(...names.map((name) => textWidth(name, em))) + 16 + 16;
 }
 
 const ellipsis = "…";
@@ -264,6 +282,10 @@ export interface Rect {
   height: number;
 }
 
+/** Whether two boxes overlap, or lie side by side with less than `gap` between them. */
+export const near = (a: Rect, b: Rect, gap: number) =>
+  a.x - gap < b.x + b.width && b.x - gap < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
 /** The first place that touches nothing already drawn, or null when every place is taken. */
 export function freePlace(places: readonly Rect[], taken: readonly Rect[]): Rect | null {
   return places.find((place) => taken.every((other) =>
@@ -271,7 +293,7 @@ export function freePlace(places: readonly Rect[], taken: readonly Rect[]): Rect
     place.y + place.height <= other.y || other.y + other.height <= place.y)) ?? null;
 }
 
-export type ChartTooltipSide = "beside" | "below" | "above";
+export type ChartTooltipSide = "beside" | "below" | "above" | "around";
 
 /** Space between a tooltip and the item it leaves free, and between it and a cursor. */
 const itemGap = 8, cursorGap = 16;
@@ -281,6 +303,7 @@ const fingerGap = 24;
 /**
  * Where a tooltip goes without covering the item it describes: beside a column, below a row and
  * above a part of a bar. It follows the cursor and changes sides when there is no room left.
+ * A slice is too large to leave free, so there it stays above the cursor, or above the middle of the slice.
  * Touch and a chart too narrow for either side get it above. Everything is in viewport pixels.
  */
 export function tooltipPlace({ side, item, chart, size, view, pointer, touch = false }: {
@@ -308,6 +331,10 @@ export function tooltipPlace({ side, item, chart, size, view, pointer, touch = f
     const fits = touch ? null : right + size.width <= view.right ? right : left >= view.left ? left : null;
     x = fits ?? middle;
     y = fits === null ? stack("above", chart, itemGap) : (pointer ? pointer.y : chart.y + chart.height / 2) - size.height / 2;
+  } else if (side === "around") {
+    // The box around a cursor holds the arrow, which hangs below its point.
+    y = stack("above", pointer ? { x: pointer.x, y: pointer.y, width: 0, height: cursorGap } : item, touch ? fingerGap : itemGap);
+    if (pointer) x = pointer.x - size.width / 2;
   } else {
     y = touch ? stack("above", item, fingerGap) : stack(side, item, itemGap);
     if (side === "below" && !touch) x = pointer ? (after + size.width <= view.right ? after : before) : item.x + cursorGap;
@@ -328,6 +355,134 @@ export function partAt(position: number, parts: readonly { start: number; end: n
   if (found !== null) return found;
   const inside = parts.findIndex(({ start, end }) => start <= position && position < end);
   return inside < 0 ? null : inside;
+}
+
+/** A part of a circle. Angles are in radians, clockwise from the top. */
+export interface Slice {
+  inner: number;
+  outer: number;
+  start: number;
+  end: number;
+}
+
+const turn = 2 * Math.PI;
+
+/** A position at a distance from the center of a circle. */
+export const onCircle = (center: Point, distance: number, angle: number): Point =>
+  ({ x: center.x + distance * Math.sin(angle), y: center.y - distance * Math.cos(angle) });
+
+/** Distance from the center and angle of a position. */
+export function fromCenter(center: Point, { x, y }: Point) {
+  const angle = Math.atan2(x - center.x, center.y - y);
+  return { distance: Math.hypot(x - center.x, y - center.y), angle: angle < 0 ? angle + turn : angle };
+}
+
+/** Whether a gap comes out of a slice. One too thin for it is drawn whole. */
+export const sliceCut = ({ outer, start, end }: Slice, gap: number, inset = 0) =>
+  gap > 0 && gap / 2 + inset < outer - inset && outer * (end - start) > 2 * gap;
+
+/**
+ * The outline of a slice. The gap to its neighbours comes out of both sides and has the same width all the
+ * way, so the middle of the gap stays at the exact share. `grow` moves the outer edge alone. `inset` moves the
+ * edges inward to hold half a line, except a side that touches its neighbour, where both draw the same line.
+ */
+export function slicePath(center: Point, slice: Slice, gap: number, { grow = 0, inset = 0 } = {}): string {
+  const { start, end } = slice;
+  const outer = slice.outer + grow - inset, inner = slice.inner > 0 ? slice.inner + inset : 0;
+  const at = (distance: number, angle: number) => { const { x, y } = onCircle(center, distance, angle); return `${x} ${y}`; };
+  const arc = (radius: number, from: number, to: number) =>
+    `A${radius} ${radius} 0 ${Math.abs(to - from) > Math.PI ? 1 : 0} ${to > from ? 1 : 0} ${at(radius, to)}`;
+  const sweep = end - start, half = sweep / 2, middle = start + half;
+  if (sweep > turn - 1e-9) {
+    const ring = (radius: number, way: number) =>
+      `M${at(radius, 0)}${arc(radius, 0, way * Math.PI)}A${radius} ${radius} 0 0 ${way > 0 ? 1 : 0} ${at(radius, 0)}Z`;
+    return ring(outer, 1) + (inner > 0 ? ring(inner, -1) : "");
+  }
+  const side = sliceCut(slice, gap, inset) ? gap / 2 + inset : 0;
+  const cut = Math.asin(side / outer), innerCut = inner > side ? Math.asin(side / inner) : half;
+  const edge = `M${at(outer, start + cut)}${arc(outer, start + cut, end - cut)}L`;
+  if (innerCut < half) return `${edge}${at(inner, end - innerCut)}${arc(inner, end - innerCut, start + innerCut)}Z`;
+  // Both sides meet before they reach the hole, or at the center of a pie.
+  const tip = half < Math.PI / 2 ? Math.min(outer, side / Math.sin(half)) : side;
+  return `${edge}${at(Math.max(inner, tip), middle)}Z`;
+}
+
+/** Whether a box lies inside a slice, clear of both straight edges. */
+export function sliceHolds(center: Point, { inner, outer, start, end }: Slice, box: Rect, side = 0): boolean {
+  const right = box.x + box.width, bottom = box.y + box.height;
+  const nearest = { x: Math.max(box.x, Math.min(center.x, right)), y: Math.max(box.y, Math.min(center.y, bottom)) };
+  if (fromCenter(center, nearest).distance < inner) return false;
+  return [[box.x, box.y], [right, box.y], [box.x, bottom], [right, bottom]].every(([x, y]) => {
+    const { distance, angle } = fromCenter(center, { x, y });
+    if (distance > outer || angle < start || angle > end) return false;
+    return !side || distance * Math.sin(Math.min(angle - start, end - angle, Math.PI / 2)) >= side;
+  });
+}
+
+/** Whether two straight lines cross between their ends. */
+function crosses(a: Point, b: Point, c: Point, d: Point) {
+  const side = (from: Point, to: Point, { x, y }: Point) => (to.x - from.x) * (y - from.y) - (to.y - from.y) * (x - from.x);
+  return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+}
+
+/** The line from a slice to its label: it leaves the circle, bends once and ends at the text. */
+export interface SliceLabel {
+  index: number;
+  from: Point;
+  bend: Point;
+  end: Point;
+}
+
+/**
+ * Labels in one column on each side of a circle. Those of a column move apart only up and down and keep the
+ * order of their slices. The line of a label runs straight out to the ring at `bend`, which holds the markers,
+ * and stays outside it from there. So it crosses no other line, marker or label.
+ * The smallest shares go first while a column is too short, or while a line would run back into the ring or
+ * start on the one beside it.
+ */
+export function sliceLabels(center: Point, slices: readonly Slice[], { shown, bend, column, line, height }: {
+  /** Indexes of the slices with a label. */
+  shown: readonly number[];
+  /** Distance from the center to the bends, and to the ends of the lines on either side. */
+  bend: number;
+  column: number;
+  /** Height of one label, and the height for all of them. */
+  line: number;
+  height: number;
+}): SliceLabel[] {
+  const sweep = (index: number) => slices[index].end - slices[index].start;
+  // A whole circle has no middle, so its line runs straight to the right.
+  const middle = (index: number) => (sweep(index) > turn - 1e-9 ? turn / 4 : slices[index].start + sweep(index) / 2);
+  /** Moves labels down until none touch, and back up from the lower end. */
+  const spread = (heights: readonly number[]) => spreadLabels(heights, line, height - line / 2);
+  return [1, -1].flatMap((side) => {
+    // From the top down, also where rounding puts two bends at the same height.
+    let kept = shown.filter((index) => (middle(index) < Math.PI) === (side > 0)).sort((a, b) => side * (middle(a) - middle(b)));
+    for (;;) {
+      const heights = kept.map((index) => onCircle(center, bend, middle(index)).y);
+      // Labels that would touch move away from the middle of the chart, where their lines have room.
+      const down = spread(heights), up = spread(heights.map((y) => height - y).reverse()).reverse();
+      const labels = kept.map((index, at): SliceLabel => {
+        const angle = middle(index), y = heights[at] < center.y ? height - up[at] : down[at];
+        // Then the straight part gets longer, so the rest still runs level to the text.
+        const level = (center.y - y) / Math.cos(angle), longest = bend / Math.abs(Math.sin(angle));
+        return {
+          index, from: onCircle(center, slices[index].outer, angle), end: { x: center.x + side * column, y },
+          bend: onCircle(center, Math.min(Math.max(level, bend - 1), longest), angle),
+        };
+      });
+      // A line may run a pixel or two inside the ring, where it still misses the markers but may meet the line above.
+      const clear = ({ from, bend: at, end }: SliceLabel, position: number) => {
+        const x = at.x - center.x, y = at.y - center.y, dx = end.x - at.x, dy = end.y - at.y;
+        const above = labels[position - 1];
+        return (x * dx + y * dy >= 0 || Math.abs(x * dy - y * dx) / Math.hypot(dx, dy) >= bend - 2)
+          && !(above && (Math.hypot(from.x - above.from.x, from.y - above.from.y) < 2 || crosses(above.bend, above.end, from, at) || crosses(above.bend, above.end, at, end)));
+      };
+      if (kept.length * line <= height && labels.every(clear)) return labels;
+      const smallest = kept.reduce((least, index) => (sweep(index) < sweep(least) ? index : least));
+      kept = kept.filter((index) => index !== smallest);
+    }
+  });
 }
 
 export const slotCount = 4;

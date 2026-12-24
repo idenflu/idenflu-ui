@@ -75,23 +75,23 @@ test('an exact name or title leads, and a word only inside an example keyword co
 // #237: a public CSS variable opens the section that states its default.
 test('CSS variables open the style section of their component', () => {
   for (const [name, section] of [
-    ['--button-bg', 'components/buttons?section=button-styles'],
-    ['--badge-bg', 'components/badge?section=badge-styles'],
-    ['--chip-background', 'components/chips?section=chips-styles'],
-    ['--dialog-size', 'components/dialog?section=dialog-styles'],
-    ['--spinner-color', 'components/spinner?section=spinner-styles'],
-    ['--chart-series-2', 'components/charts?section=charts-style'],
-    ['--grid-breakpoint-lg', 'components/grid?section=grid-styles'],
+    ['--ids-button-bg', 'components/buttons?section=button-styles'],
+    ['--ids-badge-bg', 'components/badge?section=badge-styles'],
+    ['--ids-chip-background', 'components/chips?section=chips-styles'],
+    ['--ids-dialog-size', 'components/dialog?section=dialog-styles'],
+    ['--ids-spinner-color', 'components/spinner?section=spinner-styles'],
+    ['--ids-chart-series-2', 'components/charts?section=charts-style'],
+    ['--ids-grid-breakpoint-lg', 'components/grid?section=grid-styles'],
   ]) assert.equal(address(found(name)[0]), section, name);
-  const border = found('--field-border').filter(result => result.match === '--field-border').map(address);
+  const border = found('--ids-field-border').filter(result => result.match === '--ids-field-border').map(address);
   for (const section of ['components/text-fields?section=text-fields-styles', 'components/select?section=select-styles', 'components/number-fields?section=number-styles']) {
     assert.ok(border.includes(section), section);
   }
-  assert.equal(address(found('--control-radius')[0]), 'customization?section=customization-variables');
+  assert.equal(address(found('--ids-control-radius')[0]), 'customization?section=customization-variables');
 });
 
 test('short queries, unknown words and partial CSS variables list no sections', () => {
-  for (const query of ['폼', '', ' ', '없는문서xyz', '--primary-pressed', '--missing-token-x']) {
+  for (const query of ['폼', '', ' ', '없는문서xyz', '--ids-primary-pressed', '--missing-token-x']) {
     assert.deepEqual(found(query), [], query);
   }
 });
@@ -331,4 +331,28 @@ test('usage guidance is the second section of a component document, before its e
 test('서버 finds the DataGrid note that rows needs the whole data', () => {
   const result = found('서버').find(item => item.item.route === 'components/data-grid');
   assert.equal(result && address(result), 'components/data-grid?section=data-grid-usage');
+});
+
+test('each example of the joined form documents is found by its title and first by its section', () => {
+  for (const [title, target] of [
+    ['기본 정보', 'patterns/form/basic?section=form-basic'],
+    ['내 정보', 'patterns/form/basic?section=form-profile'],
+    ['선택과 환경 설정', 'patterns/form/basic?section=form-preferences'],
+    ['읽기 전용과 비활성', 'patterns/form/basic?section=form-states'],
+    ['프로젝트 등록', 'patterns/form/project?section=form-project'],
+    ['비밀번호 변경', 'patterns/form/project?section=form-password'],
+    ['일정 예약', 'patterns/form/project?section=form-booking'],
+    ['저장 중 상태와 중복 제출', 'patterns/save-form?section=form-save-pending'],
+    ['상세 문의', 'patterns/files?section=form-inquiry'],
+  ]) assert.equal(address(found(title)[0]), target, title);
+  // routes.json names the examples that were documents; the index has the same section and title.
+  for (const {route, examples = []} of menu) for (const example of examples) {
+    assert.equal(index.find(item => item.route === route && item.section === example.section)?.title, example.title, `${route}?${example.section}`);
+  }
+  // Copy code opens inside its section, so the contents list only the examples.
+  for (const route of ['patterns/form/basic', 'patterns/form/project']) {
+    const {contents} = documents.find(item => item.route === route);
+    assert.equal(contents[1].title, '사용 기준', route);
+    assert.ok(contents.every(item => !/코드/.test(item.title)), route);
+  }
 });

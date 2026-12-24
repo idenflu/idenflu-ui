@@ -20,11 +20,10 @@ import {
   TableHeader,
   TableHeaderCell,
   TableRow,
-  type ChipColor,
   type DataGridColumn,
 } from "@idenflu/idf-ui-react";
+import { sampleProjects, statusColor, statusOptions, type Project } from "../project-data";
 
-type Project = { id: string; name: string; team: string; owner: string; status: string };
 type ItemResult = { id: string; reason?: string };
 type BatchResult = {
   request: number;
@@ -34,25 +33,7 @@ type BatchResult = {
   failed: { id: string; reason: string }[];
 };
 
-const projectRows: Project[] = [
-  { id: "PRJ-001", name: "디자인 시스템 v2", team: "프로덕트 디자인", owner: "김민수", status: "진행 중" },
-  { id: "PRJ-002", name: "모바일 앱 온보딩", team: "프로덕트 디자인", owner: "이서연", status: "검토 중" },
-  { id: "PRJ-003", name: "파트너 포털", team: "플랫폼 개발", owner: "박지훈", status: "진행 중" },
-  { id: "PRJ-004", name: "브랜드 가이드 개편", team: "브랜드 디자인", owner: "정수빈", status: "준비 중" },
-  { id: "PRJ-005", name: "고객 피드백 분석", team: "프로덕트 디자인", owner: "이서연", status: "완료" },
-  { id: "PRJ-006", name: "파일 공유 개선", team: "플랫폼 개발", owner: "박지훈", status: "진행 중" },
-  { id: "PRJ-007", name: "접근성 점검", team: "프로덕트 디자인", owner: "김민수", status: "검토 중" },
-  { id: "PRJ-008", name: "연간 캠페인 준비", team: "브랜드 디자인", owner: "정수빈", status: "준비 중" },
-  { id: "PRJ-009", name: "결제 흐름 개선", team: "플랫폼 개발", owner: "박지훈", status: "검토 중" },
-  { id: "PRJ-010", name: "알림 센터 정비", team: "플랫폼 개발", owner: "최유진", status: "준비 중" },
-  { id: "PRJ-011", name: "운영 대시보드", team: "플랫폼 개발", owner: "최유진", status: "진행 중" },
-  { id: "PRJ-012", name: "검색 경험 개선", team: "프로덕트 디자인", owner: "김민수", status: "준비 중" },
-];
-
-const statusOptions = ["준비 중", "진행 중", "검토 중", "완료"].map((value) => ({ value, label: value }));
-
-const statusColor = (status: string): ChipColor =>
-  status === "완료" ? "success" : status === "준비 중" ? "neutral" : "info";
+const projectRows = sampleProjects.slice(0, 12);
 
 const columns: DataGridColumn<Project>[] = [
   {
@@ -60,7 +41,7 @@ const columns: DataGridColumn<Project>[] = [
     cell: (row) => (
       <Box as="span" display="grid">
         <span>{row.name}</span>
-        <small style={{ color: "var(--text-secondary)" }}>{row.id}</small>
+        <small style={{ color: "var(--ids-text-secondary)" }}>{row.id}</small>
       </Box>
     ),
   },
@@ -81,7 +62,7 @@ function updateStatuses(ids: string[], failFirst: boolean) {
   });
 }
 
-const listStyle: React.CSSProperties = { margin: 0, paddingInlineStart: "var(--space-05)" };
+const listStyle: React.CSSProperties = { margin: 0, paddingInlineStart: "var(--ids-space-05)" };
 
 export function BulkActionsDemo() {
   const [projects, setProjects] = React.useState(projectRows);
@@ -146,9 +127,9 @@ export function BulkActionsDemo() {
   };
 
   return (
-    <Box display="grid" gap="var(--space-04)" minWidth={0} color="var(--text)">
-      <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--space-03)"
-        padding="var(--space-03)" border="1px dashed var(--border)" borderRadius="var(--control-radius)">
+    <Box display="grid" gap="var(--ids-space-04)" minWidth={0} color="var(--ids-text)">
+      <Box display="flex" flexWrap="wrap" alignItems="center" gap="var(--ids-space-03)"
+        padding="var(--ids-space-03)" border="1px dashed var(--ids-border)" borderRadius="var(--ids-control-radius)">
         <Checkbox label="다음 처리에서 첫 대상 1건 실패" checked={failNext} disabled={processing}
           onChange={(event) => setFailNext(event.target.checked)} />
         <Caption as="p" style={{ flex: "1 1 14rem" }}>예제 제어입니다. 상태 변경을 열기 전에 선택하세요.</Caption>
@@ -180,8 +161,8 @@ export function BulkActionsDemo() {
       />
 
       {result && (
-        <Box as="section" aria-labelledby={resultTitleId} display="grid" gap="var(--space-03)"
-          padding="var(--space-04)" border="1px solid var(--border)" borderRadius="var(--control-radius)" minWidth={0}>
+        <Box as="section" aria-labelledby={resultTitleId} display="grid" gap="var(--ids-space-03)"
+          padding="var(--ids-space-04)" border="1px solid var(--ids-border)" borderRadius="var(--ids-control-radius)" minWidth={0}>
           <Heading as="h3" size="sm" ref={resultHeading} id={resultTitleId} tabIndex={-1}>
             처리 결과
           </Heading>
@@ -210,7 +191,7 @@ export function BulkActionsDemo() {
               </Table>
             </TableContainer>
           )}
-          <Box display="flex" flexWrap="wrap" gap="var(--space-02)">
+          <Box display="flex" flexWrap="wrap" gap="var(--ids-space-02)">
             {result.failed.length > 0 && (
               <Button loading={processing} onClick={() => void run(result.failed.map((item) => item.id), result.status, true)}>
                 실패한 {result.failed.length}건 다시 처리
@@ -229,7 +210,7 @@ export function BulkActionsDemo() {
       >
         <DialogTitle>상태 일괄 변경</DialogTitle>
         <DialogContent>
-          <Box display="grid" gap="var(--space-04)">
+          <Box display="grid" gap="var(--ids-space-04)">
             <Select label="변경할 상태" options={statusOptions} value={targetStatus} disabled={processing}
               popupStrategy="fixed" onValueChange={setTargetStatus} />
             <p style={{ margin: 0 }}>

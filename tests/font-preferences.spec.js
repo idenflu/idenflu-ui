@@ -25,7 +25,7 @@ for (const prefix of ['', '/dist']) {
     });
     expect(loaded.length).toBeGreaterThan(0);
     expect(loaded.every(face=>face.family==='Wanted Sans Variable'&&face.status==='loaded')).toBe(true);
-    expect(await page.evaluate(()=>window.IdenfluPreferences.cssText())).toContain('--font-family-body: "Wanted Sans Variable", "Pretendard Variable",');
+    expect(await page.evaluate(()=>window.IdenfluPreferences.cssText())).toContain('--ids-font-family-body: "Wanted Sans Variable", "Pretendard Variable",');
     expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).fontFamily,storageKey)).toBe('wanted-sans');
     await page.reload();
     await expect(page.locator('.type-name')).toHaveText('Wanted Sans');

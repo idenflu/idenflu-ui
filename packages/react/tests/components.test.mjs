@@ -1,3 +1,5 @@
+import { assertIcon } from './assert-icon.mjs';
+import { Icon } from '../dist/icons/dynamic.js';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
@@ -10,7 +12,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
 const { act } = React;
-const { TextField, Checkbox, Switch, Select, SearchSelect, MultiSelect, Tabs, Tree, Segmented, Spinner, CircleProgress, SegmentedProgress, Toast, Divider, Tooltip, Chip, Table, TableContainer, TableHeader, TableBody, TableFooter, TableRow, TableHeaderCell, TableCell, Icon } = await import('../dist/index.js');
+const { TextField, Checkbox, Switch, Select, SearchSelect, MultiSelect, Tabs, Tree, Segmented, Spinner, CircleProgress, SegmentedProgress, Toast, Divider, Tooltip, Chip, Table, TableContainer, TableHeader, TableBody, TableFooter, TableRow, TableHeaderCell, TableCell } = await import('../dist/index.js');
 const h = React.createElement;
 
 function fixture() {
@@ -334,16 +336,16 @@ test('Tooltip activation dismisses without stealing focus or replacing the child
     await f.render(h(Tooltip, {content:'버튼 설명'}, h('button', {type:'button', onClick:event => { event.stopPropagation(); activations++; }}, '실행')));
     const button = f.container.querySelector('button'), wrapper = f.container.querySelector('.idsTooltip-root');
     await act(async () => button.focus());
-    assert.equal(wrapper.classList.contains('idsTooltip-open'),true);
+    assert.equal(wrapper.matches('[data-open="true"]'),true);
     await click(button);
     assert.equal(activations,1);
     assert.equal(document.activeElement,button);
-    assert.equal(wrapper.classList.contains('idsTooltip-open'),false);
+    assert.equal(wrapper.matches('[data-open="true"]'),false);
     await act(async () => button.dispatchEvent(new MouseEvent('mouseout',{bubbles:true,relatedTarget:document.body})));
-    assert.equal(wrapper.classList.contains('idsTooltip-open'),false);
+    assert.equal(wrapper.matches('[data-open="true"]'),false);
     await act(async () => button.blur());
     await act(async () => button.focus());
-    assert.equal(wrapper.classList.contains('idsTooltip-open'),true);
+    assert.equal(wrapper.matches('[data-open="true"]'),true);
     assert.equal(document.getElementById(button.getAttribute('aria-describedby')).textContent,'버튼 설명');
   } finally { await f.dispose(); }
 });
@@ -397,7 +399,7 @@ test('Toast supplies status icons and supports replacing or hiding them', async 
   try {
     for (const variant of ['default','fill']) for (const [severity,icon] of [['info','info'],['success','check-circle'],['warning','warning'],['danger','x-circle']]) {
       await f.render(h(Toast, {severity,variant}, '상태 안내'));
-      assert.ok(f.container.querySelector(`.idsToast-icon .icon-${icon}`));
+      assertIcon(f.container.querySelector('.idsToast-icon svg'), icon);
       assert.equal(f.container.querySelector('.idsToast-icon').getAttribute('aria-hidden'), 'true');
       const toast = f.container.querySelector('.idsToast-root');
       assert.equal(toast.hasAttribute('severity'), false);
@@ -407,8 +409,8 @@ test('Toast supplies status icons and supports replacing or hiding them', async 
       assert.equal(toast.getAttribute('role'), severity === 'danger' ? 'alert' : 'status');
     }
     await f.render(h(Toast, {icon:h(Icon,{name:'download'})}, '다운로드 완료'));
-    assert.ok(f.container.querySelector('.idsToast-icon .icon-download'));
-    assert.equal(f.container.querySelector('.idsToast-icon .icon-info'), null);
+    assertIcon(f.container.querySelector('.idsToast-icon svg'), 'download');
+    assert.equal(f.container.querySelectorAll('.idsToast-icon svg').length, 1);
     await f.render(h(Toast, {icon:null}, '텍스트 안내'));
     assert.equal(f.container.querySelector('.idsToast-icon'), null);
     assert.equal(f.container.querySelector('.idsToast-root').getAttribute('role'), 'status');
@@ -655,7 +657,7 @@ test('controlled Select reports selection and follows the parent value on form r
   } finally { await f.dispose(); }
 });
 
-test('Segmented keeps native button and form contracts with its size and slot classes', async () => {
+test('Segmented keeps native button and form contracts with its size and slots', async () => {
   const f = fixture(), changes = [];
   const options = [
     {value:'a', label:'알파'},
@@ -669,7 +671,8 @@ test('Segmented keeps native button and form contracts with its size and slot cl
     const root = f.container.querySelector('[role=group]');
     const items = [...root.querySelectorAll('.idsSegmented-item')];
     const form = f.container.querySelector('form');
-    assert.ok(root.matches('.idsControl.idsSegmented-root.idsSegmented-md.custom-segmented[data-size=md]'));
+    assert.equal(root.dataset.size, 'md');
+    assert.ok(root.classList.contains('custom-segmented'));
     assert.equal(root.getAttribute('aria-label'), '보기');
     assert.equal(root.hasAttribute('aria-disabled'), false);
     assert.equal(items[0].getAttribute('aria-pressed'), 'true');
@@ -682,9 +685,9 @@ test('Segmented keeps native button and form contracts with its size and slot cl
     assert.equal(new dom.window.FormData(form).get('segment'), 'a');
 
     await render({size:'sm'});
-    assert.ok(root.matches('.idsSegmented-sm[data-size=sm]'));
+    assert.equal(root.dataset.size, 'sm');
     await render({size:'lg', disabled:true});
-    assert.ok(root.matches('.idsSegmented-lg[data-size=lg]'));
+    assert.equal(root.dataset.size, 'lg');
     assert.equal(root.getAttribute('aria-disabled'), 'true');
     assert.ok(items.every(item=>item.disabled));
     assert.equal(new dom.window.FormData(form).has('segment'), false);
@@ -902,11 +905,11 @@ test('Table enables row hover only when interactive and keeps selected rows mark
     await f.render(h(Table, { ref, className: 'project-table' }, body));
     const table = f.container.querySelector('table');
     assert.equal(ref.current, table);
-    assert.equal(table.className, 'idsTable-root idsTable-md project-table');
+    assert.equal(table.className, 'idsTable-root project-table');
     assert.equal(table.dataset.density, 'md');
     assert.equal(table.hasAttribute('data-interactive'), false);
     await f.render(h(Table, { ref, size: 'sm', interactive: true }, body));
-    assert.equal(table.className, 'idsTable-root idsTable-sm idsTable-interactive');
+    assert.ok(table.matches('table[data-density=sm][data-interactive="true"]'));
     assert.equal(table.dataset.density, 'sm');
     assert.equal(table.getAttribute('data-interactive'), 'true');
     assert.equal(table.querySelector('tr').getAttribute('data-selected'), 'true');

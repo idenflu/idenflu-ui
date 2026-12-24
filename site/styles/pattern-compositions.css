@@ -1,3 +1,111 @@
+/* Patterns Overview: the two ways in and the task groups. See pages/patterns/overview/page.tsx. */
+.patterns-finder {
+  display: grid;
+  gap: var(--ids-space-04);
+  margin-bottom: var(--ids-space-06);
+
+  & nav a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    gap: var(--ids-space-01) var(--ids-space-03);
+    min-width: 0;
+    padding: var(--ids-space-04);
+    border: 1px solid var(--ids-border);
+    border-radius: var(--ids-control-radius);
+    background: var(--ids-surface);
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      border-color: var(--ids-primary);
+    }
+  }
+  & a:focus-visible {
+    outline: 2px solid var(--ids-focus);
+    outline-offset: 2px;
+  }
+  & strong {
+    color: var(--ids-text-accent);
+    font-size: var(--ids-font-size-title);
+    line-height: var(--ids-line-height-title);
+  }
+}
+.patterns-finder-icon {
+  grid-row: 1 / span 3;
+  color: var(--ids-text-accent);
+  font-size: var(--ids-font-size-heading);
+}
+.patterns-finder-text {
+  color: var(--ids-text-secondary);
+}
+.patterns-finder-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--ids-space-01);
+  color: var(--ids-text-accent);
+  font-size: var(--ids-font-size-caption);
+}
+.patterns-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ids-space-02) var(--ids-space-04);
+
+  & > p {
+    margin: 0;
+    color: var(--ids-text-secondary);
+  }
+  & > ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ids-space-02);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  & li + li::before {
+    content: "→" / "";
+    margin-inline-end: var(--ids-space-02);
+    color: var(--ids-text-secondary);
+  }
+  & a {
+    color: var(--ids-text-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+/* Short groups sit closer together than full document sections. */
+.idenflu-ui-section.patterns-group {
+  padding-block: var(--ids-space-06);
+
+  & > .idenflu-ui-section-content {
+    margin-top: var(--ids-space-04);
+  }
+  /* The title link covers its card, so blank space opens the document too. */
+  & .pattern-card {
+    position: relative;
+    padding: var(--ids-space-04);
+
+    &:hover {
+      border-color: var(--ids-primary);
+    }
+    & a::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: var(--ids-control-radius);
+    }
+    & a:focus-visible {
+      outline: none;
+    }
+    & a:focus-visible::after {
+      outline: 2px solid var(--ids-focus);
+      outline-offset: 2px;
+    }
+  }
+}
+
 /* Layout comparison on Patterns Overview. See pages/patterns/overview/composition-section.tsx. */
 .composition-card {
   display: grid;
@@ -7,77 +115,81 @@
   overflow: hidden;
   /* Closing the full screen view brings the card back below the sticky header. */
   scroll-margin-top: var(--docs-anchor-offset);
-  scroll-margin-bottom: var(--space-06);
+  scroll-margin-bottom: var(--ids-space-06);
 }
 .composition-card-body {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: var(--space-03);
+  gap: var(--ids-space-03);
   min-width: 0;
-  padding: var(--space-05);
+  padding: var(--ids-space-04);
   overflow-wrap: anywhere;
 }
+.composition-card-title {
+  margin: 0;
+  font-weight: var(--ids-font-weight-semibold);
+}
 .composition-card-layout {
-  margin: var(--space-01) 0 0;
-  color: var(--text-secondary);
+  margin: var(--ids-space-01) 0 0;
+  color: var(--ids-text-secondary);
 }
 .composition-card-action {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-02);
+  gap: var(--ids-space-02);
   margin: 0;
 
-  & .idsIcon-root {
+  & svg {
     flex: none;
-    height: var(--line-height-body);
-    color: var(--primary);
+    height: var(--ids-line-height-body);
+    color: var(--ids-primary);
   }
 }
 .composition-card-tools {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-02);
+  gap: var(--ids-space-02);
 }
 
 /* The schematic: named regions with a few shapes that hint at their contents. */
 .composition-diagram {
   display: grid;
-  gap: var(--space-02);
-  height: 208px;
-  padding: var(--space-04);
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  gap: var(--ids-space-02);
+  height: 176px;
+  padding: var(--ids-space-04);
+  border-bottom: 1px solid var(--ids-border);
+  background: var(--ids-surface);
 }
 .composition-block {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  gap: var(--space-01);
+  gap: var(--ids-space-01);
   min-width: 0;
   min-height: 0;
-  padding: var(--space-01) var(--space-02) var(--space-02);
+  padding: var(--ids-space-01) var(--ids-space-02) var(--ids-space-02);
   overflow: hidden;
-  border: 1px solid var(--border);
-  background: var(--canvas);
+  border: 1px solid var(--ids-border);
+  background: var(--ids-canvas);
 
   /* The open Drawer lies over the end of the list. */
   &[data-area="drawer"] {
     position: relative;
-    margin-inline-start: calc(-1 * var(--space-06));
-    box-shadow: var(--shadow-dialog);
+    margin-inline-start: calc(-1 * var(--ids-space-06));
+    box-shadow: var(--ids-shadow-dialog);
   }
 
   &[data-kind="actions"] {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-block: var(--space-01);
+    padding-block: var(--ids-space-01);
   }
 }
 .composition-block-label {
   overflow: hidden;
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -92,19 +204,19 @@
   & > i {
     display: block;
     height: 6px;
-    background: var(--surface-pressed);
+    background: var(--ids-surface-pressed);
   }
 
   [data-kind="rows"] > & > i:first-child {
-    background: var(--border);
+    background: var(--ids-border);
   }
 
   [data-kind="picked"] > & > i {
     height: 10px;
 
     &:nth-child(2) {
-      background: var(--surface-selected);
-      box-shadow: inset 2px 0 var(--primary);
+      background: var(--ids-surface-selected);
+      box-shadow: inset 2px 0 var(--ids-primary);
     }
   }
 
@@ -115,7 +227,7 @@
       grid-column: 1 / -1;
       width: 60%;
       height: 10px;
-      background: var(--border);
+      background: var(--ids-border);
     }
 
     & > i:last-child {
@@ -125,7 +237,7 @@
   }
 
   [data-kind="tree"] > & > i {
-    margin-inline-start: var(--space-03);
+    margin-inline-start: var(--ids-space-03);
 
     &:is(:first-child, :nth-child(4)) {
       margin-inline-start: 0;
@@ -133,8 +245,8 @@
 
     &:nth-child(3) {
       height: 10px;
-      background: var(--surface-selected);
-      box-shadow: inset 2px 0 var(--primary);
+      background: var(--ids-surface-selected);
+      box-shadow: inset 2px 0 var(--ids-primary);
     }
   }
 
@@ -146,8 +258,8 @@
     }
 
     & > i:nth-child(2) {
-      background: var(--surface-selected);
-      box-shadow: inset 0 -2px var(--primary);
+      background: var(--ids-surface-selected);
+      box-shadow: inset 0 -2px var(--ids-primary);
     }
 
     /* Result rows under the tabs. */
@@ -155,7 +267,7 @@
       content: "";
       grid-column: 1 / -1;
       height: 42px;
-      background: repeating-linear-gradient(var(--surface-pressed) 0 6px, transparent 6px 12px);
+      background: repeating-linear-gradient(var(--ids-surface-pressed) 0 6px, transparent 6px 12px);
     }
   }
 
@@ -165,7 +277,7 @@
 
   :is([data-kind="fields"], [data-kind="form"]) > & > i {
     height: 14px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--ids-border);
     background: transparent;
   }
 
@@ -184,7 +296,7 @@
   [data-kind="actions"] > & > i {
     width: 32px;
     height: 14px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--ids-border);
     background: transparent;
   }
 
@@ -192,7 +304,7 @@
   :is([data-area="filter"], [data-kind="actions"]) > & > i:last-child {
     flex: 0 0 32px;
     border-color: transparent;
-    background: var(--primary);
+    background: var(--ids-primary);
   }
 
   [data-kind="cards"] > & {
@@ -202,17 +314,17 @@
 
     & > i {
       height: auto;
-      border: 1px solid var(--border);
-      border-block-start: 3px solid var(--success);
+      border: 1px solid var(--ids-border);
+      border-block-start: 3px solid var(--ids-success);
       background: transparent;
     }
 
     & > i:nth-child(3) {
-      border-block-start-color: var(--warning);
+      border-block-start-color: var(--ids-warning);
     }
 
     & > i:nth-child(5) {
-      border-block-start-color: var(--danger);
+      border-block-start-color: var(--ids-danger);
     }
   }
 
@@ -231,7 +343,7 @@
     & > i {
       flex: 1;
       height: 45%;
-      background: var(--info);
+      background: var(--ids-info);
     }
 
     & > i:nth-child(3n) {
@@ -245,7 +357,7 @@
 
   [data-kind="total"] > & > i:last-child {
     height: 14px;
-    background: var(--primary);
+    background: var(--ids-primary);
   }
 }
 
@@ -255,7 +367,7 @@
   display: flex;
   flex-direction: column;
   /* Keep a focused control clear of the pinned header. */
-  scroll-padding-block-start: calc(var(--control-base-height) + var(--space-08));
+  scroll-padding-block-start: calc(var(--ids-control-base-height) + var(--ids-space-08));
 
   & > * {
     flex: none;
@@ -273,21 +385,21 @@
 .composition-viewer-header {
   position: sticky;
   inset-block-start: 0;
-  z-index: calc(var(--z-sticky) + 1);
+  z-index: calc(var(--ids-z-sticky) + 1);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-03);
+  gap: var(--ids-space-03);
   min-width: 0;
-  padding-block: var(--space-03);
-  border-bottom: 1px solid var(--border);
-  background: var(--canvas);
+  padding-block: var(--ids-space-03);
+  border-bottom: 1px solid var(--ids-border);
+  background: var(--ids-canvas);
 
   & > h2 {
     min-width: 0;
-    font-size: var(--font-size-heading);
-    line-height: var(--line-height-heading);
-    font-weight: var(--font-weight-semibold);
+    font-size: var(--ids-font-size-heading);
+    line-height: var(--ids-line-height-heading);
+    font-weight: var(--ids-font-weight-semibold);
     overflow-wrap: anywhere;
   }
 }
@@ -295,47 +407,47 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--space-02);
+  gap: var(--ids-space-02);
 }
 .composition-viewer-count {
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
   white-space: nowrap;
 }
 .composition-viewer-action {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-02);
+  gap: var(--ids-space-02);
   margin: 0;
 }
 .composition-screen {
   min-width: 0;
-  padding-block-start: var(--space-03);
+  padding-block-start: var(--ids-space-03);
 }
 .composition-source {
   display: grid;
-  gap: var(--space-04);
+  gap: var(--ids-space-04);
   min-width: 0;
   max-width: 1100px;
-  padding-block-start: var(--space-03);
+  padding-block-start: var(--ids-space-03);
 }
 .composition-components {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-02) var(--space-04);
+  gap: var(--ids-space-02) var(--ids-space-04);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .composition-note {
-  color: var(--text-secondary);
+  color: var(--ids-text-secondary);
 }
 /* 320px leaves room for the title beside the three buttons. */
 @media (max-width: 600px) {
   .composition-viewer-header > h2 {
-    font-size: var(--font-size-title);
-    line-height: var(--line-height-title);
+    font-size: var(--ids-font-size-title);
+    line-height: var(--ids-line-height-title);
   }
   .composition-viewer-count {
     display: none;
@@ -345,21 +457,21 @@
 /* 조회와 목록 문서: 휴대폰 첫 화면에 조회 필드와 첫 행이 함께 보이도록 문서 여백과 결과 제목 줄만 줄인다. */
 @media (max-width: 600px) {
   .doc-heading:has(~ [data-route="patterns/project-list"]) {
-    margin-bottom: var(--space-05);
+    margin-bottom: var(--ids-space-05);
   }
   [data-route="patterns/project-list"] #project-list-example {
-    padding-top: var(--space-04);
+    padding-top: var(--ids-space-04);
 
     & > .idenflu-ui-section-content {
-      margin-top: var(--space-04);
+      margin-top: var(--ids-space-04);
     }
-    & .idsDataGrid-toolbar {
+    & .project-list-toolbar {
       align-items: center;
-      gap: var(--space-01) var(--space-04);
-      padding-block: var(--space-03);
+      gap: var(--ids-space-01) var(--ids-space-04);
+      padding-block: var(--ids-space-03);
     }
     /* 요약이 짧으면 제목과 한 줄에 놓이고, 조건이 길면 다음 줄로 내려간다. */
-    & .idsDataGrid-tools {
+    & .project-list-tools {
       width: auto;
       min-height: 0;
     }

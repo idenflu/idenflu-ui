@@ -34,7 +34,7 @@ async function expectControlSize(tools, size) {
   await expect(tools).toHaveAttribute('data-size',size);
   const expected = await tools.evaluate((element, value) => {
     const probe = element.ownerDocument.createElement('span');
-    Object.assign(probe.style, {position:'fixed',visibility:'hidden',pointerEvents:'none',width:'0',padding:'0',border:'0',height:`calc(var(--control-base-height) + ${value === "sm" ? -4 : value === "lg" ? 4 : 0}px)`});
+    Object.assign(probe.style, {position:'fixed',visibility:'hidden',pointerEvents:'none',width:'0',padding:'0',border:'0',height:`calc(var(--ids-control-base-height) + ${value === "sm" ? -4 : value === "lg" ? 4 : 0}px)`});
     element.append(probe);
     const height = probe.getBoundingClientRect().height;
     probe.remove();
@@ -288,7 +288,7 @@ test('toolbar controls keep their size and selection does not shift wrapped tool
     await expect(activeControls).toHaveCount(0);
     const expectedHeight = await tools.evaluate((element,value) => {
       const probe = element.ownerDocument.createElement('span');
-      Object.assign(probe.style, {position:'fixed',visibility:'hidden',pointerEvents:'none',width:'0',padding:'0',border:'0',height:`calc(var(--control-base-height) + ${value === "sm" ? -4 : value === "lg" ? 4 : 0}px)`});
+      Object.assign(probe.style, {position:'fixed',visibility:'hidden',pointerEvents:'none',width:'0',padding:'0',border:'0',height:`calc(var(--ids-control-base-height) + ${value === "sm" ? -4 : value === "lg" ? 4 : 0}px)`});
       element.append(probe);
       const height = probe.getBoundingClientRect().height;
       probe.remove();

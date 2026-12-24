@@ -42,9 +42,9 @@ export function EquipmentCardsDemo() {
   };
 
   return (
-    <Box display="grid" gap="var(--space-05)" minWidth={0} color="var(--text)">
+    <Box display="grid" gap="var(--ids-space-05)" minWidth={0} color="var(--ids-text)">
       <Box as="div" role="search" aria-label="설비 조회" display="flex" flexWrap="wrap" alignItems="flex-end"
-        gap="var(--space-03) var(--space-04)">
+        gap="var(--ids-space-03) var(--ids-space-04)">
         <Box flex="1 1 16rem" minWidth={0} maxWidth="24rem">
           <TextField ref={searchInput} label="설비 검색" type="search" autoComplete="off" placeholder="설비명, 번호, 위치"
             value={query} onChange={(event) => setQuery(event.target.value)} />
@@ -58,24 +58,24 @@ export function EquipmentCardsDemo() {
           {shown.map((item) => (
             <div key={item.id} role="listitem" style={{ display: "grid", minWidth: 0 }}>
               <Card>
-                <Box display="grid" gap="var(--space-04)" minWidth={0}>
-                  <Box display="flex" alignItems="flex-start" justifyContent="space-between" gap="var(--space-03)">
+                <Box display="grid" gap="var(--ids-space-04)" minWidth={0}>
+                  <Box display="flex" alignItems="flex-start" justifyContent="space-between" gap="var(--ids-space-03)">
                     <Box minWidth={0} style={{ overflowWrap: "anywhere" }}>
                       <Caption>{item.id}</Caption>
                       <CardTitle as="h3">{item.name}</CardTitle>
                     </Box>
                     <Chip color={statusColors[item.status]}>{statusLabels[item.status]}</Chip>
                   </Box>
-                  <Box display="grid" gap="var(--space-01)">
-                    <Box display="flex" justifyContent="space-between" gap="var(--space-03)">
+                  <Box display="grid" gap="var(--ids-space-01)">
+                    <Box display="flex" justifyContent="space-between" gap="var(--ids-space-03)">
                       <span>오늘 가동률</span><strong>{item.rate}%</strong>
                     </Box>
                     <Progress value={item.rate} max={100} thickness="thin" aria-label={`${item.name} 오늘 가동률`} />
                   </Box>
-                  <Box as="dl" display="grid" gridTemplateColumns="max-content minmax(0, 1fr)" gap="var(--space-01) var(--space-04)" margin={0}>
-                    <dt style={{ color: "var(--text-secondary)" }}>위치</dt>
+                  <Box as="dl" display="grid" gridTemplateColumns="max-content minmax(0, 1fr)" gap="var(--ids-space-01) var(--ids-space-04)" margin={0}>
+                    <dt style={{ color: "var(--ids-text-secondary)" }}>위치</dt>
                     <dd style={{ margin: 0 }}>{item.location}</dd>
-                    <dt style={{ color: "var(--text-secondary)" }}>최근 점검</dt>
+                    <dt style={{ color: "var(--ids-text-secondary)" }}>최근 점검</dt>
                     <dd style={{ margin: 0 }}>{item.inspected}</dd>
                   </Box>
                 </Box>
@@ -84,8 +84,8 @@ export function EquipmentCardsDemo() {
           ))}
         </Grid>
       ) : (
-        <Box display="grid" justifyItems="center" gap="var(--space-03)" padding="var(--space-08) var(--space-04)"
-          border="1px solid var(--border)" borderRadius="var(--control-radius)" style={{ textAlign: "center" }}>
+        <Box display="grid" justifyItems="center" gap="var(--ids-space-03)" padding="var(--ids-space-08) var(--ids-space-04)"
+          border="1px solid var(--ids-border)" borderRadius="var(--ids-control-radius)" style={{ textAlign: "center" }}>
           <p style={{ margin: 0 }}>조건에 맞는 설비가 없습니다.</p>
           <Button variant="outline" onClick={reset}>조건 초기화</Button>
         </Box>

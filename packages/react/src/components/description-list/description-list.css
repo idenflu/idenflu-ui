@@ -1,0 +1,110 @@
+.idsDescriptionList-root {
+  display: grid;
+  /*
+   * As many equal columns as fit, up to the requested number. A column takes at least its
+   * share of the row, so no more than that number fits. The share is a hair short, because
+   * rounding could otherwise push the last column to the next row.
+   */
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(
+      min(
+        100%,
+        max(
+          var(--_ids-item-min-width),
+          (100% - (var(--_ids-description-list-columns) - 1) * var(--ids-space-06)) /
+            var(--_ids-description-list-columns) - 0.1px
+        )
+      ),
+      1fr
+    )
+  );
+  column-gap: var(--ids-space-06);
+  margin: 0;
+  color: var(--ids-text);
+}
+
+.idsDescriptionList-item {
+  min-width: 0;
+}
+
+.idsDescriptionList-fullWidth {
+  grid-column: 1 / -1;
+}
+
+.idsDescriptionList-label {
+  color: var(--ids-text-secondary);
+}
+
+.idsDescriptionList-value {
+  min-width: 0;
+  margin: 0;
+}
+
+.idsDescriptionList-labelTop {
+  --_ids-item-min-width: 160px;
+
+  row-gap: var(--ids-space-04);
+
+  :where(& > .idsDescriptionList-item) > .idsDescriptionList-value {
+    margin-block-start: var(--ids-space-01);
+  }
+}
+
+.idsDescriptionList-labelLeft {
+  --_ids-item-min-width: calc(var(--ids-field-label-width, 120px) + var(--ids-space-04) + 160px);
+
+  row-gap: var(--ids-space-03);
+
+  /*
+   * The value wraps below the label once less than 160px is left beside it. Its large grow
+   * factor keeps the label at its own width until then, and lets it fill the row after.
+   */
+  :where(&) > .idsDescriptionList-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--ids-space-01) var(--ids-space-04);
+
+    :where(&) > .idsDescriptionList-label {
+      flex: 1 1 auto;
+      width: var(--ids-field-label-width, 120px);
+      min-width: 0;
+    }
+
+    :where(&) > .idsDescriptionList-value {
+      flex: 9999 1 160px;
+    }
+  }
+
+  /*
+   * A dialog or popover as wide as its content would only fit the text and wrap short values.
+   * This invisible line behind the first item asks for a name and a value side by side. It is
+   * one word space of that width, so it wraps in a narrow place instead of keeping it wide.
+   */
+  &::before {
+    content: ". .";
+    grid-area: 1 / 1;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-size: 0;
+    word-spacing: var(--_ids-item-min-width);
+  }
+
+  & > :where(:first-child) {
+    grid-row: 1;
+  }
+
+  & > :where(:first-child:not(.idsDescriptionList-fullWidth)) {
+    grid-column: 1;
+  }
+}
+
+.idsDescriptionList-empty {
+  color: var(--ids-text-secondary);
+}
+
+.idsDescriptionList-emptyName {
+  margin: 0;
+}

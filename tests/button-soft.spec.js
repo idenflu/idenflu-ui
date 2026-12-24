@@ -7,24 +7,25 @@ const themes = ['light', 'dark'];
 const colors = ['primary', 'secondary', 'danger'];
 const still = '* { transition: none !important; }';
 const source = `
+  import { PlusIcon } from './dist/icons/index.js';
   const colors = ${JSON.stringify(colors)};
   const Row = ({ label, ...props }) => <div role="group" aria-label={label} style={{ display: 'flex', gap: 8, padding: 8, ...props.style }}>
     {colors.map(color => <React.Fragment key={color}>
       <ui.Button variant="soft" color={color}>{color}</ui.Button>
-      <ui.IconButton variant="soft" color={color} label={color + ' icon'}><ui.Icon name="plus" /></ui.IconButton>
+      <ui.IconButton variant="soft" color={color} label={color + ' icon'}><PlusIcon /></ui.IconButton>
     </React.Fragment>)}
   </div>;
   export default function () {
     return <>
       <Row label="화면" />
-      <Row label="카드" style={{ background: 'var(--surface-raised)' }} />
-      <Row label="선택 행" style={{ background: 'var(--surface-selected)' }} />
+      <Row label="카드" style={{ background: 'var(--ids-surface-raised)' }} />
+      <Row label="선택 행" style={{ background: 'var(--ids-surface-selected)' }} />
       <div className="app"><Row label="앱 색상" /></div>
       <div className="brand"><Row label="브랜드 색상" /></div>
       <ui.Button variant="soft" className="custom">재정의</ui.Button>
       <ui.Button variant="soft" disabled onClick={() => { window.ran = true; }}>비활성</ui.Button>
       <ui.Button variant="soft" loading onClick={() => { window.ran = true; }}>처리 중</ui.Button>
-      <ui.IconButton variant="soft" color="primary" label="비활성 아이콘" disabled onClick={() => { window.ran = true; }}><ui.Icon name="plus" /></ui.IconButton>
+      <ui.IconButton variant="soft" color="primary" label="비활성 아이콘" disabled onClick={() => { window.ran = true; }}><PlusIcon /></ui.IconButton>
       <ui.Button>기본</ui.Button>
     </>;
   }
@@ -57,10 +58,10 @@ const button = (scope, name) => scope.getByRole('button', { name, exact: true })
 test('soft rests on a tint, deepens on hover and press, and keeps labels at 4.5:1', async ({ page }) => {
   // The app area changes only the base roles, as a brand change on a scope does.
   expect(await mountPackage(page, source, { css: `${still}
-    .app { --primary: #6d28d9; --danger: #b45309; }
-    .brand { --primary: #d97706; }
-    [data-theme="dark"] .brand { --primary: #1062d3; }
-    [data-theme="dark"] .app { --primary: #c4b5fd; --danger: #fbbf24; }` })).toEqual([]);
+    .app { --ids-primary: #6d28d9; --ids-danger: #b45309; }
+    .brand { --ids-primary: #d97706; }
+    [data-theme="dark"] .brand { --ids-primary: #1062d3; }
+    [data-theme="dark"] .app { --ids-primary: #c4b5fd; --ids-danger: #fbbf24; }` })).toEqual([]);
   for (const theme of themes) {
     await setTheme(page, theme);
     const rests = {};
@@ -92,7 +93,7 @@ test('soft rests on a tint, deepens on hover and press, and keeps labels at 4.5:
     }
     // The tint is opaque, so the area below it does not change it.
     for (const color of colors) for (const area of ['카드', '선택 행']) expect(rests[`${area} ${color}`]).toBe(rests[`화면 ${color}`]);
-    // Both the tint and its label follow --primary and --danger alone.
+    // Both the tint and its label follow --ids-primary and --ids-danger alone.
     for (const color of ['primary', 'danger']) expect(rests[`앱 색상 ${color}`], `${theme} ${color}`).not.toBe(rests[`화면 ${color}`]);
     expect(rests['앱 색상 secondary']).toBe(rests['화면 secondary']);
   }
@@ -102,15 +103,15 @@ test('secondary soft matches the secondary fill in every state and still follows
   const elements = {
     Button: (props, name) => `<ui.Button ${props}>${name}</ui.Button>`,
     ButtonLink: (props, name) => `<ui.ButtonLink href="#target" ${props}>${name}</ui.ButtonLink>`,
-    IconButton: (props, name) => `<ui.IconButton label="${name}" ${props}><ui.Icon name="plus" /></ui.IconButton>`,
+    IconButton: (props, name) => `<ui.IconButton label="${name}" ${props}><PlusIcon /></ui.IconButton>`,
   };
   const markup = Object.entries(elements).flatMap(([type, render]) => [
     render('color="secondary" variant="default"', `${type} 기본형`),
     render('color="secondary" variant="soft"', `${type} soft`),
     render('color="secondary" variant="soft" className="custom"', `${type} 재정의`),
   ]).join('');
-  expect(await mountPackage(page, `export default function () { return <>${markup}</>; }`, { css: `${still}
-    .custom { --button-text: #3b0764; --button-text-pressed: #111827; --button-tint-hover: #ede9fe; --button-tint-pressed: #ddd6fe; }` })).toEqual([]);
+  expect(await mountPackage(page, `import { PlusIcon } from './dist/icons/index.js'; export default function () { return <>${markup}</>; }`, { css: `${still}
+    .custom { --ids-button-text: #3b0764; --ids-button-text-pressed: #111827; --ids-button-tint-hover: #ede9fe; --ids-button-tint-pressed: #ddd6fe; }` })).toEqual([]);
   const states = async target => {
     await page.mouse.move(0, 0);
     const looks = [await paint(target)];
@@ -140,12 +141,12 @@ test('secondary soft matches the secondary fill in every state and still follows
 
 test('soft shares the corners, public variables, focus ring and disabled behavior of other buttons', async ({ page }) => {
   await mountPackage(page, source, { css: `${still}
-    .custom { --button-text: #3b0764; --button-tint-hover: #ede9fe; --button-tint-pressed: #ddd6fe; }` });
+    .custom { --ids-button-text: #3b0764; --ids-button-tint-hover: #ede9fe; --ids-button-tint-pressed: #ddd6fe; }` });
   const group = page.getByRole('group', { name: '화면', exact: true });
   for (const theme of themes) {
     await setTheme(page, theme);
     for (const radius of ['0px', '10px']) {
-      await page.evaluate(value => document.documentElement.style.setProperty('--control-radius', value), radius);
+      await page.evaluate(value => document.documentElement.style.setProperty('--ids-control-radius', value), radius);
       for (const target of [button(group, 'primary'), button(group, 'primary icon'), button(page, '기본')]) expect((await paint(target)).radius).toBe(radius);
     }
 
@@ -161,7 +162,7 @@ test('soft shares the corners, public variables, focus ring and disabled behavio
     const token = await page.evaluate(() => {
       const probe = document.body.appendChild(document.createElement('i'));
       const read = name => { probe.style.color = `var(${name})`; return getComputedStyle(probe).color; };
-      const result = { focus: read('--focus'), canvas: read('--canvas'), disabled: read('--text-disabled') };
+      const result = { focus: read('--ids-focus'), canvas: read('--ids-canvas'), disabled: read('--ids-text-disabled') };
       probe.remove();
       return result;
     });

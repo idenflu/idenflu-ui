@@ -2,6 +2,7 @@
 
 export * from "./components/button/Button";
 export * from "./components/button-group/ButtonGroup";
+export * from "./components/link/Link";
 export * from "./components/text-field/TextField";
 export * from "./components/text-area/TextArea";
 export * from "./components/selection";
@@ -20,9 +21,9 @@ export * from "./components/empty-state/EmptyState";
 export * from "./components/table/Table";
 export * from "./components/accordion/Accordion";
 export * from "./components/list/List";
+export * from "./components/description-list/DescriptionList";
 export * from "./components/pagination/Pagination";
 export * from "./components/stepper/Stepper";
-export * from "./components/icon/Icon";
 export * from "./components/command-palette/CommandPalette";
 export * from "./components/splitter/Splitter";
 export * from "./components/dialog/Dialog";
@@ -59,4 +60,4 @@ export * from "./components/data-grid/DataGridTools";
 export * from "./components/data-grid/data-grid-xlsx";
 export * from "./components/data-grid/data-grid-xlsx-download";
 export type { Placement } from "./shared/types";
-export type { FieldClassNames } from "./shared/field-types";
+export type { FieldClassNames, PickerClassNames } from "./shared/field-types";

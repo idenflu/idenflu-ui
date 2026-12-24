@@ -1,6 +1,7 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Button, CodeBlock, Icon, Stepper } from "@idenflu/idf-ui-react";
+import { Button, CodeBlock, Stepper } from "@idenflu/idf-ui-react";
+import { GridIcon, CalendarIcon, CheckIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
 
@@ -79,15 +80,15 @@ export function StepperDemos() {
           aria-label="프로젝트 작업 단계"
           steps={[
             <span className="site-icon-label">
-              <Icon name="grid" />
+              <GridIcon />
               구성
             </span>,
             <span className="site-icon-label">
-              <Icon name="calendar" />
+              <CalendarIcon />
               일정
             </span>,
             <span className="site-icon-label">
-              <Icon name="check" />
+              <CheckIcon />
               확인
             </span>,
           ]}
@@ -125,13 +126,13 @@ export function StepperExample() {
     focusTitle.current = next === 0 || next === steps.length - 1;
     setCurrent(next);
   };
-  return <Box display="grid" gap="var(--space-06)">
+  return <Box display="grid" gap="var(--ids-space-06)">
     <Stepper aria-label="프로젝트 생성 단계" steps={steps} currentStep={current} />
-    <Box padding="var(--space-05)" backgroundColor="var(--surface)">
+    <Box padding="var(--ids-space-05)" backgroundColor="var(--ids-surface)">
       <strong ref={titleRef} tabIndex={-1}>{steps[current]}</strong>
       <p>{descriptions[current]}</p>
     </Box>
-    <Box display="flex" flexWrap="wrap" gap="var(--space-02)">
+    <Box display="flex" flexWrap="wrap" gap="var(--ids-space-02)">
       <Button variant="outline" disabled={current === 0} onClick={() => go(current - 1)}>
         이전
       </Button>
@@ -142,21 +143,22 @@ export function StepperExample() {
   </Box>;
 }`;
 
-const iconCode = `import { Box, Icon, Stepper } from "@idenflu/idf-ui-react";
+const iconCode = `import { Box, Stepper } from "@idenflu/idf-ui-react";
+import { GridIcon, CalendarIcon, CheckIcon } from "@idenflu/idf-ui-react/icons";
 
 <Stepper
   aria-label="프로젝트 작업 단계"
   steps={[
-    <Box as="span" display="inline-flex" alignItems="center" gap="var(--space-02)">
-      <Icon name="grid" />
+    <Box as="span" display="inline-flex" alignItems="center" gap="var(--ids-space-02)">
+      <GridIcon />
       구성
     </Box>,
-    <Box as="span" display="inline-flex" alignItems="center" gap="var(--space-02)">
-      <Icon name="calendar" />
+    <Box as="span" display="inline-flex" alignItems="center" gap="var(--ids-space-02)">
+      <CalendarIcon />
       일정
     </Box>,
-    <Box as="span" display="inline-flex" alignItems="center" gap="var(--space-02)">
-      <Icon name="check" />
+    <Box as="span" display="inline-flex" alignItems="center" gap="var(--ids-space-02)">
+      <CheckIcon />
       확인
     </Box>,
   ]}

@@ -1,36 +1,33 @@
 .idsBadge-root {
   align-items: center;
-  border-radius: var(--control-radius);
+  border-radius: var(--ids-control-radius);
   display: inline-flex;
-  font-size: var(--_badge-font-size);
-  font-weight: var(--font-weight-medium);
-  gap: var(--_badge-gap);
-  height: var(--_badge-height);
+  font-size: var(--_ids-tag-font-size);
+  font-weight: var(--ids-font-weight-medium);
+  gap: var(--_ids-badge-gap);
+  height: var(--_ids-tag-height);
   justify-content: center;
-  line-height: var(--_badge-line-height);
-  padding: 0 var(--_badge-padding-inline);
+  line-height: var(--_ids-tag-line-height);
+  padding: 0 var(--_ids-tag-padding-inline);
   white-space: nowrap;
 
-  & .idsIcon {
-    flex: none;
-  }
 
-  & .idsIcon:is(.idsIcon-root, [data-icon-size="auto"]) {
-    width: var(--_badge-icon-size, 16px);
-    height: var(--_badge-icon-size, 16px);
+  & :where(.idsIcon-root[data-icon-size="auto"]) {
+    width: var(--_ids-badge-icon-size, 16px);
+    height: var(--_ids-badge-icon-size, 16px);
   }
 }
 
 /* Color */
 
 /*
- * --badge-bg, --badge-text and --badge-fill-bg are public hooks. They are only
+ * --ids-badge-bg, --ids-badge-text and --ids-badge-fill-bg are public hooks. They are only
  * read, so a value on the badge or on an ancestor area replaces the default.
  */
 .idsBadge-neutral {
-  --_badge-bg: var(--badge-bg, var(--surface-hover));
-  --_badge-text: var(--badge-text, var(--text-secondary));
-  --_badge-fill-bg: var(--badge-fill-bg, var(--surface-inverse));
+  --_ids-badge-bg: var(--ids-badge-bg, var(--ids-surface-hover));
+  --_ids-badge-text: var(--ids-badge-text, var(--ids-text-secondary));
+  --_ids-badge-fill-bg: var(--ids-badge-fill-bg, var(--ids-surface-inverse));
 }
 
 /*
@@ -39,58 +36,63 @@
  * default, fill and dot variants all follow the brand steps.
  */
 .idsBadge-info {
-  --_badge-bg: var(--badge-bg, var(--info-lightest));
-  --_badge-text: var(--badge-text, var(--info));
-  --_badge-fill-bg: var(--badge-fill-bg, var(--info));
+  --_ids-badge-on-fill: var(--ids-info-fill-text, var(--ids-text-on-color));
+  --_ids-badge-bg: var(--ids-badge-bg, var(--ids-info-tint, var(--ids-info-lightest)));
+  --_ids-badge-text: var(--ids-badge-text, var(--ids-info-tint-text, var(--ids-info)));
+  --_ids-badge-fill-bg: var(--ids-badge-fill-bg, var(--ids-info));
 }
 
 .idsBadge-primary {
-  --_badge-bg: var(--badge-bg, var(--primary-lightest));
-  --_badge-text: var(--badge-text, var(--text-accent));
-  --_badge-fill-bg: var(--badge-fill-bg, var(--primary));
+  --_ids-badge-on-fill: var(--ids-primary-fill-text, var(--ids-text-on-color));
+  --_ids-badge-bg: var(--ids-badge-bg, var(--ids-primary-tint, var(--ids-primary-lightest)));
+  --_ids-badge-text: var(--ids-badge-text, var(--ids-primary-tint-text, var(--ids-text-accent)));
+  --_ids-badge-fill-bg: var(--ids-badge-fill-bg, var(--ids-primary));
 }
 
 .idsBadge-success {
-  --_badge-bg: var(--badge-bg, var(--success-lightest));
-  --_badge-text: var(--badge-text, var(--success));
-  --_badge-fill-bg: var(--badge-fill-bg, var(--success));
+  --_ids-badge-on-fill: var(--ids-success-fill-text, var(--ids-text-on-color));
+  --_ids-badge-bg: var(--ids-badge-bg, var(--ids-success-lightest));
+  --_ids-badge-text: var(--ids-badge-text, var(--ids-success));
+  --_ids-badge-fill-bg: var(--ids-badge-fill-bg, var(--ids-success));
 }
 
 .idsBadge-warning {
-  --_badge-bg: var(--badge-bg, var(--warning-lightest));
-  --_badge-text: var(--badge-text, var(--warning));
-  --_badge-fill-bg: var(--badge-fill-bg, var(--warning));
+  --_ids-badge-on-fill: var(--ids-warning-fill-text, var(--ids-text-on-color));
+  --_ids-badge-bg: var(--ids-badge-bg, var(--ids-warning-lightest));
+  --_ids-badge-text: var(--ids-badge-text, var(--ids-warning));
+  --_ids-badge-fill-bg: var(--ids-badge-fill-bg, var(--ids-warning));
 }
 
 .idsBadge-danger {
-  --_badge-bg: var(--badge-bg, var(--danger-lightest));
-  --_badge-text: var(--badge-text, var(--danger));
-  --_badge-fill-bg: var(--badge-fill-bg, var(--danger));
+  --_ids-badge-on-fill: var(--ids-danger-fill-text, var(--ids-text-on-color));
+  --_ids-badge-bg: var(--ids-badge-bg, var(--ids-danger-tint, var(--ids-danger-lightest)));
+  --_ids-badge-text: var(--ids-badge-text, var(--ids-danger-tint-text, var(--ids-danger)));
+  --_ids-badge-fill-bg: var(--ids-badge-fill-bg, var(--ids-danger));
 }
 
 /* Variant */
 
 .idsBadge-default {
-  background: var(--_badge-bg);
-  color: var(--_badge-text);
+  background: var(--_ids-badge-bg);
+  color: var(--_ids-badge-text);
 }
 
 .idsBadge-fill {
-  background: var(--_badge-fill-bg);
-  color: var(--text-on-color);
+  background: var(--_ids-badge-fill-bg);
+  color: var(--_ids-badge-on-fill, var(--ids-text-on-color));
 }
 
 .idsBadge-pill {
   border-radius: 999px;
-  min-width: var(--_badge-height);
+  min-width: var(--_ids-tag-height);
 }
 
 .idsBadge-dot {
   flex: none;
-  width: var(--_badge-dot-size);
-  height: var(--_badge-dot-size);
+  width: var(--_ids-badge-dot-size);
+  height: var(--_ids-badge-dot-size);
   padding: 0;
-  background: var(--_badge-fill-bg);
+  background: var(--_ids-badge-fill-bg);
   border-radius: 50%;
 }
 
@@ -104,17 +106,17 @@
  *   lg   20px    12px  6px
  */
 .idsBadge-count {
-  min-width: calc(18px + 2px * var(--_badge-step));
-  height: calc(18px + 2px * var(--_badge-step));
-  padding: 0 calc(5px + 1px * var(--_badge-step));
-  font-size: calc(11px + 1px * var(--_badge-step));
+  min-width: calc(18px + 2px * var(--_ids-badge-step));
+  height: calc(18px + 2px * var(--_ids-badge-step));
+  padding: 0 calc(5px + 1px * var(--_ids-badge-step));
+  font-size: calc(11px + 1px * var(--_ids-badge-step));
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
 /*
  * Size. Each badge resolves a step (sm -1, md 0, lg 1) from its own data-size,
- * else the nearest ancestor's data-size, else md, so the values below are only
+ * else the closest control's step, else md, so the values below are only
  * declared on badges. Read-only Select count buttons sit among badge tags and
  * take the same size. At the default type inputs the steps give:
  *
@@ -123,73 +125,38 @@
  *   md   24px    13px  18px  8px      6px  8px   14px
  *   lg   28px    14px  20px  10px     8px  10px  16px
  *
- * Font and line height grow with --badge-base-font-size and
- * --badge-base-line-height; the height keeps room for the line.
+ * Font and line height grow with --ids-badge-base-font-size and
+ * --ids-badge-base-line-height; the height keeps room for the line.
  */
-:is(.idsBadge-root, .idsSelect-more, .idsSelect-moreMetric) {
-  --_badge-step: 0;
-  --_badge-font-size: max(
-    calc(13px + 1px * var(--_badge-step)),
-    calc(var(--badge-base-font-size, 14px) - 1px + 1px * var(--_badge-step))
+:is(.idsBadge-root, [data-ids-tag-size="true"]) {
+  --_ids-badge-step: var(--_ids-control-step, 0);
+  --_ids-tag-font-size: max(
+    calc(13px + 1px * var(--_ids-badge-step)),
+    calc(var(--ids-badge-base-font-size, 14px) - 1px + 1px * var(--_ids-badge-step))
   );
-  --_badge-line-height: max(
-    calc(18px + 2px * var(--_badge-step)),
-    calc(var(--badge-base-line-height, 22px) - 4px + 2px * var(--_badge-step))
+  --_ids-tag-line-height: max(
+    calc(18px + 2px * var(--_ids-badge-step)),
+    calc(var(--ids-badge-base-line-height, 22px) - 4px + 2px * var(--_ids-badge-step))
   );
-  --_badge-height: max(
-    calc(24px + 4px * var(--_badge-step)),
-    calc(var(--_badge-line-height) + 4px)
+  --_ids-tag-height: max(
+    calc(24px + 4px * var(--_ids-badge-step)),
+    calc(var(--_ids-tag-line-height) + 4px)
   );
-  --_badge-padding-inline: calc(8px + 2px * var(--_badge-step));
-  --_badge-gap: calc(var(--space-01) * (1.5 + 0.5 * var(--_badge-step)));
-  --_badge-dot-size: calc(8px + 2px * var(--_badge-step));
-  --_badge-icon-size: calc(14px + 2px * var(--_badge-step));
-}
-
-/*
- * Inherited size. Browsers without @scope apply these in source order when
- * ancestors with different sizes are nested.
- */
-:where([data-size="sm"]) :is(.idsBadge-root, .idsSelect-more, .idsSelect-moreMetric):where(:not([data-size])) {
-  --_badge-step: -1;
-}
-
-:where([data-size="md"]) :is(.idsBadge-root, .idsSelect-more, .idsSelect-moreMetric):where(:not([data-size])) {
-  --_badge-step: 0;
-}
-
-:where([data-size="lg"]) :is(.idsBadge-root, .idsSelect-more, .idsSelect-moreMetric):where(:not([data-size])) {
-  --_badge-step: 1;
-}
-
-/* Scope proximity lets the nearest ancestor win over the rules above. */
-@scope ([data-size="sm"]) {
-  :is(.idsBadge-root, .idsSelect-more, .idsSelect-moreMetric):where(:not([data-size])) {
-    --_badge-step: -1;
-  }
-}
-
-@scope ([data-size="md"]) {
-  :is(.idsBadge-root, .idsSelect-more, .idsSelect-moreMetric):where(:not([data-size])) {
-    --_badge-step: 0;
-  }
-}
-
-@scope ([data-size="lg"]) {
-  :is(.idsBadge-root, .idsSelect-more, .idsSelect-moreMetric):where(:not([data-size])) {
-    --_badge-step: 1;
-  }
+  --_ids-tag-padding-inline: calc(8px + 2px * var(--_ids-badge-step));
+  --_ids-badge-gap: calc(var(--ids-space-01) * (1.5 + 0.5 * var(--_ids-badge-step)));
+  --_ids-badge-dot-size: calc(8px + 2px * var(--_ids-badge-step));
+  --_ids-badge-icon-size: calc(14px + 2px * var(--_ids-badge-step));
 }
 
 /* The badge's own size. */
-:is(.idsBadge-root, .idsSelect-more, .idsSelect-moreMetric):where([data-size="sm"]) {
-  --_badge-step: -1;
+:is(.idsBadge-root, [data-ids-tag-size="true"]):where([data-size="sm"]) {
+  --_ids-badge-step: -1;
 }
 
-:is(.idsBadge-root, .idsSelect-more, .idsSelect-moreMetric):where([data-size="md"]) {
-  --_badge-step: 0;
+:is(.idsBadge-root, [data-ids-tag-size="true"]):where([data-size="md"]) {
+  --_ids-badge-step: 0;
 }
 
-:is(.idsBadge-root, .idsSelect-more, .idsSelect-moreMetric):where([data-size="lg"]) {
-  --_badge-step: 1;
+:is(.idsBadge-root, [data-ids-tag-size="true"]):where([data-size="lg"]) {
+  --_ids-badge-step: 1;
 }

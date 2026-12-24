@@ -64,7 +64,7 @@ export function Example() {
 }
 ```
 
-`base.css`, `tokens.css`, `fields.css`, `theme.css`, `reset.css`는 0.18.0에서 제거했으므로 import를 지웁니다. `--radius-control`, `--focus-on-light` 등 이전 CSS 변수 이름은 [CSS 변수 전환](https://github.com/idenflu/idenflu-ui/blob/main/docs/migrations/css-variables.md)에서 새 이름을 확인합니다. 문서 사이트의 레이아웃과 예시 CSS, 워크스페이스 로고 등 샘플 에셋은 패키지에 포함하지 않습니다.
+`base.css`, `tokens.css`, `fields.css`, `theme.css`, `reset.css`는 0.18.0에서 제거했으므로 import를 지웁니다. `--radius-control`, `--focus-on-light` 등 이전 CSS 변수 이름은 [CSS 변수 전환](https://github.com/idenflu/idenflu-ui/blob/main/docs/migrations/css-variables.md)에서 확인합니다. 디자인 시스템 구조 개편에 따른 변수와 아이콘 전환은 [디자인 시스템 전환](https://github.com/idenflu/idenflu-ui/blob/main/docs/migrations/design-system.md)을 참고합니다. 문서 사이트의 레이아웃과 예시 CSS, 워크스페이스 로고 등 샘플 에셋은 패키지에 포함하지 않습니다.
 
 - 다크 테마, `color-scheme`, Next.js 서버 렌더링, `LocaleProvider`·`ToastProvider` 설정: [Installation](https://idenflu.github.io/idenflu-ui/#/installation?section=installation-theme-title)
 - 공개 CSS 변수와 `classNames`로 스타일 조정: [테마와 스타일 조정](https://github.com/idenflu/idenflu-ui/blob/main/docs/guides/consumer-guide.md#테마와-스타일-조정)
@@ -76,17 +76,25 @@ export function Example() {
 - 입력: `TextField`, `TextArea`, `NumberField`, `DatePicker`, `DateRangePicker`, `TimePicker`, `DateTimePicker`, `DateTimeRangePicker`, `Slider`, `FileUpload`
 - 선택: `Select`, `SearchSelect`, `MultiSelect`, `Checkbox`, `Radio`, `Switch`, `Segmented`, `Chip`
 - 타이포그래피: `Heading`, `Text`, `Caption`
-- 탐색과 정보: `Tabs`, `Tree`, `Accordion`, `List`, `Table`, `DataGrid`, `Pagination`, `Stepper`, `Card`, `Avatar`, `Icon`, `Divider`
+- 탐색과 정보: `Tabs`, `Tree`, `Accordion`, `List`, `Table`, `DataGrid`, `Pagination`, `Stepper`, `Card`, `Avatar`, `Divider`
 - 레이아웃: `Grid` · [이전 버전에서 옮기기](https://github.com/idenflu/idenflu-ui/blob/main/docs/migrations/grid.md)
 - 피드백과 오버레이: `Badge`, `Alert`, `Progress`, `Spinner`(`RingSpinner`, `DualRingSpinner`, `DotsSpinner`, `BarsSpinner`), `Skeleton`, `Dialog`, `Drawer`, `Toast`, `Tooltip`, `Popover`, `DropdownMenu`, `Slides`
-- 데이터 시각화(개발 중): `BarChart`, `LineChart`, `Sparkline`, `ProportionBar`, `ChartMarker` · 속성 이름과 기본 스타일이 바뀔 수 있습니다.
+- 데이터 시각화(개발 중): `BarChart`, `LineChart`, `Sparkline`, `ProportionBar`, `PieChart`, `ChartMarker` · 속성 이름과 기본 스타일이 바뀔 수 있습니다.
 - 데이터 상태: `DataState`, `useDataState` (로딩·실패·빈 목록·검색 결과 없음·정상 목록)
 
 컴포넌트별 속성·값·이벤트·키보드 동작과 실행 예제는 [문서 사이트](https://idenflu.github.io/idenflu-ui/#/overview)의 각 컴포넌트 문서에 있습니다. API 표는 공개 타입 선언과 대조해 검사합니다. 여러 컴포넌트에 공통인 API 규칙과 컴포넌트별 문서 위치는 [React 컴포넌트 참조](https://github.com/idenflu/idenflu-ui/blob/main/docs/reference/react-components.md)를 확인합니다.
 
 ## 아이콘
 
-`Icon`과 `IconButton`으로 아이콘을 표시합니다. 지원 이름·상태별 사용·접근성 기준과 예시는 [React 아이콘 참조](https://github.com/idenflu/idenflu-ui/blob/main/docs/reference/icons.md)에 정리했습니다.
+정해진 아이콘은 개별 SVG 컴포넌트로 가져옵니다.
+
+```tsx
+import { PlusIcon } from '@idenflu/idf-ui-react/icons';
+
+<PlusIcon />
+```
+
+이름 목록과 타입은 `@idenflu/idf-ui-react/icons/names`, 실행 중 이름을 선택하는 `Icon`은 `@idenflu/idf-ui-react/icons/dynamic`에서 가져옵니다. 아이콘의 ref는 `SVGSVGElement`를 가리킵니다. 의미를 전달하는 아이콘에는 `label`을 지정하고, 장식용은 생략합니다. 아이콘만 있는 버튼에는 `IconButton`의 `label`로 동작 이름을 지정합니다. 자세한 내용은 [React 아이콘 참조](https://github.com/idenflu/idenflu-ui/blob/main/docs/reference/icons.md)를 확인합니다.
 
 ## 에이전트 스킬
 

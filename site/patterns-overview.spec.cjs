@@ -26,7 +26,7 @@ test('all eight workflows open by menu, search and a shared example address', {t
   await openMenu();
   const nav = page.locator('#site-nav');
   for (const {route, title} of workflows) {
-    await expect(nav.locator(`a.idsTree-item[href="#/${route}"]`)).toHaveText(title);
+    await expect(nav.locator(`a.docs-tree-item[href="#/${route}"]`)).toHaveText(title);
   }
   if (isMobile) await page.keyboard.press('Escape');
   for (const {route, title} of workflows) {
@@ -47,7 +47,7 @@ test('the patterns overview lists every published pattern once, grouped and orde
   await page.goto(overview);
   await expect(page.getByRole('heading', {level:1})).toHaveText('패턴 개요');
   const groups = page.locator('[data-pattern-group]');
-  await expect(groups).toHaveCount(4);
+  await expect(groups).toHaveCount(5);
   const linked = (await groups.locator('a').evaluateAll((links) => links.map((link) => link.getAttribute('href'))))
     .map((href) => href.replace(/^#\//, ''));
   // No link opens a page that is not published, and a pattern left out of every group fails here.
@@ -60,7 +60,7 @@ test('the patterns overview lists every published pattern once, grouped and orde
     await expect(card.locator('p')).toHaveText(/때$/);
   }
   // Each group heading is a shareable contents target.
-  for (const id of ['structure', 'list', 'detail', 'input']) {
+  for (const id of ['structure', 'list', 'detail', 'input', 'access', 'compositions']) {
     await expect(page.locator(`#patterns-overview-${id}-title`)).toHaveCount(1);
   }
   await expectNoPageOverflow(page);
@@ -71,9 +71,10 @@ test('the patterns overview lists every published pattern once, grouped and orde
   }
 });
 
-test('a task description leads to project registration, failed-query recovery and the Layout sample by keyboard', {tag:['@mobile','@theme']}, async ({page}) => {
+test('a task description leads to input validation, failed-query recovery and the Layout sample by keyboard', {tag:['@mobile','@theme']}, async ({page}) => {
   for (const [group, title, route, hint] of [
-    ['input', '프로젝트 등록', 'patterns/form/project', '등록'],
+    ['input', '입력 검증과 오류 처리', 'patterns/form/project', '오류'],
+    ['access', '권한 관리', 'patterns/permissions', '역할'],
     ['list', '데이터 상태', 'patterns/data-states', '조회 실패와 재시도'],
     ['structure', '앱 레이아웃', 'patterns/layout', '샘플'],
   ]) {
@@ -102,8 +103,8 @@ test('the patterns overview opens from the start page, the side menu and the doc
   // The overview is the first document of the Patterns menu.
   await openMenu();
   const nav = page.locator('#site-nav');
-  const group = nav.locator('.idsTree-summary').filter({hasText:/^Patterns$/}).locator('..');
-  await expect(group.locator('a.idsTree-item').first()).toHaveAttribute('href', '#/patterns/overview');
+  const group = nav.locator('.docs-tree-summary').filter({hasText:/^Patterns$/}).locator('..');
+  await expect(group.locator('a.docs-tree-item').first()).toHaveAttribute('href', '#/patterns/overview');
 
   // Its previous title still finds it next to the start page.
   await page.goto('/index.html#/overview');
@@ -115,13 +116,90 @@ test('the patterns overview opens from the start page, the side menu and the doc
   await expect(page.getByRole('heading', {level:1})).toHaveText('패턴 개요');
 });
 
+test('both ways of finding a pattern move to their section and the back button returns', async ({page}) => {
+  await page.goto(overview);
+  const finder = page.getByRole('navigation', {name:'패턴 찾는 방법'});
+  for (const [name, id] of [['업무별 찾기', 'patterns-overview-structure'], ['화면 배치로 찾기', 'patterns-overview-compositions']]) {
+    const link = finder.getByRole('link', {name});
+    await expect(link).toBeInViewport();
+    await link.focus();
+    await link.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`section=${id}$`));
+    await expect(page.locator(`#${id}-title`)).toBeFocused();
+    // Choosing the open section again moves there once more.
+    await link.focus();
+    await link.press('Enter');
+    await expect(page.locator(`#${id}-title`)).toBeFocused();
+    await page.goBack();
+    await expect(page).toHaveURL(/#\/patterns\/overview$/);
+    await expect(page.getByRole('heading', {level:1})).toBeFocused();
+  }
+});
+
+test('the representative flow goes from the list to editing and saving', async ({page}) => {
+  await page.goto(overview);
+  const links = page.getByRole('list', {name:'대표 흐름'}).getByRole('link');
+  await expect(links).toHaveText(['조회와 목록', '상세 조회와 수정', '등록과 저장']);
+  for (const [index, route] of ['project-list', 'project-detail', 'save-form'].entries()) {
+    await expect(links.nth(index)).toHaveAttribute('href', `#/patterns/${route}`);
+  }
+  await links.first().click();
+  await expect(page).toHaveURL(/#\/patterns\/project-list$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/patterns\/overview$/);
+});
+
+// Cards in one row share a top edge; the number of left edges is the number of columns.
+const columnsOf = (cards) => cards.evaluateAll((items) => new Set(items.map((item) => Math.round(item.getBoundingClientRect().left))).size);
+
+test('pattern cards fill the row by their number and open from blank space or the keyboard', async ({page}) => {
+  await page.goto(overview);
+  for (const group of await page.locator('[data-pattern-group]').all()) {
+    const cards = group.locator('article');
+    const count = await cards.count();
+    await expect.poll(() => columnsOf(cards)).toBe(count === 1 ? 1 : count === 3 ? 3 : 2);
+  }
+  const card = page.locator('[data-pattern-group] article').first();
+  const link = card.getByRole('link');
+  const href = await link.getAttribute('href');
+  await link.focus();
+  expect(await link.evaluate((node) => getComputedStyle(node, '::after').outlineStyle)).toBe('solid');
+  const {width, height} = await card.boundingBox();
+  await card.click({position:{x:width - 8, y:height - 8}});
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+});
+
+test('a wide document compares three layouts in a row with both actions on one line', async ({page}) => {
+  await page.setViewportSize({width:1920, height:1000});
+  await page.goto(overview);
+  const cards = page.locator('#patterns-overview-compositions [data-composition]');
+  await expect.poll(() => columnsOf(cards)).toBe(3);
+  for (const card of await cards.all()) {
+    const bounds = await card.boundingBox();
+    const [first, second] = await Promise.all((await card.getByRole('button').all()).map((button) => button.boundingBox()));
+    expect(second.y).toBe(first.y);
+    expect(second.x + second.width).toBeLessThanOrEqual(bounds.x + bounds.width);
+    for (const button of await card.getByRole('button').all()) {
+      const [scroll, client] = await button.evaluate((node) => [node.scrollWidth, node.clientWidth]);
+      expect(scroll).toBeLessThanOrEqual(client);
+    }
+  }
+});
+
 test('existing Form, data state and Layout addresses keep working', async ({page}) => {
-  for (const [route, title] of [
-    ['patterns/form/basic', '기본 정보'],
-    ['patterns/form/states', '읽기 전용과 비활성'],
-    ['patterns/layout', '앱 레이아웃'],
+  // Documents merged into another one still open from their former address.
+  for (const [former, route, title] of [
+    ['form/basic', 'form/basic', '기본 입력과 수정'],
+    ['form/profile', 'form/basic', '기본 입력과 수정'],
+    ['form/preferences', 'form/basic', '기본 입력과 수정'],
+    ['form/states', 'form/basic', '기본 입력과 수정'],
+    ['form/password', 'form/project', '입력 검증과 오류 처리'],
+    ['form/booking', 'form/project', '입력 검증과 오류 처리'],
+    ['form/inquiry', 'files', '파일 관리'],
+    ['layout', 'layout', '앱 레이아웃'],
   ]) {
-    await page.goto(`/index.html#/${route}`);
+    await page.goto(`/index.html#/patterns/${former}`);
+    await expect(page).toHaveURL(new RegExp(`#/patterns/${route}(\\?|$)`));
     await expect(page.getByRole('heading', {level:1, name:title, exact:true})).toBeVisible();
   }
   await page.goto('/index.html#/patterns/data-states?section=data-state-query');

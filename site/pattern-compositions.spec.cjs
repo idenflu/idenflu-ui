@@ -184,7 +184,7 @@ test('the largest order amounts stay whole on one line with larger text', {tag:'
   await render(page, code);
   await page.addStyleTag({content:'body { margin:0; } main { padding:20px; }'});
   await page.evaluate(() => {
-    for (const [name, value] of [['--font-size-base', '18px'], ['--line-height-base', '28px'], ['--control-base-height', '44px']]) {
+    for (const [name, value] of [['--ids-font-size-base', '18px'], ['--ids-line-height-base', '28px'], ['--ids-control-base-height', '44px']]) {
       document.documentElement.style.setProperty(name, value);
     }
   });
@@ -255,7 +255,7 @@ test('the partner form separates its groups without a line above the first one',
         return borderTopWidth === '0px' ? null : borderTopColor;
       }),
       actions:getComputedStyle(node.querySelector('button[type="submit"]').parentElement.parentElement).borderTopColor,
-      subtle:token('--border-subtle'), border:token('--border'),
+      subtle:token('--ids-border-subtle'), border:token('--ids-border'),
     };
     probe.remove();
     return result;

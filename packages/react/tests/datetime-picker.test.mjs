@@ -35,7 +35,7 @@ async function edit(input, value) {
 }
 async function blur(input) { await act(async () => input.dispatchEvent(new dom.window.FocusEvent('focusout', { bubbles: true }))); }
 async function validity(control) { let valid; await act(async () => { valid = control.checkValidity(); }); return valid; }
-const inputs = container => [...container.querySelectorAll('.idsDateTimePicker-root .idsField-input')];
+const inputs = container => [...container.querySelectorAll('.idsField-root .idsField-input')];
 const trigger = container => container.querySelector('.idsField-action');
 const popup = container => container.querySelector('.idsDateTimePicker-popup');
 const button = (container, text) => [...container.querySelectorAll('button')].find(element => element.textContent.trim() === text);
@@ -60,7 +60,7 @@ test('datetime input normalizes compact, ISO and spaced text and submits canonic
   } finally { await f.dispose(); }
 });
 
-test('invalid calendar dates and times remain editable and never replace the committed form value', async () => {
+test('invalid calendar dates and times remain editable, are never published and submit the typed value', async () => {
   const f = fixture(), changes = [];
   try {
     await f.render(h('form', null, h(DateTimePicker, { label: '예약 일시', name: 'booking', defaultValue: '2026-11-12T14:30', onValueChange: value => changes.push(value) })));
@@ -71,7 +71,8 @@ test('invalid calendar dates and times remain editable and never replace the com
       assert.equal(input.value, raw);
       assert.equal(input.getAttribute('aria-invalid'), 'true');
       assert.equal(await validity(input), false);
-      assert.equal(values(form).get('booking'), '2026-11-12T14:30');
+      // An impossible date or time has no canonical form, so the text itself is submitted.
+      assert.equal(values(form).get('booking'), raw);
       assert.equal(changes.length, 0);
     }
     await edit(input, '2026-11-12 15:00');
@@ -131,7 +132,7 @@ test('same-day range validation rejects reversed times without sorting and recov
     assert.equal(end.value, '2026-11-12 08:30');
     assert.equal(changes.length, 0);
     assert.equal(values(form).get('booking-start'), '2026-11-12T09:00');
-    assert.equal(values(form).get('booking-end'), '2026-11-12T17:30');
+    assert.equal(values(form).get('booking-end'), '2026-11-12T08:30');
     await edit(end, '2026-11-12 10:30');
     await blur(end);
     assert.equal(await validity(form), true);
@@ -309,9 +310,16 @@ test('keyboard opens the datetime calendar, moves dates and escapes without publ
     await act(async () => input.focus());
     await key(input, 'ArrowDown', { altKey: true });
     assert.ok(popup(f.container));
+    for (const item of popup(f.container).querySelectorAll('[data-ids-calendar-day], [data-time-value]'))
+      item.className = 'renamed';
     await key(document.activeElement, 'ArrowRight');
     assert.equal(document.activeElement.getAttribute('aria-label'), '2026년 11월 13일');
     await key(document.activeElement, 'Enter');
+    const next = timeOption(f.container, '시', '15');
+    next.getBoundingClientRect = () => ({ top: 132 });
+    next.parentElement.scrollTop = 0;
+    await click(next);
+    assert.equal(next.parentElement.scrollTop, 32, 'the selected time is visible after its class changes');
     assert.ok(popup(f.container));
     assert.equal(changes.length, 0);
     await key(document.activeElement, 'Escape');
@@ -340,7 +348,7 @@ test('seconds are selectable, submitted, normalized and constrained at second pr
     assert.equal(values(form).get('booking'), '2026-11-12T14:31:00');
     await edit(input, '2026-11-12 14:31:06'); await key(input, 'Enter');
     assert.equal(await validity(input), false);
-    assert.equal(values(form).get('booking'), '2026-11-12T14:31:00');
+    assert.equal(values(form).get('booking'), '2026-11-12T14:31:06');
   } finally { await f.dispose(); }
 });
 
@@ -369,8 +377,12 @@ test('seconds are opt-in and secondStep applies to inputs and bounded choices', 
     assert.equal(f.container.querySelector('[role="listbox"][aria-label="초"]'), null);
     await click(button(popup(f.container), '취소'));
     const input = inputs(f.container)[0];
-    await edit(input, '2026-11-12 14:30:00'); await key(input, 'Enter');
+    await edit(input, '2026-11-12 14:30:15'); await key(input, 'Enter');
     assert.equal(await validity(input), false);
+    // Zero seconds, as a browser or a database writes them, are the same minute.
+    await edit(input, '2026-11-12 14:30:00'); await key(input, 'Enter');
+    assert.equal(await validity(input), true);
+    assert.equal(input.value, '2026-11-12 14:30');
     await f.render(h(DateTimePicker, { key: 'seconds', label: '초', showSeconds: true, secondStep: 5, defaultValue: '2026-11-12T14:30', min: '2026-11-12T14:30:02', max: '2026-11-12T14:30:09' }));
     await click(trigger(f.container));
     assert.equal(timeOption(f.container, '초', '00').disabled, true);

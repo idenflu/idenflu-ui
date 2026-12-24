@@ -32,10 +32,10 @@ export function ringShape({ size = "md", thickness, track = true, arcLength }: C
   return {
     className: "idsSpinner-ring",
     vars: ratio === undefined ? undefined : {
-      "--_spinner-arc": dash(32 * ratio),
-      "--_spinner-arc-short": dash(18 * ratio),
-      "--_spinner-arc-long": dash(68 * ratio),
-      "--_spinner-arc-shift": Number((25 * ratio).toFixed(2)),
+      "--_ids-spinner-arc": dash(32 * ratio),
+      "--_ids-spinner-arc-short": dash(18 * ratio),
+      "--_ids-spinner-arc-long": dash(68 * ratio),
+      "--_ids-spinner-arc-shift": Number((25 * ratio).toFixed(2)),
     },
     children: <SpinnerRing size={size} strokeWidth={strokeOf(size, thickness)} track={track} />,
   };

@@ -104,6 +104,7 @@ test('ten compositions name a copied source, its components and regions that all
     assert.deepEqual([...new Set(areas.match(/[a-z]+/g))].sort(),blocks.map(block=>block.area).sort(),source);
     if(pattern) assert.ok(routes.includes(pattern.href.replace('#/','')),pattern.href);
   }
+  assert.deepEqual(usedComponents('import { RotateIcon, SearchIcon } from "@idenflu/idf-ui-react/icons";'),[{name:'Icons',route:'foundations/icons'}]);
   assert.deepEqual(usedComponents('import {\n  Drawer, DrawerTitle, SelectableListItem, TableRow, type ChipColor,\n} from "@idenflu/idf-ui-react";').map(item=>item.name),['Drawer','SelectableList','Table']);
 });
 
@@ -121,17 +122,31 @@ const behaviors={
     assert.equal(details.open,false);
     assert.ok(notice() && !details.contains(notice()));
     assert.equal(summary(),'전체 · 기본 순서 · 1페이지');
-    await click(root,'조회');
-    assert.equal(notice(),undefined);
-    assert.equal(summary(),'조회 중 · 검색어 결제 · 항목 수는 이전 조회 기준');
-    await wait(500);
+    // Hold the simulated response until the pending state has been inspected.
+    // Rendering under concurrent browser tests can outlast the 400 ms response.
+    const schedule=window.setTimeout;
+    let respond;
+    window.setTimeout=(callback,delay,...args)=>{
+      if (delay!==400) return schedule.call(window,callback,delay,...args);
+      respond=()=>callback(...args);
+      return 0;
+    };
+    try {
+      await click(root,'조회');
+      assert.equal(notice(),undefined);
+      assert.equal(summary(),'조회 중 · 검색어 결제 · 항목 수는 이전 조회 기준');
+      assert.equal(typeof respond,'function');
+    } finally {
+      window.setTimeout=schedule;
+    }
+    await act(respond);
     assert.equal(rows(),1);
     assert.equal(summary(),'검색어 결제 · 기본 순서 · 1페이지');
     assert.match(root.querySelector('tbody').textContent,/결제 흐름 개선/);
   },
   async masterDetail(root) {
     const pick=async name=>{
-      await act(()=>[...root.querySelectorAll('.idsSelectableList-item')].find(item=>item.textContent.includes(name)).click());
+      await act(()=>[...root.querySelectorAll('button[aria-current]')].find(item=>item.textContent.includes(name)).click());
       await wait(500);
       return named(root,'section','프로젝트 상세').textContent;
     };
@@ -180,10 +195,10 @@ const behaviors={
   async basicForm(root) {
     const name=()=>field(root,'거래처명');
     // Lines separate the three groups; there is none above the first one.
-    assert.deepEqual([...root.querySelectorAll('form > section')].map(section=>/border-top:[^;]*--border-subtle/.test(section.getAttribute('style'))),[false,true,true]);
-    // Save is the only button in the primary color.
-    assert.ok(named(root,'button','취소').matches('.idsButton-outline.idsButton-secondary'));
-    assert.ok(named(root,'button','저장').matches('.idsButton-default.idsButton-primary'));
+    assert.deepEqual([...root.querySelectorAll('form > section')].map(section=>/border-top:[^;]*--ids-border-subtle/.test(section.getAttribute('style'))),[false,true,true]);
+    // Only Save submits the form.
+    assert.equal(named(root,'button','취소').type,'button');
+    assert.equal(named(root,'button','저장').type,'submit');
     await type(name(),'새 거래처');
     assert.match(status(root),/저장하지 않은 변경/);
     await click(root,'취소');
@@ -214,7 +229,7 @@ const behaviors={
     await enter('20');
     assert.equal(total(),'4,015,000원');
     assert.deepEqual(summary()[0],['공급가액','3,650,000원','부가세 (10%)','365,000원']);
-    await act(()=>quantity().closest('.idsField-group').querySelector('button').click());
+    await click(root,'광전 센서 수량 증가');
     assert.equal(total(),'4,067,800원');
     // A quantity out of range is not ordered with the previous one.
     for(const value of ['0','']) {

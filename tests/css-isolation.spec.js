@@ -26,7 +26,7 @@ async function hostMetrics(page) {
 function packageFont(page) {
   return page.evaluate(() => {
     const probe = document.createElement('span');
-    probe.style.fontFamily = 'var(--font-family-body)';
+    probe.style.fontFamily = 'var(--ids-font-family-body)';
     document.getElementById('components').append(probe);
     const font = getComputedStyle(probe).fontFamily;
     probe.remove();
@@ -120,9 +120,9 @@ test('Chip hover shows a border on enabled unpressed actions and a background on
     await page.mouse.move(0, 0);
     const { shadow, ...before } = await appearance(chip);
     const targetBefore = await appearance(target);
-    const color = await chip.evaluate(element => getComputedStyle(element).getPropertyValue('--_chip-border-hover').trim());
+    const color = await chip.evaluate(element => getComputedStyle(element).getPropertyValue('--_ids-chip-border-hover').trim());
     await target.hover();
-    await expect(chip).toHaveCSS('--_chip-border', color);
+    await expect(chip).toHaveCSS('--_ids-chip-border', color);
     const { shadow: hoveredShadow, ...after } = await appearance(chip);
     expect(hoveredShadow).not.toBe(shadow);
     expect(after).toEqual(before);
@@ -183,7 +183,7 @@ test('Chip hover shows a border on enabled unpressed actions and a background on
 
 test('pressed styles apply to ordinary Chip buttons while closable Chip keeps its label colors', { tag: '@theme' }, async ({ page }, testInfo) => {
   const { Chip } = require('../packages/react/dist/index.cjs');
-  const palette = { neutral:'--primary-lightest', primary:'--primary', secondary:'--secondary-darkest', success:'--success', warning:'--warning', danger:'--danger' };
+  const palette = { neutral:'--ids-primary-lightest', primary:'--ids-primary', secondary:'--ids-secondary-darkest', success:'--ids-success', warning:'--ids-warning', danger:'--ids-danger' };
   await setup(page);
   const markup = renderToStaticMarkup(React.createElement(React.Fragment, null,
     ...Object.keys(palette).map(color => React.createElement(Chip, { key: color, color, 'aria-pressed': true }, color)),
@@ -207,20 +207,20 @@ test('pressed styles apply to ordinary Chip buttons while closable Chip keeps it
   for (const [color, background] of Object.entries(palette)) {
     const chip = container.getByRole('button', {name:color, exact:true});
     await expect(chip).toHaveCSS('background-color', await tokenColor(background));
-    await expect(chip).toHaveCSS('color', await tokenColor(color === 'neutral' ? '--primary' : '--text-on-color'));
+    await expect(chip).toHaveCSS('color', await tokenColor(color === 'neutral' ? '--ids-primary' : '--ids-text-on-color'));
   }
   const remove = container.getByRole('button', {name:'프로젝트 제거', exact:true});
   const closable = remove.locator('..');
   await expect(closable.getByRole('button')).toHaveCount(1);
   await expect(closable.locator('[aria-pressed]')).toHaveCount(0);
-  await expect(closable).toHaveCSS('background-color', await tokenColor('--primary-lightest'));
-  await expect(remove.locator('svg')).toHaveCSS('stroke', await tokenColor('--primary'));
+  await expect(closable).toHaveCSS('background-color', await tokenColor('--ids-primary-lightest'));
+  await expect(remove.locator('svg')).toHaveCSS('stroke', await tokenColor('--ids-primary'));
   // Disabled wins over pressed so an unavailable selection does not look active.
   const disabled = container.getByRole('button', {name:'비활성', exact:true});
   await expect(disabled).toBeDisabled();
   await expect(disabled).toHaveAttribute('aria-pressed', 'true');
-  await expect(disabled).toHaveCSS('background-color', await tokenColor('--surface-disabled'));
-  await expect(disabled).toHaveCSS('color', await tokenColor('--text-disabled'));
+  await expect(disabled).toHaveCSS('background-color', await tokenColor('--ids-surface-disabled'));
+  await expect(disabled).toHaveCSS('color', await tokenColor('--ids-text-disabled'));
 });
 
 for (const variant of ['default', 'divided']) {
@@ -311,8 +311,8 @@ test('Tabs use shared control sizing and orientation styles with only package CS
   await expect(list).toHaveCSS('overflow-x', 'auto');
   expect(await list.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);
   await expect(selected).toHaveCSS('min-height', '36px');
-  await expect(selected).toHaveCSS('color', await tokenColor('--primary'));
-  await expect(disabled).toHaveCSS('color', await tokenColor('--text-disabled'));
+  await expect(selected).toHaveCSS('color', await tokenColor('--ids-primary'));
+  await expect(disabled).toHaveCSS('color', await tokenColor('--ids-text-disabled'));
   await expect(disabled).toBeDisabled();
   await expect(horizontal.getByRole('button', {name:'비활성 탭 닫기'})).toBeDisabled();
   await expect(horizontal.locator('.idsTabs-panel[hidden]').first()).toBeHidden();
@@ -322,10 +322,10 @@ test('Tabs use shared control sizing and orientation styles with only package CS
     const style = getComputedStyle(element, '::after');
     return {width:style.width, color:style.backgroundColor};
   });
-  expect(marker).toEqual({width:'2px',color:await tokenColor('--primary')});
+  expect(marker).toEqual({width:'2px',color:await tokenColor('--ids-primary')});
   await selected.focus();
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Tab');
   await expect(selected).toBeFocused();
-  await expect(selected).toHaveCSS('box-shadow', `${await tokenColor('--focus')} 0px 0px 0px 2px inset`);
+  await expect(selected).toHaveCSS('box-shadow', `${await tokenColor('--ids-focus')} 0px 0px 0px 2px inset`);
 });

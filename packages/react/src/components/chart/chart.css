@@ -1,78 +1,101 @@
 /*
- * Colors that no shared role covers. The muted bar keeps 3:1 on a card without an outline
- * and 4.5:1 under the numbers of a stacked bar. The series colors follow the brand color and
- * stay apart in both themes, also for red and green color blindness.
+ * Colors of the charts alone, so they stay the same when an app changes its brand color.
+ * The muted bar keeps 3:1 on a card without an outline and 4.5:1 under the numbers of a stacked bar.
  * Measurements: docs/reference/charts.md.
  */
 :where(.idsChart-root, .idsSparkline-root, .idsProportionBar-root, .idsChartMarker-root) {
-  --_chart-muted: #8495ad;
-  --_chart-on-muted: var(--color-ink);
-  --_chart-green: #109d7b;
-  --_chart-orange: #d8621a;
-  --_chart-violet: #a67ad6;
-  --_chart-fill: var(--primary-lightest);
+  --_ids-chart-muted: #868e9d;
+  --_ids-chart-on-muted: var(--ids-color-ink);
+  --_ids-chart-blue: #438af5;
+  --_ids-chart-green: #008466;
+  --_ids-chart-orange: #e46920;
+  --_ids-chart-violet: #9551bd;
+  /* Under the numbers on green and violet, which are darker than the other colors here. */
+  --_ids-chart-on-deep: var(--ids-color-white);
+  --_ids-chart-fill-share: 13%;
+  /* Some colors are nearly as light as each other here, so a gap keeps slices apart without color. */
+  --_ids-pie-gap: 2px;
+  /* Mixed into the slice at the pointer. Numbers on the default colors then need one color. */
+  --_ids-pie-shade: black;
+  --_ids-pie-shade-share: 18%;
+  --_ids-pie-on-shade: var(--ids-color-white);
 }
 
-:where([data-theme="dark"]) :where(.idsChart-root, .idsSparkline-root, .idsProportionBar-root, .idsChartMarker-root) {
-  --_chart-muted: #667791;
-  --_chart-on-muted: var(--color-white);
-  --_chart-green: #12b382;
-  --_chart-orange: #e07a2c;
-  --_chart-violet: #ae5ecf;
-  /* The dark --primary-lightest is darker than a card, so a filled area would read as a hole. */
-  --_chart-fill: color-mix(in srgb, var(--primary) 20%, transparent);
+@scope ([data-theme="dark"]) to ([data-theme="light"]) {
+  :where(.idsChart-root, .idsSparkline-root, .idsProportionBar-root, .idsChartMarker-root):where(:scope, :scope *) {
+    --_ids-chart-muted: #667791;
+    --_ids-chart-on-muted: var(--ids-color-white);
+    --_ids-chart-blue: #7fabee;
+    --_ids-chart-green: #10c37b;
+    --_ids-chart-orange: #f4750b;
+    --_ids-chart-violet: #b95ef2;
+    --_ids-chart-on-deep: var(--ids-color-ink);
+    --_ids-chart-fill-share: 19%;
+    --_ids-pie-gap: 0px;
+    --_ids-pie-shade: white;
+    --_ids-pie-shade-share: 27%;
+    --_ids-pie-on-shade: var(--ids-color-ink);
+  }
 }
 
 /* The `colors` of a chart, which it writes on its root for both themes. */
 :where(.idsChart-root, .idsProportionBar-root) {
-  --_chart-given-1: var(--_chart-light-1);
-  --_chart-given-2: var(--_chart-light-2);
-  --_chart-given-3: var(--_chart-light-3);
-  --_chart-given-4: var(--_chart-light-4);
+  --_ids-chart-given-1: var(--_ids-chart-light-1);
+  --_ids-chart-given-2: var(--_ids-chart-light-2);
+  --_ids-chart-given-3: var(--_ids-chart-light-3);
+  --_ids-chart-given-4: var(--_ids-chart-light-4);
 }
 
-:where([data-theme="dark"]) :where(.idsChart-root, .idsProportionBar-root) {
-  --_chart-given-1: var(--_chart-dark-1);
-  --_chart-given-2: var(--_chart-dark-2);
-  --_chart-given-3: var(--_chart-dark-3);
-  --_chart-given-4: var(--_chart-dark-4);
+@scope ([data-theme="dark"]) to ([data-theme="light"]) {
+  :where(.idsChart-root, .idsProportionBar-root):where(:scope, :scope *) {
+    --_ids-chart-given-1: var(--_ids-chart-dark-1);
+    --_ids-chart-given-2: var(--_ids-chart-dark-2);
+    --_ids-chart-given-3: var(--_ids-chart-dark-3);
+    --_ids-chart-given-4: var(--_ids-chart-dark-4);
+  }
 }
 
 /*
- * A color of the app comes first: of the series, then of the chart. The public --chart-*
+ * A color of the app comes first: of the series, then of the chart. The public --ids-chart-*
  * variables are read where the color is drawn, so an ancestor or className can set them.
  */
 :where(.idsChart-svg, .idsChart-svg *)[data-slot="1"] {
-  --_chart-own: var(--_chart-color, var(--_chart-given-1));
-  --_chart-series: var(--_chart-own, var(--chart-series-1, var(--primary)));
-  --_chart-dash: none;
+  --_ids-chart-own: var(--_ids-chart-color, var(--_ids-chart-given-1));
+  --_ids-chart-series: var(--_ids-chart-own, var(--ids-chart-series-1, var(--_ids-chart-blue)));
+  --_ids-chart-dash: none;
 }
 
 :where(.idsChart-svg, .idsChart-svg *)[data-slot="2"] {
-  --_chart-own: var(--_chart-color, var(--_chart-given-2));
-  --_chart-series: var(--_chart-own, var(--chart-series-2, var(--_chart-green)));
-  --_chart-dash: 8 3;
+  --_ids-chart-own: var(--_ids-chart-color, var(--_ids-chart-given-2));
+  --_ids-chart-series: var(--_ids-chart-own, var(--ids-chart-series-2, var(--_ids-chart-green)));
+  --_ids-chart-dash: 8 3;
 }
 
 :where(.idsChart-svg, .idsChart-svg *)[data-slot="3"] {
-  --_chart-own: var(--_chart-color, var(--_chart-given-3));
-  --_chart-series: var(--_chart-own, var(--chart-series-3, var(--_chart-orange)));
-  --_chart-dash: 3 3;
+  --_ids-chart-own: var(--_ids-chart-color, var(--_ids-chart-given-3));
+  --_ids-chart-series: var(--_ids-chart-own, var(--ids-chart-series-3, var(--_ids-chart-orange)));
+  --_ids-chart-dash: 3 3;
 }
 
 :where(.idsChart-svg, .idsChart-svg *)[data-slot="4"] {
-  --_chart-own: var(--_chart-color, var(--_chart-given-4));
-  --_chart-series: var(--_chart-own, var(--chart-series-4, var(--_chart-violet)));
-  --_chart-dash: 9 3 2 3;
+  --_ids-chart-own: var(--_ids-chart-color, var(--_ids-chart-given-4));
+  --_ids-chart-series: var(--_ids-chart-own, var(--ids-chart-series-4, var(--_ids-chart-violet)));
+  --_ids-chart-dash: 9 3 2 3;
+}
+
+/* The rest of a PieChart and a ProportionBar, which has idsChart-root only with a legend. */
+:where(.idsPieChart-root, .idsProportionBar-root) [data-slot="5"],
+:where(.idsChartMarker-root)[data-slot="5"] {
+  --_ids-chart-series: var(--_ids-chart-color, var(--ids-chart-bar-muted, var(--_ids-chart-muted)));
 }
 
 .idsChart-root {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-02);
+  gap: var(--ids-space-02);
   min-width: 0;
-  color: var(--text);
+  color: var(--ids-text);
   /* On paper the legend and the plot stay on one page. */
   break-inside: avoid;
 }
@@ -80,9 +103,9 @@
 .idsChart-note,
 .idsChart-empty {
   margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
 }
 
 /* Takes the height of the marks it stands in for, so a table row keeps its size. */
@@ -101,55 +124,55 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-01) var(--space-03);
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
+  gap: var(--ids-space-01) var(--ids-space-03);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
 
-  &[data-align="center"] {
+  &:where([data-align="center"]) {
     justify-content: center;
   }
 
-  &[data-align="end"] {
+  &:where([data-align="end"]) {
     justify-content: flex-end;
   }
 }
 
-.idsChart-root[data-legend="bottom"] > .idsChart-legend {
+:where(.idsChart-root[data-legend="bottom"]) > .idsChart-legend {
   order: 1;
 }
 
 /* A list beside the plot. Alignment then runs down the same height. */
-.idsChart-root[data-legend="right"] {
+.idsChart-root:where([data-legend="right"]) {
   grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: var(--space-04);
+  column-gap: var(--ids-space-04);
 
-  & > .idsChart-legend {
+  :where(&) > .idsChart-legend {
     grid-area: 1 / 2;
     flex-flow: column nowrap;
     align-items: stretch;
   }
 
-  & > :is(.idsChart-plot, .idsProportionBar-plot) {
+  :where(&) > :is(.idsChart-plot, .idsProportionBar-plot, .idsPieChart-frame) {
     grid-area: 1 / 1;
     align-self: start;
   }
 
-  & .idsLineChart-latest {
+  :where(&) .idsLineChart-latest {
     margin-inline-start: auto;
-    padding-inline-start: var(--space-02);
+    padding-inline-start: var(--ids-space-02);
   }
 }
 
 .idsChart-key {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-01);
+  gap: var(--ids-space-01);
   min-width: 0;
 
-  &[data-emphasized] {
-    color: var(--text);
-    font-weight: var(--font-weight-semibold);
+  &:where([data-emphasized="true"]) {
+    color: var(--ids-text);
+    font-weight: var(--ids-font-weight-semibold);
   }
 }
 
@@ -157,29 +180,22 @@
 .idsChart-tooltip {
   box-sizing: border-box;
   position: absolute;
-  z-index: var(--z-tooltip);
+  z-index: var(--ids-z-tooltip);
   display: grid;
-  gap: var(--space-01);
+  gap: var(--ids-space-01);
   width: max-content;
   max-width: min(280px, calc(100vw - 24px));
-  border: 1px solid var(--border);
-  border-radius: var(--control-radius);
-  padding: var(--space-02) var(--space-03);
-  background: var(--surface-raised);
-  color: var(--text-secondary);
-  box-shadow: var(--shadow-popup);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
+  border: 1px solid var(--ids-border);
+  border-radius: var(--ids-control-radius);
+  padding: var(--ids-space-02) var(--ids-space-03);
+  background: var(--ids-surface-raised);
+  color: var(--ids-text-secondary);
+  box-shadow: var(--ids-shadow-popup);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
   text-align: start;
   /* Never between the cursor and the chart. */
   pointer-events: none;
-
-  &:popover-open {
-    position: fixed;
-    inset: auto;
-    margin: 0;
-    overflow: visible;
-  }
 
   /* A kept one would cover the chart on paper, where the legend and the numbers remain. */
   @media print {
@@ -193,34 +209,27 @@
 }
 
 .idsChart-tooltipTitle {
-  color: var(--text);
-  font-weight: var(--font-weight-semibold);
+  color: var(--ids-text);
+  font-weight: var(--ids-font-weight-semibold);
 }
 
 .idsChart-tooltipRow {
   display: flex;
   align-items: center;
-  gap: var(--space-01);
+  gap: var(--ids-space-01);
 
-  & > span {
+  & > :where(span) {
     min-width: 0;
-    overflow-wrap: anywhere;
   }
 
-  & > b {
+  & > :where(b) {
     flex: none;
     margin-inline-start: auto;
-    padding-inline-start: var(--space-03);
-    color: var(--text);
-    font-weight: var(--font-weight-semibold);
+    padding-inline-start: var(--ids-space-03);
+    color: var(--ids-text);
+    font-weight: var(--ids-font-weight-semibold);
     font-variant-numeric: tabular-nums;
   }
-}
-
-.idsChart-svg.idsChart-mark {
-  display: inline-block;
-  flex: none;
-  vertical-align: -0.1em;
 }
 
 /*
@@ -234,7 +243,7 @@
   height: 0;
   overflow: hidden;
   visibility: hidden;
-  font-size: var(--font-size-caption);
+  font-size: var(--ids-font-size-caption);
 }
 
 .idsChart-ruler {
@@ -251,7 +260,7 @@
   user-select: none;
 
   &:focus-visible {
-    outline: 2px solid var(--focus);
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
     outline-offset: 2px;
   }
 }
@@ -261,108 +270,124 @@
   /* Positions are computed from the left edge in every writing direction. */
   direction: ltr;
 
-  &:not(.idsChart-mark) {
+  &:where(:not(.idsChart-mark)) {
     width: 100%;
   }
 
-  & text {
-    fill: var(--text-secondary);
+  & :where(text) {
+    fill: var(--ids-text-secondary);
     font-family: inherit;
-    font-size: var(--font-size-caption);
+    font-size: var(--ids-font-size-caption);
     font-variant-numeric: tabular-nums;
   }
 
-  & .idsChart-axis[data-active] {
-    fill: var(--text);
-    font-weight: var(--font-weight-semibold);
+  :where(&) .idsChart-axis:where([data-active="true"]) {
+    fill: var(--ids-text);
+    font-weight: var(--ids-font-weight-semibold);
   }
 
   /* A halo in the background color keeps numbers readable over lines and bars. */
-  & :is(.idsChart-value, .idsChart-referenceLabel) {
-    stroke: var(--chart-surface, var(--surface-raised));
+  :where(&) :is(.idsChart-value, .idsChart-referenceLabel) {
+    stroke: var(--ids-chart-surface, var(--ids-surface-raised));
     stroke-width: 3px;
     paint-order: stroke;
   }
 
-  & .idsChart-value:not([data-tone="muted"]) {
-    fill: var(--text);
-    font-weight: var(--font-weight-semibold);
+  :where(&) .idsChart-value:where(:not([data-tone="muted"])) {
+    fill: var(--ids-text);
+    font-weight: var(--ids-font-weight-semibold);
   }
 
   /*
    * White while it keeps 4.5:1 on the bar and black on anything lighter, so a number is
    * readable on every color, also one from the app. y is the luminance of the bar.
    */
-  & .idsBarChart-inside {
-    --_white: clamp(0, (0.1833 - y) * 100000, 1);
+  :where(&) :is(.idsBarChart-inside, .idsPieChart-label) {
+    --_ids-white: clamp(0, (0.1833 - y) * 100000, 1);
 
-    fill: color(from var(--_bar-fill) xyz-d65 calc(0.9505 * var(--_white)) var(--_white) calc(1.0891 * var(--_white)));
-    font-weight: var(--font-weight-semibold);
+    fill: color(from var(--_ids-bar-fill) xyz-d65 calc(0.9505 * var(--_ids-white)) var(--_ids-white) calc(1.0891 * var(--_ids-white)));
+  }
+
+  /* Values inside slices and stacked bars stay lighter than totals and key legend values. */
+  :where(&) .idsPieChart-label,
+  :where(&) [data-inside="true"] {
+    font-weight: var(--ids-font-weight-medium);
   }
 
   /* Browsers without relative colors get the numbers that suit the default colors. */
   @supports not (color: color(from red xyz-d65 x y z)) {
-    & .idsBarChart-inside {
-      fill: var(--color-ink);
+    :where(&) :is(.idsBarChart-inside, .idsPieChart-label) {
+      fill: var(--ids-color-ink);
 
-      &[data-slot="1"] {
-        fill: var(--text-on-color);
+      &:where([data-slot="2"], [data-slot="4"]) {
+        fill: var(--_ids-chart-on-deep);
       }
 
-      &[data-tone="muted"] {
-        fill: var(--_chart-on-muted);
+      &:where([data-tone="muted"], .idsPieChart-label[data-slot="5"]) {
+        fill: var(--_ids-chart-on-muted);
       }
+    }
+
+    :where(& [data-active="true"]:not([data-selected="true"])) > .idsPieChart-label {
+      fill: var(--_ids-pie-on-shade);
     }
   }
 
-  & .idsLineChart-end {
-    fill: var(--text);
+  :where(&) :is(.idsLineChart-end, .idsPieChart-outside) {
+    fill: var(--ids-text);
   }
 
-  & .idsLineChart-endValue,
-  & [data-emphasis="strong"] > .idsLineChart-end {
-    font-weight: var(--font-weight-semibold);
+  :where(&) .idsLineChart-endValue,
+  :where(& [data-emphasis="strong"]) > .idsLineChart-end {
+    font-weight: var(--ids-font-weight-semibold);
   }
+}
+
+.idsChart-svg:where(.idsChart-mark) {
+  display: inline-block;
+  flex: none;
+  vertical-align: -0.1em;
 }
 
 .idsChart-guide {
-  stroke: var(--chart-grid, var(--border-subtle));
+  stroke: var(--ids-chart-grid, var(--ids-border-subtle));
 }
 
 .idsChart-baseline {
-  stroke: var(--chart-baseline, var(--border-strong));
+  stroke: var(--ids-chart-baseline, var(--ids-border-strong));
 }
 
 .idsChart-band {
-  fill: var(--chart-selection, var(--surface-selected));
+  fill: var(--ids-chart-selection, var(--ids-surface-selected));
 }
 
-/* A line in a color of the app is filled with a tint of it. */
+/* Keep the area in the color of its line, even when the line is not the first series. */
 .idsChart-area {
-  --_chart-tint: color-mix(in srgb, var(--_chart-own) 16%, transparent);
+  --_ids-chart-tint: color-mix(in srgb, var(--_ids-chart-own) 16%, transparent);
+  --_ids-chart-fill: color-mix(in srgb, var(--_ids-chart-series) var(--_ids-chart-fill-share), transparent);
 
-  fill: var(--chart-area, var(--_chart-tint, var(--_chart-fill)));
+  fill: var(--ids-chart-area, var(--_ids-chart-tint, var(--_ids-chart-fill)));
 }
 
 /* Thinner than a series, without markers or a pattern, so it never reads as one. */
 .idsChart-reference {
-  stroke: var(--chart-reference, var(--text-secondary));
+  stroke: var(--ids-chart-reference, var(--ids-text-secondary));
   stroke-width: 1;
 }
 
-.idsChart-svg .idsChart-referenceLabel {
-  fill: var(--chart-reference, var(--text-secondary));
+:where(.idsChart-svg) .idsChart-referenceLabel {
+  fill: var(--ids-chart-reference, var(--ids-text-secondary));
 }
 
 .idsChart-marker {
-  fill: var(--_chart-series);
+  fill: var(--_ids-chart-series);
 
-  .idsChart-plot & {
-    stroke: var(--chart-surface, var(--surface-raised));
+  :where(.idsChart-plot) & {
+    stroke: var(--ids-chart-surface, var(--ids-surface-raised));
     stroke-width: 1.5;
   }
 
-  &[data-quiet] {
+  &:where([data-quiet="true"]) {
     display: none;
   }
 }
@@ -371,31 +396,31 @@
 .idsBarChart-bar,
 .idsBarChart-hatchLine,
 .idsBarChart-inside {
-  --_bar-fill: var(--_chart-own, var(--chart-bar-emphasis, var(--primary)));
+  --_ids-bar-fill: var(--_ids-chart-own, var(--ids-chart-bar-emphasis, var(--ids-chart-series-1, var(--_ids-chart-blue))));
 
   /* From the second series on, the color of the same slot in a LineChart. */
   &:where([data-slot]:not([data-slot="1"])) {
-    --_bar-fill: var(--_chart-series);
+    --_ids-bar-fill: var(--_ids-chart-series);
   }
 
-  &[data-tone="muted"] {
-    --_bar-fill: var(--_chart-color, var(--chart-bar-muted, var(--_chart-muted)));
+  &:where([data-tone="muted"]) {
+    --_ids-bar-fill: var(--_ids-chart-color, var(--ids-chart-bar-muted, var(--_ids-chart-muted)));
   }
 }
 
 .idsBarChart-fill,
 .idsBarChart-hatchLine {
-  fill: var(--_bar-fill);
+  fill: var(--_ids-bar-fill);
 }
 
 .idsBarChart-hatchGround {
-  fill: var(--chart-surface, var(--surface-raised));
+  fill: var(--ids-chart-surface, var(--ids-surface-raised));
 }
 
 .idsBarChart-outline {
   display: none;
   fill: none;
-  stroke: var(--_bar-fill);
+  stroke: var(--_ids-bar-fill);
 }
 
 /* Shown in forced colors, where every series shares one color. */
@@ -403,24 +428,24 @@
   display: none;
 }
 
-.idsBarChart-bar > [data-end] {
-  rx: var(--chart-bar-radius, 0);
+.idsBarChart-bar > :where([data-end]) {
+  rx: var(--ids-chart-bar-radius, 0);
 }
 
 /* Hatching needs an edge of its own. */
-.idsBarChart-bar[data-incomplete]:not([data-thin]) > .idsBarChart-outline {
+:where(.idsBarChart-bar[data-incomplete="true"]:not([data-thin="true"])) > .idsBarChart-outline {
   display: inline;
 }
 
 .idsBarChart-bordered {
-  & .idsBarChart-bar:not([data-thin]) > .idsBarChart-outline {
+  :where(& .idsBarChart-bar:not([data-thin="true"])) > .idsBarChart-outline {
     display: inline;
-    stroke: var(--chart-bar-border, var(--text-muted));
+    stroke: var(--ids-chart-bar-border, var(--ids-text-muted));
   }
 
   /* Bars thinner than an outline keep the solid muted fill. */
-  & :is(.idsBarChart-bar, .idsBarChart-inside)[data-tone="muted"]:not([data-thin]) {
-    --_bar-fill: var(--_chart-color, var(--chart-bar-muted, var(--secondary)));
+  :where(&) :is(.idsBarChart-bar, .idsBarChart-inside):where([data-tone="muted"]:not([data-thin="true"])) {
+    --_ids-bar-fill: var(--_ids-chart-color, var(--ids-chart-bar-muted, var(--ids-secondary)));
   }
 }
 
@@ -429,8 +454,8 @@
 }
 
 .idsLineChart-latest {
-  color: var(--text);
-  font-weight: var(--font-weight-semibold);
+  color: var(--ids-text);
+  font-weight: var(--ids-font-weight-semibold);
   font-variant-numeric: tabular-nums;
 }
 
@@ -439,43 +464,41 @@
   grid-template-columns: auto auto;
   column-gap: 1em;
   width: max-content;
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--ids-font-weight-semibold);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .idsLineChart-line {
   fill: none;
-  stroke: var(--_chart-series);
-  stroke-width: var(--chart-line-width, 2px);
-  stroke-dasharray: var(--_chart-dash);
+  stroke: var(--_ids-chart-series);
+  stroke-width: var(--ids-chart-line-width, 2px);
+  stroke-dasharray: var(--_ids-chart-dash);
   stroke-linejoin: round;
 
-  [data-dash="solid"] > & { stroke-dasharray: none; }
-  [data-dash="dashed"] > & { stroke-dasharray: 8 3; }
-  [data-dash="dotted"] > & { stroke-dasharray: 3 3; }
-  [data-dash="dash-dot"] > & { stroke-dasharray: 9 3 2 3; }
-  [data-emphasis="strong"] > & { stroke-width: calc(var(--chart-line-width, 2px) + 1px); }
-  [data-emphasis="quiet"] > & { stroke-width: calc(var(--chart-line-width, 2px) * 0.75); }
+  :where([data-dash="solid"]) > & { stroke-dasharray: none; }
+  :where([data-dash="dashed"]) > & { stroke-dasharray: 8 3; }
+  :where([data-dash="dotted"]) > & { stroke-dasharray: 3 3; }
+  :where([data-dash="dash-dot"]) > & { stroke-dasharray: 9 3 2 3; }
+  :where([data-emphasis="strong"]) > & { stroke-width: calc(var(--ids-chart-line-width, 2px) + 1px); }
+  :where([data-emphasis="quiet"]) > & { stroke-width: calc(var(--ids-chart-line-width, 2px) * 0.75); }
 }
 
 .idsLineChart-leader {
-  stroke: var(--_chart-series);
+  stroke: var(--_ids-chart-series);
 }
 
 .idsLineChart-cursor {
-  stroke: var(--text-muted);
+  stroke: var(--ids-text-muted);
 }
 
 .idsSparkline-root {
-  --_sparkline-color: var(--chart-series-1, var(--primary));
-
   display: block;
   min-width: 0;
 }
 
 .idsSparkline-neutral {
-  --_sparkline-color: var(--text-muted);
+  --_ids-chart-series: var(--ids-text-muted);
 }
 
 .idsSparkline-plot {
@@ -484,20 +507,20 @@
 
 .idsSparkline-line {
   fill: none;
-  stroke: var(--_sparkline-color);
-  stroke-width: var(--chart-line-width, 2px);
+  stroke: var(--_ids-chart-series);
+  stroke-width: var(--ids-chart-line-width, 2px);
   stroke-linejoin: round;
 }
 
 .idsSparkline-dot {
-  fill: var(--_sparkline-color);
+  fill: var(--_ids-chart-series);
 }
 
 .idsProportionBar-root {
   min-width: 0;
 }
 
-.idsProportionBar-plot[data-tooltip] {
+.idsProportionBar-plot:where([data-tooltip]) {
   position: relative;
   cursor: crosshair;
   touch-action: pan-y;
@@ -521,8 +544,186 @@
 }
 
 .idsProportionBar-segment {
-  fill: var(--_chart-series);
-  rx: var(--chart-bar-radius, 0);
+  fill: var(--_ids-chart-series);
+  rx: var(--ids-chart-bar-radius, 0);
+}
+
+/* Before the list on the right, which takes the dot away at the same strength. */
+.idsPieChart-number {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  /* The number to read, like the latest value of a line. */
+  &:where(:last-child) {
+    color: var(--ids-text);
+    font-weight: var(--ids-font-weight-semibold);
+  }
+
+  /* In one line both numbers read as in the tooltip. */
+  :where(&) + &::before {
+    content: "· ";
+  }
+}
+
+/* PieChart. The frame is as wide as the chart may be, so the legend stays beside or around it. */
+.idsPieChart-root {
+  justify-content: center;
+
+  &:where([data-legend="right"]) {
+    grid-template-columns: minmax(0, var(--_ids-pie-size)) auto;
+
+    /* The numbers line up below each other, whatever the length of the names. */
+    :where(&) > .idsChart-legend {
+      display: grid;
+      grid-template-columns: auto auto;
+      column-gap: var(--ids-space-01);
+      align-content: start;
+      align-items: center;
+
+      &:where([data-align="center"]) {
+        align-content: center;
+      }
+
+      &:where([data-align="end"]) {
+        align-content: end;
+      }
+    }
+
+    :where(&) .idsChart-key {
+      display: contents;
+    }
+
+    :where(& .idsChart-key) > .idsChart-mark {
+      grid-column: 1;
+    }
+
+    :where(&) .idsPieChart-name {
+      grid-column: 2;
+    }
+
+    :where(&) .idsPieChart-number {
+      grid-column: 3;
+      padding-inline-start: var(--ids-space-02);
+      text-align: end;
+    }
+
+    :where(& .idsPieChart-number) + .idsPieChart-number {
+      grid-column: 4;
+
+      &::before {
+        content: none;
+      }
+    }
+  }
+
+  /* The columns do not fill the root here, so it measures the root itself. */
+  :where(&) > .idsChart-measure {
+    grid-column: auto;
+  }
+}
+
+/*
+ * The column of the chart has room for labels outside wherever they are, also in a parent as wide as its content.
+ * The columns on both sides take the rest, so all of them together are as wide as the root without its padding.
+ */
+.idsPieChart-labelsOutside {
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--_ids-pie-room)) minmax(0, 1fr);
+  column-gap: 0;
+
+  :where(&) > :is(.idsChart-legend, .idsChart-measure) {
+    grid-column: 1 / -1;
+  }
+
+  :where(&) > .idsPieChart-frame {
+    grid-column: 2;
+  }
+
+  &:where([data-legend="right"]) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--_ids-pie-room)) auto minmax(0, 1fr);
+
+    :where(&) > .idsChart-legend {
+      grid-column: 3;
+      margin-inline-start: var(--ids-space-04);
+    }
+  }
+}
+
+.idsPieChart-frame {
+  position: relative;
+  justify-self: center;
+  width: 100%;
+  max-width: var(--_ids-pie-size);
+}
+
+/* A slice at the pointer changes its color and the number on it follows. The chosen one grows instead. */
+.idsPieChart-slice,
+.idsPieChart-label {
+  --_ids-bar-fill: var(--_ids-chart-series);
+
+  :where([data-active="true"]:not([data-selected="true"])) > & {
+    --_ids-bar-fill: color-mix(in srgb, var(--_ids-chart-series), var(--_ids-pie-shade) var(--_ids-pie-shade-share));
+  }
+}
+
+.idsPieChart-slice {
+  fill: var(--_ids-bar-fill);
+  stroke: var(--_ids-bar-fill);
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:where([data-moves="true"]) {
+      /* 150ms, which follows the motion scale of an app. */
+      transition: calc(var(--ids-motion-fast) * 1.25) var(--ids-motion-easing-out);
+      transition-property: d, fill, stroke;
+    }
+  }
+}
+
+.idsPieChart-bordered {
+  :where(&) .idsPieChart-slice:where(:not([data-thin="true"])) {
+    stroke: var(--ids-text-muted);
+    stroke-linejoin: round;
+  }
+}
+
+.idsPieChart-leader {
+  fill: none;
+  stroke: var(--_ids-chart-series);
+}
+
+/* As wide as the widest label outside, before it is known whether they fit there. */
+.idsPieChart-widest {
+  display: grid;
+  width: max-content;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Has a width only in forced colors, so the lines to the labels leave room for the markers. */
+.idsPieChart-forced {
+  display: block;
+  width: 0;
+}
+
+/* As wide as the gap between slices in the theme around the chart, where the app gives none. */
+.idsPieChart-gap {
+  display: block;
+  width: var(--_ids-pie-gap);
+}
+
+/* As round as the hole, so a short text has its whole width and nothing covers the ring. */
+.idsPieChart-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  margin: auto;
+  border-radius: 50%;
+  overflow: hidden;
+  color: var(--ids-text);
+  text-align: center;
+  /* The chart behind it answers to the pointer. */
+  pointer-events: none;
 }
 
 /* Every series becomes CanvasText. Markers, patterns, outlines and numbers tell them apart. */
@@ -530,18 +731,18 @@
   .idsChart-svg {
     forced-color-adjust: none;
 
-    & text,
-    & :is(.idsChart-value, .idsLineChart-end, .idsChart-referenceLabel) {
+    & :where(text),
+    :where(&) :is(.idsChart-value, .idsLineChart-end, .idsChart-referenceLabel) {
       fill: CanvasText;
       stroke: Canvas;
     }
 
-    & :is(.idsChart-axis, .idsChart-detail, .idsLineChart-end) {
+    :where(&) :is(.idsChart-axis, .idsChart-detail, .idsLineChart-end, .idsPieChart-outside) {
       stroke: none;
     }
 
     /* A halo keeps a number readable on a solid bar, a pattern and an outlined one. */
-    & .idsBarChart-inside[data-tone] {
+    & :where(.idsBarChart-inside[data-tone], .idsPieChart-label[data-slot]) {
       fill: CanvasText;
       stroke-width: 3px;
       paint-order: stroke;
@@ -554,7 +755,7 @@
     stroke-dasharray: 1 3;
   }
 
-  :is(.idsChart-baseline, .idsChart-reference, .idsLineChart-line, .idsLineChart-leader, .idsSparkline-line) {
+  :is(.idsChart-baseline, .idsChart-reference, .idsLineChart-line, .idsLineChart-leader, .idsPieChart-leader, .idsSparkline-line) {
     stroke: CanvasText;
   }
 
@@ -572,16 +773,46 @@
     fill: Canvas;
   }
 
-  :is(.idsChart-marker, .idsSparkline-dot, .idsProportionBar-segment) {
+  :is(.idsChart-marker, .idsSparkline-dot, .idsProportionBar-segment, .idsPieChart-slice) {
     fill: CanvasText;
 
-    .idsChart-plot & {
+    :where(.idsChart-plot) & {
       stroke: Canvas;
     }
   }
 
-  .idsChart-marker[data-quiet] {
+  /*
+   * Every slice has the same color here, so a line keeps the ones that touch apart and the hidden
+   * markers come back. The chart gets smaller to make room for them.
+   */
+  .idsPieChart-slice {
+    stroke-width: 2px;
+
+    :where([data-active="true"]:not([data-selected="true"])) > & {
+      fill: Highlight;
+    }
+  }
+
+  .idsPieChart-frame:where([data-quiet="true"]) {
+    box-sizing: border-box;
+    padding: 14px;
+
+    :where(&) .idsChart-svg {
+      overflow: visible;
+    }
+  }
+
+  .idsChart-marker:where([data-quiet="true"]) {
     display: inline;
+  }
+
+  .idsPieChart-forced {
+    width: 1px;
+  }
+
+  /* The lines between the slices are enough. */
+  .idsPieChart-gap {
+    width: 0;
   }
 
   .idsBarChart-hatchGround,
@@ -597,19 +828,19 @@
     fill: CanvasText;
   }
 
-  .idsBarChart-root :is(.idsBarChart-bar, .idsBarChart-hatchLine) {
-    --_bar-fill: CanvasText;
+  :where(.idsBarChart-root) :is(.idsBarChart-bar, .idsBarChart-hatchLine) {
+    --_ids-bar-fill: CanvasText;
 
-    &[data-tone="muted"] {
-      --_bar-fill: GrayText;
+    &:where([data-tone="muted"]) {
+      --_ids-bar-fill: GrayText;
     }
   }
 
-  .idsBarChart-root .idsBarChart-bar[data-tone="muted"]:not([data-thin]) {
-    --_bar-fill: Canvas;
+  :where(.idsBarChart-root) .idsBarChart-bar:where([data-tone="muted"]:not([data-thin="true"])) {
+    --_ids-bar-fill: Canvas;
   }
 
-  .idsBarChart-root .idsBarChart-bar:not([data-thin]) > .idsBarChart-outline {
+  :where(.idsBarChart-root .idsBarChart-bar:not([data-thin="true"])) > .idsBarChart-outline {
     display: inline;
     stroke: CanvasText;
   }

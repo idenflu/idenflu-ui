@@ -1,86 +1,85 @@
 .idsAlert-root {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-02);
-  padding: calc(var(--space-03)) var(--space-04);
-  border-radius: var(--control-radius);
+  gap: var(--ids-space-02);
+  padding: calc(var(--ids-space-03)) var(--ids-space-04);
+  border-radius: var(--ids-control-radius);
   background: var(
-    --alert-bg,
-    color-mix(in srgb, var(--alert-border) 10%, var(--canvas))
+    --_ids-alert-bg,
+    color-mix(in srgb, var(--_ids-alert-border) 10%, var(--ids-canvas))
   );
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-body);
+  font-size: var(--ids-font-size-body);
+  line-height: var(--ids-line-height-body);
 
-  & .idsAlert-icon {
+  :where(&) .idsAlert-icon {
     display: flex;
     flex: none;
     align-items: center;
     min-height: 1lh;
-    color: var(--alert-border);
+    color: var(--_ids-alert-border);
 
-    & > :is(svg, .idsIcon-root) {
-      width: calc(var(--space-unit) * 4.5);
-      height: calc(var(--space-unit) * 4.5);
+    :where(&) > :is(svg, .idsIcon-root) {
+      width: calc(var(--ids-space-unit) * 4.5);
+      height: calc(var(--ids-space-unit) * 4.5);
     }
   }
 
-  & .idsAlert-body {
+  :where(&) .idsAlert-body {
     flex: 1;
     min-width: 0;
-    overflow-wrap: anywhere;
   }
 
-  & .idsAlert-action {
+  :where(&) .idsAlert-action {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-02);
+    gap: var(--ids-space-02);
 
-    &:not(:empty) {
-      margin-block-start: var(--space-03);
+    &:where(:not(:empty)) {
+      margin-block-start: var(--ids-space-03);
     }
-  }
-}
-
-.idsAlert-title {
-  display: block;
-  color: var(--alert-title-color);
-  font-weight: var(--font-weight-medium);
-
-  + .idsAlert-description {
-    margin-block-start: var(--space-01);
   }
 }
 
 .idsAlert-description {
   margin: 0;
-  color: var(--text-secondary);
+  color: var(--ids-text-secondary);
+}
+
+.idsAlert-title {
+  display: block;
+  color: var(--_ids-alert-title-color);
+  font-weight: var(--ids-font-weight-medium);
+
+  :where(&) + .idsAlert-description {
+    margin-block-start: var(--ids-space-01);
+  }
 }
 
 /* Severity */
 
 .idsAlert-info {
-  --alert-bg: var(--info-lightest);
-  --alert-border: var(--info);
-  --alert-title-color: var(--info-dark);
+  --_ids-alert-bg: var(--ids-info-lightest);
+  --_ids-alert-border: var(--ids-info);
+  --_ids-alert-title-color: var(--ids-info-dark);
 }
 
 .idsAlert-success {
-  --alert-bg: var(--success-lightest);
-  --alert-border: var(--success);
-  --alert-title-color: var(--success-dark);
+  --_ids-alert-bg: var(--ids-success-lightest);
+  --_ids-alert-border: var(--ids-success);
+  --_ids-alert-title-color: var(--ids-success-dark);
 }
 
 .idsAlert-warning {
-  --alert-bg: var(--warning-lightest);
-  --alert-border: var(--warning);
-  --alert-title-color: var(--warning-dark);
+  --_ids-alert-bg: var(--ids-warning-lightest);
+  --_ids-alert-border: var(--ids-warning);
+  --_ids-alert-title-color: var(--ids-warning-dark);
 }
 
 .idsAlert-danger {
-  --alert-bg: var(--danger-lightest);
-  --alert-border: var(--danger);
-  --alert-title-color: var(--danger-dark);
+  --_ids-alert-bg: var(--ids-danger-lightest);
+  --_ids-alert-border: var(--ids-danger);
+  --_ids-alert-title-color: var(--ids-danger-dark);
 }
 
 /*
@@ -88,25 +87,27 @@
  * areas carry less color than badges and selected menu items, which keep the shared
  * tints. Titles and descriptions stay above 6:1; outline alerts stay transparent.
  */
-:where([data-theme="dark"]) .idsAlert-info {
-  --alert-bg: color-mix(in srgb, var(--info-lightest) 70%, var(--canvas));
-}
+@scope ([data-theme="dark"]) to ([data-theme="light"]) {
+  .idsAlert-info:where(:scope, :scope *) {
+    --_ids-alert-bg: color-mix(in srgb, var(--ids-info-lightest) 70%, var(--ids-canvas));
+  }
 
-:where([data-theme="dark"]) .idsAlert-success {
-  --alert-bg: color-mix(in srgb, var(--success-lightest) 70%, var(--canvas));
-}
+  .idsAlert-success:where(:scope, :scope *) {
+    --_ids-alert-bg: color-mix(in srgb, var(--ids-success-lightest) 70%, var(--ids-canvas));
+  }
 
-:where([data-theme="dark"]) .idsAlert-warning {
-  --alert-bg: color-mix(in srgb, var(--warning-lightest) 70%, var(--canvas));
-}
+  .idsAlert-warning:where(:scope, :scope *) {
+    --_ids-alert-bg: color-mix(in srgb, var(--ids-warning-lightest) 70%, var(--ids-canvas));
+  }
 
-:where([data-theme="dark"]) .idsAlert-danger {
-  --alert-bg: color-mix(in srgb, var(--danger-lightest) 70%, var(--canvas));
+  .idsAlert-danger:where(:scope, :scope *) {
+    --_ids-alert-bg: color-mix(in srgb, var(--ids-danger-lightest) 70%, var(--ids-canvas));
+  }
 }
 
 /* Variant */
 
 .idsAlert-outline {
   background: transparent;
-  border: 1px solid var(--alert-border);
+  border: 1px solid var(--_ids-alert-border);
 }

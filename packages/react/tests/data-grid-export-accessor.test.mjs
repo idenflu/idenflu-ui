@@ -85,6 +85,24 @@ test('the grid shows, sorts and filters raw values while exports use the file va
   }finally{await f.dispose();}
 });
 
+test('hidden columns are stored in screen order only when every column is requested',async()=>{
+  const wide=[{id:'memo',header:'메모',accessor:row=>`메모 ${row.id}`},...columns.slice(0,1).map(column=>({...column,pinned:'start'})),...columns.slice(1)];
+  const f=fixture({columns:wide,selectable:true,selectedRowIds:['2'],hiddenColumnIds:['memo','amount']});
+  const saved=async name=>{f.files.length=0;await click(button(f.node,name));const [{name:file,bytes}]=f.files;return file.endsWith('.csv')?lines(new TextDecoder().decode(bytes)):sheet(bytes).map(row=>row.join(','));};
+  try{
+    await f.render();
+    assert.deepEqual((await saved('CSV 내보내기'))[0],'장비,상태');
+    await f.render({exportColumns:'all'});
+    // The pinned column leads, as it does on screen. The excluded action column stays out.
+    for(const name of ['CSV 내보내기','Excel 내보내기'])assert.deepEqual(await saved(name),['장비,메모,상태,금액','프린터,메모 1,중지,0','스캐너,메모 2,사용,-1500','복합기,메모 3,삭제,']);
+    for(const name of ['선택한 행 내보내기','선택한 행 Excel 내보내기'])assert.deepEqual(await saved(name),['장비,메모,상태,금액','스캐너,메모 2,사용,-1500']);
+    await f.render({exportColumns:'all',hiddenColumnIds:['memo','name','status','amount']});
+    assert.equal(button(f.node,'CSV 내보내기').disabled,false,'hidden columns can still be exported while only the action column shows');
+    await f.render({exportColumns:'visible',hiddenColumnIds:['memo','name','status','amount']});
+    assert.equal(button(f.node,'CSV 내보내기').disabled,true);
+  }finally{await f.dispose();}
+});
+
 test('export buttons are disabled while only excluded columns are visible',async()=>{
   const f=fixture({selectable:true,selectedRowIds:['1']});
   const buttons=()=>['CSV 내보내기','Excel 내보내기','선택한 행 내보내기','선택한 행 Excel 내보내기'].map(name=>button(f.node,name).disabled);

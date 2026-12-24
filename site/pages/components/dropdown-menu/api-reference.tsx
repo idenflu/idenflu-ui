@@ -1,3 +1,4 @@
+import { ClassNamesTable, StateTable } from "../style-target-tables";
 import { Section } from "../../../components/Section";
 import { ReferenceTable } from "../field-api-table";
 
@@ -18,6 +19,7 @@ export function APIReference() {
           ["label", "undefined", "메뉴의 접근 가능한 이름을 지정합니다. 생략하면 트리거의 이름을 메뉴 이름으로 연결합니다."],
           ["onSelect", "undefined", "DropdownMenuItem을 실행하면 항목의 value를 전달하고 메뉴를 닫습니다. DropdownMenuLink를 누를 때는 호출하지 않습니다."],
           ["id", "undefined", "트리거와 메뉴를 감싼 루트 div의 id입니다. data-* 속성도 같은 요소에 전달합니다."],
+          ["classNames", "undefined", "popup은 항목을 담은 메뉴 팝업에 클래스를 추가합니다. 닫혀 있는 동안에도 요소는 남고 hidden으로 숨깁니다."],
           ["ref", "undefined", "트리거와 메뉴를 감싼 루트 div를 가리킵니다."],
           ["placement", "bottom-start", "트리거 아래에서 메뉴를 시작점(bottom-start)·가운데(bottom)·끝점(bottom-end)에 맞춥니다. 아래 공간이 부족하면 위로 열고, 위아래 모두 부족하면 더 넓은 쪽에 맞춰 안에서 스크롤합니다."],
           ["size", "md", "메뉴 항목 높이를 sm·md·lg로 정합니다. 기본 최소 높이는 32·36·40px, 상하 패딩은 4·8·12px이며 트리거 크기는 트리거에서 지정합니다."],
@@ -34,6 +36,7 @@ export function APIReference() {
           ["children", "필수", "메뉴 항목의 레이블입니다."],
           ["disabled", "false", "항목 실행을 막고 메뉴의 키보드 탐색 대상에서 제외합니다."],
           ["id", "undefined", "메뉴 항목 button의 id입니다. data-* 속성도 같은 요소에 전달합니다."],
+          ["className", "undefined", "메뉴 항목 button에 클래스를 추가합니다."],
           ["ref", "undefined", "메뉴 항목 button을 가리킵니다."],
           ["color", "default", "danger는 삭제처럼 되돌리기 어려운 동작의 텍스트와 아이콘을 위험 색으로 표시합니다."],
           ["icon", "undefined", "항목 앞에 표시할 아이콘입니다. 장식용이며 보조 기술에서 숨깁니다."],
@@ -52,6 +55,12 @@ export function APIReference() {
           ["ref", "undefined", "메뉴 항목 a를 가리킵니다."],
         ]}
       />
+      <ClassNamesTable label="DropdownMenu classNames" rows={[
+        ["popup", 'role="menu"인 팝업입니다.', "닫힌 상태를 포함해 1개"],
+      ]} />
+      <StateTable label="DropdownMenu 상태 속성" rows={[
+        ["popup", "hidden", "닫혀 있을 때", "열려 있으면 속성이 없습니다."],
+      ]} />
     </Section>
   );
 }
@@ -70,7 +79,7 @@ export function KeyboardReference() {
           ["Enter / Space / ↓", "트리거", "열기", "메뉴를 열고 첫 번째 활성 항목에 포커스합니다. 열린 메뉴의 트리거에서 Enter·Space는 메뉴를 닫고, ↓는 첫 번째 활성 항목으로 이동합니다."],
           ["↑", "트리거", "열기", "메뉴를 열고 마지막 활성 항목에 포커스합니다. 열린 메뉴의 트리거에서는 마지막 활성 항목으로 이동합니다."],
           ["↓ / ↑ / Home / End", "메뉴 항목", "이동", "비활성 항목과 구분선을 건너뛰며 다음·이전·처음·마지막 항목으로 이동합니다. 끝에서는 반대쪽 끝으로 돌아갑니다."],
-          ["문자 입력", "메뉴 항목", "이동", "입력한 문자로 시작하는 다음 활성 항목으로 이동합니다. 0.5초 안에 이어 입력하면 단어로 찾고, 같은 문자를 반복하면 그 문자로 시작하는 항목을 차례로 이동합니다. 아이콘은 비교하지 않습니다."],
+          ["문자 입력", "메뉴 항목", "이동", "입력한 문자로 시작하는 다음 활성 항목으로 이동합니다. 0.5초 안에 이어 입력하면 단어로 찾고, 같은 문자를 반복하면 그 문자로 시작하는 항목을 차례로 이동합니다. 아이콘과 띄어쓰기는 비교하지 않습니다. 한글은 ㅎ, ㅏ, ㄴ처럼 누른 순서대로 비교하며, 자판이 영문이어도 같은 글쇠의 한글 이름을 찾습니다."],
           ["Enter / Space", "메뉴 항목", "실행", "onSelect에 value를 전달하고 메뉴를 닫은 뒤 트리거로 포커스를 돌려줍니다. DropdownMenuLink에서는 링크를 열고 메뉴를 닫습니다."],
           ["Escape / Tab", "메뉴 항목", "닫기", "Escape는 메뉴를 닫고 트리거로 포커스를 돌려줍니다. Tab으로 메뉴 밖으로 이동해도 메뉴가 닫힙니다."],
         ]}

@@ -1,4 +1,5 @@
-import { Alert, AlertDescription, AlertTitle, Box, Icon, type AlertSeverity, type AlertVariant } from "@idenflu/idf-ui-react";
+import { Alert, AlertDescription, AlertTitle, Box, type AlertSeverity, type AlertVariant } from "@idenflu/idf-ui-react";
+import { BellIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import {
   PropsPlayground,
@@ -44,7 +45,7 @@ export function AlertPlaygroundExample({ values }: { values: AlertPlaygroundValu
     <Box width="100%" maxWidth="24rem">
       <Alert
         {...alertPlaygroundProps(values)}
-        icon={values.icon === "custom" ? <Icon name="bell" /> : values.icon === "none" ? null : undefined}
+        icon={values.icon === "custom" ? <BellIcon /> : values.icon === "none" ? null : undefined}
       >
         <AlertTitle>시스템 점검</AlertTitle>
         <AlertDescription>오늘 22시에 점검을 시작합니다.</AlertDescription>
@@ -55,10 +56,11 @@ export function AlertPlaygroundExample({ values }: { values: AlertPlaygroundValu
 
 // Lines are kept apart so the generator is not read as one copied module of this page.
 export function alertPlaygroundCode(values: AlertPlaygroundValues) {
-  const icon = values.icon === "custom" ? ' icon={<Icon name="bell" />}' : values.icon === "none" ? " icon={null}" : "";
-  const names = ["Alert", "AlertDescription", "AlertTitle", "Box", ...(values.icon === "custom" ? ["Icon"] : [])];
+  const icon = values.icon === "custom" ? ' icon={<BellIcon />}' : values.icon === "none" ? " icon={null}" : "";
+  const names = ["Alert", "AlertDescription", "AlertTitle", "Box"];
   return [
     `import { ${names.join(", ")} } from '@idenflu/idf-ui-react';`,
+    ...(values.icon === "custom" ? ["import { BellIcon } from '@idenflu/idf-ui-react/icons';"] : []),
     "import '@idenflu/idf-ui-react/styles.css';",
     "",
     "export function AlertExample() {",

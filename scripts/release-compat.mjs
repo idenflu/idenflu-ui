@@ -10,6 +10,7 @@ import { parseArgs } from 'node:util';
 import { isSha, releaseGit } from './release-git.mjs';
 import { packageChanges, packagePath, requireThat, requiredBump, stateFile, tagName } from './release-plan.mjs';
 import { compareSnapshots, snapshotPackage } from './release-compat-analysis.mjs';
+import { targetEvidence } from './release-compat-targets.mjs';
 import { annotation, compareDeclarations, formatFailure, formatReport } from './release-compat-report.mjs';
 
 const tagPrefix = tagName('');
@@ -146,8 +147,8 @@ export async function runCompatibility({ root = process.cwd(), candidate = packa
       }
       build(baseDir);
       const internal = [...await runtimeVariables(candidateDir), ...await runtimeVariables(baseDir)];
-      before = snapshotPackage(baseDir, { internal });
-      after = snapshotPackage(candidateDir, { internal });
+      before = snapshotPackage(baseDir, { internal, root: worktree });
+      after = snapshotPackage(candidateDir, { internal, root });
     } finally {
       if (isLink(modules)) unlinkSync(modules);
       try {
@@ -166,7 +167,7 @@ export async function runCompatibility({ root = process.cwd(), candidate = packa
   const report = {
     baseline,
     candidate: { directory: relative(root, candidateDir).split('\\').join('/') || '.', head: headSha, version: after.version },
-    items, declarations, verdict, notes,
+    items, declarations, verdict, notes, evidence: targetEvidence(before.targets, after.targets),
   };
   return { ...report, markdown: formatReport(report) };
 }
@@ -177,7 +178,7 @@ async function main() {
   try {
     const { values } = parseArgs({ options: { base: { type: 'string' }, candidate: { type: 'string' }, head: { type: 'string' } } });
     const result = await runCompatibility({ ...values, log: message => console.error(message) });
-    console.log(result.markdown);
+    console.log(formatReport({ ...result, limit: Infinity }));
     record(result.markdown);
     if (actions === 'true') {
       console.log(annotation(result.verdict.status === 'undeclared' ? 'warning' : 'notice', '공개 API·스타일 호환성', result.verdict.message));

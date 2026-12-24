@@ -1,0 +1,102 @@
+.idsDropdownMenu-root {
+  display: inline-flex;
+  position: relative;
+}
+
+.idsDropdownMenu-popup {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: var(--ids-z-dropdown);
+  box-sizing: border-box;
+  min-width: 160px;
+  max-width: calc(100vw - 48px);
+  padding: 0;
+  border: 1px solid var(--ids-border);
+  border-radius: var(--ids-control-radius);
+  background: var(--ids-surface-raised);
+  color: var(--ids-text);
+  box-shadow: var(--ids-shadow-popup);
+}
+
+.idsDropdownMenu-item {
+  --_ids-menu-item-radius: max(0px, var(--ids-control-radius) - 1px);
+
+  display: flex;
+  align-items: center;
+  gap: var(--ids-space-02);
+  width: 100%;
+  min-height: var(--_ids-control-height);
+  padding-block: var(--ids-space-02);
+  padding-inline: var(--ids-space-03);
+  border: 0;
+  background: transparent;
+  color: var(--_ids-dropdown-menu-item-color, var(--ids-text));
+  font: inherit;
+  font-size: var(--ids-font-size-body);
+  line-height: var(--ids-line-height-body);
+  text-align: start;
+
+  &:where(:first-child) {
+    border-top-left-radius: var(--_ids-menu-item-radius);
+    border-top-right-radius: var(--_ids-menu-item-radius);
+  }
+
+  &:where(:last-child) {
+    border-bottom-left-radius: var(--_ids-menu-item-radius);
+    border-bottom-right-radius: var(--_ids-menu-item-radius);
+  }
+
+  &:where([data-size="sm"]) {
+    padding-block: var(--ids-space-01);
+  }
+
+  &:where([data-size="lg"]) {
+    padding-block: var(--ids-space-03);
+  }
+
+  &:where(:not(:disabled):is(:hover, :focus-visible)) {
+    background: var(--ids-surface-hover);
+  }
+
+  /* Keyboard focus adds its own ring so it stays apart from the row under the pointer. */
+  &:focus-visible {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: -2px;
+  }
+
+  &:where(.idsDropdownMenu-danger) {
+    --_ids-dropdown-menu-item-color: var(--ids-text-danger);
+  }
+
+  &:disabled {
+    --_ids-dropdown-menu-item-color: var(--ids-text-disabled);
+  }
+
+  :where(&) > .idsDropdownMenu-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--_ids-dropdown-menu-item-color, var(--ids-text-secondary));
+  }
+}
+
+/* DropdownMenuLink uses the same label color as a button item. */
+.idsDropdownMenu-item:where(.idsDropdownMenu-link) {
+  box-sizing: border-box;
+}
+
+.idsDropdownMenu-link,
+.idsDropdownMenu-link:is(:hover, :visited) {
+  color: var(--_ids-dropdown-menu-item-color, var(--ids-text));
+  text-decoration: none;
+
+  @media (forced-colors: active) {
+    color: LinkText;
+  }
+}
+
+.idsDropdownMenu-divider {
+  margin-block: var(--ids-space-01);
+}

@@ -37,7 +37,7 @@ export function APIReference() {
         contracts={["Heading", "Text", "Caption"]}
         rows={[
           ["children", "undefined", "표시할 글자나 문장 안에 넣을 요소입니다."],
-          ["color", "default, Caption은 secondary", "default는 --text, secondary는 --text-secondary, accent는 --text-accent, danger는 --text-danger 색입니다. 생략해도 부모의 글자색을 이어받지 않습니다. 색만으로 상태를 구분하지 않도록 문구에도 의미를 적습니다."],
+          ["color", "default, Caption은 secondary", "default는 --ids-text, secondary는 --ids-text-secondary, accent는 --ids-text-accent, danger는 --ids-text-danger 색입니다. 생략해도 부모의 글자색을 이어받지 않습니다. 색만으로 상태를 구분하지 않도록 문구에도 의미를 적습니다."],
           ["align", "undefined", "start, center, end로 글자를 정렬합니다. 생략하면 바깥 요소의 정렬을 이어받습니다."],
           ["truncate", "false", "한 줄로 표시하고 넘치는 글자를 말줄임표로 줄입니다."],
           ["lineClamp", "undefined", "표시할 최대 줄 수를 양의 정수로 지정합니다. truncate와 함께 지정하면 lineClamp를 적용합니다."],

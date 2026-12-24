@@ -20,7 +20,14 @@ await checkPackageStyles();
 // tokens.json is generated from the styles.css inputs and committed; a stale file stops the build.
 await syncTokenJson({ check: true });
 await build({
-  entry: { index: resolve(root, 'src/index.ts'), 'icons/index': resolve(root, 'src/icons/index.ts') },
+  // Icon names are data that servers read too, so they stay apart from the components and React.
+  entry: {
+    index: resolve(root, 'src/index.ts'),
+    theme: resolve(root, 'src/theme.ts'),
+    'icons/index': resolve(root, 'src/icons/index.ts'),
+    'icons/dynamic': resolve(root, 'src/icons/dynamic.tsx'),
+    'icons/names': resolve(root, 'src/icons/names.ts'),
+  },
   format: ['esm', 'cjs'],
   dts: true,
   clean: true,

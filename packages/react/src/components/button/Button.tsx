@@ -1,6 +1,7 @@
 import { useControlSize } from "../../shared/control-size";
 import * as React from "react";
-import { cva } from "class-variance-authority";
+import { ButtonGroupContext } from "../../shared/button-group";
+import { buttonClasses } from "./button-styles";
 import { type Size } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useLinkElement } from "../../shared/use-link-element";
@@ -70,25 +71,6 @@ export interface ButtonProps
   type?: React.ButtonHTMLAttributes<HTMLButtonElement>["type"];
 }
 
-const buttonClasses = cva("idsControl idsButton-root", {
-  variants: {
-    variant: {
-      default: "idsButton-default",
-      soft: "idsButton-soft",
-      outline: "idsButton-outline",
-      ghost: "idsButton-ghost",
-    },
-    color: {
-      primary: "idsButton-primary",
-      secondary: "idsButton-secondary",
-      danger: "idsButton-danger",
-    },
-    fullWidth: { true: "idsButton-fullWidth", false: null },
-    iconOnly: { true: "idsButton-icon", false: null },
-    loading: { true: "idsButton-loading", false: null },
-  },
-});
-
 /**
  * Loading disables the button, and browsers then move its focus to the body.
  * A button that had focus when loading began takes it back when loading ends,
@@ -148,7 +130,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) {
-    const size = useControlSize(sizeProp);
+    const group = React.useContext(ButtonGroupContext);
+    const size = useControlSize(group?.size ?? sizeProp);
     const element = React.useRef<HTMLButtonElement>(null);
     // Stays true only when loading disabled the button and took its focus. The
     // render-time copy is current even if that blur fires during the commit.
@@ -164,13 +147,15 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         type={type}
         disabled={disabled || loading}
         aria-busy={loading || props["aria-busy"]}
+        data-loading={loading || undefined}
         data-size={size}
         className={buttonClasses({
           variant,
           color,
+          grouped: !!group,
+          wrapped: group?.wrapped,
           fullWidth,
           iconOnly,
-          loading,
           className,
         })}
         onFocus={(event) => {
@@ -262,13 +247,15 @@ export const ButtonLink = React.forwardRef<HTMLAnchorElement, ButtonLinkProps>(
     },
     ref
   ) {
-    const size = useControlSize(sizeProp);
+    const group = React.useContext(ButtonGroupContext);
+    const size = useControlSize(group?.size ?? sizeProp);
     return useLinkElement(
       render,
       {
         ...props,
         "data-size": size,
-        className: `${buttonClasses({ variant, color, fullWidth, iconOnly })} idsButton-link${
+        "data-ids-link-base": !(className || (render?.props as ButtonLinkBaseProps | undefined)?.className) || undefined,
+        className: `${buttonClasses({ variant, color, fullWidth, iconOnly, grouped: !!group, wrapped: group?.wrapped })} idsButton-link${
           className ? ` ${className}` : ""
         }`,
       },

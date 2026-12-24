@@ -1,3 +1,60 @@
+.idsStepper-counter {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--ids-border);
+  border-radius: var(--ids-control-radius);
+  font-size: var(--ids-font-size-caption);
+  font-weight: var(--ids-font-weight-medium);
+}
+
+.idsStepper-item {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--ids-space-02);
+  color: var(--ids-text-secondary);
+
+  &:where(:not(:last-child))::after {
+    content: "";
+    flex: 1;
+    min-width: 12px;
+    height: 1px;
+    margin-inline: var(--ids-space-01) var(--ids-space-03);
+    background: var(--ids-border-subtle);
+
+    @media (max-width: 600px) {
+      display: none;
+    }
+  }
+
+  &[aria-current="step"] {
+    color: var(--ids-text-accent);
+    font-weight: var(--ids-font-weight-semibold);
+
+    & > :where(.idsStepper-counter) {
+      border-color: var(--ids-border-accent);
+      background: var(--ids-primary);
+      color: var(--ids-text-on-color);
+    }
+  }
+
+  :where(&[data-complete="true"]) > .idsStepper-counter {
+    border-color: var(--ids-border-accent);
+    background: var(--ids-primary);
+    color: var(--ids-text-on-color);
+  }
+
+  :where(&[data-complete="true"]) > .idsStepper-label {
+    color: var(--ids-text);
+    font-weight: var(--ids-font-weight-semibold);
+  }
+}
+
 .idsStepper-root {
   display: flex;
   /* One row may shrink below its words, which is what stacks the steps. */
@@ -7,19 +64,19 @@
 
   @media (max-width: 600px) {
     flex-direction: column;
-    gap: var(--space-03);
+    gap: var(--ids-space-03);
   }
 
   /*
    * Set while the words of the labels do not fit side by side. The steps wrap instead of
    * switching to a column, so an area sized by its content keeps the width of one row.
    */
-  &[data-stacked] {
+  &:where([data-stacked="true"]) {
     flex-flow: row wrap;
-    row-gap: var(--space-03);
+    row-gap: var(--ids-space-03);
     min-width: auto;
 
-    & > .idsStepper-item {
+    :where(&) > .idsStepper-item {
       flex: 0 0 100%;
       min-width: 0;
 
@@ -30,90 +87,25 @@
   }
 
   /* Reads the narrowest width that keeps every word whole. */
-  &[data-measure] {
+  &:where([data-measure="true"]) {
     flex-flow: row nowrap;
     min-width: 0;
 
-    & > .idsStepper-item {
+    :where(&) > .idsStepper-item {
       flex: none;
       width: min-content;
 
-      &:not(:last-child)::after {
+      &:where(:not(:last-child))::after {
         display: block;
       }
     }
   }
 }
 
-.idsStepper-item {
-  position: relative;
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: var(--space-02);
-  color: var(--text-secondary);
-
-  &:not(:last-child)::after {
-    content: "";
-    flex: 1;
-    min-width: 12px;
-    height: 1px;
-    margin-inline: var(--space-01) var(--space-03);
-    background: var(--border-subtle);
-
-    @media (max-width: 600px) {
-      display: none;
-    }
-  }
-
-  &[aria-current="step"] {
-    color: var(--text-accent);
-    font-weight: var(--font-weight-semibold);
-
-    & > .idsStepper-counter {
-      border-color: var(--border-accent);
-      background: var(--primary);
-      color: var(--text-on-color);
-    }
-  }
-
-  &[data-complete] > .idsStepper-counter {
-    border-color: var(--border-accent);
-    background: var(--primary);
-    color: var(--text-on-color);
-  }
-
-  &[data-complete] > .idsStepper-label {
-    color: var(--text);
-    font-weight: var(--font-weight-semibold);
-  }
-}
-
-.idsStepper-counter {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  box-sizing: border-box;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--border);
-  border-radius: var(--control-radius);
-  font-size: var(--font-size-caption);
-  font-weight: var(--font-weight-medium);
-}
-
 .idsStepper-label {
   min-width: 0;
-  word-break: keep-all;
-  overflow-wrap: break-word;
 }
 
-/* The check mark is hidden from assistive technology, so this text says the same. */
 .idsStepper-status {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  margin: 0;
 }

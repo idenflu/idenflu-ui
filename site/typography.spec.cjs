@@ -44,7 +44,7 @@ test('Heading keeps its size when the level changes and shortens long titles', v
   const heading = await open(page, context, 'typography', 'Heading');
   const title = sample(heading, 'Heading');
   expect(await type(title)).toMatchObject({tag: 'h2', size: '18px', line: '28px', weight: '600'});
-  await expectColor(title, '--text');
+  await expectColor(title, '--ids-text');
   await expect(heading.code).toContainText('<Heading>2026년');
 
   await select(page, heading, 'as', 'h4');
@@ -54,7 +54,7 @@ test('Heading keeps its size when the level changes and shortens long titles', v
   await heading.choose('size', 'lg');
   expect(await type(title)).toMatchObject({size: '24px', line: '32px', weight: '600'});
   await heading.choose('color', 'accent');
-  await expectColor(title, '--text-accent');
+  await expectColor(title, '--ids-text-accent');
   await heading.choose('align', 'end');
   await expect(title).toHaveCSS('text-align', 'end');
 
@@ -109,15 +109,15 @@ test('Caption keeps one size for every tag and starts in the secondary color', v
     await caption.choose('as', tag);
     expect(await type(note)).toMatchObject({tag, size: '12px', line: '18px', weight: '400'});
   }
-  await expectColor(note, '--text-secondary');
+  await expectColor(note, '--ids-text-secondary');
   await caption.choose('color', 'default');
-  await expectColor(note, '--text');
+  await expectColor(note, '--ids-text');
   await caption.choose('color', 'danger');
-  await expectColor(note, '--text-danger');
+  await expectColor(note, '--ids-text-danger');
   await expect(caption.code).toContainText('<Caption as="small" color="danger">');
   await caption.copy();
   await caption.reset();
-  await expectColor(note, '--text-secondary');
+  await expectColor(note, '--ids-text-secondary');
   expect(await noOverflow(page)).toBe(true);
 });
 
@@ -237,8 +237,8 @@ test('sizes follow the base font size and line height the reader sets', async ({
   const heading = await open(page, context, 'typography', 'Heading');
   await heading.choose('size', 'lg');
   await page.evaluate(() => {
-    document.documentElement.style.setProperty('--font-size-base', '18px');
-    document.documentElement.style.setProperty('--line-height-base', '30px');
+    document.documentElement.style.setProperty('--ids-font-size-base', '18px');
+    document.documentElement.style.setProperty('--ids-line-height-base', '30px');
   });
   expect(await type(sample(heading, 'Heading'))).toMatchObject({size: '28px', line: '40px'});
   expect(await type(sample(editor(page, 'Text'), 'Text'))).toMatchObject({size: '18px', line: '30px'});

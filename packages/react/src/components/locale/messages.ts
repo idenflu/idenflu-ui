@@ -130,6 +130,8 @@ export interface SelectMessages {
   retry?: string;
   /** Server search list without results while the search text is empty. */
   searchPrompt?: string;
+  /** List item that uses the typed text as a value (allowCustomValue). */
+  customValue?: (text: string) => string;
   /** Field message for selected values that are disabled, so the form does not submit them. */
   unavailableSelected?: (labels: readonly string[]) => string;
   selectedGroup: (label: string) => string;
@@ -224,6 +226,11 @@ export interface SpinnerMessages {
   loading: string;
 }
 
+export interface LinkMessages {
+  /** Read after the name of a link with target="_blank". The icon is visual only. */
+  opensInNewTab: string;
+}
+
 export interface ChipMessages {
   remove: string;
   removeLabel: (label: string) => string;
@@ -240,6 +247,11 @@ export interface SlidesMessages {
 export interface StepperMessages {
   /** Read after the name of a completed step. The check mark is visual only. */
   completed: string;
+}
+
+export interface DescriptionListMessages {
+  /** Read in place of the dash that stands for an empty value. */
+  noValue: string;
 }
 
 /** File formats are "CSV" or "Excel". */
@@ -290,6 +302,8 @@ export interface DataGridMessages {
   resetColumns?: string;
   visibleColumnsHint: string;
   hiddenFilters: string;
+  /** Filters in effect while cards hide their inputs. */
+  appliedFilters?: string;
   removeFilter: (column: string, value: string) => string;
   filter: (column: string) => string;
   filterContains: string;
@@ -307,6 +321,10 @@ export interface DataGridMessages {
   sortHelp: string;
   sortState: (priority: number, ascending: boolean) => string;
   unsorted: string;
+  /** Sort controls above the cards, which have no column headers. */
+  sortBy?: string;
+  /** Names the button that reverses the sort. `ascending` is the order it changes to. */
+  sortDirection?: (ascending: boolean) => string;
   columnWidth: (column: string) => string;
   resizeHelp: string;
   resizeHint: string;
@@ -352,6 +370,8 @@ export interface ChartMessages {
   incompleteHint: string;
   /** Description of the reference line. */
   reference: (label: string, value: string) => string;
+  /** Sum of the series of a stacked bar. */
+  total?: string;
   zeroTotal: string;
   invalidShare: string;
 }
@@ -376,6 +396,8 @@ export interface LocaleMessages {
   dataState: DataStateMessages;
   chart: ChartMessages;
   stepper?: StepperMessages;
+  link?: LinkMessages;
+  descriptionList?: DescriptionListMessages;
 }
 
 /** Any subset of messages. Missing entries keep the inherited or built-in value. */
@@ -498,6 +520,7 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     searchFailed: "검색 결과를 불러오지 못했습니다.",
     retry: "다시 시도",
     searchPrompt: "검색어를 입력하세요.",
+    customValue: (text) => `‘${text}’ 직접 입력`,
     unavailableSelected: (labels) => `제출에서 제외된 항목(${labels.join(", ")})`,
     selectedGroup: (label) => `${label} 선택 항목`,
     selectedCount: (label, count) => `${label} 선택 항목 ${count}개`,
@@ -624,6 +647,7 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     resetColumns: "기본 열 복원",
     visibleColumnsHint: "최소 한 개의 열을 표시합니다.",
     hiddenFilters: "숨긴 열 필터",
+    appliedFilters: "적용한 필터",
     removeFilter: (column, value) => `${column} 필터 해제: ${value}`,
     filter: (column) => `${column} 필터`,
     filterContains: "포함하는 값",
@@ -643,6 +667,9 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     sortState: (priority, ascending) =>
       `${priority}순위 ${ascending ? "오름차순" : "내림차순"}`,
     unsorted: "정렬 안 함",
+    sortBy: "정렬 기준",
+    sortDirection: (ascending) =>
+      ascending ? "오름차순으로 바꾸기" : "내림차순으로 바꾸기",
     columnWidth: (column) => `${column} 열 너비`,
     resizeHelp:
       "방향키로 10px, Shift와 함께 1px 조절합니다. Home과 End로 최소·최대 너비를 선택하고 Enter 또는 더블클릭으로 원래 너비 설정을 복구합니다.",
@@ -681,10 +708,13 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     incomplete: "집계 중",
     incompleteHint: "빗금은 집계 중",
     reference: (label, value) => `기준선 ${label}, 값 ${value}`,
+    total: "합계",
     zeroTotal: "합계가 0이라 비중을 표시할 수 없습니다.",
     invalidShare: "비중을 계산할 수 없는 값이 있습니다.",
   },
   stepper: { completed: "완료" },
+  link: { opensInNewTab: "새 탭에서 열림" },
+  descriptionList: { noValue: "값 없음" },
 };
 
 export const englishMessages: BuiltInMessages<LanguageMessages> = {
@@ -779,6 +809,7 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     searchFailed: "Couldn't load results.",
     retry: "Try again",
     searchPrompt: "Type to search.",
+    customValue: (text) => `Use “${text}”`,
     unavailableSelected: (labels) => `Excluded from submission (${labels.join(", ")})`,
     selectedGroup: (label) => `Selected ${label}`,
     selectedCount: (label, count) => `${count} selected in ${label}`,
@@ -905,6 +936,7 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     resetColumns: "Restore default columns",
     visibleColumnsHint: "At least one column stays visible.",
     hiddenFilters: "Filters on hidden columns",
+    appliedFilters: "Applied filters",
     removeFilter: (column, value) => `Remove ${column} filter: ${value}`,
     filter: (column) => `Filter ${column}`,
     filterContains: "Contains",
@@ -924,6 +956,9 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     sortState: (priority, ascending) =>
       `Sort ${priority}, ${ascending ? "ascending" : "descending"}`,
     unsorted: "Not sorted",
+    sortBy: "Sort by",
+    sortDirection: (ascending) =>
+      ascending ? "Sort ascending" : "Sort descending",
     columnWidth: (column) => `${column} column width`,
     resizeHelp:
       "Arrow keys resize by 10px, or 1px with Shift. Home and End choose the minimum and maximum width, and Enter or a double click restores the original width.",
@@ -962,8 +997,11 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     incomplete: "In progress",
     incompleteHint: "Hatched bars are in progress",
     reference: (label, value) => `Reference line ${label}, value ${value}`,
+    total: "Total",
     zeroTotal: "The total is 0, so there are no shares to show.",
     invalidShare: "Some values cannot be shown as shares.",
   },
   stepper: { completed: "Completed" },
+  link: { opensInNewTab: "opens in a new tab" },
+  descriptionList: { noValue: "No value" },
 };

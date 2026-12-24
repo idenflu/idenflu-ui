@@ -20,18 +20,18 @@
     radius: Object.freeze({ min: 0, max: 12, step: 1 }),
   });
   const properties = {
-    fontSize: "--font-size-base",
-    lineHeight: "--line-height-base",
-    badgeFontSize: "--badge-base-font-size",
-    badgeLineHeight: "--badge-base-line-height",
-    spacing: "--space-unit",
-    controlHeight: "--control-base-height",
+    fontSize: "--ids-font-size-base",
+    lineHeight: "--ids-line-height-base",
+    badgeFontSize: "--ids-badge-base-font-size",
+    badgeLineHeight: "--ids-badge-base-line-height",
+    spacing: "--ids-space-unit",
+    controlHeight: "--ids-control-base-height",
     // Every package control reads the single public radius token.
-    radius: "--control-radius",
-    fontFamily: "--font-family-body",
+    radius: "--ids-control-radius",
+    fontFamily: "--ids-font-family-body",
   };
   const keys = Object.keys(ranges);
-  const colorTokens = Object.freeze(["--primary", "--text", "--text-secondary", "--surface", "--border", "--primary-control", "--canvas", "--danger", "--success", "--warning", "--info"]);
+  const colorTokens = Object.freeze(["primary", "text", "text-secondary", "surface", "border", "primary-control", "canvas", "danger", "success", "warning", "info"].map(name => `--ids-${name}`));
   const themes = ["light", "dark"];
   const appliedColors = new Set();
   const forcedColors = window.matchMedia?.("(forced-colors: active)");
@@ -103,12 +103,12 @@
     }
     return target;
   }
-  // Matches the package --canvas so derived status text is measured against the rendered page.
-  const themeCanvas = (theme, overrides) => overrides["--canvas"] || (theme === "dark" ? "#1d1d1d" : "#ffffff");
+  // Matches the package --ids-canvas so derived status text is measured against the rendered page.
+  const themeCanvas = (theme, overrides) => overrides["--ids-canvas"] || (theme === "dark" ? "#1d1d1d" : "#ffffff");
   // A custom Primary tints the selected surfaces in both themes; the hover is one step stronger.
   // Accent text (Segmented, Tree, the range preview end) stays at 4.5:1 on the page and both tints.
   function primarySelection(theme, overrides) {
-    const canvas = themeCanvas(theme, overrides), primary = overrides["--primary"];
+    const canvas = themeCanvas(theme, overrides), primary = overrides["--ids-primary"];
     const selected = blendColor(canvas, primary, 0.14), selectedHover = blendColor(canvas, primary, 0.22);
     return { selected, selectedHover, accent: readableColor(primary, [canvas, selected, selectedHover]) };
   }
@@ -119,7 +119,7 @@
     return { foreground, hover: blendColor(background, foreground === "#ffffff" ? "#000000" : "#ffffff", 0.12) };
   }
   // The package Neutral steps (colors.css) and the field boundary steps shared.css uses on the
-  // default canvas. Fields fill with --surface-raised, which follows a custom Canvas here.
+  // default canvas. Fields fill with --ids-surface-raised, which follows a custom Canvas here.
   const neutralSteps = Object.freeze([
     [50, "#f5f5f5"], [100, "#e8e8e8"], [150, "#dcdcdc"], [200, "#cfcfcf"], [250, "#c3c3c3"],
     [300, "#b7b7b7"], [350, "#ababab"], [400, "#9f9f9f"], [450, "#939393"], [500, "#888888"],
@@ -137,7 +137,7 @@
     const ratio = position => contrastRatio(neutralSteps[position][1], canvas);
     let border = index(steps.border);
     const hoverDistance = Math.abs(index(steps.hover) - border);
-    if (!overrides["--canvas"]) return {};
+    if (!overrides["--ids-canvas"]) return {};
     // A light Canvas in a dark theme (or vice versa) can pass at rest but fail on hover.
     if (ratio(border) >= 3 && ratio(index(steps.hover)) >= 3) return {};
     // Darker on a light canvas, lighter on a dark one.
@@ -147,175 +147,100 @@
     const hover = Math.min(neutralSteps.length - 1, Math.max(0, border + direction * hoverDistance));
     return { border: neutralSteps[border][0], hover: neutralSteps[hover][0] };
   }
+  // Only public --ids-* variables leave this function, so the screen and the copied CSS need no
+  // component selectors. The package reads each one with its own default.
   function colorValues(theme) {
     const overrides = values.colors?.[theme] || {};
-    const defaultCanvas = themeCanvas(theme, {});
+    const canvas = themeCanvas(theme, overrides);
     const result = new Map(Object.entries(overrides));
+    const chosen = role => overrides[`--ids-${role}`];
     const mix = (token, amount, target) => `color-mix(in srgb, var(${token}) ${amount}%, ${target})`;
     const put = (token, value) => result.set(token, value);
-    if (overrides["--primary"]) {
-      put("--primary-hover", mix("--primary", 85, "var(--text)"));
-      put("--primary-pressed", mix("--primary", 70, "var(--text)"));
-      // Every package control draws keyboard focus with --focus, so it follows a custom Primary in each theme.
-      put("--focus", "var(--primary)");
-      put("--selection-background", mix("--primary", 20, "var(--canvas)"));
-      const selection = primarySelection(theme, overrides);
-      put("--surface-selected", selection.selected);
-      put("--surface-selected-hover", selection.selectedHover);
-      put("--text-accent", selection.accent);
-    }
-    const buttonColors = (token, background, foregroundToken, focusToken) => {
+    // A solid control fill with its hover and pressed steps; returns the readable label color.
+    const filled = (token, background) => {
       const foreground = contrastRatio("#ffffff", background) >= contrastRatio("#000000", background) ? "#ffffff" : "#000000";
       // Move interaction backgrounds away from their text color to retain contrast in every state.
       const target = foreground === "#ffffff" ? "#000000" : "#ffffff";
+      put(token, background);
       put(`${token}-hover`, blendColor(background, target, 0.12));
       put(`${token}-pressed`, blendColor(background, target, 0.24));
-      put(foregroundToken, foreground);
-      put(focusToken, foreground);
       return foreground;
     };
-    // Filled primary Buttons use Control Primary, or Primary while Control Primary follows it.
-    const controlBackground = overrides["--primary-control"] || overrides["--primary"];
-    if (controlBackground) {
-      const foreground = buttonColors("--primary-control", controlBackground, "--text-on-primary", "--focus-on-primary");
-      put("--icon-on-primary-filter", foreground === "#ffffff" ? "brightness(0) invert(1)" : "brightness(0)");
+    // The pale surface of a status Badge or read-only Chip, with text readable on it and on the page.
+    const statusTint = role => {
+      const surface = blendColor(canvas, chosen(role), 0.12);
+      const text = readableColor(chosen(role), [canvas, surface]);
+      put(`--ids-${role}-tint`, surface);
+      put(`--ids-${role}-tint-text`, text);
+      return text;
+    };
+    if (chosen("primary")) {
+      put("--ids-primary-hover", mix("--ids-primary", 85, "var(--ids-text)"));
+      put("--ids-primary-pressed", mix("--ids-primary", 70, "var(--ids-text)"));
+      // Every package control draws keyboard focus with --ids-focus, so it follows a custom Primary in each theme.
+      put("--ids-focus", "var(--ids-primary)");
+      const selection = primarySelection(theme, overrides);
+      put("--ids-surface-selected", selection.selected);
+      put("--ids-surface-selected-hover", selection.selectedHover);
+      put("--ids-text-accent", selection.accent);
+      put("--ids-primary-tint", selection.selected);
+      put("--ids-primary-tint-text", "var(--ids-text-accent)");
+      // Checkbox, Switch and selected dates draw on the Primary fill, not Control Primary.
+      const fill = onFill(chosen("primary"));
+      put("--ids-selection-checked-mark", fill.foreground);
+      put("--ids-date-picker-selected-text", fill.foreground);
+      put("--ids-date-picker-selected-bg-hover", fill.hover);
     }
-    if (overrides["--text-secondary"]) put("--text-muted", "var(--text-secondary)");
-    if (overrides["--canvas"]) put("--surface-raised", "var(--canvas)");
-    // The boundary is set on the package's internal field steps, so an app's --field-border(-hover),
-    // the DataGrid filter row on --surface and the cell editor keep their own boundaries.
+    // Filled primary Buttons use Control Primary, or Primary while Control Primary follows it.
+    const controlBackground = chosen("primary-control") || chosen("primary");
+    if (controlBackground) put("--ids-text-on-primary", filled("--ids-primary-control", controlBackground));
+    if (chosen("text-secondary")) put("--ids-text-muted", "var(--ids-text-secondary)");
+    if (chosen("canvas")) put("--ids-surface-raised", "var(--ids-canvas)");
+    // These are the package's default field boundaries, so an app's --ids-field-border(-hover),
+    // the DataGrid filter row on --ids-surface and the cell editor keep their own boundaries.
     const boundary = fieldBoundary(theme, overrides);
     if (boundary.border && boundary.border !== fieldBoundarySteps[theme].border) {
-      put("--_field-border", `var(--color-neutral-${boundary.border})`);
+      put("--ids-border-field", `var(--ids-color-neutral-${boundary.border})`);
     }
     if (boundary.hover && boundary.hover !== fieldBoundarySteps[theme].hover) {
-      put("--_field-border-hover", `var(--color-neutral-${boundary.hover})`);
+      put("--ids-border-field-hover", `var(--ids-color-neutral-${boundary.hover})`);
     }
-    if (overrides["--surface"]) {
-      put("--surface-hover", mix("--surface", 92, "var(--text)"));
-      put("--surface-pressed", mix("--surface", 84, "var(--text)"));
+    if (chosen("surface")) {
+      put("--ids-surface-hover", mix("--ids-surface", 92, "var(--ids-text)"));
+      put("--ids-surface-pressed", mix("--ids-surface", 84, "var(--ids-text)"));
     }
-    if (overrides["--border"]) {
-      put("--border-hover", mix("--border", 75, "var(--text)"));
-      put("--border-subtle", "var(--border)");
+    if (chosen("border")) {
+      put("--ids-border-hover", mix("--ids-border", 75, "var(--ids-text)"));
+      put("--ids-border-subtle", "var(--ids-border)");
     }
-    ["danger", "success", "warning", "info"].forEach((role) => {
-      if (!overrides[`--${role}`]) return;
-      put(`--${role}-surface`, mix(`--${role}`, 12, "var(--canvas)"));
-      put(`--toast-on-${role}`, readableColor(theme === "dark" ? "#141414" : "#ffffff", [overrides[`--${role}`]]));
-      if (role === "danger") {
-        const canvas = overrides["--canvas"] || defaultCanvas;
-        const surface = blendColor(canvas, overrides["--danger"], 0.12);
-        put("--danger-text", readableColor(overrides["--danger"], [canvas, surface]));
-        // A filled danger button has its own background and text contract, independent of status text.
-        const background = readableColor(overrides["--danger"], ["#ffffff"]);
-        put("--danger-control", background);
-        buttonColors("--danger-control", background, "--text-on-danger", "--focus-on-danger-control");
-        put("--focus-on-danger", "var(--danger-text)");
-      }
+    // Text on solid Badges and Chips: the package on-color of the theme, moved only as far as it must.
+    const onColor = theme === "dark" ? "#1d1d1d" : "#ffffff";
+    ["primary", "success", "warning", "danger", "info"].forEach((role) => {
+      if (chosen(role)) put(`--ids-${role}-fill-text`, readableColor(onColor, [chosen(role)]));
     });
-    if (Object.keys(overrides).length) {
-      const palette = theme === "dark"
-        ? { primary: "#7fb3fd", success: "#9acba6", warning: "#e2c27f", danger: "#f2a3a7", text: "#ededed", infoSurface: "#22334b", secondarySurface: "#383838" }
-        : { primary: "#1062d3", success: "#2a783c", warning: "#955e02", danger: "#aa2724", text: "#1c1c1c", infoSurface: "#eaf1fc", secondarySurface: "#e4e4e4" };
-      const canvas = overrides["--canvas"] || defaultCanvas;
-      const text = overrides["--text"] || palette.text;
-      // Selected chips use status/link accents, independently of filled button colors.
-      ["primary", "success", "warning", "danger"].forEach(role => {
-        const background = role === "danger" ? result.get("--danger-text") || palette.danger : overrides[`--${role}`] || palette[role];
-        put(`--chip-${role}-selected-text`, readableColor(canvas, [background]));
-      });
-      const infoSurface = overrides["--info"] ? blendColor(canvas, overrides["--info"], 0.12) : palette.infoSurface;
-      put("--chip-neutral-selected-text", readableColor(overrides["--primary"] || palette.primary, [infoSurface]));
-      const secondarySurface = overrides["--surface"] ? blendColor(overrides["--surface"], text, 0.16) : palette.secondarySurface;
-      put("--chip-secondary-selected-text", readableColor(text, [secondarySurface]));
+    ["danger", "success", "warning", "info"].forEach((role) => {
+      if (chosen(role)) put(`--ids-toast-on-${role}`, readableColor(theme === "dark" ? "#141414" : "#ffffff", [chosen(role)]));
+    });
+    if (chosen("info")) statusTint("info");
+    if (chosen("danger")) {
+      const text = statusTint("danger");
+      put("--ids-field-error-text", text);
+      put("--ids-focus-on-danger", text);
+      // A filled danger button has its own background and text contract, independent of status text.
+      put("--ids-text-on-danger", filled("--ids-danger-control", readableColor(chosen("danger"), ["#ffffff"])));
     }
     return [...result];
   }
-  // Package Buttons read the public --button-bg* and --button-text tokens.
-  // Scope them to the public Button classes so badges, chips and toasts keep the shared foreground.
-  // A customized Danger also routes its readable --danger-text to the danger Badge and field errors,
-  // and gives the filled danger Badge an on-color readable on that Danger. A customized Primary tints
-  // the primary Badge with the selected surface its accent text is readable on, and a customized Info
-  // does the same for the info Badge, so each Badge keeps its own role. Read-only status Chips
-  // (span.idsChip-soft, .idsChip-fill) get the same surfaces through their public --chip-* hooks.
-  function componentRules(theme) {
-    const overrides = values.colors?.[theme] || {};
-    const derived = new Map(colorValues(theme));
-    // The package --text-on-color of each theme; filled badges move it only as far as they must.
-    const onColor = theme === "dark" ? "#1d1d1d" : "#ffffff";
-    const rule = (color, background, token, foreground) => [`.idsButton-default.idsButton-${color}`, [
-      ["--button-bg", background],
-      ["--button-bg-hover", derived.get(`${token}-hover`)],
-      ["--button-bg-pressed", derived.get(`${token}-pressed`)],
-      ["--button-text", derived.get(foreground)],
-    ]];
-    const rules = [];
-    // Read-only Chips are spans; selectable and closable chips keep the package states.
-    const displayChip = "span.idsChip-root:not(.idsChip-closable)";
-    const primary = overrides["--primary-control"] || overrides["--primary"];
-    if (primary) rules.push(rule("primary", primary, "--primary-control", "--text-on-primary"));
-    if (overrides["--primary"]) {
-      // Checkbox, Radio and Switch draw their checked state with Primary, not Control Primary.
-      const fill = onFill(overrides["--primary"]);
-      rules.push([".idsSelection-input:checked + .idsSelection-indicator", [["--text-on-color", fill.foreground]]]);
-      rules.push([".idsSelection-input:indeterminate + .idsSelection-indicator", [["--text-on-color", fill.foreground]]]);
-      rules.push(['.idsDatePicker-day[aria-pressed="true"]', [["--text-on-color", fill.foreground], ["--primary-hover", fill.hover]]]);
-      // The default primary Badge keeps the accent --text-accent already resolves to.
-      rules.push([".idsBadge-default.idsBadge-primary", [["--badge-bg", primarySelection(theme, overrides).selected]]]);
-      rules.push([".idsBadge-fill.idsBadge-primary", [["--text-on-color", readableColor(onColor, [overrides["--primary"]])]]]);
-      rules.push([`${displayChip}.idsChip-soft.idsChip-primary`, [["--chip-background", primarySelection(theme, overrides).selected], ["--chip-text", "var(--text-accent)"]]]);
-      rules.push([`${displayChip}.idsChip-fill.idsChip-primary`, [["--text-on-color", readableColor(onColor, [overrides["--primary"]])]]]);
-    }
-    if (overrides["--info"]) {
-      const canvas = themeCanvas(theme, overrides);
-      const surface = blendColor(canvas, overrides["--info"], 0.12);
-      rules.push([".idsBadge-default.idsBadge-info", [["--badge-bg", surface], ["--badge-text", readableColor(overrides["--info"], [canvas, surface])]]]);
-      rules.push([".idsBadge-fill.idsBadge-info", [["--text-on-color", readableColor(onColor, [overrides["--info"]])]]]);
-      rules.push([`${displayChip}.idsChip-soft.idsChip-info`, [["--chip-background", surface], ["--chip-text", readableColor(overrides["--info"], [canvas, surface])]]]);
-      rules.push([`${displayChip}.idsChip-fill.idsChip-info`, [["--text-on-color", readableColor(onColor, [overrides["--info"]])]]]);
-    }
-    if (derived.has("--danger-control")) rules.push(rule("danger", derived.get("--danger-control"), "--danger-control", "--text-on-danger"));
-    if (derived.has("--danger-text")) {
-      // --danger-text is readable on the canvas and on this tint, so the Badge uses that tint as its surface.
-      const surface = blendColor(themeCanvas(theme, overrides), overrides["--danger"], 0.12);
-      rules.push([".idsBadge-default.idsBadge-danger", [["--badge-bg", surface], ["--badge-text", derived.get("--danger-text")]]]);
-      rules.push([".idsField-error", [["--text-danger", derived.get("--danger-text")]]]);
-      // The filled danger Badge keeps the chosen Danger fill and moves the package on-color only as far as it must.
-      rules.push([".idsBadge-fill.idsBadge-danger", [["--text-on-color", readableColor(onColor, [overrides["--danger"]])]]]);
-      rules.push([`${displayChip}.idsChip-soft.idsChip-danger`, [["--chip-background", surface], ["--chip-text", derived.get("--danger-text")]]]);
-      rules.push([`${displayChip}.idsChip-fill.idsChip-danger`, [["--text-on-color", readableColor(onColor, [overrides["--danger"]])]]]);
-    }
-    return rules;
-  }
   const themeSelectors = Object.freeze({ light: [":root:not([data-theme])", ':root[data-theme="light"]'], dark: [':root[data-theme="dark"]'] });
   const block = (selector, entries) => `${selector} {\n${entries.map(([property, value]) => `  ${property}: ${value};`).join("\n")}\n}`;
-  function ruleText() {
-    return themes.flatMap(theme => componentRules(theme).map(([selector, entries]) =>
-      block(themeSelectors[theme].map(scope => `${scope} ${selector}`).join(",\n"), entries))).join("\n\n");
-  }
-  let ruleSheet = null;
-  function applyRules(text) {
-    if (!ruleSheet) {
-      if (!text) return;
-      ruleSheet = document.createElement("style");
-      ruleSheet.id = "idenflu-preferences-rules";
-      (document.head || root).append(ruleSheet);
-    }
-    ruleSheet.textContent = text;
-  }
   function applyColors() {
     appliedColors.forEach(property => root.style.removeProperty(property));
     appliedColors.clear();
-    if (forcedColors?.matches) {
-      applyRules("");
-      return;
-    }
+    if (forcedColors?.matches) return;
     colorValues(root.dataset.theme === "dark" ? "dark" : "light").forEach(([property, value]) => {
       root.style.setProperty(property, value);
       appliedColors.add(property);
     });
-    applyRules(ruleText());
   }
   function apply() {
     cssValues().forEach(([property, value]) => root.style.setProperty(property, value));
@@ -336,9 +261,26 @@
   function announce(reason, saved) {
     document.dispatchEvent(new CustomEvent("preferenceschange", { detail: { values: get(), saved, reason } }));
   }
+  // Migrate unprefixed color keys on read without rewriting storage or exposing aliases.
+  // A valid value under the new key wins; an unusable one falls back to the old key.
+  function migrateColors(record) {
+    if (!object(record) || !own(record, "colors") || !object(record.colors)) return record;
+    const colors = { ...record.colors };
+    themes.forEach((theme) => {
+      if (!own(colors, theme) || !object(colors[theme])) return;
+      const saved = { ...colors[theme] };
+      colorTokens.forEach((token) => {
+        const previous = token.replace("--ids-", "--");
+        if (own(saved, token) && color(saved[token])) return;
+        if (own(saved, previous) && color(saved[previous])) saved[token] = saved[previous];
+      });
+      colors[theme] = saved;
+    });
+    return { ...record, colors };
+  }
   function parse(raw) {
     try {
-      const parsed = JSON.parse(raw);
+      const parsed = migrateColors(JSON.parse(raw));
       if (!valid(parsed)) return null;
       // Older snapshots stored the complete default size even when only colors changed.
       const previousDefaults = keys.every(key => !own(parsed, key) || parsed[key] === (key === 'controlHeight' ? 38 : defaults[key]));
@@ -369,7 +311,7 @@
     return [block(":root", cssValues()), ...themes.map(theme => {
       const entries = colorValues(theme);
       return entries.length ? block(themeSelectors[theme].join(",\n"), entries) : "";
-    }), ruleText()].filter(Boolean).join("\n\n");
+    })].filter(Boolean).join("\n\n");
   }
 
   window.IdenfluPreferences = Object.freeze({ get, set, reset, cssText, defaults, ranges, fonts, contrastRatio });

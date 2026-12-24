@@ -14,7 +14,7 @@ const {
 // The status field keeps the height of its neighbours with or without a selection.
 // actions: 'beside' ends the last input line, 'below' sits under every input.
 async function expectSubmitLayout(form, message, {oneRow, actions}) {
-  const layout = await measure(form, '.idsFilterBar-fields > :not(style)');
+  const layout = await measure(form, '.project-filter-fields > :not(style)');
   const {fields, buttons} = layout;
   expect(fields.map(field => field.label), message).toEqual(['프로젝트명', '담당 팀', '상태']);
   for (const field of fields) {
@@ -37,7 +37,7 @@ test('period chips reflect partial dates and move focus to the neighbour or the 
     const form = page.getByRole('search', {name:'기간별 프로젝트 조회'});
     const [start, end] = await form.locator('input:not([type=hidden])').all();
     const apply = form.getByRole('button', {name:'조회', exact:true});
-    const chips = form.locator('.idsChip-remove');
+    const chips = form.getByRole('list').getByRole('button');
     await apply.click();
     await expect(form.getByRole('list')).toContainText('기간 · 2026-07-01 ~ 2026-12-31');
     await chips.last().click();
@@ -76,7 +76,7 @@ test('a summary without fields returns focus to the drawer trigger', {tag:'@mobi
   const drawer = page.getByRole('dialog', {name:'조건 설정'});
   await drawer.getByRole('button', {name:'적용'}).click();
   await expect(drawer).toBeHidden();
-  const chips = form.locator('.idsChip-remove');
+  const chips = form.getByRole('list').getByRole('button');
   await chips.first().click();
   await chips.first().click();
   await expect(trigger).toBeFocused();
@@ -97,7 +97,7 @@ test('field widths, wrapping, actions and surface stay inside the bar',
       const layout = await form.evaluate((bar, grid) => {
         const root = bar.getBoundingClientRect();
         const fields = Array.from(bar.querySelectorAll(
-          `.idsFilterBar-fields > :not(style):not(.idsGrid-root), ${grid} > *, .idsFilterBar-actions`), e=>e.getBoundingClientRect());
+          `.project-filter-fields > :not(style):not([data-project-filters]), ${grid} > *, .project-filter-actions`), e=>e.getBoundingClientRect());
         return {count: fields.length, inside: fields.every((a,i) => a.left >= root.left-1 && a.right <= root.right+1 &&
           fields.slice(i+1).every(b => b.left >= a.right-1 || b.top >= a.bottom-1))};
       }, manyGridSelector);
@@ -107,7 +107,7 @@ test('field widths, wrapping, actions and surface stay inside the bar',
     const surface = page.locator('#filter-bar-surface form');
     await expect(surface).toHaveCSS('border-top-width','1px');
     const colors = await surface.evaluate(e => [
-      getComputedStyle(e).backgroundColor, getComputedStyle(e.querySelector('.idsField-group')).borderTopColor,
+      getComputedStyle(e).backgroundColor, getComputedStyle(e.querySelector('input[type="search"]').parentElement).borderTopColor,
     ]);
     expect(colors[0]).not.toBe(colors[1]);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
@@ -178,7 +178,7 @@ test('the search button keeps its width while loading, so the reset button stays
     // Offsets inside the form, so scrolling the page does not count as movement.
     const boxes = () => form.evaluate(element => {
       const origin = element.getBoundingClientRect();
-      return [...element.querySelectorAll('button.idsButton-root')].filter(button => /^(검색|초기화)$/.test(button.textContent.trim())).map(button => {
+      return [...element.querySelectorAll('.project-filter-actions button')].filter(button => /^(검색|초기화)$/.test(button.textContent.trim())).map(button => {
         const {left, top, width, height} = button.getBoundingClientRect();
         return [left - origin.left, top - origin.top, width, height].map(value => Math.round(value * 10) / 10);
       });
@@ -187,7 +187,7 @@ test('the search button keeps its width while loading, so the reset button stays
     expect(before).toHaveLength(2);
     await search.press('Enter');
     await expect(search).toHaveAttribute('aria-busy', 'true');
-    await expect(search.locator('.idsButton-spinner')).toBeVisible();
+    await expect(search.locator(':scope > [aria-hidden="true"]')).toBeVisible();
     expect(await boxes()).toEqual(before);
     await expect(search).toBeEnabled();
     await expect(search).toBeFocused();
@@ -206,7 +206,7 @@ test('many fields share one grid whose columns follow the bar width', {tag:['@mo
     await page.evaluate(() => document.fonts.ready);
     // The example and its copied code place the fields with Grid props alone.
     await expect(section.locator('style')).toHaveCount(0);
-    await expect(form.locator('.idsGrid-root > .idsGrid-root')).toHaveCount(1);
+    await expect(form.locator('[data-project-filters] > [data-project-period]')).toHaveCount(1);
     if (isMobile) await expectManyGrid(form, 1, 'mobile');
     else {
       expect(page.viewportSize().width).toBe(1440);

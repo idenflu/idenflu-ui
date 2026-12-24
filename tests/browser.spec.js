@@ -3,7 +3,29 @@ const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const documents = require('../site/routes.json');
 const sprite = readFileSync(resolve(__dirname, '../packages/react/assets/icons/icons.svg'), 'utf8');
-const iconNames = [...sprite.matchAll(/<symbol\b[^>]*\bid="([^"]+)"/g)].map(match => match[1]).sort();
+const fillSprite = readFileSync(resolve(__dirname, '../packages/react/assets/icons/icons-fill.svg'), 'utf8');
+
+async function checkCatalog(page, source) {
+  const names = [...source.matchAll(/<symbol\b[^>]*\bid="([^"]+)"/g)].map(match => match[1]).sort();
+  const icons = page.locator('.site-icon-card > svg[aria-hidden="true"]');
+  await expect(icons).toHaveCount(names.length);
+  const rendered = await icons.evaluateAll((nodes, source) => {
+    const original = new DOMParser().parseFromString(source, 'image/svg+xml');
+    // Instance IDs differ. Compare the drawing elements and their path data.
+    const drawing = root => [...root.querySelectorAll('*')].map(node => [node.localName, node.getAttribute('d'), node.getAttribute('fill')]);
+    return nodes.map(svg => {
+      const name = svg.parentElement.querySelector('span').textContent;
+      const symbol = original.getElementById(name);
+      const { width, height } = svg.getBoundingClientRect();
+      return {
+        name,
+        drawn:width > 0 && height > 0 && svg.getAttribute('viewBox') === symbol?.getAttribute('viewBox'),
+        matches:!!symbol && JSON.stringify(drawing(svg)) === JSON.stringify(drawing(symbol)),
+      };
+    });
+  }, source);
+  expect(rendered).toEqual(names.map(name => ({name, drawn:true, matches:true})));
+}
 
 test('every route has one heading and no page overflow', {tag:'@mobile'}, async ({ page }, testInfo) => {
   const errors = [];
@@ -143,19 +165,21 @@ for (const prefix of ['', '/dist']) {
     const failures = [];
     page.on('response', response => { if (response.status() >= 400 && /\.svg(?:$|\?)/.test(response.url())) failures.push(response.url()); });
     await page.goto(`${prefix}/index.html#/foundations/icons`);
-    const icons = page.locator('.site-icons .idsIcon-root');
-    await expect(icons).toHaveCount(iconNames.length);
-    for (const name of iconNames) {
-      const icon = page.locator(`.site-icons .icon-${name}`);
-      await expect(icon).toHaveAttribute('aria-hidden', 'true');
-      expect(await icon.evaluate(node => getComputedStyle(node).maskImage), name).toContain('data:image/svg+xml');
-    }
+    await checkCatalog(page, sprite);
+    await expect(page.locator('pre[aria-label="아이콘 사용 예시 코드"] code')).toContainText('<SaveIcon />');
+    await expect(page.locator('pre[aria-label="동적 Icon 예시 코드"] code')).toContainText("import { Icon } from '@idenflu/idf-ui-react/icons/dynamic';");
+    await page.getByRole('group', {name:'아이콘 형태'}).getByRole('button', {name:'Fill', exact:true}).click();
+    await checkCatalog(page, fillSprite);
     const search = page.getByRole('searchbox', {name:'아이콘 검색'});
     await search.fill('BookmarkIcon');
     await expect(page.locator('.site-icons li')).toHaveCount(1);
     await expect(page.locator('.site-icons li')).toContainText('bookmark');
-    await expect(page.getByText('<Icon name="save" />', {exact:true})).toBeVisible();
-    await expect(page.getByText('<SaveIcon />', {exact:false}).first()).toBeVisible();
+    await search.fill('책갈피');
+    await expect(page.locator('.site-icons li')).toHaveCount(1);
+    await page.getByRole('button', {name:'bookmark 사용 코드', exact:true}).click();
+    const code = page.getByRole('dialog', {name:'아이콘 사용 코드'}).locator('code');
+    await expect(code).toContainText("import { BookmarkFillIcon } from '@idenflu/idf-ui-react/icons';");
+    await expect(code).toContainText('<BookmarkFillIcon size={24} />');
     expect(failures).toEqual([]);
   });
 }
@@ -163,7 +187,7 @@ for (const prefix of ['', '/dist']) {
 test('built docs site switches theme and restores it on reload', {tag:'@smoke'}, async ({page}) => {
   await page.goto('/dist/index.html#/components/buttons');
   const root = page.locator('html');
-  const canvas = () => root.evaluate(node => getComputedStyle(node).getPropertyValue('--canvas').trim());
+  const canvas = () => root.evaluate(node => getComputedStyle(node).getPropertyValue('--ids-canvas').trim());
   await expect(root).toHaveAttribute('data-theme', 'light');
   const light = await canvas();
   expect(light).toBeTruthy();

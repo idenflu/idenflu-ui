@@ -7,7 +7,7 @@ const { React, C, h, renderToStaticMarkup } = require('./fixtures/package-style-
 const options = [{value:'design', label:'디자인'}, {value:'dev', label:'개발'}];
 const boundary = {light:'rgb(147, 147, 147)', dark:'rgb(121, 121, 121)'}; // Neutral 450, Neutral 550
 const onSurface = {light:'rgb(136, 136, 136)', dark:'rgb(121, 121, 121)'}; // Neutral 500, Neutral 550
-const former = {light:'rgb(183, 183, 183)', dark:'rgb(107, 107, 107)'}; // --control-border
+const former = {light:'rgb(183, 183, 183)', dark:'rgb(107, 107, 107)'}; // --ids-control-border
 const transparent = 'rgba(0, 0, 0, 0)';
 const line = color => `${color} 0px 0px 0px 1px inset`;
 
@@ -36,15 +36,15 @@ const markup = renderToStaticMarkup(h('main', null,
 async function mount(page) {
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head><style>
-    body { margin:0; padding:16px; background:var(--canvas); }
+    body { margin:0; padding:16px; background:var(--ids-canvas); }
     section, .idsCard-root { display:grid; justify-items:start; gap:12px; width:320px; margin-bottom:16px; }
   </style></head><body>${markup}</body></html>`);
   await page.addStyleTag({url:'/packages/react/dist/styles.css'});
   await page.addStyleTag({content:`
     *, *::before, *::after { transition:none !important; }
-    .quietButtons { --button-border:#8b5cf6; }
-    .brandFields { --field-border:#db2777; }
-    .formerBorder { --button-border:var(--control-border); }
+    .quietButtons { --ids-button-border:#8b5cf6; }
+    .brandFields { --ids-field-border:#db2777; }
+    .formerBorder { --ids-button-border:var(--ids-control-border); }
   `});
 }
 async function setTheme(page, theme) {
@@ -69,7 +69,7 @@ function resolve(page, names) {
   return page.evaluate(names => {
     const probe = document.createElement('span');
     document.body.append(probe);
-    const result = Object.fromEntries(names.map(name => { probe.style.color = `var(--${name})`; return [name, getComputedStyle(probe).color]; }));
+    const result = Object.fromEntries(names.map(name => { probe.style.color = `var(--ids-${name})`; return [name, getComputedStyle(probe).color]; }));
     probe.remove();
     return result;
   }, names);
@@ -118,7 +118,7 @@ test('other Buttons, ButtonGroup and Slider keep their colors', async ({page}) =
   for (const theme of ['light', 'dark']) {
     await setTheme(page, theme);
     const token = await resolve(page, ['border-accent', 'border-danger', 'border', 'secondary', 'control-border']);
-    expect(token['control-border'], `${theme} --control-border`).toBe(former[theme]);
+    expect(token['control-border'], `${theme} --ids-control-border`).toBe(former[theme]);
     expect((await paint(button(page, 'others', '저장'))).shadow, `${theme} primary`).toBe(line(token['border-accent']));
     expect((await paint(button(page, 'others', '삭제'))).shadow, `${theme} danger`).toBe(line(token['border-danger']));
     expect(await paint(button(page, 'others', '보조')), `${theme} filled`).toMatchObject({shadow:'none', background:token.secondary});
@@ -128,7 +128,7 @@ test('other Buttons, ButtonGroup and Slider keep their colors', async ({page}) =
     await expect(group.getByRole('button', {name:'복사', exact:true})).toHaveCSS('border-inline-end-color', token.border);
     const track = await area(page, 'others').getByRole('slider').evaluate(node => {
       const probe = document.createElement('span');
-      probe.style.color = getComputedStyle(node).getPropertyValue('--track-color');
+      probe.style.color = getComputedStyle(node).getPropertyValue('--_ids-slider-track-color');
       document.body.append(probe);
       const color = getComputedStyle(probe).color;
       probe.remove();
@@ -138,7 +138,7 @@ test('other Buttons, ButtonGroup and Slider keep their colors', async ({page}) =
   }
 });
 
-test('--button-border and --field-border override only their own component', async ({page}) => {
+test('--ids-button-border and --ids-field-border override only their own component', async ({page}) => {
   await mount(page);
   for (const theme of ['light', 'dark']) {
     await setTheme(page, theme);

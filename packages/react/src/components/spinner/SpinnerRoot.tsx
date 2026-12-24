@@ -4,7 +4,7 @@ import { useLocale } from "../locale/LocaleProvider";
 
 export type SpinnerSize = "sm" | "md" | "lg" | "xl";
 
-/** Diameter in px. Matches --_spinner-size in spinner.css. */
+/** Diameter in px. Matches --_ids-spinner-size in spinner.css. */
 export const spinnerSizes = { sm: 16, md: 24, lg: 32, xl: 48 } as const;
 
 export interface SpinnerCommonProps extends React.HTMLAttributes<HTMLSpanElement> {
@@ -56,7 +56,7 @@ export const spinnerClasses = cva("idsSpinner-root", {
 export interface SpinnerShape {
   className: string;
   /** Private CSS values. undefined keeps the default of the size in spinner.css. */
-  vars?: Record<`--_spinner-${string}`, string | number | undefined>;
+  vars?: Record<`--_ids-spinner-${string}`, string | number | undefined>;
   children: React.ReactNode;
 }
 
@@ -97,7 +97,7 @@ export function SpinnerRoot({
       data-delayed={delayed || undefined}
       className={spinnerClasses({ size, color, className: [shape.className, className] })}
       style={{
-        "--spinner-duration": Number.isFinite(speed) && speed > 0 ? `${speed}ms` : undefined,
+        "--ids-spinner-duration": Number.isFinite(speed) && speed > 0 ? `${speed}ms` : undefined,
         animationDelay: delayed ? `${delay}ms` : undefined,
         ...shape.vars,
         ...style,

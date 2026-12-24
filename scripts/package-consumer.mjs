@@ -111,9 +111,9 @@ type Theme = keyof typeof tokens.themes;
 type ColorToken = keyof typeof tokens.color;
 
 const series: { label: string; color: ColorToken }[] = [
-  { label: '완료', color: '--success' },
-  { label: '검토 필요', color: '--warning' },
-  { label: '오류', color: '--danger' },
+  { label: '완료', color: '--ids-success' },
+  { label: '검토 필요', color: '--ids-warning' },
+  { label: '오류', color: '--ids-danger' },
 ];
 
 export function drawLegend(canvas: HTMLCanvasElement) {
@@ -121,9 +121,9 @@ export function drawLegend(canvas: HTMLCanvasElement) {
   if (!context) return;
   const theme: Theme = canvas.closest('[data-theme="dark"]') ? 'dark' : 'light';
   const color = (name: ColorToken) => tokens.color[name][theme].value;
-  const gap = tokens.space['--space-02'][theme].value;
-  const size = tokens.typography['--font-size-caption'][theme].value;
-  const family = tokens.typography['--font-family-body'][theme].value;
+  const gap = tokens.space['--ids-space-02'][theme].value;
+  const size = tokens.typography['--ids-font-size-caption'][theme].value;
+  const family = tokens.typography['--ids-font-family-body'][theme].value;
 
   context.clearRect(0, 0, canvas.width, canvas.height);
   context.font = \`\${size}px \${family}\`;
@@ -133,7 +133,7 @@ export function drawLegend(canvas: HTMLCanvasElement) {
     context.fillStyle = color(item.color);
     context.fillRect(x, (canvas.height - size) / 2, size, size);
     x += size + gap;
-    context.fillStyle = color('--text');
+    context.fillStyle = color('--ids-text');
     context.fillText(item.label, x, canvas.height / 2);
     x += context.measureText(item.label).width + gap * 2;
   }
@@ -144,7 +144,21 @@ export function drawLegend(canvas: HTMLCanvasElement) {
 async function verifyTokenJson(consumer, installed, run) {
   const file = await readFile(join(installed, 'dist/tokens.json'), 'utf8');
   const tokens = JSON.parse(file);
-  assert.equal(tokens.schemaVersion, 1);
+  assert.equal(tokens.schemaVersion, 2);
+  assert.ok(!('scoped' in tokens));
+  assert.doesNotMatch(file, /--_|\.ids[A-Z]/);
+  for (const size of ['sm', 'md', 'lg']) {
+    for (const field of ['height', 'paddingInline']) {
+      const token = tokens.control.sizes[size][field];
+      assert.equal(token.type, 'dimension');
+      for (const theme of ['light', 'dark']) {
+        const { value, css, references } = token[theme];
+        assert.ok(Number.isFinite(value));
+        assert.match(css, /var\(--ids-/);
+        assert.ok(references.length && references.every(name => name.startsWith('--ids-')));
+      }
+    }
+  }
   assert.deepEqual(Object.keys(tokens.themes), ['light', 'dark']);
   for (const category of ['color', 'space', 'typography']) {
     assert.ok(Object.keys(tokens[category]).length > 0, `tokens.json has ${category} tokens`);
@@ -182,8 +196,8 @@ for (const theme of ['light', 'dark']) {
   const context = { clearRect() {}, fillRect() {}, fillText() {}, measureText: text => ({ width: text.length * 10 }), textBaseline: '',
     set fillStyle(value) { fills.push(value); }, set font(value) { font = value; } };
   drawLegend({ width: 320, height: 40, getContext: () => context, closest: selector => theme === 'dark' && selector === '[data-theme="dark"]' ? {} : null });
-  assert.deepEqual(fills, ['--success', '--text', '--warning', '--text', '--danger', '--text'].map(name => tokens.color[name][theme].value));
-  assert.equal(font, tokens.typography['--font-size-caption'][theme].value + 'px ' + tokens.typography['--font-family-body'][theme].value);
+  assert.deepEqual(fills, ['--ids-success', '--ids-text', '--ids-warning', '--ids-text', '--ids-danger', '--ids-text'].map(name => tokens.color[name][theme].value));
+  assert.equal(font, tokens.typography['--ids-font-size-caption'][theme].value + 'px ' + tokens.typography['--ids-font-family-body'][theme].value);
   drawn[theme] = fills;
 }
 assert.notDeepEqual(drawn.light, drawn.dark);
@@ -205,15 +219,28 @@ import '@idenflu/idf-ui-react/styles.css';
 async function verifyConsumerTypes(consumer, run) {
   const source = `import * as React from 'react';
 import { Select, Grid, Dialog, type SelectProps, type GridProps } from '@idenflu/idf-ui-react';
-import { SearchIcon, type SvgIconProps } from '@idenflu/idf-ui-react/icons';
+import { BellFillIcon, SearchIcon, type SvgIconProps } from '@idenflu/idf-ui-react/icons';
+import { Icon, type IconProps, type IconVariant } from '@idenflu/idf-ui-react/icons/dynamic';
+import { iconNames, fillIconNames, type IconName, type FillIconName } from '@idenflu/idf-ui-react/icons/names';
 ${styleImports}
 const options: SelectProps['options'] = [{value: 'design', label: '디자인'}];
 const select: React.ComponentProps<typeof Select> = { label: '담당 팀', options, ref: React.createRef<HTMLButtonElement>() };
-const grid: GridProps = { container: true, columns: {xs: 1, sm: 2, lg: 3}, gap: "space-04", rowGap: {md: 'var(--space-06)'} };
-const icon: SvgIconProps = {size: 20, label: '검색'};
+const grid: GridProps = { container: true, columns: {xs: 1, sm: 2, lg: 3}, gap: "space-04", rowGap: {md: 'var(--ids-space-06)'} };
+const icon = {size: 20, label: '검색', ref: React.createRef<SVGSVGElement>()} satisfies SvgIconProps;
+const names: readonly IconName[] = iconNames;
+const filled: readonly FillIconName[] = fillIconNames;
+const variant: IconVariant = 'fill';
+interface MenuIconProps<Name extends IconName> extends IconProps<Name> { active?: boolean }
+const menuIcon: MenuIconProps<'bell'> = {name: 'bell', variant, label: '알림'};
 React.createElement(Select, select);
 React.createElement(Grid, grid, React.createElement(Grid, {size: 'full'}));
 React.createElement(SearchIcon, icon);
+React.createElement(BellFillIcon);
+React.createElement(Icon<'bell'>, {...menuIcon, ref: React.createRef<SVGSVGElement>()});
+// @ts-expect-error A literal name must be in the catalog.
+const unknownIcon: IconProps = {name: 'missing-icon'};
+// @ts-expect-error Search only has an outline.
+const unsupportedFill: MenuIconProps<'search'> = {name: 'search', variant: 'fill'};
 React.createElement(Dialog, {open: false, modal: false, onOpenChange: () => {}});
 // @ts-expect-error Select forwards its button, not an input element.
 const invalid: React.ComponentProps<typeof Select> = {label: '오류', options: [], ref: React.createRef<HTMLInputElement>()};
@@ -252,20 +279,23 @@ import {Button, Select, Grid} from '@idenflu/idf-ui-react';
 import {SearchIcon} from '@idenflu/idf-ui-react/icons';
 `;
   const render = `createRoot(document.getElementById('root')!).render(<Grid columns={{base:1,sm:2}}><Button><SearchIcon />검색</Button><Select label="팀" options={[{value:'design',label:'디자인'}]} /></Grid>);\n`;
-  // The recommended entry alone must carry fonts and inline CSS icons.
+  // The stylesheet carries fonts. SVG drawings come from the imported components.
   const recommended = await bundleApp(consumer, 'styles-only', `${app}import '@idenflu/idf-ui-react/styles.css';\n${render}`);
   assert.ok(recommended.grammar, 'CodeBlock grammars are isolated in the ESM package');
   assert.deepEqual(recommended.packageStyles, ['styles.css'], 'the recommended app loads only styles.css');
   assert.ok(recommended.kept.some(file => file.endsWith('.woff2')), 'styles.css alone resolves the published fonts');
   assert.ok(recommended.outputs.some(output => output.file.endsWith('.woff2')), 'styles.css alone emits the font files');
   const css = recommended.outputs.find(output => output.file.endsWith('.css'));
-  assert.ok(css && (await readFile(css.file, 'utf8')).includes('data:image/svg+xml'), 'styles.css alone keeps CSS icons inlined as data URIs');
+  assert.ok(css, 'styles.css emits a stylesheet');
+  const styles = await readFile(css.file, 'utf8');
+  assert.match(styles, /\.idsIcon-root\b/, 'the recommended stylesheet styles SVG icons');
+  assert.doesNotMatch(styles, /\.icon-|--icon\b|\bmask(?:-image)?\s*:[^;{}]*url\(/, 'legacy icon classes and masks stay out of the stylesheet');
   // normalize.css is the only optional stylesheet and goes before styles.css.
   const normalized = await bundleApp(consumer, 'normalized-styles', `${app}${styleImports}\n${render}`);
   assert.deepEqual(normalized.packageStyles.sort(), [...consumerStyles].sort(), 'normalize.css bundles next to styles.css');
   assert.ok(normalized.kept.some(file => file.endsWith('.woff2')), 'normalize.css with styles.css resolves the published fonts');
   await verifyTreeShaking(consumer, run);
-  console.log('독립 소비자: ESM/CJS 타입, styles.css 단독·normalize.css 번들, 폰트·인라인 아이콘 통과');
+  console.log('독립 소비자: ESM/CJS 타입, styles.css 단독·normalize.css 번들, 폰트·SVG 아이콘 통과');
 }
 
 // Browser ESM, ES2022, minified, React external: compares what each app keeps.
@@ -280,12 +310,22 @@ async function verifyTreeShaking(consumer, run) {
       assert.ok(!path.startsWith('..') && !isAbsolute(path), `size-${name}: bundle input stays in the installed consumer: ${file}`);
     }
     if (name === 'styles') continue;
-    const modules = Object.keys(result.modules).map(module => module.replace(/^(@idenflu\/idf-ui-react)\/.*$/, '$1'));
+    const modules = Object.keys(result.modules).map(module => name.startsWith('icon-') ? module : module.replace(/^(@idenflu\/idf-ui-react)\/.*$/, '$1'));
     console.log(`트리 셰이킹 ${name}: JS gzip ${result.gzip} B, 모듈 ${[...new Set(modules)].join(', ')}, 클래스 ${result.classes.join(' ')}`);
   }
   for (const name of ['button', 'form', 'data-grid']) assert.ok(!results[name].kept.some(grammar), `size-${name}: unused CodeBlock grammars are removed`);
   assert.ok(results['code-block'].kept.some(grammar), 'a CodeBlock app keeps the grammar module');
   assert.deepEqual(results.button.classes, ['idsButton', 'idsControl', 'idsSpinner'], 'a Button-only app keeps only Button and its spinner');
+  assert.deepEqual(Object.keys(results['icon-names'].modules), ['@idenflu/idf-ui-react/dist/icons/names.js'], 'names load only the data module');
+  for (const name of ['button', 'icon-static', 'icon-names']) {
+    assert.ok(!results[name].inputs.some(file => file.endsWith('/icons/dynamic.js')), `${name} does not import the dynamic renderer`);
+  }
+  assert.ok(results['icon-picker'].gzip <= 10_000, 'names and the dynamic renderer fit in 10 KB gzip');
+  const types = await bundleApp(consumer, 'icon-types', `import type { IconName, FillIconName } from '@idenflu/idf-ui-react/icons/names';
+import type { IconProps, IconVariant } from '@idenflu/idf-ui-react/icons/dynamic';
+export type MenuIcon = IconProps<IconName> & { active?: FillIconName; variant?: IconVariant };
+`, options);
+  assert.deepEqual(types.kept, [], 'type-only imports add no runtime modules');
   for (const leaked of ['idsDatePicker', 'idsTimePicker', 'idsDialog', 'idsTree', 'idsDataGrid', 'idsToast']) {
     assert.ok(!results.form.classes.includes(leaked), `a small form app excludes ${leaked}`);
   }
@@ -299,7 +339,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {Button} from '@idenflu/idf-ui-react';
 import {SearchIcon} from '@idenflu/idf-ui-react/icons';
 const markup = renderToStaticMarkup(createElement(Button, null, createElement(SearchIcon, {label: '검색'}), '검색'));
-if (!/^<button[^>]+class="[^"]*\\bidsButton-root\\b[^>]*><svg[^>]+aria-label="검색"/.test(markup)) throw new Error(markup);
+if (!/^<button[^>]+class="[^"]*\\bidsButton-root\\b[^>]*><svg[^>]+role="img"[^>]+aria-label="검색"[^>]*>.*<path /.test(markup)) throw new Error(markup);
 `, { ...options, platform: 'node', outExtension: { '.js': '.mjs' } });
   run(process.execPath, [join(consumer, 'out/button-ssr/button-ssr.mjs')]);
 }

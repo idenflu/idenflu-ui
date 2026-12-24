@@ -1,3 +1,5 @@
+import { halfWidth } from "../../shared/input-text";
+
 /** Local date at noon, so a daylight saving change never moves the day. */
 export function makeDate(year: number, month: number, day: number) {
   const date = new Date(2000, 0, 1, 12);
@@ -13,7 +15,7 @@ export function dateKey(date: Date) {
 }
 
 /** Date of a 1-based month, or null when the day does not exist. */
-export function calendarDate(year: number, month: number, day: number) {
+function calendarDate(year: number, month: number, day: number) {
   if (year < 1 || year > 9999 || month < 1 || month > 12 || day < 1 || day > 31)
     return null;
   const date = makeDate(year, month - 1, day);
@@ -24,11 +26,18 @@ export function calendarDate(year: number, month: number, day: number) {
     : null;
 }
 
-/** Reads YYYY-MM-DD, YYYY.MM.DD, YYYY/MM/DD or YYYYMMDD. */
+/**
+ * Reads YYYY-MM-DD, YYYYMMDD and the Korean forms people copy: 2026. 12. 24. from a
+ * browser and 2026년 12월 24일 from a document. The year always needs four digits, so
+ * 12/24 or 261224 stays an error instead of a guess.
+ */
 export function parseDate(text: string) {
-  const value = text.trim();
+  const value = halfWidth(text).trim();
   const match =
-    value.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})$/) ||
+    value.match(
+      /^(\d{4})\s*[-./]\s*(\d{1,2})\s*[-./]\s*(\d{1,2})(?:\s*\.)?$/
+    ) ||
+    value.match(/^(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일$/) ||
     value.match(/^(\d{4})(\d{2})(\d{2})$/);
   return match
     ? calendarDate(Number(match[1]), Number(match[2]), Number(match[3]))

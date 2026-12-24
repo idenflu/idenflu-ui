@@ -16,7 +16,7 @@ export function clearActions(region: HTMLElement, dialog: HTMLElement) {
     const top = box.top + lift;
     const bottom = box.bottom + lift;
     let next = 0;
-    dialog.querySelectorAll(".idsDialog-actions").forEach((actions) => {
+    dialog.querySelectorAll("[data-ids-dialog-actions]").forEach((actions) => {
       const row = actions.getBoundingClientRect();
       const start = Math.max(row.top, panel.top) - y;
       const end = Math.min(row.bottom, panel.bottom) - y;
@@ -39,7 +39,7 @@ export function clearActions(region: HTMLElement, dialog: HTMLElement) {
     typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
   observer?.observe(region);
   observer?.observe(dialog);
-  dialog.querySelectorAll(".idsDialog-actions").forEach((row) => observer?.observe(row));
+  dialog.querySelectorAll("[data-ids-dialog-actions]").forEach((row) => observer?.observe(row));
   view?.addEventListener("resize", update);
   dialog.addEventListener("scroll", update, true);
   return () => {

@@ -17,7 +17,7 @@ const scopeOptions = [
   { value: "area", label: scopes.area.label },
 ];
 const roleNames = typeRoles.flatMap((role) => [role.size, role.line]);
-const baseNames = ["--font-size-base", "--line-height-base"] as const;
+const baseNames = ["--ids-font-size-base", "--ids-line-height-base"] as const;
 const sizeRange = { min: 10, max: 48 };
 const maxLineHeight = 72;
 
@@ -61,7 +61,7 @@ function rule(selector: string, values: Lengths) {
 /** The same content in both scopes, so only the inherited variables differ. */
 function Sample() {
   return (
-    <Box display="grid" gap="var(--space-03)" minWidth={0} style={{ overflowWrap: "anywhere" }}>
+    <Box display="grid" gap="var(--ids-space-03)" minWidth={0} style={{ overflowWrap: "anywhere" }}>
       <Heading as="h4" size="lg">프로젝트 현황</Heading>
       <Heading as="h5">주간 보고</Heading>
       <Heading as="h6" size="sm">디자인 시스템 개편</Heading>
@@ -165,7 +165,7 @@ export function TypographyCustomization() {
       <p className="site-caption">
         행간은 글자 크기보다 작게 지정할 수 없습니다. 글자 크기가 행간보다 커지면 행간도 같은 값으로 올리고 CSS에 함께 적습니다.
       </p>
-      <Grid container columns={{ xs: 1, sm: 2 }} gap="var(--space-06)" alignItems="start" data-customization="typography">
+      <Grid container columns={{ xs: 1, sm: 2 }} gap="var(--ids-space-06)" alignItems="start" data-customization="typography">
         <section className="site-example" data-scope="app" aria-label="글자 역할: 앱 전체 미리보기">
           <h3 className="site-example-title">앱 전체 · :root</h3>
           <div className="customization-typography-app">
@@ -190,26 +190,26 @@ export function TypographyCustomization() {
         />
         {baseChanged && (
           <p className="site-caption" data-typography-base>
-            화면 조정에서 기준을 글자 {root["--font-size-base"]}px·행간 {root["--line-height-base"]}px로 바꾼 상태입니다. 이 CSS에는 기준값이 없으므로 미리보기와 같게 쓰려면 화면 조정의 CSS 복사도 앱에 함께 넣으세요.
+            화면 조정에서 기준을 글자 {root["--ids-font-size-base"]}px·행간 {root["--ids-line-height-base"]}px로 바꾼 상태입니다. 이 CSS에는 기준값이 없으므로 미리보기와 같게 쓰려면 화면 조정의 CSS 복사도 앱에 함께 넣으세요.
           </p>
         )}
         <CodeBlock code={areaCode} language="tsx" copy maxHeight={480} aria-label="글자 역할 React 코드" />
       </div>
       <ul className="site-install-notes">
         <li>
-          모든 역할을 함께 바꾸려면 <code>:root</code>에 <code>--font-size-base</code>와 <code>--line-height-base</code>를 지정합니다. 화면 조정의 글자 크기와 행간이 바꾸는 값입니다.
+          모든 역할을 함께 바꾸려면 <code>:root</code>에 <code>--ids-font-size-base</code>와 <code>--ids-line-height-base</code>를 지정합니다. 화면 조정의 글자 크기와 행간이 바꾸는 값입니다.
         </li>
         <li>
           역할 변수를 직접 지정하면 그 역할은 기준값을 바꿔도 따라가지 않습니다. 다시 따라가게 하려면 해당 선언을 지웁니다.
         </li>
         <li>
-          역할 크기는 <code>:root</code>에서 계산되어 상속됩니다. 특정 영역에 <code>--font-size-base</code>를 지정해도 역할 크기는 바뀌지 않으므로 이 예제처럼 역할 변수를 지정합니다.
+          역할 크기는 <code>:root</code>에서 계산되어 상속됩니다. 특정 영역에 <code>--ids-font-size-base</code>를 지정해도 역할 크기는 바뀌지 않으므로 이 예제처럼 역할 변수를 지정합니다.
         </li>
         <li>
-          글꼴은 <code>--font-family-body</code>로 따로 지정합니다. 크기와 행간을 바꿔도 글꼴은 유지됩니다.
+          글꼴은 <code>--ids-font-family-body</code>로 따로 지정합니다. 크기와 행간을 바꿔도 글꼴은 유지됩니다.
         </li>
         <li>
-          Body의 글자 크기는 버튼·입력값·표에도 적용됩니다. 입력값과 탭의 행간은 <code>--line-height-control</code>, 컨트롤 높이는 <code>--control-base-height</code>가 정합니다.
+          Body의 글자 크기는 버튼·입력값·표에도 적용됩니다. 입력값과 탭의 행간은 <code>--ids-line-height-control</code>, 컨트롤 높이는 <code>--ids-control-base-height</code>가 정합니다.
         </li>
         <li>
           예제는 px로 적습니다. 브라우저의 기본 글자 크기 설정을 따르게 하려면 rem으로 바꿔 지정합니다. 기본 설정에서 16px은 1rem입니다.

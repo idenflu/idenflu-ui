@@ -1,22 +1,20 @@
 .idsButton-root {
   align-items: center;
   border: 0;
-  border-radius: var(--control-radius);
+  border-radius: var(--ids-control-radius);
   cursor: pointer;
   display: inline-flex;
-  font-size: var(--font-size-body);
-  font-weight: var(--font-weight-medium);
+  font-size: var(--ids-font-size-body);
+  font-weight: var(--ids-font-weight-medium);
   justify-content: center;
-  gap: var(--space-02);
-  line-height: var(--line-height-body);
-  min-height: var(--control-height);
-  overflow-wrap: anywhere;
-  padding: 0 var(--control-padding-inline);
-  transition: background-color var(--motion-fast) var(--motion-easing),
-    color var(--motion-fast) var(--motion-easing);
+  gap: var(--ids-space-02);
+  line-height: var(--ids-line-height-body);
+  min-height: var(--_ids-control-height);
+  padding: 0 var(--_ids-control-padding-inline);
+  transition: background-color var(--ids-motion-fast) var(--ids-motion-easing),
+    color var(--ids-motion-fast) var(--ids-motion-easing);
   width: fit-content;
   max-width: 100%;
-  word-break: keep-all;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
@@ -35,14 +33,14 @@
     }
 
     /* Pressed toggles lose their fill too, so they take the system selection colors. */
-    &[aria-pressed="true"]:not(:disabled) {
+    &[aria-pressed="true"]:where(:not(:disabled)) {
       forced-color-adjust: none;
       background: Highlight;
       color: HighlightText;
     }
 
     /* Every disabled button has a 1px edge here, so a pressed one takes a wider edge. */
-    &[aria-pressed="true"]:disabled {
+    &[aria-pressed="true"]:where(:disabled) {
       outline-width: 2px;
       outline-offset: -2px;
     }
@@ -53,151 +51,150 @@
    * such as the primary fill in both themes.
    */
   &:focus-visible {
-    box-shadow: inset 0 0 0 2px var(--focus), inset 0 0 0 3px var(--canvas);
+    box-shadow: inset 0 0 0 var(--_ids-focus-width) var(--ids-focus), inset 0 0 0 calc(var(--_ids-focus-width) + 1px) var(--ids-canvas);
     outline: none;
 
     @media (forced-colors: active) {
-      outline: 2px solid Highlight;
+      outline: var(--_ids-focus-width) solid Highlight;
       outline-offset: -2px;
 
       /* A pressed toggle is already filled with Highlight, so its ring sits outside. */
-      &[aria-pressed="true"] {
+      &:where([aria-pressed="true"]) {
         outline-offset: 1px;
       }
     }
   }
 
   &:disabled {
-    cursor: not-allowed;
-    color: var(--text-disabled);
+    cursor: var(--_ids-disabled-cursor);
+    color: var(--ids-text-disabled);
   }
 }
 
 /* Color */
 
 /*
- * Public --button-* tokens are never declared by the package. Each color class
- * resolves them on the button itself into private --_button-* values, so an
+ * Public --ids-button-* tokens are never declared by the package. Each color class
+ * resolves them on the button itself into private --_ids-button-* values, so an
  * app value on any ancestor or on the button wins over these defaults.
  *
- * default fills use --_button-bg*. outline and ghost keep --_button-text and
- * show a tint of the same color: --_button-tint-hover, then a stronger
- * --_button-tint-pressed. The pressed label moves to --_button-text-pressed
+ * default fills use --_ids-button-bg*. outline and ghost keep --_ids-button-text and
+ * show a tint of the same color: --_ids-button-tint-hover, then a stronger
+ * --_ids-button-tint-pressed. The pressed label moves to --_ids-button-text-pressed
  * when the stronger tint would drop it below 4.5:1.
  *
  * soft keeps a tint at rest. Its steps derive from the same role as the label
  * instead of the fixed -lightest and -lighter steps, so an app that changes
- * only --primary or --danger keeps both in one hue. Labels move toward --text
+ * only --ids-primary or --ids-danger keeps both in one hue. Labels move toward --ids-text
  * to stay at 4.5:1 on every step.
  */
 .idsButton-primary {
-  --_button-accent: var(--primary);
-  --_button-text: var(--button-text, var(--primary));
-  --_button-text-pressed: var(
-    --button-text-pressed,
-    var(--button-text, var(--primary-pressed))
+  --_ids-button-on-fill: var(--ids-text-on-primary, var(--ids-text-on-color));
+  --_ids-button-accent: var(--ids-primary);
+  --_ids-button-text: var(--ids-button-text, var(--ids-primary));
+  --_ids-button-text-pressed: var(
+    --ids-button-text-pressed,
+    var(--ids-button-text, var(--ids-primary-pressed))
   );
-  --_button-bg: var(--button-bg, var(--primary));
-  --_button-bg-hover: var(--button-bg-hover, var(--primary-hover));
-  --_button-bg-pressed: var(--button-bg-pressed, var(--primary-pressed));
-  --_button-tint-hover: var(--button-tint-hover, var(--primary-lightest));
-  --_button-tint-pressed: var(--button-tint-pressed, var(--primary-lighter));
-  --_button-border: var(--button-border, var(--border-accent));
+  --_ids-button-bg: var(--ids-button-bg, var(--ids-primary-control, var(--ids-primary)));
+  --_ids-button-bg-hover: var(--ids-button-bg-hover, var(--ids-primary-control-hover, var(--ids-primary-hover)));
+  --_ids-button-bg-pressed: var(--ids-button-bg-pressed, var(--ids-primary-control-pressed, var(--ids-primary-pressed)));
+  --_ids-button-tint-hover: var(--ids-button-tint-hover, var(--ids-primary-lightest));
+  --_ids-button-tint-pressed: var(--ids-button-tint-pressed, var(--ids-primary-lighter));
+  --_ids-button-border: var(--ids-button-border, var(--ids-border-accent));
 }
 
 .idsButton-secondary {
-  --_button-text: var(--button-text, var(--text));
-  --_button-text-pressed: var(--button-text-pressed, var(--_button-text));
-  --_button-bg: var(--button-bg, var(--secondary));
-  --_button-bg-hover: var(--button-bg-hover, var(--secondary-hover));
-  --_button-bg-pressed: var(--button-bg-pressed, var(--secondary-pressed));
-  --_button-tint-hover: var(--button-tint-hover, var(--control-bg-hover));
-  --_button-tint-pressed: var(--button-tint-pressed, var(--control-bg-pressed));
+  --_ids-button-text: var(--ids-button-text, var(--ids-text));
+  --_ids-button-text-pressed: var(--ids-button-text-pressed, var(--_ids-button-text));
+  --_ids-button-bg: var(--ids-button-bg, var(--ids-secondary));
+  --_ids-button-bg-hover: var(--ids-button-bg-hover, var(--ids-secondary-hover));
+  --_ids-button-bg-pressed: var(--ids-button-bg-pressed, var(--ids-secondary-pressed));
+  --_ids-button-tint-hover: var(--ids-button-tint-hover, var(--ids-control-bg-hover));
+  --_ids-button-tint-pressed: var(--ids-button-tint-pressed, var(--ids-control-bg-pressed));
   /* Shares the field boundary, so an outline button matches an input on the same background. */
-  --_button-border: var(--button-border, var(--_field-border));
+  --_ids-button-border: var(--ids-button-border, var(--_ids-boundary-context, var(--ids-border-field, var(--_ids-field-border))));
 }
 
 .idsButton-danger {
-  --_button-accent: var(--danger);
-  --_button-text: var(--button-text, var(--danger));
-  --_button-text-pressed: var(
-    --button-text-pressed,
-    var(--button-text, var(--danger-pressed))
+  --_ids-button-on-fill: var(--ids-text-on-danger, var(--_ids-button-pressed-label, var(--ids-text-on-color)));
+  --_ids-button-accent: var(--ids-danger);
+  --_ids-button-text: var(--ids-button-text, var(--ids-danger));
+  --_ids-button-text-pressed: var(
+    --ids-button-text-pressed,
+    var(--ids-button-text, var(--ids-danger-pressed))
   );
-  --_button-bg: var(--button-bg, var(--danger));
-  --_button-bg-hover: var(--button-bg-hover, var(--danger-hover));
-  --_button-bg-pressed: var(--button-bg-pressed, var(--danger-pressed));
-  --_button-tint-hover: var(--button-tint-hover, var(--danger-lightest));
-  --_button-tint-pressed: var(--button-tint-pressed, var(--danger-lighter));
-  --_button-border: var(--button-border, var(--border-danger));
+  --_ids-button-bg: var(--ids-button-bg, var(--ids-danger-control, var(--ids-danger)));
+  --_ids-button-bg-hover: var(--ids-button-bg-hover, var(--ids-danger-control-hover, var(--ids-danger-hover)));
+  --_ids-button-bg-pressed: var(--ids-button-bg-pressed, var(--ids-danger-control-pressed, var(--ids-danger-pressed)));
+  --_ids-button-tint-hover: var(--ids-button-tint-hover, var(--ids-danger-lightest));
+  --_ids-button-tint-pressed: var(--ids-button-tint-pressed, var(--ids-danger-lighter));
+  --_ids-button-border: var(--ids-button-border, var(--ids-border-danger));
 }
 
 /*
- * Dark primary fills lighten through --primary-hover and --primary-pressed.
+ * Dark primary fills lighten through --ids-primary-hover and --ids-primary-pressed.
  * Dark tints start between the lightest and lighter steps, and the light
  * accent label already reads on the pressed tint.
  */
-:where([data-theme="dark"]) .idsButton-primary {
-  --_button-text-pressed: var(--button-text-pressed, var(--_button-text));
-  --_button-tint-hover: var(
-    --button-tint-hover,
-    color-mix(in srgb, var(--primary-lightest) 75%, var(--primary-lighter))
-  );
-}
+@scope ([data-theme="dark"]) to ([data-theme="light"]) {
+  .idsButton-primary:where(:not(.idsButton-soft)):where(:scope, :scope *) {
+    --_ids-button-text-pressed: var(--ids-button-text-pressed, var(--_ids-button-text));
+    --_ids-button-tint-hover: var(
+      --ids-button-tint-hover,
+      color-mix(in srgb, var(--ids-primary-lightest) 75%, var(--ids-primary-lighter))
+    );
+  }
 
-:where([data-theme="dark"]) .idsButton-danger {
-  --_button-text-pressed: var(--button-text-pressed, var(--_button-text));
-  --_button-tint-hover: var(
-    --button-tint-hover,
-    color-mix(in srgb, var(--danger-lightest) 70%, var(--danger-lighter))
-  );
+  .idsButton-danger:where(:not(.idsButton-soft)):where(:scope, :scope *) {
+    --_ids-button-text-pressed: var(--ids-button-text-pressed, var(--_ids-button-text));
+    --_ids-button-tint-hover: var(
+      --ids-button-tint-hover,
+      color-mix(in srgb, var(--ids-danger-lightest) 70%, var(--ids-danger-lighter))
+    );
+  }
 }
 
 /*
  * The dark danger fill darkens when pressed, so its label turns white to keep
  * 4.5:1. The low specificity lets rules that recolor the fill and
- * --text-on-color together keep their own pair, and --button-text still wins.
+ * --ids-text-on-color together keep their own pair, and --ids-button-text still wins.
  */
-:where([data-theme="dark"])
-  .idsButton-danger:where(.idsButton-default):active:not(:disabled) {
-  --text-on-color: var(--color-white);
+@scope ([data-theme="dark"]) to ([data-theme="light"]) {
+  .idsButton-danger:where(.idsButton-default:active:not(:disabled)):where(:scope, :scope *) {
+    --_ids-button-pressed-label: var(--ids-color-white);
+  }
 }
 
 /* Variant */
 
-/* Filled labels read --button-text first, then the on-color of the fill. */
+/* Filled labels read --ids-button-text first, then the on-color of the fill. */
 .idsButton-default {
-  --_button-label: var(--button-text, var(--text-on-color));
+  --_ids-button-label: var(--ids-button-text, var(--_ids-button-on-fill, var(--ids-text-on-color)));
 
-  background: var(--_button-bg);
-  color: var(--_button-label);
+  background: var(--_ids-button-bg);
+  color: var(--_ids-button-label);
 
-  &:is(.idsButton-secondary) {
-    --_button-label: var(--_button-text);
+  &:where(.idsButton-secondary) {
+    --_ids-button-label: var(--_ids-button-text);
   }
 
-  /*
-   * Inverse spinners read --text-on-color for their marks. On a fill they
-   * follow the current label instead, including --button-text and the pressed
-   * label. Other content keeps the inherited --text-on-color.
-   */
-  & :where(.idsSpinner-inverse) {
-    --text-on-color: currentColor;
-  }
+  /* Inverse indicators use the final label color, including app overrides. */
+  --_ids-inverse-ink: currentColor;
 
   @media (hover: hover) and (pointer: fine) {
-    &:hover:not(:disabled) {
-      background: var(--_button-bg-hover);
+    &:where(:hover:not(:disabled)) {
+      background: var(--_ids-button-bg-hover);
     }
   }
 
-  &:active:not(:disabled) {
-    background: var(--_button-bg-pressed);
-    color: var(--button-text-pressed, var(--_button-label));
+  &:where(:active:not(:disabled)) {
+    background: var(--_ids-button-bg-pressed);
+    color: var(--ids-button-text-pressed, var(--_ids-button-label));
   }
 
   &:disabled {
-    background: var(--surface-disabled);
+    background: var(--ids-surface-disabled);
   }
 }
 
@@ -205,126 +202,128 @@
  * Soft rests on a paler step of its hover tint. The tint is opaque, so the
  * label keeps its contrast on cards, selected rows and filled toasts.
  * In light mode the label starts closer to the accent, then moves toward
- * --text as the fill deepens. The dark theme keeps one label until pressed.
+ * --ids-text as the fill deepens. The dark theme keeps one label until pressed.
  */
 .idsButton-soft {
-  --_button-tint-rest: color-mix(
+  --_ids-button-tint-rest: color-mix(
     in srgb,
-    var(--_button-tint-hover) var(--_button-level, 62.5%),
-    var(--surface-raised)
+    var(--_ids-button-tint-hover) var(--_ids-button-level, 62.5%),
+    var(--ids-surface-raised)
   );
-  --_button-text: var(
-    --button-text,
+  --_ids-button-text: var(
+    --ids-button-text,
     color-mix(
       in srgb,
-      var(--_button-accent) var(--_button-ink, var(--_button-hover-ink, 72%)),
-      var(--text)
+      var(--_ids-button-accent) var(--_ids-button-ink, var(--_ids-button-hover-ink, 72%)),
+      var(--ids-text)
     )
   );
-  --_button-text-pressed: var(
-    --button-text-pressed,
+  --_ids-button-text-pressed: var(
+    --ids-button-text-pressed,
     var(
-      --button-text,
-      color-mix(in srgb, var(--_button-accent) var(--_button-ink-pressed, 50%), var(--text))
+      --ids-button-text,
+      color-mix(in srgb, var(--_ids-button-accent) var(--_ids-button-ink-pressed, 50%), var(--ids-text))
     )
   );
-  --_button-tint-hover: var(
-    --button-tint-hover,
-    color-mix(in srgb, var(--_button-accent) 16%, var(--surface-raised))
+  --_ids-button-tint-hover: var(
+    --ids-button-tint-hover,
+    color-mix(in srgb, var(--_ids-button-accent) 16%, var(--ids-surface-raised))
   );
-  --_button-tint-pressed: var(
-    --button-tint-pressed,
-    color-mix(in srgb, var(--_button-accent) 24%, var(--surface-raised))
+  --_ids-button-tint-pressed: var(
+    --ids-button-tint-pressed,
+    color-mix(in srgb, var(--_ids-button-accent) 24%, var(--ids-surface-raised))
   );
-
-  :where([data-theme="dark"]) & {
-    /* Keep the accent saturated on dark surfaces. */
-    --_button-tint-hover: var(
-      --button-tint-hover,
-      color-mix(in srgb, var(--_button-accent) 42%, black)
-    );
-    --_button-tint-pressed: var(
-      --button-tint-pressed,
-      color-mix(in srgb, var(--_button-accent) 47%, black)
-    );
-    --_button-level: 80%;
-    --_button-ink: 60%;
-    --_button-ink-pressed: 35%;
-  }
 
   /*
    * The secondary fill is already pale, so soft matches it instead of adding a
    * fainter step that would vanish on gray areas or read as disabled. Without
-   * --button-tint-hover the app tint is invalid and the rest color falls back.
+   * --ids-button-tint-hover the app tint is invalid and the rest color falls back.
    */
-  &.idsButton-secondary {
-    --_button-text: var(--button-text, var(--text));
-    --_button-text-pressed: var(--button-text-pressed, var(--_button-text));
-    --_button-tint-app: color-mix(
+  &:where(.idsButton-secondary) {
+    --_ids-button-text: var(--ids-button-text, var(--ids-text));
+    --_ids-button-text-pressed: var(--ids-button-text-pressed, var(--_ids-button-text));
+    --_ids-button-tint-app: color-mix(
       in srgb,
-      var(--button-tint-hover) var(--_button-level, 62.5%),
-      var(--surface-raised)
+      var(--ids-button-tint-hover) var(--_ids-button-level, 62.5%),
+      var(--ids-surface-raised)
     );
-    --_button-tint-rest: var(--_button-tint-app, var(--secondary));
-    --_button-tint-hover: var(--button-tint-hover, var(--secondary-hover));
-    --_button-tint-pressed: var(--button-tint-pressed, var(--secondary-pressed));
+    --_ids-button-tint-rest: var(--_ids-button-tint-app, var(--ids-secondary));
+    --_ids-button-tint-hover: var(--ids-button-tint-hover, var(--ids-secondary-hover));
+    --_ids-button-tint-pressed: var(--ids-button-tint-pressed, var(--ids-secondary-pressed));
   }
 
-  background: var(--_button-tint-rest);
-  color: var(--_button-text);
+  background: var(--_ids-button-tint-rest);
+  color: var(--_ids-button-text);
 
   &:disabled {
     background: color-mix(
       in srgb,
-      var(--surface-disabled),
-      var(--surface-raised)
+      var(--ids-surface-disabled),
+      var(--ids-surface-raised)
     );
+  }
+}
+
+@scope ([data-theme="dark"]) to ([data-theme="light"]) {
+  .idsButton-soft:where(:not(.idsButton-secondary)):where(:scope, :scope *) {
+    /* Keep the accent saturated on dark surfaces. */
+    --_ids-button-tint-hover: var(
+      --ids-button-tint-hover,
+      color-mix(in srgb, var(--_ids-button-accent) 42%, black)
+    );
+    --_ids-button-tint-pressed: var(
+      --ids-button-tint-pressed,
+      color-mix(in srgb, var(--_ids-button-accent) 47%, black)
+    );
+    --_ids-button-level: 80%;
+    --_ids-button-ink: 60%;
+    --_ids-button-ink-pressed: 35%;
   }
 }
 
 .idsButton-outline {
   background: transparent;
-  box-shadow: inset 0 0 0 1px var(--_button-border);
-  color: var(--_button-text);
+  box-shadow: inset 0 0 0 1px var(--_ids-button-border);
+  color: var(--_ids-button-text);
 
   &:disabled {
-    box-shadow: inset 0 0 0 1px var(--border-disabled);
+    box-shadow: inset 0 0 0 1px var(--ids-border-disabled);
   }
 }
 
 .idsButton-soft,
 .idsButton-outline {
   @media (hover: hover) and (pointer: fine) {
-    &:hover:not(:disabled) {
-      --_button-hover-ink: 65%;
-      background: var(--_button-tint-hover);
+    &:where(:hover:not(:disabled)) {
+      --_ids-button-hover-ink: 65%;
+      background: var(--_ids-button-tint-hover);
     }
   }
 
-  &:active:not(:disabled) {
-    background: var(--_button-tint-pressed);
-    color: var(--_button-text-pressed);
+  &:where(:active:not(:disabled)) {
+    background: var(--_ids-button-tint-pressed);
+    color: var(--_ids-button-text-pressed);
   }
 }
 
 /* Ghost uses the outline tints at 72% so it stays quieter on any surface. */
 .idsButton-ghost {
   background: transparent;
-  color: var(--_button-text);
+  color: var(--_ids-button-text);
 
   @media (hover: hover) and (pointer: fine) {
-    &:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--_button-tint-hover) 72%, transparent);
+    &:where(:hover:not(:disabled)) {
+      background: color-mix(in srgb, var(--_ids-button-tint-hover) 72%, transparent);
     }
   }
 
-  &:active:not(:disabled) {
+  &:where(:active:not(:disabled)) {
     background: color-mix(
       in srgb,
-      var(--_button-tint-pressed) 72%,
+      var(--_ids-button-tint-pressed) 72%,
       transparent
     );
-    color: var(--_button-text-pressed);
+    color: var(--_ids-button-text-pressed);
   }
 
   &:disabled {
@@ -339,75 +338,70 @@
  * The tint alone is too close to the canvas, so the accent edge carries the state. It is
  * 2px where the button is already colored while off, such as a primary outline.
  *
- * Forced colors have their own fill above. :where() keeps the resting rule as weak as a
- * variant, so an app class still wins, and app --button-* values come first: the pressed
- * values, then the fill with its own label. idsButton-filledToggle is for package parts
+ * Forced colors have their own fill above. An app class with aria-pressed can override
+ * the selected state. App --ids-button-* values come first: the pressed
+ * values, then the fill with its own label. data-ids-filled-toggle is for package parts
  * that show the state with a solid fill instead.
  */
 @media (forced-colors: none) {
-  .idsButton-root:where([aria-pressed="true"]:not(.idsButton-filledToggle)) {
-    --_button-on-tint: var(--surface-selected);
-    --_button-on-ink: var(--text-accent);
-    --_button-on-width: 2px;
-    --_button-on-bg: var(--button-tint-pressed, var(--_button-on-tint));
-    --_button-on-text: var(
-      --button-text-pressed,
-      var(--button-text, var(--_button-on-ink))
+  .idsButton-root[aria-pressed="true"]:where(:not([data-ids-filled-toggle="true"])) {
+    --_ids-button-on-tint: var(--ids-surface-selected);
+    --_ids-button-on-ink: var(--ids-text-accent);
+    --_ids-button-on-width: 2px;
+    --_ids-button-on-bg: var(--ids-button-tint-pressed, var(--_ids-button-on-tint));
+    --_ids-button-on-text: var(
+      --ids-button-text-pressed,
+      var(--ids-button-text, var(--_ids-button-on-ink))
     );
-    --_button-on-border: var(--button-border, var(--border-accent));
-    --_button-on-edge: inset 0 0 0 var(--_button-on-width) var(--_button-on-border);
+    --_ids-button-on-border: var(--ids-button-border, var(--ids-border-accent));
+    --_ids-button-on-edge: inset 0 0 0 var(--_ids-button-on-width) var(--_ids-button-on-border);
+    background: var(--_ids-button-on-bg);
+    box-shadow: var(--_ids-button-on-edge);
+    color: var(--_ids-button-on-text);
 
     &:where(.idsButton-secondary) {
-      --_button-on-width: 1px;
+      --_ids-button-on-width: 1px;
     }
 
-    /* Valid only while the app sets --button-bg, whose label is the on-color. */
+    /* Valid only while the app sets --ids-button-bg, whose label is the on-color. */
     &:where(.idsButton-default) {
-      --_button-on-app-text: color-mix(
+      --_ids-button-on-app-text: color-mix(
         in srgb,
-        var(--button-bg-pressed, var(--button-bg)) 0%,
-        var(--text-on-color)
+        var(--ids-button-bg-pressed, var(--ids-button-bg)) 0%,
+        var(--ids-text-on-color)
       );
-      --_button-on-bg: var(
-        --button-bg-pressed,
-        var(--button-bg, var(--_button-on-tint))
+      --_ids-button-on-bg: var(
+        --ids-button-bg-pressed,
+        var(--ids-button-bg, var(--_ids-button-on-tint))
       );
-      --_button-on-text: var(
-        --button-text-pressed,
-        var(--button-text, var(--_button-on-app-text, var(--_button-on-ink)))
+      --_ids-button-on-text: var(
+        --ids-button-text-pressed,
+        var(--ids-button-text, var(--_ids-button-on-app-text, var(--_ids-button-on-ink)))
       );
-    }
-
-    &,
-    &:is(:hover, :active):not(:disabled),
-    &:disabled {
-      background: var(--_button-on-bg);
-      box-shadow: var(--_button-on-edge);
-      color: var(--_button-on-text);
     }
 
     @media (hover: hover) and (pointer: fine) {
-      &:hover:not(:disabled) {
-        --_button-on-tint: var(--surface-selected-hover);
+      &:where(:hover:not(:disabled)) {
+        --_ids-button-on-tint: var(--ids-surface-selected-hover);
       }
     }
 
-    &:active:not(:disabled) {
-      --_button-on-tint: var(--primary-lighter);
-      --_button-on-ink: var(--primary-pressed);
+    &:where(:active:not(:disabled)) {
+      --_ids-button-on-tint: var(--ids-primary-lighter);
+      --_ids-button-on-ink: var(--ids-primary-pressed);
     }
 
     /* The accent edge moves inside the ring, so focus and the state both stay visible. */
-    &:focus-visible:not(:disabled) {
-      box-shadow: inset 0 0 0 2px var(--focus), inset 0 0 0 3px var(--canvas),
-        inset 0 0 0 4px var(--_button-on-border);
+    &:where(:focus-visible:not(:disabled)) {
+      box-shadow: inset 0 0 0 var(--_ids-focus-width) var(--ids-focus), inset 0 0 0 calc(var(--_ids-focus-width) + 1px) var(--ids-canvas),
+        inset 0 0 0 4px var(--_ids-button-on-border);
     }
 
-    &:disabled {
-      --_button-on-width: 1px;
-      --_button-on-bg: var(--surface-selected);
-      --_button-on-text: var(--text-disabled);
-      --_button-on-border: currentColor;
+    &:where(:disabled) {
+      --_ids-button-on-width: 1px;
+      --_ids-button-on-bg: var(--ids-surface-selected);
+      --_ids-button-on-text: var(--ids-text-disabled);
+      --_ids-button-on-border: currentColor;
     }
   }
 }
@@ -417,7 +411,7 @@
 }
 
 .idsButton-icon {
-  width: var(--control-height);
+  width: var(--_ids-control-height);
   padding: 0;
 }
 
@@ -426,7 +420,7 @@
  * the button did, including the gap, so the size stays the same. The spinner
  * is out of flow, so it never widens a label shorter than itself.
  */
-.idsButton-loading {
+.idsButton-root[data-loading="true"] {
   position: relative;
 }
 
@@ -447,26 +441,164 @@
   translate: -50% -50%;
 }
 
-/*
- * ButtonLink is an anchor. Two classes keep the label color of the button over
- * an app's own a:hover and a:visited rules; --button-text still changes it.
- */
-.idsButton-root.idsButton-link {
+/* Link labels follow the pressed colors of native buttons. */
+.idsButton-link {
   box-sizing: border-box;
-  color: var(--_button-text);
+  --_ids-button-link-ink: var(--_ids-button-text);
   text-align: center;
+
+  &:where(:active) {
+    --_ids-button-link-ink: var(--_ids-button-text-pressed);
+  }
+}
+
+.idsButton-link:where(.idsButton-default:not(.idsButton-grouped)) {
+  --_ids-button-link-ink: var(--_ids-button-label);
+
+  &:where(:active) {
+    --_ids-button-link-ink: var(--ids-button-text-pressed, var(--_ids-button-label));
+  }
+}
+
+/* Protect the default button from page-wide anchor rules. Apps passing a
+   className keep the same one-class cascade as a native Button. */
+.idsButton-link,
+.idsButton-link:is(:hover, :visited):where([data-ids-link-base="true"]) {
+  color: var(--_ids-button-link-ink);
   text-decoration: none;
+}
 
-  /* One color for visited and unvisited links, shared with the edge. */
-  @media (forced-colors: active) {
+/* Use the system link color for both the label and the focus edge. */
+@media (forced-colors: active) {
+  .idsButton-link,
+  .idsButton-link:focus-visible {
     outline-color: LinkText;
+  }
 
-    &:any-link {
-      color: LinkText;
+  .idsButton-link:where(:any-link) {
+    --_ids-button-link-ink: LinkText;
+  }
+}
+
+/* The group draws the shared borders. A wrapper owns one extra pixel of the cell. */
+.idsButton-grouped {
+  min-height: calc(var(--_ids-control-height) - 1px);
+  padding: 0 var(--_ids-control-padding-inline);
+  background: var(--ids-surface-raised);
+  color: var(--_ids-button-text);
+
+  &:where(.idsButton-fullWidth) {
+    --_ids-group-cell-flex: 1000000000000 0 0;
+    width: auto;
+    min-width: fit-content;
+  }
+
+  & :where(.idsIcon-root) {
+    width: calc(16px + 2px * var(--_ids-control-step));
+    height: calc(16px + 2px * var(--_ids-control-step));
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:where(:hover:not(:disabled)) {
+      background: var(--ids-control-bg-hover);
+    }
+  }
+
+  &:where(:active:not(:disabled)) {
+    background: var(--ids-control-bg-pressed);
+    color: var(--_ids-button-text-pressed);
+  }
+
+  &:disabled {
+    color: var(--ids-text-disabled);
+    background: var(--ids-surface-raised);
+  }
+
+  &:where(.idsButton-outline),
+  &:where(.idsButton-outline):disabled {
+    box-shadow: none;
+  }
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 var(--_ids-focus-width) var(--ids-focus);
+
+    @media (forced-colors: active) {
+      outline: var(--_ids-focus-width) solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+
+  @media (forced-colors: none) {
+    &[aria-pressed="true"] {
+      background: var(--_ids-button-on-bg);
+      box-shadow: var(--_ids-button-on-edge);
+      color: var(--_ids-button-on-text);
+    }
+
+    &[aria-pressed="true"]:where(:focus-visible) {
+      box-shadow: inset 0 0 0 var(--_ids-focus-width) var(--ids-focus), inset 0 0 0 calc(var(--_ids-focus-width) + 1px) var(--ids-canvas),
+        inset 0 0 0 4px var(--_ids-button-on-border);
     }
   }
 }
 
-.idsButton-link.idsButton-default {
-  color: var(--_button-label);
+.idsButton-wrapped {
+  flex: 1 1 auto;
+  border-radius: inherit;
+  min-height: calc(var(--_ids-control-height) - 2px);
+}
+
+/* Dark action labels need an extra step of contrast on the neutral pressed surface. */
+@scope ([data-theme="dark"]) to ([data-theme="light"]) {
+  .idsButton-grouped:where(.idsButton-primary):where(:scope, :scope *) {
+    --_ids-button-text-pressed: var(
+      --ids-button-text-pressed,
+      var(--ids-button-text, var(--ids-primary-pressed))
+    );
+  }
+
+  .idsButton-grouped:where(.idsButton-danger):where(:scope, :scope *) {
+    --_ids-button-text-pressed: var(
+      --ids-button-text-pressed,
+      var(--ids-button-text, var(--ids-danger-dark))
+    );
+  }
+}
+
+/* Host actions select a context. Button still owns its variants and ink. */
+:where([data-ids-dialog-actions="true"]) > .idsButton-root:where(:not(.idsButton-icon)) {
+  min-width: min(84px, 100%);
+}
+
+:where([data-ids-action]) .idsButton-root {
+  min-height: 32px;
+  padding: var(--ids-space-01) var(--ids-space-02);
+}
+
+.idsButton-ghost:where([data-ids-action="surface"]) {
+  --_ids-button-tint-hover: var(--ids-button-tint-hover, var(--ids-surface-hover));
+  --_ids-button-tint-pressed: var(--ids-button-tint-pressed, var(--ids-surface-pressed));
+}
+
+.idsButton-ghost:where([data-ids-dismiss="default"]) {
+  --_ids-button-text: var(--ids-button-text, var(--ids-text-secondary));
+}
+
+.idsButton-root:where([data-ids-dismiss="on-color"]),
+:where([data-ids-action="on-color"]) .idsButton-ghost {
+  --_ids-button-text: var(--ids-button-text, var(--_ids-action-ink));
+  --_ids-button-text-pressed: var(--ids-button-text-pressed, var(--_ids-button-text));
+  --_ids-button-tint-hover: var(--ids-button-tint-hover, transparent);
+  --_ids-button-tint-pressed: var(--ids-button-tint-pressed, transparent);
+
+  &:focus-visible {
+    outline: var(--_ids-focus-width) solid currentColor;
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+}
+
+:where([data-ids-action="on-color"]) .idsButton-ghost:where(:hover:not(:disabled)) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

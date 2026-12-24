@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Button, Icon } from "@idenflu/idf-ui-react";
+import { Button } from "@idenflu/idf-ui-react";
+import { MinimizeIcon, MaximizeIcon } from "@idenflu/idf-ui-react/icons";
 import { coverDocument } from "./cover-document";
 
 type ScrollMemory = {
@@ -146,7 +147,7 @@ export function ExpandableExample({
             aria-label={expanded ? `${label} 넓게 보기 닫기` : `${label} 넓게 보기`}
             onClick={expanded ? close : open}
           >
-            <Icon name={expanded ? "minimize" : "maximize"} />
+            {expanded ? <MinimizeIcon /> : <MaximizeIcon />}
             {expanded ? "닫기" : "넓게 보기"}
           </Button>
         </div>

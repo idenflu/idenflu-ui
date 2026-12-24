@@ -290,6 +290,70 @@ test('cancelling a detail edit keeps saved values and returns to the opened row 
   expect(errors).toEqual([]);
 });
 
+test('the owner search opens empty on request, recovers from no result and saves the chosen member', async ({ page }) => {
+  const errors = collectPageErrors(page);
+  const example = await openExample(page, 'project-detail');
+  const { opener, row, drawer: dialog } = projectDetail(page, example);
+  await opener('파트너 포털').click();
+  const drawer = dialog('파트너 포털');
+  await drawer.getByRole('button', { name: '수정', exact: true }).click();
+  const owner = drawer.getByRole('textbox', { name: /^담당자/ });
+  const find = drawer.getByRole('button', { name: '사내 담당자 찾기', exact: true });
+  const search = drawer.getByRole('combobox', { name: '사내 담당자 검색', exact: true });
+  await expect(search).toHaveCount(0);
+  await find.focus();
+  await page.keyboard.press('Enter');
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('');
+
+  // No result leaves the draft alone. Escape closes the list only.
+  await search.fill('없는 사람');
+  await expect(page.getByRole('status').filter({ hasText: '검색 결과가 없습니다.' })).toBeVisible();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
+  await expect(search).toHaveAttribute('aria-expanded', 'false');
+  await expect(drawer).toBeVisible();
+  await expect(owner).toHaveValue('박지훈');
+  await drawer.getByRole('button', { name: '선택 없이 닫기', exact: true }).click();
+  await expect(search).toHaveCount(0);
+  await expect(find).toBeFocused();
+
+  // A team name narrows the members, and the keyboard chooses one.
+  await find.click();
+  await search.fill('플랫폼');
+  await expect(page.getByRole('option')).toHaveCount(3);
+  await search.fill('한도윤');
+  await page.keyboard.press('Enter');
+  await expect(search).toHaveCount(0);
+  await expect(owner).toHaveValue('한도윤');
+  await expect(owner).toBeFocused();
+  await expect(row('파트너 포털')).toContainText('박지훈');
+
+  // Cancelling drops the chosen member.
+  await drawer.getByRole('button', { name: '취소', exact: true }).click();
+  await expect(drawer.getByText('박지훈', { exact: true })).toBeVisible();
+  await drawer.getByRole('button', { name: '수정', exact: true }).click();
+  await expect(owner).toHaveValue('박지훈');
+
+  // Search text left in the open search is not saved as the owner.
+  await find.click();
+  await search.fill('한도');
+  await drawer.getByRole('button', { name: '저장', exact: true }).click();
+  await expect(drawer).toBeHidden();
+  await expect(row('파트너 포털')).toContainText('박지훈');
+
+  await opener('파트너 포털').click();
+  await drawer.getByRole('button', { name: '수정', exact: true }).click();
+  await find.click();
+  await search.fill('한도윤');
+  await page.getByRole('option', { name: '한도윤 · 플랫폼 개발', exact: true }).click();
+  await drawer.getByRole('button', { name: '저장', exact: true }).click();
+  await expect(drawer).toBeHidden();
+  await expect(opener('파트너 포털')).toBeFocused();
+  await expect(row('파트너 포털')).toContainText('한도윤');
+  expect(errors).toEqual([]);
+});
+
 test('a failed detail save keeps the draft and a retry updates only that row', { tag: '@mobile' }, async ({ page }) => {
   const example = await openExample(page, 'project-detail');
   const { grid, opener, row, drawer: dialog } = projectDetail(page, example);

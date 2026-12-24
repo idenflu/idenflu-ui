@@ -2,7 +2,6 @@ import * as React from "react";
 import {
   CodeBlock,
   FilterBar,
-  Icon,
   Select,
   Table,
   TableBody,
@@ -14,6 +13,7 @@ import {
   TextField,
   type FilterBarFilter,
 } from "@idenflu/idf-ui-react";
+import { SearchIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 import { members, optionLabel, teamOptions } from "./sample-data";
 
@@ -58,7 +58,7 @@ export function LiveFilterDemo() {
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          prefix={<Icon name="search" />}
+          prefix={<SearchIcon />}
           prefixDecorative
           placeholder="이름 또는 이메일"
         />

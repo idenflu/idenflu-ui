@@ -1,5 +1,8 @@
 import * as React from 'react';
-import {Chip,Icon,Segmented,type IconName} from '@idenflu/idf-ui-react';
+import { Chip, Segmented } from '@idenflu/idf-ui-react';
+import { StarIcon, UserSettingsIcon, EditIcon, VisibilityIcon, ShieldCheckIcon, ShieldOffIcon, UserLockIcon, ShieldAlertIcon } from '@idenflu/idf-ui-react/icons';
+import { Icon } from '@idenflu/idf-ui-react/icons/dynamic';
+import type { IconName } from '@idenflu/idf-ui-react/icons/names';
 import {Section} from '../../../components/Section';
 
 const accessIcons:readonly {name:IconName;label:string}[]=[
@@ -15,10 +18,10 @@ export function AccessIconDemos() {
     <Segmented label="권한 아이콘 크기" value={size} onValueChange={setSize} options={[14,16,18,20].map(value=>({value:String(value),label:`${value}px`}))} />
     <ul className="site-icon-expansion-list">{accessIcons.map(item=><li key={item.name}><Icon name={item.name} size={Number(size)} /><code>{item.name}</code><span className="site-caption">{item.label}</span></li>)}</ul>
     <div className="site-row" role="group" aria-label="역할 표시 예시">
-      <Chip><Icon name="star" />소유자</Chip><Chip><Icon name="user-settings" />관리자</Chip><Chip><Icon name="edit" />편집자</Chip><Chip><Icon name="visibility" />뷰어</Chip>
+      <Chip><StarIcon />소유자</Chip><Chip><UserSettingsIcon />관리자</Chip><Chip><EditIcon />편집자</Chip><Chip><VisibilityIcon />뷰어</Chip>
     </div>
     <div className="site-row" role="group" aria-label="접근 상태 예시">
-      <Chip color="success"><Icon name="shield-check" />허용</Chip><Chip color="danger"><Icon name="shield-off" />접근 거부</Chip><Chip><Icon name="user-lock" />계정 잠금</Chip><Chip color="warning"><Icon name="shield-alert" />권한 확인</Chip>
+      <Chip color="success"><ShieldCheckIcon />허용</Chip><Chip color="danger"><ShieldOffIcon />접근 거부</Chip><Chip><UserLockIcon />계정 잠금</Chip><Chip color="warning"><ShieldAlertIcon />권한 확인</Chip>
     </div>
     <p className="site-caption">인물과 보조 기호가 함께 있는 아이콘은 16px 이상을 권장합니다. 상태와 역할 이름을 함께 표시하세요.</p>
   </Section>;

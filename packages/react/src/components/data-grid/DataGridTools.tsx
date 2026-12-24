@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Icon } from '../icon/Icon';
+import { CheckIcon, XIcon } from '../../icons';
 import { IconButton } from '../icon-button/IconButton';
 import { DataGridEditorNoticeContext } from './data-grid-editor-notice';
 import { dataGridExportValue, isDataGridColumnExported, saveDataGridFile, type DataGridExportColumn, type DataGridFileMessages } from './data-grid-file';
@@ -116,8 +116,8 @@ export const DataGridCellEditor = React.forwardRef<
       value={draft} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : notice ? noticeId : undefined}
       onChange={event => { setDraft(event.target.value); setError(''); }} />
     <div className="idsDataGrid-editorControls">
-      <IconButton type="button" size="md" label={text.save(label)} onClick={commit}><Icon name="check" /></IconButton>
-      <IconButton type="button" size="md" label={text.cancel(label)} onClick={onCancel}><Icon name="x" /></IconButton>
+      <IconButton className="idsDataGrid-editorButton" type="button" size="md" label={text.save(label)} onClick={commit}><CheckIcon /></IconButton>
+      <IconButton className="idsDataGrid-editorButton" type="button" size="md" label={text.cancel(label)} onClick={onCancel}><XIcon /></IconButton>
     </div>
     {error ? <p className="idsDataGrid-editorError" id={errorId} role="alert">{error}</p>
       : notice && <p className="idsDataGrid-editorNotice" id={noticeId} role="alert">{notice}</p>}

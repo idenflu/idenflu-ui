@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { evaluateToken, readStyleInputs, rootTokens } from '../scripts/css-tokens.mjs';
-import { checkTokenJson, createTokenJson, diffTokenJson, renderTokenJson, schemaVersion, scopedRules } from '../scripts/generate-tokens.mjs';
+import { evaluateToken, readStyleInputs, rootTokens, topLevelRules } from '../scripts/css-tokens.mjs';
+import { checkTokenJson, controlSizePaths, createTokenJson, diffTokenJson, renderTokenJson, schemaVersion, tokenEntries, tokenJsonProblems } from '../scripts/generate-tokens.mjs';
 
 const root = new URL('../', import.meta.url);
 const inputs = await readStyleInputs(fileURLToPath(root));
@@ -31,29 +31,32 @@ test('root tokens come from their stylesheets with both themes', () => {
   assert.equal(tokens.schemaVersion, schemaVersion);
   assert.deepEqual(Object.keys(tokens.themes), ['light', 'dark']);
   assert.deepEqual(tokens.units, { dimension: 'px', duration: 'ms', rootFontSize: 16 });
-  // The first three categories keep their place and meaning; later ones are additions.
-  assert.deepEqual(Object.keys(tokens).slice(4), [...rootCategories, 'scoped']);
+  assert.equal(schemaVersion, 2);
+  assert.deepEqual(tokens.themes, { light: ':root, [data-theme="light"]', dark: '[data-theme="dark"]' });
+  assert.deepEqual(Object.keys(tokens).slice(4), rootCategories);
   const declared = path => Object.keys(Object.fromEntries(rootTokens(inputs.find(input => input.path === path).css).light));
   // Every color of colors.css except elevation, then the shared.css control colors that alias them.
   assert.deepEqual(Object.keys(tokens.color), [
-    ...declared('src/styles/colors.css').filter(name => !name.startsWith('--shadow-')),
-    '--control-bg-hover', '--control-bg-pressed', '--control-border', '--control-border-hover',
+    ...declared('src/styles/colors.css').filter(name => !name.startsWith('--ids-shadow-')),
+    '--ids-control-bg-hover', '--ids-control-bg-pressed', '--ids-control-border', '--ids-control-border-hover',
   ]);
   assert.deepEqual(Object.keys(tokens.space), declared('src/styles/space.css'));
   assert.deepEqual(Object.keys(tokens.typography), declared('src/styles/fonts.css'));
   const shared = declared('src/styles/shared.css');
-  assert.deepEqual(Object.keys(tokens.control), ['--control-radius', '--control-base-height']);
-  assert.deepEqual(Object.keys(tokens.elevation), declared('src/styles/colors.css').filter(name => name.startsWith('--shadow-')));
-  assert.deepEqual(Object.keys(tokens.motion), shared.filter(name => name.startsWith('--motion-')));
-  assert.deepEqual(Object.keys(tokens.layer), shared.filter(name => name.startsWith('--z-')));
+  assert.deepEqual(Object.keys(tokens.control), ['--ids-control-radius', '--ids-control-base-height', 'sizes']);
+  assert.deepEqual(Object.keys(tokens.elevation), declared('src/styles/colors.css').filter(name => name.startsWith('--ids-shadow-')));
+  assert.deepEqual(Object.keys(tokens.motion), shared.filter(name => name.startsWith('--ids-motion-')));
+  assert.deepEqual(Object.keys(tokens.layer), shared.filter(name => name.startsWith('--ids-z-')));
   // Every public root token has exactly one category; private --_ values stay out.
-  const published = rootCategories.flatMap(category => Object.keys(tokens[category]));
+  const published = rootCategories.flatMap(category => Object.keys(tokens[category])).filter(name => name !== 'sizes');
   assert.equal(new Set(published).size, published.length);
   const publicRoot = Object.keys(Object.fromEntries(rootTokens(inputs.map(input => input.css).join('\n')).light)).filter(name => !name.startsWith('--_'));
   assert.deepEqual([...published].sort(), [...publicRoot].sort());
-  assert.ok(!published.some(name => name.startsWith('--_')));
+  assert.ok(published.every(name => name.startsWith('--ids-')));
+  assert.doesNotMatch(committed, /--_|\.ids[A-Z]/, 'no private variable or internal selector is published');
   for (const category of rootCategories) {
     for (const [name, token] of Object.entries(tokens[category])) {
+      if (name === 'sizes') continue;
       for (const theme of ['light', 'dark']) {
         assert.notEqual(token[theme].value, null, `${name} ${theme}: ${token[theme].reason}`);
         assert.equal(typeof token[theme].css, 'string');
@@ -61,72 +64,134 @@ test('root tokens come from their stylesheets with both themes', () => {
       }
     }
   }
-  assert.equal(tokens.color['--canvas'].type, 'color');
-  assert.match(tokens.color['--canvas'].light.value, /^#[\dA-F]{6}$/);
-  assert.notEqual(tokens.color['--canvas'].light.value, tokens.color['--canvas'].dark.value);
-  assert.equal(tokens.space['--space-04'].type, 'dimension');
-  assert.equal(tokens.typography['--font-family-body'].type, 'fontFamily');
-  assert.equal(tokens.typography['--font-weight-bold'].type, 'number');
-  assert.equal(tokens.typography['--line-height-sm'].type, 'number');
-  assert.equal(tokens.typography['--line-height-base'].type, 'dimension');
+  assert.equal(tokens.color['--ids-canvas'].type, 'color');
+  assert.match(tokens.color['--ids-canvas'].light.value, /^#[\dA-F]{6}$/);
+  assert.notEqual(tokens.color['--ids-canvas'].light.value, tokens.color['--ids-canvas'].dark.value);
+  assert.equal(tokens.space['--ids-space-04'].type, 'dimension');
+  assert.equal(tokens.typography['--ids-font-family-body'].type, 'fontFamily');
+  assert.equal(tokens.typography['--ids-font-weight-bold'].type, 'number');
+  assert.equal(tokens.typography['--ids-line-height-sm'].type, 'number');
+  assert.equal(tokens.typography['--ids-line-height-base'].type, 'dimension');
   // px, ms, unitless numbers and composite values are separate types.
-  assert.deepEqual(tokens.control['--control-radius'].light, { value: 0, css: '0', references: [] });
-  assert.equal(tokens.control['--control-radius'].type, 'dimension');
-  assert.deepEqual(tokens.control['--control-base-height'].light, { value: 36, css: '36px', references: [] });
-  assert.equal(tokens.motion['--motion-fast'].type, 'duration');
-  assert.equal(tokens.motion['--motion-fast'].light.value, 120);
-  assert.equal(tokens.motion['--motion-easing'].type, 'easing');
-  assert.equal(tokens.motion['--motion-easing'].light.value, 'ease-in-out');
-  assert.equal(tokens.layer['--z-toast'].type, 'number');
-  assert.ok(tokens.layer['--z-dialog'].light.value < tokens.layer['--z-toast'].light.value);
-  assert.equal(tokens.elevation['--shadow-popup'].type, 'shadow');
-  assert.deepEqual(tokens.elevation['--shadow-popup'].light.value, [{ inset: false, offsetX: 0, offsetY: 4, blur: 16, spread: 0, color: 'rgba(0, 0, 0, 0.1)' }]);
-  assert.notDeepEqual(tokens.elevation['--shadow-popup'].light.value, tokens.elevation['--shadow-popup'].dark.value);
+  assert.deepEqual(tokens.control['--ids-control-radius'].light, { value: 0, css: '0', references: [] });
+  assert.equal(tokens.control['--ids-control-radius'].type, 'dimension');
+  assert.deepEqual(tokens.control['--ids-control-base-height'].light, { value: 36, css: '36px', references: [] });
+  assert.equal(tokens.motion['--ids-motion-fast'].type, 'duration');
+  assert.equal(tokens.motion['--ids-motion-fast'].light.value, 120);
+  assert.equal(tokens.motion['--ids-motion-easing'].type, 'easing');
+  assert.equal(tokens.motion['--ids-motion-easing'].light.value, 'ease-in-out');
+  assert.equal(tokens.layer['--ids-z-toast'].type, 'number');
+  assert.ok(tokens.layer['--ids-z-dialog'].light.value < tokens.layer['--ids-z-toast'].light.value);
+  assert.equal(tokens.elevation['--ids-shadow-popup'].type, 'shadow');
+  assert.deepEqual(tokens.elevation['--ids-shadow-popup'].light.value, [{ inset: false, offsetX: 0, offsetY: 4, blur: 16, spread: 0, color: 'rgba(0, 0, 0, 0.1)' }]);
+  assert.notDeepEqual(tokens.elevation['--ids-shadow-popup'].light.value, tokens.elevation['--ids-shadow-popup'].dark.value);
 });
 
-test('selector-scoped control values record the component, state and the root inputs they read', () => {
-  const tokens = JSON.parse(committed);
-  const shared = inputs.find(input => input.path === 'src/styles/shared.css').css;
-  const selectors = scopedRules(shared).map(rule => rule.selector);
-  assert.deepEqual(selectors, ['sm', 'md', 'lg'].map(size => `.idsControl[data-size="${size}"]`));
-  assert.deepEqual(Object.keys(tokens.scoped), ['--control-height', '--control-padding-inline']);
-  const heights = tokens.scoped['--control-height'];
-  assert.equal(heights.type, 'dimension');
-  assert.deepEqual(heights.variants.map(variant => [variant.selector, variant.component, variant.state.size, variant.light.value]), [
-    ['.idsControl[data-size="sm"]', 'idsControl', 'sm', 32],
-    ['.idsControl[data-size="md"]', 'idsControl', 'md', 36],
-    ['.idsControl[data-size="lg"]', 'idsControl', 'lg', 40],
-  ]);
-  // The control's own variable is computed; an app changes the root input in references.
-  for (const variant of heights.variants) assert.deepEqual(variant.light.references, ['--control-base-height']);
-  assert.deepEqual(tokens.scoped['--control-padding-inline'].variants[1].light, { value: 12, css: 'var(--space-03, 12px)', references: ['--space-03', '--space-unit'] });
-  // Scoped values are not root tokens, and private values are not published.
-  for (const name of Object.keys(tokens.scoped)) {
-    assert.ok(!rootCategories.some(category => name in tokens[category]), name);
-    assert.ok(!name.startsWith('--_'), name);
-  }
+test('theme areas redeclare the same roles, and the scales stay on the root', () => {
+  const declaredOn = selector => new Set(inputs.flatMap(input => topLevelRules(input.css))
+    .filter(rule => rule.selectors.includes(selector)).flatMap(rule => [...rule.declarations.keys()]));
+  const light = declaredOn(':where([data-theme="light"])'), dark = declaredOn(':where([data-theme="dark"])');
+  // A role that only the dark area declares would keep its dark value in a light area inside it.
+  assert.deepEqual([...dark].filter(name => !light.has(name)), []);
+  assert.deepEqual([...light].filter(name => !dark.has(name)), []);
+  const { space, typography, control, motion, layer } = JSON.parse(committed);
+  for (const name of [space, typography, control, motion, layer].flatMap(Object.keys)) assert.ok(!light.has(name), name);
+});
+
+test('root rules are read whole: selector lists over several lines, nested blocks and at-rules', () => {
+  const css = `
+    @media print { :root { --ids-a: 9px; } }
+    :where(:root),
+    :where([data-theme="light"]) { --ids-a: 1px; --ids-b: url("data:;{}"); @media (pointer: coarse) { --ids-a: 8px; } --ids-c: 3px }
+    :where([data-theme="dark"]) { --ids-a: 2px; }
+    :is(.a, .b) { --_ids-d: 4px; }`;
+  assert.deepEqual(Object.fromEntries(rootTokens(css).light), { '--ids-a': '1px', '--ids-b': 'url("data:;{}")', '--ids-c': '3px' });
+  assert.deepEqual(Object.fromEntries(rootTokens(css).dark), { '--ids-a': '2px', '--ids-b': 'url("data:;{}")', '--ids-c': '3px' });
+  assert.deepEqual(topLevelRules(css).map(rule => rule.selectors), [[':where(:root)', ':where([data-theme="light"])'], [':where([data-theme="dark"])'], [':is(.a, .b)']]);
+});
+
+test('control sizes are read by size name, with the root inputs they are computed from', () => {
+  const { control } = JSON.parse(committed);
+  const size = (height, heightCss, padding, step) => ({
+    height: both('dimension', { value: height, css: heightCss, references: ['--ids-control-base-height'] }),
+    paddingInline: both('dimension', { value: padding, css: `var(${step}, ${padding}px)`, references: [step, '--ids-space-unit'] }),
+  });
+  const both = (type, entry) => ({ type, light: entry, dark: entry });
+  assert.deepEqual(control.sizes, {
+    sm: size(32, 'calc(var(--ids-control-base-height, 36px) - 4px)', 8, '--ids-space-02'),
+    md: size(36, 'var(--ids-control-base-height, 36px)', 12, '--ids-space-03'),
+    lg: size(40, 'calc(var(--ids-control-base-height, 36px) + 4px)', 16, '--ids-space-04'),
+  });
   // A base height override moves every size, as the browser computes it.
-  const taller = withCss('src/styles/shared.css', css => css.replace('--control-base-height: 36px;', '--control-base-height: 44px;'));
-  assert.deepEqual(createTokenJson(taller).scoped['--control-height'].variants.map(variant => variant.dark.value), [40, 44, 48]);
+  const taller = withCss('src/styles/shared.css', css => css.replace('--ids-control-base-height: 36px;', '--ids-control-base-height: 44px;'));
+  assert.deepEqual(Object.values(createTokenJson(taller).control.sizes).map(item => item.height.dark.value), [40, 44, 48]);
+});
+
+test('a control size path that is missing or malformed is named', () => {
+  const valid = JSON.parse(committed);
+  assert.deepEqual(controlSizePaths, ['sm', 'md', 'lg'].flatMap(size => [`control.sizes.${size}.height`, `control.sizes.${size}.paddingInline`]));
+  assert.deepEqual([...tokenEntries(valid).keys()].filter(name => name.startsWith('control.')), controlSizePaths);
+  assert.deepEqual(tokenJsonProblems(valid), []);
+  const edited = edit => { const copy = structuredClone(valid); edit(copy.control.sizes); return copy; };
+  // One path at a time, so a removal is told apart from a changed value.
+  for (const path of controlSizePaths) {
+    const [, , size, field] = path.split('.');
+    const missing = edited(sizes => { delete sizes[size][field]; });
+    assert.deepEqual(tokenJsonProblems(missing), [`${path}: 값이 없습니다`]);
+    assert.deepEqual(diffTokenJson(valid, missing), { added: [], removed: [path], changed: [] });
+  }
+  for (const [edit, problem] of [
+    [sizes => { sizes.xl = sizes.lg; }, /^control\.sizes\.xl\.height: 공개하지 않는 이름입니다$/],
+    [sizes => { delete sizes.sm.height.dark; }, /^control\.sizes\.sm\.height: type, light, dark가 필요합니다$/],
+    [sizes => { sizes.sm.height.type = 'number'; }, /^control\.sizes\.sm\.height: type은 dimension이어야 합니다$/],
+    [sizes => { sizes.md.height.light.value = '36px'; }, /^control\.sizes\.md\.height\.light: value는 px 숫자여야 합니다$/],
+    [sizes => { sizes.md.height.light.references = ['--ids-control-missing']; }, /공개 토큰이 아닌 참조입니다 \(--ids-control-missing\)$/],
+    [sizes => { sizes.sm.paddingInline.dark.references.pop(); }, /CSS 식과 references가 다릅니다$/],
+    [sizes => { sizes.sm.height.light.references = [null]; }, /공개 토큰이 아닌 참조입니다/],
+    [sizes => { sizes.lg.height.light.value = 36; }, /CSS 식과 px 값이 다릅니다$/],
+    [sizes => { sizes.lg.height.dark.css = 'var(--ids-missing, 40px)'; }, /정의하지 않은 토큰입니다/],
+    [sizes => { sizes.md.height.selector = '.control'; }, /공개하지 않는 필드입니다/],
+    [sizes => { sizes.md.height.light.css = 'var(--_ids-control-step)'; }, /내부 변수를 읽습니다 \(--_ids-control-step\)$/],
+  ]) assert.match(tokenJsonProblems(edited(edit))[0], problem);
+
+  // The generator stops on the same problems instead of writing an incomplete file.
+  const shared = edit => () => createTokenJson(withCss('src/styles/shared.css', edit));
+  assert.throws(shared(css => css.replace('--_ids-control-height: var(--ids-control-base-height, 36px);', '')), /control\.sizes\.md\.height: 값이 없습니다/);
+  assert.throws(shared(css => css.replace('--_ids-control-height: var(--ids-control-base-height, 36px);', '--_ids-control-height: calc(36px + var(--_ids-control-step) * 4px);')), /내부 변수를 읽습니다 \(--_ids-control-step\)/);
+  assert.throws(shared(css => css.replace('[data-size="lg"]', '[data-size="xl"]')), /tokens\.json에 없는 컨트롤 크기입니다: \.idsControl:where\(\[data-size="xl"\]\)/);
+  assert.throws(shared(css => `${css}\n.idsControl { --ids-control-gap: 4px; }`), /루트와 테마 영역에만 선언합니다: src\/styles\/shared\.css의 \.idsControl → --ids-control-gap/);
+  assert.throws(shared(css => `${css}\n:root { --control-radius: var(--ids-canvas); }`), /control-radius: 공개하지 않는 이름입니다/);
+});
+
+test('schema v2 validates public references against CSS including indirect inputs', () => {
+  const document = JSON.parse(committed);
+  assert.deepEqual(tokenJsonProblems({ ...document, schemaVersion: 1, scoped: {} }), [
+    'schemaVersion: 2이어야 합니다', 'scoped 대신 control.sizes를 사용합니다',
+  ]);
+  const primary = document.color['--ids-primary'].dark;
+  primary.references.pop();
+  assert.deepEqual(tokenJsonProblems(document), ['--ids-primary.dark: CSS 식과 references가 다릅니다']);
+  primary.css = 'var(--ids-primary-hover)';
+  assert.ok(tokenJsonProblems(document).some(message => message.includes('순환 토큰 참조')));
 });
 
 test('aliases and calculations keep their CSS and the tokens an app override would change', () => {
   const tokens = JSON.parse(committed);
-  const space = tokens.space['--space-04'].light;
-  assert.deepEqual(space, { value: 16, css: 'calc(var(--space-unit) * 4)', references: ['--space-unit'] });
-  assert.deepEqual(tokens.space['--space-unit'].light.references, [], 'an input declared with a literal value');
-  assert.deepEqual(tokens.color['--primary'].light.references, ['--color-brand-500', '--color-blue-500']);
-  assert.deepEqual(tokens.color['--primary-hover'].dark.references, ['--primary', '--color-brand-300', '--color-blue-300', '--color-white']);
-  assert.deepEqual(tokens.typography['--font-size-caption'].light, {
-    value: 12, css: 'max(10px, calc(var(--font-size-base) - 2px))', references: ['--font-size-base'],
+  const space = tokens.space['--ids-space-04'].light;
+  assert.deepEqual(space, { value: 16, css: 'calc(var(--ids-space-unit) * 4)', references: ['--ids-space-unit'] });
+  assert.deepEqual(tokens.space['--ids-space-unit'].light.references, [], 'an input declared with a literal value');
+  assert.deepEqual(tokens.color['--ids-primary'].light.references, ['--ids-color-brand-500', '--ids-color-blue-500']);
+  assert.deepEqual(tokens.color['--ids-primary-hover'].dark.references, ['--ids-primary', '--ids-color-brand-300', '--ids-color-blue-300', '--ids-color-white']);
+  assert.deepEqual(tokens.typography['--ids-font-size-caption'].light, {
+    value: 12, css: 'max(10px, calc(var(--ids-font-size-base) - 2px))', references: ['--ids-font-size-base'],
   });
 });
 
 test('page title roles add 10px to the base size and line height', () => {
   const { typography } = createTokenJson(inputs);
   for (const [name, base, value] of [
-    ['--font-size-page-title', '--font-size-base', 24],
-    ['--line-height-page-title', '--line-height-base', 32],
+    ['--ids-font-size-page-title', '--ids-font-size-base', 24],
+    ['--ids-line-height-page-title', '--ids-line-height-base', 32],
   ]) {
     assert.equal(typography[name].type, 'dimension');
     for (const theme of ['light', 'dark']) {
@@ -134,52 +199,52 @@ test('page title roles add 10px to the base size and line height', () => {
     }
   }
   const larger = withCss('src/styles/fonts.css', css => css
-    .replace('--font-size-base: 0.875rem;', '--font-size-base: 1rem;')
-    .replace('--line-height-base: 1.375rem;', '--line-height-base: 26px;'));
+    .replace('--ids-font-size-base: 0.875rem;', '--ids-font-size-base: 1rem;')
+    .replace('--ids-line-height-base: 1.375rem;', '--ids-line-height-base: 26px;'));
   const adjusted = createTokenJson(larger).typography;
-  assert.equal(adjusted['--font-size-page-title'].light.value, 26);
-  assert.equal(adjusted['--line-height-page-title'].light.value, 36);
+  assert.equal(adjusted['--ids-font-size-page-title'].light.value, 26);
+  assert.equal(adjusted['--ids-line-height-page-title'].light.value, 36);
 });
 
 test('changing only a source reports the changed token names until regeneration', () => {
-  const unit = withCss('src/styles/space.css', css => css.replace('--space-unit: 0.25rem;', '--space-unit: 5px;'));
+  const unit = withCss('src/styles/space.css', css => css.replace('--ids-space-unit: 0.25rem;', '--ids-space-unit: 5px;'));
   assert.throws(() => checkTokenJson(unit, committed), error => {
     assert.match(error.message, /packages\/react\/src\/tokens\.json이 공개 스타일과 다릅니다/);
-    assert.match(error.message, /변경: --space-unit, --space-01, --space-02,/);
-    assert.match(error.message, /--space-20, --control-padding-inline\)/);
+    assert.match(error.message, /변경: --ids-space-unit, --ids-space-01, --ids-space-02,/);
+    assert.match(error.message, /--ids-space-20, control\.sizes\.sm\.paddingInline, control\.sizes\.md\.paddingInline, control\.sizes\.lg\.paddingInline\)/);
     assert.match(error.message, /npm run docs:tokens/);
     return true;
   });
   assert.doesNotThrow(() => checkTokenJson(unit, renderTokenJson(unit)));
 
-  const brand = withCss('src/styles/colors.css', css => css.replace('--color-blue-300: #7fabee;', '--color-blue-300: #7fabef;'));
+  const brand = withCss('src/styles/colors.css', css => css.replace('--ids-color-blue-300: #7fabee;', '--ids-color-blue-300: #7fabef;'));
   const changes = diffTokenJson(JSON.parse(committed), createTokenJson(brand));
-  for (const name of ['--color-blue-300', '--color-brand-300', '--primary', '--primary-hover', '--focus', '--info-light']) {
+  for (const name of ['--ids-color-blue-300', '--ids-color-brand-300', '--ids-primary', '--ids-primary-hover', '--ids-focus', '--ids-info-light']) {
     assert.ok(changes.changed.includes(name), name);
   }
-  assert.ok(!changes.changed.includes('--canvas'));
+  assert.ok(!changes.changed.includes('--ids-canvas'));
 
-  const added = withCss('src/styles/colors.css', css => `${css}\n:where(:root) { --chart-grid: var(--border-subtle); }`);
-  const removed = withCss('src/styles/fonts.css', css => css.replace(/^\s*--font-weight-light:.*$/m, ''));
-  assert.throws(() => checkTokenJson(added, committed), /추가: --chart-grid/);
-  assert.throws(() => checkTokenJson(removed, committed), /삭제: --font-weight-light/);
+  const added = withCss('src/styles/colors.css', css => `${css}\n:where(:root) { --ids-chart-grid: var(--ids-border-subtle); }`);
+  const removed = withCss('src/styles/fonts.css', css => css.replace(/^\s*--ids-font-weight-light:.*$/m, ''));
+  assert.throws(() => checkTokenJson(added, committed), /추가: --ids-chart-grid/);
+  assert.throws(() => checkTokenJson(removed, committed), /삭제: --ids-font-weight-light/);
 
-  // The added categories and the scoped values report their names in the same way.
-  const motion = withCss('src/styles/shared.css', css => css.replace('--motion-fast: 120ms;', '--motion-fast: 0.1s;'));
-  assert.throws(() => checkTokenJson(motion, committed), /변경: --motion-fast\)/);
-  assert.equal(createTokenJson(motion).motion['--motion-fast'].light.value, 100);
-  const base = withCss('src/styles/shared.css', css => css.replace('--control-base-height: 36px;', '--control-base-height: 40px;'));
-  assert.throws(() => checkTokenJson(base, committed), /변경: --control-base-height, --control-height\)/);
-  const size = withCss('src/styles/shared.css', css => css.replace('--control-padding-inline: var(--space-04, 16px);', '--control-padding-inline: var(--space-05, 20px);'));
-  assert.throws(() => checkTokenJson(size, committed), /변경: --control-padding-inline\)/);
-  const shadow = withCss('src/styles/colors.css', css => css.replace('--shadow-toast: 0 4px 16px rgb(0 0 0 / 40%);', '--shadow-toast: 0 6px 20px rgb(0 0 0 / 48%);'));
-  assert.throws(() => checkTokenJson(shadow, committed), /변경: --shadow-toast\)/);
+  // The other categories and the control sizes report their names in the same way.
+  const motion = withCss('src/styles/shared.css', css => css.replace('--ids-motion-fast: 120ms;', '--ids-motion-fast: 0.1s;'));
+  assert.throws(() => checkTokenJson(motion, committed), /변경: --ids-motion-fast\)/);
+  assert.equal(createTokenJson(motion).motion['--ids-motion-fast'].light.value, 100);
+  const base = withCss('src/styles/shared.css', css => css.replace('--ids-control-base-height: 36px;', '--ids-control-base-height: 40px;'));
+  assert.throws(() => checkTokenJson(base, committed), /변경: --ids-control-base-height, control\.sizes\.sm\.height, control\.sizes\.md\.height, control\.sizes\.lg\.height\)/);
+  const size = withCss('src/styles/shared.css', css => css.replace('--_ids-control-padding-inline: var(--ids-space-04, 16px);', '--_ids-control-padding-inline: var(--ids-space-05, 20px);'));
+  assert.throws(() => checkTokenJson(size, committed), /변경: control\.sizes\.lg\.paddingInline\)/);
+  const shadow = withCss('src/styles/colors.css', css => css.replace('--ids-shadow-toast: 0 4px 16px rgb(0 0 0 / 40%);', '--ids-shadow-toast: 0 6px 20px rgb(0 0 0 / 48%);'));
+  assert.throws(() => checkTokenJson(shadow, committed), /변경: --ids-shadow-toast\)/);
   // A public root token that no category takes fails instead of staying CSS-only.
-  const stray = withCss('src/styles/shared.css', css => `${css}\n:root { --focus-width: 2px; }`);
-  assert.throws(() => createTokenJson(stray), /분류하지 않은 공개 토큰입니다: --focus-width/);
-  const privateValue = withCss('src/styles/shared.css', css => `${css}\n:root { --_focus-width: 2px; }`);
+  const stray = withCss('src/styles/shared.css', css => `${css}\n:root { --ids-focus-width: 2px; }`);
+  assert.throws(() => createTokenJson(stray), /분류하지 않은 공개 토큰입니다: --ids-focus-width/);
+  const privateValue = withCss('src/styles/shared.css', css => `${css}\n:root { --_ids-focus-width: 2px; }`);
   assert.doesNotThrow(() => createTokenJson(privateValue));
-  assert.throws(() => checkTokenJson(inputs, committed.replace('"schemaVersion": 1', '"schemaVersion": 0')), /변경: schemaVersion/);
+  assert.throws(() => checkTokenJson(inputs, committed.replace('"schemaVersion": 2', '"schemaVersion": 1')), /변경: schemaVersion/);
   assert.throws(() => checkTokenJson(inputs, '{'), /공개 스타일과 다릅니다\. /);
 });
 
@@ -269,6 +334,8 @@ test('supported expressions compute the browser default and the rest stay unreso
 });
 
 test('a token declared for one theme only is rejected', () => {
-  const darkOnly = withCss('src/styles/colors.css', css => `${css}\n:where([data-theme="dark"]) { --chart-dark: #000000; }`);
-  assert.throws(() => createTokenJson(darkOnly), /라이트 테마에 없는 토큰입니다: --chart-dark/);
+  const lightOnly = withCss('src/styles/colors.css', css => `${css}\n:where([data-theme="light"]) { --ids-chart-light: #ffffff; }`);
+  assert.throws(() => createTokenJson(lightOnly), /다크 테마에 없는 토큰입니다: --ids-chart-light/);
+  const darkOnly = withCss('src/styles/colors.css', css => `${css}\n:where([data-theme="dark"]) { --ids-chart-dark: #000000; }`);
+  assert.throws(() => createTokenJson(darkOnly), /라이트 테마에 없는 토큰입니다: --ids-chart-dark/);
 });

@@ -1,4 +1,5 @@
-import { CodeBlock, Grid, Icon, TextArea, TextField } from "@idenflu/idf-ui-react";
+import { CodeBlock, Grid, TextArea, TextField } from "@idenflu/idf-ui-react";
+import { SearchIcon, UserIcon } from "@idenflu/idf-ui-react/icons";
 import { Section } from "../../../components/Section";
 
 const variants = [
@@ -6,13 +7,14 @@ const variants = [
   { variant: "fill", title: "채움 · fill", suffix: "채움" },
 ] as const;
 
-const code = `import { Icon, TextArea, TextField } from '@idenflu/idf-ui-react';
+const code = `import { TextArea, TextField } from '@idenflu/idf-ui-react';
+import { SearchIcon } from '@idenflu/idf-ui-react/icons';
 import '@idenflu/idf-ui-react/styles.css';
 
 export function FillTextFieldsExample() {
   return <>
     <TextField label="키워드 · 채움" type="search" variant="fill" placeholder="컴포넌트 검색"
-      prefix={<Icon name="search" />} prefixDecorative />
+      prefix={<SearchIcon />} prefixDecorative />
     <TextField label="도메인 · 채움" variant="fill" suffix=".idenflu.app"
       defaultValue="Idenflu UI" error="공백 없이 입력해주세요." />
     <TextArea label="요청 사항 · 채움" variant="fill" rows={3} placeholder="요청 사항을 입력해주세요." />
@@ -42,7 +44,7 @@ export function TextFieldVariantDemo() {
               type="search"
               variant={variant}
               placeholder="컴포넌트 검색"
-              prefix={<Icon name="search" />}
+              prefix={<SearchIcon />}
               prefixDecorative
             />
             <TextField
@@ -68,7 +70,7 @@ export function TextFieldVariantDemo() {
               variant={variant}
               disabled
               placeholder="지정할 수 없음"
-              prefix={<Icon name="user" />}
+              prefix={<UserIcon />}
               prefixDecorative
             />
             <TextArea

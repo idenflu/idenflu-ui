@@ -3,48 +3,65 @@
 }
 
 .idsTabs-list {
+  position: relative;
   display: flex;
   max-width: 100%;
   overflow-x: auto;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--ids-border);
 }
 
 .idsTabs-tab {
   position: relative;
   box-sizing: border-box;
-  min-height: var(--control-height);
-  padding: 0 var(--control-padding-inline);
+  min-height: var(--_ids-control-height);
+  padding: 0 var(--_ids-control-padding-inline);
   border: 0;
-  border-radius: var(--control-radius);
+  border-radius: var(--ids-control-radius);
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--ids-text-secondary);
   font-family: inherit;
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-control);
+  font-size: var(--ids-font-size-body);
+  line-height: var(--ids-line-height-control);
   white-space: nowrap;
   cursor: pointer;
 
-  &:hover:not(:disabled) {
-    color: var(--text);
-    background: var(--surface);
+  &:where(:hover:not(:disabled)) {
+    color: var(--ids-text);
+    background: var(--ids-surface);
   }
 
   &[aria-selected="true"] {
-    color: var(--primary);
-    box-shadow: inset 0 -2px var(--primary);
+    color: var(--ids-primary);
+    box-shadow: inset 0 -2px var(--ids-primary);
   }
 
   &:focus-visible {
     /* The transparent outline shows in forced colors, which drop box-shadow. */
-    outline: 2px solid transparent;
+    outline: var(--_ids-focus-width) solid transparent;
     outline-offset: -2px;
-    box-shadow: inset 0 0 0 2px var(--focus);
+    box-shadow: inset 0 0 0 var(--_ids-focus-width) var(--ids-focus);
   }
 
   &:disabled {
-    color: var(--text-disabled);
+    color: var(--ids-text-disabled);
     background: transparent;
-    cursor: not-allowed;
+    cursor: var(--_ids-disabled-cursor);
+  }
+}
+
+/* 탭을 바꾸는 동안에만 보이며 이전 탭에서 새 탭으로 움직인다. 멈춘 뒤의 선택 표시는 탭이 직접 그린다. */
+.idsTabs-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  pointer-events: none;
+  box-shadow: inset 0 -2px var(--ids-primary);
+
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    transition: transform var(--ids-motion-fast) var(--ids-motion-easing),
+      width var(--ids-motion-fast) var(--ids-motion-easing),
+      height var(--ids-motion-fast) var(--ids-motion-easing);
   }
 }
 
@@ -53,14 +70,14 @@
   display: flex;
   flex: none;
 
-  & > .idsTabs-tab {
-    padding-inline-end: calc(var(--space-04) + 24px);
+  :where(&) > .idsTabs-tab {
+    padding-inline-end: calc(var(--ids-space-04) + 24px);
   }
 }
 
 /* tablist는 탭만 소유해야 하므로 이름 있는 닫기 버튼은 tablist의 형제 층에 두고 스크립트가 각 탭 위치에 맞춘다.
    배치 전의 층은 크기가 없어 버튼이 잘려 보이지 않지만 접근성 트리에는 남는다. */
-.idsTabs-root:has(> .idsTabs-closeLayer, > .idsTabs-scroll, > .idsTabs-allTabs) {
+.idsTabs-root:where(:has(> .idsTabs-closeLayer, > .idsTabs-scroll, > .idsTabs-allTabs)) {
   position: relative;
 }
 
@@ -79,7 +96,7 @@
 
 .idsTabs-close {
   position: absolute;
-  inset-inline-end: var(--space-02);
+  inset-inline-end: var(--ids-space-02);
   top: 50%;
   display: grid;
   place-items: center;
@@ -91,33 +108,33 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--ids-text-secondary);
   cursor: pointer;
   pointer-events: auto;
 
-  & .idsIcon-root {
+  :where(&) .idsIcon-root {
     width: 14px;
     height: 14px;
   }
 
-  &:hover:not(:disabled) {
-    background: var(--surface-hover);
-    color: var(--text);
+  &:where(:hover:not(:disabled)) {
+    background: var(--ids-surface-hover);
+    color: var(--ids-text);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--focus);
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
     outline-offset: -2px;
   }
 
   &:disabled {
-    color: var(--text-disabled);
-    cursor: not-allowed;
+    color: var(--ids-text-disabled);
+    cursor: var(--_ids-disabled-cursor);
   }
 }
 
 /* 가로 스와이프는 스크립트가 탭 목록 스크롤로 넘기고 세로 스와이프는 페이지가 처리한다. */
-.idsTabs-horizontal > .idsTabs-closeLayer .idsTabs-close {
+:where(.idsTabs-horizontal > .idsTabs-closeLayer) .idsTabs-close {
   touch-action: pan-y;
 }
 
@@ -125,19 +142,19 @@
 @media (pointer: coarse) {
   .idsTabs-root {
     /* 탭은 항상 md 컨트롤 높이를 사용한다. 닫기 버튼은 탭 밖에 있어 높이 변수를 직접 받지 않는다. */
-    --tabs-close-touch-size: var(--control-base-height, 36px);
+    --_ids-tabs-close-touch-size: var(--ids-control-base-height, 36px);
   }
 
-  .idsTabs-item > .idsTabs-tab {
-    padding-inline-end: calc(var(--tabs-close-touch-size, 36px) + var(--space-01));
+  :where(.idsTabs-item) > .idsTabs-tab {
+    padding-inline-end: calc(var(--_ids-tabs-close-touch-size, 36px) + var(--ids-space-01));
   }
 
   .idsTabs-close {
     inset-inline-end: 0;
-    width: var(--tabs-close-touch-size, 36px);
-    height: var(--tabs-close-touch-size, 36px);
-    margin-top: calc(var(--tabs-close-touch-size, 36px) / -2);
-    border-radius: var(--control-radius);
+    width: var(--_ids-tabs-close-touch-size, 36px);
+    height: var(--_ids-tabs-close-touch-size, 36px);
+    margin-top: calc(var(--_ids-tabs-close-touch-size, 36px) / -2);
+    border-radius: var(--ids-control-radius);
   }
 }
 
@@ -150,22 +167,22 @@
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--ids-border);
 }
 
 .idsTabs-scroll {
   /* 끝에 닿은 버튼은 포커스를 잃지 않도록 disabled 대신 aria-disabled를 쓴다. */
-  & .idsIconButton-root[aria-disabled="true"] {
+  & :where(button)[aria-disabled="true"] {
     background: transparent;
-    color: var(--text-disabled);
-    cursor: not-allowed;
+    color: var(--ids-text-disabled);
+    cursor: var(--_ids-disabled-cursor);
 
     @media (forced-colors: active) {
       color: GrayText;
     }
   }
 
-  &:dir(rtl) .idsIcon-root {
+  :where(&:dir(rtl)) .idsIcon-root {
     transform: scaleX(-1);
   }
 }
@@ -178,38 +195,34 @@
 
   @media (forced-colors: none) {
     .idsTabs-list {
-      --_tabs-scroll-shade: var(--space-04);
+      --_ids-tabs-scroll-shade: var(--ids-space-04);
       /* 표의 가로 스크롤 음영과 같은 농도다. */
-      --_tabs-scroll-fade: rgb(0 0 0 / 10%);
-
-      &:where([data-theme="dark"], [data-theme="dark"] *) {
-        --_tabs-scroll-fade: rgb(0 0 0 / 32%);
-      }
+      --_ids-tabs-scroll-fade: rgb(0 0 0 / 10%);
 
       /* 음수 여백으로 폭을 상쇄해 탭 위치와 스크롤 길이가 바뀌지 않는다. */
-      &[data-scroll-start]::before,
-      &[data-scroll-end]::after {
+      &:where([data-scroll-start="true"])::before,
+      &:where([data-scroll-end="true"])::after {
         content: "";
         position: sticky;
         z-index: 1;
         flex: none;
-        width: var(--_tabs-scroll-shade);
+        width: var(--_ids-tabs-scroll-shade);
         pointer-events: none;
-        background: linear-gradient(to right, var(--_tabs-scroll-fade), transparent);
+        background: linear-gradient(to right, var(--_ids-tabs-scroll-fade), transparent);
       }
 
-      &[data-scroll-start]::before {
+      &:where([data-scroll-start="true"])::before {
         inset-inline-start: 0;
-        margin-inline-end: calc(-1 * var(--_tabs-scroll-shade));
+        margin-inline-end: calc(-1 * var(--_ids-tabs-scroll-shade));
       }
 
-      &[data-scroll-end]::after {
+      &:where([data-scroll-end="true"])::after {
         inset-inline-end: 0;
-        margin-inline-start: calc(-1 * var(--_tabs-scroll-shade));
+        margin-inline-start: calc(-1 * var(--_ids-tabs-scroll-shade));
       }
 
-      &:dir(ltr)::after,
-      &:dir(rtl)::before {
+      &:where(:dir(ltr))::after,
+      &:where(:dir(rtl))::before {
         transform: scaleX(-1);
       }
     }
@@ -229,81 +242,80 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--space-02);
+  gap: var(--ids-space-02);
   width: 100%;
-  min-height: var(--control-height);
-  padding: 0 var(--control-padding-inline);
+  min-height: var(--_ids-control-height);
+  padding: 0 var(--_ids-control-padding-inline);
   border: 0;
-  border-radius: var(--control-radius);
+  border-radius: var(--ids-control-radius);
   background: transparent;
-  color: var(--text);
+  color: var(--ids-text);
   font-family: inherit;
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-control);
+  font-size: var(--ids-font-size-body);
+  line-height: var(--ids-line-height-control);
   text-align: start;
   cursor: pointer;
 
-  & > .idsTabs-allLabel {
+  :where(&) > .idsTabs-allLabel {
     flex: 1 1 auto;
     min-width: 0;
-    overflow-wrap: anywhere;
   }
 
-  & > .idsIcon-root {
+  :where(&) > .idsIcon-root {
     flex: none;
     width: 16px;
     height: 16px;
   }
 
-  &:hover:not(:disabled) {
-    background: var(--control-bg-hover);
+  &:where(:hover:not(:disabled)) {
+    background: var(--ids-control-bg-hover);
   }
 
   /* 현재 탭은 배경과 굵기에 확인 아이콘을 더해 색만으로 구분하지 않는다. */
   &[aria-current="true"] {
-    background: var(--surface-selected);
-    color: var(--text-accent);
-    font-weight: var(--font-weight-semibold);
+    background: var(--ids-surface-selected);
+    color: var(--ids-text-accent);
+    font-weight: var(--ids-font-weight-semibold);
   }
 
   &:focus-visible {
     /* The transparent outline shows in forced colors, which drop box-shadow. */
-    outline: 2px solid transparent;
+    outline: var(--_ids-focus-width) solid transparent;
     outline-offset: -2px;
-    box-shadow: inset 0 0 0 2px var(--focus);
+    box-shadow: inset 0 0 0 var(--_ids-focus-width) var(--ids-focus);
   }
 
   &:disabled {
-    color: var(--text-disabled);
-    cursor: not-allowed;
+    color: var(--ids-text-disabled);
+    cursor: var(--_ids-disabled-cursor);
   }
 }
 
 .idsTabs-panel {
-  padding-block: var(--space-03);
+  padding-block: var(--ids-space-03);
 
   &:focus-visible {
-    outline: 2px solid var(--focus);
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
     outline-offset: -2px;
   }
 
   /* Typography components keep their own margin, size and color. */
-  & h4:where(:not(.idsHeading-root)) {
-    margin: 0 0 calc(var(--space-unit) * 1.5);
-    font-size: var(--font-size-body);
-    line-height: var(--line-height-body);
-    font-weight: var(--font-weight-semibold);
+  & :where(h4:not([data-ids-typography="true"])) {
+    margin: 0 0 calc(var(--ids-space-unit) * 1.5);
+    font-size: var(--ids-font-size-body);
+    line-height: var(--ids-line-height-body);
+    font-weight: var(--ids-font-weight-semibold);
   }
 
-  & > p:where(:not(.idsText-root, .idsCaption-root)) {
-    color: var(--text-secondary);
+  & > :where(p:not([data-ids-typography="true"])) {
+    color: var(--ids-text-secondary);
   }
 }
 
 /* Orientation */
 
 .idsTabs-horizontal {
-  & > .idsTabs-list {
+  :where(&) > .idsTabs-list {
     scrollbar-width: none;
 
     &::-webkit-scrollbar {
@@ -315,25 +327,23 @@
 .idsTabs-vertical {
   display: grid;
   grid-template-columns: minmax(0, min(42%, 180px)) minmax(0, 1fr);
-  column-gap: var(--space-04);
+  column-gap: var(--ids-space-04);
   align-items: start;
 
-  & > .idsTabs-list {
+  :where(&) > .idsTabs-list {
     flex-direction: column;
     min-width: 0;
     align-self: stretch;
     border-bottom: 0;
-    border-inline-end: 1px solid var(--border);
+    border-inline-end: 1px solid var(--ids-border);
     overflow-x: visible;
 
-    & .idsTabs-tab {
+    :where(&) .idsTabs-tab {
       width: 100%;
       text-align: start;
       white-space: normal;
-      word-break: keep-all;
-      overflow-wrap: anywhere;
 
-      & .idsIcon-root {
+      :where(&) .idsIcon-root {
         color: inherit;
       }
 
@@ -346,19 +356,48 @@
           inset-block: 0;
           inset-inline-end: 0;
           width: 2px;
-          background: var(--primary);
+          background: var(--ids-primary);
         }
       }
 
       &:focus-visible {
-        box-shadow: inset 0 0 0 2px var(--focus);
+        box-shadow: inset 0 0 0 var(--_ids-focus-width) var(--ids-focus);
       }
     }
   }
 
-  & > .idsTabs-panel {
+  :where(& > .idsTabs-list) > .idsTabs-indicator {
+    box-shadow: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0;
+      width: 2px;
+      background: var(--ids-primary);
+    }
+  }
+
+  :where(&) > .idsTabs-panel {
     min-width: 0;
     padding: 0;
     overflow-wrap: anywhere;
+  }
+}
+
+@scope ([data-theme="dark"]) to ([data-theme="light"]) {
+  .idsTabs-list:where(:scope, :scope *) {
+    --_ids-tabs-scroll-fade: rgb(0 0 0 / 32%);
+  }
+}
+
+:where(.idsTabs-list:has(> .idsTabs-indicator:not([hidden]))) .idsTabs-tab[aria-selected="true"] {
+  &:where(:not(:focus-visible)) {
+    box-shadow: none;
+  }
+
+  &::after {
+    content: none;
   }
 }

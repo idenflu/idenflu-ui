@@ -32,7 +32,7 @@ const escape = async target => {
   await act(async () => target.dispatchEvent(event));
   return event;
 };
-const isOpen = wrapper => wrapper.classList.contains('idsTooltip-open');
+const isOpen = wrapper => wrapper.matches('[data-open="true"]');
 
 test('a Tooltip inside a Dialog closes on the first Escape and the Dialog on the next', async () => {
   const f = fixture(), requests = [];

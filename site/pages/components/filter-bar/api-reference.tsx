@@ -1,3 +1,4 @@
+import { ClassNamesTable } from "../style-target-tables";
 import { Section } from "../../../components/Section";
 import { focusProps, ReferenceTable } from "../field-api-table";
 
@@ -22,7 +23,8 @@ export function APIReference() {
           ["onFilterRemove", "undefined", "조건의 X 버튼을 누르면 해당 FilterBarFilter와 함께 호출합니다. 조건 값을 바꾸고 다시 조회할지는 호출 화면에서 정합니다. 조건이 filters에서 빠지면 포커스를 다음 조건, 이전 조건, 첫 필드 순서로 옮기며, 조회가 끝난 뒤 빠져도 그동안 다른 곳으로 이동하지 않았다면 같은 순서로 옮깁니다. 생략하면 조건을 표시만 합니다."],
           ["onFiltersClear", "undefined", "지정하면 적용 조건 끝에 전체 해제 버튼을 표시하고 누르면 호출합니다. 화면이 정한 기본값으로 한 번에 되돌리고, 요약이 사라지면 포커스를 첫 필드로 옮깁니다."],
           ["clearFiltersLabel", "필터 초기화", "전체 해제 버튼의 문구입니다. 기본 문구는 LocaleProvider의 dataGrid.resetFilters 메시지를 사용합니다."],
-          ["id / className", "자동 ID / undefined", "id는 검색 영역과 요약 제목의 id에 사용합니다. data-*도 바깥 form에 전달합니다. className은 바깥 form(.idsFilterBar-root)에 추가하며, FilterBar는 배치만 담당하므로 테두리·배경·여백은 이 클래스로 지정합니다."],
+          ["id / className", "자동 ID / undefined", "id는 검색 영역과 요약 제목의 id에 사용합니다. data-*도 바깥 form에 전달합니다. className은 바깥 form에 추가하며, FilterBar는 배치만 담당하므로 테두리·배경·여백은 이 클래스로 지정합니다."],
+          ["classNames", "undefined", "fields는 children을 감싼 필드 묶음, actions는 조회·초기화 작업 영역에 클래스를 추가합니다. 각각 내용을 전달했을 때 하나씩 있습니다. 필드의 너비는 필드의 className으로 정합니다."],
           ...focusProps,
           ["ref", "undefined", "바깥 form 요소를 가리킵니다."],
         ]}
@@ -37,6 +39,10 @@ export function APIReference() {
           ["removable", "true", "false면 X 버튼 없이 표시합니다. 화면이 고정한 조건처럼 사용자가 지울 수 없는 조건에 사용합니다."],
         ]}
       />
+      <ClassNamesTable label="FilterBar classNames" rows={[
+        ["fields", "children으로 지정한 검색 조건 필드를 감싼 영역입니다.", "필드가 있을 때 1개"],
+        ["actions", "actions로 지정한 작업을 감싼 영역입니다.", "작업이 있을 때 1개"],
+      ]} />
     </Section>
   );
 }

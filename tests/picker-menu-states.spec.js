@@ -46,16 +46,17 @@ function fixture() {
       contents:`
         import {createElement as h, Fragment, useState} from 'react';
         import {createRoot} from 'react-dom/client';
-        import {Button, DatePicker, DateRangePicker, DateTimePicker, DateTimeRangePicker, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, Icon, TimePicker} from './dist/index.js';
+        import {Button, DatePicker, DateRangePicker, DateTimePicker, DateTimeRangePicker, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, TimePicker} from './dist/index.js';
+        import {CopyIcon, LinkIcon, SettingsIcon, TrashIcon} from './dist/icons/index.js';
         function Menu() {
           const [action, setAction] = useState('');
           return h('section', {id:'menu-demo'},
             h(DropdownMenu, {trigger:h(Button, null, '더보기'), label:'작업 메뉴', onSelect:setAction},
-              h(DropdownMenuItem, {value:'수정', icon:h(Icon, {name:'settings'})}, '수정'),
-              h(DropdownMenuItem, {value:'복사', icon:h(Icon, {name:'copy'})}, '복사'),
-              h(DropdownMenuItem, {value:'공유', disabled:true, icon:h(Icon, {name:'link'})}, '공유'),
+              h(DropdownMenuItem, {value:'수정', icon:h(SettingsIcon)}, '수정'),
+              h(DropdownMenuItem, {value:'복사', icon:h(CopyIcon)}, '복사'),
+              h(DropdownMenuItem, {value:'공유', disabled:true, icon:h(LinkIcon)}, '공유'),
               h(DropdownMenuDivider),
-              h(DropdownMenuItem, {value:'삭제', color:'danger', icon:h(Icon, {name:'trash'})}, '삭제'),
+              h(DropdownMenuItem, {value:'삭제', color:'danger', icon:h(TrashIcon)}, '삭제'),
             ),
             h('p', {role:'status'}, action ? action + ' 동작을 선택했습니다.' : ''),
           );
@@ -84,14 +85,14 @@ function fixture() {
 }
 
 // A consumer app as the guide describes it: styles.css only, data-theme on <html>, the body painted with
-// --canvas and --text, and color-scheme left to the app. The app also has a plain button of its own.
+// --ids-canvas and --ids-text, and color-scheme left to the app. The app also has a plain button of its own.
 async function mountPackage(page, testInfo, colorScheme = 'normal') {
   await page.clock.setFixedTime(TODAY);
   await page.goto('/tests/fixtures/blank.html');
   await page.setContent(`<!doctype html><html lang="ko"><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>
     ${noTransitions}
     html { color-scheme:${colorScheme}; }
-    body { margin:0; padding:12px; background:var(--canvas); color:var(--text); }
+    body { margin:0; padding:12px; background:var(--ids-canvas); color:var(--ids-text); }
     #fixture { display:grid; gap:16px; max-width:560px; }
   </style></head><body><button type="button" id="app-button">앱 버튼</button><main id="fixture"></main></body></html>`);
   await page.addStyleTag({url:'/packages/react/dist/styles.css'});
@@ -110,7 +111,7 @@ function resolveTokens(page) {
     const probe = document.createElement('span');
     document.body.append(probe);
     const colors = Object.fromEntries(names.map(name => {
-      probe.style.color = `var(--${name})`;
+      probe.style.color = `var(--ids-${name})`;
       return [name, getComputedStyle(probe).color];
     }));
     probe.remove();
@@ -291,7 +292,7 @@ async function checkMonthButtons(page, spec, t, context) {
     const label = `${context} ${spec.name} ${name}`;
     await page.mouse.move(0, 0);
     const idle = await paint(button);
-    const icon = await background(button.locator('[aria-hidden="true"]'));
+    const icon = await button.locator('svg[aria-hidden="true"]').evaluate(node => getComputedStyle(node).stroke);
     if (spec.name === 'DatePicker') await expect(button).toBeDisabled();
     if (spec.name === 'DateTimePicker') await expect(button).toBeEnabled();
     if (await button.isDisabled()) {
@@ -477,7 +478,7 @@ test('#46 selected days and range ends keep their fill and number under the poin
 test('Enlarged date and time grids fit a narrow viewport throughout a touch or pointer jump', {tag:['@theme','@mobile']}, async ({page, isMobile}, testInfo) => {
   await page.setViewportSize({width:320, height:740});
   await mountPackage(page, testInfo);
-  await page.addStyleTag({content:':root{--font-size-base:18px;--space-unit:6px;--control-base-height:48px}'});
+  await page.addStyleTag({content:':root{--ids-font-size-base:18px;--ids-space-unit:6px;--ids-control-base-height:48px}'});
   const press = target => isMobile ? target.tap() : target.click();
   for (const spec of calendars) {
     await press(fieldRoot(page, spec.label).getByRole('button', {name:spec.open, exact:true}));

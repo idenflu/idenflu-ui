@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { expectIcon } = require('./tests/icon-shapes.cjs');
 
 // Demo results, excluding the copy feedback status that every CodeBlock in the same section renders.
 const demoStatus = scope => scope.getByRole('status').and(scope.page().locator(':not(.idsCodeBlock-root [role="status"])'));
@@ -59,7 +60,7 @@ test('theme toggle updates color codes and persists across reload', {tag:'@theme
   // Every swatch shows the hex code of the color it paints in the current theme.
   const readSwatches = () => page.locator('[data-color-token]').evaluateAll(items => items.map(item => {
     const paint = getComputedStyle(item.querySelector('.site-swatch')).backgroundColor;
-    // color-mix() roles such as the dark --surface paint color(srgb …) channels from 0 to 1.
+    // color-mix() roles such as the dark --ids-surface paint color(srgb …) channels from 0 to 1.
     const srgb = paint.startsWith('color(srgb ');
     const channels = paint.match(/[\d.]+/g).map(Number).map((value, index) => srgb && index < 3 ? value * 255 : value);
     const hex = channels.length === 4 && channels[3] === 0 ? '' :
@@ -69,21 +70,21 @@ test('theme toggle updates color codes and persists across reload', {tag:'@theme
   const codes = async () => Object.fromEntries((await readSwatches()).map(({token, code}) => [token, code]));
   const expectPaintedCodes = async () => {
     const swatches = await readSwatches();
-    expect(swatches.map(({token}) => token)).toEqual(expect.arrayContaining(['--primary', '--primary-control', '--surface-raised', '--control-border', '--danger']));
+    expect(swatches.map(({token}) => token)).toEqual(expect.arrayContaining(['--ids-primary', '--ids-primary-control', '--ids-surface-raised', '--ids-control-border', '--ids-danger']));
     for (const {token, code, hex} of swatches) {
       expect(code, token).toMatch(/^#[0-9A-F]{6}$/);
       expect(code, token).toBe(hex);
     }
     return codes();
   };
-  await expect(page.locator('[data-color-token="--primary"] code')).toHaveText(/^#[0-9A-F]{6}$/);
+  await expect(page.locator('[data-color-token="--ids-primary"] code')).toHaveText(/^#[0-9A-F]{6}$/);
   const before = await expectPaintedCodes();
   await page.getByRole('button', { name: initial === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환' }).click();
   const expected = initial === 'dark' ? 'light' : 'dark';
   await expect(page.locator('html')).toHaveAttribute('data-theme', expected);
-  await expect.poll(async () => (await codes())['--primary']).not.toBe(before['--primary']);
+  await expect.poll(async () => (await codes())['--ids-primary']).not.toBe(before['--ids-primary']);
   const after = await expectPaintedCodes();
-  for (const token of ['--primary', '--primary-control', '--danger', '--canvas']) expect(after[token], token).not.toBe(before[token]);
+  for (const token of ['--ids-primary', '--ids-primary-control', '--ids-danger', '--ids-canvas']) expect(after[token], token).not.toBe(before[token]);
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', expected);
   await expect.poll(codes).toEqual(after);
@@ -156,16 +157,17 @@ test('Tooltip closes after pointer and keyboard activation while the trigger kee
 
 test('basic React form validates, accepts corrected data and resets', {tag:'@mobile'}, async ({ page }) => {
   await page.goto('/index.html#/patterns/form/basic');
-  await page.getByRole('button', { name: '확인', exact: true }).click();
-  const name = page.getByRole('textbox', { name: /이름/ });
-  const email = page.getByRole('textbox', { name: /이메일/ });
+  const example = page.locator('#form-basic');
+  await example.getByRole('button', { name: '확인', exact: true }).click();
+  const name = example.getByRole('textbox', { name: /이름/ });
+  const email = example.getByRole('textbox', { name: /이메일/ });
   await expect(name).toBeFocused();
-  await expect(page.getByText('이름을 입력해주세요.', { exact: true })).toBeVisible();
+  await expect(example.getByText('이름을 입력해주세요.', { exact: true })).toBeVisible();
   await name.fill('김민수');
   await email.fill('minsu@example.com');
-  await page.getByRole('button', { name: '확인', exact: true }).click();
-  await expect(page.locator('form').getByRole('status')).toHaveText('기본 정보를 확인했습니다.');
-  await page.getByRole('button', { name: '초기화' }).click();
+  await example.getByRole('button', { name: '확인', exact: true }).click();
+  await expect(example.locator('form').getByRole('status')).toHaveText('기본 정보를 확인했습니다.');
+  await example.getByRole('button', { name: '초기화' }).click();
   await expect(name).toHaveValue('');
   await expect(email).toHaveValue('');
 });
@@ -366,12 +368,12 @@ test('table rows highlight only in interactive tables and selection marks the ch
   await page.goto('/index.html#/components/table');
   const transparent = 'rgba(0, 0, 0, 0)';
   const projects = page.getByRole('region', { name: '프로젝트 목록', exact: true });
-  // #117: column headers use the --surface background and --text color of the current theme.
+  // #117: column headers use the --ids-surface background and --ids-text color of the current theme.
   const headerTokens = await projects.evaluate(region => {
     const probe = document.createElement('span');
     region.append(probe);
     const resolved = ['surface', 'text'].map(name => {
-      probe.style.color = `var(--${name})`;
+      probe.style.color = `var(--ids-${name})`;
       return getComputedStyle(probe).color;
     });
     probe.remove();
@@ -394,7 +396,7 @@ test('table rows highlight only in interactive tables and selection marks the ch
       const probe = document.createElement('span');
       region.append(probe);
       const colors = ['hover', 'selected-hover'].map(state => {
-        probe.style.backgroundColor = `var(--surface-${state})`;
+        probe.style.backgroundColor = `var(--ids-surface-${state})`;
         return getComputedStyle(probe).backgroundColor;
       });
       probe.remove();
@@ -448,10 +450,10 @@ test('menu and popover apply actions report their result', {tag:['@mobile', '@th
   const idleBackground = await editItem.evaluate(element => getComputedStyle(element).backgroundColor);
   await page.keyboard.press('ArrowDown');
   await expect(editItem).toBeFocused();
-  // Keyboard focus draws its own --focus ring in addition to the hover background (#49).
+  // Keyboard focus draws its own --ids-focus ring in addition to the hover background (#49).
   const focusColor = await editItem.evaluate(element => {
     const probe = document.createElement('span');
-    probe.style.color = 'var(--focus)';
+    probe.style.color = 'var(--ids-focus)';
     element.append(probe);
     const color = getComputedStyle(probe).color;
     probe.remove();
@@ -484,12 +486,12 @@ test('menu and popover apply actions report their result', {tag:['@mobile', '@th
     probe.remove();
     return color;
   }, token);
-  const disabledColor = await resolveTextColor(shareItem, '--text-disabled');
+  const disabledColor = await resolveTextColor(shareItem, '--ids-text-disabled');
   await expect(shareItem).toHaveCSS('color', disabledColor);
-  await expect(shareItem.locator('.icon-link')).toHaveCSS('background-color', disabledColor);
-  const dangerColor = await resolveTextColor(deleteItem, '--text-danger');
+  await expect(await expectIcon(shareItem, 'link')).toHaveCSS('stroke', disabledColor);
+  const dangerColor = await resolveTextColor(deleteItem, '--ids-text-danger');
   await expect(deleteItem).toHaveCSS('color', dangerColor);
-  await expect(deleteItem.locator('.icon-trash')).toHaveCSS('background-color', dangerColor);
+  await expect(await expectIcon(deleteItem, 'trash')).toHaveCSS('stroke', dangerColor);
   await expect(copyItem).not.toHaveCSS('color', dangerColor);
   await page.keyboard.press('ArrowUp');
   await expect(copyItem).toBeFocused();
@@ -592,7 +594,7 @@ test('disabled checkboxes and radios use the disabled background token', {tag:['
   const examples = page.getByRole('region', { name: '선택 컨트롤', exact: true });
   const disabledBackground = await examples.evaluate(section => {
     const probe = document.createElement('span');
-    probe.style.backgroundColor = 'var(--surface-disabled)';
+    probe.style.backgroundColor = 'var(--ids-surface-disabled)';
     section.append(probe);
     const background = getComputedStyle(probe).backgroundColor;
     probe.remove();

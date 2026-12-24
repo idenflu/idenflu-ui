@@ -3,11 +3,11 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  background: var(--primary-lightest);
-  color: var(--text-accent);
-  font-weight: var(--font-weight-semibold);
+  background: var(--ids-primary-lightest);
+  color: var(--ids-text-accent);
+  font-weight: var(--ids-font-weight-semibold);
 
-  & > img {
+  & > :where(img) {
     display: block;
     width: 100%;
     height: 100%;
@@ -20,24 +20,24 @@
 .idsAvatar-sm {
   width: 32px;
   height: 32px;
-  font-size: var(--font-size-caption);
+  font-size: var(--ids-font-size-caption);
 }
 .idsAvatar-md {
   width: 38px;
   height: 38px;
-  font-size: var(--font-size-body);
+  font-size: var(--ids-font-size-body);
 }
 .idsAvatar-lg {
   width: 44px;
   height: 44px;
-  font-size: calc(var(--font-size-base) + 2px);
+  font-size: calc(var(--ids-font-size-base) + 2px);
 }
 
 /* Color */
 
 .idsAvatar-neutral {
-  background: var(--surface-hover);
-  color: var(--text-secondary);
+  background: var(--ids-surface-hover);
+  color: var(--ids-text-secondary);
 }
 
 /* Shape */

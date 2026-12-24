@@ -15,36 +15,38 @@ export type ShadowLayer = { inset: boolean; offsetX: number; offsetY: number; bl
 export type TokenValue = number | string | ShadowLayer[] | null;
 export type ThemedValue = { value: TokenValue; css: string; references: string[]; reason?: string };
 export type RootToken = { type: TokenType | null; light: ThemedValue; dark: ThemedValue };
-export type ScopedVariant = {
-  selector: string;
-  component: string | null;
-  state: Record<string, string>;
-  light: ThemedValue;
-  dark: ThemedValue;
-};
-export type ScopedToken = { type: TokenType | null; variants: ScopedVariant[] };
+/** One size of a control value, read from tokens.json by path instead of a CSS variable. */
+export type SizeVariant = { size: string; path: string; light: ThemedValue; dark: ThemedValue };
+export type SizedToken = { type: TokenType | null; variants: readonly SizeVariant[] };
 
-/** The published tokens.json document (schemaVersion 1). */
+/** The published tokens.json document (schemaVersion 2). */
 export type TokenDocument = {
   schemaVersion: number;
   source: string;
   themes: Record<ThemeName, string>;
   units: { dimension: string; duration?: string; rootFontSize: number };
-  scoped?: Record<string, ScopedToken>;
+  /** Root tokens by CSS name, and the computed values of each control size under sizes. */
+  control?: { sizes?: Record<string, Record<string, RootToken>>; [name: string]: unknown };
   [category: string]: unknown;
 };
 
 /** Fields of tokens.json that are not token categories. */
 const documentFields = new Set(["schemaVersion", "source", "themes", "units"]);
-export const scopedCategory = "scoped";
 
-/** Implementation-independent description of one token, keyed without the leading --. */
+/** primitive: palette steps and units. semantic: values named for their use, which components read. */
+export type TokenTier = "primitive" | "semantic";
+/** Where an app override takes effect: on :root only, or also on an area or one element. */
+export type OverrideScope = "root" | "area";
+
+/** Implementation-independent description of one token, keyed without the leading --ids-. */
 export type TokenDescription = {
   key: string;
   label: string;
   description: string;
   topic: string;
   role: string;
+  tier: TokenTier;
+  override: OverrideScope;
   terms: string;
   examples: readonly { label: string; route: string }[];
   components?: readonly string[];
@@ -70,13 +72,13 @@ export type TokenImplementation = {
 
 export type TokenScope =
   | { kind: "root"; themes: Record<ThemeName, string> }
-  | { kind: "scoped"; variants: readonly ScopedVariant[] };
+  | { kind: "sizes" };
 
 export type TokenCatalogEntry = {
   /** Shareable section ID, such as token-web-react-space-06. */
   id: string;
   key: string;
-  /** The CSS custom property, such as --space-06. */
+  /** The CSS custom property, such as --ids-space-06, or the JSON path of a value without one. */
   name: string;
   implementation: TokenImplementation;
   support: TokenSupport;
@@ -85,36 +87,58 @@ export type TokenCatalogEntry = {
   category: string | null;
   type: TokenType | null;
   root: RootToken | null;
-  scoped: ScopedToken | null;
+  sized: SizedToken | null;
   scope: TokenScope | null;
   /** True when an app can read the value from the implementation's public JSON. */
   publicJson: boolean;
   searchText: string;
 };
 
-export const tokenKey = (name: string) => name.replace(/^--/, "");
+/** The part of a name every implementation shares, so section IDs do not carry the CSS prefix. */
+export const tokenKey = (name: string) => name.replace(/^--ids-/, "");
+const cssName = (key: string) => `--ids-${key}`;
 export const tokenSectionId = (implementationId: string, key: string) => `token-${implementationId}-${key}`;
 export const isTokenSectionId = (id: string | undefined) => Boolean(id && id.startsWith("token-"));
 
 /** Lower case without spaces, hyphens and underscores, like the document search. */
 export const normalizeTokenSearch = (text: string) => text.toLocaleLowerCase().replace(/[\s_-]+/g, "");
 
-/** Root categories of a token document in document order, without the scoped values. */
+/** Root categories of a token document in document order. */
 export function rootCategories(document: TokenDocument) {
-  return Object.keys(document).filter(key => !documentFields.has(key) && key !== scopedCategory);
+  return Object.keys(document).filter(key => !documentFields.has(key));
+}
+
+/** The tokens of a category by CSS name, without the control sizes grouped next to them. */
+function categoryTokens(document: TokenDocument, category: string) {
+  return Object.entries(document[category] as Record<string, RootToken>).filter(([name]) => name.startsWith("--"));
 }
 
 /** Every root token by CSS name. */
 export function rootTokenMap(document: TokenDocument) {
   const tokens = new Map<string, RootToken & { category: string }>();
   for (const category of rootCategories(document)) {
-    for (const [name, token] of Object.entries(document[category] as Record<string, RootToken>)) {
+    for (const [name, token] of categoryTokens(document, category)) {
       if (tokens.has(name)) throw new Error(`토큰이 두 분류에 있습니다: ${name} (${tokens.get(name)!.category}, ${category})`);
       tokens.set(name, { ...token, category });
     }
   }
   return tokens;
 }
+
+/** control.sizes by field, such as height, with one variant per size. */
+export function sizedTokens(document: TokenDocument) {
+  const fields = new Map<string, SizedToken & { variants: SizeVariant[] }>();
+  for (const [size, values] of Object.entries(document.control?.sizes ?? {})) {
+    for (const [field, { type, light, dark }] of Object.entries(values)) {
+      const token = fields.get(field) ?? { type, variants: [] };
+      if (token.type !== type) throw new Error(`크기마다 값의 종류가 다릅니다: ${field} (${token.type}, ${type})`);
+      token.variants.push({ size, path: `control.sizes.${size}.${field}`, light, dark });
+      fields.set(field, token);
+    }
+  }
+  return fields;
+}
+const sizedKey = (field: string) => `control-${field.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)}`;
 
 type Describe = (key: string) => TokenDescription | null;
 type LabelLookup = (value: string) => string;
@@ -152,36 +176,36 @@ export function buildTokenCatalog({
   };
   const described = (key: string) => {
     const description = describe(key);
-    if (!description) throw new Error(`토큰 설명이 없습니다: --${key}`);
+    if (!description) throw new Error(`토큰 설명이 없습니다: ${key}`);
     return description;
   };
 
   if (!document || implementation.support !== "supported") {
     for (const key of keys) {
       add({
-        id: tokenSectionId(implementation.id, key), key, name: `--${key}`, implementation, support: "unsupported",
-        description: described(key), category: null, type: null, root: null, scoped: null, scope: null, publicJson: false,
+        id: tokenSectionId(implementation.id, key), key, name: cssName(key), implementation, support: "unsupported",
+        description: described(key), category: null, type: null, root: null, sized: null, scope: null, publicJson: false,
       });
     }
     return entries;
   }
-  if (document.schemaVersion !== 1) throw new Error(`지원하지 않는 tokens.json 형식입니다: ${document.schemaVersion}`);
+  if (document.schemaVersion !== 2) throw new Error(`지원하지 않는 tokens.json 형식입니다: ${document.schemaVersion}`);
   for (const category of rootCategories(document)) {
-    for (const [name, token] of Object.entries(document[category] as Record<string, RootToken>)) {
+    for (const [name, token] of categoryTokens(document, category)) {
       const key = tokenKey(name);
       add({
         id: tokenSectionId(implementation.id, key), key, name, implementation, support: "supported",
-        description: described(key), category, type: token.type, root: token, scoped: null,
+        description: described(key), category, type: token.type, root: token, sized: null,
         scope: { kind: "root", themes: document.themes }, publicJson: implementation.publicPath !== null,
       });
     }
   }
-  for (const [name, token] of Object.entries(document.scoped ?? {})) {
-    const key = tokenKey(name);
+  for (const [field, token] of sizedTokens(document)) {
+    const key = sizedKey(field);
     add({
-      id: tokenSectionId(implementation.id, key), key, name, implementation, support: "supported",
-      description: described(key), category: scopedCategory, type: token.type, root: null, scoped: token,
-      scope: { kind: "scoped", variants: token.variants }, publicJson: implementation.publicPath !== null,
+      id: tokenSectionId(implementation.id, key), key, name: `control.sizes.*.${field}`, implementation, support: "supported",
+      description: described(key), category: "control", type: token.type, root: null, sized: token,
+      scope: { kind: "sizes" }, publicJson: implementation.publicPath !== null,
     });
   }
   return entries;
@@ -202,9 +226,10 @@ export function searchTokenCatalog(entries: readonly TokenCatalogEntry[], { quer
     && (!needle || entry.searchText.includes(needle)));
   if (!needle) return filtered;
   const rank = (entry: TokenCatalogEntry) => {
-    const name = normalizeTokenSearch(entry.name);
-    if (name === needle || normalizeTokenSearch(entry.description.label) === needle) return 0;
-    if (name.startsWith(needle)) return 1;
+    // Names are typed with or without the --ids- prefix.
+    const names = [entry.name, entry.key].map(normalizeTokenSearch);
+    if ([...names, normalizeTokenSearch(entry.description.label)].includes(needle)) return 0;
+    if (names.some(name => name.startsWith(needle))) return 1;
     return 2;
   };
   return filtered.map((entry, index) => ({ entry, index, rank: rank(entry) }))
@@ -262,8 +287,8 @@ const aliasPattern = /^var\(\s*(--[\w-]+)\s*(?:,[^()]*)?\)$/;
 export const aliasOf = (css: string) => css.trim().match(aliasPattern)?.[1] ?? null;
 
 /**
- * The alias chain of a token in one theme, such as --primary → --color-brand-500 →
- * --color-blue-500, and the CSS of its last step. Expressions that combine tokens end
+ * The alias chain of a token in one theme, such as --ids-primary → --ids-color-brand-500 →
+ * --ids-color-blue-500, and the CSS of its last step. Expressions that combine tokens end
  * the chain; their tokens are in the value's references.
  */
 export function aliasChain(tokens: ReadonlyMap<string, RootToken>, name: string, value: ThemedValue, theme: ThemeName) {
@@ -284,16 +309,14 @@ export function tokenAccessExample(entry: TokenCatalogEntry, units: TokenDocumen
     const text = formatTokenValue(value, entry.type, units);
     return text === null ? "null: reason에 이유가 있습니다" : text;
   };
+  const theme = "const theme = element.closest('[data-theme]')?.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';\n";
   if (entry.root && entry.category) {
     const value = entry.root.light.value;
-    return `${header}const theme = element.closest('[data-theme="dark"]') ? 'dark' : 'light';\nconst value = tokens.${entry.category}['${entry.name}'][theme].value; // 라이트 기본값 ${comment(value)}`;
+    return `${header}${theme}const value = tokens.${entry.category}['${entry.name}'][theme].value; // 라이트 기본값 ${comment(value)}`;
   }
-  if (entry.scoped) {
-    const variant = entry.scoped.variants.find(item => Object.keys(item.state).length) ?? entry.scoped.variants[0];
-    if (!variant) return null;
-    const [stateKey, stateValue] = Object.entries(variant.state)[0] ?? [];
-    const match = stateKey ? `variant => variant.state.${stateKey} === '${stateValue}'` : "() => true";
-    return `${header}// ${entry.name}은 루트가 아니라 컴포넌트 선택자에서 계산됩니다.\nconst variant = tokens.scoped['${entry.name}'].variants.find(${match});\nconst value = variant?.light.value; // ${variant.selector} 라이트 기본값 ${comment(variant.light.value)}`;
+  const variant = entry.sized?.variants[0];
+  if (variant) {
+    return `${header}${theme}const value = tokens.${variant.path}[theme].value; // ${variant.size} 라이트 기본값 ${comment(variant.light.value)}`;
   }
   return null;
 }

@@ -1,46 +1,24 @@
 /* Form examples compose existing controls without changing their shared states. */
 .form-example-group { min-width:0; margin:0; padding:0; border:0; }
-.form-example-group + .form-example-group { margin-top:var(--space-08); padding-top:var(--space-06); border-top:1px solid var(--border-subtle); }
-.form-example-group > legend { margin:0 0 var(--space-04); padding:0; font-size:calc(var(--font-size-base) + 2px); font-weight:var(--font-weight-semibold); line-height:calc(var(--line-height-base) + 2px); }
-.form-example-group > h3 { margin:0 0 var(--space-04); font-size:calc(var(--font-size-base) + 2px); font-weight:var(--font-weight-semibold); line-height:calc(var(--line-height-base) + 2px); }
-.form-example-group > .component-helper { margin:calc(var(--space-unit) * -2) 0 var(--space-04); }
-.form-example-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-05) var(--space-06); }
+.form-example-group + .form-example-group { margin-top:var(--ids-space-08); padding-top:var(--ids-space-06); border-top:1px solid var(--ids-border-subtle); }
+.form-example-group > legend { margin:0 0 var(--ids-space-04); padding:0; font-size:calc(var(--ids-font-size-base) + 2px); font-weight:var(--ids-font-weight-semibold); line-height:calc(var(--ids-line-height-base) + 2px); }
+.form-example-group > h3 { margin:0 0 var(--ids-space-04); font-size:calc(var(--ids-font-size-base) + 2px); font-weight:var(--ids-font-weight-semibold); line-height:calc(var(--ids-line-height-base) + 2px); }
+.form-example-group > .component-helper { margin:calc(var(--ids-space-unit) * -2) 0 var(--ids-space-04); }
+.form-example-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--ids-space-05) var(--ids-space-06); }
 .form-example-grid > * { min-width:0; }
-.form-example-grid > div > .component-helper { margin-top:calc(var(--space-unit) * 1.5); }
+.form-example-grid > div > .component-helper { margin-top:calc(var(--ids-space-unit) * 1.5); }
 .form-example-wide { grid-column:1 / -1; }
 .form-example-unit, .form-example-password { min-width:0; width:100%; }
 .form-example-unit input, .form-example-password input { flex:1 1 auto; min-width:0; }
 .form-example-password .input-action { flex-shrink:0; }
-.form-example-slider { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:var(--space-01) var(--space-04); min-width:0; }
-.form-example-slider .field-label { margin-bottom:0; }
-.form-example-slider output { color:var(--text-secondary); font-size:var(--font-size-body); line-height:var(--line-height-control); font-variant-numeric:tabular-nums; white-space:nowrap; }
-.form-example-slider .idsSlider-root, .form-example-slider > .component-helper { grid-column:1 / -1; }
-.form-example-toggle-row { display:flex; align-items:center; justify-content:space-between; gap:var(--space-06); min-height:var(--control-height); }
-.form-example-toggle-row > div { min-width:0; }
-.form-example-toggle-row .field-label { margin-bottom:0; }
-.form-example-toggle-row .component-helper { margin-top:var(--space-01); word-break:keep-all; }
-.form-example-toggle-row .idsSelection-switch { flex-shrink:0; }
-.form-example-toggle-row + .form-example-toggle-row { margin-top:var(--space-05); }
-.form-example-divider-after { margin-top:var(--space-06); }
-.form-example-divider { height:1px; margin:var(--space-08) 0; border:0; background:var(--border-subtle); }
-.form-example-choice-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-03); }
-.form-example-choice-cards .idsSelection { width:100%; min-width:0; border:1px solid var(--border); border-radius:var(--control-radius); }
-.form-example-choice-cards .idsSelection-label { align-items:start; padding:var(--space-04); }
-.form-example-choice-cards .idsSelection-control { align-self:start; min-block-size:var(--line-height-control); }
-.form-example-choice-cards .idsSelection:hover:not(:has(.idsSelection-input:disabled)) { background:var(--surface); }
-.form-example-choice-cards .idsSelection:has(.idsSelection-input:checked) { border-color:var(--primary); background:var(--info-surface); }
-.form-example-choice-cards .idsSelection:has(.idsSelection-input:focus-visible) { box-shadow:inset 0 0 0 2px var(--focus); }
-.form-example-choice-cards .idsSelection:has(.idsSelection-input[aria-invalid="true"]) { border-color:var(--danger); }
-.form-example-choice-cards strong { display:block; font-size:var(--font-size-body); font-weight:var(--font-weight-medium); line-height:var(--line-height-control); }
-.form-example-choice-cards small { display:block; margin-top:var(--space-01); color:var(--text-secondary); font-size:var(--font-size-caption); line-height:var(--line-height-caption); word-break:keep-all; }
+.form-example-divider-after { margin-top:var(--ids-space-06); }
+.form-example-divider { height:1px; margin:var(--ids-space-08) 0; border:0; background:var(--ids-border-subtle); }
 .form-example-upload { min-width:0; }
 .form-example-upload .form-pattern-upload { width:100%; }
-.form-example-upload > .component-helper { margin-top:calc(var(--space-unit) * 1.5); overflow-wrap:anywhere; }
-.form-example-note { margin-top:var(--space-03); color:var(--text-secondary); font-size:var(--font-size-caption); line-height:var(--line-height-caption); word-break:keep-all; }
-.form-example-actions { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-02); margin-top:var(--space-06); }
+.form-example-upload > .component-helper { margin-top:calc(var(--ids-space-unit) * 1.5); overflow-wrap:anywhere; }
+.form-example-note { margin-top:var(--ids-space-03); color:var(--ids-text-secondary); font-size:var(--ids-font-size-caption); line-height:var(--ids-line-height-caption); }
+.form-example-actions { display:flex; align-items:center; flex-wrap:wrap; gap:var(--ids-space-02); margin-top:var(--ids-space-06); }
 .form-example-actions .button { width:auto; }
 @media (max-width:600px) {
-  .form-example-grid, .form-example-choice-cards { grid-template-columns:minmax(0,1fr); }
   .form-example-wide { grid-column:auto; }
-  .form-example-toggle-row { gap:var(--space-04); }
 }

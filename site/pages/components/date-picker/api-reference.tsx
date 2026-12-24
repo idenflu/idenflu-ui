@@ -1,11 +1,13 @@
+import { CodeBlock } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import { publicAPINote } from "../../../public-api";
-import { ReferenceTable, fieldProps, focusProps, labelPositionProps } from "../field-api-table";
+import { ReferenceTable, focusProps, labelPositionProps, pickerProps } from "../field-api-table";
+import { ClassNamesTable, StateTable } from "../style-target-tables";
 import { fieldStyleRows } from "../field-styles";
 
 export function DatePickerAPIReference() {return <>
   <Section id="date-props" title="속성 · DatePicker / DateRangePicker" description="시간대 없는 날짜 문자열을 사용합니다. Date 객체나 타임스탬프를 직접 전달하지 않습니다."><p className="site-caption">{publicAPINote}</p><ReferenceTable label="DatePicker 공통 속성" contracts={['DatePicker','DateRangePicker']} rows={[
-    ...fieldProps,
+    ...pickerProps,
     ...focusProps,
     ...labelPositionProps,
     ['variant',"'default'",'입력 영역의 스타일입니다. default는 기존 테두리, fill은 채운 배경과 투명한 테두리입니다. DatePicker는 입력과 달력 열기 버튼을, DateRangePicker는 시작일·구분자·종료일·버튼을 하나의 영역으로 채웁니다. 마우스를 올리면 테두리만 강조하고 입력에 포커스하면 포커스 링을 표시합니다. 달력 스타일과 키보드 조작은 같습니다.'],
@@ -22,7 +24,7 @@ export function DatePickerAPIReference() {return <>
   ]} /></Section>
   <Section id="date-locale-api" title="언어 설정 · LocaleProvider" description="LocaleProvider 아래에 있는 컴포넌트는 기본 문구와 날짜 표시를 공유합니다. 날짜·시간·일시 선택, 알림, 입력 필드(TextField, NumberField, FileUpload, Select 계열), Pagination, Tabs, Slides, Table, DataGrid, DataState, CodeBlock, Spinner, Chip의 내장 문구가 대상입니다. 생략하면 기존 한국어 문구와 표시를 그대로 사용합니다."><ReferenceTable label="LocaleProvider 속성" contracts="LocaleProvider" rows={[
     ['locale',"상위 LocaleProvider 또는 'ko'",'BCP 47 언어 태그입니다. ko와 en은 문구와 날짜 표시를 모두 제공합니다. 그 밖의 언어는 월·요일·날짜 이름을 Intl로 표시하고 문구는 messages로 전달하지 않으면 한국어를 유지합니다. 서버와 브라우저에서 같은 결과가 나오도록 UTC 기준으로 표시합니다.'],
-    ['messages','undefined','바꿀 문구만 그룹별로 전달합니다. 그룹은 datePicker, timePicker, dateTimePicker, toast, field, select, numberField, fileUpload, pagination, tabs, table, codeBlock, spinner, chip, slides, stepper, dataGrid, dataState입니다. 이름이 들어가는 문구는 clearLabel(label)처럼 함수로 전달합니다. 빠진 항목은 같은 locale의 기본 문구 또는 상위 LocaleProvider 값을 사용합니다. formatMonth(year, month)·formatDay(year, month, day)의 month는 1-12입니다. weekdays는 일요일부터 7개이며 주 시작 요일은 일요일로 고정입니다. 달력 제목의 연도·월 버튼과 연도·월 목록은 formatYear(year)·formatMonthName(month)로 표시하고, 버튼 이름은 chooseYear(label)·chooseMonth(label), 목록의 이전·다음 버튼 이름은 previousYear·nextYear·previousYears·nextYears입니다. 월 목록 항목의 이름과 날짜 격자의 제목은 formatMonth를 사용하며, 제목 버튼은 formatMonth 결과가 연도로 시작하면 연도·월, 아니면 월·연도 순서로 놓습니다. DatePicker isDateDisabled로 막힌 날짜를 입력했을 때의 오류는 datePicker.unavailableDate, FileUpload 한도 안내와 사용량은 fileUpload의 tooManyFiles(max)·totalTooLarge(max)·countUsage(count, max)·sizeUsage(size, max)·formatSize(bytes)입니다. 이 항목을 전달하지 않은 기존 messages는 기본 문구를 사용합니다.'],
+    ['messages','undefined','바꿀 문구만 그룹별로 전달합니다. 그룹은 datePicker, timePicker, dateTimePicker, toast, field, select, numberField, fileUpload, pagination, tabs, table, codeBlock, spinner, chip, slides, stepper, link, descriptionList, dataGrid, dataState입니다. 이름이 들어가는 문구는 clearLabel(label)처럼 함수로 전달합니다. 빠진 항목은 같은 locale의 기본 문구 또는 상위 LocaleProvider 값을 사용합니다. formatMonth(year, month)·formatDay(year, month, day)의 month는 1-12입니다. weekdays는 일요일부터 7개이며 주 시작 요일은 일요일로 고정입니다. 달력 제목의 연도·월 버튼과 연도·월 목록은 formatYear(year)·formatMonthName(month)로 표시하고, 버튼 이름은 chooseYear(label)·chooseMonth(label), 목록의 이전·다음 버튼 이름은 previousYear·nextYear·previousYears·nextYears입니다. 월 목록 항목의 이름과 날짜 격자의 제목은 formatMonth를 사용하며, 제목 버튼은 formatMonth 결과가 연도로 시작하면 연도·월, 아니면 월·연도 순서로 놓습니다. DatePicker isDateDisabled로 막힌 날짜를 입력했을 때의 오류는 datePicker.unavailableDate, FileUpload 한도 안내와 사용량은 fileUpload의 tooManyFiles(max)·totalTooLarge(max)·countUsage(count, max)·sizeUsage(size, max)·formatSize(bytes)입니다. 이 항목을 전달하지 않은 기존 messages는 기본 문구를 사용합니다.'],
     ['requiredMark',"상위 LocaleProvider의 값, 없으면 field.required 문구",'영역 안의 모든 필수 필드와 선택 묶음의 라벨 옆에 표시할 내용입니다. 문자열이나 장식 아이콘을 전달하며, false·null은 표시와 여백을 없앱니다. 생략하거나 undefined를 전달하면 locale이나 messages를 새로 지정한 중첩 LocaleProvider도 상위 값을 이어받습니다. 화면 표시만 바꾸므로 messages의 field.required는 의미가 분명한 번역으로 유지하세요. CheckboxGroup은 이 번역을 필수 안내로 읽습니다.'],
     ['children','undefined','언어 설정을 적용할 영역입니다. 같은 페이지에서 영역마다 다른 언어를 사용할 수 있습니다.'],
   ]} /><ReferenceTable label="문구 우선순위" rows={[
@@ -45,7 +47,7 @@ export function DatePickerAPIReference() {return <>
     ['연도·월 탐색','값 변경 없음','—','제목의 연도·월 버튼, 연도·월 목록, 이전·다음 버튼은 표시할 달만 바꾸며 입력값을 바꾸거나 onValueChange를 호출하지 않습니다. 기간 선택 중에는 시작일과 종료일 선택 단계를 유지합니다. 연도·월만 값으로 반환하지 않으며 날짜를 골라야 확정됩니다.'],
     ['min·max와 이동','비활성화','제한 없음','선택할 수 있는 날짜가 없는 연도·월 항목과, 그런 기간으로만 이동하는 이전·다음 버튼을 비활성화합니다. 일부 날짜만 허용되는 경계 월은 열 수 있고 허용된 첫날이나 마지막 날에 포커스합니다. 31일이나 윤년의 2월 29일에서 짧은 달로 옮기면 그 달의 마지막 날로 이동합니다. 오늘이 범위 밖이면 오늘 버튼을 비활성화합니다.'],
     ['isDateDisabled와 이동','aria-disabled','DatePicker 전용','막힌 날짜는 disabled 대신 aria-disabled로 표시해 포커스를 받습니다. 한 달 전체가 막혀도 그 달을 열 수 있고 키보드로 다른 달로 이동하거나 Escape로 닫을 수 있습니다. 연도·월 목록과 이전·다음 버튼은 min·max만 따르며, 오늘이 막힌 날짜이면 오늘 버튼을 비활성화합니다. 선택값이나 직접 입력이 막힌 날짜로 바뀌면 오류를 표시하고, 허용된 날짜로 고치면 해제합니다.'],
-    ['입력 형식','날짜 문자열','—','YYYY-MM-DD 외에 8자리 숫자와 점·슬래시 구분 입력도 허용하며 확정값은 YYYY-MM-DD입니다. API의 min·max는 표준 형식만 사용합니다.'],
+    ['입력 형식','날짜 문자열','—','YYYY-MM-DD 외에 8자리 숫자, 점·슬래시 구분, 브라우저와 문서에서 복사한 2026. 12. 24.과 2026년 12월 24일, 전각 숫자도 허용하며 확정값은 YYYY-MM-DD입니다. 12/24나 261224처럼 연도가 네 자리가 아닌 입력은 오류로 안내합니다. API의 min·max는 표준 형식만 사용합니다.'],
     ['FormData / 초기화','get(name) / form.reset()','name 필요','FormData는 현재 입력 문자열이며 빈 값은 빈 문자열입니다. 요청에서는 부모의 확정값을 사용해 null을 구분하세요. 비제어는 초기값으로 복원하고, 제어는 부모 상태와 필요시 revision key를 함께 초기화합니다.'],
     ['시간대 변환','YYYY-MM-DD','날짜 전용','날짜만 저장한다면 문자열을 유지하세요. UTC를 뜻하는 Z를 붙이거나 Date로 바꿔 날짜가 이동하지 않도록 합니다. 일시 입력이 필요하면 DateTimePicker를 사용하세요.'],
   ]} /></Section>
@@ -64,10 +66,28 @@ export function DatePickerAPIReference() {return <>
   <Section id="date-styles" title="스타일" description="단일 선택과 범위 선택은 동일한 테마·크기 토큰을 공유합니다."><ReferenceTable label="DatePicker 스타일" rows={[
     ['size / className / classNames','지원 속성','md / undefined / undefined','크기는 size로, 배치와 스타일 조정은 바깥 요소의 className으로 지정합니다. 라벨·입력·문구는 classNames의 label·input·helperText·error로 지정합니다.'],
     ...fieldStyleRows,
-    ['--control-height / --control-padding-inline','공유 크기 토큰','현재 크기','입력 높이와 좌우 여백입니다.'],
-    ['--surface-raised / --surface-selected / --focus','공유 색상 토큰','현재 테마','입력과 달력의 배경, 범위 배경, 포커스 표시에 사용합니다.'],
-    ['.idsDatePicker-body / .idsField-group / .idsDatePicker-rangeGroup','CSS 선택자','컴포넌트 내부','입력 래퍼, 필드 그룹, 범위 필드 그룹입니다.'],
-    ['.idsDatePicker-popup / .idsDatePicker-day','CSS 선택자','컴포넌트 내부','달력과 날짜 버튼입니다. 날짜 버튼의 data-in-range와 data-preview-range는 확정 범위와 미리보기 범위를 표시합니다. min·max 밖의 날짜는 disabled, isDateDisabled로 막은 날짜는 aria-disabled="true"이며 같은 비활성 모습으로 표시합니다.'],
-    ['.idsDatePicker-titleButton / .idsDatePicker-cell','CSS 선택자','컴포넌트 내부','달력 제목의 연도·월 버튼과 연도·월 목록의 항목입니다. 목록 격자에는 data-view="year" 또는 data-view="month"가 붙고, 날짜 화면에 표시 중인 연도·월 칸은 aria-selected로 표시합니다.'],
-  ]} /></Section>
+    ['--ids-control-base-height / --ids-space-03','공유 크기 토큰','현재 크기','입력 높이와 좌우 여백입니다.'],
+    ['--ids-surface-raised / --ids-surface-selected / --ids-focus','공유 색상 토큰','현재 테마','입력과 달력의 배경, 범위 배경, 포커스 표시에 사용합니다.'],
+  ]} />
+    <ClassNamesTable label="DatePicker / DateRangePicker classNames" rows={[
+      ['label','라벨입니다.','1개'],
+      ['input','실제 입력입니다.','1개, 범위 필드는 2개'],
+      ['popup','달력을 담은 팝업입니다. 팝업의 너비와 모서리를 여기에 지정합니다.','열려 있을 때 1개'],
+      ['helperText','도움말입니다.','표시할 때 1개'],
+      ['error','오류 문구입니다.','1개. 오류가 없으면 hidden으로 숨깁니다.'],
+    ]} />
+    <StateTable label="DatePicker / DateRangePicker 상태 속성" rows={[
+      ['input','aria-invalid="true"','입력한 값이나 외부 error가 오류일 때','"false"이거나 속성이 없습니다.'],
+      ['popup 안의 날짜 버튼','aria-pressed="true"','선택한 날짜. 범위는 시작일과 종료일입니다.','선택하지 않은 날짜는 "false"입니다.'],
+      ['popup 안의 날짜 버튼','aria-current="date"','오늘','속성이 없습니다.'],
+      ['popup 안의 날짜 버튼','data-in-range="true"','확정한 범위의 시작일과 종료일 사이','속성이 없습니다.'],
+      ['popup 안의 날짜 버튼','data-preview-range="true"','종료일을 고르는 동안 미리 보여 주는 범위','속성이 없습니다.'],
+      ['popup 안의 날짜 버튼','disabled / aria-disabled="true"','min·max 밖의 날짜는 disabled, isDateDisabled로 막은 날짜는 aria-disabled="true"','속성이 없습니다.'],
+    ]} />
+    <CodeBlock language="css" aria-label="DatePicker 스타일 코드" copy code={pickerStyles} />
+  </Section>
 </>;}
+
+const pickerStyles = `/* <DateRangePicker label="기간" classNames={{ popup: 'schedule-calendar' }} /> */
+.schedule-calendar { border-radius: 8px; }
+.schedule-calendar button[data-in-range="true"] { background: var(--ids-success-lightest); }`;

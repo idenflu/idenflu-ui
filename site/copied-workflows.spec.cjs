@@ -135,7 +135,7 @@ test('custom Select rows and values work on the page and with the public stylesh
   await project.press('End');
   const review = page.getByRole('option',{name:'결제 개선'});
   await expect(review).toHaveAccessibleName(/결제 개선\s*검토 중/);
-  await expect(review).toHaveAttribute('data-active','');
+  await expect(review).toHaveAttribute('data-active','true');
   await review.click();
   await expect(project.locator('.idsChip-root')).toHaveText('결제 개선');
   await expect(project).toHaveAccessibleName('참여 프로젝트: 결제 개선');
@@ -232,4 +232,21 @@ test('copied Grid example works with equal and twelve-column layouts', {tag:'@th
     await expect.poll(() => grids.first().evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(count);
     await expect(grids.last().locator(':scope > div').first()).toHaveCSS('grid-column-start',count===3?'span 6':'span 12');
   }
+});
+
+test('copied icon examples resolve static, dynamic and name imports', async ({page}) => {
+  await page.goto('/index.html#/foundations/icons');
+  const source = label => page.getByRole('region', {name:label, exact:true}).locator('code').textContent();
+  const toolbar = await source('개별 아이콘 컴포넌트 예시 코드');
+  const picker = await source('아이콘 이름 목록 예시 코드');
+
+  await render(page, toolbar);
+  await expect(page.getByRole('img', {name:'저장됨'})).toBeVisible();
+
+  await render(page, picker);
+  await page.getByRole('searchbox', {name:'아이콘 검색'}).fill('bookmark');
+  const bookmark = page.getByRole('button', {name:'bookmark', exact:true});
+  await expect(bookmark.locator('svg')).toBeVisible();
+  await bookmark.click();
+  await expect(bookmark).toHaveAttribute('aria-pressed', 'true');
 });

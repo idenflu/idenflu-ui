@@ -21,6 +21,13 @@ export interface FilterBarFilter {
   removable?: boolean;
 }
 
+export interface FilterBarClassNames {
+  /** 검색 필드를 감싼 영역입니다. */
+  fields?: string;
+  /** 조회·초기화 등 작업을 감싼 영역입니다. */
+  actions?: string;
+}
+
 export interface FilterBarProps extends FocusWithinProps {
   /** 검색 영역(role="search")의 접근 가능한 이름입니다. */
   label: string;
@@ -74,11 +81,16 @@ export interface FilterBarProps extends FocusWithinProps {
    */
   id?: string;
   /**
-   * 바깥 form(.idsFilterBar-root)에 클래스를 추가합니다. 테두리·배경·여백 같은
+   * 바깥 form에 클래스를 추가합니다. 테두리·배경·여백 같은
    * 화면 전용 외형을 지정합니다.
    * @defaultValue undefined
    */
   className?: string;
+  /**
+   * 검색 필드와 작업 영역에 클래스를 추가합니다.
+   * @defaultValue undefined
+   */
+  classNames?: FilterBarClassNames;
 }
 
 const isRendered = (node: React.ReactNode) =>
@@ -125,6 +137,7 @@ export const FilterBar = React.forwardRef<HTMLFormElement, FilterBarProps>(
       clearFiltersLabel,
       id,
       className,
+      classNames,
       onFocus,
       onBlur,
       ...rest
@@ -148,7 +161,7 @@ export const FilterBar = React.forwardRef<HTMLFormElement, FilterBarProps>(
     const focusAfterRemoval = useFocusAfterReset(() => {
       const buttons = Array.from(
         summary.current?.querySelectorAll<HTMLButtonElement>(
-          ".idsChip-remove:not(:disabled)"
+          "[data-ids-remove-filter]:not(:disabled)"
         ) ?? []
       );
       const form = root.current;
@@ -188,6 +201,7 @@ export const FilterBar = React.forwardRef<HTMLFormElement, FilterBarProps>(
           <Chip
             className="idsFilterBar-filter"
             closable
+            data-ids-remove-filter="true"
             closeLabel={text.removeFilter(filter.label, filter.value)}
             onClose={(event) => {
               removedIndex.current = index;
@@ -219,10 +233,10 @@ export const FilterBar = React.forwardRef<HTMLFormElement, FilterBarProps>(
         {...visit}
       >
         {isRendered(children) && (
-          <div className="idsFilterBar-fields">{children}</div>
+          <div className={`idsFilterBar-fields${classNames?.fields ? ` ${classNames.fields}` : ""}`}>{children}</div>
         )}
         {isRendered(actions) && (
-          <div className="idsFilterBar-actions">{actions}</div>
+          <div className={`idsFilterBar-actions${classNames?.actions ? ` ${classNames.actions}` : ""}`}>{actions}</div>
         )}
         {filters.length > 0 && (
           <div
@@ -241,7 +255,6 @@ export const FilterBar = React.forwardRef<HTMLFormElement, FilterBarProps>(
               <Button
                 variant="ghost"
                 size="sm"
-                className="idsFilterBar-clear"
                 onClick={(event) => {
                   removedIndex.current = 0;
                   focusAfterRemoval(event.currentTarget);
