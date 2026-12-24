@@ -26,6 +26,7 @@ import type { DataGridMessages } from '../locale/messages';
 import { createDataGridResizes, getDataGridColumnWidthBounds as widthBounds, getDataGridResizeOverrides, getDataGridSavedWidths, isFluidDataGridColumn, resizeDataGridColumn, resolveDataGridColumnWidths, type DataGridColumnResizes } from './data-grid-sizing';
 import { resolveDataGridToolbarOrder, type DataGridToolbarItem } from './data-grid-toolbar';
 import { dataAttributes, focusWithin, type FocusWithinProps } from '../../shared/forwarded-props';
+import { searchKey } from '../../shared/search-key';
 import { useFocusAfterReset } from '../../shared/use-focus-after-reset';
 export type { DataGridVirtualizationOptions } from './data-grid-virtual';
 export type { DataGridToolbarItem } from './data-grid-toolbar';
@@ -112,7 +113,8 @@ export interface DataGridColumn<T> {
   /**
    * 열 필터의 종류입니다. text는 부분 일치, number는 최소와 최대 범위, date는 시작일과
    * 종료일을 포함한 기간, select는 하나와 일치, multi-select는 여러 값 중 하나와 일치하는
-   * 행을 표시합니다. date는 값에 적힌 연월일만 비교하며 시간대를 바꾸지 않습니다.
+   * 행을 표시합니다. text는 대소문자와 띄어쓰기를 구분하지 않습니다. date는 값에 적힌
+   * 연월일만 비교하며 시간대를 바꾸지 않습니다.
    * @defaultValue undefined
    */
   filter?: 'text' | 'number' | 'date' | 'select' | 'multi-select';
@@ -287,7 +289,8 @@ export interface DataGridProps<T> extends FocusWithinProps {
    */
   searchLabel?: string;
   /**
-   * 앱에서 제어하는 검색어입니다. 모든 열의 값에서 대소문자를 구분하지 않고 찾습니다.
+   * 앱에서 제어하는 검색어입니다. 모든 열의 값에서 대소문자와 띄어쓰기를 구분하지 않고
+   * 찾습니다.
    * @defaultValue undefined
    */
   query?: string;
@@ -568,7 +571,6 @@ const collator = new Intl.Collator('ko', { numeric: true, sensitivity: 'base' })
 const positiveInteger = (value: number, fallback: number) => Number.isFinite(value) && value >= 1 ? Math.floor(value) : fallback;
 /** Missing, empty and incalculable values have no order, so they always sort last. */
 const isBlank = (value: string | number | null | undefined) => value == null || value === '' || Number.isNaN(value);
-const searchableText = (value: string) => value.trim().toLocaleLowerCase();
 const hasFilter = (value: DataGridFilters[string]) => typeof value === 'string' ? !!value.trim() : Array.isArray(value) ? value.length > 0 : !!value && !!(value.min?.trim() || value.max?.trim());
 /**
  * The calendar day written at the start of a value, or '' without one. A time or zone after
@@ -680,7 +682,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
   const virtualOptions = typeof virtualized === 'object' ? virtualized : undefined;
   const paginated = pagination ?? !virtualEnabled;
   const size = positiveInteger(requestedPageSize, 10);
-  const needle = searchable ? searchableText(query) : '';
+  const needle = searchable ? searchKey(query) : '';
   const criteria = JSON.stringify([needle, sorting, appliedFilters, size]);
   const previousCriteria = React.useRef(criteria);
   const eventResetCriteria = React.useRef<string | null>(null);
@@ -692,8 +694,8 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
       if (column.filter === 'multi-select' && Array.isArray(values) && values.length) multiFilters.set(column.id, new Set(values));
     }
     const matching = rows.filter(row => {
-      if (needle && !columns.some(column => searchableText(String(column.accessor(row) ?? '')).includes(needle)
-        || searchableText(column.searchAccessor?.(row) ?? '').includes(needle))) return false;
+      if (needle && !columns.some(column => searchKey(String(column.accessor(row) ?? '')).includes(needle)
+        || searchKey(column.searchAccessor?.(row) ?? '').includes(needle))) return false;
       return columns.every(column => {
         const filter = appliedFilters[column.id];
         if (!column.filter || !filter || !hasFilter(filter)) return true;
@@ -709,7 +711,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
           return (!from && !to) || (!!day && (!from || day >= from) && (!to || day <= to));
         }
         if (typeof filter !== 'string') return true;
-        return column.filter === 'select' ? String(value ?? '') === filter : searchableText(String(value ?? '')).includes(searchableText(filter));
+        return column.filter === 'select' ? String(value ?? '') === filter : searchKey(String(value ?? '')).includes(searchKey(filter));
       });
     });
     const sortColumns = sorting.map(item => ({...item, column:columns.find(column => column.id === item.columnId)!}));
@@ -899,7 +901,7 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
 
   const resetPageFor = (nextQuery = query, nextSort = sorting, nextFilters = appliedFilters, nextSize = size) => {
     if (!paginated) return;
-    eventResetCriteria.current = JSON.stringify([searchable ? searchableText(nextQuery) : '', nextSort, filtersEnabled ? nextFilters : {}, nextSize]);
+    eventResetCriteria.current = JSON.stringify([searchable ? searchKey(nextQuery) : '', nextSort, filtersEnabled ? nextFilters : {}, nextSize]);
     setPage(1);
   };
   const changeHidden = (next: readonly string[]) => {

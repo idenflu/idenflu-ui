@@ -43,14 +43,14 @@ export function SelectAPIReference() {return <>
       ['clearable','false',"값이 있을 때 필드 안에 선택 지우기 버튼을 표시합니다. 누르면 onValueChange('')를 한 번 호출하고 트리거나 검색창으로 포커스를 돌려주며 목록은 열지 않습니다. 빈 값·disabled·readOnly에서는 버튼을 숨깁니다. 검색어를 지우거나 Escape·Tab으로 목록을 닫는 동작은 선택값을 유지합니다. required 필드에서 지우면 빈 필드와 같은 필수 검증을 받고, 이미 제출을 시도한 필드는 바로 필수 오류를 표시합니다."],
     ]} />
     <ReferenceTable label="SearchSelect · MultiSelect 서버 검색 속성" contracts={['SearchSelect','MultiSelect']} rows={[
-      ['searchMode',"'local'",'local은 options를 label의 대소문자를 구분하지 않는 부분 일치로 거릅니다. server는 options를 거르지 않고 그대로 표시하므로 onQueryChange로 받은 검색어에 맞춰 앱이 요청한 결과를 전달합니다. 사번처럼 label에 없는 값으로 찾은 결과도 표시합니다. MultiSelect는 searchable과 함께 지정합니다.'],
+      ['searchMode',"'local'",'local은 options를 label의 대소문자와 띄어쓰기를 구분하지 않는 부분 일치로 거릅니다. server는 options를 거르지 않고 그대로 표시하므로 onQueryChange로 받은 검색어에 맞춰 앱이 요청한 결과를 전달합니다. 사번처럼 label에 없는 값으로 찾은 결과도 표시합니다. MultiSelect는 searchable과 함께 지정합니다.'],
       ['onQueryChange','undefined',"검색어가 바뀔 때마다 새 검색어로 한 번 호출합니다. 한글 조합 중 입력도 전달하며, 검색어 지우기·목록 닫기·폼 초기화로 검색어가 비면 ''를 전달합니다. 선택값은 바꾸지 않으며 onValueChange와 별개입니다. 요청·취소·응답 순서는 앱에서 관리합니다."],
       ['searchStatus',"'success'",'현재 검색어의 결과 상태입니다. loading·error에서는 목록에 상태 문구만 표시하고 이전 결과를 숨겨 클릭·Enter·검색 결과 일괄 선택으로 확정할 수 없게 하며, loading이면 목록에 aria-busy를 지정합니다. 디바운스하더라도 onQueryChange 안에서 바로 loading으로 바꾸세요. success에서 결과가 없을 때만 ‘검색 결과가 없습니다.’를, server에서 검색어가 비어 있으면 ‘검색어를 입력하세요.’를 표시합니다.'],
       ['onRetry','undefined','searchStatus가 error이면 실패 문구 아래에 ‘다시 시도’ 버튼을 표시하고 현재 검색어로 호출합니다. 검색창의 Enter도 같은 동작입니다. 검색어와 검색창 포커스를 유지하며 readOnly·disabled에서는 표시하지 않습니다.'],
       ['selectedOptions','undefined','searchMode="server"에서 현재 options에 없는 선택값의 label·icon을 찾는 옵션 목록입니다. 저장된 값처럼 아직 검색하지 않은 선택값에 지정하세요. 사용자가 고른 옵션은 결과가 바뀌어도 컴포넌트가 기억합니다. 표시 문구는 현재 options, selectedOptions, 기억한 옵션 순서로 찾고 모두 없으면 value를 표시합니다. 선택 여부는 value가 정합니다. 제출 가능 여부(disabled)는 표시 문구와 따로 판단합니다. 항목이 disabled: true로 새로 들어오거나 앱이 disabled 값을 바꾸면 최신 정보로 반영하고, label·description·icon만 바꾸거나 늦게 전달하면 표시만 바뀝니다.'],
     ]} />
     <ReferenceTable label="MultiSelect 추가 속성" contracts="MultiSelect" rows={[
-      ['searchable','false','MultiSelect 옵션 목록에 검색창을 표시합니다. 단일 검색은 SearchSelect를 사용합니다. 검색은 옵션 label의 대소문자를 구분하지 않는 부분 일치이며, searchMode="server"이면 앱이 전달한 결과를 그대로 표시합니다.'],
+      ['searchable','false','MultiSelect 옵션 목록에 검색창을 표시합니다. 단일 검색은 SearchSelect를 사용합니다. 검색은 옵션 label의 대소문자와 띄어쓰기를 구분하지 않는 부분 일치이며, searchMode="server"이면 앱이 전달한 결과를 그대로 표시합니다.'],
       ['clearable','false','전체 지우기 버튼을 표시합니다. 태그형은 필드 안에, 기본형은 필드 아래에 표시합니다. 검색 결과와 관계없이 모든 선택값을 지우며 빈 값에서는 비활성화됩니다. 지운 뒤에는 트리거로 포커스를 돌려주고 목록은 열지 않습니다.'],
       ['showSelectAll','false','searchable과 함께 지정하면 검색창 아래에 ‘검색 결과 N개 선택’ 버튼을 표시합니다. N은 현재 옵션 중 검색어와 일치하는 선택 가능 항목 수입니다. 일부만 선택했다면 나머지를 추가하고, 모두 선택했다면 이 항목만 해제합니다. 검색 결과 밖의 선택값·검색어·목록은 유지합니다. 검색어가 비어 있으면 현재 제공된 모든 선택 가능 옵션이 대상이며, 비활성 옵션과 아직 불러오지 않은 데이터는 포함하지 않습니다. searchMode="server"에서는 현재 받은 결과 중 선택 가능한 항목이 대상이고 searchStatus가 loading·error이면 0개로 비활성화됩니다. 대상이 없으면 비활성화됩니다.'],
       ['presentation',"'default'",'기본은 선택 라벨 한 줄, inline은 제거 가능한 태그입니다. 표시 개수 옵션은 아래 축약 API를 참고하세요.'],

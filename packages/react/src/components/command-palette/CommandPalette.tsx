@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared/forwarded-props";
+import { searchKey } from "../../shared/search-key";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useValue } from "../../shared/use-value";
 import { Icon } from "../icon/Icon";
@@ -92,14 +93,13 @@ export interface CommandPaletteProps extends FocusWithinProps {
 }
 
 const palette = cva("idsCommandPalette-root");
-const normalize = (text: string) => text.toLowerCase().replace(/\s+/g, "");
 
 function groupResults(items: readonly CommandPaletteItem[], needle: string) {
   const groups = new Map<string, CommandPaletteItem[]>();
   for (const item of items) {
     const group = item.group ?? "";
     if (needle && ![item.label, group, item.description, ...(item.keywords ?? [])]
-      .some((text) => text && normalize(text).includes(needle))) continue;
+      .some((text) => text && searchKey(text).includes(needle))) continue;
     const rows = groups.get(group);
     if (rows) rows.push(item);
     else groups.set(group, [item]);
@@ -123,7 +123,7 @@ export const CommandPalette = React.forwardRef<HTMLInputElement, CommandPaletteP
     const visit = focusWithin({ onFocus, onBlur });
     React.useImperativeHandle(ref, () => input.current!, []);
 
-    const groups = groupResults(items, filter ? normalize(text) : "");
+    const groups = groupResults(items, filter ? searchKey(text) : "");
     // Keyboard order follows the rendered groups, even for interleaved input.
     const rows = Array.from(groups.values()).flat();
     const index = cursor?.query === text

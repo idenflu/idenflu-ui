@@ -9,6 +9,7 @@ import { type Size } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useValue } from "../../shared/use-value";
 import { useFormReset } from "../../shared/use-form-reset";
+import { searchKey } from "../../shared/search-key";
 import { useSearchText } from "../../shared/use-search-text";
 import { useOutsidePress } from "../../shared/use-outside-press";
 import { InlineSelectTags } from "./InlineSelectTags";
@@ -246,8 +247,8 @@ export interface SelectProps<Option extends SelectOption = SelectOption> extends
  */
 interface SelectSearch<Option extends SelectOption = SelectOption> {
   /**
-   * local은 label로 옵션을 거르고, server는 앱이 검색어로 조회해 전달한 options를
-   * 그대로 표시합니다.
+   * local은 대소문자와 띄어쓰기를 구분하지 않고 label로 옵션을 거르고, server는 앱이
+   * 검색어로 조회해 전달한 options를 그대로 표시합니다.
    * @defaultValue 'local'
    */
   searchMode?: "local" | "server";
@@ -598,7 +599,7 @@ const SelectCore = ({
       .filter(Boolean)
       .join(" ") || undefined;
   // Server results already match the search text, such as an employee number missing from the label.
-  const filter = searchable && !server && searchText.text.toLocaleLowerCase();
+  const filter = searchable && !server && searchKey(searchText.text);
   // The first enabled option whose label matches typed text. Server results are not known yet.
   const localMatch = (next: string) =>
     server
@@ -606,7 +607,7 @@ const SelectCore = ({
       : options.find(
           (option) =>
             !option.disabled &&
-            option.label.toLocaleLowerCase().includes(next.toLocaleLowerCase())
+            searchKey(option.label).includes(searchKey(next))
         )?.value ?? null;
   const typeQuery = (event: React.ChangeEvent<HTMLInputElement>) => {
     changeQuery(event.target.value);
@@ -623,7 +624,7 @@ const SelectCore = ({
   const visible = resultsPending
     ? []
     : filter
-    ? options.filter((option) => option.label.toLocaleLowerCase().includes(filter))
+    ? options.filter((option) => searchKey(option.label).includes(filter))
     : options;
   const enabled = visible.filter((option) => !option.disabled);
   // New server results arrive without a keyboard position; start from the first enabled result.

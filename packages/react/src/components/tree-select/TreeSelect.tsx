@@ -11,6 +11,7 @@ import type { Size } from "../../shared/types";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useFormReset } from "../../shared/use-form-reset";
 import { useOutsidePress } from "../../shared/use-outside-press";
+import { searchKey, searchRange } from "../../shared/search-key";
 import { useSearchText } from "../../shared/use-search-text";
 import { useValue } from "../../shared/use-value";
 import { KeyboardArrowDownIcon, XIcon } from "../../icons";
@@ -212,7 +213,7 @@ function searchTree(
   const visit = (nodes: readonly TreeSelectNode[]): TreeSelectNode[] => {
     const kept: TreeSelectNode[] = [];
     for (const node of nodes) {
-      const match = node.label.toLocaleLowerCase().includes(needle);
+      const match = searchKey(node.label).includes(needle);
       if (match) matches.push(node.value);
       const children =
         hasChildren(node) && !node.disabled ? visit(node.children!) : [];
@@ -226,11 +227,9 @@ function searchTree(
 }
 
 function highlight(label: string, needle: string): React.ReactNode {
-  const lower = label.toLocaleLowerCase();
-  const start = lower.indexOf(needle);
-  // Case mapping changes the length of a few characters; leave those labels unmarked.
-  if (start < 0 || lower.length !== label.length) return label;
-  const end = start + needle.length;
+  const range = searchRange(label, needle);
+  if (!range) return label;
+  const [start, end] = range;
   return (
     <>
       {label.slice(0, start)}
@@ -373,7 +372,7 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
     const validValue =
       current && !current.node.disabled ? current.node.value : "";
 
-    const needle = searchText.text.trim().toLocaleLowerCase();
+    const needle = searchKey(searchText.text);
     const result = React.useMemo(
       () => (open && needle ? searchTree(items, needle) : null),
       [open, items, needle]
