@@ -16,6 +16,7 @@ import { DataGridColumnResetDemo } from './column-reset-demo';
 import { DataGridColumnSettingsDemo } from './column-settings-demo';
 import { DataGridExportValuesDemo } from './export-values-demo';
 import { DataGridExportColumnsDemo } from './export-columns-demo';
+import { DataGridTruncateDemo } from './truncate-demo';
 import { DataGridSortOrderDemo } from './sort-order-demo';
 import { DataGridLinesDemo } from './lines-demo';
 import { DataGridPlaygroundDemos } from './playground-demo';
@@ -301,6 +302,7 @@ const [selected, setSelected] = useState<string[]>([]);
         ['Tab / Shift+Tab','툴바·표 안의 컨트롤','기본 탐색','검색과 도구 버튼, 열 제목, 열 경계, 체크박스, 편집 버튼을 문서 순서로 이동합니다. 도구의 순서는 toolbarOrder로 바꿉니다.'],
         ['Enter / Space','열 제목','정렬 변경','오름차순 → 내림차순 → 해제 순서로 바꾸고 다른 열의 정렬은 해제합니다. Shift와 함께 누르면 기존 정렬에 조건을 추가하거나 바꿉니다.'],
         ['Space','체크박스','행 선택','행 체크박스는 해당 행을, 헤더 체크박스는 현재 페이지의 선택 가능한 행을 선택하거나 해제합니다. 페이지 이동이 없으면 검색 결과 전체가 대상입니다. 행 체크박스에서 Shift+Space를 누르면 직전에 바꾼 행부터 그 행까지 한 번에 바꿉니다.'],
+        ['Tab · Escape','truncate로 잘린 셀','전체 내용 보기','잘린 셀에 포커스하면 전체 내용을 셀 위에 표시하고, 다음 요소로 이동하거나 Escape를 누르면 닫습니다. 셀에 링크나 편집 버튼이 있으면 그 요소에 포커스할 때 표시합니다.'],
         ['← / → · Shift','열 경계','너비 조절','10px씩 조절하며 Shift와 함께 누르면 1px씩 조절합니다.'],
         ['Home / End','열 경계','최소·최대 너비','열의 최소 또는 최대 너비로 바꿉니다.'],
         ['Enter','열 경계','너비 복구','직접 조절한 너비를 지우고 열의 원래 너비 설정으로 돌아갑니다.'],
@@ -308,6 +310,7 @@ const [selected, setSelected] = useState<string[]>([]);
         ['Enter / Space · Escape','셀 편집','편집·저장·취소','편집 버튼은 편집기를 열고 입력값 전체를 선택합니다. 입력에서 Enter는 검증 후 저장, Escape는 취소이며 끝나면 같은 셀의 편집 버튼으로 포커스를 돌립니다. 값을 바꾼 채 다른 곳으로 이동하려 하면 편집기로 포커스를 돌려 먼저 저장하거나 취소하도록 안내합니다.'],
       ]} />
     </Section>
+    <DataGridTruncateDemo />
     <DataGridSortOrderDemo />
     <DataGridSelectionScopeDemo />
     <DataGridToolbarDemos />

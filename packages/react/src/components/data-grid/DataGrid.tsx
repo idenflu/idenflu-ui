@@ -16,6 +16,7 @@ import { MultiSelect, Select } from '../select/Select';
 import { DateRangePicker } from '../date-picker/DatePicker';
 import { dateKey, parseDate } from '../date-picker/date-utils';
 import { DataGridCellEditor, downloadDataGridCsv } from './DataGridTools';
+import { DataGridTruncatedCell } from './DataGridTruncatedCell';
 import { downloadDataGridXlsx } from './data-grid-xlsx-download';
 import { DataGridEditorNoticeContext } from './data-grid-editor-notice';
 import { dataGridFileName, isDataGridColumnExported, type DataGridExportFormat } from './data-grid-file';
@@ -85,6 +86,12 @@ export interface DataGridColumn<T> {
    * @defaultValue 'start'
    */
   align?: 'start' | 'center' | 'end';
+  /**
+   * 셀 내용을 한 줄로 표시하고 넘치는 부분을 말줄임합니다. 잘린 셀에 포인터를 올리거나 Tab으로
+   * 이동하면 전체 내용을 표시합니다. cell을 함께 쓰면 글자나 인라인 요소를 반환합니다.
+   * @defaultValue false
+   */
+  truncate?: boolean;
   /**
    * 열 너비입니다. 숫자와 px, 표 너비를 기준으로 하는 %를 지원하며 auto나 calc() 같은
    * 다른 값은 160px로 처리합니다. minWidth와 maxWidth 안에서 적용합니다.
@@ -1029,7 +1036,9 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
             {visibleColumns.map(column => {
               const editValue = editing?.rowId === rowId && editing.columnId === column.id;
               const editable = !!onCellEdit && (typeof column.editable === 'function' ? column.editable(row) : !!column.editable);
-              return <TableCell key={column.id} className={column.pinned === 'start' ? 'idsDataGrid-pinned' : undefined} style={cellStyle(column)}>{editValue ? <DataGridEditorNoticeContext.Provider value={refusal?.editing === editing ? text.unsavedEdit ?? '' : ''}><DataGridCellEditor ref={editorInput} value={String(column.accessor(row) ?? '')} label={column.header} type={column.editor} validate={column.validate ? value => column.validate!(value, row) : undefined} onCommit={value => finishEditing(row, column, value)} onCancel={() => finishEditing(row, column)} /></DataGridEditorNoticeContext.Provider> : <div className="idsDataGrid-cellContent"><span>{column.cell ? column.cell(row) : column.accessor(row) ?? <span className="idsDataGrid-emptyValue">—</span>}</span>{editable && <IconButton type="button" className="idsDataGrid-editButton" data-grid-edit={JSON.stringify([rowId,column.id])} label={text.editCell(String(getRowLabel ? getRowLabel(row) : rowId), column.header)} onClick={() => { if (!keepsDraft()) setEditing({rowId,columnId:column.id}); }}><Icon name="edit" /></IconButton>}</div>}</TableCell>;
+              const content = column.cell ? column.cell(row) : column.accessor(row) ?? <span className="idsDataGrid-emptyValue">—</span>;
+              const editButton = editable && <IconButton type="button" className="idsDataGrid-editButton" data-grid-edit={JSON.stringify([rowId,column.id])} label={text.editCell(String(getRowLabel ? getRowLabel(row) : rowId), column.header)} onClick={() => { if (!keepsDraft()) setEditing({rowId,columnId:column.id}); }}><Icon name="edit" /></IconButton>;
+              return <TableCell key={column.id} className={column.pinned === 'start' ? 'idsDataGrid-pinned' : undefined} style={cellStyle(column)}>{editValue ? <DataGridEditorNoticeContext.Provider value={refusal?.editing === editing ? text.unsavedEdit ?? '' : ''}><DataGridCellEditor ref={editorInput} value={String(column.accessor(row) ?? '')} label={column.header} type={column.editor} validate={column.validate ? value => column.validate!(value, row) : undefined} onCommit={value => finishEditing(row, column, value)} onCancel={() => finishEditing(row, column)} /></DataGridEditorNoticeContext.Provider> : column.truncate ? <DataGridTruncatedCell action={editButton}>{content}</DataGridTruncatedCell> : <div className="idsDataGrid-cellContent"><span>{content}</span>{editButton}</div>}</TableCell>;
             })}
           </TableRow>;
 

@@ -696,6 +696,36 @@
   }
 }
 
+/* One line of a column with truncate. The ring sits in the cell padding, outside the clipped box. */
+.idsDataGrid-truncated {
+  min-width: 0;
+}
+
+.idsDataGrid-truncatedValue {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* A ring outside a link would be clipped with the text. */
+  & :focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.idsDataGrid-fullValue {
+  max-width: min(400px, calc(100vw - 48px));
+  text-align: start;
+  /* Line breaks in the data are lost on one line and return here. */
+  white-space: pre-line;
+}
+
 .idsDataGrid-emptyValue {
   color: var(--text-secondary);
 }

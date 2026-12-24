@@ -2037,6 +2037,10 @@
         "type": "((row: T) => null | number | string | undefined) | undefined",
         "optional": true
       },
+      "truncate": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "validate": {
         "type": "((value: string, row: T) => string | undefined) | undefined",
         "optional": true
