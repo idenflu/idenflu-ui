@@ -50,7 +50,8 @@ function DialogWidthDemo() {
               {dialogWidths.map(({ value, label }) => (
                 <Button
                   key={label}
-                  variant={size === value ? "default" : "outline"}
+                  variant="outline"
+                  color="secondary"
                   aria-pressed={size === value}
                   onClick={() => setSize(value)}
                 >

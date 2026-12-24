@@ -52,13 +52,13 @@ export function IconExpansionDemos() {
         </section>)}
       </div>
     </Section>
-    <Section id="icon-workflow-examples" title="정렬과 고정" description="동작을 나타내는 아이콘을 버튼의 이름과 함께 사용합니다. 정렬 전에는 아이콘을 숨기고, 고정 버튼은 실행할 동작과 현재 상태를 함께 전달합니다.">
+    <Section id="icon-workflow-examples" title="정렬과 고정" description="동작을 나타내는 아이콘을 버튼의 이름과 함께 사용합니다. 정렬 전에는 아이콘을 숨기고, 고정 버튼은 이름과 아이콘으로 다음에 실행할 동작을 알립니다.">
       <div className="site-row">
         <Button variant="outline" onClick={()=>setSort(value=>value==='none'?'ascending':value==='ascending'?'descending':'none')}>
           {sort!=='none' && <Icon name={sort==='ascending'?'sort-ascending':'sort-descending'} />}
           {sort==='none'?'정렬 없음':sort==='ascending'?'오름차순':'내림차순'}
         </Button>
-        <IconButton variant="outline" label={pinned?'고정 해제':'상단에 고정'} aria-pressed={pinned} onClick={()=>setPinned(value=>!value)}><Icon name={pinned?'pin-off':'pin'} /></IconButton>
+        <IconButton variant="outline" label={pinned?'고정 해제':'상단에 고정'} onClick={()=>setPinned(value=>!value)}><Icon name={pinned?'pin-off':'pin'} /></IconButton>
         <IconButton variant="outline" label="정렬·고정 초기화" onClick={()=>{setSort('none');setPinned(false);setMessage('정렬과 고정을 초기화했습니다.');}}><Icon name="filter-clear" /></IconButton>
         <Button variant="outline" onClick={()=>setMessage('멤버 초대 동작을 연결하는 버튼 예시입니다.')}><Icon name="user-plus" />멤버 초대</Button>
       </div>

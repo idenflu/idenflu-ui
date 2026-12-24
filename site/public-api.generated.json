@@ -8,6 +8,11 @@
         "optional": true,
         "source": "inherited"
       },
+      "aria-pressed": {
+        "type": "\"false\" | \"mixed\" | \"true\" | boolean | undefined",
+        "optional": true,
+        "source": "inherited"
+      },
       "children": {
         "type": "React.ReactNode",
         "optional": true,

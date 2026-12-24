@@ -24,7 +24,7 @@ export function APIReference() {
         label="SelectableListItem 속성"
         contracts="SelectableListItem"
         rows={[
-          ["aria-pressed", "undefined", "토글 가능한 항목의 선택 상태를 전달합니다."],
+          ["aria-pressed", "undefined", "여러 항목을 켜고 끄는 목록에서 선택 상태를 전달합니다. 선택한 항목은 aria-current와 같은 배경과 왼쪽 선으로 표시합니다. 항목 하나만 고르는 목록에는 aria-current를 사용합니다."],
           ["onClick", "undefined", "항목을 누르면 호출합니다."],
           ["disabled", "false", "항목 버튼을 비활성화합니다."],
           ["type", "button", "폼 안에서도 기본 동작은 일반 버튼입니다."],

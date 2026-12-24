@@ -28,6 +28,11 @@ const buttonProps: readonly (APIPropertyRow | SourceDocumentedRow)[] = [
     "버튼을 비활성화해 클릭과 키보드 포커스를 막습니다. color와 관계없이 variant의 형태만 유지하며 전체 opacity를 낮추지 않고 크기와 호버·눌림 색도 바꾸지 않습니다. IconButton에도 같은 규칙을 적용합니다.",
   ],
   [
+    "aria-pressed",
+    "undefined",
+    "켜고 끄는 버튼의 상태입니다. true이면 variant와 color에 관계없이 선택 배경과 강조 테두리로 표시합니다. 일반 버튼에서는 생략합니다.",
+  ],
+  [
     "aria-label",
     "undefined",
     "화면에 보이는 텍스트 레이블이 없을 때 버튼의 접근 가능한 이름을 지정합니다.",
@@ -61,7 +66,7 @@ const buttonTokens: readonly Row[] = [
     "--button-bg / --button-bg-hover / --button-bg-pressed",
     "CSS 변수",
     "color별 채움색",
-    "default의 기본·호버·눌림 배경입니다. primary는 --primary·--primary-hover·--primary-pressed를 기본값으로 사용하며 다크 테마의 두 상태 토큰은 채움색을 밝게 섞은 값입니다. 세 상태를 함께 지정하세요. 비활성 default는 --surface-disabled 배경을, soft는 이보다 옅은 배경을, outline·ghost는 투명한 배경을 유지합니다.",
+    "default의 기본·호버·눌림 배경입니다. primary는 --primary·--primary-hover·--primary-pressed를 기본값으로 사용하며 다크 테마의 두 상태 토큰은 채움색을 밝게 섞은 값입니다. 세 상태를 함께 지정하세요. aria-pressed로 켠 default는 눌림 배경을, 없으면 기본 배경을 유지합니다. 비활성 default는 --surface-disabled 배경을, soft는 이보다 옅은 배경을, outline·ghost는 투명한 배경을 유지합니다.",
   ],
   [
     "--button-text",
@@ -73,19 +78,19 @@ const buttonTokens: readonly Row[] = [
     "--button-text-pressed",
     "CSS 변수",
     "--button-text",
-    "눌린 레이블 색입니다. 생략하면 --button-text를, 둘 다 없으면 color의 눌림 글자색을 사용합니다.",
+    "눌린 레이블 색입니다. 생략하면 --button-text를, 둘 다 없으면 color의 눌림 글자색을 사용합니다. aria-pressed로 켠 버튼도 이 색을 따르며 기본값은 --text-accent입니다.",
   ],
   [
     "--button-border",
     "CSS 변수",
     "--border-accent / 입력창 기본 테두리 색 / --border-danger",
-    "outline의 테두리입니다. secondary는 같은 배경에 놓인 입력창의 기본 테두리와 같은 색이며, 이전 색이 필요하면 var(--control-border)를 지정하세요. 비활성은 --border-disabled를 유지합니다.",
+    "outline과 aria-pressed로 켠 버튼의 테두리입니다. secondary는 같은 배경에 놓인 입력창의 기본 테두리와 같은 색이며, 이전 색이 필요하면 var(--control-border)를 지정하세요. 켠 버튼은 color와 관계없이 --border-accent가 기본값입니다. 비활성은 --border-disabled를 유지합니다.",
   ],
   [
     "--button-tint-hover / --button-tint-pressed",
     "CSS 변수",
     "color별 옅은 배경",
-    "outline과 soft의 호버·눌림 배경입니다. ghost는 같은 값을 72% 농도로 표시하고, soft는 호버 배경을 --surface-raised와 섞어 기본 배경으로 사용합니다. 생략하면 soft는 --primary·--danger에서 계산하고, secondary에는 default와 같은 --secondary·--secondary-hover·--secondary-pressed를 사용합니다.",
+    "outline과 soft의 호버·눌림 배경입니다. ghost는 같은 값을 72% 농도로 표시하고, soft는 호버 배경을 --surface-raised와 섞어 기본 배경으로 사용합니다. 생략하면 soft는 --primary·--danger에서 계산하고, secondary에는 default와 같은 --secondary·--secondary-hover·--secondary-pressed를 사용합니다. aria-pressed로 켠 버튼은 눌림 배경을 유지하며 기본값은 --surface-selected입니다.",
   ],
   [
     "--control-radius / --focus",

@@ -142,7 +142,7 @@ export function ListDemos() {
         description="List는 읽기 위주의 짧은 항목 목록, SelectableList는 항목 하나를 고르는 버튼 목록입니다."
       >
         <ul className="site-stack">
-          <li>항목을 눌러 현재 선택을 바꿀 때는 SelectableList를 사용하고, 현재 항목에 aria-current를 지정합니다. 선택 상태는 호출부에서 관리합니다.</li>
+          <li>항목을 눌러 현재 선택을 바꿀 때는 SelectableList를 사용하고, 현재 항목에 aria-current를 지정합니다. 여러 항목을 켜고 끌 때는 항목마다 aria-pressed를 지정합니다. 선택 상태는 호출부에서 관리합니다.</li>
           <li>여러 열의 값을 비교하거나 정렬해야 하면 Table이나 DataGrid를 사용합니다.</li>
           <li>항목에 하위 항목이 있는 계층 구조는 Tree를 사용합니다.</li>
           <li>항목 끝에 상태를 표시할 때는 Chip을 항목의 바로 아래에 둡니다. 짧은 문구는 좁은 폭에서도 한 줄을 유지하고, 긴 문구는 항목 너비의 절반까지 넓어진 뒤 줄을 바꿉니다.</li>

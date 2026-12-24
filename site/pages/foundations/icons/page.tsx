@@ -28,7 +28,7 @@ export function IconExample() {
     <Button variant="outline"><Icon name="excel" />Excel 내보내기</Button>
     <IconButton label="알림"><Icon name="bell" /></IconButton>
     <IconButton label={pinned ? '고정 해제' : '상단에 고정'}
-      aria-pressed={pinned} onClick={() => setPinned(value => !value)}>
+      onClick={() => setPinned(value => !value)}>
       <Icon name={pinned ? 'pin-off' : 'pin'} />
     </IconButton>
     <Button variant="outline"><Icon name="user-plus" />멤버 초대</Button>
@@ -41,7 +41,7 @@ export function IconExample() {
       <Icon name="columns" size={20} />
       <span>표시 열</span>
     </div>
-    <Button variant={bookmarked ? 'default' : 'outline'} aria-pressed={bookmarked}
+    <Button variant="outline" color="secondary" aria-pressed={bookmarked}
       onClick={() => setBookmarked(value => !value)}>
       <Icon name="bookmark" variant={bookmarked ? 'fill' : 'outline'} />북마크
     </Button>
@@ -120,13 +120,12 @@ function FoundationIcons() {
       >
         {[allIconsCategory, ...iconCategoryLabels].map((label) => {
           const current = category === label;
-          // Only the current category is filled, so it stays apart from hover and focus.
           return (
             <Button
               key={label}
               size="sm"
-              variant={current ? "default" : "outline"}
-              color={current ? "primary" : "secondary"}
+              variant="outline"
+              color="secondary"
               aria-pressed={current}
               onClick={() => setCategory(label)}
             >

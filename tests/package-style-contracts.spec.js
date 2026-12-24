@@ -2578,6 +2578,7 @@ test('current list items ignore pointer input while pressed items remain interac
   const markup = renderToStaticMarkup(h(C.SelectableList, {'aria-label':'프로젝트'},
     h(C.SelectableListItem, {'aria-current':true}, '현재 프로젝트'),
     h(C.SelectableListItem, {'aria-pressed':true}, '고정된 프로젝트'),
+    h(C.SelectableListItem, {'aria-pressed':false}, '다른 프로젝트'),
   ));
   await mount(page, testInfo, markup);
 
@@ -2585,7 +2586,9 @@ test('current list items ignore pointer input while pressed items remain interac
   const pressed = page.getByRole('button', {name:'고정된 프로젝트'});
   const currentColor = await current.evaluate(button => getComputedStyle(button).backgroundColor);
   expect(currentColor).not.toBe('rgba(0, 0, 0, 0)');
-  await expect(pressed).not.toHaveCSS('background-color', currentColor);
+  // Both are selected and look the same (#218). Only the pressed item can be released again.
+  await expect(pressed).toHaveCSS('background-color', currentColor);
+  await expect(page.getByRole('button', {name:'다른 프로젝트'})).not.toHaveCSS('background-color', currentColor);
   await expect(current).toHaveCSS('pointer-events', 'none');
   await expect(pressed).toHaveCSS('pointer-events', 'auto');
   await page.locator('.idsSelectableList-item').evaluateAll(buttons => {

@@ -148,10 +148,11 @@ test('props, section titles and example labels open the matching section from th
   // An example label reaches the bookmark examples, not icon lists.
   await openMenu();
   await search.fill('북마크');
-  await expect(sections).toHaveCount(3);
-  await expect(sections.nth(2)).toHaveAttribute('href', '#/components/icon-button?section=icon-button-bookmark-example');
-  await expect(sections.nth(1)).toHaveAccessibleName('IconButton · 툴팁과 선택 상태 · 북마크');
-  await sections.nth(1).click();
+  await expect(sections).toHaveCount(4);
+  await expect(sections.nth(1)).toHaveAttribute('href', '#/components/buttons?section=button-toggle');
+  await expect(sections.nth(3)).toHaveAttribute('href', '#/components/icon-button?section=icon-button-bookmark-example');
+  await expect(sections.nth(2)).toHaveAccessibleName('IconButton · 툴팁과 선택 상태 · 북마크');
+  await sections.nth(2).click();
   await expectOpened(/#\/components\/icon-button\?section=icon-button-states$/,'툴팁과 선택 상태');
 
   // Back returns to the previous section, and a shared address opens the same section again.

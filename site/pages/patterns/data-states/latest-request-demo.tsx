@@ -88,7 +88,7 @@ function MemberSearch({ fetchMembers }: { fetchMembers: FetchMembers }) {
     <div role="region" aria-label="팀원 조회 화면" aria-busy={view.status === "loading"} data-status={view.status} className="site-stack">
       <div ref={teamGroup} role="group" aria-label="조회할 팀" className="site-row">
         {teams.map((team) => (
-          <Button key={team} size="sm" variant={current === team ? "default" : "outline"} aria-pressed={current === team} onClick={() => void search(team)}>
+          <Button key={team} size="sm" variant="outline" color="secondary" aria-pressed={current === team} onClick={() => void search(team)}>
             {team}
           </Button>
         ))}
@@ -233,7 +233,7 @@ function MemberSearch({ fetchMembers }: { fetchMembers: FetchMembers }) {
   return <div role="region" aria-label="팀원 조회 화면" aria-busy={view.status === 'loading'} style={{ display: 'grid', gap: 12 }}>
     <div ref={teamGroup} role="group" aria-label="조회할 팀" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
       {teams.map(team => (
-        <Button key={team} size="sm" variant={current === team ? 'default' : 'outline'}
+        <Button key={team} size="sm" variant="outline" color="secondary"
           aria-pressed={current === team} onClick={() => void search(team)}>{team}</Button>
       ))}
     </div>

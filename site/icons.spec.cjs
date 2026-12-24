@@ -61,9 +61,9 @@ test('workflow examples cycle sort directions and let keyboard users pin and res
   const pin=example.getByRole('button',{name:'상단에 고정',exact:true});
   await pin.focus();await pin.press('Space');
   const unpin=example.getByRole('button',{name:'고정 해제',exact:true});
-  await expect(unpin).toHaveAttribute('aria-pressed','true');await expect(unpin.locator('.icon-pin-off')).toHaveCount(1);
+  await expect(unpin.locator('.icon-pin-off')).toHaveCount(1);
   await example.getByRole('button',{name:'정렬·고정 초기화',exact:true}).click();
-  await expect(sort).toBeVisible();await expect(pin).toHaveAttribute('aria-pressed','false');
+  await expect(sort).toBeVisible();await expect(pin).toBeVisible();
   await expect(example.getByRole('status')).toContainText('정렬과 고정을 초기화했습니다.');
 });
 
@@ -272,8 +272,6 @@ test('bookmark toggle keeps its visible label as its name and reports the state 
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   await expect(toggle).toHaveText('북마크');
-  await expect(toggle).toHaveClass(/idsButton-default/);
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-  await expect(toggle).toHaveClass(/idsButton-outline/);
 });

@@ -56,7 +56,7 @@ export const apiDocumentFiles = [
 // ComponentProps includes the public ref as well as the exported Props interface.
 // Generic aliases keep T visible in the grid reference instead of replacing it with unknown.
 const contracts = {
-  Button: "Pick<ComponentProps<typeof UI.Button>, 'variant' | 'color' | 'size' | 'fullWidth' | 'iconOnly' | 'loading' | 'children' | 'type' | 'disabled' | 'aria-label' | 'onClick' | 'ref'>",
+  Button: "Pick<ComponentProps<typeof UI.Button>, 'variant' | 'color' | 'size' | 'fullWidth' | 'iconOnly' | 'loading' | 'children' | 'type' | 'disabled' | 'aria-pressed' | 'aria-label' | 'onClick' | 'ref'>",
   Select: 'ComponentProps<typeof UI.Select>',
   SearchSelect: 'ComponentProps<typeof UI.SearchSelect>',
   MultiSelect: 'ComponentProps<typeof UI.MultiSelect>',

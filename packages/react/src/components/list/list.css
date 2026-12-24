@@ -53,16 +53,24 @@
     background: var(--surface-hover);
   }
 
-  &:active:not(:disabled),
-  &[aria-pressed="true"] {
+  &:active:not(:disabled) {
     background: var(--surface-pressed);
   }
 
-  /* The start line keeps the current row apart from a hovered neighbour, which is lighter in the dark theme. */
-  &[aria-current="true"] {
+  /* The start line keeps the selected row apart from a hovered neighbour, which is lighter in the dark theme. */
+  &[aria-current="true"],
+  &[aria-pressed="true"] {
     background: var(--surface-selected);
     box-shadow: inset 2px 0 var(--primary);
+  }
+
+  &[aria-current="true"] {
     pointer-events: none;
+  }
+
+  /* A toggle can be pressed again, so it still answers the pointer. */
+  &[aria-pressed="true"]:is(:hover, :active):not(:disabled) {
+    background: var(--surface-selected-hover);
   }
 
   &:disabled {

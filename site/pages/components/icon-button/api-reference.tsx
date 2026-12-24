@@ -15,7 +15,7 @@ const iconButtonProps: readonly PropertyRow[] = [
   ['loading', 'boolean', 'false', '아이콘 대신 스피너를 표시하고 동작을 비활성화합니다.'],
   ['size', "'sm' | 'md' | 'lg'", '기본 컨트롤 크기', 'Button과 같은 크기 체계를 따릅니다.'],
   ['disabled', 'boolean', 'false', '동작을 비활성화하고 키보드 탐색에서 제외합니다.'],
-  ['aria-pressed', 'boolean', 'undefined', '북마크처럼 두 상태를 전환할 때 현재 선택 상태를 전달합니다.'],
+  ['aria-pressed', 'boolean', 'undefined', '북마크처럼 두 상태를 전환할 때 현재 선택 상태를 전달합니다. true이면 선택 배경과 강조 테두리로 표시합니다.'],
   ['onClick / ref', 'MouseEventHandler / Ref<HTMLButtonElement>', 'undefined', 'Button의 네이티브 이벤트와 ref를 지원합니다. ref는 실제 button 요소를 가리킵니다.'],
 ];
 
