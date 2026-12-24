@@ -180,7 +180,7 @@ for (const [name, Component] of [['Checkbox', Checkbox], ['Radio', Radio], ['Swi
         classNames: { label: 'custom-label', input: 'custom-input', description: 'custom-description' },
       }));
       const root = f.node.firstElementChild;
-      assertClasses(root, ['idsSelection', `idsSelection-${name.toLowerCase()}`, 'app-choice'], 'root');
+      assertClasses(root, ['idsControl', 'idsSelection', `idsSelection-${name.toLowerCase()}`, 'app-choice'], 'root');
       assertClasses(root.querySelector('label'), ['idsSelection-label', 'custom-label'], 'label');
       assertClasses(ref.current, ['idsSelection-input', 'custom-input'], 'input');
       assertClasses(root.querySelector('.idsSelection-description'), ['idsSelection-description', 'custom-description'], 'description');

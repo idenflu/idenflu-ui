@@ -240,9 +240,9 @@ test('groups pass size, orientation, hideLabel and disabled to the fieldset and 
     assert.equal(group.disabled, true);
     assert.equal(group.querySelector('legend').textContent, '보기', 'the hidden legend still names the group');
     const items = group.querySelector('.idsSelectionGroup-items');
-    assert.ok(items.matches('.idsControl'));
     assert.equal(items.dataset.size, 'lg');
-    assert.deepEqual([...group.querySelectorAll('.idsSelection')].map(item => item.dataset.size), ['lg', 'sm']);
+    // idsControl gives each item the click height of its own size.
+    assert.deepEqual([...group.querySelectorAll('.idsControl.idsSelection')].map(item => item.dataset.size), ['lg', 'sm']);
 
     await f.render(h(RadioGroup, { label: '보기' }, h(Radio, { label: '목록', value: 'list' })));
     const plain = f.container.querySelector('fieldset');

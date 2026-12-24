@@ -23,6 +23,7 @@
   grid-template-columns: var(--selection-inline-size) minmax(0, 1fr);
   align-items: center;
   gap: var(--selection-gap);
+  /* As easy to press as a field or button of the same size. Tables and menus set their own. */
   min-block-size: var(--control-height);
   cursor: pointer;
 }

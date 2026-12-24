@@ -311,7 +311,7 @@ function SelectionGroupRoot({
               {text.required}
             </span>
           )}
-          <div className="idsControl idsSelectionGroup-items" data-size={size}>
+          <div className="idsSelectionGroup-items" data-size={size}>
             {children}
           </div>
           {helperText && (

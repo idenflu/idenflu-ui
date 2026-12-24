@@ -54,7 +54,7 @@ export interface SelectionFieldProps
   classNames?: SelectionClassNames;
 }
 
-const selectionFieldClasses = cva("idsSelection", {
+const selectionFieldClasses = cva("idsControl idsSelection", {
   variants: {
     kind: {
       checkbox: "idsSelection-checkbox",

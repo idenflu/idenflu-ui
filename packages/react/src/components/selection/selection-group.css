@@ -23,10 +23,7 @@
   overflow-wrap: anywhere;
 }
 
-/*
- * The items container is an idsControl, so each label keeps the click height of a field
- * of the same size and rows need no extra gap.
- */
+/* Each label already has the click height of a field, so rows need no extra gap. */
 .idsSelectionGroup-items {
   display: grid;
   justify-items: start;
