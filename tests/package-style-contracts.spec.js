@@ -210,15 +210,16 @@ test('Segmented uses shared control sizes and semantic states with the public st
     await expect(root).toHaveCSS('height',`${height}px`);
     await expect(root).toHaveCSS('background-color',tokens.surface);
     await expect(items).toHaveCount(3);
-    await expect(root).toHaveCSS('padding-top','2px');
-    await expect(root).toHaveCSS('column-gap','2px');
-    await expect(items.first()).toHaveCSS('height',`${height-6}px`);
+    // Options share 1px lines and fill the whole control height (#209).
+    await expect(root).toHaveCSS('padding-top','1px');
+    await expect(root).toHaveCSS('column-gap','1px');
+    await expect(items.first()).toHaveCSS('height',`${height}px`);
     await expect(items.first()).toHaveCSS('padding-inline-start',`${padding}px`);
     await expect(items.first().locator('.idsIcon-root')).toHaveCSS('width',`${icon}px`);
     await expect(items.first()).toHaveAttribute('aria-pressed','true');
     await expect(items.first()).toHaveCSS('background-color',tokens.selected);
     await expect(items.first()).toHaveCSS('color',tokens.accent);
-    await expect(items.nth(1)).toHaveCSS('border-inline-start-width','0px');
+    await expect(items.nth(1)).toHaveCSS('border-inline-start-width','1px');
     await expect(items.last()).toBeDisabled();
     await expect(items.last()).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
     await expect(items.last()).toHaveCSS('color',tokens.disabledText);
@@ -304,7 +305,7 @@ test('Segmented slides only the selection and honors motion settings', {tag:['@t
   expect(slide.nextDuration).toBe(240);
   await expect(indicator).toBeHidden();
   const calendar = group.getByRole('button', {name:'캘린더'});
-  await expect(calendar).not.toHaveCSS('box-shadow','none');
+  await expect(calendar).not.toHaveCSS('border-color','rgba(0, 0, 0, 0)');
   await expect(calendar).toHaveCSS('background-color',slide.movingFill);
 
   const change = (value, props) => group.evaluate((root, {value, props}) => {

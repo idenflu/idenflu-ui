@@ -86,11 +86,37 @@ const segmentedClasses = cva("idsControl idsSegmented-root", {
   },
 });
 
+/**
+ * Position of an option from the padding edge of its group. Rounded offsets would leave
+ * the indicator up to a pixel beside the shared lines, so they only serve a scaled group.
+ */
+function itemBox(item: HTMLElement) {
+  const group = item.parentElement!;
+  const outer = group.getBoundingClientRect();
+  if (Math.abs(outer.width - group.offsetWidth) >= 1)
+    return {
+      left: item.offsetLeft,
+      top: item.offsetTop,
+      width: item.offsetWidth,
+      height: item.offsetHeight,
+    };
+  const { left, top, width, height } = item.getBoundingClientRect();
+  return {
+    left: left - outer.left - group.clientLeft,
+    top: top - outer.top - group.clientTop,
+    width,
+    height,
+  };
+}
+
 function placeIndicator(indicator: HTMLSpanElement, item: HTMLButtonElement) {
-  const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = item;
-  indicator.style.transform = `translate(${offsetLeft}px, ${offsetTop}px)`;
-  indicator.style.width = `${offsetWidth}px`;
-  indicator.style.height = `${offsetHeight}px`;
+  const { left, top, width, height } = itemBox(item);
+  indicator.style.transform = `translate(${left}px, ${top}px)`;
+  indicator.style.width = `${width}px`;
+  indicator.style.height = `${height}px`;
+  // Only the options at the group corners are rounded.
+  const style = item.ownerDocument.defaultView?.getComputedStyle(item);
+  if (style) indicator.style.borderRadius = style.borderRadius;
 }
 
 function useSelectionMotion(current: string, enabled: boolean) {
@@ -145,6 +171,21 @@ const columnWidths = (widths: readonly number[], count: number) =>
 const total = (values: readonly number[]) =>
   values.reduce((sum, value) => sum + value, 0);
 
+/** Names the group corners each option fills when the options continue on new rows. */
+function markCorners(items: readonly HTMLElement[], count: number) {
+  const lastRow = Math.floor((items.length - 1) / count) * count;
+  for (const [index, item] of items.entries()) {
+    const corners = [
+      index === 0 && "start-start",
+      index === count - 1 && "start-end",
+      index === lastRow && "end-start",
+      index === items.length - 1 && items.length % count === 0 && "end-end",
+    ].filter(Boolean);
+    if (corners.length) item.dataset.corners = corners.join(" ");
+    else delete item.dataset.corners;
+  }
+}
+
 /**
  * Equal columns need the widest option times the number of options. With less room
  * the options keep their own widths and continue on new rows instead of overlapping.
@@ -153,8 +194,11 @@ function arrangeOptions(root: HTMLElement) {
   const view = root.ownerDocument.defaultView;
   const items = [...root.querySelectorAll<HTMLElement>(".idsSegmented-item")];
   if (!view || !items.length) return;
-  const widthOf = (element: Element) =>
-    parseFloat(view.getComputedStyle(element).width);
+  // The space an option takes in its column. It reaches past the column onto the shared lines.
+  const widthOf = (element: Element) => {
+    const { width, marginLeft, marginRight } = view.getComputedStyle(element);
+    return total([width, marginLeft, marginRight].map((value) => parseFloat(value) || 0));
+  };
   const style = view.getComputedStyle(root);
   // Leave a layout the app has replaced alone.
   if (!style.display.endsWith("grid")) return;
@@ -177,6 +221,7 @@ function arrangeOptions(root: HTMLElement) {
   const full = Math.max(...widths) * items.length + gap * (items.length - 1);
   if (full <= available + 0.5) {
     root.removeAttribute("data-wrap");
+    for (const item of items) delete item.dataset.corners;
     root.style.removeProperty("grid-template-columns");
     root.style.removeProperty("--_segmented-full");
     return;
@@ -192,6 +237,7 @@ function arrangeOptions(root: HTMLElement) {
     .join(" ");
   root.style.setProperty("--_segmented-full", `${full}px`);
   root.setAttribute("data-wrap", "");
+  markCorners(items, count);
 }
 
 export const Segmented = React.forwardRef<

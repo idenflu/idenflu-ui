@@ -524,24 +524,25 @@ test('Segmented and Pagination keep the current value apart from hover and focus
   const t = await tokens(page, ['surface-selected', 'control-bg-hover', 'text-accent', 'border-accent', 'text-disabled']);
   const ring = ' 0px 0px 0px 2px inset';
 
-  // Segmented: the selected chip keeps its fill and gains a 1px accent border; hover and focus look different.
+  // Segmented: the selected item keeps its fill and a 1px accent border; hover and focus look different.
   const period = page.getByRole('group', {name:'조회 기간'});
   const [day, week, month] = ['일간', '주간', '월간'].map(name => period.getByRole('button', {name}));
   await expect(week).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(() => surfaceOf(week)).toEqual(t['surface-selected']);
   await expect(week).toHaveCSS('color', rgb(t['text-accent']));
   await expectReadable(week, `${theme} selected segment`);
-  const line = await boxShadow(week);
-  expect(line).toContain(rgb(t['border-accent']));
-  expect(line).not.toContain(ring);
-  expect(await boxShadow(day)).toBe('none');
+  const accent = rgb(t['border-accent']);
+  const edge = locator => locator.evaluate(element => getComputedStyle(element).borderColor);
+  expect(await edge(week)).toBe(accent);
+  expect(await boxShadow(week)).toBe('none');
+  expect(await edge(day)).toBe('rgba(0, 0, 0, 0)');
   if (hover) {
     await day.hover();
     await expect.poll(() => surfaceOf(day)).toEqual(t['control-bg-hover']);
     await expectReadable(day, `${theme} hovered segment`);
-    expect(await boxShadow(day)).toBe('none');
+    expect(await edge(day)).toBe('rgba(0, 0, 0, 0)');
     expect(await surfaceOf(week)).toEqual(t['surface-selected']);
-    expect(await boxShadow(week)).toBe(line);
+    expect(await edge(week)).toBe(accent);
     await week.hover();
     await expect.poll(() => surfaceOf(week)).toEqual(t['surface-selected']);
     await page.mouse.move(0, 0);
@@ -552,15 +553,15 @@ test('Segmented and Pagination keep the current value apart from hover and focus
   expect(await boxShadow(day)).toContain(ring);
   await page.keyboard.press('Tab');
   await expect(week).toBeFocused();
+  // The ring is 2px of focus color, 1px on the border and 1px inside it, then a canvas line.
   expect(await boxShadow(week)).toContain(ring);
-  expect(await boxShadow(week)).not.toBe(line);
 
   const icons = page.getByRole('group', {name:'보기 방식'});
-  expect(await boxShadow(icons.getByRole('button', {name:'목록'}))).toContain(rgb(t['border-accent']));
+  expect(await edge(icons.getByRole('button', {name:'목록'}))).toBe(accent);
   const disabledWeek = page.getByRole('group', {name:'비활성 기간'}).getByRole('button', {name:'주간'});
   await expect(disabledWeek).toBeDisabled();
   await expect.poll(() => surfaceOf(disabledWeek)).toEqual(t['surface-selected']);
-  expect(await boxShadow(disabledWeek)).toContain(rgb(t['text-disabled']));
+  expect(await edge(disabledWeek)).toBe(rgb(t['text-disabled']));
   const disabledGroup = page.getByRole('group', {name:'비활성 기간'});
   await expect(disabledGroup).toHaveAttribute('aria-disabled', 'true');
   await expect.poll(() => disabledGroup.evaluate(element => getComputedStyle(element).backgroundColor))
@@ -578,7 +579,7 @@ test('Segmented and Pagination keep the current value apart from hover and focus
   // Selecting another value moves the accent border and the submitted value.
   await month.click();
   await expect(month).toHaveAttribute('aria-pressed', 'true');
-  expect(await boxShadow(month)).toContain(rgb(t['border-accent']));
+  expect(await edge(month)).toBe(accent);
   await expect(week).toHaveAttribute('aria-pressed', 'false');
   expect(await page.evaluate(() => new FormData(document.getElementById('period-form')).get('period'))).toBe('month');
 

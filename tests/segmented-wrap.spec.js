@@ -47,8 +47,9 @@ function expectReadable({ items, ...box }, message) {
     expect(item.left, `${message} ${index} 왼쪽`).toBeGreaterThanOrEqual(box.left);
     expect(item.right, `${message} ${index} 오른쪽`).toBeLessThanOrEqual(box.right);
     expect(item.bottom, `${message} ${index} 아래`).toBeLessThanOrEqual(box.bottom);
+    // Neighbours share one 1px line, so their boxes meet on that line and no further (#209).
     for (const other of items.slice(index + 1))
-      expect(item.right <= other.left || other.right <= item.left || item.bottom <= other.top || other.bottom <= item.top, `${message} ${index} 겹침`).toBe(true);
+      expect(item.right <= other.left + 1.01 || other.right <= item.left + 1.01 || item.bottom <= other.top + 1.01 || other.bottom <= item.top + 1.01, `${message} ${index} 겹침`).toBe(true);
   }
   expect(box.width, `${message} 너비`).toBeLessThanOrEqual(box.area + 0.5);
 }
@@ -75,7 +76,7 @@ test('five and six options stay readable at 240px and 288px and return to one eq
   const errors = await mountPackage(page, source, { css, width: '288px', strict: true });
   for (const name of names) expectReadable(await layout(page, name), `288 ${name}`);
   expect((await layout(page, '여섯')).rows).toBe(2);
-  expect((await layout(page, '여섯')).height).toBe(68);
+  expect((await layout(page, '여섯')).height).toBe(71);
   for (const width of ['240px', '120px', '288px']) {
     await resize(page, width);
     for (const name of names) {
@@ -105,7 +106,7 @@ test('a label wider than the whole area wraps inside its option', async ({ page 
     expect(item.right).toBeLessThanOrEqual(box.right);
     expect(item.bottom).toBeLessThanOrEqual(box.bottom);
   }
-  expect(items[1].bottom).toBeLessThanOrEqual(items[2].top);
+  expect(items[1].bottom).toBeLessThanOrEqual(items[2].top + 1.01);
 });
 
 for (const dir of ['ltr', 'rtl']) {
@@ -117,7 +118,7 @@ for (const dir of ['ltr', 'rtl']) {
     for (const option of ['승인 완료', '만료됨', '보류 처리', '전체']) {
       const result = await slide(page, '여섯', option);
       expect(result.animated, option).toBe(true);
-      expect(result.offset, option).toBeLessThan(1);
+      expect(result.offset, option).toBeLessThan(0.1);
       expect(result.hidden, option).toBe(true);
       expect(result.pressed).toBe(option);
     }

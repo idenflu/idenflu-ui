@@ -30,7 +30,7 @@ test('icons follow the parent forced text color and keep none as the fallback', 
 test('the selected Segmented item keeps system selection colors in forced colors mode', async () => {
   const css = (await read('../src/components/segmented/segmented.css')).replace(/\/\*[\s\S]*?\*\//g, '');
   const block = forcedBlock(css, '&:disabled {\n');
-  assert.match(block, /&\[aria-pressed="true"\]:not\(:disabled\),\s*&\[aria-pressed="true"\]:not\(:disabled\):is\(:hover, :active\) \{\s*forced-color-adjust: none;\s*background: Highlight;\s*color: HighlightText;\s*box-shadow: none;\s*\}/);
-  assert.match(block, /&\[aria-pressed="true"\]:focus-visible \{\s*outline-offset: 1px;\s*\}/);
-  assert.match(block, /&\[aria-pressed="true"\]:disabled \{\s*outline: 1px solid GrayText;\s*outline-offset: -1px;\s*\}/);
+  assert.match(block, /&\[aria-pressed="true"\]:not\(:disabled\),\s*&\[aria-pressed="true"\]:not\(:disabled\):is\(:hover, :active\) \{\s*forced-color-adjust: none;\s*background-color: Highlight;\s*border-color: Highlight;\s*color: HighlightText;\s*box-shadow: none;\s*\}/);
+  assert.match(block, /&\[aria-pressed="true"\]:focus-visible \{\s*outline-color: HighlightText;\s*outline-offset: -4px;\s*\}/);
+  assert.match(block, /&\[aria-pressed="true"\]:disabled \{\s*outline: 2px solid GrayText;\s*outline-offset: -2px;\s*\}/);
 });

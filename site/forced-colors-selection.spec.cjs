@@ -155,12 +155,12 @@ for (const scheme of schemes) {
     const system = await systemColors(page);
     const group = page.getByRole('group', { name: '보기 방식', exact: true });
     const item = name => group.getByRole('button', { name, exact: true });
-    // Samples inside the inset focus ring, the item edge, and 2px outside where the outer ring of a selected item is drawn after a 1px gap.
+    // Samples the item edge, the inset ring of a selected item 2px to 4px inside it, and the fill past that ring.
     const paint = async name => {
       const shot = await capture(group);
       const box = await item(name).boundingBox();
       const x = box.x - shot.box.x, y = box.y - shot.box.y;
-      return { inside: shot.at(x + 4, y + box.height / 2), edge: shot.at(x + 1, y + box.height / 2), around: shot.at(x - 2, y + box.height / 2) };
+      return { inside: shot.at(x + 5, y + box.height / 2), edge: shot.at(x + 1, y + box.height / 2), ring: shot.at(x + 3, y + box.height / 2) };
     };
     const highlight = over(system.Highlight, system.Canvas), canvas = rgb(system.Canvas);
 
@@ -182,15 +182,16 @@ for (const scheme of schemes) {
     expect(near(plain.edge, canvas)).toBe(true);
     expect(near(plain.inside, canvas)).toBe(true);
 
-    // Selecting the focused item fills it and moves its ring outside the fill.
+    // Selecting the focused item fills it and draws its ring inside the fill, where a scrolling parent cannot cut it.
     await page.keyboard.press('Space');
     await expect(item('목록')).toHaveAttribute('aria-pressed', 'true');
     await expect(item('격자')).toHaveAttribute('aria-pressed', 'false');
-    await expect(item('목록')).toHaveCSS('outline-color', system.Highlight);
-    await expect(item('목록')).toHaveCSS('outline-offset', '1px');
+    await expect(item('목록')).toHaveCSS('outline-color', system.HighlightText);
+    await expect(item('목록')).toHaveCSS('outline-offset', '-4px');
     const both = await paint('목록');
     expect(near(both.inside, highlight)).toBe(true);
-    expect(near(both.around, highlight)).toBe(true);
+    expect(near(both.edge, highlight)).toBe(true);
+    expect(near(both.ring, over(system.HighlightText, system.Canvas))).toBe(true);
     expect(near((await paint('격자')).inside, canvas)).toBe(true);
 
     // Once focus leaves the group, only the selection remains and it is still filled.
@@ -199,17 +200,17 @@ for (const scheme of schemes) {
     await expect(item('목록')).toHaveCSS('outline-style', 'none');
     const left = await paint('목록');
     expect(near(left.inside, highlight)).toBe(true);
-    expect(near(left.around, highlight)).toBe(false);
+    expect(near(left.ring, highlight)).toBe(true);
     expect(near((await paint('격자')).inside, canvas)).toBe(true);
     expect(Buffer.compare(withFocus.png, (await capture(group)).png)).not.toBe(0);
 
-    // A disabled group keeps its selected item with a GrayText edge.
+    // A disabled group keeps its selected item with a wider GrayText edge.
     const disabled = page.getByRole('group', { name: '비활성 보기', exact: true });
-    await expect(disabled.getByRole('button', { name: '격자', exact: true })).toHaveCSS('outline-color', system.GrayText);
+    await expect(disabled.getByRole('button', { name: '격자', exact: true })).toHaveCSS('outline', `${system.GrayText} solid 2px`);
     await expect(disabled.getByRole('button', { name: '목록', exact: true })).toHaveCSS('outline-style', 'none');
   });
 
-  test(`regular ${scheme} theme keeps the IconButton ink and the Segmented selected chip`, async ({ page }) => {
+  test(`regular ${scheme} theme keeps the IconButton ink and the selected Segmented item`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
     await mountFixture(page);
     await setTheme(page, scheme);
@@ -231,7 +232,8 @@ for (const scheme of schemes) {
     await expect(selected).toHaveAttribute('aria-pressed', 'true');
     await expect(selected).toHaveCSS('background-color', tokens.selected);
     await expect(selected).toHaveCSS('color', tokens.accent);
-    await expect(selected).toHaveCSS('box-shadow', `${tokens.border} 0px 0px 0px 1px inset`);
+    await expect(selected).toHaveCSS('border-color', tokens.border);
+    await expect(selected).toHaveCSS('border-width', '1px');
     await expect(selected).toHaveCSS('forced-color-adjust', 'auto');
     await expect(group.getByRole('button', { name: '목록', exact: true })).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   });

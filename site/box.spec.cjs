@@ -33,9 +33,10 @@ test('bordered examples and frames of every document follow --control-radius', a
   for (const { route: path } of routes) {
     await page.evaluate(route => { location.hash = `#/${route}`; }, path);
     await expect(page.locator(`.route-view[data-route="${path}"] :is(p, h2, button)`).first()).toBeVisible();
-    // Drawings of a screen (aria-hidden), cells inside a table outline and the radius samples keep their own corners.
+    // Drawings of a screen (aria-hidden), cells inside a table outline, options that share the lines of a Segmented
+    // and the radius samples keep their own corners.
     square.push(...await page.locator('.route-view').evaluate((view, route) => [...view.querySelectorAll('*')].filter(element => {
-      if (element.closest('svg, table, [aria-hidden="true"], [data-radius]')) return false;
+      if (element.closest('svg, table, .idsSegmented-item, [aria-hidden="true"], [data-radius]')) return false;
       const style = getComputedStyle(element), { width, height } = element.getBoundingClientRect();
       const outlined = ['Top', 'Right', 'Bottom', 'Left'].every(side => parseFloat(style[`border${side}Width`]) > 0);
       const corners = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(corner => parseFloat(style[`border${corner}Radius`]));
