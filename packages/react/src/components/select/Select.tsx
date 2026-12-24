@@ -198,6 +198,14 @@ interface SelectShared<Option extends SelectOption = SelectOption>
    */
   popupStrategy?: "absolute" | "fixed";
   /**
+   * 목록 아래에 고정해 표시하는 짧은 안내입니다. "앞쪽 20건만 표시합니다"처럼 목록을
+   * 보면서 알아야 할 내용을 적습니다. 목록이 열려 있으면 조작 중인 입력의 설명으로
+   * 연결하고, 서버 검색의 대기와 실패 중에는 숨깁니다. 누를 수 있는 요소는 넣지
+   * 않습니다.
+   * @defaultValue undefined
+   */
+  listNote?: React.ReactNode;
+  /**
    * 입력 영역의 스타일입니다. fill은 채운 배경을 사용하고 테두리는 호버와 포커스에서만
    * 표시합니다. 목록과 팝업 검색창의 스타일은 바꾸지 않습니다.
    * @defaultValue 'default'
@@ -387,6 +395,7 @@ const SelectCore = ({
   error,
   prefixIcon,
   popupStrategy,
+  listNote,
   selected,
   onSelect,
   onReset,
@@ -610,11 +619,22 @@ const SelectCore = ({
     message != null ||
     rest["aria-invalid"] === true ||
     rest["aria-invalid"] === "true";
+  // A note about results, such as how many are shown, does not apply until they arrive.
+  const noteId =
+    open &&
+    !resultsPending &&
+    listNote != null &&
+    typeof listNote !== "boolean" &&
+    listNote !== ""
+      ? `${id}-note`
+      : undefined;
+  const popupSearch = Boolean(multiple && searchable);
   const describedBy =
     [
       rest["aria-describedby"],
       helperText != null && `${id}-help`,
       message != null && `${id}-error`,
+      !popupSearch && noteId,
     ]
       .filter(Boolean)
       .join(" ") || undefined;
@@ -1012,7 +1032,7 @@ const SelectCore = ({
         if (!(event.target as Element).closest("input")) event.preventDefault();
       }}
     >
-      {multiple && searchable && (
+      {popupSearch && (
         <div className="idsField-group idsSelect-popupSearch">
           <input
             ref={search}
@@ -1028,6 +1048,7 @@ const SelectCore = ({
                 ? `${id}-option-${activeIndex}`
                 : undefined
             }
+            aria-describedby={noteId}
             value={query}
             onChange={typeQuery}
             onCompositionEnd={endComposition}
@@ -1104,6 +1125,11 @@ const SelectCore = ({
           data-status={status === "success" ? undefined : status}
         >
           {listStatus}
+        </p>
+      )}
+      {noteId && (
+        <p id={noteId} className="idsSelect-note" role="status">
+          {listNote}
         </p>
       )}
       {retryAvailable && (

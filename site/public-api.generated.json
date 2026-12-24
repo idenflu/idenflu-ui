@@ -147,6 +147,10 @@
         "type": "\"left\" | \"top\" | undefined",
         "optional": true
       },
+      "listNote": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
       "name": {
         "type": "string | undefined",
         "optional": true
@@ -275,6 +279,10 @@
       },
       "labelPosition": {
         "type": "\"left\" | \"top\" | undefined",
+        "optional": true
+      },
+      "listNote": {
+        "type": "React.ReactNode",
         "optional": true
       },
       "name": {
@@ -421,6 +429,10 @@
       },
       "labelPosition": {
         "type": "\"left\" | \"top\" | undefined",
+        "optional": true
+      },
+      "listNote": {
+        "type": "React.ReactNode",
         "optional": true
       },
       "maxVisibleLabels": {

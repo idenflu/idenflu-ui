@@ -4,6 +4,7 @@ import { SelectBindingExample } from "./binding-example";
 import { CustomOptionsExample } from "./custom-options.example";
 import { CustomValuesExample } from "./custom-values.example";
 import { EmptyOptionExample } from "./empty-option.example";
+import { ListNoteExample } from "./list-note.example";
 import { SelectFieldDemo } from "./field-demo";
 import { SelectServerSearchDemo } from "./server-search-demo";
 import { SelectVariantDemo } from "./variant-demo";
@@ -403,6 +404,19 @@ const [reviewer, setReviewer] = useState("design");
           <li>이 항목을 고르면 <code>onValueChange("")</code>를 호출하고 폼에는 빈 문자열을 제출합니다. 값이 비어 있으면 필드에 placeholder 대신 이 문구를 표시하고 목록에도 선택한 항목으로 표시합니다.</li>
           <li>SearchSelect의 placeholder는 목록을 연 빈 검색창에 표시합니다. 검색어를 입력하면 문구가 일치할 때만 이 항목이 남고, 서버 검색에서는 검색어가 없을 때만 표시합니다.</li>
           <li>아직 고르지 않은 값과 ‘지정 안 함’을 구분해 저장해야 하면 비어 있지 않은 value를 가진 일반 옵션을 추가하세요. required 필드에서는 이 항목도 선택이 없는 것으로 보아 제출을 막습니다.</li>
+        </ul>
+      </Section>
+      <Section
+        id="select-list-note"
+        numbered={false}
+        title="목록 아래 안내"
+        description="결과를 일부만 보여 주거나 항목을 추가하는 방법처럼 목록을 보면서 알아야 할 내용은 listNote로 적습니다. 거래처에서 ‘한빛’을 검색하면 결과가 12건으로 줄어 안내가 사라집니다."
+      >
+        <ListNoteExample />
+        <CodeBlock code={sources["select/list-note"]} language="tsx" copy maxHeight={480} aria-label="목록 아래 안내 코드" />
+        <ul className="site-stack">
+          <li>목록을 스크롤해도 안내는 아래에 남습니다. 목록을 열지 않아도 알아야 하는 형식이나 조건은 helperText에 적으세요.</li>
+          <li>서버 검색의 대기와 실패 중에는 안내를 숨기고 상태 문구만 표시합니다. 결과에 따라 안내가 필요 없으면 앱에서 false나 undefined를 전달합니다.</li>
         </ul>
       </Section>
       <Section

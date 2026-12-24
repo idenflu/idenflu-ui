@@ -34,6 +34,7 @@ export function SelectAPIReference() {return <>
       ['prefixIcon','undefined','값 앞의 장식 아이콘입니다. 입력값이나 제출값에 포함하지 않습니다.'],
       ['checkbox','Select·SearchSelect는 false, MultiSelect는 true','true이면 모든 옵션 앞에 체크박스를 표시합니다. false이면 선택한 옵션 앞에만 체크 아이콘을 표시합니다.'],
       ['popupStrategy','최상위 레이어','기본 및 fixed는 화면 경계를 기준으로 팝업을 배치합니다. absolute를 지정하면 필드 기준으로 배치합니다. Popover API를 사용할 수 없으면 화면 기준 고정 배치를 사용합니다. 옵션 목록은 트리거보다 좁아지지 않고 최대 320px까지 넓어집니다. 화면 가로 경계를 넘으면 popupStrategy와 관계없이 화면 안으로 보정하고, 폭이 부족하면 어절 단위로 줄바꿈합니다.'],
+      ['listNote','undefined','목록 아래에 고정해 표시하는 짧은 안내입니다. 목록과 함께 스크롤하지 않고, 긴 문구는 목록 폭 안에서 줄바꿈합니다. 목록이 열려 있는 동안 트리거나 검색창의 설명으로 연결하고, 안내가 바뀌면 스크린 리더에 알립니다. 결과가 없을 때도 표시하며 searchStatus가 loading·error이면 숨깁니다. null·false·빈 문자열이면 표시하지 않습니다. 키보드로 들어갈 수 없으므로 버튼이나 링크를 넣지 마세요.'],
       ['variant',"'default'",'입력 영역의 스타일입니다. default는 기존 테두리, fill은 채운 배경과 투명한 테두리입니다. Select·MultiSelect는 트리거, SearchSelect는 아이콘과 펼침 화살표를 포함한 검색 입력, 태그형 MultiSelect는 태그와 지우기·열기 버튼을 감싼 영역에 적용합니다. 옵션 목록·팝업 검색창 스타일과 포커스 이동·키보드 조작은 같습니다.'],
       ['className','undefined','라벨·선택 영역·문구를 감싼 바깥 요소(.idsSelect-field)에 추가합니다. 다른 필드와 같은 위치입니다.'],
       ['classNames','undefined','label은 라벨, trigger는 보이는 입력 상자(트리거 버튼, SearchSelect 검색 그룹, 태그형 입력 상자), popup은 옵션 목록 팝업(읽기 전용 태그의 전체 값 팝업 포함), option은 각 옵션, helperText·error는 아래 문구에 클래스를 추가합니다. 기본 클래스는 유지합니다.'],
