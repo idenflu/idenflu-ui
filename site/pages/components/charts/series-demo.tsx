@@ -20,7 +20,7 @@ export function ChannelBars() {
       formatCategory={(row) => row.name}
       formatValue={(value) => \`\${value}건\`}
       height={220}
-      stacked // 빼면 채널을 나란히 비교합니다.
+      stacked // 막대 끝에 합계를 적습니다. 빼면 채널을 나란히 비교합니다.
       series={[
         // tone과 color가 없으면 파랑, 초록, 주황, 보라 순서로 표시합니다.
         { key: "web", label: "홈페이지" },

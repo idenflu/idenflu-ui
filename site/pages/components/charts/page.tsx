@@ -99,7 +99,7 @@ export function ChartsPage() {
         id="charts-limits"
         numbered={false}
         title="라벨 배치와 누적 막대"
-        description="최신값이 모두 같거나 채널명이 길 때 이름과 값을 어디에 놓는지 확인합니다. 누적 막대에서는 11월 3주의 처리 완료 46건과 미처리 1건을 비교합니다."
+        description="최신값이 모두 같거나 채널명이 길 때 이름과 값을 어디에 놓는지 확인합니다. 누적 막대의 끝에는 합계인 접수 건수를 적습니다. 11월 3주의 미처리 1건처럼 막대 안에 들어가지 않는 값은 툴팁이나 표에서 읽습니다."
       >
         <ChartLimitsDemo />
       </Section>

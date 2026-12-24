@@ -12,6 +12,21 @@ export interface ChartScale {
 /** Removes floating point noise such as 0.30000000000000004, and turns -0 into 0. */
 const clean = (value: number) => Number(value.toPrecision(12)) + 0;
 
+/** Digits after the decimal point, also of a value written like 1e-7. */
+function decimals(value: number) {
+  const [, digits = "", power = "0"] = /(?:\.(\d+))?(?:e([+-]\d+))?$/.exec(String(value))!;
+  return Math.max(0, digits.length - Number(power));
+}
+
+/** The sum of the values there are, as precise as they are: 0.1 and 0.2 make 0.3. null when there are none. */
+export function sumOf(values: readonly ChartValue[]): ChartValue {
+  const known = values.filter((value) => value !== null);
+  if (!known.length) return null;
+  const sum = known.reduce((total, value) => total + value, 0), places = Math.max(...known.map(decimals));
+  // Parts such as 100 / 3 have more digits than a sum can keep.
+  return places ? Number(Number(sum.toFixed(Math.min(100, places))).toPrecision(15)) + 0 : sum;
+}
+
 /** The smallest step of 1, 2 or 5 × 10ⁿ that needs at most four intervals. Counts never use a step below 1. */
 function tickStep(low: number, high: number, integer: boolean) {
   const power = 10 ** Math.floor(Math.log10((high - low) / 4));
@@ -263,6 +278,10 @@ export interface Rect {
   width: number;
   height: number;
 }
+
+/** Whether two boxes overlap, or lie side by side with less than `gap` between them. */
+export const near = (a: Rect, b: Rect, gap: number) =>
+  a.x - gap < b.x + b.width && b.x - gap < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
 /** The first place that touches nothing already drawn, or null when every place is taken. */
 export function freePlace(places: readonly Rect[], taken: readonly Rect[]): Rect | null {

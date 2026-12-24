@@ -1,7 +1,7 @@
 import * as React from 'react';
 import {
-  BarChart, LineChart, PieChart, ProportionBar, Sparkline, ChartMarker,
-  type BarChartProps, type BarChartSeries, type ChartColors, type ChartCurve, type ChartMarkerShape, type LineChartSeries, type PieChartItem, type ProportionBarItem,
+  BarChart, LineChart, LocaleProvider, PieChart, ProportionBar, Sparkline, ChartMarker,
+  type BarChartProps, type BarChartSeries, type ChartMessages, type ChartColors, type ChartCurve, type ChartMarkerShape, type LineChartSeries, type PieChartItem, type ProportionBarItem,
 } from '../dist/index.js';
 
 interface Week { id: string; from: string; received: number; done: number | null }
@@ -51,6 +51,12 @@ const curve: ChartCurve = 'step';
 <LineChart label="주별 접수" data={weeks} categoryKey="id" series={[{ key: 'received', label: '접수', curve: 'step' }]} />;
 // @ts-expect-error Bars have no line.
 <BarChart {...props} curve="step" />;
+// A dictionary written before `total` was added still has every required text.
+const messages: ChartMessages = {
+  plot: label => label, firstItem: item => item, lastItem: item => item, noValue: '없음', noData: '', noTrend: '', incomplete: '', incompleteHint: '',
+  reference: (label, value) => label + value, zeroTotal: '', invalidShare: '',
+};
+<LocaleProvider messages={{ chart: messages }}><BarChart {...props} stacked /></LocaleProvider>;
 const marker: ChartMarkerShape = 'diamond';
 <ChartMarker ref={React.createRef<SVGSVGElement>()} marker={marker} />;
 

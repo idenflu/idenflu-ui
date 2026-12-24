@@ -489,10 +489,10 @@ test('playground options change the chart and the copied code together', async (
   await expect(section.locator('pre')).toContainText('bordered');
   await section.getByRole('checkbox', {name:'stacked', exact:true}).or(section.getByRole('switch', {name:'stacked', exact:true})).check();
   await expect(section.locator('pre')).toContainText('key: "open"');
-  await expect(section.getByRole('slider', {name:/확인할 항목/})).toHaveAttribute('aria-valuetext', /처리 완료 52건, 미처리 6건$/);
+  await expect(section.getByRole('slider', {name:/확인할 항목/})).toHaveAttribute('aria-valuetext', /처리 완료 52건, 미처리 6건, 합계 58건$/);
   const slider = section.getByRole('slider', {name:/확인할 항목/});
   await slider.press('Home');
-  await expect(tooltip(section)).toHaveText(/11월 1주처리 완료38건미처리4건$/);
+  await expect(tooltip(section)).toHaveText(/11월 1주처리 완료38건미처리4건합계42건$/);
   await section.getByRole('group', {name:'tooltip', exact:true}).getByText('none', {exact:true}).click();
   await expect(section.locator('pre')).toContainText('tooltip="none"');
   await slider.press('ArrowRight');
@@ -579,7 +579,7 @@ test('equal latest values, long names and an open count of one stay readable', {
   await page.keyboard.press('Home');
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
-  await expect(stacked).toHaveAttribute('aria-valuetext', '11월 3주, 처리 완료 46건, 미처리 1건');
+  await expect(stacked).toHaveAttribute('aria-valuetext', '11월 3주, 처리 완료 46건, 미처리 1건, 합계 47건');
   // One open request keeps its real height beside 46 completed ones.
   const [done, open] = (await barHeights(stacked)).slice(4, 6);
   expect(open).toBeLessThan(done / 20);

@@ -169,7 +169,7 @@ test('emphasized bars take the slots of a LineChart in order and keep them, mute
   assert.deepEqual(view.all('.idsChart-key .idsBarChart-bar').map(node => node.dataset.slot), ['1', '2', '3', '4']);
   await view.render(chart(BarChart, [series[3], series[1]], { stacked: true }));
   assert.deepEqual(slots(view), { visit: '4', phone: '2' }, 'hidden and moved series change no color');
-  assert.deepEqual(view.all('.idsBarChart-inside').map(node => node.dataset.slot), ['4', '4', '4', '4'], 'a number knows the bar under it');
+  assert.deepEqual(view.all('.idsBarChart-inside').map(node => node.dataset.slot), ['4', '2', '4', '2', '4', '2', '4', '2'], 'a number knows the bar under it');
   await view.dispose();
 
   const compared = await fixture(chart(BarChart, [{ key: 'received', label: '접수', tone: 'muted' }, series[0], series[1]]));
@@ -236,6 +236,157 @@ test('zero, a missing value, an unusable value and no data are told apart', asyn
   assert.equal(view.container.textContent, '표시할 데이터가 없습니다.');
   await view.render(h(LineChart, { ...props, data: [{ id: 'a', n: null }] }));
   assert.match(view.plot().getAttribute('aria-valuetext'), /접수 없음/);
+  await view.dispose();
+});
+
+/** Texts beside the bars in the order of the categories, without the axis. A number inside a bar is listed on its own. */
+const numbersOf = view => {
+  const along = view.plot().getAttribute('aria-orientation') === 'vertical' ? 'y' : 'x';
+  const texts = view.all('.idsChart-plot text').filter(node => !node.classList.contains('idsChart-referenceLabel')
+    && (!node.classList.contains('idsChart-axis') || node.textContent === '없음')).sort((a, b) => a.getAttribute(along) - b.getAttribute(along));
+  const inside = node => node.classList.contains('idsBarChart-inside');
+  return { ends: texts.filter(node => !inside(node)).map(node => node.textContent), inside: texts.filter(inside).map(node => node.textContent), nodes: texts };
+};
+const bare = { label: '처리', categoryKey: 'id', formatValue: value => `${value}건` };
+const months = (count, read) => Array.from({ length: count }, (_, index) => ({ id: `m${index}`, ...read(index) }));
+async function atWidth(width, run) {
+  plotWidth = width;
+  try { await run(); } finally { plotWidth = 640; }
+}
+
+test('a stack writes its total at the end and every part inside', async () => {
+  const series = [{ key: 'done', label: '처리 완료' }, { key: 'open', label: '미처리', tone: 'muted' }];
+  const chart = (rows, props) => h(BarChart, { ...bare, data: rows.map((row, index) => ({ id: `m${index}`, ...row })), series, stacked: true, ...props });
+  const rows = [{ done: 46, open: 1 }, { done: 40, open: 0 }, { done: 30, open: null }, { done: 12, open: 30 }, { done: 0, open: 0 }, { done: null, open: 0 }, { done: null, open: null }];
+  const view = await fixture(chart(rows));
+  for (const orientation of ['vertical', 'horizontal']) {
+    await view.render(chart(rows, { orientation }));
+    assert.deepEqual(numbersOf(view).ends, ['47', '40', '30', '42', '0', '0', '없음'], orientation);
+    assert.deepEqual(numbersOf(view).inside, ['46', '40', '30', '12', '30'], `${orientation}: the last part too, and a part of 1 is left out`);
+  }
+  // A total belongs to no series, so it never takes the quiet look of the last one.
+  assert.ok(numbersOf(view).nodes.filter(node => node.classList.contains('idsChart-value')).every(node => !node.dataset.tone && !node.dataset.slot));
+
+  await view.key('Home');
+  assert.equal(view.plot().getAttribute('aria-valuetext'), 'm0, 처리 완료 46건, 미처리 1건, 합계 47건');
+  assert.deepEqual(view.tooltip(), ['m0', '처리 완료 46건', '미처리 1건', '합계 47건']);
+  await view.key('ArrowDown'); await view.key('ArrowDown');
+  assert.deepEqual(view.tooltip(), ['m2', '처리 완료 30건', '미처리 없음', '합계 30건']);
+  await view.key('End');
+  assert.deepEqual(view.tooltip(), ['m6', '처리 완료 없음', '미처리 없음', '합계 없음']);
+
+  // Gains and losses have an end each. The tooltip has the net total.
+  const mixed = [{ done: 60, open: -20 }, { done: -5, open: -30 }];
+  for (const orientation of ['vertical', 'horizontal']) {
+    await view.render(chart(mixed, { orientation, series: [...series, { key: 'again', label: '재접수' }], data: mixed.map((row, index) => ({ id: `m${index}`, ...row, again: 15 })) }));
+    assert.deepEqual(numbersOf(view).ends, ['75', '-20', '15', '-35'], orientation);
+  }
+  await view.key('Home');
+  assert.deepEqual(view.tooltip().at(-1), '합계 55건');
+
+  await view.render(chart([{ done: 0.1, open: 0.2 }, { done: 1.1, open: 2.2 }], { formatTick: String }));
+  assert.deepEqual(numbersOf(view).ends, ['0.3', '3.3'], 'no floating point noise');
+  await view.key('Home');
+  assert.deepEqual(view.tooltip().at(-1), '합계 0.3건');
+
+  // Without a stack, or with one series in it, there is nothing to add up.
+  for (const props of [{ stacked: false }, { series: [series[1]] }]) {
+    await view.render(chart(rows, props));
+    await view.key('Home');
+    assert.doesNotMatch(view.plot().getAttribute('aria-valuetext') + view.tooltip(), /합계/);
+  }
+  assert.deepEqual(numbersOf(view).ends, ['1', '0', '없음', '30', '0', '0', '없음']);
+  assert.deepEqual(numbersOf(view).inside, []);
+  await view.dispose();
+});
+
+test('sums keep the precision of their parts', () => {
+  assert.equal(math.sumOf([null, null]), null);
+  assert.equal(math.sumOf([]), null);
+  assert.equal(math.sumOf([null, 0]), 0);
+  assert.equal(math.sumOf([0.1, 0.2]), 0.3);
+  assert.equal(math.sumOf([1000000.1, 0.2, -1000000]), 0.3);
+  assert.equal(math.sumOf([1e-7, 2e-7]), 3e-7);
+  assert.equal(math.sumOf([48.21428571428571, 29.166666666666668, 22.61904761904762]), 100);
+  assert.equal(math.sumOf(Array(7).fill(100 / 7)), 100, 'parts with more digits than a sum can keep');
+  assert.equal(math.sumOf([1234567890123456, 1]), 1234567890123457);
+  assert.ok(Object.is(math.sumOf([-0.1, 0.1]), 0), 'no negative zero');
+});
+
+test('numbers depend on the space between them, not on the width of the bars', async () => {
+  const one = [{ key: 'a', label: '접수' }], two = [...one, { key: 'b', label: '처리 완료' }];
+  const large = index => ({ a: 12345 + index * 137, b: 12045 + index * 211 });
+  const chart = props => h(BarChart, { ...bare, series: one, ...props });
+  const widths = view => view.all('.idsBarChart-bar[data-series]').map(node => Number(node.getAttribute('width')));
+  const starts = view => view.all('.idsBarChart-bar[data-series]').map(node => Number(node.getAttribute('x')));
+
+  await atWidth(1240, async () => {
+    const view = await fixture(chart({ data: months(3, large) }));
+    assert.deepEqual(numbersOf(view).ends, ['12,345', '12,482', '12,619'], 'wider than their bars, far from each other');
+    // In a group the bars move apart, but keep their width and stay closer than the next group.
+    for (const maxBarSize of [undefined, 9]) {
+      await view.render(chart({ data: months(4, large), series: two, maxBarSize }));
+      assert.equal(numbersOf(view).ends.length, 8, String(maxBarSize));
+      const [first, second, third] = starts(view), bar = widths(view)[0];
+      assert.equal(bar, maxBarSize ?? 40);
+      assert.ok(second - first - bar < third - second - bar);
+    }
+    await view.dispose();
+  });
+
+  await atWidth(760, async () => {
+    const pair = index => ({ a: 60 + index, b: index === 4 ? null : 50 + index });
+    const view = await fixture(chart({ data: months(12, index => ({ ...pair(index), b: 50 + index })), series: two }));
+    const before = [starts(view)[0], starts(view)[1], widths(view)[0]];
+    assert.equal(numbersOf(view).ends.length, 24);
+    await view.render(chart({ data: months(12, pair), series: two }));
+    assert.equal(numbersOf(view).ends.filter(text => text !== '없음').length, 23, 'one missing value hides no number');
+    assert.deepEqual([starts(view)[0], starts(view)[1], widths(view)[0]], before);
+    // Too many numbers for the width: only a missing value with room of its own is still named.
+    await view.render(chart({ data: months(24, index => ({ a: index === 3 ? 0 : index === 9 ? null : 13000 + (index % 3) })) }));
+    assert.deepEqual(numbersOf(view).ends, ['없음'], 'told apart from zero');
+    // Two bars per category leave no room for the word, so the zeros are written instead.
+    const apart = index => ({ a: index === 3 ? 0 : 60 + index, b: index === 9 ? null : 60 + index });
+    await view.render(chart({ data: months(24, apart), series: two }));
+    assert.deepEqual(numbersOf(view).ends, ['0'], 'what is left blank is missing');
+    await view.render(chart({ data: months(24, () => ({ a: null })), valueLabels: 'none' }));
+    assert.deepEqual(numbersOf(view).ends, []);
+    await view.dispose();
+  });
+
+  const view = await fixture(chart({ data: months(5, index => ({ a: 50 + index })), orientation: 'horizontal', maxBarSize: 6 }));
+  assert.equal(numbersOf(view).ends.length, 5, 'thin bars in rows that are far apart');
+  assert.ok(view.all('.idsBarChart-bar[data-series]').every(node => Number(node.getAttribute('height')) === 6));
+  await view.render(chart({ data: months(12, index => ({ a: 50 + index % 2 })), orientation: 'horizontal', height: 96 }));
+  assert.deepEqual(numbersOf(view).ends, [], 'rows closer than a line of text');
+  await view.dispose();
+});
+
+test('a missing value and a zero stay with their own category', async () => {
+  const series = ['a', 'b', 'c', 'd'].map(key => ({ key, label: key }));
+  const chart = rows => h(BarChart, { ...bare, series, data: rows.map((row, index) => ({ id: `m${index}`, ...Object.fromEntries(row.map((value, at) => [series[at].key, value])) })) });
+  await atWidth(360, async () => {
+    const view = await fixture(chart([[20, 30, 12, 25], [15, -12, 20, 9], [-78, null, null, -17], [-53, -11, -14, -62], [30, 22, 18, 27]]));
+    // The names of the axis are in the middle of their categories.
+    const centers = view.all('.idsChart-axis').filter(node => /^m\d$/.test(node.textContent)).map(node => Number(node.getAttribute('x')));
+    assert.equal(centers.length, 5);
+    const nearest = x => centers.reduce((best, at, index) => (Math.abs(at - x) < Math.abs(centers[best] - x) ? index : best), 0);
+    const missing = () => numbersOf(view).nodes.filter(node => node.textContent === '없음').map(node => nearest(Number(node.getAttribute('x'))));
+    assert.ok(missing().every(index => index === 2), `beside another category: ${missing()}`);
+    await view.dispose();
+  });
+});
+
+test('the name of a target line keeps off numbers that are wider than their bars', async () => {
+  const rows = [12345, 11800, 12400].map((a, index) => ({ id: `m${index}`, a }));
+  const view = await fixture(h(BarChart, { ...bare, data: rows, series: [{ key: 'a', label: '접수' }], maxBarSize: 8, referenceLine: { value: 12000, label: '목표 12,000건' } }));
+  const name = view.container.querySelector('.idsChart-referenceLabel');
+  const from = Number(name.getAttribute('x')), to = from + math.textWidth(name.textContent, 12), top = Number(name.getAttribute('y')) - 12;
+  assert.equal(numbersOf(view).ends.length, 3);
+  for (const node of numbersOf(view).nodes) {
+    const half = math.textWidth(node.textContent, 12) / 2, x = Number(node.getAttribute('x')), y = Number(node.getAttribute('y'));
+    assert.ok(x + half <= from || x - half >= to || y <= top || y - 12 >= top + 14, node.textContent);
+  }
   await view.dispose();
 });
 
@@ -970,6 +1121,12 @@ test('props follow the fields of the given rows', () => {
 });
 
 test('built-in text follows the locale', async () => {
+  // Apps wrote their dictionaries before the total existed, so a missing or undefined one keeps the built-in word.
+  for (const [locale, chart, word] of [['en-US', undefined, 'Total'], ['ko', { noValue: '미집계' }, '합계'], ['ko', { total: undefined }, '합계'], ['ko', { total: '총계' }, '총계']]) {
+    const stack = await fixture(h(LocaleProvider, { locale, messages: chart && { chart } }, bar({ stacked: true, formatValue: undefined })));
+    assert.ok(stack.plot().getAttribute('aria-valuetext').endsWith(`, ${word} 110`), word);
+    await stack.dispose();
+  }
   const view = await fixture(h(LocaleProvider, { locale: 'en-US' }, h('div', null,
     bar({ formatValue: undefined, incompleteKeys: ['w4'] }), h(Sparkline, { label: 'Trend', data: [] }))));
   assert.match(view.plot().getAttribute('aria-label'), /, item to read$/);

@@ -85,7 +85,7 @@ function StackedPanel() {
   return (
     <ChartPanel
       title={title}
-      meta="2026년 11월 · 건 · 누적하면 접수 건수"
+      meta="2026년 11월 · 건 · 막대 끝은 접수 건수"
       icon={<ChartBarIcon size={16} />}
       chart={
         <BarChart

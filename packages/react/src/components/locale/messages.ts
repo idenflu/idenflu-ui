@@ -370,6 +370,8 @@ export interface ChartMessages {
   incompleteHint: string;
   /** Description of the reference line. */
   reference: (label: string, value: string) => string;
+  /** Sum of the series of a stacked bar. */
+  total?: string;
   zeroTotal: string;
   invalidShare: string;
 }
@@ -706,6 +708,7 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     incomplete: "집계 중",
     incompleteHint: "빗금은 집계 중",
     reference: (label, value) => `기준선 ${label}, 값 ${value}`,
+    total: "합계",
     zeroTotal: "합계가 0이라 비중을 표시할 수 없습니다.",
     invalidShare: "비중을 계산할 수 없는 값이 있습니다.",
   },
@@ -994,6 +997,7 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     incomplete: "In progress",
     incompleteHint: "Hatched bars are in progress",
     reference: (label, value) => `Reference line ${label}, value ${value}`,
+    total: "Total",
     zeroTotal: "The total is 0, so there are no shares to show.",
     invalidShare: "Some values cannot be shown as shares.",
   },

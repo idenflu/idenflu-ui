@@ -596,7 +596,7 @@ export function ChartPlaygroundDemos() {
         id="bar-chart-playground"
         numbered={false}
         title="BarChart 조합 편집기"
-        description="방향, 누적, 범례 위치와 막대 폭을 바꿔 봅니다. stacked를 켜면 접수 대신 미처리를 쌓아 합계가 접수 건수와 같아집니다."
+        description="방향, 누적, 범례 위치와 막대 폭을 바꿔 봅니다. stacked를 켜면 접수 대신 미처리를 쌓고, 막대 끝에 합계인 접수 건수를 적습니다."
       >
         <PropsPlayground label="BarChart" minPreviewWidth={280} controls={barChartPlaygroundControls} defaults={barChartPlaygroundDefaults} code={barChartPlaygroundCode}>
           {(values) => <BarChartPlaygroundExample values={values} />}

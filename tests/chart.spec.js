@@ -14,6 +14,9 @@ const bundle = buildSync({
       const list = (length, read) => Array.from({length}, (_, index) => ({id:'n' + index, name:(1 + Math.floor(index / 4)) + '월 ' + (index % 4 + 1) + '주', a:read(index), b:read(index + 3)}));
       const pair = [{key:'a', label:'접수', tone:'muted'}, {key:'b', label:'처리 완료'}];
       const named = {categoryKey:'id', formatCategory:row => row.name, formatValue:value => value.toLocaleString('ko-KR') + '건'};
+      const large = list(4, index => 12345 + 137 * index);
+      const pairOf = rows => rows.map(([a, b], index) => ({id:'e' + index, name:index + 1 + '주', a, b}));
+      const ends = pairOf([[46, 1], [40, 0], [30, null], [0, 0], [null, null], [12, 30]]), mixed = pairOf([[60, -130], [-45, 15], [80, 20], [-130, -10], [15, 0]]);
       const data = {
         missing:list(8, index => index === 5 ? null : index === 2 ? 0 : 40 + index),
         decimal:list(8, index => (3 + index % 5) / 10),
@@ -30,6 +33,23 @@ const bundle = buildSync({
       const charts = {
         default:() => h(BarChart, {label:'기본', data:weeks, ...named, formatCategoryDetail:row => row.dates, series:[{key:'received', label:'접수', tone:'muted'}, {key:'completed', label:'처리 완료'}]}),
         stacked:() => h(BarChart, {label:'누적', stacked:true, data:weeks.map(row => ({...row, returned:20})), ...named, series:[{key:'completed', label:'처리 완료'}, {key:'received', label:'접수', tone:'muted'}, {key:'returned', label:'반려'}]}),
+        // Numbers wider than their bars, one missing value and stacks with every kind of end.
+        numbers:() => h('div', {style:{display:'grid', gap:24}}, [
+          {label:'세 항목', data:large.slice(0, 3), series:pair.slice(0, 1)},
+          {label:'묶음', data:large, series:pair},
+          {label:'가는 묶음', data:large.map(row => ({...row, a:row.a % 90, b:row.b % 80})), series:pair, maxBarSize:9},
+          {label:'하나 없음', data:list(12, index => index === 7 ? null : 40 + index * 7 % 50), series:pair},
+          {label:'하루', data:list(24, index => index === 5 ? 0 : index % 9 === 4 ? null : 30 + index * 7 % 50), series:pair},
+          {label:'가는 가로', data:large, series:pair.slice(0, 1), orientation:'horizontal', maxBarSize:6},
+          {label:'가는 가로 묶음', data:list(5, index => index === 1 ? null : 40 + index), series:pair, orientation:'horizontal', maxBarSize:6},
+          ...['vertical', 'horizontal'].flatMap(orientation => [
+            {label:'누적 끝 ' + orientation, data:ends, series:pair, stacked:true, orientation},
+            {label:'누적 증감 ' + orientation, data:mixed, series:pair, stacked:true, orientation},
+          ]),
+          {label:'누적 큰 수', data:large, series:pair, stacked:true},
+          {label:'누적 53주', data:list(53, index => 60 + index * 13 % 37), series:pair, stacked:true},
+        ].map(props => h('div', {key:props.label, 'data-numbers':props.label}, h(BarChart, {...named, ...props})))),
+        large:() => h(BarChart, {label:'큰 수', data:large, ...named, series:pair}),
         horizontal:() => h(BarChart, {label:'가로', orientation:'horizontal', data:weeks, ...named, series:[{key:'completed', label:'처리 완료'}]}),
         channels:() => h(LineChart, {label:'채널', data:trend, ...named, series:channels}),
         'bar-channels':() => h(BarChart, {label:'채널 막대', data:trend, ...named, series:channels}),
@@ -105,6 +125,16 @@ const labelProblems = page => page.locator('.idsChart-plot > svg').evaluateAll(c
       if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3) found.push(`${name}: ${text} / ${other}`);
     }
   });
+  // A number beside the bars touches none of them. One inside a stack touches only its own part.
+  const bars = [...svg.querySelectorAll('.idsBarChart-bar[data-series]')].map(({x, y, width, height}) => {
+    const left = frame.left + x.baseVal.value, top = frame.top + y.baseVal.value;
+    return {left, right:left + width.baseVal.value, top, bottom:top + height.baseVal.value};
+  });
+  for (const node of [...svg.querySelectorAll('text')].filter(node => bars.length && !node.matches('.idsChart-referenceLabel'))) {
+    const box = node.getBoundingClientRect(), [top, bottom] = [box.top + 3, box.bottom - 3];
+    const touched = bars.filter(bar => Math.min(box.right, bar.right) - Math.max(box.left, bar.left) > 0.5 && Math.min(bottom, bar.bottom) - Math.max(top, bar.top) > 0);
+    if (touched.length > (node.matches('.idsBarChart-inside') ? 1 : 0)) found.push(`${name}: ${node.textContent} on a bar`);
+  }
   return found;
 }));
 const luminance = color => {
@@ -159,8 +189,8 @@ test('charts need only styles.css, keep 3:1 against a card and leave the host pa
   for (const color of [...colors.bars, ...colors.lines]) expect(contrast(color, colors.card), color).toBeGreaterThanOrEqual(3);
   await expect(page.locator('#default .idsBarChart-outline:visible')).toHaveCount(0);
   // Numbers inside a stacked bar sit on the fill itself, so they need the contrast of text, also on
-  // a color given by the app. The last part writes its number above the bar.
-  for (const [id, count] of [['stacked', 2], ['stacked-channels', 6]]) {
+  // a color given by the app. The last part writes its number inside too, and the total stands above the bar.
+  for (const [id, count] of [['stacked', 3], ['stacked-channels', 7]]) {
     const pairs = await numbersOnBars(page, id);
     expect(new Set(pairs.map(({bar}) => bar)).size, id).toBe(count);
     for (const {number, bar, text} of pairs) expect(contrast(number, bar), `${id}: ${text} on ${bar}`).toBeGreaterThanOrEqual(4.5);
@@ -229,7 +259,9 @@ const reading = (page, id) => page.locator(`#${id}`).evaluate(section => {
     const left = frame.left + x.baseVal.value, top = frame.top + y.baseVal.value;
     return {left, right:left + width.baseVal.value, top, bottom:top + height.baseVal.value};
   };
-  const marks = band ? [...section.querySelectorAll('.idsBarChart-bar[data-series]')].map(drawn).filter(bar => bar.left >= area.left - 1 && bar.right <= area.right + 1 && bar.top >= area.top - 1 && bar.bottom <= area.bottom + 1)
+  // The numbers of the item count too, also where they are wider than its bars.
+  const numbers = [...section.querySelectorAll('.idsChart-value')].map(box);
+  const marks = band ? [...[...section.querySelectorAll('.idsBarChart-bar[data-series]')].map(drawn), ...numbers].filter(bar => bar.left >= area.left - 1 && bar.right <= area.right + 1 && bar.top >= area.top - 1 && bar.bottom <= area.bottom + 1)
     : cursor ? [...plot.querySelectorAll('.idsChart-marker')].map(box).filter(mark => Math.abs((mark.left + mark.right) / 2 - line) < 1)
     : [...section.querySelectorAll('.idsProportionBar-segment')].map(box);
   return {
@@ -243,7 +275,7 @@ test('a tooltip leaves the marks it describes free, stays in the window and move
   await mount(page, testInfo);
   for (const width of [1440, 760, 360, 320]) {
     await page.setViewportSize({width, height:900});
-    for (const [id, vertical] of [['default', false], ['bar-channels', false], ['channels', false], ['horizontal', true], ['share', false]]) {
+    for (const [id, vertical] of [['default', false], ['large', false], ['bar-channels', false], ['channels', false], ['horizontal', true], ['share', false]]) {
       const plot = page.locator(`#${id} :is(.idsChart-plot, .idsProportionBar-plot)`);
       await plot.evaluate(node => node.scrollIntoView({block:'center'}));
       await page.mouse.move(1, 1);
@@ -322,6 +354,39 @@ test('labels never touch for any input from 320 to 1240 pixels', {tag:'@theme'},
     expect(loose).toBe(0);
   }
   await expect(page.locator('.idsChart-empty')).toHaveCount(2);
+});
+
+test('numbers show by the space between them, and a stack ends in its total', async ({page}, testInfo) => {
+  await mount(page, testInfo);
+  const read = () => page.locator('#numbers [data-numbers]').evaluateAll(nodes => Object.fromEntries(nodes.map(node => {
+    const texts = [...node.querySelectorAll('.idsChart-plot text')].filter(text => text.matches('.idsChart-value, .idsBarChart-inside') || text.textContent === '없음');
+    const along = node.querySelector('[aria-orientation="vertical"]') ? 'y' : 'x';
+    texts.sort((a, b) => a.getAttribute(along) - b.getAttribute(along));
+    const inside = text => text.matches('.idsBarChart-inside');
+    return [node.dataset.numbers, {ends:texts.filter(text => !inside(text)).map(text => text.textContent), parts:texts.filter(inside).length}];
+  })));
+  for (const [width, counts] of Object.entries({
+    1240:{'세 항목':3, '묶음':8, '가는 묶음':8, '하나 없음':24, '누적 큰 수':4, '누적 53주':0},
+    760:{'세 항목':3, '묶음':8, '가는 묶음':8, '하나 없음':24, '누적 큰 수':4, '누적 53주':0},
+    360:{'세 항목':3, '묶음':0, '누적 큰 수':4, '누적 53주':0},
+  })) {
+    await page.setViewportSize({width:Number(width), height:900});
+    await expect.poll(async () => {
+      const charts = await read();
+      return Object.fromEntries(Object.keys(counts).map(name => [name, charts[name].ends.length]));
+    }, {message:width}).toEqual(counts);
+    const charts = await read();
+    expect(charts['가는 가로'].ends, width).toEqual(['12,345', '12,482', '12,619', '12,756']);
+    // A missing value keeps its name and the zeros theirs, whatever the other numbers do.
+    if (width === '760') expect(charts['하루'].ends).toEqual(['0', '0']);
+    for (const orientation of ['vertical', 'horizontal']) {
+      expect(charts['누적 끝 ' + orientation].ends, width).toEqual(['47', '40', '30', '0', '없음', '42']);
+      expect([...charts['누적 증감 ' + orientation].ends].sort(), width).toEqual(['60', '-130', '15', '-45', '100', '-140', '15'].sort());
+    }
+  }
+  // The total is read as the value of the axis, not as one of the series.
+  const [total, muted] = await page.locator('[data-numbers="누적 끝 vertical"], #default').evaluateAll(nodes => nodes.map(node => getComputedStyle(node.querySelector('.idsChart-value')).fontWeight));
+  expect(Number(total)).not.toBe(Number(muted));
 });
 
 // #203: jumps, a gap, a zero and a target line that crosses every kind of line.

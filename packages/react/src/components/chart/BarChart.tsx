@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
-import { axisLabels, freePlace, legendPlace, niceScale, slotCount, textWidth, wrapLabel, type ChartValue, type Rect } from "./chart-math";
+import { axisLabels, freePlace, legendPlace, near, niceScale, slotCount, sumOf, textWidth, wrapLabel, type ChartValue, type Rect } from "./chart-math";
 import { ChartGuides, ChartLegend, ChartPlot, rootStyle, seriesColor, useChartData, useSlots, useWidth } from "./chart-parts";
 import type { ChartBaseProps } from "./chart-types";
 
@@ -18,7 +18,7 @@ export interface BarChartProps<T> extends ChartBaseProps<T> {
   series: readonly BarChartSeries<Extract<keyof T, string>>[];
   /** Direction the bars grow. horizontal suits long names and rankings. */
   orientation?: "vertical" | "horizontal";
-  /** Stacks parts that add up to one total. */
+  /** Stacks parts that add up to one total, which is written at the end. */
   stacked?: boolean;
   /** Draws a 1px outline and lightens the muted fill. */
   bordered?: boolean;
@@ -65,6 +65,19 @@ function barsOf(values: readonly ChartValue[], stacked: boolean): Bar[] {
   return bars;
 }
 
+/** A text beside or inside the bars. */
+interface Written {
+  index: number;
+  /** The series, or null for a total and for a category without any value. */
+  column: number | null;
+  value: ChartValue;
+  text: string;
+  box: Rect;
+  /** Side of the box where the text starts. */
+  anchor: "start" | "middle" | "end";
+  inside?: boolean;
+}
+
 /** Compares quantities per category from a common zero. The ref points to the chart root. */
 export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartProps<T>, ref: React.ForwardedRef<HTMLDivElement>) {
   const {
@@ -105,8 +118,22 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
   const anyIncomplete = ids.some((_, index) => incomplete(index));
 
   const lanes = stacked ? 1 : series.length;
-  const numbers = values.map((list) => list.map((item) => (item === null ? text.noValue : formatTick(item))));
-  const longest = Math.max(...numbers.flat().map((item) => textWidth(item, em)));
+  const summed = stacked && series.length > 1;
+  const totals = rows.map(sumOf);
+  // The number at the end of a bar is the value of the axis there. A stack has an end for its gains and one for its losses.
+  const ends = rows.flatMap((row, index) => {
+    const end = (value: ChartValue, column: number | null = null) => {
+      const written = value === null ? text.noValue : formatTick(value);
+      return { index, column, value, text: written, width: textWidth(written, em) };
+    };
+    if (totals[index] === null) return [end(null)];
+    if (!summed) return row.map(end);
+    const sides = [row.filter((item) => item! > 0), row.filter((item) => item! < 0)].filter((side) => side.length);
+    return sides.length ? sides.map((side) => end(sumOf(side))) : [end(0)];
+  });
+  const numbers = ends.filter((item) => item.value !== null);
+  const longest = Math.max(...ends.map((item) => item.width));
+  const longestNumber = Math.max(0, ...numbers.map((item) => item.width));
   const showNumbers = valueLabels === "auto";
 
   // Space around the plot, then the band of each category and the bars inside it.
@@ -123,11 +150,14 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
   const base = top + plotHeight;
   const step = across ? plotHeight / count : Math.max(0, right - left) / count;
   const outerGap = Math.min(across ? 14 : 12, step * 0.35);
-  const innerGap = lanes === 1 ? 0 : across ? 2 : step >= 24 ? 4 : step >= 10 ? 1 : 0.5;
+  const tightGap = lanes === 1 ? 0 : across ? 2 : step >= 24 ? 4 : step >= 10 ? 1 : 0.5;
   const limit = maxBarSize ?? (across ? thickness : stacked ? 40 : Math.min(40, Math.max(28, longest)));
-  const room = stacked && !across ? step * 0.45 : (step - outerGap - (lanes - 1) * innerGap) / lanes;
+  const room = stacked && !across ? step * 0.45 : (step - outerGap - (lanes - 1) * tightGap) / lanes;
   const bar = Math.max(1, Math.min(limit, room));
-  const fits = showNumbers && (across ? bar + innerGap >= 1.15 * em : longest <= Math.max(bar + 3, bar + innerGap - 1));
+  // Bars of a group move apart when only that makes room for their numbers, and stay clearly closer than the next group.
+  const crowded = showNumbers && lanes > 1 && (across ? bar + tightGap < 1.15 * em : step >= 24 && bar + tightGap < longestNumber + 1);
+  const wideGap = (across ? 1.15 * em : longestNumber + 0.4 * em) - bar;
+  const innerGap = crowded && 1.5 * wideGap <= step - lanes * bar - (lanes - 1) * wideGap ? wideGap : tightGap;
 
   const position = (number: number) => {
     const part = (number - scale.min) / (scale.max - scale.min);
@@ -159,29 +189,51 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
   const shownTicks = across && scale.ticks.some((tick, index) => index > 0 &&
     position(tick) - position(scale.ticks[index - 1]) < (textWidth(formatTick(tick), em) + textWidth(formatTick(scale.ticks[index - 1]), em)) / 2 + 0.5 * em);
 
-  // Numbers sit at the end of each bar. A stack writes its inner parts inside and the last one at the end.
-  const written = rows.flatMap((row, index) => {
-    if (!fits) return [];
-    return row.flatMap((item, column) => {
-      const own = bars[index].find((entry) => entry.series === column);
-      const inside = stacked && column < series.length - 1;
-      if (inside) {
-        if (!own) return [];
-        const box = frame(index, own);
-        const roomy = across ? box.width >= textWidth(numbers[column][index], em) + 8 : box.height > 1.6 * em && longest <= bar + 3;
-        return roomy ? [{ index, column, inside, down: false, x: box.x + box.width / 2, y: box.y + box.height / 2 }] : [];
-      }
-      if (row.every((other) => other === null)) {
-        return column === series.length - 1 ? [{ index, column, inside: false, down: false, x: across ? position(0) : center(index), y: across ? center(index) : position(0) }] : [];
-      }
-      const down = (item ?? 0) < 0;
-      const end = stacked
-        ? (own ? own.to : Math.max(0, ...bars[index].map((entry) => entry.to)))
-        : item ?? 0;
-      const middle = lane(index, column) + bar / 2;
-      return [{ index, column, inside: false, down, x: across ? position(end) : middle, y: across ? middle : position(end) }];
-    });
-  });
+  const drawnBars = bars.flatMap((list, index) => list.map((entry) => frame(index, entry)));
+  /** The place of a text at the end of its bar. `shift` moves it along the categories. */
+  const atEnd = ({ width: size, ...item }: (typeof ends)[number], shift = 0): Written => {
+    const end = position(item.value ?? 0), down = (item.value ?? 0) < 0;
+    const middle = (item.column === null ? center(item.index) : lane(item.index, item.column) + bar / 2) + shift;
+    return across
+      ? { ...item, anchor: down ? "end" : "start", box: { x: down ? end - 0.4 * em - size : end + 0.4 * em, y: middle - 0.55 * em, width: size, height: 1.1 * em } }
+      : { ...item, anchor: "middle", box: { x: middle - size / 2, y: end + (down ? 0.25 : -1.4) * em, width: size, height: 1.1 * em } };
+  };
+  /** Whether a text stays inside the plot and off every bar and the other texts. Bars of a group keep theirs closer. */
+  const isFree = ({ box, index }: Written, others: readonly Written[], inGroup = 1) =>
+    box.x >= (across ? nameWidth : left - 1) && box.x + box.width <= width
+    && !drawnBars.some((other) => near(box, other, 1.5))
+    && !others.some((other) => near(box, other.box, other.index === index ? inGroup : 0.25 * em));
+  // All numbers or none, so a bar without one never looks like a special case.
+  const atEnds = numbers.map((item) => atEnd(item));
+  const numbered = showNumbers && atEnds.every((item, at) => isFree(item, atEnds.slice(at + 1)));
+  /** Texts where there is no bar. Each finds its own room, also a little to the side of a bar next to it. */
+  const settle = (items: typeof ends, taken: readonly Written[]) => {
+    const placed: Written[] = [];
+    for (const item of items) {
+      const size = across ? 1.1 * em : item.width;
+      const aside = Math.max(0, (size - bar) / 2 + 1.5 - innerGap), apart = Math.max(0, size + 0.25 * em - bar - innerGap);
+      const place = [0, -aside, aside, apart * (item.column ?? 0)].map((shift) => atEnd(item, shift)).find((option) => {
+        const middle = across ? option.box.y + option.box.height / 2 : option.box.x + option.box.width / 2;
+        // Past the middle between two categories it would name the other one.
+        return Math.abs(middle - center(item.index)) <= step / 2 && isFree(option, [...taken, ...placed], 0.25 * em);
+      });
+      if (place) placed.push(place);
+    }
+    return placed;
+  };
+  const gaps = showNumbers ? ends.filter((item) => item.value === null) : [];
+  const missing = settle(gaps, numbered ? atEnds : atEnds.filter((item) => item.value === 0));
+  // Without the numbers a zero looks like a missing value that found no room, so the zeros stay if all of them fit.
+  const zeros = numbered || missing.length === gaps.length ? [] : numbers.filter((item) => item.value === 0);
+  const settledZeros = settle(zeros, missing);
+  // Parts of a stack are written inside, where they touch nothing.
+  const parts = !showNumbers || !summed || (across && bar < 1.15 * em) ? [] : bars.flatMap((list, index) => list.flatMap((entry): Written[] => {
+    const value = rows[index][entry.series], text = formatTick(value!), size = textWidth(text, em), box = frame(index, entry);
+    if (across ? box.width < size + 8 : box.height <= 1.6 * em || size > bar + 3) return [];
+    const middle = { x: box.x + (box.width - size) / 2, y: box.y + box.height / 2 - 0.55 * em, width: size, height: 1.1 * em };
+    return [{ index, column: entry.series, value, text, box: middle, anchor: "middle", inside: true }];
+  }));
+  const written = [...parts, ...(numbered ? atEnds : settledZeros.length === zeros.length ? settledZeros : []), ...missing];
 
   const referenceAt = reference ? Math.round(position(reference.value)) + 0.5 : 0;
   const referenceWidth = reference ? textWidth(reference.label, em) : 0;
@@ -191,10 +243,7 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
     if (across) {
       referencePlace = { x: Math.min(width - referenceWidth, Math.max(0, referenceAt - referenceWidth / 2)), y: 0, ...size };
     } else {
-      const taken = [
-        ...bars.flatMap((list, index) => list.map((entry) => frame(index, entry))),
-        ...written.map((item) => ({ x: item.x - longest / 2, y: item.y + (item.down ? 0 : -1.5 * em), width: longest, height: 1.5 * em })),
-      ];
+      const taken = [...drawnBars, ...written.map(({ box }) => ({ ...box, x: box.x - 0.25 * em, width: box.width + 0.5 * em }))];
       const starts = [left + 4, right - referenceWidth, ...ids.map((_, index) => center(index) - step / 2 - referenceWidth / 2)]
         .filter((x) => x >= left && x + referenceWidth <= right);
       referencePlace = freePlace([-1.5 * em, 0.2 * em].flatMap((shift) =>
@@ -207,6 +256,7 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
   const describe = (index: number) => [
     ...(incomplete(index) ? [text.incomplete] : []),
     ...series.map((item, column) => `${item.label} ${formatFull(values[column][index])}`),
+    ...(summed ? [`${text.total} ${formatFull(totals[index])}`] : []),
   ].join(", ");
   const name = id.replace(/[^\w-]/g, "");
   const hatch = (column: number) => `${name}-hatch-${column}`;
@@ -229,12 +279,13 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
   /** The bars of a category with their numbers, along the category axis. */
   const marks = (index: number): Rect => {
     const start = lane(index, 0), size = lane(index, lanes - 1) + bar - start;
-    if (!across) {
-      const spill = fits ? Math.max(0, longest - bar) / 2 : 0;
-      return { x: start - spill, y: top, width: size + 2 * spill, height: plotHeight };
-    }
-    const ends = [position(0), ...bars[index].map((entry) => position(entry.to))], from = Math.min(...ends);
-    return { x: from, y: start, width: Math.max(...ends) - from, height: size };
+    const tips = [position(0), ...bars[index].map((entry) => position(entry.to))], from = Math.min(...tips);
+    const boxes = [
+      across ? { x: from, y: start, width: Math.max(...tips) - from, height: size } : { x: start, y: top, width: size, height: plotHeight },
+      ...written.filter((item) => item.index === index).map((item) => item.box),
+    ];
+    const x = Math.min(...boxes.map((box) => box.x)), y = Math.min(...boxes.map((box) => box.y));
+    return { x, y, width: Math.max(...boxes.map((box) => box.x + box.width)) - x, height: Math.max(...boxes.map((box) => box.y + box.height)) - y };
   };
 
   return (
@@ -265,7 +316,10 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
         layout={across ? "down" : "across"}
         height={total}
         node={plotNode}
-        rows={(index) => series.map((item, column) => ({ key: item.key, mark: mark(column), label: item.label, value: formatFull(values[column][index]) }))}
+        rows={(index) => [
+          ...series.map((item, column) => ({ key: item.key, mark: mark(column), label: item.label, value: formatFull(values[column][index]) })),
+          ...(summed ? [{ key: `${id}-total`, mark: null, label: text.total, value: formatFull(totals[index]) }] : []),
+        ]}
         note={(index) => (incomplete(index) ? text.incomplete : undefined)}
         tooltipClassName={classNames?.tooltip}
         {...{ label, chart, describe, marks, width }}
@@ -311,23 +365,21 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
           );
         }))}
         {reference && <line className="idsChart-reference" {...(across ? { x1: referenceAt, x2: referenceAt, y1: top - 2, y2: base } : { x1: left, x2: right, y1: referenceAt, y2: referenceAt })} />}
-        {written.map(({ index, column, inside, down, x, y }) => {
-          const none = values[column][index] === null;
+        {written.map(({ index, column, value, text: number, box, anchor, inside }) => {
+          const look = column === null ? undefined : looks[column];
           return (
             <text
-              key={`${ids[index]}-${column}`}
+              key={`${ids[index]}-${column ?? (value! < 0 ? "loss" : "total")}${inside ? "-part" : ""}`}
               // Between the lines of a hatched bar a number needs the halo of the outer numbers.
-              className={none ? "idsChart-axis" : inside && !incomplete(index) ? "idsBarChart-inside" : "idsChart-value"}
-              data-tone={looks[column].tone}
-              data-slot={looks[column].slot}
-              style={inside ? seriesColor(series[column].color) : undefined}
-              x={x}
-              y={y}
-              dx={across && !inside ? (down ? "-0.4em" : "0.4em") : undefined}
-              dy={inside || across ? "0.35em" : down ? "1.15em" : "-0.5em"}
-              textAnchor={inside || !across ? "middle" : down ? "end" : "start"}
+              className={value === null ? "idsChart-axis" : inside && !incomplete(index) ? "idsBarChart-inside" : "idsChart-value"}
+              data-tone={look?.tone}
+              data-slot={look?.slot}
+              style={inside ? seriesColor(series[column!].color) : undefined}
+              x={box.x + (anchor === "start" ? 0 : anchor === "end" ? box.width : box.width / 2)}
+              y={box.y + 0.9 * em}
+              textAnchor={anchor}
             >
-              {numbers[column][index]}
+              {number}
             </text>
           );
         })}
