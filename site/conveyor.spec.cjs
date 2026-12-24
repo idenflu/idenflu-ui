@@ -45,22 +45,50 @@ test('conveyor cards combine search and status filtering and recover from empty 
   await expect(cards(page)).toHaveCount(6);
   const name=await cards(page).first().getByRole('heading').first().innerText();
   const search=panel(page).getByRole('searchbox',{name:'컨베이어 검색',exact:true});
+  const statuses=panel(page).getByRole('group',{name:'가동 상태',exact:true});
+  await expect(statuses.getByRole('button')).toHaveText(['전체 6','가동 중 3','정지 2','점검 중 1']);
   await search.fill(name);
   await expect(cards(page)).toHaveCount(1);
+  await expect(statuses.getByRole('button',{name:'전체 1',exact:true})).toBeVisible();
+  await expect(panel(page).getByRole('status').filter({hasText:'검색 결과 1개'})).toHaveCount(1);
   await expect(cards(page).first()).toContainText(name);
   await search.fill('존재하지 않는 설비 999');
   await expect(cards(page)).toHaveCount(0);
   await panel(page).getByRole('button',{name:'검색 초기화',exact:true}).click();
   await expect(search).toHaveValue('');
+  await expect(search).toBeFocused();
   await expect(cards(page)).toHaveCount(6);
-  await panel(page).getByRole('combobox',{name:/^가동 상태:/}).click();
-  await page.getByRole('option',{name:'점검 중',exact:true}).click();
+  await statuses.getByRole('button',{name:/^점검 중/}).click();
+  await expect(statuses.getByRole('button',{name:/^점검 중/})).toHaveAttribute('aria-pressed','true');
   await expect(cards(page)).not.toHaveCount(0);
   for(const card of await cards(page).all())await expect(card).toContainText('점검 중');
   await search.fill('없는 위치');
   await expect(cards(page)).toHaveCount(0);
   await panel(page).getByRole('button',{name:'검색 초기화',exact:true}).click();
   await expect(cards(page)).toHaveCount(6);
+});
+
+test('conveyor cards fit one desktop screen and keep the facts aligned',async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto(catalogURL);
+  await expect(cards(page)).toHaveCount(6);
+  for(const card of await cards(page).all())await expect(card).toBeInViewport({ratio:1});
+  const facts=await cards(page).locator('dl').evaluateAll(lists=>lists.map(list=>{
+    const values=[...list.querySelectorAll('dd')];
+    return {
+      margins:values.map(value=>getComputedStyle(value).marginInlineStart),
+      starts:new Set(values.map(value=>Math.round(value.getBoundingClientRect().left))).size,
+    };
+  }));
+  for(const {margins,starts} of facts) {
+    expect(margins).toEqual(['0px','0px']);
+    expect(starts).toBe(1);
+  }
+  // At the end of the page the floating settings button leaves the last card's action free.
+  await panel(page).evaluate(element=>element.scrollTo(0,element.scrollHeight));
+  const action=await cards(page).last().getByRole('button',{name:/상세 보기$/}).boundingBox();
+  const settings=await page.getByRole('button',{name:'화면 조정',exact:true}).boundingBox();
+  expect(action.y+action.height).toBeLessThanOrEqual(settings.y);
 });
 
 test('conveyor details expose base information and units and restore keyboard focus',{tag:'@mobile'},async({page})=>{
@@ -73,6 +101,11 @@ test('conveyor details expose base information and units and restore keyboard fo
   const detail=page.getByRole('dialog',{name:'컨베이어 상세',exact:true});
   await expect(detail).toBeVisible();
   await expect(detail).toContainText(name);
+  // Each value starts under its label instead of taking the browser's definition indent.
+  const indents=await detail.locator('dl > div').evaluateAll(rows=>rows.map(row=>
+    Math.round(row.querySelector('dd').getBoundingClientRect().left-row.querySelector('dt').getBoundingClientRect().left)));
+  expect(indents.length).toBeGreaterThan(0);
+  expect(indents.every(indent=>indent===0)).toBe(true);
   await expect(detail.getByRole('heading',{name:'기본 정보',exact:true})).toBeVisible();
   await expect(detail.getByRole('heading',{name:/하위 유닛/})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);

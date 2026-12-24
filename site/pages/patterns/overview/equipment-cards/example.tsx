@@ -17,7 +17,7 @@ const equipment: Equipment[] = [
   { id: "CV-03", name: "출고 컨베이어", status: "running", location: "C동 출고장", rate: 89, inspected: "2026-11-10" },
 ];
 const statusLabels: Record<EquipmentStatus, string> = { running: "가동", inspection: "점검", stopped: "정지" };
-const statusColors: Record<EquipmentStatus, ChipColor> = { running: "success", inspection: "warning", stopped: "danger" };
+const statusColors: Record<EquipmentStatus, ChipColor> = { running: "success", inspection: "warning", stopped: "neutral" };
 
 export function EquipmentCardsDemo() {
   const [query, setQuery] = React.useState("");
