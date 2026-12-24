@@ -11,7 +11,11 @@
   --_table-scroll-inset: var(--_table-frame-width);
   /* The shades never cover the lines above the first row and below the last one. */
   --_table-scroll-block-inset: 1px;
-  --_table-scroll-fade: color-mix(in srgb, var(--canvas) 70%, transparent);
+  /*
+   * Black in both themes, at the density of --shadow-popup, so columns read as
+   * passing under the edge instead of being washed out by the canvas color.
+   */
+  --_table-scroll-fade: rgb(0 0 0 / 10%);
   --_table-scroll-start-inset: 0px;
   --_table-scroll-layer: 2;
   --_table-scroll-height: 0px;
@@ -29,6 +33,10 @@
    */
   outline: var(--_table-frame-width) solid var(--border);
   outline-offset: calc(-1 * var(--_table-frame-width));
+
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    --_table-scroll-fade: rgb(0 0 0 / 32%);
+  }
 
   /*
    * The table asks for the side lines and its nearest scroll area draws them. A
