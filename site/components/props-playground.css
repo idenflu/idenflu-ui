@@ -116,6 +116,57 @@
   border-top: 1px solid var(--border-subtle);
 }
 
+/* The button that opens the editor belongs to the code below it. */
+.site-playground-source,
+.site-playground-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-02);
+  min-width: 0;
+}
+
+.site-playground-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-02) var(--space-03);
+}
+
+.site-playground-editor-header {
+  flex-wrap: wrap;
+  padding-block: var(--space-01);
+}
+
+.site-playground-editor-actions {
+  display: flex;
+  gap: var(--space-02);
+}
+
+/* The size and font of CodeBlock's own body. */
+.site-playground-editor-body {
+  min-width: 0;
+  border-top: 1px solid var(--border);
+  font: var(--_code-size) / max(1.4em, var(--line-height-control)) var(--_code-font);
+}
+
+.site-playground-problem {
+  display: grid;
+  gap: var(--space-01);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+
+  & > strong {
+    color: var(--text-danger);
+    font-weight: var(--font-weight-medium);
+  }
+
+  &:empty {
+    display: none;
+  }
+}
+
 @media (max-width: 720px) {
   .site-playground-workspace {
     grid-template-columns: minmax(0, 1fr);

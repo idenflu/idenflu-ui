@@ -90,13 +90,14 @@ export function ButtonPlaygroundDemos() {
       id="button-playground"
       numbered={false}
       title="조합 편집기"
-      description="variant, color, size와 비활성·처리 중 상태를 바꾸면 미리보기와 아래 코드가 함께 바뀝니다. 복사한 코드는 같은 버튼과 누른 횟수 표시를 만들고, 링크 복사는 현재 조합을 여는 주소를 복사합니다."
+      description="variant, color, size와 비활성·처리 중 상태를 바꾸면 미리보기와 아래 코드가 함께 바뀝니다. 복사한 코드는 같은 버튼과 누른 횟수 표시를 만들고, 링크 복사는 현재 조합을 여는 주소를 복사합니다. 코드 직접 수정을 누르면 코드를 고치면서 결과를 확인할 수 있습니다."
     >
       <PropsPlayground
         label="Button"
         controls={buttonPlaygroundControls}
         defaults={buttonPlaygroundDefaults}
         code={buttonPlaygroundCode}
+        editable
       >
         {(values) => <ButtonPlaygroundExample values={values} />}
       </PropsPlayground>

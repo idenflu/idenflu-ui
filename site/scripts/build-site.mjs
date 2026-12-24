@@ -37,6 +37,14 @@ async function buildAssets(destination) {
   }
 }
 
+/** Folders of the packages only the documentation bundles, such as the code editor of the playgrounds. */
+function documentPackages(metafile) {
+  const root = resolve(system, 'node_modules') + '/';
+  const used = Object.values(metafile.outputs).flatMap(output => Object.entries(output.inputs))
+    .filter(([, input]) => input.bytesInOutput > 0).map(([file]) => resolve(file)).filter(file => file.startsWith(root));
+  return [...new Set(used.map(file => root + /^(?:@[^/]+\/)?[^/]+/.exec(file.slice(root.length))[0]))].sort();
+}
+
 export async function buildSite(destination = resolve(system, 'docs-dist'), { hashed = false } = {}) {
   const metadata = resolve(site, 'dist');
   const routes = JSON.parse(await readFile(resolve(site, 'routes.json'), 'utf8'));
@@ -66,6 +74,7 @@ export async function buildSite(destination = resolve(system, 'docs-dist'), { ha
     splitting: true, chunkNames: 'part-[hash]',
     format: 'esm', target: 'es2020', minify: hashed,
     nodePaths: [packageModules],
+    metafile: true,
     // Documentation consumes the same public build as an installed application.
     alias: browserAliases,
   });
@@ -75,10 +84,14 @@ export async function buildSite(destination = resolve(system, 'docs-dist'), { ha
   const docs = (await Promise.all(documentStyles.map(name => readFile(resolve(site, 'styles', name), 'utf8')))).join('\n') + '\n' + await readFile(resolve(site, 'styles/site.css'), 'utf8');
   const packageNotices = await readFile(resolve(packageRoot, 'dist/THIRD_PARTY_NOTICES.txt'), 'utf8');
   // React is external in the npm package but bundled into the documentation app.
-  const documentNotices = await Promise.all(['react', 'react-dom', 'scheduler'].map(async name => {
-    const folder = resolve(packageModules, name);
+  const documentNotices = await Promise.all([
+    ...['react', 'react-dom', 'scheduler'].map(name => resolve(packageModules, name)),
+    ...documentPackages(result.metafile),
+  ].map(async folder => {
     const pkg = JSON.parse(await readFile(resolve(folder, 'package.json'), 'utf8'));
-    const license = await readFile(resolve(folder, 'LICENSE'), 'utf8');
+    const { name } = pkg;
+    const file = (await readdir(folder)).find(entry => /^licen[cs]e(\.(md|txt))?$/i.test(entry));
+    const license = file ? await readFile(resolve(folder, file), 'utf8') : '';
     if (!license.trim()) throw new Error(`${name} LICENSE가 비어 있습니다.`);
     return `${name} ${pkg.version}\n\n${license}`;
   }));

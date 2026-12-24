@@ -49,6 +49,7 @@ test('북마크 reaches examples that label a bookmark, not icon lists that ment
   // The bookmark copy code has its own contents heading, so its labels lead to it as well.
   assert.deepEqual(sections, [
     'foundations/icons?section=icon-fill-variants',
+    'components/buttons?section=button-toggle',
     'components/icon-button?section=icon-button-states',
     'components/icon-button?section=icon-button-bookmark-example',
   ]);

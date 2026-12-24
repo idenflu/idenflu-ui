@@ -63,5 +63,10 @@ test('distribution is deterministic and contains React documentation and license
       assert(notices.includes(`${name} ${pkg.version}\n\n${license}`), `${name} version and full license must be distributed`);
     }
     assert(notices.includes('Meta Platforms, Inc. and affiliates.'));
+    // Bundled only by the playground code editor of the documentation.
+    for (const name of ['sucrase', '@codemirror/view', '@lezer/javascript']) {
+      const { version } = JSON.parse(await readFile(resolve(project, 'node_modules', name, 'package.json'), 'utf8'));
+      assert(notices.includes(`${name} ${version}\n\n`), `${name} notice must be distributed`);
+    }
   } finally { await rm(folder, { recursive: true, force: true }); }
 });

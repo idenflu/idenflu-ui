@@ -261,6 +261,8 @@ test('link and code copying are separate keyboard actions, each with its own res
   const link = await button.copyLink();
   expect(link).toContain('#/components/buttons?section=button-playground-title&props=');
   await page.keyboard.press('Tab');
+  await expect(button.button('코드 직접 수정')).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(button.button('코드 복사')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(button.root.getByText('코드를 복사했습니다.', {exact: true})).toBeVisible();
