@@ -104,6 +104,11 @@ export function TabsDemos() {
             열고 닫는 작업 탭만 closable과 onClose를 지정합니다.
           </li>
           <li>
+            다른 탭을 선택하면 선택 표시선이 새 탭으로 이동합니다. 전환
+            시간은 --motion-fast를 따르고, 동작 줄이기 설정에서는 바로
+            바뀝니다.
+          </li>
+          <li>
             가로 탭이 넘치면 이동 버튼과 전체 탭 버튼을 기본으로 제공합니다.
             앱에서 같은 기능을 이미 만들었다면 이동 버튼은 .idsTabs-scroll,
             전체 탭 버튼은 .idsTabs-allTabs를 display: none으로 숨겨 두 번

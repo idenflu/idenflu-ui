@@ -5,6 +5,7 @@ import { IconButton } from '../icon-button/IconButton';
 import { Popover } from '../popover/Popover';
 import { dataAttributes, focusWithin, type FocusWithinProps } from '../../shared/forwarded-props';
 import { useClientLayoutEffect } from '../../shared/use-client-layout-effect';
+import { slideIndicator } from '../../shared/slide-indicator';
 import { useValue } from '../../shared/use-value';
 import { useLocale } from '../locale/LocaleProvider';
 import type { Size } from '../../shared/types';
@@ -92,6 +93,20 @@ const tabsClasses = cva('idsTabs-root', {
   },
 });
 
+/** Covers a tab with the indicator, in the coordinates of the scrolled list. */
+function placeIndicator(indicator: HTMLElement, tab: HTMLElement) {
+  const list = indicator.parentElement!;
+  const bounds = list.getBoundingClientRect(), rect = tab.getBoundingClientRect();
+  const x = list.offsetWidth ? bounds.width / list.offsetWidth || 1 : 1;
+  const y = list.offsetHeight ? bounds.height / list.offsetHeight || 1 : 1;
+  const left = (rect.left - bounds.left) / x - list.clientLeft + list.scrollLeft;
+  const top = (rect.top - bounds.top) / y - list.clientTop + list.scrollTop;
+  Object.assign(indicator.style, { transform: `translate(${left}px, ${top}px)`, width: `${rect.width / x}px`, height: `${rect.height / y}px` });
+  // The line follows the tab's rounded corners.
+  const style = tab.ownerDocument.defaultView?.getComputedStyle(tab);
+  if (style) indicator.style.borderRadius = style.borderRadius;
+}
+
 export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({items, label, value, defaultValue, onValueChange, onClose, orientation = 'horizontal', size = 'md', id: idProp, className, onFocus, onBlur, ...rest}, ref) {
   const first = items.find(item => !item.disabled)?.value ?? '';
   const [current, setCurrent] = useValue(value, defaultValue ?? first, onValueChange);
@@ -160,6 +175,20 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
     setOverflow(orientation === 'horizontal' && container.scrollWidth > container.clientWidth + start + end + 1);
     trackHidden.current();
   };
+  const indicator = React.useRef<HTMLSpanElement>(null);
+  const indicated = React.useRef<HTMLButtonElement | null>(null);
+  useClientLayoutEffect(() => {
+    const bar = indicator.current, from = indicated.current;
+    const to = refs.current[items.findIndex(item => item.value === selected)] ?? null;
+    indicated.current = to;
+    if (!bar) return;
+    // Only slide between tabs that are both still shown.
+    if (!from || !to || from === to || !bar.getAnimations || !list.current?.contains(from) || !from.getClientRects().length || !to.getClientRects().length) {
+      bar.hidden = true;
+      return;
+    }
+    return slideIndicator(bar, from, to, placeIndicator);
+  }, [selected, orientation]);
   // Where a scroll button is taking the list, until the list comes to rest.
   const heading = React.useRef<number | null>(null);
   const restTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -399,6 +428,7 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
       const tab = <button ref={node => { refs.current[index] = node; }} type="button" role="tab" className="idsControl idsTabs-tab" data-size={size} id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`} aria-selected={item.value === selected} aria-keyshortcuts={closable ? 'Delete' : undefined} aria-describedby={closable && !item.disabled ? closeHint : undefined} tabIndex={item.value === selected ? 0 : -1} disabled={item.disabled} onClick={() => setCurrent(item.value)} onKeyDown={event => onKeyDown(event, index)} onPointerEnter={closable ? () => hoverClose(index, true) : undefined} onPointerLeave={closable ? () => hoverClose(index, false) : undefined}>{item.label}</button>;
       return closable ? <div className="idsTabs-item" key={item.value}>{tab}</div> : <React.Fragment key={item.value}>{tab}</React.Fragment>;
     })}
+    <span ref={indicator} className="idsTabs-indicator" aria-hidden="true" hidden />
   </div>{closableItems.length > 0 && <div ref={closeLayer} className="idsTabs-closeLayer" role="group" aria-label={text.closeGroup(label)}>
     <span id={closeHint} hidden>{text.closeHint}</span>
     {closableItems.map(({ item, index }) => <span key={item.value} className="idsTabs-closeSlot" data-tab-index={index}>

@@ -154,7 +154,7 @@ test('issue #224: the keyboard skips the scroll buttons and still brings each ta
   await expect(allButton(page)).toBeFocused();
   await page.keyboard.press(tabKey(browserName));
   await expect(page.getByRole('tabpanel')).toBeFocused();
-  const owned = await page.getByRole('tablist').evaluate(list => [...list.children].map(child => child.getAttribute('role')));
+  const owned = await page.getByRole('tablist').evaluate(list => [...list.children].filter(child => child.getAttribute('aria-hidden') !== 'true').map(child => child.getAttribute('role')));
   expect(owned).toEqual(labels.map(() => 'tab'));
 });
 

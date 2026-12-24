@@ -5,6 +5,7 @@ import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared
 import { type Size } from "../../shared/types";
 import { useValue } from "../../shared/use-value";
 import { useFormReset } from "../../shared/use-form-reset";
+import { slideIndicator } from "../../shared/slide-indicator";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 
 export interface SegmentedOption {
@@ -109,7 +110,7 @@ function itemBox(item: HTMLElement) {
   };
 }
 
-function placeIndicator(indicator: HTMLSpanElement, item: HTMLButtonElement) {
+function placeIndicator(indicator: HTMLElement, item: HTMLButtonElement) {
   const { left, top, width, height } = itemBox(item);
   indicator.style.transform = `translate(${left}px, ${top}px)`;
   indicator.style.width = `${width}px`;
@@ -140,25 +141,7 @@ function useSelectionMotion(current: string, enabled: boolean) {
       return;
     }
 
-    // On rapid changes, let the running transition retarget from its current position.
-    if (bar.hidden) {
-      placeIndicator(bar, from);
-      bar.hidden = false;
-      void bar.offsetWidth; // Establish the starting position before setting the target.
-    }
-    placeIndicator(bar, to);
-    const transitions = bar.getAnimations();
-    if (!transitions.length) {
-      bar.hidden = true;
-      return;
-    }
-    let active = true;
-    Promise.allSettled(transitions.map((animation) => animation.finished)).then(() => {
-      if (active) bar.hidden = true;
-    });
-    return () => {
-      active = false;
-    };
+    return slideIndicator(bar, from, to, placeIndicator);
   }, [current, enabled]);
   return { selected, indicator };
 }

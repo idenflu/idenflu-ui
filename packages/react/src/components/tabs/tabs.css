@@ -3,6 +3,7 @@
 }
 
 .idsTabs-list {
+  position: relative;
   display: flex;
   max-width: 100%;
   overflow-x: auto;
@@ -45,6 +46,32 @@
     color: var(--text-disabled);
     background: transparent;
     cursor: not-allowed;
+  }
+}
+
+/* 탭을 바꾸는 동안에만 보이며 이전 탭에서 새 탭으로 움직인다. 멈춘 뒤의 선택 표시는 탭이 직접 그린다. */
+.idsTabs-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  pointer-events: none;
+  box-shadow: inset 0 -2px var(--primary);
+
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    transition: transform var(--motion-fast) var(--motion-easing),
+      width var(--motion-fast) var(--motion-easing),
+      height var(--motion-fast) var(--motion-easing);
+  }
+}
+
+.idsTabs-list:has(> .idsTabs-indicator:not([hidden])) .idsTabs-tab[aria-selected="true"] {
+  &:not(:focus-visible) {
+    box-shadow: none;
+  }
+
+  &::after {
+    content: none;
   }
 }
 
@@ -353,6 +380,19 @@
       &:focus-visible {
         box-shadow: inset 0 0 0 2px var(--focus);
       }
+    }
+  }
+
+  & > .idsTabs-list > .idsTabs-indicator {
+    box-shadow: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0;
+      width: 2px;
+      background: var(--primary);
     }
   }
 
