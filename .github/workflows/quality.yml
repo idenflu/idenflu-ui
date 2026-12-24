@@ -61,7 +61,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: >-
           npm run check:quality -- --dir "$RUNNER_TEMP"
-          --output "$RUNNER_TEMP/component-quality.json" ${{ success() && '--ci' || '' }}
+          --output "$RUNNER_TEMP/component-quality.json" ${{ job.status == 'success' && '--ci' || '' }}
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
