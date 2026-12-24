@@ -479,7 +479,7 @@ test('app selection colors still reach lists, tables, Segmented and Pagination',
   for (const locator of [
     page.getByRole('button', {name:'현재 프로젝트'}),
     tableRow,
-    page.getByRole('group', {name:'조회 기간'}).getByRole('button', {name:'주간'}),
+    page.getByRole('group', {name:'조회 기간', exact:true}).getByRole('button', {name:'주간'}),
     page.getByRole('button', {name:'2페이지'}),
   ]) {
     await expect.poll(() => surfaceOf(locator)).toEqual(app.selected);
@@ -510,6 +510,8 @@ test('Segmented and Pagination keep the current value apart from hover and focus
       h('form', {id:'period-form'}, h(Segmented, {label:'조회 기간', name:'period', options:periods, defaultValue:'week'})),
       h(Segmented, {label:'보기 방식', size:'sm', options:views, defaultValue:'list'}),
       h(Segmented, {label:'비활성 기간', options:periods, defaultValue:'week', disabled:true}),
+      h('fieldset', {disabled:true, style:{border:0, margin:0, padding:0}}, h(Segmented, {label:'묶음 비활성 기간', options:periods, defaultValue:'week'})),
+      h(Segmented, {label:'일부 비활성 기간', options:periods.map(item => ({...item, disabled:item.value !== 'week'})), defaultValue:'week'}),
       h(Pages, {label:'첫 페이지 목록', initial:1}),
       h(Pages, {label:'중간 페이지 목록', initial:5}),
       h(Pages, {label:'마지막 페이지 목록', initial:10}),
@@ -521,7 +523,7 @@ test('Segmented and Pagination keep the current value apart from hover and focus
   const ring = ' 0px 0px 0px 2px inset';
 
   // Segmented: the selected item keeps its fill and a 1px accent border; hover and focus look different.
-  const period = page.getByRole('group', {name:'조회 기간'});
+  const period = page.getByRole('group', {name:'조회 기간', exact:true});
   const [day, week, month] = ['일간', '주간', '월간'].map(name => period.getByRole('button', {name}));
   await expect(week).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(() => surfaceOf(week)).toEqual(t['surface-selected']);
@@ -554,11 +556,11 @@ test('Segmented and Pagination keep the current value apart from hover and focus
 
   const icons = page.getByRole('group', {name:'보기 방식'});
   expect(await edge(icons.getByRole('button', {name:'목록'}))).toBe(accent);
-  const disabledWeek = page.getByRole('group', {name:'비활성 기간'}).getByRole('button', {name:'주간'});
+  const disabledWeek = page.getByRole('group', {name:'비활성 기간', exact:true}).getByRole('button', {name:'주간'});
   await expect(disabledWeek).toBeDisabled();
   await expect.poll(() => surfaceOf(disabledWeek)).toEqual(t['surface-selected']);
   expect(await edge(disabledWeek)).toBe(rgb(t['text-disabled']));
-  const disabledGroup = page.getByRole('group', {name:'비활성 기간'});
+  const disabledGroup = page.getByRole('group', {name:'비활성 기간', exact:true});
   await expect(disabledGroup).toHaveAttribute('aria-disabled', 'true');
   await expect.poll(() => disabledGroup.evaluate(element => getComputedStyle(element).backgroundColor))
     .toEqual(await disabledGroup.evaluate(element => {
@@ -571,6 +573,11 @@ test('Segmented and Pagination keep the current value apart from hover and focus
     }));
   const disabledDay = disabledGroup.getByRole('button', {name:'일간'});
   await expect(disabledDay).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  // A surrounding fieldset disables the options without telling the group, which has to look the same.
+  const track = name => page.getByRole('group', {name, exact:true}).evaluate(element => getComputedStyle(element).backgroundColor);
+  expect(await track('묶음 비활성 기간')).toBe(await track('비활성 기간'));
+  expect(await track('일부 비활성 기간')).toBe(await track('조회 기간'));
+  expect(await track('조회 기간')).not.toBe(await track('비활성 기간'));
 
   // Selecting another value moves the accent border and the submitted value.
   await month.click();
@@ -592,6 +599,8 @@ test('Segmented and Pagination keep the current value apart from hover and focus
     await expect.poll(() => surfaceOf(current)).toEqual(t['surface-selected']);
     await expect(current).toHaveCSS('color', rgb(t['text-accent']));
     await expectReadable(current, `${theme} ${label} current page`);
+    // Only the current page has a fill, so the other numbers take the background they are on.
+    await expect(neighbour).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     if (disabledName) {
       const disabled = nav.getByRole('button', {name:disabledName, exact:true});
       await expect(disabled).toBeDisabled();

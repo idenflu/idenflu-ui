@@ -16,7 +16,7 @@
   padding: 0 var(--control-padding-inline);
   border: 1px solid transparent;
   border-radius: var(--control-radius);
-  background: var(--surface-raised);
+  background: transparent;
   color: var(--text-secondary);
   font-family: var(--font-family-body, inherit);
   font-size: var(--font-size-body);

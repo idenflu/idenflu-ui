@@ -32,8 +32,11 @@
     outline-offset: -1px;
   }
 
-  /* Items stay transparent when disabled, so a fully disabled group paints the track instead. */
-  &[aria-disabled="true"] {
+  /*
+   * Items stay transparent when disabled, so a fully disabled group paints the track instead,
+   * whether the group, each option or a surrounding fieldset disables it.
+   */
+  &:not(:has(> .idsSegmented-item:enabled)) {
     background: var(--surface-disabled);
   }
 
