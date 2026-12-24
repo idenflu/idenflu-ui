@@ -229,10 +229,12 @@ test('charts need only styles.css, keep 3:1 against a card and leave the host pa
 
   // The visible size of the number text follows the package, not the 18px host page.
   await expect(page.locator('#default .idsChart-value').first()).toHaveCSS('font-size', '12px');
-  // Stack totals lead, with each part between its total and the axis. Pie labels keep their own weight.
+  // Values inside bars and slices sit between the axis and the totals or main legend values.
   for (const [selector, weight] of [
     ['#stacked .idsChart-value', '600'], ['#stacked .idsBarChart-inside', '500'],
-    ['#stacked .idsChart-axis', '400'], ['#pies .idsPieChart-label', '600'],
+    ['#stacked .idsChart-axis', '400'], ['#pies .idsPieChart-number:last-child', '600'],
+    ['#pies .idsPieChart-root:first-child .idsPieChart-label', '500'],
+    ['#pies .idsPieChart-root:last-child .idsPieChart-label', '500'],
   ]) {
     const label = page.locator(selector).first();
     await expect(label).toHaveCSS('font-size', '12px');
