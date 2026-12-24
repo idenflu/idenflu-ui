@@ -296,7 +296,6 @@
     padding-inline: var(--space-04);
     border-bottom: 1px solid var(--border-subtle);
     vertical-align: middle;
-    overflow-wrap: anywhere;
   }
 
   & :where(.idsTable-headerCell) {

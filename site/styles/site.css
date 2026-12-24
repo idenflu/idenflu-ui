@@ -574,7 +574,6 @@
   color: var(--text-secondary);
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
-  word-break: keep-all;
 }
 .site-field-meta {
   display: flex;
@@ -1302,6 +1301,8 @@
   display: grid;
   gap: var(--space-02);
   color: var(--text-secondary);
+  /* 긴 속성 이름도 좁은 화면 안에서 줄을 바꾼다. */
+  overflow-wrap: anywhere;
 }
 .site-grid-reference-notes dt {
   color: var(--text);

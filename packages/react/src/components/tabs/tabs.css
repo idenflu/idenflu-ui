@@ -273,7 +273,6 @@
   & > .idsTabs-allLabel {
     flex: 1 1 auto;
     min-width: 0;
-    overflow-wrap: anywhere;
   }
 
   & > .idsIcon-root {
@@ -357,8 +356,6 @@
       width: 100%;
       text-align: start;
       white-space: normal;
-      word-break: keep-all;
-      overflow-wrap: anywhere;
 
       & .idsIcon-root {
         color: inherit;

@@ -33,7 +33,6 @@
   border: 1px solid var(--border);
   border-radius: var(--control-radius);
   background: var(--surface-raised);
-  word-break: keep-all;
 }
 .chart-metrics {
   display: grid;
@@ -118,14 +117,7 @@
 .chart-preview .chart-table {
   min-width: 0;
 
-  /*
-   * A number and its unit stay on one line. Long names in the header wrap between words,
-   * and a table that still does not fit scrolls inside its region.
-   */
-  & :is(th, td) {
-    overflow-wrap: normal;
-    word-break: keep-all;
-  }
+  /* A number and its unit stay on one line. A table that does not fit scrolls inside its region. */
   & :is(th, td):not(:first-child) { text-align: end; }
   & :is(tbody th, td) { white-space: nowrap; }
   /* A fixed width: a percentage would let the trend take the room of the numbers. */

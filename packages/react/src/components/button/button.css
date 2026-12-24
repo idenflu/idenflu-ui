@@ -10,13 +10,11 @@
   gap: var(--space-02);
   line-height: var(--line-height-body);
   min-height: var(--control-height);
-  overflow-wrap: anywhere;
   padding: 0 var(--control-padding-inline);
   transition: background-color var(--motion-fast) var(--motion-easing),
     color var(--motion-fast) var(--motion-easing);
   width: fit-content;
   max-width: 100%;
-  word-break: keep-all;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;

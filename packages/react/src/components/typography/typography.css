@@ -122,6 +122,84 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Line breaks */
+
+/*
+ * Korean text wraps between words instead of after any letter, and a word longer than its box
+ * still breaks inside it. A new text slot joins one of the two lists. Tabs and Splitter panels
+ * hold whole app screens, so they are left out and follow the app. Zero specificity keeps app
+ * rules in charge.
+ */
+:where(
+  .idsAccordion-title,
+  .idsAlert-body,
+  .idsButton-root,
+  .idsCard-label,
+  .idsCard-title,
+  .idsCard-description,
+  .idsCard-footer,
+  .idsChart-legend,
+  .idsChart-tooltip,
+  .idsChart-note,
+  .idsChart-empty,
+  .idsChip-root,
+  .idsCommandPalette-root,
+  .idsDataGrid-heading,
+  .idsDataGrid-status,
+  .idsDataGrid-customFooter,
+  .idsDataGrid-exportError,
+  .idsDataState-status,
+  .idsDatePicker-cell,
+  .idsDatePicker-rangeSummary,
+  .idsDateTimePicker-rangeTab,
+  .idsDateTimePicker-summary,
+  .idsDateTimePicker-selectionError,
+  .idsDialog-root > header,
+  .idsDialog-title,
+  .idsDialog-content,
+  .idsDivider-label,
+  .idsDropdownMenu-item,
+  .idsEmptyState-root,
+  .idsField-label,
+  .idsField-helper,
+  .idsFileUpload-dropzone,
+  .idsList-root,
+  .idsSelectableList-root,
+  .idsSegmented-item,
+  .idsSelect-popup,
+  .idsSelection,
+  .idsSelectionGroup-label,
+  .idsSlides-title,
+  .idsSlides-description,
+  .idsTabs-tab,
+  .idsTabs-allItem,
+  .idsTimePicker-empty,
+  .idsToast-message,
+  .idsTooltip-content,
+  .idsTree-root
+) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * These also stay as wide as their longest word, so a short label keeps to one line beside a
+ * long text or in a table column. Areas that hold app content belong here.
+ */
+:where(
+  .idsHeading-root,
+  .idsText-root,
+  .idsCaption-root,
+  .idsAccordion-body,
+  .idsDataGrid-selectionLabel,
+  .idsPopover-content,
+  .idsStepper-label,
+  .idsTable-cell
+) {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
 /* Overflow */
 
 /*

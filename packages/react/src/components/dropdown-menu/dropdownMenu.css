@@ -49,7 +49,6 @@
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
   text-align: start;
-  overflow-wrap: anywhere;
 
   &:first-child {
     border-top-left-radius: var(--_menu-item-radius);

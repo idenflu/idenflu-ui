@@ -33,11 +33,6 @@
     var(--selection-inline-size) + var(--selection-gap)
   );
   color: var(--text-secondary);
-  overflow-wrap: anywhere;
-}
-
-.idsSelection-labelText {
-  overflow-wrap: anywhere;
 }
 
 /* hideLabel keeps the label text as the accessible name and shows only the control. */

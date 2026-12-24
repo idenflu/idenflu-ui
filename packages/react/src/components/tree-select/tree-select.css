@@ -48,8 +48,6 @@
 
 .idsTreeSelect-label {
   min-width: 0;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
 }
 
 /* 검색어와 일치한 글자. 현재 항목의 강조색과 비활성 색은 그대로 둔다. */

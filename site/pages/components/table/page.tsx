@@ -1101,6 +1101,11 @@ export function TablePage() {
           showSideBorders를 지정합니다.
         </li>
         <li>
+          열은 가장 긴 낱말보다 좁아지지 않으며, 열이 다 들어가지 않으면 표 안에서 가로로
+          스크롤합니다. 긴 주소나 파일 이름을 여러 줄로 표시하려면 그 셀에
+          <code>overflow-wrap: anywhere</code>를 지정합니다.
+        </li>
+        <li>
           머리글 셀에는 scope를 지정하고, 스크롤 영역에는 scrollLabel로
           이름을 붙입니다.
         </li>

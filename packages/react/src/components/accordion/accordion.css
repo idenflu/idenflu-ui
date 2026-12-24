@@ -52,5 +52,4 @@
   margin-block-start: var(--space-04);
   padding-inline: var(--space-03) calc(var(--space-03) + var(--space-08));
   color: var(--text-secondary);
-  word-break: keep-all;
 }

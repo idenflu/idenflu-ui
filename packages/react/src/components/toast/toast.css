@@ -35,8 +35,6 @@
     flex: 1;
     min-width: 0;
     margin: 0;
-    overflow-wrap: anywhere;
-    word-break: keep-all;
   }
 
   & > .idsToast-action {

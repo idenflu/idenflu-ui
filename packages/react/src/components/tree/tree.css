@@ -32,7 +32,6 @@
   font-size: var(--font-size-body);
   line-height: var(--line-height-control);
   text-align: start;
-  overflow-wrap: anywhere;
   cursor: pointer;
 
   &:focus-visible {

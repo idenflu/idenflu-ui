@@ -29,6 +29,9 @@
   background: var(--canvas);
   color: var(--text);
   font: var(--font-size-body) / var(--line-height-body) var(--font-family-body);
+  /* The rule the consumer guide gives apps for their own text. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .docs-app :where(.sidebar a, .docs-topbar a, .overview-links a, .page-pagination a) {
@@ -203,14 +206,12 @@
   color: var(--text-secondary);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
-  word-break: keep-all;
 }
 .doc-version-notice {
   margin-top: var(--space-03);
   color: var(--text-secondary);
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
-  word-break: keep-all;
 }
 .route-view .component-panel,
 .route-view .component-panel:nth-child(even),
@@ -354,7 +355,6 @@
 }
 .route-overview {
   container-type: inline-size;
-  word-break: keep-all;
   overflow-wrap: anywhere;
 }
 .route-overview .hero {
@@ -560,7 +560,6 @@
 .overview-links p {
   margin-top: var(--space-02);
   color: var(--text-secondary);
-  word-break: keep-all;
 }
 .overview-framework-list {
   margin: var(--space-07) 0 0;
@@ -911,7 +910,6 @@
     border-inline-start: 2px solid transparent;
     padding-inline: var(--space-03) var(--space-01);
     color: var(--text-secondary);
-    word-break: keep-all;
   }
   .docs-toc a:hover {
     color: var(--text);

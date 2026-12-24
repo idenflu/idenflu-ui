@@ -20,7 +20,6 @@
   max-inline-size: 100%;
   padding: 0;
   color: var(--text);
-  overflow-wrap: anywhere;
 }
 
 /* Each label already has the click height of a field, so rows need no extra gap. */

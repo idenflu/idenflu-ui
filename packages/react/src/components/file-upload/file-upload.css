@@ -118,7 +118,6 @@
 .idsFileUpload-fileName {
   min-inline-size: 0;
   font-weight: var(--font-weight-medium);
-  overflow-wrap: anywhere;
 }
 
 .idsFileUpload-remove {

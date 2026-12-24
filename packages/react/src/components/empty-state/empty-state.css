@@ -5,8 +5,6 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  overflow-wrap: anywhere;
-  word-break: keep-all;
 
   & > * {
     max-width: min(100%, 480px);

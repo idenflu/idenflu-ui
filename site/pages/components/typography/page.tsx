@@ -60,7 +60,7 @@ export function TypographyPage() {
       <Section
         id="text-basic"
         title="Text 굵기와 색"
-        description="본문 크기로 문단과 문장 안의 글자를 표시합니다. 굵기와 색으로 중요도를 구분합니다."
+        description="본문 크기로 문단과 문장 안의 글자를 표시합니다. 굵기와 색으로 중요도를 구분합니다. 한글은 띄어쓰기에서 줄을 바꾸고, 영역보다 긴 낱말만 중간에서 끊습니다."
       >
         <TextStylesExample />
         <CodeBlock code={sources["typography/text"]} language="tsx" copy aria-label="Text 굵기와 색 코드" />

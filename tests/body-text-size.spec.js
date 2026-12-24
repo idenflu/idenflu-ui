@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const { mountPackage } = require('./fixtures/mount-package.cjs');
 
 // #163: these elements inherited the page text, 16px when only styles.css is loaded.
-const long = '선택한 항목을 다른 프로젝트의 보관함으로 옮기고 담당자에게 알림 보내기';
+const long = '선택한 항목을 다른 프로젝트의 보관함으로 옮기고 담당자에게 알리기';
 const source = `
   const options = [{value: 'a', label: '서울'}, {value: 'b', label: '${long}'}, {value: 'c', label: '직접 구성'}];
   const renderOption = option => option.value === 'c' ? <span>{option.label}</span> : undefined;

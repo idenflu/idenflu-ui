@@ -497,8 +497,6 @@
   font-size: var(--font-size-body);
   line-height: var(--line-height-control);
   text-align: start;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
   cursor: pointer;
 
   @media (hover: hover) and (pointer: fine) {
@@ -568,8 +566,6 @@
   color: var(--text);
   font-size: var(--font-size-body);
   line-height: var(--line-height-control);
-  word-break: keep-all;
-  overflow-wrap: anywhere;
 }
 
 .idsSelect-valueLabel {
@@ -684,7 +680,6 @@
 
 .idsSelect-customOption {
   flex: 1;
-  overflow-wrap: anywhere;
 }
 
 .idsSelect-optionCopy,
@@ -698,8 +693,6 @@
 .idsSelect-optionLabel,
 .idsSelect-optionDescription {
   display: block;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
 }
 
 /* 본문 행간을 쓰면서 한 줄 옵션의 높이는 컨트롤 높이로 유지한다. */

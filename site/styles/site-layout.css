@@ -77,7 +77,6 @@
   color: var(--text-secondary);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
-  word-break: keep-all;
 }
 .palette h3 {
   margin-bottom: calc(var(--space-unit) * 2.5);
@@ -237,7 +236,6 @@
   color: var(--text-secondary);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
-  word-break: keep-all;
 }
 .save-button {
   margin-top: calc(var(--space-unit) * 7.5);
@@ -358,7 +356,6 @@ caption.sr-only {
   color: var(--text-secondary);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
-  word-break: keep-all;
 }
 .component-body {
   margin-top: var(--space-06);
@@ -689,7 +686,6 @@ caption.sr-only {
   color: var(--text-secondary);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
-  word-break: keep-all;
 }
 .example-row {
   margin-top: var(--space-05);
@@ -1171,7 +1167,6 @@ caption.sr-only {
   color: var(--text-secondary);
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
-  word-break: keep-all;
 }
 .spinner-size-list {
   display: flex;
@@ -1328,7 +1323,6 @@ caption.sr-only {
 .form-pattern-intro {
   max-width: 640px;
   color: var(--text-secondary);
-  word-break: keep-all;
 }
 .form-pattern-section + .form-pattern-section {
   margin-top: var(--space-12);
@@ -1344,7 +1338,6 @@ caption.sr-only {
 .form-pattern-heading p {
   margin-top: var(--space-02);
   color: var(--text-secondary);
-  word-break: keep-all;
 }
 .form-pattern-form {
   margin-top: var(--space-06);
@@ -1574,7 +1567,6 @@ img[src*="/icons/"] {
 .number-fields-section > p {
   margin-top: var(--space-02);
   color: var(--text-secondary);
-  word-break: keep-all;
 }
 .number-fields-grid {
   display: grid;

@@ -96,7 +96,6 @@
   & > :is(span, strong) {
     min-width: 0;
     max-width: 100%;
-    overflow-wrap: anywhere;
     font-variant-numeric: tabular-nums;
   }
 
@@ -113,7 +112,6 @@
   line-height: var(--line-height-caption);
   font-variant-numeric: tabular-nums;
   white-space: pre-line;
-  overflow-wrap: anywhere;
 
   & > span {
     display: block;

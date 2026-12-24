@@ -23,7 +23,6 @@
   & > .idsDivider-label {
     flex: none;
     max-width: calc(100% - 2 * var(--space-03) - var(--space-04));
-    overflow-wrap: anywhere;
     text-align: center;
   }
 }

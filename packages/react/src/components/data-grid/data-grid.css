@@ -245,7 +245,6 @@
 
   & strong {
     font-weight: var(--font-weight-semibold);
-    overflow-wrap: anywhere;
   }
 
   & > span {
@@ -428,7 +427,6 @@
     line-height: calc(var(--control-height) / 2);
     text-align: end;
     white-space: normal;
-    word-break: keep-all;
   }
 }
 
@@ -825,7 +823,6 @@
 
 .idsDataGrid-customFooter {
   min-width: 0;
-  overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 
   & > * {

@@ -104,8 +104,6 @@
 
 .idsStepper-label {
   min-width: 0;
-  word-break: keep-all;
-  overflow-wrap: break-word;
 }
 
 /* The check mark is hidden from assistive technology, so this text says the same. */

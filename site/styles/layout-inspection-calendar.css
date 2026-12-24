@@ -44,7 +44,7 @@
 .inspection-event:focus-visible,.inspection-agenda-item:focus-visible,.inspection-more:focus-visible { outline:2px solid var(--focus); outline-offset:1px; }
 .inspection-event strong { min-width:0; width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:var(--font-size-caption); font-weight:var(--font-weight-medium); }
 .inspection-event small,.inspection-event-time { color:var(--text-secondary); font-size:max(11px,calc(var(--font-size-base) - 3px)); }
-.inspection-event small { word-break:keep-all; overflow-wrap:anywhere; }
+.inspection-event small { overflow-wrap:anywhere; }
 .inspection-event[data-status="cancelled"] strong { text-decoration:line-through; color:var(--text-secondary); }
 .inspection-event--compact { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 var(--space-01); padding:var(--space-01); }
 .inspection-event--compact .inspection-event-time { font-variant-numeric:tabular-nums; }

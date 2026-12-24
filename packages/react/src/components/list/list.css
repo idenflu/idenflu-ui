@@ -79,6 +79,15 @@
 }
 
 /*
+ * What follows the text of a row, such as a date or a state, stays as wide as its longest
+ * word. The text itself gives up the width.
+ */
+:where(.idsList-item, .idsList-root li, .idsSelectableList-item)
+  > :where(:not(.idsIcon-root) ~ *) {
+  overflow-wrap: break-word;
+}
+
+/*
  * A chip starts from half of the row or its own text, whichever is shorter, and grows
  * into free space up to one line. So a short chip never gives up width to a long text,
  * and a long chip wraps beside the text instead of pushing past the row.
