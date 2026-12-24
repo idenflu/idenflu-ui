@@ -725,6 +725,17 @@ test('LineChart keeps the style of a series after another one is hidden, and emp
   await view.dispose();
 });
 
+test('LineChart treats an emphasizedKey that no series has as none, and emphasizes it again when it returns', async () => {
+  const emphasis = view => view.all('g[data-series]').map(node => node.dataset.emphasis);
+  const view = await fixture(line({ emphasizedKey: 'received' }));
+  assert.deepEqual(emphasis(view), ['quiet', 'strong']);
+  await view.render(line({ emphasizedKey: 'received', series: [{ key: 'done', label: '처리 완료' }] }));
+  assert.deepEqual(emphasis(view), [undefined]);
+  await view.render(line({ emphasizedKey: 'received' }));
+  assert.deepEqual(emphasis(view), ['quiet', 'strong']);
+  await view.dispose();
+});
+
 test('Sparkline has a name, no tab stop and fills only from zero', async () => {
   const view = await fixture(h(Sparkline, { label: '최근 접수', data: [36, null, 58], area: true, height: 40, formatValue: value => `${value}건` }));
   const image = view.container.querySelector('[role="img"]');

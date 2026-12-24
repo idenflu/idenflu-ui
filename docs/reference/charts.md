@@ -308,7 +308,7 @@ Idenflu UI가 제공할 차트의 범위와 기본 스타일, 그렇게 정한 �
 | `grid` | `grid` | 보조 눈금만 숨깁니다. 0 기준선과 축의 값은 남깁니다. |
 | `valueLabel` | `valueLabels` | `auto`와 `none`만 둡니다. 항상 표시하는 값을 두면 좁은 폭에서 숫자가 겹칩니다. `PieChart`는 적을 숫자를 `share`와 `value`로도 고르지만 조각에 들어가지 않으면 똑같이 생략합니다. |
 | `legend` | `legend` | `BarChart`와 `LineChart`는 `auto`·`top`·`bottom`·`right`·`none`, `ProportionBar`는 `none`, `PieChart`는 `right`가 기본이고 둘 다 `auto`가 없습니다. 정렬은 `legendAlign`으로 바꿉니다. 숨기면 이름을 화면의 다른 곳에 적어야 합니다. |
-| `emphasis` | `emphasizedKey` | 강조할 계열의 키를 받아 대상 없는 강조가 생기지 않습니다. |
+| `emphasis` | `emphasizedKey` | 강조할 계열의 키를 받아 대상 없는 강조가 생기지 않습니다. `series`에 없는 키는 지정하지 않은 것과 같고, 계열이 돌아오면 다시 강조합니다. |
 | `tooltip` | `tooltip` | `BarChart`와 `LineChart`는 `axis`·`none`, `ProportionBar`와 `PieChart`는 `item`·`none`입니다. 막대나 점 하나의 값만 띄우는 방식은 쓰는 화면이 확인되면 추가합니다. |
 | `area` | `area` | `Sparkline`과 계열이 하나인 `LineChart`에만 적용합니다. |
 | `marker` | `markers` | 양 끝과 교차점(`auto`), 모든 점(`all`), 고른 점만(`none`) 가운데 고릅니다. |
