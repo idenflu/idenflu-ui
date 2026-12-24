@@ -42,6 +42,7 @@
 .idsText-root,
 .idsAccordion-root,
 .idsCard-description,
+.idsDescriptionList-root,
 .idsEmptyState-sm > .idsEmptyState-title,
 .idsEmptyState-description,
 .idsList-root,
@@ -54,6 +55,7 @@
 
 .idsCaption-root,
 .idsCard-label,
+.idsDescriptionList-label,
 :is(.idsSlides-title, .idsSlides-description)[data-text-size="caption"] {
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
@@ -192,6 +194,7 @@
   .idsCaption-root,
   .idsAccordion-body,
   .idsDataGrid-selectionLabel,
+  .idsDescriptionList-root,
   .idsPopover-content,
   .idsStepper-label,
   .idsTable-cell

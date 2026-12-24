@@ -19,6 +19,8 @@ const source = `
     Card: <ui.Card><ui.CardLabel>{t}</ui.CardLabel><ui.CardTitle>{t}</ui.CardTitle><ui.CardDescription>{t}</ui.CardDescription><ui.CardFooter>{t}</ui.CardFooter></ui.Card>,
     List: <ui.List><ui.ListItem>{t}</ui.ListItem><ui.ListItem><span>{t}</span><span>정상가동</span></ui.ListItem><ui.ListItem><ui.Icon name="check" /><span>{t}</span></ui.ListItem></ui.List>,
     SelectableList: <ui.SelectableList><ui.SelectableListItem><span>{t}</span><span>정상가동</span></ui.SelectableListItem></ui.SelectableList>,
+    DescriptionList: <ui.DescriptionList><ui.DescriptionListItem label={t}>{t}</ui.DescriptionListItem></ui.DescriptionList>,
+    'DescriptionList with labels on the left': <ui.DescriptionList labelPosition="left"><ui.DescriptionListItem label={t}>{t}</ui.DescriptionListItem></ui.DescriptionList>,
     Tree: <ui.Tree label="설비" items={[{ value: 'a', label: t }]} />,
     Accordion: <ui.Accordion><ui.AccordionItem title={t} open>{t}</ui.AccordionItem></ui.Accordion>,
     EmptyState: <ui.EmptyState title={t} description={t} />,

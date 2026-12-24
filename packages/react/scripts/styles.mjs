@@ -44,6 +44,7 @@ export const componentStyles = [
   "src/components/chip/chip.css",
   "src/components/select/inline-select-tags.css",
   "src/components/list/list.css",
+  "src/components/description-list/description-list.css",
   "src/components/progress/progress.css",
   "src/components/slider/slider.css",
   "src/components/slides/slides.css",

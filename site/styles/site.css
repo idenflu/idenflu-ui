@@ -632,9 +632,6 @@
 .site-section .idsTabs-panel[hidden] {
   display: none;
 }
-.site-section .idsTabs-panel .detail-list {
-  margin-top: var(--space-02);
-}
 .site-popover-body {
   display: grid;
   gap: var(--space-03);

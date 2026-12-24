@@ -79,6 +79,8 @@ const cases = [
   ['SegmentedProgress', { value: 1, total: 3, label: '단계' }, '.idsSegmentedProgress-root', 'HTMLDivElement'],
   ['List', { children: h('li', null, '항목') }, 'ul.idsList-root', 'HTMLUListElement'],
   ['ListItem', { children: '항목' }, 'li.idsList-item', 'HTMLLIElement'],
+  ['DescriptionList', {}, 'dl.idsDescriptionList-root', 'HTMLDListElement'],
+  ['DescriptionListItem', { label: '이름' }, 'div.idsDescriptionList-item', 'HTMLDivElement'],
   ['SelectableList', { 'aria-label': '목록' }, '.idsSelectableList-root', 'HTMLDivElement'],
   ['DataGrid', { label: '사용자', rows: [], columns: [{ id: 'name', header: '이름', accessor: row => row.name }], getRowId: row => row.id }, '.idsDataGrid-root', 'HTMLDivElement'],
   ['DataGridCellEditor', { value: '홍길동', label: '이름', onCommit: noop, onCancel: noop }, '.idsDataGrid-editor input', 'HTMLInputElement'],

@@ -163,6 +163,11 @@ export const undeclaredTokens = [
     names: ["--_data-grid-pinned-width"],
   },
   {
+    kind: "runtime",
+    reason: "DescriptionList writes the largest number of columns.",
+    names: ["--_description-list-columns"],
+  },
+  {
     kind: "compatibility",
     reason:
       "Undocumented hooks that existing apps may set; the fallback is the default.",

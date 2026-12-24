@@ -58,6 +58,7 @@ export const componentDocuments: Readonly<Record<string, string>> = {
   DataState: "patterns/data-states",
   DatePicker: "components/date-picker",
   DateTimePicker: "components/datetime-picker",
+  DescriptionList: "components/description-list",
   Dialog: "components/dialog",
   Divider: "components/divider",
   Drawer: "components/drawer",

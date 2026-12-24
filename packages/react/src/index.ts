@@ -21,6 +21,7 @@ export * from "./components/empty-state/EmptyState";
 export * from "./components/table/Table";
 export * from "./components/accordion/Accordion";
 export * from "./components/list/List";
+export * from "./components/description-list/DescriptionList";
 export * from "./components/pagination/Pagination";
 export * from "./components/stepper/Stepper";
 export * from "./components/icon/Icon";

@@ -1,11 +1,10 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Grid, Chip, Button, CodeBlock, Dialog, DialogContent, DialogActions, DialogTitle, Icon, IconButton, TextField, Toast } from "@idenflu/idf-ui-react";
+import { Grid, Chip, Button, CodeBlock, DescriptionList, DescriptionListItem, Dialog, DialogContent, DialogActions, DialogTitle, Icon, IconButton, TextField, Toast } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
 import { DeleteProjectsExample } from "./delete-request.example";
 import { ProcessingDialogDemo } from "./processing-demo";
-import { DetailRows } from "../detail-rows";
 import { APIReference, KeyboardReference, StyleReference } from "./api-reference";
 import { DialogPlaygroundDemos } from "./playground-demo";
 
@@ -438,15 +437,12 @@ export function DialogDemos() {
               <div>
                 <Chip color="info">진행 중</Chip>
               </div>
-              <DetailRows
-                style={{ margin: 0 }}
-                items={[
-                  ["프로젝트", "디자인 시스템 고도화"],
-                  ["담당 팀", "프로덕트 디자인"],
-                  ["공유 범위", "초대한 팀원만"],
-                  ["최근 수정", "2026-11-03"],
-                ]}
-              />
+              <DescriptionList labelPosition="left">
+                <DescriptionListItem label="프로젝트">디자인 시스템 고도화</DescriptionListItem>
+                <DescriptionListItem label="담당 팀">프로덕트 디자인</DescriptionListItem>
+                <DescriptionListItem label="공유 범위">초대한 팀원만</DescriptionListItem>
+                <DescriptionListItem label="최근 수정">2026-11-03</DescriptionListItem>
+              </DescriptionList>
               <p>
                 공통 컴포넌트와 패턴을 정리하고, 제품 전반에 일관된 사용 경험을
                 적용합니다.

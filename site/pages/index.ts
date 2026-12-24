@@ -45,6 +45,7 @@ import { ChartsPage } from "./components/charts/page";
 import { DataGridDemos } from "./components/data-grid/page";
 import { ChipsPage } from "./components/chips/page";
 import { ListDemos } from "./components/list/page";
+import { DescriptionListPage } from "./components/description-list/page";
 import { DividerDemos } from "./components/divider/page";
 import { CodeBlockDemos } from "./components/code-block/page";
 import { BoxDemos } from "./components/box/page";
@@ -125,6 +126,7 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "components/data-grid": { Page: DataGridDemos },
   "components/chips": { Page: ChipsPage, inlineUsage: true },
   "components/list": { Page: ListDemos },
+  "components/description-list": { Page: DescriptionListPage },
   "components/divider": { Page: DividerDemos },
   "components/code-block": { Page: CodeBlockDemos },
   "components/box": { Page: BoxDemos, inlineUsage: true },

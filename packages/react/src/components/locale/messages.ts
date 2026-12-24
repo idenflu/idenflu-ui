@@ -247,6 +247,11 @@ export interface StepperMessages {
   completed: string;
 }
 
+export interface DescriptionListMessages {
+  /** Read in place of the dash that stands for an empty value. */
+  noValue: string;
+}
+
 /** File formats are "CSV" or "Excel". */
 export interface DataGridMessages {
   search: string;
@@ -382,6 +387,7 @@ export interface LocaleMessages {
   chart: ChartMessages;
   stepper?: StepperMessages;
   link?: LinkMessages;
+  descriptionList?: DescriptionListMessages;
 }
 
 /** Any subset of messages. Missing entries keep the inherited or built-in value. */
@@ -692,6 +698,7 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
   },
   stepper: { completed: "완료" },
   link: { opensInNewTab: "새 탭에서 열림" },
+  descriptionList: { noValue: "값 없음" },
 };
 
 export const englishMessages: BuiltInMessages<LanguageMessages> = {
@@ -974,4 +981,5 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
   },
   stepper: { completed: "Completed" },
   link: { opensInNewTab: "opens in a new tab" },
+  descriptionList: { noValue: "No value" },
 };

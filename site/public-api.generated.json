@@ -5024,6 +5024,66 @@
         "optional": true
       }
     },
+    "DescriptionList": {
+      "aria-label": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "aria-labelledby": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "children": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "columns": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "emptyValue": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "labelPosition": {
+        "type": "\"left\" | \"top\" | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDListElement> | undefined",
+        "optional": true
+      }
+    },
+    "DescriptionListItem": {
+      "children": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "{ label?: string; value?: string; } | undefined",
+        "optional": true
+      },
+      "emptyValue": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "fullWidth": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      }
+    },
     "Tree": {
       "className": {
         "type": "string | undefined",

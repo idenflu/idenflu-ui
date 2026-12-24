@@ -42,7 +42,7 @@ const pages={
   select:['Select','MultiSelect'], badge:['Badge'], alert:['Alert'], 'icon-button':['IconButton'],
   selection:['Checkbox','Radio','Switch'], 'date-picker':['DatePicker','DateRangePicker'],
   dialog:['Dialog'], drawer:['Drawer'], table:['Table'], 'data-grid':['DataGrid'],
-  typography:['Heading','Text','Caption'], spinner:['Spinner'], link:['Link'],
+  typography:['Heading','Text','Caption'], 'description-list':['DescriptionList'], spinner:['Spinner'], link:['Link'],
   charts:['BarChart','LineChart','Sparkline','ProportionBar','PieChart'],
 };
 const combinations={

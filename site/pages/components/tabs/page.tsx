@@ -1,8 +1,7 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import * as React from "react";
-import { Button, CodeBlock, Icon, Tabs, TextField } from "@idenflu/idf-ui-react";
+import { Button, CodeBlock, DescriptionList, DescriptionListItem, Icon, Tabs, TextField } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
-import { DetailRows } from "../detail-rows";
 import sources from "../../../dist/demo-sources.json";
 import { APIReference, KeyboardReference } from "./api-reference";
 import { ConfirmCloseTabsExample } from "./confirm-close.example";
@@ -36,12 +35,10 @@ export function TabsDemos() {
                     워크스페이스 정보
                   </h3>
                   <p>함께 작업하는 공간의 기본 정보입니다.</p>
-                  <DetailRows
-                    items={[
-                      ["이름", "idenflu"],
-                      ["역할", "편집자"],
-                    ]}
-                  />
+                  <DescriptionList labelPosition="left" style={{ marginTop: "var(--space-02)" }}>
+                    <DescriptionListItem label="이름">idenflu</DescriptionListItem>
+                    <DescriptionListItem label="역할">편집자</DescriptionListItem>
+                  </DescriptionList>
                 </>
               ),
             },
@@ -52,12 +49,10 @@ export function TabsDemos() {
                 <>
                   <h3 className="site-example-title">알림 설정</h3>
                   <p>중요한 소식만 필요한 곳에서 받아보세요.</p>
-                  <DetailRows
-                    items={[
-                      ["이메일 알림", "수신 중"],
-                      ["활동 요약", "매주 월요일"],
-                    ]}
-                  />
+                  <DescriptionList labelPosition="left" style={{ marginTop: "var(--space-02)" }}>
+                    <DescriptionListItem label="이메일 알림">수신 중</DescriptionListItem>
+                    <DescriptionListItem label="활동 요약">매주 월요일</DescriptionListItem>
+                  </DescriptionList>
                 </>
               ),
             },
@@ -68,12 +63,10 @@ export function TabsDemos() {
                 <>
                   <h3 className="site-example-title">계정 보안</h3>
                   <p>계정의 로그인 방식을 확인할 수 있습니다.</p>
-                  <DetailRows
-                    items={[
-                      ["로그인 방식", "이메일"],
-                      ["2단계 인증", "사용 중"],
-                    ]}
-                  />
+                  <DescriptionList labelPosition="left" style={{ marginTop: "var(--space-02)" }}>
+                    <DescriptionListItem label="로그인 방식">이메일</DescriptionListItem>
+                    <DescriptionListItem label="2단계 인증">사용 중</DescriptionListItem>
+                  </DescriptionList>
                 </>
               ),
             },
