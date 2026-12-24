@@ -55,7 +55,7 @@ test('invalid times remain editable, are never published and submit the typed te
   try{
     await f.render(h('form',null,h(TimePicker,{label:'시간',name:'time',defaultValue:'09:30',onValueChange:value=>changes.push(value)})));
     const field=input(f.node);
-    for(const raw of ['24:00','14:60','12:3','오전 9시','-1:00']){
+    for(const raw of ['24:00','14:60','12:3','오전 15시','-1:00']){
       await edit(field,raw);await blur(field);
       assert.equal(field.value,raw);assert.equal(field.getAttribute('aria-invalid'),'true');
       assert.equal(await validity(field),false);assert.equal(submitted(f.node),raw);

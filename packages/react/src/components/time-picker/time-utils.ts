@@ -1,3 +1,5 @@
+import { halfWidth } from "../../shared/input-text";
+
 export type TimeUnit = "hour" | "minute" | "second";
 
 /** Developer errors for invalid step props. Screen text comes from LocaleProvider. */
@@ -17,7 +19,7 @@ export const formatTime = (
 ) => `${pad(hour)}:${pad(minute)}${showSeconds ? `:${pad(second)}` : ""}`;
 
 /** A time of day with its canonical key, or null when out of range. */
-export function timeOfDay(
+function timeOfDay(
   hour: number,
   minute: number,
   second: number,
@@ -32,22 +34,42 @@ export function timeOfDay(
   };
 }
 
-/** Reads H:mm, HH:mm or HHmm, and with seconds also the :ss or ss suffix. */
+// Literals, unlike new RegExp, leave the bundle of an app that does not use them.
+const meridiemFirst = /^(오전|오후|[ap]\.?m\.?)\s*(.+)$/i;
+const meridiemLast = /^(.+?)\s*(오전|오후|[ap]\.?m\.?)$/i;
+
+/**
+ * Reads H:mm, HHmm, Hmm or an hour alone, 15시 30분, and any of them with 오전, 오후,
+ * AM or PM. Seconds need showSeconds, but written zero seconds are the same minute.
+ */
 export function parseTime(value: string, showSeconds = false) {
-  const text = value.trim();
+  const text = halfWidth(value).trim();
+  const first = text.match(meridiemFirst);
+  const last = first ? null : text.match(meridiemLast);
+  const half = first?.[1] ?? last?.[2];
+  const clock = first?.[2] ?? last?.[1] ?? text;
+  const written =
+    clock.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/) ||
+    clock.match(
+      /^(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분(?:\s*(\d{1,2})\s*초)?)?$/
+    );
   const match =
-    text.match(
-      showSeconds ? /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/ : /^(\d{1,2}):(\d{2})$/
+    written ||
+    clock.match(
+      showSeconds ? /^(\d{1,2})(\d{2})(\d{2})?$/ : /^(\d{1,2})(\d{2})$/
     ) ||
-    text.match(showSeconds ? /^(\d{2})(\d{2})(\d{2})?$/ : /^(\d{2})(\d{2})$/);
-  return match
-    ? timeOfDay(
-        Number(match[1]),
-        Number(match[2]),
-        Number(match[3] ?? 0),
-        showSeconds
-      )
-    : null;
+    clock.match(/^(\d{1,2})$/);
+  if (!match) return null;
+  const second = Number(match[3] ?? 0);
+  if (!showSeconds && second) return null;
+  let hour = Number(match[1]);
+  if (half) {
+    // 12 AM is midnight and 12 PM is noon. 오후 15:30 repeats what the hour already says.
+    const afternoon = /^(오후|p)/i.test(half);
+    if (hour <= 12) hour = (hour % 12) + (afternoon ? 12 : 0);
+    else if (!afternoon) return null;
+  }
+  return timeOfDay(hour, Number(match[2] ?? 0), second, showSeconds);
 }
 
 const validStep = (step: number) =>

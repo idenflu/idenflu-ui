@@ -61,11 +61,16 @@ test('grouping accepts moved commas in negative and decimal amounts', async () =
 });
 
 test('grouping rejects repeated commas, commas after the decimal point and text', async () => {
-  for (const text of ['1,,2', ',', '1.2,3', '1,234.5,0', ',,5', '1,234원', '12,3a4']) {
+  const commas = '천 단위 쉼표 위치를 확인해주세요.', letters = '숫자로 입력해주세요.';
+  for (const [text, message] of [
+    ['1,,2', commas], [',', commas], ['1.2,3', commas], ['1,234.5,0', commas], [',,5', commas],
+    // The commas are fine here, so the message names the real problem.
+    ['1,234원', letters], ['12,3a4', letters],
+  ]) {
     const result = await leave({ grouping: true, decimals: 2, defaultValue: '1' }, text);
     assert.equal(result.shown, text);
     assert.deepEqual(result.changes, [], text);
-    assert.equal(result.error, '천 단위 쉼표 위치를 확인해주세요.', text);
+    assert.equal(result.error, message, text);
     assert.equal(result.valid, false, text);
   }
 });

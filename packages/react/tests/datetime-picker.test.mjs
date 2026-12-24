@@ -370,8 +370,12 @@ test('seconds are opt-in and secondStep applies to inputs and bounded choices', 
     assert.equal(f.container.querySelector('[role="listbox"][aria-label="초"]'), null);
     await click(button(popup(f.container), '취소'));
     const input = inputs(f.container)[0];
-    await edit(input, '2026-11-12 14:30:00'); await key(input, 'Enter');
+    await edit(input, '2026-11-12 14:30:15'); await key(input, 'Enter');
     assert.equal(await validity(input), false);
+    // Zero seconds, as a browser or a database writes them, are the same minute.
+    await edit(input, '2026-11-12 14:30:00'); await key(input, 'Enter');
+    assert.equal(await validity(input), true);
+    assert.equal(input.value, '2026-11-12 14:30');
     await f.render(h(DateTimePicker, { key: 'seconds', label: '초', showSeconds: true, secondStep: 5, defaultValue: '2026-11-12T14:30', min: '2026-11-12T14:30:02', max: '2026-11-12T14:30:09' }));
     await click(trigger(f.container));
     assert.equal(timeOption(f.container, '초', '00').disabled, true);

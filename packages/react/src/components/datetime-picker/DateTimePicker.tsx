@@ -252,9 +252,14 @@ function DateTimeWidget({
   };
   const minimum = min ? parse(min) : null,
     maximum = max ? parse(max) : null;
+  // Limits are written by the app, so only the canonical form at the shown precision counts.
+  const misread = (limit: string, parsed: typeof minimum) =>
+    !parsed ||
+    comparable(parsed.key) !== comparable(limit) ||
+    (!showSeconds && limit !== parsed.key);
   if (
-    (min && (!minimum || comparable(minimum.key) !== comparable(min))) ||
-    (max && (!maximum || comparable(maximum.key) !== comparable(max))) ||
+    (min && misread(min, minimum)) ||
+    (max && misread(max, maximum)) ||
     (min && max && comparable(min) > comparable(max))
   )
     throw new RangeError(invalidLimitsError);
