@@ -125,7 +125,11 @@ import { PlusIcon } from '@idenflu/idf-ui-react/icons';
 | `ref`·이벤트·펼친 속성 | 대상이 `span`에서 `svg`로 바뀝니다. `useRef<HTMLSpanElement>`는 `useRef<SVGSVGElement>`로 바꾸고, 펼치는 객체의 타입을 `IconProps`나 `SVGProps<SVGSVGElement>`에 맞춥니다. |
 | `.ids*` 선택자·클래스 문자열 | `className`, `classNames`와 문서의 상태 속성으로 바꿉니다. HTML 표의 `.idsTable-*`는 `Table`을 사용합니다. |
 | `.icon-*` | 해당 SVG 컴포넌트를 렌더링하고 자기 클래스를 붙입니다. |
-| `tokens.json`의 `scoped` | `control.sizes`를 읽습니다. |
+| `tokens.json`의 `schemaVersion`과 `scoped` | 버전 2에서는 `control.sizes` 아래의 크기별 값을 읽습니다. 예를 들어 `control.sizes.sm.height.light.value`와 `control.sizes.sm.paddingInline.light.value`를 사용합니다. |
+| `--control-height`, `--control-padding-inline` | 기본 높이는 `--ids-control-base-height`, 개별 크기는 컴포넌트의 `size`로 지정합니다. 별도 여백은 앱 클래스의 `padding-inline`으로 지정합니다. |
+| `--date-popup-available-height` | 날짜 필드의 `classNames.popup`에 앱 클래스를 지정하고 해당 클래스에 `max-height`를 설정합니다. |
+| `--field-fill-disabled-background` | 해당 필드 범위에 `--ids-surface-disabled`를 지정합니다. 같은 영역의 다른 비활성 컨트롤에도 적용됩니다. |
+| `--toast-focus` | 기존 선언을 제거합니다. 직접 제공한 작업 버튼에 별도 표시가 필요하면 앱 클래스와 `:focus-visible`을 사용합니다. 채움형 알림에서도 포커스가 구별되는지 확인합니다. |
 | 일반 영역의 `data-size` | Badge·Chip의 `size`를 지정합니다. |
 | 실행 중에 만드는 변수 이름 | `` `var(--space-${step})` ``처럼 조합하는 코드에 직접 접두사를 붙입니다. |
 | namespace import, `require`, 동적 `import()` | 필요한 항목을 새 경로에서 직접 가져옵니다. |

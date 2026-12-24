@@ -568,6 +568,20 @@ function gridSnapshot(root, { moveSlot, moveState, removeSlot, internal = 'old',
   return snapshotPackage(directory);
 }
 
+test('a shared classNames table describes each component named in its label', t => {
+  const root = folder(t, 'idf-ui-compat-shared-slots-');
+  gridSnapshot(root);
+  writeFiles(root, {
+    'site/pages/components/selection/api-reference.tsx': `<ClassNamesTable
+      label="Checkbox / Radio / Switch classNames"
+      rows={[[ 'control', '선택 표시', '1개' ]]} />`,
+  });
+  const snapshot = snapshotPackage(join(root, 'packages/react'));
+  for (const name of ['Checkbox', 'Radio', 'Switch']) {
+    assert.equal(snapshot.targets.slots[name + '.classNames.control'].role, '선택 표시');
+  }
+});
+
 test('slot destinations and state owners come from the rendered build, independent of internal classes', t => {
   const root = folder(t, 'idf-ui-compat-render-');
   const base = gridSnapshot(root);

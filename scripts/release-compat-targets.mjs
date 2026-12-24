@@ -24,26 +24,24 @@ function readTables(root, loadTypeScript) {
     function visit(node) {
       if ((ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)) && node.tagName.getText() === 'ClassNamesTable') {
         const attr = key => node.attributes.properties.find(prop => prop.name?.text === key)?.initializer;
-        const component = attr('label')?.text?.match(/^(\w+) classNames$/)?.[1];
+        const names = attr('label')?.text?.match(/^(\w+(?:\s*\/\s*\w+)*) classNames$/)?.[1].split(/\s*\/\s*/);
         const rows = attr('rows')?.expression;
-        if (!component || !rows || !ts.isArrayLiteralExpression(rows)) throw new Error(file + '의 ClassNamesTable을 읽을 수 없습니다.');
-        const slots = tables[component] ??= {};
+        if (!names || !rows || !ts.isArrayLiteralExpression(rows)) throw new Error(file + '의 ClassNamesTable을 읽을 수 없습니다.');
         for (const row of rows.elements) {
           if (!ts.isArrayLiteralExpression(row) || row.elements.length !== 3 || !row.elements.every(ts.isStringLiteralLike)) {
             throw new Error(file + '의 classNames 키·역할·개수를 확인하세요.');
           }
           const [key, role, count] = row.elements.map(item => item.text);
-          if (slots[key]) throw new Error(file + '의 중복 슬롯 ' + slotName(component, key));
-          slots[key] = { role, count, file };
+          for (const component of names) {
+            const slots = tables[component] ??= {};
+            if (slots[key]) throw new Error(file + '의 중복 슬롯 ' + slotName(component, key));
+            slots[key] = { role, count, file };
+          }
         }
       }
       ts.forEachChild(node, visit);
     }
     visit(source);
-  }
-  // Both range variants share the picker table with their single-value variant.
-  for (const name of ['Date', 'DateTime']) {
-    if (tables[name + 'Picker']) tables[name + 'RangePicker'] ??= tables[name + 'Picker'];
   }
   return tables;
 }
