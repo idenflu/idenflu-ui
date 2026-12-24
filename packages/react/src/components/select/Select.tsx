@@ -18,11 +18,11 @@ import { useEscapeLayer } from "../../shared/escape-layer";
 import { PopupLayer } from "../../shared/PopupLayer";
 import { inertProps } from "../../shared/inert";
 import { clampPopupPosition, popupViewport } from "../../shared/popup-position";
-import { Checkbox } from "../selection";
 import { Button } from "../button/Button";
-import { CheckIcon, KeyboardArrowDownIcon, XIcon } from "../../icons";
+import { KeyboardArrowDownIcon, XIcon } from "../../icons";
 import { useLocale } from "../locale/LocaleProvider";
 import { NativeSelect } from "./NativeSelect";
+import { SelectOptionRow } from "./SelectOptionRow";
 
 const selectClasses = cva("idsControl idsSelect-root", {
   variants: {
@@ -825,6 +825,12 @@ const SelectCore = ({
     onSelect(value);
     if (!multiple) closeMenu(true);
   };
+  const latestSelectOption = React.useRef(selectOption);
+  latestSelectOption.current = selectOption;
+  const selectRow = React.useCallback(
+    (value: string) => latestSelectOption.current(value),
+    []
+  );
   const retry = () => {
     if (!retryAvailable || !onRetry) return;
     // The retry action leaves with the error, so focus stays in the search with its text.
@@ -1042,70 +1048,21 @@ const SelectCore = ({
         aria-busy={status === "loading" || undefined}
       >
         {/* A closed list keeps only its element, so aria-controls resolves without any options. */}
-        {open && visible.map((option, index) => {
-          const isSelected = selectedSet.has(option.value);
-          const isActive = activeValue === option.value;
-          const content = renderOption?.(option, {
-            selected: isSelected,
-            active: isActive,
-            disabled: Boolean(option.disabled),
-          });
-          return (
-            <li
+        {open &&
+          visible.map((option, index) => (
+            <SelectOptionRow
               key={option.value}
               id={`${id}-option-${index}`}
+              option={option}
+              selected={selectedSet.has(option.value)}
+              active={activeValue === option.value}
+              checkbox={checkbox}
               className={`idsSelect-option${optionClass}`}
-              data-active={isActive ? "" : undefined}
-              role="option"
-              aria-selected={isSelected}
-              aria-disabled={option.disabled || undefined}
-              onMouseMove={() => {
-                if (!option.disabled) setActive(option.value);
-              }}
-              onClick={() => selectOption(option.value)}
-            >
-              {checkbox ? (
-                // Detach the visual checkbox from the enclosing form so a native reset leaves it in sync with aria-selected.
-                // inert keeps the native input, which forced colors draw, out of focus and the option's content.
-                <Checkbox
-                  size="sm"
-                  label={null}
-                  checked={isSelected}
-                  disabled={option.disabled}
-                  readOnly
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  {...inertProps}
-                  form=""
-                  className="idsSelect-optionCheckbox"
-                />
-              ) : (
-                <CheckIcon className="idsSelect-optionCheck" />
-              )}
-              {content != null ? (
-                <span className="idsSelect-optionContent idsSelect-customOption">
-                  {content}
-                </span>
-              ) : (
-                <span className="idsSelect-optionContent">
-                  {option.icon && (
-                    <span className="idsSelect-optionIcon" aria-hidden="true">
-                      {option.icon}
-                    </span>
-                  )}
-                  <span className="idsSelect-optionCopy">
-                    <span className="idsSelect-optionLabel">{option.label}</span>
-                    {option.description && (
-                      <span className="idsSelect-optionDescription">
-                        {option.description}
-                      </span>
-                    )}
-                  </span>
-                </span>
-              )}
-            </li>
-          );
-        })}
+              renderOption={renderOption}
+              onActivate={setActive}
+              onSelect={selectRow}
+            />
+          ))}
       </ul>
       {listStatus != null && (
         <p

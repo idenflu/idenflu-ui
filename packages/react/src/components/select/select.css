@@ -649,8 +649,15 @@
   }
 }
 
+/*
+ * 화면 밖 옵션의 체크박스는 그리지 않아 옵션이 많은 목록을 빨리 연다. 크기가 고정된 체크박스에만
+ * 적용하므로 목록의 폭과 줄바꿈한 옵션의 높이, 스크롤 위치는 바뀌지 않는다.
+ */
 .idsSelect-optionCheckbox.idsSelection {
   flex: none;
+  inline-size: var(--selection-size);
+  content-visibility: auto;
+  contain-intrinsic-size: var(--selection-size);
   pointer-events: none;
 
   & .idsSelection-label {
