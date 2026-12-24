@@ -7,18 +7,18 @@
 :where(.idsChart-root, .idsSparkline-root, .idsProportionBar-root, .idsChartMarker-root) {
   --_chart-muted: #8495ad;
   --_chart-on-muted: var(--color-ink);
-  --_chart-green: #109d7b;
-  --_chart-orange: #d8621a;
-  --_chart-violet: #a67ad6;
+  --_chart-green: #0b9f69;
+  --_chart-orange: #eb5e09;
+  --_chart-violet: #b067fa;
   --_chart-fill: var(--primary-lightest);
 }
 
 :where([data-theme="dark"]) :where(.idsChart-root, .idsSparkline-root, .idsProportionBar-root, .idsChartMarker-root) {
   --_chart-muted: #667791;
   --_chart-on-muted: var(--color-white);
-  --_chart-green: #12b382;
-  --_chart-orange: #e07a2c;
-  --_chart-violet: #ae5ecf;
+  --_chart-green: #10c37b;
+  --_chart-orange: #f4750b;
+  --_chart-violet: #b95ef2;
   /* The dark --primary-lightest is darker than a card, so a filled area would read as a hole. */
   --_chart-fill: color-mix(in srgb, var(--primary) 20%, transparent);
 }

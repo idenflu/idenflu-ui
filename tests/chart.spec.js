@@ -183,7 +183,7 @@ test('a series color comes before the colors of the chart, then the area and the
   await mount(page, testInfo);
   const dark = testInfo.project.use.colorScheme === 'dark';
   const paint = (selector, property = 'fill') => page.locator(selector).evaluateAll((nodes, name) => nodes.map(node => getComputedStyle(node)[name]), property);
-  const expected = ['rgb(194, 55, 127)', 'rgb(144, 101, 208)', 'rgb(13, 138, 128)', dark ? 'rgb(174, 94, 207)' : 'rgb(166, 122, 214)'];
+  const expected = ['rgb(194, 55, 127)', 'rgb(144, 101, 208)', 'rgb(13, 138, 128)', dark ? 'rgb(185, 94, 242)' : 'rgb(176, 103, 250)'];
   const [bars, lines, share] = [1, 2, 3].map(index => `#given > div > :nth-child(${index})`);
   // The muted series keeps its color and takes no place in the list.
   const muted = dark ? 'rgb(102, 119, 145)' : 'rgb(132, 149, 173)';
