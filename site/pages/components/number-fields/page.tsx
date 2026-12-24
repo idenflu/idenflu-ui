@@ -80,7 +80,7 @@ export function NumberDemos() {
       </Section>
       <Section
         title="천 단위 구분"
-        description="입력한 금액을 고치면 쉼표 자리가 어긋나도 포커스를 옮길 때 세 자리마다 다시 정리합니다. 끝에 0을 더하거나 숫자를 지워 확인하세요."
+        description="입력하는 동안 쉼표를 세 자리마다 다시 맞추고 커서는 입력하던 자리에 둡니다. 끝에 0을 더하거나 가운데 숫자를 지워 확인하세요."
       >
         <Grid
           container

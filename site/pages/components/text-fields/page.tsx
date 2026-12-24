@@ -6,6 +6,7 @@ import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
 import { sizes } from "../control-sizes";
 import { APIReference } from "./api-reference";
+import { AutoHeightExample } from "./auto-height.example";
 import { LeftLabelsExample } from "./left-labels.example";
 import { TextFieldVariantDemo } from "./variant-demo";
 import { TextAreaPlaygroundDemos, TextFieldPlaygroundDemos } from "./playground-demo";
@@ -226,7 +227,7 @@ export function TextFields() {
       >
         <ul className="site-stack">
           <li>TextField는 이름·주소·검색어처럼 한 줄로 입력하는 값에 사용합니다. type으로 search, email, password 같은 네이티브 입력 형식을 지정합니다.</li>
-          <li>TextArea는 설명·요청 사항처럼 여러 줄로 입력하는 글에 사용합니다. 길이 제한은 maxLength로 지정합니다.</li>
+          <li>TextArea는 설명·요청 사항처럼 여러 줄로 입력하는 글에 사용합니다. 길이 제한은 maxLength로 지정합니다. 글의 길이가 매번 다르면 autoHeight를 지정하고, 아래에 버튼이 있는 창에서는 maxRows도 함께 지정합니다.</li>
           <li>수량·금액처럼 범위를 검증하거나 증감할 숫자는 NumberField를 사용합니다. 우편번호·코드처럼 계산하지 않는 숫자는 TextField에 inputMode를 지정해 입력합니다.</li>
           <li>정해진 값 중에서 고르게 할 때는 Select 계열을, 날짜와 시간은 DatePicker, TimePicker, DateTimePicker를 사용합니다.</li>
         </ul>
@@ -492,7 +493,7 @@ const [description, setDescription] = useState("");
       </Section>
       <Section
         title="사이즈"
-        description="같은 크기의 TextField와 TextArea는 글자가 시작하는 위치가 같습니다. TextArea의 높이는 rows로 정합니다."
+        description="같은 크기의 TextField와 TextArea는 글자가 시작하는 위치가 같습니다. TextArea의 높이는 rows로 정하고, autoHeight를 지정하면 내용에 맞춥니다."
       >
         <Grid
           container
@@ -526,6 +527,20 @@ const [description, setDescription] = useState("");
           language="tsx"
           copy
           aria-label="텍스트 입력 크기 코드"
+        />
+      </Section>
+      <Section
+        id="text-area-auto-height"
+        numbered={false}
+        title="내용에 맞춘 높이"
+        description="autoHeight를 지정하면 입력한 내용만큼 높이가 늘고 줄어듭니다. rows는 처음 높이, maxRows는 늘어날 최대 줄 수입니다. 여러 줄을 입력해 확인하세요."
+      >
+        <AutoHeightExample />
+        <CodeBlock
+          code={sources["text-fields/auto-height"]}
+          language="tsx"
+          copy
+          aria-label="내용에 맞춘 높이 코드"
         />
       </Section>
       <TextFieldVariantDemo />

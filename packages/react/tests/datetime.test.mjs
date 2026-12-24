@@ -120,7 +120,7 @@ test('controlled grouped NumberField keeps editing drafts and formats parent upd
     assert.equal(input.value, '1,234.50');
     input.focus(); await edit(input, '12,34'); input.setSelectionRange(2, 2);
     await f.render(field('1234.50'));
-    assert.equal(input.value, '12,34'); assert.equal(input.selectionStart, 2);
+    assert.equal(input.value, '1,234'); assert.equal(input.selectionStart, 2);
     await blur(input);
     assert.equal(changes.at(-1), '1234'); assert.equal(input.value, '1,234.50'); assert.equal(input.getAttribute('aria-invalid'), null);
     await edit(input, '1,,234'); await blur(input);

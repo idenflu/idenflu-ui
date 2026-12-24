@@ -4660,6 +4660,13 @@
         "description": "입력값의 가로 정렬입니다. start, center, end 중에서 지정합니다.",
         "defaultValue": "'start'"
       },
+      "autoHeight": {
+        "type": "boolean | undefined",
+        "optional": true,
+        "source": "package",
+        "description": "입력한 내용에 맞춰 높이를 늘리고 줄입니다. rows를 지정하면 그 줄 수보다 낮아지지 않고, 크기 조절 손잡이는 표시하지 않습니다. CSS field-sizing을 지원하지 않는 브라우저에서는 rows 높이로 표시하고 손잡이로 조절합니다.",
+        "defaultValue": "false"
+      },
       "className": {
         "type": "string | undefined",
         "optional": true,
@@ -4722,6 +4729,13 @@
         "type": "number | undefined",
         "optional": true,
         "source": "inherited"
+      },
+      "maxRows": {
+        "type": "number | undefined",
+        "optional": true,
+        "source": "package",
+        "description": "autoHeight로 늘어날 최대 줄 수입니다. 넘는 내용은 입력 안에서 스크롤합니다. 생략하면 내용만큼 늘어납니다.",
+        "defaultValue": "undefined"
       },
       "name": {
         "type": "string | undefined",

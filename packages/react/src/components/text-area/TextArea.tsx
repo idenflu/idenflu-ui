@@ -51,6 +51,19 @@ export interface TextAreaProps
    */
   size?: Size;
   /**
+   * 입력한 내용에 맞춰 높이를 늘리고 줄입니다. rows를 지정하면 그 줄 수보다 낮아지지
+   * 않고, 크기 조절 손잡이는 표시하지 않습니다. CSS field-sizing을 지원하지 않는
+   * 브라우저에서는 rows 높이로 표시하고 손잡이로 조절합니다.
+   * @defaultValue false
+   */
+  autoHeight?: boolean;
+  /**
+   * autoHeight로 늘어날 최대 줄 수입니다. 넘는 내용은 입력 안에서 스크롤합니다.
+   * 생략하면 내용만큼 늘어납니다.
+   * @defaultValue undefined
+   */
+  maxRows?: number;
+  /**
    * default는 테두리로, fill은 채운 배경으로 입력 영역을 구분합니다. fill에
    * 마우스를 올리면 테두리만 강조하고 포커스하면 포커스 링을 표시합니다.
    * @defaultValue 'default'
@@ -78,6 +91,7 @@ const rootClasses = cva("idsControl idsField-root idsTextArea-root", {
       center: "idsField-alignCenter",
       end: "idsField-alignEnd",
     },
+    autoHeight: { true: "idsTextArea-autoHeight", false: null },
     hideLabel: { true: "idsField-labelHidden", false: null },
     labelPosition: { top: null, left: "idsField-horizontal" },
     variant: { default: null, fill: "idsField-fill" },
@@ -96,9 +110,12 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
       error,
       alignment,
       size: sizeProp,
+      autoHeight = false,
+      maxRows,
       variant = "default",
       className,
       classNames,
+      style,
       "aria-describedby": describedBy,
       "aria-invalid": ariaInvalid,
       ...props
@@ -112,6 +129,10 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
     const errorId = `${inputId}-error`;
     const showError = hasFieldError(error);
     const effectiveLabelPosition = hideLabel ? "top" : labelPosition;
+    // field-sizing ignores rows, so the stylesheet counts the lines itself.
+    const lines = autoHeight
+      ? { "--_textarea-rows": props.rows, "--_textarea-max-rows": maxRows, ...style }
+      : style;
     const described =
       [describedBy, helperText != null && helperId, showError && errorId]
         .filter(Boolean)
@@ -122,6 +143,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
         className={rootClasses({
           labelPosition: effectiveLabelPosition,
           alignment,
+          autoHeight,
           hideLabel,
           variant,
           className,
@@ -141,6 +163,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
           {...props}
           ref={ref}
           id={inputId}
+          style={lines as React.CSSProperties | undefined}
           aria-describedby={described}
           aria-invalid={showError ? true : ariaInvalid}
           className={`idsField-input idsTextArea-input${

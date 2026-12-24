@@ -14,6 +14,7 @@ import { useFieldValidity } from "../../shared/use-field-validity";
 import { KeyboardArrowDownIcon, KeyboardArrowUpIcon } from "../../icons";
 import { useLocale } from "../locale/LocaleProvider";
 import { koreanMessages, type NumberFieldMessages } from "../locale/messages";
+import { groupedAmount, useGroupedEdit } from "./use-grouped-edit";
 
 type Parsed = {
   value?: bigint;
@@ -34,7 +35,7 @@ function parseNumber(
     // An edited digit leaves the commas of a grouped integer in the wrong places.
     // Without grouping, only an exactly separated number is known to be one amount.
     const separated = grouping
-      ? /^[+-]?,?\d+(?:,\d+)*,?(?:\.\d*)?$/
+      ? groupedAmount
       : /^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?$/;
     if (separated.test(raw)) raw = raw.replace(/,/g, "");
     // Letters are the problem to report first, wherever the commas are.
@@ -193,8 +194,9 @@ export interface NumberFieldProps extends BaseField {
    */
   decimals?: number;
   /**
-   * 입력창의 값을 천 단위 쉼표로 표시합니다. FormData에는 쉼표가 있는 문자열이
-   * 들어가므로 계산과 요청에는 onValueChange의 값을 사용하세요.
+   * 입력창의 값을 천 단위 쉼표로 표시하고, 입력하는 동안에도 쉼표 자리를 맞춥니다.
+   * FormData에는 쉼표가 있는 문자열이 들어가므로 계산과 요청에는 onValueChange의
+   * 값을 사용하세요.
    * @defaultValue false
    */
   grouping?: boolean;
@@ -328,6 +330,10 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     // The value last received or published. The draft may differ until it is confirmed.
     const committed = React.useRef(value === undefined ? defaultValue : value);
     const composing = React.useRef(false);
+    const { readEdit, readKey } = useGroupedEdit(draft, (next) => {
+      setDraft(next);
+      setError("");
+    });
     React.useImperativeHandle(ref, () => inputRef.current!);
     const focusPointer = React.useRef<{
       x: number;
@@ -554,7 +560,12 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
                     )}${unit ? ` ${unit}` : ""}`
               }
               onChange={(event) => {
-                setDraft(event.target.value);
+                const { inputType } = event.nativeEvent as InputEvent;
+                setDraft(
+                  grouping && !composing.current
+                    ? readEdit(event.currentTarget, inputType)
+                    : event.currentTarget.value
+                );
                 setError("");
               }}
               onBlur={() => {
@@ -601,11 +612,13 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
               onCompositionStart={() => {
                 composing.current = true;
               }}
-              onCompositionEnd={() => {
+              onCompositionEnd={(event) => {
                 composing.current = false;
+                if (grouping) setDraft(readEdit(event.currentTarget));
               }}
               onKeyDown={(event) => {
                 if (event.nativeEvent.isComposing) return;
+                if (grouping) readKey(event);
                 const keys: Record<string, [number, number]> = {
                   ArrowUp: [1, 1],
                   ArrowDown: [-1, 1],

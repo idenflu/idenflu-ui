@@ -57,6 +57,8 @@ export function APIReference() {
           contracts="TextArea"
           rows={[
             ["size"],
+            ["autoHeight"],
+            ["maxRows"],
             ["rows / maxLength", "브라우저 기본값 / undefined", "여러 줄 입력의 행 수와 입력할 수 있는 최대 길이를 지정합니다."],
           ]}
         />

@@ -134,6 +134,11 @@ export const undeclaredTokens = [
   },
   {
     kind: "runtime",
+    reason: "TextArea writes its rows and maxRows while the text sets the height.",
+    names: ["--_textarea-rows", "--_textarea-max-rows"],
+  },
+  {
+    kind: "runtime",
     reason: "Progress writes the indeterminate bar position.",
     names: ["--progress-position"],
   },
