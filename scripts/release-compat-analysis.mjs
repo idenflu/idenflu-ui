@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rootSelectorNames } from '../packages/react/scripts/css-tokens.mjs';
+import { compareTargets, targetSnapshot } from './release-compat-targets.mjs';
 
 const toolPackage = resolve(dirname(fileURLToPath(import.meta.url)), '../packages/react');
 const toolModules = resolve(toolPackage, 'node_modules');
@@ -13,7 +14,7 @@ let typescript;
 // TypeScript and the React types come from the repository's React package, never from the analysed folder.
 const loadTypeScript = () => typescript ??= createRequire(resolve(toolPackage, 'package.json'))('typescript');
 
-export const sections = ['exports', 'types', 'tokens', 'styles'];
+export const sections = ['slots', 'states', 'behavior', 'exports', 'types', 'tokens', 'styles'];
 const isPrivate = name => name.startsWith('--_');
 const toPosix = path => path.split('\\').join('/');
 const byName = (left, right) => left.localeCompare(right, 'en');
@@ -247,8 +248,19 @@ function typeReader(ts, program, exportedNames) {
     const [first] = signatures[0].getParameters();
     // Components take one props object; their props are compared instead of the signature text.
     if (/^[A-Z]/.test(name) && first) {
-      const props = describeMembers(checker.getTypeOfSymbolAtLocation(first, location));
-      if (props) return { kind: 'component', props, typeParameters: signatureParameters(signatures[0]) };
+      const input = checker.getTypeOfSymbolAtLocation(first, location);
+      const props = describeMembers(input);
+      if (props) {
+        const component = { kind: 'component', props, typeParameters: signatureParameters(signatures[0]) };
+        // Also resolve exported, inherited and mapped slot types (Pick, Omit).
+        const classes = input.getProperty('classNames');
+        if (classes) {
+          const slots = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(classes, location));
+          component.slots = Object.fromEntries(slots.getProperties().map(slot =>
+            [slot.name, ts.displayPartsToString(slot.getDocumentationComment(checker))]));
+        }
+        return component;
+      }
     }
     return {
       kind: 'function',
@@ -346,7 +358,19 @@ function tokenSnapshot(directory, paths) {
   const document = JSON.parse(readFileSync(resolve(directory, entry.target), 'utf8'));
   const meta = {};
   const tokens = {};
-  for (const [key, value] of Object.entries(document)) {
+  for (const [key, group] of Object.entries(document)) {
+    let value = group;
+    // v2 mixes CSS variables and named size paths in the same control group.
+    if (key === 'control' && group) {
+      const { sizes = {}, ...variables } = group;
+      for (const [size, fields] of Object.entries(sizes)) {
+        for (const [field, token] of Object.entries(fields)) {
+          if (!isPrivate(field)) tokens[`control.sizes.${size}.${field}`] = { type: token.type ?? null, themes: themesOf(token) };
+        }
+      }
+      value = variables;
+      if (!Object.keys(value).length) continue;
+    }
     if (!isTokenGroup(value)) {
       meta[key] = value;
       continue;
@@ -402,20 +426,23 @@ function styleSnapshot(directory, paths, internal) {
 
 /**
  * The public surface of a built package: package.json exports, the declarations
- * each types condition points to, tokens.json and the custom properties of every
- * exported stylesheet. `internal` lists run-time variables in the shape of
+ * each types condition points to, rendered public slots and states, tokens.json
+ * and exported CSS properties. `root` locates each checkout's documentation.
+ * `internal` lists run-time variables in the shape of
  * check-styles.mjs undeclaredTokens entries ({ names } or { pattern }).
  */
-export function snapshotPackage(directory, { internal = [] } = {}) {
+export function snapshotPackage(directory, { internal = [], root = resolve(directory, '../..') } = {}) {
   const manifestPath = resolve(directory, 'package.json');
   if (!existsSync(manifestPath)) throw new Error(`${manifestPath}을 찾을 수 없습니다.`);
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
   const exports = exportSnapshot(directory, manifest);
+  const types = typeSnapshot(directory, exports);
   return {
     name: manifest.name,
     version: manifest.version,
     exports,
-    types: typeSnapshot(directory, exports),
+    types,
+    targets: targetSnapshot(directory, root, types['.'], exports['.']?.conditions, loadTypeScript),
     tokens: tokenSnapshot(directory, exports),
     styles: styleSnapshot(directory, exports, internal),
   };
@@ -648,6 +675,7 @@ export function compareSnapshots(before, after) {
   const items = [];
   const into = section => (change, impact, file, item, detail) => items.push({ section, change, impact, file, item, detail });
   compareExports(before.exports, after.exports, into('exports'));
+  compareTargets(before.targets, after.targets, into);
   compareTypes(before.types, after.types, into('types'));
   compareTokens(before.tokens, after.tokens, into('tokens'));
   compareStyles(before.styles, after.styles, into('styles'));

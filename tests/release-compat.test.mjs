@@ -9,6 +9,7 @@ import {
   compareSnapshots, cssVariables, normalizeTypeText, packageEntries, snapshotPackage,
 } from '../scripts/release-compat-analysis.mjs';
 import { annotation, compareDeclarations, formatFailure, formatReport } from '../scripts/release-compat-report.mjs';
+import { targetEvidence } from '../scripts/release-compat-targets.mjs';
 import { latestReleaseTag, runCompatibility } from '../scripts/release-compat.mjs';
 
 const script = fileURLToPath(new URL('../scripts/release-compat.mjs', import.meta.url));
@@ -515,4 +516,116 @@ test('the command writes the report or the failure to the Actions summary', t =>
   assert.equal(success.status, 0, success.stderr);
   assert.match(success.stdout, /::notice title=공개 API·스타일 호환성::선언 1건과 실제 호환성 변경 1건/);
   assert.match(readFileSync(reported, 'utf8'), /## 공개 API·스타일 호환성[\s\S]*\*\*판정\*\*/);
+});
+
+test('v2 keeps control variables and size paths independent, including the last removed field', t => {
+  const root = folder(t, 'idf-ui-compat-v2-');
+  const version = control => snapshotPackage(writeFiles(root, {
+    'package.json': { exports: { './tokens.json': './dist/tokens.json' } },
+    'dist/tokens.json': { schemaVersion: 2, control },
+  }));
+  const height = token('dimension', 32);
+  const variables = { '--ids-control-base-height': height, '--_ids-hidden': height };
+  const before = version({ ...variables, sizes: { sm: { height } } });
+  assert.deepEqual(compareSnapshots(before, version({ ...variables, sizes: { sm: {} } })).map(tuple), [
+    ['tokens', 'breaking', 'control.sizes.sm.height', '토큰 삭제'],
+  ]);
+  const after = version({ sizes: { sm: { height: token('number', 32) } } });
+  assert.deepEqual(sorted(compareSnapshots(before, after).map(tuple)), sorted([
+    ['tokens', 'breaking', 'control › --ids-control-base-height', '토큰 삭제'],
+    ['tokens', 'breaking', 'control.sizes.sm.height', '형식 변경: dimension → number'],
+  ]));
+});
+
+// Keep the documentation and declarations fixed while actually moving the app
+// marker or the selected state in a built React component.
+function gridSnapshot(root, { moveSlot, moveState, removeSlot, internal = 'old', role = '데이터 행' } = {}) {
+  const react = new URL('../packages/react/node_modules/react/index.js', import.meta.url).href;
+  const directory = writeFiles(join(root, 'packages/react'), {
+    'package.json': { type: 'module', exports: { '.': { types: './index.d.ts', default: './index.js' } } },
+    'index.d.ts': `
+      export interface Slots { row?: string; ${removeSlot ? '' : 'cell?: string;'} }
+      export declare function DataGrid(props: { classNames?: Slots }): unknown;
+    `,
+    'index.js': `
+      import { createElement as h } from '${react}';
+      export function DataGrid({ classNames }) {
+        const selected = { 'data-selected': 'true' };
+        return h('table', null, h('tbody', null,
+          h('tr', { className: ['${internal}', ${moveSlot ? "''" : 'classNames.row'}].join(' '), ...${moveState ? '{}' : 'selected'} },
+            h('td', { className: [classNames.cell, ${moveSlot ? 'classNames.row' : "''"}].join(' '), ...${moveState ? 'selected' : '{}'} }))));
+      }
+    `,
+    'scripts/public-states.json': [{
+      component: 'DataGrid', part: 'row', role: '데이터 행', attribute: 'data-selected', values: ['true'], when: '선택 시',
+    }],
+  });
+  writeFiles(root, {
+    'site/pages/components/data-grid/api-reference.tsx': `<ClassNamesTable label="DataGrid classNames" rows={[
+      ['row', '${role}', '행마다 1개'], ${removeSlot ? '' : "['cell', '셀', '열마다 1개']"}
+    ]} />`,
+  });
+  return snapshotPackage(directory);
+}
+
+test('slot destinations and state owners come from the rendered build, independent of internal classes', t => {
+  const root = folder(t, 'idf-ui-compat-render-');
+  const base = gridSnapshot(root);
+  assert.equal(base.targets.slots['DataGrid.classNames.row'].rendered, 'tr × 1');
+  assert.equal(base.targets.slots['DataGrid.classNames.row'].role, '데이터 행');
+  assert.deepEqual(compareSnapshots(base, gridSnapshot(root, { internal: 'renamed' })), []);
+  const moved = compareSnapshots(base, gridSnapshot(root, { moveSlot: true, removeSlot: true }));
+  const row = moved.find(item => item.section === 'slots' && item.item === 'DataGrid.classNames.row');
+  assert.equal(row.impact, 'breaking');
+  assert.match(row.detail, /tr × 1.*→.*td × 1/);
+  assert.ok(moved.some(item => item.section === 'slots' && item.item === 'DataGrid.classNames.cell'
+    && item.change === 'removed' && item.impact === 'breaking'));
+  const [state] = compareSnapshots(base, gridSnapshot(root, { moveState: true }));
+  assert.equal(state.item, 'DataGrid.row.data-selected');
+  assert.equal(state.impact, 'breaking');
+  assert.match(state.detail, /tr true.*→.*cell에서 확인/);
+});
+
+test('the state table reports rename, values, condition, target, removal and missing baselines separately', t => {
+  const base = gridSnapshot(folder(t, 'idf-ui-compat-states-'));
+  const original = base.targets.states[0];
+  for (const [change, pattern] of [
+    [{ attribute: 'data-checked' }, /data-selected.*→.*data-checked/],
+    [{ values: ['yes'] }, /data-selected=true.*→.*data-selected=yes/],
+    [{ when: '항상' }, /선택 시.*→.*항상/],
+    [{ part: 'cell', role: '본문 셀' }, /row.*데이터 행.*→.*cell.*본문 셀/],
+  ]) {
+    const changed = { ...base, targets: { ...base.targets, states: [{ ...original, ...change }] } };
+    const [entry] = compareSnapshots(base, changed);
+    assert.equal(entry.section, 'states');
+    assert.equal(entry.item, 'DataGrid.row.data-selected');
+    assert.equal(entry.impact, 'breaking');
+    assert.match(entry.detail, pattern);
+  }
+  const missing = { ...base, targets: { ...base.targets, states: undefined } };
+  assert.deepEqual(compareSnapshots(missing, base), []);
+  assert.equal(compareSnapshots(base, missing)[0].impact, 'breaking');
+  assert.match(targetEvidence(missing.targets, base.targets).join('\n'), /공개 상태 표 · 최초 기준 생성/);
+  assert.match(targetEvidence(missing.targets, missing.targets).join('\n'), /공개 상태 표 · 비교 불가/);
+  assert.match(targetEvidence(base.targets, missing.targets).join('\n'), /후보 자료 누락/);
+});
+
+test('the summary distinguishes behavior review from breaking slot and state changes', t => {
+  const before = gridSnapshot(folder(t, 'idf-ui-compat-evidence-'));
+  before.targets.behavior = { initial: 'A', moved: 'B', closed: 'b', focused: true };
+  const after = structuredClone(before);
+  after.targets.behavior.focused = false;
+  after.targets.slots['DataGrid.classNames.row'].rendered = 'td × 1';
+  after.targets.states[0].attribute = 'data-checked';
+  const items = compareSnapshots(before, after);
+  const markdown = formatReport({
+    baseline: { tag: 't', version: '1.0.0', source: 'a'.repeat(40) },
+    candidate: { directory: 'packages/react', head: 'b'.repeat(40) },
+    declarations: { packageCommits: 0, changes: [], bump: { bump: 'patch', reason: '수정' } },
+    evidence: targetEvidence(before.targets, after.targets), items, verdict: compareDeclarations([], items),
+  });
+  assert.match(markdown, /호환성 변경 2건.*검토 필요 1건/);
+  assert.match(markdown, /공개 슬롯 .*DataGrid\.classNames\.row.*tr × 1.*→.*td × 1/);
+  assert.match(markdown, /공개 상태 .*DataGrid\.row\.data-selected.*→.*data-checked/);
+  assert.match(markdown, /동작 예제 .*Tabs\.ArrowRight.*포커스 있음.*→.*포커스 없음/);
 });

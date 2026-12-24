@@ -1,7 +1,10 @@
 // Turns compatibility items into the release review summary and checks them
 // against the breaking changes that commits declare.
 
-const sectionLabels = { exports: '패키지 경로', types: '타입·속성', tokens: 'tokens.json', styles: 'CSS 변수' };
+const sectionLabels = {
+  exports: '패키지 경로', types: '타입·속성', slots: '공개 슬롯', states: '공개 상태',
+  behavior: '동작 예제', tokens: 'tokens.json', styles: 'CSS 변수',
+};
 const groups = [
   { title: '호환성 변경', match: item => item.impact === 'breaking' },
   { title: '검토 필요', match: item => item.impact === 'review' },
@@ -33,7 +36,7 @@ export function compareDeclarations(declared, items) {
     message = `선언 ${count}건과 실제 호환성 변경 ${breaking}건이 모두 있습니다. 아래 항목이 선언 문장에 포함되는지 대조합니다.`;
   } else {
     status = 'none';
-    message = '호환성 변경 선언과 실제 호환성 변경이 모두 없습니다.';
+    message = '비교한 항목에서 호환성 변경이나 커밋 선언을 찾지 못했습니다.';
   }
   if (review) message += ` 검토 필요 ${review}건은 영향을 직접 판단합니다.`;
   return { status, breaking, review, declared: count, message };
@@ -62,7 +65,7 @@ function countTable(items) {
  * the declaration check and one table per impact. Long tables stop at `limit`
  * rows and say how many were left out.
  */
-export function formatReport({ baseline, candidate, items, declarations, verdict, notes = [], limit = 100 }) {
+export function formatReport({ baseline, candidate, items, declarations, verdict, notes = [], evidence, limit = 100 }) {
   const lines = ['## 공개 API·스타일 호환성', ''];
   lines.push(`기준 ${code(baseline.tag)} (${baseline.version}, 원본 ${code(short(baseline.source))}) → 후보 ${code(candidate.directory)} 빌드 (HEAD ${code(short(candidate.head))})`);
   lines.push('');
@@ -73,7 +76,11 @@ export function formatReport({ baseline, candidate, items, declarations, verdict
   for (const change of declarations.changes) lines.push(`  - ${cell(change.label)} (${code(short(change.sha))})`);
   lines.push(`- 실제 차이: 호환성 변경 ${verdict.breaking}건 · 검토 필요 ${verdict.review}건`);
   for (const note of notes) lines.push(`- 참고: ${note}`);
-  if (!items.length) lines.push('', '공개 API·스타일 차이가 없습니다.');
+  if (evidence) {
+    lines.push('', '### 공개 슬롯·상태와 동작 예제', '', ...evidence.map(item => '- ' + cell(item)));
+    lines.push('', '표와 예제는 확인한 조건만 다룹니다. 미확인 항목과 기본값·키보드·포커스 변경은 대표 예제로 재현하고, 변경마다 선언 커밋과 앱 전환 방법을 연결합니다.');
+  }
+  if (!items.length) lines.push('', '비교 가능한 항목에서 공개 API·스타일 차이가 없습니다.');
   for (const group of groups) {
     const own = items.filter(group.match);
     if (!own.length) continue;
