@@ -31,7 +31,18 @@ export function Example() {
   const [count, setCount] = useState(0);
 ${body}
 }`;
-const markup = async preview => (await preview.innerHTML()).replace(/_r_\w+_/g, 'id');
+const markup = preview => preview.evaluate(element => {
+  // Scroll measurements can write style and data-native-scrollbars in either order.
+  // Sort on a detached copy so the comparison still covers every attribute and child.
+  const copy = element.cloneNode(true);
+  for (const child of copy.querySelectorAll('*')) {
+    for (const name of child.getAttributeNames().sort()) {
+      const attribute = child.removeAttributeNode(child.getAttributeNode(name));
+      child.setAttributeNodeNS(attribute);
+    }
+  }
+  return copy.innerHTML.replace(/_r_\w+_/g, 'id');
+});
 
 for (const name of ['Button', 'DataGrid']) {
   test(`${name} code runs unchanged and shows the same preview`, views, async ({page, context}) => {
