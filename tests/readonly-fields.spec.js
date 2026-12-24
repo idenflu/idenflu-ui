@@ -14,37 +14,44 @@ const contrast = (a, b) => {
   return (light + 0.05) / (dark + 0.05);
 };
 
-// Each row names the box that draws the field surface and the package values it reads for read-only text and its normal background.
-// #44: grouped fields and SearchSelect read the public --field-bg token with the package default.
-// Issue #31: read-only text uses its own readable token (4.5:1 on the field) instead of the disabled color.
-for (const [route, label, container, textColor, background] of [
-  ['text-fields', '읽기 전용', '.idsField-input', 'var(--text-readonly)', 'var(--surface-raised)'],
-  ['number-fields', '읽기 전용', '.idsField-group', 'var(--text-readonly)', 'var(--field-bg, var(--surface-raised))'],
-  ['date-picker', '읽기 전용 날짜', '.idsDatePicker-group', 'var(--text-readonly)', 'var(--surface-raised)'],
-  ['time-picker', '읽기 전용 시간', '.idsDatePicker-group', 'var(--text-readonly)', 'var(--surface-raised)'],
-  ['datetime-picker', '읽기 전용 일시', '.idsDatePicker-group', 'var(--text-readonly)', 'var(--surface-raised)'],
-  ['select', '읽기 전용 검색 선택', '.idsSelect-searchControl', 'var(--text-readonly)', 'var(--field-bg, var(--surface-raised))'],
+// Each row names the box that draws the field surface. Read-only text reads like body text, and
+// the box tells the field apart: its own background and a lighter border than an editable field.
+for (const [route, label, container] of [
+  ['text-fields', '읽기 전용', '.idsField-input'],
+  ['number-fields', '읽기 전용', '.idsField-group'],
+  ['date-picker', '읽기 전용 날짜', '.idsDatePicker-group'],
+  ['time-picker', '읽기 전용 시간', '.idsDatePicker-group'],
+  ['datetime-picker', '읽기 전용 일시', '.idsDatePicker-group'],
+  ['select', '읽기 전용 검색 선택', '.idsSelect-searchControl'],
 ]) {
-  test(`read-only ${route} keeps its normal background and readable text @mobile @theme`, async ({ page }) => {
+  test(`read-only ${route} keeps body text on its own background @mobile @theme`, async ({ page }) => {
     await page.goto(`/index.html#/components/${route}`);
     const field = page.getByRole(route === 'select' ? 'combobox' : route === 'number-fields' ? 'spinbutton' : 'textbox', { name: label, exact: true });
     await field.scrollIntoViewIfNeeded();
     await expect(field).toHaveAttribute('readonly', '');
-    const actual = await field.evaluate((el, {selector, textColor, background}) => {
+    const actual = await field.evaluate((el, selector) => {
       const box = el.closest(selector);
       if (!box) throw new Error(`${selector} does not contain the read-only field`);
       const probe = document.createElement('span');
-      probe.style.color = textColor;
-      probe.style.backgroundColor = background;
+      probe.style.color = 'var(--text-readonly)';
+      probe.style.backgroundColor = 'var(--surface-readonly)';
+      probe.style.outlineColor = 'var(--border)';
       (box === el ? box.parentElement : box).appendChild(probe);
-      const result = { color: getComputedStyle(el).color, background: getComputedStyle(box).backgroundColor, expectedColor: getComputedStyle(probe).color, expectedBackground: getComputedStyle(probe).backgroundColor };
+      const result = { color: getComputedStyle(el).color, background: getComputedStyle(box).backgroundColor, border: getComputedStyle(box).borderTopColor, expectedColor: getComputedStyle(probe).color, expectedBackground: getComputedStyle(probe).backgroundColor, expectedBorder: getComputedStyle(probe).outlineColor };
+      probe.style.color = 'var(--text)';
+      result.bodyColor = getComputedStyle(probe).color;
+      probe.style.color = 'var(--surface-raised)';
+      result.editableBackground = getComputedStyle(probe).color;
       probe.style.color = 'var(--text-disabled)';
       result.disabledColor = getComputedStyle(probe).color;
       probe.remove();
       return result;
-    }, {selector:container, textColor, background});
+    }, container);
     expect(actual.color).toBe(actual.expectedColor);
+    expect(actual.color, 'read-only text matches body text').toBe(actual.bodyColor);
     expect(actual.background).toBe(actual.expectedBackground);
+    expect(actual.background, 'read-only background is distinct from an editable field').not.toBe(actual.editableBackground);
+    expect(actual.border).toBe(actual.expectedBorder);
     expect(actual.color, 'read-only text is distinct from disabled text').not.toBe(actual.disabledColor);
     expect(contrast(actual.color, actual.background)).toBeGreaterThanOrEqual(4.5);
     await field.focus();

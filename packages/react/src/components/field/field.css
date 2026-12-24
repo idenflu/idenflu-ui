@@ -99,13 +99,17 @@
     }
   }
 
-  /* 읽기 전용 값은 비활성과 구분되는 전용 색으로 표시하고 배경과 테두리는 일반 필드를 유지한다. */
-  &:has(input[readonly]:not(:disabled)) {
-    color: var(--text-readonly);
+  /*
+   * 읽기 전용 값은 본문처럼 읽히게 두고 배경과 옅은 테두리로 편집할 수 없음을 알린다.
+   * 단위와 아이콘은 편집 가능한 필드와 같은 보조 색을 유지한다. 테두리는 :where로 묶어
+   * 오류와 포커스가 우선한다.
+   */
+  &:where(:has(> .idsField-input[readonly]:not(:disabled))) {
+    border-color: var(--border);
+  }
 
-    & * {
-      color: currentColor;
-    }
+  &:has(input[readonly]:not(:disabled)) {
+    background: var(--_field-readonly-bg, var(--surface-readonly));
   }
 }
 
@@ -151,7 +155,12 @@
     cursor: not-allowed;
   }
 
+  &:where([readonly]:not(:disabled)) {
+    border-color: var(--border);
+  }
+
   &[readonly]:not(:disabled) {
+    background: var(--_field-readonly-bg, var(--surface-readonly));
     color: var(--text-readonly);
 
     /* 빈 읽기 전용 필드의 안내 문구는 값과 구분되도록 비활성 색을 유지한다. */
@@ -173,11 +182,19 @@
 
 /* 기본 입력과 그룹의 기존 호버·오류·포커스 규칙이 우선하도록 슬롯 경로는 :where로 묶는다. */
 .idsField-fill {
+  /* 채움은 편집할 수 있는 영역을 뜻하므로 읽기 전용은 채우지 않고 가는 윤곽만 남긴다. */
+  --_field-readonly-bg: transparent;
+
   :where(&) > .idsTextArea-input,
   :where(& > .idsField-body > .idsControl:not(.idsField-group)) > .idsField-input,
   :where(& > .idsField-body) > .idsField-group {
     border-color: transparent;
     background: var(--field-fill-bg, var(--surface));
+
+    /* 오류와 포커스 테두리가 우선하도록 상태를 :where로 묶는다. */
+    &:where([readonly], :has(> .idsField-input[readonly])) {
+      border-color: var(--border-subtle);
+    }
 
     &:focus-visible:not([readonly]),
     &:has(> .idsField-input:focus:not([readonly])) {

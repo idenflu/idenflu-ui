@@ -2080,6 +2080,7 @@ test('text areas share Field styles with the public stylesheet', {tag:['@theme',
       border:color('_field-border'), hover:color('_field-border-hover'), focus:color('focus'),
       danger:color('border-danger'), errorText:color('text-danger'), disabled:color('text-disabled'), readOnly:color('text-readonly'),
       disabledBorder:color('border-disabled'), disabledSurface:color('surface-disabled'), surface:color('surface-raised'),
+      readOnlySurface:color('surface-readonly'), readOnlyBorder:color('border'),
     };
     probe.remove();return values;
   });
@@ -2121,10 +2122,11 @@ test('text areas share Field styles with the public stylesheet', {tag:['@theme',
   const readOnly=page.getByLabel('읽기 전용 설명',{exact:true});
   await expect(readOnly).toHaveAttribute('readonly','');
   await expect(readOnly).toHaveCSS('text-align','end');
-  // Issue #31: read-only values keep the field surface and use their own readable color, not the disabled one.
+  // Read-only values use their own readable color, not the disabled one, on their own surface.
   expect(tokens.readOnly).not.toBe(tokens.disabled);
   await expect(readOnly).toHaveCSS('color',tokens.readOnly);
-  await expect(readOnly).toHaveCSS('background-color',tokens.surface);
+  await expect(readOnly).toHaveCSS('background-color',tokens.readOnlySurface);
+  await expect(readOnly).toHaveCSS('border-top-color',tokens.readOnlyBorder);
 
   const disabled=page.getByLabel('비활성 설명',{exact:true});
   await expect(disabled).toBeDisabled();
@@ -2175,7 +2177,7 @@ test('temporal pickers use public Field styles for sizes, feedback and focus', {
       danger: color('border-danger'),
       disabled: color('text-disabled'),
       readOnly: color('text-readonly'),
-      surface: color('surface-raised'),
+      readOnlySurface: color('surface-readonly'),
       disabledSurface: color('surface-disabled'),
     };
     probe.remove();
@@ -2193,7 +2195,7 @@ test('temporal pickers use public Field styles for sizes, feedback and focus', {
     await expect(action('small')).toHaveCSS('width', '30px');
     await expect(input('small')).toHaveAccessibleDescription('입력 형식을 확인하세요.');
     await expect(group('small')).toHaveCSS('border-top-color', tokens.border);
-    await expect(group('large')).toHaveCSS('background-color', tokens.surface);
+    await expect(group('large')).toHaveCSS('background-color', tokens.readOnlySurface);
     await expect(input('large')).toHaveAttribute('readonly', '');
     await expect(input('large')).toHaveCSS('color', tokens.readOnly);
     // #75: the read-only open button stays disabled and is not drawn, so the role query no longer finds it.

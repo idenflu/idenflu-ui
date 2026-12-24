@@ -99,6 +99,8 @@
    */
   --surface-selected-hover: color-mix(in srgb, var(--color-brand-200) 25%, var(--color-brand-100));
   --surface-disabled: var(--color-neutral-100);
+  /* Read-only fields drop the raised fill of an editable field and carry a lighter border. */
+  --surface-readonly: var(--surface);
   /* Inverse surfaces carry --text-on-color. */
   --surface-inverse: var(--color-neutral-700);
   --overlay-backdrop: rgb(28 28 28 / 32%);
@@ -110,8 +112,8 @@
   --text-muted: var(--color-neutral-600);
   --text-on-color: var(--color-white);
   --text-disabled: var(--color-neutral-500);
-  /* Read-only values stay at 4.5:1 on the raised and filled field backgrounds, unlike disabled text. */
-  --text-readonly: var(--color-neutral-650);
+  /* A read-only value is still content, so it reads like body text. The field background tells it apart. */
+  --text-readonly: var(--text);
   --text-accent: var(--primary);
   /* Danger text is kept apart from the --danger fill so each theme can tune it for its own backgrounds. */
   --text-danger: var(--color-red-500);
@@ -197,6 +199,7 @@
   --surface-selected-hover: var(--color-brand-800);
   /* Disabled controls sit one step from the raised surface, mirroring Neutral 100 on the light canvas. */
   --surface-disabled: var(--color-neutral-800);
+  --surface-readonly: var(--surface);
   --surface-inverse: var(--color-neutral-300);
   --overlay-backdrop: rgb(0 0 0 / 64%);
 
@@ -206,7 +209,7 @@
   --text-muted: var(--color-neutral-450);
   --text-on-color: var(--color-neutral-900);
   --text-disabled: var(--color-neutral-500);
-  --text-readonly: var(--color-neutral-350);
+  --text-readonly: var(--text);
   --text-accent: var(--primary);
   /* Red 300 keeps errors and destructive menu items at 4.5:1 on the canvas, raised popups and their hover. */
   --text-danger: var(--color-red-300);

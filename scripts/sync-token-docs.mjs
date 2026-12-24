@@ -21,6 +21,7 @@ export const styleRoles = [
   ['--surface-hover', '중립 영역 호버'],
   ['--surface-pressed', '중립 영역 눌림'],
   ['--surface-selected', '선택 항목 배경'],
+  ['--surface-readonly', '읽기 전용 필드 배경'],
   ['--surface-disabled', '비활성 컨트롤 배경'],
   ['--surface-inverse', '반전 영역 배경'],
   ['--text', '본문·제목'],
@@ -45,7 +46,7 @@ const colorRoleMarkers = ['<!-- generated:color-roles:start -->', '<!-- generate
 const statusRoles = role => [`--${role}`, `--${role}-light`, `--${role}-lighter`, `--${role}-lightest`, `--${role}-dark`];
 export const colorGroups = [
   ['배경·표면', ['--canvas', '--surface', '--surface-raised', '--surface-hover', '--surface-pressed', '--surface-selected',
-    '--surface-selected-hover', '--surface-disabled', '--surface-inverse', '--overlay-backdrop']],
+    '--surface-selected-hover', '--surface-readonly', '--surface-disabled', '--surface-inverse', '--overlay-backdrop']],
   ['글자', ['--text', '--text-secondary', '--text-muted', '--text-readonly', '--text-disabled', '--text-accent', '--text-danger',
     '--text-on-color']],
   ['경계', ['--border', '--border-strong', '--border-hover', '--border-subtle', '--border-accent', '--border-danger',

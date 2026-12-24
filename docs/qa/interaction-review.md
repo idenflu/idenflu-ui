@@ -28,6 +28,8 @@
 
 ## #64 · 읽기 전용 입력의 값 변경 버튼
 
+> 2026-12-24에 읽기 전용 표현을 바꿨습니다. 값(`--text-readonly`)은 본문색으로, 단위와 아이콘은 `--text-secondary`로 표시합니다. 기본형은 `--surface-readonly` 배경에 `--border` 테두리를, 채움형은 채우지 않고 `--border-subtle` 테두리만 사용해 편집 가능한 필드와 구분합니다. 아래 색 설명은 검토 당시의 기록입니다.
+
 ### 현재 구현
 
 [공통 필드 CSS](../../packages/react/src/components/field/field.css) 98~104행은 읽기 전용 그룹 안의 모든 요소가 `--text-readonly`를 이어받게 합니다. 이 선택자의 특이도(0,3,1)가 [증감 버튼](../../packages/react/src/components/number-field/numberField.css)의 `.idsNumberField-step:disabled`(0,2,0)보다 높습니다. 그래서 읽기 전용 NumberField의 화살표는 비활성 버튼인데도 비활성 색 대신 읽기 전용 글자색으로 칠해집니다.

@@ -84,6 +84,7 @@ const surfaces: Record<string, Entry> = {
   "surface-pressed": ["표면 누름", "누를 수 있는 표면을 누르는 동안의 배경입니다.", "pressed active 눌림"],
   "surface-selected": ["선택 표면", "선택된 행과 옵션의 배경입니다.", "selected 선택", ["DataGrid", "Select", "Tree"]],
   "surface-selected-hover": ["선택 표면 호버", "선택된 행과 옵션에 포인터를 올렸을 때의 배경입니다. 위의 텍스트 대비를 유지합니다.", "selected hover 선택 호버"],
+  "surface-readonly": ["읽기 전용 표면", "기본형 읽기 전용 필드의 배경입니다. 편집할 수 있는 필드보다 한 단계 가라앉습니다.", "readonly 읽기 전용"],
   "surface-disabled": ["비활성 표면", "비활성 컨트롤의 배경입니다.", "disabled 비활성"],
   "surface-inverse": ["반전 표면", "툴팁처럼 주변과 반대 명도로 표시하는 표면입니다. 위에는 --text-on-color를 씁니다.", "inverse tooltip 반전 툴팁", ["Tooltip"]],
   "overlay-backdrop": ["오버레이 배경", "모달 Dialog와 Drawer 뒤의 화면을 가리는 반투명 배경입니다.", "overlay backdrop scrim modal 딤 모달", ["Dialog", "Drawer"]],
@@ -94,7 +95,7 @@ const texts: Record<string, Entry> = {
   "text-muted": ["흐린 텍스트", "자리 표시자와 덜 중요한 정보의 글자색입니다. 바탕과 회색 영역에서 대비를 유지합니다.", "muted placeholder 자리 표시자"],
   "text-on-color": ["색 위 텍스트", "주요 색 채움과 반전 표면 위의 글자색입니다.", "on color inverse 채움 위"],
   "text-disabled": ["비활성 텍스트", "비활성 컨트롤의 글자색입니다.", "disabled 비활성"],
-  "text-readonly": ["읽기 전용 텍스트", "읽기 전용 입력값의 글자색입니다. 비활성과 달리 대비를 유지합니다.", "readonly 읽기 전용"],
+  "text-readonly": ["읽기 전용 텍스트", "읽기 전용 입력값의 글자색입니다. 본문과 같은 색이며 비활성과 달리 대비를 유지합니다.", "readonly 읽기 전용"],
   "text-accent": ["강조 텍스트", "선택된 탭과 트리처럼 강조하는 글자색입니다.", "accent link 강조 링크", ["Segmented", "Tree"]],
   "text-danger": ["위험 텍스트", "오류 메시지와 삭제 메뉴의 글자색입니다.", "danger error 오류 에러", ["TextField", "DropdownMenu"]],
 };

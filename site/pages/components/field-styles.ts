@@ -6,8 +6,8 @@ import type { Row } from "./field-api-table";
  * site/tests/css-variables.test.mjs compares the defaults with the package CSS.
  */
 export const fieldStyleRows: readonly Row[] = [
-  ["--field-bg", "CSS 변수", "--surface-raised", "기본형의 입력 영역 배경입니다. fill은 포커스할 때 이 배경을 사용합니다. Select 옵션 목록 같은 팝업 배경은 --surface-raised를 유지하고, 팝업 안의 검색창에만 적용합니다."],
-  ["--field-fill-bg", "CSS 변수", "--surface", "variant=\"fill\"의 기본·호버 배경입니다."],
+  ["--field-bg", "CSS 변수", "--surface-raised", "기본형의 입력 영역 배경입니다. fill은 포커스할 때 이 배경을 사용합니다. Select 옵션 목록 같은 팝업 배경은 --surface-raised를 유지하고, 팝업 안의 검색창에만 적용합니다. 읽기 전용은 --surface-readonly 배경에 --border 테두리를, 비활성은 --surface-disabled를 사용합니다."],
+  ["--field-fill-bg", "CSS 변수", "--surface", "variant=\"fill\"의 기본·호버 배경입니다. 읽기 전용은 채우지 않고 --border-subtle 테두리만 표시합니다."],
   ["--field-border", "CSS 변수", "라이트 #939393(회색 배경 위 #888888) · 다크 #797979", "기본형의 테두리입니다. 바깥 배경과 3:1 이상 대비됩니다. 채움 카드와 DataGrid 필터 행은 회색 배경에 맞춘 색을 자동으로 사용합니다. fill은 기본 테두리가 투명합니다."],
   ["--field-border-hover", "CSS 변수", "라이트 #6B6B6B · 다크 #9F9F9F", "기본형과 fill의 호버 테두리입니다. 포커스하면 테두리 대신 --focus 링을, 오류는 --border-danger를 표시합니다."],
   ["--field-text", "CSS 변수", "--text", "입력값과 Select 선택값의 글자색입니다. 읽기 전용은 --text-readonly, 비활성은 --text-disabled를 유지합니다."],

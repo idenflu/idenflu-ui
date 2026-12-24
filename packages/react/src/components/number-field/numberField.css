@@ -2,7 +2,7 @@
   font-size: var(--font-size-body);
   line-height: var(--line-height-control);
 
-  .idsField-control:has(> .idsField-input:is(:disabled, [readonly])) > & {
+  .idsField-control:has(> .idsField-input:disabled) > & {
     color: inherit;
   }
 

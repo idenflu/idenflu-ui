@@ -327,12 +327,13 @@ const [amountValid, setAmountValid] = React.useState(true);
 | `--surface-hover` | `#E8E8E8` | `#353535` | 중립 영역 호버 |
 | `--surface-pressed` | `#DCDCDC` | `#424242` | 중립 영역 눌림 |
 | `--surface-selected` | `#E5EFFF` | `#041F49` | 선택 항목 배경 |
+| `--surface-readonly` | `#F5F5F5` | `#232323` | 읽기 전용 필드 배경 |
 | `--surface-disabled` | `#E8E8E8` | `#353535` | 비활성 컨트롤 배경 |
 | `--surface-inverse` | `#4F4F4F` | `#B7B7B7` | 반전 영역 배경 |
 | `--text` | `#1C1C1C` | `#E8E8E8` | 본문·제목 |
 | `--text-secondary` | `#5D5D5D` | `#9F9F9F` | 보조 문구 |
 | `--text-muted` | `#6B6B6B` | `#939393` | 부가 문구 |
-| `--text-readonly` | `#5D5D5D` | `#ABABAB` | 읽기 전용 값 |
+| `--text-readonly` | `#1C1C1C` | `#E8E8E8` | 읽기 전용 값 |
 | `--text-disabled` | `#888888` | `#888888` | 비활성 문구 |
 | `--text-danger` | `#C1332F` | `#E69389` | 오류·위험 문구 |
 | `--text-on-color` | `#FFFFFF` | `#1D1D1D` | 채움색·반전 영역 위의 문구 |
@@ -356,7 +357,7 @@ const [amountValid, setAmountValid] = React.useState(true);
 <!-- generated:color-roles:start -->
 | 분류 | 토큰 |
 | --- | --- |
-| 배경·표면 | `--canvas` · `--surface` · `--surface-raised` · `--surface-hover` · `--surface-pressed` · `--surface-selected` · `--surface-selected-hover` · `--surface-disabled` · `--surface-inverse` · `--overlay-backdrop` |
+| 배경·표면 | `--canvas` · `--surface` · `--surface-raised` · `--surface-hover` · `--surface-pressed` · `--surface-selected` · `--surface-selected-hover` · `--surface-readonly` · `--surface-disabled` · `--surface-inverse` · `--overlay-backdrop` |
 | 글자 | `--text` · `--text-secondary` · `--text-muted` · `--text-readonly` · `--text-disabled` · `--text-accent` · `--text-danger` · `--text-on-color` |
 | 경계 | `--border` · `--border-strong` · `--border-hover` · `--border-subtle` · `--border-accent` · `--border-danger` · `--border-disabled` · `--border-dark` |
 | 컨트롤 | `--control-border` · `--control-border-hover` · `--control-bg-hover` · `--control-bg-pressed` |

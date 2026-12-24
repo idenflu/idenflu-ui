@@ -69,7 +69,7 @@ function tokens(page) {
     const probe = document.createElement('span');
     document.body.append(probe);
     const color = value => { probe.style.color = value; return getComputedStyle(probe).color; };
-    const result = Object.fromEntries(['canvas', 'surface', 'surface-raised', '_field-border', '_field-border-hover', 'focus', 'border-danger', 'text-disabled']
+    const result = Object.fromEntries(['canvas', 'surface', 'surface-raised', '_field-border', '_field-border-hover', 'focus', 'border-danger', 'border-subtle', 'text-disabled']
       .map(name => [name, color(`var(--${name})`)]));
     probe.remove();
     return result;
@@ -259,11 +259,11 @@ test('disabled and read-only picker fills follow the fill field and ignore hover
     const readOnly = inputs(page, kind, '읽기 전용', 'fill');
     await expect(group(readOnly[0]).locator('.idsField-action')).toBeDisabled();
     const state = await interaction(page, readOnly);
-    expect(surface(state.resting), `${kind.name} read-only resting`).toEqual([color.surface, transparent, '1px', 'none']);
+    expect(surface(state.resting), `${kind.name} read-only is outlined, not filled`).toEqual([transparent, color['border-subtle'], '1px', 'none']);
     expect(surface(state.resting), `${kind.name} read-only matches the fill field`).toEqual(surface(readOnlyState.resting));
-    expect(state.hovered.border, `${kind.name} read-only ignores hover`).toBe(transparent);
+    expect(state.hovered.border, `${kind.name} read-only ignores hover`).toBe(color['border-subtle']);
     for (const [index, focused] of state.focused.entries()) {
-      expect(focused.background, `${kind.name} read-only input ${index + 1} keeps the fill background`).toBe(color.surface);
+      expect(focused.background, `${kind.name} read-only input ${index + 1} stays unfilled`).toBe(transparent);
       expect(focused.afterShadow, `${kind.name} read-only input ${index + 1} focus ring`).not.toBe('none');
       expect(surface(focused), `${kind.name} read-only focus matches the fill field`).toEqual(surface(readOnlyState.focused[0]));
     }

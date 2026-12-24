@@ -61,14 +61,13 @@
   &[data-readonly]:not(:has(> .idsSelect-native:disabled)) {
     & > :is(.idsSelect-trigger, .idsSelect-inlineControl) {
       cursor: default;
+      background: var(--_field-readonly-bg, var(--surface-readonly));
     }
 
-    /* 읽기 전용 값은 비활성과 구분되는 전용 색으로 읽게 하고, 빈 값의 안내 문구만 비활성 색을 쓴다. */
+    /* 읽기 전용 값은 본문처럼 읽게 하고, 빈 값의 안내 문구만 비활성 색을 쓴다. */
     &
       :is(
         .idsSelect-trigger,
-        .idsSelect-prefixIcon,
-        .idsSelect-optionIcon,
         .idsSelect-searchInput,
         .idsSelect-inlineTrigger
       ) {
@@ -155,6 +154,12 @@
   border-radius: var(--control-radius);
   background: var(--field-bg, var(--surface-raised));
   transition: border-color var(--motion-fast) var(--motion-easing);
+}
+
+/* 공통 필드와 같이 읽기 전용은 테두리도 옅게 하고, 오류 테두리가 우선한다. */
+:where(.idsSelect-root[data-readonly])
+  > :is(.idsSelect-trigger, .idsSelect-inlineControl) {
+  --_select-border: var(--border);
 }
 
 .idsSelect-trigger[aria-invalid="true"],
@@ -274,7 +279,15 @@
   --_select-border: transparent;
 }
 
+:where(.idsSelect-fill[data-readonly])
+  > :is(.idsSelect-trigger, .idsSelect-inlineControl) {
+  --_select-border: var(--border-subtle);
+}
+
 .idsSelect-fill {
+  /* 필드와 같이 읽기 전용은 채우지 않고 가는 윤곽만 남긴다. */
+  --_field-readonly-bg: transparent;
+
   &
     > :is(
       .idsSelect-trigger,
@@ -287,6 +300,10 @@
   /* The search group draws the shared field border; hover, focus and error rules still win. */
   & > .idsSelect-searchControl {
     border-color: transparent;
+
+    &:where(:has(> .idsField-input[readonly])) {
+      border-color: var(--border-subtle);
+    }
   }
 
   & > .idsSelect-trigger:disabled,

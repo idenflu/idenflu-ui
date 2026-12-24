@@ -63,7 +63,7 @@ function tokens(page) {
     const probe = document.createElement('span');
     document.body.append(probe);
     const color = value => { probe.style.color = value; return getComputedStyle(probe).color; };
-    const result = Object.fromEntries(['canvas', 'surface', 'surface-raised', 'surface-disabled', '_field-border', '_field-border-hover', 'focus', 'border-danger', 'text-disabled', 'text-readonly']
+    const result = Object.fromEntries(['canvas', 'surface', 'surface-raised', 'surface-disabled', '_field-border', '_field-border-hover', 'focus', 'border-danger', 'border', 'border-subtle', 'surface-readonly', 'text', 'text-secondary', 'text-disabled', 'text-readonly']
       .map(name => [name, color(`var(--${name})`)]));
     probe.remove();
     return result;
@@ -202,14 +202,14 @@ test('disabled fields follow the theme and stay distinct from read-only fields',
 
     const readOnly = control(page, kind, '읽기 전용', 'fill'), readOnlyBox = surface(readOnly, kind);
     const readOnlyResting = await paint(readOnlyBox);
-    expect([readOnlyResting.background, readOnlyResting.border], `${kind.name} read-only resting`).toEqual([color.surface, transparent]);
+    expect([readOnlyResting.background, readOnlyResting.border], `${kind.name} read-only resting`).toEqual([transparent, color['border-subtle']]);
     await hover(page, readOnlyBox);
-    expect((await paint(readOnlyBox)).border, `${kind.name} read-only ignores hover`).toBe(transparent);
+    expect((await paint(readOnlyBox)).border, `${kind.name} read-only ignores hover`).toBe(color['border-subtle']);
     await page.mouse.move(0, 0);
     await readOnly.focus();
     await expect(readOnly).toBeFocused();
     const readOnlyFocus = await paint(readOnlyBox);
-    expect(readOnlyFocus.background, `${kind.name} read-only focus keeps the fill background`).toBe(color.surface);
+    expect(readOnlyFocus.background, `${kind.name} read-only focus stays unfilled`).toBe(transparent);
     expect(ring(readOnlyFocus, kind), `${kind.name} read-only focus ring`).not.toBe('none');
     await readOnly.blur();
   }
@@ -284,7 +284,9 @@ test('fill leaves popups, popup search boxes and options unchanged', {tag:['@the
 });
 
 // Issue #31: read-only values stay readable (4.5:1) on both variants and both themes, and do not look disabled.
-test('read-only values use the readable read-only color on default and fill surfaces', {tag:['@theme']}, async ({page}, testInfo) => {
+// They read like body text, so the surface tells them apart from editable fields: a background and lighter
+// border by default, and an unfilled outline with fill. Icons and units keep their secondary color.
+test('read-only values read like body text on a surface of their own', {tag:['@theme']}, async ({page}, testInfo) => {
   await mount(page, testInfo);
   const color = await tokens(page);
   expect(color['text-readonly']).not.toBe(color['text-disabled']);
@@ -293,10 +295,16 @@ test('read-only values use the readable read-only color on default and fill surf
     for (const [variant] of variants) {
       const field = control(page, kind, '읽기 전용', variant);
       const text = await field.evaluate(node => getComputedStyle(node).color);
-      const background = (await paint(surface(field, kind))).background;
-      expect(background, `${kind.name} ${variant} read-only surface is opaque`).not.toBe(transparent);
+      const {background, border} = await paint(surface(field, kind));
+      const expected = variant === 'fill' ? [transparent, color['border-subtle']] : [color['surface-readonly'], color.border];
+      expect([background, border], `${kind.name} ${variant} read-only surface`).toEqual(expected);
+      const editable = await paint(surface(control(page, kind, '값', variant), kind));
+      expect([editable.background, editable.border], `${kind.name} ${variant} read-only differs from editable`).not.toEqual(expected);
       expect(text, `${kind.name} ${variant} read-only text`).toBe(color['text-readonly']);
-      expect(contrast(text, background), `${kind.name} ${variant} read-only contrast`).toBeGreaterThanOrEqual(4.5);
+      expect(text, `${kind.name} ${variant} read-only text matches body text`).toBe(color.text);
+      const affixes = await surface(field, kind).locator('.idsField-prefix, .idsField-suffix, .idsNumberField-unit, .idsSelect-prefixIcon').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).color));
+      for (const affix of affixes) expect(affix, `${kind.name} ${variant} read-only affix`).toBe(color['text-secondary']);
+      expect(contrast(text, background === transparent ? color.canvas : background), `${kind.name} ${variant} read-only contrast`).toBeGreaterThanOrEqual(4.5);
       const disabledText = await control(page, kind, '비활성', variant).evaluate(node => getComputedStyle(node).color);
       expect(text, `${kind.name} ${variant} read-only differs from disabled`).not.toBe(disabledText);
     }
