@@ -2,12 +2,68 @@
 
 [로컬 개발 안내](local-development.md)에 따라 루트와 React 패키지 의존성을 설치합니다. 아래 명령은 저장소 루트에서 실행합니다.
 
+## 컴포넌트별 검사
+
+새 컴포넌트를 공개할 때는 먼저 `npm run check:quality`를 실행합니다. 빌드 없이 패키지의 공개 진입점에서 대문자로 시작하는 값 내보내기를 찾고 타입과 React 컨텍스트를 제외합니다. [검사 목록](../../scripts/component-quality.mjs)에 없는 이름, 사라진 검사와 필수 항목 누락을 표시합니다.
+
+1. `requirements`에서 유형을 고릅니다. 같은 유형에 새 필수 항목을 추가하면 기존 컴포넌트도 확인합니다. 새 동작이 있으면 유형과 항목을 함께 추가합니다.
+2. `existing`에 이름·유형과 단위 검사(`contract`)를, `layouts`에 화면 검사와 프로젝트를 연결합니다. 예를 들어 `Notice: display('notice', 'Notice preserves its label')`과 `['Notice', browser('notice', 'Notice wraps long text', sizes)]`는 각각 `packages/react/tests/notice.test.mjs`와 `tests/notice.spec.js`를 가리킵니다. 파일 안에서 고유한 고정 문자열 `test(...)` 제목을 그대로 씁니다. `sizes`는 라이트·다크·320px 세 프로젝트에 모두 등록한 경우에 씁니다.
+3. [시범 항목](../../scripts/component-quality.mjs)의 `pilots`처럼 각 필수 동작을 실제 검사에 연결합니다. 문서 사이트의 공개 예제에서 검증하는 경우 Box처럼 `siteBrowser`로 `site/*.spec.cjs` 검사를 지정합니다. 해당 없는 선택 항목은 `exclude('근거')`로 명시합니다. 상위 조합에서만 확인하는 요소는 `parts`에 넣고 생성 아이콘은 공통 생성기의 전체 도형 비교를 사용합니다.
+4. 아래 명령으로 연결과 누락 검사를 확인합니다. 실행 결과를 넣지 않으면 자동 항목은 모두 **미실행**입니다.
+
+```sh
+npm run check:quality -- --component Dialog
+node --test tests/component-quality.test.mjs
+```
+
+| 대상 | 확인할 동작과 대표 근거 |
+| --- | --- |
+| Button | 로딩 중 중복 제출 차단, 포커스 복귀와 ref, 앱 그림자 아래 포커스 표시(`style-policy-focus.spec.js`) |
+| TextField | 이름·오류 연결, 제어·비제어 값과 폼 초기화, 읽기 전용 Tab 순서, 토큰 재정의 |
+| Dialog | 제목과 Tab 순환, 닫을 때 열기 버튼으로 포커스 복귀(`dialog-motion.spec.js`), 모션 감소와 hydration |
+| DataGrid | 로딩·오류 → 재시도 → 빈 결과 → 행 복원(`data-grid.test.mjs`), 360px 카드 넘침(`data-grid-cards.spec.js`), 320px 표 스타일 |
+| Text | 기본 요소와 속성, 긴 문구 잘림, 가장 가까운 테마와 앱 클래스. 자체 폼 값과 키보드 조작은 해당 없음 |
+
+### 실행 결과 읽기
+
+PR의 **Design system quality → verify**에서 누락된 이름과 항목을 확인합니다. 실행 요약의 **Artifacts → component-quality**에서 `component-quality.json`을 내려받습니다. `inventory`에서 공개 경로와 이름을 찾고 `check` 값으로 `checks`의 유형과 `rows`를 조회합니다. 하위 요소는 상위 조합의 결과를 가리킵니다. API 표·복사 예제·번들 크기의 **공통 표본**은 해당 표본이 검증한 범위만 뜻합니다.
+
+- PR은 연결 검사와 기존 Node·Chromium 스모크 결과를 사용합니다. `--ci`는 PR 필수 항목이 빠지거나 건너뛰어도 실패합니다. 앞 단계가 실패하면 남은 검사는 미실행으로 남습니다. 재시도 전에 실패한 브라우저 항목은 자동 실패로 남습니다.
+- 변경 PR에서는 영향받는 전체 브라우저 시나리오를 로컬에서 확인합니다. 릴리스 검토에서는 전체 Chromium, Firefox·WebKit 호환 검사, React 두 버전의 설치 검사와 실기기·스크린리더 검토를 진행합니다. 정기 실행은 없습니다. Linux 이미지 비교와 [버전 간 호환성 보고](release-compatibility.md)는 별도 작업입니다.
+- **수동 확인 대기**는 자동 통과와 별개입니다. [접근성 검토 기록](../qa/accessibility.md)에 실제 읽기 순서·상태 안내·오류 복구 결과와 환경을 남깁니다.
+
+로컬에서 같은 보고서를 만들려면 빌드 후 아래 명령을 기존 단위·사이트·브라우저 검사 대신 실행합니다. 실행마다 빈 임시 폴더를 사용합니다. 일부만 확인할 때는 불필요한 명령을 생략합니다. PR과 같은 범위는 `test:browser`를 `test:smoke`로 바꾸고 `site-browser.json` 생성은 생략한 뒤 마지막 명령에 `--ci`를 붙입니다.
+
+```sh
+out=$(mktemp -d)
+reporters="--test-reporter=spec --test-reporter-destination=stdout --test-reporter=$PWD/scripts/component-quality-reporter.mjs"
+NODE_OPTIONS="$reporters --test-reporter-destination=$out/unit.json" npm --prefix packages/react run test:unit
+NODE_OPTIONS="$reporters --test-reporter-destination=$out/site.json" npm run test:site
+PLAYWRIGHT_JSON_OUTPUT_FILE="$out/browser.json" npm run test:browser -- --reporter=list,json
+PLAYWRIGHT_JSON_OUTPUT_FILE="$out/site-browser.json" npx playwright test --config site/playwright.config.cjs --reporter=list,json
+npm run check:quality -- --dir "$out" --component DataGrid --output "$out/component-quality.json"
+```
+
+수동 결과를 합치려면 위 검사 전에 `export GITHUB_SHA=$(git rev-parse HEAD)`로 검토 대상 커밋을 지정하고 같은 폴더의 `manual.json`에 아래 형식으로 기록합니다. 실제 확인한 후 자리표시자를 바꿉니다. `component`와 `key`는 보고서의 검사 이름과 수동 시나리오를 가리킵니다. 같은 커밋의 기록만 읽고, 환경·버전·관찰 내용이 없거나 자동 결과를 덮어쓰면 실패합니다.
+
+```json
+{
+  "sha": "<대상 커밋 전체 SHA>",
+  "reviews": [{
+    "component": "Dialog", "key": "reader",
+    "environment": "<기기·OS·브라우저·스크린리더>", "version": "<각 버전>",
+    "result": "<통과 또는 실패>", "notes": "<제목을 읽은 순서와 닫은 뒤 포커스 위치>"
+  }]
+}
+```
+
 ## 로컬 전체 검사
 
 로컬 검사에는 Linux 컨테이너나 Docker가 필요하지 않습니다. Linux 화면 비교는 [품질 CI](#품질-ci)의 `visual` 작업에서 확인합니다.
 
 ```sh
 npm run check
+npm run check:quality
 npm --prefix packages/react run typecheck
 npm --prefix packages/react test
 npm run test:package-isolation
@@ -85,9 +141,17 @@ npx playwright test tests/package-style-contracts.spec.js -g "share a row"
 
 axe 검사는 자동으로 찾을 수 있는 규칙만 다룹니다. 스크린리더 낭독, 음성 입력, 물리적 터치 조작과 상호작용 뒤의 상태는 [접근성 검토 기록](../qa/accessibility.md)에 확인 여부를 따로 남깁니다.
 
+## 공개 스타일 검사
+
+`npm run check`는 패키지 소스, 스타일 빌드 목록, 상태·모션 이름, 변수와 선택자의 우선순위를 대조합니다. 예외를 없앤 뒤에는 `node packages/react/scripts/check-styles.mjs --prune`과 `node scripts/check-style-docs.mjs --prune`을 실행해 없어진 항목만 지웁니다. 추가 위반을 자동으로 허용하지 않습니다.
+
+`npx playwright test tests/style-policy-`는 고정 표본과 추가 표본을 따로 실행합니다. 공통 화면 356개 요소의 변수 충돌, 기본·호버·누름과 포커스의 앱 색 재정의, 선택·오류 상태 36가지와 중첩 테마를 확인합니다. 직접 배경을 지정해도 채움 입력의 포커스 배경은 유지합니다. 결과를 바꿀 때는 [스타일 기준](component-styles.md)에 따라 이전 빌드와 직접 비교합니다. 기준을 다시 만들 때는 이전 빌드에서 `STYLE_POLICY_BASELINE=write npx playwright test tests/style-policy-baseline.spec.js`를 실행합니다.
+
 ## 브라우저 엔진과 React 호환성
 
-`npm run test:compat`는 Chromium·Firefox·WebKit에서 핵심 시나리오 15개씩, 총 45개를 실행합니다. 범위는 네이티브 Dialog 안의 선택·달력·시간·중첩 팝업 닫기와 포커스 복원, Dialog·Drawer를 여는 모션과 닫은 뒤의 화면, 다른 폼 안에 둔 Dialog의 제출·초기화와 Enter, 마우스로 여닫을 때 숨기는 포커스 테두리, 스크롤 컨테이너와 모달 안의 팝업 가려짐, Select 폼 초기화, 일시 선택 확정·취소, 역전된 일시 범위 검증입니다. 전체 문서 사이트 검사는 Chromium에서 계속 실행합니다.
+`npm run test:compat`는 Chromium·Firefox·WebKit에서 기존 시나리오와 스타일 회귀 검사를 실행합니다. 범위는 네이티브 Dialog 안의 선택·달력·시간·중첩 팝업 닫기와 포커스 복원, Dialog·Drawer를 여는 모션과 닫은 뒤의 화면, 다른 폼 안에 둔 Dialog의 제출·초기화와 Enter, 마우스로 여닫을 때 숨기는 포커스 테두리, 스크롤 컨테이너와 모달 안의 팝업 가려짐, Select 폼 초기화, 일시 선택 확정·취소, 역전된 일시 범위 검증입니다. 전체 문서 사이트 검사는 Chromium에서 계속 실행합니다.
+
+세 엔진에서 같은 스타일 조작, Dialog 크기와 브랜드 전환을 검사합니다. 기본 화면의 계산값 기준 파일은 Chromium에서만 대조합니다. 엔진별 시스템 색과 픽셀 표현을 동일한 숫자로 가정하지 않습니다. 검사 수는 각 명령 뒤에 `-- --list`를 붙여 확인합니다.
 
 macOS 27에서 번들 Firefox가 `Could not find profile folder`로 시작하지 못하면 [Playwright의 Firefox 앱 데이터 경로 이슈](https://github.com/microsoft/playwright/issues/42768)를 확인합니다. 로컬 재현 환경에서는 새 임시 디렉터리를 `CFFIXED_USER_HOME`으로 지정하는 우회를 검토할 수 있습니다. 기존 사용자 프로필을 변경하지 않고 실행 OS·Playwright 버전·우회 적용 여부를 검증 기록에 함께 남깁니다.
 
@@ -108,7 +172,7 @@ npm run test:visual
 
 [Design system quality](../../.github/workflows/quality.yml)는 `main` 푸시, `dev`·`main`을 대상으로 한 PR과 수동 실행에 같은 핵심 검사를 적용합니다. `dev` 푸시만으로는 실행되지 않습니다. PR을 열기 전에도 **Actions → Design system quality → Run workflow**에서 `dev`를 선택해 검사할 수 있습니다.
 
-작업은 `verify`와 `visual` 두 개이며 같은 브랜치나 PR에 새 검사가 시작되면 이전 실행을 취소합니다. 두 작업이 모두 성공해야 검사가 성공합니다. `main` 푸시의 검사가 성공해야 [Pages가 배포](deployment.md#github-pages-배포)되고, 패키지 게시는 `main` 푸시 또는 `main` 수동 실행의 성공만 인정합니다.
+같은 브랜치나 PR에 새 검사가 시작되면 이전 실행을 취소합니다. 필수 작업 `verify`와 `visual`이 모두 성공해야 합니다. `main` 푸시의 검사가 성공해야 [Pages가 배포](deployment.md#github-pages-배포)되고, 패키지 게시는 `main` 푸시 또는 `main` 수동 실행의 성공만 인정합니다.
 
 - 저장소 정적 검사, React 타입, 루트·React·문서 사이트 단위 검사, 문서 사이트 빌드·타입과 API 표 검사를 실행합니다. 패키지 단위 검사는 사이트 빌드가 생성한 공개 패키지로 `test:unit`을 실행하고 표본 앱의 번들 크기 기준도 비교합니다.
 - Chromium에서 배포본의 문서 검색, Select 조작, 테마 전환·복원, 320px 메뉴와 가로 넘침을 검사합니다. 공개 스타일의 Button, TextField·NumberField, Select, DropdownMenu, Dialog·Drawer, DataGrid, Popover도 확인합니다.
@@ -131,9 +195,9 @@ npm run test:smoke
 
 | 검사 | 명령 | 테스트 수 | 실행 위치 |
 | --- | --- | --- | --- |
-| 기본 브라우저 회귀 | `npm run test:browser` | 503 | 로컬 |
-| 문서 사이트 회귀 | `npx playwright test --config site/playwright.config.cjs` | 1,219 | 로컬 |
-| 브라우저 엔진 호환 | `npm run test:compat` | 45 | 로컬 |
+| 기본 브라우저 회귀 | `npm run test:browser` | 964 | 로컬 |
+| 문서 사이트 회귀 | `npx playwright test --config site/playwright.config.cjs` | 1,307 | 로컬 |
+| 브라우저 엔진 호환 | `npm run test:compat` | 135 | 로컬 |
 
 위 검사를 품질 CI에 추가할 때는 GitHub Actions의 Linux 러너에서 글꼴·렌더링·타이밍 차이를 확인합니다. 두 번 이상 연속으로 통과하고 실행 시간이 CI 제한 안에 들어오면 별도 작업으로 추가합니다.
 

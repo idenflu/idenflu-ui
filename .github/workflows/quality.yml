@@ -30,6 +30,7 @@ jobs:
       - run: npm ci
       - run: npm ci
         working-directory: packages/react
+      - run: npm run check:quality
       - run: npm run check
       - run: npm run typecheck
         working-directory: packages/react
@@ -38,11 +39,36 @@ jobs:
       - run: npm run build
       - run: npm run test:unit
         working-directory: packages/react
+        env:
+          NODE_OPTIONS: >-
+            --test-reporter=spec --test-reporter-destination=stdout
+            --test-reporter=${{ github.workspace }}/scripts/component-quality-reporter.mjs
+            --test-reporter-destination=${{ runner.temp }}/unit.json
       - run: npm run site:check
       - run: npm run check:api
       - run: npm run test:site
+        env:
+          NODE_OPTIONS: >-
+            --test-reporter=spec --test-reporter-destination=stdout
+            --test-reporter=${{ github.workspace }}/scripts/component-quality-reporter.mjs
+            --test-reporter-destination=${{ runner.temp }}/site.json
       - run: npx playwright install --only-shell chromium
-      - run: npm run test:smoke
+      - run: npm run test:smoke -- --reporter=list,html,json
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/browser.json
+      - name: Report component checks
+        if: ${{ !cancelled() }}
+        run: >-
+          npm run check:quality -- --dir "$RUNNER_TEMP"
+          --output "$RUNNER_TEMP/component-quality.json" ${{ success() && '--ci' || '' }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: component-quality
+          path: ${{ runner.temp }}/component-quality.json
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

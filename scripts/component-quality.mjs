@@ -1,0 +1,252 @@
+// Keep requirements independent from evidence. Adding a requirement must expose every missing link.
+export const requirements = {
+  button: ['keyboard', 'loading', 'ref', 'override', 'styleFocus', 'bundle'],
+  input: ['keyboard', 'focus', 'form', 'readonly', 'override', 'bundle'],
+  dialog: ['keyboard', 'returnFocus', 'motion', 'hydration'],
+  grid: ['keyboard', 'controlled', 'recovery', 'cards', 'ssr', 'override', 'bundle'],
+  text: ['attributes', 'truncate', 'override'],
+  picker: ['returnFocus', 'form'],
+  control: ['keyboard'],
+  field: ['form', 'keyboard'],
+  display: [],
+  provider: [],
+  icon: ['drawing'],
+};
+
+const unit = (file, title) => ({ file: `packages/react/tests/${file}.test.mjs`, title });
+const site = (file, title) => ({ file: `site/tests/${file}.test.mjs`, title });
+const browser = (file, title, projects = ['desktop-light']) => ({ file: `tests/${file}.spec.js`, title, projects });
+const siteBrowser = (file, title, projects) => ({ file: `site/${file}.spec.cjs`, title, projects });
+const themes = ['desktop-light', 'desktop-dark'];
+const sizes = [...themes, 'mobile'];
+const styles = title => ({ ...browser('package-style-contracts', title, sizes), smoke: true });
+const manual = scenario => ({ scenario });
+const exclude = reason => ({ reason });
+const bundle = unit('tree-shaking', 'sample apps stay within their bundle size budget');
+const form = manual('제어·비제어 값, 변경 이벤트, 제출·초기화와 비활성 상태를 확인한다.');
+const keyboard = manual('Tab 순서, 키보드 조작과 비활성 항목 건너뛰기, 포커스 표시를 확인한다.');
+const returnFocus = manual('키보드로 열고 이동한 뒤 선택·Escape로 닫아 포커스와 값이 맞는지 확인한다.');
+const typography = unit('typography', 'each component renders its default element and classes');
+const panelFocus = browser('dialog-motion', 'a leaving panel has already returned focus, scrolling and input to the page');
+const panelMotion = browser('dialog-motion', 'motion={false} and reduced motion open and close at once');
+const panelStyles = styles('Dialog and Drawer direct headers align copy and the close button with only the public stylesheet');
+
+export const common = {
+  reader: manual('스크린리더로 이름·역할·읽기 순서와 상태 변경 안내를 확인한다. 장식 요소는 읽지 않아야 한다.'),
+  screen: manual('라이트·다크·사용자 테마, 강제 색상과 모션 감소에서 320px·200% 확대·긴 문구의 잘림을 확인한다.'),
+  install: manual('React 18.3.1과 19.2.0에 후보를 설치해 공개 경로의 복사 예제로 SSR·hydration, 이벤트·ref와 불필요한 모듈을 확인한다.'),
+  // Package-wide samples. These never replace the component's own contract.
+  apiTables: site('api-docs', 'Docs site API tables cover the selected public contracts and use current declaration types'),
+  examples: site('complete-examples', 'inline copy examples in docs site pages typecheck against public package declarations'),
+};
+
+export const pilots = {
+  Button: {
+    type: 'button',
+    contract: unit('button', 'Button exposes the chosen CVA classes and preserves its label while loading'),
+    keyboard: unit('button-loading-focus', 'focus returns to the button after loading settles when activated from the keyboard'),
+    loading: unit('button-loading-focus', 'loading blocks repeated clicks and form submission and keeps the name, aria-busy and explicit disabled'),
+    ref: unit('button-loading-focus', 'Button and IconButton still pass the native button to object and callback refs'),
+    layout: styles('Button fits its content unless fullWidth is set'),
+    override: browser('style-overrides', 'Button tokens set the default, hover, pressed and outline colors without reaching disabled states'),
+    styleFocus: browser('style-policy-focus', 'every visible button of the common screen shows its focus under an app shadow'),
+    bundle,
+  },
+  TextField: {
+    type: 'input',
+    contract: unit('components', 'TextField links its label and descriptions and reflects controlled value'),
+    keyboard: browser('readonly-fields', 'package read-only fields skip unusable buttons and keep focus, copying, submission and app actions @theme @mobile', sizes),
+    focus: unit('components', 'search TextField clears controlled values through onChange and preserves its ref and focus'),
+    form: unit('components', 'uncontrolled search TextField clears the real named input and follows permitted form resets'),
+    readonly: unit('components', 'search clear respects controlled rejection, readonly, disabled and custom actions'),
+    layout: styles('TextField and NumberField share input alignment and grouped control styles'),
+    override: browser('style-overrides', 'field tokens on className style TextField while focus, error and disabled keep their colors'),
+    bundle,
+  },
+  Dialog: {
+    type: 'dialog',
+    contract: unit('dialog-title', 'DialogTitle names its Dialog and Drawer without an explicit aria-labelledby'),
+    keyboard: unit('dialog-radio-focus', 'without radio groups only the wrap at either end is handled and other moves stay native'),
+    returnFocus: panelFocus,
+    motion: panelMotion,
+    hydration: unit('dialog-title', 'DialogTitle outside a Dialog adds no ID and server markup hydrates before linking'),
+    layout: panelStyles,
+  },
+  DataGrid: {
+    type: 'grid',
+    contract: unit('data-grid', 'DataGrid selects only selectable rows on the current page and keeps selection across pages and search'),
+    keyboard: unit('data-grid', 'DataGrid column separators resize by keyboard and respect configured bounds'),
+    controlled: unit('data-grid', 'DataGrid controlled state follows parent updates for search, sorting, pagination and selection'),
+    recovery: unit('data-grid', 'DataGrid hides stale rows while loading or errored and exposes retry and empty states'),
+    cards: browser('data-grid-cards', 'columns take their places on the card and nothing overflows'),
+    ssr: unit('data-grid', 'DataGrid renders on the server without browser globals'),
+    override: unit('class-names', 'DataGrid exposes the toolbar, all displayed data cells and footer with their own state'),
+    layout: styles('DataGrid uses independent control sizes and semantic slots with only public styles'),
+    bundle,
+  },
+  Text: {
+    type: 'text',
+    contract: typography,
+    attributes: unit('typography', 'native attributes, className and style reach the element'),
+    truncate: browser('typography', 'truncate and lineClamp shorten inline, block and flex text', ['desktop-light', 'mobile']),
+    override: browser('typography', 'typography colors follow the nearest theme and app classes still win', themes),
+    layout: browser('typography', 'typography roles follow the base size and ignore host element styles', sizes),
+    keyboard: exclude('정적 텍스트 자체는 키보드 조작 대상이 아니다.'),
+    form: exclude('폼 값을 소유하거나 제출하지 않는다.'),
+  },
+};
+
+export const layouts = [
+  ['ButtonLink', browser('link-button', 'a link button has the size, color, hover, press and focus of a button')],
+  ['CommandPalette', browser('touch-input-size', 'text fields use at least 16px on touch screens and the body size elsewhere @mobile', ['desktop-light', 'mobile'])],
+  ['Splitter', browser('package-style-contracts', 'surfaces and handles follow changes to the shared corner radius', sizes)],
+  ['ToastProvider', browser('toast-modal', 'toasts keep their element, order, time and place while modals open and close over them')],
+  ['LocaleProvider', browser('required-mark', 'requiredMark changes the visible mark and keeps names, descriptions and validation', sizes)],
+  ['Slides', siteBrowser('slides', 'controlled Slides and the step selector move the same index', ['desktop-light', 'mobile'])],
+  ['DataState', browser('data-state-spinner-contracts', 'DataState search and action match standalone TextField and Button in every state with only the public stylesheet', sizes)],
+  ['Box', siteBrowser('box', 'Box renders the requested and default tags with token-based styles', sizes)],
+  ['Accordion', browser('accordion-press', 'the whole row between the lines opens and closes an item', ['desktop-light', 'mobile'])],
+  ['Slider', browser('button-outline-border', 'other Buttons, ButtonGroup and Slider keep their colors')],
+  ['FilterBar TreeSelect', browser('form-workflows', 'long tree paths and filter values fit the viewport and filter removal restores focus', sizes)],
+  ['CodeBlock', browser('secondary-contrast', 'CodeBlock keeps the filename and copy button legible in a compact header', sizes)],
+  ['DataGridCellEditor', browser('data-grid-editor-border', 'cell editors keep their own hover, focus and error states and app boundaries', themes)],
+  ['ButtonGroup', browser('control-inheritance', 'ButtonGroup and Button resolve one size for all 16 combinations')],
+  ['IconButton', browser('package-style-contracts', 'IconButton shares Button sizing and states with the public stylesheet', sizes)],
+  ['Link', browser('link', 'a text link follows the text around it and keeps its color over app link rules', themes)],
+  ['Chip', browser('chip-badge', 'selection and keyboard focus stay distinguishable in every Chip appearance', themes)],
+  ['TextArea', browser('package-style-contracts', 'text areas share Field styles with the public stylesheet', sizes)],
+  ['NumberField', styles('TextField and NumberField share input alignment and grouped control styles')],
+  ['Checkbox Radio Switch', browser('selection-height', 'a Checkbox, Radio or Switch on its own is as tall as a field of its size')],
+  ['CheckboxGroup RadioGroup', browser('selection-group', 'groups take their legend as the name and describe required, help and error with no axe violations', sizes)],
+  ['Heading Caption', browser('typography', 'typography roles follow the base size and ignore host element styles', sizes)],
+  ['Badge BadgeAnchor', browser('chip-badge', 'one Badge shows a dot, 3 and 99+ over its target without taking its clicks, name or focus', themes)],
+  ['Alert', browser('package-style-contracts', 'Alert severity, icons, outlines and actions work with the public stylesheet', sizes)],
+  ['Progress CircleProgress SegmentedProgress', browser('package-style-contracts', 'Progress colors and segments render with the public stylesheet', sizes)],
+  ['Spinner', browser('package-style-contracts', 'all Spinner shapes fit their size from sm through xl', sizes)],
+  ['Skeleton', browser('package-style-contracts', 'Skeleton shapes and motion work with only the public stylesheet', sizes)],
+  ['Avatar', browser('avatar-shape', 'sizes, initials and icons stay centered and unclipped in both shapes', sizes)],
+  ['Card', browser('card', 'card variants use the public stylesheet, shared radius and style overrides', sizes)],
+  ['EmptyState', browser('empty-state', 'text and actions stay inside narrow panels and keep their contrast', sizes)],
+  ['Table', browser('package-style-contracts', 'Table uses shared spacing and row colors with the public stylesheet', sizes)],
+  ['List SelectableList', browser('package-style-contracts', 'list styles cover native items, keyboard focus and selection states', sizes)],
+  ['DescriptionList', browser('description-list', 'columns follow the width of the list up to the requested number')],
+  ['Pagination', browser('package-style-contracts', 'Pagination styles page controls with only the public stylesheet', sizes)],
+  ['Stepper', browser('package-style-contracts', 'Stepper styles its stages and connectors with only the public stylesheet', sizes)],
+  ['Tooltip', browser('package-style-contracts', 'Tooltip uses the public stylesheet for focus, spacing and inverse colors', sizes)],
+  ['Popover', styles('Popover styles and restores focus with only the public stylesheet')],
+  ['DropdownMenu', styles('DropdownMenu styles and navigates items with only the public stylesheet')],
+  ['FileUpload', browser('package-style-contracts', 'FileUpload styles its controls and states with the public stylesheet', sizes)],
+  ['Toast', browser('package-style-contracts', 'Toast adapts the action layout and keeps fill actions readable with only the public stylesheet', sizes)],
+  ['Select SearchSelect MultiSelect', styles('Select uses shared sizes and styles its states with the public stylesheet')],
+  ['DatePicker DateRangePicker DateTimePicker DateTimeRangePicker TimePicker', browser('package-style-contracts', 'temporal pickers use public Field styles for sizes, feedback and focus', sizes)],
+  ['Tabs', browser('tabs-scroll', 'issue #224: the keyboard skips the scroll buttons and still brings each tab into view')],
+  ['Segmented', browser('package-style-contracts', 'Segmented uses shared control sizes and semantic states with the public stylesheet', sizes)],
+  ['Tree', browser('package-style-contracts', 'Tree styles its branches and item states with the public stylesheet', sizes)],
+  ['Divider', browser('package-style-contracts', 'Divider draws its lines with only the public stylesheet', sizes)],
+  ['Grid', browser('grid', 'the content box drives spans, nested containers and full rows without replacing inputs @theme', themes)],
+  ['BarChart LineChart ProportionBar', browser('chart', 'charts need only styles.css, keep 3:1 against a card and leave the host page alone', sizes)],
+  ['Sparkline ChartMarker', browser('chart', 'forced colors keep bars, lines, segments and trends visible')],
+  ['PieChart', browser('chart', 'a pie keeps its numbers inside the slices and in line, its legend in reach and every slice at 3:1', sizes)],
+];
+
+const display = (file, title) => ({ type: 'display', contract: unit(file, title) });
+const control = (file, title, keys = keyboard) => ({ type: 'control', contract: unit(file, title), keyboard: keys });
+const field = (file, title) => ({ type: 'field', contract: unit(file, title), form, keyboard });
+const picker = (file, title) => ({ type: 'picker', contract: unit(file, title), returnFocus, form });
+export const existing = {
+  ButtonLink: control('button', 'soft is shared by Button, ButtonLink and IconButton while their default variants stay the same'),
+  ButtonGroup: control('button-group', 'ButtonGroup forwards its ref, className and native attributes while keeping the group role'),
+  IconButton: control('icon-button', 'IconButton supplies its name and button semantics without a default tooltip while forwarding refs and native props'),
+  Link: control('link', 'Link renders only its anchor and text by default'),
+  Chip: control('components', 'Chip with an action defaults to a medium button and supports pressed and disabled states'),
+  TextArea: field('field-variant', 'fill TextArea keeps rows, ref, descriptions and form submission'),
+  NumberField: field('field-variant', 'fill NumberField disables only the step at its limit and keeps keyboard, value and reset behavior'),
+  Checkbox: field('components', 'Checkbox and Switch expose native checked state and respond to their labels'),
+  Switch: field('components', 'Checkbox and Switch expose native checked state and respond to their labels'),
+  Radio: field('selection-group', 'uncontrolled RadioGroup reports the chosen value, submits it and restores defaultValue on reset'),
+  CheckboxGroup: field('selection-group', 'CheckboxGroup keeps the group role and joins the required text to its description'),
+  RadioGroup: field('selection-group', 'RadioGroup names a radiogroup with its legend and links required, help and error'),
+  Heading: { type: 'display', contract: typography },
+  Caption: { type: 'display', contract: typography },
+  Badge: display('badge', 'Badge maps each explicit size to data-size while preserving content, variants and native props'),
+  BadgeAnchor: display('badge', 'BadgeAnchor defaults each axis and updates opposing offsets when its badge changes'),
+  Alert: display('alert', 'Alert defaults to an info message with a decorative info icon and no live region role'),
+  Progress: display('progress', 'Progress renders a native progress with info normal defaults and forwards its ref'),
+  CircleProgress: display('progress', 'CircleProgress exposes a labelled progressbar with a decorative ring and percentage'),
+  SegmentedProgress: display('progress', 'SegmentedProgress exposes completed steps as a labelled progressbar'),
+  Spinner: display('spinner-shapes', 'each shape renders the same markup as Spinner with that variant'),
+  Skeleton: display('display', 'Skeleton stays hidden from assistive technology while forwarding native props'),
+  Avatar: display('display', 'Avatar forwards the image role, accessible name and native props to the span'),
+  Card: display('display', 'Card and its parts render their elements, classes and native props'),
+  EmptyState: display('empty-state', 'icon, description and actions follow the reading order'),
+  Table: display('components', 'Table sections, rows, and cells preserve native semantics and compose classes'),
+  Accordion: control('accordion', 'AccordionItem passes onToggle, open and native attributes through to details'),
+  List: display('list', 'List and ListItem render a static ul and li without focus or scroll by default'),
+  SelectableList: control('list', 'SelectableList renders a named group and accepts an explicit role'),
+  DescriptionList: display('description-list', 'each item is a name and a value of one list'),
+  Pagination: control('pagination', 'Pagination renders a labelled nav with previous, page and next buttons'),
+  Stepper: display('stepper', 'Stepper renders an ordered list with numbered, labelled steps'),
+  CommandPalette: control('command-palette', 'arrow order follows rendered groups; selection survives reorder but never targets a removed row',
+    siteBrowser('command-palette', 'command search filters, navigates across groups and executes once', sizes)),
+  Splitter: control('splitter', 'the separator controls its own start panel and preserves children and focus on resize',
+    siteBrowser('splitter', 'keyboard resize and reset preserve the active page and unsaved edits', sizes)),
+  Drawer: { ...control('dialog-scroll', 'initial focus targets only a modal descendant and does not repeat on content updates'), layout: panelStyles, returnFocus: panelFocus, motion: panelMotion },
+  Tooltip: control('tooltip', 'a Tooltip inside a Dialog closes on the first Escape and the Dialog on the next'),
+  Popover: control('interactive', 'nested initially open popovers dismiss one layer per Escape and restore the matching trigger'),
+  DropdownMenu: control('interactive', 'dropdown selection and Escape return focus to its trigger'),
+  Slider: field('slider', 'a labelled Slider hydrates server markup with the same input ID'),
+  FileUpload: field('file-upload', 'uncontrolled form reset clears the list and input without calling onFilesChange'),
+  FilterBar: field('filter-bar', 'FilterBar names its search landmark and keeps fields, actions and applied conditions in their own areas'),
+  Toast: control('components', 'Toast exposes urgency and keeps its action separate from dismissing the notice'),
+  ToastProvider: { type: 'provider', contract: unit('toast-provider', 'consecutive toasts keep their order, queue beyond max and change only through their id') },
+  LocaleProvider: { type: 'provider', contract: unit('locale', 'partial messages keep defaults, and providers, nested providers and props apply in order') },
+  Slides: control('slides', 'issue #92: the first and last slides hand focus to the opposite button',
+    browser('display-focus-visits', 'Slides keep the visit when the pressed button becomes disabled')),
+  Select: picker('field-variant', 'fill Select keeps opening, keyboard selection, focus return, ARIA and form value'),
+  SearchSelect: picker('field-variant', 'fill SearchSelect keeps filtering, keyboard selection, focus, ref and form value'),
+  MultiSelect: picker('field-variant', 'fill MultiSelect keeps popup search, keyboard selection and focus return'),
+  TreeSelect: picker('tree-select', 'Space selects on keyup, choosing the current leaf again only closes, and Escape keeps the previous value and focus'),
+  DatePicker: picker('picker-variant', 'fill DatePicker keeps calendar opening, keyboard movement, selection, Escape and focus return'),
+  DateRangePicker: picker('picker-variant', 'fill DateRangePicker keeps focus movement between its inputs, typed values, calendar range and reset'),
+  DateTimePicker: picker('picker-variant', 'fill DateTimePicker keeps keyboard opening, Escape and pending calendar and time choices'),
+  DateTimeRangePicker: picker('picker-variant', 'fill DateTimeRangePicker keeps focus movement between its inputs and confirms both endpoints together'),
+  TimePicker: picker('picker-variant', 'fill TimePicker keeps keyboard opening, pending choices, confirmation and Escape'),
+  Tabs: control('components', 'Tabs keyboard navigation skips disabled tabs and activates the matching panel'),
+  Segmented: field('components', 'Segmented keeps native button and form contracts with its size and slots'),
+  Tree: control('components', 'Tree expands branches, selects a leaf and resets the initial state'),
+  DataState: control('interactive', 'DataState loads, filters results and allows clearing the query',
+    browser('display-focus-visits', 'DataState reports paired events while its action is loading and keeps the visit after the search is cleared')),
+  Divider: display('components', 'Divider exposes its orientation and label while decorative lines stay hidden'),
+  CodeBlock: control('code-block', 'built-in copy buttons show short text and retain their localized accessible names'),
+  Box: display('box', 'Box renders the requested tag and forwards its ref to that element'),
+  Grid: display('grid', 'Grid alone renders a deterministic xs layout and keeps ordinary children in order'),
+  BarChart: control('chart', 'BarChart draws from a common zero without an outline and writes every number'),
+  LineChart: control('chart', 'LineChart names the ends when there is room and moves the names above otherwise'),
+  Sparkline: display('chart', 'Sparkline has a name, no tab stop and fills only from zero'),
+  ProportionBar: control('chart', 'ProportionBar keeps real shares and explains totals it cannot divide'),
+  PieChart: control('chart', 'PieChart is one stop that reads slices with keys, a pointer and the app'),
+  ChartMarker: display('chart', 'ChartMarker is decorative and accepts a color'),
+  DataGridCellEditor: control('data-grid-tools', 'cell editor links validation errors and recovers after editing before commit'),
+};
+
+export const parts = {
+  Alert: ['AlertTitle', 'AlertDescription'],
+  Spinner: ['RingSpinner', 'DualRingSpinner', 'DotsSpinner', 'BarsSpinner'],
+  Card: ['CardTitle', 'CardDescription', 'CardLabel', 'CardFooter'],
+  Table: ['TableHeader', 'TableBody', 'TableFooter', 'TableRow', 'TableHeaderCell', 'TableCell', 'TableContainer'],
+  Accordion: ['AccordionItem'],
+  List: ['ListItem'],
+  SelectableList: ['SelectableListItem'],
+  DescriptionList: ['DescriptionListItem'],
+  Dialog: ['DialogTitle', 'DialogContent', 'DialogActions'],
+  Drawer: ['DrawerTitle', 'DrawerContent', 'DrawerActions'],
+  DropdownMenu: ['DropdownMenuItem', 'DropdownMenuLink', 'DropdownMenuDivider'],
+  Slides: ['SlideTitle', 'SlideDescription'],
+};
+
+export const icons = {
+  type: 'icon',
+  contract: unit('generated-icons', 'size, accessible label and color inheritance work'),
+  drawing: unit('generated-icons', 'the dynamic Icon draws every name exactly like its component'),
+  layout: exclude('공통 SVG 생성기가 크기·색상·접근성 이름을 처리하며 개별 도형은 레이아웃을 소유하지 않는다.'),
+};
