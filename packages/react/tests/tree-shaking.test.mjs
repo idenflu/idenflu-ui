@@ -81,6 +81,11 @@ test('published ESM lets apps drop unused components', async () => {
   // Button renders its own spinner while loading. Any other component class
   // means unrelated initialisation leaked into a Button-only app.
   assert.deepEqual([...button.classes].sort(), ['idsButton', 'idsControl', 'idsSpinner']);
+  // A table or RegExp built at module level stays in every app, since a bundler cannot tell the call is pure.
+  for (const [name, text] of [['typeahead keys', 'hk ho hl'], ['AM and PM forms', '[ap]\\.?m']]) {
+    assert.ok(all.code.includes(text), `${name} are in the full package`);
+    assert.ok(!button.code.includes(text), `${name} stay out of a Button app`);
+  }
   for (const leaked of ['idsDatePicker', 'idsTimePicker', 'idsDialog', 'idsTree', 'idsTreeSelect', 'idsFilterBar', 'idsDataGrid', 'idsToast']) {
     assert.ok(!form.classes.has(leaked), `form app excludes ${leaked}`);
   }

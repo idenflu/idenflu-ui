@@ -6,6 +6,7 @@ import { dataAttributes } from "../../shared/forwarded-props";
 import { useLinkElement } from "../../shared/use-link-element";
 import { useOutsidePress } from "../../shared/use-outside-press";
 import { useTriggerRef } from "../../shared/use-trigger-ref";
+import { useTypeahead } from "../../shared/use-typeahead";
 import { useValue } from "../../shared/use-value";
 import type { Size } from "../../shared/types";
 import { Divider } from "../divider/Divider";
@@ -233,9 +234,7 @@ const itemText = (item: HTMLElement) =>
         )
     )
     .map((node) => node.textContent)
-    .join("")
-    .trim()
-    .toLocaleLowerCase();
+    .join("");
 
 export const DropdownMenuDivider = React.forwardRef<HTMLDivElement>(
   function DropdownMenuDivider(props, ref) {
@@ -283,11 +282,7 @@ export const DropdownMenu = React.forwardRef<
   const menuId = React.useId();
   const triggerId = trigger.props.id ?? `${menuId}-trigger`;
   const keyboardClick = React.useRef(false);
-  const typeahead = React.useRef<{
-    text: string;
-    timer?: ReturnType<typeof setTimeout>;
-  }>({ text: "" });
-  React.useEffect(() => () => clearTimeout(typeahead.current.timer), []);
+  const typeahead = useTypeahead();
   const enabledItems = () => [
     ...(menu.current?.querySelectorAll<HTMLElement>(
       '[role="menuitem"]:not(:disabled)'
@@ -297,27 +292,8 @@ export const DropdownMenu = React.forwardRef<
     const all = enabledItems();
     if (all.length) all[(index + all.length) % all.length].focus();
   };
-  /** Moves to the next enabled item whose label starts with the typed text. */
-  const typeTo = (key: string, all: HTMLElement[], index: number) => {
-    const search = typeahead.current;
-    clearTimeout(search.timer);
-    search.text += key.toLocaleLowerCase();
-    search.timer = setTimeout(() => {
-      search.text = "";
-    }, 500);
-    // Repeating one character cycles through the items that start with it.
-    const chars = [...search.text];
-    const repeated = chars.every((char) => char === chars[0]);
-    const query = repeated ? chars[0] : search.text;
-    // A longer query keeps the current item while it still matches.
-    const start = index < 0 ? 0 : index + (repeated ? 1 : 0);
-    const match = all
-      .map((_, offset) => all[(start + offset) % all.length])
-      .find((item) => itemText(item).startsWith(query));
-    match?.focus();
-  };
   React.useEffect(() => {
-    typeahead.current.text = "";
+    typeahead.reset();
     if (!open) return;
     const index = pendingFocusIndex.current;
     pendingFocusIndex.current = null;
@@ -383,15 +359,8 @@ export const DropdownMenu = React.forwardRef<
         onKeyDown={(event) => {
           const all = enabledItems();
           const index = all.indexOf(document.activeElement as HTMLElement);
-          if (
-            event.key.length === 1 &&
-            event.key !== " " &&
-            !event.ctrlKey &&
-            !event.metaKey &&
-            !event.altKey &&
-            !event.nativeEvent.isComposing
-          ) {
-            typeTo(event.key, all, index);
+          if (typeahead.accepts(event)) {
+            all[typeahead.find(event, all.map(itemText), index)]?.focus();
           } else if (
             ["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)
           ) {

@@ -11,6 +11,7 @@ import { useValue } from "../../shared/use-value";
 import { useFormReset } from "../../shared/use-form-reset";
 import { searchKey } from "../../shared/search-key";
 import { useSearchText } from "../../shared/use-search-text";
+import { useTypeahead } from "../../shared/use-typeahead";
 import { useOutsidePress } from "../../shared/use-outside-press";
 import { InlineSelectTags } from "./InlineSelectTags";
 import { useEscapeLayer } from "../../shared/escape-layer";
@@ -432,6 +433,7 @@ const SelectCore = ({
   const [valuesOpen, setValuesOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const searchText = useSearchText(query);
+  const typeahead = useTypeahead();
   const [active, setActive] = React.useState<string | null>(null);
   const [attempted, setAttempted] = React.useState(false);
   // Counts clear-button activations so the commit that applies one can restore focus.
@@ -887,6 +889,18 @@ const SelectCore = ({
     ) {
       event.preventDefault();
       if (activeValue) selectOption(activeValue);
+    } else if (!searchable && typeahead.accepts(event)) {
+      // Without a search, typing the start of a label opens the list on that option.
+      event.preventDefault();
+      const index = typeahead.find(
+        event,
+        enabled.map((option) => option.label),
+        enabled.findIndex((option) =>
+          open ? option.value === activeValue : selectedSet.has(option.value)
+        )
+      );
+      if (!open) openMenu();
+      if (enabled[index]) setActive(enabled[index].value);
     }
   };
   const activeIndex = visible.findIndex((option) => option.value === activeValue);

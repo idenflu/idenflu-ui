@@ -4,6 +4,7 @@ import { KeyboardArrowDownIcon } from "../../icons";
 import { dataAttributes, focusWithin, type FocusWithinProps } from "../../shared/forwarded-props";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useFormReset } from "../../shared/use-form-reset";
+import { useTypeahead } from "../../shared/use-typeahead";
 import { useValue } from "../../shared/use-value";
 import type { Size } from "../../shared/types";
 
@@ -125,7 +126,6 @@ interface VisibleItem {
   open: boolean;
 }
 
-const typeaheadTimeout = 500;
 const hasChildren = (node: TreeNode) => !!node.children?.length;
 
 /** Branches that must be open to show `value`, or null while the items do not contain it. */
@@ -202,7 +202,7 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
   const root = React.useRef<HTMLDivElement>(null);
   React.useImperativeHandle(ref, () => root.current!, []);
   const elements = React.useRef(new Map<string, HTMLElement>());
-  const typeahead = React.useRef({ text: "", time: 0 });
+  const typeahead = useTypeahead();
   const id = React.useId();
   useFormReset(root, () => {
     const next = reset();
@@ -322,29 +322,11 @@ export const Tree = React.forwardRef<HTMLDivElement, TreeProps>(function Tree({
         break;
       }
       default: {
-        if (event.key.length !== 1 || !event.key.trim()) return;
-        // Typeahead: one character moves to the next match; a quickly typed word narrows it.
-        const now = event.timeStamp;
-        const previous = typeahead.current;
-        const text =
-          now - previous.time < typeaheadTimeout
-            ? previous.text + event.key
-            : event.key;
-        typeahead.current = { text, time: now };
-        const repeated = [...text].every((character) => character === text[0]);
-        const query = (repeated ? text[0] : text).toLocaleLowerCase();
-        const start = repeated ? index + 1 : index;
-        for (let step = 0; step < visible.length; step++) {
-          const candidate = visible[(start + step) % visible.length];
-          const name = elements.current
-            .get(candidate.node.value)
-            ?.textContent?.trim()
-            .toLocaleLowerCase();
-          if (name?.startsWith(query)) {
-            focusItem(candidate);
-            break;
-          }
-        }
+        if (!typeahead.accepts(event)) return;
+        const names = visible.map(
+          ({ node }) => elements.current.get(node.value)?.textContent ?? ""
+        );
+        focusItem(visible[typeahead.find(event, names, index)]);
       }
     }
     event.preventDefault();

@@ -2,10 +2,10 @@
   "samples": {
     "button": {
       "allowance": 300,
-      "gzip": 6701,
+      "gzip": 6965,
       "deferredGzip": 0,
       "modules": {
-        "@idenflu/idf-ui-react/dist/index.js": 24449,
+        "@idenflu/idf-ui-react/dist/index.js": 24965,
         "class-variance-authority": 644,
         "clsx": 362
       },
@@ -17,11 +17,11 @@
     },
     "form": {
       "allowance": 500,
-      "gzip": 19534,
+      "gzip": 20300,
       "deferredGzip": 0,
       "modules": {
         "@idenflu/idf-ui-react/dist/chunk-*.js": 16398,
-        "@idenflu/idf-ui-react/dist/index.js": 56366,
+        "@idenflu/idf-ui-react/dist/index.js": 58007,
         "class-variance-authority": 642,
         "clsx": 362
       },
@@ -38,13 +38,13 @@
     },
     "data-grid": {
       "allowance": 1000,
-      "gzip": 57050,
+      "gzip": 57922,
       "deferredGzip": 0,
       "modules": {
         "@idenflu/idf-ui-react/dist/chunk-*.js": 16398,
-        "@idenflu/idf-ui-react/dist/index.js": 135587,
+        "@idenflu/idf-ui-react/dist/index.js": 137675,
         "@tanstack/react-virtual": 1900,
-        "@tanstack/virtual-core": 32811,
+        "@tanstack/virtual-core": 32804,
         "class-variance-authority": 642,
         "clsx": 362
       },
@@ -68,11 +68,11 @@
     },
     "code-block": {
       "allowance": 1000,
-      "gzip": 56523,
+      "gzip": 56224,
       "deferredGzip": 0,
       "modules": {
         "@idenflu/idf-ui-react/dist/highlight-code.js": 142299,
-        "@idenflu/idf-ui-react/dist/index.js": 28310,
+        "@idenflu/idf-ui-react/dist/index.js": 28826,
         "class-variance-authority": 642,
         "clsx": 362
       },
@@ -86,11 +86,11 @@
     },
     "code-block-route": {
       "allowance": 1000,
-      "gzip": 56665,
-      "deferredGzip": 131,
+      "gzip": 56358,
+      "deferredGzip": 128,
       "modules": {
         "@idenflu/idf-ui-react/dist/highlight-code.js": 142299,
-        "@idenflu/idf-ui-react/dist/index.js": 28310,
+        "@idenflu/idf-ui-react/dist/index.js": 28826,
         "class-variance-authority": 642,
         "clsx": 362
       },
@@ -104,7 +104,7 @@
     },
     "styles": {
       "allowance": 1000,
-      "gzip": 38191,
+      "gzip": 38704,
       "deferredGzip": 0,
       "fonts": {
         "count": 1,
