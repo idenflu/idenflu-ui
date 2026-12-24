@@ -88,27 +88,27 @@
 .layout-notification-unread { display:inline-block; width:7px; height:7px; margin-inline-start:var(--space-01); border-radius:50%; background:var(--primary); vertical-align:middle; }
 .layout-notification-popover small { grid-column:1; color:var(--text-secondary); font-size:max(10px,calc(var(--font-size-base) - 2px)); line-height:1.5; }
 .layout-mobile-menu { display:none; }
-.layout-workspace-content { --layout-tab-height:max(44px,calc(var(--control-height) + 6px)); grid-area:content; position:relative; display:flex; flex-direction:column; min-width:0; min-height:0; overflow:hidden; }
+.layout-workspace-content { --layout-tab-height:max(44px,calc(var(--control-base-height,36px) + 6px)); grid-area:content; position:relative; display:flex; flex-direction:column; min-width:0; min-height:0; overflow:hidden; }
 /* The toolbar sits above the positioned tabs root and the topbar one step higher so its popovers stay above the toolbar. Both stay below the sample's skip link. */
-.layout-tabs-toolbar { position:absolute; display:flex; align-items:center; justify-content:center; right:0; top:0; width:44px; height:var(--layout-tab-height); border-bottom:1px solid var(--border); background:var(--field-background); z-index:30; }
-.layout-tabs-toolbar[data-overflow="true"] { width:108px; }
-.layout-tabs-scroll-controls { display:flex; align-items:center; height:100%; }
-.layout-tabs-scroll-button { flex:none; }
-.layout-tabs-toolbar .idsDropdownMenu-root { flex:0 0 44px; width:44px; height:100%; }
-.layout-tabs-toolbar .idsDropdownMenu-root > button { width:100%; height:100%; min-width:0; min-height:0; padding:0; border-radius:0; box-shadow:none; font-size:max(10px,calc(var(--font-size-base) - 2px)); --button-bg:transparent; --button-hover:var(--surface-hover); --button-active:var(--surface-pressed); }
-.layout-tabs-toolbar .idsDropdownMenu-root > button[aria-expanded="true"] { background:var(--surface-hover); }
-.layout-tabs-toolbar .idsDropdownMenu-root > button:focus-visible { box-shadow:inset 0 0 0 2px var(--focus); }
-.layout-tabs-trigger-icon .idsIcon-root { width:20px; height:20px; }
+.layout-tabs-toolbar { position:absolute; display:flex; right:0; top:0; width:44px; height:var(--layout-tab-height); border-bottom:1px solid var(--border); background:var(--field-background); z-index:30; }
+.layout-tabs-toolbar .idsDropdownMenu-root, .layout-tabs-toolbar .idsTooltip-root { flex:1; min-width:0; height:100%; }
+.layout-tabs-toolbar .layout-tabs-trigger { width:100%; height:100%; min-width:0; min-height:0; padding:0; border-radius:0; font-size:max(10px,calc(var(--font-size-base) - 2px)); }
+.layout-tabs-toolbar .layout-tabs-trigger[aria-expanded="true"] { background:var(--surface-hover); }
+.layout-tabs-toolbar .layout-tabs-trigger:focus-visible { box-shadow:inset 0 0 0 2px var(--focus); }
 .layout-tabs-toolbar .idsDropdownMenu-popup { max-height:min(70dvh,480px); overflow-y:auto; }
 .layout-tabs-toolbar .idsDropdownMenu-item:focus:not(:focus-visible):not(:hover) { background:transparent; }
 .layout-tabs-toolbar .idsDropdownMenu-item:nth-last-child(2) { margin-top:var(--space-01); border-top:1px solid var(--border-subtle); }
+/* 현재 탭은 기본 Tabs의 전체 탭 목록과 같은 배경, 굵기, 확인 아이콘으로 구분한다. */
+.layout-tabs-toolbar .idsDropdownMenu-item[data-current] { background:var(--surface-selected); color:var(--text-accent); font-weight:var(--font-weight-semibold); }
+.layout-tabs-toolbar .idsDropdownMenu-item[data-current] > .idsIcon-root { flex:none; width:16px; height:16px; margin-inline-start:auto; }
 .layout-tabs-trigger-label { display:none; }
 .layout-workspace-tabs { display:flex; flex-direction:column; flex:1; min-height:0; overflow:hidden; }
-/* 업무 화면은 좌우 이동과 열려 있는 탭 목록을 전용 도구 모음에서 제공한다. */
+/* 업무 화면은 탭 닫기까지 할 수 있는 전용 메뉴를 두어 기본 전체 탭 버튼을 숨기고, 양 끝의 이동 버튼은 그대로 쓴다. */
 .layout-workspace-tabs > .idsTabs-allTabs { display:none; }
 .layout-workspace-tabs > .idsTabs-list { display:flex; gap:0; flex:none; height:var(--layout-tab-height); min-height:var(--layout-tab-height); padding:0; margin-right:44px; border-bottom:1px solid var(--border); background:var(--field-background); scrollbar-width:none; }
 .layout-workspace-tabs > .idsTabs-list::-webkit-scrollbar { display:none; }
-.layout-workspace-content:has(.layout-tabs-toolbar[data-overflow="true"]) .layout-workspace-tabs > .idsTabs-list { margin-right:108px; }
+.layout-workspace-tabs > .idsTabs-scroll { background:var(--field-background); }
+.layout-workspace-tabs > .idsTabs-scroll :is(.idsTooltip-root,.idsIconButton-root) { height:100%; min-height:0; border-radius:0; }
 .layout-workspace-tabs > .idsTabs-list .idsTabs-tab { display:flex; justify-content:center; align-items:center; flex:none; height:calc(var(--layout-tab-height) - 1px); max-width:260px; padding-inline:var(--space-04); border:0; border-radius:0; font-size:max(10px,calc(var(--font-size-base) - 2px)); white-space:nowrap; background:transparent; }
 .layout-workspace-tabs > .idsTabs-list .idsTabs-item .idsTabs-tab { padding-right:44px; }
 .layout-workspace-tabs .idsTabs-tab > span:not(.sr-only) { overflow:hidden; text-overflow:ellipsis; }
@@ -417,12 +417,9 @@
   .layout-page-heading .page-header-actions > .button { width:100%; }
   .layout-panel { padding:var(--space-04); }
   .layout-tabs-toolbar { width:80px; }
-  .layout-tabs-toolbar[data-overflow="true"] { width:80px; }
-  .layout-tabs-scroll-controls { display:none; }
-  .layout-tabs-toolbar .idsDropdownMenu-root { flex-basis:80px; width:80px; }
-  .layout-tabs-trigger-icon { display:none; }
+  .layout-tabs-trigger .idsIcon-root, .layout-tabs-toolbar .idsTooltip-content { display:none; }
   .layout-tabs-trigger-label { display:inline; }
-  .layout-workspace-tabs > .idsTabs-list, .layout-workspace-content:has(.layout-tabs-toolbar[data-overflow="true"]) .layout-workspace-tabs > .idsTabs-list { margin-right:80px; overflow:hidden; }
+  .layout-workspace-tabs > .idsTabs-list { margin-right:80px; overflow:hidden; }
   .layout-workspace-tabs > .idsTabs-list > .idsTabs-tab:not([aria-selected="true"]), .layout-workspace-tabs > .idsTabs-list > .idsTabs-item:not(:has(.idsTabs-tab[aria-selected="true"])) { display:none; }
   .layout-workspace-tabs > .idsTabs-list > .idsTabs-item { flex:1; min-width:0; max-width:100%; }
   .layout-workspace-tabs > .idsTabs-list .idsTabs-tab { justify-content:flex-start; width:100%; max-width:none; }

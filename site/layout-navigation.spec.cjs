@@ -207,6 +207,18 @@ for(const {value,width} of layouts){
   });
 }
 
+test('issue #225: navigation keeps its 40px height and follows a taller control setting',async({page})=>{
+  for(const [layout,selector] of [['full-menu','.layout-full-menu-trigger'],['top-side','.layout-nav-link']]){
+    await page.goto(sample(layout));
+    const item=page.locator(selector).first();
+    await expect(item).toBeVisible();
+    const height=()=>item.evaluate(element=>Math.round(element.getBoundingClientRect().height));
+    expect(await height()).toBe(40);
+    await page.evaluate(()=>document.documentElement.style.setProperty('--control-base-height','48px'));
+    expect(await height()).toBe(48);
+  }
+});
+
 test('choosing a category in the top and side layout swaps the side menu and opens its first page',async({page})=>{
   await page.goto(sample('top-side'));
   const side=page.locator('.layout-side-menu');

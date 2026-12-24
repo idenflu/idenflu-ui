@@ -231,119 +231,32 @@ function SidebarNavigation({
 }
 
 function WorkspaceTabsToolbar({
-  workspaceRef,
   items,
   onSelect,
 }: {
-  workspaceRef: React.RefObject<HTMLElement | null>;
-  items: { value: string; label: string; disabled?: boolean }[];
+  items: {
+    value: string;
+    label: string;
+    disabled?: boolean;
+    current?: boolean;
+  }[];
   onSelect: (value: string) => void;
 }) {
-  const toolbar = React.useRef<HTMLDivElement>(null);
-  const [scroll, setScroll] = React.useState({
-    overflow: false,
-    previous: false,
-    next: false,
-  });
-  React.useEffect(() => {
-    const list = workspaceRef.current?.querySelector<HTMLElement>(
-      ".layout-workspace-tabs > .idsTabs-list"
-    );
-    if (!list) return;
-    const update = () => {
-      const showingControls = toolbar.current?.dataset.overflow === "true";
-      const overflow =
-        !window.matchMedia("(max-width: 600px)").matches &&
-        list.scrollWidth > list.clientWidth + (showingControls ? 64 : 0) + 1;
-      const next = {
-        overflow,
-        previous: overflow && list.scrollLeft > 1,
-        next:
-          overflow && list.scrollLeft + list.clientWidth < list.scrollWidth - 1,
-      };
-      setScroll((current) =>
-        current.overflow === next.overflow &&
-        current.previous === next.previous &&
-        current.next === next.next
-          ? current
-          : next
-      );
-    };
-    const observer =
-      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
-    const observe = () => {
-      observer?.disconnect();
-      observer?.observe(list);
-      Array.from(list.children).forEach((child) => observer?.observe(child));
-      update();
-    };
-    const mutations = new MutationObserver(observe);
-    mutations.observe(list, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-    });
-    list.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    observe();
-    return () => {
-      mutations.disconnect();
-      observer?.disconnect();
-      list.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, [workspaceRef]);
-  const move = (direction: number) => {
-    const list = workspaceRef.current?.querySelector<HTMLElement>(
-      ".layout-workspace-tabs > .idsTabs-list"
-    );
-    if (list)
-      list.scrollBy({
-        left: direction * Math.max(160, list.clientWidth * 0.7),
-        behavior: "auto",
-      });
-  };
   return (
-    <div
-      ref={toolbar}
-      className="layout-tabs-toolbar"
-      data-overflow={scroll.overflow ? "true" : undefined}
-    >
-      {scroll.overflow && (
-        <div className="layout-tabs-scroll-controls">
-          <IconButton
-            size="sm"
-            className="layout-tabs-scroll-button"
-            label="이전 탭 보기"
-            disabled={!scroll.previous}
-            onClick={() => move(-1)}
-          >
-            <Icon name="keyboard-arrow-left" />
-          </IconButton>
-          <IconButton
-            size="sm"
-            className="layout-tabs-scroll-button"
-            label="다음 탭 보기"
-            disabled={!scroll.next}
-            onClick={() => move(1)}
-          >
-            <Icon name="keyboard-arrow-right" />
-          </IconButton>
-        </div>
-      )}
+    <div className="layout-tabs-toolbar">
       <DropdownMenu
         placement="bottom-end"
         label="열린 탭과 탭 관리"
         trigger={
-          <Button variant="outline">
-            <span className="layout-tabs-trigger-icon">
-              <Icon name="keyboard-arrow-down" />
-            </span>
-            <span className="layout-tabs-trigger-label" aria-hidden="true">
-              열린 탭
-            </span>
-            <span className="sr-only">열린 탭 메뉴</span>
-          </Button>
+          <IconButton
+            label="열린 탭 메뉴"
+            tooltip
+            tooltipPlacement="bottom"
+            className="layout-tabs-trigger"
+          >
+            <Icon name="list" />
+            <span className="layout-tabs-trigger-label">열린 탭</span>
+          </IconButton>
         }
         onSelect={onSelect}
       >
@@ -352,8 +265,15 @@ function WorkspaceTabsToolbar({
             key={item.value}
             value={item.value}
             disabled={item.disabled}
+            data-current={item.current ? "" : undefined}
           >
             {item.label}
+            {item.current && (
+              <>
+                <span className="sr-only"> (현재)</span>
+                <Icon name="check" />
+              </>
+            )}
           </DropdownMenuItem>
         ))}
       </DropdownMenu>
@@ -1172,7 +1092,8 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
   const tabMenuItems = [
     ...tabs.map((tab) => ({
       value: `tab:${tab.key}`,
-      label: `${tabTitle(tab)}${tab.key === active ? " (현재)" : ""}`,
+      label: tabTitle(tab),
+      current: tab.key === active,
     })),
     {
       value: "others",
@@ -1475,7 +1396,6 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
       >
         {workTabs && (
           <WorkspaceTabsToolbar
-            workspaceRef={workspaceRef}
             items={tabMenuItems}
             onSelect={(value) => {
               if (value.startsWith("tab:")) {
