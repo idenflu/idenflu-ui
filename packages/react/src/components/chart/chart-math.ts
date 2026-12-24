@@ -377,11 +377,18 @@ export function fromCenter(center: Point, { x, y }: Point) {
   return { distance: Math.hypot(x - center.x, y - center.y), angle: angle < 0 ? angle + turn : angle };
 }
 
+/** Whether a gap comes out of a slice. One too thin for it is drawn whole. */
+export const sliceCut = ({ outer, start, end }: Slice, gap: number, inset = 0) =>
+  gap > 0 && gap / 2 + inset < outer - inset && outer * (end - start) > 2 * gap;
+
 /**
  * The outline of a slice. The gap to its neighbours comes out of both sides and has the same width all the
- * way, so the middle of the gap stays at the exact share. A slice too thin for a gap is drawn whole.
+ * way, so the middle of the gap stays at the exact share. `grow` moves the outer edge alone. `inset` moves the
+ * edges inward to hold half a line, except a side that touches its neighbour, where both draw the same line.
  */
-export function slicePath(center: Point, { inner, outer, start, end }: Slice, gap: number): string {
+export function slicePath(center: Point, slice: Slice, gap: number, { grow = 0, inset = 0 } = {}): string {
+  const { start, end } = slice;
+  const outer = slice.outer + grow - inset, inner = slice.inner > 0 ? slice.inner + inset : 0;
   const at = (distance: number, angle: number) => { const { x, y } = onCircle(center, distance, angle); return `${x} ${y}`; };
   const arc = (radius: number, from: number, to: number) =>
     `A${radius} ${radius} 0 ${Math.abs(to - from) > Math.PI ? 1 : 0} ${to > from ? 1 : 0} ${at(radius, to)}`;
@@ -391,7 +398,7 @@ export function slicePath(center: Point, { inner, outer, start, end }: Slice, ga
       `M${at(radius, 0)}${arc(radius, 0, way * Math.PI)}A${radius} ${radius} 0 0 ${way > 0 ? 1 : 0} ${at(radius, 0)}Z`;
     return ring(outer, 1) + (inner > 0 ? ring(inner, -1) : "");
   }
-  const side = outer * sweep > 2 * gap ? gap / 2 : 0;
+  const side = sliceCut(slice, gap, inset) ? gap / 2 + inset : 0;
   const cut = Math.asin(side / outer), innerCut = inner > side ? Math.asin(side / inner) : half;
   const edge = `M${at(outer, start + cut)}${arc(outer, start + cut, end - cut)}L`;
   if (innerCut < half) return `${edge}${at(inner, end - innerCut)}${arc(inner, end - innerCut, start + innerCut)}Z`;

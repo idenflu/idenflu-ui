@@ -1104,6 +1104,98 @@ test('PieChart is one stop that reads slices with keys, a pointer and the app', 
   await picked.dispose();
 });
 
+/** Shape of every slice by its id, whatever the order they are drawn in. */
+const sliceShapes = view => Object.fromEntries(view.all('g[data-item]').map(node => [node.dataset.item, node.querySelector('.idsPieChart-slice').getAttribute('d')]));
+/** Distance of the start of a slice from the middle of the 640px plot, which is on its outer edge. */
+const reach = path => { const [x, y] = path.match(/-?[\d.]+/g).map(Number); return Math.hypot(x - 320, y - 320); };
+
+test('#252: the pointer reads a slice without moving it, and only the chosen one grows', async () => {
+  const marked = (view, name) => view.all(`g[data-${name}="true"]`).map(node => node.dataset.item);
+  const mail = [560, 320], phone = [100, 320];
+  for (const variant of ['pie', 'donut']) for (const tooltip of ['item', 'none']) {
+    const name = `${variant} ${tooltip}`, view = await fixture(pie({ variant, tooltip })), still = sliceShapes(view);
+    await view.pointer('move', mail);
+    assert.deepEqual([marked(view, 'active'), marked(view, 'selected'), sliceShapes(view)], [['mail'], [], still], name);
+    await view.pointer('down', mail); await view.pointer('up', mail);
+    const grown = sliceShapes(view);
+    assert.deepEqual(marked(view, 'selected'), ['mail'], name);
+    assert.ok(Math.abs(reach(grown.mail) - reach(still.mail) - 4) < 1e-9, name);
+    assert.deepEqual({ ...grown, mail: still.mail }, still, 'no other slice moves');
+    await view.pointer('move', phone);
+    assert.deepEqual([marked(view, 'active'), marked(view, 'selected'), sliceShapes(view)], [['phone'], ['mail'], grown], name);
+    await view.pointer('leave');
+    assert.deepEqual([marked(view, 'active'), sliceShapes(view)], [['mail'], grown], name);
+    await view.pointer('down', mail, 'touch'); await view.pointer('up', mail, 'touch');
+    assert.deepEqual([marked(view, 'selected'), sliceShapes(view)], [[], still], `${name}: the second press releases it`);
+    await view.pointer('leave');
+    await view.key('End');
+    assert.deepEqual([marked(view, 'selected'), view.tooltip() !== null], [['visit'], tooltip === 'item'], name);
+    await view.key('Escape');
+    assert.deepEqual([marked(view, 'selected'), sliceShapes(view)], [[], still], name);
+    await view.dispose();
+    for (const props of [{ value: 'mail' }, { defaultValue: 'mail' }]) {
+      const picked = await fixture(pie({ variant, tooltip, ...props }));
+      await picked.pointer('move', phone);
+      assert.deepEqual([sliceShapes(picked), marked(picked, 'selected')], [grown, ['mail']], 'one that the app chose');
+      await picked.dispose();
+    }
+  }
+});
+
+test('#252: slices move between their own shapes and jump to a new size', async () => {
+  const moves = view => view.all('.idsPieChart-slice').map(node => node.dataset.moves === 'true');
+  const view = await fixture(pie({ sliceGap: 0, value: null }));
+  assert.deepEqual(moves(view), [false, false, false], 'nothing moves when a chart appears');
+  await view.render(pie({ sliceGap: 0, value: 'mail' }));
+  assert.deepEqual(moves(view), [true, false, false]);
+  await view.pointer('move', [100, 320]);
+  assert.deepEqual(moves(view), [true, true, false]);
+  await view.render(pie({ sliceGap: 6, value: 'mail' }));
+  assert.deepEqual(moves(view), [false, false, false]);
+  await view.render(pie({ sliceGap: 0, value: 'phone' }));
+  assert.deepEqual(moves(view), [false, false, false], 'also when both change at once');
+  await view.render(pie({ sliceGap: 0, value: null }));
+  assert.deepEqual(moves(view), [false, true, false], 'back in its place');
+  await view.dispose();
+});
+
+test('#252: bordered adds one line around the slices that have room for it', async () => {
+  const items = [600, 380, 19.5, 0.5].map((value, index) => ({ id: `i${index}`, label: `항목 ${index}`, value }));
+  const wide = plotWidth;
+  const lines = view => Object.fromEntries(view.all('g[data-item]').map(node => {
+    const slice = node.querySelector('.idsPieChart-slice');
+    return [node.dataset.item, [slice.getAttribute('stroke-width'), slice.dataset.thin]];
+  }));
+  try {
+    plotWidth = 240;
+    const plain = await fixture(pie({ items, sliceGap: 0 }));
+    assert.equal(plain.all('.idsPieChart-bordered, [data-thin]').length, 0, 'off by default');
+    const html = plain.container.innerHTML;
+    await plain.render(pie({ items, sliceGap: 0, bordered: false }));
+    assert.equal(plain.container.innerHTML, html);
+    await plain.dispose();
+    for (const variant of ['pie', 'donut']) for (const sliceGap of [0, 2]) {
+      const view = await fixture(pie({ items, variant, sliceGap, bordered: true, valueLabelPlacement: 'outside' }));
+      const name = `${variant} ${sliceGap}`;
+      assert.ok(view.container.firstElementChild.classList.contains('idsPieChart-bordered'), name);
+      assert.deepEqual(lines(view), { i0: ['1', undefined], i1: ['1', undefined], i2: ['1', undefined], i3: ['0', 'true'] }, name);
+      assert.equal(view.all('g[data-item]').at(-1).dataset.item, 'i3', 'no line covers a thin slice');
+      assert.deepEqual(view.all('g[data-item]').map(node => node.dataset.slot), ['1', '2', '3', '4'], 'every slice keeps its color');
+      await view.dispose();
+    }
+    const thin = await fixture(pie({ items: items.toReversed(), bordered: true }));
+    assert.deepEqual(thin.all('g[data-item]').map(node => node.dataset.item), ['i2', 'i1', 'i0', 'i3']);
+    assert.deepEqual(thin.text('.idsPieChart-name'), ['항목 3', '항목 2', '항목 1', '항목 0'], 'the legend keeps its order');
+    await thin.key('Home');
+    assert.equal(thin.plot().getAttribute('aria-valuetext').split(',')[0], '항목 3');
+    await thin.render(pie({ items, variant: 'donut', thickness: 3, bordered: true }));
+    assert.ok(Object.values(lines(thin)).every(([width]) => width === '0'), 'a ring too narrow for two lines');
+    await thin.render(pie({ items: [items[0]], variant: 'donut', bordered: true }));
+    assert.deepEqual(lines(thin), { i0: ['1', undefined] });
+    await thin.dispose();
+  } finally { plotWidth = wide; }
+});
+
 test('PieChart writes the text of the app on its slices and nowhere else', async () => {
   const labels = view => view.text('.idsPieChart-label'), seen = [];
   const view = await fixture(pie({ formatSliceLabel: (item, share) => { seen.push([item.id, share]); return `${item.label} ${Math.round(share * 100)}%`; } }));
@@ -1301,6 +1393,24 @@ test('slices keep an even gap, a hole and their exact angles', () => {
   for (const share of [1e-6, 0.001, 0.005, 0.05, 0.5, 0.95, 0.995, 0.999999]) for (const inner of [0, 1, 40, 79]) {
     const path = math.slicePath(center, { inner, outer: 80, start: 1, end: 1 + share * turn }, 2);
     assert.doesNotMatch(path, /NaN|Infinity/, `${share} ${inner}`);
+  }
+  // Growing moves the outer edge alone. A line of 1px stays inside the slice, but on the side it shares.
+  const half = { inner: 40, outer: 80, start: 0, end: turn / 4 };
+  const corners = (gap, options) => { const all = numbers(math.slicePath(center, half, gap, options)); return [all.slice(0, 2), all.slice(7, 9), all.slice(9, 11), all.slice(16, 18)]; };
+  const away = ([px, py]) => Math.hypot(px - 100, py - 100), close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ${b}`);
+  for (const gap of [0, 2]) {
+    const plain = corners(gap), grown = corners(gap, { grow: 4 }), lined = corners(gap, { inset: 0.5 });
+    assert.deepEqual(grown.slice(2), plain.slice(2), 'the hole stays');
+    [grown, lined].forEach((path, index) => path.forEach((corner, at) => close(away(corner), [[84, 84, 40, 40], [79.5, 79.5, 40.5, 40.5]][index][at])));
+    for (const at of [0, 3]) { close(plain[at][0], 100 + gap / 2); close(grown[at][0], 100 + gap / 2); close(lined[at][0], 100 + (gap ? gap / 2 + 0.5 : 0)); }
+  }
+  const narrow = { inner: 0, outer: 80, start: 0, end: 3.9 / 80 };
+  assert.equal(numbers(math.slicePath(center, narrow, 2, { grow: 4 }))[0], 100, 'a slice too thin for a gap gets none by growing');
+  const wide = { inner: 0, outer: 80, start: 0, end: turn * 0.9 };
+  for (const gap of [159, 180]) for (const grow of [0, 4]) {
+    const path = math.slicePath(center, wide, gap, { grow, inset: 0.5 });
+    assert.doesNotMatch(path, /NaN|Infinity/);
+    assert.equal(numbers(path)[0], 100, 'an oversized gap stays closed on selection');
   }
   for (const angle of [0, 1, 3, 5]) {
     const back = math.fromCenter(center, math.onCircle(center, 50, angle));

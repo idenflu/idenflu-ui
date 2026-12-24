@@ -394,6 +394,8 @@ TextField·TextArea·NumberField, Select 계열, 날짜·시간 선택이 함께
 
 `PieChart`는 값과 비중을 범례에 함께 표시하고, 라이트에서는 조각을 2px 벌립니다. 이전처럼 비중만 표시하고 조각을 붙이려면 `legendValues="share" sliceGap={0}`을 지정합니다. 도넛의 기본 두께는 반지름의 45%에서 30%로 바뀌었습니다. 조각 안에 긴 라벨을 쓰려면 `thickness`를 픽셀로 지정하거나 `valueLabelPlacement="outside"`로 옮깁니다. 실제 지름은 부모 너비와 라벨 배치에 따라 달라지므로 일괄 변환하지 않습니다.
 
+파이와 도넛은 포인터를 올리면 크기를 유지하고 밝기만 바뀝니다. 클릭이나 탭, 키보드로 고른 조각만 바깥 반지름이 4px 커집니다. 기존 호출 코드는 그대로 쓸 수 있습니다. 포인터를 올렸을 때 확대를 확인하던 화면 검사는 선택한 뒤에 크기를 확인합니다. 조각에 1px 윤곽선이 필요하면 `bordered`를 켭니다.
+
 표의 추이선은 `Sparkline`의 `color="series-2"`처럼 같은 계열 번호로 맞춥니다. 파이와 비율 막대의 다섯째 항목은 표에서도 `<ChartMarker marker="dash" />`로 표시합니다.
 
 차트 밖의 `Sparkline`과 `ChartMarker`에는 차트 하나에 지정한 `colors`가 전달되지 않습니다. 여러 차트와 표에 공통으로 적용하려면 같은 영역에 `--ids-chart-series-1`부터 `--ids-chart-series-4`를 지정합니다. 개별 마커에는 `color`로 같은 CSS 변수를 넘길 수도 있습니다.

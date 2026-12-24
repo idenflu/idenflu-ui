@@ -41,6 +41,9 @@ const slices: readonly PieChartItem[] = items;
 <PieChart ref={div} label="비중" items={slices} colors={colors} legend="bottom" value="a" onValueChange={(value: string | null) => value} />;
 <PieChart label="비중" items={items} variant="donut" thickness={24} center={<b>1건</b>} valueLabels="none" markers="none" />;
 <PieChart label="비중" items={items} sliceGap={2} valueLabels="value" legendValues="both" formatShare={(share) => share.toFixed(2)} />;
+<PieChart bordered variant="donut" sliceGap={2} label="비중" items={items} />;
+// @ts-expect-error An outline is on or off. Its color belongs to the package.
+<PieChart label="비중" items={items} bordered="gray" />;
 // @ts-expect-error The slices hold one number, so both belong in the legend.
 <PieChart label="비중" items={items} valueLabels="both" />;
 <PieChart label="비중" items={items} valueLabelPlacement="outside" formatSliceLabel={(item: PieChartItem, share: number) => `${item.label} ${share.toFixed(2)}`} />;

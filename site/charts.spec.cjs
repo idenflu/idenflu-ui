@@ -530,6 +530,97 @@ test('playground options change the chart and the copied code together', async (
   await expect(tooltip(section)).toHaveCount(0);
 });
 
+// #252: hovering changes only the brightness of a slice, and only a chosen slice grows.
+test('a hovered pie slice changes brightness and only a chosen one grows', async ({page}) => {
+  await openCharts(page);
+  const section = page.locator('#pie-chart-playground'), slider = section.getByRole('slider', {name:/확인할 항목/});
+  const web = section.locator('.idsPieChart-slice').first();
+  await slider.scrollIntoViewIfNeeded();
+  // The circle leaves 4px and an outline around it inside the square plot.
+  const frame = await slider.locator('svg').first().boundingBox();
+  const radius = frame.width / 2 - 5, x = frame.x + frame.width / 2, y = frame.y + frame.height / 2;
+  // The first slice covers three o'clock and the second one six o'clock.
+  const grown = () => page.evaluate(([x, y]) => document.elementsFromPoint(x, y)
+    .find(node => node.matches('.idsPieChart-slice'))?.parentElement.dataset.item ?? null, [x + radius + 2, y]);
+  const brightness = async () => {
+    const image = await page.screenshot({clip:{x:x + radius / 2, y:y + 12, width:1, height:1}, animations:'disabled'});
+    return page.evaluate(async source => {
+      const bitmap = await createImageBitmap(await (await fetch(source)).blob());
+      const context = new OffscreenCanvas(1, 1).getContext('2d');
+      context.drawImage(bitmap, 0, 0);
+      const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
+      return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+    }, `data:image/png;base64,${image.toString('base64')}`);
+  };
+  for (const [theme, direction] of [['light', -1], ['dark', 1]]) {
+    await page.locator('html').evaluate((node, name) => { node.dataset.theme = name; }, theme);
+    await page.mouse.move(0, 0);
+    const rest = await brightness(), shape = await web.getAttribute('d');
+    await page.mouse.move(x + radius / 2, y);
+    await expect.poll(async () => (await brightness() - rest) * direction).toBeGreaterThan(3);
+    await expect(web).toHaveAttribute('d', shape);
+    expect(await grown()).toBeNull();
+
+    await page.mouse.click(x + radius / 2, y);
+    await expect.poll(grown).toBe('web');
+    await page.mouse.move(x, y + radius / 2);
+    await expect(tooltip(section)).toContainText('전화');
+    expect(await grown()).toBe('web');
+    await page.mouse.click(x + radius / 2, y);
+    await expect.poll(grown).toBeNull();
+
+    await page.mouse.click(x + radius / 2, y);
+    await expect.poll(grown).toBe('web');
+    await slider.press('Escape');
+    await expect.poll(grown).toBeNull();
+    await slider.press('Home');
+    await expect.poll(grown).toBe('web');
+    await slider.press('Escape');
+    await expect.poll(grown).toBeNull();
+  }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const durations = await slider.locator('svg *').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).transitionDuration));
+  expect(durations.flatMap(value => value.split(', ')).filter(value => parseFloat(value) > 0.001)).toEqual([]);
+});
+
+test('bordered outlines the pie slices in the muted text color, also in print and forced colors', {tag:'@theme'}, async ({page}) => {
+  await openCharts(page);
+  const section = page.locator('#pie-chart-playground'), slider = section.getByRole('slider', {name:/확인할 항목/});
+  const toggle = section.getByRole('checkbox', {name:'bordered', exact:true}).or(section.getByRole('switch', {name:'bordered', exact:true}));
+  const fills = () => section.locator('.idsPieChart-slice').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).fill));
+  /** 1px lines of the chart in the color of the muted text. */
+  const outlines = () => slider.locator('svg *').evaluateAll(nodes => {
+    const probe = document.body.appendChild(document.createElement('span'));
+    probe.style.color = 'var(--ids-text-muted)';
+    const muted = getComputedStyle(probe).color;
+    probe.remove();
+    return nodes.filter(node => {
+      const style = getComputedStyle(node);
+      return style.stroke === muted && style.strokeWidth === '1px';
+    }).length;
+  });
+  await expect(toggle).not.toBeChecked();
+  await expect(section.locator('pre')).not.toContainText('bordered');
+  for (const theme of ['light', 'dark']) {
+    await page.locator('html').evaluate((node, name) => { node.dataset.theme = name; }, theme);
+    if (await toggle.isChecked()) await toggle.uncheck();
+    await expect.poll(outlines).toBe(0);
+    const before = await fills();
+    await toggle.check();
+    await expect.poll(outlines).toBeGreaterThan(0);
+    expect(await fills()).toEqual(before);
+    await expect(section.locator('pre')).toContainText(/^\s*bordered$/m);
+  }
+  await page.emulateMedia({media:'print'});
+  await expect.poll(outlines).toBeGreaterThan(0);
+  await page.emulateMedia({media:'screen', forcedColors:'active'});
+  // Forced colors replace the token with a system color, so any visible line counts.
+  await expect.poll(() => slider.locator('svg *').evaluateAll(nodes => nodes.filter(node => {
+    const style = getComputedStyle(node);
+    return style.stroke !== 'none' && parseFloat(style.strokeWidth) > 0;
+  }).length)).toBeGreaterThan(0);
+});
+
 test('the legend options of a playground move the names and change the code', async ({page}) => {
   await openCharts(page);
   const section = page.locator('#line-chart-playground'), root = section.locator('.idsLineChart-root');

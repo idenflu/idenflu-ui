@@ -58,6 +58,10 @@ const bundle = buildSync({
         share:() => h(ProportionBar, {label:'비중', items:[['홈페이지', 91], ['전화', 52], ['이메일', 37], ['방문', 18]].map(([label, value]) => ({id:label, label, value}))}),
         pies:() => h('div', {style:{display:'grid', gap:24}}, ['pie', 'donut'].flatMap(variant => [4, 5].map(count => h(PieChart, {key:variant + count, label:variant + ' ' + count, variant, center:h('b', null, '198건'), formatValue:value => value + '건', valueLabels:'share', legendValues:variant === 'donut' ? 'both' : 'share',
           items:[['홈페이지', 91], ['전화', 52], ['이메일', 37], ['방문', 18], ['기타', 9]].slice(0, count).map(([label, value]) => ({id:label, label, value}))})))),
+        'pie-edges':() => h('div', null, ['pie', 'donut'].map((variant, index) =>
+          h(PieChart, {key:variant, label:variant + ' 테두리', variant, bordered:true, sliceGap:index * 2,
+            legend:'none', valueLabels:'none', tooltip:'none', size:210,
+            items:[44, 25, 18, 12.95, 0.05].map((value, i) => ({id:String(i), label:'항목 ' + i, value}))}))),
         scroller:() => h('div', {style:{overflow:'auto', height:210}}, h(charts.default), h('div', {style:{height:600}})),
         dialog:() => {
           const [open, setOpen] = useState(false);
@@ -799,6 +803,92 @@ test('pointing around a pie follows the slices and moves nothing', async ({page}
   await page.mouse.down(); await page.mouse.up();
   await page.mouse.move(1, 1);
   await expect(tooltip).toContainText('91건 · 46%');
+});
+
+// Measure the outer arc itself, not the SVG frame, which also reserves room for selection.
+const slicePaint = plot => plot.evaluate(async node => {
+  const slices = [...node.querySelectorAll('.idsPieChart-slice')];
+  await Promise.all(node.getAnimations({subtree:true}).map(animation => animation.finished.catch(() => {})));
+  const context = document.createElement('canvas').getContext('2d');
+  const rgb = el => {
+    context.fillStyle = getComputedStyle(el).fill;
+    context.fillRect(0, 0, 1, 1);
+    return `rgb(${[...context.getImageData(0, 0, 1, 1).data].slice(0, 3).join(', ')})`;
+  };
+  return slices.map(slice => {
+    const {width, height} = slice.ownerSVGElement.viewBox.baseVal, start = slice.getPointAtLength(0);
+    const label = slice.parentElement.querySelector('.idsPieChart-label');
+    return {d:slice.getAttribute('d'), radius:Math.round(Math.hypot(start.x - width/2, start.y - height/2)),
+      fill:rgb(slice), text:label && rgb(label)};
+  });
+});
+
+test('hover changes only the pointed fill and leaves a different selection expanded', {tag:'@theme'}, async ({page}, testInfo) => {
+  await mount(page, testInfo);
+  for (const index of [0, 2]) {
+    const plot = page.locator('#pies .idsChart-plot').nth(index);
+    await plot.scrollIntoViewIfNeeded();
+    const box = await plot.boundingBox(), x = box.x + box.width/2, y = box.y + box.height/2;
+    const before = await slicePaint(plot);
+    const hover = async (i, baseline) => {
+      const after = await slicePaint(plot);
+      expect(after.map(s => s.d)).toEqual(baseline.map(s => s.d));
+      expect(after.filter((_, j) => j !== i)).toEqual(baseline.filter((_, j) => j !== i));
+      const change = luminance(after[i].fill) - luminance(baseline[i].fill);
+      expect(testInfo.project.use.colorScheme === 'dark' ? change : -change).toBeGreaterThan(0);
+      if (after[i].text) expect(contrast(after[i].text, after[i].fill)).toBeGreaterThanOrEqual(4.5);
+    };
+    await page.mouse.move(x + 96, y);
+    await expect(plot).toHaveAttribute('aria-valuetext', /^홈페이지/);
+    await hover(0, before);
+    await page.mouse.click(x + 96, y);
+    const picked = await slicePaint(plot);
+    expect(picked[0].radius).toBe(before[0].radius + 4);
+    expect(picked.slice(1)).toEqual(before.slice(1));
+    await page.mouse.move(x - 48, y + 84);
+    await expect(plot).toHaveAttribute('aria-valuetext', /^전화/);
+    await hover(1, picked);
+    await page.mouse.move(1, 1);
+    expect(await slicePaint(plot)).toEqual(picked);
+    await page.mouse.click(x + 96, y);
+    await page.mouse.move(1, 1);
+    expect(await slicePaint(plot)).toEqual(before);
+  }
+});
+
+test('pie and donut outlines contrast with the card and leave tiny slices visible', {tag:'@theme'}, async ({page}, testInfo) => {
+  await mount(page, testInfo);
+  const edges = page.locator('#pie-edges');
+  const card = await edges.evaluate(node => getComputedStyle(node).backgroundColor);
+  for (const plot of await edges.locator('.idsChart-plot').all()) {
+    const slices = await plot.locator('.idsPieChart-slice').evaluateAll(nodes => nodes.map(node => {
+      const {stroke, strokeWidth} = getComputedStyle(node);
+      return {id:node.parentElement.dataset.item, stroke, strokeWidth, length:node.getTotalLength()};
+    }));
+    expect(slices).toHaveLength(5);
+    for (const {id, stroke, strokeWidth, length} of slices) {
+      expect(length).toBeGreaterThan(0);
+      expect(strokeWidth).toBe(id === '4' ? '0px' : '1px');
+      if (id !== '4') expect(contrast(stroke, card)).toBeGreaterThanOrEqual(3);
+    }
+  }
+  await page.emulateMedia({forcedColors:'active'});
+  for (const slice of await edges.locator('.idsPieChart-slice').all()) await expect(slice).toHaveCSS('stroke-width', '2px');
+});
+
+test('a tap grows only the selected outer arc without a tooltip or motion', {tag:['@mobile','@mobile-only']}, async ({page}, testInfo) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await mount(page, testInfo);
+  const plot = page.locator('#pie-edges .idsChart-plot').last();
+  await plot.scrollIntoViewIfNeeded();
+  const box = await plot.boundingBox(), tap = () => page.touchscreen.tap(box.x + box.width/2 + 85, box.y + box.height/2);
+  const before = await slicePaint(plot);
+  await tap();
+  expect(await plot.evaluate(node => node.getAnimations({subtree:true}).length)).toBe(0);
+  await expect.poll(async () => (await slicePaint(plot))[0].radius).toBe(before[0].radius + 4);
+  await expect(page.locator('#pie-edges .idsChart-tooltip')).toHaveCount(0);
+  await tap();
+  await expect.poll(() => slicePaint(plot)).toEqual(before);
 });
 
 test('the fifth part of a bar is as quiet as the fifth slice, also without a legend', {tag:'@theme'}, async ({page}, testInfo) => {

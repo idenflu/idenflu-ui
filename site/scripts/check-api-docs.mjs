@@ -108,7 +108,7 @@ const contracts = {
   Sparkline: "Pick<ComponentProps<typeof UI.Sparkline>, 'label' | 'data' | 'curve' | 'area' | 'color' | 'height' | 'endMarker' | 'formatValue' | 'ref'>",
   ProportionBar: "Pick<ComponentProps<typeof UI.ProportionBar>, 'label' | 'items' | 'colors' | 'size' | 'markers' | 'legend' | 'legendAlign' | 'tooltip' | 'formatValue' | 'classNames' | 'ref'>",
   ProportionBarItem: 'UI.ProportionBarItem',
-  PieChart: "Pick<ComponentProps<typeof UI.PieChart>, 'label' | 'items' | 'variant' | 'colors' | 'size' | 'thickness' | 'sliceGap' | 'center' | 'valueLabels' | 'valueLabelPlacement' | 'formatSliceLabel' | 'markers' | 'legend' | 'legendValues' | 'legendAlign' | 'tooltip' | 'formatValue' | 'formatShare' | 'value' | 'defaultValue' | 'onValueChange' | 'classNames' | 'ref'>",
+  PieChart: "Pick<ComponentProps<typeof UI.PieChart>, 'label' | 'items' | 'variant' | 'colors' | 'size' | 'thickness' | 'sliceGap' | 'bordered' | 'center' | 'valueLabels' | 'valueLabelPlacement' | 'formatSliceLabel' | 'markers' | 'legend' | 'legendValues' | 'legendAlign' | 'tooltip' | 'formatValue' | 'formatShare' | 'value' | 'defaultValue' | 'onValueChange' | 'classNames' | 'ref'>",
   PieChartItem: 'UI.PieChartItem',
   ChartMarker: "Pick<ComponentProps<typeof UI.ChartMarker>, 'marker' | 'color' | 'ref'>",
   CodeBlock: "Pick<ComponentProps<typeof UI.CodeBlock>, 'code' | 'language' | 'filename' | 'highlight' | 'format' | 'indentSize' | 'copy' | 'wrap' | 'maxHeight' | 'aria-label' | 'id' | 'onFocus' | 'onBlur' | 'className' | 'ref'>",

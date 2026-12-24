@@ -15,6 +15,10 @@
   --_ids-chart-fill-share: 13%;
   /* Some colors are nearly as light as each other here, so a gap keeps slices apart without color. */
   --_ids-pie-gap: 2px;
+  /* Mixed into the slice at the pointer. Numbers on the default colors then need one color. */
+  --_ids-pie-shade: black;
+  --_ids-pie-shade-share: 18%;
+  --_ids-pie-on-shade: var(--ids-color-white);
 }
 
 @scope ([data-theme="dark"]) to ([data-theme="light"]) {
@@ -28,6 +32,9 @@
     --_ids-chart-on-deep: var(--ids-color-ink);
     --_ids-chart-fill-share: 19%;
     --_ids-pie-gap: 0px;
+    --_ids-pie-shade: white;
+    --_ids-pie-shade-share: 27%;
+    --_ids-pie-on-shade: var(--ids-color-ink);
   }
 }
 
@@ -314,6 +321,10 @@
       &:where([data-tone="muted"], .idsPieChart-label[data-slot="5"]) {
         fill: var(--_ids-chart-on-muted);
       }
+    }
+
+    :where(& [data-active="true"]:not([data-selected="true"])) > .idsPieChart-label {
+      fill: var(--_ids-pie-on-shade);
     }
   }
 
@@ -639,13 +650,34 @@
   max-width: var(--_ids-pie-size);
 }
 
-.idsPieChart-slice {
-  fill: var(--_ids-chart-series);
-  stroke: var(--_ids-chart-series);
-}
-
+/* A slice at the pointer changes its color and the number on it follows. The chosen one grows instead. */
+.idsPieChart-slice,
 .idsPieChart-label {
   --_ids-bar-fill: var(--_ids-chart-series);
+
+  :where([data-active="true"]:not([data-selected="true"])) > & {
+    --_ids-bar-fill: color-mix(in srgb, var(--_ids-chart-series), var(--_ids-pie-shade) var(--_ids-pie-shade-share));
+  }
+}
+
+.idsPieChart-slice {
+  fill: var(--_ids-bar-fill);
+  stroke: var(--_ids-bar-fill);
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:where([data-moves="true"]) {
+      /* 150ms, which follows the motion scale of an app. */
+      transition: calc(var(--ids-motion-fast) * 1.25) var(--ids-motion-easing-out);
+      transition-property: d, fill, stroke;
+    }
+  }
+}
+
+.idsPieChart-bordered {
+  :where(&) .idsPieChart-slice:where(:not([data-thin="true"])) {
+    stroke: var(--ids-text-muted);
+    stroke-linejoin: round;
+  }
 }
 
 .idsPieChart-leader {
@@ -750,6 +782,10 @@
    */
   .idsPieChart-slice {
     stroke-width: 2px;
+
+    :where([data-active="true"]:not([data-selected="true"])) > & {
+      fill: Highlight;
+    }
   }
 
   .idsPieChart-frame:where([data-quiet="true"]) {

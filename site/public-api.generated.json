@@ -2967,6 +2967,10 @@
       }
     },
     "PieChart": {
+      "bordered": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "center": {
         "type": "React.ReactNode",
         "optional": true

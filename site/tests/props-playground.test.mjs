@@ -86,7 +86,7 @@ const combinations={
   ],
   Sparkline:[{area:true,height:'40',curve:'step'},{color:'neutral',endMarker:false,curve:'smooth'}],
   ProportionBar:[{color:'custom',radius:'4px',tooltip:'none'},{colors:'list'},{legend:'bottom',colors:'list'}],
-  PieChart:[{variant:'donut'},{variant:'donut',valueLabels:'value',legendValues:'both',sliceGap:'6',formatShare:true},{variant:'donut',center:false,thickness:'16',legend:'bottom'},{size:'160',colors:'theme',markers:'auto'},{variant:'donut',legend:'none',formatSliceLabel:true,valueLabelPlacement:'outside'}],
+  PieChart:[{bordered:true},{variant:'donut',bordered:true},{variant:'donut'},{variant:'donut',valueLabels:'value',legendValues:'both',sliceGap:'6',formatShare:true},{variant:'donut',center:false,thickness:'16',legend:'bottom'},{size:'160',colors:'theme',markers:'auto'},{variant:'donut',legend:'none',formatSliceLabel:true,valueLabelPlacement:'outside'}],
 };
 // Options of one shape are offered only together with it.
 const offered=({belongsTo},values)=>!belongsTo || belongsTo.values.includes(values[belongsTo.name]);
@@ -197,7 +197,8 @@ test('defaults are left out of the code and every changed prop is written once i
 test('chart code writes only changed options and the data they read',()=>{
   const {BarChart,LineChart,ProportionBar,Sparkline}=playgrounds;
   const pie=change=>playgrounds.PieChart.code({...playgrounds.PieChart.defaults,...change});
-  assert.doesNotMatch(pie({}),/sliceGap|legendValues|thickness/);
+  assert.doesNotMatch(pie({}),/bordered|sliceGap|legendValues|thickness/);
+  assert.match(pie({bordered:true}),/^ {8}bordered$/m);
   assert.match(pie({sliceGap:'0'}),/sliceGap=\{0\}/);
   assert.match(pie({legendValues:'share'}),/legendValues="share"/);
   assert.match(Sparkline.code({...Sparkline.defaults,color:'series-3'}),/color="series-3"/);

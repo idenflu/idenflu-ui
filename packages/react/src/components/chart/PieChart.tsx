@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { useLocale } from "../locale/LocaleProvider";
-import { fromCenter, legendList, legendPlace, onCircle, partAt, shares, sliceHolds, sliceLabels, slicePath, slotCount, textWidth, type Rect, type Slice } from "./chart-math";
+import { fromCenter, legendList, legendPlace, onCircle, partAt, shares, sliceCut, sliceHolds, sliceLabels, slicePath, slotCount, textWidth, type Rect, type Slice } from "./chart-math";
 import { ChartLegend, ChartPlot, markerPath, rootStyle, seriesColor, slotMark, useDataProblem, useSelection, useSlots, useWidth } from "./chart-parts";
 import type { ChartClassNames, ChartColors, ChartLegendAlign } from "./chart-types";
 import type { ProportionBarItem } from "./ProportionBar";
@@ -31,6 +31,8 @@ export interface PieChartProps
    * A slice too thin for the space is drawn whole.
    */
   sliceGap?: number;
+  /** Adds a neutral outline to the slices, except those it would cover. The colors stay. */
+  bordered?: boolean;
   /** Shown in the hole of a donut, such as the total. */
   center?: React.ReactNode;
   /**
@@ -64,10 +66,13 @@ export interface PieChartProps
 }
 
 const pieChart = cva("idsChart-root idsPieChart-root", {
-  variants: { labels: { outside: "idsPieChart-labelsOutside" } },
+  variants: {
+    labels: { outside: "idsPieChart-labelsOutside" },
+    bordered: { true: "idsPieChart-bordered", false: null },
+  },
 });
 
-/** Room for a slice to grow while it is read, and for the markers outside it, which stay clear of a grown one. */
+/** Room for the chosen slice to grow, and for the markers outside it, which stay clear of a grown one. */
 const grow = 4, markerRoom = 18, markerAt = 12;
 /** Widths a narrow slice answers to, for a cursor and for a finger. */
 const cursorReach = 10, fingerReach = 24;
@@ -77,11 +82,33 @@ const minPie = 180;
 const minCircle = 36;
 /** Lines to the labels outside: straight out past a grown slice, or past a marker, then this far to the side, and the space before the text. */
 const lineOut = 10, lineOutMarker = 20, lineAside = 6, lineEnd = 4;
+/** An outline leaves a slice this much of its color halfway along, and a ring this much with both lines. */
+const minColor = 2, minRing = 4;
+
+/**
+ * Draws a slice and moves it between its own two sizes and colors. A chart with a new size or new data is
+ * drawn at once, like its labels.
+ */
+function PieSlice({ still, grown, selected, active, ...props }: {
+  /** The shape of the slice, and the one it has while it is chosen. */
+  still: string;
+  grown: string;
+  selected: boolean;
+  active: boolean;
+  strokeWidth: number;
+  "data-thin"?: boolean;
+}) {
+  const [drawn, setDrawn] = React.useState({ still, selected, active, moves: false });
+  if (drawn.still !== still || drawn.selected !== selected || drawn.active !== active) {
+    setDrawn({ still, selected, active, moves: drawn.still === still });
+  }
+  return <path className="idsPieChart-slice" {...props} data-moves={drawn.moves || undefined} d={selected ? grown : still} />;
+}
 
 /** Shares of one total as slices. Use ProportionBar beside a table and BarChart to compare close values. */
 export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function PieChart(
   {
-    label, items, variant = "pie", colors, size = 240, thickness, sliceGap, center, valueLabels = "auto",
+    label, items, variant = "pie", colors, size = 240, thickness, sliceGap, bordered = false, center, valueLabels = "auto",
     formatSliceLabel, valueLabelPlacement = "inside", markers = "none",
     legend = "right", legendValues = "both", legendAlign = "center", tooltip = "item", formatValue, formatShare,
     value, defaultValue, onValueChange, className, classNames, style, "aria-describedby": describedBy, ...props
@@ -106,7 +133,7 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
   const selection = useSelection(items.map((item) => item.id), tooltip !== "none", value, defaultValue, onValueChange);
   const parts = shares(items.map((item) => item.value));
   const root = {
-    ...props, ref, className: pieChart({ className }),
+    ...props, ref, className: pieChart({ bordered, className }),
     style: rootStyle(colors, { "--_ids-pie-size": `${size}px`, ...style } as React.CSSProperties),
   };
   const problem = !items.length ? text.noData : wrong.length ? text.invalidShare : parts[0] === null ? text.zeroTotal : null;
@@ -166,6 +193,11 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
     });
   };
   const gap = Math.max(0, sliceGap ?? themeGap);
+  /** Too thin for an outline. Lines of slices that touch lie half on either side, others inside the slice. */
+  const thin = slices.map((slice) => bordered && (outer - inner < minRing
+    || (slice.end - slice.start) * (inner + outer) / 2 - (sliceCut(slice, gap) ? gap + 2 : 1) < minColor));
+  // The thin ones come last, or the lines of their neighbours would cover them.
+  const order = [...items.keys()].sort((a, b) => Number(thin[a]) - Number(thin[b]));
   /** Every number with the first place on its slice that holds it, clear of a gap wider than usual. */
   const place = (write: (index: number) => string) => slices.map((slice, index) => {
     const text = write(index), clear = Math.max(0, gap / 2 - 1);
@@ -196,7 +228,7 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
   // Room for the labels outside also while they are inside, or a parent as wide as the chart would never let them out again.
   const room = Math.ceil(size + 2 * aside + (legend === "right" && side !== "right" ? numbered + legendList(names, em) : 0));
   const labeled = wanted ? {
-    className: pieChart({ labels: "outside", className }),
+    className: pieChart({ labels: "outside", bordered, className }),
     style: { ...root.style, "--_ids-pie-size": `${widest}px`, "--_ids-pie-room": `${room}px` } as React.CSSProperties,
   } : undefined;
   return (
@@ -236,30 +268,37 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
           width={drawn}
           {...{ label, describedBy, describe, itemAt }}
         >
-          {items.map((item, index) => {
-            const share = parts[index] ?? 0, slot = slotOf(item.id), slice = slices[index];
+          {order.map((index) => {
+            const item = items[index], share = parts[index] ?? 0, slot = slotOf(item.id), slice = slices[index];
             if (!share || !outer) return null;
-            const active = index === selection.index;
+            const active = index === selection.index, selected = index === selection.chosenIndex;
+            const inset = bordered && !thin[index] ? 0.5 : 0;
             const { text, box } = numbers[index] ?? {};
             const at = onCircle(middle, outer + markerAt, (slice.start + slice.end) / 2);
             const marked = share >= 0.06 && share < 1, leader = lines.find((line) => line.index === index);
             return (
-              <g key={item.id} data-item={item.id} data-slot={slot + 1} data-active={active || undefined} style={seriesColor(item.color)}>
-                {/* Slices that touch run a little under each other, or the background shows through between them. */}
-                <path className="idsPieChart-slice" strokeWidth={gap ? 0 : 1} d={slicePath(middle, active ? { ...slice, outer: outer + grow } : slice, gap)} />
+              <g key={item.id} data-item={item.id} data-slot={slot + 1} data-active={active || undefined} data-selected={selected || undefined} style={seriesColor(item.color)}>
+                {/* A marker takes the place of the first part. A grown slice covers the start of the line. */}
+                {leader && (
+                  <path className="idsPieChart-leader" d={`M${marked && out > lineOut ? "" : `${leader.from.x} ${leader.from.y}L`}${leader.bend.x} ${leader.bend.y}L${leader.end.x} ${leader.end.y}`} />
+                )}
+                {/* Without an outline, slices that touch run a little under each other, or the background shows through between them. */}
+                <PieSlice
+                  still={slicePath(middle, slice, gap, { inset })}
+                  grown={slicePath(middle, slice, gap, { grow, inset })}
+                  strokeWidth={bordered ? (thin[index] ? 0 : 1) : gap ? 0 : 1}
+                  data-thin={thin[index] || undefined}
+                  {...{ selected, active }}
+                />
                 {box && (
                   <text className="idsPieChart-label" data-slot={slot + 1} x={box.x + box.width / 2} y={box.y + box.height / 2} dy="0.35em" textAnchor="middle">
                     {text}
                   </text>
                 )}
                 {leader && (
-                  <>
-                    {/* A marker takes the place of the first part. */}
-                    <path className="idsPieChart-leader" d={`M${marked && out > lineOut ? "" : `${leader.from.x} ${leader.from.y}L`}${leader.bend.x} ${leader.bend.y}L${leader.end.x} ${leader.end.y}`} />
-                    <text className="idsPieChart-outside" x={leader.end.x + (leader.end.x > middle.x ? lineEnd : -lineEnd)} y={leader.end.y} dy="0.35em" textAnchor={leader.end.x > middle.x ? "start" : "end"}>
-                      {texts[index]}
-                    </text>
-                  </>
+                  <text className="idsPieChart-outside" x={leader.end.x + (leader.end.x > middle.x ? lineEnd : -lineEnd)} y={leader.end.y} dy="0.35em" textAnchor={leader.end.x > middle.x ? "start" : "end"}>
+                    {texts[index]}
+                  </text>
                 )}
                 {marked && <path className="idsChart-marker" data-quiet={quiet || undefined} d={markerPath(slot, at.x, at.y, 4.5)} />}
               </g>

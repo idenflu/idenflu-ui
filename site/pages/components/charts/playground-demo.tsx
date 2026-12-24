@@ -505,7 +505,7 @@ export function proportionBarPlaygroundCode(values: ProportionBarValues) {
 /* PieChart */
 
 type PieChartValues = {
-  variant: "pie" | "donut"; center: boolean; thickness: string; size: string; sliceGap: string;
+  variant: "pie" | "donut"; bordered: boolean; center: boolean; thickness: string; size: string; sliceGap: string;
   valueLabels: "auto" | "share" | "value" | "none"; formatSliceLabel: boolean; valueLabelPlacement: "inside" | "outside"; legendValues: "share" | "value" | "both" | "none"; formatShare: boolean; markers: "auto" | "none";
   legend: Exclude<LegendPlace, "auto">; legendAlign: LegendAlign; tooltip: "item" | "none"; colors: ColorOption; color: "default" | "custom";
 };
@@ -513,12 +513,13 @@ const donutOnly = { name: "variant" as const, values: ["donut"] };
 const labeled = { name: "valueLabels" as const, values: ["auto", "share", "value"] };
 
 export const pieChartPlaygroundDefaults: PieChartValues = {
-  variant: "pie", center: true, thickness: "auto", size: "240", sliceGap: "auto",
+  variant: "pie", bordered: false, center: true, thickness: "auto", size: "240", sliceGap: "auto",
   valueLabels: "auto", formatSliceLabel: false, valueLabelPlacement: "inside", legendValues: "both", formatShare: false, markers: "none",
   legend: "right", legendAlign: "center", tooltip: "item", colors: "default", color: "default",
 };
 export const pieChartPlaygroundControls: readonly PlaygroundControl<PieChartValues>[] = [
   { name: "variant", options: [{ value: "pie" }, { value: "donut" }] },
+  { name: "bordered" },
   { name: "center", label: "center (전체 건수)", belongsTo: donutOnly },
   { name: "thickness", label: "thickness (px)", options: [{ value: "auto", label: "기본 (30%)" }, { value: "16" }, { value: "64" }], belongsTo: donutOnly },
   { name: "size", label: "size (px)", options: [{ value: "160" }, { value: "240" }, { value: "320" }] },
@@ -540,6 +541,7 @@ const pieItems = (values: PieChartValues) =>
 const pieHasCenter = (values: PieChartValues) => values.variant === "donut" && values.center;
 const pieChartProps = (values: PieChartValues) => ({
   variant: changed(values.variant, "pie"),
+  bordered: values.bordered || undefined,
   thickness: values.variant === "donut" && values.thickness !== "auto" ? Number(values.thickness) : undefined,
   size: values.size === "240" ? undefined : Number(values.size),
   sliceGap: values.sliceGap === "auto" ? undefined : Number(values.sliceGap),
@@ -654,7 +656,7 @@ export function ChartPlaygroundDemos() {
         id="pie-chart-playground"
         numbered={false}
         title="PieChart 조합 편집기"
-        description="파이와 도넛, 조각 사이의 간격, 조각과 범례에 적을 숫자를 바꿔 봅니다. valueLabels가 auto면 범례에 비중이 없을 때만 조각에 적으므로, 기본 범례(both)에서는 조각에 숫자가 없습니다. formatSliceLabel을 켜거나 valueLabelPlacement를 outside로 바꾸면 범례와 관계없이 적습니다."
+        description="파이와 도넛, 조각 윤곽선(bordered)과 사이의 간격, 조각과 범례에 적을 숫자를 바꿔 봅니다. valueLabels가 auto면 범례에 비중이 없을 때만 조각에 적으므로, 기본 범례(both)에서는 조각에 숫자가 없습니다. formatSliceLabel을 켜거나 valueLabelPlacement를 outside로 바꾸면 범례와 관계없이 적습니다."
       >
         <PropsPlayground label="PieChart" minPreviewWidth={280} controls={pieChartPlaygroundControls} defaults={pieChartPlaygroundDefaults} code={pieChartPlaygroundCode}>
           {(values) => <PieChartPlaygroundExample values={values} />}
