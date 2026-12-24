@@ -1942,7 +1942,7 @@
         "optional": true
       },
       "filter": {
-        "type": "\"multi-select\" | \"number\" | \"select\" | \"text\" | undefined",
+        "type": "\"date\" | \"multi-select\" | \"number\" | \"select\" | \"text\" | undefined",
         "optional": true
       },
       "filterOptions": {

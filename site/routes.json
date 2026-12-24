@@ -188,7 +188,7 @@
     "title": "Data grid",
     "group": "Components",
     "description": "데이터를 검색·필터·정렬하고 열을 조정하거나 셀을 편집합니다.",
-    "searchTerms": "데이터그리드 데이터 그리드 datagrid grid 검색 필터 정렬 행 선택 컬럼 열 고정 기본 열 복원 표시 열 페이지 바로 이동 리사이즈 편집 CSV 내보내기 속성 이벤트 스타일 props callback API flex 가상화 DataGridCellEditor"
+    "searchTerms": "데이터그리드 데이터 그리드 datagrid grid 검색 필터 날짜 기간 필터 정렬 행 선택 컬럼 열 고정 기본 열 복원 표시 열 페이지 바로 이동 리사이즈 편집 CSV 내보내기 속성 이벤트 스타일 props callback API flex 가상화 DataGridCellEditor"
   },
   {
     "route": "components/date-picker",

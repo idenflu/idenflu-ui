@@ -298,6 +298,10 @@ export interface DataGridMessages {
   maxPlaceholder: string;
   atLeast: (value: string) => string;
   atMost: (value: string) => string;
+  filterFrom?: (column: string) => string;
+  filterTo?: (column: string) => string;
+  dateFrom?: (date: string) => string;
+  dateTo?: (date: string) => string;
   sortHelp: string;
   sortState: (priority: number, ascending: boolean) => string;
   unsorted: string;
@@ -626,6 +630,10 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     maxPlaceholder: "최대",
     atLeast: (value) => `${value} 이상`,
     atMost: (value) => `${value} 이하`,
+    filterFrom: (column) => `${column} 시작일`,
+    filterTo: (column) => `${column} 종료일`,
+    dateFrom: (date) => `${date}부터`,
+    dateTo: (date) => `${date}까지`,
     sortHelp:
       "클릭하면 단일 정렬을 변경합니다. Shift 키를 누르고 클릭하면 정렬 조건을 추가하거나 변경합니다.",
     sortState: (priority, ascending) =>
@@ -901,6 +909,10 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     maxPlaceholder: "Max",
     atLeast: (value) => `${value} or more`,
     atMost: (value) => `${value} or less`,
+    filterFrom: (column) => `${column} start date`,
+    filterTo: (column) => `${column} end date`,
+    dateFrom: (date) => `From ${date}`,
+    dateTo: (date) => `Through ${date}`,
     sortHelp:
       "Click to sort by this column. Shift-click to add or change a sort condition.",
     sortState: (priority, ascending) =>

@@ -13,6 +13,8 @@ import { TextField } from '../text-field/TextField';
 import { Popover } from '../popover/Popover';
 import { Tooltip } from '../tooltip/Tooltip';
 import { MultiSelect, Select } from '../select/Select';
+import { DateRangePicker } from '../date-picker/DatePicker';
+import { dateKey, parseDate } from '../date-picker/date-utils';
 import { DataGridCellEditor, downloadDataGridCsv } from './DataGridTools';
 import { downloadDataGridXlsx } from './data-grid-xlsx-download';
 import { DataGridEditorNoticeContext } from './data-grid-editor-notice';
@@ -108,11 +110,12 @@ export interface DataGridColumn<T> {
    */
   pinned?: 'start';
   /**
-   * 열 필터의 종류입니다. text는 부분 일치, number는 최소와 최대 범위, select는 하나와
-   * 일치, multi-select는 여러 값 중 하나와 일치하는 행을 표시합니다.
+   * 열 필터의 종류입니다. text는 부분 일치, number는 최소와 최대 범위, date는 시작일과
+   * 종료일을 포함한 기간, select는 하나와 일치, multi-select는 여러 값 중 하나와 일치하는
+   * 행을 표시합니다. date는 값에 적힌 연월일만 비교하며 시간대를 바꾸지 않습니다.
    * @defaultValue undefined
    */
-  filter?: 'text' | 'number' | 'select' | 'multi-select';
+  filter?: 'text' | 'number' | 'date' | 'select' | 'multi-select';
   /**
    * select와 multi-select의 선택지입니다. value는 accessor 값을 문자열로 바꿔 비교합니다.
    * @defaultValue []
@@ -145,8 +148,9 @@ export interface DataGridSort {
 /** 정렬 조건 목록입니다. 배열 순서가 우선순위입니다. */
 export type DataGridSortModel = readonly DataGridSort[];
 /**
- * 열 ID별 필터 값입니다. text와 select는 문자열, multi-select는 문자열 배열, number는 min과
- * max를 사용합니다. 빈 값은 조건을 적용하지 않습니다.
+ * 열 ID별 필터 값입니다. text와 select는 문자열, multi-select는 문자열 배열, number와 date는
+ * min과 max를 사용합니다. date의 min과 max는 YYYY-MM-DD 날짜입니다. 빈 값은 조건을 적용하지
+ * 않습니다.
  */
 export type DataGridFilters = Record<string, string | string[] | {min?: string; max?: string}>;
 /** 저장한 셀 편집 내용입니다. */
@@ -565,13 +569,27 @@ const positiveInteger = (value: number, fallback: number) => Number.isFinite(val
 const isBlank = (value: string | number | null | undefined) => value == null || value === '' || Number.isNaN(value);
 const searchableText = (value: string) => value.trim().toLocaleLowerCase();
 const hasFilter = (value: DataGridFilters[string]) => typeof value === 'string' ? !!value.trim() : Array.isArray(value) ? value.length > 0 : !!value && !!(value.min?.trim() || value.max?.trim());
+/**
+ * The calendar day written at the start of a value, or '' without one. A time or zone after
+ * it is ignored rather than converted, so every time zone finds the same rows.
+ */
+const writtenDay = (value: string | number | null | undefined) => {
+  const day = /^(\d{4}[-./]\d{1,2}[-./]\d{1,2}|\d{8})(?=$|[T\s])/.exec(String(value ?? '').trim());
+  const date = day && parseDate(day[1]);
+  return date ? dateKey(date) : '';
+};
 /** Mirrors the row filter: only criteria that narrow the result are summarized. */
-function appliedFilterText<T>(column: DataGridColumn<T>, value: DataGridFilters[string] | undefined, text: DataGridMessages) {
+function appliedFilterText<T>(column: DataGridColumn<T>, value: DataGridFilters[string] | undefined, text: Required<DataGridMessages>) {
   if (!column.filter || !value || !hasFilter(value)) return '';
   const label = (option: string) => column.filterOptions?.find(item => item.value === option)?.label ?? option;
   if (column.filter === 'multi-select') return Array.isArray(value) ? value.map(label).join(', ') : '';
   if (typeof value === 'string') return column.filter === 'select' ? label(value) : value.trim();
-  if (Array.isArray(value) || column.filter !== 'number') return '';
+  if (Array.isArray(value)) return '';
+  if (column.filter === 'date') {
+    const from = writtenDay(value.min), to = writtenDay(value.max);
+    return from && to ? `${from}–${to}` : from ? text.dateFrom(from) : to && text.dateTo(to);
+  }
+  if (column.filter !== 'number') return '';
   const min = value.min?.trim(), max = value.max?.trim();
   return min && max ? `${min}–${max}` : min ? text.atLeast(min) : text.atMost(max ?? '');
 }
@@ -683,6 +701,10 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
           if (value == null || String(value).trim() === '') return false;
           const number = Number(value), min = filter.min?.trim(), max = filter.max?.trim();
           return Number.isFinite(number) && (!min || !Number.isFinite(Number(min)) || number >= Number(min)) && (!max || !Number.isFinite(Number(max)) || number <= Number(max));
+        }
+        if (column.filter === 'date' && typeof filter === 'object' && !Array.isArray(filter)) {
+          const day = writtenDay(value), from = writtenDay(filter.min), to = writtenDay(filter.max);
+          return (!from && !to) || (!!day && (!from || day >= from) && (!to || day <= to));
         }
         if (typeof filter !== 'string') return true;
         return column.filter === 'select' ? String(value ?? '') === filter : searchableText(String(value ?? '')).includes(searchableText(filter));
@@ -1087,8 +1109,8 @@ export const DataGrid = React.forwardRef(function DataGrid<T>({
           </TableHeaderCell>; })}
         </TableRow>{filterRowVisible && <TableRow id={`${id}-filters`} className="idsControl idsDataGrid-filterRow" data-size={toolbarSize} aria-rowindex={virtualEnabled ? 2 : undefined}>{selectable && <TableCell className="idsDataGrid-selectCell" />}{visibleColumns.map(column => {
           const filter = filters[column.id];
-          const numericFilter = typeof filter === 'object' && filter !== null && !Array.isArray(filter) ? filter : undefined;
-          return <TableCell key={column.id} className={column.pinned === 'start' ? 'idsDataGrid-pinned' : undefined} style={cellStyle(column)}>{column.filter === 'text' ? <input className="idsField-input" aria-label={text.filter(column.header)} placeholder={text.filterContains} value={typeof filter === 'string' ? filter : ''} onChange={event => changeFilter(column.id, event.target.value, true)} /> : column.filter === 'select' ? <Select hideLabel size={toolbarSize} label={text.filter(column.header)} placeholder={text.filterAll} popupStrategy="fixed" value={typeof filter === 'string' && filter ? `option:${filter}` : 'all'} onValueChange={value => changeFilter(column.id, value === 'all' ? '' : value.slice(7))} options={[{value:'all',label:text.filterAll}, ...(column.filterOptions || []).map(option => ({...option,value:`option:${option.value}`}))]} /> : column.filter === 'multi-select' ? <MultiSelect key={refusal?.count} hideLabel size={toolbarSize} searchable maxVisibleLabels={1} label={text.filter(column.header)} placeholder={text.filterAll} popupStrategy="fixed" value={Array.isArray(filter) ? filter.map(value => `option:${value}`) : []} onValueChange={values => changeFilter(column.id, values.map(value => value.slice(7)))} options={(column.filterOptions || []).map(option => ({...option,value:`option:${option.value}`}))} /> : column.filter === 'number' ? <div className="idsDataGrid-numberFilter"><input className="idsField-input" type="number" step="any" aria-label={text.filterMin(column.header)} placeholder={text.minPlaceholder} value={numericFilter?.min ?? ''} onChange={event => changeFilter(column.id, {...numericFilter, min:event.target.value}, true)} /><span aria-hidden="true">–</span><input className="idsField-input" type="number" step="any" aria-label={text.filterMax(column.header)} placeholder={text.maxPlaceholder} value={numericFilter?.max ?? ''} onChange={event => changeFilter(column.id, {...numericFilter, max:event.target.value}, true)} /></div> : null}</TableCell>;
+          const range = typeof filter === 'object' && filter !== null && !Array.isArray(filter) ? filter : undefined;
+          return <TableCell key={column.id} className={column.pinned === 'start' ? 'idsDataGrid-pinned' : undefined} style={cellStyle(column)}>{column.filter === 'text' ? <input className="idsField-input" aria-label={text.filter(column.header)} placeholder={text.filterContains} value={typeof filter === 'string' ? filter : ''} onChange={event => changeFilter(column.id, event.target.value, true)} /> : column.filter === 'select' ? <Select hideLabel size={toolbarSize} label={text.filter(column.header)} placeholder={text.filterAll} popupStrategy="fixed" value={typeof filter === 'string' && filter ? `option:${filter}` : 'all'} onValueChange={value => changeFilter(column.id, value === 'all' ? '' : value.slice(7))} options={[{value:'all',label:text.filterAll}, ...(column.filterOptions || []).map(option => ({...option,value:`option:${option.value}`}))]} /> : column.filter === 'multi-select' ? <MultiSelect key={refusal?.count} hideLabel size={toolbarSize} searchable maxVisibleLabels={1} label={text.filter(column.header)} placeholder={text.filterAll} popupStrategy="fixed" value={Array.isArray(filter) ? filter.map(value => `option:${value}`) : []} onValueChange={values => changeFilter(column.id, values.map(value => value.slice(7)))} options={(column.filterOptions || []).map(option => ({...option,value:`option:${option.value}`}))} /> : column.filter === 'number' ? <div className="idsDataGrid-numberFilter"><input className="idsField-input" type="number" step="any" aria-label={text.filterMin(column.header)} placeholder={text.minPlaceholder} value={range?.min ?? ''} onChange={event => changeFilter(column.id, {...range, min:event.target.value}, true)} /><span aria-hidden="true">–</span><input className="idsField-input" type="number" step="any" aria-label={text.filterMax(column.header)} placeholder={text.maxPlaceholder} value={range?.max ?? ''} onChange={event => changeFilter(column.id, {...range, max:event.target.value}, true)} /></div> : column.filter === 'date' ? <DateRangePicker key={refusal?.count} hideLabel size={toolbarSize} label={text.filter(column.header)} startLabel={text.filterFrom(column.header)} endLabel={text.filterTo(column.header)} value={[range?.min || null, range?.max || null]} onValueChange={([min, max]) => changeFilter(column.id, {...(min && {min}), ...(max && {max})})} /> : null}</TableCell>;
         })}</TableRow>}</TableHeader>
         <DataGridBody enabled={virtualEnabled && !blocked && count > 0}
           rows={shownRows} getRowId={getRowId} scrollRef={scroll} headerRef={header} prepareScrollRef={prepareScroll}
