@@ -1393,7 +1393,8 @@
 }
 .site-grid-state-example {
   width: 100%;
-  max-width: 560px;
+  /* The three columns take 560px; the 1px borders sit outside them so nothing scrolls. */
+  max-width: 562px;
 }
 .site-grid-height-examples {
   display: grid;
