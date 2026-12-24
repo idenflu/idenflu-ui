@@ -34,7 +34,7 @@ const layers = tokenNames(/^--z-/);
 // Surfaces from the page up: cards sit on the page, popups and toasts float, modals block.
 const surfaces = [
   { key: "card", title: "카드", detail: "그림자 없음 · --border 경계", token: undefined },
-  { key: "popup", title: "팝업", detail: "Popover·DropdownMenu·날짜 팝업", token: "--shadow-popup" },
+  { key: "popup", title: "팝업", detail: "Select·Popover·DropdownMenu·날짜 팝업", token: "--shadow-popup" },
   { key: "toast", title: "토스트", detail: "잠시 떠 있는 알림", token: "--shadow-toast" },
   { key: "dialog", title: "모달", detail: "Dialog·Drawer", token: "--shadow-dialog" },
 ] as const;
@@ -87,7 +87,7 @@ export function ElevationDemos() {
       >
         <ul className="site-install-notes">
           <li>카드와 패널에는 그림자를 쓰지 않습니다. 기본 카드와 패널은 <code>--border</code>로, 채움 카드는 배경색으로 영역을 구분합니다.</li>
-          <li>Popover·DropdownMenu·날짜 팝업처럼 트리거 옆에 잠시 뜨는 표면은 <code>--shadow-popup</code>을 사용합니다.</li>
+          <li>Select·Popover·DropdownMenu·날짜 팝업처럼 트리거 옆에 잠시 뜨는 표면은 <code>--shadow-popup</code>을 사용합니다.</li>
           <li>Toast는 <code>--shadow-toast</code>, 모달 Dialog·Drawer는 가장 넓게 퍼지는 <code>--shadow-dialog</code>를 사용합니다.</li>
           <li>그림자는 테마마다 값이 다릅니다. 어두운 배경에서도 떠 있는 표면이 구분되도록 Dark 값이 더 짙습니다.</li>
         </ul>

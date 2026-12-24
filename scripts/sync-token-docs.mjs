@@ -75,7 +75,7 @@ export const scaleRoles = [
   ['--motion-slow', '넓은 영역의 이동'],
   ['--motion-easing', '상태 전환 곡선'],
   ['--motion-easing-out', '열기·닫기·값 변화 곡선'],
-  ['--shadow-popup', 'Popover·DropdownMenu·날짜 팝업'],
+  ['--shadow-popup', 'Select·Popover·DropdownMenu·날짜 팝업'],
   ['--shadow-toast', 'Toast'],
   ['--shadow-dialog', 'Dialog·Drawer'],
 ];

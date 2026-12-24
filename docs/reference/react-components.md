@@ -391,7 +391,7 @@
 | `--motion-slow` | `320ms` | `320ms` | 넓은 영역의 이동 |
 | `--motion-easing` | `ease-in-out` | `ease-in-out` | 상태 전환 곡선 |
 | `--motion-easing-out` | `ease-out` | `ease-out` | 열기·닫기·값 변화 곡선 |
-| `--shadow-popup` | `0 4px 16px rgb(0 0 0 / 10%)` | `0 4px 16px rgb(0 0 0 / 32%)` | Popover·DropdownMenu·날짜 팝업 |
+| `--shadow-popup` | `0 4px 16px rgb(0 0 0 / 10%)` | `0 4px 16px rgb(0 0 0 / 32%)` | Select·Popover·DropdownMenu·날짜 팝업 |
 | `--shadow-toast` | `0 4px 16px rgb(0 0 0 / 16%)` | `0 4px 16px rgb(0 0 0 / 40%)` | Toast |
 | `--shadow-dialog` | `0 16px 48px rgb(20 20 20 / 12%)` | `0 16px 48px rgb(0 0 0 / 40%)` | Dialog·Drawer |
 <!-- generated:style-scales:end -->

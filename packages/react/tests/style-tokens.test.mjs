@@ -135,7 +135,7 @@ test('popups, toasts and dialogs stack and cast shadows from the scales', () => 
   const layers = {
     '.idsPopover-content': ['z-index: var(--z-popover)', 'box-shadow: var(--shadow-popup)'],
     '.idsDropdownMenu-popup': ['z-index: var(--z-dropdown)', 'box-shadow: var(--shadow-popup)'],
-    '.idsSelect-popup': ['z-index: var(--z-dropdown)'],
+    '.idsSelect-popup': ['z-index: var(--z-dropdown)', 'box-shadow: var(--shadow-popup)'],
     '.idsDatePicker-popup': ['z-index: var(--z-dropdown)', 'box-shadow: var(--shadow-popup)'],
     '.idsTooltip-content': ['z-index: var(--z-tooltip)'],
     '.idsToast-root': ['z-index: var(--z-toast)', 'box-shadow: var(--shadow-toast)'],

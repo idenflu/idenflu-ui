@@ -405,6 +405,7 @@
   border-radius: var(--control-radius);
   /* The list is a raised surface; --field-bg only fills the input area. */
   background: var(--surface-raised);
+  box-shadow: var(--shadow-popup);
 
   &[data-popup-layer]:not([hidden]) {
     display: flex;
