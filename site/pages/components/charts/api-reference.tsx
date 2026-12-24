@@ -110,7 +110,7 @@ export function APIReference() {
         contracts="ProportionBar"
         rows={[
           ["label", "필수", "막대의 접근 가능한 이름입니다. 스크린 리더는 이름 뒤에 항목별 값과 비중을 읽습니다."],
-          ["items", "필수", "합하면 전체가 되는 항목입니다. 합계가 0이거나 음수·NaN이 있으면 막대 대신 이유를 표시합니다."],
+          ["items", "필수", "합하면 전체가 되는 항목입니다. 합계가 0이거나 음수·NaN이 있으면 막대 대신 이유를 표시합니다. 다섯째 항목은 PieChart처럼 회색과 가로 막대 기호로 표시하고, color 없는 회색 항목이 둘 이상이면 콘솔에 알립니다. ChartMarker에는 이 기호가 없습니다."],
           ["colors", "undefined", "항목에 순서대로 쓸 색 목록입니다. 형식과 적용 순서는 LineChart와 같습니다. 옆의 목록에 놓은 ChartMarker에는 전달되지 않으므로 같은 색을 color로 지정하세요."],
           ["size", "10", "막대의 높이(px)입니다."],
           ["markers", "auto", "auto는 비중이 6% 이상인 구간 아래에 기호를 표시합니다. none은 숨깁니다."],

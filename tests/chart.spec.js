@@ -82,6 +82,11 @@ const bundle = buildSync({
         curves:() => h('div', null, ['linear', 'smooth', 'step'].map(curve => h('div', {key:curve},
           h(LineChart, {label:'연결 ' + curve, curve, area:true, markers:'all', data:list(8, index => [6, 48, 12, 30, null, 0, 22, 41][index]), ...named, referenceLine:{value:30, label:'목표 30건'}, series:[{key:'a', label:'접수'}]})))),
         marker:() => h('p', null, h(ChartMarker, {marker:'diamond'}), '이메일'),
+        five:() => {
+          const items = [['홈페이지', 91], ['전화', 52], ['이메일', 37], ['방문', 18], ['기타', 16]].map(([label, value]) => ({id:label, label, value}));
+          return h('div', {style:{display:'grid', gap:24}}, h(ProportionBar, {label:'다섯 비중', items}), h(ProportionBar, {label:'다섯 비중 범례', legend:'top', items}),
+            ['top', 'right'].map(legend => h(PieChart, {key:legend, label:'다섯 원 ' + legend, legend, legendValues:'both', items})));
+        },
       };
       for (const [name, rows] of Object.entries(data)) {
         const values = name === 'decimal' ? {...named, formatValue:value => value + '시간'} : named;
@@ -553,6 +558,25 @@ test('pointing around a pie follows the slices and moves nothing', async ({page}
   await expect(tooltip).toContainText('91건 · 46%');
 });
 
+test('the fifth part of a bar is as quiet as the fifth slice, also without a legend', {tag:'@theme'}, async ({page}, testInfo) => {
+  await mount(page, testInfo);
+  const muted = testInfo.project.use.colorScheme === 'dark' ? 'rgb(102, 119, 145)' : 'rgb(132, 149, 173)';
+  const fills = selector => page.locator(selector).evaluateAll(nodes => nodes.map(node => getComputedStyle(node).fill));
+  for (const chart of [1, 2].map(index => `#five > div > :nth-child(${index})`)) {
+    const segments = await fills(`${chart} .idsProportionBar-segment`);
+    expect(new Set(segments).size, chart).toBe(5);
+    expect(segments[4], chart).toBe(muted);
+    expect(await fills(`${chart} .idsProportionBar-plot .idsChart-marker`), chart).toEqual(segments);
+    await page.locator(`${chart} .idsProportionBar-plot`).scrollIntoViewIfNeeded();
+    const box = await page.locator(`${chart} .idsProportionBar-plot`).boundingBox();
+    await page.mouse.move(box.x + box.width - 3, box.y + 4);
+    expect(await fills(`${chart} .idsChart-tooltip .idsChart-marker`), chart).toEqual([muted]);
+    await page.mouse.move(1, 1);
+  }
+  expect((await fills('#five > div > :nth-child(2) .idsChart-legend .idsChart-marker'))[4]).toBe(muted);
+  expect((await fills('#five .idsPieChart-slice'))[4]).toBe(muted);
+});
+
 test('forced colors keep bars, lines, segments and trends visible', async ({page}, testInfo) => {
   await page.emulateMedia({forcedColors:'active'});
   await mount(page, testInfo);
@@ -566,6 +590,7 @@ test('forced colors keep bars, lines, segments and trends visible', async ({page
     ['#default .idsBarChart-outline', 'stroke'], ['#channels .idsLineChart-line', 'stroke'], ['#rate .idsChart-reference', 'stroke'],
     ['#share .idsProportionBar-segment', 'fill'], ['#pies .idsPieChart-slice', 'fill'], ['#spark .idsSparkline-line', 'stroke'], ['#marker .idsChart-marker', 'fill'],
   ]) expect(await paint(selector, property), selector).not.toBe(canvas);
+  expect(new Set(await page.locator('#five :is(.idsProportionBar-segment, .idsChart-marker)').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).fill))).size).toBe(1);
   await expect(page.locator('#default .idsBarChart-bar[data-series] .idsBarChart-outline:visible')).toHaveCount(8);
   await page.locator('#default .idsChart-plot').hover();
   const tooltip = page.locator('#default .idsChart-tooltip');

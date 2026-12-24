@@ -2,7 +2,7 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { useLocale } from "../locale/LocaleProvider";
 import { fromCenter, legendPlace, onCircle, partAt, shares, sliceHolds, slicePath, slotCount, textWidth, type Rect, type Slice } from "./chart-math";
-import { ChartLegend, ChartPlot, markerPath, rootStyle, seriesColor, useDataProblem, useSelection, useSlots, useWidth } from "./chart-parts";
+import { ChartLegend, ChartPlot, markerPath, rootStyle, seriesColor, slotMark, useDataProblem, useSelection, useSlots, useWidth } from "./chart-parts";
 import type { ChartClassNames, ChartColors, ChartLegendAlign } from "./chart-types";
 import type { ProportionBarItem } from "./ProportionBar";
 
@@ -136,14 +136,7 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
     const along = outer * 0.8;
     return partAt(angle * along, slices.map((slice) => ({ start: slice.start * along, end: slice.end * along })), touch ? fingerReach : cursorReach);
   };
-  const mark = (item: PieChartItem) => {
-    const slot = slotOf(item.id);
-    return (
-      <svg className="idsChart-svg idsChart-mark" width="12" height="12" aria-hidden="true" data-slot={slot + 1} style={seriesColor(item.color)}>
-        <path className="idsChart-marker" d={markerPath(slot, 6, 6, 4.5)} />
-      </svg>
-    );
-  };
+  const mark = (item: PieChartItem) => slotMark(slotOf(item.id), item.color);
   // Each column of numbers with the space before it.
   const columns = listed.map((write) => Math.max(...items.map((_, index) => textWidth(write(index), em))) + 12);
   const side = legendPlace(legend, rootWidth, items.map((item) => item.label), em, columns.reduce((sum, width) => sum + width, Math.min(size, minPie)));

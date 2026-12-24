@@ -70,6 +70,11 @@
   --_ids-chart-dash: 9 3 2 3;
 }
 
+/* The rest of a PieChart and a ProportionBar, which has idsChart-root only with a legend. */
+:where(.idsPieChart-root, .idsProportionBar-root) [data-slot="5"] {
+  --_ids-chart-series: var(--_ids-chart-color, var(--ids-chart-bar-muted, var(--_ids-chart-muted)));
+}
+
 .idsChart-root {
   position: relative;
   display: grid;
@@ -524,10 +529,6 @@
 /* PieChart. The frame is as wide as the chart may be, so the legend stays beside or around it. */
 .idsPieChart-root {
   justify-content: center;
-
-  & :where([data-slot="5"]) {
-    --_ids-chart-series: var(--_ids-chart-color, var(--ids-chart-bar-muted, var(--_ids-chart-muted)));
-  }
 
   &:where([data-legend="right"]) {
     grid-template-columns: minmax(0, var(--_ids-pie-size)) auto;

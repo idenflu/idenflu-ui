@@ -43,6 +43,13 @@ export function markerPath(slot: number, x: number, y: number, r: number) {
   return `M${x - r} ${y - r / 2}h${2 * r}v${r}h${-2 * r}Z`;
 }
 
+/** The marker of a slot beside a name of a chart, also of the rest, which ChartMarker has no shape for. */
+export const slotMark = (slot: number, color?: string) => (
+  <svg className="idsChart-svg idsChart-mark" width="12" height="12" aria-hidden="true" data-slot={slot + 1} style={seriesColor(color)}>
+    <path className="idsChart-marker" d={markerPath(slot, 6, 6, 4.5)} />
+  </svg>
+);
+
 /** A series color given by the app. CSS falls back to the color of the slot. */
 export const seriesColor = (color?: string) =>
   (color === undefined ? undefined : { "--_ids-chart-color": color }) as React.CSSProperties | undefined;

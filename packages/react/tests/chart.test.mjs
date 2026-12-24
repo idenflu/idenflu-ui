@@ -927,6 +927,39 @@ test('a press or a hover on ProportionBar shows one part, also a tiny one', asyn
 });
 
 const channelItems = [['mail', '메일', 60], ['phone', '전화', 38], ['visit', '방문', 2]].map(([id, label, value]) => ({ id, label, value }));
+test('ProportionBar draws items after the fourth as the rest, like PieChart', async () => {
+  const many = count => Array.from({ length: count }, (_, index) => ({ id: `i${index}`, label: `항목 ${index}`, value: 1 }));
+  const share = props => h(ProportionBar, { label: '비중', legend: 'top', items: many(5), ...props });
+  const slots = (view, selector) => view.all(selector).map(node => node.dataset.slot);
+  let view;
+  assert.deepEqual(await reports(async () => { view = await fixture(share()); }), [], 'one item for the rest is fine');
+  assert.deepEqual(slots(view, 'g[data-item]'), ['1', '2', '3', '4', '5']);
+  assert.deepEqual(slots(view, '.idsChart-legend svg'), ['1', '2', '3', '4', '5']);
+  // The shape under the segment, in the legend and in the tooltip is the same as in a PieChart.
+  const shape = node => node.getAttribute('d').replace(/^M[-\d.]+ [-\d.]+/, '');
+  const under = view.all('.idsProportionBar-plot .idsChart-marker').map(shape);
+  assert.deepEqual(under, view.all('.idsChart-legend .idsChart-marker').map(shape));
+  assert.notEqual(under[4], under[0]);
+  await view.pointer('move', [600, 4]);
+  const tip = view.container.querySelector('.idsChart-tooltip svg');
+  assert.deepEqual([tip.dataset.slot, shape(tip.firstChild)], ['5', under[4]]);
+  const wheel = await fixture(pie({ legend: 'top', items: many(5) }));
+  assert.deepEqual(wheel.all('.idsChart-legend .idsChart-marker').map(node => node.getAttribute('d')),
+    view.all('.idsChart-legend .idsChart-marker').map(node => node.getAttribute('d')));
+  await wheel.dispose();
+  await view.dispose();
+
+  const messages = await reports(async () => { view = await fixture(share({ items: many(6) })); });
+  assert.match(messages[0], /^ProportionBar "비중": 항목이 6개입니다\. 기본 색은 4개까지 구분하고 나머지는 같은 색으로 표시하므로 작은 항목을 '기타'로 묶으세요\./);
+  await view.dispose();
+  // A color and a marker of an item still come first, and such a rest item needs no report.
+  const own = many(6).map((item, index) => (index === 4 ? { ...item, color: 'teal' } : index === 5 ? { ...item, marker: 'diamond' } : item));
+  assert.deepEqual(await reports(async () => { view = await fixture(share({ items: own })); }), []);
+  assert.deepEqual(slots(view, 'g[data-item]'), ['1', '2', '4', '5', '5', '3']);
+  assert.equal(view.all('.idsChart-legend svg')[4].style.getPropertyValue('--_ids-chart-color'), 'teal');
+  await view.dispose();
+});
+
 const pie = props => h(PieChart, { label: '채널별 비중', items: channelItems, formatValue: value => `${value}건`, ...props });
 
 test('PieChart draws real shares, keeps colors and explains totals it cannot divide', async () => {

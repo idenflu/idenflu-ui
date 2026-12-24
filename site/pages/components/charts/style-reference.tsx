@@ -7,7 +7,7 @@ export function ChartStyleTable() {
       label="차트 스타일"
       rows={[
         ["--ids-chart-bar-emphasis", "CSS 변수", "--ids-primary", "BarChart에서 강조하는 첫째 계열의 막대입니다."],
-        ["--ids-chart-bar-muted", "CSS 변수", "라이트 #8495AD · 다크 #667791 · bordered이면 --ids-secondary", "BarChart에서 비교하는 계열(tone=\"muted\")의 막대와 PieChart의 다섯째 항목입니다."],
+        ["--ids-chart-bar-muted", "CSS 변수", "라이트 #8495AD · 다크 #667791 · bordered이면 --ids-secondary", "BarChart에서 비교하는 계열(tone=\"muted\")의 막대와 PieChart·ProportionBar의 다섯째 항목입니다."],
         ["--ids-chart-bar-border", "CSS 변수", "--ids-text-muted", "BarChart에 bordered를 지정했을 때의 1px 테두리입니다."],
         ["--ids-chart-bar-radius", "CSS 변수", "0", "막대의 값 쪽 모서리와 ProportionBar 구간의 모서리입니다. --ids-control-radius를 바꿔도 그대로입니다."],
         ["--ids-chart-series-1", "CSS 변수", "--ids-primary", "LineChart·ProportionBar·PieChart의 첫째 계열과 Sparkline입니다."],

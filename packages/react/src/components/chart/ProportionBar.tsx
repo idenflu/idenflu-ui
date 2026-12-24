@@ -1,9 +1,8 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { useLocale } from "../locale/LocaleProvider";
-import { legendPlace, partAt, shares } from "./chart-math";
-import { ChartLegend, markerPath, markerShapes, rootStyle, seriesColor, useDataProblem, usePointerReading, useSelection, useSlots, useWidth } from "./chart-parts";
-import { ChartMarker } from "./ChartMarker";
+import { legendPlace, partAt, shares, slotCount } from "./chart-math";
+import { ChartLegend, markerPath, rootStyle, seriesColor, slotMark, useDataProblem, usePointerReading, useSelection, useSlots, useWidth } from "./chart-parts";
 import { ChartTooltip } from "./ChartTooltip";
 import type { ChartClassNames, ChartColors, ChartLegendAlign, ChartMarkerShape } from "./chart-types";
 
@@ -53,10 +52,13 @@ export const ProportionBar = React.forwardRef<HTMLDivElement, ProportionBarProps
   const [plotRef, width, plotNode] = useWidth();
   const [rulerRef, measured] = useWidth();
   const [rootRef, rootWidth] = useWidth();
-  const slotOf = useSlots(items.map(({ id, marker }) => ({ key: id, marker })));
+  // The same slots as a PieChart of the same items, also for the ones drawn as the rest.
+  const slotOf = useSlots(items.map(({ id, marker }) => ({ key: id, marker })), slotCount);
   const wrong = items.filter((item) => !Number.isFinite(item.value) || item.value < 0);
   useDataProblem("ProportionBar", label, [
     wrong.length > 0 && `비중은 0 이상의 숫자로만 계산합니다: ${wrong.map((item) => `${item.label} ${item.value}`).join(", ")}.`,
+    items.filter((item) => slotOf(item.id) === slotCount && !item.color).length > 1
+      && `항목이 ${items.length}개입니다. 기본 색은 ${slotCount}개까지 구분하고 나머지는 같은 색으로 표시하므로 작은 항목을 '기타'로 묶으세요.`,
   ]);
   const height = markers === "auto" ? size + 16 : size;
   const parts = shares(items.map((item) => item.value));
@@ -75,7 +77,7 @@ export const ProportionBar = React.forwardRef<HTMLDivElement, ProportionBarProps
   const describe = (value: number) => formatValue?.(value) ?? value.toLocaleString(locale);
   const percentOf = (index: number) => percent.format(parts[index] ?? 0);
   const open = selection.openIndex;
-  const mark = (item: ProportionBarItem) => <ChartMarker marker={markerShapes[slotOf(item.id)]} color={item.color} />;
+  const mark = (item: ProportionBarItem) => slotMark(slotOf(item.id), item.color);
   const place = legendPlace(legend, rootWidth, items.map((item) => item.label), measured || 12);
   return (
     <div {...root} data-legend={legend === "none" ? undefined : place} role="img" aria-label={`${label}: ${items.map((item, index) => `${item.label} ${describe(item.value)} ${percentOf(index)}`).join(", ")}`}>
