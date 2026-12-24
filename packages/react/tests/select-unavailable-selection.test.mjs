@@ -205,6 +205,7 @@ test('selection changes recover: SearchSelect choice, inline tag removal and a p
     await single({ options:[offA, B] });
     assert.equal(new FormData(form(f.node)).get('people'), '');
     await focus(control(f.node));
+    await click(control(f.node));
     await click([...f.node.querySelectorAll('[role="option"]')].find(option => option.textContent.includes('사용자 B')));
     assert.deepEqual(values, ['B']);
     assert.equal(control(f.node).value, '사용자 B');
@@ -246,6 +247,7 @@ test('form reset restores a saved value with the availability last received for 
     })));
     await render([offA, B]);
     await focus(control(f.node));
+    await click(control(f.node));
     await click([...f.node.querySelectorAll('[role="option"]')].find(option => option.textContent.includes('사용자 B')));
     await render([]);
     assert.equal(new FormData(form(f.node)).get('people'), 'B');

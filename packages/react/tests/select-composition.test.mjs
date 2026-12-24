@@ -56,7 +56,7 @@ for (const [name, init] of composing) {
       await f.render(h('form', null, h(SearchSelect, { label:'팀 검색', name:'team', options, onValueChange:value => changes.push(value) })));
       const form = f.node.querySelector('form');
       const input = f.node.querySelector('input[role="combobox"]');
-      await act(async () => input.focus());
+      await act(async () => { input.focus(); input.click(); });
       assert.equal(input.getAttribute('aria-expanded'), 'true');
       assert.equal(activeLabel(input), '디자인');
 

@@ -435,8 +435,6 @@ const SelectCore = ({
   const [attempted, setAttempted] = React.useState(false);
   // Counts clear-button activations so the commit that applies one can restore focus.
   const [clearRequest, setClearRequest] = React.useState(0);
-  // Set while focus returns to the SearchSelect input after clearing, which must not open the list.
-  const quietFocus = React.useRef(false);
   // The search text last reported to onQueryChange, so each change is reported once.
   const reportedQuery = React.useRef("");
   const changeQuery = (next: string) => {
@@ -671,12 +669,16 @@ const SelectCore = ({
     const owner = field.ownerDocument,
       focused = owner.activeElement;
     if (focused && focused !== owner.body && !field.contains(focused)) return;
-    if (searchInput) {
-      quietFocus.current = true;
-      search.current?.focus();
-      quietFocus.current = false;
-    } else (open && searchable ? search : trigger).current?.focus();
+    (searchInput || (open && searchable) ? search : trigger).current?.focus();
   }, [clearRequest]);
+  // The closed SearchSelect input shows the selected label. Selecting it lets the next
+  // key start a new search instead of adding to that label, as after a move with Tab.
+  const shownLabel = selectedLabels[0];
+  useClientLayoutEffect(() => {
+    const input = search.current;
+    if (searchInput && !open && input && input.ownerDocument.activeElement === input)
+      input.select();
+  }, [searchInput, open, shownLabel]);
   useFormReset(root, () => {
     onReset();
     setOpen(false);
@@ -750,18 +752,16 @@ const SelectCore = ({
         null
     );
   };
-  // Focus that returns to the SearchSelect input must not reopen the list or clear its text.
-  const focusSearchQuietly = () => {
-    quietFocus.current = true;
-    search.current?.focus();
-    quietFocus.current = false;
-  };
   const closeMenu = (restoreFocus = false) => {
     setOpen(false);
     changeQuery("");
     if (!restoreFocus) return;
-    if (searchInput) focusSearchQuietly();
-    else trigger.current?.focus();
+    (searchInput ? search : trigger).current?.focus();
+  };
+  // The icons beside the SearchSelect input belong to it, so pressing them opens the list too.
+  const openSearch = () => {
+    search.current?.focus();
+    if (!open) openMenu();
   };
   const focusInlineControl = () => {
     if (open && searchable) search.current?.focus();
@@ -825,8 +825,7 @@ const SelectCore = ({
   const retry = () => {
     if (!retryAvailable || !onRetry) return;
     // The retry action leaves with the error, so focus stays in the search with its text.
-    if (search.current?.ownerDocument.activeElement !== search.current)
-      focusSearchQuietly();
+    search.current?.focus();
     onRetry(query);
   };
   // Tab from the popup search reaches the search clear and bulk buttons before leaving the list.
@@ -896,10 +895,8 @@ const SelectCore = ({
       <span
         className={searchInput ? "idsField-prefix idsSelect-prefixIcon" : "idsSelect-prefixIcon"}
         aria-hidden="true"
-        onClick={() => {
-          if (disabled) return;
-          if (searchInput) search.current?.focus();
-        }}
+        onMouseDown={searchInput ? (event) => event.preventDefault() : undefined}
+        onClick={searchInput && !disabled ? openSearch : undefined}
       >
         {prefixIcon}
       </span>
@@ -1195,13 +1192,12 @@ const SelectCore = ({
               aria-invalid={invalid || rest["aria-invalid"]}
               disabled={disabled}
               readOnly={readOnly}
-              placeholder={placeholder}
-              value={open ? query : selectedLabels[0] ?? ""}
-              onFocus={() => {
-                // Focus returning from the list's own buttons keeps the search text.
-                if (quietFocus.current || open) return;
-                changeQuery("");
-                openMenu();
+              // An empty search keeps the current selection readable while the list is open.
+              placeholder={(open && shownLabel) || placeholder}
+              value={open ? query : shownLabel ?? ""}
+              onFocus={(event) => {
+                // Focus alone only reads the field. A press, typing or an arrow key opens the list.
+                if (!open && !readOnly) event.currentTarget.select();
               }}
               onClick={() => {
                 if (!open) openMenu();
@@ -1219,6 +1215,14 @@ const SelectCore = ({
               </span>
             )}
             {valueClear}
+            <span
+              className="idsSelect-searchOpen"
+              aria-hidden="true"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={disabled ? undefined : () => (open ? closeMenu(true) : openSearch())}
+            >
+              <KeyboardArrowDownIcon className="idsSelect-chevron" />
+            </span>
           </div>
         ) : inline ? (
           <div

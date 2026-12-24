@@ -123,7 +123,7 @@ export function SelectDemos() {
       >
         <ul className="site-stack">
           <li>Select는 값 하나를 고르며 선택지가 많아 화면에 모두 펼치기 어려울 때 사용합니다.</li>
-          <li>SearchSelect는 선택지가 많아 이름을 입력해 찾는 편이 빠를 때 사용합니다. 선택값은 Select와 같은 문자열입니다.</li>
+          <li>SearchSelect는 선택지가 많아 이름을 입력해 찾는 편이 빠를 때 사용합니다. 선택값은 Select와 같은 문자열입니다. 입력이나 화살표를 누르거나, 글자를 입력하거나, 위·아래 방향키를 누르면 목록이 열리고 Tab으로 지나갈 때는 열리지 않습니다.</li>
           <li>담당자·거래처처럼 모든 선택지를 미리 받기 어렵거나 사번처럼 라벨에 없는 값으로 찾아야 하면 SearchSelect나 searchable MultiSelect에 searchMode="server"를 지정하고 검색어마다 서버 결과를 전달합니다.</li>
           <li>MultiSelect는 여러 값을 고를 때 사용하며 선택값은 문자열 배열입니다. presentation="inline"은 선택한 값을 태그로 표시합니다.</li>
           <li>보기 방식·기간 필터처럼 선택지가 적고 모두 한눈에 비교해야 하면 <a className="foundation-token-link" href="#/components/segmented">Segmented</a>를 사용합니다.</li>

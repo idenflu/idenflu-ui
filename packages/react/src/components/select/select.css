@@ -51,7 +51,9 @@
   }
 
   &.idsSelect-open {
-    & :is(.idsSelect-trigger, .idsSelect-inlineTrigger) > .idsSelect-chevron {
+    &
+      :is(.idsSelect-trigger, .idsSelect-inlineTrigger, .idsSelect-searchOpen)
+      > .idsSelect-chevron {
       transform: rotate(180deg);
     }
   }
@@ -79,6 +81,7 @@
      * 버튼은 라벨 연결과 포커스를 맡으므로 상자를 남기고 화살표만 감춘다.
      */
     & > .idsSelect-trigger > .idsSelect-chevron,
+    & > .idsSelect-searchControl > .idsSelect-searchOpen,
     & > .idsSelect-inlineControl > .idsSelect-inlineClear {
       display: none;
     }
@@ -340,6 +343,20 @@
   }
 }
 
+/* The arrow that tells SearchSelect apart from a text field. It lines up with the Select arrow. */
+.idsSelect-searchOpen {
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding-inline-end: var(--_select-padding);
+  color: var(--text-secondary);
+  cursor: pointer;
+
+  .idsSelect-searchInput:disabled ~ & {
+    cursor: inherit;
+  }
+}
+
 .idsSelect-searchInput {
   .idsSelect-prefixIcon + & {
     padding-inline-start: var(--space-02);
@@ -350,7 +367,7 @@
  * integration. Opening the list removes the preview and exposes the query. */
 .idsSelect-searchControl:has(> .idsSelect-searchValue) {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
 
   & > .idsSelect-searchInput,
   & > .idsSelect-searchValue {
@@ -363,6 +380,10 @@
 
   & > .idsSelect-valueClear {
     grid-area: 1 / 3;
+  }
+
+  & > .idsSelect-searchOpen {
+    grid-area: 1 / 4;
   }
 
   & > .idsSelect-prefixIcon {

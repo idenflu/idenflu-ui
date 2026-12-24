@@ -169,6 +169,7 @@ test('SearchSelect keeps its selection when the search text is cleared, Escape c
     const form = f.node.querySelector('form');
     const input = control(f.node);
     await focus(input);
+    await click(input);
     assert.equal(input.getAttribute('aria-expanded'), 'true');
     assert.equal(input.value, '', 'the open list starts a new search');
     await type(input, '개');

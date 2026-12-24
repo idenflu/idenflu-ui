@@ -195,13 +195,13 @@ test('Select, SearchSelect and MultiSelect keep the selected value apart from th
   expect(t['surface-selected-hover']).not.toEqual(t['surface-selected']);
 
   // Single selection marks the chosen row, multiple selection shows a checkbox per row.
-  // SearchSelect opens as soon as its input takes focus; the trigger variants open with ArrowDown.
+  // Every variant opens with ArrowDown. Focus alone leaves the list closed.
   const cases = [
     {label:'담당 팀', control:page.getByRole('combobox', {name:/^담당 팀:/})},
-    {label:'선택된 팀 검색', control:page.getByRole('combobox', {name:'선택된 팀 검색', exact:true}), opensOnFocus:true},
+    {label:'선택된 팀 검색', control:page.getByRole('combobox', {name:'선택된 팀 검색', exact:true})},
     {label:'검색 없는 복수 선택', control:page.getByRole('combobox', {name:/^검색 없는 복수 선택:/}), multiple:true},
   ];
-  for (const {label, control, opensOnFocus, multiple} of cases) {
+  for (const {label, control, multiple} of cases) {
     const name = `${theme} ${label}`;
     const listbox = page.getByRole('listbox', {name:label, exact:true});
     const [design, development, archive] = [0, 1, 2].map(index => listbox.locator('.idsSelect-option').nth(index));
@@ -226,12 +226,8 @@ test('Select, SearchSelect and MultiSelect keep the selected value apart from th
 
     await page.mouse.move(0, 0);
     await control.focus();
-    if (opensOnFocus) {
-      await expect(listbox, `${name}: opens on focus`).toBeVisible();
-    } else {
-      await expect(listbox, `${name}: stays closed on focus`).toBeHidden();
-      await page.keyboard.press('ArrowDown');
-    }
+    await expect(listbox, `${name}: stays closed on focus`).toBeHidden();
+    await page.keyboard.press('ArrowDown');
     await expect(listbox).toBeVisible();
     // Opening makes the selected option active, so it takes the selected hover tone.
     await expect(design).toHaveAttribute('data-active', '');

@@ -65,7 +65,7 @@
 | Select | 트리거의 펼침 화살표 | 회수 | 트리거 포커스, `aria-readonly`, 값 문구 선택과 복사 |
 | MultiSelect 목록형 | 펼침 화살표 | 회수 | Select와 같음. ‘전체 해제’ 문구 버튼은 아이콘이 아니므로 현행(비활성) 유지 |
 | MultiSelect 태그형 | 트리거 버튼의 화살표, 지우기 버튼 | 화살표 칸은 유지, 지우기 칸은 회수 | 트리거 버튼(라벨 연결과 포커스 담당), `+N개` 전체 값 조회 |
-| SearchSelect | 없음 | — | 검색 입력 포커스와 복사 |
+| SearchSelect | 펼침 화살표 | 회수 | 검색 입력 포커스와 복사 |
 | NumberField | 증감 묶음과 구분선 | `end`·`center`는 유지, `start`는 회수 | 입력 포커스, 선택, 복사. 방향키 증감은 지금처럼 무시 |
 | DatePicker, TimePicker, DateTimePicker | 열기 버튼 | 회수 | 입력 포커스와 복사 |
 | DateRangePicker, DateTimeRangePicker | 열기 버튼 | 유지(가운데 정렬, 그리드 마지막 열) | 시작·종료 입력 포커스 |
