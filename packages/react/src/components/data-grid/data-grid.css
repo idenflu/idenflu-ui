@@ -26,7 +26,8 @@
   }
 
   & .idsDataGrid-table {
-    min-width: 0;
+    /* The inline width is the sum of the columns. A wider grid leaves the rest to the filler below. */
+    min-width: 100%;
     table-layout: fixed;
     border-collapse: separate;
     border-spacing: 0;
@@ -86,6 +87,35 @@
       font-size: 0;
       line-height: 0;
       background: transparent !important;
+    }
+
+    /*
+     * Columns narrower than the grid keep their widths. One more cell, drawn only here, takes
+     * the space after them, so the header, the lines and the row states reach the end edge.
+     * The row paints its background under it. Assistive technology still reads the real columns.
+     */
+    & > :where(thead, tbody) > :where(tr:not(.idsDataGrid-virtualSpacer, :has(> .idsDataGrid-stateCell)))::after {
+      content: "";
+      display: table-cell;
+      padding: 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    & > thead > tr::after {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      background: var(--surface);
+      border-bottom-color: var(--border);
+    }
+
+    & > thead > .idsDataGrid-filterRow::after {
+      top: var(--data-grid-header-height);
+      z-index: 2;
+    }
+
+    & > tbody > tr:last-child::after {
+      border-bottom-color: var(--border);
     }
 
     @media (max-width: 600px) {
