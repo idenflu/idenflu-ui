@@ -1,6 +1,20 @@
 const { test, expect } = require('@playwright/test');
 const {openDocumentSearch} = require('./document-search.helper.cjs');
 
+test('the Colors palette shows every numeric primitive with its published value @theme @mobile', async ({page}) => {
+  const {color} = require('../packages/react/dist/tokens.json');
+  const expected = Object.entries(color)
+    .filter(([name]) => /^--ids-color-(?!brand-)[a-z]+-\d+$/.test(name))
+    .map(([name, token]) => [name, token.light.value]);
+  await page.goto('/index.html#/foundations/colors?section=colors-palette');
+  const chips = page.locator('#colors-palette [data-palette-token]');
+  await expect(chips).toHaveCount(expected.length);
+  const values = await chips.evaluateAll(items => items.map(item =>
+    [item.dataset.paletteToken, item.querySelector('small').textContent]));
+  expect(values).toEqual(expected);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+});
+
 test('exact token lookup preserves document results, section links and browser history @mobile', async ({page}) => {
   await page.goto('/index.html#/overview');
   for(const variable of ['--ids-control-base-height','--ids-space-06','--ids-border','--ids-primary-pressed']){

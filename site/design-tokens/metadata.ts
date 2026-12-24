@@ -69,7 +69,10 @@ const hues: Record<string, { label: string; terms: string }> = {
   blue: { label: "블루", terms: "blue 파랑 파란색" },
   red: { label: "레드", terms: "red 빨강 빨간색" },
   green: { label: "그린", terms: "green 초록 초록색" },
-  amber: { label: "앰버", terms: "amber yellow orange 노랑 주황" },
+  amber: { label: "앰버", terms: "amber yellow 노랑 호박색" },
+  orange: { label: "오렌지", terms: "orange 주황색 주황" },
+  violet: { label: "바이올렛", terms: "violet purple 보라색 보라" },
+  slate: { label: "슬레이트", terms: "slate 푸른 회색 청회색" },
   brand: { label: "브랜드", terms: "brand 브랜드" },
 };
 
@@ -201,7 +204,7 @@ export function describeToken(key: string): TokenDescription | null {
   let match: RegExpMatchArray | null;
   if (key === "color-white") return description(key, "color", "palette", ["흰색", "원시 팔레트의 흰색입니다. 화면에는 의미 색을 거쳐 씁니다.", "white 흰색 하양"]);
   if (key === "color-ink") return description(key, "color", "palette", ["잉크", "본문 텍스트의 바탕이 되는 짙은 색입니다. 화면에는 --ids-text를 거쳐 씁니다.", "ink black 검정 먹색"]);
-  if ((match = key.match(/^color-(neutral|blue|red|green|amber|brand)-(\d+)$/))) {
+  if ((match = key.match(/^color-([a-z]+)-(\d+)$/)) && Object.prototype.hasOwnProperty.call(hues, match[1])) {
     const hue = hues[match[1]];
     const text = match[1] === "brand"
       ? `브랜드 색 ${match[2]} 단계입니다. 기본은 블루의 같은 단계를 가리키고, 앱은 브랜드 색을 바꿀 때 이 단계들을 재정의합니다.`

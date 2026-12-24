@@ -86,6 +86,21 @@ test('a search finds a token with or without the --ids- prefix',()=>{
   for(const query of ['--ids-primary','--primary','primary']) assert.equal(first(query),'--ids-primary',query);
 });
 
+test('data palettes are searchable by hue and share nine primitive steps across themes',()=>{
+  for(const [family,query,midpoint] of [
+    ['orange','주황','#CA6515'], ['violet','보라','#A36EC3'], ['slate','청회색','#667791'],
+  ]){
+    const steps=model.searchTokenCatalog(catalog,{query,topic:'color',role:'palette'});
+    assert.deepEqual(steps.map(item=>item.name),Array.from({length:9},(_,i)=>`--ids-color-${family}-${(i+1)*100}`));
+    assert.equal(steps[4].root.light.value,midpoint);
+    for(const {name,description,root} of steps){
+      assert.equal(description.tier,'primitive',name);
+      assert.equal(description.override,'root',name);
+      assert.deepEqual(root.light,root.dark,name);
+    }
+  }
+});
+
 test('size comparisons agree with generated styles, switch CSS and the icon default',async()=>{
   const selection=await read('../../packages/react/src/components/selection/selection.css');
   const icon=await read('../../packages/react/src/icons/svg-icon.tsx');

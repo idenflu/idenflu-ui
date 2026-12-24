@@ -25,7 +25,7 @@
     "title": "Colors",
     "group": "Foundations",
     "description": "기본 색상과 의미를 전달하는 상태 색상으로 명확한 위계를 만듭니다.",
-    "searchTerms": "색상 컬러 색 팔레트 색상 토큰 디자인 토큰 다크 모드 다크 테마 라이트 모드 의미 색상 상태 색상 CSS 변수 color palette token dark mode theme"
+    "searchTerms": "색상 컬러 색 원시 팔레트 주황 보라 청회색 색상 토큰 디자인 토큰 다크 모드 다크 테마 라이트 모드 의미 색상 상태 색상 CSS 변수 color palette orange violet slate token dark mode theme"
   },
   {
     "route": "foundations/typography",

@@ -69,6 +69,37 @@
   --ids-color-amber-800: #502a01;
   --ids-color-amber-900: #341a01;
 
+  /* Additional palette for data and illustrations. Both themes share the same steps. */
+  --ids-color-orange-100: #feeae0;
+  --ids-color-orange-200: #f8c7ae;
+  --ids-color-orange-300: #eea57b;
+  --ids-color-orange-400: #e18436;
+  --ids-color-orange-500: #ca6515;
+  --ids-color-orange-600: #a04d10;
+  --ids-color-orange-700: #7b390a;
+  --ids-color-orange-800: #582707;
+  --ids-color-orange-900: #381704;
+
+  --ids-color-violet-100: #f5eafc;
+  --ids-color-violet-200: #e1caef;
+  --ids-color-violet-300: #ccabe2;
+  --ids-color-violet-400: #b88cd3;
+  --ids-color-violet-500: #a36ec3;
+  --ids-color-violet-600: #81509d;
+  --ids-color-violet-700: #633c7a;
+  --ids-color-violet-800: #472958;
+  --ids-color-violet-900: #2c1738;
+
+  --ids-color-slate-100: #eaeff5;
+  --ids-color-slate-200: #c7d0dd;
+  --ids-color-slate-300: #a6b2c5;
+  --ids-color-slate-400: #8495ad;
+  --ids-color-slate-500: #667791;
+  --ids-color-slate-600: #506078;
+  --ids-color-slate-700: #3c4a5f;
+  --ids-color-slate-800: #2a3546;
+  --ids-color-slate-900: #1a222e;
+
   /*
    * Brand steps. Primary actions, focus and selection read these, so an app changes its
    * brand by overriding them on :root. Info keeps the blue steps as a status color.

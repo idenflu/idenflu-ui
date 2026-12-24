@@ -31,6 +31,9 @@ const families = [
   { name: "Red", pattern: /^--ids-color-red-\d+$/ },
   { name: "Green", pattern: /^--ids-color-green-\d+$/ },
   { name: "Amber", pattern: /^--ids-color-amber-\d+$/ },
+  { name: "Orange", pattern: /^--ids-color-orange-\d+$/ },
+  { name: "Violet", pattern: /^--ids-color-violet-\d+$/ },
+  { name: "Slate", pattern: /^--ids-color-slate-\d+$/ },
 ] as const;
 
 const pairs = [
@@ -124,6 +127,10 @@ export function ColorsFoundationSections() {
             </div>
           ))}
         </div>
+        <p className="site-caption">
+          그래프나 일러스트에서 항목을 구분할 때는 Orange(주황), Violet(보라), Slate(청회색)도 쓸 수 있습니다.
+          주의 상태에는 <code>--ids-warning</code>을 사용합니다.
+        </p>
         <p className="site-caption">
           <code>--ids-color-brand-100</code>~<code>--ids-color-brand-900</code>은 같은 번호의 Blue 단계를 가리키는 브랜드 별칭입니다.
         </p>
