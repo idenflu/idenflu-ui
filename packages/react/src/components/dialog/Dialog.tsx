@@ -1,4 +1,5 @@
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { cva } from "class-variance-authority";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { lockDialogScroll } from "../../shared/dialog-scroll-lock";
@@ -119,6 +120,51 @@ const revealDialogFocus = (
   else if (field.bottom > bottom) content.scrollTop += field.bottom - bottom;
 };
 
+/** Inputs whose Enter submits their form. The others open a picker or press themselves. */
+const submitsOnEnter = (element: Element): element is HTMLInputElement =>
+  element.localName === "input" &&
+  !/^(button|color|file|image|reset|submit)$/.test(
+    (element as HTMLInputElement).type
+  );
+
+/**
+ * Enter in a field presses the first submit button of its form. For a dialog placed in a
+ * form that button is usually behind the dialog, so only one inside the dialog counts.
+ * The browser decides for a form that wraps nothing but the dialog, and for a field linked
+ * with its own form attribute.
+ */
+const submitFromDialog = (
+  dialog: HTMLDialogElement,
+  event: React.KeyboardEvent<HTMLElement>
+) => {
+  const field = event.target as Element;
+  if (
+    event.defaultPrevented ||
+    event.key !== "Enter" ||
+    event.nativeEvent.isComposing ||
+    event.nativeEvent.keyCode === 229 ||
+    !dialog.contains(field) ||
+    !submitsOnEnter(field) ||
+    field.hasAttribute("form") ||
+    !field.form?.contains(dialog)
+  )
+    return;
+  const elements = [...field.form.elements] as HTMLButtonElement[];
+  const own = elements.filter((element) => dialog.contains(element));
+  if (own.length === elements.length) return;
+  event.preventDefault();
+  own.find((element) => element.type === "submit")?.click();
+};
+
+/**
+ * React passes events on to the parents of the dialog, even out of a portal, and there the
+ * form of another place would take them as its own. Only React stops: a listener the app
+ * added to the document still hears the native event.
+ */
+const keepFromParents = (event: React.SyntheticEvent) => {
+  event.isPropagationStopped = () => true;
+};
+
 /**
  * Whether the app leaves the vertical position of the dialog alone. Setting bottom
  * alone counts as positioning it. Call while the dialog has no box: computed insets
@@ -159,6 +205,7 @@ export const Dialog = React.forwardRef<
   onClick,
   onFocus,
   onKeyDown,
+  onReset,
   onSubmit,
   onPointerDownCapture,
   onPointerCancelCapture,
@@ -185,14 +232,27 @@ export const Dialog = React.forwardRef<
     (count: number) => count + 1,
     0
   );
+  // Browsers stop the submit and reset events of a nested form at the outer one, below the
+  // root where React listens. The app's onSubmit would not run and the page would load the
+  // form's address. React also listens on the container of a portal, so a dialog in a form
+  // renders its content through a portal into itself. The content stays where it is.
+  const [formHost, setFormHost] = React.useState<HTMLDialogElement | null>(null);
   // An explicit name from the caller wins over the DialogTitle link.
   const labelledBy =
     props["aria-labelledby"] ??
     (props["aria-label"] == null ? titleId : undefined);
   useClientLayoutEffect(() => {
+    // Does not wait for a form to appear in the dialog. Moving the content mounts it again,
+    // which loses nothing now but would lose what the user has typed by then.
+    const dialog = ref.current;
+    if (!formHost && dialog?.closest("form")) setFormHost(dialog);
+  });
+  useClientLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
     if (open) {
+      // Opens once the content is in the portal, so focus lands on what stays.
+      if (!formHost && dialog.closest("form")) return;
       releasePlace.current?.();
       releasePlace.current = undefined;
       const lock = activeModal
@@ -251,7 +311,7 @@ export const Dialog = React.forwardRef<
         );
       restoreOpenerFocus(dialog);
     }
-  }, [open, activeModal, initialFocusRef, nativeCloses]);
+  }, [open, activeModal, initialFocusRef, nativeCloses, formHost]);
   useClientLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
@@ -310,6 +370,7 @@ export const Dialog = React.forwardRef<
       onKeyDown={(event) => {
         onKeyDown?.(event);
         if (activeModal) wrapTab(event.currentTarget, event);
+        submitFromDialog(event.currentTarget, event);
       }}
       onClick={(event) => {
         const beganOnBackdrop = backdropPointerDown.current;
@@ -324,7 +385,12 @@ export const Dialog = React.forwardRef<
         )
           setOpen(false);
       }}
+      onReset={(event) => {
+        keepFromParents(event);
+        onReset?.(event);
+      }}
       onSubmit={(event) => {
+        keepFromParents(event);
         onSubmit?.(event);
         const form = event.target as HTMLFormElement;
         const submitter = (event.nativeEvent as SubmitEvent).submitter;
@@ -360,7 +426,7 @@ export const Dialog = React.forwardRef<
       }}
     >
       <DialogTitleContext.Provider value={setTitleId}>
-        {children}
+        {formHost ? createPortal(children, formHost) : children}
       </DialogTitleContext.Provider>
     </dialog>
   );

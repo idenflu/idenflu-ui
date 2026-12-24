@@ -157,6 +157,26 @@ const [amountValid, setAmountValid] = React.useState(true);
 
 `Dialog`와 `Drawer`는 `{target && <Dialog open>…</Dialog>}`처럼 조건부로 렌더링해도 닫을 때 열기 전 요소로 포커스를 돌려줍니다. `Popover`나 `DropdownMenu`에서 열었다면 그 팝업을 연 버튼으로 돌아갑니다. 원래 요소가 사라졌거나 앱이 포커스를 다른 곳으로 옮겼다면 그대로 둡니다.
 
+### 폼에서 여는 창
+
+`Dialog`와 `Drawer` 안의 폼은 창 밖의 폼과 따로 제출하고 초기화합니다. 창에서 일어난 `submit`과 `reset`은 `createPortal`로 옮긴 창에서도 바깥 요소의 `onSubmit`·`onReset`에 전달되지 않습니다.
+
+자체 폼이 있는 창은 바깥 폼 밖에 둡니다. HTML은 폼 안의 폼을 허용하지 않아 React가 경고하고, 서버에서 렌더링한 화면에서는 안쪽 폼이 빠집니다.
+
+```tsx
+<form onSubmit={saveQuote}>
+  <TextField label="견적명" name="title" />
+  <Button onClick={() => setOpen(true)}>담당자 추가</Button>
+  <Button type="submit">견적 저장</Button>
+</form>
+<Dialog open={open} onOpenChange={setOpen}>
+  <DialogTitle>담당자 추가</DialogTitle>
+  <form onSubmit={saveContact}>…</form>
+</Dialog>
+```
+
+바깥 폼의 입력 일부를 창에 나눠 놓을 때는 창을 그 폼 안에 두고 자체 폼을 넣지 않습니다. 창 안의 입력도 바깥 폼의 값과 검사에 포함됩니다. 창 안의 `type="submit"` 버튼은 바깥 폼을 제출하며, 입력란의 Enter는 창 안에 그 버튼이 있을 때만 폼을 제출합니다. 창만 감싼 폼은 브라우저의 기본 제출을 따릅니다.
+
 ### 필수 표시
 
 `required`가 필수 여부를 정하고, `requiredMark`는 라벨 옆에 보이는 내용만 정합니다. `TextField`, `TextArea`, `NumberField`, `Select`, `SearchSelect`, `MultiSelect`, `TreeSelect`, 날짜·시간 선택기, `FileUpload`, `CheckboxGroup`, `RadioGroup`에 같은 순서로 적용합니다.

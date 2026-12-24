@@ -51,6 +51,7 @@ export function KeyboardReference() {
         label="Drawer 키보드"
         rows={[
           ["Tab / Shift+Tab", "패널 안", "이동", "포커스할 수 있는 다음·이전 요소로 이동합니다. 마지막 요소 다음에는 첫 요소로, 첫 요소 이전에는 마지막 요소로 돌아갑니다."],
+          ["Enter", "다른 폼 안에 둔 패널의 입력란", "제출", "패널에 자체 폼이 없으면 그 안의 첫 type=\"submit\" 버튼을 누릅니다. 그런 버튼이 없으면 바깥 폼을 제출하지 않습니다. 패널만 감싼 폼은 브라우저의 기본 제출을 따릅니다."],
           ["Escape", "패널 안", "닫기", "onOpenChange에 false를 전달합니다. closeOnBackdrop이 false여도 사용할 수 있습니다. 패널 안에서 연 Dialog·달력·메뉴가 있으면 가장 위의 것부터 닫습니다."],
         ]}
       />

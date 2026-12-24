@@ -341,6 +341,7 @@ export function DialogDemos() {
           <li>버튼 옆에서 간단한 설정을 바꾸고 다른 화면 조작도 계속할 수 있어야 한다면 비모달 <a className="foundation-token-link" href="#/components/popover">Popover</a>를 사용합니다.</li>
           <li>처리할 항목을 실행 전에 확인하는 창은 <a className="foundation-token-link" href="#/patterns/bulk-actions">일괄 처리</a>에서, 저장하지 않은 변경을 확인하는 창은 <a className="foundation-token-link" href="#/patterns/save-form">등록과 저장</a>에서 확인합니다.</li>
           <li>작업 결과처럼 응답이 필요 없는 안내는 흐름을 막지 않는 Toast로 알립니다.</li>
+          <li>입력 중인 폼에서 담당자 추가처럼 따로 저장하는 창을 열 때는 창을 바깥 form 밖에 둡니다. 버튼만 폼 안에 두고 창은 폼 다음에 놓습니다.</li>
           <li>되돌리기 어려운 동작은 Dialog로 확인하고, 처음 포커스는 취소 버튼에 둡니다. 서버 요청이 필요하다면 아래의 ‘삭제 요청과 재시도’ 예제처럼 요청 중과 실패도 같은 창에서 처리합니다.</li>
         </ul>
       </Section>
