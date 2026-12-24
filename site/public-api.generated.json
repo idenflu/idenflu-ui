@@ -2772,6 +2772,114 @@
         "optional": false
       }
     },
+    "PieChart": {
+      "center": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "classNames": {
+        "type": "ChartClassNames | undefined",
+        "optional": true
+      },
+      "colors": {
+        "type": "ChartColors | undefined",
+        "optional": true
+      },
+      "defaultValue": {
+        "type": "null | string | undefined",
+        "optional": true
+      },
+      "formatShare": {
+        "type": "((share: number) => string) | undefined",
+        "optional": true
+      },
+      "formatValue": {
+        "type": "((value: number) => string) | undefined",
+        "optional": true
+      },
+      "items": {
+        "type": "readonly ProportionBarItem[]",
+        "optional": false
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "legend": {
+        "type": "\"bottom\" | \"none\" | \"right\" | \"top\" | undefined",
+        "optional": true
+      },
+      "legendAlign": {
+        "type": "ChartLegendAlign | undefined",
+        "optional": true
+      },
+      "legendValues": {
+        "type": "\"both\" | \"none\" | \"share\" | \"value\" | undefined",
+        "optional": true
+      },
+      "markers": {
+        "type": "\"auto\" | \"none\" | undefined",
+        "optional": true
+      },
+      "onValueChange": {
+        "type": "((value: null | string) => void) | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "sliceGap": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "thickness": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "tooltip": {
+        "type": "\"item\" | \"none\" | undefined",
+        "optional": true
+      },
+      "value": {
+        "type": "null | string | undefined",
+        "optional": true
+      },
+      "valueLabels": {
+        "type": "\"auto\" | \"none\" | \"share\" | \"value\" | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"donut\" | \"pie\" | undefined",
+        "optional": true
+      }
+    },
+    "PieChartItem": {
+      "color": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "id": {
+        "type": "string",
+        "optional": false
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "marker": {
+        "type": "ChartMarkerShape | undefined",
+        "optional": true
+      },
+      "value": {
+        "type": "number",
+        "optional": false
+      }
+    },
     "ChartMarker": {
       "color": {
         "type": "string | undefined",

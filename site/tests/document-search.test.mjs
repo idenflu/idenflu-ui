@@ -20,7 +20,7 @@ test('design principles and philosophy searches lead to Overview', () => {
 });
 
 test('the Charts preview takes precedence over passing mentions of charts', () => {
-  for (const word of ['차트', 'chart', 'Charts', '개발 중', 'ProportionBar']) {
+  for (const word of ['차트', 'chart', 'Charts', '개발 중', 'ProportionBar', 'PieChart', '도넛']) {
     const results = searchDocuments(menu, word);
     assert.equal(documentSearchTarget(results, word)?.route, 'components/charts', word);
   }

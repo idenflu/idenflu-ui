@@ -118,6 +118,11 @@ export const undeclaredTokens = [
     pattern: /^--_chart-(light|dark)-[1-4]$/,
   },
   {
+    kind: "runtime",
+    reason: "PieChart writes the largest width that the app gives it.",
+    names: ["--_pie-size"],
+  },
+  {
     kind: "public",
     reason: "Select icon size that apps set on a field or an area.",
     names: ["--icon-size"],

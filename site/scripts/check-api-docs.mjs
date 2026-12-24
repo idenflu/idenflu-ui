@@ -101,6 +101,8 @@ const contracts = {
   Sparkline: "Pick<ComponentProps<typeof UI.Sparkline>, 'label' | 'data' | 'curve' | 'area' | 'color' | 'height' | 'endMarker' | 'formatValue' | 'ref'>",
   ProportionBar: "Pick<ComponentProps<typeof UI.ProportionBar>, 'label' | 'items' | 'colors' | 'size' | 'markers' | 'legend' | 'legendAlign' | 'tooltip' | 'formatValue' | 'classNames' | 'ref'>",
   ProportionBarItem: 'UI.ProportionBarItem',
+  PieChart: "Pick<ComponentProps<typeof UI.PieChart>, 'label' | 'items' | 'variant' | 'colors' | 'size' | 'thickness' | 'sliceGap' | 'center' | 'valueLabels' | 'markers' | 'legend' | 'legendValues' | 'legendAlign' | 'tooltip' | 'formatValue' | 'formatShare' | 'value' | 'defaultValue' | 'onValueChange' | 'classNames' | 'ref'>",
+  PieChartItem: 'UI.PieChartItem',
   ChartMarker: "Pick<ComponentProps<typeof UI.ChartMarker>, 'marker' | 'color' | 'ref'>",
   CodeBlock: "Pick<ComponentProps<typeof UI.CodeBlock>, 'code' | 'language' | 'filename' | 'highlight' | 'format' | 'indentSize' | 'copy' | 'wrap' | 'maxHeight' | 'aria-label' | 'id' | 'onFocus' | 'onBlur' | 'className' | 'ref'>",
   Dialog: "Pick<ComponentProps<typeof UI.Dialog>, 'open' | 'defaultOpen' | 'onOpenChange' | 'modal' | 'closeOnBackdrop' | 'initialFocusRef' | 'aria-labelledby' | 'aria-describedby' | 'size' | 'motion' | 'variant' | 'ref'>",

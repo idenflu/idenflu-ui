@@ -379,7 +379,7 @@ TextField·TextArea·NumberField, Select 계열, 날짜·시간 선택이 함께
 | `Checkbox`, `Radio`, `Switch` | `label` · `input` · `description` | 컨트롤과 글자를 감싼 `label` · 실제 `input` · 설명 |
 | `CheckboxGroup`, `RadioGroup` | `label` · `helperText` · `error` | 묶음 제목인 `legend` · 항목 아래의 도움말 · 오류 문구. `className`은 `fieldset`에 붙습니다. |
 | `Slider` | `label` · `input` | 라벨 · 실제 range `input`. `label`이 없으면 `className`도 `input`에 붙습니다. |
-| `BarChart`, `LineChart` | `legend` · `plot` · `tooltip` | 계열 이름 · 포커스를 받는 그림 영역 · 가리키거나 고른 항목의 값 |
+| `BarChart`, `LineChart`, `PieChart` | `legend` · `plot` · `tooltip` | 계열이나 항목 이름 · 포커스를 받는 그림 영역 · 가리키거나 고른 항목의 값 |
 | `ProportionBar` | `legend` · `plot` · `tooltip` | 구간 이름 · 막대와 기호가 있는 영역 · 가리키거나 누른 구간의 값 |
 
 ```tsx

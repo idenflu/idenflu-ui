@@ -11,6 +11,7 @@ import { ChartDecisionTable } from "./decisions";
 import { ChartLimitsDemo } from "./limits-demo";
 import { ChartPlaygroundDemos } from "./playground-demo";
 import { ChartSeriesDemo } from "./series-demo";
+import { ShareCharts } from "./share-charts.example";
 import { StockCurves } from "./stock-curves.example";
 import { ChartStyleDemo } from "./style-demo";
 
@@ -20,7 +21,7 @@ export function ChartsPage() {
       <Alert severity="info">
         <AlertTitle>개발 중인 차트</AlertTitle>
         <AlertDescription>
-          BarChart, LineChart, Sparkline과 ProportionBar를 React 패키지에서 가져와 쓸 수 있습니다. 개발 중에는 속성 이름과 기본 스타일이 바뀔 수 있으니 업데이트할 때 변경 이력을 확인하세요.
+          BarChart, LineChart, Sparkline, ProportionBar와 PieChart를 React 패키지에서 가져와 쓸 수 있습니다. 개발 중에는 속성 이름과 기본 스타일이 바뀔 수 있으니 업데이트할 때 변경 이력을 확인하세요.
         </AlertDescription>
       </Alert>
       <Section
@@ -35,7 +36,7 @@ export function ChartsPage() {
         id="charts-series"
         numbered={false}
         title="여러 계열을 막대로 비교"
-        description="tone과 color를 지정하지 않으면 계열을 파랑, 초록, 주황, 보라 순서로 구분합니다. LineChart, ProportionBar와 순서가 같습니다."
+        description="tone과 color를 지정하지 않으면 계열을 파랑, 초록, 주황, 보라 순서로 구분합니다. LineChart, ProportionBar, PieChart와 순서가 같습니다."
       >
         <ChartSeriesDemo />
       </Section>
@@ -72,6 +73,29 @@ export function ChartsPage() {
         />
       </Section>
       <Section
+        id="charts-share"
+        numbered={false}
+        title="파이와 도넛으로 구성비 보기"
+        description="한 시점의 구성비를 조각으로 나눕니다. 조각을 가리키거나 방향키로 옮기면 이름, 건수와 비중이 보입니다. 도넛은 가운데에 합계를 적습니다."
+      >
+        <ShareCharts />
+        <CodeBlock
+          code={sources["charts/share-charts"]}
+          language="tsx"
+          copy
+          maxHeight={480}
+          filename="ShareCharts.tsx"
+          aria-label="파이와 도넛 코드"
+        />
+        <ul>
+          <li>범례에는 비중을 적고 legendValues로 건수나 둘 다 적습니다. 조각 안의 숫자는 valueLabels로 고르며, 조각에 들어가지 않으면 적지 않습니다.</li>
+          <li>조각은 빈틈없이 맞닿습니다. 흑백으로 인쇄하는 화면에서는 밝기가 비슷한 조각의 경계가 보이도록 sliceGap을 2로 지정하세요.</li>
+          <li>항목은 다섯 개까지 두고 작은 항목은 ‘기타’로 묶습니다. 여섯 개부터는 같은 회색이 반복되어 콘솔에 알립니다.</li>
+          <li>비중이 비슷한 항목의 순위를 비교할 때는 BarChart를 사용합니다. 조각의 각도보다 막대의 길이가 차이를 읽기 쉽습니다.</li>
+          <li>수치 표와 나란히 두거나 자리가 좁으면 ProportionBar를 사용합니다. 두 차트의 items는 형식이 같습니다.</li>
+        </ul>
+      </Section>
+      <Section
         id="charts-limits"
         numbered={false}
         title="라벨 배치와 누적 막대"
@@ -106,7 +130,7 @@ export function ChartsPage() {
         id="charts-decisions"
         numbered={false}
         title="차트 12종 선별 결과"
-        description="7가지 표현을 컴포넌트 4개로 묶고 2종은 문서 예제로 둡니다. 나머지 3종은 실제 화면에서 필요해질 때 다시 검토합니다."
+        description="8가지 표현을 컴포넌트 5개로 묶고 1종은 문서 예제로 둡니다. 나머지 3종은 실제 화면에서 필요해질 때 다시 검토합니다."
       >
         <ChartDecisionTable />
       </Section>
@@ -119,8 +143,8 @@ export function ChartsPage() {
         <ul>
           <li>막대와 채운 면은 항상 0에서 시작합니다. 범위를 좁힌 LineChart는 축에 시작값을 적고 면을 채우지 않습니다.</li>
           <li>막대는 테두리 없이 색으로 구분하고, 묶은 막대는 범례와 같은 순서로 놓습니다. 강제 색상에서는 bordered와 관계없이 테두리와 무늬로 구분합니다.</li>
-          <li>누적 막대 안의 숫자는 막대 색의 밝기에 따라 흰색이나 검은색으로 표시합니다. color로 지정한 색 위에서도 4.5:1 이상을 유지합니다.</li>
-          <li>LineChart와 ProportionBar의 계열은 색, 마커와 선 패턴을 함께 씁니다. 표시 순서나 강조할 계열을 바꿔도 같은 조합을 유지합니다.</li>
+          <li>누적 막대와 PieChart 조각 안의 숫자는 바탕색의 밝기에 따라 흰색이나 검은색으로 표시합니다. color로 지정한 색 위에서도 4.5:1 이상을 유지합니다.</li>
+          <li>LineChart와 ProportionBar의 계열은 색과 마커를 함께 쓰고, LineChart는 선 패턴도 더합니다. PieChart는 마커를 범례에만 표시하므로 색 구분이 중요하면 markers를 auto로 바꿔 조각 바깥에도 표시합니다. 표시 순서나 강조할 계열을 바꿔도 같은 조합을 유지합니다.</li>
           <li>선 끝 라벨을 놓고도 그림 영역이 300px 이상이면 이름과 최신값을 선 끝에 적습니다. 그보다 좁으면 이름과 최신값을 차트 위로 옮깁니다. legend로 위치를 지정하면 폭과 관계없이 그곳에만 적습니다.</li>
           <li>숫자나 축 이름이 겹치면 줄여서 표시하고, 고른 항목의 값은 항목 옆의 툴팁에 모두 적습니다. 툴팁은 고른 막대와 점을 가리지 않습니다.</li>
           <li>작은 구간도 실제 비율로 그립니다. 폭을 늘리는 대신 건수와 비중을 옆이나 표에 적습니다.</li>

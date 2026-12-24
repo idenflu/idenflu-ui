@@ -248,7 +248,7 @@
       "chart"
     ],
     "description": "주별 실적과 채널별 추이를 비교하며 개발 중인 차트의 표시 방식을 살펴봅니다.",
-    "searchTerms": "그래프 시각화 막대 꺾은선 스파크라인 비율 구성비 BarChart LineChart Sparkline ProportionBar ChartMarker"
+    "searchTerms": "그래프 시각화 막대 꺾은선 스파크라인 비율 구성비 파이 도넛 원형 BarChart LineChart Sparkline ProportionBar PieChart ChartMarker pie donut"
   },
   {
     "route": "components/chips",

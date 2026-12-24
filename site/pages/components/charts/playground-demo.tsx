@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import {
-  BarChart, Box, Caption, ChartMarker, LineChart, ProportionBar, Sparkline,
+  BarChart, Box, Caption, ChartMarker, LineChart, PieChart, ProportionBar, Sparkline, Text,
   type BarChartSeries, type ChartCurve, type LineChartSeries, type ProportionBarItem,
 } from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
@@ -502,6 +502,93 @@ export function proportionBarPlaygroundCode(values: ProportionBarValues) {
   ].join("\n");
 }
 
+/* PieChart */
+
+type PieChartValues = {
+  variant: "pie" | "donut"; center: boolean; thickness: string; size: string; sliceGap: string;
+  valueLabels: "auto" | "share" | "value" | "none"; legendValues: "share" | "value" | "both" | "none"; formatShare: boolean; markers: "auto" | "none";
+  legend: Exclude<LegendPlace, "auto">; legendAlign: LegendAlign; tooltip: "item" | "none"; colors: ColorOption; color: "default" | "custom";
+};
+const donutOnly = { name: "variant" as const, values: ["donut"] };
+
+export const pieChartPlaygroundDefaults: PieChartValues = {
+  variant: "pie", center: true, thickness: "auto", size: "240", sliceGap: "0",
+  valueLabels: "auto", legendValues: "share", formatShare: false, markers: "none",
+  legend: "right", legendAlign: "center", tooltip: "item", colors: "default", color: "default",
+};
+export const pieChartPlaygroundControls: readonly PlaygroundControl<PieChartValues>[] = [
+  { name: "variant", options: [{ value: "pie" }, { value: "donut" }] },
+  { name: "center", label: "center (합계)", belongsTo: donutOnly },
+  { name: "thickness", label: "thickness (px)", options: [{ value: "auto", label: "기본" }, { value: "16" }, { value: "64" }], belongsTo: donutOnly },
+  { name: "size", label: "size (px)", options: [{ value: "160" }, { value: "240" }, { value: "320" }] },
+  { name: "sliceGap", label: "sliceGap (px)", options: [{ value: "0" }, { value: "2" }, { value: "6" }] },
+  { name: "valueLabels", options: [{ value: "auto" }, { value: "share" }, { value: "value" }, { value: "none" }] },
+  { name: "legendValues", options: [{ value: "share" }, { value: "value" }, { value: "both" }, { value: "none" }] },
+  { name: "formatShare", label: "formatShare (정수)" },
+  { name: "markers", options: [{ value: "none" }, { value: "auto" }] },
+  ...legendControls(["right", "top", "bottom", "none"]),
+  { name: "tooltip", options: [{ value: "item" }, { value: "none" }] },
+  colorsControl,
+  { name: "color", label: "홈페이지의 color", options: [{ value: "default", label: "기본" }, { value: "custom", label: slate }] },
+];
+
+const pieItems = (values: PieChartValues) =>
+  shares.map(({ id, label, value }) => ({ id, label, value, color: id === "web" && values.color === "custom" ? slate : undefined }));
+const pieHasCenter = (values: PieChartValues) => values.variant === "donut" && values.center;
+const pieChartProps = (values: PieChartValues) => ({
+  variant: changed(values.variant, "pie"),
+  thickness: values.variant === "donut" && values.thickness !== "auto" ? Number(values.thickness) : undefined,
+  size: values.size === "240" ? undefined : Number(values.size),
+  sliceGap: values.sliceGap === "0" ? undefined : Number(values.sliceGap),
+  valueLabels: changed(values.valueLabels, "auto"),
+  legendValues: changed(values.legendValues, "share"),
+  markers: changed(values.markers, "none"),
+  legend: changed(values.legend, "right"),
+  legendAlign: changed(values.legendAlign, "center"),
+  tooltip: changed(values.tooltip, "item"),
+  colors: colorOptions[values.colors],
+});
+
+export function PieChartPlaygroundExample({ values }: { values: PieChartValues }) {
+  return (
+    <Box width="100%">
+      <PieChart
+        label="11월 채널별 접수 비중"
+        items={pieItems(values)}
+        formatValue={count}
+        formatShare={values.formatShare ? (share) => `${Math.round(share * 100)}%` : undefined}
+        {...pieChartProps(values)}
+        center={pieHasCenter(values) ? <Text weight="semibold" style={{ fontSize: "var(--font-size-page-title)", lineHeight: "var(--line-height-page-title)" }}>198건</Text> : undefined}
+      />
+    </Box>
+  );
+}
+
+export function pieChartPlaygroundCode(values: PieChartValues) {
+  const center = pieHasCenter(values);
+  return [
+    `import { Box, PieChart, ${center ? "Text, " : ""}type PieChartItem } from '@idenflu/idf-ui-react';`,
+    styles,
+    "",
+    `const channels: readonly PieChartItem[] = ${literal(pieItems(values))};`,
+    "",
+    "export function PieChartExample() {",
+    "  return (",
+    '    <Box width="100%">',
+    "      <PieChart",
+    '        label="11월 채널별 접수 비중"',
+    "        items={channels}",
+    "        formatValue={(value) => `${value}건`}",
+    ...(values.formatShare ? ["        formatShare={(share) => `${Math.round(share * 100)}%`}"] : []),
+    ...attributeLines(pieChartProps(values), "        "),
+    ...(center ? ['        center={<Text weight="semibold" style={{ fontSize: "var(--font-size-page-title)", lineHeight: "var(--line-height-page-title)" }}>198건</Text>}'] : []),
+    "      />",
+    "    </Box>",
+    "  );",
+    "}",
+  ].join("\n");
+}
+
 export function ChartPlaygroundDemos() {
   return (
     <>
@@ -543,6 +630,16 @@ export function ChartPlaygroundDemos() {
       >
         <PropsPlayground label="ProportionBar" controls={proportionBarPlaygroundControls} defaults={proportionBarPlaygroundDefaults} code={proportionBarPlaygroundCode}>
           {(values) => <ProportionBarPlaygroundExample values={values} />}
+        </PropsPlayground>
+      </Section>
+      <Section
+        id="pie-chart-playground"
+        numbered={false}
+        title="PieChart 조합 편집기"
+        description="파이와 도넛, 조각 사이의 간격, 조각과 범례에 적을 숫자를 바꿔 봅니다. valueLabels가 auto면 범례에 비중이 없을 때만 조각에 적습니다."
+      >
+        <PropsPlayground label="PieChart" minPreviewWidth={280} controls={pieChartPlaygroundControls} defaults={pieChartPlaygroundDefaults} code={pieChartPlaygroundCode}>
+          {(values) => <PieChartPlaygroundExample values={values} />}
         </PropsPlayground>
       </Section>
     </>

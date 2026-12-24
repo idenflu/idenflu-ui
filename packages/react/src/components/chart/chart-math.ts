@@ -191,13 +191,13 @@ export const minPlot = 300;
 
 /**
  * Where a legend is drawn in a chart of a known width. A list on the right goes below the plot when
- * it would leave less than minPlot. The estimate depends on nothing the place changes, so it settles.
+ * it would leave less than `room`. The estimate depends on nothing the place changes, so it settles.
  */
-export function legendPlace(legend: string, width: number, names: readonly string[], em: number): "top" | "bottom" | "right" {
+export function legendPlace(legend: string, width: number, names: readonly string[], em: number, room = minPlot): "top" | "bottom" | "right" {
   if (legend !== "right") return legend === "bottom" ? "bottom" : "top";
   // The mark with its space, and the gap between the plot and the list.
   const list = Math.max(...names.map((name) => textWidth(name, em))) + 16 + 16;
-  return width > 0 && width - list < minPlot ? "bottom" : "right";
+  return width > 0 && width - list < room ? "bottom" : "right";
 }
 
 const ellipsis = "…";
@@ -271,7 +271,7 @@ export function freePlace(places: readonly Rect[], taken: readonly Rect[]): Rect
     place.y + place.height <= other.y || other.y + other.height <= place.y)) ?? null;
 }
 
-export type ChartTooltipSide = "beside" | "below" | "above";
+export type ChartTooltipSide = "beside" | "below" | "above" | "around";
 
 /** Space between a tooltip and the item it leaves free, and between it and a cursor. */
 const itemGap = 8, cursorGap = 16;
@@ -281,6 +281,7 @@ const fingerGap = 24;
 /**
  * Where a tooltip goes without covering the item it describes: beside a column, below a row and
  * above a part of a bar. It follows the cursor and changes sides when there is no room left.
+ * A slice is too large to leave free, so there it stays above the cursor, or above the middle of the slice.
  * Touch and a chart too narrow for either side get it above. Everything is in viewport pixels.
  */
 export function tooltipPlace({ side, item, chart, size, view, pointer, touch = false }: {
@@ -308,6 +309,10 @@ export function tooltipPlace({ side, item, chart, size, view, pointer, touch = f
     const fits = touch ? null : right + size.width <= view.right ? right : left >= view.left ? left : null;
     x = fits ?? middle;
     y = fits === null ? stack("above", chart, itemGap) : (pointer ? pointer.y : chart.y + chart.height / 2) - size.height / 2;
+  } else if (side === "around") {
+    // The box around a cursor holds the arrow, which hangs below its point.
+    y = stack("above", pointer ? { x: pointer.x, y: pointer.y, width: 0, height: cursorGap } : item, touch ? fingerGap : itemGap);
+    if (pointer) x = pointer.x - size.width / 2;
   } else {
     y = touch ? stack("above", item, fingerGap) : stack(side, item, itemGap);
     if (side === "below" && !touch) x = pointer ? (after + size.width <= view.right ? after : before) : item.x + cursorGap;
@@ -328,6 +333,60 @@ export function partAt(position: number, parts: readonly { start: number; end: n
   if (found !== null) return found;
   const inside = parts.findIndex(({ start, end }) => start <= position && position < end);
   return inside < 0 ? null : inside;
+}
+
+/** A part of a circle. Angles are in radians, clockwise from the top. */
+export interface Slice {
+  inner: number;
+  outer: number;
+  start: number;
+  end: number;
+}
+
+const turn = 2 * Math.PI;
+
+/** A position at a distance from the center of a circle. */
+export const onCircle = (center: Point, distance: number, angle: number): Point =>
+  ({ x: center.x + distance * Math.sin(angle), y: center.y - distance * Math.cos(angle) });
+
+/** Distance from the center and angle of a position. */
+export function fromCenter(center: Point, { x, y }: Point) {
+  const angle = Math.atan2(x - center.x, center.y - y);
+  return { distance: Math.hypot(x - center.x, y - center.y), angle: angle < 0 ? angle + turn : angle };
+}
+
+/**
+ * The outline of a slice. The gap to its neighbours comes out of both sides and has the same width all the
+ * way, so the middle of the gap stays at the exact share. A slice too thin for a gap is drawn whole.
+ */
+export function slicePath(center: Point, { inner, outer, start, end }: Slice, gap: number): string {
+  const at = (distance: number, angle: number) => { const { x, y } = onCircle(center, distance, angle); return `${x} ${y}`; };
+  const arc = (radius: number, from: number, to: number) =>
+    `A${radius} ${radius} 0 ${Math.abs(to - from) > Math.PI ? 1 : 0} ${to > from ? 1 : 0} ${at(radius, to)}`;
+  const sweep = end - start, half = sweep / 2, middle = start + half;
+  if (sweep > turn - 1e-9) {
+    const ring = (radius: number, way: number) =>
+      `M${at(radius, 0)}${arc(radius, 0, way * Math.PI)}A${radius} ${radius} 0 0 ${way > 0 ? 1 : 0} ${at(radius, 0)}Z`;
+    return ring(outer, 1) + (inner > 0 ? ring(inner, -1) : "");
+  }
+  const side = outer * sweep > 2 * gap ? gap / 2 : 0;
+  const cut = Math.asin(side / outer), innerCut = inner > side ? Math.asin(side / inner) : half;
+  const edge = `M${at(outer, start + cut)}${arc(outer, start + cut, end - cut)}L`;
+  if (innerCut < half) return `${edge}${at(inner, end - innerCut)}${arc(inner, end - innerCut, start + innerCut)}Z`;
+  // Both sides meet before they reach the hole, or at the center of a pie.
+  const tip = half < Math.PI / 2 ? Math.min(outer, side / Math.sin(half)) : side;
+  return `${edge}${at(Math.max(inner, tip), middle)}Z`;
+}
+
+/** Whether a box lies inside a slice. */
+export function sliceHolds(center: Point, { inner, outer, start, end }: Slice, box: Rect): boolean {
+  const right = box.x + box.width, bottom = box.y + box.height;
+  const nearest = { x: Math.max(box.x, Math.min(center.x, right)), y: Math.max(box.y, Math.min(center.y, bottom)) };
+  if (fromCenter(center, nearest).distance < inner) return false;
+  return [[box.x, box.y], [right, box.y], [box.x, bottom], [right, bottom]].every(([x, y]) => {
+    const { distance, angle } = fromCenter(center, { x, y });
+    return distance <= outer && angle >= start && angle <= end;
+  });
 }
 
 export const slotCount = 4;

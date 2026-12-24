@@ -1,7 +1,7 @@
 import * as React from 'react';
 import {
-  BarChart, LineChart, ProportionBar, Sparkline, ChartMarker,
-  type BarChartProps, type BarChartSeries, type ChartColors, type ChartCurve, type ChartMarkerShape, type LineChartSeries, type ProportionBarItem,
+  BarChart, LineChart, PieChart, ProportionBar, Sparkline, ChartMarker,
+  type BarChartProps, type BarChartSeries, type ChartColors, type ChartCurve, type ChartMarkerShape, type LineChartSeries, type PieChartItem, type ProportionBarItem,
 } from '../dist/index.js';
 
 interface Week { id: string; from: string; received: number; done: number | null }
@@ -34,6 +34,14 @@ const colors: ChartColors = { light: ['#1062d3'], dark: ['#7fabee'] };
 <BarChart label="주별 접수" data={weeks} categoryKey="id" series={bars} colors={{ light: ['teal'] }} />;
 // @ts-expect-error A Sparkline has one line.
 <Sparkline label="추이" data={[1]} colors={['teal']} />;
+const slices: readonly PieChartItem[] = items;
+<PieChart ref={div} label="비중" items={slices} colors={colors} legend="bottom" value="a" onValueChange={(value: string | null) => value} />;
+<PieChart label="비중" items={items} variant="donut" thickness={24} center={<b>1건</b>} valueLabels="none" markers="none" />;
+<PieChart label="비중" items={items} sliceGap={2} valueLabels="value" legendValues="both" formatShare={(share) => share.toFixed(2)} />;
+// @ts-expect-error The slices hold one number, so both belong in the legend.
+<PieChart label="비중" items={items} valueLabels="both" />;
+// @ts-expect-error A pie has no axis to read along.
+<PieChart label="비중" items={items} tooltip="axis" />;
 const curve: ChartCurve = 'step';
 <LineChart label="주별 접수" data={weeks} categoryKey="id" series={lines} curve={curve} />;
 <Sparkline label="추이" data={[1, null, 2]} curve="smooth" />;

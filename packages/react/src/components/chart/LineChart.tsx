@@ -153,7 +153,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
         ref={plotRef}
         className={classNames?.plot}
         describedBy={[describedBy, reference && referenceId].filter(Boolean).join(" ") || undefined}
-        itemAt={(at) => Math.round((at - left) / (step || 1))}
+        itemAt={(at) => Math.round((at.x - left) / (step || 1))}
         height={total}
         node={plotNode}
         // The points of an item with their markers.

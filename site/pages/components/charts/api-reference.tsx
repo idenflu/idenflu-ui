@@ -134,6 +134,44 @@ export function APIReference() {
         ]}
       />
       <ReferenceTable
+        label="PieChart 속성"
+        contracts="PieChart"
+        rows={[
+          ["label", "필수", "차트의 접근 가능한 이름입니다. 스크린 리더는 이름 뒤에 고른 항목의 값과 비중을 읽습니다."],
+          ["items", "필수", "합하면 전체가 되는 항목입니다. 12시 방향부터 시계 방향으로 놓습니다. 합계가 0이거나 음수·NaN이 있으면 조각 대신 이유를 표시합니다. 다섯째 항목은 회색으로 표시하고, 회색 항목이 둘 이상이면 콘솔에 알립니다."],
+          ["variant", "pie", "pie는 가운데까지 채우고 donut은 가운데를 비웁니다."],
+          ["center", "undefined", "도넛의 가운데에 넣을 내용입니다. 합계처럼 짧은 값을 넣으세요. pie에서는 표시하지 않습니다."],
+          ["thickness", "반지름의 45%", "도넛 고리의 두께(px)입니다. 얇아서 숫자가 들어가지 않으면 조각에 적지 않습니다."],
+          ["sliceGap", "0", "조각 사이의 간격(px)입니다. 0이면 조각이 맞닿습니다. 간격을 뺄 수 없을 만큼 얇은 조각은 그대로 그립니다."],
+          ["size", "240", "최대 너비와 높이(px)입니다. 고른 조각이 커질 자리와 마커를 포함합니다. 부모가 더 좁으면 함께 줄어듭니다."],
+          ["colors", "undefined", "항목에 순서대로 쓸 색 목록입니다. 형식과 적용 순서는 LineChart와 같습니다."],
+          ["valueLabels", "auto", "조각 안에 적을 숫자입니다. auto는 범례에 비중이 없을 때만 비중을 적습니다. share는 비중, value는 값을 적고 none은 숨깁니다. 조각에 들어가지 않는 숫자는 적지 않습니다."],
+          ["markers", "none", "auto는 비중이 6% 이상인 조각의 바깥에 범례와 같은 기호를 표시하고 그 자리만큼 원을 줄입니다. none은 숨기지만, 모든 조각이 한 색인 강제 색상에서는 표시합니다."],
+          ["legend", "right", "항목 이름의 위치입니다. right는 원이 180px보다 작아지면 아래로 옮깁니다. size가 180보다 작으면 size를 기준으로 합니다. none으로 숨기면 이름을 화면의 다른 곳에 적으세요."],
+          ["legendValues", "share", "범례의 이름 옆에 적을 숫자입니다. share는 비중, value는 값, both는 둘 다 적고 none은 이름만 적습니다."],
+          ["legendAlign", "center", "범례의 정렬입니다. 위와 아래에서는 왼쪽·가운데·오른쪽, right에서는 위·가운데·아래를 뜻합니다."],
+          ["tooltip", "item", "item은 가리키거나 고른 조각의 이름, 값과 비중을 띄웁니다. none은 띄우지 않습니다."],
+          ["formatValue", "로케일 숫자", "값을 적는 형식입니다. 단위를 포함합니다. 범례, 조각, 툴팁과 스크린 리더에 똑같이 씁니다."],
+          ["formatShare", "소수 첫째 자리까지의 백분율", "비중을 적는 형식입니다. 0부터 1까지의 비중을 받아 표시할 글자를 돌려줍니다. 지정하지 않으면 조각에 자리가 모자랄 때 조각 안의 비중을 모두 정수로 적습니다."],
+          ["value", "undefined", "앱이 관리하는 선택한 항목의 id입니다. 선택이 없으면 null을 전달합니다."],
+          ["defaultValue", "null", "value를 지정하지 않을 때 처음 선택할 항목의 id입니다."],
+          ["onValueChange", "undefined", "조각을 누르거나 방향키로 옮기면 항목의 id를, 해제하면 null을 전달합니다."],
+          ["classNames", "undefined", "legend는 항목 이름, plot은 포커스를 받는 그림 영역, tooltip은 떠 있는 값에 클래스를 추가합니다."],
+          ["ref", "undefined", "바깥 div를 가리킵니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="PieChartItem"
+        contracts="PieChartItem"
+        rows={[
+          ["id", "필수", "항목을 구분하는 값입니다. 다른 항목을 빼도 같은 id는 색을 유지합니다."],
+          ["label", "필수", "범례, 툴팁과 스크린 리더에 쓸 이름입니다."],
+          ["value", "필수", "0 이상의 값입니다."],
+          ["color", "마커에 맞는 계열색", "조각과 기호의 색입니다. 카드 배경과 3:1 이상 차이 나는 색을 지정하세요."],
+          ["marker", "표시 순서에 따라 자동", "범례와 조각 바깥에 표시할 기호입니다. LineChart의 marker와 같은 색을 씁니다."],
+        ]}
+      />
+      <ReferenceTable
         label="ChartMarker 속성"
         contracts="ChartMarker"
         rows={[

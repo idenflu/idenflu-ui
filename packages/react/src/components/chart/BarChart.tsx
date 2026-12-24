@@ -261,8 +261,8 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
         ref={plotRef}
         className={classNames?.plot}
         describedBy={[describedBy, reference && referenceId].filter(Boolean).join(" ") || undefined}
-        itemAt={(at) => Math.floor((at - (across ? top : left)) / (step || 1))}
-        vertical={across}
+        itemAt={({ x, y }) => Math.floor((across ? y - top : x - left) / (step || 1))}
+        layout={across ? "down" : "across"}
         height={total}
         node={plotNode}
         rows={(index) => series.map((item, column) => ({ key: item.key, mark: mark(column), label: item.label, value: formatFull(values[column][index]) }))}

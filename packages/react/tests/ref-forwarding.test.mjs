@@ -90,6 +90,7 @@ const cases = [
   ['LineChart', { label: '접수', data: [{ id: 'a', n: 1 }], categoryKey: 'id', series: [{ key: 'n', label: '접수' }] }, 'div.idsLineChart-root', 'HTMLDivElement'],
   ['Sparkline', { label: '추이', data: [1, 2] }, 'span.idsSparkline-root', 'HTMLSpanElement'],
   ['ProportionBar', { label: '비중', items: [{ id: 'a', label: '메일', value: 1 }] }, 'div.idsProportionBar-root', 'HTMLDivElement'],
+  ['PieChart', { label: '비중', items: [{ id: 'a', label: '메일', value: 1 }] }, 'div.idsPieChart-root', 'HTMLDivElement'],
   ['ChartMarker', { marker: 'circle' }, 'svg.idsChartMarker-root', 'SVGSVGElement'],
   ['Slides', { slides: ['첫 슬라이드', '둘째 슬라이드'] }, 'section.idsSlides-root', 'HTMLElement'],
   ['SlideTitle', { children: '제목' }, 'h3.idsSlides-title', 'HTMLHeadingElement'],

@@ -55,7 +55,7 @@ test('charts stay marked as in development and document code and props', {tag:['
   await expect(page.getByText(/개발 중에는 속성 이름과 기본 스타일이 바뀔 수 있으니/)).toBeVisible();
   if (!isMobile) await expect(page.locator('.docs-preview-label').filter({hasText:'Charts'})).toContainText('개발 중');
   await expect(page.locator('#charts-decisions tbody tr')).toHaveCount(12);
-  for (const name of ['bar-chart', 'line-chart', 'sparkline', 'proportion-bar']) {
+  for (const name of ['bar-chart', 'line-chart', 'sparkline', 'proportion-bar', 'pie-chart']) {
     await expect(page.locator(`#${name}-playground pre`)).toContainText("from '@idenflu/idf-ui-react'");
   }
   await expect(page.locator('#charts-api table')).not.toHaveCount(0);
