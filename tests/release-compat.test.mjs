@@ -191,8 +191,8 @@ const reorderedFiles = {
     './legacy.css': './dist/legacy.css',
     '.': { require: { default: './dist/index.cjs', types: './dist/index.d.cts' }, import: { default: './dist/index.js', types: './dist/index.d.ts' } },
   }),
-  'dist/index.d.ts': reorderedDeclarations,
-  'dist/index.d.cts': reorderedDeclarations,
+  'dist/index.d.ts': reorderedDeclarations.replace(/\bReact\b/g, 'react'),
+  'dist/index.d.cts': reorderedDeclarations.replace(/\bReact\b/g, 'react'),
   'dist/tokens.json': {
     scoped: baseTokens.scoped,
     space: baseTokens.space,
