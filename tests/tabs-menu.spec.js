@@ -33,7 +33,8 @@ const bundle = buildSync({
 
 async function mount(page, testInfo, { width = 640, dir = 'ltr', props = {} } = {}) {
   await page.goto('/tests/fixtures/blank.html');
-  await page.setContent(`<!doctype html><html lang="ko" dir="${dir}"><head><style>
+  await page.setContent(`<!doctype html><html lang="ko" dir="${dir}"><head>
+    <meta name="viewport" content="width=device-width, initial-scale=1"><style>
     body { margin:0; padding:64px 16px 16px; background:var(--ids-canvas); }
     #tabs-fixture { width:min(${width}px, calc(100vw - 32px)); }
   </style></head><body><main id="tabs-fixture"></main></body></html>`);
@@ -143,10 +144,11 @@ test('issue #256: closing many asks once and focus follows the tabs the app keep
   await expect(item(page, '모두 닫기')).toBeDisabled();
 });
 
-test('issue #255: a menu with more actions than the screen holds scrolls to the last one', { tag: '@mobile' }, async ({ page }, testInfo) => {
+test('issue #255: a menu with more actions than the screen holds scrolls to the last one', { tag: '@mobile' }, async ({ page, isMobile, browserName }, testInfo) => {
   await mount(page, testInfo, { props: { menu: 'many', closeMany: true, long: true, remove: false } });
   await menuButton(page).click();
   const view = await page.evaluate(() => ({ width: document.documentElement.clientWidth, height: document.documentElement.clientHeight }));
+  if (isMobile) expect(view.width).toBe(page.viewportSize().width);
   const popup = await box(menu(page));
   expect(popup.left).toBeGreaterThanOrEqual(0);
   expect(popup.right).toBeLessThanOrEqual(view.width);
@@ -154,12 +156,24 @@ test('issue #255: a menu with more actions than the screen holds scrolls to the 
   expect(popup.bottom).toBeLessThanOrEqual(view.height);
   expect(await menu(page).evaluate(element => element.scrollHeight > element.clientHeight && element.scrollWidth <= element.clientWidth)).toBe(true);
 
-  // By scrolling alone, as a finger or a wheel does: the last action ends up inside the popup and takes the press.
-  await menu(page).evaluate(element => { element.scrollTop = element.scrollHeight; });
+  // Swipe over the actions, outside the separately scrolling list of open tabs.
+  if (isMobile && browserName === 'chromium') {
+    const session = await page.context().newCDPSession(page);
+    const x = popup.left + popup.width / 2;
+    const touch = (type, y) => session.send('Input.dispatchTouchEvent', { type, touchPoints: y == null ? [] : [{ x, y }] });
+    await touch('touchStart', popup.bottom - 30);
+    for (let y = popup.bottom - 60; y > popup.top + 20; y -= 30) await touch('touchMove', y);
+    await touch('touchEnd');
+    await expect(item(page, '모두 닫기')).toBeInViewport({ ratio: 1 });
+    await session.detach();
+  } else {
+    await menu(page).evaluate(element => { element.scrollTop = element.scrollHeight; });
+  }
   const last = await box(item(page, '모두 닫기'));
   expect(last.bottom).toBeLessThanOrEqual(popup.bottom);
   expect(await item(page, '모두 닫기').evaluate(element => { const rect = element.getBoundingClientRect(); return element.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)); })).toBe(true);
-  await item(page, '모두 닫기').click();
+  if (isMobile) await item(page, '모두 닫기').tap();
+  else await item(page, '모두 닫기').click();
   expect((await calls(page)).map(([name]) => name)).toEqual(['all']);
 
   await menuButton(page).click();
