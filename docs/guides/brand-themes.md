@@ -86,3 +86,31 @@ import '../shared/brands.css';
 - `--ids-primary`에서 선택 행, 포커스, 버튼 배경과 글자색을 계산합니다. 버튼에만 다른 색을 쓰려면 `--ids-primary-control`을 지정합니다. 직접 지정한 상태 색이 파생값보다 우선합니다.
 - 내부 변수, 알 수 없는 키, 잘못된 단위, 참조 누락·순환은 `TypeError`를 발생시킵니다. 예를 들어 `ocean.dark.--ids-primry`는 `ocean`의 다크 설정에서 `--ids-primary`의 철자를 확인하라는 뜻입니다. 위 빌드는 모든 브랜드를 검사한 뒤에만 기존 CSS를 교체합니다. 오류가 나면 마지막 성공 파일을 유지하고 해당 키를 고치거나 직전 설정을 복원한 뒤 다시 빌드합니다.
 - `warnings`는 일반 글자 4.5 대 1, 포커스와 입력 경계 3 대 1에 미달하는 조합을 알려 줍니다. 지정한 색은 유지됩니다. [상태별 대비 검사](https://idenflu.github.io/idenflu-ui/#/foundations/states)와 실제 앱에서 라이트·다크의 기본, 호버, 누름, 선택, 키보드 포커스를 확인합니다. 최종 배경과 앱의 추가 CSS에 따라 결과가 달라질 수 있습니다.
+
+## 화면 밀도와 따로 조합하기
+
+브랜드는 색과 상태 대비를 정하고, 화면 밀도는 컨트롤 높이와 간격을 정합니다. `createDensityCss()`의 결과를 `styles.css`와 브랜드 CSS 다음에 불러온 뒤 앱이나 업무 영역에 `data-screen-density`를 지정합니다. 값을 저장하는 방법은 앱에서 정합니다.
+
+```tsx
+import '@idenflu/idf-ui-react/styles.css';
+import { createDensityCss, createThemeCss } from '@idenflu/idf-ui-react/theme';
+
+const brand = createThemeCss({ name: 'plum', light: { '--ids-primary': '#6b2f8f' }, dark: { '--ids-primary': '#d9b3f2' } });
+const css = brand.css + '\n' + createDensityCss();
+
+export function Area({ children }: { children: React.ReactNode }) {
+  return <><style>{css}</style><section data-brand="plum" data-screen-density="compact">{children}</section></>;
+}
+```
+
+| `data-screen-density` | `--ids-control-base-height` | `--ids-space-unit` |
+| --- | --- | --- |
+| `compact` (조밀) | 32px | 0.1875rem |
+| `default` (기본) | 36px | 0.25rem |
+| `comfortable` (여유) | 40px | 0.3125rem |
+
+- 속성을 지정하지 않으면 본문 14px, 컨트롤 36px과 기존 브랜드 CSS가 그대로 적용됩니다. 밀도는 글자 크기, 색, 모서리를 바꾸지 않습니다.
+- 컴포넌트의 `size`는 밀도의 높이를 기준으로 sm은 4px 낮추고 lg는 4px 높입니다. DataGrid의 `density`는 표의 행 크기를 따로 정합니다.
+- 안쪽 영역의 밀도가 바깥 영역보다 우선합니다. 앱 클래스의 공개 변수는 밀도 CSS 다음에 불러오면 우선합니다. 밀도 영역 안에서는 `:root`의 `--ids-space-unit` 대신 영역의 값을 씁니다.
+- 밀도와 조합할 브랜드에서는 `--ids-control-base-height`를 빼세요. 브랜드에 높이가 있으면 같은 영역이나 안쪽 테마 영역에서 그 값이 남을 수 있습니다. 이 값을 이미 쓰는 앱은 밀도를 지정하지 않으면 동작이 달라지지 않습니다.
+- Portal로 `document.body`에 직접 렌더링하는 앱 요소는 영역의 속성을 따르지 않으므로 같은 속성을 지정합니다.

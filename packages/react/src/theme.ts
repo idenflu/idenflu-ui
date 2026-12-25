@@ -184,3 +184,28 @@ export function createThemeCss(input: BrandTheme): { css: string; warnings: stri
   }
   return { css: rules.join("\n"), warnings };
 }
+
+export type ScreenDensity = "compact" | "default" | "comfortable";
+type DensitySettings = Readonly<Record<"--ids-control-base-height" | "--ids-space-unit", string>>;
+
+/** 화면 밀도가 정하는 컨트롤 높이와 간격 단위입니다. 색, 모서리, 글자 크기는 바꾸지 않습니다. */
+export const densityPresets: Readonly<Record<ScreenDensity, DensitySettings>> = {
+  compact: { "--ids-control-base-height": "32px", "--ids-space-unit": "0.1875rem" },
+  default: { "--ids-control-base-height": "36px", "--ids-space-unit": "0.25rem" },
+  comfortable: { "--ids-control-base-height": "40px", "--ids-space-unit": "0.3125rem" },
+};
+
+/**
+ * data-screen-density 영역에 적용할 CSS를 반환합니다. styles.css와 브랜드 CSS 다음에 불러옵니다.
+ * 우선순위를 높이지 않으므로 앱의 클래스 선언과 컴포넌트의 size·density가 그대로 적용됩니다.
+ */
+export function createDensityCss(): string {
+  // The spacing steps are computed on :root, so a scoped unit has to declare them again.
+  const steps = Object.entries(tokens.space)
+    .filter(([key]) => key !== "--ids-space-unit")
+    .map(([key, token]) => [key, token.light.css]);
+  return Object.entries(densityPresets)
+    .map(([name, settings]) =>
+      block(':where([data-screen-density="' + name + '"])', { ...settings, ...Object.fromEntries(steps) }))
+    .join("\n");
+}
