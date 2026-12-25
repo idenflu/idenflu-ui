@@ -15,10 +15,13 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Shared changes widen the affected browser checks to the whole suite.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6
         with:
+          # The affected browser checks compare against the base commit.
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
@@ -37,6 +40,7 @@ jobs:
       - run: npm test
       # The site build produces the public React package used by all remaining checks.
       - run: npm run build
+        id: build
       - run: npm run test:unit
         working-directory: packages/react
         env:
@@ -57,6 +61,15 @@ jobs:
         env:
           PLAYWRIGHT_HTML_OPEN: never
           PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/browser.json
+      - name: Run affected browser checks
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/affected-tests.mjs --dir "$RUNNER_TEMP" --smoke "$RUNNER_TEMP/browser.json" --timeout-minutes 70
+        env:
+          # Pull requests compare with their base, pushes with the previous tip,
+          # and manual runs with main. An unusable base runs every check.
+          AFFECTED_BASE: >-
+            ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha
+            || github.event_name == 'push' && github.event.before || 'origin/main' }}
       - name: Report component checks
         if: ${{ !cancelled() }}
         run: >-
@@ -66,7 +79,9 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: component-quality
-          path: ${{ runner.temp }}/component-quality.json
+          path: |
+            ${{ runner.temp }}/component-quality.json
+            ${{ runner.temp }}/affected-tests.json
           if-no-files-found: ignore
           retention-days: 7
       - uses: actions/upload-artifact@v7
