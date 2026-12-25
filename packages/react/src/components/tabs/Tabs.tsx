@@ -35,6 +35,18 @@ export interface TabOption {
   closeLabel?: string;
 }
 
+/**
+ * 별도 영역에서 패널을 렌더링하는 탭입니다. 앱은 panelId를 패널의 id로,
+ * tabId를 패널의 aria-labelledby로 지정하고 선택 상태에 맞춰 패널을 표시합니다.
+ */
+export interface ExternalTabOption extends Omit<TabOption, 'content'> {
+  /** 탭 버튼의 고유한 id입니다. */
+  tabId: string;
+  /** 버튼의 aria-controls가 가리키는 외부 패널의 id입니다. */
+  panelId: string;
+  content?: never;
+}
+
 export interface TabsClassNames {
   /** 탭 목록입니다. */
   list?: string;
@@ -46,19 +58,21 @@ export interface TabsClassNames {
   closeButton?: string;
   /** 탭 목록 양 끝의 이전·다음 이동 버튼입니다. */
   scrollButton?: string;
+  /** 탭 목록 끝에서 전체 탭을 여는 버튼입니다. */
+  allTabsButton?: string;
 }
 
 export interface TabsProps extends FocusWithinProps {
-  /** 탭과 패널 목록입니다. */
-  items: readonly TabOption[];
+  /** content가 있는 탭은 패널을 만들고, tabId와 panelId가 있는 탭은 외부 패널에 연결합니다. */
+  items: readonly (TabOption | ExternalTabOption)[];
   /** 탭 목록의 접근 가능한 이름입니다. */
   label: string;
   /**
    * 앱이 관리하는 선택된 탭의 값입니다. 목록에 없거나 비활성인 값이면 첫 번째 활성 탭을
-   * 표시합니다.
+   * 표시합니다. null이면 선택을 비우고 첫 번째 활성 탭에 키보드로 진입할 수 있습니다.
    * @defaultValue undefined
    */
-  value?: string;
+  value?: string | null;
   /**
    * value를 생략했을 때 처음 선택할 탭의 값입니다.
    * @defaultValue 첫 번째 활성 탭의 값
@@ -138,7 +152,9 @@ function placeIndicator(indicator: HTMLElement, tab: HTMLElement) {
 
 export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({items, label, value, defaultValue, onValueChange, onClose, orientation = 'horizontal', size = 'md', showScrollButtons = true, showAllTabsButton = true, id: idProp, className, classNames, onFocus, onBlur, ...rest}, ref) {
   const first = items.find(item => !item.disabled)?.value ?? '';
-  const [current, setCurrent] = useValue(value, defaultValue ?? first, onValueChange);
+  const [current, setCurrent] = useValue(value, defaultValue ?? first, next => {
+    if (next !== null) onValueChange?.(next);
+  });
   const id = React.useId();
   const visit = focusWithin({ onFocus, onBlur });
   const refs = React.useRef<Array<HTMLButtonElement | null>>([]);
@@ -146,10 +162,11 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
   const closeLayer = React.useRef<HTMLDivElement>(null);
   const closeRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const pendingClose = React.useRef<string | null>(null);
-  const pendingKeyboardFocus = React.useRef<string | null>(null);
+  const pendingSelectionFocus = React.useRef<string | null>(null);
   // Content updates alone should not undo a user's manual tab-list scroll.
   const itemStructure = JSON.stringify(items.map(item => [item.value, Boolean(item.disabled)]));
-  const selected = items.some(item => item.value === current && !item.disabled) ? current : first;
+  const selected = current === null || items.some(item => item.value === current && !item.disabled) ? current : first;
+  const entry = selected ?? first;
   const allTabs = React.useRef<HTMLDivElement>(null);
   const allList = React.useRef<HTMLDivElement>(null);
   const [overflow, setOverflow] = React.useState(false);
@@ -269,7 +286,7 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
     listFocus.current = false;
     controlFocus.current = null;
     const doc = list.current?.ownerDocument, active = doc?.activeElement;
-    if (chosen || !active || active === doc?.body || !active.isConnected) refs.current[items.findIndex(item => item.value === selected)]?.focus();
+    if (chosen || !active || active === doc?.body || !active.isConnected) refs.current[items.findIndex(item => item.value === entry)]?.focus();
   });
   useClientLayoutEffect(() => {
     if (!allOpen) return;
@@ -278,6 +295,7 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
   }, [allOpen]);
   const chooseFromList = (value: string) => {
     listFocus.current = true;
+    pendingSelectionFocus.current = value === selected ? null : value;
     setAllOpen(false);
     if (value !== selected) setCurrent(value);
   };
@@ -291,11 +309,16 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
     const target = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1 : index < 0 ? 0 : (index + step + options.length) % options.length;
     options[target].focus();
   };
+  // A router can render new items before it commits the requested selection.
+  // Keep focus in the list until then, but never take it back from another control.
   useClientLayoutEffect(() => {
-    if (!pendingKeyboardFocus.current) return;
-    if (pendingKeyboardFocus.current === selected) refs.current[items.findIndex(item => item.value === selected)]?.focus();
-    pendingKeyboardFocus.current = null;
-  }, [items, selected]);
+    const requested = pendingSelectionFocus.current, container = list.current;
+    pendingSelectionFocus.current = null;
+    if (requested === null || requested !== selected || !container) return;
+    const { activeElement, body } = container.ownerDocument;
+    if (activeElement && activeElement !== body && !container.contains(activeElement)) return;
+    refs.current[items.findIndex(item => item.value === selected)]?.focus();
+  }, [selected]);
   const requestClose = (index: number) => {
     const item = items[index];
     if (!item.closable || item.disabled || !onClose) return;
@@ -310,7 +333,7 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
       // A delayed removal must not take focus from a control the user moved to.
       const { activeElement: active, body } = container.ownerDocument;
       if (!active || active === body || container.contains(active) || active.closest('dialog:not([open])') || active.checkVisibility?.() === false) {
-        refs.current[items.findIndex(item => item.value === selected)]?.focus();
+        refs.current[items.findIndex(item => item.value === entry)]?.focus();
       }
     }
     const reveal = () => {
@@ -335,7 +358,7 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
     refs.current.forEach(element => { if (element) observer?.observe(element); });
     win?.addEventListener('resize', update);
     return () => { observer?.disconnect(); win?.removeEventListener('resize', update); };
-  }, [itemStructure, selected, orientation]);
+  }, [itemStructure, selected, entry, orientation]);
   const onKeyDown = (event: React.KeyboardEvent, index: number) => {
     if (event.key === 'Delete' && items[index].closable && onClose) { event.preventDefault(); requestClose(index); return; }
     const nextKey = orientation === 'horizontal' ? 'ArrowRight' : 'ArrowDown';
@@ -347,11 +370,13 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
     const position = enabled.indexOf(index);
     const target = event.key === 'Home' ? enabled[0] : event.key === 'End' ? enabled[enabled.length - 1] : enabled[(position + (event.key === nextKey ? 1 : -1) + enabled.length) % enabled.length];
     if (items[target].value === selected) { refs.current[target]?.focus(); return; }
-    pendingKeyboardFocus.current = items[target].value;
+    // With no selected panel, keyboard focus can move before a router accepts the selection.
+    if (selected === null) refs.current[target]?.focus();
+    pendingSelectionFocus.current = items[target].value;
     setCurrent(items[target].value);
   };
   const text = useLocale().messages.tabs;
-  const closeName = (item: TabOption) => item.closeLabel || (typeof item.label === 'string' ? text.close(item.label) : text.closeUnnamed);
+  const closeName = (item: TabOption | ExternalTabOption) => item.closeLabel || (typeof item.label === 'string' ? text.close(item.label) : text.closeUnnamed);
   const closeHint = `${id}-close-hint`;
   const closableItems = onClose ? items.flatMap((item, index) => item.closable ? [{ item, index }] : []) : [];
   const closeKeys = JSON.stringify(closableItems.map(({ item }) => item.value));
@@ -456,7 +481,9 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
   return <div {...dataAttributes(rest)} ref={ref} id={idProp} className={tabsClasses({ orientation, className })} data-orientation={orientation} {...visit}><div ref={list} className={`idsTabs-list${classNames?.list ? ` ${classNames.list}` : ''}`} role="tablist" aria-label={label} aria-orientation={orientation} data-scroll-start={overflowing && hidden.before ? true : undefined} data-scroll-end={overflowing && hidden.after ? true : undefined}>
     {items.map((item, index) => {
       const closable = item.closable && !!onClose;
-      const tab = <button ref={node => { refs.current[index] = node; }} type="button" role="tab" className={`idsControl idsTabs-tab${classNames?.tab ? ` ${classNames.tab}` : ''}`} data-size={size} id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`} aria-selected={item.value === selected} aria-keyshortcuts={closable ? 'Delete' : undefined} aria-describedby={closable && !item.disabled ? closeHint : undefined} tabIndex={item.value === selected ? 0 : -1} disabled={item.disabled} onClick={() => setCurrent(item.value)} onKeyDown={event => onKeyDown(event, index)} onPointerEnter={closable ? () => hoverClose(index, true) : undefined} onPointerLeave={closable ? () => hoverClose(index, false) : undefined}>{item.label}</button>;
+      const tabId = 'tabId' in item ? item.tabId : `${id}-tab-${index}`;
+      const panelId = 'panelId' in item ? item.panelId : `${id}-panel-${index}`;
+      const tab = <button ref={node => { refs.current[index] = node; }} type="button" role="tab" className={`idsControl idsTabs-tab${classNames?.tab ? ` ${classNames.tab}` : ''}`} data-size={size} id={tabId} aria-controls={panelId} aria-selected={item.value === selected} aria-keyshortcuts={closable ? 'Delete' : undefined} aria-describedby={closable && !item.disabled ? closeHint : undefined} tabIndex={item.value === entry ? 0 : -1} disabled={item.disabled} onClick={() => setCurrent(item.value)} onKeyDown={event => onKeyDown(event, index)} onPointerEnter={closable ? () => hoverClose(index, true) : undefined} onPointerLeave={closable ? () => hoverClose(index, false) : undefined}>{item.label}</button>;
       return closable ? <div className="idsTabs-item" key={item.value}>{tab}</div> : <React.Fragment key={item.value}>{tab}</React.Fragment>;
     })}
     <span ref={indicator} className="idsTabs-indicator" aria-hidden="true" hidden />
@@ -466,10 +493,10 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({i
       <button ref={node => { closeRefs.current[index] = node; }} type="button" className={`idsTabs-close${classNames?.closeButton ? ` ${classNames.closeButton}` : ''}`} tabIndex={-1} disabled={item.disabled} aria-label={closeName(item)} data-selected={item.value === selected ? true : undefined} onMouseDown={event => event.preventDefault()} onClick={() => requestClose(index)}><XIcon /></button>
     </span>)}
   </div>}{showScroll && scrollButton(-1)}{showScroll && scrollButton(1)}{showAll && <div ref={allTabs} className="idsTabs-allTabs" {...trackFocus}>
-    <Popover label={text.allTabs} placement="bottom-end" open={allOpen} onOpenChange={setAllOpen} trigger={<IconButton size={size} label={text.allTabs!} tooltip><MenuIcon /></IconButton>}>
+    <Popover label={text.allTabs} placement="bottom-end" open={allOpen} onOpenChange={setAllOpen} trigger={<IconButton size={size} className={classNames?.allTabsButton} label={text.allTabs!} tooltip><MenuIcon /></IconButton>}>
       {allOpen && <div ref={allList} className="idsTabs-allList" onKeyDown={moveInList}>
         {items.map(item => <button key={item.value} type="button" className="idsControl idsTabs-allItem" data-size={size} aria-current={item.value === selected ? 'true' : undefined} disabled={item.disabled} onClick={() => chooseFromList(item.value)}><span className="idsTabs-allLabel">{item.label}</span>{item.value === selected && <CheckIcon />}</button>)}
       </div>}
     </Popover>
-  </div>}{items.map((item, index) => <div key={item.value} className={`idsTabs-panel${classNames?.panel ? ` ${classNames.panel}` : ''}`} role="tabpanel" id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`} hidden={item.value !== selected} tabIndex={0}>{item.content}</div>)}</div>;
+  </div>}{items.map((item, index) => 'panelId' in item ? null : <div key={item.value} className={`idsTabs-panel${classNames?.panel ? ` ${classNames.panel}` : ''}`} role="tabpanel" id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`} hidden={item.value !== selected} tabIndex={0}>{item.content}</div>)}</div>;
 });

@@ -4642,7 +4642,7 @@
         "optional": true
       },
       "items": {
-        "type": "readonly TabOption[]",
+        "type": "readonly (ExternalTabOption | TabOption)[]",
         "optional": false
       },
       "label": {
@@ -4686,8 +4686,38 @@
         "optional": true
       },
       "value": {
+        "type": "null | string | undefined",
+        "optional": true
+      }
+    },
+    "ExternalTabOption": {
+      "closable": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "closeLabel": {
         "type": "string | undefined",
         "optional": true
+      },
+      "disabled": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "panelId": {
+        "type": "string",
+        "optional": false
+      },
+      "tabId": {
+        "type": "string",
+        "optional": false
+      },
+      "value": {
+        "type": "string",
+        "optional": false
       }
     },
     "TabOption": {

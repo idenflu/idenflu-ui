@@ -150,6 +150,7 @@ const contracts = {
   TableHeaderCell: "Pick<ComponentProps<typeof UI.TableHeaderCell>, 'scope'>",
   Pagination: "Pick<ComponentProps<typeof UI.Pagination>, 'page' | 'pageCount' | 'onPageChange' | 'previousLabel' | 'nextLabel' | 'pageLabel' | 'aria-label' | 'size' | 'ref'>",
   Tabs: "Pick<ComponentProps<typeof UI.Tabs>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'onClose' | 'orientation' | 'size' | 'id' | 'onFocus' | 'onBlur' | 'showScrollButtons' | 'showAllTabsButton' | 'className' | 'classNames' | 'ref'>",
+  ExternalTabOption: "Pick<UI.ExternalTabOption, 'value' | 'label' | 'disabled' | 'closable' | 'closeLabel' | 'tabId' | 'panelId'>",
   TabOption: "Pick<UI.TabOption, 'value' | 'label' | 'content' | 'disabled' | 'closable' | 'closeLabel'>",
   TextField: "Pick<ComponentProps<typeof UI.TextField>, 'label' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'required' | 'requiredMark' | 'readOnly' | 'disabled' | 'helperText' | 'error' | 'ref' | 'type' | 'hideLabel' | 'clearable' | 'action' | 'prefix' | 'suffix' | 'prefixDecorative' | 'suffixDecorative' | 'variant' | 'className' | 'classNames' | 'alignment' | 'labelPosition' | 'size'>",
   TextArea: "Pick<ComponentProps<typeof UI.TextArea>, 'label' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'required' | 'requiredMark' | 'readOnly' | 'disabled' | 'helperText' | 'error' | 'ref' | 'rows' | 'maxLength' | 'variant' | 'alignment' | 'hideLabel' | 'labelPosition' | 'className' | 'classNames' | 'size' | 'autoHeight' | 'maxRows'>",
@@ -313,6 +314,7 @@ export function normalizeDocText(text) {
 // attributes it inherits. A Pick contract must list each of them; a prop that is deliberately
 // left out of the reference tables needs an entry here with the reason.
 export const contractExclusions = {
+  ExternalTabOption: { content: '외부 패널의 내용은 앱이 렌더링합니다. 내부 패널과 동시에 전달하지 못하도록 never로 선언합니다.' },
   Badge: { shape: '텍스트 Badge 전용 속성으로, 알림 대상에 붙이는 count와 dot에서는 사용할 수 없습니다. Migration에서 전환 방법을 안내합니다.' },
 };
 

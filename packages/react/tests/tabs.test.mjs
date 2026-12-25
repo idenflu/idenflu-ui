@@ -590,3 +590,76 @@ test('a tab removed after a declined or waiting request leaves focus in an outsi
     }finally{await f.dispose();}
   }
 });
+
+test('external panels keep stable IDs, support no selection and leave panel mounting to the app', async () => {
+  const node = document.createElement('div');
+  document.body.append(node);
+  const root = createRoot(node);
+  const changes = [];
+  const items = ['one','two','three'].map(value => ({
+    value, label: value, disabled: value === 'one', tabId: 'tab-' + value, panelId: 'panel-' + value,
+  }));
+  const render = (value, options = items) => act(async () => root.render(h(Tabs, {
+    label: '작업', value, items: options, onValueChange: key => changes.push(key),
+  })));
+  try {
+    await render(null);
+    assert.equal(node.querySelector('[role=tabpanel]'), null);
+    assert.equal(selected(node), null);
+    const second = node.querySelector('#tab-two');
+    assert.equal(second.getAttribute('aria-controls'), 'panel-two');
+    assert.equal(second.tabIndex, 0);
+    second.focus();
+    await key(second, 'ArrowRight');
+    assert.deepEqual(changes, ['three']);
+    assert.equal(selected(node), null);
+    assert.equal(document.activeElement, node.querySelector('#tab-three'));
+    await render('three', items.slice(1));
+    assert.equal(selected(node).id, 'tab-three');
+    assert.equal(selected(node).getAttribute('aria-controls'), 'panel-three');
+    await render('missing');
+    assert.equal(selected(node), second);
+    await render(null, [{value: 'local', label: 'local', content: '내부 패널'}, ...items]);
+    assert.equal(node.querySelectorAll('[role=tabpanel]').length, 1);
+    assert.equal(node.querySelector('[role=tabpanel]').hidden, true);
+    assert.equal(selected(node), null);
+    assert.deepEqual(changes, ['three']);
+  } finally {
+    await act(async () => root.unmount());
+    node.remove();
+  }
+});
+
+test('an all-tabs choice follows a delayed selection unless focus left the list', async () => {
+  const restore = withAllTabsWidth();
+  const node = document.createElement('div');
+  const outside = document.createElement('input');
+  document.body.append(node, outside);
+  const root = createRoot(node);
+  const render = value => act(async () => root.render(h(Tabs, {
+    value, label: '작업', classNames: {allTabsButton: 'all-work'},
+    items: ['a', 'b'].map(key => ({value: key, label: key, tabId: key, panelId: 'panel-' + key})),
+  })));
+  try {
+    await render('a');
+    const resize = measure(node, {content: 900});
+    await resize(900);
+    assert.ok(allTabsButton(node).classList.contains('all-work'));
+    await press(allTabsButton(node));
+    await click(listItems(node)[1]);
+    await render('a');
+    assert.equal(document.activeElement.id, 'a');
+    await render('b');
+    assert.equal(document.activeElement.id, 'b');
+    await press(allTabsButton(node));
+    await click(listItems(node)[0]);
+    outside.focus();
+    await render('a');
+    assert.equal(document.activeElement, outside);
+  } finally {
+    await act(async () => root.unmount());
+    node.remove();
+    outside.remove();
+    restore();
+  }
+});
