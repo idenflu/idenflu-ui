@@ -10,19 +10,37 @@ import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { useValue } from "../../shared/use-value";
 import { useFormReset } from "../../shared/use-form-reset";
 import { searchKey } from "../../shared/search-key";
-import { useSearchText } from "../../shared/use-search-text";
 import { useTypeahead } from "../../shared/use-typeahead";
 import { useOutsidePress } from "../../shared/use-outside-press";
 import { InlineSelectTags } from "./InlineSelectTags";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { PopupLayer } from "../../shared/PopupLayer";
 import { inertProps } from "../../shared/inert";
-import { clampPopupPosition, popupViewport } from "../../shared/popup-position";
 import { Button } from "../button/Button";
 import { KeyboardArrowDownIcon, XIcon } from "../../icons";
 import { useLocale } from "../locale/LocaleProvider";
 import { NativeSelect } from "./NativeSelect";
 import { SelectOptionRow } from "./SelectOptionRow";
+import {
+  applyBulkValues,
+  bulkDeselects,
+  customOptionsOf,
+  firstValue,
+  matchesSearch,
+  newCustomValue,
+  optionForText,
+  searchResults,
+  stepValue,
+  toggleValue,
+} from "./select-model";
+import { useSelectQuery } from "./use-select-query";
+import { useSelectedOptions } from "./use-selected-options";
+import {
+  useActiveOptionScroll,
+  usePopupPlacement,
+  useSelectFocus,
+  useValuesPopupDismiss,
+} from "./use-select-dom";
 
 /** 선택 목록의 옵션 하나입니다. */
 export interface SelectOption {
@@ -460,108 +478,29 @@ const SelectCore = ({
   const valuesList = React.useRef<HTMLUListElement>(null);
   const [open, setOpen] = React.useState(false);
   const [valuesOpen, setValuesOpen] = React.useState(false);
-  const [query, setQuery] = React.useState("");
-  const searchText = useSearchText(query);
+  const { query, searchText, changeQuery } = useSelectQuery(onQueryChange);
   const typeahead = useTypeahead();
   const [active, setActive] = React.useState<string | null>(null);
   const [attempted, setAttempted] = React.useState(false);
   // Counts clear-button activations so the commit that applies one can restore focus.
   const [clearRequest, setClearRequest] = React.useState(0);
-  // The search text last reported to onQueryChange, so each change is reported once.
-  const reportedQuery = React.useRef("");
-  const changeQuery = (next: string) => {
-    setQuery(next);
-    searchText.release();
-    if (reportedQuery.current === next) return;
-    reportedQuery.current = next;
-    onQueryChange?.(next);
-  };
-  // Server results replace options on every search, so a selection may be missing from them.
   const server = Boolean(searchable) && searchMode === "server";
   const status = searchable ? searchStatus : "success";
   // Results that do not belong to the current search text can neither be shown nor chosen.
   const resultsPending = status !== "success";
   const retryAvailable =
     status === "error" && Boolean(onRetry) && !disabled && !readOnly;
-  // The option last shown for each selected value. Its disabled flag is the
-  // latest availability: only a successful result, the user's choice or a
-  // change in saved availability updates it, so a value missing from the results or
-  // stale options shown while loading or after an error never re-enables it.
-  // Saved values stay after deselection because form reset can bring them back.
-  const remembered = React.useRef(new Map<string, SelectOption>());
-  // The disabled flag of each saved option as last applied.
-  const savedDisabled = React.useRef(new Set<string>());
-  const remember = (items: readonly SelectOption[]) => {
-    if (server) for (const item of items) remembered.current.set(item.value, item);
-  };
   // A bulk selection may contain every option. Look up each value once per row.
   const selectedSet = new Set(selected);
-  const selectedOptions: SelectOption[] = [];
   const custom = Boolean(searchable) && allowCustomValue;
-  // A server value without a record or a custom value has no app-specific fields. Never
-  // pass this temporary label to a typed renderer or cache it as a real option.
-  let unresolved: Set<string> | undefined;
-  const savedByValue = new Map<string, SelectOption>();
-  if (server) {
-    // Index once per result set, even when every row is selected.
-    const current = new Map<string, SelectOption>();
-    for (const option of knownOptions ?? []) savedByValue.set(option.value, option);
-    for (const option of options)
-      if (selectedSet.has(option.value)) current.set(option.value, option);
-    for (const value of selectedSet) {
-      if (value === "") continue;
-      const saved = savedByValue.get(value);
-      const memory = remembered.current.get(value);
-      // Labels: the current results take precedence over the saved and remembered options.
-      const shown = current.get(value) ?? saved ?? memory;
-      if (!shown) {
-        (unresolved ??= new Set()).add(value);
-        selectedOptions.push({ value, label: value });
-        continue;
-      }
-      // A saved option that newly arrives disabled, or whose flag the app flips, is new
-      // information. One that arrives with only a label keeps what is already known.
-      const savedChange =
-        saved !== undefined && savedDisabled.current.has(value) !== Boolean(saved.disabled);
-      const result = status === "success" ? current.get(value) : undefined;
-      const availability = result ?? (savedChange ? saved : memory) ?? saved;
-      const unavailable = Boolean(availability?.disabled);
-      selectedOptions.push(
-        Boolean(shown.disabled) === unavailable ? shown : { ...shown, disabled: unavailable }
-      );
-    }
-  } else {
-    for (const option of options)
-      if (selectedSet.has(option.value)) selectedOptions.push(option);
-    if (custom && selectedOptions.length < selectedSet.size) {
-      const found = new Set(selectedOptions.map((option) => option.value));
-      for (const value of selectedSet) {
-        if (value === "" || found.has(value)) continue;
-        (unresolved ??= new Set()).add(value);
-        selectedOptions.push({ value, label: value });
-      }
-    }
-  }
-  useClientLayoutEffect(() => {
-    const memory = remembered.current,
-      seen = savedDisabled.current;
-    if (!server) {
-      memory.clear();
-      seen.clear();
-      return;
-    }
-    for (const value of [...memory.keys()])
-      if (!selectedSet.has(value) && !savedByValue.has(value)) memory.delete(value);
-    for (const value of seen)
-      if (!savedByValue.has(value)) seen.delete(value);
-    // Keep labels provided with saved values even if the parent later drops that list.
-    for (const option of selectedOptions) {
-      if (unresolved?.has(option.value)) continue;
-      memory.set(option.value, option);
-      if (savedByValue.get(option.value)?.disabled) seen.add(option.value);
-      else seen.delete(option.value);
-    }
-  });
+  const { selectedOptions, unresolved, remember } = useSelectedOptions(
+    server,
+    custom,
+    selectedSet,
+    options,
+    knownOptions,
+    status
+  );
   // Values shown as selected that the form cannot submit. A disabled field submits nothing.
   const unavailableOptions = disabled
     ? []
@@ -665,35 +604,21 @@ const SelectCore = ({
     if (!open || !custom) openCustom.current.clear();
     else unresolved?.forEach((value) => openCustom.current.add(value));
   });
-  const customOptions: SelectOption[] = [];
-  if (custom) {
-    const values = new Set([...openCustom.current, ...(unresolved ?? [])]);
-    if (values.size) for (const option of options) values.delete(option.value);
-    for (const value of values) customOptions.push({ value, label: value });
-  }
+  const customOptions = custom
+    ? customOptionsOf([...openCustom.current, ...(unresolved ?? [])], options)
+    : [];
   const listed = customOptions.length ? [...provided, ...customOptions] : provided;
-  // Typed text that names no listed option. Text that differs only in case or spacing, or
-  // equals the value of an option, belongs to that option.
-  const customText = (typed: string) => {
-    const value = typed.trim();
-    if (!custom || !value) return null;
-    const key = searchKey(value);
-    return listed.some((option) => option.value === value || searchKey(option.label) === key)
-      ? null
-      : value;
-  };
+  const customText = (typed: string) => (custom ? newCustomValue(typed, listed) : null);
   const isSelected = (option: SelectOption) =>
     option === emptyOption ? !selected.length : selectedSet.has(option.value);
-  // The empty item is a starting position only for an empty field, so Enter pressed right after
-  // opening the list never removes a selection.
   const firstOf = (items: readonly SelectOption[]) =>
-    items.find((option) => option !== emptyOption || !selected.length)?.value ?? null;
+    firstValue(items, emptyOption, selected.length > 0);
   // The first enabled option whose label matches typed text. Server results are not known yet.
   const localMatch = (next: string) => {
     if (server) return null;
     const key = searchKey(next);
     const matches = listed.filter(
-      (option) => !option.disabled && searchKey(option.label).includes(key)
+      (option) => !option.disabled && matchesSearch(option, key)
     );
     return key ? matches[0]?.value ?? customText(next) : firstOf(matches);
   };
@@ -711,17 +636,7 @@ const SelectCore = ({
   };
   const results = resultsPending
     ? []
-    : filter
-    ? listed.filter((option) => searchKey(option.label).includes(filter))
-    : server && query.trim()
-    ? // The empty item is not a result of the search, and the app does not search custom values.
-      listed.filter(
-        (option) =>
-          option !== emptyOption &&
-          (!customOptions.includes(option) ||
-            searchKey(option.label).includes(searchKey(query)))
-      )
-    : listed;
+    : searchResults(listed, filter, server && query, emptyOption, customOptions);
   const newValue = resultsPending ? null : customText(searchText.text);
   const newOption: SelectOption | null =
     newValue === null ? null : { value: newValue, label: text.customValue(newValue) };
@@ -745,18 +660,11 @@ const SelectCore = ({
         .map((option) => option.value)
         .filter(Boolean)
     : [];
-  const bulkDeselect =
-    bulkValues.length > 0 &&
-    bulkValues.every((value) => selectedSet.has(value));
+  const bulkDeselect = bulkDeselects(bulkValues, selectedSet);
   const applyBulk = () => {
     if (disabled || readOnly || !onSelectMany || !bulkValues.length) return;
-    const next = new Set(selectedSet);
-    for (const value of bulkValues) {
-      if (bulkDeselect) next.delete(value);
-      else next.add(value);
-    }
     if (!bulkDeselect) remember(enabled.filter(isProvided));
-    onSelectMany([...next]);
+    onSelectMany(applyBulkValues(selectedSet, bulkValues, bulkDeselect));
   };
   // Single selection hides its clear button when nothing visible is selected.
   const canClear =
@@ -768,24 +676,19 @@ const SelectCore = ({
     setClearRequest((count) => count + 1);
     onClear();
   };
-  useClientLayoutEffect(() => {
-    const field = root.current;
-    if (!clearRequest || selected.length || !field) return;
-    // The clear button is now disabled or hidden. Replace only the focus it loses,
-    // never focus the user or the parent already moved elsewhere.
-    const owner = field.ownerDocument,
-      focused = owner.activeElement;
-    if (focused && focused !== owner.body && !field.contains(focused)) return;
-    (searchInput || (open && searchable) ? search : trigger).current?.focus();
-  }, [clearRequest]);
-  // The closed SearchSelect input shows the selected label. Selecting it lets the next
-  // key start a new search instead of adding to that label, as after a move with Tab.
   const shownLabel = selectedLabels[0];
-  useClientLayoutEffect(() => {
-    const input = search.current;
-    if (searchInput && !open && input && input.ownerDocument.activeElement === input)
-      input.select();
-  }, [searchInput, open, shownLabel, emptyShown]);
+  useSelectFocus(
+    root,
+    search,
+    trigger,
+    open,
+    searchable,
+    searchInput,
+    selected.length,
+    clearRequest,
+    shownLabel,
+    emptyShown
+  );
   useFormReset(root, () => {
     onReset();
     setOpen(false);
@@ -795,46 +698,18 @@ const SelectCore = ({
     setAttempted(false);
   });
 
-  useClientLayoutEffect(() => {
-    const popup = popupElement.current,
-      anchor = root.current,
-      win = popup?.ownerDocument.defaultView;
-    if (!open || popupStrategy !== "absolute" || !popup || !anchor || !win) return;
-    const update = () => {
-      // Measure from the stylesheet position so a wider list can shift back inside the viewport.
-      popup.style.left = "";
-      const bounds = popup.getBoundingClientRect(),
-        anchorBounds = anchor.getBoundingClientRect();
-      if (!bounds.width) return;
-      const rtl = win.getComputedStyle(anchor).direction === "rtl";
-      const viewport = popupViewport(popup, win);
-      const left = clampPopupPosition(
-        rtl ? anchorBounds.right - bounds.width : anchorBounds.left,
-        viewport.left,
-        viewport.right,
-        bounds.width
-      );
-      const scale = popup.offsetWidth ? bounds.width / popup.offsetWidth : 1;
-      if (Math.abs(left - bounds.left) >= 0.5)
-        popup.style.left = `${(left - bounds.left) / (scale || 1)}px`;
-    };
-    update();
-    win.addEventListener("resize", update);
-    return () => {
-      win.removeEventListener("resize", update);
-      popup.style.left = "";
-    };
-  }, [open, popupStrategy, options, query, visible.length, status]);
+  usePopupPlacement(open, popupStrategy, root, popupElement, [
+    options,
+    query,
+    visible.length,
+    status,
+  ]);
 
   // Leaving a SearchSelect that accepts custom values keeps the text the field shows. Only
   // Escape goes back to the previous value.
   const keepTypedText = () => {
     if (!custom || !searchInput || !open || disabled || readOnly || !query.trim()) return;
-    const key = searchKey(query);
-    const enabledOptions = listed.filter((option) => !option.disabled);
-    const option =
-      enabledOptions.find((item) => searchKey(item.label) === key) ??
-      enabledOptions.find((item) => item.value === query.trim());
+    const option = optionForText(listed, query);
     const next = option ? option.value : customText(query);
     if (next === null || (option && isSelected(option))) return;
     if (option && isProvided(option)) remember([option]);
@@ -897,44 +772,14 @@ const SelectCore = ({
   const valuesAvailable = Boolean(inline && readOnly && !disabled);
   const showValues = valuesOpen && valuesAvailable;
   const valuesId = `${id}-values`;
-  const closeValues = (restoreFocus = false) => {
-    setValuesOpen(false);
-    if (restoreFocus)
-      root.current?.querySelector<HTMLButtonElement>("button.idsSelect-more")?.focus();
-  };
-  useEscapeLayer(showValues, valuesPopup, () => closeValues(true));
-  React.useEffect(() => {
-    if (!valuesAvailable) setValuesOpen(false);
-  }, [valuesAvailable]);
-  React.useEffect(() => {
-    const owner = root.current?.ownerDocument;
-    if (!showValues || !owner) return;
-    const dismiss = (event: Event) => {
-      if (!root.current?.contains(event.target as Node)) setValuesOpen(false);
-    };
-    owner.addEventListener("pointerdown", dismiss);
-    owner.addEventListener("focusin", dismiss);
-    return () => {
-      owner.removeEventListener("pointerdown", dismiss);
-      owner.removeEventListener("focusin", dismiss);
-    };
-  }, [showValues]);
-  const move = (delta: number) => {
-    if (!enabled.length) {
-      setActive(null);
-      return;
-    }
-    const index = enabled.findIndex((option) => option.value === activeValue);
-    setActive(
-      enabled[
-        index < 0
-          ? delta > 0
-            ? 0
-            : enabled.length - 1
-          : (index + delta + enabled.length) % enabled.length
-      ].value
-    );
-  };
+  const closeValues = useValuesPopupDismiss(
+    root,
+    valuesPopup,
+    showValues,
+    valuesAvailable,
+    setValuesOpen
+  );
+  const move = (delta: number) => setActive(stepValue(enabled, activeValue, delta));
   const selectOption = (value: string) => {
     if (newOption && value === newOption.value) {
       if (readOnly) return;
@@ -966,12 +811,13 @@ const SelectCore = ({
   // Tab from the popup search reaches the search clear and bulk buttons before leaving the list.
   const popupActionAfterSearch =
     bulkAvailable && (query !== "" || bulkValues.length > 0);
+  const tabOut = () => {
+    keepTypedText();
+    setOpen(false);
+    changeQuery("");
+  };
   const closeOnTabOut = (event: React.KeyboardEvent, last: boolean) => {
-    if (event.key === "Tab" && !event.shiftKey && last) {
-      keepTypedText();
-      setOpen(false);
-      changeQuery("");
-    }
+    if (event.key === "Tab" && !event.shiftKey && last) tabOut();
   };
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (readOnly) return;
@@ -984,9 +830,7 @@ const SelectCore = ({
         ((multiple && popupActionAfterSearch) || retryAvailable)
       )
         return;
-      keepTypedText();
-      setOpen(false);
-      changeQuery("");
+      tabOut();
       return;
     }
     // Keys pressed while an input method composes text, including Safari's Enter
@@ -1051,18 +895,7 @@ const SelectCore = ({
         {prefixIcon}
       </span>
     ) : null;
-  React.useEffect(() => {
-    const list = popupOptions.current;
-    if (!open || !list || activeIndex < 0) return;
-    const option = list.ownerDocument.getElementById(`${id}-option-${activeIndex}`);
-    if (!option) return;
-    const listBounds = list.getBoundingClientRect();
-    const optionBounds = option.getBoundingClientRect();
-    if (optionBounds.top < listBounds.top)
-      list.scrollTop += optionBounds.top - listBounds.top;
-    else if (optionBounds.bottom > listBounds.bottom)
-      list.scrollTop += optionBounds.bottom - listBounds.bottom;
-  }, [open, activeIndex, id]);
+  useActiveOptionScroll(open, popupOptions, activeIndex, id);
   // Select places it over the trigger, which cannot hold a button; SearchSelect ends its search group with it.
   const valueClear =
     clearable && !multiple ? (
@@ -1079,7 +912,6 @@ const SelectCore = ({
     ) : null;
   const triggerClass = classNames?.trigger ? ` ${classNames.trigger}` : "";
   const popupClass = classNames?.popup ? ` ${classNames.popup}` : "";
-  const optionClass = classNames?.option ? ` ${classNames.option}` : "";
   // Only a search that succeeded without results is reported as empty.
   const listStatus =
     status === "loading"
@@ -1092,6 +924,7 @@ const SelectCore = ({
       : server && !query.trim()
       ? text.searchPrompt
       : text.noResults;
+  const optionClass = classNames?.option ? ` ${classNames.option}` : "";
   const popup = (
     <PopupLayer
       open={open}
@@ -1629,13 +1462,7 @@ export const MultiSelect = React.forwardRef<
       selected={selected}
       onClear={() => setSelected([])}
       onSelectMany={setSelected}
-      onSelect={(next) =>
-        setSelected(
-          selected.includes(next)
-            ? selected.filter((item) => item !== next)
-            : [...selected, next]
-        )
-      }
+      onSelect={(next) => setSelected(toggleValue(selected, next))}
       onReset={reset}
     />
   );
