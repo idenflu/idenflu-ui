@@ -734,6 +734,8 @@ test('forced colors tell the series apart by marker, pattern and outline', {tag:
 test('nothing in a chart depends on a background, which paper leaves out', async ({page}) => {
   await openCharts(page);
   await page.emulateMedia({media:'print'});
+  // The fixed skip link must not print over the preceding page's charts.
+  await expect(page.locator('.skip-link')).toBeHidden();
   const painted = await page.locator('.route-view :is(.idsChart-root, .idsSparkline-root, .idsProportionBar-root)').evaluateAll(charts => charts.flatMap(chart =>
     [chart, ...chart.querySelectorAll('*')].filter(node => {
       const style = getComputedStyle(node);

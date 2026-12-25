@@ -281,6 +281,10 @@
   box-shadow: inset 0 0 0 2px var(--ids-focus), inset 0 0 0 4px var(--ids-canvas);
   transform: translateY(0);
 }
+/* A fixed link translated above each printed page can cover the previous page. */
+@media print {
+  .skip-link { display: none; }
+}
 /*
  * Visually hidden text for the documentation, including table captions that name a
  * table for assistive technology. The element stays in the accessibility tree but
