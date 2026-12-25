@@ -20,7 +20,7 @@ import {
   Tree,
   type TreeNode,
 } from "@idenflu/idf-ui-react";
-import { XIcon, SearchIcon, MenuIcon, CheckIcon, KeyboardArrowRightIcon, BellIcon, CheckCircleIcon, FolderIcon, KeyboardArrowDownIcon, UserIcon, SettingsIcon, TrashIcon, ArrowRightIcon } from "@idenflu/idf-ui-react/icons";
+import { XIcon, SearchIcon, MenuIcon, KeyboardArrowRightIcon, BellIcon, CheckCircleIcon, FolderIcon, KeyboardArrowDownIcon, UserIcon, SettingsIcon, TrashIcon, ArrowRightIcon } from "@idenflu/idf-ui-react/icons";
 import { SiteSettings, ThemeControl } from "./controls";
 import { initialWorkspaceRoles, type WorkspaceRole } from "./layout-role-data";
 import { RoleManagementPage } from "./layout-role-management";
@@ -105,7 +105,8 @@ const withTab = (tabs: WorkspaceTab[], tab: WorkspaceTab) =>
 // A close that would discard the registration draft waits here until the user confirms it.
 type WorkTabCloseRequest =
   | { scope: "tab"; key: string }
-  | { scope: "others" | "all" };
+  // The tabs the menu listed when it ran. Tabs opened while the dialog waits are not among them.
+  | { scope: "others" | "all"; values: readonly string[] };
 const discardTitles: Record<WorkTabCloseRequest["scope"], string> = {
   tab: "컨베이어 등록 탭을 닫을까요?",
   others: "다른 작업 탭을 닫을까요?",
@@ -233,59 +234,6 @@ function SidebarNavigation({
         <span>버전</span>
         <span>{packageVersionLabel}</span>
       </footer>
-    </div>
-  );
-}
-
-function WorkspaceTabsToolbar({
-  items,
-  onSelect,
-}: {
-  items: {
-    value: string;
-    label: string;
-    disabled?: boolean;
-    current?: boolean;
-  }[];
-  onSelect: (value: string) => void;
-}) {
-  return (
-    <div className="layout-tabs-toolbar">
-      <DropdownMenu
-        placement="bottom-end"
-        label="열린 탭과 탭 관리"
-        classNames={{ popup: "layout-tabs-menu" }}
-        trigger={
-          <IconButton
-            label="열린 탭 메뉴"
-            tooltip
-            tooltipPlacement="bottom"
-            className="layout-tabs-trigger"
-          >
-            <MenuIcon />
-            <span className="layout-tabs-trigger-label">열린 탭</span>
-          </IconButton>
-        }
-        onSelect={onSelect}
-      >
-        {items.map((item) => (
-          <DropdownMenuItem
-            key={item.value}
-            value={item.value}
-            disabled={item.disabled}
-            className="layout-tabs-menu-item"
-            data-current={item.current || undefined}
-          >
-            {item.label}
-            {item.current && (
-              <>
-                <span className="sr-only"> (현재)</span>
-                <CheckIcon />
-              </>
-            )}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenu>
     </div>
   );
 }
@@ -542,21 +490,18 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
     }
     removeTab(key);
   };
-  const applyWorkTabClose = (scope: "others" | "all") => {
-    if (scope === "all") {
-      setTabs([{ key: "home", page: "home" }]);
-      setActive("home");
-    } else
-      setTabs((values) =>
-        values.filter((tab) => tab.page === "home" || tab.key === active)
-      );
-  };
-  const closeWorkTabs = (scope: "others" | "all") => {
-    const closing = tabs.filter(
-      (tab) => tab.page !== "home" && (scope === "all" || tab.key !== active)
+  // Closes exactly the listed tabs. The pinned home stays, and so does a selection outside the list.
+  const applyWorkTabClose = (values: readonly string[]) => {
+    const closing = new Set(values);
+    setTabs((current) =>
+      current.filter((tab) => tab.page === "home" || !closing.has(tab.key))
     );
-    if (discardsDraft(closing)) setCloseRequest({ scope });
-    else applyWorkTabClose(scope);
+    if (closing.has(active)) setActive("home");
+  };
+  const closeWorkTabs = (values: string[], scope: "others" | "all") => {
+    if (discardsDraft(tabs.filter((tab) => values.includes(tab.key))))
+      setCloseRequest({ scope, values });
+    else applyWorkTabClose(values);
   };
   const discardDraftAndClose = () => {
     const request = closeRequest;
@@ -567,7 +512,7 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
       return;
     }
     focusTabAfterClose.current = "always";
-    applyWorkTabClose(request.scope);
+    applyWorkTabClose(request.values);
   };
   const updateProject = (id: string, patch: Partial<Project>) => {
     setProjects((values) =>
@@ -1098,19 +1043,6 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
       `${project.name} ${project.id}`.toLocaleLowerCase().includes(needle)
     )
     .slice(0, 5);
-  const tabMenuItems = [
-    ...tabs.map((tab) => ({
-      value: `tab:${tab.key}`,
-      label: tabTitle(tab),
-      current: tab.key === active,
-    })),
-    {
-      value: "others",
-      label: "다른 작업 탭 닫기",
-      disabled: tabs.length <= (active === "home" ? 1 : 2),
-    },
-    { value: "all", label: "작업 탭 모두 닫기", disabled: tabs.length === 1 },
-  ];
   const workspaceTabItems = tabs.map((tab) => ({
     value: tab.key,
     label: (
@@ -1405,18 +1337,6 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
             screenFocus.current.set(active, target);
         }}
       >
-        {workTabs && (
-          <WorkspaceTabsToolbar
-            items={tabMenuItems}
-            onSelect={(value) => {
-              if (value.startsWith("tab:")) {
-                activate(value.slice(4));
-                return;
-              }
-              closeWorkTabs(value === "all" ? "all" : "others");
-            }}
-          />
-        )}
         <Tabs
           className="layout-workspace-tabs"
           classNames={{
@@ -1425,13 +1345,15 @@ export function WorkspaceLayoutSample({ layout }: { layout: WorkspaceLayout }) {
             panel: "layout-workspace-panel",
             closeButton: "layout-workspace-close",
             scrollButton: "layout-workspace-scroll",
+            allTabsButton: "layout-workspace-all",
           }}
-          showAllTabsButton={false}
+          showAllTabsButton={workTabs}
           showScrollButtons={workTabs}
           label="열린 업무 화면"
           value={active}
           onValueChange={activate}
           onClose={workTabs ? closeTab : undefined}
+          onCloseMany={workTabs ? closeWorkTabs : undefined}
           items={workspaceTabItems}
         />
       </main>

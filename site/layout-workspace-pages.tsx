@@ -344,6 +344,32 @@ const projectQueryDateTime = new Intl.DateTimeFormat("ko-KR", {
 type ProjectCriteria = { keyword: string; team: string; statuses: string[] };
 const statusFilterId = "status:";
 
+// Below this width the name and status share the first screen; other columns are reached by scrolling.
+const compactListWidth = 560;
+const selectionColumnWidth = 52;
+const compactStatusWidth = 100;
+
+/**
+ * Width of the area the table scrolls in, so the columns follow the panel rather than the window.
+ * 0 until it is measured; a hidden tab keeps the last width.
+ */
+function useScrollWidth(selector: string) {
+  const [root, setRoot] = React.useState<HTMLDivElement | null>(null);
+  const [width, setWidth] = React.useState(0);
+  React.useLayoutEffect(() => {
+    const scroll = root?.querySelector(selector);
+    if (!scroll || typeof ResizeObserver === "undefined") return;
+    const update = () => {
+      if (scroll.clientWidth) setWidth(scroll.clientWidth);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(scroll);
+    return () => observer.disconnect();
+  }, [root, selector]);
+  return [setRoot, root, width] as const;
+}
+
 export function ProjectsPage({
   page,
   projects,
@@ -495,13 +521,18 @@ export function ProjectsPage({
       return next.length === current.length ? current : next;
     });
   }, [availableIds]);
+  const [gridRef, , scrollWidth] = useScrollWidth(".layout-project-scroll");
+  const compact = scrollWidth > 0 && scrollWidth < compactListWidth;
+  // Only the default widths change. A width the user sets on a column stays.
   const columns: DataGridColumn<Project>[] = [
     {
       id: "name",
       header: "프로젝트",
       accessor: (row) => row.name,
-      width: 290,
-      minWidth: 200,
+      width: compact
+        ? Math.min(290, Math.max(120, scrollWidth - selectionColumnWidth - compactStatusWidth))
+        : 290,
+      minWidth: compact ? 120 : 200,
       filter: "text",
       cell: (row) => (
         <button
@@ -521,7 +552,7 @@ export function ProjectsPage({
       id: "status",
       header: "상태",
       accessor: (row) => row.status,
-      width: 120,
+      width: compact ? compactStatusWidth : 120,
       filter: "select",
       filterOptions: statuses,
       cell: (row) => (
@@ -643,8 +674,9 @@ export function ProjectsPage({
         />
       </FilterBar>
       <DataGrid
+        ref={gridRef}
         fillHeight
-        className="layout-project-grid"
+        className={`layout-project-grid${compact ? " layout-project-grid--compact" : ""}`}
         classNames={{
           toolbar: "layout-project-toolbar",
           tools: "layout-project-tools",

@@ -96,24 +96,56 @@ function fetchProjects(criteria: Criteria, outcome: Outcome) {
   });
 }
 
-const columns: DataGridColumn<Project>[] = [
-  {
-    id: "name", header: "프로젝트", accessor: (row) => row.name, minWidth: 200, flex: 2,
-    cell: (row) => (
-      <Box as="span" display="grid">
-        <span style={{ fontWeight: "var(--ids-font-weight-medium)" }}>{row.name}</span>
-        <Caption as="small">{row.id}</Caption>
-      </Box>
-    ),
-  },
-  { id: "team", header: "담당 팀", accessor: (row) => row.team, minWidth: 140, flex: 1 },
-  { id: "owner", header: "담당자", accessor: (row) => row.owner, width: 100, sortable: false },
-  {
-    id: "status", header: "상태", accessor: (row) => row.status, width: 110,
-    cell: (row) => <Chip color={statusColor(row.status)}>{row.status}</Chip>,
-  },
-  { id: "due", header: "마감일", accessor: (row) => row.due, width: 120 },
-];
+// Below this width the name and status share the first screen; other columns are reached by scrolling.
+const compactListWidth = 560;
+const compactStatusWidth = 100;
+
+/**
+ * Width of the area the table scrolls in, so the columns follow the panel rather than the window.
+ * 0 until it is measured; a hidden tab keeps the last width.
+ */
+function useScrollWidth(selector: string) {
+  const [root, setRoot] = React.useState<HTMLDivElement | null>(null);
+  const [width, setWidth] = React.useState(0);
+  React.useLayoutEffect(() => {
+    const scroll = root?.querySelector(selector);
+    if (!scroll || typeof ResizeObserver === "undefined") return;
+    const update = () => {
+      if (scroll.clientWidth) setWidth(scroll.clientWidth);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(scroll);
+    return () => observer.disconnect();
+  }, [root, selector]);
+  return [setRoot, root, width] as const;
+}
+
+/** Status follows the name, so they are compared without scrolling. */
+function projectColumns(width: number): DataGridColumn<Project>[] {
+  const compact = width > 0 && width < compactListWidth;
+  return [
+    {
+      id: "name", header: "프로젝트", accessor: (row) => row.name,
+      ...(compact
+        ? { width: Math.max(140, width - compactStatusWidth), minWidth: 140 }
+        : { minWidth: 200, flex: 2 }),
+      cell: (row) => (
+        <Box as="span" display="grid" minWidth={0} style={{ overflowWrap: "anywhere" }}>
+          <span style={{ fontWeight: "var(--ids-font-weight-medium)" }}>{row.name}</span>
+          <Caption as="small">{row.id}</Caption>
+        </Box>
+      ),
+    },
+    {
+      id: "status", header: "상태", accessor: (row) => row.status, width: compact ? compactStatusWidth : 110,
+      cell: (row) => <Chip color={statusColor(row.status)}>{row.status}</Chip>,
+    },
+    { id: "team", header: "담당 팀", accessor: (row) => row.team, minWidth: 140, flex: 1 },
+    { id: "owner", header: "담당자", accessor: (row) => row.owner, width: 100, sortable: false },
+    { id: "due", header: "마감일", accessor: (row) => row.due, width: 120 },
+  ];
+}
 
 const termStyle: React.CSSProperties = { color: "var(--ids-text-secondary)" };
 const detailStyle: React.CSSProperties = { margin: 0, minWidth: 0, overflowWrap: "anywhere" };
@@ -152,7 +184,13 @@ export function ProjectListDemo({ guide }: { guide?: React.ReactNode }) {
   const latest = React.useRef(0);
   const restoreFocus = React.useRef(false);
   const keywordInput = React.useRef<HTMLInputElement>(null);
-  const grid = React.useRef<HTMLDivElement>(null);
+  const [measureGrid, , scrollWidth] = useScrollWidth(".project-list-scroll");
+  const grid = React.useRef<HTMLDivElement | null>(null);
+  const gridRef = React.useCallback((node: HTMLDivElement | null) => {
+    grid.current = node;
+    measureGrid(node);
+  }, [measureGrid]);
+  const columns = projectColumns(scrollWidth);
 
   // The retry and reload buttons disappear while loading. Return focus to the list
   // afterwards, unless the user has already moved somewhere else.
@@ -312,8 +350,8 @@ export function ProjectListDemo({ guide }: { guide?: React.ReactNode }) {
           </Box>
         </Box>
       ) : <DataGrid
-        classNames={{ toolbar: "project-list-toolbar", tools: "project-list-tools" }}
-        ref={grid}
+        classNames={{ toolbar: "project-list-toolbar", tools: "project-list-tools", scroll: "project-list-scroll" }}
+        ref={gridRef}
         label="프로젝트 목록"
         rows={result.rows}
         columns={columns}

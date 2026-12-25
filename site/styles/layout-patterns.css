@@ -89,23 +89,15 @@
 .layout-notification-popover small { grid-column:1; color:var(--ids-text-secondary); font-size:max(10px,calc(var(--ids-font-size-base) - 2px)); line-height:1.5; }
 .layout-mobile-menu { display:none; }
 .layout-workspace-content { --layout-tab-height:max(44px,calc(var(--ids-control-base-height,36px) + 6px)); grid-area:content; position:relative; display:flex; flex-direction:column; min-width:0; min-height:0; overflow:hidden; }
-/* The toolbar sits above the positioned tabs root and the topbar one step higher so its popovers stay above the toolbar. Both stay below the sample's skip link. */
-.layout-tabs-toolbar { position:absolute; display:flex; right:0; top:0; width:44px; height:var(--layout-tab-height); border-bottom:1px solid var(--ids-border); background:var(--field-background); z-index:30; }
-.layout-tabs-toolbar .layout-tabs-trigger { width:44px; height:calc(var(--layout-tab-height) - 1px); min-width:0; min-height:0; padding:0; border-radius:0; font-size:max(10px,calc(var(--ids-font-size-base) - 2px)); }
-.layout-tabs-toolbar .layout-tabs-trigger[aria-expanded="true"] { background:var(--ids-surface-hover); }
-.layout-tabs-toolbar .layout-tabs-trigger:focus-visible { box-shadow:inset 0 0 0 2px var(--ids-focus); }
-.layout-tabs-toolbar .layout-tabs-menu { max-height:min(70dvh,480px); overflow-y:auto; }
-.layout-tabs-toolbar .layout-tabs-menu-item:focus:not(:focus-visible):not(:hover) { background:transparent; }
-.layout-tabs-toolbar .layout-tabs-menu-item:nth-last-child(2) { margin-top:var(--ids-space-01); border-top:1px solid var(--ids-border-subtle); }
-/* 현재 탭은 기본 Tabs의 전체 탭 목록과 같은 배경, 굵기, 확인 아이콘으로 구분한다. */
-.layout-tabs-toolbar .layout-tabs-menu-item[data-current="true"] { background:var(--ids-surface-selected); color:var(--ids-text-accent); font-weight:var(--ids-font-weight-semibold); }
-.layout-tabs-toolbar .layout-tabs-menu-item[data-current="true"] > svg { flex:none; width:16px; height:16px; margin-inline-start:auto; }
-.layout-tabs-trigger-label { display:none; }
+/* The topbar stays above the tabs so its popovers cover them, and below the sample's skip link. */
 .layout-workspace-tabs { display:flex; flex-direction:column; flex:1; min-height:0; overflow:hidden; }
-/* 업무 화면은 탭 닫기까지 할 수 있는 전용 메뉴를 두어 기본 전체 탭 버튼을 숨기고, 양 끝의 이동 버튼은 그대로 쓴다. */
-.layout-workspace-tabs > .layout-workspace-list { display:flex; gap:0; flex:none; height:var(--layout-tab-height); min-height:var(--layout-tab-height); padding:0; margin-right:44px; border-bottom:1px solid var(--ids-border); background:var(--field-background); scrollbar-width:none; }
+/* 전체 탭 목록과 일괄 닫기는 Tabs가 제공한다. 버튼 폭만큼의 목록 여백도 Tabs가 잡으므로 여기서 비우지 않는다. */
+.layout-workspace-tabs > .layout-workspace-list { display:flex; gap:0; flex:none; height:var(--layout-tab-height); min-height:var(--layout-tab-height); padding:0; border-bottom:1px solid var(--ids-border); background:var(--field-background); scrollbar-width:none; }
 .layout-workspace-tabs > .layout-workspace-list::-webkit-scrollbar { display:none; }
 .layout-workspace-tabs .layout-workspace-scroll { height:calc(var(--layout-tab-height) - 1px); min-height:0; border-radius:0; }
+.layout-workspace-tabs .layout-workspace-all { width:44px; height:calc(var(--layout-tab-height) - 1px); min-width:0; min-height:0; padding:0; border-radius:0; background:var(--field-background); }
+.layout-workspace-tabs .layout-workspace-all[aria-expanded="true"] { background:var(--ids-surface-hover); }
+.layout-workspace-tabs .layout-workspace-all:focus-visible { box-shadow:inset 0 0 0 2px var(--ids-focus); }
 .layout-workspace-list .layout-workspace-tab { display:flex; justify-content:center; align-items:center; flex:none; height:calc(var(--layout-tab-height) - 1px); max-width:260px; padding-inline:var(--ids-space-04); border:0; border-radius:0; font-size:max(10px,calc(var(--ids-font-size-base) - 2px)); white-space:nowrap; background:transparent; }
 .layout-workspace-list .layout-workspace-tab[aria-keyshortcuts="Delete"] { padding-inline-end:44px; }
 .layout-workspace-tabs .layout-workspace-tab > span:not(.sr-only) { overflow:hidden; text-overflow:ellipsis; }
@@ -127,6 +119,8 @@
   flex:1;
   min-height:auto;
 }
+/* A narrow name column wraps, so the smallest row area holds one row of a two-line name and its ID. */
+.layout-page-content > .layout-project-grid--compact { --layout-grid-rows-min:calc(var(--ids-line-height-body) * 3 + var(--ids-line-height-caption) + var(--ids-space-02)); }
 .layout-project-grid[data-density="compact"] { --layout-grid-header-min:max(40px,calc(var(--ids-control-base-height) + var(--ids-space-02))); }
 .layout-project-grid:has(.layout-project-tools [aria-pressed="true"][aria-controls]) {
   --layout-grid-body-min:calc(var(--layout-grid-header-min) + var(--ids-control-base-height) + var(--ids-space-03) + var(--layout-grid-rows-min) + 2px);
@@ -416,10 +410,9 @@ dialog.layout-project-detail-dialog { width:min(920px,calc(100% - 48px)); }
   .layout-page-heading { margin-bottom:var(--ids-space-05); }
   .layout-page-heading .page-header-actions > .button { width:100%; }
   .layout-panel { padding:var(--ids-space-04); }
-  .layout-tabs-toolbar, .layout-tabs-toolbar .layout-tabs-trigger { width:80px; }
-  .layout-tabs-trigger svg, .layout-tabs-toolbar [role="tooltip"] { display:none; }
-  .layout-tabs-trigger-label { display:inline; }
-  .layout-workspace-tabs > .layout-workspace-list { margin-right:80px; overflow:hidden; container-type:inline-size; }
+  .layout-workspace-tabs > .layout-workspace-list { overflow:hidden; container-type:inline-size; }
+  /* Only the active tab remains on this line. The all-tabs menu switches screens. */
+  .layout-workspace-tabs .layout-workspace-scroll { display:none; }
   .layout-workspace-list .layout-workspace-tab[aria-selected="false"] { display:none; }
   .layout-workspace-tabs .layout-workspace-list .layout-workspace-tab { justify-content:flex-start; width:100cqw; max-width:none; }
   .layout-workspace-tabs .layout-workspace-close { opacity:1; pointer-events:auto; }

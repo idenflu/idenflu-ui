@@ -92,8 +92,8 @@ test('workspace overflow controls scroll tabs without changing the selection', a
   await expect(next).toBeDisabled();
   await expect(previous).toBeEnabled();
 
-  await page.getByRole('button', { name: '열린 탭 메뉴', exact: true }).click();
-  await page.getByRole('menuitem', { name: '진행 중 프로젝트', exact: true }).click();
+  await page.getByRole('button', { name: '전체 탭', exact: true }).click();
+  await page.getByRole('dialog', { name: '전체 탭', exact: true }).getByRole('button', { name: '진행 중 프로젝트', exact: true }).click();
   await expect(page.getByRole('tab', { name: '진행 중 프로젝트', exact: true })).toHaveAttribute('aria-selected', 'true');
   await expectSelectedTabInView(list);
   await page.getByRole('tab', { name: '진행 중 프로젝트', exact: true }).focus();
@@ -115,7 +115,7 @@ test('workspace overflow controls scroll tabs without changing the selection', a
 // Issue #225: the toolbar shares the tabs' height, so one line runs under both.
 const line = page => page.evaluate(() => {
   const box = selector => { const rect = document.querySelector(selector)?.getBoundingClientRect(); return rect?.width ? [Math.round(rect.top), Math.round(rect.height)] : null; };
-  return { list: box('.layout-workspace-list'), toolbar: box('.layout-tabs-toolbar'), previous: box('.layout-workspace-scroll[aria-label="이전 탭 보기"]'), next: box('.layout-workspace-scroll[aria-label="다음 탭 보기"]'), menu: Math.round(document.querySelector('.layout-tabs-trigger').getBoundingClientRect().height) };
+  return { list: box('.layout-workspace-list'), toolbar: box('.idsTabs-allTabs'), previous: box('.layout-workspace-scroll[aria-label="이전 탭 보기"]'), next: box('.layout-workspace-scroll[aria-label="다음 탭 보기"]'), menu: Math.round(document.querySelector('.layout-workspace-all')?.getBoundingClientRect().height ?? 0) };
 });
 
 test('workspace tabs, scroll buttons and the open tabs button share one height', async ({ page, isMobile }) => {
@@ -138,33 +138,75 @@ test('workspace tabs, scroll buttons and the open tabs button share one height',
   const button = [wide.list[0], wide.menu];
   expect([wide.toolbar, wide.previous, wide.next]).toEqual([wide.list, button, button]);
   // One button per end, with the open tabs button after them.
-  const edges = await page.evaluate(() => ['.layout-workspace-scroll[aria-label="이전 탭 보기"]', '.layout-workspace-list', '.layout-workspace-scroll[aria-label="다음 탭 보기"]', '.layout-tabs-toolbar'].map(selector => { const rect = document.querySelector(selector).getBoundingClientRect(); return [rect.left, rect.right]; }));
+  const edges = await page.evaluate(() => ['.layout-workspace-scroll[aria-label="이전 탭 보기"]', '.layout-workspace-list', '.layout-workspace-scroll[aria-label="다음 탭 보기"]', '.idsTabs-allTabs'].map(selector => { const rect = document.querySelector(selector).getBoundingClientRect(); return [rect.left, rect.right]; }));
   for (let i = 1; i < edges.length; i++) expect(Math.abs(edges[i][0] - edges[i - 1][1])).toBeLessThan(1);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole('button', { name: '이전 탭 보기', exact: true })).toBeHidden();
   const narrow = await line(page);
   expect(narrow).toMatchObject({ list: [expect.any(Number), 44], toolbar: narrow.list, menu: 43 });
+  // The selected tab and the menu should fill the row, without space for hidden arrows.
+  await expect.poll(() => tabList(page).evaluate(node => node.clientWidth)).toBe(390 - 44);
+  await page.setViewportSize({ width: 950, height: 900 });
+  await expect(page.getByRole('button', { name: '이전 탭 보기', exact: true })).toBeVisible();
+  await expectSelectedTabInView(tabList(page));
 });
 
-test('the open tabs menu marks the current tab', { tag: '@theme' }, async ({ page, isMobile }) => {
+test('the all tabs list is the only tab menu and marks the current tab', { tag: '@theme' }, async ({ page, isMobile }) => {
   test.skip(isMobile);
   await page.setViewportSize({ width: 950, height: 900 });
   await page.goto(sample);
-  const trigger = page.getByRole('button', { name: '열린 탭 메뉴', exact: true });
-  await trigger.hover();
-  await expect(page.locator('.layout-tabs-toolbar [role="tooltip"]')).toBeVisible();
-  await expect(page.locator('.layout-tabs-toolbar [role="tooltip"]')).toHaveText('열린 탭 메뉴');
+  const trigger = page.getByRole('button', { name: '전체 탭', exact: true });
+  await expect(trigger).toHaveCount(1);
   await trigger.click();
-  await expect(page.locator('.layout-tabs-toolbar [role="tooltip"]')).toBeHidden();
-  const current = page.getByRole('menuitem', { name: '전체 프로젝트 (현재)', exact: true });
+  const list = page.getByRole('dialog', { name: '전체 탭', exact: true });
+  const current = list.locator('button[aria-current="true"]');
+  await expect(current).toHaveText('전체 프로젝트');
   await expect(current.locator('svg')).toBeVisible();
-  await expect(page.getByRole('menuitem').locator('svg')).toHaveCount(1);
-  const background = item => item.evaluate(element => getComputedStyle(element).backgroundColor);
-  expect(await background(current)).not.toBe(await background(page.getByRole('menuitem', { name: '작업 탭 모두 닫기', exact: true })));
-  await page.getByRole('menuitem', { name: '대시보드', exact: true }).click();
+  // Only the pinned home and the current tab are open, so there is no other tab to close.
+  await expect(list.getByRole('button', { name: '다른 탭 닫기', exact: true })).toBeDisabled();
+  await expect(list.getByRole('button', { name: '모두 닫기', exact: true })).toBeEnabled();
+  await page.keyboard.press('Escape');
+  await expect(list).toBeHidden();
+  await expect(trigger).toBeFocused();
   await trigger.click();
-  await expect(page.getByRole('menuitem', { name: '대시보드 (현재)', exact: true })).toBeVisible();
-  await expect(page.getByRole('menuitem', { name: '전체 프로젝트', exact: true })).toBeVisible();
+  await list.getByRole('button', { name: '대시보드 (고정)', exact: true }).click();
+  await expect(page).toHaveURL(/#\/dashboard$/);
+  await trigger.click();
+  await expect(current).toHaveText('대시보드 (고정)');
+});
+
+// Issue #263: closing several tabs keeps the pinned home and survives Back and reload.
+test('closing other and all tabs keeps home, the focus and the restored tabs', { tag: '@mobile' }, async ({ page, isMobile }) => {
+  await page.goto(`${sample}#/projects`);
+  if (isMobile) await page.getByRole('button', { name: '메뉴 열기', exact: true }).click();
+  await page.locator('.layout-tree-navigation:visible').getByRole('treeitem', { name: '멤버 관리', exact: true }).click();
+  if (isMobile) await page.getByRole('button', { name: '메뉴 열기', exact: true }).click();
+  await page.locator('.layout-tree-navigation:visible').getByRole('treeitem', { name: '전체 프로젝트', exact: true }).click();
+  const all = page.getByRole('button', { name: '전체 탭', exact: true });
+  const list = page.getByRole('dialog', { name: '전체 탭', exact: true });
+  const tabs = tabList(page).getByRole('tab', { includeHidden: true });
+  const selected = tabList(page).getByRole('tab', { selected: true });
+  await all.click();
+  await list.getByRole('button', { name: '다른 탭 닫기', exact: true }).click();
+  await expect(tabs).toHaveText(['대시보드 (고정)', '전체 프로젝트']);
+  await expect(selected).toBeFocused();
+  await page.reload();
+  await expect(tabs).toHaveText(['대시보드 (고정)', '전체 프로젝트']);
+  await all.click();
+  await list.getByRole('button', { name: '모두 닫기', exact: true }).click();
+  await expect(tabs).toHaveText(['대시보드 (고정)']);
+  await expect(selected).toBeFocused();
+  await expect(page).toHaveURL(/#\/dashboard$/);
+  await page.reload();
+  await expect(tabs).toHaveText(['대시보드 (고정)']);
+  await expect(all).toHaveCount(1);
+});
+
+test('a layout with work tabs turned off has no tab menu', async ({ page, isMobile }) => {
+  test.skip(isMobile);
+  await page.goto('/index.html?layout=top-menu#/projects');
+  await expect(page.locator('.layout-sample-app')).toHaveAttribute('data-work-tabs', 'off');
+  await expect(page.getByRole('button', { name: '전체 탭', exact: true })).toHaveCount(0);
 });
 
 test('workspace tabs do not show scroll controls when they fit', async ({ page, isMobile }) => {
