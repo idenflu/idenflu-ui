@@ -9,6 +9,7 @@ import { ChartDashboardDemo } from "./dashboard-demo";
 import { ChartDataDemo, ChartDomainDemo } from "./data-demo";
 import { ChartDecisionTable } from "./decisions";
 import { ChartLimitsDemo } from "./limits-demo";
+import { ChartMotion } from "./motion.example";
 import { ChartPlaygroundDemos } from "./playground-demo";
 import { ChannelBars } from "./channel-bars.example";
 import { ShareCharts } from "./share-charts.example";
@@ -30,6 +31,29 @@ export function ChartsPage() {
         description="조회 월을 바꾸면 지표, 차트와 표가 함께 바뀝니다. 차트에서 고른 주는 표로 전환해도 표시됩니다. 9월은 모든 값이 0건이고 8월은 집계 데이터가 없습니다."
       >
         <ChartDashboardDemo />
+      </Section>
+      <Section
+        id="charts-motion"
+        numbered={false}
+        title="첫 표시와 값 변경의 모션"
+        description="수치를 바꾸면 같은 항목의 도형이 이전 값에서 새 값으로 움직입니다. 처음부터 다시 보기로 첫 표시를 확인하고, 모션을 꺼 최종 상태와 비교하세요."
+      >
+        <ChartMotion />
+        <CodeBlock
+          code={sources["charts/motion"]}
+          language="tsx"
+          copy
+          maxHeight={480}
+          filename="ChartMotion.tsx"
+          aria-label="차트 모션 코드"
+        />
+        <ul>
+          <li>처음에는 막대가 기준선에서 자라고, 선과 면은 첫 관측점부터, 파이와 도넛은 12시 방향부터 시계 방향으로, ProportionBar는 시작점부터 드러납니다. Sparkline은 짧게 나타납니다. 축, 격자와 범례는 처음부터 표시합니다.</li>
+          <li>값이 바뀌면 막대의 길이, 선의 점, 조각과 구간의 경계가 이어집니다. 막대와 선은 categoryKey의 값과 계열 key로, 파이·도넛과 ProportionBar는 항목 id로 비교합니다. 순서나 구성이 달라지면 바로 바꿉니다. Sparkline은 점 개수나 값이 없는 위치가 달라지면 바로 바꿉니다.</li>
+          <li>라벨, 툴팁과 스크린 리더는 처음부터 새 값을 사용합니다. 같은 값으로 다시 그리거나 크기와 테마만 바뀌면 다시 움직이지 않습니다.</li>
+          <li>바로 표시할 차트에는 <code>motion={"{false}"}</code>를 지정합니다. 차트마다 따로 정할 수 있어 대시보드는 움직이고 표 안의 Sparkline은 바로 표시할 수 있습니다. 호버와 선택의 전환도 함께 꺼지며 툴팁과 선택은 그대로 동작합니다. 다시 켜면 다음 값 변경부터 적용합니다.</li>
+          <li>운영체제에서 동작 줄이기를 켰거나 인쇄할 때는 <code>motion</code>과 관계없이 바로 표시합니다.</li>
+        </ul>
       </Section>
       <ChartPlaygroundDemos />
       <Section

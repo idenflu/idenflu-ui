@@ -412,6 +412,10 @@ TextField·TextArea·NumberField, Select 계열, 날짜·시간 선택이 함께
 </div>
 ```
 
+### 차트 모션
+
+`BarChart`, `LineChart`, `PieChart`, `ProportionBar`, `Sparkline`은 처음 표시하거나 값을 바꿀 때 기본으로 모션을 사용합니다. 실시간으로 자주 갱신하는 차트나 표 안의 작은 추이선에는 `motion={false}`를 지정하면 바로 최종값이 표시됩니다. 운영체제에서 동작 줄이기를 켜면 이 설정이 우선합니다.
+
 ### `classNames`
 
 `classNames`는 기본 클래스 뒤에 앱 클래스를 추가합니다. 바깥 요소는 `className`으로 지정하므로 `root` 키는 없습니다. 모든 필드가 같은 키 이름을 사용하며, 지원하지 않는 키는 TypeScript에서 오류로 표시합니다. 외형과 동작은 `variant`, `color`, `size` 같은 속성으로 지정합니다.

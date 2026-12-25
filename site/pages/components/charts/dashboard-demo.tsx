@@ -44,13 +44,13 @@ function Metrics({ report }: { report: MonthReport }) {
 }
 
 const weekLabels = {
-  categoryKey: "id" as const,
   formatCategory: (week: WeekRow) => week.label,
   formatValue: count,
 };
 
 function WeeklyPanel({ report, hintId }: { report: MonthReport; hintId: string }) {
   const title = "주별 접수와 처리 완료";
+  // Compare the same week of each month, but never carry a selection over to a new date.
   const [chosen, setChosen] = useChosenWeek(report.rows);
   return (
     <ChartPanel
@@ -62,13 +62,14 @@ function WeeklyPanel({ report, hintId }: { report: MonthReport; hintId: string }
           {...weekLabels}
           label={title}
           data={report.rows}
+          categoryKey="weekOfMonth"
           formatCategoryDetail={(week) => week.range}
           series={[
             { key: "received", label: "접수", tone: "muted" },
             { key: "completed", label: "처리 완료" },
           ]}
-          value={chosen}
-          onValueChange={setChosen}
+          value={report.rows.find((row) => row.id === chosen)?.weekOfMonth ?? null}
+          onValueChange={(week) => setChosen(report.rows.find((row) => row.weekOfMonth === week)?.id ?? null)}
           aria-describedby={hintId}
         />
       }
@@ -102,6 +103,7 @@ function ChannelPanel({ report, emphasized, hintId }: { report: MonthReport; emp
           {...weekLabels}
           label={title}
           data={report.recent}
+          categoryKey="id"
           formatCategoryTick={(week) => week.tick}
           series={report.channels}
           emphasizedKey={emphasized}

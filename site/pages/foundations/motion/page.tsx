@@ -95,6 +95,7 @@ const related = [
   { href: "#/foundations/states", title: "Interaction states", text: "호버·포커스·선택 상태 전환" },
   { href: "#/components/dialog?section=dialog-api-title", title: "Dialog API", text: "등장 애니메이션이 있는 모달" },
   { href: "#/components/progress", title: "Progress", text: "값 변화 애니메이션" },
+  { href: "#/components/charts?section=charts-motion-title", title: "Charts", text: "첫 표시와 값 변경 모션" },
   { href: "#/foundations/tokens?section=token-web-react-motion-fast", title: "Design Tokens", text: "--ids-motion-fast의 토큰 상세" },
 ] as const;
 
@@ -114,6 +115,7 @@ export function MotionDemos() {
           <li>Dialog·Drawer를 열거나 진행률이 바뀔 때처럼 나타나거나 값이 자리 잡는 움직임은 <code>--ids-motion-normal</code>과 <code>--ids-motion-easing-out</code>을 사용합니다.</li>
           <li>Dialog·Drawer를 닫을 때는 다음 작업을 막지 않도록 <code>--ids-motion-fast</code>로 짧게 사라지게 합니다. 창마다 모션을 끄려면 <code>motion={"{false}"}</code>를 지정합니다.</li>
           <li>넓은 영역이 이동할 때만 <code>--ids-motion-slow</code>를 사용합니다.</li>
+          <li>차트를 처음 표시할 때는 <code>--ids-motion-slow</code>, 값이 바뀔 때는 <code>--ids-motion-normal</code>, 표에 여럿이 놓이는 Sparkline은 <code>--ids-motion-fast</code>를 사용하며 곡선은 모두 <code>--ids-motion-easing-out</code>입니다. 차트마다 모션을 끄려면 <code>motion={"{false}"}</code>를 지정합니다.</li>
           <li>운영체제에서 움직임 줄이기를 켠 사용자에게는 전환 없이 결과만 보여줍니다.</li>
         </ul>
       </Section>
@@ -153,7 +155,7 @@ export function MotionDemos() {
       <Section
         id="motion-reduced"
         title="움직임 줄이기 설정"
-        description="운영체제의 움직임 줄이기(prefers-reduced-motion: reduce)를 켜면 패키지는 Dialog·Drawer를 모션 없이 바로 여닫고 진행률 변화 애니메이션을 표시하지 않습니다."
+        description="운영체제의 움직임 줄이기(prefers-reduced-motion: reduce)를 켜면 패키지는 Dialog·Drawer를 모션 없이 바로 여닫고, 진행률 변화 애니메이션을 표시하지 않으며, 차트의 최종 상태를 바로 보여 줍니다."
       >
         <p className="component-helper" role="status" data-reduced-motion={reduced ? "reduce" : "no-preference"}>
           {reduced

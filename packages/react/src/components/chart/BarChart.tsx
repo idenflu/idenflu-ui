@@ -2,6 +2,7 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { axisLabels, freePlace, legendPlace, near, niceScale, slotCount, sumOf, textWidth, wrapLabel, type ChartValue, type Rect } from "./chart-math";
 import { ChartGuides, ChartLegend, ChartPlot, rootStyle, seriesColor, useChartData, useSlots, useWidth } from "./chart-parts";
+import { ChartShapes } from "./ChartShapes";
 import type { ChartBaseProps } from "./chart-types";
 
 export interface BarChartSeries<Key extends string = string> {
@@ -82,7 +83,7 @@ interface Written {
 export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartProps<T>, ref: React.ForwardedRef<HTMLDivElement>) {
   const {
     label, data, categoryKey, series, orientation = "vertical", stacked = false, bordered = false, maxBarSize,
-    valueLabels = "auto", legend = "auto", legendAlign, grid = true, referenceLine, incompleteKeys, height, className, classNames,
+    valueLabels = "auto", legend = "auto", legendAlign, grid = true, referenceLine, incompleteKeys, height, motion = true, className, classNames,
     tooltip: _tooltip,
     // Read by useChartData. Listed here so they stay off the root element.
     formatCategory, formatCategoryTick, formatCategoryDetail, formatValue, formatTick: _formatTick, value, defaultValue, onValueChange,
@@ -98,7 +99,7 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
   const [plotRef, width, plotNode] = useWidth();
   const [rulerRef, measured] = useWidth();
   const [rootRef, rootWidth] = useWidth();
-  const id = React.useId();
+  const id = React.useId(), seen = React.useRef(false);
   // Server markup has no measured text, so it reserves the height of a 12px caption.
   const em = measured || 12;
   const count = data.length, across = orientation === "horizontal";
@@ -349,21 +350,30 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
           hidden={shownTicks ? (index) => index > 0 && index < scale.ticks.length - 1 && scale.ticks[index] !== 0 : undefined}
           {...{ scale, grid, position }}
         />
-        {bars.map((list, index) => list.map((entry) => {
-          const item = series[entry.series];
-          return (
-            <BarShape
-              key={`${ids[index]}-${item.key}`}
-              {...looks[entry.series]}
-              color={item.color}
-              series={item.key}
-              fill={incomplete(index) ? `url(#${hatch(entry.series)})` : undefined}
-              end={!entry.outer ? undefined : across ? (entry.to < 0 ? "left" : "right") : entry.to < 0 ? "bottom" : "top"}
-              thin={thin}
-              {...frame(index, entry)}
-            />
-          );
-        }))}
+        <ChartShapes
+          ids={series.flatMap((item) => ids.map((id) => JSON.stringify([item.key, id])))}
+          values={values.flat()}
+          // Lengths from the baseline, so a bar that changes its sign passes through zero.
+          scale={{ min: 0, max: scale.max - scale.min }}
+          {...{ motion, seen }}
+        >
+          {/* The parts of a stack are put together again on the way, so they always touch. */}
+          {(drawn, _clip, shown) => ids.map((id, index) => barsOf(series.map((_, column) => (drawn[column * count + index] ?? 0) * shown), stacked).map((entry) => {
+            const item = series[entry.series];
+            return (
+              <BarShape
+                key={`${id}-${item.key}`}
+                {...looks[entry.series]}
+                color={item.color}
+                series={item.key}
+                fill={incomplete(index) ? `url(#${hatch(entry.series)})` : undefined}
+                end={!entry.outer ? undefined : across ? (entry.to < 0 ? "left" : "right") : entry.to < 0 ? "bottom" : "top"}
+                thin={thin}
+                {...frame(index, entry)}
+              />
+            );
+          }))}
+        </ChartShapes>
         {reference && <line className="idsChart-reference" {...(across ? { x1: referenceAt, x2: referenceAt, y1: top - 2, y2: base } : { x1: left, x2: right, y1: referenceAt, y2: referenceAt })} />}
         {written.map(({ index, column, value, text: number, box, anchor, inside }) => {
           const look = column === null ? undefined : looks[column];

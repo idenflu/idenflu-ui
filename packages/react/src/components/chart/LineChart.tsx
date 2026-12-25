@@ -8,6 +8,7 @@ import {
   ChartGuides, ChartLegend, ChartPlot, markerPath, markerShapes, rootStyle, seriesColor, useChartData, useSlots, useWidth,
 } from "./chart-parts";
 import { ChartMarker } from "./ChartMarker";
+import { ChartShapes } from "./ChartShapes";
 import type { ChartBaseProps, ChartCurve, ChartMarkerShape } from "./chart-types";
 
 export interface LineChartSeries<Key extends string = string> {
@@ -47,7 +48,7 @@ const lineChart = cva("idsChart-root idsLineChart-root");
 export const LineChart = React.forwardRef(function LineChart<T>(props: LineChartProps<T>, ref: React.ForwardedRef<HTMLDivElement>) {
   const {
     label, data, categoryKey, series, domain = "zero", curve = "linear", area = false, emphasizedKey, markers = "auto", legend = "auto", legendAlign, summary,
-    grid = true, referenceLine, height: plotHeight = 150, className, classNames, tooltip: _tooltip,
+    grid = true, referenceLine, height: plotHeight = 150, motion = true, className, classNames, tooltip: _tooltip,
     // Read by useChartData. Listed here so they stay off the root element.
     formatCategory, formatCategoryTick, formatCategoryDetail, formatValue, formatTick: _formatTick, value, defaultValue, onValueChange,
     "aria-describedby": describedBy, colors, style, ...rest
@@ -63,7 +64,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
   const [rulerRef, measured] = useWidth();
   const [endsRef, endsWidth] = useWidth();
   const [rootRef, rootWidth] = useWidth();
-  const id = React.useId();
+  const id = React.useId(), seen = React.useRef(false);
   const em = measured || 12;
   const root = { ...rest, ref, className: lineChart({ className }), style: rootStyle(colors, style) };
   if (!data.length || !series.length) {
@@ -123,7 +124,24 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
   const place = legendPlace(legend, rootWidth, [
     title(last), ...series.map((item, column) => `${item.label} ${formatFull(values[column][last])}`), ...(reference ? [reference.label] : []),
   ], em);
+  // The lines appear from the first observed point to the last one, with room for their markers.
+  const known = ids.map((_, index) => values.some((item) => item[index] !== null));
+  const starts = x(known.indexOf(true)) - 8, stops = x(known.lastIndexOf(true)) + 8;
   const mark = (item: LineChartSeries) => <ChartMarker marker={markerShapes[slotOf(item.key)]} color={item.color} />;
+
+  /** Between the area and the lines. One element for all frames of a motion, so it is not drawn again. */
+  const behind = (
+    <>
+      {reference && <line className="idsChart-reference" x1={left} x2={right} y1={referenceAt} y2={referenceAt} />}
+      {active !== null && <line className="idsLineChart-cursor" x1={x(active)} x2={x(active)} y1={0} y2={base} />}
+      {labels.map(({ index, text: name, x: at }) => (
+        <text key={index} className="idsChart-axis" data-active={index === active || undefined} x={at} y={base} dy="1.6em" textAnchor="middle">{name}</text>
+      ))}
+      {showDetails && detailLabels!.map(({ index, text: name, x: at }) => (
+        <text key={index} className="idsChart-detail" x={at} y={base} dy="2.95em" textAnchor="middle">{name}</text>
+      ))}
+    </>
+  );
 
   return (
     <div {...root} data-legend={legend === "none" ? undefined : direct ? "direct" : place}>
@@ -165,54 +183,63 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
         {...{ label, chart, describe, width }}
       >
         <ChartGuides from={left} to={right} position={y} format={formatTick} {...{ scale, grid }} />
-        {filled && drawnRuns[0].map((points, part) => (
-          <path
-            key={part}
-            className="idsChart-area"
-            data-slot={slotOf(series[0].key) + 1}
-            style={seriesColor(series[0].color)}
-            d={areaPath(points, y(0), curve)}
-          />
-        ))}
-        {reference && <line className="idsChart-reference" x1={left} x2={right} y1={referenceAt} y2={referenceAt} />}
-        {active !== null && <line className="idsLineChart-cursor" x1={x(active)} x2={x(active)} y1={0} y2={base} />}
-        {labels.map(({ index, text: name, x: at }) => (
-          <text key={index} className="idsChart-axis" data-active={index === active || undefined} x={at} y={base} dy="1.6em" textAnchor="middle">{name}</text>
-        ))}
-        {showDetails && detailLabels!.map(({ index, text: name, x: at }) => (
-          <text key={index} className="idsChart-detail" x={at} y={base} dy="2.95em" textAnchor="middle">{name}</text>
-        ))}
-        {order.map((column) => {
-          const item = series[column], slot = slotOf(item.key), strong = item.key === emphasized;
-          return (
-            <g
-              key={item.key}
-              data-slot={slot + 1}
-              data-series={item.key}
-              data-dash={item.dash}
-              data-emphasis={emphasized ? (strong ? "strong" : "quiet") : undefined}
-              style={seriesColor(item.color)}
-            >
-              <path className="idsLineChart-line" d={linePath(drawnRuns[column], curve)} />
-              {values[column].map((number, index) => number !== null && (
-                <path
-                  key={index}
-                  className="idsChart-marker"
-                  // Quiet markers appear only in forced colors, where the lines share one color.
-                  data-quiet={!(index === active || alone[column].has(index) || (markers !== "none" && (markers === "all" || strong || marked[column].has(index)))) || undefined}
-                  d={markerPath(slot, x(index), y(number), index === active ? 5 : 4)}
-                />
-              ))}
-              {direct && (
-                <>
-                  <line className="idsLineChart-leader" x1={right + 7} x2={right + 1.6 * em} y1={ends[column]} y2={places[column]} />
-                  <text className="idsLineChart-end" x={right + 2 * em} y={places[column]} dy="0.35em">{item.label}</text>
-                  <text className="idsLineChart-end idsLineChart-endValue" x={width} y={places[column]} dy="0.35em" textAnchor="end">{formatFull(values[column][last])}</text>
-                </>
-              )}
-            </g>
-          );
-        })}
+        <ChartShapes
+          ids={series.flatMap((item) => ids.map((id) => JSON.stringify([item.key, id])))}
+          values={values.flat()}
+          reveal={(shown) => `M${starts} 0H${starts + (stops - starts) * shown}V${total}H${starts}Z`}
+          {...{ motion, seen, scale }}
+        >
+          {(drawn, clipPath) => {
+            const lines = series.map((_, column) => drawn.slice(column * ids.length, (column + 1) * ids.length));
+            return (
+              <>
+                {filled && runPoints(lines[0], x, y).map((points, part) => (
+                  <path
+                    key={part}
+                    className="idsChart-area"
+                    data-slot={slotOf(series[0].key) + 1}
+                    style={seriesColor(series[0].color)}
+                    d={areaPath(points, y(0), curve)}
+                    clipPath={clipPath}
+                  />
+                ))}
+                {behind}
+                {order.map((column) => {
+                  const item = series[column], slot = slotOf(item.key), strong = item.key === emphasized;
+                  return (
+                    <g
+                      key={item.key}
+                      data-slot={slot + 1}
+                      data-series={item.key}
+                      data-dash={item.dash}
+                      data-emphasis={emphasized ? (strong ? "strong" : "quiet") : undefined}
+                      style={seriesColor(item.color)}
+                    >
+                      <path className="idsLineChart-line" d={linePath(runPoints(lines[column], x, y), curve)} clipPath={clipPath} />
+                      {lines[column].map((number, index) => number !== null && (
+                        <path
+                          key={index}
+                          className="idsChart-marker"
+                          // Quiet markers appear only in forced colors, where the lines share one color.
+                          data-quiet={!(index === active || alone[column].has(index) || (markers !== "none" && (markers === "all" || strong || marked[column].has(index)))) || undefined}
+                          d={markerPath(slot, x(index), y(number), index === active ? 5 : 4)}
+                          clipPath={clipPath}
+                        />
+                      ))}
+                      {direct && (
+                        <>
+                          <line className="idsLineChart-leader" x1={right + 7} x2={right + 1.6 * em} y1={ends[column]} y2={places[column]} />
+                          <text className="idsLineChart-end" x={right + 2 * em} y={places[column]} dy="0.35em">{item.label}</text>
+                          <text className="idsLineChart-end idsLineChart-endValue" x={width} y={places[column]} dy="0.35em" textAnchor="end">{formatFull(values[column][last])}</text>
+                        </>
+                      )}
+                    </g>
+                  );
+                })}
+              </>
+            );
+          }}
+        </ChartShapes>
         {reference && referencePlace && (
           <text className="idsChart-referenceLabel" x={referencePlace.x} y={referencePlace.y + 1.05 * em}>{reference.label}</text>
         )}

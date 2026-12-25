@@ -8,14 +8,27 @@ const lines = '채널별 접수 추이';
 const plot = (scope, title) => scope.getByRole('slider', {name:`${title}, 확인할 항목`, exact:true});
 const panel = (scope, title) => scope.getByRole('region', {name:title, exact:true});
 
-async function openCharts(page) {
+/** Motion is off unless a test is about it, so geometry is read from the final shapes. */
+async function openCharts(page, {motion = false} = {}) {
+  await page.emulateMedia({reducedMotion:motion ? 'no-preference' : 'reduce'});
   await page.goto('/index.html#/components/charts');
   const dashboard = page.locator('#charts-dashboard');
   // The plots are drawn after their width is known.
   await expect(plot(dashboard, bars).locator('.idsBarChart-bar').first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
+  await expect(entering(page)).toHaveCount(0);
   return dashboard;
 }
+/** Charts that are still appearing for the first time. */
+const entering = scope => scope.locator('.idsChart-shapes[data-enter="true"]');
+/** The geometry of every shape, without the clip that only the first appearance uses. */
+const geometry = scope => scope.locator('.idsChart-shapes').evaluateAll(groups => groups.map(group =>
+  [...group.querySelectorAll('*')].filter(node => !node.closest('clipPath')).map(node =>
+    ['d', 'x', 'y', 'width', 'height', 'cx', 'cy', 'opacity'].map(name => node.getAttribute(name)).join(' '))));
+/** Long enough for a test to see a motion on its way, through the public motion variables. */
+const slowMotion = scope => scope.evaluate(node => {
+  for (const name of ['fast', 'normal', 'slow']) node.style.setProperty(`--ids-motion-${name}`, '3s');
+});
 async function choose(page, scope, name, option) {
   await scope.getByRole('combobox', {name}).click();
   await page.getByRole('option', {name:option, exact:true}).click();
@@ -532,7 +545,7 @@ test('playground options change the chart and the copied code together', async (
 
 // #252: hovering changes only the brightness of a slice, and only a chosen slice grows.
 test('a hovered pie slice changes brightness and only a chosen one grows', async ({page}) => {
-  await openCharts(page);
+  await openCharts(page, {motion:true});
   const section = page.locator('#pie-chart-playground'), slider = section.getByRole('slider', {name:/확인할 항목/});
   const web = section.locator('.idsPieChart-slice').first();
   await slider.scrollIntoViewIfNeeded();
@@ -745,4 +758,109 @@ test('nothing in a chart depends on a background, which paper leaves out', async
   // The view box scales a chart that was drawn for a wide screen into the page instead of cutting it.
   const missing = await page.locator('.route-view .idsChart-svg:not(.idsChart-mark)').evaluateAll(nodes => nodes.filter(node => !node.hasAttribute('viewBox')).length);
   expect(missing).toBe(0);
+});
+
+test('the motion example replays first appearances and value changes, and ends like the still charts', async ({page}) => {
+  await openCharts(page, {motion:true});
+  const section = page.locator('#charts-motion');
+  const change = section.getByRole('button', {name:'수치 바꾸기'}), replay = section.getByRole('button', {name:'처음부터 다시 보기'});
+  const motion = section.getByRole('switch', {name:'모션'}).or(section.getByRole('checkbox', {name:'모션'}));
+  await expect(section.locator('.idsChart-shapes')).toHaveCount(6);
+  await section.scrollIntoViewIfNeeded();
+
+  // Without motion, both results are drawn at once.
+  await motion.uncheck();
+  const first = await geometry(section);
+  await change.click();
+  const second = await geometry(section);
+  second.forEach((shapes, index) => expect(shapes, `chart ${index}`).not.toEqual(first[index]));
+  await change.click();
+  expect(await geometry(section)).toEqual(first);
+
+  // Turning motion on does not replay what is already shown.
+  await slowMotion(section);
+  await motion.check();
+  await expect(entering(section)).toHaveCount(0);
+  expect(await geometry(section)).toEqual(first);
+
+  await change.click();
+  const between = await geometry(section);
+  between.forEach((shapes, index) => expect(shapes, `chart ${index} is on its way`).not.toEqual(second[index]));
+  await expect.poll(() => geometry(section), {timeout:15000}).toEqual(second);
+
+  await replay.click();
+  await expect(entering(section)).toHaveCount(6);
+  await expect(entering(section)).toHaveCount(0, {timeout:15000});
+  expect(await geometry(section)).toEqual(second);
+
+  // A chosen slice stays chosen through a change of values.
+  const donut = section.locator('[data-chart-motion="pie"]').getByRole('slider');
+  await donut.press('Home');
+  await change.click();
+  await expect(donut).toHaveAttribute('aria-valuetext', /^홈페이지/);
+  await expect(section.locator('[data-chart-motion="pie"] [data-item="web"]')).toHaveAttribute('data-selected', 'true');
+  await expect.poll(() => geometry(section.locator('[data-chart-motion="bar"]')), {timeout:15000}).toEqual([first[0]]);
+
+  // A new size or theme is not a new value.
+  await page.setViewportSize({width:760, height:900});
+  await page.locator('html').evaluate(node => { node.dataset.theme = 'dark'; });
+  await page.waitForTimeout(500);
+  const resized = await geometry(section);
+  await page.waitForTimeout(300);
+  await expect(entering(section)).toHaveCount(0);
+  expect(await geometry(section)).toEqual(resized);
+  await expectNoPageOverflow(page);
+});
+
+test('turning motion off finishes a change at once, and reduced motion wins', async ({page}) => {
+  await openCharts(page, {motion:true});
+  const section = page.locator('#charts-motion');
+  const change = section.getByRole('button', {name:'수치 바꾸기'});
+  const motion = section.getByRole('switch', {name:'모션'}).or(section.getByRole('checkbox', {name:'모션'}));
+  await section.scrollIntoViewIfNeeded();
+  await motion.uncheck();
+  const first = await geometry(section);
+  await change.click();
+  const second = await geometry(section);
+  await change.click();
+
+  await slowMotion(section);
+  await motion.check();
+  await change.click();
+  expect(await geometry(section)).not.toEqual(second);
+  await motion.uncheck();
+  expect(await geometry(section)).toEqual(second);
+
+  await motion.check();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await change.click();
+  expect(await geometry(section)).toEqual(first);
+  await page.getByRole('button', {name:'처음부터 다시 보기'}).click();
+  await expect(entering(section)).toHaveCount(0);
+  expect(await geometry(section)).toEqual(first);
+});
+
+test('quick month changes leave no old shapes and keep the latest values readable', async ({page}) => {
+  const dashboard = await openCharts(page, {motion:true});
+  const heights = await barHeights(plot(dashboard, bars));
+  await slowMotion(dashboard);
+
+  await choose(page, dashboard, /^조회 월/, '2026년 10월');
+  // The values are read while the bars are still moving.
+  const shapes = plot(dashboard, bars).locator('.idsChart-shapes');
+  await expect.poll(() => shapes.evaluate(group => group.getAnimations().length)).toBe(1);
+  await expect(entering(plot(dashboard, bars))).toHaveCount(0);
+  await plot(dashboard, bars).press('Home');
+  await expect(plot(dashboard, bars)).toHaveAttribute('aria-valuetext', /^10월 1주.*접수 36건/);
+  await choose(page, dashboard, /^조회 월/, '2026년 9월');
+  await choose(page, dashboard, /^조회 월/, '2026년 8월');
+  await expect(dashboard.locator('.chart-board')).toHaveCount(0);
+  await choose(page, dashboard, /^조회 월/, '2026년 9월');
+  await expect(dashboard.getByText('합계가 0이라 비중을 표시할 수 없습니다.')).toBeVisible();
+  await expect(dashboard.locator('.idsProportionBar-segment')).toHaveCount(0);
+  await choose(page, dashboard, /^조회 월/, '2026년 11월');
+
+  await expect(drawnBars(plot(dashboard, bars))).toHaveCount(8);
+  await expect.poll(() => barHeights(plot(dashboard, bars)), {timeout:15000}).toEqual(heights);
+  await expect(dashboard.locator('.idsProportionBar-segment')).toHaveCount(4);
 });

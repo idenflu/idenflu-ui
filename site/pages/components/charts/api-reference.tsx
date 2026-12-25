@@ -19,6 +19,7 @@ const sharedProps: readonly APIPropertyRow[] = [
   ["value", "undefined", "고른 항목의 categoryKey 값입니다. null이면 고른 항목이 없습니다. 표 전환이나 필터에 연결할 때 지정합니다."],
   ["defaultValue", "null", "앱이 관리하지 않을 때 처음 고를 항목입니다. 고른 항목이 data에서 빠지면 선택을 해제합니다."],
   ["onValueChange", "undefined", "클릭·터치·방향키로 항목을 고르거나 해제하면 호출합니다. 포인터를 올려 미리 볼 때는 호출하지 않습니다."],
+  ["motion", "true", "첫 표시와 값 변경 때 도형을 움직입니다. 항목은 categoryKey의 값과 계열 key로 비교하며, 구성이나 순서가 달라지면 바로 바꿉니다. false면 첫 표시와 값 변경을 바로 표시합니다. 동작 줄이기와 인쇄에서는 true여도 바로 표시합니다."],
   ["classNames", "undefined", "legend는 계열 이름, plot은 포커스를 받는 그림 영역, tooltip은 떠 있는 값에 클래스를 추가합니다."],
   ["ref", "undefined", "차트의 바깥 div를 가리킵니다."],
 ];
@@ -102,6 +103,7 @@ export function APIReference() {
           ["height", "24", "높이(px)입니다. 너비는 부모에 맞춥니다."],
           ["endMarker", "true", "마지막 값에 점을 표시합니다."],
           ["formatValue", "로케일 숫자", "스크린 리더에 쓸 값입니다. 단위를 포함합니다."],
+          ["motion", "true", "처음에는 짧게 나타나고, 같은 위치의 값이 바뀌면 이어서 움직입니다. 점 개수나 값이 없는 위치가 달라지면 바로 바꿉니다. false면 바로 표시하며 표에 여러 개를 둘 때 씁니다. 동작 줄이기와 인쇄에서는 true여도 바로 표시합니다."],
           ["ref", "undefined", "바깥 span을 가리킵니다."],
         ]}
       />
@@ -118,6 +120,7 @@ export function APIReference() {
           ["legendAlign", "start", "범례의 정렬입니다. 위와 아래에서는 왼쪽·가운데·오른쪽, right에서는 위·가운데·아래를 뜻합니다."],
           ["tooltip", "item", "item은 포인터를 올리거나 누른 구간의 이름, 값과 비중을 막대 위에 띄웁니다. none은 띄우지 않습니다."],
           ["formatValue", "로케일 숫자", "툴팁과 스크린 리더에 쓸 값입니다. 단위를 포함합니다."],
+          ["motion", "true", "처음에는 시작점부터 구간을 드러내고, 값이 바뀌면 id가 같은 구간의 경계를 옮깁니다. 항목의 구성이나 순서가 달라지면 바로 바꿉니다. false면 바로 표시합니다. 동작 줄이기와 인쇄에서는 true여도 바로 표시합니다."],
           ["classNames", "undefined", "legend는 구간 이름, plot은 막대와 기호가 있는 영역, tooltip은 떠 있는 값에 클래스를 추가합니다."],
           ["ref", "undefined", "바깥 div를 가리킵니다."],
         ]}
@@ -159,6 +162,7 @@ export function APIReference() {
           ["value", "undefined", "앱이 관리하는 선택한 항목의 id입니다. 선택이 없으면 null을 전달합니다."],
           ["defaultValue", "null", "value를 지정하지 않을 때 처음 선택할 항목의 id입니다."],
           ["onValueChange", "undefined", "조각을 누르거나 방향키로 옮기면 항목의 id를, 해제하면 null을 전달합니다."],
+          ["motion", "true", "처음에는 12시 방향부터 시계 방향으로 드러내고, 값이 바뀌면 id가 같은 조각의 경계 각도를 옮깁니다. 항목의 구성이나 순서가 달라지면 바로 바꿉니다. false면 호버와 선택을 포함한 모든 전환 없이 바로 표시합니다. 동작 줄이기와 인쇄에서는 true여도 바로 표시합니다."],
           ["classNames", "undefined", "legend는 항목 이름, plot은 포커스를 받는 그림 영역, tooltip은 떠 있는 값에 클래스를 추가합니다."],
           ["ref", "undefined", "바깥 div를 가리킵니다."],
         ]}

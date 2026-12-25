@@ -385,9 +385,11 @@ export const sliceCut = ({ outer, start, end }: Slice, gap: number, inset = 0) =
  * The outline of a slice. The gap to its neighbours comes out of both sides and has the same width all the
  * way, so the middle of the gap stays at the exact share. `grow` moves the outer edge alone. `inset` moves the
  * edges inward to hold half a line, except a side that touches its neighbour, where both draw the same line.
+ * A slice without an angle has an empty outline.
  */
 export function slicePath(center: Point, slice: Slice, gap: number, { grow = 0, inset = 0 } = {}): string {
   const { start, end } = slice;
+  if (!(end > start)) return "";
   const outer = slice.outer + grow - inset, inner = slice.inner > 0 ? slice.inner + inset : 0;
   const at = (distance: number, angle: number) => { const { x, y } = onCircle(center, distance, angle); return `${x} ${y}`; };
   const arc = (radius: number, from: number, to: number) =>

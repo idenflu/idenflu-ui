@@ -65,5 +65,10 @@ export interface ChartBaseProps<T>
   value?: string | null;
   defaultValue?: string | null;
   onValueChange?: (value: string | null) => void;
+  /**
+   * Moves the shapes when they first appear and when values change. false shows every change at once.
+   * Reduced motion and print always do.
+   */
+  motion?: boolean;
   classNames?: ChartClassNames;
 }

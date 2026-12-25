@@ -122,7 +122,7 @@ const [amountValid, setAmountValid] = React.useState(true);
 | `placement` | 떠 있는 요소의 위치. [팝업 위치](#팝업-위치) | `Tooltip`, `Popover`, `DropdownMenu`, `IconButton`의 `tooltipPlacement` |
 | `closable` · `closeLabel` · `onClose` | 닫기 버튼 표시 · 닫기 버튼 이름 · 닫기 처리기 | `Chip`, `Tabs`와 탭 항목, `Toast`, `useToast`의 `show()` 옵션 |
 | `open` · `defaultOpen` · `onOpenChange` | 열림 상태. [열림 상태](#열림-상태) | `Dialog`, `Drawer`, `Popover`, `DropdownMenu`, `Tooltip` |
-| `motion` | 여닫기나 선택 전환에 모션을 적용할지 여부. 기본값은 `true`이며, `false`이거나 동작 줄이기를 켜면 바로 바뀝니다. | `Dialog`, `Drawer`, `Segmented` |
+| `motion` | 여닫기, 선택 전환, 차트의 첫 표시와 값 변경에 모션을 적용할지 여부. 기본값은 `true`이며, `false`이거나 동작 줄이기를 켜면 바로 바뀝니다. | `Dialog`, `Drawer`, `Segmented`, `BarChart`, `LineChart`, `PieChart`, `ProportionBar`, `Sparkline` |
 | `value` · `defaultValue` · `onValueChange` | 입력·선택 값. `Slides`는 `index`·`defaultIndex`·`onIndexChange`, `DataState`는 `query`·`defaultQuery`·`onQueryChange`로 같은 방식을 따릅니다. | 입력·선택 컴포넌트, `Tabs`, `Tree`, `Segmented`, `CheckboxGroup`, `RadioGroup` |
 | `onValidityChange` | 입력한 글자를 값으로 확정할 수 있는지 알리는 처리기. [값과 이벤트](#값과-이벤트) | `NumberField`, 날짜·시간·일시 필드 |
 | `gap` · `rowGap` · `columnGap` | 숫자는 px, 문자열은 CSS 길이입니다. Grid는 space-01~space-20 이름도 받습니다. | `Box`, `Grid` |
@@ -439,9 +439,9 @@ import { PlusIcon } from '@idenflu/idf-ui-react/icons';
 | `--ids-z-dialog` | `1100` | `1100` | 모달이 아닌 Dialog·Drawer |
 | `--ids-z-toast` | `1200` | `1200` | Toast |
 | `--ids-z-tooltip` | `1300` | `1300` | Tooltip |
-| `--ids-motion-fast` | `120ms` | `120ms` | 호버·포커스·선택 상태 전환, Dialog·Drawer 닫기 |
-| `--ids-motion-normal` | `240ms` | `240ms` | Dialog·Drawer 열기, 진행률 변화 |
-| `--ids-motion-slow` | `320ms` | `320ms` | 넓은 영역의 이동 |
+| `--ids-motion-fast` | `120ms` | `120ms` | 호버·포커스·선택 상태 전환, Dialog·Drawer 닫기, 스파크라인 전환 |
+| `--ids-motion-normal` | `240ms` | `240ms` | Dialog·Drawer 열기, 진행률과 차트 값 변화 |
+| `--ids-motion-slow` | `320ms` | `320ms` | 넓은 영역의 이동, 차트 첫 표시 |
 | `--ids-motion-easing` | `ease-in-out` | `ease-in-out` | 상태 전환 곡선 |
 | `--ids-motion-easing-out` | `ease-out` | `ease-out` | 열기·닫기·값 변화 곡선 |
 | `--ids-shadow-popup` | `0 4px 16px rgb(0 0 0 / 10%)` | `0 4px 16px rgb(0 0 0 / 32%)` | Select·Popover·DropdownMenu·날짜 팝업 |
@@ -449,5 +449,5 @@ import { PlusIcon } from '@idenflu/idf-ui-react/icons';
 | `--ids-shadow-dialog` | `0 16px 48px rgb(20 20 20 / 12%)` | `0 16px 48px rgb(0 0 0 / 40%)` | Dialog·Drawer |
 <!-- generated:style-scales:end -->
 
-모달 `Dialog`·`Drawer`와 `Popover`·`DropdownMenu`·`Select`·`Tooltip`·날짜·시간 팝업은 브라우저가 지원하면 최상위 레이어(top layer)에 표시되어 앱의 z-index와 관계없이 위에 놓입니다. `ToastProvider`의 알림은 이 패키지의 모달이 열려 있는 동안 가장 위의 모달 안으로 옮겨져 패널 위에 표시됩니다. 앱이 직접 연 `<dialog>`나 다른 라이브러리의 모달에서는 옮기지 않으므로 그 안에 `ToastProvider`를 둡니다. z-index 단계는 `Toast`, 모달이 아닌 `Dialog`·`Drawer`와 Popover API를 지원하지 않는 브라우저의 팝업 순서를 정합니다. 앱의 고정 헤더·툴바에 `--ids-z-sticky`를 사용하면 패키지 팝업과 `Toast` 아래에 놓입니다. 다크 테마의 그림자는 어두운 배경에서도 떠 있는 표면을 구분하도록 더 짙습니다. 움직임 줄이기 설정에서는 `Dialog`·`Drawer` 등장과 진행률 변화 애니메이션을 표시하지 않습니다.
+모달 `Dialog`·`Drawer`와 `Popover`·`DropdownMenu`·`Select`·`Tooltip`·날짜·시간 팝업은 브라우저가 지원하면 최상위 레이어(top layer)에 표시되어 앱의 z-index와 관계없이 위에 놓입니다. `ToastProvider`의 알림은 이 패키지의 모달이 열려 있는 동안 가장 위의 모달 안으로 옮겨져 패널 위에 표시됩니다. 앱이 직접 연 `<dialog>`나 다른 라이브러리의 모달에서는 옮기지 않으므로 그 안에 `ToastProvider`를 둡니다. z-index 단계는 `Toast`, 모달이 아닌 `Dialog`·`Drawer`와 Popover API를 지원하지 않는 브라우저의 팝업 순서를 정합니다. 앱의 고정 헤더·툴바에 `--ids-z-sticky`를 사용하면 패키지 팝업과 `Toast` 아래에 놓입니다. 다크 테마의 그림자는 어두운 배경에서도 떠 있는 표면을 구분하도록 더 짙습니다. 움직임 줄이기 설정에서는 `Dialog`·`Drawer` 등장, 진행률 변화와 차트 전환을 모션 없이 바로 표시합니다.
 

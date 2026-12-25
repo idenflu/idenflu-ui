@@ -1,9 +1,10 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { useLocale } from "../locale/LocaleProvider";
-import { legendPlace, partAt, shares, slotCount } from "./chart-math";
+import { legendPlace, partAt, shares, slotCount, type ChartValue } from "./chart-math";
 import { ChartLegend, markerPath, rootStyle, seriesColor, slotMark, useDataProblem, usePointerReading, useSelection, useSlots, useWidth } from "./chart-parts";
 import { ChartTooltip } from "./ChartTooltip";
+import { ChartShapes } from "./ChartShapes";
 import type { ChartClassNames, ChartColors, ChartLegendAlign, ChartMarkerShape } from "./chart-types";
 
 export interface ProportionBarItem {
@@ -34,6 +35,11 @@ export interface ProportionBarProps extends Omit<React.HTMLAttributes<HTMLDivEle
   tooltip?: "item" | "none";
   /** Value with its unit, for the tooltip and screen readers. */
   formatValue?: (value: number) => string;
+  /**
+   * Moves the shapes when they first appear and when values change. false shows every change at once.
+   * Reduced motion and print always do.
+   */
+  motion?: boolean;
   classNames?: ChartClassNames;
 }
 
@@ -46,7 +52,7 @@ const cursorReach = 10, fingerReach = 24;
 
 /** Parts of one total at their real share. Names, values and percentages belong to a list or table beside it. */
 export const ProportionBar = React.forwardRef<HTMLDivElement, ProportionBarProps>(function ProportionBar(
-  { label, items, colors, size = 10, markers = "auto", legend = "none", legendAlign, tooltip = "item", formatValue, className, classNames, style, ...props }, ref,
+  { label, items, colors, size = 10, markers = "auto", legend = "none", legendAlign, tooltip = "item", formatValue, motion = true, className, classNames, style, ...props }, ref,
 ) {
   const { locale, messages: { chart: text } } = useLocale();
   const [plotRef, width, plotNode] = useWidth();
@@ -62,8 +68,11 @@ export const ProportionBar = React.forwardRef<HTMLDivElement, ProportionBarProps
   ]);
   const height = markers === "auto" ? size + 16 : size;
   const parts = shares(items.map((item) => item.value));
-  let end = 0;
-  const edges = parts.map((share) => ({ start: end, end: (end += (share ?? 0) * width) }));
+  const edgesOf = (shares: readonly ChartValue[]) => {
+    let end = 0;
+    return shares.map((share) => ({ start: end, end: (end += (share ?? 0) * width) }));
+  };
+  const edges = edgesOf(parts), seen = React.useRef(false);
   const selection = useSelection(items.map((item) => item.id), tooltip !== "none");
   const { pointer, handlers } = usePointerReading(selection, (event) => {
     const { left } = event.currentTarget.getBoundingClientRect();
@@ -96,20 +105,30 @@ export const ProportionBar = React.forwardRef<HTMLDivElement, ProportionBarProps
         {...(tooltip === "none" ? undefined : handlers)}
       >
         <svg className="idsChart-svg" viewBox={width > 0 ? `0 0 ${width} ${height}` : undefined} style={{ height: width > 0 ? "auto" : height }} aria-hidden="true">
-          {width > 0 && items.map((item, index) => {
-            const share = parts[index] ?? 0, { start, end } = edges[index], slot = slotOf(item.id);
-            if (!share) return null;
-            // The divider comes out of the segment, so every end stays at its exact share.
-            const gap = start > 0 && end - start > 3 ? 2 : 0;
-            return (
-              <g key={item.id} data-item={item.id} data-slot={slot + 1} style={seriesColor(item.color)}>
-                <rect className="idsProportionBar-segment" x={start + gap} width={end - start - gap} height={size} />
-                {markers === "auto" && share >= 0.06 && end - start >= 14 && (
-                  <path className="idsChart-marker" d={markerPath(slot, start + gap + 6, size + 9, 4.5)} />
-                )}
-              </g>
-            );
-          })}
+          {width > 0 && (
+            <ChartShapes
+              ids={items.map((item) => item.id)}
+              values={parts}
+              scale={{ min: 0, max: 1 }}
+              reveal={(shown) => `M0 0H${width * shown}V${height}H0Z`}
+              {...{ motion, seen }}
+            >
+              {(drawn, clipPath) => edgesOf(drawn).map(({ start, end }, index) => {
+                const item = items[index], share = parts[index] ?? 0, slot = slotOf(item.id);
+                if (!share && !drawn[index]) return null;
+                // The divider comes out of the segment, so every end stays at its exact share.
+                const gap = start > 0 && end - start > 3 ? 2 : 0;
+                return (
+                  <g key={item.id} data-item={item.id} data-slot={slot + 1} style={seriesColor(item.color)} clipPath={clipPath}>
+                    <rect className="idsProportionBar-segment" x={start + gap} width={end - start - gap} height={size} />
+                    {markers === "auto" && share >= 0.06 && share * width >= 14 && (
+                      <path className="idsChart-marker" d={markerPath(slot, start + gap + 6, size + 9, 4.5)} />
+                    )}
+                  </g>
+                );
+              })}
+            </ChartShapes>
+          )}
         </svg>
       </div>
       {open !== null && plotNode && width > 0 && (

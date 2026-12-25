@@ -198,6 +198,13 @@ test('chart code writes only changed options and the data they read',()=>{
   const {BarChart,LineChart,ProportionBar,Sparkline}=playgrounds;
   const pie=change=>playgrounds.PieChart.code({...playgrounds.PieChart.defaults,...change});
   assert.doesNotMatch(pie({}),/bordered|sliceGap|legendValues|thickness/);
+  for(const name of ['BarChart','LineChart','Sparkline','ProportionBar','PieChart']) {
+    const {code,controls,defaults}=playgrounds[name];
+    assert.equal(defaults.motion,true,name);
+    assert.ok(controls.some(control=>control.name==='motion'),name);
+    assert.doesNotMatch(code(defaults),/motion/,`${name} leaves the default out`);
+    assert.match(code({...defaults,motion:false}),/^ {8}motion=\{false\}$/m,name);
+  }
   assert.match(pie({bordered:true}),/^ {8}bordered$/m);
   assert.match(pie({sliceGap:'0'}),/sliceGap=\{0\}/);
   assert.match(pie({legendValues:'share'}),/legendValues="share"/);

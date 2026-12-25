@@ -68,6 +68,10 @@ const messages: ChartMessages = {
   reference: (label, value) => label + value, zeroTotal: '', invalidShare: '',
 };
 <LocaleProvider messages={{ chart: messages }}><BarChart {...props} stacked /></LocaleProvider>;
+<><BarChart {...props} motion={false} /><LineChart label="주별 접수" data={weeks} categoryKey="id" series={lines} motion /></>;
+<><PieChart label="비중" items={items} motion={false} /><ProportionBar label="비중" items={items} motion={false} /><Sparkline label="추이" data={[1]} motion={false} /></>;
+// @ts-expect-error Motion is on or off. Its time and easing follow the motion scale.
+<BarChart {...props} motion="slow" />;
 const marker: ChartMarkerShape = 'diamond';
 <ChartMarker ref={React.createRef<SVGSVGElement>()} marker={marker} />;
 <ChartMarker marker="dash" />;

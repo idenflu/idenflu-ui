@@ -349,6 +349,16 @@
   vertical-align: -0.1em;
 }
 
+/* Never runs as an animation. ChartShapes reads the time and easing of its motion here. */
+.idsChart-shapes {
+  animation-duration: var(--ids-motion-normal);
+  animation-timing-function: var(--ids-motion-easing-out);
+
+  &:where([data-enter="true"]) {
+    animation-duration: var(--ids-motion-slow);
+  }
+}
+
 .idsChart-guide {
   stroke: var(--ids-chart-grid, var(--ids-border-subtle));
 }
@@ -503,6 +513,11 @@
 
 .idsSparkline-plot {
   display: block;
+}
+
+/* Short, because a table shows many at the same time. */
+:where(.idsSparkline-plot) .idsChart-shapes {
+  animation-duration: var(--ids-motion-fast);
 }
 
 .idsSparkline-line {
@@ -669,7 +684,7 @@
   fill: var(--_ids-bar-fill);
   stroke: var(--_ids-bar-fill);
 
-  @media (prefers-reduced-motion: no-preference) {
+  @media screen and (prefers-reduced-motion: no-preference) {
     &:where([data-moves="true"]) {
       /* 150ms, which follows the motion scale of an app. */
       transition: calc(var(--ids-motion-fast) * 1.25) var(--ids-motion-easing-out);
