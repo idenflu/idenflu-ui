@@ -131,6 +131,10 @@ const [amountValid, setAmountValid] = React.useState(true);
 
 `<Grid container>`는 기본 12열이며 `<Grid size="full">`은 전체 행을 사용합니다. `columns`와 자식의 `size`는 같은 컨테이너의 콘텐츠 너비를 기준으로 합니다. [분기점 조정](https://idenflu.github.io/idenflu-ui/#/customization?section=customization-grid-title) · [이전 코드 전환](../migrations/grid.md)
 
+### 탭 메뉴와 일괄 닫기
+
+`Tabs`의 `menuItems`로 전체 탭 메뉴에 작업을 추가합니다. 실행하면 `onSelect`에 현재 선택한 탭의 값을 전달하고, 선택한 탭이 없으면 `null`을 전달합니다. `onCloseMany`를 지정하면 ‘다른 탭 닫기’와 ‘모두 닫기’가 추가되며, 닫을 탭의 값 목록과 종류(`others`·`all`)를 한 번 전달합니다. 고정 탭과 비활성 탭은 제외합니다. 미저장 내용 확인과 탭 제거는 앱에서 처리합니다. [메뉴에 작업 추가](https://idenflu.github.io/idenflu-ui/#/components/tabs?section=tabs-menu-items-title) · [여러 탭 한 번에 닫기](https://idenflu.github.io/idenflu-ui/#/components/tabs?section=tabs-close-many-title)
+
 ### 열림 상태
 
 `Dialog`·`Drawer`·`Popover`·`DropdownMenu`·`Tooltip`은 열림 상태를 `open`·`defaultOpen`·`onOpenChange`로 다룹니다. `open`을 지정하면 앱이 상태를 제어하며, 컴포넌트는 Escape·바깥 클릭·트리거 조작 같은 열기·닫기 요청을 `onOpenChange`로 전달하고 표시는 `open`을 따릅니다. `open`을 생략하면 컴포넌트가 상태를 직접 관리하고 `defaultOpen`(기본값 `false`)으로 처음 상태를 정합니다. 이때도 상태가 바뀔 때마다 `onOpenChange`가 호출됩니다.

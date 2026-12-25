@@ -192,6 +192,9 @@ export interface TabsMessages {
   allTabs?: string;
   previousTabs?: string;
   nextTabs?: string;
+  menuActions?: string;
+  closeOthers?: string;
+  closeAll?: string;
   close: (label: string) => string;
   closeUnnamed: string;
   closeGroup: (label: string) => string;
@@ -571,6 +574,9 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     allTabs: "전체 탭",
     previousTabs: "이전 탭 보기",
     nextTabs: "다음 탭 보기",
+    menuActions: "탭 작업",
+    closeOthers: "다른 탭 닫기",
+    closeAll: "모두 닫기",
     closeUnnamed: "탭 닫기",
     closeGroup: (label) => `${label} 탭 닫기`,
     closeHint: "Delete 키로 탭을 닫을 수 있습니다.",
@@ -862,6 +868,9 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     allTabs: "All tabs",
     previousTabs: "Show previous tabs",
     nextTabs: "Show next tabs",
+    menuActions: "Tab actions",
+    closeOthers: "Close other tabs",
+    closeAll: "Close all tabs",
     closeUnnamed: "Close tab",
     closeGroup: (label) => `Close ${label} tabs`,
     closeHint: "Press Delete to close the tab.",

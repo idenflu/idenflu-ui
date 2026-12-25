@@ -1,5 +1,6 @@
 import {test,after} from 'node:test';
 import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
 import {JSDOM} from 'jsdom';
 const dom=new JSDOM('<!doctype html><html><body></body></html>',{url:'http://localhost/',pretendToBeVisual:true});
 for(const name of ['window','document','navigator','HTMLElement','Node','Event','MouseEvent','KeyboardEvent','WheelEvent'])Object.defineProperty(globalThis,name,{configurable:true,value:dom.window[name]});
@@ -662,4 +663,239 @@ test('an all-tabs choice follows a delayed selection unless focus left the list'
     outside.remove();
     restore();
   }
+});
+
+const allItems = node => [...node.querySelectorAll('.idsTabs-allList button')];
+const actions = node => [...node.querySelectorAll('.idsTabs-allActions button')];
+const action = (node, name) => actions(node).find(item => item.textContent === name);
+const names = buttons => buttons.map(button => button.textContent);
+async function mountTabs(props) {
+  const node = document.createElement('div'); document.body.append(node); const root = createRoot(node);
+  const render = next => act(async () => root.render(typeof next === 'function' ? h(next) : h(Tabs, { label: '열린 화면', ...next })));
+  await render(props);
+  return { node, render, dispose: async () => { await act(async () => root.unmount()); node.remove(); } };
+}
+const workTabs = [
+  { value: 'home', label: '홈', content: '홈' },
+  { value: 'a', label: 'A', closable: true, content: h('input', { 'aria-label': 'A 입력' }) },
+  { value: 'b', label: 'B', closable: true, content: 'B' },
+  { value: 'c', label: 'C', closable: true, disabled: true, content: 'C' },
+];
+
+test('issue #255: menu actions keep the all-tabs button when tabs fit, and an empty menu changes nothing', async () => {
+  const restore = withAllTabsWidth(); const f = await overflowing();
+  const list = f.node.querySelector('[role=tablist]');
+  const menuItems = [{ value: 'copy', label: '탭 주소 복사', onSelect() {} }];
+  try {
+    for (const extra of [{}, { menuItems: [] }, { menuItems, showAllTabsButton: false }, { onCloseMany() {}, showAllTabsButton: false }]) {
+      await f.render(extra); await f.resize(320);
+      assert.equal(allTabsButton(f.node), null, 'tabs that fit show no button');
+      assert.equal(list.style.marginInlineEnd, '');
+      await f.resize(1355);
+      assert.equal(!!allTabsButton(f.node), extra.showAllTabsButton !== false);
+      if (allTabsButton(f.node)) {
+        await press(allTabsButton(f.node));
+        assert.equal(f.node.querySelector('.idsTabs-allActions'), null);
+        await key(document.activeElement, 'Escape');
+      }
+    }
+    for (const extra of [{ menuItems }, { onCloseMany() {} }]) {
+      await f.render(extra);
+      // The button always takes 36px of 324px, so tabs wider than 288px overflow.
+      for (const [content, scrolls] of [[280, 0], [289, 0], [290, 2], [290, 2], [1355, 2], [289, 0]]) {
+        await f.resize(content);
+        assert.ok(allTabsButton(f.node), `content ${content} keeps the actions within reach`);
+        assert.equal(list.style.marginInlineEnd, '36px');
+        assert.equal(f.node.querySelectorAll('.idsTabs-scroll').length, scrolls, `content ${content}`);
+      }
+      await f.render({ ...extra, orientation: 'vertical' });
+      assert.equal(allTabsButton(f.node), null, 'vertical tabs have no all-tabs menu');
+    }
+    await f.render({}); await f.resize(320);
+    assert.equal(allTabsButton(f.node), null, 'the button goes away with its last action');
+  } finally { await f.dispose(); restore(); }
+});
+
+test('issue #255: server markup leaves out the all-tabs button until it has room', async () => {
+  const { renderToString } = await import('react-dom/server');
+  const markup = renderToString(h(Tabs, { label: '열린 화면', items: workTabs, onCloseMany() {} }));
+  assert.equal(markup.includes('idsTabs-allTabs'), false);
+});
+
+test('issue #255: an action receives the selected tab once without changing the selection', async () => {
+  const calls = [], changes = [];
+  const props = {
+    items: workTabs, defaultValue: 'a', onValueChange: value => changes.push(value),
+    // The same identifiers as the tabs and the built-in close actions must not collide.
+    menuItems: ['a', 'others', 'all'].map(value => ({ value, label: `작업 ${value}`, onSelect: tab => calls.push([value, tab, document.activeElement?.getAttribute('aria-label')]) })).concat({ value: 'off', label: '비활성 작업', disabled: true, onSelect: () => calls.push('off') }),
+    onCloseMany: () => calls.push('close'),
+  };
+  const errors = []; const { error } = console; console.error = (...args) => errors.push(args);
+  const f = await mountTabs(props);
+  try {
+    const trigger = allTabsButton(f.node);
+    await press(trigger);
+    assert.deepEqual(names(allItems(f.node)), ['홈', 'A', 'B', 'C']);
+    assert.deepEqual(names(actions(f.node)), ['작업 a', '작업 others', '작업 all', '비활성 작업', '다른 탭 닫기', '모두 닫기']);
+    const group = f.node.querySelector('.idsTabs-allActions');
+    assert.equal(group.getAttribute('role'), 'group');
+    assert.equal(group.getAttribute('aria-label'), '탭 작업');
+    await click(action(f.node, '비활성 작업'));
+    assert.deepEqual(calls, []);
+    await click(action(f.node, '작업 a'));
+    assert.deepEqual(calls, [['a', 'a', '전체 탭']], 'focus is on the button before the app runs');
+    assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+    assert.equal(document.activeElement, trigger);
+    assert.equal(selected(f.node).textContent, 'A');
+
+    await press(trigger);
+    await click(allItems(f.node)[2]);
+    assert.deepEqual(changes, ['b']);
+    assert.equal(calls.length, 1, 'choosing a tab runs no action');
+    await press(trigger);
+    await click(action(f.node, '작업 others'));
+    assert.deepEqual(calls[1].slice(0, 2), ['others', 'b']);
+    assert.deepEqual(changes, ['b']);
+
+    for (const extra of [{ value: null }, { items: [] }, { items: workTabs.map(item => ({ ...item, disabled: true })) }]) {
+      await f.render({ ...props, ...extra });
+      await press(allTabsButton(f.node));
+      await click(action(f.node, '작업 a'));
+      assert.deepEqual(calls.pop().slice(0, 2), ['a', null], 'no selected tab is reported as null');
+    }
+    assert.deepEqual(errors, [], 'no duplicate keys');
+  } finally { console.error = error; await f.dispose(); }
+});
+
+test('issue #255: the keyboard moves through tabs and actions, skips disabled ones and Escape returns to the button', async () => {
+  const f = await mountTabs({ items: workTabs, defaultValue: 'b', onCloseMany() {}, menuItems: [{ value: 'off', label: '비활성', disabled: true, onSelect() {} }, { value: 'copy', label: '복사', onSelect() {} }] });
+  try {
+    await press(allTabsButton(f.node));
+    const at = () => document.activeElement.textContent;
+    assert.equal(at(), 'B', 'the menu opens on the selected tab');
+    const visited = [];
+    for (let i = 0; i < 4; i++) { await key(document.activeElement, 'ArrowDown'); visited.push(at()); }
+    assert.deepEqual(visited, ['복사', '다른 탭 닫기', '모두 닫기', '홈']);
+    await key(document.activeElement, 'ArrowUp'); assert.equal(at(), '모두 닫기');
+    await key(document.activeElement, 'Home'); assert.equal(at(), '홈');
+    await key(document.activeElement, 'End'); assert.equal(at(), '모두 닫기');
+    await key(document.activeElement, 'Escape');
+    assert.equal(f.node.querySelector('.idsTabs-allActions'), null);
+    assert.equal(document.activeElement, allTabsButton(f.node));
+    assert.equal(selected(f.node).textContent, 'B');
+  } finally { await f.dispose(); }
+});
+
+test('issue #256: closing many asks once with the closable tabs in order and leaves the tabs to the app', async () => {
+  const calls = [];
+  const props = { items: workTabs, value: 'b', onClose: value => calls.push(['close', value]), onCloseMany: (values, scope) => calls.push([scope, values]) };
+  const f = await mountTabs(props);
+  const run = async name => { await press(allTabsButton(f.node)); await click(action(f.node, name)); return calls.splice(0); };
+  const disabled = async name => { await press(allTabsButton(f.node)); const off = action(f.node, name).disabled; await click(action(f.node, name)); await key(document.activeElement, 'Escape'); assert.deepEqual(calls.splice(0).length, off ? 0 : 1); return off; };
+  try {
+    assert.deepEqual(await run('다른 탭 닫기'), [['others', ['a']]]);
+    assert.deepEqual(await run('모두 닫기'), [['all', ['a', 'b']]]);
+    assert.deepEqual(names([...f.node.querySelectorAll('[role=tab]')]), ['홈', 'A', 'B', 'C']);
+    assert.equal(selected(f.node).textContent, 'B');
+    assert.equal(document.activeElement, allTabsButton(f.node));
+
+    // Works without onClose, where tabs have no close buttons of their own.
+    await f.render({ ...props, onClose: undefined, value: 'home' });
+    assert.equal(f.node.querySelector('.idsTabs-close'), null);
+    assert.deepEqual(await run('다른 탭 닫기'), [['others', ['a', 'b']]]);
+
+    await f.render({ ...props, value: null });
+    assert.equal(await disabled('다른 탭 닫기'), true, 'nothing is selected, so there is no tab to keep');
+    assert.deepEqual(await run('모두 닫기'), [['all', ['a', 'b']]]);
+
+    await f.render({ ...props, items: workTabs.filter(item => item.value !== 'a') });
+    assert.equal(await disabled('다른 탭 닫기'), true);
+    assert.equal(await disabled('모두 닫기'), false);
+    await f.render({ ...props, items: workTabs.filter(item => !['a', 'b'].includes(item.value)) });
+    assert.equal(await disabled('모두 닫기'), true, 'only pinned and disabled tabs are left');
+  } finally { await f.dispose(); }
+});
+
+async function closingApp({ pinned = true } = {}) {
+  const app = {};
+  function App() {
+    const [items, setItems] = React.useState(workTabs.filter(item => pinned || !['home', 'c'].includes(item.value)));
+    const [value, setValue] = React.useState('b');
+    const empty = React.useRef(null);
+    Object.assign(app, { setItems, setValue, empty });
+    React.useEffect(() => { if (!items.length) empty.current.focus(); }, [items.length]);
+    return h('div', null,
+      items.length ? h(Tabs, { label: '열린 화면', items, value, onValueChange: setValue, onCloseMany: values => { app.request = values; } }) : h('h2', { ref: empty, tabIndex: -1 }, '열린 탭이 없습니다'),
+      h('input', { 'aria-label': '검색' }));
+  }
+  const f = await mountTabs(App);
+  const ask = async name => { await press(allTabsButton(f.node)); await click(action(f.node, name)); };
+  const remove = (values, value) => act(async () => { app.setItems(items => items.filter(item => !values.includes(item.value))); if (value) app.setValue(value); });
+  return { ...f, app, ask, remove };
+}
+
+test('issue #256: an approved request moves focus from the menu button to the tab that is left', async () => {
+  const f = await closingApp();
+  try {
+    await f.ask('다른 탭 닫기');
+    await act(async () => f.app.setValue('b'));
+    assert.equal(document.activeElement, allTabsButton(f.node), 'a declined or waiting request keeps focus');
+    await f.remove(f.app.request);
+    assert.deepEqual(names([...f.node.querySelectorAll('[role=tab]')]), ['홈', 'B', 'C']);
+    assert.equal(selected(f.node).textContent, 'B');
+    assert.equal(document.activeElement, selected(f.node));
+    await f.ask('모두 닫기');
+    await f.remove(f.app.request, 'home');
+    assert.equal(document.activeElement, selected(f.node));
+    assert.equal(selected(f.node).textContent, '홈');
+  } finally { await f.dispose(); }
+});
+
+test('issue #256: tabs removed one by one keep focus in the tabs, and a late removal leaves other controls alone', async () => {
+  const f = await closingApp();
+  try {
+    await f.ask('모두 닫기');
+    await f.remove(['a']);
+    assert.equal(selected(f.node).textContent, 'B');
+    assert.equal(document.activeElement, selected(f.node));
+    await f.remove(['b'], 'home');
+    assert.equal(document.activeElement, selected(f.node), 'the tab that had focus went away too');
+  } finally { await f.dispose(); }
+  const g = await closingApp();
+  try {
+    await g.ask('모두 닫기');
+    const search = g.node.querySelector('[aria-label="검색"]');
+    await act(async () => search.focus());
+    await g.remove(g.app.request, 'home');
+    assert.equal(document.activeElement, search);
+  } finally { await g.dispose(); }
+  const k = await closingApp();
+  try {
+    await k.ask('모두 닫기');
+    await press(allTabsButton(k.node));
+    const focused = document.activeElement;
+    assert.equal(focused.textContent, 'B');
+    await k.remove(['a']);
+    assert.equal(document.activeElement, focused, 'a menu opened again keeps focus');
+    assert.equal(allTabsButton(k.node).getAttribute('aria-expanded'), 'true');
+  } finally { await k.dispose(); }
+});
+
+test('issue #256: closing every tab lets the app focus its empty screen', async () => {
+  const f = await closingApp({ pinned: false });
+  try {
+    await f.ask('모두 닫기');
+    assert.deepEqual(f.app.request, ['a', 'b']);
+    await f.remove(f.app.request);
+    assert.equal(document.activeElement.textContent, '열린 탭이 없습니다');
+  } finally { await f.dispose(); }
+});
+
+test('issues #255 and #256: the public types describe menu actions and close requests', async () => {
+  const { default: ts } = await import('typescript');
+  const program = ts.createProgram([fileURLToPath(new URL('./tabs.types.tsx', import.meta.url))], {
+    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
+    jsx: ts.JsxEmit.ReactJSX, lib: ['lib.es2020.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'], strict: true, skipLibCheck: true, noEmit: true,
+  });
+  assert.deepEqual(ts.getPreEmitDiagnostics(program).map(item => `${item.file?.fileName}: ${ts.flattenDiagnosticMessageText(item.messageText, '\n')}`), []);
 });

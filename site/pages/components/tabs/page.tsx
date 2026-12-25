@@ -5,7 +5,9 @@ import { SettingsIcon, MailIcon, ShieldCheckIcon, UsersIcon, ListIcon, GridIcon,
 import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
 import { APIReference, KeyboardReference } from "./api-reference";
+import { CloseManyTabsExample } from "./close-many.example";
 import { ConfirmCloseTabsExample } from "./confirm-close.example";
+import { TabMenuActionsExample } from "./menu-actions.example";
 
 export function TabsDemos() {
   const [opened, setOpened] = React.useState(["home", "projects", "draft"]);
@@ -108,6 +110,11 @@ export function TabsDemos() {
             앱에서 같은 기능을 이미 만들었다면 showScrollButtons와
             showAllTabsButton을 각각 false로 지정합니다. 숨긴 버튼의 여백도
             함께 사라지고, 방향키와 밀어서 이동하는 동작은 유지됩니다.
+          </li>
+          <li>
+            탭에 관련된 작업은 menuItems로, 여러 탭을 한 번에 닫는 요청은
+            onCloseMany로 전체 탭 메뉴에 추가합니다. 탭 목록을 다시 만들
+            필요가 없습니다.
           </li>
         </ul>
       </Section>
@@ -397,6 +404,48 @@ export function TabsDemos() {
           maxHeight={320}
           aria-label="탭 닫기 확인 예제 코드"
           code={sources["tabs/confirm-close"]}
+        />
+      </Section>
+      <Section
+        id="tabs-menu-items"
+        numbered={false}
+        title="전체 탭 메뉴에 작업 추가"
+        description="오른쪽 끝의 전체 탭 버튼을 누르면 열린 탭 아래에 ‘탭 주소 복사’가 나옵니다. 주소를 복사하면 선택한 탭은 그대로 두고 메뉴만 닫습니다. 복사한 주소를 열면 해당 탭이 선택됩니다."
+      >
+        <TabMenuActionsExample />
+        <p className="site-caption">
+          menuItems에 작업이 있으면 탭이 모두 보여도 전체 탭 버튼을
+          표시합니다. 빈 배열이면 탭이 넘칠 때만 표시합니다. 비활성 작업은
+          방향키로 이동할 때 건너뜁니다.
+        </p>
+        <CodeBlock
+          language="tsx"
+          copy
+          maxHeight={320}
+          aria-label="전체 탭 메뉴 작업 예제 코드"
+          code={sources["tabs/menu-actions"]}
+        />
+      </Section>
+      <Section
+        id="tabs-close-many"
+        numbered={false}
+        title="여러 탭 한 번에 닫기"
+        description="회의 메모와 배포 메모에 내용을 입력한 뒤 전체 탭 메뉴에서 ‘다른 탭 닫기’나 ‘모두 닫기’를 실행하세요. 확인창은 한 번만 열립니다. ‘계속 작성’을 선택하면 탭과 메모가 그대로 남고, ‘저장하지 않고 닫기’를 선택하면 요청한 탭만 닫습니다. 고정한 홈과 비활성인 보관 메모는 닫지 않습니다."
+      >
+        <CloseManyTabsExample />
+        <p className="site-caption">
+          onCloseMany는 닫을 탭의 값 목록과 종류(others 또는 all)를 한 번
+          전달합니다. 앱이 items와 value를 바꾸기 전에는 탭이 닫히지
+          않습니다. 탭을 제거하면 전체 탭 버튼에 있던 포커스가 선택한 탭으로
+          이동합니다. 고정 탭 없이 모든 탭을 닫는 화면에서는 빈 화면의
+          제목이나 버튼으로 포커스를 옮기세요.
+        </p>
+        <CodeBlock
+          language="tsx"
+          copy
+          maxHeight={320}
+          aria-label="여러 탭 닫기 예제 코드"
+          code={sources["tabs/close-many"]}
         />
       </Section>
       <APIReference />

@@ -430,7 +430,7 @@ TextField·TextArea·NumberField, Select 계열, 날짜·시간 선택이 함께
 | `DatePicker`, `DateRangePicker`, `DateTimePicker`, `DateTimeRangePicker`, `TimePicker` | `popup` | 열린 날짜·시간 선택 팝업 |
 | `DataGrid` | `toolbar` · `tools` · `search` · `selection` · `toolbarActions` | 상단 영역 · 도구 묶음 · 검색 필드 · 선택 작업 또는 그 자리 · 추가 작업 영역 |
 | | `scroll` · `table` · `headerCell` · `row` · `cell` · `footer` | 스크롤 영역 · 표 · 각 열 머리글 · 각 행 또는 카드 · 고정 열을 포함한 각 본문 셀 · 하단 영역 |
-| `Tabs` | `list` · `tab` · `panel` · `closeButton` · `scrollButton` | 목록 · 각 탭 · 숨긴 패널을 포함한 각 패널 · 닫기 버튼 · 이전과 다음 이동 버튼 |
+| `Tabs` | `list` · `tab` · `panel` · `closeButton` · `scrollButton` · `allTabsButton` | 목록 · 각 탭 · 숨긴 패널을 포함한 각 내부 패널 · 닫기 버튼 · 이전과 다음 이동 버튼 · 전체 탭 버튼 |
 | `Segmented` | `item` | 각 옵션 버튼 |
 | `Tree` | `branch` · `summary` · `label` · `children` · `item` · `categoryGroup` · `categoryLabel` | 가지 · 펼침 버튼 · 버튼 이름 · 하위 목록 · 끝 항목 · 분류 그룹 · 분류 제목 |
 | `FilterBar` | `fields` · `actions` | 필드 묶음 · 작업 영역 |

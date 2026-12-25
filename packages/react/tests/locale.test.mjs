@@ -208,15 +208,15 @@ test('new action labels inherit defaults and respect nested partial dictionaries
     const { select, pagination, tabs, fileUpload, dataGrid } = useLocale().messages;
     return h('div', null, [
       select.clearSelection('Team'), select.selectResults(1), select.deselectResults(2),
-      pagination.jumpRange(3, 7), pagination.go, tabs.allTabs, tabs.previousTabs, tabs.nextTabs, fileUpload.addFiles, dataGrid.resetColumns,
+      pagination.jumpRange(3, 7), pagination.go, tabs.allTabs, tabs.previousTabs, tabs.nextTabs, tabs.menuActions, tabs.closeOthers, tabs.closeAll, fileUpload.addFiles, dataGrid.resetColumns,
     ].join(' / '));
   }
   const labels = locale => renderToString(
     h(LocaleProvider, { locale, messages: { pagination: { go: 'OK' } } },
       h(LocaleProvider, { messages: { pagination: { go: undefined }, select: { selectResults: undefined } } },
         h(Labels))));
-  assert.equal(labels('ko'), '<div>Team 선택 지우기 / 검색 결과 1개 선택 / 검색 결과 2개 해제 / 3~7페이지 바로 이동 / OK / 전체 탭 / 이전 탭 보기 / 다음 탭 보기 / 파일 추가 / 기본 열 복원</div>');
-  assert.equal(labels('en'), '<div>Clear selection for Team / Select 1 result / Deselect 2 results / Jump to a page, 3–7 / OK / All tabs / Show previous tabs / Show next tabs / Add files / Restore default columns</div>');
+  assert.equal(labels('ko'), '<div>Team 선택 지우기 / 검색 결과 1개 선택 / 검색 결과 2개 해제 / 3~7페이지 바로 이동 / OK / 전체 탭 / 이전 탭 보기 / 다음 탭 보기 / 탭 작업 / 다른 탭 닫기 / 모두 닫기 / 파일 추가 / 기본 열 복원</div>');
+  assert.equal(labels('en'), '<div>Clear selection for Team / Select 1 result / Deselect 2 results / Jump to a page, 3–7 / OK / All tabs / Show previous tabs / Show next tabs / Tab actions / Close other tabs / Close all tabs / Add files / Restore default columns</div>');
 });
 
 test('English validation messages come from the provider', async () => {

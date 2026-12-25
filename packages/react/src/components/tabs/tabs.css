@@ -158,7 +158,7 @@
   }
 }
 
-/* 가로 탭이 넘칠 때만 나타난다. 스크립트가 목록 양 끝의 바깥 여백을 버튼 폭만큼 늘리고 각 층을 그 자리에 맞춰,
+/* 가로 탭이 넘칠 때 나타나고, 전체 탭 버튼은 앱이 작업을 등록하면 항상 나타난다. 스크립트가 목록 양 끝의 바깥 여백을 버튼 폭만큼 늘리고 각 층을 그 자리에 맞춰,
    루트의 display와 관계없이 탭과 겹치지 않는다. 앱에서 숨긴 층은 폭이 없어 여백도 남지 않는다. */
 .idsTabs-scroll,
 .idsTabs-allTabs {
@@ -235,6 +235,19 @@
   gap: 2px;
   max-height: min(320px, 50vh);
   overflow-y: auto;
+}
+
+.idsTabs-allActions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  /* 스크롤되는 탭 목록 밖에 두어 탭이 많아도 작업이 함께 보인다. */
+  :where(.idsTabs-allList) + & {
+    margin-top: var(--ids-space-02);
+    padding-top: var(--ids-space-02);
+    border-top: 1px solid var(--ids-border);
+  }
 }
 
 .idsTabs-allItem {

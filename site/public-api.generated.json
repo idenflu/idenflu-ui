@@ -4649,12 +4649,20 @@
         "type": "string",
         "optional": false
       },
+      "menuItems": {
+        "type": "readonly TabsMenuItem[] | undefined",
+        "optional": true
+      },
       "onBlur": {
         "type": "React.FocusEventHandler<HTMLElement> | undefined",
         "optional": true
       },
       "onClose": {
         "type": "((value: string) => void) | undefined",
+        "optional": true
+      },
+      "onCloseMany": {
+        "type": "((values: string[], scope: TabsCloseScope) => void) | undefined",
         "optional": true
       },
       "onFocus": {
@@ -4688,6 +4696,24 @@
       "value": {
         "type": "null | string | undefined",
         "optional": true
+      }
+    },
+    "TabsMenuItem": {
+      "disabled": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "onSelect": {
+        "type": "(selectedTab: null | string) => void",
+        "optional": false
+      },
+      "value": {
+        "type": "string",
+        "optional": false
       }
     },
     "ExternalTabOption": {
