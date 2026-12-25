@@ -51,7 +51,7 @@ function button(node,text) {return [...node.querySelectorAll('button')].find(ite
 async function submit(node) {await React.act(async()=>node.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));}
 
 test('every class a complete example renders is styled by styles.css or the example styles',()=>{
-  assert.equal(checkExampleClasses(examples),29);
+  assert.equal(checkExampleClasses(examples),30);
   const table=exampleClassNames(examples['components/table']);
   for(const name of ['idenflu-ui-section','idenflu-ui-section-title']) assert.ok(table.has(name),name);
   const form=exampleClassNames(examples['patterns/form/basic']);
@@ -73,7 +73,7 @@ test('copied section titles keep the size and weight of the documents at both wi
 });
 
 test('all complete examples typecheck against public package declarations and have no private imports',()=>{
-  assert.equal(checkCompleteExamples(examples),29);
+  assert.equal(checkCompleteExamples(examples),30);
   for(const [route,code] of Object.entries(examples)) {
     assert.doesNotMatch(code,/from\s+['"]\./);
     assert.deepEqual(

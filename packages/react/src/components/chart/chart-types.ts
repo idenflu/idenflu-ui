@@ -12,6 +12,38 @@ export interface ChartClassNames {
   tooltip?: string;
 }
 
+/** Classes for charts that can show a selected interval. */
+export interface ChartViewClassNames extends ChartClassNames {
+  /** Start, end and reset of the shown range, in a BarChart or LineChart with `rangeSelection`. */
+  range?: string;
+}
+
+/** Consecutive categories, both ends included. The ends are values of `categoryKey`. */
+export interface ChartRange {
+  start: string;
+  end: string;
+}
+
+/** Which series and categories a BarChart or LineChart shows. `data` and `series` stay complete. */
+export interface ChartViewProps {
+  /**
+   * Turns the legend names into buttons that show and hide their series. The names then stay in the legend
+   * of a LineChart. Without a legend there are no buttons.
+   */
+  legendToggle?: boolean;
+  /** Keys of the hidden series. The others keep their color, marker and line pattern. */
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+  onHiddenSeriesChange?: (keys: string[]) => void;
+  /** Adds start and end controls, and marks a range with a sideways drag. Vertical bars and lines only. */
+  rangeSelection?: boolean;
+  /** The shown categories, or null for all. All are shown while an end is not in `data`. */
+  range?: ChartRange | null;
+  defaultRange?: ChartRange | null;
+  /** null when all categories are shown again. */
+  onRangeChange?: (range: ChartRange | null) => void;
+}
+
 /** CSS colors in the order charts assign them. One list serves both themes. */
 export type ChartColors = readonly string[] | { light: readonly string[]; dark: readonly string[] };
 

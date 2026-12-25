@@ -1,15 +1,16 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import {
-  areaPath, axisLabels, dataScale, exactScale, freePlace, legendPlace, linePath, lineRects, markedPoints, minPlot, niceScale, runPoints, runs,
-  slotCount, spreadLabels, textWidth, type Rect,
+  areaPath, axisLabels, freePlace, legendPlace, linePath, lineRects, markedPoints, minPlot, runPoints, runs,
+  slotCount, spreadLabels, textWidth, valueScale, type Rect,
 } from "./chart-math";
 import {
   ChartGuides, ChartLegend, ChartPlot, markerPath, markerShapes, rootStyle, seriesColor, useChartData, useSlots, useWidth,
 } from "./chart-parts";
 import { ChartMarker } from "./ChartMarker";
 import { ChartShapes } from "./ChartShapes";
-import type { ChartBaseProps, ChartCurve, ChartMarkerShape } from "./chart-types";
+import { ChartKey, ChartRangeControls, ShowAllSeries, togglePadding, useSeriesView } from "./chart-view";
+import type { ChartBaseProps, ChartCurve, ChartMarkerShape, ChartViewClassNames, ChartViewProps } from "./chart-types";
 
 export interface LineChartSeries<Key extends string = string> {
   /** Property of each row that holds the value. null breaks the line, 0 does not. */
@@ -23,7 +24,8 @@ export interface LineChartSeries<Key extends string = string> {
   dash?: "solid" | "dashed" | "dotted" | "dash-dot";
 }
 
-export interface LineChartProps<T> extends ChartBaseProps<T> {
+export interface LineChartProps<T> extends ChartBaseProps<T>, ChartViewProps {
+  classNames?: ChartViewClassNames;
   series: readonly LineChartSeries<Extract<keyof T, string>>[];
   /** Value axis. auto narrows it to the data and a pair sets both ends. Values outside a pair widen it. */
   domain?: "zero" | "auto" | readonly [min: number, max: number];
@@ -47,17 +49,21 @@ const lineChart = cva("idsChart-root idsLineChart-root");
 /** Compares how up to four quantities change across the categories. The ref points to the chart root. */
 export const LineChart = React.forwardRef(function LineChart<T>(props: LineChartProps<T>, ref: React.ForwardedRef<HTMLDivElement>) {
   const {
-    label, data, categoryKey, series, domain = "zero", curve = "linear", area = false, emphasizedKey, markers = "auto", legend = "auto", legendAlign, summary,
+    label, data, categoryKey, series: allSeries, domain = "zero", curve = "linear", area = false, emphasizedKey, markers = "auto", legend = "auto", legendAlign, summary,
     grid = true, referenceLine, height: plotHeight = 150, motion = true, className, classNames, tooltip: _tooltip,
+    legendToggle = false, hiddenSeries, defaultHiddenSeries, onHiddenSeriesChange, rangeSelection = false,
     // Read by useChartData. Listed here so they stay off the root element.
     formatCategory, formatCategoryTick, formatCategoryDetail, formatValue, formatTick: _formatTick, value, defaultValue, onValueChange,
+    range: _range, defaultRange: _defaultRange, onRangeChange: _onRangeChange,
     "aria-describedby": describedBy, colors, style, ...rest
   } = props;
-  const chart = useChartData("LineChart", props, series.map((item) => item.key), [
-    series.length > slotCount && `계열이 ${series.length}개입니다. 색과 마커는 ${slotCount}개까지 구분되므로 나머지를 묶거나 차트를 나누세요.`,
-  ]);
-  const { text, ids, names, ticks, details, values, formatTick, formatFull, title, selection } = chart;
-  const slotOf = useSlots(series);
+  const view = useSeriesView(allSeries, { hiddenSeries, defaultHiddenSeries, onHiddenSeriesChange });
+  const chart = useChartData("LineChart", props, allSeries.map((item) => item.key), [
+    allSeries.length > slotCount && `계열이 ${allSeries.length}개입니다. 색과 마커는 ${slotCount}개까지 구분되므로 나머지를 묶거나 차트를 나누세요.`,
+  ], true);
+  const { text, ids, names, ticks, details, formatTick, formatFull, title, selection, range } = chart;
+  const series = view.columns.map((column) => allSeries[column]), values = view.columns.map((column) => chart.values[column]);
+  const slotOf = useSlots(allSeries);
   // A key that no series has, such as one the app filtered out, emphasizes nothing until it is back.
   const emphasized = series.find((item) => item.key === emphasizedKey)?.key;
   const [plotRef, width, plotNode] = useWidth();
@@ -67,23 +73,64 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
   const id = React.useId(), seen = React.useRef(false);
   const em = measured || 12;
   const root = { ...rest, ref, className: lineChart({ className }), style: rootStyle(colors, style) };
-  if (!data.length || !series.length) {
+  if (!data.length || !allSeries.length) {
     return <div {...root}><p className="idsChart-empty" style={{ minHeight: plotHeight }}>{text.noData}</p></div>;
   }
 
-  const last = data.length - 1;
+  const last = ids.length - 1;
   const reference = referenceLine && Number.isFinite(referenceLine.value) ? referenceLine : null;
+  const mark = (item: LineChartSeries) => <ChartMarker marker={markerShapes[slotOf(item.key)]} color={item.color} />;
+  // Hidden series stay in a legend that can bring them back.
+  const listed = legendToggle ? [...allSeries.keys()] : view.columns;
+  const latest = (column: number) => formatFull(chart.values[column][last]);
+  const place = legendPlace(legend, rootWidth - (legendToggle ? togglePadding : 0), [
+    title(last), ...listed.map((column) => `${allSeries[column].label} ${latest(column)}`), ...(reference ? [reference.label] : []),
+    ...(legendToggle ? [text.showAllSeries] : []),
+  ], em);
+  const legendProps = { align: legendAlign, className: classNames?.legend, label: legendToggle ? text.seriesGroup(label) : undefined };
+  const keys = (
+    <>
+      {listed.map((column) => {
+        const item = allSeries[column];
+        return (
+          <ChartKey
+            key={item.key} name={item.key} label={item.label} view={legendToggle ? view : undefined} emphasized={item.key === emphasized}
+            after={<b className="idsLineChart-latest">{latest(column)}</b>}
+          >
+            {mark(item)}
+          </ChartKey>
+        );
+      })}
+      {legendToggle && <ShowAllSeries hidden={series.length < allSeries.length} onShow={view.showAll}>{text.showAllSeries}</ShowAllSeries>}
+    </>
+  );
+  const rangeId = `${id}-range`;
+  const rangeControls = <ChartRangeControls id={rangeId} controls={rangeSelection} names={chart.allNames} className={classNames?.range} {...{ range, label, text }} />;
+  const measure = (
+    <span ref={rootRef} className="idsChart-measure" aria-hidden="true">
+      <span ref={rulerRef} className="idsChart-ruler" />
+      <span ref={endsRef} className="idsLineChart-ends">
+        {series.map((item, column) => <React.Fragment key={item.key}><span>{item.label}</span><b>{formatFull(values[column][last])}</b></React.Fragment>)}
+      </span>
+    </span>
+  );
+  if (!series.length) {
+    return (
+      <div {...root} data-legend={legend === "none" ? undefined : place}>
+        {legend !== "none" && <ChartLegend {...legendProps}><p className="idsLineChart-summary">{title(last)}</p>{keys}</ChartLegend>}
+        {measure}
+        {/* As high as the plot with its axis names, so the legend stays under the pointer. */}
+        <p className="idsChart-empty" style={{ minHeight: `calc(${plotHeight}px + 3.2em)` }}>{text.allSeriesHidden}</p>
+        {rangeControls}
+      </div>
+    );
+  }
   const observed = values.flat().filter((item): item is number => item !== null);
   const drawn = reference ? [...observed, reference.value] : observed;
-  const whole = drawn.every(Number.isInteger);
-  const pair = Array.isArray(domain) && domain.every(Number.isFinite) && domain[0] < domain[1] ? domain as readonly [number, number] : null;
-  const scale = !drawn.length ? niceScale(0, 0, true)
-    : pair ? exactScale(Math.min(pair[0], ...drawn), Math.max(pair[1], ...drawn), whole)
-    : domain === "auto" ? dataScale(drawn)
-    : niceScale(Math.min(0, ...drawn), Math.max(0, ...drawn), whole);
+  const scale = valueScale(drawn, domain);
 
   const labelGap = 1.7 * em;
-  const direct = legend === "auto" && endsWidth > 0 && width - endsWidth - 2 * em >= minPlot
+  const direct = legend === "auto" && !legendToggle && endsWidth > 0 && width - endsWidth - 2 * em >= minPlot
     && (series.length - 1) * labelGap <= plotHeight - 4
     && values.every((item) => item[last] !== null);
   const top = 1.2 * em, base = top + plotHeight;
@@ -98,14 +145,19 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
   const places = spreadLabels(ends, labelGap, base - 4);
   const marked = markedPoints(values);
   const alone = values.map((item) => new Set(runs(item).filter((run) => run.length === 1).map(([index]) => index)));
-  const active = selection.index;
+  const active = range.draft ? null : selection.index;
   const describe = (index: number) => series.map((item, column) => `${item.label} ${formatFull(values[column][index])}`).join(", ");
+  /** Up to halfway to the items on both sides, inside the plot. */
+  const bandBetween = (from: number, to: number) => {
+    const start = Math.max(left, x(from) - step / 2);
+    return { x: start, width: Math.max(0, Math.min(right, x(to) + step / 2) - start) };
+  };
   const axis = { full: names, center: x, width, em };
   const labels = axisLabels({ ...axis, short: ticks });
-  const detailLabels = details && labels.length === data.length ? axisLabels({ ...axis, short: details, full: details }) : null;
-  const showDetails = detailLabels?.length === data.length;
+  const detailLabels = details && labels.length === ids.length ? axisLabels({ ...axis, short: details, full: details }) : null;
+  const showDetails = detailLabels?.length === ids.length;
   const total = base + (2 + (showDetails ? 1.35 : 0)) * em;
-  const filled = area && series.length === 1 && scale.min <= 0 && scale.max >= 0;
+  const filled = area && allSeries.length === 1 && scale.min <= 0 && scale.max >= 0;
   // Drawn last, so a crossing never hides the emphasized line.
   const order = [...series.keys()].sort((a, b) => Number(series[a].key === emphasized) - Number(series[b].key === emphasized));
 
@@ -121,13 +173,9 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
     if (!referencePlace && legend === "none") referencePlace = { x: left + 4, y: Math.max(0, referenceAt - 1.5 * em), ...size };
   }
   const referenceId = `${id}-reference`;
-  const place = legendPlace(legend, rootWidth, [
-    title(last), ...series.map((item, column) => `${item.label} ${formatFull(values[column][last])}`), ...(reference ? [reference.label] : []),
-  ], em);
   // The lines appear from the first observed point to the last one, with room for their markers.
   const known = ids.map((_, index) => values.some((item) => item[index] !== null));
   const starts = x(known.indexOf(true)) - 8, stops = x(known.lastIndexOf(true)) + 8;
-  const mark = (item: LineChartSeries) => <ChartMarker marker={markerShapes[slotOf(item.key)]} color={item.color} />;
 
   /** Between the area and the lines. One element for all frames of a motion, so it is not drawn again. */
   const behind = (
@@ -146,14 +194,10 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
   return (
     <div {...root} data-legend={legend === "none" ? undefined : direct ? "direct" : place}>
       {legend !== "none" && (
-        <ChartLegend align={legendAlign} className={classNames?.legend}>
+        <ChartLegend {...legendProps}>
           <p className="idsLineChart-summary">{direct ? summary ?? title(last) : title(last)}</p>
           {/* Without room at the line ends, the names carry the last values here. */}
-          {!direct && series.map((item, column) => (
-            <span className="idsChart-key" key={item.key} data-emphasized={item.key === emphasized || undefined}>
-              {mark(item)}{item.label}<b className="idsLineChart-latest">{formatFull(values[column][last])}</b>
-            </span>
-          ))}
+          {!direct && keys}
           {reference && !referencePlace && width > 0 && (
             <span className="idsChart-key">
               <svg className="idsChart-svg idsChart-mark" width="12" height="12" aria-hidden="true"><line className="idsChart-reference" x1={0} x2={12} y1={6} y2={6} /></svg>
@@ -162,18 +206,14 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
           )}
         </ChartLegend>
       )}
-      <span ref={rootRef} className="idsChart-measure" aria-hidden="true">
-        <span ref={rulerRef} className="idsChart-ruler" />
-        <span ref={endsRef} className="idsLineChart-ends">
-          {series.map((item, column) => <React.Fragment key={item.key}><span>{item.label}</span><b>{formatFull(values[column][last])}</b></React.Fragment>)}
-        </span>
-      </span>
+      {measure}
       {reference && <span id={referenceId} hidden>{text.reference(reference.label, formatFull(reference.value))}</span>}
       <ChartPlot
         ref={plotRef}
         className={classNames?.plot}
-        describedBy={[describedBy, reference && referenceId].filter(Boolean).join(" ") || undefined}
+        describedBy={[describedBy, reference && referenceId, (rangeSelection || range.zoomed) && rangeId].filter(Boolean).join(" ") || undefined}
         itemAt={(at) => Math.round((at.x - left) / (step || 1))}
+        range={rangeSelection ? range : undefined}
         height={total}
         node={plotNode}
         // The points of an item with their markers.
@@ -182,6 +222,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
         tooltipClassName={classNames?.tooltip}
         {...{ label, chart, describe, width }}
       >
+        {range.draft && <rect className="idsChart-band" {...bandBetween(...range.draft)} y={1} height={Math.max(0, base - 1)} />}
         <ChartGuides from={left} to={right} position={y} format={formatTick} {...{ scale, grid }} />
         <ChartShapes
           ids={series.flatMap((item) => ids.map((id) => JSON.stringify([item.key, id])))}
@@ -244,6 +285,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
           <text className="idsChart-referenceLabel" x={referencePlace.x} y={referencePlace.y + 1.05 * em}>{reference.label}</text>
         )}
       </ChartPlot>
+      {rangeControls}
     </div>
   );
   // forwardRef drops type parameters, so the cast keeps LineChart generic over its row type.

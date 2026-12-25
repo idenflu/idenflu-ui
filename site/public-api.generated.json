@@ -1707,12 +1707,20 @@
         "type": "DataGridClassNames | undefined",
         "optional": true
       },
+      "columnOrder": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
       "columns": {
         "type": "readonly DataGridColumn<T>[]",
         "optional": false
       },
       "columnWidths": {
         "type": "Readonly<Record<string, number>> | undefined",
+        "optional": true
+      },
+      "defaultColumnOrder": {
+        "type": "readonly string[] | undefined",
         "optional": true
       },
       "defaultColumnWidths": {
@@ -1835,6 +1843,14 @@
         "type": "((change: DataGridCellEdit<T>) => void) | undefined",
         "optional": true
       },
+      "onCellSave": {
+        "type": "((change: DataGridCellEdit<T>) => Promise<DataGridCellSaveResult | void>) | undefined",
+        "optional": true
+      },
+      "onColumnOrderChange": {
+        "type": "((order: string[]) => void) | undefined",
+        "optional": true
+      },
       "onColumnWidthsChange": {
         "type": "((widths: Record<string, number>) => void) | undefined",
         "optional": true
@@ -1903,6 +1919,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "reorderable": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "rows": {
         "type": "readonly T[]",
         "optional": false
@@ -1933,6 +1953,10 @@
       },
       "selectOnRowClick": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "server": {
+        "type": "DataGridServerOptions | undefined",
         "optional": true
       },
       "showColumnDividers": {
@@ -2010,7 +2034,11 @@
         "optional": true
       },
       "editor": {
-        "type": "\"number\" | \"text\" | undefined",
+        "type": "\"date\" | \"number\" | \"select\" | \"text\" | ((editor: DataGridEditorProps, row: T) => React.ReactNode) | undefined",
+        "optional": true
+      },
+      "editorOptions": {
+        "type": "((row: T) => readonly DataGridEditorOption[]) | readonly DataGridEditorOption[] | undefined",
         "optional": true
       },
       "exportable": {
@@ -2050,7 +2078,7 @@
         "optional": true
       },
       "pinned": {
-        "type": "\"start\" | undefined",
+        "type": "\"end\" | \"start\" | undefined",
         "optional": true
       },
       "resizable": {
@@ -2080,6 +2108,114 @@
       "width": {
         "type": "number | string | undefined",
         "optional": true
+      }
+    },
+    "DataGridEditorOption": {
+      "disabled": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "value": {
+        "type": "string",
+        "optional": false
+      }
+    },
+    "DataGridEditorProps": {
+      "cancel": {
+        "type": "() => void",
+        "optional": false
+      },
+      "commit": {
+        "type": "(value?: string) => void",
+        "optional": false
+      },
+      "inputProps": {
+        "type": "{ 'aria-invalid'?: true; 'aria-describedby'?: string; }",
+        "optional": false
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "onValueChange": {
+        "type": "(value: string) => void",
+        "optional": false
+      },
+      "readOnly": {
+        "type": "boolean",
+        "optional": false
+      },
+      "value": {
+        "type": "string",
+        "optional": false
+      }
+    },
+    "DataGridCellSaveResult": {
+      "error": {
+        "type": "string | undefined",
+        "optional": true
+      }
+    },
+    "DataGridServerOptions": {
+      "onRequestChange": {
+        "type": "(request: DataGridServerRequest) => void",
+        "optional": false
+      },
+      "request": {
+        "type": "DataGridServerRequest",
+        "optional": false
+      },
+      "rowCount": {
+        "type": "number",
+        "optional": false
+      }
+    },
+    "DataGridServerRequest": {
+      "filters": {
+        "type": "DataGridFilters",
+        "optional": false
+      },
+      "page": {
+        "type": "number",
+        "optional": false
+      },
+      "pageSize": {
+        "type": "number",
+        "optional": false
+      },
+      "query": {
+        "type": "string",
+        "optional": false
+      },
+      "sortModel": {
+        "type": "DataGridSortModel",
+        "optional": false
+      }
+    },
+    "DataGridViewSettings": {
+      "columnOrder": {
+        "type": "string[]",
+        "optional": false
+      },
+      "columnWidths": {
+        "type": "Record<string, number>",
+        "optional": false
+      },
+      "density": {
+        "type": "\"compact\" | \"default\"",
+        "optional": false
+      },
+      "hiddenColumnIds": {
+        "type": "string[]",
+        "optional": false
+      },
+      "pinnedColumns": {
+        "type": "Record<string, \"end\" | \"start\">",
+        "optional": false
       }
     },
     "DataGridVirtualizationOptions": {
@@ -2610,7 +2746,7 @@
         "optional": false
       },
       "classNames": {
-        "type": "ChartClassNames | undefined",
+        "type": "ChartViewClassNames | undefined",
         "optional": true
       },
       "colors": {
@@ -2620,6 +2756,14 @@
       "data": {
         "type": "readonly T[]",
         "optional": false
+      },
+      "defaultHiddenSeries": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
+      "defaultRange": {
+        "type": "ChartRange | null | undefined",
+        "optional": true
       },
       "defaultValue": {
         "type": "null | string | undefined",
@@ -2653,6 +2797,10 @@
         "type": "number | undefined",
         "optional": true
       },
+      "hiddenSeries": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
       "incompleteKeys": {
         "type": "readonly string[] | undefined",
         "optional": true
@@ -2669,6 +2817,10 @@
         "type": "ChartLegendAlign | undefined",
         "optional": true
       },
+      "legendToggle": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "maxBarSize": {
         "type": "number | undefined",
         "optional": true
@@ -2677,12 +2829,28 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "onHiddenSeriesChange": {
+        "type": "((keys: string[]) => void) | undefined",
+        "optional": true
+      },
+      "onRangeChange": {
+        "type": "((range: ChartRange | null) => void) | undefined",
+        "optional": true
+      },
       "onValueChange": {
         "type": "((value: null | string) => void) | undefined",
         "optional": true
       },
       "orientation": {
         "type": "\"horizontal\" | \"vertical\" | undefined",
+        "optional": true
+      },
+      "range": {
+        "type": "ChartRange | null | undefined",
+        "optional": true
+      },
+      "rangeSelection": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "ref": {
@@ -2732,11 +2900,7 @@
         "optional": true
       }
     },
-    "LineChart<T>": {
-      "area": {
-        "type": "boolean | undefined",
-        "optional": true
-      },
+    "ComboChart<T>": {
       "categoryKey": {
         "type": "Extract<keyof T, string>",
         "optional": false
@@ -2756,6 +2920,194 @@
       "data": {
         "type": "readonly T[]",
         "optional": false
+      },
+      "defaultValue": {
+        "type": "null | string | undefined",
+        "optional": true
+      },
+      "formatCategory": {
+        "type": "((row: T, index: number) => string) | undefined",
+        "optional": true
+      },
+      "formatCategoryDetail": {
+        "type": "((row: T, index: number) => string) | undefined",
+        "optional": true
+      },
+      "formatCategoryTick": {
+        "type": "((row: T, index: number) => string) | undefined",
+        "optional": true
+      },
+      "formatTick": {
+        "type": "((value: number) => string) | undefined",
+        "optional": true
+      },
+      "formatValue": {
+        "type": "((value: number) => string) | undefined",
+        "optional": true
+      },
+      "grid": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "height": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "leftAxis": {
+        "type": "ComboChartAxis | undefined",
+        "optional": true
+      },
+      "legend": {
+        "type": "\"auto\" | \"bottom\" | \"none\" | \"right\" | \"top\" | undefined",
+        "optional": true
+      },
+      "legendAlign": {
+        "type": "ChartLegendAlign | undefined",
+        "optional": true
+      },
+      "maxBarSize": {
+        "type": "number | undefined",
+        "optional": true
+      },
+      "motion": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "onValueChange": {
+        "type": "((value: null | string) => void) | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
+      "rightAxis": {
+        "type": "ComboChartAxis | undefined",
+        "optional": true
+      },
+      "series": {
+        "type": "readonly ComboChartSeries<Extract<keyof T, string>>[]",
+        "optional": false
+      },
+      "tooltip": {
+        "type": "\"axis\" | \"none\" | undefined",
+        "optional": true
+      },
+      "value": {
+        "type": "null | string | undefined",
+        "optional": true
+      }
+    },
+    "ComboChartBarSeries": {
+      "axis": {
+        "type": "\"left\" | \"right\" | undefined",
+        "optional": true
+      },
+      "color": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "key": {
+        "type": "string",
+        "optional": false
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "tone": {
+        "type": "\"emphasis\" | \"muted\" | undefined",
+        "optional": true
+      },
+      "type": {
+        "type": "\"bar\"",
+        "optional": false
+      }
+    },
+    "ComboChartLineSeries": {
+      "axis": {
+        "type": "\"left\" | \"right\" | undefined",
+        "optional": true
+      },
+      "color": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "dash": {
+        "type": "\"dash-dot\" | \"dashed\" | \"dotted\" | \"solid\" | undefined",
+        "optional": true
+      },
+      "key": {
+        "type": "string",
+        "optional": false
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "marker": {
+        "type": "ChartMarkerShape | undefined",
+        "optional": true
+      },
+      "type": {
+        "type": "\"line\"",
+        "optional": false
+      }
+    },
+    "ComboChartAxis": {
+      "domain": {
+        "type": "\"auto\" | \"zero\" | readonly [ min: number, max: number ] | undefined",
+        "optional": true
+      },
+      "formatTick": {
+        "type": "((value: number) => string) | undefined",
+        "optional": true
+      },
+      "formatValue": {
+        "type": "((value: number) => string) | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "string | undefined",
+        "optional": true
+      }
+    },
+    "LineChart<T>": {
+      "area": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "categoryKey": {
+        "type": "Extract<keyof T, string>",
+        "optional": false
+      },
+      "classNames": {
+        "type": "ChartViewClassNames | undefined",
+        "optional": true
+      },
+      "colors": {
+        "type": "ChartColors | undefined",
+        "optional": true
+      },
+      "curve": {
+        "type": "ChartCurve | undefined",
+        "optional": true
+      },
+      "data": {
+        "type": "readonly T[]",
+        "optional": false
+      },
+      "defaultHiddenSeries": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
+      "defaultRange": {
+        "type": "ChartRange | null | undefined",
+        "optional": true
       },
       "defaultValue": {
         "type": "null | string | undefined",
@@ -2797,6 +3149,10 @@
         "type": "number | undefined",
         "optional": true
       },
+      "hiddenSeries": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
       "label": {
         "type": "string",
         "optional": false
@@ -2809,6 +3165,10 @@
         "type": "ChartLegendAlign | undefined",
         "optional": true
       },
+      "legendToggle": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "markers": {
         "type": "\"all\" | \"auto\" | \"none\" | undefined",
         "optional": true
@@ -2817,8 +3177,24 @@
         "type": "boolean | undefined",
         "optional": true
       },
+      "onHiddenSeriesChange": {
+        "type": "((keys: string[]) => void) | undefined",
+        "optional": true
+      },
+      "onRangeChange": {
+        "type": "((range: ChartRange | null) => void) | undefined",
+        "optional": true
+      },
       "onValueChange": {
         "type": "((value: null | string) => void) | undefined",
+        "optional": true
+      },
+      "range": {
+        "type": "ChartRange | null | undefined",
+        "optional": true
+      },
+      "rangeSelection": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "ref": {
@@ -4644,6 +5020,66 @@
         "optional": true
       }
     },
+    "Timeline": {
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "TimelineClassNames | undefined",
+        "optional": true
+      },
+      "items": {
+        "type": "readonly TimelineItem[]",
+        "optional": false
+      },
+      "ref": {
+        "type": "React.Ref<HTMLOListElement> | undefined",
+        "optional": true
+      }
+    },
+    "TimelineItem": {
+      "action": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "actor": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "color": {
+        "type": "\"danger\" | \"info\" | \"neutral\" | \"primary\" | \"success\" | \"warning\" | undefined",
+        "optional": true
+      },
+      "dateTime": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "description": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "icon": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "id": {
+        "type": "string",
+        "optional": false
+      },
+      "status": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "time": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "title": {
+        "type": "React.ReactNode",
+        "optional": false
+      }
+    },
     "Tabs": {
       "className": {
         "type": "string | undefined",
@@ -5349,6 +5785,102 @@
       },
       "ref": {
         "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      }
+    },
+    "TreeGrid<T>": {
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "TreeGridClassNames | undefined",
+        "optional": true
+      },
+      "columns": {
+        "type": "readonly TreeGridColumn<T>[]",
+        "optional": false
+      },
+      "defaultExpanded": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
+      "emptyMessage": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "expanded": {
+        "type": "readonly string[] | undefined",
+        "optional": true
+      },
+      "getChildRows": {
+        "type": "(row: T) => null | readonly T[] | undefined",
+        "optional": false
+      },
+      "getRowId": {
+        "type": "(row: T) => string",
+        "optional": false
+      },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "string",
+        "optional": false
+      },
+      "onBlur": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "onExpandedChange": {
+        "type": "((rowIds: string[]) => void) | undefined",
+        "optional": true
+      },
+      "onFocus": {
+        "type": "React.FocusEventHandler<HTMLElement> | undefined",
+        "optional": true
+      },
+      "ref": {
+        "type": "React.Ref<HTMLDivElement> | undefined",
+        "optional": true
+      },
+      "rows": {
+        "type": "readonly T[]",
+        "optional": false
+      },
+      "showColumnDividers": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "size": {
+        "type": "(\"lg\" | \"md\" | \"sm\") | undefined",
+        "optional": true
+      }
+    },
+    "TreeGridColumn<T>": {
+      "accessor": {
+        "type": "(row: T) => null | number | string | undefined",
+        "optional": false
+      },
+      "align": {
+        "type": "\"center\" | \"end\" | \"start\" | undefined",
+        "optional": true
+      },
+      "cell": {
+        "type": "((row: T) => React.ReactNode) | undefined",
+        "optional": true
+      },
+      "header": {
+        "type": "string",
+        "optional": false
+      },
+      "id": {
+        "type": "string",
+        "optional": false
+      },
+      "width": {
+        "type": "number | undefined",
         "optional": true
       }
     },

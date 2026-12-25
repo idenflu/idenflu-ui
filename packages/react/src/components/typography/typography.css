@@ -141,6 +141,7 @@
   .idsCard-description,
   .idsCard-footer,
   .idsChart-legend,
+  .idsChart-range,
   .idsChart-tooltip,
   .idsChart-note,
   .idsChart-empty,
@@ -179,7 +180,8 @@
   .idsTimePicker-empty,
   .idsToast-message,
   .idsTooltip-content,
-  .idsTree-root
+  .idsTree-root,
+  .idsTreeGrid-table
 ) {
   word-break: keep-all;
   overflow-wrap: anywhere;

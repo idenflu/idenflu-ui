@@ -13,7 +13,7 @@ const common = new Set(['Control', 'Field', 'Icon']);
 const textProperties = new Set(['font-size', 'line-height', 'font-weight', 'text-align', 'word-break', 'overflow-wrap']);
 const families = {
   badge: ['BadgeAnchor'],
-  chart: ['BarChart', 'ChartMarker', 'LineChart', 'PieChart', 'ProportionBar', 'Sparkline'],
+  chart: ['BarChart', 'ChartMarker', 'ComboChart', 'LineChart', 'PieChart', 'ProportionBar', 'Sparkline'],
   list: ['SelectableList'],
   progress: ['CircleProgress', 'SegmentedProgress'],
   selection: ['SelectionGroup'],

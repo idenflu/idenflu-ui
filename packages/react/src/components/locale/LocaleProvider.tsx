@@ -65,7 +65,6 @@ function intlDates(locale: string) {
 }
 
 type ResolvedMessages = typeof koreanMessages;
-const groups = Object.keys(koreanMessages) as (keyof LocaleMessages)[];
 
 function builtIn(locale: string): ResolvedMessages {
   const language = locale.toLowerCase().split(/[-_]/)[0];
@@ -86,6 +85,9 @@ const merge = (
   // A partial dictionary can contain explicit undefined values. Keep the
   // inherited translations for those entries, including formatter functions.
   const result = { ...base };
+  // Enumerate only when merging. A top-level Object.keys call retains the whole
+  // dictionary in bundles that never use a translated control or a provider.
+  const groups = Object.keys(koreanMessages) as (keyof LocaleMessages)[];
   for (const group of groups) {
     const overrides = messages[group];
     if (!overrides) continue;

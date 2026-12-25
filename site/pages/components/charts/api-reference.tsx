@@ -7,21 +7,35 @@ const dataProps: readonly APIPropertyRow[] = [
   ["data", "필수", "항목마다 객체 하나를 표시할 순서대로 전달합니다. 빈 배열이면 안내 문구를 표시합니다."],
   ["categoryKey", "필수", "항목을 구분하는 속성 이름입니다. 값은 겹치지 않아야 하며 value로 고르는 값이 됩니다."],
 ];
-const sharedProps: readonly APIPropertyRow[] = [
+const commonProps: readonly APIPropertyRow[] = [
   ["formatCategory", "categoryKey의 값", "항목의 전체 이름입니다. 툴팁과 스크린 리더, 이름을 솎아 낸 축에 씁니다."],
   ["formatCategoryTick", "전체 이름", "축에 쓸 짧은 이름입니다. 모두 들어가지 않으면 전체 이름을 간격을 두고 표시합니다."],
   ["formatCategoryDetail", "undefined", "축 이름 아래의 둘째 줄입니다. 폭이 모자라면 축에서는 숨기고, 툴팁에는 항상 표시합니다."],
   ["formatValue", "로케일 숫자", "툴팁과 스크린 리더에 쓸 값입니다. 단위를 포함합니다."],
   ["formatTick", "로케일 숫자", "축과 막대에 쓸 짧은 값입니다."],
   ["grid", "true", "보조 눈금선을 표시합니다. false여도 0 기준선과 눈금 숫자는 남습니다."],
-  ["referenceLine", "undefined", "{ value, label }로 목표나 기준값을 선으로 표시합니다. 이름을 놓을 자리가 없으면 범례에 적고, 값은 스크린 리더에도 전달합니다."],
   ["tooltip", "axis", "axis는 포인터를 올리거나 고른 항목의 모든 계열 값을 그 항목 옆에 띄웁니다. none은 띄우지 않고 고른 항목만 강조합니다. 스크린 리더에는 어느 쪽이든 값을 전달합니다."],
   ["value", "undefined", "고른 항목의 categoryKey 값입니다. null이면 고른 항목이 없습니다. 표 전환이나 필터에 연결할 때 지정합니다."],
   ["defaultValue", "null", "앱이 관리하지 않을 때 처음 고를 항목입니다. 고른 항목이 data에서 빠지면 선택을 해제합니다."],
   ["onValueChange", "undefined", "클릭·터치·방향키로 항목을 고르거나 해제하면 호출합니다. 포인터를 올려 미리 볼 때는 호출하지 않습니다."],
   ["motion", "true", "첫 표시와 값 변경 때 도형을 움직입니다. 항목은 categoryKey의 값과 계열 key로 비교하며, 구성이나 순서가 달라지면 바로 바꿉니다. false면 첫 표시와 값 변경을 바로 표시합니다. 동작 줄이기와 인쇄에서는 true여도 바로 표시합니다."],
-  ["classNames", "undefined", "legend는 계열 이름, plot은 포커스를 받는 그림 영역, tooltip은 떠 있는 값에 클래스를 추가합니다."],
   ["ref", "undefined", "차트의 바깥 div를 가리킵니다."],
+];
+const sharedProps: readonly APIPropertyRow[] = [
+  ...commonProps,
+  ["referenceLine", "undefined", "{ value, label }로 목표나 기준값을 선으로 표시합니다. 이름을 놓을 자리가 없으면 범례에 적고, 값은 스크린 리더에도 전달합니다."],
+  ["classNames", "undefined", "legend는 계열 이름, plot은 포커스를 받는 그림 영역, tooltip은 떠 있는 값, range는 rangeSelection의 시작·끝 선택 영역에 클래스를 추가합니다. legendToggle을 켜면 legend 안의 버튼에서 aria-pressed로 표시(true)와 숨김(false)을 구분할 수 있습니다."],
+];
+
+const viewProps: readonly APIPropertyRow[] = [
+  ["legendToggle", "false", "범례의 이름을 누르면 그 계열을 숨기거나 다시 표시합니다. 하나라도 숨기면 ‘모두 표시’가 나타납니다. LineChart는 이름을 선 끝 대신 범례에 표시합니다. legend가 none이면 버튼이 없습니다."],
+  ["hiddenSeries", "undefined", "숨길 계열의 key 목록입니다. 앱이 관리할 때 지정하며 legendToggle 없이도 적용됩니다. 눈금, 합계, 툴팁과 스크린 리더의 값은 남은 계열로 계산하고, 남은 계열의 색·마커·선 패턴은 바뀌지 않습니다."],
+  ["defaultHiddenSeries", "[]", "앱이 관리하지 않을 때 처음 숨길 계열입니다. data가 바뀌어도 숨긴 상태를 유지합니다."],
+  ["onHiddenSeriesChange", "undefined", "범례에서 계열을 숨기거나 다시 표시하면 숨긴 key 목록 전체를 전달합니다."],
+  ["rangeSelection", "false", "차트 아래에 시작·끝 선택과 ‘전체 보기’를 표시하고, 그림을 좌우로 드래그해 구간을 확대할 수 있게 합니다. 한 항목을 누르면 지금처럼 항목을 고릅니다. 가로 막대에는 적용되지 않습니다."],
+  ["range", "undefined", "표시할 구간의 시작과 끝 항목입니다. { start, end }에 categoryKey 값을 적으며 양 끝을 포함합니다. null이면 전체를 표시합니다. 둘 중 하나라도 data에 없으면 전체를 표시합니다. rangeSelection 없이도 적용됩니다."],
+  ["defaultRange", "null", "앱이 관리하지 않을 때 처음 표시할 구간입니다. 시작이나 끝 항목이 data에서 빠지면 전체 구간으로 돌아가며 onRangeChange는 호출하지 않습니다."],
+  ["onRangeChange", "undefined", "구간을 바꾸면 { start, end }를, 전체로 돌아오면 null을 전달합니다. 드래그하는 동안에는 호출하지 않습니다."],
 ];
 
 export function APIReference() {
@@ -48,6 +62,7 @@ export function APIReference() {
           ["legendAlign", "start", "범례의 정렬입니다. 위와 아래에서는 왼쪽·가운데·오른쪽, right에서는 위·가운데·아래를 뜻합니다."],
           ["incompleteKeys", "undefined", "집계가 끝나지 않은 항목의 categoryKey 값입니다. 빗금과 ‘집계 중’으로 구분합니다."],
           ["height", "150, 가로 막대는 항목 수에 따라 자동", "그림 영역의 높이(px)입니다. 축 이름은 포함하지 않습니다."],
+          ...viewProps,
           ...sharedProps,
         ]}
       />
@@ -77,6 +92,7 @@ export function APIReference() {
           ["legendAlign", "start", "범례의 정렬입니다. 위와 아래에서는 왼쪽·가운데·오른쪽, right에서는 위·가운데·아래를 뜻합니다."],
           ["summary", "마지막 항목의 이름", "이름을 선 끝에 표시할 때 차트 위에 둘 문구입니다. 항목을 골라도 바뀌지 않습니다."],
           ["height", "150", "그림 영역의 높이(px)입니다. 축 이름은 포함하지 않습니다."],
+          ...viewProps,
           ...sharedProps,
         ]}
       />
@@ -89,6 +105,59 @@ export function APIReference() {
           ["color", "마커에 맞는 계열색", "선과 마커의 색입니다. 카드 배경과 3:1 이상 차이 나는 색을 지정하세요."],
           ["marker", "표시 순서에 따라 자동", "circle·square·diamond·triangle 중 모양입니다. 모양에 맞는 색과 선 패턴도 함께 정해집니다. 여러 화면에서 같은 계열을 똑같이 보이려면 지정하세요."],
           ["dash", "마커에 맞는 패턴", "solid·dashed·dotted·dash-dot 중 선 패턴입니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="ComboChart 속성"
+        contracts="ComboChart<T>"
+        rows={[
+          ...dataProps,
+          ["series", "필수", "막대와 선 계열을 범례에 적을 순서대로 전달합니다. 선은 항상 막대 위에 그립니다. 색은 막대와 선을 합쳐 네 개까지 구분합니다. 아래 두 계열 표를 확인하세요."],
+          ["leftAxis", "{}", "왼쪽 값 축의 단위, 범위와 숫자 형식입니다. 아래 ComboChartAxis를 확인하세요."],
+          ["rightAxis", "{}", "오른쪽 값 축의 설정입니다. axis가 right인 계열이 있을 때만 축을 표시합니다."],
+          ["colors", "undefined", "muted가 아닌 계열에 순서대로 쓸 색 목록입니다. 형식과 적용 순서는 BarChart와 같습니다."],
+          ["curve", "linear", "모든 선의 점을 잇는 방식입니다. linear·smooth·step의 뜻은 LineChart와 같습니다."],
+          ["maxBarSize", "28", "막대의 최대 폭(px)입니다."],
+          ["legend", "auto", "계열 이름의 위치입니다. auto와 top은 차트 위, bottom은 아래, right는 오른쪽 세로 목록이며 none은 숨깁니다. 축이 둘이면 이름 옆에 축과 단위를 적습니다."],
+          ["legendAlign", "start", "범례의 정렬입니다. 위와 아래에서는 왼쪽·가운데·오른쪽, right에서는 위·가운데·아래를 뜻합니다."],
+          ["height", "150", "그림 영역의 높이(px)입니다. 축 이름과 단위는 포함하지 않습니다."],
+          ...commonProps,
+          ["classNames", "undefined", "legend는 계열 이름, plot은 포커스를 받는 그림 영역, tooltip은 떠 있는 값에 클래스를 추가합니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="ComboChartBarSeries"
+        contracts="ComboChartBarSeries"
+        rows={[
+          ["type", "필수", "bar를 지정하면 막대로 그립니다. 여러 막대 계열은 항목마다 나란히 놓습니다."],
+          ["key", "필수", "값을 읽을 data의 속성 이름입니다. 0과 null에는 자리가 있을 때 ‘0’과 ‘없음’을 적습니다."],
+          ["label", "필수", "범례, 툴팁과 스크린 리더에 쓸 이름입니다."],
+          ["axis", "left", "값을 읽을 축입니다. 단위가 다른 계열에만 right를 지정하세요."],
+          ["tone", "emphasis", "muted는 다른 계열과 비교할 기준 수량이며 푸른 회색으로 표시합니다."],
+          ["color", "tone과 순서에 따른 색", "막대의 색입니다. 카드 배경과 3:1 이상 차이 나는 색을 지정하세요."],
+        ]}
+      />
+      <ReferenceTable
+        label="ComboChartLineSeries"
+        contracts="ComboChartLineSeries"
+        rows={[
+          ["type", "필수", "line을 지정하면 선으로 그립니다. 점은 같은 항목의 막대 묶음 가운데에 놓입니다."],
+          ["key", "필수", "값을 읽을 data의 속성 이름입니다. null이면 선을 끊습니다."],
+          ["label", "필수", "범례, 툴팁과 스크린 리더에 쓸 이름입니다."],
+          ["axis", "left", "값을 읽을 축입니다. 단위가 다른 계열에만 right를 지정하세요."],
+          ["color", "순서에 따른 색", "선과 마커의 색입니다. 카드 배경과 3:1 이상 차이 나는 색을 지정하세요."],
+          ["marker", "표시 순서에 따라 자동", "circle·square·diamond·triangle 중 모양입니다. 모양에 맞는 색과 선 패턴도 함께 정해집니다."],
+          ["dash", "마커에 맞는 패턴", "solid·dashed·dotted·dash-dot 중 선 패턴입니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="ComboChartAxis"
+        contracts="ComboChartAxis"
+        rows={[
+          ["label", "undefined", "축 위에 적을 단위나 짧은 이름입니다. 차트 폭의 절반을 넘으면 줄여서 표시합니다."],
+          ["domain", "zero", "값 축의 범위입니다. auto는 값에 맞춰 좁히고 [0, 100]처럼 직접 지정할 수 있습니다. 벗어난 값이 있으면 그 값까지 넓히고, 막대가 있는 축은 항상 0을 포함합니다."],
+          ["formatValue", "차트의 formatValue", "이 축의 값을 툴팁과 스크린 리더에 적는 형식입니다. 단위를 포함합니다."],
+          ["formatTick", "차트의 formatTick", "이 축의 눈금에 쓸 짧은 값입니다."],
         ]}
       />
       <ReferenceTable

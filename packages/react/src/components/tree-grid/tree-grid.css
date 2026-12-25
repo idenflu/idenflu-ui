@@ -1,0 +1,75 @@
+/* Column widths are minimums. The table shares what is left and scrolls when they do not fit. */
+.idsTreeGrid-table {
+  table-layout: fixed;
+}
+
+.idsTreeGrid-cell:focus-visible {
+  /* Inside the cell, so the scroll area does not cut the ring. */
+  outline: var(--_ids-focus-width) solid var(--ids-focus);
+  outline-offset: calc(-1 * var(--_ids-focus-width));
+}
+
+/* The first column keeps room for the button, so names of one level line up. */
+.idsTreeGrid-node {
+  display: grid;
+  grid-template-columns: calc(var(--ids-space-unit) * 6) minmax(0, 1fr);
+  column-gap: var(--ids-space-01);
+}
+
+.idsTreeGrid-name {
+  grid-column: 2;
+}
+
+.idsTreeGrid-toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: calc(var(--ids-space-unit) * 6);
+  height: var(--_ids-row-label-height, calc(var(--ids-space-unit) * 6));
+  padding: 0;
+  border: 0;
+  border-radius: var(--ids-control-radius);
+  background: transparent;
+  color: var(--ids-text-secondary);
+  cursor: pointer;
+
+  /* The press area reaches over the cell padding. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--ids-space-02));
+    inset-inline-end: 0;
+  }
+
+  &:where(:hover) {
+    background: var(--ids-surface-hover);
+    color: var(--ids-text);
+  }
+}
+
+.idsTreeGrid-indicator {
+  transition: transform var(--ids-motion-fast) var(--ids-motion-easing);
+
+  &:where(:dir(rtl)) {
+    transform: scaleX(-1);
+  }
+
+  &:where(tr[aria-expanded="true"] > td > div > button > *) {
+    transform: rotate(90deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.idsTreeGrid-empty {
+  color: var(--ids-text-secondary);
+}
+
+.idsTreeGrid-message {
+  padding-block: var(--ids-space-08);
+  color: var(--ids-text-secondary);
+  text-align: center;
+}

@@ -29,6 +29,7 @@ const ui = await import(pathToFileURL(entry).href);
 const options = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B', disabled: true }];
 const field = { label: '입력', helperText: '도움말', error: '오류' };
 const chart = { label: '통계', legend: 'bottom', data: [{ id: 'a', n: 1 }], categoryKey: 'id', series: [{ key: 'n', label: '수량' }] };
+const selectableChart = { ...chart, rangeSelection: true, data: [...chart.data, { id: 'b', n: 2 }] };
 const shares = { label: '비율', legend: 'bottom', items: [{ id: 'a', label: 'A', value: 1 }] };
 const choice = { label: '선택', description: '설명' };
 const toggle = { children: '선택', 'aria-pressed': true };
@@ -47,6 +48,15 @@ const samples = {
     ],
   },
   Tabs: { label: '작업', items: options.map(item => ({ ...item, content: item.label, closable: true })), onClose() {} },
+  Timeline: { items: [{
+    id: 'a', title: '검토', time: '14시', dateTime: '14:00', actor: '개발팀',
+    description: '요청 확인', action: h('button', null, '상세'),
+  }] },
+  TreeGrid: {
+    label: '조직', rows: ['team'], getRowId: row => row, defaultExpanded: ['team'],
+    getChildRows: row => row === 'team' ? ['member'] : [],
+    columns: [{ id: 'name', header: '이름', accessor: row => row }],
+  },
   Segmented: { label: '분류', options, defaultValue: 'a' },
   Tree: { label: '메뉴', variant: 'category', defaultValue: 'a', defaultExpanded: ['team'],
     items: [{ value: 'root', label: '분류', children: [
@@ -66,7 +76,10 @@ const samples = {
   DescriptionListItem: { label: '이름', children: '값' },
   Popover: { trigger: h('button', null, '열기'), children: '내용' },
   DropdownMenu: { trigger: h('button', null, '열기') },
-  BarChart: chart, LineChart: chart, ProportionBar: shares, PieChart: shares,
+  BarChart: selectableChart, LineChart: selectableChart, ProportionBar: shares, PieChart: shares,
+  ComboChart: { ...chart, data: [{ id: 'a', n: 1, rate: 20 }], series: [
+    { type: 'bar', key: 'n', label: '수량' }, { type: 'line', key: 'rate', label: '비중', axis: 'right' },
+  ] },
 };
 
 const marker = part => 'probe-' + part;

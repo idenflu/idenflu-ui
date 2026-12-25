@@ -44,6 +44,8 @@
 | 선택 | `Chip` | [Chip](https://idenflu.github.io/idenflu-ui/#/components/chips) · [API](https://idenflu.github.io/idenflu-ui/#/components/chips?section=chips-api-title) |
 | 탐색과 정보 | `CommandPalette` | [CommandPalette](https://idenflu.github.io/idenflu-ui/#/components/command-palette) · [API](https://idenflu.github.io/idenflu-ui/#/components/command-palette?section=command-palette-api-title) |
 | 탐색과 정보 | `Tabs` | [Tabs](https://idenflu.github.io/idenflu-ui/#/components/tabs) · [API](https://idenflu.github.io/idenflu-ui/#/components/tabs?section=tabs-api-title) |
+| 탐색과 정보 | `Timeline`, `TimelineItem` | [Timeline](https://idenflu.github.io/idenflu-ui/#/components/timeline) · [API](https://idenflu.github.io/idenflu-ui/#/components/timeline?section=timeline-api-title) |
+| 탐색과 정보 | `TreeGrid` | [TreeGrid](https://idenflu.github.io/idenflu-ui/#/components/tree-grid) · [API](https://idenflu.github.io/idenflu-ui/#/components/tree-grid?section=tree-grid-api-title) |
 | 탐색과 정보 | `Tree` | [Tree](https://idenflu.github.io/idenflu-ui/#/components/tree) · [API](https://idenflu.github.io/idenflu-ui/#/components/tree?section=tree-api-title) |
 | 탐색과 정보 | `Accordion`, `AccordionItem` | [Accordion](https://idenflu.github.io/idenflu-ui/#/components/accordion) · [API](https://idenflu.github.io/idenflu-ui/#/components/accordion?section=accordion-api-title) |
 | 탐색과 정보 | `List`, `ListItem`, `SelectableList`, `SelectableListItem` | [List](https://idenflu.github.io/idenflu-ui/#/components/list) · [API](https://idenflu.github.io/idenflu-ui/#/components/list?section=list-api-title) |
@@ -81,7 +83,7 @@
 
 | 분류 | React 컴포넌트 | 문서 |
 | --- | --- | --- |
-| 데이터 시각화 | `BarChart`, `LineChart`, `Sparkline`, `ProportionBar`, `PieChart`, `ChartMarker` | [Charts](https://idenflu.github.io/idenflu-ui/#/components/charts) · [API](https://idenflu.github.io/idenflu-ui/#/components/charts?section=charts-api-title) · [설계 결정](charts.md) |
+| 데이터 시각화 | `BarChart`, `LineChart`, `ComboChart`, `Sparkline`, `ProportionBar`, `PieChart`, `ChartMarker` | [Charts](https://idenflu.github.io/idenflu-ui/#/components/charts) · [API](https://idenflu.github.io/idenflu-ui/#/components/charts?section=charts-api-title) · [설계 결정](charts.md) |
 
 ## 공통 API 규칙
 
@@ -105,7 +107,13 @@ const [amountValid, setAmountValid] = React.useState(true);
 <Button disabled={!amountValid} onClick={() => save({ amount })}>저장</Button>
 ```
 
-`DataGrid`는 상태마다 같은 방식을 사용합니다. `query`, `filters`, `sortModel`, `selectedRowIds`, `page`, `pageSize`, `density`, `hiddenColumnIds`, `columnWidths`는 앱이 제어합니다. `defaultQuery`처럼 앞에 `default`를 붙인 속성은 처음 값만 정하고, 변경은 `onQueryChange`처럼 `on…Change`로 받습니다. 숨긴 열과 열 너비를 저장하는 방법은 [열 설정 저장과 복원](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-column-settings-title)을 참고하세요.
+`DataGrid`는 상태마다 같은 방식을 사용합니다. `query`, `filters`, `sortModel`, `selectedRowIds`, `page`, `pageSize`, `density`, `hiddenColumnIds`, `columnWidths`, `columnOrder`는 앱이 제어할 수 있습니다. `defaultQuery`처럼 앞에 `default`를 붙인 속성은 처음 값만 정하고, 변경은 `onQueryChange`처럼 `on…Change`로 받습니다. 숨긴 열과 열 너비를 저장하는 방법은 [열 설정 저장과 복원](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-column-settings-title)을 참고하세요.
+
+[이름을 붙인 보기](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-views)는 열 순서·표시·너비·고정과 행 밀도를 `DataGridViewSettings`로 묶습니다. 저장소의 값은 `normalizeDataGridView`로 정리하고, `pinDataGridColumns`로 고정 열을 적용합니다. 저장 후 달라진 점은 `isSameDataGridView`로 비교합니다. 앱은 사용자와 화면별로 보기를 구분하고, 현재 사용자가 볼 수 있는 열과 데이터만 전달하세요.
+
+검색·정렬·페이지 이동을 서버에서 처리한다면 `server`에 전체 건수와 조회 조건, 변경 콜백을 묶어서 넘깁니다. `rows`에는 현재 페이지의 행만 전달합니다. 검색어를 바꾸면 새 검색어와 첫 페이지를 한 번에 요청합니다. 이전 요청이 늦게 끝났을 때 결과가 바뀌지 않도록 앱에서 최신 응답만 적용하세요. [서버 조회 예제](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-server)에서 확인할 수 있습니다.
+
+편집 가능한 열은 `editable`을 지정하고 `editor`로 텍스트·숫자·목록·날짜 또는 직접 만든 입력기를 선택합니다. 목록의 표시 이름과 저장할 값은 `editorOptions`로 연결합니다. 동기 편집에는 `onCellEdit`, 서버 저장에는 `onCellSave`를 씁니다. 둘 다 주면 `onCellSave`만 호출합니다. 성공하면 앱에서 해당 셀의 확정값을 `rows`에 반영한 뒤 Promise를 완료하세요. 실패하면 초안을 유지하고, 수정하거나 다시 저장할 수 있습니다. [저장 실패와 재시도 예제](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-async-edit)에서 확인하세요.
 
 컴포넌트의 값 변경은 React 콜백으로 받고 여러 필드를 함께 보는 폼 검증은 앱에서 관리합니다. 이전 HTML 런타임과 DOM 이벤트 API는 제거했으며, 전환 방법은 [프로젝트 적용 가이드](../guides/consumer-guide.md#이전-html-구현에서-전환하기)를 참고하세요.
 
@@ -122,7 +130,7 @@ const [amountValid, setAmountValid] = React.useState(true);
 | `placement` | 떠 있는 요소의 위치. [팝업 위치](#팝업-위치) | `Tooltip`, `Popover`, `DropdownMenu`, `IconButton`의 `tooltipPlacement` |
 | `closable` · `closeLabel` · `onClose` | 닫기 버튼 표시 · 닫기 버튼 이름 · 닫기 처리기 | `Chip`, `Tabs`와 탭 항목, `Toast`, `useToast`의 `show()` 옵션 |
 | `open` · `defaultOpen` · `onOpenChange` | 열림 상태. [열림 상태](#열림-상태) | `Dialog`, `Drawer`, `Popover`, `DropdownMenu`, `Tooltip` |
-| `motion` | 여닫기, 선택 전환, 차트의 첫 표시와 값 변경에 모션을 적용할지 여부. 기본값은 `true`이며, `false`이거나 동작 줄이기를 켜면 바로 바뀝니다. | `Dialog`, `Drawer`, `Segmented`, `BarChart`, `LineChart`, `PieChart`, `ProportionBar`, `Sparkline` |
+| `motion` | 여닫기, 선택 전환, 차트의 첫 표시와 값 변경에 모션을 적용할지 여부. 기본값은 `true`이며, `false`이거나 동작 줄이기를 켜면 바로 바뀝니다. | `Dialog`, `Drawer`, `Segmented`, `BarChart`, `LineChart`, `ComboChart`, `PieChart`, `ProportionBar`, `Sparkline` |
 | `value` · `defaultValue` · `onValueChange` | 입력·선택 값. `Slides`는 `index`·`defaultIndex`·`onIndexChange`, `DataState`는 `query`·`defaultQuery`·`onQueryChange`로 같은 방식을 따릅니다. | 입력·선택 컴포넌트, `Tabs`, `Tree`, `Segmented`, `CheckboxGroup`, `RadioGroup` |
 | `onValidityChange` | 입력한 글자를 값으로 확정할 수 있는지 알리는 처리기. [값과 이벤트](#값과-이벤트) | `NumberField`, 날짜·시간·일시 필드 |
 | `gap` · `rowGap` · `columnGap` | 숫자는 px, 문자열은 CSS 길이입니다. Grid는 space-01~space-20 이름도 받습니다. | `Box`, `Grid` |
@@ -342,16 +350,35 @@ import { PlusIcon } from '@idenflu/idf-ui-react/icons';
 | `Slides`, `DataState` | 영역을 감싼 `section`. `SlideTitle`·`SlideDescription`은 제목·문단 요소입니다. |
 | `Tree` / `Spinner`와 형상별 스피너 | 트리 루트 `div` / `status` 역할의 `span` |
 | `CheckboxGroup`, `RadioGroup` | 묶음 `fieldset` |
-| `BarChart`, `LineChart`, `ProportionBar`, `PieChart` / `Sparkline` / `ChartMarker` | 차트를 감싼 `div` / `span` / `svg` |
+| `BarChart`, `LineChart`, `ComboChart`, `ProportionBar`, `PieChart` / `Sparkline` / `ChartMarker` | 차트를 감싼 `div` / `span` / `svg` |
 | `Alert`, `Badge`, `BadgeAnchor`, `Avatar`, `Skeleton`, `Tabs`, `Segmented`, `Toast`, `CodeBlock`, `EmptyState`, `DescriptionList`, `CircleProgress`, `SegmentedProgress`, `SelectableList`과 각 하위 요소 | 렌더링한 바깥 요소 |
 
 대상을 감싼 `Badge`의 ref는 대상과 표시를 감싼 `span`을 가리킵니다. 동작 속성이 없는 `Chip`은 `span`이므로 버튼 ref가 필요하면 `type="button"`을 명시합니다. 기존 텍스트 배지와 `BadgeAnchor` 사용자는 [Badge 알림 예제](https://idenflu.github.io/idenflu-ui/#/components/badge?section=badge-anchor-title)와 [Chip 상태 예제](https://idenflu.github.io/idenflu-ui/#/components/chips?section=chip-status-title)를 참고하세요.
 
 `LocaleProvider`와 `ToastProvider`는 DOM 요소를 렌더링하지 않으므로 ref를 받지 않습니다. `ref.current?.focus()`로 폼의 첫 오류 항목에 포커스를 옮길 수 있습니다.
 
+`Timeline`의 ref는 순서 목록(`ol`)을, `TreeGrid`의 ref는 스크롤 영역(`div`)을 가리킵니다.
+
 ## 기본 색상과 경계
 
 텍스트·배경·일반 보더는 라이트·다크 모두 중립 회색을 사용합니다. 블루는 주요 동작·링크·선택·포커스·Info에 사용합니다.
+
+### 화면 밀도와 브랜드
+
+`@idenflu/idf-ui-react/theme`에서 `ScreenDensity` 타입, 설정값 `densityPresets`,
+스타일 생성 함수 `createDensityCss()`를 가져옵니다. 생성한 CSS를 패키지와 브랜드
+스타일 다음에 불러오고 원하는 영역에 `data-screen-density`를 지정합니다.
+
+| 설정 | 컨트롤 기본 높이 | 간격 단위 |
+| --- | --- | --- |
+| `compact` | 32px | 0.1875rem |
+| `default` | 36px | 0.25rem |
+| `comfortable` | 40px | 0.3125rem |
+
+설정을 생략하면 상위 영역을 따릅니다. 본문 크기와 라이트·다크 테마는 그대로입니다.
+브랜드를 바꿔도 밀도를 유지하려면 브랜드 설정에서는 높이와 간격을 빼고 색을 지정하세요.
+[브랜드와 밀도 조합 방법](../guides/brand-themes.md)과
+[두 영역 비교 예제](https://idenflu.github.io/idenflu-ui/#/foundations/sizes?section=sizes-density)를 참고하세요.
 
 ### styles.css 기본값
 

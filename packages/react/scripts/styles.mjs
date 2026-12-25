@@ -39,6 +39,8 @@ export const componentStyles = [
   "src/components/popover/popover.css",
   "src/components/toast/toast.css",
   "src/components/tree/tree.css",
+  "src/components/timeline/timeline.css",
+  "src/components/tree-grid/tree-grid.css",
   "src/components/tree-select/tree-select.css",
   "src/components/chip/chip.css",
   "src/components/select/inline-select-tags.css",

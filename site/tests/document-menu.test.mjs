@@ -51,14 +51,14 @@ test('the patterns overview has a section for each menu group and says when to o
   assert.deepEqual(documents('Patterns').map(item => item.route), ['patterns/overview']);
 });
 
-test('the pattern menu lists thirteen documents in five task groups', () => {
+test('the pattern menu keeps the list and its end-to-end example together', () => {
   const menu = groups.filter(group => group.startsWith('Patterns / ')).map(group => [
     group.split(' / ')[1],
     documents(group).map(item => item.route.replace('patterns/', '')).filter(route => !/^(layout|page)\//.test(route)),
   ]);
   assert.deepEqual(menu, [
     ['화면 구성', ['layout', 'page-header', 'dashboard']],
-    ['조회·목록', ['project-list', 'bulk-actions', 'data-states']],
+    ['조회·목록', ['project-list', 'project-workflow', 'bulk-actions', 'data-states']],
     ['상세·편집', ['project-detail', 'master-detail']],
     ['입력·저장', ['form/basic', 'form/project', 'save-form', 'files']],
     ['접근 제어', ['permissions']],

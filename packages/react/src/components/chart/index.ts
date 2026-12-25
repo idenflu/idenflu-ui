@@ -1,5 +1,6 @@
 export * from "./BarChart";
 export * from "./LineChart";
+export * from "./ComboChart";
 export * from "./Sparkline";
 export * from "./ProportionBar";
 export * from "./PieChart";

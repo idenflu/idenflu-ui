@@ -24,6 +24,7 @@ import { DateTimePage } from "./components/datetime-picker/page";
 import { TimePickerDemos } from "./components/time-picker/page";
 import { EmptyStatePage } from "./components/empty-state/page";
 import { TreeDemos } from "./components/tree/page";
+import { TreeGridPage } from "./components/tree-grid/page";
 import { TreeSelectPage } from "./components/tree-select/page";
 import { LinkPage } from "./components/link/page";
 import { TypographyPage } from "./components/typography/page";
@@ -41,6 +42,7 @@ import { AccordionDemos } from "./components/accordion/page";
 import { DialogDemos } from "./components/dialog/page";
 import { ToastDemos } from "./components/toast/page";
 import { TablePage } from "./components/table/page";
+import { TimelinePage } from "./components/timeline/page";
 import { ChartsPage } from "./components/charts/page";
 import { DataGridDemos } from "./components/data-grid/page";
 import { ChipsPage } from "./components/chips/page";
@@ -62,6 +64,7 @@ import { PageHeaderDemos } from "./patterns/page-header/page";
 import { LayoutPattern } from "./patterns/layout/page";
 import { PatternsOverview } from "./patterns/overview/page";
 import { ProjectListPattern } from "./patterns/project-list/page";
+import { ProjectWorkflowPage } from "./patterns/project-workflow/page";
 import { ProjectDetailPattern } from "./patterns/project-detail/page";
 import { MasterDetailPattern } from "./patterns/master-detail/page";
 import { BulkActionsPattern } from "./patterns/bulk-actions/page";
@@ -100,6 +103,7 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "components/datetime-picker": { Page: DateTimePage },
   "components/time-picker": { Page: TimePickerDemos },
   "components/tree": { Page: TreeDemos },
+  "components/tree-grid": { Page: TreeGridPage },
   "components/tree-select": { Page: TreeSelectPage },
   "components/typography": { Page: TypographyPage },
   "components/tabs": { Page: TabsDemos },
@@ -116,6 +120,7 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "components/dialog": { Page: DialogDemos },
   "components/toast": { Page: ToastDemos },
   "components/table": { Page: TablePage, inlineUsage: true },
+  "components/timeline": { Page: TimelinePage },
   "components/charts": { Page: ChartsPage },
   "components/data-grid": { Page: DataGridDemos },
   "components/chips": { Page: ChipsPage, inlineUsage: true },
@@ -136,6 +141,7 @@ export const documentPages: Partial<Record<string, { Page: React.ComponentType; 
   "components/card": { Page: CardDemos },
   "patterns/overview": { Page: PatternsOverview },
   "patterns/project-list": { Page: ProjectListPattern },
+  "patterns/project-workflow": { Page: ProjectWorkflowPage },
   "patterns/project-detail": { Page: ProjectDetailPattern },
   "patterns/master-detail": { Page: MasterDetailPattern },
   "patterns/bulk-actions": { Page: BulkActionsPattern },

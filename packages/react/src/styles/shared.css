@@ -128,6 +128,7 @@
   .idsSparkline-root,
   .idsSpinner-root,
   .idsStepper-root,
+  .idsTimeline-root,
   .idsTable-root,
   .idsTable-scroll,
   .idsTabs-root,
@@ -135,7 +136,8 @@
   .idsToast-root,
   .idsToastRegion-root,
   .idsTooltip-root,
-  .idsTree-root
+  .idsTree-root,
+  .idsTreeGrid-root
 ) {
   box-sizing: border-box;
   font-family: var(--ids-font-family-body);
@@ -162,6 +164,7 @@
 
 /* Keep hidden names and form controls available to assistive technology.
    Status text that must reserve its layout space is clipped in place instead. */
+.idsChart-status,
 .idsDataGrid-visuallyHidden,
 .idsDescriptionList-emptyName,
 .idsField-pickerRangeLabel,

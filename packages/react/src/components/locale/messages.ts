@@ -292,6 +292,12 @@ export interface DataGridMessages {
   exportSelectedTooltip: (format: string) => string;
   exportAll: (format: string) => string;
   exportAllTooltip: (format: string) => string;
+  /** With rows from the server: selected rows on this page, and selected rows outside it. */
+  selectedElsewhere?: (page: number, elsewhere: number) => string;
+  exportPage?: (format: string) => string;
+  exportPageTooltip?: (format: string) => string;
+  exportPageSelected?: (format: string) => string;
+  exportPageSelectedTooltip?: (format: string) => string;
   exportFailed: (format: string) => string;
   columnFilters: string;
   showColumnFilters: string;
@@ -331,6 +337,12 @@ export interface DataGridMessages {
   columnWidth: (column: string) => string;
   resizeHelp: string;
   resizeHint: string;
+  /** Moving a column. Positions count the visible columns. */
+  moveColumn?: (column: string) => string;
+  moveHelp?: string;
+  movePosition?: (column: string, position: number, count: number) => string;
+  moved?: (column: string, position: number, count: number) => string;
+  moveKept?: (column: string) => string;
   editCell: (row: string, column: string) => string;
   editor: (label: string) => string;
   save: (label: string) => string;
@@ -338,6 +350,13 @@ export interface DataGridMessages {
   invalidNumber: string;
   /** Shown in the cell editor when an unsaved draft keeps the grid from moving on. */
   unsavedEdit?: string;
+  /** Saving a cell on a server. */
+  saving?: string;
+  saveFailed?: string;
+  saveRefused?: (reason: string) => string;
+  cellSaving?: (row: string, column: string) => string;
+  cellSaved?: (row: string, column: string) => string;
+  cellSaveFailed?: (row: string, column: string) => string;
   sheetName: string;
   fileType: (format: string) => string;
   fileNamePrompt: (format: string) => string;
@@ -357,8 +376,10 @@ export interface DataStateMessages {
   refresh: string;
 }
 
-/** BarChart, LineChart, Sparkline and ProportionBar text. */
+/** Chart labels, controls and summaries. */
 export interface ChartMessages {
+  leftAxis?: string;
+  rightAxis?: string;
   /** Accessible name of the plot from the chart label. */
   plot: (label: string) => string;
   /** Read for the item in focus before one is chosen. */
@@ -377,6 +398,16 @@ export interface ChartMessages {
   total?: string;
   zeroTotal: string;
   invalidShare: string;
+  /** Accessible name of the interactive legend. */
+  seriesGroup?: (label: string) => string;
+  showAllSeries?: string;
+  allSeriesHidden?: string;
+  /** Accessible name of the controls for selecting a category range. */
+  rangeGroup?: (label: string) => string;
+  rangeStart?: string;
+  rangeEnd?: string;
+  showFullRange?: string;
+  rangeStatus?: (start: string, end: string, shown: number, total: number) => string;
 }
 
 export interface LocaleMessages {
@@ -396,6 +427,10 @@ export interface LocaleMessages {
   chip: ChipMessages;
   slides: SlidesMessages;
   dataGrid: DataGridMessages;
+  treeGrid?: {
+    expand: (row: string) => string;
+    collapse: (row: string) => string;
+  };
   dataState: DataStateMessages;
   chart: ChartMessages;
   stepper?: StepperMessages;
@@ -639,6 +674,15 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     exportAll: (format) => `${format} 내보내기`,
     exportAllTooltip: (format) =>
       `검색 결과 전체 ${format === "Excel" ? "Excel (.xlsx)" : format} 내보내기`,
+    selectedElsewhere: (page, elsewhere) =>
+      `현재 페이지 ${page}건, 현재 페이지 밖 ${elsewhere}건 선택됨`,
+    exportPage: (format) => `현재 페이지 ${format} 내보내기`,
+    exportPageTooltip: (format) =>
+      `현재 페이지만 ${format === "Excel" ? "Excel (.xlsx)" : format} 내보내기`,
+    exportPageSelected: (format) =>
+      `현재 페이지에서 선택한 행 ${format} 내보내기`,
+    exportPageSelectedTooltip: (format) =>
+      `현재 페이지에서 선택한 행만 ${format === "Excel" ? "Excel (.xlsx)" : format} 내보내기`,
     exportFailed: (format) =>
       `${format} 파일을 저장하지 못했습니다. 다시 시도해주세요.`,
     columnFilters: "컬럼 필터",
@@ -680,12 +724,26 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     resizeHelp:
       "방향키로 10px, Shift와 함께 1px 조절합니다. Home과 End로 최소·최대 너비를 선택하고 Enter 또는 더블클릭으로 원래 너비 설정을 복구합니다.",
     resizeHint: "드래그·방향키로 조절 · 더블클릭·Enter로 원래 너비 복구",
+    moveColumn: (column) => `${column} 열 이동`,
+    moveHelp:
+      "Space나 Enter로 열을 잡고 좌우 방향키로 위치를 고른 뒤 Space나 Enter로 놓습니다. Escape를 누르면 취소합니다.",
+    movePosition: (column, position, count) =>
+      `${column} 열, ${count}개 중 ${position}번째 위치`,
+    moved: (column, position, count) =>
+      `${column} 열을 ${count}개 중 ${position}번째로 옮겼습니다.`,
+    moveKept: (column) => `${column} 열의 위치를 바꾸지 않았습니다.`,
     editCell: (row, column) => `${row} ${column} 편집`,
     editor: (label) => `${label} 편집`,
     save: (label) => `${label} 저장`,
     cancel: (label) => `${label} 취소`,
     invalidNumber: "올바른 숫자를 입력해주세요.",
     unsavedEdit: "바꾼 값을 저장하거나 취소한 뒤 계속해주세요.",
+    saving: "저장하고 있습니다.",
+    saveFailed: "저장하지 못했습니다. 잠시 후 다시 저장해주세요.",
+    saveRefused: (reason) => `저장하지 못했습니다. ${reason}`,
+    cellSaving: (row, column) => `${row} ${column} 저장 중`,
+    cellSaved: (row, column) => `${row} ${column} 저장 완료`,
+    cellSaveFailed: (row, column) => `${row} ${column} 저장 실패, 다시 편집`,
     sheetName: "데이터",
     fileType: (format) => `${format} 파일`,
     fileNamePrompt: (format) =>
@@ -704,6 +762,10 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     clearSearch: "검색 초기화",
     refresh: "새로고침",
   },
+  treeGrid: {
+    expand: (row) => `${row} 펼치기`,
+    collapse: (row) => `${row} 접기`,
+  },
   chart: {
     plot: (label) => `${label}, 확인할 항목`,
     firstItem: (item) => `첫 항목 ${item}`,
@@ -717,6 +779,16 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     total: "합계",
     zeroTotal: "합계가 0이라 비중을 표시할 수 없습니다.",
     invalidShare: "비중을 계산할 수 없는 값이 있습니다.",
+    seriesGroup: (label) => `${label}, 표시할 계열`,
+    showAllSeries: "모두 표시",
+    allSeriesHidden: "모든 계열을 숨겼습니다.",
+    rangeGroup: (label) => `${label}, 표시할 구간`,
+    rangeStart: "시작",
+    leftAxis: "왼쪽 축",
+    rightAxis: "오른쪽 축",
+    rangeEnd: "끝",
+    showFullRange: "전체 보기",
+    rangeStatus: (start, end, shown, total) => `${start}부터 ${end}까지, 전체 ${total}개 중 ${shown}개 표시`,
   },
   stepper: { completed: "완료" },
   link: { opensInNewTab: "새 탭에서 열림" },
@@ -932,6 +1004,15 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     exportAll: (format) => `Export as ${format}`,
     exportAllTooltip: (format) =>
       `Export all results as ${format === "Excel" ? "Excel (.xlsx)" : format}`,
+    selectedElsewhere: (page, elsewhere) =>
+      `${page} selected on this page, ${elsewhere} outside it`,
+    exportPage: (format) => `Export this page as ${format}`,
+    exportPageTooltip: (format) =>
+      `Export only this page as ${format === "Excel" ? "Excel (.xlsx)" : format}`,
+    exportPageSelected: (format) =>
+      `Export selected rows on this page as ${format}`,
+    exportPageSelectedTooltip: (format) =>
+      `Export only selected rows on this page as ${format === "Excel" ? "Excel (.xlsx)" : format}`,
     exportFailed: (format) => `Couldn't save the ${format} file. Try again.`,
     columnFilters: "Column filters",
     showColumnFilters: "Show column filters",
@@ -972,12 +1053,27 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     resizeHelp:
       "Arrow keys resize by 10px, or 1px with Shift. Home and End choose the minimum and maximum width, and Enter or a double click restores the original width.",
     resizeHint: "Drag or use arrow keys to resize · Double-click or Enter to restore",
+    moveColumn: (column) => `Move ${column} column`,
+    moveHelp:
+      "Press Space or Enter to pick up the column, use the left and right arrow keys to choose a position, then press Space or Enter to drop it. Press Escape to cancel.",
+    movePosition: (column, position, count) =>
+      `${column} column, position ${position} of ${count}`,
+    moved: (column, position, count) =>
+      `${column} column moved to position ${position} of ${count}.`,
+    moveKept: (column) => `${column} column was not moved.`,
     editCell: (row, column) => `Edit ${column} of ${row}`,
     editor: (label) => `Edit ${label}`,
     save: (label) => `Save ${label}`,
     cancel: (label) => `Cancel editing ${label}`,
     invalidNumber: "Enter a valid number.",
     unsavedEdit: "Save or cancel your change before you continue.",
+    saving: "Saving.",
+    saveFailed: "Couldn't save. Try again in a moment.",
+    saveRefused: (reason) => `Couldn't save. ${reason}`,
+    cellSaving: (row, column) => `Saving ${column} of ${row}`,
+    cellSaved: (row, column) => `Saved ${column} of ${row}`,
+    cellSaveFailed: (row, column) =>
+      `Couldn't save ${column} of ${row}. Edit again`,
     sheetName: "Data",
     fileType: (format) => `${format} file`,
     fileNamePrompt: (format) =>
@@ -996,6 +1092,10 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     clearSearch: "Clear search",
     refresh: "Refresh",
   },
+  treeGrid: {
+    expand: (row) => `Expand ${row}`,
+    collapse: (row) => `Collapse ${row}`,
+  },
   chart: {
     plot: (label) => `${label}, item to read`,
     firstItem: (item) => `First item ${item}`,
@@ -1009,6 +1109,16 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     total: "Total",
     zeroTotal: "The total is 0, so there are no shares to show.",
     invalidShare: "Some values cannot be shown as shares.",
+    seriesGroup: (label) => `${label}, series to show`,
+    showAllSeries: "Show all",
+    allSeriesHidden: "Every series is hidden.",
+    rangeGroup: (label) => `${label}, range to show`,
+    rangeStart: "From",
+    leftAxis: "Left axis",
+    rightAxis: "Right axis",
+    rangeEnd: "To",
+    showFullRange: "Show full range",
+    rangeStatus: (start, end, shown, total) => `${start} to ${end}, showing ${shown} of ${total}`,
   },
   stepper: { completed: "Completed" },
   link: { opensInNewTab: "opens in a new tab" },

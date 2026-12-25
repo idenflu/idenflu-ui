@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Button, Chip, DataGrid, Table, TableBody, TableRow, TableCell, Tooltip, Tabs, Segmented } from '../dist/index.js';
+import { Button, Chip, DataGrid, Table, TableBody, TableRow, TableCell, Tooltip, Tabs, Segmented, TreeGrid } from '../dist/index.js';
 
 const states = JSON.parse(await readFile(new URL('../scripts/public-states.json', import.meta.url), 'utf8'));
 const render = element => JSDOM.fragment(renderToStaticMarkup(element));
@@ -17,6 +17,28 @@ function expectState(scope, component, part, attribute, expected) {
   assert.equal(node.getAttribute(entry.attribute), expected, `${component}.${part} ${attribute}`);
   if (expected !== null) assert.ok(entry.values.includes(expected));
 }
+
+test('tree grid rows expose expansion only when a branch has children', () => {
+  for (const expanded of [true, false]) {
+    const grid = render(h(TreeGrid, {
+      label: '조직', rows: ['부서'], getRowId: id => id,
+      getChildRows: id => id === '부서' ? ['팀'] : [],
+      columns: [{ id: 'name', header: '이름', accessor: id => id }],
+      expanded: expanded ? ['부서'] : [], classNames: { row: 'app-row' },
+    }));
+    expectState(grid, 'TreeGrid', 'row', 'aria-expanded', String(expanded));
+    if (expanded) assert.equal(grid.querySelectorAll('.app-row')[1].hasAttribute('aria-expanded'), false);
+  }
+});
+
+test('end pinning is public on both the header and body cells', () => {
+  const grid = render(h(DataGrid, {
+    label: '업무', rows: ['a'], getRowId: row => row,
+    columns: [{ id: 'action', header: '작업', accessor: row => row, pinned: 'end' }],
+    classNames: { headerCell: 'app-headerCell', cell: 'app-cell' },
+  }));
+  for (const part of ['headerCell', 'cell']) expectState(grid, 'DataGrid', part, 'data-pinned', 'end');
+});
 
 test('grid selection belongs to the row and pinned state belongs to cells', () => {
   for (const active of [true, false]) {

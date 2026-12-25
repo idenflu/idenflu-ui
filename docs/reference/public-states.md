@@ -34,8 +34,8 @@
 | DataGrid | `selection` | 선택 작업 영역 | `aria-hidden` | `true` | 선택된 행이 없어 자리만 차지하는 상태일 때만 표시합니다. |
 | DataGrid | `scroll` | 스크롤 영역 | `aria-busy` | `true`, `false` | 로딩 중이면 true, 아니면 false입니다. |
 | DataGrid | `headerCell` | 열 머리글 | `aria-sort` | `ascending`, `descending`, `none` | 첫 정렬 기준에 방향을 표시합니다. 정렬하지 않은 열은 none이며 정렬 불가 열과 두 번째 이후 기준에는 생략합니다. |
-| DataGrid | `headerCell` | 열 머리글 | `data-pinned` | `start` | 열에 pinned를 지정했을 때만 표시합니다. 행 선택 열에는 생략합니다. |
-| DataGrid | `cell` | 본문 셀 | `data-pinned` | `start` | 열에 pinned를 지정했을 때만 표시합니다. 행 선택 열에는 생략합니다. |
+| DataGrid | `headerCell` | 열 머리글 | `data-pinned` | `start`, `end` | 열에 pinned를 지정했을 때만 표시합니다. 행 선택 열에는 생략합니다. |
+| DataGrid | `cell` | 본문 셀 | `data-pinned` | `start`, `end` | 열에 pinned를 지정했을 때만 표시합니다. 행 선택 열에는 생략합니다. |
 | DataGrid | `row` | 데이터 행 또는 카드 | `data-row-selectable` | `true` | 행을 눌러 선택할 수 있는 상태일 때만 표시합니다. |
 | DataGrid | `row` | 데이터 행 또는 카드 | `data-selected` | `true` | 선택된 행일 때만 표시합니다. |
 | Tabs | `className` | 탭과 패널 묶음 | `data-orientation` | `horizontal`, `vertical` | 항상 방향을 표시하며 기본값은 horizontal입니다. |
@@ -45,6 +45,7 @@
 | Tabs | `closeButton` | 닫기 버튼 | `data-tab-hover` | `true` | 탭 위에 포인터가 있는 상태일 때만 표시합니다. |
 | Tabs | `scrollButton` | 이동 버튼 | `aria-disabled` | `true` | 해당 방향으로 더 이동할 수 없는 상태일 때만 표시합니다. |
 | Segmented | `item` | 항목 버튼 | `aria-pressed` | `true`, `false` | 선택된 항목이면 true, 아니면 false입니다. |
+| TreeGrid | `row` | 상위 행 | `aria-expanded` | `true`, `false` | 펼치면 true, 접으면 false입니다. 하위 행이 없으면 생략합니다. |
 | Tree | `summary` | 펼침 항목 | `aria-expanded` | `true`, `false` | 펼친 상태이면 true, 아니면 false입니다. |
 | Tree | `item` | 하위 목록이 없는 항목 | `aria-current` | `true`, `page` | 현재 항목에만 표시합니다. 링크는 page, 그 밖에는 true입니다. |
 | Tree | `summary` | 펼침 항목 | `aria-disabled` | `true` | 비활성 항목일 때만 표시합니다. |

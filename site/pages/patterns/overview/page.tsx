@@ -15,6 +15,7 @@ const patternGuides: Partial<Record<string, string>> = {
   "patterns/page-header": "정해진 틀 안에서 화면 제목, 설명과 주요 버튼의 위치를 정할 때",
   "patterns/dashboard": "개별 항목보다 같은 기간의 지표, 추이와 요약 수치를 함께 볼 때",
   "patterns/project-list": "조건으로 항목을 찾아 정렬하고 페이지를 옮기며, 실패하면 같은 조건으로 다시 조회할 때",
+  "patterns/project-workflow": "저장 실패와 재시도까지 포함한 목록·상세 수정 흐름을 앱에 옮길 때",
   "patterns/bulk-actions": "목록에서 고른 여러 항목을 한 번에 바꾸고 실패한 항목만 다시 처리할 때",
   "patterns/data-states": "로딩, 조회 실패와 재시도, 빈 데이터와 검색 결과 없음을 구분해 안내할 때",
   "patterns/project-detail": "항목 하나를 열어 고치고 보던 목록 위치로 돌아올 때",

@@ -81,6 +81,10 @@ test('published ESM lets apps drop unused components', async () => {
   // Button renders its own spinner while loading. Any other component class
   // means unrelated initialisation leaked into a Button-only app.
   assert.deepEqual([...button.classes].sort(), ['idsButton', 'idsControl', 'idsSpinner']);
+  for (const key of ['rangeStatus', 'showAllSeries', 'fileNamePrompt']) {
+    assert.ok(all.code.includes(key), `${key} is in the full translation dictionary`);
+    assert.ok(!button.code.includes(key), `Button drops the translation dictionary, including ${key}`);
+  }
   // A table or RegExp built at module level stays in every app, since a bundler cannot tell the call is pure.
   for (const [name, text] of [['typeahead keys', 'hk ho hl'], ['AM and PM forms', '[ap]\\.?m']]) {
     assert.ok(all.code.includes(text), `${name} are in the full package`);

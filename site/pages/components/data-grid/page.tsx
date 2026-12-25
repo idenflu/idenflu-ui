@@ -13,7 +13,13 @@ import {DataGridStatusDemos} from '../../foundations/icons/status-demos';
 import { DataGridFooterDemo } from './footer-demo';
 import { DataGridSelectionScopeDemo } from './selection-scope-demo';
 import { DataGridColumnResetDemo } from './column-reset-demo';
+import { ServerDataGridDemo } from './server-demo';
 import { DataGridColumnSettingsDemo } from './column-settings-demo';
+import { DataGridColumnOrderDemo } from './column-order-demo';
+import { DataGridPinnedEndDemo } from './pinned-end-demo';
+import { DataGridViewsDemo } from './views-demo';
+import { DataGridCellEditorsDemo } from './cell-editors-demo';
+import { DataGridAsyncEditDemo } from './async-edit-demo';
 import { DataGridExportValuesDemo } from './export-values-demo';
 import { DataGridExportColumnsDemo } from './export-columns-demo';
 import { DataGridSlotsDemo } from './slots-demo';
@@ -160,16 +166,16 @@ const [sortModel, setSortModel] = useState<DataGridSort[]>([{ columnId: "name", 
 />`} />
     </Section>
     <Section id="data-grid-usage" numbered={false} title="사용 기준" description="일반 테이블은 읽기 중심의 표에, 데이터그리드는 검색·열 조작·선택·편집이 결합된 목록에 사용합니다.">
-      <h3 className="site-example-title">전체 데이터를 rows로 전달 · 서버 페이지 이동 미지원</h3>
-      <p>검색·필터·정렬·페이지 이동은 모두 rows로 받은 배열을 브라우저에서 처리합니다. 서버에서 나눠 받은 한 페이지만 넘기지 말고 전체 데이터를 넘기세요. 서버의 3페이지 10행만 넘기면 page를 3으로 지정해도 “1–10 / 10개 항목”과 1페이지로 표시됩니다.</p>
-      <p>행이 많으면 <a className="foundation-token-link" href="#/components/data-grid?section=doc-components-data-grid-section-7">가상 스크롤</a>로 화면 근처의 행만 렌더링합니다. 이때도 전체 데이터는 브라우저 메모리에 있어야 합니다.</p>
+      <h3 className="site-example-title">조회 방식 선택</h3>
+      <p>전체 행을 <code>rows</code>에 넘기면 브라우저에서 검색·필터·정렬과 페이지 이동을 처리합니다. 행이 많으면 <a className="foundation-token-link" href="#/components/data-grid?section=doc-components-data-grid-section-7">가상 스크롤</a>로 화면 근처의 행만 그릴 수 있습니다.</p>
+      <p>서버에서 한 페이지씩 받는다면 <a className="foundation-token-link" href="#/components/data-grid?section=data-grid-server">서버 조회 예제</a>처럼 <code>server</code>에 전체 건수와 요청 조건을 함께 넘기세요. 247건 중 3페이지의 10행을 넘기면 ‘21–30 / 247개 항목’으로 표시합니다. <code>server</code>를 생략하면 받은 10행이 전체 결과입니다.</p>
       <dl className="detail-list site-grid-guidelines">
         <div><dt>필터와 정렬</dt><dd>검색과 열별 필터는 AND로 적용합니다. 클릭은 단일 정렬, Shift+클릭은 다중 정렬입니다. 오름차순 → 내림차순 → 해제 순서이며 숫자는 정렬 우선순위입니다. null, undefined, 빈 문자열, NaN은 빈 값으로 보고 정렬 방향과 관계없이 각 조건의 마지막에 표시합니다. 빈 값끼리는 다음 정렬 조건을 따릅니다.</dd></div>
         <div><dt>행 선택</dt><dd>행의 일반 영역 또는 체크박스로 선택합니다. Shift+클릭하면 직전에 바꾼 행부터 클릭한 행까지 현재 표시 순서대로 한 번에 선택하거나 해제합니다. 범위는 현재 페이지 안에서만 적용하며 선택할 수 없는 행은 건너뜁니다. 편집 버튼·링크·입력 컨트롤과 텍스트 드래그는 선택을 변경하지 않습니다. selectOnRowClick을 false로 설정하면 체크박스로만 선택합니다.</dd></div>
         <div><dt>키보드</dt><dd>Tab으로 컨트롤을 탐색합니다. 열 경계에서 ←·→는 10px, Shift와 함께 누르면 1px씩 조절하며 Home·End는 최소·최대 너비로 이동합니다. Enter는 원래 너비 설정을 복구합니다.</dd></div>
-        <div><dt>데이터 연결</dt><dd>행은 고유하고 안정적인 ID가 필요합니다. 편집 결과는 onCellEdit에서 rows 상태를 갱신하세요. 서버 저장은 이 콜백에서 별도로 연결합니다.</dd></div>
+        <div><dt>데이터 연결</dt><dd>행은 고유하고 안정적인 ID가 필요합니다. 바로 반영할 때는 onCellEdit에서, 서버에 저장할 때는 onCellSave에서 성공한 뒤 rows를 갱신합니다.</dd></div>
         <div><dt>가상 스크롤</dt><dd>virtualized를 켜면 화면 근처 행과 입력·포커스 유지에 필요한 행을 렌더링합니다. 기본은 페이지 이동 없이 전체 검색 결과를 스크롤하며, pagination을 지정하면 페이지 이동과 함께 사용할 수 있습니다.</dd></div>
-        <div><dt>처리 범위</dt><dd>가상화는 세로 방향의 행 렌더링을 줄입니다. 전체 rows의 검색·정렬 계산과 데이터 메모리는 유지합니다. 서버 페이지 이동·열 가상화·행 그룹화·피벗과 스프레드시트식 셀 범위 선택은 포함하지 않습니다.</dd></div>
+        <div><dt>처리 범위</dt><dd>가상화는 세로 방향의 행 렌더링을 줄입니다. 전체 rows의 검색·정렬 계산과 데이터 메모리는 유지합니다. 열 가상화·행 그룹화·피벗과 스프레드시트식 셀 범위 선택은 포함하지 않습니다.</dd></div>
         <div><dt>읽기 위주의 표</dt><dd>검색·정렬·선택·편집 없이 값을 읽고 비교하는 표는 <a className="foundation-token-link" href="#/components/table">Table</a>을 사용합니다.</dd></div>
         <div><dt>화면 구성</dt><dd>조회 조건과 함께 쓰는 목록은 <a className="foundation-token-link" href="#/patterns/project-list">조회와 목록</a>에서, 고른 행을 한 번에 바꾸는 흐름은 <a className="foundation-token-link" href="#/patterns/bulk-actions">일괄 처리</a>에서 확인합니다.</dd></div>
       </dl>
@@ -212,7 +218,7 @@ const [sortModel, setSortModel] = useState<DataGridSort[]>([{ columnId: "name", 
       <p role="status" className="component-helper">{notice}</p>
       <p className="site-caption">Enter 또는 저장 버튼으로 확정하고 Escape 또는 취소 버튼으로 되돌립니다. 검증 오류는 셀 안에 표시합니다. 마지막 행은 읽기 전용입니다.</p>
       <p className="site-caption">값을 바꾼 채 다른 셀을 편집하거나 검색·필터·정렬·페이지를 바꾸면 이동하지 않고 편집 중인 셀로 포커스를 돌려 저장하거나 취소하도록 안내합니다. 검색어나 필터를 입력하던 중이면 입력하던 글자가 셀에 섞이지 않도록 편집기 전체에 포커스를 둡니다. 값을 바꾸지 않았다면 바로 이동합니다.</p>
-      <p className="site-caption">앱이 바꾸는 상태는 막지 않습니다. 편집 중인 행을 rows에서 지우거나 loading·error, 제어 중인 검색·필터·정렬·페이지를 바꿔 그 행이 보이지 않으면 편집을 끝내고 입력한 값을 버립니다. 이때 onCellEdit은 호출하지 않으며, 편집기에 있던 포커스는 표로 옮깁니다. 행이 남아 있으면 다른 값이 갱신돼도 입력한 값을 유지합니다.</p>
+      <p className="site-caption">이 동기 편집 예제에서는 앱이 편집 중인 행을 rows에서 지우거나 loading·error, 제어 중인 검색·필터·정렬·페이지를 바꿔 그 행이 보이지 않으면 편집을 끝내고 입력한 값을 버립니다. 이때 onCellEdit은 호출하지 않으며, 편집기에 있던 포커스는 표로 옮깁니다. 행이 남아 있으면 다른 값이 갱신돼도 입력한 값을 유지합니다.</p>
       <ExampleSource id="doc-components-data-grid-section-19" code={dataGridUsage} />
     </Section>
     <Section title="가상 스크롤" description="최대 50,000행 중 화면 근처의 행만 렌더링합니다. 데이터 수와 밀도를 바꾸고, 세로 스크롤바 드래그·검색·열 조절·선택·편집을 함께 확인하세요.">
@@ -306,10 +312,11 @@ const [selected, setSelected] = useState<string[]>([]);
         ['Enter / Space','열 제목','정렬 변경','오름차순 → 내림차순 → 해제 순서로 바꾸고 다른 열의 정렬은 해제합니다. Shift와 함께 누르면 기존 정렬에 조건을 추가하거나 바꿉니다.'],
         ['Space','체크박스','행 선택','행 체크박스는 해당 행을, 헤더 체크박스는 현재 페이지의 선택 가능한 행을 선택하거나 해제합니다. 페이지 이동이 없으면 검색 결과 전체가 대상입니다. 행 체크박스에서 Shift+Space를 누르면 직전에 바꾼 행부터 그 행까지 한 번에 바꿉니다.'],
         ['Tab · Escape','truncate로 잘린 셀','전체 내용 보기','잘린 셀에 포커스하면 전체 내용을 셀 위에 표시하고, 다음 요소로 이동하거나 Escape를 누르면 닫습니다. 셀에 링크나 편집 버튼이 있으면 그 요소에 포커스할 때 표시합니다.'],
+        ['Space / Enter · ← / →','열 이동 버튼','순서 변경','reorderable을 켠 표에서 열을 잡고 좌우 방향키로 옮깁니다. 다시 Space나 Enter를 눌러 놓거나 Escape로 취소합니다.'],
         ['← / → · Shift','열 경계','너비 조절','10px씩 조절하며 Shift와 함께 누르면 1px씩 조절합니다.'],
         ['Home / End','열 경계','최소·최대 너비','열의 최소 또는 최대 너비로 바꿉니다.'],
         ['Enter','열 경계','너비 복구','직접 조절한 너비를 지우고 열의 원래 너비 설정으로 돌아갑니다.'],
-        ['Enter / Space','표시 열 팝업의 기본 열 복원','열 구성 복원','defaultHiddenColumnIds의 처음 열 구성으로 되돌립니다. 팝업은 열린 채로 포커스가 버튼에 남아 열 선택을 이어갈 수 있으며 Escape로 닫으면 표시 열 버튼으로 돌아갑니다.'],
+        ['Enter / Space','표시 열 팝업의 기본 열 복원','열 구성 복원','처음 지정한 숨김 설정과 열 순서로 되돌립니다. 팝업은 열린 채로 포커스가 버튼에 남아 열 선택을 이어갈 수 있으며 Escape로 닫으면 표시 열 버튼으로 돌아갑니다.'],
         ['Enter / Space · Escape','셀 편집','편집·저장·취소','편집 버튼은 편집기를 열고 입력값 전체를 선택합니다. 입력에서 Enter는 검증 후 저장, Escape는 취소이며 끝나면 같은 셀의 편집 버튼으로 포커스를 돌립니다. 값을 바꾼 채 다른 곳으로 이동하려 하면 편집기로 포커스를 돌려 먼저 저장하거나 취소하도록 안내합니다.'],
       ]} />
     </Section>
@@ -320,6 +327,12 @@ const [selected, setSelected] = useState<string[]>([]);
     <DataGridToolbarDemos />
     <DataGridColumnResetDemo />
     <DataGridColumnSettingsDemo />
+    <DataGridColumnOrderDemo />
+    <DataGridPinnedEndDemo />
+    <DataGridViewsDemo />
+    <DataGridCellEditorsDemo />
+    <DataGridAsyncEditDemo />
+    <ServerDataGridDemo />
     <DataGridExportValuesDemo />
     <DataGridExportColumnsDemo />
     <DataGridReference />

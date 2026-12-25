@@ -8,6 +8,7 @@ export const completeExampleEntries = {
   'components/box':['page','ProjectInfoBox','BoxExample'],
   'patterns/page-header':['page','PageHeaderExample','PageHeaderUsageExample'],
   'patterns/project-list':['example',null,'ProjectListDemo'],
+  'patterns/project-workflow':['example',null,'ProjectWorkflowDemo'],
   'patterns/project-detail':['example',null,'ProjectDetailDemo'],
   'patterns/master-detail':['example',null,'MasterDetailDemo'],
   'patterns/bulk-actions':['example',null,'BulkActionsDemo'],

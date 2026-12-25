@@ -153,9 +153,13 @@
     align-items: stretch;
   }
 
-  :where(&) > :is(.idsChart-plot, .idsProportionBar-plot, .idsPieChart-frame) {
+  :where(&) > :is(.idsChart-plot, .idsChart-empty, .idsProportionBar-plot, .idsPieChart-frame) {
     grid-area: 1 / 1;
     align-self: start;
+  }
+
+  :where(&) > .idsChart-range {
+    grid-column: 1 / -1;
   }
 
   :where(&) .idsLineChart-latest {
@@ -173,6 +177,109 @@
   &:where([data-emphasized="true"]) {
     color: var(--ids-text);
     font-weight: var(--ids-font-weight-semibold);
+  }
+}
+
+/* A legend name that shows and hides its series, and the controls of the shown range. */
+.idsChart-toggle,
+.idsChart-action,
+.idsChart-rangeSelect {
+  box-sizing: border-box;
+  min-height: 24px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: var(--ids-control-radius);
+  padding: 0 var(--ids-space-02);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: 1px;
+  }
+
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
+}
+
+.idsChart-toggle {
+  border-color: var(--ids-border-strong);
+
+  &:where(:hover) {
+    background: var(--ids-surface-hover);
+  }
+
+  /* A struck name, a dashed edge and a faint mark, so the state never depends on a color. */
+  &[aria-pressed="false"] {
+    border-style: dashed;
+    font-weight: inherit;
+
+    :where(&) > .idsChart-toggleName {
+      text-decoration: line-through;
+    }
+
+    :where(&) > .idsChart-mark {
+      opacity: 0.4;
+    }
+
+    :where(&) > .idsLineChart-latest {
+      color: inherit;
+      font-weight: inherit;
+    }
+  }
+}
+
+.idsChart-action {
+  color: var(--ids-text-accent);
+
+  &:where(:hover:not([aria-disabled="true"])) {
+    background: var(--ids-surface-hover);
+  }
+
+  &[aria-disabled="true"] {
+    color: var(--ids-text-disabled);
+    cursor: default;
+  }
+}
+
+.idsChart-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ids-space-01) var(--ids-space-03);
+  min-width: 0;
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+}
+
+.idsChart-rangeField {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ids-space-01);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.idsChart-rangeSelect {
+  min-width: 0;
+  max-width: 100%;
+  border-color: var(--_ids-field-border);
+  padding-inline: var(--ids-space-01);
+  color: var(--ids-text);
+  font-size: max(var(--ids-font-size-caption), var(--_ids-field-min-font-size));
+
+  /* The list of options opens on it. Paper leaves backgrounds out. */
+  @media screen {
+    background: var(--ids-surface-raised);
+  }
+
+  &:where(:hover) {
+    border-color: var(--_ids-field-border-hover);
   }
 }
 
@@ -498,6 +605,18 @@
   stroke: var(--_ids-chart-series);
 }
 
+/* Keeps a line apart from the bars it crosses, also where both are nearly as light as each other. */
+.idsComboChart-casing {
+  fill: none;
+  stroke: var(--ids-chart-surface, var(--ids-surface-raised));
+  stroke-width: calc(var(--ids-chart-line-width, 2px) + 3px);
+  stroke-linejoin: round;
+}
+
+.idsComboChart-axisName {
+  color: var(--ids-text-muted);
+}
+
 .idsLineChart-cursor {
   stroke: var(--ids-text-muted);
 }
@@ -778,6 +897,10 @@
     stroke: Highlight;
   }
 
+  .idsComboChart-casing {
+    stroke: Canvas;
+  }
+
   .idsChart-band {
     fill: Canvas;
     stroke: Highlight;
@@ -843,7 +966,7 @@
     fill: CanvasText;
   }
 
-  :where(.idsBarChart-root) :is(.idsBarChart-bar, .idsBarChart-hatchLine) {
+  :where(.idsBarChart-root, .idsComboChart-root) :is(.idsBarChart-bar, .idsBarChart-hatchLine) {
     --_ids-bar-fill: CanvasText;
 
     &:where([data-tone="muted"]) {
@@ -851,11 +974,11 @@
     }
   }
 
-  :where(.idsBarChart-root) .idsBarChart-bar:where([data-tone="muted"]:not([data-thin="true"])) {
+  :where(.idsBarChart-root, .idsComboChart-root) .idsBarChart-bar:where([data-tone="muted"]:not([data-thin="true"])) {
     --_ids-bar-fill: Canvas;
   }
 
-  :where(.idsBarChart-root .idsBarChart-bar:not([data-thin="true"])) > .idsBarChart-outline {
+  :where(:is(.idsBarChart-root, .idsComboChart-root) .idsBarChart-bar:not([data-thin="true"])) > .idsBarChart-outline {
     display: inline;
     stroke: CanvasText;
   }

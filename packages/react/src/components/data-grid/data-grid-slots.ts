@@ -14,9 +14,9 @@ export interface DataGridToolbarProps {
   loading: boolean;
   /** 조회 오류가 있습니다. */
   hasError: boolean;
-  /** 현재 검색 결과를 내보낼 수 있습니다. */
+  /** 현재 검색 결과를 내보낼 수 있습니다. server를 사용하면 현재 페이지를 뜻합니다. */
   canExport: boolean;
-  /** 선택한 행을 내보낼 수 있습니다. */
+  /** 선택한 행을 내보낼 수 있습니다. server를 사용하면 현재 페이지에서 선택한 행이 있어야 합니다. */
   canExportSelected: boolean;
 }
 

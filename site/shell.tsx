@@ -217,14 +217,30 @@ const syncHash = (current: DocumentRoute) => {
 export function useDocumentRoute() {
   const [current, setCurrent] = React.useState(resolveRoute);
   React.useEffect(() => {
+    let shown = "";
     const change = () => {
       const next = resolveRoute();
       syncHash(next);
+      shown = location.hash;
       setCurrent(next);
+    };
+    // Back and Forward between entries with other URL parameters, which an example may keep,
+    // change the hash without a hashchange event.
+    let traversed = 0;
+    const traverse = () => {
+      window.clearTimeout(traversed);
+      traversed = window.setTimeout(() => {
+        if (location.hash !== shown) change();
+      });
     };
     change();
     window.addEventListener("hashchange", change);
-    return () => window.removeEventListener("hashchange", change);
+    window.addEventListener("popstate", traverse);
+    return () => {
+      window.clearTimeout(traversed);
+      window.removeEventListener("hashchange", change);
+      window.removeEventListener("popstate", traverse);
+    };
   }, []);
   React.useEffect(() => {
     syncHash(current);

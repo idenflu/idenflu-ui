@@ -108,7 +108,7 @@ test('section results appear once their index loads and IME composition does not
 test('Korean group names and synonyms find documents',{tag:'@mobile'},async({page})=>{
   await page.goto('/index.html#/overview');
   let {input,documents}=await openDocumentSearch(page);
-  for(const [query,count] of [['폼',4],['패턴',14],['토큰',5]]){
+  for(const [query,count] of [['폼',4],['패턴',15],['토큰',5]]){
     await input.fill(query);
     await expect(documents).toHaveCount(count);
   }

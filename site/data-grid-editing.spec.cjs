@@ -1,0 +1,58 @@
+const { test, expect } = require('@playwright/test');
+
+// #267, #279, #280: the copied editing examples.
+const open = async (page, section) => {
+  const label = section === 'data-grid-async-edit' ? '서버 저장 발주 목록' : '셀 편집 발주 목록';
+  await page.goto(`/index.html#/components/data-grid?section=${section}`);
+  const grid = page.locator(`#${section}`).getByRole('group', { name: label, exact: true });
+  return { grid, button: name => grid.getByRole('button', { name, exact: true }), editor: column => grid.getByRole('group', { name: `${column} 편집`, exact: true }) };
+};
+
+test('text, number, list, date and searched values edit in one table', { tag: '@mobile' }, async ({ page }) => {
+  const { grid, button, editor } = await open(page, 'data-grid-cell-editors');
+  const row = grid.locator('tbody tr').first();
+  await button('알루미늄 프레임 수량 편집').click();
+  await editor('수량').getByRole('spinbutton').fill('0');
+  await page.keyboard.press('Enter');
+  await expect(editor('수량').getByRole('alert')).toHaveText('1개 이상 입력해주세요.');
+  await editor('수량').getByRole('spinbutton').fill('70');
+  await page.keyboard.press('Enter');
+  await button('알루미늄 프레임 상태 편집').click();
+  for (const key of ['ArrowDown', 'ArrowDown', 'Enter', 'Enter']) await page.keyboard.press(key);
+  await expect(row).toContainText('생산 중');
+  await button('알루미늄 프레임 납기일 편집').click();
+  await editor('납기일').getByRole('textbox').fill('20261224');
+  await page.keyboard.press('Enter');
+  await button('알루미늄 프레임 거래처 편집').click();
+  await editor('거래처').getByRole('combobox').fill('가온');
+  await page.getByRole('option', { name: '가온테크' }).click();
+  await button('거래처 저장').click();
+  for (const value of ['70', '생산 중', '2026-12-24', '가온테크']) await expect(row).toContainText(value);
+  await expect(button('알루미늄 프레임 거래처 편집')).toBeFocused();
+  await expect(grid.locator('tbody tr').nth(2).getByRole('button')).toHaveCount(0);
+});
+
+test('a refused date is fixed and saved, and a lost connection is retried', { tag: '@mobile' }, async ({ page }) => {
+  const { grid, button, editor } = await open(page, 'data-grid-async-edit');
+  const row = grid.locator('tbody tr').first();
+  await button('알루미늄 프레임 납기일 편집').click();
+  const input = editor('납기일').getByRole('textbox');
+  await input.fill('2026-12-25');
+  await page.keyboard.press('Enter');
+  await expect(editor('납기일').getByRole('status').filter({ hasText: '저장하고 있습니다.' })).toBeVisible();
+  await expect(editor('납기일').getByRole('alert')).toHaveText('저장하지 못했습니다. 25일은 휴무일이라 납기일로 정할 수 없습니다.');
+  await expect(input).toHaveValue('2026-12-25');
+  await expect(row).not.toContainText('2026-12-05');
+  await input.fill('2026-12-24');
+  await page.keyboard.press('Enter');
+  await expect(row).toContainText('2026-12-24');
+  await expect(button('알루미늄 프레임 납기일 편집')).toBeFocused();
+  await grid.getByRole('checkbox', { name: '서버 연결 끊기' }).check();
+  await button('알루미늄 프레임 품목 편집').click();
+  await editor('품목').getByRole('textbox').fill('강화 프레임');
+  await page.keyboard.press('Enter');
+  await expect(editor('품목').getByRole('alert')).toHaveText('저장하지 못했습니다. 잠시 후 다시 저장해주세요.');
+  await grid.getByRole('checkbox', { name: '서버 연결 끊기' }).uncheck();
+  await button('품목 저장').click();
+  await expect(row).toContainText('강화 프레임');
+});

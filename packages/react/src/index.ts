@@ -42,6 +42,8 @@ export * from "./components/select/Select";
 export * from "./components/tabs/Tabs";
 export * from "./components/segmented/Segmented";
 export * from "./components/tree/Tree";
+export * from "./components/timeline/Timeline";
+export * from "./components/tree-grid/TreeGrid";
 export * from "./components/tree-select/TreeSelect";
 export * from "./components/number-field/NumberField";
 export * from "./components/date-picker/DatePicker";

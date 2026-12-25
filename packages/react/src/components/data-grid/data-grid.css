@@ -130,7 +130,7 @@
       }
 
       :where(& thead) :is(.idsDataGrid-pinned, .idsDataGrid-selectCell) {
-        inset-inline-start: auto !important;
+        inset-inline: auto !important;
       }
     }
   }
@@ -142,7 +142,7 @@
     }
 
     :where(& thead) :is(.idsDataGrid-pinned, .idsDataGrid-selectCell) {
-      inset-inline-start: auto !important;
+      inset-inline: auto !important;
     }
   }
 
@@ -612,6 +612,132 @@
   }
 }
 
+/*
+ * The handle stands in the inline padding of the header, so the label stays in line with the
+ * values. A coarse pointer needs a wider one, which moves the label.
+ */
+.idsDataGrid-move {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: grid;
+  place-items: center;
+  width: var(--ids-space-04);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ids-text-secondary);
+  touch-action: none;
+  cursor: grab;
+
+  :where(&) > .idsIcon-root {
+    width: 14px;
+    height: 14px;
+  }
+
+  &:where(:hover) {
+    color: var(--ids-text);
+  }
+
+  &:where([aria-pressed="true"]) {
+    background: var(--ids-surface-selected);
+    color: var(--ids-primary);
+  }
+
+  &:focus-visible {
+    outline: var(--_ids-focus-width) solid var(--ids-focus);
+    outline-offset: -2px;
+  }
+
+  @media (pointer: coarse) {
+    width: 24px;
+  }
+}
+
+.idsDataGrid-table {
+  :where(& thead) [data-grid-column] {
+    user-select: none;
+
+    @media (pointer: coarse) {
+      padding-inline-start: 28px;
+    }
+
+    &:where([data-moving="true"]) {
+      color: var(--ids-text-disabled);
+      cursor: grabbing;
+    }
+
+    /* Where a dropped column goes. */
+    &:where([data-drop])::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      z-index: 6;
+      width: 3px;
+      background: var(--ids-primary);
+
+      @media (forced-colors: active) {
+        background: Highlight;
+      }
+    }
+
+    &:where([data-drop="after"])::before {
+      inset-inline: auto 0;
+    }
+  }
+}
+
+/* Columns fixed to the end edge. Below 600px every column scrolls. */
+.idsDataGrid-endPinned {
+  --_ids-data-grid-pinned-end-width: 0px;
+
+  /* The shade is as wide as --ids-space-04 and stands before the pinned columns. */
+  @media (min-width: 600.02px) {
+    scroll-padding-inline-end: calc(var(--_ids-data-grid-pinned-end-width) + var(--ids-space-04) + var(--_ids-focus-width));
+
+    &::after {
+      inset-inline-start: calc(100% - var(--_ids-data-grid-pinned-end-width) - var(--ids-space-04));
+    }
+
+    :where(&) .idsDataGrid-table {
+      :where(&) [data-pinned="end"] {
+        border-inline: 1px solid var(--ids-border-subtle);
+        border-inline-end: 0;
+      }
+
+      /* One line between two columns: the start-pinned one or the end-pinned one draws it. */
+      :where(& [data-pinned="start"]) + [data-pinned="end"] {
+        border-inline-start: 0;
+      }
+
+      & :where(td:has(+ [data-pinned="end"]):not(:first-child, [data-pinned="start"])) {
+        border-inline-end: 0;
+        box-shadow: none;
+      }
+
+      /* Space that the columns leave goes before the pinned ones. */
+      & > :where(thead, tbody) > :where(tr:not(.idsDataGrid-virtualSpacer))::after {
+        position: sticky;
+        inset-inline-end: var(--_ids-data-grid-pinned-end-width);
+      }
+
+      /* The resized edge is the one that moves. */
+      :where(& [data-pinned="end"]) > .idsDataGrid-resize {
+        inset-inline: 0 auto;
+
+        &::after {
+          inset-inline: 0 auto;
+        }
+      }
+
+      :where(& [data-pinned="end"]) > .idsDataGrid-move {
+        inset-inline: auto 0;
+      }
+    }
+  }
+}
+
 .idsDataGrid-filterTrigger {
   min-width: 0;
 }
@@ -723,6 +849,12 @@
   :where(&) > .idsField-input {
     flex: 1 1 96px;
     box-sizing: border-box;
+    min-width: 0;
+  }
+
+  /* A date with its calendar button is wider than a word. The buttons move below when needed. */
+  :where(&) > .idsDataGrid-editorField {
+    flex: 1 1 136px;
     min-width: 0;
   }
 

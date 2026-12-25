@@ -328,9 +328,9 @@ test('usage guidance is the second section of a component document, before its e
   assert.deepEqual(unguided, ['components/charts']);
 });
 
-test('서버 finds the DataGrid note that rows needs the whole data', () => {
+test('서버 takes readers to the server-side DataGrid example', () => {
   const result = found('서버').find(item => item.item.route === 'components/data-grid');
-  assert.equal(result && address(result), 'components/data-grid?section=data-grid-usage');
+  assert.equal(result && address(result), 'components/data-grid?section=data-grid-server');
 });
 
 test('each example of the joined form documents is found by its title and first by its section', () => {

@@ -5,6 +5,8 @@ import { documentHref } from "../../../document-routes";
 import { APIReference } from "./api-reference";
 import { ChartStyleTable } from "./style-reference";
 import { ChartColorsDemo } from "./colors-demo";
+import { ComboCharts } from "./combo.example";
+import { ChartCompare } from "./compare.example";
 import { ChartDashboardDemo } from "./dashboard-demo";
 import { ChartDataDemo, ChartDomainDemo } from "./data-demo";
 import { ChartDecisionTable } from "./decisions";
@@ -64,6 +66,54 @@ export function ChartsPage() {
       >
         <ChannelBars />
         <CodeBlock code={sources["charts/channel-bars"]} language="tsx" format="none" copy filename="ChannelBars.tsx" />
+      </Section>
+      <Section
+        id="charts-combo"
+        numbered={false}
+        title="막대와 선을 한 차트에서 비교"
+        description="첫 차트는 처리 건수와 월별 목표를 한 축에, 둘째 차트는 접수 건수와 처리율을 두 축에 표시합니다. 접수 건수를 두 배로 바꿔도 11월 처리율 85%의 높이는 그대로입니다."
+      >
+        <ComboCharts />
+        <CodeBlock
+          code={sources["charts/combo"]}
+          language="tsx"
+          copy
+          maxHeight={480}
+          filename="ComboCharts.tsx"
+          aria-label="복합 차트 코드"
+        />
+        <ul>
+          <li>단위가 같은 계열은 한 축에 둡니다. 같은 수치는 막대 끝과 점의 높이가 같아 목표를 넘었는지 바로 읽을 수 있습니다.</li>
+          <li>단위가 다를 때만 계열의 <code>axis</code>를 <code>right</code>로 지정합니다. <strong>두 축에서 높이가 같거나 선과 막대가 만나는 것은 값이 같다는 뜻이 아닙니다.</strong> 축의 범위를 바꾸면 만나는 위치도 바뀌므로 값은 툴팁이나 눈금에서 읽으세요.</li>
+          <li>비율처럼 범위가 정해진 값은 <code>domain: [0, 100]</code>으로 고정합니다. 막대가 있는 축은 범위를 좁혀도 0을 포함합니다.</li>
+          <li>축의 단위는 <code>label</code>에, 툴팁과 스크린 리더에 쓸 값은 <code>formatValue</code>에 적습니다. 축이 둘이면 범례와 툴팁에 계열이 따르는 축을 함께 표시합니다.</li>
+          <li>선의 값이 없으면 그 자리에서 끊고 같은 달의 막대는 표시합니다. 0은 값으로 그립니다.</li>
+          <li>모든 항목의 목표가 같으면 BarChart의 <code>referenceLine</code>을 사용하세요. 막대나 선만 있으면 BarChart와 LineChart가 숫자와 이름을 더 자세히 표시합니다.</li>
+        </ul>
+      </Section>
+      <Section
+        id="charts-compare"
+        numbered={false}
+        title="계열 숨기기와 구간 확대"
+        description="범례에서 이메일과 방문을 숨긴 뒤 시작을 10월 3주, 끝을 11월 2주로 바꿔 두 채널의 4주를 비교하세요. 전체 보기로 돌아와도 숨긴 채널은 그대로입니다."
+      >
+        <ChartCompare />
+        <CodeBlock
+          code={sources["charts/compare"]}
+          language="tsx"
+          copy
+          maxHeight={480}
+          filename="ChartCompare.tsx"
+          aria-label="계열 숨기기와 구간 확대 코드"
+        />
+        <ul>
+          <li><code>legendToggle</code>을 켜면 범례의 이름이 버튼이 됩니다. 숨긴 계열은 점선 테두리와 취소선으로 구분하며 범례에 남아 다시 켤 수 있습니다. 마지막 계열까지 숨기면 ‘모든 계열을 숨겼습니다.’를 표시해 데이터가 없는 상태와 구분합니다.</li>
+          <li>남은 계열의 색, 마커와 선 패턴은 그대로입니다. 눈금, 누적 막대의 합계, 툴팁과 스크린 리더의 값은 표시 중인 계열만 반영합니다.</li>
+          <li><code>rangeSelection</code>을 켜면 차트 아래의 시작·끝 선택이나 좌우 드래그로 구간을 정합니다. 어느 방향으로 드래그해도 양 끝 항목을 포함합니다. 드래그 중에 Esc를 누르거나 시작한 항목으로 돌아와 놓으면 취소됩니다. 한 항목만 누르면 그 항목을 고르고, 위아래로 밀면 페이지를 스크롤합니다.</li>
+          <li>방향키, Home과 End는 표시 중인 구간 안에서 움직입니다. 구간 밖의 고른 항목은 전체로 돌아오면 다시 강조됩니다.</li>
+          <li>두 기능은 따로 켤 수 있습니다. 원본 <code>data</code>와 <code>series</code>는 그대로 넘기고 <code>hiddenSeries</code>와 <code>range</code>로 상태를 관리합니다. 구간은 순서가 아니라 <code>categoryKey</code> 값으로 정하므로 앞에 항목이 추가되어도 같은 기간을 표시합니다.</li>
+          <li>구간은 세로 막대와 LineChart에서만 확대합니다. 가로 막대는 항상 모든 항목을 표시합니다.</li>
+        </ul>
       </Section>
       <Section
         id="charts-data"
