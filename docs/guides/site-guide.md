@@ -7,7 +7,7 @@
 문서 수와 메뉴 순서는 [routes.json](../../site/routes.json)을 기준으로 합니다. 아래 문장은 이 목록에서 생성하며 `npm run docs:tokens`로 갱신하고 `npm run check`가 일치 여부를 확인합니다.
 
 <!-- generated:document-count:start -->
-Getting started 3개, Foundations 10개, Components 49개(입력 12개, 동작 6개, 데이터 표시 13개, 피드백 6개, 팝업 4개, 이동과 배치 8개 포함), Patterns 15개(화면 구성 3개, 조회·목록 4개, 상세·편집 2개, 입력·저장 4개, 접근 제어 1개 포함)로 총 77개 문서입니다.
+Getting started 5개, Foundations 10개, Components 49개(입력 12개, 동작 6개, 데이터 표시 13개, 피드백 6개, 팝업 4개, 이동과 배치 8개 포함), Patterns 15개(화면 구성 3개, 조회·목록 4개, 상세·편집 2개, 입력·저장 4개, 접근 제어 1개 포함)로 총 79개 문서입니다.
 <!-- generated:document-count:end -->
 
 Getting started의 Overview에서는 [디자인 철학과 여섯 가지 원칙](../reference/design-principles.md)을 업무 화면 예시로 설명합니다. 기본값을 정한 이유 옆에는 현재 브라우저에 적용한 색상과 크기를 표시합니다. 설치 방법과 변경 이력은 [Installation](https://idenflu.github.io/idenflu-ui/#/installation)에서 확인합니다.
@@ -35,7 +35,7 @@ Getting started의 Overview에서는 [디자인 철학과 여섯 가지 원칙](
 
 ## 예제 속성 바꾸기
 
-[Button](https://idenflu.github.io/idenflu-ui/#/components/buttons?section=button-playground), [Chip](https://idenflu.github.io/idenflu-ui/#/components/chips?section=chip-playground), [TextField](https://idenflu.github.io/idenflu-ui/#/components/text-fields?section=text-field-playground), [DataGrid](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-playground), [Heading](https://idenflu.github.io/idenflu-ui/#/components/typography?section=heading-playground) 등 21개 컴포넌트에서 기본 예제와 사용 기준 다음에 **조합 편집기**가 있습니다. 속성을 바꾸면 해당 항목 옆에 기본값이 표시되고 미리보기와 React 코드가 함께 바뀝니다.
+[Button](https://idenflu.github.io/idenflu-ui/#/components/buttons?section=button-playground), [Chip](https://idenflu.github.io/idenflu-ui/#/components/chips?section=chip-playground), [TextField](https://idenflu.github.io/idenflu-ui/#/components/text-fields?section=text-field-playground), [DataGrid](https://idenflu.github.io/idenflu-ui/#/components/data-grid?section=data-grid-playground), [Heading](https://idenflu.github.io/idenflu-ui/#/components/typography?section=heading-playground) 등 여러 컴포넌트에서 기본 예제와 사용 기준 다음에 **조합 편집기**가 있습니다. 속성을 바꾸면 해당 항목 옆에 기본값이 표시되고 미리보기와 React 코드가 함께 바뀝니다.
 
 - **코드 복사**로 선택한 속성과 동작에 필요한 TSX 코드를 가져옵니다.
 - **링크 복사**로 같은 속성 조합을 여는 주소를 공유합니다. 직접 입력한 내용과 클릭 횟수, 미리보기 너비는 링크에 포함되지 않습니다.
@@ -43,6 +43,20 @@ Getting started의 Overview에서는 [디자인 철학과 여섯 가지 원칙](
 - **기본값으로 되돌리기**는 해당 예제의 속성과 실행 상태를 초기화합니다. 조절한 너비는 **원래 너비로**를 눌러 따로 복원합니다.
 
 [기간 입력 편집기](https://idenflu.github.io/idenflu-ui/#/components/date-picker?section=date-range-picker-playground)에서 날짜를 입력하고 오른쪽 막대를 끌어 보세요. 입력한 날짜를 유지하면서 `rangeLayout`에 따라 한 줄과 두 줄 배치가 어떻게 달라지는지 확인할 수 있습니다.
+
+### 플레이그라운드에서 이어서 비교하기
+
+[Playground](https://idenflu.github.io/idenflu-ui/#/playground)에서는 조합 편집기가 있는 컴포넌트를 한 화면에서 이름으로 찾아 바꿔 가며 확인합니다. 다른 컴포넌트를 골랐다가 돌아와도 바꾼 속성을 유지하며, 브라우저의 뒤로·앞으로를 누르면 그 화면에서 마지막에 보던 속성으로 돌아갑니다. **문서 보기**를 누르면 해당 컴포넌트 문서로 이동하고, 복사한 링크는 플레이그라운드에서 같은 조합을 엽니다. **미리보기 테마**에서는 테마 편집기에서 만든 테마를 미리보기에 적용합니다. 복사한 코드에는 테마가 들어가지 않으므로 앱에서 테마 CSS를 따로 불러옵니다.
+
+## 앱에 쓸 테마 만들기
+
+[Theme editor](https://idenflu.github.io/idenflu-ui/#/theme-editor)에서 라이트·다크 브랜드 색, 모서리, 화면 밀도를 정하고 실제 컴포넌트로 결과를 확인합니다.
+
+1. 색을 고르거나 `#RRGGBB`로 입력합니다. 대비가 낮으면 경고와 함께 **권장 대비로 조정** 버튼이 나타납니다. 모든 상태의 색 조합을 검사하지는 않으므로 선택한 탭이나 윤곽선 버튼에 마우스를 올린 상태 등은 미리보기에서 직접 확인합니다.
+2. 두 테마의 미리보기를 확인합니다. **플레이그라운드에서 보기**로 다른 컴포넌트도 볼 수 있습니다.
+3. **내보내기**에서 CSS를 복사하거나 내려받아 `styles.css` 다음에 불러오고, 앱의 최상위 요소에 `data-brand`와 `data-screen-density`를 지정합니다.
+
+설정 JSON을 내려받아 두면 **설정 불러오기**로 이어서 편집하거나 [빌드에서 CSS를 생성](brand-themes.md)할 수 있습니다. 편집한 테마는 미리보기에만 적용하며 탭을 닫을 때까지 유지합니다. 문서의 테마와 화면 조정 값은 바꾸지 않습니다.
 
 ## 이 페이지 목차
 

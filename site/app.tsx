@@ -9,15 +9,17 @@ import { OverviewPage } from "./pages/getting-started/overview/page";
 
 // Keep the existing shell mounted until the new page can handle heading focus,
 // section links and history restoration. Cache only successful imports.
-type DocumentView = React.ComponentType<{ route: string }>;
+type DocumentView = React.ComponentType<{ route: string; section?: string }>;
 const modules = {
   "foundations/tokens": async () => (await import("./pages/foundations/tokens/page")).DesignTokensDemos,
+  playground: async () => (await import("./pages/getting-started/playground/page")).PlaygroundPage,
+  "theme-editor": async () => (await import("./pages/getting-started/theme-editor/page")).ThemeEditorPage,
   examples: async () => (await import("./document-content")).default,
 };
 type Bundle = keyof typeof modules;
 function bundleFor(route: string): Bundle | null {
   if (route === "overview" || route === notFoundRouteId) return null;
-  return route === "foundations/tokens" ? route : "examples";
+  return route in modules ? (route as Bundle) : "examples";
 }
 
 function Loading({ failed }: { failed: boolean }) {
@@ -50,7 +52,7 @@ function DocumentationApp() {
   if (!Page) return <Loading failed={false} />;
   return (
     <DocumentShell current={shown}>
-      <Page key={shown.route} route={shown.route} />
+      <Page key={shown.route} route={shown.route} section={shown.section} />
     </DocumentShell>
   );
 }

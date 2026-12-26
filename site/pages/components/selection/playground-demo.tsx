@@ -242,55 +242,73 @@ export function switchPlaygroundCode(values: SwitchPlaygroundValues) {
   ].join("\n");
 }
 
+export function CheckboxPlaygroundDemos() {
+  return (
+    <Section
+      id="checkbox-playground"
+      numbered={false}
+      title="Checkbox 조합 편집기"
+      description="처음 상태와 크기, 비활성 상태를 바꿔 봅니다. 중간 상태의 체크박스를 누르면 선택으로 바뀝니다. 미리보기에 포커스한 뒤 Space로도 조작할 수 있습니다."
+    >
+      <PropsPlayground
+        label="Checkbox"
+        controls={checkboxPlaygroundControls}
+        defaults={checkboxPlaygroundDefaults}
+        code={checkboxPlaygroundCode}
+      >
+        {(values) => <CheckboxPlaygroundExample values={values} />}
+      </PropsPlayground>
+    </Section>
+  );
+}
+
+export function RadioPlaygroundDemos() {
+  return (
+    <Section
+      id="radio-playground"
+      numbered={false}
+      title="Radio 조합 편집기"
+      description="RadioGroup 안에서 하나만 선택합니다. 방향키로 항목을 옮기면 선택도 함께 바뀝니다. size와 disabled는 묶음에 지정해 모든 항목에 적용합니다."
+    >
+      <PropsPlayground
+        label="Radio"
+        controls={radioPlaygroundControls}
+        defaults={radioPlaygroundDefaults}
+        code={radioPlaygroundCode}
+      >
+        {(values) => <RadioPlaygroundExample values={values} />}
+      </PropsPlayground>
+    </Section>
+  );
+}
+
+export function SwitchPlaygroundDemos() {
+  return (
+    <Section
+      id="switch-playground"
+      numbered={false}
+      title="Switch 조합 편집기"
+      description="처음 상태와 크기, 비활성 상태를 바꿔 봅니다. 미리보기의 스위치에 포커스한 뒤 Space로 켜고 끌 수 있습니다."
+    >
+      <PropsPlayground
+        label="Switch"
+        controls={switchPlaygroundControls}
+        defaults={switchPlaygroundDefaults}
+        code={switchPlaygroundCode}
+      >
+        {(values) => <SwitchPlaygroundExample values={values} />}
+      </PropsPlayground>
+    </Section>
+  );
+}
+
 export function SelectionPlaygroundDemos() {
   return (
     // Unnumbered, so the numbered addresses of the following sections stay the same.
     <>
-      <Section
-        id="checkbox-playground"
-        numbered={false}
-        title="Checkbox 조합 편집기"
-        description="처음 상태와 크기, 비활성 상태를 바꿔 봅니다. 중간 상태의 체크박스를 누르면 선택으로 바뀝니다. 미리보기에 포커스한 뒤 Space로도 조작할 수 있습니다."
-      >
-        <PropsPlayground
-          label="Checkbox"
-          controls={checkboxPlaygroundControls}
-          defaults={checkboxPlaygroundDefaults}
-          code={checkboxPlaygroundCode}
-        >
-          {(values) => <CheckboxPlaygroundExample values={values} />}
-        </PropsPlayground>
-      </Section>
-      <Section
-        id="radio-playground"
-        numbered={false}
-        title="Radio 조합 편집기"
-        description="RadioGroup 안에서 하나만 선택합니다. 방향키로 항목을 옮기면 선택도 함께 바뀝니다. size와 disabled는 묶음에 지정해 모든 항목에 적용합니다."
-      >
-        <PropsPlayground
-          label="Radio"
-          controls={radioPlaygroundControls}
-          defaults={radioPlaygroundDefaults}
-          code={radioPlaygroundCode}
-        >
-          {(values) => <RadioPlaygroundExample values={values} />}
-        </PropsPlayground>
-      </Section>
-      <Section
-        id="switch-playground"
-        numbered={false}
-        title="Switch 조합 편집기"
-        description="처음 상태와 크기, 비활성 상태를 바꿔 봅니다. 미리보기의 스위치에 포커스한 뒤 Space로 켜고 끌 수 있습니다."
-      >
-        <PropsPlayground
-          label="Switch"
-          controls={switchPlaygroundControls}
-          defaults={switchPlaygroundDefaults}
-          code={switchPlaygroundCode}
-        >
-          {(values) => <SwitchPlaygroundExample values={values} />}
-        </PropsPlayground>
-      </Section>
+      <CheckboxPlaygroundDemos />
+      <RadioPlaygroundDemos />
+      <SwitchPlaygroundDemos />
     </>
   );
 }

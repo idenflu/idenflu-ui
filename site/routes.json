@@ -21,6 +21,28 @@
     "searchTerms": "스타일 오버라이드 재정의 커스터마이징 사용자 정의 브랜드 테마 덮어쓰기 CSS variables className classNames override 분기점 breakpoint"
   },
   {
+    "route": "playground",
+    "title": "Playground",
+    "group": "Getting started",
+    "aliases": [
+      "플레이그라운드",
+      "컴포넌트 플레이그라운드"
+    ],
+    "description": "컴포넌트를 골라 속성과 상태를 바꾸고, 같은 결과를 만드는 React 코드를 복사합니다.",
+    "searchTerms": "조합 편집기 속성 상태 바꾸기 비교 미리보기 코드 복사 props editor sandbox demo component"
+  },
+  {
+    "route": "theme-editor",
+    "title": "Theme editor",
+    "group": "Getting started",
+    "aliases": [
+      "테마 편집기",
+      "테마 에디터"
+    ],
+    "description": "브랜드 색과 모서리, 화면 밀도를 정하고 앱에 적용할 CSS와 설정 파일을 내보냅니다.",
+    "searchTerms": "테마 만들기 생성기 브랜드 컬러 밀도 대비 내보내기 내려받기 theme builder generator brand density radius export createThemeCss createDensityCss data-brand data-screen-density"
+  },
+  {
     "route": "foundations/colors",
     "title": "Colors",
     "group": "Foundations",

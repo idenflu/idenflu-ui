@@ -32,6 +32,13 @@ test('the Charts preview takes precedence over passing mentions of charts', () =
   assert.ok(found('차트').includes('installation'));
 });
 
+test('the playground and the theme editor are found by the names readers use', () => {
+  for (const [route, queries] of Object.entries({
+    playground: ['플레이그라운드', '컴포넌트 플레이그라운드', 'Playground', '조합 편집기'],
+    'theme-editor': ['테마 편집기', '테마 에디터', 'Theme editor', 'createDensityCss'],
+  })) for (const query of queries) assert.equal(documentSearchTarget(searchDocuments(menu, query), query)?.route, route, query);
+});
+
 test('Korean font words and their English name find Typography first', () => {
   for (const query of ['폰트', '글꼴']) {
     assert.deepEqual(found(query), ['foundations/typography'], query);
@@ -63,7 +70,8 @@ test('search terms find the new controls and input options', () => {
 test('Korean group names find whole groups, including every form pattern', () => {
   assert.deepEqual(found('폼'), formPatterns);
   assert.deepEqual(found('패턴'), menu.filter(item => item.group.startsWith('Patterns')).map(item => item.route));
-  assert.deepEqual(found('컴포넌트'), menu.filter(item => item.group.startsWith('Components / ')).map(item => item.route));
+  // The playground is also found by its full name, 컴포넌트 플레이그라운드.
+  assert.deepEqual(found('컴포넌트'), ['playground', ...menu.filter(item => item.group.startsWith('Components / ')).map(item => item.route)]);
   for (const group of Object.keys(documentGroupSearchTerms)) {
     assert.ok(menu.some(item => item.group.split(' / ')[0] === group), `${group} is a navigation group`);
   }

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Button, CodeBlock, CodeBlockHighlightContext, Segmented, Select, Switch } from "@idenflu/idf-ui-react";
 import { documentHref, parseDocumentHash } from "../document-routes";
-import { PreviewWidth } from "./PreviewWidth";
+import { PreviewWidth, type PreviewStage } from "./PreviewWidth";
 import type { PlaygroundProblem } from "./playground-code";
 
 type CodeTools = typeof import("./playground-code");
@@ -26,6 +26,17 @@ export type PlaygroundControl<V extends PlaygroundValues> = {
    */
   belongsTo?: { name: keyof V & string; values: readonly string[] };
 };
+
+/** What the playground page adds to the editors. Component documents render them without it. */
+export type PlaygroundHost = {
+  /** The route of the page. Its addresses show one editor each, or none by name. */
+  route: string;
+  /** The last values of each editor by its label, kept while another editor is shown. */
+  values: Map<string, PlaygroundValues>;
+  /** Attributes of the preview, such as the theme it is shown in. They never reach the copied code. */
+  stage?: PreviewStage;
+};
+export const PlaygroundHostContext = React.createContext<PlaygroundHost | null>(null);
 
 type AttributeValue = string | number | boolean | undefined;
 
@@ -94,6 +105,20 @@ function addressFor(section: string, url: string) {
 }
 
 /**
+ * What a history entry of the playground page shows: the editor by its section id and the values
+ * the reader left there, written like a shared link. It stays out of the address, so a link still
+ * carries only what was shared. The id tells the entry apart from another with the same address.
+ */
+type PlaygroundEntry = { id: string; editor: string; settings: string };
+const entryKey = "playgroundEntry";
+export function readPlaygroundEntry(): PlaygroundEntry | null {
+  const entry = history.state?.[entryKey];
+  return typeof entry?.id === "string" && typeof entry.editor === "string" && typeof entry.settings === "string" ? entry : null;
+}
+let entries = 0;
+const newEntryId = () => `${Date.now()}-${entries++}`;
+
+/**
  * Edits a component's props in place. The preview, the TSX shown below it and the copied
  * code follow the same values, and 기본값으로 되돌리기 restores the defaults together with
  * the preview's own state. 링크 복사 shares the values as an address of the Section around the
@@ -127,7 +152,8 @@ export function PropsPlayground<V extends PlaygroundValues>({
   /** The live example for the values. It is mounted again when the values are reset. */
   children: (values: V) => React.ReactNode;
 }) {
-  const [values, setValues] = React.useState<V>(defaults);
+  const host = React.useContext(PlaygroundHostContext);
+  const [values, setValues] = React.useState<V>(() => (host?.values.get(label) as V | undefined) ?? defaults);
   // Restoring the defaults also clears what the reader did in the preview, such as a toggle.
   const [generation, setGeneration] = React.useState(0);
   const root = React.useRef<HTMLDivElement>(null);
@@ -140,8 +166,21 @@ export function PropsPlayground<V extends PlaygroundValues>({
   const [loadingTools, setLoadingTools] = React.useState(false);
   const editButton = React.useRef<HTMLButtonElement>(null);
   const palette = React.useContext(CodeBlockHighlightContext);
-  const latest = React.useRef({ controls, defaults });
-  latest.current = { controls, defaults };
+  const kept = host?.values;
+  const route = host?.route;
+  React.useEffect(() => {
+    kept?.set(label, values);
+  }, [kept, label, values]);
+  const latest = React.useRef({ controls, defaults, values });
+  latest.current = { controls, defaults, values };
+  /** The history entry on screen. Only the playground page fills it. */
+  const entry = React.useRef("");
+  /** Keeps values on the entry, unless the address already moved on to something else. */
+  const keepOnEntry = (values: V) => {
+    if (!entry.current || readPlaygroundEntry()?.id !== entry.current) return;
+    const { editor } = readPlaygroundEntry()!;
+    history.replaceState({ ...history.state, [entryKey]: { id: entry.current, editor, settings: writePlaygroundSettings(values, controls) } }, "");
+  };
 
   // A shared link sets the values before the first paint and when the address changes in place.
   React.useLayoutEffect(() => {
@@ -153,6 +192,36 @@ export function PropsPlayground<V extends PlaygroundValues>({
       setGeneration((value) => value + 1);
       setEditing(null);
     };
+    if (route) {
+      let shared: string | undefined;
+      const show = (first = false) => {
+        const address = parseDocumentHash(location.hash);
+        if (address.path !== route || (address.section && !addressFor(section, location.href))) return;
+        const visited = readPlaygroundEntry();
+        if (visited && visited.editor !== section) return;
+        // popstate and hashchange both report one move.
+        if (visited && visited.id === entry.current) return;
+        // Back and Forward return to what the reader left. A new visit follows its link; without
+        // settings it keeps the values on screen, or drops those of a link opened just before.
+        const settings = visited?.settings ?? address.playgroundProps;
+        const leavesLink = !first && !!address.section && !!shared;
+        if (settings || leavesLink) open(settings);
+        shared = address.playgroundProps;
+        entry.current = visited?.id ?? newEntryId();
+        if (visited) return;
+        const { controls, defaults, values } = latest.current;
+        const shown = settings ? readPlaygroundSettings(settings, controls, defaults) : leavesLink ? defaults : values;
+        history.replaceState({ ...history.state, [entryKey]: { id: entry.current, editor: section, settings: writePlaygroundSettings(shown, controls) } }, "");
+      };
+      const move = () => show();
+      show(true);
+      window.addEventListener("popstate", move);
+      window.addEventListener("hashchange", move);
+      return () => {
+        window.removeEventListener("popstate", move);
+        window.removeEventListener("hashchange", move);
+      };
+    }
     const settings = addressFor(section, location.href)?.settings;
     if (settings) open(settings);
     const change = (event: HashChangeEvent) => {
@@ -164,7 +233,7 @@ export function PropsPlayground<V extends PlaygroundValues>({
     };
     window.addEventListener("hashchange", change);
     return () => window.removeEventListener("hashchange", change);
-  }, []);
+  }, [route]);
 
   // The message describes the link of the values on screen, also when copying ends late.
   React.useEffect(() => {
@@ -219,10 +288,15 @@ export function PropsPlayground<V extends PlaygroundValues>({
     }
   };
 
+  const choose = (next: V) => {
+    latest.current.values = next;
+    setValues(next);
+    keepOnEntry(next);
+  };
   const update = (name: keyof V & string, value: string | boolean) =>
-    setValues((current) => changePlaygroundValue(current, name, value, controls, defaults));
+    choose(changePlaygroundValue(latest.current.values, name, value, controls, defaults));
   const reset = () => {
-    setValues(defaults);
+    choose(defaults);
     setGeneration((value) => value + 1);
   };
   const isChanged = (name: keyof V & string) => values[name] !== defaults[name];
@@ -239,6 +313,7 @@ export function PropsPlayground<V extends PlaygroundValues>({
           region={`${label} 미리보기`}
           className="site-playground-canvas"
           areaClassName="site-playground-preview"
+          stage={host?.stage}
         >
           {editing
             ? <editing.tools.PlaygroundCodePreview code={editing.code} onProblem={setProblem} />

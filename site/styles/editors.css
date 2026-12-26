@@ -1,0 +1,357 @@
+/* Playground and Theme editor. See pages/getting-started/playground and theme-editor. */
+/* Editing areas use the room a text column leaves empty on wide screens. */
+.route-playground,
+.route-theme-editor {
+  max-width: 1360px;
+}
+
+/*
+ * An area showing the edited theme. Text and background come from the area's own tokens, as they
+ * would on the body of an app; the tokens themselves are declared in theme-editor/scope.tsx.
+ */
+.site-theme-scope {
+  background: var(--ids-canvas);
+  color: var(--ids-text);
+  color-scheme: light;
+  font: var(--ids-font-size-body) / var(--ids-line-height-body) var(--ids-font-family-body);
+
+  &[data-theme="dark"] {
+    color-scheme: dark;
+  }
+}
+
+.playground-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ids-space-05);
+}
+
+.playground-picker {
+  min-width: 0;
+}
+
+.playground-picker-toggle {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.playground-picker-panel {
+  display: none;
+  gap: var(--ids-space-03);
+  min-width: 0;
+
+  &[data-open] {
+    display: grid;
+    margin-top: var(--ids-space-02);
+    padding: var(--ids-space-04);
+    border: 1px solid var(--ids-border);
+    border-radius: var(--ids-control-radius);
+  }
+
+  & > [role="status"]:empty {
+    display: none;
+  }
+}
+
+.playground-picker-list {
+  display: grid;
+  gap: var(--ids-space-04);
+
+  & ul {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  & a {
+    display: block;
+    padding: var(--ids-space-01) var(--ids-space-02);
+    border-radius: var(--ids-control-radius);
+    color: var(--ids-text);
+    text-decoration: none;
+
+    &:hover {
+      background: var(--ids-surface-hover);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ids-focus);
+      outline-offset: -2px;
+    }
+
+    &[aria-current] {
+      background: var(--ids-surface-selected);
+      color: var(--ids-text-accent);
+      font-weight: var(--ids-font-weight-semibold);
+    }
+  }
+}
+
+.playground-picker-group {
+  margin: 0 0 var(--ids-space-01);
+  padding-inline: var(--ids-space-02);
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+}
+
+.playground-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--ids-space-05);
+  min-width: 0;
+
+  /* The page is the editor, so the section needs no line above it. */
+  & > .idenflu-ui-section {
+    padding-block: 0;
+    border-top: 0;
+  }
+
+  & .idenflu-ui-section-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--ids-space-03);
+  }
+
+  & .idenflu-ui-section-description {
+    grid-column: 1 / -1;
+  }
+}
+
+.playground-theme {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ids-space-02) var(--ids-space-03);
+  padding-bottom: var(--ids-space-04);
+  border-bottom: 1px solid var(--ids-border-subtle);
+
+  & > span {
+    color: var(--ids-text-secondary);
+    font-size: var(--ids-font-size-caption);
+    line-height: var(--ids-line-height-caption);
+  }
+
+  & > p {
+    flex-basis: 100%;
+  }
+}
+
+/* The list stays beside the editor while the preview and the code scroll. */
+@media (min-width: 1180px) {
+  .playground-page {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: var(--ids-space-08);
+  }
+
+  .playground-picker {
+    position: sticky;
+    top: calc(var(--docs-topbar-height, 64px) + var(--ids-space-05));
+    align-self: start;
+  }
+
+  .playground-picker-toggle {
+    display: none;
+  }
+
+  .playground-picker-panel,
+  .playground-picker-panel[data-open] {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .playground-picker-list {
+    max-height: calc(100dvh - var(--docs-topbar-height, 64px) - 9rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    & ul {
+      display: block;
+    }
+  }
+}
+
+.theme-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ids-space-08);
+
+  /* Only the page's own headings: the sample and the dialogs keep the package's. */
+  & > section > h2,
+  & .theme-editor-controls > h2,
+  & .theme-editor-heading > h2 {
+    margin: 0;
+    font-size: var(--ids-font-size-heading);
+    font-weight: var(--ids-font-weight-semibold);
+    line-height: var(--ids-line-height-heading);
+    scroll-margin-top: var(--docs-anchor-offset);
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  & > section,
+  & > .theme-editor-side > section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--ids-space-04);
+    min-width: 0;
+  }
+}
+
+.theme-editor .theme-editor-controls {
+  gap: var(--ids-space-05);
+  padding: var(--ids-space-05);
+  border: 1px solid var(--ids-border);
+  border-radius: var(--ids-control-radius);
+  background: var(--ids-surface);
+}
+
+.theme-editor-color {
+  display: grid;
+  grid-template-columns: var(--ids-control-base-height) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--ids-space-01) var(--ids-space-02);
+
+  & > span {
+    grid-column: 1 / -1;
+    font-size: var(--ids-font-size-caption);
+    font-weight: var(--ids-font-weight-medium);
+    line-height: var(--ids-line-height-caption);
+  }
+
+  & > input {
+    width: 100%;
+    height: var(--ids-control-base-height);
+    padding: 3px;
+    border: 1px solid var(--ids-border-strong);
+    border-radius: var(--ids-control-radius);
+    background: var(--ids-canvas);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--ids-focus);
+      outline-offset: 2px;
+    }
+  }
+
+  & > button {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: var(--ids-space-01);
+  }
+}
+
+.theme-editor-warning {
+  display: block;
+}
+
+.theme-editor-option {
+  display: grid;
+  gap: var(--ids-space-02);
+
+  & > p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--ids-space-03);
+    margin: 0;
+    font-size: var(--ids-font-size-body);
+    line-height: var(--ids-line-height-control);
+
+    & > :last-child {
+      color: var(--ids-text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}
+
+.theme-editor-actions,
+.theme-editor-heading,
+.theme-editor-file-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ids-space-02) var(--ids-space-03);
+}
+
+.theme-editor-actions > p {
+  flex-basis: 100%;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.theme-editor .theme-editor-heading > h2 {
+  margin-inline-end: auto;
+}
+
+.theme-editor-panes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--ids-space-04);
+}
+
+.theme-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--ids-space-04);
+  min-width: 0;
+  padding: var(--ids-space-05);
+  border: 1px solid var(--ids-border);
+  overflow-wrap: anywhere;
+}
+
+.theme-preview-name {
+  margin: 0;
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+}
+
+.theme-editor-file {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ids-space-03);
+  min-width: 0;
+}
+
+.theme-editor-file-actions {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+
+.theme-editor-import {
+  display: grid;
+  gap: var(--ids-space-04);
+}
+
+@media (min-width: 1080px) {
+  .theme-editor {
+    grid-template-columns: 18rem minmax(0, 1fr);
+    column-gap: var(--ids-space-06);
+  }
+
+  /* The settings stay in view beside a long preview. Their column ends with it, so they never cover the export. */
+  .theme-editor .theme-editor-controls {
+    position: sticky;
+    top: calc(var(--docs-topbar-height, 64px) + var(--ids-space-05));
+    max-height: calc(100dvh - var(--docs-topbar-height, 64px) - var(--ids-space-10));
+    overflow-y: auto;
+  }
+
+  .theme-editor > .theme-editor-export {
+    grid-column: 1 / -1;
+  }
+}

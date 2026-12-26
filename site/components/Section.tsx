@@ -1,6 +1,15 @@
 import * as React from "react";
 import { Box } from "@idenflu/idf-ui-react";
 
+/**
+ * Replaces the title of the Sections below it and adds actions beside it. The playground shows one
+ * props editor at a time, so it names the section after the component and links to its document.
+ */
+export const SectionHeadingContext = React.createContext<{
+  title: string;
+  actions: React.ReactNode;
+} | null>(null);
+
 export const Section = ({
   id,
   title,
@@ -16,6 +25,7 @@ export const Section = ({
   numbered?: boolean;
   children: React.ReactNode;
 }) => {
+  const heading = React.useContext(SectionHeadingContext);
   return (
     <Box
       as="section"
@@ -30,8 +40,9 @@ export const Section = ({
           tabIndex={id ? -1 : undefined}
           data-unnumbered={id && !numbered ? "" : undefined}
         >
-          {title}
+          {heading?.title ?? title}
         </h2>
+        {heading?.actions}
         {description && (
           <p className="idenflu-ui-section-description">{description}</p>
         )}

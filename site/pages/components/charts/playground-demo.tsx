@@ -624,59 +624,89 @@ export function pieChartPlaygroundCode(values: PieChartValues) {
   ].join("\n");
 }
 
+export function BarChartPlaygroundDemos() {
+  return (
+    <Section
+      id="bar-chart-playground"
+      numbered={false}
+      title="BarChart 조합 편집기"
+      description="방향, 누적, 범례 위치와 막대 폭을 바꿔 봅니다. stacked를 켜면 접수 대신 미처리를 쌓고, 막대 끝에 합계인 접수 건수를 적습니다."
+    >
+      <PropsPlayground label="BarChart" minPreviewWidth={280} controls={barChartPlaygroundControls} defaults={barChartPlaygroundDefaults} code={barChartPlaygroundCode}>
+        {(values) => <BarChartPlaygroundExample values={values} />}
+      </PropsPlayground>
+    </Section>
+  );
+}
+
+export function LineChartPlaygroundDemos() {
+  return (
+    <Section
+      id="line-chart-playground"
+      numbered={false}
+      title="LineChart 조합 편집기"
+      description="축 범위, 선을 잇는 방식(curve), 이름의 위치, 마커와 선 패턴을 바꿔 봅니다. 면 채움은 계열이 하나이고 축이 0을 포함할 때만 표시합니다."
+    >
+      <PropsPlayground label="LineChart" minPreviewWidth={280} controls={lineChartPlaygroundControls} defaults={lineChartPlaygroundDefaults} code={lineChartPlaygroundCode}>
+        {(values) => <LineChartPlaygroundExample values={values} />}
+      </PropsPlayground>
+    </Section>
+  );
+}
+
+export function SparklinePlaygroundDemos() {
+  return (
+    <Section
+      id="sparkline-playground"
+      numbered={false}
+      title="Sparkline 조합 편집기"
+      description="area를 켜면 0부터 채워 높이가 실제 비율을 따르고, 끄면 값의 범위에 맞춘 선만 그립니다. 선만 있을 때는 증감의 방향만 읽습니다. curve로 직선, 곡선과 계단형을 비교합니다."
+    >
+      <PropsPlayground label="Sparkline" controls={sparklinePlaygroundControls} defaults={sparklinePlaygroundDefaults} code={sparklinePlaygroundCode}>
+        {(values) => <SparklinePlaygroundExample values={values} />}
+      </PropsPlayground>
+    </Section>
+  );
+}
+
+export function ProportionBarPlaygroundDemos() {
+  return (
+    <Section
+      id="proportion-bar-playground"
+      numbered={false}
+      title="ProportionBar 조합 편집기"
+      description="막대 높이, 구간색과 범례를 바꿔 봅니다. 구간을 가리키면 이름, 건수와 비중이 보입니다. 키보드로는 구간을 고를 수 없으므로 같은 값을 막대 밖의 목록이나 표에도 적고, ChartMarker로 같은 기호를 표시합니다."
+    >
+      <PropsPlayground label="ProportionBar" controls={proportionBarPlaygroundControls} defaults={proportionBarPlaygroundDefaults} code={proportionBarPlaygroundCode}>
+        {(values) => <ProportionBarPlaygroundExample values={values} />}
+      </PropsPlayground>
+    </Section>
+  );
+}
+
+export function PieChartPlaygroundDemos() {
+  return (
+    <Section
+      id="pie-chart-playground"
+      numbered={false}
+      title="PieChart 조합 편집기"
+      description="파이와 도넛, 조각 윤곽선(bordered)과 사이의 간격, 조각과 범례에 적을 숫자를 바꿔 봅니다. valueLabels가 auto면 범례에 비중이 없을 때만 조각에 적으므로, 기본 범례(both)에서는 조각에 숫자가 없습니다. formatSliceLabel을 켜거나 valueLabelPlacement를 outside로 바꾸면 범례와 관계없이 적습니다."
+    >
+      <PropsPlayground label="PieChart" minPreviewWidth={280} controls={pieChartPlaygroundControls} defaults={pieChartPlaygroundDefaults} code={pieChartPlaygroundCode}>
+        {(values) => <PieChartPlaygroundExample values={values} />}
+      </PropsPlayground>
+    </Section>
+  );
+}
+
 export function ChartPlaygroundDemos() {
   return (
     <>
-      <Section
-        id="bar-chart-playground"
-        numbered={false}
-        title="BarChart 조합 편집기"
-        description="방향, 누적, 범례 위치와 막대 폭을 바꿔 봅니다. stacked를 켜면 접수 대신 미처리를 쌓고, 막대 끝에 합계인 접수 건수를 적습니다."
-      >
-        <PropsPlayground label="BarChart" minPreviewWidth={280} controls={barChartPlaygroundControls} defaults={barChartPlaygroundDefaults} code={barChartPlaygroundCode}>
-          {(values) => <BarChartPlaygroundExample values={values} />}
-        </PropsPlayground>
-      </Section>
-      <Section
-        id="line-chart-playground"
-        numbered={false}
-        title="LineChart 조합 편집기"
-        description="축 범위, 선을 잇는 방식(curve), 이름의 위치, 마커와 선 패턴을 바꿔 봅니다. 면 채움은 계열이 하나이고 축이 0을 포함할 때만 표시합니다."
-      >
-        <PropsPlayground label="LineChart" minPreviewWidth={280} controls={lineChartPlaygroundControls} defaults={lineChartPlaygroundDefaults} code={lineChartPlaygroundCode}>
-          {(values) => <LineChartPlaygroundExample values={values} />}
-        </PropsPlayground>
-      </Section>
-      <Section
-        id="sparkline-playground"
-        numbered={false}
-        title="Sparkline 조합 편집기"
-        description="area를 켜면 0부터 채워 높이가 실제 비율을 따르고, 끄면 값의 범위에 맞춘 선만 그립니다. 선만 있을 때는 증감의 방향만 읽습니다. curve로 직선, 곡선과 계단형을 비교합니다."
-      >
-        <PropsPlayground label="Sparkline" controls={sparklinePlaygroundControls} defaults={sparklinePlaygroundDefaults} code={sparklinePlaygroundCode}>
-          {(values) => <SparklinePlaygroundExample values={values} />}
-        </PropsPlayground>
-      </Section>
-      <Section
-        id="proportion-bar-playground"
-        numbered={false}
-        title="ProportionBar 조합 편집기"
-        description="막대 높이, 구간색과 범례를 바꿔 봅니다. 구간을 가리키면 이름, 건수와 비중이 보입니다. 키보드로는 구간을 고를 수 없으므로 같은 값을 막대 밖의 목록이나 표에도 적고, ChartMarker로 같은 기호를 표시합니다."
-      >
-        <PropsPlayground label="ProportionBar" controls={proportionBarPlaygroundControls} defaults={proportionBarPlaygroundDefaults} code={proportionBarPlaygroundCode}>
-          {(values) => <ProportionBarPlaygroundExample values={values} />}
-        </PropsPlayground>
-      </Section>
-      <Section
-        id="pie-chart-playground"
-        numbered={false}
-        title="PieChart 조합 편집기"
-        description="파이와 도넛, 조각 윤곽선(bordered)과 사이의 간격, 조각과 범례에 적을 숫자를 바꿔 봅니다. valueLabels가 auto면 범례에 비중이 없을 때만 조각에 적으므로, 기본 범례(both)에서는 조각에 숫자가 없습니다. formatSliceLabel을 켜거나 valueLabelPlacement를 outside로 바꾸면 범례와 관계없이 적습니다."
-      >
-        <PropsPlayground label="PieChart" minPreviewWidth={280} controls={pieChartPlaygroundControls} defaults={pieChartPlaygroundDefaults} code={pieChartPlaygroundCode}>
-          {(values) => <PieChartPlaygroundExample values={values} />}
-        </PropsPlayground>
-      </Section>
+      <BarChartPlaygroundDemos />
+      <LineChartPlaygroundDemos />
+      <SparklinePlaygroundDemos />
+      <ProportionBarPlaygroundDemos />
+      <PieChartPlaygroundDemos />
     </>
   );
 }
