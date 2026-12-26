@@ -113,6 +113,22 @@ test('typography colors follow the nearest theme and app classes still win', { t
   await expect(page.locator('#styled')).toHaveCSS('color', 'rgb(9, 8, 7)');
 });
 
+test('tabularNums keeps the same width for all ten digits in each text role', async ({ page }, testInfo) => {
+  const samples = ['Caption', 'Text', 'Heading'].map(role =>
+    h('div', { id: role }, ...Array.from({ length: 10 }, (_, digit) =>
+      h(C[role], { tabularNums: true, style: { display: 'block' } }, String(digit).repeat(8)))));
+  await mount(page, testInfo, ...samples);
+  for (const role of ['Caption', 'Text', 'Heading']) {
+    const widths = await page.locator(`#${role} > *`).evaluateAll(elements => elements.map(element => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return range.getBoundingClientRect().width;
+    }));
+    expect(widths, role).toHaveLength(10);
+    expect(Math.max(...widths), role).toBeCloseTo(Math.min(...widths), 1);
+  }
+});
+
 test('truncate and lineClamp shorten inline, block and flex text', { tag: '@mobile' }, async ({ page }, testInfo) => {
   const area = (id, style, ...children) => h('div', { id, key: id, style: { width: 200, ...style } }, ...children);
   await mount(page, testInfo,

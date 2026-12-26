@@ -122,6 +122,8 @@
 
 .idsTypography-tabularNums {
   font-variant-numeric: tabular-nums;
+  /* Keep fractional advances. Linux Chromium can round even tabular digits to different widths. */
+  text-rendering: geometricPrecision;
 }
 
 /* Line breaks */
