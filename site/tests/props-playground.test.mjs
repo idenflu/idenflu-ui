@@ -82,16 +82,17 @@ const combinations={
   BarChart:[
     {orientation:'horizontal',bordered:true,referenceLine:true,height:'240',colors:'list',legend:'right',legendAlign:'center'},
     {stacked:true,color:'custom',radius:'4px',incomplete:true,legendToggle:true},
-    {dates:true,grid:false,legend:'none',tooltip:'none',valueLabels:'none',maxBarSize:'56'},
+    {dates:true,grid:false,legend:'none',tooltip:'none',valueLabels:'none',maxBarSize:'56',exportable:true},
   ],
   LineChart:[
     {count:'1',area:true,domain:'pair',referenceLine:true,curve:'step'},
     {emphasizedKey:'mail',markers:'all',legend:'top',legendToggle:true,lineWidth:'3px',colors:'theme',curve:'smooth'},
+    {exportable:true,legendToggle:true},
     {count:'2',color:'custom',marker:'triangle',dash:'dotted',markers:'none',tooltip:'none',legend:'bottom',legendAlign:'end'},
   ],
   Sparkline:[{area:true,height:'40',curve:'step'},{color:'neutral',endMarker:false,curve:'smooth'}],
   ProportionBar:[{color:'custom',radius:'4px',tooltip:'none'},{colors:'list'},{legend:'bottom',colors:'list'}],
-  PieChart:[{bordered:true},{variant:'donut',bordered:true},{variant:'donut'},{variant:'donut',valueLabels:'value',legendValues:'both',sliceGap:'6',formatShare:true},{variant:'donut',center:false,thickness:'16',legend:'bottom'},{size:'160',colors:'theme',markers:'auto'},{variant:'donut',legend:'none',formatSliceLabel:true,valueLabelPlacement:'outside'}],
+  PieChart:[{bordered:true},{variant:'donut',exportable:true},{variant:'donut',bordered:true},{variant:'donut'},{variant:'donut',valueLabels:'value',legendValues:'both',sliceGap:'6',formatShare:true},{variant:'donut',center:false,thickness:'16',legend:'bottom'},{size:'160',colors:'theme',markers:'auto'},{variant:'donut',legend:'none',formatSliceLabel:true,valueLabelPlacement:'outside'}],
 };
 // Options of one shape are offered only together with it.
 const offered=({belongsTo},values)=>!belongsTo || belongsTo.values.includes(String(values[belongsTo.name]));
@@ -210,6 +211,15 @@ test('chart code writes only changed options and the data they read',()=>{
     assert.doesNotMatch(code(defaults),/motion/,`${name} leaves the default out`);
     assert.match(code({...defaults,motion:false}),/^ {8}motion=\{false\}$/m,name);
   }
+  // Saving is off until the switch is on, and the file name and formats keep their defaults.
+  for(const name of ['BarChart','LineChart','PieChart']) {
+    const {code,controls,defaults}=playgrounds[name];
+    assert.equal(defaults.exportable,false,name);
+    assert.ok(controls.some(control=>control.name==='exportable'),name);
+    assert.doesNotMatch(code(defaults),/export(?:able|Formats|FileName)/,`${name} leaves the default out`);
+    assert.match(code({...defaults,exportable:true}),/^ {8}exportable$/m,name);
+  }
+  for(const name of ['Sparkline','ProportionBar']) assert.ok(!playgrounds[name].controls.some(control=>control.name==='exportable'),name);
   assert.match(pie({bordered:true}),/^ {8}bordered$/m);
   assert.match(pie({sliceGap:'0'}),/sliceGap=\{0\}/);
   assert.match(pie({legendValues:'share'}),/legendValues="share"/);

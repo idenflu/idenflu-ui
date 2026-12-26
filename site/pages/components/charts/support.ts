@@ -175,6 +175,14 @@ export const features: readonly Feature[] = [
     },
   },
   {
+    name: "파일로 저장", example: "charts-export",
+    charts: {
+      BarChart: yes({ exportable: "false" }, "PNG·SVG·CSV"), LineChart: yes({ exportable: "false" }, "PNG·SVG·CSV"),
+      ComboChart: yes({ exportable: "false" }, "PNG·SVG·CSV"), PieChart: yes({ exportable: "false" }, "PNG·SVG·CSV"),
+      ProportionBar: no("값은 옆의 목록이나 표에"), Sparkline: no(),
+    },
+  },
+  {
     name: "모션", example: "charts-motion",
     charts: {
       BarChart: yes({ motion: "true" }), LineChart: yes({ motion: "true" }), ComboChart: yes({ motion: "true" }),
@@ -199,5 +207,5 @@ export const features: readonly Feature[] = [
   },
 ];
 
-/** Shared by several charts but about data, names and classes, so the table leaves them to the API tables. */
-export const unlisted = ["label", "data", "items", "series", "categoryKey", "formatCategory", "formatCategoryTick", "formatCategoryDetail", "formatValue", "formatTick", "classNames"] as const;
+/** Shared by several charts but about data, names, files and classes, so the table leaves them to the API tables. */
+export const unlisted = ["label", "data", "items", "series", "categoryKey", "formatCategory", "formatCategoryTick", "formatCategoryDetail", "formatValue", "formatTick", "exportFormats", "exportFileName", "classNames"] as const;

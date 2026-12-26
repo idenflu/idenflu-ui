@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { CellEditor } from './data-grid-cell-editor';
 import { dataGridExportValue, isDataGridColumnExported, saveDataGridFile, type DataGridExportColumn, type DataGridFileMessages } from './data-grid-file';
+import { csvText } from '../../shared/csv';
 import { dataAttributes } from '../../shared/forwarded-props';
 
 /** CSV에 저장할 열입니다. DataGridColumn을 그대로 전달할 수 있습니다. */
@@ -13,23 +14,13 @@ export interface DataGridCsvOptions<T> {
   columns: readonly DataGridCsvColumn<T>[];
 }
 
-function csvCell(value: string | number | null | undefined) {
-  let text = value == null ? '' : String(value);
-  // Spreadsheet applications may evaluate formula-like text, even after spaces.
-  // Real numbers retain their numeric value, including legitimate negatives.
-  if (typeof value === 'string' && (/^[\t\r\n]/.test(text) || /^[\u0000-\u0020]*[=+\-@]/.test(text))) text = `'${text}`;
-  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-}
-
 /**
  * CSV 문자열을 만듭니다. 서버에서도 사용할 수 있습니다. Excel이 한글을 읽도록 BOM을 넣고, 수식으로
  * 시작하는 문자열 앞에는 작은따옴표를 붙입니다.
  */
 export function createDataGridCsv<T>({ rows, columns: allColumns }: DataGridCsvOptions<T>) {
   const columns = allColumns.filter(isDataGridColumnExported);
-  const lines = [columns.map(column => csvCell(column.header)).join(',')];
-  for (const row of rows) lines.push(columns.map(column => csvCell(dataGridExportValue(column, row))).join(','));
-  return `\uFEFF${lines.join('\r\n')}\r\n`;
+  return csvText([columns.map(column => column.header), ...rows.map(row => columns.map(column => dataGridExportValue(column, row)))]);
 }
 
 export interface DownloadDataGridCsvOptions<T> extends DataGridCsvOptions<T> {

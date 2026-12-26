@@ -170,6 +170,59 @@
   }
 }
 
+/* Its children are laid out with the parts of the chart. */
+.idsChart-export {
+  display: contents;
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+
+  @media print {
+    display: none;
+  }
+}
+
+.idsChart-exportMenu {
+  grid-column: 2;
+  align-self: start;
+  justify-self: end;
+}
+
+/* The export button at the end of the first line, beside the names if they are there. Paper keeps no line for it. */
+@media screen {
+  .idsChart-root:where(:has(> .idsChart-export)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    :where(&) > :is(.idsChart-plot, .idsChart-empty, .idsPieChart-frame, .idsChart-range) {
+      grid-column: 1 / -1;
+    }
+
+    :where(&[data-legend="bottom"]) > .idsChart-legend {
+      grid-column: 1 / -1;
+    }
+
+    /* A list on the right starts level with the plot, so the button has a line of its own. */
+    &:where([data-legend="right"]) {
+      :where(&) > :is(.idsChart-plot, .idsChart-empty, .idsPieChart-frame) {
+        grid-area: 2 / 1;
+      }
+
+      :where(&) > .idsChart-legend {
+        grid-area: 2 / 2;
+      }
+
+      :where(& > .idsChart-export) > .idsChart-exportMenu {
+        grid-area: 1 / 1 / auto / -1;
+      }
+    }
+  }
+}
+
+.idsChart-exportError {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--ids-text-danger);
+}
+
 .idsChart-key {
   display: inline-flex;
   align-items: center;
@@ -248,6 +301,14 @@
     color: var(--ids-text-disabled);
     cursor: default;
   }
+}
+
+.idsChart-exportButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ids-space-01);
+  color: var(--ids-text-secondary);
+  white-space: nowrap;
 }
 
 .idsChart-range {
@@ -809,6 +870,11 @@
 
   :where(&) > .idsPieChart-frame {
     grid-column: 2;
+  }
+
+  /* Over the chart, on a line of its own. */
+  :where(& > .idsChart-export) > .idsChart-exportMenu {
+    grid-area: 1 / 2 / auto / -2;
   }
 
   &:where([data-legend="right"]) {

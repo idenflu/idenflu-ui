@@ -44,6 +44,7 @@ const seriesLegendControls = [
   ...legendControls([...visibleLegends, "none"]),
   { name: "legendToggle", belongsTo: { name: "legend", values: visibleLegends } },
 ] as const;
+const exportControl = { name: "exportable" as const };
 const curveControl = { name: "curve" as const, options: [{ value: "linear" }, { value: "smooth" }, { value: "step" }] };
 
 /* BarChart */
@@ -73,6 +74,7 @@ type BarChartValues = {
   dates: boolean;
   referenceLine: boolean;
   incomplete: boolean;
+  exportable: boolean;
   motion: boolean;
 };
 
@@ -94,6 +96,7 @@ export const barChartPlaygroundDefaults: BarChartValues = {
   dates: false,
   referenceLine: false,
   incomplete: false,
+  exportable: false,
   motion: true,
 };
 
@@ -113,6 +116,7 @@ export const barChartPlaygroundControls: readonly PlaygroundControl<BarChartValu
   { name: "dates", label: "주 아래에 날짜 표시" },
   { name: "referenceLine" },
   { name: "incomplete", label: "4주를 집계 중으로 표시" },
+  exportControl,
   { name: "motion" },
 ];
 
@@ -140,6 +144,7 @@ function barChartProps(values: BarChartValues) {
     height: number("height"),
     referenceLine: values.referenceLine ? { value: 50, label: "목표 50건" } : undefined,
     incompleteKeys: values.incomplete ? ["11-4"] : undefined,
+    exportable: values.exportable || undefined,
     motion: values.motion ? undefined : false,
   };
 }
@@ -237,6 +242,7 @@ type LineChartValues = {
   grid: boolean;
   height: string;
   referenceLine: boolean;
+  exportable: boolean;
   motion: boolean;
 };
 
@@ -259,6 +265,7 @@ export const lineChartPlaygroundDefaults: LineChartValues = {
   grid: true,
   height: "150",
   referenceLine: false,
+  exportable: false,
   motion: true,
 };
 
@@ -283,6 +290,7 @@ export const lineChartPlaygroundControls: readonly PlaygroundControl<LineChartVa
   { name: "grid" },
   { name: "height", label: "height (px)", options: [{ value: "100" }, { value: "150" }, { value: "240" }] },
   { name: "referenceLine" },
+  exportControl,
   { name: "motion" },
 ];
 
@@ -309,6 +317,7 @@ function lineChartProps(values: LineChartValues) {
     grid: values.grid ? undefined : false,
     height: values.height === "150" ? undefined : Number(values.height),
     referenceLine: values.referenceLine ? { value: 25, label: "목표 25건" } : undefined,
+    exportable: values.exportable || undefined,
     motion: values.motion ? undefined : false,
   };
 }
@@ -533,6 +542,7 @@ type PieChartValues = {
   variant: "pie" | "donut"; bordered: boolean; center: boolean; thickness: string; size: string; sliceGap: string;
   valueLabels: "auto" | "share" | "value" | "none"; formatSliceLabel: boolean; valueLabelPlacement: "inside" | "outside"; legendValues: "share" | "value" | "both" | "none"; formatShare: boolean; markers: "auto" | "none";
   legend: Exclude<LegendPlace, "auto">; legendAlign: LegendAlign; tooltip: "item" | "none"; colors: ColorOption; color: "default" | "custom";
+  exportable: boolean;
   motion: boolean;
 };
 const donutOnly = { name: "variant" as const, values: ["donut"] };
@@ -541,7 +551,7 @@ const labeled = { name: "valueLabels" as const, values: ["auto", "share", "value
 export const pieChartPlaygroundDefaults: PieChartValues = {
   variant: "pie", bordered: false, center: true, thickness: "auto", size: "240", sliceGap: "auto",
   valueLabels: "auto", formatSliceLabel: false, valueLabelPlacement: "inside", legendValues: "both", formatShare: false, markers: "none",
-  legend: "right", legendAlign: "center", tooltip: "item", colors: "default", color: "default", motion: true,
+  legend: "right", legendAlign: "center", tooltip: "item", colors: "default", color: "default", exportable: false, motion: true,
 };
 export const pieChartPlaygroundControls: readonly PlaygroundControl<PieChartValues>[] = [
   { name: "variant", options: [{ value: "pie" }, { value: "donut" }] },
@@ -560,6 +570,7 @@ export const pieChartPlaygroundControls: readonly PlaygroundControl<PieChartValu
   { name: "tooltip", options: [{ value: "item" }, { value: "none" }] },
   colorsControl,
   { name: "color", label: "홈페이지의 color", options: [{ value: "default", label: "기본" }, { value: "custom", label: slate }] },
+  exportControl,
   { name: "motion" },
 ];
 
@@ -580,6 +591,7 @@ const pieChartProps = (values: PieChartValues) => ({
   legendAlign: changed(values.legendAlign, "center"),
   tooltip: changed(values.tooltip, "item"),
   colors: colorOptions[values.colors],
+  exportable: values.exportable || undefined,
   motion: values.motion ? undefined : false,
 });
 

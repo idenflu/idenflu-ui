@@ -803,7 +803,8 @@ test('nothing in a chart depends on a background, which paper leaves out', async
   // The fixed skip link must not print over the preceding page's charts.
   await expect(page.locator('.skip-link')).toBeHidden();
   const painted = await page.locator('.route-view :is(.idsChart-root, .idsSparkline-root, .idsProportionBar-root)').evaluateAll(charts => charts.flatMap(chart =>
-    [chart, ...chart.querySelectorAll('*')].filter(node => {
+    // The export menu is not printed.
+    [chart, ...chart.querySelectorAll('*')].filter(node => node.checkVisibility()).filter(node => {
       const style = getComputedStyle(node);
       return style.backgroundColor !== 'rgba(0, 0, 0, 0)' || style.backgroundImage !== 'none';
     }).map(node => node.className.baseVal ?? node.className)));

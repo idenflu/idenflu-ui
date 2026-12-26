@@ -4,9 +4,10 @@ import type { BarChartSeries } from "./BarChart";
 import { axisLabels, legendPlace, linePath, runPoints, runs, slotCount, textWidth, valueScale, wrapLabel, type ChartValue, type Rect } from "./chart-math";
 import { ChartGuides, ChartLegend, ChartPlot, markerPath, rootStyle, seriesColor, useChartData, useSlots, useWidth } from "./chart-parts";
 import { BarPattern, BarShape, type BarLook } from "./ChartBar";
+import { chartTable, useChartExport } from "./ChartExport";
 import { ChartShapes } from "./ChartShapes";
 import { ChartKey, ChartRangeControls, ShowAllSeries, togglePadding, useSeriesView } from "./chart-view";
-import type { ChartBaseProps, ChartCurve, ChartViewClassNames, ChartViewProps } from "./chart-types";
+import type { ChartBaseProps, ChartCurve, ChartExportProps, ChartViewClassNames, ChartViewProps } from "./chart-types";
 import type { LineChartSeries } from "./LineChart";
 
 export interface ComboChartBarSeries<Key extends string = string> extends BarChartSeries<Key> {
@@ -34,7 +35,7 @@ export interface ComboChartAxis {
   formatTick?: (value: number) => string;
 }
 
-export interface ComboChartProps<T> extends Omit<ChartBaseProps<T>, "referenceLine">, ChartViewProps {
+export interface ComboChartProps<T> extends Omit<ChartBaseProps<T>, "referenceLine">, ChartViewProps, ChartExportProps {
   classNames?: ChartViewClassNames;
   /** Bars and lines in the order of the legend. Lines are always drawn over the bars. */
   series: readonly ComboChartSeries<Extract<keyof T, string>>[];
@@ -56,6 +57,7 @@ export const ComboChart = React.forwardRef(function ComboChart<T>(props: ComboCh
     label, data, categoryKey, series: allSeries, leftAxis = noAxis, rightAxis = noAxis, curve = "linear", maxBarSize = 28, legend = "auto", legendAlign,
     grid = true, height: plotHeight = 150, motion = true, className, classNames, tooltip: _tooltip,
     legendToggle = false, hiddenSeries, defaultHiddenSeries, onHiddenSeriesChange, rangeSelection = false,
+    exportable, exportFormats, exportFileName,
     // Read by useChartData. Listed here so they stay off the root element.
     formatCategory, formatCategoryTick, formatCategoryDetail, formatValue, formatTick: _formatTick, value, defaultValue, onValueChange,
     range: _range, defaultRange: _defaultRange, onRangeChange: _onRangeChange,
@@ -64,7 +66,8 @@ export const ComboChart = React.forwardRef(function ComboChart<T>(props: ComboCh
   const isMuted = (item: ComboChartSeries) => item.type === "bar" && item.tone === "muted";
   const colored = allSeries.filter((item) => !isMuted(item));
   const slotOf = useSlots(colored, slotCount);
-  const view = useSeriesView(allSeries, { hiddenSeries, defaultHiddenSeries, onHiddenSeriesChange });
+  const { plain, control: exporter } = useChartExport(label, { exportable, exportFormats, exportFileName });
+  const view = useSeriesView(allSeries, { hiddenSeries, defaultHiddenSeries, onHiddenSeriesChange }, plain);
   const [plotRef, width, plotNode] = useWidth();
   const chart = useChartData("ComboChart", plotNode, props, allSeries.map((item) => item.key), [
     colored.length > slotCount && `계열이 ${colored.length}개입니다. 색은 ${slotCount}개까지 구분되므로 나머지를 묶거나 차트를 나누세요.`,
@@ -77,10 +80,10 @@ export const ComboChart = React.forwardRef(function ComboChart<T>(props: ComboCh
   const em = measured || 12;
   const root = { ...rest, ref, className: comboChart({ className }), style: rootStyle(colors, style) };
   if (!data.length || !allSeries.length) {
-    return <div {...root}><p className="idsChart-empty" style={{ minHeight: plotHeight }}>{text.noData}</p></div>;
+    return <div {...root}>{exporter(null)}<p className="idsChart-empty" style={{ minHeight: plotHeight }}>{text.noData}</p></div>;
   }
 
-  const count = ids.length, active = range.draft ? null : selection.index;
+  const count = ids.length, active = range.draft || plain ? null : selection.index;
   const isRight = (item: ComboChartSeries) => item.axis === "right";
   // A second axis is named while its series is hidden too, so the other names do not change.
   const dual = allSeries.some(isRight);
@@ -177,6 +180,7 @@ export const ComboChart = React.forwardRef(function ComboChart<T>(props: ComboCh
     return (
       <div {...root} data-legend={legend === "none" ? undefined : place}>
         {legendList}
+        {exporter(null)}
         {measure}
         {/* As high as the plot with its axis names, so the legend stays under the pointer. */}
         <p className="idsChart-empty" style={{ minHeight: `calc(${plotHeight}px + ${unitLine + 2}em)` }}>{text.allSeriesHidden}</p>
@@ -208,6 +212,7 @@ export const ComboChart = React.forwardRef(function ComboChart<T>(props: ComboCh
   return (
     <div {...root} data-legend={legend === "none" ? undefined : place}>
       {legendList}
+      {exporter(() => chartTable(text.categoryColumn, names, series.map((item, column) => ({ label: item.label, values: values[column] }))))}
       {measure}
       {dual && <span id={axesId} hidden>{series.map((item) => `${item.label}, ${axisName(item)}`).join(". ")}</span>}
       <ChartPlot
@@ -248,13 +253,14 @@ export const ComboChart = React.forwardRef(function ComboChart<T>(props: ComboCh
           <text key={side} className="idsChart-axis" data-unit={side ? "right" : "left"} x={side ? width : 0} y={0.95 * em} textAnchor={side ? "end" : "start"}>{unit}</text>
         ))}
         <ChartShapes
+          motion={motion && !plain}
           ids={series.flatMap((item) => ids.map((id) => JSON.stringify([item.key, id])))}
           // Parts of the plot height, so both axes move together: a bar from its zero, a point from the bottom.
           values={series.flatMap((item, column) => values[column].map((value) =>
             (value === null ? null : (item.type === "bar" ? value : value - axes[column].scale.min) / axes[column].size)))}
           scale={{ min: 0, max: 1 }}
           reveal={lines.length && known.includes(true) ? (shown) => `M${from} 0H${from + (to - from) * shown}V${total}H${from}Z` : undefined}
-          {...{ motion, seen }}
+          seen={seen}
         >
           {(drawn, clipPath, shown) => {
             const partOf = (column: number) => drawn.slice(column * count, (column + 1) * count);

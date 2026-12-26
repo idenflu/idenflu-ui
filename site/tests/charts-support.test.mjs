@@ -135,7 +135,7 @@ test('the API tables write the same defaults',()=>{
 const others={
   legend:'bottom',legendAlign:'end',legendToggle:true,defaultHiddenSeries:['x'],rangeSelection:true,defaultRange:{start:'a',end:'b'},
   domain:[-20,20],leftAxis:{label:'건'},rightAxis:{label:'%'},grid:false,valueLabels:'none',color:'series-3',markers:'none',endMarker:false,
-  bordered:true,curve:'step',area:true,defaultValue:'b',height:90,size:90,maxBarSize:9,
+  bordered:true,exportable:true,curve:'step',area:true,defaultValue:'b',height:90,size:90,maxBarSize:9,
 };
 /** What a value needs to show, such as a legend to align or a second axis. */
 const needs=(name,property)=>({

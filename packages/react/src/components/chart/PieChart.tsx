@@ -3,15 +3,16 @@ import { cva } from "class-variance-authority";
 import { useLocale } from "../locale/LocaleProvider";
 import { fromCenter, legendList, legendPlace, onCircle, partAt, shares, sliceCut, sliceHolds, sliceLabels, slicePath, slotCount, textWidth, type ChartValue, type Point, type Rect, type Slice } from "./chart-math";
 import { ChartLegend, ChartPlot, markerPath, rootStyle, seriesColor, slotMark, useDataProblem, useSelection, useSlots, useWidth } from "./chart-parts";
+import { chartTable, useChartExport } from "./ChartExport";
 import { ChartShapes } from "./ChartShapes";
-import type { ChartClassNames, ChartColors, ChartLegendAlign } from "./chart-types";
+import type { ChartClassNames, ChartColors, ChartExportProps, ChartLegendAlign } from "./chart-types";
 import type { ProportionBarItem } from "./ProportionBar";
 
 /** The same items as a ProportionBar, so one list serves both. */
 export type PieChartItem = ProportionBarItem;
 
 export interface PieChartProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "defaultValue" | "onChange"> {
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "defaultValue" | "onChange">, ChartExportProps {
   /** Accessible name, such as "11월 채널별 접수 비중". */
   label: string;
   /** Parts of one total, clockwise from the top. */
@@ -109,8 +110,10 @@ function chosenGap(center: Point, slice: Slice, gap: number, inset: number, labe
  * Draws a slice and moves it between its own two sizes and colors. A chart with a new size or new data is
  * drawn at once, like its labels.
  */
-function PieSlice({ motion, still, grown, selected, active, ...props }: {
+function PieSlice({ motion, plain, still, grown, selected, active, ...props }: {
   motion: boolean;
+  /** Shown as it is at rest for a moment. It changes at once then, and also when it comes back. */
+  plain: boolean;
   /** The shape of the slice, and the one it has while it is chosen. */
   still: string;
   grown: string;
@@ -121,10 +124,12 @@ function PieSlice({ motion, still, grown, selected, active, ...props }: {
   "data-thin"?: boolean;
 }) {
   const [drawn, setDrawn] = React.useState({ still, selected, active, moves: false });
-  if (drawn.still !== still || drawn.selected !== selected || drawn.active !== active) {
+  if (plain) {
+    if (drawn.moves) setDrawn({ ...drawn, moves: false });
+  } else if (drawn.still !== still || drawn.selected !== selected || drawn.active !== active) {
     setDrawn({ still, selected, active, moves: drawn.still === still });
   }
-  return <path className="idsPieChart-slice" {...props} data-moves={(motion && drawn.moves) || undefined} d={selected ? grown : still} />;
+  return <path className="idsPieChart-slice" {...props} data-moves={(motion && drawn.moves) || undefined} d={selected && !plain ? grown : still} />;
 }
 
 /** Shares of one total as slices. Use ProportionBar beside a table and BarChart to compare close values. */
@@ -133,10 +138,11 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
     label, items, variant = "pie", colors, size = 240, thickness, sliceGap, bordered = false, center, valueLabels = "auto",
     formatSliceLabel, valueLabelPlacement = "inside", markers = "none",
     legend = "right", legendValues = "both", legendAlign = "center", tooltip = "item", formatValue, formatShare,
-    value, defaultValue, onValueChange, motion = true, className, classNames, style, "aria-describedby": describedBy, ...props
+    value, defaultValue, onValueChange, motion = true, exportable, exportFormats, exportFileName, className, classNames, style, "aria-describedby": describedBy, ...props
   }, ref,
 ) {
   const { locale, messages: { chart: text } } = useLocale();
+  const { plain, control: exporter } = useChartExport(label, { exportable, exportFormats, exportFileName });
   const [plotRef, width, plotNode] = useWidth();
   const [rulerRef, measured] = useWidth();
   const [rootRef, rootWidth] = useWidth();
@@ -160,7 +166,7 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
     style: rootStyle(colors, { "--_ids-pie-size": `${size}px`, ...style } as React.CSSProperties),
   };
   const problem = !items.length ? text.noData : wrong.length ? text.invalidShare : parts[0] === null ? text.zeroTotal : null;
-  if (problem) return <div {...root}><p className="idsChart-empty" style={{ height: size }}>{problem}</p></div>;
+  if (problem) return <div {...root}>{exporter(null)}<p className="idsChart-empty" style={{ height: size }}>{problem}</p></div>;
 
   const em = measured || 12;
   const percent = (digits: number) => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: digits }).format;
@@ -270,6 +276,7 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
           ))}
         </ChartLegend>
       )}
+      {exporter(() => chartTable(text.categoryColumn, names, [{ label: text.valueColumn, values: items.map((item) => item.value) }]))}
       <span ref={rootRef} className="idsChart-measure" aria-hidden="true">
         <span ref={rulerRef} className="idsChart-ruler" />
         {sliceGap === undefined && <span ref={gapRef} className="idsPieChart-gap" />}
@@ -299,7 +306,8 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
             values={parts}
             scale={{ min: 0, max: 1 }}
             reveal={(shown) => slicePath(middle, { inner: 0, outer: box, start: 0, end: shown * 2 * Math.PI }, 0)}
-            {...{ motion, seen }}
+            motion={motion && !plain}
+            seen={seen}
           >
             {(drawn, clipPath) => {
               const moved = slicesOf(drawn);
@@ -313,7 +321,7 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
                 const at = onCircle(middle, outer + markerAt, (slice.start + slice.end) / 2);
                 const marked = share >= 0.06 && share < 1, leader = lines.find((line) => line.index === index);
                 return (
-                  <g key={item.id} data-item={item.id} data-slot={slot + 1} data-active={active || undefined} data-selected={selected || undefined} style={seriesColor(item.color)}>
+                  <g key={item.id} data-item={item.id} data-slot={slot + 1} data-active={(active && !plain) || undefined} data-selected={(selected && !plain) || undefined} style={seriesColor(item.color)}>
                     {/* A marker takes the place of the first part. A grown slice covers the start of the line. */}
                     {leader && (
                       <path className="idsPieChart-leader" d={`M${marked && out > lineOut ? "" : `${leader.from.x} ${leader.from.y}L`}${leader.bend.x} ${leader.bend.y}L${leader.end.x} ${leader.end.y}`} />
@@ -325,7 +333,7 @@ export const PieChart = React.forwardRef<HTMLDivElement, PieChartProps>(function
                       strokeWidth={bordered ? (thin[index] ? 0 : 1) : gap ? 0 : 1}
                       data-thin={thin[index] || undefined}
                       clipPath={clipPath}
-                      {...{ motion, selected, active }}
+                      {...{ motion, plain, selected, active }}
                     />
                     {box && (
                       <text className="idsPieChart-label" data-slot={slot + 1} x={box.x + box.width / 2} y={box.y + box.height / 2} dy="0.35em" textAnchor="middle">

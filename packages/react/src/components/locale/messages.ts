@@ -431,6 +431,14 @@ export interface ChartMessages {
   rangeEnd?: string;
   showFullRange?: string;
   rangeStatus?: (start: string, end: string, shown: number, total: number) => string;
+  /** Button that opens the file formats. */
+  exportLabel?: string;
+  /** Accessible name of that button. Contains the text of `exportLabel`. */
+  exportChart?: (label: string) => string;
+  exportFailed?: (format: string) => string;
+  /** Headers of a CSV file: the categories, and the values of a PieChart. */
+  categoryColumn?: string;
+  valueColumn?: string;
 }
 
 export interface LocaleMessages {
@@ -848,6 +856,11 @@ export const koreanMessages: BuiltInMessages<LocaleMessages> = {
     rangeEnd: "끝",
     showFullRange: "전체 보기",
     rangeStatus: (start, end, shown, total) => `${start}부터 ${end}까지, 전체 ${total}개 중 ${shown}개 표시`,
+    exportLabel: "내보내기",
+    exportChart: (label) => `${label}, 내보내기`,
+    exportFailed: (format) => `${format} 파일을 저장하지 못했습니다. 다시 시도해주세요.`,
+    categoryColumn: "항목",
+    valueColumn: "값",
   },
   stepper: { completed: "완료" },
   link: { opensInNewTab: "새 탭에서 열림" },
@@ -1198,6 +1211,11 @@ export const englishMessages: BuiltInMessages<LanguageMessages> = {
     rangeEnd: "To",
     showFullRange: "Show full range",
     rangeStatus: (start, end, shown, total) => `${start} to ${end}, showing ${shown} of ${total}`,
+    exportLabel: "Export",
+    exportChart: (label) => `${label}, Export`,
+    exportFailed: (format) => `Couldn't save the ${format} file. Try again.`,
+    categoryColumn: "Item",
+    valueColumn: "Value",
   },
   stepper: { completed: "Completed" },
   link: { opensInNewTab: "opens in a new tab" },

@@ -45,6 +45,25 @@ export interface ChartViewProps {
   onRangeChange?: (range: ChartRange | null) => void;
 }
 
+/** File format of an exported chart, also the extension of the file. */
+export type ChartExportFormat = "png" | "svg" | "csv";
+
+/** Saving a BarChart, LineChart, ComboChart or PieChart as a file. */
+export interface ChartExportProps {
+  /**
+   * Adds a button that saves what the chart shows: the shown range and the series that are not hidden,
+   * without the chosen item. It is off while the chart shows no data.
+   */
+  exportable?: boolean;
+  /**
+   * Formats to choose from, in this order. Defaults to all of them, and an empty list leaves the button out.
+   * csv has the full names of the items and the values without a unit. The cell of a null stays empty.
+   */
+  exportFormats?: readonly ChartExportFormat[];
+  /** Defaults to "chart". The extension follows the format and replaces a .png, .svg or .csv at the end. */
+  exportFileName?: string;
+}
+
 /** CSS colors in the order charts assign them. One list serves both themes. */
 export type ChartColors = readonly string[] | { light: readonly string[]; dark: readonly string[] };
 

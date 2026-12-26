@@ -8,9 +8,10 @@ import {
   ChartGuides, ChartLegend, ChartPlot, markerPath, markerShapes, rootStyle, seriesColor, useChartData, useSlots, useWidth,
 } from "./chart-parts";
 import { ChartMarker } from "./ChartMarker";
+import { chartTable, useChartExport } from "./ChartExport";
 import { ChartShapes } from "./ChartShapes";
 import { ChartKey, ChartRangeControls, ShowAllSeries, togglePadding, useSeriesView } from "./chart-view";
-import type { ChartBaseProps, ChartCurve, ChartMarkerShape, ChartViewClassNames, ChartViewProps } from "./chart-types";
+import type { ChartBaseProps, ChartCurve, ChartExportProps, ChartMarkerShape, ChartViewClassNames, ChartViewProps } from "./chart-types";
 
 export interface LineChartSeries<Key extends string = string> {
   /** Property of each row that holds the value. null breaks the line, 0 does not. */
@@ -24,7 +25,7 @@ export interface LineChartSeries<Key extends string = string> {
   dash?: "solid" | "dashed" | "dotted" | "dash-dot";
 }
 
-export interface LineChartProps<T> extends ChartBaseProps<T>, ChartViewProps {
+export interface LineChartProps<T> extends ChartBaseProps<T>, ChartViewProps, ChartExportProps {
   classNames?: ChartViewClassNames;
   series: readonly LineChartSeries<Extract<keyof T, string>>[];
   /** Value axis. auto narrows it to the data and a pair sets both ends. Values outside a pair widen it. */
@@ -52,12 +53,14 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
     label, data, categoryKey, series: allSeries, domain = "zero", curve = "linear", area = false, emphasizedKey, markers = "auto", legend = "auto", legendAlign, summary,
     grid = true, referenceLine, height: plotHeight = 150, motion = true, className, classNames, tooltip: _tooltip,
     legendToggle = false, hiddenSeries, defaultHiddenSeries, onHiddenSeriesChange, rangeSelection = false,
+    exportable, exportFormats, exportFileName,
     // Read by useChartData. Listed here so they stay off the root element.
     formatCategory, formatCategoryTick, formatCategoryDetail, formatValue, formatTick: _formatTick, value, defaultValue, onValueChange,
     range: _range, defaultRange: _defaultRange, onRangeChange: _onRangeChange,
     "aria-describedby": describedBy, colors, style, ...rest
   } = props;
-  const view = useSeriesView(allSeries, { hiddenSeries, defaultHiddenSeries, onHiddenSeriesChange });
+  const { plain, control: exporter } = useChartExport(label, { exportable, exportFormats, exportFileName });
+  const view = useSeriesView(allSeries, { hiddenSeries, defaultHiddenSeries, onHiddenSeriesChange }, plain);
   const [plotRef, width, plotNode] = useWidth();
   const chart = useChartData("LineChart", plotNode, props, allSeries.map((item) => item.key), [
     allSeries.length > slotCount && `계열이 ${allSeries.length}개입니다. 색과 마커는 ${slotCount}개까지 구분되므로 나머지를 묶거나 차트를 나누세요.`,
@@ -74,7 +77,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
   const em = measured || 12;
   const root = { ...rest, ref, className: lineChart({ className }), style: rootStyle(colors, style) };
   if (!data.length || !allSeries.length) {
-    return <div {...root}><p className="idsChart-empty" style={{ minHeight: plotHeight }}>{text.noData}</p></div>;
+    return <div {...root}>{exporter(null)}<p className="idsChart-empty" style={{ minHeight: plotHeight }}>{text.noData}</p></div>;
   }
 
   const last = ids.length - 1;
@@ -118,6 +121,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
     return (
       <div {...root} data-legend={legend === "none" ? undefined : place}>
         {legend !== "none" && <ChartLegend {...legendProps}><p className="idsLineChart-summary">{title(last)}</p>{keys}</ChartLegend>}
+        {exporter(null)}
         {measure}
         {/* As high as the plot with its axis names, so the legend stays under the pointer. */}
         <p className="idsChart-empty" style={{ minHeight: `calc(${plotHeight}px + 3.2em)` }}>{text.allSeriesHidden}</p>
@@ -145,7 +149,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
   const places = spreadLabels(ends, labelGap, base - 4);
   const marked = markedPoints(values);
   const alone = values.map((item) => new Set(runs(item).filter((run) => run.length === 1).map(([index]) => index)));
-  const active = range.draft ? null : selection.index;
+  const active = range.draft || plain ? null : selection.index;
   const describe = (index: number) => series.map((item, column) => `${item.label} ${formatFull(values[column][index])}`).join(", ");
   /** Up to halfway to the items on both sides, inside the plot. */
   const bandBetween = (from: number, to: number) => {
@@ -207,6 +211,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
           )}
         </ChartLegend>
       )}
+      {exporter(() => chartTable(text.categoryColumn, names, series.map((item, column) => ({ label: item.label, values: values[column] }))))}
       {measure}
       {reference && <span id={referenceId} hidden>{text.reference(reference.label, formatFull(reference.value))}</span>}
       <ChartPlot
@@ -226,10 +231,11 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
         {range.draft && <rect className="idsChart-band" {...bandBetween(...range.draft)} y={1} height={Math.max(0, base - 1)} />}
         <ChartGuides from={left} to={right} position={y} format={formatTick} {...{ scale, grid }} />
         <ChartShapes
+          motion={motion && !plain}
           ids={series.flatMap((item) => ids.map((id) => JSON.stringify([item.key, id])))}
           values={values.flat()}
           reveal={(shown) => `M${starts} 0H${starts + (stops - starts) * shown}V${total}H${starts}Z`}
-          {...{ motion, seen, scale }}
+          {...{ seen, scale }}
         >
           {(drawn, clipPath) => {
             const lines = series.map((_, column) => drawn.slice(column * ids.length, (column + 1) * ids.length));

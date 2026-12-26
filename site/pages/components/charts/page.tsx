@@ -1,4 +1,6 @@
-import { Alert, AlertDescription, AlertTitle, CodeBlock } from "@idenflu/idf-ui-react";
+import {
+  Alert, AlertDescription, AlertTitle, CodeBlock, Table, TableBody, TableCell, TableContainer, TableHeader, TableHeaderCell, TableRow,
+} from "@idenflu/idf-ui-react";
 import { Section } from "../../../components/Section";
 import sources from "../../../dist/demo-sources.json";
 import { documentHref } from "../../../document-routes";
@@ -11,6 +13,7 @@ import { ChartCompare } from "./compare.example";
 import { ChartDashboardDemo } from "./dashboard-demo";
 import { ChartDataDemo, ChartDomainDemo } from "./data-demo";
 import { ChartDecisionTable } from "./decisions";
+import { ChartExport } from "./export.example";
 import { ChartLimitsDemo } from "./limits-demo";
 import { ChartMotion } from "./motion.example";
 import { ChartPlaygroundDemos } from "./playground-demo";
@@ -152,6 +155,64 @@ export function ChartsPage() {
         <ul>
           <li>막대와 선을 같은 범례에서 숨깁니다. 남은 계열의 색, 기호와 축은 바뀌지 않고, 툴팁과 방향키는 표시 중인 계열과 구간만 읽습니다.</li>
           <li>축은 그 축을 쓰는 계열을 모두 숨기면 사라지고, 하나라도 다시 표시하면 돌아옵니다. 단위와 지정한 <code>domain</code>은 그대로입니다. <code>domain</code>이 없으면 표시 중인 값에 맞춰 눈금이 바뀝니다.</li>
+        </ul>
+      </Section>
+      <Section
+        id="charts-export"
+        numbered={false}
+        title="PNG·SVG·CSV로 저장하기"
+        description="첫 차트의 범례에서 방문을 숨기고 시작을 11월 1주로 바꾼 뒤, 내보내기에서 형식을 고르세요. 이미지와 CSV 모두 11월 1주부터 4주까지, 남은 세 채널의 데이터만 담습니다."
+      >
+        <ChartExport />
+        <CodeBlock
+          code={sources["charts/export"]}
+          language="tsx"
+          copy
+          maxHeight={480}
+          filename="ChartExport.tsx"
+          aria-label="차트 내보내기 코드"
+        />
+        <TableContainer label="내보내기 형식별 내용">
+          <Table size="sm">
+            <caption className="sr-only">PNG, SVG, CSV 파일의 쓰임, 내용과 확인할 점</caption>
+            <TableHeader>
+              <TableRow>
+                <TableHeaderCell scope="col">형식</TableHeaderCell>
+                <TableHeaderCell scope="col">쓰임</TableHeaderCell>
+                <TableHeaderCell scope="col">내용</TableHeaderCell>
+                <TableHeaderCell scope="col">확인할 점</TableHeaderCell>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow>
+                <TableHeaderCell scope="row">PNG</TableHeaderCell>
+                <TableCell>메신저, 문서와 발표 자료에 붙여 넣기</TableCell>
+                <TableCell>화면 크기의 3배 해상도로 그린 그림과 범례</TableCell>
+                <TableCell>아주 큰 차트는 해상도를 낮춰 저장합니다.</TableCell>
+              </TableRow>
+              <TableRow>
+                <TableHeaderCell scope="row">SVG</TableHeaderCell>
+                <TableCell>인쇄물에 크게 넣거나 디자인 도구에서 편집하기</TableCell>
+                <TableCell>확대해도 선명한 도형과 고칠 수 있는 글자</TableCell>
+                <TableCell>글꼴은 파일에 넣지 않습니다. 여는 기기에 같은 글꼴이 없으면 다른 글꼴로 보입니다.</TableCell>
+              </TableRow>
+              <TableRow>
+                <TableHeaderCell scope="row">CSV</TableHeaderCell>
+                <TableCell>Excel에서 다시 계산하기</TableCell>
+                <TableCell>항목마다 한 행, 계열마다 한 열. PieChart는 항목과 값</TableCell>
+                <TableCell>단위 없는 원래 숫자를 적고, 값이 없으면(null) 빈칸으로 둡니다. 비중, 누적 합계와 목표선은 넣지 않습니다.</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </TableContainer>
+        <ul>
+          <li><code>exportable</code>을 켜면 차트 오른쪽 위에 ‘내보내기’ 버튼이 생깁니다. 기본값은 꺼짐이며 BarChart, LineChart, ComboChart와 PieChart에서 쓸 수 있습니다.</li>
+          <li><strong>파일에 넣는 것</strong> · 표시 중인 구간과 계열입니다. 숨긴 계열은 이미지의 범례에서도 빠집니다. 전체를 저장하려면 숨긴 계열을 다시 표시하고 ‘전체 보기’를 누르세요.</li>
+          <li><strong>이미지에서 빼는 것</strong> · 툴팁, 고른 항목과 가리킨 계열의 강조, 버튼과 구간 선택입니다. 차트 밖에 적은 카드 제목과 설명도 들어가지 않으므로 파일 이름으로 내용을 구분하세요.</li>
+          <li>이미지는 지금 보이는 너비와 테마를 따릅니다. 다크 테마에서는 어두운 배경으로 저장되고, 좁은 화면에서는 축 이름과 숫자가 화면처럼 생략됩니다. 발표 자료에 쓸 이미지는 넓은 화면에서 저장하세요.</li>
+          <li><code>exportFormats</code>에는 제공할 형식을 메뉴에 놓을 순서대로 적습니다. 마지막 예제는 PNG와 CSV만 제공합니다. 빈 배열이면 버튼이 없습니다.</li>
+          <li><code>exportFileName</code>의 확장자는 고른 형식에 맞게 바뀝니다. 저장 위치는 브라우저의 다운로드 설정을 따릅니다.</li>
+          <li>데이터가 없거나 모든 계열을 숨기면 버튼을 사용할 수 없습니다.</li>
         </ul>
       </Section>
       <Section

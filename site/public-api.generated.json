@@ -2783,6 +2783,18 @@
         "type": "null | string | undefined",
         "optional": true
       },
+      "exportable": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "exportFileName": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "exportFormats": {
+        "type": "readonly ChartExportFormat[] | undefined",
+        "optional": true
+      },
       "formatCategory": {
         "type": "((row: T, index: number) => string) | undefined",
         "optional": true
@@ -2945,6 +2957,18 @@
       },
       "defaultValue": {
         "type": "null | string | undefined",
+        "optional": true
+      },
+      "exportable": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "exportFileName": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "exportFormats": {
+        "type": "readonly ChartExportFormat[] | undefined",
         "optional": true
       },
       "formatCategory": {
@@ -3165,6 +3189,18 @@
       },
       "emphasizedKey": {
         "type": "Extract<keyof T, string> | undefined",
+        "optional": true
+      },
+      "exportable": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "exportFileName": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "exportFormats": {
+        "type": "readonly ChartExportFormat[] | undefined",
         "optional": true
       },
       "formatCategory": {
@@ -3423,6 +3459,18 @@
       },
       "defaultValue": {
         "type": "null | string | undefined",
+        "optional": true
+      },
+      "exportable": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "exportFileName": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "exportFormats": {
+        "type": "readonly ChartExportFormat[] | undefined",
         "optional": true
       },
       "formatShare": {

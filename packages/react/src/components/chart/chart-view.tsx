@@ -13,6 +13,8 @@ const leave = (key: string) => (current: string | null) => (current === key ? nu
 export function useSeriesView<Series extends { key: string }>(
   series: readonly Series[],
   { hiddenSeries, defaultHiddenSeries = [], onHiddenSeriesChange }: Pick<ChartViewProps, "hiddenSeries" | "defaultHiddenSeries" | "onHiddenSeriesChange">,
+  /** Leaves out what the legend points to. */
+  plain: boolean,
 ) {
   // The lists are only read, and every change makes a new one.
   const [hidden, setHidden] = useValue(hiddenSeries as string[] | undefined, defaultHiddenSeries as string[], onHiddenSeriesChange);
@@ -29,7 +31,7 @@ export function useSeriesView<Series extends { key: string }>(
   }, []);
   const pointed = hovered ?? focused;
   /** The series to find in the plot. A hidden one and a single one have nothing to stand out from. */
-  const found = columns.length > 1 && columns.some((column) => series[column].key === pointed) ? pointed : null;
+  const found = !plain && columns.length > 1 && columns.some((column) => series[column].key === pointed) ? pointed : null;
   return {
     isHidden,
     columns,

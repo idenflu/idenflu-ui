@@ -86,18 +86,23 @@ export async function measureSizeSamples({ build, resolveDir, from }) {
     });
     const contents = new Map(result.outputFiles.map(file => [file.path, file.contents]));
     const outputs = Object.entries(result.metafile.outputs).map(([file, output]) => ({ ...output, file, contents: contents.get(resolve(resolveDir, file)) }));
-    // Initial files are the entry and its static imports; dynamic imports load later.
+    // Initial files are the entry and its static imports; dynamic imports load later. esbuild also writes the
+    // target of an import() in code it dropped, which no file reaches, so it counts for neither.
     const byFile = new Map(outputs.map(output => [output.file, output]));
-    const initial = new Set();
-    // Dynamically imported files are entry points in the metafile too.
-    const pending = outputs.filter(output => output.entryPoint === 'size-sample:entry.js').map(output => output.file);
-    while (pending.length) {
-      const file = pending.pop();
-      if (initial.has(file) || !byFile.has(file)) continue;
-      initial.add(file);
-      for (const item of byFile.get(file).imports) if (item.kind === 'import-statement' && !item.external) pending.push(item.path);
-    }
-    const scripts = outputs.filter(output => output.file.endsWith('.js'));
+    const reach = kinds => {
+      const files = new Set();
+      // Dynamically imported files are entry points in the metafile too.
+      const pending = outputs.filter(output => output.entryPoint === 'size-sample:entry.js').map(output => output.file);
+      while (pending.length) {
+        const file = pending.pop();
+        if (files.has(file) || !byFile.has(file)) continue;
+        files.add(file);
+        for (const item of byFile.get(file).imports) if (kinds.includes(item.kind) && !item.external) pending.push(item.path);
+      }
+      return files;
+    };
+    const initial = reach(['import-statement']), reached = reach(['import-statement', 'dynamic-import']);
+    const scripts = outputs.filter(output => output.file.endsWith('.js') && reached.has(output.file));
     const gzip = list => list.reduce((total, output) => total + gzipSync(output.contents).length, 0);
     const initialScripts = scripts.filter(output => initial.has(output.file));
     const modules = {};

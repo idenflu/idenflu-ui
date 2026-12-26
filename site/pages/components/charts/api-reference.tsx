@@ -27,6 +27,12 @@ const sharedProps: readonly APIPropertyRow[] = [
   ["classNames", "undefined", "legend는 계열 이름, plot은 포커스를 받는 그림 영역, tooltip은 떠 있는 값, range는 rangeSelection의 시작·끝 선택 영역에 클래스를 추가합니다. legendToggle을 켜면 legend 안의 버튼에서 aria-pressed로 표시(true)와 숨김(false)을 구분할 수 있습니다."],
 ];
 
+const exportProps: readonly APIPropertyRow[] = [
+  ["exportable", "false", "차트를 파일로 저장하는 ‘내보내기’ 버튼을 표시합니다. 표시 중인 구간과 계열만 저장하고 툴팁, 강조와 버튼은 뺍니다. 표시할 데이터가 없거나 모든 계열을 숨기면 버튼을 사용할 수 없습니다."],
+  ["exportFormats", '["png", "svg", "csv"]', "제공할 형식을 메뉴에 놓을 순서대로 적습니다. png와 svg는 지금 보이는 너비와 테마로 그린 이미지이고, csv는 항목의 전체 이름과 단위 없는 값입니다. null은 빈칸으로 둡니다. 빈 배열이면 버튼을 표시하지 않습니다."],
+  ["exportFileName", "chart", "저장할 파일의 이름입니다. 끝에 적은 .png, .svg, .csv는 고른 형식의 확장자로 바꾸고, 파일 이름에 쓸 수 없는 문자는 밑줄로 바꿉니다."],
+];
+
 const viewProps: readonly APIPropertyRow[] = [
   ["legendToggle", "false", "범례 이름에 마우스를 올리거나 키보드 포커스를 주면 해당 계열이 강조됩니다. 누르면 숨기거나 다시 표시합니다. 하나라도 숨기면 ‘모두 표시’가 나타납니다. LineChart는 이름을 선 끝 대신 범례에 표시합니다. legend가 none이면 버튼이 없습니다."],
   ["hiddenSeries", "undefined", "숨길 계열의 key 목록입니다. 앱이 관리할 때 지정하며 legendToggle 없이도 적용됩니다. 눈금, 합계, 툴팁과 스크린 리더의 값은 남은 계열로 계산하고, 남은 계열의 색·마커·선 패턴은 바뀌지 않습니다."],
@@ -63,6 +69,7 @@ export function APIReference() {
           ["incompleteKeys", "undefined", "집계가 끝나지 않은 항목의 categoryKey 값입니다. 빗금과 ‘집계 중’으로 구분합니다."],
           ["height", "150, 가로 막대는 항목 수에 따라 자동", "그림 영역의 높이(px)입니다. 축 이름은 포함하지 않습니다."],
           ...viewProps,
+          ...exportProps,
           ...sharedProps,
         ]}
       />
@@ -93,6 +100,7 @@ export function APIReference() {
           ["summary", "마지막 항목의 이름", "이름을 선 끝에 표시할 때 차트 위에 둘 문구입니다. 항목을 골라도 바뀌지 않습니다."],
           ["height", "150", "그림 영역의 높이(px)입니다. 축 이름은 포함하지 않습니다."],
           ...viewProps,
+          ...exportProps,
           ...sharedProps,
         ]}
       />
@@ -122,6 +130,7 @@ export function APIReference() {
           ["legendAlign", "start", "범례의 정렬입니다. 위와 아래에서는 왼쪽·가운데·오른쪽, right에서는 위·가운데·아래를 뜻합니다."],
           ["height", "150", "그림 영역의 높이(px)입니다. 축 이름과 단위는 포함하지 않습니다."],
           ...viewProps,
+          ...exportProps,
           ...commonProps,
           ["classNames", "undefined", "legend는 계열 이름, plot은 포커스를 받는 그림 영역, tooltip은 떠 있는 값, range는 시작·끝 선택 영역에 클래스를 추가합니다."],
         ]}
@@ -232,6 +241,7 @@ export function APIReference() {
           ["value", "undefined", "앱이 관리하는 선택한 항목의 id입니다. 선택이 없으면 null을 전달합니다."],
           ["defaultValue", "null", "앱이 관리하지 않을 때 처음 고를 항목의 id입니다. 고른 항목이 items에서 빠지면 선택을 해제하며 onValueChange는 호출하지 않습니다."],
           ["onValueChange", "undefined", "조각을 누르거나 방향키로 옮기면 항목의 id를, 해제하면 null을 전달합니다. 차트에서 고른 조각은 차트 밖을 누르거나 다른 차트에서 항목을 골라도 해제됩니다. 앱이 정한 value와 defaultValue는 이때 바뀌지 않습니다."],
+          ...exportProps,
           ["motion", "true", "처음에는 12시 방향부터 시계 방향으로 드러내고, 값이 바뀌면 id가 같은 조각의 경계 각도를 옮깁니다. 항목의 구성이나 순서가 달라지면 바로 바꿉니다. false면 호버와 선택을 포함한 모든 전환 없이 바로 표시합니다. 동작 줄이기와 인쇄에서는 true여도 바로 표시합니다."],
           ["classNames", "undefined", "legend는 항목 이름, plot은 포커스를 받는 그림 영역, tooltip은 떠 있는 값에 클래스를 추가합니다."],
           ["ref", "undefined", "바깥 div를 가리킵니다."],

@@ -3,9 +3,10 @@ import { cva } from "class-variance-authority";
 import { axisLabels, freePlace, legendPlace, near, niceScale, slotCount, sumOf, textWidth, wrapLabel, type ChartValue, type Rect } from "./chart-math";
 import { ChartGuides, ChartLegend, ChartPlot, rootStyle, seriesColor, useChartData, useSlots, useWidth } from "./chart-parts";
 import { BarPattern, BarShape, type BarLook } from "./ChartBar";
+import { chartTable, useChartExport } from "./ChartExport";
 import { ChartShapes } from "./ChartShapes";
 import { ChartKey, ChartRangeControls, ShowAllSeries, togglePadding, useSeriesView } from "./chart-view";
-import type { ChartBaseProps, ChartViewClassNames, ChartViewProps } from "./chart-types";
+import type { ChartBaseProps, ChartExportProps, ChartViewClassNames, ChartViewProps } from "./chart-types";
 
 export interface BarChartSeries<Key extends string = string> {
   /** Property of each row that holds the value. null means no data, unlike 0. */
@@ -17,7 +18,7 @@ export interface BarChartSeries<Key extends string = string> {
   color?: string;
 }
 
-export interface BarChartProps<T> extends ChartBaseProps<T>, ChartViewProps {
+export interface BarChartProps<T> extends ChartBaseProps<T>, ChartViewProps, ChartExportProps {
   classNames?: ChartViewClassNames;
   series: readonly BarChartSeries<Extract<keyof T, string>>[];
   /** Direction the bars grow. horizontal suits long names and rankings. */
@@ -85,6 +86,7 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
     label, data, categoryKey, series: allSeries, orientation = "vertical", stacked = false, bordered = false, maxBarSize,
     valueLabels = "auto", legend = "auto", legendAlign, grid = true, referenceLine, incompleteKeys, height, motion = true, className, classNames,
     legendToggle = false, hiddenSeries, defaultHiddenSeries, onHiddenSeriesChange, rangeSelection = false,
+    exportable, exportFormats, exportFileName,
     tooltip: _tooltip,
     // Read by useChartData. Listed here so they stay off the root element.
     formatCategory, formatCategoryTick, formatCategoryDetail, formatValue, formatTick: _formatTick, value, defaultValue, onValueChange,
@@ -94,7 +96,8 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
   const across = orientation === "horizontal";
   const emphasized = allSeries.filter((item) => item.tone !== "muted");
   const slotOf = useSlots(emphasized, slotCount);
-  const view = useSeriesView(allSeries, { hiddenSeries, defaultHiddenSeries, onHiddenSeriesChange });
+  const { plain, control: exporter } = useChartExport(label, { exportable, exportFormats, exportFileName });
+  const view = useSeriesView(allSeries, { hiddenSeries, defaultHiddenSeries, onHiddenSeriesChange }, plain);
   const [plotRef, width, plotNode] = useWidth();
   const chart = useChartData("BarChart", plotNode, props, allSeries.map((item) => item.key), [
     emphasized.some((item) => slotOf(item.key) === slotCount && !item.color)
@@ -111,7 +114,7 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
   const count = ids.length;
   const root = { ...rest, ref, className: barChart({ bordered, className }), style: rootStyle(colors, style) };
   if (!count || !allSeries.length) {
-    return <div {...root}><p className="idsChart-empty" style={{ minHeight: height ?? 150 }}>{text.noData}</p></div>;
+    return <div {...root}>{exporter(null)}<p className="idsChart-empty" style={{ minHeight: height ?? 150 }}>{text.noData}</p></div>;
   }
 
   const reference = referenceLine && Number.isFinite(referenceLine.value) ? referenceLine : null;
@@ -149,6 +152,7 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
     return (
       <div {...root} data-legend={legend === "none" ? undefined : place}>
         {legend !== "none" && <ChartLegend {...legendProps}>{keys()}</ChartLegend>}
+        {exporter(null)}
         {measure}
         {/* As high as the plot with its axis names, so the legend stays under the pointer. */}
         <p className="idsChart-empty" style={{ minHeight: `calc(${height ?? 150}px + 3.7em)` }}>{text.allSeriesHidden}</p>
@@ -304,7 +308,7 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
     }
   }
 
-  const active = range.draft ? null : selection.index;
+  const active = range.draft || plain ? null : selection.index;
   const describe = (index: number) => [
     ...(incomplete(index) ? [text.incomplete] : []),
     ...series.map((item, column) => `${item.label} ${formatFull(values[column][index])}`),
@@ -341,6 +345,7 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
           {showHint && <span className="idsChart-key">{text.incompleteHint}</span>}
         </ChartLegend>
       )}
+      {exporter(() => chartTable(text.categoryColumn, names, series.map((item, column) => ({ label: item.label, values: values[column] }))))}
       {measure}
       {reference && <span id={referenceId} hidden>{text.reference(reference.label, formatFull(reference.value))}</span>}
       <ChartPlot
@@ -382,11 +387,12 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
           {...{ scale, grid, position }}
         />
         <ChartShapes
+          motion={motion && !plain}
           ids={series.flatMap((item) => ids.map((id) => JSON.stringify([item.key, id])))}
           values={values.flat()}
           // Lengths from the baseline, so a bar that changes its sign passes through zero.
           scale={{ min: 0, max: scale.max - scale.min }}
-          {...{ motion, seen }}
+          seen={seen}
         >
           {/* The parts of a stack are put together again on the way, so they always touch. */}
           {(drawn, _clip, shown) => ids.map((id, index) => barsOf(series.map((_, column) => (drawn[column * count + index] ?? 0) * shown), stacked).map((entry) => {
