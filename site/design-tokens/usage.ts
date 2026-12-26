@@ -1,5 +1,3 @@
-import type { ThemedValue } from "./model";
-
 /*
  * Reads site/dist/token-usages.json, which site/scripts/token-usages.mjs
  * builds from the package CSS. This module only shapes that data for the token detail; it never
@@ -40,20 +38,29 @@ export type TokenUsageIndex = {
 export const sourceRepository = "https://github.com/idenflu/idenflu-ui/blob/";
 export const sharedComponent = "Shared";
 
-/** The document with examples for each component class prefix, such as idsButtonGroup-*. */
+/**
+ * The document with examples for each component class prefix in the index, such as idsButtonGroup-*.
+ * token-relations.test.mjs fails when the index has a prefix that is missing here.
+ */
 export const componentDocuments: Readonly<Record<string, string>> = {
   Accordion: "components/accordion",
   Alert: "components/alert",
   Avatar: "components/avatar",
   Badge: "components/badge",
   BadgeAnchor: "components/badge",
+  BarChart: "components/charts",
   Box: "components/box",
   Button: "components/buttons",
   ButtonGroup: "components/button-group",
+  Caption: "components/typography",
   Card: "components/card",
+  Chart: "components/charts",
   Chip: "components/chips",
   CircleProgress: "components/progress",
   CodeBlock: "components/code-block",
+  ComboChart: "components/charts",
+  CommandPalette: "components/command-palette",
+  ConfirmDialog: "components/dialog",
   DataGrid: "components/data-grid",
   DataState: "patterns/data-states",
   DatePicker: "components/date-picker",
@@ -63,17 +70,23 @@ export const componentDocuments: Readonly<Record<string, string>> = {
   Divider: "components/divider",
   Drawer: "components/drawer",
   DropdownMenu: "components/dropdown-menu",
+  EmptyState: "components/empty-state",
   Field: "components/text-fields",
   FileUpload: "components/file-upload",
   FilterBar: "components/filter-bar",
   Grid: "components/grid",
+  Heading: "components/typography",
   Icon: "foundations/icons",
   IconButton: "components/icon-button",
+  LineChart: "components/charts",
+  Link: "components/link",
   List: "components/list",
   NumberField: "components/number-fields",
   Pagination: "components/table",
+  PieChart: "components/charts",
   Popover: "components/popover",
   Progress: "components/progress",
+  ProportionBar: "components/charts",
   Segmented: "components/segmented",
   SegmentedProgress: "components/progress",
   Select: "components/select",
@@ -83,20 +96,40 @@ export const componentDocuments: Readonly<Record<string, string>> = {
   Skeleton: "components/skeleton",
   Slider: "components/slider",
   Slides: "components/slider",
+  Sparkline: "components/charts",
   Spinner: "components/spinner",
+  Splitter: "components/splitter",
   Stepper: "components/stepper",
   Table: "components/table",
   Tabs: "components/tabs",
+  Text: "components/typography",
   TextArea: "components/text-fields",
   TimePicker: "components/time-picker",
+  Timeline: "components/timeline",
   Toast: "components/toast",
   ToastRegion: "components/toast",
   Tooltip: "components/tooltip",
   Tree: "components/tree",
+  TreeGrid: "components/tree-grid",
   TreeSelect: "components/tree-select",
+  Typography: "components/typography",
 };
 
-export const componentLabel = (component: string) => (component === sharedComponent ? "공통 스타일" : component);
+/**
+ * Class prefixes several components share. They are not public components, so they are named for
+ * what they style and never shown as something to import.
+ */
+export const sharedParts: Readonly<Record<string, string>> = {
+  [sharedComponent]: "공통 스타일",
+  Chart: "차트 공통",
+  Field: "입력 필드 공통",
+  Selection: "Checkbox · Radio · Switch",
+  SelectionGroup: "CheckboxGroup · RadioGroup",
+  ToastRegion: "Toast 영역",
+  Typography: "글자 색 공통",
+};
+
+export const componentLabel = (component: string) => sharedParts[component] ?? component;
 
 export type ResolvedSite = {
   file: string;
@@ -151,7 +184,7 @@ export function resolveSite(index: TokenUsageIndex, position: number, revision =
 }
 
 const byComponent = (left: ComponentUsage, right: ComponentUsage) =>
-  Number(left.component === sharedComponent) - Number(right.component === sharedComponent) ||
+  Number(left.component in sharedParts) - Number(right.component in sharedParts) ||
   left.label.localeCompare(right.label, "en");
 
 /** Where the package CSS reads a token, grouped by component. */
@@ -183,21 +216,4 @@ export function tokenUsage(index: TokenUsageIndex, name: string, revision = "mai
     });
   }
   return { status: "used", components: [...groups.values()].sort(byComponent), cycles };
-}
-
-export type TokenValues = { name: string; values: readonly ThemedValue[] };
-const cssVariables = (css: string) => [...css.matchAll(/var\(\s*(--[\w-]+)/g)].map(match => match[1]);
-
-/**
- * Tokens whose own value depends on a token: direct ones name it in their CSS, indirect ones
- * reach it through other tokens. Palette steps are mostly used this way, not by components.
- */
-export function tokenDependents(tokens: readonly TokenValues[], name: string) {
-  const direct: string[] = [], indirect: string[] = [];
-  for (const token of tokens) {
-    if (token.name === name) continue;
-    if (token.values.some(value => cssVariables(value.css).includes(name))) direct.push(token.name);
-    else if (token.values.some(value => value.references.includes(name))) indirect.push(token.name);
-  }
-  return { direct, indirect };
 }

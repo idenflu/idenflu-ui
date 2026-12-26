@@ -8,6 +8,7 @@ import { APIReference, KeyboardReference } from "./api-reference";
 import { CloseManyTabsExample } from "./close-many.example";
 import { ConfirmCloseTabsExample } from "./confirm-close.example";
 import { TabMenuActionsExample } from "./menu-actions.example";
+import { TabsPlaygroundDemos } from "./playground-demo";
 
 export function TabsDemos() {
   const [opened, setOpened] = React.useState(["home", "projects", "draft"]);
@@ -118,6 +119,7 @@ export function TabsDemos() {
           </li>
         </ul>
       </Section>
+      <TabsPlaygroundDemos />
       <Section
         title="가로 스크롤 탭"
         description="탭이 목록의 너비를 넘으면 양 끝에 이동 버튼이 나타납니다. 왼쪽 버튼은 이전 탭을, 오른쪽 버튼은 다음 탭을 보여 주며 선택한 탭은 바꾸지 않습니다. 더 볼 탭이 없는 쪽은 비활성으로 표시합니다. 맨 끝의 전체 탭 버튼을 누르면 화면 밖의 ‘활동 기록’ 같은 탭을 목록에서 바로 선택할 수 있습니다. 방향키나 Home·End 키로 선택한 탭은 자동으로 보이는 위치로 이동합니다. 터치 화면에서는 목록을 직접 밀 수 있어 이동 버튼 대신 탭이 가려진 쪽에 음영을 표시합니다. 모든 탭이 보이면 버튼과 음영은 사라집니다."

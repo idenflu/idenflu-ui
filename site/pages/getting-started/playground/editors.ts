@@ -17,13 +17,17 @@ import { DatePickerPlaygroundDemos, DateRangePickerPlaygroundDemos } from "../..
 import { DescriptionListPlaygroundDemos } from "../../components/description-list/playground-demo";
 import { DialogPlaygroundDemos } from "../../components/dialog/playground-demo";
 import { DrawerPlaygroundDemos } from "../../components/drawer/playground-demo";
+import { FilterBarPlaygroundDemos } from "../../components/filter-bar/playground-demo";
 import { IconButtonPlaygroundDemos } from "../../components/icon-button/playground-demo";
 import { LinkPlaygroundDemos } from "../../components/link/playground-demo";
+import { NumberFieldPlaygroundDemos } from "../../components/number-fields/playground-demo";
 import { MultiSelectPlaygroundDemos, SelectPlaygroundDemos } from "../../components/select/playground-demo";
 import { CheckboxPlaygroundDemos, RadioPlaygroundDemos, SwitchPlaygroundDemos } from "../../components/selection/playground-demo";
 import { SpinnerPlaygroundDemos } from "../../components/spinner/playground-demo";
 import { TablePlaygroundDemos } from "../../components/table/playground-demo";
+import { TabsPlaygroundDemos } from "../../components/tabs/playground-demo";
 import { TextAreaPlaygroundDemos, TextFieldPlaygroundDemos } from "../../components/text-fields/playground-demo";
+import { TreeGridPlaygroundDemos } from "../../components/tree-grid/playground-demo";
 import { CaptionPlaygroundDemos, HeadingPlaygroundDemos, TextPlaygroundDemos } from "../../components/typography/playground-demo";
 
 /**
@@ -34,6 +38,8 @@ import { CaptionPlaygroundDemos, HeadingPlaygroundDemos, TextPlaygroundDemos } f
 const demos: Readonly<Record<string, Readonly<Record<string, React.ComponentType>>>> = {
   "components/selection": { Checkbox: CheckboxPlaygroundDemos, Radio: RadioPlaygroundDemos, Switch: SwitchPlaygroundDemos },
   "components/date-picker": { DatePicker: DatePickerPlaygroundDemos, DateRangePicker: DateRangePickerPlaygroundDemos },
+  "components/filter-bar": { FilterBar: FilterBarPlaygroundDemos },
+  "components/number-fields": { NumberField: NumberFieldPlaygroundDemos },
   "components/select": { Select: SelectPlaygroundDemos, MultiSelect: MultiSelectPlaygroundDemos },
   "components/text-fields": { TextField: TextFieldPlaygroundDemos, TextArea: TextAreaPlaygroundDemos },
   "components/buttons": { Button: ButtonPlaygroundDemos },
@@ -52,10 +58,12 @@ const demos: Readonly<Record<string, Readonly<Record<string, React.ComponentType
   "components/description-list": { DescriptionList: DescriptionListPlaygroundDemos },
   "components/typography": { Heading: HeadingPlaygroundDemos, Text: TextPlaygroundDemos, Caption: CaptionPlaygroundDemos },
   "components/table": { Table: TablePlaygroundDemos },
+  "components/tree-grid": { TreeGrid: TreeGridPlaygroundDemos },
   "components/alert": { Alert: AlertPlaygroundDemos },
   "components/spinner": { Spinner: SpinnerPlaygroundDemos },
   "components/dialog": { Dialog: DialogPlaygroundDemos },
   "components/drawer": { Drawer: DrawerPlaygroundDemos },
+  "components/tabs": { Tabs: TabsPlaygroundDemos },
 };
 
 /**

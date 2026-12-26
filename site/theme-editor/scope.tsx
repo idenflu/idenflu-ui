@@ -35,7 +35,14 @@ export const themeScope = (settings: ThemeSettings, mode: ThemeMode): PreviewSta
   ...themeAttributes(settings),
 });
 
-/** The rules for every area with themeScope. Render it once beside them. */
-export function ThemeScopeStyles({ settings }: { settings: ThemeSettings }) {
-  return <style>{`${baseline}\n${createThemeOutput(settings).css}`}</style>;
+/**
+ * The rules for every area with themeScope. Render it once beside them: the package defaults must
+ * come before every brand, so a second theme on the page goes into the same element.
+ */
+export function ThemeScopeStyles({ settings, compared }: { settings: ThemeSettings; compared?: ThemeSettings }) {
+  return (
+    <style>
+      {[baseline, createThemeOutput(settings).css, ...(compared ? [createThemeOutput(compared).css] : [])].join("\n")}
+    </style>
+  );
 }

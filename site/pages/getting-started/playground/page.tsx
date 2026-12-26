@@ -1,7 +1,15 @@
 import * as React from "react";
 import { Button, ButtonLink, Segmented, TextField } from "@idenflu/idf-ui-react";
 import { KeyboardArrowDownIcon, SearchIcon } from "@idenflu/idf-ui-react/icons";
-import { PlaygroundHostContext, readPlaygroundEntry, type PlaygroundHost, type PlaygroundValues } from "../../../components/PropsPlayground";
+import {
+  PlaygroundHostContext,
+  editView,
+  readPlaygroundEntry,
+  type PlaygroundComparisonProps,
+  type PlaygroundDraft,
+  type PlaygroundHost,
+  type PlaygroundValues,
+} from "../../../components/PropsPlayground";
 import { SectionHeadingContext } from "../../../components/Section";
 import { documentHref } from "../../../document-routes";
 import { documentFocusRequestEvent } from "../../../shell";
@@ -13,7 +21,39 @@ const route = "playground";
 const editorHref = (editor: PlaygroundEditor) => documentHref(route, `${editor.id}-title`);
 
 // Kept for this visit, so an editor opens as the reader left it, also after the theme editor.
-const session = { values: new Map<string, PlaygroundValues>(), editor: "" };
+const session = {
+  values: new Map<string, PlaygroundValues>(),
+  drafts: new Map<string, PlaygroundDraft>(),
+  view: { current: editView },
+  editor: "",
+};
+
+let comparison: Promise<React.ComponentType<PlaygroundComparisonProps>> | undefined;
+const loadComparison = () => (comparison ??= import("./states/comparison").then((module) => module.default));
+
+/** The states view. Its samples are downloaded when a reader first opens it. */
+function Comparison(props: PlaygroundComparisonProps) {
+  const [loaded, setLoaded] = React.useState<{ View: React.ComponentType<PlaygroundComparisonProps> } | null>(null);
+  const [failed, setFailed] = React.useState(false);
+  const load = () => {
+    setFailed(false);
+    loadComparison().then(
+      (View) => setLoaded({ View }),
+      () => {
+        comparison = undefined;
+        setFailed(true);
+      },
+    );
+  };
+  React.useEffect(load, []);
+  if (loaded) return <loaded.View {...props} />;
+  return (
+    <div className="playground-states" role="status">
+      {failed ? "상태 비교를 불러오지 못했습니다." : "상태 비교를 불러오는 중입니다."}
+      {failed && <Button className="playground-states-back" variant="outline" color="secondary" onClick={load}>다시 시도</Button>}
+    </div>
+  );
+}
 
 const themes: readonly { value: PlaygroundTheme; label: string }[] = [
   { value: "site", label: "문서 화면" },
@@ -140,6 +180,9 @@ export function PlaygroundPage({ section }: { section?: string }) {
   const host = React.useMemo<PlaygroundHost>(() => ({
     route,
     values: session.values,
+    drafts: session.drafts,
+    view: session.view,
+    Comparison,
     stage: theme === "site" ? undefined : themeScope(settings, theme),
   }), [settings, theme]);
   const heading = React.useMemo(() => ({

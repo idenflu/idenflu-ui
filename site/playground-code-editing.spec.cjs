@@ -1,6 +1,6 @@
 const {test, expect} = require('@playwright/test');
 const {readFileSync} = require('node:fs');
-const {noOverflow, open, views} = require('./tests/playground.cjs');
+const {markup, noOverflow, open, views, write} = require('./tests/playground.cjs');
 
 // 코드 직접 수정: the code of a props editor opens in a text editor and the preview runs it.
 const routes = {Button: 'buttons', DataGrid: 'data-grid'};
@@ -14,16 +14,6 @@ const start = async (page, context, name = 'Button') => {
     problem: playground.root.locator('.site-playground-problem'),
   };
 };
-/** Replaces the whole text, as pasting over it does. */
-const write = async (page, editor, code) => {
-  await editor.focus();
-  await page.keyboard.press('ControlOrMeta+A');
-  await editor.evaluate((node, text) => {
-    const data = new DataTransfer();
-    data.setData('text/plain', text);
-    node.dispatchEvent(new ClipboardEvent('paste', {clipboardData: data, bubbles: true, cancelable: true}));
-  }, code);
-};
 const component = (body, head = '') => `import { useEffect, useState } from 'react';
 import { Button } from '@idenflu/idf-ui-react';
 ${head}
@@ -31,19 +21,6 @@ export function Example() {
   const [count, setCount] = useState(0);
 ${body}
 }`;
-const markup = preview => preview.evaluate(element => {
-  // Scroll measurements can write style and data-native-scrollbars in either order.
-  // Sort on a detached copy so the comparison still covers every attribute and child.
-  const copy = element.cloneNode(true);
-  for (const child of copy.querySelectorAll('*')) {
-    for (const name of child.getAttributeNames().sort()) {
-      const attribute = child.removeAttributeNode(child.getAttributeNode(name));
-      child.setAttributeNodeNS(attribute);
-    }
-  }
-  return copy.innerHTML.replace(/_r_\w+_/g, 'id');
-});
-
 for (const name of ['Button', 'DataGrid']) {
   test(`${name} code runs unchanged and shows the same preview`, views, async ({page, context}) => {
     const scripts = new Map();

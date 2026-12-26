@@ -20,8 +20,13 @@ import {
   TextField,
 } from "@idenflu/idf-ui-react";
 import { DownloadIcon, XIcon } from "@idenflu/idf-ui-react/icons";
-import { densityPresets, type ScreenDensity } from "@idenflu/idf-ui-react/theme";
+import type { ScreenDensity } from "@idenflu/idf-ui-react/theme";
 import { documentHref } from "../../../document-routes";
+import { ComparisonTable, comparedSettings, comparedTheme, CompareSelect } from "../../../theme-editor/comparison";
+import { ContrastPanel, failing, stateSummary } from "../../../theme-editor/contrast-panel";
+import { densityNames, densityText, download, modeNames, modes } from "../../../theme-editor/labels";
+import { sameSettings } from "../../../theme-editor/library";
+import { OpenThemeDialog, SaveThemeDialog } from "../../../theme-editor/library-dialogs";
 import { ThemePreview } from "../../../theme-editor/preview";
 import { ThemeScopeStyles } from "../../../theme-editor/scope";
 import {
@@ -31,7 +36,6 @@ import {
   parseColor,
   parseThemeSettings,
   radiusRange,
-  readableBrandColor,
   themeBuildScript,
   themeCssFile,
   themeJsonFile,
@@ -39,17 +43,19 @@ import {
   type ThemeMode,
   type ThemeSettings,
 } from "../../../theme-editor/settings";
+import { adjustBrandColor, checkThemeStates } from "../../../theme-editor/states";
 import { setPlaygroundTheme, setThemeSettings, useThemeEditor } from "../../../theme-editor/store";
+import { useThemeLibrary } from "../../../theme-editor/use-library";
 
-const densityNames: Readonly<Record<ScreenDensity, string>> = { compact: "조밀", default: "기본", comfortable: "여유" };
 const densityOptions = Object.entries(densityNames).map(([value, label]) => ({ value, label }));
+/** Half of the 16px checkbox: from here its corners meet. */
+const roundCheckbox = 8;
 type View = "both" | ThemeMode;
 const views: readonly { value: View; label: string }[] = [
   { value: "both", label: "나란히" },
   { value: "light", label: "라이트" },
   { value: "dark", label: "다크" },
 ];
-const px = (rem: string) => `${parseFloat(rem) * 16}px`;
 
 /** The picker and the text field edit one color. Text that is not a color yet changes nothing. */
 function ColorField({ label, value, onChange, action }: {
@@ -185,15 +191,6 @@ function ImportDialog({ onImport }: { onImport: (settings: ThemeSettings) => voi
   );
 }
 
-function download(name: string, text: string, type: string) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url));
-}
-
 function ExportFile({ name, text, type, language, label }: { name: string; text: string; type: string; language: "css" | "json"; label: string }) {
   return (
     <div className="theme-editor-file">
@@ -240,31 +237,59 @@ function ExportTabs({ settings }: { settings: ThemeSettings }) {
   );
 }
 
+type Notice = { text: string; file: string; previous?: ThemeSettings };
+
 export function ThemeEditorPage() {
   const { settings } = useThemeEditor();
   const { warnings } = createThemeOutput(settings);
+  const checks = React.useMemo(() => checkThemeStates(settings), [settings]);
+  const { library, settle } = useThemeLibrary();
   const [view, setView] = React.useState<View>("both");
+  const [comparedValue, setComparedValue] = React.useState("");
+  // The saved theme last opened or saved, offered as the name of the next save.
+  const [savedTitle, setSavedTitle] = React.useState("");
   // Text that never became a value goes away with a reset or an import.
   const [generation, setGeneration] = React.useState(0);
-  const [notice, setNotice] = React.useState({ text: "", file: "" });
+  const [notice, setNotice] = React.useState<Notice>({ text: "", file: "" });
   const exportHeading = React.useRef<HTMLHeadingElement>(null);
+  const contrastHeading = React.useRef<HTMLHeadingElement>(null);
+  const status = React.useRef<HTMLParagraphElement>(null);
   const id = React.useId();
-  const replace = (next: ThemeSettings, done: string) => {
+  const saved = library.status === "ready" ? library.themes : [];
+  const compared = comparedTheme(comparedValue, saved);
+  const other = compared && comparedSettings(compared.settings, settings);
+  /** Replaces the whole edit and keeps the one before, so a preset or a reset never loses work. */
+  const replace = (next: ThemeSettings, done: string, undoable = true) => {
     setThemeSettings(next);
     setGeneration((value) => value + 1);
-    setNotice({ text: done, file: themeJsonFile(next) });
+    setNotice({ text: done, file: themeJsonFile(next), previous: undoable && !sameSettings(next, settings) ? settings : undefined });
   };
-  const { "--ids-control-base-height": height, "--ids-space-unit": space } = densityPresets[settings.density];
-  const low = (mode: "light" | "dark") => warnings.some((warning) => warning.mode === mode);
-  const readable = (mode: "light" | "dark") => low(mode) && (
-    <Button variant="outline" color="secondary" size="sm" onClick={() => setThemeSettings({ [mode]: readableBrandColor(mode, settings[mode]) })}>
+  const goTo = (heading: React.RefObject<HTMLHeadingElement | null>) => {
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.scrollIntoView({ block: "start" });
+  };
+  // A notice is about the settings it left behind; the next edit ends it.
+  const current = notice.file === themeJsonFile(settings) ? notice : undefined;
+  const low = (mode: ThemeMode) => warnings.some((warning) => warning.mode === mode) || failing(checks, mode).length > 0;
+  const adjusted = (mode: ThemeMode, color = settings[mode]) => adjustBrandColor({ ...settings, [mode]: color }, mode);
+  const readable = (mode: ThemeMode) => low(mode) && (
+    <Button
+      variant="outline"
+      color="secondary"
+      size="sm"
+      onClick={(event) => {
+        setThemeSettings({ [mode]: adjusted(mode) });
+        // The button goes away once the color passes, so its field takes the focus.
+        event.currentTarget.closest(".theme-editor-color")?.querySelector<HTMLInputElement>('input:not([type="color"])')?.focus();
+      }}
+    >
       권장 대비로 조정
     </Button>
   );
   return (
     // A tool, not a text: its headings do not need a contents list beside the preview.
     <div className="theme-editor" data-document-example="">
-      <ThemeScopeStyles settings={settings} />
+      <ThemeScopeStyles settings={settings} compared={other ?? undefined} />
       <div className="theme-editor-side">
         <section className="theme-editor-controls" aria-labelledby={`${id}-settings`}>
           <h2 id={`${id}-settings`}>테마 설정</h2>
@@ -283,26 +308,34 @@ export function ThemeEditorPage() {
               action={
                 <>
                   {readable("dark")}
-                  <Button variant="outline" color="secondary" size="sm" onClick={() => setThemeSettings({ dark: readableBrandColor("dark", settings.light) })}>
+                  <Button variant="outline" color="secondary" size="sm" onClick={() => setThemeSettings({ dark: adjusted("dark", settings.light) })}>
                     라이트 색에서 만들기
                   </Button>
                 </>
               }
             />
           </React.Fragment>
-          <div role="status" aria-label="대비 확인">
-            {warnings.length ? (
-              <Alert severity="warning">
-                <AlertTitle>대비가 낮은 색이 있습니다</AlertTitle>
-                <AlertDescription>
-                  {warnings.map(({ mode, text }) => (
-                    <span key={mode + text} className="theme-editor-warning">{mode === "light" ? "라이트" : "다크"}: {text}</span>
-                  ))}
-                </AlertDescription>
-              </Alert>
-            ) : (
-              <p className="site-caption">두 테마에서 검사한 색 조합은 권장 대비를 충족합니다.</p>
-            )}
+          <div className="theme-editor-checks">
+            <h3>기본 색 조합</h3>
+            <div role="status" aria-label="대비 확인">
+              {warnings.length ? (
+                <Alert severity="warning">
+                  <AlertTitle>대비가 낮은 색이 있습니다</AlertTitle>
+                  <AlertDescription>
+                    {warnings.map(({ mode, text }) => (
+                      <span key={mode + text} className="theme-editor-warning">{modeNames[mode]}: {text}</span>
+                    ))}
+                  </AlertDescription>
+                </Alert>
+              ) : (
+                <p className="site-caption">두 테마에서 검사한 색 조합은 권장 대비를 충족합니다.</p>
+              )}
+            </div>
+            <h3>컴포넌트 상태</h3>
+            <div role="status" aria-label="상태별 대비 요약">
+              <ul>{modes.map((mode) => <li key={mode}>{stateSummary(checks, mode)}</li>)}</ul>
+            </div>
+            <Button variant="outline" color="secondary" size="sm" onClick={() => goTo(contrastHeading)}>상태별 결과 보기</Button>
           </div>
           <div className="theme-editor-option">
             <p aria-hidden="true"><span>모서리</span><span>{settings.radius}px</span></p>
@@ -316,9 +349,12 @@ export function ThemeEditorPage() {
               aria-valuetext={`${settings.radius}px`}
               onValueChange={(radius) => setThemeSettings({ radius })}
             />
+            {settings.radius >= roundCheckbox && (
+              <div className="site-caption">{roundCheckbox}px부터 작은 체크박스가 원으로 보여 라디오와 구분하기 어렵습니다.</div>
+            )}
           </div>
           <div className="theme-editor-option">
-            <p aria-hidden="true"><span>화면 밀도</span><span>높이 {height} · 간격 {px(space)}</span></p>
+            <p aria-hidden="true"><span>화면 밀도</span><span>{densityText(settings.density)}</span></p>
             <Segmented
               label="화면 밀도"
               options={densityOptions}
@@ -327,13 +363,41 @@ export function ThemeEditorPage() {
             />
           </div>
           <div className="theme-editor-actions">
-            <Button variant="outline" color="secondary" onClick={() => replace(defaultThemeSettings, "기본값으로 되돌렸습니다.")}>초기화</Button>
-            <ImportDialog onImport={(next) => replace(next, `${next.name} 설정을 불러왔습니다.`)} />
-            <Button onClick={() => {
-              exportHeading.current?.focus({ preventScroll: true });
-              exportHeading.current?.scrollIntoView({ block: "start" });
-            }}>내보내기로 이동</Button>
-            <p className="site-caption" role="status">{notice.file === themeJsonFile(settings) && notice.text}</p>
+            <SaveThemeDialog
+              settings={settings}
+              title={savedTitle || settings.name}
+              settle={settle}
+              onSaved={(title) => {
+                setSavedTitle(title);
+                setNotice({ text: `‘${title}’ 이름으로 이 브라우저에 저장했습니다.`, file: themeJsonFile(settings) });
+              }}
+            />
+            <OpenThemeDialog
+              library={library}
+              settle={settle}
+              onOpenTheme={(next, title, isSaved) => {
+                setSavedTitle(isSaved ? title : "");
+                replace(next, isSaved ? `‘${title}’ 테마를 열었습니다.` : `‘${title}’ 프리셋을 적용했습니다.`);
+              }}
+            />
+            <ImportDialog onImport={(next) => { setSavedTitle(""); replace(next, `${next.name} 설정을 불러왔습니다.`); }} />
+            <Button variant="outline" color="secondary" onClick={() => { setSavedTitle(""); replace(defaultThemeSettings, "기본값으로 되돌렸습니다."); }}>초기화</Button>
+            <Button variant="outline" color="secondary" onClick={() => goTo(exportHeading)}>내보내기로 이동</Button>
+            <p ref={status} className="site-caption" role="status" tabIndex={-1}>{current?.text}</p>
+            {current?.previous && (
+              <Button
+                variant="outline"
+                color="secondary"
+                size="sm"
+                onClick={() => {
+                  replace(current.previous!, "이전 편집으로 되돌렸습니다.", false);
+                  // The button goes away with the notice it belongs to.
+                  status.current?.focus();
+                }}
+              >
+                이전 편집으로 되돌리기
+              </Button>
+            )}
           </div>
         </section>
       </div>
@@ -355,14 +419,21 @@ export function ThemeEditorPage() {
             플레이그라운드에서 보기
           </ButtonLink>
         </div>
-        <div className="theme-editor-panes" data-view={view}>
-          {view !== "dark" && <ThemePreview settings={settings} mode="light" />}
-          {view !== "light" && <ThemePreview settings={settings} mode="dark" />}
+        <CompareSelect value={compared ? comparedValue : ""} saved={saved} onChange={setComparedValue} />
+        {compared && <ComparisonTable settings={settings} compared={compared} />}
+        <div className="theme-editor-panes" data-view={view} data-compared={compared ? "" : undefined}>
+          {modes.filter((mode) => view === "both" || view === mode).map((mode) => (
+            <React.Fragment key={mode}>
+              <ThemePreview settings={settings} mode={mode} title={compared ? "편집 중" : undefined} />
+              {other && <ThemePreview settings={other} mode={mode} title={compared.title} compared />}
+            </React.Fragment>
+          ))}
         </div>
         <p className="site-caption">
-          미리보기에만 적용하며 문서의 화면 조정과 저장된 설정은 바꾸지 않습니다. 편집한 테마는 이 탭을 닫을 때까지 유지합니다.
+          미리보기에만 적용하며 문서의 화면 조정과 저장된 설정은 바꾸지 않습니다. 편집한 테마는 이 탭을 닫을 때까지 유지합니다. 계속 쓰려면 테마 저장에서 이름을 붙여주세요.
         </p>
       </section>
+      <ContrastPanel settings={settings} checks={checks} headingRef={contrastHeading} headingId={`${id}-contrast`} />
       <section className="theme-editor-export" aria-labelledby={`${id}-export`}>
         <h2 id={`${id}-export`} ref={exportHeading} tabIndex={-1}>내보내기</h2>
         <ExportTabs settings={settings} />

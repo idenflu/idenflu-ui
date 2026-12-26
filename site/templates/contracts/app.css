@@ -1,0 +1,120 @@
+.con-form {
+  gap: var(--ids-space-06);
+  max-width: 920px;
+}
+
+.con-form .app-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+
+.con-issue {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.con-items {
+  display: grid;
+  gap: var(--ids-space-03);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.con-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px 180px 130px auto;
+  align-items: start;
+  gap: var(--ids-space-03);
+}
+
+.con-item-head {
+  padding-inline-end: calc(var(--ids-control-base-height) + var(--ids-space-03));
+  grid-template-columns: minmax(0, 1fr) 112px 180px 130px;
+  color: var(--ids-text-secondary);
+}
+
+.con-amount {
+  text-align: end;
+}
+
+.con-items .con-amount {
+  display: grid;
+  align-content: center;
+  min-height: var(--ids-control-base-height);
+}
+
+.con-totals {
+  display: grid;
+  justify-self: end;
+  gap: var(--ids-space-02);
+  width: min(100%, 320px);
+  margin: 0;
+  padding-top: var(--ids-space-04);
+  border-top: 1px solid var(--ids-border);
+}
+
+.con-totals > div,
+.con-review-total {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ids-space-04);
+  margin: 0;
+}
+
+.con-totals dt {
+  color: var(--ids-text-secondary);
+}
+
+.con-totals dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.con-totals strong {
+  font-size: var(--ids-font-size-title);
+}
+
+.con-review {
+  gap: var(--ids-space-08);
+}
+
+.con-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--ids-space-02);
+  padding-top: var(--ids-space-05);
+  border-top: 1px solid var(--ids-border);
+}
+
+.con-actions > .app-row {
+  margin-inline-start: auto;
+}
+
+@media (max-width: 860px) {
+  .con-items {
+    gap: 0;
+  }
+
+  .con-item {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    padding-block: var(--ids-space-05);
+    border-top: 1px solid var(--ids-border-subtle);
+  }
+
+  .con-item > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .con-items .con-amount {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    padding-inline-end: calc(var(--ids-control-base-height) + var(--ids-space-02));
+  }
+
+  .con-item > :last-child {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+}

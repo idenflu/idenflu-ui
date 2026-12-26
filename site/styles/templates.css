@@ -1,0 +1,58 @@
+/* Templates document. The templates themselves use site/templates/ and never load this file. */
+.template-tasks {
+  display: grid;
+  gap: var(--ids-space-02);
+  margin: 0;
+  padding-inline-start: var(--ids-space-05);
+}
+
+.template-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ids-space-02);
+  margin-top: var(--ids-space-05);
+}
+
+.template-status {
+  margin: var(--ids-space-03) 0 0;
+  color: var(--ids-text-secondary);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.template-preview,
+.template-source {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ids-space-03);
+  margin-top: var(--ids-space-05);
+}
+
+.template-source > :first-child {
+  max-width: 420px;
+}
+
+.template-preview-stage {
+  overflow: hidden;
+  border: 1px solid var(--ids-border);
+  background: var(--ids-surface);
+}
+
+.template-preview iframe {
+  display: block;
+  width: 100%;
+  height: min(720px, 80vh);
+  margin-inline: auto;
+  border: 0;
+  background: var(--ids-canvas);
+
+  &[data-width="tablet"] {
+    max-width: 768px;
+  }
+
+  &[data-width="mobile"] {
+    max-width: 320px;
+  }
+}

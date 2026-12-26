@@ -10,6 +10,7 @@ import { generateTokenUsages } from './token-usages.mjs';
 import { checkCompleteExamples, checkExampleClasses } from './check-complete-examples.mjs';
 import { collectDemoSources, collectInlineExamples } from './inline-examples.mjs';
 import { generateSearchIndex } from './search-index.mjs';
+import { createTemplateMetadata } from './template-projects.mjs';
 const { build } = packageRequire('esbuild');
 const { JSDOM } = packageRequire('jsdom');
 const system = resolve(site, '..');
@@ -69,6 +70,7 @@ export async function buildSite(destination = resolve(system, 'docs-dist'), { ha
   checkExampleClasses(examples);
   await writeFile(resolve(metadata, 'demo-sources.json'), JSON.stringify(demos, null, 2));
   await writeFile(resolve(metadata, 'complete-examples.json'), JSON.stringify(examples, null, 2));
+  for (const [name, value] of Object.entries(await createTemplateMetadata())) await writeFile(resolve(metadata, name), JSON.stringify(value));
   const result = await build({
     entryPoints: [resolve(site, 'app.tsx')], outdir: destination, bundle: true, write: false,
     splitting: true, chunkNames: 'part-[hash]',

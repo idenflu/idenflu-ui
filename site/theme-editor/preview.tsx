@@ -146,12 +146,19 @@ export function ThemeSample({ label }: { label: string }) {
 const labels: Readonly<Record<ThemeMode, string>> = { light: "라이트", dark: "다크" };
 
 /** One theme of the settings. ThemeScopeStyles must be rendered beside it. */
-export function ThemePreview({ settings, mode }: { settings: ThemeSettings; mode: ThemeMode }) {
-  const label = labels[mode];
+export function ThemePreview({ settings, mode, title, compared = false }: {
+  settings: ThemeSettings;
+  mode: ThemeMode;
+  /** Shown before the theme name while two settings are side by side. */
+  title?: string;
+  compared?: boolean;
+}) {
+  // Two areas of one theme need names of their own, also for the controls inside them.
+  const label = compared ? `비교 ${labels[mode]}` : labels[mode];
   const { className, ...attributes } = themeScope(settings, mode);
   return (
     <div role="region" aria-label={`${label} 미리보기`} {...attributes} className={`${className} theme-preview`}>
-      <p className="theme-preview-name" aria-hidden="true">{label}</p>
+      <p className="theme-preview-name" aria-hidden="true">{title ? `${title} · ${labels[mode]}` : labels[mode]}</p>
       <ThemeSample label={label} />
     </div>
   );

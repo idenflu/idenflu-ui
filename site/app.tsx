@@ -13,6 +13,7 @@ type DocumentView = React.ComponentType<{ route: string; section?: string }>;
 const modules = {
   "foundations/tokens": async () => (await import("./pages/foundations/tokens/page")).DesignTokensDemos,
   playground: async () => (await import("./pages/getting-started/playground/page")).PlaygroundPage,
+  templates: async () => (await import("./pages/getting-started/templates/page")).TemplatesPage,
   "theme-editor": async () => (await import("./pages/getting-started/theme-editor/page")).ThemeEditorPage,
   examples: async () => (await import("./document-content")).default,
 };
@@ -63,11 +64,17 @@ function SiteCodeStyle({ children }: { children: React.ReactNode }) {
 }
 
 const root = createRoot(document.getElementById("root")!);
-const layout = new URLSearchParams(location.search).get("layout");
+const parameters = new URLSearchParams(location.search);
+const layout = parameters.get("layout");
+const template = parameters.get("template");
 function render(view: React.ReactNode) {
   root.render(<SiteCodeStyle>{view}</SiteCodeStyle>);
 }
-if (isWorkspaceLayout(layout)) {
+if (template !== null) {
+  render(<Loading failed={false} />);
+  import("./templates/runtime").then(({ loadTemplate }) => loadTemplate(template)).then(render)
+    .catch(() => render(<Loading failed />));
+} else if (isWorkspaceLayout(layout)) {
   render(<Loading failed={false} />);
   import("./layout-samples").then(({ WorkspaceLayoutSample }) => render(<WorkspaceLayoutSample layout={layout} />))
     .catch(() => render(<Loading failed />));

@@ -3,6 +3,7 @@ import completeExamples from "../../../dist/complete-examples.json";
 import { NumberFieldAPIReference } from "./api-reference";
 import { TemporalFieldFormExample } from "../../../temporal-field-form-example";
 import { NumberBindingExample } from "./binding-example";
+import { NumberFieldPlaygroundDemos } from "./playground-demo";
 import { NumberFieldVariantDemo } from "./variant-demo";
 import * as React from "react";
 import { CodeBlock, Grid, NumberField, Switch } from "@idenflu/idf-ui-react";
@@ -80,6 +81,7 @@ export function NumberDemos() {
           <li>인원 1~5명처럼 고를 수 있는 숫자가 몇 개로 정해져 있으면 Select나 Segmented로 제공합니다.</li>
         </ul>
       </Section>
+      <NumberFieldPlaygroundDemos />
       <Section
         title="천 단위 구분"
         description="입력하는 동안 쉼표를 세 자리마다 다시 맞추고 커서는 입력하던 자리에 둡니다. 끝에 0을 더하거나 가운데 숫자를 지워 확인하세요."

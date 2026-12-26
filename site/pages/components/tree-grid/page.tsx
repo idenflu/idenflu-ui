@@ -5,6 +5,7 @@ import { TreeGridAPIReference } from "./api-reference";
 import { ControlledTreeGrid } from "./controlled.example";
 import { LazyTreeGrid } from "./lazy.example";
 import { OrganizationGrid } from "./organization.example";
+import { TreeGridPlaygroundDemos } from "./playground-demo";
 import { SelectableTreeGrid } from "./selection.example";
 import { SortedTreeGrid } from "./sort.example";
 
@@ -53,6 +54,7 @@ export function TreeGridPage() {
         <li>상위 행의 합계는 앱에서 계산해 값으로 전달합니다. 편집, 필터와 가상 스크롤은 지원하지 않습니다.</li>
       </ul>
     </Section>
+    <TreeGridPlaygroundDemos />
     <Section
       id="tree-grid-expanded"
       title="펼침 상태 제어"

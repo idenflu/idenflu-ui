@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Button, CodeBlock, CodeBlockHighlightContext, Segmented, Select, Switch } from "@idenflu/idf-ui-react";
+import { Button, CodeBlock, CodeBlockHighlightContext, Segmented, Select, Switch, Tabs } from "@idenflu/idf-ui-react";
 import { documentHref, parseDocumentHash } from "../document-routes";
 import { PreviewWidth, type PreviewStage } from "./PreviewWidth";
 import type { PlaygroundProblem } from "./playground-code";
@@ -27,12 +27,46 @@ export type PlaygroundControl<V extends PlaygroundValues> = {
   belongsTo?: { name: keyof V & string; values: readonly string[] };
 };
 
+/** The editor, or the states of the component beside each other. */
+export type PlaygroundView = {
+  tab: "edit" | "states";
+  /** The control whose choices are the columns. A component without it uses its own first one. */
+  by: string;
+  /** Shows the light and the dark theme beside each other. */
+  both: boolean;
+};
+export const editView: PlaygroundView = { tab: "edit", by: "", both: false };
+
+export type PlaygroundComparisonProps = {
+  label: string;
+  controls: readonly PlaygroundControl<PlaygroundValues>[];
+  defaults: PlaygroundValues;
+  values: PlaygroundValues;
+  view: PlaygroundView;
+  onViewChange: (view: PlaygroundView) => void;
+  /** Copies a link to the comparison on screen. */
+  onShare: () => void;
+  shareMessage: string;
+  /** The reader's own code is open in the editor. It has no values to compare. */
+  editing: boolean;
+  children: (values: PlaygroundValues) => React.ReactNode;
+};
+
+/** Code the reader wrote, with the last version that ran, to return to when it does not. */
+export type PlaygroundDraft = { code: string; worked: string };
+
 /** What the playground page adds to the editors. Component documents render them without it. */
 export type PlaygroundHost = {
   /** The route of the page. Its addresses show one editor each, or none by name. */
   route: string;
   /** The last values of each editor by its label, kept while another editor is shown. */
   values: Map<string, PlaygroundValues>;
+  /** The view on screen, kept while another editor is chosen. */
+  view: { current: PlaygroundView };
+  /** Code being written, by the editor's label. It stays in memory: a reload drops it, and nothing stores or shares it. */
+  drafts: Map<string, PlaygroundDraft>;
+  /** The states view. It downloads its samples when it is first shown. */
+  Comparison: React.ComponentType<PlaygroundComparisonProps>;
   /** Attributes of the preview, such as the theme it is shown in. They never reach the copied code. */
   stage?: PreviewStage;
 };
@@ -55,7 +89,7 @@ export function jsxAttributes(props: Readonly<Record<string, AttributeValue>>) {
     .join("");
 }
 
-function isShown<V extends PlaygroundValues>({ belongsTo }: PlaygroundControl<V>, values: V) {
+export function isControlShown<V extends PlaygroundValues>({ belongsTo }: PlaygroundControl<V>, values: V) {
   return !belongsTo || belongsTo.values.includes(String(values[belongsTo.name]));
 }
 
@@ -75,7 +109,7 @@ export function changePlaygroundValue<V extends PlaygroundValues>(
  */
 export function writePlaygroundSettings<V extends PlaygroundValues>(values: V, controls: readonly PlaygroundControl<V>[]) {
   const settings = new URLSearchParams();
-  for (const control of controls) if (isShown(control, values)) settings.set(control.name, String(values[control.name]));
+  for (const control of controls) if (isControlShown(control, values)) settings.set(control.name, String(values[control.name]));
   return settings.toString();
 }
 
@@ -93,8 +127,24 @@ export function readPlaygroundSettings<V extends PlaygroundValues>(text: string,
       if (options.some((option) => option.value === value)) values[name] = value;
     } else if (value === "true" || value === "false") values[name] = value === "true";
   }
-  for (const control of controls) if (!isShown(control, values as V)) values[control.name] = defaults[control.name];
+  for (const control of controls) if (!isControlShown(control, values as V)) values[control.name] = defaults[control.name];
   return values as V;
+}
+
+/**
+ * The states view in the settings of a link or a history entry. Its names start with _, so no
+ * control has them, and an editor that has no such view, as in a document, ignores them.
+ */
+export function writePlaygroundView(settings: string, { tab, by, both }: PlaygroundView) {
+  if (tab !== "states") return settings;
+  const view = new URLSearchParams({ _view: tab, ...(by && { _by: by }), ...(both && { _themes: "both" }) }).toString();
+  return settings ? `${settings}&${view}` : view;
+}
+export function readPlaygroundView(text: string | undefined, current: PlaygroundView = editView): PlaygroundView {
+  const settings = new URLSearchParams(text);
+  // The editor has no use for the columns, so they stay as they were for the next comparison.
+  if (settings.get("_view") !== "states") return { ...current, tab: "edit" };
+  return { tab: "states", by: settings.get("_by") ?? "", both: settings.get("_themes") === "both" };
 }
 
 /** The part of an address meant for one editor, or null when it opens another section. */
@@ -128,6 +178,9 @@ const newEntryId = () => `${Date.now()}-${entries++}`;
  * With editable, 코드 직접 수정 opens that code in an editor and the preview runs what the
  * reader writes. The controls are locked meanwhile, because written code cannot be read back
  * into values. 되돌리기 drops it. A shared link never carries it.
+ *
+ * On the playground page every editor is editable and has a second view, 상태 비교, with the
+ * states of the component for the same values.
  */
 export function PropsPlayground<V extends PlaygroundValues>({
   label,
@@ -147,7 +200,10 @@ export function PropsPlayground<V extends PlaygroundValues>({
   defaults: V;
   /** Copy-ready TSX for the values, with its imports, state and events. */
   code: (values: V) => string;
-  /** Lets readers rewrite the code. The code must then run on its own, with only public imports. */
+  /**
+   * Lets readers rewrite the code in the component's document too. The playground page always
+   * does, so the code of every editor must run on its own, with only public imports.
+   */
   editable?: boolean;
   /** The live example for the values. It is mounted again when the values are reset. */
   children: (values: V) => React.ReactNode;
@@ -160,7 +216,8 @@ export function PropsPlayground<V extends PlaygroundValues>({
   const id = React.useId();
   const [linkMessage, setLinkMessage] = React.useState("");
   const linkRequest = React.useRef(0);
-  const [editing, setEditing] = React.useState<{ tools: CodeTools; code: string } | null>(null);
+  const [view, setView] = React.useState<PlaygroundView>(() => host?.view.current ?? editView);
+  const [editing, setEditing] = React.useState<{ tools: CodeTools; code: string; worked: string } | null>(null);
   const [problem, setProblem] = React.useState<PlaygroundProblem | null>(null);
   const [toolMessage, setToolMessage] = React.useState("");
   const [loadingTools, setLoadingTools] = React.useState(false);
@@ -171,15 +228,25 @@ export function PropsPlayground<V extends PlaygroundValues>({
   React.useEffect(() => {
     kept?.set(label, values);
   }, [kept, label, values]);
-  const latest = React.useRef({ controls, defaults, values });
-  latest.current = { controls, defaults, values };
+  const latest = React.useRef({ controls, defaults, values, view });
+  latest.current = { controls, defaults, values, view };
   /** The history entry on screen. Only the playground page fills it. */
   const entry = React.useRef("");
-  /** Keeps values on the entry, unless the address already moved on to something else. */
-  const keepOnEntry = (values: V) => {
+  /** Keeps values and the view on the entry, unless the address already moved on to something else. */
+  const keepOnEntry = ({ values, view }: { values: V; view: PlaygroundView }) => {
     if (!entry.current || readPlaygroundEntry()?.id !== entry.current) return;
     const { editor } = readPlaygroundEntry()!;
-    history.replaceState({ ...history.state, [entryKey]: { id: entry.current, editor, settings: writePlaygroundSettings(values, controls) } }, "");
+    history.replaceState({ ...history.state, [entryKey]: { id: entry.current, editor, settings: writePlaygroundView(writePlaygroundSettings(values, controls), view) } }, "");
+  };
+
+  const showView = (next: PlaygroundView) => {
+    latest.current.view = next;
+    if (host) host.view.current = next;
+    setView(next);
+  };
+  const changeView = (next: PlaygroundView) => {
+    showView(next);
+    keepOnEntry(latest.current);
   };
 
   // A shared link sets the values before the first paint and when the address changes in place.
@@ -206,12 +273,16 @@ export function PropsPlayground<V extends PlaygroundValues>({
         const settings = visited?.settings ?? address.playgroundProps;
         const leavesLink = !first && !!address.section && !!shared;
         if (settings || leavesLink) open(settings);
+        const shownView = visited || address.playgroundProps || leavesLink
+          ? readPlaygroundView(settings, latest.current.view)
+          : latest.current.view;
+        showView(shownView);
         shared = address.playgroundProps;
         entry.current = visited?.id ?? newEntryId();
         if (visited) return;
         const { controls, defaults, values } = latest.current;
         const shown = settings ? readPlaygroundSettings(settings, controls, defaults) : leavesLink ? defaults : values;
-        history.replaceState({ ...history.state, [entryKey]: { id: entry.current, editor: section, settings: writePlaygroundSettings(shown, controls) } }, "");
+        history.replaceState({ ...history.state, [entryKey]: { id: entry.current, editor: section, settings: writePlaygroundView(writePlaygroundSettings(shown, controls), shownView) } }, "");
       };
       const move = () => show();
       show(true);
@@ -239,8 +310,8 @@ export function PropsPlayground<V extends PlaygroundValues>({
   React.useEffect(() => {
     linkRequest.current++;
     setLinkMessage("");
-  }, [values, generation]);
-  const copyLink = async () => {
+  }, [values, generation, view]);
+  const copyLink = async (view: PlaygroundView) => {
     const request = ++linkRequest.current;
     setLinkMessage("");
     let message = "링크를 복사하지 못했습니다.";
@@ -250,7 +321,7 @@ export function PropsPlayground<V extends PlaygroundValues>({
         const { path } = parseDocumentHash(location.hash);
         const link = new URL(location.href);
         link.search = "";
-        link.hash = documentHref(path, `${section}-title`, writePlaygroundSettings(values, controls));
+        link.hash = documentHref(path, `${section}-title`, writePlaygroundView(writePlaygroundSettings(values, controls), view));
         await navigator.clipboard.writeText(link.href);
         message = "링크를 복사했습니다.";
       }
@@ -260,19 +331,29 @@ export function PropsPlayground<V extends PlaygroundValues>({
     if (request === linkRequest.current) setLinkMessage(message);
   };
 
-  const edit = async () => {
+  const draft = editing ? undefined : host?.drafts.get(label);
+  /** Opens the code of the chosen props, or what the reader wrote before. */
+  const edit = async ({ code: text, worked }: PlaygroundDraft = { code: code(values), worked: code(values) }) => {
     setToolMessage("");
     setLoadingTools(true);
     try {
       const tools = await import("./playground-code");
       setProblem(null);
-      setEditing({ tools, code: code(values) });
+      setEditing({ tools, code: text, worked });
     } catch {
       setToolMessage("편집기를 불러오지 못했습니다. 다시 시도해주세요.");
     }
     setLoadingTools(false);
   };
+  const write = (change: Partial<PlaygroundDraft>) => setEditing((current) => {
+    if (!current) return current;
+    const next = { ...current, ...change };
+    // Opening the editor is not writing, so only changed code is kept for later.
+    if (change.code !== undefined || host?.drafts.has(label)) host?.drafts.set(label, { code: next.code, worked: next.worked });
+    return next;
+  });
   const discard = () => {
+    host?.drafts.delete(label);
     setEditing(null);
     setToolMessage("");
     setGeneration((value) => value + 1);
@@ -291,7 +372,7 @@ export function PropsPlayground<V extends PlaygroundValues>({
   const choose = (next: V) => {
     latest.current.values = next;
     setValues(next);
-    keepOnEntry(next);
+    keepOnEntry(latest.current);
   };
   const update = (name: keyof V & string, value: string | boolean) =>
     choose(changePlaygroundValue(latest.current.values, name, value, controls, defaults));
@@ -300,11 +381,11 @@ export function PropsPlayground<V extends PlaygroundValues>({
     setGeneration((value) => value + 1);
   };
   const isChanged = (name: keyof V & string) => values[name] !== defaults[name];
-  const shown = controls.filter((control) => isShown(control, values));
+  const shown = controls.filter((control) => isControlShown(control, values));
   const changed = shown.filter((control) => isChanged(control.name)).length;
 
-  return (
-    <div ref={root} className="site-playground" data-document-example="" role="group" aria-label={`${label} 조합 편집기`}>
+  const editor = (
+    <>
       <div className="site-playground-workspace">
         {/* The width belongs to the frame: resizing keeps the values, and resetting them keeps the width. */}
         <PreviewWidth
@@ -316,10 +397,11 @@ export function PropsPlayground<V extends PlaygroundValues>({
           stage={host?.stage}
         >
           {editing
-            ? <editing.tools.PlaygroundCodePreview code={editing.code} onProblem={setProblem} />
+            ? <editing.tools.PlaygroundCodePreview code={editing.code} worked={editing.worked} onWorked={(worked) => write({ worked })} onProblem={setProblem} />
             : <React.Fragment key={generation}>{children(values)}</React.Fragment>}
         </PreviewWidth>
-        <div className="site-playground-controls" role="group" aria-label={`${label} 속성`}>
+        {/* Written code cannot be read back into values. The playground page gives the room to the code. */}
+        {!(host && editing) && <div className="site-playground-controls" role="group" aria-label={`${label} 속성`}>
           {shown.map((control) => {
             const name = control.label ?? control.name;
             // A prop name is shown as code; a descriptive label, such as 동작, as text.
@@ -389,7 +471,7 @@ export function PropsPlayground<V extends PlaygroundValues>({
             <Button variant="outline" color="secondary" size="sm" disabled={!!editing} onClick={reset}>
               기본값으로 되돌리기
             </Button>
-            <Button variant="outline" color="secondary" size="sm" disabled={!!editing} onClick={copyLink}>
+            <Button variant="outline" color="secondary" size="sm" disabled={!!editing} onClick={() => copyLink(editView)}>
               링크 복사
             </Button>
             <span className="site-caption" role="status">
@@ -397,7 +479,7 @@ export function PropsPlayground<V extends PlaygroundValues>({
             </span>
             <span className="site-caption" role="status">{linkMessage}</span>
           </div>
-        </div>
+        </div>}
       </div>
       {editing ? (
         <div className="site-playground-editor">
@@ -419,7 +501,7 @@ export function PropsPlayground<V extends PlaygroundValues>({
               initialCode={editing.code}
               onChange={(next) => {
                 setToolMessage("");
-                setEditing((current) => current && { ...current, code: next });
+                write({ code: next });
               }}
             />
           </div>
@@ -429,16 +511,24 @@ export function PropsPlayground<V extends PlaygroundValues>({
               {problem.stale && <span>마지막으로 정상 실행한 화면을 표시하고 있습니다.</span>}
             </>}
           </div>
+          {host && <p className="site-caption">
+            입력하면 미리보기에 바로 반영합니다. 고치는 동안에는 속성을 바꿀 수 없으며, 되돌리기를 누르면 고른 속성의 코드로 돌아갑니다. 다른 컴포넌트를 보고 와도 고치던 코드는 남지만, 페이지를 새로 고치면 사라집니다.
+          </p>}
           <p id={`${id}-editor-help`} className="site-caption">
-            Tab을 누르면 편집기에서 나갑니다. 줄 들여쓰기는 Ctrl+]와 Ctrl+[(Mac은 ⌘]와 ⌘[)를 사용합니다. 고친 코드는 이 화면에서만 실행하며 저장하거나 공유 링크에 담지 않습니다.
+            직접 작성했거나 내용을 확인한 코드만 입력하세요. 입력한 코드는 이 페이지의 권한으로 바로 실행됩니다. Tab을 누르면 편집기에서 나갑니다. 줄 들여쓰기는 Ctrl+]와 Ctrl+[(Mac은 ⌘]와 ⌘[)를 사용합니다. 고친 코드는 이 화면에서만 실행하며 저장하거나 공유 링크에 담지 않습니다.
           </p>
         </div>
       ) : (
         <div className="site-playground-source">
-          {editable && (
+          {(editable || host) && (
             <div className="site-playground-edit">
-              <Button ref={editButton} variant="outline" color="secondary" size="sm" loading={loadingTools} onClick={edit}>
-                코드 직접 수정
+              {draft && <span className="site-caption">이 컴포넌트에서 고치던 코드가 있습니다. 이어서 수정하면 그 코드를 다시 실행합니다.</span>}
+              {draft && <Button variant="outline" size="sm" loading={loadingTools} onClick={() => edit(draft)}>이어서 수정</Button>}
+              <Button ref={editButton} variant="outline" color="secondary" size="sm" loading={loadingTools} onClick={() => {
+                host?.drafts.delete(label);
+                void edit();
+              }}>
+                {draft ? "고친 코드를 버리고 새로 수정" : "코드 직접 수정"}
               </Button>
               <span className="site-caption" role="status">{toolMessage}</span>
             </div>
@@ -446,6 +536,42 @@ export function PropsPlayground<V extends PlaygroundValues>({
           <CodeBlock code={code(values)} language="tsx" copy maxHeight={480} aria-label={`${label} 조합 코드`} />
         </div>
       )}
+    </>
+  );
+  const name = `${label} 조합 편집기`;
+  if (!host) return <div ref={root} className="site-playground" data-document-example="" role="group" aria-label={name}>{editor}</div>;
+  const { Comparison } = host;
+  const panel = (tab: PlaygroundView["tab"]) => ({
+    id: `${id}-${tab}`, role: "tabpanel", "aria-labelledby": `${id}-${tab}-tab`, hidden: view.tab !== tab,
+  });
+  const tab = (value: PlaygroundView["tab"], text: string) => ({ value, label: text, tabId: `${id}-${value}-tab`, panelId: `${id}-${value}` });
+  return (
+    <div ref={root} className="site-playground" data-document-example="" role="group" aria-label={name}>
+      <Tabs
+        label={`${label} 보기`}
+        value={view.tab}
+        onValueChange={(value) => changeView({ ...view, tab: value as PlaygroundView["tab"] })}
+        items={[tab("edit", "속성과 코드"), tab("states", "상태 비교")]}
+      />
+      {/* The editor stays mounted, so the preview's state, its width and written code are still there. */}
+      <div {...panel("edit")} className="site-playground-panel" data-writing={editing ? "" : undefined}>{editor}</div>
+      <div {...panel("states")} className="site-playground-panel">
+        {view.tab === "states" && (
+          <Comparison
+            label={label}
+            controls={controls as unknown as readonly PlaygroundControl<PlaygroundValues>[]}
+            defaults={defaults}
+            values={values}
+            view={view}
+            onViewChange={changeView}
+            onShare={() => copyLink(view)}
+            shareMessage={linkMessage}
+            editing={!!editing}
+          >
+            {(next) => children(next as V)}
+          </Comparison>
+        )}
+      </div>
     </div>
   );
 }

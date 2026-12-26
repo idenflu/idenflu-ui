@@ -255,6 +255,38 @@
   display: block;
 }
 
+.theme-editor-checks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ids-space-02);
+
+  & > h3 {
+    margin: 0;
+    font-size: var(--ids-font-size-caption);
+    font-weight: var(--ids-font-weight-medium);
+    line-height: var(--ids-line-height-caption);
+
+    &:not(:first-child) {
+      margin-top: var(--ids-space-02);
+    }
+  }
+
+  & ul {
+    display: grid;
+    gap: var(--ids-space-01);
+    margin: 0;
+    padding: 0;
+    font-size: var(--ids-font-size-caption);
+    line-height: var(--ids-line-height-caption);
+    list-style: none;
+    overflow-wrap: anywhere;
+  }
+
+  & > button {
+    justify-self: start;
+  }
+}
+
 .theme-editor-option {
   display: grid;
   gap: var(--ids-space-02);
@@ -287,6 +319,10 @@
 .theme-editor-actions > p {
   flex-basis: 100%;
 
+  &:focus {
+    outline: none;
+  }
+
   &:empty {
     display: none;
   }
@@ -300,6 +336,239 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   gap: var(--ids-space-04);
+}
+
+/* An edited area and the compared one share a row and a width, so only the settings differ. */
+.theme-editor-panes[data-compared] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.theme-editor-compare-select {
+  justify-self: start;
+  width: min(100%, 22rem);
+}
+
+.theme-editor-comparison {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ids-space-03);
+  min-width: 0;
+
+  & > p {
+    margin: 0;
+  }
+
+  & summary {
+    padding-block: var(--ids-space-01);
+    cursor: pointer;
+  }
+
+  & details[open] > summary {
+    margin-bottom: var(--ids-space-02);
+  }
+}
+
+.theme-editor-swatch {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-inline-end: var(--ids-space-01);
+  border: 1px solid var(--ids-border-strong);
+  vertical-align: -0.125em;
+}
+
+.theme-editor-summary,
+.theme-editor-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ids-space-01) var(--ids-space-03);
+}
+
+.theme-editor-item-actions {
+  gap: var(--ids-space-02);
+}
+
+.theme-editor-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ids-space-04);
+}
+
+.theme-editor-dialog-status {
+  margin: 0;
+
+  &:empty {
+    display: none;
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.theme-editor-pair {
+  display: grid;
+  gap: var(--ids-space-03);
+  margin: 0;
+
+  & dt {
+    color: var(--ids-text-secondary);
+    font-size: var(--ids-font-size-caption);
+    line-height: var(--ids-line-height-caption);
+  }
+
+  & dd {
+    margin: var(--ids-space-01) 0 0;
+  }
+}
+
+.theme-editor-items {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: var(--ids-space-03);
+    padding-block: var(--ids-space-04);
+    border-bottom: 1px solid var(--ids-border-subtle);
+  }
+
+  & > li > :first-child {
+    flex: 1 1 16rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  & p {
+    margin: 0 0 var(--ids-space-02);
+    color: var(--ids-text-secondary);
+  }
+}
+
+.theme-editor-contrast > p {
+  max-width: 48rem;
+}
+
+.theme-editor-state-modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  align-items: start;
+  gap: var(--ids-space-06);
+}
+
+.theme-editor-states {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ids-space-03);
+  min-width: 0;
+
+  & > h3 {
+    margin: 0;
+    font-size: var(--ids-font-size-title);
+    font-weight: var(--ids-font-weight-semibold);
+    line-height: var(--ids-line-height-title);
+  }
+
+  & p {
+    margin: 0;
+  }
+
+  & > ul {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--ids-border);
+    list-style: none;
+  }
+
+  & > ul > li {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--ids-space-01) var(--ids-space-03);
+    padding-block: var(--ids-space-03);
+    border-bottom: 1px solid var(--ids-border-subtle);
+    overflow-wrap: anywhere;
+  }
+
+  & > ul > li > p {
+    display: grid;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+
+    & > span {
+      color: var(--ids-text-secondary);
+      font-size: var(--ids-font-size-caption);
+      line-height: var(--ids-line-height-caption);
+    }
+  }
+
+  & [data-passed="false"] > p > strong {
+    color: var(--ids-text-danger);
+  }
+}
+
+.theme-editor-fix {
+  display: grid;
+  justify-items: start;
+  gap: var(--ids-space-02);
+  padding: var(--ids-space-03);
+  background: var(--ids-surface);
+}
+
+.theme-editor-state-sample {
+  display: grid;
+  place-items: center;
+  min-height: 2.25rem;
+  border: 1px solid var(--ids-border);
+
+  /* The sample is a picture of the pair, and the row beside it gives the names and the ratio. */
+  &[data-role="text"]::after {
+    content: "가나";
+  }
+
+  /* A boundary is shown as a line of its color instead of letters. */
+  &[data-role="boundary"]::after {
+    content: "";
+    width: 1.5rem;
+    height: 4px;
+    background: currentColor;
+  }
+}
+
+.theme-editor-state-reason {
+  display: grid;
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+}
+
+.theme-editor :is(.theme-editor-states, .theme-editor-comparison) a {
+  color: var(--ids-text-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (max-width: 420px) {
+  .theme-editor-states > ul > li {
+    grid-template-columns: 3rem minmax(0, 1fr);
+
+    & > p {
+      grid-column: 2;
+      text-align: start;
+    }
+  }
+}
+
+@media (min-width: 720px) {
+  .theme-editor-panes[data-compared] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .theme-preview {
@@ -351,7 +620,7 @@
     overflow-y: auto;
   }
 
-  .theme-editor > .theme-editor-export {
+  .theme-editor > :is(.theme-editor-contrast, .theme-editor-export) {
     grid-column: 1 / -1;
   }
 }

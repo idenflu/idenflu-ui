@@ -15,6 +15,7 @@ const buttonStates = [
 ] as const;
 
 const related = [
+  { href: "#/playground?section=button-playground-title&props=_view%3Dstates", title: "Playground 상태 비교", text: "다른 컴포넌트의 상태와 대비를 크기·테마별로 비교" },
   { href: "#/components/buttons?section=button-states-title", title: "Button 상태", text: "실제 버튼에서 호버·눌림·포커스와 비활성·처리 중 확인" },
   { href: "#/components/text-fields?section=text-fields-api-title", title: "TextField API", text: "error와 aria-invalid로 오류 상태 연결" },
   { href: "#/foundations/colors", title: "Colors", text: "주요 동작, 포커스, 오류 색의 테마별 값" },

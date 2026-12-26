@@ -14,6 +14,45 @@
     "searchTerms": "설치 시작하기 패키지 npm 레지스트리 GitHub Packages npmrc 인증 로그인 스타일 불러오기 테마 설정 data-theme color-scheme LocaleProvider ToastProvider Next.js JSON 캔버스 차트 tokens.json canvas chart install installation setup registry react 업데이트 버전 전환 마이그레이션 변경 이력 migration changelog mono-react"
   },
   {
+    "route": "templates",
+    "title": "Templates",
+    "group": "Getting started",
+    "aliases": [
+      "템플릿",
+      "화면 템플릿",
+      "업무 화면 템플릿"
+    ],
+    "examples": [
+      {
+        "section": "template-dashboard",
+        "title": "관리자 대시보드",
+        "aliases": ["대시보드 템플릿"]
+      },
+      {
+        "section": "template-members",
+        "title": "회원·조직 관리",
+        "aliases": ["회원 관리", "조직 관리", "구성원 관리"]
+      },
+      {
+        "section": "template-orders",
+        "title": "주문·재고 관리",
+        "aliases": ["주문 관리", "재고 관리"]
+      },
+      {
+        "section": "template-permissions",
+        "title": "역할과 권한 설정",
+        "aliases": ["역할 관리", "권한 템플릿"]
+      },
+      {
+        "section": "template-contracts",
+        "title": "복합 등록과 수정",
+        "aliases": ["계약 등록", "단계별 등록"]
+      }
+    ],
+    "description": "바로 실행해 볼 수 있는 업무 화면 다섯 가지를 확인하고 전체 프로젝트를 내려받습니다.",
+    "searchTerms": "업무 화면 관리자 어드민 예제 앱 소스 내려받기 다운로드 스타터 시작 프로젝트 admin dashboard template starter boilerplate download zip"
+  },
+  {
     "route": "customization",
     "title": "Customization",
     "group": "Getting started",
@@ -29,7 +68,7 @@
       "컴포넌트 플레이그라운드"
     ],
     "description": "컴포넌트를 골라 속성과 상태를 바꾸고, 같은 결과를 만드는 React 코드를 복사합니다.",
-    "searchTerms": "조합 편집기 속성 상태 바꾸기 비교 미리보기 코드 복사 props editor sandbox demo component"
+    "searchTerms": "조합 편집기 속성 상태 바꾸기 상태 비교 미리보기 코드 복사 코드 수정 코드 직접 수정 실시간 미리보기 TSX 편집 props editor live code sandbox demo component"
   },
   {
     "route": "theme-editor",
@@ -40,7 +79,7 @@
       "테마 에디터"
     ],
     "description": "브랜드 색과 모서리, 화면 밀도를 정하고 앱에 적용할 CSS와 설정 파일을 내보냅니다.",
-    "searchTerms": "테마 만들기 생성기 브랜드 컬러 밀도 대비 내보내기 내려받기 theme builder generator brand density radius export createThemeCss createDensityCss data-brand data-screen-density"
+    "searchTerms": "테마 만들기 생성기 브랜드 컬러 밀도 대비 상태별 대비 테마 저장 프리셋 테마 비교 내보내기 내려받기 theme builder generator brand density radius export createThemeCss createDensityCss data-brand data-screen-density"
   },
   {
     "route": "foundations/colors",
@@ -110,7 +149,7 @@
     "title": "Design Tokens",
     "group": "Foundations",
     "description": "Web과 React에서 사용하는 토큰의 기본값, 현재 값과 참조 관계를 확인하고 복사합니다.",
-    "searchTerms": "디자인 토큰 변수 검색 복사 색상 간격 글자 크기 간격 토큰 CSS variables tokens.json space-06"
+    "searchTerms": "디자인 토큰 변수 검색 복사 색상 간격 글자 크기 간격 토큰 영향 범위 CSS variables tokens.json space-06"
   },
   {
     "route": "components/selection",

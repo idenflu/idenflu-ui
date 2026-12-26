@@ -1,0 +1,39 @@
+.ord-filter {
+  flex: 1 1 100%;
+}
+
+.ord-detail {
+  gap: var(--ids-space-08);
+}
+
+.ord-lines {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ids-border);
+  list-style: none;
+}
+
+.ord-lines li,
+.ord-total {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ids-space-04);
+}
+
+.ord-lines li {
+  padding-block: var(--ids-space-03);
+  border-bottom: 1px solid var(--ids-border-subtle);
+}
+
+.ord-lines li > :last-child {
+  flex: none;
+}
+
+.ord-lack {
+  color: var(--ids-text-danger);
+  font-weight: var(--ids-font-weight-medium);
+}
+
+.ord-total {
+  margin: 0;
+}

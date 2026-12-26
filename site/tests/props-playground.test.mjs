@@ -41,6 +41,7 @@ const pages={
   buttons:['Button'], chips:['Chip'], 'text-fields':['TextField','TextArea'],
   select:['Select','MultiSelect'], badge:['Badge'], alert:['Alert'], 'icon-button':['IconButton'],
   selection:['Checkbox','Radio','Switch'], 'date-picker':['DatePicker','DateRangePicker'],
+  'number-fields':['NumberField'], 'filter-bar':['FilterBar'], tabs:['Tabs'], 'tree-grid':['TreeGrid'],
   dialog:['Dialog'], drawer:['Drawer'], table:['Table'], 'data-grid':['DataGrid'],
   typography:['Heading','Text','Caption'], 'description-list':['DescriptionList'], spinner:['Spinner'], link:['Link'],
   charts:['BarChart','LineChart','Sparkline','ProportionBar','PieChart'],
@@ -74,6 +75,10 @@ const combinations={
   Checkbox:[{selection:'indeterminate'}],
   DateRangePicker:[{rangeLayout:'stacked',variant:'fill'}],
   DataGrid:[{sortable:false},{pagination:false}],
+  NumberField:[{decimals:'2',grouping:true,unit:true,range:true},{variant:'fill',size:'sm',error:true},{readOnly:true,alignment:'start'}],
+  FilterBar:[{apply:'live'},{apply:'live',clear:true,fixed:true},{result:'error',clear:true},{filters:false}],
+  Tabs:[{count:'8',closable:true,disabledTab:true},{orientation:'vertical',size:'lg',closable:true},{menuItems:true,showScrollButtons:false}],
+  TreeGrid:[{data:'lazy',selectionMode:'single'},{data:'empty',sortable:true},{selectionMode:'multiple',size:'sm',showColumnDividers:true}],
   BarChart:[
     {orientation:'horizontal',bordered:true,referenceLine:true,height:'240',colors:'list',legend:'right',legendAlign:'center'},
     {stacked:true,color:'custom',radius:'4px',incomplete:true},
@@ -89,7 +94,7 @@ const combinations={
   PieChart:[{bordered:true},{variant:'donut',bordered:true},{variant:'donut'},{variant:'donut',valueLabels:'value',legendValues:'both',sliceGap:'6',formatShare:true},{variant:'donut',center:false,thickness:'16',legend:'bottom'},{size:'160',colors:'theme',markers:'auto'},{variant:'donut',legend:'none',formatSliceLabel:true,valueLabelPlacement:'outside'}],
 };
 // Options of one shape are offered only together with it.
-const offered=({belongsTo},values)=>!belongsTo || belongsTo.values.includes(values[belongsTo.name]);
+const offered=({belongsTo},values)=>!belongsTo || belongsTo.values.includes(String(values[belongsTo.name]));
 const playgrounds={};
 for(const [page,names] of Object.entries(pages)) {
   const demo=await load({entryPoints:[join(siteRoot,'pages/components',page,'playground-demo.tsx')]});

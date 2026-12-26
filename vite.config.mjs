@@ -13,6 +13,7 @@ import { generateTokenUsages } from './site/scripts/token-usages.mjs';
 import { principlesFile, readDesignPrinciples } from './site/scripts/design-principles.mjs';
 import { packageRequire } from './site/scripts/runtime.mjs';
 import { generateSearchIndex } from './site/scripts/search-index.mjs';
+import { createTemplateMetadata } from './site/scripts/template-projects.mjs';
 
 const root = process.cwd();
 const pkg = resolve(root, 'packages/react');
@@ -41,6 +42,7 @@ async function updateMetadata() {
     writeChanged('sprite-icons.json', icons), writeChanged('complete-examples.json', await createCompleteExamples()),
     writeChanged('demo-sources.json', await collectDemoSources()),
     writeChanged('search-index.json', await generateSearchIndex()),
+    ...Object.entries(await createTemplateMetadata()).map(([name, value]) => writeChanged(name, value)),
   ]);
 }
 
@@ -68,7 +70,8 @@ function siteDevelopment() {
       });
       const schedule = file => {
         const tokenInput = file === resolve(pkg, 'src/tokens.json') || (file.startsWith(pkg + sep) && file.endsWith('.css') && !file.startsWith(resolve(pkg, 'dist') + sep));
-        if (!(tokenInput || file === principlesFile || file === resolve(site, 'routes.json') || file === resolve(pkg, 'assets/icons/icons.svg') || (file.startsWith(site + sep) && /\.[jt]sx?$/.test(file) && !/\.(spec|test)\./.test(file)))) return;
+        const templateStyle = file.startsWith(resolve(site, 'templates') + sep) && file.endsWith('.css');
+        if (!(tokenInput || templateStyle || file === principlesFile || file === resolve(site, 'routes.json') || file === resolve(pkg, 'assets/icons/icons.svg') || (file.startsWith(site + sep) && /\.[jt]sx?$/.test(file) && !/\.(spec|test)\./.test(file)))) return;
         clearTimeout(timer);
         timer = setTimeout(() => {
           running = running.catch(() => {}).then(updateMetadata).catch(error => server.config.logger.error(`[dev] 문서 데이터 갱신 실패: ${error.stack || error}`));

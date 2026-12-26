@@ -6,6 +6,7 @@ import { SpacingDemos } from "./foundations/spacing/page";
 import { CustomizationPage } from "./getting-started/customization/page";
 import { OverviewPage } from "./getting-started/overview/page";
 import { InstallationPage } from "./getting-started/installation/page";
+import { TemplatesPage } from "./getting-started/templates/page";
 import { ColorDemos, usage as colorDemosUsage } from "./foundations/colors/page";
 import { TypographyDemos, usage as typographyDemosUsage } from "./foundations/typography/page";
 import { SizeDemos } from "./foundations/sizes/page";
@@ -79,6 +80,7 @@ import { DataStatesPattern, usage as dataStatesPatternUsage } from "./patterns/d
 export const documentPages: Partial<Record<string, { Page: React.ComponentType; usage?: string; inlineUsage?: boolean }>> = {
   "overview": { Page: OverviewPage },
   "installation": { Page: InstallationPage },
+  "templates": { Page: TemplatesPage },
   "customization": { Page: CustomizationPage },
   "foundations/colors": { Page: ColorDemos, usage: colorDemosUsage },
   "foundations/typography": { Page: TypographyDemos, usage: typographyDemosUsage },

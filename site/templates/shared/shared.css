@@ -1,0 +1,282 @@
+/* 다섯 화면이 함께 쓰는 앱 틀과 배치입니다. 색과 간격은 디자인 시스템의 토큰을 읽습니다. */
+:root {
+  color-scheme: light;
+  /* 포커스를 옮긴 제목과 입력이 고정된 머리글 아래에 가려지지 않게 합니다. */
+  scroll-padding-top: 80px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--ids-canvas);
+  color: var(--ids-text);
+  font: var(--ids-font-size-body) / var(--ids-line-height-body) var(--ids-font-family-body);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.app-frame {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.app-skip {
+  position: fixed;
+  inset: var(--ids-space-02) auto auto var(--ids-space-02);
+  z-index: var(--ids-z-tooltip);
+  padding: var(--ids-space-02) var(--ids-space-04);
+  border: 1px solid var(--ids-border-strong);
+  background: var(--ids-surface-raised);
+  color: var(--ids-text);
+  font: inherit;
+}
+
+.app-skip:not(:focus) {
+  clip-path: inset(50%);
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--ids-z-sticky);
+  display: flex;
+  align-items: center;
+  gap: 0 var(--ids-space-06);
+  min-width: 0;
+  padding-inline: var(--ids-space-06);
+  border-bottom: 1px solid var(--ids-border);
+  background: var(--ids-canvas);
+}
+
+.app-service {
+  padding-block: var(--ids-space-04);
+  font-size: var(--ids-font-size-title);
+  line-height: var(--ids-line-height-title);
+  font-weight: var(--ids-font-weight-semibold);
+}
+
+.app-nav {
+  display: flex;
+  align-self: stretch;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.app-nav-item {
+  flex: none;
+  min-height: 44px;
+  padding-inline: var(--ids-space-04);
+  border: 0;
+  background: transparent;
+  color: var(--ids-text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.app-nav-item:hover {
+  color: var(--ids-text);
+  background: var(--ids-surface-hover);
+}
+
+.app-nav-item[aria-current="page"] {
+  color: var(--ids-text-accent);
+  font-weight: var(--ids-font-weight-semibold);
+  box-shadow: inset 0 -2px var(--ids-primary);
+}
+
+.app-tools,
+.app-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ids-space-02);
+  min-width: 0;
+}
+
+.app-tools {
+  flex: none;
+  flex-wrap: nowrap;
+  margin-inline-start: auto;
+}
+
+.app-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--ids-space-06);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding: var(--ids-space-08) var(--ids-space-06) var(--ids-space-12);
+}
+
+.app-main:focus {
+  outline: none;
+}
+
+.app-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ids-space-04);
+}
+
+.app-note {
+  margin: var(--ids-space-01) 0 0;
+  color: var(--ids-text-secondary);
+}
+
+.app-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--ids-space-04);
+  min-width: 0;
+}
+
+.app-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ids-space-02) var(--ids-space-04);
+  min-width: 0;
+}
+
+.app-panel {
+  min-width: 0;
+  padding: var(--ids-space-05);
+  border: 1px solid var(--ids-border);
+  border-radius: var(--ids-control-radius);
+}
+
+/* 왼쪽 목록과 오른쪽 상세를 나란히 둡니다. */
+.app-split {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--ids-space-06);
+}
+
+.app-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: start;
+  gap: var(--ids-space-05);
+}
+
+.app-fields > .app-wide {
+  grid-column: 1 / -1;
+}
+
+/* 표와 목록 안에서 상세를 여는 버튼입니다. */
+.app-text-button {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ids-text-accent);
+  font: inherit;
+  font-weight: var(--ids-font-weight-medium);
+  text-align: start;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.app-text-button:hover {
+  text-decoration: underline;
+}
+
+:is(.app-nav-item, .app-text-button, .app-skip):focus-visible {
+  outline: 2px solid var(--ids-focus);
+  outline-offset: 2px;
+}
+
+.app-nav-item:focus-visible {
+  outline-offset: -2px;
+}
+
+.app-number {
+  font-variant-numeric: tabular-nums;
+}
+
+.app-sub {
+  display: block;
+  color: var(--ids-text-secondary);
+  font-size: var(--ids-font-size-caption);
+  line-height: var(--ids-line-height-caption);
+}
+
+.app-plain-list {
+  display: grid;
+  gap: var(--ids-space-01);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  .app-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  :root {
+    scroll-padding-top: 116px;
+  }
+
+  .app-header {
+    flex-wrap: wrap;
+    padding-inline: var(--ids-space-04);
+  }
+
+  .app-service {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-block: var(--ids-space-03);
+  }
+
+  .app-nav {
+    order: 1;
+    flex: 1 0 100%;
+    margin-inline: calc(var(--ids-space-02) * -1);
+  }
+
+  .app-nav-item {
+    padding-inline: var(--ids-space-03);
+  }
+
+  .app-main {
+    gap: var(--ids-space-05);
+    padding: var(--ids-space-05) var(--ids-space-04) var(--ids-space-10);
+  }
+
+  .app-panel {
+    padding: var(--ids-space-04);
+  }
+}
+
+@media print {
+  .app-header {
+    position: static;
+  }
+}

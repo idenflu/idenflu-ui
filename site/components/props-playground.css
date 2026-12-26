@@ -283,3 +283,38 @@
     border-end-start-radius: var(--site-playground-inner-radius);
   }
 }
+
+/* The two views of an editor on the playground page. */
+.site-playground-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ids-space-04);
+  min-width: 0;
+
+  &[hidden] {
+    display: none;
+  }
+
+  /* While code is written the props are put away, so the preview and the code fit one screen. */
+  &[data-writing] {
+    --site-playground-editor-height: clamp(200px, 45dvh, 480px);
+
+    align-items: start;
+
+    & > .site-playground-workspace {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    & .preview-width-bar {
+      border-start-end-radius: var(--site-playground-inner-radius);
+    }
+  }
+}
+
+@media (min-width: 1360px) {
+  .site-playground-panel[data-writing] {
+    --site-playground-editor-height: clamp(320px, 62dvh, 720px);
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

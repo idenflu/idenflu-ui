@@ -69,9 +69,18 @@
 - **초기화** — ‘기본값으로 되돌리기’는 모든 속성을 `defaults`로 바꾸고 미리보기를 다시 마운트해 클릭 횟수나 입력값도 지웁니다. 조절한 미리보기 너비는 유지합니다. 너비는 ‘원래 너비로’로 되돌리며, 이때 속성과 미리보기 상태는 바뀌지 않습니다. 초기화할 상태는 미리보기 컴포넌트 안에 둡니다.
 - **코드 생성** — `code(values)`는 받은 값만으로 같은 결과를 반환합니다. 미리보기에 입력한 내용, 너비, 공유 주소는 코드에 넣지 않습니다.
 - **공유 링크** — ‘링크 복사’는 `#/<문서 경로>?section=<섹션 id>-title&props=<설정>` 주소를 만듭니다. `props`에는 화면에 표시된 `controls` 항목의 값을 기본값까지 모두 `URLSearchParams` 형식으로 적습니다. 열 때는 `controls`에 있는 이름과 선택지만 적용하고, 나머지는 무시하거나 기본값을 씁니다. `belongsTo`로 숨은 항목의 값도 기본값으로 엽니다. 자유 입력, 예제 데이터, 실행 상태는 `controls`에 넣지 않아 링크에 포함되지 않게 합니다. 항목의 `name`이나 선택지의 `value`를 바꾸면 이전 링크에서 그 값이 기본값으로 열립니다.
-- **코드 직접 수정** — `editable`을 지정하면 독자가 `code(values)`를 편집기에서 고치고 결과를 바로 확인할 수 있습니다. 지금은 Button과 DataGrid에 적용했습니다. 코드는 [실행기](../../site/components/playground-code.tsx)가 그대로 실행하므로 `react`, `@idenflu/idf-ui-react`, `@idenflu/idf-ui-react/icons`와 패키지 스타일만 가져와야 하고, 표시할 컴포넌트를 `export`해야 합니다. 편집기와 변환 도구는 버튼을 누를 때만 내려받으므로 `playground-code.tsx`를 다른 파일에서 정적으로 가져오지 않습니다. 고친 코드는 저장하거나 공유 링크에 넣지 않습니다. 의존성은 패키지가 아닌 루트 `package.json`에 추가합니다. 적용한 편집기는 [코드 수정 검사](../../site/playground-code-editing.spec.cjs)에 추가합니다.
+- **코드 직접 수정** — 독자가 `code(values)`를 고치고 결과를 바로 확인합니다. 플레이그라운드에서는 모든 편집기에 제공하고, 컴포넌트 문서에서는 `editable`을 지정한 편집기(Button, DataGrid)에만 제공합니다. 그래서 모든 편집기의 코드가 그대로 실행되어야 합니다. 코드는 [실행기](../../site/components/playground-code.tsx)가 실행하므로 `react`, `@idenflu/idf-ui-react`, `@idenflu/idf-ui-react/icons`(`/dynamic`, `/names` 포함)와 패키지 스타일만 가져오고, 표시할 컴포넌트를 `export`합니다.
+  - 편집기와 변환 도구는 버튼을 누를 때만 내려받습니다. `playground-code.tsx`를 다른 파일에서 정적으로 가져오지 않습니다. 필요한 의존성은 패키지가 아닌 루트 `package.json`에 추가합니다.
+  - 고친 코드는 메모리에만 둡니다. 저장소, 주소, `history.state`, 공유 링크에 넣지 않으며 주소에서 받은 코드를 실행하지 않습니다. 다른 컴포넌트를 보고 돌아왔을 때도 자동으로 실행하지 않고 ‘이어서 수정’을 눌러야 다시 엽니다.
+  - 문법·가져오기·실행 오류와 1초 넘게 끝나지 않는 반복은 원인을 알리고, 마지막으로 정상 실행한 화면을 유지합니다.
+- **상태 비교** — 플레이그라운드의 ‘상태 비교’ 탭은 고른 속성으로 기본·호버·누름·키보드 포커스·오류 등을 나란히 표시합니다. 컴포넌트별 설정은 [표본](../../site/pages/getting-started/playground/states/samples.tsx)에 있습니다.
+  - 새 편집기는 설정 없이도 속성의 선택지를 비교합니다. 상태가 있는 컴포넌트는 `componentStates`에 열로 나눌 속성(`axes`), 행이 정하는 속성(`own`), 지원하는 상태(`states`), 상태가 나타나는 부분(`target`)과 `render`를 추가합니다.
+  - `render`에서는 공개 props와 접근성 속성만 사용합니다. 호버·누름·포커스는 색을 따로 적지 않습니다. [규칙 적용](../../site/pages/getting-started/playground/states/forced-states.ts)이 패키지 CSS의 같은 규칙을 표본에 적용합니다. 해당 규칙이 없는 상태는 `states`에서 빼면 ‘따로 비교할 모양이 없는 상태’에 표시됩니다.
+  - 화면을 가려 나란히 둘 수 없는 컴포넌트는 `separateComponents`에 이유를 적습니다.
+  - 대비는 화면에 칠해진 색을 읽어 [공용 판정](../../site/pages/foundations/states/contrast.ts)으로 확인합니다. 보이는 글자, 포커스 표시, 입력 오류 테두리만 판정합니다.
+  - 보기 설정은 공유 링크의 `props`에 `_view`, `_by`, `_themes`로 적으므로 `controls`의 `name`을 `_`로 시작하지 않습니다.
 - **미리보기 너비** — 편집기에 [PreviewWidth](../../site/components/PreviewWidth.tsx)가 들어 있으므로 다시 감싸지 않습니다. 버튼처럼 작은 컴포넌트는 가운데에 원래 크기로 놓입니다. 필드나 표가 너비를 채워야 하면 미리보기와 복사 코드의 바깥 `Box`에 `width="100%"`를 지정합니다. 고정 너비 요소가 있는 예제에는 `minPreviewWidth`로 드래그할 수 있는 최소 너비를 지정합니다. Grid 구간은 예제에 `container`를 지정한 Grid가 있을 때만 표시됩니다.
-- **검사** — 대표 조합을 [조합 편집기 검사](../../site/tests/props-playground.test.mjs)에 추가합니다. 변경 표시, 너비 조절, 링크 복원은 [공통 회귀 검사](../../site/playground-sharing.spec.cjs)가 확인합니다.
+- **검사** — 대표 조합을 [조합 편집기 검사](../../site/tests/props-playground.test.mjs)에 추가합니다. 변경 표시, 너비 조절, 링크 복원은 [공통 회귀 검사](../../site/playground-sharing.spec.cjs)가 확인합니다. 새 편집기 이름은 [코드 실행 검사](../../site/playground-live-code.spec.cjs)의 목록에 추가합니다. 상태 표본을 추가하면 [상태 비교 검사](../../site/playground-states.spec.cjs)의 `interactive`에도 실제로 조작할 부분을 적습니다. 이 검사는 표본의 색과 테두리를 실제 마우스·키보드 조작 결과와 대조합니다. 표본 설정은 [단위 검사](../../site/tests/playground-states.test.mjs)가 확인합니다.
 
 ## API 표
 

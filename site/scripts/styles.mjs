@@ -18,6 +18,9 @@ export const documentStyles = [
   'pattern-compositions.css',
   'charts.css',
   'editors.css',
+  'playground-states.css',
+  'theme-tokens.css',
+  'templates.css',
 ];
 
 export const componentStyleFiles = ['styles.css'];

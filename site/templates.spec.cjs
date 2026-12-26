@@ -1,0 +1,316 @@
+const {test, expect} = require('@playwright/test');
+const {readFile} = require('node:fs/promises');
+const {auditAxe} = require('../tests/axe.cjs');
+
+// The five templates as standalone screens (?template=<id>) and the document that offers them.
+// The files of the downloaded projects are covered by tests/templates.test.mjs.
+const titles = {
+  dashboard: '관리자 대시보드',
+  members: '회원·조직 관리',
+  orders: '주문·재고 관리',
+  permissions: '역할과 권한 설정',
+  contracts: '복합 등록과 수정',
+};
+const ids = Object.keys(titles);
+const both = {tag: ['@mobile']};
+const narrow = page => page.viewportSize().width <= 720;
+const open = async (page, id) => {
+  await page.goto(`/index.html?template=${id}`);
+  await expect(page.getByRole('heading', {level: 1})).toBeVisible();
+};
+const button = (scope, name) => scope.getByRole('button', {name, exact: typeof name === 'string'});
+const dialog = (page, name) => page.getByRole('dialog', {name});
+const menu = (page, name) => button(page.getByRole('navigation', {name: '주요 메뉴'}), name).click();
+const situation = async (page, name) => {
+  await button(page, '예제 상황').click();
+  await page.getByRole('menuitem', {name}).click();
+};
+const choose = async (page, scope, label, option) => {
+  await scope.getByRole('combobox', {name: label}).click();
+  await page.getByRole('option', {name: option}).click();
+};
+const noOverflow = page => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+
+test('dashboard: a rejection survives an error and focus moves to the list', both, async ({page}) => {
+  await open(page, 'dashboard');
+  await menu(page, '승인 요청');
+  await situation(page, '다음 저장 실패');
+  await button(page, / 반려$/).first().click();
+  const reject = dialog(page, '요청 반려'), reason = reject.getByRole('textbox'), submit = button(reject, '반려');
+  await submit.click();
+  await expect(reason).toBeFocused();
+  await reason.fill('영수증이 없습니다');
+  await submit.click();
+  await expect(reject.getByRole('alert')).toBeVisible();
+  await expect(reason).toHaveValue('영수증이 없습니다');
+  await submit.click();
+  await expect(reject).toBeHidden();
+  const title = page.getByRole('heading', {name: '기다리는 요청 3건'});
+  await expect(title).toBeFocused();
+  await button(page, / 승인$/).first().click();
+  await expect(page.getByRole('heading', {name: '기다리는 요청 2건'})).toBeFocused();
+  await page.getByText('처리 완료', {exact: true}).click();
+  await expect(page.getByText('반려 사유: 영수증이 없습니다')).toBeVisible();
+  // The overview counts the same requests.
+  await menu(page, '현황');
+  await expect(page.getByText('기다리는 요청 2건')).toBeVisible();
+  await page.getByText('최근 4주', {exact: true}).click();
+  await button(page, '강남점').click();
+  await expect(dialog(page, '강남점').getByText('많이 팔린 메뉴')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(button(page, '강남점')).toBeFocused();
+  await noOverflow(page);
+});
+
+test('members: inviting, moving several members and the last administrator', both, async ({page}) => {
+  await open(page, 'members');
+  if (narrow(page)) await expect(page.getByRole('combobox', {name: '조직', exact: true})).toHaveValue('한결제작소');
+  await button(page, '구성원 초대').click();
+  const invite = dialog(page, '구성원 초대'), email = invite.getByRole('textbox', {name: /이메일/});
+  await invite.getByRole('textbox', {name: /이름/}).fill('홍길동');
+  await page.keyboard.press('Escape');
+  await button(page, '계속 작성').click();
+  await email.fill('seoyeon.kim@hangyeol.example');
+  await button(invite, '초대 보내기').click();
+  await expect(invite.getByText('이미 등록된 이메일입니다.')).toBeVisible();
+  await expect(email).toBeFocused();
+  await email.fill('gildong@hangyeol.example');
+  await button(invite, '초대 보내기').click();
+  await expect(invite).toBeHidden();
+  await expect(button(page, '구성원 초대')).toBeFocused();
+  await expect(page.getByText('37개 항목').first()).toBeVisible();
+
+  await page.getByRole('checkbox', {name: /강민재/}).check();
+  await page.getByRole('checkbox', {name: /고은찬/}).check();
+  await button(page, '조직 이동').click();
+  const move = dialog(page, '조직 이동');
+  await button(move, '2명 이동').click();
+  await expect(move.getByRole('combobox')).toBeFocused();
+  // A parent organization can hold members too.
+  await choose(page, move, /옮길 조직/, /^사업본부/);
+  await button(move, '2명 이동').click();
+  await expect(move).toBeHidden();
+  await expect(page.getByRole('heading', {name: '한결제작소'})).toBeFocused();
+
+  await page.getByRole('checkbox', {name: /김서연/}).check();
+  await button(page, '이용 중지').click();
+  await button(dialog(page, /이용을 중지/), '이용 중지').click();
+  await expect(page.getByRole('alert')).toContainText('전체 관리자가 한 명 이상');
+  await noOverflow(page);
+});
+
+test('orders: a shortage leaves its orders selected until stock arrives', both, async ({page}) => {
+  await open(page, 'orders');
+  const heading = name => page.getByRole('heading', {level: 2, name});
+  await page.getByRole('checkbox', {name: /전체 선택/}).first().check();
+  await button(page, /건 출고$/).click();
+  const shortage = page.getByRole('alert').filter({hasText: '출고하지 못한 주문 2건'});
+  await expect(shortage).toContainText('접이식 북스탠드 1개 부족');
+  await expect(heading('출고 준비 2건')).toBeVisible();
+  await button(shortage, '부족한 재고 보기').click();
+  await expect(page.getByRole('checkbox', {name: '부족한 상품만'})).toBeChecked();
+  for (const name of ['접이식 북스탠드', '무선 충전 독서등']) {
+    await button(page, `${name} 입고`).click();
+    const receive = dialog(page, '입고 등록'), quantity = receive.locator('input').first();
+    await button(receive, '입고').click();
+    await expect(quantity).toBeFocused();
+    await quantity.fill('30');
+    await button(receive, '입고').click();
+    await expect(receive).toBeHidden();
+    await expect(heading(/부족한 상품/)).toBeFocused();
+  }
+  await menu(page, '주문');
+  await page.getByRole('checkbox', {name: /전체 선택/}).first().check();
+  await button(page, '2건 출고').click();
+  await expect(heading('출고 준비 0건')).toBeFocused();
+  // Cancelling a shipped order returns its stock and leaves a record.
+  if (narrow(page)) await choose(page, page, /주문 상태/, /출고 완료/);
+  else await page.getByText(/^출고 완료 \d+$/).click();
+  await button(page, /^O-/).first().click();
+  await button(dialog(page, / 주문$/), '주문 취소').click();
+  const cancel = dialog(page, /주문 취소$/);
+  await choose(page, cancel, /취소 사유/, '주소 오류');
+  await button(cancel, '주문 취소').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(heading(/출고 완료/)).toBeFocused();
+  await menu(page, '입출고 이력');
+  await expect(page.getByText(/출고 취소$/).first()).toBeVisible();
+  await noOverflow(page);
+});
+
+test('permissions: dependent rights, the review before saving and unsaved changes', both, async ({page}) => {
+  await open(page, 'permissions');
+  const right = (name, action) => narrow(page)
+    ? page.getByRole('group', {name, exact: true}).getByRole('checkbox', {name: action})
+    : page.getByRole('checkbox', {name: `${name} ${action}`, exact: true});
+  const role = name => narrow(page) ? choose(page, page, /^역할/, name) : button(page, new RegExp(`^${name}`)).first().click();
+  const title = page.locator('#perm-role');
+  await right('정산', '승인').check();
+  await expect(right('정산', '조회')).toBeChecked();
+  await right('주문', '조회').uncheck();
+  await expect(right('주문', '수정')).not.toBeChecked();
+  await role('재무 담당자');
+  await button(page, '계속 편집').click();
+  await expect(title).toHaveText('운영 담당자');
+  // Looking at the history keeps the draft.
+  await menu(page, '변경 이력');
+  await menu(page, '역할');
+  await expect(right('정산', '승인')).toBeChecked();
+  await button(page, '변경 확인').click();
+  const review = dialog(page, /저장할까요/);
+  await expect(review).toContainText('조회·승인 추가');
+  await expect(review).toContainText('박하은, 최준서, 정유진 외 2명');
+  await button(review, '권한 저장').click();
+  await expect(review).toBeHidden();
+  await expect(title).toBeFocused();
+  await menu(page, '변경 이력');
+  await expect(page.getByText(/정산 조회·승인 권한 추가/)).toBeVisible();
+  await menu(page, '역할');
+  await role('전체 관리자');
+  await expect(right('주문', '조회')).toBeDisabled();
+  await noOverflow(page);
+});
+
+test('contracts: an error summary, dependent fields, totals and a failed save', both, async ({page}) => {
+  await open(page, 'contracts');
+  const next = () => button(page, '다음').click();
+  const step = name => page.getByRole('heading', {level: 2, name, exact: true});
+  const field = name => page.getByRole('textbox', {name});
+  const summary = page.getByRole('group', {name: '확인할 입력'});
+  await button(page, '새 계약').click();
+  await expect(step('기본 정보')).toBeFocused();
+  await next();
+  await expect(summary).toBeFocused();
+  await button(summary, '거래처를 골라주세요.').click();
+  await expect(page.getByRole('combobox', {name: /거래처/})).toBeFocused();
+  await choose(page, page, /거래처/, /바른오피스/);
+  await field(/계약 이름/).fill('회의실 의자 구매');
+  await page.getByRole('radio', {name: '물품 공급'}).check();
+  await field(/시작일/).fill('2027-01-01');
+  await field(/종료일/).fill('2027-02-28');
+  await field(/납품 장소/).fill('3층 회의실');
+  await field(/납품일/).fill('2027-03-02');
+  await next();
+  await expect(summary).toContainText('납품일은 계약 기간 안에');
+  // The date is reported while the button is pressed. The summary closes after the click.
+  await field(/납품일/).fill('2027-02-10');
+  await next();
+  await expect(step('품목과 금액')).toBeFocused();
+
+  const item = page.getByRole('group', {name: '1번째 품목'});
+  await item.getByRole('textbox', {name: /품목/}).fill('의자');
+  await item.locator('input').nth(1).fill('3');
+  await item.locator('input').nth(2).fill('150000');
+  await page.keyboard.press('Tab');
+  await expect(page.getByText('495,000원')).toBeVisible();
+  await next();
+  await choose(page, page, /담당자/, /박하은/);
+  await choose(page, page, /승인자/, /박하은/);
+  await next();
+  await expect(summary).toContainText('다른 사람이어야');
+  await choose(page, page, /승인자/, /김서연/);
+  await page.locator('input[type=file]').setInputFiles({name: '계약서.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x')});
+  await next();
+  await situation(page, '다음 저장 실패');
+  await button(page, '계약 등록').click();
+  await expect(page.getByRole('alert')).toContainText('입력한 내용은 그대로');
+  await expect(page.getByText('계약서.pdf')).toBeVisible();
+  await button(page, '계약 등록').click();
+  await expect(page.getByRole('heading', {name: '등록한 계약 4건'})).toBeFocused();
+  await noOverflow(page);
+});
+
+test('contracts: a draft is continued, a registered contract is edited and leaving asks first', async ({page}) => {
+  await open(page, 'contracts');
+  await button(page, '새 계약').click();
+  const name = page.getByRole('textbox', {name: /계약 이름/});
+  await name.fill('네트워크 교체');
+  await button(page, '초안 저장').click();
+  await expect(page.getByText(/· 저장됨/)).toBeVisible();
+  await button(page, '목록으로').click();
+  await menu(page, '작성 중');
+  await button(page, '네트워크 교체').click();
+  await expect(name).toHaveValue('네트워크 교체');
+  await menu(page, '계약');
+  await button(page, '브랜드 웹사이트 개편').click();
+  await name.fill('브랜드 개편');
+  for (const leave of [() => button(page, '목록으로').click(), () => menu(page, '작성 중'), () => situation(page, '데이터 없이 시작')]) {
+    await leave();
+    await button(page, '계속 작성').click();
+    await expect(name).toHaveValue('브랜드 개편');
+  }
+  for (let count = 0; count < 3; count += 1) await button(page, '다음').click();
+  await button(page, '변경 저장').click();
+  await expect(button(page, '브랜드 개편')).toBeVisible();
+  await expect(page.getByRole('heading', {name: '등록한 계약 3건'})).toBeFocused();
+});
+
+for (const id of ids) {
+  test(`${id}: loading errors, empty data and axe in each theme`, {tag: ['@theme', '@mobile']}, async ({page}) => {
+    await open(page, id);
+    await expect(page).toHaveTitle(`${titles[id]} — Idenflu UI 템플릿`);
+    const audit = async () => {
+      const {unexpected, incomplete} = await auditAxe(page);
+      expect({unexpected, incomplete}).toEqual({unexpected: [], incomplete: []});
+    };
+    const views = await page.getByRole('navigation', {name: '주요 메뉴'}).getByRole('button').all();
+    for (const view of views) {
+      await view.click();
+      await expect(page.locator('.idsSkeleton-root')).toHaveCount(0);
+      await audit();
+      await noOverflow(page);
+    }
+    await situation(page, '조회 실패로 다시 열기');
+    await button(page, '다시 조회').first().click();
+    await expect(page.locator('.idsSkeleton-root')).toHaveCount(0);
+    await expect(button(page, '다시 조회')).toHaveCount(0);
+    await situation(page, '데이터 없이 시작');
+    for (const view of views) {
+      await view.click();
+      await expect(page.locator('.idsSkeleton-root')).toHaveCount(0);
+      await audit();
+      await noOverflow(page);
+    }
+  });
+}
+
+test('the document previews, shows and downloads the same project', both, async ({page}) => {
+  const requests = [];
+  page.on('request', request => requests.push(request.url()));
+  await page.goto('/index.html#/templates');
+  await expect(page.getByRole('heading', {level: 1, name: 'Templates'})).toBeVisible();
+  for (const id of ids) await expect(page.locator(`#template-${id}-title`)).toHaveText(titles[id]);
+  // Nothing runs until it is asked for.
+  await expect(page.locator('main iframe')).toHaveCount(0);
+  const section = page.locator('#template-orders');
+  await expect(section.getByRole('link', {name: '주문·재고 관리 새 탭에서 열기'})).toHaveAttribute('href', '?template=orders');
+  await button(section, '주문·재고 관리 미리보기').click();
+  const preview = page.frameLocator('iframe[title="주문·재고 관리 미리보기"]');
+  await expect(preview.getByRole('heading', {level: 1, name: '주문 관리'})).toBeVisible();
+  // The documentation styles are off, as they are missing from the downloaded project.
+  expect(await preview.locator('html').evaluate(root => [...root.ownerDocument.querySelectorAll('link[href*="docs-dist/docs"]')].map(link => link.media))).toEqual(['not all']);
+  await section.getByText('320px', {exact: true}).click();
+  await expect(preview.getByRole('combobox', {name: /주문 상태/})).toBeVisible();
+  await button(section, '주문·재고 관리 소스 보기').click();
+  await expect(page.locator('main iframe')).toHaveCount(0);
+  await choose(page, section, '주문·재고 관리 파일', 'src/orders/api.ts');
+  await expect(section.getByRole('region', {name: '주문·재고 관리 src/orders/api.ts'})).toContainText('createOrdersApi');
+  const [download] = await Promise.all([page.waitForEvent('download'), button(section, '주문·재고 관리 소스 내려받기').click()]);
+  expect(download.suggestedFilename()).toBe('idenflu-template-orders.zip');
+  const archive = await readFile(await download.path());
+  expect(archive.readUInt32LE(0)).toBe(0x04034b50);
+  expect(archive.includes('idenflu-template-orders/src/orders/api.ts')).toBe(true);
+  await expect(section.getByRole('status').filter({hasText: '내려받았습니다'})).toBeVisible();
+  await noOverflow(page);
+});
+
+test('the document is found by a screen name and an unknown template lists the known ones', async ({page}) => {
+  await page.goto('/index.html#/overview');
+  await page.keyboard.press('/');
+  await page.getByRole('combobox', {name: /검색/}).or(page.getByRole('searchbox', {name: /문서 검색/})).first().fill('재고 관리');
+  await expect(page.getByRole('option', {name: /주문·재고 관리/}).or(page.getByRole('link', {name: /주문·재고 관리/})).first()).toBeVisible();
+  await page.goto('/index.html?template=toString');
+  await expect(page.getByRole('heading', {level: 1, name: '템플릿을 찾을 수 없습니다'})).toBeVisible();
+  await page.getByRole('link', {name: /관리자 대시보드/}).click();
+  await expect(page.getByRole('heading', {level: 1, name: '매장 운영 현황'})).toBeVisible();
+});
