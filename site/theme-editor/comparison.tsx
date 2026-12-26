@@ -9,11 +9,13 @@ import {
   TableHeaderCell,
   TableRow,
 } from "@idenflu/idf-ui-react";
+import { chartColor, chartVariables } from "./chart-palette";
+import { chartWarningCount, checkChartColors } from "./chart-checks";
 import { failing } from "./contrast-panel";
 import { densityNames, densityText, modeNames, modes, Swatch, TokenLink } from "./labels";
 import type { SavedTheme } from "./library";
 import { themePresets } from "./presets";
-import type { ThemeSettings } from "./settings";
+import type { ThemeMode, ThemeSettings } from "./settings";
 import { checkThemeStates, compareThemeColors, stateRuleCount } from "./states";
 
 export type ComparedTheme = { title: string; settings: ThemeSettings };
@@ -51,6 +53,12 @@ export function CompareSelect({ value, saved, onChange }: { value: string; saved
 
 const Color = ({ color }: { color: string | null }) => (color ? <><Swatch color={color} />{color}</> : <>기본 규칙</>);
 
+const chartColors = (settings: ThemeSettings, mode: ThemeMode) => chartVariables.map((variable) => chartColor(settings, mode, variable));
+const ChartColorList = ({ colors }: { colors: readonly string[] }) => (
+  <span className="theme-editor-chart-list">{colors.map((color, index) => <span key={index}><Color color={color} /></span>)}</span>
+);
+const chartWarnings = (settings: ThemeSettings, mode: ThemeMode) => `4개 중 ${chartWarningCount(checkChartColors(settings, mode))}개`;
+
 /** What differs between the edited theme and another one, under the same checks. */
 export function ComparisonTable({ settings, compared }: { settings: ThemeSettings; compared: ComparedTheme }) {
   const other = compared.settings;
@@ -73,6 +81,17 @@ export function ComparisonTable({ settings, compared }: { settings: ThemeSetting
       label: `${modeNames[mode]} 대비 미달`, edited: result(checks, mode), other: result(otherChecks, mode),
       same: failing(checks, mode).length === failing(otherChecks, mode).length,
     })),
+    ...modes.flatMap((mode) => {
+      const [edited, compared] = [chartColors(settings, mode), chartColors(other, mode)];
+      const [warnings, otherWarnings] = [chartWarnings(settings, mode), chartWarnings(other, mode)];
+      return [
+        {
+          label: `${modeNames[mode]} 차트 색상`, edited: <ChartColorList colors={edited} />, other: <ChartColorList colors={compared} />,
+          same: edited.join() === compared.join(),
+        },
+        { label: `${modeNames[mode]} 차트 색 경고`, edited: warnings, other: otherWarnings, same: warnings === otherWarnings },
+      ];
+    }),
   ];
   const changed = rows.filter((row) => !row.same).length;
   return (

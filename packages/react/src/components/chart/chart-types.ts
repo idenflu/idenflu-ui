@@ -27,8 +27,9 @@ export interface ChartRange {
 /** Which series and categories a BarChart, LineChart or ComboChart shows. `data` and `series` stay complete. */
 export interface ChartViewProps {
   /**
-   * Turns the legend names into buttons that show and hide their series. The names then stay in the legend
-   * of a LineChart. An axis of a ComboChart leaves with its last shown series. Without a legend there are no buttons.
+   * Turns legend names into buttons. Hover or keyboard focus highlights a series. Press to hide or show it.
+   * LineChart keeps the names in the legend. A ComboChart axis leaves with its last visible series.
+   * Without a legend there are no buttons.
    */
   legendToggle?: boolean;
   /** Keys of the hidden series. The others keep their color, marker and line pattern. */

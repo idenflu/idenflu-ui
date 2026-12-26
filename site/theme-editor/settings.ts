@@ -6,6 +6,7 @@ import {
   type BrandTheme,
   type ScreenDensity,
 } from "@idenflu/idf-ui-react/theme";
+import { chartSettings, chartVariables, type ChartSettings } from "./chart-palette";
 
 /**
  * The settings of the theme editor and everything made from them. The preview and the exported
@@ -22,6 +23,8 @@ export type ThemeSettings = Readonly<{
   /** Control radius in px. */
   radius: number;
   density: ScreenDensity;
+  /** Only the chart colors that differ from the package's. Missing while none does. */
+  chart?: ChartSettings;
 }>;
 
 export const radiusRange = { min: 0, max: 16 } as const;
@@ -54,8 +57,8 @@ export function brandTheme(settings: ThemeSettings): BrandTheme {
   return {
     name: settings.name,
     common: { [radius]: `${settings.radius}px` },
-    light: { [primary]: settings.light },
-    dark: { [primary]: settings.dark },
+    light: { [primary]: settings.light, ...settings.chart?.light },
+    dark: { [primary]: settings.dark, ...settings.chart?.dark },
   };
 }
 
@@ -204,13 +207,15 @@ export function parseThemeSettings(text: string): { settings: ThemeSettings } | 
     const { name } = brand;
     if (typeof name !== "string" || !isThemeName(name))
       throw new SettingsError("brand.name은 영문자로 시작하고 영문자, 숫자, 하이픈으로 40자까지 쓸 수 있습니다.");
-    const color = (mode: ThemeMode) => {
-      const value = readGroup(brand[mode], `brand.${mode}`, [primary])[primary];
-      if (value === undefined) return defaultThemeSettings[mode];
+    const color = (mode: ThemeMode, name: string) => {
+      const value = readGroup(brand[mode], `brand.${mode}`, [primary, ...chartVariables])[name];
+      if (value === undefined) return undefined;
       const parsed = typeof value === "string" && value.startsWith("#") ? parseColor(value) : null;
-      if (!parsed) throw new SettingsError(`brand.${mode}.${primary}는 #RGB 또는 #RRGGBB 색이어야 합니다.`);
+      if (!parsed) throw new SettingsError(`brand.${mode}.${name}에는 #RGB 또는 #RRGGBB 색을 지정해야 합니다.`);
       return parsed;
     };
+    const [light = defaultThemeSettings.light, dark = defaultThemeSettings.dark] = [color("light", primary), color("dark", primary)];
+    const chart = chartSettings(color);
     // Only a missing value has a default. null is a mistake, and must not reset what is being edited.
     const { [radius]: length = `${defaultThemeSettings.radius}px` } = readGroup(brand.common, "brand.common", [radius]);
     const pixels = typeof length === "string" ? /^(\d{1,2})px$|^0$/.exec(length) : null;
@@ -220,7 +225,7 @@ export function parseThemeSettings(text: string): { settings: ThemeSettings } | 
     const { density = defaultThemeSettings.density } = file as Record<string, unknown>;
     if (!densities.includes(density as ScreenDensity))
       throw new SettingsError(`density는 ${densities.join(", ")} 중 하나여야 합니다.`);
-    return { settings: { name, light: color("light"), dark: color("dark"), radius: corner, density: density as ScreenDensity } };
+    return { settings: { name, light, dark, radius: corner, density: density as ScreenDensity, ...(chart && { chart }) } };
   } catch (error) {
     if (error instanceof SettingsError) return { error: error.message };
     throw error;

@@ -78,7 +78,7 @@
       "테마 편집기",
       "테마 에디터"
     ],
-    "description": "브랜드 색과 모서리, 화면 밀도를 정하고 앱에 적용할 CSS와 설정 파일을 내보냅니다.",
+    "description": "브랜드 색과 차트 팔레트, 모서리, 화면 밀도를 정하고 앱에 적용할 CSS와 설정 파일을 내보냅니다.",
     "searchTerms": "테마 만들기 생성기 브랜드 컬러 밀도 대비 상태별 대비 테마 저장 프리셋 테마 비교 내보내기 내려받기 theme builder generator brand density radius export createThemeCss createDensityCss data-brand data-screen-density"
   },
   {

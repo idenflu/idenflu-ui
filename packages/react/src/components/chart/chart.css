@@ -13,6 +13,8 @@
   /* Under the numbers on green and violet, which are darker than the other colors here. */
   --_ids-chart-on-deep: var(--ids-color-white);
   --_ids-chart-fill-share: 13%;
+  /* What the other series keep of their color while the legend points to one. */
+  --_ids-chart-dimmed-share: 50%;
   /* Some colors are nearly as light as each other here, so a gap keeps slices apart without color. */
   --_ids-pie-gap: 2px;
   /* Mixed into the slice at the pointer. Numbers on the default colors then need one color. */
@@ -414,7 +416,7 @@
   :where(&) :is(.idsBarChart-inside, .idsPieChart-label) {
     --_ids-white: clamp(0, (0.1833 - y) * 100000, 1);
 
-    fill: color(from var(--_ids-bar-fill) xyz-d65 calc(0.9505 * var(--_ids-white)) var(--_ids-white) calc(1.0891 * var(--_ids-white)));
+    fill: color(from var(--_ids-bar-paint, var(--_ids-bar-fill)) xyz-d65 calc(0.9505 * var(--_ids-white)) var(--_ids-white) calc(1.0891 * var(--_ids-white)));
   }
 
   /* Values inside slices and stacked bars stay lighter than totals and key legend values. */
@@ -434,6 +436,13 @@
 
       &:where([data-tone="muted"], .idsPieChart-label[data-slot="5"]) {
         fill: var(--_ids-chart-on-muted);
+      }
+    }
+
+    /* A dimmed bar is close to the card. */
+    @media screen and (forced-colors: none) {
+      :where(&) .idsBarChart-inside:where([data-dimmed="true"]) {
+        fill: var(--ids-text);
       }
     }
 
@@ -499,7 +508,7 @@
 }
 
 .idsChart-marker {
-  fill: var(--_ids-chart-series);
+  fill: var(--_ids-chart-paint, var(--_ids-chart-series));
 
   :where(.idsChart-plot) & {
     stroke: var(--ids-chart-surface, var(--ids-surface-raised));
@@ -515,6 +524,8 @@
 .idsBarChart-bar,
 .idsBarChart-hatchLine,
 .idsBarChart-inside {
+  /* What is drawn, which is fainter while the legend points to another series. */
+  --_ids-bar-paint: var(--_ids-bar-fill);
   --_ids-bar-fill: var(--_ids-chart-own, var(--ids-chart-bar-emphasis, var(--ids-chart-series-1, var(--_ids-chart-blue))));
 
   /* From the second series on, the color of the same slot in a LineChart. */
@@ -529,7 +540,7 @@
 
 .idsBarChart-fill,
 .idsBarChart-hatchLine {
-  fill: var(--_ids-bar-fill);
+  fill: var(--_ids-bar-paint);
 }
 
 .idsBarChart-hatchGround {
@@ -539,7 +550,7 @@
 .idsBarChart-outline {
   display: none;
   fill: none;
-  stroke: var(--_ids-bar-fill);
+  stroke: var(--_ids-bar-paint);
 }
 
 /* Shown in forced colors, where every series shares one color. */
@@ -590,7 +601,7 @@
 
 .idsLineChart-line {
   fill: none;
-  stroke: var(--_ids-chart-series);
+  stroke: var(--_ids-chart-paint, var(--_ids-chart-series));
   stroke-width: var(--ids-chart-line-width, 2px);
   stroke-dasharray: var(--_ids-chart-dash);
   stroke-linejoin: round;
@@ -601,6 +612,32 @@
   :where([data-dash="dash-dot"]) > & { stroke-dasharray: 9 3 2 3; }
   :where([data-emphasis="strong"]) > & { stroke-width: calc(var(--ids-chart-line-width, 2px) + 1px); }
   :where([data-emphasis="quiet"]) > & { stroke-width: calc(var(--ids-chart-line-width, 2px) * 0.75); }
+}
+
+/*
+ * While the mouse or the keyboard is on a legend button, its series keeps its color and the others
+ * move toward the card. The colors are mixed instead of made transparent, so nothing shows through a
+ * bar or a line and the numbers inside the bars still get the black or white that suits them.
+ * Paper keeps every series as it is.
+ */
+@media screen and (forced-colors: none) {
+  :is(.idsBarChart-bar, .idsBarChart-hatchLine, .idsBarChart-inside):where([data-dimmed="true"]) {
+    --_ids-bar-paint: color-mix(in srgb, var(--_ids-bar-fill) var(--_ids-chart-dimmed-share), var(--ids-chart-surface, var(--ids-surface-raised)));
+  }
+
+  :where(.idsBarChart-bordered .idsBarChart-bar[data-dimmed="true"]) > .idsBarChart-outline {
+    stroke: color-mix(in srgb, var(--ids-chart-bar-border, var(--ids-text-muted)) var(--_ids-chart-dimmed-share), var(--ids-chart-surface, var(--ids-surface-raised)));
+  }
+
+  :where(.idsChart-plot [data-series][data-dimmed="true"]) > :is(.idsLineChart-line, .idsChart-marker) {
+    --_ids-chart-paint: color-mix(in srgb, var(--_ids-chart-series) var(--_ids-chart-dimmed-share), var(--ids-chart-surface, var(--ids-surface-raised)));
+  }
+}
+
+@media screen {
+  :where([data-series][data-highlighted="true"]) > .idsLineChart-line {
+    stroke-width: calc(var(--ids-chart-line-width, 2px) + 1px);
+  }
 }
 
 .idsLineChart-leader {
@@ -983,5 +1020,24 @@
   :where(:is(.idsBarChart-root, .idsComboChart-root) .idsBarChart-bar:not([data-thin="true"])) > .idsBarChart-outline {
     display: inline;
     stroke: CanvasText;
+  }
+
+  /* No fainter system color is left for the other series, so the one the legend points to is marked instead. */
+  @media screen {
+    :where(.idsBarChart-root, .idsComboChart-root) :is(.idsBarChart-bar, .idsBarChart-hatchLine):where([data-highlighted="true"]) {
+      --_ids-bar-fill: Highlight;
+    }
+
+    :where(.idsBarChart-bar[data-highlighted="true"]) > .idsBarChart-pattern {
+      display: none;
+    }
+
+    :where(.idsChart-plot [data-highlighted="true"]) > .idsLineChart-line {
+      stroke: Highlight;
+    }
+
+    :where(.idsChart-plot [data-highlighted="true"]) > .idsChart-marker {
+      fill: Highlight;
+    }
   }
 }

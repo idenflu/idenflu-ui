@@ -39,6 +39,11 @@ const legendControls = (places: readonly LegendPlace[]) => [
   },
 ];
 
+const visibleLegends = ["auto", "top", "bottom", "right"] as const;
+const seriesLegendControls = [
+  ...legendControls([...visibleLegends, "none"]),
+  { name: "legendToggle", belongsTo: { name: "legend", values: visibleLegends } },
+] as const;
 const curveControl = { name: "curve" as const, options: [{ value: "linear" }, { value: "smooth" }, { value: "step" }] };
 
 /* BarChart */
@@ -61,6 +66,7 @@ type BarChartValues = {
   valueLabels: "auto" | "none";
   legend: LegendPlace;
   legendAlign: LegendAlign;
+  legendToggle: boolean;
   tooltip: "axis" | "none";
   grid: boolean;
   height: string;
@@ -81,6 +87,7 @@ export const barChartPlaygroundDefaults: BarChartValues = {
   valueLabels: "auto",
   legend: "auto",
   legendAlign: "start",
+  legendToggle: false,
   tooltip: "axis",
   grid: true,
   height: "auto",
@@ -99,7 +106,7 @@ export const barChartPlaygroundControls: readonly PlaygroundControl<BarChartValu
   { name: "maxBarSize", label: "maxBarSize (px)", options: [{ value: "auto" }, { value: "12" }, { value: "24" }, { value: "56" }] },
   { name: "radius", label: "--ids-chart-bar-radius", options: [{ value: "0" }, { value: "2px" }, { value: "4px" }] },
   { name: "valueLabels", options: [{ value: "auto" }, { value: "none" }] },
-  ...legendControls(["auto", "top", "bottom", "right", "none"]),
+  ...seriesLegendControls,
   { name: "tooltip", options: [{ value: "axis" }, { value: "none" }] },
   { name: "grid" },
   { name: "height", label: "height (px)", options: [{ value: "auto" }, { value: "100" }, { value: "240" }] },
@@ -127,6 +134,7 @@ function barChartProps(values: BarChartValues) {
     valueLabels: changed(values.valueLabels, "auto"),
     legend: changed(values.legend, "auto"),
     legendAlign: changed(values.legendAlign, "start"),
+    legendToggle: values.legendToggle || undefined,
     tooltip: changed(values.tooltip, "axis"),
     grid: values.grid ? undefined : false,
     height: number("height"),
@@ -145,6 +153,7 @@ export function BarChartPlaygroundExample({ values }: { values: BarChartValues }
   return (
     <Box width="100%">
       <BarChart
+        key={String(values.legendToggle)}
         label="주별 접수와 처리 완료"
         data={barRows(values)}
         categoryKey="id"
@@ -218,6 +227,7 @@ type LineChartValues = {
   markers: "auto" | "all" | "none";
   legend: LegendPlace;
   legendAlign: LegendAlign;
+  legendToggle: boolean;
   tooltip: "axis" | "none";
   colors: ColorOption;
   color: "default" | "custom";
@@ -239,6 +249,7 @@ export const lineChartPlaygroundDefaults: LineChartValues = {
   markers: "auto",
   legend: "auto",
   legendAlign: "start",
+  legendToggle: false,
   tooltip: "axis",
   colors: "default",
   color: "default",
@@ -262,7 +273,7 @@ export const lineChartPlaygroundControls: readonly PlaygroundControl<LineChartVa
     belongsTo: { name: "count", values: ["4"] },
   },
   { name: "markers", options: [{ value: "auto" }, { value: "all" }, { value: "none" }] },
-  ...legendControls(["auto", "top", "bottom", "right", "none"]),
+  ...seriesLegendControls,
   { name: "tooltip", options: [{ value: "axis" }, { value: "none" }] },
   colorsControl,
   { name: "color", label: "홈페이지의 color", options: [{ value: "default", label: "기본" }, { value: "custom", label: slate }] },
@@ -293,6 +304,7 @@ function lineChartProps(values: LineChartValues) {
     markers: changed(values.markers, "auto"),
     legend: changed(values.legend, "auto"),
     legendAlign: changed(values.legendAlign, "start"),
+    legendToggle: values.legendToggle || undefined,
     tooltip: changed(values.tooltip, "axis"),
     grid: values.grid ? undefined : false,
     height: values.height === "150" ? undefined : Number(values.height),
@@ -306,6 +318,7 @@ export function LineChartPlaygroundExample({ values }: { values: LineChartValues
   return (
     <Box width="100%">
       <LineChart
+        key={String(values.legendToggle)}
         label="채널별 접수 추이"
         data={channelWeeks}
         categoryKey="id"

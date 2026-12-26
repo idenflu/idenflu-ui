@@ -158,8 +158,9 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
   const showDetails = detailLabels?.length === ids.length;
   const total = base + (2 + (showDetails ? 1.35 : 0)) * em;
   const filled = area && allSeries.length === 1 && scale.min <= 0 && scale.max >= 0;
-  // Drawn last, so a crossing never hides the emphasized line.
-  const order = [...series.keys()].sort((a, b) => Number(series[a].key === emphasized) - Number(series[b].key === emphasized));
+  // Drawn last, so a crossing never hides the emphasized line or the one the legend points to.
+  const front = view.found ?? emphasized;
+  const order = [...series.keys()].sort((a, b) => Number(series[a].key === front) - Number(series[b].key === front));
 
   const referenceAt = reference ? Math.round(y(reference.value)) + 0.5 : 0;
   let referencePlace: Rect | null = null;
@@ -254,6 +255,7 @@ export const LineChart = React.forwardRef(function LineChart<T>(props: LineChart
                       data-series={item.key}
                       data-dash={item.dash}
                       data-emphasis={emphasized ? (strong ? "strong" : "quiet") : undefined}
+                      {...view.stateOf(item.key)}
                       style={seriesColor(item.color)}
                     >
                       <path className="idsLineChart-line" d={linePath(runPoints(lines[column], x, y), curve)} clipPath={clipPath} />

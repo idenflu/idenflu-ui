@@ -4,6 +4,8 @@ import type { ChartMessages } from "../locale/messages";
 import { rangeIndexes } from "./chart-math";
 import type { ChartRange, ChartViewProps } from "./chart-types";
 
+const leave = (key: string) => (current: string | null) => (current === key ? null : current);
+
 /**
  * The series that are drawn. Colors and markers are assigned from the whole list, so the ones that stay
  * look the same while another is hidden.
@@ -15,10 +17,30 @@ export function useSeriesView<Series extends { key: string }>(
   // The lists are only read, and every change makes a new one.
   const [hidden, setHidden] = useValue(hiddenSeries as string[] | undefined, defaultHiddenSeries as string[], onHiddenSeriesChange);
   const isHidden = (key: string) => hidden.includes(key);
+  /** Indexes of the shown series. */
+  const columns = series.flatMap((item, column) => (isHidden(item.key) ? [] : [column]));
+  const [hovered, setHovered] = React.useState<string | null>(null);
+  const [focused, setFocused] = React.useState<string | null>(null);
+  const hover = React.useCallback((key: string, on: boolean) => setHovered(on ? key : leave(key)), []);
+  const focus = React.useCallback((key: string, on: boolean) => {
+    // When Tab moves the ring, a stationary pointer must not keep a different series highlighted.
+    if (on) setHovered(null);
+    setFocused(on ? key : leave(key));
+  }, []);
+  const pointed = hovered ?? focused;
+  /** The series to find in the plot. A hidden one and a single one have nothing to stand out from. */
+  const found = columns.length > 1 && columns.some((column) => series[column].key === pointed) ? pointed : null;
   return {
     isHidden,
-    /** Indexes of the shown series. */
-    columns: series.flatMap((item, column) => (isHidden(item.key) ? [] : [column])),
+    columns,
+    found,
+    /** State attributes for the shapes and numbers of a series while one is looked for. */
+    stateOf: (key: string) => ({
+      "data-highlighted": found === key || undefined,
+      "data-dimmed": (found !== null && found !== key) || undefined,
+    }),
+    hover,
+    focus,
     toggle: (key: string) => setHidden(isHidden(key) ? hidden.filter((item) => item !== key) : [...hidden, key]),
     showAll: () => setHidden([]),
   };
@@ -145,24 +167,42 @@ export const togglePadding = 18;
 /** The name of a series beside its mark. With `view` it is a button that shows and hides the series. */
 export function ChartKey({ name, view, emphasized, label, children, after }: {
   name: string;
-  view?: Pick<SeriesView, "isHidden" | "toggle">;
+  view?: SeriesView;
   emphasized?: boolean;
   label: string;
   /** The mark. */
   children: React.ReactNode;
   after?: React.ReactNode;
 }) {
-  if (!view) return <span className="idsChart-key" data-emphasized={emphasized || undefined}>{children}{label}{after}</span>;
+  const state = { "data-emphasized": emphasized || undefined };
+  if (!view) return <span className="idsChart-key" {...state}>{children}{label}{after}</span>;
+  return <ChartToggle {...{ name, view }} {...state}>{children}<span className="idsChart-toggleName">{label}</span>{after}</ChartToggle>;
+}
+
+/** While the mouse or the keyboard is on it, its series stands out in the plot of the same chart. */
+function ChartToggle({ name, view, ...props }: { name: string; view: SeriesView; children: React.ReactNode; "data-emphasized"?: boolean }) {
+  const { hover, focus } = view;
+  // A button that is removed reports neither the mouse nor the focus leaving it.
+  React.useEffect(() => () => { hover(name, false); focus(name, false); }, [name, hover, focus]);
+  const point = (event: React.PointerEvent) => { if (event.pointerType !== "touch") hover(name, true); };
+  // Also after a key, which shows the focus ring of a button that a press focused.
+  const follow = (event: React.SyntheticEvent<HTMLElement>) => focus(name, event.currentTarget.matches(":focus-visible"));
   return (
     <button
       type="button"
       className="idsChart-key idsChart-toggle"
       aria-pressed={!view.isHidden(name)}
-      data-emphasized={emphasized || undefined}
       onClick={() => view.toggle(name)}
-    >
-      {children}<span className="idsChart-toggleName">{label}</span>{after}
-    </button>
+      // A finger has no hover, and its tap already shows or hides the series.
+      onPointerEnter={point}
+      onPointerMove={point}
+      onPointerLeave={() => hover(name, false)}
+      onPointerCancel={() => hover(name, false)}
+      onFocus={follow}
+      onKeyUp={follow}
+      onBlur={() => focus(name, false)}
+      {...props}
+    />
   );
 }
 

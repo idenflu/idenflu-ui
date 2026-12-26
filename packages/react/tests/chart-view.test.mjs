@@ -110,6 +110,10 @@ test('a chart without the options has neither buttons nor range controls, and a 
   }
 });
 
+/** Which series the legend points to, and which it does not. */
+const marks = view => Object.fromEntries(view.all('.idsChart-plot [data-series]').map(node =>
+  [node.dataset.series, node.dataset.highlighted ? 'highlighted' : node.dataset.dimmed ? 'dimmed' : 'plain']));
+
 test('the legend hides and restores a series, and the others keep their look', async () => {
   const changes = [];
   for (const [chart, slots] of [[line, looks], [bar, barSlots], [combo, comboSlots]]) {
@@ -129,7 +133,10 @@ test('the legend hides and restores a series, and the others keep their look', a
       await view.click(view.button('모두 표시'));
       assert.deepEqual(changes.pop(), []);
       assert.equal(document.activeElement, view.toggles()[1], 'the focus moves to a series that is back');
+      // While the focus is on its button, the series stands out from the others.
+      assert.deepEqual(marks(view), { phone: 'highlighted', web: 'dimmed', mail: 'dimmed', visit: 'dimmed' });
       await view.key('Escape');
+      await act(async () => document.activeElement.blur());
       await view.render(chart({ legendToggle: true, value: 'w1' }));
       assert.equal(markup(view), first);
     } finally { await view.dispose(); }
@@ -216,6 +223,7 @@ test('two series over weeks 3 to 6 read their own values, and a reset returns to
       await view.click(view.button('전체 보기'));
       assert.equal(ranges.length, 3, 'there is nothing left to reset');
       await view.click(view.button('모두 표시'));
+      await act(async () => document.activeElement.blur());
       assert.equal(markup(view), first);
     } finally { await view.dispose(); }
   }

@@ -28,7 +28,7 @@ const sharedProps: readonly APIPropertyRow[] = [
 ];
 
 const viewProps: readonly APIPropertyRow[] = [
-  ["legendToggle", "false", "범례의 이름을 누르면 그 계열을 숨기거나 다시 표시합니다. 하나라도 숨기면 ‘모두 표시’가 나타납니다. LineChart는 이름을 선 끝 대신 범례에 표시합니다. legend가 none이면 버튼이 없습니다."],
+  ["legendToggle", "false", "범례 이름에 마우스를 올리거나 키보드 포커스를 주면 해당 계열이 강조됩니다. 누르면 숨기거나 다시 표시합니다. 하나라도 숨기면 ‘모두 표시’가 나타납니다. LineChart는 이름을 선 끝 대신 범례에 표시합니다. legend가 none이면 버튼이 없습니다."],
   ["hiddenSeries", "undefined", "숨길 계열의 key 목록입니다. 앱이 관리할 때 지정하며 legendToggle 없이도 적용됩니다. 눈금, 합계, 툴팁과 스크린 리더의 값은 남은 계열로 계산하고, 남은 계열의 색·마커·선 패턴은 바뀌지 않습니다."],
   ["defaultHiddenSeries", "[]", "앱이 관리하지 않을 때 처음 숨길 계열입니다. data가 바뀌어도 숨긴 상태를 유지합니다."],
   ["onHiddenSeriesChange", "undefined", "범례에서 계열을 숨기거나 다시 표시하면 숨긴 key 목록 전체를 전달합니다."],

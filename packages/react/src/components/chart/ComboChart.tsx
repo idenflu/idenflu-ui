@@ -116,7 +116,9 @@ export const ComboChart = React.forwardRef(function ComboChart<T>(props: ComboCh
   const zero = axes.map(({ scale, size }) => -scale.min / size);
 
   const bars = series.flatMap((item, column) => (item.type === "bar" ? [column] : []));
-  const lines = series.flatMap((item, column) => (item.type === "line" ? [column] : []));
+  // The line that the legend points to is drawn last, so no other one crosses it.
+  const lines = series.flatMap((item, column) => (item.type === "line" ? [column] : []))
+    .sort((a, b) => Number(series[a].key === view.found) - Number(series[b].key === view.found));
   const lanes = Math.max(1, bars.length);
   const usualGap = lanes === 1 ? 0 : step >= 24 ? 4 : step >= 10 ? 1 : 0.5;
   // At full range, leave more space for each bar than for the gap next to it, as in a BarChart.
@@ -265,7 +267,7 @@ export const ComboChart = React.forwardRef(function ComboChart<T>(props: ComboCh
                     const tip = y(zero[column] + part * shown), foot = y(zero[column]);
                     return (
                       <BarShape
-                        key={`${item.key}-${ids[index]}`} {...lookOf(item)} color={item.color} series={item.key} end={part < 0 ? "bottom" : "top"} thin={thin}
+                        key={`${item.key}-${ids[index]}`} {...lookOf(item)} color={item.color} series={item.key} end={part < 0 ? "bottom" : "top"} thin={thin} state={view.stateOf(item.key)}
                         x={lane(index, at)} y={Math.min(tip, foot)} width={bar} height={Math.max(0.5, Math.abs(tip - foot))}
                       />
                     );
@@ -275,7 +277,7 @@ export const ComboChart = React.forwardRef(function ComboChart<T>(props: ComboCh
                   const item = series[column] as ComboChartLineSeries, slot = lineSlot(item), parts = partOf(column);
                   const path = linePath(runPoints(parts, center, y), curve);
                   return (
-                    <g key={item.key} data-slot={slot + 1} data-series={item.key} data-dash={item.dash} style={seriesColor(item.color)}>
+                    <g key={item.key} data-slot={slot + 1} data-series={item.key} data-dash={item.dash} {...view.stateOf(item.key)} style={seriesColor(item.color)}>
                       <path className="idsComboChart-casing" d={path} clipPath={clipPath} />
                       <path className="idsLineChart-line" d={path} clipPath={clipPath} />
                       {parts.map((part, index) => part !== null && (

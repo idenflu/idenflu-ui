@@ -22,6 +22,8 @@ import {
 import { DownloadIcon, XIcon } from "@idenflu/idf-ui-react/icons";
 import type { ScreenDensity } from "@idenflu/idf-ui-react/theme";
 import { documentHref } from "../../../document-routes";
+import { ChartPanel, chartSummary } from "../../../theme-editor/chart-panel";
+import { ColorField, focusColorField } from "../../../theme-editor/color-field";
 import { ComparisonTable, comparedSettings, comparedTheme, CompareSelect } from "../../../theme-editor/comparison";
 import { ContrastPanel, failing, stateSummary } from "../../../theme-editor/contrast-panel";
 import { densityNames, densityText, download, modeNames, modes } from "../../../theme-editor/labels";
@@ -33,7 +35,6 @@ import {
   createThemeOutput,
   defaultThemeSettings,
   isThemeName,
-  parseColor,
   parseThemeSettings,
   radiusRange,
   themeBuildScript,
@@ -56,52 +57,6 @@ const views: readonly { value: View; label: string }[] = [
   { value: "light", label: "라이트" },
   { value: "dark", label: "다크" },
 ];
-
-/** The picker and the text field edit one color. Text that is not a color yet changes nothing. */
-function ColorField({ label, value, onChange, action }: {
-  label: string;
-  value: string;
-  onChange: (color: string) => void;
-  action?: React.ReactNode;
-}) {
-  const [draft, setDraft] = React.useState(value);
-  const [focused, setFocused] = React.useState(false);
-  // The picker or a suggested color replaces the text; typing #abc keeps the short form.
-  React.useEffect(() => setDraft((text) => (parseColor(text) === value ? text : value)), [value]);
-  // An unfinished color is not a mistake until the field is left.
-  const typing = focused && /^#?[\da-f]{0,6}$/i.test(draft.trim());
-  const error = parseColor(draft) || typing ? undefined : `#RGB나 #RRGGBB로 입력해주세요. 지금은 ${value} 색을 사용합니다.`;
-  return (
-    <div className="theme-editor-color">
-      <span aria-hidden="true">{label}</span>
-      <input
-        type="color"
-        aria-label={`${label} 고르기`}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
-      <TextField
-        label={label}
-        hideLabel
-        value={draft}
-        error={error}
-        spellCheck={false}
-        autoComplete="off"
-        onFocus={() => setFocused(true)}
-        onBlur={() => {
-          setFocused(false);
-          if (parseColor(draft)) setDraft(value);
-        }}
-        onChange={(event) => {
-          setDraft(event.target.value);
-          const color = parseColor(event.target.value);
-          if (color) onChange(color);
-        }}
-      />
-      {action}
-    </div>
-  );
-}
 
 function NameField({ value }: { value: string }) {
   const [draft, setDraft] = React.useState(value);
@@ -227,6 +182,11 @@ function ExportTabs({ settings }: { settings: ThemeSettings }) {
               <p>
                 테마 전환과 <code>color-scheme</code>은 <Link href={documentHref("installation", "installation-theme-title")}>Installation의 테마 설정</Link>을 따릅니다.
               </p>
+              {settings.chart && (
+                <p>
+                  이 설정에는 차트 색이 들어 있습니다. JSON으로 CSS를 만들려면 <code>createThemeCss</code>가 차트 색상 변수를 지원하는 <code>@idenflu/idf-ui-react</code> 버전이 필요합니다. 내려받은 CSS 파일은 그대로 쓸 수 있습니다.
+                </p>
+              )}
               <p>여러 앱에서 설정을 공유할 때는 JSON을 저장소에 두고 빌드에서 CSS를 만듭니다. 색을 바꿔도 설정 파일만 고치면 됩니다.</p>
               <CodeBlock code={themeBuildScript(settings)} language="javascript" copy aria-label="테마 CSS 생성 코드" />
             </div>
@@ -253,6 +213,7 @@ export function ThemeEditorPage() {
   const [notice, setNotice] = React.useState<Notice>({ text: "", file: "" });
   const exportHeading = React.useRef<HTMLHeadingElement>(null);
   const contrastHeading = React.useRef<HTMLHeadingElement>(null);
+  const chartHeading = React.useRef<HTMLHeadingElement>(null);
   const status = React.useRef<HTMLParagraphElement>(null);
   const id = React.useId();
   const saved = library.status === "ready" ? library.themes : [];
@@ -260,7 +221,8 @@ export function ThemeEditorPage() {
   const other = compared && comparedSettings(compared.settings, settings);
   /** Replaces the whole edit and keeps the one before, so a preset or a reset never loses work. */
   const replace = (next: ThemeSettings, done: string, undoable = true) => {
-    setThemeSettings(next);
+    // Settings without chart colors have no key for them, and must not keep the ones edited before.
+    setThemeSettings({ chart: undefined, ...next });
     setGeneration((value) => value + 1);
     setNotice({ text: done, file: themeJsonFile(next), previous: undoable && !sameSettings(next, settings) ? settings : undefined });
   };
@@ -280,7 +242,7 @@ export function ThemeEditorPage() {
       onClick={(event) => {
         setThemeSettings({ [mode]: adjusted(mode) });
         // The button goes away once the color passes, so its field takes the focus.
-        event.currentTarget.closest(".theme-editor-color")?.querySelector<HTMLInputElement>('input:not([type="color"])')?.focus();
+        focusColorField(event.currentTarget);
       }}
     >
       권장 대비로 조정
@@ -336,6 +298,9 @@ export function ThemeEditorPage() {
               <ul>{modes.map((mode) => <li key={mode}>{stateSummary(checks, mode)}</li>)}</ul>
             </div>
             <Button variant="outline" color="secondary" size="sm" onClick={() => goTo(contrastHeading)}>상태별 결과 보기</Button>
+            <h3>차트 색상</h3>
+            <ul>{modes.map((mode) => <li key={mode}>{chartSummary(settings, mode)}</li>)}</ul>
+            <Button variant="outline" color="secondary" size="sm" onClick={() => goTo(chartHeading)}>차트 색상 편집</Button>
           </div>
           <div className="theme-editor-option">
             <p aria-hidden="true"><span>모서리</span><span>{settings.radius}px</span></p>
@@ -433,6 +398,7 @@ export function ThemeEditorPage() {
           미리보기에만 적용하며 문서의 화면 조정과 저장된 설정은 바꾸지 않습니다. 편집한 테마는 이 탭을 닫을 때까지 유지합니다. 계속 쓰려면 테마 저장에서 이름을 붙여주세요.
         </p>
       </section>
+      <ChartPanel key={generation} settings={settings} compared={compared && other ? { title: compared.title, settings: other } : null} headingRef={chartHeading} headingId={`${id}-chart`} />
       <ContrastPanel settings={settings} checks={checks} headingRef={contrastHeading} headingId={`${id}-contrast`} />
       <section className="theme-editor-export" aria-labelledby={`${id}-export`}>
         <h2 id={`${id}-export`} ref={exportHeading} tabIndex={-1}>내보내기</h2>

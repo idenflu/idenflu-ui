@@ -2,6 +2,7 @@ import tokens from "@idenflu/idf-ui-react/tokens.json";
 import { densityPresets, type ScreenDensity } from "@idenflu/idf-ui-react/theme";
 import * as React from "react";
 import { documentHref } from "../document-routes";
+import { chartNumber, chartVariables } from "./chart-palette";
 import type { ThemeMode, ThemeSettings } from "./settings";
 
 export const modeNames: Readonly<Record<ThemeMode, string>> = { light: "라이트", dark: "다크" };
@@ -35,6 +36,10 @@ export function ThemeSummary({ settings }: { settings: ThemeSettings }) {
       ))}
       <span>모서리 {settings.radius}px</span>
       <span>밀도 {densityNames[settings.density]}</span>
+      {modes.flatMap((mode) => chartVariables.map((variable) => {
+        const color = settings.chart?.[mode]?.[variable];
+        return color && <span key={mode + variable}><Swatch color={color} />{modeNames[mode]} 차트 {chartNumber(variable)} {color}</span>;
+      }))}
     </span>
   );
 }

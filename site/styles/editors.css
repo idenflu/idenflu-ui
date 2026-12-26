@@ -451,7 +451,7 @@
   }
 }
 
-.theme-editor-contrast > p {
+:is(.theme-editor-charts, .theme-editor-contrast) > p {
   max-width: 48rem;
 }
 
@@ -511,6 +511,94 @@
   & [data-passed="false"] > p > strong {
     color: var(--ids-text-danger);
   }
+}
+
+.theme-editor-charts {
+  container-type: inline-size;
+}
+
+.theme-editor-chart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* Share the heading, status, two color rows and each preview across both themes. */
+  grid-template-rows: subgrid;
+  grid-row: span 5;
+  align-self: stretch;
+  justify-items: start;
+  gap: var(--ids-space-04);
+  min-width: 0;
+
+  &:has(> .theme-preview + .theme-preview) {
+    grid-row: span 6;
+  }
+
+  & > p {
+    margin: 0;
+  }
+
+  & > .theme-preview {
+    justify-self: stretch;
+  }
+}
+
+.theme-editor-chart-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  justify-self: stretch;
+  gap: var(--ids-space-02);
+  min-height: var(--ids-control-base-height);
+
+  & > h3 {
+    margin: 0;
+    font-size: var(--ids-font-size-title);
+    font-weight: var(--ids-font-weight-semibold);
+    line-height: var(--ids-line-height-title);
+  }
+}
+
+.theme-editor-chart-colors {
+  display: grid;
+  grid-row: span 2;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ids-space-04);
+  align-content: start;
+  justify-self: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container (min-width: 27rem) {
+  .theme-editor-chart-colors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: subgrid;
+  }
+}
+
+.theme-editor-chart-result {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: var(--ids-space-01) var(--ids-space-02);
+
+  & > p {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--ids-text-secondary);
+    font-size: var(--ids-font-size-caption);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--ids-line-height-caption);
+  }
+
+  & strong {
+    color: var(--ids-text-danger);
+  }
+}
+
+.theme-editor-chart-list {
+  display: grid;
 }
 
 .theme-editor-fix {
@@ -620,7 +708,7 @@
     overflow-y: auto;
   }
 
-  .theme-editor > :is(.theme-editor-contrast, .theme-editor-export) {
+  .theme-editor > :is(.theme-editor-charts, .theme-editor-contrast, .theme-editor-export) {
     grid-column: 1 / -1;
   }
 }

@@ -81,12 +81,12 @@ const combinations={
   TreeGrid:[{data:'lazy',selectionMode:'single'},{data:'empty',sortable:true},{selectionMode:'multiple',size:'sm',showColumnDividers:true}],
   BarChart:[
     {orientation:'horizontal',bordered:true,referenceLine:true,height:'240',colors:'list',legend:'right',legendAlign:'center'},
-    {stacked:true,color:'custom',radius:'4px',incomplete:true},
+    {stacked:true,color:'custom',radius:'4px',incomplete:true,legendToggle:true},
     {dates:true,grid:false,legend:'none',tooltip:'none',valueLabels:'none',maxBarSize:'56'},
   ],
   LineChart:[
     {count:'1',area:true,domain:'pair',referenceLine:true,curve:'step'},
-    {emphasizedKey:'mail',markers:'all',legend:'top',lineWidth:'3px',colors:'theme',curve:'smooth'},
+    {emphasizedKey:'mail',markers:'all',legend:'top',legendToggle:true,lineWidth:'3px',colors:'theme',curve:'smooth'},
     {count:'2',color:'custom',marker:'triangle',dash:'dotted',markers:'none',tooltip:'none',legend:'bottom',legendAlign:'end'},
   ],
   Sparkline:[{area:true,height:'40',curve:'step'},{color:'neutral',endMarker:false,curve:'smooth'}],
@@ -238,7 +238,9 @@ test('chart code writes only changed options and the data they read',()=>{
   assert.match(named,/legend="right"/);
   assert.doesNotMatch(named,/ChartMarker|<li/,'names are not written twice');
   // Options for one count of series, or for a visible legend, are offered only with it.
-  assert.deepEqual(LineChart.controls.filter(control=>control.belongsTo).map(({name,belongsTo})=>[name,belongsTo.values]),[['area',['1']],['emphasizedKey',['4']],['legendAlign',['auto','top','bottom','right']]]);
+  const visible=['auto','top','bottom','right'];
+  assert.deepEqual(LineChart.controls.filter(control=>control.belongsTo).map(({name,belongsTo})=>[name,belongsTo.values]),[['area',['1']],['emphasizedKey',['4']],['legendAlign',visible],['legendToggle',visible]]);
+  for(const code of [bar,line]) assert.match(code({legendToggle:true}),/^ {8}legendToggle$/m);
 });
 
 test('changing the Spinner shape leaves no option of the previous shape in the values, code or link',()=>{

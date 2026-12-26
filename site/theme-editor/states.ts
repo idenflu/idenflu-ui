@@ -9,6 +9,7 @@ import {
   type ContrastRole,
   type Rgba,
 } from "../pages/foundations/states/contrast";
+import { chartDefaults } from "./chart-palette";
 import { brandTheme, createThemeOutput, readableBrandColor, type ThemeMode, type ThemeSettings } from "./settings";
 
 /**
@@ -166,7 +167,10 @@ export function paintedRatio(over: Rgba, under: Rgba): number {
 
 const packageValues = (mode: ThemeMode) =>
   Object.entries(tokens.color).map(([name, token]) => [name, token[mode].css] as const);
-const defaults = { light: packageValues("light"), dark: packageValues("dark") };
+const defaults = {
+  light: [...packageValues("light"), ...Object.entries(chartDefaults.light)],
+  dark: [...packageValues("dark"), ...Object.entries(chartDefaults.dark)],
+};
 
 /** The colors a theme area ends up with: the package colors under the generated brand block. */
 export function themeValues(settings: ThemeSettings, mode: ThemeMode): ReadonlyMap<string, string> {
@@ -175,12 +179,14 @@ export function themeValues(settings: ThemeSettings, mode: ThemeMode): ReadonlyM
   const start = css.indexOf(selector) + selector.length;
   const values = new Map<string, string>(defaults[mode]);
   for (const [, name, value] of css.slice(start, css.indexOf("}", start)).matchAll(/(--ids-[\w-]+): ([^;]+);/g)) {
-    if (name in tokens.control) continue;
-    if (value === "initial") values.delete(name);
-    else values.set(name, value);
+    // initial leaves the value the package falls back to, or none.
+    if (!(name in tokens.control) && value !== "initial") values.set(name, value);
   }
   return values;
 }
+
+/** An opaque color of a theme area. */
+export const paintedColor = (values: ReadonlyMap<string, string>, name: string) => paint(`var(${name})`, values);
 
 const publicTokens = (css: string, values: ReadonlyMap<string, string>): string[] => {
   // A fallback is read only when the name before it has no value.
@@ -212,7 +218,7 @@ export const checkThemeStates = (settings: ThemeSettings): StateCheck[] =>
   [...checkMode(settings, "light"), ...checkMode(settings, "dark")];
 
 const channels = (color: string) => [1, 3, 5].map((start) => parseInt(color.slice(start, start + 2), 16));
-const toward = (color: string, end: number, amount: number) =>
+export const toward = (color: string, end: number, amount: number) =>
   `#${channels(color).map((channel) => Math.round(channel + (end - channel) * amount).toString(16).padStart(2, "0")).join("")}`;
 
 /** Whether a theme's color meets every state check and every notice of the package's generator. */

@@ -26,6 +26,7 @@ const optionalColors = [
   "--ids-toast-on-danger", "--ids-toast-on-info", "--ids-toast-on-success", "--ids-toast-on-warning",
   "--ids-border-field", "--ids-border-field-hover", "--ids-field-error-text", "--ids-selection-checked-mark",
   "--ids-date-picker-selected-bg-hover", "--ids-date-picker-selected-text",
+  "--ids-chart-series-1", "--ids-chart-series-2", "--ids-chart-series-3", "--ids-chart-series-4",
 ] as const;
 type Color = `--ids-${Role}` | typeof optionalColors[number];
 type Settings = Partial<Record<Color | Dimension, string>>;

@@ -1,6 +1,7 @@
 import tokens from "@idenflu/idf-ui-react/tokens.json";
 import { createThemeCss, type BrandTheme } from "@idenflu/idf-ui-react/theme";
 import type { PreviewStage } from "../components/PreviewWidth";
+import { chartVariables } from "./chart-palette";
 import { createThemeOutput, themeAttributes, type ThemeMode, type ThemeSettings } from "./settings";
 
 /*
@@ -23,7 +24,7 @@ const everyColor: BrandTheme["light"] = {
 };
 const optional = [...new Set([...createThemeCss({ name: "probe", light: everyColor }).css.matchAll(/(--ids-[\w-]+): initial;/g)]
   .map(([, name]) => name))];
-const unset = [...optional, "--ids-badge-base-font-size", "--ids-badge-base-line-height"];
+const unset = [...optional, ...chartVariables, "--ids-badge-base-font-size", "--ids-badge-base-line-height"];
 
 const baseline = `:where(.${scopeClass}) {\n${[...defaults, ...unset.map((name) => [name, "initial"])]
   .map(([name, value]) => `  ${name}: ${value};`).join("\n")}\n}`;

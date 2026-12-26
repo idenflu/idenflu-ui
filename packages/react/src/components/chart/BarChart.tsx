@@ -364,7 +364,7 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
           {anyIncomplete && series.map((item, column) => (
             <pattern key={item.key} id={hatch(column)} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <rect className="idsBarChart-hatchGround" width="6" height="6" />
-              <rect className="idsBarChart-hatchLine" data-tone={looks[column].tone} data-slot={looks[column].slot} style={seriesColor(item.color)} width="2.6" height="6" />
+              <rect className="idsBarChart-hatchLine" data-tone={looks[column].tone} data-slot={looks[column].slot} {...view.stateOf(item.key)} style={seriesColor(item.color)} width="2.6" height="6" />
             </pattern>
           ))}
           {patterns.map(([pattern, slot = 1]) => pattern && <BarPattern key={pattern} id={pattern} slot={slot} />)}
@@ -400,6 +400,7 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
                 fill={incomplete(index) ? `url(#${hatch(entry.series)})` : undefined}
                 end={!entry.outer ? undefined : across ? (entry.to < 0 ? "left" : "right") : entry.to < 0 ? "bottom" : "top"}
                 thin={thin}
+                state={view.stateOf(item.key)}
                 {...frame(index, entry)}
               />
             );
@@ -416,6 +417,7 @@ export const BarChart = React.forwardRef(function BarChart<T>(props: BarChartPro
               data-inside={inside}
               data-tone={look?.tone}
               data-slot={look?.slot}
+              {...(inside && view.stateOf(series[column!].key))}
               style={inside ? seriesColor(series[column!].color) : undefined}
               x={box.x + (anchor === "start" ? 0 : anchor === "end" ? box.width : box.width / 2)}
               y={box.y + 0.9 * em}

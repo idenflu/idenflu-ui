@@ -36,11 +36,31 @@ test('공통값과 각 모드의 재정의를 구분하고 명시한 색과 참�
   assert.match(css, /--ids-primary-control-hover: initial;/);
 });
 
+test('차트에 지정한 계열 색만 출력하고 생략한 테마에서는 기본 팔레트로 돌아간다', () => {
+  const {css, warnings} = createThemeCss({
+    name:'charts', common:{'--ids-chart-series-2':'var(--ids-success)'},
+    light:{'--ids-chart-series-1':'#fff', '--ids-chart-series-3':'#3067ad'},
+    dark:{'--ids-chart-series-4':'#ac9'},
+  });
+  const [light, dark] = css.split('}');
+  for (const rule of [light, dark]) assert.match(rule, /--ids-chart-series-2: var\(--ids-success\);/);
+  assert.match(light, /--ids-chart-series-1: #fff;/);
+  assert.match(light, /--ids-chart-series-3: #3067ad;/);
+  assert.match(light, /--ids-chart-series-4: initial;/);
+  assert.match(dark, /--ids-chart-series-1: initial;/);
+  assert.match(dark, /--ids-chart-series-3: initial;/);
+  assert.match(dark, /--ids-chart-series-4: #ac9;/);
+  assert.deepEqual(warnings, []);
+  assert.doesNotMatch(createThemeCss(brands[0]).css, /--ids-chart-/);
+});
+
 test('빌드 오류에 잘못된 브랜드, 범위, 변수와 원인이 포함된다', () => {
   assert.throws(() => createThemeCss({name:'"] { }'}), /data-brand/);
   for (const [section, key, value, reason] of [
     ['common','--_ids-control-step','42px','공개 변수'],
     ['dark','--ids-primry','#123','공개 변수'],
+    ['dark','--ids-chart-series-5','#123','공개 변수'],
+    ['light','--ids-chart-series-1','not-a-color','색'],
     ['light','--ids-font-size-base','14px','범위'],
     ['global','--ids-control-radius','2px','범위'],
     ['dark','--ids-control-base-height','-1em','px'],

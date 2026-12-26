@@ -26,7 +26,7 @@ export const BarPattern = ({ id, slot }: { id: string; slot: number }) => (
   </pattern>
 );
 
-export function BarShape({ tone, slot, pattern, color, series, fill, end, thin, ...box }: Rect & BarLook & {
+export function BarShape({ tone, slot, pattern, color, series, fill, end, thin, state, ...box }: Rect & BarLook & {
   color?: string;
   series?: string;
   fill?: string;
@@ -34,6 +34,8 @@ export function BarShape({ tone, slot, pattern, color, series, fill, end, thin, 
   end?: "top" | "bottom" | "left" | "right";
   /** Too thin for an outline. */
   thin?: boolean;
+  /** Whether the legend points to this series or to another one. */
+  state?: { "data-highlighted"?: boolean; "data-dimmed"?: boolean };
 }) {
   const { width, height } = box;
   const inset = 0.5;
@@ -55,6 +57,7 @@ export function BarShape({ tone, slot, pattern, color, series, fill, end, thin, 
       data-series={series}
       data-incomplete={fill ? true : undefined}
       data-thin={thin || undefined}
+      {...state}
       style={seriesColor(color)}
     >
       <rect className="idsBarChart-fill" data-end={end} style={fill ? { fill } : undefined} {...shape(0, width, height)} />
