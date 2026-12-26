@@ -5,12 +5,62 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
-import { changedFiles, clearPrevious, judge, mappings, merge, readSources, readSpecs, selectAffected, summary } from '../scripts/affected-tests.mjs';
+import { changedFiles, clearPrevious, directLimit, judge, mappings, merge, readSources, readSpecs, selectAffected, summary } from '../scripts/affected-tests.mjs';
 
 const specs = readSpecs();
 const sources = readSources();
 const select = changes => selectAffected({ changes, specs, sources });
 const changed = (...paths) => paths.map(path => ({ status: 'M', path }));
+const direct = changes => selectAffected({ mode: 'direct', changes, specs, sources });
+
+test('routine checks do not widen for generated API data, layouts, or shared changes', () => {
+  const common = changed('site/public-api.generated.json', 'site/scripts/check-api-docs.mjs',
+    'packages/react/src/styles/shared.css', '.github/workflows/quality.yml');
+  assert.equal(direct(common).scope, 'none');
+  const plan = direct([...common, ...changed('site/layout-samples.tsx', 'packages/react/src/components/tabs/Tabs.tsx')]);
+  assert.equal(plan.scope, 'direct');
+  assert.ok(plan.files.tests.includes('tests/tabs-menu.spec.js'));
+  assert.ok(plan.files.site.includes('site/layout-patterns.spec.cjs'));
+  assert.ok(plan.files.site.includes('site/tabs-close-many.spec.cjs'));
+  assert.ok(!plan.files.site.includes('site/examples.spec.cjs'));
+  assert.throws(() => direct(undefined), /기준 확인 실패/);
+});
+
+test('direct checks prioritize edited tests, same-name sources and examples within the limit', () => {
+  const plan = direct([
+    ...changed('packages/react/src/components/data-grid/data-grid-server.ts', 'site/charts-support.spec.cjs'),
+    { status: 'R', from: 'packages/react/src/components/tabs/old.tsx', path: 'docs/moved.md' },
+    { status: 'D', path: 'tests/gone.spec.js' },
+  ]);
+  const selected = Object.values(plan.files).flat();
+  assert.equal(selected.length, directLimit);
+  assert.ok(selected.includes('site/charts-support.spec.cjs'));
+  assert.ok(selected.includes('tests/data-grid-server.spec.js'));
+  assert.ok(selected.includes('site/data-grid-server.spec.cjs'));
+  assert.ok(selected.some(file => file.startsWith('tests/tabs-')));
+  assert.ok(plan.deferred.length > 0);
+  assert.ok([...selected, ...plan.deferred].every(file => Object.hasOwn(specs, file)));
+  assert.ok(plan.deferred.every(file => !selected.includes(file)));
+  assert.match(summary({ ...plan, mode: 'direct', base: 'abc' }), /전체 검사로 미룬 파일/);
+});
+
+test('manual full checks ignore an empty diff and do not depend on a base', () => {
+  for (const changes of [[], undefined]) {
+    const plan = selectAffected({ mode: 'full', changes, specs, sources });
+    assert.equal(plan.scope, 'full');
+    assert.deepEqual(Object.values(plan.files).flat().sort(), Object.keys(specs).sort());
+    assert.match(summary({ ...plan, mode: 'full' }), /--mode full/);
+  }
+  assert.throws(() => selectAffected({ mode: 'other', specs, sources }), /알 수 없는 검사 범위/);
+});
+
+test('large sets of edited tests include both suites and account for every deferred file', () => {
+  const files = Object.keys(specs);
+  const plan = direct(changed(...files));
+  assert.equal(plan.files.tests.length, directLimit / 2);
+  assert.equal(plan.files.site.length, directLimit / 2);
+  assert.deepEqual([...plan.files.tests, ...plan.files.site, ...plan.deferred].sort(), files.sort());
+});
 
 test('changed components select their own behavior checks and documentation checks', () => {
   const plan = select(changed(
@@ -174,6 +224,8 @@ test('smoke tags stay inside the smoke files and the workflow runs both', async 
   }
   const workflow = await readFile(resolve('.github/workflows/quality.yml'), 'utf8');
   assert.ok(workflow.indexOf('npm run test:smoke') < workflow.indexOf('node scripts/affected-tests.mjs'));
+  assert.match(workflow, /affected-tests\.mjs --mode direct/);
+  assert.doesNotMatch(workflow, /steps\.build\.outcome|release-compat\.mjs/);
   assert.match(workflow, /fetch-depth: 0/);
   assert.match(workflow, /--smoke "\$RUNNER_TEMP\/browser\.json"/);
   for (const prefixes of Object.values(mappings)) {
@@ -181,4 +233,22 @@ test('smoke tags stay inside the smoke files and the workflow runs both', async 
       assert.ok(Object.keys(specs).some(file => file.split('/')[1].startsWith(prefix)), prefix);
     }
   }
+});
+
+test('release uses a read-only full run and Pages rebuilds the checked source without repeated checks', async () => {
+  const read = name => readFile(resolve(`.github/workflows/${name}.yml`), 'utf8');
+  const full = await read('full-checks');
+  assert.match(full, /workflow_dispatch:/);
+  assert.match(full, /workflow_call:/);
+  assert.match(full, /affected-tests\.mjs --mode full/);
+  assert.match(full, /release-compat\.mjs/);
+  assert.doesNotMatch(full, /: write|--smoke /);
+  const publish = await read('publish-react');
+  assert.match(publish, /uses: \.\/\.github\/workflows\/full-checks\.yml/);
+  assert.match(publish, /publish:\s+needs: full-checks/);
+  assert.match(publish, /RELEASE_CHECKED_SHA: .*needs\.full-checks\.outputs\.sha/);
+  const pages = await read('pages');
+  assert.match(pages, /node scripts\/pages-source\.mjs/);
+  assert.match(pages, /run: npm run build/);
+  assert.doesNotMatch(pages, /run: npm run (check|site:check)/);
 });

@@ -1,5 +1,6 @@
 // Runs the browser checks a change needs, on top of the mandatory smoke checks.
-// Selection is per spec file. Anything the rules cannot place widens to every check.
+// Routine CI runs direct checks. Local impact analysis can also follow consumers,
+// and release checks always run both complete suites.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -61,26 +62,93 @@ export function dependents(folder, sources) {
   return [...found];
 }
 
-function componentSpecs(folder, sources, specs, records) {
+function componentSpecs(folder, sources, specs, records, direct = false) {
   const names = sources[folder]?.names ?? [];
   const folderRoutes = routes[folder] ?? [folder, folder + 's', folder + 'es'];
   const prefixes = [folder, ...folderRoutes, ...(mappings[folder] ?? [])];
   const evidence = new Set(names.flatMap(name => Object.values(records[name] ?? {}).map(check => check?.file)));
   return Object.keys(specs).filter(file => {
+    if (prefixes.some(prefix => kebabPrefix(file, prefix)) || evidence.has(file)) return true;
+    if (direct) return false;
     const source = specs[file];
     const imported = [...source.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"][^'"]*(?:idf-ui-react|dist\/)[^'"]*['"]/g)]
       .flatMap(match => match[1].split(',').map(part => part.trim().split(/\s+as\s+/)[0]));
-    return prefixes.some(prefix => kebabPrefix(file, prefix)) || evidence.has(file) ||
-      imported.some(name => names.includes(name)) ||
+    return imported.some(name => names.includes(name)) ||
       folderRoutes.some(route => new RegExp(`components/${route}(?![\\w-])`).test(source));
   });
 }
+
+// Bound routine runs by spec files, not by killing a suite partway through it.
+// Take edited tests first, then one file per target per round, including site examples.
+export const directLimit = 10;
+function directChecks({ changes, specs, sources, records, baseProblem }) {
+  if (!changes) throw new Error(`브라우저 검사 기준 확인 실패: ${baseProblem}`);
+  const edited = new Set();
+  const stems = new Set();
+  const targets = new Map();
+  const reasons = [];
+  const all = Object.keys(specs);
+  const group = (name, find) => {
+    if (targets.has(name)) return;
+    const matches = find();
+    targets.set(name, matches);
+    reasons.push(`${name} → ${matches.join(', ') || '연결된 검사 없음'}`);
+  };
+  for (const { path, from } of changes) {
+    for (const file of [from, path].filter(Boolean)) {
+      if (Object.hasOwn(specs, file)) {
+        edited.add(file);
+        reasons.push(`${file} 검사 파일 변경`);
+      } else if (Object.hasOwn(documents, file)) {
+        group(file, () => documents[file]);
+      } else if (file.startsWith(components + '/')) {
+        const folder = file.slice(components.length + 1).split('/')[0];
+        stems.add(file.split('/').pop().split('.')[0].replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase());
+        group(folder, () => componentSpecs(folder, sources, specs, records, true));
+      } else if (/^site\/pages\/(components|foundations|patterns|getting-started)\//.test(file)) {
+        const [, , section, name] = file.split('/');
+        group(`${section}/${name}`, () => all.filter(spec => spec.startsWith('site/') &&
+          (kebabPrefix(spec, name) || specs[spec].includes(`${section}/${name}`))));
+      } else if (/^site\/(layout-.*\.tsx|styles\/layout-.*\.css)$/.test(file)) {
+        group('site/layout', () => ['site/layout-patterns.spec.cjs', 'site/workspace-routing.spec.cjs']);
+      } else if (['site/routes.json', 'site/pages/index.ts', 'site/shell.tsx'].includes(file)) {
+        group('site/shell', () => ['site/shell.spec.cjs', 'site/document-navigation.spec.cjs']);
+      } else if (!noBrowser.some(rule => rule.test(file))) {
+        reasons.push(`${file} → 공통 검사만 실행`);
+      }
+    }
+  }
+  const candidates = new Set();
+  const addRounds = groups => {
+    for (let i = 0; groups.some(files => i < files.length); i++) {
+      for (const files of groups) if (files[i]) candidates.add(files[i]);
+    }
+  };
+  addRounds(Object.values(splitFiles([...edited].sort())));
+  const exact = file => stems.has(file.split('/').pop().split('.')[0]);
+  const groups = [...targets.values()].flatMap(matches => {
+    const { tests, site } = splitFiles(matches.sort((a, b) => Number(exact(b)) - Number(exact(a))));
+    return [tests, site];
+  });
+  addRounds(groups);
+  const selected = [...candidates].slice(0, directLimit);
+  const deferred = [...candidates].slice(directLimit);
+  if (!reasons.length) reasons.push('추가 브라우저 검사가 필요한 변경 없음');
+  return { scope: selected.length ? 'direct' : 'none', reasons, deferred, files: splitFiles(selected) };
+}
+
+const splitFiles = files => ({
+  tests: files.filter(file => file.startsWith('tests/')), site: files.filter(file => file.startsWith('site/')),
+});
 
 /**
  * changes: [{status, path, from?}] as in `git diff --name-status -M`, or null when there is no usable base.
  * specs: {path: source} of every browser spec. sources: {folder: {names, code}} of package components.
  */
-export function selectAffected({ changes, specs, sources, records = registry(), baseProblem }) {
+export function selectAffected({ changes, specs, sources, records = registry(), baseProblem, mode = 'affected' }) {
+  if (mode === 'full') return { scope: 'full', reasons: ['전체 검사 지정'], files: splitFiles(Object.keys(specs).sort()) };
+  if (mode === 'direct') return directChecks({ changes, specs, sources, records, baseProblem });
+  if (mode !== 'affected') throw new Error(`알 수 없는 검사 범위: ${mode}`);
   const files = new Set();
   const reasons = [];
   let full = false;
@@ -131,7 +199,7 @@ export function selectAffected({ changes, specs, sources, records = registry(), 
   return {
     scope: full ? 'full' : selected.length ? 'affected' : 'none',
     reasons,
-    files: { tests: selected.filter(file => file.startsWith('tests/')), site: selected.filter(file => file.startsWith('site/')) },
+    files: splitFiles(selected),
   };
 }
 
@@ -195,17 +263,19 @@ export function judge(files, results, { smoke, errors = [], exitCodes = [] }) {
 export function summary(report) {
   const list = values => values.length ? values.map(value => `- ${value}`).join('\n') : '- 없음';
   const { scope, files, result } = report;
-  const label = { full: '전체', affected: '영향받는 파일', none: '추가 실행 없음' }[scope];
+  const label = { full: '전체', direct: '직접 변경', affected: '영향받는 파일', none: '추가 실행 없음' }[scope];
+  const options = report.mode === 'full' ? '--mode full' : `--mode ${report.mode ?? 'affected'} --base ${report.base || '<기준 커밋>'}`;
   return [
     '## 영향받는 브라우저 검사',
     `범위: **${label}** · 기본 검사 ${files.tests.length}개 파일 · 문서 사이트 ${files.site.length}개 파일 · 기준 \`${report.base || '없음'}\``,
     result ? `결과: ${result.ok ? '통과' : '**실패**'} · 통과 ${result.passed} · 실패 ${result.failed} · 건너뜀 ${result.skipped} · ${Math.round(report.durationMs / 1000)}초 · ${report.environment}`
       : scope === 'none' ? '결과: 미실행 (통과로 세지 않습니다)' : '결과: 선택만 하고 실행하지 않음',
+    report.deferred?.length ? `### 전체 검사로 미룬 파일 ${report.deferred.length}개\n${list(report.deferred)}` : '',
     '### 선택 이유', list(report.reasons.slice(0, 40)),
     report.reasons.length > 40 ? `- 외 ${report.reasons.length - 40}건은 affected-tests.json에 있습니다.` : '',
     result ? `### 실패\n${list(result.failures.slice(0, 40))}\n### 선택했지만 실행되지 않음\n${list(result.notRun)}` : '',
     result?.errors.length ? `### 실행 오류\n${list(result.errors)}` : '',
-    '### 로컬에서 다시 실행', '```sh', `npm run build && node scripts/affected-tests.mjs --base ${report.base || '<기준 커밋>'}`, '```',
+    '### 로컬에서 다시 실행', '```sh', `npm run build && node scripts/affected-tests.mjs ${options}`, '```',
     '대응이 빠졌으면 `scripts/affected-tests.mjs`의 `mappings`·`routes`를 고칩니다. [검사와 CI](docs/development/testing.md#영향받는-브라우저-검사)',
   ].filter(Boolean).join('\n\n') + '\n';
 }
@@ -252,6 +322,7 @@ export function merge(path, report) {
 function main() {
   const { values } = parseArgs({ options: {
     base: { type: 'string', default: process.env.AFFECTED_BASE ?? '' },
+    mode: { type: 'string', default: 'affected' },
     dir: { type: 'string' }, smoke: { type: 'string' }, 'dry-run': { type: 'boolean' },
     'timeout-minutes': { type: 'string' },
   } });
@@ -261,8 +332,9 @@ function main() {
   if (!values['dry-run']) clearPrevious(dir);
   console.log(`결과 폴더 ${dir}`);
   const started = Date.now();
-  const selection = selectAffected({ ...changedFiles(values.base), specs: readSpecs(), sources: readSources() });
-  const report = { sha: process.env.GITHUB_SHA, base: values.base, ...selection,
+  const comparison = values.mode === 'full' ? {} : changedFiles(values.base);
+  const selection = selectAffected({ ...comparison, mode: values.mode, specs: readSpecs(), sources: readSources() });
+  const report = { sha: process.env.AFFECTED_SHA || process.env.GITHUB_SHA, base: values.base, mode: values.mode, ...selection,
     environment: `Chromium · ${process.platform}`, durationMs: 0 };
   console.log(`범위 ${report.scope}\n${report.reasons.join('\n')}`);
   console.log([...report.files.tests, ...report.files.site].join('\n'));

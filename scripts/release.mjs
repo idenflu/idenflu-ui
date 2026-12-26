@@ -51,7 +51,14 @@ function prepare(git, services, temp, oldTip, state, notes) {
   return { archive, commit };
 }
 
-export async function runRelease({ git, services, repo, sha, ref, bump, run, first = baseline, log = console.log, wait = delay, summary = {} }) {
+export function releaseCheckSource(git, sha, tip) {
+  const state = tip && git.readState(tip);
+  if (state?.status !== 'ready') return sha;
+  git.ancestor(state.source, sha);
+  return state.source;
+}
+
+export async function runRelease({ git, services, repo, sha, checkedSha, ref, bump, run, first = baseline, log = console.log, wait = delay, summary = {} }) {
   requireThat(ref === 'refs/heads/main' && isSha(sha), 'main에서만 실행할 수 있습니다.');
   requireThat(['auto', 'major', 'minor', 'patch'].includes(bump), '버전 유형을 선택하세요.');
   const url = `https://github.com/${repo}`;
@@ -97,6 +104,7 @@ export async function runRelease({ git, services, repo, sha, ref, bump, run, fir
     state = { status: 'ready', version, bump: chosen, previous: previous.version, base: previous.source, source: sha, run };
   }
   const { version, previous, source } = state;
+  requireThat(checkedSha === source, '전체 브라우저 검사 커밋과 게시 원본이 다릅니다.');
   requireThat(version === nextVersion(previous, state.bump), '준비된 버전이 올바르지 않습니다.');
   // A resumed release may have a different source and version from this dispatch.
   Object.assign(summary, { version, previous, source });
@@ -188,7 +196,7 @@ async function main() {
   const summary = {};
   try {
     await runRelease({ git: releaseGit(process.cwd(), pushToken), services: githubServices(repo, token),
-      repo, ref, run, sha, bump: process.env.RELEASE_BUMP, log, summary });
+      repo, ref, run, sha, checkedSha: process.env.RELEASE_CHECKED_SHA, bump: process.env.RELEASE_BUMP, log, summary });
   } finally {
     // Keep notification metadata separate from the release receipt and any error output.
     if (process.env.GITHUB_OUTPUT) {

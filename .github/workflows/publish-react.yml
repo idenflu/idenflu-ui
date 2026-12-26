@@ -17,8 +17,18 @@ concurrency:
 permissions: {}
 
 jobs:
-  publish:
+  full-checks:
     if: github.ref == 'refs/heads/main' && github.repository == 'idenflu/idenflu-ui'
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/full-checks.yml
+    with:
+      for_publish: true
+
+  publish:
+    needs: full-checks
+    if: needs.full-checks.result == 'success' && github.ref == 'refs/heads/main' && github.repository == 'idenflu/idenflu-ui'
     outputs:
       summary: ${{ steps.release.outputs.summary }}
     permissions:
@@ -52,6 +62,7 @@ jobs:
         run: node scripts/release.mjs
         env:
           RELEASE_BUMP: ${{ inputs.bump }}
+          RELEASE_CHECKED_SHA: ${{ needs.full-checks.outputs.sha }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_PUSH_TOKEN: ${{ steps.release-app.outputs.token }}
 

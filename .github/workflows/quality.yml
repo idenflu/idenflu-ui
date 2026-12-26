@@ -15,8 +15,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    # Shared changes widen the affected browser checks to the whole suite.
-    timeout-minutes: 90
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
         with:
@@ -40,7 +39,6 @@ jobs:
       - run: npm test
       # The site build produces the public React package used by all remaining checks.
       - run: npm run build
-        id: build
       - run: npm run test:unit
         working-directory: packages/react
         env:
@@ -61,12 +59,11 @@ jobs:
         env:
           PLAYWRIGHT_HTML_OPEN: never
           PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/browser.json
-      - name: Run affected browser checks
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: node scripts/affected-tests.mjs --dir "$RUNNER_TEMP" --smoke "$RUNNER_TEMP/browser.json" --timeout-minutes 70
+      - name: Run direct browser checks
+        run: node scripts/affected-tests.mjs --mode direct --dir "$RUNNER_TEMP" --smoke "$RUNNER_TEMP/browser.json"
         env:
           # Pull requests compare with their base, pushes with the previous tip,
-          # and manual runs with main. An unusable base runs every check.
+          # and manual runs with main.
           AFFECTED_BASE: >-
             ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha
             || github.event_name == 'push' && github.event.before || 'origin/main' }}
@@ -94,9 +91,35 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # Avoid pulling the Playwright image for PRs that cannot change the fixtures.
+  # The PR merge commit and its base are both available at depth two.
+  visual-scope:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      skip: ${{ steps.paths.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: paths
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --quiet "$BASE" HEAD -- packages/react/src packages/react/assets packages/react/scripts \
+            'packages/react/package*.json' site tests/visual playwright.visual.config.cjs \
+            package.json package-lock.json .nvmrc .github/workflows/quality.yml \
+            ':(exclude)site/*.spec.cjs' ':(exclude)site/tests'; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
   # Screenshots are compared against Linux baselines made in this exact image,
   # so fonts and rendering match the reviewed images.
   visual:
+    needs: visual-scope
+    if: ${{ !cancelled() && needs.visual-scope.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container:
@@ -128,30 +151,3 @@ jobs:
             playwright-report/
           if-no-files-found: ignore
           retention-days: 7
-
-  # Release review evidence: rebuilds the latest release tag and compares its public
-  # API and styles with this build, then writes the result to the run summary.
-  # It only reads Git and never changes versions, tags or packages. Pages and
-  # publishing wait for this workflow, so a failed comparison marks the job and
-  # leaves the run result unchanged. See docs/development/release-compatibility.md.
-  compatibility:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          # The previous release tag, its release commit and every commit since are needed.
-          fetch-depth: 0
-          fetch-tags: true
-          persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-          cache-dependency-path: packages/react/package-lock.json
-      - run: npm ci
-        working-directory: packages/react
-      - run: npm run build
-        working-directory: packages/react
-      - run: node scripts/release-compat.mjs

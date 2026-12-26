@@ -32,7 +32,7 @@ PR의 **Design system quality → verify**에서 누락된 이름과 항목을 �
 - 변경 PR에서는 영향받는 전체 브라우저 시나리오를 로컬에서 확인합니다. 릴리스 검토에서는 전체 Chromium, Firefox·WebKit 호환 검사, React 두 버전의 설치 검사와 실기기·스크린리더 검토를 진행합니다. 정기 실행은 없습니다. Linux 이미지 비교와 [버전 간 호환성 보고](release-compatibility.md)는 별도 작업입니다.
 - **수동 확인 대기**는 자동 통과와 별개입니다. [접근성 검토 기록](../qa/accessibility.md)에 실제 읽기 순서·상태 안내·오류 복구 결과와 환경을 남깁니다.
 
-로컬에서 같은 보고서를 만들려면 빌드 후 아래 명령을 기존 단위·사이트·브라우저 검사 대신 실행합니다. 실행마다 빈 임시 폴더를 사용합니다. 일부만 확인할 때는 불필요한 명령을 생략합니다. PR과 같은 범위는 `test:browser`를 `test:smoke`로 바꾸고 `site-browser.json` 생성은 생략한 뒤 마지막 명령에 `--ci`를 붙입니다.
+로컬에서 같은 보고서를 만들려면 빌드 후 아래 명령을 실행합니다. 실행마다 빈 임시 폴더를 사용합니다. PR과 같은 범위를 확인하려면 `test:browser`를 `test:smoke`로 바꾸고, 다음 줄에서 사이트 전체 검사 대신 `node scripts/affected-tests.mjs --mode direct --base origin/main --dir "$out" --smoke "$out/browser.json"`을 실행합니다. PR 대상이 `dev`면 `origin/dev`를 사용합니다. 마지막 명령에는 `--ci`를 붙입니다.
 
 ```sh
 out=$(mktemp -d)
@@ -179,13 +179,13 @@ npm run test:visual
 
 [Design system quality](../../.github/workflows/quality.yml)는 `main` 푸시, `dev`·`main`을 대상으로 한 PR과 수동 실행에 같은 핵심 검사를 적용합니다. `dev` 푸시만으로는 실행되지 않습니다. PR을 열기 전에도 **Actions → Design system quality → Run workflow**에서 `dev`를 선택해 검사할 수 있습니다.
 
-같은 브랜치나 PR에 새 검사가 시작되면 이전 실행을 취소합니다. 필수 작업 `verify`와 `visual`이 모두 성공해야 합니다. `main` 푸시의 검사가 성공해야 [Pages가 배포](deployment.md#github-pages-배포)되고, 패키지 게시는 `main` 푸시 또는 `main` 수동 실행의 성공만 인정합니다.
+같은 브랜치나 PR에 새 검사가 시작되면 이전 실행을 취소합니다. `verify`와 실행 대상으로 선정된 `visual`이 성공해야 합니다. `main`의 품질 검사가 성공해야 [Pages가 배포](deployment.md#github-pages-배포)됩니다. 패키지를 게시할 때는 같은 원본 커밋에서 전체 브라우저 검사도 통과해야 합니다.
 
 - 저장소 정적 검사, React 타입, 루트·React·문서 사이트 단위 검사, 문서 사이트 빌드·타입과 API 표 검사를 실행합니다. 패키지 단위 검사는 사이트 빌드가 생성한 공개 패키지로 `test:unit`을 실행하고 표본 앱의 번들 크기 기준도 비교합니다.
 - Chromium에서 배포본의 문서 검색, Select 조작, 테마 전환·복원, 320px 메뉴와 가로 넘침을 검사합니다. 공개 스타일의 Button, TextField·NumberField, Select, DropdownMenu, Dialog·Drawer, DataGrid, Popover도 확인합니다.
 - [핵심 검사 설정](../../playwright.smoke.config.cjs)은 `@smoke`를 데스크톱에서, `@smokeMobile`을 320px에서 실행합니다. 실패 시 브라우저 보고서와 추적 파일을 7일간 보관합니다.
 - `visual` 작업은 `mcr.microsoft.com/playwright:v1.64.1-noble` 컨테이너에서 패키지를 빌드하고 `npm run test:visual`을 `baselines/linux/`와 비교합니다. 실패하면 실제·기준·차이 이미지와 보고서를 `visual-diff` 아티팩트로 7일간 보관합니다.
-- 아래 전체 브라우저 검사는 [영향 범위](#영향받는-브라우저-검사)가 전체일 때를 빼고 로컬 검사로 유지합니다. 별도 전체 검사 워크플로나 정기 실행은 없습니다.
+- `main` 푸시와 수동 실행은 항상 시각 비교를 합니다. PR은 패키지 소스·에셋·빌드, 사이트, 시각 표본, 의존성 또는 관련 CI 설정이 바뀌었을 때 실행합니다. 비교 기준을 읽지 못하면 시각 비교를 유지합니다.
 
 저장소 루트에서 CI의 핵심 브라우저 검사를 재현할 수 있습니다. 빌드된 파일을 제공하는 정적 서버가 자동으로 실행됩니다.
 
@@ -195,50 +195,46 @@ npx playwright install --only-shell chromium
 npm run test:smoke
 ```
 
-[게시본 호환성 보고서](release-compatibility.md)는 별도 읽기 전용 작업으로 실행합니다.
-기준을 찾지 못하면 해당 단계와 요약에 실패를 기록합니다. 보고 결과는 게시 버전이나 배포 조건을 바꾸지 않습니다.
-
 ### 영향받는 브라우저 검사
 
-`verify` 작업은 핵심 검사 뒤에 [`affected-tests.mjs`](../../scripts/affected-tests.mjs)로 바뀐 파일에 필요한 브라우저 검사를 더 실행합니다. PR은 대상 브랜치의 기준 커밋, `main` 푸시는 직전 커밋, 수동 실행은 `origin/main`과 비교합니다.
+`verify` 작업은 앞 단계가 모두 성공하면 [`affected-tests.mjs`](../../scripts/affected-tests.mjs)의 `--mode direct`로 최대 10개 검사 파일을 더 실행합니다. PR은 대상 브랜치의 기준 커밋, `main` 푸시는 직전 푸시의 끝 커밋, 수동 실행은 `origin/main`과 비교합니다. 기준을 읽지 못하면 실패합니다.
 
 | 바뀐 파일 | 실행 범위 |
 | --- | --- |
-| `packages/react/src/components/<이름>/` | 그 컴포넌트와 이를 가져다 쓰는 컴포넌트의 검사. 파일 이름, 검사 목록의 근거, 패키지 import, 문서 경로로 찾습니다. |
+| `packages/react/src/components/<이름>/` | 파일 이름, 컴포넌트 검사 목록과 명시한 예제 연결로 찾은 검사 |
 | `tests/*.spec.js`, `site/*.spec.cjs` | 추가·수정한 검사 파일 |
-| `site/pages/<분류>/<이름>/` | 이름이 같거나 그 문서 주소를 여는 검사 |
+| `site/pages/<분류>/<이름>/` | 이름이 같거나 그 문서 주소를 여는 사이트 검사 |
+| 레이아웃 예제, 문서 경로·셸 | 레이아웃과 업무 화면 이동 또는 문서 탐색 검사 |
 | 브라우저 검사가 읽는 문서(`react-components.md`, `design-principles.md`) | 그 문서를 읽는 검사 |
 | 그 밖의 Markdown, `docs/`, 단위 검사, 시각 비교 | 추가 브라우저 검사 없음. 이유를 남기고 통과로 세지 않습니다. |
-| 공통 코드·스타일·토큰·설정, 파일 이동·삭제, 대응하는 검사 없음, 기준 커밋 확인 불가 | 전체 브라우저 검사 |
+| 공통 코드·스타일·토큰·설정, 생성한 API 파일, 대응하는 검사 없음 | 핵심 검사를 유지하고 다른 파일에서 선택한 검사만 추가 실행 |
 
+- 변경한 검사 파일을 먼저 고르고, 남는 자리에 컴포넌트와 예제별 검사를 번갈아 넣습니다. 패키지와 사이트가 모두 후보이면 두 쪽을 번갈아 고릅니다. 이동은 양쪽 경로를 확인합니다. 선택 한도를 넘은 파일은 실행 요약과 JSON의 `deferred`에 기록합니다.
 - `--smoke`로 받은 핵심 검사 결과가 있으면 [핵심 검사 설정](../../playwright.smoke.config.cjs)의 파일에서 같은 프로젝트로 실행한 `@smoke`·`@smokeMobile` 검사를 빼고 실행합니다. 결과가 없으면 선택한 파일의 모든 검사를 실행합니다.
 - `--dir`을 지정하지 않으면 실행마다 새 임시 폴더를 만듭니다. 같은 폴더를 다시 쓰면 이전 영향 검사 결과를 지우고 핵심 검사 결과만 남깁니다.
 - 추가 검사가 있으면 패키지 빌드 결과로 루트 문서도 다시 만듭니다. 같은 정적 서버에서 루트 문서와 배포용 `dist/`를 검사합니다. 문서 빌드에 실패하면 이전 결과를 사용하지 않습니다.
-- CI는 70분이 지나면 남은 브라우저 검사를 중단하고 실패로 기록합니다.
+- 일반 `verify` 작업의 제한 시간은 20분입니다. 앞 단계가 실패하면 추가 검사를 시작하지 않고 보고서를 남깁니다.
 - 실패, 실행 오류, 선택한 파일에서 한 건도 실행되지 않은 경우에는 작업이 실패합니다. 건너뛴 검사는 통과로 세지 않습니다.
 - 실행 요약에서 범위, 선택 이유, 소요 시간, 실패·미실행 항목과 재현 명령을 확인합니다. 같은 내용은 `component-quality` 아티팩트의 `affected-tests.json`에 있고, 결과는 컴포넌트 검사 보고서에도 반영됩니다.
-- 전체 범위는 오래 걸리므로 `verify`의 제한 시간은 90분입니다. 릴리스의 호환 검사와 실기기·스크린리더 검토는 대신하지 않습니다.
 
 ```sh
 npm run build
 npx playwright install --only-shell chromium
-node scripts/affected-tests.mjs --base origin/main --dry-run   # 선택 결과만 확인
-node scripts/affected-tests.mjs --base origin/main
+node scripts/affected-tests.mjs --mode direct --base origin/main --dry-run
+node scripts/affected-tests.mjs --mode direct --base origin/main
+node scripts/affected-tests.mjs --mode affected --base origin/main   # 사용하는 컴포넌트까지 추적
+node scripts/affected-tests.mjs --mode full                        # 전체 Chromium
 ```
 
-로컬 실행은 커밋한 변경만 비교합니다. 검사 서버는 `4184` 포트를 사용하므로 `4173`의 개발 서버는 그대로 둘 수 있습니다. 선택과 관계없는 핵심 검사는 `npm run test:smoke`로 따로 실행합니다.
+로컬에서는 커밋한 변경만 비교합니다. 모드를 생략하면 `affected`로 실행해 간접 영향까지 추적하고 공통 변경이나 알 수 없는 경로는 전체 검사로 넓힙니다. 검사 서버는 `4184` 포트를 사용합니다. 전체 검사에는 핵심 검사가 포함됩니다.
 
 검사 파일 이름이 컴포넌트 폴더나 문서 경로로 시작하면 자동으로 연결됩니다. 다른 이름을 쓰면 모듈의 `mappings`에 폴더와 파일 이름 앞부분을, 문서 경로가 폴더 이름의 단수·복수가 아니면 `routes`에 추가하고 `node --test tests/affected-tests.test.mjs`를 실행합니다.
 
-### CI에서 실행하지 않는 브라우저 검사
+### 전체 브라우저 검사
 
-| 검사 | 명령 | 테스트 수 | 실행 위치 |
-| --- | --- | --- | --- |
-| 기본 브라우저 회귀 | `npm run test:browser` | 964 | 로컬 |
-| 문서 사이트 회귀 | `npx playwright test --config site/playwright.config.cjs` | 1,307 | 로컬 |
-| 브라우저 엔진 호환 | `npm run test:compat` | 135 | 로컬 |
+[Full browser checks](../../.github/workflows/full-checks.yml)는 패키지 게시 전에 자동 실행합니다. 게시 없이 확인하려면 **Actions → Full browser checks → Run workflow**에서 브랜치를 선택합니다. 수동 실행은 Pages 배포를 시작하지 않습니다.
 
-기본 회귀와 문서 사이트 회귀는 [영향받는 파일](#영향받는-브라우저-검사)만 CI에서 실행합니다. 위 검사를 항상 실행하도록 추가할 때는 GitHub Actions의 Linux 러너에서 글꼴·렌더링·타이밍 차이를 확인합니다. 두 번 이상 연속으로 통과하고 실행 시간이 CI 제한 안에 들어오면 별도 작업으로 추가합니다.
+패키지와 문서 사이트의 Chromium 검사를 모두 실행하고 [게시본 호환성 보고서](release-compatibility.md)도 작성합니다. 작업은 최대 90분, 브라우저 검사는 최대 70분입니다. Firefox·WebKit 호환 검사는 로컬에서 `npm run test:compat`으로 진행합니다.
 
 ## 패키지 게시 검사
 

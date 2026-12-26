@@ -8,7 +8,7 @@ React 패키지를 게시하기 전에 직전 게시본과 이번 빌드의 공�
 
 ### CI
 
-[품질 검사](../../.github/workflows/quality.yml)가 실행될 때마다(`main` 푸시, `dev`·`main` 대상 PR, 수동 실행) `compatibility` 작업도 실행합니다. 직전 태그와 그 뒤의 커밋을 읽어야 하므로 `fetch-depth: 0`과 `fetch-tags: true`로 체크아웃합니다. `packages/react`에서 `npm ci`와 `npm run build`를 실행한 뒤 `node scripts/release-compat.mjs`로 비교합니다.
+[Full browser checks](../../.github/workflows/full-checks.yml)가 패키지 게시 전 또는 수동으로 실행될 때 보고서를 만듭니다. 직전 태그와 그 뒤의 커밋을 읽기 위해 `fetch-depth: 0`과 `fetch-tags: true`로 체크아웃합니다. 전체 검사에 쓸 패키지를 빌드한 뒤 `node scripts/release-compat.mjs`로 비교합니다.
 
 결과는 실행 요약의 **공개 API·스타일 호환성**에 남습니다. 선언 대조 판정은 실행 화면에 알림으로도 표시하며, 선언이 빠진 호환성 변경이 있으면 경고로 표시합니다.
 
@@ -132,7 +132,7 @@ PR의 릴리스 검토에 기준 태그와 후보 SHA, 대표 예제 링크, 조
 - 후보 패키지의 빌드 결과가 없음
 - 상태 JSON이나 슬롯 표를 해석할 수 없거나 렌더링 프로세스가 실패함
 
-Pages 배포와 패키지 게시는 품질 검사 실행이 성공했는지 확인합니다. `compatibility` 작업은 `continue-on-error: true`이므로 이 작업이 실패해도 실행 결과가 바뀌지 않으며, 기존 버전 결정과 게시 권한은 그대로입니다. 그 대신 게시 전에 이 작업의 요약을 직접 확인합니다.
+호환성 보고 단계에만 `continue-on-error: true`를 적용합니다. 보고서 작성이 실패해도 브라우저 검사는 계속됩니다. 게시 전에 결과를 검토하려면 **Full browser checks**를 수동으로 실행하고 요약을 확인합니다.
 
 CI에서 태그를 찾지 못하면 체크아웃 설정을, 로컬에서는 `git fetch --tags origin`을 확인합니다. 기준 태그의 소스가 현재 개발 도구로 빌드되지 않으면 이번 게시에는 비교 결과가 없으므로, 공개 경로·타입·토큰 변경을 직접 검토합니다.
 

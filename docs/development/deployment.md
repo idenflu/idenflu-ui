@@ -20,7 +20,7 @@ npm run build
 
 저장소의 **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 설정합니다. `Deploy from a branch` 방식은 빌드되지 않은 소스만 올리므로 Git에서 제외한 `docs-dist` 파일이 없어 문서가 표시되지 않습니다.
 
-[Pages 워크플로](../../.github/workflows/pages.yml)는 `main` 푸시의 [품질 검사](testing.md#품질-ci)가 성공한 뒤 [workflow_run](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run)으로 실행됩니다. 품질 검사가 실패하거나 취소되면 배포하지 않습니다. **Actions → Deploy GitHub Pages → Run workflow**에서 `main`을 선택해 수동으로 실행할 수도 있습니다. 루트와 React 의존성을 설치하고, 검사·`npm run build`·타입 검사를 통과한 `dist/` 전체를 배포합니다. 생성된 JS·CSS를 직접 커밋할 필요는 없습니다.
+[Pages 워크플로](../../.github/workflows/pages.yml)는 `main` 푸시의 [품질 검사](testing.md#품질-ci)가 성공한 뒤 [workflow_run](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run)으로 실행됩니다. 품질 검사가 실패하거나 취소되면 배포하지 않습니다. **Actions → Deploy GitHub Pages → Run workflow**에서 `main`을 선택해 수동으로 실행할 수도 있습니다. 같은 커밋에서 통과한 정적 검사와 타입 검사는 생략합니다. 현재 게시 버전을 반영해 `npm run build`로 만든 `dist/` 전체를 배포합니다.
 
 빌드 전 `source` 작업이 배포할 커밋을 정합니다([`pages-source.mjs`](../../scripts/pages-source.mjs)).
 
@@ -63,7 +63,8 @@ npm run test:package-isolation -- --release
 
 1. `main`의 게시 대상 커밋에서 **Design system quality** 성공을 확인합니다.
 2. [Publish React package](https://github.com/idenflu/idenflu-ui/actions/workflows/publish-react.yml) → **Run workflow**에서 `main`과 **버전 유형**을 선택합니다. 기본값 `auto`는 [커밋으로 정한 최소 유형](#버전과-변경-이력)을 사용합니다. 직전 버전이 `0.16.1`이면 `patch`는 `0.16.2`, `minor`는 `0.17.0`, `major`는 `1.0.0`입니다.
-3. 실행 요약에서 패키지, 태그, GitHub Release와 게시 기록을 확인합니다. 이어서 **Deploy GitHub Pages**의 성공과 문서 사이트 하단 버전을 확인합니다.
+3. [전체 브라우저 검사](testing.md#전체-브라우저-검사)가 자동으로 실행됩니다. 검사 실패 또는 검사 커밋과 게시 원본의 불일치가 있으면 게시가 중단됩니다. 중단된 게시의 재시도는 처음 준비한 원본을 검사합니다.
+4. 실행 요약에서 패키지, 태그, GitHub Release와 게시 기록을 확인합니다. 이어서 **Deploy GitHub Pages**의 성공과 문서 사이트 하단 버전을 확인합니다.
 
 ### 버전과 변경 이력
 

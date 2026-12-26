@@ -1,0 +1,82 @@
+name: Full browser checks
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      for_publish:
+        type: boolean
+        default: false
+    outputs:
+      sha:
+        description: Commit checked by both Chromium suites
+        value: ${{ jobs.browser.outputs.sha }}
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      sha: ${{ steps.source.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            packages/react/package-lock.json
+      # A retry must check the original pending release even if main moved.
+      - name: Select the verified release source
+        if: inputs.for_publish
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { execFileSync } from 'node:child_process';
+          import { releaseGit } from './scripts/release-git.mjs';
+          import { githubServices } from './scripts/release-services.mjs';
+          import { releaseCheckSource } from './scripts/release.mjs';
+          const git = releaseGit(process.cwd());
+          const { release } = git.branches();
+          const source = releaseCheckSource(git, process.env.GITHUB_SHA, release);
+          await githubServices(process.env.GITHUB_REPOSITORY, process.env.GITHUB_TOKEN).quality(source);
+          execFileSync('git', ['checkout', '--detach', source]);
+          NODE
+      - id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - run: npm ci
+      - run: npm ci
+        working-directory: packages/react
+      - run: npm run build
+      - name: Compare public API and styles with the last release
+        continue-on-error: true
+        run: node scripts/release-compat.mjs
+      - run: npx playwright install --only-shell chromium
+      - name: Run every package and site browser check, including smoke
+        run: node scripts/affected-tests.mjs --mode full --dir "$RUNNER_TEMP" --timeout-minutes 70
+        env:
+          AFFECTED_SHA: ${{ steps.source.outputs.sha }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: full-browser-results
+          path: ${{ runner.temp }}/affected-tests.json
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: full-browser-failures
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { runRelease } from '../scripts/release.mjs';
+import { releaseCheckSource, runRelease } from '../scripts/release.mjs';
 import { releaseGit } from '../scripts/release-git.mjs';
 import {
   chooseBump, nextVersion, packageName, packagePath, releaseNotes, requiredBump, tagName, versions,
@@ -85,8 +85,18 @@ function fixture(t) {
   const args = { repo: 'test/idenflu-ui', run: '123', sha, ref: 'refs/heads/main', bump: 'minor',
     git, services, first: { version, source }, log: () => {}, wait: async () => {} };
   return { local, file, save, change, git, services, registry, releases, events, args,
-    run: (changes = {}) => runRelease({ ...args, ...changes }) };
+    run: (changes = {}) => runRelease({ ...args, checkedSha: changes.sha ?? sha, ...changes }) };
 }
+
+test('publication requires full browser checks on exactly the release source', async t => {
+  const { run, events, args, git } = fixture(t);
+  assert.equal(releaseCheckSource(git, args.sha), args.sha);
+  for (const checkedSha of [undefined, '', args.first.source]) {
+    await assert.rejects(run({ checkedSha }), /전체 브라우저 검사 커밋/);
+  }
+  assert.deepEqual(events, []);
+  assert.equal(git.branches().release, undefined);
+});
 
 for (const [bump, version] of [['patch','0.16.1'],['minor','0.17.0'],['major','1.0.0']]) {
   test(`${bump} updates all four versions, releases the tested commit and preserves main/dev`, async t => {
@@ -148,8 +158,11 @@ test('pending publish is pinned even if main advances and the user selects a dif
   assert.equal(git.tag(tagName('0.17.0')), undefined);
   const sha = change('fix(field): 다음 릴리스에 포함');
   services.publish = publish;
-  await assert.rejects(run({ sha, first: { ...args.first, version: '0.15.0' } }), /기준/);
-  const result = await run({ sha, bump: 'major' });
+  const checkedSha = releaseCheckSource(git, sha, commit);
+  assert.equal(checkedSha, args.sha);
+  await assert.rejects(run({ sha, checkedSha, first: { ...args.first, version: '0.15.0' } }), /기준/);
+  await assert.rejects(run({ sha, checkedSha: sha }), /전체 브라우저 검사 커밋/);
+  const result = await run({ sha, checkedSha, bump: 'major' });
   assert.equal(result.commit, commit);
   assert.equal(result.source, args.sha);
   assert.equal(result.version, '0.17.0');
