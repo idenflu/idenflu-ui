@@ -259,12 +259,13 @@ test.describe('touch', () => {
     expect(await changes(page, '수량')).toEqual(['6']);
   });
 
-  test('a touch that turns into a scroll stops repeating', async ({page}) => {
-    await mount(page);
-    const touch = await touchscreen(page);
-    const amount = field(page, '수량');
-    for (const [delay, expected] of [[0, []], [400, ['6']]]) {
-      await page.evaluate(() => window.scrollTo(0, 0));
+  // Use a fresh page for each gesture. Chromium can consume the next touch to stop
+  // the previous fling, even after scrollTo and advancing the page's JS clock.
+  for (const [delay, expected] of [[0, []], [400, ['6']]]) {
+    test(`a touch that turns into a scroll after ${delay}ms stops repeating`, async ({page}) => {
+      await mount(page);
+      const touch = await touchscreen(page);
+      const amount = field(page, '수량');
       const point = await center(amount.increase);
       await touch('touchStart', point);
       await page.clock.runFor(delay);
@@ -274,6 +275,6 @@ test.describe('touch', () => {
       await touch('touchEnd');
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
       expect(await changes(page, '수량'), `after ${delay}ms`).toEqual(expected);
-    }
-  });
+    });
+  }
 });
